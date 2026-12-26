@@ -4,15 +4,17 @@ extends SceneTree
 ##   ... '--' --cards=duel,noxii --bouts=1        only these cards' bouts (all eight, two of each, without)
 ## Until 2026-12-26 they got out through the pit's wall in two ways. A beast with a long reach and a man with a short one
 ## walked in step, it backing off as fast as he came on, and neither struck a blow until the plan called a draw. And one
-## whose nerve broke ran until he had "fled the field", behind the stands. So: first the two rules that ended that, with
-## beasts of the bestiary that need no model file (KCombatAI: pressed, it stands and strikes; KPartyCombat.enclose: a
-## closed field, where one who breaks turns at bay); then the arena's own bouts, card by card (SKIP without the character
-## pieces). Each rule has its fault made again. PASS or FAIL per check; any FAIL exits 1.
+## whose nerve broke ran until he had "fled the field", behind the stands. And those who fought a beast stood in it, their
+## distance taken from its middle. So: first the two rules that ended the running, with beasts of the bestiary that need no
+## model file (KCombatAI: pressed, it stands and strikes; KPartyCombat.enclose: a closed field, where one who breaks turns
+## at bay); then the arena's own bouts, card by card, the beasts' bodies among them (SKIP without the character pieces).
+## Each rule has its fault made again. PASS or FAIL per check; any FAIL exits 1.
 const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Crowd := preload("res://krator/sim_crowd.gd")
 const Plan := preload("res://arena/arena_plan.gd")
-const LONG := "br_staghorn_beetle"       # strikes from 2.08 m
-const SHORT := "suevite_lynx"            # from 1.29 m, as a man with a sword does; quicker on its feet than the beetle
+const LONG := "br_staghorn_beetle"       # 1.87 m from its middle to its horn's tip
+const SHORT := "suevite_lynx"            # 0.69 to its nose; quicker on its feet than the beetle
+const LONGER := 0.8                      # metres a beast's reach is lengthened by here: left alone, two beasts want one distance, and it is a man with a spear and one with a dagger who want two
 const STEPS := [1.0 / 60.0, 1.0 / 30.0, 1.0 / 20.0]      # frames: a good one, the shots' own, a full house's
 const R := 6.0                           # the closed field of the first half
 const OUT := 0.02                        # metres past an edge that are only the sum's rounding
@@ -52,8 +54,9 @@ func _run() -> void:
 
 # ---- two beasts, no model files ----
 
-## the lynx (the party's) and the beetle (the foe's), `apart` metres off each other about the middle
-func _pair(apart: float) -> Dictionary:
+## the lynx (the party's) and the beetle (the foe's), `apart` metres off each other about the middle; `longer`: metres more
+## of reach than the beetle has
+func _pair(apart: float, longer: float = 0.0) -> Dictionary:
 	var flat := func(_x: float, _z: float) -> float: return 0.0
 	var combat: Node = KPartyCombat.new()
 	root.add_child(combat)
@@ -61,7 +64,9 @@ func _pair(apart: float) -> Dictionary:
 	var g := {"combat": combat, "over": "", "said": [], "blows": 0, "t": 0.0, "far": 0.0}
 	for side: String in ["party", "foe"]:
 		var c := KCombatCreature.new()
-		c._take(KCombatBestiary.fauna(SHORT if side == "party" else LONG), Node3D.new(), null, "idle", "walk", flat)
+		var spec := KCombatBestiary.fauna(SHORT if side == "party" else LONG)
+		spec["reach"] = float(spec["reach"]) + (longer if side == "foe" else 0.0)
+		c._take(spec, Node3D.new(), null, "idle", "walk", flat)
 		root.add_child(c)
 		c.position = Vector3(0.0, 0.0, apart * (-0.5 if side == "party" else 0.5))
 		g[side] = combat.call("add_creature", c, side)
@@ -76,8 +81,14 @@ func _r(f: Dictionary) -> float:
 	return Vector2(p.x, p.z).length()
 
 
+## between their middles
 func _apart(g: Dictionary) -> float:
 	return KCombatAI._flat((g["party"]["ai"] as KCombatAI).pos(), (g["foe"]["ai"] as KCombatAI).pos())
+
+
+## how far from the lynx's middle the beetle's strike wants its own
+func _wants(g: Dictionary) -> float:
+	return float(((g["foe"]["member"] as KCombatCreature).spec)["reach"]) + KCombatAI.girth_toward(g["party"]["member"], (g["foe"]["ai"] as KCombatAI).pos())
 
 
 ## stepped as a host does until `done` or for `seconds`; "far" is the furthest anybody has been from the middle
@@ -105,9 +116,9 @@ func _in_step() -> void:
 	var good := true
 	var say: PackedStringArray = []
 	for step: float in STEPS:
-		var g := _pair(1.55)
+		var g := _pair(3.35, LONGER)
 		_fight(g, step, 10.0, blow.bind(g))
-		good = good and int(g["blows"]) > 0 and float(g["t"]) < 3.0 and float(g["far"]) < 3.0
+		good = good and int(g["blows"]) > 0 and float(g["t"]) < 3.0 and float(g["far"]) < 4.0
 		say.append("%.0f fps: %.1f s, %.1f m" % [1.0 / step, g["t"], g["far"]])
 		_end(g)
 	ok("a beast that is followed as it backs off stands and strikes", good, "the first blow after " + "; ".join(say))
@@ -115,7 +126,7 @@ func _in_step() -> void:
 	var locked := 0
 	say.clear()
 	for step: float in STEPS:
-		var g := _pair(1.55)
+		var g := _pair(3.35, LONGER)
 		(g["foe"]["ai"] as KCombatAI).give_s = INF
 		_fight(g, step, 10.0, blow.bind(g))
 		locked += int(int(g["blows"]) == 0 and float(g["far"]) > 10.0)
@@ -124,13 +135,13 @@ func _in_step() -> void:
 	ok("NEG: let back off for ever, the two walk away in step and no blow falls", locked > 0, "in 10 s " + "; ".join(say))
 
 	# an enemy who does not follow: it takes its distance first, as it always did
-	var h := _pair(1.0)
+	var h := _pair(2.0)
 	(h["party"]["member"] as Node3D).set("manual", true)       # (the player's, whose hands are off the keys)
 	var foe := h["foe"]["ai"] as KCombatAI
 	_fight(h, 1.0 / 30.0, 5.0, func() -> bool: return foe.attacks > 0)
 	var from := _apart(h)
-	ok("from an enemy who stands still it steps back to the distance of its strike first", foe.attacks > 0 and from >= float(KCombatBestiary.fauna(LONG)["reach"]) - KCombatAI.TOO_CLOSE - 0.1,
-		"it struck from %.2f m, its reach %.2f" % [from, KCombatBestiary.fauna(LONG)["reach"]])
+	ok("from an enemy who stands still it steps back to the distance of its strike first", foe.attacks > 0 and from >= _wants(h) - KCombatAI.TOO_CLOSE - 0.1,
+		"it struck from %.2f m, its strike wants %.2f" % [from, _wants(h)])
 	_end(h)
 
 
@@ -139,7 +150,7 @@ func _closed_field() -> void:
 	var over := func(g: Dictionary) -> bool: return String(g["over"]) != ""
 	for closed: bool in [true, false]:
 		# the lynx's nerve goes at the first blow's distance
-		var g := _pair(2.0)
+		var g := _pair(3.1)
 		var combat: Node = g["combat"]
 		if closed:
 			combat.call("enclose", Vector3.ZERO, R)
@@ -202,15 +213,35 @@ func _closed_field() -> void:
 
 # ---- the arena's bouts, by the scene's own clock ----
 
-## bout `k` of a card from the gates to the walk out; or (`old`: no closed field, no end to stepping back) until somebody is
-## through the wall: {full (all of them came), over (who won, "draw"), t, far (one standing), lie (one fallen), left (who
-## stood at the end), stay (of them, who is still in the pit ten seconds later and going nowhere)}
-func _bout(c: Dictionary, k: int, old: bool) -> Dictionary:
+## somebody on his feet stands in the body of a beast on its own (as long, before and behind, and as wide as the bestiary
+## has it, which creature_fight_test.gd holds against the rigs)
+func _in_a_beast(fighters: Array) -> bool:
+	for b_v: Variant in fighters:
+		var b := (b_v as Dictionary)["member"] as KCombatCreature
+		if b == null or not KCombatBestiary.BODY.has(b.pid) or ((b_v as Dictionary)["ai"] as KCombatAI).out:
+			continue
+		var body: Array = KCombatBestiary.BODY[b.pid]
+		for m_v: Variant in fighters:
+			var m: Node3D = (m_v as Dictionary)["member"]
+			if m is KCombatCreature or ((m_v as Dictionary)["ai"] as KCombatAI).out:
+				continue
+			var p: Vector3 = b.global_transform.affine_inverse() * (m.call("feet") as Vector3)
+			if Vector2(p.x / float(body[2]), p.z / float(body[0] if p.z > 0.0 else body[1])).length() < 1.0:
+				return true
+	return false
+
+
+## bout `k` of a card from the gates to the walk out: {full (all of them came), over (who won, "draw"), t, far (one standing),
+## lie (one fallen), left (who stood at the end), stay (of them, who is still in the pit ten seconds later and going
+## nowhere), beasts (how many fight in it), in (seconds somebody stood in one)}. With a fault made again: "open" (no closed
+## field, no end to stepping back), until somebody is through the wall; "middle" (a beast is fought from its middle)
+func _bout(c: Dictionary, k: int, fault: String = "") -> Dictionary:
 	var plan: Object = arena.get("plan")
 	plan.set("next_card", c)
 	plan.set("n_bouts", k - 1)
 	plan.call("_begin_bout")
-	var out := {"full": false, "over": "", "t": 0.0, "far": 0.0, "lie": 0.0, "left": 0, "stay": 0}
+	var old := fault == "open"
+	var out := {"full": false, "over": "", "t": 0.0, "far": 0.0, "lie": 0.0, "left": 0, "stay": 0, "beasts": 0, "in": 0.0}
 	var combat: Node = null
 	var late := false
 	arena.set("paused", false)
@@ -223,13 +254,22 @@ func _bout(c: Dictionary, k: int, old: bool) -> Dictionary:
 			if combat == null:
 				break                              # (nobody at all could be made)
 			out["full"] = bool(plan.get("external_fights")) and (combat.get("fighters") as Array).size() == (c["a"] as Array).size() + (c["b"] as Array).size()
+			for f_v: Variant in combat.get("fighters") as Array:
+				var beast := (f_v as Dictionary)["member"] as KCombatCreature
+				out["beasts"] = int(out["beasts"]) + int(beast != null)
+				if beast != null and fault == "middle":
+					# (his distance from its middle, and its own from half the box its hit points come from)
+					beast.spec["body"] = [0.2, 0.2, 0.2]
+					for l: Dictionary in ((f_v as Dictionary)["ai"] as KCombatAI).moves():
+						l["dist_m"] = (beast.spec["size"] as Vector3).z * 0.5 + 0.7
+				if old:
+					((f_v as Dictionary)["ai"] as KCombatAI).give_s = INF
 			if old:
 				combat.call("open_field")
 				combat.set("routs", true)
-				for f_v: Variant in combat.get("fighters") as Array:
-					((f_v as Dictionary)["ai"] as KCombatAI).give_s = INF
 		if ph == "fight" or (was == "fight" and ph == "after"):
 			out["t"] = plan.get("t") if ph == "fight" else out["t"]
+			out["in"] = float(out["in"]) + (1.0 / 30.0 if ph == "fight" and _in_a_beast(combat.get("fighters")) else 0.0)
 			for f_v: Variant in combat.get("fighters") as Array:
 				var key := "lie" if ((f_v as Dictionary)["ai"] as KCombatAI).out else "far"
 				out[key] = maxf(float(out[key]), _r(f_v))
@@ -241,7 +281,7 @@ func _bout(c: Dictionary, k: int, old: bool) -> Dictionary:
 				if not ((f_v as Dictionary)["ai"] as KCombatAI).out:
 					((f_v as Dictionary)["brain"] as KCombatBrain)._set_state(KCombatBrain.State.RECOVERY, 3.0)
 	arena.set("paused", true)
-	if old or combat == null:
+	if fault != "" or combat == null:
 		return out
 	out["over"] = String(plan.get("winner"))
 	for f_v: Variant in combat.get("fighters") as Array:
@@ -273,9 +313,12 @@ func _arena_bouts() -> void:
 		var lie := 0.0
 		var left := 0
 		var stay := 0
+		var beasts := 0
+		var inside := 0.0
+		var time := 0.0
 		var say: PackedStringArray = []
 		for k in int(arg("bouts", "2")):
-			var b := _bout(by_key[key], k, false)
+			var b := _bout(by_key[key], k)
 			await process_frame                    # (the last bout's are let go)
 			full = full and bool(b["full"])
 			ended = ended and String(b["over"]) in ["a", "b"]
@@ -283,21 +326,32 @@ func _arena_bouts() -> void:
 			lie = maxf(lie, float(b["lie"]))
 			left += int(b["left"])
 			stay += int(b["stay"])
+			beasts += int(b["beasts"])
+			inside += float(b["in"])
+			time += float(b["t"])
 			say.append("%s in %.1f s" % [b["over"], b["t"]])
 		ok("%s, both sides are in the pit" % key, full)
 		ok("%s, fought until a side is down" % key, ended, ", ".join(say))
 		ok("%s, nobody leaves the circle, and the fallen lie inside the wall" % key, far > 0.0 and far <= Plan.FIGHT_R + OUT and lie <= Plan.WALL_IN - 0.3, "%.2f m out, the fallen %.2f" % [far, lie])
+		if beasts > 0:
+			ok("%s, nobody stands in a beast to fight it" % key, inside <= 0.02 * time, "%.1f of %.1f s" % [inside, time])
 		ok("%s, the bout over, the ones left standing walk out by their gate" % key, left > 0 and stay == 0, "%d left standing, %d still in the pit and going nowhere" % [left, stay])
-	# NEG: the old rules on the bouts that got out most: a beast hunt, and two against one
+	# NEG: the old field's rules on the bouts that get out most with them. (Until 2026-12-26 the man against the beetle did
+	# too: with his distance taken from its middle the two wanted distances a metre apart)
 	var gone: PackedStringArray = []
-	for key: String in ["shell", "two_on_one"]:
+	for key: String in ["two_on_one", "three_two"]:
 		if not only.is_empty() and not only.has(key):
 			continue
 		var n := 0
 		for k in 2:
-			n += int(float(_bout(by_key[key], k, true)["far"]) > Plan.PIT_R)
+			n += int(float(_bout(by_key[key], k, "open")["far"]) > Plan.PIT_R)
 			await process_frame
 		gone.append("%s: %d of 2 bouts out through the wall" % [key, n])
 		ok("NEG: %s with the field open and no end to backing off gets out" % key, n > 0, gone[-1])
+	# NEG: the distances between a man and the tiger as they were
+	if only.is_empty() or only.has("noxii"):
+		var o := _bout(by_key["noxii"], 0, "middle")
+		await process_frame
+		ok("NEG: by its middle and its box, the tiger is fought from in its head", float(o["in"]) > 0.3 * float(o["t"]), "%.1f of %.1f s" % [o["in"], o["t"]])
 	arena.queue_free()
 	await process_frame

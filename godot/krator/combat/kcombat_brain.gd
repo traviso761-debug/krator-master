@@ -490,6 +490,11 @@ func enter_downed(fall_clip: String = "knock_down", getup_clip: String = "ual_ge
 	play_resolved_clip(fall_clip if fall_clip != "" else "knock_down")
 
 
+## flat on the ground: thrown down and not yet getting up
+func is_lying() -> bool:
+	return state == State.DOWNED and _downed_phase == 0
+
+
 func on_slot_promoted(defender: Node) -> void:
 	if target_brain == null and defender is KCombatBrain:
 		target_brain = defender as KCombatBrain

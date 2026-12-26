@@ -10,7 +10,7 @@ own; putting it in a town is the owner's choice.
 | `thunderdome_arena.gd` / `.tscn` | the scene: the building from the post-apoc pack with its old stands cut out, the new stands, stairs, box and banners, the gate rigs, the stage pieces on their sledges and their hands, the bouts on the combat engine, the attendants who drag the fallen off, the crowd on the shared pool |
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the stage swaps, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
-| `tests/arena/thunderdome_bouts_test.gd` | headless: every card's bouts by the scene's own clock, from the gates to the walk out: each fought until a side is down, nobody out of the circle, the winners out by their gate. Its first half tests the two rules behind that with beasts that need no model file |
+| `tests/arena/thunderdome_bouts_test.gd` | headless: every card's bouts by the scene's own clock, from the gates to the walk out: each fought until a side is down, nobody out of the circle, nobody in the body of the beast he fights, the winners out by their gate. Its first half tests the two rules behind that with beasts that need no model file |
 
 ## Run
 

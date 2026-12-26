@@ -283,7 +283,7 @@ func _on_exchange_contact(exchange: Dictionary, hit_report: Dictionary) -> void:
 	if def_brain.actor_3d != null:
 		var start_p := _pos(def_brain.actor_3d)
 		var self_p := _pos(self)
-		var pull_dist := float(move_d.get("pull_dist_m", 1.35))
+		var pull_dist := float(move_d.get("pull_dist_m", 1.35)) + KCombatAI.girth_toward(def_brain.actor_3d, self_p)
 		var to_def := start_p - self_p
 		to_def.y = 0.0
 		var basis_z := (global_transform.basis.z if is_inside_tree() else transform.basis.z).normalized()

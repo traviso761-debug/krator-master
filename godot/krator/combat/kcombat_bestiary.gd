@@ -10,8 +10,9 @@ extends RefCounted
 ##                                                so KCombatAI.moves finds only its own strikes)
 ##
 ## A species' size comes from its rig (fauna_rigged.glb and the other packs: the probe in tests/combat/creature_fight_test.gd
-## prints them): it sets the hit points (by the cube root of its box), the reach of its strikes (half its length and a
-## metre), and what it can reach on a person (an animal under 0.6 m goes for the legs).
+## prints them): it sets the hit points (by the cube root of its box) and what it can reach on a person (an animal under
+## 0.6 m goes for the legs). Its body as drawn (BODY) sets the reach of its strikes, past its nose, and how far off one who
+## strikes at it stands (skin_at): outside it.
 
 ## per family: skills (0..100), natural armour (cut, pierce, blunt), and the strikes it knows
 const FAMILIES := {
@@ -109,6 +110,36 @@ const FAUNA := {
 	"br_arena_tiger": ["cat", [0.95, 1.84, 2.65]],   # the Beast Riders' jungle tiger (its rig: caravan_spawner.gd)
 }
 
+## how far each rig's body goes from the place a fight measures to (its origin, on the ground), standing: ahead to its nose,
+## behind to its tail, out to a flank (metres; tests/creature_fight_test.gd holds them against the rigs). Distances are
+## taken from these, not from the boxes above, which set the hit points: the Beast Riders' rigs were all built to other
+## lengths than their boxes (the tiger is 4.80 m long, not 2.65)
+const BODY := {
+	"yak": [1.54, 1.18, 0.54], "water-buffalo": [1.41, 1.28, 0.58], "great-aurochs": [3.65, 3.55, 0.88],
+	"crater_caribou": [1.27, 0.80, 0.44], "pack-glyptodont": [1.37, 1.53, 0.76], "two-snout-mammoth": [3.97, 2.88, 1.14],
+	"mule": [1.28, 0.98, 0.29], "donkey": [1.06, 0.81, 0.25], "horse": [1.36, 1.15, 0.32],
+	"fc_jarnhold_highland_garron": [1.35, 0.98, 0.26], "strongbow_basalt_mule": [1.39, 1.00, 0.30],
+	"bactrian-camel": [1.55, 1.12, 0.35], "dasri_train_salt_dromedary": [1.70, 1.07, 0.31],
+	"suevite_lynx": [0.69, 0.49, 0.15], "thermal_macaque": [0.43, 0.32, 0.14], "dalab-lizard": [1.28, 1.32, 0.47],
+	"rift-pack-hexapod": [1.39, 1.51, 0.68], "abyss_riding_lizard": [1.42, 1.50, 0.45], "rust_crab": [0.63, 0.30, 0.68],
+	"chamber_climber": [0.58, 0.70, 0.37], "scree_runner": [0.68, 0.82, 0.43], "silt_skipper": [0.31, 0.37, 0.21],
+	"gills_salt_licker": [0.48, 0.57, 0.35], "vapora_wader": [0.49, 0.33, 0.17], "lodestar_moth": [0.23, 0.12, 0.17],
+	"slot_glider": [0.54, 0.69, 1.28], "br_ridge_raptor": [2.05, 2.05, 0.39], "br_staghorn_beetle": [1.87, 1.84, 1.19],
+	"br_threehorn_tricorn": [2.25, 2.25, 0.98], "br_loyalist_land_crab": [1.22, 1.21, 1.60],
+	"br_quetzalcoatlus": [2.11, 2.11, 1.46], "br_wingclaw_archaeopteryx": [3.77, 3.78, 1.77],
+	"br_nightwing_bat": [0.60, 0.60, 0.99], "br_giant_dragonfly": [3.10, 3.10, 4.09], "br_jungle_mammoth": [3.00, 3.00, 1.02],
+	"br_draught_millipede": [3.67, 3.65, 1.46], "br_hardshell_glyptodont": [1.75, 1.75, 0.87],
+	"br_arena_tiger": [2.40, 2.40, 0.48],
+	# the walkers whose hull and guns, over a beast's head and a person's, stand out past their legs: up to MECH_UP. (The
+	# others fill their boxes)
+	"an_lamplighter": [0.60, 0.42, 0.95], "an_porter": [2.15, 2.64, 2.45], "an_shroud": [0.61, 1.52, 1.79],
+	"an_tripod": [3.00, 4.00, 3.55], "iz_aquilifer": [1.76, 1.47, 2.28], "iz_baiulus": [1.08, 1.14, 2.05],
+	"iz_castra": [1.45, 2.18, 1.67], "iz_centurion": [2.09, 1.93, 2.01], "iz_clipeus": [1.20, 0.59, 2.04],
+	"iz_fabrica": [1.19, 0.67, 1.76], "iz_forfex": [2.50, 1.96, 1.18], "iz_hoist": [1.88, 3.04, 2.58],
+	"iz_lictor": [1.28, 0.52, 1.66], "iz_rota": [1.35, 0.60, 2.25], "iz_speculator": [0.50, 0.85, 1.15],
+}
+const MECH_UP := 3.0             # metres: as high as a mammoth's head
+
 ## stationary predatory carnivorous flora (kept separate from FAUNA so GLB fauna-pack probes stay untouched)
 const FLORA := {
 	"greatsundew": ["ambush_flora", [3.60, 1.65, 3.60]],
@@ -151,6 +182,10 @@ const MOVES := {
 	"acid_engulf": {"label": "Digestive Engulf", "base_dmg": 44.0, "poise_dmg": 65.0, "dmg_type": "cut", "zone": "stomach", "motion": "rear_slam", "hit_t": 0.52, "len": 1.15, "heavy": true},
 }
 
+## how far past its nose an animal's strikes land (the clips lunge, snap or sweep the body forward: KCombatCreature)
+const STRIKES_WITH := 0.7
+const SWING := 0.25              # radians: skin_at
+
 const ZONE_Y := {"head": 1.55, "chest": 1.30, "stomach": 1.05, "arm": 1.18, "legs": 0.50}
 
 
@@ -163,9 +198,10 @@ static func _spec(key: String, kind: String, family: String, box: Array) -> Dict
 	var bulk := pow(maxf(0.001, w * h * l), 1.0 / 3.0)
 	var hp := clampf(60.0 * bulk, 15.0, 420.0) * (1.6 if kind == "mech" else 1.0)
 	# its reach from its own middle: half its length (or width, for one wider than long) and what it strikes with
-	var reach := maxf(l, w) * 0.5 + (0.9 if kind == "mech" else 0.7)
+	var reach := maxf(l, w) * 0.5 + (0.9 if kind == "mech" else STRIKES_WITH)
 	return {
 		"key": key, "kind": kind, "family": family, "size": Vector3(w, h, l), "hp": hp, "reach": reach,
+		"body": [l * 0.5, l * 0.5, w * 0.5],
 		"skills": (fam["skills"] as Dictionary).duplicate(), "armour": (fam["armour"] as Array).duplicate(), "moves": (fam["moves"] as Array).duplicate(),
 		"style": "creature:" + key,
 		"species": "mech" if kind == "mech" else "beast",
@@ -177,7 +213,10 @@ static func fauna(key: String) -> Dictionary:
 	if not FAUNA.has(key):
 		return {}
 	var e: Array = FAUNA[key]
-	return _spec(key, "fauna", String(e[0]), e[1])
+	var sp := _spec(key, "fauna", String(e[0]), e[1])
+	sp["body"] = (BODY[key] as Array).duplicate()
+	sp["reach"] = float(sp["body"][0]) + STRIKES_WITH
+	return sp
 
 
 ## a stationary predatory carnivorous plant's fighting record ({} if unknown)
@@ -187,7 +226,24 @@ static func flora(key: String) -> Dictionary:
 	var e: Array = FLORA[key]
 	var sp := _spec(key, "flora", String(e[0]), e[1])
 	sp["stationary"] = true
+	# (its leaves lie spread on the ground: it is met at its crown, half way in to its middle, and so within its own reach.
+	# It can step up to nobody)
+	sp["body"] = (sp["body"] as Array).map(func(m: float) -> float: return m * 0.5)
 	return sp
+
+
+## how far from its middle its skin is, in the direction `a` off its nose (radians): an ellipse through its nose, its tail
+## and its flanks (within 0.2 m of the rigs' own outlines), blunt at both ends, for its head and its tail swing SWING to
+## either side as it strikes. A walker's is squarer: it stands on feet at its corners
+static func skin_at(spec: Dictionary, a: float) -> float:
+	var b: Array = spec["body"]
+	if String(spec["kind"]) == "mech":
+		return pow(pow(cos(a) / maxf(0.05, float(b[0] if cos(a) >= 0.0 else b[1])), 4.0) + pow(sin(a) / maxf(0.05, float(b[2])), 4.0), -0.25)
+	var u := acos(clampf(absf(cos(a)), 0.0, 1.0))                  # off its line, 0 at the nose and the tail, a quarter turn at the flank
+	u = maxf(0.0, u - SWING) * (PI * 0.5) / (PI * 0.5 - SWING)
+	var along := cos(u) / maxf(0.05, float(b[0] if cos(a) >= 0.0 else b[1]))
+	var across := sin(u) / maxf(0.05, float(b[2]))
+	return 1.0 / sqrt(along * along + across * across)
 
 
 ## a walker of the Mechs kit (mechs.glb; its prototype's meta: w, d, h): small under 2.2 m, large over 5
@@ -196,7 +252,10 @@ static func mech(key: String, meta: Dictionary) -> Dictionary:
 	var d := maxf(0.4, float(meta.get("d", 1.5)))
 	var h := maxf(0.4, float(meta.get("h", 2.0)))
 	var family := "mech_small" if h < 2.2 else ("mech_large" if h > 5.0 else "mech_mid")
-	return _spec(key, "mech", family, [w, h, d])
+	var sp := _spec(key, "mech", family, [w, h, d])
+	if BODY.has(key):
+		sp["body"] = (BODY[key] as Array).duplicate()
+	return sp
 
 
 static func stats_for(spec: Dictionary) -> KCombatStats:
