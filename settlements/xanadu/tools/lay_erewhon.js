@@ -124,7 +124,7 @@ const ways = [
   // Citadel upper court cross-path
   { cls: 'main', w: 9.0, pts: [[-105, 345], [0, 315], [95, 350]] },
   // Pleasure Dome of the Bay Islet landing path
-  { cls: 'main', w: 6.5, pts: [[-20, -562], [-20, -588]] },
+  { cls: 'main', w: 6.5, pts: [[-20, -563.5], [-20, -588]] },
 ];
 
 function nearStreet(x, z, clearance = 8.5) {
@@ -268,6 +268,17 @@ for (let gz = -48; gz <= 215; gz += 26) {
     rIdx += 1;
     placeLot({ kit: 'xanadu', key, cls, civic: false, x: jx, z: jz, ry, people: ppl, pad: 2.5 });
   }
+}
+
+// Set down where they belong once everything is placed, so the greedy placement above (and with it every id) stays as it was:
+// the isle's landing stair with its foot in the lake (its stair ran at the hill), the garden clear of the east-west avenue and
+// along it (its front half stood in the road)
+for (const m of [
+  { was: [-20, -560], key: 'xa_ghat', x: -20, z: -552, ry: 0 },
+  { was: [-52, 42], key: 'xa_garden', x: -50.9, z: 31.3, ry: 0.189 },
+]) {
+  const l = lots.find((o) => o.key === m.key && o.x === m.was[0] && o.z === m.was[1]);
+  Object.assign(l, { x: m.x, z: m.z, y: footY(m.x, m.z, m.ry, l.w, l.d), ry: m.ry });
 }
 
 // Add garden plots / courtyard monuments outside Citadel/temple

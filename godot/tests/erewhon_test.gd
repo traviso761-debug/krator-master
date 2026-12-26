@@ -114,6 +114,7 @@ func _physics_process(_dt: float) -> bool:
 	if phase == 0 and frame == 4:
 		_check_erewhon_ground()
 		_check_erewhon_town_and_interiors()
+		_check_erewhon_seats()
 		_check_erewhon_spots()
 		_check_erewhon_on_foot()
 		_check_erewhon_sim()
@@ -272,6 +273,72 @@ func _check_erewhon_town_and_interiors() -> void:
 				else:
 					off_bed += 1
 	ok("Sim beds in furnished houses lie on drawn beds", on_bed >= 300 and off_bed == 0, "on=%d off=%d" % [on_bed, off_bed])
+
+
+## the open-air pieces set down right: the quays and washing stairs by the lake as their kit drew them for it, the garden and the parterre level
+## and out of the road
+func _check_erewhon_seats() -> void:
+	var town: RefCounted = er_scene.get("town")
+	var g: RefCounted = er_scene.get("ground")
+	var floors: Dictionary = (town.get_script() as Script).get_script_constant_map().get("FLOORS", {})
+	var LAKE := -520.0
+	var afloat: Array = []      # the small quays whose boats hang over the lake or lie under it: how high the bottom of their hulls is, and the top
+	var stairs: Array = []      # the washing stairs that do not run down into the lake, or whose landing is not at the shore
+	var buried: Array = []      # ground over a floor
+	var in_road: Array = []
+	var n := 0
+	for L: Dictionary in town.call("_plan_lots"):
+		var key := str(L["key"])
+		if not key in ["xa_quay", "xa_ghat", "xa_harbour_quay", "xa_garden", "xa_parterre"]:
+			continue
+		n += 1
+		var at := Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), float(L["y"]), float(L["z"])))
+		if key == "xa_quay" and (at.origin.y - 0.1 > LAKE - 0.1 or at.origin.y + 0.4 < LAKE + 0.1):
+			afloat.append([L["id"], snappedf(at.origin.y - 0.1 - LAKE, 0.01), snappedf(at.origin.y + 0.4 - LAKE, 0.01)])
+		if key == "xa_ghat":
+			var low := at * Vector3(0.0, -2.75, 8.0)
+			var back := at * Vector3(0.0, -0.28, -9.0)
+			if low.y > LAKE or float(g.height_at(low.x, low.z)) > LAKE or absf(float(g.height_at(back.x, back.z)) - back.y) > 0.3 or absf(at.origin.y - LAKE - 1.2) > 0.1:
+				stairs.append([L["id"], "foot %.2f over the lake, its bed %.2f, the shore %.2f over the landing" % [low.y - LAKE,
+					float(g.height_at(low.x, low.z)) - LAKE, float(g.height_at(back.x, back.z)) - back.y]])
+		var worst := 0.0
+		for f: Array in floors.get(key, []) if floors.has(key) else [[-19.0, -15.0, 19.0, 15.5, 0.0, 0.0]] if key == "xa_garden" else [[-4.0, -4.0, 4.0, 4.0, 0.0, 0.0]]:
+			for j in 13:
+				for i in 13:
+					var p := at * Vector3(lerpf(f[0], f[2], i / 12.0), lerpf(f[4], f[5], j / 12.0), lerpf(f[1], f[3], j / 12.0))
+					if key == "xa_harbour_quay" or (key == "xa_garden" and f[5] < f[4]):      # its yard is the shore's own; the steps run out into the ground
+						continue
+					worst = maxf(worst, float(g.height_at(p.x, p.z)) - p.y)
+					for w: Dictionary in (town.get("laid") as Dictionary)["ways"]:
+						for k in range(1, (w["pts"] as Array).size()):
+							var a := Vector2(w["pts"][k - 1][0], w["pts"][k - 1][1])
+							var b := Vector2(w["pts"][k][0], w["pts"][k][1])
+							var q := Vector2(p.x, p.z)
+							if q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)) < float(w["w"]) * 0.5 and not in_road.has(L["id"]):
+								in_road.append(L["id"])
+		if worst > 0.08:
+			buried.append([L["id"], key, snappedf(worst, 0.01)])
+	ok("Erehwon's moored boats float", afloat.is_empty() and n == 8, str(afloat))
+	ok("Erehwon's washing stairs run from the shore down into the lake", stairs.is_empty(), str(stairs))
+	ok("Erehwon's landings, quays, garden and parterre stand clear of the ground", buried.is_empty(), str(buried))
+	ok("Erehwon's open-air pieces stand clear of the roads", in_road.is_empty(), str(in_road))
+	# on what is drawn: a lamp's post up to its lantern, and nothing across the garden's gates
+	var post := _drawn_between("xanadu:xa_harbour_quay#0", Vector3(8.0, 3.0, -4.4), Vector3(9.0, 3.0, -4.4)) and _drawn_between("xanadu:xa_harbour_quay#0", Vector3(-9.0, 3.0, -4.4), Vector3(-8.0, 3.0, -4.4))
+	ok("Erehwon's quay lamps have a post up to the lantern", post)
+	var shut: Array = [-6.0, 0.0, 6.0].filter(func(u: float) -> bool: return _drawn_between("xanadu:xa_garden#0", Vector3(u, 0.8, 17.0), Vector3(u, 0.8, 13.0)))
+	ok("Erehwon's garden gates are open, its wall between them stands", shut.is_empty() and _drawn_between("xanadu:xa_garden#0", Vector3(3.0, 0.8, 17.0), Vector3(3.0, 0.8, 13.0))
+		and _drawn_between("xanadu:xa_garden#0", Vector3(12.0, 0.8, 17.0), Vector3(12.0, 0.8, 13.0)), "shut at u %s" % str(shut))
+
+
+func _drawn_between(proto: String, a: Vector3, b: Vector3) -> bool:
+	for s: Dictionary in ((er_scene.get("town").get("city").get("protos") as Dictionary)[proto] as Dictionary)["surfaces"]:
+		var V: PackedVector3Array = s["arrays"][Mesh.ARRAY_VERTEX]
+		var I: Variant = s["arrays"][Mesh.ARRAY_INDEX]
+		for k in range(0, (I as PackedInt32Array).size() if I != null else V.size(), 3):
+			var t: Array = [k, k + 1, k + 2].map(func(i: int) -> Vector3: return V[I[i]] if I != null else V[i])
+			if Geometry3D.segment_intersects_triangle(a, b, t[0], t[1], t[2]) != null:
+				return true
+	return false
 
 
 ## where the town's people stand in the open: a spot for each who works at a place, and every spot dry, on the floor that is drawn there, clear of

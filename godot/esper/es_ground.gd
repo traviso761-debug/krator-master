@@ -189,6 +189,9 @@ func _grid(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z:
 ## the footprint sagging below the pad, and the town's lowest-ground seat with it), and past it the ground is only cut,
 ## falling to the pad on a bank of `bank` metres a metre (1: one in one) out to where the bank meets the ground.
 ##   pads: [{x, z, ry, w, d, y, bank?}] (y the level; w and d the footprint, along the lot's local x and z)
+## A pad with "cut" only lowers what stands over it and fills nothing (a landing on a shore, whose front is over the water),
+## and may say how far past the footprint it is level ("rim", a cell's diagonal if not) and where it starts to fall, to
+## the lot's front ("fall": [v, metres a metre]: a stair's slope under the stair).
 ## Returns the number of grid nodes moved (stats["pad_nodes"]).
 func level_pads(pads: Array) -> int:
 	var moved := 0
@@ -199,8 +202,11 @@ func level_pads(pads: Array) -> int:
 		var c := cos(float(P.get("ry", 0.0)))
 		var sn := sin(float(P.get("ry", 0.0)))
 		# grown by a cell's diagonal: a turned lot's corner cell has nodes up to that far off its box in its own frame
-		var hw := float(P["w"]) * 0.5 + c_near * 1.415
-		var hd := float(P["d"]) * 0.5 + c_near * 1.415
+		var rim := float(P.get("rim", c_near * 1.415))
+		var hw := float(P["w"]) * 0.5 + rim
+		var hd := float(P["d"]) * 0.5 + rim
+		var cut := bool(P.get("cut", false))
+		var fall: Array = P.get("fall", [0.0, 0.0])
 		var y := float(P["y"])
 		var bank := float(P.get("bank", 1.0))
 		# the bank reaches as far as the ground needs, 24 m at most
@@ -218,12 +224,12 @@ func level_pads(pads: Array) -> int:
 				var v := gx * sn + gz * c
 				var out := maxf(maxf(absf(u) - hw, absf(v) - hd), 0.0)
 				var k := j * n_near + i
-				if out <= 0.0:
+				if out <= 0.0 and not cut:
 					if absf(near[k] - y) > 0.001:
 						near[k] = y
 						moved += 1
 					continue
-				var cap := y + out * bank
+				var cap := y + out * bank - maxf(v - float(fall[0]), 0.0) * float(fall[1])
 				if near[k] > cap + 0.001:
 					near[k] = cap
 					moved += 1

@@ -80,6 +80,7 @@ func _ground_pads() -> Array:
 		if str(L.get("key", "")) in OPEN_LOT_KEYS:
 			pads.append({"x": float(L["x"]), "z": float(L["z"]), "ry": float(L.get("ry", 0.0)),
 				"w": float(L["w"]), "d": float(L["d"]), "y": float(L["y"]) + 0.05})
+	pads.append_array(t.call("shore_cuts"))
 	return pads
 
 

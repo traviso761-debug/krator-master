@@ -226,3 +226,13 @@ ever to bound a town's draw cost, it should count the drawn mesh: Godot's pack m
 - **Fixed: the Black Ninth's rope rails hung as 32 m lines at y 3.95 with no posts.** They stand on stanchions now (82091fec5,
   `extra/88zh`, `88zk`; the same commit seats the Glass-Eaters' signal mast on its deck,
   `kits/yuni/src/59j-yu-glasseater-parts.js`). Check any `vRope` line drawn without posts. (sweep 2026-12-16, kit-ports)
+
+## The public garden's gates are walled shut (2026-12-26, open; Erewhon's town in Godot opens them)
+
+`buildXaGarden` (`src/81-xa-public.js`) draws the front wall and its coping the garden's whole width, and three `xnRoom` panels in it, across
+its three open arches: 1.46 m of wall stands in every gate. Fixing it in the source reaches 315 pages, so it waits for the next all-builds
+rebuild: the wall and coping in pieces between the arches (u -7.6..-4.4, -1.8..1.8 and 4.4..7.6 free), no panels. Until then
+`godot/erewhon/er_town.gd` cuts the gates into the loaded piece (`GARDEN_GATES`, `_gaps_in`); every other town that lays `xa_garden` has them shut.
+
+Erewhon's pack (`godot/data/erewhon/kits/xanadu.glb`) is older than this source. Its `xa_harbour_quay` was exported again on 2026-12-26 (lamp
+posts and bollards up to their heads, `src/88f-xa-harbour.js` of 2026-12-12) and put in the place of the old one; the other 141 pieces are as they were.
