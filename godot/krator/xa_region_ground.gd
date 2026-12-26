@@ -2796,6 +2796,20 @@ func _basinless(rows: Array) -> bool:
 	return true
 
 
+## how far off a lake's row counts when the water is laid, nearest first: a sheet is drawn by its first row, which so counts as the nearest of them
+## all; the others draw nothing and come last
+func _lake_rank(L: Dictionary, off: float, cp: Vector2) -> float:
+	var key := str(_sheet_of.get(str(L.get("id", "")), ""))
+	if key == "":
+		return off
+	var rows: Array = _sheet_rows[key]
+	if str((rows[0] as Dictionary)["id"]) != str(L["id"]):
+		return 1.0e6
+	for R: Dictionary in rows:
+		off = minf(off, _box_off(R["box"], cp))
+	return off
+
+
 func _lake(parent: Node3D, L: Dictionary) -> void:
 	if L.has("clip"):
 		_lake_clipped(parent, L)

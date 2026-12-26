@@ -476,7 +476,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   is lighter than nine tenths of it: turf lies flat to a low sun and a crown stands up to it, so at one lightness a crown shines twice as bright, and the middle distance
   was mint green, then lime, behind a dark meadow. Where the grass is straw the leaves go to olive, no lighter than turf (`krator/biome_lie.gd leafy`), not to gold.
   Purple, orange and white crowns keep their hue; no crown, of whatever colour, gives back more than four tenths of the light that falls on it, counted over the leaves
-  about a place and not leaf by leaf, so a white one keeps its lights and darks (they burnt out to one flat shape, and the grade darkened the land for them). The far
+  about a place and not leaf by leaf, so a white one keeps its lights and darks (they burnt out to one flat shape, and the grade darkened the land for them). A plain
+  colour gives back a quarter at most of the light it is seen by (`HUED_MOST`, a maple's red): at a white crown's lightness the tone curve washed the maples out to
+  apricot and the gold trees to cream. A pale blossom is held as the white ones are. The far
   cards take the rule from the same leaves as the tree they stand for (30 kinds compared at 330 m; the dwarf pine alone is out, by 1.27 where 1.18 is the limit). In its own shade a crown keeps some
   of the sun; under a mountain's shadow it keeps none, near or far (`lib/crown_light.gdshaderinc`): woods stood sunlit on the dark floor of a valley. The sun's shadow maps end at 320 m, and past them
   a stem stood sunlit in the middle of its crown: there the crown itself shades its wood (`crown_inside`).
@@ -504,6 +506,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   shadow map tells them all, the mist too, and no edge of it shows on what works its shade out for itself. A worker lays it again every 60 m or .36 degrees of the
   sun (35 to 70 ms); with the sun high or no range in its way there is none. Seen at Opal: figures and crates of plain material went from sunlit to shaded, and nothing else in
   the picture moved. `tests/xanadu_shade_sheet_test.gd -- --drawn` (9). In the shade's own soft edge (some 380 m deep for a range 3 km off) such things still stand sunlit.
+- **The nearest water comes first** (2026-12-26, `krator/eh_region_ground.gd` `_update_water`, `krator/xa_region_ground.gd` `_lake_rank`; `--water-in-order`): after a jump the
+  lakes are laid four a frame, and they came in the list's order, so the one beside the walker could be the thousandth and lie dry for some four seconds. Now the
+  nearest come first; the rows of a sheet that draw nothing come last. `tests/xanadu_water_first_test.gd` (10).
 - **The turf** (2026-12-26, `godot/shaders/near/near_lie`, `near_grass`, `near_shade`; `--old-meadow`): beside the hero slice the path held up and the meadow was an even green carpet.
   Turf that has grown over its own old tussocks lies in hummocks now, with wide lanes between them (`"lumps"` in a soil's `near`), each blade takes the light of the side of the
   hummock it stands on, and the field falls apart into straw and green, a few steps across and wandering (`"mottle"`). A soil's own tussocks are bells: as half balls they stood
@@ -530,6 +535,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   upright one is broader and lower. As many triangles as before, to within two in a hundred.
   A wide shrub is several grown together, and those at its edge were near as tall as the one in the middle: a box hedge. They are the lower the farther out they stand, so it is a mound; and a narrow
   shrub is a low one, where each had been about 2.4 m tall whatever its width, a column. Their leaves are read from a finer copy of their picture (`near_scrub`): from thirty metres a bough was a smooth lobe.
+  The close wall of leaves behind the boughs had leaves twice as large as theirs, drawn out into straw where a face looks up or down: they are of one size with the boughs', laid on by the
+  way each face really looks, and darker, as what lies inside a shrub is.
 - **Copper Glacier's tundra is warm and stands in lumps** (2026-12-26, `terrain_rules.json`): its two greens were a grey khaki; the dry one is straw, the lush one olive, and the tundra has cushions and
   heaves with moss between them.
 - **Where two soils meet the edge crumbles** (2026-12-26, `biome_soils.gdshaderinc` `bs_ground`, `bs_over`; `--hard-edges`): peat lay on the south rim's lichen like spilled paint, and in the Rift a
@@ -596,7 +603,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 14 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
   night, the giant's eclipse and every other scene keep theirs.
-- `godot/tests/xanadu_land_green_test.gd` (headless, 29 checks; 18 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out.
+- `godot/tests/xanadu_land_green_test.gd` (headless, 32 checks; 25 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out
+  or washes out.
 - `godot/tests/lplant/flower_plants_test.gd` (headless, 11 checks): the flowers as plants.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.

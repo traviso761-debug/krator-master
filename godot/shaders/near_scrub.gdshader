@@ -12,7 +12,6 @@ render_mode cull_disabled, world_vertex_coords;
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 
 varying vec3 v_w;
-varying vec3 v_n;
 varying vec2 v_deep;      // how open to the sky a place is; on the body which wall of leaves
 
 void vertex() {
@@ -25,13 +24,13 @@ void vertex() {
 #endif
 	VERTEX.y += near_lift(MODEL_MATRIX[3].xz, distance(MODEL_MATRIX[3].xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
 	v_w = VERTEX;
-	v_n = NORMAL;
 	v_deep = UV2;
 }
 
-// (the side of a body a place lies on, as a picture's two axes: right and down)
+// (the side of a body a place lies on, as a picture's two axes: right and down. Its leaves as large as the boughs': a cell of these is .34 to .60 m across, and at
+// .8 m a cell the wall's were twice theirs, seen from a few metres through a gap)
 vec2 side(vec3 p, vec3 n) {
-	return 1.25 * (abs(n.y) > 0.6 ? p.xz : abs(n.x) > abs(n.z) ? vec2(p.z, -p.y) : vec2(p.x, -p.y));
+	return 2.4 * (abs(n.y) > 0.6 ? p.xz : abs(n.x) > abs(n.z) ? vec2(p.z, -p.y) : vec2(p.x, -p.y));
 }
 
 void fragment() {
@@ -39,10 +38,12 @@ void fragment() {
 	vec3 c = land_greened(max(COLOR.rgb, vec3(0.0)));
 #ifdef BODY
 	// (what shows of it between the boughs, a third of a shrub, is a close wall of the same leaves in their shade)
-	vec2 ux = side(dFdx(v_w), v_n), uy = side(dFdy(v_w), v_n);
-	vec4 t = textureLod(leaves, (vec2(v_deep.y, 4.0) + (16.0 + 480.0 * fract(side(v_w, v_n))) / 512.0) * vec2(0.5, 0.2),
+	// (laid on by the way the wall itself faces: by the lump's, which its draught at the foot leaves behind, they were drawn out into straw)
+	vec3 wx = dFdx(v_w), wy = dFdy(v_w), wall = normalize(cross(wx, wy));
+	vec2 ux = side(wx, wall), uy = side(wy, wall);
+	vec4 t = textureLod(leaves, (vec2(v_deep.y, 4.0) + (16.0 + 480.0 * fract(side(v_w, wall))) / 512.0) * vec2(0.5, 0.2),
 		clamp(log2(max(max(length(ux), length(uy)) * 480.0, 1.0)), 0.0, 4.0));
-	ALBEDO = c * t.r * 0.80 * mix(vec3(0.90, 0.99, 1.12), vec3(1.08, 1.0, 0.80), t.r);
+	ALBEDO = c * t.r * 0.66 * mix(vec3(0.90, 0.99, 1.12), vec3(1.08, 1.0, 0.80), t.r);
 #else
 	vec2 ux = dFdx(UV), uy = dFdy(UV);
 	vec4 t = texture(leaves, UV, -0.9);      // (a finer copy than the pixel asks for: in the coarse ones a bough of leaves was a smooth lobe from thirty metres)

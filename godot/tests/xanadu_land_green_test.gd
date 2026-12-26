@@ -10,6 +10,7 @@ const INC := "res://shaders/lib/land_green.gdshaderinc"
 const LUM := Vector3(0.2126, 0.7152, 0.0722)
 const LEAF := Vector2(0.35, 0.90)     # lib/land_green LEAF_FROM, LEAF_MOST
 const PALE := Vector2(0.22, 0.40)     # and PALE_FROM, PALE_MOST
+const HUED := 0.24                    # and HUED_MOST
 const KEEP := 0.8                     # and LEAF_KEEP
 const XANADU := Vector2(-223008.0, -54432.0)
 const RIFT := Vector2(-252512.0, -59360.0)      # its floor, the darkest turf
@@ -48,7 +49,12 @@ func _greened_in(c: Vector3, all: Vector3, land: Vector4) -> Vector3:
 	var held := minf(m, own * LEAF.x) + span * (1.0 - exp(-maxf(m - own * LEAF.x, 0.0) / span))
 	var leaf := smoothstep(-0.10, 0.10, (c.y - c.x) / g) * smoothstep(0.05, 0.30, (c.y - c.z) / g) * smoothstep(0.0, 0.2, land.w)
 	var to := lerpf(m, held, leaf)
-	var pale := minf(to, PALE.x) + (PALE.y - PALE.x) * (1.0 - exp(-maxf(to - PALE.x, 0.0) / (PALE.y - PALE.x)))
+	var of := all.max(c * 0.45).max(Vector3.ONE * 1.0e-4)
+	var top := maxf(of.x, maxf(of.y, of.z))
+	var hued := smoothstep(0.35, 0.75, 1.0 - minf(of.x, minf(of.y, of.z)) / top)
+	var most := lerpf(PALE.y, HUED * of.dot(LUM) / top, hued)
+	var from := most * (PALE.x / PALE.y)
+	var pale := minf(to, from) + (most - from) * (1.0 - exp(-maxf(to - from, 0.0) / (most - from)))
 	to = lerpf(to, pale, smoothstep(0.0, 0.2, land.w))
 	to *= lerpf(l / m, pow(l / m, KEEP), smoothstep(0.0, 0.2, land.w)) if l > m else l / m
 	return (c * (to / l)).lerp(grass * (to / own), smoothstep(0.02, 0.30, (c.y - maxf(c.x, c.z)) / g) * land.w)
@@ -79,7 +85,10 @@ func _leaves(lie: RefCounted) -> void:
 		and text.contains("float m = max(dot(all, LUM), 0.45 * l);") and text.contains("return land_greened_in(c, c);")
 		and text.contains("to *= l > m ? mix(l / m, pow(l / m, LEAF_KEEP), smoothstep(0.0, 0.2, land_green.w)) : l / m;")
 		and text.contains("const float PALE_FROM = 0.22;") and text.contains("const float PALE_MOST = 0.40;")
-		and text.contains("float pale = min(to, PALE_FROM) + (PALE_MOST - PALE_FROM) * (1.0 - exp(-max(to - PALE_FROM, 0.0) / (PALE_MOST - PALE_FROM)));")
+		and text.contains("const float HUED_MOST = %s;" % HUED) and text.contains("vec3 of = max(max(all, 0.45 * c), vec3(1e-4));")
+		and text.contains("float hued = smoothstep(0.35, 0.75, 1.0 - min(min(of.r, of.g), of.b) / top);")
+		and text.contains("float most = mix(PALE_MOST, HUED_MOST * dot(of, LUM) / top, hued);") and text.contains("float from = most * (PALE_FROM / PALE_MOST);")
+		and text.contains("float pale = min(to, from) + (most - from) * (1.0 - exp(-max(to - from, 0.0) / (most - from)));")
 		and text.contains("to = mix(to, pale, smoothstep(0.0, 0.2, land_green.w));")
 		and text.contains("float leaf = smoothstep(-0.10, 0.10, (c.g - c.r) / g) * smoothstep(0.05, 0.30, (c.g - c.b) / g) * smoothstep(0.0, 0.2, land_green.w);")
 		and text.contains("mix(c * (to / l), land_green.rgb * (to / own), smoothstep(0.02, 0.30, (c.g - max(c.r, c.b)) / g) * land_green.w)"))
@@ -132,17 +141,29 @@ func _leaves(lie: RefCounted) -> void:
 	ok("  and of two the paler one stays the paler", rises)
 	# what is meant to stand out: jacaranda, flame, cherry, silver, blue spruce, autumn gold, straw
 	var moved := 0.0
-	var dimmed := 0.0
 	var top := 0.0
 	for h: int in [0x7a4fa8, 0xd8602a, 0xe8a8c0, 0xc8ccc8, 0x6f8a9a, 0xd0a030, 0xf0d840, 0xb8a878, 0x6a2a28, 0xfafaf4]:
 		var c := _lin(h)
 		var d := _greened(c, land)
 		moved = maxf(moved, (d.normalized() - c.normalized()).length())
-		if c.dot(LUM) <= PALE.x:
-			dimmed = maxf(dimmed, (d - c).length() / c.length())
 		top = maxf(top, d.dot(LUM))
 	ok("purple, orange, pink, white, blue, gold, yellow and straw keep their hue", moved < 0.01, "%.4f off it at most" % moved)
-	ok("  and all but the palest their lightness", dimmed < 0.01, "%.4f of it at most" % dimmed)
+	# (blue spruce, dark plum: what is neither pale nor full of colour)
+	var dimmed := 0.0
+	for h: int in [0x5a6f7c, 0x6a2a28, 0x807888]:
+		dimmed = maxf(dimmed, (_greened(_lin(h), land) - _lin(h)).length() / _lin(h).length())
+	ok("  and a quiet one its lightness", dimmed < 0.01, "%.4f of it at most" % dimmed)
+	# a plain colour's strongest part: the maples were apricot in the sun, the violet trees lilac
+	var full := 0.0
+	var ranks := true
+	for h: int in [0x7a4fa8, 0xd8602a, 0xe08018, 0xf0d840, 0xc02818, 0x5038b0]:
+		var d := _greened(_lin(h), land)
+		full = maxf(full, maxf(d.x, maxf(d.y, d.z)))
+		ranks = ranks and _greened(_lin(h) * 0.6, land).dot(LUM) < d.dot(LUM) * 0.995
+	ok("an orange, a purple or a yellow one gives back a quarter at most of the light it is seen by", full < HUED + 1.0e-4 and full > 0.8 * HUED, "%.3f" % full)
+	ok("  and of two the lighter stays the lighter", ranks)
+	var blossom := _greened(_lin(0xe8a8c0), land).dot(LUM)
+	ok("  a pale blossom is held as a white one is, not as they are", blossom > 1.8 * HUED * _lin(0xe8a8c0).dot(LUM) / _lin(0xe8a8c0).x * 0.8, "%.2f" % blossom)
 	ok("no crown gives back more than four tenths of the light", top < PALE.y and top > 0.34, "the whitest %.2f of it, %.2f before" % [top, _lin(0xfafaf4).dot(LUM)])
 	var white := _greened(_lin(0xfafaf4), land).dot(LUM)
 	var paler := _greened(_lin(0xfafaf4) * 0.5, land).dot(LUM)

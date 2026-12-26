@@ -12,6 +12,9 @@
 // And whatever its colour, a crown gives back no more than PALE_MOST of the light (2026-12-26): the white ones, tinted to nine tenths and more, burnt out
 // to one flat shape in the sun, and the grade, which holds a frame down by its brightest hundredth, darkened the land round them for it. What is over
 // PALE_FROM is pressed together under that, in its own hue: a white crown is the whitest thing in the wood still, with a lit side and a shaded one.
+// A coloured one less again (2026-12-26): what makes a leaf orange or purple is that it swallows the rest of the light, and at a white crown's lightness the
+// tone curve, which lets go of a colour as it nears white, washed the maples out to apricot and the violet trees to lilac. The strongest part of a
+// plain colour comes to no more than HUED_MOST; a pale blossom, a pink or a cream, is a white with a breath of colour and stays one.
 //
 // Both hold the LEAVES, by their mean (`all`: the picture's own, some levels down), and a leaf keeps its own lights and darks against that. Asked of
 // each texel by itself, as at first, the bright ones were all pressed onto one lightness: petals, veins and the gaps between leaves went, and a
@@ -31,6 +34,7 @@ vec3 land_greened_in(vec3 c, vec3 all) {
 	const float LEAF_MOST = 0.90;
 	const float PALE_FROM = 0.22;
 	const float PALE_MOST = 0.40;
+	const float HUED_MOST = 0.24;
 	const float LEAF_KEEP = 0.8;         // how much of what a leaf has over that mean it keeps (a power)
 	float g = max(c.g, 1e-4);
 	float own = max(dot(land_green.rgb, LUM), 1e-4);
@@ -42,7 +46,12 @@ vec3 land_greened_in(vec3 c, vec3 all) {
 	// (a yellow-green one as much as a green one; not a yellow petal, nor what is nearly white)
 	float leaf = smoothstep(-0.10, 0.10, (c.g - c.r) / g) * smoothstep(0.05, 0.30, (c.g - c.b) / g) * smoothstep(0.0, 0.2, land_green.w);
 	float to = mix(m, held, leaf);
-	float pale = min(to, PALE_FROM) + (PALE_MOST - PALE_FROM) * (1.0 - exp(-max(to - PALE_FROM, 0.0) / (PALE_MOST - PALE_FROM)));
+	vec3 of = max(max(all, 0.45 * c), vec3(1e-4));
+	float top = max(max(of.r, of.g), of.b);
+	float hued = smoothstep(0.35, 0.75, 1.0 - min(min(of.r, of.g), of.b) / top);
+	float most = mix(PALE_MOST, HUED_MOST * dot(of, LUM) / top, hued);
+	float from = most * (PALE_FROM / PALE_MOST);
+	float pale = min(to, from) + (most - from) * (1.0 - exp(-max(to - from, 0.0) / (most - from)));
 	to = mix(to, pale, smoothstep(0.0, 0.2, land_green.w));
 	to *= l > m ? mix(l / m, pow(l / m, LEAF_KEEP), smoothstep(0.0, 0.2, land_green.w)) : l / m;
 	return mix(c * (to / l), land_green.rgb * (to / own), smoothstep(0.02, 0.30, (c.g - max(c.r, c.b)) / g) * land_green.w);
