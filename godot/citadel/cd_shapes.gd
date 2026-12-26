@@ -10,7 +10,7 @@ const BARE := {
 	"talar": "tree.# stair ceiling lip",
 	"decree": "reign.# floor steps train screens back net @Draw@a@finger@along@the@threads",
 	"waiting": "panes tiles",
-	"feast": "floor horns",
+	"feast": "floor horns tracks",
 	"spine": "window crossing",
 	"wheel": "water",
 	"sultan": "ring stars",
