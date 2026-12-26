@@ -5542,47 +5542,67 @@
    "key": "zeijani_skylight_mirror_signal",
    "derive": {
     "trade": "zeijani_skylight_mirror_signal",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Zeijani bronze skylight heliostat signal sweep",
    "group": "work",
-   "loop": true
+   "loop": true,
+   "hold": {
+    "R": [
+     "zj_bronze_skylight_mirror"
+    ]
+   }
   },
   {
    "key": "zeijani_canary_dead_air_check",
    "derive": {
     "trade": "zeijani_canary_dead_air_check",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Zeijani wicker canary-cage CO2 dead-air floor check",
    "group": "life",
-   "loop": true
+   "loop": true,
+   "hold": {
+    "L": [
+     "zj_co2_canary_wicker_cage"
+    ]
+   }
   },
   {
    "key": "zeijani_obsidian_atlatl_cast",
    "derive": {
     "trade": "zeijani_obsidian_atlatl_cast",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Zeijani lava-tube obsidian dart / atlatl cast",
    "group": "combat",
-   "loop": false
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_zeijani_obsidian_kopesh"
+    ]
+   }
   },
   {
    "key": "andaru_gag_cake_fume_lob",
    "derive": {
     "trade": "andaru_gag_cake_fume_lob",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Andarū brimstone-iron fumarole gag-cake hurl",
    "group": "combat",
-   "loop": false
+   "loop": false,
+   "hold": {
+    "L": [
+     "and_brimstone_gag_cake_pot"
+    ]
+   }
   },
   {
    "key": "andaru_beetle_lance_couch",
    "derive": {
     "trade": "andaru_beetle_lance_couch",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Andarū staghorn-beetle outrider couched chitin-lance thrust",
    "group": "combat",
@@ -5592,91 +5612,193 @@
    "key": "islander_tebutebu_shark_sweep",
    "derive": {
     "trade": "islander_tebutebu_shark_sweep",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Islander Tebutebu shark-tooth greatsword figure-eight sweep",
    "group": "combat",
-   "loop": false
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_isl_tebutebu_sword"
+    ],
+    "L": [
+     "msh_isl_kapkap_shield"
+    ]
+   }
   },
   {
    "key": "islander_karakoa_war_paddle_stroke",
    "derive": {
     "trade": "islander_karakoa_war_paddle_stroke",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Islander Karakoa & Korakora rhythmic war-paddle stroke",
    "group": "work",
-   "loop": true
+   "loop": true,
+   "hold": {
+    "R": [
+     "msh_isl_valapo_war_paddle"
+    ]
+   }
   },
   {
    "key": "islander_kava_cup_clap_toast",
    "derive": {
     "trade": "islander_kava_cup_clap_toast",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Islander ceremonial cobo clap & coconut kava cup toast",
    "group": "social",
-   "loop": true
+   "loop": true,
+   "hold": {
+    "R": [
+     "Sip_IslanderCoconutKavaCup"
+    ]
+   },
+   "face": {
+    "hand": "R",
+    "at": "sip",
+    "point": [
+     0.026,
+     0.058,
+     0
+    ],
+    "when": [
+     [
+      2.05,
+      2.75
+     ]
+    ],
+    "ease": 0.35
+   }
   },
   {
    "key": "islander_conch_pu_blast",
    "derive": {
     "trade": "islander_conch_pu_blast",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Islander Triton conch war-trumpet (pu) call",
    "group": "social",
-   "loop": false
+   "loop": false,
+   "hold": {
+    "R": [
+     "isl_triton_conch_trumpet"
+    ]
+   },
+   "face": {
+    "hand": "R",
+    "at": "mouth",
+    "point": [
+     0,
+     -0.155,
+     0
+    ],
+    "when": [
+     [
+      0.8,
+      2.6
+     ]
+    ],
+    "ease": 0.25
+   }
   },
   {
    "key": "hookfleet_salvage_torch_cut",
    "derive": {
     "trade": "hookfleet_salvage_torch_cut",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Hookfleet oxy-arc hull-plate cutting torch pass",
    "group": "work",
-   "loop": true
+   "loop": true,
+   "hold": {
+    "R": [
+     "hf_salvage_cutting_torch"
+    ]
+   }
   },
   {
    "key": "hookfleet_truce_seal_decree",
    "derive": {
     "trade": "hookfleet_truce_seal_decree",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Port Mira 50-km Truce brass charter-seal proclamation",
    "group": "social",
-   "loop": false
+   "loop": false,
+   "hold": {
+    "L": [
+     "hf_port_mira_truce_charter_seal"
+    ]
+   }
   },
   {
    "key": "pirate_lantaka_swivel_brace_fire",
    "derive": {
     "trade": "pirate_lantaka_swivel_brace_fire",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Ring Sea Corsair bronze dragon-lantaka brace & fire",
    "group": "combat",
-   "loop": false
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_mariner_dragon_lantaka"
+    ]
+   },
+   "two_hands": [
+    "msh_mariner_dragon_lantaka"
+   ]
   },
   {
    "key": "pirate_grapnel_pike_board_pull",
    "derive": {
     "trade": "pirate_grapnel_pike_board_pull",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Ring Sea Corsair three-fluke grapnel boarding-pike cast & haul",
    "group": "combat",
-   "loop": false
+   "loop": false,
+   "hold": {
+    "R": [
+     "msh_mariner_grapnel_boarding_pike"
+    ]
+   },
+   "two_hands": [
+    "msh_mariner_grapnel_boarding_pike"
+   ]
   },
   {
    "key": "pirate_grog_jug_raucous_toast",
    "derive": {
     "trade": "pirate_grog_jug_raucous_toast",
-    "from": "idle"
+    "from": "idle_4"
    },
    "label": "Noah's Regret stoneware ranjrum/grog jug raucous toast",
    "group": "social",
-   "loop": true
+   "loop": true,
+   "hold": {
+    "R": [
+     "Sip_PirateStonewareGrogJug"
+    ]
+   },
+   "face": {
+    "hand": "R",
+    "at": "sip",
+    "point": [
+     0.026,
+     0.134,
+     0
+    ],
+    "when": [
+     [
+      1.2,
+      1.88
+     ]
+    ],
+    "ease": 0.3
+   }
   },
   {
    "key": "net_haul",
