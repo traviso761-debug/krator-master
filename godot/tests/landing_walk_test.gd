@@ -35,6 +35,9 @@ const XA_QUAY := [[4.0, -3.0, 1.18], [4.0, 2.8, 1.10], [-10.8, 2.2, 1.18], [-11.
 const HARBOUR_QUAY := [[2.0, 3.5, 0.03], [-15.0, 3.5, 0.03], [15.0, 3.5, 0.03], [8.1, 3.5, 0.03], [8.1, 5.97, -0.30], [11.0, 5.97, S],
 	[8.1, 5.97, -0.30], [8.1, 3.5, 0.03], [2.0, 3.5, 0.03]]
 const GHAT := [[0.0, 0.0, S], [0.0, 7.6, -2.64], [0.0, 3.0, S], [-6.0, 3.0, S], [5.0, 0.0, S], [0.0, 0.0, S]]
+## the governor's forecourt (88k-xa-landing.js): in by the gate, round the pots, up on the portico to the house's door, by the office
+const COURT := [[0.0, 12.2, 0.075], [0.0, 8.0, 0.075], [-9.0, 8.0, 0.075], [-9.0, 1.5, 0.075], [-9.0, 5.5, 0.075], [0.0, 5.5, 0.075], [0.0, 1.2, 0.32],
+	[-3.0, 0.4, 0.32], [3.0, 0.4, 0.32], [0.0, 1.2, 0.32], [0.0, 5.5, 0.075], [5.5, 6.0, 0.075], [5.5, 10.0, 0.075], [0.0, 10.0, 0.075], [0.0, 12.2, 0.075]]
 ## from the water before the vault's wharf (cove:16) out at the cave's mouth and up the sea's floor to the beach: the world's x and z
 const WADE_OUT := [[-222.0, -4.0], [-212.0, -6.0], [-213.0, -18.0], [-222.0, -24.0], [-227.2, -23.5]]
 ## a landing -> [the way on to it from the shore, the round over it]; back by the way it came
@@ -51,10 +54,11 @@ const WAYS := {
 	"erewhon": {
 		"er.lot.22": [[[0.0, -8.5, S]], HARBOUR_QUAY], "er.lot.23": [[[4.0, -8.5, S]], XA_QUAY], "er.lot.24": [[[4.0, -8.5, S]], XA_QUAY],
 		"er.lot.25": [[[0.0, -9.5, S]], GHAT], "er.lot.26": [[[0.0, -9.5, S]], GHAT],
+		"er.lot.35": [[[0.0, 16.0, S]], COURT], "er.lot.divan": [[[0.0, 16.0, S]], COURT],
 		# the pilgrims' ghat on its islet, where the ground lies over all but its landing
 		"er.lot.16": [[[0.0, -9.5, S]], [[0.0, -5.0, 0.03], [7.0, -5.0, 0.03], [-7.0, -3.0, 0.03], [0.0, -5.0, 0.03]]]},
 }
-const LANDINGS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing", "xa_quay", "xa_harbour_quay", "xa_ghat"]
+const LANDINGS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing", "xa_quay", "xa_harbour_quay", "xa_ghat", "xa_governor"]
 
 var fails := 0
 var passes := 0
