@@ -200,7 +200,7 @@ func _make_clips() -> void:
 	var s := clampf(maxf(body.z, body.x) * 0.18, 0.06, 0.9)
 	# what a beast comes down on is its side as it is drawn, its legs too. (A pack beast is listed with its loads on, and fights bare.) A
 	# winged one comes down on its body, not on the tip of its wing: that goes into the ground under it
-	var w := body.x if spec["kind"] != "fauna" or spec["family"] == "flyer" else drawn_box().size.x
+	var w := body.x if spec["kind"] != "fauna" or spec["winged"] else drawn_box().size.x
 	_box = AABB()                                    # (read again when it is next asked for: it may be saddled by then)
 	var base := "trot" if ap.has_animation("trot") else ("walk" if ap.has_animation("walk") else "")
 	for mv: String in spec.get("moves", []):

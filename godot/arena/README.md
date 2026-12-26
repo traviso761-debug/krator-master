@@ -59,17 +59,17 @@ Those of a side come in one behind the other, 0.8 m between them (`FILE_M`), and
 the next when there is room behind (`_may_go`). The fallen are dragged off the same way, the nearest to the gate first. The attendants
 take a man by the shoulders and a beast by the end nearer them, and bring it round as they set off (`_start_drags`).
 
-A bout that has no winner after 75 s (`FIGHT_MAX_S`) is a draw: the fight is called off (`call_off`) and both sides walk out. It
-is rare: none of the last 268 beast bouts came to it, nor any other. After every bout the survivors salute for 3 s and leave by
-their own gates, each as soon as the last of their own blow is over.
+A bout that has no winner after 75 s (`FIGHT_MAX_S`) is a draw: the fight is called off (`call_off`) and both sides walk out. It is rare:
+one of the last 310 beast bouts came to it, and none of any other card. After every bout the survivors salute for 3 s and leave by their
+own gates, each as soon as the last of their own blow is over.
 
-**The beast bout's odds are set on its card** (one man, two beasts; the owner, 2026-12-24: he wins about one in four, the roll's
-odds for it). At his own skill he won none of 20. In this card he fights at 1.35 times his skill (`skill`), and won 25 of 100; at
-1.33 he won 23, at 1.36 27. Whatever changes how fighters stand moves it: before the two beasts were kept out of him, and out of each
-other, it took 1.45. So does the size a beast is listed at (`KCombatBestiary.FAUNA`, held to the rigs by `tests/fauna_sizes_test.gd`): its
-hit points and how hard it hits come from that. `bout_odds_test.gd` checks the odds, and fights any other card to set its odds by. Those
-come out as the fight engine has them. (Put fighters on their marks for such a count as they come in, facing the way they walked: the
-test does)
+**The beast bout's odds are set on its card** (one man, two beasts; the owner, 2026-12-24: he wins about one in four, the roll's odds for
+it). At his own skill he won none of 20. In this card he fights at 1.22 times his skill (`skill`), and won 26 of 100; at 1.20 he won 21,
+at 1.25 19 of 50. Whatever changes how fighters stand moves it: before the two beasts were kept out of him, and out of each other, it took
+1.45. So does the size a beast is listed at (`KCombatBestiary.FAUNA`, held to the rigs by `tests/fauna_sizes_test.gd`): its hit points and
+how hard it hits come from that (with its tail counted as bulk the lizard had 90 for 80, and it took 1.35). `bout_odds_test.gd` checks the
+odds, and fights any other card to set its odds by. Those come out as the fight engine has them. (Put fighters on their marks for such a
+count as they come in, facing the way they walked: the test does)
 
 The sets: a duel clears the floor; a beast hunt brings rocks, a felled tree and bones; a fight of many brings barricades; a
 condemned man's bout brings stakes, a skull totem and braziers. Every piece stands between 7 and 10 m from the centre,
