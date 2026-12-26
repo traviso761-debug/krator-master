@@ -66,6 +66,11 @@ area you are about to change.
   `[seat]` step asks the same of a back piece), a hoop named `..._band` goes where its tank goes (`_pack_parts`), and a
   closed part faces out by the space it holds (`_space_held`). Pieces built before then: the same refresh command, which
   reads the way back from `back_part_moves.json`. Same test.
+- **A glove's thumb, a belt tube or a hat's spire is a dark hollow** (every slot, 2026-12-26; nearly every glove had it) →
+  the same toss-up vote. `_space_held` now decides for the closed parts of every slot, not only of packs. It leaves the vote
+  for what has no inside: a flat part, or a flat ring round the head or neck whose two mouths are wider than its sheet (a
+  hat's brim, a gorget's collar), where "out" would mean the underside. The same refresh command turns pieces already
+  built, in every slot. Same test.
 
 ## 3. Clothing fit and clipping
 

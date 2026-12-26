@@ -1328,11 +1328,17 @@ def _pack_parts(parts, gid):
     return [p for p, _ in pack], [] if bulkiest[1] else [p for p, band in pack if not band]
 
 
-def _space_held(P, T):
-    """Six times the space the closed part (P, T) holds, below zero when its triangles face in; 0 for a flat one, which holds none."""
+def _space_held(P, T, rows):
+    """Six times the space the closed part (P, T) holds, below zero when its triangles face in; 0 for one that has no
+    inside: a flat one, and a flat ring round the head or the neck (a hat's brim, a gorget's collar), whose two mouths are
+    wider than its sheet. P lies row after row, `rows` of them."""
     a, b, c = (P[T[:, k]].astype(np.float64) - P.mean(0) for k in range(3))
     held = float((a * np.cross(b, c)).sum())
-    return held if abs(held) > 0.004 * float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum()) ** 1.5 else 0.0
+    sheet = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum())
+    rims = P.reshape(rows, -1, 3)[[0, -1]].astype(np.float64)
+    rims -= rims.mean(axis=1, keepdims=True)
+    mouths = float(np.linalg.norm(np.cross(rims[:, :-1], rims[:, 1:]).sum(axis=1), axis=1).sum())
+    return held if abs(held) > (0.1 if mouths > sheet else 0.004) * sheet ** 1.5 else 0.0
 
 
 def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers_face=False, open_torso=False, legged=False, allow_floating=False):
@@ -2140,10 +2146,10 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
         _, near_idx = BASE_TREE_GL.query(f_ctr)
         out_vec = f_ctr - BP_GL[near_idx]
         vote = np.sum(np.sign(np.sum(fn * out_vec, axis=1)) * np.linalg.norm(fn, axis=1))
-        if slot == 'back' and p.closed:
-            # Half of a lid or a tube that stands off the back looks at the skin, so there the vote is a toss-up; Godot
-            # draws what faces in as a lining, and a lid the wrong way round came out black.
-            vote = _space_held(flat_P, part_tris) or vote
+        if p.closed:
+            # Half of a lid that stands off the back looks at the skin, and a thumb has skin all round it, so there the
+            # vote is a toss-up; Godot draws what faces in as a lining, and those came out black.
+            vote = _space_held(flat_P, part_tris, R_cnt) or vote
         if vote < 0:
             part_tris = part_tris[:, [0, 2, 1]]
             va = flat_P[part_tris[:, 0]]

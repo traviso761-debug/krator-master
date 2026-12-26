@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""A pack keeps the shape its builder gave it, on every body.
+"""A pack keeps the shape its builder gave it, on every body, and every closed part of a garment faces out.
 
 Until 2026-12-25 three things went wrong with back pieces. Each rigid part turned with the one triangle of skin it was
 nearest, so on heavy, muscular, old and thin bodies baskets leaned by up to 26 degrees and their lids came off. A small
 part was slid onto the nearest corner of another one, so baskets came out through their lids. And which way a part that
-stands off the back faced was a toss-up, so some lids were drawn as a lining: black. The checks:
+stands off the back faced was a toss-up, so some lids were drawn as a lining: black. Glove thumbs had that last fault too,
+until 2026-12-26. The checks:
 
   1. The rule for body shapes (compute_mhclo_morph_deltas in core/charactermodels/tools/garments/core.py) carries a pack
      straight, in one piece and with the back under it. Lifted from the source and run on a made-up trunk, so it runs
      anywhere; then on the real bodies, under every shape they have, where they are here (git ignores them: SKIP without).
   2. A small part ends where its builder put it unless it floats, a hoop goes where its pack goes, and closed parts face
-     out: the assembler's rules (same file) on made-up parts, then a pack through the whole compiler (compiler.py beside
-     the tool) on the real bodies.
+     out: the assembler's rules (same file) on made-up parts, then a pack and a pair of gloves through the whole compiler
+     (compiler.py beside the tool) on the real bodies.
   3. The tool that puts pieces already built right (godot/tools/godot_native_garments/refresh_back_shapes.py), on a
      piece made here: every part ends where and as the rules have it, the cape keeps its shapes, a second run changes
-     nothing, a run cut short is finished by the next, and a file shared with another worktree keeps its bytes there.
+     nothing, a run cut short is finished by the next, and a file shared with another worktree keeps its bytes there. Of
+     a piece that is no pack it turns round what faces in, and leaves the rest byte for byte.
   4. The compiler keeps the straps of an older core piece, not where its lid was slid to.
 """
 import ast, importlib.util, json, math, os, struct, sys, tempfile, types
@@ -140,6 +142,8 @@ def check_small_parts(core):
             bad.append('the assembler moves %s by %s mm, not %g' % (what, np.round(1000 * d[0, 0], 1), 1000 * want))
     P, T, _ = tube(0, 0, 0, 0.2, 0.05, 0.05)
     flat = P * [1, 0, 1]
+    brim = P * [1, 0.05, 1] * np.repeat(np.linspace(1.8, 3.0, 7), 17)[:, None] ** [1, 0, 1]
+    ring = P * [1, 0.10, 1]
     pack, cover = basket(), grid(0.20, 0.20, 0.24, 0.084, 0.064, 3)
     hoop, strap, satchel = [grid(0.20, 0.05, z, 0.084, 0.064, kind='band') for z in (0.07, 0.07, 0.40)]
     hoop.rigid_joint = satchel.rigid_joint = 'Spine2'
@@ -150,8 +154,9 @@ def check_small_parts(core):
         for does, got, want in zip(('takes the wrong things for part of', 'goes by the wrong things for the depth of'), core._pack_parts(parts, 't'), (goes, depth)):
             if [id(p) for p in got] != [id(p) for p in want]:
                 bad.append('the assembler %s %s' % (does, what))
-    for what, right in {'an open tube that faces out': core._space_held(P, T) > 0, 'one that faces in': core._space_held(P, T[:, ::-1]) < 0,
-                        'a flat one, which has no inside': core._space_held(flat, T) == 0}.items():
+    for what, right in {'an open tube that faces out': core._space_held(P, T, 7) > 0, 'one that faces in': core._space_held(P, T[:, ::-1], 7) < 0,
+                        'a flat one, which has no inside,': core._space_held(flat, T, 7) == 0, "a hat's brim, which has none either,": core._space_held(brim, T, 7) == 0,
+                        'a narrow ring round a hose': core._space_held(ring, T, 7) > 0}.items():
         if not right:
             bad.append('the assembler cannot tell which way round %s is' % what)
     return bad + ['the assembler does not ask %s' % f for f in ('_seat_small_parts', '_space_held') if f not in core.asks]
@@ -193,6 +198,39 @@ def check_built(core, who, cast=None):
     print('%s, a %s through the compiler, pulled in %.0f mm, mm off its place: %s; inside out: %s' % (who, cast or 'pack', pull, ', '.join('the %s %.2f' % x for x in off.items()), ', '.join(turned) or 'nothing'))
     return ((['on %s the assembler moves a satchel cast as a band by %.1f mm' % (who, pull)] * (abs(pull) > 0.5) if cast else ['on %s the pack was not pulled in, so this shows nothing about the hoop' % who] * (pull < 5)) + ['on %s the %s of a pack ends %.1f mm off its place' % (who, *x) for x in off.items() if x[1] > 0.5]
             + ['on %s the %s of a pack is inside out' % (who, n) for n in turned] + ['on %s the compiler finds fault: %s' % (who, f) for f in compiler.CHECK_FLAGS])
+
+
+def check_gloves(core, who):
+    """what is wrong with a pair of gloves after the whole compiler, on a real body: which of its parts are inside out"""
+    import compiler
+    from garments.paint import P as paint
+    parts = []
+    for side in ('Left', 'Right'):
+        for f in ('Thumb', 'Index', 'Pinky'):
+            joints = ['%sHand%s%d' % (side, f, k) for k in (1, 2, 3)]
+            at = [core.J(j) for j in joints]
+            at = np.array([*at, 2 * at[2] - at[1]], dtype=float)
+            along = (at[3] - at[0]) / np.linalg.norm(at[3] - at[0])
+            u = np.cross(along, [0, 0, 1.0] if abs(along[2]) < 0.9 else [0, 1.0, 0])
+            u /= np.linalg.norm(u)
+            a = 2 * np.pi * np.arange(10) / 10
+            round_ = np.cos(a)[:, None] * u + np.sin(a)[:, None] * np.cross(along, u)
+            P = np.stack([c + r * round_ for c, r in zip([*at, at[3]], (0.014, 0.012, 0.011, 0.010, 0.001))])
+            parts.append(core.Part('t_%s_%s' % (side, f), P, True, ['body'] * len(P), paint((0.5, 0.4, 0.3))))
+    keep = compiler.GODOT_CHAR_DIR
+    with tempfile.TemporaryDirectory() as tmp:
+        compiler.GODOT_CHAR_DIR = Path(tmp)
+        try:
+            compiler.compile_godot_garment(gid='t_gloves', label='gloves', slot='gloves', culture='islanders', parts=parts)
+            j, b = tool.glbio.read_glb((Path(tmp) / 'pieces' / core.BODY_ID / 't_gloves.glb').read_bytes())
+        finally:
+            compiler.GODOT_CHAR_DIR = keep
+    p = j['meshes'][0]['primitives'][0]
+    P, UV = [tool.glbio.accessor(j, b, p['attributes'][k]).astype(float) for k in ('POSITION', 'TEXCOORD_0')]
+    T = tool.glbio.accessor(j, b, p['indices']).reshape(-1, 3).astype(int)
+    n = len(tool.inside_out(P, UV, T, tool.grids(P, T), core))
+    print('%s, gloves through the compiler: %d of %d fingers inside out' % (who, n, len(parts)))
+    return ['on %s %d fingers of a pair of gloves are inside out' % (who, n)] * (n > 0)
 
 
 def write_glb(path, P, T, N, UV, joints, weights):
@@ -300,6 +338,50 @@ def check_tool(core):
         'it is silent about a pack it does not know, moves its parts, or complains of one that is right (%s)' % unknown: all(unknown)}.items() if not ok]
 
 
+def check_tool_elsewhere(core, real=False):
+    """what is wrong with what the tool does to a glove: its thumb is inside out, and a pack's shapes are not for it"""
+    made = [tube(0, 0, 0, 0.1, 0.05, 0.03), tube(0.07, 0.01, 0, 0.05, 0.012, 0.012)]
+    P, T, UV = np.concatenate([m[0] for m in made]), np.concatenate([made[0][1], made[1][1] + len(made[0][0])]), np.concatenate([m[2] for m in made])
+    n, thumb = len(P), slice(len(made[0][0]), None)
+    N = np.tile(np.float32([0.6, 0, -0.8]), (n, 1))
+    N0, T0 = N.copy(), T.copy()
+    N0[thumb] *= -1
+    T0[T0[:, 0] >= thumb.start] = T0[T0[:, 0] >= thumb.start][:, [0, 2, 1]]
+    c, s = math.cos(0.2), math.sin(0.2)
+    soft = np.stack([P @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]), P + 0.02 * np.sin(40 * P[:, [1, 2, 0]])]).astype('<f4')
+    soft[1, thumb] = soft[0, thumb]                                 # stiff under both shapes, and no pack: it stays as it is
+    with tempfile.TemporaryDirectory() as tmp:
+        glb, mine = Path(tmp) / 'glove.glb', Path(tmp) / 'glove.gshapes.bin'
+        write_glb(glb, P, T0, N0, UV, np.tile([1, 0, 0, 0], (n, 1)), np.tile([1.0, 0, 0, 0], (n, 1)))
+        at = [12 * n * k for k in range(4)]
+        head = {'meshes': {'pack': {'shapes': [1, 3], 'surfaces': [{'material': 'pack', 'n': n, 'region': None, 'pos': at[:2], 'nrm': at[2:]}]}}, 'whole': True}
+        mine.write_bytes(tool.write_shapes(head, [soft, np.tile(N0, (2, 1, 1))]))
+        was = mine.read_bytes()
+        did, got = tool.refresh(glb, core, is_back=False), read_piece(glb)
+        done = [f.read_bytes() for f in (glb, mine)]
+        mine.write_bytes(was)                                       # cut short between the two files
+        tool.refresh(glb, core, is_back=False)
+        whole, again = [f.read_bytes() for f in (glb, mine)] == done, tool.refresh(glb, core, is_back=False)
+        shapes = tool.read_gsh(mine)[0]['meshes']['pack']['shapes']
+        runs = []
+        if real:                                                    # the whole command, on a kit of this one glove
+            home = Path(tmp) / 'characters'
+            for d in (home / 'mpfb_male', home / 'pieces' / 'mpfb_male'):
+                d.mkdir(parents=True)
+            (home / 'mpfb_male' / 'kit.json').write_text(json.dumps({'items': [{'id': 'glove', 'slot': 'gloves', 'glb': 'pieces/mpfb_male/glove.glb'}]}), encoding='utf-8')
+            write_glb(home / 'pieces' / 'mpfb_male' / 'glove.glb', P, T0, N0, UV, np.tile([1, 0, 0, 0], (n, 1)), np.tile([1.0, 0, 0, 0], (n, 1)))
+            (home / 'pieces' / 'mpfb_male' / 'glove.gshapes.bin').write_bytes(was)
+            runs = [tool.main(['--data', tmp, '--workers', '1'] + more) for more in (['--check'], [], ['--check'])]
+            runs.append([(home / 'pieces' / 'mpfb_male' / f.name).read_bytes() for f in (glb, mine)] == done)
+    return ['the tool, on a glove: ' + what for what, ok in {
+        'it says it did %s' % did: did == {'inside out': 1, 'behind': True},
+        'the thumb is not turned round, or the hand is': (got.T == T).all() and (got.N == N).all() and (got.nrm == N).all(),
+        'something moved': (got.P == P.astype('f4')).all() and (got.pos == soft).all() and shapes == [1, 3],
+        'a run cut short is not finished by the next': whole,
+        'a second run changes it again (%s)' % again: not again,
+        'the command does not find the glove, or does not put it right (%s)' % runs: runs in ([], [1, 0, 0, True])}.items() if not ok]
+
+
 def check_list():
     """what is wrong with the list of moves the tool reads"""
     bad = []
@@ -333,15 +415,15 @@ def check_compiler(core):
 
 def main():
     core = lifted_core()
-    bad = check_rule(core, 'a made-up trunk', 1.28) + check_small_parts(core) + check_tool(core) + check_list() + check_compiler(core)
+    bad = check_rule(core, 'a made-up trunk', 1.28) + check_small_parts(core) + check_tool(core) + check_tool_elsewhere(core) + check_list() + check_compiler(core)
     bodies = [b for b in ('mpfb_male', 'mpfb_female', 'mpfb_giant') if (BODIES / b / 'base.glb').exists()]
     if 'mpfb_male' in bodies:                                       # importing the core loads the man
         from garments import core as real
         for body in bodies:
             real.set_body(body)
-            bad += check_rule(real, body, float(real.J('Spine2')[2])) + check_built(real, body)
+            bad += check_rule(real, body, float(real.J('Spine2')[2])) + check_built(real, body) + check_gloves(real, body)
             if body == 'mpfb_male':
-                bad += check_built(real, body, 'band')
+                bad += check_built(real, body, 'band') + check_tool_elsewhere(real, True)
     else:
         print('SKIP: the real bodies; not here: ' + os.path.relpath(BODIES / 'mpfb_male' / 'base.glb', ROOT))
     for b in bad:

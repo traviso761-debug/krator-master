@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bring the back pieces that are already built up to today's rules, without rebuilding them.
+"""Bring the clothes that are already built up to today's rules, without rebuilding them: the back pieces above all.
 
-Rebuilding a back piece means running its culture's whole builder. This puts three things right in the finished files
-of a piece built before 2026-12-25:
+Rebuilding a piece means running its culture's whole builder. This puts three things right in the finished files of a
+back piece built before 2026-12-25, and the second of them in every other piece of clothing built before 2026-12-26:
 
   1. Where its small parts lie. The assembler used to slide a basket's lid, a quiver's rim or an arrow onto the nearest
      corner of another part, so a basket's wall came out through its lid (`_seat_small_parts` in
@@ -10,8 +10,9 @@ of a piece built before 2026-12-25:
      for each piece, and for each way its builders make it, which vertices slid and the way back. It was made by
      assembling every back piece under both rules (its "about"). Only those vertices of the `.glb` move; a piece that is
      built another way keeps its small parts where they are, and is named if one of them has slid.
-  2. Which way its closed parts face. One in five faced in, and Godot draws what faces in as a dark lining: the lid came
-     out black (`_space_held`, same file). Their triangles, normals and tangents are turned round.
+  2. Which way its closed parts face. One in five on the back faced in, and nearly every glove thumb; Godot draws what
+     faces in as a dark lining, so they came out black (`_space_held`, same file). Their triangles, normals and tangents
+     are turned round, and their normals under each body shape.
   3. Its body shapes, in its `.gshapes.bin`. The rigid parts of a back piece ride the back as one body and never lean or
      turn to a side (`_eval_back_ride_deltas`, same file). A rigid part is one that hangs whole from one joint and that
      every shape in the old file moves as one stiff body. Straps, capes and cloth keep their shapes byte for byte.
@@ -51,6 +52,7 @@ import glbio
 from refresh_base_cover import merged_items, read_gsh
 
 MOVES_LIST = HERE / "back_part_moves.json"
+CLOTHES = ("back", "torso", "legs", "head", "gloves", "feet")
 NEAR = 1e-3         # metres: a small part lies where the list has it when it is this close
 STIFF = 3e-4        # metres: a part that keeps its shape this closely under every body shape is rigid
 BEHIND = 5e-4       # metres: a rigid part further than this from today's rule is behind it
@@ -110,9 +112,10 @@ def inside_out(P: np.ndarray, UV: np.ndarray, T: np.ndarray, part: np.ndarray, g
         last = np.append(first[1:], len(ix)) - 1
         wide = (np.maximum.reduceat(P[ix], first) - np.minimum.reduceat(P[ix], first)).max(axis=1) > 1e-5
         ends = np.abs(P[ix[first]] - P[ix[last]]).max(axis=1)
-        if wide.any() and (ends[wide] < 1e-6).all():
-            at = np.sort(ix)
-            if gcore._space_held(P[at], np.searchsorted(at, T[part[T[:, 0]] == k])) < 0:
+        if wide.any() and (ends[wide] < 1e-6).all() and len(first) > 1 and len(set(last - first)) == 1:
+            to = np.zeros(len(P), dtype=int)
+            to[ix] = np.arange(len(ix))
+            if gcore._space_held(P[ix], to[T[part[T[:, 0]] == k]], len(first)) < 0:
                 out.append(int(k))
     return out
 
@@ -170,10 +173,10 @@ def rigid_parts(P: np.ndarray, part: np.ndarray, J: np.ndarray, W: np.ndarray, n
     return {jn: np.concatenate(v) for jn, v in out.items()}
 
 
-def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False) -> Tuple[Dict[str, Any], Optional[bytes], Optional[bytes]]:
+def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, is_back: bool = True) -> Tuple[Dict[str, Any], Optional[bytes], Optional[bytes]]:
     """(what was behind in a piece, its new .glb, its new shapes file); None for a file that is right as it is. `builds`:
     what the list of moves has of it. `unseen`: it could not be built when the list was made, so nothing is known of its
-    small parts"""
+    small parts. `is_back`: it is a back piece; of any other only the parts that face in are touched"""
     j, b = glbio.read_glb(glb.read_bytes())
     head, blob = read_gsh(glb.with_name(glb.stem + ".gshapes.bin"))
     prims = [p for m in j["meshes"] for p in m["primitives"]]
@@ -216,6 +219,9 @@ def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = No
     # a part's shading under a body shape looks the way it does on the piece itself
     away = np.stack([np.bincount(part, (nr * N).sum(axis=1)) < 0 for nr in old_nrm]) if len(old_nrm) else np.zeros((0, part.max() + 1), bool)
     old_nrm[away[:, part]] *= -1
+    if not is_back:
+        sf["pos"], sf["nrm"] = ([12 * len(P) * (k + m) for k in range(len(old_pos))] for m in (0, len(old_pos)))
+        return was, with_data(j, b, new) if new else None, write_shapes(head, [old_pos, old_nrm]) if away.any() else None
     n_t = gcore.BASE_MORPH_D.shape[0]
     pos, nrm = np.repeat(P[None], n_t, 0), np.repeat(N[None], n_t, 0)
     pos[mesh["shapes"]], nrm[mesh["shapes"]] = old_pos, old_nrm
@@ -237,8 +243,8 @@ def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = No
     return was, glb_data, write_shapes(head, [pos[keep], nrm[keep]])
 
 
-def refresh(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, check: bool = False) -> Dict[str, Any]:
-    was, *data = refreshed(glb, gcore, builds, unseen)
+def refresh(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, check: bool = False, is_back: bool = True) -> Dict[str, Any]:
+    was, *data = refreshed(glb, gcore, builds, unseen, is_back)
     files = [(dst, dst.with_name(dst.name + ".tmp"), d) for dst, d in zip((glb, glb.with_name(glb.stem + ".gshapes.bin")), data) if d is not None and not check]
     for _, tmp, d in files:
         tmp.write_bytes(d)
@@ -249,20 +255,20 @@ def refresh(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None
     return was
 
 
-def work(job: Tuple[str, List[str], bool]) -> List[Tuple[str, Dict[str, Any]]]:
-    body, glbs, check = job
+def work(job: Tuple[str, List[Tuple[str, str]], bool]) -> List[Tuple[str, str, Dict[str, Any]]]:
+    body, pieces, check = job
     from garments import core as gcore
 
     gcore.set_body(body)
     listed = json.loads(MOVES_LIST.read_text(encoding="utf-8"))
     moves, unseen = listed["moves"].get(body, {}), set(listed["unseen"].get(body, []))
     out = []
-    for glb in map(Path, glbs):
+    for slot, glb in ((slot, Path(p)) for slot, p in pieces):
         try:
-            was = refresh(glb, gcore, moves.get(glb.stem), glb.stem in unseen, check)
+            was = refresh(glb, gcore, moves.get(glb.stem), glb.stem in unseen, check, slot == "back")
         except Exception as e:
             was = {"failed": f"{type(e).__name__}: {e}"}
-        out.append((glb.stem, was))
+        out.append((slot, glb.stem, was))
     return out
 
 
@@ -277,30 +283,32 @@ def main(argv: Optional[List[str]] = None) -> int:
     chars = opt.data / "characters"
     bad = 0
     for body in opt.body or sorted(p.name for p in chars.iterdir() if (p / "kit.json").exists()):
-        ids = {it["id"]: chars / it["glb"] for it in merged_items(chars, body) if it.get("slot") == "back" and it["id"].startswith(opt.only)}
-        here = [str(p) for _, p in sorted(ids.items()) if p.exists() and p.with_name(p.stem + ".gshapes.bin").exists()]
+        ids = {it["id"]: (it["slot"], chars / it["glb"]) for it in merged_items(chars, body) if it.get("slot") in CLOTHES and it["id"].startswith(opt.only)}
+        here = [(slot, str(p)) for _, (slot, p) in sorted(ids.items()) if p.exists() and p.with_name(p.stem + ".gshapes.bin").exists()]
         base = CHAR_TOOLS.parent / "pieces" / body / "base.glb"
         if here and not base.exists():
-            print(f"{body}: nothing done to its {len(here)} back pieces, the body itself is not here ({base})")
+            print(f"{body}: nothing done to its {len(here)} pieces of clothing, the body itself is not here ({base})")
             bad += 1
             continue
         jobs = [(body, here[k::opt.workers], opt.check) for k in range(opt.workers) if here[k::opt.workers]]
         rows = []
         if jobs:
             with ProcessPoolExecutor(max_workers=len(jobs)) as pool:
-                rows = sorted((r for part in pool.map(work, jobs) for r in part), key=lambda r: r[0])
-        n = Counter(k for _, was in rows for k in was)
-        worst = max((was.get("off", 0.0) for _, was in rows), default=0.0)
-        print(f"{body}: {len(ids)} back pieces, {len(ids) - len(here)} of them not on this machine; {n['behind']} {'behind' if opt.check else 'refreshed'}"
-              f" ({n['slid']} had small parts out of place, {n['inside out']} had parts inside out, {n['off']} had shapes up to {worst * 100:.1f} cm off), "
-              f"{len(rows) - n['behind'] - n['other'] - n['failed']} already right, {n['other']} made another way, {n['failed']} failed")
-        for name, was in rows:
+                rows = sorted((r for part in pool.map(work, jobs) for r in part), key=lambda r: r[1])
+        for back, what in ((True, "back pieces"), (False, "other pieces of clothing")):
+            mine = [was for slot, _, was in rows if (slot == "back") == back]
+            n, known = Counter(k for was in mine for k in was), sum((slot == "back") == back for slot, _ in ids.values())
+            worst = max((was.get("off", 0.0) for was in mine), default=0.0)
+            why = f"{n['slid']} had small parts out of place, {n['inside out']} had parts inside out, {n['off']} had shapes up to {worst * 100:.1f} cm off" if back else f"{n['inside out']} had parts inside out"
+            print(f"{body}: {known} {what}, {known - len(mine)} of them not on this machine; {n['behind']} {'behind' if opt.check else 'refreshed'} ({why}), "
+                  f"{len(mine) - n['behind'] - n['other'] - n['failed']} already right, {n['other']} made another way, {n['failed']} failed")
+            bad += n["failed"] + (n["behind"] if opt.check else 0)
+        for _, name, was in rows:
             if "failed" in was:
                 print(f"  {name}: failed: {was['failed']}")
-        again = [name for name, was in rows if "rebuild" in was]
+        again = [name for _, name, was in rows if "rebuild" in was]
         if again:
             print(f"  {len(again)} have small parts out of place that {MOVES_LIST.name} does not know; only their own builders can put them right: " + ", ".join(again))
-        bad += n["failed"] + (n["behind"] if opt.check else 0)
     return 1 if bad else 0
 
 
