@@ -33,6 +33,7 @@ class Row:
 	var to := Vector2.ZERO
 	var dry := Color.BLACK
 	var green := Color.BLACK
+	var cover := 1.0                  # how much of the ground it grows on is its own turf: the rest is what lies there (the soil's `cover`)
 	var tall := 0.0                   # metres a tussock of its grass stands (the soil's `near.grass`)
 	var leaf := 0.0                   # how far a green leaf goes to the grass's own green (`woods.green`)
 	var woods := 0.0                  # how many trees it has beside the fullest woods, 0 to 1, and the drawn heights they end between
@@ -103,10 +104,13 @@ func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 	ids = map["biomes"]
 	var tall := {}
 	var many := {}
+	var cover := {}
 	for s: Dictionary in rules["soils"]:
 		var nr: Dictionary = s.get("near", {})
 		tall[s["id"]] = float((nr.get("grass", {}) as Dictionary).get("tall_m", 0.3))
 		many[s["id"]] = float(nr.get("stones", 0.35))      # (rock laid as a soil, as krator/near_ground.gd soils_table has it)
+		if s.has("cover") and not OS.get_cmdline_user_args().has("--old-meadow"):
+			cover[s["id"]] = float(s["cover"])
 	for id: String in ids:
 		var b: Dictionary = (rules["biomes"] as Dictionary)[id]
 		var r := Row.new()
@@ -126,6 +130,7 @@ func _read(rules: Dictionary, map: Dictionary, img: Image, at: Vector2) -> void:
 		r.dry = Color(sw["dry"]).srgb_to_linear()
 		r.green = Color(sw["lush"]).srgb_to_linear()
 		r.tall = float(tall.get(sw["soil"], 0.3))
+		r.cover = float(cover.get(sw["soil"], 1.0))
 		var wd: Dictionary = b["woods"]
 		r.leaf = float(wd.get("green", LEAF))
 		r.woods = clampf(1.6 * float(wd["share"]), 0.0, 1.0)
@@ -219,7 +224,8 @@ static func _short(s: float, torn: float) -> float:
 ## the place's two biomes: x the first's row, y the second's, z the second's share of the soils (0 to 1), w the metres to their line.
 ## x, z: the scene's
 func biomes(x: float, z: float) -> Vector4:
-	var n6 := vn(0.096 * x - 0.128 * z + 11.0, 0.128 * x + 0.096 * z + 37.0) - 0.5
+	var f3 := vn(0.180 * x + 0.312 * z + 17.0, 0.180 * z - 0.312 * x + 3.0) - 0.5
+	var n6 := vn(0.096 * x - 0.128 * z + 11.0 + f3 * 0.65, 0.128 * x + 0.096 * z + 37.0 - f3 * 0.5) - 0.5
 	var n16 := vn(0.0496 * x + 0.0372 * z + 3.0 + n6 * 0.65, -0.0372 * x + 0.0496 * z + 71.0 - n6 * 0.5) - 0.5
 	return _pair(x, z, n6, n16, _drift(x, z, n16, vn(x * MACRO, z * MACRO) * 0.6 + vn(x * MACRO * 3.7, z * MACRO * 3.7) * 0.4 - 0.5))
 
@@ -278,7 +284,8 @@ func _line(gx: float, gz: float, pr: int, a: int, b: int) -> float:
 ## how much of the ground here is grass (0 to 1), its colour (linear), how tall it stands (metres) and how stony the place is (0 to 1):
 ## [share, r, g, b, lush, tall, stony]. x, z: the scene's; y its drawn height, up how level it lies (the normal's y), wet the land's own wetness
 func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32Array:
-	var n6 := vn(0.096 * x - 0.128 * z + 11.0, 0.128 * x + 0.096 * z + 37.0) - 0.5
+	var f3 := vn(0.180 * x + 0.312 * z + 17.0, 0.180 * z - 0.312 * x + 3.0) - 0.5
+	var n6 := vn(0.096 * x - 0.128 * z + 11.0 + f3 * 0.65, 0.128 * x + 0.096 * z + 37.0 - f3 * 0.5) - 0.5
 	var n16 := vn(0.0496 * x + 0.0372 * z + 3.0 + n6 * 0.65, -0.0372 * x + 0.0496 * z + 71.0 - n6 * 0.5) - 0.5
 	var macro := vn(x * MACRO, z * MACRO) * 0.6 + vn(x * MACRO * 3.7, z * MACRO * 3.7) * 0.4 - 0.5
 	var n40 := _drift(x, z, n16, macro)
@@ -290,13 +297,14 @@ func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32
 	var qx := x + n40 * 26.0 + n16 * 5.0
 	var qz := z + n16 * 6.0 - n40 * 17.0
 	var gn := 0.55 * vn(qx * 0.017 + 7.0, qz * 0.017 + 2.0) + 0.45 * vn(qx * 0.075 + 1.0, qz * 0.075 + 8.0)
-	var up_j := clampf(up + n16 * 0.05 + n40 * 0.05, 0.0, 1.0)
+	var fray := 0.6 * f3      # (the soils' edges at a few metres; what the ground tears them with at one and under is left out here)
+	var up_j := clampf(up + n16 * 0.05 + n40 * 0.05 + fray * 0.11, 0.0, 1.0)
 	var yj := y + macro * 150.0 + n40 * 40.0
 	var low := smoothstep(0.10, 0.62, dish + n40 * 0.5)
-	var bog := smoothstep(0.35, 0.8, wet + n40 * 0.6 + n16 * 0.3)
-	var lush := 0.35 * dish + (gn - 0.5) * 1.1 + wet * 0.4
-	gn -= 0.10 * n6
-	var rag := 0.62 * n40 + 0.44 * n16 + 0.32 * n6
+	var bog := smoothstep(0.35, 0.8, wet + n40 * 0.6 + n16 * 0.3 + fray * 0.5)
+	var lush := 0.35 * dish + (gn - 0.5) * 1.1 + fray * 0.5 + wet * 0.4
+	gn -= 0.34 * fray + 0.15 * n6
+	var rag := 0.58 * n40 + 0.41 * n16 + 0.35 * n6 + 0.48 * fray
 	var out := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 	for s in 2:
 		var ks := 1.0 - p.z if s == 0 else p.z
@@ -310,7 +318,7 @@ func grass(x: float, z: float, y: float, up: float, wet: float) -> PackedFloat32
 		var g := lerpf(smoothstep(gn - 0.06, gn + 0.06, gt), gc, 0.30) * (on.x + on.z * 0.75 + on.y * (1.0 - core))
 		var q := r.stones
 		var high := maxf(1.0 - _short(1.0 - smoothstep(r.rock.y, r.rock.x, up_j), 2.5) - on.x - on.y - on.z - on.w, 0.0)
-		out[6] += lerpf(on.x * q[0] + on.y * q[1] + on.z * q[2] + on.w * q[3] + high * q[4], q[5], g) * ks
+		out[6] += lerpf(on.x * q[0] + on.y * q[1] + on.z * q[2] + on.w * q[3] + high * q[4], q[5], g * r.cover) * ks
 		var lu := clampf(smoothstep(r.lush.x, r.lush.y, rain) + lush, 0.0, 1.0)
 		out[0] += g * ks
 		out[1] += lerpf(r.dry.r, r.green.r, lu) * ks

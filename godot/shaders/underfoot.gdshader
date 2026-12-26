@@ -7,6 +7,7 @@ shader_type spatial;
 render_mode cull_disabled;
 
 #include "res://shaders/kcolour.gdshaderinc"
+#include "res://shaders/lib/near_lift.gdshaderinc"
 
 global uniform float atm_wet;
 uniform float fade_start = 15.5;
@@ -20,6 +21,7 @@ void vertex() {
 	vec3 cam_w = INV_VIEW_MATRIX[3].xyz;
 	vec3 base = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	VERTEX *= 1.0 - smoothstep(fade_start, fade_end, length(base - cam_w));
+	VERTEX += near_lift_in(MODEL_MATRIX, length(base - cam_w));
 	v_col = INSTANCE_CUSTOM.rgb;
 	v_petal = COLOR.r;
 }

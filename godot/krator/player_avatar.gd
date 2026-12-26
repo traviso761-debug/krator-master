@@ -11,6 +11,7 @@ extends RefCounted
 const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 const StudioData := preload("res://krator/character_lab/studio_data.gd")
 const KCharStride := preload("res://krator/character/kchar_stride.gd")
+const NearLift := preload("res://krator/near_lift.gd")
 
 const CHAR_DIR := "res://data/characters"
 const RES_THUMB_DIR := "res://data/characters/preset_thumbs"
@@ -1914,6 +1915,7 @@ class WalkerAvatarRig extends Node3D:
 	var fig: KCharFigure = null
 	var fallback_mesh: Node3D = null
 	var foot_offset_y: float = 0.0
+	var foot_lift: float = 0.0         # how high the ground's own lumps stand under him, followed in a tenth of a second (krator/near_lift.gd)
 	var active_preset_id: String = ""
 	var active_preset_data: Dictionary = {}
 	var idle_clip: String = "idle"
@@ -2039,7 +2041,9 @@ class WalkerAvatarRig extends Node3D:
 		cam_yaw_rad: float,
 		_is_sprinting: bool = false        # (the legs go by the speed itself, whatever was asked for)
 	) -> void:
-		position = Vector3(0.0, foot_offset_y, 0.0)
+		var under := NearLift.at(global_position.x, global_position.z) if is_walk_mode and is_inside_tree() else 0.0
+		foot_lift = lerpf(foot_lift, under, 1.0 - exp(-dt / 0.08))
+		position = Vector3(0.0, foot_offset_y + foot_lift, 0.0)
 		var should_show := is_walk_mode and (not is_first_person)
 
 		if should_show and _hero_here() != null:

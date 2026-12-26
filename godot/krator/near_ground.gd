@@ -13,7 +13,9 @@ extends Node3D
 ##   grass         the hero slice's tussocks and short growth, wherever the soils have grass, in the biome's two greens and as tall as its
 ##                 kind grows (near_grass). To 46 m, where the meadow's sward takes over (krator/biome_testbed_grass.gd near_elsewhere)
 ##
-## Only with the biomes' soils (--soils); --no-near-ground leaves it out, --no-near-grass its grass alone. Never headless: it has nothing to draw with there.
+## Only with the biomes' soils (--soils); --no-near-ground leaves it out, --no-near-grass its grass alone. --old-meadow lays the turf as it was: no
+## hummocks, no straw, the soils' tussocks as half balls, no lone tufts on bare ground; --no-near-lift leaves plants and feet on the land without its
+## relief (krator/near_lift.gd). Never headless: it has nothing to draw with there.
 ## Towns and stations keep their level ground: `keep_rects`, `keep_discs` (the rock stream's own). The trails are worn into it (the region's
 ## land_ways, krator/land_ways.gd: a hollow tread between low banks); without those (--old-trails) their ground is level too (its trail_near).
 ## tests/xanadu_near_ground_test.gd; the plan: openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md, T5.
@@ -127,6 +129,32 @@ var _sink := Vector4.ZERO
 var _drawn_now := false
 var _ways_eye := Vector2(INF, INF)      # where the eye was (the scene's frame) when the rings were given the trails' pieces
 
+# WHAT STANDS ON IT. The relief is on the card alone, and the lumps are up to a hand and a half high: the plants read it there (shaders/lib/near_lift, by
+# two shader globals), and whoever walks here by a small picture of it round their feet that comes back a few frames after it was drawn (krator/near_lift.gd)
+const NearLift := preload("res://krator/near_lift.gd")
+const PROBE := 32                  # places a side
+const PROBE_M := 0.1               # and so far apart
+const PROBE_PASS := """shader_type canvas_item;
+render_mode unshaded, blend_disabled;
+#include "res://shaders/lib/near_ground.gdshaderinc"
+uniform vec2 at = vec2(0.0);
+void fragment() {
+	vec2 s = at + (floor(FRAGCOORD.xy) - 15.5) * 0.1;
+	COLOR = vec4(mix(textureLod(ng_wide, s / NG_WIDE, 0.0).r, textureLod(ng_fine, s / NG_FINE, 0.0).r, step(4.0, ng_reach.x)), 0.0, 0.0, 1.0);
+}
+"""
+var feet_lift := 0.0               # how high over the land whoever walks here stands now, metres: the lumps under them, followed in a tenth of a second
+var lifts := true                  # --no-near-lift: the plants and the feet on the land itself, as until 2026-12-26
+var _lay := Vector4(INF, 0.0, 0.0, 0.0)      # what the shader globals were told last
+var _probe: SubViewport
+var _probe_state := 0              # 0 nothing asked, 1 drawn this frame, 2 on its way back, -1 there is no getting it back
+var _probe_at := Vector2.INF       # the middle of the one asked for (the scene's frame)
+var _probe_age := 0.0
+var _lift_at := Vector2.INF        # and of the one that has come
+var _lift := PackedFloat32Array()
+var _on_land := false
+var _feet_was := Vector2.INF
+
 
 ## the rings, the maps and the stones for `ground` (a krator/xa_region_ground.gd whose material has the biomes' soils on). Before its first
 ## chunk: it is asked to keep the nearest chunks' arrays. opts: keep_rects, keep_discs as krator/rocks/krock_stream.gd takes them
@@ -154,6 +182,11 @@ func setup(ground: RefCounted, opts: Dictionary = {}) -> bool:
 	_make_grass()
 	RenderingServer.frame_post_draw.connect(_painted)
 	visible = false
+	lifts = not OS.get_cmdline_user_args().has("--no-near-lift")
+	if lifts:
+		# (its number, not the picture: the server would hold the picture itself until after the engine's own end)
+		RenderingServer.global_shader_parameter_set("k_lift", _sheets[1].lie.get_texture().get_rid())
+		NearLift.ask = _under_foot
 	return true
 
 
@@ -175,6 +208,7 @@ func _bind(m: ShaderMaterial, maps: bool) -> void:
 	m.set_shader_parameter("ng_land0", _tex0)
 	m.set_shader_parameter("ng_land1", _tex1)
 	m.set_shader_parameter("ng_tracks", 0.0 if OS.get_cmdline_user_args().has("--no-tracks") else 1.0)
+	m.set_shader_parameter("ng_meadow", 0.0 if OS.get_cmdline_user_args().has("--old-meadow") else 1.0)
 	if maps:
 		m.set_shader_parameter("ng_fine", _sheets[0].lie.get_texture())
 		m.set_shader_parameter("ng_wide", _sheets[1].lie.get_texture())
@@ -272,22 +306,27 @@ static func function_of(code: String, head: String) -> String:
 
 ## what each of the soils' pictures lies like: row 0 its picture's relief and its shape's height (metres), how many of the shape in 256 m, its
 ## kind; row 1 how stony it is, how many of its tussocks set seed, how high a layer of it stands and how much its ground heaves; row 2, for a grass, how tall a tussock stands, how many there are, how
-## tall the short growth is and how thick; row 3 how many dry tussocks stand on it where the year is too dry for turf. (Rock laid as a soil, broken lava on a crown, is clinker)
+## tall the short growth is and how thick; row 3 how many dry tussocks stand strewn on it where no turf grows, how deep the rain cuts its slopes, how high its hummocks stand and
+## how far its grass falls apart into straw and green; row 4 how much of the biome's own grass stands thinly on it where it is not the meadow's soil. (--old-meadow: no
+## hummocks, no straw, no thin growth, the strewn ones as few and the grass as short as it was.) (Rock laid as a soil, broken lava on a crown, is clinker)
 static func soils_table() -> Image:
 	var rules := BiomeSoils.read(BiomeSoils.RULES)
 	var pack: Array = BiomeSoils.read(BiomeSoils.PACK + "soils.json").get("soils", [])
 	var by := {}
 	for s: Dictionary in rules.get("soils", []):
 		by[s["id"]] = s.get("near", {})
-	var img := Image.create_empty(maxi(pack.size(), 1), 4, false, Image.FORMAT_RGBAF)
+	var img := Image.create_empty(maxi(pack.size(), 1), 5, false, Image.FORMAT_RGBAF)
+	var even := OS.get_cmdline_user_args().has("--old-meadow")
 	for i in pack.size():
 		var d: Dictionary = by.get((pack[i] as Dictionary)["id"], {})
 		if d.is_empty():
 			d = {"rise": 0.05, "shape": "clinker", "m": 0.07, "wide": 1.0, "stones": 0.35}
 		img.set_pixel(i, 0, Color(float(d["rise"]), float(d["m"]), roundf(256.0 / float(d["wide"])), float(KINDS[d["shape"]])))
-		var gr: Dictionary = d.get("grass", {})
+		var gr: Dictionary = d.get("grass_old" if even and d.has("grass_old") else "grass", {})
 		img.set_pixel(i, 1, Color(float(d["stones"]), float(gr.get("seed", 0.0)), float(d.get("bank", 0.0)), float(d.get("heave", 0.0))))
-		img.set_pixel(i, 3, Color(float(d.get("scrub", 0.0)), float(d.get("rills", 0.0)), 0.0, 0.0))
+		var strewn := float(d.get("scrub_old" if even and d.has("scrub_old") else "scrub", 0.0))
+		img.set_pixel(i, 3, Color(strewn, float(d.get("rills", 0.0)), 0.0 if even else float(d.get("lumps", 0.0)), float(gr.get("mottle", 0.0))))
+		img.set_pixel(i, 4, Color(0.0 if even else float(d.get("blades", 0.0)), 0.0, 0.0, 1.0))
 		img.set_pixel(i, 2, Color(float(gr.get("tall_m", 0.0)), float(gr.get("tufts", 0.0)), float(gr.get("turf_m", 0.0)), float(gr.get("turf", 0.0))))
 	return img
 
@@ -405,8 +444,84 @@ func _ways_to(m: ShaderMaterial, r: Rect2, o: Vector2) -> void:
 		m.set_shader_parameter("ng_way", p)
 
 
+## how high the relief stands over the land at a place of the local frame, by the last picture of it that came back: 0 where that has not got it
+func lift_at(x: float, z: float) -> float:
+	if _lift.is_empty() or not visible:
+		return 0.0
+	var p := (Vector2(x, z) + _origin - _lift_at) / PROBE_M
+	if maxf(absf(p.x), absf(p.y)) > PROBE:
+		return 0.0
+	p = (p + Vector2(PROBE, PROBE) * 0.5 - Vector2(0.5, 0.5)).clamp(Vector2.ZERO, Vector2(PROBE - 1.001, PROBE - 1.001))
+	var i := int(p.x)
+	var j := int(p.y)
+	var k := j * PROBE + i
+	return lerpf(lerpf(_lift[k], _lift[k + 1], p.x - i), lerpf(_lift[k + PROBE], _lift[k + PROBE + 1], p.x - i), p.y - j)
+
+
+# the same for somebody's feet: 0 when they stand on a bridge, a floor or a rock
+func _under_foot(x: float, z: float) -> float:
+	return lift_at(x, z) if _on_land else 0.0
+
+
+# asks the card for the relief round the walker again when they have gone half a metre, a little ahead of them, and once a second besides
+func _ask_lift(feet: Vector2, dt: float) -> void:
+	_probe_age += dt
+	if _probe_state != 0 or (_lift_at.x != INF and feet.distance_to(_lift_at) < 0.5 and _probe_age < 1.0):
+		return
+	if _probe == null:
+		var sh := Shader.new()
+		sh.code = PROBE_PASS
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		_bind(m, true)
+		_probe = SubViewport.new()
+		_probe.name = "Probe"
+		_probe.size = Vector2i(PROBE, PROBE)
+		_probe.disable_3d = true
+		_probe.transparent_bg = true
+		_probe.use_hdr_2d = true
+		_probe.gui_disable_input = true
+		var r := ColorRect.new()
+		r.size = Vector2(PROBE, PROBE)
+		r.material = m
+		_probe.add_child(r)
+		add_child(_probe)
+	var go := (feet - _feet_was) / maxf(dt, 1e-3) if _feet_was.x != INF else Vector2.ZERO
+	_probe_at = ((feet + (go * 0.12).limit_length(0.8)) / PROBE_M).round() * PROBE_M
+	var pm := (_probe.get_child(0) as ColorRect).material as ShaderMaterial
+	pm.set_shader_parameter("at", Vector2(fposmod(_probe_at.x, 256.0), fposmod(_probe_at.y, 256.0)))
+	pm.set_shader_parameter("ng_reach", Vector4(reach.x, reach.y, 1.0, 0.0))
+	_probe.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_probe_state = 1
+	_probe_age = 0.0
+
+
+func _fetch_lift() -> void:
+	_probe_state = 2
+	var rd := RenderingServer.get_rendering_device()
+	var t := RenderingServer.texture_get_rd_texture(_probe.get_texture().get_rid()) if rd != null else RID()
+	var at := _probe_at
+	if not t.is_valid() or rd.texture_get_data_async(t, 0, func(d: PackedByteArray) -> void: _lift_came.call_deferred(d, at)) != OK:
+		_probe_state = -1
+
+
+func _lift_came(d: PackedByteArray, at: Vector2) -> void:
+	if d.size() != PROBE * PROBE * 8:
+		_probe_state = -1
+		return
+	var a := PackedFloat32Array()
+	a.resize(PROBE * PROBE)
+	for i in a.size():
+		a[i] = d.decode_half(8 * i)
+	_lift = a
+	_lift_at = at
+	_probe_state = 0
+
+
 # after a frame: what was asked for is there
 func _painted() -> void:
+	if _probe_state == 1:
+		RenderingServer.call_on_render_thread(_fetch_lift)
 	for q in _sheets:
 		for o: Array in q.asked:
 			q.held[o[0]] = o[1]
@@ -776,6 +891,12 @@ func step(eye: Vector3, feet: Vector3, dt: float) -> void:
 				mat.set_shader_parameter("ng_way_o", _ways_eye - org)      # (the pieces lie where they lay: only the local frame moves under them)
 		_follow(eye, roundf(y / 16.0) * 16.0)
 		var on_foot := feet.x != INF and feet.is_finite()
+		_on_land = on_foot and absf(feet.y - float(region.call("local_h", feet.x, feet.z))) < 0.6
+		if on_foot and lifts:
+			var f := Vector2(feet.x + org.x, feet.z + org.y)
+			_ask_lift(f, dt)
+			_feet_was = f
+		feet_lift = lerpf(feet_lift, _under_foot(feet.x, feet.z) if lifts else 0.0, 1.0 - exp(-dt / 0.08))
 		var vp := get_viewport()
 		var c := vp.get_camera_3d()
 		var px := 2.0 * tan(deg_to_rad(c.fov) * 0.5) / maxf(vp.get_visible_rect().size.y * vp.scaling_3d_scale, 1.0) if c != null else 0.0013
@@ -784,7 +905,8 @@ func step(eye: Vector3, feet: Vector3, dt: float) -> void:
 		for m: ShaderMaterial in [mat] + _mats:
 			m.set_shader_parameter("ng_eye", eye)
 			m.set_shader_parameter("ng_reach", Vector4(reach.x, reach.y, 1.0, 0.0))
-			m.set_shader_parameter("ng_feet", Vector3(feet.x, feet.z, 1.0) if on_foot else Vector3(1.0e6, 1.0e6, 0.0))
+			m.set_shader_parameter("ng_feet", Vector3(feet.x, feet.z, 1.0) if _on_land else Vector3(1.0e6, 1.0e6, 0.0))
+			m.set_shader_parameter("ng_lift", feet_lift)
 			if m != mat:
 				m.set_shader_parameter("px_angle", px)
 				m.set_shader_parameter("thread", thread)
@@ -799,6 +921,10 @@ func step(eye: Vector3, feet: Vector3, dt: float) -> void:
 				(t[0] as Node3D).position = Vector3(roundf(eye.x / cell) * cell, y, roundf(eye.z / cell) * cell)
 		_holes(at)
 	_drawn_now = draw
+	var lay := Vector4(fposmod(org.x, 256.0), fposmod(org.y, 256.0), reach.y, 1.0 if draw and lifts else 0.0)
+	if lay != _lay:
+		_lay = lay
+		RenderingServer.global_shader_parameter_set("k_lift_at", lay)
 	stats["us"] = Time.get_ticks_usec() - u0
 
 
@@ -853,3 +979,12 @@ func save_maps(to: String) -> void:
 func _exit_tree() -> void:
 	if RenderingServer.frame_post_draw.is_connected(_painted):
 		RenderingServer.frame_post_draw.disconnect(_painted)
+	RenderingServer.global_shader_parameter_set("k_lift_at", Vector4.ZERO)
+	RenderingServer.global_shader_parameter_set("k_lift", RID())
+	if NearLift.ask.is_valid() and NearLift.ask.get_object() == self:
+		NearLift.ask = Callable()
+	if _probe_state == 2:
+		# (what is still on its way to the walker's feet is waited for: it must not come back into a game that has closed)
+		var t := RenderingServer.texture_get_rd_texture(_probe.get_texture().get_rid())
+		RenderingServer.call_on_render_thread(func() -> void: RenderingServer.get_rendering_device().texture_get_data(t, 0))
+		RenderingServer.force_sync()

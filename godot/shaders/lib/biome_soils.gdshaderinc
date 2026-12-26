@@ -56,6 +56,10 @@ struct BsGround {
 	float h;
 	float trod;     // how trodden the place is, and the metres to a way's middle as its worn edge has them (99: none near; a track's as if it were a trail's width)
 	float way;
+	int row_a;      // the two biomes, and how much of the place each of their soils would have if its edge were a stride wide (floor, patches, hollow, slope;
+	int row_b;      // scree, high ground, rock, grass): what stands or sinks with its soil goes by these, for cut off at the soil's own edge it is a wall
+	vec4 wide_a[2];
+	vec4 wide_b[2];
 #endif
 };
 
@@ -541,7 +545,11 @@ vec3 bs_mean(int s, float lush) {
 
 // how much of the ground the biome's second soil takes here, in patches: drawn out along the wind, its share the rules' at any distance.
 // Below nothing (less by the same) where its high soil has none of its scree in them
-float bs_patches(int row, vec2 qw, float pxm, float fray) {
+float bs_patches(int row, vec2 qw, float pxm, float fray
+#ifdef NEAR_LIE
+		, out float wide
+#endif
+		) {
 	vec4 p3 = bs_t(34, row);
 	if (abs(p3.w) > 1.0) {
 		float a = bs_t(35, row).w;
@@ -555,7 +563,10 @@ float bs_patches(int row, vec2 qw, float pxm, float fray) {
 	float p2 = bs_vn(mat2(vec2(2.689, -1.086), vec2(1.086, 2.689)) * at + vec2(41.0, 3.0) + p8 * vec2(0.56, -0.42), pxm * p3.z * 2.9) - 0.5;
 	float pn = 0.5 * vn(mat2(vec2(0.799, 0.602), vec2(-0.602, 0.799)) * at + vec2(13.0, 29.0) + p2 * vec2(0.56, -0.42)) + 0.25 + 0.30 * p2 + 0.20 * p8;
 	float soft = 0.08 * smoothstep(0.2, 0.9, pxm * p3.z * 8.3);      // (the finest noise under a pixel is a softer edge, not a cleaner one)
-	float pa = smoothstep(p3.x - soft, p3.y + soft, pn + fray * 0.20);
+	float pa = smoothstep(p3.x - soft, p3.y + soft, pn + fray * 0.30);
+#ifdef NEAR_LIE
+	wide = sign(p3.w) * smoothstep(-0.10, 0.10, pn + fray * 0.30 - 0.5 * (p3.x + p3.y));
+#endif
 	float pf = smoothstep(0.25, 0.80, pxm * p3.z);
 	return sign(p3.w) * (pf > 0.0 ? mix(pa, 1.0 / (1.0 + exp((0.5 * (p3.x + p3.y) - 0.5) / BS_PATCH)), pf) : pa);
 }
@@ -651,7 +662,7 @@ vec2 bs_snow(vec3 ps, vec3 nrm, float up, float lay, float far, float line, floa
 const float BS_WAY = 1.12;
 const float BS_WORN = 0.85;
 const float BS_TRACK = 0.17;
-const float BS_HOOF = 2.4;
+const float BS_HOOF = 3.4;
 float bs_trod(float way, float fray, vec3 dx, vec3 dy) {
 	if (way < 1.0) {
 		return 0.0;
@@ -669,8 +680,9 @@ float bs_trod(float way, float fray, vec3 dx, vec3 dy) {
 	soft = max(soft, g.x + g.y);
 #endif
 	float a = abs(way - (slim < 1.0 ? 3000.0 : 1000.0)) + fray * (slim < 1.0 ? BS_TRACK * BS_HOOF : 1.0);
+	float all = slim < 1.0 ? 0.80 : 1.0;      // (beasts leave tufts standing in it)
 	slim *= BS_WAY;
-	return clamp((slim - a) / soft + 0.5, 0.0, 1.0) - clamp((-slim - a) / soft + 0.5, 0.0, 1.0);
+	return all * (clamp((slim - a) / soft + 0.5, 0.0, 1.0) - clamp((-slim - a) / soft + 0.5, 0.0, 1.0));
 }
 
 // how far a hillside is seen as from afar, its rock, rubble and turf in tongues down the slope (bs_ground)
@@ -759,8 +771,9 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	}
 #endif
 	// (the field that tears the shares, and how hard: drifts of forty metres, their banks broken at sixteen, at six, and frayed down to one.
-	// No size may be left out: where the next finer one falls under a pixel and nothing stands between, the banks are smooth, and drifts are spots)
-	uint tear = packHalf2x16(vec2(0.62 * n40 + 0.44 * n16 + 0.32 * n6 + 0.28 * fray, torn));
+	// No size may be left out: where the next finer one falls under a pixel and nothing stands between, the banks are smooth, and drifts are spots. And the
+	// finest weigh nearly as much as the broad: with half of it turf ended on gravel, and grass on scree, along a line one could have cut with shears)
+	uint tear = packHalf2x16(vec2(0.58 * n40 + 0.41 * n16 + 0.35 * n6 + 0.48 * fray, torn));
 	// WHERE: the two biomes, and the metres to their line
 	vec2 uv = (q - bs_box.xy) * bs_box.zw;
 	vec4 mp = textureLod(bs_map, uv, 0.0);
@@ -811,16 +824,30 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	// taken crosswise, do not either: gravel lies where the least grows)
 	float between = q1.y > 0.0 && abs(line) < q1.z ? bs_torn(q1.y * (1.0 - smoothstep(0.35 * q1.z, q1.z, abs(line))),
 		1.08 * (gn - 0.5) + 0.455 * f3 - 0.525 * fray, unpackHalf2x16(tear).y) : 0.0;
+#ifdef NEAR_LIE
+	float wide_pa = 0.0;
+	float wide_pb = 0.0;
+	vec2 pat = vec2(0.0);
+	pat.x = bs_patches(ra, qw, pxm, fray + 0.7 * n6, wide_pa);
+	pat.y = bs_patches(rb, qw, pxm, fray + 0.7 * n6, wide_pb);
+	o.row_a = ra;
+	o.row_b = rb;
+	for (int i = 0; i < 2; i++) {
+		o.wide_a[i] = vec4(0.0);
+		o.wide_b[i] = vec4(0.0);
+	}
+#else
 	vec2 pat = vec2(min(kb, kr) < 0.997 ? bs_patches(ra, qw, pxm, fray + 0.7 * n6) : 0.0, max(kb, kr) > 0.003 ? bs_patches(rb, qw, pxm, fray + 0.7 * n6) : 0.0);
+#endif
 	// (how level it lies, for the rock's limit and for the soils': the tongues push the one down where they push the other up, for ribs of rock stand
 	// between the runs of rubble. Both one way, and each patch of rock had a ring of rubble round it, a fried egg)
-	uint lies = packHalf2x16(clamp(vec2(up + n40 * 0.05 + fray * 0.07) + n16 * mix(vec2(0.05), vec2(-0.20, 0.20), bs_aslant(up, pxm)), 0.0, 1.0));
+	uint lies = packHalf2x16(clamp(vec2(up + n40 * 0.05 + fray * 0.11) + n16 * mix(vec2(0.05), vec2(-0.20, 0.20), bs_aslant(up, pxm)), 0.0, 1.0));
 	float yj = ps.y + (macro - 0.5) * 150.0 + n40 * 40.0;
 	float low = smoothstep(0.10, 0.62, dish + n40 * 0.5);
 	float bog = smoothstep(0.35, 0.8, wet + n40 * 0.6 + n16 * 0.3 + fray * 0.5);      // (the wetness is the land's cells': bare, a bank is a saw)
 	float seam = 0.45 * fray + 0.25 * n6 + 0.25 * n16;      // how two rocks' contact frays, and the seam where a face is read from its other side
 	float lush = 0.35 * dish + (gn - 0.5) * 1.1 + fray * 0.5 + wet * 0.4;
-	gn -= 0.18 * fray + 0.10 * n6;
+	gn -= 0.34 * fray + 0.15 * n6;
 	// (a way's share here and now, one number: asked for past the loop, the place's derivatives and the frayed edges waited through it, and it went past
 	// the 95. The room is what the seam and the grain gave up by sharing one)
 	float trod = bs_trod(way, fray + 0.5 * n16, dx, dy);
@@ -867,6 +894,26 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		sc += broken;
 		hi -= broken;
 		float ho = max(low * p2.z, bog);
+#ifdef NEAR_LIE
+		// the same shares with nothing torn or sharpened
+		vec4 w1 = vec4(0.0);      // floor, patches, hollow, slope
+		vec4 w2 = vec4(0.0);      // scree, high ground, rock, grass
+		float wp = s == 0 ? wide_pa : wide_pb;
+		w2.z = 1.0 - smoothstep(p1.y, p1.x, up_j.x);
+		w1.x = 1.0 - w2.z;
+		w2.x = (1.0 - smoothstep(p0.w, p0.z, up_j.y)) * w1.x;
+		w1.x -= w2.x;
+		w1.w = (1.0 - smoothstep(p0.y, p0.x, up_j.y)) * w1.x;
+		w1.x -= w1.w;
+		w2.y = (w1.x + w1.w) * smoothstep(p2.x, p2.y, yj);
+		w1.xw *= 1.0 - smoothstep(p2.x, p2.y, yj);
+		w2.x += w2.y * max(wp, 0.0);
+		w2.y *= 1.0 - max(wp, 0.0);
+		w1.z = w1.x * smoothstep(0.30, 0.70, ho) * smoothstep(p2.w, p2.w + 0.0085, up);
+		w1.x -= w1.z;
+		w1.y = w1.x * abs(wp);
+		w1.x -= w1.y;
+#endif
 		// (what of a hollow grows no grass is its lowest middle, and the grass a ring round it. One share all over, the few stones that stood highest in
 		// the picture of its cobbles came through the turf in every tile: a paving, a slab to every step)
 		float core = bs_torn(ho * (p2.w < 0.0 ? 1.0 + p2.w : 0.65), tr.x, tr.y);
@@ -877,11 +924,33 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		// the grass stands on the gentler soils, by the rain, in patches, as high as the biome's air lets it
 		vec4 p4 = bs_t(35, row);
 		vec4 p5 = bs_t(36, row);
-		float gc = clamp((p4.z * smoothstep(p4.x, p4.y, rain) + 0.12 * dish) * (1.0 - smoothstep(p5.z, p5.w, yj)), 0.004, 0.996);
+		float gc = clamp((2.0 * fract(p4.z) * smoothstep(p4.x, p4.y, rain) + 0.12 * dish) * (1.0 - smoothstep(p5.z, p5.w, yj)), 0.004, 0.996);
 		float gt = 0.5 + BS_GRASS * log(gc / (1.0 - gc));   // the noise's own spread, so the share is the share
 		float ge = 0.06 + 0.09 * smoothstep(0.3, 3.0, pxm);
 		float thin = max(0.30, smoothstep(0.25, 0.80, pxm * 0.017));      // (how far the grass is its mean: some grows on the bare spots, or a meadow is a cow)
 		float gr = mix(smoothstep(gn - ge, gn + ge, gt), gc, thin);
+#ifdef NEAR_LIE
+		o.sward += gr * (rest + pa + sl * 0.75 + ho * (1.0 - core)) * ks;      // (what grows: the near ground sows by it)
+#endif
+		// In dry country it stands in tufts on the biome's own sand or stones, and little of what lies between them is turf: a mat with a cut edge lay on
+		// the dunes. Seen aslant from some thirty metres off the tufts hide what lies between; on a slope that faces the eye they do so much farther away.
+		// (How much is turf stands before the point of the share, krator/biome_soils.gd table: read from a texel of its own, or with the eye's distance here
+		// in place of the pixel's size, it was held through the whole loop, and the ground went past the 95 registers, a quarter dearer)
+#ifdef NEAR_LIE
+		float wg = mix(smoothstep(gn - 0.14, gn + 0.14, gt), gc, thin) * floor(p4.z) / 63.0;
+		vec4 bared = w1 * (1.0 - wg * vec4(1.0, 1.0, 1.0 - core, 0.75));
+		w2.w = dot(w1 - bared, vec4(1.0));
+		if (s == 0) {
+			o.wide_a[0] = bared * ks;
+			o.wide_a[1] = w2 * ks;
+		} else {
+			o.wide_b[0] = bared * ks;
+			o.wide_b[1] = w2 * ks;
+		}
+		gr *= floor(p4.z) / 63.0;
+#else
+		gr *= mix(floor(p4.z) / 63.0, 1.0, smoothstep(0.03, 0.40, pxm));
+#endif
 		float hg = gr * (1.0 - core);
 		float grass = gr * (rest + pa + sl * 0.75) + ho * hg;
 		rest *= 1.0 - gr;
@@ -889,7 +958,9 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		sl *= 1.0 - gr * 0.75;
 		ho *= 1.0 - hg;
 		float lu = clamp(smoothstep(p5.x, p5.y, rain) + lush, 0.0, 1.0);
+#ifndef NEAR_LIE
 		o.sward += grass * ks;
+#endif
 		o.lush += lu * ks;
 		if (far < 1.0) {
 			int n = row * 64;
@@ -921,6 +992,12 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		pk.w3 *= 1.0 - between;
 		bs_offer(pk, between * (1.0 - o.rock), pr * 64 + 2);
 		all = mix(all, bs_t(5, pr).rgb * (1.0 - o.rock), between);
+#ifdef NEAR_LIE
+		for (int i = 0; i < 2; i++) {
+			o.wide_a[i] *= 1.0 - between;
+			o.wide_b[i] *= 1.0 - between;
+		}
+#endif
 	}
 	// a way over them all, in the biome's own trodden soil: no grass on it, and most of the rock it crosses worn over
 	if (trod > 0.003) {
@@ -934,6 +1011,12 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 		bs_offer(pk, trod * (1.0 - o.rock), row * 64 + 48);
 		all = mix(all * soil, bs_t(57, row).rgb * (1.0 - o.rock), trod);
 		o.sward *= 1.0 - trod;
+#ifdef NEAR_LIE
+		for (int i = 0; i < 2; i++) {
+			o.wide_a[i] *= 1.0 - trod;
+			o.wide_b[i] *= 1.0 - trod;
+		}
+#endif
 	}
 	// (and a hillside's runs of rubble are not of one colour: each brings down its own)
 	all *= (1.0 + (mix(0.18, 0.50, bs_aslant(up, pxm)) * n16 + 0.30 * n40) * smoothstep(30.0, 140.0, eye)) / max(1.0 - o.rock, 0.004);

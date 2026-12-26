@@ -84,6 +84,7 @@ func _run() -> void:
 			_off(region, near, cam)
 	await _snow(region, near, cam)
 	await _tracks(region, near, cam)
+	await _feet(region, near, cam)
 	_plants(region, lie)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -248,6 +249,63 @@ func _tracked(near: NearGround, share: float) -> void:
 		(q.held as Array).fill(NearGround.NOWHERE)
 		q.idle = false
 		q.whole = false
+
+
+# ---- whoever walks on it stands on its hummocks, by a small picture of the relief that comes back from the card; the plants read it there
+func _feet(region: RefCounted, near: NearGround, cam: Camera3D) -> void:
+	var NearLift: GDScript = load("res://krator/near_lift.gd")
+	await _stand(region, near, cam, SPOTS["Xanadu"])
+	near.set_soils(NearGround.soils_table())
+	_tracked(near, 1.0)
+	await _settle(near, cam)
+	var flat := near.lift_at(cam.position.x, cam.position.z)
+	var foot := Vector3.ZERO
+	for i in 60:
+		foot = Vector3(cam.position.x + 0.04 * i, 0.0, cam.position.z + 0.02 * i)
+		foot.y = float(region.call("local_h", foot.x, foot.z))
+		near.step(cam.global_position, foot, 0.05)
+		await process_frame
+	for i in 6:
+		near.step(cam.global_position, foot, 0.4)
+		await process_frame
+	var fine: Variant = (near.get("_sheets") as Array)[0]
+	var img := (fine.lie as SubViewport).get_texture().get_image()
+	img.convert(Image.FORMAT_RGBAF)
+	var org: Vector2 = region.get("origin")
+	var worst := 0.0
+	var aside := 0.0
+	var high := -1.0
+	var low := 1.0
+	for j in range(-10, 11):
+		for i in range(-10, 11):
+			var x := foot.x + 0.1 * i
+			var z := foot.z + 0.1 * j
+			var at := func(X: float, Z: float) -> float:
+				# (between the map's points, as the card reads it)
+				var u := (X + org.x) / 0.03125 - 0.5
+				var v := (Z + org.y) / 0.03125 - 0.5
+				var a := floori(u)
+				var b := floori(v)
+				var g := func(p: int, q: int) -> float: return img.get_pixel(posmod(p, 1024), posmod(q, 1024)).r
+				return lerpf(lerpf(g.call(a, b), g.call(a + 1, b), u - a), lerpf(g.call(a, b + 1), g.call(a + 1, b + 1), u - a), v - b)
+			var h := near.lift_at(x, z)
+			worst = maxf(worst, absf(h - float(at.call(x, z))))
+			aside = maxf(aside, absf(h - float(at.call(x + 1.5, z))))
+			high = maxf(high, h)
+			low = minf(low, h)
+	ok("a walker's ground is the drawn one, hummocks and all", flat == 0.0 and high - low > 0.02 and worst < 0.02, "worst %.3f m, it rises %.3f m within a step" % [worst, high - low])
+	ok("  negative: a step and a half aside it is not", aside > 2.0 * worst, "%.3f m" % aside)
+	var stood: float = near.feet_lift
+	ok("  their feet stand on it", absf(stood - float(NearLift.call("at", foot.x, foot.z))) < 0.01 and absf(stood - near.lift_at(foot.x, foot.z)) < 0.01, "%.3f m over the land" % stood)
+	var lay: Variant = near.get("_lay")      # (what the plants' shaders were told: a global cannot be asked for outside the editor)
+	ok("  and so does what grows there", lay is Vector4 and (lay as Vector4).w == 1.0 and (lay as Vector4).z > 40.0, str(lay))
+	near.step(cam.global_position, foot + Vector3(0.0, 0.9, 0.0), 0.4)
+	ok("  negative: on a bridge nothing lifts them", float(NearLift.call("at", foot.x, foot.z)) == 0.0)
+	near.on = false
+	near.step(cam.global_position, foot, 0.4)
+	lay = near.get("_lay")
+	ok("  negative: nor where none of it is drawn", float(NearLift.call("at", foot.x, foot.z)) == 0.0 and lay is Vector4 and (lay as Vector4).w == 0.0, str(lay))
+	near.on = true
 
 
 # another climate for the maps' pass; gives the one it had

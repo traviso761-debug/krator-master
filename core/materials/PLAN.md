@@ -1430,7 +1430,7 @@ grass, mosaic and fabric) are in the demo kit under these columns. All are provi
 
 - **Hyperjungle:** Ground047 (moss on wet soil), Ground068 (red soil, moss), Ground072 (leaf mulch), Ground106 (dark floor), Moss001, Moss002/003.
 - **N highlands:** Snow011, Snow015, ScatteredLeaves008 (autumn litter), Rock058 (slate), forest_leaves_02/04.
-- **Desert (sedesert, Shade):** Ground080, Ground093C (sand), gravelly_sand, Rocks013, Ground111, sandstone_*.
+- **Desert (sedesert, Shade):** Ground080, Ground093C (sand), gravelly_sand, Rocks013, Ground111, sandstone_*; dry_ground_rocks (dry cracked earth with pale stones, 2026-12-26: the `grit` of Greater Xanadu's dry floors).
 - **Bays and coast:** damp_beach_sand, coast_sand_rocks_02, Rock035 and Rock037 (black volcanic), palm and willow bark.
 - **Lowlands and savanna:** Ground037, leafy_grass, sparse_grass, withered_grass, grass_ground.
 - **City parks and streets:** Ground003 (lawn), Pathway004 and grass_path_3 (paths), Gravel019/042, Rock064 and grassy_cobblestone (cobbles), Tiles144 (plaza), old_mosaic_floor, dirt, brown_mud_02.

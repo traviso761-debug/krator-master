@@ -3,16 +3,20 @@
 // The grade's exposure: one step a frame toward what the meter read, and how far that is held down so that the brightest
 // hundredth of what is not sky stays under the shoulder of the tone curve; then the meter is cleared.
 layout(local_size_x = 1, local_size_y = 1, local_size_z = 1) in;
-layout(set = 0, binding = 0, std430) restrict buffer Meter { int sum; int weight; float exposure; float held; float mean; float bright; float seen; float pad; int bins[64]; } meter;
+layout(set = 0, binding = 0, std430) restrict buffer Meter { int sum; int weight; float exposure; float held; float mean; float bright; float seen; float sunny; int bins[64]; int lit; int land; } meter;
 layout(push_constant, std430) uniform Params {
 	float rate; float key; float lo; float hi;
 	float adapt; float expose; float guard; float limit;
-	float blocks; float share; float pad0; float pad1;
+	float blocks; float share; float lit_most; float pad1;
 } p;
 
 void main() {
 	float a = exp2(float(meter.sum) / max(float(meter.weight), 1.0));
-	float want = clamp(p.key / max(a, 0.001), p.lo, p.hi);
+	// where what one looks at stands in the sun, the frame is exposed for the sun, however dark the rest of it: the more of the land is sunlit, the
+	// nearer the top comes to what a meadow in the sun wants (`lit_most`). Dark trees over half the frame had made pale mint of the turf before them
+	meter.sunny = float(meter.lit) / max(float(meter.land), 1.0);
+	float hi = mix(p.hi, clamp(p.lit_most, p.lo, p.hi), smoothstep(0.12, 0.45, meter.sunny));
+	float want = clamp(p.key / max(a, 0.001), p.lo, hi);
 	meter.exposure = meter.exposure <= 0.0 ? want : mix(meter.exposure, want, p.rate);
 
 	int n = 0;
@@ -34,4 +38,6 @@ void main() {
 	meter.held = meter.held <= 0.0 ? hold : mix(meter.held, hold, p.rate);
 	meter.sum = 0;
 	meter.weight = 0;
+	meter.lit = 0;
+	meter.land = 0;
 }

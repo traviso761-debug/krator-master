@@ -10,7 +10,7 @@ extends CompositorEffect
 
 const DIR := "res://shaders/hero/grade_%s.gdshaderinc"
 const PASSES := ["measure", "meter", "blur", "apply"]
-const METER := 288                          # bytes: 8 numbers, then 64 bins (the `Meter` buffer in the shaders)
+const METER := 296                          # bytes: 8 numbers, 64 bins, 2 numbers more (the `Meter` buffer in the shaders)
 
 @export_range(0.0, 1.0) var amount := 1.0
 @export var exposure := 0.92                # on top of the meter's
@@ -21,6 +21,10 @@ const METER := 288                          # bytes: 8 numbers, then 64 bins (th
 ## a face square to a low sun in a dull frame. 0 lets the meter alone decide
 @export_range(0.0, 1.0) var guard := 1.0
 @export var guard_at := 1.15                # light after exposure: it leaves the tone curve at sRGB 224 of 255
+## where most of what one looks at stands in the sun, the meter goes no farther up than `lit_most`, however dark the rest of the frame is.
+## lit_at: the least light, before exposure, that counts as standing in the sun; 0 leaves the meter to itself
+@export var lit_at := 0.0
+@export var lit_most := 1.2
 @export_range(0.0, 0.6) var local := 0.05   # local tone mapping
 @export_range(0.0, 1.0) var burn := 0.0     # how firmly a bright part of the land is brought down by itself (at burn_at to 2^-burn, at twice that to 5^-burn)
 @export var burn_at := 1.0                  # light after exposure
@@ -94,13 +98,14 @@ func _notification(what: int) -> void:
 
 
 ## what the meter read in the last frame drawn, for tuning: exposure, held (what the guard left of it), mean and bright (the
-## frame's middle light and its brightest hundredth, before exposure), seen (the share of the frame that is not sky)
+## frame's middle light and its brightest hundredth, before exposure), seen (the share of the frame that is not sky), sunny (how much
+## of the land stands in the sun)
 func reading() -> Dictionary:
 	var out := {}
 	RenderingServer.call_on_render_thread(func() -> void:
 		if _rd != null and _meter.is_valid():
 			var f := _rd.buffer_get_data(_meter, 0, 32).to_float32_array()
-			out.merge({"exposure": f[2], "held": f[3], "mean": f[4], "bright": f[5], "seen": f[6]}))
+			out.merge({"exposure": f[2], "held": f[3], "mean": f[4], "bright": f[5], "seen": f[6], "sunny": f[7]}))
 	RenderingServer.force_sync()
 	return out
 
@@ -148,9 +153,10 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		var depth := rb.get_depth_layer(v)
 		var g := Vector2i(ceili(small.x / 8.0), ceili(small.y / 8.0))
 		var list := _rd.compute_list_begin()
-		_run(list, "measure", [_u(TEX, 0, [_linear, color]), _u(IMG, 1, [a]), _u(BUF, 2, [_meter]), _u(TEX, 3, [_linear, depth])], PackedFloat32Array([size.x, size.y, small.x, small.y]).to_byte_array(), g)
+		_run(list, "measure", [_u(TEX, 0, [_linear, color]), _u(IMG, 1, [a]), _u(BUF, 2, [_meter]), _u(TEX, 3, [_linear, depth])], PackedFloat32Array([size.x, size.y, small.x, small.y,
+			log(lit_at) / log(2.0) if lit_at > 0.0 else 99.0, 0.0, 0.0, 0.0]).to_byte_array(), g)
 		_run(list, "meter", [_u(BUF, 0, [_meter])], PackedFloat32Array([rate if rate > 0.0 else (0.5 if _frame < 4 else 0.06), key, 0.6, most,
-			adapt, exposure, guard, guard_at, small.x * small.y, 0.01, 0.0, 0.0]).to_byte_array(), Vector2i.ONE)
+			adapt, exposure, guard, guard_at, small.x * small.y, 0.01, lit_most, 0.0]).to_byte_array(), Vector2i.ONE)
 		_run(list, "blur", [_u(IMG, 0, [a]), _u(IMG, 1, [b])], PackedInt32Array([small.x, small.y, 1, 0]).to_byte_array(), g)
 		_run(list, "blur", [_u(IMG, 0, [b]), _u(IMG, 1, [a])], PackedInt32Array([small.x, small.y, 0, 1]).to_byte_array(), g)
 		_run(list, "apply", [_u(IMG, 0, [color]), _u(TEX, 1, [_linear, depth]), _u(TEX, 2, [_linear, a]), _u(BUF, 3, [_meter])],

@@ -547,5 +547,26 @@ func _initialize() -> void:
 	ok("a rock is capped where the rules say, and no other", capped == ids.size() and (rules["biomes"]["labyrinth"]["rock"] as Dictionary).has("cap_m"), "%d of %d" % [capped, ids.size()])
 	ok("  negative: read as the row next to it, one is wrong", not is_equal_approx(img.get_pixel(19, ids.find("labyrinth")).g, img.get_pixel(19, ids.find("labyrinth") + 1).g))
 
+	# dry country's grass stands in tufts on the biome's own ground: how much of it is turf goes before the point of the grass's share, two in one number
+	var cv_of := {}
+	for cv_s: Dictionary in rules["soils"]:
+		cv_of[cv_s["id"]] = 1.0 if OS.get_cmdline_user_args().has("--old-meadow") else float(cv_s.get("cover", 1.0))
+	var cv_back := 0
+	var cv_thin := 0
+	var cv_bare := 0
+	var cv_fell := 0
+	for r in ids.size():
+		var cv_b: Dictionary = rules["biomes"][ids[r]]
+		var cv_z := img.get_pixel(35, r).b
+		var cv_share := float((cv_b["sward"] as Dictionary)["share"])
+		var cv_c := float(cv_of[(cv_b["sward"] as Dictionary)["soil"]])
+		cv_back += int(absf(2.0 * fposmod(cv_z, 1.0) - cv_share) < 1.0e-4 and absf(floorf(cv_z) / 63.0 - cv_c) < 0.5 / 63.0 + 1.0e-6)
+		cv_thin += int(cv_c < 0.99)
+		cv_bare += int(absf(cv_z - cv_share) < 1.0e-4)
+		cv_fell += int((img.get_pixel(34, r).a > 0.0) == bool((cv_b["high"] as Dictionary).get("broken", str((cv_b["high"] as Dictionary)["soil"]) in ["fines", "gravel"])))
+	ok("a sward's share and how much of its ground is its own turf come back out of one number", cv_back == ids.size(), "%d of %d, %d of them thin" % [cv_back, ids.size(), cv_thin])
+	ok("  negative: read as the share alone it is wrong everywhere", cv_bare == 0, "%d" % cv_bare)
+	ok("the frost's broken rock lies in the patches of a fell-field's high ground and of no other's", cv_fell == ids.size(), "%d of %d" % [cv_fell, ids.size()])
+
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

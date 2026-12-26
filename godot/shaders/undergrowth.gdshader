@@ -7,6 +7,7 @@ render_mode cull_disabled, world_vertex_coords;
 #include "res://shaders/atmos.gdshaderinc"
 #include "res://shaders/lib/land_green.gdshaderinc"
 #include "res://shaders/lib/klight.gdshaderinc"
+#include "res://shaders/lib/near_lift.gdshaderinc"
 
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec2 gone = vec2(120.0, 170.0);      // a plant sinks into its foot between these, metres off
@@ -22,6 +23,9 @@ void vertex() {
 	vec3 foot = (MODEL_MATRIX * vec4(CUSTOM0.xyz, 1.0)).xyz;
 	float h = fract(sin(dot(floor(foot.xz * 4.0), vec2(12.9898, 78.233))) * 43758.5453);
 	float away = distance(foot, MAIN_CAM_INV_VIEW_MATRIX[3].xyz);
+	float lift = near_lift(foot.xz, away);
+	foot.y += lift;
+	VERTEX.y += lift;
 	VERTEX = mix(foot, VERTEX, 1.0 - smoothstep(gone.x, gone.y, away + 26.0 * h));
 	// the wind: the whole plant leans with the gust, and what is thin trembles in it
 	vec2 k = atm_wind_at(foot.xz);
@@ -37,8 +41,9 @@ void vertex() {
 void fragment() {
 	k_sun_shade = klight_sun(v_w);
 	vec4 t = texture(leaves, UV);
-	vec3 c = t.rgb * COLOR.rgb * TONE;
-	ALBEDO = mix(c, land_greened_in(c, textureLod(leaves, UV, 5.0).rgb * COLOR.rgb * TONE), green_most * (1.0 - 0.6 * v_round));      // (a garden's horn is no leaf)
+	vec3 tone = clamp(COLOR.rgb, vec3(0.0), vec3(1.0)) * TONE;               // (a leaf narrower than a pixel is shaded outside itself, where its tone runs on below nothing)
+	vec3 c = t.rgb * tone;
+	ALBEDO = mix(c, land_greened_in(c, textureLod(leaves, UV, 5.0).rgb * tone), green_most * (1.0 - 0.6 * v_round));      // (a garden's horn is no leaf)
 	// (a card seen on its edge is a stick: it goes. A round body has an edge all round it)
 	ALPHA = t.a * max(v_round, smoothstep(0.05, 0.20, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX)))));
 	ALPHA_SCISSOR_THRESHOLD = 0.38;      // (bake_undergrowth_leaves.py CUT)

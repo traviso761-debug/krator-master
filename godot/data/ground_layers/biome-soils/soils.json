@@ -21,17 +21,17 @@
   },
   {
    "id": "turf",
-   "lib": "ground.turf.native",
-   "tile": 1.75,
+   "lib": "data/hero/ground: tex/turf (Poly Haven, CC0)",
+   "tile": 2.5,
    "rock": false,
    "hue": [
-    1.088,
-    1.019,
-    0.552
+    1.129,
+    1.009,
+    0.531
    ],
-   "rough": 0.913,
+   "rough": 1.0,
    "tone": 0.42,
-   "relief": "depth model"
+   "relief": "scan"
   },
   {
    "id": "steppe",
@@ -77,15 +77,15 @@
   },
   {
    "id": "moss",
-   "lib": "ground.moss002",
-   "tile": 2.6,
+   "lib": "data/hero/ground: tex/moss (core/materials, ground.turf.native)",
+   "tile": 1.35,
    "rock": false,
    "hue": [
-    0.66,
-    1.187,
-    0.153
+    0.974,
+    1.054,
+    0.541
    ],
-   "rough": 0.922,
+   "rough": 1.0,
    "tone": 0.42,
    "relief": "scan"
   },
@@ -105,17 +105,17 @@
   },
   {
    "id": "litter",
-   "lib": "ground.savanna.litter",
+   "lib": "ground.leafy_grass",
    "tile": 2.0,
    "rock": false,
    "hue": [
-    1.532,
-    0.894,
-    0.485
+    1.271,
+    0.972,
+    0.475
    ],
-   "rough": 0.954,
+   "rough": 0.937,
    "tone": 0.42,
-   "relief": "depth model"
+   "relief": "scan"
   },
   {
    "id": "lichen",
@@ -161,15 +161,15 @@
   },
   {
    "id": "gravel",
-   "lib": "ground.gravel042",
-   "tile": 1.8,
+   "lib": "data/hero/ground: tex/gravel (Poly Haven, CC0)",
+   "tile": 2.0,
    "rock": false,
    "hue": [
-    1.111,
-    1.0,
-    0.676
+    1.091,
+    0.99,
+    0.828
    ],
-   "rough": 0.907,
+   "rough": 0.944,
    "tone": 0.42,
    "relief": "scan"
   },
@@ -203,15 +203,15 @@
   },
   {
    "id": "grit",
-   "lib": "ground.gravelly_sand",
-   "tile": 1.9,
+   "lib": "ground.dry_ground_rocks",
+   "tile": 3.0,
    "rock": false,
    "hue": [
-    1.531,
-    0.895,
-    0.477
+    1.512,
+    0.904,
+    0.445
    ],
-   "rough": 0.957,
+   "rough": 0.812,
    "tone": 0.42,
    "relief": "scan"
   },

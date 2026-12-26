@@ -7,6 +7,7 @@ render_mode cull_disabled, world_vertex_coords;
 
 #include "res://shaders/lib/land_green.gdshaderinc"
 #include "res://shaders/lib/klight.gdshaderinc"
+#include "res://shaders/lib/near_lift.gdshaderinc"
 
 uniform sampler2D leaves : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 
@@ -18,6 +19,7 @@ void vertex() {
 	// (a bough turns with its shrub: until 2026-12-26 it did not, and half of a turned shrub's grew back into it, their edges to the eye)
 	mat3 m = mat3(MODEL_MATRIX);
 	VERTEX += mat3(normalize(m[0]), normalize(m[1]), normalize(m[2])) * CUSTOM0.xyz * min(pow(abs(determinant(m)), 1.0 / 3.0), 2.0);
+	VERTEX.y += near_lift(MODEL_MATRIX[3].xz, distance(MODEL_MATRIX[3].xyz, MAIN_CAM_INV_VIEW_MATRIX[3].xyz));
 	v_w = VERTEX;
 	v_n = NORMAL;
 	v_deep = UV2;
@@ -30,7 +32,7 @@ vec2 side(vec3 p, vec3 n) {
 
 void fragment() {
 	k_sun_shade = klight_sun(v_w);
-	vec3 c = land_greened(COLOR.rgb);
+	vec3 c = land_greened(max(COLOR.rgb, vec3(0.0)));
 #ifdef BODY
 	// (what shows of it between the boughs, a third of a shrub, is a close wall of the same leaves in their shade)
 	vec2 ux = side(dFdx(v_w), v_n), uy = side(dFdy(v_w), v_n);

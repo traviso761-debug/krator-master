@@ -45,7 +45,7 @@ seams, the outlines of its patches, gullies, far woods and far meadows, and the 
 | `godot/data/xanadu-sphere/terrain_rules.json` | **the rules: tune here.** Its `about` lines explain every key |
 | `openworld/xanadu-sphere/tools/bake_terrain_control.py` | bakes the map from the rules and the land (40 s; `--check` holds the committed map to them) |
 | `godot/data/xanadu-sphere/terrain_control.png`, `.json` | the map: 64 m cells; the nearest border, the metres to it, how hollow the ground is, the rain; and the frost line |
-| `godot/tools/pack_biome_soils.py` | packs 38 soils and rocks out of `core/materials/library` (512 px, 11.3 MB in Git LFS) |
+| `godot/tools/pack_biome_soils.py` | packs 39 soils and rocks out of `core/materials/library` and the hero slice's own ground (512 px, 11.7 MB in Git LFS) |
 | `godot/krator/biome_soils.gd` | loads it all into the ground's material |
 | `godot/shaders/lib/biome_soils.gdshaderinc` | draws it |
 | `godot/krator/land_shape.gd` | the land's shapes between the bake's 16 m posts and the ground underfoot (T9) |
@@ -492,7 +492,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   is (`fill`: it goes with the sun's strength and height), beside the blue of the sky: without it whole valleys in a mountain's shade were blue and nearly
   black. It is the engine's plain ambient colour, so it costs nothing; bounce light worked out for real (SDFGI) stays with the `photo` tier. Seen from that shade a slope in the
   sun beyond burnt out, so the grade burns it in (`burn`): what is bright comes down by itself, smoothly, and the shade stays open. The motes and petals on the air
-  are the size of motes and petals (they were 5 to 17 cm across, and read as snowballs against the sky).
+  are the size of motes and petals (they were 5 to 17 cm across, and read as snowballs against the sky). And the meter knows the sun (`in_the_sun`, `MEADOW`): the more of
+  what one looks at stands in it, the nearer the exposure comes to what a sunlit meadow wants at that hour. By the frame's middle light alone the same turf under the same
+  sun came out 1.6 times as bright beneath dark spruces as in the open, and pale as mint; it is 1.05 times now. A frame in the shade opens as far as it did.
 - **The meadow in a mountain's shade** (2026-12-26, `biome_testbed_grass.gd shade_by_ranges`; `--no-grass-shade`): the blades of the middle distance, some 30 to 200 m off,
   took the clouds' shade and the shadow maps', which end at 320 m, and not the far ranges', as the ground under them does. In a mountain's shade they stood sunlit on dark
   turf: a stripe of glowing yellow green between the grass at one's feet and the woods. The basins' sward had it already (`se_basins/sb_grass.gd`).
@@ -502,6 +504,36 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   shadow map tells them all, the mist too, and no edge of it shows on what works its shade out for itself. A worker lays it again every 60 m or .36 degrees of the
   sun (35 to 70 ms); with the sun high or no range in its way there is none. Seen at Opal: figures and crates of plain material went from sunlit to shaded, and nothing else in
   the picture moved. `tests/xanadu_shade_sheet_test.gd -- --drawn` (9). In the shade's own soft edge (some 380 m deep for a range 3 km off) such things still stand sunlit.
+- **The turf** (2026-12-26, `godot/shaders/near/near_lie`, `near_grass`, `near_shade`; `--old-meadow`): beside the hero slice the path held up and the meadow was an even green carpet.
+  Turf that has grown over its own old tussocks lies in hummocks now, with wide lanes between them (`"lumps"` in a soil's `near`), each blade takes the light of the side of the
+  hummock it stands on, and the field falls apart into straw and green, a few steps across and wandering (`"mottle"`). A soil's own tussocks are bells: as half balls they stood
+  straight up from their rims, and under a low sun every one had a black pit behind it, a field of burrows. **The biome's own grass stands thinly on its other soils too**
+  (`"blades"`): up through the moss, the lichen and the litter, longest in the lanes, and here and there on the gravel. Without a blade on them a mossy heath was green felt,
+  and a meadow ended at its soil's edge as if cut out. Where the growth is thin each blade has the sun to itself: shaded like one deep in a meadow it was a black hair on a lit floor.
+  Far off the short growth is lit as the ground it covers is: a blade whose normal leans to the sky, seen against the sun, faces neither to it nor away, and took a sixth of the moss's light.
+- **Dry country's grass stands on the biome's own ground** (2026-12-26, a soil's `"cover"`, packed with the grass's share by `krator/biome_soils.gd`; `--old-meadow`): a steppe's or a puna's
+  sward near the eye is tufts straight out of the sand or the stones, with a fifth to a third of the ground between them turf; farther off, where a pixel takes in both, the two become one. As a turf with
+  an edge it lay on the Bowl's dunes like cut-out mats.
+- **What stands or sinks with its soil goes over to the next within a stride** (2026-12-26, `biome_soils.gdshaderinc` `BsGround.wide_a`, for the near ground's painter alone; `--old-meadow`): hummocks,
+  banks, a dune's waves and the rain's rills. Cut off where the turf itself ends, a hummock was a wall 15 to 20 cm high, and with the sun low beside or before one
+  a black pit lay by every bare spot, at Copper Glacier and round every small patch of grit on the Bowl's dunes.
+- **The soils' pictures are scans where they matter most** (2026-12-26, `godot/tools/pack_biome_soils.py`; `"hero"` in a soil's row takes the hero slice's own): gravel, turf, peat and the trails
+  from the hero slice, and moss too (that one is the owner's own picture, not a scan); the dry floors' earth `ground.dry_ground_rocks` and the woods' litter `ground.leafy_grass` (Poly Haven, CC0). The gravel had been fine coloured grit, and High Rift's bare ground was mud. The high ground's
+  soil is that rubble too in fifteen biomes, where it was silt; and what is stony keeps more of its picture's own greys (`keep` .2 to .4), where the biome's two colours had dyed it all one brown.
+- **The soils' edges** (2026-12-26, `godot/shaders/lib/biome_soils.gdshaderinc` `tear`): the finest of the noises that tear them weighs nearly as much as the broadest. With half of it turf ended on gravel, and
+  grass on scree, along a line one could have cut with shears.
+- **What stands on that relief stands on it** (2026-12-26, `godot/shaders/lib/near_lift.gdshaderinc`, `godot/krator/near_lift.gd`; `--no-near-lift`): the low plants, the shrubs and the meadow's blades
+  are lifted with the ground at their own feet, and so are the walker's feet (`NearLift.at`: 32 by 32 places round them read back from the card). Trees need none: they have a foot
+  under the ground.
+- **The big plants near the paths** (2026-12-26, `godot/krator/lplant/lplant_xanadu.gd` `FAT`; `--old-succulents`): eleven of the garden's plants were still the web page's few faces: the ponytail palm,
+  dragon fruit, prickly pear, desert rose, silver fan palm, tree fern, ember palm, violet plantain, traveller's palm, barrel frill and chasm frill. They are grown now like the trees, with
+  swelling, ribbed or jointed bodies of their own (`#`, the grower's cross-section) and their own sheets of leaves (`godot/tools/bake_plant_sheets.py`), and stand as high as they did.
+- **Trunks** (2026-12-26, `godot/krator/lplant/lplant.gd` `FOOT`; `--old-trunks`): a near trunk was a post of five sides set on the ground. It is round now, and flares into its roots under it, and at its fork the boughs go up out of its wall, where they had all begun in one point. Paid for
+  in the far stage's boughs: every kind keeps inside the grower's three budgets. **And the ribbonpine's needles** were a palm leaf, tinted, whose tips shone as an outline round every spray.
+- **The clouds' undersides** (2026-12-26, `godot/xanadu/xa_look.gd` `_clouds`; `--old-light`): by day more of the sky's light reaches a cloud's base and the clouds are a little brighter over all. Their bases
+  were nearly black slabs over a sunlit meadow. Under rain they are as dark as they were.
+- **God's Hearth's pipes** (2026-12-26, `godot/shaders/hearth_fan_fold.gdshader`): the fans on their heads were peppered with black. A colour is worked out a little past its triangle's edge where a
+  rib is thinner than a pixel, and ran under nothing; it is held to its own range now.
 
 ## 6. The checks
 
@@ -517,22 +549,22 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `bake_terrain_control.py --check` (20 checks, with their negatives): the map is the rules' own, every built station keeps its own ground,
   no border steps more than 0.30 in 60 m, scree falls from the upper side, what climbs by the hollows is in them, and snow lies where the
   model stays frozen (99.0% of the map).
-- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 50 checks): the rules name real soils, the table holds what the rules say, the
+- `godot/tests/xanadu_terrain_rules_test.gd` (headless, 53 checks): the rules name real soils, the table holds what the rules say, the
   map and the shader agree, a patch covers the share it is given, no noise that is cut at a level lies squared to the map, and the snow line passes from
   biome to biome without a step.
 - `godot/tools/pack_biome_soils.py --check` (12 checks): where two soils meet each is drawn on its share, at any distance; the three wide pictures
   meet themselves at their edges, and the shader's means are theirs.
-- `godot/tests/xanadu_near_ground_test.gd` (32 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
+- `godot/tests/xanadu_near_ground_test.gd` (38 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
   stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, the ground one
   walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
-- `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 20 checks, with their negatives): nothing that stands moves by a millimetre, the
+- `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 33 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
-- `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 16 checks): the trails as the near ground and the plants read them.
+- `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
-- `godot/tests/xanadu_light_test.gd -- --soils` (headless, 8 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
+- `godot/tests/xanadu_light_test.gd -- --soils` (headless, 14 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
   night, the giant's eclipse and every other scene keep theirs.
-- `godot/tests/xanadu_land_green_test.gd` (headless, 22 checks; 18 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out.
+- `godot/tests/xanadu_land_green_test.gd` (headless, 29 checks; 18 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out.
 - `godot/tests/lplant/flower_plants_test.gd` (headless, 11 checks): the flowers as plants.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.

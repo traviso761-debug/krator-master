@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "adopt": {
+   "mute": 0.0,
+   "note": "dry cracked earth with pale stones strewn on it: the grit of Greater Xanadu's dry floors (godot/data/xanadu-sphere/terrain_rules.json)",
+   "rough_floor": 0.0,
+   "rough_lift": 0.0,
+   "script": "tools/textures/adopt.py"
+  },
+  "log": {
+   "colour_format": "jpg",
+   "extras_available": [],
+   "normal_format": "jpg",
+   "roughness_format": "jpg",
+   "source_res": 2048,
+   "source_size": 2048
+  },
+  "options": {
+   "normal": "nor_gl",
+   "roughness_from": "rough",
+   "size": 1024
+  },
+  "script": "tools/textures/ingest_polyhaven.py",
+  "stats": {
+   "mean_luminance": 0.47,
+   "mean_saturation": 0.482,
+   "tint_guess": "name and saturation; metals and rust false"
+  },
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "ground",
+  "id": "ground.dry_ground_rocks",
+  "metal": 0,
+  "roughness": 0.812,
+  "scale": [
+   4,
+   4
+  ],
+  "tint": true
+ },
+ "source": {
+  "asset": "dry_ground_rocks",
+  "file": "dry_ground_rocks_diff_2k.jpg",
+  "files": {
+   "diff": "dry_ground_rocks_diff_2k.jpg",
+   "nor_gl": "dry_ground_rocks_nor_gl_2k.jpg",
+   "rough": "dry_ground_rocks_rough_2k.jpg"
+  },
+  "library": "Poly Haven",
+  "licence": "CC0",
+  "sha1": "9c727e27f997a22968489288de62e12f15a4bca2",
+  "url": "https://polyhaven.com/a/dry_ground_rocks"
+ }
+}

@@ -6,7 +6,7 @@ layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 layout(rgba16f, set = 0, binding = 0) uniform restrict image2D col;
 layout(set = 0, binding = 1) uniform sampler2D depth_tex;
 layout(set = 0, binding = 2) uniform sampler2D local_tex;
-layout(set = 0, binding = 3, std430) restrict buffer Meter { int sum; int weight; float exposure; float held; float mean; float bright; float seen; float pad; int bins[64]; } meter;
+layout(set = 0, binding = 3, std430) restrict buffer Meter { int sum; int weight; float exposure; float held; float mean; float bright; float seen; float sunny; int bins[64]; int lit; int land; } meter;
 layout(push_constant, std430) uniform Params {
 	vec2 full; float near; float far;
 	float amount; float expose; float local; float grain;

@@ -11,6 +11,7 @@ extends Node3D
 
 const HERO := "res://krator/hero/hero_char.gd"
 const GAIT := "res://krator/hero/hero_gait.gd"
+const NearLift := preload("res://krator/near_lift.gd")
 const Motion := preload("res://krator/hero/hero_motion.gd")
 const FASTEST := 7.0                       # metres a second his legs can account for (longer ones more): beyond it he slides, as a figure must
 const OVER := 0.55                         # a ray starts so far above his feet and ends so far below
@@ -66,7 +67,7 @@ func _cast(x: float, z: float) -> void:
 
 func _height(x: float, z: float) -> float:
 	_cast(x, z)
-	return _hit_y
+	return _hit_y + NearLift.at(x, z)
 
 
 func _normal(x: float, z: float) -> Vector3:

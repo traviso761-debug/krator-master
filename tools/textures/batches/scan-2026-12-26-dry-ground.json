@@ -1,0 +1,13 @@
+[
+ {
+  "slug": "dry_ground_rocks",
+  "id": "ground.dry_ground_rocks",
+  "scale": [
+   4,
+   4
+  ],
+  "mute": 0.0,
+  "tint": true,
+  "note": "dry cracked earth with pale stones strewn on it: the grit of Greater Xanadu's dry floors (godot/data/xanadu-sphere/terrain_rules.json)"
+ }
+]

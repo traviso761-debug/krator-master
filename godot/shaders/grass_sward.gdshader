@@ -10,6 +10,7 @@ render_mode cull_disabled;
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/khorizon.gdshaderinc"
 #include "res://shaders/lib/klight_horizon.gdshaderinc"
+#include "res://shaders/lib/near_lift.gdshaderinc"
 
 global uniform vec2 atm_wind;
 global uniform float atm_gust_amp;
@@ -68,6 +69,7 @@ void vertex() {
 	float bend = v_h * v_h * sway * dist_scale;
 	VERTEX.xz += wdir * bend;
 	VERTEX.y -= abs(bend) * 0.22 * v_h;
+	VERTEX += near_lift_in(MODEL_MATRIX, cam_d);
 
 	// Phase 4: Viscoelastic player/mount/beast grass trampling (zero cost when trample_box.w <= 0.001)
 	if (trample_box.w > 0.001 && dist_scale > 0.001) {

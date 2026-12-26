@@ -13,6 +13,7 @@ uniform sampler2D ng_wide_shade : filter_linear, repeat_enable;  // the wide one
 uniform vec2 ng_shift = vec2(0.0);                               // the local frame's zero in the scene's, less whole 256 m
 uniform vec4 ng_reach = vec4(0.0);                               // metres round the eye the fine and the wide map are good to; z how much of it all is drawn
 uniform vec3 ng_feet = vec3(1.0e6, 1.0e6, 0.0);                  // where the walker stands (local x, z), and how much their feet press flat
+uniform float ng_lift = 0.0;             // and how high over the land they stand there (krator/near_ground.gd feet_lift)
 
 const float NG_POST = 4.0;
 const float NG_FINE = 32.0;
@@ -154,8 +155,8 @@ float ng_relief(vec2 s, vec2 w, float d) {
 	if (f > 0.0) {
 		h += textureLod(ng_fine, s / NG_FINE, 0.0).r * f;
 	}
-	// (whoever stands on a lump stands in it: their feet are laid on the land without it)
-	h *= 1.0 - 0.8 * ng_feet.z * (1.0 - smoothstep(0.24, 0.95, distance(w, ng_feet.xy)));
+	// (a lump gives a little to whoever stands on it: level with their feet)
+	h += (ng_lift - h) * 0.8 * ng_feet.z * (1.0 - smoothstep(0.24, 0.95, distance(w, ng_feet.xy)));
 	return h * k;
 }
 
@@ -182,10 +183,11 @@ vec4 ng_stone(ivec2 c, int o, float many) {
 
 #ifdef NG_TUFTS
 // ---- the tussocks, by cells of the land too: near_grass stands them, near_shade darkens the ground under them
+uniform float ng_meadow = 1.0;           // 0: the field as even as it was (--old-meadow)
 const float NEAR_TUFT = 0.4;             // metres a tussock has to itself: 640 of them in 256 m
 // the bunchgrass of dry country, as a soil's own row 2 (krator/near_ground.gd soils_table): how tall, how many of its cells have a tussock,
-// and nothing growing between. A soil's `scrub` is its share
-const vec4 NG_BUNCH = vec4(0.72, 1.0, 0.0, 0.0);
+// and a thin short growth between. A soil's `scrub` is its share
+#define NG_BUNCH vec4(0.72, 1.0, 0.09 * ng_meadow, 0.80 * ng_meadow)
 // of a texel's a, as near_lie wrote it: how much grass (0 to 1), how lush, and 1 where it is bunchgrass
 vec3 ng_grass(float a) {
 	float f = a - floor(a);
@@ -221,13 +223,16 @@ vec3 ng_tuft(ivec2 c, out vec2 b) {
 // the field's own patches, rank and thin
 float ng_rank(vec2 toe) { return smoothstep(0.24, 0.76, 0.6 * ng_vn(toe, 74, 17) + 0.4 * ng_vn(toe, 222, 3)); }
 // how tall it stands, metres, 0 where there is none: g the grass at its foot (0 to 1), kind its soil's row 2
+// (along a patch's edge they stand close: grass goes forward by its tussocks, and the bare ground reaches in between them. Without them it ended like cut cloth)
 float ng_tall(vec2 b, float g, float rank, vec4 kind) {
-	return kind.x * mix(0.26, 1.12, pow(b.x, 1.9)) * (0.60 + 0.40 * g) * mix(0.76, 1.18, rank) * step(b.y, min(g * mix(0.45, 1.55, rank), 0.96) * kind.y) * step(0.05, g);
+	float fringe = 0.62 * ng_meadow * step(0.01, kind.w) * step(kind.x, 0.70) * smoothstep(0.30, 0.42, g) * smoothstep(0.86, 0.66, g);
+	return kind.x * mix(0.26, 1.12, pow(b.x, 1.9)) * (0.60 + 0.40 * g) * mix(0.76 - 0.10 * ng_meadow, 1.18 + 0.12 * ng_meadow, rank)
+		* step(b.y, max(min(g * mix(0.45 - 0.27 * ng_meadow, 1.55 + 0.27 * ng_meadow, rank), 0.96) * kind.y, fringe)) * step(0.05, g);
 }
 // the short growth between them: how tall it stands (metres) and how much of it there is (0 to 1). Where there is little of it, it stands in tufts with
 // bare ground between, not as a blade here and a blade there; and where there is next to none, none
 vec2 ng_short(vec2 toe, float g, float rank, vec4 kind) {
-	return vec2(kind.z * mix(0.55, 1.35, rank) * (0.70 + 0.30 * g), kind.w * mix(0.66, 1.08, rank)
+	return vec2(kind.z * mix(0.55 - 0.15 * ng_meadow, 1.35 + 0.30 * ng_meadow, rank) * (0.70 + 0.30 * g), kind.w * mix(0.66, 1.08, rank)
 		* smoothstep(-0.10, 0.14, 1.45 * g - 0.12 - 0.65 * ng_vn(toe, 600, 43) - 0.35 * ng_vn(toe, 1500, 57)) * smoothstep(0.09, 0.22, g));
 }
 #endif

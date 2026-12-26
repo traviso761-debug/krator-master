@@ -212,6 +212,14 @@ k_cloud_shade_on={
 "type": "float",
 "value": 0.0
 }
+k_lift={
+"type": "sampler2D",
+"value": ""
+}
+k_lift_at={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 k_hz_h={
 "type": "sampler2D",
 "value": ""

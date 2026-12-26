@@ -145,6 +145,23 @@ func _initialize() -> void:
 		ok("the lit ground throws a warm light into the shade", float(morning[1]) > 0.1 and float(morning[1]) < 0.6 and (morning[0] as Vector3).z < 0.6 * (morning[0] as Vector3).x,
 			"%.2f of the sky's, blue beside red %.2f" % [morning[1], (morning[0] as Vector3).z / maxf((morning[0] as Vector3).x, 1.0e-6)])
 		ok("  negative: none at midnight", (fill.call(0.5)[0] as Vector3) == Vector3.ZERO)
+		# the grade's meter (shaders/hero/grade_meter), worked by hand on the frames of two places under one sun: the open meadow at the first trail (its middle
+		# light .213, .72 of its land in the sun) and the west rim's beneath dark spruces (.108, .43)
+		var g: Dictionary = XaLook.DAY["grade"]
+		var meter := func(mean: float, sunny: float, top: float) -> float:
+			var hi := lerpf(float(g["most"]), clampf(top, 0.6, float(g["most"])), smoothstep(0.12, 0.45, sunny))
+			return lerpf(1.0, clampf(float(g["key"]) / mean, 0.6, hi), float(g["adapt"])) * float(g["exposure"])
+		var at := func(hour: float) -> Vector2:
+			var sun := float(_at(a[0], hour)["sun"])
+			return XaLook.in_the_sun(sun, float(((a[0] as Node).get("state") as Dictionary)["sunAlt"]), g)
+		var early: Vector2 = at.call(8.6)
+		var open_: float = meter.call(0.213, 0.72, early.y)
+		var trees: float = meter.call(0.108, 0.43, early.y)
+		ok("the same turf in the same sun stands about as bright beneath dark trees as in the open", trees / open_ < 1.25 and trees >= open_, "%.2f times" % (trees / open_))
+		ok("  negative: by the meter alone it does not", meter.call(0.108, 0.0, early.y) / open_ > 1.5, "%.2f times" % (meter.call(0.108, 0.0, early.y) / open_))
+		ok("a frame in the shade is opened as far as it was", absf(meter.call(0.053, 0.10, early.y) - meter.call(0.053, 0.0, 99.0)) < 1.0e-6)
+		var late: Vector2 = at.call(18.0)
+		ok("an evening's meadow is not held down: its sun is weak", late.y >= float(g["most"]) - 0.4 and late.x < 0.5 * early.x, "the top %.2f, by morning %.2f" % [late.y, early.y])
 		# the curve of the shade: the look's own at night, none of its lift by day
 		_at(a[0], 0.5)
 		var e: Environment = (a[0] as Node).get("env")

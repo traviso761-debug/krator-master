@@ -15,7 +15,7 @@ render_mode cull_disabled, skip_vertex_transform, specular_disabled;
 
 uniform sampler2D bs_map_id : filter_nearest, repeat_disable;      // the biomes' map and their table (krator/biome_soils.gd)
 uniform sampler2D bs_rules : filter_nearest, repeat_disable;
-uniform sampler2D ng_soils : filter_nearest, repeat_disable;       // a column a soil (krator/near_ground.gd soils_table). Row 1: .g how many set seed. Row 2: a tussock's height, how many of them, the short growth's height, how thick it is
+uniform sampler2D ng_soils : filter_nearest, repeat_disable;       // a column a soil (krator/near_ground.gd soils_table). Row 1: .g how many set seed. Row 2: a tussock's height, how many of them, the short growth's height, how thick it is. Row 3: .a how much of it stands in dry and in green patches
 uniform vec4 bs_box = vec4(0.0, 0.0, 1.0, 1.0);
 uniform int bs_pairs = 0;
 uniform vec2 noise_off = vec2(0.0);      // the local frame's zero in the scene's
@@ -88,6 +88,14 @@ void vertex() {
 	// (none at all where there is next to none: one blade in twenty still stood on bare ash, strewn about like noodles)
 	float own = stalk > 0.5 ? 1.0 : (1.0 - smoothstep(many, many + 0.10, b2 * 1.08)) * smoothstep(0.03, 0.12, many);
 	H *= step(reach.x, d) * step(d, reach.y) * (last > 0.5 ? 1.0 - smoothstep(0.62, 1.0, s) : 1.0) * smoothstep(0.0, 0.2, ng_reach.y - d);
+	// THE FIELD'S PATCHES: here it has gone to straw, there it is still green, a few steps across and wandering; and a hummock's top dries before the lane
+	// beside it. (Half a step this way or that by chance alone, a meadow was one even green from the feet to the hill.) Out where the blades take the
+	// ground's own colour they are gone again
+	float drift = 0.5 * ng_vn(toe, 18, 23) + 0.3 * ng_vn(toe, 41, 61) + 0.2 * ng_vn(toe, 120, 9);
+	float lump = ng_relief(toe, w, d);
+	float mottle = ng_meadow * texelFetch(ng_soils, ivec2(soil, 3), 0).a * smoothstep(52.0, 24.0, d);
+	float strawed = mottle * (0.95 * smoothstep(0.42, 0.60, drift) - 0.30 + clamp(1.5 * lump, -0.20, 0.26));
+	lush = clamp(lush - strawed, 0.0, 1.0);
 	float dry = 1.0 - lush;
 	// only tall, dry grass sets seed
 	float seed = (here.z > 0.5 ? 0.50 : texelFetch(ng_soils, ivec2(soil, 1), 0).g) * smoothstep(0.10, 0.70, dry + 0.5 * (fract(num * 3.3) - 0.5)) * smoothstep(0.35, 0.60, H / max(kind.x, 0.01));
@@ -138,7 +146,7 @@ void vertex() {
 		vec3 gn;
 		float leave;
 		vec4 k;
-		float land = ng_land(toe, gn, leave, k) + ng_relief(toe, w, d);
+		float land = ng_land(toe, gn, leave, k) + lump;
 		p.y -= dot(gn.xz, p.xz) / max(gn.y, 0.3);
 		// whoever walks through it
 		vec2 aside = w + p.xz - ng_feet.xy;
@@ -165,13 +173,20 @@ void vertex() {
 		vec3 q = p / H;
 		vec3 mid = vec3(lie.x, 0.0, lie.y) * 0.34 * min(over, 1.2);
 		vec3 en = normalize(vec3(q.x - mid.x, (q.y - 0.22) * 0.9 + 0.18, q.z - mid.z));
-		v_n = normalize(mix(bn, turf ? vec3(0.0, 1.0, 0.0) : en, turf ? 0.30 : clamp(0.42 + 0.012 * dist, 0.42, 0.80)) + vec3(0.0, 0.22, 0.0));
+		// (far off, the short growth is the ground's own nap and is lit as the ground is: blade by blade it was a rash of dark dots on a pale slope)
+		float nap = ng_meadow * smoothstep(6.0, 30.0, dist);
+		v_n = normalize(mix(bn, turf ? mix(vec3(0.0, 1.0, 0.0), gn, nap) : en, turf ? mix(0.30, 0.90, nap) : clamp(0.42 + 0.012 * dist, 0.42, 0.80)) + vec3(0.0, 0.22, 0.0));
 		float sun;
 		float open;
+		// (how close the short growth stands: where it is thin each blade has the sun to itself. Shaded like one deep in a meadow it was a black hair on a
+		// lit floor)
+		float close = turf ? smoothstep(0.30, 0.80, g) : 1.0;
 		if (turf) {
 			// a low sun reaches only the tops: it has crossed the more blades the deeper it comes, and the tussocks before them
-			sun = exp(-max(1.0 - q.y, 0.0) * H * 7.5) * mix(1.0, 0.62, smoothstep(0.15, 0.70, g * kind.y * mix(0.45, 1.5, thick)));
-			open = mix(0.42, 1.0, smoothstep(0.0, 0.75, q.y));
+			sun = exp(-max(1.0 - q.y, 0.0) * H * 7.5 * mix(0.2, 1.0, close)) * mix(1.0, mix(0.62, 0.92, ng_meadow * smoothstep(0.25, 0.85, q.y)),
+				smoothstep(0.15, 0.70, g * kind.y * mix(0.45, 1.5, thick)));
+			sun = mix(sun, 1.0, 0.75 * nap);
+			open = mix(mix(0.80, 0.42, close), 1.0, smoothstep(0.0, 0.75, q.y));
 		} else {
 			// the sun's way out through the tussock, a flattened ball of blades
 			vec3 rad = vec3(0.62, 0.56, 0.62);
@@ -193,21 +208,22 @@ void vertex() {
 		// what the lumps and the stones round its foot throw on it
 		vec4 shade = textureLod(ng_wide_shade, toe / NG_WIDE, 0.0);
 		sun *= mix(mix(0.45, 1.0, shade.r), 1.0, smoothstep(0.02, 0.22, p.y));
+		// (and how the lump it stands on faces the sun)
+		sun *= mix(1.0, 2.0 * shade.a, turf ? 0.92 : 0.40);
 		v_far = shade.b;
 		// straw and green in one tussock: the old blades hang outside, the new stand in the middle and dry from the tip
-		float drift = 0.5 * ng_vn(toe, 18, 23) + 0.3 * ng_vn(toe, 41, 61) + 0.2 * ng_vn(toe, 120, 9);
 		float straw = clamp(0.04 + 0.92 * clamp(dry + 0.6 * (drift - 0.5), 0.0, 1.0) + 0.40 * (fract(num * 9.1) - 0.5) + 0.42 * (COLOR.a - 0.45), 0.03, 0.97);
 		float old = smoothstep(straw + 0.10, straw - 0.10, fract(id * 3.7 + num));
 		vec3 green = texelFetch(bs_rules, ivec2(38, row), 0).rgb * (1.45 + 0.85 * fract(id * 11.9));
 		vec3 pale = texelFetch(bs_rules, ivec2(37, row), 0).rgb;
-		pale = mix(pale, vec3(dot(pale, vec3(0.30, 0.55, 0.15))) * vec3(1.30, 1.02, 0.60), 0.45) * (1.90 + 1.10 * fract(id * 13.3));
+		pale = mix(pale, vec3(dot(pale, vec3(0.30, 0.55, 0.15))) * vec3(1.30, 1.02, 0.60), 0.45 + 0.45 * smoothstep(0.0, 0.5, strawed)) * (1.90 + 1.10 * fract(id * 13.3));
 		green = mix(green, pale, smoothstep(0.55, 1.05, at + 0.25 * (fract(id * 17.0) - 0.5)) * 0.65);
 		vec3 col = mix(green, pale, old);
 		col = mix(col, pale * (1.10 + 0.4 * id), head);
 		col *= (0.84 + 0.32 * drift) * (0.88 + 0.24 * fract(num * 23.1));
 		col = mix(col * vec3(0.72, 0.66, 0.56), col, smoothstep(0.0, 0.35, at));
 		// (far off a blade is a pixel's worth of the field: it takes the colour the ground has there, or the meadow ends in a ring)
-		vec3 field = mix(texelFetch(bs_rules, ivec2(37, row), 0).rgb, texelFetch(bs_rules, ivec2(38, row), 0).rgb, lush);
+		vec3 field = mix(mix(texelFetch(bs_rules, ivec2(37, row), 0).rgb, pale * 0.42, 0.7 * clamp(strawed, 0.0, 1.0)), texelFetch(bs_rules, ivec2(38, row), 0).rgb, lush);
 		// (and one drawn broader than it is gives back what light it has too much)
 		col = mix(col, field * (1.15 + 0.35 * at + 0.30 * (fract(id * 11.9) - 0.5)), max(0.85 * smoothstep(7.0, 34.0, dist), 0.6 * (1.0 - thin)));
 		v_c = col * mix(0.62, 1.0, open);
@@ -218,7 +234,7 @@ void vertex() {
 		gl *= gl;
 		gl *= gl;
 		gl *= gl;
-		v_k = vec4(open * mix(shade.g, 1.0, smoothstep(0.0, 0.3, p.y)), sun, mix(0.55, 1.0, old) * (0.75 + 0.5 * at), gl * gl * smoothstep(0.1, 0.5, at) * mix(0.4, 1.0, old));
+		v_k = vec4(open * mix(shade.g, 1.0, smoothstep(0.0, 0.3, p.y)), sun, mix(0.55, 1.0, old) * (0.75 + 0.5 * at) * mix(1.9, 1.0, close), gl * gl * smoothstep(0.1, 0.5, at) * mix(0.4, 1.0, old));
 		VERTEX = (VIEW_MATRIX * vec4(wpos, 1.0)).xyz;
 		NORMAL = (VIEW_MATRIX * vec4(v_n, 0.0)).xyz;
 	}
@@ -235,11 +251,13 @@ void fragment() {
 
 void light() {
 	float nl = dot(NORMAL, LIGHT);
-	float d = clamp(nl * 0.80 + 0.20, 0.0, 1.0);
+	// (the blades of a field stand every way, so on the whole they get half the sun whichever side it comes from. By this normal, which leans up toward
+	// the sky, one seen against the light is turned neither to the sun nor from it, and got a sixth of what the moss beside it has)
+	float d = clamp(nl * mix(0.80, 0.70, ng_meadow) + mix(0.20, 0.30, ng_meadow), 0.0, 1.0);
 	// a blade is a thin window: it lets through nearly what it gives back, and glows with the sun behind it. (With half that a meadow seen against the
 	// light was dark hairs on a pale floor)
 	float b = max(dot(-VIEW, LIGHT), 0.0);
-	float thru = clamp(v_k.z, 0.0, 1.3) * (0.62 * clamp(-nl * 0.8 + 0.35, 0.0, 1.0) + 1.05 * b * b * b * b);
+	float thru = clamp(v_k.z, 0.0, 1.6) * (mix(0.62, 0.85, ng_meadow) * clamp(-nl * 0.8 + mix(0.35, 0.45, ng_meadow), 0.0, 1.0) + 1.05 * b * b * b * b);
 	float att = klight_att(ATTENUATION, LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX, k_sun_shade);
-	DIFFUSE_LIGHT += (vec3(d) + vec3(1.0, 0.88, 0.60) * thru + 0.55 * clamp(v_k.w, 0.0, 1.0)) * clamp(v_k.y, 0.0, 1.0) * att * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += (vec3(d) + vec3(1.0, 0.88, 0.60) * thru + 0.55 * clamp(v_k.w, 0.0, 1.0)) * clamp(v_k.y, 0.0, 1.8) * att * LIGHT_COLOR / PI;
 }

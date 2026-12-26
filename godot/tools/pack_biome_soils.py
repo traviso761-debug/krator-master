@@ -42,6 +42,7 @@ OUT = os.path.join(ROOT, 'godot', 'data', 'ground_layers', 'biome-soils')
 TEX = os.path.join(OUT, 'tex')                 # in Git LFS (.gitattributes, godot/data/**/tex/*.webp)
 RELIEF = os.path.join(OUT, 'relief')           # and these
 HERO = os.path.join(ROOT, 'godot', 'data', 'hero', 'ground', 'tex')
+HERO_LIB = {'moss': 'core/materials, ground.turf.native', 'gneiss': 'core/materials, rock.gneiss.banded'}      # (its others are Poly Haven's)
 GRAIN = 0.10                                   # how much of brightness's grain lies on the depth model's shapes
 SIZE = int(next((a[7:] for a in sys.argv[1:] if a.startswith('--size=')), '512'))
 TONE = 0.42                                    # the mean of every set's tone, linear
@@ -201,7 +202,7 @@ def pack(row):
         os.replace(p + '.tmp', p)               # never in place: the outputs can be links shared by worktrees
         size += os.path.getsize(p)
     mean = (rgb.reshape(-1, 3).mean(0) / t.mean())
-    return {'id': row['id'], 'lib': row.get('lib', 'data/hero/ground: tex/%s (Poly Haven, CC0)' % row.get('hero')), 'tile': row['tile'], 'rock': bool(row.get('rock', False)), 'hue': [round(float(v), 3) for v in mean],
+    return {'id': row['id'], 'lib': row.get('lib', 'data/hero/ground: tex/%s (%s)' % (row.get('hero'), HERO_LIB.get(row.get('hero'), 'Poly Haven, CC0'))), 'tile': row['tile'], 'rock': bool(row.get('rock', False)), 'hue': [round(float(v), 3) for v in mean],
             'rough': round(float(np.clip(r, 0.2, 1).mean()), 3), 'tone': round(float(t.mean()), 3),
             'relief': 'scan' if scanned(row) else 'depth model', 'bytes': size}
 

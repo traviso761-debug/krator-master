@@ -114,5 +114,12 @@ void fragment() {
 	// (by night the light comes from the moons and the giant, any way: only the sky counts. The ranges' and the clouds' shade is here for the
 	// blades and the stones, which would each ask for it a hundred times over)
 	vec2 at = vec2(t * ng_window.z) + (vec2(px & ivec2(127)) + 0.5) * tx - noise_off;
-	COLOR = vec4(mix(1.0, sun, smoothstep(0.0, 0.05, sun_w.y)), sky, klight_sun(vec3(at.x, y + h0, at.y)), 1.0);
+	// and a: how a lump's side here faces the sun beside the land it lies on, halved. The grass on it stands every way: by its own blades alone a field
+	// of hummocks was as flat as a lawn
+	float e = max(tx, 0.10) * 1.6;
+	vec2 lean = vec2(textureLod(ng_here, (s - vec2(e, 0.0)) / span, 0.0).g - textureLod(ng_here, (s + vec2(e, 0.0)) / span, 0.0).g,
+		textureLod(ng_here, (s - vec2(0.0, e)) / span, 0.0).g - textureLod(ng_here, (s + vec2(0.0, e)) / span, 0.0).g) / (2.0 * e);
+	float faced = clamp(dot(normalize(n / max(n.y, 0.3) + vec3(lean.x, 0.0, lean.y)), sun_w) / max(dot(n, sun_w), 0.14), 0.0, 2.0);
+	float day = smoothstep(0.0, 0.05, sun_w.y);
+	COLOR = vec4(mix(1.0, sun, day), sky, klight_sun(vec3(at.x, y + h0, at.y)), 0.5 * mix(1.0, faced, day * ng_meadow));
 }

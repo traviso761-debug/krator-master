@@ -66,11 +66,12 @@ const DAY := {
 	"fill": 0.10,                # what lit ground all round throws back into the shade, as a share of the sun's light on the level (BOUNCE)
 	"exposure": 1.0,             # times the shared sky's
 	"fog": 2.0, "aerial": 0.75, "scatter": 0.12,
+	"clouds": Vector2(0.80, 1.15),               # the volumetric clouds: the share of the sky's light that reaches their base, and its gain (the shared sky's: 0.45, 0.9)
 	"agx_contrast": 1.0, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
 	"lift": Color(0.0, 0.0, 0.0), "gain": Color(1.0, 1.0, 1.0),
 	# (hero_grade.gd says what each is. `most` is low: this one also goes into houses and caves. `guard` is under a half: at 1 a pale cliff in the
 	# sun held a whole valley in the shade before it down to half its light, and `local` has to open that shade by itself)
-	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.62, "most": 2.8, "guard": 0.4, "burn": 0.25, "local": 0.18, "contrast": 1.14, "toe": 0.12, "vignette": 0.10,
+	"grade": {"exposure": 0.95, "key": 0.21, "adapt": 0.62, "most": 2.8, "guard": 0.4, "burn": 0.25, "local": 0.18, "contrast": 1.20, "toe": 0.12, "vignette": 0.10,
 		"grain": 0.010, "balance": Vector4(0.0, 0.1, 0.5, 1.02)},
 }
 ## the same where there is no grade: the low tier, and a renderer without compositor effects
@@ -79,6 +80,7 @@ const DAY_PLAIN := {
 	"warm": 0.75,
 	"fill": 0.10, "exposure": 0.80,
 	"fog": 1.6, "aerial": 0.70, "scatter": 0.12,
+	"clouds": Vector2(0.80, 1.15),
 	"agx_contrast": 1.14, "saturation": 1.0, "contrast": 1.0, "brightness": 1.0,
 	"lift": Color(0.006, 0.008, 0.014), "gain": Color(1.0, 0.985, 0.955),
 }
@@ -86,6 +88,9 @@ const LUM := Vector3(0.2126, 0.7152, 0.0722)
 ## what straw, turf and soil in the sun make of its light (hero_light.gd has the hero slice's shade lit by the same). With the blue sky alone in it the
 ## shade of a hill was an emerald, and near black
 const BOUNCE := Vector3(1.20, 0.96, 0.66)
+## how bright a meadow in the sun stands after exposure, in every place and at every hour the meter's reach allows. Left to the meter alone the same turf under
+## the same sun came out twice as bright beneath dark trees as in the open, and pale as mint
+const MEADOW := 0.235
 const DAWN := Vector2(-1.0, 7.0)                 # the sun's height, degrees, between which the one passes into the other
 
 var spec: Dictionary = {}
@@ -255,6 +260,14 @@ func _light_up(sky: Node, env: Environment, low_tier: bool) -> void:
 	sky.call("_update")
 
 
+## for the grade (hero_grade.gd lit_at, lit_most): the least light, before exposure, that counts as standing in the sun, and how far up the meter may go
+## where what one looks at does. sun: the sunlight's own strength; alt: its height, degrees; g: the grade's numbers
+static func in_the_sun(sun: float, alt: float, g: Dictionary) -> Vector2:
+	# (what a meadow in this sun gives back: its ground the less the lower the sun, its blades, which stand every way, as much at any hour)
+	var meadow := maxf(0.14 * sun * (0.3 + 0.4 * maxf(sin(deg_to_rad(alt)), 0.0)), 1.0e-5)
+	return Vector2(0.6 * meadow, 1.0 + (MEADOW / meadow / float(g["exposure"]) - 1.0) / float(g["adapt"]))
+
+
 ## at the end of each of the sky's updates, which have set the sun, the air and the exposure anew: the day's own light over them
 func _dress(sky: Node) -> void:
 	var env: Environment = sky.get("env")
@@ -285,6 +298,10 @@ func _dress(sky: Node) -> void:
 		w /= top
 		sun.light_color = Color(w.x, w.y, w.z).linear_to_srgb()
 		sun.light_energy *= top * lerpf(1.0, lerpf(k.x, k.y, smoothstep(k.z, k.w, alt)), day)
+	if grade != null:
+		var q := in_the_sun(sun.light_energy * w.dot(LUM), alt, light["grade"])
+		grade.set("lit_at", q.x)
+		grade.set("lit_most", q.y)
 	# (the ambient light is the sky's by most, ambient_light_sky_contribution of it, and the rest is this plain colour: the ground's own goes in there)
 	var back := float(light["fill"]) * day * sun.light_energy * maxf(sin(deg_to_rad(alt)), 0.0) / maxf(1.0 - env.ambient_light_sky_contribution, 0.05)
 	if back > 0.0:
@@ -297,6 +314,7 @@ func _dress(sky: Node) -> void:
 	env.fog_density *= lerpf(1.0, float(light["fog"]), day)
 	env.fog_sun_scatter = lerpf(env.fog_sun_scatter, float(light["scatter"]), day)
 	env.fog_aerial_perspective = lerpf(_was["aerial"], light["aerial"], day)
+	_clouds(sky)
 	env.tonemap_agx_contrast = lerpf(_was["agx_contrast"], light["agx_contrast"], day)
 	env.adjustment_saturation = lerpf(_was["saturation"], light["saturation"], day)
 	env.adjustment_contrast = lerpf(_was["contrast"], light["contrast"], day)
@@ -315,6 +333,25 @@ func _dress(sky: Node) -> void:
 		else:
 			_curve.update(img)
 		env.adjustment_color_correction = _curve
+
+
+## A fair-weather cloud's underside is lit through the cloud and from the bright land below it. The shared sky gives it less than half of the blue sky's light and
+## nothing else, and beside this day's bright sky that was a slab of slate. Under rain clouds stay as dark as the shared sky has them
+func _clouds(sky: Node) -> void:
+	var mat: ShaderMaterial = sky.get("mat")
+	if mat == null or str(sky.get("cloud_quality")) != "volumes":
+		return
+	var p: Variant = mat.get_shader_parameter("uVolP")
+	var c: Variant = mat.get_shader_parameter("uVolC")
+	if not (p is Vector4 and c is Vector4):
+		return
+	var w: Dictionary = sky.get("weather")
+	var fair := day * (1.0 - clampf(maxf(float(w.get("grey", 0.0)), float(w.get("wet", 0.0))), 0.0, 1.0))
+	var to: Vector2 = light["clouds"]
+	p.z = lerpf(p.z, to.x, fair)
+	c.y = lerpf(c.y, to.y, fair)
+	mat.set_shader_parameter("uVolP", p)
+	mat.set_shader_parameter("uVolC", c)
 
 
 ## each frame, after KratorAir.update (which sets the veil's density by the mist and the rain): the shafts' energy by the

@@ -14,6 +14,7 @@ render_mode unshaded, blend_disabled;
 
 uniform sampler2D ng_soils : filter_nearest, repeat_disable;     // a column a soil. Row 0: its picture's relief, metres; its shape's height, metres, cells of it in 256 m, kind. Row 1: how stony; how high a layer of it stands, metres; how much its ground heaves, metres. (Row 2: its grass, near_grass.) Row 3: the dry tussocks that stand on it; how deep rain cuts it
 uniform ivec3 ng_window = ivec3(0, 0, 4);                        // the first tile of the window, in tiles of .z metres of the scene
+uniform float ng_meadow = 1.0;                                    // 0: a soil's tussocks as half balls, as they were (--old-meadow)
 uniform float macro_scale = 0.0035;
 uniform float snow_soft = 140.0;
 
@@ -87,6 +88,12 @@ vec3 ng_rills(ivec2 X, vec2 f, vec2 down, int a, int b, int d, float apart, int 
 	return vec3(sum.x, sum.y * r.x - sum.z * r.y, sum.z * r.x + sum.y * r.y);
 }
 
+// hummocks out of a noise about 0, -0.32 to 0.7: round tops, and wide lanes between them that are as round below. (A lane with a narrow bed had one
+// side in black shade under a low sun: a field of burrows)
+float ng_domes(float t) {
+	return 2.6 * (sqrt(t * t + 0.03) - 0.103) - 0.50;
+}
+
 // a soil's own shape at s, metres about 0; p: its row. tx: a texel, metres. X, f: the same place as ng_tn has it
 float ng_shape(vec2 s, ivec2 X, vec2 f, vec4 p, float tx) {
 	int n = int(p.z + 0.5);
@@ -138,7 +145,8 @@ float ng_shape(vec2 s, ivec2 X, vec2 f, vec4 p, float tx) {
 		h = 1.0 - smoothstep(0.0, crack, edge);
 		h = (p.y > 0.0 ? h * h : h) - 0.14 + 0.35 * ng_gn(u * 3.0, 3 * n, 19);
 	} else if (kind == 3) {
-		// tussocks and cushions: domes, some joined, with the bare ground low between them
+		// tussocks and cushions: bells, some joined, the small ones low, with the bare ground low between them. (As half balls they stood straight up from
+		// their rims, and under a low sun each had a black pit behind it: --old-meadow)
 		vec2 e0 = floor(u);
 		ivec2 i = ivec2(e0);
 		vec2 f0 = u - e0;
@@ -150,9 +158,10 @@ float ng_shape(vec2 s, ivec2 X, vec2 f, vec4 p, float tx) {
 			vec2 b = ng_h2(c + ivec2(357, 1777));
 			float r = mix(0.26, 0.62, b.x);
 			vec2 e = (vec2(o) + 0.5 + (a - 0.5) * 0.8 - f0) / r;
-			top = max(top, step(b.y, 0.80) * mix(0.5, 1.15, a.x) * sqrt(max(1.0 - dot(e, e), 0.0)));
+			float in_ = max(1.0 - dot(e, e), 0.0);
+			top = max(top, step(b.y, 0.80) * mix(0.5, 1.15, a.x) * mix(sqrt(in_), in_ * in_ * (0.40 + 1.15 * r), ng_meadow));
 		}
-		h = top - 0.42 + 0.30 * ng_gn(u * 3.0, 3 * n, 23);
+		h = top - mix(0.42, 0.22, ng_meadow) + 0.30 * ng_gn(u * 3.0, 3 * n, 23);
 	} else if (kind == 4) {
 		// clinker and rubble: ridges and pits with hard edges
 		h = 0.62 - 1.9 * abs(ng_tn(X, f, 16, 12, int(20.0 * wide + 0.5), 29)) + 0.5 * (0.5 - 1.9 * abs(ng_tn(X, f, 7, 24, int(12.5 * wide + 0.5), 31)))
@@ -193,6 +202,17 @@ float ng_kicked(float many, float own, float w, float drift) {
 	return clamp(many * (1.0 - 0.70 * trod) + (1.0 - exp(-6.0 * own)) * (edge * (0.62 + 1.90 * smoothstep(0.22, 1.12, drift)) + 0.50 * trod * smoothstep(0.25, 1.30, drift)), 0.0, 2.0);
 }
 
+// how far inside its own ground the soil of a slot of the rules' table lies (BsGround wide_a), 0 on its edge: its tussocks and its waves run out there and
+// are not cut in half
+float ng_inside(int slot, BsGround g) {
+	int k = slot & 63;
+	int i = k == 24 ? 7 : (k < 18 && k % 3 == 0 ? k / 3 : 9);
+	if (i > 7 || ng_meadow < 0.5) {
+		return 1.0;
+	}
+	return smoothstep(0.40, 0.85, (slot >> 6) == g.row_a ? g.wide_a[i >> 2][i & 3] : g.wide_b[i >> 2][i & 3]);
+}
+
 void fragment() {
 	ivec2 px = ivec2(floor(FRAGCOORD.xy));
 	ivec2 t = ng_window.xy + ((px / 128 - ng_window.xy) & ivec2(7));
@@ -230,18 +250,52 @@ void fragment() {
 	int lb = int(bs_t(g.s2 & 63, g.s2 >> 6).x + 0.5);
 	vec4 a = texelFetch(ng_soils, ivec2(la, 0), 0);
 	vec4 b = texelFetch(ng_soils, ivec2(lb, 0), 0);
-	float bare = 1.0 - smoothstep(0.15, 0.75, g.rock);      // (a rock face is no heap of soil)
+	float bare = 1.0 - smoothstep(0.15, 0.75, ng_meadow > 0.5 ? g.wide_a[1].z + g.wide_b[1].z : g.rock);      // (a rock face is no heap of soil)
 	ivec2 X = t * ng_window.z + ivec2(floor(at));
 	vec2 f = fract(at);
-	float shape = mix(ng_shape(s, X, f, a, tx), g.share > 0.003 ? ng_shape(s, X, f, b, tx) : 0.0, smoothstep(0.15, 0.85, g.share)) * bare;
+	float shape = mix(ng_shape(s, X, f, a, tx) * ng_inside(g.s1, g), g.share > 0.003 ? ng_shape(s, X, f, b, tx) * ng_inside(g.s2, g) : 0.0,
+		smoothstep(0.15, 0.85, g.share)) * bare;
 	float grain = mix(a.x, b.x, g.over) * (g.h - 0.5) * bare;
 	vec4 more = mix(texelFetch(ng_soils, ivec2(la, 1), 0), texelFetch(ng_soils, ivec2(lb, 1), 0), vec4(g.share, g.share, smoothstep(0.38, 0.62, g.share), g.share));
+	float lumps = mix(texelFetch(ng_soils, ivec2(la, 3), 0).z, texelFetch(ng_soils, ivec2(lb, 3), 0).z, g.share);
+	float rilled = mix(texelFetch(ng_soils, ivec2(la, 3), 0).y, texelFetch(ng_soils, ivec2(lb, 3), 0).y, g.share);      // how deep the rain cuts it
+	float grassy = 0.0;
+	// (what stands or sinks with its soil goes over from the one to the next within a stride. Cut off where the turf itself ends, a hummock was a wall a hand
+	// and a half high, a dune's wave ended in the air over a yard of grit, and a rill's bed began there: seen against the sun, a black pit beside every bare
+	// spot. A little of the bank keeps the turf's own edge)
+	if (ng_meadow > 0.5) {
+		vec4 lies = vec4(0.0);
+		float left = 1.0;
+		for (int k = 0; k < 16; k++) {
+			int i = k & 7;
+			float w = k < 8 ? g.wide_a[i >> 2][i & 3] : g.wide_b[i >> 2][i & 3];
+			if (w > 0.004 && i != 6) {
+				int soil = int(bs_t(i == 7 ? 24 : 3 * i, k < 8 ? g.row_a : g.row_b).x + 0.5);
+				lies += w * vec4(texelFetch(ng_soils, ivec2(soil, 1), 0).zw, texelFetch(ng_soils, ivec2(soil, 3), 0).zy);
+				left -= w;
+			}
+		}
+		lies += left * vec4(more.zw, lumps, rilled);
+		more.z = mix(more.z, lies.x, 0.8);
+		more.w = lies.y;
+		lumps = lies.z;
+		rilled = lies.w;
+		grassy = g.wide_a[1].w + g.wide_b[1].w;
+	}
 	// one soil lies on another: turf stands on its own bank over the bare ground, and the frost and the wash have heaved it all
 	shape += (more.z + more.w * (1.35 * ng_tn(X, f, 3, 4, 17, 61) + 0.75 * ng_tn(X, f, 12, -5, 19, 67))) * bare;
+	// turf that has grown over its own old tussocks lies in hummocks: round tops a stride or two apart, narrow lanes between, here more and there hardly any
+	float lane = 0.0;
+	if (lumps > 0.0) {
+		float hump = lumps * bare * (0.30 + 1.10 * smoothstep(-0.16, 0.20, ng_tn(X, f, 3, 4, 43, 151)))
+			* (ng_domes(ng_tn(X, f, 5, 12, 25, 149)) + 0.45 * ng_domes(ng_tn(X, f, 15, 8, 19, 157)));
+		shape += hump;
+		lane = smoothstep(-0.004, -0.040, hump);
+	}
 	float stony = clamp(more.x * ng_drift(X, f), 0.0, 1.0) * bare;
-	// on a slope the rain has cut it: large rills, and small ones running down into them. Stones gather in their beds
-	float cut = mix(texelFetch(ng_soils, ivec2(la, 3), 0).y, texelFetch(ng_soils, ivec2(lb, 3), 0).y, g.share) * bare * (1.0 - 0.7 * clamp(g.sward, 0.0, 1.0))
-		* smoothstep(0.12, 0.50, length(n.xz) / max(n.y, 0.05)) * (0.45 + 0.95 * smoothstep(-0.20, 0.25, ng_tn(X, f, 3, -4, 47, 83)));
+	// on a slope the rain has cut it: large rills, and small ones running down into them, shallow where the grass holds the ground. Stones gather in their beds
+	float cut = rilled * bare * mix(1.0 - 0.7 * clamp(g.sward, 0.0, 1.0), 1.0 - 0.8 * smoothstep(0.05, 0.60, grassy), ng_meadow)
+		* smoothstep(mix(0.12, 0.18, ng_meadow), mix(0.50, 0.54, ng_meadow), length(n.xz) / max(n.y, 0.05)) * (0.45 + 0.95 * smoothstep(-0.20, 0.25, ng_tn(X, f, 3, -4, 47, 83)));
 	if (cut > 0.01) {
 		vec2 down = normalize(n.xz);
 		vec3 big = ng_rills(X, f, down, 4, 3, 19, 2.1, 89);
@@ -319,10 +373,16 @@ void fragment() {
 	float scrub = mix(texelFetch(ng_soils, ivec2(la, 3), 0).x, texelFetch(ng_soils, ivec2(lb, 3), 0).x, g.share)
 		* smoothstep(40.0, 190.0, air.y) * smoothstep(-9.0, -3.0, air.z) * smoothstep(-0.10, 0.16, ng_tn(X, f, 5, 12, 83, 71) + 0.5 * ng_tn(X, f, 4, -3, 11, 73))
 		* (1.0 - g.trod);
-	float grass = floor(clamp(max(g.sward, scrub), 0.0, 1.0) * mix(0.50, 1.0, smoothstep(0.9, 2.3, g.way)) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
+	// and the biome's own grass stands thinly on its other soils, in drifts: up through the moss, the lichen and the litter, and here and there on the
+	// gravel, and longest in the lanes between the hummocks, where the water stays. (Without a blade on them a mossy heath was green felt, and a meadow
+	// ended at its soil's edge as if cut out)
+	float thin = mix(texelFetch(ng_soils, ivec2(la, 4), 0).x, texelFetch(ng_soils, ivec2(lb, 4), 0).x, g.share) * smoothstep(60.0, 320.0, air.y)
+		* smoothstep(-9.0, -3.0, air.z) * (0.40 + 0.75 * smoothstep(-0.20, 0.22, ng_tn(X, f, 7, 10, 79, 163) + 0.5 * ng_tn(X, f, 5, -2, 13, 167)) + 0.80 * lane) * (1.0 - g.trod);
+	float green = max(g.sward, thin);
+	float grass = floor(clamp(max(green, scrub), 0.0, 1.0) * mix(0.50, 1.0, smoothstep(0.9, 2.3, g.way)) * bare * (1.0 - snow) * smoothstep(0.3, 0.9, leave) * 15.0 + 0.5);
 	shape = shape * (1.0 - 0.62 * snow) + bank;
 	// (how stony it is goes under 0 on a trail: there no boulder lies, ng_stone)
 	stony *= slim == 1.0 && g.way < BS_WAY + 1.1 ? -1.0 : 1.0;
 	COLOR = vec4(vec3(grain * (1.0 - snow) + shape, shape, stony * (1.0 - 0.94 * snow)) * leave,
-		grass + (scrub > g.sward ? 0.0 : 0.02 + 0.95 * clamp(g.lush, 0.0, 1.0)));
+		grass + (scrub > green ? 0.0 : 0.02 + 0.95 * clamp(g.lush + 0.25 * lane, 0.0, 1.0)));
 }
