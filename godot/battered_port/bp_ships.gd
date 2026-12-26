@@ -71,8 +71,8 @@ func frame(dt: float) -> void:
 		var i: int = int(ct["i"])
 		var cp: Dictionary = sim.call("cart_pose", ct, t)
 		var p2: Vector2 = cp["pos"]
-		var d2: Vector2 = cp["dir"]
-		var hitch := Vector3(p2.x + d2.x * 1.1, float(sim.call("height_at", p2.x, p2.y)), p2.y + d2.y * 1.1)
+		var h2: Vector2 = (cp["hand"] as Vector2).move_toward(p2, 0.6)
+		var hitch := Vector3(h2.x, float(sim.call("height_at", p2.x, p2.y)), h2.y)
 		var st: Dictionary = cart_states[i]
 		if KWheeled.needs_seat(st, hitch):
 			KWheeled.seat(st, hitch, float(cp["yaw"]))

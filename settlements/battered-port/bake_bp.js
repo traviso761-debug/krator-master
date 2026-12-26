@@ -220,7 +220,7 @@ if (!ministry || !beacon) notes.push('a hero lot is missing: ministry ' + !!mini
 const hoists = S.HOISTS.map((H, i) => {
   const liftZ = H.zFoot - 12.0;
   return {id: H.id, kind: 'cliff_hoist', key: 'bp_cliff_hoist', name: H.name, x: H.x, yaw: H.yaw,
-    bottom: {x: H.x, z: H.zFoot, y: gy(H.x, H.zFoot), cradleY: H.footY}, footWay: SHORE.hoists[H.id].foot,
+    bottom: {x: H.x, z: H.zFoot, y: gy(H.x, H.zFoot), cradleY: H.footY}, boardWay: SHORE.hoists[H.id].board, footWay: SHORE.hoists[H.id].foot,
     top: {x: H.x, z: H.zHead, y: gy(H.x, H.zHead), winchY: H.headY}, headWay: SHORE.hoists[H.id].head,
     lift: {z: liftZ, y0: H.footY + 0.6, y1: H.headY - 2.5}, travel: r2(H.headY - H.footY), run: Math.abs(H.zFoot - H.zHead), seconds: 90,
     counterweight: true, chains: 2};

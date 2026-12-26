@@ -37,6 +37,8 @@ const BREAST := 1.1                     # m over the floor: what is across it th
 const KNEE := 0.5                       # m: what is across it there is a fence
 const BERTH := 0.3                      # m: how far to the side of a way that is looked for there must still be room
 const FINE := 0.18                      # m: how close together the floor is looked at along a line
+const HAIR := Vector2(0.0013, 0.0017)   # m: how far to the side of a point its faces are read: a line down the edge of two triangles
+                                        # may slip between them
 const PACE := 2                         # nodes of the lattice to a step of a search (and one between them is looked at)
 const THROUGH := 400.0                  # times its length: what going through water or a wall or up a ledge costs a search
 
@@ -78,8 +80,7 @@ class Solid:
 		var got: Array = []
 		if not plan.has_point(q):
 			return got
-		# (a hair to the side: a line down the edge of two triangles may slip between them)
-		var at := Vector3(q.x + 0.0013, low - 1.0, q.y + 0.0017)
+		var at := Vector3(q.x, low - 1.0, q.y)
 		while got.size() < 64:
 			var h := mesh.intersect_ray(at, Vector3.UP)
 			if h.is_empty():
@@ -168,6 +169,7 @@ static func _piece(proto: Dictionary) -> Array:
 
 ## every face over and under a point, from the lowest up: [height, does it face up, whose, its Solid, the point in it, its foot]
 func _column(q: Vector2) -> Array:
+	q += HAIR
 	var F: Array = []
 	var g := float(_ground.call("drawn_at", q.x, q.y))
 	if not is_nan(g):
@@ -390,6 +392,12 @@ func _walled(a: Vector2, ya: float, b: Vector2, yb: float) -> bool:
 	return false
 
 
+## the dry floor at a point of a line, or 2 cm on: an open joint between two slabs is no gap
+func _next(q: Vector2, on: Vector2, near: float) -> float:
+	var y := _dry(q, near)
+	return y if not is_nan(y) else _dry(q + on * 0.02, near)
+
+
 ## can one walk straight from a to b: a dry floor with room to stand up all the way, no step in it higher than `up` and no wall across
 ## it. `berth`: with so much room to either side too (but for the ends: one may be a door)
 func clear(a: Vector2, b: Vector2, near_a := NAN, near_b := NAN, berth := 0.0, up := KERB) -> bool:
@@ -397,16 +405,20 @@ func clear(a: Vector2, b: Vector2, near_a := NAN, near_b := NAN, berth := 0.0, u
 	var n := maxi(1, ceili(L / FINE))
 	var p := a
 	var y := NAN
+	var on := (b - a).normalized()
 	for i in n + 1:
 		var q := a.lerp(b, float(i) / n)
-		var h := _dry(q, lerpf(near_a, near_b, float(i) / n))
+		var h := _next(q, on, lerpf(near_a, near_b, float(i) / n))
 		if is_nan(h) or absf(h - y) > up or (i > 0 and _walled(p, y, q, h)):
 			return false
 		p = q
 		y = h
+	for i in n * 3:                                      # (and between those: a gap or a post no wider than a foot)
+		if i % 3 > 0 and is_nan(_next(a.lerp(b, i / (n * 3.0)), on, lerpf(near_a, near_b, i / (n * 3.0)))):
+			return false
 	if berth <= 0.0 or L < berth * 4.0:
 		return true
-	var d := (b - a) / L * berth
+	var d := on * berth
 	return [d.orthogonal(), -d.orthogonal()].all(func(o: Vector2) -> bool: return clear(a + d + o, b - d + o, near_a, near_b, 0.0, up))
 
 

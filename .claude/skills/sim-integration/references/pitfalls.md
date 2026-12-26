@@ -184,3 +184,12 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   faces that lie at one place.
 - **Look at more than one day.** The check's own day was clean while four days on somebody walked through a fish landing. A scratch
   copy of the test that first lets some days pass finds these.
+- **A ride is part of the way.** The port's hoists joined the streets at a point under their platforms: riders came up through the
+  planks and were carried through a rib of rock and a parapet that stood on the rails. Join a lift at the deck people can walk onto,
+  give the ride the heights of its bed, and test it metre by metre like a street.
+- **A check and its helper must read the drawn faces at the same spot.** 2 mm apart they differ by a whole riser at the edge of every
+  step, and a check that lets nobody be off then fails by chance.
+- **Think of everything that moves and everything that is solid.** The port's carters had a route code of their own that cut through
+  yards and winding houses, and the sim's test saw it only on a day when a cart went there: send carts by the ways people walk, the
+  carter in front, and check every such way. The footing knows only what the town was built of: keep the trees and rocks planted
+  after it off the ways (`battered_port/bp_flora.gd`), and give it the collider of a model that is an open frame.

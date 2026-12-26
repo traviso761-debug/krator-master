@@ -18,7 +18,7 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `bake_bp.js` | 23 |  |
 | `bake_bp_sim.js` | 8 |  |
 | `bp-load.js` | 5 |  |
-| `bp-shore.js` | 14 |  |
+| `bp-shore.js` | 16 |  |
 | `test-bp-town.js` | 14 |  |
 
 ## src/

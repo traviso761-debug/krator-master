@@ -54,8 +54,7 @@ func _initialize() -> void:
 			continue
 		doors[id] = _flat(_door(p))
 		n += 1
-		if bool(p["outdoor"]) and not (p["spots"] as Array).is_empty() and is_nan(float(p["y"])):
-			# (the vault's people stand about its quays: the sim's _vault_spot)
+		if bool(p["outdoor"]) and not (p["spots"] as Array).is_empty():
 			var got: Array = []
 			for q: Vector2 in p["spots"]:
 				var line := _spot(p, q, got)
@@ -107,7 +106,7 @@ func _crowd(p: Dictionary, got: Array, many: int) -> void:
 	while got.size() < many and n < 16000:
 		var q := (mid + Vector2.from_angle(n * 2.39996) * ROOM * sqrt(n)).snappedf(0.01)
 		n += 1
-		if got.any(func(l: PackedVector2Array) -> bool: return l[0].distance_to(q) < APART) or _in_lane(q) or not F.call("stands", q) or _elsewhere(q, home):
+		if got.any(func(l: PackedVector2Array) -> bool: return l[0].distance_to(q) < APART) or _in_lane(q) or not F.call("stands", q, float(p["y"])) or _elsewhere(q, home):
 			continue
 		var w := _way(p, q)
 		if not w.is_empty() and not w[1]:

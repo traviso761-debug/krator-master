@@ -34,7 +34,7 @@ const BED_W := 5.6
 var walk_in_lots := {}        # lot id -> true: the interiors (bp_interiors.gd) the walker goes into: a wall ring, not a box
 var vault: Dictionary = {}
 var bolt: Dictionary = {}
-var hoist_recs: Array = []    # per hoist: {id, x, zb, zt, ybot, ytop, prof: [[z, y]...], house: Vector3, cradle: Vector3}
+var hoist_recs: Array = []    # per hoist: {id, x, zb, zt, ybot, ytop, prof: _hoist_bed, house: Vector3, cradle: Vector3}
 var stair_prof: Array = []    # the cliff stair's own profile [[x, z, y]...]
 var mask_sites := 0
 var harbour: RefCounted = null # bp_harbour.gd's node (battered_port.gd sets it): the boom it draws is raised and lowered here
@@ -719,6 +719,10 @@ func build_stairs() -> void:
 		stair_prof = []
 		for i in range(line.size()):
 			stair_prof.append([(line[i] as Vector2).x, (line[i] as Vector2).y, sm[i]])
+		# (no parapet stands on the rails of a hoist that crosses on the level)
+		var beds: Array = ((laid.get("extras", {}) as Dictionary).get("hoists", []) as Array).map(func(H: Dictionary) -> Array: return [H["x"], _hoist_bed(H)])
+		var on_rails := func(p: Vector2) -> bool: return beds.any(func(bed: Array) -> bool: return absf(p.x - bed[0]) < RAIL_GAUGE * 0.5 + 0.3 \
+			and bed[1].any(func(q: Array) -> bool: return q[2] == 1 and absf(p.y - q[0]) < 3.1))
 		for i in range(line.size() - 1):
 			var a2: Vector2 = line[i]
 			var b2: Vector2 = line[i + 1]
@@ -743,7 +747,8 @@ func build_stairs() -> void:
 			# the stringers under the flight down to the ground, and the parapets either side
 			var side := Vector2(-dir.y, dir.x) * (STAIR_W * 0.5 + 0.2)
 			for sg: float in [-1.0, 1.0]:
-				_stair_wall(a2 + side * sg, b2 + side * sg, ya, yb, side * sg)
+				if not on_rails.call((a2 + b2) * 0.5 + side * sg):
+					_stair_wall(a2 + side * sg, b2 + side * sg, ya, yb, side * sg)
 			_col_beam(Vector3(a2.x, ya, a2.y), Vector3(b2.x, yb, b2.y), STAIR_W + 0.4, 0.6)
 			# where the line turns the square ends of two flights leave a wedge open on the outer side: a landing, and its parapet
 			if i > 0 and not on_street((line[i - 1] + a2) * 0.5, 0.3):
@@ -754,7 +759,8 @@ func build_stairs() -> void:
 					var out1 := side * -signf(turn)
 					var top: Array = [a2, a2 + out0, a2 + out1].map(func(q: Vector2) -> Vector3: return Vector3(q.x, ya, q.y))
 					_mb("tuff", a2.x, a2.y).tri(top[0], top[1], top[2], Vector3.UP)
-					_stair_wall(a2 + out0, a2 + out1, ya, ya, out0 + out1)
+					if not on_rails.call(a2 + (out0 + out1) * 0.5):
+						_stair_wall(a2 + out0, a2 + out1, ya, ya, out0 + out1)
 					var hull := PackedVector3Array()
 					for q: Vector3 in top:
 						hull.append(q)
@@ -775,6 +781,8 @@ func _stair_wall(a: Vector2, b: Vector2, ya: float, yb: float, out: Vector2) -> 
 	mb.quad(A + o, B + o, Bt + o, At + o, n3)
 	mb.quad(B - o, A - o, At - o, Bt - o, -n3)
 	mb.quad(At + o, Bt + o, Bt - o, At - o, Vector3.UP)
+	mb.quad(A - o, A + o, At + o, At - o, (A - B).normalized())
+	mb.quad(B + o, B - o, Bt - o, Bt + o, (B - A).normalized())
 	_col_beam(At, Bt, 0.4, 1.6)
 
 
@@ -808,6 +816,40 @@ func stair_dist(x: float, z: float) -> float:
 
 
 # ------------------------------------------------------------------------------------------------------------ hoists
+## a hoist's bed up the cliff by even steps of 3 m at most, from its foot to its head: [[z, how high its top is, what crosses it on the
+## level there: 1 the cliff stair, 2 a street, 0 nothing], ...]
+func _hoist_bed(H: Dictionary) -> Array:
+	var x: float = float(H["x"])
+	var zb: float = float((H["lift"] as Dictionary)["z"])
+	var zt: float = float((H["top"] as Dictionary)["z"])
+	var yb: float = _gy(x, zb) + 0.45
+	var yt: float = float((H["top"] as Dictionary)["y"]) + 0.3
+	var prof: Array = []
+	var n: int = int(ceil(absf(zt - zb) / 3.0))
+	var far := -1                             # the last point on a street at the foot
+	for i in range(8):
+		if on_street(Vector2(x, lerpf(zb, zt, float(i) / n)), 1.0):
+			far = i
+	for i in range(n + 1):
+		var z: float = lerpf(zb, zt, float(i) / n)
+		var yl: float = lerpf(yb, yt, float(i) / n)
+		if far >= 0:
+			yl = minf(yl, _gy(x, lerpf(zb, zt, float(far) / n)) + 0.76 * absf(zt - zb) * (i - far) / n) if i > far else -INF
+		var yz := yl
+		for px in range(-2, 3):               # (a rib of rock one node wide runs up under Hoists 2 and 3)
+			yz = maxf(yz, _gy(x + px, z) + 0.45)
+		# where the cliff stair crosses, the bed is sunk so the rail heads lie flush with its tread, if there is no room to walk under it
+		var level := 0
+		if stair_dist(x, z) < STAIR_W * 0.5 + 1.2 and yz - 0.6 < stair_y(x, z) + 2.4:
+			level = 1
+			yz = stair_y(x, z) - 0.28
+		elif i <= far and on_street(Vector2(x, z), 1.0):
+			level = 2
+			yz = _gy(x, z) + 0.18 - 0.28
+		prof.append([z, yz, level])
+	return prof
+
+
 ## the four cliff hoists (laid extras.hoists): from the cradle on the quay bench (lift.z) up the cliff to the winding house at
 ## the head (top), the rails on the straight line between them where it stands off the cliff, on the ground plus the bed
 ## where the cliff bulges over it. A street across the foot is crossed on the level, the rail heads flush with its paving and the
@@ -818,46 +860,21 @@ func build_hoists(parent: Node3D) -> void:
 	for h_v: Variant in (ex.get("hoists", []) as Array):
 		var H: Dictionary = h_v
 		var x: float = float(H["x"])
-		var bot: Dictionary = H["bottom"]
-		var top: Dictionary = H["top"]
-		var lift: Dictionary = H.get("lift", {})
-		var zb: float = float(lift.get("z", bot["z"]))
-		var zt: float = float(top["z"])
-		var yb: float = _gy(x, zb) + 0.45
-		var yt: float = float(top["y"]) + 0.3
-		var prof: Array = []
-		var level: Array = []                     # of each point of the profile: is the run crossed on the level there
-		var n: int = int(ceil(absf(zt - zb) / 3.0))
-		var far := -1                             # the last point on a street at the foot
-		for i in range(8):
-			if on_street(Vector2(x, lerpf(zb, zt, float(i) / n)), 1.0):
-				far = i
-		for i in range(n + 1):
-			var z: float = lerpf(zb, zt, float(i) / n)
-			var yl: float = lerpf(yb, yt, float(i) / n)
-			if far >= 0:
-				yl = minf(yl, _gy(x, lerpf(zb, zt, float(far) / n)) + 0.76 * absf(zt - zb) * (i - far) / n) if i > far else -INF
-			var yz: float = maxf(yl, maxf(_gy(x - 2.0, z), _gy(x + 2.0, z)) + 0.45)
-			# where the cliff stair crosses, the bed is sunk so the rail heads lie flush with its tread, if there is no room to walk
-			# under it
-			var sunk: bool = stair_dist(x, z) < STAIR_W * 0.5 + 1.2 and yz - 0.6 < stair_y(x, z) + 2.4
-			if sunk:
-				yz = stair_y(x, z) - 0.28
-			elif i <= far and on_street(Vector2(x, z), 1.0):
-				sunk = true
-				yz = _gy(x, z) + 0.18 - 0.28
-			prof.append([z, yz])
-			level.append(sunk)
-		var rec := {"id": str(H["id"]), "x": x, "zb": zb, "zt": zt, "ybot": yb, "ytop": yt, "prof": prof}
+		var prof := _hoist_bed(H)
+		var zb: float = prof[0][0]
+		var zt: float = prof[-1][0]
+		var rec := {"id": str(H["id"]), "x": x, "zb": zb, "zt": zt, "ybot": _gy(x, zb) + 0.45, "ytop": float((H["top"] as Dictionary)["y"]) + 0.3, "prof": prof}
 		for i in range(prof.size() - 1):
 			var za: float = prof[i][0]
 			var zb2: float = prof[i + 1][0]
 			var ya: float = prof[i][1]
 			var yb2: float = prof[i + 1][1]
+			var level: int = maxi(prof[i][2], prof[i + 1][2])
 			var A := Vector3(x, ya, za)
 			var B := Vector3(x, yb2, zb2)
-			# the bed: a basalt slab, piers under it where it stands off the ground
-			_beam("basalt", A + Vector3(0, -0.3, 0), B + Vector3(0, -0.3, 0), BED_W, 0.6)
+			# the bed: a basalt slab, its top on the line, piers under it where it stands off the ground
+			var under := Vector3(0, za - zb2, yb2 - ya).normalized() * -0.3
+			_beam("basalt", A + under, B + under, BED_W, 0.6)
 			var gmid: float = minf(_gy(x - 2.4, (za + zb2) * 0.5), _gy(x + 2.4, (za + zb2) * 0.5))
 			var ymid: float = (ya + yb2) * 0.5
 			if ymid - gmid > 0.9 and i % 2 == 0:
@@ -881,23 +898,28 @@ func build_hoists(parent: Node3D) -> void:
 				# cliff stair or a street crosses the line (a crossing over the bed, the rails flush with it)
 				var po := Vector3(sx * (BED_W * 0.5 - 0.2), 0.0, 0)
 				var pm := (A + B) * 0.5 + po
-				if not (level[i] or level[i + 1]) or (stair_dist(pm.x, pm.z) > STAIR_W * 0.5 + 1.6 and i > far):
+				if level == 0 or (level == 1 and stair_dist(pm.x, pm.z) > STAIR_W * 0.5 + 1.6):
 					_beam("basalt", A + po + Vector3(0, 0.55, 0), B + po + Vector3(0, 0.55, 0), 0.4, 1.1)
 					_col_beam(A + po + Vector3(0, 1.1, 0), B + po + Vector3(0, 1.1, 0), 0.45, 1.8)
 				else:
 					stats["hoist_crossings"] = int(stats.get("hoist_crossings", 0)) + 1
 				# the twin chains on their rollers, a hand over the rails (in a slot under them where the run is crossed)
-				_beam("iron", A + Vector3(sx * 0.55, 0.16 if level[i] else 0.62, 0), B + Vector3(sx * 0.55, 0.16 if level[i + 1] else 0.62, 0), 0.05, 0.05)
-			if not (level[i] or level[i + 1]) or stair_dist((A.x + B.x) * 0.5, (A.z + B.z) * 0.5) > STAIR_W * 0.5 + 0.6:
+				_beam("iron", A + Vector3(sx * 0.55, 0.16 if prof[i][2] else 0.62, 0), B + Vector3(sx * 0.55, 0.16 if prof[i + 1][2] else 0.62, 0), 0.05, 0.05)
+			if level == 0 or stair_dist((A.x + B.x) * 0.5, (A.z + B.z) * 0.5) > STAIR_W * 0.5 + 0.6:
 				_col_beam(A, B, BED_W, 0.8)
-		# the cradle at the foot: a timber deck on posts with a frame over it (the lugger or skiff rides up in it)
+		# the cradle at the foot: a timber deck on posts with a frame over it (the lugger or skiff rides up in it), its uphill end in the
+		# bank; the posts stand on the quay, and the deck on beams across from the one to the other
 		var cy: float = float(prof[0][1]) + 0.55
 		var cz: float = zb + 4.0
 		_box("planks", Vector3(x, cy, cz), Vector3(3.0, 0.18, 9.0))
+		for pz: float in [-8.5, 0.0, 8.5]:
+			for px: float in [-3.6, 3.6]:
+				var h2: float = (cy + 3.2 - minf(cy, _gy(x + px, cz + pz) - 0.5)) * 0.5
+				_box("timber", Vector3(x + px, cy + 3.2 - h2, cz + pz), Vector3(0.16, h2, 0.16))
+				_col_box(Vector3(x + px, cy + 3.2 - h2, cz + pz), Vector3(0.32, h2 * 2.0, 0.32))
+			if pz >= 0.0:
+				_beam("timber", Vector3(x - 3.9, cy - 0.9, cz + pz), Vector3(x + 3.9, cy - 0.9, cz + pz), 0.3, 0.3)
 		for px: float in [-3.6, 3.6]:
-			for pz: float in [-8.5, 0.0, 8.5]:
-				_box("timber", Vector3(x + px, cy + 1.6, cz + pz), Vector3(0.16, 1.6, 0.16))
-				_col_box(Vector3(x + px, cy + 1.6, cz + pz), Vector3(0.32, 3.2, 0.32))
 			_beam("timber", Vector3(x + px, cy + 3.15, cz - 8.7), Vector3(x + px, cy + 3.15, cz + 8.7), 0.22, 0.22)
 		_box("timber", Vector3(x, cy - 0.45, cz), Vector3(2.6, 0.3, 8.6))
 		_col_box(Vector3(x, cy - 0.2, cz), Vector3(6.0, 0.8, 18.0))
@@ -931,6 +953,14 @@ func build_hoists(parent: Node3D) -> void:
 			for g in rig.find_children("*", "GeometryInstance3D", true, false):
 				(g as GeometryInstance3D).layers = 3
 			_keep_model(rig)
+			# (what stops the player there stops everybody: nobody goes between the posts, past the bucket)
+			for stop: CollisionShape3D in rig.find_children("*", "CollisionShape3D", true, false):
+				var box := AABB(stop.shape.points[0], Vector3.ZERO)
+				for c: Vector3 in stop.shape.points:
+					box = box.expand(c)
+				var solid := MeshBuild.new()
+				solid.box(rig.position + box.get_center(), box.size * 0.5, Basis.IDENTITY)
+				_keep(solid)
 			rec["rig"] = true
 		elif rig != null:
 			rig.free()

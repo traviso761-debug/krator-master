@@ -9,7 +9,8 @@
 //   the vault     the quay round the basin (north beach, wharf, silk vault, barracks, alabaster vault, a postern to the south
 //                 beach) in place of the straight passage over open water, and its branch to the alecap cellar's door
 //   the quay      gangways from the street onto the three coaster quays, whose decks stand 2 to 3 m over the ground round them;
-//                 steps over the bank before the feet of Hoists 1 and 4; each hoist's way on foot to the streets, at both ends
+//                 steps up to the platforms of Hoists 1 and 4, and over the bank before their feet; each hoist's ways on foot to
+//                 the streets, from its platform, its foot and its head
 // Heights are metres above the sea; the ground under them is BP_SITE's (Godot draws it on 4 m cells: the lines were fitted to that).
 'use strict';
 const r2 = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 1e4) / 1e4;
@@ -73,14 +74,26 @@ const lanes = [
 const QUAY_FRONT_WEST = -172, SERVICE_WAY = [-152, 168];
 
 /* ---------------------------------------------------------------- the quay */
-/* on foot between a hoist and the streets: `foot` from under its cradle to the quay front, `head` from its head to the rim's streets,
-   out between the rails' end and the winding house, 0.8 m, and round that, which stands on the line between them, or (Hoist 1) out of
-   the cut its rails come up in by its east side */
+/* A hoist's platform stands out level from the bank its bed climbs, 6 to 9 m over the quay: Hoists 2 and 3 are walked onto at their
+   uphill end, where the service way crosses the bed, the other two by a flight of steps from the quay front up the side of the cut
+   they stand in, as high as the ground at its uphill edge, and a landing over to the platform's side */
+const platformSteps = {
+  hoist_1: {id: 'hoist_1:platform_steps', w: 1.8, base: 10.5, top: 'flag', pts: [[-156.2, -129.4, 11.65], [-156.5, -133.7, 13.85], [-158.5, -149.3, 20.03], [-159.4, -152.3, 20.03], [-162, -152.3, 20.03]]},
+  hoist_4: {id: 'hoist_4:platform_steps', w: 1.8, base: 14, top: 'flag', pts: [[172.6, -128.2, 15.62], [172.8, -130.6, 16.9], [176.2, -146.5, 22.53], [177.3, -149.4, 22.53], [179, -149.4, 22.53]]},
+};
+/* on foot between a hoist and the streets: `board` from its platform, where its riders wait, with the heights; `foot` from the ground
+   before it, where its crew stand, to the quay front; `head` from its head to the rim's streets, out between the rails' end and the
+   winding house, 0.8 m, and round that, which stands on the line between them, or (Hoist 1) out of the cut its rails come up in by its
+   east side */
 const hoists = {
-  hoist_1: {foot: [[-162, -138.5], [-159.7, -132.4], [-159.4, -129]], head: [[-162.4, -328.55], [-160.4, -328.2], [-160.2, -321.2], [-156.6, -320.4], [-156, -326], [-156, -340], [-155.5, -350]]},
-  hoist_2: {foot: [[-48, -144], [-48, -136], [-46.5, -129]], head: []},
-  hoist_3: {foot: [[70, -144.5], [70, -140], [72, -136], [72, -129]], head: [[68.4, -328.62], [73.4, -328.6], [73.7, -329.8], [73.7, -338]]},
-  hoist_4: {foot: [[181, -137.5], [175.4, -129], [174.8, -128]], head: [[182.4, -324.62], [187.4, -324.6], [187.7, -325.8], [187.9, -334]]},
+  hoist_1: {board: [[-163, -152.3, 20.03], ...platformSteps.hoist_1.pts.slice().reverse()],
+    foot: [[-162, -138.5], [-159.7, -132.4], [-159.4, -129]], head: [[-162.4, -328.55], [-160.4, -328.2], [-160.2, -321.2], [-156.6, -320.4], [-156, -326], [-156, -340], [-155.5, -350]]},
+  hoist_2: {board: [[-50.93, -159, 12.15], [-50.93, -165.8, 12.86]],
+    foot: [[-48, -144], [-48, -136], [-46.5, -129]], head: []},
+  hoist_3: {board: [[69.07, -159, 12.52], [69.07, -165.8, 13.98]],
+    foot: [[70, -144.5], [70, -140], [72, -136], [72, -129]], head: [[68.4, -328.62], [73.4, -328.6], [73.7, -329.8], [73.7, -338]]},
+  hoist_4: {board: [[180, -149.4, 22.53], ...platformSteps.hoist_4.pts.slice().reverse()],
+    foot: [[181, -137.5], [175.4, -129], [174.8, -128]], head: [[182.4, -324.62], [187.4, -324.6], [187.7, -325.8], [187.9, -334]]},
 };
 const quayWalks = [
   {id: 'quay:gangway_west', w: 3.2, base: 3, top: 'flag', pts: [[-104, -121.6, 5.74], [-104, -116.43, 6.4]]},
@@ -91,6 +104,7 @@ const quayWalks = [
   /* over the bank before the feet of the outer hoists, which stand in cuts */
   {id: 'hoist_1:foot_steps', w: 2.4, base: 8.5, top: 'flag', pts: [[-162, -138.5, 10.4], [-159.7, -132.6, 13.75], [-159.6, -131.7, 13.6]]},
   {id: 'hoist_4:foot_steps', w: 2.4, base: 10.5, top: 'flag', pts: [[181, -137.5, 12.65], [175.4, -129, 16.75], [174.9, -128.3, 16.45]]},
+  platformSteps.hoist_1, platformSteps.hoist_4,
 ];
 
 /* ---------------------------------------------------------------- the vault */

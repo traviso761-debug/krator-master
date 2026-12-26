@@ -9,7 +9,8 @@ extends Node3D
 ##   places      a place a lot: houses with a bed a resident, works with the tune's recipes, shops, taverns, stores, the quay
 ##               and the vault, guard posts; the tune's places tied to their lots (on.lot)
 ##   nav         the rim's and the cove's ways, joined where they cross; the cliff stair; the quay-vault tunnel; the four
-##               hoists as links with a wait and a capacity (a cradle every HOIST_CYCLE minutes, HOIST_PEOPLE aboard)
+##               hoists as links with a wait and a capacity (a cradle every HOIST_CYCLE minutes, HOIST_PEOPLE aboard), boarded
+##               on their platforms and ridden along their beds as they are drawn
 ##   people      the census's 5,000 in their households (Unpainted Eternian exiles, Farport creoles, truce envoys), each with
 ##               a home, a bed, a post by the tune's roles and schedules, lazy needs, a household pantry and purse
 ##   economy     goods and money with a ledger (opening + made + imported - exported - consumed - spoiled - stolen =
@@ -17,7 +18,8 @@ extends Node3D
 ##   ships       the four trade lines' carriers come in through the jaws' throat on their timers, berth in the Kettle or the
 ##               cave vault, are unloaded and loaded by the riggers (porters with loads in their KInventory), and leave;
 ##               the hoists lift the quay's goods to the rim (and bring the ships' outbound down); six carters' hand carts
-##               take them between the hoist tops and the rim's stores (sequential headway >= 4.8 m, kept off the lots)
+##               take them between the hoist tops and the rim's stores, by the ways people walk to their doors (sequential
+##               headway >= 4.8 m, kept off the lots)
 ##   news        KNews: the ships bring their home ports' news and carry the town's out; townsfolk pass it on
 ##   unrest      KUnrest: shortages, hunger, unpaid wages, the Censorate at the door; the Council answers
 ##   law         KCrime: the player taking from a store, seen or not, the Ring's guards, standing; looting the dead
@@ -429,25 +431,22 @@ func _build_nav() -> void:
 						_nav_link(i, j)
 						joins += 1
 	metrics["nav_joins"] = joins
-	# the hoists: a node at each cradle's foot and head, joined by the lift
+	# the hoists: a node on each one's platform and at its head, joined by the lift. From those, and from where its crew stand on the
+	# quay before it, they go round to the streets by the laid ways: the bank, the cradle and the winding house stand on the straight lines
 	var hi := 0
-	for h_v: Variant in ((laid.get("extras", {}) as Dictionary).get("hoists", []) as Array):
-		var h: Dictionary = h_v
-		var b: Dictionary = h["bottom"]
+	for h: Dictionary in (laid.get("extras", {}) as Dictionary).get("hoists", []):
 		var tp: Dictionary = h["top"]
-		# (where the town is drawn they wait on its cradle's planks and its head, and ride up its bed: `footing` knows the heights)
-		var bn := _nav_add(Vector2(float(b["x"]), float(b["z"])), "cove", -10 - hi, 4.0, NAN if footing != null else 3.8)
-		var tn := _nav_add(Vector2(float(tp["x"]), float(tp["z"])), "rim", -20 - hi, 4.0, NAN if footing != null else float(tp.get("y", 110.0)))
-		_nav_link(bn, tn, "hoist:%d" % hi, HOIST_COST_M)
-		# (from the foot to the quay and from the head to the rim's street they go round by the laid ways: the bank, the cradle and
-		# the winding house stand on the straight lines)
-		for end: Array in [[bn, "footWay", "cove"], [tn, "headWay", "rim"]]:
-			var at: int = end[0]
-			for q: Array in h.get(end[1], []):
-				var on := _nav_add(Vector2(float(q[0]), float(q[1])), end[2], nav_way[end[0]], 2.0, NAN, 0.5)
+		var board: Array = h["boardWay"]
+		var up := _nav_way(board, "cove", -10 - hi, 2.0, 8.0, board.map(func(q: Array) -> float: return q[2]))
+		var tn := _nav_add(Vector2(float(tp["x"]), float(tp["z"])), "rim", -20 - hi, 4.0, float(tp["y"]))
+		_nav_link(up[0], tn, "hoist:%d" % hi, HOIST_COST_M)
+		for way: Array in [[up[-1], [], "cove"], [-1, h["footWay"], "cove"], [tn, h["headWay"], "rim"]]:
+			var at: int = way[0]
+			for q: Array in way[1]:
+				var on := _nav_add(Vector2(float(q[0]), float(q[1])), way[2], -10 - hi if way[2] == "cove" else -20 - hi, 2.0, NAN, 0.5)
 				_nav_link(at, on, "walk")
 				at = on
-			_nav_link(at, _nearest_tier(nav_pts[at], [end[2]], at, nav_way[end[0]]), "walk")
+			_nav_link(at, _nearest_tier(nav_pts[at], [way[2]], at, nav_way[at]), "walk")
 		hi += 1
 	_bridge_components()
 	metrics["nav_nodes"] = nav_pts.size()
@@ -572,63 +571,64 @@ func _line_clips(pa: Vector2, pb: Vector2, both: bool = true, lane: float = 0.0)
 var _narrow := {}
 
 
-## the lane a cart keeps on a stretch: to the right of the middle, or the middle itself where the way is too tight
-## between the lots for two (single file there)
-func _lane_for(pa: Vector2, pb: Vector2) -> float:
-	var key := Vector4i(int(round(pa.x * 4.0)), int(round(pa.y * 4.0)), int(round(pb.x * 4.0)), int(round(pb.y * 4.0)))
+## the lane a cart keeps from one node to the next: to the right of the middle, or the middle itself where the way is no street
+## or too tight between the lots for two (single file there)
+func _lane_for(a: int, b: int) -> float:
+	var key := Vector2i(a, b)
 	if not _narrow.has(key):
-		_narrow[key] = 0.0 if _line_clips(pa, pb, false, CART_LANE) else CART_LANE
+		var street := nav_way[a] >= 0 and nav_way[b] >= 0
+		_narrow[key] = CART_LANE if street and not _line_clips(nav_pts[a], nav_pts[b], false, CART_LANE) else 0.0
 	return float(_narrow[key])
 
 
-## a cart's route on the rim's ways, from a to b ([] when there is none)
+static func _right(d: Vector2) -> Vector2:
+	return Vector2(-d.y, d.x).normalized()
+
+
+var _cart_ends := {}
+
+
+## where a cart turns off to a point and comes back from it: [the street node, the points from there on to it, is it a door]. To a
+## place's door it goes by the way people do (bp_legs.gd), no further than the edge of the lot: the carter goes in before it. At a
+## hoist's head it stays out of the winding house, before the end of the bed. Anywhere else is on a street
+func _cart_end(q: Vector2) -> Array:
+	if _cart_ends.has(q):
+		return _cart_ends[q]
+	var node := nearest_nav(q, "rim")
+	var end: Array = [node, [] if node >= 0 and nav_pts[node].distance_to(q) < 0.01 else [q], false]
+	for p: Dictionary in places.values():
+		if p["door"] != q or not p.has("way"):
+			continue
+		var line: Array = []
+		var way: PackedVector2Array = p["way"] if p["kind"] != "hoist" else PackedVector2Array()
+		var left := INF
+		for i in range(way.size() - 1, 0, -1):
+			var L := way[i].distance_to(way[i - 1])
+			var s := 0.0
+			while left == INF and s < L:
+				if building_clip_at(way[i].move_toward(way[i - 1], s), 0.0):
+					left = s + CART_HAND
+				s += 0.2
+			line.append(way[i].move_toward(way[i - 1], left))
+			left -= L
+			if left <= 0.0:
+				break
+		end = [p["way_to"], line, true]
+	_cart_ends[q] = end
+	return end
+
+
+## a cart's route on the rim's ways, from a to b: the nodes it goes by ([] when there is none)
 func cart_route(a: Vector2, b: Vector2) -> Array:
-	var na := nearest_nav(a, "rim")
-	var nb := nearest_nav(b, "rim")
-	if na < 0 or nb < 0:
+	var u: int = _cart_end(a)[0]
+	var last: int = _cart_end(b)[0]
+	if u < 0 or last < 0 or _tree_to(last)[u] < 0:
 		return []
-	var tree := _tree_to(nb)
-	if tree[na] < 0:
-		return []
-	var out: Array = [a]
-	var u := na
-	var guard := 0
-	while guard < 20000:
-		guard += 1
-		out.append(nav_pts[u])
-		if u == nb:
-			break
-		u = tree[u]
-	out.append(b)
-	# the end hops (a to its street node, the last node to b) are straight: where one cuts across a lot (a door on the
-	# far side of its building from the node) it goes round by a waypoint near the door, the shortest that clears
-	var hop_b := _clear_hop(out[-2], b)
-	if not hop_b.is_empty():
-		out.insert(out.size() - 1, hop_b[0])
-	var hop_a := _clear_hop(out[1], a)
-	if not hop_a.is_empty():
-		out.insert(1, hop_a[0])
+	var out: Array = [u]
+	while u != last:
+		u = _tree_to(last)[u]
+		out.append(u)
 	return out
-
-
-## [a waypoint] that takes the hop p -> q round the lots it would cut, or [] when it is clear (or nothing nearby clears)
-func _clear_hop(p: Vector2, q: Vector2) -> Array:
-	if p.distance_to(q) < 0.01 or not _line_clips(p, q, false, 0.0):
-		return []
-	var best: Array = []
-	var bl := 1e18
-	for r: float in [4.0, 8.0, 12.0, 16.0]:
-		for k in range(16):
-			var w: Vector2 = q + Vector2(cos(TAU * k / 16.0), sin(TAU * k / 16.0)) * r
-			if building_clip_at(w, -CART_HALF_W) or _line_clips(p, w, false, 0.0) or _line_clips(w, q, false, 0.0):
-				continue
-			var l: float = p.distance_to(w) + w.distance_to(q)
-			if l < bl:
-				bl = l
-				best = [w]
-		if not best.is_empty():
-			return best
-	return []
 
 
 func _heap_push(h: Array, item: Array) -> void:
@@ -955,8 +955,7 @@ var _hoist_seats := {}            # "<hoist>:<slot>:<dir>" -> riders booked
 
 func _setup_hoists() -> void:
 	var hi := 0
-	for h_v: Variant in ((laid.get("extras", {}) as Dictionary).get("hoists", []) as Array):
-		var h: Dictionary = h_v
+	for h: Dictionary in (laid.get("extras", {}) as Dictionary).get("hoists", []):
 		var b := Vector2(float((h["bottom"] as Dictionary)["x"]), float((h["bottom"] as Dictionary)["z"]))
 		var t := Vector2(float((h["top"] as Dictionary)["x"]), float((h["top"] as Dictionary)["z"]))
 		var foot := _add_place("bp.hoist.%d.foot" % hi, {"kind": "hoist", "acts": ["WORK"], "hours": [0, 24], "posts": 3, "outdoor": true, "role": "bp_rigger", "tier": "cove", "name": str(h.get("name", "a hoist")) + " (foot)"})
@@ -970,26 +969,61 @@ func _setup_hoists() -> void:
 		top["store"] = false
 		for s in range(4):
 			(top["spots"] as Array).append(t + Vector2(-3.0 + 2.0 * s, -7.0))
+		# (its bed as it is drawn, from `from` at the platform to `to` at the head: `bed`, its heights at even steps; `deck`, the platform's;
+		# `ride`: what stands for its node in the path of who begins to ride there, below -1)
+		var from := float((h["lift"] as Dictionary)["z"])
+		var bed := PackedFloat32Array([3.8, float((h["top"] as Dictionary)["y"])])
+		var deck := 3.8
+		if town != null:
+			var drawn: Dictionary = (town.get("hoist_recs") as Array)[hi]
+			bed = PackedFloat32Array((drawn["prof"] as Array).map(func(q: Array) -> float: return q[1]))
+			deck = (drawn["cradle"] as Vector3).y
 		hoists.append({"i": hi, "id": str(h.get("id", "hoist_%d" % hi)), "name": str(h.get("name", "")), "bottom": b, "top": t, "y0": 3.8,
 			"y1": float((h["top"] as Dictionary).get("y", 110.0)), "foot": foot["id"], "head": top["id"], "phase": float(hi) * 0.9, "next": 0.0,
-			"flight": [], "runs": 0})
+			"flight": [], "runs": 0, "from": from, "to": t.y, "bed": bed, "deck": deck, "ride": -10 - hi, "in": signf(float(h["boardWay"][0][0]) - b.x)})
 		hi += 1
 
 
-## the next cradle a rider at the foot (or head) at time t can board: its departure (a seat booked)
-func _hoist_board(hi: int, t: float, up: bool) -> float:
-	var h: Dictionary = hoists[hi]
+## a hoist's people stand in file on its platform, and on its bed below the head, till the cradle goes, and ride in file: who goes up on
+## the one side of the bed's middle, who goes down on the other, all between its chains. Who comes while the cradle before theirs still
+## waits, full, stands beside that one's file and rides so, between a chain and a rail: every other cradle's nearer to the chain
+const FILE_M := 0.4               # m from one to the next (those of the second file stand in the gaps of the others)
+const FILE_SIDE := [0.27, 0.85, 1.32]   # m off the middle
+
+
+## the n-th place of a hoist's file going up or down, at its head or on its platform (where who comes to board does not cross it)
+func _in_file(h: Dictionary, n: int, up: bool, head: bool, lane := 0) -> Vector2:
+	return Vector2((h["bottom"] as Vector2).x + float(h["in"]) * float(FILE_SIDE[lane]) * (-1.0 if up else 1.0), (float(h["to"]) + 0.8 if head else float(h["from"]) + 1.0) + FILE_M * (n + lane % 2 * 0.5))
+
+
+## how high a hoist's platform or its bed is at z
+func _bed_y(h: Dictionary, z: float) -> float:
+	var bed: PackedFloat32Array = h["bed"]
+	var at := clampf((z - float(h["from"])) / (float(h["to"]) - float(h["from"])), 0.0, 1.0) * (bed.size() - 1)
+	var i := mini(int(at), bed.size() - 2)
+	var y := lerpf(bed[i], bed[i + 1], at - i)
+	return maxf(y, h["deck"]) if z > float(h["from"]) - 5.0 else y
+
+
+## the next cradle somebody can board who comes to a hoist at `at` at time t: [when it goes, where they wait for it (a seat booked), where
+## they are when it is there]
+func _hoist_board(h: Dictionary, at: Vector2, t: float, up: bool, speed: float) -> Array:
 	var slot: int = int(ceil((t - float(h["phase"])) / HOIST_CYCLE - 1e-6))
+	var full := false
 	for k in range(40):
-		var key := "%d:%d:%s" % [hi, slot + k, "u" if up else "d"]
+		var goes: float = float(h["phase"]) + float(slot + k) * HOIST_CYCLE
+		var key := "%d:%d:%s" % [h["i"], slot + k, "u" if up else "d"]
 		var n: int = int(_hoist_seats.get(key, 0))
-		if n < HOIST_PEOPLE:
+		full = full or n >= HOIST_PEOPLE
+		var lane := 0 if t + at.distance_to(_in_file(h, n, up, not up)) / speed >= goes - HOIST_CYCLE else 1 + posmod(slot + k, 2)
+		var wait := _in_file(h, n, up, not up, lane)
+		if n < HOIST_PEOPLE and t + at.distance_to(wait) / speed <= goes:
 			_hoist_seats[key] = n + 1
-			if k > 0:
+			if full:
 				metrics["hoist_waits"] += 1
 			metrics["hoist_riders"] += 1
-			return float(h["phase"]) + float(slot + k) * HOIST_CYCLE
-	return t + 40.0 * HOIST_CYCLE
+			return [goes, wait, _in_file(h, n, up, up, lane)]
+	return [t + 40.0 * HOIST_CYCLE, _in_file(h, 0, up, not up), _in_file(h, 0, up, up)]
 
 
 ## the goods' runs: each cycle one cradle lifts the quay's goods bound for the rim and one lowers the ships' outbound
@@ -1428,7 +1462,7 @@ func _schedule(c: Dictionary) -> void:
 
 ## the walk to a place and the task there: out from where they stand to the streets, along those, and in to where they will stand.
 ## Somebody who is on the way goes on by it to the next node of the streets, or back to the last where none is ahead: nobody jumps, or
-## leaves a way round something for the straight line through it
+## leaves a way round something for the straight line through it. Who waits for a hoist steps out of the file again; who rides it rides on
 func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float = WALK_M_MIN) -> void:
 	if not places.has(dest):
 		dest = str(c["home"])
@@ -1437,7 +1471,8 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	var end: Dictionary = c["end"]          # the way out from where they stand, or are going to
 	if end.is_empty():
 		end = _leg(places.get(str(c["place"]), places[c["home"]]), c["spot"], -1)
-	var rows: Array = []                    # the walk, a row a point: [where, height, tier, how it is come to, its node or -1, is it indoors]
+	var rows: Array = []                    # the walk, a row a point: [where, height, tier, how it is come to, its node or -1 (below that: a
+	                                        # ride begins there, _setup_hoists), is it indoors]
 	var t_next := NAN                       # when they are at the next corner of the walk in hand
 	var na := -1                            # the node they go by
 	var ts: PackedFloat32Array = c["ts"]
@@ -1445,15 +1480,15 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		var on: PackedInt32Array = c["on"]
 		var k: int = clampi(ts.bsearch(clock_min, false), 1, ts.size() - 1)
 		var cp := citizen_pos(c)
-		rows.append([cp["pos"], float(cp.get("y", NAN)), str((c["ptiers"] as Array)[k - 1]), "walk", -1, not bool(cp["outdoor"])])
+		rows.append([cp["pos"], float(cp.get("y", NAN)), str((c["ptiers"] as Array)[k - 1]), "walk", mini(on[k - 1], -1), not bool(cp["outdoor"])])
 		var ahead := k
-		while ahead < on.size() and on[ahead] < 0:
+		while ahead < on.size() and on[ahead] == -1:
 			ahead += 1
 		var behind := k - 1
 		while behind >= 0 and on[behind] < 0:
 			behind -= 1
 		var by: Array = range(k, mini(ahead, on.size() - 1) + 1)
-		if ahead == on.size() and behind >= 0 and not stay:
+		if behind >= 0 and (on[ahead] < -1 if ahead < on.size() else not stay):
 			by = range(k - 1, behind - 1, -1)
 		else:
 			t_next = ts[k]
@@ -1525,14 +1560,19 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 			var a: Array = rows[i - 1]
 			var kind: String = r[3]
 			if kind.begins_with("hoist:"):
-				var dep := _hoist_board(int(kind.get_slice(":", 1)), t, str(r[2]) == "rim")
-				P.append(a[0])
-				T.append(dep)
-				Y.append(a[1])
-				TI.append(a[2])
-				N.append(a[4])
-				I.append(int(a[5]))
-				t = dep + HOIST_RIDE
+				var h: Dictionary = hoists[int(kind.get_slice(":", 1))]
+				var up: bool = r[2] == "rim"
+				var got := _hoist_board(h, a[0], t, up, speed)
+				var wait: Vector2 = got[1]
+				var off: Vector2 = got[2]
+				for s: Array in [[wait, t + (a[0] as Vector2).distance_to(wait) / speed, a[2], -1], [wait, got[0], a[2], h["ride"]], [off, got[0] + HOIST_RIDE, r[2], -1]]:
+					P.append(s[0])
+					T.append(s[1])
+					Y.append(_bed_y(h, (s[0] as Vector2).y))
+					TI.append(s[2])
+					N.append(s[3])
+					I.append(0)
+				t = got[0] + HOIST_RIDE + off.distance_to(r[0]) / speed
 			elif i == 1 and not is_nan(t_next):
 				t = t_next
 			else:
@@ -1653,33 +1693,16 @@ func _spot(p: Dictionary, si: int) -> Vector2:
 	var off: Vector2 = Vector2(cos(ang), sin(ang)) * 1.1 * float(ring) if ring > 0 else Vector2.ZERO
 	if footing == null or not bool(p["outdoor"]):
 		return at + off
-	if not is_nan(float(p["y"])):
-		return _vault_spot(p, si)
+	var y := float(p["y"])
 	if not _good.has(at):
-		_good[at] = footing.stand(at)
+		_good[at] = footing.stand(at, y)
 	at = _good[at]
 	if ring > 0 and not _good.has(at + off):
-		_good[at + off] = at + off if footing.stands(at + off) and footing.clear(at, at + off) else Vector2.INF
+		_good[at + off] = at + off if footing.stands(at + off, y) and footing.clear(at, at + off, y, y) else Vector2.INF
 	return _good[at + off] if ring > 0 else at
 
 
 var _good := {}                   # a standing place as laid out -> where it is (_spot)
-
-
-## the si-th standing place of a place in the vault, whose decks have no ground round them: of the good ones the nearest to its
-## middle, off its own floor and on along the gallery (laid as a sunflower's seeds are, 0.9 m apart)
-func _vault_spot(p: Dictionary, si: int) -> Vector2:
-	var good: Array = p.get_or_add("good", [])
-	var n: int = p.get("seeds", 0)
-	while good.size() <= si and n < 8000:             # (45 m out)
-		var at: Vector2 = (p["centre"] as Vector2) + Vector2.from_angle(n * 2.39996) * 0.5 * sqrt(n)
-		if footing.stands(at, float(p["y"])):
-			good.append(at)
-		n += 1
-	p["seeds"] = n
-	if si < good.size():
-		return good[si]
-	return Vector2.INF if si > 0 else p["centre"]
 
 
 func _stand_clash(q: Vector2, cid: String) -> bool:
@@ -2488,52 +2511,68 @@ func _bays_near(door: Vector2, n: int) -> Array:
 	return out
 
 
-## a cart's pose at time t: {pos, yaw, moving, hitch}
+const CART_HAND := 1.7            # m from the middle of a cart to its carter, who goes before it
+
+
+## a point s m along a cart's leg: [where, which way on, the stretch it is in]; past its end straight on
+static func _on_leg(pts: Array, s: float) -> Array:
+	var i := 0
+	while i < pts.size() - 2 and s >= (pts[i] as Vector2).distance_to(pts[i + 1]):
+		s -= (pts[i] as Vector2).distance_to(pts[i + 1])
+		i += 1
+	var d := ((pts[i + 1] as Vector2) - (pts[i] as Vector2)).normalized()
+	return [(pts[i] as Vector2) + d * s, d, i]
+
+
+## a cart's pose at time t: {pos, yaw, moving, dir, hand: where its carter is}
 func cart_pose(ct: Dictionary, t: float) -> Dictionary:
-	for l_v: Variant in (ct["legs"] as Array):
-		var l: Dictionary = l_v
-		if t < float(l["t0"]) or t > float(l["t1"]):
-			continue
-		var pts: Array = l["pts"]
-		var s: float = (t - float(l["t0"])) * CART_M_MIN
-		var acc := 0.0
-		for i in range(pts.size() - 1):
-			var a: Vector2 = pts[i]
-			var b: Vector2 = pts[i + 1]
-			var sl: float = a.distance_to(b)
-			if acc + sl >= s or i == pts.size() - 2:
-				var f: float = clampf((s - acc) / maxf(sl, 1e-6), 0.0, 1.0)
-				var d: Vector2 = (b - a).normalized()
-				var lns: Array = l.get("lanes", [])
-				var lane: Vector2 = Vector2(-d.y, d.x) * (float(lns[i]) if i < lns.size() else float(l.get("lane", CART_LANE)))
-				return {"pos": a.lerp(b, f) + lane, "yaw": atan2(d.x, d.y), "moving": sl > 0.01, "dir": d}
-			acc += sl
-	# parked: at the last place it stopped (its yard's bay when free)
-	var park: Vector2 = ct["bay"]
-	var yaw := 0.0
-	for l_v: Variant in (ct["legs"] as Array):
-		var l: Dictionary = l_v
+	var at := {"end": ct["bay"]}          # (parked: at the last place it stopped, its yard's bay when free)
+	for l: Dictionary in ct["legs"]:
+		if t >= float(l["t0"]) and t <= float(l["t1"]):
+			var s := (t - float(l["t0"])) * CART_M_MIN
+			var on := _on_leg(l["pts"], s)
+			var d: Vector2 = on[1]
+			return {"pos": on[0], "yaw": atan2(d.x, d.y), "moving": d != Vector2.ZERO, "dir": d, "hand": _on_leg(l["pts"], s + CART_HAND)[0]}
 		if t >= float(l["t1"]):
-			park = l["end"]
-			yaw = float(l.get("end_yaw", 0.0))
-	return {"pos": park, "yaw": yaw, "moving": false, "dir": Vector2(sin(yaw), cos(yaw))}
+			at = l
+	var yaw := float(at.get("end_yaw", 0.0))
+	var f := Vector2(sin(yaw), cos(yaw))
+	return {"pos": at["end"], "yaw": yaw, "moving": false, "dir": f, "hand": at.get("hand", (at["end"] as Vector2) + f * CART_HAND)}
 
 
+## a cart's way from one point to another, from t0 on: {pts, t0, t1, end, end_yaw, hand}. On the streets it keeps to its lane (going over
+## to it and back between two corners), on the way to a door to the middle. There the carter comes to the end of the way, and the cart
+## stops behind
 func _cart_leg(from: Vector2, to: Vector2, t0: float, must: bool = false) -> Dictionary:
-	var pts: Array = cart_route(from, to)
-	if pts.is_empty():
-		if not must:
-			return {}
-		pts = find_route(from, to, "rim", "rim")["pts"]
+	var by := cart_route(from, to)
+	if by.is_empty() and not must:
+		return {}
+	var on := _cart_end(to)
+	var mid: Array = (_cart_end(from)[1] as Array).duplicate()
+	mid.reverse()
+	var off := mid.size()                                          # (where the first of the streets' nodes is)
+	mid.append_array(by.map(func(u: int) -> Vector2: return nav_pts[u]) + (on[1] as Array))
+	if by.is_empty():
+		mid = find_route(from, to, "rim", "rim")["pts"]
+		on = [-1, [], false]
 		metrics["cart_unclear"] = int(metrics.get("cart_unclear", 0)) + 1
+	if mid.size() == 1:                                            # (it is there)
+		mid.append(mid[0])
+	var first: int = mid.size() - (on[1] as Array).size()          # (and the first point of the way up to the door)
+	var pts: Array = mid.duplicate()
 	var L := 0.0
-	for i in range(pts.size() - 1):
-		L += (pts[i] as Vector2).distance_to(pts[i + 1])
-	var d: Vector2 = ((pts[-1] as Vector2) - (pts[-2] as Vector2)).normalized() if pts.size() >= 2 else Vector2(0, 1)
-	var lanes: Array = []
-	for i in range(pts.size() - 1):
-		lanes.append(_lane_for(pts[i], pts[i + 1]))
-	return {"pts": pts, "lanes": lanes, "t0": t0, "t1": t0 + L / CART_M_MIN, "end": pts[-1], "end_yaw": atan2(d.x, d.y), "lane": CART_LANE, "len": L}
+	for i in range(1, mid.size()):
+		if i > off and i < off + by.size() - 1:
+			var side := _right((mid[i] - mid[i - 1]).normalized() + (mid[i + 1] - mid[i]).normalized())
+			pts[i] = mid[i] + side * minf(_lane_for(by[i - off - 1], by[i - off]), _lane_for(by[i - off], by[i - off + 1]))
+		L += (pts[i] as Vector2).distance_to(pts[i - 1])
+	var run := maxf(0.0, L - (CART_HAND if on[2] else 0.0))
+	var end := _on_leg(pts, run)
+	var stop: Vector2 = (end[0] as Vector2).snappedf(0.01)
+	if on[2]:                                                      # (it goes out again the way it came in)
+		var last := mini(end[2], first - 1)
+		_cart_ends[stop] = [by[last - off], mid.slice(last + 1, end[2] + 1) + [stop], false]
+	return {"pts": pts, "t0": t0, "t1": t0 + run / CART_M_MIN, "end": stop, "end_yaw": atan2(end[1].x, end[1].y), "hand": _on_leg(pts, run + CART_HAND)[0]}
 
 
 ## a leg put back in time until it keeps its headway with every cart going its way (at most two hours)
@@ -2702,7 +2741,7 @@ func _cart_progress(ct: Dictionary) -> void:
 		while not hist.is_empty() and float((hist[0] as Dictionary)["t1"]) < clock_min - 1500.0:
 			hist.pop_front()
 		ct["hist"] = hist
-		ct["legs"] = [{"pts": [ct["bay"], ct["bay"]], "t0": clock_min, "t1": clock_min, "end": ct["bay"], "end_yaw": float(last.get("end_yaw", 0.0)), "lane": 0.0}]
+		ct["legs"] = [{"pts": [ct["bay"], ct["bay"]], "t0": clock_min, "t1": clock_min, "end": ct["bay"], "end_yaw": float(last.get("end_yaw", 0.0))}]
 		if not c.is_empty():
 			c.erase("cart_busy")
 			_choose_task(c)
@@ -3635,8 +3674,7 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		var ct: Dictionary = carts[int(c["cart"])]
 		if not (ct["job"] as Dictionary).is_empty():
 			var cp := cart_pose(ct, t)
-			var d: Vector2 = cp["dir"]
-			return {"pos": (cp["pos"] as Vector2) + d * 1.7, "yaw": float(cp["yaw"]), "moving": bool(cp["moving"]), "outdoor": true}
+			return {"pos": cp["hand"], "yaw": float(cp["yaw"]), "moving": bool(cp["moving"]), "outdoor": true}
 	var p: Dictionary = places.get(str(c["place"]), {})
 	var ts: PackedFloat32Array = c["ts"]
 	if t < float(c["t1"]) and ts.size() >= 2:
@@ -3648,10 +3686,13 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		var q: Vector2 = a.lerp(b, f)
 		var mv: bool = a.distance_squared_to(b) > 1e-4
 		var d2: Vector2 = (b - a).normalized() if mv else Vector2.ZERO
-		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else KTownFacing.leg(path, k, float(c.get("face", 0.0))), "moving": mv,
+		var ride: int = -10 - (c["on"] as PackedInt32Array)[k - 1]      # (the hoist that carries them, if it is one)
+		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else KTownFacing.leg(path, k, float(c.get("face", 0.0))), "moving": mv and ride < 0,
 			"outdoor": (c["in"] as PackedByteArray)[k - 1] + (c["in"] as PackedByteArray)[k] == 0}      # (in at the door they are not seen)
 		var ys: Array = c["ys"]
-		if k < ys.size() and not is_nan(float(ys[k - 1])) and not is_nan(float(ys[k])):
+		if ride >= 0:
+			out["y"] = _bed_y(hoists[ride], q.y)
+		elif k < ys.size() and not is_nan(float(ys[k - 1])) and not is_nan(float(ys[k])):
 			out["y"] = lerpf(float(ys[k - 1]), float(ys[k]), f)
 		return out
 	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT", "SHELTER", "DEAD", "MUSTER", "DOLE"]
