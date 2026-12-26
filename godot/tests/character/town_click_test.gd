@@ -1,0 +1,122 @@
+extends SceneTree
+## A click on somebody in a town opens who they are: the town with its crowd, headless; the camera is put before people who stand outdoors and the
+## mouse clicks on them (a press and a release, through the viewport, as a player's do). The status window is then to show that person, in words
+## and not in ids; and a click on nobody is to show nobody.
+##   <godot> --headless --path godot --script res://tests/character/town_click_test.gd -- erewhon
+## (or esper, battered_port, kautoa, valapo: the towns on esper.gd's host). Skipped in a checkout with no character pieces.
+
+const Crowd := preload("res://krator/sim_crowd.gd")
+const TOWNS := ["esper", "battered_port", "erewhon", "kautoa", "valapo"]
+const HOURS := [8.5, 12.0, 17.5]
+const EACH := 8      # people clicked on at each hour
+
+var passes := 0
+var fails := 0
+var town := "erewhon"
+var scene: Node3D = null
+
+
+func ok(name: String, good: bool, detail: String = "") -> void:
+	passes += 1 if good else 0
+	fails += 0 if good else 1
+	print("%s  %s%s" % ["PASS" if good else "FAIL", name, "  (%s)" % detail if detail != "" else ""])
+
+
+func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if TOWNS.has(a):
+			town = a
+	if not Crowd.has_character_pieces():
+		print("SKIP  no character pieces: nobody is drawn")
+		quit(0)
+		return
+	scene = (load("res://%s.tscn" % town) as PackedScene).instantiate()
+	root.add_child(scene)
+	while scene.get("sim") == null or scene.get("host") == null:
+		await process_frame
+	await process_frame
+	scene.set_process(false)
+	scene.set_physics_process(false)
+	var sim: Node = scene.get("sim")
+	var crowd: Node3D = sim.get("crowd")
+	var host: Node = scene.get("host")
+	var cam: Camera3D = scene.get("cam")
+	var win: Object = (host.get("ui") as Object).get("status_window")
+	crowd.call("flush_spawns")
+	root.size = Vector2i(1600, 900)      # (headless opens 64 x 64, all of it under the panels)
+	await process_frame
+	var citizens: Array = sim.get("citizens")
+	var clicked := 0
+	var landed := 0            # clicks that reached the world, and no panel over it
+	var none: Array = []       # clicked on, and nobody shown
+	var other: Array = []      # somebody shown who is not there
+	var ids: Array = []        # shown with an id where a word should be
+	var seen := {}
+	var day := float((scene.get("sky") as Node).get("day"))
+	for h: float in HOURS:
+		var from := Vector3(cam.global_position)
+		for k in 3:      # (the bodies are handed out every half second)
+			sim.call("tick_frame", 0.6, day, h, from)
+			await process_frame
+		var slots: Dictionary = (sim.get("_slot_to_cit") as Dictionary).duplicate()
+		var npcs: Array = crowd.get("npcs")
+		var n := 0
+		for i: int in slots.keys():
+			if n >= EACH or not str(slots[i]).contains(".cit."):
+				continue
+			var a: Node3D = npcs[i].get("actor")
+			if a == null or not a.visible:
+				continue
+			n += 1
+			clicked += 1
+			cam.global_position = a.global_position + Vector3(1.6, 2.2, 2.0)
+			cam.look_at(a.global_position + Vector3(0.0, 1.1, 0.0))
+			await process_frame
+			var at := cam.unproject_position(a.global_position + Vector3(0.0, 1.1, 0.0))
+			_click(at)
+			landed += 1 if (scene.get("_lmb_down") as Vector2).distance_to(at) < 1.0 else 0
+			var got := int(host.get("selected_ci"))
+			var d: Dictionary = win.get("current_data") if bool(win.get("has_selection")) else {}
+			if got < 0 or str(d.get("kind", "")) != "npc":
+				none.append(slots[i])
+				continue
+			# (one who stands in front of them may be taken: it is somebody drawn there, under the cursor)
+			var who: Array = slots.keys().filter(func(j: int) -> bool: return str(slots[j]) == str(citizens[got]["id"]))
+			var b: Node3D = npcs[who[0]].get("actor") if not who.is_empty() else null
+			if b == null or cam.unproject_position(b.global_position + Vector3(0.0, 1.1, 0.0)).distance_to(at) > 1.0 or str(d.get("name", "")) != str(citizens[got]["name"]):
+				other.append([slots[i], got])
+			for f: String in ["name", "subtitle", "activity_text", "household_summary"]:
+				var s := str(d.get(f, ""))
+				if s == "" or s.contains("_") or s.contains(".lot.") or s.contains(".square") or s.contains(".halt") or s.contains("?"):
+					ids.append([f, s])
+			seen[str(d.get("activity_text", ""))] = true
+		cam.global_position = from
+	ok("the clicks reach the world", landed == clicked, "%d of %d" % [landed, clicked])
+	ok("a click on somebody shows who they are (%d clicked on)" % clicked, clicked >= 6 and none.is_empty(), str(none.slice(0, 6)))
+	ok("and it is they who stand there", other.is_empty(), str(other.slice(0, 6)))
+	ok("told in words", ids.is_empty(), str(ids.slice(0, 6)))
+	print("  e.g. ", seen.keys().slice(0, 12))
+	cam.global_position += Vector3(0.0, 400.0, 0.0)      # (the sky)
+	cam.rotation = Vector3(1.2, 0.0, 0.0)
+	await process_frame
+	_click(root.get_visible_rect().size * 0.5)
+	ok("a click on nobody shows nobody", int(host.get("selected_ci")) == -1)
+	var talk: Node = scene.get("talk")
+	ok("the talk window can ask who a body is", talk != null and sim.has_method("talk_index_for"))
+	if talk != null:
+		var slots2: Dictionary = sim.get("_slot_to_cit")
+		var wrong: Array = slots2.keys().filter(func(i: int) -> bool:
+			return str(slots2[i]).contains(".cit.") and sim.has_method("talk_index_for") and int(sim.call("talk_index_for", str(crowd.get("npcs")[i]["id"]))) != int(str(slots2[i]).get_slice(".", 2)))
+		ok("whoever is talked to is the one drawn there", wrong.is_empty(), str(wrong.slice(0, 6)))
+	print("town_click_test: %d passed, %d failed" % [passes, fails])
+	quit(1 if fails > 0 else 0)
+
+
+func _click(at: Vector2) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.position = at
+		e.global_position = at
+		root.push_input(e)

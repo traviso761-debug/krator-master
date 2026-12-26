@@ -1193,16 +1193,66 @@ func get_citizen_status_data(ci: int) -> Dictionary:
 		return {}
 	var c: Dictionary = citizens[ci]
 	var hh := _hh(c)
+	var n: Dictionary = c["needs"]
+	var act := str(c["act"])
+	var doing := str(ACT_WORDS.get(act, act.to_lower().replace("_", " ")))
+	var at := "home" if str(c["place"]) == str(c["home"]) else place_name(places.get(str(c["place"]), {}))
+	var moving: bool = clock_min < float(c["t1"])
 	return {
 		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "EREHWON CITIZEN",
 		"name": str(c["name"]),
-		"subtitle": "%s · Xanadu" % str(c["tier"]).capitalize().replace("_", " "),
-		"activity_code": str(c["act"]),
-		"activity_text": "%s at %s" % [str(c["act"]).capitalize(), str(c["place"])],
-		"household_summary": "%s · %.1f qud" % [str(hh["surname"]), float(hh["purse"])],
-		"social_ties": [], "combat_summary": "", "combat_bars": [], "limbs": [], "need_bars": [],
+		"subtitle": "%s · %s" % ["Child" if str(c["age"]) == "child" else "%s · %s" % [TIER_NAMES.get(str(c["tier"]), "Townsfolk"), str(c["age"])],
+			"the isles" if bool(c.get("is_isle", false)) else "the town"],
+		"activity_code": ("WALK -> " + act) if moving else act,
+		"activity_text": ("Walking home (%s)" % doing if at == "home" else "Walking to %s (%s)" % [at, doing]) if moving else "%s at %s" % [doing.left(1).to_upper() + doing.substr(1), at],
+		"household_summary": "%s · %d in the house · purse %.1f qud" % [str(hh["surname"]), (hh["members"] as Array).size(), float(hh["purse"])],
+		"social_ties": [], "combat_summary": "", "combat_bars": [], "limbs": [],
+		"need_bars": [
+			{"label": "Food", "pct": snappedf(float(n["eat"]) * 100.0, 5.0)}, {"label": "Water", "pct": snappedf(float(n["drink"]) * 100.0, 5.0)},
+			{"label": "Sleep", "pct": snappedf(float(n["sleep"]) * 100.0, 5.0)}, {"label": "Social", "pct": snappedf(float(n["social"]) * 100.0, 5.0)},
+			{"label": "Rest", "pct": snappedf(float(n["rest"]) * 100.0, 5.0)}],
 		"heat": heat_row(0.0, 22.0, "in Erehwon"),
 	}
+
+
+## what the status window calls what they do, and where: the kit's own names for its buildings (kits/xanadu, XA.def), as one would say them.
+## A lot that is not here is somebody's house
+const ACT_WORDS := {"IDLE": "standing about", "WORK": "working", "SOCIALIZE": "keeping company", "RELAX": "resting", "REST": "resting", "SLEEP": "sleeping",
+	"EAT": "eating", "DRINK": "drinking", "BUY": "buying", "PLAY": "playing"}
+const PLACE_NAMES := {
+	"er.square": "the market square", "er.halt": "the caravan halt", "xa_beast_stable": "the caravan stable", "xa_harbour_quay": "the harbour quay",
+	"xa_quay": "a quay", "xa_ghat": "the washing stair", "xa_garden": "the public garden", "xa_parterre": "the parterre", "xa_bath": "the public baths",
+	"xa_grand_bath": "the Grand Baths", "xa_boatshed": "the boat shed", "xa_net_loft": "the net loft", "xa_fish_racks": "the fish racks",
+	"xa_caravanserai": "the caravanserai", "xa_serai": "the serai", "xa_customs_house": "the customs house", "xa_governor": "the governor's hall",
+	"xa_granary": "the granary", "xa_warehouse": "a warehouse", "xa_harbour_warehouse": "the harbour warehouse", "xa_lighthouse": "the lighthouse",
+	"xa_shops": "the shops", "xa_shop_turk_a": "the silk shop", "xa_shop_turk_b": "the corner shop", "xa_teahouse": "the teahouse", "xa_smithy": "the smithy",
+	"xa_guild_spicer": "the Spicers' Guild", "xa_dye_works": "the dye works", "xa_loom_house": "the loom house", "xa_reeling_house": "the reeling house",
+	"xa_tea_factory": "the tea factory", "xa_saffron_house": "the saffron house", "xa_fermentary": "the cacao fermentary", "xa_temple": "the temple",
+	"xa_grand_temple": "the Grand Temple", "xa_wayside_shrine": "a wayside shrine", "xa_ice_cave": "the Caves of Ice", "xa_pleasure_dome": "the Pleasure Dome",
+	"xa_pleasure_dome_bay": "the Pleasure Dome of the Bay", "xa_palace_gate": "the palace gate", "xa_slate_bastion": "the bastion", "xa_slate_wall": "the wall",
+	"xa_cit_palace": "the Sultan's palace", "xa_cit_vizier": "the Grand Vizier's palace", "xa_cit_chancellor": "the chancellor's house",
+	"xa_cit_treasurer": "the treasury", "xa_cit_barracks": "the barracks", "xa_cit_envoys": "the envoys' terrace", "xa_cit_golden_way": "the Golden Way",
+	"xa_cit_kitchens": "the citadel kitchens", "xa_cit_temple": "the court temple",
+}
+const TIER_NAMES := {"town": "Townsfolk", "guild": "Guild trader", "rich": "Well-to-do", "magnate": "Magnate", "priest": "Temple priest",
+	"pleasure": "Pleasure dome courtier", "vizier": "Of the vizier's divan", "sultan_court": "Of the Sultan's court", "mint_assessor": "Mint assessor",
+	"askari": "Askari of the citadel", "icewarden": "Warden of the Caves of Ice", "lake_boatman": "Lake boatman", "house_two_horns": "Glyptodont drover"}
+const VENUE_NAMES := {"er.lot.bonded": "the bonded warehouse", "er.lot.divan": "the magistrate's court"}
+
+
+func place_name(p: Dictionary) -> String:
+	return str(VENUE_NAMES.get(str(p.get("id", "")), PLACE_NAMES.get(str(p.get("key", "")), "a house")))
+
+
+## the citizen a talk window's body is drawn for, by the body's id; -1 for none
+func talk_index_for(npc_id: String) -> int:
+	if crowd == null:
+		return -1
+	var npcs: Array = crowd.get("npcs")
+	for i: int in _slot_to_cit.keys():
+		if i < npcs.size() and str((npcs[i] as Dictionary).get("id", "")) == npc_id:
+			return int(str(_slot_to_cit[i]).get_slice(".", 2))
+	return -1
 
 
 func raider_actors() -> Array:

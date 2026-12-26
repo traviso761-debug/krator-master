@@ -150,6 +150,17 @@ func _setup_desert() -> void:
 	metrics["desert_ms"] = 0
 
 
+## the talk window over the crowd. Esper's heroes and their raid are not Erehwon's
+func _setup_talk() -> void:
+	if crowd == null or sim == null:
+		return
+	talk = KratorNpcTalk.new()
+	talk.name = "Talk"
+	add_child(talk)
+	talk.call("setup", crowd, cam, null)
+	talk.set("sim_layer", sim)
+
+
 func _setup_hud() -> void:
 	host = ErewhonHost.new()
 	host.name = "ErewhonHost"
