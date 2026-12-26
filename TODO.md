@@ -385,8 +385,8 @@ its README and its commits; its tests were not run.
   card is within 5 in 100 of its odds and his hands are empty (d6543155). Keeping fighters out of one another moves the odds (it
   took the beast bout's man from one win in four to half), so count all eight cards again once that is brought over.
 - **The crews who bring a set in walk through one another**, for 1.6 s in the average set, and through a sledge for 0.3 s
-  (`godot/arena/README.md`, "Not right yet"). On the other branch nobody goes through anything as a set is hauled (97c76836,
-  35f023ee), so there is nothing to do if that one is kept.
+  (`godot/arena/README.md`, "Not right yet"). On the other branch this is cured (97c76836, 35f023ee), but for brushes of up to
+  0.35 m when five or six lie on the sand (its README, "What still does not fit"): little is left to do if that one is kept.
 
 ## Open after the 2026-12-16 sweep *(bandit outfits and props, kit ports, rebuild triage, water rollout, integration; `SWEEP-2026-12-16.md`)*
 
