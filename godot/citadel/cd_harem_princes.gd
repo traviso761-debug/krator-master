@@ -379,6 +379,7 @@ static func _model(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "harem.princes.sky", "p": C, "kind": "look", "reach": 5.0})
 	z.thing({"id": "harem.princes.giant", "p": B, "kind": "look", "reach": 3.0})
 	z.thing({"id": "harem.princes.lines", "p": Vector3(X1, 1.7, -2.0), "kind": "look", "reach": 3.0})
+	k.bx("slab.g", X1 - 0.66, 0.0, 1.74, X1 - 0.02, 0.004, 2.36, 0.0, "b")      # (one slab under it is new, from the week when everybody thought that somebody else had wound it up)
 	z.thing({"id": "harem.princes.stone", "p": Vector3(X1, 1.6, 2.05), "kind": "look", "reach": 2.4})
 	z.thing({"id": "harem.princes.key", "p": Vector3(X1, 1.22, 2.42), "kind": "use", "reach": 2.2})
 
@@ -471,6 +472,11 @@ static func _of_the_first(k: Cd) -> void:
 	k.plate("steel", PackedVector2Array([v2(-0.018, 1.550), v2(-0.016, 1.690), v2(0.0, 1.735), v2(0.016, 1.690), v2(0.019, 1.562), v2(0.004, 1.571)]), 0.106)
 	k.plate("steel", PackedVector2Array([v2(-0.018, 1.550), v2(-0.016, 1.690), v2(0.0, 1.735), v2(0.016, 1.690), v2(0.019, 1.562), v2(0.004, 1.571)]), 0.102, {"back": true})
 	k.bx("cu.#5b5f5d", -0.34, 1.526, 0.08, -0.19, 1.549, 0.13, 0.003, "b")
+	k.push(Transform3D(Basis(Vector3.UP, 0.12) * Basis(Vector3.RIGHT, -0.24), Vector3(0.215, 1.526, 0.115)))      # his card: whose it is, and when, and that it was a real one
+	k.bx("page.a", -0.050, 0.0, -0.0012, 0.050, 0.070, 0.0012, 0.0)
+	for q: Array in [[0.052, 0.036], [0.038, 0.040], [0.024, 0.022]]:
+		k.quad("cu.bk", Vector3(-0.040, q[0], 0.0016), Vector3(-0.040 + 2.0 * float(q[1]), q[0], 0.0016), Vector3(-0.040 + 2.0 * float(q[1]), float(q[0]) + 0.0032, 0.0016), Vector3(-0.040, float(q[0]) + 0.0032, 0.0016), Vector3.BACK)
+	k.pop()
 
 
 ## he will be an astronomer: a quadrant on its nail, and a tube to look through
@@ -542,8 +548,22 @@ static func _desks(z: Node3D, k: Cd) -> void:
 				for j in 5:
 					_sheet(k, -0.20 + 0.09 * j, 0.03 - 0.02 * j, 0.5 * j - 0.7, j)
 			2:
-				for j in 3:
-					_sheet(k, 0.10 - 0.16 * j, 0.02, -0.25 + 0.2 * j, 7 + j)
+				for j in 2:
+					_sheet(k, -0.12 - 0.13 * j, 0.03, -0.25 + 0.2 * j, 7 + j)
+				k.push(Transform3D(Basis(Vector3.UP, 0.06), Vector3(0.11, 0.0062, 0.05)))      # one with nothing on it but a stone, and a line round the stone
+				k.flat("pp.#d8cdb2", Cd.rect2(-0.115, -0.16, 0.115, 0.16), 0.0, true)
+				k.push(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 0.62, 0.82)), Vector3(0.004, 0.0095, 0.006)))
+				k.ball("cu.#6b6a66", Vector3.ZERO, 0.0165, 14)
+				k.pop()
+				var ro := PackedVector2Array()
+				var ri := PackedVector2Array()
+				for a in 41:
+					var u := TAU * a / 40.0
+					var q := v2(0.004 + cos(u) * (0.0215 + 0.0006 * sin(u * 3.0)), 0.006 + sin(u) * (0.0180 + 0.0006 * cos(u * 2.0)))
+					ro.append(q + v2(cos(u), sin(u)) * 0.0007)
+					ri.append(q - v2(cos(u), sin(u)) * 0.0007)
+				k.band("cu.bk", ro, ri, 0.0006, true)
+				k.pop()
 				k.put(Winter._light(k), Transform3D(Basis.IDENTITY, Vector3(-0.46, 0.0, -0.14)))
 		k.lathe_at("gz.#143e46", v2(0.46, -0.15), PackedVector2Array([v2(0.030, 0.0), v2(0.032, 0.030), v2(0.012, 0.042), v2(0.013, 0.052), v2(0.009, 0.052), v2(0.0, 0.045)]), 14)
 		k.tube("mu.cm", PackedVector3Array([Vector3(0.36, 0.004, -0.10), Vector3(0.33, 0.006, 0.05), Vector3(0.315, 0.005, 0.11)]), [0.0035, 0.0022, 0.0008], 5, true)

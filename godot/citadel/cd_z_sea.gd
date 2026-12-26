@@ -422,8 +422,15 @@ static func _boat(z: Node3D) -> void:
 	for j in 9:
 		var zz := -0.17 + 0.042 * j
 		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.35, 0.33, zz)))
-		p.lathe("mu.cm" if j % 4 != 1 else "vt.cr", PackedVector2Array([v2(0.10, -0.022), v2(0.125, 0.0), v2(0.10, 0.022)]), 18)
+		p.lathe("mu.cm", PackedVector2Array([v2(0.10, -0.022), v2(0.125, 0.0), v2(0.10, 0.022)]), 18)
 		p.pop()
+	for j in 12:      # a rag at every fathom: eleven have faded
+		var a := 0.5 + j * 2.399
+		var o := Vector3(0.35 + cos(a) * 0.126, 0.33 + sin(a) * 0.126, -0.165 + 0.030 * j)
+		var w := Vector3(-sin(a), cos(a), 0.0) * 0.011
+		var h := Vector3(cos(a), sin(a), 0.0) * 0.030 + Vector3(0, -0.022, 0.006 * sin(j * 2.0))
+		p.sheet("vt.cr" if j == 7 else ["mu.#8a5a52", "mu.#7d564c", "mu.#93675c"][j % 3], [PackedVector3Array([o - w, o + w]), PackedVector3Array([o - w * 1.2 + h * 0.6 + w * 0.3, o + w * 1.1 + h * 0.6]), PackedVector3Array([o - w * 1.5 + h, o + w * 1.3 + h * 1.15])], false, 1.0, true)
+	p.tube("mu.cm", PackedVector3Array([Vector3(0.24, 0.29, 0.15), Vector3(0.16, 0.02, 0.17), Vector3(0.02, -0.080, 0.19), Vector3(-0.22, -0.084, 0.17), Vector3(-0.40, -0.02, 0.15), Vector3(-0.45, 0.12, 0.14)]), 0.0045, 5)
 	p.push(Transform3D(Basis.IDENTITY, Vector3(-0.45, -0.09, 0.14)))
 	p.lathe("iron", PackedVector2Array([v2(0.0, 0.0), v2(0.055, 0.0), v2(0.05, 0.12), v2(0.02, 0.20), v2(0.0, 0.21)]), 14)
 	p.pop()

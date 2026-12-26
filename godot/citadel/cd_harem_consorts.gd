@@ -116,6 +116,13 @@ static func _consort(z: Node3D, C: Dictionary) -> void:
 	k.pop()
 	k.pop()
 	z.thing({"id": id + ".portrait", "p": Vector3(X.call(0.5), 1.8, -19.4), "kind": "look", "reach": 3.4})
+	if id == "harem.first":      # a hairpin with a note round it, in the middle: too far in for either side
+		for s: float in [-0.0035, 0.0035]:
+			k.tube("silv", PackedVector3Array([Vector3(-1.640, 1.5035, -19.004 + s), Vector3(-1.566, 1.5035, -19.000 + s)]), 0.0011, 5, true)
+		k.tube("silv", PackedVector3Array([Vector3(-1.566, 1.5035, -19.0035), Vector3(-1.5625, 1.5035, -19.000), Vector3(-1.566, 1.5035, -18.9965)]), 0.0011, 5)
+		k.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(-1.592, 1.5085, -19.001)))
+		k.lathe("page.a", PackedVector2Array([v2(0.0, 0.0), v2(0.0075, 0.0), v2(0.0075, 0.034), v2(0.0, 0.034)]), 10)
+		k.pop()
 	z.thing({"id": id + ".hole", "p": Vector3(X.call(0.05), 1.62, -19.0), "kind": "look", "reach": 1.9})
 	# her looking-glass leans where it was put down: the one is black glass, the other silver, and each shows its room as if it were the other
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * dir), Vector3(X.call(0.02), 0.0, -15.62)))      # (+z into the room)

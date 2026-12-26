@@ -1,7 +1,7 @@
 extends RefCounted
 ## THE COURT OF THE THOUSAND (2026-12-24): "five miles meandering with a mazy motion". The queue for the Sultan's ear is a river. Round the fountain in the
 ## middle lies an eight-spoked wheel of slate; between its spokes the water winds in two arms, out and back and out again, and beside it stand a thousand
-## place-stones, numbered in pips of brass. One queues against the stream. The two arms end at the Swallow, by the gate, where the water goes down to the
+## place-stones, numbered in lines of brass nails. One queues against the stream. The two arms end at the Swallow, by the gate, where the water goes down to the
 ## Sunless Sea. The fountain breathes: a minute's silence, then half a minute of five jets as high as a house, which come down on the bronze "like rebounding hail, or
 ## chaffy grain beneath the thresher's flail". On either side an arcade of brick and blue tile with something white in flower on it, and from it to the wheel an avenue of cypresses.
 ## Axes: the world's, the zone's middle at (0, -1.5, 60): the gate is to the north (-z), the palace to the south.
@@ -177,7 +177,7 @@ static func _slice(i: int, a: float, b: float) -> PackedVector2Array:
 	return PackedVector2Array([o0[i], o0[(i + 1) % 8], o1[(i + 1) % 8], o1[i]])
 
 
-## a thousand places, half to an arm, the lowest number nearest the stairs: three cells of pips to a stone (hundreds, tens, ones), so the thousandth has none
+## a thousand places, half to an arm, the lowest number nearest the stairs: three lines of nails to a stone (hundreds, tens, ones), so the thousandth has none
 static func _stones(z: Node3D, k: Cd) -> void:
 	var n := 0
 	for e: float in [-1.0, 1.0]:

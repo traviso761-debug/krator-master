@@ -190,7 +190,7 @@ static func _gardens(z: Node3D, k: Cd) -> void:
 	# what was left here this morning
 	var n: Rect2 = beds()[0]
 	k.put(Winter._can(k), Transform3D(Basis(Vector3.UP, 2.3), Vector3(n.position.x + 0.62, 0.0, n.end.y + 0.0 - F + E - 0.36)))
-	z.thing({"id": "harem.court.white", "p": Vector3(n.position.x + 1.6, 0.6, n.end.y - 0.4), "kind": "look", "reach": 3.0})
+	z.thing({"id": "harem.court.white", "p": Vector3(n.position.x + 0.70, 0.40, n.end.y - F + E - 0.32), "kind": "look", "reach": 3.0})
 
 
 # ------------------------------------------------------------------ the pieces

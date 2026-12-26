@@ -234,7 +234,8 @@ const CD := {
 	"pi.vaset": {"cs": "cd_pic", "art": "pi_vase", "size": Vector2(1.2, 2.4), "tess": 0.012, "age": 0.2},
 	"pi.peak": {"cs": "cd_pic", "art": "pi_peak", "size": Vector2(1.16, 0.80), "tess": 0.0, "age": 0.35, "rough": 0.8},
 	"vnet": {"cs": "cd_net", "lib": "plaster.white_stucco_02", "gi": Color(0.60, 0.57, 0.50)},      # the hall's vault between its ribs
-	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.35, "rough": 0.42, "sat": 1.0},      # (the place-stones' numbers)
+	"pi.vale": {"cs": "cd_pic", "art": "pi_vale", "size": Vector2(1.10, 0.792), "tess": 0.0, "age": 0.15, "rough": 0.86, "sat": 0.95},      # (the vale from the town's own heights: Room of Maps)
+	"pi.pips": {"cs": "cd_pic", "art": "pi_pips", "size": Vector2(1.2, 0.36), "tess": 0.0, "age": 0.30, "rough": 0.46, "sat": 1.0, "metal": Vector3(0.62, 0.74, 5.6)},      # (the place-stones' numbers)
 	"gl.wheel": {"cs": "cd_glass", "art": "gl_wheel", "size": Vector2(10.0, 10.0)},
 	"gl.warm": {"cs": "cd_glass", "art": "gl_rose_warm", "size": Vector2(2.0, 2.0)},
 	"gl.cool": {"cs": "cd_glass", "art": "gl_rose_cool", "size": Vector2(2.0, 2.0)},

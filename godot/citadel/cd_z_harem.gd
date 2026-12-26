@@ -131,6 +131,16 @@ static func _golden(z: Node3D) -> void:
 		var n: Vector3 = ((at.call(s, 1.0, 0.0) as Vector3) - (at.call(s, 0.0, 0.0) as Vector3)).cross((at.call(1.0, t, 0.0) as Vector3) - (at.call(0.0, t, 0.0) as Vector3)).normalized()
 		n = n if n.y > 0.0 else -n
 		k.put(coin, Transform3D(Basis(Quaternion(Vector3.UP, n)) * Basis(Vector3.UP, i * 1.1), at.call(s, t, 0.001)))
+	# one of them a child has been at, with a spoon, and has got it half way out
+	var ln: Vector3 = ((at.call(0.5, 1.0, 0.0) as Vector3) - (at.call(0.5, 0.0, 0.0) as Vector3)).cross((at.call(1.0, 0.5, 0.0) as Vector3) - (at.call(0.0, 0.5, 0.0) as Vector3)).normalized()
+	k.push(Transform3D(Basis(Quaternion(Vector3.UP, ln if ln.y > 0.0 else -ln)), at.call(0.5, 0.5, 0.0085)))
+	k.lathe("cu.bk", PackedVector2Array([v2(0.060, 0.0), v2(0.0, 0.0002)]), 16)
+	k.put(coin, Transform3D(Basis(Vector3.UP, 0.9) * Basis(Vector3.RIGHT, 0.40), Vector3(0.004, 0.016, -0.006)))
+	for q: Array in [[0.052, 0.4, 0.060], [0.056, 0.7, 0.045], [0.050, 1.0, 0.070], [0.058, 1.25, 0.034], [0.054, 0.1, 0.028]]:      # (where the spoon slipped)
+		var d0 := v2(cos(q[1]), sin(q[1]))
+		var s0 := d0.orthogonal() * 0.0020
+		k.flat("cu.#8d8273", PackedVector2Array([d0 * float(q[0]) - s0, d0 * (float(q[0]) + float(q[2])), d0 * float(q[0]) + s0]), 0.0004, true)
+	k.pop()
 	# its two ends
 	for e in 2:
 		var a := P[0] if e == 0 else P[2]

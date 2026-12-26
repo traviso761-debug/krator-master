@@ -229,7 +229,14 @@ static func _saffron(z: Node3D) -> void:
 	Sets.arm(z, r, 4, 0.0, 2.9, 0.5, 5.0, {"role": {}})
 	z.omni(Vector3(18.6, 1.6, -12.4), WARM, 0.5, 5.0, {"gi": 1.0})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(13.7, 6.8, 13.7), {"box": true, "interior": true, "off": Vector3(-1.0, -1.0, 1.0)})
-	z.thing({"id": "wheel.maps", "p": Rooms.p3(r, -1.2, 0.9, 0.4), "kind": "read", "reach": 2.6})
+	# the vale on the table, its north to the north: a sheet that has been folded, under four weights; and a pencil
+	k.push(Transform3D(Basis(Vector3.UP, 0.05), Rooms.p3(r, -1.02, 0.9535, 1.06)))
+	k.piece_of("pi.vale", Vector3(-0.55, 0.0, 0.396), Vector3(0.55, 0.0, 0.396), Vector3(0.55, 0.0, -0.396), Vector3(-0.55, 0.0, -0.396), Rect2(0, 0, 1, 1))
+	for q: Vector2 in [v2(-0.50, -0.35), v2(0.49, -0.34), v2(0.50, 0.35), v2(-0.49, 0.36)]:
+		k.lathe_at("bron", q, PackedVector2Array([v2(0.030, 0.0), v2(0.034, 0.006), v2(0.030, 0.016), v2(0.012, 0.022), v2(0.012, 0.030), v2(0.0, 0.034)]), 18)
+	k.tube("wal.p", PackedVector3Array([Vector3(0.12, 0.0042, -0.27), Vector3(0.255, 0.0042, -0.215)]), 0.0038, 6, true)
+	k.pop()
+	z.thing({"id": "wheel.maps", "p": Rooms.p3(r, -1.02, 0.97, 1.10), "kind": "read", "reach": 2.6})
 	z.thing({"id": "wheel.rehal", "p": Rooms.p3(r, -4.4, 0.7, 3.6), "kind": "read"})
 
 

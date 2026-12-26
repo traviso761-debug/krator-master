@@ -13,6 +13,7 @@ uniform vec3 tint = vec3(0.92);
 uniform float rough = 0.55;
 uniform float age = 0.25;
 uniform float glow = 0.0;
+uniform vec3 metal = vec3(1.15, 1.25, 2.2);      // (what GOLD is multiplied by: gilding; or bronze)
 const vec3 GOLD = vec3(0.694, 0.376, 0.0144);
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -48,7 +49,7 @@ void fragment() {
 	float slow = textureLod(grain, p * 0.021 + 0.37, 5.0).r;
 	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
 	c = mix(vec3(l), c, sat) * tint * mix(1.0, clamp(0.55 + 0.9 * gr * slow * 2.0, 0.6, 1.25), age);
-	ALBEDO = mix(mix(c, GOLD * vec3(1.15, 1.25, 2.2), g), vec3(0.10, 0.09, 0.08), grout);
+	ALBEDO = mix(mix(c, GOLD * metal, g), vec3(0.10, 0.09, 0.08), grout);
 	METALLIC = g * (1.0 - grout);
 	ROUGHNESS = mix(mix(r, 0.30, g), 0.9, grout) + (tess > 0.0 ? 0.0 : 0.15 * (gr - 0.5));
 	NORMAL_MAP = n;

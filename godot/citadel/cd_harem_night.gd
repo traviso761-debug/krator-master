@@ -394,7 +394,18 @@ static func _before(z: Node3D, k: Cd) -> void:
 	k.push(Transform3D(Basis.IDENTITY, Vector3(13.52, 0.0, 23.98)))
 	for x: float in [-0.52, 0.50]:
 		k.bx("salt.b%d" % (1 if x < 0.0 else 3), x - 0.13, 0.0, -0.165, x + 0.13, 0.40, 0.165, 0.016)
-	k.sb(HIDE, -0.80, 0.40, -0.165, 0.78, 0.445, 0.165, 0.008)
+	k.bx(HIDE, -0.80, 0.40, -0.165, 0.78, 0.445, 0.165, 0.0, "t")
+	k.sol_box(-0.80, 0.40, -0.165, 0.78, 0.445, 0.165)
+	var lid: Array = []      # two hollows are worn into it: a large one, and a small one
+	for j in 9:
+		var zz := -0.165 + 0.33 * j / 8.0
+		var row := PackedVector3Array()
+		for i in 49:
+			var xx := -0.80 + 1.58 * i / 48.0
+			var e := 1.0 - pow(absf(zz) / 0.165, 6.0) * 0.45
+			row.append(Vector3(xx, 0.445 - (0.021 * exp(-pow((xx - 0.36) / 0.23, 4.0)) + 0.012 * exp(-pow((xx + 0.66) / 0.10, 4.0))) * e, zz))
+		lid.append(row)
+	k.sheet(HIDE, lid, false, -1.0, false)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-0.34, 0.445, 0.0)))
 	k.lathe("cu.#1f1b18", PackedVector2Array([v2(0.08, 0.0), v2(0.15, 0.045), v2(0.185, 0.095), v2(0.176, 0.098), v2(0.14, 0.055), v2(0.0, 0.045)]), 24)
 	for i in 34:
@@ -402,9 +413,9 @@ static func _before(z: Node3D, k: Cd) -> void:
 		k.ball("cu.#8f8776", Vector3.ZERO, 0.0095, 6)
 		k.pop()
 	k.pop()
-	for i in 46:      # the pods: his heap, and hers. His is the smaller, but he has been at it only since dusk
+	for i in 46:      # the pods, on the ground before it: his heap, and hers. His is the smaller, but he has been at it only since dusk
 		var big := i % 6 != 0
-		var p := Vector3(0.20 + 0.05 * sin(i * 3.1) + 0.18 * sin(i * 1.9), 0.449 + 0.0016 * i, 0.075 * cos(i * 2.3)) if big else Vector3(-0.64 + 0.04 * sin(i), 0.449 + 0.0006 * i, 0.07 * cos(i))
+		var p := Vector3(-0.60 + 0.05 * sin(i * 3.1) + 0.13 * sin(i * 1.9), 0.006 + 0.0013 * i, -0.36 + 0.075 * cos(i * 2.3)) if big else Vector3(0.34 + 0.08 * sin(i), 0.006 + 0.0006 * i, -0.38 + 0.07 * cos(i))
 		var a := i * 1.3
 		var d := Vector3(cos(a), 0, sin(a))
 		k.tube(["wo.#6d6048", "wo.#7f7357", "wo.#57493a"][i % 3], PackedVector3Array([p + d * 0.062, p + d * 0.02 + Vector3(0, 0.008, 0) + Vector3(-d.z, 0, d.x) * 0.006, p - d * 0.058]), [0.0022, 0.0066, 0.0022], 5, true)

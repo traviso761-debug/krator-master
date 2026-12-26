@@ -12,11 +12,11 @@ const TILE := 24.0
 
 ## lp: [preset, how many kinds, least and greatest size, far, how far the last goes]
 const TREES := {
-	"wisteria": ["xa.wisteria", 2, 0.42, 0.58], "parrotia": ["xa.parrotia", 2, 0.50, 0.75], "flame": ["xa.flamecypress", 2, 0.42, 0.62], "lantern": ["xa.lanterntree", 2, 0.40, 0.60],
+	"wisteria": ["xa.wisteria", 2, 0.42, 0.58], "parrotia": ["xa.parrotia", 2, 0.50, 0.75, 1.0, 0.56], "flame": ["xa.flamecypress", 2, 0.42, 0.62], "lantern": ["xa.lanterntree", 2, 0.40, 0.60],
 	"willow": ["xa.frostwillow", 2, 0.40, 0.58, 1.0, 0.66], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
 	"agate": ["xa.agatetree", 2, 0.42, 0.62], "topiary": ["xa.topiary", 2, 0.36, 0.52], "haze": ["xa.hazeblossom", 2, 0.45, 0.65, 1.0, 0.66], "redwood": ["xa.dawnredwood", 1, 0.50, 0.75, 1.0, 0.50],
 	"braid": ["xa.braidcloud", 2, 0.42, 0.60], "cacao": ["xa.cacao", 2, 0.60, 0.85], "arbutus": ["xa.arbutus", 2, 0.45, 0.65], "swirl": ["xa.swirlpine", 1, 0.45, 0.62],
-	"cherry": ["oi.cherry", 2, 0.55, 0.80, 1.0, 0.60], "maple": ["oi.maple", 2, 0.50, 0.72], "jade": ["oi.jade_bamboo", 2, 0.45, 0.62], "bell": ["oi.bellpod", 2, 0.45, 0.65],
+	"cherry": ["oi.cherry", 2, 0.55, 0.80, 1.0, 0.60], "maple": ["oi.maple", 2, 0.50, 0.72, 1.0, 0.54], "jade": ["oi.jade_bamboo", 2, 0.45, 0.62], "bell": ["oi.bellpod", 2, 0.45, 0.65],
 	"chalice": ["oi.chalice", 2, 0.45, 0.65], "stupa": ["oi.stupa", 1, 0.45, 0.60], "bodhi": ["oi.bodhi", 1, 0.45, 0.60], "shangri": ["oi.shangri_cherry", 2, 0.45, 0.65, 1.0, 0.62],
 	"mossball": ["oi.mossball", 2, 0.45, 0.65], "lattice": ["oi.lattice", 1, 0.45, 0.60], "cloud": ["oi.cloudpad", 2, 0.45, 0.62],
 	"veil": ["rs.th_pink_veil_tree", 2, 0.45, 0.65], "candelabra": ["rs.hj_candelabra_cecropia", 1, 0.45, 0.62], "bliss": ["fb.blisspine", 1, 0.40, 0.55],
@@ -29,6 +29,7 @@ const TREES := {
 	"ginkgo": ["hl.nwl_golden_fastigiate_ginkgo", 3, 0.42, 0.48, 1.0, 0.70], "birch": ["na.silver_birch", 3, 0.44, 0.55, 1.0, 0.62],
 	"bush": ["bush", 3, 0.8, 1.2],
 }
+const DIM := 0.74                 # (a library tree without a sixth number: its leaves give back this much. With all of it a pink or yellow crown with the sun behind it burns out to white)
 const OPAL := {"opalbark": "opalbark_hero", "nacre": "nacrepagoda", "sinter": "sintercandelabra", "cryo": "cryospire", "prism": "prismkrummholz", "prismfern": "ov_prismfern", "nacrelily": "ov_nacrelily", "hyalite": "ov_hyalitecushion"}
 const RIFT := {"lacecap": "lacecap_pagoda", "frill": "abyssal_frill_column", "maw": "maw_trumpet_colony", "chimney": "reef_chimney_coral", "hood": "mantle_hood_palm", "comb": "glass_comb_frill", "beard": "cloud_beard_lantern", "horst": "horst_table_pine", "thornwhip": "rf_thornwhip_aroid", "crown": "rf_crown_barrel", "mistfern": "rf_cloud_mist_fern", "bladepear": "rf_blade_pear"}
 
@@ -516,8 +517,8 @@ static func species(key: String) -> Dictionary:
 		for v: Dictionary in lib:
 			var lods: Array = []
 			var leafy: Variant = _by_lamplight(v["material"])
-			if t.size() > 5 and leafy is ShaderMaterial and KFxSwitch.on("cd_sober"):
-				var dim: float = t[5]
+			if leafy is ShaderMaterial and KFxSwitch.on("cd_sober"):
+				var dim: float = t[5] if t.size() > 5 else DIM
 				var was: Variant = (leafy as ShaderMaterial).get_shader_parameter("leaf_tint")
 				var lin := Vector3.ONE
 				if was is Vector3:

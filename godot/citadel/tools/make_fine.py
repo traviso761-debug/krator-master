@@ -1546,7 +1546,130 @@ def fallen():
     save('pi_fallen', out, 91)
 
 
+def pips():
+    """nought to nine brass nails, one above the other, in a worn dark stone: how the place-stones of the court are numbered. Three such strips to a stone (hundreds, tens and
+    ones), .12 x .36 m each. The stone is the same in all ten and runs on from its right edge into its left"""
+    rng = np.random.default_rng(88)
+    w, h = 256, 768
+    lib = os.path.join(OUT, '..', '..', '..', '..', 'core', 'materials', 'library', 'stone.basalt.polished', 'albedo.jpg')
+    g = np.asarray(Image.open(lib).convert('L').crop((100, 100, 100 + 384, 100 + 768)), np.float32)
+    t = np.linspace(0, 1, 128)[None, :]
+    g = np.concatenate([g[:, 256:384] * (1 - t) + g[:, 0:128] * t, g[:, 128:256]], 1)      # (its end is laid over its beginning)
+    g = (g - g.mean()) / (g.std() + 1e-3)
+    yy = np.linspace(-1, 1, h)[:, None]
+    feet = np.exp(-(yy / 0.42) ** 2)                                                       # where a thousand people a week have stood
+    lum = 1 + 0.10 * np.clip(g, -2.5, 2.5) + 0.34 * feet
+    base = rgb('4c4943')[None, None, :] * lum[..., None]
+    out = np.zeros((h, w * 10, 3), np.float32)
+    Y, X = np.mgrid[0:h, 0:w].astype(np.float32)
+    for n in range(10):
+        c = base.copy()
+        for j in range(n):
+            cx, cy = w / 2 + rng.uniform(-3, 3), h - 62 - j * 80 + rng.uniform(-3, 3)
+            d = np.hypot(X - cx, Y - cy)
+            c *= (1 - 0.55 * np.clip((25 - d) / 8, 0, 1))[..., None]                         # the hole it was driven into
+            a = np.clip(17.5 - d, 0, 1)[..., None]
+            c = c * (1 - a) + np.array([217, 165, 32], np.float32) * a
+        out[:, n * w:(n + 1) * w] = c
+    save('pi_pips', out, 92)
+
+
+def vale():
+    """the vale as it lies round the town, out of the town's own heights and its own plan: brown ink on an old sheet that has been folded. The far shore in red, twice, and
+    once more in pencil"""
+    import json
+    here = os.path.join(OUT, '..', '..', '..', 'data', 'erehwon-city')
+    N = 801
+    H = np.fromfile(os.path.join(here, 'town-ground.bin'), np.int16).reshape(N, N).astype(np.float32) / 10.0
+    rows = 577                                    # z -2004 .. 300
+    H = H[:rows]
+    K = 3
+    W, L = N * K, rows * K
+    im = Image.fromarray(H, 'F').resize((W, L), Image.BICUBIC)
+    h = np.asarray(im.filter(ImageFilter.GaussianBlur(3)) if False else im, np.float32)
+    rng = np.random.default_rng(5)
+    dy, dx = np.gradient(h, 4.0 / K)
+    sl = np.hypot(dx, dy) + 1e-4
+    far = np.arange(N) * 0
+    X = -1600 + (np.arange(W) + 0.5) * 4.0 / K
+    Z = -2004 + (np.arange(L) + 0.5) * 4.0 / K
+    # water is where the far shore ends and ours has not begun: level ground under the lake's own level
+    lake = h < -8.4
+    lake &= Z[:, None] < -300
+    sheet = rgb('cdbd97')[None, None, :] * (1 + 0.05 * soft(L, W, 380, rng, 4) + 0.018 * rng.standard_normal((L, W)).astype(np.float32))[..., None]
+    ink = np.zeros((L, W), np.float32)
+    # the hills: a line every ten metres, and every fifty a heavier one
+    for step, wide, strong in ((10.0, 0.85, 0.42), (50.0, 1.5, 0.72)):
+        q = h / step
+        d = np.abs(q - np.round(q)) * step / sl * (K / 4.0)
+        ink = np.maximum(ink, np.clip(wide - d + 0.5, 0, 1) * strong * (~lake) * np.clip((sl - 0.012) / 0.03, 0, 1))
+    # their dark sides, in strokes that run downhill
+    light = np.clip((dx * 0.7 + dy * 0.7) / 0.55, 0, 1)
+    ang = np.arctan2(dy, dx)
+    u = -np.sin(ang) * np.arange(W)[None, :] + np.cos(ang) * np.arange(L)[:, None]
+    ink = np.maximum(ink, (np.sin(u * 1.35) > 0.35) * light * 0.34 * (~lake) * np.clip((sl - 0.2) / 0.3, 0, 1))
+    # the lake: lines that follow the shore, closer to one another the nearer they are to it
+    m = Image.fromarray((lake * 255).astype(np.uint8))
+    near = np.zeros((L, W), np.float32)
+    for i, r in enumerate((3, 7, 12, 19, 28, 40, 56)):
+        s = np.asarray(m.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255.0
+        e = np.abs(s - (0.5 + 0.36))
+        gy, gx = np.gradient(s)
+        near = np.maximum(near, np.clip(1.2 - e / (np.hypot(gx, gy) + 1e-5), 0, 1) * (0.66 - 0.075 * i))
+    ink = np.maximum(ink, near * lake)
+    shore = np.asarray(m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(3)), np.float32) / 255.0
+    ink = np.maximum(ink, shore * 0.85)
+    a = sheet * (1 - 0.86 * ink[..., None]) + rgb('3a281a') * (0.86 * ink[..., None])
+    a = np.where(lake[..., None], a * np.array([0.90, 0.955, 0.965]), a)
+    pic = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
+    g = ImageDraw.Draw(pic)
+    P = lambda x, z: ((x + 1600) * K / 4.0, (z + 2004) * K / 4.0)
+    d = json.load(open(os.path.join(here, 'town-laid.json'), encoding='utf-8'))
+    for w in d['ways']:
+        g.line([P(x, z - 404) for x, z in w['pts']], fill=(92, 62, 40), width=3 if w['cls'] == 'avenue' else 2)
+    for q in d['lots']:
+        if q['kind'] != 'garden' and -1590 < q['x'] < 1590 and -190 < q['z'] - 404 + 200:
+            x, y = P(q['x'], q['z'] - 404)
+            r = max(1.0, min(q['w'], q['d']) * K / 8.0)
+            g.rectangle([x - r, y - r, x + r, y + r], fill=(58, 38, 26))
+    x0, y0 = P(-208, 0)
+    x1, y1 = P(208, 244)
+    g.rectangle([x0, y0, x1, y1], outline=(128, 30, 22), width=6)
+    g.rectangle([x0 + 11, y0 + 11, x1 - 11, y1 - 11], outline=(128, 30, 22), width=2)
+    # how far north it goes: in the third reign as far as the shore, in the eighth to the edge of the sheet; and back again, in pencil
+    j = np.arange(0, W + 24, 24)
+    line = []
+    for x in j:
+        col = lake[:900, min(int(x), W - 1)]
+        line.append(float(np.argmax(col)))
+    line = np.convolve(np.pad(line, 6, 'edge'), np.ones(13) / 13, 'valid')
+    ln = lambda off, amp, k: [(float(x), float(y + off + amp * math.sin(x * 0.006 + k))) for x, y in zip(j, line)]
+    third = ln(60, 5, 0.0)
+    g.line(third, fill=(142, 34, 26), width=5)
+    top = [(float(x), 34 + 6 * math.sin(x * 0.004)) for x in j]
+    g.line(top, fill=(142, 34, 26), width=5)
+    pen = ln(74, 7, 1.1)
+    for i in range(len(pen) - 1):
+        if i % 9 != 8:
+            g.line([pen[i], pen[i + 1]], fill=(96, 92, 88), width=2)
+    for n, (lx, ly) in ((3, third[14]), (8, top[14])):      # which reign it was: so many dots
+        for i in range(n):
+            g.ellipse([lx + i * 17 - 5, ly + 16, lx + i * 17 + 5, ly + 26], fill=(142, 34, 26))
+    a = np.asarray(pic.filter(ImageFilter.GaussianBlur(0.6)), np.float32)
+    # it has been folded in eight, and carried
+    for x in (W // 4, W // 2, 3 * W // 4):
+        e = np.abs(np.arange(W) - x)
+        a *= (1 - 0.16 * np.exp(-(e / 5.0) ** 2) + 0.05 * np.exp(-((e - 12) / 9.0) ** 2))[None, :, None]
+    e = np.abs(np.arange(L) - L // 2)
+    a *= (1 - 0.18 * np.exp(-(e / 5.0) ** 2) + 0.05 * np.exp(-((e - 12) / 9.0) ** 2))[:, None, None]
+    ey = np.minimum(np.arange(L), np.arange(L)[::-1])[:, None]
+    ex = np.minimum(np.arange(W), np.arange(W)[::-1])[None, :]
+    a *= (1 - 0.30 * np.exp(-np.minimum(ex, ey) / (26 + 18 * np.clip(soft(L, W, 90, rng), -1, 2))))[..., None]
+    save('pi_vale', smooth(a, 2) if False else a, 88)
+
+
 MAKE = {
+    'pi_pips': pips, 'pi_vale': vale,
     'pi_fallen': fallen,
     'rg_eye': rug_eye, 'rg_river': rug_river, 'rg_andes': rug_andes, 'rg_still': rug_still, 'bd_tent': band_tent,
     'gl_flame': lambda: window('gl_flame', [(WINE, 1.0), (RUBY, 1.4), (AMBER, 2.2), (HONEY, 2.6), (CLEAR, 1.1)], [(WINE, 2), (RUBY, 2), (AMBER, 1), ('3a0c14', 2)], 21),

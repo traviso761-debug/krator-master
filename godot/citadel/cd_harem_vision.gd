@@ -431,7 +431,7 @@ static func _end(z: Node3D, k: Cd, P: Dictionary) -> void:
 	k.put(_damsel(k), Transform3D(Basis(Vector3.UP, PI + 0.10) * Basis.from_scale(Vector3.ONE * 0.110), Vector3(MID, rake(30.62), 30.62)))
 	P["end"] = z.omni(Vector3(MID + 0.10, EYE + 0.13, 30.55), Color(1.0, 0.86, 0.62), 0.10, 1.7, {"live": true, "nogi": true, "spec": 0.4, "fog": 0.2})
 	z.thing({"id": "harem.vision.damsel", "p": Vector3(MID, 1.68, 30.62), "kind": "look", "reach": 2.4})
-	z.thing({"id": "harem.vision.strings", "p": Vector3(SHAFT.x + 0.6, 2.3, 28.2), "kind": "look", "reach": 2.6})
+	z.thing({"id": "harem.vision.strings", "p": Vector3(MID - 0.05, 1.56, 30.60), "kind": "look", "reach": 2.0})
 
 
 ## as large as life; it is put there at an eighth. She is carved as far as anybody would ever see her: from behind. The rest is still the log
@@ -459,6 +459,8 @@ static func _damsel(k: Cd) -> String:
 	p.push(Transform3D(Basis(Vector3.BACK, -0.38), Vector3(0.19, 0.96, 0.02)))
 	p.plate("jet", PackedVector2Array([v2(-0.16, -0.13), v2(-0.05, 0.15), v2(0.36, 0.11), v2(0.46, -0.13)]), 0.02)
 	p.plate("jet", PackedVector2Array([v2(-0.16, -0.13), v2(-0.05, 0.15), v2(0.36, 0.11), v2(0.46, -0.13)]), -0.02, {"back": true})
+	for j in 8:      # its strings: silk, and the only thing about her that is new
+		p.tube("silv", PackedVector3Array([Vector3(-0.115 + 0.006 * j, -0.105 + 0.029 * j, 0.027), Vector3(0.425 - 0.010 * j, -0.105 + 0.024 * j, 0.027)]), 0.0042, 4)
 	p.pop()
 	p.tube("jet", PackedVector3Array([Vector3(0.17, 1.26, 0.01), Vector3(0.27, 1.05, 0.05), Vector3(0.22, 0.86, 0.05)]), [0.045, 0.038, 0.028], 10, true)
 	return nm

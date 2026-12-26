@@ -383,19 +383,41 @@ static func _last_ice(z: Node3D) -> void:
 	k.bx("beam", -0.9, 4.0, -0.10, 3.9, 4.22, 0.10, 0.012)
 	k.tube("beam", PackedVector3Array([Vector3(0.0, 2.6, 0), Vector3(1.9, 4.02, 0)]), 0.07, 8)
 	k.lathe_z("iron", Vector3(3.55, 3.86, 0.05), 0.20, 0.10, 18)
-	k.tube("straw", PackedVector3Array([Vector3(3.74, 3.86, 0), Vector3(3.74, 1.62, 0)]), 0.016, 6)
+	var up := Cd.new()      # (what hangs on it, about the end of its rope)
+	up.tube("straw", PackedVector3Array([Vector3(0, 2.24, 0), Vector3(0, 0, 0)]), 0.016, 6)
 	k.tube("straw", PackedVector3Array([Vector3(3.55, 4.06, 0), Vector3(0.18, 3.7, 0.0), Vector3(0.16, 1.2, 0.0)]), 0.016, 6)
 	k.lathe_z("beam", Vector3(0.0, 1.15, 0.30), 0.22, 0.34, 14)
 	k.tube("iron", PackedVector3Array([Vector3(0, 1.15, 0.32), Vector3(0.30, 1.15, 0.36), Vector3(0.30, 1.15, 0.56)]), 0.016, 6)
 	for s: float in [-1.0, 1.0]:
-		k.tube("iron", PackedVector3Array([Vector3(3.74 - 0.10 * s, 1.62, 0), Vector3(3.74 + 0.30 * s, 1.28, 0), Vector3(3.74 + 0.47 * s, 0.98, 0), Vector3(3.74 + 0.42 * s, 0.86, 0)]), 0.020, 6)
-	k.bx("ice.w", 3.26, 0.52, -0.28, 4.22, 1.04, 0.28, 0.02)
+		up.tube("iron", PackedVector3Array([Vector3(-0.10 * s, 0.0, 0), Vector3(0.30 * s, -0.34, 0), Vector3(0.47 * s, -0.64, 0), Vector3(0.42 * s, -0.76, 0)]), 0.020, 6)
+	up.bx("ice.w", -0.48, -1.10, -0.28, 0.48, -0.58, 0.28, 0.02)
+	for s: float in [-1.0, 1.0]:      # a leaf in it, just under the surface, on the one side and through to the other
+		up.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI) * Basis(Vector3.BACK, 0.6 * s), Vector3(-0.13, -0.86, 0.2812 * s)))
+		var leaf := PackedVector2Array()
+		for i in 17:
+			var u := TAU * i / 16.0
+			leaf.append(v2(cos(u) * 0.052, sin(u) * 0.021 * (1.0 - 0.45 * cos(u))))
+		up.plate("mu.#3b2c1a", leaf, 0.0)
+		up.tube("mu.#3b2c1a", PackedVector3Array([Vector3(0.050, 0, 0), Vector3(0.082, 0.006, 0)]), 0.0014, 4)
+		up.pop()
+	var hangs := k.xf * Transform3D(Basis.IDENTITY, Vector3(3.74, 1.62, 0))
+	for q: String in up.bufs:
+		z.wants.append(q)
+	var block: Node3D = z.mover("Block", up, hangs, false)
+	var st := {"to": 0.0, "now": 0.0, "a": 0.0}
+	z.tick(func(dt: float) -> void:
+		if float(st["now"]) == 0.0 and float(st["to"]) == 0.0:
+			return
+		st["now"] = move_toward(float(st["now"]), float(st["to"]), dt / 2.6)
+		st["a"] = float(st["a"]) + dt * 0.22 * float(st["now"])
+		var e := smoothstep(0.0, 1.0, float(st["now"]))
+		block.transform = hangs * Transform3D(Basis(Vector3.UP, float(st["a"])), Vector3(0, 0.11 * e, 0)))
 	k.put(Parts.glass_lamp(k, 0.7, 0.9), Transform3D(Basis.IDENTITY, Vector3(1.5, 4.0, 0)))
 	k.pop()
 	k.pop()
 	z.omni(Vector3(c.x - 1.8, 2.6, c.y - 2.2), WARM, 0.9, 6.0, {"shadow": true, "cube": true, "size": 0.05, "gi": 1.0, "fog": 0.8})
 	_glow(z, c, -2.0, DEEP, 1.6)
-	z.thing({"id": "ice.crane", "p": Vector3(c.x - 3.0, 1.2, c.y - 3.9), "kind": "use", "reach": 2.2})
+	z.thing({"id": "ice.crane", "p": Vector3(c.x - 3.0, 1.2, c.y - 3.9), "kind": "use", "reach": 2.2, "act": func() -> void: st["to"] = 0.0 if float(st["to"]) > 0.5 else 1.0})
 
 
 ## the oldest: not in blocks. It froze in the pit, clear as a window, over something with wings

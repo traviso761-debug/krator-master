@@ -334,12 +334,35 @@ static func _tent(z: Node3D) -> void:
 	k.sheet("wo.#471f19", g, false, -1.0, true)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0.86, 0.48, 2.12)))
 	k.lathe("plait", PackedVector2Array([v2(0.13, 0.0), v2(0.19, 0.05), v2(0.20, 0.15), v2(0.185, 0.16), v2(0.17, 0.06), v2(0.0, 0.05)]), 20)
-	for q: Array in [[-0.05, 0.13, 0.03, "wo.#471f19"], [0.07, 0.12, -0.02, "wo.#a79d8a"], [0.0, 0.12, -0.08, "wo.#471f19"]]:
+	for q: Array in [[-0.06, 0.12, 0.07, "wo.#6f6b63"], [0.08, 0.115, 0.05, "wo.#7b766c"], [0.0, 0.11, -0.04, "wo.#65615a"]]:
 		k.ball(q[3], Vector3(q[0], q[1], q[2]), 0.062, 12)
-	k.tube("iron", PackedVector3Array([Vector3(-0.10, 0.12, -0.10), Vector3(0.16, 0.26, 0.10)]), 0.004, 5, true)
-	k.tube("iron", PackedVector3Array([Vector3(0.12, 0.12, -0.10), Vector3(-0.12, 0.27, 0.10)]), 0.004, 5, true)
+	# the sock: it hangs out over the rim, its cuff on the seat. It has got as far as the heel, on four needles; and it is a large one
+	var sock: Array = []
+	var by := PackedVector3Array([Vector3(0.0, 0.205, 0.045), Vector3(0.0, 0.222, -0.05), Vector3(0.0, 0.212, -0.14), Vector3(0.0, 0.185, -0.215), Vector3(0.002, 0.120, -0.252), Vector3(0.006, 0.062, -0.272), Vector3(0.012, 0.030, -0.315), Vector3(0.020, 0.024, -0.375), Vector3(0.028, 0.024, -0.430)])
+	for i in by.size():
+		var T := (by[mini(i + 1, by.size() - 1)] - by[maxi(i - 1, 0)]).normalized()
+		var N := T.cross(Vector3.RIGHT).normalized()
+		var ring := PackedVector3Array()
+		for j in 17:
+			var a := TAU * j / 16.0
+			var rib := 1.0 + (0.05 * cos(a * 8.0) if i > 5 else 0.0)
+			ring.append(by[i] + Vector3.RIGHT * cos(a) * (0.058 + 0.004 * sin(i * 2.1)) * rib + N * sin(a) * 0.015 * rib)
+		sock.append(ring)
+	k.sheet("wo.#6f6b63", sock, true, -1.0, true)
+	for q: Array in [[-0.066, 0.0, 0.0], [0.066, 0.0, 0.0], [0.0, 0.019, 1.0], [0.0, -0.013, 1.0]]:
+		var m := by[0] + Vector3(q[0], q[1], 0.0)
+		var d := Vector3(1, 0.05, 0.12) if float(q[2]) > 0.5 else Vector3(0.10, 0.7, 0.75)
+		k.tube("iron", PackedVector3Array([m - d.normalized() * 0.105, m + d.normalized() * 0.105]), 0.0024, 5, true)
+	k.tube("wo.#6f6b63", PackedVector3Array([by[0] + Vector3(0.05, 0.01, 0.0), Vector3(0.10, 0.22, 0.05), Vector3(0.12, 0.18, 0.07), Vector3(0.09, 0.165, 0.06)]), 0.0018, 4)
 	k.pop()
 	k.put(Parts.dish(k, "nuts", 0.13, "cu.#6b655a"), Transform3D(Basis.IDENTITY, Vector3(-0.62, 0.71, 0.86)))
+	k.push(Transform3D(Basis(Vector3.UP, -0.92), Vector3(-0.845, 0.707, 0.63)))      # the shells in rows of ten: she counts
+	k.bx("cu.#3b3733", -0.125, 0.0, -0.050, 0.125, 0.009, 0.050, 0.004)
+	for i in 43:
+		k.push(Transform3D(Basis(Vector3.UP, i * 2.3).scaled(Vector3(1.0, 0.62, 0.74)), Vector3(-0.108 + 0.024 * (i % 10), 0.0098, -0.036 + 0.018 * (i / 10))))
+		k.ball("horn", Vector3.ZERO, 0.0074, 6)
+		k.pop()
+	k.pop()
 	k.put(Parts.cup(k, "cu.#3b3733", 0.08), Transform3D(Basis.IDENTITY, Vector3(-0.30, 0.71, 0.98)))
 	k.push(Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, -0.10), Vector3(0.34, 0.725, 0.94)))      # her glasses
 	for s: float in [-1.0, 1.0]:
@@ -363,5 +386,5 @@ static func _tent(z: Node3D) -> void:
 	z.thing({"id": "harem.valide.table", "p": HEN + Vector3(0, 0.8, 0), "kind": "look", "reach": 3.4})
 	z.thing({"id": "harem.valide.tent", "p": HEN + Vector3(0, 3.6, -3.0), "kind": "look", "reach": 9.0})
 	z.thing({"id": "harem.valide.seat", "p": HEN + Vector3(0, 0.6, 2.3), "kind": "sit", "reach": 2.2})
-	z.thing({"id": "harem.valide.knitting", "p": HEN + Vector3(0.86, 0.6, 2.12), "kind": "look", "reach": 2.0})
+	z.thing({"id": "harem.valide.knitting", "p": HEN + Vector3(0.86, 0.66, 1.98), "kind": "look", "reach": 2.0})
 	z.thing({"id": "harem.valide.nuts", "p": HEN + Vector3(-0.62, 0.8, 0.86), "kind": "take", "reach": 2.5})
