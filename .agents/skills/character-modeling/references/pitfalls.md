@@ -71,6 +71,9 @@ area you are about to change.
   for what has no inside: a flat part, or a flat ring round the head or neck whose two mouths are wider than its sheet (a
   hat's brim, a gorget's collar), where "out" would mean the underside. The same refresh command turns pieces already
   built, in every slot. Same test.
+- **A glove's fingertip ended in a hole.** Every builder ends a finger tube in a ring of 2.4 mm and nothing closed it. The
+  assembler now draws that last ring together (`_shut_tip`, gloves only; it tells a finger by its shape, not its name) to
+  0.1 mm, not 0: at 0 the compiler drops the flat triangles and a vertex. The refresh command does the same to built gloves.
 
 ## 3. Clothing fit and clipping
 

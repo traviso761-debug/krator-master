@@ -2,7 +2,8 @@
 """Bring the clothes that are already built up to today's rules, without rebuilding them: the back pieces above all.
 
 Rebuilding a piece means running its culture's whole builder. This puts three things right in the finished files of a
-back piece built before 2026-12-25, and the second of them in every other piece of clothing built before 2026-12-26:
+back piece built before 2026-12-25, and the second of them in every other piece of clothing built before 2026-12-26.
+In gloves built before then it also shuts the fingertips, which ended in a hole of up to 5 mm (`_shut_tip`, same file):
 
   1. Where its small parts lie. The assembler used to slide a basket's lid, a quiver's rim or an arrow onto the nearest
      corner of another part, so a basket's wall came out through its lid (`_seat_small_parts` in
@@ -112,12 +113,65 @@ def inside_out(P: np.ndarray, UV: np.ndarray, T: np.ndarray, part: np.ndarray, g
         last = np.append(first[1:], len(ix)) - 1
         wide = (np.maximum.reduceat(P[ix], first) - np.minimum.reduceat(P[ix], first)).max(axis=1) > 1e-5
         ends = np.abs(P[ix[first]] - P[ix[last]]).max(axis=1)
-        if wide.any() and (ends[wide] < 1e-6).all() and len(first) > 1 and len(set(last - first)) == 1:
+        if wide.any() and (ends[wide] < 1e-6).all():
             to = np.zeros(len(P), dtype=int)
             to[ix] = np.arange(len(ix))
-            if gcore._space_held(P[ix], to[T[part[T[:, 0]] == k]], len(first)) < 0:
+            if gcore._space_held(P[ix], to[T[part[T[:, 0]] == k]], (P[ix[:last[0] + 1]], P[ix[first[-1]:]])) < 0:
                 out.append(int(k))
     return out
+
+
+def open_tips(P: np.ndarray, UV: np.ndarray, part: np.ndarray, gcore: Any) -> List[Tuple[np.ndarray, float]]:
+    """the fingers of a glove that end in a hole: (their vertices, row by row, each row ending where it began; how much
+    to draw the last row together)"""
+    out = []
+    for k in range(part.max() + 1):
+        ix = np.nonzero(part == k)[0]
+        ix = ix[np.lexsort((UV[ix, 0], UV[ix, 1]))]
+        rows = np.unique(UV[ix, 1], return_counts=True)[1]
+        if rows.min() != rows.max() or rows[0] < 5:
+            continue
+        ix = ix.reshape(len(rows), -1)
+        if np.abs(P[ix[:, 0]] - P[ix[:, -1]]).max() < 1e-6:
+            tip = gcore._shut_tip(P[ix[:, :-1]].astype(np.float64))
+            if tip is not None:
+                out.append((ix, tip))
+    return out
+
+
+def smooth_normals(P: np.ndarray, T: np.ndarray, weld: np.ndarray) -> np.ndarray:
+    """the normals of a part, before they are made one long; `weld` numbers its points, so a seam's halves agree"""
+    f = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    n = np.zeros((weld.max() + 1, 3))
+    for c in range(3):
+        np.add.at(n, weld[T[:, c]], f)
+    n = n[weld]
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+
+def shut_tips(tips: List[Tuple[np.ndarray, float]], P: np.ndarray, N: np.ndarray, T: np.ndarray, pos: np.ndarray, nrm: np.ndarray) -> np.ndarray:
+    """draw these fingertips together, on the piece and under each body shape, and shade them anew as a new build does;
+    everything in place. The vertices whose shading changed."""
+    near = []
+    for ix, tip in tips:
+        for A in (P, *pos):
+            end = A[ix[-1]].astype(np.float64)
+            mid = end[:-1].mean(axis=0)
+            if np.abs(end - mid).max() > 2e-4:                      # not shut yet by a run that was cut short
+                A[ix[-1]] = mid + tip * (end - mid)
+        rows, cols = ix.shape
+        to = np.full(len(P), -1)
+        to[ix.reshape(-1)] = np.arange(ix.size)
+        t = to[T[(to[T] >= 0).all(axis=1)]]
+        weld = (np.arange(rows)[:, None] * cols + np.arange(cols) % (cols - 1)).reshape(-1)
+        end = ix[-2:].reshape(-1)                                   # only the last two rows touch what moved
+        flat = smooth_normals(P[ix.reshape(-1)].astype(np.float64), t, weld)
+        N[end] = flat[-2 * cols:]
+        for A, S in zip(pos, nrm):
+            n = N[end] + smooth_normals(A[ix.reshape(-1)].astype(np.float64), t, weld)[-2 * cols:] - flat[-2 * cols:]
+            S[end] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        near.append(end)
+    return np.concatenate(near)
 
 
 def with_data(j: Dict[str, Any], b: bytes, new: Dict[int, np.ndarray]) -> bytes:
@@ -173,10 +227,10 @@ def rigid_parts(P: np.ndarray, part: np.ndarray, J: np.ndarray, W: np.ndarray, n
     return {jn: np.concatenate(v) for jn, v in out.items()}
 
 
-def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, is_back: bool = True) -> Tuple[Dict[str, Any], Optional[bytes], Optional[bytes]]:
+def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, slot: str = "back") -> Tuple[Dict[str, Any], Optional[bytes], Optional[bytes]]:
     """(what was behind in a piece, its new .glb, its new shapes file); None for a file that is right as it is. `builds`:
     what the list of moves has of it. `unseen`: it could not be built when the list was made, so nothing is known of its
-    small parts. `is_back`: it is a back piece; of any other only the parts that face in are touched"""
+    small parts. `slot`: where it is worn; only a back piece gets all of this"""
     j, b = glbio.read_glb(glb.read_bytes())
     head, blob = read_gsh(glb.with_name(glb.stem + ".gshapes.bin"))
     prims = [p for m in j["meshes"] for p in m["primitives"]]
@@ -207,7 +261,8 @@ def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = No
             old_pos[:, first:end] += back.astype(np.float32)
     if (unseen or slid is None) and has_slid(P, T, part):
         was["rebuild"] = True
-    turn = inside_out(P, glbio.accessor(j, b, at["TEXCOORD_0"]), T, part, gcore)
+    UV = glbio.accessor(j, b, at["TEXCOORD_0"])
+    turn = inside_out(P, UV, T, part, gcore)
     if turn:
         was["inside out"] = len(turn)
         T = np.where(np.isin(part[T[:, 0]], turn)[:, None], T[:, [0, 2, 1]], T)
@@ -219,9 +274,17 @@ def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = No
     # a part's shading under a body shape looks the way it does on the piece itself
     away = np.stack([np.bincount(part, (nr * N).sum(axis=1)) < 0 for nr in old_nrm]) if len(old_nrm) else np.zeros((0, part.max() + 1), bool)
     old_nrm[away[:, part]] *= -1
-    if not is_back:
+    tips = open_tips(P, UV, part, gcore) if slot == "gloves" else []
+    if tips:
+        was["open tips"] = len(tips)
+        end = shut_tips(tips, P, N, T, old_pos, old_nrm)
+        new[at["POSITION"]], new[at["NORMAL"]] = P, N
+        if "TANGENT" in at:
+            G = new.setdefault(at["TANGENT"], glbio.accessor(j, b, at["TANGENT"]).copy())
+            G[end] = glbio.compute_lengyel_tangents(P, N, UV, T)[end]
+    if slot != "back":
         sf["pos"], sf["nrm"] = ([12 * len(P) * (k + m) for k in range(len(old_pos))] for m in (0, len(old_pos)))
-        return was, with_data(j, b, new) if new else None, write_shapes(head, [old_pos, old_nrm]) if away.any() else None
+        return was, with_data(j, b, new) if new else None, write_shapes(head, [old_pos, old_nrm]) if tips or away.any() else None
     n_t = gcore.BASE_MORPH_D.shape[0]
     pos, nrm = np.repeat(P[None], n_t, 0), np.repeat(N[None], n_t, 0)
     pos[mesh["shapes"]], nrm[mesh["shapes"]] = old_pos, old_nrm
@@ -243,12 +306,13 @@ def refreshed(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = No
     return was, glb_data, write_shapes(head, [pos[keep], nrm[keep]])
 
 
-def refresh(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, check: bool = False, is_back: bool = True) -> Dict[str, Any]:
-    was, *data = refreshed(glb, gcore, builds, unseen, is_back)
+def refresh(glb: Path, gcore: Any, builds: Optional[List[Dict[str, Any]]] = None, unseen: bool = False, check: bool = False, slot: str = "back") -> Dict[str, Any]:
+    was, *data = refreshed(glb, gcore, builds, unseen, slot)
     files = [(dst, dst.with_name(dst.name + ".tmp"), d) for dst, d in zip((glb, glb.with_name(glb.stem + ".gshapes.bin")), data) if d is not None and not check]
     for _, tmp, d in files:
         tmp.write_bytes(d)
-    for dst, tmp, _ in files:
+    # A run may be cut short between the two: the next can tell that a pack's .glb has been moved, or a glove's is still open.
+    for dst, tmp, _ in files if slot == "back" else files[::-1]:
         os.replace(tmp, dst)
     if any(d is not None for d in data):
         was["behind"] = True
@@ -265,7 +329,7 @@ def work(job: Tuple[str, List[Tuple[str, str]], bool]) -> List[Tuple[str, str, D
     out = []
     for slot, glb in ((slot, Path(p)) for slot, p in pieces):
         try:
-            was = refresh(glb, gcore, moves.get(glb.stem), glb.stem in unseen, check, slot == "back")
+            was = refresh(glb, gcore, moves.get(glb.stem), glb.stem in unseen, check, slot)
         except Exception as e:
             was = {"failed": f"{type(e).__name__}: {e}"}
         out.append((slot, glb.stem, was))
@@ -299,7 +363,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             mine = [was for slot, _, was in rows if (slot == "back") == back]
             n, known = Counter(k for was in mine for k in was), sum((slot == "back") == back for slot, _ in ids.values())
             worst = max((was.get("off", 0.0) for was in mine), default=0.0)
-            why = f"{n['slid']} had small parts out of place, {n['inside out']} had parts inside out, {n['off']} had shapes up to {worst * 100:.1f} cm off" if back else f"{n['inside out']} had parts inside out"
+            why = f"{n['slid']} had small parts out of place, {n['inside out']} had parts inside out, {n['off']} had shapes up to {worst * 100:.1f} cm off" if back else f"{n['inside out']} had parts inside out, {n['open tips']} had holes in their fingertips"
             print(f"{body}: {known} {what}, {known - len(mine)} of them not on this machine; {n['behind']} {'behind' if opt.check else 'refreshed'} ({why}), "
                   f"{len(mine) - n['behind'] - n['other'] - n['failed']} already right, {n['other']} made another way, {n['failed']} failed")
             bad += n["failed"] + (n["behind"] if opt.check else 0)

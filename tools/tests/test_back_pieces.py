@@ -5,7 +5,7 @@ Until 2026-12-25 three things went wrong with back pieces. Each rigid part turne
 nearest, so on heavy, muscular, old and thin bodies baskets leaned by up to 26 degrees and their lids came off. A small
 part was slid onto the nearest corner of another one, so baskets came out through their lids. And which way a part that
 stands off the back faced was a toss-up, so some lids were drawn as a lining: black. Glove thumbs had that last fault too,
-until 2026-12-26. The checks:
+until 2026-12-26, and every finger ended in a hole. The checks:
 
   1. The rule for body shapes (compute_mhclo_morph_deltas in core/charactermodels/tools/garments/core.py) carries a pack
      straight, in one piece and with the back under it. Lifted from the source and run on a made-up trunk, so it runs
@@ -16,7 +16,7 @@ until 2026-12-26. The checks:
   3. The tool that puts pieces already built right (godot/tools/godot_native_garments/refresh_back_shapes.py), on a
      piece made here: every part ends where and as the rules have it, the cape keeps its shapes, a second run changes
      nothing, a run cut short is finished by the next, and a file shared with another worktree keeps its bytes there. Of
-     a piece that is no pack it turns round what faces in, and leaves the rest byte for byte.
+     a piece that is no pack it turns round what faces in, shuts a glove's fingertips, and leaves the rest as it is.
   4. The compiler keeps the straps of an older core piece, not where its lid was slid to.
 """
 import ast, importlib.util, json, math, os, struct, sys, tempfile, types
@@ -76,7 +76,7 @@ def lifted_core():
     n = np.arange(len(P))
     core = types.SimpleNamespace(np=np, math=math, cKDTree=cKDTree, BP_GL=P, BASE_VIDX=n, TRUNK_IDX=n, BASE_TREE_GL=cKDTree(P), BASE_MORPH_D=D, MHCLO_POOL_ARM=None,
                                  part_facts=lambda part, gid: {part.kind})
-    have = lifted(TOOLS / 'garments' / 'core.py', ['compute_mhclo_morph_deltas', '_build_mhclo_tri_pool', '_build_body_morph_vnormals', '_pack_parts', '_seat_small_parts', '_space_held'], core)
+    have = lifted(TOOLS / 'garments' / 'core.py', ['compute_mhclo_morph_deltas', '_build_mhclo_tri_pool', '_build_body_morph_vnormals', '_pack_parts', '_seat_small_parts', '_space_held', '_shut_tip'], core)
     core.asks = {x.func.id for x in ast.walk(have['assemble_garment']) if isinstance(x, ast.Call) and isinstance(x.func, ast.Name)}
     core.BASE_VN0_VID, core.BASE_MORPH_DVN = core._build_body_morph_vnormals(P, T, n, D)
     core.MHCLO_POOL_ALL = core.MHCLO_POOL_TRUNK = core._build_mhclo_tri_pool(P, T)
@@ -154,9 +154,9 @@ def check_small_parts(core):
         for does, got, want in zip(('takes the wrong things for part of', 'goes by the wrong things for the depth of'), core._pack_parts(parts, 't'), (goes, depth)):
             if [id(p) for p in got] != [id(p) for p in want]:
                 bad.append('the assembler %s %s' % (does, what))
-    for what, right in {'an open tube that faces out': core._space_held(P, T, 7) > 0, 'one that faces in': core._space_held(P, T[:, ::-1], 7) < 0,
-                        'a flat one, which has no inside,': core._space_held(flat, T, 7) == 0, "a hat's brim, which has none either,": core._space_held(brim, T, 7) == 0,
-                        'a narrow ring round a hose': core._space_held(ring, T, 7) > 0}.items():
+    for what, right in {'an open tube that faces out': core._space_held(P, T, (P[:17], P[-17:])) > 0, 'one that faces in': core._space_held(P, T[:, ::-1], (P[:17], P[-17:])) < 0,
+                        'a flat one, which has no inside,': core._space_held(flat, T, (flat[:17], flat[-17:])) == 0, "a hat's brim, which has none either,": core._space_held(brim, T, (brim[:17], brim[-17:])) == 0,
+                        'a narrow ring round a hose': core._space_held(ring, T, (ring[:17], ring[-17:])) > 0}.items():
         if not right:
             bad.append('the assembler cannot tell which way round %s is' % what)
     return bad + ['the assembler does not ask %s' % f for f in ('_seat_small_parts', '_space_held') if f not in core.asks]
@@ -215,7 +215,7 @@ def check_gloves(core, who):
             u /= np.linalg.norm(u)
             a = 2 * np.pi * np.arange(10) / 10
             round_ = np.cos(a)[:, None] * u + np.sin(a)[:, None] * np.cross(along, u)
-            P = np.stack([c + r * round_ for c, r in zip([*at, at[3]], (0.014, 0.012, 0.011, 0.010, 0.001))])
+            P = np.stack([c + r * round_ for c, r in zip([*at, at[3]], (0.014, 0.012, 0.011, 0.010, 0.0024))])
             parts.append(core.Part('t_%s_%s' % (side, f), P, True, ['body'] * len(P), paint((0.5, 0.4, 0.3))))
     keep = compiler.GODOT_CHAR_DIR
     with tempfile.TemporaryDirectory() as tmp:
@@ -228,9 +228,12 @@ def check_gloves(core, who):
     p = j['meshes'][0]['primitives'][0]
     P, UV = [tool.glbio.accessor(j, b, p['attributes'][k]).astype(float) for k in ('POSITION', 'TEXCOORD_0')]
     T = tool.glbio.accessor(j, b, p['indices']).reshape(-1, 3).astype(int)
-    n = len(tool.inside_out(P, UV, T, tool.grids(P, T), core))
-    print('%s, gloves through the compiler: %d of %d fingers inside out' % (who, n, len(parts)))
-    return ['on %s %d fingers of a pair of gloves are inside out' % (who, n)] * (n > 0)
+    part = tool.grids(P, T)
+    n = len(tool.inside_out(P, UV, T, part, core))
+    ends = [P[(part == k) & (UV[:, 1] == UV[part == k, 1].max())] for k in np.unique(part)]
+    hole = 1000 * max(float(np.ptp(e, axis=0).max()) for e in ends)
+    print('%s, gloves through the compiler: %d of %d fingers inside out, holes in their tips up to %.2f mm' % (who, n, len(parts), hole))
+    return ['on %s %d fingers of a pair of gloves are inside out' % (who, n)] * (n > 0) + ['on %s a fingertip has a hole of %.2f mm' % (who, hole)] * (hole > 0.25 or len(ends) != len(parts))
 
 
 def write_glb(path, P, T, N, UV, joints, weights):
@@ -339,29 +342,45 @@ def check_tool(core):
 
 
 def check_tool_elsewhere(core, real=False):
-    """what is wrong with what the tool does to a glove: its thumb is inside out, and a pack's shapes are not for it"""
-    made = [tube(0, 0, 0, 0.1, 0.05, 0.03), tube(0.07, 0.01, 0, 0.05, 0.012, 0.012)]
-    P, T, UV = np.concatenate([m[0] for m in made]), np.concatenate([made[0][1], made[1][1] + len(made[0][0])]), np.concatenate([m[2] for m in made])
-    n, thumb = len(P), slice(len(made[0][0]), None)
+    """what is wrong with what the tool does to a glove: its thumb is inside out and has a hole in its tip, and a pack's shapes are not for it"""
+    made = [tube(0, 0, 0, 0.1, 0.05, 0.03), tube(0.07, 0.01, 0, 0.05, 0.012, 0.012), tube(-0.07, 0.01, 0, 0.05, 0.002, 0.002)]     # a hand, its thumb, a wire
+    ends = np.cumsum([0] + [len(m[0]) for m in made])
+    P, T, UV = np.concatenate([m[0] for m in made]), np.concatenate([m[1] + e for m, e in zip(made, ends)]), np.concatenate([m[2] for m in made])
+    n, thumb = len(P), slice(ends[1], ends[2])
+    tip, last_two = slice(ends[2] - 17, ends[2]), slice(ends[2] - 34, ends[2])
+    P[tip] += 0.8 * (P[tip][:-1].mean(0) - P[tip])                  # a ring of 2.4 mm
+    c, s = math.cos(0.2), math.sin(0.2)
+    soft = np.stack([P @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]), P + 0.02 * np.sin(40 * P[:, [1, 2, 0]])])
+    soft[1, thumb] = soft[0, thumb]                                 # stiff under both shapes, and no pack: it stays as it is
+    want = np.stack([P, *soft])
+    want[:, tip] += (1 - 1 / 24) * (want[:, tip][:, :-1].mean(1, keepdims=True) - want[:, tip])
+    P, soft = P.astype('<f4'), soft.astype('<f4')
     N = np.tile(np.float32([0.6, 0, -0.8]), (n, 1))
     N0, T0 = N.copy(), T.copy()
     N0[thumb] *= -1
-    T0[T0[:, 0] >= thumb.start] = T0[T0[:, 0] >= thumb.start][:, [0, 2, 1]]
-    c, s = math.cos(0.2), math.sin(0.2)
-    soft = np.stack([P @ np.array([[c, s, 0], [-s, c, 0], [0, 0, 1]]), P + 0.02 * np.sin(40 * P[:, [1, 2, 0]])]).astype('<f4')
-    soft[1, thumb] = soft[0, thumb]                                 # stiff under both shapes, and no pack: it stays as it is
+    inside = (T[:, 0] >= thumb.start) & (T[:, 0] < thumb.stop)
+    T0[inside] = T0[inside][:, [0, 2, 1]]
     with tempfile.TemporaryDirectory() as tmp:
         glb, mine = Path(tmp) / 'glove.glb', Path(tmp) / 'glove.gshapes.bin'
         write_glb(glb, P, T0, N0, UV, np.tile([1, 0, 0, 0], (n, 1)), np.tile([1.0, 0, 0, 0], (n, 1)))
         at = [12 * n * k for k in range(4)]
         head = {'meshes': {'pack': {'shapes': [1, 3], 'surfaces': [{'material': 'pack', 'n': n, 'region': None, 'pos': at[:2], 'nrm': at[2:]}]}}, 'whole': True}
         mine.write_bytes(tool.write_shapes(head, [soft, np.tile(N0, (2, 1, 1))]))
-        was = mine.read_bytes()
-        did, got = tool.refresh(glb, core, is_back=False), read_piece(glb)
+        old, was = glb.read_bytes(), mine.read_bytes()
+        did, got = tool.refresh(glb, core, slot='gloves'), read_piece(glb)
         done = [f.read_bytes() for f in (glb, mine)]
-        mine.write_bytes(was)                                       # cut short between the two files
-        tool.refresh(glb, core, is_back=False)
-        whole, again = [f.read_bytes() for f in (glb, mine)] == done, tool.refresh(glb, core, is_back=False)
+        whole = []
+        for first in ((old, done[1]), (done[0], done[1])):          # cut short between the two files, and a second run
+            glb.write_bytes(first[0]), mine.write_bytes(first[1])
+            again = tool.refresh(glb, core, slot='gloves')
+            whole.append([f.read_bytes() for f in (glb, mine)] == done)
+        order = []
+        keep, os.replace = os.replace, lambda a, b: (order.append(Path(b).name), keep(a, b))
+        try:
+            glb.write_bytes(old), mine.write_bytes(was)
+            tool.refresh(glb, core, slot='gloves')
+        finally:
+            os.replace = keep
         shapes = tool.read_gsh(mine)[0]['meshes']['pack']['shapes']
         runs = []
         if real:                                                    # the whole command, on a kit of this one glove
@@ -374,11 +393,13 @@ def check_tool_elsewhere(core, real=False):
             runs = [tool.main(['--data', tmp, '--workers', '1'] + more) for more in (['--check'], [], ['--check'])]
             runs.append([(home / 'pieces' / 'mpfb_male' / f.name).read_bytes() for f in (glb, mine)] == done)
     return ['the tool, on a glove: ' + what for what, ok in {
-        'it says it did %s' % did: did == {'inside out': 1, 'behind': True},
-        'the thumb is not turned round, or the hand is': (got.T == T).all() and (got.N == N).all() and (got.nrm == N).all(),
-        'something moved': (got.P == P.astype('f4')).all() and (got.pos == soft).all() and shapes == [1, 3],
-        'a run cut short is not finished by the next': whole,
-        'a second run changes it again (%s)' % again: not again,
+        'it says it did %s' % did: did == {'inside out': 1, 'open tips': 1, 'behind': True},
+        'the thumb is not turned round, or another part is': (got.T == T).all() and (np.delete(got.N, np.r_[last_two], 0) == N[0]).all() and (np.delete(got.nrm, np.r_[last_two], 1) == N[0]).all(),
+        'the hole in the thumb is not shut, or something else moved: %.3f mm' % (1000 * np.abs(np.stack([got.P, *got.pos]) - want).max()): np.abs(np.stack([got.P, *got.pos]) - want).max() < 1e-6 and shapes == [1, 3]
+            and (np.delete(got.P, np.r_[tip], 0) == np.delete(P, np.r_[tip], 0)).all() and (np.delete(got.pos, np.r_[tip], 1) == np.delete(soft, np.r_[tip], 1)).all(),
+        'the shading of the tip does not look out of it': all(((A[last_two] - A[thumb].mean(0)) * n_[last_two]).sum(1).min() > 0 for A, n_ in ((got.P, got.N), *zip(got.pos, got.nrm))),
+        'a run cut short is not finished by the next, or a second one changes it (%s)' % whole: all(whole) and not again,
+        'it writes the glove before its shapes, so a run cut short could not be finished (%s)' % order: order == ['glove.gshapes.bin', 'glove.glb'],
         'the command does not find the glove, or does not put it right (%s)' % runs: runs in ([], [1, 0, 0, True])}.items() if not ok]
 
 

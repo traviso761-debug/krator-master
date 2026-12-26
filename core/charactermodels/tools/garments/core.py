@@ -1328,17 +1328,25 @@ def _pack_parts(parts, gid):
     return [p for p, _ in pack], [] if bulkiest[1] else [p for p, band in pack if not band]
 
 
-def _space_held(P, T, rows):
+def _space_held(P, T, rims):
     """Six times the space the closed part (P, T) holds, below zero when its triangles face in; 0 for one that has no
     inside: a flat one, and a flat ring round the head or the neck (a hat's brim, a gorget's collar), whose two mouths are
-    wider than its sheet. P lies row after row, `rows` of them."""
+    wider than its sheet. `rims`: its first and its last row, each ending where it began."""
     a, b, c = (P[T[:, k]].astype(np.float64) - P.mean(0) for k in range(3))
     held = float((a * np.cross(b, c)).sum())
     sheet = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum())
-    rims = P.reshape(rows, -1, 3)[[0, -1]].astype(np.float64)
-    rims -= rims.mean(axis=1, keepdims=True)
-    mouths = float(np.linalg.norm(np.cross(rims[:, :-1], rims[:, 1:]).sum(axis=1), axis=1).sum())
+    rims = [r.astype(np.float64) - r.mean(axis=0) for r in rims]
+    mouths = sum(float(np.linalg.norm(np.cross(r[:-1], r[1:]).sum(axis=0))) for r in rims)
     return held if abs(held) > (0.1 if mouths > sheet else 0.004) * sheet ** 1.5 else 0.0
+
+
+def _shut_tip(G):
+    """How much to draw the last row of the closed part G (rows x columns x 3) together about its middle, to shut the hole in
+    a glove's fingertip; None for any other part. A finger is wide at the hand and ends in a ring of at most 2.6 mm; it
+    is left 0.1 mm wide and not 0, or the compiler would drop its triangles and a vertex."""
+    wide = np.linalg.norm(G - G.mean(axis=1, keepdims=True), axis=2).max(axis=1)
+    finger = len(G) > 3 and 1.1e-4 < wide[-1] < min(0.0026, 0.6 * wide[-2]) and wide[0] > 0.5 * wide.max()
+    return 1e-4 / float(wide[-1]) if finger else None
 
 
 def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers_face=False, open_torso=False, legged=False, allow_floating=False):
@@ -2109,6 +2117,10 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
         pad = 1.5 / TEX
         R_cnt, C_cnt = p.P.shape[:2]
 
+        tip = _shut_tip(p.P) if slot == 'gloves' and p.closed else None
+        if tip is not None:
+            p.P = np.array(p.P)
+            p.P[-1] = p.P[-1].mean(axis=0) + tip * (p.P[-1] - p.P[-1].mean(axis=0))
         P_gl = arms2.to_gl(p.P.reshape(-1, 3)).reshape(R_cnt, C_cnt, 3)
 
         cols_uv = C_cnt + 1 if p.closed else C_cnt
@@ -2149,7 +2161,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
         if p.closed:
             # Half of a lid that stands off the back looks at the skin, and a thumb has skin all round it, so there the
             # vote is a toss-up; Godot draws what faces in as a lining, and those came out black.
-            vote = _space_held(flat_P, part_tris, R_cnt) or vote
+            vote = _space_held(flat_P, part_tris, (part_P[0], part_P[-1])) or vote
         if vote < 0:
             part_tris = part_tris[:, [0, 2, 1]]
             va = flat_P[part_tris[:, 0]]

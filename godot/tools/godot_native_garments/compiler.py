@@ -57,6 +57,7 @@ import arms2
 import glbio
 import make_mpfb
 import mods
+from glbio import compute_lengyel_tangents
 from garments import core as gcore
 from garments import paint as gpaint
 from garments.types import plate_forge as gplate_forge
@@ -947,44 +948,6 @@ def synthesize_godot_native_pbr_atlas(
         meta["alpha_cut"] = round(alpha_cut_out, 3)
 
     return alb, alpha_full, orm_rgb, nrm_rgb01, em_tex01, em_factor, meta
-
-
-def compute_lengyel_tangents(P: np.ndarray, N: np.ndarray, UV: np.ndarray, T: np.ndarray) -> np.ndarray:
-    """Compute exact Lengyel `VEC4` (`tx, ty, tz, sign`) vertex tangents for glTF 2.0 / Godot 4.7.2."""
-    n_v = len(P)
-    tan1 = np.zeros((n_v, 3), dtype=np.float64)
-    tan2 = np.zeros((n_v, 3), dtype=np.float64)
-
-    i0, i1, i2 = T[:, 0], T[:, 1], T[:, 2]
-    v0, v1, v2 = P[i0].astype(np.float64), P[i1].astype(np.float64), P[i2].astype(np.float64)
-    w0, w1, w2 = UV[i0].astype(np.float64), UV[i1].astype(np.float64), UV[i2].astype(np.float64)
-
-    e1 = v1 - v0
-    e2 = v2 - v0
-    du1 = w1[:, 0] - w0[:, 0]
-    dv1 = w1[:, 1] - w0[:, 1]
-    du2 = w2[:, 0] - w0[:, 0]
-    dv2 = w2[:, 1] - w0[:, 1]
-
-    det = du1 * dv2 - du2 * dv1
-    valid = np.abs(det) > 1e-10
-    r = np.where(valid, 1.0 / np.where(valid, det, 1.0), 0.0)[:, None]
-    sdir = (dv2[:, None] * e1 - dv1[:, None] * e2) * r
-    tdir = (du1[:, None] * e2 - du2[:, None] * e1) * r
-
-    for idx_arr in (i0, i1, i2):
-        np.add.at(tan1, idx_arr, sdir)
-        np.add.at(tan2, idx_arr, tdir)
-
-    n_f64 = N.astype(np.float64)
-    t_ortho = tan1 - n_f64 * np.sum(n_f64 * tan1, axis=1, keepdims=True)
-    t_len = np.linalg.norm(t_ortho, axis=1, keepdims=True)
-    fallback = np.where(np.abs(n_f64[:, 1:2]) < 0.9, np.array([[0.0, 1.0, 0.0]]), np.array([[1.0, 0.0, 0.0]]))
-    fb_tan = np.cross(fallback, n_f64)
-    fb_tan /= np.maximum(np.linalg.norm(fb_tan, axis=1, keepdims=True), 1e-8)
-    t_unit = np.where(t_len > 1e-7, t_ortho / np.maximum(t_len, 1e-8), fb_tan)
-    handed = np.where(np.sum(np.cross(n_f64, t_unit) * tan2, axis=1) < 0.0, -1.0, 1.0)
-    return np.hstack([t_unit, handed[:, None]]).astype(np.float32)
 
 
 def _upgrade_glb_with_godot_pbr(
