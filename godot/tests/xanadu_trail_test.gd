@@ -9,7 +9,9 @@ extends SceneTree
 ##   - its bench is level across the tread (negative: the ground without the bench is not);
 ##   - the drawn chunk on it is height_at's ground (negative: the unbenched ground misses it);
 ##   - it is one of the drawn world's trails, so the plants and the sward keep off it and no near bush stands on it (negative:
-##     40 m off it is open ground).
+##     40 m off it is open ground);
+##   - on the bake's two trails a deck runs from bank to bank (negative: ended where the river's reach ends, as until 2026-12-26, some of them
+##     end in mid-air). Run it with --soils too: there the tread winds, and the decks lie on it.
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -140,12 +142,15 @@ func _process(_dt: float) -> bool:
 	var fl: Node = XaFlora.new()
 	fl.set("region", region)
 	fl.call("_keep_outs")
-	var smp: RefCounted = XaSampler.new(region, fl)
+	var ways: RefCounted = region.get("land_ways")
+	# (as xanadu_open.gd makes it: the ways worn into the ground, by the metre, with --soils)
+	var smp: RefCounted = XaSampler.new(region, fl, {} if ways == null else (fl.get("way_bins") as Dictionary))
 	var on_n := 0
 	var off_n := 0
 	for k in range(10, n - 10, 25):
 		var t := (P[k + 1] - P[k]).normalized()
-		if bool(smp.call("kept_out", P[k].x, P[k].y)):
+		var at: Vector2 = P[k] if ways == null else ways.call("on", P[k].x, P[k].y)      # (the tread winds)
+		if bool(smp.call("kept_out", at.x, at.y)):
 			on_n += 1
 		var q := P[k] + Vector2(-t.y, t.x) * 40.0
 		if (region.call("trail_near", q.x, q.y) as Vector2).x > 30.0 and bool(smp.call("kept_out", q.x, q.y)):
@@ -164,6 +169,94 @@ func _process(_dt: float) -> bool:
 		found and on_n >= samples - 1 and on_bush == 0)
 	ok("  negative: 40 m off it the ground is open (%d kept out)" % off_n, off_n == 0)
 	fl.free()
+	_decks(region)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
+
+
+## the bake's trails' decks (xanadu_open.gd _decks_of): each end stands on its bank
+func _decks(region: RefCounted) -> void:
+	var gap: float = scene.get_script().get_script_constant_map()["BRIDGE_GAP"]
+	# the rivers' lines, every 8 m, in 48 m bins
+	var bins := {}
+	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
+		var rp: Array = (r_v as Dictionary)["pts"]
+		for q in rp.size() - 1:
+			var a: Vector2 = region.call("sphere_to_scene", float(rp[q][0]), float(rp[q][1]))
+			var b: Vector2 = region.call("sphere_to_scene", float(rp[q + 1][0]), float(rp[q + 1][1]))
+			var m := maxi(1, int(a.distance_to(b) / 8.0))
+			for f in m + 1:
+				var at := a.lerp(b, float(f) / m)
+				var key := Vector2i(floori(at.x / 48.0), floori(at.y / 48.0))
+				if not bins.has(key):
+					bins[key] = []
+				(bins[key] as Array).append(at)
+	var near := func(x: float, z: float) -> bool:
+		var c := Vector2i(floori(x / 48.0), floori(z / 48.0))
+		for dj in range(-1, 2):
+			for di in range(-1, 2):
+				for q: Vector2 in bins.get(c + Vector2i(di, dj), []):
+					if q.distance_to(Vector2(x, z)) < 45.0:
+						return true
+		return false
+	var ways: RefCounted = region.get("land_ways")
+	var decks := 0
+	var loose := 0      # ends that hang
+	var old_loose := 0      # ... as they were
+	var high := 0.0      # how far up the boards stand
+	var old_high := 0.0
+	var baked := 0.0      # how far a deck's points would lie off the tread on the bake's own line
+	for tr_v: Variant in ((region.get("idx") as Dictionary).get("trails", []) as Array):
+		if str((tr_v as Dictionary).get("id", "")) == "xd.trail.abora":
+			continue
+		var P := PackedVector3Array()
+		var L := PackedVector2Array()
+		for p: Array in ((tr_v as Dictionary)["pts"] as Array):
+			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			L.append(s)
+			if ways != null:      # (--soils: the tread winds, and the decks with it)
+				s = ways.call("on", s.x, s.y)
+			P.append(Vector3(s.x, float(p[2]), s.y))
+		var up := PackedFloat32Array()
+		for q in P:
+			up.append(q.y - float(region.call("height_at", q.x, q.z)))
+		var D: PackedByteArray = scene.call("_decks_of", P, near)
+		var O := PackedByteArray()
+		for k in P.size() - 1:
+			O.append(1 if (up[k] > gap or up[k + 1] > gap) and bool(near.call(P[k].x, P[k].z)) else 0)
+		for which in 2:
+			var W := D if which == 0 else O
+			for k in range(1, W.size()):
+				if W[k] == W[k - 1]:
+					continue
+				var hangs := up[k] > gap
+				if which == 0:
+					decks += 1 if W[k] == 1 else 0
+					loose += 1 if hangs else 0
+				else:
+					old_loose += 1 if hangs else 0
+		for k in D.size():
+			if D[k] == 1:
+				baked = maxf(baked, L[k].distance_to(Vector2(P[k].x, P[k].z)))
+				high = maxf(high, maxf(up[k], up[k + 1]))
+			if O[k] == 1:
+				old_high = maxf(old_high, maxf(up[k], up[k + 1]))
+	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 4 and loose == 0 and high < 12.0)
+	ok("  negative: each stretch asked by itself, %d ends hang and boards stand %.0f m up" % [old_loose, old_high], old_loose > 0 and old_high > 60.0)
+	if ways == null:
+		return
+	# the boards themselves: both their edges lie half a deck's width from the middle of the tread
+	var half: float = scene.get_script().get_script_constant_map()["TRAIL_HALF"]
+	var A: Array = ((scene.find_child("TrailBridges", true, false) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
+	var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
+	var corners := 0
+	var off := 0.0
+	for i in V.size():
+		if N[i].y > 0.9:
+			corners += 1
+			var m: Vector2 = ways.call("on", V[i].x, V[i].z)
+			off = maxf(off, absf(m.distance_to(Vector2(V[i].x, V[i].z)) - half))
+	ok("the boards follow the tread: at their %d corners its middle is half their width away, within %.2f m" % [corners, off], corners > 100 and off < 0.25)
+	ok("  negative: on the bake's own line they would lie up to %.2f m beside it" % baked, baked > 0.5)

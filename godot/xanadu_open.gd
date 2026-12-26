@@ -896,6 +896,8 @@ const TRAIL_HALF := 1.4                # metres: half the trail's tread (a footp
 const TRAIL_LIFT := 0.25               # over the ground (the sampler is bicubic, the drawn triangles linear: 16 m apart)
 const BRIDGE_GAP := 1.0                # the ground this far under the profile: a bridge's span (the bake cut the river under it)
 const BRIDGE_POST := 6.0               # metres between a bridge's posts
+const BRIDGE_LONG := 120.0             # metres: a longer run that hangs is no crossing. The land was cut from under the trail when the world loads (the dam's gorge
+                                       # and later cuts: 9.5 km of the two trails, up to 224 m under their profile), and the tread keeps to the ground
 
 
 ## the drawn world's trails (index.json "trails": bake_drawn_ground.py lays the corridor's routes on its benches): a tread
@@ -923,6 +925,35 @@ func _bind_twins_ice_shader(mat: ShaderMaterial) -> void:
 	if fr.has("trap-shroud-vale"):
 		var so: Vector2 = (fr["trap-shroud-vale"]["origin"] as Vector2) + Vector2(-680.0, -1885.0)
 		mat.set_shader_parameter("twins_ice_b", Vector4(so.x, so.y, 220.0, 420.0))
+
+
+## which of the trail's stretches (P its points, its profile their heights) a deck carries: a run of it that hangs more than BRIDGE_GAP over the ground
+## and comes near a river, WHOLE, from bank to bank, and no longer than a crossing is (BRIDGE_LONG). Until 2026-12-26 each stretch was asked by itself:
+## 1.2 km of boards stood in pieces over the dam's gorge, up to 189 m up
+func _decks_of(P: PackedVector3Array, near_river: Callable) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(maxi(0, P.size() - 1))
+	var under := PackedByteArray()      # (1 where the ground lies too deep under this point)
+	under.resize(P.size())
+	for k in P.size():
+		under[k] = 1 if float(region.call("height_at", P[k].x, P[k].z)) < P[k].y - BRIDGE_GAP else 0
+	var from := -1
+	var wet := false
+	var long := 0.0
+	for k in out.size() + 1:
+		if k < out.size() and (under[k] == 1 or under[k + 1] == 1):
+			if from < 0:
+				from = k
+				wet = false
+				long = 0.0
+			wet = wet or bool(near_river.call(P[k].x, P[k].z))
+			long += Vector2(P[k + 1].x - P[k].x, P[k + 1].z - P[k].z).length()
+		elif from >= 0:
+			if wet and long <= BRIDGE_LONG:
+				for j in range(from, k):
+					out[j] = 1
+			from = -1
+	return out
 
 
 func _build_trails() -> void:
@@ -981,8 +1012,11 @@ func _build_trails() -> void:
 		for p_v: Variant in pts:
 			var p: Array = p_v
 			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			if ways != null:
+				s = ways.call("on", s.x, s.y)      # (the tread winds, and a deck beside a river's cut bank carries it on)
 			P.append(Vector3(s.x, float(p[2]), s.y))
 		n_pts += P.size()
+		var decked := _decks_of(P, near_river)
 		var since_post := BRIDGE_POST
 		var was_span := false
 		for k in range(P.size() - 1):
@@ -992,9 +1026,7 @@ func _build_trails() -> void:
 			if d.length() < 1e-3:
 				continue
 			var side := Vector3(-d.z, 0.0, d.x).normalized() * TRAIL_HALF
-			var ga: float = region.call("height_at", a.x, a.z)
-			var gb: float = region.call("height_at", b.x, b.z)
-			var span: bool = (ga < a.y - BRIDGE_GAP or gb < b.y - BRIDGE_GAP) and bool(near_river.call(a.x, a.z))
+			var span := decked[k] == 1
 			var up := Vector3(0.0, TRAIL_LIFT, 0.0)
 			if span:
 				n_span += 1 if not was_span else 0

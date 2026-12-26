@@ -3,7 +3,7 @@ extends SceneTree
 ## lamp taking the sun off its leaves), as it is, and the same leaves and wood in the kit's own shaders. Three looks: the sun behind the eye, from
 ## the side, behind the tree. A minute's work where the open world takes ten. Needs a renderer (not --headless):
 ##   godot --path godot --resolution 1500x700 --script res://tests/lplant/crown_studio.gd -- --only=hyrcanoak,ginkgo --out=<folder> [--hours=8.6,17]
-##   [--lod=1] [--dist=2.0 (tree heights)] [--print]
+##   [--lod=1] [--dist=2.0 (tree heights)] [--m=6 (metres from the bole instead, the eye looking at --at=3 m up it)] [--print]
 const LL := preload("res://krator/lplant/lplant_lib.gd")
 const SW := preload("res://krator/lplant/lplant_swap.gd")
 const XA := preload("res://krator/lplant/lplant_xanadu.gd")
@@ -99,7 +99,11 @@ func _go() -> void:
 				var way := Vector3(sin(a), 0.0, cos(a))
 				row.rotation.y = a
 				var d := maxf(H * float(_arg("--dist", "1.9")), gap * 2.1)
-				cam.look_at_from_position(way * d + Vector3(0.0, 1.8, 0.0), Vector3(0.0, H * 0.46, 0.0))
+				var aim := H * 0.46
+				if _arg("--m") != "":
+					d = float(_arg("--m"))
+					aim = float(_arg("--at", "3"))
+				cam.look_at_from_position(way * d + Vector3(0.0, 1.8, 0.0), Vector3(0.0, aim, 0.0))
 				for i in 4:
 					await process_frame
 				await RenderingServer.frame_post_draw

@@ -10,7 +10,7 @@ extends RefCounted
 ##   what is strewn     keeps off it by near(): the rocks and the crags (krator/rocks)
 ##
 ## The lines are the drawn index's `trails` (points 5 m apart) with their corners rounded, and straying a little, as feet do; not where they
-## come to a river, for there a deck spans it on the bake's own line (xanadu_open.gd _build_trails), and what lies under a deck is not trodden
+## cross a river, for a bridge is straight. The decks (xanadu_open.gd _build_trails) lie on the tread (on()), and what is under one is not trodden
 ## (bridge()). Abora's trail is added when it has been routed, and so is what a town adds to an end (add_late): the land's shape does not
 ## know those. Read by the chunks' workers: nothing is changed once the first chunk is asked for. With the biomes' soils; --old-trails: the
 ## strips, as they were. tests/xanadu_ways_test.gd
@@ -24,7 +24,9 @@ const WANDER := Vector3(3.0, 0.85, 0.26)     # metres a way strays from its line
 const BENDS := 74.0
 const BENCH := Vector3(7.0, 0.12, 0.30)      # no bends but on a bench wide enough: the ground so many metres to either hand, how much it may rise or fall
                                     # to there (metres a metre), and where they end. (On a hairpin of a steep face the tread hung on the slope beside it)
-const RIVER := Vector2(44.0, 96.0)  # nothing of WANDER so near a river's points; all of it so far off. (A deck may begin 40 m from the river)
+const CROSS := 16.0                 # metres from a river's own line: there the trail crosses it. (A trail beside one winds like any other: it was
+# held straight wherever a river ran within 44 m, and that made ruled strips of a quarter of the way to Qiblai, 2026-12-26)
+const BRIDGE := Vector2(44.0, 80.0) # nothing of WANDER so near a crossing, along the trail; all of it so far off. (A deck may begin 40 m from the river)
 const FINE := 0.12                  # metres a point may lie off the line without being kept
 const SHAPED := 1                   # a piece the land's shape knows
 const TROD := 2                     # and one that is trodden: no deck carries the trail over it
@@ -177,20 +179,38 @@ func _wander(p: PackedVector2Array, rivers: Array, k: float, room := PackedFloat
 	_stray.fractal_type = FastNoiseLite.FRACTAL_NONE
 	_stray.frequency = 1.0
 	_stray.seed = 5099
-	# the rivers near the line, by bins as wide as it takes
+	# the rivers near the line, each piece in the bins it runs through
 	var wet := {}
 	var r := Rect2(p[0], Vector2.ZERO)
 	for q in p:
 		r = r.expand(q)
-	r = r.grow(RIVER.y)
+	r = r.grow(BIN)
 	for s: Dictionary in rivers:
+		var was := Vector2.INF
 		for q: Variant in s.get("pts", []):
 			var at := Vector2(float((q as Array)[0]), float((q as Array)[1])) if q is Array else (Vector2(q.x, q.z) if q is Vector3 else q as Vector2)
-			if r.has_point(at):
-				var b := Vector2i(floori(at.x / RIVER.y), floori(at.y / RIVER.y))
-				var L: PackedVector2Array = wet.get(b, PackedVector2Array())
-				L.append(at)
-				wet[b] = L
+			if was.is_finite() and r.intersects(Rect2(was, Vector2.ZERO).expand(at)):
+				var n := ceili(was.distance_to(at) / 8.0)
+				for j in n + 1:
+					var c := was.lerp(at, float(j) / maxi(n, 1))
+					var b := Vector2i(floori(c.x / BIN), floori(c.y / BIN))
+					var L: PackedVector2Array = wet.get(b, PackedVector2Array())
+					L.append(c)
+					wet[b] = L
+			was = at
+	# the metres along the trail at which it crosses one
+	var over := PackedFloat32Array()
+	var gone := 0.0
+	for i in p.size():
+		gone += p[i].distance_to(p[i - 1]) if i > 0 else 0.0
+		var c := Vector2i(floori(p[i].x / BIN), floori(p[i].y / BIN))
+		var by := false
+		for dj in range(-1, 2):
+			for di in range(-1, 2):
+				for q: Vector2 in wet.get(c + Vector2i(di, dj), PackedVector2Array()):
+					by = by or q.distance_squared_to(p[i]) < CROSS * CROSS
+		if by:
+			over.append(gone)
 	var o := PackedVector2Array()
 	var m := 0.0
 	var all := 0.0
@@ -201,13 +221,11 @@ func _wander(p: PackedVector2Array, rivers: Array, k: float, room := PackedFloat
 		if i > 0:
 			m += p[i].distance_to(p[i - 1])
 		var d := (p[mini(i + 1, p.size() - 1)] - p[maxi(i - 1, 0)]).normalized()
-		var near_ := INF
-		var c := Vector2i(floori(p[i].x / RIVER.y), floori(p[i].y / RIVER.y))
-		for dj in range(-1, 2):
-			for di in range(-1, 2):
-				for q: Vector2 in wet.get(c + Vector2i(di, dj), PackedVector2Array()):
-					near_ = minf(near_, q.distance_to(p[i]))
-		var free := k * smoothstep(0.0, 30.0, minf(m, all - m)) * (smoothstep(RIVER.x, RIVER.y, near_) if near_ < INF else 1.0)
+		var to := INF
+		if not over.is_empty():
+			var at := over.bsearch(m)
+			to = minf(absf(over[mini(at, over.size() - 1)] - m), absf(over[maxi(at - 1, 0)] - m))
+		var free := k * smoothstep(0.0, 30.0, minf(m, all - m)) * (smoothstep(BRIDGE.x, BRIDGE.y, to) if to < INF else 1.0)
 		# (a trail on a narrow bench, k under a half, has none of the bends: Abora's)
 		var bend := smoothstep(0.5, 1.0, k) * (1.0 if room.is_empty() else lerpf(room[i / ROOM], room[mini(i / ROOM + 1, room.size() - 1)], (i % ROOM) / float(ROOM)))
 		o.append(p[i] + Vector2(-d.y, d.x) * free * 1.6 * (bend * WANDER.x * _stray.get_noise_2d(m / BENDS, 800.0 + salt)
@@ -250,7 +268,7 @@ static func _thin(p: PackedVector2Array, off: float) -> PackedVector2Array:
 	return o
 
 
-## the pieces that come within a box of the scene and are for `use`, by number
+## the pieces that come within a box of the scene and are for `use`, by number (0: every piece, under a deck too)
 func within(r: Rect2, use := SHAPED | TROD) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	if _bins.is_empty():
@@ -262,7 +280,7 @@ func within(r: Rect2, use := SHAPED | TROD) -> PackedInt32Array:
 			if L == null:
 				continue
 			for k in L as PackedInt32Array:
-				if had.has(k) or _f[k] & use == 0:
+				if had.has(k) or (use != 0 and _f[k] & use == 0):
 					continue
 				had[k] = true
 				var o := k * 4
@@ -307,6 +325,22 @@ func near(x: float, z: float, far := 16.0, use := SHAPED | TROD) -> float:
 					best = minf(v.x, best)
 					side = v.y
 	return sqrt(best) * (-1.0 if side < 0.0 else 1.0)
+
+
+## the place on the middle of the nearest way, no further than `far`; the place itself where there is none. (A deck's points: the bake's line, brought
+## onto the tread)
+func on(x: float, z: float, far := 8.0) -> Vector2:
+	var best := far * far
+	var at := Vector2(x, z)
+	for k in within(Rect2(x - far, z - far, 2.0 * far, 2.0 * far), 0):
+		var a := Vector2(_s[k * 4], _s[k * 4 + 1])
+		var e := Vector2(_s[k * 4 + 2], _s[k * 4 + 3]) - a
+		var q := a + e * clampf((Vector2(x, z) - a).dot(e) / maxf(e.length_squared(), 1.0e-6), 0.0, 1.0)
+		var d := q.distance_squared_to(Vector2(x, z))
+		if d < best:
+			best = d
+			at = q
+	return at
 
 
 # from a place to piece k: x the metres squared, y how far it lies to the piece's one side (of the two pieces that meet at a corner the one it

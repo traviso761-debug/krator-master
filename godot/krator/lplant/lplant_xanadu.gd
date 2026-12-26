@@ -10,6 +10,8 @@ extends RefCounted
 ##   weep    spread, its twigs long and bent down (frost willow, wisteria's racemes)
 ##   cone    an excurrent leader with whorls of laterals shortening up the stem, drooping (dawn redwood, Wollemi pine)
 ##   column  a cone of short, steep laterals (flame cypress)
+##   spire   whorls of flat, hanging boughs from the foot to a point (the ranges' mist spruce); pine: a clear bole and level boughs in pads;
+##           krumm: its mat at the treeline, creeping boughs longest down the wind
 ## A variant's height is drawn in the species' band (fit_h) and the bole's radius solved to its rb (r_root).
 ##
 ## NOT PORTED (they do not branch, or branch as no fork does): the palms (bottle, traveller's, silver fan, ember), the tree
@@ -40,6 +42,7 @@ const MEAN := {
 	"bark.cord.braided": Vector3(0.171, 0.146, 0.114),
 	"bark.wavy.slate": Vector3(0.231, 0.220, 0.195),
 	"bark.prismgum": Vector3(0.314, 0.214, 0.105),
+	"bark.ghostwood": Vector3(0.551, 0.493, 0.413), "bark.spruce": Vector3(0.204, 0.157, 0.124),
 	"card.sword": Vector3(0.140, 0.187, 0.120),
 	"card.prismgum": Vector3(0.061, 0.119, 0.021),
 	"card.leaf.miombo": Vector3(0.408, 0.090, 0.033),
@@ -60,7 +63,7 @@ const KBARK := {
 	"ginkgo": [0, 1.5], "cloudpine": [0, 1.5], "topiary": [0, 1.5], "whorlolive": [0, 1.7], "wisteria": [0, 1.5],
 	"hazeblossom": [0, 1.5], "frostwillow": [0, 1.6], "beardtree": [0, 1.5], "flamecypress": [0, 1.5],
 	"braidcloud": [0, 1.6], "lanterntree": [0, 1.5],
-	"agatetree": [1, 1.15], "arbutus": [1, 1.15],
+	"agatetree": [1, 1.15], "arbutus": [1, 1.15], "agatepine": [1, 1.15], "krummholz": [1, 1.15],
 	"parrotia": [2, 1.3],
 	"dawnredwood": [3, 1.2], "hyrcanoak": [3, 1.2], "wingnut": [3, 1.2], "veiloak": [3, 1.2], "wollemi": [3, 1.2],
 	"ringbeech": [5, 1.6],
@@ -68,12 +71,25 @@ const KBARK := {
 ## the species whose kit tree stays (the owner, 2026-12-16: "the old dawn redwood looks better, we'll keep that one"): a wiring
 ## of KLPLANT into the biome leaves these to the kit; the method still grows them, for the lineup's comparison
 const KEEP_KIT := ["dawnredwood"]
+## THE RANGES' CONIFERS (2026-12-26; the owner, 2026-12-25: "wanting to get every place up to the quality of the hero slice"): the stations'
+## builder (xanadu/xa_station_flora.gd) hung three to five single needle cards 2 to 3 m long on a bough, and beside the eye they were flat
+## slate and beige planks. Here they grow boughs, side boughs and twigs like the rest, by the same records. --old-conifers keeps the old ones
+const RANGES := ["agatepine", "mistspruce", "krummholz"]
 ## KLPLANT-native Xanadu species (no legacy kit mesh; registered by KLPlantSwap.register_native)
 const NATIVE_SPECIES := ["pompomspire", "prismgum", "chromaoak", "amethystgiant", "swirlpine"]
 
 
+## the leaf pictures drawn with their stems at the TOP of each cell. Read from the foot like the rest, a spray hung by its tips, its cut end out
+## in the air (the Wollemi pine, the ring beech, Oidong's bamboo and paper maple, until 2026-12-26: seen from 7 m). --old-sprays reads them so again
+const STEM_ON_TOP := ["card.spruce", "card.larch", "card.beech.southern", "card.bamboo.giant", "card.birch.silver", "card.lobelarch", "card.samara.maple"]
+
+
+static func stem_on_top(card: String) -> bool:
+	return STEM_ON_TOP.has(card) and not OS.get_cmdline_user_args().has("--old-sprays")
+
+
 static func keeps_kit(key: String) -> bool:
-	return KEEP_KIT.has(key)
+	return KEEP_KIT.has(key) or (RANGES.has(key) and OS.get_cmdline_user_args().has("--old-conifers"))
 
 
 const KBARK_N := {0: "bark.whorled", 1: "wood.petrified", 2: "bark.bark015", 3: "bark.juniper", 5: "bark.smooth"}
@@ -176,6 +192,20 @@ const SPECIES := {
 		"leaf": [0xb0bca8, 0xa0ac98, 0xc0ccb8], "bark": [0x7a6a60],
 		"card": "card.sage", "bset": "bark.smooth", "lean": [24, 44], "bole": 0.5, "forks": 2, "twigs": 3, "droop": 0.0, "lk": 1.0, "pale": true,
 		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+	# --- the ranges' conifers (RANGES): the records of xanadu/xa_station_flora.gd REC. The pine: a clear pale bole, long level boughs in its
+	# upper half, tufted at the ends. The spire: drooping tiers from near the foot, their tips lifting. The krummholz: a mat laid down the wind ---
+	"agatepine": {"name": "Agate pine", "habit": "pine", "H": [14, 26], "R": [4, 7], "rb": [0.4, 0.75],
+		"leaf": [0x2e5a52, 0x3a6a60, 0x24504a], "bark": [0xffffff, 0xf4ece4, 0xfff2ea],      # (white: the agate's own bands, untinted)
+		"card": "card.pine", "bset": "bark.marble", "btile": 2.6, "lk": 1.0, "lum": 1.25,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+	"mistspruce": {"name": "Mist spruce", "habit": "spire", "H": [16, 30], "R": [2.4, 3.8], "rb": [0.35, 0.6],
+		"leaf": [0x163a3a, 0x1c4440, 0x123234], "bark": [0x6a6470, 0x5a5662, 0x787080],
+		"card": "card.spruce", "bset": "bark.spruce", "hang": true, "lk": 1.0, "lum": 1.45,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+	"krummholz": {"name": "Agate krummholz", "habit": "krumm", "H": [1.5, 2.9], "R": [1.8, 3.2], "rb": [0.12, 0.22], "boughs": 10,
+		"leaf": [0x2e5a52, 0x3a6a60, 0x24504a], "bark": [0xffffff, 0xf4ece4, 0xfff2ea], "btile": 1.3,
+		"card": "card.pine", "bset": "bark.marble", "lk": 1.0, "lum": 1.25,
+		"leaf_roughness": 0.90, "leaf_specular": 0.16},
 	# --- 5 new KLPLANT-native Xanadu species (no legacy kit mesh; registered via KLPlantSwap.register_native) ---
 	"pompomspire": {"name": "Sunpom spire", "habit": "pompom", "H": [7.5, 13.5], "R": [2.2, 3.6], "rb": [0.22, 0.38],
 		"flare": 2.1, "bset": "bark.cord.braided", "bark": [0x9e7a56, 0x8a6848, 0xb08a64], "btile": 1.5, "bark_con": 1.40,
@@ -248,6 +278,12 @@ static func preset(key: String) -> Dictionary:
 		pr = _flame(S)
 	elif habit == "cone" or habit == "column":
 		pr = _cone(S)
+	elif habit == "spire":
+		pr = _spire(S)
+	elif habit == "pine":
+		pr = _pine(S)
+	elif habit == "krumm":
+		pr = _mat(S)
 	elif habit == "pompom":
 		pr = _pompom(S)
 	elif habit == "serpent":
@@ -308,7 +344,7 @@ static func preset(key: String) -> Dictionary:
 	# hang: every card of the species hangs and its sheet draws the frond stem-up (the kit's willow sheet), where a library
 	# sprig grows tip-up: leaf_flip_v off reads the cell from its top at the card's base (the wind still lifts a card by its
 	# tip); lum: a brightness the shader's shade takes
-	if bool(S.get("hang", false)):
+	if bool(S.get("hang", stem_on_top(str(S["card"])))):
 		sh["leaf_flip_v"] = false
 	if S.has("lum"):
 		var k := float(S["lum"])
@@ -621,6 +657,177 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"end": {
 			"T(l,o)": "F(l) L(%s)" % lf,
 			"S(l,o)": "F(l*0.5) L(%s)" % lf,
+		},
+	}
+
+
+## THE SPIRE (the mist spruce): whorls of four or five boughs from near the foot to the tip, shortening to nothing; the low ones hang and lift at
+## their ends, the high ones reach up. A bough is a feather: at every joint a spray to either hand and one hanging under it, smaller toward the
+## tree's tip, so the tiers read as tiers, and the needles as needles (laid quite flat, the low ones were blades to an eye at their own height). The tree's units are metres at its middle height
+static func _spire(S: Dictionary) -> Dictionary:
+	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var Rm := lerpf(float(S["R"][0]), float(S["R"][1]), 0.5)
+	var step := 0.82
+	var N := int(round((Hm - 2.0) / step))
+	var lf := clampf(0.3 + 0.028 * Hm, 0.32, 1.4) * float(S.get("lk", 1.0))
+	# a bough's length and its sprays' size, by how far up the crown it stands
+	var up := "(o / %s)" % _f(float(N))
+	var long := "((%s * pow(1.0 - 0.97 * %s, 0.82) + 0.10) * rr(0.80, 1.10, %%d))" % [_f(maxf(0.6, Rm - 0.45 * lf)), up]
+	var size := "(%s * (1.0 - 0.58 * %s))" % [_f(lf), up]
+	var lean := "(rr(96, 108, %%d) - 52.0 * %s)" % up
+	var ring := ""
+	for i in 5:
+		ring += "[ &(%s) S(%s, 0, %s) ] /(rr(62,82,%d)) " % [lean % (3 * i + 1), long % (3 * i + 2), size, 3 * i + 3]
+	# and sprays that hang close about the stem, so it is seen in glimpses only
+	for i in 7:
+		ring += "[ /(%s + rr(-12,12,%d)) &(rr(62,84,%d)) F(%s*rr(0.50,0.72,%d)) &(rr(50,74,%d)) L(%s) ] " % [_f(360.0 / 7.0 * i + 36.0), 40 + i, 47 + i, size, 54 + i, 61 + i, size]
+	return {
+		"axiom": "F(0.7) F(0.7) /(rr(0,360,2)) &(rr(0.5,2.5,3)) F(0.6) T(%s, 0)" % _f(step),
+		"angle": 30.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.05,
+		"r_tip": 0.010,
+		"pipe_e": 2.0,
+		"r_max": float(S["rb"][1]),
+		"max_gen": N + 6,
+		"max_modules": 60000,
+		"bark_tile": 1.8,
+		"leaf_cells": 9,
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.0,
+		"leaf_out": 0.25,
+		"leaf_fold": 0.18,
+		"leaf_sphere_n": 0.6,
+		"far_keep": 0.36,
+		"wind_power": 0.1,
+		"rules": {
+			"T(l,o)": [
+				{"if": "o < %d" % N, "then": "F(l) %s/(rr(20,50,17)) T(l, o+1)" % ring},
+				{"if": "o >= %d" % N, "then": "F(l*0.5) [ &(24) L(%s) ] [ ^(24) L(%s) ] F(l*0.5) L(%s)" % [_f(lf * 0.46), _f(lf * 0.46), _f(lf * 0.5)]},
+			],
+			"S(l,o,k)": [
+				{"if": "o < 3 and l > k * 0.62", "then": "Q(0.05) F(l*0.32) [ +(rr(38,58,21)) &(rr(4,26,26)) L(k*rr(0.72,1.0,22)) ] [ -(rr(38,58,23)) &(rr(4,26,27)) L(k*rr(0.72,1.0,24)) ] [ &(rr(28,56,25)) L(k*0.74) ] S(l*0.80, o+1, k*0.93)"},
+				{"if": "o >= 3 or l <= k * 0.62", "then": "F(l*0.4) L(k) [ +(32) &(12) L(k*0.8) ] [ -(32) &(16) L(k*0.8) ]"},
+			],
+		},
+		"end": {
+			"T(l,o)": "F(l) L(%s)" % _f(lf * 0.5),
+			"S(l,o,k)": "F(l*0.4) L(k, 2)",
+		},
+	}
+
+
+## THE PINE (the agate pine): a clear bole in the agate tree's own bands (biomes/xanadu/stations/ranges), then in the upper half whorls of long level boughs, the lowest the longest, each forking flat and
+## ending in pads of needles; two or three limbs of the lower crown reach up. The crown is broad and round-topped, with sky between its layers
+static func _pine(S: Dictionary) -> Dictionary:
+	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var Rm := lerpf(float(S["R"][0]), float(S["R"][1]), 0.5)
+	var lf := clampf(0.3 + 0.028 * Hm, 0.32, 1.4) * float(S.get("lk", 1.0))
+	var bole := Hm * 0.44
+	var step := 1.25
+	var N := int(round((Hm - bole - 0.6) / step))
+	var up := "(o / %s)" % _f(float(N))
+	var long := "(%s * (1.0 - 0.50 * pow(%s, 1.4)) * rr(0.72, 1.08, %%d))" % [_f((Rm - 0.6 * lf) / 1.30), up]
+	var lean := "(rr(74, 90, %%d) - 34.0 * %s)" % up
+	var ring := ""
+	for i in 4:
+		ring += "[ &(%s) S(%s, 0) ] /(rr(78,102,%d)) " % [lean % (3 * i + 1), long % (3 * i + 2), 3 * i + 3]
+	var LP := "L(rr(%s,%s,31), 2)" % [_f(lf * 0.85), _f(lf * 1.15)]
+	var LT := "L(rr(%s,%s,32), 3)" % [_f(lf * 0.62), _f(lf * 0.85)]
+	var pad := "$(1) %s " % LP
+	for i in 5:
+		pad += "[ +(%s) F(%s) %s ] " % [_f(72.0 * i + 14.0), _f(lf * 0.30), LP]
+	pad += "[ ^(90) F(%s) %s %s ]" % [_f(lf * 0.16), LT, LT]
+	return {
+		"axiom": "F(%s) F(%s) /(rr(0,360,2)) &(rr(1,4,3)) F(%s) T(%s, 0)" % [_f(bole * 0.36), _f(bole * 0.34), _f(bole * 0.30), _f(step)],
+		"angle": 30.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.05,
+		"r_tip": 0.014,
+		"pipe_e": 2.0,
+		"r_max": float(S["rb"][1]),
+		"max_gen": N + 6,
+		"max_modules": 60000,
+		"bark_tile": 1.8,
+		"leaf_cells": 9,
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.2,
+		"leaf_out": 0.5,
+		"leaf_fold": 0.14,
+		"leaf_sphere_n": 0.5,
+		"wind_power": 0.1,
+		"rules": {
+			"T(l,o)": [
+				{"if": "o < %d" % N, "then": "F(l) %s/(rr(20,50,17)) &(rr(0,4,18)) T(l*0.985, o+1)" % ring},
+				{"if": "o >= %d" % N, "then": "F(l*0.6) P(l)"},
+			],
+			"S(l,o)": [
+				{"if": "o < 2 and l > %s" % _f(lf * 0.7), "then": "Q(0.03) F(l*0.52) [ +(rr(28,48,21)) S(l*rr(0.50,0.66,22), o+1) ] [ -(rr(28,48,23)) S(l*rr(0.50,0.66,24), o+1) ] F(l*0.28) S(l*0.46, o+1)"},
+				{"if": "o >= 2 or l <= %s" % _f(lf * 0.7), "then": "F(l*0.5) P(l)"},
+			],
+		},
+		"end": {
+			"T(l,o)": "F(l) P(l)",
+			"S(l,o)": "F(l*0.5) P(l)",
+			"P(l)": pad,
+		},
+	}
+
+
+## THE KRUMMHOLZ (the agate pine at the treeline): knee-high boughs all round a short butt, creeping out and lifting at their ends, longest down
+## the wind and cut short on its windward side, every one a row of needle pads: a thicket a man wades, not a small tree
+static func _mat(S: Dictionary) -> Dictionary:
+	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
+	var Rm := lerpf(float(S["R"][0]), float(S["R"][1]), 0.5)
+	var n := int(S.get("boughs", 10))
+	var lf := clampf(0.20 + 0.10 * Hm, 0.30, 0.62) * float(S.get("lk", 1.0))
+	var ax := "~(0) F(0.10) "
+	for i in n:
+		# (the wind blows along the plant's own -z: no roll at all is down the wind)
+		var a := 360.0 * float(i) / float(n)
+		var lee := 0.5 + 0.5 * cos(deg_to_rad(a))
+		# (every other one lies on the ground and hides the foot: that stood out, bare and orange, under a mat that hung clear of it)
+		ax += "[ /(%s + rr(-14,14,%d)) &(rr(%s,%d)) %sS(%s * rr(0.8,1.12,%d), 0) ] " % [_f(a), 4 * i + 11, "74,90" if i % 2 == 0 else "93,99", 4 * i + 12, "" if i % 2 == 0 else "Q(0.02) ",
+			_f(Rm * lerpf(0.46, 1.0, lee) * 0.94), 4 * i + 13]
+	# (its middle, a low dome over them: as long as the mat is high, for build() draws every length to the species' height, and short ones drew the
+	# whole mat out twice as wide)
+	for i in 5:
+		ax += "[ /(%s + rr(-20,20,%d)) &(rr(42,62,%d)) S(%s * rr(0.8,1.1,%d), 0) ] " % [_f(72.0 * i + 20.0), 90 + i, 80 + i, _f(Hm * 0.78), 100 + i]
+	for i in 3:
+		ax += "[ /(%s) &(rr(8,30,%d)) S(%s, 1) ] " % [_f(120.0 * i + 50.0), 110 + i, _f(Hm * 0.86)]
+	var LP := "L(rr(%s,%s,31), 2)" % [_f(lf * 0.85), _f(lf * 1.2)]
+	var LT := "L(rr(%s,%s,32), 3)" % [_f(lf * 0.7), _f(lf * 0.95)]
+	var pad := "$(1) "
+	for i in 3:
+		pad += "[ +(%s) F(%s) %s ] " % [_f(120.0 * i + 20.0), _f(lf * 0.22), LP]
+	pad += "[ ^(90) F(%s) %s %s ]" % [_f(lf * 0.14), LT, LT]
+	return {
+		"axiom": ax,
+		"angle": 28.0,
+		"tropism": Vector3.UP,
+		"tropism_e": 0.10,
+		"r_tip": 0.008,
+		"pipe_e": 2.0,
+		"r_max": float(S["rb"][1]),
+		"max_gen": 8,
+		"max_modules": 28000,
+		"bark_tile": float(S.get("btile", 1.3)),
+		"leaf_cells": 9,
+		"leaf_aspect": 1.0,
+		"leaf_lift": 0.3,
+		"leaf_out": 0.5,
+		"leaf_fold": 0.14,
+		"leaf_sphere_n": 0.5,
+		"wind_power": 0.08,
+		"rules": {
+			"S(l,o)": [
+				{"if": "o < 2 and l > %s" % _f(lf * 0.9), "then": "F(l*0.36) P(l) [ +(rr(26,48,21)) S(l*rr(0.42,0.60,22), o+1) ] [ -(rr(26,48,23)) S(l*rr(0.42,0.60,24), o+1) ] S(l*0.64, o+1)"},
+				{"if": "o >= 2 or l <= %s" % _f(lf * 0.9), "then": "F(l*0.5) P(l) F(l*0.4) P(l)"},
+			],
+		},
+		"end": {
+			"S(l,o)": "F(l*0.5) P(l)",
+			"P(l)": pad,
 		},
 	}
 

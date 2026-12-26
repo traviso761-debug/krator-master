@@ -21,7 +21,6 @@ const float WALL_M = 27.0;                      // metres a tile of it is laid a
 
 varying vec3 v_w;
 varying vec3 v_n;
-varying vec3 v_l;
 varying flat vec3 v_rock;
 varying flat vec3 v_dust;
 varying flat vec3 v_id;          // its number, how green its place is, metres of its foot that take soil and shade
@@ -38,7 +37,6 @@ void vertex() {
 	vec3 s = vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]));      // (its three axes stand square to each other)
 	v_w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_n = normalize(m * (NORMAL / s));
-	v_l = VERTEX * sqrt(s);
 	v_r = v_w - at;
 	v_size = sqrt(s.y);
 	v_hand = sign(dot(cross(m[0], m[1]), m[2]));
@@ -153,7 +151,9 @@ void fragment() {
 	vec3 g = cross(dyw, dxw);
 	g *= sign(dot(g, n) + 1e-9);
 	g = normalize(n * 0.22 + g / max(length(g), 1e-12));
-	vec3 at = v_l + v_id.x * vec3(37.0, 11.0, 53.0);
+	// (as the world lies, like the way the face looks. The place in the piece's own frame did for it once: on a piece turned a quarter round the grain
+	// was then laid on from the end of the face, a smear from one edge to the other)
+	vec3 at = v_r + v_id.x * vec3(37.0, 11.0, 53.0);
 	vec4 sc = vec4(0.0);
 	float ls = 0.0;
 	float ao = 0.0;
@@ -183,7 +183,7 @@ void fragment() {
 		float hold = 0.5;
 		vec3 b = normalize(mix(n, g, 0.6) + dn * 1.2);
 		if (wall_at >= 0) {
-			vec4 w = cr_wall(v_r + v_id.x * vec3(37.0, 11.0, 53.0), g, WALL_M * v_size, dxw, dyw);
+			vec4 w = cr_wall(at, g, WALL_M * v_size, dxw, dyw);
 			b = normalize(mix(n, g, 0.35) + dn * 0.8 + 1.15 * w.xyz);
 			t *= w.w;
 			hold = clamp(0.5 * w.w, 0.0, 1.0);

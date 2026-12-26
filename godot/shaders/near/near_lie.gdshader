@@ -259,16 +259,17 @@ void fragment() {
 		loose = (g.s1 & 63) == 48 ? (g.share > 0.003 ? texelFetch(ng_soils, ivec2(lb, 1), 0).x : loose) : ((g.s2 & 63) == 48 ? texelFetch(ng_soils, ivec2(la, 1), 0).x : loose);
 		// (a beast's track is a line worn smooth, and half as deep: with the trail's own rubble in it, cut as deep, it was a ditch)
 		float hoof = slim == 1.0 ? 0.0 : 1.0;
-		grain *= 1.0 - 0.65 * hoof * g.trod;
+		grain *= 1.0 - 0.35 * hoof * g.trod;
 		shape *= 1.0 - mix(0.55, 0.85, hoof) * g.trod;
 		shape += clamp(dot(n.xz, across) / max(n.y, 0.3) * way, -0.16, 0.16) * (1.0 - smoothstep(1.2, 2.6, g.way)) * (1.0 - 0.45 * hoof);
 		shape += 0.15 * slim * smoothstep(0.75, 1.75, g.way) * (1.0 - smoothstep(3.2, 8.0, g.way)) - 0.045 * (1.0 - smoothstep(0.2, 1.1, g.way)) * (1.0 - 0.5 * hoof);
 		float own = 0.0;
+		shape += g.trod * 0.045 * ng_tn(X, f, 11, 7, 9, 137);      // (uneven underfoot)
 		if (slim == 1.0) {
 			own = texelFetch(ng_soils, ivec2(int(bs_t(48, g.s1 >> 6).x + 0.5), 1), 0).x;
-			// uneven underfoot, and where rain has run down it a groove that wanders from one side to the other, lost and found
+			// where rain has run down it a groove that wanders from one side to the other, lost and found
 			float run = way - 1.7 * ng_tn(X, f, 5, 2, 23, 131);
-			shape += g.trod * (0.045 * ng_tn(X, f, 11, 7, 9, 137) - 0.042 * exp(-run * run / 0.020) * smoothstep(-0.10, 0.12, ng_tn(X, f, 3, 5, 17, 139)));
+			shape -= g.trod * 0.042 * exp(-run * run / 0.020) * smoothstep(-0.10, 0.12, ng_tn(X, f, 3, 5, 17, 139));
 		}
 		stony = ng_kicked(stony, own, g.way, ng_drift(X, f));
 		shape += 0.035 * smoothstep(0.7, 1.9, stony);

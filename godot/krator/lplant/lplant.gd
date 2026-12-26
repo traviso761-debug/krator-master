@@ -668,6 +668,8 @@ func wood(T: Dictionary, R: Array, lod: Dictionary, buf: Buf) -> void:
 func leaves(T: Dictionary, seed: int, lod: Dictionary, centre: Vector3, buf: Buf) -> void:
 	var lv: Array = T["leaves"]
 	var keep := float(lod["leaf_keep"])
+	if keep < 0.3:
+		keep = float(preset.get("far_keep", keep))      # (a narrow spire of few sprays: with a sixth of them its bare stem was all one saw)
 	var grow := 1.0 / sqrt(keep)
 	var lift := float(preset.get("leaf_lift", 0.35))
 	var spread := float(preset.get("leaf_out", 0.3))

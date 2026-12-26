@@ -25,7 +25,7 @@
   {"id": "puna", "lib": "ground.puna", "tile": 2.2, "near": {"rise": 0.050, "shape": "tussocks", "m": 0.100, "wide": 0.56, "stones": 0.20, "bank": 0.07, "rills": 0.45, "heave": 0.16, "grass": {"tall_m": 0.55, "tufts": 0.70, "turf_m": 0.070, "turf": 0.35, "seed": 0.45}}},
   {"id": "tundra", "lib": "ground.tundra", "tile": 2.2, "near": {"rise": 0.040, "shape": "tussocks", "m": 0.090, "wide": 0.80, "stones": 0.24, "bank": 0.08, "rills": 0.30, "heave": 0.14, "grass": {"tall_m": 0.16, "tufts": 0.30, "turf_m": 0.050, "turf": 0.80, "seed": 0.10}}},
   {"id": "moss", "lib": "ground.moss002", "tile": 2.6, "near": {"rise": 0.015, "shape": "tussocks", "m": 0.100, "wide": 0.60, "stones": 0.04, "bank": 0.06, "rills": 0.25, "heave": 0.12}},
-  {"id": "peat", "lib": "ground.peat.hag", "tile": 1.8, "near": {"rise": 0.045, "shape": "lumps", "m": 0.110, "wide": 1.10, "stones": 0.02, "bank": 0.14, "rills": 0.40, "heave": 0.20}},
+  {"id": "peat", "hero": "fines", "tile": 2.1, "near": {"rise": 0.045, "shape": "lumps", "m": 0.070, "wide": 1.10, "stones": 0.02, "bank": -0.06, "rills": 0.40, "heave": 0.20}},
   {"id": "litter", "lib": "ground.savanna.litter", "tile": 2.0, "near": {"rise": 0.025, "shape": "lumps", "m": 0.055, "wide": 0.90, "stones": 0.06, "bank": 0.02, "rills": 0.40, "heave": 0.10, "scrub": 0.22}},
   {"id": "lichen", "lib": "ground.lichen.crust", "tile": 1.6, "near": {"rise": 0.014, "shape": "lumps", "m": 0.045, "wide": 0.70, "stones": 0.32, "bank": 0.02, "rills": 0.40, "heave": 0.08, "scrub": 0.08}},
   {"id": "fines", "lib": "ground.fellfield.fines", "tile": 2.1, "near": {"rise": 0.018, "shape": "lumps", "m": 0.060, "wide": 0.80, "stones": 0.80, "bank": 0.00, "rills": 1.00, "heave": 0.10, "scrub": 0.14}},

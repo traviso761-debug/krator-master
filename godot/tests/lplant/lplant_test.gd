@@ -1238,9 +1238,13 @@ func _process(_dt: float) -> bool:
 	var mean_tbl: Dictionary = oidong_mod.get("MEAN")
 	var krumm_hits: Array = []
 	var top_stem_bad: Array = []
-	var top_cards := ["card.spruce", "card.larch", "card.wineweed"]
-	for pfx_c: String in KLPresets.SURVEY_SCRIPTS.keys():
-		var scr_c := load(str(KLPresets.SURVEY_SCRIPTS[pfx_c])) as Script
+	var xa_mod: Script = load("res://krator/lplant/lplant_xanadu.gd")
+	var top_cards: Array = ["card.wineweed"] + (xa_mod.get("STEM_ON_TOP") as Array)
+	var leaf_scripts: Dictionary = KLPresets.SURVEY_SCRIPTS.duplicate()
+	leaf_scripts["xa."] = "res://krator/lplant/lplant_xanadu.gd"
+	leaf_scripts["oi."] = "res://krator/lplant/lplant_oidong.gd"
+	for pfx_c: String in leaf_scripts.keys():
+		var scr_c := load(str(leaf_scripts[pfx_c])) as Script
 		for sk_c: Variant in (scr_c.call("keys") as Array):
 			var pnm_c := pfx_c + str(sk_c)
 			var pr_c := KLPresets.by_name(pnm_c)
@@ -1268,6 +1272,24 @@ func _process(_dt: float) -> bool:
 	ok("Custom foliage cards parity, zero card.krummholz conifers, and top-stem orientation",
 		krumm_hits.is_empty() and top_stem_bad.is_empty() and custom_bad.is_empty(),
 		"krumm=%s top_bad=%s custom_bad=%s" % [str(krumm_hits), str(top_stem_bad), str(custom_bad)])
+
+	# THE RANGES' CONIFERS (2026-12-26): the spire tapers to a point with boughs from near its foot, the pine's crown is its upper half, the
+	# treeline's mat is wider than tall and reaches further down the wind; and each is sprays of a man's arm at most, not planks
+	var con := {}
+	for ck: String in ["mistspruce", "agatepine", "krummholz"]:
+		var cb := KLPlant.new(KLPresets.by_name("xa." + ck)).build(KLPlantLib.variant_seed(7, "xa." + ck, 0))
+		con[ck] = _crown_of((cb["meshes"] as Array)[0] as ArrayMesh)
+	var c_sp: Dictionary = con["mistspruce"]
+	var c_pi: Dictionary = con["agatepine"]
+	var c_kr: Dictionary = con["krummholz"]
+	ok("the mist spruce tapers from near its foot to a point",
+		float(c_sp["low"]) < 0.16 and float(c_sp["r"][8]) < 0.45 * float(c_sp["r"][2]) and float(c_sp["r"][5]) < 0.85 * float(c_sp["r"][2]) and float(c_sp["r"][2]) < 0.24 * float(c_sp["h"]), str(c_sp))
+	ok("the agate pine is bare below and broad above", float(c_pi["low"]) > 0.33 and float(c_pi["r"][5]) > 0.16 * float(c_pi["h"]) and float(c_pi["r"][8]) > 0.3 * float(c_pi["r"][5]), str(c_pi))
+	ok("the krummholz is a mat, longest down the wind", float(c_kr["wide"]) > 1.5 * float(c_kr["h"]) and float(c_kr["low"]) < 0.25 and float(c_kr["lee"]) > 1.25 * float(c_kr["luff"]), str(c_kr))
+	ok("no spray of theirs is longer than 1.4 m", maxf(maxf(float(c_sp["card"]), float(c_pi["card"])), float(c_kr["card"])) < 1.4,
+		"%.2f %.2f %.2f" % [float(c_sp["card"]), float(c_pi["card"]), float(c_kr["card"])])
+	ok("--old-conifers gives them back to the kit, and only them", ["mistspruce", "agatepine", "krummholz"].all(func(k: String) -> bool: return (xa_mod.get("RANGES") as Array).has(k)) \
+		and (xa_mod.get("RANGES") as Array).size() == 3 and not bool(xa_mod.call("keeps_kit", "mistspruce")))
 
 	# -------------------------------------------------------------------------
 	# WAVE-4 INVARIANT CHECKS: bi ESE shear, mc browse_y, av snag & aerial roots, tr horizontal tufts, gs +1 chirality, mc extra surface
@@ -1397,3 +1419,39 @@ func _shaders_of(w: Node3D) -> Array:
 	var names := out.keys()
 	names.sort()
 	return names
+
+
+## a crown as numbers, off a mesh's leaf cards (their COLOR.r is 0, a wood's vertex is (1, 0, 0)): its height, the lowest leaf as a share of it, its reach
+## in ten bands of height, its width, its reach down the wind (-z) and into it, and its longest card
+static func _crown_of(m: ArrayMesh) -> Dictionary:
+	var h := m.get_aabb().end.y
+	var r := PackedFloat32Array()
+	r.resize(10)
+	var out := {"h": h, "low": 1.0, "r": r, "wide": 0.0, "lee": 0.0, "luff": 0.0, "card": 0.0}
+	for si in m.get_surface_count():
+		var a := m.surface_get_arrays(si)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var reach: Array[PackedFloat32Array] = []
+		for i in 10:
+			reach.append(PackedFloat32Array())
+		for i in v.size():
+			if c[i].r > 0.5:
+				continue
+			out["low"] = minf(out["low"], v[i].y / h)
+			reach[clampi(int(v[i].y / h * 10.0), 0, 9)].append(Vector2(v[i].x, v[i].z).length())
+			out["wide"] = maxf(out["wide"], 2.0 * Vector2(v[i].x, v[i].z).length())
+			out["lee"] = maxf(out["lee"], -v[i].z)
+			out["luff"] = maxf(out["luff"], v[i].z)
+		for i in range(0, ix.size(), 3):
+			if c[ix[i]].r < 0.5:
+				for k in 3:
+					out["card"] = maxf(out["card"], v[ix[i + k]].distance_to(v[ix[i + (k + 1) % 3]]))
+		for i in 10:      # (nine tenths of a band's leaves stand within it)
+			var q := reach[i]
+			if not q.is_empty():
+				q.sort()
+				r[i] = q[int(0.9 * (q.size() - 1))]
+	out["r"] = r
+	return out

@@ -159,7 +159,7 @@ const MEAN := {
 	"biomes/nhighlands/tex/drape.albedo.webp": Vector3(0.356, 0.356, 0.356),
 }
 
-## Foliage sheets whose stem sits at the top of each atlas cell (leaf_flip_v = false)
+## Foliage sheets whose stem sits at the top of each atlas cell (leaf_flip_v = false); KLX.STEM_ON_TOP has the library's others
 const TOP_STEM_CARDS := [
 	"card.spruce",
 	"card.larch",
@@ -574,7 +574,7 @@ static func build_from_record(S: Dictionary, pname: String, sp_key: String) -> D
 		sh["leaf_tint"] = Color(lk_l, lk_l, lk_l)
 	else:
 		sh["leaf_tint"] = _tint(str(S["card"]), S["leaf"], 0.10, 3.6)
-	var is_hang: bool = bool(S["hang"]) if S.has("hang") else TOP_STEM_CARDS.has(str(S["card"]))
+	var is_hang: bool = bool(S["hang"]) if S.has("hang") else (TOP_STEM_CARDS.has(str(S["card"])) or KLX.stem_on_top(str(S["card"])))
 	if is_hang:
 		sh["leaf_flip_v"] = false
 	if int(S.get("leaf_uv_mode", 0)) > 0:

@@ -317,7 +317,8 @@ flat sheet with stones painted on it. Within 58 m of the eye it now has a shape 
   heave and lumps on the rest. On a slope the rain has cut rills.
 - **It shades itself.** Two maps go with the walker, 32 m at 3 cm and 128 m at 12 cm. Each tile of them is worked out once, as one comes upon
   it: the relief, how stony it is, how much grass; then how much of the sun and the sky each spot sees past the lumps, stones and tussocks round it.
-- **Loose stones** in four sizes, from the hero slice's scans, lie where the soil is stony, in drifts, half sunk, in the biome's own rock.
+- **Loose stones** in four sizes, from the hero slice's scans, lie where the soil is stony, in drifts, half sunk, in the biome's own rock. Within 14 m they wear its two rocks' own
+  pictures, pores, veins and small joints (`--smooth-stones`): without them they were pebbles of clay.
 - **Grass:** tussocks and short growth where the rules paint grass, and in dry country single tussocks of bunchgrass. The short growth shades the soil it
   stands on, and a blade lets through nearly the light it gives back: seen against the sun a meadow had been dark hairs on a pale floor.
 - **Hollows:** how much of one the turf takes is the biome's own (`"grass"` in its `hollow`). A pan and a bog are bare, a still mountain meadow is greenest there.
@@ -390,9 +391,17 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
 - **The tread is a scanned trail** (2026-12-26): the hero slice's own path (Poly Haven's `rocky_trail`, CC0) is the last soil of the table, `trail`, and nineteen biomes lay it
   bare, in their own colours; Twins, Rift, Firebliss, Godthrone and the maars' floors keep their ash. Stones are trodden into it, and more of those along it are of the beds' colours and
   fewer of the scree's. Up to four crags stand by it in a stretch, and then none for a while.
-- **A beast's track is worn smooth** and half as deep as a trail: with a trail's rubble in it, it was a dark ditch.
+- **A beast's track is worn smooth** and half as deep as a trail: with a trail's rubble in it, it was a dark ditch. It is 38 cm wide by and large, and ragged for its width: here the turf
+  closes over it, there they have stepped off it (`BS_HOOF`). With a trail's own fray in small it was a runner of carpet, one width from end to end.
 - **A trail winds** (2026-12-26): in 60 m it leaves the straight by 2.7 and 1.7 m on the two long ones, where the bake's lines did so by 0.7 and 0.4 and a path was a ruled
-  strip past the first steps. Only where its bench is wide and level enough (`BENCH`), and not within some 44 m of a river, so each deck still meets the tread (0.3 m off at most).
+  strip past the first steps. Only where its bench is wide and level enough (`BENCH`), and not where it crosses a river (`CROSS`: 16 m from the river's own line; it runs straight for
+  44 m to either side and winds in full from 80 m on). Beside a river it winds as elsewhere. (It was held straight wherever one ran within 44 m: three kilometres of the two trails for that reason alone.)
+- **A bridge is a crossing, and runs from bank to bank** (`xanadu_open.gd` `_decks_of`): a stretch of up to 120 m that hangs over its ground and comes near a river gets its deck
+  whole: seven on the two long trails, none more than 6.6 m up. Asked of each few metres by itself, eight ends stood in mid-air, and boards hung in pieces up to 189 m over the dam's
+  gorge. The decks lie on the tread, wherever it winds.
+- **Not done: the ledge the loading world takes away.** The two long trails were laid and benched on the baked land, and what cuts the land when the world loads leaves them hanging:
+  Erehwon to Theodiga over 1 m for 3.9 km (up to 224 m, at 5.6 to 6.5 km; up to 113 m, at 7.3 to 8.8 km), Theodiga to Qiblai for 5.6 km (up to 198 m in the dam's gorge, at 10.9 to
+  13.6 km). There the way lies on whatever side of the cut it falls on, with no ledge of its own. They want a new line or a bench of their own in `height_at` and in the chunks alike.
 - **The grass closes in from both sides**, and trees, bushes, flowers, field stones and crags stand off the tread.
 - **Beasts' tracks**, narrow and winding, cross the grass on slopes.
 
@@ -432,7 +441,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many. The scans were taken from in front; the two thirds of a
   piece they do not show are made by `godot/tools/hero_ground/bake_crags.py`: a rounded back, split by joints, behind a broken edge (`crags.bin`; with
   `--old-crag-backs` the slice's own pieces, which are open behind and from above had a crown of crumpled paper). It wears the wall of scans of T5b, and the
-  scan's picture goes over into that along the edge. Close by, all of it has the grain of the soils' granite. Each scan is seated by its lowest points, by the
+  scan's picture goes over into that along the edge. Close by, all of it has the grain of the soils' granite, laid on from the sides as the world has them (laid on from the
+  piece's own, it was a smear from edge to edge on every one turned a quarter round). Each scan is seated by its lowest points, by the
   lower edge of its front and by that edge's two corners, so none stands open at its foot, and one of which too little would show is left out.
 - **Lone blocks** (2026-12-26, the same file and switch): scanned stones 0.7 to 3 m across, half sunk in the turf, a few near each other and then none. (The scans of small
   stones are drawn no wider than 1.9 m, and have the granite's joints: larger and smooth, one was a sawn log.) The sward's own boulders,
@@ -455,9 +465,11 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **The low plants** (2026-12-26, `godot/xanadu/xa_undergrowth.gd`; `--old-clusters`): what stands in every 5 m cell to 190 m. They came as the web pages drew them:
   ferns, moss and cobra lilies on flat mats that had gone black, rock rose and lavender as smooth domes, the garrigue's stones as striped discs, box as clipped balls. Opal Valley's were worse
   off: a stalk, its cup and its flower are three items there, set on one another and coloured by the page as it plants them, and here each was strewn by itself, and white.
-  Thirty-five kinds are grown again in the same places and sizes, out of the library's own cards (`godot/tools/bake_undergrowth_leaves.py` cuts 72 pieces of 30 cards into one
-  picture): fronds that arch from a crown, tussocks, mounds of sprigs, pitchers in sedge, whole chalices and bells. A cluster is one mesh and one material where it was three to
-  five, and past 85 m a third of the corners. **They stand on the slope:** a cluster is two to ten metres wide and was set level, so on a hillside half of it hung in the air, up to 2.9 m;
+  Fifty-two kinds are grown again in the same places and sizes, out of the library's own cards and skins (`godot/tools/bake_undergrowth_leaves.py` cuts 104 pieces into one
+  picture): fronds that arch from a crown, tussocks, mounds of sprigs, pitchers in sedge, whole chalices and bells. What has a body has a round one (`Sheet.turned`): the
+  garden's chalices were six-sided tubes, and are fluted trumpets with a ruffled lip; so are the jewel bells, the shade caps and the nacre lilies' cups. Snow lotuses, blue poppies and
+  the cushions of the high ground have the leaves and heads their namesakes have. Their colours are the owner's. A cluster is one mesh and one material where it was three to
+  five, and past 85 m a third of the corners. Five are left as they were: the three lotuses on the water, the mossed boulder (not laid beside the crags) and the ice. **They stand on the slope:** a cluster is two to ten metres wide and was set level, so on a hillside half of it hung in the air, up to 2.9 m;
   each is leaned with the ground under its four sides now, its feet on the slope and its stems upright (`_lay`), as are the other kinds. The meadow's own stick flowers and
   shards of litter go where the ground underfoot brings real ones.
 - **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
@@ -465,8 +477,13 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   was mint green, then lime, behind a dark meadow. Where the grass is straw the leaves go to olive, no lighter than turf (`krator/biome_lie.gd leafy`), not to gold.
   Purple, orange and white crowns keep their hue; no crown, of whatever colour, gives back more than four tenths of the light that falls on it, counted over the leaves
   about a place and not leaf by leaf, so a white one keeps its lights and darks (they burnt out to one flat shape, and the grade darkened the land for them). The far
-  cards take the rule from the same leaves as the tree they stand for (27 kinds compared at 330 m). In its own shade a crown keeps some of the sun; under a
-  mountain's shadow it keeps none, near or far (`lib/crown_light.gdshaderinc`): woods stood sunlit on the dark floor of a valley.
+  cards take the rule from the same leaves as the tree they stand for (30 kinds compared at 330 m; the dwarf pine alone is out, by 1.27 where 1.18 is the limit). In its own shade a crown keeps some
+  of the sun; under a mountain's shadow it keeps none, near or far (`lib/crown_light.gdshaderinc`): woods stood sunlit on the dark floor of a valley. The sun's shadow maps end at 320 m, and past them
+  a stem stood sunlit in the middle of its crown: there the crown itself shades its wood (`crown_inside`).
+- **The high ground's conifers** (2026-12-26, `godot/krator/lplant/lplant_xanadu.gd` `RANGES`; `--old-conifers`): the agate pine, the mist spruce and the dwarf pine of the treeline hung
+  three to five needle cards two and three metres long on each bough, and near ones were grey planks. They are grown now like the other twenty-seven trees. **And seven pictures of leaves
+  have the stem at the top of the cell** (`STEM_ON_TOP`; `--old-sprays`): laid on as the rest, a spray hung by its tips with its cut end in the air. The Wollemi pine, the ring beech and
+  Oidong's bamboo and maple had it too.
 - **The far trees' leaves** (`godot/krator/kimpostor.gd` `leaf_grain`; `--no-card-grain`): a far tree is a picture 48 pixels across, and a tall one just past the 320 m covers a
   hundred and more of the screen's. One small picture of clumps of leaves, shared by all, breaks its outline and gives it lights and darks. 0.6 % more for a card's shader,
   and nothing to bake again.

@@ -647,8 +647,9 @@ func _make_stones() -> void:
 	var m := ShaderMaterial.new()
 	m.shader = STONE
 	var g: ShaderMaterial = region.get("mat_ground")
-	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs"]:
+	for k: String in ["bs_map_id", "bs_rules", "bs_box", "bs_pairs", "bs_c", "bs_n"]:
 		m.set_shader_parameter(k, g.get_shader_parameter(k))
+	m.set_shader_parameter("grain", 0.0 if OS.get_cmdline_user_args().has("--smooth-stones") else 1.0)
 	m.set_shader_parameter("scan_c", ImageTexture.create_from_image(c))
 	m.set_shader_parameter("scan_n", ImageTexture.create_from_image(n))
 	_mats.append(m)

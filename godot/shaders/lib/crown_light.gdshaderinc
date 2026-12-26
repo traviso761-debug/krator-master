@@ -66,6 +66,17 @@ float crown_through(vec3 c, vec3 l) {
 	return exp(-crown_thick * (sqrt(b * b + a * k) - b) / a);
 }
 
+// ... and to the wood in it. The cast shadows end at 320 m, and past them a stem stood sunlit at the heart of its own dark crown (a spruce's was one
+// light line up the middle of it, 2026-12-26). A bole that stands clear of the crown, or whose way to the light misses it, has all of the light
+float crown_inside(vec3 c, vec3 l) {
+	vec3 d = l * distance_from_center_factor_scale;
+	float a = max(dot(d, d), 1e-4);
+	float b = dot(c, d);
+	float k = 1.0 - dot(c, c);
+	float q = sqrt(max(b * b + a * k, 0.0));
+	return max(exp(-crown_thick * (k > 0.0 ? q - b : (b < 0.0 ? 2.0 * q : 0.0)) / a), 0.15);
+}
+
 // the share of the sky's light that reaches a leaf
 float crown_sky(float heart) {
 	return clamp(ambient_k * mix(1.30, 0.50, heart), 0.0, 1.0);

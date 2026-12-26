@@ -91,17 +91,17 @@
   },
   {
    "id": "peat",
-   "lib": "ground.peat.hag",
-   "tile": 1.8,
+   "lib": "data/hero/ground: tex/fines (Poly Haven, CC0)",
+   "tile": 2.1,
    "rock": false,
    "hue": [
-    1.708,
-    0.827,
-    0.627
+    1.209,
+    0.975,
+    0.636
    ],
-   "rough": 0.739,
+   "rough": 0.976,
    "tone": 0.42,
-   "relief": "depth model"
+   "relief": "scan"
   },
   {
    "id": "litter",

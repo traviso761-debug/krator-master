@@ -128,6 +128,21 @@ func _lines() -> void:
 				break
 	ok("a way strays from its trail's line as feet do, and not by a river", most > 1.5 and most < 5.5 and by < 0.06, "%.2f m at most, %.2f by the river" % [most, by])
 	ok("and it winds: somewhere in 60 m it leaves the straight by its own width", bends > 1.1, "%.2f m" % bends)
+	# beside a river it winds as it would without one (until 2026-12-26 it was held straight wherever a river ran within 44 m)
+	var free_: RefCounted = LandWays.new()
+	free_.call("add", straight)
+	var beside: RefCounted = LandWays.new()
+	beside.call("add", straight, [{"pts": [[-100.0, 30.0, 0.0], [1100.0, 30.0, 0.0]]}])
+	var crossed: PackedVector2Array = (s.get("lines") as Array)[0]
+	ok("a trail beside a river winds as it would without one", (beside.get("lines") as Array)[0] == (free_.get("lines") as Array)[0] and (free_.get("lines") as Array)[0] != crossed)
+	# a deck's points come onto the tread
+	var off_ := 0.0
+	var moved := 0.0
+	for i in range(4, 190, 7):
+		var q: Vector2 = beside.call("on", straight[i].x, straight[i].y)
+		off_ = maxf(off_, absf(float(beside.call("near", q.x, q.y))))
+		moved = maxf(moved, q.distance_to(straight[i]))
+	ok("a deck's points come onto the tread, and a place far from any way stays", off_ < 0.002 and moved > 1.0 and beside.call("on", 500.0, 40.0) == Vector2(500.0, 40.0), "%.4f m off it, moved by %.2f at most" % [off_, moved])
 	var narrow: RefCounted = LandWays.new()
 	narrow.call("add", straight, [], 0.4)
 	most = 0.0

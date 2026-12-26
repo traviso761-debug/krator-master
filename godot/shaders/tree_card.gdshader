@@ -213,7 +213,7 @@ void light() {
 	float att = LIGHT_IS_DIRECTIONAL ? ATTENUATION : 1.0;
 	float open = LIGHT_IS_DIRECTIONAL ? k_sun_shade : ATTENUATION;
 	vec3 to_light = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;
-	vec3 d = mix(crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, crown_heart(v_crown), ROUGHNESS, soft_wood),
+	vec3 d = mix(crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, crown_heart(v_crown), ROUGHNESS, soft_wood) * crown_inside(v_crown, to_light),
 		crown_leaf(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, crown_through(v_crown, to_light), ALBEDO, 0.90, soft_leaf), v_leaf);
 	DIFFUSE_LIGHT += mix(d, crown_snow(dot(NORMAL, LIGHT), LIGHT_COLOR, att, open), v_snow);
 	SPECULAR_LIGHT += crown_shine(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att * open, ROUGHNESS, v_spec);

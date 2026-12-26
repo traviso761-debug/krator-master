@@ -646,10 +646,12 @@ vec2 bs_snow(vec3 ps, vec3 nrm, float up, float lay, float far, float line, floa
 // THE WAYS (krator/land_ways.gd): where feet have worn the turf off. way: 1000 and the metres to the middle of a trail, + on its one hand and - on the
 // other, as the land's vertices know them (UV2.y); 0: none comes near this piece of land. fray: how the soils' edges fray at this place. Half
 // a way is BS_WAY metres; its edge is as soft as BS_WORN near the eye, and from afar as a pixel, so it thins out there and does not break up.
-// 3000 and the metres: a track that beasts have worn (lib/near_ground ng_track), BS_TRACK of that wide
+// 3000 and the metres: a track that beasts have worn (lib/near_ground ng_track), BS_TRACK of that wide and for its width BS_HOOF times as ragged: the turf
+// closes over it here and there, and they step off it. (With a trail's own fray in small it was a runner of carpet, one width from end to end)
 const float BS_WAY = 1.12;
 const float BS_WORN = 0.85;
-const float BS_TRACK = 0.21;
+const float BS_TRACK = 0.17;
+const float BS_HOOF = 2.4;
 float bs_trod(float way, float fray, vec3 dx, vec3 dy) {
 	if (way < 1.0) {
 		return 0.0;
@@ -666,7 +668,7 @@ float bs_trod(float way, float fray, vec3 dx, vec3 dy) {
 	}
 	soft = max(soft, g.x + g.y);
 #endif
-	float a = abs(way - (slim < 1.0 ? 3000.0 : 1000.0)) + fray * slim;
+	float a = abs(way - (slim < 1.0 ? 3000.0 : 1000.0)) + fray * (slim < 1.0 ? BS_TRACK * BS_HOOF : 1.0);
 	slim *= BS_WAY;
 	return clamp((slim - a) / soft + 0.5, 0.0, 1.0) - clamp((-slim - a) / soft + 0.5, 0.0, 1.0);
 }
@@ -1076,7 +1078,7 @@ BsGround bs_ground(vec3 pw, vec3 ps, vec3 dx, vec3 dy, vec3 nrm, float up, float
 	o.over = lie_over;
 	o.h = a.h;
 	o.trod = trod;
-	o.way = way < 1.0 ? 99.0 : (way > 2000.0 ? abs(way - 3000.0) / BS_TRACK : abs(way - 1000.0)) + fray + 0.5 * n16;
+	o.way = way < 1.0 ? 99.0 : (way > 2000.0 ? abs(way - 3000.0) / BS_TRACK : abs(way - 1000.0)) + (way > 2000.0 ? BS_HOOF : 1.0) * (fray + 0.5 * n16);
 #endif
 #ifdef BIOME_SOILS_MAPS
 	o.dbg = bs_debug == 2 ? slot_dbg : (bs_debug == 3 ? vec3(0.5 + 0.5 * dish) : mix(bs_t(2, ra).rgb + bs_t(1, ra).rgb, bs_t(2, rb).rgb + bs_t(1, rb).rgb, kb));

@@ -308,10 +308,11 @@ void light() {
 		float att = LIGHT_IS_DIRECTIONAL ? ATTENUATION : 1.0;
 		float open = LIGHT_IS_DIRECTIONAL ? k_sun_shade : ATTENUATION;
 		vec3 d;
+		vec3 to_light = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;
 		if (is_wood(vertex_color)) {
-			d = crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, distance_factor, ROUGHNESS, 0.0);
+			d = crown_wood(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, distance_factor, ROUGHNESS, 0.0)
+				* mix(1.0, crown_inside(v_crown, to_light), smoothstep(256.0, 320.0, 1.0 / FRAGCOORD.w));      // (where the cast shadows end)
 		} else {
-			vec3 to_light = (INV_VIEW_MATRIX * vec4(LIGHT, 0.0)).xyz;
 			d = crown_leaf(NORMAL, VIEW, LIGHT, LIGHT_COLOR, att, open, crown_through(v_crown, to_light), ALBEDO, vertex_color.g, 0.0);
 		}
 		DIFFUSE_LIGHT += v_fk > 0.0 ? mix(d, crown_snow(light_dot, LIGHT_COLOR, att, open), v_fk) : d;

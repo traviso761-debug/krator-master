@@ -155,6 +155,17 @@ sprigs. That sheet draws its frond stem-up, so the species sets `hang` (the mate
 lifts a card by its tip), and `lum` lifts its tint toward the kit's white. Twig orders cut to one, so about a hundred
 ribbons hang under a few hundred crown fronds: 6.5k to 14k triangles at LOD0 (by variant), where the curtains of small cards cost 72k.
 
+**Which end of a leaf's picture its stem is at** (2026-12-26): most library cards have it at the bottom of each cell, and a card is hung by
+its bottom. Seven have it at the top (`STEM_ON_TOP` in `lplant_xanadu.gd`: spruce, larch, southern beech, giant bamboo, silver birch,
+the lobelia larch, the samara maple). A species that wears one gets `leaf_flip_v` off by itself, in every region (`lplant_oidong.gd` asks the
+same list; a species' own `hang` still decides). Before that their sprays hung by the tips, the cut end in the air. Look at a new card before
+it is used; `--old-sprays` reads them all as before.
+
+**The ranges' three conifers** (2026-12-26): `agatepine` (habit `pine`: whorls of long boughs that turn up at the ends, bare below), `mistspruce`
+(`spire`: a narrow cone of boughs that hang and lift again, their side sprays rolled so none lies flat as a blade) and `krummholz` (`krumm`: a mat low to the ground, its longest
+boughs away from the wind, three short leaders in the middle). The kit's builder (`godot/xanadu/xa_station_flora.gd`) hangs three to five
+cards two to three metres long on a bough; `--old-conifers` keeps it. They need no new library: `KLPlantSwap` runs after its cache at every start.
+
 The kit's barks and fuller crowns (fourth pass): every species the kit dresses with one of its own barks takes the same map
 (`KBARK` in `lplant_xanadu.gd`, after `xa_flora.gd`'s look pass: bark0 the whorl stripes, bark1 the agate, bark2 mottled,
 bark3 rufous fibre, bark5 smooth; `biomes/xanadu/tex/bark*.albedo.webp`, LFS), with the library set the kit takes for its
