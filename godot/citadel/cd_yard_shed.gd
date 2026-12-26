@@ -100,6 +100,36 @@ static func basket(k: Cd, what: String, r := 0.25) -> String:
 	return nm
 
 
+## squashes, as they come in from the terraces: flat, ribbed, no two of a size, each with its stump; a heap of n on the floor, about `wide` across
+static func gourds(k: Cd, key: String, n := 7, wide := 0.8) -> String:
+	var nm := "gourds_%s_%d_%d" % [key.replace(".", "_").replace("#", ""), n, int(wide * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(nm)
+	for i in n:
+		var r := rng.randf_range(0.13, 0.20)
+		var a := TAU * i * 0.382 + 0.4
+		var low := i < int(n * 0.72)
+		var d := (0.25 + 0.75 * sqrt((i + 0.5) / (n * 0.72))) * (wide * 0.5 - 0.16) if low else 0.10
+		var y := r * 0.66 if low else 0.30 + r * 0.60
+		p.push(Transform3D(Basis(Vector3(cos(a), 0, sin(a)), rng.randf_range(-0.30, 0.30)) * Basis(Vector3.UP, rng.randf() * TAU), Vector3(cos(a) * d, y, sin(a) * d)))
+		var rows: Array = []
+		for v in 10:
+			var t := lerpf(-PI * 0.5, PI * 0.5, v / 9.0)
+			var row := PackedVector3Array()
+			for u in 41:
+				var b := TAU * u / 40.0
+				var q := r * (1.0 - 0.11 * pow(absf(sin(b * 5.0)), 0.5) * cos(t)) * cos(t)
+				row.append(Vector3(cos(b) * q, r * 0.70 * sin(t) - r * 0.20 * exp(-pow(cos(t) / 0.34, 2.0)) * signf(t), sin(b) * q))
+			rows.append(row)
+		p.sheet(key, rows, false, -1.0)
+		p.tube("reedm", PackedVector3Array([Vector3(0, r * 0.44, 0), Vector3(0.006, r * 0.66, 0.004), Vector3(0.022, r * 0.82, 0.010)]), [0.020, 0.013, 0.017], 7, true)
+		p.pop()
+	return nm
+
+
 static func bucket(k: Cd, key: String) -> String:
 	var nm := "bucket_" + key
 	if k.has_part(nm):

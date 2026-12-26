@@ -340,6 +340,35 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 - **The guard, the armoury and the glyptodont stable**: twenty-four men polish the helmets every morning, five apiece; the muskets are the ones that are used *(p)*.
 - **The yard** and its Gate of Loads: nobody may be asked their business until they have put down what they are carrying *(p)*. The Treasury allowed it one colour, and the dyers have so far found fifty-seven of it *(p)*.
 
+### The colours, place by place (2026-12-26, second pass; *proposed*)
+
+Each place has one bold colour that belongs to it, and its neighbour another. All of it is lime, glaze, silk, wood, stone or petals.
+
+| Place | Its colour, and why it is there |
+|---|---|
+| Hall of the Decree | The vault is painted with one day: rose, gold, a white noon, turquoise, lapis, night. The ground of the carved plaster under it is in the hour that stands over it |
+| Its gallery | Peacock lime, a red runner |
+| The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them |
+| The Library | Oxblood walls, painted cedar, books in dyed leather, lamps of coloured glass |
+| The Wheel House | Eight rooms in the colours of eight Orders, all of them mirrored in the black pool in the middle |
+| The Sultan's bath | Teal, patterned tile, star lamps |
+| The Bathhouse | A room, a colour: honey (undressing, under a sky of linen dipped in indigo, a line darker than the last), bottle glass in green lime (hot), carmine (the Jar), lapis (cold), jade (tea) |
+| The Household | The consorts: a red that is nearly black, and a pale turquoise; the princes: blue lime |
+| The Chancellery | The hall of ribbons; the map room, painted by the height of the land |
+| The Treasury | Its accounts, painted on the wall in coloured bands, a band a year |
+| The Vizier | Blue in two rooms, saffron in one; everywhere else no colour and no gold |
+| The servants' hall | Every trade limes its own pillar. The same colour is what the trade wears |
+| The kitchens | Five fires, each in the tiles that were left over somewhere upstairs |
+| The palace, outside | Madder hall, white wings, two amber blocks, and a blue rear over the Upper Garden |
+| The quarters | Household rose, Embassy yellow, Guard brown-red, Bath turquoise, Treasury green, Chancellery cinnabar, Vizier cobalt under white |
+| The Upper Garden | Round the foot of each of the sixteen cypresses, the flower that Sultan was fond of; yellow pots along the water |
+| The Street | Each of its eight counters in its own lime; apricot orchard walls; a meadow under the orange trees |
+| The Bowl | Terraces sown in drifts; walks of beaten brick |
+| The town below | Wards that lean to a colour each, tiled domes, painted friezes, washing, awnings |
+
+What is worn: the trades in dyed wool, a trade a colour; the court in ikat, watered stripes and brocade (`tools/make_silk.py` draws the first two thread by thread, and
+the same silks lie on the beds and benches). The Dome and its people stay black and white.
+
 ## 8. The people and their week
 
 **227 are drawn and simulated by name**, standing for a household of some 500: 203 have a bed of their own here, the others come up from the town. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.

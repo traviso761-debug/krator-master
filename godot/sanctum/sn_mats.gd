@@ -260,8 +260,8 @@ func casts(key: String) -> bool:
 
 
 static func _path(lib: String, kind: String) -> String:
-	# (a set of the library by its name; "patterns/<people>/<set>": one of core/materials/patterns)
-	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/" + ("" if lib.begins_with("patterns/") else "library/") + lib)
+	# (a set of the library by its name; "patterns/<people>/<set>": one of core/materials/patterns; "res://...": a folder of a scene's own)
+	var dir := ProjectSettings.globalize_path(lib) if lib.begins_with("res://") else ProjectSettings.globalize_path("res://").path_join("../core/materials/" + ("" if lib.begins_with("patterns/") else "library/") + lib)
 	for ext: String in [".jpg", ".png"]:
 		var p := dir.path_join(kind + ext)
 		if FileAccess.file_exists(p):

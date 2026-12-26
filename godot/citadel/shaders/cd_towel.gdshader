@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 // LINEN as the bath has it: never dyed, washed for years, thin enough for the day to come through it. UV in metres (across, down); pat: how its weaver has signed it.
-uniform int pat = 0;                    // 0: a thread of indigo at either end; 1: three of them; 2: a broad one between two thin; 3: nothing; 4: nothing, and mended
+uniform int pat = 0;                    // 0: a thread of indigo at either end; 1: three of them; 2: a broad one between two thin; 3: nothing; 4: nothing, and mended;
+                                        // 5: dyed, with three broad bars at its ends; 6: dyed, a bar and pairs of thin lines the whole way down
 uniform vec3 day = vec3(0.6);           // the light in the lantern over them (cd_mats.gd)
 uniform float thin = 0.30;
 uniform vec3 white = vec3(0.60, 0.56, 0.475);
@@ -25,6 +26,11 @@ void fragment() {
 	if (pat == 0) { r = line(e - 0.115, 0.0050, wy); }
 	else if (pat == 1) { r = max(line(e - 0.100, 0.0035, wy), max(line(e - 0.118, 0.0035, wy), line(e - 0.136, 0.0035, wy))); }
 	else if (pat == 2) { r = max(line(e - 0.150, 0.0160, wy), max(line(e - 0.112, 0.0025, wy), line(e - 0.188, 0.0025, wy))); }
+	else if (pat == 5) { r = max(line(e - 0.110, 0.0300, wy), max(line(e - 0.200, 0.0180, wy), line(e - 0.258, 0.0080, wy))); }
+	else if (pat == 6) {
+		float t_ = abs(fract(UV.x / 0.183) - 0.5) * 0.183;
+		r = max(line(e - 0.130, 0.0260, wy), max(line(t_ - 0.010, 0.0022, wx), line(t_ - 0.020, 0.0010, wx)) * 0.8);
+	}
 	// its threads: none as thick as the next, and here and there a knot in one
 	float near = 1.0 - smoothstep(0.0009, 0.0040, max(wx, wy));
 	float warp_ = vn(vec2(UV.x * 620.0, UV.y * 9.0)), weft = vn(vec2(UV.x * 9.0 + 40.0, UV.y * 560.0));

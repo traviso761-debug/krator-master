@@ -15,9 +15,10 @@ const Shed := preload("res://citadel/cd_yard_shed.gd")
 
 const WOOD := "wal.p"
 const DARK := "wal.o"
-const BUNK := "wd.#8a7f6b"                 # the beds' boards: limed, and handled
+const BUNK := "wd.#a8752c"                 # the beds' boards: painted once, and handled ever since
 const AIR := {"interior": true, "box": true, "ambc": Color(0.70, 0.68, 0.64), "ambe": 0.26}
-const WOOL := "wo.#8a8069"
+const WOOL := ["wo.#9a2a1a", "wo.#1c5a78", "wo.#c08428", "wo.#2f6a40", "wo.#7a2a56", "wo.#b85a1e", "wo.#23757a", "wo.#8a6a3a"]      # the beds' curtains: everybody brings their own
+const TRADES := ["pt.#2b4a78", "pt.#7c3426", "pt.#a5803a", "pt.#345c44", "pt.#8c4a58", "pt.#2c6266", "pt.#4d3860", "pt.#94572e"]      # each trade of the house limes a pillar: the laundry, the wardrobe, the kitchens, the gardens, the chambers, the baths, the lamps, the stables
 const COOL := Color(0.86, 0.92, 1.0)
 const EVE := {"role": {"role": "eve", "by": 0.0}}
 
@@ -45,7 +46,7 @@ static func half_at(u: float) -> float:
 
 static func _hall(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Old.room(z, "under.hall", {"nx": 5, "nz": 3, "wall": {"old": 2.0, "e": 1.3, "reach": 8.5},
+	var r := Old.room(z, "under.hall", {"nx": 5, "nz": 3, "limed": TRADES, "wall": {"old": 2.0, "lime": "pt.#b39a72", "e": 1.3, "reach": 8.5},
 		"day": [COOL, 1.5, 26.0, 0.9],
 		"more": {
 			0: [Old.lamp(-13.2).merged({"x": -13.2}), Old.lamp(9.9).merged({"x": 9.9})],
@@ -109,6 +110,7 @@ static func _hall(z: Node3D) -> void:
 		k.put(Old.hoop(k, 3.5), Transform3D(Basis(Vector3.UP, i * 0.7), Vector3(x, 6.36, T0.y)))
 		z.omni(Vector3(x, 2.86, T0.y), Old.WARM, 1.9, 11.0, {"spec": 0.4, "fog": 0.6, "flick": 0.15, "size": 0.2}.merged(EVE))
 	z.thing({"id": "under.hall.table", "p": Vector3(36.0, 0.85, T0.y), "kind": "look", "reach": 4.0})
+	z.thing({"id": "under.hall.pillars", "p": Vector3(40.2, 1.9, -9.3), "kind": "look", "reach": 3.4})
 	z.thing({"id": "under.hall.foot", "p": Vector3(T0.x, 0.75, T0.y), "kind": "look"})
 	for i in 6:
 		z.thing({"id": "under.hall.seat.%d" % (i + 1), "p": Vector3(33.0 + 4.6 * i, 0.5, T0.y + (1.15 if i % 2 == 0 else -1.15)), "kind": "sit", "reach": 1.6})
@@ -268,7 +270,7 @@ const FRONT := 0.46                       # the beds' fronts stand so far inside
 
 static func _men(z: Node3D) -> void:
 	var k: Cd = z.k
-	Old.room(z, "under.men", {"nx": 5, "nz": 3, "floor": "scrub", "vault": {"hole": Rect2(29.23, 4.0, 1.54, 5.5)}, "wall": {"old": 2.0, "e": 1.3, "reach": 8.5}, "day": [COOL, 2.4, 22.0, 0.7],
+	Old.room(z, "under.men", {"nx": 5, "nz": 3, "floor": "scrub", "vault": {"hole": Rect2(29.23, 4.0, 1.54, 5.5)}, "wall": {"old": 2.0, "lime": "pt.#4c7480", "e": 1.3, "reach": 8.5}, "day": [COOL, 2.4, 22.0, 0.7],
 		"more": {
 			0: [Old.lamp(-6.6).merged({"x": -6.6}), Old.lamp(13.2).merged({"x": 13.2}),
 				{"x": -13.5, "w": 1.44, "h": 2.6, "head": "flat", "orders": [], "rev": "pt.wh", "deep": 0.02, "sill": "", "door": true}],      # (the foot of the valets' stair, that comes down over the first beds)
@@ -300,7 +302,7 @@ static func _men(z: Node3D) -> void:
 				for y: float in [0.46, 1.74]:
 					var shut := (n * 7 + 3) % 40 < 9      # (nine of them were up all night)
 					z.bed(Vector3(c, y + 0.205, -0.60), Vector3(-q, 0, 0), {"shut": shut})
-					k.put(_curtain(k, w, shut), Transform3D(Basis(Vector3.UP, 0.0), Vector3(c, y + 0.955, -0.075)) * Transform3D(Basis.IDENTITY.scaled(Vector3(1.0 if n % 2 == 0 else -1.0, 1, 1)) if shut else Basis.IDENTITY, Vector3.ZERO))
+					k.put(_curtain(k, w, shut, (n * 5 + int(n / 8)) % 8), Transform3D(Basis(Vector3.UP, 0.0), Vector3(c, y + 0.955, -0.075)) * Transform3D(Basis.IDENTITY.scaled(Vector3(1.0 if n % 2 == 0 else -1.0, 1, 1)) if shut else Basis.IDENTITY, Vector3.ZERO))
 					# whoever sleeps here has left their shoes: below the upper one's ladder, before the lower one's drawer
 					var sx := c + (0.62 * q if y < 1.0 else -0.62 * q)
 					if n != 22:
@@ -378,7 +380,7 @@ static func _bedbay(k: Cd, gap: float) -> String:
 		var hx := x1 if head > 0.0 else x0
 		var b0 := minf(hx - head * 0.52, hx - head * (w - 0.02))
 		var b1 := maxf(hx - head * 0.52, hx - head * (w - 0.02))
-		p.bx(WOOL, b0, y0 + 0.10, -D + 0.045, b1, y0 + 0.205, -0.085, 0.05, "b")
+		p.bx("wo.#8a8069", b0, y0 + 0.10, -D + 0.045, b1, y0 + 0.205, -0.085, 0.05, "b")
 		p.bx("linen", minf(hx - head * 0.52, hx - head * 0.66), y0 + 0.12, -D + 0.043, maxf(hx - head * 0.52, hx - head * 0.66), y0 + 0.211, -0.083, 0.03, "b")
 		p.put_flat(Parts.pillow(k, "linen", 0.62, 0.38, 0.11), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(hx - head * 0.26, y0 + 0.165, -D * 0.5 - 0.02)), k)
 		p.bx(DARK, minf(hx, hx - head * 0.20), y1 - 0.30, -D + 0.05, maxf(hx, hx - head * 0.20), y1 - 0.275, -0.20, 0.004)
@@ -449,8 +451,8 @@ static func _coat(p: Cd, at: Vector3, j: int) -> void:
 	p.sheet(["wo.#3d3a33", "wo.#4a4234", "wo.#2f3338"][j % 3], rows, false, 1.0, true)
 
 
-static func _curtain(k: Cd, w: float, shut: bool) -> String:
-	var nm := "bedcur_%d_%d" % [int(w * 100), int(shut)]
+static func _curtain(k: Cd, w: float, shut: bool, hue := 0) -> String:
+	var nm := "bedcur_%d_%d_%d" % [int(w * 100), int(shut), hue]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
@@ -465,7 +467,7 @@ static func _curtain(k: Cd, w: float, shut: bool) -> String:
 			var a := float(u) / (n * 6)
 			row.append(Vector3(lerpf(x0, x1, a) + 0.012 * sin(a * 17.0) * t, -0.93 * t, (0.022 if shut else 0.052) * sin(a * TAU * n + 0.6 * sin(a * 9.0)) * (0.55 + 0.45 * t)))
 		rows.append(row)
-	p.sheet(WOOL, rows, false, -1.0, true)
+	p.sheet(WOOL[hue], rows, false, -1.0, true)
 	return nm
 
 
@@ -583,7 +585,7 @@ const QW := 1.98                          # half the quilt's width: from the pil
 
 static func _women(z: Node3D) -> void:
 	var k: Cd = z.k
-	Old.room(z, "under.women", {"nx": 5, "nz": 3, "floor": "scrub", "wall": {"old": 2.0, "keys": ["old.w"], "lime": "lime.w", "e": 1.3, "reach": 8.5}, "col": "old.w",
+	Old.room(z, "under.women", {"nx": 5, "nz": 3, "floor": "scrub", "wall": {"old": 2.0, "keys": ["old.w"], "lime": "pt.#a8857a", "e": 1.3, "reach": 8.5}, "col": "old.w",
 		"day": [Color(0.94, 0.94, 0.92), 2.8, 26.0, 0.9],
 		"more": {
 			0: [Old.lamp(6.6).merged({"x": 6.6})],

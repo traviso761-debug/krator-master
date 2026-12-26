@@ -429,7 +429,7 @@ static func _inside(z: Node3D, r: Dictionary, open: Callable) -> void:
 			k.put(_chest(k, j % 3), Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.32)))
 			k.sol_box(-0.85, 0.0, 0.0, 0.85, 0.7, 0.66)
 		else:
-			Parts.banquette(k, -0.95, 0.95, {"base": "wal", "bed": ["felt.b", "rp.#4a1c16", "felt.b"][j % 3], "d": 0.92, "h": 0.24, "cushions": [["kl.brown", "rp.#5a2018"], ["rp.#2a2f45", "kl.sadu"], ["rp.#6b5236", "kl.brown"]][j % 3], "roll": "rp.#5a2018"})
+			Parts.banquette(k, -0.95, 0.95, {"base": "wal", "bed": ["felt.b", "rp.#4a1c16", "felt.b"][j % 3], "d": 0.92, "h": 0.24, "cushions": [["kl.brown", "ab.red"], ["ab.blue", "kl.sadu"], ["rd.plum", "kl.brown"]][j % 3], "roll": "rp.#5a2018"})
 		k.pop()
 	# rugs: nine of them about the fire like the hours about a dial, brown, red and white
 	for j in 9:

@@ -14,6 +14,8 @@ const DAY := Color(1.0, 0.96, 0.88)
 const WARM := Color(1.0, 0.77, 0.49)
 
 
+const PEACOCK := "wd.#12565c"        # the library's posts
+
 static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
 
@@ -232,7 +234,7 @@ static func _ears(z: Node3D) -> void:
 	for q: Array in [["rg.andes", 2.0, 3.0, -13.0, -20.3, 0.2], ["rg.eye", 1.6, 2.4, -12.6, -19.5, -0.3]]:
 		k.put(Parts.rug(k, z.mats.call("pic", q[0], q[1], q[2]), q[1], q[2]), Transform3D(Basis(Vector3.UP, q[5]), Vector3(q[3], y + 0.016, q[4])))
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-14.95, y, -19.4)))
-	Parts.banquette(k, -1.3, 1.3, {"d": 0.95, "h": 0.36, "base": "maho", "bed": "vt.cr", "cushions": ["br.gold", "vt.ma", "sk.pk"], "roll": "br.gold"})
+	Parts.banquette(k, -1.3, 1.3, {"d": 0.95, "h": 0.36, "base": "maho", "bed": "vt.cr", "cushions": ["br.gold", "ab.red", "rd.plum"], "roll": "br.gold"})
 	k.pop()
 	k.put(Parts.tray_table(k, 0.26, 0.34, "brass"), Transform3D(Basis.IDENTITY, Vector3(-13.4, y + 0.02, -18.7)))
 	k.put(Parts.dish(k, "sweets", 0.13, "gz.pk"), Transform3D(Basis.IDENTITY, Vector3(-13.45, y + 0.37, -18.72)))
@@ -287,12 +289,12 @@ static func _ante(z: Node3D) -> void:
 	var pane := Cd.rect2(9.6, -18.5, 13.2, -5.5)
 	var r := Rooms.dress(z, "divan.ante", {
 		"floor": {"key": "wal", "border": [[0.32, "beam.k"], [0.03, "brass"]]},
-		"bands": [[0.0, 0.2, "basp"], [0.2, 1.1, "marq"], [1.1, 1.15, "gilt.2"], [1.15, 4.7, "da.#6b5a3c"], [4.7, 4.74, "gilt.2"], [4.74, 5.4, "ink.r"], [5.4, 99.0, "ta.#3a1c18"]],
+		"bands": [[0.0, 0.2, "basp"], [0.2, 1.1, "marq"], [1.1, 1.15, "gilt.2"], [1.15, 4.7, "da.#c48a22"], [4.7, 4.74, "gilt.2"], [4.74, 5.4, "ink.r"], [5.4, 99.0, "ta.#7c2618"]],
 		"frieze": {"ids": ["savage"], "y": 4.80, "h": 0.55, "key": "ink.r"},
 		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "lq.bk"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
 		"wall": [], "corn": {"mould": "wal", "h": 0.24, "d": 0.16}, "ceil": {"k": "none"}}, {"bare": [1]})
 	# a glazed ceiling: a well of light over the counting frame
-	Rooms.flat_hole(k, "ta.#3a1c18", r["top"], pane, 6.0, false)
+	Rooms.flat_hole(k, "ta.#7c2618", r["top"], pane, 6.0, false)
 	k.sweep("gilt", pane, PackedVector2Array([v2(0.10, 0.0), v2(0.10, -0.08), v2(-0.02, -0.14), v2(-0.10, -0.08), v2(-0.10, 0.02)]), 6.0, {"closed": true})
 	for j in 4:
 		var z0 := -18.5 + 13.0 * j / 4.0
@@ -324,7 +326,7 @@ static func _ante(z: Node3D) -> void:
 				k.push(Transform3D(Basis(Vector3.BACK, PI), Vector3(x + 0.30, 1.90, 0.09)))
 				k.put(Regalia.sword(k), Transform3D.IDENTITY)
 				k.pop())
-	Sets.seat(z, r, 3, 2.0, 9.4, {"base": "wal", "bed": "vt.#3a1210", "cushions": ["da.#6b5a3c", "vt.#5a1c18", "da.#6b5a3c"], "roll": "da.#6b5a3c", "d": 0.8})
+	Sets.seat(z, r, 3, 2.0, 9.4, {"base": "wal", "bed": "vt.#3a1210", "cushions": ["rd.madder", "ab.red", "rd.madder"], "roll": "da.#6b5a3c", "d": 0.8})
 	Rooms.furnish(z, r, [["xanadu_court_desk", -0.2, -5.4, 90.0], ["xanadu_common_stool", -1.1, -5.4, 0.0], ["xanadu_court_desk", -0.2, 0.0, 90.0], ["xanadu_common_stool", -1.1, 0.0, 0.0], ["xanadu_court_desk", -0.2, 5.4, 90.0], ["xanadu_common_stool", -1.1, 5.4, 0.0],
 		["xanadu_court_ledger_chest", 4.55, 5.2, -90.0], ["xanadu_court_ledger_chest", 4.55, 7.0, -90.0], ["xanadu_common_water_clock", 3.9, -8.6, -30.0], ["xanadu_court_card_cabinet", -3.6, 9.4, 180.0]], {"tq": "ma"})
 	Sets.carpet(z, r, "rg.river", 2.4, 3.6, -3.0, 5.4, 0.0, "rp.ma")
@@ -356,7 +358,7 @@ static func _library(z: Node3D) -> void:
 		west.append(win.call(x, GY + 0.9, 2.9))
 	var r := Rooms.dress(z, "divan.library", {
 		"floor": {"key": "floorw", "border": [[0.45, "wal"], [0.05, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "wal"]], "wall_h": 10.0,
+		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "ta.#8a2418"]], "wall_h": 10.0,
 		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "maho"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
 		"wall": [], "corn": {"steps": ["maho", "wal"], "n": 2, "dx": 0.12, "dy": 0.12, "gold": "gilt"}, "ceil": {"k": "none"}},
 		{"win": {2: south, 3: west}})
@@ -391,12 +393,12 @@ static func _library(z: Node3D) -> void:
 	# the gallery: a shelf of cedar all round on slender posts that go on to the ceiling
 	var out: PackedVector2Array = r["poly"]
 	k.band("wal", out, well, GY)
-	k.band("maho", out, well, GY - 0.24, false)
-	k.sweep("maho", well, PackedVector2Array([v2(0.0, -0.26), v2(0.04, -0.26), v2(0.04, 0.02), v2(0.0, 0.02)]), GY, {"closed": true})
+	k.band("cedar", out, well, GY - 0.24, false)
+	k.sweep(PEACOCK, well, PackedVector2Array([v2(0.0, -0.26), v2(0.04, -0.26), v2(0.04, 0.02), v2(0.0, 0.02)]), GY, {"closed": true})
 	k.sweep("gilt", well, PackedVector2Array([v2(0.04, -0.20), v2(0.055, -0.18), v2(0.04, -0.16)]), GY, {"closed": true})
 	for q: Array in [[-15.0, -0.4, 16.4, 2.6], [-15.0, 18.0, 16.4, 21.0], [-15.0, 2.6, -12.0, 18.0], [13.4, 2.6, 16.4, 18.0]]:
 		k.sol_box(q[0], GY - 0.26, q[1], q[2], GY, q[3])
-	var post := k.column("talar", 10.0, 0.13, {"key": "maho", "gold": "gilt", "base": "blk", "name": "library"})
+	var post := k.column("talar", 10.0, 0.13, {"key": PEACOCK, "gold": "gilt", "base": "blk", "name": "library"})
 	for j in 8:
 		var x := -12.0 + 25.4 * j / 7.0
 		for zz: float in [2.6, 18.0]:
@@ -467,7 +469,7 @@ static func _library(z: Node3D) -> void:
 	k.pop()
 	Sets.round_seats(z, r, 0.0, 0.0, 2.25, 6, ["vt.nv", "vt.cr", "da.go"], 0.5, 0.66)
 	# the two wheels: what is so, and what is said
-	for q: Array in [[-7.3, "cr", ["vt.cr", "maho", "terr", "da.go", "vt.or", "vt.pk"], "So"], [8.7, "nv", ["lq.nv", "lq.tq", "lq.gr", "vt.vi", "da.go", "mu.cm"], "Said"]]:
+	for q: Array in [[-7.3, "cr", ["le.#6e1c14", "le.#8a4418", "le.#4e1622", "le.#96702a", "le.#2e1512", "le.#7a2c1e"], "So"], [8.7, "nv", ["le.#17294e", "le.#1c4448", "le.#23462f", "le.#3b2348", "le.#7d6430", "le.#131c30"], "Said"]]:
 		var kit := Cd.new()
 		kit.put(Craft.book_wheel(kit, 2.15, 7.4, q[1], q[2], 1 if q[1] == "cr" else 2), Transform3D.IDENTITY)
 		kit.sol_cyl(Vector3(0, 0.34, 0), 2.32, 7.0)
@@ -492,10 +494,12 @@ static func _library(z: Node3D) -> void:
 	Sets.carpet(z, r, "rg.river", 4.0, 6.0, 0.0, 0.0, 90.0, "rp.cr")
 	for q: Array in [[6.4, -9.5, 0.0], [-7.4, 9.5, PI], [14.5, -3.6, -PI * 0.5]]:
 		k.put(Craft.ladder(k, 3.7, 0.55), Transform3D(Basis(Vector3.UP, q[2]), Rooms.p3(r, q[0], 0.0, q[1])))
-	for q: Array in [[-13.5, -7.0], [-13.5, 7.0], [13.9, -7.0], [13.9, 7.0], [-5.0, -9.0], [5.0, -9.0], [-7.6, 9.0], [0.0, 9.0], [7.6, 9.0]]:
-		Sets.hung(z, r, "glass", q[0], q[1], GY - 0.26, 1.0, 2.1, 7.5, {"role": {}, "fog": 0.4})
+	for q: Array in [[-13.5, -7.0, "rose"], [-13.5, 7.0, "sky"], [13.9, -7.0, "amber"], [13.9, 7.0, "violet"], [-5.0, -9.0, "sky"], [5.0, -9.0, "lime"], [-7.6, 9.0, "amber"], [0.0, 9.0, "rose"], [7.6, 9.0, "lime"]]:      # (each reader brings their own; the glass was never chosen by anybody)
+		Sets.hung(z, r, "glass", q[0], q[1], GY - 0.26, 1.0, 3.2, 8.5, Sets.stained(q[2], {"role": {}, "fog": 0.4, "s": 1.25}, 0.62))
+	for q: Array in [[-11.2, -6.2, "amber"], [11.2, -6.2, "sky"], [-11.2, 6.2, "violet"], [11.2, 6.2, "rose"]]:
+		Sets.hung(z, r, "star", q[0], q[1], 10.0, 2.3, 2.4, 9.0, Sets.stained(q[2], {"r": 0.30, "role": {}, "fog": 0.4}, 0.45))
 	for q: Array in [[-7.3, -5.4], [8.7 - 0.7, -5.4], [-7.3, 5.4], [8.0, 5.4]]:
-		z.omni(Rooms.p3(r, q[0], 6.2, q[1]), WARM, 1.0, 9.0, {"role": "eve", "by": 0.6, "gi": 1.4, "fog": 0.3, "spec": 0.4})
+		z.omni(Rooms.p3(r, q[0], 6.2, q[1]), WARM, 1.5, 10.0, {"role": "eve", "by": 0.8, "gi": 1.4, "fog": 0.3, "spec": 0.4})
 	z.area(Vector3(c.x, 6.6, c.y), Vector3(0, 1, 0), 9.0, 9.0, Color(1.0, 0.86, 0.62), 2.4, 6.5, {"gi": 1.4, "fog": 0.0, "spec": 0.4})
 	for x: float in [-7.8, 7.8]:
 		z.probe(Rooms.p3(r, x, 5.0, 0), Vector3(15.8, 10.4, 21.6), {"box": true, "interior": true, "off": Vector3(0, -2.6, -5.6)})

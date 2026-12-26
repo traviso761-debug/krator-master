@@ -11,8 +11,8 @@ uniform sampler2D people : filter_nearest, repeat_disable;
 uniform sampler2DArray cloth : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray weave : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray skins : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform vec4 stuff[32];           // metres of the picture, how rough, metal, how much light catches in the nap
-uniform vec4 stuff2[32];          // how deep the weave, 0 dyed / 1 its own colours / 2 its figure is gold, how it creases
+uniform vec4 stuff[48];           // metres of the picture, how rough, metal, how much light catches in the nap
+uniform vec4 stuff2[48];          // how deep the weave, 0 dyed / 1 its own colours / 2 its figure is gold, how it creases
 uniform float creased = 26.0;     // where in `weave` the creases are: of a trunk's sheet, of a sleeve
 uniform vec3 tone = vec3(0.679, 0.423, 0.246);      // the skin every picture was brought to
 uniform vec3 gold = vec3(0.56, 0.36, 0.12);

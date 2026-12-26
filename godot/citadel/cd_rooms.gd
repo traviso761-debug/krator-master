@@ -325,13 +325,61 @@ static func floor_(z: Node3D, r: Dictionary, f: Dictionary) -> void:
 		var holes: Array = (f["wells"] as Array).duplicate()
 		if not hole.is_empty():
 			holes.append(hole)
-		for q: PackedVector2Array in cut(a, holes):
-			k.flat(str(f["key"]), q, y, true, f.get("uo", Vector2.ZERO))
+		if f.has("dots"):
+			_dotted(k, a, holes, f, y)
+		else:
+			for q: PackedVector2Array in cut(a, holes):
+				k.flat(str(f["key"]), q, y, true, f.get("uo", Vector2.ZERO))
 		for q: PackedVector2Array in cut(p, f["wells"]):
 			k.sol_floor(q, y)
 		return
 	flat_hole(k, str(f["key"]), a, hole, y, true, f.get("uo", Vector2.ZERO))
 	k.sol_floor(p, y)
+
+
+## "dots": [size, [keys]]: large slabs with their corners cut off, and where four of them meet a small stone of another kind. The grain of every other slab lies across
+static func _dotted(k: Cd, poly: PackedVector2Array, holes: Array, f: Dictionary, y: float) -> void:
+	var size: float = f["dots"][0]
+	var small: Array = f["dots"][1]
+	const G := 0.0022
+	var b := Rect2(poly[0], Vector2.ZERO)
+	for p in poly:
+		b = b.expand(p)
+	for q: PackedVector2Array in cut(poly, holes):
+		k.flat("pt.#3d362c", q, y - 0.0035)
+	var nx := maxi(1, roundi(b.size.x / size))
+	var nz := maxi(1, roundi(b.size.y / size))
+	var s := Vector2(b.size.x / nx, b.size.y / nz)
+	var e := size * 0.16
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var lay := func(key: String, l: PackedVector2Array, uo: Vector2, across: bool) -> void:
+		var list: Array = Geometry2D.intersect_polygons(poly, l)
+		for h: PackedVector2Array in holes:
+			var next: Array = []
+			for q: PackedVector2Array in list:
+				next.append_array(Geometry2D.clip_polygons(q, h))
+			list = next
+		for q: PackedVector2Array in list:
+			if absf(Cd.area2(q)) < 4e-4:
+				continue
+			if across:
+				var t := PackedVector2Array()
+				for p in q:
+					t.append(Vector2(-p.y, p.x))
+				k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3.ZERO))
+				k.flat(key, t, y, true, uo)
+				k.pop()
+			else:
+				k.flat(key, q, y, true, uo)
+	for i in nx + 1:
+		for j in nz + 1:
+			var a := b.position + Vector2(s.x * i, s.y * j)
+			lay.call(str(small[(i + j) % small.size()]), PackedVector2Array([a + Vector2(0, -e + G), a + Vector2(e - G, 0), a + Vector2(0, e - G), a + Vector2(-e + G, 0)]), Vector2(rng.randf(), rng.randf()) * 7.0, false)
+			if i < nx and j < nz:
+				var c := a + s
+				lay.call(str(f["key"]), PackedVector2Array([Vector2(a.x + e, a.y + G), Vector2(c.x - e, a.y + G), Vector2(c.x - G, a.y + e), Vector2(c.x - G, c.y - e), Vector2(c.x - e, c.y - G), Vector2(a.x + e, c.y - G),
+					Vector2(a.x + G, c.y - e), Vector2(a.x + G, a.y + e)]), Vector2(rng.randf(), rng.randf()) * 9.0, (i + j) % 2 == 1)
 
 
 static func shape(kind: String, w: float, h: float, c: Vector2) -> PackedVector2Array:

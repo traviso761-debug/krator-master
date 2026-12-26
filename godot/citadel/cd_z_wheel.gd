@@ -453,15 +453,18 @@ static func _stars() -> Texture2D:
 
 
 # ------------------------------------------------------------------ violet: strings and swords
+const VIOLA := "ta.#6b3f9c"             # lime with the violet earth of the Rift in it
+
+
 static func _violet(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.violet", {
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]], "pic": ["fi.rose", 5.0, 5.0, "round"]},
-		"bands": [[0.0, 0.2, "blk"], [0.2, 2.75, "vt.vi"], [2.75, 2.85, "gilt"], [2.85, 99.0, "ta.pl"]],
+		"bands": [[0.0, 0.2, "blk"], [0.2, 2.75, "vt.vi"], [2.75, 2.85, "gilt"], [2.85, 99.0, VIOLA]],
 		"door": {"g": {"orders": [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.vi"], [0.06, 0.06, "gilt"]], "rev": "ta.vi"}},
 		"wall": [], "corn": {"steps": ["ta.vi", "ta.mg"], "n": 3, "dx": 0.14, "dy": 0.15, "gold": "gilt"},
 		"ceil": {"k": "coffer", "keys": ["lq.vi", "gilt", "ta.pl", "gilt"], "cell": 1.3, "deep": 0.34}},
-		{"win": {0: [{"x": 0.0, "y": 0.9, "w": 2.6, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.vi"], [0.05, 0.05, "gilt"]], "rev": "ta.mg", "fill": "gl.oros", "fill_d": 0.4, "pic": true, "lamp": [Color(1.0, 0.90, 1.0), 1.6, 11.0, 0.6]}]}})
+		{"win": {0: [{"x": 0.0, "y": 0.9, "w": 2.6, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.vi"], [0.05, 0.05, "gilt"]], "rev": "ta.mg", "fill": "gl.oros", "fill_d": 0.4, "pic": true, "lamp": [Color(1.0, 0.94, 0.88), 3.6, 13.0, 0.8]}]}})
 	# before two of the walls a screen of thin plaster, a hand clear of them, cut through in the shapes of flasks and lutes, with nothing behind but air and a lamp: it drinks the echo.
 	# (On the west wall only where no swords hang)
 	for j: int in [1, 2]:
@@ -474,9 +477,11 @@ static func _violet(z: Node3D) -> void:
 			for row in 2:
 				for q in at.size():
 					holes.append(Cd.moved(cut_shape(str(shapes[(q + row * 2) % 6]), 0.84, 1.15), v2(float(at[q]), 3.12 + 1.42 * row)))
-				k.plate("g.flask", Cd.rect2(x0, 2.98 + 1.44 * row, x1, 4.42 + 1.54 * row), 0.012, {"uo": v2(0.0, 3.16 + 1.42 * row)})
+				for q in at.size():      # (to each of them a small lamp with a glass of its own)
+					k.plate(["g.flask", "g.flask.b", "g.flask.r", "g.flask.g"][(q * 3 + row * 2 + q / 3) % 4], Cd.rect2(x0 if q == 0 else (float(at[q - 1]) + float(at[q])) * 0.5, 2.98 + 1.44 * row,
+						x1 if q == at.size() - 1 else (float(at[q]) + float(at[q + 1])) * 0.5, 4.42 + 1.54 * row), 0.012, {"uo": v2(0.0, 3.16 + 1.42 * row)})
 			for p: PackedVector2Array in Rooms.cut(Cd.rect2(x0, 2.90, x1, 6.10), holes):
-				k.plate("ta.pl", p, SCREEN)
+				k.plate(VIOLA, p, SCREEN)
 			for l: PackedVector2Array in holes:      # (as thick as a finger: its edge has the lamp's light on it)
 				var c := Vector2.ZERO
 				for p in l:
@@ -488,10 +493,10 @@ static func _violet(z: Node3D) -> void:
 					if n.dot(c - (a + b) * 0.5) < 0.0:
 						n = -n
 					k.quad("pt.#8a6242", Vector3(a.x, a.y, SCREEN), Vector3(b.x, b.y, SCREEN), Vector3(b.x, b.y, SCREEN - 0.035), Vector3(a.x, a.y, SCREEN - 0.035), Vector3(n.x, n.y, 0.0))
-			k.bx("ta.pl", x0, 2.85, 0.0, x1, 2.93, SCREEN + 0.05, 0.008, "n")
+			k.bx(VIOLA, x0, 2.85, 0.0, x1, 2.93, SCREEN + 0.05, 0.008, "n")
 			k.bx("gilt", x0, 2.93, SCREEN - 0.01, x1, 2.945, SCREEN + 0.04, 0.0, "nb")
 			if j == 2:
-				k.quad("ta.pl", Vector3(x1, 2.90, SCREEN), Vector3(x1, 2.90, 0.0), Vector3(x1, 6.10, 0.0), Vector3(x1, 6.10, SCREEN), Vector3.RIGHT))
+				k.quad(VIOLA, Vector3(x1, 2.90, SCREEN), Vector3(x1, 2.90, 0.0), Vector3(x1, 6.10, 0.0), Vector3(x1, 6.10, SCREEN), Vector3.RIGHT))
 	Rooms.furnish(z, r, [["xanadu_court_musicians_dais", 3.6, -4.6, 20.0], ["xanadu_court_instrument_rack", 1.6, 6.45, 180.0], ["xanadu_court_instrument_rack", 5.0, 6.45, 180.0], ["xanadu_court_dulcimer", 0.0, 3.6, 170.0],
 		["xanadu_common_weapon_rack", -6.5, 0.0, 90.0], ["xanadu_common_weapon_rack", -6.5, 2.6, 90.0], ["xanadu_order_tempest_arms_rack", -6.4, -2.6, 90.0],
 		["xanadu_arms_bow_rack", -5.4, -5.8, 0.0], ["xanadu_common_hour_drum", -2.6, -5.8, 0.0]])
@@ -501,9 +506,11 @@ static func _violet(z: Node3D) -> void:
 	Sets.put(z, r, Regalia.armour(k, "pl", "silv"), -6.1, 5.0, 100.0)
 	Sets.put(z, r, Regalia.armour(k, "bk", "bron"), -5.0, 6.1, 150.0)
 	Sets.round_seats(z, r, 0.0, 0.0, 2.9, 7, ["vt.vi", "da.mg", "sk.vi"], 0.6, 0.62)
-	Sets.hung(z, r, "wheel", 0.0, 0.0, 6.7, 2.6, 1.8, 9.0, {"r": 1.0, "n": 16, "shadow": true, "role": {"role": "eve", "by": 0.6}})
-	Sets.arm(z, r, 1, -3.2, 2.1, 0.5, 5.0, {"role": {}})
-	Sets.arm(z, r, 1, 3.6, 2.1, 0.5, 5.0, {"role": {}})
+	Sets.hung(z, r, "wheel", 0.0, 0.0, 6.7, 2.6, 3.4, 11.0, {"r": 1.0, "n": 16, "shadow": true, "role": {"role": "eve", "by": 0.8}})
+	Sets.arm(z, r, 1, -3.2, 2.1, 1.0, 6.5, {"role": {}})
+	Sets.arm(z, r, 1, 3.6, 2.1, 1.0, 6.5, {"role": {}})
+	Sets.arm(z, r, 0, -4.6, 2.1, 1.0, 6.5, {"role": {}})
+	Sets.arm(z, r, 0, 4.6, 2.1, 1.0, 6.5, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(13.7, 6.8, 13.7), {"box": true, "interior": true, "off": Vector3(0, -1.0, 0)})
 	z.thing({"id": "wheel.echo", "p": Vector3(-21.7, 3.0, 12.0), "kind": "look", "reach": 3.0})
 	z.thing({"id": "wheel.swords", "p": Vector3(-21.4, 1.3, 15.3), "kind": "look"})

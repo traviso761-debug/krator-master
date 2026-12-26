@@ -1,10 +1,10 @@
 extends RefCounted
 ## THE PRINCES' ROOM (2026-12-25, its second version; the first had a painted horizon and a boat for a bed, and is gone).
-## A long white room with nothing in it but three of everything, so that nobody can say that one of them had been preferred. And over the beds hangs the sky, as it is:
+## A long blue room with nothing in it but three of everything, so that nobody can say that one of them had been preferred. And over the beds hangs the sky, as it is:
 ## a ball as broad as a table, which is the giant, printed on paper and pasted on in twelve pieces; before it, at the end of an iron, one no larger than an orange,
 ## which is the world; and round the two, on a long arm, goes a lamp. It is always where the sun is. By day one hardly sees that it is lit. By night it is the only light
 ## there is, and the shadow of the giant goes round over the walls and over the beds, and one can watch it go.
-## Whoever made it has drawn on the plaster where that shadow's edge lies at each of the twenty-four hours. That is all the ornament: twenty-four curves, and each has as many
+## Whoever made it has drawn in white on the blue where that shadow's edge lies at each of the twenty-four hours. That is all the ornament: twenty-four curves, and each has as many
 ## dots on it as the clock would strike. They are not drawn by eye: a line lies where the light puts it (`edge`), and `cd_harem_princes` lit at any full hour proves it.
 ## The palace is a pin's head on the small ball's underside. One has to lie on one's back to see it *(p)*.
 const Cd := preload("res://citadel/cd_kit.gd")
@@ -30,9 +30,9 @@ const WORLD := 0.085
 const NEW := 9.45                  # the hour at which the sun stands behind it
 const HUB := 4.44
 const HOME := 59.47                # degrees south
-const INK := "pt.#3d4852"
+const INK := "pt.#e8e0cc"
 const SLATE := "cu.#45443f"
-const WALL := "pt.wh"
+const WALL := "pt.#4b74a8"          # a blue lime, and what is drawn on it is white
 const BEDS := [-8.0, 0.0, 8.0]
 const TURN := 44.0                 # seconds for a day, when somebody turns the key
 
@@ -196,10 +196,10 @@ static func build(z: Node3D) -> void:
 		Rooms._shade(z, L, HIGH, f, ops)
 		for op: Dictionary in ops:
 			if op.get("window", false):
-				z.area(f * Vector3(op["s"], 2.1, -0.4), f.basis.z, 1.3, 1.5, DAY, 1.15, 13.0, {"role": "day", "gi": 1.5, "fog": 0.4, "spec": 0.3})
+				z.area(f * Vector3(op["s"], 2.1, -0.4), f.basis.z, 1.3, 1.5, DAY, 2.1, 15.0, {"role": "day", "gi": 1.5, "fog": 0.4, "spec": 0.3})
 	_lines(k, gone, fr)
-	z.area(Vector3(C.x, 4.92, 0.0), Vector3.DOWN, 6.0, 20.0, DAY, 0.060, 9.0, {"role": "day", "gi": 1.0, "fog": 0.2, "spec": 0.05})
-	z.area(Vector3(C.x, 4.92, 0.0), Vector3.DOWN, 6.0, 20.0, Color(1.0, 0.86, 0.68), 0.016, 9.0, EVE.merged({"gi": 1.6, "fog": 0.2, "spec": 0.05}))
+	z.area(Vector3(C.x, 4.92, 0.0), Vector3.DOWN, 6.0, 20.0, DAY, 0.12, 9.0, {"role": "day", "gi": 1.0, "fog": 0.2, "spec": 0.05})
+	z.area(Vector3(C.x, 4.92, 0.0), Vector3.DOWN, 6.0, 20.0, Color(1.0, 0.86, 0.68), 0.030, 9.0, EVE.merged({"gi": 1.6, "fog": 0.2, "spec": 0.05}))
 	z.probe(Vector3(C.x, 2.5, 0.0), Vector3(8.9, 5.3, 24.3), {"interior": true, "box": true, "off": Vector3(0.6, -0.9, 2.6)})
 	_plan(k)
 	_model(z, k)
@@ -396,7 +396,7 @@ static func _place(z: Node3D, k: Cd, i: int) -> void:
 	k.put(_bed(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.03)))
 	z.bed(Vector3(0, 0.47, 1.12), Vector3.BACK)
 	k.put(_chest(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 2.42)))
-	k.put(Parts.rug(k, "rp.#3b454e", 0.78, 1.75, "rp.#8b8878", ""), Transform3D(Basis.IDENTITY, Vector3(-0.98, 0.0, 1.12)))
+	k.put(Parts.rug(k, "rp.#a8321f", 0.78, 1.75, "rp.#e0c48a", ""), Transform3D(Basis.IDENTITY, Vector3(-0.98, 0.0, 1.12)))
 	# a board over the head, two pegs, and what hangs on them
 	k.bx("wal", -0.66, 1.50, 0.0, 0.66, 1.526, 0.21, 0.004, "n")
 	for s: float in [-0.50, 0.50]:
@@ -436,7 +436,7 @@ static func _bed(k: Cd) -> String:
 		p.bx("wal", -0.476, float(q[3]) - 0.045, q[0], 0.476, q[3], q[1], 0.004, "ew")
 	p.bx("bu.cm", -0.48, 0.30, 0.05, 0.48, 0.335, 2.02, 0.0, "")
 	p.put(Parts.cushion(p, "mu.cm", 0.95, 1.94, 0.13, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.335, 1.035)))
-	p.put(Parts.cushion(p, "wo.#46525c", 0.985, 1.40, 0.052, "wo.#46525c"), Transform3D(Basis.IDENTITY, Vector3(0, 0.452, 1.300)))
+	p.put(Parts.cushion(p, "wo.#c8761c", 0.985, 1.40, 0.052, "wo.#c8761c"), Transform3D(Basis.IDENTITY, Vector3(0, 0.452, 1.300)))
 	p.put(Parts.cushion(p, "mu.wh", 0.990, 0.24, 0.058, "mu.wh"), Transform3D(Basis.IDENTITY, Vector3(0, 0.453, 0.640)))
 	p.put(Parts.pillow(p, "mu.wh", 0.64, 0.38, 0.12), Transform3D(Basis(Vector3.RIGHT, -0.07), Vector3(0, 0.450, 0.29)))
 	p.settle()

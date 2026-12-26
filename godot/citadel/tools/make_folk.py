@@ -23,6 +23,7 @@ import os
 import struct
 import sys
 import zlib
+from make_silk import woven
 
 import numpy as np
 from PIL import Image
@@ -2724,11 +2725,15 @@ CLOTHS = [
     ('leather', 'library/leather.buckskin', .50, .62, 0, .10, 1.0, 0), ('hair', 'library/hair.crest', .20, .55, 0, .15, 1.0, 0),
     ('straw', 'library/straw.plaited', .16, .85, 0, .05, 1.2, 0), ('wood', 'library/wood.timber', .40, .60, 0, .0, .6, 0), ('plain', None, 1.0, .60, 0, .0, .0, 0),
     ('metal', None, 1.0, .32, 1.0, .0, .0, 0), ('steel', 'library/leather.buckskin', .60, .52, .80, .0, .5, 0),
+    ('cloudred', 'own/cloud.red', .52, .50, 0, .28, .6, 1), ('cloudgold', 'own/cloud.gold', .52, .50, 0, .28, .6, 1), ('cloudblue', 'own/cloud.blue', .52, .50, 0, .28, .6, 1),
+    ('cloudgreen', 'own/cloud.green', .52, .50, 0, .28, .6, 1), ('reedplum', 'own/reed.plum', .46, .48, 0, .28, .5, 1), ('reedmadder', 'own/reed.madder', .46, .48, 0, .28, .5, 1),
+    ('reedsea', 'own/reed.sea', .46, .48, 0, .28, .5, 1), ('mosaic', 'patterns/xanadu/xanadu-mosaic-brocade', .40, .60, 0, .22, .8, 1),
 ]
 
 
 CREASES = dict(wool=.75, felt=.40, muslin=1.0, linen=1.0, silk=1.0, velvet=.6, ribbed=.35, damask=.85, brocade=.6, figured=.8, wheels=.7, scrolls=.7, awayo=.6, kilim=.45, quilted=.45, sable=.25,
-               astrakhan=.2, mail=.35, lamellar=.0, mirrored=.10, leather=.40)
+               astrakhan=.2, mail=.35, lamellar=.0, mirrored=.10, leather=.40,
+               cloudred=.9, cloudgold=.9, cloudblue=.9, cloudgreen=.9, reedplum=.9, reedmadder=.9, reedsea=.9, mosaic=.7)
 
 
 def creases(kind, px=512, seed=11):
@@ -2761,6 +2766,10 @@ def cloths(px=512):
         W.paste(Image.fromarray(creases(k, px)), (0, px * (len(CLOTHS) + k)))
     for i, q in enumerate(CLOTHS):
         if q[1] is None:
+            continue
+        if q[1].startswith('own/'):      # (off the vale's own looms: tools/make_silk.py; its weave is the slub silk's)
+            A.paste(Image.fromarray((srgb(woven(q[1][4:], px)) * 255 + .5).astype(np.uint8)), (0, px * i))
+            W.paste(Image.open(os.path.join(ROOT, 'core', 'materials', 'library', 'cloth.silk.slub', 'normal.jpg')).convert('RGB').resize((px, px), Image.LANCZOS), (0, px * i))
             continue
         d = os.path.join(ROOT, 'core', 'materials', *q[1].split('/'))
         im = np.asarray(Image.open(os.path.join(d, 'albedo.jpg')).convert('RGB').resize((px, px), Image.LANCZOS), float) / 255

@@ -874,10 +874,10 @@ static func _bath(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "sultan.bath", {
 		"floor": {"key": "serp", "border": [[0.30, "basp"], [0.03, "brass"]]},
-		"bands": [[0.0, 0.2, "basp"], [0.2, 2.35, "zel.t"], [2.35, 2.39, "gilt.2"], [2.39, 99.0, "ta.#1f3b3a"]],
-		"door": {"h": {"orders": [[0.05, -0.05, "gilt.2"], [0.20, 0.05, "serp"], [0.03, 0.05, "gilt.2"]], "rev": "ta.#1f3b3a"}},
-		"wall": [], "corn": {"honey": ["ta.#2b5250", "ta.#1f3b3a"], "edge": "gilt.2", "tiers": 2, "wide": 0.36, "hi": 0.26, "out": 0.18},
-		"ceil": {"k": "dome", "r": 3.1, "soffit": "ta.#1f3b3a", "ring": ["ta.#2b5250", "ta.#1f3b3a"], "edge": "gilt.2", "tiers": 2, "hi": 0.28, "out": 0.2, "keys": ["tl.#1c5554"], "gores": 24, "lobe": 0.03, "h": 2.4, "rib": "gilt.2", "rw": 0.025, "eye": "gilt.2", "eye_r": 0.25}},
+		"bands": [[0.0, 0.2, "basp"], [0.2, 2.35, "zel.t"], [2.35, 2.39, "gilt.2"], [2.39, 99.0, "ta.#0f656b"]],
+		"door": {"h": {"orders": [[0.05, -0.05, "gilt.2"], [0.20, 0.05, "serp"], [0.03, 0.05, "gilt.2"]], "rev": "ta.#0f656b"}},
+		"wall": [], "corn": {"honey": ["gz.#1b8f92", "ta.#0f656b"], "edge": "gilt.2", "tiers": 2, "wide": 0.36, "hi": 0.26, "out": 0.18},
+		"ceil": {"k": "dome", "r": 3.1, "soffit": "ta.#0f656b", "ring": ["gz.#1b8f92", "ta.#0f656b"], "edge": "gilt.2", "tiers": 2, "hi": 0.28, "out": 0.2, "keys": ["tl.#0f7f88"], "gores": 24, "lobe": 0.03, "h": 2.4, "rib": "gilt.2", "rw": 0.025, "eye": "gilt.2", "eye_r": 0.25}},
 		{"win": {3: [{"x": 0.0, "y": 1.3, "w": 2.6, "h": 3.0, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "serp"]], "rev": "serp", "fill": "gl.river", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.6, 10.0, 0.8]}], 2: [{"x": 0.0, "y": 1.3, "w": 2.0, "h": 3.0, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "serp"]], "rev": "serp", "fill": "gl.cool", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.3, 9.0, 0.8]}]}})
 	# a pool in a dais of nephrite, wide enough to turn him in; three steps up, and a chair on a crane
 	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, -0.9, 0, 0.6)))
@@ -900,8 +900,12 @@ static func _bath(z: Node3D) -> void:
 	Rooms.furnish(z, r, [["xanadu_court_hoist", 1.9, 0.6, -90.0], ["xanadu_court_towel_rack", 4.15, -4.2, -90.0], ["xanadu_court_kurna", -3.4, -6.1, 0.0], ["xanadu_court_kurna", -1.6, -6.1, 0.0], ["xanadu_bath_celadon_basin", 1.2, -6.0, 0.0], ["xanadu_bath_lacquer_privy", 3.6, 5.7, 180.0], ["xanadu_bath_rosewood_bench", 0.8, -4.0, 0.0], ["xanadu_common_screen", 2.6, 4.4, 90.0]], {"lacquer": "wal", "gold": "gilt.2", "stone": "serp"})
 	for q: Array in [["treelily", 3.4, 3.0], ["blood", -3.7, 5.6], ["eve", -3.8, -3.6]]:
 		Sets.pot(z, r, q[0], q[1], q[2], 0.6, "gz.nv", "gilt.2", 0.9)
-	Sets.hung(z, r, "star", -0.9, 0.6, 7.9, 3.6, 1.1, 8.0, {"r": 0.34, "role": {"role": "eve", "by": 0.5}})
-	Sets.arm(z, r, 1, -3.9, 2.2, 0.5, 5.0, {"role": {}})
+	Sets.hung(z, r, "star", -0.9, 0.6, 7.9, 3.6, 1.6, 9.0, {"r": 0.34, "role": {}})
+	for j in 6:      # and round it, over the water, six of coloured glass, no two let down alike
+		var a := TAU * (j + 0.25) / 6.0
+		Sets.hung(z, r, "star", -0.9 + cos(a) * 1.55, 0.6 + sin(a) * 1.55, 7.6, [2.1, 3.0, 2.5, 3.4, 2.3, 2.8][j], 1.5, 5.5, Sets.stained(["sky", "amber", "violet", "sky", "rose", "lime"][j], {"r": 0.15, "role": {}, "gi": 1.0}))
+	Sets.arm(z, r, 1, -3.9, 2.2, 1.3, 7.0, {"role": {}})
+	Sets.arm(z, r, 1, 4.2, 2.2, 1.3, 7.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 2.8, 0), Vector3(9.0, 5.8, 13.0), {"box": true, "interior": true, "off": Vector3(2.0, -0.8, -3.0)})
 	z.thing({"id": "sultan.bath", "p": Rooms.p3(r, 1.9, 1.4, 0.6), "kind": "look"})
 

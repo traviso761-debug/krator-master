@@ -212,6 +212,7 @@ const W := {
 		"hall.urns": ["the urns", "Draw a bowl", "Two urns, one weak, one strong. I took the strong. It is a tea that the Vizier's house has not got, and I should have liked to ask by what way it comes. I looked at the bottom of the bowl instead, as one does here."],
 		"hall.bread": ["a loaf from the sideboard", "bread", 2, "Yesterday's from upstairs, and better than today's."],
 		"hall.table": ["the table", "It is one plank, thirty metres long, out of one tree, from the foot to the crown. A hollow has been worn into it at each place by the bowls. New people are told that they will know their place by its fitting. They laugh. Then, one day, it does."],
+		"hall.pillars": ["the pillars", "Eight, and every trade in the house limes one of them, on the first day of the year, in its own colour, so that nobody new has to ask where to sit. The laundry's is blue. The kitchens' is yellow. At the height of a shoulder all eight are the same, which is to say stone."],
 		"hall.foot": ["the foot of the plank", "This is the end that stood in the earth. It is three hands wider than the other, and the lowest in the house sit at it, elbow room for four and there are two of them. Up at the thin end the butler and the housekeeper sit knee to knee. It has been going on for thirty years."],
 		"hall.seat.#": ["the long bench", "The other half of the same tree. When somebody gets up at the far end one feels it here.", "Sit down"],
 		"men.game": ["the game on the table", "Nineteen moves in, and nobody has cleared it away. One of the two is on nights and the other on days, and each of them makes a move on the way to bed. They have never seen each other. The one thinks that the other must be quite old."],
@@ -269,6 +270,7 @@ const W := {
 	},
 	# ------------------------------------------------------------------ the kitchens
 	"kitchen": {
+		"tiles": ["the tiles on the fires", "Each of the five is tiled in a colour of its own, and is called by it. The blue one is the first. Half of the boys who are sent to them cannot read a word, and the other half say they were not told which."],
 		"line": ["the line round the wall", "Below it all is white, scrubbed every evening, and above it all is black. It is as level as water. It has nothing to do with water. It is as high as the tallest of the scullions can reach. When they get a new one, it moves."],
 		"black": ["the black above the line", "A hundred and ninety years of dinners. It is as thick as a finger, and has a shine. Now and then a bit falls down, and is a present to whoever's dish it falls in; it is said to be mostly lamb."],
 		"down": ["what is under the kitchens", "One leans on the wall and looks down a stair, and at the foot of it begins the way under the gardens to the Dome. A draught comes up it that smells of lamps and of gravy. Whoever has something to say that he does not want to have said says it down there, I was told, and it comes out in here."],

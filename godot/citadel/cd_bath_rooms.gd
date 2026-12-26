@@ -2,7 +2,7 @@ extends RefCounted
 ## THE BATH'S OTHER ROOMS (2026-12-25; the undressing hall and the hot room are in cd_z_bath.gd). One quiet image to a room, and in each of them the water does the
 ## work: in the warm room, which has no corner, it carries the lamps round and throws their light on the wall; in the cold one it is the other half of five rings; in
 ## the Sultan's it has no edge, and his windows go down into the floor. Between them a room of paper with the shadows of leaves; and behind the wall seven days of wood.
-## Chord: white lime, grey stone and black, undyed linen, dark bronze. Axes: the zone's own (172, 0, 120): x east, z south.
+## Colour (2026-12-26), one to a room: jade and oxblood for the tea, carmine for the Jar, cobalt round the white rings, the green stone and the honey-coloured windows of the pool. Axes: the zone's own (172, 0, 120): x east, z south.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
@@ -25,8 +25,11 @@ const LIME := "lime.w"
 const GREY := "mb.#7c8082"
 const SLATE := "mb.#3d454b"
 const DARK := "mb.#2c3134"
-const WOOD := "wd.#8a806c"
+const WOOD := "wd.#2a5f5d"
 const CLOTH := "mu.#c4bba8"
+const JADE := "ta.#5a7f71"               # the tea room's lime
+const POST := "lq.#5e1c13"               # ... and its posts
+const DEEP := "ta.#1d417f"               # round the cold water: the white rings stand out against it
 const DOOR := {"head": "round", "n": 16, "orders": [[0.14, -0.05, "slab"], [0.06, 0.04, "slab"]], "rev": "slab", "sill": "slab"}
 
 
@@ -177,34 +180,35 @@ static func _rest(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.rec(z, "bath.rest")
 	Rooms.floor_(z, r, {"key": "scrub", "border": [[0.5, "slab"], [0.04, "beam"]]})
-	Rooms.walls(z, r, {"bands": [[0.0, 0.46, "beam"], [0.46, 4.3, "paper"], [4.3, 4.46, "beam"], [4.46, 99.0, LIME]], "door": {"g": DOOR}}, {"only": [0, 3]})
-	Rooms.walls(z, r, {"bands": [[0.0, 0.16, "beam"], [0.16, 4.3, LIME], [4.3, 4.46, "beam"], [4.46, 99.0, LIME]], "door": {"g": DOOR}}, {"only": [1, 2]})
+	Rooms.walls(z, r, {"bands": [[0.0, 0.46, POST], [0.46, 4.3, "paper"], [4.3, 4.46, POST], [4.46, 99.0, JADE]], "door": {"g": DOOR}}, {"only": [0, 3]})
+	Rooms.walls(z, r, {"bands": [[0.0, 0.16, POST], [0.16, 4.3, JADE], [4.3, 4.46, POST], [4.46, 99.0, JADE]], "door": {"g": DOOR}}, {"only": [1, 2]})
 	r["top"] = r["poly"]
-	Rooms.ceiling(z, r, r["poly"], 6.0, {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.16, "w": 0.15, "h": 0.20, "board": LIME})
+	Rooms.ceiling(z, r, r["poly"], 6.0, {"k": "beams", "beam": POST, "bracket": POST, "gold": "gilt.2", "gap": 1.16, "w": 0.15, "h": 0.20, "board": "plait"})
 	for j: int in [0, 3]:
 		Sets.on(z, r, j, func(L: float) -> void:
 			var n := roundi(L / 1.0)
 			for i in n + 1:
 				var x := -L * 0.5 + L * i / n
-				k.bx("beam", x - 0.032, 0.46, 0.0, x + 0.032, 4.3, 0.06, 0.006)
+				k.bx(POST, x - 0.032, 0.46, 0.0, x + 0.032, 4.3, 0.06, 0.006)
 			for y: float in [0.46 + 0.96, 0.46 + 1.92, 0.46 + 2.88]:
-				k.bx("beam", -L * 0.5, y - 0.013, 0.0, L * 0.5, y + 0.013, 0.036, 0.0)
-			k.bx("beam", -L * 0.5, 0.40, 0.0, L * 0.5, 0.48, 0.10, 0.008))
+				k.bx(POST, -L * 0.5, y - 0.013, 0.0, L * 0.5, y + 0.013, 0.036, 0.0)
+			k.bx(POST, -L * 0.5, 0.40, 0.0, L * 0.5, 0.48, 0.10, 0.008))
 	z.area(Vector3(-21, 2.4, -20.86), Vector3(0, -0.08, 1), 13.0, 3.6, Color(1.0, 0.98, 0.90), 0.42, 11.0, {"role": "day", "gi": 1.3, "fog": 0.3, "spec": 0.2})
 	z.area(Vector3(-27.86, 2.4, -15), Vector3(1, -0.08, 0), 11.0, 3.6, Color(1.0, 0.98, 0.90), 0.36, 10.0, {"role": "day", "gi": 1.2, "fog": 0.3, "spec": 0.2})
 	z.area(Vector3(-21, 2.4, -20.8), Vector3(0, -0.08, 1), 13.0, 3.2, Color(1.0, 0.80, 0.52), 0.12, 9.0, {"role": "eve", "by": 0.0, "gi": 1.2, "fog": 0.2})
-	# the beds: low, pale, each as its sleeper left it
+	# the beds: low, each in its own silk and as its sleeper left it
 	var beds := [[-26.9, -18.2, 90.0], [-26.9, -15.0, 90.0], [-26.9, -11.8, 90.0], [-23.6, -19.9, 0.0], [-20.4, -19.9, 0.0], [-17.2, -19.9, 0.0]]
 	for j in beds.size():
 		var q: Array = beds[j]
 		k.push(Transform3D(Basis(Vector3.UP, deg_to_rad(q[2])), Vector3(q[0], 0, q[1])))
 		for s: float in [-0.44, 0.44]:
-			k.bx(WOOD, -1.05, 0.12, s - 0.035, 1.05, 0.22, s + 0.035, 0.008)
+			k.bx("wal.p", -1.05, 0.12, s - 0.035, 1.05, 0.22, s + 0.035, 0.008)
 			for x: float in [-0.95, 0.95]:
-				k.bx(WOOD, x - 0.04, 0.0, s - 0.04, x + 0.04, 0.24, s + 0.04, 0.006)
+				k.bx("wal.p", x - 0.04, 0.0, s - 0.04, x + 0.04, 0.24, s + 0.04, 0.006)
 		for i in 9:
-			k.bx(WOOD, -0.98 + 0.245 * i - 0.04, 0.19, -0.42, -0.98 + 0.245 * i + 0.04, 0.215, 0.42, 0.0, "b")
-		k.put(Parts.cushion(k, CLOTH, 2.0, 0.86, 0.14, CLOTH), Transform3D(Basis.IDENTITY, Vector3(0, 0.215, 0)))
+			k.bx("wal.p", -0.98 + 0.245 * i - 0.04, 0.19, -0.42, -0.98 + 0.245 * i + 0.04, 0.215, 0.42, 0.0, "b")
+		var hue: String = ["ab.red", "ab.blue", "rd.madder", "ab.green", "rd.plum", "ab.gold"][j]
+		k.put(Parts.cushion(k, hue, 2.0, 0.86, 0.14, hue), Transform3D(Basis.IDENTITY, Vector3(0, 0.215, 0)))
 		k.put(Parts.bolster(k, CLOTH, 0.11, 0.7, CLOTH), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-0.82, 0.45, 0)))
 		k.sol_box(-1.05, 0.0, -0.46, 1.05, 0.36, 0.46)
 		if j % 2 == 0:      # a towel thrown off
@@ -214,7 +218,7 @@ static func _rest(z: Node3D) -> void:
 		k.pop()
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-19.9, 0, -14.4)))
 	for q: Array in [[-2.0, -2.0, 2.0, -0.55], [-2.0, 0.55, 2.0, 2.0], [-2.0, -0.55, -0.55, 0.55], [0.55, -0.55, 2.0, 0.55]]:
-		k.sb(WOOD, q[0], 0.0, q[1], q[2], 0.26, q[3], 0.010)
+		k.sb("wal.p", q[0], 0.0, q[1], q[2], 0.26, q[3], 0.010)
 		k.bx("plait", float(q[0]) + 0.05, 0.26, float(q[1]) + 0.05, float(q[2]) - 0.05, 0.292, float(q[3]) - 0.05, 0.008)
 	k.bx("beam", -0.62, 0.20, -0.62, 0.62, 0.31, -0.50, 0.008)
 	k.bx("beam", -0.62, 0.20, 0.50, 0.62, 0.31, 0.62, 0.008)
@@ -231,7 +235,8 @@ static func _rest(z: Node3D) -> void:
 	for j in 8:
 		var a := TAU * (j + 0.5) / 8.0
 		var R := 1.42
-		k.put(Parts.cushion(k, CLOTH if j % 2 else "mu.#aaa18d", 0.56, 0.56, 0.10, CLOTH if j % 2 else "mu.#aaa18d"), Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * R, 0.292, sin(a) * R)))
+		var hue: String = ["ab.red", "ab.gold", "br.arch", "ab.blue"][j % 4]
+		k.put(Parts.cushion(k, hue, 0.56, 0.56, 0.10, "wo.#54201a"), Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * R, 0.292, sin(a) * R)))
 		if j % 3 != 1:
 			k.put(Parts.cup(k, "gz.#38382f", 0.055), Transform3D(Basis.IDENTITY, Vector3(cos(a + 0.2) * 0.92, 0.292, sin(a + 0.2) * 0.92)))
 	k.pop()
@@ -627,7 +632,7 @@ static func _rings(z: Node3D) -> void:
 	var m: Cd = z.mirrored(LEVEL, FAR_BIT)
 	z.k = m
 	var end := {"x": RX + 7.3, "y": LEVEL, "w": RR * 2.0, "h": RR, "head": "round", "n": 28, "orders": [], "rev": "noir", "deep": 0.86, "fill": "void", "fill_d": 0.85, "pic": false, "sill": "", "shut": true}
-	Rooms.walls(z, r, {"bands": [[0.0, 99.0, LIME]], "door": {"g": DOOR.merged({"sill": ""}, true), "h": DOOR.merged({"sill": ""}, true)}, "wall": []}, {"more": {0: [end]}})
+	Rooms.walls(z, r, {"bands": [[0.0, 99.0, DEEP]], "door": {"g": DOOR.merged({"sill": ""}, true), "h": DOOR.merged({"sill": ""}, true)}, "wall": []}, {"more": {0: [end]}})
 	for l: Dictionary in r["links"]:      # (their sills are not to be seen in the water)
 		var p: Vector2 = l["p"]
 		var hw := float(l["w"]) * 0.5

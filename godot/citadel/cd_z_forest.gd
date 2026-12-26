@@ -273,7 +273,7 @@ static func _hollow(z: Node3D, k: Cd) -> void:
 	# a seat grown out of the wall, a shelf with small lights, a blanket, a bowl, a string of beads on a nail
 	k.push(Transform3D(Basis(Vector3.UP, -way - PI), Vector3.ZERO))      # (x now runs from the door to the back)
 	k.prism("gnarl", PackedVector2Array([v2(0.30, -0.80), v2(0.62, -0.95), v2(1.05, -0.45), v2(1.05, 0.45), v2(0.62, 0.95), v2(0.30, 0.80), v2(0.42, 0.40), v2(0.46, 0.0), v2(0.42, -0.40)]), 0.0, 0.42, {"bot": false})
-	k.put(Parts.cushion(k, "wo.#6b4632", 0.52, 0.52, 0.12), Transform3D(Basis.IDENTITY, Vector3(0.74, 0.43, 0.0)))
+	k.put(Parts.cushion(k, "ab.red", 0.52, 0.52, 0.12), Transform3D(Basis.IDENTITY, Vector3(0.74, 0.43, 0.0)))
 	k.bx("gnarl", 0.86, 1.18, -0.42, 1.05, 1.22, 0.42, 0.01)
 	k.put(Parts.butter_lamps(k, 0.62, 5, 1), Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(0.95, 1.22, 0)))
 	k.put(Parts.ewer(k, 0.30, "copr"), Transform3D(Basis.IDENTITY, Vector3(0.52, 0.43, 0.66)))
@@ -390,7 +390,7 @@ static func _hammock(z: Node3D, k: Cd) -> void:
 		var v := (j + 1.0) / 22.0
 		for e: float in [0.0, 1.0]:
 			Parts.tassel(k, "wo.#b9ad8f", hang.call(e, v), 0.8)
-	k.put(Parts.cushion(k, "wo.#b9ad8f", 0.50, 0.34, 0.14), Transform3D(Basis(Vector3(0, 0, 1), -0.5), Vector3(-1.35, 0.78, 0)))
+	k.put(Parts.cushion(k, "ab.blue", 0.50, 0.34, 0.14), Transform3D(Basis(Vector3(0, 0, 1), -0.5), Vector3(-1.35, 0.78, 0)))
 	k.pop()
 
 
@@ -505,8 +505,8 @@ static func _nest(z: Node3D, k: Cd) -> void:
 		k.push(Transform3D(Basis(Vector3(0, 0, 1), 1.2) * Basis(Vector3.UP, q[2]), Vector3(q[0], 1.42, q[1])))
 		k.ball("alab", Vector3.ZERO, 0.17, 18, 1.35)
 		k.pop()
-	k.put(Parts.cushion(k, "wo.#3c4a35", 0.62, 0.62, 0.20), Transform3D(Basis(Vector3.UP, 0.4), Vector3(0.55, 1.28, 0.35)))
-	k.put(Parts.cushion(k, "wo.#8a7a68", 0.50, 0.50, 0.17), Transform3D(Basis(Vector3.UP, 1.1), Vector3(-0.30, 1.27, 0.65)))
+	k.put(Parts.cushion(k, "ab.green", 0.62, 0.62, 0.20), Transform3D(Basis(Vector3.UP, 0.4), Vector3(0.55, 1.28, 0.35)))
+	k.put(Parts.cushion(k, "ab.gold", 0.50, 0.50, 0.17), Transform3D(Basis(Vector3.UP, 1.1), Vector3(-0.30, 1.27, 0.65)))
 	k.pop()
 
 
@@ -577,7 +577,7 @@ static func _stone(z: Node3D, k: Cd) -> void:
 		pts.append(Vector3(cos(a) * A * 0.92, 0.0, sin(a) * B * 0.92))
 		pts.append(Vector3(cos(a) * A * 0.78, 0.48, sin(a) * B * 0.78))
 	k.sol_hull(pts)
-	k.put(Parts.cushion(k, "wo.#5b2a20", 0.42, 0.30, 0.11), Transform3D(Basis(Vector3.UP, 0.1), Vector3(-1.15, 0.50, -0.95)))
+	k.put(Parts.cushion(k, "ab.red", 0.42, 0.30, 0.11), Transform3D(Basis(Vector3.UP, 0.1), Vector3(-1.15, 0.50, -0.95)))
 	k.pop()
 
 

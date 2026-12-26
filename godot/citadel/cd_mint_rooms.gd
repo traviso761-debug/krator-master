@@ -30,10 +30,10 @@ static func press(z: Node3D) -> void:
 	var pane := {"head": "trap", "orders": [[0.13, -0.04, "fe"]], "rev": "brk.s", "deep": 0.5, "open": true, "sill": STONE}
 	var east: Array = []
 	for x: float in [-2.475, 2.125]:
-		east.append(pane.merged({"x": x, "y": 2.4, "w": 1.1, "h": 1.7, "lamp": [DAY, 1.5, 11.0, 0.7]}))
+		east.append(pane.merged({"x": x, "y": 2.4, "w": 1.1, "h": 1.7, "lamp": [DAY, 3.2, 13.0, 0.8]}))
 	var north: Array = []
 	for x: float in [3.5, 8.1]:
-		north.append(pane.merged({"x": x, "y": 2.4, "w": 1.1, "h": 1.7, "lamp": [DAY, 1.5, 11.0, 0.7]}))
+		north.append(pane.merged({"x": x, "y": 2.4, "w": 1.1, "h": 1.7, "lamp": [DAY, 3.2, 13.0, 0.8]}))
 	var r := Rooms.dress(z, "mint.press", {"floor": {"key": "flag.d", "border": [[0.45, STONE]], "wells": [Cd.rect2(3.65, 12.2, 4.75, 13.4)]}, "bands": [[0.0, 2.32, "brk.s"], [2.32, 2.42, STONE, 0.03], [2.42, 99.0, "mint.s"]],
 		"door": {"o": {"head": "trap", "orders": [[0.22, -0.05, STONE]], "rev": STONE, "sill": STONE}},
 		"ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.57, "board": "smok.w", "h": 0.40, "w": 0.28}}, {"win": {1: east, 0: north}})

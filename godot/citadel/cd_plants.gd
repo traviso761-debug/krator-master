@@ -13,7 +13,7 @@ const TILE := 24.0
 ## lp: [preset, how many kinds, least and greatest size, far, how far the last goes]
 const TREES := {
 	"wisteria": ["xa.wisteria", 2, 0.42, 0.58], "parrotia": ["xa.parrotia", 2, 0.50, 0.75, 1.0, 0.56], "flame": ["xa.flamecypress", 2, 0.42, 0.62], "lantern": ["xa.lanterntree", 2, 0.40, 0.60],
-	"willow": ["xa.frostwillow", 2, 0.40, 0.58, 1.0, 0.66], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
+	"willow": ["xa.frostwillow", 2, 0.40, 0.58, 1.0, 0.66], "willow.g": ["xa.frostwillow", 2, 0.40, 0.58, 1.0, 0.80, Vector3(0.40, 0.62, 0.10)], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
 	"agate": ["xa.agatetree", 2, 0.42, 0.62], "topiary": ["xa.topiary", 2, 0.36, 0.52], "haze": ["xa.hazeblossom", 2, 0.45, 0.65, 1.0, 0.66], "redwood": ["xa.dawnredwood", 1, 0.50, 0.75, 1.0, 0.50],
 	"braid": ["xa.braidcloud", 2, 0.42, 0.60], "cacao": ["xa.cacao", 2, 0.60, 0.85], "arbutus": ["xa.arbutus", 2, 0.45, 0.65], "swirl": ["xa.swirlpine", 1, 0.45, 0.62],
 	"cherry": ["oi.cherry", 2, 0.55, 0.80, 1.0, 0.60], "maple": ["oi.maple", 2, 0.50, 0.72, 1.0, 0.54], "jade": ["oi.jade_bamboo", 2, 0.45, 0.62], "bell": ["oi.bellpod", 2, 0.45, 0.65],
@@ -526,7 +526,7 @@ static func species(key: String) -> Dictionary:
 				elif was is Color:
 					var c := (was as Color).srgb_to_linear()
 					lin = Vector3(c.r, c.g, c.b)
-				(leafy as ShaderMaterial).set_shader_parameter("leaf_tint", lin * Vector3(dim, dim, dim * 0.9))
+				(leafy as ShaderMaterial).set_shader_parameter("leaf_tint", lin * Vector3(dim, dim, dim * 0.9) * (t[6] as Vector3 if t.size() > 6 else Vector3.ONE))      # (the seventh: another leaf on the same tree)
 				(leafy as ShaderMaterial).set_shader_parameter("scattering_exposure", 0.8)
 			for li in (v["meshes"] as Array).size():
 				var parts: Array = [[v["meshes"][li], leafy, li == 0]]

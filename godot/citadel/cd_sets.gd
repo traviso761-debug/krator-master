@@ -35,6 +35,14 @@ static func on(z: Node3D, r: Dictionary, j: int, f: Callable, y := 0.0) -> void:
 
 
 ## a lamp that hangs: kind glass | star | wheel | gchand. y: the ceiling's height it hangs from, drop: how far; e, reach: its light
+const GLASS := {"amber": ["g.amber", Color(1.0, 0.60, 0.24)], "rose": ["g.rose", Color(1.0, 0.34, 0.40)], "lime": ["g.lime", Color(0.66, 1.0, 0.40)], "sky": ["g.sky", Color(0.40, 0.70, 1.0)], "violet": ["g.violet", Color(0.66, 0.46, 1.0)]}
+
+
+## o with the glass and the light of one of the five colours. `soft`: how much of the flame's own light comes out beside it, above and below the glass
+static func stained(hue: String, o := {}, soft := 0.0) -> Dictionary:
+	return {"glow": GLASS[hue][0], "col": (GLASS[hue][1] as Color).lerp(Color(1.0, 0.84, 0.62), soft)}.merged(o, true)
+
+
 static func hung(z: Node3D, r: Dictionary, kind: String, x: float, z_: float, y: float, drop: float, e: float, reach: float, o := {}) -> void:
 	var k: Cd = z.k
 	var nm := ""

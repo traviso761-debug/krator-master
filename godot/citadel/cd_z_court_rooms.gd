@@ -1,5 +1,5 @@
 extends RefCounted
-## THE ROOMS ROUND THE COURT (second version, 2026-12-25; cd_z_court.gd calls it, in its own axes). THE PETITION CLERKS: a long white wall with eight holes in it at eight
+## THE ROOMS ROUND THE COURT (second version, 2026-12-25; cd_z_court.gd calls it, in its own axes). THE PETITION CLERKS: a long yellow wall with eight holes in it at eight
 ## heights. One speaks into one of them; on the other side somebody has an ear to a pipe, and writes. THE GATE COMPANY: eight cloaks of felt so stiff that they stand by
 ## themselves, in a ring round a fire, and nobody in them. THE KEEPER OF WATERS lives over the shaft to the Sunless Sea, and her walls are papered with what the sea has
 ## written. THE TWO IWANS, the night's towards the Night Garden and the day's towards Counting Street, are one room in two lights. And THE LUNG, under the stairs: three
@@ -22,6 +22,7 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const FIRE := Color(1.0, 0.77, 0.52)
 const EVE := {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.4, "flick": 0.12, "spec": 0.2}
 const LIME := "lime.w"
+const YELLOW := "pt.#cf9a35"             # the petition clerks' lime: one is to see from across the court which door it is
 const OAK := "oak"
 const DARK := "oak.d"
 const FRAME := {"head": "flat", "orders": [[0.13, -0.03, "oak.d"]], "rev": "lime.w", "sill": "old.d"}
@@ -63,8 +64,8 @@ static func _clerks(z: Node3D) -> void:
 	var win: Array = []
 	for j in 7:
 		win.append({"x": -11.4 + 3.8 * j, "y": 2.15, "w": 1.25, "h": 2.0, "head": "persian", "orders": [[0.10, -0.02, DARK]], "rev": LIME, "deep": 0.42, "fill": "ja.w", "fill_d": 0.36, "lamp": [DAY, 2.3, 10.5, 0.4]})
-	var r := Rooms.dress(z, "court.clerks", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 9.0, LIME]], "door": {"o": FRAME},
-		"wall_h": 4.7, "ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 2.0, "board": OAK, "h": 0.28, "w": 0.20}}, {"win": {3: win}})
+	var r := Rooms.dress(z, "court.clerks", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 9.0, YELLOW]], "door": {"o": FRAME},
+		"wall_h": 4.7, "ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 2.0, "board": "wd.#1d6a70", "h": 0.28, "w": 0.20}}, {"win": {3: win}})
 	k.sol_floor(r["poly"], 0.0)
 	k.flat("inkf", Cd.rect2(-68.0, -42.0, BACK + 0.02, -14.0), 0.0)
 	_mouths(z, k)
@@ -109,7 +110,7 @@ static func _mouths(z: Node3D, k: Cd) -> void:
 		for j in 8:
 			holes.append(Cd.ring(28, 0.205 if e == 0 else 0.030, v2(on.call(mouth(j)), MOUTHS[j])))
 		k.on_wall(v2(x, -42.0), v2(x, -14.0), v2(-60.0 if e == 0 else -67.0, -28.0), 0.0)
-		k.skin(LIME, 0.0, 28.0, 0.0, TALL, holes, 0.0)
+		k.skin(YELLOW, 0.0, 28.0, 0.0, TALL, holes, 0.0)
 		var a := minf(on.call(-40.6) - 0.5, on.call(-40.6) + 0.5)
 		k.bx("old.d", 0.0, 0.0, 0.0, a - 0.12, 0.16, 0.02, 0.0, "nb")
 		k.bx("old.d", a + 1.12, 0.0, 0.0, 28.0, 0.16, 0.02, 0.0, "nb")
@@ -121,7 +122,7 @@ static func _mouths(z: Node3D, k: Cd) -> void:
 		k.pop()
 	k.bx(DARK, BACK - 0.04, TALL, -42.0, FRONT + 0.04, TALL + 0.07, -14.0, 0.006)
 	for s: float in [-41.1, -40.1]:      # the door's cheeks and its head
-		k.quad(LIME, Vector3(BACK, 0, s), Vector3(FRONT, 0, s), Vector3(FRONT, 2.1, s), Vector3(BACK, 2.1, s), Vector3(0, 0, 1.0 if s < -40.6 else -1.0))
+		k.quad(YELLOW, Vector3(BACK, 0, s), Vector3(FRONT, 0, s), Vector3(FRONT, 2.1, s), Vector3(BACK, 2.1, s), Vector3(0, 0, 1.0 if s < -40.6 else -1.0))
 	k.flat(DARK, Cd.rect2(BACK, -41.1, FRONT, -40.1), 2.1, false)
 	k.flat("old.d", Cd.rect2(BACK, -41.1, FRONT, -40.1), 0.003, true)
 	k.sol_box(BACK, 0.0, -42.0, FRONT, TALL, -41.1)
@@ -739,7 +740,7 @@ static func _iwan(z: Node3D, e: float) -> void:
 		else:
 			k.put(Bath.stem(k, 1.25), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.28))))
 	for j: int in [0, 2]:      # who waits for a friend waits here
-		Sets.seat(z, r, j, -4.0, 4.0, {"base": "cu.#262a32" if night else "cu.#5b5140", "bed": "vt.nv" if night else "vt.#8a2a14", "cushions": ["br.opal", "da.sy", "da.vi", "da.bl"] if night else ["br.suns", "da.go", "da.tq", "br.horn"], "d": 0.9})
+		Sets.seat(z, r, j, -4.0, 4.0, {"base": "cu.#262a32" if night else "cu.#5b5140", "bed": "vt.nv" if night else "vt.#8a2a14", "cushions": ["br.opal", "ab.blue", "da.vi", "rd.sea"] if night else ["br.suns", "ab.gold", "rd.madder", "br.horn"], "d": 0.9})
 		Sets.tray(z, r, 0.0, -5.2 if j == 0 else 5.2, ["nuts", "fruit"] if j == 0 else ["bread", "nuts"], {"r": 0.36, "h": 0.40, "key": "tin" if night else "bron", "ewer": true})
 	var c: Vector2 = r["c"]
 	k.put(_crown(k, night), Transform3D(Basis.IDENTITY, Vector3(c.x, 5.3, c.y)))

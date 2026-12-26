@@ -367,13 +367,13 @@ static func embrasure(z: Node3D, fr: Transform3D, op: Dictionary, deep: float, l
 
 # ------------------------------------------------------------------ columns and vaults
 ## a squat column h high, eight-sided, of the same dark stone, on a block; its head goes out in three steps to a square
-static func column(k: Cd, h: float, key := "old.d", r := 0.46) -> String:
-	var nm := "oldcol_%d_%s_%d" % [int(h * 100), key.replace(".", ""), int(r * 100)]
+static func column(k: Cd, h: float, key := "old.d", r := 0.46, paint := "") -> String:
+	var nm := "oldcol_%d_%s_%d%s" % [int(h * 100), key.replace(".", ""), int(r * 100), paint.replace(".", "").replace("#", "")]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
 	p.prism(key, Cd.rect2(-r - 0.14, -r - 0.14, r + 0.14, r + 0.14), 0.0, 0.26, {"bot": false, "ch": 0.025})
-	p.taper(key, Cd.ring(8, r * 1.04 / cos(PI / 8), Vector2.ZERO, PI / 8), 0.26, Cd.ring(8, r * 0.90 / cos(PI / 8), Vector2.ZERO, PI / 8), h - 0.56, {})
+	p.taper(key if paint == "" else paint, Cd.ring(8, r * 1.04 / cos(PI / 8), Vector2.ZERO, PI / 8), 0.26, Cd.ring(8, r * 0.90 / cos(PI / 8), Vector2.ZERO, PI / 8), h - 0.56, {})
 	for j in 3:
 		var a := r * 0.90 + 0.075 * (j + 1)
 		p.prism(key, Cd.rect2(-a, -a, a, a), h - 0.56 + 0.18 * j, h - 0.56 + 0.18 * (j + 1) + 0.004, {"ch": 0.012, "bot": true})
@@ -543,9 +543,11 @@ static func room(z: Node3D, rid: String, o: Dictionary) -> Dictionary:
 			if op.has("slot"):
 				embrasure(z, fr, op, float(o.get("deep", 2.35)), op.get("day", o.get("day", [Color(0.86, 0.92, 1.0), 1.0, 20.0, 0.5])), str((o.get("wall", {}) as Dictionary).get("lime", "lime.c")))
 	if not o.get("bare", false):
+		var limed: Array = o.get("limed", [])      # (a colour to each pillar, row after row)
 		for i in range(1, xs.size() - 1):
 			for j in range(1, zs.size() - 1):
-				k.put(column(k, y, str(o.get("col", "old.d"))), Transform3D(Basis.IDENTITY, Vector3(xs[i], 0, zs[j])))
+				var hue := "" if limed.is_empty() else str(limed[((i - 1) * (zs.size() - 2) + j - 1) % limed.size()])
+				k.put(column(k, y, str(o.get("col", "old.d")), 0.46, hue), Transform3D(Basis.IDENTITY, Vector3(xs[i], 0, zs[j])))
 	vaults(k, xs, zs, y, h, o.get("vault", {}))
 	Rooms.shade_top(z, P, lid)
 	r["xs"] = xs

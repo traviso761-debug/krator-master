@@ -32,6 +32,7 @@ const HOLE := 57.4
 const ROW := 7.4                  # they stand in this line
 const YEARS := 3.44               # a metre of thread in the Hall of the Decree (cd_z_decree.gd)
 const COOL := Color(0.86, 0.92, 1.0)
+const FOND := ["firelily", "cup.vi", "poppy", "cup.go", "salvia", "cabb.vi", "cup.mg", "saffron", "snow", "cup.or", "lobelia", "cup.cr", "aster", "cup.pk", "eve", "cup.tq"]      # what each of the sixteen was fond of
 const BLUE_BACK := ["sprig.n", "flaxb", "pleat.d", "lupin", "sprig.n", "lupin", "sprig.d", "flaxb"]
 const BLUE_FRONT := ["sprig.d", "flaxb", "sprig.n", "sprig.d", "lupin", "sprig.n"]
 
@@ -261,6 +262,10 @@ static func age(j: int) -> float:
 	return (float(R[17][0]) - float(R[j + 1][0])) * YEARS
 
 
+static func skirt(j: int) -> float:      # how far out the flowers round it go
+	return 1.05 + 0.055 * tall(j)
+
+
 static func tall(j: int) -> float:
 	return 14.6 * (1.0 - exp(-age(j) / 52.0))
 
@@ -311,6 +316,9 @@ static func _moss(z: Node3D) -> void:
 	var put := func(at: Vector2, s: float) -> void:
 		if at.x > WEST - 0.5 and at.x < EAST + 0.5 or absf(at.x) > END - 0.6 or at.y < S + 0.5 or at.y > BACK - 0.4:
 			return
+		for j in 16:
+			if at.distance_to(v2(TREES[j], ROW)) < skirt(j) + 0.10:
+				return
 		if at.distance_to(v2(HOLE, ROW)) < 1.9 or at.distance_to(v2(HOLE + 0.35, ROW + 3.0)) < 2.6 or absf(at.y - ROW) < 0.7 and at.x > 53.0:
 			return
 		var u := rng.randf()
@@ -343,6 +351,20 @@ static func _cypresses(z: Node3D) -> void:
 		G.put(kind[0], at, rng.randf() * TAU, h / float(kind[1]))
 		k.put("cypressfall", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.5 + h * 0.10, 1, 0.5 + h * 0.10)), at))
 		k.sol_cyl(at, 0.16 + 0.02 * h, 2.4)
+		var near := 0.34 + 0.030 * h
+		G.bed([FOND[j]], Cd.ring(24, skirt(j), v2(TREES[j], ROW)), BANK, 0.27, {"s": 0.85, "keep": func(x: float, w: float) -> bool: return v2(x, w).distance_to(v2(TREES[j], ROW)) < near})
+	# along the far edge of the water, yellow pots: one sees each of them twice
+	var pot := k.piece("yellowpot", 90.0)
+	pot.lathe("gz.#d39a16", PackedVector2Array([v2(0.0, 0.0), v2(0.15, 0.0), v2(0.17, 0.03), v2(0.25, 0.30), v2(0.24, 0.40), v2(0.29, 0.43), v2(0.29, 0.48), v2(0.25, 0.49), v2(0.24, 0.45), v2(0.0, 0.44)]), 28)
+	for j in 30:
+		var x := -END + 2.2 + 4.05 * j
+		if x > END - 1.0 or x > WEST - 0.8 and x < EAST + 0.8 or absf(x - HOLE) < 3.4:
+			continue
+		k.put("yellowpot", Transform3D(Basis(Vector3.UP, j * 1.7), Vector3(x, BANK, S + 0.62)))
+		k.sol_cyl(Vector3(x, BANK, S + 0.62), 0.26, 0.5)
+		for i in 5:
+			var a := TAU * i / 5.0 + j
+			G.put("firelily" if j % 3 != 1 else "cup.or", Vector3(x + 0.11 * cos(a), BANK + 0.45, S + 0.62 + 0.11 * sin(a)), INF, 0.8)
 	z.thing({"id": "upper.trees", "p": Vector3(-20.0, 2.4, ROW), "kind": "look", "reach": 14.0})
 	# the place that is ready. It was cut with a spade, along a line, and nothing has been put round it
 	var x := HOLE
@@ -419,8 +441,8 @@ static func _blue(z: Node3D) -> void:
 	var k: Cd = z.k
 	var G = z.grow()
 	for q: Array in [[-END + 0.2, -2.6], [2.6, 6.4], [11.6, END - 0.2]]:
-		G.bed(BLUE_BACK, Cd.rect2(q[0], -6.70, q[1], -5.95), 0.02, 0.36, {"drift": 2.2, "s": 0.92})
-		G.bed(BLUE_FRONT, Cd.rect2(q[0], -5.98, q[1], -5.44), 0.02, 0.26, {"drift": 1.7, "s": 0.66})
+		G.bed(BLUE_BACK, Cd.rect2(q[0], -6.70, q[1], -5.95), 0.02, 0.29, {"drift": 2.2, "s": 1.0})
+		G.bed(BLUE_FRONT, Cd.rect2(q[0], -5.98, q[1], -5.44), 0.02, 0.23, {"drift": 1.7, "s": 0.72})
 	# the dose, on a pin before every plant: so many beads, so many drops. The last has one, and it is red
 	for j in 29:
 		var x := lerpf(-END + 2.0, END - 2.0, j / 28.0)

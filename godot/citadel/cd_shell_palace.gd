@@ -1,6 +1,6 @@
 extends RefCounted
-## THE PALACE FROM WITHOUT (2026-12-24; its colours drawn again after the owner's word on tone). A madder-red hall stands up out of white wings, as the red house of a holy
-## city stands out of its white one. Its front is a portal of tile over the porch's roof, lapis and turquoise, and deep in its arch the wheel of glass that lights the Hall. As one
+## THE PALACE FROM WITHOUT (2026-12-24; its colours drawn again on the 26th). A madder-red hall stands up out of white wings, as the red house of a holy city stands out of
+## its white one; the Divan's two blocks are amber, and all that looks upon the Upper Garden behind is blue. Its front is a portal of tile over the porch's roof, lapis and turquoise, and deep in its arch the wheel of glass that lights the Hall. As one
 ## comes up the court the wheel goes down behind the eave and the arch is left. Over it stands THE DOME IN AIR: thirty-two sockets, a gilt rib for every Sultan there has been,
 ## and there have been seventeen: just the half that faces the court, so that from the court it is whole and from the garden behind one sees that it is not. Round this the
 ## other domes: one wound like a turban, one ribbed, one all stars. No two agree. In the world's own axes; F is the palace's floor.
@@ -24,6 +24,8 @@ const RED := {"lean": 0.03, "foot": [], "body": "pt.ma", "frieze": {"key": "pt.o
 const WHITE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 0.95, "disc": 2.6}, "cap": "cu.bk", "crest": ""}
 const OCHRE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "oc.w", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": ""}
 const ROSE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "ad.ro", "frieze": {"key": "pt.ma", "h": 0.7, "disc": 0.0}, "cap": "cu.bk", "crest": ""}
+const BLUE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.#5279b4", "frieze": {"key": "pt.ma", "h": 0.95, "disc": 2.6}, "cap": "cu.bk", "crest": ""}      # behind, where the Upper Garden is: blue is good for the breath
+const AMBER := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.#c0832c", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": ""}
 const CLAY := "ad.#6e2f1c"
 const GOLDEN := {"lean": 0.0, "foot": [["poly", 1.2, 0.08]], "body": CLAY, "frieze": {"key": "gbeat", "h": 1.2, "disc": 0.0, "line": "blk", "end": "maho"}, "cap": "cu.bk", "crest": ""}      # (a band of beaten gold round a house of clay)
 const TAKHT := {"lean": 0.075, "foot": [], "body": "poly", "frieze": {}, "cap": "cu.bk", "crest": ""}
@@ -438,7 +440,7 @@ static func _lantern(k: Cd, c: Vector2, y: float, r: float, glass: String) -> vo
 # ------------------------------------------------------------------ the Wheel House
 static func _wheel(z: Node3D) -> void:
 	var k: Cd = z.k
-	var body := WHITE.duplicate(true)
+	var body := BLUE.duplicate(true)
 	body["bands"] = [[6.7, 6.86, "cu.bk", 0.05], [6.86, 7.02, "gilt", 0.03]]
 	Shell.block(z, Cd.rect2(-23.6, 169.4, 23.6, 216.4), F, 18.3, body, {}, {"from": {0: 11.0}, "brow": "wh", "t": 0.8,
 		"hole": Cd.ring(16, 7.4, v2(0, 193.0), PI / 16)})
@@ -458,9 +460,9 @@ static func _divan(z: Node3D) -> void:
 	var k: Cd = z.k
 	# the hidden stair to the listening room comes up out of the corridor's roof here, in a blind bay of its own
 	Shell.block(z, Cd.rect2(-57.45, 168.15, -54.55, 169.7), 10.8, 14.8, OCHRE.merged({"foot": [], "frieze": {}}, true), {}, {"skip": [2], "behind": false, "solid": false, "brow": "", "gold": ""})
-	Shell.block(z, Cd.rect2(-59.6, 169.4, -37.3, 191.8), F, 15.6, OCHRE, {0: [Shell.gap(-(-56.0 + 48.45), 0.0, 2.3, 3.2, 0.5)]}, {"skip": [], "from": {0: 11.0, 1: 11.2, 2: 15.4}, "brow": "wh", "t": 0.8})
-	Shell.block(z, Cd.rect2(-37.3, 169.4, -25.0, 191.8), F, 11.7, OCHRE, {1: Shell.row(3, 5.2, 1.6, 1.0, 1.6, {"brow": "wh"})}, {"skip": [0, 2, 3], "behind": false, "gold": ""})
-	Shell.block(z, Cd.rect2(-59.6, 191.8, -25.0, 215.6), F, 16.0, WHITE, {}, {"from": {0: 11.3}, "brow": "wh", "t": 0.8})
+	Shell.block(z, Cd.rect2(-59.6, 169.4, -37.3, 191.8), F, 15.6, AMBER, {0: [Shell.gap(-(-56.0 + 48.45), 0.0, 2.3, 3.2, 0.5)]}, {"skip": [], "from": {0: 11.0, 1: 11.2, 2: 15.4}, "brow": "wh", "t": 0.8})
+	Shell.block(z, Cd.rect2(-37.3, 169.4, -25.0, 191.8), F, 11.7, AMBER, {1: Shell.row(3, 5.2, 1.6, 1.0, 1.6, {"brow": "wh"})}, {"skip": [0, 2, 3], "behind": false, "gold": ""})
+	Shell.block(z, Cd.rect2(-59.6, 191.8, -25.0, 215.6), F, 16.0, BLUE, {}, {"from": {0: 11.3}, "brow": "wh", "t": 0.8})
 	# the council's dome is wound like a turban, green and black
 	Shell.cupola(z, v2(-48.0, 181.0), 14.9, {"r": 8.7, "drum": 3.1, "n": 16, "dkey": "gz.dg", "line": ["savage", "wailing"], "line_h": 1.3, "ink": "ink.k", "eave": "cu.bk",
 		"dome": ["onion", 8.9, 11.4], "rows": 30, "keys": ["gz.em", "gz.dg", "gz.gr", "gz.bk"], "gores": 24, "lobe": 0.16, "turn": 1.25, "fin": 3.0})

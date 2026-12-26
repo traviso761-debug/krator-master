@@ -27,6 +27,7 @@ const ROOM := ["iron", "school", "monk", "god", "voth", "wet"]
 const STONE := ["fe", "ad.#a8845c", "pt.wh", "ghat", "porph", "serp"]
 const SILL := ["fe", "ad.#96744f", "blkw", "ghat.d", "porph", "serp"]      # (what one steps over: until 2026-12-26 there was nothing there, and one looked past the curtain's hem into the ground)
 const DOOR := [[-13.0, -7.0], [2.0, -7.0], [13.0, -7.0], [2.0, 7.0], [13.0, 7.0], [-13.0, 7.0]]
+const SILK := ["da.#94231a", "br.opal", "da.#d08d16", "da.#1c5234", "br.purp", "da.#137f88"]      # what each has sent for the walls: madder, waxed blue with the valley's gums on it, saffron, a green, murex and gold, and the colour of deep water
 const TALL := 3.2                        # the doors
 const TIMBER := "beam.k"
 const WOOD := "wal"
@@ -79,14 +80,15 @@ static func _hall(z: Node3D, k: Cd) -> void:
 	for j in 6:
 		at["envoys." + str(ROOM[j])] = {"head": "flat", "orders": [], "rev": STONE[j], "sill": SILL[j]}
 	var hole := Cd.rect2(T.x - 5.2, T.y - 5.2, T.x + 5.2, T.y + 5.2)
-	var r := Rooms.dress(z, "envoys.hall", {"floor": {"key": "trav.f", "border": [[0.45, "basp"], [0.03, "brass"]], "wells": [Cd.ring(48, 1.0, T)]},
+	var r := Rooms.dress(z, "envoys.hall", {"floor": {"key": "trav.f", "border": [[0.45, "basp"], [0.03, "brass"], [0.84, "zel.b"], [0.03, "brass"]], "wells": [Cd.ring(48, 1.0, T)], "dots": [1.13, ["laz.d", "serp"]]},
 		"bands": [[0.0, 0.40, "basp", 0.03], [0.40, 5.30, "trav"], [5.30, 5.35, "brass", 0.014], [5.35, 5.99, "ink.v"], [5.99, 6.04, "brass", 0.014], [6.04, 99.0, "trav"]],
 		"frieze": {"ids": ["ancestral"], "y": 5.41, "h": 0.52, "key": "ink.v"}, "at": at,
-		"ceil": {"k": "beams", "beam": TIMBER, "bracket": TIMBER, "gold": "brass", "gap": 1.5, "board": "smok.w", "h": 0.34, "w": 0.24, "wells": [hole]}}, {"win": win, "only": [0, 1, 2]})
+		"ceil": {"k": "beams", "beam": TIMBER, "bracket": TIMBER, "gold": "brass", "gap": 1.5, "board": "wd.#1d5283", "h": 0.34, "w": 0.24, "wells": [hole]}}, {"win": win, "only": [0, 1, 2]})
 	Sets.on(z, r, 0, func(_L: float) -> void:
 		for j in 3:
 			k.push(Transform3D(Basis.IDENTITY, Vector3([-11.5, 3.5, 14.5][j], 0, 0)))
 			_front(z, k, j)
+			_silks(k, j)
 			k.pop()
 		for q: Array in [[-18.6, -14.4], [-8.9, -4.8], [-3.2, 0.9], [5.6, 8.0], [10.5, 12.5], [16.6, 19.0]]:
 			bench(k, q[0], q[1]))
@@ -94,6 +96,7 @@ static func _hall(z: Node3D, k: Cd) -> void:
 		for j in 3:
 			k.push(Transform3D(Basis.IDENTITY, Vector3([-3.5, -14.5, 11.5][j], 0, 0)))
 			_front(z, k, j + 3)
+			_silks(k, j + 3)
 			k.pop()
 		for q: Array in [[-19.0, -16.6], [-12.4, -10.0], [-8.0, -5.6], [-0.9, 3.2], [4.8, 8.9], [14.4, 18.6]]:
 			bench(k, q[0], q[1]))
@@ -110,7 +113,14 @@ static func _hall(z: Node3D, k: Cd) -> void:
 	for j in 6:
 		var d: Array = DOOR[j]
 		z.thing({"id": "envoys.front." + str(ROOM[j]), "p": Vector3(d[0], 2.4, float(d[1]) * 0.94), "kind": "look", "reach": 4.6})
+	z.thing({"id": "envoys.silks", "p": Vector3(-8.6 - 1.5, 3.2, -6.9), "kind": "look", "reach": 5.0})
 	z.thing({"id": "envoys.bench", "p": Vector3(-8.3, 0.6, -6.6), "kind": "sit", "reach": 2.2})
+
+
+## a cloth of theirs on either side of the door they were given, all of one size
+static func _silks(k: Cd, j: int) -> void:
+	for s: float in [-1.0, 1.0]:
+		k.put(Parts.hanging(k, SILK[j], 2.05, 3.42, "brass", 1.3 * j + s), Transform3D(Basis.IDENTITY, Vector3(s * 2.93, 1.62, 0.02)))
 
 
 static func bench(k: Cd, x0: float, x1: float) -> void:
@@ -324,7 +334,7 @@ static func _well(z: Node3D, k: Cd) -> void:
 				k.bx(TIMBER, -d - 0.06, y0, d - 0.05, d + 0.06, y1 + 0.02, d + 0.24, 0.016, "ts")
 			var tri := PackedVector2Array([v2(d, d), v2(0.0, d), v2(d, 0.0)])
 			if not last:
-				k.flat("smok.w", tri, y1, false)
+				k.flat("gceil", tri, y1, false)
 				var a := Cd.inset(_wound(tri), minf(0.30, d * 0.10))
 				k.band("brass", a, Cd.inset(a, 0.022), y1 - 0.006, false)
 			k.pop()

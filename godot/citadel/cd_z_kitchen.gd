@@ -24,6 +24,7 @@ const HEARTHS := [-16.6, -12.0, -7.4, -2.8, 1.8]      # (cd_z_chasm.gd HEARTHS l
 const AXIS := -7.4                                    # the third fire's, and the brook's
 const T0 := -8.6                                      # the table's ends
 const T1 := 11.4
+const TILES := ["lat.b", "lat.r", "kash", "lat.s", "zel.t"]      # a fire is called by the colour it is tiled in
 const TOP := 0.86
 const LINE := 2.41                                    # how high they reach
 const WELL := Rect2(-16.2, -19.0, 7.7, 2.4)
@@ -62,7 +63,7 @@ static func _great(z: Node3D) -> void:
 	z.bounce(Vector3(0, 3.0, -7.0), Vector3(38.8, 6.8, 24.8), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.probe(Vector3(0, 2.9, -7.0), Vector3(38.2, 6.4, 24.2), {"box": true, "interior": true, "off": Vector3(1.0, -0.6, 2.4), "ambc": Color(0.70, 0.67, 0.62), "ambe": 0.23})
 	for w: float in HEARTHS:
-		z.area(Vector3(18.9, 2.9, w), Vector3(-1, -0.06, 0).normalized(), 2.9, 3.4, COOL, 1.8, 46.0, {"role": "day", "spec": 0.16, "fog": 1.2, "att": 0.95})
+		z.area(Vector3(18.9, 2.9, w), Vector3(-1, -0.06, 0).normalized(), 2.9, 3.4, COOL, 2.5, 46.0, {"role": "day", "spec": 0.16, "fog": 1.2, "att": 0.95})
 	for j in 5:      # (the morning comes in over the fires)
 		z.glass_sun("Hearth%d" % j, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 3.0, HEARTHS[j])), 3.0, 4.0, "gl_open", 70.0, Vector3(-19.0, 0.0, -19.0), Vector3(19.0, 5.8, 5.0), {"k": 0.0009, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 9.0, "sat": 1.0})
 	for q: Array in [[-7.6, -12.0], [0.0, -2.8], [-7.6, -2.8], [7.6, -12.0]]:
@@ -72,6 +73,7 @@ static func _great(z: Node3D) -> void:
 		k.put(Old.hoop(k, 1.9, 0.46, "g.flame"), Transform3D(Basis(Vector3.UP, float(q[1])), Vector3(q[0], 6.10, q[1])))
 		z.omni(Vector3(q[0], 3.95, q[1]), Old.WARM, 2.6, 12.0, {"spec": 0.9, "fog": 0.8, "flick": 0.15, "size": 0.2})
 	z.thing({"id": "kitchen.line", "p": Vector3(-3.8, LINE, -5.1), "kind": "look", "reach": 3.4})
+	z.thing({"id": "kitchen.tiles", "p": Vector3(17.36, 0.35, -12.0), "kind": "look", "reach": 3.0})
 	z.thing({"id": "kitchen.black", "p": Vector3(0.0, 5.6, AXIS), "kind": "look", "reach": 7.0})
 
 
@@ -124,7 +126,7 @@ static func _hearth(z: Node3D, j: int) -> void:
 	var c: float = HEARTHS[j]
 	var big: float = [1.0, 0.92, 1.35, 0.95, 0.5][j]
 	k.push(Transform3D(Basis(Vector3(0, 0, 1), Vector3.UP, Vector3(-1, 0, 0)), Vector3(19.0, 0, c)))      # (x along the wall, to the right of whoever stands before it; +z into the room)
-	k.bx("kit", -1.86, 0.0, 0.0, 1.86, 0.70, 1.62, 0.03, "tbn")
+	k.bx(TILES[j], -1.86, 0.0, 0.0, 1.86, 0.70, 1.62, 0.012, "tbn")
 	k.bx("old.h", -1.92, 0.70, -0.02, 1.92, 0.802, 1.70, 0.025, "bn")
 	k.sol_box(-1.9, 0.0, -0.1, 1.9, 0.80, 1.68)
 	for s: float in [-0.95, 0.95]:      # wood, under it
@@ -273,6 +275,15 @@ static func _brook(z: Node3D) -> void:
 		for s: float in [-0.52, 0.52]:
 			k.bx("kit", x - 0.20, 0.0, AXIS + s - 0.22, x + 0.20, TOP - 0.148, AXIS + s + 0.22, 0.025, "tb")
 	k.sol_box(T0, 0.0, AXIS - HW, T1, TOP, AXIS + HW)
+	for j in 8:      # and under it whatever has come in from the terraces this morning
+		var x := lerpf(T0 + 0.35, T1 - 0.35, (j + 0.5) / 8.0)
+		for s: float in [-0.52, 0.52]:
+			var q: String = ["#food.squash", "plum", "#food.squashg", "pome", "pear", "#food.squashb", "orange", "green"][(j + (3 if s > 0.0 else 0)) % 8]
+			if q.begins_with("#"):
+				k.put(Shed.gourds(k, q.substr(1), 8, 1.05), Transform3D(Basis(Vector3.UP, j * 1.7 + s), Vector3(x, 0.0, AXIS + s)))
+			else:
+				for e: float in [-0.44, 0.44]:
+					k.put(Shed.basket(k, q, 0.30), Transform3D(Basis(Vector3.UP, j + e), Vector3(x + e, 0.0, AXIS + s)))
 	var trout := k.piece("trout", 22.0)
 	var rows: Array = []
 	for q: Array in [[-0.120, 0.004, 0.005], [-0.105, 0.012, 0.016], [-0.070, 0.019, 0.028], [-0.020, 0.021, 0.033], [0.040, 0.016, 0.026], [0.090, 0.008, 0.014], [0.108, 0.005, 0.012], [0.135, 0.002, 0.030]]:
@@ -436,6 +447,9 @@ static func _board(z: Node3D) -> void:
 			for s: float in [-0.42, 0.42]:
 				k.bx("scrub", sx - 0.045, 0.0, s - 0.045, sx + 0.045, 0.78, s + 0.045, 0.008, "t")
 		k.sol_box(-2.4, 0, -0.52, 2.4, 0.84, 0.52)
+		for j in 3:
+			var in_: String = "food." + ["squash", "squashb", "squashg"][(j + int(q[0] > 0.0)) % 3]
+			k.put(Shed.gourds(k, in_, 7, 0.95), Transform3D(Basis(Vector3.UP, j * 2.0), Vector3(-1.3 + 1.3 * j, 0.0, 0.0)))
 		for j in 3:
 			k.put(platter(k, ["sd.#b3a37e", "food.crust", "food.leaf"][j], 0.30), Transform3D(Basis.IDENTITY, Vector3(-1.7 + 0.82 * j, 0.84, 0.14 * (j % 2))))
 		k.put(Shed.basket(k, ["leaf", "onion"][int(q[0] > 0.0)], 0.26), Transform3D(Basis.IDENTITY, Vector3(1.6, 0.84, 0.0)))

@@ -746,8 +746,8 @@ static func _fern(k: Cd, p: Vector2, h: float, rng: RandomNumberGenerator) -> vo
 # ------------------------------------------------------------------ Voth: a violet dark, and a bowl of gold
 static func voth(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Rooms.dress(z, "envoys.voth", {"floor": {"key": "obs", "border": [[0.4, "porph"]]}, "bands": [[0.0, 0.50, "porph", 0.03], [0.50, 4.30, "ta.#331a33"], [4.30, 4.36, "gbeat", 0.012], [4.36, 99.0, "ta.#1c0f1e"]],
-		"door": {"g": {"head": "flat", "orders": [[0.20, -0.05, "porph"]], "rev": "porph"}}, "ceil": {"k": "flat", "key": "ta.#140b16"}})
+	var r := Rooms.dress(z, "envoys.voth", {"floor": {"key": "obs", "border": [[0.4, "porph"]]}, "bands": [[0.0, 0.50, "porph", 0.03], [0.50, 4.30, "ta.#5a3376"], [4.30, 4.36, "gbeat", 0.012], [4.36, 99.0, "br.purp"]],
+		"door": {"g": {"head": "flat", "orders": [[0.20, -0.05, "porph"]], "rev": "porph"}}, "ceil": {"k": "flat", "key": "ta.#2c1240"}})
 	Sets.on(z, r, 2, func(_L: float) -> void:
 		# a dish as wide as two men are long, beaten out of one sheet. One lamp stands before it, and it lights the room
 		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 2.55, 0.34)))
@@ -782,7 +782,7 @@ static func voth(z: Node3D) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, 0.4), Vector3(13.1, 0.34, 13.8)))
 	k.loft("cal", [[Cd.ring(4, 0.001), 0.0], [Cd.ring(4, 0.085), 0.12], [Cd.ring(4, 0.001), 0.24]], false)
 	k.pop()
-	z.area(Vector3(13.1, 4.9, 12.6), Vector3.DOWN, 6.0, 6.0, Color(0.72, 0.62, 1.0), 0.16, 9.0, {"role": "day", "gi": 1.4, "fog": 0.0, "spec": 0.0})
+	z.area(Vector3(13.1, 4.9, 12.6), Vector3.DOWN, 6.0, 6.0, Color(0.96, 0.92, 1.0), 0.42, 11.0, {"role": "day", "gi": 1.4, "fog": 0.0, "spec": 0.0})
 	z.probe(Vector3(13.1, 2.4, 14.7), Vector3(10.0, 5.2, 12.8), {"interior": true, "box": true, "off": Vector3(0, -0.8, -2.0)})
 	z.thing({"id": "envoys.voth.sun", "p": Vector3(13.1, 2.5, 20.6), "kind": "look", "reach": 5.0})
 	z.thing({"id": "envoys.voth.stone", "p": Vector3(13.1, 0.5, 13.8), "kind": "look", "reach": 2.4})

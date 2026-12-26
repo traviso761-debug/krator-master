@@ -15,6 +15,11 @@ const Sets := preload("res://citadel/cd_sets.gd")
 
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
+const APRICOT := "pt.#c4774a"            # the orchard's walls: they are what makes the leaves so green
+const LANE := "pt.#bb8630"
+# the eight counters: [its lime, its awning]. No two who sit next to one another have asked each other
+const SHOP := [["pt.#c48a2e", "mu.#2a3f78"], ["pt.#a1483a", "mu.#c98a2a"], ["pt.#2f7a58", "mu.#8f2f22"], ["pt.#8f9a3c", "mu.#b0532a"], ["pt.#74589a", "mu.#d2bd86"], ["pt.#2c8290", "mu.#c4b088"],
+	["pt.#3a4f95", "mu.#b5586a"], ["pt.wh", "mu.#24767c"]]
 const LAMP := "ln.cm"
 const POT := "cu.#7d4a30"
 const BAND := [[0.10, -0.05, "trav"], [0.32, 0.10, "haft.s"], [0.05, 0.04, "trav"]]      # what goes round a garden's gate
@@ -171,7 +176,7 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 	var H := 3.5
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0, WALL - 0.36)))      # (x' runs west, z' out into the street)
 	for s: float in [-1.0, 1.0]:
-		k.bx("pt.wh", minf(s * W, s * (W - 0.26)), -0.1, 0.0, maxf(s * W, s * (W - 0.26)), H, D - 0.01, 0.0, "b")
+		k.bx(SHOP[j][0], minf(s * W, s * (W - 0.26)), -0.1, 0.0, maxf(s * W, s * (W - 0.26)), H, D - 0.01, 0.0, "b")
 		k.bx("poly", minf(s * (W + 0.05), s * (W - 0.2)), -0.1, 0.0, maxf(s * (W + 0.05), s * (W - 0.2)), 0.5, D + 0.05, 0.02, "b")
 		k.sol_box(minf(s * W, s * (W - 0.26)), 0.0, 0.0, maxf(s * W, s * (W - 0.26)), H, D)
 	# (four of them have their clerk's way in from the orchard: the others' boys come over the counter)
@@ -186,7 +191,7 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 	k.flat("maho", Cd.rect2(-W + 0.2, 0.0, W - 0.2, D), H - 0.25, false)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, D)))
 	var op := {"s": 0.0, "y": 1.04, "w": 2.7, "h": 1.62, "head": "trap", "n": 2, "orders": [[0.17, -0.04, "pt.bk"]], "rev": "pt.bk", "deep": 0.25, "sill": ""}
-	k.skin("pt.wh", -W, W, 0.0, H, [Cd.hole(op)])
+	k.skin(SHOP[j][0], -W, W, 0.0, H, [Cd.hole(op)])
 	k.opening(op)
 	k.bx("trav.f", -1.60, 0.97, -0.55, 1.60, 1.06, 0.28, 0.015)
 	for s: float in [-1.35, 0.0, 1.35]:
@@ -198,11 +203,11 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 	k.bx("pt.ma", -W - 0.03, H - 0.40, -0.05, W + 0.03, H, 0.05, 0.01)
 	k.pop()
 	k.bx("cu.bk", -W - 0.10, H - 0.01, -0.05, W + 0.10, H + 0.12, D + 0.14, 0.02)
-	# the awning: sailcloth, like all the others. One tells the counters apart by what lies on them
-	var nm := "awning"
+	# the awning: sailcloth, dyed at home
+	var nm := "awning%d" % j
 	if not k.has_part(nm):
 		var p := k.piece(nm)
-		Parts.cloth(p, "mu.cm", 3.5, 1.4, 14, 6, func(u: float, v: float) -> Vector3: return Vector3((u - 0.5) * 3.5, 3.12 - 0.42 * v - 0.10 * sin(PI * v) - 0.03 * sin(u * PI * 6.0) * v, 0.06 + 1.28 * v), true, true)
+		Parts.cloth(p, SHOP[j][1], 3.5, 1.4, 14, 6, func(u: float, v: float) -> Vector3: return Vector3((u - 0.5) * 3.5, 3.12 - 0.42 * v - 0.10 * sin(PI * v) - 0.03 * sin(u * PI * 6.0) * v, 0.06 + 1.28 * v), true, true)
 		Parts.valance(p, "mu.#8a7a5c", 3.5, 0.24, Vector3(0, 2.70, 1.35))
 		for s: float in [-1.7, 1.7]:
 			p.tube("iron", PackedVector3Array([Vector3(s, 2.45, 0.02), Vector3(s, 2.68, 1.34)]), 0.012, 6)
@@ -303,9 +308,9 @@ static func _walls(z: Node3D, k: Cd) -> void:
 	stops.sort()
 	for x: float in stops:
 		var hw := 2.35 if x == 0.0 else 0.45
-		Garden.wall(z, v2(from, WALL), v2(x - hw, WALL), 0.15, 2.9, "pt.wh", W)
+		Garden.wall(z, v2(from, WALL), v2(x - hw, WALL), 0.15, 2.9, APRICOT, W)
 		if x != 0.0:
-			k.bx("pt.wh", x - hw - 0.01, 2.12, WALL - 0.35, x + hw + 0.01, 3.05, WALL + 0.35, 0.0)
+			k.bx(APRICOT, x - hw - 0.01, 2.12, WALL - 0.35, x + hw + 0.01, 3.05, WALL + 0.35, 0.0)
 			k.bx("cu.bk", x - hw - 0.02, 3.05, WALL - 0.45, x + hw + 0.02, 3.17, WALL + 0.45, 0.02)
 			k.bx("pt.bk", x - hw - 0.12, 2.10, WALL + 0.33, x + hw + 0.12, 2.26, WALL + 0.42, 0.01)
 			if doors.find(x) in [3, 4, 5, 7]:      # (the clerks whose way in this is; the others' has been nailed up: `_counter`)
@@ -324,16 +329,16 @@ static func _walls(z: Node3D, k: Cd) -> void:
 					k.ball("iron", Vector3(q.x, q.y, 0.094), 0.012, 7, 0.7)
 				k.pop()
 		from = x + hw
-	Garden.wall(z, v2(from, WALL), v2(52.0, WALL), 0.15, 2.9, "pt.wh", W)
-	Garden.wall(z, v2(52.0, WALL + 0.35), v2(52.0, -5.75), 0.3, 2.75, "pt.wh", W)
-	Garden.wall(z, v2(52.35, -6.1), v2(107.4, -6.1), 0.3, 2.75, "pt.wh", W)
-	Garden.wall(z, v2(-11.4, 17.35), v2(-11.4, -7.25), 0.3, 2.75, "pt.wh", W)
+	Garden.wall(z, v2(from, WALL), v2(52.0, WALL), 0.15, 2.9, APRICOT, W)
+	Garden.wall(z, v2(52.0, WALL + 0.35), v2(52.0, -5.75), 0.3, 2.75, APRICOT, W)
+	Garden.wall(z, v2(52.35, -6.1), v2(107.4, -6.1), 0.3, 2.75, APRICOT, W)
+	Garden.wall(z, v2(-11.4, 17.35), v2(-11.4, -7.25), 0.3, 2.75, APRICOT, W)
 	var S := 17.3
 	for q: Array in [[-11.4, -8.9], [-4.1, 9.3], [12.7, 35.6], [40.4, 44.2]]:
-		Garden.wall(z, v2(q[0], S), v2(q[1], S), 0.3, 2.75, "pt.wh", W)
+		Garden.wall(z, v2(q[0], S), v2(q[1], S), 0.3, 2.75, APRICOT, W)
 	# the gates: to the street, to the hill, to the seals, to the baths. All alike, in small tiles; only the first is as tall as a cart
 	var g := {"w": 3.0, "h": 3.45, "head": "persian", "n": 12, "orders": BAND.duplicate(true), "rev": "trav", "sill": "cu.sl"}
-	Garden.arch(k, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.0, WALL + 0.05)), 2.4, 4.7, 1.1, g, {"crest": ["step", "pt.wh", 0.86, 0.6]})
+	Garden.arch(k, Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0.0, WALL + 0.05)), 2.4, 4.7, 1.1, g, {"key": APRICOT, "crest": ["step", APRICOT, 0.86, 0.6]})
 	var plain := {"w": 3.0, "h": 3.05, "head": "persian", "n": 9, "orders": BAND.duplicate(true), "rev": "pt.wh", "sill": "cu.sl"}
 	Garden.arch(k, Transform3D(Basis.IDENTITY, Vector3(-6.5, 0.3, S)), 2.4, 4.0, 0.9, plain)
 	plain["w"] = 2.4
@@ -410,8 +415,14 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 			n += 1
 	var g: RefCounted = z.grow()
 	var rng: RandomNumberGenerator = g.rng
-	Garden.field(z, Rect2(1.8, -6.9, 34.0, 10.5), 0.62, func(_x: float, _w: float) -> Variant: return ["clover", 1.5] if rng.randf() < 0.6 else ["turf", 1.2] if rng.randf() < 0.7 else ["cup.wh", 1.0], y)
-	Garden.field(z, Rect2(12.4, 6.4, 23.6, 10.6), 0.62, func(_x: float, _w: float) -> Variant: return ["clover", 1.5] if rng.randf() < 0.6 else ["turf", 1.2] if rng.randf() < 0.7 else ["cup.wh", 1.0], y)
+	# under the trees what comes up by itself: clover, and through the clover in drifts all that was ever thrown away here
+	var meadow := func(x: float, w: float) -> Variant:
+		if rng.randf() < 0.44:
+			return ["clover", 1.5] if rng.randf() < 0.6 else ["turf", 1.2]
+		var u := sin(x * 0.46 + 1.9 * sin(w * 0.37)) + 0.8 * sin(w * 0.71 - x * 0.19) + rng.randf_range(-0.35, 0.35)
+		return ["cup.mg", 1.0] if u > 0.75 else ["cup.or", 1.0] if u > 0.15 else ["cup.vi", 1.0] if u > -0.55 else ["poppy", 0.8] if u > -1.05 else ["cup.wh", 1.0]
+	Garden.field(z, Rect2(1.8, -6.9, 34.0, 10.5), 0.62, meadow, y)
+	Garden.field(z, Rect2(12.4, 6.4, 23.6, 10.6), 0.62, meadow, y)
 	# flowers for the vases, in rows a pace wide: what is white by the wall, what is dark by the way
 	var rows := ["eve", "eve", "iris", "aster", "lupin", "salvia", "lupin", "flag", "blood", "penst", "blood", "stipa.go"]
 	for i in rows.size():
@@ -722,9 +733,9 @@ static func _bath_walk(z: Node3D, k: Cd) -> void:
 	# the gate to the lane
 	var g := {"w": 3.0, "h": 3.05, "head": "flat", "n": 2, "orders": [[0.18, -0.03, "pt.bk"]], "rev": "maho", "sill": "cu.sl"}
 	Garden.arch(k, Transform3D(Basis.IDENTITY, Vector3(38.0, 1.2, 62.5)), 2.2, 3.8, 0.7, g, {"foot": "cu.gy"})
-	Garden.wall(z, v2(33.2, 62.5), v2(35.8, 62.5), 1.1, 3.4, "pt.wh", {"t": 0.6, "cap": "cu.bk"})
-	Garden.wall(z, v2(40.2, 62.5), v2(62.4, 62.5), 1.1, 3.4, "pt.wh", {"t": 0.6, "cap": "cu.bk"})
-	Garden.wall(z, v2(43.8, 62.2), v2(43.8, 49.2), 0.85, 2.7, "pt.wh", {"t": 0.6, "cap": "cu.bk"})
+	Garden.wall(z, v2(33.2, 62.5), v2(35.8, 62.5), 1.1, 3.4, LANE, {"t": 0.6, "cap": "cu.bk"})
+	Garden.wall(z, v2(40.2, 62.5), v2(62.4, 62.5), 1.1, 3.4, LANE, {"t": 0.6, "cap": "cu.bk"})
+	Garden.wall(z, v2(43.8, 62.2), v2(43.8, 49.2), 0.85, 2.7, LANE, {"t": 0.6, "cap": "cu.bk"})
 
 
 static func _towel(k: Cd, j: int) -> String:
@@ -792,15 +803,15 @@ static func _smoke(z: Node3D, k: Cd) -> void:
 	var y := 1.2
 	k.flat("cobb", Cd.rect2(-2.2, 62.3, 57.0, 69.4), y)
 	k.quad("cobb", Vector3(57.0, y, 62.3), Vector3(64.4, y + 0.592, 62.3), Vector3(64.4, y + 0.592, 69.4), Vector3(57.0, y, 69.4), Vector3(-0.08, 1, 0).normalized())
-	Garden.wall(z, v2(-1.2, 69.5), v2(62.4, 69.5), y, 3.6, "pt.gy", {"t": 0.7, "cap": "cu.bk", "foot": "poly"})
+	Garden.wall(z, v2(-1.2, 69.5), v2(62.4, 69.5), y, 3.6, LANE, {"t": 0.7, "cap": "cu.bk", "foot": "poly"})
 	var g := {"w": 3.0, "h": 3.05, "head": "round", "n": 9, "orders": [[0.24, 0.10, "cu.gy"]], "rev": "cu.gy", "sill": "cu.sl"}
-	Garden.arch(k, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-1.4, y, 66.0)), 2.3, 3.9, 0.8, g, {"foot": "poly", "key": "pt.gy"})
+	Garden.arch(k, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-1.4, y, 66.0)), 2.3, 3.9, 0.8, g, {"foot": "poly", "key": LANE})
 	for q: Array in [[60.6, 63.75], [68.25, 69.8]]:
-		Garden.wall(z, v2(-1.4, q[0]), v2(-1.4, q[1]), y, 3.3, "pt.gy", {"t": 0.6, "cap": "cu.bk"})
+		Garden.wall(z, v2(-1.4, q[0]), v2(-1.4, q[1]), y, 3.3, LANE, {"t": 0.6, "cap": "cu.bk"})
 	g["h"] = 4.05
 	g["orders"] = [[0.24, 0.10, "cu.bk"]]
-	Garden.arch(k, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(62.8, y + 0.4, 66.6)), 2.4, 5.0, 0.8, g, {"foot": "poly", "key": "pt.gy"})
-	Garden.wall(z, v2(62.8, 62.3), v2(62.8, 64.25), y, 3.8, "pt.gy", {"t": 0.6, "cap": "cu.bk"})
+	Garden.arch(k, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(62.8, y + 0.4, 66.6)), 2.4, 5.0, 0.8, g, {"foot": "poly", "key": LANE})
+	Garden.wall(z, v2(62.8, 62.3), v2(62.8, 64.25), y, 3.8, LANE, {"t": 0.6, "cap": "cu.bk"})
 	# the winter's wood, ends outward
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 63

@@ -15,13 +15,13 @@ const Z0 := -24.6
 const Z1 := -13.4
 const HOOP := 4.10                                   # how high it hangs
 const FIRST := {"id": "harem.first", "n": 7, "party": -2.2, "dir": -1.0, "W": 8.8,
-	"wall": "da.#3d0f12", "dado": "lq.#1a0b0a", "line": "goldk", "foot": "lq.#0f0706", "floor": "blkw", "top": "lq.#1a0b0a", "wood": "wal", "iron": "iron",
-	"linen": "mu.cm", "cover": "vt.#3d0f12", "gauze": "gauz", "rug": "rg.sun.d", "edge": "rp.#3a0f0f", "pic": "po.sitar", "mirror": "obs.m", "seat": ["vt.#3d0f12", "da.#6b4a22"],
+	"wall": "da.#6c1619", "dado": "lq.#42100d", "line": "goldk", "foot": "lq.#0f0706", "floor": "blkw", "top": "ta.#3a0f0d", "wood": "wal", "iron": "iron",
+	"linen": "mu.cm", "cover": "vt.#7a1519", "gauze": "gauz", "rug": "rg.sun.d", "edge": "rp.#3a0f0f", "pic": "po.sitar", "mirror": "obs.m", "seat": ["vt.#7a1519", "da.#a06a20"],
 	"robes": ["wo.#1d1211", "vt.#3d0f12", "da.#4a1816", "wo.#2a0f0e", "vt.#241010", "da.#3d0f12", "wo.#3a1512"], "vase": "gz.#120d0c", "twig": "willow.w", "slip": "wo.#b4cbc8", "flask": "gz.#1f0d0c",
 	"day": Color(1.0, 0.94, 0.86), "lamp": Color(1.0, 0.80, 0.55)}
 const SECOND := {"id": "harem.second", "n": 8, "party": -1.0, "dir": 1.0, "W": 5.9,
-	"wall": "da.#aebfbd", "dado": "ta.#d3d8d5", "line": "silv", "foot": "ta.#dfe3e0", "floor": "wd.#bdc4c1", "top": "ta.#dde1de", "wood": "wd.#b3bab8", "iron": "silv",
-	"linen": "wo.#17191c", "cover": "vt.#a9c0bd", "gauze": "gauz.k", "rug": "rg.sun.n", "edge": "rp.#a9c4c2", "pic": "po.sitar.n", "mirror": "mi", "seat": ["vt.#a9c0bd", "da.#7f97ae"],
+	"wall": "da.#8fd6cf", "dado": "ta.#d3d8d5", "line": "silv", "foot": "ta.#dfe3e0", "floor": "wd.#bdc4c1", "top": "ta.#dde1de", "wood": "wd.#b3bab8", "iron": "silv",
+	"linen": "wo.#17191c", "cover": "vt.#8ccdc6", "gauze": "gauz.k", "rug": "rg.sun.n", "edge": "rp.#a9c4c2", "pic": "po.sitar.n", "mirror": "mi", "seat": ["vt.#8ccdc6", "da.#6f9fd0"],
 	"robes": ["wo.#c9d2d0", "vt.#a9c0bd", "da.#b9cfcc", "wo.#d5dcda", "vt.#c3d0ce", "da.#a9c0bd", "wo.#b3c4c2"], "vase": "gz.#d9dedb", "twig": "willow", "slip": "wo.#4a1a16", "flask": "glass",
 	"day": Color(0.86, 0.96, 1.0), "lamp": Color(0.92, 0.96, 1.0)}
 
@@ -58,7 +58,7 @@ static func _consort(z: Node3D, C: Dictionary) -> void:
 	var court := {"y": 1.15, "h": 1.9, "deep": 0.62, "sill": C["dado"], "fill": "ja.k" if one else "ja.w", "fill_d": 0.40}
 	if one:
 		win = {0: [out.merged({"x": -2.9, "y": 0.46, "w": 1.9, "h": 2.6, "deep": 0.7, "sill": wood}), out.merged({"x": 2.9, "y": 0.46, "w": 1.9, "h": 2.6, "deep": 0.7, "sill": wood})],
-			2: [out.merged({"x": 2.7, "w": 1.3, "lamp": [C["day"], 0.42, 8.0, 0.4]}).merged(court), out.merged({"x": -2.7, "w": 1.3, "lamp": [C["day"], 0.42, 8.0, 0.4]}).merged(court)],
+			2: [out.merged({"x": 2.7, "w": 1.3, "lamp": [C["day"], 0.85, 9.0, 0.4]}).merged(court), out.merged({"x": -2.7, "w": 1.3, "lamp": [C["day"], 0.85, 9.0, 0.4]}).merged(court)],
 			1: [hole]}
 	else:
 		win = {0: [out.merged({"x": 0.55, "y": 0.46, "w": 0.72, "h": 2.6, "deep": 0.7, "sill": wood})],
@@ -143,7 +143,7 @@ static func _consort(z: Node3D, C: Dictionary) -> void:
 	k.put(_wick(k), Transform3D(Basis.IDENTITY, Vector3(0.33, 0.441, 0.02)))
 	k.pop()
 	k.pop()
-	z.omni(Vector3(X.call(0.34), 0.66, -15.62 - 1.55), C["lamp"], 0.55, 3.8, {"role": "eve", "by": 0.45, "gi": 0.8, "fog": 0.2, "spec": 0.2})
+	z.omni(Vector3(X.call(0.34), 0.66, -15.62 - 1.55), C["lamp"], 1.3, 6.0, {"role": "eve", "by": 0.7, "gi": 0.8, "fog": 0.2, "spec": 0.2})
 	z.thing({"id": id + ".mirror", "p": Vector3(X.call(0.4), 1.4, -15.62), "kind": "look", "reach": 2.8})
 	# two cupboards; one of them stands open, as it does over there
 	for i in 2:
@@ -239,7 +239,7 @@ static func _bed(z: Node3D, k: Cd, C: Dictionary, bed: Vector2, to: float) -> vo
 	# the first sleeps round a lamp; the second under a piece of sky, and by night she has a lamp too
 	k.put(_lamp(k, C["iron"]), Transform3D(Basis.IDENTITY.scaled(Vector3(1.35, 1.35, 1.35)), Vector3(bed.x, 3.15, bed.y)))
 	k.tube(C["iron"], PackedVector3Array([Vector3(bed.x, 3.14, bed.y), Vector3(bed.x, 5.0 if one else 6.32, bed.y)]), 0.0035, 5)
-	z.omni(Vector3(bed.x, 2.58, bed.y), C["lamp"], 3.1 if one else 1.5, 11.0 if one else 9.5, ({"shadow": true, "gi": 1.4, "fog": 0.45, "size": 0.03, "spec": 0.25} if one else {"role": "eve", "by": 0.0, "shadow": true, "gi": 1.2, "fog": 0.4, "size": 0.03, "spec": 0.2}))
+	z.omni(Vector3(bed.x, 2.58, bed.y), C["lamp"], 6.4 if one else 1.5, 13.0 if one else 9.5, ({"shadow": true, "gi": 1.4, "fog": 0.45, "size": 0.03, "spec": 0.25} if one else {"role": "eve", "by": 0.0, "shadow": true, "gi": 1.2, "fog": 0.4, "size": 0.03, "spec": 0.2}))
 	z.thing({"id": str(C["id"]) + ".bed", "p": Vector3(bed.x, 0.7, bed.y), "kind": "sit", "reach": 2.4})
 	z.thing({"id": str(C["id"]) + ".lengths", "p": Vector3(bed.x, 3.4, bed.y), "kind": "look", "reach": 5.0})
 	z.thing({"id": str(C["id"]) + ".slippers", "p": Vector3(bed.x + cos(to) * 1.62, 0.1, bed.y + sin(to) * 1.62), "kind": "look", "reach": 2.0})

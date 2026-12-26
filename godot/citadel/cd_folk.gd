@@ -83,8 +83,8 @@ func material(b: String) -> ShaderMaterial:
 	for q: Array in J["cloths"]:
 		s.append(Vector4(q[1], q[2], q[3], q[4]))
 		r.append(Vector4(q[5], q[6], q[7], 0))
-	s.resize(32)
-	r.resize(32)
+	s.resize(48)
+	r.resize(48)
 	m.set_shader_parameter("stuff", s)
 	m.set_shader_parameter("stuff2", r)
 	m.set_shader_parameter("creased", float((J["cloths"] as Array).size()))      # (the creases lie behind the last of the cloths)

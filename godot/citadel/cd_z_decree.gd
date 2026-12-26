@@ -32,7 +32,7 @@ const DZ := 13.2               # the dais' edge
 const AP := 18.8               # the apse's front
 const WARM := Color(1.0, 0.77, 0.49)
 const G := "goldm"             # behind the throne, and nowhere else in the hall
-const NIGHT := "ta.#142c2e"    # what is behind the ladies' screens
+const NIGHT := "ta.#0c4a5a"    # what is behind the ladies' screens
 const PALE := {"lacquer": "wal", "gold": "brass", "cr": "bk", "tq": "bk", "gr": "bk", "bl": "bk", "sf": "bk", "cloth": "mu.cm", "wood": "wal", "stone": "blk", "tile": "blk", "ceramic": "cu.#2e2a26"}
 
 # the threads (cd_warp.gdshader draws them, and has the same numbers)
@@ -151,7 +151,7 @@ static func _floor(z: Node3D, k: Cd) -> void:
 
 # ------------------------------------------------------------------ the nave's two walls
 static func _bands() -> Array:
-	return [[0.0, 1.12, "noir"], [1.12, 4.2, "cal"], [4.2, 8.46, "cv.wh"], [8.46, 9.22, "net"], [9.22, 13.95, "gn.wh"], [13.95, FACE, "net"]]
+	return [[0.0, 1.12, "noir"], [1.12, 4.2, "cal"], [4.2, 8.46, "cv.wh"], [8.46, 9.22, "net"], [9.22, 13.95, "gn.hours"], [13.95, FACE, "net"]]
 
 
 static func _nave(z: Node3D, k: Cd) -> void:
@@ -161,7 +161,7 @@ static func _nave(z: Node3D, k: Cd) -> void:
 		var ops: Array = []
 		var flip := -1.0 if s < 0.0 else 1.0      # (the wall's frame runs left to right as one faces it)
 		var at := func(zz: float) -> float: return 22.0 + flip * zz
-		var line: Array = [[0.030, -0.03, "net"], [0.36, 0.12, "gn.wh"], [0.030, 0.05, "net"]]
+		var line: Array = [[0.030, -0.03, "net"], [0.36, 0.12, "gn.hours"], [0.030, 0.05, "net"]]
 		for j in 5:
 			var zz := Z0 + B * (j + 0.5)
 			if j < 4:
@@ -437,11 +437,12 @@ static func _galleries(z: Node3D, k: Cd) -> void:
 		_dark(z, fr, 44.0, 5.0, ops)
 		for op: Dictionary in ops:
 			if op.get("day", false):
-				z.area(fr * Vector3(op["s"], 2.7, 0.10), fr.basis.z, 2.3, 2.8, Color(0.93, 0.97, 1.0), 1.0, 26.0, {"role": "day", "spec": 0.2, "fog": 0.0})
+				z.area(fr * Vector3(op["s"], 2.7, 0.10), fr.basis.z, 2.3, 2.8, Color(0.93, 0.97, 1.0), 1.5, 26.0, {"role": "day", "spec": 0.2, "fog": 0.0})
 		var r := {"poly": fl, "y": GAL, "h": 5.0, "c": v2(s * 14.0, 0)}
-		Rooms.ceiling(z, r, fl, GAL + 5.0, {"k": "beams", "beam": "beam.k", "board": "smok.w", "gold": "iron", "bracket": "beam.k", "gap": 1.1, "w": 0.18, "h": 0.24})
+		Rooms.ceiling(z, r, fl, GAL + 5.0, {"k": "beams", "beam": "beam.k", "board": "wd.#743523", "gold": "iron", "bracket": "beam.k", "gap": 1.1, "w": 0.18, "h": 0.24})
 		for e: float in [-1.0, 1.0]:      # the galleries' two ends
 			k.wall2(v2(s * AISLE, e * 22.0), v2(s * WALL, e * 22.0), v2(s * 14.0, 0), GAL, GAL + 5.0, [], [[GAL, GAL + 0.16, "wal"], [GAL + 0.16, GAL + 5.0, NIGHT]])
+		k.put(Parts.rug(k, "br.wheel", 1.10, 30.0, "vt.cr", "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(s * 14.5, GAL + 0.003, 0.0)))
 		# the ladies' places at the screens. There is no lamp up here: it was asked for once
 		for j in 4:
 			var mid := Z0 + B * (j + 0.5)
@@ -449,7 +450,7 @@ static func _galleries(z: Node3D, k: Cd) -> void:
 				var zz := mid + q + 0.10 * sin(mid * 3.0 + q * 5.0)
 				if s > 0.0 and zz < -18.2:
 					continue
-				k.put(Parts.cushion(k, ["da.#17393b", "da.#221f1d", "da.#4a4238"][absi(int(zz * 7.0)) % 3], 0.56, 0.56, 0.16, "wo.#3a332c"), Transform3D(Basis(Vector3.UP, s * PI * 0.5 + 0.2 * sin(zz * 9.0)), Vector3(s * 13.05, GAL + 0.004, zz)))
+				k.put(Parts.cushion(k, ["br.suns", "br.horn", "br.opal", "br.purp", "br.arch"][absi(int(zz * 7.0)) % 5], 0.56, 0.56, 0.16, "wo.#3a332c"), Transform3D(Basis(Vector3.UP, s * PI * 0.5 + 0.2 * sin(zz * 9.0)), Vector3(s * 13.05, GAL + 0.004, zz)))
 			if (j + (0 if s < 0.0 else 1)) % 2 == 1:
 				k.put(_wager(k), Transform3D(Basis(Vector3.UP, s * PI * 0.5), Vector3(s * 13.12, GAL, mid + 0.05)))
 
@@ -504,7 +505,7 @@ static func _ends(z: Node3D, k: Cd) -> void:
 	# the north wall: the great door, and over it the wheel
 	var a := v2(-NAVE, Z0)
 	var b := v2(NAVE, Z0)
-	var door := {"s": 10.0, "w": 4.4, "h": 8.0, "head": "persian", "n": 14, "deep": 1.32, "rev": "gn.wh", "sill": "blk", "orders": [[0.62, 0.12, "noir"], [0.26, 0.10, "zel.k"], [0.020, 0.04, "bron"]]}
+	var door := {"s": 10.0, "w": 4.4, "h": 8.0, "head": "persian", "n": 14, "deep": 1.32, "rev": "gn.hours", "sill": "blk", "orders": [[0.62, 0.12, "noir"], [0.26, 0.10, "zel.k"], [0.020, 0.04, "bron"]]}
 	var W := Plan.WHEEL_WIN
 	var wheel := {"s": 10.0, "y": W.x - W.y, "w": W.y * 2.0, "h": W.y * 2.0, "head": "circle", "n": 24, "deep": 1.15, "rev": "net", "shut": true, "fill": z.mats.call("pic", "gl.wheel", 10.0, 10.0), "fill_d": 0.72, "pic": true,
 		"orders": [[0.50, 0.12, "noir"], [0.020, 0.06, "bron"]]}
@@ -1080,6 +1081,7 @@ static func _things(z: Node3D) -> void:
 	thing.call("scissors", Vector3(1.35, 0.9, STONE + 1.75), "look", 2.2)
 	thing.call("window", Vector3(0, 15.0, Z0 + 0.5), "look", 30.0)
 	thing.call("net", Vector3(0, 21.0, -4.0), "look", 26.0)
+	thing.call("vault", Vector3(0, 20.0, -17.0), "look", 18.0)
 	thing.call("ring", Vector3(0, 8.6, STONE), "look", 9.0)
 	thing.call("steps", Vector3(0, 0.4, 12.0), "look", 3.0)
 	thing.call("tails", Vector3(-7.0, 3.0, DZ + 0.7), "look", 6.0)

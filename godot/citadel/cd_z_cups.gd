@@ -334,7 +334,7 @@ static func _cupboard(k: Cd, trim: String, seed_: int) -> void:
 		k.lathe_z("bron", Vector3(x, 0.31, 1.12), 0.03, 0.02, 12)
 		k.bx("lq." + trim, x - 0.36, 2.28, 1.095, x + 0.36, 2.48, 1.112, 0.004, "n")
 	k.put(Parts.cushion(k, "mu.cm", 2.06, 0.98, 0.14, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.62, 0.55)))
-	k.put(Parts.cushion(k, ["wo.#2c3440", "wo.#4b4334", "wo.#4a2a22", "wo.#39403a"][seed_ % 4], 1.35, 1.00, 0.11), Transform3D(Basis(Vector3.UP, 0.03 * sin(seed_ * 3.0)), Vector3(-0.32, 0.72, 0.56)))
+	k.put(Parts.cushion(k, ["ab.blue", "ab.gold", "ab.red", "ab.green"][seed_ % 4], 1.35, 1.00, 0.11), Transform3D(Basis(Vector3.UP, 0.03 * sin(seed_ * 3.0)), Vector3(-0.32, 0.72, 0.56)))
 	k.put(Parts.pillow(k, "mu.wh", 0.66, 0.38, 0.13), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.79, 0.755, 0.54)))
 	Parts.cloth(k, "da." + trim, 0.95, 1.52, 24, 8, func(u: float, v: float) -> Vector3:
 		return Vector3(-1.03 + 0.62 * u + (0.02 * sin(v * 5.0)), 2.18 - 1.50 * v, 1.02 + 0.035 * sin(u * 34.0) * (0.6 + 0.4 * v)), true)

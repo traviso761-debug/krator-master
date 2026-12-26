@@ -440,7 +440,7 @@ static func _wax(z: Node3D) -> void:
 	var pane := {"head": "trap", "orders": [[0.12, -0.04, OAK]], "rev": LIME, "deep": 0.6, "open": true, "sill": LIME}
 	var west: Array = []
 	for x: float in [2.375, -2.425]:
-		west.append(pane.merged({"x": x, "y": 2.2, "w": 1.0, "h": 1.5, "rev": "wax.w", "sill": "wax.w", "lamp": [DAY, 1.1, 11.0, 0.5]}))
+		west.append(pane.merged({"x": x, "y": 2.2, "w": 1.0, "h": 1.5, "rev": "wax.w", "sill": "wax.w", "lamp": [DAY, 2.8, 12.0, 0.6]}))
 	var south: Array = []
 	for x: float in PANES:
 		south.append(pane.merged({"x": -6.0 - x, "y": 0.90, "w": 0.84, "h": 1.34, "rev": "wax.w", "sill": "wax.w"}))
