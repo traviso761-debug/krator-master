@@ -13,6 +13,9 @@ extends RefCounted
 ## `stands(q)`: is it a good place to stand: dry, level, no edge, wall or heap at one's feet. `stand(q)`: the nearest that is (a
 ## spot laid out by the size of a lot falls in the basin of a quay, or in a wall).
 ## `feet(body, q, yaw, moving)` is the height of a body's feet from one frame to the next.
+## `clear(a, b)`: can one walk straight from one point to another: no water, no wall and no high step between.
+## `way(from, to)`: the way on foot to the nearest of some points, round what stands between (from a door to the street). It is slow
+## (tens of milliseconds): a town looks its doors up ahead (battered_port/bp_legs.gd).
 ## Each takes `near`, about how high they are, for who is on a stair or in the rock under the town: theirs is the dry floor nearest
 ## to it, and it is the answer where nothing is drawn. Without it they are in the open.
 
@@ -29,6 +32,13 @@ const FOOT := 0.12                      # m: half a foot's length
 const TILT := 0.08                      # m: how far it may be off under the foot itself
 const STRIDE := 0.7                     # m: how far ahead of a walker the floor is looked up
 const CELL := 16.0                      # m: the grid the lots are kept on
+const KERB := 0.36                      # m: a step up nobody minds; one as high as STEP is climbed if there is no way round
+const BREAST := 1.1                     # m over the floor: what is across it there is a wall
+const KNEE := 0.5                       # m: what is across it there is a fence
+const BERTH := 0.3                      # m: how far to the side of a way that is looked for there must still be room
+const FINE := 0.18                      # m: how close together the floor is looked at along a line
+const PACE := 2                         # nodes of the lattice to a step of a search (and one between them is looked at)
+const THROUGH := 400.0                  # times its length: what going through water or a wall or up a ledge costs a search
 
 enum {GROUND, LAID, PIECE, WATER, LAKE} # what a face belongs to (WATER: a piece's own basin, or a stream)
 
@@ -80,10 +90,13 @@ class Solid:
 		return got
 
 	## is a point inside something solid of it? A line from there goes out of more solids than it goes into. Not all are closed (a
-	## terrace may have no back, a plinth has no bottom), so three ways of eight are enough; under an awning, whose cloth is one
-	## sheet, or in a room there are two at the most (every piece of the eternian and xanadu kits measured, 2026-12-25)
+	## terrace may have no back, a plinth has no bottom), so three ways of eight are enough. But where two solids stand flush the way
+	## out of the one and into the next are at one place and only one of them is met, so a line past a row of them may miscount: one
+	## of the eight at least must meet its first face from behind, as nobody does who stands outside. (Against the winding number at
+	## 104,000 places in and about the port's 61 pieces, 2026-12-25: nothing solid is missed; 1 in 100 of the rest is taken for it)
 	func holds(p: Vector3) -> bool:
 		var goes_out := 0
+		var behind := false
 		for k in 8:
 			var d := Vector3.RIGHT.rotated(Vector3.UP, 0.1 + k * TAU / 8.0)
 			var at := p
@@ -92,12 +105,14 @@ class Solid:
 				var h := mesh.intersect_ray(at, d)
 				if h.is_empty():
 					break
-				n += 1 if out[h["face_index"]].dot(d) > 0.0 else -1
+				var leaves := out[h["face_index"]].dot(d) > 0.0
+				behind = behind or (leaves and i == 0)
+				n += 1 if leaves else -1
 				at = h["position"] + d * 0.001
 			goes_out += 1 if n > 0 else 0
-			if goes_out == 3 or k - goes_out == 5:
+			if (behind and goes_out >= 3) or k - goes_out == 5:
 				break
-		return goes_out == 3
+		return behind and goes_out >= 3
 
 
 var _ground: RefCounted = null
@@ -215,14 +230,16 @@ func _look(q: Vector2, near: float) -> Vector2:
 	var F := _column(q)
 	var open := is_nan(near)
 	var lake := -INF
+	var under := -INF                   # what lies lower is a tunnel's: nobody's in the open
 	for f: Array in F:
 		lake = f[0] - WADE if f[2] == LAKE else lake
+		under = f[0] - STOREY if f[2] == GROUND and open else under
 	var at := -1
 	var bed := -1                       # a lake's, where there is nothing else
 	var foot := -1
 	for i in F.size():
 		var f: Array = F[i]
-		if not f[1] or f[2] >= WATER or (f[2] == PIECE and f[0] - f[5] > STOREY):
+		if not f[1] or f[2] >= WATER or f[0] < under or (f[2] == PIECE and f[0] - f[5] > STOREY):
 			continue
 		if not open and (absf(f[0] - near) > (REACH if at < 0 else absf(F[at][0] - near)) or _deep(F, i) > WADE):
 			continue
@@ -354,3 +371,198 @@ func feet(body: Dictionary, q: Vector2, yaw: float, moving: bool, near := NAN) -
 		to = Vector3(ahead.x, floor_at(ahead, near), ahead.y)
 	body["stride"] = [from, to]
 	return y
+
+
+## is there a wall between two points at the height of a breast over their floors, or a fence at the height of a knee (over the higher
+## one: what is under that is a ledge)
+func _walled(a: Vector2, ya: float, b: Vector2, yb: float) -> bool:
+	for up: float in [BREAST, KNEE]:
+		var y := maxf(ya, yb) + up
+		if not _laid.mesh.intersect_segment(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y)).is_empty():
+			return true
+		for L: Array in _lots.get(Vector2i((a / CELL).floor()), []):
+			var p: Vector2 = (a - L[1]).rotated(L[2])
+			if not L[4].has_point(p):
+				continue
+			var q: Vector2 = (b - L[1]).rotated(L[2])
+			if not (L[0][0] as Solid).mesh.intersect_segment(Vector3(p.x, y - L[3], p.y), Vector3(q.x, y - L[3], q.y)).is_empty():
+				return true
+	return false
+
+
+## can one walk straight from a to b: a dry floor with room to stand up all the way, no step in it higher than `up` and no wall across
+## it. `berth`: with so much room to either side too (but for the ends: one may be a door)
+func clear(a: Vector2, b: Vector2, near_a := NAN, near_b := NAN, berth := 0.0, up := KERB) -> bool:
+	var L := a.distance_to(b)
+	var n := maxi(1, ceili(L / FINE))
+	var p := a
+	var y := NAN
+	for i in n + 1:
+		var q := a.lerp(b, float(i) / n)
+		var h := _dry(q, lerpf(near_a, near_b, float(i) / n))
+		if is_nan(h) or absf(h - y) > up or (i > 0 and _walled(p, y, q, h)):
+			return false
+		p = q
+		y = h
+	if berth <= 0.0 or L < berth * 4.0:
+		return true
+	var d := (b - a) / L * berth
+	return [d.orthogonal(), -d.orthogonal()].all(func(o: Vector2) -> bool: return clear(a + d + o, b - d + o, near_a, near_b, 0.0, up))
+
+
+## the way on foot from a point to whichever of some others is nearest on foot: {to: which one, by: the corners between, through: is
+## there no way but through water or something solid or over a ledge higher than STEP, out: how many of the corners are passed before
+## the last of that is behind them}; {} if none is to be reached. Whoever starts in a solid kiln comes out of it by the shortest way
+## through: `by[out]` is where they stand clear of it
+func way(from: Vector2, to: PackedVector2Array, near := NAN) -> Dictionary:
+	var shut := {}                      # steps of the lattice that are found not to be clear, looked at closely
+	for go in 80:
+		var got := _search(from, to, near, shut)
+		if got.is_empty():
+			return {}
+		var line: PackedVector2Array = got[0]
+		var bars: Array = got[1]        # is it hard to come to each from the one before
+		var steps: Array = got[2]       # the nodes they are
+		var last := bars.rfind(true)    # (the last step through something)
+		var by := PackedVector2Array()
+		var out := 0
+		var was := shut.size()
+		var i := 0
+		while i < line.size() - 1:
+			var j := i + 1
+			if not bars[j]:
+				var free := bars.find(true, j)
+				for berth: float in [BERTH, BERTH * 0.5, 0.0]:
+					var far := (free if free > 0 else line.size()) - 1
+					while far > j and not clear(line[i], line[far], near, near, berth):
+						far -= 1
+					if far > j:
+						j = far
+						break
+				if j == i + 1 and not clear(line[i], line[j], near, near, 0.0, STEP):
+					shut[[steps[i], steps[j]]] = true
+			i = j
+			if i < line.size() - 1:
+				by.append(line[i])
+				out += 1 if i < last else 0
+		if shut.size() == was or go == 79:
+			return {"to": got[3], "by": by, "out": out, "through": last > 0}
+	return {}
+
+
+## the search under way(): [its points, is it hard to come to each from the one before, the lattice's nodes they are, which of `to` it
+## ends at], or []
+func _search(from: Vector2, to: PackedVector2Array, near: float, shut: Dictionary) -> Array:
+	var pace := GRAIN * PACE
+	var goals := {}
+	for i in to.size():
+		if not is_nan(_dry(to[i], near)):
+			goals.get_or_add(Vector2i((to[i] / pace).round()) * PACE, i)
+	if goals.is_empty():
+		return []
+	# the node of the lattice they start by: the nearest there is nothing before
+	var first := Vector2i((from / pace).round()) * PACE
+	var round := range(9).map(func(i: int) -> Vector2i: return first + Vector2i(i % 3 - 1, i / 3 - 1) * PACE)
+	round.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (Vector2(a) * GRAIN).distance_to(from) < (Vector2(b) * GRAIN).distance_to(from))
+	round = round.filter(func(k: Vector2i) -> bool: return clear(from, Vector2(k) * GRAIN, near, near, 0.0, STEP))
+	var shut_in := round.is_empty()
+	first = first if shut_in else round[0]
+	var ahead := func(k: Vector2i) -> float:              # (never more than what is left to walk)
+		var best := INF
+		for g: Vector2i in goals:
+			best = minf(best, Vector2(g - k).length_squared())
+		return sqrt(best) * GRAIN
+	var home: Array = _lots.get(Vector2i((from / CELL).floor()), []).filter(func(L: Array) -> bool: return L[4].grow(2.0 - EDGE).has_point((from - L[1]).rotated(L[2])))
+	var cost := {first: 0.0}
+	var back := {}                      # node -> [the one before it, was it hard to come from there]
+	var done := {}
+	var open: Array = [[ahead.call(first), first]]        # (a binary heap)
+	var end := Vector2i.MAX
+	while not open.is_empty() and done.size() < 40000:
+		var k: Vector2i = _pop(open)[1]
+		if done.has(k):
+			continue
+		done[k] = true
+		if goals.has(k):
+			end = k
+			break
+		var y := _node(k, near)
+		for i in range(-1, 2):
+			for j in range(-1, 2):
+				var m := k + Vector2i(i, j) * PACE
+				if m == k or done.has(m):
+					continue
+				var h := _node(m, near)
+				var mid := _node((k + m) / 2, near)
+				var hard: bool = is_nan(h) or is_nan(mid) or absf(h - mid) > STEP or (not is_nan(y) and (absf(mid - y) > STEP or _walled(Vector2(k) * GRAIN, y, Vector2(m) * GRAIN, h)))
+				var c := Vector2(i, j).length() * pace
+				if hard or shut.has([k, m]):
+					hard = true
+					c *= THROUGH
+				else:
+					var up := 0.0 if is_nan(y) else maxf(absf(h - mid), absf(mid - y))
+					c += maxf(up - 0.2, 0.0) * (4.0 if up <= KERB else 20.0)
+					if [Vector2i(PACE, 0), Vector2i(-PACE, 0), Vector2i(0, PACE), Vector2i(0, -PACE)].any(func(o: Vector2i) -> bool: return not absf(_node(m + o, near) - h) <= STEP):
+						c *= 1.6                      # (hard by a wall or an edge)
+					if _yard(Vector2(m) * GRAIN, home):
+						c *= 2.0
+				c += cost[k]
+				if c < cost.get(m, INF):
+					cost[m] = c
+					back[m] = [k, hard or is_nan(y)]
+					_push(open, [c + ahead.call(m), m])
+	if end == Vector2i.MAX:
+		return []
+	var line := PackedVector2Array([to[goals[end]]])      # from its end to its beginning, then turned round
+	var bars := [false]
+	var steps := [end]
+	var at := end
+	while back.has(at):
+		bars[-1] = bars[-1] or back[at][1]
+		at = back[at][0]
+		line.append(Vector2(at) * GRAIN)
+		bars.append(false)
+		steps.append(at)
+	if shut_in and is_nan(_dry(from, near)):
+		line[-1] = from
+	else:
+		bars[-1] = shut_in
+		line.append(from)
+		bars.append(false)
+		steps.append(first)
+	line.reverse()
+	bars.reverse()
+	steps.reverse()
+	return [line, bars, steps, goals[end]]
+
+
+## is a point in the yard or the house of a lot that is not one of these
+func _yard(q: Vector2, home: Array) -> bool:
+	return _lots.get(Vector2i((q / CELL).floor()), []).any(func(L: Array) -> bool:
+		return not home.has(L) and L[4].grow(-EDGE).has_point((q - L[1]).rotated(L[2])))
+
+
+static func _push(heap: Array, item: Array) -> void:
+	heap.append(item)
+	var i := heap.size() - 1
+	while i > 0 and heap[(i - 1) >> 1][0] > item[0]:
+		heap[i] = heap[(i - 1) >> 1]
+		i = (i - 1) >> 1
+	heap[i] = item
+
+
+static func _pop(heap: Array) -> Array:
+	var top: Array = heap[0]
+	var item: Array = heap.pop_back()
+	var i := 0
+	while i * 2 + 1 < heap.size():
+		var c := i * 2 + 1
+		if c + 1 < heap.size() and heap[c + 1][0] < heap[c][0]:
+			c += 1
+		if heap[c][0] >= item[0]:
+			break
+		heap[i] = heap[c]
+		i = c
+	if not heap.is_empty():
+		heap[i] = item
+	return top

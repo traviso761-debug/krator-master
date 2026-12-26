@@ -6,11 +6,13 @@
 // between the benches), the fixed hero pieces (Bare-Stone Head citadel, the Seamount-Watch gong tower, the Council of Bare
 // Lintels' hall), the extras (the four cliff hoists, the chain boom across the throat, the Da-wò-hò vault, the 640 m bolt-hole),
 // the berths in the Kettle with the fleet (src/55-bp-hoists-fleet.js's fleetSpec, kits/ringsea keys), the quay D6, the census
-// and the zones. --check makes it again and fails when the written file differs.
+// and the zones. --check makes it again and fails when the written file differs. What people walk on round the Kettle's shore and
+// in the vault, and the masonry under it, is bp-shore.js's (extras.shore: godot/battered_port/bp_shore.gd draws it).
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const L = require('./bp-load.js');
 const S = L.BP_SITE;
+const SHORE = require('./bp-shore.js');
 const OUT = path.join(L.ROOT, 'godot', 'data', 'battered-port', 'battered-port-laid.json');
 const r2 = v => Math.round(v * 100) / 100, r4 = v => Math.round(v * 1e4) / 1e4;
 const gy = (x, z) => r2(S.bareGround(x, z));
@@ -70,16 +72,77 @@ const lots = P.lots.map(l => {
     dress: {mask: 'blanked', lintel: D.doorMaskMode, eyes: D.lintelEyes, plinth: D.plinthMat, mortar: D.mortarMat, roof: D.roofGlaze,
       gallery: D.seaGallery || undefined, noGold: true, noCyan: true}};
 });
+/* the boom's towers stand clear of the crater wall with their doors to the stairs that come up to them, and the lots whose door is
+   not where the laid box puts it say where it is and how high its sill (bp-shore.js) */
+const lotOf = id => { const l = lots.find(l => l.id === id); if (!l) throw new Error('bp-shore.js names ' + id + ', which is not laid'); return l; };
+for (const T of SHORE.towers) {
+  const l = lotOf(T.lot);
+  if (l.key !== 'et_wall_tower') throw new Error('bp-shore.js: ' + T.lot + ' is ' + l.key + ', not a boom tower');
+  if (l.x !== T.x || l.z !== T.z) l.movedFrom = [l.x, l.z];
+  l.x = T.x; l.z = T.z; l.ry = T.ry;
+}
+for (const [id, D] of Object.entries(SHORE.doors)) Object.assign(lotOf(id), D);
+/* the coaster quays' people live in the watch kiosk on the deck (71-et-harbour.js: 11 m to the west, its door to the front); the middle
+   of the front, where a house has its door, is water */
+for (const l of lots) if (l.key === 'et_quay') {
+  const u = -11, v = -1.6, c = Math.cos(l.ry), n = Math.sin(l.ry);
+  l.door = [r2(l.x + u * c + v * n), r2(l.z - u * n + v * c)];
+}
+/* a storehouse whose dock and basin reach 8.5 m further than its laid box, over the whole width of the Hoist 2 Radial Way */
+{
+  const l = lotOf('rim:141');
+  if (l.key !== 'et_warehouse' || l.x !== -51) throw new Error('rim:141 is not the storehouse on the Hoist 2 Radial Way any more');
+  l.movedFrom = [l.x, l.z];
+  l.x = -43; l.y = gy(l.x, l.z);
+}
+/* the kit's walled terraces have no way up from field to field, nor two of its canal landings and the higher fish landing one down
+   from their decks: a flight of steps for each, in the piece's own frame ([across, out to the front, up from its foot], null: on the
+   ground, however far that is; godot/battered_port/bp_shore.gd draws them). A terrace's go over its dry-stone wall */
+{
+  const stiles = [9.75, 5.25, 0.75, -3.75].map((v, k) => ({w: 1.2, pts: [[9.4, v + 0.22, r2(0.65 + 0.9 * k)], [9.4, r2(v + 2.46), k ? r2(0.9 * k - 0.6) : null]]}));
+  for (const l of lots) if (l.key === 'et_terraces') l.steps = stiles;
+  for (const [id, key, steps] of [
+    ['cove:5', 'et_canal_landing', [{w: 1, pts: [[6.48, -6, 1.23], [6.48, -4.8, 1.23], [6.48, -2.8, 0]]}]],
+    ['cove:24', 'et_canal_landing', [{w: 1, pts: [[6.48, -6, 1.23], [6.48, -4.8, 1.23], [6.48, -2.8, 0]]}]],
+    ['cove:26', 'et_fish_landing', [{w: 1.4, pts: [[5, -8, 0.4], [5, -9, null]]}]]]) {
+    if (lotOf(id).key !== key) throw new Error(id + ' is not the ' + key + ' its steps are for');
+    lotOf(id).steps = steps;
+  }
+}
 
 /* ---------------------------------------------------------------- the ways */
 const ways = [];
 for (const [tier, plan] of [['rim', P.rimPlan], ['cove', P.covePlan]])
   for (const w of plan.ways) ways.push({id: tier + ':way:' + w.id, cls: w.cls, w: w.w, tag: w.tag || '', tier, pts: w.pts.map(p => [r2(p[0]), r2(p[1])])});
-/* the cliff stair between the rim and the Kettle, and the towpath on to the vault: the pedestrian graph's stair nodes
-   (src/60-bp-sim.js buildNavGraph), read from its text so the two never part */
+/* the shore's lanes and built walks (bp-shore.js): the towpath to the vault on the beach, the paths on to the boom's towers, the
+   lanes between the service way and the quay front, the quay round the vault's basin */
+for (const {id, tag, pts} of SHORE.lanes) {
+  const w = ways.find(w => w.id === id);
+  if (w) w.pts = pts;
+  else ways.push({id, cls: 'lane', w: 3, tag, tier: 'cove', pts});
+}
+for (const w of SHORE.towers.map(T => T.way).concat(SHORE.ways)) ways.push(w);
+{
+  const q = ways.find(w => w.id === 'cove:way:0');
+  q.pts = q.pts.filter(p => p[0] >= SHORE.QUAY_FRONT_WEST);
+  // the service way ran on from the foot of the slope 60 m up the crater wall at either end, over the cuts of Hoists 1 and 4
+  const s = ways.find(w => w.id === 'cove:way:1');
+  s.pts = s.pts.filter(p => p[0] >= SHORE.SERVICE_WAY[0] && p[0] <= SHORE.SERVICE_WAY[1]);
+}
+/* the citadel ward's court lane, which core/city laid straight through the Hall of Lost Ships: it ends at the Mid-Rim Street from the
+   north, and another goes on from there round the hall's east side, between the huts */
+{
+  const w = ways.find(w => w.id === 'rim:way:14');
+  if (w.tag !== 'lane d1_east' || !w.pts.some(p => p[1] > -432 && p[1] < -404)) throw new Error('rim:way:14 is not the lane through the hall any more: look at rim:lane:hall');
+  w.pts = w.pts.filter(p => p[1] <= -451);
+  ways.push({id: 'rim:lane:hall', cls: w.cls, w: w.w, tag: 'Lane of Lost Ships', tier: 'rim', pts: [[-153.74, -365], [-153.74, -391], [-152.6, -395.6],
+    [-149, -401.6], [-146.5, -408], [-145.2, -414], [-144.6, -419], [-143.2, -421.9], [-140.6, -423.6], [-138, -425.6], [-136.8, -429], [-136.3, -434], [-136.3, -451]]});
+}
+/* the cliff stair between the rim and the Kettle: the pedestrian graph's stair nodes (src/60-bp-sim.js buildNavGraph), read from
+   its text so the two never part */
 {
   const src = L.rd('settlements/battered-port/src/60-bp-sim.js'), node = {};
-  const re = /addNode\('((?:rim_d2_west|stair_\w+|cove_d6_\w+|vault_d7_\w+))',\s*(.+?),\s*'(\w+)'\);/g;
+  const re = /addNode\('((?:rim_d2_west|stair_\w+|cove_d6_\w+))',\s*(.+?),\s*'(\w+)'\);/g;
   let m;
   while ((m = re.exec(src))) node[m[1]] = vm.runInThisContext('[' + m[2] + ']');
   const rimW = src.match(/\['rim_d2_west',\s*(-?\d+),\s*(-?\d+)\]/);
@@ -105,10 +168,35 @@ for (const [tier, plan] of [['rim', P.rimPlan], ['cove', P.covePlan]])
     ways.push({id: 'stair:hoist2', cls: 'stair', w: 3.5, tag: 'Hoist 2 Cliff Stair (rim to Kettle quay)', tier: 'cliff', nodes: chain,
       pts: pts.map(p => [r2(p[0]), r2(p[2])]), ys: pts.map(p => r2(p[1])), ground: pts.map(p => gy(p[0], p[2]))});
   } else notes.push('the cliff stair nodes were not found in 60-bp-sim.js');
-  if (node.cove_d6_west && node.vault_d7_wharf && node.vault_d7_silk) {
-    const pts = [node.cove_d6_west, node.vault_d7_wharf, node.vault_d7_silk];
-    ways.push({id: 'tunnel:vault', cls: 'tunnel', w: 3.5, tag: 'Quay to Da-wò-hò vault passage', tier: 'cave', nodes: ['cove_d6_west', 'vault_d7_wharf', 'vault_d7_silk'],
-      pts: pts.map(p => [r2(p[0]), r2(p[2])]), ys: pts.map(p => r2(p[1]))});
+}
+notes.push('the vault passage goes round by the beach and the quay in the vault (bp-shore.js); src/60-bp-sim.js has it run straight over open water from cove_d6_west to vault_d7_silk');
+notes.push('the west boom tower stands at x ' + SHORE.towers[0].x + ' (45-bp-city-steps.js has it at -62, a corner in the crater wall); both towers\' doors face their stairs');
+notes.push('core/city laid the court lane rim:way:14 straight through the Hall of Lost Ships (rim:5); south of the Mid-Rim Street it goes round it (rim:lane:hall)');
+
+/* the springs' rills run on the ground: under a street they are covered, from its one side to the other. Metres along the rill, and
+   where that is (godot/battered_port/bp_town.gd leaves the water out there and draws the two mouths) */
+const culverts = [];
+{
+  const streets = ways.filter(w => !['stair', 'tunnel', 'walk'].includes(w.cls)), BESIDE = 0.6;
+  const off = (x, z, w) => w.pts.slice(1).reduce((m, b, i) => {
+    const a = w.pts[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.min(m, Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t));
+  }, Infinity);
+  for (const sp of S.SPRINGS) {
+    let s = 0, from = null;
+    sp.pts.slice(1).forEach((b, i) => {
+      const a = sp.pts[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(len / 0.1);
+      for (let k = i ? 1 : 0; k <= n; k++) {
+        const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n, at = {s: r2(s + len * k / n), x: r2(x), z: r2(z)};
+        const under = streets.some(w => off(x, z, w) < w.w / 2 + BESIDE);
+        if (under && !from) from = at;
+        if (from && (!under || (i === sp.pts.length - 2 && k === n))) {
+          culverts.push({id: 'bp.culvert.' + culverts.length, rill: 'bp.rill.' + sp.id, s0: from.s, s1: at.s, a: [from.x, from.z], b: [at.x, at.z]});
+          from = null;
+        }
+      }
+      s += len;
+    });
   }
 }
 
@@ -132,8 +220,8 @@ if (!ministry || !beacon) notes.push('a hero lot is missing: ministry ' + !!mini
 const hoists = S.HOISTS.map((H, i) => {
   const liftZ = H.zFoot - 12.0;
   return {id: H.id, kind: 'cliff_hoist', key: 'bp_cliff_hoist', name: H.name, x: H.x, yaw: H.yaw,
-    bottom: {x: H.x, z: H.zFoot, y: gy(H.x, H.zFoot), cradleY: H.footY},
-    top: {x: H.x, z: H.zHead, y: gy(H.x, H.zHead), winchY: H.headY},
+    bottom: {x: H.x, z: H.zFoot, y: gy(H.x, H.zFoot), cradleY: H.footY}, footWay: SHORE.hoists[H.id].foot,
+    top: {x: H.x, z: H.zHead, y: gy(H.x, H.zHead), winchY: H.headY}, headWay: SHORE.hoists[H.id].head,
     lift: {z: liftZ, y0: H.footY + 0.6, y1: H.headY - 2.5}, travel: r2(H.headY - H.footY), run: Math.abs(H.zFoot - H.zHead), seconds: 90,
     counterweight: true, chains: 2};
 });
@@ -142,7 +230,7 @@ const towers = lots.filter(l => l.key === 'et_wall_tower').map(l => l.id);
 const boom = {id: 'bp.boom', kind: 'chain_boom', key: 'bp_dike_boom', name: '110 m Feeder-Dike Nickel-Steel Chain-Boom',
   a: [-58, 392], b: [58, 392], y: 1.2, span: 116, throat: 110, sag: 0.35, balks: {every: 8, from: -52, to: 52}, towers,
   jaws: jaws.map(d => ({id: d.id, a: [d.ax, d.az], b: [d.bx, d.bz], hw: d.hw, crest: d.crestM}))};
-const vault = Object.assign({kind: 'sea_cave', district: 'D7'}, JSON.parse(JSON.stringify(S.SEA_CAVE)),
+const vault = Object.assign({kind: 'sea_cave', district: 'D7'}, JSON.parse(JSON.stringify(S.SEA_CAVE)), {galleryY: SHORE.QUAY},
   {lots: lots.filter(l => l.district === 'D7').map(l => l.id)});
 const bolt = Object.assign({kind: 'sea_tunnel'}, JSON.parse(JSON.stringify(S.BOLT_HOLE)),
   {measured: r2(S.BOLT_HOLE.pts.slice(1).reduce((a, p, i) => a + Math.hypot(p[0] - S.BOLT_HOLE.pts[i][0], p[1] - S.BOLT_HOLE.pts[i][1]), 0))});
@@ -206,7 +294,7 @@ const laid = {format: 'krator-laid-town', version: 1, from: 'settlements/battere
   notes, lots_glb_mismatch: mismatch,
   lots, dropped: P.rimPlan.lots.concat(P.covePlan.lots).filter(l => l.died != null).length,
   ways, fixed,
-  extras: {hoists, boom, vault, bolt_hole: bolt, springs, quay},
+  extras: {hoists, boom, vault, bolt_hole: bolt, springs, culverts, quay, shore: SHORE.shore},
   berths};
 const js = JSON.stringify(laid, null, 0).replace(/\},\{"id"/g, '},\n{"id"') + '\n';
 if (process.argv.includes('--check')) {

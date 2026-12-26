@@ -15,10 +15,11 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 
 | File | KB | Sections (line) |
 |---|---|---|
-| `bake_bp.js` | 17 |  |
+| `bake_bp.js` | 23 |  |
 | `bake_bp_sim.js` | 8 |  |
 | `bp-load.js` | 5 |  |
-| `test-bp-town.js` | 13 |  |
+| `bp-shore.js` | 14 |  |
+| `test-bp-town.js` | 14 |  |
 
 ## src/
 

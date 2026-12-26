@@ -31,6 +31,7 @@ const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const EsDead := preload("res://esper/es_dead.gd")
 const BpFight := preload("res://battered_port/bp_fight.gd")
+const BpLegs := preload("res://battered_port/bp_legs.gd")
 const BpShips := preload("res://battered_port/bp_ships.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KInventory := preload("res://krator/items/kinventory.gd")
@@ -51,6 +52,7 @@ const DECAY := {"eat": 1.0 / 420.0, "drink": 1.0 / 260.0, "sleep": 1.0 / 1080.0,
 const MEAL := 0.35
 const STAIR_SLOW := 0.6            # a climber's pace on the cliff stair, of the walking pace
 const STAIR_COST := 1.6            # the stair's cost in the route, a metre of it
+const STEEP := 0.25                # a built walk steeper than this is steps (bp_shore.gd)
 # the hoists (PLAN.md 3.3): counterweighted twin cradles, 90 s a lift; one cradle up and one down every cycle
 const HOIST_CYCLE := 4.0           # minutes between departures (the lift, the sluice, loading)
 const HOIST_RIDE := 1.5            # minutes a ride
@@ -205,6 +207,9 @@ func setup_simulation(p_town: RefCounted, p_ground: RefCounted, day: float, hour
 	dead_layer = EsDead.new()
 	add_child(dead_layer)
 	dead_layer.call("setup", self)
+	legs = BpLegs.new(DATA_DIR + "battered-port-laid.json")
+	for id: String in places:
+		_take_ways(places[id])
 	metrics["ms_people"] = Time.get_ticks_msec() - t
 	ships_view = BpShips.new()
 	add_child(ships_view)
@@ -294,14 +299,15 @@ var nav_adj: Array = []
 var _nav_cell := {}
 var _trees := {}
 const TIER_OK := {"rim": ["rim"], "cove": ["cove", "tunnel"], "tunnel": ["tunnel", "cove"], "stair": ["stair"]}
+const WALK_MEETS := 3.0            # m: how near a lane's end the end of a built walk is laid
 
 
-func _nav_add(p: Vector2, tier: String, way: int, w: float, y: float = NAN) -> int:
+func _nav_add(p: Vector2, tier: String, way: int, w: float, y: float = NAN, one: float = 1.5) -> int:
 	var k := Vector2i(int(floor(p.x / 3.0)), int(floor(p.y / 3.0)))
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
 			for i: int in _nav_cell.get(k + Vector2i(dx, dz), []):
-				if str(nav_tier[i]) == tier and nav_pts[i].distance_squared_to(p) < 2.25:
+				if str(nav_tier[i]) == tier and nav_pts[i].distance_squared_to(p) < one * one:
 					return i
 	nav_pts.append(p)
 	nav_y.append(y)
@@ -326,7 +332,8 @@ func _nav_link(a: int, b: int, kind: String = "walk", cost: float = -1.0) -> voi
 	(nav_adj[b] as Array).append([a, d, kind])
 
 
-## a way resampled every `step` metres along its length, its points linked in order
+## a way resampled every `step` metres along its length, its points linked in order. A built one (its floor's heights laid with it)
+## keeps every corner: it is no wider than it must be, and what is beside it is water or a wall
 func _nav_way(pts: Array, tier: String, way: int, w: float, step: float, ys: Array = []) -> Array:
 	var ids: Array = []
 	var P: Array = []
@@ -334,27 +341,32 @@ func _nav_way(pts: Array, tier: String, way: int, w: float, step: float, ys: Arr
 		P.append(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
 	if P.size() < 2:
 		return ids
-	var kind := "stair" if tier == "stair" else ("tunnel" if tier == "tunnel" else "walk")
+	if not ys.is_empty():
+		for i in range(P.size()):
+			var n := maxi(1, ceili((P[i - 1] as Vector2).distance_to(P[i]) / step)) if i > 0 else 1
+			for k in range(1, n + 1):
+				var f := float(k) / n
+				ids.append(_nav_add((P[maxi(i - 1, 0)] as Vector2).lerp(P[i], f), tier, way, w, lerpf(float(ys[maxi(i - 1, 0)]), float(ys[i]), f), 0.5))
+		for i in range(ids.size() - 1):
+			var d: float = nav_pts[ids[i]].distance_to(nav_pts[ids[i + 1]])
+			var steep: bool = absf(nav_y[ids[i]] - nav_y[ids[i + 1]]) > STEEP * d       # (never, of a height that is not known)
+			_nav_link(ids[i], ids[i + 1], "stair" if tier == "stair" or steep else ("tunnel" if tier == "tunnel" else "walk"), d * (STAIR_COST if tier == "stair" or steep else 1.0))
+		return ids
 	var acc := 0.0
 	var next_at := 0.0
 	for i in range(P.size() - 1):
 		var a: Vector2 = P[i]
 		var b: Vector2 = P[i + 1]
 		var sl: float = a.distance_to(b)
-		var ya: float = float(ys[i]) if i < ys.size() else NAN
-		var yb: float = float(ys[i + 1]) if i + 1 < ys.size() else NAN
 		while next_at <= acc + sl + 1e-6:
-			var f: float = (next_at - acc) / maxf(sl, 1e-6)
-			ids.append(_nav_add(a.lerp(b, f), tier, way, w, lerpf(ya, yb, f) if not is_nan(ya) else NAN))
+			ids.append(_nav_add(a.lerp(b, (next_at - acc) / maxf(sl, 1e-6)), tier, way, w))
 			next_at += step
 		acc += sl
-	var last := _nav_add(P[-1], tier, way, w, float(ys[-1]) if not ys.is_empty() else NAN)
+	var last := _nav_add(P[-1], tier, way, w)
 	if ids.is_empty() or int(ids[-1]) != last:
 		ids.append(last)
 	for i in range(ids.size() - 1):
-		var a2: int = ids[i]
-		var b2: int = ids[i + 1]
-		_nav_link(a2, b2, kind, nav_pts[a2].distance_to(nav_pts[b2]) * (STAIR_COST if kind == "stair" else 1.0))
+		_nav_link(ids[i], ids[i + 1])
 	return ids
 
 
@@ -371,6 +383,14 @@ func _nearest_tier(p: Vector2, tiers: Array, not_id: int = -1, way_not: int = -9
 	return best
 
 
+## the node that lies at a point, else the nearest to it
+func _node_on(q: Vector2, tiers: Array) -> int:
+	for i: int in _nav_cell.get(Vector2i((q / 3.0).floor()), []):
+		if nav_pts[i].distance_squared_to(q) < 1e-4 and tiers.has(str(nav_tier[i])):
+			return i
+	return _nearest_tier(q, tiers)
+
+
 func _build_nav() -> void:
 	var wi := 0
 	for w_v: Variant in (laid.get("ways", []) as Array):
@@ -381,9 +401,17 @@ func _build_nav() -> void:
 			var ids := _nav_way(w["pts"], "stair", wi, float(w.get("w", 3.5)), 10.0, w.get("ys", []))
 			_nav_link(int(ids[0]), _nearest_tier(nav_pts[int(ids[0])], ["rim"]), "walk")
 			_nav_link(int(ids[-1]), _nearest_tier(nav_pts[int(ids[-1])], ["cove"]), "walk")
-		elif cls == "tunnel":
-			var ids2 := _nav_way(w["pts"], "tunnel", wi, float(w.get("w", 3.5)), 10.0, w.get("ys", []))
-			_nav_link(int(ids2[0]), _nearest_tier(nav_pts[int(ids2[0])], ["cove"], int(ids2[0])), "walk")
+			if footing != null:
+				for i: int in ids:
+					nav_y[i] = NAN                    # (drawn on the cliff's ground, tens of metres off the plan's heights: `footing` knows)
+		elif cls == "walk":
+			# (built: the vault's quays, the causeways and stairs to the boom's towers. An end that comes to a lane is joined to it
+			# there; one that does not is a branch's, on its walk already, or a door)
+			var ids2 := _nav_way(w["pts"], "tunnel" if tier == "cave" else "cove", wi, float(w.get("w", 2.0)), 8.0, w["ys"])
+			for e: int in [ids2[0], ids2[-1]]:
+				var on := _nearest_tier(nav_pts[e], ["cove"], e, wi)
+				if on >= 0 and nav_pts[e].distance_to(nav_pts[on]) < WALK_MEETS:
+					_nav_link(e, on)
 		else:
 			_nav_way(w["pts"], "rim" if tier == "rim" else "cove", wi, float(w.get("w", 6.0)), 12.0)
 		wi += 1
@@ -391,13 +419,13 @@ func _build_nav() -> void:
 	var joins := 0
 	for i in range(nav_pts.size()):
 		var ti: String = str(nav_tier[i])
-		if ti != "rim" and ti != "cove":
-			continue
+		if ti != "rim" and ti != "cove" or not is_nan(nav_y[i]):
+			continue                              # (a built walk is met at its ends)
 		var k := Vector2i(int(floor(nav_pts[i].x / 3.0)), int(floor(nav_pts[i].y / 3.0)))
 		for dx in range(-3, 4):
 			for dz in range(-3, 4):
 				for j: int in _nav_cell.get(k + Vector2i(dx, dz), []):
-					if j > i and str(nav_tier[j]) == ti and nav_way[j] != nav_way[i] and nav_pts[i].distance_to(nav_pts[j]) < 8.5:
+					if j > i and str(nav_tier[j]) == ti and is_nan(nav_y[j]) and nav_way[j] != nav_way[i] and nav_pts[i].distance_to(nav_pts[j]) < 8.5:
 						_nav_link(i, j)
 						joins += 1
 	metrics["nav_joins"] = joins
@@ -410,9 +438,16 @@ func _build_nav() -> void:
 		# (where the town is drawn they wait on its cradle's planks and its head, and ride up its bed: `footing` knows the heights)
 		var bn := _nav_add(Vector2(float(b["x"]), float(b["z"])), "cove", -10 - hi, 4.0, NAN if footing != null else 3.8)
 		var tn := _nav_add(Vector2(float(tp["x"]), float(tp["z"])), "rim", -20 - hi, 4.0, NAN if footing != null else float(tp.get("y", 110.0)))
-		_nav_link(bn, _nearest_tier(nav_pts[bn], ["cove"], bn), "walk")
-		_nav_link(tn, _nearest_tier(nav_pts[tn], ["rim"], tn), "walk")
 		_nav_link(bn, tn, "hoist:%d" % hi, HOIST_COST_M)
+		# (from the foot to the quay and from the head to the rim's street they go round by the laid ways: the bank, the cradle and
+		# the winding house stand on the straight lines)
+		for end: Array in [[bn, "footWay", "cove"], [tn, "headWay", "rim"]]:
+			var at: int = end[0]
+			for q: Array in h.get(end[1], []):
+				var on := _nav_add(Vector2(float(q[0]), float(q[1])), end[2], nav_way[end[0]], 2.0, NAN, 0.5)
+				_nav_link(at, on, "walk")
+				at = on
+			_nav_link(at, _nearest_tier(nav_pts[at], [end[2]], at, nav_way[end[0]]), "walk")
 		hi += 1
 	_bridge_components()
 	metrics["nav_nodes"] = nav_pts.size()
@@ -674,7 +709,7 @@ var _mids := {}
 const ROUTE_TOL := 0.35            # a corner dropped from a route if the straight line passes within this of it
 
 
-## the nodes of a route between two nav nodes [pts, ys, tiers, kinds], cached, with the corners that do not turn dropped
+## the nodes of a route between two nav nodes [pts, ys, tiers, kinds, nodes], cached, with the corners that do not turn dropped
 ## (kept: where the kind of way or the tier changes, the stair's and the passage's heights, the hoists' ends)
 func _route_mid(na: int, nb: int, tree: PackedInt32Array) -> Array:
 	var key := na * 65536 + nb
@@ -684,11 +719,13 @@ func _route_mid(na: int, nb: int, tree: PackedInt32Array) -> Array:
 	var Y: Array = []
 	var T: Array = []
 	var K: Array = []
+	var N: Array = []
 	var u := na
 	var prev := -1
 	var guard := 0
 	while guard < 20000:
 		guard += 1
+		N.append(u)
 		P.append(nav_pts[u])
 		Y.append(nav_y[u])
 		T.append(str(nav_tier[u]))
@@ -712,12 +749,13 @@ func _route_mid(na: int, nb: int, tree: PackedInt32Array) -> Array:
 			keep.append(i)
 	if n > 1:
 		keep.append(n - 1)
-	var out: Array = [[], [], [], []]
+	var out: Array = [[], [], [], [], []]
 	for idx: int in keep:
 		(out[0] as Array).append(P[idx])
 		(out[1] as Array).append(Y[idx])
 		(out[2] as Array).append(T[idx])
 		(out[3] as Array).append(K[idx])
+		(out[4] as Array).append(N[idx])
 	_mids[key] = out
 	return out
 
@@ -773,8 +811,8 @@ func _register_places() -> void:
 		spec["key"] = key
 		spec["tier"] = "cove" if str(L.get("tier", "rim")) == "cove" else "rim"
 		spec["name"] = str(L.get("role", "")) if L.get("role", null) != null else ""
-		if str(L.get("district", "")) == "D7":
-			spec["y"] = float(L.get("y", 3.2))
+		if L.has("doorY") or str(L.get("district", "")) == "D7":
+			spec["y"] = float(L.get("doorY", L.get("y", 3.2)))       # (up a stair or in the vault: the height of its floor)
 		if str(spec.get("shop", "")) == "food":
 			spec["shop"] = food.duplicate()
 		elif not (spec.get("shop", []) is Array):
@@ -798,6 +836,8 @@ func _register_places() -> void:
 		if key == "et_inn":
 			spec["rent_beds"] = 8
 			spec["acts"] = ["SLEEP", "EAT", "DRINK", "SOCIALIZE", "WORK"]
+		if key == "et_mushroom_cellar":
+			spec["outdoor"] = false                  # (its beds are down inside it, by lamplight)
 		if key == "et_barracks" or key == "et_wall_tower" or key == "et_gate":
 			spec["kind"] = "guard"
 			spec["role"] = "guard"
@@ -805,7 +845,7 @@ func _register_places() -> void:
 			spec["posts"] = 8
 			spec["hours"] = [0, 24]
 		var p := _add_place(str(L["id"]), spec)
-		p["door"] = _lot_door(L, 1.2)
+		p["door"] = _lot_door(L, 1.2) if not L.has("door") else Vector2(float(L["door"][0]), float(L["door"][1]))
 		p["centre"] = Vector2(float(L["x"]), float(L["z"]))
 		p["lot"] = L
 		# the tune's place on this lot: its name, store, recipe and the role's posts
@@ -1145,7 +1185,7 @@ func _new_citizen(ci: int, home: String, hh: Dictionary, age: String, cohort: St
 		"age": age, "cohort": cohort, "people": people, "tier": "", "body": "mpfb_male" if _h(ci, 9) < 0.5 else "mpfb_female", "role": "household",
 		"group": "town", "work": "", "shift": "day", "needs": {"eat": 0.6 + 0.4 * _h(ci, 21), "drink": 0.7 + 0.3 * _h(ci, 22), "sleep": 0.6, "social": 0.5 + 0.5 * _h(ci, 23), "rest": 0.7},
 		"nt": 0.0, "act": "IDLE", "place": home, "spot": p["door"], "pos": p["door"], "path": [], "ts": PackedFloat32Array(), "ys": [], "ptiers": [],
-		"t0": 0.0, "t1": 0.0, "task_end": 0.0, "name": _given_name(ci, cohort) + " " + str(hh["surname"]), "seed": ci, "heat": 0.0, "exposure": "home",
+		"on": PackedInt32Array(), "in": PackedByteArray(), "end": {}, "t0": 0.0, "t1": 0.0, "task_end": 0.0, "name": _given_name(ci, cohort) + " " + str(hh["surname"]), "seed": ci, "heat": 0.0, "exposure": "home",
 		"load": {}, "disposition": 50.0}
 	(p["residents"] as Array).append(c["id"])
 	if bed_i >= beds.size():
@@ -1386,26 +1426,40 @@ func _schedule(c: Dictionary) -> void:
 	(_due[b] as Array).append(int(c["idx"]))
 
 
-## the walk to a place and the task there. A walk in hand is left at its next corner, so nobody jumps
+## the walk to a place and the task there: out from where they stand to the streets, along those, and in to where they will stand.
+## Somebody who is on the way goes on by it to the next node of the streets, or back to the last where none is ahead: nobody jumps, or
+## leaves a way round something for the straight line through it
 func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float = WALK_M_MIN) -> void:
 	if not places.has(dest):
 		dest = str(c["home"])
 	var p: Dictionary = places[dest]
-	var here: Vector2 = c["spot"]
-	var t_here: float = clock_min
-	var tier_here: String = str((places.get(str(c["place"]), places[c["home"]]) as Dictionary)["tier"])
-	var y_here: float = float((places.get(str(c["place"]), {}) as Dictionary).get("y", NAN))
-	var lead: Array = []              # [pos, t, y, tier] of the walk in hand up to its next corner
-	if clock_min < float(c["t1"]) and (c["ts"] as PackedFloat32Array).size() >= 2:
-		var ts: PackedFloat32Array = c["ts"]
-		var k: int = ts.bsearch(clock_min, false)
-		k = clampi(k, 1, ts.size() - 1)
+	var stay: bool = str(c["place"]) == dest
+	var end: Dictionary = c["end"]          # the way out from where they stand, or are going to
+	if end.is_empty():
+		end = _leg(places.get(str(c["place"]), places[c["home"]]), c["spot"], -1)
+	var rows: Array = []                    # the walk, a row a point: [where, height, tier, how it is come to, its node or -1, is it indoors]
+	var t_next := NAN                       # when they are at the next corner of the walk in hand
+	var na := -1                            # the node they go by
+	var ts: PackedFloat32Array = c["ts"]
+	if clock_min < float(c["t1"]) and ts.size() >= 2:
+		var on: PackedInt32Array = c["on"]
+		var k: int = clampi(ts.bsearch(clock_min, false), 1, ts.size() - 1)
 		var cp := citizen_pos(c)
-		lead.append([cp["pos"], clock_min, float(cp.get("y", NAN)), str((c["ptiers"] as Array)[k - 1])])
-		here = (c["path"] as Array)[k]
-		t_here = ts[k]
-		y_here = float((c["ys"] as Array)[k])
-		tier_here = str((c["ptiers"] as Array)[k])
+		rows.append([cp["pos"], float(cp.get("y", NAN)), str((c["ptiers"] as Array)[k - 1]), "walk", -1, not bool(cp["outdoor"])])
+		var ahead := k
+		while ahead < on.size() and on[ahead] < 0:
+			ahead += 1
+		var behind := k - 1
+		while behind >= 0 and on[behind] < 0:
+			behind -= 1
+		var by: Array = range(k, mini(ahead, on.size() - 1) + 1)
+		if ahead == on.size() and behind >= 0 and not stay:
+			by = range(k - 1, behind - 1, -1)
+		else:
+			t_next = ts[k]
+		for i: int in by:
+			rows.append([(c["path"] as Array)[i], float((c["ys"] as Array)[i]), str((c["ptiers"] as Array)[i]), "walk", on[i], (c["in"] as PackedByteArray)[i] == 1])
+		na = int(rows[-1][4])
 	var prev: Dictionary = places.get(str(c["place"]), {})
 	if not prev.is_empty() and c.has("slot"):
 		(prev["taken"] as Dictionary).erase(int(c["slot"]))
@@ -1416,7 +1470,6 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 		target = c["bed"] if dest == str(c["home"]) else p["door"]
 	elif (p["spots"] as Array).size() > 0:
 		var taken: Dictionary = p["taken"]
-		var sp: Array = p["spots"]
 		var si := 0
 		while true:
 			if not taken.has(si):
@@ -1431,67 +1484,72 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	else:
 		target = p["door"]
 	u_sp = _prof("a_spot", u_sp)
-	var same: bool = str(c["place"]) == dest and lead.is_empty()
-	var pts: Array = []
-	var ys: Array = []
-	var kinds: Array = []
-	var tiers: Array = []
-	if same:
-		pts = [here, target]
-		ys = [y_here, float(p["y"])]
-		kinds = ["walk", "walk"]
-		tiers = [tier_here, str(p["tier"])]
-	else:
-		var r := find_route(here, (p["door"] as Vector2) if not bool(p["outdoor"]) else target, tier_here, str(p["tier"]), y_here, float(p["y"]))
-		pts = r["pts"]
-		ys = r["ys"]
-		kinds = r["kinds"]
-		tiers = r["tiers"]
-		if not bool(p["outdoor"]):
-			pts.append(target)
-			ys.append(float(p["y"]))
-			kinds.append("walk")
-			tiers.append(str(p["tier"]))
+	var goal := _leg(p, target, int(c.get("slot", -1)))
+	if na < 0:
+		var from: Vector2 = c["spot"]
+		var within: bool = end["in"] and goal["in"]
+		if stay and (within or from.distance_to(target) < 0.01 or footing == null or footing.clear(end["out"], goal["out"], float(p["y"]), float(p["y"]))):
+			if rows.is_empty():
+				rows.append([from, float(end["y"]), end["tier"], "walk", -1, end["in"]])
+			for e: Dictionary in ([] if within else [end, goal]):
+				if e["in"]:
+					rows.append([e["out"], float(p["y"]), str(p["tier"]), "walk", -1, false])
+			rows.append([target, float(p["y"]), str(p["tier"]), "walk", -1, goal["in"]])
+		else:
+			rows.append_array(_leg_rows(end).slice(0 if rows.is_empty() else 1))
+			na = end["node"]
+	if na >= 0:
+		var nb: int = goal["node"]
+		var tree := _tree_to(nb)
+		if tree[na] < 0:
+			metrics["route_failures"] += 1
+		else:
+			var mid: Array = _route_mid(na, nb, tree)
+			for i in range(1, (mid[0] as Array).size()):
+				rows.append([mid[0][i], mid[1][i], mid[2][i], mid[3][i], mid[4][i], false])
+		var home: Array = _leg_rows(goal)
+		home.reverse()
+		rows.append_array(home.slice(1 if tree[na] >= 0 else 0))
 	u_sp = _prof("a_route", u_sp)
 	# the times: walked at the citizen's pace (slower on the stair), a hoist boarded at its next cradle with a seat
 	var P: Array = []
 	var Y: Array = []
-	var T: Array = []
 	var TI: Array = []
-	for l_v: Variant in lead:
-		var l: Array = l_v
-		P.append(l[0])
-		T.append(float(l[1]))
-		Y.append(float(l[2]))
-		TI.append(str(l[3]))
-	var t := t_here
-	for i in range(pts.size()):
+	var T: Array = []
+	var N := PackedInt32Array()
+	var I := PackedByteArray()
+	var t := clock_min
+	for i in range(rows.size()):
+		var r: Array = rows[i]
 		if i > 0:
-			var kind: String = str(kinds[i])
-			var a: Vector2 = pts[i - 1]
-			var b: Vector2 = pts[i]
+			var a: Array = rows[i - 1]
+			var kind: String = r[3]
 			if kind.begins_with("hoist:"):
-				var hi: int = int(kind.get_slice(":", 1))
-				var up: bool = str(tiers[i]) == "rim"
-				var dep := _hoist_board(hi, t, up)
-				P.append(a)
+				var dep := _hoist_board(int(kind.get_slice(":", 1)), t, str(r[2]) == "rim")
+				P.append(a[0])
 				T.append(dep)
-				Y.append(float(ys[i - 1]))
-				TI.append(str(tiers[i - 1]))
+				Y.append(a[1])
+				TI.append(a[2])
+				N.append(a[4])
+				I.append(int(a[5]))
 				t = dep + HOIST_RIDE
+			elif i == 1 and not is_nan(t_next):
+				t = t_next
 			else:
-				t += a.distance_to(b) / (speed * (STAIR_SLOW if kind == "stair" else 1.0))
-		P.append(pts[i])
+				t += (a[0] as Vector2).distance_to(r[0]) / (speed * (STAIR_SLOW if kind == "stair" else 1.0))
+		P.append(r[0])
 		T.append(t)
-		Y.append(float(ys[i]))
-		TI.append(str(tiers[i]))
-	var ts2 := PackedFloat32Array()
-	for v in T:
-		ts2.append(float(v))
+		Y.append(r[1])
+		TI.append(r[2])
+		N.append(r[4])
+		I.append(int(r[5]))
 	c["path"] = P
-	c["ts"] = ts2
+	c["ts"] = PackedFloat32Array(T)
 	c["ys"] = Y
 	c["ptiers"] = TI
+	c["on"] = N
+	c["in"] = I
+	c["end"] = goal
 	c["speed"] = speed
 	c["t0"] = float(T[0])
 	c["t1"] = float(T[-1])
@@ -1511,12 +1569,82 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 	_schedule(c)
 
 
+var legs: BpLegs = null           # the ways looked up between the doors and standing places and the streets
+
+
+## what is laid up for a place (bp_legs.gd): the way out from its doorstep and those from its standing places, which are moved to where
+## those begin
+func _take_ways(p: Dictionary) -> void:
+	var ok: Array = TIER_OK.get(str(p["tier"]), [p["tier"]])
+	if legs.doors.has(p["id"]):
+		p["way"] = legs.doors[p["id"]]
+		p["way_to"] = _node_on(p["way"][-1], ok)
+	if legs.spots.has(p["id"]):
+		p["ways"] = legs.spots[p["id"]]
+		p["ways_to"] = (p["ways"] as Array).map(func(w: PackedVector2Array) -> int: return _node_on(w[-1], ok))
+		p["spots"] = (p["ways"] as Array).map(func(w: PackedVector2Array) -> Vector2: return w[0])
+		for q: Vector2 in p["spots"]:
+			_good[q] = q
+
+
+## the way from a point somebody has in a place (`slot`: which of its standing places it is; -1: its door, or a bed) out to the streets:
+## {pts: from there by the corners to a node, node, y and tier: the place's, in: are they indoors there, out: where they are first seen
+## (the doorstep)}. A bed is indoors on a farm or a quay too, whose standing places are not
+func _leg(p: Dictionary, at: Vector2, slot: int) -> Dictionary:
+	var line := PackedVector2Array([at])
+	var node := -1
+	var within: bool = not bool(p["outdoor"]) or (slot < 0 and p.has("way"))
+	if slot >= 0 and p.has("ways"):
+		var i: int = slot % (p["ways"] as Array).size()
+		node = p["ways_to"][i]
+		line.append_array((p["ways"][i] as PackedVector2Array).slice(1 if p["ways"][i][0] == at else 0))
+	elif p.has("way"):
+		node = p["way_to"]
+		line.append_array((p["way"] as PackedVector2Array).slice(1 if p["way"][0] == at else 0))
+	else:
+		node = _node_by(at, str(p["tier"]), float(p["y"]))
+		line.append(nav_pts[node])
+	return {"pts": line, "node": node, "y": float(p["y"]), "tier": str(p["tier"]), "in": within, "out": p["way"][0] if within and p.has("way") else at}
+
+
+func _leg_rows(leg: Dictionary) -> Array:
+	var out: Array = []
+	for q: Vector2 in leg["pts"]:
+		out.append([q, leg["y"], leg["tier"], "walk", -1, leg["in"] and out.is_empty()])
+	var node: int = leg["node"]
+	out[-1] = [nav_pts[node], nav_y[node], str(nav_tier[node]), "walk", node, false]
+	return out
+
+
+var _by := {}
+
+
+## the node somebody at a point goes by who has no way laid up: the nearest they can walk straight to, or the nearest
+func _node_by(at: Vector2, tier: String, y: float) -> int:
+	var key := [at, tier]
+	if not _by.has(key):
+		_by[key] = nearest_nav(at, tier)
+		if footing != null:
+			var ok: Array = TIER_OK.get(tier, [tier])
+			var near: Array = []
+			for i in nav_pts.size():
+				var d := nav_pts[i].distance_to(at)
+				if d < 40.0 and ok.has(str(nav_tier[i])):
+					near.append([d, i])
+			near.sort()
+			for u: Array in near.slice(0, 12):
+				if footing.clear(at, nav_pts[u[1]], y, nav_y[u[1]]):
+					_by[key] = u[1]
+					break
+	return _by[key]
+
+
 var _stand := {}
 
 
 ## the si-th standing place in a place: its own spots, then rings of others round them. Out of doors, where the town is drawn, only
 ## where one can stand: a spot is laid out by the size of its lot, and one that falls in a basin, on a wall or in the house next
-## door is moved to the nearest good place; a place on a ring that is no good is INF
+## door is moved to the nearest good place (_take_ways); a place on a ring that is no good, or not to be walked to from its spot, is INF
 func _spot(p: Dictionary, si: int) -> Vector2:
 	var sp: Array = p["spots"]
 	var ring: int = si / sp.size()
@@ -1531,7 +1659,7 @@ func _spot(p: Dictionary, si: int) -> Vector2:
 		_good[at] = footing.stand(at)
 	at = _good[at]
 	if ring > 0 and not _good.has(at + off):
-		_good[at + off] = at + off if footing.stands(at + off) else Vector2.INF
+		_good[at + off] = at + off if footing.stands(at + off) and footing.clear(at, at + off) else Vector2.INF
 	return _good[at + off] if ring > 0 else at
 
 
@@ -2058,6 +2186,7 @@ func _berth_place(sh: Dictionary) -> void:
 	p["look"] = bp
 	for s in range(8):
 		(p["spots"] as Array).append(at + Vector2(-5.0 + 1.5 * s, -1.0 - 1.2 * float(s % 2)))
+	_take_ways(p)
 	sh["pplace"] = pid
 
 
@@ -3399,6 +3528,9 @@ func _arrive_now(c: Dictionary) -> void:
 	c["ys"] = [py, py]
 	var tr: String = str((places.get(str(c["place"]), places[c["home"]]) as Dictionary)["tier"])
 	c["ptiers"] = [tr, tr]
+	c["on"] = PackedInt32Array([-1, -1])
+	var within := int(bool((c["end"] as Dictionary).get("in", false)))
+	c["in"] = PackedByteArray([within, within])
 	_schedule(c)
 
 
@@ -3516,7 +3648,8 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		var q: Vector2 = a.lerp(b, f)
 		var mv: bool = a.distance_squared_to(b) > 1e-4
 		var d2: Vector2 = (b - a).normalized() if mv else Vector2.ZERO
-		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else KTownFacing.leg(path, k, float(c.get("face", 0.0))), "moving": mv, "outdoor": true}
+		var out := {"pos": q, "yaw": atan2(d2.x, d2.y) if mv else KTownFacing.leg(path, k, float(c.get("face", 0.0))), "moving": mv,
+			"outdoor": (c["in"] as PackedByteArray)[k - 1] + (c["in"] as PackedByteArray)[k] == 0}      # (in at the door they are not seen)
 		var ys: Array = c["ys"]
 		if k < ys.size() and not is_nan(float(ys[k - 1])) and not is_nan(float(ys[k])):
 			out["y"] = lerpf(float(ys[k - 1]), float(ys[k]), f)
@@ -4411,8 +4544,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				continue
 			var p0: Vector2 = c["spot"]
 			if absf(p0.x - vp.x) > 400.0 or absf(p0.y - vp.y) > 400.0:
-				if clock_min >= float(c["t1"]):
-					continue        # (far off and standing: not looked at)
+				if clock_min >= float(c["t1"]) and str(c["act"]) != "CART":
+					continue        # (far off and standing: not looked at; a carter is with the cart, not at the yard)
 			var cp := citizen_pos(c)
 			if not bool(cp["outdoor"]):
 				continue

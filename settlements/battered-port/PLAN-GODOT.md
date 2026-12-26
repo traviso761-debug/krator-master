@@ -18,6 +18,8 @@ builds everything from those records and runs the sim:
 | The region: the isle, the sound, the Shroudhills shore | `openworld/battered-isle/tools/export_godot.py` (scale model 5.1, 2 km) | `godot/data/battered-isle/` (`height.f32`, `meta.json`, climate) | far ring of the ground (`es_ground.gd`) |
 | The site's ground: the worn cone, the Kettle lagoon, the dike jaws, the plug | `settlements/battered-port/tools/bake_ground.py` (Guari's v2) with `BP_SITE` (`src/40-bp-cinder-site.js`) sampled in node | `godot/data/battered-port/ground.json`, `near/mid/wide*.bin` | `es_ground.gd` |
 | The town: rim D1-D5, the cove D6-D7, the hoists, the boom, the fleet | `settlements/battered-port/bake_bp.js` (`BP_CITY.buildPlans` on core/city, `BP_EXILE`, `55-bp-hoists-fleet.js`) | `battered-port-laid.json` (`krator-laid-town`) | `battered_port/bp_town.gd` (`eternian.glb` through `KratorMultikitCity`, hoist rigs, lagoon water, vessels) |
+| What people walk on round the Kettle: the paths and causeways to the boom towers, the vault's quays, the stairs, the steps at the hoists, quays, terraces and landings | `settlements/battered-port/bp-shore.js` (in `bake_bp.js`) | `extras.shore`, the lots' `steps` and the ways `shore:*` and `walk:*` in `battered-port-laid.json` | `battered_port/bp_shore.gd` |
+| The ways from the streets to each door and standing place, round what stands between | `godot/tools/bake_battered_port_legs.gd` (`KTownFooting.way` on the town as it is built; after `bake_bp.js`) | `battered-port-legs.json` | `battered_port/bp_legs.gd`, walked by `bp_sim_layer.gd` |
 | The sim's tune: roles, places, economy, trade lines, factions | `settlements/battered-port/bake_bp_sim.js` (`BP_SIM`, `60-bp-sim.js`, on core/simulation) | `bp-sim.json` | `battered_port/bp_sim_layer.gd` |
 | The biome: 25 species, `BATTER_PHYS`, four stations | `godot/tools/export_biome_testbed.py` (batteredisle in `BIOME_CATALOG`); `tests/test-batter-phys.js --golden` | `godot/data/biome-testbed/batteredisle/` | `krator/biome/batter_phys.gd` (the twin), the isle's flora |
 
@@ -64,7 +66,8 @@ Node, from the repo root:
 - `node biomes/batteredisle/tests/test-batter-phys.js` covers the biome's physics against the page.
 
 Godot 4.7.2 headless runs from `godot/`, as `godot --headless --path . --script res://tests/<name>.gd`. The tests are
-`battered_port_test`, `battered_port_sim_test`, `battered_port_fight_test`, `battered_port_party_test`,
+`battered_port_test`, `battered_port_sim_test`, `battered_port_ways_test` (can every way be walked, and were the ways to the
+doors looked up in this town), `battered_port_fight_test`, `battered_port_party_test`,
 `batter_phys_test` and `biome_testbed_test`, with `esper_fight_test` and `party_test` as Esper's controls. In a fresh
 checkout, run `--import` once first.
 

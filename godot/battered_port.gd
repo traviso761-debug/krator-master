@@ -242,6 +242,7 @@ func _setup_ground() -> void:
 			var H: Dictionary = town.call("vault_hole")
 			if not H.is_empty():
 				(ground.get("meta") as Dictionary)["holes"] = [H]
+			(ground.get("meta") as Dictionary)["streams_lines"] = town.call("open_rills", (ground.get("meta") as Dictionary).get("streams_lines", []))
 		ground.build(terrain_root, water_root)
 		if _cli_ground_debug > 0:
 			(ground.get("mat_ground") as ShaderMaterial).set_shader_parameter("debug_mode", _cli_ground_debug)

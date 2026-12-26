@@ -23,7 +23,7 @@ no `class_name`.
 | `ktown_meetings.gd` | meetings on a calendar (the weekly loj meeting, the yearly Big Meeting): called ahead, sitting, hands counted, a cheer; `summon` a meeting out of the calendar (a steward's), `held_at` its record | Loj Twenny `40-lt-sim.js` meetings |
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
 | `ktown_facing.gd` | which way the people who stand about look: the nearest thing of the place (the host's `FACING` table, what is laid there), the rows of a field, or whom they are with; the drawn body comes round to it | Skywatch's `look_target`, no JS |
-| `ktown_footing.gd` | what is underfoot, from what the town was built of (its ground's triangles, streets, masonry, kit pieces): the floor somebody stands on, whether a point is a good place to stand, the nearest that is, a walker's feet from frame to frame | none |
+| `ktown_footing.gd` | what is underfoot, from what the town was built of (its ground's triangles, streets, masonry, kit pieces): the floor somebody stands on, whether a point is a good place to stand, the nearest that is, a walker's feet from frame to frame, whether one can walk straight from a point to another, the way on foot round what stands between | none |
 
 ## Skywatch (`godot/skywatch/sw_sim_layer.gd`)
 
@@ -57,8 +57,14 @@ lie over it, and past a shore it is the bed. A town takes this in three steps:
   sim has for somebody on a stair or in a cave, else NAN.
 - Its standing places are tried with `footing.stands`, and moved with `footing.stand` where they fall in water or a wall.
   So are its doors: people set out from them, and are seen there as the town opens.
+- Between a street and a door or a standing place there may be a wall, a basin or a kiln. `footing.way(from, to, near)` finds the
+  way on foot from a point to the nearest of some others (tens of milliseconds, so a town looks its doors up ahead), and
+  `footing.clear(a, b)` tells whether a straight line can be walked. Battered Port's are baked by
+  `godot/tools/bake_battered_port_legs.gd` into `battered-port-legs.json`, with a doorstep for every place (people live on farms and
+  quays too) and, where a crowd meets, as many standing places as come. Between bed and doorstep nobody is seen.
 
-Test: `godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port` (or erewhon).
+Tests: `godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port` (or erewhon), and
+`tests/battered_port_ways_test.gd`: every street and every way that was looked up can be walked.
 
 ## For Xanadu, and the rest of the JS sim
 

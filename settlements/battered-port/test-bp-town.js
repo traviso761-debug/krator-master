@@ -2,7 +2,7 @@
 // Reads godot/data/battered-port/battered-port-laid.json and bp-sim.json, and BP_SITE's closed-form ground (bp-load.js):
 //   - both files are what their bakes make now (--check);
 //   - every lot's key is a piece of the eternian kit (kits/kits-manifest.json, and eternian.glb.json when the pack is there);
-//   - no two lots' footprints overlap (core/space's grid, then an exact box-box test);
+//   - no two lots' footprints overlap (core/space's grid, then an exact box-box test), no way runs through one, and one leads to each;
 //   - every rim lot (D1-D5) stands at or above the +85 m tsunami floor;
 //   - no lot keeps a mask lintel (the Unpainted Exile dress: every door blanked, a driftwood board or an open-eyed figurehead);
 //   - the hoists' bottom and top stations stand on the ground, the bottom on the quay bench, the top on the rim;
@@ -64,8 +64,7 @@ T.ok('no two lots overlap (core/space, then box against box)', ov.length === 0, 
 T.neg('two lots on one spot are caught', lots => overlaps(lots).length === 0,
   laid.lots.concat([Object.assign(clone(laid.lots[5]), {id: 'fault', x: laid.lots[5].x + 1})]), laid.lots);
 
-/* 2b. no street, lane or stair runs through a building (the sim's carts and walkers follow the ways); the vault tunnel ends
-   inside the vault it leads to, and the court lanes core/city lays through a block may graze a landmark (known: rim:5) */
+/* 2b. no street, lane or stair runs through a building (the sim's carts and walkers follow the ways) */
 function inLot(l, x, z) {
   const c = Math.cos(l.ry), s = Math.sin(l.ry), dx = x - l.x, dz = z - l.z;
   return Math.abs(dx * c - dz * s) < l.w / 2 - 0.5 && Math.abs(dx * s + dz * c) < l.d / 2 - 0.5;
@@ -74,7 +73,6 @@ function waysThroughLots(ways, lots) {
   const G = L.KSPACE.create({cell: 24}), out = [];
   lots.forEach((l, i) => G.insert(i, l.x, l.z, Math.hypot(l.w, l.d) / 2));
   for (const w of ways) {
-    if (w.cls === 'tunnel' || w.cls === 'lane') continue;
     const hit = new Set();
     for (let k = 1; k < w.pts.length; k++) {
       const a = w.pts[k - 1], b = w.pts[k], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])));
@@ -91,6 +89,30 @@ const wl = waysThroughLots(laid.ways, laid.lots);
 T.ok('no street or stair runs through a lot', wl.length === 0, wl.length ? wl.join('; ') : laid.ways.length + ' ways');
 T.neg('a lot set across a street is caught', lots => waysThroughLots(laid.ways, lots).length === 0,
   laid.lots.concat([Object.assign(clone(laid.lots[5]), {id: 'fault', x: laid.ways[0].pts[10][0], z: laid.ways[0].pts[10][1]})]), laid.lots);
+
+/* 2c. a way leads to every lot: the two boom towers at the harbour's mouth had none within 430 m, and their people walked over the
+   harbour's bed (the furthest now are houses at the back of D4, 81 m over open ground from their lane) */
+const NEAR_WAY = 90;
+function farLots(ways, lots) {
+  return lots.filter(l => !ways.some(w => w.pts.some((b, k) => {
+    const a = w.pts[Math.max(0, k - 1)], dx = b[0] - a[0], dz = b[1] - a[1];
+    const t = Math.max(0, Math.min(1, ((l.x - a[0]) * dx + (l.z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(a[0] + t * dx - l.x, a[1] + t * dz - l.z) < Math.hypot(l.w, l.d) / 2 + NEAR_WAY;
+  }))).map(l => l.id + ' ' + l.key);
+}
+const fl = farLots(laid.ways, laid.lots);
+T.ok('a way comes within ' + NEAR_WAY + ' m of every lot', fl.length === 0, fl.join(', ') || laid.lots.length + ' lots');
+T.neg('a tower that no way leads to is caught', ways => farLots(ways, laid.lots).length === 0,
+  laid.ways.filter(w => !/^(walk:boom|shore:)/.test(w.id)), laid.ways);
+
+/* 2d. the ways from the streets to the doors and standing places were looked up in this town: after bake_bp.js has changed it,
+   godot/tools/bake_battered_port_legs.gd is run again (else Godot's people walk straight to the nearest street) */
+const md5 = f => require('crypto').createHash('md5').update(fs.readFileSync(f)).digest('hex');
+const legs = JSON.parse(fs.readFileSync(path.join(GD, 'battered-port-legs.json'), 'utf8'));
+const mine = h => legs.laid === h;
+T.ok('the ways to the doors were looked up in the town as it is laid', mine(md5(path.join(GD, 'battered-port-laid.json'))),
+  'else run godot/tools/bake_battered_port_legs.gd: ' + Object.keys(legs.doors).length + ' doors, ' + Object.keys(legs.spots).length + ' places out of doors');
+T.neg('ways looked up in another town are caught', mine, md5(path.join(GD, 'bp-sim.json')), md5(path.join(GD, 'battered-port-laid.json')));
 
 /* 2b. the cove's quay buildings stand on their rock-cut yards (BP_SITE.YARDS): the ground under each footprint is within
    0.3 m of its floor, and each yard is its building's spot, turn, footprint and floor */

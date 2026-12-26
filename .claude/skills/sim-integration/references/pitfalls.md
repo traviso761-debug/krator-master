@@ -174,3 +174,13 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   (`Solid.holds`).
 - **A lake lies under every deck, a basin's water does not**: the kit's quays and villas carry basins of their own, metres over the
   sea.
+- **The straight line from a door to the nearest street node goes through what stands between.** 2.3 in 100 walking steps of the port
+  were inside a kiln, a wall or a basin, or on the harbour's bed. Find the ways on the town as it is built (`footing.way`), bake them
+  (`godot/tools/bake_battered_port_legs.gd`), and test every one (`tests/battered_port_ways_test.gd`).
+- **Every place people sleep in needs a doorstep, not only the houses**: 550 of the port's live on farms, quays and landings, whose
+  standing places are out of doors, and rose from bed to walk out through the wall. Nobody is seen between bed and doorstep.
+- **Check a baked way in the numbers the game reads back.** At the edge of a wall the last rounding decides: the bake passed ways that
+  the test then failed. For the same reason count faces with care: where two solids stand flush a line meets only one of the two
+  faces that lie at one place.
+- **Look at more than one day.** The check's own day was clean while four days on somebody walked through a fish landing. A scratch
+  copy of the test that first lets some days pass finds these.
