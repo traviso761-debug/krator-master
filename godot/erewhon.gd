@@ -68,8 +68,9 @@ func _make_ground() -> RefCounted:
 
 
 ## the open-sided kit pieces whose ground is levelled under them (EsperGround.level_pads): a pavilion on columns shows
-## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17)
-const OPEN_LOT_KEYS := ["xa_teahouse"]
+## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17), and so does a walled
+## forecourt (the governor's house, 2026-12-26: its paving lay up to 2.5 m under the hill)
+const OPEN_LOT_KEYS := ["xa_teahouse", "xa_governor"]
 
 
 ## the lots seated as the town will seat them (its own _plan_lots on the ground as loaded), a pad under each open one at
