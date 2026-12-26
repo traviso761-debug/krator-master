@@ -1,6 +1,7 @@
 """WHERE THE GROUND LIES OVER A FLOOR: python3 hidden.py [--map <out.png>] [zone ...]. Between the houses the ground is a sheet of its own (cd_ground.gd INNER, drawn by cd_z_walls.gd
 `_ground` on a grid of two metres): it runs from one place's level to the next, and where a place is deeper than what is about it, it could lie over its paving. This reads what every zone
 draws (CITADEL_RAW/drawn, written by tools/drawn.gd) and prints how many square metres of its floors the ground covers, by zone and place. Let the ground down there: cd_ground.gd LOW.
+Without a zone named it also says where one can stand on ground that was sunk under a building (`pits`).
 Left as it is on purpose: the needles round the Bowl's brink, which end a little way under the slope beyond them."""
 import json, os, re, sys, zlib
 import numpy as np
@@ -137,6 +138,41 @@ def groups(hid):
     return sorted((g for g in out if len(g) >= 6), key=len, reverse=True)
 
 
+def pits():
+    """where one can stand on ground that was sunk under a building (CITADEL_RAW/cells.bin, every half metre one can stand on, written by tools/walk_raw.gd). There is
+    none, if INNER's boxes keep to the houses: a box round an L leaves a pit 1.7 m deep where the house is not (2026-12-26: four of them, and one could walk down into each)"""
+    p = os.path.join(os.path.dirname(D.rstrip('/')), 'cells.bin')
+    if not os.path.exists(p):
+        return []
+    C = np.fromfile(p, np.float32).reshape(-1, 3).astype(float)
+    C = C[(np.abs(C[:, 0]) < 204) & (C[:, 2] > 3) & (C[:, 2] < 240) & (np.abs(C[:, 1]) < 6)]
+    g = sheet(C[:, 0], C[:, 2])
+    sunk = level(C[:, 0], C[:, 2])
+    flat = np.zeros(len(C))      # how much lower it lies there than the place's own level
+    for i in range(0, len(C), 20000):
+        x, z = C[i:i + 20000, 0][:, None], C[i:i + 20000, 2][:, None]
+        dx = np.maximum(INNER[None, :, 0] - x, x - INNER[None, :, 2])
+        dz = np.maximum(INNER[None, :, 1] - z, z - INNER[None, :, 3])
+        w = 1 / (np.maximum(dx, 0) ** 2 + np.maximum(dz, 0) ** 2 + .02) ** 2
+        flat[i:i + 20000] = (w * INNER[None, :, 4]).sum(1) / w.sum(1) - .07
+    B = C[(flat - sunk > .5) & (np.abs(C[:, 1] - g) < .15)]
+    out, used = [], np.zeros(len(B), bool)
+    for i in range(len(B)):
+        if used[i]:
+            continue
+        todo, one = [i], []
+        used[i] = True
+        while todo:
+            j = todo.pop()
+            one.append(j)
+            n = np.nonzero(~used & (np.abs(B[:, [0, 2]] - B[j, [0, 2]]).max(1) < .8))[0]
+            used[n] = True
+            todo += n.tolist()
+        if len(one) > 5:
+            out.append(B[one])
+    return sorted(out, key=len, reverse=True)
+
+
 def main():
     args = sys.argv[1:]
     out = None
@@ -160,6 +196,10 @@ def main():
             k, n = np.unique(what[g[:, 0], g[:, 1]], return_counts=True)
             print('     %6.1f m2  x %.1f..%.1f  z %.1f..%.1f  by %.2f..%.2f m  %s' % (len(g) * R * R, x.min(), x.max(), z.min(), z.max(), d.min(), d.max(),
                 ' '.join('%s:%.0f' % (names[a], b * R * R) for a, b in sorted(zip(k, n), key=lambda t: -t[1])[:5])))
+    P = [] if args else pits()
+    for g in P:
+        print('PIT %5d places  x %.1f..%.1f  z %.1f..%.1f  y %.2f..%.2f  (one stands on ground that was sunk under a building: an INNER box is larger than its house)' % (
+            len(g), g[:, 0].min(), g[:, 0].max(), g[:, 2].min(), g[:, 2].max(), g[:, 1].min(), g[:, 1].max()))
     if out:
         from PIL import Image
         Image.fromarray(pic.transpose(1, 0, 2)).resize((X.shape[0] * 3, X.shape[1] * 3), 0).save(out)

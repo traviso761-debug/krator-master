@@ -551,6 +551,65 @@ static func bow(z: Node3D, c: Vector3, half: Vector3, k_ := 0.5) -> void:
 		m.set_shader_parameter("light", (q[1] as Vector3) * up))
 
 
+const FALL := preload("res://citadel/shaders/cd_fall.gdshader")
+## leaves that let go in a crown and come down to the ground. c: the middle of where they let go, wide: half that box, deep: how far under c the ground lies; o: n, col,
+## col2, s (a leaf's length), fall (metres a second), rest (seconds it lies there), far
+static func leaves(z: Node3D, c: Vector3, wide: Vector3, deep: float, o := {}) -> GPUParticles3D:
+	var g := GPUParticles3D.new()
+	g.name = "Leaves"
+	g.position = c
+	g.amount = o.get("n", 24)
+	var fall: float = o.get("fall", 0.5)
+	g.lifetime = (deep + wide.y) / (fall * 0.75) + float(o.get("rest", 14.0))
+	g.preprocess = g.lifetime * 0.9
+	g.local_coords = true
+	g.fixed_fps = 30
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	g.layers = z.call("layers")
+	g.visibility_range_end = o.get("far", 45.0)
+	g.visibility_aabb = AABB(Vector3(-wide.x - 0.6, -deep - 0.2, -wide.z - 0.6), Vector3(wide.x * 2.0 + 1.2, deep + wide.y + 0.8, wide.z * 2.0 + 1.2))
+	var m := ShaderMaterial.new()
+	m.shader = FALL
+	m.set_shader_parameter("wide", wide)
+	m.set_shader_parameter("deep", deep)
+	m.set_shader_parameter("fall", fall)
+	m.set_shader_parameter("one", o.get("col", Color("b07c14")))
+	m.set_shader_parameter("two", o.get("col2", Color("dcb03a")))
+	g.process_material = m
+	# a leaf: a fan on a stalk, a little hollow
+	var s: float = o.get("s", 0.06)
+	var V := PackedVector3Array([Vector3(0, 0, 0)])
+	var I := PackedInt32Array()
+	for q in 9:
+		var a := lerpf(-1.05, 1.05, q / 8.0)
+		var r := s * (0.94 + 0.06 * cos(q * PI) - (0.16 if q == 4 else 0.0))
+		V.append(Vector3(sin(a) * r, s * 0.16 * absf(sin(a)), cos(a) * r))
+		if q > 0:
+			I.append_array(PackedInt32Array([0, q, q + 1]))
+	var N := PackedVector3Array()
+	N.resize(V.size())
+	N.fill(Vector3.UP)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = V
+	arr[Mesh.ARRAY_NORMAL] = N
+	arr[Mesh.ARRAY_INDEX] = I
+	var leaf := ArrayMesh.new()
+	leaf.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var stuff := StandardMaterial3D.new()
+	stuff.vertex_color_use_as_albedo = true
+	stuff.cull_mode = BaseMaterial3D.CULL_DISABLED
+	stuff.roughness = 0.7
+	stuff.metallic_specular = 0.25
+	stuff.backlight_enabled = true
+	stuff.backlight = Color(0.30, 0.20, 0.04)
+	leaf.surface_set_material(0, stuff)
+	g.draw_pass_1 = leaf
+	z.add_child(g)
+	return g
+
+
 ## sunlight coming down through a gap in the leaves onto a round place at c, r wide, from h metres up
 ## steam, or the smoke off a great fall: big soft puffs that rise, spread and go. wide: how far apart they start; o: n, size (metres across), up (metres a second), a (how thick), col, life
 static func steam(z: Node3D, p: Vector3, wide: float, o := {}) -> GPUParticles3D:

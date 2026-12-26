@@ -8,6 +8,7 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
+const Ground := preload("res://citadel/cd_ground.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Roofs := preload("res://citadel/cd_roofs.gd")
@@ -52,6 +53,7 @@ static func draw(z: Node3D) -> void:
 	_south(z, k)
 	_yard(z, k)
 	k.pop()
+	_firs(z, k)
 	_grounds(z, k)
 
 
@@ -129,10 +131,11 @@ static func _porch(z: Node3D, k: Cd) -> void:
 	k.flat("clay", Cd.rect2(18.8, -9.7, 24.5, 9.7), 7.955, true)
 	# down to the garden: four risers the width of the way between the posts
 	k.flat("trav", Cd.rect2(24.6, -3.35, 25.7, 3.35), 0.0, true)
-	k.sol_floor(Cd.rect2(24.5, -9.9, 25.75, 9.9), 0.0, 1.2)
+	k.sol_floor(Cd.rect2(24.5, -3.35, 25.75, 3.35), 0.0, 1.2)
 	for s: float in [-1.0, 1.0]:
 		k.flat("trav", Cd.rect2(24.6, minf(s * 3.35, s * 9.9), 25.2, maxf(s * 3.35, s * 9.9)), 0.0, true)
 		k.bx("poly", 24.6, -1.6, minf(s * 3.35, s * 9.9), 25.2, -0.02, maxf(s * 3.35, s * 9.9), 0.0, "tw")
+		k.sol_floor(Cd.rect2(24.5, minf(s * 3.35, s * 9.9), 25.2, maxf(s * 3.35, s * 9.9)), 0.0, 1.2)
 		k.sb("cu.sl", 24.6, -1.4, s * 3.62 - 0.25, 28.0, 0.10, s * 3.62 + 0.25, 0.02)
 	Sets.flight(z, Vector3(25.7, 0.0, 0.0), v2(1, 0), 6.74, 0.62, 2.5, {"key": "trav", "sides": [-1, 1]})
 
@@ -274,6 +277,25 @@ static func land(x: float, z: float) -> float:
 		return -0.05
 	var far := -0.70 + 0.0255 * (z + 9.0)
 	return lerpf(-0.02, far, smoothstep(23.9, 26.2, x))
+
+
+# ------------------------------------------------------------------ behind it, between the iron room and the kitchen
+## a few firs, black by noon, and the needles of a great many years
+static func _firs(z: Node3D, k: Cd) -> void:
+	var g: RefCounted = z.grow()
+	var rng: RandomNumberGenerator = g.rng
+	Ground.sheet(k, Vector3.ZERO, "needl", -200.6, 111.6, -185.9, 122.95, 0.035)
+	var y := func(x: float, w: float) -> float: return Ground.inner(x, w).x - 0.07
+	for q: Array in [[-198.3, 113.4, "cedar.s", 0.86], [-194.2, 114.6, "pagfir", 0.66], [-189.4, 113.6, "cedar.s", 1.0], [-197.0, 118.4, "pagfir", 0.74], [-191.8, 118.9, "cedar.s", 0.92], [-188.0, 117.9, "cedar", 0.46]]:
+		g.put(q[2], Vector3(q[0], float(y.call(q[0], q[1])) - 0.05, q[1]), INF, q[3])
+	for q: Array in [[-195.3, 116.6, 1.45, 0], [-194.3, 117.7, 0.80, 1], [-189.6, 120.9, 1.7, 2], [-190.6, 115.7, 1.05, 3]]:
+		k.push(Transform3D(Basis(Vector3.UP, float(q[2]) * 9.0).scaled(Vector3(q[2], float(q[2]) * 0.8, q[2])), Vector3(q[0], float(y.call(q[0], q[1])) - 0.08, q[1])))
+		k.put(Garden.boulder(k, q[3], "river.d"), Transform3D.IDENTITY)
+		k.pop()
+		k.sol_cyl(Vector3(q[0], -0.4, q[1]), float(q[2]) * 0.52, 0.72 + float(q[2]) * 0.28)
+	for j in 95:
+		var p := v2(rng.randf_range(-200.2, -186.4), rng.randf_range(111.8, 122.4))
+		g.put("fern.d", Vector3(p.x, float(y.call(p.x, p.y)), p.y), INF, rng.randf_range(0.55, 1.0))
 
 
 static func _grounds(z: Node3D, k: Cd) -> void:

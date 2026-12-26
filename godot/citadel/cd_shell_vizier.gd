@@ -80,6 +80,7 @@ static func draw(z: Node3D) -> void:
 	_before(k)
 	_garden(z, k)
 	_alley(z, k)
+	_birches(z, k)
 
 
 static func _south(list: Array, mid: float) -> Array:      # (a wall that looks south runs from west to east)
@@ -560,6 +561,44 @@ static func _loop(p: Cd, c: Vector3, u: Vector3, v: Vector3, r: float) -> void:
 		var a := TAU * i / n
 		l.append(c + u * cos(a) + v * sin(a))
 	p.tube("iron", l, r, 5)
+
+
+# ------------------------------------------------------------------ the corner between the court and the study
+## eleven birches: they are white, with black on it, and cost nothing. Their bark comes off in sheets, and hangs on a nail, for sums
+static func _birches(z: Node3D, k: Cd) -> void:
+	var g: RefCounted = z.grow()
+	var rng: RandomNumberGenerator = g.rng
+	const X0 := 128.4
+	const Z1 := 172.6
+	Ground.sheet(k, Vector3.ZERO, "grav", X0 + 0.02, 161.4, 137.6, Z1 - 0.02, 0.035)
+	var y := func(x: float, w: float) -> float: return Ground.inner(x, w).x - 0.07
+	for q: Array in [[129.7, 163.0, 0.92], [131.9, 162.4, 1.05], [134.4, 163.5, 0.98], [130.6, 165.6, 1.08], [133.3, 165.9, 0.86], [135.7, 166.4, 1.02], [129.5, 168.3, 1.0], [132.2, 168.6, 1.1], [134.8, 169.2, 0.94], [130.7, 170.9, 0.9],
+			[133.6, 171.3, 1.04]]:
+		g.put("birch", Vector3(q[0], float(y.call(q[0], q[1])) - 0.04, q[1]), INF, q[2])
+		for j in 9:      # what stands round a birch's foot
+			var a := rng.randf() * TAU
+			var d := rng.randf_range(0.22, 0.75)
+			var p := v2(float(q[0]) + cos(a) * d, float(q[1]) + sin(a) * d)
+			if p.x > X0 + 0.3 and p.y < Z1 - 0.3:
+				var low := rng.randi() % 3 > 0
+				g.put("mondo" if low else "fern.d", Vector3(p.x, float(y.call(p.x, p.y)) + 0.03, p.y), INF, rng.randf_range(0.7, 1.1) if low else rng.randf_range(0.45, 0.7))
+	for q: Array in [[136.5, 163.4, 1.10, 0], [136.0, 164.3, 0.62, 1], [131.3, 169.7, 0.95, 2]]:
+		k.push(Transform3D(Basis(Vector3.UP, float(q[2]) * 7.0).scaled(Vector3.ONE * float(q[2])), Vector3(q[0], float(y.call(q[0], q[1])) - 0.06, q[1])))
+		k.put(Garden.boulder(k, q[3], "river.d"), Transform3D.IDENTITY)
+		k.pop()
+		k.sol_cyl(Vector3(q[0], 0.0, q[1]), float(q[2]) * 0.52, 0.93 + float(q[2]) * 0.34)
+	Garden.leaves(z, Vector3(132.6, 5.6, 167.0), Vector3(3.6, 1.6, 4.6), 4.65, {"n": 14, "s": 0.034, "col": Color("b8b048"), "col2": Color("d8c860"), "fall": 0.38, "far": 45.0})
+	# the sheets on their nail
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X0, 0.0, 162.6)))
+	k.tube("iron", PackedVector3Array([Vector3(0, 2.44, -0.05), Vector3(0, 2.45, 0.05), Vector3(0, 2.475, 0.062)]), 0.004, 6, true)
+	for j in 9:
+		k.push(Transform3D(Basis(Vector3.BACK, 0.05 * sin(j * 2.3)), Vector3(0, 2.45, 0.008 + 0.0042 * j)))
+		var w := 0.085 + 0.006 * sin(j * 1.7)
+		var h := 0.235 + 0.012 * sin(j * 3.1)
+		k.piece_of("bill", Vector3(-w, -h, 0.010 + 0.004 * (j % 3)), Vector3(w, -h + 0.006, 0.012), Vector3(w, 0.02, 0.0), Vector3(-w, 0.02, 0.0), Rect2(0, 0, 1, 1))
+		k.pop()
+	k.pop()
+	z.thing({"id": "viz.birch.sheets", "p": Vector3(X0 + 0.1, 2.32, 162.6), "kind": "look", "reach": 2.4})
 
 
 # ------------------------------------------------------------------ the alley behind, where the red ink goes

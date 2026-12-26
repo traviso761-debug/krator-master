@@ -108,7 +108,7 @@ static func _consort(z: Node3D, C: Dictionary) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, 0.80 * h), Vector3(0.66 * h, 0.92, 0.05)))
 	k.plate(C["pic"], Cd.rect2(a0, 0.06, a0 + 1.12, 1.74), 0.026, {"pic": true})
 	k.mould("goldk" if one else "silv", PackedVector2Array([v2(a0, 0.06), v2(a0 + 1.12, 0.06), v2(a0 + 1.12, 1.74), v2(a0, 1.74)]), Cd.prof_flat(0.0, 0.055, 0.045, 0.010), true)
-	k.plate(wood, Cd.rect2(a0 - 0.05, 0.01, a0 + 1.17, 1.79), 0.0, {"back": true})
+	k.plate(wood, Cd.rect2(a0 - 0.03, 0.03, a0 + 1.15, 1.77), 0.0, {"back": true})
 	k.pop()
 	for y: float in [1.25, 2.35]:
 		k.bx("bron", 0.65 * h - 0.045, y, 0.0, 0.65 * h + 0.045, y + 0.08, 0.055, 0.005)

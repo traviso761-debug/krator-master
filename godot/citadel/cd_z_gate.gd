@@ -374,7 +374,7 @@ static func _tower(z: Node3D, k: Cd, e: float) -> void:
 		for j in 3:
 			out.append({"x": -4.1 + 4.1 * j + shift, "y": SLOT[1], "w": SLOT[0], "h": SLOT[2], "head": "persian", "orders": [[0.07, 0.05, metal]], "rev": "pt.wh", "deep": 1.05, "open": true})
 		return out
-	var win := {0: slots.call(-e * SHIFT), 2: slots.call(e * SHIFT)}
+	var win := {0: slots.call(e * SHIFT), 2: slots.call(-e * SHIFT)}      # (north: its frame runs from west to east, and the skin without stands SHIFT further from the gate)
 	win[3 if warm else 1] = slots.call(0.0)
 	var hue := "cr" if warm else "bl"
 	var arch := {"head": "persian", "n": 12, "orders": [[0.10, -0.05, metal], [0.34, 0.05, "tl.go" if warm else "tl.tq"], [0.06, 0.07, metal]], "rev": metal if warm else "silv"}

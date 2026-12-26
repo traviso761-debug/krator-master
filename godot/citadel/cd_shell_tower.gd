@@ -234,16 +234,19 @@ static func _shoulders(z: Node3D, k: Cd) -> void:
 	_stairs_roof(z, k)
 	var m := (N + S) * 0.5
 	var none := {"behind": false, "gold": "", "roof": "terrw", "solid": true}
-	var west := Shell.block(z, Cd.rect2(-W, N, -R, S), SHOULDER, TOP, BODY, {3: [slit(232.6 - m, 2.45), slit(239.4 - m, 2.45), hole(241.6 - m)], 1: [Shell.gap(m - MID, 0.0, 2.7, 3.2, 0.1)]}, none.merged({"hollow": [1]}))
-	var east := Shell.block(z, Cd.rect2(R, N, W, S), SHOULDER, TOP, BODY, {1: [slit(m - 234.6, 2.45), hole(m - 241.6), hole(m - 239.5)], 3: [Shell.gap(MID - m, 0.0, 2.7, 3.2, 0.1)]}, none.merged({"hollow": [3]}))
+	var west := Shell.block(z, Cd.rect2(-W, N, -R, S), SHOULDER, TOP, BODY, {3: [slit(232.6 - m, 2.45), slit(239.4 - m, 2.45), hole(241.6 - m)], 1: [Shell.gap(m - MID, 0.0, 2.7, 4.1, 0.1)]}, none.merged({"hollow": [1]}))
+	var east := Shell.block(z, Cd.rect2(R, N, W, S), SHOULDER, TOP, BODY, {1: [slit(m - 234.6, 2.45), hole(m - 241.6), hole(m - 239.5)], 3: [Shell.gap(MID - m, 0.0, 2.7, 4.1, 0.1)]}, none.merged({"hollow": [3]}))
 	for w: Dictionary in [west[0], east[0], west[2], east[2]]:
 		_putlogs(k, w, [1.6, 3.6], 1.2, func(_x: float, _y: float) -> bool: return true)
 	for s: float in [-1.0, 1.0]:
 		for y: float in [TOP - 0.62]:
 			k.bx(LINE, minf(s * (R - 0.04), s * (W + 0.04)), y - 0.12, N - 0.04, maxf(s * (R - 0.04), s * (W + 0.04)), y + 0.12, S + 0.04, 0.0, "")
-	# the deck the basin stands on
-	k.flat("terrw", Cd.rect2(-R, N + 0.2, R, S - 0.2), SHOULDER + 0.02)
-	k.sol_floor(Cd.rect2(-R, N, R, S), SHOULDER + 0.02, 0.4)
+	# the deck round the foot of the drum. What is within the drum is the basin's room and has a floor of its own, and water in the middle of it (this deck once ran on over that)
+	var drum := Cd.ring(96, R, v2(0, MID))
+	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-R, N + 0.2, R, S - 0.2), [drum]):
+		k.flat("terrw", q, SHOULDER + 0.02)
+	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-R, N, R, S), [drum]):
+		k.sol_floor(q, SHOULDER + 0.02, 0.4)
 
 
 # ------------------------------------------------------------------ how the water comes and goes
@@ -280,10 +283,8 @@ static func _drum(z: Node3D, k: Cd) -> void:
 	const G := 0.176
 	for q: Array in [[G, PI - G], [PI + G, TAU - G]]:
 		k.lathe("bk.uloz", PackedVector2Array([v2(R, SHOULDER), v2(R, y1 - 0.24)]), 46, q[0], q[1])
-	for a: float in [0.0, PI]:
-		k.lathe("bk.uloz", PackedVector2Array([v2(R, 22.08), v2(R, y1 - 0.24)]), 6, a - G, a + G)
+		k.lathe(LINE, PackedVector2Array([v2(R, y1 - 0.24), v2(R + 0.05, y1 - 0.24), v2(R + 0.05, y1), v2(R, y1)]), 46, q[0], q[1])
 	k.pop()
-	k.lathe_at(LINE, c, PackedVector2Array([v2(R, y1 - 0.24), v2(R + 0.05, y1 - 0.24), v2(R + 0.05, y1), v2(R, y1)]), 96)
 	# where the river ran: the one line of the Song that is about this house, twice round
 	var RL := R + 0.02
 	var long := Cd.song_long("alph", H)
@@ -291,7 +292,7 @@ static func _drum(z: Node3D, k: Cd) -> void:
 	var gap := (TAU * RL - 2.0 * long) / 2.0
 	k.song_along("ink.n", ids, H, func(s: float) -> Array:
 		var a := -s / RL
-		return [Vector3(c.x + cos(a) * RL, y1, c.y + sin(a) * RL), Vector3.UP], func(s: float) -> Vector3: return Vector3(cos(-s / RL), 0, sin(-s / RL)), (PI * 0.5 * RL) - long * 0.5, gap, 0.3)
+		return [Vector3(c.x + cos(a) * RL, y1, c.y + sin(a) * RL), Vector3.UP], func(s: float) -> Vector3: return Vector3(cos(-s / RL), 0, sin(-s / RL)), (PI * 0.5 * RL) - long * 0.5, gap, 0.10, 2.0 * RL * sin(G))
 	k.lathe_at("bk.plain", c, PackedVector2Array([v2(R, y1 + H), v2(R + 0.10, y1 + H), v2(R + 0.10, y1 + H + 0.14), v2(R + 0.20, y1 + H + 0.14), v2(R + 0.20, y1 + H + 0.28), v2(R + 0.30, y1 + H + 0.28), v2(R + 0.30, y1 + H + 0.44)]), 96)
 	k.lathe_at("cu.sl", c, PackedVector2Array([v2(R + 0.30, DRUM - 0.18), v2(R + 0.42, DRUM - 0.18), v2(R + 0.42, DRUM - 0.04), v2(R + 0.02, DRUM + 0.06)]), 96)
 	# the dome: thirty-six ribs of glazed brick, a hand's breadth of shadow between them

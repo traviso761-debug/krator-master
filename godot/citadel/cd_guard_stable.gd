@@ -518,6 +518,8 @@ static func _store(z: Node3D) -> void:
 		for i in 19:
 			var u := i / 18.0
 			var e := pow(maxf(0.0, sin(clampf(t, 0.02, 0.98) * PI)), 0.35) * pow(maxf(0.0, sin(clampf(u, 0.02, 0.98) * PI)), 0.35)
+			if i in [0, 18] or j in [0, 11]:      # (down to the boards: from the stalls one looks up at its edge)
+				e = -0.02
 			row.append(Vector3(lerpf(a + 0.05, b + 0.05, u), 3.38 + e * (1.10 + 0.16 * sin(u * 9.0 + j) + 0.12 * cos(j * 1.9)), lerpf(0.05, 4.9, t)))
 		heap.append(row)
 	k.sheet("hay", heap, false, -1.0)
@@ -685,11 +687,13 @@ static func _lane(z: Node3D) -> void:
 	k.sol_box(-0.62, 0.0, 0.3, 0.62, 1.2, 2.4)
 	var load: Array = []
 	var l := Cd.outline("round", 1.95, 2.5, 9)
+	l[0] = Vector2(l[1].x * 0.94, 0.50)      # (its sides go down between the cart's own)
+	l[l.size() - 1] = Vector2(l[l.size() - 2].x * 0.94, 0.50)
 	for j in 9:
 		var t := j / 8.0
 		var s := pow(maxf(0.0, 1.0 - pow(absf(2.0 * t - 1.0), 4.0)), 0.5)
 		var row := PackedVector3Array()
-		for i in range(1, l.size() - 1):
+		for i in l.size():
 			var q := l[i]
 			row.append(Vector3(q.x * (0.80 + 0.20 * s) + 0.04 * sin(i * 2.0 + j), 0.96 + maxf(0.0, q.y - 0.52) * (0.35 + 0.65 * s) * (1.0 - 0.45 * smoothstep(0.5, 1.0, t)), lerpf(-2.62, -0.34, t)))
 		load.append(row)

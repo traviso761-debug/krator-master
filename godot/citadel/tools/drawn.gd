@@ -54,7 +54,7 @@ func _zone(id: String, z: Node3D) -> void:
 			continue
 		var bufs: Dictionary = kit.get("bufs")
 		for key: String in bufs:
-			if not Things._air(key):
+			if not Things._air(key) or key.begins_with("wa."):
 				put.call(key, bufs[key].v, bufs[key].i, me)
 		var parts: Dictionary = kit.get("parts")
 		var puts: Dictionary = kit.get("puts")
@@ -79,7 +79,7 @@ func _zone(id: String, z: Node3D) -> void:
 			var q: Array = c.get_meta("xfs", [])
 			for j in mm.instance_count:
 				xs.append(xf(inv * (c as Node3D).global_transform * (q[j] if j < q.size() else mm.get_instance_transform(j))))
-		elif c is MeshInstance3D and (own or str(c.name).begins_with("Lies") or c.get_parent().has_meta("moves")):
+		elif c is MeshInstance3D and (own or str(c.name).begins_with("Lies") or c.get_parent().has_meta("moves") or not (str(c.name).begins_with("M_") or str(c.name).begins_with("P_"))):      # (the last: grounds, which no kit has built)
 			mesh = (c as MeshInstance3D).mesh
 			xs = [xf(inv * (c as Node3D).global_transform)]
 		if mesh == null:

@@ -236,6 +236,10 @@ for j, r in enumerate(PLAN['rooms']):
         INROOM[j] = c
         continue
     d = dist_to(q, P[c, 0], P[c, 2])
+    near = d <= grow      # (what lies on the other side of its wall is none of its floor: a lane behind the barrack, a hand lower than its boards)
+    if (d <= 0.05).any():
+        _, one = connected_components(_G[c[near]][:, c[near]], directed=False)
+        d[np.nonzero(near)[0][~np.isin(one, one[d[near] <= 0.05])]] = 1e9
     INROOM[j] = c[d <= grow]
     # a cell belongs to the room it lies in, else to the nearest one it is not far from
     m, dm = INROOM[j], d[d <= grow]
@@ -432,13 +436,15 @@ OUTDOORS = {z: all(OPEN[j] for j, r in enumerate(PLAN['rooms']) if r['zone'] == 
 RZ = np.array([ZONES.index(r['zone']) for r in PLAN['rooms']] + [-1])
 
 
-def hang(rec, zone, p, floor, tol, face=None, what=''):
-    """ties a spot to the floor: the cell one comes to it from"""
+def hang(room, zone, p, floor, tol, face=None, what=''):
+    """ties a spot to the floor: the cell one comes to it from (room: if there is one in that room, only that)"""
     seat = face is not None
     c = [i for i in TREE.query_ball_point([p[0], p[2]], 3.0) if MAIN[i] and abs(P[i, 1] - floor) < tol]
     if not c and OUTDOORS[zone] and tol > 1.5:
         c = [i for i in TREE.query_ball_point([p[0], p[2]], 1.5) if MAIN[i] and RZ[HOME[i]] == ZONES.index(zone)]
         floor = float(np.median(P[c, 1])) if c else floor
+    if room is not None:
+        c = [i for i in c if HOME[i] == room] or c
     e = [i for i in (_ex.query_ball_point([p[0], p[2]], 2.4) if _ex is not None else []) if abs(extra[i][1] - floor) < min(tol, 1.0)]
     best, who = 1e9, None
     if c:
@@ -561,13 +567,15 @@ for b in W['beds']:
         continue
     p = np.array(b['p'], float)
     f = b['feet']
-    c = hang(None, b['zone'], p, p[1] - 0.5, 1.5, (0.0, 0.0), 'bed in ' + b['zone'])
-    if c is None:
-        continue
-    r = int(HOME[c]) if c >= 0 else int(extra[-c - 1][4])
+    r = None      # (the room it stands in: one does not get up on the far side of its wall)
     for j, q in enumerate(PLAN['rooms']):
         if q['zone'] == b['zone'] and abs(q['y'] - p[1]) < 2.5 and dist_to(q['poly'], p[:1], p[2:3])[0] < 0.05:
             r = j
+    c = hang(r, b['zone'], p, p[1] - 0.5, 1.5, (0.0, 0.0), 'bed in ' + b['zone'])
+    if c is None:
+        continue
+    if r is None:
+        r = int(HOME[c]) if c >= 0 else int(extra[-c - 1][4])
     rec = [p[0], p[1], p[2], math.atan2(f[0], f[2]), c, 'sleep', 0.0, 'bed', 'bed']
     if c >= 0 and HOME[c] >= 0:
         wants[int(HOME[c])].append((c, rec))

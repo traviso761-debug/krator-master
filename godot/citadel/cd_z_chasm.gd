@@ -1282,7 +1282,7 @@ static func _soup(z: Node3D, k: Cd) -> void:
 		var bits: Array = [[from, to]] if s > 0.0 else [[from, ALL - 6.35], [ALL - 5.05, to]]      # (on its north side a gap: there the scullions go down)
 		for q: Array in bits:
 			k.skin("pt.wh", q[0], q[1], -0.08, 0.98)
-			k.bx("pt.wh", q[0], -0.08, -0.38, q[1], 0.98, -0.005, 0.0, "nb")
+			k.bx("pt.wh", q[0], -0.08, -0.38, q[1], 0.98, -0.005, 0.0, "sb")      # (its outer side is the skin; what is wanted here is the inner)
 			k.bx(COPE, q[0], 0.98, -0.44, q[1], 1.08, 0.06, 0.02, "")
 		for q: PackedVector2Array in hh:
 			k.voussoirs([COPE, "cu.#7b7468"], q, 0.42, -4.45, 0.05, 0.40, 0.0, "")

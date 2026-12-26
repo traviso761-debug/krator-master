@@ -1465,7 +1465,7 @@ func tent(keys: Array, poly: PackedVector2Array, y: float, c: Vector2, h: float,
 
 ## the Song along a line of any kind: at(s) -> [the point on the letters' foot, the way up from it], s metres along; n the side it is read from. From s0, line
 ## after line, `gap` of bare ground between; returns where it ended
-func song_along(key: String, ids: Array, h: float, at: Callable, n: Callable, s0 := 0.0, gap := 0.6, step := 0.12) -> float:
+func song_along(key: String, ids: Array, h: float, at: Callable, n: Callable, s0 := 0.0, gap := 0.6, step := 0.12, open := 0.0) -> float:      # (open: so many metres in the middle of every gap are left out: a doorway)
 	var s := s0
 	var bf := buf(key)
 	for j in ids.size() * 2:
@@ -1483,7 +1483,7 @@ func song_along(key: String, ids: Array, h: float, at: Callable, n: Callable, s0
 				bf.n.append(N)
 				bf.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
 				bf.u.append(Vector2(float(c["x"]) + float(c["w"]) * i / m, float(c["y"]) + float(c["h"]) * (1.0 - e)))
-			if i > 0:
+			if i > 0 and (open <= 0.0 or j % 2 == 0 or absf(L * (i - 0.5) / m - L * 0.5) > open * 0.5):
 				var cw := (bf.v[b] - bf.v[b - 2]).cross(bf.v[b + 1] - bf.v[b - 2]).dot(N) < 0.0
 				bf.i.append_array(PackedInt32Array([b - 2, b, b + 1, b - 2, b + 1, b - 1] if cw else [b - 2, b + 1, b, b - 2, b - 1, b + 1]))
 		s += L

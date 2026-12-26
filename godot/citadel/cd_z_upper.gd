@@ -68,6 +68,7 @@ static func _ground(z: Node3D) -> void:
 		k.flat("soil", Cd.rect2(q[0], -6.92, q[1], -5.36), 0.02)
 		k.bx("cu.#8b8475", q[0], -0.1, -5.36, q[1], 0.07, -5.20, 0.012, "b")
 	k.flat("cu.#8b8475", Cd.rect2(-2.4, -6.92, 2.4, -5.20), 0.0)
+	k.flat("cu.#8b8475", Cd.rect2(-1.62, -8.18, 1.62, -6.92), 0.0)      # (up to the sill of the Room of Dreams: the palace's plinth leaves its doors out)
 	k.flat("cu.#8b8475", Cd.rect2(6.6, -6.92, 11.4, -5.20), 0.0)
 	k.flat("trod", Cd.rect2(-END, -5.20, END, N + 0.1), 0.0)
 	k.sol_floor(Cd.rect2(-END, -7.0, END, N + 0.1), 0.0, 0.5)

@@ -308,9 +308,21 @@ static func _walls(z: Node3D, k: Cd) -> void:
 			k.bx("pt.wh", x - hw - 0.01, 2.12, WALL - 0.35, x + hw + 0.01, 3.05, WALL + 0.35, 0.0)
 			k.bx("cu.bk", x - hw - 0.02, 3.05, WALL - 0.45, x + hw + 0.02, 3.17, WALL + 0.45, 0.02)
 			k.bx("pt.bk", x - hw - 0.12, 2.10, WALL + 0.33, x + hw + 0.12, 2.26, WALL + 0.42, 0.01)
-			k.push(Transform3D(Basis(Vector3.UP, -1.9), Vector3(x + hw, 0.3, WALL + 0.36)))
-			k.bx("maho", -0.86, 0.02, -0.025, 0.0, 1.80, 0.025, 0.01)
-			k.pop()
+			if doors.find(x) in [3, 4, 5, 7]:      # (the clerks whose way in this is; the others' has been nailed up: `_counter`)
+				k.push(Transform3D(Basis(Vector3.UP, -1.9), Vector3(x + hw, 0.3, WALL + 0.36)))
+				k.bx("maho", -0.86, 0.02, -0.025, 0.0, 1.80, 0.025, 0.01)
+				k.pop()
+			else:
+				k.push(Transform3D(Basis.IDENTITY, Vector3(x, 0.0, WALL + 0.12)))
+				k.sb("maho", -hw - 0.01, 0.12, -0.03, hw + 0.01, 2.14, 0.03, 0.01, "tb")
+				for yy: float in [0.62, 1.66]:
+					k.bx("beam", -hw + 0.04, yy - 0.05, 0.03, hw - 0.04, yy + 0.05, 0.062, 0.008, "n")
+				k.push(Transform3D(Basis(Vector3.BACK, 0.09), Vector3(0.0, 1.16, 0.062)))
+				k.bx("beam", -hw - 0.10, -0.06, 0.0, hw + 0.14, 0.06, 0.03, 0.006, "n")
+				k.pop()
+				for q: Vector2 in [Vector2(-0.38, 1.125), Vector2(-0.36, 1.155), Vector2(0.39, 1.195)]:
+					k.ball("iron", Vector3(q.x, q.y, 0.094), 0.012, 7, 0.7)
+				k.pop()
 		from = x + hw
 	Garden.wall(z, v2(from, WALL), v2(52.0, WALL), 0.15, 2.9, "pt.wh", W)
 	Garden.wall(z, v2(52.0, WALL + 0.35), v2(52.0, -5.75), 0.3, 2.75, "pt.wh", W)
@@ -386,7 +398,7 @@ static func _orchard(z: Node3D, k: Cd) -> void:
 	k.flat("cobb", Cd.rect2(9.8, 6.2, 12.2, 17.75), y)
 	k.flat("cobb", Cd.rect2(36.2, 6.2, 39.8, 17.75), y)
 	k.quad("cu.sl", Vector3(-1.5, 0.0, -8.1), Vector3(1.5, 0.0, -8.1), Vector3(1.5, 0.3, -6.98), Vector3(-1.5, 0.3, -6.98), Vector3(0, 1, -0.27).normalized())
-	for q: Array in [[1.6, -7.2, 40.2, 3.8], [-11.2, -7.2, -1.6, 3.8], [-11.2, 6.2, -8.1, 17.2], [-4.9, 6.2, 9.8, 17.2], [12.2, 6.2, 36.2, 17.2], [39.8, 6.2, 42.0, 17.2]]:
+	for q: Array in [[1.6, -7.2, 40.2, 3.8], [-11.2, -7.2, -1.6, 3.8], [-11.2, 6.2, -8.1, 17.2], [-4.9, 6.2, 9.8, 17.2], [12.2, 6.2, 36.2, 17.2], [39.8, 6.2, 42.0, 17.2], [40.2, -7.2, 42.0, 3.8]]:
 		k.flat("lawn", Cd.rect2(q[0], q[1], q[2], q[3]), y - 0.005)
 		for e: Array in [[q[0], q[1], q[2], q[1]], [q[0], q[3], q[2], q[3]], [q[0], q[1], q[0], q[3]], [q[2], q[1], q[2], q[3]]]:
 			if absf(float(e[1])) < 7.0 or absf(float(e[3])) < 7.0 or float(e[0]) == float(e[2]):

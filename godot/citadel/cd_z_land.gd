@@ -31,13 +31,20 @@ static func stuff(far := false) -> ShaderMaterial:
 		_mat = ShaderMaterial.new()
 		_mat.shader = SHADER
 		for q: Array in [["grass_a", "layer_0_valley_floor.albedo", true], ["grass_n", "layer_0_valley_floor.nr", false], ["shingle_a", "layer_1_lake_shore.albedo", true], ["tundra_a", "layer_2_alpine.albedo", true],
-				["rock_a", "layer_4_caldera_rock.albedo", true], ["rock_n", "layer_4_caldera_rock.nr", false], ["pave_a", "layer_5_court_paving.albedo", true]]:
+				["rock_a", "layer_4_caldera_rock.albedo", true], ["rock_n", "layer_4_caldera_rock.nr", false]]:
 			var im: Image = KratorCook.image_file(TEX + str(q[1]) + ".webp", "albedo" if q[2] else "data", true)
 			if im == null or im.is_empty():
 				push_warning("cd_land: no picture %s (git lfs pull)" % q[1])
 				continue
 			if not im.has_mipmaps():
 				im.generate_mipmaps()
+			_mat.set_shader_parameter(q[0], ImageTexture.create_from_image(im))
+		for q: Array in [["yard_a", "ground.grass_path_3", "albedo"], ["step_a", "ground.steppe", "albedo"], ["step_n", "ground.steppe", "normal"]]:      # (inside the walls: the library's own)
+			var im := Image.new()
+			if im.load(ProjectSettings.globalize_path("res://").path_join("../core/materials/library/%s/%s.jpg" % [q[1], q[2]])) != OK:
+				push_warning("cd_land: no picture %s (git lfs pull)" % q[1])
+				continue
+			im.generate_mipmaps(str(q[2]) == "normal")
 			_mat.set_shader_parameter(q[0], ImageTexture.create_from_image(im))
 	if not far:
 		return _mat

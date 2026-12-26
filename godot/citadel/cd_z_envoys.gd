@@ -25,6 +25,7 @@ const RING_Y := 3.18
 const FAR_BIT := 18                      # (the layer its mirror image is drawn in: the bath's pool has it too, a hundred metres off)
 const ROOM := ["iron", "school", "monk", "god", "voth", "wet"]
 const STONE := ["fe", "ad.#a8845c", "pt.wh", "ghat", "porph", "serp"]
+const SILL := ["fe", "ad.#96744f", "blkw", "ghat.d", "porph", "serp"]      # (what one steps over: until 2026-12-26 there was nothing there, and one looked past the curtain's hem into the ground)
 const DOOR := [[-13.0, -7.0], [2.0, -7.0], [13.0, -7.0], [2.0, 7.0], [13.0, 7.0], [-13.0, 7.0]]
 const TALL := 3.2                        # the doors
 const TIMBER := "beam.k"
@@ -75,7 +76,7 @@ static func _hall(z: Node3D, k: Cd) -> void:
 	var at := {"envoys.porch": {"head": "persian", "orders": [[0.60, -0.12, "trav"], [0.10, -0.04, "basp"], [0.04, 0.03, "brass"]], "rev": "trav"},
 		"envoys.pass": {"head": "flat", "orders": [[0.10, -0.02, "trav"]], "rev": "trav"}}
 	for j in 6:
-		at["envoys." + str(ROOM[j])] = {"head": "flat", "orders": [], "rev": STONE[j], "sill": ""}
+		at["envoys." + str(ROOM[j])] = {"head": "flat", "orders": [], "rev": STONE[j], "sill": SILL[j]}
 	var hole := Cd.rect2(T.x - 5.2, T.y - 5.2, T.x + 5.2, T.y + 5.2)
 	var r := Rooms.dress(z, "envoys.hall", {"floor": {"key": "trav.f", "border": [[0.45, "basp"], [0.03, "brass"]], "wells": [Cd.ring(48, 1.0, T)]},
 		"bands": [[0.0, 0.40, "basp", 0.03], [0.40, 5.30, "trav"], [5.30, 5.35, "brass", 0.014], [5.35, 5.99, "ink.v"], [5.99, 6.04, "brass", 0.014], [6.04, 99.0, "trav"]],
@@ -444,7 +445,7 @@ static func _porch(z: Node3D, k: Cd) -> void:
 		"at": {"envoys.hall": {"head": "persian", "orders": [[0.66, -0.14, "trav"], [0.10, -0.05, "basp"], [0.04, 0.03, "brass"]], "rev": "trav"}}}, {"only": [3]})
 	k.flat("trav", Cd.rect2(19.2, -9.0, 24.6, 9.0), 0.0, true)
 	k.band("basp", Cd.rect2(19.2, -9.0, 24.6, 9.0), Cd.rect2(19.5, -8.7, 24.3, 8.7), 0.005, true)
-	k.sol_floor(Cd.rect2(19.2, -9.0, 25.6, 9.0), 0.0)
+	k.sol_floor(Cd.rect2(19.2, -9.0, 24.7, 9.0), 0.0)
 	open_side(k)
 	k.flat("smok.w", Cd.rect2(19.2, -9.0, 24.6, 9.0), 7.0, false)
 	for i in 14:

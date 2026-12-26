@@ -260,6 +260,14 @@ func _sills() -> void:
 				pts.append(home * Vector3(p2.x, e[1], p2.y))
 				pts.append(home * Vector3(p2.x, float(e[1]) - 0.3, p2.y))
 		k.sol_hull(pts)
+		if str(q[6]) in ["arch", "door", "secret"] and str(a["zone"]) == id and KFxSwitch.on("cd_under"):
+			# and something to be seen there, a finger's breadth under whatever sill the two rooms have laid (where neither has, one looked into the ground: 2026-12-26)
+			var w := n * (1.0 + 0.06 / float(q[4]))
+			var lie := PackedVector3Array()
+			for e: Array in [[pa, ya, 1.0], [pa, ya, -1.0], [pb, yb, -1.0], [pb, yb, 1.0]]:
+				var p4: Vector2 = (e[0] as Vector2) + w * float(e[2])
+				lie.append(home * Vector3(p4.x, float(e[1]) - 0.0095, p4.y))
+			k.face("old.d", lie, Vector3.UP)
 		if d < 1.3 or not (str(q[6]) in ["arch", "door", "secret"]):
 			continue
 		for s: float in [-1.0, 1.0]:      # (a passage longer than its two walls are thick has sides, or one walks off its floor into nothing)

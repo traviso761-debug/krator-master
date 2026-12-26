@@ -217,7 +217,7 @@ static func _chain(w: float, h: float, n := 14) -> PackedVector2Array:
 static func school(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "envoys.school", {"floor": {"key": "ad.#96744f"}, "bands": [[0.0, 0.34, "ad.#7d5f41", 0.0], [0.34, 99.0, EARTH]],
-		"door": {"g": {"head": "flat", "orders": [], "rev": EARTH, "sill": ""}}, "ceil": {"k": "none"}})
+		"door": {"g": {"head": "flat", "orders": [], "rev": EARTH, "sill": "ad.#96744f"}}, "ceil": {"k": "none"}})
 	# palm trunks, and reed laid over them; seven holes in it, each with a cowl on the roof that stands to the sun
 	var holes: Array = []
 	for q: Array in COINS:
@@ -318,7 +318,7 @@ static func school(z: Node3D) -> void:
 static func monk(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "envoys.monk", {"floor": {"key": "blkw"}, "bands": [[0.0, 0.10, "blkw", 0.012], [0.10, 99.0, "lime"]],
-		"door": {"g": {"head": "flat", "orders": [], "rev": "lime", "sill": ""}}, "ceil": {"k": "flat", "key": "lime"}},
+		"door": {"g": {"head": "flat", "orders": [], "rev": "lime", "sill": "blkw"}}, "ceil": {"k": "flat", "key": "lime"}},
 		{"win": {1: [{"x": -0.3, "y": 0.62, "w": 1.15, "h": 3.0, "head": "flat", "orders": [], "rev": "lime", "deep": 0.70, "open": true, "sill": "blkw", "lamp": [DAY, 2.6, 15.0, 1.4]}]}})
 	Sets.on(z, r, 1, func(_L: float) -> void:
 		k.bx("blkw", -0.3 - 0.013, 0.62, -0.72, -0.3 + 0.013, 3.62, -0.68, 0.0))
@@ -607,7 +607,7 @@ const PANE := [1.6, 14.4, 1.55]            # its middle, and how wide it is
 static func god(z: Node3D) -> void:
 	var k: Cd = z.k
 	var P := v2(PANE[0], PANE[1])
-	var r := Rooms.dress(z, "envoys.god", {"floor": {"key": "moss.d"}, "bands": [[0.0, 99.0, "ghat.d"]], "door": {"g": {"head": "flat", "orders": [], "rev": "ghat.d", "sill": ""}}, "ceil": {"k": "none"}})
+	var r := Rooms.dress(z, "envoys.god", {"floor": {"key": "moss.d"}, "bands": [[0.0, 99.0, "ghat.d"]], "door": {"g": {"head": "flat", "orders": [], "rev": "ghat.d", "sill": "ghat.d"}}, "ceil": {"k": "none"}})
 	# a roof of old beams; two of them and two short ones between carry the curb the pane lies on
 	var hole := Cd.ring(48, PANE[2], P)
 	for q: PackedVector2Array in Rooms.cut(r["poly"], [hole]):

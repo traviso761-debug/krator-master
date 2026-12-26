@@ -740,7 +740,7 @@ static func _shops(z: Node3D, k: Cd) -> void:
 		var c := -21.4 + 9.0 * j
 		var a := c - 3.95
 		var b := c + 3.95
-		k.flat("ad.#8d7e68", Cd.rect2(DEEP, a, OPEN + 0.02, b), 0.016, true)      # (trodden clay)
+		k.flat("ad.#8d7e68", Cd.rect2(DEEP, a, OPEN + 0.42, b), 0.016, true)      # (trodden clay, out over the first of the yard's stones)
 		for q: Array in [[v2(DEEP, a), v2(DEEP, b), v2(0, c)], [v2(DEEP, a), v2(OPEN - 0.38, a), v2(-14, c)], [v2(DEEP, b), v2(OPEN - 0.38, b), v2(-14, c)]]:      # lime, and the wood one leans on it, black with hands
 			var L := k.on_wall(q[0], q[1], q[2], 0.0)
 			k.skin("pt.#cfc4ae", 0.0, L, 1.25, 5.05, [])

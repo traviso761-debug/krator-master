@@ -8,7 +8,9 @@ uniform sampler2D shingle_a : source_color, filter_linear_mipmap_anisotropic, re
 uniform sampler2D tundra_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D rock_n : filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D pave_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D yard_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D step_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D step_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float lake = -170.0;
 uniform float far_land = 0.0;
 varying vec3 wp;
@@ -53,10 +55,18 @@ void fragment() {
 	// by the lake
 	float sh = smoothstep(lake + 9.0, lake + 2.0, wp.y + (m2 - 0.5) * 6.0);
 	g = mix(g, texture(shingle_a, wp.xz / 1.5).rgb * 0.75, sh);
-	// where people live and walk
-	vec3 pv = texture(pave_a, wp.xz / 2.6).rgb;
-	pv = mix(vec3(dot(pv, vec3(0.3, 0.5, 0.2))), pv, 0.30) * vec3(1.02, 0.92, 0.80);
-	g = mix(g, pv, clamp(COLOR.g * 0.8 + (m3 - 0.5) * 0.35 * step(0.02, COLOR.g), 0.0, 1.0));
+	// where people live and walk: grit trodden hard, and wherever nobody treads the steppe comes back into it
+	if (COLOR.g > 0.002) {
+		vec2 u = vec2(wp.x * 0.83 - wp.z * 0.56, wp.x * 0.56 + wp.z * 0.83);
+		vec3 tr = mix(texture(yard_a, wp.xz / 3.1).rgb, texture(yard_a, u / 8.7).rgb, 0.45) * vec3(1.50, 1.50, 1.95);
+		vec3 st = mix(texture(step_a, u / 2.6).rgb, texture(step_a, wp.xz / 7.3).rgb, 0.35);
+		float wild = smoothstep(0.44, 0.66, m2 * 0.55 + m3 * 0.45);
+		float bu = clamp(COLOR.g * 1.15 + (m3 - 0.5) * 0.30, 0.0, 1.0);
+		g = mix(g, mix(tr, st, wild) * mix(0.84, 1.10, m1), bu);
+		vec3 sn = texture(step_n, u / 2.6).xyz * 2.0 - 1.0;
+		vec2 off = vec2(0.83 * sn.x - 0.56 * sn.y, -0.56 * sn.x - 0.83 * sn.y);
+		nn = normalize(mix(nn, normalize(n + vec3(off.x, 0.0, off.y) * mix(0.30, 0.80, wild) * (1.0 - smoothstep(40.0, 180.0, d))), bu));
+	}
 	g = mix(g, vec3(0.36, 0.27, 0.19) * (0.75 + 0.5 * m3), COLOR.r);
 	// stone
 	float rw = smoothstep(0.83, 0.66, n.y + (m2 - 0.5) * 0.20);

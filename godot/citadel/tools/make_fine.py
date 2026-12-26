@@ -1500,7 +1500,54 @@ DIM = ('2a2622', 1.2)          # what all eight have in common: smoked glass, an
 EIGHT = [[('8e1018', 4), ('5c0a14', 3.4), DIM, ('b0483a', 1.2), (CLEAR, .5)], [('a85410', 4), ('7a340c', 3.4), DIM, ('d09448', 1.3), (CLEAR, .5)], [('ae7e18', 4), ('7c5410', 3.4), DIM, ('dcb868', 1.3), (CLEAR, .5)],
          [('1a5434', 4), ('0e3626', 3.4), DIM, ('72905a', 1.2), (CLEAR, .5)], [('0e6064', 4), ('0a3c46', 3.4), DIM, ('74aca8', 1.2), (CLEAR, .5)], [('142c74', 4), ('0c1a4a', 3.4), DIM, ('6488ba', 1.2), (CLEAR, .5)],
          [('462066', 4), ('2a1242', 3.4), DIM, ('8e70a8', 1.2), (CLEAR, .5)], [('cbbfa4', 4), ('9c907a', 3.4), DIM, ('ece2ca', 1.4), ('6a6458', .8)]]
+def fallen():
+    """what has come down under a ginkgo, 60 cm of it a side and without a seam: one leaf at a time, each a fan on a stalk, the lower ones in the shade of the upper"""
+    S = 1024
+    rng = np.random.default_rng(16)
+    PALE = [rgb(c) for c in ('d6a22c', 'deb03c', 'c6901f', 'b9831d', 'e2bd52', 'cfa034', 'd9aa3a', 'b4a044', '94641c', 'c48a24')]
+    out = np.zeros((S, S, 3), np.float32) + rgb('2c1d0c')
+    n = 1750
+    for i in range(n):
+        t = i / n
+        R = rng.uniform(44, 62)
+        H = int(R * 1.9)
+        y, x = np.mgrid[-H:H, -H:H].astype(np.float32)
+        a = rng.uniform(0, TAU)
+        u = x * math.cos(a) + y * math.sin(a)
+        v = -x * math.sin(a) + y * math.cos(a) + R * 0.55          # the stalk joins at v = 0, the fan opens toward +v
+        th = np.arctan2(u, v)
+        r = np.hypot(u, v)
+        A = rng.uniform(0.92, 1.32)
+        p1, p2 = rng.uniform(0, TAU, 2)
+        edge = R * (0.95 + 0.035 * np.sin(th * 7 + p1) + 0.02 * np.sin(th * 17 + p2)) * (1 - 0.30 * np.exp(-(th / rng.uniform(0.03, 0.07)) ** 2) * rng.uniform(0.2, 1.0))
+        edge = edge * np.clip((A - np.abs(th)) / 0.16, 0, 1) ** 0.32
+        al = np.clip(edge - r + 0.5, 0, 1)
+        bend = rng.uniform(-0.5, 0.5)
+        back = rng.random() < 0.3
+        c = PALE[rng.integers(len(PALE))] * rng.uniform(0.86, 1.10)
+        q = r / R
+        lum = 0.90 + 0.10 * q + bend * 0.30 * (th / A) * q + 0.050 * np.sin(th * 58 + p1) * np.clip(q * 1.6, 0, 1) + 0.03 * np.sin(th * 131 + p2) * q
+        lum *= 1 - 0.20 * np.clip((r - edge + 4.0) / 4.0, 0, 1)          # its rim
+        lum *= (1.06 if back else 1.0) * (0.36 + 0.64 * min(1.0, t * 1.35) ** 0.8)
+        col = (c * 0.90 + 22 if back else c)[None, None, :] * lum[..., None]
+        # its stalk
+        s = np.clip(1.5 - np.abs(u - 0.004 * v * v * rng.uniform(-1, 1)), 0, 1) * (v < 2) * (v > -rng.uniform(26, 44))
+        # and its shadow on those beneath
+        sh = np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3.2)), np.float32) / 255.0
+        cx, cy = rng.integers(0, S, 2)
+        iy = (np.arange(-H, H) + cy) % S
+        ix = (np.arange(-H, H) + cx) % S
+        jy = (iy + 4) % S
+        jx = (ix + 3) % S
+        out[np.ix_(jy, jx)] *= (1 - 0.46 * sh)[..., None]
+        w = out[np.ix_(iy, ix)]
+        w = w * (1 - s[..., None] * 0.9) + rgb('b08a3a') * (0.4 + 0.6 * t) * s[..., None] * 0.9
+        out[np.ix_(iy, ix)] = w * (1 - al[..., None]) + col * al[..., None]
+    save('pi_fallen', out, 91)
+
+
 MAKE = {
+    'pi_fallen': fallen,
     'rg_eye': rug_eye, 'rg_river': rug_river, 'rg_andes': rug_andes, 'rg_still': rug_still, 'bd_tent': band_tent,
     'gl_flame': lambda: window('gl_flame', [(WINE, 1.0), (RUBY, 1.4), (AMBER, 2.2), (HONEY, 2.6), (CLEAR, 1.1)], [(WINE, 2), (RUBY, 2), (AMBER, 1), ('3a0c14', 2)], 21),
     'gl_river': lambda: window('gl_river', [(AMBER, 0.5), (COBALT, 1.8), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.9), (CLEAR, 1.2)], [(COBALT, 3), ('0c1c50', 3), (TEAL, 1), (SKY, .6)], 22),

@@ -815,7 +815,9 @@ static func _behind(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:      # where the scenery begins, and where the real racks end, it is boarded up from the racks to the wall, and the racks have cheeks of iron
 		for w: Array in [[5.50, -1.0], [1.60 + BAY, 1.0]]:
 			var xc: float = 5.532 if float(w[1]) < 0.0 else 2.778
-			q.quad("fe", Vector3(xc, 0.0, (float(RACK[0]) - 0.024) * s), Vector3(xc, 0.0, 2.44 * s), Vector3(xc, 2.72, 2.44 * s), Vector3(xc, 2.72, (float(RACK[0]) - 0.024) * s), Vector3(w[1], 0, 0))
+			for e: float in [-1.0, 1.0]:      # (and one sees them from between the shelves too)
+				var xe: float = xc + 0.004 * e
+				q.quad("fe", Vector3(xe, 0.0, (float(RACK[0]) - 0.024) * s), Vector3(xe, 0.0, 2.44 * s), Vector3(xe, 2.72, 2.44 * s), Vector3(xe, 2.72, (float(RACK[0]) - 0.024) * s), Vector3(e, 0, 0))
 			var xb: float = float(w[0]) - 0.02 * float(w[1])
 			q.quad("pt.#12100d", Vector3(xb, 0.0, 2.42 * s), Vector3(xb, 0.0, 5.88 * s), Vector3(xb, 2.60, 5.88 * s), Vector3(xb, 2.60, 2.42 * s), Vector3(w[1], 0, 0))      # (no light comes through between them)
 			for i in 12:

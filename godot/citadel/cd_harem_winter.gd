@@ -692,16 +692,16 @@ static func _can(k: Cd) -> String:
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
-	p.lathe("copp", PackedVector2Array([v2(0.0, 0.0), v2(0.105, 0.0), v2(0.108, 0.01), v2(0.100, 0.20), v2(0.070, 0.235), v2(0.066, 0.26), v2(0.060, 0.258), v2(0.062, 0.23)]), 24)
-	p.tube("copp", PackedVector3Array([Vector3(0.095, 0.04, 0), Vector3(0.20, 0.13, 0), Vector3(0.33, 0.29, 0)]), [0.018, 0.013, 0.010], 9)
+	p.lathe("copp.k", PackedVector2Array([v2(0.0, 0.0), v2(0.105, 0.0), v2(0.108, 0.01), v2(0.100, 0.20), v2(0.070, 0.235), v2(0.066, 0.26), v2(0.060, 0.258), v2(0.062, 0.23)]), 24)
+	p.tube("copp.k", PackedVector3Array([Vector3(0.095, 0.04, 0), Vector3(0.20, 0.13, 0), Vector3(0.33, 0.29, 0)]), [0.018, 0.013, 0.010], 9)
 	p.push(Transform3D(Basis(Vector3(0, 0, 1), -0.75), Vector3(0.325, 0.285, 0)))
-	p.lathe("copp", PackedVector2Array([v2(0.010, 0.0), v2(0.032, 0.030), v2(0.030, 0.035), v2(0.0, 0.038)]), 14)
+	p.lathe("copp.k", PackedVector2Array([v2(0.010, 0.0), v2(0.032, 0.030), v2(0.030, 0.035), v2(0.0, 0.038)]), 14)
 	p.pop()
 	var h := PackedVector3Array()
 	for j in 11:
 		var a := lerpf(-0.5, 2.7, j / 10.0)
 		h.append(Vector3(-0.045 - 0.115 * cos(a - 1.1), 0.19 + 0.115 * sin(a - 0.35), 0))
-	p.tube("copp", h, 0.008, 7, true)
+	p.tube("copp.k", h, 0.008, 7, true)
 	return nm
 
 

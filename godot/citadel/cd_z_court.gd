@@ -534,6 +534,8 @@ static func _slab(k: Cd, a: Vector2, b: Vector2, at: Vector2, y1: float, t: floa
 			holes.append(l)
 			k.mould("gilt", l, Cd.prof_rope(0.06, 0.035), false)
 	k.skin(back, 0.0, L, 0.0, o.get("by", y1), holes, 0.0)
+	if float(o.get("by", y1)) < y1 - 0.05:      # (over the roof behind it: from the palace one looks down on that side)
+		k.skin("bk.plain", 0.0, L, o["by"], y1, [], 0.0)
 	k.pop()
 	k.push(fr)
 	var key: String = o.get("side", "bk.net")
@@ -618,6 +620,7 @@ static func _arcade(z: Node3D, k: Cd, e: float) -> void:
 		k.flat("adobe", Cd.rect2(minf(x0, x1) - 0.1, part[0], maxf(x0, x1) + 0.6, part[1]), LID + 0.5)
 	k.flat("adobe", Cd.rect2(minf(x0, x1) - 0.1, S0, maxf(x0, x1) + 0.6, S0 + 0.52), LID + 0.5)      # (and on to the palace's foot, half a metre off)
 	k.flat("pt.cm", Cd.rect2(minf(x0, x1) - 0.1, S0, maxf(x0, x1) + 0.6, S0 + 0.52), LID, false)
+	k.quad("adobe", Vector3(minf(x0, x1) - 0.1, LID, S0 + 0.52), Vector3(maxf(x0, x1) + 0.6, LID, S0 + 0.52), Vector3(maxf(x0, x1) + 0.6, LID + 0.5, S0 + 0.52), Vector3(minf(x0, x1) - 0.1, LID + 0.5, S0 + 0.52), Vector3.BACK)
 
 
 ## an arch across the arcade

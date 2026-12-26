@@ -7,8 +7,10 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
+const Rooms := preload("res://citadel/cd_rooms.gd")
 const Roofs := preload("res://citadel/cd_roofs.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
+const Viz := preload("res://citadel/cd_shell_vizier.gd")
 
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const WARM := Color(1.0, 0.78, 0.50)
@@ -42,6 +44,7 @@ static func v2(x: float, y: float) -> Vector2:
 
 static func draw(z: Node3D) -> void:
 	_treasury(z)
+	_yard(z)
 	_year(z)
 	_chancellery(z)
 
@@ -63,7 +66,7 @@ static func _treasury(z: Node3D) -> void:
 	# the mint: two chimneys, and somebody always at the furnace
 	Shell.block(z, Cd.rect2(93.2, 46.4, 117.2, 58.85), G, 6.4, HOUSE, {1: Shell.row(2, 4.6, 2.6, 1.1, 1.7), 0: Shell.row(2, 4.6, 2.6, 1.1, 1.7).map(func(q: Dictionary) -> Dictionary:
 		q["x"] = float(q["x"]) - 5.6
-		return q)}, no.merged({"skip": [2, 3]}, true))
+		return q) + [Shell.window(-1.6, 0.04, 1.0, 2.05, {"head": "flat", "brow": "", "fill": "oak.d", "fill_d": 0.26, "deep": 0.30})]}, no.merged({"skip": [2, 3]}, true))
 	for x: float in [107.4, 111.8]:
 		k.push(Transform3D(Basis.IDENTITY, Vector3(x, 5.7, 49.6)))
 		k.lathe("brkr", PackedVector2Array([v2(0.98, 0.0), v2(0.92, 0.9), v2(0.72, 0.95), v2(0.56, 6.3), v2(0.74, 6.5), v2(0.74, 6.8), v2(0.62, 6.9), v2(0.44, 6.9), v2(0.44, 6.2)]), 8)
@@ -203,6 +206,122 @@ static func _year(z: Node3D) -> void:
 				glow.position = xf * Vector3(0, 0.20, 0.10))
 	z.thing({"id": "mint.front", "p": Vector3(93.5, 1.4, 59.8), "kind": "read", "reach": 5.0})
 	z.thing({"id": "mint.measures", "p": Vector3(87.2, 0.2, 59.9), "kind": "read", "reach": 2.6})
+
+
+# ------------------------------------------------------------------ its yard
+## Behind it, inside a white wall, sixteen ginkgos in rows: the one gold the house has that comes back every year. The clerks rake it together and measure it, a hoop at a
+## time, along the wall: nineteen heaps, each like the next, and what was over.
+const GATE := 110.95
+const HOOP := 0.57
+static func _yard(z: Node3D) -> void:
+	var k: Cd = z.k
+	var g: RefCounted = z.grow()
+	var rng: RandomNumberGenerator = g.rng
+	var y := G + 0.02
+	var W := {"t": 0.6, "cap": "cu.bk"}
+	Garden.wall(z, v2(93.0, 18.6), v2(GATE - 1.30, 18.6), G, 2.7, "pt.wh", W)
+	Garden.wall(z, v2(GATE + 1.30, 18.6), v2(117.2, 18.6), G, 2.7, "pt.wh", W)
+	Garden.wall(z, v2(116.9, 18.6), v2(116.9, 46.7), G, 2.7, "pt.wh", W)
+	Garden.arch(k, Transform3D(Basis(Vector3.UP, PI), Vector3(GATE, G, 18.6)), 1.36, 3.35, 0.80, {"w": 1.5, "h": 2.5, "head": "flat", "door": true, "orders": [[0.14, -0.03, "pt.bk"]], "rev": "pt.wh", "sill": "cu.sl"},
+		{"frieze": "pt.ma"})
+	var at: Array = []
+	for x: float in [95.2, 99.7, 104.2]:
+		for q: float in [23.0, 27.6]:
+			at.append(v2(x, q))
+	for x: float in [108.7, 113.2]:
+		for j in 5:
+			at.append(v2(x, 23.0 + 4.6 * j))
+	# cobbles, and round every foot a square of earth with a kerb
+	var poly := PackedVector2Array([v2(93.2, 18.4), v2(117.1, 18.4), v2(117.1, 46.6), v2(105.0, 46.6), v2(105.0, 33.0), v2(93.2, 33.0)])
+	for q: PackedVector2Array in Rooms.cut(poly, at.map(func(p: Vector2) -> PackedVector2Array: return Cd.rect2(p.x - 0.74, p.y - 0.74, p.x + 0.74, p.y + 0.74))):
+		k.flat("cobb", q, y)
+	k.sol_floor(poly, y, 0.6)
+	for p: Vector2 in at:
+		k.flat("soil", Cd.rect2(p.x - 0.75, p.y - 0.75, p.x + 0.75, p.y + 0.75), y - 0.025)
+		for i in 4:
+			k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * i), Vector3(p.x, y, p.y)))
+			k.bx("cu.sl", -0.84, -0.08, 0.72, 0.72, 0.028, 0.84, 0.008, "b")
+			k.pop()
+		g.put("ginkgo", Vector3(p.x, y - 0.05, p.y), INF, rng.randf_range(0.92, 1.05))
+	# what has come down since it was last raked. (Along the wall it has been raked this morning.)
+	var fallen := func(p: Vector2, s: float) -> void:
+		if p.x < 93.7 or p.x > 114.4 + rng.randf() * 0.5 or p.y < 19.2 or p.y > 45.9 or p.x < 105.6 and p.y > 32.3:
+			return
+		g.put("gink", Vector3(p.x, y + 0.002, p.y), INF, s)
+	for p: Vector2 in at:
+		for j in 54:
+			var a := rng.randf() * TAU
+			var d := 0.22 + absf(rng.randfn(0.0, 0.92))
+			fallen.call(p + v2(cos(a), sin(a)) * d, rng.randf_range(0.62, 1.05))
+	for j in 260:
+		fallen.call(v2(rng.randf_range(93.4, 115.0), rng.randf_range(19.0, 46.0)), rng.randf_range(0.55, 0.95))
+	for q: Array in [[Vector3(99.7, y + 5.4, 25.3), Vector3(6.4, 2.4, 4.2)], [Vector3(111.0, y + 5.4, 32.2), Vector3(4.2, 2.4, 11.4)]]:
+		Garden.leaves(z, q[0], q[1], 5.4, {"n": 26 if (q[1] as Vector3).z < 6.0 else 40, "far": 60.0})
+	# the heaps
+	if not g.at.has("gink"):
+		g.at["gink"] = []
+	var heap := func(c: Vector3, r: float, h: float, n: int) -> void:
+		for j in n:
+			var a := rng.randf() * TAU
+			var o := Vector3(cos(a), 0.0, sin(a))
+			var side := rng.randf() < 0.56
+			var qh := rng.randf_range(0.03, 0.80)
+			var u := sqrt(rng.randf()) * 0.97
+			var p := c + (o * (r + 0.02 - 0.16 * pow(qh, 2.0)) + Vector3.UP * h * qh if side else o * r * u + Vector3.UP * h * (0.86 + 0.13 * (1.0 - u * u)))
+			var nn := (o + Vector3.UP * (0.12 + 0.7 * qh * qh)).normalized() if side else (o * 0.35 * u + Vector3.UP).normalized()
+			var x := nn.cross(Vector3.RIGHT if absf(nn.x) < 0.7 else Vector3.BACK).normalized()
+			(g.at["gink"] as Array).append(Transform3D((Basis(x, nn, x.cross(nn)) * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * rng.randf_range(0.62, 0.95)), p - nn * 0.022))
+	for j in 20:
+		var c := Vector3(115.80, y, 20.35 + 1.30 * j)
+		if j < 19:
+			k.put(_heap(k), Transform3D(Basis(Vector3.UP, j * 1.1), c))
+			heap.call(c, HOOP - 0.015, 0.47, 66)
+			k.sol_cyl(c, HOOP - 0.05, 0.44)
+		else:      # what was over: the hoop has been left standing round it
+			k.put(_hoop(k), Transform3D(Basis.IDENTITY, c))
+			k.put(_heap(k), Transform3D(Basis.from_scale(Vector3(0.95, 0.36, 0.95)), c))
+			heap.call(c, HOOP * 0.93, 0.17, 0)
+			for i in 30:
+				var a := rng.randf() * TAU
+				var u := sqrt(rng.randf()) * 0.47
+				(g.at["gink"] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 0.9)), c + Vector3(cos(a) * u, 0.135 + 0.02 * (1.0 - u * 2.0), sin(a) * u)))
+			k.sol_cyl(c, HOOP + 0.03, 0.38)
+	for q: Array in [[44.62, 0.155], [45.35, 0.185]]:      # two rakes against the strongroom
+		k.put(Viz._rake(k), Transform3D(Basis(Vector3.BACK, q[1]) * Basis(Vector3.UP, PI * 0.5), Vector3(105.46, y, q[0])))
+	# a seat along the strongroom's warm side
+	k.sb("cu.sl", 105.24, y + 0.38, 35.7, 105.80, y + 0.46, 38.9, 0.015)
+	for q: float in [36.0, 37.3, 38.6]:
+		k.bx("poly", 105.20, y, q - 0.16, 105.72, y + 0.38, q + 0.16, 0.01, "tb")
+	k.sol_box(105.2, y, 35.8, 105.75, y + 0.40, 38.8)
+	Garden.lamp(z, Vector3(GATE - 2.0, G, 19.5), 1.5, "g.oil", "bron", 1.1, 8.0)
+	z.thing({"id": "mint.yard.tree", "p": Vector3(108.7, y + 1.4, 27.6), "kind": "look", "reach": 3.0})
+	z.thing({"id": "mint.yard.heaps", "p": Vector3(115.75, y + 0.45, 24.25), "kind": "look", "reach": 3.0})
+	z.thing({"id": "mint.yard.over", "p": Vector3(115.75, y + 0.35, 45.05), "kind": "look", "reach": 2.6})
+	z.thing({"id": "mint.yard.bench", "p": Vector3(105.6, y + 0.46, 37.3), "kind": "sit", "reach": 2.2})
+
+
+static func _heap(k: Cd) -> String:
+	if k.has_part("leafheap"):
+		return "leafheap"
+	var p := k.piece("leafheap", 200.0)
+	var line := PackedVector2Array([v2(HOOP + 0.030, 0.0), v2(HOOP + 0.012, 0.05), v2(HOOP - 0.018, 0.17), v2(HOOP - 0.052, 0.29), v2(HOOP - 0.125, 0.385), v2(0.30, 0.44), v2(0.0, 0.468)])      # (it has settled a little since the hoop was lifted off)
+	p.lathe("gink.b", line, 24)
+	return "leafheap"
+
+
+static func _hoop(k: Cd) -> String:
+	if k.has_part("leafhoop"):
+		return "leafhoop"
+	var p := k.piece("leafhoop", 90.0)
+	p.lathe("willow.w", PackedVector2Array([v2(HOOP + 0.012, 0.0), v2(HOOP + 0.012, 0.36)]), 30)
+	p.lathe("willow.w", PackedVector2Array([v2(HOOP + 0.002, 0.36), v2(HOOP + 0.002, 0.0)]), 30)
+	for y: float in [0.012, 0.18, 0.352]:
+		var l := PackedVector3Array()
+		for i in 31:
+			var a := TAU * i / 30.0
+			l.append(Vector3(cos(a) * (HOOP + 0.012), y, sin(a) * (HOOP + 0.012)))
+		p.tube("willow", l, 0.009, 6)
+	return "leafhoop"
 
 
 # ------------------------------------------------------------------ the Chancellery

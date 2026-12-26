@@ -140,8 +140,14 @@ static func _front(z: Node3D) -> void:
 		k.on_wall(v2(s * 18.5, 107.42), v2(s * 30.9, 107.42), v2(s * 24.0, 130.0), 12.6)
 		k.skin("pt.wh", 0.0, 12.4, 0.0, 3.4)
 		k.pop()
+		k.on_wall(v2(s * 30.0, 107.40), v2(s * 30.9, 107.40), v2(s * 30.4, 0.0), 12.6)      # (and a hand's breadth of it is seen from the loggia, round the corner of the hall)
+		k.skin("pt.wh", 0.0, 0.9, 0.0, 3.4)
+		k.pop()
 		k.on_wall(v2(s * 30.0, 107.3), v2(s * 30.0, 109.8), v2(s * 50.0, 108.0), F)
 		k.skin("cv.cm", 0.0, 2.5, 0.0, 11.45)
+		k.pop()
+		k.on_wall(v2(s * 29.99, 107.3), v2(s * 29.99, 107.5), v2(0.0, 107.4), F)      # (it stands a hand's breadth before the front: from the loggia one sees round it)
+		k.skin("cv.cm", 0.0, 0.2, 0.0, 11.45)
 		k.pop()
 	# at night the Hall's lamps come out through the wheel and lie on the porch's roof
 	for q: Array in [[-3.0, 1.6, Color(1.0, 0.36, 0.16)], [3.0, 1.6, Color(1.0, 0.36, 0.16)], [0.0, 3.6, Color(1.0, 0.72, 0.36)], [0.0, -2.6, Color(1.0, 0.62, 0.30)]]:
