@@ -367,6 +367,27 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws
   (HANDOFF-OPEN-WORLD-PERF-2026-12-14.md, its 12-17 section).
 
+## Possible, on hold: the Thunderdome *(the owner, 2026-12-26; left open by `claude/fervent-thompson-h3uo26` at 29fa4cea)*
+
+Ask the owner before starting any of it: other sessions are working on the bouts. What is said here of the other branch is from
+its README and its commits; its tests were not run.
+
+- **One arena out of two.** `claude/eloquent-meitner-t0cwfg` (0dee2b2f) and `claude/fervent-thompson-h3uo26` have both rebuilt it.
+  Neither is in `main`, and they clash in seven files (`arena_plan.gd`, `thunderdome_arena.gd`, `kparty_combat.gd` among them).
+  Each has its own cure for the drawn collision boxes, the fights at double speed, the fighters who left the pit and the fallen
+  dragged through the set. Only the first has even odds, sledges that go one at a time, and the toolbar; a floor change lasts 140
+  to 158 s there, and always 140 s on the second. Only the second keeps the fighters out of one another in a bout (bca64929:
+  `krator/combat/kbody_room.gd`, `solid_bodies_test.gd`), and `claude/vigilant-ptolemy-w8zlm0` (the Beast Riders' sizes) is built
+  on it. Suggested: keep the first, and bring that over. The double speed is cured twice more, on `claude/exciting-fermi-r6zv1o`
+  and `claude/optimistic-gauss-l9h68b`: take one.
+- **Rebalance the one-sided bouts.** On `claude/fervent-thompson-h3uo26` the W gate won 49 of 50 bouts of `two_on_one`,
+  `three_two`, `hunt`, `shell` and `mixed`, and the condemned man, who should be unarmed, holds a weapon. On the other branch every
+  card is within 5 in 100 of its odds and his hands are empty (d6543155). Keeping fighters out of one another moves the odds (it
+  took the beast bout's man from one win in four to half), so count all eight cards again once that is brought over.
+- **The crews who bring a set in walk through one another**, for 1.6 s in the average set, and through a sledge for 0.3 s
+  (`godot/arena/README.md`, "Not right yet"). On the other branch nobody goes through anything as a set is hauled (97c76836,
+  35f023ee), so there is nothing to do if that one is kept.
+
 ## Open after the 2026-12-16 sweep *(bandit outfits and props, kit ports, rebuild triage, water rollout, integration; `SWEEP-2026-12-16.md`)*
 
 - **core/simulation: carts respect a warehouse's cap** (2026-12-08, from Hub 01's machines' economy). A cart picks the
