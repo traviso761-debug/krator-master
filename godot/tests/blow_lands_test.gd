@@ -8,7 +8,7 @@ const NEARER := 0.22                       # metres it may still come nearer aft
 const AHEAD := 0.35                        # within so many seconds
 const LEAP := 0.35                         # metres a hand may go in a frame as the blow is begun: no jump into the middle of a clip
 # body, height, aggressive, scale
-const OPEN := {"axe_chop": 1.0, "counterstrike": 0.7, "dodge_counter": 1.0}      # seconds who struck these is open: as long as the swing goes on
+const OPEN := {"axe_chop": 1.0, "counterstrike": 0.7, "dodge_counter": 1.0, "throw_shoulder": 1.6, "throw_grip": 1.29}      # seconds who struck these is open: as long as the swing goes on
 const OPEN_OFF := 0.05
 const FOLK := [["mpfb_male", 0.0, false, 1.0], ["mpfb_female", 0.0, false, 1.0], ["mpfb_male", -1.0, false, 1.0], ["mpfb_female", 1.0, false, 1.0],
 	["mpfb_male", 0.0, true, 1.0], ["mpfb_male", 0.0, false, 1.4]]
