@@ -846,7 +846,7 @@ static func _houses(z: Node3D, k: Cd) -> void:
 		return {"x": x, "y": 3.72, "w": 1.9, "h": 0.86, "head": "flat", "orders": [[0.12, -0.03, "pt.bk"]], "rev": "pt.wh", "deep": 0.4, "sill": "pt.wh"})}, {"gold": "", "brow": "wh", "trim": "beam"})
 	Shell.block(z, Cd.rect2(-29.8, 10.2, -9.95, 44.6), 0.0, 7.5, FAMILIES, {}, {"gold": "", "brow": "wh", "trim": "beam"})
 	Roofs.life(z, Rect2(-29.0, -39.8, 18.2, 13.0), 5.8, 31, {"kinds": ["line", "line", "line", "line", "pots", "cist", "birds"], "fill": 0.9, "hue": "tq"})
-	Roofs.life(z, Rect2(-29.0, 11.0, 18.2, 32.6), 6.9, 32, {"keep": [Rect2(-22.0, 10.0, 4.0, 35.0)]})
+	Roofs.life(z, Rect2(-29.0, 11.0, 18.2, 32.6), 6.9, 32, {"keep": [Rect2(-22.0, 10.0, 4.0, 35.0)], "fill": 0.92, "cell": 3.6})
 	# the wall across the north, the two gates in it
 	var W := {"t": 0.6, "cap": "cu.bk"}
 	var g := {"w": 3.0, "h": 3.4, "head": "flat", "orders": [[0.22, -0.05, "beam.k"], [0.10, 0.06, "beam"]], "rev": "cu.cm", "sill": ""}

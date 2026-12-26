@@ -478,11 +478,11 @@ static func _violet(z: Node3D) -> void:
 			for row in 2:
 				for q in at.size():
 					holes.append(Cd.moved(cut_shape(str(shapes[(q + row * 2) % 6]), 0.84, 1.15), v2(float(at[q]), 3.12 + 1.42 * row)))
-				for q in at.size():      # (to each of them a small lamp with a glass of its own)
+				for q in at.size():      # (behind each of them the wall is laid with leaf, and there is a small lamp on the sill)
 					var T := (k.xf.basis * Vector3.RIGHT).normalized()
 					var c0 := k.xf * Vector3(float(at[q]), 3.12 + 1.42 * row, 0.0)
-					k.plate(["g.flask", "g.flask.b", "g.flask.r", "g.flask.g"][(q * 3 + row * 2 + q / 3) % 4], Cd.rect2(x0 if q == 0 else (float(at[q - 1]) + float(at[q])) * 0.5, 2.98 + 1.44 * row,
-						x1 if q == at.size() - 1 else (float(at[q]) + float(at[q + 1])) * 0.5, 4.42 + 1.54 * row), SCREEN - 0.035, {"uo": v2(-c0.dot(T), c0.y)})
+					k.plate("g.flask", Cd.rect2(x0 if q == 0 else (float(at[q - 1]) + float(at[q])) * 0.5, 2.98 + 1.44 * row,
+						x1 if q == at.size() - 1 else (float(at[q]) + float(at[q + 1])) * 0.5, 4.42 + 1.54 * row), 0.03, {"uo": v2(-c0.dot(T), c0.y)})
 			for p: PackedVector2Array in Rooms.cut(Cd.rect2(x0, 2.90, x1, 6.10), holes):
 				k.plate(VIOLA, p, SCREEN)
 			for l: PackedVector2Array in holes:      # (as thick as a finger: its edge has the lamp's light on it)

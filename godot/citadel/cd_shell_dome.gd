@@ -80,7 +80,7 @@ static func _block(z: Node3D) -> void:
 			"orders": [[0.12, -0.08, "gilt"], [0.52, 0.20, "blk"], [0.52, 0.20, "cal"], [0.52, 0.20, "blk"], [0.10, -0.05, "gilt"]]}
 		if e > 0:
 			arch["shut"] = true
-			arch["fill"] = "opart"
+			arch["fill"] = "fi.star"      # (stars of black and white marble in brass)
 			arch["fill_d"] = 0.74
 			arch["pic"] = false
 			arch["y"] = foot
@@ -95,11 +95,11 @@ static func _block(z: Node3D) -> void:
 			k.plate("blk", Cd.rect2(minf(m + s * (B - 0.45), m + s * (B - 0.45 - w)), T - 0.45 - w, maxf(m + s * (B - 0.45), m + s * (B - 0.45 - w)), T - 0.45), 0.03)
 			k.put(k.wheel_part("gilt", 8, 0.12), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * w * 0.42), Vector3(m + s * (B - 0.45 - w * 0.5), T - 0.45 - w * 0.5, 0.03)))
 		k.frieze("ink.k", [ids[e][1]], m - B + 0.45 + w, (B - 0.45 - w) * 2.0, T - 0.45 - w, w, 0.03, {"gold": "gilt"})
-		for s: float in [-1.0, 1.0]:      # an eye in either corner
+		for s: float in [-1.0, 1.0]:      # a wheel in either corner, gilt on black, in a white rim
 			var c := Vector3(m + s * 5.9, 15.9, 0.02)
-			for j in 4:
-				k.lathe_z(BW[j % 2], c + Vector3(0, 0, 0.012 * j), 1.45 - 0.36 * j, 0.03, 36)
-			k.lathe_z("gilt", c + Vector3(0, 0, 0.05), 0.30, 0.05, 24)
+			k.lathe_z("cal", c, 1.45, 0.05, 40)
+			k.lathe_z("blk", c + Vector3(0, 0, 0.03), 1.33, 0.05, 40)
+			k.put(k.wheel_part("gilt", 8, 0.10), Transform3D(Basis.IDENTITY.scaled(Vector3(1.22, 1.22, 1.0)), c + Vector3(0, 0, 0.058)))
 		k.pop()
 		for s: float in [-1.0, 1.0]:      # its sides
 			var x := m + s * B

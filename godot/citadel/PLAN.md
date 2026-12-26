@@ -381,6 +381,10 @@ the same silks lie on the beds and benches). The Dome and its people stay black 
 four walls and the ceiling reads as a screen that has been switched on, so the ceiling goes darker or the walls weaker. Red on a big lit wall keeps its green and blue (linear R:G about 5:1), or
 it burns orange; blue keeps its red (1:5 or 1:6), or it turns electric. A flat coat on a flat board is what a toy has, whatever its colour: the board gets a grain, wear and a frame, or goes.
 Colours in the order of the rainbow, and wide even bands, are the other two ways to get there. Glass wants to be nearly black, with the lamp's halo in it.
+A shape cut in a wall and filled with evenly glowing colour is a balloon: put something behind it that a lamp falls on (gold leaf), and hide the lamp. Four rings one in the other are a
+target or an eye, whatever they are made of: a wheel with spokes does the same work. Red sandstone in the sun is a running track unless it is nearly brown (`cu.#b3806a`). What hangs high up
+and far off must be plain and strong (damask in one colour); a fine weave turns grey there. A room's box of bounced light has to end behind its own facade, or the stones of the front go dark
+with the room.
 
 ## 8. The people and their week
 

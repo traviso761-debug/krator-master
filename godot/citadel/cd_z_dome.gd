@@ -1042,6 +1042,19 @@ static func _terrace(z: Node3D) -> void:
 			k.tube("gilt", PackedVector3Array([q + Vector3(0, 0.12, 0), q + Vector3(0, 1.0, 0)]), 0.02, 6)
 		k.tube("gilt", PackedVector3Array([p0 + Vector3(0, 1.0, 0), p1 + Vector3(0, 1.0, 0)]), 0.032, 8, true)
 		k.sol_hull(PackedVector3Array([p0 + Vector3(0, 1.0, -0.2), p0 + Vector3(0, 1.0, 0.1), p1 + Vector3(0, 1.0, -0.2), p1 + Vector3(0, 1.0, 0.1), Vector3(p0.x, y, -25.7), Vector3(p0.x, y, -25.35), Vector3(p1.x, y, -25.7), Vector3(p1.x, y, -25.35)]))
+	# blind arches in black along all of it, shorter as the stairs go down
+	var Lw := k.on_wall(v2(-15.6, -25.7), v2(15.6, -25.7), v2(0.0, -60.0), y)
+	for j in range(-13, 14):
+		var xc := 1.05 * j
+		var far := absf(xc) + 0.36
+		var rim := 3.68 if far <= 7.2 else 3.82 - 3.57 * (far - 7.2) / 8.4
+		var top := 1.52 if j == 0 or absi(j) == 4 else rim - 0.42      # (under the mouths there is less room)
+		if top < 0.98:
+			continue
+		var shape := Cd.moved(Cd.outline("persian", 0.72, top - 0.26, 8), v2(Lw * 0.5 + xc, 0.26))
+		k.plate("gilt", Cd.moved(Cd.outline("persian", 0.80, top - 0.18, 8), v2(Lw * 0.5 + xc, 0.22)), 0.006)
+		Parts.raised(k, "blk", shape, 0.0, 0.022)
+	k.pop()
 	# three mouths under the parapet: what the river of water in the corner has no more use for falls into the pool
 	for x: float in [-4.2, 0.0, 4.2]:
 		k.put(Parts.glyptodont(k, 0.9, "cal", "gilt", "gilt"), Transform3D(Basis(Vector3.UP, PI), Vector3(x, -1.75, -25.8)))

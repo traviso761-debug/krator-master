@@ -272,7 +272,7 @@ static func _tip(z: Node3D, k: Cd) -> void:
 
 
 ## under it, where the road comes in: a vaulted porch with a spring in its back wall. The first cup is free
-const ROSE := "pt.#a3533f"      # the porch over its tiles: rose lime under a blue sky with gold in it
+const ROSE := "pt.#a8766a"      # the porch over its tiles: rose lime under a blue sky with gold in it
 static func _porch(z: Node3D, k: Cd) -> void:
 	var a := 3.6
 	var zn := Z0 + 1.6

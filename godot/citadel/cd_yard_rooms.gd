@@ -357,8 +357,8 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 const LEFT := -21.4                      # the two sides of the street
 const RIGHT := -18.6
 const EAVE := 5.5
-const COAT := [["pt.#a8566a", "pt.#a04c60", "pt.#ae6276"], ["pt.#c69c56", "pt.#cba564", "pt.#bf944c"]]      # one side of the street has cochineal in its lime and the other ochre, slaked in different years; so each has the other's light in its windows
-const SHUT := "wd.#2c6a70"                 # and all of them the same blue on their shutters
+const COAT := [["pt.#9c6066", "pt.#92565c", "pt.#a46a6e"], ["pt.#bd9e6c", "pt.#c2a676", "pt.#b59460"]]      # one side of the street has cochineal in its lime and the other ochre, slaked in different years; so each has the other's light in its windows
+const SHUT := "wd.#335a5e"                 # and all of them the same blue on their shutters
 const WOVEN := ["mu.#3a4a63", "mu.cm", "wo.#5d4a3a", "mu.#2c3a54"]
 
 
