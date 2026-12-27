@@ -1,6 +1,6 @@
 {
  "canvas": "5.1 (1821x1723)",
- "note": "Station 1, the Weavers' Cradle (PLAN.md section 7; built 2026-11-11 at 1558,1140, Aina Bruk's spring: PLAN.md 7b). kin: the Great Chasm's kit for the unterraced fan's ground cover (the cold-desert stand-ins, thin here), nsemiarid's golden poplar (windbreaks) and wild apricot (orchards). core: core/hamlet with the Yuni row (ext/21) and core/city's frontage cursor it reads; kits/crops' records and queries (its src, read in place). The site record below is the plan's data, corrected; build.py reads only kin, core and base.",
+ "note": "Station 1, the Weavers' Cradle (PLAN.md section 7; built 2026-11-11 at 1558,1140, Aina Bruk's spring: PLAN.md 7b). kin: the Great Chasm's kit for the unterraced fan's ground cover (the cold-desert stand-ins, thin here), nsemiarid's golden poplar (windbreaks) and wild apricot (orchards). core: core/hamlet with the Yuni frontier row (ext/23; the colonists' town row ext/21 until PLAN-YUNI-SITES S3, 2026-12-21) and core/city's frontage cursor it reads; kits/crops' records and queries (its src, read in place). The site record below is the plan's data, corrected; build.py reads only kin, core and base.",
  "name": "The Weavers' Cradle (station 1): Aina Bruk's spring where two wadis meet on the fan, the Yuni farms and their terraced fields, the road setting out east",
  "out": "loom-chasms-cradle.html",
  "site": {
@@ -57,7 +57,7 @@
   "10-hamlet-wood.js": "core/hamlet/10-hamlet-wood.js",
   "12-hamlet-gather.js": "core/hamlet/12-hamlet-gather.js",
   "20-hamlet-cultures.js": "core/hamlet/20-hamlet-cultures.js",
-  "21-hamlet-yuni.js": "core/hamlet/ext/21-hamlet-yuni.js",
+  "23-hamlet-yuni-frontier.js": "core/hamlet/ext/23-hamlet-yuni-frontier.js",
   "30-hamlet-village.js": "core/hamlet/30-hamlet-village.js",
   "33-city-strategies.js": "core/city/33-city-strategies.js",
   "10-crop-core.js": "kits/crops/src/10-crop-core.js",

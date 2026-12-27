@@ -57,11 +57,11 @@ const STATION=(function(){
  const terAt=(x,z)=>{const a=KRELIEF.at(TER,x,z,g1(x,z));return a&&a.w>.5?a:null;};
  const farm=(x,z)=>{const a=terAt(x,z);if(!a||a.part!=='tread')return 0;const r=wet(x,z);return smooth(26,40,r.d)*smooth(.5,.9,a.w)*(washAt(x,z)||CIX.near(x,z,CANAL.cut+CANAL.ease)?0:1);};
  const washAt=(x,z)=>{for(const W of [W1,W2]){const a=KRELIEF.at(W,x,z,0);if(a&&(a.part==='floor'||a.part==='bar'||a.part==='bank'))return true;}return false;};
- // THE FARMS: core/hamlet's village on the Yuni row, laid here as data (its records drawn in 86); its works reach the fields
+ // THE FARMS: core/hamlet's village on the Yuni frontier row (ext/23; PLAN-YUNI-SITES S3, 2026-12-21), laid here as data (its records drawn in 86); its works reach the fields
  const site=PX(1557.55,1140.4),link=PX(1559.5,1140.0);
  const okGround=(x,z)=>{if(washAt(x,z)||wet(x,z).d<45||Math.hypot(x-POOL.x,z-POOL.z)<POOL.r*2)return false;const a=terAt(x,z);if(a&&a.part==='tread'&&a.w>.6)return false;
   const e=6,s=Math.hypot(base(x+e,z)-base(x-e,z),base(x,z+e)-base(x,z-e))/(2*e);return s<.12;};
- const VILLAGE=KHAMLET.village({id:'cradle-farms',world:99530,culture:'yuni',focus:'farming',site:{x:site[0],z:site[1]},link:{x:link[0],z:link[1]},
+ const VILLAGE=KHAMLET.village({id:'cradle-farms',world:99530,culture:'yuni_frontier',focus:'farming',site:{x:site[0],z:site[1]},link:{x:link[0],z:link[1]},
   resource:{x:PX(1558.2,1140.1)[0],z:PX(1558.2,1140.1)[1]},ground:{ok:okGround}});
  const ROAD={name:'The road east (to Spindle Fan and the Weave-Step)',pts:[[VILLAGE.site?VILLAGE.site.x:site[0],VILLAGE.site?VILLAGE.site.z:site[1]],PX(1558.6,1140.35),PX(1559.2,1140.2),PX(1559.5,1140.12)],w:5};
  const laneD=(x,z)=>{let d=nearLine(ROAD.pts,x,z).d/ROAD.w;for(const l of VILLAGE.lanes||[])d=Math.min(d,nearLine(l.pts,x,z).d/(l.w*.5));return d;};

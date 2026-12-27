@@ -53,6 +53,7 @@
             "native:ehighlands",
             "native:greater-xanadu",
             "native:catch-bowl",
+            "native:se-basins",
             "stream:world-oidong-highrift"
           ]
         },
@@ -196,6 +197,12 @@
               "id": "native:pinnacle-rock",
               "near": [
                 "stream:world-pinnacle"
+              ]
+            },
+            {
+              "id": "native:kyrene-fall",
+              "near": [
+                "native:darling"
               ]
             },
             {

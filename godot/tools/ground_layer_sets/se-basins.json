@@ -1,0 +1,31 @@
+{
+ "format": "krator-ground-layer-set",
+ "version": 1,
+ "what": "The SE basins' and Ricochet Peaks' ground-layer set (openworld/se-basins/PLAN.md): the six roles godot/shaders/terrain.gdshader and the region ground's slots take (base, wet, high, gravel, rock, pave), for flood-basalt country from the Loom's hot chasm floors to Ricochet's boreal craters. Packed by godot/tools/pack_ground_layers.py --set se-basins; the drawn bake's index names its dir (openworld/se-basins/tools/bake_se_drawn.py).",
+ "set": "se-basins",
+ "regions": ["openworld/se-basins"],
+ "out": "godot/data/ground_layers/se-basins/",
+ "size": 512,
+ "layers": [
+  {"index": 0, "role": "base", "name": "valley_floor", "library": "ground.steppe", "tile_m": 1.8,
+   "ground": "the loess floors and benches, the Slabfields' steppe, the crater floors under the taiga", "palette": ["loess"],
+   "note": "the shader's climate green lies over it where the model's rain and warmth allow (Ricochet's crater floors, the Cradle's fans)"},
+  {"index": 1, "role": "wet", "name": "lake_shore", "library": "ground.moss002", "tile_m": 1.6,
+   "ground": "the fens and spring lines, the crater lakes' and the maars' margins", "palette": ["damp"],
+   "note": "Lake Nim's halite shore wants ground.salt (held below): one wet slot for the region"},
+  {"index": 2, "role": "high", "name": "alpine", "library": "ground.tundra", "tile_m": 2.2,
+   "ground": "the plateaus over the tree line: the Siphon plateau, the Anvil's and the Halves' benches, the crater rims", "palette": ["mtn"]},
+  {"index": 3, "role": "gravel", "name": "desert_pavement", "library": "ground.pavement.desert", "tile_m": 2.4,
+   "ground": "the talus aprons, the chasm floors, the White Loom's playa margin", "palette": ["pale"]},
+  {"index": 4, "role": "rock", "name": "flood_basalt", "library": "rock.basalt.flowbanded", "tile_m": 3.2,
+   "ground": "the monoclines, the chasm walls, the tilted slabs' scarps, the crater walls", "palette": ["rock"],
+   "note": "rock.basalt.frostshatter is the high faces' alternate, held"},
+  {"index": 5, "role": "pave", "name": "flag_basalt", "library": "stone.flag.basalt", "tile_m": 2.0,
+   "ground": "the homesteads' yards and the toll-gates' courts once the settlements come (PLAN.md step 2)", "palette": ["pale"]}
+ ],
+ "held": [
+  {"name": "salt", "library": "ground.salt", "why": "Lake Nim's playa and the Danakil brine pools: the wet slot's alternate for the White Loom"},
+  {"name": "needles", "library": "ground.needles", "why": "Ricochet's spruce and larch floors: a base alternate under the taiga"},
+  {"name": "frostshatter", "library": "rock.basalt.frostshatter", "why": "the high basalt faces over the tree line"}
+ ]
+}

@@ -134,6 +134,34 @@ const CURATED := {
 		"data_dir": "res://data/catch-bowl",
 		"blurb": "Six provinces across 1,284 x 1,058 km (-2,595 m salt pan to +15,527 m Godthrone shoulder): 7 weather modes, 23 surface & lava-tube routes, 7 moving caravan/Ranger rounds, and live ambient hazards."
 	},
+	"native:se-basins": {
+		"name": "The South-East Basins — Loom Chasms, Siphon Pits & Ricochet Peaks",
+		"section": "openworld",
+		"source": "openworld/se-basins",
+		"tag": "New",
+		"scene": "res://se_basins_open.tscn",
+		"data_dir": "res://data/se-basins-drawn",
+		"blurb": "The Loom Chasms, the Siphon Pits, the Slabfields and the Ricochet crater range in one streamed world: slot canyons strung with cables, fog pooled in the maars at dawn, alien grass on the pit floors, the Yuni towns, and Kyrene's wreck lying across it. The views list jumps to every station.",
+	},
+	"native:kyrene-fall": {
+		"name": "Kyrene Fall — The Wreck and Its Debris Field",
+		"section": "world",
+		"source": "openworld/kyrene-fall",
+		"tag": "New",
+		"scene": "res://kyrene_fall/kf_sites.tscn",
+		"data_dir": "res://data/kyrene-fall",
+		"blurb": "A habitat that fell from the sky on the day of the Cataclysm, at true scale. Walk the debris field, search the wreckage for salvage, climb the fallen sun tube to the hub, and find the way into the dark rooms behind it. Opens where you left off.",
+	},
+	"native:darling": {
+		"name": "Darling — The Scrap Town in Kyrene's Debris",
+		"section": "world",
+		"source": "openworld/kyrene-fall",
+		"tag": "New",
+		"scene": "res://kyrene_fall/kf_sites.tscn",
+		"args": ["--kf-site=kf-darling"],
+		"data_dir": "res://data/kyrene-fall",
+		"blurb": "The hub of the basin, 2,000 people in a town built of Kyrene's plates: the great gate and the crooked main street, the market hall under the sun tube, the breakers' yard, the ranger post, and furnished rooms behind the doors.",
+	},
 	"native:esper": {
 		"name": "Esper — Caravan Town on the Reg",
 		"section": "world",
@@ -827,6 +855,7 @@ const SKIP_DIRS := {
 	"lizardmen": true,
 	"m1_slice": true,
 	"modhouse": true,  # the modular kits' drawlists (tools/modhouse/export_drawlists.js): read by the kits' own scenes, not a region
+	"se-basins-drawn": true,   # the south-east basins' git-ignored bake: read by se_basins_open.tscn (native:se-basins), not walk.tscn
 	"sky": true,
 	"south-sites": true,
 	"strongbow": true,

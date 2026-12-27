@@ -30,7 +30,7 @@ Probed on the 5.1 height grid (`tools/scale-model/smodel/page.py`, 1 px = 2 km):
 | 8 | **Ranger HQ** (`sz85a8i5js`) | 1420,1242 | 1,982 m, Lake Vapora | 16 m/km | 500 (owner, 11-24) | the Stalker-watch fort | no (plan: `catch-bowl/PLAN-SITES.md` 10) |
 | 9 | **Lasso** (no Yuni pin; Catch oasis) | 1083,1474 | 1,509 m | 75 m/km | ~100 | the Guild's and the Geomancers' compounds at the last water | no (plan: `catch-bowl/PLAN-SITES.md` 6) |
 | 10 | **Spindle Fan** + the Weavers' Cradle farms (`sloomspindle01`) | 1561,1140 | 2,150 m, Cwb, 1.22 atm | 3 m/km | 300 | farm and spring outpost, base for the Loom | stand-ins only (`biomes/loom-chasms` station 1) |
-| 11 | **Darling** (`sc3dsw9tjl`) | 1582,1341 | 2,026 m, Slabfields bench | 4 m/km | 700 (950 in one table) | caravan relay of the mid-basin | no |
+| 11 | **Darling** (`sc3dsw9tjl`) | 1582,1341 | 2,026 m, Slabfields bench | 4 m/km | 2,000 (owner, 2026-12-22; was 700) | caravan relay of the mid-basin | no |
 | 12 | **Ostrukh-on-Water** (`sostrukhyuni01`) | 1516,1471 | 1,988 m, Lake Ostrukh | 3 m/km | 300 | grain and fodder town, staging for the Siphon Pits, the Order's priory (HM-07) | edge only (`biomes/siphon-pits` station 14) |
 | 13 | **Pit-Head 04 / Siphon Maar Works** (`sk9e4psl4b`) | 1687,1555 (one table: 1678,1542) | 2,277 m maar floor; 4,269 m at the other px | 69 / 208 m/km | 400 | the Siphon-Ropers' machine-wax works | no |
 
@@ -157,6 +157,8 @@ the same day: the Guild's caravanserai and counting house, the Geomancers' surve
   switch it to `ext/23` so the farms are frontier homesteads (the owner's "frontier tier", 2026-12-09).
 
 ### 5.2 Darling (700): the walled caravan relay
+**Superseded (owner, 2026-12-22):** Darling is the scrap town and the hub of the basin, 2,000 people, built between two pieces of the fallen
+habitat Kyrene: `openworld/kyrene-fall/PLAN-DARLING.md`. The rest of this section is the earlier scope.
 - **Ground**: 2,026 m on a flat basalt bench (4 m/km) of the Slabfields; the Siphon-Breach maar springs 15 km SE.
 - **Roofs and walls**: basalt, so dry-stone basalt with sod and turf roofs.
 - **Layout** (`KCITY.grid`): a basalt wall (the Slabfields' outlaws, `Ranjos`/`Bushis`, raid the road), two gates on the
@@ -188,12 +190,12 @@ the same day: the Guild's caravanserai and counting house, the Geomancers' surve
 |---|---|---|
 | S0 | groundwork (section 2): hamlet foci, pin fixes, site records | small |
 | S1 | Ranger HQ (fixed by its region plan already) | medium |
-| S2 | Upsprings and Downback (the valley road) | medium |
-| S3 | Spindle Fan and the Cradle (switch the stand-ins) | small |
-| S4 | Darling and Ostrukh-on-Water | medium |
-| S5 | Sista Riba and Bissa | medium |
-| S6 | Pit-Head 04 and Lasso | small |
-| S7 | the Godot pass: each site's records exported and drawn natively; captured packs for YMOD and YFMOD exist | medium |
+| S2 | Upsprings and Downback (the valley road) | medium: **built 2026-12-21** on the sites page (`kits/yuni --sites`, `YSITES.upsprings`, `downback`) |
+| S3 | Spindle Fan and the Cradle (switch the stand-ins) | small: **built 2026-12-21** (`YSITES.spindleFan`; the Cradle's farms on ext/23) |
+| S4 | Darling and Ostrukh-on-Water | medium: **built 2026-12-21** (`YSITES.darling`, `ostrukh`) |
+| S5 | Sista Riba and Bissa | medium: **built 2026-12-21** (`YSITES.sistaRiba`, `bissa`; Bissa in the Geomancers' manner on the Yuni engine, not `kits/locus` yet) |
+| S6 | Pit-Head 04 and Lasso | small: **built 2026-12-21** (`YSITES.pitHead`, the floor camp and the rim drawn side by side; Lasso was built in 4.2) |
+| S7 | the Godot pass: each site's records exported and drawn natively; captured packs for YMOD and YFMOD exist | medium: **begun 2026-12-23** for the SE basin's sites (Spindle Fan, Ostrukh, Pit-Head) in `godot/se_basins_open.gd` (`openworld/se-basins/PLAN.md`, "Placed on the map"); the `yuni-sites` pack; rooms not yet entered in Godot |
 
 Each step: `node` tests for its hamlet or city records (each check with a negative), verify on the page that draws it,
 `tools/asbuilt` for interiors, and `port_baseline.py`.

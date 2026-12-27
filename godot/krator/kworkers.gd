@@ -20,14 +20,24 @@ const WARN_MS := 30000
 
 static var _mx := Mutex.new()
 static var _tracked := {}            # task id -> label
+static var _reaped := {}             # tracked task ids already joined (an id is never used twice)
 static var _cancel := false
 static var _joining := 0             # joins the main thread is in now
 
 
 ## wait for task `id`, the render server pumped on the main thread. max_ms >= 0: give up after that long and return false
 ## without joining (the task stays tracked); otherwise wait until it ends. Returns true once it is joined.
+##
+## A tracked task may be joined twice: drain() at quit, then its owner's _exit_tree (a scene added before the autoloads leaves the
+## tree after KRunGuard). The pool forgets a joined task and says "not completed" of its id for ever, so the second join looped
+## until the run was stopped (2026-12-26, tests/kyrene_darling_field_test.gd; tests/kworkers_twice_test.gd)
 static func join(id: int, label := "", max_ms := -1) -> bool:
 	if id < 0:
+		return true
+	_mx.lock()
+	var gone := _reaped.has(id)
+	_mx.unlock()
+	if gone:
 		return true
 	if OS.get_thread_caller_id() == OS.get_main_thread_id():
 		var t0 := Time.get_ticks_msec()
@@ -50,7 +60,8 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 		_joining -= 1
 	WorkerThreadPool.wait_for_task_completion(id)
 	_mx.lock()
-	_tracked.erase(id)
+	if _tracked.erase(id):
+		_reaped[id] = true
 	_mx.unlock()
 	return true
 
