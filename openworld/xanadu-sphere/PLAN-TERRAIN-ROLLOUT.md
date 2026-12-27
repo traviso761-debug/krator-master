@@ -477,9 +477,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   the rest draw for themselves, and one stand is thicker than the next. Which kinds a place allows, and how much of each there is in all, are as they were. The Rift had stands of
   its own and keeps them. `tests/xanadu_stands_test.gd` (8).
 - **Leaves the size of leaves** (2026-12-26, `krator/lplant/lplant_xanadu.gd` `BOUGH`, `leafy`; `--old-leaves`): a card of the library is one twig, and a crown laid it over one to
-  four metres, so an ironwood's leaf was 0.6 m across and a metre in the middle distance. Twelve kinds of tree (the ironwood, both ginkgos, the white and the pink
-  blossom, Oidong's maple, camphor and topiary, the agate, amethyst and beard trees) wear boughs laid out of their own twigs now, six sheets made by
-  `tools/bake_plant_sheets.py`: leaves a third to a sixth as long. The gum, the olive, the wingnut, the lantern tree and the sage-leaved ones were tried and keep their twigs: that
+  four metres, so an ironwood's leaf was 0.6 m across and a metre in the middle distance. Fourteen kinds of tree (the ironwood, both ginkgos, the white and the pink
+  blossom, Oidong's maple, camphor and topiary, the agate, amethyst and beard trees; and the two oaks, whose card was a dense little bush of round leaves and lay on the
+  crown like scales) wear boughs laid out of twigs now, seven sheets made by `tools/bake_plant_sheets.py`: leaves a third to a sixth as long. The gum, the olive, the wingnut, the lantern tree and the sage-leaved ones were tried and keep their twigs: that
   small, their leaves ran together into torn sheets from forty metres on. The five glossy-leaved ones (agate, amethyst, beard tree, camphor, topiary) wear the bough near by only
   (`BOUGH_NEAR`): from ninety metres on, where a crown has few and large cards, it went to rags and the twig stays crisp, so the middle shape has a material of its own.
   The far stand-ins of all kinds are remade once at the first start, as after every change to the grower's scripts.

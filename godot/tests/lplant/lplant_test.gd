@@ -1291,7 +1291,7 @@ func _process(_dt: float) -> bool:
 	ok("--old-conifers gives them back to the kit, and only them", ["mistspruce", "agatepine", "krummholz"].all(func(k: String) -> bool: return (xa_mod.get("RANGES") as Array).has(k)) \
 		and (xa_mod.get("RANGES") as Array).size() == 3 and not bool(xa_mod.call("keeps_kit", "mistspruce")))
 
-	# LEAVES THE SIZE OF LEAVES (2026-12-26): twelve broad-leaved trees wear boughs laid out of their own twigs, at every size, and nothing else of theirs differs
+	# LEAVES THE SIZE OF LEAVES (2026-12-26): fourteen broad-leaved trees wear boughs laid out of twigs, at every size, and nothing else of theirs differs
 	var boughs: Dictionary = xa_mod.get("BOUGH")
 	var twigs_on := OS.get_cmdline_user_args().has("--old-leaves")
 	var b_wrong: Array = []
@@ -1306,7 +1306,7 @@ func _process(_dt: float) -> bool:
 		if str(b_rec.get("card", "")).begins_with("card.") and b_out.keys().all(func(k: String) -> bool: return b_out[k] == b_rec.get(k) or k in ["card", "leaf_cells", "hang"]) \
 				and not b_out.has("cells") and int(b_out["leaf_cells"]) == 9 and not bool(b_out["hang"]):
 			b_kept.append(nm)
-	ok("%d kinds of tree wear a bough of their twigs, its picture there and its colour known (wrong: %s)" % [boughs.size(), str(b_wrong)], boughs.size() >= 12 and b_wrong.is_empty())
+	ok("%d kinds of tree wear a bough of twigs, its picture there and its colour known (wrong: %s)" % [boughs.size(), str(b_wrong)], boughs.size() >= 14 and b_wrong.is_empty())
 	ok("their records still hold the twig, which --old-leaves draws, and only the leaf's picture differs", twigs_on or b_kept.size() == boughs.size(), str(b_kept))
 	ok("  negative: a species not in the table keeps its record as it is", xa_mod.call("leafy", "xa.cacao", (xa_mod.get("SPECIES") as Dictionary)["cacao"]) == (xa_mod.get("SPECIES") as Dictionary)["cacao"])
 	# ... and the glossy-leaved ones only near by: the swap dresses the middle shape and paints the far card in the twig, at the same colour

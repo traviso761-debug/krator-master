@@ -62,6 +62,7 @@ const MEAN := {
 	"godot/data/xanadu-trees/tex/pearpad.webp": Vector3(0.162, 0.313, 0.105),
 	# the boughs (BOUGH below; tools/bake_plant_sheets.py prints them)
 	"godot/data/xanadu-trees/tex/bough_lobed.webp": Vector3(0.279, 0.082, 0.010),
+	"godot/data/xanadu-trees/tex/bough_oak.webp": Vector3(0.309, 0.262, 0.220),
 	"godot/data/xanadu-trees/tex/bough_ginkgo.webp": Vector3(0.198, 0.214, 0.101),
 	"godot/data/xanadu-trees/tex/bough_glossy.webp": Vector3(0.071, 0.131, 0.031),
 	"godot/data/xanadu-trees/tex/bough_cloud.webp": Vector3(0.113, 0.123, 0.045),
@@ -107,13 +108,14 @@ static func stem_on_top(card: String) -> bool:
 ## metre in the middle distance, an agate tree's leaf 1.2 and 2 m long, a white tree's flower 0.3 and 0.6 m, and Oidong's paper maple wore winged seeds a metre
 ## long. Here the same twigs stand together on a bough (tools/bake_plant_sheets.py, TWIGS) and the card shows the bough: leaves a sixth as long, those of the
 ## agate, the amethyst, the beard tree, the camphor and Oidong's topiary a third. The rest keep their twigs: the cacao's leaves are a foot long, the wisteria's
-## racemes of a true size, the shelf oak's, the beech's and the fig's cards boughs as they come, and the narrow or finely cut leaves (gum, olive, wingnut, lantern tree, sage)
-## ran together into torn sheets when they were made small. --old-leaves gives every one its twig back
+## racemes of a true size, the beech's and the fig's cards boughs as they come, and the narrow or finely cut leaves (gum, olive, wingnut, lantern tree, sage)
+## ran together into torn sheets when they were made small. The veil oak and the chestnut-leaved oak wore the shelf oak's card, a dense little bush of round flat
+## leaves that laid itself over the crown like scales: they have boughs of oak leaves. --old-leaves gives every one its twig back
 ## BOUGH_NEAR: of the glossy-leaved ones only the shapes near by wear the bough. From ninety metres on a crown has a sixth of its cards, each two and a half
 ## times as long, and there these boughs melted into rags where the twigs stay crisp: the middle shape and the far stand-in keep the twig
 const BOUGH := {
 	"xa.parrotia": "lobed", "xa.ginkgo": "ginkgo", "xa.hazeblossom": "blossom", "xa.braidcloud": "blossom", "xa.agatetree": "cloud", "xa.amethystgiant": "cloud",
-	"xa.beardtree": "cloud",
+	"xa.beardtree": "cloud", "xa.veiloak": "oak", "xa.hyrcanoak": "oak",
 	"oi.ginkgo": "ginkgo", "oi.hazeblossom": "blossom", "oi.maple": "maple", "oi.camphor": "glossy", "oi.topiary": "glossy",
 }
 

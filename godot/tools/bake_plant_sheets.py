@@ -7,7 +7,7 @@ stem and no pad, and its paddles and fronds lie aslant in their cards and in oth
 
 A cell's foot is its lower edge, as the grower's cards read it (shaders/realistic_tree.gdshader, leaf_flip_v).
 
-Rerun:  python godot/tools/bake_plant_sheets.py [<sheet> ...] [--out <another folder>] [--check]      (without a name, all fifteen)
+Rerun:  python godot/tools/bake_plant_sheets.py [<sheet> ...] [--out <another folder>] [--check]      (without a name, all sixteen)
 It writes godot/data/xanadu-trees/tex/*.webp (Git LFS). After it: python godot/tools/lplant_leaf_cuts.py, and the printed means go into lplant_xanadu.gd's MEAN.
 """
 import argparse
@@ -526,6 +526,7 @@ TWIGS = {
     'ginkgo': dict(card='ginkgo', feet='low', size=0.150, off=54, step=0.062, turn=44, wood=(0x7a, 0x68, 0x58)),
     'blossom': dict(card='blossom', feet=('tl', 'bl', 'br', 'br', 'bl', 'br'), size=0.165, off=52, step=0.060, turn=42, wood=(0x5a, 0x4a, 0x42), clean=216),
     'maple': dict(card='lobed', feet='low', size=0.150, off=56, step=0.058, turn=46, wood=(0x8a, 0x76, 0x6c), kin=((1, 3, 5, 7),), plain=0.80),
+    'oak': dict(card='lobed', feet='low', size=0.150, off=54, step=0.058, turn=44, wood=(0x5a, 0x4a, 0x42), kin=((0, 2, 4, 6, 8),), plain=0.70),
     # (rosettes of long glossy leaves: as fine as the others they melted into sheets of torn paper from forty metres on, so a bough of them has fewer, larger twigs)
     'cloud': dict(card='broadleaf.cloud', feet='low', size=0.330, plumes=(3, 0.60), off=50, step=0.150, turn=44, wood=(0x50, 0x44, 0x36), deep=0.34, kin=((0, 4), (1, 3, 5, 7), (0, 2, 4, 6, 8))),
     'glossy': dict(card='croptree.glossy', feet='mid', size=0.360, plumes=(3, 0.60), off=50, step=0.170, turn=42, wood=(0x4a, 0x3e, 0x2c), deep=0.34),
