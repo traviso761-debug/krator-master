@@ -13,6 +13,7 @@ var out := "res://PERF-road.md"
 
 
 func _initialize() -> void:
+	KratorLook.dyn_res_hold = true   # a timing run: the 3D scale stays the tier's (--dyn-res times the controller)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--speed="): speed = float(a.trim_prefix("--speed="))
 		elif a.begins_with("--size="): var s := a.trim_prefix("--size=").split("x"); size = Vector2i(int(s[0]), int(s[1]))

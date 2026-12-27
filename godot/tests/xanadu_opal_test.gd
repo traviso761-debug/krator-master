@@ -183,10 +183,10 @@ func _audit(fl: Node) -> void:
 	var Ro: Dictionary = fl.call("_compute_staged_lattice", po)
 	ok("  negative: a lattice 4 km outside holds none", (Ro.get("opal", {}) as Dictionary).is_empty(), str(Ro.get("opal", {})).left(120))
 
-	# 4. the border: the valley's share across the edge, bins of signed distance along the Xanadu side's normal
+	# 4. the border: the valley's share across the edge, bins of signed distance along the Xanadu side's normal (the shares are rounded to 0.01: 0.47 less 0.17 is a hair over 0.3)
 	var prof := _border_profile(fl, region)
 	ok("across the border the share falls through an ecotone (no step over 0.3 between 60 m bins; 3+ bins between 0.1 and 0.7)",
-		float(prof[0]) <= 0.3 and int(prof[1]) >= 3, "max step %.2f, mixed bins %d: %s" % [float(prof[0]), int(prof[1]), str(prof[2])])
+		float(prof[0]) <= 0.305 and int(prof[1]) >= 3, "max step %.2f, mixed bins %d: %s" % [float(prof[0]), int(prof[1]), str(prof[2])])
 	XaOpal.band = 0.0
 	XaOpal.jitter = 0.0
 	var hard := _border_profile(fl, region)

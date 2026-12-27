@@ -16,6 +16,7 @@ const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 ## the bake resampled in the estate's placed frame (lay_estate.js writePlaced)
 const GROUND := "res://data/viridian/estate-placed"
@@ -173,8 +174,13 @@ func build_plinths(parent: Node3D) -> void:
 
 ## the tea's leaf: the library's tea card (card.crop.tea, its albedo only: an alpha card) laid over a dense leaf-green ground and
 ## tiled triplanar over the block, an opaque leafy skin (cut out, the sprig card leaves the block mostly empty). The clipped-bush
-## surface set (foliage.tea.clipped) is owed: core/materials/PROMPTS-NEEDED.md section 102
+## surface set (foliage.tea.clipped) draws it, laid in metres; the card stays for a checkout without the set, and for
+## KRATOR_TEXWIRE=0
 func _tea_mat() -> Material:
+	var tea := {}
+	KTexWire.put_library(tea, "tea", repo_root, "foliage.tea.clipped", Vector3(0.80, 0.92, 0.66), {"tile": Vector2(1.2, 1.2)})
+	if tea.has("tea"):
+		return tea["tea"]
 	var m := StandardMaterial3D.new()
 	var img := Image.new()
 	if img.load(repo_root + "/core/materials/library/card.crop.tea/albedo.png") == OK:

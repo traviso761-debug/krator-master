@@ -143,6 +143,14 @@ const CURATED := {
 		"data_dir": "res://data/esper",
 		"blurb": "A Dasri caravan town of the Catch-Bowl built and run in Godot from its baked records: the walls and gates, the market, the townspeople on their day, raids and the town's answer.",
 	},
+	"native:sanctum": {
+		"name": "The Sanctum — Inside Fulcrum's Arcology",
+		"section": "world",
+		"source": "kits/ancients/targets/sanctum",
+		"tag": "Godot Native · Interior",
+		"scene": "res://sanctum.tscn",
+		"blurb": "The True Heirs' house at the middle of Fulcrum, walked from the gate under the clouds to the roof garden over them: the Hall of Petitions and the back of its screen, the undercroft's black water, the climb nobody may ride, the Forum lit by mirrors, two gold suites, the gallery of the dead.",
+	},
 	"native:loj-twenny": {
 		"name": "Loj Twenny — The Hold on the Line",
 		"section": "world",
@@ -826,6 +834,8 @@ const SKIP_DIRS := {
 	"west-rift-sphere": true,
 	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
 	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); Greater Xanadu's row is curated
+	"xanadu-drawn-west": true,  # the expansions' own bakes, merged into xanadu-drawn
+	"xanadu-drawn-se": true,
 	"xanadu-ground": true,
 	"xanadu-lods": true,
 	"xanadu-sphere": true,     # retired alpha sphere data dir (table & masks read by Greater Xanadu, not a separate Gallery card)

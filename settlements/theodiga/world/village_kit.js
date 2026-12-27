@@ -95,7 +95,7 @@ function layVillage(o) {
     /* the landing stands out over the water: its deck at the lake's level, not on the lake bed (the drawer keeps fixed_y); its inner
        edge against the shore (walked landward to the waterline, then back out by its half depth less a metre), slid along the
        shore to the nearest stretch where it clears the village's other buildings */
-    if (r.role === 'landing') { const L = out.lots[out.lots.length - 1]; L.y = +(o.lake + 0.3).toFixed(3); L.fixed_y = true;
+    if (r.role === 'landing') { const L = out.lots[out.lots.length - 1]; L.y = +(o.lake + (r.key === 'xa_quay' ? 0 : 0.3)).toFixed(3); L.fixed_y = true;   /* xa_quay's origin is its waterline (godot/xanadu/xa_shore.gd) */
       L.water = true;   /* a deck over the water a lane runs out onto (tools/check_streets.py counts no water lot on a way) */
       const sw = v.landing && v.landing.seaward || [-1, 0], tg = [-sw[1], sw[0]];
       const others = v.records.filter(q => q && q !== r).map(q => { const ob = BOX[q.key]; return KHAMLET.rect(q.x, q.z, Math.cos(q.ry || 0), -Math.sin(q.ry || 0), ob.w, ob.d); });

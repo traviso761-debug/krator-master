@@ -40,6 +40,8 @@ var interiors: RefCounted = null
 var desert: Node3D = null
 var _cli_no_desert := false
 var _light_acc := 1.0
+var _light_ms := -1.0       # a live scene's budget for the doors and lamps made in a tick (xanadu_open.gd); < 0: all at once
+var _light_waiting := 0     # those left: the next frame goes on with them
 var world_root: Node3D = null
 var terrain_root: Node3D = null
 var water_root: Node3D = null
@@ -264,7 +266,10 @@ func start_raid_with_kamal() -> Dictionary:
 	sim.set("raid", {})
 	(sim.get("raids") as Array).pop_back()
 	var dist: float = rc.distance_to(probe["target_pt"] as Vector2)
-	var lead_min: float = maxf(dist / (PARTY_RUN * 60.0) + 2.0, (dist - 260.0) / 300.0 + 260.0 / 150.0 + 0.5)
+	# (in game minutes at the game's pace: the band's canter to where it dismounts and its run in from there, or the party's run.
+	# The old figures were for a game minute a real minute: at the 72-minute day the band was at the gardens as it set out)
+	var dsm: float = EsperSim.DISMOUNT_M
+	var lead_min: float = maxf(dist / PARTY_RUN * KGamePace.game_min_per_s() + 2.0, (dist - dsm) / EsperSim.RIDE_M_MIN + dsm / EsperSim.RUN_M_MIN + 0.5)
 	var r: Dictionary = sim.call("make_raid", "fields", float(sim.get("clock_min")) + lead_min, rc)
 	r["with_player"] = true
 	if party_hud != null:
@@ -690,16 +695,25 @@ func _setup_sim() -> void:
 ## the furnished rooms' seats (krator/kseats.gd): every bench, diwan and stool the interiors placed, each seat's height
 ## read off its mesh, linked to its tables and hearths; the sim sits its eaters, drinkers and talkers on them
 func _make_seats() -> void:
-	if interiors == null or interiors.loader == null or not interiors.stats.has("records"):
+	var S := seats_for(interiors, sim)
+	if S == null:
 		return
+	metrics["seated_at_start"] = sim.call("seat_present")
+	metrics["seats"] = S.call("report")
+
+
+## the seats of an interiors' records, given to its sim (the open world's Esper calls this too: xanadu/xa_placed_sites_mount.gd)
+static func seats_for(p_interiors: RefCounted, p_sim: Node) -> RefCounted:
+	if p_interiors == null or p_interiors.loader == null or not p_interiors.stats.has("records"):
+		return null
 	var S: RefCounted = KSeats.new()
 	var heights := {}
-	for r_v: Variant in (interiors.stats["records"] as Array):
+	for r_v: Variant in (p_interiors.stats["records"] as Array):
 		var r: Dictionary = r_v
 		var key := str(r["key"])
 		if KSeats.kind_of(key) == "" or not r.has("room"):
 			continue
-		var P: Dictionary = interiors.loader.get_proto(EsperInteriors.COL, key, 0)
+		var P: Dictionary = p_interiors.loader.get_proto(EsperInteriors.COL, key, 0)
 		if P.is_empty():
 			continue
 		var m: Dictionary = P["meta"]
@@ -711,9 +725,8 @@ func _make_seats() -> void:
 		S.call("add_piece", key, Vector3(float(r["x"]), float(r["y"]), float(r["z"])), float(r["ry"]),
 			Vector3(float(m.get("w", 1.0)), float(m.get("h", 1.0)), float(m.get("d", 1.0))), str(r["room"]), float(heights[key]))
 	S.call("link")
-	sim.set("seats", S)
-	metrics["seated_at_start"] = sim.call("seat_present")
-	metrics["seats"] = S.call("report")
+	p_sim.set("seats", S)
+	return S
 
 
 ## the desert round the town: the region's boulders on the slopes, stone fields on the flats, scrub and the river's
@@ -1022,14 +1035,18 @@ func _process(dt: float) -> void:
 		var u1 := Time.get_ticks_usec()
 		# the lamps follow the sun and the walker slowly: four times a second is enough (Skywatch's throttled lighting tick)
 		_light_acc += dt
-		if _light_acc >= 0.25:
+		if _light_acc >= 0.25 or _light_waiting > 0:
 			_light_acc = 0.0
+			_light_waiting = 0
+			# a picture's frames are counted: everything stands at once for it
+			var ms := _light_ms if _batch_i < 0 and _shot_path == "" else -1.0
 			var now_s := Time.get_ticks_msec() / 1000.0
 			var s_alt := _sun_alt()
 			for cr_v2: Variant in city_roots:
 				var cr_l := cr_v2 as Node3D
 				if cr_l != null and is_instance_valid(cr_l):
-					KratorMultikitCity.update_lighting(cr_l, cam.global_position, s_alt, "auto", now_s)
+					KratorMultikitCity.update_lighting(cr_l, cam.global_position, s_alt, "auto", now_s, ms)
+					_light_waiting += KratorMultikitCity.last_waiting
 					if _light_prof:
 						print("light-prof %s %s" % [cr_l.name, JSON.stringify(KratorMultikitCity.last_us)])
 		var u2 := Time.get_ticks_usec()
@@ -1104,6 +1121,10 @@ func _next_batch_job() -> void:
 	if host != null:
 		host.set_chrome(not bool(j.get("hide_ui", true)))
 		host.set("selected_ci", -1)
+		# a shot with the UI hidden hides the "UI (H)" restore pill too (the chrome's own hide leaves it showing)
+		var hui: Variant = host.get("ui")
+		if hui is KratorHostUI and (hui as KratorHostUI).show_pill != null:
+			(hui as KratorHostUI).show_pill.visible = not bool(j.get("hide_ui", true))
 	# a job's weather (the region's ids: deadheat, dust, gale, ...) for the heat shots
 	if sim != null and sim.get("climate") != null:
 		(sim.get("climate") as RefCounted).set("weather", str(j.get("weather", "clear")))

@@ -786,6 +786,51 @@ static func build_fields(parent: Node3D, plots: Array, height_fn: Callable) -> M
 	return mi
 
 
+## Where a dairy's two yaks stand: along its back wall, else past one end of it; the first of the three that is clear of
+## every other lot and field and gentle enough to stand on (never the front: the door and the lane are there).
+## Returns [Vector3(x, yaw, z), ...], or [] with no such place
+static func dairy_yard(L: Dictionary, lots: Array, plots: Array, height_fn: Callable) -> Array:
+	const REACH := 1.5          # half a yak's length, and a little
+	var c := Vector2(float(L["x"]), float(L["z"]))
+	var ry := float(L.get("ry", 0.0))
+	var ux := Vector2(cos(ry), -sin(ry))
+	var uz := Vector2(sin(ry), cos(ry))
+	var others: Array = plot_boxes(plots)
+	for o_v: Variant in lots:
+		var o: Dictionary = o_v
+		if is_same(o, L):
+			continue
+		var sz := size_of(str(o["key"])) if SIZE.has(str(o["key"])) or Kit.DEFS.has(str(o["key"])) else [2.0, 2.0]
+		others.append([float(o["x"]), float(o["z"]), float(o.get("ry", 0.0)), float(o.get("w", sz[0])) * 0.5, float(o.get("d", sz[1])) * 0.5])
+	# each place: two of [across, back to front, turn], in the dairy's own frame (its walls, eaves and cheese rack reach
+	# x -4.3 to 5.8 and z -3.1 to 3.9)
+	for place: Array in [
+		[[-2.3, -4.9, PI * 0.5 - 0.15], [2.0, -5.2, PI * 0.5 + 0.25]],
+		[[-6.2, -1.7, 0.15], [-7.9, 0.9, PI - 0.2]],
+		[[7.4, -1.7, 0.15], [9.1, 0.9, PI - 0.2]],
+	]:
+		var out: Array = []
+		for q: Array in place:
+			var p := c + ux * float(q[0]) + uz * float(q[1])
+			var clear := true
+			for b_v: Variant in others:
+				var b: Array = b_v
+				var dv := p - Vector2(float(b[0]), float(b[1]))
+				var a := float(b[2])
+				if absf(dv.dot(Vector2(cos(a), -sin(a)))) < float(b[3]) + REACH and absf(dv.dot(Vector2(sin(a), cos(a)))) < float(b[4]) + REACH:
+					clear = false
+					break
+			if clear and height_fn.is_valid():
+				var f := _footing(height_fn, p, ux, uz, 1.0, 1.0)
+				clear = f.y - f.x < 1.2
+			if not clear:
+				break
+			out.append(Vector3(p.x, ry + float(q[2]), p.y))
+		if out.size() == place.size():
+			return out
+	return []
+
+
 ## Populates live peaceful 1K-PBR Oidong animals inside the hamlets' yards (`xa_fishponds`, `xa_apiary`,
 ## `xa_corral`, `xa_pens`, `ov_byre`, `xa_dairy`, `xa_orchard_plot`, `xa_ghat`) under `people_root`
 ## (`0` changes to `hamlets_node` / `OidongKit` batch counts, `0` predators/aggression per `oidong/NOTES.md`).
@@ -793,7 +838,8 @@ static func populate_hamlet_fauna(
 	people_root: Node3D,
 	lots: Array,
 	height_fn: Callable,
-	lake_fn: Callable = Callable()
+	lake_fn: Callable = Callable(),
+	plots: Array = []
 ) -> Dictionary:
 	if people_root == null or lots.is_empty():
 		return {"fauna_lib": null, "node": null, "total": 0, "by_species": {}}
@@ -808,6 +854,7 @@ static func populate_hamlet_fauna(
 		return t
 
 	var flib := XaFauna.new()
+	flib.use_rigs = true
 	flib.ensure_materials(repo + "/core/materials/library/", tex_fn)
 
 	var holder := Node3D.new()
@@ -851,10 +898,17 @@ static func populate_hamlet_fauna(
 						b_rec["habitat"] = "flutter"
 						b_rec["roam_r"] = 2.4
 						b_rec["speed"] = 1.45
-			"xa_corral", "xa_pens", "ov_byre", "xa_dairy":
+			"xa_dairy":
+				# The dairy is a closed house on its whole lot: its two yaks stand outside, never in its kitchen
+				var yard := dairy_yard(L, lots, plots, height_fn)
+				for pi: int in range(yard.size()):
+					var q: Vector3 = yard[pi]
+					var gy_d := float(height_fn.call(q.x, q.z)) if height_fn.is_valid() else cy
+					flib.spawn_perched_at(holder, "yak", Vector3(q.x, gy_d, q.z), q.y, 0.94 + float(pi) * 0.08)
+			"xa_corral", "xa_pens", "ov_byre":
 				# Penned monastery/village dairy yaks & fine-fleece alpacas standing grounded in their yards
-				var sp_pen := "yak" if key in ["xa_corral", "ov_byre", "xa_dairy"] else "alpaca"
-				var n_pen := 2 if key in ["xa_dairy", "ov_byre"] else 3
+				var sp_pen := "yak" if key in ["xa_corral", "ov_byre"] else "alpaca"
+				var n_pen := 2 if key == "ov_byre" else 3
 				for pi: int in range(n_pen):
 					var off := ux * ((float(pi) - 0.8) * 3.4) + uz * (1.8 if (pi % 2 == 0) else -1.6)
 					var p_p := Vector2(cx, cz) + off

@@ -297,6 +297,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
+		_foot_ik_near(fig, pos_ref, cam_dist)
 		var is_prio: bool = bool(e.get("priority", false))
 		var does: bool = String(e["doing_clip"]) != "" and String(e["idle_clip"]) == "idle" and not is_talking and not bool(e["moving"])
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["doing_clip"] if does else e["idle_clip"]))
@@ -562,6 +563,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 		var pos_ref: Vector3 = e["reg_pos"] if mode == "oidong" else e["world_pos"]
 		var cam_dist := pos_ref.distance_to(cam_pos)
+		_foot_ik_near(fig, pos_ref, cam_dist)
 		if cam_dist >= CULL_DIST and not is_talking:
 			actor.visible = false
 			continue
@@ -634,6 +636,8 @@ static func _start_clip(e: Dictionary, fig: Variant, want_clip: String, active: 
 	var walked_up: bool = String(e["playing_clip"]) == String(e.get("move_clip", "walk"))
 	fig.play(clip)
 	e["playing_clip"] = want_clip
+	if fig.has_method("loco_match"):
+		fig.loco_match(float(e.get("walk_speed", 1.2)))
 	e["again"] = 0.0
 	if not fig is KCharFigure or not (active or bool(e["moving"])):
 		return
@@ -964,6 +968,35 @@ static func deflect_longsong_obstacles(rx: float, rz: float) -> Vector2:
 		return Vector2(rx, rz)
 	var reg3 := _ls_reg(lp.x, 0.0, lp.y)
 	return Vector2(reg3.x, reg3.z)
+
+
+# ---- foot placement for the figures near the viewer (KCharFigure.foot_ik, krator/character/kchar_foot_ik.gd): on for a
+# figure within FOOT_IK_NEAR that stands on the host's ground (ground_fn), off on a deck, a stair of a building or a
+# bridge (the ground under those is not what the feet stand on) and in the oidong mode (a floating origin: the figure's
+# world is not the ground's frame). --no-crowd-foot-ik turns it off
+const FOOT_IK_NEAR := 12.0
+const FOOT_IK_ON_GROUND := 0.30          # m: the root this close to the ground counts as standing on it
+static var foot_ik_on := not OS.get_cmdline_user_args().has("--no-crowd-foot-ik")
+
+
+func _foot_ground(p: Vector3) -> float:
+	if not ground_fn.is_valid():
+		return NAN
+	var h: Variant = ground_fn.call(p.x, p.z)
+	return float(h) if (h is float or h is int) else NAN
+
+
+func _foot_ik_near(fig: Variant, pos: Vector3, cam_dist: float) -> void:
+	if not (fig is KCharFigure):
+		return
+	var f := fig as KCharFigure
+	var want := false
+	if foot_ik_on and cam_dist <= FOOT_IK_NEAR and mode != "oidong" and ground_fn.is_valid():
+		var h := _foot_ground(pos)
+		want = is_finite(h) and absf(h - pos.y) <= FOOT_IK_ON_GROUND
+	if want and not f.foot_ground.is_valid():
+		f.foot_ground = Callable(self, "_foot_ground")
+	f.foot_ik = want
 
 
 func _resolve_elevation(pos_hint: Vector3, snap_to_ground: bool, prev_y := NAN) -> float:
@@ -2113,6 +2146,7 @@ func spawn_palanquin_party(route_pts: Array, noble_spec: Dictionary = {}) -> Dic
 	if FileAccess.file_exists(pal_path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(pal_path), st) == OK:
 			pal_node = doc.generate_scene(st) as Node3D
 	if pal_node != null:

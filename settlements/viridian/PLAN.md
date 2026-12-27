@@ -375,7 +375,7 @@ generated:
 - **the trays and racks:** `fibre.cane`, the weathered bamboo basket weave, from the library;
 - **the terraces' soil:** `ground.terrace.field`, or `ground.redsoil` on the High Garden, from the library;
 - **the nursery's bush:** `card.crop.tea`, the crops kit's card, from the library;
-- **the clipped hedges:** `foliage.tea.clipped`, **owed**. It is a new generic id (any clipped evergreen hedge can take
+- **the clipped hedges:** `foliage.tea.clipped`, **delivered, drawn in Godot 2026-12-23**. It is a new generic id (any clipped evergreen hedge can take
   it), and its prompt is in `core/materials/PROMPTS-NEEDED.md` section 57.
 
 They become families in `settlements/viridian/materials.json`, packed by `python3 tools/textures/pack.py settlements/viridian`,

@@ -83,7 +83,7 @@ function placeLot(spec, force = false) {
   if (!force && collides(spec.x, spec.z, hw, hd, spec.pad !== undefined ? spec.pad : 2.2)) {
     return false;
   }
-  const y = footY(spec.x, spec.z, ry, dm.w, dm.d);
+  const y = spec.seat !== undefined ? spec.seat : footY(spec.x, spec.z, ry, dm.w, dm.d);
   if (!spec.allowWet && y < LAKE_LVL - 0.25) {
     return false;
   }
@@ -103,6 +103,9 @@ function placeLot(spec, force = false) {
     d: dm.d,
     h: dm.h,
     people: spec.people !== undefined ? spec.people : 6,
+    // a lot whose floors must meet the ground made for it is set at a height of its own (er_town.gd _plan_lots): any other is set down
+    // on the lowest ground under it when the town is built, whatever its y says here
+    ...(spec.seat !== undefined ? { seat: spec.seat } : {}),
   });
   occupied.push({ x: spec.x, z: spec.z, hw, hd });
   return true;
@@ -110,8 +113,8 @@ function placeLot(spec, force = false) {
 
 // Streets (defined early so residential placer respects wide road strips)
 const ways = [
-  // Grand Avenue from Harbour Quay up Golden Way to Citadel gate & palace plaza
-  { cls: 'avenue', w: 14.0, pts: [[0, -82], [0, 0], [0, 80], [0, 175], [0, 240], [0, 295]] },
+  // Grand Avenue from Harbour Quay through the palace gate to the Golden Way's foot (it goes on from the Way's balcony: below)
+  { cls: 'avenue', w: 14.0, pts: [[0, -82], [0, 0], [0, 80], [0, 175], [0, 230.5]] },
   // Waterfront Promenade along the curved south bay
   { cls: 'avenue', w: 12.0, pts: [[-290, -84], [-180, -78], [-80, -76], [0, -78], [100, -76], [210, -82], [285, -94]] },
   // Market & Caravan East-West Avenue
@@ -146,14 +149,18 @@ function nearStreet(x, z, clearance = 8.5) {
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_palace', cls: 'civic', civic: true, x: 0, z: 375, ry: 0, people: 24 }, true);
 placeLot({ kit: 'xanadu', key: 'xa_pleasure_dome', cls: 'civic', civic: true, x: -115, z: 345, ry: Math.PI / 2, people: 18 }, true);
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_temple', cls: 'civic', civic: true, x: 108, z: 365, ry: -Math.PI / 2, people: 14 }, true);
-placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_golden_way', cls: 'civic', civic: true, x: 0, z: 255, ry: Math.PI / 2, people: 4 }, true);
+// The Golden Way is a court between two terraces 18 m apart, its lanes climbing back and forth ACROSS the slope: its gate court
+// (0.45 m over its seat) opens on the forecourt, towards the lake, its balcony (18.3 m) on the Citadel's terrace, towards the
+// palace. Its z and both grounds are the bake's (bake_erewhon_ground.py GW_Z, GW_FRONT -499.85, GW_TOP -482)
+placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_golden_way', cls: 'civic', civic: true, x: 0, z: 239.6, ry: 0, people: 4, seat: -500.05 }, true);
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_vizier', cls: 'civic', civic: true, x: -64, z: 295, ry: 0, people: 10 }, true);
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_treasurer', cls: 'civic', civic: true, x: 64, z: 295, ry: 0, people: 10 }, true);
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_chancellor', cls: 'civic', civic: true, x: -120, z: 420, ry: 0, people: 8 }, true);
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_envoys', cls: 'civic', civic: true, x: 118, z: 422, ry: 0, people: 8 }, true);
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_barracks', cls: 'civic', civic: true, x: -158, z: 280, ry: 0.25, people: 16 }, true);
 placeLot({ kit: 'xanadu-citadel', key: 'xa_cit_kitchens', cls: 'civic', civic: true, x: 148, z: 286, ry: -0.2, people: 8 }, true);
-placeLot({ kit: 'xanadu', key: 'xa_palace_gate', cls: 'civic', civic: true, x: 0, z: 205, ry: 0, people: 4 }, true);
+// its face to the avenue (local +z), its stair behind; its floor a hand over the avenue's crown
+placeLot({ kit: 'xanadu', key: 'xa_palace_gate', cls: 'civic', civic: true, x: 0, z: 205, ry: Math.PI, people: 4, seat: -500.21 }, true);
 // Citadel flank slate walls & bastions
 for (const bx of [-36, 36]) {
   placeLot({ kit: 'xanadu-citadel', key: 'xa_slate_wall', cls: 'civic', civic: true, x: bx, z: 212, ry: 0, people: 0 }, true);
@@ -212,7 +219,8 @@ placeLot({ kit: 'xanadu', key: 'xa_shops', cls: 'shop', civic: false, x: 102, z:
 placeLot({ kit: 'xanadu', key: 'xa_granary', cls: 'trade', civic: true, x: -162, z: 18, ry: 0, people: 4 });
 placeLot({ kit: 'xanadu', key: 'xa_granary', cls: 'trade', civic: true, x: 158, z: -36, ry: 0, people: 4 });
 placeLot({ kit: 'xanadu', key: 'xa_smithy', cls: 'trade', civic: false, x: -195, z: -36, ry: 0, people: 5 });
-placeLot({ kit: 'xanadu', key: 'xa_smithy', cls: 'trade', civic: false, x: 196, z: -36, ry: 0, people: 5 });
+// (its yard is level under it, bake_erewhon_ground.py YARDS -513.5: not set down on the slope beside it)
+placeLot({ kit: 'xanadu', key: 'xa_smithy', cls: 'trade', civic: false, x: 196, z: -36, ry: 0, people: 5, seat: -513.55 });
 placeLot({ kit: 'xanadu', key: 'xa_dye_works', cls: 'trade', civic: false, x: 222, z: -4, ry: 0, people: 6 });
 placeLot({ kit: 'xanadu', key: 'xa_loom_house', cls: 'trade', civic: false, x: 166, z: 22, ry: Math.PI / 2, people: 6 });
 placeLot({ kit: 'xanadu', key: 'xa_reeling_house', cls: 'trade', civic: false, x: 215, z: 62, ry: 0, people: 6 });
@@ -280,6 +288,18 @@ for (const m of [
   const l = lots.find((o) => o.key === m.key && o.x === m.was[0] && o.z === m.was[1]);
   Object.assign(l, { x: m.x, z: m.z, y: footY(m.x, m.z, m.ry, l.w, l.d), ry: m.ry });
 }
+
+// The ways laid after the lots (the residential placer keeps off the ones above; the indices of those are read by the town)
+ways.push(
+  // the Grand Avenue again, from the Golden Way's balcony over the Citadel's terrace to the palace plaza
+  { cls: 'avenue', w: 14.0, pts: [[0, 249], [0, 315]] },
+  // footpaths over the Alph's rill, each to a door or a house beyond it (the town bridges every way that crosses the rill):
+  // the caves path to the east quarter's upper houses, the caves path to the tea factory, the boulevard to the gate in the
+  // middle of the smithy's fence
+  { cls: 'side', w: 3.0, pts: [[234.2, 226], [252, 227.2], [278, 227.2], [292.5, 223.2]] },
+  { cls: 'side', w: 3.0, pts: [[171.5, 118.5], [203, 124.8], [229, 112.4], [240, 112]] },
+  { cls: 'side', w: 3.0, pts: [[196, -8.3], [196, -25.6]] },
+);
 
 // Add garden plots / courtyard monuments outside Citadel/temple
 const usedXanadu = new Set();

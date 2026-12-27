@@ -650,6 +650,7 @@ func _glb_scene(path: String) -> Node3D:
 	if FileAccess.file_exists(path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(path, st) == OK:
 			root = doc.generate_scene(st) as Node3D
 	_glb_cache[path] = root

@@ -330,6 +330,7 @@ func lay_mine(load: String, at: Vector3, o: Dictionary = {}) -> Dictionary:
 func detonate(rec: Dictionary) -> bool:
 	if not KHazard.trip(rec, t):
 		return false
+	preload("res://krator/feel/kcam_feel.gd").add_trauma(0.6, KHazard._at(rec), 30.0)
 	var left := KHazard.leaves(rec, t)
 	if not left.is_empty():
 		add(left)

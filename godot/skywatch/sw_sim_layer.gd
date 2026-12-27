@@ -2544,6 +2544,7 @@ func _update_team_crates(viewer_pos: Vector3, dt: float) -> void:
 			if _team_crate_tpl == null and FileAccess.file_exists(TEAM_CRATE_GLB):
 				var doc := GLTFDocument.new()
 				var st := GLTFState.new()
+				preload("res://krator/glb_mips.gd").want(st)
 				if doc.append_from_file(TEAM_CRATE_GLB, st) == OK:
 					var holder := Node3D.new()
 					var model := doc.generate_scene(st) as Node3D

@@ -60,8 +60,9 @@ func build(parent: Node3D, ground: RefCounted, lots: Array = []) -> void:
 		"back_wall": "north", "step_sides": ["south"], "side_wainscot": true, "roof_tiers": 2,
 		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
 		"wall_mat": "ganch_plaster", "mural_mat": "temple_mural", "beam_mat": "carved_wood",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"soffit_mat": "temple_coffer", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
 		"dado_mat": "yeseria_trim", "carpet_mat": "crimson_carpet",
+		"pillar_wrap": "patterns/xanadu/column-diaper",
 	}, mats)
 	stats["box_colliders"] += int(r1["box_colliders"])
 	stats["halls"] += 1
@@ -76,8 +77,8 @@ func build(parent: Node3D, ground: RefCounted, lots: Array = []) -> void:
 		"back_wall": "north", "step_sides": ["south"], "side_wainscot": true, "roof_tiers": 2,
 		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
 		"wall_mat": "yeseria_trim", "mural_mat": "dream_mural", "beam_mat": "timber_beam",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
-		"dado_mat": "teal_tile",
+		"soffit_mat": "mandala_ceiling", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"dado_mat": "wave_mosaic",
 	}, mats)
 	stats["box_colliders"] += int(r2["box_colliders"])
 	stats["halls"] += 1
@@ -93,8 +94,8 @@ func build(parent: Node3D, ground: RefCounted, lots: Array = []) -> void:
 		"back_wall": "south", "step_sides": ["north"], "side_wainscot": true, "roof_tiers": 2,
 		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
 		"wall_mat": "ganch_plaster", "mural_mat": "dream_mural", "beam_mat": "timber_beam",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
-		"dado_mat": "teal_tile",
+		"soffit_mat": "star_ceiling", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"dado_mat": "wave_mosaic",
 	}, mats)
 	stats["box_colliders"] += int(r3["box_colliders"])
 	stats["halls"] += 1
@@ -200,6 +201,7 @@ func build(parent: Node3D, ground: RefCounted, lots: Array = []) -> void:
 			continue
 		var gdoc := GLTFDocument.new()
 		var gst := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(gst)
 		if gdoc.append_from_file(gpath, gst) != OK:
 			continue
 		var gnode: Node = gdoc.generate_scene(gst)

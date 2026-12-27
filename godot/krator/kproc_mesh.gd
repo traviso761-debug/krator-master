@@ -12,6 +12,7 @@ extends RefCounted
 ##   KProcMesh.lib_mat("cloth.linen.sea", 0.3, "e8e2d4") a triplanar 1:1-metre PBR material on a library set (cached)
 
 static var _tex_cache := {}
+static var _tex_mx := Mutex.new()      # the towns' workers read the library's maps too
 static var _lib_cache := {}
 
 var sts := {}
@@ -260,8 +261,12 @@ static func lib_mat(lib: String, tile: float, tint: String = "ffffff", metal: fl
 ## a map of a library set (albedo | normal | roughness), or null where the image is missing or an LFS pointer
 static func tex(lib: String, kind: String) -> Texture2D:
 	var k := lib + "/" + kind
-	if _tex_cache.has(k):
-		return _tex_cache[k]
+	_tex_mx.lock()
+	var had := _tex_cache.has(k)
+	var got: Texture2D = _tex_cache.get(k)
+	_tex_mx.unlock()
+	if had:
+		return got
 	var t: Texture2D = null
 	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/library/" + lib)
 	for ext: String in [".jpg", ".png"]:
@@ -282,5 +287,10 @@ static func tex(lib: String, kind: String) -> Texture2D:
 		img.generate_mipmaps()
 		t = ImageTexture.create_from_image(img)
 		break
-	_tex_cache[k] = t
+	_tex_mx.lock()
+	if _tex_cache.has(k):
+		t = _tex_cache[k]      # another thread read it meanwhile: one texture for all
+	else:
+		_tex_cache[k] = t
+	_tex_mx.unlock()
 	return t

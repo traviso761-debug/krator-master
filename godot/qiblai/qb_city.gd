@@ -236,8 +236,9 @@ func build(host: Node3D) -> void:
 		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
 		"pillar_mats": spoke_mats,
 		"wall_mat": "ganch_plaster", "mural_mat": "temple_mural", "beam_mat": "carved_wood",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
-		"dado_mat": "teal_tile", "carpet_mat": "crimson_carpet",
+		"soffit_mat": "temple_coffer", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"dado_mat": "temple_tile_crimson", "carpet_mat": "crimson_carpet",
+		"painting": "patterns/xanadu/damsel-mural", "saf_tint": Color(0.62, 0.25, 0.21),
 	}, mats)
 	metrics["interiors"] += 1
 
@@ -267,7 +268,7 @@ func build(host: Node3D) -> void:
 		"back_wall": "east", "step_sides": ["west"], "side_wainscot": true, "roof_tiers": 1,
 		"floor_mat": "timber_floor", "plinth_mat": "sandstone_ashlar", "pillar_mat": "raw_beam",
 		"wall_mat": "white_stucco", "mural_mat": "dream_mural", "beam_mat": "timber_beam",
-		"soffit_mat": "ganch_plaster", "roof_mat": "celadon_roof", "trim_mat": "gold_trim",
+		"soffit_mat": "star_ceiling", "roof_mat": "celadon_roof", "trim_mat": "gold_trim",
 		"dado_mat": "yeseria_trim",
 	}, mats)
 	metrics["interiors"] += 1

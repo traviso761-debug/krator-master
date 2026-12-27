@@ -33,6 +33,7 @@ const XaMaquis := preload("res://xanadu/xa_maquis.gd")
 const XaGH := preload("res://xanadu/xa_godshearth.gd")
 const XaOH := preload("res://xanadu/xa_oh.gd")
 const RockAO := preload("res://krator/rock_contact_ao.gd")   # the boulders' contact shade
+const XaWest := preload("res://xanadu/xa_west.gd")
 ## THE UPLANDS' MAQUIS (xanadu/xa_maquis.gd): the kit's plantDry mix on the dry zone's clusters, as the kit draws its share
 ## of each (the library's tuft 14 + 8 of the kit's grasses, its blood grass 10, the four shrubs 8, 8, 8 and 6 of 100, the
 ## limestone 7): every cluster cell of the zone planted, the maquis gathered where the patch field is up (its mounds stand
@@ -69,6 +70,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 		return false
 	var h: Node3D = (get_script() as GDScript).new()
 	h.set("kit", kit)
+	h.set("maquis_on", maquis_on)
 	_lib_helper = h
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
@@ -151,7 +153,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					lp_st["cache_hits"] = int(KLPlantLibS.disk_stats["hits"]) - c0
 					h.set("lplant_stats", lp_st)
 			# Opal Valley's natives on KLPLANT (on by default; KRATOR_LPLANT_OPAL=0 keeps original, <species>,... swaps only those): baked here, adopted
-			# in _adopt_lib after the dresser. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
+			# in _finish_lib before the dresser, which passes them over. The mask is read on a hit too (_lib_from_cache), so loaded() holds either way
 			var lpop_env := OS.get_environment("KRATOR_LPLANT_OPAL").strip_edges()
 			if lpop_env != "0" and XaOpal.loaded() \
 					and not OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("opal"):
@@ -161,6 +163,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 					var op_t0 := Time.get_ticks_msec()
 					h.set("_opal_lp_baked", Swap.bake(op_job, 7))
 					h.set("_opal_lp_ms", Time.get_ticks_msec() - op_t0)
+			h.call("_finish_lib")
 		h.set("lib_ms", Time.get_ticks_msec() - t0))
 	preload("res://krator/kworkers.gd").track(_lib_task, "xa_flora library read")
 	return true
@@ -346,6 +349,26 @@ func _prune_foreign_protos() -> void:
 			protos.erase(pkey)
 
 
+## THE LIBRARY'S LAST STEPS, ON ITS WORKER (2026-12-24): the maquis, Opal Valley's KLPLANT trees taken in and every part's material
+## dressed, all on the helper's own prototypes. On the main thread, in _adopt_lib, they held one frame 1.4 to 1.9 s
+func _finish_lib() -> void:
+	var KW: GDScript = preload("res://krator/kworkers.gd")
+	_lib_line = [lib_counts(protos), lib_signature(protos, by_species)]   # (the library as read or built, before these steps)
+	if maquis_on:
+		_add_maquis()
+	if not _opal_lp_baked.is_empty() and not KW.cancelled():
+		_opal_lp_st = Swap.adopt(protos, _opal_lp_baked, {"opal_dressed": true})
+	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
+	_dump_lib("adopted")
+	if OS.get_environment("KRATOR_XA_PASS") != "0" and not KW.cancelled():
+		_dress_lib()
+	_dump_lib("dressed")
+
+
+var _lib_line: Array = []           # [lib_counts, lib_signature] of the library as read or built
+var _opal_lp_st := {}
+
+
 ## the helper's read done: its prototypes are this node's, and the first lattice is asked for
 func _adopt_lib() -> void:
 	preload("res://krator/kworkers.gd").join(_lib_task, "xa_flora library read")
@@ -355,10 +378,11 @@ func _adopt_lib() -> void:
 	protos = _lib_helper.get("protos")
 	by_species = _lib_helper.get("by_species")
 	lib_cached = bool(_lib_helper.get("lib_cached"))
-	if lib_ok:
-		var lc := lib_counts(protos)
+	_lib_line = _lib_helper.get("_lib_line")
+	if lib_ok and not _lib_line.is_empty():
+		var lc: Vector3i = _lib_line[0]
 		print("xa_flora: the library %s in %d ms: %d prototypes, %d parts, %d vertices, signature %s" % ["read from the build cache" if lib_cached else "built",
-			lib_ms, lc.x, lc.y, lc.z, lib_signature(protos, by_species)])
+			lib_ms, lc.x, lc.y, lc.z, _lib_line[1]])
 	cypress_stats = _lib_helper.get("cypress_stats")
 	soft_stats = _lib_helper.get("soft_stats")
 	trumpet_stats = _lib_helper.get("trumpet_stats")
@@ -396,24 +420,18 @@ func _adopt_lib() -> void:
 			crown_stats.get("rods", 0), crown_stats["seated"], crown_stats.get("twigs", 0), crown_stats["meshes"], crown_stats["ms"]])
 	if not oriental_stats.is_empty():
 		print("xa_flora: built %d orientalist flora prototypes (%d species) in %d ms" % [oriental_stats["protos"], oriental_stats["species"], oriental_stats["ms"]])
-	var op_baked: Dictionary = _lib_helper.get("_opal_lp_baked")
+	var op_st: Dictionary = _lib_helper.get("_opal_lp_st")
 	var op_lp_ms := int(_lib_helper.get("_opal_lp_ms"))
+	dressed = _lib_helper.get("dressed")
 	_lib_helper.free()
-	if lib_ok and maquis_on:
-		_add_maquis()
 	_lib_helper = null
-	if lib_ok and not op_baked.is_empty():
-		var op_st: Dictionary = Swap.adopt(protos, op_baked, {"opal_dressed": true})
+	if lib_ok and not op_st.is_empty():
 		var op_far: Dictionary = op_st.get("far", {})
 		if not op_far.is_empty():
 			lplant_far.merge(op_far, true)
 		print("xa_flora: lplant opal: %d prototypes of %d species, %d triangles (old %d), in %d ms on worker, %d far impostors" % [op_st["protos"], op_st["species"], op_st["tris"], op_st["kit_tris"], op_lp_ms, op_far.size()])
-	# KRATOR_XA_PASS=0 draws the library as it came (the look pass's before shots)
-	_dump_lib("adopted")
 	if lib_ok and OS.get_environment("KRATOR_XA_PASS") != "0":
-		_dress_lib()
 		_ensure_dream_air()
-	_dump_lib("dressed")
 	# a lattice asked for while the library read was placed from no species: dropped, and the eye's asked for again (waited
 	# on before the library grows below: that lattice reads protos and by_species on its worker)
 	if _task != -1:
@@ -2905,8 +2923,10 @@ func _dress_lib() -> void:
 					elif is_fan3d or sp_idx in [16, 20, 21]:
 						sm.set_shader_parameter("alpha_test", 0.34)
 						sm.set_shader_parameter("edge_fade_k", 0.0)
-				# 1. Linear vertex colours on non-ug foliage and bark (ug| ground clusters keep sRGB byte decode)
-				if not skip.has("vcol") and not is_ug and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
+				# 1. Linear vertex colours on foliage and bark, the ground clusters (ug|) too: their stored bytes are the kit's
+				# colours made linear like the trees' (the moss 0x5a6e2c reads (0.11, 0.26, 0.06)); decoded again the moss and
+				# ferns drew near black, the black sheets on every slope before 2026-12-22
+				if not skip.has("vcol") and (sm.shader == KratorBiome.FOLIAGE or sm.shader == KratorBiome.BARK) and bool(sm.get_shader_parameter("srgb_vcol")):
 					sm.set_shader_parameter("srgb_vcol", false)
 					if not lin_seen.has(orig_sm):
 						lin_seen[orig_sm] = true
@@ -3095,7 +3115,18 @@ func _ensure_wildflowers() -> void:
 	var xa_on := mode != "" and mode != "0"
 	var oi_on := OS.get_environment("KRATOR_OIDONG_WILDFLOWERS").strip_edges() != "0" and not skip.has("oh") and XaOH.load_masks()
 	var op_on := OS.get_environment("KRATOR_OPAL_WILDFLOWERS").strip_edges() != "0" and not skip.has("opal") and XaOpal.load_mask()
-	if not xa_on and not oi_on and not op_on:
+	# THE SE EXPANSION'S MEADOWS (openworld/xanadu-sphere/PLAN-SE-EXPANSION.md): the biome plans' flowered ground there, the SE outer
+	# wall's five tarn oases (feather-grass steppe and alpine meadow round each tarn: biomes/seouterwall/PLAN.md section 4), the
+	# Stalker Gate's Lake Vapora and North Col (grass 0.78: stalker-gate PLAN.md section 5) and the Bowl's rim steppe: a disc of
+	# SE_MEADOW_R round each station's drawn point (the drawn index's se_expansion pins). The desert floors have none (18 mm)
+	var se_discs := _se_meadows() if OS.get_environment("KRATOR_SE_WILDFLOWERS").strip_edges() != "0" and not skip.has("se") else []
+	var se_on := not se_discs.is_empty()
+	# THE WEST EXPANSION'S FLOWERS (openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md, the owner 2026-12-21): by region, from the
+	# bake's region mask (xanadu/xa_west.gd): the Rift alien, the Labyrinth the meadow's, Firebliss red, orange and yellow,
+	# the rift rim drifts of both. KRATOR_WEST_WILDFLOWERS=0 or KRATOR_XA_SKIP=west turns them off
+	var we_on := OS.get_environment("KRATOR_WEST_WILDFLOWERS").strip_edges() != "0" and not skip.has("west") \
+		and region.get("idx") is Dictionary and XaWest.load_mask(region.get("idx"))
+	if not xa_on and not oi_on and not op_on and not se_on and not we_on:
 		return
 	wildflowers = (load("res://krator/wildflowers/wildflowers.gd") as Script).new()
 	wildflowers.name = "Wildflowers"
@@ -3114,6 +3145,10 @@ func _ensure_wildflowers() -> void:
 			return true
 		if oi_on and XaOH.d_at("oidong", sp.x, sp.y) <= reach + XaOH.band + XaOH.jitter + 40.0:
 			return true
+		if se_on and (_se_meadow_w(se_discs, at.x, at.y, reach) > 0.0 or _se_box.grow(reach).has_point(at)):
+			return true
+		if we_on and XaWest.near(sp.x, sp.y, reach):
+			return true
 		return false
 	var palette_fn := func(x: float, z: float) -> String:
 		var sp: Vector2 = reg.call("scene_to_sphere", x, z)
@@ -3128,12 +3163,29 @@ func _ensure_wildflowers() -> void:
 			var w_oi := XaOH.oidong_weight(sp.x, sp.y)
 			if w_oi > 0.0 and u < w_oi:
 				return "pastel"
+		if se_on:
+			var w_se := _se_meadow_w(se_discs, x, z, 0.0)
+			if _se_box.has_point(Vector2(x, z)):
+				w_se = maxf(w_se, SE_CLIM_FLOWERS * se_flower_w(x, z))
+			if w_se > 0.0 and u < w_se:
+				return "meadow"
+		if we_on:
+			# the region's edge wavers by a smooth 200 m and dithers over 60 m, flower by flower; the rim's drifts (alien or
+			# meadow) are a smooth field's two halves, 50 m or so across, their border dithered (hashed 24 m and 36 m squares of
+			# each drew carpets with straight edges and, from afar, small rectangles: the first shots, 2026-12-22)
+			var jx := (Smp.vnoise2(x / 90.0, z / 90.0, 4513) - 0.5) * 400.0 + (u - 0.5) * 60.0
+			var jz := (Smp.vnoise2(x / 90.0, z / 90.0, 4517) - 0.5) * 400.0 + (KRand.unit(KRand.cell(7927, int(floor(x * 1.7)), int(floor(z * 1.7)))) - 0.5) * 60.0
+			var pw := XaWest.palette_at(sp.x + jx, sp.y + jz, Smp.vnoise2(x / 50.0, z / 50.0, 4519) + (u - 0.5) * 0.12)
+			if pw != "":
+				return pw
 		return xa_pal if xa_on else ""
 	var height_fn := func(x: float, z: float) -> float: return float(g.call("height_at", x, z))
 	var water_fn := func(x: float, z: float) -> bool:
 		if not (g.call("lake_at", x, z) as Dictionary).is_empty():
 			return true
 		if float(g.call("wet_at", x, z)) > 0.94:
+			return true
+		if we_on and _west_barren(x, z):
 			return true
 		if _in_house(x, z, 0.0):
 			return true
@@ -3158,6 +3210,97 @@ func _ensure_wildflowers() -> void:
 	wildflowers.call("follow", _eye)
 
 
+const SE_MEADOW_R := 1100.0          # drawn metres round an SE meadow station's point (its flowers thin out over the outer 40 %)
+const SE_MEADOW_STATIONS := ["station:seouterwall:gatetarn", "station:seouterwall:ambertarn", "station:seouterwall:mirrorscarp",
+	"station:seouterwall:jadecrest", "station:seouterwall:coppertarn", "station:stalker-gate:vapora", "station:stalker-gate:north-col",
+	"station:bowl-sedesert:steppe"]
+
+
+## BEYOND THE DISCS (2026-12-22, the quality pass: "wildflowers where appropriate"): over the SE expansion's whole ground (the
+## box round its pins, SE_BOX_PAD out) the flowers follow the climate, by se_flower_w: none on the desert floors (18 mm) and
+## the dry wall (under SE_FLOWER_MM.x, where the ground still reads as desert), rising to the full drift by SE_FLOWER_MM.y (the Bowl's savanna, the tarns' meadows),
+## thinning on frozen fell-field and under the forest's canopy. The rest of Greater Xanadu keeps the owner's off-unless-asked
+const SE_BOX_PAD := 2000.0
+const SE_FLOWER_MM := Vector2(420.0, 750.0)    # from where es_ground's desert look ends (desert_arid, 420 mm)
+const SE_CLIM_FLOWERS := 0.7          # the climate's share at its fullest (the station discs stay at 1)
+const SE_FLOWER_CELL := 32.0
+var _se_box := Rect2()
+var _se_fw := {}                      # Vector2i(32 m cell) -> weight (read on the flowers' worker)
+var _se_fw_mx := Mutex.new()
+
+
+## a point's climate weight for wildflowers (scene frame): bilinear between the SE_FLOWER_CELL cells' centres (a weight held
+## per cell drew the far field's drifts as 32 m rectangles in the first RTX shot)
+func se_flower_w(x: float, z: float) -> float:
+	var fx := x / SE_FLOWER_CELL - 0.5
+	var fz := z / SE_FLOWER_CELL - 0.5
+	var ix := int(floor(fx))
+	var iz := int(floor(fz))
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var a := lerpf(_se_fw_cell(ix, iz), _se_fw_cell(ix + 1, iz), tx)
+	var b := lerpf(_se_fw_cell(ix, iz + 1), _se_fw_cell(ix + 1, iz + 1), tx)
+	return lerpf(a, b, tz)
+
+
+## one cell's weight, at its centre, cached
+func _se_fw_cell(ix: int, iz: int) -> float:
+	var k := Vector2i(ix, iz)
+	_se_fw_mx.lock()
+	var hit: Variant = _se_fw.get(k)
+	_se_fw_mx.unlock()
+	if hit != null:
+		return float(hit)
+	var cx := (float(k.x) + 0.5) * SE_FLOWER_CELL
+	var cz := (float(k.y) + 0.5) * SE_FLOWER_CELL
+	var Z := zones(cx, cz, float(ground.call("height_at", cx, cz)))
+	var w := smoothstep(SE_FLOWER_MM.x, SE_FLOWER_MM.y, float(Z.get("rain", 0.0)))
+	w *= smoothstep(-10.0, -5.0, float(Z.get("temp", 20.0))) * (1.0 - 0.85 * float(Z.get("forest", 0.0))) * (1.0 - float(Z.get("arid", 0.0)))
+	w *= 1.0 - 0.6 * float(Z.get("crag", 0.0))
+	_se_fw_mx.lock()
+	_se_fw[k] = w
+	_se_fw_mx.unlock()
+	return w
+
+
+## the SE expansion's meadow discs, scene frame: [x, z, r] (empty without the expansion); sets _se_box round every pin
+func _se_meadows() -> Array:
+	var out: Array = []
+	var idx: Variant = region.get("idx")
+	if not idx is Dictionary:
+		return out
+	var pins: Dictionary = ((idx as Dictionary).get("se_expansion", {}) as Dictionary).get("pins", {})
+	var bb := Rect2()
+	var first := true
+	for p_v: Variant in pins.values():
+		var pp: Dictionary = p_v
+		if not pp.has("drawn"):
+			continue
+		var sp: Vector2 = region.call("sphere_to_scene", float(pp["drawn"][0]), float(pp["drawn"][1]))
+		if first:
+			bb = Rect2(sp, Vector2.ZERO)
+			first = false
+		else:
+			bb = bb.expand(sp)
+	_se_box = bb.grow(SE_BOX_PAD) if not first else Rect2()
+	for id: String in SE_MEADOW_STATIONS:
+		var p: Dictionary = pins.get(id, {})
+		if p.has("drawn"):
+			var sc: Vector2 = region.call("sphere_to_scene", float(p["drawn"][0]), float(p["drawn"][1]))
+			out.append([sc.x, sc.y, SE_MEADOW_R])
+	return out
+
+
+## a point's share of the SE meadows (scene frame): 1 inside 60 % of a disc, 0 past it (and past reach more)
+static func _se_meadow_w(discs: Array, x: float, z: float, reach: float) -> float:
+	var w := 0.0
+	for d_v: Variant in discs:
+		var d: Array = d_v
+		var r := Vector2(x - float(d[0]), z - float(d[1])).length() - reach
+		w = maxf(w, 1.0 - smoothstep(0.6 * float(d[2]), float(d[2]), r))
+	return w
+
+
 ## still reading the library: a caller waits by letting frames pass (xanadu_open holds its shot batch), never by joining it
 func loading() -> bool:
 	return _lib_task != -1
@@ -3165,7 +3308,7 @@ func loading() -> bool:
 
 ## the plants round the eye are not standing yet: the library reading, a lattice computing, or the eye moved off the last one
 func stale() -> bool:
-	return loading() or _task != -1 or _oh_task != -1 or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
+	return loading() or _task != -1 or _oh_task != -1 or not _rift_lend.is_empty() or (lib_ok and (_centre.x == INF or _eye().distance_to(_centre) > XMOVE))
 
 
 ## no lattice while the library reads (it would place from no species and stand as the eye's: the first shot of a batch drew
@@ -3243,6 +3386,19 @@ func _in_house(x: float, z: float, pad: float) -> bool:
 ## where the grove noise is up): meadow with copses, a little dream-like, never a carpet
 const HILL_UP := Vector2(0.48, 0.20)     # `up` where the hills' vale is gone, and where it is whole
 const HILL_VALE := 0.85
+const STEPPE_MM := Vector2(540.0, 300.0)   # rain (mm): the steppe begins under .x and is full by .y (zones; Koppen BS)
+var steppe_on := OS.get_environment("KRATOR_XA_STEPPE") != "0"   # the steppe (zones); KRATOR_XA_STEPPE=0 or a test turns it off
+const STEPPE_THIN := 0.88                  # the share of the vale's, the forest's and the dry pass's trees the full steppe takes
+## the dry pass's and the vale's hot-country plants (succulents, palms, the olive and the strawberry tree): not on the cool steppe
+const HOT_DRY := ["opuntia", "pitaya", "ponytail", "adenium", "barrelfrill", "silverfan", "whorlolive", "arbutus", "emberpalm",
+	"travelers", "cacao"]
+## the vale's garden-country ornamentals (the violet wisteria, the haze blossom, the dream crowns of the Erewhon export):
+## a lowland orchard's trees, not the steppe's, cool or warm (the Gatehouse's purple and orange crowns, 2026-12-22)
+const VALE_ORNAMENT := ["wisteria", "hazeblossom", "anemonestalk", "breakercrown", "braidcloud", "lanterntree", "topiary",
+	"hivelily", "cloudfrill", "silkparasol", "peacockfan", "chrysanthemum", "prismgum", "chromaoak", "amethystgiant", "pagodabell",
+	"royalmusa"]
+## a cool-steppe town's garden trees (_tree_species, the town's ring)
+const COOL_GARDEN := ["ginkgo", "frostwillow", "flamecypress", "cloudpine", "agatepine"]
 const HILL_WOOD := 0.75
 
 
@@ -3276,6 +3432,20 @@ func zones(x: float, z: float, y: float) -> Dictionary:
 	var hill := _sm(HILL_UP.x, HILL_UP.y, up_v) * (1.0 - float(Z["crag"])) * (1.0 - float(Z["dry"])) * (1.0 - 0.85 * arid) * (1.0 - alpine)
 	Z["vale"] = maxf(float(Z["vale"]), HILL_VALE * hill)
 	Z["forest"] = maxf(float(Z["forest"]), HILL_WOOD * hill * smoothstep(0.35, 0.8, float(Z["grove"])))
+	# THE STEPPE (2026-12-21, the SE expansion's RTX shots: the wall and the Gate, 4-11 C and 80-400 mm, drew as hill woodland
+	# with succulents): ev_flora's zones were written for Erewhon's shore (700 mm and more), so dry lowland reads as the vale
+	# (moist 0 is its open meadow with trees) and its dry pass is the dry uplands' by height, not by rain. By rain alone, at
+	# any warmth: under STEPPE_MM the vale, the forest and the dry pass thin (to 1 - STEPPE_THIN); the shore and the creeks'
+	# strips stay (a desert's trees are by its water). Where it is cool too (cold_steppe), the dry pass's hot-desert plants
+	# give way (_tree_species HOT_DRY) and the floor's halophyte coral does not grow
+	var steppe := _sm(STEPPE_MM.x, STEPPE_MM.y, rain) if (clim_valid and steppe_on) else 0.0
+	if steppe > 0.0:
+		var thin := 1.0 - STEPPE_THIN * steppe
+		Z["vale"] = float(Z["vale"]) * thin
+		Z["forest"] = float(Z["forest"]) * thin
+		Z["dry"] = float(Z["dry"]) * (1.0 - 0.65 * steppe)
+	Z["steppe"] = steppe
+	Z["cold_steppe"] = steppe * _sm(18.0, 13.0, temp)   # Koppen BSk under 18 C (BSh over it)
 	Z["rain"] = rain
 	Z["temp"] = temp
 	Z["subalpine"] = clampf(subalpine, 0.0, 1.0)
@@ -3385,6 +3555,116 @@ func _gh_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Dictionar
 	if sp == "?" or sp == "":
 		return sp
 	return sp if by_species.has(sp) else "?"
+
+
+## THE WEST EXPANSION (xanadu/xa_west.gd; openworld/xanadu-sphere/PLAN-WEST-EXPANSION.md): nothing grows on its ice or its lava;
+## in the Rift the open country grows the Rift's own plants (rift/rf_alien_flora.gd, as the stations' builder made and dressed
+## them, lent by xanadu_open.gd), none of the old world's: the hot floor's guild at 19 C mean and over, the sky-islands'
+## in the cool, the frost barrels over the trees. The rim keeps the climate's plants, a share of them the Rift's near its
+## brink. "?" leaves the point to the climate: every region but these, and the whole world without the expansion
+const RIFT_FLOOR := ["lacecap_pagoda", "abyssal_frill_column", "maw_trumpet_colony", "reef_chimney_coral"]
+const RIFT_CLOUD := ["cloud_beard_lantern", "mantle_hood_palm", "glass_comb_frill", "horst_table_pine"]
+const RIFT_MAX_SLOPE := 0.42
+var rift_stats := {}                 # what was lent: {protos, species}
+var _rift_lend := {}                 # waiting to join between lattices
+var _west_state := -1                # -1 not asked, 0 no expansion, 1 on
+
+
+func _west_on() -> bool:
+	if _west_state < 0:
+		_west_state = 1 if region != null and region.get("idx") is Dictionary and (region.get("idx") as Dictionary).has("west_expansion") \
+			and OS.get_environment("KRATOR_XA_SKIP").split(",", false).has("west") == false and XaWest.load_mask(region.get("idx")) else 0
+	return _west_state == 1
+
+
+func _west_barren(x: float, z: float) -> bool:
+	if not _west_on():
+		return false
+	var sp: Vector2 = region.call("scene_to_sphere", x, z)
+	return XaWest.barren(sp.x, sp.y)
+
+
+## the Rift's share of the open country at a scene point: 1 in it, a third on its rim, 0 elsewhere; its edge wavers
+func _rift_w(x: float, z: float) -> float:
+	var sp: Vector2 = region.call("scene_to_sphere", x, z)
+	var jx := (Smp.vnoise2(x / 90.0, z / 90.0, 4513) - 0.5) * 400.0
+	var jz := (Smp.vnoise2(x / 90.0, z / 90.0, 4517) - 0.5) * 400.0
+	match XaWest.code_at(sp.x + jx, sp.y + jz):
+		XaWest.RIFT:
+			return 1.0
+		XaWest.RIM:
+			return 0.34
+	return 0.0
+
+
+func _west_tree(x: float, z: float, u: float, u2: float, Z: Dictionary) -> String:
+	if not _west_on():
+		return "?"
+	if _west_barren(x, z):
+		return ""
+	if rift_stats.is_empty():
+		return "?"
+	var w := _rift_w(x, z)
+	var hw := KRand.cell(SEED + 1321, int(floor(x / 3.0)), int(floor(z / 3.0)))
+	if w <= 0.0 or KRand.unit(hw) >= w:
+		return "?"
+	if float(Z["sl"]) > RIFT_MAX_SLOPE:
+		return ""
+	var temp := float(Z.get("temp", 15.0))
+	var grove := smoothstep(0.30, 0.72, Smp.vnoise2(x / 120.0, z / 120.0, 1327))
+	var p := lerpf(0.04, 0.30, grove) * smoothstep(3.0, 8.0, temp) * lerpf(0.45, 1.0, smoothstep(350.0, 900.0, float(Z.get("rain", 800.0))))
+	if u > p:
+		return ""
+	var hot := temp + (KRand.unit(KRand.mix32(hw + 3)) - 0.5) * 2.0 > 19.0
+	var pool: Array = RIFT_FLOOR if hot else RIFT_CLOUD
+	# a stand is mostly of one kind (a 160 m field), the rest mixed in
+	var k := Smp.vnoise2(x / 160.0, z / 160.0, 1361) if u2 < 0.65 else KRand.unit(KRand.mix32(hw + 2))
+	var sp := str(pool[clampi(int(k * 4.0), 0, 3)])
+	return sp if by_species.has(sp) else ""
+
+
+func _west_cluster(x: float, z: float, u: float, u2: float, Z: Dictionary) -> String:
+	if not _west_on():
+		return "?"
+	if _west_barren(x, z):
+		return ""
+	if rift_stats.is_empty():
+		return "?"
+	var w := _rift_w(x, z)
+	var hc := KRand.cell(SEED + 1323, int(floor(x / 2.0)), int(floor(z / 2.0)))
+	if w <= 0.0 or KRand.unit(hc) >= w:
+		return "?"
+	if float(Z["sl"]) > 0.6:
+		return ""
+	var temp := float(Z.get("temp", 15.0))
+	var patch := smoothstep(0.34, 0.70, Smp.vnoise2(x / 38.0, z / 38.0, 1367))
+	if u > lerpf(0.05, 0.30, patch) * smoothstep(-6.0, 4.0, temp):
+		return ""
+	var sp := "rf_crown_barrel"
+	if temp > 19.0:
+		sp = "rf_blade_pear" if float(Z.get("rain", 800.0)) < 550.0 else ("rf_thornwhip_aroid" if u2 < 0.5 else "rf_slime_spore_mat")
+	elif temp > 7.0:
+		sp = "rf_cloud_mist_fern" if u2 < 0.7 else "rf_crown_barrel"
+	return sp if by_species.has(sp) else ""
+
+
+## the Rift's built and dressed library {protos, by_species} joins the placer, between lattices (_process_parts)
+func lend_rift(lib: Dictionary) -> int:
+	if lib.is_empty() or not _west_on():
+		return 0
+	_rift_lend = lib
+	return (lib["protos"] as Dictionary).size()
+
+
+func _merge_rift() -> void:
+	var P: Dictionary = _rift_lend["protos"]
+	var B: Dictionary = _rift_lend["by_species"]
+	protos.merge(P, false)
+	by_species.merge(B, false)
+	rift_stats = {"protos": P.size(), "species": B.size()}
+	_rift_lend = {}
+	_centre = Vector2(INF, INF)
+	print("xa_flora: the Rift's own flora lent by its stations: %d prototypes, %d species" % [rift_stats["protos"], rift_stats["species"]])
 
 
 ## OIDONG VALLEY AND THE HIGH RIFT (xa_oh.gd): inside their dithered weight, their nearest station's trees (none on the treeless
@@ -3501,6 +3781,9 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	var sl: float = Z["sl"]
 	if sl > 0.75 or float(Z["wet"]) > 0.985:
 		return ""
+	var wt := _west_tree(x, z, u, u2, Z)
+	if wt != "?":
+		return wt
 	var gt := _gh_tree(x, z, y, u, u2, Z)
 	if gt != "?":
 		return gt
@@ -3517,6 +3800,10 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			var kinds: Array = ["orchard", "shade", "tree"]
 			var gmap: Dictionary = GARDEN_TREES if has_ori else XPLANT
 			var list: Array = gmap[kinds[int(KRand.unit(KRand.mix32(h + 1)) * 3.0) % 3]]
+			# a town on the cool steppe (the Gatehouse) plants the hardy trees, not the lowland orchard's violet, amber and
+			# parasol crowns (2026-12-22)
+			if float(Z.get("cold_steppe", 0.0)) > 0.3:
+				list = COOL_GARDEN
 			var sp := str(list[int(u2 * list.size()) % list.size()])
 			if by_species.has(sp):
 				return sp
@@ -3549,6 +3836,15 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 			return "frostlantern" if u2 < lerpf(0.54, 0.82, alpine) else "windbonsai"
 
 	var base := super._tree_species(x, z, y, u, u2)
+	# the cool steppe (zones): no hot-country plant; a share of them stands as the dry conifer, the rest is open ground
+	var cold_st := float(Z.get("cold_steppe", 0.0))
+	# THE TREELINE (2026-12-21): the alpine weight (zones, by the climate's temperature) adds the alpine plants above and here
+	# takes the country's own trees away (ev_flora's passes know only the drawn height, which the lens keeps under its treeline:
+	# jadecrest's polje at -7 C, treeless by its station, drew palms by its tarn); the belts and krummholz above stand
+	if base != "" and alpine > 0.35 and KRand.unit(KRand.cell(SEED + 931, int(floor(x / 4.0)), int(floor(z / 4.0)))) < smoothstep(0.35, 0.75, alpine):
+		return ""
+	if base != "" and ((cold_st > 0.3 and HOT_DRY.has(base)) or (float(Z.get("steppe", 0.0)) > 0.3 and VALE_ORNAMENT.has(base))):
+		return "agatepine" if (has_st and u2 < 0.25 * cold_st) else ""
 	# the stations' kin of the country's species: the floor's tall cousins, the cloud forest's (in the fog belt and the wettest
 	# cool air: Cfb, ~1,300 mm), the cloud cherry among them
 	if has_st and base != "":
@@ -3596,6 +3892,7 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 
 	var ho := KRand.cell(SEED + 909, int(floor(x / 6.0)), int(floor(z / 6.0)))
 	var up_p := KRand.unit(KRand.mix32(ho + 1))
+	var steppe_w := float(Z.get("steppe", 0.0))
 
 	# 3. Wind-sheared crag & cold subalpine treeline enrichment (frostlantern only in cold subalpine/alpine air)
 	if has_ext and (crag > 0.44 or subalpine > 0.36):
@@ -3605,13 +3902,21 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 	if crag > 0.55:
 		return base
 
-	# 4. Hot arid / dry rain-shadow enrichment
-	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.38):
+	# 4. Hot arid / dry rain-shadow enrichment (not on the cool steppe: these are hot-country plants)
+	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.38) and cold_st < 0.3:
 		if KRand.unit(ho) < 0.28:
 			if by_species.has("pompomspire") and up_p >= 0.78:
 				return "pompomspire"
+			# the steppe (by rain, warm or cool) takes the saline chalice only: the amber chrysanthemum tree and the blue
+			# peacock fan are the vale's ornamentals (the Gatehouse's 2026-12-22 shots)
+			if steppe_w > 0.3:
+				return "salinechalice"
 			return "salinechalice" if up_p < 0.58 else ("chrysanthemum" if up_p < 0.86 else "peacockfan")
 
+	# the Oriental pass's ornamentals (the parasol, the peacock fan, the chrysanthemum, the prism gum, the chroma oak, the
+	# amethyst giant) are the vale's and the gardens': not on the steppe
+	if steppe_w > 0.3:
+		return base
 	var ori_drift := smoothstep(0.30, 0.72, Smp.vnoise2(x / 185.0, z / 185.0, 93))
 	var share := (0.09 + 0.14 * ori_drift) * (0.65 + 0.55 * float(Z["grove"]))
 	if KRand.unit(ho) > share:
@@ -3681,6 +3986,9 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 	var sl := float(Z["sl"])
 	if sl > 0.8 or float(Z["wet"]) > 0.985:
 		return base
+	var wc := _west_cluster(x, z, u, u2, Z)
+	if wc != "?":
+		return wc
 	var gc := _gh_cluster(x, z, y, u, u2, Z)
 	if gc != "?":
 		return gc
@@ -3707,7 +4015,11 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 			return "xa_frostcushion" if u2 < 0.78 else "xa_jewelbells"
 		if base == "xa_garrigue" and u2 < 0.52:
 			return "xa_frostcushion"
-	if has_ext and (arid > 0.32 or float(Z["dry"]) > 0.45):
+	var cold_st := float(Z.get("cold_steppe", 0.0))
+	# the cool steppe's floor: cushions and the garrigue's tufts where the floor is bare (zones)
+	if has_ext and cold_st > 0.4 and base == "" and sl < 0.6 and u < 0.10 * cold_st:
+		return "xa_frostcushion" if u2 < 0.45 else "xa_garrigue"
+	if has_ext and (arid > 0.32 or (float(Z["dry"]) > 0.45 and cold_st < 0.3)):
 		var p_sc := (0.12 + 0.20 * smoothstep(0.32, 0.76, Smp.vnoise2(x / 46.0, z / 46.0, 367))) * maxf(arid, float(Z["dry"]) * 0.8)
 		if base == "" and u < p_sc and sl < 0.52:
 			return "xa_saltcoral"
@@ -4138,9 +4450,35 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				gh_tally[sp] = int(gh_tally.get(sp, 0)) + 1
 			elif XaOH.OhFlora.UNDERSTORY_SPECIES.has(sp):
 				oh_tally[sp] = int(oh_tally.get(sp, 0)) + 1
-			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, TAU * KRand.unit(KRand.mix32(h + 7)), sc_c)
+			var yaw_c := TAU * KRand.unit(KRand.mix32(h + 7))
+			_xform(out[pkey], x, _cluster_y(sp, x, z, y), z, yaw_c, sc_c)
+			if not sp in FLAT_UG and sp != XaOH.LOTUS:
+				_lay_on_slope(out[pkey], _grade(x, z), yaw_c, sc_c)
 			n["clusters"] += 1
 	return {"centre": centre, "pools": out, "n": n, "stages": stg_n, "opal": opal_tally, "gh": gh_tally, "oh": oh_tally, "excl_bins": excl_bins}
+
+
+## THE GROUND CLUSTERS FOLLOW THE SLOPE (2026-12-22): a moss bed or a fern's mat is up to 7 m across and was laid level, a
+## sheet standing out of the hillside. Each cluster is sheared by the ground's grade under it: what lies flat lies on the
+## slope, stems still stand upright. The pads on the water stay level; a boulder is not bent
+const FLAT_UG := ["xa_boulder", "xa_lotus", "oppad"]
+const GRADE_E := 1.5             # the grade is read over this many metres either side
+const GRADE_MAX := 1.2           # past this (50 degrees) a cluster leans no further
+
+
+func _grade(x: float, z: float) -> Vector2:
+	var gx := float(ground.call("height_at", x + GRADE_E, z)) - float(ground.call("height_at", x - GRADE_E, z))
+	var gz := float(ground.call("height_at", x, z + GRADE_E)) - float(ground.call("height_at", x, z - GRADE_E))
+	return (Vector2(gx, gz) / (2.0 * GRADE_E)).limit_length(GRADE_MAX)
+
+
+## the last transform _xform appended (yaw, scale s), its height row given the grade g (rise per metre along x and z)
+static func _lay_on_slope(arr: PackedFloat32Array, g: Vector2, yaw: float, s: float) -> void:
+	var k := arr.size() - 12
+	var c := cos(yaw) * s
+	var sn := sin(yaw) * s
+	arr[k + 4] = g.x * c - g.y * sn
+	arr[k + 6] = g.x * sn + g.y * c
 
 
 ## OUT OF THE RIVERS (2026-12-15): the lattices keep out of lakes and the baked wet field's wettest cells, but the drawn rivers
@@ -4199,6 +4537,7 @@ func _compute(centre: Vector2) -> Dictionary:
 			var sy_inst := absf(buf[k * 12 + 5])
 			var sxz_inst := sqrt(buf[k * 12 + 0] * buf[k * 12 + 0] + buf[k * 12 + 2] * buf[k * 12 + 2])
 			var reach := H * maxf(0.15, maxf(sy_inst, sxz_inst)) * 1.65 + 2.5
+			var low := 2.0 + (absf(buf[k * 12 + 4]) + absf(buf[k * 12 + 6])) * 5.0   # a cluster on a slope reaches down it
 			var tkey := pkey
 			var draw := pkey
 			var quad := (1 if x >= centre.x else 0) + (2 if z >= centre.y else 0)
@@ -4219,7 +4558,7 @@ func _compute(centre: Vector2) -> Dictionary:
 				T[tkey] = [draw, [], AABB(Vector3(x, y, z), Vector3.ZERO)]
 			var e: Array = T[tkey]
 			(e[1] as Array).append([buf, k])
-			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - 2.0, z - reach), Vector3(2.0 * reach, reach + 2.0, 2.0 * reach)))
+			e[2] = (e[2] as AABB).merge(AABB(Vector3(x - reach, y - low, z - reach), Vector3(2.0 * reach, reach + 2.0 * low, 2.0 * reach)))
 	# each tile's buffer filled once from its [src_buf, index] pairs
 	for tkey: String in T.keys():
 		var e: Array = T[tkey]
@@ -4328,6 +4667,8 @@ func _process_parts() -> void:
 		return
 	if _oh_task != -1 and WorkerThreadPool.is_task_completed(_oh_task):
 		_merge_oh()
+	if not _rift_lend.is_empty() and lib_ok:
+		_merge_rift()
 	if cam == null or region == null or not lib_ok:
 		return
 	var c := _eye()

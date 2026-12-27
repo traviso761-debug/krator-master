@@ -155,6 +155,8 @@ func _ready() -> void:
 	sky_node.name = "KratorSky"
 	sky_node.site_px = _origin_px
 	add_child(sky_node)
+	if not OS.get_cmdline_user_args().has("--no-season"):
+		preload("res://krator/kseason_driver.gd").attach(self, sky_node)
 	sky_node.set_process(false)   # driven deterministically in _update_sun_and_ambience
 	env_res = sky_node.env
 	sun = sky_node.sun
@@ -251,6 +253,24 @@ func _wire_ui() -> void:
 	)
 
 
+# the audio host's place, region and music biome (krator/audio/kaudio_host.gd) from the case's folder
+# (res://data/world-<key>/index.json). A case with no soundscape under its key is the open country (wind and rain); a
+# case whose key names none of these plays no ambient piece. [a word in the key, the biome music.json's pieces carry]
+const AUDIO_MUSIC_BIOMES := [["jungle", "hyperjungle"], ["savann", "savannah"], ["highland", "highlands"], ["highrift", "highlands"]]
+
+
+func _audio_place() -> void:
+	if W == null or W.audio == null:
+		return
+	var key := case_index.get_base_dir().get_file().trim_prefix("world-")
+	W.audio.call("set_place", key)
+	W.audio.set("region", key)
+	for row: Array in AUDIO_MUSIC_BIOMES:
+		if key.contains(str(row[0])):
+			W.audio.set("music_biomes", str(row[1]))
+			break
+
+
 func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	case_index = index_path
 	if W != null:
@@ -275,9 +295,12 @@ func _load_case(index_path: String, use_cmdline_at: bool) -> void:
 	W = KratorWorldWalk.make(case_index, _collide)
 	KratorLook.apply_stream(look, W.stream)
 	KratorLook.apply_camera(look, W.cam)
+	if ui != null:
+		ui.bind_graphics(look, env_res, W.cam)  # the Graphics (F10) panel changes this scene live
 	W.stream.flora_enabled = _flora_vis
 	W.interactive = true
 	add_child(W)
+	_audio_place()
 	# the plan's hazards (region space, in season) as a live KHazardSet the walker stands among
 	_hazard_frame = Node3D.new()
 	_hazard_frame.name = "HazardFrame"

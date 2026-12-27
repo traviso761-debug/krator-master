@@ -8,6 +8,7 @@ extends RefCounted
 ##   - Keeps `XaFlora` / `MeadowSward` off all lots, streets, wall bands, agricultural fields, and cove water;
 ##   - Builds on a serialized `WorkerThreadPool` task within `mount_r` (`6,500 m`), drops cleanly past `drop_r` (`11,500 m`).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaLightwallTown := preload("res://xanadu/xa_lightwall_town.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 
@@ -256,7 +257,7 @@ func update(cam_global: Vector3) -> void:
 	var d := _centre_global().distance_to(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			KWorkers.join(_task)
 			_task = -1
 			_job = {}
 		node.queue_free()
@@ -264,23 +265,23 @@ func update(cam_global: Vector3) -> void:
 		town = null
 		stats["dropped"] = int(stats["dropped"]) + 1
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not auto or _failed or node != null:
 		return
 	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "lightwall kit pack")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "lightwall kit pack"), "lightwall kit pack")
 		return
 	if d < mount_r:
 		var nd := Node3D.new()
 		nd.name = "LaitwalTown"
 		nd.transform = xf
 		_job = {"node": nd, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_build_worker.bind(_job), false, "lightwall town")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "lightwall town"), "lightwall town")
 
 
 func _make_city() -> KratorMultikitCity:
@@ -295,7 +296,7 @@ func mount_now() -> void:
 	if holder == null or laid.is_empty():
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if node != null:

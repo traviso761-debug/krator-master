@@ -342,7 +342,7 @@ func normal_at(x: float, z: float, t: float, cam_dist: float, mpp: float) -> Pac
 		sx += g[0]
 		sz += g[1]
 	var l := sqrt(sx * sx + 1.0 + sz * sz)
-	return PackedFloat64Array([-sx / l, 1.0 / l, -sz / l])
+	return _rained(PackedFloat64Array([-sx / l, 1.0 / l, -sz / l]), x, z, t)
 
 
 # the bed as a texture (the bytes as they are: RGBA8, sampled linearly, clamped), or null
@@ -822,7 +822,7 @@ func flow_normal(x: float, z: float, vx: float, vz: float, slope: float, t: floa
 	var sx := (g0[0] * w0 + g1[0] * (1.0 - w0)) * k
 	var sz := (g0[1] * w0 + g1[1] * (1.0 - w0)) * k
 	var l := sqrt(sx * sx + 1.0 + sz * sz)
-	return PackedFloat64Array([-sx / l, 1.0 / l, -sz / l])
+	return _rained(PackedFloat64Array([-sx / l, 1.0 / l, -sz / l]), x, z, t)
 
 
 func flow_foam(slope: float, bank: float) -> float:
@@ -1057,6 +1057,50 @@ static func rain_normal(n: PackedFloat64Array, g: PackedFloat64Array) -> PackedF
 	return PackedFloat64Array([a / l, 1.0 / l, b / l])
 
 
+# R9 wired (docs/FEATURE-GAP-2026-12-21.md, "ripples": rain_ripple had no caller). Every surface's normal (normal_at,
+# flow_normal, still_normal) now ends in _rained, which asks rain_now() and, only when it rains, bends the normal by
+# rain_ripple's rings: no scene sets anything. The rain is the weather's (krator/atmos.gd's `rain`, the number it writes
+# to the global atm_rain each frame): this surface's own `atmos` where it was given one, else the Atmos autoload.
+# The drawn water's twin is shaders/lib/water_rain.gdshaderinc (wk_rain_n, on the same global).
+static var rain_override := -1.0     # >= 0: the rain, whatever the weather says (a test, a shot)
+static var rain_calls := 0           # how often the rings were asked for (the tests' count)
+static var _atm_auto: Object = null
+
+
+func rain_now() -> float:
+	if rain_override >= 0.0:
+		return rain_override
+	var src: Object = atmos
+	if src == null:
+		if _atm_auto == null or not is_instance_valid(_atm_auto):
+			_atm_auto = null
+			if OS.get_thread_caller_id() != OS.get_main_thread_id():
+				return 0.0   # the tree is the main thread's to read
+			var ml := Engine.get_main_loop()
+			if ml is SceneTree and (ml as SceneTree).root != null:
+				_atm_auto = (ml as SceneTree).root.get_node_or_null("Atmos")
+		src = _atm_auto
+	if src == null:
+		return 0.0
+	var r: Variant = src.get("rain")
+	return clampf(float(r), 0.0, 1.0) if (r is float or r is int) else 0.0
+
+
+# the rings' slope at (x, z) now: rain_ripple at the weather's rain; [0, 0], and rain_ripple not called, when it is dry
+func rain_rings(x: float, z: float, t: float) -> PackedFloat64Array:
+	var rain := rain_now()
+	if rain <= 0.0:
+		return PackedFloat64Array([0.0, 0.0])
+	rain_calls += 1
+	return rain_ripple(x, z, t, rain)
+
+
+func _rained(n: PackedFloat64Array, x: float, z: float, t: float) -> PackedFloat64Array:
+	if rain_now() <= 0.0:
+		return n
+	return rain_normal(n, rain_rings(x, z, t))
+
+
 # R9: the hollows a rain fills (a WATER.hollows record: {x0, z0, cell, nx, nz, fill, soft, data: PackedByteArray}), as the GPU filters them
 static func hollow_at(M: Dictionary, x: float, z: float) -> float:
 	var nx: int = int(M["nx"])
@@ -1111,7 +1155,7 @@ func still_normal(x: float, z: float, t: float) -> PackedFloat64Array:
 			sx += c * dx / rr
 			sz += c * dz / rr
 	var l := sqrt(sx * sx + 1.0 + sz * sz)
-	return PackedFloat64Array([-sx / l, 1.0 / l, -sz / l])
+	return _rained(PackedFloat64Array([-sx / l, 1.0 / l, -sz / l]), x, z, t)
 
 
 # a still pool's gradient (S.gradientT): 0 at the middle, 1 at the rim, (distance / radius)^power clamped; 0 without one

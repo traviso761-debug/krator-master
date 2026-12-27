@@ -543,8 +543,8 @@ function placeLandmark(id, key, x, z, ry, kind, quarter, why, opts) {
   const strandWay = ways.find(w => w.tag === 'the Strand Avenue');
   const zQ1 = shoreZ(-56), zQ2 = shoreZ(12), zQ3 = shoreZ(84), zGh = shoreZ(132);
   placeLandmark('pher:quay:cargo', 'xa_harbour_quay', -56, zQ1 - 2, 0, 'civic', 'harbour', 'the Cargo Quay (cross-lake run to Erehwon)', { water: true, y: 1.3 });
-  placeLandmark('pher:quay:launches', 'xa_quay', 12, zQ2 - 2, 0, 'civic', 'harbour', 'the Market-Round Launches\' Landing', { water: true, y: 1.3, v: 0 });
-  placeLandmark('pher:quay:pilgrims', 'xa_quay', 84, zQ3 - 2, 0, 'civic', 'harbour', 'the Pilgrim Launches\' Berth (to Gret-Ail)', { water: true, y: 1.3, v: 1 });
+  placeLandmark('pher:quay:launches', 'xa_quay', 12, zQ2 - 2, 0, 'civic', 'harbour', 'the Market-Round Launches\' Landing', { water: true, y: 0, v: 0 });
+  placeLandmark('pher:quay:pilgrims', 'xa_quay', 84, zQ3 - 2, 0, 'civic', 'harbour', 'the Pilgrim Launches\' Berth (to Gret-Ail)', { water: true, y: 0, v: 1 });
   placeLandmark('pher:ghat:main', 'xa_ghat', 132, zGh - 3, 0, 'civic', 'harbour', 'the Landing Ghat beside the dugout beach', { water: true, y: 1.2 });
 
   /* Fish-drying racks behind the gravel dugout beach (seaward of the Strand Avenue) */
@@ -581,8 +581,8 @@ function placeLandmark(id, key, x, z, ry, kind, quarter, why, opts) {
   placeLandmark('pher:civic:pilgrims_house', 'xa_temple_ortakoy', 266, zPH - 18, 0.04, 'civic', 'pilgrims', 'the Pilgrims\' House of the Azure Dream, facing Gret-Ail from its sea-quay', { pad: 2.6, maxCut: 3.4 });
   placeLandmark('pher:civic:bath', 'xa_bath', 188, -96, 0, 'civic', 'pilgrims', 'the Public Bath of Lower Pher', { pad: 2.5 });
   const zWS = shoreZ(344);
-  placeLandmark('pher:civic:water_stair', 'xa_quay', 344, zWS - 2, -0.08, 'civic', 'pilgrims', 'the Heir\'s Water-Stair (royal court landing)', { water: true, y: 1.35, v: 2 });
-  placeLandmark('pher:civic:heir_barge', 'xa_barge', 346, zWS + 18, Math.PI * 0.48, 'civic', 'pilgrims', 'the Royal Court Barge moored off the Water-Stair', { water: true, y: 0.05 });
+  placeLandmark('pher:civic:water_stair', 'xa_quay', 344, zWS - 2, -0.08, 'civic', 'pilgrims', 'the Heir\'s Water-Stair (royal court landing)', { water: true, y: 0, v: 2 });
+  placeLandmark('pher:civic:heir_barge', 'xa_barge', 346, zWS + 26, Math.PI * 0.48, 'civic', 'pilgrims', 'the Royal Court Barge moored off the Water-Stair', { water: true, y: 0.05 });
 }
 
 /* B. Lower Main Square — North-Shore Fair Ground, Bazaar Rows, Warehouses, Cacao Houses, Generator, Granaries, & Caravanserai */
@@ -1109,8 +1109,9 @@ const boats = { moored: [], out: [], routes: [] };
     boats.moored.push({ id: `barge:cargo:${i}`, kit: 'xanadu', key: 'xa_lake_barge', v: i % 2, x: r3(bx), z: r3(bz), y: 0.0, ry: r3(Math.PI * 0.5) });
   }
   /* Moored launches at Market-Round Landing (+12) and Pilgrim Berth (+84) */
-  for (const [lx, id, v] of [[0, 'launch:round:0', 0], [14, 'launch:round:1', 1], [26, 'launch:round:2', 0], [76, 'launch:pilgrim:0', 1], [92, 'launch:cross:0', 0]]) {
-    boats.moored.push({ id, kit: 'xanadu', key: 'xa_launch', v, x: r3(lx), z: r3(shoreZ(lx) + 12), y: 0.0, ry: r3(Math.PI * 0.5) });
+  /* (dx, dz: clear of the quay's own three boats, at the berth godot/xanadu/xa_shore.gd slides it to) */
+  for (const [lx, id, v, dx, dz] of [[0, 'launch:round:0', 0, -10, 0], [14, 'launch:round:1', 1, 0, 0.9], [26, 'launch:round:2', 0, 0, 0], [76, 'launch:pilgrim:0', 1, 0, 0], [92, 'launch:cross:0', 0, 0, 0]]) {
+    boats.moored.push({ id, kit: 'xanadu', key: 'xa_launch', v, x: r3(lx + dx), z: r3(shoreZ(lx) + 12 + dz), y: 0.0, ry: r3(Math.PI * 0.5) });
   }
   /* Beached fishing dugouts along gravel beach east of Ghat (+148..+245) */
   for (let i = 0; i < 24; i++) {

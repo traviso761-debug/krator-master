@@ -125,7 +125,7 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 | `core/camp/` | `KCAMP` (`PLAN.md`, owner's answers 2026-10-26; `README.md`): built so far the census and the ring/horseshoe pitch (`node core/camp/test-camp.js`) and the first camp, a Raptor band in the isle demo's east jungle (`openworld/isle-demo` 48k/88k, on the sim). Planned: the bands that move (nomad bands of 40-70 with their beasts, leaders' camps, the Beast Riders' bands and their seasonal homes, the flyers' canopy camps in trees) and the ventures (raids with balance caps, caravans as land `SIM.trade` carriers, expeditions, later armies); camp formations and pitch/strike as plain records; a world tick under the sim's levels; the record kinds go in `core/simulation/SCHEMA.md`. House names: `tools/names/izani.py` |
 | `godot/` | the Godot project (the port spike): importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
 | `gallery/` | the shareable gallery page and the script that publishes it |
-| `host/` | the LAN site server: the gallery plus the World Menagerie's pages (`host/README.md`). The Menagerie is embedded at `host/WorldMenagerie/` as a git subtree. Core never references it: `tools/check_insulation.py` |
+| `host/` | the LAN site server: the gallery (`host/README.md`). The Menagerie is its own private repository (`JAT117/WorldMenagerie`, separated 2026-12-23) with its own server; nothing of it is served here. Core never references it: `tools/check_insulation.py` |
 | `archive/` | old scratch and exported snippets. Do not build from it |
 | `painting-to-3d-world.skill` | procedural 3D world, biome, settlement, open-world & sim design skill (`5b`–`5ad`), unpacked at `.agents/skills/painting-to-3d-world/SKILL.md` (mirrored in `.claude/skills/` and `.codex/skills/`). Read before starting a new build or large expansion |
 | `.agents/skills/character-modeling/` | workflow and bug-prevention runbook for characters, procedural garments, RGB layer audits, sculpted 3D `plate_forge.py` armor & spherical helmets (`references/garments-and-armor.md`), procedural/Meshy arms, shields, tassels & Godot-native 1K PBR character kits (`references/arms-props-and-godot-native.md`), and rig/animation pitfalls (`references/pitfalls.md`; mirrored in `.claude/skills/` and `.codex/skills/`) |
@@ -137,7 +137,7 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 These files are big and generated. **Do not open or grep them:**
 `dist/`, `voth.html`, `yuni*.html`, `.syntax*.js`, `.origin.html`,
 `three.min.js`, `*.zip`, `shots/`, `archive/`, `host/site/`, `host/menagerie/`,
-`godot/data/` (the spike's exports; `.ignore` keeps it out of searches), `host/WorldMenagerie/` (the Menagerie's own source: work on it only when asked; `.ignore` keeps it out of repo-wide searches, so name the path to search it).
+`godot/data/` (the spike's exports; `.ignore` keeps it out of searches).
 Pass `--glob '!**/dist/**'` (or search a `src/` folder) when using Grep.
 
 - **Edit only in `src/` and `targets/`.** The HTML is rebuilt from them.

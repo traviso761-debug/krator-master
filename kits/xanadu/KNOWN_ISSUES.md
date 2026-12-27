@@ -236,3 +236,24 @@ rebuild: the wall and coping in pieces between the arches (u -7.6..-4.4, -1.8..1
 
 Erewhon's pack (`godot/data/erewhon/kits/xanadu.glb`) is older than this source. Its `xa_harbour_quay` was exported again on 2026-12-26 (lamp
 posts and bollards up to their heads, `src/88f-xa-harbour.js` of 2026-12-12) and put in the place of the old one; the other 141 pieces are as they were.
+
+## The low quay, `xa_quay` (2026-12-25)
+
+- **Its origin is its waterline**: the paving stands 1.18 m over it, and the three boats and the mooring posts' feet lie in it. A
+  town seats it at its water's own level: a laid plan gives its `y` as the lake's (Erehwon since 2026-12-25).
+- [x] **Fixed in every town (2026-12-26): 46 lots were seated by their deck, 0.3 to 2.4 m over their lakes, their boats in the
+  air** (Erehwon City 5, Gihon's page 1, the south isles 3, the lower lake's villages 10, Pher 3, the lake towns 20, Lightwall 2,
+  Theodiga's villages 2). `godot/xanadu/xa_shore.gd` does it at build time, on whatever ground the town is drawn on:
+  `seat_quays` slides a quay out along its own axis until its boats have water and no ground stands over its paving (up to 22 m on
+  the page grounds: the plans had many of them up the beach), `build_landings` lays stone steps from its deck to the land and a
+  footing under a block over a deep bed, `add_quay_colliders` gives its shapes. A new town calls the three, or goes through
+  `xsphere/xs_lake_town_build.gd`, which does. A quay on masonry the ground does not know of says so with `land_y` and `land_d`
+  (East Isle).
+- The lower lake villages' ten quays also faced the land; they are turned round. Check: `godot/tests/xa_quays_test.gd`; pictures of
+  any of them: `godot/tests/xa_quays_shots.tscn`.
+- [ ] **Not looked at in the open world itself**: its drawn ground (`godot/data/xanadu-drawn`, git-ignored) was not in the checkout.
+  Bay Isle's and West Isle's berths are found there for the first time: look at `quay_slides` and `quay_landings` (`unreached`) in
+  their mounts' stats.
+- The boats' inner ends lie 0.9 to 1.7 m inside the quay's own stone (`buildXaQuay`, `src/87c-xa-erewhon.js`: hulls from z 2.6,
+  the block to z 3.6). It reads as boats moored end on; moving them out is a change to the piece, which every page with the kit
+  takes.

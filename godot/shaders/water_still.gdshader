@@ -11,6 +11,7 @@ render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
 #include "res://shaders/kcolour.gdshaderinc"
 #include "res://shaders/lib/water_kinds.gdshaderinc"
+#include "res://shaders/lib/water_rain.gdshaderinc"
 #include "res://shaders/lib/water_breakup.gdshaderinc"   // the breakup (core/water ext/56): off unless bk_on
 // THE SIERRA PASS (2026-12-21; after Sierra Water by Rehan, MIT: godot/THIRD_PARTY_NOTICES.md): ssr_k the shore mirrored, glint_k
 // the sun's glitter, waves_k the lake's baked wind waves and waves_caustic_k their caustics. All 0 here: KWaterBake.sierra_material
@@ -82,6 +83,7 @@ void fragment() {
 		n4.w = mix(n4.w, 0.0092 * waves_gain * waves_gain * smoothstep(10.0, 150.0, -VERTEX.z), waves_k);
 	}
 	if (bk_on) n = wb_breakup(n, v_p);
+	n = wk_rain_n(n, v_p);   // rain rings (lib/water_rain): the normal as it came when dry
 	vec3 vn = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	if (!FRONT_FACING) vn = -vn;
 	NORMAL = vn;

@@ -68,6 +68,10 @@ static func piece(set_id: String, piece_id: String, retex := true, variant := ""
 		push_error("KThirdParty: no piece " + path_of(set_id, piece_id))
 		return null
 	var n := ps.instantiate() as Node3D
+	# A PIECE IS COPIED BY duplicate() (KDocks, the camps): of a scene's root that instances the scene's file again, and with the
+	# file let go of (a copy is all that is kept) reads it from the disk and sends its meshes to the GPU each time. Erehwon's port,
+	# 2,037 pieces: 109 s, the game at 9 frames a second (2026-12-24). A piece is its own from here: no file behind it
+	n.scene_file_path = ""
 	var S := set_of(set_id)
 	if variant != "":
 		var V: Dictionary = (S.get("variants", {}) as Dictionary).get(variant, {})

@@ -15,8 +15,8 @@ const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const FOOT_Y := 760.0
 const LIP_Y := 1400.0   # +640 m above foot terrace (strongbow.gd's own ground)
 const ARCO_BEVEL_M := 0.085
-## the lip's height in this frame: LIP_Y on the scene's own ground; a host that seats the arcology on another cliff (the Xanadu
-## sphere's Oidong scarp: xanadu/xa_strongbow_mount.gd) sets sb_lip_y to its table's height there
+## the lip's height in this frame: LIP_Y on the scene's own ground; a host that seats this stand-in on another cliff sets sb_lip_y
+## (the Xanadu sphere's mount did until 2026-12-22; it stands the full design up now, not this one: strongbow/sb_seat.gd)
 var lip_y := LIP_Y
 
 var lifts: Array = []
@@ -522,8 +522,8 @@ func build(host: Node3D) -> void:
 		"back_wall": "west", "step_sides": ["south", "north"], "side_wainscot": true, "roof_tiers": 2,
 		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "ancient_white",
 		"wall_mat": "marble_wall", "mural_mat": "temple_mural", "beam_mat": "bronze_trim",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
-		"dado_mat": "teal_tile", "carpet_mat": "crimson_carpet",
+		"soffit_mat": "temple_coffer", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"dado_mat": "temple_tile_turquoise", "carpet_mat": "crimson_carpet",
 	}, mats)
 	metrics["interiors"] += 1
 

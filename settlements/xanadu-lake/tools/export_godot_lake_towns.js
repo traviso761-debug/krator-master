@@ -67,6 +67,7 @@ function layTown(key) {
     if (p.pod) { L.terrace = p.terrace; L.tord = p.tord; L.pw = r3(p.pod.w); L.pdu = r3(p.pod.du); }
     if (p.pry != null) L.pry = r3(p.pry + Math.PI);
     if (p.water) L.water = true;
+    if (gk === 'xa_quay') L.y = 0;   /* its origin is its waterline (godot/xanadu/xa_shore.gd); the page sets its deck by it */
     if (p.ruin) L.ruin = true;
     if (p.key === 'xa_bridge' || p.key === 'xa_river_span') L.bridge = true;
     lots.push(L);

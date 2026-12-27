@@ -100,6 +100,7 @@ func _build_rock() -> void:
 func _load_glb(file: String) -> Node:
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(ProjectSettings.globalize_path(DATA + file), st) != OK:
 		push_warning("lt_hold: cannot read %s" % file)
 		return null

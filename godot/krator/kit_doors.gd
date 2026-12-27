@@ -36,22 +36,69 @@ static var _mat_cache: Dictionary = {}
 static func _ensure_meshes() -> void:
 	if _unit_box != null:
 		return
-	_unit_box = BoxMesh.new()
-	_unit_box.size = Vector3.ONE
 	_pane_mesh = BoxMesh.new()
 	_pane_mesh.size = Vector3(0.68, 0.40, 1.18)
 	_plate_mesh = BoxMesh.new()
 	_plate_mesh.size = Vector3(0.88, 0.045, 1.24)
 	_handle_mesh = BoxMesh.new()
 	_handle_mesh.size = Vector3(0.06, 0.16, 1.55)
+	# last: it says the others are there (a town's worker may make them: warm)
+	var ub := BoxMesh.new()
+	ub.size = Vector3.ONE
+	_unit_box = ub
+
+
+## the materials a rig's doors will want, their wood and brass read ahead on the town's worker: the first doors made in the
+## open world held the frame 0.18 s for them
+static func warm(rig: Dictionary) -> void:
+	_ensure_meshes()
+	for me: Mesh in [_unit_box, _pane_mesh, _plate_mesh, _handle_mesh]:
+		me.get_rid()
+	var seen := {}
+	for e_v: Variant in (rig.get("doors", []) as Array):
+		var e: Dictionary = e_v
+		var kit := str(e.get("kit_id", ""))
+		var style := str((e["rec"] as Dictionary).get("style", ""))
+		if seen.has(kit + "|" + style):
+			continue
+		seen[kit + "|" + style] = true
+		_door_leaf_material(kit, style).get_rid()
+		_hardware_material(kit).get_rid()
+	if not seen.is_empty():
+		KDoor.glass_material("clear").get_rid()
+
+
+static var _mx := Mutex.new()      # the caches': a town's worker warms them while the main thread makes another town's doors
+
+
+static func _cached(cache: Dictionary, k: String) -> Variant:
+	_mx.lock()
+	var v: Variant = cache.get(k)
+	_mx.unlock()
+	return v
+
+
+## kept under k, or the one another thread kept there first
+static func _keep(cache: Dictionary, k: String, v: Variant) -> Variant:
+	_mx.lock()
+	if cache.get(k) != null:
+		v = cache[k]
+	else:
+		cache[k] = v
+	_mx.unlock()
+	return v
 
 
 static var _tex_cache: Dictionary = {}
 
 static func _load_pack_tex(fam: String, kind: String) -> Texture2D:
 	var ck := fam + "|" + kind
-	if _tex_cache.has(ck):
-		return _tex_cache[ck] as Texture2D
+	_mx.lock()
+	var had := _tex_cache.has(ck)
+	var got := _tex_cache.get(ck) as Texture2D
+	_mx.unlock()
+	if had:
+		return got
 	var ext_kind := "rough" if kind == "roughness" else kind
 	var p := ProjectSettings.globalize_path("res://").path_join("../settlements/iziz/tex/%s.%s.webp" % [fam, ext_kind])
 	var t: Texture2D = null
@@ -60,7 +107,9 @@ static func _load_pack_tex(fam: String, kind: String) -> Texture2D:
 		if img != null and not img.is_empty():
 			img.generate_mipmaps()
 			t = ImageTexture.create_from_image(img)
+	_mx.lock()
 	_tex_cache[ck] = t
+	_mx.unlock()
 	return t
 
 
@@ -89,8 +138,9 @@ static func _apply_lib_pbr(m: StandardMaterial3D, lib_id: String, uv_scale := Ve
 
 static func _door_leaf_material(kit_id: String, style_str: String) -> StandardMaterial3D:
 	var mkey := "%s|%s" % [kit_id, style_str]
-	if _mat_cache.has(mkey):
-		return _mat_cache[mkey] as StandardMaterial3D
+	var got: Variant = _cached(_mat_cache, mkey)
+	if got != null:
+		return got as StandardMaterial3D
 	var m := StandardMaterial3D.new()
 	m.resource_name = "kdoor_leaf:" + kit_id
 	if MODERN_LUMEN_KITS.has(kit_id):
@@ -118,14 +168,14 @@ static func _door_leaf_material(kit_id: String, style_str: String) -> StandardMa
 		m.metallic = 0.02
 		m.roughness = 0.82
 		_apply_lib_pbr(m, "wood.weathered_brown_planks", Vector3(1.0, 1.0, 1.0), 1.0, "timber")
-	_mat_cache[mkey] = m
-	return m
+	return _keep(_mat_cache, mkey, m) as StandardMaterial3D
 
 
 static func _hardware_material(kit_id: String) -> StandardMaterial3D:
 	var hkey := "hw|" + kit_id
-	if _mat_cache.has(hkey):
-		return _mat_cache[hkey] as StandardMaterial3D
+	var got: Variant = _cached(_mat_cache, hkey)
+	if got != null:
+		return got as StandardMaterial3D
 	var m := StandardMaterial3D.new()
 	if MODERN_LUMEN_KITS.has(kit_id) or kit_id in ["iziz-vernacular", "talia", "marr", "highlands-republican", "eternian", "qiblai", "xanadu"]:
 		m.albedo_color = Color(0.96, 0.86, 0.62)
@@ -137,8 +187,7 @@ static func _hardware_material(kit_id: String) -> StandardMaterial3D:
 		m.metallic = 0.76
 		m.roughness = 0.52
 		_apply_lib_pbr(m, "metal.iron.pitted", Vector3(1.0, 1.0, 1.0), 0.8, "cityRust")
-	_mat_cache[hkey] = m
-	return m
+	return _keep(_mat_cache, hkey, m) as StandardMaterial3D
 
 
 static func create_rig(parent: Node3D, rig_name := "KitDoors") -> Dictionary:
@@ -426,7 +475,8 @@ static func _lazy_door_entry(rig: Dictionary, rec: Dictionary, meta_info: Dictio
 ## (perf, 2026-12-14: walking Erehwon's 6,655 doors at every 4 Hz tick was 6 ms of the main thread, the gate's 15 ms spikes
 ## with the lighting rig.) The doors are put once in a grid of cells as wide as the freeing radius, so a tick reads the 3 x 3
 ## cells round the eye and the doors standing now (rig["_live"]); a door is made and freed exactly as before
-static func stream(rig: Dictionary, eye_local: Vector3, radius := 60.0) -> int:
+## `budget_ms` (>= 0): the making stops once spent (one door at least a call), rig["_waiting"] the doors in reach still to make
+static func stream(rig: Dictionary, eye_local: Vector3, radius := 60.0, budget_ms := -1.0) -> int:
 	if rig.is_empty() or not bool(rig.get("lazy", false)):
 		return 0
 	var r2_in := radius * radius
@@ -465,6 +515,9 @@ static func stream(rig: Dictionary, eye_local: Vector3, radius := 60.0) -> int:
 			continue
 		live_now.append(e1)
 	# the near cells: a door within the inner radius made
+	var t_make := Time.get_ticks_usec()
+	var made := 0
+	var waiting := 0
 	var cx := floori(eye_local.x / r_out)
 	var cz := floori(eye_local.z / r_out)
 	for gx in range(cx - 1, cx + 2):
@@ -476,6 +529,10 @@ static func stream(rig: Dictionary, eye_local: Vector3, radius := 60.0) -> int:
 					continue
 				if (ent["_p0"] as Vector3).distance_squared_to(eye_local) >= r2_in:
 					continue
+				if budget_ms >= 0.0 and made > 0 and Time.get_ticks_usec() - t_make > int(budget_ms * 1000.0):
+					waiting += 1
+					continue
+				made += 1
 				var built := _spawn_door_node({"root": rig.get("root"), "doors": [], "active": rig.get("active", [])}, ent["rec"], ent.get("lazy_meta", {}), bool(ent.get("lazy_collision", true)))
 				if built.is_empty():
 					continue
@@ -487,6 +544,7 @@ static func stream(rig: Dictionary, eye_local: Vector3, radius := 60.0) -> int:
 				_pose_entry(ent)
 				live_now.append(ent)
 	rig["_live"] = live_now
+	rig["_waiting"] = waiting
 	return live_now.size()
 
 

@@ -20,7 +20,8 @@ const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const TOWN_REACH := 520.0         # metres from the centre: the town's own ground (the walls, the fields, the halt)
 static var BEAR_M_MIN: float = 0.9 / KGamePace.game_min_per_s()   # two carrying a litter, metres a game minute (0.9 m/s)
 const WAIT_MIN := 40.0            # a bearer waits this long for the other before carrying alone (dragging)
-const FUNERAL_AFTER := 20.0       # minutes after the body is laid out
+const FUNERAL_AFTER := 20.0       # minutes after the body is laid out, at the least: it waits for its mourners to walk there
+const FUNERAL_WAIT_MAX := 180.0   # ... and no longer than this for the farthest of them
 const FUNERAL_MIN := 45.0
 const MOURNERS_MAX := 10
 const LITTER_Y := 0.85            # the body's hips above the ground while borne
@@ -41,7 +42,7 @@ var reg: RefCounted = null        # KCorpses
 var party: Node3D = null          # the player's party when there is one: its body things go when a body is taken away
 var bodies := {}                  # corpse id -> Body
 var jobs := {}                    # corpse id -> {bearers: [cit ids], arrived: {cid: t}, place, dest, t_open}
-var funerals := {}                # corpse id -> {t0, t1, mourners: {cid: true}, place}
+var funerals := {}                # corpse id -> {t0, t1, mourners: {cid: minutes to walk there}, place}
 var graves: Array = []            # [{pos, yaw}] drawn mounds
 var burial := Vector2.ZERO
 var pit := Vector2.ZERO
@@ -264,7 +265,7 @@ func tick() -> void:
 			rec["pos"] = Vector3(p3.x, _h(p3.x, p3.z), p3.z)
 			reg.call("set_state", id, "lying", now)
 			var bd: Body = bodies[id]
-			bd.global_position = rec["pos"]
+			bd.position = rec["pos"]
 			rec["yaw"] = bd.rotation.y + bd.axis_yaw
 			jobs.erase(id)
 	if bool(sim.get("alarm")):
@@ -298,10 +299,11 @@ func task(c: Dictionary) -> bool:
 	# a mourner, while the funeral is on
 	for id: String in funerals:
 		var fu: Dictionary = funerals[id]
-		if (fu["mourners"] as Dictionary).has(cid) and now >= float(fu["t0"]) - 25.0 and now < float(fu["t1"]) - 1.0:
+		if (fu["mourners"] as Dictionary).has(cid) and now >= float(fu["t0"]) - maxf(25.0, float((fu["mourners"] as Dictionary)[cid])) and now < float(fu["t1"]) - 1.0:
 			if str(c["act"]) == "MOURN" and str(c["place"]) == str(fu["place"]):
 				return false                      # (its mourning is done: back to its day)
-			sim.call("_assign", c, str(fu["place"]), "MOURN", maxf(1.0, float(fu["t1"]) - now - 1.0))
+			sim.call("_assign", c, str(fu["place"]), "MOURN",
+				maxf(1.0, float(fu["t1"]) - now - 1.0 - float(sim.call("_walk_min", str(c["place"]), str(fu["place"])))))
 			return true
 	var job_id := str(c.get("undertake", ""))
 	if job_id != "" and not jobs.has(job_id):
@@ -409,7 +411,7 @@ func _set_down(id: String, j: Dictionary, now: float) -> void:
 	reg.call("set_state", id, "laid_out", now)
 	rec["pos"] = Vector3(plot.x, _h(plot.x, plot.y), plot.y)
 	if b != null:
-		b.global_position = rec["pos"]
+		b.position = rec["pos"]
 		b.rotation.y = 0.0
 		if b.litter != null:
 			b.litter.position.y = -LITTER_Y + 0.05
@@ -444,10 +446,19 @@ func _set_down(id: String, j: Dictionary, now: float) -> void:
 		var a := float(i) / 14.0 * TAU
 		spots.append(plot + Vector2(cos(a) * 2.6, sin(a) * 1.9))
 	pl["spots"] = spots
-	var t0 := now + FUNERAL_AFTER
+	# (each mourner's walk there from where they are, in game minutes, and a little over: they set out in time for it)
+	var wait := FUNERAL_AFTER
+	for cid_v: Variant in mourners:
+		var mc: Dictionary = sim.call("_cit", str(cid_v))
+		var walk := 5.0
+		if not mc.is_empty() and not (rec.get("by", []) as Array).has(str(cid_v)):
+			walk += float(sim.call("_walk_min", str(mc["place"]), fp))
+		mourners[cid_v] = walk
+		wait = maxf(wait, walk)
+	var t0 := now + minf(wait, FUNERAL_WAIT_MAX)
 	funerals[id] = {"t0": t0, "t1": t0 + FUNERAL_MIN, "mourners": mourners, "place": fp}
 	stats["funerals"] += 1
-	said.append("%s is laid out at the burial ground; the funeral is within the hour (%d to mourn)" % [str(rec["who"]), mourners.size()])
+	said.append("%s is laid out at the burial ground; the funeral is in %d minutes (%d to mourn)" % [str(rec["who"]), roundi(t0 - now), mourners.size()])
 	jobs.erase(id)
 
 
@@ -560,7 +571,7 @@ func _ensure_figs() -> void:
 		var b := Body.new()
 		b.name = "Body_u%d" % n
 		add_child(b)
-		b.global_position = p3
+		b.position = p3
 		b.add_child(fig)
 		var enemy := str(rec["side"]) == "enemy"
 		fig.apply(KratorSimCrowdScript.build_cultural_record(9100 + n * 17, fig.kit, "dasri", "dune_raider" if enemy else "peasant"))
@@ -606,9 +617,9 @@ func frame() -> void:
 		mid /= float(pts.size())
 		if pts.size() == 1:
 			mid -= Vector2(sin(yaw), cos(yaw)) * 1.3        # dragged behind one
-		b.global_position = Vector3(mid.x, _h(mid.x, mid.y) + (LITTER_Y if pts.size() > 1 else 0.05), mid.y)
+		b.position = Vector3(mid.x, _h(mid.x, mid.y) + (LITTER_Y if pts.size() > 1 else 0.05), mid.y)
 		b.rotation.y = yaw - b.axis_yaw
-		rec["pos"] = b.global_position
+		rec["pos"] = b.position
 
 
 func report() -> Dictionary:
