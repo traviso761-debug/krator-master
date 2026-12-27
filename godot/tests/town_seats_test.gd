@@ -111,6 +111,9 @@ func _town(town: String) -> void:
 		func(spot: Vector3) -> bool: return Vector2(b[0].origin.x - spot.x, b[0].origin.z - spot.y).length() < spot.z)))
 	var turn := _turn_round()
 	ok("at the ends of their roads the beasts stand and turn round slowly", turn[0] > 175.0 and turn[1] < 5.0 and turn[2] < 0.05, "%.0f degrees, %.1f and %.2f m a frame" % turn)
+	var swing := _swing(1)
+	ok("and through the bends they swing", swing > 0.0 and swing < 12.0, "%.1f degrees in 25 cm at most" % swing)
+	ok("NEG on their roads' own line they would not", _swing(0) > 20.0, "%.1f degrees" % _swing(0))
 	var paving := _paving_off()
 	if paving[1] > 0.0:
 		ok("the country roads are paved where the ground is drawn, and the caravans walk on that", paving[0] < paving[1] / 30.0, "%d of %d m2 off it" % paving)
@@ -365,6 +368,30 @@ func _turn_round() -> Array:
 		cv.merge({"head_s": was[0], "dir": was[1], "turn": 0.0}, true)
 	sim.call("_step_convoys_visual", 0.0, Vector3.INF)
 	return r
+
+
+## how far a beast turns in 25 cm of its road at most, over its whole road (1), and how far the road itself does (0)
+func _swing(how: int) -> float:
+	var most := 0.0
+	for cv: Dictionary in sim.get("convoys"):
+		var poly: PackedVector2Array = cv["poly"]
+		if how == 0:
+			for i: int in range(2, poly.size()):
+				most = maxf(most, absf(rad_to_deg((poly[i - 1] - poly[i - 2]).angle_to(poly[i] - poly[i - 1]))))
+			continue
+		var beast: Node3D = cv["units"][0]["root"]
+		var was := [cv["head_s"], cv["turn"]]
+		cv["turn"] = 0.0
+		var before := Vector3.ZERO
+		for i: int in int((cv["ends"].y - cv["ends"].x) * 4.0):
+			cv["head_s"] = cv["ends"].x + i * 0.25
+			sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+			if i > 0:
+				most = maxf(most, rad_to_deg(before.angle_to(beast.global_basis.z)))
+			before = beast.global_basis.z
+		cv.merge({"head_s": was[0], "turn": was[1]}, true)
+	sim.call("_step_convoys_visual", 0.0, Vector3.INF)
+	return most
 
 
 ## where these beasts and the porters come by, every half metre, and round each of them the half breadth of one who stands there (BODY_M is that

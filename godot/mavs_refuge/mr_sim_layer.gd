@@ -1795,7 +1795,7 @@ func _step_convoys_sim(dt_m: float) -> void:
 		var prev_p := Vector2(1e9, 1e9)
 		for ui: int in range(units.size()):
 			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
-			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
+			var pose: Dictionary = KTownCaravan.at(cv, us)
 			var p2: Vector2 = pose["pos"]
 			if ui > 0:
 				min_sep = minf(min_sep, p2.distance_to(prev_p))
@@ -2069,7 +2069,7 @@ func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 			if root == null or not is_instance_valid(root):
 				continue
 			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
-			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
+			var pose: Dictionary = KTownCaravan.at(cv, us)
 			var p2: Vector2 = pose["pos"]
 			root.position = Vector3(p2.x, ground_at.call(p2.x, p2.y), p2.y)
 			root.rotation.y = KTownCaravan.yaw(cv, pose["dir"])

@@ -316,8 +316,11 @@ func _beside_the_road() -> void:
 	var p := KTownPlaces.new()
 	p.block_routes([caravan] as Array[Dictionary], [porter, porter] as Array[Dictionary], hill)
 	ok("routes: not in the road, but beside it", not p.is_free(Vector3(1.8, 0.0, -15.0)) and p.is_free(Vector3(1.9, 0.0, -15.0)) and not p.is_free(Vector3(8.0, 0.0, -1.8)))
-	ok("routes: nor beyond its bend, where the beasts turn round", not p.is_free(Vector3(0.0, 0.0, 4.0)) and p.is_free(Vector3(0.0, 0.0, 4.1)) and not p.is_free(Vector3(-4.0, 0.0, 0.0)))
+	ok("routes: nor just beyond its bend, where the beasts swing out", not p.is_free(Vector3(0.0, 0.0, 1.9)) and p.is_free(Vector3(0.0, 0.0, 2.3)) and not p.is_free(Vector3(-1.9, 0.0, 0.0)))
 	ok("routes: nor beside the road where they do at its ends", not p.is_free(Vector3(4.3, 0.0, -20.0)) and p.is_free(Vector3(4.4, 0.0, -20.0)))
+	var round := [27.0, 28.5, 30.0, 31.5, 33.0].map(func(s: float) -> int: return roundi(rad_to_deg((KTownCaravan.at(caravan, s)["dir"] as Vector2).angle_to(Vector2.RIGHT))))
+	ok("caravan: it swings through a bend over its own length, a little inside of it", round[0] == -90 and round[2] == -45 and round[4] == 0 and
+		round[1] == -round[3] - 90 and round[1] < -60 and round[1] > -90 and (KTownCaravan.at(caravan, 30.0)["pos"] as Vector2).is_equal_approx(Vector2(1.5, -1.5)), str(round))
 	var there := KTownCaravan.walk(caravan, 2.0, 0.6)
 	var looks := []
 	for k: int in 5:
@@ -344,7 +347,11 @@ func _beside_the_road() -> void:
 	for i: int in 20:
 		team.append({"shift": i % 3, "work_pos": Vector3.ZERO})
 	p.give_work(team, yard)
-	var in_road := func(q: Vector3, room: float) -> bool: return absf(q.x) < 1.5 + room and q.z < 3.7 + room or absf(q.z) < 1.5 + room and q.x > -3.7 - room
-	ok("routes: nobody who meets the others at the bend stands in the road", not meet.any(in_road.bind(0.3)))
+	var in_road := func(q: Vector3, room: float) -> bool: return range(281).any(func(i: int) -> bool:          # (in a beast somewhere on its way)
+		var on := KTownCaravan.at(caravan, i / 4.0)
+		var way: Vector2 = on["dir"]
+		var off: Vector2 = Vector2(q.x, q.z) - on["pos"]
+		return absf(off.dot(way)) < 3.7 + room and absf(off.cross(way)) < 1.5 + room)
+	ok("routes: nobody who meets the others at the bend stands in the road", not meet.any(in_road.bind(0.3)), str(meet.filter(in_road.bind(0.3))))
 	ok("routes: nor does anybody's way at work cross it", team.all(func(c: Dictionary) -> bool: return c["work_pos"] != c["work_pos_b"])
 		and not team.any(func(c: Dictionary) -> bool: return range(21).any(func(i: int) -> bool: return in_road.call(c["work_pos"].lerp(c["work_pos_b"], i / 20.0), 0.0))))

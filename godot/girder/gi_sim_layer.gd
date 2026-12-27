@@ -1682,17 +1682,6 @@ func _consume_world_hold_good(good: String, want_kg: float, tag: String) -> void
 			rem -= take
 
 
-static func _sample_poly(poly: PackedVector2Array, cum: PackedFloat32Array, s: float) -> Dictionary:
-	for i: int in range(cum.size() - 1):
-		if cum[i + 1] >= s or i == cum.size() - 2:
-			var l: float = maxf(0.05, cum[i + 1] - cum[i])
-			var u: float = clampf((s - cum[i]) / l, 0.0, 1.0)
-			var p: Vector2 = poly[i].lerp(poly[i + 1], u)
-			var d: Vector2 = (poly[i + 1] - poly[i]).normalized()
-			return {"pos": p, "dir": d}
-	return {"pos": poly[0], "dir": Vector2.RIGHT}
-
-
 func _step_convoys_sim(dt_m: float) -> void:
 	var min_sep: float = 999.0
 	for cv: Dictionary in convoys:
@@ -1705,7 +1694,7 @@ func _step_convoys_sim(dt_m: float) -> void:
 		var prev_p := Vector2(1e9, 1e9)
 		for ui: int in range(units.size()):
 			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
-			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
+			var pose: Dictionary = KTownCaravan.at(cv, us)
 			var p2: Vector2 = pose["pos"]
 			if ui > 0:
 				min_sep = minf(min_sep, p2.distance_to(prev_p))
@@ -1962,7 +1951,7 @@ func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 			if root == null or not is_instance_valid(root):
 				continue
 			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
-			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
+			var pose: Dictionary = KTownCaravan.at(cv, us)
 			var p2: Vector2 = pose["pos"]
 			root.position = Vector3(p2.x, road_h(p2.x, p2.y), p2.y)
 			root.rotation.y = KTownCaravan.yaw(cv, pose["dir"])

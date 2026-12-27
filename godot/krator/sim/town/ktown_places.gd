@@ -78,14 +78,22 @@ func block_camp(at: Vector3, yaw: float, tether: Vector3) -> void:
 ## night and stop for nobody
 func block_routes(caravans: Array[Dictionary], porters: Array[Dictionary], height: Callable) -> void:
 	for c: Dictionary in caravans:
-		var bends: PackedVector2Array = c["poly"]
-		var line := PackedVector3Array()
-		for i: int in range(1, bends.size()):
-			var parts := maxi(1, ceili(bends[i - 1].distance_to(bends[i]) / CELL))
-			for k: int in parts + 1:
-				var p := bends[i - 1].lerp(bends[i], float(k) / parts)
-				line.append(Vector3(p.x, height.call(p.x, p.y), p.y))
-		_block_line(line, BEAST)
+		var last := -CELL                             # (every 4 m of the road, and every quarter as they swing through a bend, with 10 cm more round them)
+		var looked := Vector2.ZERO
+		for k: int in ceili(c["len"] * 4.0) + 1:
+			var s: float = minf(k / 4.0, c["len"])
+			var on := KTownCaravan.at(c, s)
+			var p: Vector2 = on["pos"]
+			var way: Vector2 = on["dir"]
+			var next: Vector2 = KTownCaravan.at(c, minf(s + 0.25, c["len"]))["dir"]
+			var swings := absf(way.angle_to(looked)) >= 0.03 or absf(way.angle_to(next)) >= 0.03          # (or it is about to)
+			if s - last < CELL and s < c["len"] and not swings:
+				continue
+			last = s
+			looked = way
+			var h0: float = height.call(p.x - way.x * CELL / 2.0, p.y - way.y * CELL / 2.0)
+			var h1: float = height.call(p.x + way.x * CELL / 2.0, p.y + way.y * CELL / 2.0)
+			block(Vector3(p.x, minf(h0, h1), p.y), atan2(way.x, way.y), BEAST + Vector3(0.2 if swings else 0.0, absf(h1 - h0), 0.2 if swings else 0.0), true)
 		for p: Vector2 in KTownCaravan.turn_spots(c):
 			block(Vector3(p.x, height.call(p.x, p.y), p.y), 0.0, ROUND, true)
 	var paths := {}
@@ -95,7 +103,7 @@ func block_routes(caravans: Array[Dictionary], porters: Array[Dictionary], heigh
 		_block_line(path, PORTER)
 
 
-## the way of whatever goes along this line: it turns round on the spot at the bends, and half its length reaches beyond them
+## the way of a porter along this line: he turns round on the spot at the bends, and half of him reaches beyond them
 func _block_line(line: PackedVector3Array, dims: Vector3) -> void:
 	for i: int in range(1, line.size()):
 		var way := line[i] - line[i - 1]
