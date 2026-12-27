@@ -4228,16 +4228,27 @@ const POOL_TOWN := 62
 const FAR_MESH_M := 22.0
 const POOL_GUARD := 8
 const POOL_RAIDER := 12
+## what the crowd has the port's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## role, the lot's key or its kind. An act that is not here (CART, beside the cart) is stood through
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "COOL_OFF": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
+	"PLAY": {"act": "SOCIALIZE"},             # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
+	"LOAD": {"act": "LOAD"}, "UNLOAD": {"act": "UNLOAD"}, "SALLY": {"act": "GUARD"}, "DEFEND": {"act": "GUARD"}, "guard": {"act": "GUARD"},
+	"terrace": {"act": "FARM", "trade": "farmhands and ploughmen"}, "et_paddy": {"act": "FARM"},
+	"et_mushroom_cellar": {"act": "FARM", "trade": "mushroom growers"}, "et_tea_garden": {"act": "HARVEST_TEA"}, "et_wrack_heap": {"act": "GATHER"},
+	"et_goat_fold": {"act": "FEED", "furniture": "trough"}, "et_stock_pens": {"act": "FEED", "furniture": "trough"},
+	"harbor": {"act": "LOAD"}, "hoist": {"act": "LOAD"}, "et_dock": {"act": "LOAD"}, "et_canal_landing": {"act": "LOAD"}, "et_ferry_landing": {"act": "LOAD"},
+	"et_fish_landing": {"act": "FISH"}, "market": {"act": "SELL"},
+}
 
 
 func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
-	var sd := 7400
+	# (the seeds are counted on the list: a lambda has its own copy of a local, and a count kept in one gave everybody one seed)
 	var mk := func(id: String, people: String, tier: String, body: String, group: String) -> Dictionary:
-		sd += 37
-		return {"id": id, "people": people, "tier": tier, "body": body, "seed": sd, "group": group,
+		return {"id": id, "people": people, "tier": tier, "body": body, "seed": 7400 + 37 * (specs.size() + 1), "group": group,
 			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 100, 0), 5.0)]}}
 	var town_roles: Array = ["household", "bp_rigger", "bp_terrace", "bp_smith", "bp_factor", "bp_mariner", "bp_envoy", "household"]
 	for i in range(POOL_TOWN):
@@ -4252,6 +4263,7 @@ func _configure_pool() -> void:
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("will_do", DOING.values())
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
 
@@ -4298,6 +4310,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		metrics["outdoor"] = outdoor
 		for g: String in cands.keys():
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var had := _slot_to_cit
 		_slot_to_cit = {}
 		var used := {}
 		if fight != null:
@@ -4305,16 +4318,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			for ps: Variant in pins:
 				_slot_to_cit[int(ps)] = str(pins[ps])
 				used[str(pins[ps])] = true
-		for i in range(npcs.size()):
-			if _slot_to_cit.has(i):
-				continue
-			var lst: Array = cands.get(str(_pool_groups.get(i, "town")), [])
-			while not lst.is_empty():
-				var pick: Array = lst.pop_front()
-				if not used.has(pick[1]):
-					used[pick[1]] = true
-					_slot_to_cit[i] = str(pick[1])
-					break
+		for g: String in cands.keys():
+			var slots := range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "town")) == g and not _slot_to_cit.has(i))
+			var near := (cands[g] as Array).filter(func(n: Array) -> bool: return not used.has(n[1]))
+			_slot_to_cit.merge(KratorSimCrowdScript.keep_bodies(had, near, slots))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 	var extras := {}
@@ -4338,6 +4345,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(dr2["moving"])
 			y = float(dr2.get("y", NAN))
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
+			e["doing"] = {}
 		else:
 			var c2 := _cit(cid)
 			if c2.is_empty():
@@ -4348,6 +4356,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(cp2["moving"])
 			y = float(cp2.get("y", NAN))
 			e["idle_clip"] = "idle"
+			var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"])
+			e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
 				e.erase("priority")
