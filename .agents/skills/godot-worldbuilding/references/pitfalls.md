@@ -720,6 +720,9 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
   moves the failures about, and the same tree repeats them exactly. Cured for every `CharacterBody3D` by the `KBodyJumps` autoload
   (`krator/body_jumps.gd`; `tests/body_jumps_test.gd`; `KRATOR_BODY_JUMPS=0` brings the fault back). A body asked with `test_move` in the very step
   it was moved in is not affected; it is the step after. When failures depend on body order, look for a query that hit its limit.
+- **A worker task is forgotten once joined, and its id then reads "not completed" for ever**: a loop on `is_task_completed` after someone else's join never
+  ends. Join tracked tasks with `KWorkers.join` alone, which remembers them (`tests/kworkers_twice_test.gd`). A scene added in a test's `_init` leaves
+  the tree after the autoloads, so `KRunGuard` drains its tasks first. A run that times out may have passed: read its output before its exit.
 - **A test without its arguments fails like a broken world**: the `xanadu_*` tests want `'--' --drawn` (see each header). PowerShell drops a bare
   `--` in `& godot ... -- --drawn`; quote it, or use Start-Process with a list.
 - **Picture a scene's first view on a real card after merging any change to the look tiers**, beside the published build. The feature-gap branch turned
