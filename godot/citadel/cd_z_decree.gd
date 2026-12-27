@@ -19,6 +19,7 @@ const Water := preload("res://citadel/cd_water.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Gate := preload("res://citadel/cd_z_gate.gd")
 const House := preload("res://citadel/cd_decree_house.gd")
+const Kept := preload("res://citadel/cd_house.gd")
 
 const B := 8.8                 # a bay
 const Z0 := -22.0
@@ -250,30 +251,7 @@ static func _impost(k: Cd, gold: String) -> String:
 
 ## glazed tiles run round an arch (in its wall's frame), from g0 to g1 outside its line, z before the wall, beginning over `foot`: a row of the scroll and a row of squares, as a frame has
 static func _border(k: Cd, op: Dictionary, key: String, g0: float, g1: float, z: float, foot: float) -> void:
-	var base := Cd.line_of(op)
-	var a := Cd.grow(base, g1, false)
-	var b := Cd.grow(base, g0, false)
-	var gone := 0.0
-	for j in a.size() - 1:
-		var pa: Vector2 = a[j]
-		var qa: Vector2 = a[j + 1]
-		var pb: Vector2 = b[j]
-		var qb: Vector2 = b[j + 1]
-		if j == 0:
-			pa.y = foot
-			pb.y = foot
-		if j == a.size() - 2:
-			qa.y = foot
-			qb.y = foot
-		var n := maxi(1, roundi(pa.distance_to(qa) / 1.6))      # (long straight stretches in several pieces: a picture bends along the diagonal of what it is laid on)
-		for i in n:
-			var A0 := pa.lerp(qa, float(i) / n)
-			var A1 := pa.lerp(qa, float(i + 1) / n)
-			var B0 := pb.lerp(qb, float(i) / n)
-			var B1 := pb.lerp(qb, float(i + 1) / n)
-			var l := ((A0 + B0) * 0.5).distance_to((A1 + B1) * 0.5)
-			k.piece_of(key, Vector3(B0.x, B0.y, z), Vector3(B1.x, B1.y, z), Vector3(A1.x, A1.y, z), Vector3(A0.x, A0.y, z), Rect2(gone, 0.0, l, 0.32))
-			gone += l
+	Rooms.border(k, op, key, g0, g1, z, foot)
 
 
 ## the two sides of an arch: the black foot goes through, and over it, on the lime of that hour, a cypress with an almond tree wound round it (tools/make_trees.py), two that are not alike
@@ -1111,7 +1089,11 @@ static func _back(z: Node3D, k: Cd) -> void:
 			k.push(Transform3D(Basis(Vector3.BACK, s * 0.98), Vector3(s * 2.02, 1.70, 0.05)))
 			k.bx("beam", -0.05, 0.0, -0.04, 0.05, 1.72, 0.04, 0.004, "")
 			k.pop()
-			k.bx("leafg.v", minf(s * 2.92, s * 3.80), 2.02, 0.004, maxf(s * 2.92, s * 3.80), 2.32, 0.016, 0.0, "n"))
+			k.bx("leafg.v", minf(s * 2.92, s * 3.80), 2.02, 0.004, maxf(s * 2.92, s * 3.80), 2.32, 0.016, 0.0, "n")
+		# by the last of them a nail in the lime, and what hangs from it. (A person stood here to hang it there, and on the other side of the gold sat the Sultan.)
+		k.tube("iron", PackedVector3Array([Vector3(-4.33, 2.090, 0.0), Vector3(-4.33, 2.098, 0.040)]), 0.0032, 6, true)
+		k.put(Kept.hangs(k), Transform3D(Basis.IDENTITY, Vector3(-4.33, 2.090, 0.026))))
+	z.thing({"id": "decree.hair", "p": Vector3(-4.33, 1.90, 24.20), "kind": "look", "reach": 2.2})
 	k.put(_dish(k, 1.45), Transform3D(Basis.IDENTITY, Vector3(0, 4.55, 27.2)))
 	z.omni(Vector3(0, 3.0, 27.2), WARM, 1.5, 7.0, {})
 	for q: Array in [["xanadu_common_bench", 4.45, 25.4, -90.0], ["xanadu_common_bench", -4.45, 28.6, 90.0], ["xanadu_common_stool", 3.9, 29.2, 200.0]]:

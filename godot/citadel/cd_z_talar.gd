@@ -10,6 +10,7 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
+const House := preload("res://citadel/cd_house.gd")
 
 const EDGE := -6.0             # the palace floor's edge over the court
 const BACK := 5.4              # the wall of the Hall
@@ -24,6 +25,7 @@ const DOWN := 6.0              # the court lies so much lower
 const RUN := 12.0              # the stairs
 const SX := 9.0                # ... their middle, and half their width
 const SW := 4.5
+const OATH := -10.25           # the stone of the oath
 const DAY := Color(0.80, 0.90, 1.0)
 const WARM := Color(1.0, 0.78, 0.50)
 
@@ -217,8 +219,11 @@ static func _back(z: Node3D, k: Cd) -> void:
 		_wall(k, lo, hi, BACK, ops, bands, {"t": 0.7})
 	for q: Array in [[-HALF, -18.6, BACK], [18.6, HALF, BACK]]:
 		_seat(k, q[0], q[1], q[2])
-	for s: float in [-1.0, 1.0]:
-		_seat(k, minf(s * 8.6, s * 11.9), maxf(s * 8.6, s * 11.9), BACK)
+	_seat(k, 8.6, 11.9, BACK)
+	# (on the other side there is no seat: there stood something already, when the porch was built)
+	k.put(House.oath(k), Transform3D(Basis(Vector3.UP, PI), Vector3(OATH, 0.0, BACK - 0.10)))
+	z.thing({"id": "talar.oath", "p": Vector3(OATH + 0.1, 1.62, BACK - 0.45), "kind": "look", "reach": 3.4})
+	z.thing({"id": "talar.ninth", "p": Vector3(OATH - House.round_at(House.NINTH).x, House.round_at(House.NINTH).y, BACK - 0.41), "kind": "use", "reach": 1.9})
 	# a cornice of cells under the ceiling, all along
 	var line := PackedVector2Array([v2(-HALF, BACK), v2(-18.5, BACK), v2(-18.5, PIER), v2(-12.0, PIER), v2(-12.0, BACK), v2(12.0, BACK), v2(12.0, PIER), v2(18.5, PIER), v2(18.5, BACK), v2(HALF, BACK)])
 	k.sweep("cu.cm", line, PackedVector2Array([v2(0.0, 9.30), v2(0.05, 9.32), v2(0.07, 9.42), v2(0.16, 9.52), v2(0.26, 9.56), v2(0.27, 9.72), v2(0.40, 9.80), v2(0.42, TOP)]), 0.0, {"at": v2(0, -40.0)})

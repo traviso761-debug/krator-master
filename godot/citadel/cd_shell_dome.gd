@@ -336,7 +336,7 @@ static func _behind(z: Node3D) -> void:
 	var plain := {"lean": 0.03, "foot": [["cu.gy", 0.8, 0.08]], "body": "pt.wh", "frieze": {}, "cap": "cu.bk", "crest": ""}
 	var ops: Array = []
 	for x: float in [-7.4, 7.4]:
-		ops.append({"x": x, "y": 2.2 - G, "w": 1.6, "h": 1.7, "head": "trap", "orders": [[0.22, -0.03, "pt.bk"]], "rev": "pt.bk", "deep": 0.42, "fill": "gl.frost.o", "fill_d": 0.3, "shut": true, "brow": "wh"})
+		ops.append({"x": x, "y": 2.2 - G, "w": 1.6, "h": 1.7, "head": "trap", "orders": [[0.22, -0.03, "pt.bk"]], "rev": "pt.bk", "deep": 0.42, "fill": "gl.oros.o", "fill_d": 0.3, "shut": true, "brow": "wh"})      # (the only two panes of the whole house that are in colours: nobody looked round here either)
 	Shell.block(z, Cd.rect2(-13.0, W - 0.1, 13.0, 31.3), G, 5.9, plain, {2: ops}, {"skip": [0], "behind": false, "gold": "", "solid": true, "t": 0.7})
 	for x: float in [-10.4, 10.4]:      # its ovens
 		k.sb("pt.wh", x - 0.5, 5.2, 27.6, x + 0.5, 8.6, 28.6, 0.0, "b")

@@ -212,14 +212,14 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   is the **lung**: three black bellows with a stone on each, which give the fountain its breath.
 - **The stairs and the chadar.** Water comes down between you and those coming away. Thirty-six risers, a maker to each *(p)*.
 - **The Talar.** Eighteen thin columns, each from another village *(p)*, under a ceiling of small mirrors that catches the water's light. The first cup at its spring is free *(p)*.
-- **The Hall of the Decree.** *A stately pleasure-dome decree.* **A white hall strung like a loom.** Its one motif is line, and the only red in it is thread. In the black floor seventy-two white strings run from the throne to the door, as many as a dulcimer has
-  *(p)*, and part round the one place without a line: where somebody stands. In the aisles, behind white arches, the threads of seventeen reigns hang from the beam. One petition is heard in a week. Whoever is heard holds up one end of a red thread and the Sultan
+- **The Hall of the Decree.** *A stately pleasure-dome decree.* **A hall strung like a loom.** Its one motif is line, and the only red in it is thread; every other colour is an hour's (section 2a). In the black floor seventy-two white strings run from the throne to the door, as many as a dulcimer has
+  *(p)*, and part round the one place without a line: where somebody stands. In the aisles, behind arches with a cypress and an almond tree painted on their reveals, the threads of seventeen reigns hang from the beam. One petition is heard in a week. Whoever is heard holds up one end of a red thread and the Sultan
   has the other for as long as it takes; granted, it is strung from top to bottom; refused, it is cut over the raised hand and hangs. So one sees from across the hall who gave: under the height of a raised hand the wall is red or it is black *(p)*. After every fifty-second thread there is a gap, so the
   years can be counted: a hundred and ninety-four, of which the ninth reign has twenty, the tenth three and a half and the present one twenty-two so far *(p)*. It is read like a line of writing, from the throne round by the door and back. The first Sultan granted everything, the second had nothing left to grant; the ninth heard more than any other and granted next to none, and whoever comes in has them on the right hand, which the ushers call an accident of arithmetic; the twelfth came
   down once and stood on the stone themselves, with a white thread and nobody at the other end; the present one cannot say no, and on the bare wall that is left the Vizier has worked out in chalk how long there is still room: seven years, each a little wider than the last
   *(p)*. The scissors are the Vizier's; they are oiled every Manḍē and have not been used in this reign *(p)*. No flame may stand nearer to the threads than three paces *(p)*. Over it all a net of ribs with the same lines drawn on inward, 24 m up; one wheel window 10 m
   across, whose picture goes over the floor and up the throne. From the floor the lines are only lines; the few who sit behind the screens upstairs can see what they are the lines of, and it looks back
-  *(p)*. There is no gold in the hall before the throne; there the floor's strings go on, up behind the seat, as seventy-three rods of it. Behind them the train of a peacock in gold on black, which is also the door; and behind that, bare lime and trodden boards: whoever sees the dock has seen that the gold is a hand deep *(p)*. The galleries
+  *(p)*. Gold begins in the third bay, as a few straps of the carved plaster, and there is more of it in every bay; at the throne the floor's strings go on, up behind the seat, as seventy-three rods of it. Behind them the train of a peacock in gold on black, which is also the door; and behind that, bare lime and trodden boards: whoever sees the dock has seen that the gold is a hand deep *(p)*. The galleries
   have no lamp, one was asked for once; up there they bet on the thread with black and white beans, and the Valide keeps the bank *(p)*.
 - **The Dome in Air**, on the Hall's roof: gilt ribs with nothing between them, a rib to each accession: whole from the court, half built from behind *(p)*.
 
@@ -360,13 +360,29 @@ the walls of the Hall of the Decree at 29 cm a year. How the two are joined is o
 - **The Dome is black and white because it is in mourning.** It was all colours until that evening. They did it in one winter, and nobody has given the order to stop.
 - Nobody in the house tells any of this in one piece. It is there in things that are a little out of place, and a visitor who has seen five of them knows more than the ushers say.
 
+What there is of it to be seen (`cd_house.gd`, `cd_decree_house.gd`, `cd_dome_servery.gd`; the notes under the ids):
+
+| Where | What | Note |
+|---|---|---|
+| The Talar, by the usher's desk | The stone the oath was sworn on: nine rounds in a ring, eight with their signs, the ninth taken out with a chisel and since then rubbed as smooth as a cup | `talar/oath`, `talar/ninth` |
+| The Hall of the Decree | Eight standards in a stone with nine holes, the middle one stopped with lead; a folding chair for the king of Gihon, whom the usher calls three times every Manḍē; the six kings' armour against gold leaf; the ninth reign's last book, with a page for the wedding day; a tag of horn at the head of every reign | `decree/tails ninth chair kings kings.last record reign.tag.*` |
+| The Dome | One white stone in the black ring before the great couch; behind the lattice a corner of silk pinned back, and under it the old blue wall with its carnations | `dome/stone old` |
+| The Dome's servery | **Never done over**, since nobody had thought of the servants: the old blue all the way round. A tree of tongues that sweats when there is poison. The other end of the four springs: four ropes, and at the wine two buckets | `dome/servery tongues buckets` |
+| The Chancellery | The Monks' ribbon, that came down to the floor long ago and is laid in folds between four rods; an opinion on how long perpetuity is | `seals/monks` |
+| The guard's yard | The Lizardmen's stone out of the fortress by Kold-Lod, its face to the wall. Nobody turned it. Two half circles are scratched in the paving, and one of them goes in under the wall | `guard/lizard` |
+| The guard's table | The book of the Ninth: "This year: none", for a hundred and five years, and then a leaf cut out | `guard/ninth` |
+| The Library | Davit's small book of what is held over; the chronicle of the year of the Lizard, with a name gone over in ink | `divan/held lizard` |
+| The music school | The fifth Samyu's dulcimer in the middle of the room, a hair flat, as he left it | `harem/school.samyu` |
+| The Tea Room | Danyu's vine, and his pruning knife | `wheel/vines knife` |
+| Everywhere, for whoever looks | **The Black Ninth's strip of black yak hair with nine knots**: round the foot of the tree of tongues, on the bars of the ice caves' wind, round a jar's neck in the larder, on a nail behind the throne's gold, and on the one small wheel in the temple that turns the other way | `dome/hair ice/hair kitchen/hair decree/hair temple/back` |
+
 ### The colours, place by place (2026-12-26, second pass; *proposed*)
 
 Each place has one bold colour that belongs to it, and its neighbour another. All of it is lime, glaze, silk, wood, stone or petals.
 
 | Place | Its colour, and why it is there |
 |---|---|
-| Hall of the Decree | The vault is painted with one day: rose, gold, a white noon, turquoise, lapis, night. The ground of the carved plaster under it is in the hour that stands over it |
+| Hall of the Decree | One day, from the door to the throne. The vault goes from rose and gold through a white noon, turquoise and lapis into night, and every bay under it is in the pigment of its hour: violet, ochre, green, blue, night; glazed stars and crosses below, carved plaster with gilt straps above, and on the reveals of the great arches a cypress with an almond tree in flower round it. No red anywhere but in the thread: it is taken
 | Its gallery | Peacock lime, a red runner |
 | The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them |
 | The Library | Plum walls, a painted cedar ceiling in red and gold, peacock posts, books in dyed leather, a dome with the Song in it in blue |
@@ -379,6 +395,9 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Its Physicians' Room | White, all of it: marble, lime, linen, silver. The only colour is what one takes, in 144 bowls on a stair, laid out as a person is, the head's at the top; and over the drawers a picture of somebody cut open like a house (`tools/make_body.py`) |
 | Its Room of Robes | Crimson, by the metre: an arcade of presses, robes of state in it all alike, and between them doors that are all looking-glass |
 | The Sultan's bath | Teal, patterned tile, star lamps |
+| The Dome's servery | Blue, with red carnations and gold hearts, over a tiled dado and under a ceiling of painted cedar; two windows in coloured panes: how the whole Dome was before the mourning. The ware on the racks is black or white |
+| The household's music school | Gold: the inside of an instrument, flamed maple and straight spruce that have gone the colour of honey, a strip of inlay down the seam and round both roses; bags of silk on the ribs |
+| The larders | Ochre jars in ochre sand before blue lime |
 | His wardrobe | Malachite lime over walnut, so that 363 coats in every colour have one behind them that none of them has; a painted ceiling |
 | His dice room | No colour on the walls, which are painted in greys as rooms that are not there; the floor antique red and black |
 | The Bathhouse | A room, a colour: honey (undressing, under a sky of linen dipped in indigo, a line darker than the last), bottle glass in green lime (hot), carmine (the Jar), lapis (cold), jade (tea) |

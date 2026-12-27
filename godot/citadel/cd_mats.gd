@@ -185,8 +185,10 @@ const CD := {
 	# what hangs in the winter garden's leaf
 	"drop": {"cs": "cd_drop", "cast": false, "gi": Color(0, 0, 0)},
 	# the dulcimer's own two woods: its back and sides, and the board that sings
-	"mapl": {"lib": "wood.timber", "tile": 1.9, "norm": true, "tint": "66574a", "sat": 0.0, "calm": 0.22, "macro_k": 0.6, "nscale": 0.35, "rough_mul": 0.9, "rough_add": 0.28, "rough_min": 0.66, "spec": 0.10},      # (the inside of an instrument is never varnished: it goes grey)
-	"spru": {"lib": "wood.timber", "tile": 1.15, "norm": true, "tint": "85745d", "sat": 0.0, "calm": 0.30, "macro_k": 0.45, "nscale": 0.3, "rough_mul": 0.9, "rough_add": 0.25, "rough_min": 0.66, "spec": 0.10},
+	"mapl": {"cs": "cd_flamed", "lib": "wood.timber", "tint": "96703f", "deep": "4e311b", "flame": 0.62, "wide": 0.105, "board": 0.46, "gi": Color(0.26, 0.155, 0.068)},      # its floor: maple in waves (the inside of an instrument is never varnished: in two hundred years it goes the colour of honey)
+	"mapl.s": {"cs": "cd_flamed", "lib": "wood.timber", "tint": "9c7341", "deep": "4e311b", "flame": 0.72, "wide": 0.115, "board": 0.62, "turn": 1.0, "gi": Color(0.28, 0.165, 0.072)},      # ... its ribs, where the grain runs round
+	"spru": {"cs": "cd_flamed", "lib": "wood.timber", "tint": "b69261", "deep": "76522f", "flame": 0.10, "wide": 0.30, "winters": 0.45, "ring": 0.034, "gloss": 0.5, "gi": Color(0.40, 0.27, 0.135)},
+	"spru.s": {"cs": "cd_flamed", "lib": "wood.timber", "tint": "b69261", "deep": "76522f", "flame": 0.10, "wide": 0.30, "winters": 0.40, "ring": 0.026, "turn": 1.0, "gloss": 0.5, "gi": Color(0.40, 0.27, 0.135)},
 	"gnarl": {"lib": "wood.gnarled", "tile": 2.3, "macro_k": 0.4, "nscale": 0.6, "rough_mul": 0.62, "spec": 0.4}, "gnarl.d": {"lib": "wood.gnarled", "tile": 1.3, "tint": "6a4a34", "macro_k": 0.6, "nscale": 0.8, "spec": 0.2},      # the inside of an old tree, rubbed by hands
 	"velm": {"lib": "organic.mossball", "tile": 1.3, "macro_k": 0.6, "nscale": 0.8, "rough_mul": 1.0, "spec": 0.12}, "boul": {"lib": "rock.granite.tor", "tile": 2.2, "macro_k": 0.6, "nscale": 0.8, "spec": 0.25}, "river": {"lib": "rock.granite.tor", "tile": 1.25, "sat": 0.22, "norm": true, "tint": "6b6c69", "macro_k": 0.6, "nscale": 0.22, "rough_mul": 0.55, "rough_min": 0.28, "spec": 0.42}, "river.d": {"lib": "rock.granite.tor", "tile": 1.25, "sat": 0.22, "norm": true, "tint": "3f413b", "macro_k": 0.6, "nscale": 0.22, "rough_mul": 0.55, "rough_min": 0.34, "spec": 0.42},
 	"gink.b": {"cs": "cd_pic", "art": "pi_fallen", "size": Vector2(0.60, 0.60), "metres": true, "tess": 0.0, "age": 0.0, "rough": 0.80, "sat": 0.96, "tint": Vector3(1.10, 0.90, 0.62), "gi": Color(0.44, 0.28, 0.07)},      # fallen ginkgo leaves, a great many
@@ -245,6 +247,7 @@ const CD := {
 	"gilt": {"lib": "metal.gilt.leaf", "calm": 0.65, "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
 	"gilt.2": {"both": true, "lib": "metal.gilt.leaf", "calm": 0.65, "tile": 1.4, "metal": 1.0, "tint": "ffe0a0", "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.06, "nscale": 0.3, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
 	"gbeat": {"lib": "metal.gold.sheet.beaten", "tile": 1.2, "metal": 1.0, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.2, "gi": Color(0.42, 0.27, 0.08)},
+	"copp.w": {"lib": "metal.gold.sheet.beaten", "tile": 0.55, "metal": 0.95, "sat": 0.15, "norm": true, "tint": "b9643a", "rough_mul": 0.75, "rough_add": 0.16, "nscale": 0.7, "macro_k": 0.35, "gi": Color(0.32, 0.13, 0.06)},      # copper, beaten: the small wheels of the temple
 	"copr": {"lib": "metal.copper.mantra", "tile": 1.6, "metal": 0.95, "rough_mul": 0.8, "rough_add": 0.08, "nscale": 0.6, "macro_k": 0.25, "gi": Color(0.30, 0.13, 0.07)},
 	"copp.o": {"lib": "metal.copper.mantra", "tile": 1.4, "sat": 0.35, "tint": "9a7f6d", "gain": 0.55, "metal": 0.75, "rough_mul": 0.8, "rough_add": 0.26, "nscale": 0.4, "macro_k": 0.7, "gi": Color(0.09, 0.06, 0.045)},      # (copper that has stood in the rain for a generation)
 	"copp": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.4, "tint": "ff9a70", "gain": 1.5, "calm": 0.5, "rough_mul": 0.6, "rough_add": 0.16, "nscale": 0.1, "macro_k": 0.2, "gi": Color(0.34, 0.15, 0.08)},      # a cook's copper
@@ -389,6 +392,7 @@ const CD := {
 		"t0": Vector3(2.10, 1.42, 1.82), "t1": Vector3(0.66, 0.66, 0.60), "t2": Vector3(1.10, 0.68, 1.00), "t3": Vector3(0.95, 0.95, 1.05), "gi": Color(0.24, 0.12, 0.085)},
 	"fi.waved": {"cs": "cd_inlay", "art": "fl_wave", "size": Vector2(2.4, 2.4), "metres": true, "libs": ["stone.travertine", "stone.marble.calacatta", "stone.marble.calacatta", "stone.marble.calacatta"], "slab": 0.0, "brass": 0.0, "calm": 0.6, "t0": Vector3(0.52, 0.47, 0.38)},      # (the same river by day)
 	# the Song (cd_kit.song): gilt on lazuli, gilt on crimson, ink on white, turquoise on brick
+	"ink.a": {"cs": "cd_ink", "lib": "stone.chiselled", "tint": "8a8470", "letter": Vector3(0.030, 0.027, 0.021), "letter_metal": 0.0, "rough": 0.85, "rise": -1.4, "tile": 1.7, "gi": Color(0.27, 0.25, 0.19)},      # cut into the stone of the oath
 	"ink.b": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "1a3a9e", "gi": Color(0.10, 0.10, 0.16)},
 	"ink.r": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "a01420", "gi": Color(0.16, 0.06, 0.04)},
 	"ink.t": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "128a82", "gi": Color(0.08, 0.16, 0.13)},
@@ -429,6 +433,13 @@ const CD := {
 	"old.k": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "191b1c", "macro_k": 0.5, "nscale": 0.55, "calm": 0.35, "rough_mul": 0.95, "spec": 0.16},      # the night garden's black stone
 	"old.d": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "57574f", "macro_k": 0.6, "nscale": 0.8, "calm": 0.3, "rough_mul": 0.80, "spec": 0.36},      # its doors and columns
 	"old.p": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "3d3c37", "macro_k": 0.3, "nscale": 0.25, "calm": 0.6, "rough_mul": 0.42, "spec": 0.5},      # and where everybody has touched it
+	# the stone of the oath by the great door: pale and dull with age, dark and bright where eight hundred years of hands have been in it
+	"oath": {"lib": "stone.chiselled", "tile": 1.7, "sat": 0.10, "norm": true, "tint": "8d8773", "macro_k": 0.7, "nscale": 0.9, "calm": 0.15, "rough_mul": 0.92, "spec": 0.24},
+	"oath.d": {"lib": "stone.chiselled", "tile": 1.7, "sat": 0.10, "norm": true, "tint": "4c493f", "macro_k": 0.7, "nscale": 0.9, "calm": 0.15, "rough_mul": 0.95, "spec": 0.18},
+	"oath.w": {"lib": "stone.chiselled", "tile": 1.7, "sat": 0.10, "norm": true, "tint": "2f2c26", "macro_k": 0.3, "nscale": 0.10, "calm": 0.75, "rough_mul": 0.30, "rough_min": 0.14, "spec": 0.55},
+	"liz.r": {"lib": "stone.chiselled", "tile": 0.7, "sat": 0.12, "norm": true, "tint": "78857a", "macro_k": 0.3, "nscale": 0.4, "rough_mul": 0.70, "spec": 0.38},      # (what stands out on it: everybody has run a hand over that)
+	"liz.s": {"lib": "stone.chiselled", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "4a4038", "nscale": 0.2, "spec": 0.05, "cast": false},      # a scratch in paving, with the dirt of the yard in it
+	"liz": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.12, "norm": true, "tint": "56625a", "macro_k": 0.6, "nscale": 1.0, "calm": 0.1, "rough_mul": 0.86, "spec": 0.30},      # the Lizardmen's: a dark green one, out of the high tundra by Kold-Lod
 	"old.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.2, "norm": true, "nscale": 0.65, "flake": 0.16, "below": "6b675c", "cloud": 0.22, "brush": 0.42, "pour": 0.0, "tint": "cbc4b2", "spec": 0.25},      # (limed over, every spring)
 	"oc.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.65, "flake": 0.20, "below": "7c6543", "cloud": 0.85, "brush": 0.85, "pour": 0.62, "tint": "9a7340", "spec": 0.22},      # (ochre lime thrown at a wall out of buckets from above, year after year)
 	"lime.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.10, "below": "8a8272", "cloud": 0.22, "brush": 0.35, "pour": 0.15, "tint": "cbc4b2", "spec": 0.25},
@@ -568,6 +579,7 @@ const CD := {
 	"bar.f": {"lib": "metal.bronze.cast", "tile": 0.55, "norm": true, "sat": 0.35, "tint": "9c7437", "metal": 0.45, "rough_mul": 0.6, "rough_add": 0.20, "nscale": 0.12, "macro_k": 0.5, "spec": 0.5, "gi": Color(0.26, 0.16, 0.05)},      # ... and as it is painted
 	# the Chancellery of Seals
 	"rb.cr": {"cs": "cd_hung", "kind": 0, "tint": "c4201a", "through": 0.8}, "rb.sc": {"cs": "cd_hung", "kind": 0, "tint": "ab1738", "through": 0.8}, "rb.ma": {"cs": "cd_hung", "kind": 0, "tint": "84155c", "through": 0.8}, "rb.ro": {"cs": "cd_hung", "kind": 0, "tint": "501f74", "through": 0.8}, "rb.ol": {"cs": "cd_hung", "kind": 0, "tint": "26184a", "through": 0.8},
+	"rb.sf": {"cs": "cd_hung", "kind": 0, "tint": "b9741a", "vary": 0.0, "through": 0.45},      # the History Monks' ribbon, that comes down to the floor
 	"rb.bl": {"cs": "cd_hung", "kind": 0, "tint": "1560a8", "vary": 0.0, "through": 0.8}, "rb.wax": {"cs": "cd_hung", "kind": 1, "tint": "8a1d16", "rough": 0.46, "through": 0.15}, "rb.dk": {"cs": "cd_hung", "kind": 1, "tint": "2c1110", "rough": 0.52, "through": 0.1},
 	"rb.wh": {"cs": "cd_hung", "kind": 1, "tint": "a89c84", "rough": 0.5}, "rb.gi": {"cs": "cd_hung", "kind": 1, "tint": "1d1714", "rough": 0.5, "through": 0.05}, "rb.le": {"cs": "cd_hung", "kind": 2, "tint": "c9bb9c", "rough": 0.7, "vary": 0.12},
 	"wax.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.14, "below": "6f6656", "cloud": 0.30, "brush": 0.38, "pour": 0.05, "tint": "2f7a7e", "spec": 0.25, "smoke": Vector3(2.9, 5.2, 0.85), "gi": Color(0.06, 0.18, 0.18)},      # a workroom's lime: a green blue on which nobody loses a red thing, and smoked under the ceiling
@@ -685,6 +697,9 @@ const CD := {
 	"cau.sun": {"cs": "cd_caustic", "col": Vector3(1.0, 0.93, 0.80), "energy": 0.40, "scale": 1.0, "speed": 0.10, "bent": 0.50, "at": Vector3(0.0, 0.0, 0.0), "reach": 1000.0, "by_sun": 1.0, "cast": false, "gi": Color(0, 0, 0)},      # (the sun, thrown up off water)
 	# borders of glazed tile (tools/make_borders.py; cd_rooms.gd `framed`): the lower half a strip, the upper four tiles for the corners
 	"ja.b": {"cs": "cd_pic", "art": "ja_blue", "size": Vector2(1.0, 1.0), "metres": true, "rough": 0.11, "age": 0.10, "sat": 1.0, "tint": Vector3(0.95, 0.95, 0.95)},      # a jar from the coast, painted once round
+	"dome.old": {"cs": "cd_fresco", "art": "tr_carn", "lib": "plaster.white_stucco_02", "norm": true, "tint": "1f4a8c", "size": Vector2(0.62, 0.835), "gi": Color(0.05, 0.09, 0.24)},      # the walls of the Pleasure Dome, as they were before the wedding
+	"dome.olds": {"cs": "cd_fresco", "art": "tr_carn", "lib": "plaster.white_stucco_02", "norm": true, "tint": "1f4a8c", "size": Vector2(0.62, 0.835), "rub": Vector2(1.34, 1.74), "age": 0.72, "gi": Color(0.05, 0.09, 0.24)},      # ... where the servants are, and nobody has done them over: rubbed by every tray that has gone by
+	"bo.khat": {"cs": "cd_pic", "art": "bo_khat", "size": Vector2(0.576, 0.165), "metres": true, "rough": 0.34, "age": 0.10, "sat": 0.95, "tint": Vector3(0.92, 0.92, 0.92)},      # rods of brass, bone, ebony and red wood, glued and sawn across: round the rose of the household's instrument
 	"bo.blue": {"cs": "cd_pic", "art": "bo_blue", "size": Vector2(0.64, 0.32), "metres": true, "rough": 0.17, "age": 0.30, "sat": 1.0, "tint": Vector3(0.94, 0.94, 0.94)},
 	"bo.turq": {"cs": "cd_pic", "art": "bo_turq", "size": Vector2(0.64, 0.32), "metres": true, "rough": 0.17, "age": 0.30, "sat": 1.0, "tint": Vector3(0.94, 0.94, 0.94)},
 	"bo.white": {"cs": "cd_pic", "art": "bo_white", "size": Vector2(0.64, 0.32), "metres": true, "rough": 0.17, "age": 0.30, "sat": 1.0, "tint": Vector3(0.94, 0.94, 0.94)},
@@ -998,7 +1013,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco":
+		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco", "cd_flamed":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)

@@ -10,6 +10,7 @@ const Plan := preload("res://citadel/cd_plan.gd")
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
+const House := preload("res://citadel/cd_house.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
@@ -364,7 +365,7 @@ static func _larder(z: Node3D) -> void:
 		var ops: Array = Rooms.doors(r, a, b, {"door": {"s": Old.door({"h": 2.4})}})
 		if j == 1:
 			ops.append(Old.lamp(a.distance_to(b) * 0.5, 1.30))
-		Old.wall(z, a, b, r["c"], H, ops, {"seed": 511 + j, "old": 2.4, "e": 2.6, "reach": 26.0, "lamps": {"shadow": true}})
+		Old.wall(z, a, b, r["c"], H, ops, {"seed": 511 + j, "old": 2.4, "lime": "lw.#53799c", "e": 2.6, "reach": 26.0, "lamps": {"shadow": true}})
 	var hole := Sets.well(v2(-2.0, 26.0), v2(-1, 0), 1.8, 7.0, 12.0, 2.5, 0.8)
 	var shaft := Cd.rect2(11.2, 25.2, 12.8, 26.8)
 	Rooms.ceiling(z, r, P, H, {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "iron", "gap": 1.58, "board": "smok.w", "h": 0.34, "w": 0.27, "wells": [hole, shaft]})
@@ -470,7 +471,19 @@ static func _jars(z: Node3D, k: Cd) -> void:
 				if n > 41:
 					continue
 				var at := Vector3(lerpf(x0, x1, (i + 0.5) / float(q[4])) + rng.randf_range(-0.02, 0.02), -0.42 + rng.randf_range(-0.07, 0.05), lerpf(z0, z1, (j + 0.5) / float(q[5])) + rng.randf_range(-0.03, 0.03))
-				k.put(_pithos(k, rng.randi() % 3), Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.012, 0.012)), at))
+				var kind := rng.randi() % 3
+				k.put(_pithos(k, kind), Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.012, 0.012)), at))
+				if n == 35:      # (one of the front row, in the last bed: somebody has tied something round its neck)
+					var h: float = [2.02, 1.90, 2.10][kind]
+					var a: float = [0.585, 0.62, 0.55][kind] * 0.52
+					var neck := at + Vector3(0, h * 0.945, 0)
+					var loop := PackedVector3Array()
+					for e in 25:
+						loop.append(neck + Vector3(sin(TAU * e / 24.0) * a, 0.006 * sin(e * 1.1), -cos(TAU * e / 24.0) * a))
+					k.tube("hair", loop, 0.0085, 6)
+					var r0 := a / 0.52
+					k.put(House.down(k, [v2(a, 0.0), v2(r0 * 0.62, -h * 0.045), v2(r0 * 0.86, -h * 0.205), v2(r0 * 0.985, -h * 0.425)]), Transform3D(Basis(Vector3.UP, PI + 0.25), neck))
+					z.thing({"id": "kitchen.hair", "p": neck + Vector3(0.0, -0.12, -a - 0.10), "kind": "look", "reach": 2.6})
 	z.thing({"id": "kitchen.jars", "p": Vector3(12.0, 1.2, 28.2), "kind": "look", "reach": 5.0})
 	z.thing({"id": "kitchen.jars.seal", "p": Vector3(2.0, 1.4, 29.0), "kind": "read"})
 

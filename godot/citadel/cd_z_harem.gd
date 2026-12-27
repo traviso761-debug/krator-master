@@ -239,8 +239,9 @@ static func _school(z: Node3D) -> void:
 	for i in range(96, -1, -1):
 		plan.append(v2(X0 + side(ws[i]), ws[i]))
 	k.flat("mapl", plan, 0.0, true)
-	for q: Array in [[0.030, "pt.#1f1914"], [0.011, "spru"]]:
-		k.flat(q[1], Cd.rect2(15.0 - float(q[0]), -11.9, 15.0 + float(q[0]), 11.9), 0.003 if float(q[0]) > 0.02 else 0.005, true)
+	for i in 34:      # ... and down the seam a strip of inlay, as in every good one: rods of brass, bone and ebony, sawn across like a loaf
+		var u0 := 0.70 * i
+		k.piece_of("bo.khat", Vector3(15.0 - 0.10, 0.004, -11.9 + u0), Vector3(15.0 - 0.10, 0.004, -11.2 + u0), Vector3(15.0 + 0.10, 0.004, -11.2 + u0), Vector3(15.0 + 0.10, 0.004, -11.9 + u0), Rect2(u0 * 0.825, 0.0, 0.70 * 0.825, 0.165))
 	for j in 8:      # each half is glued up of five boards: no tree is as broad as that
 		var x := 15.0 + (j - 3.5 + (0.5 if j > 3 else -0.5)) * 0.94
 		for p: PackedVector2Array in Geometry2D.intersect_polygons(Cd.rect2(x - 0.005, -11.9, x + 0.005, 11.9), plan):
@@ -266,7 +267,7 @@ static func _school(z: Node3D) -> void:
 				var ww := clampf(w, -12.0, -gap) if s < 0.0 and part == 0 else (clampf(w, gap, 12.0) if s < 0.0 else w)
 				A.append(Vector3(X - s * side(ww), 0.0, ww))
 				B.append(Vector3(X - s * side(ww), H, ww))
-			k.rule("mapl", A, B, s)
+			k.rule("mapl.s", A, B, s)
 			# the lining, cut half through every hand's breadth so that it would take the bend
 			for q: Array in [[0.0, 0.20], [H - 0.22, H]]:
 				var a0 := PackedVector3Array()
@@ -277,11 +278,11 @@ static func _school(z: Node3D) -> void:
 					a0.append(p + Vector3(0, q[0], 0) + o)
 					a1.append(p + Vector3(0, q[1], 0) + o)
 					b1.append(p + Vector3(0, q[1] if float(q[0]) == 0.0 else q[0], 0))
-				k.rule("spru", a0, a1, s)
+				k.rule("spru.s", a0, a1, s)
 				if float(q[0]) == 0.0:
-					k.rule("spru", a1, b1, s)
+					k.rule("spru.s", a1, b1, s)
 				else:
-					k.rule("spru", b1, a0, s)
+					k.rule("spru.s", b1, a0, s)
 				for i in range(1, A.size()):
 					if A[i].distance_to(A[i - 1]) < 0.02:
 						continue
@@ -301,8 +302,9 @@ static func _school(z: Node3D) -> void:
 	var fr := Cd.wall_frame(v2(X0 + WAIST + 0.04, -12.0), v2(X0 + WAIST + 0.04, 12.0), v2(15.0, 0.0), 0.0)
 	var op := {"s": 12.0, "w": 2.0, "h": 3.0, "head": "persian", "orders": [[0.10, -0.04, "wal"], [0.03, 0.0, "pt.#1f1914"]], "rev": "spru", "deep": X0 + WAIST + 0.04 - 9.7}
 	k.push(fr)
-	k.skin("mapl", 12.0 - gap, 12.0 + gap, 0.0, H, [Cd.hole(op)])
+	k.skin("mapl.s", 12.0 - gap, 12.0 + gap, 0.0, H, [Cd.hole(op)])
 	k.opening(op)
+	Rooms.border(k, op, "bo.khat", 0.12, 0.285, 0.006, 0.0, 0.165)
 	k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.sol_box(X0 - 0.6, 0.0, minf(s * 1.0, s * gap), X0 + WAIST + 0.04, 3.2, maxf(s * 1.0, s * gap))
@@ -311,7 +313,7 @@ static func _school(z: Node3D) -> void:
 	var st := {"door": {"h": {"head": "trap", "orders": [[0.10, -0.04, "wal"], [0.03, 0.0, "pt.#1f1914"]], "rev": "spru"}}}
 	for j: int in [0, 2]:
 		Valide._by_hand(z, r, j, st, float(r["h"]), func(holes: Array, L: float) -> void:
-			k.skin("mapl", 1.55, L - 1.55, 0.0, H, holes)
+			k.skin("mapl.s", 1.55, L - 1.55, 0.0, H, holes)
 			for q: Array in [[0.0, 0.22], [H - 0.22, H]]:
 				if float(q[0]) > 0.1 or holes.is_empty():
 					k.bx("spru", 1.4, q[0], 0.0, L - 1.4, q[1], 0.08, 0.01, "n"))
@@ -338,13 +340,13 @@ static func _school(z: Node3D) -> void:
 			for i in 41:
 				A.append(under[i] + d * s)
 				B.append(over[i] + d * s)
-			k.rule("spru", A, B, s)
+			k.rule("spru.s", A, B, s)
 		var A := PackedVector3Array()
 		var B := PackedVector3Array()
 		for i in 41:
 			A.append(under[i] - d)
 			B.append(under[i] + d)
-		k.rule("spru", A, B, 1.0)
+		k.rule("spru.s", A, B, 1.0)
 	# six posts carry the strings' weight down through the box (the bridges stand over them, on the roof)
 	for x: float in [13.7, 16.7]:
 		for w: float in [-8.1, 0.0, 8.1]:
@@ -359,9 +361,13 @@ static func _school(z: Node3D) -> void:
 		k.lathe("spru", PackedVector2Array([v2(1.5, H), v2(1.5, H + 0.14)]), 48, 0.0, TAU, true)
 		k.lathe("pt.wh", PackedVector2Array([v2(1.56, H + 0.14), v2(1.56, 8.30)]), 48, 0.0, TAU, true)
 		k.band("spru", Cd.ring(48, 1.56), Cd.ring(48, 1.5), H + 0.14, true)
+		for i in 48:      # and round it, let into the belly, the inlay
+			var a0 := TAU * i / 48.0
+			var a1 := TAU * (i + 1) / 48.0
+			k.piece_of("bo.khat", Vector3(cos(a1) * 1.52, H - 0.004, sin(a1) * 1.52), Vector3(cos(a0) * 1.52, H - 0.004, sin(a0) * 1.52), Vector3(cos(a0) * 1.72, H - 0.004, sin(a0) * 1.72), Vector3(cos(a1) * 1.72, H - 0.004, sin(a1) * 1.72), Rect2(1.728 * (47 - i) / 48.0 * 5.0, 0.0, 1.728 * 5.0 / 48.0, 0.165))
 		k.pop()
 		k.lathe_at("win", c, PackedVector2Array([v2(0.0, 8.28), v2(1.56, 8.28)]), 48)
-		z.area(Vector3(c.x, H - 0.25, c.y), Vector3.DOWN, 2.4, 2.4, Color(0.97, 0.97, 0.94), 1.25, 14.0, {"role": "day", "gi": 1.6, "fog": 0.7, "spec": 0.1})
+		z.area(Vector3(c.x, H - 0.25, c.y), Vector3.DOWN, 2.4, 2.4, Color(0.90, 0.95, 1.0), 1.25, 14.0, {"role": "day", "gi": 1.4, "fog": 0.7, "spec": 0.1})
 		z.glass_sun("Rose%d" % j, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, H + 0.02, c.y)), 3.0, 3.0, "gl_rosa", 62.0, Vector3(X0, 0, -12.0), Vector3(X1, H, 12.0), {"round": true, "k": 0.0018, "mean": Color(1.0, 0.90, 0.74), "back_r": 12.0})
 	z.probe(Vector3(15.0, 3.4, 0.0), Vector3(9.4, 7.4, 24.2), {"interior": true, "box": true, "off": Vector3(-0.8, -0.6, 1.6)})
 	# the maker's label, where one can read it through the southern rose from above, as on any other
@@ -373,6 +379,8 @@ static func _school(z: Node3D) -> void:
 	for i in 9:
 		k.flat("pt.#4a1d16", Cd.moved(Cd.ring(10, 0.014), v2(14.52 + 0.12 * i, 7.44)), 0.0135, true)
 	_ten(z, k)
+	_samyu(z, k)
+	_bags(z, k)
 	z.thing({"id": "harem.school.label", "p": Vector3(15.0, 0.1, 7.0), "kind": "read", "reach": 2.8})
 	z.thing({"id": "harem.school.rose", "p": Vector3(15.0, 6.6, 5.4), "kind": "look", "reach": 9.0})
 	z.thing({"id": "harem.school.posts", "p": Vector3(13.7, 1.6, 0.0), "kind": "look", "reach": 2.6})
@@ -446,6 +454,151 @@ static func dulcimer(k: Cd, body := "wal.p", s := 1.0) -> String:
 			p.bx("brass", x * h - 0.004, 0.07, w - 0.004, x * h + 0.004, 0.092, w + 0.004, 0.0)
 	p.pop()
 	return nm
+
+
+## THE FIFTH SAMYU'S DULCIMER, in the middle of the room, between the two roses, on its stand and on a silk: whoever comes in by the waist walks straight up to it. Nobody has said that it is
+## not to be touched
+static func _samyu(z: Node3D, k: Cd) -> void:
+	var c := Vector3(15.28, 0.0, 0.0)
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), c))      # (its long side, and whoever plays it, to the west)
+	var W := "lq.#3d0d0d"
+	for s: float in [-1.0, 1.0]:      # two crosses with lions' feet that are only feet, and a rail between them
+		for e: float in [-1.0, 1.0]:
+			k.tube("wal", PackedVector3Array([Vector3(s * 0.40, 0.012, e * 0.205), Vector3(s * 0.40, 0.030, e * 0.195), Vector3(s * 0.40, 0.31, 0.0), Vector3(s * 0.40, 0.585, e * -0.185)]), [0.026, 0.017, 0.020, 0.015], 9, true)
+			k.ball("gilt.2", Vector3(s * 0.40, 0.012, e * 0.205), 0.024, 10, 0.55)
+		k.lathe_at("gilt.2", v2(s * 0.40, 0.0), PackedVector2Array([v2(0.0, 0.284), v2(0.026, 0.290), v2(0.026, 0.330), v2(0.0, 0.336)]), 12)
+	k.tube("wal", PackedVector3Array([Vector3(-0.40, 0.31, 0), Vector3(0.40, 0.31, 0)]), 0.013, 8)
+	for e: float in [-1.0, 1.0]:
+		k.bx("wal", -0.50, 0.575, e * 0.185 - 0.020, 0.50, 0.600, e * 0.185 + 0.020, 0.005)
+	# the silk under it: it hangs down before and behind
+	k.put(_scarf(k), Transform3D(Basis.IDENTITY, Vector3(0, 0.602, 0)))
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.610, 0)))
+	var A := PackedVector2Array([v2(-0.36, -0.235), v2(0.36, -0.235), v2(0.62, 0.235), v2(-0.62, 0.235)])
+	var high := 0.086
+	k.prism(W, A, 0.0, high)
+	for i in 4:      # the inlay round its sides
+		var a := A[i]
+		var b := A[(i + 1) % 4]
+		var n := v2(b.y - a.y, a.x - b.x).normalized() * 0.0012
+		var L := a.distance_to(b)
+		k.piece_of("bo.khat", Vector3(b.x + n.x, 0.018, b.y + n.y), Vector3(a.x + n.x, 0.018, a.y + n.y), Vector3(a.x + n.x, 0.068, a.y + n.y), Vector3(b.x + n.x, 0.068, b.y + n.y), Rect2(0.0, 0.0, L * 3.3, 0.165))
+	k.flat("spru", Cd.inset(A, 0.020), high + 0.0012, true)
+	for s: float in [-1.0, 1.0]:      # two roses of gilt paper, eight spokes and a ring of holes
+		var q := v2(s * 0.235, 0.045)
+		k.flat("pt.bk", Cd.moved(Cd.ring(30, 0.066), q), high + 0.0020, true)
+		k.band("gilt.2", Cd.moved(Cd.ring(30, 0.070), q), Cd.moved(Cd.ring(30, 0.061), q), high + 0.0032, true)
+		k.band("gilt.2", Cd.moved(Cd.ring(24, 0.030), q), Cd.moved(Cd.ring(24, 0.024), q), high + 0.0030, true)
+		for i in 8:
+			var d := v2(cos(TAU * i / 8.0), sin(TAU * i / 8.0))
+			var t := v2(-d.y, d.x) * 0.0022
+			k.flat("gilt.2", PackedVector2Array([q + d * 0.010 - t, q + d * 0.062 - t, q + d * 0.062 + t, q + d * 0.010 + t]), high + 0.0028, true)
+			k.band("gilt.2", Cd.moved(Cd.ring(10, 0.0100), q + d.rotated(PI / 8.0) * 0.0465), Cd.moved(Cd.ring(10, 0.0066), q + d.rotated(PI / 8.0) * 0.0465), high + 0.0026, true)
+	for x: float in [-0.315, 0.0, 0.315]:      # three bridges of horn on ebony
+		k.bx("pt.bk", x - 0.008, high, -0.215, x + 0.008, high + 0.012, 0.215, 0.002, "b")
+		k.bx("horn", x - 0.003, high + 0.012, -0.215, x + 0.003, high + 0.022, 0.215, 0.001, "b")
+	for i in 17:      # seventeen strings of three wires; the pins on the one side are brass, on the other they have heads of turquoise
+		var w := lerpf(-0.200, 0.200, i / 16.0)
+		var hw := lerpf(0.36, 0.62, (w + 0.235) / 0.47) - 0.034
+		for t in 3:
+			var ww := w + (t - 1) * 0.0034
+			k.tube("brass" if i % 2 else "silv", PackedVector3Array([Vector3(-hw, high + 0.010, ww), Vector3(-0.315, high + 0.0222, ww), Vector3(0.0, high + 0.0222, ww), Vector3(0.315, high + 0.0222, ww), Vector3(hw, high + 0.010, ww)]), 0.0007, 3)
+		k.bx("brass", -hw - 0.003, high, w - 0.006, -hw + 0.003, high + 0.013, w + 0.006, 0.001, "b")
+		k.tube("brass", PackedVector3Array([Vector3(hw, high, w), Vector3(hw, high + 0.030, w)]), 0.0024, 6)
+		k.ball("gz.#1f8a86", Vector3(hw, high + 0.034, w), 0.0058, 8)
+	for s: float in [-1.0, 1.0]:      # his hammers: horn, with a little red felt on the one side, for playing softly
+		k.push(Transform3D(Basis(Vector3.UP, s * 0.13 + PI * 0.5), Vector3(0.10 + s * 0.012, high + 0.0275, -0.02 + 0.055 * s)))
+		k.tube("horn", PackedVector3Array([Vector3(-0.13, 0.0, 0.0), Vector3(0.0, 0.004, 0.0), Vector3(0.115, 0.0, 0.0), Vector3(0.130, 0.008, 0.0)]), [0.0040, 0.0026, 0.0030, 0.0042], 7, true)
+		k.bx("wo.#7a1a18", 0.112, -0.0050, -0.004, 0.134, -0.0008, 0.004, 0.001)
+		k.pop()
+	k.pop()
+	k.sol_box(-0.62, 0.0, -0.24, 0.62, 0.72, 0.24)
+	k.pop()
+	z.spot(c + Vector3(-0.6, H_LAMP - 0.4, 0.0), c + Vector3(0, 0.6, 0), Color(1.0, 0.88, 0.70), 2.0, 8.0, 15.0, {"shadow": true, "edge": 1.4, "gi": 0.4, "fog": 0.9, "spec": 0.8})
+	z.thing({"id": "harem.school.samyu", "p": c + Vector3(-0.1, 0.72, 0.0), "kind": "use", "reach": 2.4, "act": func() -> void:
+		if z.host != null:
+			z.host.sound("dulcimer", c + Vector3(0, 0.7, 0), 0.8)})
+
+
+## a silk of two metres laid over the stand's rails: down in front of it, and down behind
+static func _scarf(k: Cd) -> String:
+	if not k.has_part("samyu_silk"):
+		var p := k.piece("samyu_silk", 40.0)
+		p.push(Transform3D(Basis(Vector3.RIGHT, 0.0), Vector3.ZERO))
+		var line := func(v: float) -> Vector2:      # (z and y along it)
+			var t := v * 1.02 - 0.51
+			var e := absf(t)
+			return Vector2(signf(t) * minf(e, 0.212 + 0.02 * minf(1.0, maxf(0.0, e - 0.212) * 6.0)), -maxf(0.0, e - 0.205))
+		for up: bool in [true, false]:
+			var rows: Array = []
+			for i in 27:
+				var v := i / 26.0
+				var q: Vector2 = line.call(v)
+				var row := PackedVector3Array()
+				for j in 25:
+					var x := (j / 24.0 - 0.5) * 0.92
+					var hang := maxf(0.0, -q.y)
+					row.append(Vector3(x * (1.0 - 0.10 * hang), q.y, q.x + signf(q.x) * hang * (0.030 + 0.045 * sin(x * 21.0 + signf(q.x))) + (0.0 if up else 0.0)))
+				rows.append(row)
+			p.sheet("br.suns", rows, false, -1.0 if up else 1.0)
+		p.pop()
+	return "samyu_silk"
+
+
+## what the other nineteen are carried home in: bags of silk, each on its peg by its owner's place. No mother has asked another what colour she was taking
+static func _bags(z: Node3D, k: Cd) -> void:
+	var hues := ["da.#7d2b26", "rd.sea", "da.#2c5745", "ab.gold", "da.#543a6e", "ab.blue"]
+	var at := [-8.95, -7.05, -5.15, 5.15, 7.05, 8.95]
+	for i in 6:
+		var w: float = at[i]
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(10.4 + side(w) + 0.004, 0.0, w)))
+		k.tube("wal", PackedVector3Array([Vector3(0, 2.44, 0.0), Vector3(0, 2.46, 0.075), Vector3(0, 2.50, 0.10)]), [0.016, 0.012, 0.015], 8, true)
+		k.put(_bag(k, hues[i], i), Transform3D(Basis(Vector3(0, 0, 1), 0.03 * sin(i * 2.7)), Vector3(0, 2.42, 0.055)))
+		k.pop()
+	for w: float in [-8.0, -4.2, 4.2, 8.0]:      # over every second place an oil lamp on an arm
+		var fr := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(10.4 + side(w) + 0.004, 2.05, w))
+		k.put(Parts.arm_lamp(k, "g.oil", "bron"), fr)
+		z.omni(fr * Vector3(0, 0.34, 0.46), Color(1.0, 0.82, 0.60), 0.8, 4.5, {"role": "eve", "by": 0.05, "gi": 0.8, "fog": 0.4, "spec": 0.5})
+
+
+static func _bag(k: Cd, key: String, j: int) -> String:
+	var nm := ("dulcibag_%s" % key).replace("#", "").replace(".", "_")
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	# [how far down, half its width to the left and to the right, how thick]: a neck drawn together, and in it something with one side slanting
+	var rows: Array = []
+	for q: Array in [[0.055, 0.055, 0.055, 0.040], [0.095, 0.062, 0.060, 0.044], [0.130, 0.034, 0.034, 0.030], [0.165, 0.060, 0.062, 0.044], [0.215, 0.135, 0.150, 0.052], [0.260, 0.172, 0.186, 0.056], [0.42, 0.186, 0.200, 0.058], [0.62, 0.200, 0.214, 0.060], [0.85, 0.214, 0.230, 0.062], [1.06, 0.226, 0.242, 0.060], [1.12, 0.216, 0.232, 0.050], [1.145, 0.150, 0.170, 0.020], [1.150, 0.02, 0.02, 0.004]]:
+		var row := PackedVector3Array()
+		var soft := smoothstep(0.42, 0.13, float(q[0])) + 0.18
+		for i in 41:
+			var a := TAU * (i % 40) / 40.0
+			var c := cos(a)
+			var s := sin(a)
+			var x := signf(c) * pow(absf(c), 0.55) * (float(q[2]) if c > 0.0 else float(q[1]))
+			var zz := signf(s) * pow(absf(s), 0.62) * float(q[3])
+			var fold := 1.0 + 0.10 * soft * sin(a * 9.0 + j) + 0.02 * sin(a * 4.0 + float(q[0]) * 7.0 + j)
+			row.append(Vector3(x * fold, -float(q[0]) + 0.006 * soft * sin(a * 5.0 + j), maxf(zz * fold, -0.047)))
+		rows.append(row)
+	p.sheet(key, rows, true, 1.0)
+	var ring := PackedVector3Array()
+	for i in 17:
+		var a := TAU * i / 16.0
+		ring.append(Vector3(cos(a) * 0.037, -0.130, sin(a) * 0.033))
+	p.tube("wo.#54201a", ring, 0.006, 6)
+	p.tube("wo.#54201a", PackedVector3Array([Vector3(-0.03, -0.130, 0.01), Vector3(-0.012, -0.03, 0.02), Vector3(0.0, 0.052, 0.018), Vector3(0.012, -0.03, 0.02), Vector3(0.03, -0.130, 0.01)]), 0.0045, 6)
+	p.tube("wo.#54201a", PackedVector3Array([Vector3(0.02, -0.132, 0.034), Vector3(0.035, -0.20, 0.060), Vector3(0.045, -0.30, 0.066)]), 0.0038, 5)
+	p.put_flat(_knob(k), Transform3D(Basis.IDENTITY, Vector3(0.045, -0.30, 0.066)), k)
+	return nm
+
+
+static func _knob(k: Cd) -> String:
+	if not k.has_part("bagknob"):
+		var p := k.piece("bagknob", 20.0)
+		p.ball("wo.#54201a", Vector3(0, -0.008, 0), 0.011, 10)
+		for i in 12:
+			var a := TAU * i / 12.0
+			p.tube("wo.#54201a", PackedVector3Array([Vector3(cos(a) * 0.006, -0.014, sin(a) * 0.006), Vector3(cos(a) * 0.010, -0.05, sin(a) * 0.010), Vector3(cos(a) * 0.009, -0.092, sin(a) * 0.009)]), 0.0016, 4)
+	return "bagknob"
 
 
 ## ten of the twenty sleep here (the others have mothers in the town), and each of the ten has a hole the size of a coin beside her pillow, to look out by. Ten beds alike; what
@@ -543,7 +696,7 @@ static func _ten(z: Node3D, k: Cd) -> void:
 	for w: float in [-9.0, 9.0]:      # by night two dishes of oil under the bars
 		k.put(Vision._lamp(k), Transform3D(Basis.IDENTITY.scaled(Vector3(1.6, 1.6, 1.6)), Vector3(12.9, 3.35, w)))
 		k.tube("bron", PackedVector3Array([Vector3(12.9, 3.34, w), Vector3(12.9, H_LAMP + 0.30, w)]), 0.004, 5)
-		z.omni(Vector3(12.9, 2.62, w), Color(1.0, 0.82, 0.58), 1.6, 9.0, {"role": "eve", "by": 0.06, "gi": 1.2, "fog": 0.5, "shadow": w < 0.0})
+		z.omni(Vector3(12.9, 2.62, w), Color(1.0, 0.84, 0.62), 2.0, 10.0, {"role": "eve", "by": 0.04, "gi": 1.2, "fog": 0.5, "shadow": w < 0.0})
 	z.thing({"id": "harem.school.holes", "p": Vector3(19.0, 1.0, -3.4), "kind": "look", "reach": 2.4})
 	z.thing({"id": "harem.school.sheet", "p": Vector3(15.0, 0.7, 11.0), "kind": "look", "reach": 3.6})
 	z.thing({"id": "harem.school.packed", "p": Vector3(18.6, 0.7, 7.8), "kind": "look", "reach": 2.2})

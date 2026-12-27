@@ -4,8 +4,9 @@ over the trees and round under the arch (tr_scroll.png, .64 x 1.12 m, joining it
 
 A cypress, which is always the same, and wound round it an almond in flower, which is not: the old pair of the plain's painters. Only the paint is drawn. What has none (alpha 0) is
 the wall's ground, and that takes the hour of the vault over it: rose by the door, night by the throne. Two panels side by side in one picture, so that no arch has the same tree twice.
+And the flowers that the walls of the Pleasure Dome had before it was done in black and white (tr_carn.png, .62 x .84 m, joining itself; cd_house.gd behind).
 
-    cd godot/citadel/tools && python3 make_trees.py [almond] [scroll]
+    cd godot/citadel/tools && python3 make_trees.py [almond] [scroll] [carn]
 """
 import math, random, sys
 import numpy as np
@@ -418,6 +419,123 @@ def almonds():
     return im
 
 
+def carn():
+    """red flowers, each with a gold heart, standing in rows on their stems between long bent leaves, each row half a step along: the walls of a pleasure house"""
+    TX, TY = 832, 1120
+    im = Image.new('RGBA', (TX * S, TY * S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    red, dark, light = (178, 40, 32), (104, 20, 22), (214, 92, 70)
+    gold, leaf_, pale, white = (200, 160, 84), (46, 98, 66), (118, 150, 92), (238, 230, 212)
+    rng = random.Random(9)
+
+    def poly(pts, c):
+        for ox in (-TX, 0, TX):
+            for oy in (-TY, 0, TY):
+                d.polygon([((x + ox) * S, (y + oy) * S) for x, y in pts], fill=rgb(c))
+
+    def disc(x, y, r, c):
+        for ox in (-TX, 0, TX):
+            for oy in (-TY, 0, TY):
+                d.ellipse([(x + ox - r) * S, (y + oy - r) * S, (x + ox + r) * S, (y + oy + r) * S], fill=rgb(c))
+
+    def line(pts, w0, w1, c):
+        n = len(pts)
+        for i in range(n - 1):
+            m = max(1, int(math.dist(pts[i], pts[i + 1]) / 1.5))
+            for j in range(m):
+                disc(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * j / m, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * j / m, (w0 + (w1 - w0) * i / n) / 2, c)
+
+    def petal(x, y, a, l, w, c):      # narrow at its foot, its end broad and cut in teeth
+        ux, uy = math.cos(a), math.sin(a)
+        pts = []
+        for i in range(8):
+            t = i / 7
+            pts.append((l * t * 0.88, -w * (0.10 + 0.90 * t ** 1.5) / 2))
+        k = 5
+        for i in range(k * 2 + 1):
+            b = -0.5 + i / (k * 2)
+            pts.append((l * (0.90 + 0.10 * math.cos(b * 2.4) - (0.055 if i % 2 else 0.0)), w * b))
+        for i in range(8):
+            t = 1 - i / 7
+            pts.append((l * t * 0.88, w * (0.10 + 0.90 * t ** 1.5) / 2))
+        at = lambda px, py: (x + ux * px - uy * py, y + uy * px + ux * py)
+        poly([at(*q) for q in pts], dark)
+        poly([at(q[0] * 0.965, q[1] * 0.90) for q in pts], c)
+        for b in (-0.24, 0.0, 0.24):
+            line([at(l * 0.34, w * b * 0.4), at(l * 0.80, w * b)], 1.6, 3.6, mix(c, dark, 0.45))
+
+    def head(x, y, a, s):      # seen from the side, as one draws a carnation
+        for n, l, w, sp, c in ((9, 150, 62, 1.42, mix(red, dark, 0.30)), (8, 122, 56, 1.16, red), (6, 92, 48, 0.84, mix(red, light, 0.45)), (4, 60, 34, 0.50, light)):
+            order = sorted(range(n), key=lambda i: -abs(i - (n - 1) / 2))
+            for i in order:
+                b = -sp + 2 * sp * i / (n - 1)
+                petal(x, y, a + b, l * s * (1 - 0.10 * abs(b)), w * s, c)
+        ux, uy = math.cos(a), math.sin(a)
+        drop = [(6, 0), (14, -11), (28, -15), (42, -9), (56, 0), (42, 9), (28, 15), (14, 11)]      # its heart, a drop of gold (a ring with a dot in it would be an eye)
+        poly([(x + (ux * q[0] - uy * q[1]) * s, y + (uy * q[0] + ux * q[1]) * s) for q in drop], gold)
+        for i in range(9):
+            b = -1.1 + 2.2 * i / 8
+            disc(x + ux * 27 * s + math.cos(a + b) * 30 * s, y + uy * 27 * s + math.sin(a + b) * 30 * s, 3.4 * s, gold)
+        cup = [(-46, -7), (-30, -15), (-6, -19), (8, -17), (0, -8), (10, 0), (0, 8), (8, 17), (-6, 19), (-30, 15), (-46, 7)]
+        poly([(x + (ux * q[0] - uy * q[1]) * s, y + (uy * q[0] + ux * q[1]) * s) for q in cup], leaf_)
+
+    def long_leaf(x, y, a, l, w, bend):      # a reed's leaf, two-coloured, its point bent over
+        o = curl(x, y, a, l, w, bend)
+        n = len(o) // 2
+        a_, b_ = o[:n], o[n:][::-1]
+        mid = [((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in zip(a_, b_)]
+        poly(a_ + mid[::-1], pale)
+        poly(b_ + mid[::-1], leaf_)
+        line(mid[1:-1], 2.4, 1.2, gold)
+
+    for j in range(2):
+        cx, foot = TX * (0.25 + 0.5 * j), TY * (0.985 if j == 0 else 0.485)
+        hand = 1 if j == 0 else -1
+        stem = smooth([(cx - hand * 6, foot), (cx + hand * 26, foot - 130), (cx - hand * 14, foot - 270), (cx + hand * 6, foot - 372)], 14)
+        for q in ((0.10, -1, 330, 58, 1.25), (0.06, 1, 372, 64, -1.35), (0.40, 1, 200, 40, -1.5), (0.44, -1, 176, 36, 1.45)):
+            x, y = stem[int(q[0] * (len(stem) - 1))]
+            long_leaf(x, y, -math.pi / 2 + q[1] * hand * 0.62, q[2], q[3], q[4] * hand)
+        line(stem, 9, 7, leaf_)
+        for t, sd, l in ((0.30, -1, 128), (0.52, 1, 118)):      # two buds that have shown their colour
+            x, y = stem[int(t * (len(stem) - 1))]
+            a = -math.pi / 2 + sd * hand * 1.02
+            e = (x + math.cos(a) * l, y + math.sin(a) * l)
+            m = (x + math.cos(a + sd * hand * 0.35) * l * 0.55, y + math.sin(a + sd * hand * 0.35) * l * 0.55)
+            way = smooth([(x, y), m, e], 10)
+            line(way, 6, 5, leaf_)
+            b = math.atan2(e[1] - m[1], e[0] - m[0]) - sd * hand * 0.5
+            for k_ in (-0.34, 0.34, 0.0):
+                petal(e[0], e[1], b + k_, 50, 26, red if k_ else light)
+            poly([(e[0] + math.cos(b) * q[0] - math.sin(b) * q[1], e[1] + math.sin(b) * q[0] + math.cos(b) * q[1]) for q in ((-20, -5), (-4, -13), (24, -13), (14, 0), (24, 13), (-4, 13), (-20, 5))], leaf_)
+        head(stem[-1][0], stem[-1][1], -math.pi / 2 + hand * 0.10, 1.0)
+    a = np.asarray(im)[..., 3]
+    n = 0
+    for tall in (1, 0):      # sprigs with three white flowers wherever the wall is still empty, and between them three drops of gold
+        for y in range(16, TY, 34):
+            for x in range(16, TX, 34):
+                x1, y1 = x + rng.uniform(-6, 6), y + rng.uniform(-6, 6)
+                if not all(a[int((y1 + math.sin(math.tau * k / 14) * q) % TY) * S, int((x1 + math.cos(math.tau * k / 14) * q) % TX) * S] == 0 for k in range(14) for q in ((4, 20, 38, 52) if tall else (3, 13, 24))):
+                    continue
+                n += 1
+                if tall:
+                    lean = rng.uniform(-0.25, 0.25)
+                    for k, (b, l) in enumerate(((-0.62, 34), (0.62, 34), (0.0, 46))):
+                        e = (x1 + math.sin(b + lean) * l, y1 + 26 - math.cos(b + lean) * l)
+                        line([(x1, y1 + 26), (x1 + math.sin(b * 0.4 + lean) * l * 0.5, y1 + 26 - l * 0.5), e], 3.4, 2.4, pale)
+                        b0 = rng.random() * 7
+                        for i in range(5):
+                            disc(e[0] + math.cos(b0 + math.tau * i / 5) * 7.6, e[1] + math.sin(b0 + math.tau * i / 5) * 7.6, 5.0, white)
+                        disc(e[0], e[1], 3.4, gold)
+                    poly(curl(x1, y1 + 22, 0.15, 24, 11, -0.9), leaf_)
+                    poly(curl(x1, y1 + 22, math.pi - 0.15, 24, 11, 0.9), leaf_)
+                else:
+                    for k in range(3):
+                        b = math.tau * k / 3 - math.pi / 2
+                        disc(x1 + math.cos(b) * 6.0, y1 + math.sin(b) * 6.0, 3.2, gold)
+                a = np.asarray(im)[..., 3]
+    return im.resize((TX, TY), Image.LANCZOS)
+
+
 def save(im, out):
     # the colour of what is not painted runs on from what is, so that no dark seam shows where the picture is made small
     q = np.asarray(im).astype(np.float32) / 255.0
@@ -437,5 +555,5 @@ def save(im, out):
 
 
 if __name__ == '__main__':
-    for name in sys.argv[1:] or ['almond', 'scroll']:
-        save({'almond': almonds, 'scroll': scroll}[name](), '../data/art/tr_%s.png' % name)
+    for name in sys.argv[1:] or ['almond', 'scroll', 'carn']:
+        save({'almond': almonds, 'scroll': scroll, 'carn': carn}[name](), '../data/art/tr_%s.png' % name)

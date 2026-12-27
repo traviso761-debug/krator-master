@@ -32,7 +32,7 @@ const LINES := [
 	{"id": "mingled", "say": "wer waj xāḍ da miṅgal meśā", "at": "night", "held": "Stand on the brass. The fountain is in the left ear and the caves are in the right. There is a fine for humming."},
 	{"id": "caves", "say": "phrām da phāuṃṭã aṃḍ da kew", "at": "ice", "held": "From the fountain and the caves. It is the shortest line that has two buildings in it."},
 	{"id": "miracle", "say": "iṭ waj e mirākal ab rer ḍiwāis", "at": "wheel", "held": "A device done rarely. The peacock is wound on one day of the year. It has been wound today; it is always said to have been wound today."},
-	{"id": "ice", "say": "e sanī peleśā-ḍhom wid kew ab āis", "at": "ice", "held": "A dome of the sun, and ice. It was the twelfth Sultan who saw that the line could simply be obeyed. Until then the ice had come up in buckets."},
+	{"id": "ice", "say": "e sanī peleśā-ḍhom wid kew ab āis", "at": "ice", "held": "A dome of the sun, and ice. It was Davit, the philosopher, who saw that the line could simply be obeyed. Until then the ice had come up in buckets."},
 	{"id": "damsel", "say": "e ḍāmsal wid e ḍalsimar", "at": "harem", "held": "The Ḍāmsal gave us the Song. Twenty pupils are taught to play as if any of them might be she. One of them, it is thought, is."},
 	{"id": "vision", "say": "ĩ e wiśã waṃs āi sā", "at": "harem", "held": "Somebody saw her, once. It does not say who. Four families claim him."},
 	{"id": "revive", "say": "quḍ āi rīwāiw widīṃ mī", "at": "temple", "held": "Sung on the in-breath. It is the only line that asks a question, and the wheel is let go slack for it."},

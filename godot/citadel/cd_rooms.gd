@@ -49,6 +49,10 @@ const DOORS := {
 }
 
 
+## every doorway as it has been cut, for whoever hangs the leaves in it (cd_doors.gd): [the link, the room, the wall's frame, the opening]
+static var cut_doors: Array = []
+
+
 ## the openings the plan puts in the wall from a to b of room r: [op...], each with its link
 static func doors(r: Dictionary, a: Vector2, b: Vector2, st: Dictionary) -> Array:
 	var out: Array = []
@@ -80,6 +84,8 @@ static func doors(r: Dictionary, a: Vector2, b: Vector2, st: Dictionary) -> Arra
 		op["link"] = l
 		op["slack"] = Vector2(maxf(0.0, (float(l["w"]) - float(op["w"])) * 0.5), maxf(0.0, float(l["h"]) - float(op["h"])))      # (the way is wider or higher than it is cut here: cd_kit.gd _collar)
 		out.append(op)
+		if str(l["kind"]) in ["door", "secret", "arch"]:
+			cut_doors.append([l, str(r["id"]), fr, op])
 	return out
 
 
@@ -218,6 +224,34 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 				_window(z, fr, op)
 		_shade(z, L, maxf(h, float(r["h"])) if st.has("ceil") else h, fr, ops)      # (up to the lid, however low the ceiling hangs: else the sun comes in between them)
 	return out
+
+
+## a strip with a picture (a `bo.*` border, `high` metres of it across) round an opening: from g0 to g1 outside its line, z before the wall, down to `foot`. The picture runs along the arch
+static func border(k: Cd, op: Dictionary, key: String, g0: float, g1: float, z: float, foot: float, high := 0.32) -> void:
+	var base := Cd.line_of(op)
+	var a := Cd.grow(base, g1, false)
+	var b := Cd.grow(base, g0, false)
+	var gone := 0.0
+	for j in a.size() - 1:
+		var pa: Vector2 = a[j]
+		var qa: Vector2 = a[j + 1]
+		var pb: Vector2 = b[j]
+		var qb: Vector2 = b[j + 1]
+		if j == 0:
+			pa.y = foot
+			pb.y = foot
+		if j == a.size() - 2:
+			qa.y = foot
+			qb.y = foot
+		var n := maxi(1, roundi(pa.distance_to(qa) / 1.6))      # (long straight stretches in several pieces: a picture bends along the diagonal of what it is laid on)
+		for i in n:
+			var A0 := pa.lerp(qa, float(i) / n)
+			var A1 := pa.lerp(qa, float(i + 1) / n)
+			var B0 := pb.lerp(qb, float(i) / n)
+			var B1 := pb.lerp(qb, float(i + 1) / n)
+			var l := ((A0 + B0) * 0.5).distance_to((A1 + B1) * 0.5)
+			k.piece_of(key, Vector3(B0.x, B0.y, z), Vector3(B1.x, B1.y, z), Vector3(A1.x, A1.y, z), Vector3(A0.x, A0.y, z), Rect2(gone, 0.0, l, high))
+			gone += l
 
 
 ## A DADO OF TILE IS A CARPET ON A WALL (2026-12-27; it had run on behind every door like paper): each free stretch of it has a border of its own all round, whole tiles, and

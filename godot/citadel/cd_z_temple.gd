@@ -18,6 +18,7 @@ const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Homes := preload("res://citadel/cd_yard_rooms.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
+const House := preload("res://citadel/cd_house.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.96, 0.88)
 const EVE := {"role": "eve", "by": 0.0}
@@ -184,7 +185,12 @@ static func _letters(p: Cd, key: String, id: String, r: float, y: float, h: floa
 				x1 = 1.02 + (u1 - u0) * float(cut["w"])
 			var A := Vector3(sin(a0) * r, y, cos(a0) * r)
 			var B := Vector3(sin(a1) * r, y, cos(a1) * r)
+			var had := p.buf(key).v.size()
 			p.piece_of(key, A, B, B + Vector3(0, h, 0), A + Vector3(0, h, 0), Rect2(x0, cut["y"], x1 - x0, cut["h"]))
+			var b := p.buf(key)      # (round like what is under it, and not with so many corners)
+			for i in range(had, b.v.size()):
+				var v: Vector3 = b.v[i]
+				b.n[i] = Vector3(v.x, 0.0, v.z).normalized()
 
 
 static func _rim(q: Cd, r: float, y: float, h: float, out := 0.06) -> void:
@@ -531,14 +537,14 @@ static func _x3(p: Vector2) -> Vector3:
 ## the hundred and eight small wheels on its inner wall: whoever passes with a hand out sets them going, and they run down one after the other
 static func _drums(z: Node3D, k: Cd) -> void:
 	var p := Cd.new()
-	p.lathe("bron.d", PackedVector2Array([v2(0.0, 0.02), v2(0.146, 0.02), v2(0.163, 0.036), v2(0.163, 0.600), v2(0.150, 0.622), v2(0.0, 0.640)]), 22)
+	p.lathe("copp.w", PackedVector2Array([v2(0.0, 0.02), v2(0.146, 0.02), v2(0.163, 0.036), v2(0.163, 0.600), v2(0.150, 0.622), v2(0.0, 0.640)]), 22)
 	for y: float in [0.098, 0.522]:      # (two rings, bright where the hands go)
 		p.lathe("brass", PackedVector2Array([v2(0.162, y - 0.017), v2(0.172, y - 0.010), v2(0.172, y + 0.010), v2(0.162, y + 0.017)]), 22)
 	p.lathe("brass", PackedVector2Array([v2(0.030, 0.636), v2(0.026, 0.655), v2(0.036, 0.675), v2(0.022, 0.700), v2(0.0, 0.708)]), 12)
 	for j in 4:
 		var a := TAU * (j + 0.5) / 4.0
 		p.tube("wal", PackedVector3Array([Vector3(cos(a) * 0.08, 0.036, sin(a) * 0.08), Vector3(cos(a) * 0.205, 0.036, sin(a) * 0.205)]), 0.010, 6, true)
-	_letters(p, "ink.o", "sea", 0.1662, 0.19, 0.24)
+	_letters(p, "ink.r", "sea", 0.1662, 0.19, 0.24)
 	var at: Array = []
 	for i in 8:
 		var j: int = ROUND[i]
@@ -591,6 +597,22 @@ static func _drums(z: Node3D, k: Cd) -> void:
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mi.set_meta("moves", true)
 	built.add_child(mi)
+	# ONE OF THEM, BY THE NORTH DOOR, TURNS THE OTHER WAY, and never quite stops. Round its head is tied a strip of black hair, with nine knots in it
+	var odd := 0
+	for j in at.size():
+		if (at[j] as Vector3).distance_to(Vector3(2.3, 0.7, -9.0)) < (at[odd] as Vector3).distance_to(Vector3(2.3, 0.7, -9.0)):
+			odd = j
+	var hk := Cd.new()
+	var tied: Cd = hk.parts[House.over(hk)]
+	var tail := MeshInstance3D.new()
+	tail.name = "NineKnots"
+	tail.mesh = Cd._mesh(tied, z.mats, tied.bufs.keys())
+	tail.layers = z.call("layers")
+	tail.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	tail.set_meta("moves", true)
+	tail.transform = Transform3D(Basis(Vector3.UP, way[odd]), at[odd])
+	built.add_child(tail)
+	z.thing({"id": "temple.back", "p": (at[odd] as Vector3) + Vector3(0.0, 0.62, -0.10), "kind": "look", "reach": 1.9})
 	var st := {"turn": turn, "way": way, "at": at, "last": Vector3.INF}
 	z.set_meta("drums", st)
 	z.tick(func(dt: float) -> void:
@@ -607,11 +629,13 @@ static func _drums(z: Node3D, k: Cd) -> void:
 					if Vector2(e.x - q.x, e.z - q.z).length_squared() < 0.95:
 						T[j] = maxf(T[j], 2.0 + 2.6 * v)
 			st["last"] = e
+		T[odd] = maxf(T[odd], 0.62)
 		for j in T.size():
 			if T[j] > 0.02:
 				T[j] *= exp(-dt * 0.32)
-				W[j] = fposmod(W[j] + T[j] * dt, TAU)
+				W[j] = fposmod(W[j] + T[j] * dt * (1.0 if j != odd else -1.0), TAU)
 				mm.set_instance_transform(j, Transform3D(Basis(Vector3.UP, W[j]), at[j]))
+		tail.transform = Transform3D(Basis(Vector3.UP, W[odd]), at[odd])
 		st["turn"] = T
 		st["way"] = W)
 	var all := func() -> void:

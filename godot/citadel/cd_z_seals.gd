@@ -21,7 +21,7 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const FIRE := Color(1.0, 0.70, 0.43)
 const DAY := Color(0.94, 0.97, 1.0)
 const LIME := "lime.w"
-const SAFFRON := "pt.#d8921c"             # the hall of ribbons: walls, reveals and boards
+const SAFFRON := "lw.#bd8a36"             # the hall of ribbons: walls, reveals and boards
 const STONE := "old.d"
 const OAK := "oak"
 const PALE := {"lacquer": "oak", "gold": "bron", "brass": "bron", "cr": "br", "cloth": "mu.#7d7362", "wood": "oak", "stone": "cu.sl", "tile": "cu.sl", "ceramic": "cu.#54504a", "reed": "plait"}
@@ -29,7 +29,8 @@ const TOP := 7.54                         # the laths the ribbons are tied to
 const C := Vector2(-6.2, -5.7)            # the Great Seal
 const RIVER := Vector2(-3.55, -8.55)      # the oldest promise
 const REDS := ["rb.cr", "rb.sc", "rb.ma", "rb.ro", "rb.ol"]      # from this year to the first: the one scarlet, and what the years make of it
-const HUNG := ["rb.cr", "rb.sc", "rb.ma", "rb.ro", "rb.ol", "rb.bl", "rb.wax", "rb.dk", "rb.wh", "rb.gi", "rb.le"]
+const MONKS := Vector2(-8.85, -8.55)      # the History Monks' ribbon, as far from the Great Seal on the one hand as the river's on the other
+const HUNG := ["rb.sf", "rb.cr", "rb.sc", "rb.ma", "rb.ro", "rb.ol", "rb.bl", "rb.wax", "rb.dk", "rb.wh", "rb.gi", "rb.le"]
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -70,6 +71,7 @@ static func _hall(z: Node3D) -> void:
 	_ribbons(z, k)
 	_great(z, k)
 	_river(z, k)
+	_monks(z, k)
 	_clerks(z, k, r)
 	z.probe(Vector3(-6.0, 4.0, -5.5), Vector3(18.4, 8.6, 23.4), {"interior": true, "box": true, "off": Vector3(-0.2, -2.0, -4.6)})
 	# they are all one thing to the air, and to whoever comes through
@@ -109,7 +111,7 @@ static func ends(x: float, w: float) -> float:
 
 
 static func _ribbons(z: Node3D, k: Cd) -> void:
-	for key: String in REDS + ["rb.bl"]:
+	for key: String in REDS + ["rb.bl", "rb.sf"]:
 		_ribbon(k, key)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1816
@@ -122,7 +124,7 @@ static func _ribbons(z: Node3D, k: Cd) -> void:
 			var b := rng.randf()
 			var c := rng.randf()
 			var turn := rng.randf() * TAU
-			if x < -13.75 or x > 1.75 or w > 4.75 or v2(x, w).distance_to(C) < 2.30 or v2(x, w).distance_to(RIVER) < 0.62:
+			if x < -13.75 or x > 1.75 or w > 4.75 or v2(x, w).distance_to(C) < 2.30 or v2(x, w).distance_to(RIVER) < 0.62 or v2(x, w).distance_to(MONKS) < 0.62:
 				continue
 			var low := ends(x, w)
 			if low < 1.12 and a < 0.55:
@@ -146,7 +148,7 @@ static func _ribbons(z: Node3D, k: Cd) -> void:
 		var d := 0.97 * sqrt((i + 0.5) / 17.0)
 		var p := v2(-6.0 + 7.4 * cos(a) * d, -5.6 + 9.8 * sin(a) * d)
 		var y := maxf(ends(p.x, p.y) + 0.55, 1.9) + 0.9 * absf(sin(i * 1.7))
-		if p.distance_to(C) < 2.9 or p.distance_to(RIVER) < 0.8:
+		if p.distance_to(C) < 2.9 or p.distance_to(RIVER) < 0.8 or p.distance_to(MONKS) < 0.8:
 			continue
 		k.tube("fe", PackedVector3Array([Vector3(p.x, TOP, p.y), Vector3(p.x, y + 0.03, p.y)]), 0.006, 5)
 		k.put(Stores._lantern(k), Transform3D(Basis(Vector3.UP, a), Vector3(p.x, y, p.y)))
@@ -322,6 +324,51 @@ static func _river(z: Node3D, k: Cd) -> void:
 	k.pop()
 	z.omni(c + Vector3(0.2, 1.1, 0.5), Color(0.92, 0.96, 1.0), 0.45, 2.4, {"gi": 0.3, "fog": 0.0})
 	z.thing({"id": "seals.river", "p": c + Vector3(0, 0.4, 0), "kind": "read", "reach": 2.8})
+
+
+## THE OLDEST OF THEM ALL: eight hundred years long, and every year each ribbon comes down a little further. This one has long since reached the floor. It is laid there in folds, knee-high,
+## between four rods, and its seal lies before it on the oak
+static func _monks(z: Node3D, k: Cd) -> void:
+	var c := Vector3(MONKS.x, 0, MONKS.y)
+	k.push(Transform3D(Basis(Vector3.UP, -0.35), c))
+	k.put("ribbon_rb.sf", Transform3D(Basis(Vector3.UP, 0.4) * Basis.from_scale(Vector3(0.095, TOP - 0.44, 0.095)), Vector3(0, TOP, 0)))
+	k.bx(OAK, -0.31, 0.0, -0.13, 0.31, 0.035, 0.20, 0.008, "b")
+	k.bx(OAK, -0.29, 0.035, -0.085, 0.29, 0.062, 0.085, 0.006, "b")
+	var a := PackedVector3Array()
+	var b := PackedVector3Array()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 800
+	var n := 33
+	for i in n:      # back and forth, back and forth; the lower the flatter
+		var t := float(i) / n
+		var y := 0.066 + 0.375 * pow(t, 1.16)
+		var up := 0.375 * 1.16 * pow(t, 0.16) / n
+		var s := 1.0 if i % 2 == 0 else -1.0
+		var half := 0.236 + rng.randf_range(-0.012, 0.010)
+		var off := rng.randf_range(-0.006, 0.006)
+		for q: Array in [[-0.80, 0.02], [-0.35, 0.10], [0.20, 0.06], [0.72, 0.16], [0.96, 0.45], [1.0, 0.80]]:
+			var p := Vector3(s * half * float(q[0]), y + up * float(q[1]), off)
+			a.append(p + Vector3(0, 0, 0.048))
+			b.append(p + Vector3(0, 0, -0.048))
+	k.sheet("sk.#b87820", [a, b], false, 1.0, true)
+	for q: Array in [[-0.272, -0.066], [0.272, -0.066], [0.272, 0.066], [-0.272, 0.066]]:
+		k.lathe_at("fe", v2(q[0], q[1]), PackedVector2Array([v2(0.0085, 0.035), v2(0.0070, 0.60), v2(0.012, 0.608), v2(0.014, 0.622), v2(0.008, 0.636), v2(0.0, 0.640)]), 10)
+	for y: float in [0.30, 0.56]:
+		k.tube("fe", PackedVector3Array([Vector3(-0.272, y, -0.066), Vector3(0.272, y, -0.066), Vector3(0.272, y, 0.066), Vector3(-0.272, y, 0.066), Vector3(-0.272, y, -0.066)]), 0.0042, 6)
+	# its other end: it comes out from under everything, and there is the seal, which nobody has moved for a long time
+	var ea := PackedVector3Array()
+	var eb := PackedVector3Array()
+	for q: Array in [[0.02, 0.066, 0.050], [0.0, 0.064, 0.090], [-0.01, 0.040, 0.100], [-0.02, 0.039, 0.140], [-0.03, 0.042, 0.165]]:
+		ea.append(Vector3(float(q[0]) + 0.046, q[1], q[2]))
+		eb.append(Vector3(float(q[0]) - 0.046, q[1], q[2]))
+	k.sheet("sk.#b87820", [ea, eb], false, 1.0, true)
+	k.put(_seal(k, "rb.dk", 5), Transform3D(Basis(Vector3.UP, 0.2) * Basis(Vector3.RIGHT, -PI * 0.5) * Basis.from_scale(Vector3(1.5, 1.5, 1.5)), Vector3(-0.03, 0.050, 0.125)))
+	k.put(_letter(k, 1), Transform3D(Basis(Vector3.UP, 0.12) * Basis(Vector3.RIGHT, -0.12), Vector3(0.262, 0.47, 0.092)))      # the tag, tied to a rod
+	k.tube("rope", PackedVector3Array([Vector3(0.262, 0.565, 0.090), Vector3(0.272, 0.585, 0.072), Vector3(0.281, 0.582, 0.062)]), 0.0022, 5)
+	k.pop()
+	k.sol_cyl(c, 0.33, 0.62)
+	z.omni(c + Vector3(-0.2, 1.1, 0.5), Color(1.0, 0.92, 0.78), 0.50, 2.4, {"gi": 0.3, "fog": 0.0})
+	z.thing({"id": "seals.monks", "p": c + Vector3(0, 0.45, 0), "kind": "read", "reach": 2.8})
 
 
 static func _clerks(z: Node3D, k: Cd, r: Dictionary) -> void:

@@ -13,6 +13,7 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const Dome := preload("res://citadel/cd_z_dome.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
+const House := preload("res://citadel/cd_house.gd")
 const COLD := Color(0.46, 0.76, 1.0)
 const DEEP := Color(0.20, 0.52, 1.0)
 const WET := Color(0.80, 0.94, 1.0)
@@ -570,7 +571,9 @@ static func _wind(z: Node3D) -> void:
 		# the mouth of the tower's shaft: a stone frame, brick going away into the dark, bars, and strips of white silk that never hang down
 		k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.9, 0)))
 		k.rule("hoar", PackedVector3Array([Vector3(-2.6, 0, 0), Vector3(2.6, 0, 0), Vector3(2.6, 3.3, 0), Vector3(-2.6, 3.3, 0)]), PackedVector3Array([Vector3(-1.9, 0.4, -4.0), Vector3(1.9, 0.4, -4.0), Vector3(1.9, 2.9, -4.0), Vector3(-1.9, 2.9, -4.0)]), 1.0, true)
-		k.quad("obs", Vector3(-1.9, 0.4, -4.0), Vector3(1.9, 0.4, -4.0), Vector3(1.9, 2.9, -4.0), Vector3(-1.9, 2.9, -4.0), Vector3(0, 0, 1))
+		k.quad("void", Vector3(-1.9, 0.4, -4.0), Vector3(1.9, 0.4, -4.0), Vector3(1.9, 2.9, -4.0), Vector3(-1.9, 2.9, -4.0), Vector3(0, 0, 1))
+		for q: Array in [[Vector3(0, 3.62, -2.1), Vector3(6.0, 0.3, 4.8)], [Vector3(0, 1.7, -4.3), Vector3(6.0, 4.2, 0.3)], [Vector3(-2.85, 1.7, -2.1), Vector3(0.3, 4.2, 4.8)], [Vector3(2.85, 1.7, -2.1), Vector3(0.3, 4.2, 4.8)]]:
+			z.cast_only.append([k.xf * Transform3D(Basis.IDENTITY, q[0]), q[1]])      # (there is earth on every side of it)
 		k.mould("blk", PackedVector2Array([v2(-2.72, -0.12), v2(2.72, -0.12), v2(2.72, 3.42), v2(-2.72, 3.42)]), Cd.prof_flat(0.0, 0.26, 0.10, 0.02), true)
 		for j in 9:
 			var x := -2.2 + 0.55 * j
@@ -593,13 +596,17 @@ static func _wind(z: Node3D) -> void:
 				var tw := t * 2.6 * sin(ph)
 				a.append(p + Vector3(cos(tw), sin(tw), 0) * w)
 				b.append(p - Vector3(cos(tw), sin(tw), 0) * w)
-			k.sheet("sk.wh" if j % 4 else "vt.cr", [a, b], false, 1.0, true)
+			k.sheet("sk.wh" if j % 4 else "sk.#d9cdb4", [a, b], false, 1.0, true)
+		if side == 0:      # and one that is not white, and not silk
+			k.put(House.blown(k), Transform3D(Basis.IDENTITY, Vector3(-0.31, 0.803, -0.094)))
+			k.tube("hair", PackedVector3Array([Vector3(-0.31, 0.803, -0.094), Vector3(-0.306, 0.846, -0.110), Vector3(-0.302, 0.844, -0.136), Vector3(-0.306, 0.800, -0.146), Vector3(-0.31, 0.794, -0.110), Vector3(-0.31, 0.803, -0.094)]), 0.0085, 6)
+			z.thing({"id": "ice.hair", "p": fr * Vector3(-0.31, 1.58, 0.05), "kind": "look", "reach": 2.3})
 		# ice on its upper lip
 		for j in 34:
 			_icicle(k, Vector3(-2.55 + 5.1 * j / 33.0, 3.30, 0.0), rng.randf_range(0.10, 0.62))
 		k.pop()
 		k.pop()
-		z.omni(fr * Vector3(0.0, 2.3, -1.6), DEEP, 1.6, 5.0, {"gi": 1.0, "fog": 1.2, "spec": 0.2})
+		z.omni(fr * Vector3(0.0, 2.3, -1.6), DEEP, 2.6, 5.5, {"gi": 1.0, "fog": 1.2, "spec": 0.0})
 	# two shelves of snow from the high ground, for the sherbet
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.25), Vector3(-B - 3.1, 0, -B - 3.1)))
 	k.sb("plank", -1.1, 0.0, -0.7, 1.1, 0.75, 0.7, 0.0, "t")

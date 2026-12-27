@@ -182,6 +182,7 @@ const SAY := {
 		["!muster", "“Twenty-three,” {he} says, “and one on the wall.” {He} writes twenty-four."],
 		["!Divan", "“They ask me whether we are ready,” {he} says. “I ask for what. Then it is dinner.”"],
 		["@guard.drill", "“Look at them,” {he} says. “Ten years ago I should have shouted.”"],
+		["@guard.barrack", "“This year: none,” {he} says, before I have opened the book. “I have it ready.”"],
 		["@guard.arms", "“They are oiled every week,” {he} says. “The last time they were out was at a wedding.”"],
 		["@guard.gates", "“What comes in I can stop,” {he} says. “I have asked for orders about what goes out.”"],
 		["", "“There are lizardmen on the east road again. We have had it said for a month. Yesterday it was seen.”"],
@@ -194,6 +195,7 @@ const SAY := {
 		["@decree.guards", "“I have stood here for two hundred petitions,” {he} says without moving. “I have three of my own ready. My sister's is the best.”"],
 		["@guard.gates", "“Hay, hay, turnips, hay,” {he} says. “You are the first this week that can talk.”"],
 		["@guard.drill", "“Left foot,” somebody calls, and {he} changes feet. “It is always the left,” {he} says to me."],
+		["@guard", "“It was looking at the yard when we went in to supper,” {he} says of the stone. “We had a look at the wall afterwards, to see what there is about it.”"],
 		["+EAT", "“The spoon is your own. If you lose it you eat with the lid.”"],
 		["+REST", "“When I have done my years I shall have that bench against the south wall,” {he} says, “and a loud voice.”"],
 		["", "“You want to see the arms?” {he} asks. “They are very clean. You will see how clean they are.”"],
@@ -207,7 +209,7 @@ const SAY := {
 	],
 	"stable": [
 		["@guard.stable", "“Mind the calf,” {he} says. “It leans.”"],
-		["@guard.stable", "“She carried the ninth Sultan,” {he} says. “You need not hurry her. They did not hurry her then.”"],
+		["@guard.stable", "“The old one went up to the Dome with the ninth Sultan, for the wedding,” {he} says. “They sent out word that he was to wait. Nobody has ever sent word again. In the evenings he looks that way.”"],
 		["@guard.hay", "“What is it worth?” {he} asks me, of the cart. Ninety quds, I say. “In the spring you will say two hundred,” {he} says."],
 		["", "“The one at the end does not go over bridges,” {he} says. “We go round by the lake with him. It is a nice walk.”"],
 		["", "“They know when it is Sanḍē. I do not, always.”"],
@@ -272,6 +274,7 @@ const SAY := {
 		["@dome", "She shakes her head: not while she is playing."],
 		["@feast", "She lifts one finger off the strings, to say that it can wait, and puts it back in time."],
 		["@harem.school", "“There is a note missing in the ninth line,” she says. “We all know where. One plays round it.”"],
+		["@harem.school", "“He had his tuned a hair flat,” she says of the fifth Samyu. “Then she would always be the better one, he said. It has gone flat by itself since, and one can no longer hear that he meant it.”"],
 		["", "“Twenty pupils,” she says. “Two of them can hear. The others are punctual, and one can do a great deal with that.”"],
 		["", "“You have good hands for it,” she says. “It is a pity about the thirty years.”"],
 	],
@@ -292,6 +295,7 @@ const SAY := {
 		["", "“It is good when they say nothing,” {he} says. “When they send down to tell me that it was good, they want something.”"],
 		["", "“You are the one with the long form. Do you do pots?” I do everything, I say. {He} shows me one, and says that it is not for sale."],
 		["+EAT", "“I do not eat my own,” {he} says. {He} has an onion and a piece of bread."],
+		["", "“At the wedding it was in the cup,” {he} says. “It was not in the food. I should like to have that written down somewhere, if you are writing.”"],
 	],
 	"cook.early": [
 		["h4-7", "“One gets to like the hour,” {he} says. “It has not been used yet.”"],
@@ -364,6 +368,7 @@ const SAY := {
 		["", "“On the day after the petitions one finds buttons,” {he} says. “They turn them, while they wait.”"],
 	],
 	"domeman": [
+		["@dome.servery", "“I wipe all forty,” {he} says, “and then I look at the cloth. One is not to look at the teeth.”"],
 		["!Feast", "“They are told not to look up before they are sitting down,” he says. “We catch two or three every week.”"],
 		["@dome.mop", "“The black shows the milk, and the white shows the wine,” he says. “If anybody had asked me it would be grey.”"],
 		["@dome", "“It is at its best now, with no one in it,” he says. “I have told them so.”"],
@@ -387,6 +392,7 @@ const SAY := {
 		["@bowl", "“Each ring is another country,” {he} says, “and they all want water on the same day.”"],
 		["@night", "“I could draw you these beds with my eyes shut,” {he} says. “One smells where one is.”"],
 		["", "“They wanted both sides alike,” {he} says. “I have told the left side so.”"],
+		["", "“Danyu did all this himself,” {he} says, “on his knees, in the hat. He talked to them. I have the feeling sometimes that they are waiting for me to begin.”"],
 	],
 	"gardener.upper": [
 		["", "“A cake at the far end, every morning,” {he} says. “In the evening I take the cover away. I have a daughter.”"],
@@ -418,6 +424,7 @@ const SAY := {
 	],
 	"usher.m usher.f": [
 		["@decree", "“Stand on the line, please,” {he} says, “and when he looks at you, breathe.”"],
+		["@decree", "“Three times I have to call for the king of Gihon,” {he} says. “My father did it before me. He had a better voice, and nobody came for him either.”"],
 		["@feast", "“When he puts down his spoon everybody puts down theirs,” {he} says. “So he eats the first dish slowly, for the old ones.”"],
 		["@dome.door", "“Shoes,” {he} says."],
 		["@talar", "“The ambassador of Voth is early,” {he} says. “He is early every day. We set the glass by it.”"],
@@ -541,6 +548,7 @@ const SAY := {
 		["!Song", "He raises one finger, and the whole room stops breathing. Then he lets it down."],
 		["", "“It has been sung whole every Sanḍē for a hundred and ninety-four years,” he says, “and the Wheel is still broken. It may be that one of us is flat.”"],
 		["", "“I have worked out when the soot will reach the floor,” he says. “It is later than the young ones think, and sooner than I should like.”"],
+		["", "“There are eight,” he says. I had not asked. I had only looked at the one that goes the other way."],
 		["", "“You value things,” he says. “What do you do with one that people have only heard of?” I say that we wait until somebody brings it in."],
 	],
 	"monk": [
@@ -592,6 +600,7 @@ const SAY := {
 	"historian": [
 		["", "“You put a figure on it, and I put a date on it,” {he} says, “and neither of us could lift it.”"],
 		["", "“I write down what people say has happened,” {he} says. “In a year I come back and write down what they say they said.”"],
+		["", "“What was the first of them called?” {he} asks. Samyu, I say, of the house of Kolariji. {He} writes it down, looks at what {he} has written, and asks me to say it once more, slowly."],
 		["", "“The bookshelves here are very full,” {he} says. “In Longsong one begins to trust them when there is a gap.”"],
 	],
 	"guest.dalab": [

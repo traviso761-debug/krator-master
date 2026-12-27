@@ -14,6 +14,7 @@ const Gate := preload("res://citadel/cd_z_gate.gd")
 const Arms := preload("res://citadel/cd_guard_arms.gd")
 const Stable := preload("res://citadel/cd_guard_stable.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
+const House := preload("res://citadel/cd_house.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(0.90, 0.955, 1.0)
 const EVE := {"role": "eve", "by": 0.0}
@@ -85,6 +86,10 @@ static func _yard(z: Node3D) -> void:
 		var p := Vector3(x, YARD, -13.95 if j < 8 else -2.05)
 		k.put(Gate.hair(k, j % 3, 5.6, ["hair.cr", "hair.sf", "hair", "hair.bl", "hair.gr", "hair.cr", "hair.sf", "hairw", "hair.bl", "hair.gr", "hair", "hair.sf", "hair.cr", "hair.gr", "hair.bl", "hair.sf"][j]), Transform3D(Basis(Vector3.UP, 0.4 * sin(j * 1.9)), p))
 		k.sol_cyl(p, 0.16, 5.4)
+	# THE LIZARDMEN'S STONE, from the fortress by Kold-Lod: with its face to the wall, a hand from it, so that one can see that there is writing and cannot read it
+	k.put(House.lizard(k), Transform3D(Basis(Vector3.UP, PI), Vector3(1.6, YARD, -2.10)))
+	k.put(House.scratches(k), Transform3D(Basis(Vector3.UP, PI), Vector3(1.6, YARD, -2.10)))
+	z.thing({"id": "guard.lizard", "p": Vector3(1.6, YARD + 1.45, -2.0), "kind": "look", "reach": 3.0})
 	# three butts of plaited straw in timber frames
 	for j in 3:
 		var x := 13.6 + 2.6 * j
@@ -437,8 +442,75 @@ static func _ends(z: Node3D, k: Cd, r: Dictionary) -> void:
 		)
 	z.prop("xanadu_common_table", Vector3(MIDDLE, 0.0, -7.7), 0.0)
 	z.prop("xanadu_common_bench", Vector3(MIDDLE, 0.0, -8.6), 0.0)
+	# the book that has to be signed on the last day of every year; and what one signs with
+	z.mats.call("like", "nobody.a", "page.c", {"size": Vector2(0.20, 0.28), "edge": Vector4(0.022, 0.030, 0.018, 0.030), "pitch": 0.0150, "high": 0.0105, "written": 0.34, "fresh": 40.0})
+	z.mats.call("like", "nobody.b", "page.b", {"size": Vector2(0.20, 0.28), "edge": Vector4(0.020, 0.024, 0.020, 0.026), "pitch": 0.0130, "high": 0.0092, "written": 0.78, "fresh": 40.0})
+	k.put(House.book(k, "nobody_book", 0.20, 0.28, Vector2(0.016, 0.022), ["nobody.a", "nobody.b"], "le.#2f2119"), Transform3D(Basis(Vector3.UP, PI + 0.14), Vector3(MIDDLE + 0.42, 0.799, -7.72)))
+	z.thing({"id": "guard.ninth", "p": Vector3(MIDDLE + 0.42, 0.95, -7.72), "kind": "read", "reach": 2.0})
+	_table(z, k, Vector3(MIDDLE, 0.7985, -7.7))
 	z.thing({"id": "guard.watch", "p": Vector3(MIDDLE, 2.1, -6.1), "kind": "read", "reach": 2.8})
 	z.thing({"id": "guard.cups", "p": Vector3(MIDDLE + 1.4, 1.4, -6.1), "kind": "look", "reach": 2.4})
+
+
+## what lies on the barrack's table when the watch has gone out: a lamp of brass, the ink and the pen for the book; half a loaf with the knife in the board, an onion cut in two; a strap that somebody
+## is sewing, with the awl still in it
+static func _table(z: Node3D, k: Cd, o: Vector3) -> void:
+	if not k.has_part("watch_table"):
+		var p := k.piece("watch_table", 26.0)
+		# the lamp: a shallow cup with a beak, on a foot
+		p.push(Transform3D(Basis(Vector3.UP, 0.5), Vector3(0.12, 0.0, 0.17)))
+		p.lathe("brass", PackedVector2Array([v2(0.0, 0.0), v2(0.058, 0.0), v2(0.060, 0.006), v2(0.026, 0.020), v2(0.014, 0.050), v2(0.019, 0.066), v2(0.013, 0.084), v2(0.020, 0.150), v2(0.048, 0.166), v2(0.062, 0.186), v2(0.058, 0.188), v2(0.040, 0.176), v2(0.0, 0.174)]), 24)
+		p.tube("brass", PackedVector3Array([Vector3(0.050, 0.180, 0.0), Vector3(0.082, 0.188, 0.0), Vector3(0.100, 0.200, 0.0)]), [0.018, 0.012, 0.009], 10)
+		p.tube("wick", PackedVector3Array([Vector3(0.088, 0.194, 0.0), Vector3(0.106, 0.206, 0.0)]), 0.0042, 6, true)
+		p.lathe("li.honey", PackedVector2Array([v2(0.0, 0.180), v2(0.052, 0.180)]), 20)
+		p.pop()
+		# the ink: a stone with a hollow, and a reed across it
+		p.push(Transform3D(Basis(Vector3.UP, -0.35), Vector3(0.70, 0.0, 0.10)))
+		p.lathe("basp", PackedVector2Array([v2(0.0, 0.0), v2(0.040, 0.0), v2(0.044, 0.008), v2(0.042, 0.030), v2(0.034, 0.034), v2(0.026, 0.026), v2(0.0, 0.020)]), 20)
+		p.lathe("obs", PackedVector2Array([v2(0.0, 0.0255), v2(0.027, 0.0255)]), 16)
+		p.tube("reedm", PackedVector3Array([Vector3(-0.115, 0.004, 0.012), Vector3(-0.02, 0.038, 0.004), Vector3(0.062, 0.067, -0.004)]), [0.0022, 0.0042, 0.0044], 7, true)
+		p.pop()
+		# the board, the loaf, the knife, the onion
+		p.push(Transform3D(Basis(Vector3.UP, 0.22), Vector3(-0.42, 0.0, -0.06)))
+		p.bx("oak", -0.20, 0.0, -0.13, 0.20, 0.018, 0.13, 0.005)
+		var rows: Array = []
+		for i in 9:      # (half a round loaf: its cut side to the left)
+			var u := i / 8.0
+			var row := PackedVector3Array()
+			for j in 17:
+				var a := lerpf(-PI * 0.5, PI * 0.5, j / 16.0)
+				var r := 0.108 * sin(PI * 0.5 * (1.0 - u) + 0.02) * (1.0 + 0.03 * sin(a * 5.0))
+				row.append(Vector3(cos(a) * r, 0.018 + 0.074 * sin(PI * 0.5 * u) * (1.0 + 0.04 * sin(a * 3.0)), sin(a) * r))
+			rows.append(row)
+		p.sheet("food.crust", rows, false, -1.0)
+		var cut := PackedVector3Array()
+		for i in 17:
+			var a := PI * i / 16.0
+			cut.append(Vector3(0.0, 0.018 + 0.074 * sin(a), cos(a) * 0.108))
+		p.face("food.bread", cut, Vector3.LEFT)
+		for s: float in [-1.0, 1.0]:      # the onion's halves, one on its face
+			p.push(Transform3D(Basis(Vector3.RIGHT, 0.0 if s < 0.0 else PI), Vector3(-0.135, 0.018 + (0.0 if s < 0.0 else 0.030), 0.07 * s)))
+			p.lathe("food.onion", PackedVector2Array([v2(0.0, 0.0), v2(0.033, 0.0), v2(0.036, 0.006), v2(0.028, 0.022), v2(0.010, 0.030), v2(0.0, 0.034)]), 16)
+			for q in 4:
+				p.band("food.white", Cd.ring(18, 0.032 - 0.007 * q), Cd.ring(18, 0.0275 - 0.007 * q), -0.0006, false)
+			p.pop()
+		p.push(Transform3D(Basis(Vector3.BACK, 0.42) * Basis(Vector3.UP, 0.3), Vector3(-0.055, 0.016, 0.02)))      # (the knife stands in the board)
+		p.prism("steel", PackedVector2Array([v2(-0.0012, -0.012), v2(0.0012, -0.012), v2(0.0004, 0.013), v2(-0.0004, 0.013)]), 0.0, 0.125)
+		p.bx("horn", -0.008, 0.125, -0.012, 0.008, 0.225, 0.012, 0.004)
+		p.pop()
+		p.pop()
+		# the strap, in a loop that hangs over the edge; on the table the awl in it, and a ball of waxed thread
+		p.strap("le.#4a2c1a", PackedVector3Array([Vector3(-0.70, -0.30, 0.476), Vector3(-0.70, 0.004, 0.472), Vector3(-0.69, 0.0075, 0.42), Vector3(-0.64, 0.005, 0.25), Vector3(-0.60, 0.005, 0.14), Vector3(-0.67, 0.006, 0.02)]), PackedVector3Array([Vector3.BACK, Vector3(0, 0.7, 0.7).normalized(), Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP]), 0.034, 0.005)
+		p.tube("steel", PackedVector3Array([Vector3(-0.625, 0.004, 0.20), Vector3(-0.655, 0.062, 0.225)]), 0.0014, 5)
+		p.tube("wal", PackedVector3Array([Vector3(-0.652, 0.056, 0.2225), Vector3(-0.668, 0.088, 0.236), Vector3(-0.690, 0.128, 0.254)]), [0.006, 0.013, 0.008], 9, true)
+		p.ball("thread.d", Vector3(-0.52, 0.022, 0.30), 0.022, 12)
+	k.put("watch_table", Transform3D(Basis.IDENTITY, o))
+	var fl := o + Vector3(0.12, 0.0, 0.17) + Basis(Vector3.UP, 0.5) * Vector3(0.108, 0.208, 0.0)
+	k.shadeless("watch_table_fl")
+	var f := k.piece("watch_table_fl", 26.0)
+	f.lathe("g.flame", PackedVector2Array([v2(0.0, 0.0), v2(0.0050, 0.008), v2(0.0056, 0.016), v2(0.0030, 0.032), v2(0.0, 0.046)]), 8)
+	k.put("watch_table_fl", Transform3D(Basis.IDENTITY, fl))
+	z.omni(fl + Vector3(0, 0.10, -0.06), Color(1.0, 0.77, 0.49), 0.75, 4.5, {"shadow": true, "spec": 0.4, "gi": 0.8, "flick": 0.4})
 
 
 # ------------------------------------------------------------------ what one sees of it through its windows when nobody is in

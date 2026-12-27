@@ -12,6 +12,8 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Song := preload("res://citadel/cd_song.gd")
+const House := preload("res://citadel/cd_house.gd")
+const Servery := preload("res://citadel/cd_dome_servery.gd")
 const DAY := Color(1.0, 0.97, 0.91)
 const WARM := Color(1.0, 0.77, 0.49)
 const PALE := Color(1.0, 0.88, 0.70)      # (the eggs: whiter than oil, or the white stone would turn brown)
@@ -46,7 +48,7 @@ static func build(z: Node3D) -> void:
 	_eight_orders(z)
 	_rotunda(z)
 	_lattice(z)
-	_servery(z)
+	Servery.build(z)
 	_terrace(z)
 	z.bounce(Vector3(0.0, 9.0, 0.0), Vector3(44.0, 21.6, 44.0), {"sub": 2, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(0.0, 29.4, 0.0), Vector3(27.4, 20.4, 27.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
@@ -75,6 +77,16 @@ static func _floor(z: Node3D) -> void:
 		else:
 			for p: PackedVector2Array in Cd.clip_band(a, b, room, 32):
 				k.flat(key, p, y)
+	# ONE STONE IN THE BLACK RING BEFORE THE GREAT COUCH IS WHITE: there, eighty-eight years ago, at the wedding, it happened. (Reckoned from the ninth reign's end: cd_z_decree.gd REIGNS)
+	var white := PackedVector2Array()
+	for i in 7:
+		var a := PI * 0.5 + 0.026 * (i / 3.0 - 1.0)
+		white.append(v2(cos(a), sin(a)) * (RINGS[13] - 0.012))
+	for i in 7:
+		var a := PI * 0.5 - 0.026 * (i / 3.0 - 1.0)
+		white.append(v2(cos(a), sin(a)) * (RINGS[12] + 0.045))
+	k.flat("cal", white, float(level.call(RINGS[12])) + 0.002, true)
+	z.thing({"id": "dome.stone", "p": Vector3(0.0, float(level.call(RINGS[12])) + 0.05, 10.72), "kind": "look", "reach": 2.8})
 	# the three risers: a gilt edge, white stone, and at the foot the slit the cold comes out of
 	for q: Array in STEPS:
 		var r: float = q[1]
@@ -971,46 +983,10 @@ static func _lattice(z: Node3D) -> void:
 		Sets.arm(z, r, 3, s, 2.05, 0.85, 6.0, {"role": {}, "col": Color(1.0, 0.76, 0.46)})
 	z.probe(Rooms.p3(r, 0, 3.0, 0), Vector3(7.4, 6.2, 24.2), {"box": true, "interior": true, "off": Vector3(-1.0, -0.8, 0)})
 	z.thing({"id": "dome.behind", "p": Rooms.p3(r, 2.4, 1.6, -6.0), "kind": "look"})
-
-
-# ------------------------------------------------------------------ the servery
-static func _servery(z: Node3D) -> void:
-	var k: Cd = z.k
-	var c := v2(0.0, 26.9)
-	var hole := PackedVector2Array([c + v2(-1.1, -2.3), c + v2(2.3, -2.3), c + v2(2.3, 2.3), c + v2(-2.3, 2.3), c + v2(-2.3, -1.1), c + v2(-1.1, -1.1)])
-	var win: Array = []
-	for x: float in [-7.4, 7.4]:
-		win.append({"x": x, "y": 2.2, "w": 1.6, "h": 1.7, "head": "trap", "orders": [[0.17, -0.02, "pt.bk"]], "rev": "pt.wh", "fill": "gl.frost", "fill_d": 0.4, "lamp": [DAY, 1.6, 9.0, 0.5]})
-	var r := Rooms.dress(z, "dome.servery", {
-		"floor": {"key": "cu.gy", "wells": [hole]}, "bands": [[0.0, 2.1, "zell"], [2.1, 2.16, "pt.nv"], [2.16, 99.0, "pt.wh"]],
-		"door": {"s": {"orders": [[0.17, -0.025, "pt.bk"]], "rev": "pt.wh"}}, "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "board": "plank", "gap": 1.4, "h": 0.28, "w": 0.18}}, {"win": {2: win}})
-	Rooms.shade_top(z, r["poly"], 5.8)
-	Sets.square_stair(z, c, 0.0, 4.6, 1.2, 6, 8.0, {"key": "plank", "rail": "brass", "soffit": "beam"})
-	for q: Array in [[c + v2(-1.1, -2.3), c + v2(2.3, -2.3)], [c + v2(2.3, -2.3), c + v2(2.3, 2.3)], [c + v2(2.3, 2.3), c + v2(-2.3, 2.3)], [c + v2(-2.3, 2.3), c + v2(-2.3, -1.1)], [c + v2(-2.3, -1.1), c + v2(-1.1, -1.1)]]:
-		k.parapet("beam", "ja.k", PackedVector3Array([Vector3((q[0] as Vector2).x, 0, (q[0] as Vector2).y), Vector3((q[1] as Vector2).x, 0, (q[1] as Vector2).y)]), 0.95, {"gold": "brass", "bay": 1.5})
-	# the lift that goes up the middle of the stair, with tonight's first course on it
-	k.bx("beam", c.x - 1.0, 4.2, c.y - 0.1, c.x + 1.0, 4.42, c.y + 0.1, 0.01)
-	for s: float in [-1.0, 1.0]:
-		k.tube("iron", PackedVector3Array([Vector3(c.x + s * 0.85, 4.3, c.y), Vector3(c.x + s * 0.85, 1.55, c.y)]), 0.012, 6)
-	k.lathe_z("iron", Vector3(c.x, 4.3, c.y + 0.16), 0.22, 0.10, 20)
-	k.sb("plank", c.x - 0.98, 0.02, c.y - 0.98, c.x + 0.98, 0.10, c.y + 0.98, 0.0)
-	for s: float in [-1.0, 1.0]:
-		k.bx("beam", c.x + s * 0.88 - 0.04, 0.10, c.y - 0.05, c.x + s * 0.88 + 0.04, 1.60, c.y + 0.05, 0.006)
-	k.bx("beam", c.x - 0.92, 1.52, c.y - 0.05, c.x + 0.92, 1.62, c.y + 0.05, 0.006)
-	for q: Array in [["pilaf", -0.45, 0.4, 0.34], ["birds", 0.45, 0.45, 0.32], ["melon", 0.4, -0.5, 0.30], ["bread", -0.45, -0.45, 0.30]]:
-		k.put(Parts.dish(k, q[0], q[3], "silv"), Transform3D(Basis.IDENTITY, Vector3(c.x + float(q[1]), 0.10, c.y + float(q[2]))))
-	# counters: marble to set out on, ovens to keep warm, a chest of ice
-	for q: Array in [[-10.6, 23.0, 1.0, 3.6], [10.6, 23.0, 1.0, 3.6]]:
-		k.sb("zell", float(q[0]) - 0.55, 0.0, float(q[1]), float(q[0]) + 0.55, 0.86, float(q[1]) + float(q[3]), 0.0)
-		k.bx("cal", float(q[0]) - 0.62, 0.86, float(q[1]) - 0.06, float(q[0]) + 0.62, 0.93, float(q[1]) + float(q[3]) + 0.06, 0.008)
-		for j in 4:
-			k.put(Parts.dish(k, ["sweets", "fruit", "nuts", "soup", "pilaf", "melon", "birds", "bread"][j + (4 if float(q[0]) > 0.0 else 0)], 0.28, "gz.wh"), Transform3D(Basis.IDENTITY, Vector3(q[0], 0.93, float(q[1]) + 0.45 + 0.9 * j)))
-	Rooms.furnish(z, r, [["xanadu_common_table", -5.4, -1.4, 0.0], ["xanadu_common_table", 5.4, -1.4, 0.0], ["xanadu_common_wall_shelves", -4.6, -4.05, 0.0], ["xanadu_common_wall_shelves", 5.2, -4.05, 0.0], ["xanadu_common_tea_copper", 10.4, 3.2, -90.0], ["xanadu_common_stool", -4.0, 2.9, 30.0], ["xanadu_common_stool", 4.4, 3.1, -20.0]])
-	Sets.hung(z, r, "glass", -5.6, 0.0, 4.6, 1.5, 1.3, 8.0, {"role": {}, "shadow": true})
-	Sets.hung(z, r, "glass", 5.6, 0.0, 4.6, 1.5, 1.3, 8.0, {"role": {}, "shadow": true})
-	z.omni(Vector3(0.0, -4.0, 26.9), WARM, 0.8, 8.0, {})
-	z.probe(Rooms.p3(r, 0, 2.4, 0), Vector3(24.2, 5.2, 8.8), {"box": true, "interior": true, "off": Vector3(4.0, -0.6, 0)})
-	z.thing({"id": "dome.lift", "p": Vector3(c.x, 1.0, c.y), "kind": "use", "reach": 3.0})
+	# in the corner somebody has turned back the silk, so that one sees from the cushions what is under it
+	Sets.on(z, r, 1, func(L: float) -> void: House.behind(k, 0.012 - L * 0.5, 1.0, 0.932, "da.#4d443a"))
+	Sets.arm(z, r, 1, -9.55, 2.05, 0.95, 5.0, {"role": {}, "col": Color(1.0, 0.80, 0.54)})
+	z.thing({"id": "dome.old", "p": Rooms.p3(r, 3.5, 1.75, -11.3), "kind": "look", "reach": 3.4})
 
 
 # ------------------------------------------------------------------ outside the great arch

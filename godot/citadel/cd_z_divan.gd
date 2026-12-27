@@ -10,6 +10,7 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const Song := preload("res://citadel/cd_song.gd")
+const House := preload("res://citadel/cd_house.gd")
 const DAY := Color(1.0, 0.96, 0.88)
 const WARM := Color(1.0, 0.77, 0.49)
 
@@ -337,6 +338,17 @@ static func _ante(z: Node3D) -> void:
 	z.probe(Rooms.p3(r, 0, 2.8, 0), Vector3(10.4, 6.2, 20.4), {"box": true, "interior": true, "off": Vector3(-1.0, -0.8, -2.0)})
 
 
+## a cup of oil in a ring of iron, on an arm from the side of a desk
+static func _ledge_lamp(k: Cd) -> String:
+	if not k.has_part("ledge_lamp"):
+		var p := k.piece("ledge_lamp", 26.0)
+		Parts.oil_cup(p, Vector3(0, 0.13, 0), 0.9, "g.oil", "bron")
+		p.tube("bron", PackedVector3Array([Vector3(0, -0.10, 0), Vector3(0, -0.13, 0.02), Vector3(0, -0.12, 0.05)]), 0.007, 6)
+		p.tube("bron", PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, -0.10, 0)]), 0.006, 6)
+	return "ledge_lamp"
+
+
+
 # ------------------------------------------------------------------ the library
 const LX := [-15.0, 16.4]
 const LZ := [-0.4, 21.0]
@@ -459,12 +471,12 @@ static func _library(z: Node3D) -> void:
 	Rooms.shade_top(z, r["poly"], 10.5)
 	(z.panes as Array).append({"p": z.transform * Vector3(c.x, 12.0, c.y), "n": Vector3.ZERO, "w": eye * 2.0, "h": 0.0, "head": "eye", "fill": ""})
 	z.beam("Reading", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, 11.9, c.y)), eye * 1.75, eye * 1.75, 11.1, 1.0, {"k": 0.05, "dust": 0.6})
-	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 26.0, 16.0, 5.6, {"role": "day", "shadow": true, "att": 0.0, "edge": 6.0, "size": 0.05, "fog": 0.0, "spec": 0.6, "name": "Heliostat", "gi": 2.0})
-	z.omni(Vector3(c.x, 1.9, c.y), DAY, 4.2, 12.0, {"role": "day", "gi": 2.2, "fog": 0.4, "spec": 0.0})
+	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 10.0, 16.0, 5.6, {"role": "day", "shadow": true, "att": 0.0, "edge": 6.0, "size": 0.05, "fog": 0.0, "spec": 0.6, "name": "Heliostat", "gi": 2.0})
+	z.omni(Vector3(c.x, 1.9, c.y), DAY, 2.9, 12.0, {"role": "day", "gi": 2.2, "fog": 0.4, "spec": 0.0})
 	# the reading table under it, and the book that is open on it
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 	k.lathe("maho", PackedVector2Array([v2(0.0, 0.0), v2(0.95, 0.0), v2(0.92, 0.08), v2(0.40, 0.16), v2(0.30, 0.42), v2(0.55, 0.66), v2(1.62, 0.70), v2(1.66, 0.74), v2(1.62, 0.78)]), 48)
-	k.lathe("mu.cm", PackedVector2Array([v2(1.62, 0.78), v2(0.0, 0.785)]), 48)
+	k.lathe("wo.#1c4a4b", PackedVector2Array([v2(1.62, 0.78), v2(0.0, 0.785)]), 48)      # (peacock cloth: on a white one the sun is all that one reads)
 	k.band("gilt", Cd.ring(48, 1.64), Cd.ring(48, 1.56), 0.787)
 	k.sol_cyl(Vector3.ZERO, 1.62, 0.79)
 	_great_book(k)
@@ -490,7 +502,18 @@ static func _library(z: Node3D) -> void:
 			turner.transform = Transform3D(Basis(Vector3.UP, st["a"]), at_))
 		z.thing({"id": "divan.wheel" + str(q[3]).to_lower(), "p": at_ + Vector3(0, 1.2, 0), "kind": "use", "reach": 3.4, "act": func() -> void: st["v"] = minf(1.1, float(st["v"]) + 0.55)})
 	# the rest of it: desks in the windows, a globe, the card presses, the case the monks sent back
-	Rooms.furnish(z, r, [["xanadu_book_lectern", -2.6, -4.6, 160.0], ["xanadu_book_lectern", 2.6, -4.6, 200.0], ["xanadu_court_card_cabinet", 0.0, -5.7, 0.0], ["xanadu_common_relic_case", 0.0, 5.9, 180.0], ["xanadu_common_reader_seat", -3.4, 5.0, 150.0], ["xanadu_common_reader_seat", 3.4, 5.0, 210.0],
+	z.mats.call("like", "held.a", "page.b", {"size": Vector2(0.17, 0.235), "edge": Vector4(0.020, 0.030, 0.018, 0.040), "pitch": 0.0140, "high": 0.0098, "written": 0.62, "fresh": 40.0})
+	z.mats.call("like", "held.b", "page.b", {"size": Vector2(0.17, 0.235), "edge": Vector4(0.020, 0.024, 0.018, 0.026), "pitch": 0.0140, "high": 0.0092, "written": 0.0})
+	z.mats.call("like", "year.a", "page.b", {"size": Vector2(0.25, 0.345), "edge": Vector4(0.026, 0.030, 0.022, 0.034), "pitch": 0.0158, "high": 0.0116, "fresh": 40.0})
+	z.mats.call("like", "year.b", "page.b", {"size": Vector2(0.25, 0.345), "edge": Vector4(0.022, 0.030, 0.026, 0.034), "pitch": 0.0158, "high": 0.0116, "written": 0.80, "fresh": 40.0})
+	for q: Array in [["held", -2.6, 0.33, House.book(k, "held_book", 0.17, 0.235, Vector2(0.007, 0.030), ["held.a", "held.b"], "vt.#26313f")], ["lizard", 2.6, -0.33, House.book(k, "year_book", 0.25, 0.345, Vector2(0.026, 0.034), ["year.a", "year.b"], "le.#4a1f17", Rect2(0.13, 0.565, 0.40, 0.034))]]:
+		var at_ := Rooms.p3(r, q[1], 0.0, -4.6)
+		k.put(House.desk(k, "desk_" + str(q[0]), "maho", q[3]), Transform3D(Basis(Vector3.UP, PI + float(q[2])), at_))
+		var side := -signf(float(q[1]))      # (a cup of oil on the ledge, on the side away from the great lamp)
+		k.put(_ledge_lamp(k), Transform3D(Basis.IDENTITY, at_ + Vector3(side * 0.40, 1.12, 0.10)))
+		z.omni(at_ + Vector3(side * 0.36, 1.42, -0.02), WARM, 0.55, 2.6, {"gi": 0.8, "fog": 0.2, "spec": 0.4})
+		z.thing({"id": "divan." + str(q[0]), "p": at_ + Vector3(0, 1.10, -0.05), "kind": "read", "reach": 2.0})
+	Rooms.furnish(z, r, [["xanadu_court_card_cabinet", 0.0, -5.7, 0.0], ["xanadu_common_relic_case", 0.0, 5.9, 180.0], ["xanadu_common_reader_seat", -3.4, 5.0, 150.0], ["xanadu_common_reader_seat", 3.4, 5.0, 210.0],
 		["xanadu_works_scribe_desk", -11.0, 5.6, 180.0], ["xanadu_works_scribe_desk", 11.0, -5.6, 0.0], ["xanadu_court_astrolabe", 11.2, 5.0, 0.0], ["xanadu_court_armillary", -11.2, -4.6, 0.0], ["xanadu_common_bench", -13.6, 0.0, 90.0], ["xanadu_court_map_table", 13.9, 0.0, 90.0]], {"tq": "nv"})
 	_upstairs(z, r)
 	Sets.carpet(z, r, "rg.river", 4.0, 6.0, 0.0, 0.0, 90.0, "rp.cr")
