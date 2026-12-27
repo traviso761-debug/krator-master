@@ -135,7 +135,7 @@ const CURATED := {
 		"blurb": "Six provinces across 1,284 x 1,058 km (-2,595 m salt pan to +15,527 m Godthrone shoulder): 7 weather modes, 23 surface & lava-tube routes, 7 moving caravan/Ranger rounds, and live ambient hazards."
 	},
 	"native:se-basins": {
-		"name": "The South-East Basins & Ricochet Peaks",
+		"name": "The South-East Basins — Loom Chasms, Siphon Pits & Ricochet Peaks",
 		"section": "openworld",
 		"source": "openworld/se-basins",
 		"tag": "New",

@@ -618,7 +618,7 @@ func _shot(i: int) -> void:
 		n.free()
 	var low: bool = float(q[3]) >= 0.0 and float(q[3]) <= 10.0 and q.size() <= 8
 	field.now(e, low)
-	if not low:
+	if not low or _hint != null:                                                # (the figure is for the survey's shots, --kf-out, not for a player)
 		return
 	if _darling != null and KratorSimCrowd.has_character_pieces():              # its own people give the scale
 		return
