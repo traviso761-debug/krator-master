@@ -19,6 +19,8 @@ extends Node
 ## It serves a fight with no party in it too (a town's lancers against raiders: esper/es_fight.gd): setup(null), then
 ## add_body for each side, the bodies KFightBody (krator/combat/kfight_body.gd) or anything a member is. Sides are
 ## "party" (ours, or the town's) and "foe".
+##
+## A fight nobody can walk out of (an arena's: thunderdome_arena.gd) is enclosed: enclose(centre, radius) until open_field().
 
 const Member := preload("res://krator/party/kparty_member.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -29,8 +31,11 @@ const FALL_S := 1.7              # seconds a fall is played before the body is l
 # how one put out of the fight goes down: the grounded knock-down, or CMU's falls (clip pack cmu-moves). (KayKit's deaths end propped on the elbows, the head 0.55 m up: not these)
 const DEATH_CLIPS := ["knock_down", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"]
 const STEP_IN := 0.9             # how much farther than a strike's own reach a blow by hand may start: she steps in
-const SHOULDER_M := 0.78         # two of a side nearer than this are eased apart
+const SHOULDER_M := 0.78         # two of a side nearer than this (and what a beast's body takes) are eased apart
 const EASE_MPS := 1.6            # ... no faster than this
+const TOUCH_M := 0.4             # ... a beast and whoever stands against it (half a person's depth, twice): no nearer than this
+const SHOVE_MPS := 6.0           # ... shoved out of its body as fast as this
+const LEVEL_M := 2.0             # ... by one on their own level: one on a roof or a bridge over it is not in its way
 const AIM_FAR := 6.0             # how far off a look still finds a part of a foe
 const SIDE_OF := {"player": "party", "ally": "party", "neutral": "neutral", "hostile": "foe"}
 const STANCES := ["player", "ally", "neutral", "hostile"]
@@ -88,7 +93,6 @@ func setup(p_party: Node3D, sound: bool = true) -> void:
 	links = KCombatLinks.new()
 	director = KCombatDirector.new(links)
 	director.name = "Director"
-	director.set_process(false)
 	add_child(director)
 	director.exchange_contact.connect(_on_contact)
 	director.knocked_down.connect(_on_knocked)
@@ -466,7 +470,9 @@ func _step_arms(dt: float) -> void:
 		var to3: Vector3 = rl["to"]
 		var an := rl.get("anchor") as Node3D
 		if is_instance_valid(an):
-			to3 = (an.call("feet") as Vector3) + (rl["dir"] as Vector3) * float(rl["reach"])
+			var mark := rl["mark"] as Node3D
+			var body := KCombatAI.girth_toward(mark, (rm if mark == an else an).call("feet"))
+			to3 = (an.call("feet") as Vector3) + (rl["dir"] as Vector3) * (float(rl["reach"]) + body)
 		var p: Vector3 = (rl["from"] as Vector3).lerp(to3, e)
 		rm.position = Vector3(p.x, rm.position.y, p.z)
 		rm.call("stop")
@@ -489,7 +495,7 @@ func _step_arms(dt: float) -> void:
 		var tm := tf["member"] as Node3D
 		var a: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, 1.4, 0.0)
 		var b: Vector3 = (tm.call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0)
-		var dist := Vector2(a.x - b.x, a.z - b.z).length()
+		var dist := (tf["ai"] as KCombatAI).off_from(a)
 		# (a blink first, when it is far; then whatever else is ready, in the order it was given)
 		var order: Array = (armed[m] as Array).duplicate()
 		order.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return String(KCombatArms.ARMS[x["id"]]["kind"]) == "blink" and String(KCombatArms.ARMS[y["id"]]["kind"]) != "blink")
@@ -564,7 +570,7 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			w["left"] = int(w.get("left", row.get("count", 3))) - 1
 			var tp: Vector3 = tm.call("feet")
 			var mp: Vector3 = m.call("feet")
-			var spot := tp.lerp(mp, 0.35)
+			var spot := (tp + (mp - tp).normalized() * KCombatAI.girth_toward(tm, mp)).lerp(mp, 0.35)
 			spot.y = stand_y(spot.x, spot.z, tp.y + 0.5, null)
 			var rec := hazards.lay_mine(String(w["ammo"]), spot, {"arm": 1.0, "id": "%s-mine-%d" % [str(m.get("who")), int(w["left"])]})
 			(KHazard.of(rec)["mine"] as Dictionary)["owner"] = String(f["side"])
@@ -646,7 +652,8 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			fired.emit(m, tm, String(w["id"]), true, total)
 			last_chain = struck.size()
 		"grapple":
-			# the claw bites and reels: its mark to blade's reach, or its thrower to a mark too heavy to move
+			# the claw bites and reels: its mark to blade's reach, or its thrower to a mark too heavy to move (of a beast's
+			# body, as it is turned: _step_arms)
 			var rep4 := ts.apply_limb_damage("chest", float(row["dmg"]), String(row["type"]), true)
 			var heavy := bool(tf.get("mech", false)) and not bool(f.get("mech", false))
 			var mover: Dictionary = f if heavy else tf
@@ -655,7 +662,7 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			var dirv := Vector3(from2.x - anchor.x, 0.0, from2.z - anchor.z).normalized()
 			var to2 := anchor + dirv * float(row["reach"])
 			_reels.append({"f": mover, "from": from2, "to": to2, "t0": _clock + 0.12, "dur": float(row["reel"]),
-				"anchor": tm if heavy else m, "dir": dirv, "reach": float(row["reach"])})
+				"anchor": tm if heavy else m, "mark": tm, "dir": dirv, "reach": float(row["reach"]) + KCombatAI.girth_of(m)})
 			(mover["brain"] as KCombatBrain).enter_stagger("hit_body", float(row["reel"]) + 0.3)
 			if fx != null:
 				fx.cable(a, b, float(row["reel"]) + 0.15, row["colour"], m, tm)
@@ -663,9 +670,9 @@ func _use(f: Dictionary, tf: Dictionary, w: Dictionary, row: Dictionary, a: Vect
 			if ts.is_incapacitated():
 				_down(tf, f, "chest")
 		"blink":
-			# out of the air beside its mark, on the side away from where it stood
+			# out of the air beside its mark, on the side it stood on (outside a beast's body)
 			var side := (Vector3(a.x - b.x, 0.0, a.z - b.z)).normalized()
-			var land: Vector3 = (tm.call("feet") as Vector3) + side * 1.4
+			var land: Vector3 = (tm.call("feet") as Vector3) + side * (1.4 + KCombatAI.girth_of(m) + KCombatAI.girth_toward(tm, a))
 			if fx != null:
 				fx.blink(m.call("feet") as Vector3, row["colour"])
 				fx.blink(land, row["colour"])
@@ -697,6 +704,12 @@ const AMBUSH_SUBTLE := 0.92
 var _held_fires: Array = []         # [{m, id}] arms fired while the clock is stopped: they go when it runs
 
 
+## how far a place is from a fighter, to its near side (a long beast's nose is well before its middle)
+func _off(o: Dictionary, p: Vector3) -> float:
+	var m := o["member"] as Node3D
+	return (m.call("feet") as Vector3).distance_to(p) - KCombatAI.girth_toward(m, p)
+
+
 ## the foe a fighter's arms and chosen strikes go at: its own target, or the nearest enemy standing. {} if none
 func target_of(f: Dictionary) -> Dictionary:
 	var tgt_ai: KCombatAI = (f["ai"] as KCombatAI).target
@@ -711,7 +724,7 @@ func target_of(f: Dictionary) -> Dictionary:
 		var o: Dictionary = o_v
 		if String(o["side"]) == String(f["side"]) or (o["ai"] as KCombatAI).out:
 			continue
-		var dd := ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p)
+		var dd := _off(o, p)
 		if dd < bd:
 			bd = dd
 			best = o
@@ -781,7 +794,7 @@ func fire_arm(m: Node3D, id: String) -> Dictionary:
 	var tm := tf["member"] as Node3D
 	var a: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, 1.4, 0.0)
 	var b: Vector3 = (tm.call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0)
-	var dist := Vector2(a.x - b.x, a.z - b.z).length()
+	var dist := (tf["ai"] as KCombatAI).off_from(a)
 	if dist > float(row.get("range", 0.0)):
 		return {"ok": false, "why": "Out of range: %.0f m, the %s reaches %.0f" % [dist, label, float(row.get("range", 0.0))]}
 	if dist < float(row.get("min", 0.0)):
@@ -809,7 +822,7 @@ func use_move(m: Node3D, attack: String) -> Dictionary:
 	var tm := tf["member"] as Node3D
 	var a: Vector3 = m.call("feet")
 	var b: Vector3 = tm.call("feet")
-	var gap := Vector2(a.x - b.x, a.z - b.z).length()
+	var gap := (tf["ai"] as KCombatAI).off_from(a) - KCombatAI.girth_of(m)
 	if gap <= float(link.get("dist_m", 1.1)) + STEP_IN and br.state in [KCombatBrain.State.IDLE, KCombatBrain.State.APPROACH]:
 		var yaw := atan2(b.x - a.x, b.z - a.z)
 		m.set("yaw", yaw)
@@ -976,7 +989,7 @@ func _unaware(atk: KCombatBrain, def: KCombatBrain) -> bool:
 	var dai := fd["ai"] as KCombatAI
 	if dai.out or dai.aware.has(aai) or dai.target == aai:
 		return false
-	var d := KCombatAI._flat(aai.pos(), dai.pos())
+	var d := dai.off_from(aai.pos())
 	var unseen := d > dai.notice_m(aai)
 	dai.aware[aai] = true
 	if unseen:
@@ -994,7 +1007,7 @@ func _near(f: Dictionary, reach: float, need: Callable) -> Dictionary:
 		var o: Dictionary = o_v
 		if String(o["side"]) != String(f["side"]) or (o["ai"] as KCombatAI).out:
 			continue
-		if ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p) > reach:
+		if _off(o, p) > reach:
 			continue
 		var n := float(need.call(o))
 		if n > bn:
@@ -1024,8 +1037,7 @@ func _do_revive(f: Dictionary, row: Dictionary, q: float) -> Dictionary:
 		var o: Dictionary = o_v
 		if String(o["side"]) != String(f["side"]) or String(o.get("ko", "")) == "" or o == f:
 			continue
-		var d := ((o["member"] as Node3D).call("feet") as Vector3).distance_to(p)
-		if d > float(row["reach"]):
+		if _off(o, p) > float(row["reach"]):
 			continue
 		# (the dying first, then the one with the least blood)
 		var k := (st_blood_k(o) - (1.0 if String(o["ko"]) == "dying" and not bool(o.get("stable", false)) else 0.0))
@@ -1154,7 +1166,7 @@ func _do_throw(f: Dictionary, id: String, row: Dictionary) -> Dictionary:
 	var m := f["member"] as Node3D
 	var a: Vector3 = (m.call("feet") as Vector3) + Vector3(0.0, 1.5, 0.0)
 	var b: Vector3 = ((tf["member"] as Node3D).call("feet") as Vector3) + Vector3(0.0, 1.2, 0.0)
-	var dist := Vector2(a.x - b.x, a.z - b.z).length()
+	var dist := (tf["ai"] as KCombatAI).off_from(a)
 	if dist > float(row["range"]):
 		return {"ok": false, "why": "Out of a throw: %.0f m, it reaches %.0f" % [dist, float(row["range"])]}
 	if row.has("spend"):
@@ -1378,7 +1390,7 @@ func status_of(m: Node3D) -> Dictionary:
 	if ai.out:
 		doing = consciousness(m)
 	elif not tf.is_empty():
-		doing += " · at %s, %.1f m" % [str((tf["member"] as Node3D).get("who")), ((tf["member"] as Node3D).call("feet") as Vector3).distance_to(m.call("feet") as Vector3)]
+		doing += " · at %s, %.1f m" % [str((tf["member"] as Node3D).get("who")), _off(tf, m.call("feet"))]
 	if ai.prefer_zone != "":
 		doing += " · going for the %s" % String(ZONE_WORDS.get(ai.prefer_zone, ai.prefer_zone))
 	var dets: Array = []
@@ -1678,7 +1690,8 @@ func add_creature(c: KCombatCreature, side: String, skill: float = 1.0) -> Dicti
 # ---------------------------------------------------------------------------
 # The rider is the fighter who moves: her head walks her (at the beast's canter, travel.mount's fight_ms) and strikes from
 # the saddle; the beast is placed under her (KMount.follow), a fighter of her side that its own head neither walks nor
-# strikes with, there to be struck. A foe on foot stands its girth further off either of them (KCombatAI, the director).
+# strikes with, there to be struck. A foe on foot stands its girth further off either of them (KCombatAI, the director),
+# all round; off a beast by itself, outside its body on the side he comes from (KCombatCreature.girth_toward).
 # A blow that lands on the beast may reach its rider (as a walker's open seat: CREW_HIT_OPEN, CREW_HIT_SHARE); a rider
 # struck down falls from the saddle; a beast struck down throws its rider, who fights on on foot (_down)
 
@@ -2191,8 +2204,7 @@ func strike(m: Node3D, foe: Node3D, zone: String, heavy: bool = false) -> Dictio
 		return {"ok": false, "why": "Nothing she knows reaches the %s" % str(ZONE_WORDS.get(zone, zone))}
 	var a: Vector3 = m.call("feet")
 	var b: Vector3 = foe.call("feet")
-	var gap := Vector2(a.x - b.x, a.z - b.z).length()
-	if gap > float(link.get("dist_m", 1.1)) + STEP_IN:
+	if (tf["ai"] as KCombatAI).off_from(a) - KCombatAI.girth_of(m) > float(link.get("dist_m", 1.1)) + STEP_IN:
 		return {"ok": false, "why": "Out of reach"}
 	if br.state in [KCombatBrain.State.STAGGER, KCombatBrain.State.DOWNED]:
 		return {"ok": false, "why": ""}
@@ -2249,9 +2261,8 @@ func aim_text(o: Vector3, d: Vector3, m: Node3D) -> String:
 		if light.is_empty():
 			hint = "Nothing she knows reaches it"
 		else:
-			var a: Vector3 = m.call("feet")
-			var b: Vector3 = foe.call("feet")
-			var far := Vector2(a.x - b.x, a.z - b.z).length() > float(light.get("dist_m", 1.1)) + STEP_IN
+			var gap := (by_member[foe]["ai"] as KCombatAI).off_from(m.call("feet")) - KCombatAI.girth_of(m)
+			var far := gap > float(light.get("dist_m", 1.1)) + STEP_IN
 			hint = "Out of reach" if far else "Left: %s   ·   Right: %s" % [str(light.get("short", light["attack"])), str(heavy.get("short", heavy["attack"]))]
 	return "%s  ·  %s\n%s\n%s" % [str(foe.get("who")), str(ZONE_WORDS.get(zone, zone)), "  ".join(parts), hint]
 
@@ -2378,7 +2389,12 @@ func step(dt: float) -> void:
 		# one walked by hand is the player's; one with a load in her hands is busy with it
 		ai.manual = bool(m.get("manual")) or bool(m.get("carry_clip")) or bool(m.get("pull_clip"))
 		(f["brain"] as KCombatBrain).drive_figure = ai.out or _in_fight(f)
+		ai.field_c = field_c
+		ai.field_r = _field_for(m)
+		var ran := (f["stats"] as KCombatStats).routed
 		ai.step(dt, heads)
+		if ran and field_r > 0.0 and not ai.out and not (f["stats"] as KCombatStats).routed:
+			said.emit("%s has nowhere to run and turns at bay" % _who(f))
 		# (what her status window says she is doing)
 		if ai.out:
 			m.set("activity", "Down")
@@ -2386,6 +2402,7 @@ func step(dt: float) -> void:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
 	_ease_apart(dt)
+	_keep_in()
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
@@ -2416,34 +2433,112 @@ func step(dt: float) -> void:
 
 
 ## two of a side who have come to stand in each other (each drawn to its own enemy, mid strike, where its head does
-## not walk it) are eased apart, sideways of nobody's blow by much. One walked by hand is not moved: the other gives way
+## not walk it) are eased apart, sideways of nobody's blow by much. One walked by hand is not moved: the other gives way.
+## And nobody stands in a beast: as it turns to one at its flank its head comes round with it, and whoever is in the way,
+## friend or foe, walked by hand or not, is shoved out of it. (It steps over those on the ground; a plant holds its prey;
+## a walker with no pilot stands where it stopped)
 func _ease_apart(dt: float) -> void:
 	for i in range(fighters.size()):
 		var a: Dictionary = fighters[i]
-		if (a["ai"] as KCombatAI).out:
+		if (a["ai"] as KCombatAI).out or a.has("aboard"):
 			continue
 		for j in range(i + 1, fighters.size()):
 			var b: Dictionary = fighters[j]
-			if (b["ai"] as KCombatAI).out or str(a["side"]) != str(b["side"]):
+			if (b["ai"] as KCombatAI).out or b.has("aboard"):
 				continue
+			var foes := str(a["side"]) != str(b["side"])
 			var ma := a["member"] as Node3D
 			var mb := b["member"] as Node3D
+			var beasts := int(ma is KCombatCreature) + int(mb is KCombatCreature)
+			if foes and (beasts == 0 or not (_stands(a) and _stands(b))):
+				continue
 			if _rides(ma, mb) or _rides(mb, ma):
 				continue                              # (a rider and the beast under her stand in one place)
 			var off := Vector3(mb.position.x - ma.position.x, 0.0, mb.position.z - ma.position.z)
 			var d := off.length()
-			if d >= SHOULDER_M:
+			var bodies := 0.0
+			if beasts > 0 and d < 12.0 and absf(ma.position.y - mb.position.y) < LEVEL_M:
+				bodies = (a["ai"] as KCombatAI).bulk(ma.position, mb.position) + (b["ai"] as KCombatAI).bulk(mb.position, ma.position)
+			var room := bodies + (TOUCH_M if foes else SHOULDER_M)
+			if d >= room:
 				continue
 			var dirn := (off / d) if d > 0.02 else Vector3(1.0, 0.0, 0.0).rotated(Vector3.UP, float(i * 7 + j * 3))
-			var push := minf((SHOULDER_M - d) * 0.5, EASE_MPS * dt)
-			var a_fixed := (a["ai"] as KCombatAI).manual or bool(ma.get("slaved"))
-			var b_fixed := (b["ai"] as KCombatAI).manual or bool(mb.get("slaved"))
+			var a_fixed: bool = (a["ai"] as KCombatAI).manual or bool(ma.get("slaved")) or ma.get("powered") == false
+			var b_fixed: bool = (b["ai"] as KCombatAI).manual or bool(mb.get("slaved")) or mb.get("powered") == false
+			var shoved := bodies > 0.0 and d < bodies + TOUCH_M and _stands(a) and _stands(b)
+			if beasts == 1:                               # (a beast gives way to no one on foot)
+				a_fixed = ma is KCombatCreature or (a_fixed and not shoved)
+				b_fixed = mb is KCombatCreature or (b_fixed and not shoved)
 			if a_fixed and b_fixed:
 				continue
+			var push := minf(bodies + TOUCH_M - d, SHOVE_MPS * dt) if shoved else minf(room - d, 2.0 * EASE_MPS * dt)
+			push *= 1.0 if a_fixed or b_fixed else 0.5
 			if not a_fixed:
-				ma.position -= dirn * push * (2.0 if b_fixed else 1.0)
+				ma.position -= dirn * push
 			if not b_fixed:
-				mb.position += dirn * push * (2.0 if a_fixed else 1.0)
+				mb.position += dirn * push
+
+
+## on its feet and its own master: a beast can shove it aside, or shove with it (not one on the ground or thrown, not a
+## rooted plant or a mount, which stands where its rider is, nor one who is climbing aboard a walker)
+func _stands(f: Dictionary) -> bool:
+	var m := f["member"] as Node3D
+	return not ((f["brain"] as KCombatBrain).is_lying() or ragdolls.has(m) or _boarding.has(m) or bool(m.get("slaved")) or f.has("mount_of"))
+
+
+# ---------------------------------------------------------------------------
+# a closed field
+# ---------------------------------------------------------------------------
+
+var field_c := Vector3.ZERO        # its middle
+var field_r := 0.0                 # the metres from there to its edge; 0, open ground
+
+
+## a fight with walls round it (an arena's circle), `r` metres from `c` to the edge: nobody in it leaves it while it is
+## closed. No band breaks and flees the field (`routs` off, and it stays off): each has its own nerve, and one whose nerve
+## goes runs to the edge and turns at bay there (KCombatAI._flee), so it is fought until a side is down. open_field() lets
+## them walk out
+func enclose(c: Vector3, r: float) -> void:
+	field_c = c
+	field_r = r
+	routs = false
+	for f_v: Variant in fighters:
+		(f_v as Dictionary).erase("field_d")
+
+
+func open_field() -> void:
+	field_r = 0.0
+
+
+## how far from the middle this body's own may be: a long beast is kept in whole, nose to tail. 0, open ground
+func _field_for(m: Node3D) -> float:
+	if field_r <= 0.0:
+		return 0.0
+	var half := 0.0
+	if m is KCombatCreature:
+		half = ((m as KCombatCreature).spec["body"] as Array).max()
+	return maxf(0.5, field_r - maxf(0.0, half - 0.3))
+
+
+## one on his feet who is pushed, drawn or eased past a closed field's edge stays on it. One who has been thrown over it
+## gets up where he came down: he is not pulled back, only kept from going further, and walks in by himself
+func _keep_in() -> void:
+	if field_r <= 0.0:
+		return
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		if (f["ai"] as KCombatAI).out or ragdolls.has(m) or f.has("aboard") or f.has("mount_of"):
+			f.erase("field_d")
+			continue
+		var p: Vector3 = m.call("feet")
+		var off := Vector3(p.x - field_c.x, 0.0, p.z - field_c.z)
+		var d := off.length()
+		var most := maxf(_field_for(m), float(f.get("field_d", d)))
+		if d > most:
+			m.position -= off / d * (d - most)
+			d = most
+		f["field_d"] = d
 
 
 # ---------------------------------------------------------------------------

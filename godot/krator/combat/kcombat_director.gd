@@ -42,10 +42,6 @@ func _init(p_links: KCombatLinks = null) -> void:
 	rng.seed = 0x4B524154
 
 
-func _process(dt: float) -> void:
-	tick(dt)
-
-
 # ---- Fighter Registration & RTWP Tactical Pause ----
 
 func register_fighter(brain: KCombatBrain) -> void:
@@ -277,8 +273,9 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 	var base_dist := float(link.get("dist_m", 1.08))
 	if bool(link.get("lunge", false)) and attacker.stats != null:
 		base_dist *= attacker.stats.lunge_multiplier()
-	# (a rider in the saddle, or the beast under her, keeps a foe on foot its girth further off: KCombatAI.girth_of)
-	base_dist += KCombatAI.girth_of(attacker.actor_3d) + KCombatAI.girth_of(defender.actor_3d)
+	# (one in the saddle strikes from her beast's girth further off. What the one struck adds, a beast's body as it turns,
+	# is taken each frame: _glide_spacing)
+	base_dist += KCombatAI.girth_of(attacker.actor_3d)
 
 	_exchange_seq += 1
 	var ex := {
@@ -427,6 +424,10 @@ func _pick_clip(list: Array) -> String:
 
 # ---- Per-Frame Simulation & Paired Spacing Sync ----
 
+## one frame of the fight: its exchanges, every fighter's brain (which poses its figure), the bodies thrown. The director
+## has no _process on purpose: whoever keeps it calls this once a frame, on its own clock, so the host's pause and speed
+## are the fight's too. (It had one until 2026-12-25, and its hosts' set_process(false) before add_child did not hold, as
+## Godot turns processing on again when a node is ready: every fight went at twice its pace. tests/fight_pace_test.gd)
 func tick(dt: float) -> void:
 	if dt <= 0.0 or tactical_paused:
 		return
@@ -547,7 +548,7 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 	ex["elapsed"] = float(ex["elapsed"]) + dt
 	var t := float(ex["elapsed"])
 
-	# Smoothly glide paired spacing toward link.dist_m during windup (100 ms snap for paired grapples)
+	# Smoothly glide paired spacing toward link.dist_m during windup (100 ms snap for paired grapples), outside a beast's body
 	if not bool(ex["contacted"]) and not bool(ex["link"].get("ranged", false)):
 		_glide_spacing(atk, def, float(ex["dist_m"]), 0.10 if bool(ex["grapple"]) else 0.18, dt)
 
@@ -576,7 +577,7 @@ func _glide_spacing(atk: KCombatBrain, def: KCombatBrain, want_dist: float, tau:
 	delta.y = 0.0
 	var cur := delta.length()
 	var dir := (delta / cur) if cur > 1e-4 else Vector3.RIGHT
-	var target_pa := pd - dir * want_dist
+	var target_pa := pd - dir * (want_dist + KCombatAI.girth_toward(def.actor_3d, pa))
 	target_pa.y = pa.y
 	var alpha := 1.0 - exp(-dt / maxf(0.02, tau))
 	if use_global:

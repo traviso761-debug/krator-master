@@ -141,7 +141,10 @@ Read the relevant section before modifying roof helpers, curved geometry, collid
   of 2 draws at 365 fps means the worktree lacks Xanadu's data: no gate. (fx-wire, 2026-12-17)
 
 ## 23. Frame Budget: Double Posing, Citizen Scans & Crowd Knobs (`skywatch.gd`, `sim_crowd.gd`; sweep 2026-12-03)
-- **Figures posed twice per frame** (animation, IK and cloth twice, clips at double speed; party members, heroes, the player avatar; FIXED e24fec4a6): Godot turns `_process` back on at ready, so `set_process(false)` before adding the figure does nothing. Switch it off after the figure is ready.
+- **Figures posed twice per frame** (animation, IK and cloth twice, clips at double speed; party members, heroes, the player avatar; FIXED e24fec4a6): Godot turns `_process` back on at ready, so `set_process(false)` before adding the figure does nothing. Switch it off after the figure is ready. The same trap ran
+  every fight at twice its pace until 2026-12-25 (`KCombatDirector` had a `_process` beside its host's `tick(dt)`; the monastery vault's
+  beings went at 3x, their clips at 4x): what a host steps has no `_process` of its own. A test that steps by hand between two frames
+  cannot see it: let real frames pass (`await process_frame`), as `tests/fight_pace_test.gd` does.
 - **Measure scripts first**: Battered Isle's cost was scripts, not GPU (GPU 3-12 ms, p95 31-54 ms; after the fix 8.8-15.0 ms on the RTX lane). The perf test prints a per-frame breakdown; `skywatch.gd --perf-after-load=<s>` with `_pmark(key)` gives a per-part budget (found the crowd pool using 2/3 of every frame). Compare per-part script ms (`perf_us`), not total fps: frame times drift with other sessions' CPU load.
 - **Never scan all citizens (5,000) per frame or per panel refresh**: the host panel read town status 5x a second (now 1x); cache lookups such as hero-to-citizen.
 - **Far heroes' feet slid**: far/off-screen heroes update every 4th frame with cloth held, and the clip step was clamped to 0.05 s. Play long steps in 0.05 s slices (FIXED).
@@ -466,6 +469,24 @@ Run and inspected on RTX shots (`xanadu/xa_twins.gd`, `xa_twins_sites.gd`, `test
 - **Off-stage points are tested against every seat** (`seen_outside`): the first ones showed through the tunnel's opening.
 - **The walk graph** (`build_walk`, on `krator/sim/town/ktown_walk.gd`): flights one node per tread on "stair" edges, rows at
   deck height, crowd routes restricted to `["walk", "stair"]` so fighters and hands own the "gate" edges.
+- **A fight with walls round it is enclosed** (`KPartyCombat.enclose(centre, radius)`; `open_field()` before the walk out).
+  The fight engine knows no wall: on open ground a band whose nerve goes runs until it is 19 m clear, through whatever stands
+  there. In a closed field no band breaks, and a routed fighter runs to the edge and turns at bay (`KCombatAI._flee`).
+- **Two reaches further apart than 0.67 m used to walk in step for ever**, the long one backing off (`TOO_CLOSE`), the short one
+  following (`REACH_TOL`), no blow struck: `KCombatAI._pressed` ends it after 0.6 s. Run every bout to its end and measure how
+  far from the middle anybody got (`tests/arena/thunderdome_bouts_test.gd`); a look at the first seconds shows neither fault.
+- **An order to walk given once is lost** while the fight engine steps a fighter who is drawing back from a blow (up to 7 s):
+  ask each frame until the road is under his feet (`_walk_out`).
+- **A strike's `dist_m` is from middle to middle, which is right between two people only.** People fought the 4.8 m tiger
+  from inside its head. A beast's own body comes on top of it, by direction (`KCombatBestiary.BODY`: metres ahead, behind
+  and to a side of the rig's origin; `KCombatCreature.girth_toward`), for whoever strikes it, waits by it, stands beside
+  it, blinks to it or reels it in, and for the reach of an arm (`KCombatAI.off_from`). A walker's is its body up to 3 m,
+  not its box: its hull and guns are over his head. As a beast turns to one at its flank its head comes round over him in
+  a tenth of a second: `KPartyCombat._ease_apart` shoves him out. A new rig needs its `BODY` row:
+  `tests/creature_fight_test.gd` measures the drawn rig and prints what the row should say. The box in `FAUNA` sets the
+  hit points only: all twelve Beast Riders' rigs are another length (0.3 to 4.2 m) than theirs.
+- **Measure a rig after a frame has passed.** In `_initialize` the tree is not live yet: `is_visible_in_tree()` is true for a
+  mesh under a hidden slot (the tiger's folded cage made it 0.4 m longer), and `global_transform` is the identity.
 - **Pitfalls:** the post-apoc pack drops canvas textures (`TEX.chain`), so the cage drew as opaque sheet, and its `plain`
   comes out dark green. Chain-link far off: antialiased wires near, the mesh's true coverage kept or discarded by an ordered
   4x4 Bayer dither on `FRAGCOORD` (a world hash speckles; one-pixel wires go white). An albedo multiplier over 1 blows out

@@ -226,7 +226,7 @@ func step(dt: float, everyone: Array) -> void:
 	if profile_id == "zeijani_tube_ambusher" and not manual and brain.state == KCombatBrain.State.IDLE:
 		var mark := _pick_target(everyone)
 		if mark != null and mark.brain != null:
-			var dist := _flat(pos(), mark.pos())
+			var dist := mark.off_from(pos())
 			var blind_rng := float(profile.get("skylight_blind_range_m", 9.5))
 			var retreat_m := float(profile.get("retreat_trigger_m", 2.4))
 			if dist <= blind_rng and _special_cd <= 0.0:
@@ -245,7 +245,7 @@ func step(dt: float, everyone: Array) -> void:
 	if profile_id == "ring_sea_corsair_boarder" and not manual and brain.state == KCombatBrain.State.IDLE:
 		var mark_c := _pick_target(everyone)
 		if mark_c != null and mark_c.brain != null:
-			var dist_c := _flat(pos(), mark_c.pos())
+			var dist_c := mark_c.off_from(pos())
 			var vol_rng := float(profile.get("opening_volley_range_m", 18.0))
 			if (not _opened_with_volley or _special_cd <= 0.0) and dist_c >= 3.6 and dist_c <= vol_rng:
 				_fire_corsair_opening_volley(mark_c, dt)
@@ -264,7 +264,7 @@ func step(dt: float, everyone: Array) -> void:
 	if profile_id == "hookfleet_truce_enforcer" and not manual and brain.state == KCombatBrain.State.IDLE:
 		var mark_h := _pick_target(everyone)
 		if mark_h != null and mark_h.brain != null:
-			var dist_h := _flat(pos(), mark_h.pos())
+			var dist_h := mark_h.off_from(pos())
 			var tid := mark_h.get_instance_id()
 			var needs_strip := not _stripped_targets.has(tid)
 			if needs_strip and _special_cd <= 0.0 and dist_h <= 2.15:
@@ -281,7 +281,7 @@ func step(dt: float, everyone: Array) -> void:
 	if profile_id == "seer_extraplanar_warder" and not manual and brain.state == KCombatBrain.State.IDLE:
 		var mark_s := _pick_extraplanar_priority_target(everyone)
 		if mark_s != null and mark_s.brain != null:
-			var dist_s := _flat(pos(), mark_s.pos())
+			var dist_s := mark_s.off_from(pos())
 			var ward_rng := float(profile.get("ward_plant_range_m", 4.8))
 			if _special_cd <= 0.0 and dist_s <= ward_rng:
 				_trigger_seer_extraplanar_ward_plant(mark_s, dt)
@@ -357,7 +357,7 @@ func _fire_corsair_opening_volley(mark: KCombatAI, dt: float) -> void:
 	var dmg := float(wspec.get("base_dmg", 32.0))
 	var poise_d := float(wspec.get("poise_dmg", 26.0))
 	if mark.brain != null and mark.brain.stats != null:
-		var dist := _flat(pos(), mark.pos())
+		var dist := mark.off_from(pos())
 		var rng := float(wspec.get("range_m", 20.0))
 		var hc := KCombatArms.hit_chance(brain.stats if brain != null else null, mark.brain.stats, dist, rng)
 		if _rng.randf() <= hc:
@@ -378,8 +378,10 @@ func _execute_corsair_grapnel_pull(mark: KCombatAI, dt: float) -> void:
 	var toward := pos() - mark.pos()
 	toward.y = 0.0
 	if toward.length_squared() > 0.04 and mark.body != null:
-		var dest := pos() - toward.normalized() * 1.15
-		if toward.length() > pull_dist + 1.15:
+		# (a beast is pulled no further than to its nose)
+		var by := 1.15 + girth_toward(mark.body, pos())
+		var dest := pos() - toward.normalized() * by
+		if toward.length() > pull_dist + by:
 			dest = mark.pos() + toward.normalized() * pull_dist
 		mark.body.call("go_to", [dest])
 	if brain != null and brain.figure != null and brain.figure.player != null:
@@ -422,7 +424,7 @@ func _pick_extraplanar_priority_target(everyone: Array) -> KCombatAI:
 		var cand := cand_v as KCombatAI
 		if cand == null or cand == self or cand.out or cand.side == side or cand.body == null:
 			continue
-		var d := _flat(pos(), cand.pos())
+		var d := cand.off_from(pos())
 		var sc := d - (ep_bonus if _is_extraplanar_target(cand) else 0.0)
 		if sc < best_score:
 			best_score = sc

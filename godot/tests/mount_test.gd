@@ -274,6 +274,11 @@ func _fight() -> void:
 
 func _back() -> void:
 	var xp := _xp()
+	# (the fight may have killed every beast they had out: then another is hired, for the ferry to refuse and the stable to
+	# take back)
+	if (xp.get("mounts") as Array).is_empty():
+		var r: Dictionary = xp.call("hire_mount", "horse")
+		print("no beast lived through the fight: another is hired ", r)
 	var g: Dictionary = xp.call("ride_board")
 	ok("the ferry takes no beasts", not bool(g.get("ok", true)) and (str(g.get("why", "")) == "beasts with the party" or str(g.get("why", "")) in ["no transport in this world", "no quay here"]), str(g))
 	var out := (xp.get("hire_book") as Array).filter(func(b: Dictionary) -> bool: return str(b["state"]) == "out").size()
