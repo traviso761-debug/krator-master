@@ -117,9 +117,13 @@ func _ready() -> void:
 		{"label": "6 · Promenade Belvedere & Bastion Terraces", "eye": Vector3(310.0, 198.0, 215.0), "target": Vector3(40.0, 118.0, 10.0)},
 	]
 	_setup_standard_hud(pois)
-	_apply_cli_view_or_batch(Vector2(0.0, -234.0), PI)
+	_apply_cli_view_or_batch(Vector2(0.0, -234.0), 180.0)
 	if walk_mode and _cli_walk.x == INF and not _cli_has_eye:
 		_place_walker(0.0, -234.0, 5.95)
+		# opened from the menus: its first view, the whole cliff (the walker's place faces a blank wall under it). F walks
+		if _cli_yaw == INF and _batch_jobs.is_empty():
+			walk_mode = false
+			_look_from(pois[0]["eye"], pois[0]["target"])
 
 
 func _mount_arcoforte() -> void:
