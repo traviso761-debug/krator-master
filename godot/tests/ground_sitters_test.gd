@@ -5,10 +5,10 @@ extends SceneTree
 ## A band's household in the tent's shade (krator/bands/band_people.gd); a captive in the cage and in the cell, out cold and
 ## come to (krator/party/kcaptives.gd); every meal in Skyroost, the packed lunches in the fields and on the bunds among them,
 ## its elders in council and those who sit in the evening's company (skyroost/sk_town.gd); Skywatch's porters at rest; the
-## activities that name no furniture (activities.json).
+## activities that name no furniture (activities.json); a crowd's children, whose hips go down as far as their legs are long.
 ## Every measured place has its negative: the same figure in the same place with the clip it used to play, `sit_floor`, whose
 ## label says cross-legged, or `ual_sit_talk`: both have the hips at a stool's height (0.61 m on the man, 0.51 m on the woman).
-## One part alone, so that two can run side by side: -- --only=skyroost (or band,captives; the clips named are always checked).
+## One part alone, so that two can run side by side: -- --only=skyroost (or band,captives,children; the clips named are always checked).
 ## SKIP for the figures where the character pieces are not in this checkout (git-ignored); the clips named are checked anyway.
 const Bands := preload("res://krator/catch_bowl_bands.gd")
 const KCaptives := preload("res://krator/party/kcaptives.gd")
@@ -54,7 +54,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var only := PackedStringArray(["band", "captives", "skyroost"])
+	var only := PackedStringArray(["children", "band", "captives", "skyroost"])
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.get_slice("=", 1).split(",")
@@ -64,6 +64,8 @@ func _run() -> void:
 	if not KratorSimCrowd.has_character_pieces():
 		print("SKIP  the hips: no character pieces in this checkout")
 	else:
+		if only.has("children"):
+			_children()
 		if only.has("band"):
 			_band()
 		if only.has("captives"):
@@ -152,6 +154,37 @@ func _tables() -> void:
 	for act2: String in ["REST", "CAMP", "JAIL", "MOURN", "WORSHIP", "MEND_NETS", "LODGE", "DEBATE"]:
 		if not ((acts[act2] as Dictionary)["clips"] as Array).has("sit_crosslegged"):
 			ok("%s sits on the ground" % act2, false)
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# A crowd's children (KCharFigure.apply, _ages). Their joints alone: whether their clothes are in this checkout does not matter
+
+func _children() -> void:
+	for body: String in ["mpfb_male", "mpfb_female"]:
+		var at := PackedStringArray()
+		var all := true
+		var under := -INF
+		for years: float in [4.0, 8.0, 12.0]:
+			var fig := KratorSimCrowd.create_cached_figure(body)
+			root.add_child(fig)
+			var rec := KratorSimCrowd.build_child_record(5, fig.kit, "beast_riders", years)
+			rec["armour"] = {}
+			rec["hair"] = null
+			fig.apply(rec)
+			for clip: String in ["sit_crosslegged", "monk_debate_listen_seated"]:
+				fig.play(clip)
+				for k in SETTLE:
+					fig.step_crowd_lod(0.1, false)
+				var h := _hips(fig).y
+				all = all and h > ON_IT.x * fig.size and h < ON_IT.y
+				at.append("%.2f" % h)
+			# with a grown one's drop
+			fig.hips_k = 1.0
+			fig.step_crowd_lod(0.1, false)
+			under = maxf(under, _hips(fig).y)
+			fig.queue_free()
+		ok("%s of 4, 8 and 12 in a crowd sit cross-legged on the ground: hips %s m over it" % ["boys" if body == "mpfb_male" else "girls", ", ".join(at)], all)
+		ok("negative: with the way a grown one's hips go down they are %.2f m under it and more" % -under, under < 0.0)
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -328,7 +361,7 @@ func _skyroost() -> void:
 	town.set_process(false)
 	var crowd: Node = town.crowd
 	crowd.set_process(false)
-	var npcs: Array = crowd.get("npcs")
+	var figs := _figs(town)
 	for meal: Array in [["the morning meal", 6.4], ["the midday meal", 12.3], ["the evening meal", 18.4]]:
 		var m := _sitters(town, drawn, meal[1], func(p: Dictionary) -> bool: return String(p["act"]) == "eat")
 		ok("%s in Skyroost: all %d who sit to it are on the ground, the bund or the deck, hips %.2f to %.2f m over it" % [meal[0], m["n"], m["lo"], m["hi"]],
@@ -339,7 +372,7 @@ func _skyroost() -> void:
 		int(c["n"]) == 4 and (c["bad"] as Array).is_empty(), c["told"])
 	var elder: int = c["last"]
 	if elder >= 0:
-		var he := _neg(npcs[elder]["fig"], drawn, STOOL_TALK)
+		var he := _neg(figs[town.people[elder]["id"]], drawn, STOOL_TALK)
 		ok("negative: with %s an elder in council sits %.2f m over the deck" % [STOOL_TALK, he], he > OFF_IT)
 	var v := _sitters(town, drawn, 19.1, func(p: Dictionary) -> bool: return String(p["act"]) == "company" and String(p["clip"]) != "ual_talk")
 	var up := town.people.filter(func(p: Dictionary) -> bool: return String(p["act"]) == "company" and String(p["clip"]) == "ual_talk").size()
@@ -351,44 +384,42 @@ func _skyroost() -> void:
 		if String(town.people[i]["role"]) == "farmer":
 			for k in 3:
 				town.step(0.1, 12.3, (town.people[i]["pos"] as Vector3) + Vector3.UP)
-			var hn := _neg(npcs[i]["fig"], drawn)
+			var hn := _neg(figs[town.people[i]["id"]], drawn)
 			ok("negative: with %s a farmer at the packed lunch sits %.2f m over the field" % [STOOL, hn], hn > OFF_IT)
-			break
-	# a child of the crowd has the adult's legs (KCharFigure.apply): its hips scaled to a child's are off the deck again
-	for i in town.people.size():
-		if bool(town.people[i]["child"]):
-			var kid: KCharFigure = npcs[i]["fig"]
-			kid.hips_k = float(KChar.youth(kid.record, kid.kit)["hips"])
-			for k in 3:
-				town.step(0.1, 12.3, (town.people[i]["pos"] as Vector3) + Vector3.UP)
-			var hk := _ray(drawn, _hips(kid), Vector3.DOWN)
-			ok("negative: a child of %.0f whose hips are scaled to legs it does not have sits %.2f m over the deck" % [float(kid.record["age"]), hk], not _sat(hk))
 			break
 	town.queue_free()
 	world.queue_free()
 
 
+## the town's figures by whose they are (a child whose clothes are not in this checkout has none: KratorSimCrowd)
+func _figs(town: SkTown) -> Dictionary:
+	var out := {}
+	for e: Dictionary in town.crowd.get("npcs"):
+		out[e["id"]] = e["fig"]
+	return out
+
+
 ## those of the town whom `who` picks at this hour, each stepped from close by and measured over what is drawn under them:
 ## how many, the lowest and the highest hips, who is off it, who sat where (told), and the last one's index
 func _sitters(town: SkTown, drawn: Array, hour: float, who: Callable) -> Dictionary:
-	var npcs: Array = town.crowd.get("npcs")
+	var figs := _figs(town)
 	var out := {"n": 0, "lo": INF, "hi": -INF, "bad": [], "told": "", "last": -1}
 	var done := {}
 	var places := {}
 	town.warp(hour)
 	for i in town.people.size():
-		if done.has(i) or not bool(who.call(town.people[i])):
+		if done.has(i) or not figs.has(town.people[i]["id"]) or not bool(who.call(town.people[i])):
 			continue
 		var eye: Vector3 = (town.people[i]["pos"] as Vector3) + Vector3(0.0, 1.2, 0.0)
 		for k in SETTLE:
 			town.step(0.1, hour, eye)
 		for j in town.people.size():
 			var p: Dictionary = town.people[j]
-			if done.has(j) or not bool(who.call(p)) or (p["pos"] as Vector3).distance_to(eye) > 12.0:
+			if done.has(j) or not figs.has(p["id"]) or not bool(who.call(p)) or (p["pos"] as Vector3).distance_to(eye) > 12.0:
 				continue
 			done[j] = true
 			out["last"] = j
-			var h := _ray(drawn, _hips(npcs[j]["fig"]), Vector3.DOWN)
+			var h := _ray(drawn, _hips(figs[p["id"]]), Vector3.DOWN)
 			out["lo"] = minf(out["lo"], h)
 			out["hi"] = maxf(out["hi"], h)
 			var at_work := false
