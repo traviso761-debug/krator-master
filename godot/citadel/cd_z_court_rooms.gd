@@ -710,8 +710,8 @@ static func _iwan(z: Node3D, e: float) -> void:
 	var k: Cd = z.k
 	var night := e < 0.0
 	var metal := "silv" if night else "bron"
-	var wall := "tl.nv" if night else "ta.#b5682a.m"
-	var above := "ta.#16307c.m" if night else "ta.#c98d2e.m"
+	var wall := "tl.nv" if night else "lw.#b07d50"
+	var above := "ta.#16307c.m" if night else "lw.#b99558"
 	var cells: Array = ["tl.bl", "gn.nv"] if night else ["gn.go", "gn.wh"]
 	var jamb := {"head": "persian", "orders": [[0.07, -0.05, metal], [0.36, 0.04, "mbro" if night else "kash"], [0.05, 0.06, metal]], "rev": "cu.#30343b" if night else "cu.#8c8371"}
 	var r := Rooms.dress(z, "court.iwan_w" if night else "court.iwan_e", {

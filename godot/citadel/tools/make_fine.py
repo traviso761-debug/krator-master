@@ -1668,7 +1668,36 @@ def vale():
     save('pi_vale', smooth(a, 2) if False else a, 88)
 
 
+def yard():
+    """the great court's paving, 3.2 m from star to star: red = the pale lines, green = the crosses between the stars, blue = small stones at the hearts. The ground is the
+    stars themselves. (Distances, not drawings: an edge is a slope two dots wide, which the shader finds again.)"""
+    W, P = 1024, 3.2
+    q = (np.arange(W) + 0.5) / W * P
+    x, y = np.meshgrid((q + P / 2) % P - P / 2, (q + P / 2) % P - P / 2)      # (from the nearest star's middle)
+    u, v = np.meshgrid(q - P / 2, q - P / 2)                                    # (from the cross's)
+    star = lambda a, X, Y, t=0.0: np.minimum(np.maximum(abs(X), abs(Y)) - a, (abs(X) + abs(Y)) / math.sqrt(2) - a)
+    A = P / (2 * math.sqrt(2))
+    mm = P / W
+    on = lambda d: np.clip(0.5 - d / (3.0 * mm), 0, 1)
+    d = star(A, x, y)
+    line = np.minimum(abs(d) - 0.030, abs(star(A * 0.80, x, y)) - 0.011)
+    line = np.minimum(line, abs(star(0.235, x, y)) - 0.020)
+    heart = star(0.165, x, y)
+    # the cross's middle: a stepped square, and a small stone in it
+    au, av = np.maximum(abs(u), abs(v)), np.minimum(abs(u), abs(v))
+    step = np.minimum(np.maximum(au - 0.30, av - 0.10), np.maximum(au - 0.20, av - 0.20))
+    line = np.minimum(line, abs(step) - 0.016)
+    heart = np.minimum(heart, (abs(u) + abs(v)) / math.sqrt(2) - 0.075)
+    r = on(line)
+    b = on(heart) * (1 - r)
+    g = on(-d) * (1 - r) * (1 - b)
+    p = os.path.join(OUT, 'fl_yard.png')
+    Image.fromarray((np.stack([r, g, b], -1) * 255 + 0.5).astype(np.uint8), 'RGB').save(p, optimize=True)
+    print('fl_yard', W, os.path.getsize(p) // 1024, 'KB')
+
+
 MAKE = {
+    'fl_yard': yard,
     'pi_pips': pips, 'pi_vale': vale,
     'pi_fallen': fallen,
     'rg_eye': rug_eye, 'rg_river': rug_river, 'rg_andes': rug_andes, 'rg_still': rug_still, 'bd_tent': band_tent,

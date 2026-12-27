@@ -86,7 +86,7 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 	for p: PackedVector2Array in Rooms.cut(inner, [line, rim]):
 		k.flat("cu.cm", p, 0.0)
 	for p: PackedVector2Array in Rooms.cut(line, [rim]):      # red sandstone, as in the court behind it
-		k.flat("cu.#926c5f", p, 0.0)
+		k.flat("fi.yard", p, 0.0)
 	var front := PackedVector2Array()      # (the part of the tongue that is out of doors; the rest is the Throat's floor)
 	for p: PackedVector2Array in Geometry2D.clip_polygons(rim, tongue):
 		for q: PackedVector2Array in Geometry2D.intersect_polygons(p, Cd.rect2(-6, -30, 6, FACE_Z)):

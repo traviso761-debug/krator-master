@@ -69,7 +69,7 @@ const CD := {
 	"glass": {"cs": "cd_clear", "cast": false, "gi": Color(0.5, 0.55, 0.52)},      # clear glass, a little green
 	"net": {"lib": "plaster.white_stucco_02", "tile": 2.8, "tint": "fbf6ea", "macro_k": 0.25, "nscale": 0.18, "calm": 0.45, "rough_mul": 0.8, "spec": 0.4},           # the white of the vaults
 	"red": {"lib": "rock.sandstone.red", "tile": 2.6, "tint": "c39c8a", "macro_k": 0.8, "nscale": 0.6, "sat": 0.82, "spec": 0.22},
-	"reda": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "a05a47", "macro_k": 0.6, "sat": 0.55, "gain": 0.92, "spec": 0.20},                                               # red sandstone, coursed
+	"reda": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "9b6453", "macro_k": 0.6, "sat": 0.50, "gain": 0.92, "spec": 0.20},                                               # red sandstone, coursed
 	"buff": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "ecdcbc", "macro_k": 0.6, "sat": 0.8, "spec": 0.26},
 	"poly": {"lib": "rock.basalt.polygonal", "tile": 3.6, "tint": "f4e8d8", "gain": 1.5, "macro_k": 0.6, "nscale": 0.8, "sat": 0.6, "spec": 0.22},                                 # the platform: stones of many corners, fitted dry
 	"ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "macro_k": 0.35, "nscale": 0.5},
@@ -109,7 +109,7 @@ const CD := {
 	"leafdark": {"lib": "surface.cushion", "tile": 0.8, "tint": "3c5a30", "rough_mul": 1.0, "spec": 0.08},
 	"leaffern": {"lib": "surface.cushion", "tile": 0.8, "tint": "587a3c", "rough_mul": 1.0, "spec": 0.08},
 	"lilyleaf": {"cs": "cd_pic", "lib": "card.lily.victoria", "size": Vector2(1.7, 1.7), "tess": 0.0, "age": 0.1, "sat": 0.80, "tint": Vector3(0.52, 0.56, 0.48), "rough": 0.42, "gi": Color(0.05, 0.10, 0.03)},
-	"soil": {"lib": "ground.lichen.crust", "tile": 1.4, "tint": "5a4030", "rough_mul": 1.0, "spec": 0.06},
+	"soil": {"lib": "ground.dirt", "tile": 1.1, "tint": "503b2c", "norm": true, "nscale": 1.3, "rough_mul": 1.0, "spec": 0.06},
 	# underfoot, out of doors
 	# the Chasm's stone: as it lies (rockb), a loose piece of it (rockd), carved (rockh), dressed and polished (rockp)
 	"rockb": {"cs": "cd_rock", "libs": {"band_a": "rock.sandstone.liesegang/albedo", "band_n": "rock.sandstone.liesegang/normal", "top_a": "ground.moss002/albedo", "top_n": "ground.moss002/normal", "low_a": "ground.shingle/albedo"}, "water": Vector2(-7.72, 0.0215), "fall": Vector4(-3.0, 60.5, 9.0, 3.0), "gi": Color(0.24, 0.13, 0.09)},
@@ -345,6 +345,10 @@ const CD := {
 	"fi.star": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.nephrite", "stone.onyx"], "slab": 0.0, "brass": 0.005, "calm": 0.6},
 	"fi.starb": {"cs": "cd_inlay", "art": "fl_star", "size": Vector2(1.6, 1.6), "metres": true, "libs": ["stone.amazonite", "stone.marble.calacatta", "stone.marble.black", "stone.onyx"], "slab": 0.0, "brass": 0.005, "t0": Vector3(0.9, 1.0, 1.0)},
 	"fi.wave": {"cs": "cd_inlay", "art": "fl_wave", "size": Vector2(2.4, 2.4), "metres": true, "libs": ["stone.marble.calacatta", "stone.marble.black", "stone.marble.black", "stone.marble.black"], "slab": 0.0, "brass": 0.0, "calm": 0.6},
+	"fi.yard": {"cs": "cd_inlay", "art": "fl_yard", "size": Vector2(3.2, 3.2), "metres": true, "libs": ["ground.dirt", "stone.marble.calacatta", "ground.dirt", "stone.amazonite"],      # red sandstone in slabs, a net of pale lines. (Its grain is that of a dirt road: a sandstone
+		"tile": Vector4(1.7, 2.4, 1.7, 0.9), "slab": 0.8, "brass": 0.0, "calm": 0.25, "vary": 0.17,      # with beds in it, sawn and turned, was parquet)
+		"same": 1.0, "lie": 0.030, "spec": 0.22, "rough": Vector4(0.80, 0.55, 0.80, 0.34),
+		"t0": Vector3(2.10, 1.42, 1.82), "t1": Vector3(0.66, 0.66, 0.60), "t2": Vector3(1.10, 0.68, 1.00), "t3": Vector3(0.95, 0.95, 1.05), "gi": Color(0.24, 0.12, 0.085)},
 	"fi.waved": {"cs": "cd_inlay", "art": "fl_wave", "size": Vector2(2.4, 2.4), "metres": true, "libs": ["stone.travertine", "stone.marble.calacatta", "stone.marble.calacatta", "stone.marble.calacatta"], "slab": 0.0, "brass": 0.0, "calm": 0.6, "t0": Vector3(0.52, 0.47, 0.38)},      # (the same river by day)
 	# the Song (cd_kit.song): gilt on lazuli, gilt on crimson, ink on white, turquoise on brick
 	"ink.b": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "1a3a9e", "gi": Color(0.10, 0.10, 0.16)},
@@ -587,7 +591,7 @@ const CD := {
 	"lens.wh": {"cs": "cd_lens", "tint": Vector3(1.0, 0.96, 0.88), "cast": false, "gi": Color(0, 0, 0)}, "lens.gn": {"cs": "cd_lens", "tint": Vector3(0.56, 0.98, 0.80), "cast": false, "gi": Color(0, 0, 0)}, "lens.go": {"cs": "cd_lens", "tint": Vector3(0.44, 0.95, 0.42), "cast": false, "gi": Color(0, 0, 0)}, "lens.ro": {"cs": "cd_lens", "tint": Vector3(0.66, 0.42, 1.0), "cast": false, "gi": Color(0, 0, 0)},
 	"lens.aq": {"cs": "cd_lens", "tint": Vector3(0.22, 0.90, 0.76), "cast": false, "gi": Color(0, 0, 0)}, "lens.sk": {"cs": "cd_lens", "tint": Vector3(0.26, 0.54, 1.0), "cast": false, "gi": Color(0, 0, 0)}, "lens.am": {"cs": "cd_lens", "tint": Vector3(1.0, 0.50, 0.12), "energy": 6.5, "cast": false, "gi": Color(0, 0, 0)},
 	"wa.foam": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "body": Vector3(0.05, 0.08, 0.08), "see": 0.2, "rip": 0.10, "scale": 3.4, "foam": 0.95, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
-	"wa.maze": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.15, 1.20), "body": Vector3(0.004, 0.17, 0.18), "see": 0.62, "flow": Vector2(0.0, 0.36), "rip": 0.022, "scale": 2.2, "cast": false, "gi": Color(0.02, 0.09, 0.09)},      # (the court's: over turquoise tile)
+	"wa.maze": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.15, 1.20), "body": Vector3(0.004, 0.17, 0.18), "see": 0.62, "flow": Vector2(0.0, 0.36), "rip": 0.009, "scale": 2.2, "cast": false, "gi": Color(0.02, 0.09, 0.09)},      # (the court's: over turquoise tile)
 	"wa.swirl": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(0.8, 0.8), "bed_tint": Vector3(0.40, 1.0, 1.05), "body": Vector3(0.01, 0.12, 0.13), "see": 0.55, "flow": Vector2(0.0, 2.4), "rip": 0.06, "scale": 1.6, "foam": 0.42, "cast": false, "gi": Color(0.05, 0.10, 0.10)},
 	"wa.rill": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, 0.45), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},      # (cd_flow.ribbon: along its line)
 	"wa.alph": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.10, 0.52, 0.56), "body": Vector3(0.004, 0.11, 0.12), "see": 0.55, "flow": Vector2(0.0, 0.16), "rip": 0.020, "scale": 14.0, "foam": 0.03, "caustic": 0.15, "cast": false, "gi": Color(0.03, 0.16, 0.18)},      # (the river on the province table)

@@ -39,7 +39,7 @@ const ISLES := [[-28.5, -28.5, "parrotia", 1.4, ["penst", "sprig", "firelily"], 
 	[-28.5, 27.0, "lattice", 1.05, ["lobelia", "sprig", "daisy"], "bl"], [28.5, 27.0, "haze", 1.15, ["iris", "sprig", "snow"], "gr"]]      # [x, z, its tree, how large, its rings of flowers, its name]
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve"}
-const YARD := "cu.#926c5f"      # the court is laid in red sandstone with pale lines in it; the wheel lies in it like something cut out of ivory
+const YARD := "fi.yard"         # the court is laid in red sandstone, a net of stars drawn over it in pale lines; the wheel lies in it like something cut out of ivory
 const RAY := "cu.#6e6963"
 const CLOTHS := ["da.#c98f24", "da.#a8241c", "da.#2f9a98", "da.#1f6d48", "da.#62358a", "da.#22609a", "mu.wh", "da.#d2701f"]      # the eight Orders'
 
@@ -264,23 +264,67 @@ static func _ray(q: Array) -> PackedVector2Array:
 	return PackedVector2Array([(q[0] as Vector2) - s, (q[0] as Vector2) + s, (q[1] as Vector2) + s, (q[1] as Vector2) - s])
 
 
+## one of the ways over the yard: grey flags between two pale edges and two threads of green stone, and down the middle, a stride and a half apart, the stepped square
+static func _way(k: Cd, q: Array, rim: PackedVector2Array, holes: Array) -> void:
+	var o: Vector2 = q[0]
+	var d: Vector2 = ((q[1] as Vector2) - o).normalized()
+	var n := v2(-d.y, d.x)
+	var L := o.distance_to(q[1])
+	var h: float = q[2]
+	var laid := func(key: String, s0: float, s1: float, less: Array) -> void:
+		var bar := PackedVector2Array([o + n * s0, o + n * s1, o + n * s1 + d * L, o + n * s0 + d * L])
+		for a: PackedVector2Array in Geometry2D.clip_polygons(bar, rim):
+			for b: PackedVector2Array in _minus(a, holes):
+				for c: PackedVector2Array in (Rooms.cut(b, less) if not less.is_empty() else [b]):
+					k.flat(key, c, 0.0)
+	var signs: Array = []
+	var u := 1.5
+	while u < L - 0.8:
+		var c := o + d * u
+		var s := PackedVector2Array()
+		for t: Vector2 in [v2(.14, .42), v2(.14, .28), v2(.28, .28), v2(.28, .14), v2(.42, .14)]:
+			s.append(t)
+		for i in 3:      # (a quarter, turned three times)
+			for j in 5:
+				var t := s[i * 5 + j]
+				s.append(v2(t.y, -t.x))
+		var at := PackedVector2Array()
+		var inside := PackedVector2Array()
+		for t: Vector2 in s:
+			at.append(c + d * t.y + n * t.x)
+			inside.append(c + d * t.y * 0.72 + n * t.x * 0.72)
+		var clear := Geometry2D.intersect_polygons(at, rim).is_empty()
+		for f: PackedVector2Array in holes:
+			clear = clear and Geometry2D.intersect_polygons(at, f).is_empty()
+		if clear:
+			signs.append(at)
+			k.band("cu.cm", at, inside, 0.0)
+			var m := PackedVector2Array([c + d * 0.13, c + n * 0.13, c - d * 0.13, c - n * 0.13])
+			for t: PackedVector2Array in Rooms.cut(inside, [m]):
+				k.flat("cu.sl", t, 0.0)
+			k.flat("amaz", m, 0.0)
+		u += 2.3
+	for s: float in [-1.0, 1.0]:
+		laid.call("cu.cm", minf(s * h, s * (h - 0.12)), maxf(s * h, s * (h - 0.12)), [])
+		laid.call(RAY, minf(s * (h - 0.12), s * (h - 0.25)), maxf(s * (h - 0.12), s * (h - 0.25)), [])
+		laid.call("amaz", minf(s * (h - 0.25), s * (h - 0.30)), maxf(s * (h - 0.25), s * (h - 0.30)), [])
+	laid.call(RAY, -h + 0.30, h - 0.30, signs)
+
+
 static func _yard(z: Node3D, k: Cd) -> void:
 	var yard := Cd.rect2(-E0, N0, E0, S0)
 	var holes := _holes()
 	var rim := _oct(RIM)
 	for q: Array in _rays():
-		var p := _ray(q)
-		for a: PackedVector2Array in Geometry2D.clip_polygons(p, rim):
-			for b: PackedVector2Array in _minus(a, holes.slice(3, 7)):
-				k.flat(RAY, b, 0.0)
-		holes.append(p)
+		_way(k, q, rim, holes.slice(3, 7))
+		holes.append(_ray(q))
 	_borders(z, k)
 	# the rings go on beyond the wheel, wider and wider apart, until they meet the walls
 	var a := RIM
-	var gap := 1.6
+	var gap := 2.9
 	while a < 72.0:
-		for part in 2:
-			var b := a + (gap if part == 0 else 0.42 + gap * 0.05)
+		for part: Array in [[gap, YARD], [0.07, "cu.sl"], [0.30 + gap * 0.03, "cu.cm"], [0.07, "cu.sl"]]:
+			var b := a + float(part[0])
 			for i in 8:
 				for p: PackedVector2Array in Geometry2D.intersect_polygons(_slice(i, a, b), yard):
 					var c := Rect2(p[0], Vector2.ZERO)
@@ -292,9 +336,9 @@ static func _yard(z: Node3D, k: Cd) -> void:
 							hb = hb.expand(q)
 						return hb.intersects(c))
 					for q: PackedVector2Array in Rooms.cut(p, near):
-						k.flat(YARD if part == 0 else "cu.cm", q, 0.0)
+						k.flat(part[1], q, 0.0)
 			a = b
-		gap *= 1.32
+		gap *= 1.25
 	k.sol_box(-E0, -0.6, N0 - 1.0, E0, 0.0, S0)
 	for s: float in [-1.0, 1.0]:      # the last of the channels, across the yard to the Swallow
 		for e: float in [-0.2, 0.2]:

@@ -395,6 +395,11 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 					k.bx("reda", x0, foot, zb if j == 1 else -8.12, x1, -3.72, za if j == 0 else -9.08, 0.0, "tb")
 					k.sol_box(x0, foot, zb if j == 1 else -8.12, x1, -3.72, za if j == 0 else -9.08)
 					k.sol_box(x0, -3.72, zb, x1, y1, za)
+					if j == 0:      # (the way through is limed like the room it leads to: red upon red, it looked like a frame painted on the wall)
+						for e: Array in [[-8.124, -1.0], [-9.076, 1.0]]:
+							for q3: Array in [[foot, foot + 1.0, "poly"], [foot + 1.0, -3.72, "wax.w"]]:
+								k.quad(q3[2], Vector3(x0, q3[0], e[0]), Vector3(x1, q3[0], e[0]), Vector3(x1, q3[1], e[0]), Vector3(x0, q3[1], e[0]), Vector3(0, 0, e[1]))
+						k.flat("wax.w", Cd.rect2(x0, -9.08, x1, -8.12), -3.724, false)
 				k.bx("cu.cm", x0 - 0.06, y1 - 0.16, zb - 0.06, x1 + 0.06, y1, za + (0.0 if j > 0 else 0.06), 0.02, "s" if j > 0 else "")
 				if not lung and not over:
 					k.sol_box(x0, foot, zb, x1, y1, za)

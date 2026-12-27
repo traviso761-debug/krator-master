@@ -22,6 +22,9 @@ uniform float vary = 0.10;
 uniform float worn = 0.0;               // how dull a floor many have walked on has grown
 uniform float calm = 0.35;
 uniform vec3 mean0 = vec3(0.8);
+uniform float same = 0.0;               // 1: the green stone is the ground's own, sawn into the same slabs, in another colour (t2)
+uniform float lie = 0.0;                // no two slabs lie quite level
+uniform float spec = 0.5;
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
@@ -48,18 +51,19 @@ void fragment() {
 	vec3 c = c0;
 	float ro = rough.x * (0.7 + 0.6 * textureGrad(rgh0, q0, gx * size / tile.x, gy * size / tile.x).r);
 	c = mix(c, texture(alb1, p / tile.y).rgb * t1, k.r);
-	c = mix(c, texture(alb2, p / tile.z).rgb * t2, k.g);
+	c = mix(c, same > 0.5 ? c0 / t0 * t2 : texture(alb2, p / tile.z).rgb * t2, k.g);
 	c = mix(c, texture(alb3, p / tile.w).rgb * t3, k.b);
 	ro = mix(mix(mix(ro, rough.y, k.r), rough.z, k.g), rough.w, k.b);
 	if (slab > 0.0) {
 		vec2 f = fract(p / slab);
 		vec2 s = min(f, 1.0 - f) * slab;
-		float j = (1.0 - smoothstep(0.002, 0.002 + px, min(s.x, s.y))) * clamp(0.004 / px, 0.0, 1.0) * (1.0 - max(k.r, max(k.g, k.b)));
+		float j = (1.0 - smoothstep(0.002, 0.002 + px, min(s.x, s.y))) * clamp(0.004 / px, 0.0, 1.0) * (1.0 - max(k.r, max(same > 0.5 ? 0.0 : k.g, k.b)));
 		c *= 1.0 - 0.55 * j;
 		ro += 0.3 * j;
+		NORMAL = normalize(NORMAL + (TANGENT * (h1(id + 31.0) - 0.5) + BINORMAL * (h1(id + 47.0) - 0.5)) * lie * (1.0 - max(k.r, k.b)));
 	}
 	ALBEDO = mix(c, vec3(0.62, 0.40, 0.13), ln);
 	METALLIC = ln;
 	ROUGHNESS = clamp(mix(ro, 0.3, ln) + worn, 0.05, 1.0);
-	SPECULAR = 0.5;
+	SPECULAR = spec;
 }

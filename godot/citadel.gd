@@ -474,6 +474,18 @@ func _setup_environment() -> void:
 	var full := KFxSwitch.on("cd_full")      # (AgX takes a tenth of every strong colour's strength: it is given back)
 	env.adjustment_contrast = 1.06 if sober else 1.05
 	env.adjustment_saturation = 1.16 if sober and full else 1.0 if sober else 1.10
+	if KFxSwitch.on("cd_ramp"):      # the same strength in the middle by a curve instead: turned about the middle, everything under seven parts in 255 went to nothing, and the
+		var g := Gradient.new()                          # earth of a bed in the shade was a hole
+		g.offsets = PackedFloat32Array(range(33).map(func(j: int) -> float: return j / 32.0))
+		g.colors = PackedColorArray(range(33).map(func(j: int) -> Color:
+			var y := j / 32.0 - 0.07 * sin(TAU * j / 32.0) / TAU
+			return Color(y, y, y)))
+		var t := GradientTexture1D.new()
+		t.width = 1024
+		t.use_hdr = true
+		t.gradient = g
+		env.adjustment_contrast = 1.0
+		env.adjustment_color_correction = t
 	_mend(true)
 
 
@@ -521,7 +533,7 @@ func _show_neighbours(eye: Vector3) -> void:
 	var buried := active in DEEP and not bool(sp.get("open", false))
 	var stairs := _on_a_stair(eye)
 	for id: String in zones:
-		var on := id == active or id in sees or id == "land" or id in stairs
+		var on := id == active or id in sees or id == "land" or id in stairs or not _cut.is_empty()      # (a drawing shows whatever has been loaded)
 		if not on:
 			var q := _spec(id)
 			var out: bool = q.get("out", not Plan.ZONES.has(id))

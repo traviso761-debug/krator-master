@@ -44,7 +44,7 @@ void fragment() {
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = ALBEDO * back;
 	ROUGHNESS = 0.62;
-	SPECULAR = 0.28;
+	SPECULAR = 0.13;      // (more, and a leaf seen edge on against the sun shines like a plate: cypresses had a white fringe)
 	ALPHA = t.a * (1.0 + 0.18 * lod);
 	ALPHA_SCISSOR_THRESHOLD = cut;
 }

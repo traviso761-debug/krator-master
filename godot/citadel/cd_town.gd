@@ -638,6 +638,7 @@ static func _great(kind: String, w: float, d: float, h: float, rng: RandomNumber
 			_block(p, R.call(0.0), 0.0, h * 0.86, 0.045, {"body": b, "tile": COBALT if b != COCH else TURQ, "band": WHITE, "round": WHITE, "in": COBALT, "frieze": 1.4, "bay": 4.4})
 			var y := h * 0.86 - 0.45
 			var n := maxi(2, int((d - 6.0) / 3.4))
+			var two: Array = [[CINNA, WHITE], [ORPI, MADDER], [TURQ, WHITE], [COBALT, WHITE], [COCH, ORPI], [MALA, WHITE]][rng.randi() % 6]      # (a market has its two colours, and here and there somebody who does not care)
 			for j in n:
 				var z := -d * 0.5 + 3.0 + (d - 6.0) * (j + 0.5) / n
 				for i in 2:
@@ -645,7 +646,7 @@ static func _great(kind: String, w: float, d: float, h: float, rng: RandomNumber
 						continue
 					var x := (i - 0.5) * w * 0.44
 					var s := w * 0.19
-					var key := _r(CLOTH, [CINNA, ORPI, TURQ, WHITE, COBALT, COCH, MALA][rng.randi() % 7])
+					var key := _r(CLOTH, int(two[rng.randi() % 2]) if rng.randf() < 0.86 else EARTH)
 					for e: float in [-1.0, 1.0]:
 						p.quad(key, Vector3(x - s, y + 1.9, z + 1.35 * e), Vector3(x + s, y + 1.9, z + 1.35 * e), Vector3(x + s, y + 2.7, z), Vector3(x - s, y + 2.7, z), Vector3(0, 0.86, 0.5 * e))
 		_:
@@ -659,11 +660,21 @@ static func _great(kind: String, w: float, d: float, h: float, rng: RandomNumber
 						var y := h * 0.16 * q
 						p.lathe(_r(BODY, BLACK if q == 3 else EARTH), PackedVector2Array([v2(1.05 - 0.10 * q, y), v2(1.05 - 0.10 * (q + 1), y + h * 0.16)]), 10)
 					p.pop()
-				for j in 8:
-					var x := (j - 3.5) * w * 0.10
-					var key := _r(CLOTH, [COCH, ORPI, COBALT, TURQ, ORANGE, VIOLET, MADDER, MALA][j])
-					for n: float in [-1.0, 1.0]:
-						p.quad(key, Vector3(x, h * 0.8 - 0.2, -d * 0.36), Vector3(x, h * 0.8 - 0.2, d * 0.02), Vector3(x, h * 0.8 + 3.2, d * 0.02), Vector3(x, h * 0.8 + 3.2, -d * 0.36), Vector3(n, 0, 0))
+				var dye: Array = [[COBALT, BLUE, SKY, WHITE], [COCH, MADDER, ROSE, WHITE], [ORPI, OCHRE, PEACH, WHITE], [MALA, LEAF, PIST, WHITE], [MADDER, ORANGE, PEACH, WHITE]][rng.randi() % 5]      # (a dyer has one vat in hand at a time)
+				for j in 7:
+					var x := (j - 3.0) * w * 0.115
+					var y1 := h * 0.8 + 3.1
+					var a := -d * 0.38
+					p.tube(_r(WOOD, EARTH), PackedVector3Array([Vector3(x, h * 0.8 - 0.4, a - 0.2), Vector3(x, y1 + 0.2, a - 0.2)]), 0.07, 4, false)
+					p.tube(_r(WOOD, EARTH), PackedVector3Array([Vector3(x, h * 0.8 - 0.4, d * 0.05), Vector3(x, y1 + 0.2, d * 0.05)]), 0.07, 4, false)
+					while a < d * 0.02 - 1.0:      # along each line lengths that are not alike, with the gap of a hand or an arm between them, and some taken in already
+						var l := minf(rng.randf_range(1.3, 2.6), d * 0.02 - a)
+						var y0 := y1 - rng.randf_range(1.9, 3.0)
+						if rng.randf() < 0.84:
+							var key := _r(CLOTH, int(dye[mini(int(rng.randf() * 1.7 + j * 0.36), 3)]))
+							for n: float in [-1.0, 1.0]:
+								p.quad(key, Vector3(x, y0, a), Vector3(x, y0, a + l), Vector3(x, y1, a + l), Vector3(x, y1, a), Vector3(n, 0, 0))
+						a += l + rng.randf_range(0.12, 0.7)
 	return _fuse(p)
 
 

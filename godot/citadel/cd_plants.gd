@@ -528,6 +528,8 @@ static func species(key: String) -> Dictionary:
 					lin = Vector3(c.r, c.g, c.b)
 				(leafy as ShaderMaterial).set_shader_parameter("leaf_tint", lin * Vector3(dim, dim, dim * 0.9) * (t[6] as Vector3 if t.size() > 6 else Vector3.ONE))      # (the seventh: another leaf on the same tree)
 				(leafy as ShaderMaterial).set_shader_parameter("scattering_exposure", 0.8)
+				var gloss: Variant = (leafy as ShaderMaterial).get_shader_parameter("leaf_specular")      # (the library's leaves are glossy to the last degree: against the sun a crown was frosted)
+				(leafy as ShaderMaterial).set_shader_parameter("leaf_specular", minf(float(gloss) if gloss != null else 1.0, 0.18))
 			for li in (v["meshes"] as Array).size():
 				var parts: Array = [[v["meshes"][li], leafy, li == 0]]
 				var fr: Array = v.get("fruit_meshes", [])
