@@ -4,13 +4,16 @@ extends SceneTree
 ## The streets, lanes, stairs and quays between the nodes of the sim's ways, and the ways looked up between those and the doors and
 ## standing places (battered_port/bp_legs.gd): along each there is a dry floor, no step higher than KTownFooting.STEP and nothing
 ## solid across it, by the town as it is built; and so along the rides on the hoists, from their platforms up their beds, and before
-## the hand carts, from the hoists' heads to every store. No tree stands on one. The ways looked up belong to the town that is laid now,
-## and every place somebody goes to has one. Where the check must fail (the line that ran over the sea, a kiln, a wall) it is shown to.
+## the hand carts, from the hoists' heads to every store. The cart itself is its model, whole, and cuts into nothing where it is led and
+## turned, nor rolls through a basin. No tree stands on a way. The ways looked up belong to the town that is laid now, and every place somebody
+## goes to has one. Where the check must fail (the line that ran over the sea, a kiln, a wall, a cart led too far or in a basin) it is shown to.
 const Legs := preload("res://battered_port/bp_legs.gd")
+const Ships := preload("res://battered_port/bp_ships.gd")
 
 var fails := 0
 var passes := 0
 var F: RefCounted
+var led: Array = []                     # the stretches a cart is led over, [from, to] each
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -40,6 +43,7 @@ func _initialize() -> void:
 	_streets(sim)
 	_rides(sim)
 	_ways(sim)
+	_cart_model()
 	_carts(sim)
 	_trees(sim, scene.get("flora"))
 	_faults(sim)
@@ -121,36 +125,95 @@ func _ways(sim: Node3D) -> void:
 	ok("every place has one", none.is_empty(), "%d not: %s" % [none.size(), ", ".join(none.slice(0, 8))])
 
 
-## the carters' ways: from every store of the rim to every hoist's head and every cart's bay and back, as their carts are led there
+## the hand cart as it is drawn is its model taken apart: no triangle of it lost, twice there or moved, and with a wheel turns nothing but the wheel
+func _cart_model() -> void:
+	var proto: Dictionary = Ships.cart_proto()
+	if proto.is_empty():
+		print("SKIP  the hand cart as it is drawn: no data/vehicles/carts-sleds.glb in this checkout (git lfs pull)")
+		return
+	var mids := func(A: Array) -> Array:             # (the middle of each triangle)
+		var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+		var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]
+		return range(0, I.size(), 3).map(func(i: int) -> Vector3: return (V[I[i]] + V[I[i + 1]] + V[I[i + 2]]) / 3.0)
+	var whole: Array = []
+	var parts: Array = []
+	var off := 0                                     # what turns with a wheel and is not in it
+	for s: Dictionary in proto["surfaces"]:
+		whole.append_array(mids.call(s["arrays"]))
+	var cart: Node3D = Ships.cart_node(proto)
+	for part: Node3D in cart.get_children():
+		for mi: Node in part.get_children():
+			if mi is MeshInstance3D:
+				for p: Vector3 in mids.call((mi as MeshInstance3D).mesh.surface_get_arrays(0)):
+					off += int(part.name != "Body" and (absf(p.x) > 0.08 or Vector2(p.y, p.z).length() > Ships.CART_HUB.y))
+					parts.append(p + part.position)
+	cart.free()
+	var lost := whole.filter(func(w: Vector3) -> bool: return not parts.any(func(p: Vector3) -> bool: return p.distance_to(w) < 0.001))
+	ok("the hand cart as it is drawn is its model, whole, and with a wheel turns nothing but the wheel",
+		parts.size() == whole.size() and whole.size() > 100 and lost.is_empty() and off == 0,
+		"%d triangles of %d, %d not where they were, %d on a wheel and not of it" % [parts.size(), whole.size(), lost.size(), off])
+
+
+## the carters' ways: from every store of the rim to every hoist's head and every cart's bay and back, as their carts are led there, laid
+## down, turned about and led on
 func _carts(sim: Node3D) -> void:
 	var P: Dictionary = sim.get("places")
-	var ends: Array = (sim.get("hoists") as Array).map(func(h: Dictionary) -> Vector2: return P[h["head"]]["door"])
-	ends.append_array((sim.get("carts") as Array).map(func(c: Dictionary) -> Vector2: return c["bay"]))
+	var bay: Vector2 = sim.get("carts")[0]["bay"]
+	var ends: Array = (sim.get("carts") as Array).map(func(c: Dictionary) -> Array: return [c["bay"], c["bay"]])        # [where a cart stands, the point it is sent to to come there]
+	for h: Dictionary in sim.get("hoists"):
+		var head: Vector2 = P[h["head"]]["door"]
+		ends.append([sim.call("_cart_leg", bay, head, 0.0)["end"], head])
 	var seen := {}
 	var bad: Array = []
 	var lots := {}
+	var cuts := {}
+	var looks := [0]
 	for id: String in P:
 		if str(P[id]["tier"]) != "rim" or not bool(P[id]["store"]):
 			continue
-		for e: Vector2 in ends:
-			var there: Dictionary = sim.call("_cart_leg", e, P[id]["door"], 0.0)
-			var back: Dictionary = sim.call("_cart_leg", there.get("end", e), e, 0.0)
-			if there.is_empty() or back.is_empty():
-				bad.append("%s: no way" % id)
-				continue
-			for pts: Array in [there["pts"] + [there["hand"]], back["pts"] + [back["hand"]]]:
-				for i in pts.size() - 1:
-					var step := [pts[i], pts[i + 1]]
-					if seen.has(step):
-						continue
-					seen[step] = true
-					if not _clear(pts[i], pts[i + 1]):
-						bad.append("%s, %s to %s" % [id, pts[i], pts[i + 1]])
-			var lot: String = sim.call("building_clip_lot", there["end"])
-			if lot != "":
-				lots[id] = lot
-	ok("a carter can walk every way a cart goes", bad.is_empty() and seen.size() > 1000, "%d of %d stretches not%s" % [bad.size(), seen.size(), "".join(bad.slice(0, 12).map(func(s: String) -> String: return "; " + s))])
-	ok("a cart stops outside the lot it goes to", lots.is_empty(), "%s" % lots)
+		var door: Vector2 = P[id]["door"]
+		var stop: Vector2 = sim.call("_cart_leg", bay, door, 0.0).get("end", door)
+		for e: Array in ends:
+			for by: Array in [[e[0], door, e[1]], [stop, e[1], door]]:       # (to the store and back, and from the store and back)
+				var trip: Array = Ships.there_and_on(sim, by[0], by[1], by[2])
+				if trip.is_empty():
+					bad.append("%s: no way from %s to %s and on to %s" % [id, by[0], by[1], by[2]])
+					continue
+				var new: Array = []             # from when till when the cart is where none was looked at before
+				var t := 0.0
+				for leg: Dictionary in trip:
+					var pts: Array = leg["pts"] + [leg["hand"]]
+					var s := 0.0
+					for i in pts.size() - 1:
+						var step: Array = [pts[i], pts[i + 1]] + ([trip[0]["hand"]] if leg.has("turn") and i == 0 else [])      # (and how it stood)
+						var on := t
+						s += (pts[i] as Vector2).distance_to(pts[i + 1])
+						t = minf(float(leg["t0"]) + s / float(sim.CART_M_MIN), leg["t1"]) if i < pts.size() - 2 else float(leg["t1"]) + Ships.LAID_MIN
+						if seen.has(step):
+							continue
+						seen[step] = true
+						if new.is_empty() or new[-1][1] < on:
+							new.append([on, t])
+						new[-1][1] = t
+						if not _clear(pts[i], pts[i + 1]):
+							bad.append("%s, %s to %s" % [id, pts[i], pts[i + 1]])
+					var lot: String = sim.call("building_clip_lot", leg["end"])
+					if lot != "":
+						lots[leg["end"]] = lot
+				for w: Array in new:
+					var hand: Array = [null]
+					Ships.walk_cart(sim, trip, w[0], w[1], 0.5, func(at: Transform3D, cp: Dictionary) -> bool:
+						looks[0] += 1
+						if Ships.cart_cuts(at, F):
+							cuts[id] = at.origin
+						if not cp["moving"] and hand[0] != null and not _clear(hand[0], cp["hand"]):
+							bad.append("%s, round the cart at %s" % [id, cp["pos"]])
+						hand[0] = null if cp["moving"] else cp["hand"]
+						return false)
+	led = seen.keys()
+	ok("a carter can walk every way a cart goes, and round it where it is turned", bad.is_empty() and seen.size() > 1000, "%d of %d stretches not%s" % [bad.size(), seen.size(), "".join(bad.slice(0, 12).map(func(s: String) -> String: return "; " + s))])
+	ok("a cart stops outside the lots", lots.is_empty(), "%s" % lots)
+	ok("a cart that is led there, laid down, turned about and led on cuts into nothing, and no wheel of it is in water", cuts.is_empty() and looks[0] > 5000, "looked at in %d places; into something on the way to %s" % [looks[0], cuts])
 
 
 ## the trees of the isle, which the footing does not know: no bark on a way between the ankles and the head of who walks there
@@ -160,23 +223,32 @@ func _trees(sim: Node3D, flora: Node) -> void:
 		if str(n.name).begins_with("Trunks"):
 			for p: Vector3 in (n as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 				bark.get_or_add(Vector2i((Vector2(p.x, p.z) * 4.0).floor()), []).append(p.y)
-	var bad := {}
+	var lines: Array = []               # [whose way, the way, about how high it lies]
 	for p: Dictionary in (sim.get("places") as Dictionary).values():
 		for line: PackedVector2Array in p.get("ways", []) + ([p["way"]] if p.has("way") else []):
-			for i in line.size() - 1:
-				for k in ceili(line[i].distance_to(line[i + 1]) / 0.2) + 1:
-					var q := line[i].move_toward(line[i + 1], k * 0.2)
-					var up: Array = bark.get(Vector2i((q * 4.0).floor()), [])
-					if up.is_empty() or bad.has(p["id"]):
-						continue
-					var y: float = F.call("floor_at", q, float(p["y"]))
-					if up.any(func(b: float) -> bool: return b > y + 0.1 and b < y + F.HEAD):
-						bad[p["id"]] = q
-	ok("no tree stands on a way", bad.is_empty() and bark.size() > 10000, "%d cells of bark, on the ways to %d places %s" % [bark.size(), bad.size(), bad])
+			lines.append([p["id"], line, float(p["y"])])
+	for s: Array in led:                # (a cart is as wide as the sim keeps clear for it)
+		var by: Vector2 = (s[1] - s[0]).orthogonal().normalized() * float(sim.CART_HALF_W)
+		for k: float in [-1.0, 0.0, 1.0]:
+			lines.append(["a cart", PackedVector2Array([s[0] + by * k, s[1] + by * k]), NAN])
+	var bad := {}
+	for l: Array in lines:
+		var line: PackedVector2Array = l[1]
+		for i in line.size() - 1:
+			for k in ceili(line[i].distance_to(line[i + 1]) / 0.2) + 1:
+				var q := line[i].move_toward(line[i + 1], k * 0.2)
+				var up: Array = bark.get(Vector2i((q * 4.0).floor()), [])
+				if up.is_empty() or bad.has(l[0]):
+					continue
+				var y: float = F.call("floor_at", q, l[2])
+				if up.any(func(b: float) -> bool: return b > y + 0.1 and b < y + F.HEAD):
+					bad[l[0]] = q
+	ok("no tree stands on a way", bad.is_empty() and bark.size() > 10000 and led.size() > 1000, "%d cells of bark, on the ways of %d %s" % [bark.size(), bad.size(), bad])
 
 
 ## what must not pass: the old straight line from the west boom tower over the harbour, the old passage to the vault over open water,
-## a line through a pottery kiln, and through a villa's wall
+## a line through a pottery kiln, and through a villa's wall; a cart that is led on from where it stops to a hoist's platform, and one that
+## stands in the water by a granary
 func _faults(sim: Node3D) -> void:
 	var P: Dictionary = sim.get("places")
 	var L := {}
@@ -188,3 +260,18 @@ func _faults(sim: Node3D) -> void:
 	ok("a line over the harbour, one over the cave's water, one through a kiln and one through a villa are not",
 		not _clear(Vector2(-57.0, 392.0), Vector2(-160.0, -120.0)) and not _clear(Vector2(-200.0, -60.0), Vector2(-245.0, -5.0)) and
 		not through.call("rim:206") and not through.call("rim:10"), "rim:206 is an %s, rim:10 an %s" % [P["rim:206"]["key"], P["rim:10"]["key"]])
+	var into := 0
+	for h: Dictionary in sim.get("hoists"):
+		var door: Vector2 = P[h["head"]]["door"]
+		var end: Array = sim.call("_cart_end", door)
+		sim.get("_cart_ends")[door] = [end[0], end[1] + [door], true, end[3]]
+		var leg: Dictionary = sim.call("_cart_leg", sim.get("carts")[0]["bay"], door, 0.0)
+		sim.get("_cart_ends")[door] = end
+		var hit := [0]
+		Ships.walk_cart(sim, [leg], float(leg["t1"]) - 0.7, leg["t1"], 0.25, func(at: Transform3D, _cp: Dictionary) -> bool:
+			hit[0] = int(Ships.cart_cuts(at, F))
+			return hit[0] == 1)
+		into += hit[0]
+	ok("a cart led on to the platform of a hoist cuts into the winding house", into == 4, "at %d of 4" % into)
+	var pool: Vector2 = sim.call("_lot_local", L["rim:36"], 7.2, 0.0)
+	ok("nor may one stand in the basin of a granary", Ships.cart_cuts(Transform3D(Basis.IDENTITY, Vector3(pool.x, F.floor_at(pool), pool.y)), F), "rim:36 is an %s" % P["rim:36"]["key"])

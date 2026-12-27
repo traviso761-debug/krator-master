@@ -193,3 +193,21 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   yards and winding houses, and the sim's test saw it only on a day when a cart went there: send carts by the ways people walk, the
   carter in front, and check every such way. The footing knows only what the town was built of: keep the trees and rocks planted
   after it off the ways (`battered_port/bp_flora.gd`), and give it the collider of a model that is an open frame.
+
+## 11. Carts that are drawn (Battered Port, 2026-12-27)
+- **A cart is larger than its point.** Where their middle was well clear the port's carts cut into walls: with the tail as they were
+  turned about, with the shafts as these were laid down. Walk the cart as it is drawn over every way, standing and turning too
+  (`battered_port/bp_ships.gd` `walk_cart`, `cart_cuts`; the test and the bake both use them), and give the bake 10 cm to spare,
+  measured level and off the ground: a stop with nothing to spare passes at one step length and fails at the next.
+- **Water is not solid, and a wheel reaches lower than its hub.** `across` finds no basin, and the lines began at the hubs: a wheel stood
+  in a granary's basin while every test passed, and a picture of that stop showed it. Look at the lower half of each rim too (`dry_at`).
+- **Carts that stand count too.** The headway check looks only at those on their way, while carts stood in one another at the
+  stores (13,300 times in the 43,000 moments of a day that were looked at). Plan a trip whole, with its waiting in the cart's own
+  bay (`_cart_trip`).
+- **Take the hands from the figure.** Between the fists is `_grip_t` on the hand bones in the clip that is played, not the wrist, and a
+  man's are 10 cm higher than a woman's: read them each frame, and let the shafts end there.
+- **Packed arrays are shared, also by `Array.duplicate()`.** Moving the vertices of one part of a model moved them in the pack's own
+  mesh, and half of the cart was drawn a second time on its wheel. `duplicate()` the packed array itself, and check that the
+  parts together are the model.
+- **The bed is not the ground, nor is the ground level across**: seat each wheel by `floor_at` under its own rim (`KWheeled`'s "lean"),
+  or it sinks into kerbs and hangs over the verge.

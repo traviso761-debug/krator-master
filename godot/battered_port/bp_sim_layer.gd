@@ -547,7 +547,7 @@ func _tree_to(t: int) -> PackedInt32Array:
 	return nxt
 
 
-const CART_HALF_W := 0.55
+const CART_HALF_W := 0.65
 
 
 ## does a cart's body (CART_HALF_W either side of its line, `lane` off the way's middle to its right) run into a lot
@@ -588,34 +588,14 @@ static func _right(d: Vector2) -> Vector2:
 var _cart_ends := {}
 
 
-## where a cart turns off to a point and comes back from it: [the street node, the points from there on to it, is it a door]. To a
-## place's door it goes by the way people do (bp_legs.gd), no further than the edge of the lot: the carter goes in before it. At a
-## hoist's head it stays out of the winding house, before the end of the bed. Anywhere else is on a street
+## where a cart turns off to a point and comes back from it: [the street node, the points from there on to it, is it a door, the side its
+## carter goes round it by to turn it there]. At a store's door and a hoist's head (_take_ways) the last point is where the carter stops:
+## as near as a cart fits. Anywhere else is on a street
 func _cart_end(q: Vector2) -> Array:
-	if _cart_ends.has(q):
-		return _cart_ends[q]
-	var node := nearest_nav(q, "rim")
-	var end: Array = [node, [] if node >= 0 and nav_pts[node].distance_to(q) < 0.01 else [q], false]
-	for p: Dictionary in places.values():
-		if p["door"] != q or not p.has("way"):
-			continue
-		var line: Array = []
-		var way: PackedVector2Array = p["way"] if p["kind"] != "hoist" else PackedVector2Array()
-		var left := INF
-		for i in range(way.size() - 1, 0, -1):
-			var L := way[i].distance_to(way[i - 1])
-			var s := 0.0
-			while left == INF and s < L:
-				if building_clip_at(way[i].move_toward(way[i - 1], s), 0.0):
-					left = s + CART_HAND
-				s += 0.2
-			line.append(way[i].move_toward(way[i - 1], left))
-			left -= L
-			if left <= 0.0:
-				break
-		end = [p["way_to"], line, true]
-	_cart_ends[q] = end
-	return end
+	if not _cart_ends.has(q):
+		var node := nearest_nav(q, "rim")
+		_cart_ends[q] = [node, [] if node >= 0 and nav_pts[node].distance_to(q) < 0.01 else [q], false, 0.0]
+	return _cart_ends[q]
 
 
 ## a cart's route on the rim's ways, from a to b: the nodes it goes by ([] when there is none)
@@ -1612,13 +1592,16 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float, speed: float 
 var legs: BpLegs = null           # the ways looked up between the doors and standing places and the streets
 
 
-## what is laid up for a place (bp_legs.gd): the way out from its doorstep and those from its standing places, which are moved to where
-## those begin
+## what is laid up for a place (bp_legs.gd): the way out from its doorstep, the way a cart comes to it, and those from its standing places,
+## which are moved to where those begin
 func _take_ways(p: Dictionary) -> void:
 	var ok: Array = TIER_OK.get(str(p["tier"]), [p["tier"]])
 	if legs.doors.has(p["id"]):
 		p["way"] = legs.doors[p["id"]]
 		p["way_to"] = _node_on(p["way"][-1], ok)
+	if legs.carts.has(p["id"]):
+		var line: Array = legs.carts[p["id"]][0]
+		_cart_ends[p["door"]] = [_node_on(line[0], ok), line.slice(1), line.size() > 1, legs.carts[p["id"]][1]]
 	if legs.spots.has(p["id"]):
 		p["ways"] = legs.spots[p["id"]]
 		p["ways_to"] = (p["ways"] as Array).map(func(w: PackedVector2Array) -> int: return _node_on(w[-1], ok))
@@ -2468,9 +2451,9 @@ func _porter_drop(c: Dictionary) -> void:
 
 # ================================================================================================================ carts
 ## six carters' hand carts on the rim (the tune's carts: bp_carter): from a hoist's head to the rim's stores (the granary
-## for food) and back with what the ships want down. A trip is legs along the rim's ways at CART_M_MIN, with its start put
-## back until no cart going the same way comes within CART_HEADWAY of it (sequential headway); the carts keep to the
-## right of the way's middle (CART_LANE)
+## for food) and back with what the ships want down. A trip is legs along the rim's ways at CART_M_MIN, planned whole (_cart_trip), with
+## its start put back until it has every stop to itself and no cart going the same way comes within CART_HEADWAY of it (sequential
+## headway): till then the cart stands in its bay. The carts keep to the right of the way's middle (CART_LANE)
 var carts: Array = []
 
 
@@ -2485,33 +2468,50 @@ func _setup_carts() -> void:
 	for k in range(carters.size()):
 		var c := _cit(str(carters[k]))
 		c["cart"] = k
-		carts.append({"i": k, "carter": c["id"], "yard": yard, "bay": bays[k % bays.size()], "legs": [], "t_free": 0.0, "load": {}, "job": {}, "trips": 0})
+		var bay: Array = bays[k % bays.size()]
+		carts.append({"i": k, "carter": c["id"], "yard": yard, "bay": bay[0], "legs": [_parked(bay[0], bay[1])], "t_free": 0.0, "load": {}, "job": {}, "trips": 0})
 
 
-## stands for parked carts near a door: nodes of the rim's ways 6.5 m apart or more
+const CART_VERGE := 1.0           # m from the edge of a street to the middle of a cart parked beside it
+
+
+## where carts are parked near a door: beside the rim's streets, on the side away from it where nothing goes off, 6.5 m apart or more, each
+## a node of the ways of its own: [where, the yaw of the street]
 func _bays_near(door: Vector2, n: int) -> Array:
 	var cand: Array = []
 	for i in range(nav_pts.size()):
-		if str(nav_tier[i]) == "rim" and nav_pts[i].distance_to(door) < 60.0:
-			cand.append([nav_pts[i].distance_to(door), i])
+		if str(nav_tier[i]) == "rim" and nav_way[i] >= 0 and (nav_adj[i] as Array).size() == 2 and nav_pts[i].distance_to(door) < 60.0:
+			cand.append([nav_pts[i].distance_to(door), i, int(nav_adj[i][0][0]), int(nav_adj[i][1][0])])
 	cand.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var out: Array = []
-	for c_v: Variant in cand:
-		var p: Vector2 = nav_pts[int((c_v as Array)[1])]
-		var ok := true
-		for q: Vector2 in out:
-			if q.distance_to(p) < 6.5:
-				ok = false
-		if ok:
-			out.append(p)
+	for c: Array in cand:
+		var p: Vector2 = nav_pts[c[1]]
+		var d := (nav_pts[c[3]] - nav_pts[c[2]]).normalized()
+		var off := _right(d) if _right(d).dot(door - p) < 0.0 else -_right(d)
+		var q := (p + off * (nav_w[c[1]] * 0.5 + CART_VERGE)).snappedf(0.01)
+		if _line_clips(q - d * 2.5, q + d * 2.5) or out.any(func(b: Array) -> bool: return (b[0] as Vector2).distance_to(q) < 6.5):
+			continue
+		var at := _nav_add(q, "rim", nav_way[c[1]], nav_w[c[1]])
+		for i: int in c.slice(1):
+			_nav_link(at, i)
+		out.append([q, atan2(d.x, d.y)])
 		if out.size() >= n:
 			break
+	_trees = {}                                                    # (the ways have new nodes)
 	if out.is_empty():
-		out.append(door)
+		out.append([door, 0.0])
 	return out
 
 
-const CART_HAND := 1.7            # m from the middle of a cart to its carter, who goes before it
+## the leg of a cart that is parked
+func _parked(bay: Vector2, yaw: float) -> Dictionary:
+	return {"pts": [bay, bay], "t0": clock_min, "t1": clock_min, "to": bay, "off": 0.0, "end": bay, "end_yaw": yaw}
+
+
+const CART_HAND := 2.05           # m from the middle of a cart's axle to its carter, who goes before it (the hand cart of bp_ships.gd)
+const CART_LOAD_MIN := 2.0        # it stands so long to be loaded or unloaded
+const CART_TURN_MIN := 1.0        # and is turned about so quickly, before it goes on
+const CART_CORNER := 20.0         # m between one that comes to the corner it turns off the street at and one that left there: they pass in their lanes
 
 
 ## a point s m along a cart's leg: [where, which way on, the stretch it is in]; past its end straight on
@@ -2524,66 +2524,120 @@ static func _on_leg(pts: Array, s: float) -> Array:
 	return [(pts[i] as Vector2) + d * s, d, i]
 
 
-## a cart's pose at time t: {pos, yaw, moving, dir, hand: where its carter is}
+## a cart's pose at time t: {pos: the middle of its axle, yaw, moving: is it on its way, dir, hand: where its carter is, face: the way they
+## look, led: do they walk with it (on its way, and round it when it is turned)}
 func cart_pose(ct: Dictionary, t: float) -> Dictionary:
-	var at := {"end": ct["bay"]}          # (parked: at the last place it stopped, its yard's bay when free)
+	var at := {"end": ct["bay"]}          # (it stands at the last place it stopped, its bay when free)
 	for l: Dictionary in ct["legs"]:
-		if t >= float(l["t0"]) and t <= float(l["t1"]):
-			var s := (t - float(l["t0"])) * CART_M_MIN
-			var on := _on_leg(l["pts"], s)
-			var d: Vector2 = on[1]
-			return {"pos": on[0], "yaw": atan2(d.x, d.y), "moving": d != Vector2.ZERO, "dir": d, "hand": _on_leg(l["pts"], s + CART_HAND)[0]}
-		if t >= float(l["t1"]):
-			at = l
+		var gone := t - float(l["t0"])
+		if gone < 0.0:
+			if l.has("turn") and gone > -float(l["turn"]["min"]):
+				var T: Dictionary = l["turn"]
+				var k := 1.0 + gone / float(T["min"])
+				var out := (T["was"] as Vector2).rotated(float(T["by"]) * k).normalized()
+				var to := out.rotated(signf(T["by"]) * 0.5)          # (half to where they step, half before them)
+				return {"pos": l["pts"][0], "yaw": atan2(out.x, out.y), "moving": false, "dir": out, "led": true,
+					"hand": (l["pts"][0] as Vector2) + out * lerpf((T["was"] as Vector2).length(), T["off"], k), "face": atan2(to.x, to.y)}
+			break
+		if t < float(l["t1"]):
+			var on := _on_leg(l["pts"], gone * CART_M_MIN)
+			var by := _on_leg(l["pts"], gone * CART_M_MIN + CART_HAND)
+			var bar: Vector2 = by[0] - on[0]
+			return {"pos": on[0], "yaw": atan2(bar.x, bar.y), "moving": true, "dir": on[1], "led": true, "hand": by[0], "face": atan2(by[1].x, by[1].y)}
+		at = l
 	var yaw := float(at.get("end_yaw", 0.0))
 	var f := Vector2(sin(yaw), cos(yaw))
-	return {"pos": at["end"], "yaw": yaw, "moving": false, "dir": f, "hand": at.get("hand", (at["end"] as Vector2) + f * CART_HAND)}
+	return {"pos": at["end"], "yaw": yaw, "moving": false, "dir": f, "led": false, "hand": at.get("hand", (at["end"] as Vector2) + f * CART_HAND), "face": yaw}
 
 
-## a cart's way from one point to another, from t0 on: {pts, t0, t1, end, end_yaw, hand}. On the streets it keeps to its lane (going over
-## to it and back between two corners), on the way to a door to the middle. There the carter comes to the end of the way, and the cart
-## stops behind
-func _cart_leg(from: Vector2, to: Vector2, t0: float, must: bool = false) -> Dictionary:
+## a cart's way from one point to another, from t0 on: {pts, t0, t1, to, off: the minutes it is off the street at its end, end, end_yaw,
+## hand}, {} when there is none. On the streets it keeps to its lane (going over to it and back between two corners), on the way to a door
+## to the middle. There the carter comes to the end of the way, and the cart stops behind
+func _cart_leg(from: Vector2, to: Vector2, t0: float) -> Dictionary:
 	var by := cart_route(from, to)
-	if by.is_empty() and not must:
+	if by.is_empty():
 		return {}
 	var on := _cart_end(to)
 	var mid: Array = (_cart_end(from)[1] as Array).duplicate()
 	mid.reverse()
 	var off := mid.size()                                          # (where the first of the streets' nodes is)
 	mid.append_array(by.map(func(u: int) -> Vector2: return nav_pts[u]) + (on[1] as Array))
-	if by.is_empty():
-		mid = find_route(from, to, "rim", "rim")["pts"]
-		on = [-1, [], false]
-		metrics["cart_unclear"] = int(metrics.get("cart_unclear", 0)) + 1
 	if mid.size() == 1:                                            # (it is there)
 		mid.append(mid[0])
 	var first: int = mid.size() - (on[1] as Array).size()          # (and the first point of the way up to the door)
 	var pts: Array = mid.duplicate()
 	var L := 0.0
+	var street := 0.0
 	for i in range(1, mid.size()):
 		if i > off and i < off + by.size() - 1:
 			var side := _right((mid[i] - mid[i - 1]).normalized() + (mid[i + 1] - mid[i]).normalized())
 			pts[i] = mid[i] + side * minf(_lane_for(by[i - off - 1], by[i - off]), _lane_for(by[i - off], by[i - off + 1]))
 		L += (pts[i] as Vector2).distance_to(pts[i - 1])
+		if i < first:
+			street = L
 	var run := maxf(0.0, L - (CART_HAND if on[2] else 0.0))
 	var end := _on_leg(pts, run)
 	var stop: Vector2 = (end[0] as Vector2).snappedf(0.01)
+	var hand: Vector2 = _on_leg(pts, run + CART_HAND)[0]
 	if on[2]:                                                      # (it goes out again the way it came in)
 		var last := mini(end[2], first - 1)
-		_cart_ends[stop] = [by[last - off], mid.slice(last + 1, end[2] + 1) + [stop], false]
-	return {"pts": pts, "t0": t0, "t1": t0 + run / CART_M_MIN, "end": stop, "end_yaw": atan2(end[1].x, end[1].y), "hand": _on_leg(pts, run + CART_HAND)[0]}
+		_cart_ends[stop] = [by[last - off], mid.slice(last + 1, end[2] + 1) + [stop], false, on[3]]
+	return {"pts": pts, "t0": t0, "t1": t0 + run / CART_M_MIN, "to": to, "off": maxf(0.0, run - street) / CART_M_MIN,
+		"end": stop, "end_yaw": atan2(hand.x - stop.x, hand.y - stop.y), "hand": hand}
 
 
-## a leg put back in time until it keeps its headway with every cart going its way (at most two hours)
-func _keep_headway(ct: Dictionary, leg: Dictionary) -> Dictionary:
+## the leg of a cart that stands, put back by what comes before it: its carter walks round it, its shafts in their hands, till it is turned
+## the way it is to go. At a door or a hoist's head they go by the side there is room on, else by the shorter
+func _turn_cart(ct: Dictionary, leg: Dictionary) -> Dictionary:
+	var at := cart_pose(ct, leg["t0"])
+	var was: Vector2 = at["hand"] - at["pos"]
+	var to: Vector2 = _on_leg(leg["pts"], CART_HAND)[0] - at["pos"]
+	var by := was.angle_to(to)
+	var side: float = _cart_end(at["pos"])[3]
+	if by * side < 0.0 and absf(by) > PI * 0.5:
+		by += side * TAU
+	if absf(by) > 0.01:
+		leg["turn"] = {"was": was, "by": by, "off": to.length(), "min": CART_TURN_MIN * absf(by) / PI}
+		leg["t0"] = float(leg["t0"]) + float(leg["turn"]["min"])
+		leg["t1"] = float(leg["t1"]) + float(leg["turn"]["min"])
+	return leg
+
+
+## a cart's legs from where it stands to each of some points in turn, with CART_LOAD_MIN between them ([] when there is no way). The start is
+## put back until the cart has every stop to itself and keeps its headway (at most two hours)
+func _cart_trip(ct: Dictionary, stops: Array) -> Array:
+	var so_far := {"bay": ct["bay"], "legs": [(ct["legs"] as Array)[-1]]}
+	var t := clock_min
+	for to: Vector2 in stops:
+		var leg := _cart_leg(cart_pose(so_far, t)["pos"], to, t)
+		if leg.is_empty():
+			return []
+		(so_far["legs"] as Array).append(_turn_cart(so_far, leg))
+		t = float(leg["t1"]) + CART_LOAD_MIN
+	var trip: Array = (so_far["legs"] as Array).slice(1)
 	var tries := 0
-	while tries < 240 and _headway_clash(ct, leg):
-		leg["t0"] = float(leg["t0"]) + 0.5
-		leg["t1"] = float(leg["t1"]) + 0.5
+	while tries < 240 and _trip_clash(ct, trip):
+		for leg: Dictionary in trip:
+			leg["t0"] = float(leg["t0"]) + 0.5
+			leg["t1"] = float(leg["t1"]) + 0.5
 		tries += 1
 	metrics["cart_delays"] = int(metrics.get("cart_delays", 0)) + tries
-	return leg
+	return trip
+
+
+## does a trip come to a stop while another cart has it (from when that one turns off the street for it till it is CART_CORNER past there on its
+## way out), or within CART_HEADWAY of one going its way
+func _trip_clash(ct: Dictionary, trip: Array) -> bool:
+	for o: Dictionary in carts:
+		if int(o["i"]) == int(ct["i"]):
+			continue
+		var legs: Array = o["legs"]
+		for i in trip.size() - 1:
+			for k in legs.size() - 1:
+				var gap := float(legs[k]["off"]) + float(trip[i]["off"]) + CART_CORNER / CART_M_MIN
+				if legs[k]["to"] == trip[i]["to"] and float(trip[i]["t1"]) - gap < float(legs[k + 1]["t0"]) and float(legs[k]["t1"]) - gap < float(trip[i + 1]["t0"]):
+					return true
+	return trip.any(func(leg: Dictionary) -> bool: return _headway_clash(ct, leg))
 
 
 ## the dispatcher: a free cart with its carter at work takes the job with most waiting (a hoist head's goods up to the
@@ -2610,14 +2664,15 @@ func _cart_job() -> Dictionary:
 	var bq := 9.0
 	for h_v: Variant in hoists:
 		var head: Dictionary = places[(h_v as Dictionary)["head"]]
-		var tot := 0.0
+		var left := {}                                             # (store -> what waits to go there that no cart comes for)
 		for g: String in (head["stock"] as Dictionary):
 			if not down_orders.has(g) or float(down_orders[g]) <= 0.0:
-				tot += float((head["stock"] as Dictionary)[g])
-		var claimed: float = float(head.get("cart_claim", 0.0))
-		if tot - claimed > bq:
-			bq = tot - claimed
-			best = {"kind": "up", "from": head["id"]}
+				var to := _up_to(g)
+				left[to] = float(left.get(to, -float((head.get("cart_claim", {}) as Dictionary).get(to, 0.0)))) + float((head["stock"] as Dictionary)[g])
+		for to: String in left:
+			if float(left[to]) > bq:
+				bq = left[to]
+				best = {"kind": "up", "from": head["id"], "to": to}
 	for g: String in down_orders:
 		var want: float = float(down_orders[g]) - float(_down_claimed.get(g, 0.0))
 		if want < 5.0:
@@ -2631,14 +2686,24 @@ func _cart_job() -> Dictionary:
 	return best
 
 
+## where a good goes from a hoist's head: food to the granary, the rest to the strongroom (one of the two a trip)
+func _up_to(g: String) -> String:
+	return _granary_id if food.has(g) and _granary_id != "" else _rimwh_id
+
+
 var _down_claimed := {}
+
+
+## a job's claim on what it is to carry, made (by 1.0) or given back (by -1.0)
+func _claim(job: Dictionary, by: float) -> void:
+	var all: Dictionary = (places[job["from"]] as Dictionary).get_or_add("cart_claim", {}) if str(job["kind"]) == "up" else _down_claimed
+	var what: String = str(job["to"] if str(job["kind"]) == "up" else job["good"])
+	all[what] = maxf(0.0, float(all.get(what, 0.0)) + by * CART_CAP)
+
+
 func _cart_start(ct: Dictionary, c: Dictionary, job: Dictionary) -> void:
 	var from: Dictionary = places[job["from"]]
-	var to_id := ""
-	if str(job["kind"]) == "up":
-		from["cart_claim"] = float(from.get("cart_claim", 0.0)) + CART_CAP
-		to_id = ""                  # (decided at loading, by what it takes)
-	else:
+	if str(job["kind"]) == "down":
 		var best := ""
 		var bd := 1e18
 		for h_v: Variant in hoists:
@@ -2647,30 +2712,21 @@ func _cart_start(ct: Dictionary, c: Dictionary, job: Dictionary) -> void:
 			if d < bd:
 				bd = d
 				best = hd["id"]
-		to_id = best
-		_down_claimed[job["good"]] = float(_down_claimed.get(job["good"], 0.0)) + CART_CAP
-	job["to"] = to_id
-	var start: Vector2 = (cart_pose(ct, clock_min)["pos"] as Vector2)
-	var leg := _cart_leg(start, from["door"], clock_min)
-	# (no way clear of the lots to it, or on from it: the job left, the claims given back)
-	var onward: Vector2 = (places[to_id] as Dictionary)["door"] if to_id != "" else (places[_rimwh_id] as Dictionary)["door"]
-	if leg.is_empty() or cart_route(from["door"], onward).is_empty() or cart_route(onward, ct["bay"]).is_empty():
-		if str(job["kind"]) == "up":
-			from["cart_claim"] = maxf(0.0, float(from.get("cart_claim", 0.0)) - CART_CAP)
-		else:
-			_down_claimed[job["good"]] = maxf(0.0, float(_down_claimed.get(job["good"], 0.0)) - CART_CAP)
+		job["to"] = best
+	var trip := _cart_trip(ct, [from["door"], (places[job["to"]] as Dictionary)["door"], ct["bay"]])
+	if trip.is_empty():
+		# (no way clear of the lots: the job left)
 		ct["t_free"] = clock_min + 30.0
 		metrics["cart_no_way"] = int(metrics.get("cart_no_way", 0)) + 1
-		metrics["cart_no_way_at"] = "%s %s from %s to %s start %s" % [str(job["kind"]), "leg" if leg.is_empty() else "onward", str(job["from"]), to_id, str(start)]
+		metrics["cart_no_way_at"] = "%s from %s to %s start %s" % [str(job["kind"]), str(job["from"]), str(job["to"]), str(cart_pose(ct, clock_min)["pos"])]
 		return
-	# sequential headway: the start put back until it keeps its distance from every cart going its way
-	leg = _keep_headway(ct, leg)
-	ct["legs"] = [leg]
+	_claim(job, 1.0)
+	ct["legs"] = [(ct["legs"] as Array)[-1]] + trip                # (till then it stands as it was left)
 	ct["job"] = job
 	job["stage"] = "to_load"
-	job["t_next"] = float(leg["t1"]) + 3.0
+	job["t_next"] = float(trip[0]["t1"]) + CART_LOAD_MIN
 	c["cart_busy"] = true
-	_assign(c, str(ct["yard"]), "CART", float(leg["t1"]) - clock_min + 3.0)
+	_assign(c, str(ct["yard"]), "CART", float(job["t_next"]) - clock_min)
 
 
 func _cart_progress(ct: Dictionary) -> void:
@@ -2679,30 +2735,20 @@ func _cart_progress(ct: Dictionary) -> void:
 		return
 	var c := _cit(str(ct["carter"]))
 	var legs: Array = ct["legs"]
-	var last: Dictionary = legs[-1]
 	if str(job["stage"]) == "to_load":
 		var from: Dictionary = places[job["from"]]
 		var room := CART_CAP
+		_claim(job, -1.0)
 		if str(job["kind"]) == "up":
-			from["cart_claim"] = maxf(0.0, float(from.get("cart_claim", 0.0)) - CART_CAP)
-			var first_g := ""
 			for g: String in (from["stock"] as Dictionary).keys():
-				if down_orders.has(g) and float(down_orders[g]) > 0.0:
-					continue
 				var q: float = minf(float((from["stock"] as Dictionary)[g]), room)
-				if q <= 0.0:
+				if q <= 0.0 or _up_to(g) != job["to"] or (down_orders.has(g) and float(down_orders[g]) > 0.0):
 					continue
-				if first_g == "":
-					first_g = g
-				elif food.has(g) != food.has(first_g):
-					continue                    # (food to the granary, the rest to the strongroom: one kind a trip)
 				(from["stock"] as Dictionary)[g] = float((from["stock"] as Dictionary)[g]) - q
 				(ct["load"] as Dictionary)[g] = float((ct["load"] as Dictionary).get(g, 0.0)) + q
 				room -= q
-			job["to"] = _granary_id if first_g != "" and food.has(first_g) and _granary_id != "" else _rimwh_id
 		else:
 			var g2: String = str(job["good"])
-			_down_claimed[g2] = maxf(0.0, float(_down_claimed.get(g2, 0.0)) - CART_CAP)
 			var q2: float = minf(minf(float((from["stock"] as Dictionary).get(g2, 0.0)), room), float(down_orders.get(g2, 0.0)))
 			if q2 > 0.0:
 				(from["stock"] as Dictionary)[g2] = float((from["stock"] as Dictionary)[g2]) - q2
@@ -2713,21 +2759,16 @@ func _cart_progress(ct: Dictionary) -> void:
 				inv.call("add_bulk", item_of(g3), float((ct["load"] as Dictionary)[g3]))
 			for g4: String in (ct["load"] as Dictionary):
 				inv.call("remove_bulk", item_of(g4), float((ct["load"] as Dictionary)[g4]))   # (the cart carries it, not his back)
-		var to: Dictionary = places[job["to"]]
-		var leg := _keep_headway(ct, _cart_leg(last["end"], to["door"], clock_min, true))
-		legs.append(leg)
 		job["stage"] = "to_drop"
-		job["t_next"] = float(leg["t1"]) + 3.0
+		job["t_next"] = float(legs[-2]["t1"]) + CART_LOAD_MIN
 		if not c.is_empty():
 			_assign(c, str(ct["yard"]), "CART", float(job["t_next"]) - clock_min)
 	elif str(job["stage"]) == "to_drop":
 		var to2: Dictionary = places[job["to"]]
 		_add_into(to2["stock"], ct["load"])
 		ct["load"] = {}
-		var leg2 := _keep_headway(ct, _cart_leg(last["end"], ct["bay"], clock_min, true))
-		legs.append(leg2)
 		job["stage"] = "home"
-		job["t_next"] = float(leg2["t1"])
+		job["t_next"] = float(legs[-1]["t1"])
 		if not c.is_empty():
 			_assign(c, str(ct["yard"]), "CART", float(job["t_next"]) - clock_min)
 	else:
@@ -2741,28 +2782,26 @@ func _cart_progress(ct: Dictionary) -> void:
 		while not hist.is_empty() and float((hist[0] as Dictionary)["t1"]) < clock_min - 1500.0:
 			hist.pop_front()
 		ct["hist"] = hist
-		ct["legs"] = [{"pts": [ct["bay"], ct["bay"]], "t0": clock_min, "t1": clock_min, "end": ct["bay"], "end_yaw": float(last.get("end_yaw", 0.0))}]
+		ct["legs"] = [_parked(ct["bay"], legs[-1]["end_yaw"])]
 		if not c.is_empty():
 			c.erase("cart_busy")
 			_choose_task(c)
 
 
-## would this leg bring the cart within CART_HEADWAY of another cart going the same way (sampled every 2.4 s)
+## would this leg bring the cart within CART_HEADWAY of another cart going the same way (looked at again as soon as they could be so near)
 func _headway_clash(ct: Dictionary, leg: Dictionary) -> bool:
-	var t: float = float(leg["t0"])
-	var probe := {"legs": [leg], "bay": ct["bay"]}
-	while t <= float(leg["t1"]):
-		var me := cart_pose(probe, t)
-		for o_v: Variant in carts:
-			var o: Dictionary = o_v
-			if o == ct:
-				continue
-			var op := cart_pose(o, t)
-			if not bool(op["moving"]):
-				continue
-			if (me["dir"] as Vector2).dot(op["dir"]) > 0.3 and (me["pos"] as Vector2).distance_to(op["pos"]) < CART_HEADWAY:
-				return true
-		t += 0.04
+	for o: Dictionary in carts:
+		if int(o["i"]) == int(ct["i"]):
+			continue
+		for l: Dictionary in o["legs"]:
+			var t := maxf(leg["t0"], l["t0"])
+			while t < minf(leg["t1"], l["t1"]):
+				var me := _on_leg(leg["pts"], (t - float(leg["t0"])) * CART_M_MIN)
+				var it := _on_leg(l["pts"], (t - float(l["t0"])) * CART_M_MIN)
+				var apart := (me[0] as Vector2).distance_to(it[0])
+				if apart < CART_HEADWAY and (me[1] as Vector2).dot(it[1]) > 0.3:
+					return true
+				t += maxf(0.01, (apart - CART_HEADWAY) * 0.5 / CART_M_MIN)
 	return false
 
 
@@ -3674,7 +3713,7 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		var ct: Dictionary = carts[int(c["cart"])]
 		if not (ct["job"] as Dictionary).is_empty():
 			var cp := cart_pose(ct, t)
-			return {"pos": cp["hand"], "yaw": float(cp["yaw"]), "moving": bool(cp["moving"]), "outdoor": true}
+			return {"pos": cp["hand"], "yaw": float(cp["face"]), "moving": bool(cp["led"]), "outdoor": true}
 	var p: Dictionary = places.get(str(c["place"]), {})
 	var ts: PackedFloat32Array = c["ts"]
 	if t < float(c["t1"]) and ts.size() >= 2:
@@ -4501,7 +4540,7 @@ const FAR_MESH_M := 22.0
 const POOL_GUARD := 8
 const POOL_RAIDER := 12
 ## what the crowd has the port's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
-## role, the lot's key or its kind. An act that is not here (CART, beside the cart) is stood through
+## role, the lot's key or its kind. An act that is not here (CART, before the cart) is stood through
 const DOING := {
 	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "COOL_OFF": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
 	"PLAY": {"act": "SOCIALIZE"},             # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
@@ -4657,6 +4696,9 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
 				e.erase("priority")
+		if act != "CART" and e.get("move_clip", "walk") != "walk":
+			KratorSimCrowdScript._hold_for_activity(e, null)       # (the shafts let go: their own things in hand again)
+		e["move_clip"] = "pull_handcart" if act == "CART" else "walk"
 		e["exact_y"] = footing != null or not is_nan(y)
 		moving = moving and time_moves
 		var at3 := _seat(e, pos2, yaw, moving, y)
@@ -4681,6 +4723,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			facing.stand(i, yaw, place, pos2, act)
 	facing.turn(npcs, _slot_to_cit, dt)
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+	for i: int in _slot_to_cit:                  # (a carter's hands are for the cart: bp_ships.gd; after the crowd has put things in them)
+		var e: Dictionary = npcs[i] if i < npcs.size() else {}
+		if e.get("move_clip", "") == "pull_handcart" and e.get("fig") != null and not KratorSimCrowdScript._held_now(e["fig"]).is_empty():
+			KratorSimCrowdScript._hold_for_activity(e, {})
 
 
 func format_sim_hud() -> String:

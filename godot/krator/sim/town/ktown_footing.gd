@@ -9,13 +9,15 @@ extends RefCounted
 ##   footing = KTownFooting.new(town, ground)         # once the town is built (a quarter to half a second)
 ##
 ## `floor_at(q)` is the height of the floor somebody stands on at a point of the plan: the lowest there with room to stand up in
-## that no lake is over, so a deck and not the stone or the water under it, a house's floor and not its roof.
+## that no lake is over, so a deck and not the stone or the water under it, a house's floor and not its roof. `dry_at(q)`: the same,
+## but NAN where water is over it (a basin's) or there is no room to stand up.
 ## `stands(q)`: is it a good place to stand: dry, level, no edge, wall or heap at one's feet. `stand(q)`: the nearest that is (a
 ## spot laid out by the size of a lot falls in the basin of a quay, or in a wall).
 ## `feet(body, q, yaw, moving)` is the height of a body's feet from one frame to the next.
 ## `clear(a, b)`: can one walk straight from one point to another: no water, no wall and no high step between.
 ## `way(from, to)`: the way on foot to the nearest of some points, round what stands between (from a door to the street). It is slow
 ## (tens of milliseconds): a town looks its doors up ahead (battered_port/bp_legs.gd).
+## `across(a, b)`: is there something solid on a line in the world: for a thing's edges, that must not cut into a wall (a cart's).
 ## Each takes `near`, about how high they are, for who is on a stair or in the rock under the town: theirs is the dry floor nearest
 ## to it, and it is the answer where nothing is drawn. Without it they are in the open.
 
@@ -272,7 +274,7 @@ func floor_at(q: Vector2, near := NAN) -> float:
 
 
 ## the height of the floor at a point if one can stand on it, dry and with room for it: else NAN
-func _dry(q: Vector2, near: float) -> float:
+func dry_at(q: Vector2, near := NAN) -> float:
 	var f := _look(q, near)
 	return f.x if f.y <= WADE else NAN
 
@@ -281,7 +283,7 @@ func _dry(q: Vector2, near: float) -> float:
 func _node(k: Vector2i, near: float) -> float:
 	var seen: Dictionary = _seen.get_or_add(INF if is_nan(near) else snappedf(near, 0.5), {})
 	if not seen.has(k):
-		seen[k] = _dry(Vector2(k) * GRAIN, near)
+		seen[k] = dry_at(Vector2(k) * GRAIN, near)
 	return seen[k]
 
 
@@ -311,9 +313,9 @@ func _firm(k: Vector2i, near: float) -> bool:
 
 ## no step right under the feet: half a foot to every side the floor goes on as it slopes
 func _even(q: Vector2, near: float) -> bool:
-	var y := _dry(q, near)
+	var y := dry_at(q, near)
 	for d: Vector2 in [Vector2(FOOT, 0.0), Vector2(0.0, FOOT)]:
-		if not absf(_dry(q + d, near) + _dry(q - d, near) - y * 2.0) <= TILT:
+		if not absf(dry_at(q + d, near) + dry_at(q - d, near) - y * 2.0) <= TILT:
 			return false
 	return true
 
@@ -321,7 +323,7 @@ func _even(q: Vector2, near: float) -> bool:
 ## is a point a good place to stand
 func stands(q: Vector2, near := NAN) -> bool:
 	var k := Vector2i((q / GRAIN).round())
-	return _firm(k, near) and absf(_dry(q, near) - _node(k, near)) <= LEVEL and _even(q, near)
+	return _firm(k, near) and absf(dry_at(q, near) - _node(k, near)) <= LEVEL and _even(q, near)
 
 
 ## the nearest good place to stand to a point, the point itself if it is one or there is none in `reach`; `apart`: people it must
@@ -375,27 +377,34 @@ func feet(body: Dictionary, q: Vector2, yaw: float, moving: bool, near := NAN) -
 	return y
 
 
+## does something the town was built of stand across a line in the world, a few metres long at the most? (Not the ground, nor water)
+func across(a: Vector3, b: Vector3) -> bool:
+	if not _laid.mesh.intersect_segment(a, b).is_empty():
+		return true
+	for L: Array in _lots.get(Vector2i((Vector2(a.x, a.z) / CELL).floor()), []):
+		var p: Vector2 = (Vector2(a.x, a.z) - L[1]).rotated(L[2])
+		if not L[4].has_point(p):
+			continue
+		var q: Vector2 = (Vector2(b.x, b.z) - L[1]).rotated(L[2])
+		if not (L[0][0] as Solid).mesh.intersect_segment(Vector3(p.x, a.y - L[3], p.y), Vector3(q.x, b.y - L[3], q.y)).is_empty():
+			return true
+	return false
+
+
 ## is there a wall between two points at the height of a breast over their floors, or a fence at the height of a knee (over the higher
 ## one: what is under that is a ledge)
 func _walled(a: Vector2, ya: float, b: Vector2, yb: float) -> bool:
 	for up: float in [BREAST, KNEE]:
 		var y := maxf(ya, yb) + up
-		if not _laid.mesh.intersect_segment(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y)).is_empty():
+		if across(Vector3(a.x, y, a.y), Vector3(b.x, y, b.y)):
 			return true
-		for L: Array in _lots.get(Vector2i((a / CELL).floor()), []):
-			var p: Vector2 = (a - L[1]).rotated(L[2])
-			if not L[4].has_point(p):
-				continue
-			var q: Vector2 = (b - L[1]).rotated(L[2])
-			if not (L[0][0] as Solid).mesh.intersect_segment(Vector3(p.x, y - L[3], p.y), Vector3(q.x, y - L[3], q.y)).is_empty():
-				return true
 	return false
 
 
 ## the dry floor at a point of a line, or 2 cm on: an open joint between two slabs is no gap
 func _next(q: Vector2, on: Vector2, near: float) -> float:
-	var y := _dry(q, near)
-	return y if not is_nan(y) else _dry(q + on * 0.02, near)
+	var y := dry_at(q, near)
+	return y if not is_nan(y) else dry_at(q + on * 0.02, near)
 
 
 ## can one walk straight from a to b: a dry floor with room to stand up all the way, no step in it higher than `up` and no wall across
@@ -468,7 +477,7 @@ func _search(from: Vector2, to: PackedVector2Array, near: float, shut: Dictionar
 	var pace := GRAIN * PACE
 	var goals := {}
 	for i in to.size():
-		if not is_nan(_dry(to[i], near)):
+		if not is_nan(dry_at(to[i], near)):
 			goals.get_or_add(Vector2i((to[i] / pace).round()) * PACE, i)
 	if goals.is_empty():
 		return []
@@ -535,7 +544,7 @@ func _search(from: Vector2, to: PackedVector2Array, near: float, shut: Dictionar
 		line.append(Vector2(at) * GRAIN)
 		bars.append(false)
 		steps.append(at)
-	if shut_in and is_nan(_dry(from, near)):
+	if shut_in and is_nan(dry_at(from, near)):
 		line[-1] = from
 	else:
 		bars[-1] = shut_in
