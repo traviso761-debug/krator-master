@@ -7384,6 +7384,8 @@ func play(clip: String) -> void:
 	_clip = clip
 	if clip == "" or not player.has_animation(clip):
 		_clip = ""
+		_mixed = 1.0                         # (the rest pose is there at once: with no clip after it a fade would never end)
+		_mix = 1.0
 		player.stop()
 		rest_pose()
 		return
