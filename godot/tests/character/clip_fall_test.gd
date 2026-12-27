@@ -1,5 +1,6 @@
 extends SceneTree
-## A fighter who goes down costs the others of the body nothing (krator/party/kparty_combat.gd _down, unboard;
+## A fighter who goes down, or joins a fight, costs the others of the body nothing (krator/party/kparty_combat.gd _down,
+## unboard, enlist; character_lab.gd _install_combat_clips_on;
 ## krator/character/kchar_figure.gd play, plays_once, stay_in_clip), headless, some 20 s a body:
 ##   python3 tools/harness.py lock --lane auto --stall 60 --desc "clip fall test" -- \
 ##     godot --headless --path godot --script res://tests/character/clip_fall_test.gd
@@ -8,7 +9,7 @@ extends SceneTree
 ## 374 clips afresh: 12 ms for twenty who walk, where a step of theirs takes 0.3.
 ## Twenty of the crowd walk by, and two with a library of their own load (a party member with a face of its own), while one of
 ## either kind goes down in a fight by each of its falls (DEATH_CLIPS): killed; knocked out and come to again; killed in the
-## seat of a walker and taken off it. Then a whole fight, bare hands, three to a side. No player of theirs may throw its
+## seat of a walker and taken off it; and while others join it, one lying there. Then a whole fight, bare hands, three to a side. No player of theirs may throw its
 ## tracks away, their next step may not take longer than one with nobody down, and who fell has to stay down where the fall
 ## ends. And what a clip's record says: every one that plays once goes back to the loop, a clip pack's too.
 ## PASS or FAIL per check.
@@ -54,6 +55,7 @@ func _process(_dt: float) -> bool:
 			others.append(g)
 		for own: bool in [false, true]:
 			_falls(body, own)
+			_joins(body, own)
 		_seat(body)
 		_fight_out(body)
 		_records(body)
@@ -197,6 +199,33 @@ func _falls(body: String, own: bool) -> void:
 			lies if lies != "" else "%s, the head %.2f m up" % [g._clip, _head(g)])
 		c.free()
 	ok("%s: the others' step after a fall takes no longer than one before it" % who, _median(dear) <= DEARER * _median(plain), "%.2f ms, before it %.2f" % [_median(dear), _median(plain)])
+
+
+## three more take up the fight, one after another, where one lies already. (The first fighter of a body still costs a step: the
+## fight's own clips go into the library then)
+func _joins(body: String, own: bool) -> void:
+	var who := "%s, %s" % [body, "a library of its own" if own else "of the crowd"]
+	var c := _new_fight()
+	var first := _figure(body, own)
+	var b := _fighter(c, first, _name_for("knock_down"), "party", Vector3.ZERO)
+	_run(c, 0.3)
+	var stood := _head(first)
+	(c.fighter(b)["stats"] as KCombatStats).blood_pool = 0.0
+	_run(c, 2.0)
+	var plain: Array[float] = []
+	for k in 10:
+		plain.append(_walk())
+	threw = 0
+	var dear: Array[float] = []
+	for k in 3:
+		_fighter(c, _figure(body, own), "Joins %d" % k, "party", Vector3(1.0 + k, 0.0, 0.0))
+		dear.append(_walk())
+	ok("%s: three more join the fight: no other's tracks thrown away" % who, threw == 0, "%d times" % threw)
+	ok("%s: ... the others' step after it takes no longer than one before it" % who, _median(dear) <= DEARER * _median(plain), "%.2f ms, before it %.2f" % [_median(dear), _median(plain)])
+	_run(c, 0.5)
+	var lies := _not_down(first, "knock_down", stood)
+	ok("%s: ... and the one who fell lies there still" % who, lies == "", lies)
+	c.free()
 
 
 ## killed in the seat of a walker, and taken off it by another who wants the seat
