@@ -439,6 +439,21 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Three pages carry the old village rooms**: Longsong, oidong-highrift, xanadu-oidong-highrift.
 - **Runtime loaders without mipmaps**: fauna, characters, building kits and town LODs were left out on purpose; check graphics memory before adding any.
 
+## Open after the isles' children *(2026-12-27, `claude/gallant-edison-maoqja`; the owner: leave these as todos)*
+
+- **Level the feet in Meshy's clips.** In 24 of the 52 standing ones both feet point down, a grown figure's toes 7 to 15 cm
+  into flat ground; 21 of them are in `activities.json`. The fault is in `core/charactermodels/tools/make_pieces.py`
+  `retarget` (a foot wants lining up by its heading alone); the sources are in `donors/anims/`, so no Meshy credits. The
+  list and the measures: `core/charactermodels/KNOWN_ISSUES.md`, first entry. Back up `anims.glb` before a rebake.
+- **Draw the other towns' children as children**: Loj Twenny leaves its out; Esper, Erewhon, the Battered Port and Skywatch
+  have grown figures stand for theirs. Pattern: `_deal` in `godot/isles/is_sim_layer.gd`, play in `godot/krator/kplay.gd`;
+  `core/charactermodels/CHILDREN.md`, "In the towns".
+- **Move Kautoa's gathering spots out of the buildings.** `is_sim_layer.gd` lays a square's 40 spots in a spiral with no look
+  at what is there: 22% of the people on Kautoa's squares stand inside a house, a monument or its base, and 24% of its
+  children at play cannot run (Valapo 3% of both). Valapo's Park 2 (`valapo.p1`) lies under the sea; nobody was seen there.
+- **Look at the isles' children in a full checkout**: with the real house models, the grown Islanders' own clothes and a real
+  GPU, and run `kchar_test.gd` and the drawn half of `seats_test.gd`; the cloud container had not the files for these.
+
 ## Ride along with the next Godot refresh build
 
 **The Godot refresh build** (the owner, 2026-12-14: the HTML pages are retired, and the final all-builds rebuild of every
