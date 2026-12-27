@@ -2522,7 +2522,8 @@ func _trade(cv: Dictionary) -> void:
 ##               passed  (1.0-1.6x): they see the town ready and turn at the camels; nothing taken
 ##               tolled  (0.6-1.0x): they take the heaps of one plot (or a train's tollShare) and go
 ##               mauled  (< 0.6x): every heap of the target plots (or a train's maulShare) and 2-3 plots burnt
-##   t_end       they are gone from the target; the all-clear 20 minutes later opens the gates
+##   t_end       they are gone from the target; the all-clear 20 minutes later opens the gates (a raid fought for real, before
+##               the player's eyes, ends with its fight: these wait for it, _hold_raid)
 ## What they take is booked as `stolen`, in the wants' order (water, grain, salt, dates: BF-05's); a train still on the road
 ## is outside the town's books, so its loss is the train's (logged, not booked).
 static var RIDE_M_MIN: float = 7.5 / KGamePace.game_min_per_s()   # the band at a canter
@@ -2879,8 +2880,10 @@ func _tick_raid() -> void:
 			_strike()
 			raid["state"] = "contact"
 			st = "contact"
-	if st == "fight" and (not _frames_live() or clock_min >= float(raid["t_end"])):
-		# nobody is watching any more (the frames stopped), or it was never joined: the roll stands
+	if st == "fight" and _frames_live() and fight != null and bool(fight.get("active")):
+		_hold_raid()
+	elif st == "fight" and (not _frames_live() or clock_min >= float(raid["t_end"])):
+		# nobody is watching any more (the frames stopped), or it was never joined
 		fight_abort()
 		st = "contact"
 	if st == "contact" and clock_min >= float(raid["t_clear"]):
@@ -2897,6 +2900,17 @@ func _tick_raid() -> void:
 				_choose_task(c)
 	if str(raid["state"]) == "over" and clock_min >= float(raid["t_gone"]):
 		raid = {}
+
+
+## while a raid is fought for real it is not over: its end, and the all-clear and the way home after it, are kept ahead of
+## the clock till the fight ends by itself (es_fight.gd: one side beaten, or its own time limit) and fight_result sets them
+## anew. Everybody's tasks go by these: the raiders stay at the target, the lancers out, the town indoors
+const HOLD_MIN := 1.0            # sim minutes ahead
+func _hold_raid() -> void:
+	var by: float = clock_min + HOLD_MIN - float(raid["t_end"])
+	if by > 0.0:
+		for k: String in ["t_end", "t_clear", "t_gone"]:
+			raid[k] = float(raid[k]) + by
 
 
 func _frames_live() -> bool:
@@ -2933,12 +2947,22 @@ func fight_result(outcome: String, killed: int, lancers_down: int = 0) -> void:
 	metrics["raids_fought"] = int(metrics.get("raids_fought", 0)) + 1
 
 
-## a raid that was to be fought for real is rolled after all
+## a raid that was to be fought for real is settled without that: nobody is watching any more, or the two sides never met.
+## The fight lets go of everyone; one in which somebody has fallen is called as it stands (fight_result), else the raid is
+## rolled after all
 func fight_abort() -> void:
 	if raid.is_empty() or str(raid["state"]) != "fight":
 		return
+	if fight != null and bool(fight.call("give_up")):
+		return
 	_strike()
 	raid["state"] = "contact"
+
+
+## one wounded in a fight that was given up: brought in, and at home till the all-clear
+func bring_in(c: Dictionary) -> void:
+	_assign(c, str(c["home"]), "SHELTER", maxf(1.0, float(raid["t_clear"]) - clock_min))
+	_arrive_now(c)
 
 
 ## what the clock may run at now (sim seconds a real second): real time while a raid is being fought, else INF

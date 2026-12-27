@@ -7,6 +7,10 @@ extends Node
 ##
 ## Far from the player, headless, or with nobody drawn to fight, the roll stands as it was.
 ##
+## A fight runs to its own end, one side beaten or TIMEOUT_S; the raid's planned end waits for it (es_sim_layer._hold_raid).
+## One that has to be given up before that (es_sim_layer.fight_abort: no frames any more, or the two sides never met) lets
+## go of everyone at once, and is called as it stands if anybody has fallen in it (give_up).
+##
 ## The player's party (esper.gd, once a hero has asked and been told yes) fights on that hero's side: Rigo's, the town's
 ## (party_side "town": the combat's side "party" is the lancers'); Kamal's, the band's (party_side "raiders": the raiders
 ## are the combat's "party" and the lancers its "foe"). Its members are mustered by the combat, the one walked by hand
@@ -101,6 +105,8 @@ func step(dt: float) -> void:
 		_get_up("es.cit.")                       # the all-clear: the lancers who fell are on their feet
 	forming = st == "fight" and not active
 	if st != "fight":
+		if active or not bodies.is_empty():
+			give_up()                                # (settled without it: nobody is left standing in a fight that is over)
 		return
 	# (the raiders are still running in from their camels)
 	if not active and float(sim.get("clock_min")) < float(raid["t_contact"]) - 0.15:
@@ -120,8 +126,6 @@ func step(dt: float) -> void:
 			_say("%d lancers meet %d raiders" % [enlisted_lancers, enlisted_raiders])
 		elif float(sim.get("clock_min")) > float(raid["t_contact"]) + FORM_MIN:
 			# one side never came where it could be seen: there is no fight to see, and the roll stands
-			_release_all()
-			forming = false
 			sim.call("fight_abort")
 			return
 	combat.call("step", dt)
@@ -275,7 +279,22 @@ func _orders() -> void:
 				combat.call("order_attack", [m], best)
 
 
-func _finish(ours: int, theirs: int) -> void:
+## given up before its end (es_sim_layer.fight_abort): everyone is let go at once and the clock with them, nobody left lying
+## till the all-clear. If anybody has fallen in it the fight is called as it stands, as at its time limit, the fallen
+## counted and laid out (-> true: fight_result has struck); if nobody has, there is nothing a roll could contradict (-> false)
+func give_up() -> bool:
+	var fallen := false
+	for b_v: Variant in bodies.values():
+		var f: Dictionary = combat.call("fighter", b_v)
+		fallen = fallen or (not f.is_empty() and (f["ai"] as KCombatAI).out)
+	if not fallen:
+		_release_all()
+		return false
+	_finish((combat.call("standing", _town()) as Array).size(), (combat.call("standing", _band()) as Array).size(), true)
+	return true
+
+
+func _finish(ours: int, theirs: int, given_up: bool = false) -> void:
 	var raid: Dictionary = sim.get("raid")
 	var down: Dictionary = raid.get("down", {})
 	var killed := 0
@@ -305,6 +324,9 @@ func _finish(ours: int, theirs: int) -> void:
 				_lay_out(id, b, "friend")
 				_unpin(id, false, false)
 				sim.call("_choose_task", c)
+			elif given_up and not c.is_empty():
+				_unpin(id, false, false)
+				sim.call("bring_in", c)               # (wounded: nobody is there to see him lie)
 			else:
 				_unpin(id, true)
 		else:
