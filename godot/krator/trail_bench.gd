@@ -8,7 +8,8 @@ extends RefCounted
 ##
 ##   its profile   the ground along it, no steeper than CAP: half way between the highest line under the ground and the lowest over it (the bake's
 ##                 own rule: bake_corridor.py bench). Where the land itself climbs steeper than that over LONG metres (the ramp up to a city's
-##                 gate) the trail climbs with it, and at its two ends it lies on the ground: a road or a gate is there
+##                 gate) the trail climbs with it, and at its two ends it lies on the ground: a road or a gate is there, and a town's lots
+##                 keep their ground
 ##   a river       is crossed from bank to bank: the profile runs straight from the top of the one to the top of the other, CLEAR metres over the
 ##                 bed at the least, and the scene lays a deck there (xanadu_open.gd _decks_of). No ledge is laid in the channel
 ##   the ledge     HALF metres to either hand at the profile, eased into the ground over OUT more. Only where the ground lies off the profile or
@@ -19,7 +20,8 @@ extends RefCounted
 
 const CAP := 0.143              # a trail's steepest, rise over run (bake_corridor.py GRADE_CAP x 0.95)
 const LONG := 100.0             # metres of trail over which the land's own climb is measured
-const END := 0.1                # metres the profile may lie off the ground for each metre from the trail's end
+const DOOR := 10.0              # metres at either end of a trail that lie on the ground as it is
+const END := 0.1                # and how far off it the profile may lie for each metre from there
 const HALF := 5.0               # metres held level to either hand. (The ground underfoot has a post every 4 m: on a ledge 3 m to either hand one
                                 # edge of the tread hung on a post off it, and it leaned up to 1.5 m in 2.4)
 const OUT := 8.0
@@ -165,13 +167,13 @@ static func profile(s: PackedFloat32Array, g: PackedFloat32Array, in_bed: Packed
 			clear[i] = maxf(clear[i], clear[j] - d)
 	var h := PackedFloat32Array()
 	h.resize(n)
+	var deep := func(i: int) -> float: return END * maxf(minf(s[i] - s[0], s[n - 1] - s[i]) - DOOR, 0.0)
 	for i in n:
-		var deep := END * minf(s[i] - s[0], s[n - 1] - s[i])
-		h[i] = clampf(0.5 * (lo[i] + hi[i]), land[i] - deep, land[i] + deep)
+		h[i] = clampf(0.5 * (lo[i] + hi[i]), land[i] - deep.call(i), land[i] + deep.call(i))
 	for _again in 2:      # (its brows and dips rounded over a step)
 		var was := h.duplicate()
 		for i in range(1, n - 1):
 			h[i] = 0.25 * was[i - 1] + 0.5 * was[i] + 0.25 * was[i + 1]
 	for i in n:
-		h[i] = maxf(h[i], clear[i])
+		h[i] = maxf(clampf(h[i], land[i] - deep.call(i), land[i] + deep.call(i)), clear[i])
 	return h
