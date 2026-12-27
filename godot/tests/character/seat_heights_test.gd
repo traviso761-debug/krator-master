@@ -4,8 +4,8 @@ extends "res://tests/character/sitter_feet_test.gd"
 # the floor. So on any seat it is to sit on it as on one of 48 cm, with both soles on the floor, or where that is too low for them the balls of the
 # feet, and hanging on a bar stool; its thighs are to slope down no further, for the seat's edge is under them; and a hand that lies on a leg is
 # to lie on it still. So too while it sits down and gets up; and in a town's crowd, near and far, and in a place of it that one who stands takes over.
-# What it wears is to lie on its thighs, however high they come. On a cushion, sat on cross-legged, it is up there with all it has, and gets up from it
-# with its feet on the floor.
+# What it wears is to lie on its thighs or fall beside them, however high they come, and fall again at the knee. On a cushion, sat on cross-legged,
+# it is up there with all it has, and gets up from it with its feet on the floor.
 #   python tools/harness.py lock --lane auto --stall 60 --desc feet -- godot --headless --path godot --script res://tests/character/seat_heights_test.gd
 # Needs a body's pieces (data/characters/pieces/mpfb_male, mpfb_female); a body that is not there is skipped, and none at all fails. A body's name
 # after "--" (male, female) has that one alone.
@@ -18,9 +18,10 @@ const STEEPER := 2.0                               # degrees: a thigh slopes no 
 const HAND := 2.5                                  # cm: and such a hand is no further from a leg by more than this, nor nearer than where it lies on one
 const BACK := 8.0                                  # cm: and so far may the hips come up again as one sits down, or sink, into its stance, once it is up
 const INTO := 4.0                                  # cm: or go down into a cushion before they come to rest on it
-# what hangs down in front as far as the thighs reach: it is to lie on them as on 48 cm, by no more than LIES degrees further down
+# what it wears then: no strip of it is to come out under the middle of a thigh by more than LIES, nor to stand out past the knees by more than PAST (cm)
 const WEARS := {"male": "xan_m_town_tunic", "female": "xan_f_pleasure_caftan"}
-const LIES := 10.0
+const LIES := 9.0
+const PAST := 30.0
 # from where a town's people are seen: [metres, what they are drawn as there, the most a sole may be off the floor (cm; there the legs are not solved
 # at each step)]
 const SEEN := [[5.0, "near", SOLE], [30.0, "further off", 1.5], [60.0, "far off", INF]]
@@ -175,22 +176,49 @@ func _cushions(who: String, fig: KCharFigure, S: KSeats, ids: Dictionary) -> voi
 	ok("%s sits down on a cushion of %s cm, not into it, and gets up with both feet on the floor" % [who, " or ".join(LOW)], off.is_empty(), _list(off, ""))
 
 
-# how far under the thighs lies what hangs down in front, the lowest of it, degrees; none where nothing does
-func _hangs(fig: KCharFigure) -> float:
+# how its clothes lie, cm: [how far a strip of them comes out under the middle of a thigh (along the far three quarters of it, where none begins), how far one's
+# end is out past the knees]; [] with none. `straight`: as if they were left to hang straight down
+func _hangs(fig: KCharFigure, straight := false) -> Array:
 	var sk := fig.skeleton
-	var at := func(b: int) -> Vector3: return sk.get_bone_global_pose(b).origin
-	var steep := func(from: int, to: int) -> float: return rad_to_deg(Vector3.DOWN.angle_to((at.call(to) as Vector3) - (at.call(from) as Vector3)))
-	var thigh := minf(steep.call(sk.find_bone("LeftUpLeg"), sk.find_bone("LeftLeg")), steep.call(sk.find_bone("RightUpLeg"), sk.find_bone("RightLeg")))
-	var most := NAN
+	var at := func(b: String) -> Vector3: return sk.get_bone_global_pose(sk.find_bone(b)).origin
+	var flat := func(v: Vector3) -> Vector2: return Vector2(v.x, v.z)
+	var hip: Vector2 = flat.call(at.call("Hips"))
+	var thighs := [[(at.call("LeftUpLeg") as Vector3).lerp(at.call("LeftLeg"), 0.25), at.call("LeftLeg")], [(at.call("RightUpLeg") as Vector3).lerp(at.call("RightLeg"), 0.25), at.call("RightLeg")]]
+	var knee := maxf(hip.distance_to(flat.call(thighs[0][1])), hip.distance_to(flat.call(thighs[1][1])))
+	var out := []
 	for key: String in fig._cloth:
 		for ch: Dictionary in (fig._cloth[key]["chains"] if fig._cloth[key]["on"] else []):
-			var out: Vector3 = (at.call(ch["bones"][0]) as Vector3) - (at.call(fig._hips) as Vector3)
-			if ch["bones"].size() > 1 and absf(atan2(out.x, out.z)) < PI / 3.0:
-				most = maxf(0.0 if is_nan(most) else most, thigh - steep.call(ch["bones"][0], ch["bones"][-1]))
-	return most
+			if not sk.get_bone_name(ch["parent"]) in ["Hips", "Spine"]:
+				continue
+			var bones: Array = ch["bones"]
+			var keep := bones.map(func(b: int) -> Quaternion: return sk.get_bone_pose_rotation(b))
+			var turns: Variant = ch["turns"].duplicate() if ch.has("turns") else null
+			if straight:
+				fig._chain_rest(ch)
+			var strip := bones.map(func(b: int) -> Vector3: return sk.get_bone_global_pose(b).origin)
+			strip.append(sk.get_bone_global_pose(bones[-1]) * ((ch["p"][-1] as Vector3) - (ch["p"][-2] as Vector3)))
+			if straight:
+				for k in bones.size():
+					sk.set_bone_pose_rotation(bones[k], keep[k])
+				if turns != null:
+					ch["turns"] = turns
+					ch["bent"] = true
+			if out.is_empty():
+				out = [0.0, 0.0]
+			out[1] = maxf(out[1], (hip.distance_to(flat.call(strip[-1])) - knee) * 100.0)
+			for t: Array in thighs:
+				var way: Vector2 = flat.call(t[1]) - flat.call(t[0])
+				for k in strip.size() - 1:
+					for q in 5:
+						var p: Vector3 = (strip[k] as Vector3).lerp(strip[k + 1], q / 4.0)
+						var along: float = (flat.call(p) - flat.call(t[0])).dot(way) / way.length_squared()
+						var on: Vector3 = (t[0] as Vector3).lerp(t[1], along)
+						if along > 0.0 and along < 1.0 and (flat.call(p) as Vector2).distance_to(flat.call(on)) < 0.05:
+							out[0] = maxf(out[0], (on.y - p.y) * 100.0)
+	return out
 
 
-# as a crowd has it. Further off the legs are brought to the floor once and then held, and what it wears laid on them: not as they were on the seat before
+# as a crowd has it. Further off the legs are brought to the floor once and then held, and what it wears follows them there: not as they were on the seat before
 func _in_a_crowd(who: String, body: String) -> void:
 	var fig: KCharFigure = KratorSimCrowd.create_cached_figure("mpfb_" + body)
 	fig.ready.connect(fig.set_process.bind(false), CONNECT_ONE_SHOT)
@@ -206,6 +234,7 @@ func _in_a_crowd(who: String, body: String) -> void:
 			fig.seat_h = NAN if go[1] == 0 else go[1] * 0.01
 			fig.play(go[0])
 			for i in 40:
+				KCharFigure.crowd_rounds += 1          # (as a crowd's step does: no waiting for its turn within one frame)
 				fig.step_crowd_lod(FRAME, near)
 			if go[1] == 0:
 				continue
@@ -214,14 +243,17 @@ func _in_a_crowd(who: String, body: String) -> void:
 			if worst > (SOLE if near else SEEN[1][2]):
 				off.append("%s%s on %d cm %.1f" % ["" if near else "further off, ", go[0], go[1], worst])
 			hangs["%d cm%s" % [go[1], "" if near else ", further off"]] = _hangs(fig)
+	var down := _hangs(fig, true)
 	fig.queue_free()
 	ok("%s in a crowd goes from seat to seat, both feet on the floor" % who, off.is_empty(), _list(off, ""))
-	var own: float = hangs["%d cm" % CAME]
-	if is_nan(own):
+	if down.is_empty():
 		print("     %s: %s is not in this checkout" % [who, WEARS[body]])
 		return
-	var low := hangs.keys().filter(func(on: String) -> bool: return hangs[on] > own + LIES)
-	ok("... and what it wears lies on its thighs", low.is_empty(), _list(low.map(func(on: String) -> String: return "on %s %.0f degrees under them" % [on, hangs[on]]), "%.0f degrees under them at the most, on %d cm %.0f" % [hangs.values().max(), CAME, own]))
+	for what: Array in [["lies on its thighs, or falls beside them", 0, LIES, "%.0f cm under the middle of one"], ["falls again at the knee", 1, PAST, "%.0f cm out past it"]]:
+		var bad := hangs.keys().filter(func(on: String) -> bool: return hangs[on][what[1]] > what[2])
+		ok("... and what it wears %s" % what[0], bad.is_empty(), _list(bad.map(func(on: String) -> String: return ("on %s " % on) + what[3] % hangs[on][what[1]]),
+			what[3] % hangs.values().map(func(h: Array) -> float: return h[what[1]]).max() + " at the most"))
+	ok("negative: left to hang straight down, it would not lie on them", down[0] > 2.0 * LIES, "%.0f cm under the middle of one" % down[0])
 
 
 # a town's own people, a man and a woman (KratorSimCrowd.step_external_pool), told where to be as es_sim_layer.gd tells them

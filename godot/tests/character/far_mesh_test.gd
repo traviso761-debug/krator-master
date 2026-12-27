@@ -3,7 +3,8 @@ extends SceneTree
 ##   & <godot> --headless --path godot --script res://tests/character/far_mesh_test.gd
 ## Four Dasri of the crowd's external pool: each far mesh is one surface on one small Skin, a fraction of the figure's
 ## triangles, with a colour a vertex and sound weights; past far_mesh_dist the figure's own meshes are hidden and off the
-## skeleton and the far mesh is drawn, still following its clip;
+## skeleton and the far mesh is drawn, still following its clip, its coat on its legs whether it walks or sits, and what
+## the coat covers drawn in under it;
 ## nearer again everything is as it was. With far_mesh_dist 0 nothing is built. Then the middle meshes (mid_mesh_dist).
 ## PASS or FAIL per check.
 const KCharFar := preload("res://krator/character/kchar_far.gd")
@@ -64,6 +65,42 @@ func _place(z: float) -> Dictionary:
 		e["exact_y"] = true
 		slots[i] = "f%d" % i
 	return slots
+
+
+## how far a far mesh's skirts (its vertices between the hips and the knees) stand off the thighs and shins, at most, metres:
+## as it is drawn, and as they would with the cloth left on the hips
+func _skirts_off(e: Dictionary) -> Vector2:
+	var far := e["far_mesh"] as MeshInstance3D
+	var fig: Node = e["fig"]
+	var sk: Skeleton3D = fig.get("skeleton")
+	var binds: Dictionary = fig.get("_binds")
+	var a := far.mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var b: PackedInt32Array = a[Mesh.ARRAY_BONES]
+	var w: PackedFloat32Array = a[Mesh.ARRAY_WEIGHTS]
+	var at := {}
+	for nm: String in ["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]:
+		at[nm] = sk.get_bone_global_pose(sk.find_bone(nm)).origin
+	var hips := sk.find_bone("Hips")
+	var on_hips: Transform3D = sk.get_bone_global_pose(hips) * (binds[hips] as Transform3D)
+	var to: Array[Transform3D] = []
+	for k in far.skin.get_bind_count():
+		to.append(sk.get_bone_global_pose(far.skin.get_bind_bone(k)) * far.skin.get_bind_pose(k))
+	var top: float = (binds[sk.find_bone("LeftUpLeg")] as Transform3D).affine_inverse().origin.y - 0.1
+	var low: float = (binds[sk.find_bone("LeftLeg")] as Transform3D).affine_inverse().origin.y
+	var off := Vector2.ZERO
+	for j in v.size():
+		if v[j].y > top or v[j].y < low or absf(v[j].x) > 0.33:
+			continue
+		var p := Vector3.ZERO
+		for q in 4:
+			p += to[b[j * 4 + q]] * v[j] * w[j * 4 + q]
+		var d := Vector2(INF, INF)
+		for s: Array in [["LeftUpLeg", "LeftLeg"], ["RightUpLeg", "RightLeg"], ["LeftLeg", "LeftFoot"], ["RightLeg", "RightFoot"]]:
+			d.x = minf(d.x, p.distance_to(Geometry3D.get_closest_point_to_segment(p, at[s[0]], at[s[1]])))
+			d.y = minf(d.y, (on_hips * v[j]).distance_to(Geometry3D.get_closest_point_to_segment(on_hips * v[j], at[s[0]], at[s[1]])))
+		off = off.max(d)
+	return off
 
 
 func _run() -> void:
@@ -134,6 +171,40 @@ func _run() -> void:
 	for k in range(8):
 		crowd.call("step_external_pool", 0.1, cam.global_position, slots)
 	ok("a far figure still walks (its leg turns %.2f rad in 0.8 s)" % q0.angle_to(sk.get_bone_pose_rotation(foot)), q0.angle_to(sk.get_bone_pose_rotation(foot)) > 0.02)
+	# its coat goes with its legs
+	var cloth := false
+	for e_v: Variant in npcs:
+		cloth = cloth or not (((e_v as Dictionary)["fig"] as Node).get("_cloth") as Dictionary).is_empty()
+	if not cloth:
+		print("SKIP  nobody's coat here has cloth joints")
+	# (the decimation keeps rows of it to bend at)
+	var gap := 0.0
+	for T: Dictionary in KCharFar._topo.values():
+		if T.has("legs"):
+			var ys := []
+			for p: Vector3 in T["v"]:
+				ys.append(p.y)
+			ys.sort()
+			for j in range(1, ys.size()):
+				if ys[j] < 0.95:
+					gap = maxf(gap, ys[j] - ys[j - 1])
+	if cloth:
+		ok("a coat keeps rows of cloth to bend at, from the hips to the hem (%.2f m apart at most)" % gap, gap > 0.0 and gap < 0.12)
+	for clip: String in (["walk", "sit", "sit_crosslegged"] if cloth else []):
+		for e_v: Variant in npcs:
+			(e_v as Dictionary)["moving"] = clip == "walk"
+			(e_v as Dictionary)["idle_clip"] = clip
+		for k in range(30):
+			crowd.call("step_external_pool", 0.05, cam.global_position, slots)
+		var most := Vector2.ZERO
+		for e_v: Variant in npcs:
+			most = most.max(_skirts_off(e_v))
+		ok("%s, a far figure's coat keeps to its legs (%.2f m off at most)" % [clip, most.x], most.x < 0.33)
+		if clip != "walk":
+			ok("  which one left on the hips does not (%.2f m)" % most.y, most.y > 0.4)
+	for e_v: Variant in npcs:
+		(e_v as Dictionary)["moving"] = true
+		(e_v as Dictionary)["idle_clip"] = "idle"
 	# shared poses: past far_share_dist the far meshes of one body and clip hang on one skeleton, and still walk
 	crowd.set("far_share_dist", 38.0)
 	slots = _place(-70.0)
@@ -175,6 +246,35 @@ func _run() -> void:
 		if (e["far_mesh"] as MeshInstance3D).skeleton != NodePath("..") or String(e.get("far_pose_key", "")) != "":
 			restored = false
 	ok("8 m off, the figure's own meshes are back on the skeleton, the far mesh hidden", restored)
+	# what a coat covers is drawn in under it, and nothing else: beside the mesh built without (from the
+	# figure's own meshes, so while they are shown)
+	var moved := 0
+	var astray := 0
+	var deepest := 0.0
+	for e_v: Variant in npcs:
+		var fig: Node = (e_v as Dictionary)["fig"]
+		var was := []
+		for pm: ShaderMaterial in fig.get("_push_mats"):
+			was.append(pm.get_shader_parameter("kcS"))
+			pm.set_shader_parameter("kcS", 0.0)
+		var plain := KCharFar.build(fig)
+		for k in was.size():
+			(fig.get("_push_mats")[k] as ShaderMaterial).set_shader_parameter("kcS", was[k])
+		var a: PackedVector3Array = plain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var b: PackedVector3Array = ((e_v as Dictionary)["far_mesh"] as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		plain.free()
+		var binds: Dictionary = fig.get("_binds")
+		var skel: Skeleton3D = fig.get("skeleton")
+		var hip_y: float = (binds[skel.find_bone("LeftUpLeg")] as Transform3D).affine_inverse().origin.y
+		var knee_y: float = (binds[skel.find_bone("LeftLeg")] as Transform3D).affine_inverse().origin.y
+		var hand_x: float = absf((binds[skel.find_bone("LeftHand")] as Transform3D).affine_inverse().origin.x)
+		for j in (a.size() if a.size() == b.size() else 0):
+			var d := a[j].distance_to(b[j])
+			deepest = maxf(deepest, d)
+			moved += 1 if d > KCharFar.UNDER * 0.5 else 0
+			astray += 1 if d > 0.0001 and (a[j].y < knee_y - 0.05 or a[j].y > hip_y + 0.25 or absf(a[j].x) > hand_x * 0.8) else 0
+	ok("trousers and skin are drawn in where a coat covers them (%d vertices, %.3f m at most), not below the knee, on the trunk or the hands (%d)" % [moved, deepest, astray],
+		moved > 200 and deepest < 2.01 * KCharFar.UNDER and astray == 0)
 	# a clip pack (tools/make_mpfb.py clip-pack; data/characters/<body>/clip-packs/): its clips are in the body's library
 	var pl: AnimationPlayer = fig0.get("player")
 	var dw: Animation = pl.get_animation("draw_water") if pl.has_animation("draw_water") else null

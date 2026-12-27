@@ -139,30 +139,74 @@ such a part, most are trouser legs. What hangs, and what moves it:
 Scripts (scratch, not committed): the sweep reads each piece's GLB in Python (connected parts by welded triangles,
 UV grid per part, weights by bone name).
 
-## The cloth chains' crowd tier: `KCharFigure._chains_sway` (2026-12-01)
+## The cloth chains' crowd tier: `KCharFigure._chains_hang` (2026-12-01, 2026-12-24)
 
-A figure stepped as a crowd figure (`step_crowd_lod`) near enough for its near pose turns each cloth chain about its top
-point, at most 30 times a second:
+A figure stepped as a crowd figure (`step_crowd_lod`) runs no chains; `_chains_hang` sets each from where its top is:
 
-- **The lean:** out from the body by the air its own motion makes on that chain's side (a third at the top joint, the
-  rest shared down the chain so it curves; 0.11 rad a m/s, 0.75 rad at most), eased in and out over about a quarter
-  second. A chain the air comes onto from behind does not lean in.
-- **The clear:** at least as far as it takes the chain's line to pass outside a raised leg (the mid-thigh, the knee
+- **The hang:** straight down in the shape the garment was made in, whichever way the hips or the waist lean (a chain on
+  any other joint keeps to that joint; along a body that lies down they all do). Not in the shape the body's posture
+  gives it (`_posed_rests`): only the full step turns the spine to that posture, and hung for it from a crowd figure's
+  spine every man's coat stood out behind him, its hem 0.3 to 0.5 m from where it belongs.
+- **Over the legs:** turned out as far as it takes the chain's line to pass outside a raised leg (the mid-thigh, the knee
   with its bend, the mid-shin, the ankle; each by its capsule's radius and 3.5 cm, 2.5 cm more a layer up, scaled by how
-  far that part of the leg has come up from hanging). Without it the push shader alone shoved a robe's skirt out past
-  its rigid back drape round a back leg kicked up, folding it and showing the drape's lining through it. A hanging leg
-  is left to the shader (the skeleton's rest has the legs apart: measured against it, a standing robe was thrown out).
-  One who sits lower than on 48 cm (`KCharFigure.seat_h`) has the thighs up higher: cloth that ends on them goes up
-  with them, a long skirt falls over the knees (2026-12-24).
+  far that part of the leg has come up from hanging), as far down the chain as the leg's far side: past the knee, or off
+  the thigh's side, it falls again. Across a lap a chain takes some of its neighbours' lift; behind whoever kneels it
+  falls straight to the shins and lies along them, and on one knee it lies over the other leg's thigh from its top. Without
+  it the push shader alone shoved a robe's skirt out past its rigid back drape round a back leg kicked up, folding it and
+  showing the drape's lining through it. A hanging leg is left to the shader (the skeleton's rest has the legs apart:
+  measured against it, a standing robe was thrown out). One who sits lower than on 48 cm (`KCharFigure.seat_h`) has the
+  thighs up higher: cloth that ends on them goes up with them, a long skirt falls over the knees.
+- **On the ground** (`_chain_lies`, 2026-12-25 and 27): whoever sits there has the legs crossed under the lap, higher than
+  where the strips begin. Each strip, at the sides and behind as in front, goes up over them joint by joint and down to
+  the ground beyond, and there no further out: what is left of it is tucked in just under the ground's face
+  (`CHAIN_UNDER`), all of it one way, and a joint tucked in stays so till it is 6 cm past where that begins
+  (`CHAIN_TUCKED`). Hung straight, the strips behind went 20 to 31 cm into the ground; laid out flat, a long robe was a
+  disc two metres wide, over the neighbours' laps; folded to and fro joint by joint, with less slack, a robe turned the
+  rest of a strip over through the ground up to 70 times in ten seconds of drinking, and now and then at a breath.
+- **On its way:** a chain goes to its place, 0.07 s up and 0.12 s down (`CHAIN_RISE`, `CHAIN_FALL`), and a leg's hold on it
+  fades in and out: with how far the leg is raised, across the edge of its side, and as it comes up over the chain's top. A
+  chain's end goes ten to eighteen times as far as the leg that slips off its side, so hung at once a small move threw it.
+  In eleven clips (sitting, harvesting, planting, mending on one knee, a ladder, walking, running) an end went up to 1.08 m in
+  a frame near the camera before, 0.80 in a run; now 0.21 m, and 0.17 past the near pose. The full step's own cloth goes 0.74.
+- **The lean** (`_chains_sway`, near enough for the near pose, at most 30 times a second): out from the body by the air
+  its own motion makes on that chain's side (a third at the top joint, the rest shared down the chain so it curves; 0.11
+  rad a m/s, 0.75 rad at most), eased in and out over about a quarter second. A chain the air comes onto from behind does
+  not lean in.
 - The full step was tried for this (`_cloth_step` with `cloth` off: rigid hang, collisions, layering) and costs about
   10 ms a robe a frame in GDScript, mostly the layering and the collisions; not a crowd's.
-- Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped in full again starts
-  its chains from their rest. Nothing is written while no leg is raised and the air has settled. One who sits farther
-  off has them laid on the thighs instead, once a clip and seat (`_legs_far`): at their rest they hang through the seat.
-  On the ground the strips in front go up over the crossed legs and down to the ground beyond, joint by joint
-  (`_chain_lies`, 2026-12-25).
-- Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
+- A figure stepped in full again starts its chains from their rest. Nothing is written while the body holds still and the
+  air has settled.
 
-`chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
-at rest when stopped, when far off and with it off. Still seen: a knee lifted forward makes a small notch at the front
-hem (the shader's capsule), as before.
+**Past the near pose** (`_follow_legs`; farther than 18 m, or past a host's `near_ik_max`) the garments, trousers and boots
+as well as coats, are held to where the push shader was last told the legs are (`_leg_caps`). They were told only as a clip
+began: whoever sat down left their trousers standing in the air, and a walker's stayed in one stride. Now they are told, and
+the coat hung again, when a joint has gone 2.5 cm from where it was told (twice that past 18 m, four times past 38: two
+pixels), and once more when the body has come to rest. For an elbow gone 8 cm they are told, for a mantle's hem, and nothing
+is hung again; for a waist turned as far over legs that stand (reaping, reaching) only the coat is hung again: held to the
+waist till a leg moved, it swung round with the trunk by up to 31 degrees and dropped back at once (2026-12-27; now 10). One
+who sits has the feet brought to the floor first, once a clip and seat (`_legs_far`), and what they wear follows. At most
+`TOLD_A_ROUND` (8) figures a frame, the rest in turn; and whoever moves some twenty times a second past 18 m (`TOLD_GAP`),
+twice past 38 (`TOLD_GAP_FAR`). Whoever has to wait has its trousers and boots left to the joints meanwhile (`_slacken`), not
+drawn in to where the legs were. A figure drawn as its far mesh is told nothing and has nothing hung: that mesh has the cloth
+on the legs (`tests/perf/CROWD-STRESS.md`, "The far mesh's coats").
+
+Cost, on a 4-core cloud machine, the old code run in turn with it, twice (2026-12-27): the near pose 70 to 140 us a figure where
+it took 115 to 190 (`_leg_caps` looks its joints and radii up once an outfit: two thirds of its time); past it, told every
+step, 15 us sat on the ground, 21 standing, 48 walking and 79 running, where it took 8 to 13. The crowd's step for a hundred
+people, two in five of them walking:
+
+| ms a frame | before | now |
+|---|---|---|
+| from 4 to 90 m off | 3.2 | 3.0 |
+| the same, with far meshes past 24 m | 3.2 | 2.8 |
+| within 24 m, everyone within 18 m given the near pose | 12.9 | 10.2 |
+| within 24 m, four given it (Skyroost, Girder, Mav's Refuge) | 2.6 | 3.9 |
+
+The slowest twentieth of the first's frames began at 4.2 ms before and begins at 3.8 now: whoever is past 38 m is posed on a
+phase of their own, as the far meshes are.
+
+`chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in; at rest
+when stopped, when far off and with it off. `crowd_clothes_test.gd` (headless, 39/39): twelve people past the near pose
+standing, sitting, on one knee, harvesting, mending, pushing, asleep, walking, 25 and 45 m off, as far meshes, running in the
+near pose and stepped in full again. On lower chairs: `seat_heights_test.gd`; on the ground: `ground_sitters_test.gd`. Still
+seen: a knee lifted forward makes a small notch at the front hem (the shader's capsule), as before.

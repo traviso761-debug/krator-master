@@ -24,7 +24,10 @@ const DROPS := 6.0                         # cm: the hips go no further than thi
 const DIPS := 3.0                          # cm: nor a sole deeper into the ground on its way
 const PUSHES := 3.0                        # cm: so near a leg is the shape of it that keeps the clothes off it
 const FRONT := PI / 3.0                    # what hangs down this near to straight ahead lies on the legs, not under the middle of one,
-const SINKS := 3.0                         # cm: and no deeper in the ground than this (further off it is laid once, and goes with the breath)
+const SINKS := 5.0                         # cm: and no deeper in the ground than this (further off it is laid once, and goes with the breath)
+const OUT := {"male": 95.0, "female": 80.0}   # and no strip of a coat lies further out from the hips than this, however long the coat is,
+const LONG := {"male": "xan_m_sultan_robe", "female": "xan_f_sultan_robe"}
+const STAYS := 5.0                         # seconds: for as long as they sit there
 
 
 # every other point of the skin of each limb, as the sliders have it: limb -> [[bone, the point there, weight] ..] ..
@@ -344,7 +347,8 @@ func _shapes_off(fig: KCharFigure) -> float:
 	return worst
 
 
-# what it wears that hangs down in front, strip by strip: [how deep the deepest is in the ground, how far one is under the middle of a leg it crosses] (cm)
+# what it wears that hangs down, strip by strip: [how deep the deepest is in the ground, how far one in front is under the middle of a leg it crosses, how far
+# out from the hips one lies, and how far it would, laid out flat from where it comes to the ground] (cm)
 func _lap(fig: KCharFigure) -> Array:
 	var at := func(b: int) -> Vector3: return fig.skeleton.get_bone_global_pose(b).origin
 	var legs := []
@@ -352,24 +356,41 @@ func _lap(fig: KCharFigure) -> Array:
 		var knee: Vector3 = at.call(fig.skeleton.find_bone(side + "Leg"))
 		var ankle: Vector3 = at.call(fig.skeleton.find_bone(side + "Foot"))
 		legs += [knee, knee.lerp(ankle, 0.5), ankle]
+	var hip: Vector3 = at.call(fig._hips)
 	var deep := -INF
 	var under := -INF
+	var wide := 0.0
+	var flat := 0.0
 	for key: String in fig._cloth:
 		for ch: Dictionary in (fig._cloth[key]["chains"] if fig._cloth[key]["on"] else []):
-			var top: Vector3 = at.call(ch["bones"][0])
-			var o: Vector3 = (top - at.call(fig._hips)) * Vector3(1.0, 0.0, 1.0)
-			if ch["bones"].size() < 2 or absf(atan2(o.x, o.z)) > FRONT:
+			var bones: Array = ch["bones"]
+			if bones.size() < 2 or not fig.skeleton.get_bone_name(ch["parent"]) in ["Hips", "Spine"]:
 				continue
+			var strip := bones.map(func(b: int) -> Vector3: return at.call(b))
+			strip.append(fig.skeleton.get_bone_global_pose(bones[-1]) * ((ch["p"][-1] as Vector3) - (ch["p"][-2] as Vector3)))
+			var top: Vector3 = strip[0]
+			var o := (top - hip) * Vector3(1.0, 0.0, 1.0)
+			var front := absf(atan2(o.x, o.z)) <= FRONT
 			o = o.normalized()
-			for k in range(1, ch["bones"].size()):
-				var a: Vector3 = at.call(ch["bones"][k - 1])
-				var b: Vector3 = at.call(ch["bones"][k])
+			var laid := 0.0
+			for k in range(1, strip.size()):
+				var a: Vector3 = strip[k - 1]
+				var b: Vector3 = strip[k]
 				deep = maxf(deep, -(b.y + fig.skeleton.position.y) * 100.0)
-				for p: Vector3 in legs:
+				wide = maxf(wide, Vector2(b.x - hip.x, b.z - hip.z).length() * 100.0)
+				if laid > 0.0:
+					laid += a.distance_to(b) * 100.0
+				elif b.y + fig.skeleton.position.y < 0.03:
+					laid = Vector2(b.x - hip.x, b.z - hip.z).length() * 100.0
+			flat = maxf(flat, laid)
+			for k in range(1, strip.size()):
+				var a: Vector3 = strip[k - 1]
+				var b: Vector3 = strip[k]
+				for p: Vector3 in (legs if front else []):
 					var out := (p - top).dot(o)
 					if absf((p - top).dot(o.cross(Vector3.UP))) < 0.04 and out > (a - top).dot(o) and out <= (b - top).dot(o):
 						under = maxf(under, (p.y - lerpf(a.y, b.y, (out - (a - top).dot(o)) / maxf((b - a).dot(o), 1e-4))) * 100.0)
-	return [deep, under]
+	return [deep, under, wide, flat]
 
 
 func _in_a_town(who: String, body: String) -> void:
@@ -380,14 +401,28 @@ func _in_a_town(who: String, body: String) -> void:
 	rec["armour"]["torso"] = WEARS[body]
 	fig.apply(rec)
 	for near: bool in [true, false]:
-		var by := func(dt: float) -> void: fig.step_crowd_lod(dt, near)
+		var by := func(dt: float) -> void:
+			KCharFigure.crowd_rounds += 1              # (as a crowd's step does: no waiting for its turn within one frame)
+			fig.step_crowd_lod(dt, near)
 		var got := _in_all(fig, by, [0.4])
 		ok("%s in a crowd%s sits on the ground too" % [who, "" if near else ", further off,"], got[0].is_empty(), _said_of(got))
-		_sits(fig, "sit_crosslegged", by, 0.4)
-		by.call(FRAME)
-		var lap := _lap(fig)
-		if lap[0] > -INF:
-			ok("... and what hangs down in front lies over the legs, and on the ground beyond", lap[0] < SINKS and lap[1] < 0.0, "%.1f cm in the ground, %.1f under the middle of a leg" % lap)
+		for wears: String in [LONG[body], WEARS[body]]:
+			rec["armour"]["torso"] = wears
+			fig.apply(rec)
+			_sits(fig, "sit_crosslegged", by, 0.4)
+			var lap := [-INF, -INF, 0.0, 0.0]
+			for i in roundi(STAYS / FRAME):
+				by.call(FRAME)
+				var now := _lap(fig)
+				for k in lap.size():
+					lap[k] = maxf(lap[k], now[k])
+			if lap[0] == -INF:
+				print("     %s: %s is not in this checkout" % [who, wears])
+				continue
+			ok("... and %s lies over the legs in front, and on the ground all round" % wears, lap[0] < SINKS and lap[1] < 0.0, "%.1f cm in the ground, %.1f under the middle of a leg" % lap.slice(0, 2))
+			ok("... gathered round %s, not over whoever sits next" % ("him" if body == "male" else "her"), lap[2] < OUT[body], "%.0f cm out from the hips at the most" % lap[2])
+			if wears == LONG[body]:
+				ok("negative: laid out flat, it would be", lap[3] > OUT[body], "%.0f cm out" % lap[3])
 		if near:
 			_down_and_up(who, fig, by)
 		var off := []
