@@ -82,7 +82,7 @@ func _populate_named_citizens_and_households() -> void:
 			"people": "beast_riders",
 			"tier": "girder_ruin_rigger",
 			"body": "mpfb_male" if li % 2 == 0 else "mpfb_female",
-			"pos": Vector3(float(lf["x"]) + float(lf["ox"]) * 4.8, float(lf["y0"]), float(lf["z"]) + float(lf["oz"]) * 4.8 + 2.5),
+			"pos": Vector3(float(lf["x"]) + float(lf["ox"]) * 5.5 - float(lf["oz"]) * 1.9, float(lf["y0"]), float(lf["z"]) + float(lf["oz"]) * 5.5 + float(lf["ox"]) * 1.9),          # (on the stage, beside the way to the cage)
 			"yaw": float(lf["a"]),
 			"lines": ["Board the roofed capstan cage and press [E]—our counterweighted cliff rails haul riders and freight smoothly up to the +250 m and +305 m rims!"],
 		})
