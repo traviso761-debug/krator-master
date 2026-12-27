@@ -104,6 +104,7 @@ const STAGE_NAMES := ["seedling", "sapling", "juvenile", "mature", "veteran"]
 const VARIANTS := 3
 const KImpostor := preload("res://krator/kimpostor.gd")
 const KratorCook := preload("res://krator/cook.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
 const FRUIT_HERO_R := 25.0
 const FRUIT_MID_R := 95.0
 ## THE FAR TIER (the owner, 2026-12-17, from CosmoTreeGen's impostors): a mid tree past IMP_R draws as an octahedral
@@ -119,7 +120,10 @@ const IMP_TILE := 48
 ## while its pictures were still LFS pointers (a fresh checkout) came out white and was kept for good: a card's file is now named by the
 ## pictures it was painted from, and one with a picture missing is not kept. IMP_VER_TREE is in the name too: raise it when the bake changes.
 ## --old-crown-light draws (and bakes) the cards as they were: IMP_LEAF_K, IMP_VER
-const IMP_VER_TREE := 3
+## 4 (2026-12-27): painted so far under its colours that nothing is cut off (a pink cherry's red ran past one: its card was a paler pink than the tree),
+## the shader told by how much (gain), and what colour its leaves are on the whole (leaf_c), which it had guessed from the picture less a brown bark (a
+## jade bamboo's culms are as light as its leaves)
+const IMP_VER_TREE := 6
 const IMP_COPY := ["light_gradient", "random_gradient", "random_scale_power", "leaf_roughness", "leaf_specular", "trunk_specular",
 	"distance_from_center_factor", "distance_from_center_factor_offset", "distance_from_center_factor_scale", "directional_shadows_power",
 	"edge_scattering_power", "edge_scattering_minimum_power", "distance_from_center_power", "back_scattering_minimum_power",
@@ -128,6 +132,30 @@ const IMP_LEAF_K := Color(0.5, 0.6, 0.55)
 const IMP_VER := 2
 static var _mats := {}
 static var _nacre_mat: Material = null
+static var _old_tiers := -1
+
+
+## --old-tree-tiers: every tree of a kind the same one, another from 90 m on (and its shadow that other's), and Oidong's own trees in their near mesh
+## to the horizon and without a shadow: as all of it was until 2026-12-27 (variant_of; XaOH.give_tiers)
+static func old_tiers() -> bool:
+	if _old_tiers < 0:
+		_old_tiers = 1 if OS.get_cmdline_user_args().has("--old-tree-tiers") else 0
+	return _old_tiers == 1
+
+
+## which of its species' variants a prototype is, by its key "<set>|<species>|<number>|<tier>". A TREE STAYS ITSELF, AND A WOOD IS NOT ONE TREE
+## (2026-12-27): its middle prototype (tier 1), which also casts the near one's shadow, is the same variant as the near one (tier 2), and the prototypes
+## of a species go through its variants by their number. Until then it was hash(key) % 3, and Godot's string hash times 33 a letter: three goes into 33, so
+## only the last letter counted. All four prototypes of a species were the same variant, and the middle one always another than the near one: every
+## ginkgo was the same ginkgo, and at 90 m it turned into a different one
+static func variant_of(pk: String, n: int, old := false) -> int:
+	if old or old_tiers():
+		return absi(hash(pk)) % n
+	var f := pk.split("|")
+	var tier := f.size() > 1 and f[f.size() - 1].length() == 1
+	var number := f[0].to_int() + (f[f.size() - 2].to_int() if f.size() > 3 else 0)
+	var of := f[1] if f.size() > 2 else (f[0] if tier else pk)
+	return (absi(hash(of)) / 7 + number) % n
 
 
 static func _ns_norm(ns: String) -> String:
@@ -312,6 +340,7 @@ static func plan(protos: Dictionary, by_species: Dictionary, keys: PackedStringA
 static func bake(job: Array, seed: int) -> Dictionary:
 	var out := {}
 	var scaled := {}
+	var cards: Array = []
 	for j_v: Variant in job:
 		var j: Array = j_v
 		var raw_k := str(j[0])
@@ -324,7 +353,7 @@ static func bake(job: Array, seed: int) -> Dictionary:
 			continue
 		var pk := str(j[1])
 		# the variant by the prototype's key (stable whatever order the job lists them in)
-		var vi := absi(hash(pk)) % vs.size()
+		var vi := variant_of(pk, vs.size())
 		var v: Dictionary = vs[vi]
 		var meshes: Array = v["meshes"]
 		var lod := mini(int(j[2]), meshes.size() - 1)
@@ -362,16 +391,19 @@ static func bake(job: Array, seed: int) -> Dictionary:
 				f_mid = scaled[fmk]
 				f_tris = [int(fts[0]), int(fts[1])]
 		var imp := {}
-		if int(j[2]) >= 1 and OS.get_environment("KRATOR_LPLANT_IMPOSTORS") != "0":
+		# (only for the prototype adopt() hangs it on: the middle one, and of a species in stages the grown one, all that stands past 90 m)
+		if pk.ends_with("|1") and not raw_k.contains("@") and OS.get_environment("KRATOR_LPLANT_IMPOSTORS") != "0":
 			var ik := "%s|%d%s" % [pname, int(v["seed"]), "|f" if f_on else ""]
 			if not scaled.has(ik):
-				scaled[ik] = _bake_impostor(raw_k, seed, vi, v, f_on)
-			imp = scaled[ik]
+				scaled[ik] = {}
+				cards.append([scaled[ik], raw_k, vi, v, f_on])
+			imp = scaled[ik]          # (filled below)
 		var tr: Variant = v["tris"]
 		out[pk] = {"mesh": scaled[sk], "key": sp_key, "pname": pname, "seed": int(v["seed"]), "lod": lod, "s": s, "centre": v["centre"],
 			"radius": float(v["radius"]), "tris": int((tr as Array)[lod]) if tr is Array else int(tr), "kit_tris": int(j[4]), "imp": imp,
 			"extra_meshes": extra_meshes,
 			"fruit_on": f_on, "fruit_hero": f_hero, "fruit_mid": f_mid, "fruit_tris": f_tris, "fruit_count": int(v.get("fruit_count", 0)) if f_on else 0}
+	_bake_cards(cards, seed)
 	return out
 
 
@@ -640,51 +672,150 @@ static func swap_protos(protos: Dictionary, by_species: Dictionary, keys: Packed
 	return st
 
 
-## one variant's impostor: {albedo_image, normal_depth_image, base material, bound_center, bound_radius, grid_n, tile_px},
-## read from the disk cache or baked from its coarsest LOD split into wood and leaves (the baker reads one image a part
-## through the part's own UVs, and multiplies vertex colours in: KLPLANT's colours are flags, so both parts are white)
-static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_fruit: bool = false) -> Dictionary:
-	var has_ns := str(_split_ns_key(key)[0]) != ""
-	var pname := key if has_ns else ("xa." + key)
-	var pr := KLPlantLib.far_preset(pname)
-	var dk := KLPlantLib._disk_key(pname, pr, seed, 3)
-	var f_suf := "_f1" if (with_fruit and int(v.get("fruit_count", 0)) > 0) else ""
+## how many cards are painted at once at the most (and never on the last two processors)
+const PAINTERS := 6
+
+
+## the variants' far cards, cards: [[the dictionary to fill, the species' key, the variant's number, the variant, with its fruit], ...]. Each gets
+## {albedo_image, normal_depth_image, base material, bound_center, bound_radius, grid_n, tile_px}, read from the disk cache or painted from the variant's
+## coarsest LOD split into wood and leaves (the baker reads one image a part through the part's own UVs, and multiplies vertex colours in: KLPLANT's
+## colours are flags, so both parts are white). SEVERAL AT ONCE (2026-12-27): one takes a second or two of a processor, and since a wood is not one tree
+## (variant_of) a first start has well over a hundred. Reading, the parts and keeping, which share tables with all else, stay on the thread that asks
+static func _bake_cards(cards: Array, seed: int) -> void:
 	var trees := not KLPlantLib.old_light()
-	var cp := "%s%s_v%d_imp%d_%d_c%d%s" % [KLPlantLib.DISK_DIR, dk, vi, IMP_GRID, IMP_TILE, IMP_VER, f_suf] if dk != "" else ""
-	if trees and cp != "":
-		var from := _painted_from(pr)
-		cp = "" if from == "" else "%s%s_v%d_card%d_%d_c%d_%s%s" % [KLPlantLib.DISK_DIR, dk, vi, IMP_GRID, IMP_TILE, IMP_VER_TREE, from, f_suf]
-	if cp != "" and FileAccess.file_exists(cp + ".json"):
-		var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(cp + ".json"))
-		var ai := Image.load_from_file(ProjectSettings.globalize_path(cp + ".alb.png"))
-		var ni := Image.load_from_file(ProjectSettings.globalize_path(cp + ".nd.png"))
-		if meta is Dictionary and ai != null and ni != null:
-			var m: Dictionary = meta
-			var bc: Array = m["c"]
-			var out := KImpostor._assemble_impostor_resources(ai, ni, IMP_GRID, IMP_TILE, Vector3(bc[0], bc[1], bc[2]), float(m["r"]), int(m["occ"]), trees)
-			out["cached"] = true
-			return out
-	var meshes: Array = v["meshes"]
-	var mesh: Mesh = meshes[mini(IMP_LOD, meshes.size() - 1)]
-	var fms: Array = v.get("fruit_meshes", [])
-	var fm_imp: Mesh = (fms[1] as Mesh) if (with_fruit and fms.size() >= 2) else null
-	var parts := _impostor_parts(mesh, pr, fm_imp, trees)
-	if parts.is_empty():
-		return {}
-	var out := KImpostor.bake_octahedral(parts, IMP_GRID, IMP_TILE, trees)
-	if cp != "" and not out.is_empty():
-		var ai: Image = (out["albedo_image"] as Image).duplicate()
-		var ni: Image = (out["normal_depth_image"] as Image).duplicate()
-		ai.clear_mipmaps()
-		ni.clear_mipmaps()
-		DirAccess.make_dir_recursive_absolute(KLPlantLib.DISK_DIR)
-		ai.save_png(cp + ".alb.png")
-		ni.save_png(cp + ".nd.png")
-		var c: Vector3 = out["bound_center"]
-		var f := FileAccess.open(cp + ".json", FileAccess.WRITE)
-		if f != null:
-			f.store_string(JSON.stringify({"c": [c.x, c.y, c.z], "r": out["bound_radius"], "occ": out["occupied_views"]}))
+	var todo: Array = []
+	for c: Array in cards:
+		var key := str(c[1])
+		var v: Dictionary = c[3]
+		var pname := key if str(_split_ns_key(key)[0]) != "" else ("xa." + key)
+		var pr := KLPlantLib.far_preset(pname)
+		var dk := KLPlantLib._disk_key(pname, pr, seed, 3)
+		var f_suf := "_f1" if (bool(c[4]) and int(v.get("fruit_count", 0)) > 0) else ""
+		var cp := "%s%s_v%d_imp%d_%d_c%d%s" % [KLPlantLib.DISK_DIR, dk, int(c[2]), IMP_GRID, IMP_TILE, IMP_VER, f_suf] if dk != "" else ""
+		if trees and cp != "":
+			var from := _painted_from(pr)
+			cp = "" if from == "" else "%s%s_v%d_card%d_%d_c%d_%s%s" % [KLPlantLib.DISK_DIR, dk, int(c[2]), IMP_GRID, IMP_TILE, IMP_VER_TREE, from, f_suf]
+		if _card_read(cp, trees, c[0]):
+			continue
+		var meshes: Array = v["meshes"]
+		var fms: Array = v.get("fruit_meshes", [])
+		var parts := _impostor_parts(meshes[mini(IMP_LOD, meshes.size() - 1)], pr, (fms[1] as Mesh) if (bool(c[4]) and fms.size() >= 2) else null, trees)
+		if not parts.is_empty():
+			todo.append([c[0], cp, parts])
+	var next := [0]
+	var mx := Mutex.new()
+	var paint := func() -> void:
+		while true:
+			mx.lock()
+			var i := int(next[0])
+			next[0] = i + 1
+			mx.unlock()
+			if i >= todo.size() or KWorkers.cancelled():      # (cancelled: the game is closing; what is left has no card and is not kept)
+				return
+			(todo[i][0] as Dictionary).merge(KImpostor.bake_octahedral(todo[i][2], IMP_GRID, IMP_TILE, trees))
+	var others: Array[Thread] = []
+	for i in clampi(mini(OS.get_processor_count() - 3, todo.size() - 1), 0, PAINTERS - 1):
+		var th := Thread.new()
+		if th.start(paint) == OK:
+			others.append(th)
+	paint.call()
+	for th: Thread in others:
+		th.wait_to_finish()
+	for t: Array in todo:
+		_card_keep(t[0], t[1], (t[2] as Array)[0], trees)
+
+
+## one variant's card (the tests)
+static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_fruit: bool = false) -> Dictionary:
+	var out := {}
+	_bake_cards([[out, key, vi, v, with_fruit]], seed)
 	return out
+
+
+## a card from the disk cache into `out`; false: not there
+static func _card_read(cp: String, trees: bool, out: Dictionary) -> bool:
+	if cp == "" or not FileAccess.file_exists(cp + ".json"):
+		return false
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(cp + ".json"))
+	var ai := Image.load_from_file(ProjectSettings.globalize_path(cp + ".alb.png"))
+	var ni := Image.load_from_file(ProjectSettings.globalize_path(cp + ".nd.png"))
+	if not (meta is Dictionary) or ai == null or ni == null:
+		return false
+	var m: Dictionary = meta
+	var bc: Array = m["c"]
+	out.merge(KImpostor._assemble_impostor_resources(ai, ni, IMP_GRID, IMP_TILE, Vector3(bc[0], bc[1], bc[2]), float(m["r"]), int(m["occ"]), trees))
+	if trees:
+		_paint_told(out, float(m["k"]), Vector3(m["l"][0], m["l"][1], m["l"][2]))
+	out["cached"] = true
+	return true
+
+
+## a card just painted: its shader told what the picture does not say (told: the first of its parts), and into the disk cache
+static func _card_keep(out: Dictionary, cp: String, told: Dictionary, trees: bool) -> void:
+	if out.is_empty():
+		return
+	var gain := float(told.get("gain", 1.0))
+	var leaf_c: Vector3 = told.get("leaf_c", Vector3.ONE * 0.2)
+	if trees:
+		_paint_told(out, gain, leaf_c)
+	if cp == "":
+		return
+	var ai: Image = (out["albedo_image"] as Image).duplicate()
+	var ni: Image = (out["normal_depth_image"] as Image).duplicate()
+	ai.clear_mipmaps()
+	ni.clear_mipmaps()
+	DirAccess.make_dir_recursive_absolute(KLPlantLib.DISK_DIR)
+	ai.save_png(cp + ".alb.png")
+	ni.save_png(cp + ".nd.png")
+	var c: Vector3 = out["bound_center"]
+	var f := FileAccess.open(cp + ".json", FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"c": [c.x, c.y, c.z], "r": out["bound_radius"], "occ": out["occupied_views"], "k": gain, "l": [leaf_c.x, leaf_c.y, leaf_c.z]}))
+
+
+static func _paint_told(imp: Dictionary, gain: float, leaf_c: Vector3) -> void:
+	(imp["material"] as ShaderMaterial).set_shader_parameter("gain", gain)
+	(imp["material"] as ShaderMaterial).set_shader_parameter("leaf_c", leaf_c)
+
+
+## the colour of a crown's leaves on the whole (linear, in their tint), by which the shaders hold them to the land's (lib/land_green). As the near tree
+## reads it (realistic_tree.gdshader): the picture at four texels a cell, of the texels that are drawn there (cover over cut), at ten points of each of
+## the tree's leaves (uv: three to a triangle)
+static func _leaves_mean(tex: Texture2D, cells: float, uv: PackedVector2Array, tint: Color, cut: float) -> Vector3:
+	var t := tint.srgb_to_linear()
+	var img := tex.get_image() if tex != null else null
+	if img == null or img.is_empty() or uv.is_empty():
+		return Vector3(t.r, t.g, t.b) * 0.2
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	if not img.has_mipmaps():
+		img.generate_mipmaps()
+	var lod := clampi(roundi(log(float(mini(img.get_width(), img.get_height())) / maxf(1.0, cells)) / log(2.0)) - 2, 0, img.get_mipmap_count())
+	var w := maxi(1, img.get_width() >> lod)
+	var h := maxi(1, img.get_height() >> lod)
+	var d := img.get_data().slice(img.get_mipmap_offset(lod), img.get_mipmap_offset(lod) + w * h * 4)
+	var lin := PackedFloat32Array()
+	lin.resize(256)
+	for i in 256:
+		lin[i] = Color(i / 255.0, 0.0, 0.0).srgb_to_linear().r
+	var shown := Vector4.ZERO
+	var any := Vector4.ZERO
+	for i in uv.size() / 3:
+		var o := uv[i * 3]
+		var e1 := (uv[i * 3 + 1] - o) * 0.25
+		var e2 := (uv[i * 3 + 2] - o) * 0.25
+		for a in 4:
+			for b in 4 - a:
+				var q := o + e1 * (a + 0.33) + e2 * (b + 0.33)
+				var at := (clampi(int(q.y * h), 0, h - 1) * w + clampi(int(q.x * w), 0, w - 1)) * 4
+				var c := Vector4(lin[d[at]], lin[d[at + 1]], lin[d[at + 2]], 1.0)
+				any += c
+				if d[at + 3] >= cut * 255.0:
+					shown += c
+	var m := shown if shown.w > 0.0 else any
+	return Vector3(m.x * t.r, m.y * t.g, m.z * t.b) / m.w
 
 
 ## what a preset's card is painted from: eight letters of its two pictures' own content ("" while one is missing or still an LFS pointer)
@@ -767,12 +898,22 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null,
 		var plt: Color = pr.get("tint", Color.WHITE)
 		bt = _tint_painted(psh.get("trunk_tint", Vector3(pbt.r, pbt.g, pbt.b)))
 		lt = _tint_painted(psh.get("leaf_tint", Vector3(plt.r, plt.g, plt.b)))
+	var leaf_tex := KLPlantLib._leaf_tex(str(pr.get("leaf", "card.orchard.small")))
+	var leaf_cells := 1.0 if uv_mode == 1 else (2.0 if uv_mode == 2 else cells)
+	var leaf_c := Vector3.ZERO
+	var gain := 1.0
+	if trees:
+		leaf_c = _leaves_mean(leaf_tex, leaf_cells, lu, lt, KImpostor.cut_at(float(psh.get("leaf_alpha_scissors_threshold", 0.4)), KLPlantLib.preset_cut_far(pr), 0.0))
+		var ll := lt.srgb_to_linear()
+		var bl := bt.srgb_to_linear()
+		gain = maxf(1.0, maxf(maxf(maxf(ll.r, ll.g), ll.b), maxf(maxf(bl.r, bl.g), bl.b)))
+		lt = Color(ll.r / gain, ll.g / gain, ll.b / gain).linear_to_srgb()
+		bt = Color(bl.r / gain, bl.g / gain, bl.b / gain).linear_to_srgb()
 	else:
 		bt = psh.get("trunk_tint", pr.get("bark_tint", Color.WHITE))
 		lt = (psh.get("leaf_tint", pr.get("tint", Color.WHITE)) as Color) * IMP_LEAF_K
 	for part: Array in [[wv, wn, wu, KLPlantLib._leaf_tex(bark, float(pr.get("bark_con", 1.0)), float(pr.get("bark_sat", 1.0))), bt, 0.0, 0.0, 1.0],
-			[lv, ln, lu, KLPlantLib._leaf_tex(str(pr.get("leaf", "card.orchard.small"))), lt, float(psh.get("leaf_alpha_scissors_threshold", 0.4)) if trees else 0.4,
-				1.0, 1.0 if uv_mode == 1 else (2.0 if uv_mode == 2 else cells)]]:
+			[lv, ln, lu, leaf_tex, lt, float(psh.get("leaf_alpha_scissors_threshold", 0.4)) if trees else 0.4, 1.0, leaf_cells]]:
 		if (part[0] as PackedVector3Array).is_empty():
 			continue
 		var a := []
@@ -791,7 +932,7 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null,
 		var fsrgb := PackedColorArray()
 		fsrgb.resize(fcol.size())
 		for ci in fcol.size():
-			fsrgb[ci] = fcol[ci].linear_to_srgb()
+			fsrgb[ci] = Color(fcol[ci].r / gain, fcol[ci].g / gain, fcol[ci].b / gain).linear_to_srgb()
 		var fa := []
 		fa.resize(Mesh.ARRAY_MAX)
 		fa[Mesh.ARRAY_VERTEX] = farr[Mesh.ARRAY_VERTEX]
@@ -803,6 +944,9 @@ static func _impostor_parts(mesh: Mesh, pr: Dictionary, fruit_mesh: Mesh = null,
 		fam.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fa)
 		out.append({"mesh": fam, "image": null, "tint": Color.WHITE, "alpha_cut": 0.0,
 			"dome_center": Vector3.ZERO, "dome_k": 0.0})
+	if not out.is_empty():
+		out[0]["gain"] = gain
+		out[0]["leaf_c"] = leaf_c
 	return out
 
 

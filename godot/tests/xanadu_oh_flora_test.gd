@@ -11,6 +11,8 @@ extends SceneTree
 ##   - over the treeline the woody species give way but for the cold-hearth spindle (negative: under it the larch stands)
 ##   - no own tree or floor plant on ground steeper than MAX_SLOPE (negative: on gentle ground they grow)
 ##   - the drawn lattice at the Mirror and Oidong's valley holds their trees and floor (negative: one 8 km out holds none)
+##   - a tree of theirs is a middle shape from 90 m on and a card past 320 m, and casts a shadow by the eye (negative: all in the near mesh, as they were
+##     until 2026-12-27, are many times the triangles; with --old-tree-tiers the same checks ask for that)
 
 const KRand := preload("res://tests/rand/krand.gd")
 const XaOH := preload("res://xanadu/xa_oh.gd")
@@ -45,6 +47,19 @@ func _process(_dt: float) -> bool:
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
+
+
+var _tri_of := {}
+func _tris(protos: Dictionary, pk: String) -> int:
+	if not _tri_of.has(pk):
+		var t := 0
+		for pt: Dictionary in ((protos.get(pk, {}) as Dictionary).get("parts", []) as Array):
+			var m := pt["mesh"] as Mesh
+			for s in m.get_surface_count():
+				var a := m.surface_get_arrays(s)
+				t += ((a[Mesh.ARRAY_INDEX] as PackedInt32Array).size() if a[Mesh.ARRAY_INDEX] != null else (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+		_tri_of[pk] = t
+	return int(_tri_of[pk])
 
 
 ## picks at n points round a sphere-frame point (radius r): [all, own trees, own floor], tallying the own species
@@ -216,6 +231,39 @@ func _audit(fl: Node) -> void:
 		if n_tr == 0 or n_fl == 0:
 			drawn_miss.append(key)
 	ok("the drawn lattice at the Mirror and Oidong's valley holds their trees and floor", drawn_miss.is_empty(), ", ".join(drawn_miss))
+	# 7. near, middle and far: what each tile of the lattice at Oidong's valley draws
+	var old_t := OS.get_cmdline_user_args().has("--old-tree-tiers")
+	var cv := _st("oidong/valley")
+	var pv: Vector2 = region.call("sphere_to_scene", cv.x, cv.y)
+	var tiles: Dictionary = (fl.call("_compute", pv) as Dictionary)["tiles"]
+	var by_far := {"near": [0, 0], "middle": [0, 0], "far": [0, 0]}      # [trees, triangles] to 90 m, to 320 m, past it
+	var in_near := 0
+	var casts := 0
+	var shapes := {}
+	for tkey: String in tiles:
+		if not XaOH.OhFlora.WOODY_SPECIES.has(tkey.get_slice("|", 1).trim_prefix("oh:")):
+			continue
+		var draw := str((tiles[tkey] as Array)[0])
+		var buf: PackedFloat32Array = (tiles[tkey] as Array)[1]
+		var t := _tris(protos, draw)
+		var hk := draw.left(draw.rfind("|")) + ("|h" if old_t else "|2")
+		casts += buf.size() / 12 if tkey.contains("@s") else 0
+		if draw.contains("|s3|") and not (protos[hk]["parts"] as Array).is_empty():
+			shapes[draw.get_slice("|", 1)] = (shapes.get(draw.get_slice("|", 1), {}) as Dictionary).merged({((protos[hk]["parts"] as Array)[0]["mesh"] as Mesh).get_aabb(): true})
+		for k in int(buf.size() / 12):
+			var d := Vector2(buf[k * 12 + 3], buf[k * 12 + 11]).distance_to(pv)
+			var e: Array = by_far["near" if d <= 90.0 else ("middle" if d <= 320.0 else "far")]
+			e[0] += 1
+			e[1] += t
+			in_near += _tris(protos, hk)
+	var all_t := int(by_far["near"][1]) + int(by_far["middle"][1]) + int(by_far["far"][1])
+	print("  their trees at Oidong's valley, [how many, triangles]: %s; all of them in the near mesh: %d" % [str(by_far), in_near])
+	ok("past 320 m their trees are cards", (int(by_far["far"][1]) <= 2 * int(by_far["far"][0])) != old_t and int(by_far["far"][0]) > 100, str(by_far["far"]))
+	ok("  from 90 m on a middle shape", int(by_far["middle"][0]) > 10 and (int(by_far["middle"][1]) / maxi(1, int(by_far["middle"][0])) < 6000) != old_t, str(by_far["middle"]))
+	ok("  negative: all in the near mesh, as they stood, they are over ten times the triangles", (in_near > 10 * all_t) != old_t, "%.1f M for %.2f M" % [in_near / 1e6, all_t / 1e6])
+	ok("  and by the eye they cast shadows", (casts > 0) != old_t, "%d trees" % casts)
+	var few := shapes.keys().filter(func(sp: String) -> bool: return (shapes[sp] as Dictionary).size() < XaOH.TREES_A_STAGE)
+	ok("  each kind of them is %d different trees" % XaOH.TREES_A_STAGE, not shapes.is_empty() and (few.is_empty() != old_t), str(shapes.keys().map(func(sp: String) -> String: return "%s %d" % [sp, (shapes[sp] as Dictionary).size()])))
 	var po: Vector2 = region.call("sphere_to_scene", outp.x, outp.y)
 	var Ro: Dictionary = fl.call("_compute_staged_lattice", po)
 	ok("  negative: a lattice 8 km out holds none", (Ro.get("oh", {}) as Dictionary).is_empty(), str(Ro.get("oh", {})).left(120))

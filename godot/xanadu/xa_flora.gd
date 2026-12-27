@@ -475,6 +475,8 @@ func _adopt_lib() -> void:
 					rs.set_meta("d", {"protos": P, "by_species": B, "stats": st, "deps": deps, "sig": lib_signature(P, B)})
 					KBC.save_entry("xa_oh_protos", ck_oh, rs)
 			# the KLPLANT swap after the cache, on a hit or a build (the cache holds the library before it)
+			if not Swap.old_tiers():
+				XaOH.give_tiers(P, B)
 			var oh_lp_st := {}
 			var oh_lp_ms := 0
 			var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()

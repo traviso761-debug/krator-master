@@ -13,6 +13,8 @@ const PX := 192
 const PX_RAD := 965.0           # pixels a radian: 900 rows at 50 degrees
 ## the sun: [its bearing from the eye's way (0: behind the eye, 180: behind the tree), its height, its strength]
 const SUNS := [[20.0, 14.0, 2.16], [35.0, 45.0, 2.16], [90.0, 14.0, 2.16], [-80.0, 40.0, 2.16], [180.0, 12.0, 2.16], [150.0, 45.0, 2.16], [0.0, 90.0, 0.0]]
+## Oidong's and the High Rift's own (xanadu/xa_oh.gd, WOODY_SPECIES), cards past 320 m since 2026-12-27
+const OI := ["oi.shangri_cherry", "oi.rift_larch", "oi.temple_cedar", "oi.jade_bamboo"]
 const NAMES := ["low, behind the eye", "high, behind the eye", "low, from the side", "high, from the side", "low, behind the tree", "high, behind the tree", "shade"]
 ## how far the card's mean may be from the tree's: a species' over all lights, and in any one of them (as a factor)
 const NEAR_ALL := 1.18
@@ -75,7 +77,7 @@ func _go() -> void:
 	_vp.add_child(_cam)
 	var only := _arg("--only").split(",", false)
 	var out := _arg("--out")
-	var keys: Array = only if not only.is_empty() else Array(XA.keys()).filter(func(k: String) -> bool: return not XA.keeps_kit(k))
+	var keys: Array = only if not only.is_empty() else Array(XA.keys()).filter(func(k: String) -> bool: return not XA.keeps_kit(k)) + OI
 	var say := OS.get_cmdline_user_args().has("--print")
 	var green := _arg("--green").split_floats(",", false)
 	if green.size() == 4:
@@ -89,7 +91,7 @@ func _go() -> void:
 func _species(key: String, out: String, say: bool) -> void:
 	var sp: Dictionary = XA.SPECIES.get(key, {})
 	var h: Array = sp.get("H", [12.0, 12.0])
-	var H := (float(h[0]) + float(h[1])) * 0.5
+	var H := 0.0 if key.contains(".") else (float(h[0]) + float(h[1])) * 0.5      # (0: as tall as it is grown)
 	var pk := "look|%s|1" % key
 	var protos := {pk: {"H": H, "parts": [{}]}}
 	var st: Dictionary = SW.adopt(protos, SW.bake([[key, pk, 2, H, 0]], 7))
@@ -97,6 +99,7 @@ func _species(key: String, out: String, say: bool) -> void:
 	if fk == "":
 		ok("%s has a far card" % key, false)
 		return
+	H = float(protos[pk]["H"])
 	var tree := _stand((protos[pk]["parts"] as Array)[0])
 	var card := _stand((protos[fk]["parts"] as Array)[0])
 	for kv: String in _arg("--card").split(",", false):

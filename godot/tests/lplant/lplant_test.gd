@@ -24,6 +24,11 @@ var passes := 0
 var ran := false
 
 
+## by the old rule every prototype of these keys was the same variant
+func one_shape(keys: Array, swap: Script) -> bool:
+	return keys.all(func(k: String) -> bool: return swap.call("variant_of", k, 3, true) == swap.call("variant_of", keys[0], 3, true))
+
+
 func ok(name: String, good: bool, detail: String = "") -> void:
 	if good:
 		passes += 1
@@ -427,6 +432,32 @@ func _process(_dt: float) -> bool:
 	ok("  negative: the dawn redwood keeps the kit's mesh", ((protos["xa|dawnredwood|2"]["parts"] as Array)[0] as Dictionary)["mesh"] == kmesh)
 	var sw2: Dictionary = Swap.call("swap_protos", protos, bys, PackedStringArray(["ginkgo"]), 7)
 	ok("  a second swap changes nothing (%d protos)" % sw2["protos"], int(sw2["protos"]) == 0 and (protos["xa|ginkgo|2"]["parts"] as Array)[0] == hp)
+	# A TREE STAYS ITSELF, AND A WOOD IS NOT ONE TREE (2026-12-27): its middle prototype, which also casts its shadow, is the same variant of its species as
+	# the near one, and a species' prototypes go through its variants
+	var its_p := {}
+	var its_h: Array = []
+	var its_m: Array = []
+	for i in 9:
+		for t: String in ["2", "1"]:
+			its_p["0|1|%d|%s" % [i, t]] = {"H": 14.0, "parts": [{"mesh": kmesh, "material": null}]}
+		its_h.append("0|1|%d|2" % i)
+		its_m.append("0|1|%d|1" % i)
+	var its_env := OS.get_environment("KRATOR_LPLANT_IMPOSTORS")
+	OS.set_environment("KRATOR_LPLANT_IMPOSTORS", "0")
+	var tw: Dictionary = Swap.call("bake", Swap.call("plan", its_p, {"ginkgo": {"hero": its_h, "mid": its_m}}, PackedStringArray(["ginkgo"])), 7)
+	OS.set_environment("KRATOR_LPLANT_IMPOSTORS", its_env)
+	var its_same := 0
+	var its_apart := 0
+	var its_kinds := {}
+	for i in 9:
+		its_same += 1 if int(tw[its_h[i]]["seed"]) == int(tw[its_m[i]]["seed"]) and int(tw[its_h[i]]["lod"]) == 1 and int(tw[its_m[i]]["lod"]) == 2 else 0
+		its_apart += 1 if Swap.call("variant_of", its_h[i], 3, true) == Swap.call("variant_of", its_m[i], 3, true) else 0
+		its_kinds[int(tw[its_h[i]]["seed"])] = true
+	var its_old := OS.get_cmdline_user_args().has("--old-tree-tiers")
+	ok("a tree is the same one near and from 90 m on (%d of 9)" % its_same, its_same == (0 if its_old else 9))
+	ok("  and a species' prototypes are its %d shapes" % its_kinds.size(), its_kinds.size() == (1 if its_old else 3))
+	ok("  negative: by the letters of its key a tree never agreed with itself (%d of 9), and all were one" % its_apart, its_apart == 0
+		and one_shape(its_h, Swap))
 
 	# THE WILDFLOWERS: the same flower wherever the ring is centred; clusters cover about the share asked
 	var WF: Script = load("res://krator/wildflowers/wildflowers.gd")
