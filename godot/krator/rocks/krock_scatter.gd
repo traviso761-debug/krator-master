@@ -16,12 +16,14 @@ extends RefCounted
 ##   field     (only by the biomes' rules, opts.lie) stones and clusters of them wherever the soil is stony, as many as it is, in drifts:
 ##             the repo's own scans (krock_catalog own), in the biome's own rubble, so it needs no licensed pack
 ## Never on a face, in a keep-out (station boxes: their own builders place their rock, rule 8; town cuts and footprints), on a
-## trail's tread, or under water (but the riverbed's shallows). Seated by the ruins rule: every low support point at or under
-## the ground, then sunk by the class's burial.
+## trail's tread, or under water (but the riverbed's shallows). A town whose own ground is known (`cuts`: krator/xa_region_ground.gd
+## town_cuts) keeps them off by its weight there, and not by the square it is written in, which is 4 to 6 km wide round a lake
+## village. Seated by the ruins rule: every low support point at or under the ground, then sunk by the class's burial.
 
 const KRand := preload("res://tests/rand/krand.gd")
 const Cat := preload("res://krator/rocks/krock_catalog.gd")
 const Form := preload("res://krator/rocks/krock_formation.gd")
+const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
 const NEAR_CELL := 64.0
 const FAR_CELL := 256.0
@@ -30,6 +32,7 @@ const TALUS_REACH := 40.0
 const NORMAL_E := 2.0
 const TRAIL_PAD := 3.0
 const FIELD_UP := 0.77          # (40 degrees: a loose stone rolls off anything steeper)
+const TOWN_W := 0.5             # the weight of a town's own ground from which none lies there: some 140 m from its lots, ways and fields
 
 
 static func cell_m(tier: String) -> float:
@@ -45,6 +48,7 @@ static func make_ctx(world_seed: int, opts := {}) -> Dictionary:
 		"slope_shift": float(opts.get("slope_shift", 0.15)),
 		"keep_rects": opts.get("keep_rects", []),
 		"keep_discs": opts.get("keep_discs", []),
+		"cuts": opts.get("cuts", []),
 		"gates": {"face": true, "keep": true, "water": true, "trail": true}.merged(opts.get("gates", {}), true),
 		"dens_k": float(opts.get("dens_k", 1.0)),
 		"own": bool(opts.get("own", false)),    # the repo's own stones are measured (krock_catalog own): the class "field" is laid, by the rules
@@ -79,6 +83,9 @@ static func kept_out(x: float, z: float, r: float, ctx: Dictionary) -> bool:
 			return true
 	for d: Array in ctx["keep_discs"]:
 		if Vector2(x - float(d[0]), z - float(d[1])).length() < float(d[2]) + r:
+			return true
+	for c: Dictionary in ctx["cuts"]:
+		if (c["box"] as Rect2).has_point(Vector2(x, z)) and XsLakeMount.cut_w(c, x, z) > TOWN_W:
 			return true
 	return false
 

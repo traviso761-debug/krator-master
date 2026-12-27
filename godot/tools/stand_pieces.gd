@@ -4,8 +4,9 @@ extends SceneTree
 ## ruin or a sheet of water does not bend. Run once on the land without the humps and once with them, and the script finds the pieces whose
 ## underside left the ground: the stands' "solids", which hold the humps off, and the stations' "waters".
 ##   python tools/harness.py lock --lane auto --stall 60 --desc pieces -- godot --headless --path godot --script res://tools/stand_pieces.gd -- --drawn --no-flora --no-grass --no-life --soils --out=<dir> [--no-land-shape] [--scene=res://se_basins_open.tscn]
-## <dir>/pieces.json: {"off", "looks": [{"name", "grid": [x0, z0, n, m], "at": where its ground lies in ground.f32}], "pieces": [{"look", "path", "v", "nv", "i", "ni"}],
-## "small": [[look, path, x, y, z of its lowest point, its highest]]}, verts.f32 (x y z of the scene) and index.i32
+## <dir>/pieces.json: {"off", "looks": [{"name", "square": its own, "grid": [x0, z0, n, m], "at": where its ground lies in ground.f32}], "pieces": [{"look", "path", "v", "nv", "i", "ni"}],
+## "small": [[look, path, x, y, z of its lowest point, its highest, x0, z0, x1, z1 it covers]], "many": [[look, path, how many, how large one is, the box they
+## all lie in]]}, verts.f32 (x y z of the scene) and index.i32
 
 const Stands := preload("res://tools/xanadu_stands.gd")
 const LEAST := 3.0                # metres: of a smaller piece only its lowest point is kept
@@ -18,6 +19,7 @@ var out := ""
 var looks: Array = []
 var pieces: Array = []
 var small: Array = []
+var many: Array = []
 var fv: FileAccess
 var fi: FileAccess
 var nv := 0
@@ -79,7 +81,7 @@ func _process(_dt: float) -> bool:
 	fg.close()
 	var off: Vector2 = region.get("off")
 	var f := FileAccess.open(out + "/pieces.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"off": [off.x, off.y], "looks": looks, "pieces": pieces, "small": small}))
+	f.store_string(JSON.stringify({"off": [off.x, off.y], "looks": looks, "pieces": pieces, "small": small, "many": many}))
 	f.close()
 	print("pieces: %d of %d stations, %d vertices, %d triangles, and %d small ones; %d + %d ms" % [pieces.size(), looks.size(), nv, ni / 3, small.size(), t1 - t0, Time.get_ticks_msec() - t1])
 	quit()
@@ -109,11 +111,16 @@ func _small(k: int, path: String, mi: MeshInstance3D, xf: Transform3D) -> void:
 		return
 	var lo := V[0]
 	var hi := V[0].y
+	var a := Vector2(INF, INF)
+	var b := -a
 	for v in V:
 		if v.y < lo.y:
 			lo = v
 		hi = maxf(hi, v.y)
-	small.append([k, path, snappedf(lo.x, 0.001), snappedf(lo.y, 0.001), snappedf(lo.z, 0.001), snappedf(hi, 0.001)])
+		a = a.min(Vector2(v.x, v.z))
+		b = b.max(Vector2(v.x, v.z))
+	small.append([k, path, snappedf(lo.x, 0.001), snappedf(lo.y, 0.001), snappedf(lo.z, 0.001), snappedf(hi, 0.001),
+		snappedf(a.x, 0.01), snappedf(a.y, 0.01), snappedf(b.x, 0.01), snappedf(b.y, 0.01)])
 
 
 func _look(name_: String, look: Node3D, inv: Transform3D) -> void:
@@ -129,8 +136,11 @@ func _look(name_: String, look: Node3D, inv: Transform3D) -> void:
 			continue
 		var xf := inv * mi.global_transform
 		var bb := xf * mi.get_aabb()
+		var r := Rect2(bb.position.x, bb.position.z, bb.size.x, bb.size.z)
 		if maxf(bb.size.x, bb.size.z) < LEAST:
 			_small(k, String(look.get_path_to(mi)), mi, xf)
+			box = r if first else box.merge(r)
+			first = false
 			continue
 		for s in mi.mesh.get_surface_count():
 			var A := mi.mesh.surface_get_arrays(s)
@@ -151,8 +161,24 @@ func _look(name_: String, look: Node3D, inv: Transform3D) -> void:
 			pieces.append({"look": k, "path": String(look.get_path_to(mi)) + "#%d" % s, "v": nv, "nv": V.size(), "i": ni, "ni": I.size(), "mat": look_, "shown": mi.is_visible_in_tree()})
 			nv += V.size()
 			ni += I.size()
-		var r := Rect2(bb.position.x, bb.position.z, bb.size.x, bb.size.z)
 		box = r if first else box.merge(r)
 		first = false
+	for q: Node in look.find_children("*", "MultiMeshInstance3D", true, false):
+		var mm := (q as MultiMeshInstance3D).multimesh
+		if mm != null and mm.mesh != null:
+			var one := mm.mesh.get_aabb().size
+			var all := inv * (q as Node3D).global_transform * (q as MultiMeshInstance3D).get_aabb()
+			many.append([k, String(look.get_path_to(q)), mm.instance_count, [one.x, one.y, one.z], [all.position.x, all.position.y, all.position.z, all.size.x, all.size.y, all.size.z]])
+	var square := box
+	if look.has_meta("gate_box"):      # (its own square, as xanadu_open.gd station_keep_rects has it)
+		var g: Vector4 = look.get_meta("gate_box")
+		var a := inv * look.global_transform * Vector3(g.x, 0.0, g.y)
+		square = Rect2(Vector2(a.x, a.z), Vector2.ZERO)
+		for c: Vector2 in [Vector2(g.z, g.y), Vector2(g.z, g.w), Vector2(g.x, g.w)]:
+			var b := inv * look.global_transform * Vector3(c.x, 0.0, c.y)
+			square = square.expand(Vector2(b.x, b.z))
+		box = square if first else box      # (nothing but plants and stones in it)
+		first = false
 	if not first:
-		looks.append({"name": name_, "box": box, "gate": look.has_meta("gate_box")})
+		looks.append({"name": name_, "box": box, "gate": look.has_meta("gate_box"),
+			"square": [snappedf(square.position.x, 0.1), snappedf(square.position.y, 0.1), snappedf(square.end.x, 0.1), snappedf(square.end.y, 0.1)]})

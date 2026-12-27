@@ -202,6 +202,20 @@ static func cut_h(r: Dictionary, x: float, z: float, h: float) -> float:
 	return h + (hp - h) * w
 
 
+## how much of the ground at (x, z) is the town's own: cut_h's weight
+static func cut_w(r: Dictionary, x: float, z: float) -> float:
+	var o := Vector2(x, z) - (r["pin"] as Vector2)
+	var a: float = r["rot"]
+	var ca := cos(a)
+	var sa := sin(a)
+	var xg := -(o.x * ca - o.y * sa) - float(r["c0"])
+	var zg := -(o.x * sa + o.y * ca) - float(r["c1"])
+	var half: float = r["ghalf"]
+	if absf(xg) >= half or absf(zg) >= half:
+		return 0.0
+	return _bil(r["mask"], int(r["mn"]), float(r.get("mcell", CUT_CELL)), half, xg, zg)
+
+
 ## A CUT KEPT OFF A RIVER'S LINE (merge of gemini/lower-lake, 2026-12-22): a cut record's weight zeroed within keep0 m of the
 ## named rivers' drawn lines (streams: the region's region_streams, the scene frame), eased back to its own by keep1. Where a
 ## river runs from a lake through the flats (ground under the lake's level is its water: carve_rivers lays no bed there, so

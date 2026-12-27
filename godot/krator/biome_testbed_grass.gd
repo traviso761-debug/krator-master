@@ -78,6 +78,15 @@ var near_elsewhere := false:
 		if v != near_elsewhere:
 			near_elsewhere = v
 			_ctx = {}      # (_check_ctx: every cell again)
+## and who that is (krator/near_ground.gd). It has no grass on a town's lawn or a camp's floor, and until 2026-12-27 nobody had: the grass ended 34 m from
+## whoever walked there. Now the near ring and the plumes stand where its own does not. null: they stand nowhere (--bare-lawns)
+var near_by: Object = null:
+	set(v):
+		if v != near_by:
+			near_by = v
+			_whose = {}
+			_ctx = {}
+var _whose := {}                     # Vector3i(ring, cx, cz) -> true: every blade of that cell is near_by's
 ## a floating origin (xanadu_open.gd): true samples and places in the parent's frame (the scene frame under a SceneAnchor),
 ## the eye carried into it, so a rebase moves no blade and re-rolls no lattice. False (every other scene): the world frame
 var parent_frame := false
@@ -445,6 +454,7 @@ func _check_ctx() -> void:
 	var c := _make_ctx(sampler)
 	c["fast"] = bool(c["fast"]) and fast_cells
 	c["near_elsewhere"] = near_elsewhere
+	c["near_by"] = near_by if near_elsewhere else null
 	var sig := str(c)
 	if sig != _ctx_sig:
 		if _ctx_sig != "":
@@ -456,6 +466,22 @@ func _check_ctx() -> void:
 			_asm_dirty = true
 		_ctx_sig = sig
 		_ctx = c
+	elif _ctx.is_empty():      # (a switch thrown and thrown back between two steps: every cell is as it was)
+		_ctx = c
+
+
+## does near_by grow every blade of a cell of the near ring or the plumes? (asked once a cell)
+func _theirs(k: Vector3i) -> bool:
+	if not near_elsewhere or near_by == null or (k.x != 0 and k.x != 3):
+		return false
+	var v: Variant = _whose.get(k)
+	if v == null:
+		if _whose.size() > 20000:
+			_whose = {}
+		var C: float = L_CELL[k.x]
+		v = bool(near_by.call(&"ours", Rect2(float(k.y) * C, float(k.z) * C, C, C).grow(1.0)))
+		_whose[k] = v
+	return v
 
 
 ## the cells wanted: those of each ring whose reach (its outer radius and a lattice step) meets the eye's path over the
@@ -478,7 +504,7 @@ func _plan(p: Vector3) -> void:
 			continue
 		if li == 3 and not plume_on:
 			continue
-		if near_elsewhere and (li == 0 or li == 3):
+		if near_elsewhere and near_by == null and (li == 0 or li == 3):
 			continue
 		var C: float = L_CELL[li]
 		var hd := C * 0.7072
@@ -499,7 +525,7 @@ func _plan(p: Vector3) -> void:
 				if li != 1 and inner > 0.0 and cc.distance_to(a) + hd < inner and cc.distance_to(b) + hd < inner:
 					continue
 				var k := Vector3i(li, cx, cz)
-				if _cells.has(k) or _inflight.has(k):
+				if _cells.has(k) or _inflight.has(k) or _theirs(k):
 					continue
 				# the order: distance from the eye a moment ahead (the near cells, the most seen, first)
 				pend.append([maxf(0.0, cc.distance_to(aim) - hd), k])
@@ -672,7 +698,7 @@ func _snapshot(p: Vector3) -> Dictionary:
 	var groups := {}                 # Vector3i(output, bx, bz) -> [out, Vector2i, Array of [buffer, from, to], Array of keys]
 	var keys := {}
 	for li in 5:
-		if near_elsewhere and (li == 0 or li == 3):
+		if near_elsewhere and near_by == null and (li == 0 or li == 3):
 			continue
 		var C: float = L_CELL[li]
 		var hd := C * 0.7072
@@ -705,7 +731,7 @@ func _snapshot(p: Vector3) -> Dictionary:
 				var blk := Vector2i(floori(float(cx) * C / BLOCK), floori(float(cz) * C / BLOCK))
 				for o: String in outs:
 					_group_add(groups, o, blk, cell, o, k, runs if not whole else PackedInt32Array())
-	if near_elsewhere:
+	if near_elsewhere and near_by == null:
 		return {"eye": p, "groups": groups, "keys": keys}
 	# the fill: a built mid cell's squares over the near ring's reach whose near cell is not built (keyed Vector3i(-1, ...))
 	var Cm: float = L_CELL[1]
@@ -721,7 +747,8 @@ func _snapshot(p: Vector3) -> Dictionary:
 			# the squares over each built near cell (a quarter of the mid cell's squares) left out
 			var skip := 0
 			for q in 4:
-				if _cells.has(Vector3i(0, 2 * cx + (q & 1), 2 * cz + (q >> 1))):
+				var nk := Vector3i(0, 2 * cx + (q & 1), 2 * cz + (q >> 1))
+				if _cells.has(nk) or _theirs(nk):
 					skip |= int(SUB_QUARTER[q])
 			if skip == 0xFFFF:
 				continue
@@ -1291,6 +1318,8 @@ static func _build_cell(smp0: RefCounted, ctx: Dictionary, li: int, cx: int, cz:
 		var fr := _build_cell_fast(smp0, smp, ctx, li, cx, cz) if li < 4 else _build_under_fast(smp0, ctx, cx, cz)
 		if not fr.is_empty():
 			return fr
+	if (li == 0 or li == 3) and ctx.get("near_by") != null:
+		return {L_NAME[li]: PackedFloat32Array()}      # (only the bulk build knows whose a blade is)
 	var C: float = L_CELL[li]
 	var step: float = L_STEP[li]
 	var bx := floorf(float(cx) * C / BLOCK) * BLOCK
@@ -1480,6 +1509,13 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	# the biomes' rules (the sampler's `lie`, krator/biome_lie.gd): how much of the ground is grass at each node, and its colour there
 	var R := PackedFloat32Array()
 	var own := m * m * 4
+	# (and how much of it near_by grows, at the land's posts)
+	var B := PackedFloat32Array()
+	var bi := floori(x0 / 4.0)
+	var bj := floori(z0 / 4.0)
+	var bn := ceili(maxf(x1 - x0, z1 - z0) / 4.0) + 3
+	if (li == 0 or li == 3) and ctx.get("near_by") != null:
+		B = (ctx["near_by"] as Object).call(&"grass_share", bi, bj, bn)
 	var lie: Variant = base.get(&"lie")
 	if lie != null:
 		R = _rules_fields(lie, F, H, GX, GZ, Vector3(fx0, fz0, g), m, Vector3(i0, j0, c), Vector2i(n, nk), ny)
@@ -1565,6 +1601,11 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 				prob = clampf((base_dens * (0.68 + 0.52 * patch) + moist * 0.25) * slope_k, 0.0, 0.98)
 			if lie != null:
 				prob *= lerpf(lerpf(R[b0], R[b1], ux), lerpf(R[b2], R[b3], ux), uz)
+			if bn > 0 and not B.is_empty():
+				var ex := wx * 0.25 - float(bi)
+				var ez := wz * 0.25 - float(bj)
+				var ea := int(ez) * bn + int(ex)
+				prob *= 1.0 - lerpf(lerpf(B[ea], B[ea + 1], fmod(ex, 1.0)), lerpf(B[ea + bn], B[ea + bn + 1], fmod(ex, 1.0)), fmod(ez, 1.0))
 			if prob <= 0.03:
 				continue
 			hn = (hb + k2) & 0x7FFFFFFF

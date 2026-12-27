@@ -14,7 +14,10 @@ water ("waters": where it lies and its level). In drawn metres. RUN IT AGAIN whe
   godot --headless --path godot --script $P -- $F --out=<laid>
   python openworld/xanadu-sphere/tools/stand_solids.py <flat> <laid> --more                what is still not at home is added; again until none is
   ... --check   says what is not at home and writes nothing (exit 1 when anything is)
-The south-east basin: --land=se-basins, and the runs with --scene=res://se_basins_open.tscn --no-se-towns
+  python openworld/xanadu-sphere/tools/stand_solids.py --floors <laid>                     last: "looks", the stations it has looked at, and "floors", where
+                                                                                           something lies flat on their ground (4 m squares and up)
+The ground at one's feet (godot/krator/near_ground.gd: lumps, loose stones, grass) runs through a station that is among the looks, and keeps off its floors.
+The south-east basin: --land=se-basins, and the runs with --scene=res://se_basins_open.tscn --no-se-towns --no-se-flora
 """
 import json
 import os
@@ -29,6 +32,10 @@ CELL = 2.0                      # metres: a piece's underside is looked at by sq
 SQUARE = 4.0                    # and held by squares of this
 FLOAT, SUNK = 0.15, 0.15        # metres off the ground, or further into it, that show
 MOST = 0.03                     # the share of a wide piece's underside that may stand so before the whole of it is held
+LOW, HIGH = -0.12, 0.30         # metres over the ground between which a lump, a stone or a tuft would come up through what lies flat there
+LEVEL = 0.86                    # flat: within 30 degrees
+LIES = 0.6                      # square metres of it in a square
+AIR = re.compile(r'cloud|steam|smoke|fog|mist', re.I)       # a sheet of cloud in a pit stands on nothing
 
 
 def load(d):
@@ -128,6 +135,8 @@ def look(F, L, more=False):
         if q is None:
             lost += 1
             continue
+        if AIR.search(key[1].split('/')[-1]):
+            continue
         l, l2 = F['lk'][key[0]], L['lk'][key[0]]
         P = samples(F, p)
         cf = P[:, 1] - ground(F, l, P[:, 0], P[:, 2])
@@ -186,10 +195,79 @@ def look(F, L, more=False):
     return rows, hold, waters
 
 
+def flats(L):
+    """the squares of SQUARE metres where something lies flat on the ground of a station: a deck, a rug, a road, a sheet of sinter"""
+    out, lies = {}, {}
+    for p in L['pieces']:
+        name = p['path'].split('/')[-1]
+        if AIR.search(name):
+            continue
+        V = L['V'][p['v']:p['v'] + p['nv']].astype(np.float64)
+        I = L['I'][p['i']:p['i'] + p['ni']] if p['ni'] else np.arange(len(V) // 3 * 3)
+        T = V[I.reshape(-1, 3)]
+        N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        A = np.linalg.norm(N, axis=1)
+        T, A = T[np.abs(N[:, 1]) > LEVEL * A], 0.5 * A[np.abs(N[:, 1]) > LEVEL * A]
+        T, A = T[A > 1e-4], A[A > 1e-4]
+        l = L['looks'][p['look']]
+        for lo, hi, n in ((0, 1.0, 1), (1.0, 8.0, 3), (8.0, 60.0, 8), (60.0, 1e4, 28), (1e4, 1e12, 90)):      # (a large one in as many parts)
+            k = (A >= lo) & (A < hi)
+            if not k.any():
+                continue
+            u, v = np.meshgrid((np.arange(n) + 1 / 3) / n, (np.arange(n) + 1 / 3) / n)
+            w = u + v < 1.0
+            u, v = u[w], v[w]
+            q, part = T[k], (A[k] / len(u))[:, None] * np.ones(len(u))[None, :]
+            P = (q[:, None, 0] * (1 - u - v)[None, :, None] + q[:, None, 1] * u[None, :, None] + q[:, None, 2] * v[None, :, None]).reshape(-1, 3)
+            c = P[:, 1] - ground(L, l, P[:, 0], P[:, 2])
+            near = (c > LOW) & (c < HIGH)
+            if near.any():
+                z, x = np.floor(P[near, 2] / SQUARE).astype(int), np.floor(P[near, 0] / SQUARE).astype(int)
+                sq, i = np.unique(np.stack([z, x], 1), axis=0, return_inverse=True)
+                for (a, b), m2 in zip(sq.tolist(), np.bincount(i.reshape(-1), part.reshape(-1)[near]).tolist()):
+                    out[(a, b)] = out.get((a, b), 0.0) + m2
+                    lies.setdefault(l['name'], {}).setdefault(re.sub(r'\d+', '#', name), set()).add((a, b))
+    for s in L['small']:
+        if len(s) < 10 or s[5] - s[3] > 0.25 or max(s[8] - s[6], s[9] - s[7]) < 0.9:
+            continue
+        l = L['looks'][s[0]]
+        if abs(s[3] - float(ground(L, l, np.array([s[2]]), np.array([s[4]]))[0])) < 0.25:
+            for a in range(int(np.floor(s[7] / SQUARE)), int(np.floor(s[9] / SQUARE)) + 1):
+                for b in range(int(np.floor(s[6] / SQUARE)), int(np.floor(s[8] / SQUARE)) + 1):
+                    out[(a, b)] = out.get((a, b), 0.0) + LIES
+                    lies.setdefault(l['name'], {}).setdefault('small', set()).add((a, b))
+    return {k for k, m2 in out.items() if m2 >= LIES}, lies
+
+
+def write(land, d):
+    to = os.path.join(ROOT, LANDS[land])
+    s = '{"format": "krator-land-solids", "version": 1, "from": "openworld/xanadu-sphere/tools/stand_solids.py", "frame": "drawn metres",\n'
+    s += ',\n'.join(' "%s": [\n%s\n ]' % (k, ',\n'.join('  ' + json.dumps(r) for r in d[k])) for k in ('solids', 'waters', 'looks', 'floors') if k in d) + '\n}\n'
+    with open(to + '.tmp~', 'w', encoding='utf-8', newline='\n') as f:
+        f.write(s)
+    os.replace(to + '.tmp~', to)
+
+
 def main():
     a = [s for s in sys.argv[1:] if not s.startswith('--')]
     land = next((s[7:] for s in sys.argv if s.startswith('--land=')), 'xanadu')
     to = os.path.join(ROOT, LANDS[land])
+    if '--floors' in sys.argv:
+        L = load(a[0])
+        ox, oz = L['off']
+        hold, lies = flats(L)
+        for l in L['looks']:
+            x0, z0, n, k = l['grid']
+            by = sorted(((len(v & hold), q) for q, v in lies.get(l['name'], {}).items()), reverse=True)
+            print('  %-46s %5d x %-5d m, %5.1f%% of it under something flat: %s' % (l['name'][:46], n * 4, k * 4,
+                  100.0 * len(set().union(*lies.get(l['name'], {0: set()}).values()) & hold) / (n * k), ', '.join('%s %d' % (q[:30], c) for c, q in by[:5] if c)))
+        with open(to, encoding='utf-8') as f:
+            was = json.load(f)
+        was['looks'] = [[round(l['square'][k] + (ox, oz)[k % 2], 1) for k in range(4)] + [l['name']] for l in L['looks']]
+        was['floors'] = [[b[0] + ox, b[1] + oz, b[2] + ox, b[3] + oz] for b in boxes(hold)]
+        write(land, was)
+        print('wrote %s: %d stations looked at, %d floors on %.3f km2' % (LANDS[land], len(was['looks']), len(was['floors']), len(hold) * SQUARE * SQUARE * 1e-6))
+        return
     F, L = load(a[0]), load(a[1])
     rows, hold, waters = look(F, L, '--more' in sys.argv)
     for r in rows[:next((int(s[7:]) for s in sys.argv if s.startswith('--show=')), 30)]:
@@ -204,11 +282,11 @@ def main():
             hold.update((z, x) for z in range(round((b[1] - oz) / SQUARE), round((b[3] - oz) / SQUARE)) for x in range(round((b[0] - ox) / SQUARE), round((b[2] - ox) / SQUARE)))
     out = {'solids': [[b[0] + ox, b[1] + oz, b[2] + ox, b[3] + oz] for b in boxes(hold)],
            'waters': [[round(w[0] + ox, 1), round(w[1] + oz, 1), round(w[2] + ox, 1), round(w[3] + oz, 1), round(w[4], 2)] for w in sorted(waters)]}
-    s = '{"format": "krator-land-solids", "version": 1, "from": "openworld/xanadu-sphere/tools/stand_solids.py", "frame": "drawn metres",\n'
-    s += ',\n'.join(' "%s": [\n%s\n ]' % (k, ',\n'.join('  ' + json.dumps(r) for r in v)) for k, v in out.items()) + '\n}\n'
-    with open(to + '.tmp~', 'w', encoding='utf-8', newline='\n') as f:
-        f.write(s)
-    os.replace(to + '.tmp~', to)
+    if os.path.exists(to):
+        with open(to, encoding='utf-8') as f:
+            was = json.load(f)
+        out.update({k: was[k] for k in ('looks', 'floors') if k in was})
+    write(land, out)
     print('wrote %s: %d boxes on %.3f km2, %d waters' % (LANDS[land], len(out['solids']), len(hold) * SQUARE * SQUARE * 1e-6, len(waters)))
 
 

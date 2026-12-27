@@ -47,6 +47,7 @@ var air: Node = null                    # the haze and the veil by the hour, the
 var grass: Node3D = null                # the 3D sward round the eye (se_basins/sb_grass.gd)
 var sampler: RefCounted = null          # where it grows (se_basins/sb_sampler.gd)
 var near_ground: Node3D = null          # the ground at the walker's feet (krator/near_ground.gd), with --soils
+var near_lawns := not OS.get_cmdline_user_args().has("--bare-lawns")      # where the near ground has no grass (a town, a camp's floor) the sward has
 var land_green: RefCounted = null       # the leaves' green after the grass's round the eye (krator/land_green.gd), with --soils; --no-land-green
 var look: Dictionary = {}
 var _cli_start := "pitfloor"
@@ -224,9 +225,7 @@ func biome_lie() -> RefCounted:
 func lay_near_ground() -> void:
 	if not metrics.has("biome_soils") or DisplayServer.get_name() == "headless" or OS.get_cmdline_user_args().has("--no-near-ground"):
 		return
-	var rects: Array = sites.call("keep_rects", 12.0) if sites != null else []
-	if towns != null:
-		rects.append_array(towns.call("keep_rects"))
+	var rects: Array = towns.call("keep_rects") if towns != null else []
 	var discs: Array = []
 	if kyrene != null and (kyrene.get("hosts") as Dictionary).has("kf-darling"):
 		var o: Vector2 = (kyrene.get("hosts") as Dictionary)["kf-darling"].get("origin")
@@ -234,7 +233,11 @@ func lay_near_ground() -> void:
 	near_ground = NearGround.new()
 	near_ground.name = "NearGround"
 	add_child(near_ground)
-	if not near_ground.setup(region, {"keep_rects": rects, "keep_discs": discs}):
+	# (it runs through a station's square and keeps off only what lies flat in it: krator/near_ground.gd open_ground)
+	var stations: Array = sites.call("keep_rects", 12.0) if sites != null else []
+	var ko := NearGround.open_ground({"keep_rects": rects, "keep_discs": discs}, stations, "res://data/se-basins/solids.json", region.get("off"))
+	metrics["near_open_stations"] = [int(ko["open"]), stations.size()]
+	if not near_ground.setup(region, ko):
 		near_ground.queue_free()
 		near_ground = null
 
@@ -654,6 +657,7 @@ func _process(dt: float) -> void:
 		near_ground.step(cam.global_position, foot, dt)
 		if grass != null:
 			grass.set("near_elsewhere", near_ground.has_grass())      # one grass at the walker's feet, not two
+			grass.set("near_by", near_ground if near_lawns else null)
 	if flora != null:
 		flora.call("update", eye_s)
 		if _batch_wait > 0 and _batch_wait < 40 and bool(flora.call("stale")):

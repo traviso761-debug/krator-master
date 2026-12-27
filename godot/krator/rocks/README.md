@@ -17,7 +17,8 @@ The landform pass of a station (`krator/biome_testbed_landforms.gd`) draws its b
 `KRATOR_KTP_ROCKS=1` (or `ktp_rocks` set before it enters the tree): the same placement and counts, the meshes seated by
 their own low points. `xanadu_open.gd` runs the streamer on the drawn world (`--no-rocks` turns it off), keeping out of
 every station's box (rule 8: the boxes the stations register with `xanadu/xa_site_gate.gd`, since the drawn region
-has no sites: God's Hearth, Oidong and the High Rift, the Twins and the Catch), the town cuts and footprints; a shot job may frame a rock with `"rocks_frame": "<class>"`.
+has no sites: God's Hearth, Oidong and the High Rift, the Twins and the Catch), the towns' own ground (from 140 m off their lots, ways
+and fields, by the weight of their cut: `rock_keep_outs`, `--held-squares` for the whole of its square) and their footprints; a shot job may frame a rock with `"rocks_frame": "<class>"`.
 `ehighlands_open.gd` runs it on the Eastern Highlands' region ground (`_setup_rocks`, `--no-rocks`): kept out of every settlement's
 seat box, the cairns and the megaliths, and off the region's trails through `EhTrails.trail_near` (the scatter's ctx
 `trail_near` Callable, for a ground without its own). Test: `tests/third_party/ehighlands_rocks_test.gd`.

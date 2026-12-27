@@ -16,8 +16,11 @@ extends Node3D
 ## Only with the biomes' soils (--soils); --no-near-ground leaves it out, --no-near-grass its grass alone. --old-meadow lays the turf as it was: no
 ## hummocks, no straw, the soils' tussocks as half balls, no lone tufts on bare ground; --no-near-lift leaves plants and feet on the land without its
 ## relief (krator/near_lift.gd). Never headless: it has nothing to draw with there.
-## Towns and stations keep their level ground: `keep_rects`, `keep_discs` (the rock stream's own). The trails are worn into it (the region's
-## land_ways, krator/land_ways.gd: a hollow tread between low banks); without those (--old-trails) their ground is level too (its trail_near).
+## Towns keep their level ground: `keep_rects`, `keep_discs` (the rock stream's own), and `cuts`, whose ground is a town's by its own weight: round its
+## lots, ways and fields, and past those the country's. A station's square has the ground of the country round it, and only what lies flat on that holds
+## it off: a deck, a rug, a road, a pool (`floors`, `waters`: open_ground). The trails are worn into it (the region's land_ways, krator/land_ways.gd: a
+## hollow tread between low banks); without those (--old-trails) their ground is level too (its trail_near).
+## Where it is held off it has no grass of its own either: there the meadow's sward stands up to one's feet (grass_share, ours).
 ## tests/xanadu_near_ground_test.gd; the plan: openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md, T5.
 
 const HeroGround := preload("res://krator/hero/ground/hero_ground.gd")
@@ -108,6 +111,9 @@ var stats := {"lie": 0, "shade": 0, "blocks": 0, "us": 0}
 
 var _keep_rects: Array = []
 var _keep_discs: Array = []
+var _floors := {}                 # Vector2i, squares of FLOOR_BIN metres -> what lies flat in the stations there, [Vector4 of x0 z0 x1 z1]
+var _waters: Array = []           # [Rect2, level] of the stations' own pools
+var _cuts: Array = []             # the towns' own ground: krator/xa_region_ground.gd town_cuts' records
 var _sheets: Array[Sheet] = []
 var _rings: Array[Node3D] = []
 var _ring_mesh := []
@@ -128,6 +134,12 @@ var _origin := Vector2(INF, INF)
 var _sink := Vector4.ZERO
 var _drawn_now := false
 var _ways_eye := Vector2(INF, INF)      # where the eye was (the scene's frame) when the rings were given the trails' pieces
+
+const FLOOR_BIN := 32.0
+const WET := 0.35                 # metres over a pool's level up to which its bank stays level
+const TOWN := Vector2(0.85, 0.95) # the weight of a town's own ground (XsLakeMount.cut_w) up to which it is the country's, and from which it is held level:
+                                  # some 60 m from the lots and the ways of a village
+const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
 # WHAT STANDS ON IT. The relief is on the card alone, and the lumps are up to a hand and a half high: the plants read it there (shaders/lib/near_lift, by
 # two shader globals), and whoever walks here by a small picture of it round their feet that comes back a few frames after it was drawn (krator/near_lift.gd)
@@ -156,12 +168,57 @@ var _on_land := false
 var _feet_was := Vector2.INF
 
 
+## A STATION'S SQUARE IS OPEN, AND A TOWN'S IS PAST ITS OWN GROUND (2026-12-27: held whole, every camp, ruin and spring lay in 300 to 700 m of bare level
+## sheet, and a village in a square kilometre of it). keep: what is held whole (setup's opts) but for the stations, whose squares are `squares`, and
+## the towns with a ground of their own, `cuts` (the region's town_cuts). Those stations that tools/stand_pieces.gd has looked at come back with what lies
+## flat in them and their pools (solids.json: "looks", "floors", "waters", in drawn metres, off less than the scene's); any other is held whole. A circle
+## round a town's middle goes when the town's own ground is there or beside it. --held-squares: all of them whole
+static func open_ground(keep: Dictionary, squares: Array, solids: String, off: Vector2, cuts: Array = []) -> Dictionary:
+	var out := keep.duplicate()
+	var rects: Array = (keep.get("keep_rects", []) as Array).duplicate()
+	var whole := OS.get_cmdline_user_args().has("--held-squares")
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(solids)) if FileAccess.file_exists(solids) else null
+	var looks: Array = (d as Dictionary).get("looks", []) if d is Dictionary and not whole else []
+	var open := 0
+	var own: Array = []
+	for c: Dictionary in cuts:
+		if whole or not c.has("mask"):
+			rects.append(c["box"])
+		else:
+			own.append(c)
+	out["cuts"] = own
+	# (a circle goes where the town's own ground is known: a cut as wide as the circle is deep. A field's small one says nothing of its town)
+	out["keep_discs"] = (keep.get("keep_discs", []) as Array).filter(func(q: Array) -> bool:
+		return not own.any(func(c: Dictionary) -> bool:
+			var b: Rect2 = c["box"]
+			return minf(b.size.x, b.size.y) >= float(q[2]) and b.grow(200.0).has_point(Vector2(q[0], q[1]))))
+	for q: Rect2 in squares:
+		var known := false
+		for l: Array in looks:
+			known = known or q.has_point(Vector2(0.5 * (float(l[0]) + float(l[2])), 0.5 * (float(l[1]) + float(l[3]))) - off)
+		if known:
+			open += 1
+		else:
+			rects.append(q)
+	out["keep_rects"] = rects
+	out["open"] = open
+	if open > 0:
+		var floors: Array = []
+		for k: String in ["floors", "solids"]:
+			for b: Array in (d as Dictionary).get(k, []):
+				floors.append(Vector4(float(b[0]) - off.x, float(b[1]) - off.y, float(b[2]) - off.x, float(b[3]) - off.y))
+		var waters: Array = []
+		for w: Array in (d as Dictionary).get("waters", []):
+			waters.append([Rect2(float(w[0]) - off.x, float(w[1]) - off.y, float(w[2]) - float(w[0]), float(w[3]) - float(w[1])), float(w[4])])
+		out["floors"] = floors
+		out["waters"] = waters
+	return out
+
+
 ## the rings, the maps and the stones for `ground` (a krator/xa_region_ground.gd whose material has the biomes' soils on). Before its first
-## chunk: it is asked to keep the nearest chunks' arrays. opts: keep_rects, keep_discs as krator/rocks/krock_stream.gd takes them
+## chunk: it is asked to keep the nearest chunks' arrays. opts: keep_rects, keep_discs as krator/rocks/krock_stream.gd takes them, and open_ground's
 func setup(ground: RefCounted, opts: Dictionary = {}) -> bool:
-	region = ground
-	_keep_rects = opts.get("keep_rects", [])
-	_keep_discs = opts.get("keep_discs", [])
+	hold(ground, opts)
 	var g: ShaderMaterial = region.get("mat_ground")
 	if g == null or not g.shader.code.contains("#define BIOME_SOILS"):
 		push_warning("near_ground: the ground has no biomes' soils (--soils)")
@@ -215,6 +272,20 @@ func _bind(m: ShaderMaterial, maps: bool) -> void:
 	if m == mat or m in _mats:
 		m.set_shader_parameter("ng_fine_shade", _sheets[0].shade.get_texture())
 		m.set_shader_parameter("ng_wide_shade", _sheets[1].shade.get_texture())
+
+
+## what it keeps off (setup's opts). A test asks no more of it than that
+func hold(ground: RefCounted, opts: Dictionary) -> void:
+	region = ground
+	_keep_rects = opts.get("keep_rects", [])
+	_keep_discs = opts.get("keep_discs", [])
+	_waters = opts.get("waters", [])
+	_cuts = opts.get("cuts", [])
+	_floors = {}
+	for b: Vector4 in opts.get("floors", []):
+		for j in range(floori((b.y - 4.0) / FLOOR_BIN), floori((b.w + 4.0) / FLOOR_BIN) + 1):
+			for i in range(floori((b.x - 4.0) / FLOOR_BIN), floori((b.z + 4.0) / FLOOR_BIN) + 1):
+				(_floors.get_or_add(Vector2i(i, j), []) as Array).append(b)
 
 
 ## another layer's material that stands its plants on this ground (krator/wildflowers): the maps now, and every frame what the grass is told
@@ -631,7 +702,7 @@ func _copy(b: Vector2i, arr: Array) -> void:
 			_land0[at] = V[k].y
 			_land0[at + 1] = n.x
 			_land0[at + 2] = n.z
-			_land0[at + 3] = _leave(kept, x0 + i * 4.0, z0 + j * 4.0)
+			_land0[at + 3] = _leave(kept, x0 + i * 4.0, z0 + j * 4.0, V[k].y)
 			_land1[at] = C[k].r
 			_land1[at + 1] = U[k].x
 			_land1[at + 2] = U[k].y
@@ -642,7 +713,7 @@ func _copy(b: Vector2i, arr: Array) -> void:
 			_land1[at + 3] = ledge
 
 
-# the keep-outs that reach a square of the land: rectangles and circles
+# the keep-outs that reach a square of the land: rectangles and circles, what lies flat (Vector4), pools ([Rect2, level]), towns (their cut's record)
 func _keep_outs(r: Rect2) -> Array:
 	var out := []
 	var wide := r.grow(14.0)
@@ -655,25 +726,71 @@ func _keep_outs(r: Rect2) -> Array:
 	for h: Vector3 in region.get("skylight_holes"):
 		if h.z > 0.0 and wide.grow(h.z + 6.0).has_point(Vector2(h.x, h.y)):
 			out.append(Vector3(h.x, h.y, h.z + 6.0))
+	if not _floors.is_empty():
+		var near := r.grow(4.0)
+		for j in range(floori(r.position.y / FLOOR_BIN), floori(r.end.y / FLOOR_BIN) + 1):
+			for i in range(floori(r.position.x / FLOOR_BIN), floori(r.end.x / FLOOR_BIN) + 1):
+				for b: Vector4 in _floors.get(Vector2i(i, j), []):
+					if b.x < near.end.x and b.z > near.position.x and b.y < near.end.y and b.w > near.position.y:
+						out.append(b)
+	for w: Array in _waters:
+		if (w[0] as Rect2).intersects(r.grow(2.0)):
+			out.append(w)
+	for c: Dictionary in _cuts:
+		if (c["box"] as Rect2).intersects(r):
+			out.append(c)
 	return out
 
 
-## how much relief may stand at a place of the scene: none in a keep-out nor within 6 m of one (it is read off posts 4 m apart, so what a
-## post allows reaches past it), all of it 14 m from one; none on a trail
-func _leave(kept: Array, x: float, z: float) -> float:
+## how much relief may stand at a place of the scene, y its height: none in a keep-out nor within 6 m of one (it is read off posts 4 m apart, so what a
+## post allows reaches past it), all of it 14 m from one; none on what lies flat in a station and all of it a post further, none in a pool; none on a
+## town's own ground; none on a trail
+func _leave(kept: Array, x: float, z: float, y: float) -> float:
 	var d := INF
+	var flat := INF
+	var town := 0.0
 	for q: Variant in kept:
-		if q is Rect2:
+		if q is Vector4:
+			var b: Vector4 = q
+			flat = minf(flat, Vector2(maxf(maxf(b.x - x, x - b.z), 0.0), maxf(maxf(b.y - z, z - b.w), 0.0)).length())
+		elif q is Rect2:
 			var r: Rect2 = q
 			d = minf(d, Vector2(maxf(maxf(r.position.x - x, x - r.end.x), 0.0), maxf(maxf(r.position.y - z, z - r.end.y), 0.0)).length())
+		elif q is Array:
+			if y < float(q[1]) + WET and (q[0] as Rect2).grow(2.0).has_point(Vector2(x, z)):
+				flat = 0.0
+		elif q is Dictionary:
+			town = maxf(town, XsLakeMount.cut_w(q, x, z))
 		else:
 			d = minf(d, maxf(Vector2(x - (q as Vector3).x, z - (q as Vector3).y).length() - (q as Vector3).z, 0.0))
 	var k := smoothstep(6.0, 14.0, d) if d < 14.0 else 1.0
+	k *= smoothstep(0.0, 4.0, flat) if flat < 4.0 else 1.0
+	k *= 1.0 - smoothstep(TOWN.x, TOWN.y, town) if town > TOWN.x else 1.0
 	if region.get("land_ways") == null and region.has_method("trail_near"):
 		var t: float = (region.call("trail_near", x, z) as Vector2).x
 		if t < 6.0:
 			k *= smoothstep(2.0, 6.0, t)
 	return k
+
+
+## how much of the near grass stands at the land's posts from (i0, j0) on, n a side and 4 m apart: 1 all of it, 0 none (a town's lawn, a camp's floor).
+## There the meadow's sward has its own (krator/biome_testbed_grass.gd near_by). Reads what setup laid down and no more: a worker may ask it
+func grass_share(i0: int, j0: int, n: int) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(n * n)
+	var kept := _keep_outs(Rect2(i0 * 4.0, j0 * 4.0, (n - 1) * 4.0, (n - 1) * 4.0))
+	var wet := kept.any(func(q: Variant) -> bool: return q is Array)
+	for j in n:
+		for i in n:
+			var x := (i0 + i) * 4.0
+			var z := (j0 + j) * 4.0
+			out[j * n + i] = smoothstep(0.3, 0.9, _leave(kept, x, z, float(region.call("height_at", x, z)) if wet else 0.0)) if not kept.is_empty() else 1.0
+	return out
+
+
+## is every blade in a square this one's own?
+func ours(r: Rect2) -> bool:
+	return _keep_outs(r).is_empty()
 
 
 # is the land under a tile, and a post past it, copied?

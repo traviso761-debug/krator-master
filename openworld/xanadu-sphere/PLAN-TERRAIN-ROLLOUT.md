@@ -49,7 +49,7 @@ seams, the outlines of its patches, gullies, far woods and far meadows, and the 
 | `godot/krator/biome_soils.gd` | loads it all into the ground's material |
 | `godot/shaders/lib/biome_soils.gdshaderinc` | draws it |
 | `godot/krator/land_shape.gd` | the land's shapes between the bake's 16 m posts and the ground underfoot (T9) |
-| `godot/data/<land>/stands.json`, `solids.json`, `town_solids.json` | what stands, where a shape may not come: the stations' squares, and in them the pieces too stiff to lie on a hump (`godot/tools/stand_pieces.gd` and `town_solids.gd` write down what is there, `openworld/xanadu-sphere/tools/stand_solids.py` picks them out). **Run them again when a station is changed** |
+| `godot/data/<land>/stands.json`, `solids.json`, `town_solids.json` | what stands, where a shape may not come: the stations' squares, and in them the pieces too stiff to lie on a hump and the floors the ground underfoot keeps off (`godot/tools/stand_pieces.gd` and `town_solids.gd` write down what is there, `openworld/xanadu-sphere/tools/stand_solids.py` picks them out, `--floors` last). **Run them again when a station is changed** |
 | `godot/krator/land_ways.gd` | the trails as worn ground (T6) |
 | `godot/tools/hero_ground/bake_wide.py` | the three wide pictures: a rock wall, a meadow, a stony slope (T5b) |
 
@@ -604,6 +604,14 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   in the far stage's boughs: every kind keeps inside the grower's three budgets. **And the ribbonpine's needles** were a palm leaf, tinted, whose tips shone as an outline round every spray.
 - **The clouds' undersides** (2026-12-26, `godot/xanadu/xa_look.gd` `_clouds`; `--old-light`): by day more of the sky's light reaches a cloud's base and the clouds are a little brighter over all. Their bases
   were nearly black slabs over a sunlit meadow. Under rain they are as dark as they were.
+- **Stations and towns have the ground of their country** (2026-12-27, `godot/krator/near_ground.gd` `open_ground`; `--held-squares`, `--bare-lawns`). The ground underfoot kept out of a station's whole
+  square, 480 to 1,160 m of it, and out of every town's (round Lake Erehwon each village's was 4 to 6 km wide), and the meadow's own near grass had been told to stand aside for it: so with `--soils` one
+  walked there on a bare painted sheet, and the grass began 34 m off. Of the seventeen places this work was judged by, fourteen were such places (twelve in a station's square, two in a town's or a
+  post's), and its pictures had left stations and towns out. Now it runs through a station's square and keeps off what lies flat there (`floors` in `solids.json`) and its pools; a town holds it off with
+  its own ground, some 60 m round its lots, ways and fields, by the weight its cut has in the land (88 to 96 % of the lake villages' squares are open); and wherever it is held off, the meadow's near grass stands up to one's
+  feet as it did. Theodiga and Strongbow have no such cut, so 1,380 m round each stays the meadow's. **After changing a station, run the two tools again**, or it stands on
+  yesterday's floors. A station they have not looked at is held whole. The strewn rocks, crags
+  and ledges go by a town's own ground too (`rock_keep_outs`, from 140 m off its lots): the country round Lake Erehwon had none in those squares. A station's square they still leave to its builder.
 - **God's Hearth's pipes** (2026-12-26, `godot/shaders/hearth_fan_fold.gdshader`): the fans on their heads were peppered with black. A colour is worked out a little past its triangle's edge where a
   rib is thinner than a pixel, and ran under nothing; it is held to its own range now.
 
@@ -629,6 +637,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_near_ground_test.gd` (38 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
   stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, the ground one
   walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
+- `godot/tests/xanadu_near_holds_test.gd` (headless, 24 checks, with their negatives): who grows the grass at one's feet: the meadow's sward on a town's
+  lawn and a camp's floor, the near ground everywhere else and in a station's square; nothing of it comes up through a deck or in a pool.
 - `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 33 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
