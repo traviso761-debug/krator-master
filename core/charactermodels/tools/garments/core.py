@@ -2980,6 +2980,7 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
             neck_max_y = float(RIG.jpos[RIG.J['Neck']][1]) - 0.015
             tris = tris[(BP_GL[BT[tris], 1] > BP_GL[:, 1].min() + y_cut).all(1)
                         & (BP_GL[BT[tris], 1] < neck_max_y).all(1)]
+            tris = make_mpfb.open_cuffs(RIG, BP_GL, BT, tris, str(out_glb), loose=bool(cloth_out))  # the arm runs into a long sleeve's end
             entry['hide'] = make_mpfb.bits(len(BT), tris)
             entry['hides'] = int(len(tris))
             entry['hide_by'] = 'rays'
@@ -3030,6 +3031,8 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                 hand_enc_list.append(np.where(v_side[BT].all(axis=1))[0])
             tris = np.unique(np.concatenate([tris] + hand_enc_list))
             entry['hide_parts'] = ['Human.fingernails']
+        else:
+            tris = make_mpfb.open_cuffs(RIG, BP_GL, BT, tris, str(out_glb), cuff=True)  # and into an open cuff's
         if len(tris):
             entry['hide'] = make_mpfb.bits(len(BT), tris)
             entry['hides'] = int(len(tris))

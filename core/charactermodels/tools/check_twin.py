@@ -3,7 +3,8 @@
 Godot's (godot/krator/character/kchar_push.gdshaderinc). Every change to the push goes into both (HANDOFF-GARMENT-NEXT.md,
 "Rules that bit"), and the twin drifted when it did not (REVIEW-GARMENTS-2026-11-06.md, section 1). build.py runs it.
 
-Compared: the uniforms each declares (a mismatch fails), and the numeric literals in each push body (a threshold, a
+Compared: the uniforms each declares (a mismatch fails, but for those the baseline names as Godot's alone, `godot_only`:
+the pages are retired since 2026-12-15, and what is added to the push now is not ported to them), and the numeric literals in each push body (a threshold, a
 pad, a fade: every tuned number), as a multiset. Literals in one copy and not the other are listed; the count of
 those is held to tests/twin-baseline.json, so a change that widens the gap fails and one that closes it is asked to
 lower the baseline.
@@ -52,10 +53,14 @@ def main():
     js, gd = page_shader(), godot_shader()
     uj, ug = uniforms(js), uniforms(gd)
     fails = []
+    kept = json.load(open(BASE, encoding='utf-8')) if os.path.exists(BASE) else {}
+    alone = kept.get('godot_only', [])
     if uj - ug:
         fails.append('uniforms the page has and Godot lacks: ' + ', '.join(sorted(uj - ug)))
-    if ug - uj:
-        fails.append('uniforms Godot has and the page lacks: ' + ', '.join(sorted(ug - uj)))
+    if ug - uj - set(alone):
+        fails.append('uniforms Godot has and the page lacks: ' + ', '.join(sorted(ug - uj - set(alone))))
+    if set(alone) - (ug - uj):
+        fails.append('the baseline calls these Godot\'s alone, and they are not: ' + ', '.join(sorted(set(alone) - (ug - uj))))
     lj, lg = literals(js), literals(gd)
     only_js = sorted((lj - lg).elements(), key=float)
     only_gd = sorted((lg - lj).elements(), key=float)
@@ -63,11 +68,11 @@ def main():
     print('check_twin: page %d literals, Godot %d; only on the page: %s' % (sum(lj.values()), sum(lg.values()), ' '.join(only_js) or '-'))
     print('check_twin: only in Godot: %s' % (' '.join(only_gd) or '-'))
     if '--baseline' in sys.argv:
-        json.dump({'gap': gap, 'note': 'literals in one push shader copy and not the other (tools/check_twin.py); lower it as the twin converges'},
+        json.dump({'gap': gap, 'godot_only': alone, 'note': 'literals in one push shader copy and not the other (tools/check_twin.py); lower it as the twin converges'},
                   open(BASE, 'w', encoding='utf-8', newline='\n'), indent=1)
         print('check_twin: baseline gap %d written' % gap)
         return 0
-    base = json.load(open(BASE, encoding='utf-8'))['gap'] if os.path.exists(BASE) else 0
+    base = kept.get('gap', 0)
     if gap > base:
         fails.append('the two copies differ in %d literals, the baseline allows %d: port the change to the other copy' % (gap, base))
     elif gap < base:

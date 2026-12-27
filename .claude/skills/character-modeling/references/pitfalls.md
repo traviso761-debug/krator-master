@@ -622,6 +622,13 @@ area you are about to change.
   figure. Within 0.2 mm on 28 clip/body cases is what a faithful port gives; anything larger is a real difference.
 - **A variable name already used earlier in a GDScript function** (`tr`, `ru`) is a parse error that makes the whole
   class unresolvable ("Could not resolve class"), so every script using it fails: load the script alone to see why.
+- **A pull that moved items' `hide` leaves the skin's regions stale** (`refresh_base_cover.py --check`: STALE REGIONS; the wrist
+  rule of 2026-12-25 moved 7,499 records): `merge_native_overlay.py --base-only` rebuilds the git-ignored bin from the kits
+  as they are, in a minute, and writes no JSON.
+- **Skin through a loose top's sleeve near a thigh** → the push, not the hide: `kc_push` moves cloth and never skin, and a
+  thigh's capsule took a robe's sleeve off the wrist on the lap. A sleeve's `CUSTOM1.y` is stored below 0 (cloth the arm's
+  bones hold: `KCharFigure._build`), and such cloth takes only the arms' own capsules. Shoot the frame with the push off
+  before blaming a hide.
 
 ## 11. Publishing the pages
 

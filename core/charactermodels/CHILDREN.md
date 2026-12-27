@@ -72,8 +72,9 @@ Approach B, done as the plan below says, with these choices:
   appends `child:4`, `child:8`, `child:12` to the kit that stands (both `kit.json` copies, the collider `dr` in both
   `skeleton.json`, the pieces' KMR1 and GSH1 files; it refuses an item whose base is not the kit's within 2 mm). A
   whole build (`mpfb_build.py` without `--children`) records them too. Then
-  `godot/tools/godot_native_garments/merge_native_overlay.py` for Godot's native base (unlink a hard-linked
-  `base_godot_native.gshapes.bin` first; revert the four JSONs it rewrites). Targets: male 89-91, female 93-95.
+  `godot/tools/godot_native_garments/merge_native_overlay.py --base-only` for Godot's native base (since 2026-12-25: no
+  JSON is rewritten, and a hard-linked `base_godot_native.gshapes.bin` is replaced, not written through). Targets: male
+  89-91, female 93-95.
 - **`kit.morph.child`**: per age `[age, target, head, hips, scale]`: head and hip height over the adult's (measured on
   the base in Blender) and the stature scale (1.15, 1.08, 1.04).
 - **KCHAR** (`src/10-rig.js`, `kchar.gd`, held together by `golden-mpfb.json`): `rec.age` in years; `KCHAR.youth(rec, kit)`
