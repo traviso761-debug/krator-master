@@ -404,7 +404,6 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 			"pad_pos": p_pos,
 			"pad_yaw": p_yaw,
 			"mount_tether_pos": mount_p,
-			"market_pos": mkt_p,
 			"approach_poly": app_poly,
 			"approach_cum": app_cum,
 			"approach_len": maxf(1.0, app_len),
@@ -479,7 +478,6 @@ func _build_migratory_band_berths(nc: Dictionary) -> void:
 			"hangar_lip_pos": lip_p,
 			"hangar_out_v": out_v,
 			"sky_entry_pos": sky_entry,
-			"market_pos": mkt_p_f,
 			"approach_len": sky_entry.distance_to(lip_p),
 			"band": bspec_f,
 			"state": init_st_f,
@@ -623,10 +621,6 @@ func _set_slot_state(slot_d: Dictionary, new_state: String) -> void:
 				"set_nomad_band_pitched",
 				int(slot_d["pad_idx"]),
 				new_on,
-				slot_d["pad_pos"] as Vector3,
-				float(slot_d["pad_yaw"]),
-				slot_d["mount_tether_pos"] as Vector3,
-				slot_d["market_pos"] as Vector3,
 				slot_d["band"] as Dictionary
 			)
 		var landing_p: Vector3 = slot_d.get("hangar_bay_pos", slot_d["mount_tether_pos"]) as Vector3
@@ -851,8 +845,8 @@ func _update_band_positions_and_poses(dt: float) -> void:
 					var b_info: Dictionary = slot_d["band"]
 					var p_nm_e: String = str(nd.get("person_name", ""))
 					nd["name"] = ("%s · %s" % [p_nm_e, str(b_info["envoy_title"])]) if p_nm_e != "" else str(b_info["envoy_title"])
-					var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 3.4, p_pos.z + cos(p_yaw) * 3.4)
-					var duty_p := Vector3(duty_xz.x, float(layout.call("terrain_h", duty_xz.x, duty_xz.y)), duty_xz.y)
+					var duty_xz: Vector2 = cur_xz + Vector2(sin(cur_yaw) * 3.2, cos(cur_yaw) * 3.2) if moving else Vector2(p_pos.x + sin(p_yaw) * 6.6, p_pos.z + cos(p_yaw) * 6.6)   # (in front of the tent, the largest is 12 m deep)
+					var duty_p := Vector3(duty_xz.x, sim_layer.get("ground_at").call(duty_xz.x, duty_xz.y), duty_xz.y)
 					nd["duty_pos"] = duty_p
 					nd["duty_yaw"] = cur_yaw
 					if not asleep_hr:

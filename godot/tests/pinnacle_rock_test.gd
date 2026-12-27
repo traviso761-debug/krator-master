@@ -308,6 +308,29 @@ func _run() -> void:
 	ok("Walker keeps to the Deep Root's passage, leg by leg, from the door to the hall",
 		legs_n >= 8 and legs_ok == legs_n, "%d/%d %s" % [legs_ok, legs_n, worst])
 
+	# the lifts stand clear of the mesa from their stages up, as it is drawn and as it is solid (they stood in its foot)
+	var cliff := TriangleMesh.new()
+	var cliff_f := PackedVector3Array()
+	for mi_c: MeshInstance3D in pr.find_children("MesaCrossBeddedCliffs*", "MeshInstance3D", true, false):
+		cliff_f.append_array(mi_c.global_transform * mi_c.mesh.get_faces())
+	cliff.create_from_faces(cliff_f)
+	var in_rock: Array[String] = []
+	var looks: int = 0
+	for lf_c: Dictionary in layout.get("lifts"):
+		var foot_c := Vector3(float(lf_c["x"]), float(lf_c["y0"]), float(lf_c["z"]))
+		var out_c := Vector3(float(lf_c["ox"]), 0.0, float(lf_c["oz"])).normalized()
+		for up_c: int in range(1, int(float(lf_c["y_top"]) - foot_c.y) - 2, 3):
+			for side_c: float in [-2.7, 0.0, 2.7, 3.4]:
+				var mid_c: Vector3 = foot_c + Vector3(-out_c.z, 0.0, out_c.x) * side_c + Vector3.UP * up_c
+				var ray_c := PhysicsRayQueryParameters3D.create(mid_c + out_c * 8.0, mid_c - out_c * 2.8)
+				ray_c.hit_from_inside = true
+				var solid_c: Dictionary = w.get_world_3d().direct_space_state.intersect_ray(ray_c)
+				looks += 1
+				if not cliff.intersect_segment(ray_c.from, ray_c.to).is_empty() or (not solid_c.is_empty() and (solid_c["collider"] as Node).name == &"MesaBedrockStaticBody"):
+					in_rock.append("%s +%d m" % [str(lf_c["plan_id"]), up_c])
+	ok("Both lifts stand in the open from their stages to the rim", cliff_f.size() > 0 and looks > 300 and in_rock.is_empty(),
+		"%d of %d looks in the rock %s" % [in_rock.size(), looks, str(in_rock).left(80)])
+
 	var lr0: Dictionary = (arch.get("lifts_runtime") as Array)[0]
 	var cage0: AnimatableBody3D = lr0["cage"]
 	var ly0: float = float(lr0["y0"])

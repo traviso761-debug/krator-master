@@ -220,6 +220,7 @@ func _load_step(id: String) -> void:
 			sim_layer.name = "MavsRefugeSimLayer"
 			sim_root.add_child(sim_layer)
 			var immediate_spawns: bool = (not _batch_jobs.is_empty()) or (_shot_path != "") or (_cli_perf_s > 0.0) or _wants_load_screen()
+			sim_layer.ground_at = height_at
 			sim_layer.setup_simulation(layout, arch_builder, interiors, fauna_stations, mat_lib, sky.day, sky.hour, immediate_spawns, coterie_village)
 		"politics_party":
 			party_mode = MavsRefugePartyMode.new()
@@ -1956,7 +1957,9 @@ func game_highways() -> Array[Dictionary]:
 		return []
 	var out: Array[Dictionary] = []
 	for tr_d: Dictionary in layout.ground_trails:
-		out.append({"name": str(tr_d["name"]), "pts": tr_d["pts"]})
+		var way: Array = layout.beasts_way(tr_d)
+		if way.size() > 1:
+			out.append({"name": str(tr_d["name"]), "pts": way})
 	return out
 
 

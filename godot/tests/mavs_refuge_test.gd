@@ -166,6 +166,30 @@ func _run() -> void:
 	var fhit: Dictionary = space_st.intersect_ray(fq)
 	ok("Council Chamber floor collider solid under throne amphitheatre", not fhit.is_empty() and rhit.size() >= 0)
 
+	# The canopy porters keep to the decks and the bridges (which sag up to 3.3 m under the straight line they take) and cross no stairwell
+	var open_under := func(way: PackedVector3Array) -> Array:
+		var open: Array = []
+		for i: int in range(1, way.size()):
+			for k: int in range(ceili(way[i - 1].distance_to(way[i]) * 2.0)):
+				var at: Vector3 = way[i - 1].move_toward(way[i], k * 0.5)
+				if space_st.intersect_ray(PhysicsRayQueryParameters3D.create(at + Vector3(0.0, 0.4, 0.0), at - Vector3(0.0, 4.0, 0.0))).is_empty():
+					open.append(at)
+		return open
+	var open_porters: Dictionary = {}
+	for pt: Dictionary in mr.get("sim_layer").get("canopy_porters"):
+		var gaps: Array = open_under.call(pt["path"])
+		if not gaps.is_empty():
+			open_porters[pt["id"]] = "%d spots from %s" % [gaps.size(), str(gaps[0])]
+	var crown_pl: Dictionary = layout.crown_plat
+	var crown_st: Dictionary = MavsRefugeLayout.stair_of(crown_pl, float((crown_pl["bays"] as Array)[0]["ang"]), 0)
+	var over_stair := PackedVector3Array()
+	for r_st: float in [float(crown_st["rTop"]), float(crown_st["rBot"])]:
+		var q_st: Vector2 = MavsRefugeLayout.plat_xz(crown_pl, r_st, float(crown_st["angB"]))
+		over_stair.append(Vector3(q_st.x, float(crown_pl["y"]), q_st.y))
+	var neg_open: Array = open_under.call(over_stair)
+	ok("Canopy porters have a deck or a bridge under them all the way; a way across the Crown's stairwell is caught",
+		open_porters.is_empty() and neg_open.size() > 5, "%s neg=%d" % [str(open_porters), neg_open.size()])
+
 	# 6. Kinematic CharacterBody3D Walk & Lift Ride Verification (`0` fall-throughs!)
 	var w: CharacterBody3D = mr.get("walker")
 	var cr: Dictionary = layout.crown_plat

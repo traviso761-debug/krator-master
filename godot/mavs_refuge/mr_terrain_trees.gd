@@ -31,6 +31,7 @@ const SPECIES_HAB := [
 ]
 
 var _near_h: PackedFloat32Array = PackedFloat32Array()
+var floor_wood: Array[PackedVector4Array] = []       # the giant trees' roots and the fallen logs as drawn, (x, y, z, radius) along each: they have no collider
 var river_mat: ShaderMaterial = null
 var ferry_raft_node: AnimatableBody3D = null
 
@@ -90,9 +91,9 @@ func height_at(layout: MavsRefugeLayout, x: float, z: float) -> float:
 	var h10: float = _near_h[iz * row + ix + 1]
 	var h01: float = _near_h[(iz + 1) * row + ix]
 	var h11: float = _near_h[(iz + 1) * row + ix + 1]
-	if fx <= fz:
-		return h00 + fz * (h01 - h00) + fx * (h11 - h01)
-	return h00 + fx * (h10 - h00) + fz * (h11 - h10)
+	if fx + fz <= 1.0:          # (the two triangles the cell is drawn as)
+		return h00 + fx * (h10 - h00) + fz * (h01 - h00)
+	return h11 + (1.0 - fx) * (h01 - h11) + (1.0 - fz) * (h10 - h11)
 
 
 func step_ferry(dt: float) -> void:
@@ -200,6 +201,17 @@ static func road_and_yard_mask(layout: MavsRefugeLayout, x: float, z: float) -> 
 		if d_nc < nr_nc + 6.0:
 			w = maxf(w, (1.0 - MavsRefugeLayout.smooth01(nr_nc * 0.45, nr_nc + 4.0, d_nc)) * 0.86)
 	return clampf(w, 0.0, 1.0)
+
+
+## whether the line from a to b comes nearer than `least` to the middle of a road
+static func _near_road(layout: MavsRefugeLayout, a: Vector2, b: Vector2, least: float) -> bool:
+	for tr_d: Dictionary in layout.ground_trails:
+		var pts: Array = tr_d["pts"]
+		for i: int in range(1, pts.size()):
+			var near := Geometry2D.get_closest_points_between_segments(pts[i - 1], pts[i], a, b)
+			if near[0].distance_to(near[1]) < least:
+				return true
+	return false
 
 
 static func root_shade_mask(layout: MavsRefugeLayout, x: float, z: float) -> float:
@@ -742,6 +754,8 @@ void fragment() {
 		var bz_q: float = rz_q + lt_q.y * sd_q * off_q
 		var by_q: float = minf(layout.terrain_h(bx_q, bz_q), layout.river_level(s_q) + 0.4) - 0.35
 		var rk_q: float = lerpf(1.4, 4.2, hq2)
+		if layout.at_quay(bx_q, bz_q, rk_q):
+			continue
 		boulder_xf.append(Transform3D(Basis.from_euler(Vector3(0.0, hq1 * TAU, 0.0)).scaled(Vector3(rk_q, rk_q * 0.68, rk_q * 0.92)), Vector3(bx_q, by_q + rk_q * 0.25, bz_q)))
 
 	var ledge_m: ArrayMesh = KratorKmat.smooth_and_bevel_rock_mesh(ledge_st.commit(), 0.50)
@@ -1388,6 +1402,7 @@ func _build_hypertrees_and_boughs(
 				rt_pts.append(Vector4(rx_p, ry_p, rz_p, rr_p))
 			if rt_pts.size() >= 3:
 				_emit_tapered_tube(st, rt_pts, 6)
+				floor_wood.append(PackedVector4Array(rt_pts))
 
 		# Climbers hugging the trunk's own drawn mesh (KVines.grow_hug on _trunk_surface), from the foot up, stopping short
 		# of any platform, bridge or lift; never on the gate baobabs (their portals are cut through the trunk)
@@ -2394,7 +2409,7 @@ static func _build_fan_banana_mesh() -> ArrayMesh:
 static func _is_flora_keepout(layout: MavsRefugeLayout, x: float, z: float, pad_extra: float = 0.0) -> bool:
 	if layout.has_method("is_site_flora_keepout") and bool(layout.call("is_site_flora_keepout", x, z, pad_extra)):
 		return true
-	if layout.river_dist(x, z) < 2.5 + pad_extra:
+	if layout.river_dist(x, z) < 2.5 + pad_extra or layout.at_quay(x, z, pad_extra):
 		return true
 	if road_and_yard_mask(layout, x, z) > (0.24 if pad_extra > 2.0 else 0.44):
 		return true
@@ -2524,7 +2539,9 @@ func _build_understory_fungi_and_grass(
 				if layout.river_dist(cx_n, cz_n) < r0_n + 14.0 or _is_flora_keepout(layout, cx_n, cz_n, r0_n + 6.0):
 					ok_n = false
 					break
-			if not ok_n:
+			var half_n := Vector2(hx, hz) * len_n * 0.5
+			# (it bends 4.5 m to one side, and a road wants 3.5 m to either side of its middle)
+			if not ok_n or _near_road(layout, Vector2(mx, mz) - half_n, Vector2(mx, mz) + half_n, r0_n + 4.5 + 3.5):
 				continue
 			var n_pts_log: Array[Vector4] = []
 			var px_n: float = -hz
@@ -2544,6 +2561,7 @@ func _build_understory_fungi_and_grass(
 					var sd_br: float = 1.0 if sk_n % 2 == 0 else -1.0
 					bracket_xfs.append(Transform3D(Basis.from_euler(Vector3(0.0, yaw_n, 0.0)).scaled(Vector3(2.2, 0.48, 2.2)), Vector3(lx_n + px_n * sd_br * rn_k * 0.92, gy_n + rn_k * 0.75, lz_n + pz_n * sd_br * rn_k * 0.92)))
 			_emit_tapered_tube(sub_bark_st, n_pts_log, 8)
+			floor_wood.append(PackedVector4Array(n_pts_log))
 			logs_built += 1
 			found_log = true
 			break

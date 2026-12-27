@@ -59,7 +59,6 @@ const FIN_NAMES := {
 	"garden-4": ["Heart Pinnacle Roost", "Ats'íís-Tsé"], "garden-7": ["Garden Pinnacle South Roost", "Dá'ák'eh-Tsé III"],
 }
 var water_ponds: Array[Dictionary] = []
-var brook_bridges: Array[Dictionary] = []
 
 var assembly_hall: Dictionary = {}
 var market_stall_defs: Array[Dictionary] = []
@@ -86,6 +85,10 @@ const TRADE_OF_KEY := {
 }
 
 var floor_terraces: Array[Dictionary] = []
+const LIFT_LEDGE: Array[Vector2] = [Vector2(13.0, -620.6), Vector2(0.0, -620.6), Vector2(-8.5, -620.6), Vector2(-44.0, -620.8)]      # the lift road's first way, before the lift's stage and the mesa's foot
+const LIFT_LEDGE_FALL := 8.2
+const WEST_TRACK: Array[Vector2] = [Vector2(-764.73, 441.52), Vector2(-714.0, 403.7), Vector2(-694.0, 393.0), Vector2(-677.0, 375.0), Vector2(-659.0, 365.6),
+	Vector2(-651.5, 363.2), Vector2(-645.5, 363.6), Vector2(-640.0, 366.6)]      # the west gate's track, between the fields and round the end of the last one
 var farm_cells: Array[Dictionary] = []       # PRF.plan's field cells (corners in x, z)
 var palisade_runs: Array = []                # PRF.plan's palisade runs (Array[Vector2] each)
 var palisade_poly := PackedVector2Array()
@@ -933,7 +936,7 @@ func _build_pads_and_roads() -> void:
 			# Offset permanent pasture kraal slightly south of the dynamic nomad tent pad so tents & kraal never overlap!
 			var kp := Vector3(np.x, ny, np.z + 28.0)
 			nb["pos"] = Vector3(np.x, ny, np.z - 14.0)
-			nb["hangar_pos"] = Vector3(np.x + 16.0, ny, np.z - 22.0)
+			nb["hangar_pos"] = Vector3(np.x + 16.0, ny, np.z - 22.0) if nb["is_flyer"] else Vector3(np.x - 7.5, ny, np.z - 9.5)          # (a ground band ties its beast beside its tents)
 			var sp_s: String = str(nb["beast"])
 			var tr_s: String = str(nb["tribe"])
 			ranches.append({
@@ -980,19 +983,31 @@ func _build_pads_and_roads() -> void:
 	var stair_g: Array = []
 	for g_v: Variant in ((R.get("stair", {}) as Dictionary).get("ground", []) as Array):
 		stair_g.append(Vector2(float((g_v as Array)[0]), float((g_v as Array)[2])))
-	stair_g.append(Vector2(0.0, 820.0))
-	ground_trails.append({"id": "way_stair_path", "pts": _thin2(stair_g, 24.0)})
+	# (the moot stands where this path and the forest road would meet: they go round its tents and its fire, and meet past its hitching rail)
+	var rail := Vector2(22.0, 820.0)
+	var steps := _thin2(stair_g, 24.0)
+	ground_trails.append({"id": "way_stair_path", "steps": steps.size() - 1, "pts": steps + [Vector2(-24.0, 768.0), Vector2(11.0, 796.0), Vector2(21.0, 807.0), rail, Vector2(20.0, 824.4)]})
 	for rd_v: Variant in (R.get("roads", []) as Array):
 		var rp: Array = []
 		for q_v: Variant in ((rd_v as Dictionary).get("pts", []) as Array):
 			rp.append(Vector2(float((q_v as Array)[0]), float((q_v as Array)[2])))
-		ground_trails.append({"id": str((rd_v as Dictionary)["id"]), "pts": _thin2(rp, 24.0)})
-	ground_trails.append({"id": "road_forest", "pts": [Vector2(0.0, 820.0), Vector2(0.0, 1000.0), Vector2(0.0, 1260.0), Vector2(0.0, 1565.0), Vector2(0.0, 1730.0), Vector2(0.0, 2400.0)]})
+		var rt := _thin2(rp, 24.0)
+		if str((rd_v as Dictionary)["id"]) == "road-lift":
+			# (the plan's begins on the lift's stage and runs 40 m in the mesa's drawn foot: from the shelf before them, down the ledge)
+			rt = LIFT_LEDGE + [Vector2(-62.0, -624.0), Vector2(-80.0, -627.0)] + rt.filter(func(q: Vector2) -> bool: return q.x < -90.0)
+		ground_trails.append({"id": str((rd_v as Dictionary)["id"]), "pts": rt})
+	ground_trails.append({"id": "road_forest", "pts": [rail, Vector2(0.0, 868.0), Vector2(0.0, 1000.0), Vector2(0.0, 1260.0), Vector2(0.0, 1565.0), Vector2(0.0, 1730.0), Vector2(0.0, 2400.0)]})
 	for tk_v: Variant in ((P.get("farms_full", {}) as Dictionary).get("tracks", []) as Array):
 		var tp: Array = []
 		for q2_v: Variant in ((tk_v as Dictionary).get("pts", []) as Array):
 			tp.append(Vector2(float((q2_v as Array)[0]), float((q2_v as Array)[1])))
-		ground_trails.append({"id": "farm_" + str((tk_v as Dictionary).get("name", "")).validate_node_name(), "pts": _thin2(tp, 24.0)})
+		var tt := _thin2(tp, 24.0)
+		if str((tk_v as Dictionary).get("name", "")) == "the track from the west gate":
+			# (the plan's runs straight through three fields)
+			tt = tt.filter(func(q: Vector2) -> bool: return q.x < -770.0) + WEST_TRACK
+			_fields_back_from(WEST_TRACK, 2.3)
+			_fields_back_from(WEST_TRACK.slice(5), 4.3)          # (the beasts turn round there)
+		ground_trails.append({"id": "farm_" + str((tk_v as Dictionary).get("name", "")).validate_node_name(), "pts": tt})
 	for ct_v: Variant in ((P.get("camps_full", {}) as Dictionary).get("tracks", []) as Array):
 		var cp: Array = []
 		for q3_v: Variant in ((ct_v as Dictionary).get("pts", []) as Array):
@@ -1017,6 +1032,23 @@ func _build_pads_and_roads() -> void:
 	for gt_t: Dictionary in floor_palisade_gates:
 		if str(gt_t["name"]).begins_with("the east gate"):
 			ground_trails.append({"id": "track_transship_yard", "pts": [Vector2(float(gt_t["x"]), float(gt_t["z"])), TRANSSHIP_YARD]})
+
+
+## the fields beside a track end `gap` metres short of its middle: either long side of one that comes nearer is cut back from the end next to the track
+func _fields_back_from(track: Array, gap: float) -> void:
+	for fc: Dictionary in farm_cells:
+		var cn: Array[Vector2] = fc["corners"]
+		if cn.size() != 4:
+			continue
+		for k: int in range(1, track.size()):
+			for i: int in [0, 2]:
+				var off := func(c: Vector2) -> float: return Geometry2D.get_closest_point_to_segment(c, track[k - 1], track[k]).distance_to(c)
+				var near: int = i if off.call(cn[i]) < off.call(cn[i + 1]) else i + 1
+				while cn[i].distance_to(cn[i + 1]) > 1.0:
+					var q := Geometry2D.get_closest_points_between_segments(cn[i], cn[i + 1], track[k - 1], track[k])
+					if q[0].distance_to(q[1]) >= gap:
+						break
+					cn[near] = cn[near].move_toward(cn[near ^ 1], 0.1)
 
 
 static func _thin2(pts: Array, step: float) -> Array:
@@ -1153,6 +1185,13 @@ func raw_terrain_h(x: float, z: float, apply_pads: bool = true) -> float:
 			if d_box < 1.0 + bw_u:
 				var w_p: float = 1.0 - smooth01(1.0 - bw_u * 0.25, 1.0 + bw_u, d_box)
 				h = lerpf(h, float(pad["y"]), w_p)
+
+		# the ledge the lift road goes down on: level before the lift, then an even fall to the debris slope
+		if x > LIFT_LEDGE[3].x - 11.0 and x < LIFT_LEDGE[0].x + 16.0 and z < LIFT_LEDGE[0].y + 11.0 and z > LIFT_LEDGE[3].y - 11.0 and not lifts.is_empty():
+			var q := Vector2(x, z)
+			var on := Geometry2D.get_closest_point_to_segment(q, LIFT_LEDGE[0] + Vector2(5.0, 0.0), LIFT_LEDGE[3])
+			var fall: float = clampf((LIFT_LEDGE[2].x - on.x) / (LIFT_LEDGE[2].x - LIFT_LEDGE[3].x), 0.0, 1.0)
+			h = lerpf(h, float(lifts[0]["y0"]) - LIFT_LEDGE_FALL * fall, 1.0 - smooth01(4.0, 11.0, q.distance_to(on)))
 
 	return h
 

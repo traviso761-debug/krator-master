@@ -6,6 +6,8 @@ extends RefCounted
 ## Tribal-Trademarked Walkable Deck Buildings, 8 Ground Precincts, 4 Seasonal `KCAMP` Clan Grounds,
 ## and the Fenced Yuni Geomancer Licensed Oil Enclave (`yuni.oil.mavs`).
 
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+
 var canopy_door_rig: Dictionary = {}
 var ground_br_city: Node3D = null
 var clan_camp_tent_nodes: Array[Node3D] = []
@@ -47,7 +49,7 @@ func build_all(
 	canopy_door_rig = KratorKitDoors.create_rig(canopy_root, "CanopyDoors")
 
 	_build_platforms_stairs_and_rooms(layout, mat_lib, interiors, canopy_root, interiors_root)
-	_build_rope_bridges(layout, mat_lib, canopy_root)
+	_build_rope_bridges(layout, mat_lib, interiors, canopy_root)
 	_build_spirals_and_working_lifts(layout, mat_lib, canopy_root)
 	_build_hero_landmarks(layout, mat_lib, interiors, canopy_root)
 	_build_ground_precincts_camps_and_oil_enclave(layout, mat_lib, interiors, outskirts_root, interiors_root)
@@ -443,6 +445,8 @@ func _build_platforms_stairs_and_rooms(
 				var rim1_2: Vector2 = MavsRefugeLayout.plat_xz(p, r_out, a1)
 				var out_n2: Vector2 = MavsRefugeLayout.plat_out_dir(p, a_mid)
 				var out_n3 := Vector3(out_n2.x, 0.0, out_n2.y)
+				# (nobody stands at the rim, in its ropes and posts and the columns behind them)
+				interiors.places.block(Vector3(rim0_2.x + rim1_2.x, y_top * 2.0, rim0_2.y + rim1_2.y) * 0.5 - out_n3 * 0.2, -(rim1_2 - rim0_2).angle(), Vector3(rim0_2.distance_to(rim1_2), 1.8, 0.4))
 				MavsRefugeTerrainTrees._emit_quad_outward(
 					trim_st,
 					Vector3(rim0_2.x, y_bot, rim0_2.y), out_n3, Vector2(0.0, 0.0),
@@ -519,6 +523,7 @@ func _build_platforms_stairs_and_rooms(
 					var hv: Vector3 = top_p - bot_p
 					var hlen: float = hv.length()
 					MavsRefugeTerrainTrees._add_oriented_box_mesh(rope_st, (bot_p + top_p) * 0.5, hv / maxf(0.1, hlen), Vector3.RIGHT, hlen, 0.12, 0.12)
+					interiors.places.block(bot_p + Vector3(hv.x, 0.0, hv.z) / hv.y, 0.0, Vector3(1.4, 2.0, 1.4))         # (it leans in over the deck)
 
 		# Radial Stair Flights connecting every level `k -> k+1` (`BoxShape3D` smooth ramp collider + stepped visual!)
 		for bv: Variant in p["bays"]:
@@ -534,6 +539,10 @@ func _build_platforms_stairs_and_rooms(
 				var sv_st: Vector3 = p_top - p_bot
 				var slen_st: float = sv_st.length()
 				var tan_v := Vector3(-sin(a_st), 0.0, cos(a_st))
+
+				# (nobody stands in the stairwell: a sector, taken as broad as it is at its outer end)
+				interiors.places.block(Vector3(p_bot.x + p_top.x, p_bot.y * 2.0, p_bot.z + p_top.z) * 0.5, atan2(cos(a_st), sin(a_st)),
+					Vector3((float(st_d["angB"]) - float(st_d["angA"])) * float(st_d["rTop"]), sv_st.y + 0.3, float(st_d["run"])))
 
 				# Smooth kinematic ramp collider + stringers + 14 treads
 				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, (p_bot + p_top) * 0.5 - Vector3(0.0, 0.14, 0.0), sv_st / maxf(0.1, slen_st), tan_v, slen_st + 0.4, 0.28, w_st)
@@ -599,6 +608,9 @@ func _build_platforms_stairs_and_rooms(
 		# Overhead hoist jib & tackle on big hangar bays + water/fodder trough inside bay (`56-levels.js:435, 453-455`)
 		var in_bay: Vector3 = lpos - out_v * 4.2 + side_r * (2.6 if rst_i % 2 == 0 else -2.6)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, in_bay + Vector3(0.0, 0.45, 0.0), side_r, out_v, 2.2, 0.68, 0.85)
+		var out_yaw: float = atan2(out_v.x, out_v.z)
+		interiors.places.block(in_bay, out_yaw, Vector3(2.2, 0.8, 0.85))
+		interiors.places.block(lpos + out_v * (lip_l * 0.5 - 1.5), out_yaw, Vector3(lip_w, 3.0, lip_l + 3.0))         # (the flyer's own: its lip, and where it sits behind it)
 		if is_big_lip:
 			var h_beam_y: float = float(rst["y"]) + float(rst.get("H", 6.5)) - 0.65
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(lpos.x, h_beam_y, lpos.z) + out_v * (lip_l * 0.25), out_v, side_r, lip_l * 0.9 + 1.4, 0.36, 0.36)
@@ -639,6 +651,7 @@ func _build_platforms_stairs_and_rooms(
 				if not near_lip:
 					# Timber perch rail between posts (`56-levels.js:558`)
 					MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(0.5 * (q0_h.x + q1_h.x), y_hc + 1.18, 0.5 * (q0_h.y + q1_h.y)), dir_h, out_h, w_h - 0.25, 0.14, 0.14)
+					interiors.places.block(Vector3(0.5 * (q0_h.x + q1_h.x), y_hc, 0.5 * (q0_h.y + q1_h.y)), atan2(out_h.x, out_h.z), Vector3(w_h, 1.25, 0.14))
 				if is_main_hc and (pi_hc % 3 != 1):
 					var drop_h: float = 1.65 if near_lip else lerpf(2.35, minf(4.25, h_hc - 1.15), MavsRefugeLayout.hash2_i(int(p_hc["id"]) * 43 + pi_hc, 511))
 					var cm_key: String = curtain_mats[(int(p_hc["id"]) + pi_hc) % curtain_mats.size()]
@@ -1135,6 +1148,7 @@ func _build_lower_room_enclosure(
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(mid_r.x, y0 + 0.55, mid_r.z), v_rad / l_rad, tan_r, l_rad, 1.10, 0.22)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(p_out_r.x, y0 + h * 0.5, p_out_r.y), Vector3.UP, tan_r, h, 0.26, 0.26)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(web_st, mid_r, v_rad / l_rad, tan_r, l_rad, h * 0.92, 0.06)
+				interiors.places.block(Vector3(mid_r.x, y0, mid_r.z), atan2(v_rad.x, v_rad.z), Vector3(0.26, h, l_rad + 0.26))
 			elif kind_s not in ["roost", "hangar"]:
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st, mid_r, v_rad / l_rad, tan_r, l_rad, h, 0.24)
 				MavsRefugeTerrainTrees._add_oriented_box_collider(col_sb, mid_r, v_rad / l_rad, tan_r, l_rad, h, 0.24)
@@ -1171,6 +1185,7 @@ func _build_lower_room_enclosure(
 					MavsRefugeTerrainTrees._add_oriented_box_mesh(crimson_st, cmid_flr + Vector3(0.0, h - lint_hb - 0.10, 0.0), cdir, cin, portal_w + 0.52, 0.20, 0.40)
 				else:
 					MavsRefugeTerrainTrees._add_oriented_box_mesh(mahogany_st, Vector3(c0_2.x, y0 + h * 0.5, c0_2.y), Vector3.UP, cdir, h, 0.30, 0.30)
+					interiors.places.block(Vector3(c0_2.x, y0, c0_2.y), 0.0, Vector3(0.3, h, 0.3))
 					MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, cmid_flr + Vector3(0.0, h - 0.24, 0.0), cdir, cin, clen, 0.44, 0.30)
 			elif clen > 3.10:
 				# Framed Walk-Through Concourse Doorway (`w = 1.62 m`) + Ajar Carved Timber Door + Flanking Occupancy-Lit Windows!
@@ -1191,6 +1206,7 @@ func _build_lower_room_enclosure(
 				# Ajar carved door leaf swung inward into room corner so walker & NPCs pass freely!
 				var open_dir: Vector3 = (-cin * 0.88 + cdir * 0.47).normalized()
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(door_wood_st, cmid_flr - cdir * (c_door_w * 0.42) - cin * 0.48 + Vector3(0.0, c_door_h * 0.49, 0.0), open_dir, Vector3(-open_dir.z, 0.0, open_dir.x), 1.05, c_door_h - 0.06, 0.07)
+				interiors.places.block(cmid_flr, atan2(cin.x, cin.z), Vector3(c_door_w, c_door_h, 2.0))         # (nor in the doorway, where the leaf is)
 			else:
 				var cmid := Vector3(cmid_flr.x, y0 + h * 0.5, cmid_flr.z)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(wall_st if kind_s != "web" else trim_st, cmid, cdir, cin, clen + 0.16, h, 0.28)
@@ -1552,6 +1568,7 @@ func _build_satellite_features(
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(soffit_st, cpos + Vector3(0.0, hh - 0.05, 0.0), right_v, out_d, hr_s * 2.0 - 0.12, 0.06, hr_s * 2.0 - 0.12)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, apex_s + Vector3(0.0, 0.25, 0.0), Vector3.UP, right_v, 0.65, 0.18, 0.18)
 		interiors.register_bed(cpos - out_d * (sz * 0.22), atan2(out_d.x, out_d.z), pid, tribe_k, "hammock", true)
+		interiors.places.block(cpos, atan2(out_d.x, out_d.z), Vector3(sz * 0.9 + 0.22, hh, sz * 0.9 + 0.22))
 
 	# Concentric raised bough-farm planter rings with lush green crops on agricultural satellites (`55-arch.js:885-895`!)
 	var suse: String = str(p.get("use", ""))
@@ -1585,6 +1602,7 @@ func _build_satellite_features(
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(trim_st, Vector3(bxz.x, fy + 0.22, bxz.y), tan_b, rad_b, bed_l, 0.44, 1.45)
 				var crop_h: float = 0.85 if ((bi_c + ring_idx) % 3 == 0) else 0.48
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(crp_c, Vector3(bxz.x, fy + 0.38 + crop_h * 0.5, bxz.y), tan_b, rad_b, bed_l - 0.28, crop_h, 1.18)
+				interiors.places.block(Vector3(bxz.x, fy, bxz.y), atan2(rad_b.x, rad_b.z), Vector3(bed_l, 0.38 + crop_h, 1.45))
 			r_ring += 2.65
 			ring_idx += 1
 		interiors.register_workstation("sat_farm_%d" % pid, "bough_farmer", Vector3(cx, fy, cz), 0.0, pid)
@@ -1598,6 +1616,7 @@ func _build_satellite_features(
 func _build_rope_bridges(
 	layout: MavsRefugeLayout,
 	mat_lib: MavsRefugeMaterials,
+	interiors: MavsRefugeInteriors,
 	canopy_root: Node3D
 ) -> void:
 	var deck_st := SurfaceTool.new()
@@ -1645,6 +1664,7 @@ func _build_rope_bridges(
 			# Catenary plank deck + kinematic BoxShape3D deck & low curb colliders
 			MavsRefugeTerrainTrees._add_oriented_box_mesh(deck_st, smid - Vector3(0.0, 0.10, 0.0), sdir, side, sl + 0.12, 0.20, bw)
 			MavsRefugeTerrainTrees._add_oriented_box_collider(br_sb, smid - Vector3(0.0, 0.12, 0.0), sdir, side, sl + 0.16, 0.24, bw + 0.2)
+			interiors.places.block(smid, atan2(fwd.x, fwd.z), Vector3(bw + 0.8, 2.0, sl))         # (nobody stands on a bridge, where the others cross)
 
 			# Main overhead catenary suspension cables + handrails + vertical hangers
 			var cy0: float = lerpf(pa.y + 3.4, pb.y + 3.4, t0) - (float(br["sag"]) + 1.8) * 4.0 * t0 * (1.0 - t0)
@@ -2135,6 +2155,7 @@ func _build_hero_landmarks(
 		var col_st: SurfaceTool = cc_crimson_st if (di % 3 == 0) else (cc_emerald_st if (di % 3 == 2) else cc_wall_st)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(col_st, Vector3(p0.x, cc_y + drum_h * 0.5, p0.y), Vector3.UP, tan_d, drum_h, 0.54, 0.54)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, Vector3(p0.x, cc_y + 0.24, p0.y), Vector3.UP, tan_d, 0.48, 0.68, 0.68)
+		interiors.places.block(Vector3(p0.x, cc_y, p0.y), 0.0, Vector3(0.9, drum_h, 0.9))
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, Vector3(p0.x, cc_y + drum_h - 0.22, p0.y), Vector3.UP, tan_d, 0.44, 0.68, 0.68)
 
 		var is_portal: bool = false
@@ -2151,6 +2172,7 @@ func _build_hero_landmarks(
 				var hcol_p: Vector3 = mid_w + out_d * 3.45 + tan_d * (hp_s * (seg_w * 0.46))
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_crimson_st, hcol_p + Vector3(0.0, 2.35, 0.0), Vector3.UP, tan_d, 4.70, 0.42, 0.42)
 				MavsRefugeTerrainTrees._add_oriented_box_mesh(cc_gilt_st, hcol_p + Vector3(0.0, 0.20, 0.0), Vector3.UP, tan_d, 0.40, 0.56, 0.56)
+				interiors.places.block(hcol_p, 0.0, Vector3(0.6, 4.7, 0.6))
 			var hood_w: float = seg_w + 1.65
 			var hood_rise: float = 1.95
 			_emit_gable_tympanum(cc_gable_st, mid_w + out_d * 3.45 + Vector3(0.0, 4.65, 0.0), tan_d, out_d, hood_w - 0.30, hood_rise, 0.26)
@@ -2457,6 +2479,7 @@ func _build_hero_landmarks(
 		var vr: float = sl_rt + 9.5
 		var vp := Vector3(sl_x + cos(va) * vr, sl_y, sl_z + sin(va) * vr)
 		MavsRefugeTerrainTrees._add_oriented_box_mesh(vat_st, vp + Vector3(0.0, 0.48, 0.0), Vector3.RIGHT, Vector3.BACK, 2.6, 0.96, 2.6)
+		interiors.places.block(vp, 0.0, Vector3(2.6, 0.96, 2.6))
 		var liq := CylinderMesh.new()
 		liq.top_radius = 1.05
 		liq.bottom_radius = 1.05
@@ -2770,7 +2793,7 @@ func _build_ground_precincts_camps_and_oil_enclave(
 			if cdr.get("root") != null:
 				(cdr["root"] as Node3D).visible = false
 			KratorKitDoors.clear_rig(cdr)
-		_build_kit_lot_colliders(c_city, camp_lots, c_node)
+		_build_kit_lot_colliders(c_city, camp_lots, c_node, interiors.places)
 		KratorMultikitCity.update_lighting(c_node, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 		clan_camp_tent_nodes.append(c_node)
 		clan_lot_count += camp_lots.size()
@@ -2785,7 +2808,7 @@ func _build_ground_precincts_camps_and_oil_enclave(
 		if dr_root != null:
 			dr_root.visible = false
 		KratorKitDoors.clear_rig(br_dr)
-	_build_kit_lot_colliders(br_city, br_lots, ground_br_city)
+	_build_kit_lot_colliders(br_city, br_lots, ground_br_city, interiors.places)
 	KratorMultikitCity.update_lighting(ground_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 	stats["ground_br_lots"] = br_lots.size() + clan_lot_count
 
@@ -2807,7 +2830,7 @@ func _build_ground_precincts_camps_and_oil_enclave(
 	geomancer_oil_city = oil_city.build_plan({"lots": oil_lots})
 	geomancer_oil_city.name = "YuniGeomancerOilEnclave"
 	outskirts_root.add_child(geomancer_oil_city)
-	_build_kit_lot_colliders(oil_city, oil_lots, geomancer_oil_city)
+	_build_kit_lot_colliders(oil_city, oil_lots, geomancer_oil_city, interiors.places)
 	KratorMultikitCity.update_lighting(geomancer_oil_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_ELECTRIFIED, 0.0)
 	stats["geomancer_lots"] = oil_lots.size()
 
@@ -2905,8 +2928,11 @@ static func _spawn_tlaai_totem_post(
 	mat_lib: MavsRefugeMaterials,
 	pos: Vector3,
 	tlaai_s: String,
-	tribe_s: String
+	tribe_s: String,
+	places: KTownPlaces = null
 ) -> void:
+	if places != null:
+		places.block(pos, 0.0, Vector3(0.44, 3.2, 0.44))
 	var post_m := CylinderMesh.new()
 	post_m.top_radius = 0.16
 	post_m.bottom_radius = 0.22
@@ -2924,16 +2950,20 @@ static func _spawn_tlaai_totem_post(
 	parent.add_child(plq_mi)
 
 
-static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Array, parent: Node3D) -> void:
+## `places`: where nobody is to stand in these houses either
+static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Array, parent: Node3D, places: KTownPlaces = null) -> void:
 	var sb := StaticBody3D.new()
 	sb.name = "KitBuildingsStaticBody"
 	parent.add_child(sb)
 
 	var shape_cache: Dictionary = {} # pid -> ConcavePolygonShape3D
+	var bounds: Dictionary = {} # pid -> AABB
 	for lot_v: Variant in lots:
 		var lot: Dictionary = lot_v
 		var parsed: Dictionary = KratorKits.parse_key(str(lot.get("key", "")), city_builder.default_kit)
 		var pid: String = str(parsed["qkey"]) + "#" + str(int(lot.get("v", 0)))
+		if not city_builder.protos.has(pid):
+			pid = str(parsed["qkey"]) + "#0"          # (what `build_plan` draws when the pack has not got that variant)
 		if not city_builder.protos.has(pid):
 			continue
 		if not shape_cache.has(pid):
@@ -2961,6 +2991,7 @@ static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Arr
 				var tri := cm.create_trimesh_shape()
 				tri.backface_collision = true
 				shape_cache[pid] = tri
+				bounds[pid] = cm.get_aabb()
 			else:
 				shape_cache[pid] = null
 
@@ -2970,6 +3001,9 @@ static func _build_kit_lot_colliders(city_builder: KratorMultikitCity, lots: Arr
 			cs.shape = sh
 			cs.transform = KratorMultikitCity._lot_transform(lot)
 			sb.add_child(cs)
+			if places != null:
+				var box: AABB = bounds[pid]
+				places.block(cs.transform * (box.position + Vector3(box.size.x, 0.0, box.size.z) * 0.5), float(lot.get("ry", 0.0)), box.size)
 
 
 func _spawn_indoor_omni(parent: Node3D, pos: Vector3, is_cool: bool, energy: float, rng: float, room_id: String = "", room_kind: String = "apt") -> void:

@@ -286,34 +286,29 @@ void fragment() {
 				continue
 			var bdir: Vector3 = v_ab / blen
 			var bright := Vector3(-bdir.z, 0.0, bdir.x).normalized()
-			var bmid: Vector3 = (p_a + p_b) * 0.5
-			var arch_h: float = 0.55
-
-			var n_segs: int = 8
-			for si: int in range(n_segs):
-				var u0: float = float(si) / float(n_segs)
-				var u1: float = float(si + 1) / float(n_segs)
-				var um: float = 0.5 * (u0 + u1)
-				var y0_b: float = lerpf(p_a.y, p_b.y, u0) + sin(u0 * PI) * arch_h
-				var y1_b: float = lerpf(p_a.y, p_b.y, u1) + sin(u1 * PI) * arch_h
-				var q0: Vector3 = Vector3(lerpf(p_a.x, p_b.x, u0), y0_b, lerpf(p_a.z, p_b.z, u0))
-				var q1: Vector3 = Vector3(lerpf(p_a.x, p_b.x, u1), y1_b, lerpf(p_a.z, p_b.z, u1))
+			# (the deck in 8 pieces, and a ramp at either end)
+			var cuts: Array[float] = [-MavsRefugeLayout.BRIDGE_RAMP]
+			for ci: int in range(9):
+				cuts.append(blen * ci / 8.0)
+			cuts.append(blen + MavsRefugeLayout.BRIDGE_RAMP)
+			for si: int in range(1, cuts.size()):
+				var q0: Vector3 = p_a + bdir * cuts[si - 1] + Vector3.UP * MavsRefugeLayout.plank_rise(cuts[si - 1], blen)
+				var q1: Vector3 = p_a + bdir * cuts[si] + Vector3.UP * MavsRefugeLayout.plank_rise(cuts[si], blen)
 				var seg_v: Vector3 = q1 - q0
 				var seg_l: float = seg_v.length()
-				_add_oriented_box_mesh(br_plank_st, (q0 + q1) * 0.5 - Vector3(0.0, 0.09, 0.0), seg_v / maxf(0.05, seg_l), bright, seg_l + 0.05, 0.18, bw)
-				_add_oriented_box_collider(br_sb, (q0 + q1) * 0.5 - Vector3(0.0, 0.12, 0.0), seg_v / maxf(0.05, seg_l), bright, seg_l + 0.12, 0.24, bw)
-				for sgn: float in [-1.0, 1.0]:
-					var rail_off: Vector3 = bright * (sgn * (bw * 0.5 - 0.12))
-					_add_oriented_box_mesh(br_tim_st, (q0 + q1) * 0.5 + rail_off + Vector3(0.0, 0.96, 0.0), seg_v / maxf(0.05, seg_l), bright, seg_l + 0.04, 0.11, 0.11)
-					_add_oriented_box_mesh(br_tim_st, q0 + rail_off + Vector3(0.0, 0.48, 0.0), Vector3.UP, bright, 1.05, 0.14, 0.14)
-				if si == 2 or si == 5:
+				_add_oriented_box_mesh(br_plank_st, (q0 + q1) * 0.5 - Vector3(0.0, 0.09, 0.0), seg_v / seg_l, bright, seg_l + 0.05, 0.18, bw)
+				_add_oriented_box_collider(br_sb, (q0 + q1) * 0.5 - Vector3(0.0, 0.12, 0.0), seg_v / seg_l, bright, seg_l + 0.12, 0.24, bw)
+				if si in [2, 4, 7, 10]:                      # (posts under the deck's ends, and two pairs in the water)
 					var gy_p: float = layout.terrain_h(q0.x, q0.z)
 					var ph_p: float = maxf(1.2, q0.y - gy_p + 0.6)
 					for sgn2: float in [-1.0, 1.0]:
 						_add_oriented_box_mesh(br_tim_st, Vector3(q0.x, q0.y - ph_p * 0.5, q0.z) + bright * (sgn2 * (bw * 0.42)), Vector3.UP, bright, ph_p, 0.28, 0.28)
-				var _unused_um: float = um
-
-			var _unused_mid := bmid
+				if si == 1 or si == cuts.size() - 1:
+					continue                                  # (a ramp has no rails)
+				for sgn: float in [-1.0, 1.0]:
+					var rail_off: Vector3 = bright * (sgn * (bw * 0.5 - 0.12))
+					_add_oriented_box_mesh(br_tim_st, (q0 + q1) * 0.5 + rail_off + Vector3(0.0, 0.96, 0.0), seg_v / seg_l, bright, seg_l + 0.04, 0.11, 0.11)
+					_add_oriented_box_mesh(br_tim_st, q0 + rail_off + Vector3(0.0, 0.48, 0.0), Vector3.UP, bright, 1.05, 0.14, 0.14)
 
 		var bp_m: ArrayMesh = br_plank_st.commit()
 		if bp_m.get_surface_count() > 0:
