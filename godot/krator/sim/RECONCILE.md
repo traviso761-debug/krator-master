@@ -1469,7 +1469,20 @@ cham), called in place. Its seat, ground and far blocks are `data/longsong-open/
   all: at 150 / 190 over four vats, 107 meals were short.
 - **I2, the audit's.** The adapter put the refectory hall's store at the door the next porter was bound for, not where the
   load was set down; a store now also counts at its own point.
-- **Not drawn:** the vats, like the halls' other counted containers, have no prop in the rooms yet.
+- **Not drawn:** the vats had no prop in the rooms (drawn since: the next entry).
+
+**Longsong's serving vats drawn (2026-12-26).** `SERVING` (`ov_monastery_econ.gd`) places them, `STORES` counts the same pieces, and
+the full test (39 / 0) checks that the two agree, that each stands clear on its floor and that it holds its level.
+- **Nine vats and twelve arks.** Butter tea in the catalog's staved vat, tsampa in lidded meal arks: one tub cannot hold both, and
+  a full-size vat holds a tonne, so the Assembly Hall needs one where four small ones were counted. Audit still 25 / 0, 0 short, walking 14.5%.
+- **The Debate Court has a stand in each arcade** (`debate_hall`, `debate_west`): from one side the far debaters are over 40 m off.
+- **The Assembly Hall is served from the Red Vestibule** at its south door: its own wall is full.
+- **Trap: much of the case's furniture has no collider**, and a headless run reads every MultiMesh transform as identity, so a physics
+  probe passed a vat standing in an armillary sphere. Rasterise the case's `world.glb` triangles instead, and look at the picture.
+- **Trap: the catalog pack stands four iron posts round the round vat** (its exporter's `repairedStruts`): `no_struts` leaves them out.
+- Catalog pieces under Longsong's roofs no longer take the weather's moss (`_keep_dry`).
+- **Still not drawn:** the Assembly Hall's oil jars and incense chests, the meal arks of the wheel, Vault, drill ground, gardens and
+  orchard, and the two stalls' chests. Several library rooms are close to black at noon in the scene.
 
 ## 6. Keeping it from drifting again
 

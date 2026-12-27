@@ -41,6 +41,60 @@ func _in_room(m: RefCounted, rid: String, p: Vector3) -> bool:
 	return false
 
 
+## the halls' serving stands (ov_monastery_econ.gd SERVING): every vat and ark the halls' stores count is drawn, on its
+## floor, clear of every wall, desk and post round it, and a store's vats hold its tea and its arks its tsampa
+func _serving(m: RefCounted) -> void:
+	var Econ := load("res://oidong/ov_monastery_econ.gd") as GDScript
+	var Sim := load("res://oidong/ov_monastery_sim.gd") as GDScript
+	var KP := load("res://oidong/ov_kit_piece.gd") as GDScript
+	var c := Econ.get_script_constant_map()
+	var node: Node3D = m.get("node")
+	var space := node.get_world_3d().direct_space_state
+	var drawn := {}
+	var bad: Array = []
+	for r_v: Variant in (KP.get("placed") as Array):
+		var r: Dictionary = r_v
+		var n := r["node"] as Node3D
+		if n == null or not n.has_meta("serving"):
+			continue
+		var id := str(n.get_meta("serving"))
+		var key := str(n.get_meta("kit_root"))
+		var D: Dictionary = drawn.get(id, {})
+		D[key] = int(D.get(key, 0)) + 1
+		drawn[id] = D
+		var moved := float(r.get("moved", NAN))
+		if is_nan(moved) or absf(moved) > 0.6:
+			bad.append("%s %s off its floor (%s)" % [id, key, moved])
+		for sb: Node in n.find_children("*", "StaticBody3D", true, false):
+			var cs := sb.get_child(0) as CollisionShape3D
+			var bx := (cs.shape as BoxShape3D).duplicate() as BoxShape3D
+			bx.size.y -= 0.2
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = bx
+			q.transform = cs.global_transform
+			q.exclude = [(sb as StaticBody3D).get_rid()]
+			for h: Dictionary in space.intersect_shape(q, 4):
+				bad.append("%s %s stands in %s" % [id, key, (h["collider"] as Node).name])
+	var want := 0
+	for id2: String in (c["SERVING"] as Dictionary):
+		var cap := {"butter_tea": 0.0, "tsampa": 0.0}
+		for s: Array in (c["STORES"] as Dictionary)[id2]:
+			var vat: bool = str(s[0]) == "tea vat"
+			if not vat and str(s[0]) != "meal ark":
+				continue
+			want += int(s[1])
+			var got := int((drawn.get(id2, {}) as Dictionary).get(c["TEA_VAT"] if vat else c["MEAL_ARK"], 0))
+			if got != int(s[1]):
+				bad.append("%s counts %d of its %s, %d drawn" % [id2, int(s[1]), s[0], got])
+			var g := "butter_tea" if vat else "tsampa"
+			cap[g] += float(s[1]) * float(s[3]) * float((c["KG_M3"] as Dictionary)[g])
+		for hl: Array in (Sim.get_script_constant_map()["HAULS"] as Array):
+			for g2: String in (hl[2] as Dictionary):
+				if str(hl[1]) == id2 and cap.has(g2) and float(hl[2][g2]) > float(cap[g2]):
+					bad.append("%s keeps %.0f kg of %s, its pieces hold %.0f" % [id2, float(hl[2][g2]), g2, float(cap[g2])])
+	ok("M4: the halls' %d tea vats and meal arks drawn as their stores count them, on the floor, clear, holding their levels" % want, want == 21 and bad.is_empty(), str(bad.slice(0, 8)))
+
+
 func _initialize() -> void:
 	print("=== oidong_monastery_full_test ===")
 	scene = (load("res://oidong.tscn") as PackedScene).instantiate()
@@ -311,6 +365,10 @@ func _physics_process(_dt: float) -> bool:
 			int(ast.get("bell_cues", 0)), int(ast.get("chime_cues", 0)), int(ast.get("cham_drum_cues", 0)), str(ast.get("vault_hum_active", false))],
 			int(ast.get("bell_cues", 0)) >= 1 and int(ast.get("chime_cues", 0)) >= 1 and int(ast.get("cham_drum_cues", 0)) >= 1 and bool(ast.get("vault_hum_active", false)))
 
+	if not (m.get("stats") as Dictionary).has("kit_snap"):   # (a short headless run may end before the scene has seated its pieces)
+		(m.get("stats") as Dictionary)["kit_snap"] = (load("res://oidong/ov_kit_piece.gd") as GDScript).call("snap_all", (m.get("node") as Node3D).get_world_3d().direct_space_state)
+		m.set("_snap_frames", -1)
+	_serving(m)
 	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

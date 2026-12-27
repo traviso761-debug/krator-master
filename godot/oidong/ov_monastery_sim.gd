@@ -95,7 +95,8 @@ const JOBS := [["cook", 30], ["porter", 28], ["carter", 6]]
 const HAULS := [["refectory", "refectory_hall", {"tsampa": 600.0, "butter_tea": 800.0}],
 	["assembly", "assembly_hall", {"lamp_oil": 30.0, "incense": 24.0}],
 	["refectory", "assembly_hall", {"tsampa": 250.0, "butter_tea": 330.0}],
-	["refectory", "debate_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
+	["refectory", "debate_hall", {"tsampa": 90.0, "butter_tea": 120.0}],
+	["refectory", "debate_west", {"tsampa": 90.0, "butter_tea": 120.0}],
 	["refectory", "library_hall", {"tsampa": 60.0, "butter_tea": 80.0}],
 	["refectory", "library_west", {"tsampa": 80.0, "butter_tea": 107.0}],
 	["refectory", "library_front", {"tsampa": 30.0, "butter_tea": 40.0}],
@@ -119,8 +120,8 @@ const HALL_MESS := {"PRAY": ["assembly", "assembly_hall"], "DEBATE": ["debate", 
 	"TURN_WHEEL": ["wheel", "wheel_hall"], "KEEP": ["vault", "vault_hall"], "DRILL": ["drill", "drill_hall"]}
 const HALL_STORE := {"refectory": "refectory_hall", "assembly": "assembly_hall", "debate": "debate_hall", "library": "library_hall",
 	"wheel": "wheel_hall", "vault": "vault_hall", "drill": "drill_hall", "gardens": "gardens_hall", "orchard": "orchard_hall"}
-## a hall whose desks lie too far apart for one vat: a vat in each wing, a diner fed from the nearest (_hall_store)
-const WING_VATS := {"library": ["library_hall", "library_west", "library_front", "library_rock_e", "library_rock_n", "library_rock_w"]}
+## a hall whose desks (a court whose debaters) lie too far apart for one vat: a vat in each wing, a diner fed from the nearest (_hall_store)
+const WING_VATS := {"debate": ["debate_hall", "debate_west"], "library": ["library_hall", "library_west", "library_front", "library_rock_e", "library_rock_n", "library_rock_w"]}
 ## the econ's works and who counts as at work there: [the sim's place, the activities, the people's jobs]
 const STAFF := {"gardens": [["gardens"], ["FARM"]], "orchard": [["orchard"], ["FARM"]],
 	"printing_house": [["printing-house"], ["WORK"]], "restoration_halls": [["restoration-halls"], ["WORK"]],

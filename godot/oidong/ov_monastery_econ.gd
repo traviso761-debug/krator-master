@@ -87,16 +87,17 @@ const STORES := {
 	"assembly": [["shrine chest", 6, 340.0, 0.5]],
 	"restoration_halls": [["bench locker", 10, 300.0, 0.5]],
 	"refectory_hall": [["serving vat", 16, 300.0, 0.4]],
-	"assembly_hall": [["lamp-oil jar", 6, 60.0, 0.07], ["incense chest", 4, 30.0, 0.06], ["serving vat", 4, 300.0, 0.4]],
+	"assembly_hall": [["lamp-oil jar", 6, 60.0, 0.07], ["incense chest", 4, 30.0, 0.06], ["tea vat", 1, 1154.0, 1.049], ["meal ark", 3, 190.0, 0.173]],
 	# (food served in the halls the monks keep their day in: the owner's ruling, 2026-12-13, "food in the halls")
-	"debate_hall": [["serving vat", 3, 300.0, 0.4]],
+	"debate_hall": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 1, 190.0, 0.173]],
+	"debate_west": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 1, 190.0, 0.173]],
 	# (one in each wing of the archives, every desk within 39 m of one: a single set left the far desks 100 m off)
-	"library_hall": [["serving vat", 1, 300.0, 0.4]],
-	"library_west": [["serving vat", 1, 300.0, 0.4]],
-	"library_front": [["serving vat", 1, 300.0, 0.4]],
-	"library_rock_e": [["serving vat", 1, 300.0, 0.4]],
-	"library_rock_n": [["serving vat", 1, 300.0, 0.4]],
-	"library_rock_w": [["serving vat", 1, 300.0, 0.4]],
+	"library_hall": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 1, 190.0, 0.173]],
+	"library_west": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 1, 190.0, 0.173]],
+	"library_front": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 1, 190.0, 0.173]],
+	"library_rock_e": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 2, 190.0, 0.173]],
+	"library_rock_n": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 1, 190.0, 0.173]],
+	"library_rock_w": [["tea vat", 1, 1154.0, 1.049], ["meal ark", 1, 190.0, 0.173]],
 	"wheel_hall": [["meal ark", 1, 120.0, 0.2]],
 	"vault_hall": [["meal ark", 1, 120.0, 0.2]],
 	"drill_hall": [["meal ark", 3, 120.0, 0.2]],
@@ -105,6 +106,25 @@ const STORES := {
 	# (the lay's paid food near their work: the owner's go-ahead, 2026-12-13, "lay food stalls")
 	"works_stall": [["stall chest", 3, 360.0, 0.6]],
 	"hostel_stall": [["stall chest", 3, 360.0, 0.6]],
+}
+## the serving stands in the halls, as they are drawn (ov_monastery_props.gd): each store's [the row's middle on the floor (page
+## frame), its yaw (its back, local -z, to a wall), its pieces along the wall]. Butter tea in the staved vat, tsampa in the
+## lidded arks; STORES counts the same pieces (their catalog size x FILL). Clear of the walks, doors and all
+## the furniture, much of which has no collider (its triangles rasterised from the case's world.glb, 2026-12-26), and no desk or
+## debater over 40 m from one. The Assembly Hall's stand in the Red Vestibule at its south door: its own wall has no room for
+## them between the pots, banners and lamps. A porter sets his load down in front of the first row
+const TEA_VAT := "xanadu_trade_vat"
+const MEAL_ARK := "generic_meal_ark"
+const SERVING := {
+	"assembly_hall": [[Vector3(5.9, 40.0, 103.2), PI, [TEA_VAT, MEAL_ARK, MEAL_ARK, MEAL_ARK]]],
+	"debate_hall": [[Vector3(33.0, 40.0, 49.0), -PI * 0.5, [TEA_VAT, MEAL_ARK]]],
+	"debate_west": [[Vector3(-33.0, 40.0, 49.0), PI * 0.5, [TEA_VAT, MEAL_ARK]]],
+	"library_hall": [[Vector3(55.0, 49.0, 55.7), -PI * 0.5, [TEA_VAT, MEAL_ARK]]],
+	"library_west": [[Vector3(-59.9, 53.5, 54.3), -PI * 0.5, [TEA_VAT, MEAL_ARK]]],
+	"library_front": [[Vector3(2.3, 49.0, 22.7), 0.0, [TEA_VAT, MEAL_ARK]]],
+	"library_rock_e": [[Vector3(50.8, 53.5, 125.5), -PI * 0.5, [TEA_VAT, MEAL_ARK, MEAL_ARK]]],
+	"library_rock_n": [[Vector3(-11.0, 53.5, 113.1), PI * 0.5, [TEA_VAT, MEAL_ARK]]],
+	"library_rock_w": [[Vector3(-39.67, 53.5, 118.0), PI * 0.5, [TEA_VAT, MEAL_ARK]]],
 }
 ## the stores whose stock is held in the store furniture drawn in their rooms (the interiors' sacks, casks, jars, crates,
 ## bins, larders, vats, kegs, chests and baskets: the exporter's `containers`): their room is what those hold, and the
@@ -264,8 +284,9 @@ const DEPOT_DEFS := {
 	# the serving stores where the food is eaten and the lamps burn, up on the rock (the refectory and the Great Assembly
 	# Hall, the sim's places): the porters carry their stock up from the kitchens and the shrine store in the ward
 	"refectory_hall": {"name": "The Refectory's serving vats", "kind": "hall", "pos": Vector3(40.0, 40.0, 40.0), "bay": Vector3(40.0, 40.0, 40.0), "cap": 0.0},
-	"assembly_hall": {"name": "The Assembly Hall's lamps, censers and serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 82.0), "bay": Vector3(0.0, 40.0, 82.0), "cap": 0.0},
-	"debate_hall": {"name": "The Debate Court's serving vats", "kind": "hall", "pos": Vector3(0.0, 40.0, 52.0), "bay": Vector3(0.0, 40.0, 52.0), "cap": 0.0},
+	"assembly_hall": {"name": "The Assembly Hall's lamps, censers and serving vat", "kind": "hall", "pos": Vector3(0.0, 40.0, 82.0), "bay": Vector3(0.0, 40.0, 82.0), "cap": 0.0},
+	"debate_hall": {"name": "The Debate Court's serving vat, east arcade", "kind": "hall", "pos": Vector3(0.0, 40.0, 52.0), "bay": Vector3(0.0, 40.0, 52.0), "cap": 0.0},
+	"debate_west": {"name": "The Debate Court's serving vat, west arcade", "kind": "hall", "pos": Vector3(0.0, 40.0, 52.0), "bay": Vector3(0.0, 40.0, 52.0), "cap": 0.0},
 	"library_hall": {"name": "The archives' serving vat, east wing", "kind": "hall", "pos": Vector3(43.2, 49.0, 46.2), "bay": Vector3(43.2, 49.0, 46.2), "cap": 0.0},
 	"library_west": {"name": "The archives' serving vat, west wing", "kind": "hall", "pos": Vector3(-65.1, 53.5, 51.9), "bay": Vector3(-65.1, 53.5, 51.9), "cap": 0.0},
 	"library_front": {"name": "The archives' serving vat, front range", "kind": "hall", "pos": Vector3(-9.6, 49.0, 26.4), "bay": Vector3(-9.6, 49.0, 26.4), "cap": 0.0},
@@ -421,6 +442,14 @@ func _init_depots_and_stocks() -> void:
 		d["cap_kg"] = ckg
 		d["cap_m3"] = cm3
 		d["hold"] = []
+		if SERVING.has(id):
+			var row: Array = (SERVING[id] as Array)[0]
+			var front := (row[0] as Vector3) + Basis(Vector3.UP, float(row[1])) * Vector3(0.0, 0.0, 1.0)
+			d["pos"] = front
+			d["bay"] = front
+			d["drawn"] = 0
+			for r_v: Variant in (SERVING[id] as Array):
+				d["drawn"] = int(d["drawn"]) + ((r_v as Array)[2] as Array).size()
 		var specs: Array = d.get("lines", [])
 		d["lines"] = []
 		if not specs.is_empty():
@@ -455,7 +484,7 @@ func _init_depots_and_stocks() -> void:
 	(depots["refectory_hall"]["stock"] as Dictionary)["butter_tea"] = 800.0
 	(depots["assembly_hall"]["stock"] as Dictionary)["lamp_oil"] = 30.0
 	(depots["assembly_hall"]["stock"] as Dictionary)["incense"] = 24.0
-	for hs: Array in [["assembly_hall", 250.0, 330.0], ["debate_hall", 150.0, 200.0], ["library_hall", 60.0, 80.0],
+	for hs: Array in [["assembly_hall", 250.0, 330.0], ["debate_hall", 90.0, 120.0], ["debate_west", 90.0, 120.0], ["library_hall", 60.0, 80.0],
 			["library_west", 80.0, 107.0], ["library_front", 30.0, 40.0], ["library_rock_e", 110.0, 146.0],
 			["library_rock_n", 80.0, 107.0], ["library_rock_w", 80.0, 107.0],
 			["wheel_hall", 20.0, 28.0], ["vault_hall", 20.0, 28.0], ["drill_hall", 70.0, 98.0], ["gardens_hall", 40.0, 56.0],
