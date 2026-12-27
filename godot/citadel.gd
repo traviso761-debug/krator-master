@@ -77,6 +77,7 @@ func _ready() -> void:
 		(sky.preset["air"] as Dictionary)["fogDensity"] = 0.00042
 		sky._constants()
 		sky._update()
+	_soft_ring()
 	sky.day = sim_day
 	sky.hour = sim_hour
 	env = sky.env
@@ -425,6 +426,24 @@ func _by_the_sky() -> void:
 	_stop_down()
 
 const SUN_FULL := 2.2      # (the sky's own number at noon on the first day)
+
+
+## The giant's ring is seen nearly edge on from here, a few pixels high and each of its gaps less than one, and looked up once for a pixel it had teeth like a saw. Here the
+## sky's own code looks six times, one below the other. (Only in this scene's copy: the file is made by godot/tools/atmos_sky.js and serves every world.)
+func _soft_ring() -> void:
+	const INC := "#include \"res://shaders/atmos_sky.gdshaderinc\""
+	const ONE := "vec4 r=atmSkyRing(d,tG,g.a>0.5);"
+	const SIX := "vec4 r=vec4(0.0);{vec3 ax=normalize(uRingN-d*dot(d,uRingN)+vec3(1e-7));for(int j=0;j<6;j++){vec4 q=atmSkyRing(normalize(d+ax*uPixAng*(float(j)-2.5)*0.25),tG,g.a>0.5);r+=vec4(q.rgb*q.a,q.a);}if(r.a>0.0)r=vec4(r.rgb/r.a,r.a/6.0);}"
+	if not KFxSwitch.on("cd_ring") or sky.mat == null:
+		return
+	var from: Shader = sky.mat.shader
+	var inc := load("res://shaders/atmos_sky.gdshaderinc") as ShaderInclude
+	if from == null or inc == null or from.code.count(INC) != 1 or inc.code.count(ONE) != 1:
+		push_warning("citadel: the sky's code has changed, and its ring is drawn as it was")
+		return
+	var own := Shader.new()
+	own.code = from.code.replace(INC, inc.code.replace(ONE, SIX))
+	sky.mat.shader = own
 
 
 ## The sky gives the giant's light no shadow, and so by night it came through every wall and roof. Here it has one, and the sun puts its own away while it is down (at most

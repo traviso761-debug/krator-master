@@ -13,6 +13,7 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const Land := preload("res://citadel/cd_z_land.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Twin := preload("res://citadel/cd_twin.gd")
@@ -59,6 +60,9 @@ static func build(z: Node3D) -> void:
 	_pears(z)
 	_orders(z)
 	_ends(z)
+	Life.carp(z, Vector3(0.0, level(), 0.0), 1, {"half": Vector2(34.0, 1.35), "coats": [Life.WHITE], "size": Vector2(0.88, 0.88), "deep": 0.22})      # (one, and old)
+	Life.swallows(z, Vector3(0.0, 3.4, 0.6), Vector3(50.0, 2.5, 5.6), 9)
+	Life.flutter(z, 70, {"kinds": [Life.PALE, Life.SWALLOWTAIL, Life.PALE, Life.MORPHO]})
 	z.set_meta("start", [Vector3(0.0, 0.05, -5.6), 180.0])
 
 
@@ -359,7 +363,8 @@ static func _cypresses(z: Node3D) -> void:
 		k.put("cypressfall", Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.5 + h * 0.10, 1, 0.5 + h * 0.10)), at))
 		k.sol_cyl(at, 0.16 + 0.02 * h, 2.4)
 		var near := 0.34 + 0.030 * h
-		G.bed([FOND[j]], Cd.ring(24, skirt(j), v2(TREES[j], ROW)), BANK, 0.27, {"s": 0.85, "keep": func(x: float, w: float) -> bool: return v2(x, w).distance_to(v2(TREES[j], ROW)) < near})
+		var cup: bool = str(FOND[j]).begins_with("cup.")      # (these lie open and flat: small, and many)
+		G.bed([FOND[j]], Cd.ring(24, skirt(j), v2(TREES[j], ROW)), BANK, 0.17 if cup else 0.27, {"s": 0.46 if cup else 0.85, "keep": func(x: float, w: float) -> bool: return v2(x, w).distance_to(v2(TREES[j], ROW)) < near})
 	# along the far edge of the water, yellow pots: one sees each of them twice
 	var pot := k.piece("yellowpot", 90.0)
 	pot.lathe("gz.#d39a16", PackedVector2Array([v2(0.0, 0.0), v2(0.15, 0.0), v2(0.17, 0.03), v2(0.25, 0.30), v2(0.24, 0.40), v2(0.29, 0.43), v2(0.29, 0.48), v2(0.25, 0.49), v2(0.24, 0.45), v2(0.0, 0.44)]), 28)

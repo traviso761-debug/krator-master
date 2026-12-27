@@ -13,6 +13,7 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const X0 := -47.0
@@ -101,6 +102,7 @@ static func build(z: Node3D) -> void:
 	_leat(z, k)
 	_wood(z, k)
 	_walls(z, k)
+	Life.flutter(z, 130, {"kinds": [Life.HELICON, Life.MORPHO, Life.BIRDWING, Life.FRITILLARY], "wide": Vector3(3.2, 2.0, 3.2)})
 
 
 static func _ground(z: Node3D, k: Cd) -> void:

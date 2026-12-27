@@ -14,6 +14,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
@@ -74,6 +75,8 @@ static func build(z: Node3D) -> void:
 	_ramp(z, k)
 	_loggia(z, k)
 	_west(z, k)
+	Life.carp(z, Vector3(0.0, -0.10, 0.0), 19, {"ring": Vector2(2.35, 4.70)})
+	Life.flutter(z, 260)
 
 
 static func _ground(z: Node3D, k: Cd) -> void:

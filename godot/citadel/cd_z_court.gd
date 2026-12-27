@@ -12,6 +12,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Water := preload("res://citadel/cd_water.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const Inside = preload("res://citadel/cd_z_court_rooms.gd")
 
 const T22 := 0.41421356
@@ -62,6 +63,8 @@ static func build(z: Node3D) -> void:
 	_north(z, k)
 	_things(z, k)
 	Inside.build(z)
+	Life.swallows(z, Vector3(0.0, 11.5, 0.0), Vector3(42.0, 6.5, 28.0), 18)
+	Life.flutter(z, 56, {"kinds": [Life.SWALLOWTAIL, Life.PALE, Life.FRITILLARY]})
 	z.set_meta("start", [Vector3(0.0, 0.05, -38.0), 180.0])
 
 

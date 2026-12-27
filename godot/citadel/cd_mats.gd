@@ -33,6 +33,7 @@ const FAM := {
 	"hide": {"lib": "hide.pachyderm", "tile": 0.9, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 1.0, "spec": 0.25},                                                        # a beast's skin
 	"lw": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.7, "norm": true, "nscale": 0.45, "flake": 0.25, "cloud": 0.55, "brush": 0.32, "spec": 0.22},              # the same within doors, where no rain has drawn it out
 	"pt": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.42, "cloud": 0.62, "brush": 0.75, "spec": 0.30},              # lime paint
+	"pq": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.34, "cloud": 0.85, "brush": 0.36, "spec": 0.30},              # ... and lime laid on last summer: on a strong blue the rain's streaks looked like the grain of a cloth
 	"ta": {"cs": "cd_wall", "lib": "plaster.ochre", "tile": 3.4, "norm": true, "nscale": 0.14, "flake": 0.10, "cloud": 0.95, "brush": 0.85, "rough_mul": 0.36, "rough_add": 0.08, "rough_min": 0.14, "spec": 0.5},   # polished lime (tadelakt)
 	"tl": {"cs": "cd_pic", "art": "pi_tile", "size": Vector2(0.52, 0.52), "metres": true, "tess": 0.0, "age": 0.35, "rough": 0.20, "sat": 1.0},                    # glazed tile, a gilt seed in every star of it
 	"rm": {"lib": "earth.rammed", "tile": 3.0, "sat": 0.0, "norm": true, "macro_k": 0.65, "nscale": 0.9, "spec": 0.12},                                       # rammed earth, lift upon lift

@@ -21,6 +21,7 @@ const Stores := preload("res://citadel/cd_under_stores.gd")
 
 const STONE := "old.d"
 const LIME := "lime.w"
+const MADDER := "lw.#93483a"      # (the pipe room: black lead and gilt lips before red walls, on green stone)
 const WOOD := "wd.#6b5f4c"
 const DAY := Color(0.86, 0.92, 1.0)
 const WARM := Color(1.0, 0.78, 0.50)
@@ -329,7 +330,7 @@ static func _organ(z: Node3D) -> void:
 		if (q[2] as Array).is_empty():      # (where one comes up)
 			holes.append(PackedVector2Array([v2(0.0, F1 - 1.0), v2(1.15, F1 - 1.0), v2(1.15, 12.4), v2(0.0, 12.4)]))
 		k.push(fr)
-		k.skin(LIME, 0.0, L, F1, TOP1, holes)
+		k.skin(MADDER, 0.0, L, F1, TOP1, holes)
 		for op: Dictionary in ops:
 			k.opening(op)
 		k.sol_box(0.0 if not (q[2] as Array).is_empty() else 1.2, F1, -0.5, L, TOP1, 0.0)
@@ -340,7 +341,7 @@ static func _organ(z: Node3D) -> void:
 	# what carries the water: two rows of three arches on old columns
 	for x: float in [-3.0, 3.0]:
 		for w: float in [-2.05, 2.05]:
-			k.put(Old.column(k, 3.6, "old.h", 0.42), Transform3D(Basis.IDENTITY, Vector3(x, F1, w)))
+			k.put(Old.column(k, 3.6, "serp", 0.42), Transform3D(Basis.IDENTITY, Vector3(x, F1, w)))
 			k.sol_box(x - 0.56, F1, w - 0.56, x + 0.56, F1 + 3.6, w + 0.56)
 		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, 0, 0)))
 		Sets.arcade(k, [-N, -2.05, 2.05, N], F1 + 3.6, TOP1, {"t": 0.80, "head": "round", "key": LIME, "gap": 0.5})
@@ -382,6 +383,15 @@ static func _pipe(k: Cd, j: int, l: float, r: float) -> String:
 			row.append(Vector3(sin(a) * ry, y, minf(cos(a) * ry, zmax)))
 		rows.append(row)
 	p.sheet("pipe", rows, true, 1.0)
+	for q: Vector2i in [Vector2i(2, 4), Vector2i(5, 8)]:      # its lips, gilt: a short leaf under the mouth and a long one over it
+		var leaf: Array = []
+		for i in range(q.x, q.y + 1):
+			var row: PackedVector3Array = rows[i]
+			var ry: float = row[10].z * -1.0
+			var zmax: float = row[0].z
+			var w := sqrt(maxf(ry * ry - zmax * zmax, 0.0)) * 0.97
+			leaf.append(PackedVector3Array([Vector3(-w, row[0].y, zmax + 0.0014), Vector3(0.0, row[0].y, zmax + 0.0016), Vector3(w, row[0].y, zmax + 0.0014)]))
+		p.sheet("gilt.2", leaf, false, 1.0, true)
 	p.lathe("pipe", PackedVector2Array([v2(r, l), v2(r - 0.004, l + 0.002), v2(r - 0.006, l - 0.10)]), 14)
 	p.lathe("void", PackedVector2Array([v2(0.0, l - 0.10), v2(r - 0.004, l - 0.10)]), 14)
 	var w := sqrt(maxf(r * r - cutz * cutz, 0.0)) * 0.94
@@ -465,7 +475,7 @@ static func _tank(z: Node3D, k: Cd) -> void:
 	const R := 1.08
 	var y0 := F1 + 0.42
 	k.prism("old.h", Cd.ring(24, 1.42), F1, y0, {"ch": 0.03, "bot": false})
-	k.lathe("bron.d", PackedVector2Array([v2(R + 0.05, y0), v2(R + 0.05, y0 + 0.09), v2(R, y0 + 0.12), v2(R, y0 + 2.62), v2(R + 0.04, y0 + 2.66), v2(R + 0.04, y0 + 2.78), v2(R * 0.93, y0 + 2.98), v2(R * 0.70, y0 + 3.16), v2(R * 0.40, y0 + 3.27), v2(0.17, y0 + 3.31), v2(0.17, y0 + 3.31), v2(0.17, TOP1 + 0.02)]), 40)
+	k.lathe("copp.k", PackedVector2Array([v2(R + 0.05, y0), v2(R + 0.05, y0 + 0.09), v2(R, y0 + 0.12), v2(R, y0 + 2.62), v2(R + 0.04, y0 + 2.66), v2(R + 0.04, y0 + 2.78), v2(R * 0.93, y0 + 2.98), v2(R * 0.70, y0 + 3.16), v2(R * 0.40, y0 + 3.27), v2(0.17, y0 + 3.31), v2(0.17, y0 + 3.31), v2(0.17, TOP1 + 0.02)]), 40)
 	k.sol_cyl(Vector3(0, F1, 0), 1.42, 4.0)
 	var rivet := k.piece("tankrivet", 24.0)
 	rivet.lathe("bron.d", PackedVector2Array([v2(0.017, 0.0), v2(0.014, 0.008), v2(0.0, 0.011)]), 7)

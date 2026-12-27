@@ -359,7 +359,10 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Its Room of Strings and Swords | Velvet and lime in violet under gilt coffers; lutes on old gold silk; behind the shapes cut out of the plaster screen (a flask, a lute, a cup) gold leaf, and a small lamp below each, out of sight |
 | Its Physicians' Room | White, on a floor of white marble and green stone; and along one wall all their bottles before a sheet of milky glass with lamps behind it, so that one sees what has turned |
 | The Sultan's bath | Teal, patterned tile, star lamps |
+| His wardrobe | Malachite lime over walnut, so that 363 coats in every colour have one behind them that none of them has; a painted ceiling |
+| His dice room | No colour on the walls, which are painted in greys as rooms that are not there; the floor antique red and black |
 | The Bathhouse | A room, a colour: honey (undressing, under a sky of linen dipped in indigo, a line darker than the last), bottle glass in green lime (hot), carmine (the Jar), lapis (cold), jade (tea) |
+| The Court of Cups | Rose lime over patterned tile, blind windows in black; the floor is water that has run out from under the stair of bowls, scales in blue and green river pebbles and a thin line of white marble round each ripple |
 | The Household | The consorts: a red that is nearly black, and a pale turquoise; the princes: blue lime |
 | The Chancellery | The hall of ribbons; the map room, painted by the height of the land |
 | The Treasury | Its accounts, painted on the wall as a range of hills, a hill a year, each with a pattern of its own, under a sky nobody had ordered |
@@ -369,6 +372,7 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | The palace, outside | Madder hall, white wings, two amber blocks, and a blue rear over the Upper Garden |
 | The quarters | Household rose, Embassy yellow, Guard brown-red, Bath turquoise, Treasury green, Chancellery cinnabar, Vizier cobalt under white |
 | The great court | A net of pale marble stars and dark crosses in red sandstone, and the ivory wheel with its turquoise water let into it; eight silks on eight poles, an Order, a colour; a blue wall at the back, and arcades in turquoise and blue tile |
+| The water tower | The room of the pipes is red: 256 of them in black lead with gilt lips, on four columns of green stone; the basin over it is one turquoise shell with nothing in it but water |
 | The gate | Blue and turquoise tile between brick towers, red sandstone before it, a rose porch under a blue vault |
 | The Upper Garden | Round the foot of each of the sixteen cypresses, the flower that Sultan was fond of; yellow pots along the water |
 | The Street | Each of its eight counters in its own lime; apricot orchard walls; a meadow under the orange trees |
@@ -472,6 +476,7 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `cd_kit.gd`, `cd_parts.gd`, `cd_mats.gd`, `cd_zone.gd` | arches, domes, nets of ribs, muqarnas, columns; pieces; materials; a zone |
 | `cd_plants.gd`, `cd_flow.gd` | planting by `KLPlantLib`; the drawn water |
 | `cd_z_*.gd` | one builder a zone |
+| `cd_life.gd`, `tools/make_wings.py` | what lives in the grounds: carp, butterflies where they have flowers, swallows, the two storks of the Keeper's day book; a swarm is one MultiMesh, and its going about is in its shader (off with `--fx-off=cd_life`) |
 | `cd_sim_plan.gd`, `cd_sim_layer.gd` | the week as data; the household that lives it (no picture needed: tests run it bare) |
 | `cd_folk.gd`, `cd_folk_looks.gd`, `cd_people.gd`, `cd_talk.gd` | the figures, who wears what, the household drawn as the sim has it, what they say. `data/folk/` is made by `tools/make_folk.py` and `tools/folk_hands.py` from the bodies of `core/charactermodels` (read only), posed in `shaders/cd_folk.gdshader`; looked at with `tools/folk.gd` |
 | `cd_sim_chair.gd`, `data/chair.json`, `tools/chair_ways.gd` | the Sultan carried; the ways of his chair; how they are found, after `data/walk.json` and whenever a floor, a door or a piece of furniture on them has changed |

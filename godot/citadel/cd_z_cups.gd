@@ -9,6 +9,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Waiting := preload("res://citadel/cd_z_waiting.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const DAY := Color(1.0, 0.97, 0.91)
 const WARM := Color(1.0, 0.77, 0.49)
 const SPRING := Vector2(1.0, -10.5)      # the stair of cups
@@ -23,6 +24,8 @@ static func build(z: Node3D) -> void:
 	_cups(z)
 	_valets(z)
 	_given(z)
+	Life.carp(z, Vector3(SPRING.x, 0.40, SPRING.y), 11, {"ring": Vector2(3.30, 3.80), "size": Vector2(0.15, 0.25), "coats": [Life.GOLD, Life.RED, Life.RED, Life.RED_AND_WHITE], "deep": 0.10, "pace": 0.11})
+	Life.flutter(z, 12, {"kinds": [Life.SWALLOWTAIL, Life.PALE, Life.FRITILLARY], "wide": Vector3(2.0, 1.4, 2.0)})
 	z.bounce(Vector3(-9.0, 2.4, 11.8), Vector3(14.8, 5.6, 19.2), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(7.2, 2.4, 11.8), Vector3(16.4, 5.6, 19.2), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.set_meta("airs", [{"box": AABB(Vector3(-16.2, -1.0, -22.2), Vector3(31.4, 21.0, 23.4)), "out": true, "exp": 1.0, "fog": 0.4}])
@@ -31,7 +34,7 @@ static func build(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ the court
 const FACE := {
-	"bands": [[0.0, 0.5, "cu.gy"], [0.5, 5.0, "lime.w"], [5.0, 5.05, "trav"], [5.05, 5.8, "ink.b"], [5.8, 5.85, "trav"], [5.85, 99.0, "lime.w"]],
+	"bands": [[0.0, 0.14, "cu.gy"], [0.14, 1.20, "zell"], [1.20, 1.26, "cu.gy"], [1.26, 5.0, "pt.#a06258"], [5.0, 5.05, "trav"], [5.05, 5.8, "ink.b"], [5.8, 5.85, "trav"], [5.85, 99.0, "pt.#a06258"]],
 	"frieze": {"ids": ["alph", "honey"], "y": 5.08, "h": 0.68, "key": "ink.b"},
 	"door": {"h": {"orders": [[0.09, -0.05, "gilt"], [0.30, 0.05, "zell"], [0.07, 0.07, "gilt"]], "rev": "pt.wh"}, "s": {"orders": [[0.17, -0.025, "pt.bk"]], "rev": "pt.wh"}},
 	"wall": []}
@@ -66,18 +69,21 @@ static func _court(z: Node3D) -> void:
 				k.put(k.wheel_part("bron", 8, 0.12), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.22), Vector3(-L * 0.5 + L * (j + 0.5) / n, h - 0.45, 0.11)))
 			k.bx("cu.sl", -L * 0.5, h - 0.10, -0.6, L * 0.5, h + 0.02, 0.32, 0.0, "n")
 			k.bx("cu.sl", -L * 0.5, h + 0.02, -0.6, L * 0.5, h + 0.16, 0.18, 0.0, "nb"))
-	# the floor: white and grey pebble set on edge in rings about the spring, as if it had just been touched; a walk of white slabs for the litter
+	# the floor: a water of pebbles, wave behind wave in green and blue, and on it in white marble the rings that run out from the spring, as if it had just been touched: further and further
+	# apart and thinner and thinner. A walk of white slabs for the litter
 	k.sol_floor(poly, 0.0, 0.5)
 	var c := SPRING
-	var rad: Array = [4.6]
-	while float(rad[-1]) < 23.0:
-		rad.append(float(rad[-1]) + 0.30 + 0.006 * rad.size())
+	var rad: Array = [4.6]      # (from an even one to the odd one after it lie the pebbles, and then the marble)
+	while float(rad[-1]) < 24.0:
+		var j := rad.size() / 2
+		rad.append(float(rad[-1]) + 0.34 + 0.050 * j)
+		rad.append(float(rad[-1]) + maxf(0.035, 0.150 - 0.006 * j))
 	for j in range(1, rad.size()):
 		var w := smoothstep(0.0, 9.0, float(j))
 		var next := _ripple(rad[j], c, w)
 		var prev := _ripple(rad[j - 1], c, smoothstep(0.0, 9.0, float(j - 1)))
 		for q: PackedVector2Array in Cd.clip_band(prev, next, poly):
-			k.flat("slab" if j % 2 == 0 else "two.s", q, 0.0)
+			k.flat("mb.wh" if j % 2 == 0 else "pb.scale", q, 0.0)
 	var out := PackedVector2Array()      # (and between the first ring, which is round, and the pool, which has eight sides)
 	var foot := PackedVector2Array()
 	for i in 48:

@@ -10,6 +10,7 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 
@@ -71,6 +72,7 @@ static func build(z: Node3D) -> void:
 	_bath_walk(z, k)
 	_smoke(z, k)
 	_things(z, k)
+	Life.flutter(z, 120, {"kinds": [Life.PALE, Life.SWALLOWTAIL, Life.FRITILLARY, Life.PALE]})
 
 
 # ------------------------------------------------------------------ the Counting Street

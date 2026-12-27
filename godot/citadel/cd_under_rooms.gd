@@ -18,7 +18,7 @@ const DARK := "wal.o"
 const BUNK := "wd.#a8752c"                 # the beds' boards: painted once, and handled ever since
 const AIR := {"interior": true, "box": true, "ambc": Color(0.70, 0.68, 0.64), "ambe": 0.26}
 const WOOL := ["wo.#9a2a1a", "wo.#1c5a78", "wo.#c08428", "wo.#2f6a40", "wo.#7a2a56", "wo.#b85a1e", "wo.#23757a", "wo.#8a6a3a"]      # the beds' curtains: everybody brings their own
-const TRADES := ["lw.#37475f", "lw.#6d3f34", "lw.#8a7348", "lw.#41584a", "lw.#775150", "lw.#3b595c", "lw.#473d52", "lw.#7e5a40"]      # each trade of the house limes a pillar: the laundry, the wardrobe, the kitchens, the gardens, the chambers, the baths, the lamps, the stables
+const TRADES := ["lw.#384556", "lw.#5a3c35", "lw.#7e704e", "lw.#45544b", "lw.#654a49", "lw.#415559", "lw.#46424d", "lw.#665040"]      # each trade of the house limes a pillar: the laundry, the wardrobe, the kitchens, the gardens, the chambers, the baths, the lamps, the stables
 const COOL := Color(0.86, 0.92, 1.0)
 const EVE := {"role": {"role": "eve", "by": 0.0}}
 
@@ -46,7 +46,7 @@ static func half_at(u: float) -> float:
 
 static func _hall(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Old.room(z, "under.hall", {"nx": 5, "nz": 3, "limed": TRADES, "wall": {"old": 2.0, "lime": "lw.#ab9a78", "e": 1.3, "reach": 8.5},
+	var r := Old.room(z, "under.hall", {"nx": 5, "nz": 3, "limed": TRADES, "wall": {"old": 2.0, "lime": "lw.#a3957c", "e": 1.3, "reach": 8.5},
 		"day": [COOL, 1.5, 26.0, 0.9],
 		"more": {
 			0: [Old.lamp(-13.2).merged({"x": -13.2}), Old.lamp(9.9).merged({"x": 9.9})],

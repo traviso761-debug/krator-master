@@ -11,6 +11,7 @@ extends RefCounted
 const Cd := preload("res://citadel/cd_kit.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Cast := preload("res://citadel/cd_cast.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
@@ -94,6 +95,8 @@ static func build(z: Node3D) -> void:
 	_strangers(z, k)
 	_things(z, k)
 	_sown(z)
+	Life.flutter(z, 180, {"kinds": [Life.MORPHO, Life.HELICON, Life.BIRDWING, Life.MORPHO, Life.SWALLOWTAIL], "wide": Vector3(3.0, 1.5, 3.0), "size": Vector2(0.040, 0.074)})      # (where it is warm and wet)
+	Life.swallows(z, Vector3(0.0, 7.0, 0.0), Vector3(26.0, 5.0, 26.0), 9)
 
 
 ## the rings themselves: a metre of fitted stone under a brink of dressed stone; at its foot a bed, then the way

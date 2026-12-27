@@ -144,7 +144,7 @@ static func _mouth(k: Cd, j: int) -> void:
 	k.lathe("cu.sl", PackedVector2Array([v2(R - 0.02, 0.06), v2(R - 0.02, -0.10), v2(R + 0.04, -0.16), v2(R + 0.16, -0.16), v2(R + 0.22, -0.10), v2(R + 0.22, 0.04)]), 72)
 	k.lathe("gilt", PackedVector2Array([v2(R + 0.21, 0.0), v2(R + 0.21, -0.07), v2(R + 0.27, -0.07), v2(R + 0.27, 0.0)]), 72)
 	var rs := PackedFloat32Array([R, 2.08, 1.83, 1.57, 1.32, 1.09, 0.89, 0.73])
-	k.honey_ring(["pt.wh", "pt.wh", "ta.#d8cdb8"], "gilt.2", Vector2.ZERO, rs, 0.0, 0.25, 24)
+	k.honey_ring(["gz.#c8922a", "gz.#b5742a", "gz.#2a8a8c", "gz.#1d5f86", "gz.#213f7c", "gz.#1d2657", "gz.#14142e"], "gilt.2", Vector2.ZERO, rs, 0.0, 0.25, 24)
 	k.lathe("void", PackedVector2Array([v2(0.75, 1.72), v2(0.75, 2.10), v2(0.0, 2.10)]), 32, 0.0, TAU, true)
 	k.pop()
 	k.pop()

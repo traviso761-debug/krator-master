@@ -12,6 +12,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Land := preload("res://citadel/cd_z_land.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
+const Life := preload("res://citadel/cd_life.gd")
 const Fore := preload("res://citadel/cd_fore.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 const Old := preload("res://citadel/cd_old.gd")
@@ -67,6 +68,7 @@ static func build(z: Node3D) -> void:
 	_aqueduct(z, k)
 	_company(z, k)
 	Fore.draw(z)
+	Life.storks(z, Vector3(2.0, 58.0, 232.0), Vector3(44.0, 6.0, 44.0))      # (over their nest on the tower)
 	z.set_meta("start", [Vector3(0, -28.8, -36), 180.0])
 
 
