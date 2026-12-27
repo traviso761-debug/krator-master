@@ -303,7 +303,7 @@ static func _chequer(z: Node3D, k: Cd) -> void:
 					var c2: Vector3 = at.call(i + float(a + 1) / m, j + float(b + 1) / m, lift)
 					var c3: Vector3 = at.call(i + float(a) / m, j + float(b + 1) / m, lift)
 					var n := (c3 - c0).cross(c1 - c0).normalized()
-					k.quad(BLACK if black else "soil", c0, c1, c2, c3, n if n.y > 0.0 else -n)
+					k.quad(BLACK if black else "soil.k", c0, c1, c2, c3, n if n.y > 0.0 else -n)
 			if black:
 				for e: Array in [[0, 0, 1, 0], [1, 0, 1, 1], [1, 1, 0, 1], [0, 1, 0, 0]]:
 					for a in m:
@@ -324,7 +324,15 @@ static func _chequer(z: Node3D, k: Cd) -> void:
 						var u := clampf((a + 0.5 + g.rng.randf_range(-0.4, 0.4)) / cnt, 0.06, 0.94)
 						var w := clampf((b + 0.5 + g.rng.randf_range(-0.4, 0.4)) / cnt, 0.06, 0.94)
 						var p: Vector3 = at.call(i + u, j + w, -0.03)
-						g.put("cup.wh" if g.rng.randf() < 0.90 else "silver", p, INF, 1.0)
+						var what: float = g.rng.randf()      # (white cups a hand wide among silver leaves and edelweiss, with black grass between them)
+						if what < 0.52:
+							g.put("cup.wh", p + Vector3(0, 0.05 * g.rng.randf(), 0), INF, 0.54)
+						elif what < 0.74:
+							g.put("silver", p, INF, 0.55)
+						elif what < 0.92:
+							g.put("edel", p, INF, 0.62)
+						else:
+							g.put("mondo", p, INF, 0.5)
 	var m0 := own(BELLY.x, BELLY.y)
 	z.thing({"id": "night.belly", "p": Vector3(m0.x, HIGH + 0.4, m0.y), "kind": "look", "reach": 5.0})
 
@@ -568,6 +576,11 @@ static func _groves(z: Node3D, k: Cd) -> void:
 		g.put("cypress", Vector3(q[0], 0, q[1]), INF, 0.95)
 	Garden.field(z, Rect2(14, -52, 29, 96), 0.36, func(x: float, w: float) -> String:
 		if not free.call(x, w, 1.75):
+			return ""
+		var company := 0      # (none stands by itself in a corner that the ways have left)
+		for q: Vector2 in [v2(0.8, 0.0), v2(-0.8, 0.0), v2(0.0, 0.8), v2(0.0, -0.8)]:
+			company += int(free.call(x + q.x, w + q.y, 1.75))
+		if company < 2:
 			return ""
 		var n := sin(x * 0.45 + 1.3 * sin(w * 0.31)) + sin(w * 0.52 + 0.7)
 		if n > 0.8:

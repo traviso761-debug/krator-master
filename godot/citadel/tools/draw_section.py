@@ -250,7 +250,13 @@ def roofs(out):
 
 
 # the names on it: x, z, words, how large
-NAMES = []
+NAMES = [(0, -18, "the North Gate", 44), (0, 35, "the Court of the Thousand", 50), (0, 102, "the Talar", 40), (0, 145, "the Hall of the Decree,\nand over it the Dome in Air", 40),
+         (-41, 137, "the Waiting", 40), (41, 131, "the Hall of\nthe Two Horns", 40), (0, 207, "the Wheel House,\nand over it the Sultan's Rooms", 38), (-43, 194, "the Divan\nand the Library", 38),
+         (43, 206, "the Court of Cups", 38), (-32, 225, "the Upper Garden", 40), (2, 240, "the Water Tower", 36), (-126, 70, "the Pleasure Dome", 48), (-112, 21, "the Night Garden", 46),
+         (-106, 152, "the Garden of the Rills", 46), (-92, 183, "the Old Forest", 46), (-125, 214, "the Temple\nof the Turning", 40), (-174, 64, "the Household\nof the Dome", 40),
+         (-181, 138, "the Envoys' House", 40), (-184, 198, "the Guard\nand the Stable", 40), (94, 40, "the Treasury", 40), (117, 122, "the Chancellery\nof Seals", 40),
+         (118, 195, "the Grand\nVizier's House", 40), (172, 113, "the Grand Bath", 44), (173, 190, "the Yard", 44), (168, 43, "the Bowl of Climates", 44), (124, 76, "Counting Street", 40),
+         (81, 166, "the Chasm", 40)]
 
 
 def above(src, out):

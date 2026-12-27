@@ -12,6 +12,7 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const Dome := preload("res://citadel/cd_z_dome.gd")
+const Facade := preload("res://citadel/cd_facade.gd")
 const COLD := Color(0.46, 0.76, 1.0)
 const DEEP := Color(0.20, 0.52, 1.0)
 const WET := Color(0.80, 0.94, 1.0)
@@ -74,7 +75,7 @@ static func _vaults(z: Node3D) -> void:
 			var r0 := lerpf(A, 0.62, pow(float(j) / n, 1.12))
 			var r1 := lerpf(A, 0.62, pow(float(j + 1) / n, 1.12))
 			var y := Y1 + 0.24 * j
-			cone.lathe("gz.tq" if j % 4 == 2 else "hoar." + f, PackedVector2Array([v2(r0, y), v2(r0, y + 0.24)]), 56, 0.0, TAU, true)
+			cone.lathe("kash" if j % 4 == 2 else "hoar." + f, PackedVector2Array([v2(r0, y), v2(r0, y + 0.24)]), 56, 0.0, TAU, true)
 			cone.lathe("hoar." + f, PackedVector2Array([v2(r0, y + 0.24), v2(r1, y + 0.24)]), 56, 0.0, TAU, true)
 		cone.lathe("blk", PackedVector2Array([v2(0.62, Y1 + 0.24 * n), v2(0.62, Y1 + 0.24 * n + 0.6), v2(0.0, Y1 + 0.24 * n + 0.6)]), 24, 0.0, TAU, true)
 	# the middle one stops short, round the glass
@@ -83,8 +84,10 @@ static func _vaults(z: Node3D) -> void:
 		var r0 := lerpf(A, 2.75, pow(j / 9.0, 0.9))
 		var r1 := lerpf(A, 2.75, pow((j + 1) / 9.0, 0.9))
 		var y := Y1 + 0.29 * j
-		eye.lathe("gz.tq" if j % 4 == 2 else "hoar.v", PackedVector2Array([v2(r0, y), v2(r0, y + 0.29)]), 72, 0.0, TAU, true)
+		eye.lathe("kash" if j % 4 == 2 else "hoar.v", PackedVector2Array([v2(r0, y), v2(r0, y + 0.29)]), 72, 0.0, TAU, true)
 		eye.lathe("hoar.v", PackedVector2Array([v2(r0, y + 0.29), v2(r1, y + 0.29)]), 72, 0.0, TAU, true)
+	# a twisted cord of glazed brick over every arch
+	Facade.rope(k.piece("ice_cord"), "gz.#2c7f8b", Cd.up3(Facade._over(Cd.grow(arch, 0.47, false), SP), 0.030), 0.052, {"pitch": 0.42})
 	for ix in 3:
 		for iz in 3:
 			var c := Vector3((ix - 1) * B, 0, (iz - 1) * B)
@@ -99,7 +102,8 @@ static func _vaults(z: Node3D) -> void:
 				var edge := (ix == 1 and iz == 1) or absf((c + d * B).x) < B + 1.0 and absf((c + d * B).z) < B + 1.0
 				k.push(fr)
 				k.skin("hoar", -A, A, 0.0, Y1 + 0.02, [arch], 0.0)
-				k.voussoirs(["hoar.v", "gz.nv", "hoar.v", "gz.tq"], arch, 0.42, SP, 0.02, 0.36, 0.0, "gz.tq")
+				k.voussoirs(["hoar.v", "lat.b", "hoar.v", "kash"], arch, 0.42, SP, 0.02, 0.30, 0.0, "")
+				k.put("ice_cord", Transform3D.IDENTITY)
 				# the arch's own thickness: half of it, the other vault has the rest
 				k.rule("hoar", Cd.up3(arch, 0.0), Cd.up3(arch, -T), -1.0, false)
 				k.pop()

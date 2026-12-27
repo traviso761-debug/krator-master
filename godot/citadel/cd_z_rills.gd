@@ -226,7 +226,7 @@ static func _middle(z: Node3D, k: Cd) -> void:
 	k.flat("wa.still", Cd.ring(48, POOL + 0.06), -0.10)
 	var g: RefCounted = z.grow()
 	for q: Array in [[0.55, 3.9, 0.85], [0.80, 3.1, 0.6], [2.30, 3.8, 0.95], [2.62, 3.0, 0.55], [3.75, 3.7, 0.8], [5.35, 3.9, 0.9], [5.70, 3.0, 0.6]]:
-		var p := Vector3(cos(float(q[0])) * float(q[1]), -0.095, sin(float(q[0])) * float(q[1]))
+		var p := Vector3(cos(float(q[0])) * float(q[1]), -0.075, sin(float(q[0])) * float(q[1]))      # (two fingers over the water: carp go under it)
 		g.put("victoria", p, INF, q[2])
 		g.put("lotus", p + Vector3(0.5, 0.0, 0.3) * float(q[2]), INF, 0.8)
 	# brass let into the floor, a line to every step of the ring

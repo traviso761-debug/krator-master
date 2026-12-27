@@ -58,7 +58,7 @@ const ZONES := {
 	"kitchen": {"at": [41.0, -2.5, 130.0], "bit": 13, "title": "The Kitchens", "sub": "six fires", "sees": ["chasm", "under", "way"], "amb": 0.075, "ambc": Color(0.68, 0.64, 0.60), "fog": 2.6, "exp": 1.15, "gif": 0.3},
 	"under": {"at": [0.0, -2.5, 193.0], "bit": 14, "title": "The Household Below", "sub": "the same people the other way up", "sees": ["kitchen", "way", "chasm"], "amb": 0.075, "ambc": Color(0.68, 0.61, 0.56), "fog": 2.2, "exp": 1.25, "gif": 0.3},
 	"way": {"at": [-90.0, -5.5, 120.0], "bit": 15, "title": "The Under-Way", "sub": "nobody told them not to", "sees": ["under", "kitchen"], "amb": 0.075, "ambc": Color(0.68, 0.61, 0.56), "fog": 4.0, "exp": 1.3, "gif": 0.0},
-	"dome": {"at": [-126.0, 2.5, 70.0], "yaw": -45.0, "bit": 16, "title": "The Pleasure Dome", "sub": "black, white and gold", "sees": ["night", "way"], "exp": 1.05, "far": 80.0},
+	"dome": {"at": [-126.0, 2.5, 70.0], "yaw": -45.0, "bit": 16, "title": "The Pleasure Dome", "sub": "black, white and gold", "sees": ["night", "way"], "exp": 1.05, "noon": 0.72, "far": 80.0},
 	"ice": {"at": [-126.0, -9.0, 70.0], "yaw": -45.0, "bit": 17, "title": "The Caves of Ice", "sub": "", "sees": ["dome"], "exp": 1.1},
 	"harem": {"at": [-181.0, 0.9, 72.0], "bit": 4, "title": "The Household of the Dome", "sub": "the Valide's", "sees": ["night"], "far": 40.0},
 	"sea": {"at": [0.0, -8.5, 50.0], "bit": 18, "title": "The Sunless Sea", "sub": "measureless to man", "exp": 1.35, "fog": 9.0, "fogc": Color(0.72, 0.84, 1.0), "gif": 0.12, "amb": 0.07, "ambc": Color(0.42, 0.66, 1.0), "sees": []},

@@ -7,7 +7,7 @@ uniform vec3 wide = vec3(2.4, 1.1, 2.4);      // how far it goes from home, and 
 uniform vec2 size = vec2(0.040, 0.066);       // the least and the greatest length of a wing
 global uniform vec3 cd_sun;                   // the sun's light as it lies on the grounds (0 at night, when there are none about)
 varying float body;
-varying float which;
+varying flat float which;
 
 vec3 way(float t, vec4 o) {
 	float per = 15.0 + 13.0 * o.x;
@@ -51,7 +51,8 @@ void vertex() {
 }
 void fragment() {
 	vec2 q = clamp(UV, vec2(0.012), vec2(0.988));
-	vec4 c = texture(wings, (vec2(mod(which, 3.0), floor(which / 3.0)) + q) / vec2(3.0, 2.0));
+	float n = floor(which + 0.5);
+	vec4 c = texture(wings, (vec2(n - 3.0 * step(2.5, n), step(2.5, n)) + q) / vec2(3.0, 2.0));
 	ALPHA = mix(c.a, 1.0, body);
 	ALPHA_SCISSOR_THRESHOLD = 0.45;
 	vec3 a = c.rgb;

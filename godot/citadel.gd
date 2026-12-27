@@ -773,7 +773,7 @@ func _room_air(z: Node3D, eye: Vector3) -> Dictionary:
 	return sp
 
 
-## exp: how wide the eye opens in there (outdoors a share of the sky's own setting); fog: the air's thickness in thousandths; amb: a room under the ground
+## exp: how wide the eye opens in there (outdoors a share of the sky's own setting), noon: the share of that by day (a white room with great arches); fog: the air's thickness in thousandths; amb: a room under the ground
 ## has this much light from nowhere instead of the sky's
 func _set_air(sp: Dictionary, k: float) -> void:
 	var out: bool = sp.get("out", false)
@@ -792,7 +792,7 @@ func _stop_down(sp := {}) -> void:
 		return
 	if sp.is_empty():
 		sp = _spec(active)
-	env.tonemap_exposure = float(_env["exp"]) * lerpf(1.0, float(daylight["exp"]), float(_env["sky"]))
+	env.tonemap_exposure = float(_env["exp"]) * lerpf(1.0, float(daylight["exp"]), float(_env["sky"])) * lerpf(1.0, float(sp.get("noon", 1.0)), float(daylight["day"]))
 	if sp.has("amb"):
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		env.ambient_light_color = sp.get("ambc", Color(0.7, 0.8, 1.0))
@@ -1264,6 +1264,11 @@ func _on_batch_hook(j: Dictionary) -> void:
 func _capture(out: String) -> void:
 	super(out)
 	print("  (settled in %.1f s, drawn in %.1f s)" % [(_shot_t[1] - _shot_t[0]) * 0.001, (Time.get_ticks_msec() - _shot_t[1]) * 0.001])
+	var v := get_viewport().get_viewport_rid()
+	var part := func(kind: int, what: int) -> int: return RenderingServer.viewport_get_render_info(v, kind, what)
+	print("  (to the eye %d draws, %.2f M triangles; for shadows %d draws, %.2f M)" % [part.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		part.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1e6, part.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
+		part.call(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME) / 1e6])
 	print("  %s %05.2f: day %.2f sun %.2f exp %.2f; %d draw calls, %.2f M triangles; %d MB of textures, %d MB of buffers" % [active, sim_hour, daylight["day"], sky.sun.light_energy, env.tonemap_exposure, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
 

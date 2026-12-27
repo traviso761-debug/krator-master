@@ -194,7 +194,7 @@ static func _puff(p: Cd, key: String, w: float, d: float, h: float, edge: String
 	var pw := minf(0.09, 0.028 / w)      # (its sides draw in between the corners by a finger, however big it is)
 	var pd := minf(0.09, 0.028 / d)
 	var at := func(u: float, v: float, up: float) -> Vector3:
-		return Vector3(u * w * 0.5 * (1.0 - pw * (1.0 - v * v)), h * 0.5 + up * h * 0.5 * pow(maxf(0.0, (1.0 - u * u) * (1.0 - v * v)), 0.36), v * d * 0.5 * (1.0 - pd * (1.0 - u * u)))
+		return Vector3(u * w * 0.5 * (1.0 - pw * (1.0 - v * v)), h * 0.5 + up * h * 0.5 * pow(maxf(0.0, (1.0 - u * u) * (1.0 - v * v)), 0.50), v * d * 0.5 * (1.0 - pd * (1.0 - u * u)))
 	const U := [-1.0, -0.93, -0.7, -0.35, 0.0, 0.35, 0.7, 0.93, 1.0]
 	for up: float in [1.0, -1.0]:
 		var rows: Array = []

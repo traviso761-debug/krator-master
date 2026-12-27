@@ -162,7 +162,7 @@ static func _vaults(w: Cd) -> void:
 
 
 ## fifty-four, in twenty-seven kinds: one base, one shaft, one head of three different houses, cut or blocked up to one height
-const STONES := ["cal", "red", "mb.gr", "cu.cm", "blk", "ony", "neph", "cu.or", "alab", "mb.tq", "opal", "cal", "red", "mb.pk"]
+const STONES := ["cal", "red", "serp", "cu.cm", "blk", "ony", "neph", "mb.#6e2c25", "alab", "amaz.d", "opal", "cal", "porph", "mb.#8a5a4f"]      # (nothing that no quarry has: white, sandstone, serpentine, tuff, basalt, onyx, jade, two red marbles, alabaster, amazonite, opal, porphyry)
 static func _column(w: Cd, j: int) -> String:
 	var nm := "seacol_%d" % j
 	if w.has_part(nm):
@@ -516,9 +516,12 @@ static func _keeper(z: Node3D, w: Cd) -> void:
 	var at := Vector3(2.1, 0, 25.9)
 	w.push(Transform3D(Basis.IDENTITY, at))
 	w.prism("cal", Cd.ring(8, 0.16, Vector2.ZERO, PI / 8), WATER - 0.2, 2.10)
-	for j in 11:
+	for j in 11:      # (one enamel, darker the farther down)
 		var y := WATER + 0.05 + 0.27 * j
-		w.prism("gz." + str(["cr", "sf", "go", "gr", "tq", "bl", "vi", "wh"][j % 8]), Cd.ring(8, 0.168, Vector2.ZERO, PI / 8), y, y + 0.09, {"bot": true, "top": true})
+		var blue: Array = ["0a1430", "0d1b3e", "10244e", "14305e", "193d6e", "1f4c7e", "285e8c", "357299", "4888a4", "639eae", "86b6ba"]
+		w.prism("gz.#" + str(blue[j]), Cd.ring(8, 0.167, Vector2.ZERO, PI / 8), y + 0.008, y + 0.052, {"bot": true, "top": true})
+		for e: float in [0.0, 0.052]:
+			w.prism("gilt", Cd.ring(8, 0.170, Vector2.ZERO, PI / 8), y + e, y + e + 0.008, {"bot": true, "top": true})
 	w.lathe("gilt", PackedVector2Array([v2(0.17, 2.08), v2(0.19, 2.12), v2(0.10, 2.18), v2(0.06, 2.24), v2(0.10, 2.32), v2(0.02, 2.42), v2(0.0, 2.52)]), 20)
 	w.pop()
 	z.thing({"id": "sea.staff", "p": at + Vector3(0, 1.2, 0), "kind": "look"})

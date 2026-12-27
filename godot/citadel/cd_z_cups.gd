@@ -271,7 +271,7 @@ static func _cups(z: Node3D) -> void:
 	k.pop()
 	var g: RefCounted = z.grow()
 	for q: Array in [["pad", 3.5, 0.6], ["lotus", 3.5, 1.0], ["pad", 3.5, 2.7], ["pad", 3.45, 4.1], ["lotus", 3.5, 4.5], ["pad", 3.5, 5.6]]:
-		g.put(q[0], Vector3(c.x + cos(q[2]) * float(q[1]), 0.40, c.y + sin(q[2]) * float(q[1])), INF, 0.7)
+		g.put(q[0], Vector3(c.x + cos(q[2]) * float(q[1]), 0.42, c.y + sin(q[2]) * float(q[1])), INF, 0.7)
 	z.thing({"id": "cups.stair", "p": Vector3(c.x, 1.6, c.y), "kind": "look", "reach": 6.0})
 
 

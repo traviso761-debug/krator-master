@@ -35,8 +35,9 @@ its water and its ground meet the town's; `tests/citadel_mount_test.gd` walks th
 (`tools/stand_in_world.tscn`), since the drawn ground is not in git: **the last walk through the real one, and any measure of its frame rate, has still to be done on a
 machine that has it.**
 
-It needs these Git LFS files in place: the library sets its stuffs name (`cd_mats.gd`: `core/materials/library/`), `data/vehicles/catalog-props*.glb`, and
-`citadel/data/folk/*.bin`. A stuff that is missing is drawn in loud magenta and named in the log.
+It needs these Git LFS files in place: the picture sets its stuffs and plants name (`core/materials/library/` and `patterns/`: `python3 godot/citadel/tools/needs.py`
+lists those that are still pointers in this checkout, and prints the one command that fetches them), `data/vehicles/catalog-props*.glb`, and `citadel/data/folk/*.bin`.
+A set that is only a pointer shows as white squares (a leaf) or as one plain colour (a wall); a stuff that does not exist, in loud magenta, and is named in the log.
 
 ## When something has been changed
 

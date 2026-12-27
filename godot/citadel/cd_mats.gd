@@ -111,6 +111,7 @@ const CD := {
 	"leaffern": {"lib": "surface.cushion", "tile": 0.8, "tint": "587a3c", "rough_mul": 1.0, "spec": 0.08},
 	"lilyleaf": {"cs": "cd_pic", "lib": "card.lily.victoria", "size": Vector2(1.7, 1.7), "tess": 0.0, "age": 0.1, "sat": 0.80, "tint": Vector3(0.52, 0.56, 0.48), "rough": 0.42, "gi": Color(0.05, 0.10, 0.03)},
 	"soil": {"lib": "ground.dirt", "tile": 1.1, "tint": "503b2c", "norm": true, "nscale": 1.3, "rough_mul": 1.0, "spec": 0.06},
+	"soil.k": {"lib": "ground.peat.black", "tile": 1.1, "tint": "241f1b", "norm": true, "nscale": 1.2, "rough_mul": 1.0, "spec": 0.05},      # black earth, for the garden that has no colours
 	# underfoot, out of doors
 	# the Chasm's stone: as it lies (rockb), a loose piece of it (rockd), carved (rockh), dressed and polished (rockp)
 	"rockb": {"cs": "cd_rock", "libs": {"band_a": "rock.sandstone.liesegang/albedo", "band_n": "rock.sandstone.liesegang/normal", "top_a": "ground.moss002/albedo", "top_n": "ground.moss002/normal", "low_a": "ground.shingle/albedo"}, "water": Vector2(-7.72, 0.0215), "fall": Vector4(-3.0, 60.5, 9.0, 3.0), "gi": Color(0.24, 0.13, 0.09)},
@@ -697,6 +698,7 @@ const CD := {
 	"lutew": {"lib": "wood.timber", "tile": 0.55, "norm": true, "tint": "bd8c50", "sat": 0.55, "macro_k": 0.30, "nscale": 0.22, "rough_mul": 0.62, "rough_add": 0.10, "spec": 0.42},      # spruce, varnished, and forty years old: what the strings lie on
 	"g.dice": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.72, 0.42), "energy": 0.95, "tile": 0.7, "lit": 1.0},      # a lamp inside a block of alabaster
 	"g.moon": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.74, 0.86, 1.0), "energy": 0.66, "tile": 0.8, "lit": 1.0, "eve": 0.02},      # an alabaster disc with a lamp behind it, once it is dark
+	"g.egg": {"s": "sn_glow", "lib": "glass.frosted", "glow": Vector3(1.0, 0.955, 0.88), "energy": 3.0, "tile": 1.0, "rim": 0.9, "lit": 1.0, "eve": 0.05},      # the Dome's pearls: milk glass, put out by day
 	"g.star": {"s": "sn_glow", "lib": "metal.steel.hammered", "glow": Vector3(0.52, 0.70, 1.0), "energy": 0.55, "tile": 0.5, "lit": 1.0},      # a lamp of pierced silver, seen from outside
 	"g.coal": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.115, 0.008), "energy": 0.62, "tile": 0.3, "flick": 1.0, "lit": 1.0},      # charcoal, not a log fire
 	"g.dull": {"s": "sn_glow", "lib": "rock.wet.dark", "glow": Vector3(1.0, 0.13, 0.015), "energy": 0.20, "tile": 0.5, "flick": 0.7, "lit": 1.0},      # what is round the embers, and has grown hot itself

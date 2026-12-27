@@ -475,7 +475,7 @@ static func _egg(k: Cd) -> String:
 	var p := k.piece("egg", 0.0)
 	p.shadeless("egg")
 	k.shadeless("egg")
-	p.lathe("g.white", PackedVector2Array([v2(0.0, -0.40), v2(0.055, -0.385), v2(0.10, -0.33), v2(0.115, -0.26), v2(0.10, -0.18), v2(0.06, -0.11), v2(0.03, -0.09)]), 14)
+	p.lathe("g.egg", PackedVector2Array([v2(0.0, -0.40), v2(0.055, -0.385), v2(0.10, -0.33), v2(0.115, -0.26), v2(0.10, -0.18), v2(0.06, -0.11), v2(0.03, -0.09)]), 14)
 	p.lathe("gilt", PackedVector2Array([v2(0.035, -0.115), v2(0.045, -0.09), v2(0.03, -0.05), v2(0.012, -0.03), v2(0.006, 0.0)]), 10)
 	p.lathe("gilt", PackedVector2Array([v2(0.0, -0.47), v2(0.014, -0.44), v2(0.03, -0.395), v2(0.05, -0.385)]), 10)
 	return "egg"
