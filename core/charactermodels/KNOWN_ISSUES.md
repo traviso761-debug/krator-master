@@ -110,6 +110,13 @@
   their GLBs as build-manifest.json has them (the 2026-11-06 garment checkpoint), so `make_mpfb.py hides` refreshed the
   other 52 man's and 45 woman's tops and the giant's harness (2026-11-26) and left these. The next whole build
   (`tools/rebuild.sh`) or a `hides` run on those pieces takes them.
+- **The made garments' cuffs and long sleeves look hollow at the wrist up close** (2026-12-24, Skyroost's elders: a dark ring
+  round the wrist inside the council cuffs). `garments/core.py` `assemble_garment`, which the native compiler uses too, hides
+  the arm to 1 or 2 cm inside the rim, for `torso` and for `gloves`, and never takes the 4 cm of `open_sleeves`: about 770
+  coats and tops and 220 cuffs a body stop at the wrist. Put through `open_sleeves` the elders' two cuffs and two coats lost
+  the ring, with no skin through them seated. Not done: it moves the kit's hides, so every checkout's skin regions have to be
+  rebuilt with it (`merge_native_overlay.py`; `refresh_base_cover.py --check` fails until then). Where the base's table was
+  older than an outfit the arm was drawn there until `_hidden_by`, so there the ring is new.
 - **The elbow limit is a fixed hinge.** `make_pieces.elbow_limit` reads the elbow's bend about an axis fixed in the
   upper arm at rest; an upper arm turned far on its own axis (an overhead wind-up) reads as a bend backwards, so
   readings past 45 degrees backwards are left alone, and the runtime passes (two-hand solve, `bodyFix`) can still
@@ -200,6 +207,13 @@
   the side of the point above it, so a seated lap or a raised arm is draped, but only points collide: a 20 cm segment
   whose two ends are clear can still cut through a knee's corner. In a deep crouch or on a seat, a long robe's layers
   can still show one through another for a frame or two where the chains swing.
+- **Godot lays the coat of one who sits over the lap** (2026-12-24, `kchar_figure.gd` `_lay_lap`, for Skyroost's elders; the
+  page's chains have no such step). What is left: as one sits down the coat is thrown up for a few frames before it is laid
+  (about 0.4 s into `ual_sit_down`), as it was before; the last second of the old `sit_down` clip does not count as a seat,
+  so a coat still bunches there; and at the ends of the height slider the cross-legged clip itself holds the body over the
+  ground (tall) or in it (short), coat and all. A seat is told by the body's balance (`_lap_frame`), not by the clip's name:
+  a new seated clip whose coat bunches, or a crouch whose coat is laid, is a case for its limits.
+  `godot/tests/character/seated_lap_test.gd` checks the Beast Riders' elders.
 - **In a stride a garment stands wider than it hangs.** The hull (`pushOut`, HANDOFF-GARMENT-DEFECTS.md round 4) keeps the legs inside by taking the cloth over them, so a long robe bells out in a walk and a run. Two tiers of one garment
   can show flecks of the lower through the upper where they meet; the Izani court cape shows more of the robe through it.
 - **No garment has a slit.** `torso_tube(slit=)` and the runtime's handling of it work and are unused: the four skirts cut with one looked worse than uncut once the bones were right.
@@ -319,7 +333,8 @@
   (README, Clipping) made smaller but did not remove. If the gap is still seen, note the body, view and zoom.
 - **Godot's skin regions are behind the page's hides** for the cargo trousers (widened 2026-10-20 by `make_mpfb.py
   hides`, which rewrites kit.json only) and the sleeved tops (their openings, 2026-10-23): the twin draws the skin by `base.gshapes.bin`'s cover regions, which the
-  next whole build (`mpfb_build.py`, `make_mpfb.py`) remakes from the new hides. The nipples' `hide_parts` and the tuck's
+  next whole build (`mpfb_build.py`, `make_mpfb.py`) remakes from the new hides. Which of those regions an item hides it
+  works out from the item's own hides (2026-12-24, `_hidden_by`): one that a changed hide covers only in part stays drawn. The nipples' `hide_parts` and the tuck's
   trunk frame are in the twin already.
 - **Download size.** Pieces are served gzipped as base64 text (the page unzips them with the browser's
   DecompressionStream), one file per item (its GLB and its morph deltas), fetched per item as needed. A published

@@ -137,12 +137,14 @@ func unmade() -> float:
 
 
 ## how far a strip comes out below a raised thigh it has gone through (metres under the bone, within a hand's half of it;
-## along the thigh's far three quarters, where no strip begins): 0 where it lies over the thigh or falls beside it. (Cloth in
-## the flesh is the shader's to lift onto it: kc_push)
+## along the thigh's far three quarters, where no strip begins): 0 where it lies over the thigh, falls beside it, or runs
+## under it all the way (the back of a coat that is sat on). (Cloth in the flesh is the shader's to lift onto it: kc_push)
 func through(fig: KCharFigure, s: PackedVector3Array) -> float:
-	var deep := 0.0
+	var most := 0.0
 	var lg := legs(fig)
 	for side in 2:
+		var deep := 0.0
+		var over := false
 		var a := lg[side].lerp(lg[side + 2], 0.25)
 		var b := lg[side + 2]
 		var ab := Vector2(b.x - a.x, b.z - a.z)
@@ -156,7 +158,10 @@ func through(fig: KCharFigure, s: PackedVector3Array) -> float:
 					var c := a.lerp(b, t)
 					if Vector2(p.x - c.x, p.z - c.z).length() < 0.05:
 						deep = maxf(deep, c.y - p.y)
-	return deep
+						over = over or p.y > c.y
+		if over:
+			most = maxf(most, deep)
+	return most
 
 
 ## and how far it would, left to hang straight down
@@ -284,7 +289,7 @@ func _seated() -> void:
 		past = maxf(past, Vector2(end.x - hip.x, end.z - hip.z).length() - knee)
 		board = maxf(board, Vector2(s[0].x - hip.x, s[0].z - hip.z).length() + float(c[1]["made"][1]) - knee)
 		hung = maxf(hung, straight(fig, c[1]))
-	ok("their coats lie over the thighs or fall beside them (%.3f m through one at most)" % deep, deep < 0.09)
+	ok("their coats lie over the thighs, fall beside them or are sat on (%.3f m through one at most)" % deep, deep < 0.09)
 	ok("negative: left to hang straight down they come out %.2f m below them" % hung, hung > 0.2)
 	ok("and fall again at the knee: no hem more than %.2f m out past it" % past, past < 0.3)
 	ok("negative: held out all its length one would be %.2f m past it" % board, board > 0.5)

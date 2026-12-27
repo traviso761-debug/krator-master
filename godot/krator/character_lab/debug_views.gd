@@ -410,6 +410,7 @@ static func _make_fallback_debug_mat(
 				ps_m.set_shader_parameter(pk, sm.get_shader_parameter(pk))
 			for cpk: String in PUSH_COPY_PARAMS:
 				ps_m.set_shader_parameter(cpk, sm.get_shader_parameter(cpk))
+			ps_m.set_meta("cloth", sm.get_meta("cloth", ""))
 			fig._push_mats.append(ps_m)
 			added_push.append(ps_m)
 			return ps_m

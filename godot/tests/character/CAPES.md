@@ -150,7 +150,7 @@ A figure stepped as a crowd figure (`step_crowd_lod`) runs no chains; `_chains_h
 - **Over the legs:** turned out as far as it takes the chain's line to pass outside a raised leg (the mid-thigh, the knee
   with its bend, the mid-shin, the ankle; each by its capsule's radius and 3.5 cm, 2.5 cm more a layer up, scaled by how
   far that part of the leg has come up from hanging), as far down the chain as the leg's far side: past the knee, or off
-  the thigh's side, it falls again. Across a lap a chain takes some of its neighbours' lift; behind whoever kneels it
+  the thigh's side, it falls again. Between two raised legs a chain takes some of its neighbours' lift; behind whoever kneels it
   falls straight to the shins and lies along them, and on one knee it lies over the other leg's thigh from its top. Without
   it the push shader alone shoved a robe's skirt out past its rigid back drape round a back leg kicked up, folding it and
   showing the drape's lining through it. A hanging leg is left to the shader (the skeleton's rest has the legs apart:
@@ -166,6 +166,11 @@ A figure stepped as a crowd figure (`step_crowd_lod`) runs no chains; `_chains_h
   not lean in.
 - The full step was tried for this (`_cloth_step` with `cloth` off: rigid hang, collisions, layering) and costs about
   10 ms a robe a frame in GDScript, mostly the layering and the collisions; not a crowd's.
+- **On a lap** (2026-12-24, `_lap_keep`): whoever sits, on a seat or on the ground (`_lap_frame`: the thighs out together, the
+  trunk up, the weight behind the heels), has the strips that hang past the hips laid where the full step lets them settle:
+  along the thighs, over the knees and down, the back's sat on (`_lay_lap`). In the near pose and past it, and again only when
+  a leg has moved a centimetre. The rest of the garment hangs, and the shader is told afterwards which garments lie so
+  (`kcLp`). Up again, they are put back as the garment was made and hang.
 - A figure stepped in full again starts its chains from their rest. Nothing is written while the body holds still and the
   air has settled.
 
@@ -197,3 +202,5 @@ far meshes are.
 at rest when stopped, when far off and with it off. `crowd_clothes_test.gd` (headless, 36/36): twelve people past the near
 pose standing, sitting, on one knee, harvesting, asleep, walking, 25 and 45 m off, as far meshes, running in the near pose and
 stepped in full again. Still seen: a knee lifted forward makes a small notch at the front hem (the shader's capsule), as before.
+`seated_lap_test.gd` (headless, 70/70): the Beast Riders' elders on a stool and cross-legged, in the full step, the near pose
+and past it: the coat laid on the lap, no strip folded or under the ground, hanging again once up; no lap in a walk or a crouch.

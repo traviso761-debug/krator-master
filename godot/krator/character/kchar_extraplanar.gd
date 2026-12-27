@@ -566,6 +566,8 @@ static func sync(fig: KCharFigure, want: Dictionary, w: PackedFloat64Array) -> v
 				var sd: Dictionary = surfs[si]; var zm := _make_zone_mat(base_gm, orig_m0, sd["z"], it, slot_s, true, mats)
 				mi.set_surface_override_material(si, zm)
 				if zm != base_gm and not bool(sd["z"].get("no_push", false)) and slot_s in ["torso", "legs", "feet"]:
+					if base_gm != null:
+						zm.set_meta("cloth", base_gm.get_meta("cloth", ""))
 					fig._push_mats.append(zm)
 				if zm != base_gm and zm.shader == OPAQUE_SHADER:
 					fig._debug_mats.append({"mat": zm, "next_pass": null})
@@ -614,6 +616,8 @@ static func sync(fig: KCharFigure, want: Dictionary, w: PackedFloat64Array) -> v
 				fig._push_mats.erase(base_gm2)
 			mi2.set_surface_override_material(0, zm2)
 			if slot2 in ["torso", "legs", "feet"]:
+				if base_gm2 != null:
+					zm2.set_meta("cloth", base_gm2.get_meta("cloth", ""))
 				fig._push_mats.append(zm2)
 			fig._debug_mats.append({"mat": zm2, "next_pass": null})
 	fig._kx = {

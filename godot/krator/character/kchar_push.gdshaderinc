@@ -42,6 +42,14 @@ uniform vec4 kcE[12];
 uniform float kcHm = 0.0;
 uniform float kcEO = 0.0;
 uniform mat3 kcTl = mat3(1.0);
+// how far the garment lies on a lap (_lay_lap in kchar_figure.gd: a robe on a seated body). Its strips lie round the thighs and
+// clear of them already, so the legs and the seat move only what dips between two of them: straight out, by its own ease.
+// The rest is for cloth that hangs through a raised leg. On a lap it stood the coat 6 cm off the thighs, and it turned what
+// it took to be deep in a limb over to the limb's other side: before a level knee that side is a toss of a coin (the cloth
+// there faces along the thigh), so of two points a finger apart one went each way, and the knee's front tore open
+uniform float kcLp = 0.0;
+// and the floor it lies on, for one who sits there: it keeps over that
+uniform float kcLf = -1e9;
 
 // kv the skinned vertex, kn its normal, ry and rr its rest height and its rest distance from the axis (CUSTOM1)
 void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
@@ -55,6 +63,30 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 	float ceo = kcEO > 0.5 && cloose > 0.5 && (rr < 0.22 || ry < 0.88) ? 1.0 : 0.0;
 	float cshort = smoothstep(0.32, 0.44, kcHm);
 	if (cloose > 0.5) {
+		if (kcLp > 0.0) {
+			// between the thighs the cloth of a lap spans from the belt to the knees. The rows under the belt go with the hips,
+			// and sank between the thighs, which then pressed them to a strip in the crotch: the trousers showed at both its sides
+			vec3 lm = (kcA[0].xyz + kcA[1].xyz) * 0.5;
+			vec3 ld = (kcB[0].xyz + kcB[1].xyz) * 0.5 - lm;
+			float ls = dot(kv - lm, ld) / max(dot(ld, ld), 1e-8);
+			if (ls > -0.1 && ls < 1.0) {
+				float lt = clamp(ls, 0.0, 1.0);
+				vec3 lq = mix(kcA[1].xyz, kcB[1].xyz, lt);
+				vec3 lo = mix(kcA[0].xyz, kcB[0].xyz, lt) - lq;
+				float lx = dot(kv - lq, lo) / max(dot(lo, lo), 1e-8);
+				float lu = abs(2.0 * lx - 1.0);
+				if (lu < 1.0) {
+					vec3 ln = normalize(cross(ld, lo));
+					float lr = mix(kcA[0].w, kcR[0], lt);
+					float lh = dot(kv - lq - lo * lx, ln);
+					// (not what lies under the thighs, sat on)
+					float lk = smoothstep(-0.1, 0.0, ls) * smoothstep(-0.85, -0.55, lh / lr) * (1.0 - smoothstep(0.85, 1.0, lu));
+					// a coat worn over a skirt (kcP 0.04) spans over that skirt's lap, not in it; past the knees its strips hold it there
+					float lv = mix(lr * mix(0.5, 0.9, lu * lu), lr + kcP + 0.02, smoothstep(0.03, 0.04, kcP) * (1.0 - smoothstep(0.9, 1.0, ls)));
+					kv += ln * max(lv - lh, 0.0) * lk * kcLp;
+				}
+			}
+		}
 		float ctier = clamp(rr - (0.24 - 0.12 * clamp(ry, 0.0, 0.80)), 0.0, 0.16) * smoothstep(0.15, 0.32, ry) * (1.0 - smoothstep(0.82, 1.04, ry));
 		for (int i = 0; i < 16; i++) {
 			// a chainless garment (ceo) takes the hull in place of every limb's capsule; the arms' hard capsules (kcB.w 1) push
@@ -62,8 +94,10 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			if (kcA[i].w <= 0.0 || (ceo > 0.5 && i < 14) || (kcB[i].w > 0.5 && (kcEO > 0.5 || rr < 0.20 || ry < 1.05))) {
 				continue;
 			}
+			float laid = i < 6 || i >= 14 ? kcLp : 0.0;
 			vec3 a = kcA[i].xyz;
-			vec3 ab = kcB[i].xyz - a;
+			// (the seat's capsules hang as the buttocks of one who stands: sat on, they are a third as deep)
+			vec3 ab = (kcB[i].xyz - a) * (i >= 14 ? 1.0 - 0.65 * laid : 1.0);
 			float sh = kcB[i].w > 0.5 ? 0.0 : 0.015;
 			float sl = kcSl > -0.5 && i < 6 ? smoothstep(kcK + kcSl - 0.08, kcK + kcSl + 0.02, ry) : 1.0;
 			if (sl <= 0.0) {
@@ -90,7 +124,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			float cu = 1.0;
 			if (i < 2) {
 				cu = kcA[14].w <= 0.0 ? 0.0 : 1.0 - smoothstep(-0.05, 0.0, dot(kv - a, bk));
-				cu = max(cu, smoothstep(0.3, 0.4, t));
+				cu = max(max(cu, smoothstep(0.3, 0.4, t)), laid);
 				if (cu <= 0.0) {
 					continue;
 				}
@@ -98,20 +132,44 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			t = clamp(t, 0.0, 1.0);
 			vec3 q = a + ab * t;
 			vec3 d = kv - q;
+			if (laid > 0.0 && (i < 2 || i >= 14)) {
+				// sat on, the cloth spans from one thigh to the other and from one side of the seat to the other. Each of the two
+				// pushed it out from its own middle, the left one to the right and the right one back: under the seat it lay crumpled,
+				// and the trousers showed. (On top it hangs between the thighs: above)
+				int j = i < 2 ? 1 - i : 29 - i;
+				vec3 jo = kcA[j].xyz + (kcB[j].xyz - kcA[j].xyz) * (i >= 14 ? 1.0 - 0.65 * laid : 1.0) * t - q;
+				float jx = clamp(dot(d, jo) / max(dot(jo, jo), 1e-8), 0.0, 1.0);
+				vec3 jd = d - jo * jx;
+				jx *= laid * (1.0 - smoothstep(0.3, 0.7, dot(jd, i < 2 ? cup : kcU) / max(length(jd), 1e-5))) * (i < 2 ? 1.0 - smoothstep(0.25, 0.6, t) : 1.0);
+				q += jo * jx;
+				d -= jo * jx;
+			}
 			float l = length(d);
 			float ccr = i < 2 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : (i >= 10 && kcB[i].w < 0.5 ? smoothstep(-0.02, 0.04, ry - 0.88) : 0.0);
 			float csup = i < 4 ? smoothstep(0.42, 0.68, 1.0 + ab.y / max(length(ab), 1e-5)) * smoothstep(-0.04, 0.03, d.y) : ccr;
-			float pd = sh > 0.0 ? kcP + cflap * 0.035 + kcPO * kcM + (i >= 14 ? (ctier + cflap * 0.035) * 0.9 * kcM : 0.0) + smoothstep(0.03, 0.04, kcP) * 0.075 * ccr : 0.0;
+			float pd = sh > 0.0 ? kcP + cflap * 0.035 + kcPO * kcM + (i >= 14 ? (ctier + cflap * 0.035) * 0.9 * kcM : 0.0) + smoothstep(0.03, 0.04, kcP) * 0.075 * ccr * (1.0 - laid) : 0.0;
 			// (a raised thigh or shin is 3 cm wider for the cloth on it: the capsule is the bare limb's, and what is worn on the
 			// leg under the robe showed through it in patches)
-			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd + (i < 4 && sh > 0.0 ? 0.03 * smoothstep(0.5, 1.0, 1.0 + abn.y) : 0.0);
+			float r = mix(kcA[i].w, kcR[i] > 0.0 ? kcR[i] : kcA[i].w, t) + pd + (i < 4 && sh > 0.0 ? 0.03 * (1.0 - laid) * smoothstep(0.5, 1.0, 1.0 + abn.y) : 0.0);
+			// (on a lap the thigh's top pushes behind it too: turned out, as one sits cross-legged, its outer side comes up there and
+			// the trousers with it. By the hip as it is: the capsule stands 2 cm off it)
+			r -= i < 2 ? 0.02 * laid * (1.0 - smoothstep(0.0, 0.35, t)) : 0.0;
 			if (i < 4 && sh > 0.0) {
 				// a bent knee's corner, which the thigh's and the shin's capsules leave uncovered (pushOut in 50-figure.js)
 				int th = i < 2 ? i : i - 2;
 				float bend = clamp(1.0 - dot(normalize(kcB[th].xyz - kcA[th].xyz), normalize(kcB[th + 2].xyz - kcA[th + 2].xyz)), 0.0, 1.0);
-				r += KNEE * bend * (i < 2 ? smoothstep(0.7, 1.0, t) : 1.0 - smoothstep(0.0, 0.3, t));
+				r += KNEE * (1.0 - 0.5 * laid) * bend * (i < 2 ? smoothstep(0.7, 1.0, t) : 1.0 - smoothstep(0.0, 0.3, t));
 			}
 			float R = r + sh;
+			if (i >= 2 && i < 6 && laid > 0.5 && kcLf > -1e8) {
+				// one who sits on the ground has the shins and the feet under it: over them it goes up, and falls off steeply beside
+				// them. Pushed out from them it went aside, and a boot's toe between two strips stood out through it
+				vec2 lb = ab.xz;
+				vec3 lc = a + ab * clamp(dot(kv.xz - a.xz, lb) / max(dot(lb, lb), 1e-8), 0.0, 1.0);
+				float ld = length(kv.xz - lc.xz);
+				kv.y = max(kv.y, lc.y + (ld < 0.8944 * R ? sqrt(R * R - ld * ld) : 2.2361 * R - 2.0 * ld));
+				continue;
+			}
 			if (l < R && l > 1e-5) {
 				float cmid = i < 6 ? 1.0 - smoothstep(0.03, 0.11, abs(dot(kv - kcH, clat))) : 0.0;
 				vec3 o = (q - kcH) - kcU * dot(q - kcH, kcU);
@@ -119,7 +177,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 				o -= clat * dot(o, clat) * cmid * 0.85;
 				float ol = length(o);
 				float r0 = r - pd * (1.0 - lift);
-				if (l < r0 && sh > 0.0 && ol > 1e-4) {
+				if (l < r0 && sh > 0.0 && ol > 1e-4 && laid < 0.5) {
 					o = normalize(mix(o / ol, cup, csup));
 					if (i < 14 && dot(kn, o) < 0.0 && csup < 0.5) {
 						o = -o;          // the side the cloth faces (pushOut in 50-figure.js)
@@ -231,4 +289,5 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			kv = kcH + th * kcU + tq * (max(tl - kcT * tf, 0.5 * tl) / tl);
 		}
 	}
+	kv.y = mix(kv.y, max(kv.y, kcLf), kcLp);
 }
