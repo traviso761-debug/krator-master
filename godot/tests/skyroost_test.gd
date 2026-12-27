@@ -614,8 +614,21 @@ func _town() -> void:
 			if Vector2(at.x - T.base.x, at.z - T.base.z).length() < 90.0:
 				farm_on_tree += 1
 	ok(farm_on_tree == 0, "the farmers' day is all at the farm (%d of it on the tree)" % farm_on_tree)
-	# the figures (the embodied crowd; needs godot/data/characters/pieces)
-	ok(tw.figures() == 40, "forty figures in the crowd (%d)" % tw.figures())
+	# the figures (the embodied crowd; needs godot/data/characters/pieces; a child whose clothes are not there is not drawn), each
+	# where its own person is, also when one is missing from among them
+	var kids_out: int = tw.crowd.get("children_left_out")
+	ok(tw.figures() + kids_out == 40, "forty figures in the crowd (%d, and %d children without their clothes)" % [tw.figures(), kids_out])
+	var npcs: Array = tw.crowd.get("npcs")
+	for gone in 2:
+		tw.step(0.02, 10.0, Vector3.ZERO)
+		var astray := 0
+		for e: Dictionary in npcs:
+			var own: Array = tw.people.filter(func(p: Dictionary) -> bool: return p["id"] == String(e["id"]))
+			if own.size() != 1 or e["world_pos"] != own[0]["pos"] or e["talk_name"] != own[0]["person_name"]:
+				astray += 1
+		ok(astray == 0, "every figure is its own person's (%d of %d not%s)" % [astray, npcs.size(), ", one figure gone" if gone else ""])
+		if gone == 0 and not npcs.is_empty():
+			(npcs.pop_at(npcs.size() / 2)["actor"] as Node).queue_free()
 	# lights: on only where people are awake after dark
 	tw.warp(20.0)
 	tw.sync_lights(-0.3)

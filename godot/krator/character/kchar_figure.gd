@@ -50,7 +50,7 @@ const SLOT_DEBUG_HEX := {
 }
 
 static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
-static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs
+static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs (a child's: "path|child")
 static var _prop_cache := {}             # prop glb path -> off-tree Node3D template for instant duplicate()
 static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
 static var _body_meta_cache := {}        # dir|body -> parsed JSON metadata dict
@@ -80,6 +80,7 @@ var four_arms := false                   # a mod gives it a second pair of arms 
 var debug_mode := 0                      # 0=PBR, 1=RGB Layer Audit, 2=Normals, 3=ORM, 4=Edge Bevel/Crease
 var _debug_mats: Array = []
 var crowd_lite := false                  # skip 85-target blendshapes on crowd NPCs (zero OOM, 100x faster load)
+var _ages := PackedInt32Array()          # a crowd's child: the only targets its meshes have, those of its age (_age_targets); empty for any other figure
 var eye_window := false                  # a worn head piece leaves the eyes clear (_clear_eyes); off unless a host asks for it
 var _shadow_casting := true
 var _kx := {}                            # Extraplanar VFX runtime state (KCharExtraplanar)
@@ -281,10 +282,12 @@ static func _gsh(path: String) -> Dictionary:
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
-static func _build(glb: String, lite: bool = false) -> Array:
+# lite: a crowd's figure, with no blend shapes; a crowd's child has the few in `ages`, and no other
+static func _build(glb: String, lite: bool = false, ages := PackedInt32Array()) -> Array:
+	var lite_key := glb if ages.is_empty() else glb + "|child"
 	if lite:
-		if _lite_cache.has(glb):
-			return _lite_cache[glb]
+		if _lite_cache.has(lite_key):
+			return _lite_cache[lite_key]
 	elif _cache.has(glb):
 		var hit: Array = _cache[glb]
 		_cache.erase(glb)
@@ -294,7 +297,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 	var H: Dictionary = {"meshes": {}, "whole": false}
 	var B := PackedByteArray()
 	var o0: int = 0
-	if (not lite) or is_base_glb:
+	if (not lite) or is_base_glb or not ages.is_empty():
 		var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
 		if is_base_glb:
 			var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
@@ -313,7 +316,12 @@ static func _build(glb: String, lite: bool = false) -> Array:
 		var src: Mesh = mi.mesh
 		var m0 := src.surface_get_material(0)
 		var info: Dictionary = H["meshes"].get(m0.resource_name if m0 else "", {"shapes": [], "surfaces": []})
-		var shapes := PackedInt32Array() if lite else PackedInt32Array(info["shapes"])
+		var shapes := PackedInt32Array()
+		var at := PackedInt32Array()          # where each of them stands in the file's lists
+		for k in info["shapes"].size():
+			if not lite or ages.has(int(info["shapes"][k])):
+				shapes.append(int(info["shapes"][k]))
+				at.append(k)
 		var mesh := ArrayMesh.new()
 		# whole shapes (make_mpfb.py godot_shapes): NORMALIZED blends base * (1 - sum w) + sum w * shape, so the
 		# normals blend linearly too; an older file has offsets, blended RELATIVE with the base's normals
@@ -398,8 +406,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				for k in shapes.size():
 					var sh := []
 					sh.resize(Mesh.ARRAY_MAX)
-					if k < sf["pos"].size():
-						var off: int = o0 + int(sf["pos"][k])
+					if at[k] < sf["pos"].size():
+						var off: int = o0 + int(sf["pos"][at[k]])
 						sh[Mesh.ARRAY_VERTEX] = B.slice(off, off + 12 * int(sf["n"])).to_vector3_array()
 					elif whole:
 						sh[Mesh.ARRAY_VERTEX] = arr[Mesh.ARRAY_VERTEX]
@@ -407,8 +415,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 						var zero := PackedVector3Array()
 						zero.resize(arr[Mesh.ARRAY_VERTEX].size())
 						sh[Mesh.ARRAY_VERTEX] = zero
-					if whole and k < sf.get("nrm", []).size():
-						var offn: int = o0 + int(sf["nrm"][k])
+					if whole and at[k] < sf.get("nrm", []).size():
+						var offn: int = o0 + int(sf["nrm"][at[k]])
 						sh[Mesh.ARRAY_NORMAL] = B.slice(offn, offn + 12 * int(sf["n"])).to_vector3_array()
 					else:
 						# the base's own normal: no turn either way (RELATIVE adds weight * normal before normalising)
@@ -549,7 +557,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
 	if lite:
-		_lite_cache[glb] = built
+		_lite_cache[lite_key] = built
 		return built
 	while _cache.size() >= CACHE_MAX:
 		var evicted := false
@@ -653,10 +661,10 @@ var _bone_ix := {}                         # bone name -> its index in this figu
 
 
 func _live_meshes(part: Dictionary) -> Array:
-	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
+	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite, _ages)
 	var out := []
 	for n in built.size():
-		var id: String = part["key"] + "|" + str(n)
+		var id: String = part["key"] + "|" + str(n) + ("" if _ages.is_empty() else "|child")
 		if not _live.has(id):
 			var b: Dictionary = built[n]
 			var mi := MeshInstance3D.new()
@@ -715,6 +723,8 @@ func _live_meshes(part: Dictionary) -> Array:
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _shadow_casting else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					mi.visibility_range_end = 105.0
 					mi.visibility_range_end_margin = 10.0
+			if not _ages.is_empty():
+				mi.custom_aabb = CHILD_BOX
 			mi.set_meta("part", part)
 			mi.set_meta("built", b)
 			skeleton.add_child(mi)
@@ -735,6 +745,23 @@ func set_shadow_casting(on: bool) -> void:
 			mi.cast_shadow = mode
 
 
+# what a crowd's child is culled by: Godot boxes a skinned mesh bone by bone round its vertices before the blend shapes, and a
+# child's shirt so boxed stands half a metre over the child (out of view with the shirt in it, from close by)
+const CHILD_BOX := AABB(Vector3(-1.3, -0.3, -1.3), Vector3(2.6, 2.6, 2.6))
+
+
+# the targets that make a child of the body, and those alone: the kit's ages (4, 8 and 12) and the young end of its age slider,
+# which the last of them fades into (KChar.youth). What a record's age weighs in KChar.morph_weights
+static func _age_targets(p_kit: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for k in p_kit["morph"]["child"]:
+		out.append(int(k[1]))
+	for s in p_kit["morph"]["morphs"]:
+		if s["id"] == "age" and s.has("minus"):
+			out.append(int(s["minus"]))
+	return out
+
+
 func apply(rec: Dictionary) -> void:
 	if crowd_lite:
 		set_process(false)
@@ -743,6 +770,7 @@ func apply(rec: Dictionary) -> void:
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
 	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head
 	var yo := KChar.youth(rec, kit) if String(kit.get("style", "")) == "mpfb" else {}
+	_ages = _age_targets(kit) if crowd_lite and not yo.is_empty() else PackedInt32Array()
 	size = base_sc * rec_sc * (float(yo["scale"]) if not yo.is_empty() else 1.0)
 	hips_k = float(yo["hips"]) if not yo.is_empty() else 1.0
 	head_k = float(yo["head"]) if not yo.is_empty() else 1.0
@@ -791,7 +819,11 @@ func apply(rec: Dictionary) -> void:
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
 	_clear_eyes()
-	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
+	# a crowd's figure takes no slider and no ancestry: a grown one is the body as it was built, a child that body at its age
+	var shape := rec
+	if crowd_lite:
+		shape = {} if _ages.is_empty() else {"age": rec["age"]}
+	var w := KChar.morph_weights(shape, kit)
 	_morph_w = w
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]

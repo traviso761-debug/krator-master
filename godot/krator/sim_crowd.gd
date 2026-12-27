@@ -66,6 +66,7 @@ var palanquin_parties: Array[Dictionary] = []
 var _deposited_props_root: Node3D = null
 var spawn_specs: Array[Dictionary] = []
 var _spawn_cursor: int = 0
+var children_left_out: int = 0             # children (a spec with an `age`) whose clothes this checkout has not got: not made, so not in npcs
 var cloth_hero_dist: float = 7.5            # external pool: full cloth for a figure this near and in front (0 = never; Esper's perf gate)
 var far_mesh_dist: float = 0.0             # external pool: past this a figure is drawn as its far mesh (krator/character/kchar_far.gd: one decimated, vertex-coloured mesh for its eleven); 0 = never, as before
 var mid_mesh_dist: float = 0.0             # external pool: past this (and nearer than far_mesh_dist) a figure's worn pieces are their middle meshes (krator/character/kchar_mid.gd: about half the triangles on the same vertices, materials and skin); 0 = never, as before
@@ -1510,6 +1511,32 @@ static func build_child_record(seed_val: int, kit: Dictionary, people_id: String
 	return KChar.child(seed_val, kit, people if not people.is_empty() else null, age)
 
 
+## a child's record, or a child's entry in `npcs` (their age, in years; a grown one's has none)
+static func is_child(of: Dictionary) -> bool:
+	return of.get("age") != null and float(of["age"]) < KChar.ADULT
+
+
+## is this a child's body in all its clothes? _prune_unbaked_pieces takes off whatever a checkout has not got: a grown figure
+## stands without it, a child is not drawn at all (_instantiate_npc). So it is where the body or a garment has no child's shape
+## (KCharFigure `_ages`): it would be drawn grown. A boy goes with a bare chest only where his people's own outfit is a kilt and
+## nothing over it (peoples.json `children`: Voth's, the Chichani's)
+static func child_dressed(kfig: KCharFigure, people_id: String) -> bool:
+	var on := {}
+	for p: Dictionary in KChar.parts(kfig.record, kfig.kit):
+		var mis: Array = kfig._live_meshes(p)
+		var there := not mis.is_empty()
+		for mi: MeshInstance3D in mis:
+			there = there and not (mi.get_meta("built")["shapes"] as PackedInt32Array).is_empty()
+		on[p["slot"]] = there
+	if not bool(on.get("base", false)) or not bool(on.get("legs", false)):
+		return false
+	if bool(on.get("torso", false)):
+		return true
+	var of: Dictionary = (_peoples_by_id.get(people_id, {}) as Dictionary).get("children", {})
+	var outs: Array = (of.get("outfits", {}) as Dictionary).get(String(kfig.body).trim_prefix("mpfb_"), [])
+	return outs.any(func(o: Dictionary) -> bool: return o.get("torso") == null and o.get("legs") == kfig.record["armour"]["legs"])
+
+
 static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: String, tier_override: String = "", region_override: Variant = null) -> Dictionary:
 	_ensure_peoples()
 	var people: Dictionary = _peoples_by_id.get(people_id, {})
@@ -1711,9 +1738,10 @@ func _far_swap(e: Dictionary, fig: Variant, cam_dist: float, near_forced: bool) 
 
 ## the shared pose for a far figure's clip, or {} when it keeps its own (a clip that plays once, a figure holding a prop on
 ## its own hands, a far mesh with a bind past the body's own joints). Crowd figures of one body are one skeleton (crowd_lite
-## takes no morph), so one posed copy serves them all; a figure's phase of the clip is a hash of its seed
+## takes no morph; a child's is a child's, so it keeps its own too), so one posed copy serves them all; a figure's phase of the
+## clip is a hash of its seed
 func _far_pose(e: Dictionary, fig: Variant, clip: String) -> Dictionary:
-	if not (fig is KCharFigure):
+	if not (fig is KCharFigure) or is_child(e):
 		return {}
 	var far := e.get("far_mesh") as MeshInstance3D
 	if far == null:
@@ -1867,6 +1895,13 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		_prune_unbaked_pieces(kfig, rec)
 		kfig.apply(rec)
 		kfig.set_process(false)
+		if is_child(rec) and not child_dressed(kfig, people_id):
+			if children_left_out == 0:
+				push_warning("KratorSimCrowd: a child of %s has no clothes in this checkout and is not drawn (nor any other such)" % people_id)
+			children_left_out += 1
+			remove_child(holder)
+			holder.free()
+			return {}
 		fig = kfig
 
 	# Equip optional cultural hand prop (book, scroll, lantern, cup, spear, etc.)

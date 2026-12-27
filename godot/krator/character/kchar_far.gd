@@ -10,6 +10,7 @@ extends RefCounted
 ##   - each vertex coloured from its surface's texture at its UV (a 48 px copy, so a stripe reads and a weave does not
 ##     sparkle) times the surface's tint, in linear light
 ##   - one surface, one material (vertex colour), one Skin whose binds are the bones the kept vertices use
+## A figure whose meshes have blend shapes (a crowd's child, shaped by its age) is built as they weigh on it.
 ## It follows the clips as the full figure does; it does not take the cloth chains' solve, the garments' push off the body,
 ## fur shells or the gaze: the things that do not read at its distance. krator/sim_crowd.gd swaps it in past `far_mesh_dist`.
 const TARGET := 0.10           # of the body's triangles kept (the LOD nearest this; never under MIN_TRIS)
@@ -35,7 +36,8 @@ static func material() -> StandardMaterial3D:
 	return _mat
 
 
-## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx}
+## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx, shapes (a
+## blend shape's {v, n}, each as v and n are)}
 static func _topology(mesh: Mesh, s: int, target: float = TARGET) -> Dictionary:
 	var key := "%d|%d|%d" % [mesh.get_rid().get_id(), s, int(target * 100.0)]
 	if _topo.has(key):
@@ -144,10 +146,44 @@ static func _topology(mesh: Mesh, s: int, target: float = TARGET) -> Dictionary:
 					kw[j * 4 + q] /= tot8
 		if c0n > 0:
 			kc[j] = float(c0[o * c0n])
-	out = {"v": kv, "n": kn, "uv": ku, "bones": kb, "weights": kw, "c0": kc, "idx": nidx, "tris_in": tris_in}
+	var shapes: Array = []
+	if mesh is ArrayMesh and (mesh as ArrayMesh).get_blend_shape_count() > 0:
+		for b: Array in mesh.surface_get_blend_shape_arrays(s):
+			var bv: PackedVector3Array = b[Mesh.ARRAY_VERTEX]
+			var bn: PackedVector3Array = b[Mesh.ARRAY_NORMAL]
+			var sv := PackedVector3Array()
+			var sn := PackedVector3Array()
+			sv.resize(n)
+			sn.resize(n)
+			for j in n:
+				sv[j] = bv[keep[j]]
+				sn[j] = bn[keep[j]]
+			shapes.append({"v": sv, "n": sn})
+	out = {"v": kv, "n": kn, "uv": ku, "bones": kb, "weights": kw, "c0": kc, "idx": nidx, "tris_in": tris_in, "shapes": shapes}
 	_topo[key] = out
 	stats["topo"] += 1
 	return out
+
+
+## a topology's vertices and normals as this figure's blend shapes leave them: [v, n]
+static func _shaped(T: Dictionary, mi: MeshInstance3D, mode: int) -> Array:
+	var v: PackedVector3Array = T["v"]
+	var n: PackedVector3Array = T["n"]
+	if (T["shapes"] as Array).is_empty():
+		return [v, n]
+	var out_v := v.duplicate()      # (the topology is every figure's that wears the piece)
+	var out_n := n.duplicate()
+	for k in (T["shapes"] as Array).size():
+		var x := mi.get_blend_shape_value(k)
+		if x == 0.0:
+			continue
+		var sv: PackedVector3Array = T["shapes"][k]["v"]
+		var sn: PackedVector3Array = T["shapes"][k]["n"]
+		var whole := mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED      # the shape itself, or its offsets
+		for j in v.size():
+			out_v[j] += x * (sv[j] - v[j] if whole else sv[j])
+			out_n[j] += x * (sn[j] - n[j] if whole else sn[j])
+	return [out_v, out_n]
 
 
 ## a texture's small copy in linear light (null for none)
@@ -237,8 +273,9 @@ static func build(fig: Node) -> MeshInstance3D:
 			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN)
 			if T.is_empty():
 				continue
-			var tv: PackedVector3Array = T["v"]
-			var tn: PackedVector3Array = T["n"]
+			var shaped := _shaped(T, mi, (full as ArrayMesh).blend_shape_mode if full is ArrayMesh else 0)
+			var tv: PackedVector3Array = shaped[0]
+			var tn: PackedVector3Array = shaped[1]
 			var tu: PackedVector2Array = T["uv"]
 			var tb: PackedInt32Array = T["bones"]
 			var tw: PackedFloat32Array = T["weights"]
