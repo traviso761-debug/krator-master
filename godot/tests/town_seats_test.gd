@@ -25,11 +25,10 @@ const STEP_M := 0.12          # what is lower than this a beast steps over
 const DRAWN := 1 << 19        # the physics layer of what _drawn_near makes solid, and all the others
 const SOLID := 0xFFFFFFFF ^ DRAWN
 const NOT_BUILT := ["TerrainRoot", "WaterRoot", "HypertreesRoot", "FloraRoot", "SimRoot", "RuralCountryRoads"]     # the land and what grows on it, whoever goes about, the paving
-# where a beast in Pinnacle Rock is in something all the same (x, z and how far round): in the foot of the rock beside the lift, and on the edges of the
-# fields along the track from the west gate; and where none gets to, as they turn round 14 m from where a road begins: on the last steps of the Great
-# Stair, and in the posts of the west gate and the north-west one. It may go through the forest gate, which is only kept clear of people, and south of
-# 1600 m the ground has no collider
-const NOT_YET := {"pinnacle_rock": [Vector3(-17, -612, 20), Vector3(-679, 392, 43), Vector3(-30, 753, 5), Vector3(-823, 475, 7), Vector3(-639, 69, 7),
+# where a beast in Pinnacle Rock is in something all the same (x, z and how far round), and where none gets to, as they turn round 14 m from where a road
+# begins: on the last steps of the Great Stair, and in the posts of the west gate and the north-west one. It may go through the forest gate, which is only
+# kept clear of people, and south of 1600 m the ground has no collider
+const NOT_YET := {"pinnacle_rock": [Vector3(-30, 753, 5), Vector3(-823, 475, 7), Vector3(-639, 69, 7),
 	Vector3(0, 1259, 5), Vector3(0, 2000, 400)]}
 const KEPT_CLEAR := {"girder": Vector3(60.0, 35.2, 60.0), "pinnacle_rock": Vector3(0.0, 250.0, -186.0)}      # a tower's stairs, the Garden's rock
 
