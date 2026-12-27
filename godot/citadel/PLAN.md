@@ -368,7 +368,7 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | The kitchens | Blue lime up to the line where the soot begins, since flies will not sit on blue; five fires, each in the tiles that were left over somewhere upstairs |
 | The palace, outside | Madder hall, white wings, two amber blocks, and a blue rear over the Upper Garden |
 | The quarters | Household rose, Embassy yellow, Guard brown-red, Bath turquoise, Treasury green, Chancellery cinnabar, Vizier cobalt under white |
-| The great court | Red sandstone with pale lines, and the ivory wheel with its turquoise water let into it; eight silks on eight poles, an Order, a colour; a blue wall at the back, and arcades in turquoise and blue tile |
+| The great court | A net of pale marble stars and dark crosses in red sandstone, and the ivory wheel with its turquoise water let into it; eight silks on eight poles, an Order, a colour; a blue wall at the back, and arcades in turquoise and blue tile |
 | The gate | Blue and turquoise tile between brick towers, red sandstone before it, a rose porch under a blue vault |
 | The Upper Garden | Round the foot of each of the sixteen cypresses, the flower that Sultan was fond of; yellow pots along the water |
 | The Street | Each of its eight counters in its own lime; apricot orchard walls; a meadow under the orange trees |
@@ -480,6 +480,8 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/floors.gd`, `tests/citadel_walk_test.gd` | a visitor's body driven through every room, to every thing and along every edge |
 | `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way. (Godot 4.7.2 lights a mesh with two VoxelGI boxes and no more, the first two it was found in: `citadel.gd _own_light_first` sees to it that a room's own box is one of them, and the other of its own zone if there is one; off with `--fx-off=cd_first`) |
 | `tools/gi_second.gd` | into whose rooms a zone's light box reaches: only the shaft over the Still Water, round which the Sultan's rooms are built. (`cd_zone.gd _meet` lets the boxes of two rooms meet in the doorway between them, and stops where one would reach out into a court or a garden: a sunlit wall inside a room's box turns black in the shade) |
+| `tools/dump_plan.gd`, `tools/draw_plan.py` | the two sheets of the plan, with every room and every way between them (`plans/site-above.png`, `plans/site-below.png`) |
+| `tools/draw_section.py` | the citadel cut open on its axis over its ground floor, and its roofs and gardens from above, both by the scene's own camera (`plans/section.jpg`; the second is not drawn yet) |
 | `tools/look_round.gd` | stands an eye wherever a visitor can stand and finds what shows them its back: a wall seen from behind, a stair without an underside, a hole (`krator/look_audit.gd` does the looking) |
 | `tools/bad_points.gd` | points of a mesh without a normal or a tangent, or with both along one line: a pixel that comes out of them has no colour, and the glow makes a white ball of it |
 | `cd_specks.gd` | the last net for such pixels: a compute pass before the glow that gives a pixel without a colour the mean of its neighbours. They also come out of sound meshes, where MSAA works out a sliver seen edge on beyond its own edge (off with `--fx-off=cd_specks`) |

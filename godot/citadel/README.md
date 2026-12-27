@@ -43,6 +43,7 @@ It needs these Git LFS files in place: the library sets its stuffs name (`cd_mat
 | Changed | Do |
 |---|---|
 | the plan (`cd_plan.gd`), the water (`cd_water.gd`) | the plan test; `tools/dump_plan.gd`, then `tools/draw_plan.py` for the two sheets in `plans/` |
+| the axis (gate, court, palace, tower), the gardens, the roofs | `tools/draw_section.py`: the long section over the ground floor, and everything from above, drawn by the scene's own camera (`plans/section.jpg`; the other is not drawn yet; an hour each without a graphics card) |
 | a floor, a door, a piece of furniture | the walk test; then the ways: `tools/walk_raw.gd`, `tools/make_walk.py`, `tests/citadel_ways_test.gd`; then the chair's: `tools/chair_ways.gd` |
 | a thing one can look at | its words, its outline (`PLAN.md` section 9), the words and the hand test |
 | a window or a wall outside | `tools/dump_panes.gd` for that zone, `tools/shades.gd`, `tools/gi_gaps.gd` |
