@@ -182,6 +182,17 @@ func _process(_dt: float) -> bool:
 	return true
 
 
+## the scene's ground without the long trails' benches: a region of its own that shares all else with it. (They are not taken out of the scene's
+## own for the negatives: the workers that build its chunks are reading it)
+func _bare(region: RefCounted) -> RefCounted:
+	var g: RefCounted = XaRegion.new()
+	for p: Dictionary in region.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			g.set(p["name"], region.get(p["name"]))
+	g.set("trail_bench", {})
+	return g
+
+
 ## the two long trails, as the scene has graded them (xanadu_open.gd _bench_trails, _decks_of)
 func _long(region: RefCounted) -> void:
 	var cs: Dictionary = scene.get_script().get_script_constant_map()
@@ -189,7 +200,9 @@ func _long(region: RefCounted) -> void:
 	var half: float = cs["TRAIL_HALF"]
 	var ways: RefCounted = region.get("land_ways")
 	var bench: Dictionary = region.get("trail_bench")
+	var without := _bare(region)
 	var ground := func(p: Vector2) -> float: return region.call("height_at", p.x, p.y)
+	var bare := func(p: Vector2) -> float: return without.call("height_at", p.x, p.y)
 	var near := _near_river(region)
 	var decks := 0
 	var loose := 0      # ends that hang
@@ -248,20 +261,20 @@ func _long(region: RefCounted) -> void:
 						edge = maxf(edge, TrailBench.CLEAR - up[a + j])
 				a = -1
 		for which in 2:
-			region.set("trail_bench", bench if which == 0 else {})
+			var land: Callable = [ground, bare][which]
 			for k in P.size():
 				var a_ := maxi(k - 1, 0)
 				var b_ := mini(k + 1, P.size() - 1)
 				if D[a_] == 1 or D[b_ - 1] == 1:
 					continue
 				var at := Vector2(P[k].x, P[k].z)
-				var u := absf(P[k].y - float(ground.call(at)))
+				var u := absf(P[k].y - float(land.call(at)))
 				if which == 0 and u > off[0]:
 					worst[0] = at
 				off[which] = maxf(off[which], u)
 				hang[which] += int(5.0 * float(u > 1.0))
 				var t := Vector2(P[b_].x - P[a_].x, P[b_].z - P[a_].z).normalized().orthogonal() * half
-				var by := absf(float(ground.call(at + t)) - float(ground.call(at - t)))
+				var by := absf(float(land.call(at + t)) - float(land.call(at - t)))
 				if which == 0 and by > most:
 					most = by
 					worst[1] = at
@@ -270,7 +283,6 @@ func _long(region: RefCounted) -> void:
 				if which == 1 and k % 20 == 0:
 					places.append(at)
 					did.append(u)
-		region.set("trail_bench", bench)
 	ok("the two long trails lie on their ground from end to end but at their bridges: %.2f m off it at most" % off[0], off[0] < 1.0 and not bench.is_empty(), "at %s" % worst[0])
 	ok("  negative: without their benches they lie up to %.1f m off it, and %d m of them more than one" % [off[1], hang[1]], off[1] > 1.5 and hang[1] > 100)
 	var ro: Vector2 = region.get("off")
@@ -284,8 +296,8 @@ func _long(region: RefCounted) -> void:
 	var at99 := func(l: Array) -> float: return l[int(l.size() * 0.99)]
 	ok("and level across the tread: %.2f m from edge to edge at 99 of 100 points, %.2f at most" % [at99.call(lean[0]), lean[0][-1]], at99.call(lean[0]) < 0.35 and lean[0][-1] < 1.0, "at %s" % worst[1])
 	ok("  negative: without them it leans %.2f m, and %.2f at most" % [at99.call(lean[1]), lean[1][-1]], at99.call(lean[1]) > 0.7)
-	_long_chunks(region, bench, places, did)
-	_long_beds(region, bench)
+	_long_chunks(region, without, places, did)
+	_long_beds(region, without)
 	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 5 and loose == 0 and high < 12.0)
 	ok("  negative: 10 m shorter at each end, %d ends hang" % short_, short_ > 0)
 	ok("  level or in one arch: none sags more than %.2f m between two humps, or is steeper than %.2f" % [dip, steep], dip < 0.3 and steep < TrailBench.CAP + 0.01)
@@ -327,7 +339,8 @@ func _long(region: RefCounted) -> void:
 
 
 ## the drawn chunks at the four places where the benches moved the ground most: their posts lie on height_at's ground
-func _long_chunks(region: RefCounted, bench: Dictionary, places: Array[Vector2], did: Array[float]) -> void:
+func _long_chunks(region: RefCounted, without: RefCounted, places: Array[Vector2], did: Array[float]) -> void:
+	var bench: Dictionary = region.get("trail_bench")
 	var order := range(places.size())
 	order.sort_custom(func(i: int, j: int) -> bool: return did[i] > did[j])
 	var cm: float = XaRegion.chunk_m(0)
@@ -338,20 +351,20 @@ func _long_chunks(region: RefCounted, bench: Dictionary, places: Array[Vector2],
 		var cj := floori(places[o].y / cm)
 		var V: PackedVector3Array = (region.call("_chunk_arrays", 0, ci, cj) as Array)[Mesh.ARRAY_VERTEX]
 		for which in 2:
-			region.set("trail_bench", bench if which == 0 else {})
+			var land: RefCounted = [region, without][which]
 			for k in (XaRegion.CN + 1) * (XaRegion.CN + 1):
 				var x := ci * cm + V[k].x
 				var z := cj * cm + V[k].z
 				if KRoadGrade.eval(bench, x, z, 0.0).x >= 1.0:
 					posts += 1 - which
-					worst[which] = maxf(worst[which], absf(V[k].y - float(region.call("height_at", x, z))))
-		region.set("trail_bench", bench)
+					worst[which] = maxf(worst[which], absf(V[k].y - float(land.call("height_at", x, z))))
 	ok("the drawn chunks have the benches: %d posts on them, within %.3f m of height_at's ground" % [posts, worst[0]], posts > 200 and worst[0] < 0.05)
 	ok("  negative: the ground without them misses the posts by up to %.2f m" % worst[1], worst[1] > 1.0)
 
 
 ## no river's bed has moved: along the lines of the rivers, 0 and 8 m to either hand, wherever a bench reaches
-func _long_beds(region: RefCounted, bench: Dictionary) -> void:
+func _long_beds(region: RefCounted, without: RefCounted) -> void:
+	var bench: Dictionary = region.get("trail_bench")
 	var moved := 0.0
 	var would := 0.0
 	var n := 0
@@ -368,9 +381,7 @@ func _long_beds(region: RefCounted, bench: Dictionary) -> void:
 					if not bool(region.call("river_in_bed", at.x, at.y)):
 						continue
 					var with_: float = region.call("height_at", at.x, at.y)
-					region.set("trail_bench", {})
-					var bare: float = region.call("height_at", at.x, at.y)
-					region.set("trail_bench", bench)
+					var bare: float = without.call("height_at", at.x, at.y)
 					var e := KRoadGrade.eval(bench, at.x, at.y, bare)
 					moved = maxf(moved, absf(with_ - bare))
 					would = maxf(would, e.x * absf(e.y - bare))
