@@ -4,6 +4,7 @@ extends Node3D
 ##   godot --path godot res://kyrene_fall/kf_sites.tscn -- --kf-site=kf-wreck [--kf-out=<folder>] [--kf-only=<parts of shot names, commas between>]
 ## With --kf-out it takes the site's shots and quits (site "all" does every one). Without it, keys 1-9 pick a shot, [ and ] step through them all, and F (or --kf-walk) goes on foot.
 ## It opens where one left off on foot (kf_save.gd); --kf-new begins again, and puts the old save by.
+## Opened from the Gallery or the home screen (krator/gallery_nav.gd) it takes its entry's "args" as well, and F2 goes back there.
 
 const KRand := preload("res://tests/rand/krand.gd")
 const KFShell := preload("res://kyrene_fall/kf_shell.gd")
@@ -156,7 +157,11 @@ void sky() {
 	var only := ""
 	var shot_hour := 16.5
 	var asked := false
-	for a in OS.get_cmdline_user_args():
+	var args: Array = Array(OS.get_cmdline_user_args())
+	var pend: Variant = KratorGalleryNav.pending_entry.get("args", [])
+	if pend is Array:
+		args.append_array(pend)
+	for a: String in args:
 		if a.begins_with("--kf-out="):
 			out = a.get_slice("=", 1)
 		elif a.begins_with("--kf-site="):
@@ -167,6 +172,7 @@ void sky() {
 		elif a.begins_with("--kf-hour="):                                       # the hour of day Darling is shot at, 0 to 24
 			shot_hour = float(a.get_slice("=", 1))
 	if out == "":
+		_hint_up()
 		if OS.get_cmdline_user_args().has("--kf-new"):
 			Save.put_by()
 		save.open()
@@ -230,6 +236,8 @@ func _look_in(id: String) -> void:
 var _near_t := 0.0
 func _process(dt: float) -> void:
 	_near_t -= dt
+	if _hint != null:
+		_hint.text = HINT_FOOT if on_foot() else HINT_VIEW
 	var here := Vector2(_cam.global_position.x, _cam.global_position.z)
 	field.follow(here, on_foot(), on_foot() or _darling == null)
 	if _core != null:
@@ -365,7 +373,31 @@ func walk_here() -> void:
 var _view := 0                    # the shot last taken
 
 
+## the keys, along the foot of the window: this scene has no menu of its own to say them
+var _hint: Label
+func _hint_up() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "Hint"
+	add_child(layer)
+	_hint = Label.new()
+	_hint.add_theme_font_size_override("font_size", 14)
+	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
+	_hint.add_theme_constant_override("outline_size", 5)
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 14)
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_hint)
+
+
+const HINT_VIEW := "F: go on foot    [ and ]: the next view    F2: back to the menu"
+const HINT_FOOT := "W A S D: walk    Shift: run    Space: jump    E: search    I: what you carry    F5: save    Esc: free the mouse    [ and ]: views    F2: back to the menu"
+
+
 func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F2:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		KratorGalleryNav.return_to_gallery(get_tree())
+		return
 	if e is InputEventKey and e.pressed and e.keycode == KEY_F:
 		walk_here()
 	if e is InputEventKey and e.pressed and e.keycode >= KEY_1 and e.keycode < KEY_1 + mini(9, SHOTS[site].size()):
