@@ -1012,13 +1012,16 @@ func _build_trails() -> void:
 	var n_span := 0
 	var n_post := 0
 	# the rivers' lines in 16 m bins, a deck within about 40 m of one (it spans only a channel: on a dry slope, or beside a
-	# river, the tread keeps to the ground)
+	# river, the tread keeps to the ground). As carve_rivers has cut them, not the index's: they meander off those, the Ḍhom
+	# Ḍrāi by 65 m where the first trail crosses it, and that trail went over its bed on nothing
 	var rbin := {}
-	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
+	for r_v: Variant in (region.get("region_streams") as Array):
+		if not str((r_v as Dictionary)["id"]).begins_with("xd.river."):
+			continue
 		var rp: Array = (r_v as Dictionary)["pts"]
 		for q in range(rp.size() - 1):
-			var p0: Vector2 = region.call("sphere_to_scene", float((rp[q] as Array)[0]), float((rp[q] as Array)[1]))
-			var p1: Vector2 = region.call("sphere_to_scene", float((rp[q + 1] as Array)[0]), float((rp[q + 1] as Array)[1]))
+			var p0 := Vector2(float((rp[q] as Array)[0]), float((rp[q] as Array)[1]))
+			var p1 := Vector2(float((rp[q + 1] as Array)[0]), float((rp[q + 1] as Array)[1]))
 			var nseg := maxi(1, int(p0.distance_to(p1) / 8.0))
 			for f in range(nseg + 1):
 				var pq := p0.lerp(p1, float(f) / nseg)

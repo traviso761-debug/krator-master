@@ -224,8 +224,10 @@ func _long(region: RefCounted) -> void:
 				a = -1
 		for which in 2:
 			region.set("trail_bench", bench if which == 0 else {})
-			for k in range(1, P.size() - 1):
-				if D[k - 1] == 1 or D[k] == 1:
+			for k in P.size():
+				var a_ := maxi(k - 1, 0)
+				var b_ := mini(k + 1, P.size() - 1)
+				if D[a_] == 1 or D[b_ - 1] == 1:
 					continue
 				var at := Vector2(P[k].x, P[k].z)
 				var u := absf(P[k].y - float(ground.call(at)))
@@ -233,7 +235,7 @@ func _long(region: RefCounted) -> void:
 					worst[0] = at
 				off[which] = maxf(off[which], u)
 				hang[which] += int(5.0 * float(u > 1.0))
-				var t := Vector2(P[k + 1].x - P[k - 1].x, P[k + 1].z - P[k - 1].z).normalized().orthogonal() * half
+				var t := Vector2(P[b_].x - P[a_].x, P[b_].z - P[a_].z).normalized().orthogonal() * half
 				var by := absf(float(ground.call(at + t)) - float(ground.call(at - t)))
 				if which == 0 and by > most:
 					most = by
@@ -259,7 +261,7 @@ func _long(region: RefCounted) -> void:
 	ok("  negative: without them it leans %.2f m, and %.2f at most" % [at99.call(lean[1]), lean[1][-1]], at99.call(lean[1]) > 0.7)
 	_long_chunks(region, bench, places, did)
 	_long_beds(region, bench)
-	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 4 and loose == 0 and high < 12.0)
+	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 5 and loose == 0 and high < 12.0)
 	ok("  negative: 10 m shorter at each end, %d ends hang" % short_, short_ > 0)
 	if ways == null:
 		return
@@ -309,11 +311,10 @@ func _long_beds(region: RefCounted, bench: Dictionary) -> void:
 	var moved := 0.0
 	var would := 0.0
 	var n := 0
-	for r: Dictionary in (region.get("idx") as Dictionary).get("rivers", []):
-		var rp: Array = r["pts"]
+	for rp: PackedVector2Array in _rivers(region):
 		for q in rp.size() - 1:
-			var a: Vector2 = region.call("sphere_to_scene", float(rp[q][0]), float(rp[q][1]))
-			var b: Vector2 = region.call("sphere_to_scene", float(rp[q + 1][0]), float(rp[q + 1][1]))
+			var a := rp[q]
+			var b := rp[q + 1]
 			if not KRoadGrade.hits(bench, minf(a.x, b.x) - 20.0, minf(a.y, b.y) - 20.0, maxf(a.x, b.x) + 20.0, maxf(a.y, b.y) + 20.0):
 				continue
 			var m := maxi(1, int(a.distance_to(b) / 4.0))
@@ -334,15 +335,23 @@ func _long_beds(region: RefCounted, bench: Dictionary) -> void:
 	ok("  negative: the benches would move them up to %.2f m" % would, would > 0.3)
 
 
+## the rivers' lines as the world has cut them (they meander off the index's)
+func _rivers(region: RefCounted) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for r: Dictionary in region.get("region_streams"):
+		if str(r["id"]).begins_with("xd.river."):
+			out.append(PackedVector2Array((r["pts"] as Array).map(func(p: Variant) -> Vector2: return Vector2(p[0], p[1]))))
+	return out
+
+
 ## whether a place lies within 45 m of a river's line, for _decks_of
 func _near_river(region: RefCounted) -> Callable:
 	# the rivers' lines, every 8 m, in 48 m bins
 	var bins := {}
-	for r: Dictionary in (region.get("idx") as Dictionary).get("rivers", []):
-		var rp: Array = r["pts"]
+	for rp: PackedVector2Array in _rivers(region):
 		for q in rp.size() - 1:
-			var a: Vector2 = region.call("sphere_to_scene", float(rp[q][0]), float(rp[q][1]))
-			var b: Vector2 = region.call("sphere_to_scene", float(rp[q + 1][0]), float(rp[q + 1][1]))
+			var a := rp[q]
+			var b := rp[q + 1]
 			var m := maxi(1, int(a.distance_to(b) / 8.0))
 			for f in m + 1:
 				var at := a.lerp(b, float(f) / m)
