@@ -1288,6 +1288,20 @@ func _process(_dt: float) -> bool:
 	ok("the krummholz is a mat, longest down the wind", float(c_kr["wide"]) > 1.5 * float(c_kr["h"]) and float(c_kr["low"]) < 0.25 and float(c_kr["lee"]) > 1.25 * float(c_kr["luff"]), str(c_kr))
 	ok("no spray of theirs is longer than 1.4 m", maxf(maxf(float(c_sp["card"]), float(c_pi["card"])), float(c_kr["card"])) < 1.4,
 		"%.2f %.2f %.2f" % [float(c_sp["card"]), float(c_pi["card"]), float(c_kr["card"])])
+	# A CONIFER ENDS IN A POINT (2026-12-27): how far the top tenth's leaves reach against the widest band's, in the shape drawn from 90 m on, where a card is
+	# largest. With --old-conifers the same check asks for the flat brush they had (0.77, 0.85, 0.55, 0.48, 0.60)
+	var tops := {"xa.flamecypress": 0.58, "xa.wollemi": 0.78, "oi.cedar": 0.45, "oi.rift_larch": 0.40, "oi.temple_cedar": 0.49}
+	var brush := OS.get_cmdline_user_args().has("--old-conifers")
+	var top_says := ""
+	var top_ok := 0
+	for tk: String in tops:
+		var tr: PackedFloat32Array = _crown_of((KLPlant.new(KLPresets.by_name(tk)).build(KLPlantLib.variant_seed(7, tk, 0))["meshes"] as Array)[2] as ArrayMesh)["r"]
+		var widest := 0.0
+		for q in tr:
+			widest = maxf(widest, q)
+		top_ok += 1 if (tr[9] / widest < float(tops[tk])) != brush else 0
+		top_says += "%s %.2f of %.2f  " % [tk, tr[9] / widest, tops[tk]]
+	ok("a conifer ends in a point, not in a brush", top_ok == tops.size(), top_says)
 	ok("--old-conifers gives them back to the kit, and only them", ["mistspruce", "agatepine", "krummholz"].all(func(k: String) -> bool: return (xa_mod.get("RANGES") as Array).has(k)) \
 		and (xa_mod.get("RANGES") as Array).size() == 3 and not bool(xa_mod.call("keeps_kit", "mistspruce")))
 

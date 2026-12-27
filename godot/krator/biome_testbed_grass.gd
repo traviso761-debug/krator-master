@@ -1972,6 +1972,32 @@ static func _tri_u(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, petal: f
 		st.add_vertex(v)
 
 
+## a twig's stem or shoot: three-sided, through `pts` (its corners rounded by one ring between two), from radius r0 to r1
+static func _add_twig(st: SurfaceTool, pts: Array[Vector3], r0: float, r1: float) -> void:
+	var P: Array[Vector3] = []
+	var n := pts.size()
+	for i: int in n - 1:
+		P.append(pts[i])
+		P.append(pts[i].cubic_interpolate(pts[i + 1], pts[maxi(i - 1, 0)], pts[mini(i + 2, n - 1)], 0.5))
+	P.append(pts[n - 1])
+	var rings: Array = []
+	for i: int in P.size():
+		var d := (P[mini(i + 1, P.size() - 1)] - P[maxi(i - 1, 0)]).normalized()
+		var u := (Vector3.UP - d * d.y).normalized()
+		var w := d.cross(u)
+		var r := lerpf(r0, r1, float(i) / float(P.size() - 1))
+		var ring: Array[Vector3] = []
+		for k: int in 3:
+			var a := TAU * float(k) / 3.0
+			ring.append(P[i] + (u * cos(a) + w * sin(a)) * r)
+		rings.append(ring)
+	for i: int in P.size() - 1:
+		for k: int in 3:
+			var k1 := (k + 1) % 3
+			_tri_u(st, rings[i][k], rings[i + 1][k], rings[i + 1][k1], 0.0)
+			_tri_u(st, rings[i][k], rings[i + 1][k1], rings[i][k1], 0.0)
+
+
 static func _build_under_mesh(kind: String) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1988,6 +2014,12 @@ static func _build_under_mesh(kind: String) -> ArrayMesh:
 			_tri_u(st, top, pts[j][0], pts[i][0], 0.0)
 			_tri_u(st, pts[i][0], pts[j][0], pts[j][1], 0.0)
 			_tri_u(st, pts[i][0], pts[j][1], pts[i][1], 0.0)
+	elif kind == "twig" and not OS.get_cmdline_user_args().has("--old-meadow"):
+		# (2026-12-27: a stem that bends as a twig does, thinner toward its end, with two shoots; it was three straight beams end to end)
+		_add_twig(st, [Vector3(-0.17, 0.008, 0.004), Vector3(-0.10, 0.013, -0.006), Vector3(-0.03, 0.014, 0.003), Vector3(0.035, 0.018, 0.018), Vector3(0.10, 0.015, 0.022),
+			Vector3(0.165, 0.020, 0.012)], 0.0078, 0.0022)
+		_add_twig(st, [Vector3(-0.032, 0.014, 0.003), Vector3(0.008, 0.020, -0.028), Vector3(0.052, 0.018, -0.046)], 0.0040, 0.0012)
+		_add_twig(st, [Vector3(0.070, 0.017, 0.021), Vector3(0.100, 0.024, 0.048), Vector3(0.122, 0.022, 0.080)], 0.0032, 0.0010)
 	elif kind == "twig":
 		var path: Array[Vector3] = [Vector3(-0.15, 0.012, 0.0), Vector3(-0.03, 0.022, 0.02), Vector3(0.09, 0.014, -0.015), Vector3(0.17, 0.02, 0.03)]
 		for i: int in path.size() - 1:

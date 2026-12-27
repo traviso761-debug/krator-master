@@ -219,7 +219,7 @@ const SPECIES := {
 		"leaf": [0xd8e0f0, 0xe0e8f8, 0xc8d0e8], "bark": [0xc8c0c8, 0xb8b0c0, 0xd8d0d8],
 		"card": "biomes/xanadu/tex/willow.albedo.webp", "bset": "bark.birch", "lean": [34, 48], "bole": 1.1, "forks": 3, "twigs": 1, "droop": -0.2, "lk": 1.1, "pale": true, "lmode": 1,
 		"strands": [2, 3, 3.0, 0.5, 0.5, 4], "ribbon_w": 0.4, "hang": true, "lum": 1.3},
-	"wollemi": {"name": "Wollemi pine", "habit": "cone", "H": [18, 30], "R": [3, 5], "rb": [0.35, 0.55], "stems": 3,
+	"wollemi": {"name": "Wollemi pine", "habit": "cone", "tip": true, "H": [18, 30], "R": [3, 5], "rb": [0.35, 0.55], "stems": 3,
 		"leaf": [0x3a6a3a, 0x2e5a30, 0x4a7a44], "bark": [0x7a5040, 0x6a4838, 0x8a5a48],
 		"card": "card.spruce", "bset": "bark.larch", "lean": [60, 78], "lmax": 0.11, "cp": 0.6, "n": 16, "droop": -0.06, "lk": 0.9,
 		"leaf_roughness": 0.90, "leaf_specular": 0.16},
@@ -944,7 +944,9 @@ static func _fat(key: String) -> Dictionary:
 ## foliage to the foot on a short bole, a leader that winds a slow helix as it rises (each node turned and tipped a
 ## little, the tropism pulling it back up), three steep sprays a node on the golden angle plus a turn, their reach a
 ## flame's profile (widest a quarter up, a long taper to a flicking tip), each spray a dense fan of short twigs, so the
-## column has depth and lumps where the kit's lathe was smooth
+## column has depth and lumps where the kit's lathe was smooth.
+## Its twigs shorten with the spray that bears them, so the crown runs out into a point (2026-12-27; --old-conifers): they were of one length to the very top,
+## and a twig card is drawn half as large again near by and two and a half times as large from ninety metres on, so a cypress ended in a flat brush, a clipped pillar
 static func _flame(S: Dictionary) -> Dictionary:
 	var N := int(S.get("n", 30))
 	var lean: Array = S["lean"]
@@ -955,7 +957,12 @@ static func _flame(S: Dictionary) -> Dictionary:
 	# a spray's reach (in the leader's units: a node is 1): the flame's profile on u = o / N, about the crown's radius
 	# over the node's length at its widest
 	var k := Rm / (Hm / float(N)) * 0.95
-	var sl := "(%s * pow(max(o, 0.6) / %s, 0.3) * pow(1.0 - o / %s, 1.35) + 0.2)" % [_f(k * 2.0), _f(float(N)), _f(float(N + 1))]
+	var old := OS.get_cmdline_user_args().has("--old-conifers")
+	var sl := "(%s * pow(max(o, 0.6) / %s, 0.3) * pow(1.0 - o / %s, %s) + %s)" % [_f(k * 2.0), _f(float(N)), _f(float(N + 1)), "1.35" if old else "1.55", "0.2" if old else "0.12"]
+	var lt := lf
+	if not old:
+		lt = "%s * 0.42" % lf
+		lf = "%s * min(1.0, 0.24 + 0.36 * l / pow(0.57, o))" % lf
 	var la := "rr(%s,%s,%%d)" % [_f(float(lean[0])), _f(float(lean[1]))]
 	var node := "F(l) [ &(%s) S(%s, 0) ] /(rr(110,130,2)) [ &(%s) S(%s, 0) ] /(rr(110,130,4)) [ &(%s) S(%s, 0) ] /(rr(150,175,6)) &(rr(1.5,3.5,7)) T(l*0.995, o+1)" % [la % 1, sl, la % 3, sl, la % 5, sl]
 	return {
@@ -979,7 +986,7 @@ static func _flame(S: Dictionary) -> Dictionary:
 		"rules": {
 			"T(l,o)": [
 				{"if": "o < %d" % N, "then": node},
-				{"if": "o >= %d" % N, "then": "F(l*0.7) [ &(25) L(%s) ] [ ^(25) L(%s) ] L(%s)" % [lf, lf, lf]},
+				{"if": "o >= %d" % N, "then": "F(l*0.7) [ &(25) L(%s) ] [ ^(25) L(%s) ] L(%s)" % [lt, lt, lt]},
 			],
 			# a spray: it rises along the column (the up tropism), fanning into short twigs, every twig carded
 			"S(l,o)": [
@@ -988,7 +995,7 @@ static func _flame(S: Dictionary) -> Dictionary:
 			],
 		},
 		"end": {
-			"T(l,o)": "F(l) L(%s)" % lf,
+			"T(l,o)": "F(l) L(%s)" % lt,
 			"S(l,o)": "F(l*0.5) L(%s) L(%s)" % [lf, lf],
 		},
 	}
@@ -1002,7 +1009,13 @@ static func _cone(S: Dictionary) -> Dictionary:
 	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
 	var lf_a := clampf(0.3 + 0.028 * Hm, 0.32, 1.4) * float(S.get("lk", 1.0))
 	var lf := "rr(%s,%s,20)" % [_f(lf_a * 0.8), _f(lf_a * 1.15)]
-	var sl := "(%s * pow(1.0 - o / %s, %s) + 0.35)" % [_f(lm), _f(float(N)), _f(cp)]
+	var lt := lf
+	# (tip: its twigs shorten with the bough that bears them, so the crown runs out into a point: _flame)
+	var tip := bool(S.get("tip", false)) and not OS.get_cmdline_user_args().has("--old-conifers")
+	if tip:
+		lt = "%s * 0.42" % lf
+		lf = "%s * min(1.0, 0.30 + 0.9 * l / (pow(0.53, o) * %s))" % [lf, _f(lm)]
+	var sl := "(%s * pow(1.0 - o / %s, %s) + %s)" % [_f(lm), _f(float(N)), _f(cp), "0.18" if tip else "0.35"]
 	var la := "rr(%s,%s,%%d)" % [_f(float(lean[0])), _f(float(lean[1]))]
 	var stems := int(S.get("stems", 1))
 	var ax := ""
@@ -1036,7 +1049,7 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"rules": {
 			"T(l,o)": [
 				{"if": "o < %d" % N, "then": node},
-				{"if": "o >= %d" % N, "then": "F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lf, lf]},
+				{"if": "o >= %d" % N, "then": "F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lt, lt]},
 			],
 			"S(l,o)": [
 				{"if": "o < 2", "then": "Q(%s) F(l*0.45) [ &(rr(30,50,7)) L(%s) ] [ +(rr(30,50,8)) S(l*0.5, o+1) ] [ -(rr(30,50,9)) S(l*0.5, o+1) ] F(l*0.4) [ ^(rr(30,50,10)) L(%s) ] S(l*0.55, o+1)" % [_f(droop), lf, lf]},
@@ -1044,7 +1057,7 @@ static func _cone(S: Dictionary) -> Dictionary:
 			],
 		},
 		"end": {
-			"T(l,o)": "F(l) L(%s)" % lf,
+			"T(l,o)": "F(l) L(%s)" % lt,
 			"S(l,o)": "F(l*0.5) L(%s)" % lf,
 		},
 	}
@@ -1056,20 +1069,21 @@ static func _cone(S: Dictionary) -> Dictionary:
 static func _spire(S: Dictionary) -> Dictionary:
 	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
 	var Rm := lerpf(float(S["R"][0]), float(S["R"][1]), 0.5)
-	var step := 0.82
+	var step := 0.62
 	var N := int(round((Hm - 2.0) / step))
 	var lf := clampf(0.3 + 0.028 * Hm, 0.32, 1.4) * float(S.get("lk", 1.0))
 	# a bough's length and its sprays' size, by how far up the crown it stands
 	var up := "(o / %s)" % _f(float(N))
 	var long := "((%s * pow(1.0 - 0.97 * %s, 0.82) + 0.10) * rr(0.80, 1.10, %%d))" % [_f(maxf(0.6, Rm - 0.45 * lf)), up]
-	var size := "(%s * (1.0 - 0.58 * %s))" % [_f(lf), up]
+	var size := "(%s * (1.0 - 0.52 * %s - 0.30 * pow(%s, 5.0)))" % [_f(lf), up, up]
 	var lean := "(rr(96, 108, %%d) - 52.0 * %s)" % up
 	var ring := ""
-	for i in 5:
-		ring += "[ &(%s) S(%s, 0, %s) ] /(rr(62,82,%d)) " % [lean % (3 * i + 1), long % (3 * i + 2), size, 3 * i + 3]
-	# and sprays that hang close about the stem, so it is seen in glimpses only
-	for i in 7:
-		ring += "[ /(%s + rr(-12,12,%d)) &(rr(62,84,%d)) F(%s*rr(0.50,0.72,%d)) &(rr(50,74,%d)) L(%s) ] " % [_f(360.0 / 7.0 * i + 36.0), 40 + i, 47 + i, size, 54 + i, 61 + i, size]
+	for i in 6:
+		ring += "[ &(%s) S(%s, 0, %s) ] /(rr(52,72,%d)) " % [lean % (3 * i + 1), long % (3 * i + 2), size, 3 * i + 3]
+	# and sprays that hang close about the stem, so it is seen in glimpses only (thirteen to a tier and most of them kept near by, 2026-12-27: with seven,
+	# and under half of those drawn, the stem stood bare from foot to top and a spruce at forty metres was ivy on a pole)
+	for i in 13:
+		ring += "[ /(%s + rr(-12,12,%d)) &(rr(62,84,%d)) F(%s*rr(0.50,0.72,%d)) &(rr(50,74,%d)) L(%s) ] " % [_f(360.0 / 13.0 * i + 36.0), 40 + i, 60 + i, size, 80 + i, 100 + i, size]
 	return {
 		"axiom": "F(0.7) F(0.7) /(rr(0,360,2)) &(rr(0.5,2.5,3)) F(0.6) T(%s, 0)" % _f(step),
 		"angle": 30.0,
@@ -1087,12 +1101,12 @@ static func _spire(S: Dictionary) -> Dictionary:
 		"leaf_out": 0.25,
 		"leaf_fold": 0.18,
 		"leaf_sphere_n": 0.6,
-		"far_keep": 0.36,
+		"leaf_keeps": [1.0, 0.80, 0.30],
 		"wind_power": 0.1,
 		"rules": {
 			"T(l,o)": [
 				{"if": "o < %d" % N, "then": "F(l) %s/(rr(20,50,17)) T(l, o+1)" % ring},
-				{"if": "o >= %d" % N, "then": "F(l*0.5) [ &(24) L(%s) ] [ ^(24) L(%s) ] F(l*0.5) L(%s)" % [_f(lf * 0.46), _f(lf * 0.46), _f(lf * 0.5)]},
+				{"if": "o >= %d" % N, "then": "F(l*0.5) [ &(24) L(%s) ] [ ^(24) L(%s) ] F(l*0.5) L(%s)" % [_f(lf * 0.30), _f(lf * 0.30), _f(lf * 0.34)]},
 			],
 			"S(l,o,k)": [
 				{"if": "o < 3 and l > k * 0.62", "then": "Q(0.05) F(l*0.32) [ +(rr(38,58,21)) &(rr(4,26,26)) L(k*rr(0.72,1.0,22)) ] [ -(rr(38,58,23)) &(rr(4,26,27)) L(k*rr(0.72,1.0,24)) ] [ &(rr(28,56,25)) L(k*0.74) ] S(l*0.80, o+1, k*0.93)"},

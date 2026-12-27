@@ -68,8 +68,18 @@ const SAMPHIRE_CELLS := [
 	Rect2(0.051, 0.666, 0.251, 0.313), Rect2(0.397, 0.666, 0.207, 0.313), Rect2(0.705, 0.665, 0.243, 0.317),
 ]
 const BANANA_CELL := Rect2(0.338, 0.324, 0.328, 0.326)
+const BANANA_LEAF := Rect2(0.338, 0.3335, 0.328, 0.3085)      # (the leaf alone: over and under it the cell holds the tips of its neighbours, which flew off its ends)
 const IRIDLILY_CELL := Rect2(0.019, 0.025, 0.961, 0.947)
 const SWORD_CELL := Rect2(0.332, 0.666, 0.332, 0.307)
+
+## FROM CLOSE BY (2026-12-27; --old-garden: as they were). At eight metres these showed what they are put together of: a braid turned 42 degrees at every joint,
+## twelve lobes or eight flutes caught by thirty-two or twelve points came out ragged, and the chrysanthemum's petals ended square and wore a blur. The shapes of
+## the near ring (to 90 m) and the young plants round their bends, have the sides their flutes and lobes need, and the petals come to a point and wear a slice of
+## the ribbed cap the parasols wear, its ribs along them. Heights, colours and designs stay as they are, and so do the shapes past 90 m but for the
+## chrysanthemum's heads: the same petals at three triangles each, so that nothing changes its colour where one shape takes over from the other
+static var near_on := not OS.get_cmdline_user_args().has("--old-garden")
+static var _near := false                # the shape under the builder's hands is one of those
+const BEND := 14.0                       # degrees a near stem turns between two of its rings at most
 
 
 static func _new_buf() -> Dictionary:
@@ -129,6 +139,53 @@ static func _ortho_frame(dir: Vector3) -> Array:
 	return [e1, e2, d]
 
 
+## a near stem's joints with rings between them where it bends: [points, radii, colours, how far along by the joints given]
+static func _bent(pts: Array, rads: Array, cols: Array) -> Array:
+	var n := pts.size()
+	var P := []
+	var R := []
+	var C := []
+	var T := PackedFloat32Array()
+	if n == 3:
+		# one bend given: the arc through the three
+		var a3: Vector3 = pts[0]
+		var m3: Vector3 = pts[1]
+		var b3: Vector3 = pts[2]
+		var l0 := maxf(m3.distance_to(a3), 1e-4)
+		var at := l0 / (l0 + maxf(b3.distance_to(m3), 1e-4))
+		var k3 := clampi(int(ceil(rad_to_deg((m3 - a3).angle_to(b3 - m3)) * 1.6 / BEND)), 2, 8)
+		for q in k3 + 1:
+			var f := float(q) / float(k3)
+			P.append(a3 * ((f - at) * (f - 1.0) / at) + m3 * (f * (f - 1.0) / (at * (at - 1.0))) + b3 * (f * (f - at) / (1.0 - at)))
+			var half := 0 if f < at else 1
+			var g := f / at if f < at else (f - at) / (1.0 - at)
+			R.append(lerpf(float(rads[half]), float(rads[half + 1]), g))
+			C.append((cols[half] as Color).lerp(cols[half + 1] as Color, g))
+			T.append(0.5 * (float(half) + g))
+		return [P, R, C, T]
+	for i in n - 1:
+		var a: Vector3 = pts[i]
+		var b: Vector3 = pts[i + 1]
+		var pa: Vector3 = pts[i - 1] if i > 0 else a * 2.0 - b
+		var pb: Vector3 = pts[i + 2] if i + 2 < n else b * 2.0 - a
+		var ta := sqrt(maxf(a.distance_to(pa), 1e-4))
+		var tb := sqrt(maxf(b.distance_to(a), 1e-4))
+		var tc := sqrt(maxf(pb.distance_to(b), 1e-4))
+		var turn := 0.5 * ((b - a).angle_to(a - pa) + (pb - b).angle_to(b - a))
+		var k := clampi(int(ceil(rad_to_deg(turn) / BEND)), 1, 4)
+		for q in k:
+			var f := float(q) / float(k)
+			P.append(a.cubic_interpolate_in_time(b, pa, pb, f, tb, -ta, tb + tc))
+			R.append(lerpf(float(rads[i]), float(rads[i + 1]), f))
+			C.append((cols[i] as Color).lerp(cols[i + 1] as Color, f))
+			T.append((float(i) + f) / float(n - 1))
+	P.append(pts[n - 1])
+	R.append(float(rads[n - 1]))
+	C.append(cols[n - 1])
+	T.append(1.0)
+	return [P, R, C, T]
+
+
 ## Smooth tapered tube along polyline `pts` (Vector3) with radii `rads` and linear vertex colours `cols`.
 static func _add_tube(B: Dictionary, pts: Array, rads: Array, cols: Array, segs: int,
 		uv_u_rep: float, uv_v_per_m: float, stiff0: float, stiff1: float, phase: float,
@@ -136,6 +193,19 @@ static func _add_tube(B: Dictionary, pts: Array, rads: Array, cols: Array, segs:
 	var n_rings := pts.size()
 	if n_rings < 2:
 		return
+	var T := PackedFloat32Array()
+	if _near:
+		if n_rings > 2:
+			var b := _bent(pts, rads, cols)
+			pts = b[0]
+			rads = b[1]
+			cols = b[2]
+			T = b[3]
+			n_rings = pts.size()
+		var thick := 0.0
+		for q: float in rads:
+			thick = maxf(thick, q)
+		segs = maxi(maxi(segs, mini(int(ceil(TAU * thick / 0.17)), 14)), flute_n * 3)
 	var V: PackedVector3Array = B["v"]
 	var N: PackedVector3Array = B["n"]
 	var UV0: PackedVector2Array = B["uv"]
@@ -169,7 +239,7 @@ static func _add_tube(B: Dictionary, pts: Array, rads: Array, cols: Array, segs:
 			else:
 				e1 = e1.normalized()
 			e2 = tan_v.cross(e1).normalized()
-		var t := float(r) / float(n_rings - 1)
+		var t := T[r] if not T.is_empty() else float(r) / float(n_rings - 1)
 		var rad := float(rads[r])
 		var col: Color = cols[r]
 		var stiff := lerpf(stiff0, stiff1, t)
@@ -181,7 +251,7 @@ static func _add_tube(B: Dictionary, pts: Array, rads: Array, cols: Array, segs:
 			var r_mod := 1.0 + (flute_amp * cos(float(flute_n) * ang) if flute_n > 0 else 0.0)
 			var dir_out := (e1 * ca + e2 * sa).normalized()
 			V.append(p + dir_out * (rad * r_mod))
-			N.append(dir_out)
+			N.append((dir_out + (e2 * ca - e1 * sa) * (flute_amp * float(flute_n) * sin(float(flute_n) * ang) / r_mod)).normalized() if _near and flute_n > 0 else dir_out)
 			UV0.append(Vector2(u * uv_u_rep, arc * uv_v_per_m))
 			UV2.append(Vector2(stiff, phase))
 			C.append(col)
@@ -214,6 +284,8 @@ static func _add_tube(B: Dictionary, pts: Array, rads: Array, cols: Array, segs:
 ## catenary profile with central finial knob and scalloped 12-lobe eave wave.
 static func _add_parasol_disc(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: float, arch_h: float,
 		segs: int, rings: int, col_hub: Color, col_mid: Color, col_rim: Color, phase: float) -> Array:
+	if _near:
+		segs = 24 if rad < 1.2 else 48          # (two or four to a lobe: thirty-two points caught twelve lobes unevenly)
 	var fr := _ortho_frame(n_up)
 	var e1: Vector3 = fr[0]
 	var e2: Vector3 = fr[1]
@@ -275,6 +347,8 @@ static func _add_parasol_disc(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: f
 ## Fluted Oriental pagoda bell-lantern cap (Allen Song new7.jpg left & new4.jpg #5) with glowing inner clapper pearl.
 static func _add_bell_cap(B: Dictionary, apex: Vector3, hang_dir: Vector3, height: float, rim_rad: float,
 		segs: int, col_crown: Color, col_rim: Color, col_pearl: Color, phase: float, add_pearl := true) -> void:
+	if _near and segs < 24:
+		segs = 24 if segs > 8 else 16           # (three or two to a flute)
 	var fr := _ortho_frame(-hang_dir)
 	var e1: Vector3 = fr[0]
 	var e2: Vector3 = fr[1]
@@ -560,6 +634,89 @@ static func _add_mum_head(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: float
 				_tri(B, i0, i0 + 3, i0 + 2, nn)
 
 
+## the same head as it is drawn now: a petal comes to a point, is channelled along its middle, and wears a slice of the ribbed cap from its heart to its rim
+## (material silk_petal, which moves with the stem that bears the head: stiff, phase)
+const PETAL_AT := [[0.0, 0.30, 0.62, 0.88], [0.0, 0.52]]            # (near; past 90 m)
+const PETAL_WIDE := [[0.40, 0.82, 0.98, 0.62], [0.46, 1.06]]
+
+
+static func _add_mum_head_near(B: Dictionary, ctr: Vector3, n_up: Vector3, rad: float, hero: bool,
+		spin: float, col_ctr: Color, col_rim: Color, stiff: float, phase: float) -> void:
+	var fr := _ortho_frame(n_up)
+	var e1: Vector3 = fr[0]
+	var e2: Vector3 = fr[1]
+	var up: Vector3 = fr[2]
+	var V: PackedVector3Array = B["v"]
+	var N: PackedVector3Array = B["n"]
+	var UV0: PackedVector2Array = B["uv"]
+	var UV2: PackedVector2Array = B["uv2"]
+	var C: PackedColorArray = B["c"]
+	var whorls: Array = [[26, 1.0, 0.10], [20, 0.82, 0.42], [14, 0.62, 0.74], [9, 0.40, 1.0]] if hero else [[16, 1.0, 0.16], [11, 0.70, 0.60]]
+	if not _near:
+		whorls = [[18, 1.0, 0.12], [13, 0.74, 0.54], [8, 0.46, 0.92]]
+	var at_t: Array = PETAL_AT[0 if _near else 1]
+	var wide: Array = PETAL_WIDE[0 if _near else 1]
+	var last := at_t.size() - 1
+	for wi in whorls.size():
+		var wd: Array = whorls[wi]
+		var cnt := int(wd[0])
+		var reach := rad * float(wd[1])
+		var rise := float(wd[2])
+		var half := PI / float(cnt)
+		var older := 0.22 * float(whorls.size() - 1 - wi)
+		for k in cnt:
+			var a := spin + float(wi) * half + float(k) * TAU / float(cnt) + sin(float(k) * 2.7 + spin) * half * 0.25
+			var dir := e1 * cos(a) + e2 * sin(a)
+			var side := up.cross(dir).normalized()
+			var w_max := reach * half * 1.05
+			var ln := reach * (0.92 + 0.16 * absf(sin(float(k) * 1.9 + spin)))
+			var p := ctr + up * (rad * 0.04 * float(wi))
+			var base := V.size()
+			# (its slice of the cap: from any of its sides, as wide there as the petal is for its length)
+			var au := spin * 3.0 + float(k) * 2.39996 + float(wi)
+			var ax := Vector2(cos(au), sin(au))
+			var t0 := 0.0
+			for si in last + 2:
+				var tip := si > last
+				var t := 1.0 if tip else float(at_t[si])
+				var th_m := lerpf(0.10, 1.25, rise) + 0.5 * (t0 + t) * (0.45 + 0.55 * rise)
+				p += (dir * cos(th_m) + up * sin(th_m)) * (ln * (t - t0))
+				t0 = t
+				var th := lerpf(0.10, 1.25, rise) + t * (0.45 + 0.55 * rise)
+				var nrm := side.cross((dir * cos(th) + up * sin(th)).normalized()).normalized()
+				if nrm.dot(up) < 0.0:
+					nrm = -nrm
+				nrm = nrm * 0.78 + up * 0.22
+				var col := col_ctr.lerp(col_rim, clampf(t * t * 1.3 + older, 0.0, 1.0)) * lerpf(0.60, 1.08, smoothstep(0.0, 0.55, t))
+				var on := Vector2(0.5, 0.5) + ax * lerpf(0.09, 0.43, t)
+				for sd: float in ([0.0] if tip else [-1.0, 1.0]):
+					var w := 0.0 if tip else w_max * float(wide[si])
+					V.append(p + side * (w * sd))
+					N.append((nrm - side * (0.36 * sd)).normalized())
+					UV0.append(on + Vector2(-ax.y, ax.x) * (sd * w / ln * 0.34))
+					UV2.append(Vector2(lerpf(stiff, stiff * 0.7, t), phase))
+					C.append(col)
+			for si in last:
+				var i0 := base + si * 2
+				_tri(B, i0, i0 + 1, i0 + 3, N[i0])
+				_tri(B, i0, i0 + 3, i0 + 2, N[i0])
+			_tri(B, base + last * 2, base + last * 2 + 1, base + last * 2 + 2, N[base + last * 2])
+
+
+## a chrysanthemum's head on its stem's end, with its heart: from close by the heart sits among the inner petals (it showed as a collar under the outer ones)
+## and a green cup holds the petals' feet
+static func _add_bloom(petals: Dictionary, wood: Dictionary, at: Vector3, aim: Vector3, diam: float, rad: float, hero: bool, spin: float, rc: Rect2,
+		hot: Color, rim: Color, gold: Color, leaf: Color, round_n: int, stiff: float, sway: float, heart_phase: float) -> void:
+	if not near_on:
+		_add_mum_head(petals, at, aim, rad, hero, spin, rc, hot, rim)
+		_add_dome(wood, at + aim * (diam * 0.04), aim, diam * (0.21 if round_n != 10 else 0.20), diam * (0.19 if round_n != 10 else 0.18), round_n, hot, gold, heart_phase)
+		return
+	_add_mum_head_near(petals, at, aim, rad, hero, spin, hot, rim, stiff, sway)
+	_add_dome(wood, at + aim * (diam * 0.10), aim, diam * 0.13, diam * 0.16, 10 if _near else 6, hot, gold, sway)
+	if _near:
+		_add_dome(wood, at + aim * (diam * 0.045), -aim, diam * 0.155, diam * 0.17, 10, leaf, leaf * 0.7, sway)
+
+
 # =================================================================================
 # 1. SPECIES 38: silkparasol — Painted-Silk Pagoda Parasol Tree (5 Growth Stages)
 # =================================================================================
@@ -801,11 +958,11 @@ static func _build_chrysanthemum(variant: int, hero: bool, stage_i := 3) -> Dict
 				_add_tube(wood, [Vector3(0, H_y * 0.55, 0), cpos], [0.055, 0.05], [c_jade_lo, c_jade_hi], 4, 1.0, 0.6, 0.5, 0.25, float(ci))
 			var na := (Vector3.UP + Vector3(cos(az_c), 0.0, sin(az_c)) * (0.35 if rr > 0.0 else 0.0)).normalized()
 			var dm := 0.42 if not is_sap else 0.72
-			_add_mum_head(petals, cpos, na, dm * 0.72, is_sap, float(ci), SPIDERLILY_CELLS[ci % SPIDERLILY_CELLS.size()], c_tangerine, c_crimson)
-			_add_dome(wood, cpos + na * (dm * 0.04), na, dm * 0.20, dm * 0.18, 10, c_tangerine, c_saffron, float(ci))
+			_add_bloom(petals, wood, cpos, na, dm, dm * 0.72, is_sap, float(ci), SPIDERLILY_CELLS[ci % SPIDERLILY_CELLS.size()],
+				c_tangerine, c_crimson, c_saffron, c_jade_hi, 10, 0.25, float(ci), float(ci))
 		return {
 			"H": H_y + 0.35, "crown_r": 0.45 if not is_sap else 0.95,
-			"parts": _pack_parts([[_commit_mesh(wood, true), "bark_jade_succulent"], [_commit_mesh(petals, false), "card_chrysanthemum"]]),
+			"parts": _pack_parts([[_commit_mesh(wood, true), "bark_jade_succulent"], [_commit_mesh(petals, near_on), "silk_petal" if near_on else "card_chrysanthemum"]]),
 		}
 
 	var is_juv := (stage_i == 2)
@@ -855,12 +1012,12 @@ static func _build_chrysanthemum(variant: int, hero: bool, stage_i := 3) -> Dict
 			var diam := lerpf(1.22, 1.62, KRand.unit(KRand.mix32(hc + 3))) * (0.72 if is_juv else (1.16 if is_vet else 1.0)) * (1.0 if hero else 1.25)
 			var rc: Rect2 = SPIDERLILY_CELLS[cup_idx % SPIDERLILY_CELLS.size()]
 			# a chrysanthemum head of separate curling petals (was one eight-sided cone, and a second inside it on a hero)
-			_add_mum_head(petals, cup_pos, n_aim, diam * 0.80, hero, KRand.unit(hc) * TAU, rc, c_tangerine, c_crimson)
-			_add_dome(wood, cup_pos + n_aim * (diam * 0.04), n_aim, diam * 0.21, diam * 0.19, 12 if hero else 8, c_tangerine, c_saffron, float(cup_idx))
+			_add_bloom(petals, wood, cup_pos, n_aim, diam, diam * 0.80, hero, KRand.unit(hc) * TAU, rc,
+				c_tangerine, c_crimson, c_saffron, c_jade_hi, 12 if hero else 8, 0.24, float(cup_idx) * 0.5, float(cup_idx))
 	return {
 		"H": H + 1.2,
 		"crown_r": 2.9 * (H / 6.6),
-		"parts": _pack_parts([[_commit_mesh(wood, true), "bark_jade_succulent"], [_commit_mesh(petals, false), "card_chrysanthemum"]]),
+		"parts": _pack_parts([[_commit_mesh(wood, true), "bark_jade_succulent"], [_commit_mesh(petals, near_on), "silk_petal" if near_on else "card_chrysanthemum"]]),
 	}
 
 
@@ -979,7 +1136,7 @@ static func _build_royalmusa(variant: int, hero: bool, stage_i := 3) -> Dictiona
 			var pitch := lerpf(0.35 if stage_i <= 1 else 0.10, 1.05 if stage_i == 0 else 0.92, tl)
 			var droop := lerpf(0.32 if stage_i <= 1 else 0.86, 0.14 if stage_i <= 1 else 0.22, tl)
 			_add_arched_frond(paddles, off + Vector3(cos(az) * 0.20 * bk, y_stem, sin(az) * 0.20 * bk), Vector3(cos(az), 0.0, sin(az)),
-				pitch, droop, p_len, p_wid, 0.14, BANANA_CELL,
+				pitch, droop, p_len, p_wid, 0.14, BANANA_LEAF if near_on else BANANA_CELL,
 				c_violet_edge, c_orchid, c_magenta, 4 if (hero and stage_i >= 2) else 2, true)
 		if with_horns:
 			var horn_tiers := [[0.14, 5, 0.40, 1.05], [0.48, 4, 0.30, 0.96], [0.90, 7, 0.15, 1.24]] if hero else [[0.18, 3, 0.36, 1.0], [0.90, 5, 0.15, 1.18]]
@@ -1577,6 +1734,7 @@ static func build_prototypes(protos: Dictionary, by_species: Dictionary) -> Dict
 		for vi in n_var:
 			for lv in [2, 1]:
 				var pkey := "0|%d|%d|%d" % [idx, vi, lv]
+				_near = near_on and lv == 2
 				protos[pkey] = fn.call(vi, lv == 2, 3)
 				(by_species[sp_name]["hero" if lv == 2 else "mid"] as Array).append(pkey)
 				(stg_map["mature" if lv == 2 else "mature_mid"] as Array).append(pkey)
@@ -1588,6 +1746,7 @@ static func build_prototypes(protos: Dictionary, by_species: Dictionary) -> Dict
 			var sname := str(stg_pair[1])
 			var stag := str(stg_pair[2])
 			var skey := "0|%d|%s|1" % [idx, stag]
+			_near = near_on
 			protos[skey] = fn.call(0, true, si)
 			(stg_map[sname] as Array).append(skey)
 			n_protos += 1
@@ -1599,10 +1758,12 @@ static func build_prototypes(protos: Dictionary, by_species: Dictionary) -> Dict
 			var stag2 := str(stg_pair2[2])
 			for lv2 in [2, 1]:
 				var skey2 := "0|%d|%s|%d" % [idx, stag2, lv2]
+				_near = near_on and lv2 == 2
 				protos[skey2] = fn.call(0, lv2 == 2, si2)
 				(stg_map[sname2 if lv2 == 2 else (sname2 + "_mid")] as Array).append(skey2)
 				n_protos += 1
 
+	_near = false
 	var ug_builders := [
 		["xa_rainbowfern", _build_rainbowfern],
 		["xa_jewelbells", _build_jewelbells],
@@ -1757,6 +1918,8 @@ static func dress_materials(protos: Dictionary, repo: String, tex_cache: Diction
 		0.0, 0, Vector3.ONE, Vector3.ONE, 0.18, 0.038, 1.0, 0.14)
 	mats["bark_jade_bamboo"] = make_bark.call(lib_dir + "bark.bamboo.jade/albedo.jpg", lib_dir + "bark.bamboo.jade/normal.jpg", lib_dir + "bark.bamboo.jade/roughness.png",
 		2.25, 0, Vector3.ONE, Vector3.ONE, 0.0, 0.065, 1.0, 0.10)
+	mats["silk_petal"] = make_bark.call(lib_dir + "organic.cap.gillcoral/albedo.jpg", lib_dir + "organic.cap.gillcoral/normal.jpg", lib_dir + "organic.cap.gillcoral/roughness.png",
+		1.60, 1, Vector3(1.0, 0.96, 0.94), Vector3(1.16, 0.92, 0.88), 0.50, 0.038, 0.90, 0.10)
 	mats["silk_bell"] = make_bark.call(lib_dir + "organic.cap.gillcoral/albedo.jpg", lib_dir + "organic.cap.gillcoral/normal.jpg", lib_dir + "organic.cap.gillcoral/roughness.png",
 		2.45, 1, Vector3(0.92, 1.04, 0.98), Vector3(1.26, 0.86, 1.24), 0.72, 0.075, 0.80, 0.06)
 	mats["silk_frost"] = make_bark.call(lib_dir + "organic.cap.gillcoral/albedo.jpg", lib_dir + "organic.cap.gillcoral/normal.jpg", lib_dir + "organic.cap.gillcoral/roughness.png",

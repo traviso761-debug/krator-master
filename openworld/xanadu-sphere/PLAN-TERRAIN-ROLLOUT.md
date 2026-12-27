@@ -475,7 +475,10 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **Trees stand in groves** (2026-12-26, `xanadu/xa_flora.gd` `stand_at`, `_kind`, `_thick`; `--no-stands`): every tree drew its kind for itself, so a wood was a dozen kinds shuffled,
   confetti from three hundred metres. The land falls into stands of some 60 to 140 m with wandering edges; two thirds to nineteen in twenty of a stand's trees are of one kind,
   the rest draw for themselves, and one stand is thicker than the next. Which kinds a place allows, and how much of each there is in all, are as they were. The Rift had stands of
-  its own and keeps them. `tests/xanadu_stands_test.gd` (8).
+  its own and keeps them. **And they gather** (2026-12-27, `gathered`): whether a cell of the lattice bears a tree was a draw of its own too, so an open plain's trees stood over it
+  like an orchard's, one by one (the nearest neighbour at 1.07 times the distance chance would give). The draw leans on a field that wanders over some 30 m: few trees stand in clumps
+  with lone ones and clear ground between (0.75 of chance's distance, half again as many empty squares), and a wood has glades. There are as many trees as before, whatever a land's
+  share. `tests/xanadu_stands_test.gd` (10).
 - **Leaves the size of leaves** (2026-12-26, `krator/lplant/lplant_xanadu.gd` `BOUGH`, `leafy`; `--old-leaves`): a card of the library is one twig, and a crown laid it over one to
   four metres, so an ironwood's leaf was 0.6 m across and a metre in the middle distance. Fourteen kinds of tree (the ironwood, both ginkgos, the white and the pink
   blossom, Oidong's maple, camphor and topiary, the agate, amethyst and beard trees; and the two oaks, whose card was a dense little bush of round leaves and lay on the
@@ -497,6 +500,11 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   three to five needle cards two and three metres long on each bough, and near ones were grey planks. They are grown now like the other twenty-seven trees. **And seven pictures of leaves
   have the stem at the top of the cell** (`STEM_ON_TOP`; `--old-sprays`): laid on as the rest, a spray hung by its tips with its cut end in the air. The Wollemi pine, the ring beech and
   Oidong's bamboo and maple had it too.
+- **A conifer ends in a point** (2026-12-27, `lplant_xanadu.gd` `_flame`, `_cone`, `lplant_oidong.gd` `_cone`; `"tip"` in a record; `--old-conifers`): the flame cypress, the Wollemi,
+  Oidong's cedars and the golden larch ended in a flat brush, clipped pillars on the plain. Their twigs were of one length to the very top, and a twig card is drawn half as large
+  again near by and two and a half times as large from ninety metres on. They shorten now with the bough that bears them.
+  The mist spruce was the other way about, too thin: under half of the few sprays about its stem were drawn near by, and from forty metres it was ivy on a pole. It has six boughs to a
+  tier and thirteen sprays about the stem now, most of them drawn (18,800 triangles near by, 3,640 from ninety metres on; 9,200 and 2,600 before).
 - **The far trees' leaves** (`godot/krator/kimpostor.gd` `leaf_grain`; `--no-card-grain`): a far tree is a picture 48 pixels across, and a tall one just past the 320 m covers a
   hundred and more of the screen's. One small picture of clumps of leaves, shared by all, breaks its outline and gives it lights and darks. 0.6 % more for a card's shader,
   and nothing to bake again.
@@ -578,6 +586,12 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - **The big plants near the paths** (2026-12-26, `godot/krator/lplant/lplant_xanadu.gd` `FAT`; `--old-succulents`): eleven of the garden's plants were still the web page's few faces: the ponytail palm,
   dragon fruit, prickly pear, desert rose, silver fan palm, tree fern, ember palm, violet plantain, traveller's palm, barrel frill and chasm frill. They are grown now like the trees, with
   swelling, ribbed or jointed bodies of their own (`#`, the grower's cross-section) and their own sheets of leaves (`godot/tools/bake_plant_sheets.py`), and stand as high as they did.
+- **The garden's plants from close by** (2026-12-27, `godot/xanadu/xa_oriental_flora.gd` `near_on`; `--old-garden`): the eight kinds drawn after the owner's references keep their designs, colours and
+  heights. At eight metres they showed what they were put together of: a braid that turned 42 degrees at every joint, parasols and bells whose lobes and flutes were caught by too few points, and a
+  chrysanthemum with square, blurred petals. Near by (to 90 m) and as young plants they round their bends and have the sides their flutes need. The petals come to a point and wear a slice
+  of the ribbed cap the parasols wear (material `silk_petal`), near and far, so nothing changes colour where one shape takes over; the royal plantain's leaf has lost the scraps of its neighbours
+  that flew off its ends.
+- **Fallen twigs** (2026-12-27, `biome_testbed_grass.gd` `_add_twig`; `--old-meadow`): three straight beams end to end, they are a stem that bends and thins, with two shoots.
 - **Trunks** (2026-12-26, `godot/krator/lplant/lplant.gd` `FOOT`; `--old-trunks`): a near trunk was a post of five sides set on the ground. It is round now, and flares into its roots under it, and at its fork the boughs go up out of its wall, where they had all begun in one point. Paid for
   in the far stage's boughs: every kind keeps inside the grower's three budgets. **And the ribbonpine's needles** were a palm leaf, tinted, whose tips shone as an outline round every spray.
 - **The clouds' undersides** (2026-12-26, `godot/xanadu/xa_look.gd` `_clouds`; `--old-light`): by day more of the sky's light reaches a cloud's base and the clouds are a little brighter over all. Their bases
@@ -614,7 +628,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 18 checks; 11 with `--look=low`, 2 with `--old-light`): the day's light, and that the
   night, the giant's eclipse and every other scene keep theirs.
-- `godot/tests/xanadu_stands_test.gd` (headless, 8 checks): stands of one kind 60 to 140 m wide, their mix as it was over the whole land; negative: `--no-stands`' shuffle. The
+- `godot/tests/xanadu_stands_test.gd` (headless, 10 checks): stands of one kind 60 to 140 m wide, their mix as it was over the whole land; few trees in clumps, and as many as before; negative: `--no-stands`' shuffle. The
   boughs are checked in `tests/lplant/lplant_test.gd`.
 - `godot/tests/xanadu_land_green_test.gd` (headless, 32 checks; 25 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out
   or washes out.
