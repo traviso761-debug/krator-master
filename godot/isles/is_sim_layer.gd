@@ -18,7 +18,8 @@ extends Node3D
 ##   sea trade   the page's routes (lakatoi, oruwa) to the other town of the polity, kept as an abstract town
 ##               (ktown_abstract.gd) from its own export: each ship's hold bounded by kg and m3, landing at the quays
 ##   embodiment  krator/sim_crowd.gd's external pool: the citizens outdoors nearest the viewer drawn rigged, the rest not
-##               drawn (no placeholder boxes)
+##               drawn (no placeholder boxes); what they do where they stand, and what they hold to do it, is
+##               data/characters/activities.json's (DOES)
 ## Built for scale (Kautoa: 5,920 people, 2,156 places): households and places are found by id and by grid, not by a
 ## walk of every record; the nav graph is joined in a spatial hash; the job plan is indexed.
 
@@ -185,6 +186,12 @@ const POOL_TOWN := 62
 const FAR_MESH_M := 22.0
 const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
 const HAND_ACTS := ["FETCH", "DELIVER", "STOW", "BUY", "DOLE"]
+## what someone standing at their place does there, as data/characters/activities.json names it (the crowd finds the clip and
+## the prop: sim_crowd.gd, "does"): by the act, and work by the kind of place it is done at. Only what is done outdoors is drawn
+const DOES := {"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "PLAY": {"act": "PLAY"}, "FEAST": {"act": "FESTIVAL"},
+	"DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"}, "FETCH": {"act": "LOAD"}, "DELIVER": {"act": "UNLOAD"}, "STOW": {"act": "STORE"}}
+const DOES_AT_WORK := {"market": {"act": "SELL"}, "pens": {"act": "FEED"}, "field": {"act": "FARM", "trade": "farmhands and ploughmen"},
+	"orchard": {"act": "FARM", "trade": "orchardmen"}}
 ## the hulls of the page's routes: what each holds (kg, m3; a lakatoi's twin hulls and deck, an oruwa's one), its berth
 const HULLS := {"lakatoi": {"key": "islanderLakatoi", "cap_kg": 5000.0, "cap_m3": 10.0, "crew": 8},
 	"oruwa": {"key": "islanderOruwa", "cap_kg": 1400.0, "cap_m3": 3.0, "crew": 3}}
@@ -2944,6 +2951,17 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 	return {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
 
 
+## what c, drawn as `cp` (citizen_pos) has it, is doing where it stands, as activities.json names it; {} on the way there, in a
+## seat (whose clip is the seat's own) and at work the table has nothing for
+func does(c: Dictionary, cp: Dictionary) -> Dictionary:
+	if bool(cp["moving"]) or cp.has("seat") or clock_min < float(c["t1"]):
+		return {}
+	if str(c["act"]) == "WORK":
+		var p: Dictionary = places[c["place"]]
+		return DOES_AT_WORK.get(str(p.get("page_kind", p["kind"])), {})
+	return DOES.get(str(c["act"]), {})
+
+
 func seat_present() -> int:
 	if seats == null:
 		return 0
@@ -3121,9 +3139,18 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
+		# the nearest are drawn, each by the figure it already has: what it is doing and what it holds stay with it
+		var near := {}
 		for i in range(mini(npcs.size(), cands.size())):
-			_slot_to_cit[i] = str((cands[i] as Array)[1])
+			near[str((cands[i] as Array)[1])] = true
+		var slots := {}
+		for i: int in _slot_to_cit:
+			if near.erase(_slot_to_cit[i]):
+				slots[i] = _slot_to_cit[i]
+		var free := range(npcs.size()).filter(func(i: int) -> bool: return not slots.has(i))
+		for cid: String in near:
+			slots[free.pop_front()] = cid
+		_slot_to_cit = slots
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, cands.size() - _slot_to_cit.size())
 	for i: int in _slot_to_cit.keys():
@@ -3135,6 +3162,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			continue
 		var cp2 := citizen_pos(c2)
 		e["idle_clip"] = "idle"
+		e["does"] = does(c2, cp2)
 		if cp2.has("seat") and seats != null:
 			var sid2 := str(cp2["seat"])
 			var st_t: float = float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"])

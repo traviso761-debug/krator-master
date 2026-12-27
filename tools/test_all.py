@@ -157,8 +157,9 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd',
                # made clips the right way up on the drawn figure (skipped where the character pieces are not: they are not in git)
                'res://tests/character/clip_upright_test.gd',
-               # the shared crowd plays and holds what data/activities.json names for a stop's activity (its last two parts want those pieces)
-               'res://tests/character/crowd_activity_test.gd',
+               # the shared crowd plays and holds what data/activities.json names for a stop's activity, and the isles' people what
+               # it names for theirs (the drawn parts want those pieces)
+               'res://tests/character/crowd_activity_test.gd', ('res://tests/isle_activities_test.gd', '--no-desert', '--town=valapo'),
                # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
                'res://tests/fauna_autorig_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
