@@ -364,20 +364,23 @@ static func scratches(k: Cd) -> String:
 		return "lizard_scratch"
 	var p := k.piece("lizard_scratch", 40.0)
 	var c := v2(0.0, -LIZ_D * 0.5)
-	for q: Array in [[0.495, 0.12, 1.0], [0.470, 0.20, 0.45], [0.495, PI + 0.12, 1.0], [0.462, PI + 0.30, 0.35]]:
-		var r: float = q[0]
-		for i in 60:
-			var t0 := i / 60.0
-			var t1 := (i + 1) / 60.0
-			if sin(i * 12.9 + r * 90.0) > 0.93 or float(q[2]) < 0.9 and sin(i * 0.7 + r * 31.0) < -0.2:      # (it did not press alike all the way)
-				continue
-			var a0: float = float(q[1]) + (PI - 0.10) * t0
-			var a1: float = float(q[1]) + (PI - 0.10) * t1
-			var w0 := 0.0095 * float(q[2]) * (0.6 + 0.4 * sin(i * 0.9)) + 0.003
-			var w1 := 0.0095 * float(q[2]) * (0.6 + 0.4 * sin((i + 1) * 0.9)) + 0.003
-			var d0 := v2(cos(a0), sin(a0))
-			var d1 := v2(cos(a1), sin(a1))
-			p.flat("liz.s", PackedVector2Array([c + d0 * (r - w0), c + d1 * (r - w1), c + d1 * (r + w1), c + d0 * (r + w0)]), 0.0016, true)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for q: Array in [[0.485, 0.10, 0.96], [0.485, PI + 0.12, 0.72]]:      # (a hundred hairs of a scratch in a band as wide as the foot of the stone, no two of them equally long)
+		for i in 96:
+			var r: float = float(q[0]) + rng.randfn(0.0, 0.017)
+			var from: float = float(q[1]) + rng.randf() * (PI * float(q[2]) - 0.16)
+			var to := minf(from + rng.randf_range(0.10, 0.85), float(q[1]) + PI * float(q[2]))
+			var w := rng.randf_range(0.0010, 0.0026)
+			var n := maxi(2, ceili((to - from) / 0.07))
+			for j in n:
+				var a0 := lerpf(from, to, float(j) / n)
+				var a1 := lerpf(from, to, (j + 1.0) / n)
+				var w0 := w * (0.25 if j == 0 else 1.0)
+				var w1 := w * (0.25 if j == n - 1 else 1.0)
+				var d0 := v2(cos(a0), sin(a0))
+				var d1 := v2(cos(a1), sin(a1))
+				p.flat("liz.s" if i % 3 != 0 else "liz.t", PackedVector2Array([c + d0 * (r - w0), c + d1 * (r - w1), c + d1 * (r + w1), c + d0 * (r + w0)]), 0.0016 + 0.0002 * (i % 4), true)
 	return "lizard_scratch"
 
 

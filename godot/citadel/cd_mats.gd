@@ -48,6 +48,7 @@ const FAM := {
 	"sx": {"cs": "cd_starcross", "norm": true},                                                                                                                 # glazed stars and crosses, the crosses in this colour
 	"gn": {"cs": "cd_ganch", "art": "gn_deep", "lib": "plaster.ganch.carved", "tile": 1.6, "norm": true, "nscale": 1.1},                                       # carved ganch, star work, painted
 	"cv": {"lib": "stone.dome.mamluk", "tile": 1.8, "sat": 0.0, "norm": true, "macro_k": 0.25, "nscale": 1.0, "spec": 0.35},                                    # a deep relief
+	"la": {"cs": "cd_fresco", "art": "tr_lac", "lib": "wood.timber", "norm": true, "size": Vector2(0, 0), "tile": 1.3, "nscale": 0.16, "rub": Vector2(0.92, 1.34), "age": 0.34, "gloss": 0.33, "spec": 0.42, "cloudy": 0.40, "lime": Vector3(0.105, 0.060, 0.034)},      # the doors: lacquer, a flowering plant to each field (tools/make_lacquer.py; cd_doors.gd cuts them out of it)
 	"lq": {"cs": "cd_wall", "lib": "wood.lacquer", "tile": 1.8, "norm": true, "nscale": 0.20, "flake": 0.62, "cloud": 0.7, "brush": 0.8, "below": Vector3(0.105, 0.050, 0.024), "rough_mul": 0.55, "rough_add": 0.04, "rough_min": 0.14, "spec": 0.55},
 	"wd": {"cs": "cd_wall", "lib": "wood.painted", "tile": 1.5, "norm": true, "nscale": 0.9, "flake": 0.68, "cloud": 0.75, "brush": 0.95, "below": Vector3(0.17, 0.115, 0.07), "spec": 0.3},
 	"sk": {"lib": "cloth.silk", "tile": 1.3, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 0.35, "rough_mul": 0.8, "rough_min": 0.34, "spec": 0.45, "both": true},
@@ -329,6 +330,8 @@ const CD := {
 	"gl.opal": {"cs": "cd_glass", "lib": "stone.alabaster", "size": Vector2(2.6, 2.6), "metres": true, "tint": "a9cfc4", "deep": 1.5},      # milk glass, thick, a little green: the winter garden's leaf
 	"gl.star": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.0, 1.0), "metres": true, "share": 1.6}, "gl.spark": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.0, 1.0), "metres": true, "share": 3.4},
 	"gl.oros": {"cs": "cd_glass", "art": "gl_orosi", "size": Vector2(0.9, 0.9), "metres": true},
+	"gl.fan": {"cs": "cd_glass", "art": "gl_orosi", "size": Vector2(0.62, 0.62), "metres": true, "share": 0.0, "lamp": Vector3(1.0, 0.80, 0.56) * 1.15},      # the same over a door between two rooms: what comes through it is lamplight, by day and by night
+	"lac.tin": {"cs": "cd_fresco", "art": "tr_lac", "lib": "wood.timber", "norm": true, "tint": "1c3a72", "size": Vector2(0, 0), "tile": 1.3, "nscale": 0.16, "rub": Vector2(0.92, 1.34), "age": 0.34, "gloss": 0.36, "spec": 0.40, "cloudy": 0.40, "lime": Vector3(0.105, 0.060, 0.034), "leafc": Vector3(0.50, 0.50, 0.49), "gi": Color(0.06, 0.09, 0.19)},      # (the Grand Vizier's: tin where the others have gold)
 	"rg.river": {"cs": "cd_hang", "art": "rg_river", "size": Vector2(4.0, 6.0), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
 	"rg.eye": {"cs": "cd_hang", "art": "rg_eye", "size": Vector2(3.0, 4.5), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
 	"rg.andes": {"cs": "cd_hang", "art": "rg_andes", "size": Vector2(2.0, 3.0), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
@@ -438,7 +441,8 @@ const CD := {
 	"oath.d": {"lib": "stone.chiselled", "tile": 1.7, "sat": 0.10, "norm": true, "tint": "4c493f", "macro_k": 0.7, "nscale": 0.9, "calm": 0.15, "rough_mul": 0.95, "spec": 0.18},
 	"oath.w": {"lib": "stone.chiselled", "tile": 1.7, "sat": 0.10, "norm": true, "tint": "2f2c26", "macro_k": 0.3, "nscale": 0.10, "calm": 0.75, "rough_mul": 0.30, "rough_min": 0.14, "spec": 0.55},
 	"liz.r": {"lib": "stone.chiselled", "tile": 0.7, "sat": 0.12, "norm": true, "tint": "78857a", "macro_k": 0.3, "nscale": 0.4, "rough_mul": 0.70, "spec": 0.38},      # (what stands out on it: everybody has run a hand over that)
-	"liz.s": {"lib": "stone.chiselled", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "4a4038", "nscale": 0.2, "spec": 0.05, "cast": false},      # a scratch in paving, with the dirt of the yard in it
+	"liz.s": {"lib": "stone.chiselled", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "6a5945", "nscale": 0.2, "spec": 0.05, "cast": false},      # a scratch in paving, with the dirt of the yard in it
+	"liz.t": {"lib": "stone.chiselled", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "c9b698", "nscale": 0.2, "spec": 0.05, "cast": false},      # ... and where it is fresh
 	"liz": {"lib": "stone.chiselled", "tile": 1.5, "sat": 0.12, "norm": true, "tint": "56625a", "macro_k": 0.6, "nscale": 1.0, "calm": 0.1, "rough_mul": 0.86, "spec": 0.30},      # the Lizardmen's: a dark green one, out of the high tundra by Kold-Lod
 	"old.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.2, "norm": true, "nscale": 0.65, "flake": 0.16, "below": "6b675c", "cloud": 0.22, "brush": 0.42, "pour": 0.0, "tint": "cbc4b2", "spec": 0.25},      # (limed over, every spring)
 	"oc.w": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.65, "flake": 0.20, "below": "7c6543", "cloud": 0.85, "brush": 0.85, "pour": 0.62, "tint": "9a7340", "spec": 0.22},      # (ochre lime thrown at a wall out of buckets from above, year after year)

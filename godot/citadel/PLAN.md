@@ -437,7 +437,7 @@ with the room.
 
 ## 8. The people and their week
 
-**268 are drawn and simulated by name**, standing for a household of some 500 and those who come to it: 203 have a bed of their own here, the others come up from the town, 26 of them to stand on the numbered stones of the great court from eight till five, one behind the other along the water, and fifteen to look at the fountain. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.
+**273 are drawn and simulated by name**, standing for a household of some 500 and those who come to it: 208 have a bed of their own here, the others come up from the town, 26 of them to stand on the numbered stones of the great court from eight till five, one behind the other along the water, and fifteen to look at the fountain. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.
 
 | Day | The state | The house |
 |---|---|---|

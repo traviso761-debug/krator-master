@@ -4,6 +4,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // is seen). What is gold in the picture is leaf. The great arches of the Hall of the Decree are painted so, each pair in the colour of the hour that the vault has over it (cd_z_decree.gd):
 // a scroll of vines (tr_scroll), and in it the cypress with the almond tree wound round it (tr_almond). It has been there for six generations: in places it has come off, and the lime
 // shows; and where sleeves go by, between `rub.x` and `rub.y`, it is thin.
+// The same for the lacquer of the doors (cd_doors.gd): there the ground lies smooth under oil varnish (`gloss`, `spec`, `cloudy`), and what is under it is wood.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D pic : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -16,6 +17,10 @@ uniform float turn = 0.0;                      // 1: what is up in the picture g
 uniform float age = 0.5;
 uniform vec2 rub = vec2(0.0);
 uniform float nscale = 0.45;
+uniform float gloss = 0.80;                    // how rough it is: lime .80, varnish .3
+uniform float spec = 0.28;
+uniform float cloudy = 1.0;                    // how unevenly the ground was laid on
+uniform vec3 leafc = vec3(0.60, 0.37, 0.115);  // what is laid on where the picture has gold (in the Grand Vizier's house it is tin)
 varying vec3 at;
 
 const vec3 GOLD = vec3(0.578, 0.352, 0.089);   // (what the pictures paint for it: c8a054)
@@ -36,11 +41,11 @@ void fragment() {
 	vec4 p = texture(pic, uv);
 	float l = clamp(dot(texture(alb, q / tile).rgb, vec3(0.2126, 0.7152, 0.0722)) / mean_l, 0.0, 1.6);
 	float cloud = 0.50 * n2(q * 0.7 + 5.0) + 0.30 * n2(q * vec2(1.3, 3.9) + 17.0) + 0.20 * n2(q * vec2(4.0, 21.0) + 3.0);
-	vec3 ground = tint * mix(0.70, 1.30, cloud) * mix(1.0, l, 0.55);
-	ground = mix(ground, ground * vec3(1.10, 1.0, 0.88), n2(q * 0.31 + 70.0));
+	vec3 ground = tint * mix(1.0, mix(0.70, 1.30, cloud), cloudy) * mix(1.0, l, 0.55 * cloudy);
+	ground = mix(ground, ground * vec3(1.10, 1.0, 0.88), n2(q * 0.31 + 70.0) * cloudy);
 	float leaf = smoothstep(0.20, 0.07, distance(p.rgb, GOLD));
 	vec3 paint = p.rgb * mix(0.80, 1.14, n2(q * 13.0 + 9.0)) * mix(1.0, l, 0.35);
-	paint = mix(paint, vec3(0.60, 0.37, 0.115) * mix(0.75, 1.1, n2(q * 31.0)), leaf);
+	paint = mix(paint, leafc * mix(0.75, 1.1, n2(q * 31.0)), leaf);
 	float on = p.a * (1.0 - 0.30 * smoothstep(0.55, 0.85, n2(q * 5.0 + 90.0)));
 	vec3 c = mix(ground, paint, on);
 	float metal = leaf * on * 0.85;
@@ -53,8 +58,8 @@ void fragment() {
 	metal *= 1.0 - bare;
 	ALBEDO = c;
 	METALLIC = metal;
-	ROUGHNESS = mix(0.80, 0.40, metal);
-	SPECULAR = 0.28;
+	ROUGHNESS = mix(mix(gloss, 0.80, bare), min(gloss, 0.40), metal);
+	SPECULAR = mix(spec, 0.28, bare);
 	NORMAL_MAP = texture(nrm, q / tile).xyz;
 	NORMAL_MAP_DEPTH = nscale;
 }

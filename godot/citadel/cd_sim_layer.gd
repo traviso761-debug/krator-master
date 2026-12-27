@@ -1,5 +1,5 @@
 extends Node
-## THE CITADEL'S PEOPLE (2026-12-26): the household by name, with its guests and those who come up from the town for the day (268), each with a bed, a table, a post and a week. What they do and when is
+## THE CITADEL'S PEOPLE (2026-12-26): the household by name, with its guests and those who come up from the town for the day (273), each with a bed, a table, a post and a week. What they do and when is
 ## cd_sim_plan.gd's (the household's book); where they stand, sit and lie and how one gets there is data/walk.json's; what they look like is cd_folk.gd's; the rules
 ## are those of the other settlements (krator/sim/town, KMover, KMoney). The model is sanctum/sn_sim_layer.gd; the difference is the week: here Vensḍē is not Tarsḍē.
 ##
