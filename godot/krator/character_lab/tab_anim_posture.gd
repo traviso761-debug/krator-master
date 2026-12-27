@@ -542,6 +542,7 @@ func _sync_all_figures_to_time(t_sec: float, step_dt: float) -> void:
 			fg.player.stop()
 			fg.play(current_clip)
 		fg._pose_fade = KCharFigure.POSTURE_FADE
+		fg._since = INF                              # (no fade, so nothing for the hands to come over from: the clip's own hold)
 		fg.skeleton.set_bone_pose_position(fg._hips, KChar._v(fg.skel["joints"][fg._hips]["t"]))
 		fg.player.seek(clampf(t_sec, 0.0, current_duration), true)
 		fg._at_end = not fg.player.is_playing()      # (scrubbed to its last frame: held there, with the posture)

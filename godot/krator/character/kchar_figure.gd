@@ -1367,6 +1367,14 @@ var _lead := 0.0                        # how far the hold is over into lead_lef
 var _afresh := true                     # the next step takes its clip's hold at once (_slide): hold(), rest_pose() or a still has just put it in place, or the step before had no grip
 var _seen := ""                         # the clip the last step with a grip had, and the moment of it (_grip)
 var _seen_at := -1.0                    # ... NAN: it has been laid down at once since (stay_at_end)
+const BOTH_FROM := 0.05                 # clip seconds into a clip from which both hands' weight goes over into its own (two_when; _two_hands): the fade's first steps are a hand's longest,
+const BOTH_TO := 0.8                    # and by which it is there: the left hand has half a metre to go, and within 0.7 it went further in a step than the fade has it go
+const CLEAR_OVER := 0.25                # clip seconds a clip takes, from its start, to go over into its own clear_jaw: as long as the fade
+var _both := 1.0                        # both hands' weight (two_when) as the step before had it,
+var _jaw_clear := 0.0                   # how much of clear_jaw's swing of the elbow (0..1),
+var _down := 0.0                        # and how far down clear_jaw had both hands, metres
+var _begun: Array[float] = [1.0, 0.0, 0.0]   # those three as they were when the clip began: what it goes over from
+var _since := INF                       # clip seconds since then (_slide); INF: its own at once
 const MOVE := 0.45
 const TWIST := 0.5                      # the share of the hand's twist about the forearm the forearm takes (_untwist)
 const ONTO_S := 0.35                    # seconds the left hand takes from the ground onto the haft as one gets up (_onto)
@@ -2609,6 +2617,15 @@ func _two_hands(dt: float) -> void:
 	# a clip with two_when holds with both hands only in those spans (eased over 0.25 s): Pistol quick draw
 	var info := _clip_info()
 	var w2 := _span_weight(info["two_when"], 0.25, player.current_animation_position, player.current_animation_length) if info.has("two_when") else 1.0
+	# this and clear_jaw (below) are read from the new clip while the pose has only begun to fade to it: they go over from what
+	# they were as it began. At once (the page), a hand went half a metre in the step a clip began or ended
+	var since := _since if dt >= 0.0 else INF
+	w2 = lerpf(_begun[0], w2, smoothstep(BOTH_FROM, BOTH_TO, since))
+	var own := smoothstep(0.0, CLEAR_OVER, since)
+	var cj := bool(info.get("clear_jaw", false))
+	_both = w2
+	_jaw_clear = lerpf(_begun[1], 1.0 if cj else 0.0, own)
+	_down = 0.0
 	if w2 <= 0.0 or _onto <= 0.0:        # (as one gets up it leans on the ground)
 		_no_hold()
 		return
@@ -2714,38 +2731,39 @@ func _two_hands(dt: float) -> void:
 		var line := (hr.origin - top.origin).normalized()
 		_ease(ELBOW_R, line, _square(top.basis * skeleton.get_bone_pose_position(int(r_arm[1])), line), INF)
 	_reach_eased(ELBOW, arm, W, qa, dt, _to_side(own_l, out_of[0], (W - S).normalized(), out_of[2]))
+	var out_l := _gp(fore).origin - S
+	var out_r := _gp(int(r_arm[1])).origin - _gp(int(r_arm[0])).origin
+	# both hands come up again from where clear_jaw had them in the clip before, no further from the left shoulder than its arm reaches
+	_down = _begun[2] * (1.0 - own)
+	if _down > 0.0:
+		W += _bring(r_arm, Vector3.DOWN * _down, out_r)
+		W += _bring(r_arm, (S - W).normalized() * clampf(W.distance_to(S) - (l1 + l2 - 0.01), 0.0, MOVE), out_r)
+		_reach_arm(up, fore, hand, W, qa, out_l, 1.0)
 	# twin of the page: a clip with clear_jaw, the support arm in the jaw: both hands come down (twice the depth, five times over, FWD in all,
 	# no further than the left arm reaches), then the elbow swings clear of what is left. Each time over has the elbows out where they were
 	# before the first: a hand goes close by its shoulder, and from the time before an elbow came out on either side of it
-	var cj := bool(_clip_info().get("clear_jaw", false))
-	var still := _elbow_down(up, fore, hand, qa, false) if cj else 0.0
-	var out_l := _gp(fore).origin - S
-	var out_r := _gp(int(r_arm[1])).origin - _gp(int(r_arm[0])).origin
-	var moved := 0.0
+	var still := _elbow_down(up, fore, hand, qa, 0.0) if cj else 0.0
+	var most := lerpf(_begun[2], FWD, own)
 	var go := 0
-	while go < 5 and still > 0.0 and moved < FWD - 1e-4:
+	while go < 5 and still > 0.0 and _down < most - 1e-4:
 		# no further than the left arm reaches (|W + s d - S| = l1 + l2 - 0.01), or than it already stretches
 		var dn := Vector3.DOWN
 		var lim2 := l1 + l2 - 0.01
 		var bq := (W - S).dot(dn)
 		var cq := minf(0.0, (W - S).length_squared() - lim2 * lim2)
 		var smax := -bq + sqrt(bq * bq - cq)
-		var step := minf(minf(2.0 * still, FWD - moved), smax)
+		var step := minf(minf(2.0 * still, most - _down), smax)
 		if step < 1e-4:
 			break
-		moved += step
-		var dd := dn * step
-		var rh2: int = int(r_arm[2])
-		var rt2 := _gp(rh2)
-		_reach_arm(int(r_arm[0]), int(r_arm[1]), rh2, rt2.origin + dd, rt2.basis.get_rotation_quaternion(), out_r, 1.0)
-		W += _gp(rh2).origin - rt2.origin                 # as far as the right hand went
+		_down += step
+		W += _bring(r_arm, dn * step, out_r)
 		_reach_arm(up, fore, hand, W, qa, out_l, 1.0)
-		still = _elbow_down(up, fore, hand, qa, false)
+		still = _elbow_down(up, fore, hand, qa, 0.0)
 		go += 1
-	jaw_need = _elbow_down(up, fore, hand, qa, true) if cj else 0.0
-	if dW > l1 + l2 - 0.01 and cj:
+	jaw_need = _elbow_down(up, fore, hand, qa, _jaw_clear) if _jaw_clear > 0.0 else 0.0
+	if dW > l1 + l2 - 0.01 and _jaw_clear > 0.0:
 		var rh3: int = int(r_arm[2])
-		_elbow_down(int(r_arm[0]), int(r_arm[1]), rh3, _gp(rh3).basis.get_rotation_quaternion(), true)
+		_elbow_down(int(r_arm[0]), int(r_arm[1]), rh3, _gp(rh3).basis.get_rotation_quaternion(), _jaw_clear)
 	_untwist(fore, hand, qa, smoothstep(0.0, 1.0, _onto), dt)
 	reach = _gp(hand).origin.distance_to(W)
 	var want := clampf((0.16 - reach) / 0.1, 0.0, 1.0)
@@ -3047,6 +3065,14 @@ func _onto_haft(on: Transform3D, M: Transform3D) -> Transform3D:
 	return Transform3D(Basis(Quaternion.IDENTITY.slerpni(_onto_turn, 1.0 - there) * q), M.origin.lerp(on.origin, there))
 
 
+# the right hand moved by v, or as far as its arm goes, its turn kept and its elbow out to `out`: how far it went (_two_hands brings the left one along)
+func _bring(arm: Array, v: Vector3, out: Vector3) -> Vector3:
+	var hand := int(arm[2])
+	var t := _gp(hand)
+	_reach_arm(int(arm[0]), int(arm[1]), hand, t.origin + v, t.basis.get_rotation_quaternion(), out, 1.0)
+	return _gp(hand).origin - t.origin
+
+
 # twin of untwist: the forearm takes TWIST of the hand's turn about the forearm's line away from its rest turn on it, and
 # the hand keeps its turn q (skeleton space). share: of that, for a hand still on its way onto the haft. dt: eased (_ease), for the left one.
 # mid: the hand's turn is counted from half a turn short of this to half a turn past it (by the shorter way, but for a hand held near that)
@@ -3118,8 +3144,9 @@ func _reach_arm(up: int, fore: int, hand: int, w: Vector3, q: Quaternion, pole_d
 
 # twin of elbowDown: an arm _two_hands solved has its elbow swung about the shoulder-to-wrist line (the hand stays,
 # turned to q) until the upper arm, from ELB_FROM of its length to the elbow, is out of the jaw and the skull (faces
-# jaw, head); away from the deepest, the way it first went while the need lasts. Returns the depth left (swing false:
-# only measures it); _elb_d is from the deepest obstacle out to the arm
+# jaw, head); away from the deepest, the way it first went while the need lasts. Returns the depth left (swing 0: only
+# measures it; between 0 and 1 so much of each turn, a clip with clear_jaw beginning or ending); _elb_d is from the
+# deepest obstacle out to the arm
 const ELB_FROM := 0.4
 const ELB_MAX := 0.6
 const FWD := 0.4
@@ -3127,7 +3154,7 @@ var _elb_s := {}
 var _elb_d := Vector3.ZERO
 
 
-func _elbow_down(up: int, fore: int, hand: int, q: Quaternion, swing: bool) -> float:
+func _elbow_down(up: int, fore: int, hand: int, q: Quaternion, swing: float) -> float:
 	if _head < 0:
 		return 0.0
 	var nm := skeleton.get_bone_name(up)
@@ -3152,7 +3179,7 @@ func _elbow_down(up: int, fore: int, hand: int, q: Quaternion, swing: bool) -> f
 			if d > need:
 				need = d
 				_elb_d = Pt - C
-		if not swing:
+		if swing <= 0.0:
 			return maxf(0.0, need)
 		if need <= 0.0:
 			if k == 0:
@@ -3168,7 +3195,7 @@ func _elbow_down(up: int, fore: int, hand: int, q: Quaternion, swing: bool) -> f
 		T = K.cross(T).normalized()
 		if not _elb_s.has(nm):
 			_elb_s[nm] = 1.0 if T.dot(_elb_d) >= 0.0 else -1.0
-		_turn(up, Quaternion(K, minf(ELB_MAX, need / off) * float(_elb_s[nm])))
+		_turn(up, Quaternion(K, minf(ELB_MAX, need / off) * float(_elb_s[nm]) * swing))
 		var par := skeleton.get_bone_parent(hand)
 		skeleton.set_bone_pose_rotation(hand, (_gp(par).basis.get_rotation_quaternion().inverse() * q).normalized())
 	return 0.0
@@ -3207,6 +3234,7 @@ func _slide(dt: float) -> void:
 		_onto_turn = Quaternion.IDENTITY
 	if _afresh:                          # (hold() went by the pose the step before had left, not the clip's)
 		_forget_turns()
+	_since = INF if dt < 0.0 or _afresh else _since + dt * cadence
 	_afresh = dt < 0.0
 	if not _holders.has("R") or _holders["R"].get_child_count() == 0:
 		return
@@ -3703,7 +3731,7 @@ func aim_hold(xf: Transform3D, pole := Vector3.ZERO, pole_l := Vector3.ZERO, sup
 	_untwist(int(arm[1]), hand, q)
 	var short := _gp(hand).origin.distance_to(w) * size
 	# (laid over the figure's own hold: its next step goes on from that, not from this)
-	var own := [_hold2, _two_way, _eased, _going, _brings, _clear]
+	var own := [_hold2, _two_way, _eased, _going, _brings, _clear, _both, _jaw_clear, _down]
 	_eased = {}
 	_going = {}
 	_laid = true
@@ -3715,6 +3743,9 @@ func aim_hold(xf: Transform3D, pole := Vector3.ZERO, pole_l := Vector3.ZERO, sup
 	_going = own[3]
 	_brings = own[4]
 	_clear = own[5]
+	_both = own[6]
+	_jaw_clear = own[7]
+	_down = own[8]
 	if (pole_l != Vector3.ZERO or support_at >= 0.0) and skel["hands"].has("L") and skel["hands"]["L"].has("arm"):
 		var al: Array = skel["hands"]["L"]["arm"]
 		var hl := int(al[2])
@@ -7483,6 +7514,8 @@ func play(clip: String) -> void:
 	var rested := _clip == ""
 	_pose_from = _pose_change() if _clip != "" else posture_clips.get(clip, {})
 	_pose_fade = 0.0
+	_begun = [_both, _jaw_clear, _down]
+	_since = 0.0
 	_at_end = false
 	out_cold = false
 	if player.has_animation(clip):
