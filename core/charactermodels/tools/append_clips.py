@@ -13,7 +13,12 @@ data in step: python3 godot/tools/sync_core.py --take core skeleton clips.
 fresh checkout's pieces up to the committed clips. The Xanadu build's ten (2026-12-05), after the pieces are linked
 (godot/tools/link_pieces.py):
     python3 core/charactermodels/tools/append_clips.py --kinds xanadu
-It rebuilds clips already there in place, so it can be run again; the skeleton.json it writes comes out the same."""
+It rebuilds clips already there in place, so it can be run again; the skeleton.json it writes comes out the same.
+
+A clip made by a builder of its own (godot/tools/build_*_character_clips.py) is made again here by its key too, in its place:
+the builder's own run makes all of its clips again and moves them to the end of clips.json and the skeleton.json files."""
+import glob
+import importlib.util
 import json
 import os
 import struct
@@ -47,6 +52,19 @@ def read_clip(j, b, name):
         elif nm == 'Hips':
             hips = v
     return times, rots, hips
+
+
+def load_builders(kinds):
+    """the kinds of a builder under godot/tools, each a function of the builder named after its clip, into trade_clips.KINDS"""
+    for p in sorted(glob.glob(os.path.join(REPO, 'godot', 'tools', 'build_*_character_clips.py'))):
+        with open(p, encoding='utf-8') as f:
+            src = f.read()
+        mine = [k for k in kinds if f'\ndef {k}(' in src]
+        if mine:
+            spec = importlib.util.spec_from_file_location(os.path.basename(p)[:-3], p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            trade_clips.KINDS.update({k: getattr(mod, k) for k in mine})
 
 
 def build(c, entry, j, b):
@@ -144,6 +162,7 @@ def main(argv):
     missing = [k for k in argv if k not in clips]
     if missing or not argv:
         sys.exit(f'append_clips: no clips.json entry for {missing}' if missing else __doc__)
+    load_builders([clips[k].get('derive', {}).get('trade') for k in argv])
     for body in ('male', 'female'):
         append(pieces, body, [clips[k] for k in argv])
 

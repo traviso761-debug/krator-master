@@ -155,6 +155,14 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                # core/modhouse P7 and P8: modular houses drawn from draw-list packs, and the player's houses (twins of the JS)
                'res://tests/kmod_draw_test.gd', 'res://tests/kmod_builder_test.gd',
                'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd',
+               # made clips the right way up on the drawn figure (skipped where the character pieces are not: they are not in git)
+               'res://tests/character/clip_upright_test.gd',
+               # the shared crowd plays and holds what data/activities.json names for a stop's activity, and the isles' people what
+               # it names for theirs (the drawn parts want those pieces)
+               'res://tests/character/crowd_activity_test.gd', ('res://tests/isle_activities_test.gd', '--no-desert', '--town=valapo'),
+               # children: how they run about where they play (krator/kplay.gd: data alone), and a crowd's child figures (skipped
+               # where the pieces hold no child's shapes); the isles' test above has both together
+               'res://tests/kplay_test.gd', 'res://tests/character/crowd_children_test.gd',
                # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
                'res://tests/fauna_autorig_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and

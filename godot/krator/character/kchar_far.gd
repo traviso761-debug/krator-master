@@ -12,6 +12,7 @@ extends RefCounted
 ##   - a coat's skirts bound to the legs (_with_legs), so it takes none of the cloth's own joints, and what the coat covers
 ##     drawn in under it (UNDER)
 ##   - one surface, one material (vertex colour), one Skin whose binds are the bones the kept vertices use
+## A figure whose meshes have blend shapes (a crowd's child, shaped by its age) is built as they weigh on it.
 ## It follows the clips as the full figure does; it does not take the cloth chains' solve, the garments' push off the body,
 ## fur shells or the gaze: the things that do not read at its distance. krator/sim_crowd.gd swaps it in past `far_mesh_dist`.
 const TARGET := 0.10           # of the body's triangles kept (the LOD nearest this; never under MIN_TRIS)
@@ -40,9 +41,10 @@ static func material() -> StandardMaterial3D:
 	return _mat
 
 
-## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx}.
-## `bow`: heights between which the decimation is shown the piece bowed forward (a coat's skirts, the hips to the ankles):
-## it keeps no more of a straight robe than a waist and a hem, and that does not bend over a lap
+## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx, shapes (a
+## blend shape's {v, n}, each as v and n are)}. `bow`: heights between which the decimation is shown the piece bowed forward (a
+## coat's skirts, the hips to the ankles): it keeps no more of a straight robe than a waist and a hem, and that does not bend
+## over a lap
 static func _topology(mesh: Mesh, s: int, target: float = TARGET, bow := Vector2.ZERO) -> Dictionary:
 	var key := "%d|%d|%d" % [mesh.get_rid().get_id(), s, int(target * 100.0)]
 	if _topo.has(key):
@@ -156,7 +158,20 @@ static func _topology(mesh: Mesh, s: int, target: float = TARGET, bow := Vector2
 					kw[j * 4 + q] /= tot8
 		if c0n > 0:
 			kc[j] = float(c0[o * c0n])
-	out = {"v": kv, "n": kn, "uv": ku, "bones": kb, "weights": kw, "c0": kc, "idx": nidx, "tris_in": tris_in}
+	var shapes: Array = []
+	if mesh is ArrayMesh and (mesh as ArrayMesh).get_blend_shape_count() > 0:
+		for b: Array in mesh.surface_get_blend_shape_arrays(s):
+			var bv: PackedVector3Array = b[Mesh.ARRAY_VERTEX]
+			var bn: PackedVector3Array = b[Mesh.ARRAY_NORMAL]
+			var sv := PackedVector3Array()
+			var sn := PackedVector3Array()
+			sv.resize(n)
+			sn.resize(n)
+			for j in n:
+				sv[j] = bv[keep[j]]
+				sn[j] = bn[keep[j]]
+			shapes.append({"v": sv, "n": sn})
+	out = {"v": kv, "n": kn, "uv": ku, "bones": kb, "weights": kw, "c0": kc, "idx": nidx, "tris_in": tris_in, "shapes": shapes}
 	_topo[key] = out
 	stats["topo"] += 1
 	return out
@@ -240,6 +255,27 @@ static func _drawn_in(m: ShaderMaterial) -> bool:
 	return v != null and float(v) > 0.0
 
 
+## a topology's vertices and normals as this figure's blend shapes leave them: [v, n]
+static func _shaped(T: Dictionary, mi: MeshInstance3D, mode: int) -> Array:
+	var v: PackedVector3Array = T["v"]
+	var n: PackedVector3Array = T["n"]
+	if (T["shapes"] as Array).is_empty():
+		return [v, n]
+	var out_v := v.duplicate()      # (the topology is every figure's that wears the piece)
+	var out_n := n.duplicate()
+	for k in (T["shapes"] as Array).size():
+		var x := mi.get_blend_shape_value(k)
+		if x == 0.0:
+			continue
+		var sv: PackedVector3Array = T["shapes"][k]["v"]
+		var sn: PackedVector3Array = T["shapes"][k]["n"]
+		var whole := mode == Mesh.BLEND_SHAPE_MODE_NORMALIZED      # the shape itself, or its offsets
+		for j in v.size():
+			out_v[j] += x * (sv[j] - v[j] if whole else sv[j])
+			out_n[j] += x * (sn[j] - n[j] if whole else sn[j])
+	return [out_v, out_n]
+
+
 ## a texture's small copy in linear light (null for none)
 static func _small(tex: Texture2D) -> Image:
 	if tex == null:
@@ -292,14 +328,18 @@ static func build(fig: Node) -> MeshInstance3D:
 	var binds: Dictionary = fig.get("_binds")
 	var leg_b := PackedInt32Array()
 	var leg_at := PackedVector3Array()
+	var leg_0 := PackedVector3Array()          # and on the body as it was built, which a piece's own vertices fit: a child's are lower
+	var moved: Array = (fig.get("morph") as Dictionary).get("d", [])
 	for nm: String in LEGS:
 		var lb := skeleton.find_bone(nm)
 		if binds.has(lb):
 			leg_b.append(lb)
 			leg_at.append((binds[lb] as Transform3D).affine_inverse().origin)
+			leg_0.append(leg_at[-1] - (moved[lb] as Vector3 if lb < moved.size() else Vector3.ZERO))
 	var leg_mid := (leg_at[0].x + leg_at[1].x) * 0.5 if leg_at.size() == 4 else 0.0
 	var leg_reach := absf(leg_at[0].x - leg_mid) * 3.0 if leg_at.size() == 4 else 0.0
 	var bow := Vector2(leg_at[0].y, 2.0 * leg_at[2].y - leg_at[0].y) if leg_at.size() == 4 else Vector2.ZERO      # (the ankles: a shin is a thigh long)
+	var bow_0 := Vector2(leg_0[0].y, 2.0 * leg_0[2].y - leg_0[0].y) if leg_0.size() == 4 else Vector2.ZERO
 	# the hem of a coat worn over trousers (INF: none such): it lies closer on them, decimated, than they on the leg
 	var hem := INF
 	for pm: ShaderMaterial in fig.get("_push_mats"):
@@ -358,14 +398,15 @@ static func build(fig: Node) -> MeshInstance3D:
 			elif mat is BaseMaterial3D:
 				albedo = (mat as BaseMaterial3D).albedo_color
 				tex = (mat as BaseMaterial3D).albedo_texture
-			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN, bow if not hangs.is_empty() else Vector2.ZERO)
+			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN, bow_0 if not hangs.is_empty() else Vector2.ZERO)
 			if T.is_empty():
 				continue
 			if not hangs.is_empty() and not T.has("legs"):
 				T["legs"] = true
-				_with_legs(T, hangs, leg_at)
-			var tv: PackedVector3Array = T["v"]
-			var tn: PackedVector3Array = T["n"]
+				_with_legs(T, hangs, leg_0)      # (once a piece, on its own vertices: a child's shape is laid on after)
+			var shaped := _shaped(T, mi, (full as ArrayMesh).blend_shape_mode if full is ArrayMesh else 0)
+			var tv: PackedVector3Array = shaped[0]
+			var tn: PackedVector3Array = shaped[1]
 			var tu: PackedVector2Array = T["uv"]
 			var tb: PackedInt32Array = T["bones"]
 			var tw: PackedFloat32Array = T["weights"]

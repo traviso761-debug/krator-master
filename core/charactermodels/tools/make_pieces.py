@@ -1037,9 +1037,11 @@ class _Rig:
         return Rw, P
 
     def turn(self, loc, j, R):
-        """joint j turned by R (in the skeleton's space) about its own origin"""
+        """joint j turned by R (in the skeleton's space) about its own origin. The root (Hips) has no parent: its -1 as an
+        index read the last joint, a thumb of the spare arms hanging upside down, and turned three clips over (2026-12-25)"""
         Rw, _ = self.fk(loc)
-        loc[j] = Rw[self.c.parents[j]].T @ R @ Rw[j]
+        up = self.c.parents[j]
+        loc[j] = R @ Rw[j] if up < 0 else Rw[up].T @ R @ Rw[j]
 
     def reach(self, loc, up, fore, hand, T, pole):
         """the upper arm and forearm turned so the hand joint comes to T (as near as the arm reaches), the elbow

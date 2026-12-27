@@ -57,6 +57,7 @@ var node_pos: Array[Vector3] = []
 var node_kind: Array[String] = []      # "walk", "ground", "lift"
 var people: Array = []                 # see _make_people
 var crowd: Node = null
+var _person := {}                      # id -> the person: whose a crowd's entry is (a child whose clothes this checkout has not got has none)
 var hearth := Vector3.ZERO
 var _bound := {}
 var _last_hour := -1.0
@@ -914,6 +915,7 @@ func _spawn_crowd() -> void:
 		if bool(p["child"]):
 			spec["age"] = 9
 		specs.append(spec)
+		_person[p["id"]] = p
 	crowd.set("spawn_specs", specs)
 	add_child(crowd)
 	if crowd.has_method("flush_spawns"):
@@ -930,9 +932,9 @@ func _sync_crowd(dt: float, cam_pos: Vector3) -> void:
 	if crowd == null:
 		return
 	var npcs: Array = crowd.get("npcs")
-	for i in mini(npcs.size(), people.size()):
+	for i in npcs.size():
 		var e: Dictionary = npcs[i]
-		var p: Dictionary = people[i]
+		var p: Dictionary = _person[String(e["id"])]
 		e["exact_y"] = true
 		e["world_pos"] = p["pos"]
 		e["yaw"] = p["yaw"]
