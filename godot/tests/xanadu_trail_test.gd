@@ -195,6 +195,7 @@ func _long(region: RefCounted) -> void:
 	var short_ := 0      # ... were each deck 10 m shorter at each end
 	var high := 0.0      # how far up the boards stand
 	var dip := 0.0      # how deep one sags between two humps
+	var steep := 0.0      # how steep one is
 	var edge := 0.0      # and how far it would have to rise to clear all of the bed as it does the middle
 	var off := [0.0, 0.0]      # how far a point off the decks lies from its ground, with the benches and without
 	var hang := [0, 0]      # the metres of trail that lie more than one off it
@@ -228,6 +229,8 @@ func _long(region: RefCounted) -> void:
 				var tops: Array = range(a, k + 1).map(func(j: int) -> float: return P[j].y)
 				for j in tops.size():
 					dip = maxf(dip, minf(tops.slice(0, j + 1).max(), tops.slice(j).max()) - tops[j])
+					if j > 0:
+						steep = maxf(steep, absf(tops[j] - tops[j - 1]) / maxf(Vector2(P[a + j].x - P[a + j - 1].x, P[a + j].z - P[a + j - 1].z).length(), 0.01))
 					if bool(region.call("river_in_bed", P[a + j].x, P[a + j].z)):
 						edge = maxf(edge, TrailBench.CLEAR - up[a + j])
 				a = -1
@@ -272,7 +275,7 @@ func _long(region: RefCounted) -> void:
 	_long_beds(region, bench)
 	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 5 and loose == 0 and high < 12.0)
 	ok("  negative: 10 m shorter at each end, %d ends hang" % short_, short_ > 0)
-	ok("  level or in one arch: none sags more than %.2f m between two humps" % dip, dip < 0.3)
+	ok("  level or in one arch: none sags more than %.2f m between two humps, or is steeper than %.2f" % [dip, steep], dip < 0.3 and steep < TrailBench.CAP + 0.01)
 	ok("  negative: to clear all of the bed as they do its middle they would rise %.2f m more" % edge, edge > 0.5)
 	if ways == null:
 		return

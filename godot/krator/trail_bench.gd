@@ -177,10 +177,10 @@ static func profile(s: PackedFloat32Array, g: PackedFloat32Array, in_bed: Packed
 	var deep := func(i: int) -> float: return END * maxf(minf(s[i] - s[0], s[n - 1] - s[i]) - DOOR, 0.0)
 	for i in n:
 		h[i] = clampf(0.5 * (lo[i] + hi[i]), land[i] - deep.call(i), land[i] + deep.call(i))
-	for _again in 2:      # (its brows and dips rounded over a step)
-		var was := h.duplicate()
+	for _again in 2:      # (its brows and dips rounded over a step: each point goes half way to the straight line between its neighbours. By the metres
+		var was := h.duplicate()      # to them: where Qiblai's spur is joined on two points lie 0.7 m apart, and as so many points it made a step there)
 		for i in range(1, n - 1):
-			h[i] = 0.25 * was[i - 1] + 0.5 * was[i] + 0.25 * was[i + 1]
+			h[i] = 0.5 * (was[i] + lerpf(was[i - 1], was[i + 1], (s[i] - s[i - 1]) / maxf(s[i + 1] - s[i - 1], 0.01)))
 	for i in n:
 		h[i] = maxf(clampf(h[i], land[i] - deep.call(i), land[i] + deep.call(i)), clear[i])
 	return h

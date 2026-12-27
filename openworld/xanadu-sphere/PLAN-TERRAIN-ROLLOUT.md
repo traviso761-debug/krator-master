@@ -657,7 +657,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
 - `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, 26 checks; 28 with `--soils`): the trails lie on their ground from end to end
   but at their bridges, level across the tread, in the chunks too, no river's bed has moved, and a deck runs level or in one arch from bank to bank.
-  `godot/tests/trail_bench_test.gd` (18, a second) asks the same of a land made up for it.
+  `godot/tests/trail_bench_test.gd` (20, a second) asks the same of a land made up for it.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 18 checks; 11 with `--look=low`, 2 with `--old-light`): the day's light, and that the

@@ -101,6 +101,19 @@ func _initialize() -> void:
 		for x in range(250, 560):
 			step = maxf(step, absf(on.call(x + 1.0, z) - on.call(x, z)) - absf(land(x + 1.0, z) - land(x, z)))
 	ok("a ledge comes in and goes out without a step", step < 0.12, "%.2f m in a metre more than the land's own" % step)
+	# two lines joined on a slope, where they meet a step of 0.7 m between points 5 and 7 m apart (Qiblai's spur on the second trail)
+	var J := PackedVector2Array()
+	for k in 40:
+		J.append(Vector2(k * 5.0 if k < 20 else 95.7 + (k - 20) * 7.0, 0.0))
+	var slope := func(x: float, _z: float) -> float: return 0.1 * x
+	var j: PackedFloat32Array = TrailBench.build([J], slope)["profiles"][0]
+	var jolt := 0.0
+	for k in range(1, 40):
+		jolt = maxf(jolt, absf(j[k] - j[k - 1]) / (J[k].x - J[k - 1].x))
+	ok("where two lines are joined the trail climbs as it does before and after", jolt < 0.101, "%.3f at the steepest on a slope of 0.1" % jolt)
+	var count := func(k: int) -> float: return 0.1 * (0.25 * J[k - 1].x + 0.5 * J[k].x + 0.25 * J[k + 1].x)
+	jolt = (count.call(20) - count.call(19)) / (J[20].x - J[19].x)
+	ok("  negative: rounded by the count of its points, not by the metres between them, it has a step there", jolt > 0.3, "%.2f" % jolt)
 	# over a brow 80 m high in 10, where no trail goes
 	var brow := func(x: float, _z: float) -> float: return -8.0 * clampf(x - 450.0, 0.0, 10.0)
 	var B := TrailBench.build([P.slice(0, 181)], brow)
