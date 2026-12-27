@@ -1434,8 +1434,22 @@ The audit comes first, so every later step is measured. Each step keeps every to
   - Chorten `er:lm:545` stands against a shop row and all its standing spots are inside it (1 of 433 standing people, at 11:00).
   - The open-world shots and a headless town test together ran this machine out of memory: a kit `.glb` failed to load and
     `erewhon_test` failed 5 lake-town checks on massing. Alone it is 45 / 0. Look for `"mem" is null` before believing one.
-  - **Dropping the drawn city (13 km off) blocks a frame for about 82 s headless**, the sim's part 0.2 s. It was so before the
-    sim. Not timed in a windowed run; cause not found.
+- **The freeze when the drawn city is dropped is fixed (2026-12-25, `claude/serene-yalow-3b9624`).**
+  - Cause: two bodies, `TownColliders` (94,878 shapes, 88 s to free) and `TownFurnitureColliders` (50,019, 23 s). Godot's
+    physics server empties a freed body from the front, so the cost goes with the square of its shapes. 113 s in a window.
+  - Fix: the mount splits both into a body a 32 m cell (`_in_cells`); `xa_shape_body.gd` takes its shapes off from the end
+    before it is freed, wherever it is used; `krator/klet_go.gd` frees the city's 133,919 parts about 5 ms a frame, and the
+    mount builds no new city until the old one is gone.
+  - Measured: the longest frame 24-45 ms headless (88 s before), about 3-4 s in all; 63 ms in a window (RTX 5060) with the
+    city in view from 13.5 km, where a frame is up to 65 ms before the drop. 6,000 rays (4,227 hit) meet the same walls and
+    floors on one body and on the cells; the same leaks at exit as before. `xanadu_erehwon_sim_test` 26 / 0,
+    `xs_lake_towns_mount_test` 421 / 0.
+  - What a node carries is let go in pieces too: the `Buildings` node's lighting rig alone held a frame 54 ms, and 0.9 s with
+    the machine out of memory (0.8 GB free). On such a machine the test's frame limits, this one and the sim's, can fail.
+  - `claude/merge-1205` brings the city in by stages (`232441458a`) and still drops it whole: keep its staged add and this
+    drop. Its `_strip` makes the cells itself, so `_in_cells` is only for a build that is not staged; `_tell_floors` must run
+    after the last part is in.
+  - Not done: the lake towns, the south sites and the other mounts still `queue_free()` a town whole (no longer quadratic).
 
 ## 6. Keeping it from drifting again
 

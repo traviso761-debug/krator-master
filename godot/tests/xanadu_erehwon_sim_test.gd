@@ -59,10 +59,8 @@ func _initialize() -> void:
 	_day()
 	await _away()
 	var t0 := Time.get_ticks_msec()
-	M.call("update", near + Vector3(50000, 0, 0))
-	for _k in range(3):
-		await process_frame
-	print("the city's node let go in %d ms" % (Time.get_ticks_msec() - t0))
+	var g2: Array = await _drop()
+	print("the city's node let go in %d ms, %.0f ms the longest frame" % [Time.get_ticks_msec() - t0, g2[0]])
 	t0 = Time.get_ticks_msec()
 	if M.get("people") != null:
 		(M.get("people") as Node3D).free()
@@ -253,16 +251,50 @@ func _books(when: String) -> void:
 	ok("the city's books close %s" % when, bool(L["ok"]) and (M.get("sim").call("money_mirror_off") as Array).is_empty(), "%.5f" % float(L["max_err"]))
 
 
+## out of range until the city's last part is gone: [the longest frame in ms, the frames]
+func _drop() -> Array:
+	var worst := 0.0
+	var n := 0
+	while n < 20000:
+		var u := Time.get_ticks_usec()
+		M.call("update", near + Vector3(50000, 0, 0))
+		await process_frame
+		worst = maxf(worst, (Time.get_ticks_usec() - u) / 1000.0)
+		n += 1
+		if n > 2 and not is_instance_valid(M.get("_going")):
+			break
+	return [worst, n]
+
+
+## the shapes queued on the city's wall bodies, those of them on the physics server (less the bridges' and gates', which are
+## CollisionShape3D nodes on the same body), the most on one body
+func _solid() -> Array:
+	var queued := 0
+	var there := 0
+	var most := 0
+	for b: Node in (M.get("node") as Node).find_children("*", "StaticBody3D", true, false):
+		if b.has_method("queue_shape"):
+			var k := PhysicsServer3D.body_get_shape_count((b as StaticBody3D).get_rid())
+			queued += int(b.get("shape_count"))
+			there += k - b.find_children("*", "CollisionShape3D", false, false).size()
+			most = maxi(most, k)
+	return [queued, there, most]
+
+
 func _away() -> void:
 	var sim: Node = M.get("sim")
 	sim.set("budget_ms", 4.0)
 	var meals := int(sim.get("metrics")["meals"])
 	var t: float = float(sim.get("clock_min"))
 	var t0 := Time.get_ticks_msec()
-	M.call("update", near + Vector3(50000, 0, 0))
-	await process_frame
-	await process_frame
+	var city: Node = M.get("node")
+	var solid := _solid()
+	ok("the city's walls are solid, a cell to a body", int(solid[0]) > 50000 and solid[0] == solid[1] and int(solid[2]) < 5000,
+		"%d shapes queued, %d on the server, %d the most on one body" % solid)
+	var g: Array = await _drop()
 	print("  the city dropped in %d ms" % (Time.get_ticks_msec() - t0))
+	ok("dropping the city holds no frame long", float(g[0]) < 100.0 and not is_instance_valid(city) and not is_instance_valid(M.get("_going")),
+		"%.0f ms the longest of %d; %s" % [g[0], g[1], str((M.get("stats") as Dictionary)["let_go"])])
 	ok("out of range the city goes and its people sleep", M.get("node") == null and not (M.get("people") as Node3D).visible)
 	t += 2000.0
 	M.call("tick", 0.02, floorf(t / 1440.0), fposmod(t / 60.0, 24.0), near)
