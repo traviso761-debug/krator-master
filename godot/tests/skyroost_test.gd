@@ -617,6 +617,7 @@ func _town() -> void:
 	# the figures (the embodied crowd; needs godot/data/characters/pieces)
 	ok(tw.figures() == 40, "forty figures in the crowd (%d)" % tw.figures())
 	_sitting(tw)
+	_facing(tw)
 	# lights: on only where people are awake after dark
 	tw.warp(20.0)
 	tw.sync_lights(-0.3)
@@ -698,6 +699,51 @@ func _sitting(tw: SkTown) -> void:
 					nearest = minf(nearest, (tw.people[i]["pos"] as Vector3).distance_to(tw.people[j]["pos"]))
 		ok(seen.size() >= 15 and worst < 0.25, "at %.1f h the %d who sit do so on what is under them (the highest hips %.0f cm over it)" % [h, seen.size(), worst * 100.0])
 		ok(nearest > 0.8, "and none of them in another's place (the nearest two %.2f m apart)" % nearest)
+
+
+## Who eats or keeps company looks at somebody: at a meal at the one across, in the evening and in council at one who looks
+## back. The farmers look over their threshing floor. (Yaw 0 looks along +Z: turned as the ring's angle, half of them looked
+## at the trunk or over the rail.)
+func _facing(tw: SkTown) -> void:
+	for at: Array in [[6.6, "eat"], [18.5, "eat"], [19.2, "company"], [10.0, "council"]]:
+		tw.warp(at[0])
+		var here: Array = tw.people.filter(func(p: Dictionary) -> bool:
+			return not bool(p["farm"]) and (String(p["role"]) == "elder" if at[1] == "council" else String(p["act"]) == at[1]))
+		var alone := 0
+		var off := 0.0
+		for p: Dictionary in here:
+			var best := INF
+			for q: Dictionary in here:
+				if q != p and _off_of(p, q["pos"]) < best and (p["pos"] as Vector3).distance_to(q["pos"]) < 2.6 and _off_of(q, p["pos"]) < 50.0:
+					best = _off_of(p, q["pos"])
+			if best > 35.0:
+				alone += 1
+			else:
+				off = maxf(off, best)
+		ok(here.size() >= 4 and alone == 0, "at %.1f h each of the %d at %s looks at one who looks back (%d do not; at most %.0f degrees off)" % [at[0],
+				here.size(), at[1], alone, off])
+	tw.warp(18.5)
+	var floor_at := Vector3.ZERO
+	var farmers: Array = tw.people.filter(func(p: Dictionary) -> bool: return bool(p["farm"]))
+	for p: Dictionary in farmers:
+		floor_at += (p["pos"] as Vector3) / float(farmers.size())
+	var away := 0
+	for p: Dictionary in farmers:
+		away += int(_off_of(p, floor_at) > 60.0)
+	ok(away == 0, "the farmers at supper look over their threshing floor (%d do not)" % away)
+	# one who walks there and sits down is turned the same way
+	var one: Dictionary = tw.people[0]
+	var want: float = one["yaw"]
+	one["yaw"] = want + 2.0
+	for k in 90:
+		tw.call("_move", one, 1.0 / 30.0)
+	ok(absf(angle_difference(float(one["yaw"]), want)) < 0.02, "and one who comes to their seat turns so")
+
+
+## Degrees between where a person looks and a place.
+static func _off_of(p: Dictionary, to: Vector3) -> float:
+	var d := to - (p["pos"] as Vector3)
+	return rad_to_deg(absf(angle_difference(float(p["yaw"]), atan2(d.x, d.z))))
 
 
 ## Steps the town from `from_h` to `to_h` at its own clock in one-second steps. For each trade and act: the share of the

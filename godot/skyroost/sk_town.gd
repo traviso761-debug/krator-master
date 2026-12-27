@@ -60,7 +60,8 @@ var _last_hour := -1.0
 var clock_x := 1440.0 / KGP.DAY_REAL_MIN
 ## Leave early for meals and bed (the tests turn it off to show the day falls apart without it).
 var lead := true
-var _diners := 0               # the tree's people, who eat at the hearth and keep company on the council deck
+var _diners := 0               # the tree's people, who eat at the hearth
+var _grown := 0                # the grown ones of them, who keep company on the council deck
 var _tree_reach := 0.0         # how far the tree's walks reach from its trunk (the platforms on their limbs)
 var _farm_homes: Array = []    # {node, beds, used, at}: the stilt houses the farmers sleep in
 var _obstacles: Array = []     # [Vector2 centre, radius]: houses and the granary, which ground walks go round
@@ -455,6 +456,9 @@ func _make_people() -> void:
 		else:
 			p["seat_k"] = _diners
 			_diners += 1
+			if not bool(p["child"]):
+				p["chat_k"] = _grown
+				_grown += 1
 	for p: Dictionary in people:
 		p["slots"] = _schedule(p)
 
@@ -547,12 +551,14 @@ func _work_spots() -> Dictionary:
 		cs.append({"node": _nearest(at, _deck_rings[0]), "at": at, "face": a})
 	out["play"] = cs
 	var es: Array = []
+	# (the four of them in one ring, each looking at the one across; between the ramp's arrival and the lift, near their ways)
+	var d2: Dictionary = decks[2]
+	var mid2 := (float(d2["r_in"]) + float(d2["r_out"])) * 0.5 + 0.6
+	var ring := Vector3(base.x + cos(2.55) * mid2, float(d2["y"]), base.z + sin(2.55) * mid2)
 	for k in 4:
 		var a := TAU * float(k) / 4.0 + 0.4
-		var d: Dictionary = decks[2]
-		var mid := (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6
-		var at := Vector3(base.x + cos(a) * mid, float(d["y"]), base.z + sin(a) * mid)
-		es.append({"node": _nearest(at, _deck_rings[2]), "at": at, "face": a + PI * 0.5})
+		var at := ring + Vector3(cos(a), 0, sin(a)) * 1.0
+		es.append({"node": _nearest(at, _deck_rings[2]), "at": at, "face": _yaw_to(at, ring)})
 	out["council"] = es
 	return out
 
@@ -604,8 +610,13 @@ func _work_place(p: Dictionary, which: int) -> Dictionary:
 			"prop": (p["props"] as Array)[which]}
 
 
-## Breakfast and supper: the tree's people sit round the hearth deck's ring in two rows, the cooks by the fire; the
-## farmers on their threshing floor.
+## The yaw of one at `at` who looks at `to`.
+static func _yaw_to(at: Vector3, to: Vector3) -> float:
+	return atan2(to.x - at.x, to.z - at.z)
+
+
+## Breakfast and supper: the tree's people sit round the hearth deck's ring in two rows, each across from another and
+## looking at them; the farmers on their threshing floor.
 func _meal_seat(p: Dictionary) -> Dictionary:
 	if bool(p["farm"]):
 		var fs: Dictionary = p["floor_seat"]
@@ -615,15 +626,16 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 	var d1: Dictionary = (tree.get("decks") as Array)[1]
 	var mid1 := (float(d1["r_in"]) + float(d1["r_out"])) * 0.5 + 0.6
 	var ha := atan2(hearth.z - base0.z, hearth.x - base0.x)
-	var a := ha + 0.45 + (TAU - 0.9) * (float(k) + 0.5) / float(maxi(1, _diners))
+	var a := ha + 0.45 + (TAU - 0.9) * (float(k / 2) + 0.5) / float(maxi(1, (_diners + 1) / 2))
 	var rr := mid1 + (1.1 if k % 2 == 0 else -1.1)
 	var at := Vector3(base0.x + cos(a) * rr, hearth.y, base0.z + sin(a) * rr)
-	return {"at": at, "node": _nearest(at, _deck_rings[1]), "face": a + PI * 0.5, "clip": "sit_crosslegged"}
+	return {"at": at, "node": _nearest(at, _deck_rings[1]),
+			"face": _yaw_to(at, Vector3(base0.x + cos(a) * mid1, hearth.y, base0.z + sin(a) * mid1)), "clip": "sit_crosslegged"}
 
 
 ## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by
-## the hearth where they ate (their evening is an hour; a walk up a deck and back would take most of it); sitting and
-## talking.
+## the hearth where they ate (their evening is an hour; a walk up a deck and back would take most of it). On the decks they
+## talk two and two, face to face, both sitting or both standing.
 func _company_seat(p: Dictionary) -> Dictionary:
 	var k: int = p["i"]
 	var clip := "ual_sit_talk" if k % 2 == 0 else "ual_talk"
@@ -632,15 +644,17 @@ func _company_seat(p: Dictionary) -> Dictionary:
 		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": clip}
 	if bool(p["child"]):
 		var ms := _meal_seat(p)
-		ms["clip"] = clip
+		ms["clip"] = "ual_sit_talk" if int(p["seat_k"]) / 2 % 2 == 0 else "ual_talk"
 		return ms
-	var k2: int = p["seat_k"]
+	var k2: int = p["chat_k"]
+	clip = "ual_sit_talk" if k2 / 2 % 2 == 0 else "ual_talk"
 	var d: Dictionary = (tree.get("decks") as Array)[2]
 	var base: Vector3 = tree.get("base")
-	var a2 := TAU * float(k2) / float(maxi(1, _diners))
+	var a2 := TAU * (float(k2 / 2) + 0.5) / float(maxi(1, (_grown + 1) / 2))
 	var mid := (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6
-	var at2 := Vector3(base.x + cos(a2) * mid, float(d["y"]), base.z + sin(a2) * mid)
-	return {"at": at2, "node": _nearest(at2, _deck_rings[2]), "face": a2 + PI * 0.5, "clip": clip}
+	var between := Vector3(base.x + cos(a2) * mid, float(d["y"]), base.z + sin(a2) * mid)
+	var at2 := between + Vector3(-sin(a2), 0, cos(a2)) * (0.65 if k2 % 2 == 0 else -0.65)
+	return {"at": at2, "node": _nearest(at2, _deck_rings[2]), "face": _yaw_to(at2, between), "clip": clip}
 
 
 ## The day with its leaving hours set from the walks at this clock. A slot never begins before the one before it.
@@ -726,6 +740,7 @@ func warp(hour: float) -> void:
 		var pl := plan_for(p, hour)
 		p["pos"] = pl["at"]
 		p["yaw"] = pl["face"]
+		p["face"] = pl["face"]
 		p["path"] = []
 		p["path_ids"] = []
 		p["path_kinds"] = []
