@@ -188,7 +188,7 @@ mesh has the cloth on the legs (`tests/perf/CROWD-STRESS.md`, "The far mesh's co
 
 Cost, on a 4-core cloud machine, the old code run in turn with it: the near pose 191 us a figure where it took 246 (`_leg_caps`
 looks its joints and radii up once an outfit: two thirds of its time); past it, told every step, 20 to 31 us standing, 100
-walking and 149 running, where it took 16. A sitter's lap takes 20 to 30 there (it was 17 told at 2.5 cm). The crowd's step
+walking and 149 running, where it took 16. A sitter with a coat on the lap takes 24 there (11, told at 2.5 cm). The crowd's step
 for a hundred people, two in five of them walking:
 
 | ms a frame | before | now |
