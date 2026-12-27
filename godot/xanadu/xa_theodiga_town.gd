@@ -287,6 +287,8 @@ func _cull_ready(inst_parent: Node) -> void:
 ## FAR_M draws its designs by these. Its glass and lit panes are joined too, a mesh a chunk for each of the packs' own
 ## kinds of pane (_far_glass), so the windows are as they were, night and day. A mural keeps its own.
 ## The pieces es_town ends at 90 and 260 m are hidden with a chunk wholly past that, so the engine need not range each
+## (some 300 draws of 2,800 fewer facing the terraces, the same pictures, and no frame time that could be measured, 2026-12-26:
+## the frame waits on the GPU, not on its calls)
 ## The rooms' side of a cut surface (THE INDOOR LAYERS) stays in: it holds parts of the fronts, and leaving it out tore holes in
 ## them for no speed that could be measured (2026-12-25).
 ## --no-far-merge: every surface at any distance, as before; --no-far-glass: the panes and small pieces so (A/B)
