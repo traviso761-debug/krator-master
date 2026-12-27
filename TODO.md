@@ -439,6 +439,27 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Three pages carry the old village rooms**: Longsong, oidong-highrift, xanadu-oidong-highrift.
 - **Runtime loaders without mipmaps**: fauna, characters, building kits and town LODs were left out on purpose; check graphics memory before adding any.
 
+## Open after the crowd-figures rounds *(2026-12-27, `claude/wizardly-pascal-qv1kw9`; seen while fixing how towns' people sit, stand, walk and climb)*
+
+**Skyroost** (`godot/skyroost/sk_town.gd`; test `godot/tests/skyroost_test.gd`). The owner asked for these on the list, 2026-12-27:
+- **Walkers inside one another.** People who set off together for the same place walk the same line at the same pace: two pairs of
+  grown people were seen as one body each on the hearth deck. `_route` and `_move` give nobody a side or a place in the file.
+- **Lunch across from an empty place.** Whoever works too far away eats there (`LUNCH_WALK_H`), so the one across at the hearth may
+  look at nobody. Seat the ones who do come across from each other.
+- **No food at meals.** The diners have nothing before them or in their hands; food drawn is food held in the stores (`CARGO.md`).
+- **Children at play stand apart.** The six are a sixth of the first deck from each other, facing nobody (`_work_spots`, "play": the
+  facing is the place's angle on the ring, which is not a yaw). Put them in one or two groups that face each other.
+
+**Skywatch**, noted earlier in the same rounds and not fixed:
+- People slide a little when they cross the great stair; they snap round at path corners; those who stand sway without a step.
+- The front porter's hands do not close on the crate. The tower and minaret ramps are up to 40 cm off what is drawn.
+- Carts in the dock's eastern bays stand 11 to 12 cm in the paving, wait 3 to 5 minutes at the eastern fields when many come, and
+  caravans appear and vanish in view at the north port.
+- The rails run across the terrace bridges; the residence cots overlap the loft stair; the tavern's bridge passage is about 40 cm wide.
+
+**Not checked for want of files:** the footing on Battered Port's docks (`town_footing_test`, `landing_walk_test`: 14 checks) needs
+the git-ignored kit pack; run both where it is.
+
 ## Ride along with the next Godot refresh build
 
 **The Godot refresh build** (the owner, 2026-12-14: the HTML pages are retired, and the final all-builds rebuild of every
