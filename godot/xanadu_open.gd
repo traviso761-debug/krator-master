@@ -1048,6 +1048,22 @@ func _build_trails() -> void:
 			P.append(Vector3(s.x, float(p[2]), s.y))
 		n_pts += P.size()
 		var decked := _decks_of(P, near_river)
+		# half the width to one hand at each point, along the bisector where the way turns: cut square to each stretch, the boards of the
+		# bridge at Qiblai left a notch 0.8 m wide in its edge, where the city's spur meets the trail at 34 degrees
+		var hand := PackedVector3Array()
+		for k in range(P.size()):
+			var u := P[k] - P[maxi(k - 1, 0)]
+			var v := P[mini(k + 1, P.size() - 1)] - P[k]
+			var nu := Vector3(-u.z, 0.0, u.x).normalized()
+			var nv := Vector3(-v.z, 0.0, v.x).normalized()
+			var m := (nu + nv).normalized()
+			hand.append(m * TRAIL_HALF / maxf(maxf(m.dot(nu), m.dot(nv)), 0.5))
+		# and how high a deck's boards lie at each: at its two ends they come down to the path, or one stepped up half a metre onto them
+		var top := PackedFloat32Array()
+		for k in range(P.size()):
+			var here := k < decked.size() and decked[k] == 1
+			var last := k > 0 and decked[k - 1] == 1
+			top.append(P[k].y + TRAIL_LIFT if here == last else float(region.call("height_at", P[k].x, P[k].z)) + (TRAIL_LIFT if ways == null else 0.03))
 		var since_post := BRIDGE_POST
 		var was_span := false
 		for k in range(P.size() - 1):
@@ -1056,29 +1072,32 @@ func _build_trails() -> void:
 			var d := Vector3(b.x - a.x, 0.0, b.z - a.z)
 			if d.length() < 1e-3:
 				continue
-			var side := Vector3(-d.z, 0.0, d.x).normalized() * TRAIL_HALF
+			var ha := hand[k]
+			var hb := hand[k + 1]
 			var span := decked[k] == 1
 			var up := Vector3(0.0, TRAIL_LIFT, 0.0)
 			if span:
 				n_span += 1 if not was_span else 0
-				_quad_up(deck, a - side + up, a + side + up, b + side + up, b - side + up)
-				var dn := Vector3(0.0, -0.35, 0.0)
-				_quad_side(deck, a - side + dn, b - side + dn, b - side + up, a - side + up)
-				_quad_side(deck, b + side + dn, a + side + dn, a + side + up, b + side + up)
+				var at := Vector3(a.x, top[k], a.z)
+				var bt := Vector3(b.x, top[k + 1], b.z)
+				var dn := Vector3(0.0, -TRAIL_LIFT - 0.35, 0.0)
+				_quad_up(deck, at - ha, at + ha, bt + hb, bt - hb)
+				_quad_side(deck, at - ha + dn, bt - hb + dn, bt - hb, at - ha)
+				_quad_side(deck, bt + hb + dn, at + ha + dn, at + ha, bt + hb)
 				if ways != null:
 					ways.call("bridge", Vector2(a.x, a.z), Vector2(b.x, b.z))
-				since_post += d.length()
-				if since_post >= BRIDGE_POST or not was_span:
+				since_post = since_post + d.length() if was_span else BRIDGE_POST      # (none at its end, which lies on the bank)
+				if was_span and since_post >= BRIDGE_POST:
 					for sg: float in [-1.0, 1.0]:
-						var base := a + side * sg * 0.85
+						var base := a + ha * sg * 0.85
 						var g: float = region.call("height_at", base.x, base.z)
-						_post(deck, Vector3(base.x, g - 0.5, base.z), a.y + TRAIL_LIFT - 0.35)
+						_post(deck, Vector3(base.x, g - 0.5, base.z), at.y - 0.35)
 						n_post += 1
 					since_post = 0.0
 			elif ways == null:      # (worn into the ground itself: krator/land_ways.gd)
 				# on the drawn ground, which holds the bench within a metre (a 16 m cell on a 0.14 grade)
 				# each edge on the ground under it too: laid flat across, the 16 m triangles rose through its downhill edge
-				var q := [a - side, a + side, b + side, b - side]
+				var q := [a - ha, a + ha, b + hb, b - hb]
 				for c in range(4):
 					var qc: Vector3 = q[c]
 					q[c] = Vector3(qc.x, float(region.call("height_at", qc.x, qc.z)), qc.z) + up

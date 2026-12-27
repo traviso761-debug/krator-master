@@ -400,9 +400,10 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
   44 m to either side and winds in full from 80 m on). Beside a river it winds as elsewhere. (It was held straight wherever one ran within 44 m: three kilometres of the two trails for that reason alone.)
 - **A bridge is a crossing, and runs from bank to bank** (`xanadu_open.gd` `_decks_of`): a stretch of up to 120 m that hangs over its ground and comes near a river gets its
   deck whole: five on the two long trails, none more than 4 m up. Its boards run straight from the top of one bank to the top of the other, or in one low arch where the banks
-  are too low for it to clear the channel's floor, and out over the shallow edges to where the ground meets them. Asked of each few metres by itself, eight ends stood in
-  mid-air, and boards hung in pieces up to 189 m over the dam's gorge. The decks lie on the tread, wherever it winds. The river is the one the game has cut (`region_streams`),
-  which meanders off the index's line: the Ḍhom Ḍrāi by 69 m where the first trail crosses it.
+  are too low for it to clear the channel's floor, and out over the shallow edges to where the ground meets them, and there they come down to the path. They are cut on the
+  angle where the way turns. (They are drawn only: the walker goes through them, down to the river's bed.) Asked of each few metres by itself, eight ends stood in mid-air, and
+  boards hung in pieces up to 189 m over the dam's gorge. The decks lie on the tread, wherever it winds. The river is the one the game has cut (`region_streams`), which
+  meanders off the index's line: the Ḍhom Ḍrāi by 69 m where the first trail crosses it.
 - **The long trails lie on the land as the game leaves it** (2026-12-27). They were laid and benched on the baked land, and what cuts that land when the world loads (the lake
   villages' floors, the dam's gorge, the rivers' banks) had left them hanging: the first more than a metre for 3.9 km, up to 224 m, the second for 5.6 km, up to 198 m. The cuts
   are as deep as they are meant to be, and reach no further: a village's floor is whole within 30 m of its lots and gone 250 m from them; its box, 4 to 5 km across, is only its
@@ -414,9 +415,10 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
   - **The rim is shaped round the lines and round the old routes** (the index's `routes`). Lake Erehwon's rim has its valleys and raised spurs from the bake, and these keep off
     a trail: under a line the ground is the rim as it was before them, whatever else is done round it. The routes the bake used to lay the trails on still count, for every town
     and village was placed on what came of them. (Shaped round the lines alone, the land opened a valley 250 m deep beside Erehwon and moved under two thirds of her lots.) No
-    benches are cut on them any more, save the one the dock village's fish racks were laid on, over the gorge (`village_ledges`). Those routes come out differently from one
-    machine to the next, and with them the rim behind the villages: where one ran through a village no valley was cut down to it, and its floor went up to 224 m into the rim. A
-    line that keeps off the floors lies well either way.
+    benches are cut on them any more, save the one the dock village's fish racks were laid on, over the gorge (`village_ledges`). (Below the gorge one had cut into the Ālph's
+    bank. The game lays a river's bed by the lowest of its banks, so for some 800 m there it lies up to 0.4 m higher now.) Those routes come out differently from one machine to
+    the next, and with them the rim behind the villages: where one ran through a village no valley was cut down to it, and its floor went up to 224 m into the rim. A line that
+    keeps off the floors lies well either way.
   - **The game lays their ledges last** (`godot/krator/trail_bench.gd`; `--no-trail-bench`: none): each trail graded again on the ground as every cut has left it, level for 5 m to
     either hand and eased out over 8 more, only where the ground does not lie so already. It climbs no steeper than 1 in 7 but where the land itself does for 100 m (the ramp up to
     Qiblai's gate). No river's bed is moved and no lot's ground; a river is crossed from the top of one bank to the top of the other. No ledge is cut or filled over 12 m (none
@@ -655,7 +657,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 23 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
-- `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, 26 checks; 28 with `--soils`): the trails lie on their ground from end to end
+- `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, 30 checks; 32 with `--soils`): the trails lie on their ground from end to end
   but at their bridges, level across the tread, in the chunks too, no river's bed has moved, and a deck runs level or in one arch from bank to bank.
   `godot/tests/trail_bench_test.gd` (20, a second) asks the same of a land made up for it.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,

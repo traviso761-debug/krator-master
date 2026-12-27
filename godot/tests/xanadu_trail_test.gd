@@ -15,7 +15,8 @@ extends SceneTree
 ##     taken away, which the scene lays once every cut is made);
 ##   - the drawn chunks have those benches (negative: the ground without them), and no river's bed is moved (negative: the bench would fill it);
 ##   - a deck runs from bank to bank (negative: 10 m shorter at each end, its ends hang), level or in one arch (negative: over the bed's
-##     shallow edges it would have to rise at both ends to clear them as it does the middle).
+##     shallow edges it would have to rise at both ends to clear them as it does the middle), and its boards join where the way turns
+##     (negative: cut square, they leave a notch) and come down to the path at both ends (negative: a point further on they stand over it).
 ## Run it with --soils too: there the tread winds, and the benches and the decks lie on it.
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -196,6 +197,10 @@ func _long(region: RefCounted) -> void:
 	var high := 0.0      # how far up the boards stand
 	var dip := 0.0      # how deep one sags between two humps
 	var steep := 0.0      # how steep one is
+	var carried := 0      # the points of the trails that lie on one
+	var ends: Array[Vector2] = []      # those at its two ends, and those next to them
+	var next: Array[Vector2] = []
+	var notch := 0.0      # and how wide a gap its boards would have in their outer edge, cut square to each stretch
 	var edge := 0.0      # and how far it would have to rise to clear all of the bed as it does the middle
 	var off := [0.0, 0.0]      # how far a point off the decks lies from its ground, with the benches and without
 	var hang := [0, 0]      # the metres of trail that lie more than one off it
@@ -226,6 +231,14 @@ func _long(region: RefCounted) -> void:
 				decks += 1
 				loose += int(up[a] > end_) + int(up[k] > end_)
 				short_ += int(up[mini(a + 2, k)] > end_) + int(up[maxi(k - 2, a)] > end_)
+				carried += k - a + 1
+				for j: int in [a, k]:
+					ends.append(Vector2(P[j].x, P[j].z))
+				for j: int in [a + 1, k - 1]:
+					next.append(Vector2(P[j].x, P[j].z))
+				for j in range(a + 1, k):
+					var turn := Vector2(P[j].x - P[j - 1].x, P[j].z - P[j - 1].z).angle_to(Vector2(P[j + 1].x - P[j].x, P[j + 1].z - P[j].z))
+					notch = maxf(notch, 2.0 * half * sin(0.5 * absf(turn)))
 				var tops: Array = range(a, k + 1).map(func(j: int) -> float: return P[j].y)
 				for j in tops.size():
 					dip = maxf(dip, minf(tops.slice(0, j + 1).max(), tops.slice(j).max()) - tops[j])
@@ -277,12 +290,29 @@ func _long(region: RefCounted) -> void:
 	ok("  negative: 10 m shorter at each end, %d ends hang" % short_, short_ > 0)
 	ok("  level or in one arch: none sags more than %.2f m between two humps, or is steeper than %.2f" % [dip, steep], dip < 0.3 and steep < TrailBench.CAP + 0.01)
 	ok("  negative: to clear all of the bed as they do its middle they would rise %.2f m more" % edge, edge > 0.5)
-	if ways == null:
-		return
-	# the boards themselves: both their edges lie half a deck's width from the middle of the tread
+	# the boards themselves: each begins where the last one ends, two corners to a point of the trail
 	var A: Array = ((scene.find_child("TrailBridges", true, false) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
 	var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
 	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
+	var apart := {}
+	for i in V.size():
+		if N[i].y > 0.9:
+			apart[Vector3i((V[i] * 100.0).round())] = true
+	ok("  their boards join: %d corners at the %d points of the trails they carry" % [apart.size(), carried], apart.size() == 2 * carried)
+	ok("  negative: cut square to each stretch they would leave a notch %.2f m wide" % notch, notch > 0.1)
+	# they come down to the path at both ends (it is drawn TRAIL_LIFT over the ground where it is not worn into it)
+	var step := [0.0, 0.0]      # there, and at the points next to them
+	for which in 2:
+		for q: Vector2 in ends if which == 0 else next:
+			var y: float = ground.call(q) + (float(cs["TRAIL_LIFT"]) if ways == null else 0.0)
+			for i in V.size():
+				if N[i].y > 0.9 and Vector2(V[i].x, V[i].z).distance_to(q) < 1.2 * half:
+					step[which] = maxf(step[which], absf(V[i].y - y))
+	ok("  and come down to the path at both ends of a bridge, within %.2f m" % step[0], step[0] < 0.1)
+	ok("  negative: at the next point of the trail they stand up to %.2f m over the ground" % step[1], step[1] > 0.5)
+	if ways == null:
+		return
+	# and both their edges lie half a deck's width from the middle of the tread
 	var corners := 0
 	var side := [0.0, 0.0]      # as they lie, and were they laid a metre aside
 	for i in V.size():
@@ -346,7 +376,7 @@ func _long_beds(region: RefCounted, bench: Dictionary) -> void:
 					would = maxf(would, e.x * absf(e.y - bare))
 					n += int(e.x > 0.0)
 	ok("no river's bed has moved: %.3f m at %d places where a bench reaches one" % [moved, n], moved < 0.001 and n > 0)
-	ok("  negative: the benches would move them up to %.2f m" % would, would > 0.3)
+	ok("  negative: the benches would move them up to %.2f m" % would, would > 0.05)
 
 
 ## the rivers' lines as the world has cut them (they meander off the index's)
