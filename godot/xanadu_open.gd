@@ -898,6 +898,7 @@ func _setup_world() -> void:
 const TRAIL_HALF := 1.4                # metres: half the trail's tread (a footpath and a pack beast's width)
 const TRAIL_LIFT := 0.25               # over the ground (the sampler is bicubic, the drawn triangles linear: 16 m apart)
 const BRIDGE_GAP := 1.0                # the ground this far under the profile: a bridge's span (the bake cut the river under it)
+const BRIDGE_END := 0.3                # and its deck goes on, over the bed's shallow edges, to where the ground lies no further under it than this
 const BRIDGE_POST := 6.0               # metres between a bridge's posts
 const BRIDGE_LONG := 120.0             # metres: a longer run that hangs is no crossing, and the tread keeps to the ground. (None does since the trails are
                                        # graded on the land as the cuts leave it: _bench_trails)
@@ -936,15 +937,14 @@ func _bind_twins_ice_shader(mat: ShaderMaterial) -> void:
 func _decks_of(P: PackedVector3Array, near_river: Callable) -> PackedByteArray:
 	var out := PackedByteArray()
 	out.resize(maxi(0, P.size() - 1))
-	var under := PackedByteArray()      # (1 where the ground lies too deep under this point)
-	under.resize(P.size())
-	for k in P.size():
-		under[k] = 1 if float(region.call("height_at", P[k].x, P[k].z)) < P[k].y - BRIDGE_GAP else 0
+	var up := PackedFloat32Array()      # (how far over its ground each point lies)
+	for p in P:
+		up.append(p.y - float(region.call("height_at", p.x, p.z)))
 	var from := -1
 	var wet := false
 	var long := 0.0
 	for k in out.size() + 1:
-		if k < out.size() and (under[k] == 1 or under[k + 1] == 1):
+		if k < out.size() and maxf(up[k], up[k + 1]) > BRIDGE_GAP:
 			if from < 0:
 				from = k
 				wet = false
@@ -953,7 +953,11 @@ func _decks_of(P: PackedVector3Array, near_river: Callable) -> PackedByteArray:
 			long += Vector2(P[k + 1].x - P[k].x, P[k + 1].z - P[k].z).length()
 		elif from >= 0:
 			if wet and long <= BRIDGE_LONG:
-				for j in range(from, k):
+				var to := k
+				for _more in 4:
+					from -= int(from > 0 and up[from] > BRIDGE_END)
+					to += int(to < out.size() and up[to] > BRIDGE_END)
+				for j in range(from, to):
 					out[j] = 1
 			from = -1
 	return out

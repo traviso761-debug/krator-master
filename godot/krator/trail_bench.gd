@@ -11,7 +11,7 @@ extends RefCounted
 ##                 gate) the trail climbs with it, and at its two ends it lies on the ground: a road or a gate is there, and a town's lots
 ##                 keep their ground
 ##   a river       is crossed from bank to bank: the profile runs straight from the top of the one to the top of the other, CLEAR metres over the
-##                 bed at the least, and the scene lays a deck there (xanadu_open.gd _decks_of). No ledge is laid in the channel
+##                 channel's floor at the least, and the scene lays a deck there (xanadu_open.gd _decks_of). No ledge is laid in the channel
 ##   the ledge     HALF metres to either hand at the profile, eased into the ground over OUT more. Only where the ground lies off the profile or
 ##                 leans under the tread: elsewhere the land keeps its shape, and the trough the trail is worn into (krator/land_shape.gd).
 ##                 And none deeper than MOST: there the line itself is wrong (a cut laid across it since), the trail hangs, and the test says so.
@@ -32,7 +32,8 @@ const AT := 2.0
 const MOST := 12.0              # metres a ledge may cut or fill: more would dam a gorge
 const EASE := 3                 # points of the trail (5 m apart) over which a ledge comes in and goes out
 const JOIN := 6                 # and as many between two ledges are one
-const CLEAR := 1.4              # a deck's middle over a river's bed
+const CLEAR := 1.4              # a deck's middle over a river's bed,
+const FLOOR := 0.5              # which is what lies within this of its deepest there: were its shallow edges cleared too, a deck would rise at both its ends
 const GAP := 1.0                # metres the ground lies under the profile where a deck carries the trail (xanadu_open.gd BRIDGE_GAP)
 const BANK := 45.0              # how far from the bed the top of a bank is looked for, along the trail
 
@@ -139,13 +140,16 @@ static func profile(s: PackedFloat32Array, g: PackedFloat32Array, in_bed: Packed
 	while k < n:
 		if over[k] == 1:
 			var a := maxi(k - 1, 0)
+			var deepest := INF
 			while k < n and over[k] == 1:
 				if in_bed[k] == 1:
-					clear[k] = g[k] + CLEAR
+					deepest = minf(deepest, g[k])
 				k += 1
 			var b := mini(k, n - 1)
 			for j in range(a + 1, b):
 				lo[j] = lerpf(g[a], g[b], (s[j] - s[a]) / maxf(s[b] - s[a], 0.1))
+				if in_bed[j] == 1 and g[j] < deepest + FLOOR:
+					clear[j] = deepest + CLEAR
 		k += 1
 	var land := lo.duplicate()      # (the ground, a river's channel bridged)
 	var hi := lo.duplicate()

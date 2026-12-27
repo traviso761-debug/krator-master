@@ -79,6 +79,8 @@ func _initialize() -> void:
 		bank = maxf(bank, absf(h[int(x / 5.0)]))
 	ok("a river is crossed from bank to bank, its bed as it was", moved == 0.0 and absf(h[200]) < 0.3 and bank < 0.3, "the bed moved %.2f m; the deck %.1f m over it, its banks' tops %.2f m off" % [moved, h[200] - land(1000.0, 0.0), bank])
 	ok("over a brook with no banks the trail rises to clear it", h[240] - land(1200.0, 0.0) >= TrailBench.CLEAR - 0.001 and h[240] - land(1200.0, 0.0) > TrailBench.GAP, "%.2f m over its bed" % (h[240] - land(1200.0, 0.0)))
+	ok("  in one low arch: it stands no higher at the brook's edges than in its middle", maxf(h[239], h[241]) < h[240] + 0.001, "%.2f and %.2f m over it" % [h[239] - h[240], h[241] - h[240]])
+	ok("  negative: cleared as well as the middle, the edges would lift it", land(1195.0, 0.0) + TrailBench.CLEAR > h[240] + 0.3, "%.2f m" % (land(1195.0, 0.0) + TrailBench.CLEAR - h[240]))
 	var left := 0.0
 	var hill := 0.0
 	for x in range(5, 280):
