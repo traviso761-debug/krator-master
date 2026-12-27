@@ -391,6 +391,11 @@ static func records(by_clip: Dictionary, data: Dictionary, body: String, holds: 
 		var form := KCharStand.NAME + clip
 		if data.has(form) and not clip in SIDE_ON:
 			by_clip[form] = (by_clip.get(form, {}) as Dictionary).merged({"own": 1.0})
+	for made: String in KCharLaden.MADE:                # (and who goes with a load in his arms has the back and the head of one who stands with it)
+		var stands: String = KCharLaden.MADE[made].get("stands", "")
+		if by_clip.has(stands):
+			by_clip[made] = by_clip[stands]
+			by_clip[KCharStand.NAME + made] = by_clip[stands]
 	for clip: String in ON_HIS_SIDE:
 		if data.has(clip) and not by_clip.has(clip):
 			by_clip[clip] = {"lean": -float(holds.get("lean", 0.0)), "pelvis": -float(holds.get("pelvis", 0.0)), "own": 1.0}

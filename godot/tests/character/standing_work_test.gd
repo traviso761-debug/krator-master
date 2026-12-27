@@ -13,7 +13,7 @@ const ON := 1.5                            # and how far off the floor, or in it
 const AS_IT_GOES := 9.0                    # cm: how far his hands may be from where the walk has them on average, against his chest
 const ALIVE := 0.4                         # cm: and so far his head goes at the least, as he breathes
 # a walk, and what it is: the load, the wheel or the tool he has as he stands
-const WORKS := {"ual_carry": "with a load in the arms", "ual_push": "at a wheel", "push": "at something heavy", "walk_carry": "with a crate", "walk_laden": "with a crate",
+const WORKS := {"ual_carry": "with a load in the arms", "walk_armful": "with goods on the hands", "ual_push": "at a wheel", "push": "at something heavy", "walk_carry": "with a crate", "walk_laden": "with a crate",
 	"walk_sack": "with a sack", "walk_bucket": "with buckets", "walk_shoulder_basket": "with a basket on the shoulder", "walk_head_basket": "with a basket on the head",
 	"walk_tumpline": "under a tumpline", "double_dark_ramp_procession": "under a litter", "pull_handcart": "between shafts", "walk_lead": "with a beast", "walk_lead_camel": "with a camel",
 	"lead_llama_string": "with llamas", "walk_herd_goad": "with a goad", "walk_drop_spin": "spinning", "monk_kora_walk_wheel": "with a prayer wheel", "spear_walk": "with a spear",

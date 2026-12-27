@@ -224,8 +224,8 @@ func _giant() -> KCharFigure:
 const CLIPS := [["walk", HEEL_UP, true], ["walk_sack", HEEL_UP, true], ["walk_carry", HEEL_UP, true], ["walk_formal", 3.5, true], ["crouch_walk", 5.5, true],
 	["spear_walk", 7.0, true], ["walk_shoot_high", HEEL_UP, true], ["walk_limp", HEEL_UP, false], ["walk_injured", 5.0, false], ["walk_bucket", 8.0, false],
 	["bow_walk", HEEL_UP, false], ["push", 4.5, false], ["ual_carry", HEEL_UP, false], ["ual_push", 5.5, false], ["walk_back", HEEL_UP, false]]
-# and the one made of two of these, which never came (krator/character/kchar_laden.gd)
-const MADE := [["walk_laden", HEEL_UP, true]]
+# and those made of two of these, which never came (krator/character/kchar_laden.gd)
+const MADE := [["walk_laden", HEEL_UP, true], ["walk_armful", HEEL_UP, true]]
 
 
 # `fig` in `clip` through some steps of it, the ground going by as the feet that are on it do (back under a walk, forward under a step back)

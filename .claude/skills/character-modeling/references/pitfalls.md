@@ -776,6 +776,11 @@ section with the same number; section 13 is new. Entries already in this file ar
   toward the hold first (`KCharFigure._hands_lean()`): 5 mm.
 - **Cargo placed by a hand-set `cargo_pos`** → read a vehicle's bed from its mesh: the level-face area per 3 cm height bin, below
   the cover top (`sw_sim_layer.gd` `_cargo_seat()`).
+- **A load on somebody of a crowd** (a porter's crate, `kchar_load.gd`) → hang it on the node the town moves, not on a hand's bone: the
+  bone brings its scale and its roll, and past 36 m he has no skeleton of his own (`far_share_dist`). Put it by the joints of the
+  skeleton he is drawn on, each time that one is stepped (0.003 ms); the clip has the arms where a load is held (`walk_armful`), and the
+  load goes to the hands, not they to it. Change load and clip in the same look, and test the three moments when they came apart: he
+  takes it up as he turns round, his pool slot goes to somebody else, and he joins the far people's skeleton. (2026-12-27)
 
 ### 10. Godot twin
 

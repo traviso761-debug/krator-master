@@ -137,7 +137,8 @@ func _sets_off(who: String, g: String) -> void:
 			["from mending something on the knees", "ual_repair", "walk", 1.2, DT, 1, 12.0], ["from prayers", "kneel_pray", "walk", 1.2, DT, 1, 12.0],
 			["from the harvest", "harvest", "walk", 1.2, DT, 1, 12.0], ["from work with a load", "ual_carry", "walk", 1.2, DT, 1, 12.0], ["from an anvil", "hammer_anvil", "walk", 1.2, DT, 1, 12.0], ["from a talk", "ual_talk", "walk", 1.2, DT, 1, 12.0],
 			["from a broom", "sweep", "walk", 1.2, DT, 1, 12.0], ["from a seat", "ual_sit", "walk", 1.2, DT, 1, 12.0], ["with a load", "idle", "walk_carry", 1.1, DT, 1, 12.0],
-			["with a sack", "idle", "walk_sack", 1.1, DT, 1, 12.0], ["briskly", "idle", "walk", 1.6, DT, 1, 12.0], ["slowly", "idle", "walk", 0.8, DT, 1, 12.0],
+			["with a sack", "idle", "walk_sack", 1.1, DT, 1, 12.0], ["with goods on the hands", "idle", "walk_armful", 1.35, DT, 1, 12.0],
+			["briskly", "idle", "walk", 1.6, DT, 1, 12.0], ["slowly", "idle", "walk", 0.8, DT, 1, 12.0],
 			["near by", "idle", "walk", 1.2, DT, 1, 4.0], ["at thirty frames a second", "idle", "walk", 1.2, 2.0 * DT, 1, 12.0], ["moved ten times a second", "idle", "walk", 1.2, DT, 6, 12.0]]:
 		var got := {}
 		for stays: float in [1.3, 2.1]:        # (whatever his work has him do as he leaves it)
@@ -157,7 +158,8 @@ func _sets_off(who: String, g: String) -> void:
 func _comes_to_stand(who: String, g: String) -> void:
 	for r: Array in [["to stand about", "idle", "walk", 1.2, DT], ["to mend something on the knees", "ual_repair", "walk", 1.2, DT], ["to pray", "kneel_pray", "walk", 1.2, DT],
 			["to harvest", "harvest", "walk", 1.2, DT], ["to work with a load", "ual_carry", "walk", 1.2, DT], ["to an anvil", "hammer_anvil", "walk", 1.2, DT], ["to a talk", "ual_talk", "walk", 1.2, DT],
-			["to stand with a load", "idle", "walk_carry", 1.1, DT], ["to stand from a brisk walk", "idle", "walk", 1.6, DT], ["to stand from a slow one", "idle", "walk", 0.8, DT],
+			["to stand with a load", "idle", "walk_carry", 1.1, DT], ["to stand with goods on the hands", "idle", "walk_armful", 1.35, DT],
+			["to stand from a brisk walk", "idle", "walk", 1.6, DT], ["to stand from a slow one", "idle", "walk", 0.8, DT],
 			["to stand at thirty frames a second", "idle", "walk", 1.2, 2.0 * DT], ["to stand facing the way they came", "idle", "walk", 1.1, DT, PI],
 			["to stand facing to the side", "idle", "walk", 1.1, DT, -1.3], ["to dig facing the way they came", "dig", "walk", 1.1, DT, PI], ["to pray facing the way they came", "kneel_pray", "walk", 1.1, DT, PI],
 			["to harvest facing the way they came", "harvest", "walk", 1.1, DT, PI], ["to harvest facing to the side", "harvest", "walk", 1.1, DT, -1.3]]:

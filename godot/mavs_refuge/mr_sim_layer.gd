@@ -993,6 +993,7 @@ func _setup_external_crowd(immediate: bool) -> void:
 	crowd.far_share_dist = 36.0
 	crowd.near_ik_max = 4
 	crowd.cull_dist = 82.0
+	crowd.loads_from = item_catalog
 	if "spawn_batch_per_frame" in crowd:
 		crowd.set("spawn_batch_per_frame", 1)
 
@@ -1975,7 +1976,6 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			var work_sub_b: bool = fposmod(clock_min * 0.19 + float(ci_num) * 0.27, 1.0) > 0.56
 			var w_tgt: Vector3 = (c.get("work_pos_b", c["work_pos"]) if work_sub_b else c["work_pos"]) as Vector3
 			var tgt: Vector3 = (c["social_pos"] if want_soc else w_tgt) as Vector3
-			c["hauling"] = (not want_soc) and work_sub_b
 			if not want_soc and _seat_claims.has(cid_s):
 				if str(_seat_claims[cid_s]) != "" and seats_reg != null:
 					seats_reg.call("release", cid_s)
@@ -2279,12 +2279,16 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			var is_seated: bool = (not is_p) and seat_clip != ""
 			var wpos_s: Vector3 = src["pos"] as Vector3
 			var is_mv: bool = is_p or bool(src.get("moving", false))
-			var is_haul: bool = is_p or bool(src.get("hauling", false))
 			e["exact_y"] = true
 			e["world_pos"] = wpos_s
 			e["yaw"] = float(src["yaw"])
 			e["moving"] = is_mv
-			e["move_clip"] = ("walk_carry" if (si2 % 2 == 0) else "walk_sack") if is_haul else "walk"
+			e["move_clip"] = "walk"
+			# what the sim says he has in transit is drawn on him, by its kilograms; a porter on his way back has nothing (KratorSimCrowd.loads_from)
+			var carried: float = float(src.get("carry_kg", 0.0)) if is_p else 0.0
+			e["load"] = _vis_good(str(src["good"])) if carried > 0.01 else ""
+			e["load_kg"] = carried
+			e["load_culture"] = "geomancers" if str(src.get("good", "")) == "lamp_oil" else "beast_riders"
 			if is_seated:
 				e["idle_clip"] = seat_clip
 				if wpos_s.distance_to(viewer_pos) < 26.0:
@@ -2301,12 +2305,12 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 
 static func _work_clip_and_prop(trade_key: String, act_s: String, seed_i: int, is_porter: bool) -> Dictionary:
 	if is_porter:
-		return {"clip": "ual_carry", "prop": {}}
+		return {"clip": "idle", "prop": {}}
 	if act_s == "SOCIALIZE":
 		var soc_clips: Array[String] = ["ual_talk", "talk_open", "agree", "laugh_stand", "nod", "ual_arms_folded"]
 		return {"clip": soc_clips[posmod(seed_i, soc_clips.size())], "prop": {}}
 	if act_s in ["CLAIM", "SETUP", "STRIKE"]:
-		var camp_clips: Array[String] = ["ual_repair", "pick_up", "craft_bench", "ual_carry"]
+		var camp_clips: Array[String] = ["ual_repair", "pick_up", "craft_bench", "collect"]
 		return {"clip": camp_clips[posmod(seed_i, camp_clips.size())], "prop": {"R": "hammer"} if act_s == "SETUP" else {}}
 	match trade_key:
 		"farm":
@@ -2319,14 +2323,14 @@ static func _work_clip_and_prop(trade_key: String, act_s: String, seed_i: int, i
 			var s_clip: String = s_clips[posmod(seed_i, s_clips.size())]
 			return {"clip": s_clip, "prop": {} if s_clip == "forge_pump_bellows" else {"R": "hammer"}}
 		"fish":
-			var fi_clips: Array[String] = ["collect", "pick_up", "ual_carry", "ual_repair"]
+			var fi_clips: Array[String] = ["collect", "pick_up", "ual_repair"]
 			return {"clip": fi_clips[posmod(seed_i, fi_clips.size())], "prop": {}}
 		"oil":
 			var o_clips: Array[String] = ["ual_repair", "craft_bench", "ual_push"]
 			var o_clip: String = o_clips[posmod(seed_i, o_clips.size())]
 			return {"clip": o_clip, "prop": {"R": "hammer"} if o_clip != "ual_push" else {}}
 		"herd":
-			var h_clips: Array[String] = ["ual_water", "sweep", "pick_up", "ual_carry"]
+			var h_clips: Array[String] = ["ual_water", "sweep", "pick_up", "collect"]
 			var h_clip: String = h_clips[posmod(seed_i, h_clips.size())]
 			return {"clip": h_clip, "prop": {"R": "bucket"} if h_clip == "ual_water" else {}}
 		"market":

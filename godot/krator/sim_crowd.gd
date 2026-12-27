@@ -73,6 +73,10 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
+## external pool, opt-in per town: its item catalogue. Then the goods that somebody carries are drawn on him, in his arms or on his shoulder, and he goes
+## and stands with them (krator/character/kchar_load.gd): an entry's "load" is the good ("" for nothing), "load_kg" how much of it he has, and
+## "load_culture" whose marks it bears
+var loads_from: KratorItemCatalog = null
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
@@ -226,6 +230,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			if far_mesh_dist > 0.0 and bool(e.get("far_on", false)):
 				_far_swap(e, fig, 0.0, true)
 				e["far_d"] = 0.0
+			if loads_from != null:              # (he lets go of what he carries)
+				KCharLoad.sync(e, loads_from)
 			put_round(e)
 			continue
 
@@ -248,10 +254,15 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			var tf_yaw: float = float(e.get("talk_face_yaw", e["yaw"]))
 			e["yaw"] = lerp_angle(float(e["yaw"]), tf_yaw, clampf(clamped_dt * 6.5, 0.0, 1.0))
 
+		if loads_from != null:
+			KCharLoad.sync(e, loads_from)
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
+		var carried: KCharLoad = e.get("carries")
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]), pos_ref)
+		if carried != null:                      # (he has his hands full, and if he talks he does it without them)
+			want_clip = gait_of(e, carried.clip, pos_ref)
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
 				change_clip(e, want_clip, true)
@@ -296,6 +307,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 				e["still"] = 0.0
 			elif bool(e["moving"]):
 				e["still"] = float(e.get("still", RESTS)) + float(e["pose_acc"]) + clamped_dt
+			if carried != null:
+				carried.put(e, on_pose["sk"])
 			e["pose_acc"] = 0.0
 			e["far_d"] = cam_dist
 			continue
@@ -321,6 +334,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		move_person(e, pos_ref)
 		if fig is KCharFigure or fig.has_method("set_shadow_casting"):
 			fig.set_shadow_casting(cam_dist <= 28.0)
+		if carried != null:
+			carried.shade(cam_dist <= 28.0)
 		if moved_far:
 			actor.force_update_transform()
 			var hb_n := actor.get_node_or_null("TalkHitbox") as Node3D
@@ -342,6 +357,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			else:
 				fig.cloth = false
 				fig.step_crowd_lod(init_dt, true)
+			if carried != null:
+				carried.put(e)
 			e["pose_acc"] = 0.0
 			if bool(e.get("far_on", false)):
 				_far_phase(e)
@@ -682,6 +699,8 @@ static func step_person(e: Dictionary, dt: float, whole: bool, near_ik := true) 
 		fig.step_crowd_lod(dt, near_ik)
 	if rate >= 0.0:
 		fig.player.speed_scale = 1.0
+	if e.has("carries"):
+		(e["carries"] as KCharLoad).put(e)
 
 
 # how fast a clip that covers `own` metres a second is to play for as long as `secs` seconds, so that it takes somebody over the `way` he has
@@ -1356,6 +1375,7 @@ const KCharStand = preload("res://krator/character/kchar_stand.gd")
 const KCharPosture = preload("res://krator/character/kchar_posture.gd")
 const KCharStride = preload("res://krator/character/kchar_stride.gd")
 const KCharTurn = preload("res://krator/character/kchar_turn.gd")
+const KCharLoad = preload("res://krator/character/kchar_load.gd")
 const GOES_AT := 1.4                        # metres a second: how fast somebody is taken to go until he has been seen to
 const BRISK := 1.5                          # past this it is the clock that is hurried on,
 const RACES := 8.0                          # and no clip plays faster than so many times its pace

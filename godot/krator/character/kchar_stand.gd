@@ -75,8 +75,8 @@ static func add(lib: AnimationLibrary, sk: Skeleton3D, data: Dictionary) -> void
 		if a != null:
 			lib.add_animation(NAME + clip, a)
 			_forms[clip] = NAME + clip
-	for made: String in KCharLaden.MADE:
-		_forms[made] = NAME + str(KCharLaden.MADE[made]["load"])
+	for made: String in KCharLaden.MADE:           # (who walks with a load in his arms has a form of his own: KCharLaden makes the two together)
+		_forms[made] = NAME + (made if KCharLaden.MADE[made].has("stands") else str(KCharLaden.MADE[made]["load"]))
 
 
 ## what is on record for a clip (clips.json's, posture.json's), by clip: a standing form has what its walk has

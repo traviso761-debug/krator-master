@@ -233,7 +233,7 @@ func _tracks(body: String) -> void:
 
 # those who haul, lead, drive and carry: their clips were made from the walk
 func _looks_ahead(body: String) -> void:
-	var clips := ["ual_carry", "stand_ual_carry", "ual_drive"]
+	var clips := ["ual_carry", "stand_ual_carry", "walk_armful", "stand_walk_armful", "ual_drive"]
 	for key: String in whole.clip_data:
 		if str((whole.clip_data[key].get("derive", {}) as Dictionary).get("from", "")) in ["walk", "run"] and whole.player.has_animation(key):
 			clips.append(key)

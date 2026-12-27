@@ -211,6 +211,7 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 		scene.free()
 	KCharLaden.add(lib, skeleton)
 	KCharStand.add(lib, skeleton, data)
+	KCharLaden.add(lib, skeleton)              # (again: the walk of who has his load as he has it where he stands)
 	KCharPosture.add_tracks(lib, skeleton)
 	_anim_lib_cache[anim_key] = lib
 	return lib

@@ -577,8 +577,9 @@ func _ground(x: float, z: float) -> float:
 
 ## the clip he is in as he goes round, where the town would have him in `wants`: he walks until he is there and faces as he is to
 func clip(wants: String) -> String:
-	if _goes:
+	if _goes or wants in KCharStride.GAITS:      # (who has just taken a load up, or put it down, goes round so)
 		_walk = wants
+	if _goes:
 		return wants
 	var stands := KCharStand.of(wants, _fig.player)
 	if stands != _wants:

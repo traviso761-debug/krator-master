@@ -21,7 +21,7 @@ const SLOWEST := 0.4            # a clip slower than this looks stopped, not slo
 const FASTEST := 1.6            # five steps a second, a sprinter's most: past 9 m/s a man's feet slide again, for want of a longer stride
 const SHUFFLE := 2.0            # but walk_carry, whose steps are so slow: two a second even so
 # the clips somebody on the move goes from the one into the other of, in the middle of a stride
-const GAITS := ["walk", "run", "walk_carry", "walk_laden", "walk_sack", "pull_handcart"]
+const GAITS := ["walk", "run", "walk_carry", "walk_laden", "walk_sack", "walk_armful", "pull_handcart"]
 const SAMPLES := 48             # of each stride
 const BEARS := 0.02             # a foot this near the lowest it gets, metres, is on the floor
 const SIDES := ["Left", "Right"]

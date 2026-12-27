@@ -91,6 +91,13 @@ overflow; the Skywatch beds); pictures: `godot/tests/cargo_amount_shots.gd`.
     (`_load_caravan`); each wagon draws its own strips.
   - The moot slabs' offers (`count: 2`). Tests: `godot/tests/skywatch_storage_test.gd`; pictures:
     `godot/tests/skywatch_storage_shots.gd`.
+- **Girder and Mav's Refuge** (`godot/girder/gi_sim_layer.gd`, `godot/mavs_refuge/mr_sim_layer.gd`; 2026-12-27): what a porter
+  has in transit (`carry_kg` of `good`) is drawn on him, and one who has nothing goes with his arms at his sides. A town opts in with
+  `crowd.loads_from = item_catalog` (`KratorSimCrowd`, `krator/character/kchar_load.gd`), and says of each of its people, frame by
+  frame, `load`, `load_kg` and `load_culture`. The bed is what two arms take, 0.7 by 0.5 m and one layer: what does not go into that
+  is an overflow, as on a cart. A sack hangs over the shoulder, a crate longer than 0.9 m lies on it, everything else is in both
+  arms. Their 4 kg are one whole unit, though it would hold 16 to 50 kg. Tests: `godot/tests/porter_loads_test.gd`,
+  `godot/tests/character/carried_load_test.gd`.
 - **Not drawn by amount yet**: the pages that place a fixed trade prop as set dressing (Gihon, Lightwall, Qiblai,
   Strongbow, the Xanadu march post, Erewhon's interiors, Deep Ward) hold no stock and need none. `party_yard.gd`'s
   `copies` and `sim_crowd.gd`'s deposit piles (capped at 6) count whole props but not kilograms. `caravan_spawner.gd`'s
