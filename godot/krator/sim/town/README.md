@@ -24,6 +24,7 @@ no `class_name`.
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
 | `ktown_facing.gd` | which way the people who stand about look: the nearest thing of the place (the host's `FACING` table, what is laid there), the rows of a field, or whom they are with; the drawn body comes round to it | Skywatch's `look_target`, no JS |
 | `ktown_places.gd` | a spot of one's own at a place, so that no two people stand on one: claim the first free one from a number on, leave it, is there room; and the spots of people who stand in rounds and talk (Erewhon's `SPOTS`) | Esper's slot claim, no JS |
+| `ktown_footing.gd` | what is underfoot, from what the town was built of (its ground's triangles, streets, masonry, kit pieces): the floor somebody stands on, whether a point is a good place to stand, the nearest that is, a walker's feet from frame to frame | none |
 
 ## Skywatch (`godot/skywatch/sw_sim_layer.gd`)
 
@@ -44,6 +45,32 @@ The first host of the four people rules: `needs` (KTownNeeds, meals configured t
 station on the next train), `meetings` (KTownMeetings: everyone but the children to the loj hall, on its benches by
 KSeats), `crisis` (KTownCrisis: `start_crisis(kind, days)`, `start_blight(days)`). Test:
 `tests/loj_twenny_sim_audit_test.gd`, `tests/sim/ktown_people_test.gd`.
+
+## Battered Port and Erewhon: what people stand on (`ktown_footing.gd`)
+
+A sim walks its people on the plan, and the height of the ground is not where their feet go: decks, plinths and streets
+lie over it, and past a shore it is the bed. A town takes this in three steps:
+
+- It is built with `laid_down = []` (`esper/es_town.gd` keeps its streets there; a town that lays more to walk on adds it
+  with `_keep` or `_keep_model`, as `battered_port/bp_town.gd` does), and so is its ground, which keeps its streams there.
+- Its sim makes `KTownFooting.new(town, ground)` once the town stands, and each frame writes
+  `footing.feet(e, pos, yaw, moving, near)` as the y of a body's `world_pos`, with `exact_y` true. `near` is the height the
+  sim has for somebody on a stair or in a cave, else NAN.
+- Its standing places are tried with `footing.stands`, and moved with `footing.stand` where they fall in water or a wall.
+  So are its doors: people set out from them, and are seen there as the town opens.
+
+Test: `godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port` (or erewhon).
+
+The player is a body and stands on colliders. A house has one box; a landing (a quay, a dock, a stage, a ghat) is walked on, so
+it has its own drawn solids, by `krator/kit_solids.gd` (`KKitSolids`): the town calls `collide(body, at, proto)` for the lot in
+`build_colliders` or `_lot_colliders`. A deck the kit draws no way up on to is given a flight of steps before the town is built
+(`add_flight`, in `_strip_kit_folk`): it goes into the piece's own mesh, so it is drawn, the people walk on it, and it is solid.
+Two ways past the colliders are the scene's own to close. Who comes down out of flight is put at the height of the ground, which
+lies under a deck: the scene's `_place_walker` calls `KKitSolids.set_down`. And a player in a party (`esper.gd` `_make_party`) is
+moved by the party, at its `ground_y`: the scene gives it the sim's `foot_y`, the floor its heroes and its fights have.
+
+Test: `godot --headless --path godot --script res://tests/landing_walk_test.gd -- battered_port` (or erewhon). A landing laid
+since is asked for there: give it its way from the shore in `WAYS`.
 
 ## For Xanadu, and the rest of the JS sim
 

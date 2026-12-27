@@ -48,16 +48,21 @@ func setup(p_host: Node3D, p_sim: Node3D, p_talk: CanvasLayer) -> void:
 			continue
 		var m := Member.new()
 		add_child(m)
-		m.setup(specs[pid], Callable(host, "height_at"))
+		m.setup(specs[pid], ground_y)
 		var at := post(hero)
 		var p2: Vector2 = at["pos"]
-		m.place(Vector3(p2.x, float(host.call("height_at", p2.x, p2.y)), p2.y), float(at["yaw"]))
+		m.place(Vector3(p2.x, ground_y(p2.x, p2.y), p2.y), float(at["yaw"]))
 		members[hero] = m
 		var e := {"id": "hero.%s" % hero, "actor": m, "fig": m.get("fig"), "talk_name": str(m.get("who")), "talk_role": str((HEROES[hero] as Dictionary)["role"]),
 			"priority": true, "talk_lines": sim.call("hero_lines", hero), "sim_citizen_idx": int(sim.call("hero_index", hero)), "yaw": float(at["yaw"])}
 		entries[hero] = e
 		if talk != null:
 			(talk.get("extra_npcs") as Array).append(e)
+
+
+## the height they stand at (a town that knows its decks and floors gives those: battered_port/bp_heroes.gd)
+func ground_y(x: float, z: float) -> float:
+	return float(host.call("height_at", x, z))
 
 
 ## where the hero's day has him now: {pos, yaw, shown}
@@ -92,7 +97,7 @@ func frame(dt: float) -> void:
 		var at := post(hero)
 		m.visible = bool(at["shown"])
 		var p2: Vector2 = at["pos"]
-		var goal := Vector3(p2.x, float(host.call("height_at", p2.x, p2.y)), p2.y)
+		var goal := Vector3(p2.x, ground_y(p2.x, p2.y), p2.y)
 		var feet: Vector3 = m.call("feet")
 		var d := Vector2(feet.x - goal.x, feet.z - goal.z).length()
 		var talking: bool = talk != null and bool(talk.call("is_open")) and (talk.get("_open_npc") as Dictionary).get("actor") == m

@@ -1392,6 +1392,12 @@ function xlTerraceLots(key,place,ways){const S=XL.SPECS[key],O=S&&S.layout.terra
    P.terrace=id;P.tord=ord;P.pry=+pry[ci].toFixed(4);P.pod={w:+(P.w+l+rt).toFixed(2),du:+((rt-l)/2).toFixed(2)};});
   out.push({id,n:ch.length});}
  H.forEach((P,i)=>{if(keep[i]&&P.pry==null)P.pry=+pry[i].toFixed(4);});
+ /* the governor's court is walked: where the hill crosses the way from its gate to its door, the house stands higher, its floor at
+    the highest ground of the open court (between the west wall and the office), and its terrace's front is the gate's side */
+ if(O.works)for(const P of place)if(P.key==='xa_governor'&&P.o&&P.o.y!=null){
+  const r=P.ry==null?0:P.ry,c=Math.cos(r),s=Math.sin(r),top=(u0,u1,v1)=>{let m=-Infinity;
+   for(let u=u0;u<=u1;u+=.5)for(let v=0;v<=v1;v+=.5)m=Math.max(m,xlH(key,P.x+u*c+v*s,P.z-u*s+v*c));return m;};
+  if(top(-2,2,15.5)>P.o.y+.07){P.o.y=+top(-13,6.5,12).toFixed(3);P.pry=+r.toFixed(4);}}
  /* civic landmarks on slope also get canonical downhill pry so their plinth coping/ledge faces downhill */
  if(O.works)for(const P of place)if(P.kind==='civic'&&!P.water&&!P.ruin&&P.o&&P.o.y!=null&&P.pry==null){
   const r=P.ry==null?0:P.ry,fx=Math.sin(r),fz=Math.cos(r);

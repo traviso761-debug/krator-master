@@ -51,7 +51,8 @@ function buildXaHarbourQuay(G,o){reseed(34301+(o.v|0));const V=xV(o),L=34,F=5,st
  vB('vStone',0,-7.2,-.2,L,6.9,10.2,0,stone.clone().multiplyScalar(.8));          /* the body, behind the face */
  xhCourses(0,L,F,1,-7.2,-.35,stone,-2.4);
  vB('vStone',0,-.35,F-.45,L,.35,1.0,0,cope);                                      /* the coping, a hand proud of the face */
- xnPave(0,-.5,L,9,0,stone.clone().multiplyScalar(.95),1.6,-.35);                 /* the deck's flags, top at 0 */
+ vB('vStone',0,-.3,-.625,L,.25,9.35,0,stone.clone().multiplyScalar(.8));         /* the body up to the flags' bed, behind the coping */
+ xnPave(0,-.5,L,9,0,stone.clone().multiplyScalar(.95),1.6,-.05);                 /* the deck's flags, tops 2 to 3 cm over 0: clear of a ground at 0 */
  for(let k=0;k<4;k++){const x=-L/2+4.25+k*8.5;xhBollard(x,0,F-.6);              /* a bollard, and a ring on the face under it */
   kput('vHoop',[x,-1.1,F+.08],null,[.2,.2,.4],xC(0x2a2826));vB('vIron',x,-.95,F+.02,.12,.18,.1,0,xC(0x2a2826));}
  for(let k=0;k<8;k++){const x=-L/2+2.1+k*4.25;vB('vWood',x,-3.1,F+.18,.3,3.0,.3,0,tim);}   /* the fenders */
@@ -79,7 +80,9 @@ function buildXaMoleRun(G,o){reseed(34311+(o.v|0));const L=o.len==null?34:o.len,
  vnReg('Mole',0,0,L/2,4);
  vB('vStone',0,-7,-.8,L,6.65,14.4,0,stone.clone().multiplyScalar(.78));         /* the body */
  xhCourses(0,L,H,-1,-7,-.35,stone,-2.4);vB('vStone',0,-.35,H+.45,L,.35,1.0,0,cope);
- xnPave(0,(H+P)/2,L,P-H-.1,0,stone.clone().multiplyScalar(.95),1.8,-.35);
+ vB('vStone',0,-.35,(H+.95+P)/2,L,.3,P-H-.95,0,stone.clone().multiplyScalar(.78));   /* the body up to the flags' bed, from the coping to the parapet */
+ xnPave(0,(H+1+P)/2,L,P-H-1,0,stone.clone().multiplyScalar(.95),1.8,-.05);        /* the flags behind the coping, tops 2 to 3 cm over 0 */
+ xnSkipRng(2*Math.max(1,Math.round(L/1.8)));                                      /* the row of flags that lay under the coping: the boulders stay as they were */
  const nb=Math.max(1,Math.round(L/9));for(let k=0;k<nb;k++){const x=-L/2+(k+.5)*L/nb;xhBollard(x,0,H+.6);vB('vWood',x,-3.1,H-.18,.3,3.0,.3,0,tim);}
  vB('vWood',0,-1.2,H-.36,L,.28,.24,0,tim);
  /* the parapet on the lake side: battered, a coping, slots for the spray to drain */

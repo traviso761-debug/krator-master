@@ -235,7 +235,8 @@ rebuild: the wall and coping in pieces between the arches (u -7.6..-4.4, -1.8..1
 `godot/erewhon/er_town.gd` cuts the gates into the loaded piece (`GARDEN_GATES`, `_gaps_in`); every other town that lays `xa_garden` has them shut.
 
 Erewhon's pack (`godot/data/erewhon/kits/xanadu.glb`) is older than this source. Its `xa_harbour_quay` was exported again on 2026-12-26 (lamp
-posts and bollards up to their heads, `src/88f-xa-harbour.js` of 2026-12-12) and put in the place of the old one; the other 141 pieces are as they were.
+posts and bollards up to their heads, `src/88f-xa-harbour.js` of 2026-12-12) and put in the place of the old one. The stone and flags of
+`xa_harbour_quay`, `xa_ghat` and `xa_governor` are of 2026-12-26 (the flags at their decks); the other 139 pieces are as they were.
 
 ## The low quay, `xa_quay` (2026-12-25)
 

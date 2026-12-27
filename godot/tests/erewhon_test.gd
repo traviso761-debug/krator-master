@@ -280,7 +280,9 @@ func _check_erewhon_town_and_interiors() -> void:
 func _check_erewhon_seats() -> void:
 	var town: RefCounted = er_scene.get("town")
 	var g: RefCounted = er_scene.get("ground")
-	var floors: Dictionary = (town.get_script() as Script).get_script_constant_map().get("FLOORS", {})
+	var floors: Dictionary = (town.get_script() as Script).get_script_constant_map()["FLOORS"].duplicate()
+	floors["xa_quay"] = [[-12.0, -3.5, 12.0, 3.5, 1.15, 1.15]]
+	floors["xa_ghat"] = [[-9.4, -8.0, 9.4, -2.0, 0.03, 0.03], [-9.4, -2.0, 9.4, 8.0, -0.22, -2.64]]
 	var LAKE := -520.0
 	var afloat: Array = []      # the small quays whose boats hang over the lake or lie under it: how high the bottom of their hulls is, and the top
 	var stairs: Array = []      # the washing stairs that do not run down into the lake, or whose landing is not at the shore
@@ -293,16 +295,16 @@ func _check_erewhon_seats() -> void:
 			continue
 		n += 1
 		var at := Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), float(L["y"]), float(L["z"])))
-		if key == "xa_quay" and (at.origin.y - 0.1 > LAKE - 0.1 or at.origin.y + 0.4 < LAKE + 0.1):
-			afloat.append([L["id"], snappedf(at.origin.y - 0.1 - LAKE, 0.01), snappedf(at.origin.y + 0.4 - LAKE, 0.01)])
+		if key == "xa_quay" and (at.origin.y - 0.35 > LAKE - 0.1 or at.origin.y + 0.46 < LAKE + 0.1):
+			afloat.append([L["id"], snappedf(at.origin.y - 0.35 - LAKE, 0.01), snappedf(at.origin.y + 0.46 - LAKE, 0.01)])
 		if key == "xa_ghat":
 			var low := at * Vector3(0.0, -2.75, 8.0)
-			var back := at * Vector3(0.0, -0.28, -9.0)
+			var back := at * Vector3(0.0, -0.28, -9.0)      # (a step under its landing)
 			if low.y > LAKE or float(g.height_at(low.x, low.z)) > LAKE or absf(float(g.height_at(back.x, back.z)) - back.y) > 0.3 or absf(at.origin.y - LAKE - 1.2) > 0.1:
 				stairs.append([L["id"], "foot %.2f over the lake, its bed %.2f, the shore %.2f over the landing" % [low.y - LAKE,
 					float(g.height_at(low.x, low.z)) - LAKE, float(g.height_at(back.x, back.z)) - back.y]])
 		var worst := 0.0
-		for f: Array in floors.get(key, []) if floors.has(key) else [[-19.0, -15.0, 19.0, 15.5, 0.0, 0.0]] if key == "xa_garden" else [[-4.0, -4.0, 4.0, 4.0, 0.0, 0.0]]:
+		for f: Array in floors.get(key, []):
 			for j in 13:
 				for i in 13:
 					var p := at * Vector3(lerpf(f[0], f[2], i / 12.0), lerpf(f[4], f[5], j / 12.0), lerpf(f[1], f[3], j / 12.0))
@@ -376,7 +378,7 @@ func _check_erewhon_spots() -> void:
 			var by := space.intersect_shape(one, 1)
 			if y < -519.99:
 				wet.append([p["id"], q])
-			if under.is_empty() or absf(float(under["position"].y) - y) > 0.15:
+			if under.is_empty() or absf(float(under["position"].y) - y) > 0.2:      # (a street is drawn up to 0.18 m over the ground that is solid)
 				off.append([p["id"], q, snappedf(y - float(under.get("position", Vector3.INF).y), 0.01)])
 			if not by.is_empty() or Array(trees.at).any(func(t: Vector2) -> bool: return t.distance_to(q) < 1.0):
 				hit.append([p["id"], q, by[0]["collider"].name if not by.is_empty() else "a tree"])
@@ -421,6 +423,10 @@ func _check_erewhon_on_foot() -> void:
 					if way.length() < 0.15:
 						break
 					way = way.normalized() * 6.0
+					var on := Vector3(way.x, 0.0, way.y) / 60.0      # (up a low step as the player goes up one: esper.gd _physics_process)
+					var by := wk.move_and_collide(on, true) if wk.is_on_floor() else null
+					if by != null and by.get_normal().y < 0.58 and not wk.test_move(wk.global_transform.translated(Vector3(0.0, 0.65, 0.0)), on):
+						wk.global_position.y += 0.42
 					wk.velocity = Vector3(way.x, -0.5 if wk.is_on_floor() else wk.velocity.y - 20.0 / 60.0, way.y)
 					wk.move_and_slide()
 				end = wk.global_position
@@ -433,10 +439,9 @@ func _check_erewhon_on_foot() -> void:
 	ok("Erehwon's player gets on foot to where people work in the open (%d spots)" % tried, lost.is_empty() and tried > 0, _some(lost))
 
 
-## where one stands in Erewhon: what the town says, and before it said so the ground
+## where one stands in Erewhon: on what is drawn there (krator/sim/town/ktown_footing.gd)
 func _floor(at: Vector2) -> float:
-	var town: RefCounted = er_scene.get("town")
-	return town.call("floor_y", at.x, at.y) if town.has_method("floor_y") else (er_scene.get("ground") as RefCounted).call("height_at", at.x, at.y)
+	return (er_scene.get("sim") as Node).get("footing").call("floor_at", at)
 
 
 func _some(them: Array) -> String:

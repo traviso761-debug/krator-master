@@ -8,6 +8,7 @@ const ErewhonInteriors := preload("res://erewhon/er_interiors.gd")
 const ErewhonSim := preload("res://erewhon/er_sim_layer.gd")
 const ErewhonHost := preload("res://erewhon/er_host.gd")
 const ErewhonTown := preload("res://erewhon/er_town.gd")
+const KKitSolids := preload("res://krator/kit_solids.gd")
 
 var works: RefCounted = null
 var works_root: Node3D = null
@@ -76,12 +77,20 @@ func _make_town() -> RefCounted:
 	t.default_kit = "xanadu"
 	t.preload_camel_protos = false
 	t.kit_order = ["xanadu", "xanadu-citadel"]
+	t.laid_down = []                    # (the sim stands its people on the streets as they are drawn)
 	return t
 
 
+func _make_ground() -> RefCounted:
+	var g := super._make_ground()
+	g.set("laid_down", [])              # (and out of the rill)
+	return g
+
+
 ## the open-sided kit pieces whose ground is levelled under them (EsperGround.level_pads): a pavilion on columns shows
-## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17)
-const OPEN_LOT_KEYS := ["xa_teahouse"]
+## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17), and so does a walled
+## forecourt (the governor's house, 2026-12-26: its paving lay up to 2.5 m under the hill)
+const OPEN_LOT_KEYS := ["xa_teahouse", "xa_governor"]
 
 
 ## the lots seated as the town will seat them (its own _plan_lots on the ground as loaded), a pad under each open one at
@@ -187,6 +196,12 @@ func _setup_hud() -> void:
 	add_child(host)
 	host.setup(self)
 	host.set_chrome(not _cli_hide_ui)
+
+
+func _place_walker(x: float, z: float) -> void:
+	super._place_walker(x, z)
+	if town != null and is_inside_tree():
+		KKitSolids.set_down(walker, town.call("_plan_lots"), town.get("LANDINGS"), x, z)
 
 
 func _apply_initial_view() -> void:

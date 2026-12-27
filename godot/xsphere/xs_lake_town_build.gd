@@ -11,6 +11,7 @@ const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
+const XaGovernorCourt := preload("res://xanadu/xa_governor_court.gd")
 const EsTown := preload("res://esper/es_town.gd")
 const XaShore := preload("res://xanadu/xa_shore.gd")
 
@@ -317,6 +318,17 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 			continue
 		if XaShore.is_quay(L):
 			nb += XaShore.add_quay_colliders(L, body)
+			continue
+		if str(L.get("key", "")) == "xa_governor":
+			# the house and its office solid, the forecourt before them walked
+			for part: Array in XaGovernorCourt.boxes():
+				var gc_cs := CollisionShape3D.new()
+				var gc_bs := BoxShape3D.new()
+				gc_bs.size = part[1] as Vector3
+				gc_cs.shape = gc_bs
+				gc_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, float(L["y"]), 0.0) + basis * (part[0] as Vector3))
+				body.add_child(gc_cs)
+				nb += 1
 			continue
 		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue

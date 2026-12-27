@@ -10,7 +10,8 @@ extends "res://esper/es_town.gd"
 ## (found by a search over the laid lots and ways, 2026-12-05). Not in erewhon-laid.json (settlements/xanadu/tools/
 ## lay_erewhon.js writes that): added on load, so the town, the sim and the furnishing all see the same lot.
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
-const XaShore := preload("res://xanadu/xa_shore.gd")
+const XaGovernorCourt := preload("res://xanadu/xa_governor_court.gd")
+const KKitSolids := preload("res://krator/kit_solids.gd")
 const GoldenWay := preload("res://erewhon/er_golden_way.gd")
 const PalaceGate := preload("res://erewhon/er_palace_gate.gd")
 const Rill := preload("res://erewhon/er_rill.gd")
@@ -41,12 +42,11 @@ const VENUE_LOTS := [
 		"x": -79.0, "z": 420.0, "ry": 0.0, "w": 30.0, "d": 26.0, "h": 14.0, "people": 0, "venue": "magistrate_court"},
 ]
 
-const LAKE := -520.0
 ## the waterside pieces and how high over the lake the foot of each stands: the harbour quay's top is its foot (2.2 m over the water), the
 ## small quay's foot is its waterline (xanadu/xa_shore.gd), the washing stair is drawn for a lake 1.2 m under its landing (88k)
 const WATERSIDE := {"xa_harbour_quay": 2.23, "xa_quay": 0.0, "xa_ghat": 1.2}
-## the shore cut down to the washing stairs, which stand lower than it (the quays' is cut in the ground itself: bake_erewhon_ground.py) (EsperGround.level_pads): [w, from v, to v, the height it is cut to over the foot,
-## from what v it falls on, metres a metre]. Behind and beside them it rises again at SHORE_BANK
+## the shore cut down to the washing stairs, which stand lower than it (the quays' is cut in the ground itself: bake_erewhon_ground.py), for
+## EsperGround.level_pads: [w, from v, to v, the height it is cut to over the foot, from what v it falls on, metres a metre]. Behind and beside them it rises again at SHORE_BANK
 const SHORE_CUTS := {"xa_ghat": [24.4, -8.0, 10.0, -0.33, -2.0, 0.264]}
 const SHORE_BANK := 0.3
 ## the pieces that lie flat on ground that does not: each on a terrace of stone, as high as the ground at its highest. The terrace in the
@@ -54,29 +54,15 @@ const SHORE_BANK := 0.3
 const TERRACES := {"xa_garden": [[-19.35, -15.35, 19.35, 15.85], [-8.9, 8.9]], "xa_parterre": [[-4.25, -4.25, 4.25, 4.25], []]}
 ## the garden's three gates. The kit draws its front wall and three panels across the arches (kits/xanadu 81): opened here
 const GARDEN_GATES := [[-7.6, -4.4], [-1.8, 1.8], [4.4, 7.6]]
-## the open-air pieces, which one walks about on and in, as the kit draws them (measured on their meshes), in the lot's own frame (u along its
-## front, v out of it, heights over its foot). What there is to walk on besides the ground, decks and washing stairs with their kerbs:
-## [u, v, to u, to v, its height at the first v, at the last]
+## the garden, the parterre and the fish racks, which one walks about in, as the kit draws them (measured on their meshes), in the lot's own frame
+## (u along its front, v out of it, heights over its foot). Their floors over the ground: [u, v, to u, to v, its height at the first v, at the last]
 const FLOORS := {
-	"xa_harbour_quay": [[-17.0, -5.0, 17.0, 4.05, -0.28, -0.28], [-17.0, 4.05, 17.0, 5.1, 0.0, 0.0]],
-	"xa_quay": [[-12.2, -3.7, 12.2, 3.75, 1.15, 1.15]],
-	"xa_ghat": [[-9.4, -8.0, 9.4, -1.6, -0.28, -0.28], [-9.4, -1.6, 9.4, 8.0, -0.216, -2.75],
-		[-12.1, -8.0, -9.4, -2.0, 0.73, 0.73], [-12.1, -2.0, -9.4, 8.0, 0.71, -1.93], [9.4, -8.0, 12.1, -2.0, 0.73, 0.73], [9.4, -2.0, 12.1, 8.0, 0.71, -1.93]],
 	# the terrace, the beds and paths on it, the steps before the gates
 	"xa_garden": [[-19.35, -15.35, 19.35, 15.85, 0.0, 0.0], [-16.5, -8.5, 16.5, 11.5, 0.12, 0.12], [-8.9, 15.85, 8.9, 17.05, 0.0, -0.45]],
 	"xa_parterre": [[-4.25, -4.25, 4.25, 4.25, 0.03, 0.03]],
 }
 ## and what is in the way there: [u, v, to u, to v, from this height, to this]
 const THINGS := {
-	# the crane's pad and its post, barrels, sacks, the lamps, the rail over the water stairs, the bollards
-	"xa_harbour_quay": [[-7.5, 0.1, -4.5, 3.1, -0.3, 0.4], [-6.3, 1.3, -5.7, 2.0, 0.4, 7.8], [-3.4, -0.4, -0.4, 0.4, -0.3, 0.9], [3.35, -1.8, 4.75, -0.15, -0.3, 1.1],
-		[-8.55, -4.45, -8.45, -4.35, -0.3, 4.5], [8.45, -4.45, 8.55, -4.35, -0.3, 4.5], [7.65, 4.4, 7.75, 5.8, -0.1, 0.9],
-		[-12.95, 4.2, -12.55, 4.6, 0.0, 0.7], [-4.45, 4.2, -4.05, 4.6, 0.0, 0.7], [4.05, 4.2, 4.45, 4.6, 0.0, 0.7], [12.55, 4.2, 12.95, 4.6, 0.0, 0.7]],
-	# the derrick's mast and the bale on its hook, barrels, sacks, crates, a stone bench
-	"xa_quay": [[-8.2, -1.7, -7.8, -1.25, 1.1, 8.1], [-6.15, 2.8, -4.9, 4.05, 1.8, 2.65], [-4.4, -2.2, -0.3, -1.4, 1.1, 2.0], [1.05, -2.35, 2.95, -0.65, 1.1, 2.2],
-		[5.3, -1.85, 6.7, -0.55, 1.1, 2.7], [7.9, -2.1, 10.9, -1.5, 1.1, 1.5]],
-	# the shrine on the kerb, the washing slabs
-	"xa_ghat": [[-10.4, -7.4, -9.2, -6.2, 0.7, 2.6], [-8.65, 5.85, -6.15, 7.35, -1.5, -1.08], [6.15, 5.85, 8.65, 7.35, -1.5, -1.08]],
 	# the two racks, the smokehouse
 	"xa_fish_racks": [[-4.6, -3.05, 4.6, -1.95, 0.0, 3.6], [-4.6, 0.95, 4.6, 2.05, 0.0, 3.6], [4.1, -1.5, 7.1, 1.5, 0.0, 3.7]],
 	# the walls and the piers at their corners, the pavilion's posts, seat and platform, benches, the chorten, the lamps, the fountain, the wall either side
@@ -94,8 +80,10 @@ const THINGS := {
 	"xa_parterre": [[-3.75, -3.8, -0.85, -3.25, 0.0, 0.5], [0.85, -3.8, 3.75, -3.25, 0.0, 0.5], [-3.75, 3.25, -0.85, 3.8, 0.0, 0.5], [0.85, 3.25, 3.75, 3.8, 0.0, 0.5],
 		[-3.85, -4.0, -3.4, 4.0, 0.0, 0.5], [3.4, -4.0, 3.85, 4.0, 0.0, 0.5]],
 }
+## the waterfront's pieces, which are walked on: they are collided by their own drawn solids
+const LANDINGS := ["xa_harbour_quay", "xa_quay", "xa_ghat"]
 
-var _floored: Array = []      # the lots with FLOORS
+var _level: Array = []        # the lots with TERRACES
 
 
 func load_data() -> bool:
@@ -208,6 +196,7 @@ func open_gates(open: bool) -> int:
 	return n
 
 
+## a landing is collided by its decks, steps and low parts, each as it is drawn.
 ## the stable is hollow (kits/xanadu 88m: 15.2 x 17.4 m, walls 0.6 m, 5.4 m to the roof deck, a 3.4 m gate in each end):
 ## collided by its walls, gate jambs, lintels and roof, so a laden glyptodont and the player walk in
 func _lot_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> int:
@@ -216,13 +205,16 @@ func _lot_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> int
 		return way.add_colliders(body)
 	if str(L.get("id", "")) == PALACE_GATE:
 		return gate.add_colliders(body)
-	if THINGS.has(str(L.get("key", ""))):
+	var key := str(L.get("key", ""))
+	if THINGS.has(key):
 		return _open_colliders(L, add_box, body)
-	if str(L.get("key", "")) != "xa_beast_stable":
+	if key in LANDINGS and city.protos.has("xanadu:%s#0" % key):
+		return KKitSolids.collide(body, Transform3D(Basis(Vector3.UP, float(L.get("ry", 0.0))), Vector3(float(L["x"]), float(L["y"]), float(L["z"]))), city.protos["xanadu:%s#0" % key])
+	if key == "xa_governor":
+		return _boxes(L, XaGovernorCourt.boxes(), add_box)
+	if key != "xa_beast_stable":
 		# a hollow kit building (its pack drawn round its interior set item's rooms): its walls, floors and stairs
 		return XaRooms.add_colliders(L, body)
-	var ry: float = float(L.get("ry", 0.0))
-	var o := Vector3(float(L["x"]), float(L["y"]), float(L["z"]))
 	var parts: Array = []   # [local centre, size]
 	for s in [-1.0, 1.0]:
 		parts.append([Vector3(7.3 * s, 2.7, 0.0), Vector3(0.6, 5.4, 17.4)])   # side walls
@@ -230,8 +222,14 @@ func _lot_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> int
 			parts.append([Vector3(4.65 * s, 2.7, 8.4 * e), Vector3(5.9, 5.4, 0.6)])   # end walls either side of a gate
 		parts.append([Vector3(0.0, 4.4, 8.4 * s), Vector3(3.4, 2.0, 0.6)])   # lintel over a gate
 	parts.append([Vector3(0.0, 5.55, 0.0), Vector3(15.2, 0.3, 17.4)])   # roof deck
-	for p_v: Variant in parts:
-		var p: Array = p_v
+	return _boxes(L, parts, add_box)
+
+
+## boxes in a lot's own frame: [centre, size]
+func _boxes(L: Dictionary, parts: Array, add_box: Callable) -> int:
+	var ry: float = float(L.get("ry", 0.0))
+	var o := Vector3(float(L["x"]), float(L["y"]), float(L["z"]))
+	for p: Array in parts:
 		add_box.call(o + (p[0] as Vector3).rotated(Vector3.UP, ry), p[1] as Vector3, ry)
 	return parts.size()
 
@@ -256,17 +254,15 @@ func _open_colliders(L: Dictionary, add_box: Callable, body: StaticBody3D) -> in
 
 func _plan_lots() -> Array:
 	var out: Array = super._plan_lots()
+	_level = []
 	for L: Dictionary in out:
+		var key := str(L.get("key", ""))
 		if L.has("seat"):
 			L["y"] = float(L["seat"])      # set by the plan: a piece on ground made for it (the golden way, its gate, the smithy)
-	_floored = out.filter(func(L: Dictionary) -> bool: return FLOORS.has(str(L.get("key", ""))))
-	for L: Dictionary in _floored:
-		var key := str(L["key"])
-		if L.has("seat"):
-			continue
-		if WATERSIDE.has(key):
-			L["y"] = LAKE + float(WATERSIDE[key])
-		else:      # on its terrace
+		elif WATERSIDE.has(key):
+			L["y"] = LAKE_Y + float(WATERSIDE[key])
+		elif TERRACES.has(key):
+			_level.append(L)
 			var t: Array = TERRACES[key][0]
 			var top := -INF
 			for u: float in [t[0], (t[0] + t[2]) * 0.5, t[2]]:
@@ -305,10 +301,8 @@ func build_buildings(town_root: Node3D) -> void:
 func _build_terraces(town_root: Node3D) -> void:
 	var stone := MeshBuild.new()
 	var earth := MeshBuild.new()
-	for L: Dictionary in _floored:
+	for L: Dictionary in _level:
 		var key := str(L["key"])
-		if not TERRACES.has(key):
-			continue
 		var at := _lot_at(L)
 		var box := func(u0: float, v0: float, u1: float, v1: float, y0: float, y1: float) -> void:
 			stone.box(at * (Vector3(u0 + u1, y0 + y1, v0 + v1) * 0.5), Vector3(u1 - u0, y1 - y0, v1 - v0) * 0.5, at.basis)
@@ -335,6 +329,8 @@ func _build_terraces(town_root: Node3D) -> void:
 				box.call(g[1], 14.44, float(g[1]) + 0.14, 15.06, 0.0, 1.31)
 	_mi(town_root, "Terraces", stone.mesh(lib_mat("stone.cut", 2.0)))
 	_mi(town_root, "TerraceTops", earth.mesh(lib_mat("earth.rammed", 2.4)))
+	_keep(stone)
+	_keep(earth)
 
 
 ## what is done to the kits' pieces once they are loaded: the palace gate's stair out of its own passage, the garden's gates opened
@@ -417,17 +413,3 @@ func _clip(poly: Array, u: float, side: float) -> Array:
 					c[f] = lerp(p[f], q[f], dp / (dp - dq))
 			out.append(c)
 	return out if wide else []
-
-
-## how high one stands at (x, z): on the ground, or on what there is of a quay, a washing stair or a terrace over it
-func floor_y(x: float, z: float) -> float:
-	var y := _gy(x, z)
-	for L: Dictionary in _floored:
-		var off := Vector2(x - float(L["x"]), z - float(L["z"]))
-		if off.length_squared() > 676.0:
-			continue
-		off = off.rotated(float(L.get("ry", 0.0)))
-		for f: Array in FLOORS[str(L["key"])]:
-			if off.x >= f[0] and off.x <= f[2] and off.y >= f[1] and off.y <= f[3]:
-				y = maxf(y, float(L["y"]) + lerpf(f[4], f[5], inverse_lerp(f[1], f[3], off.y)))
-	return y
