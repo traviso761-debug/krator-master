@@ -299,68 +299,146 @@ static func banquette(k: Cd, x0: float, x1: float, o := {}) -> void:
 
 
 # ------------------------------------------------------------------ lamps
-## a glass lamp of the mosque kind hung from y = 0: a flared neck, a round body, a foot, three chains; its flame about y = -drop
+# WHAT BURNS IN THIS HOUSE IS OIL AND WAX, AND ONE SEES IT BURN (2026-12-27). The first draft's lamps were frosted bodies that glowed all over: tulips on a wagon wheel, stars of
+# coloured glass; from any distance they were a restaurant's. Now there are four kinds, each with its flame: a body of enamelled glass (the great mosque lamps), a globe of pierced
+# brass, hoops with a ring of small oil glasses, and a candle in a clear bell. `glow` is a colour of lantern glass as before (g.oil, g.amber, g.sky ...); anything else that is not
+# in COLOURS is a plain shade of that stuff (a lantern of cloth or clay).
+const COLOURS := ["oil", "amber", "rose", "lime", "sky", "violet"]
+
+
+static func _hue(glow: String) -> String:
+	var q := glow.trim_prefix("g.")
+	return q if glow.begins_with("g.") and q in COLOURS else ""
+
+
+## a small glass of oil in a ring, a wick's flame on the oil; the ring stands at c
+static func oil_cup(p: Cd, c: Vector3, s := 1.0, glow := "g.oil", key := G) -> void:
+	var h := _hue(glow)
+	turn(p, "gc." + (h if h != "" else "oil"), [[0.0, -0.105 * s], [0.013 * s, -0.103 * s], [0.023 * s, -0.070 * s], [0.035 * s, -0.020 * s], [0.040 * s, 0.028 * s], [0.047 * s, 0.056 * s]], 9, c)
+	turn(p, "g.lees", [[0.0, -0.098 * s], [0.011 * s, -0.096 * s], [0.020 * s, -0.068 * s], [0.031 * s, -0.022 * s], [0.0, -0.020 * s]], 8, c)
+	turn(p, "g.flame", [[0.0, -0.016 * s], [0.0070 * s, -0.004 * s], [0.0062 * s, 0.012 * s], [0.0, 0.040 * s]], 6, c)
+	turn(p, key, [[0.0385 * s, -0.007 * s], [0.0455 * s, -0.007 * s], [0.0455 * s, 0.007 * s], [0.0385 * s, 0.007 * s], [0.0385 * s, -0.007 * s]], 12, c)
+
+
+## gives what `turn` drew last with this key a picture that goes once round it (u 0..1) and from its foot (v 1) to its lip (v 0)
+static func _wrap(p: Cd, key: String, from: int, rmax: float) -> void:
+	var b := p.buf(key)
+	var low := 0.0
+	for i in range(from, b.u.size()):
+		low = minf(low, b.u[i].y)
+	for i in range(from, b.u.size()):
+		b.u[i] = Vector2(b.u[i].x / (TAU * rmax), 1.0 - b.u[i].y / low)
+
+
+## a lamp of enamelled glass of the mosque kind hung from y = 0: a neck like a trumpet, a round body, a foot, three chains; its flame about y = -drop
 static func glass_lamp(k: Cd, drop := 2.0, s := 1.0, glow := "g.oil", chain := G) -> String:
-	var nm := "glamp_%s_%d_%d" % [glow, int(drop * 100), int(s * 100)]
+	var nm := "glamp_%s_%s_%d_%d" % [glow, chain, int(drop * 100), int(s * 100)]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
 	p.shadeless(nm)
 	k.shadeless(nm)
 	var y := -drop
-	turn(p, glow, [[0.045 * s, y - 0.17 * s], [0.12 * s, y - 0.12 * s], [0.155 * s, y - 0.03 * s], [0.135 * s, y + 0.05 * s], [0.085 * s, y + 0.10 * s], [0.10 * s, y + 0.17 * s], [0.145 * s, y + 0.25 * s]], 20)
-	turn(p, G, [[0.0, y - 0.215 * s], [0.055 * s, y - 0.215 * s], [0.062 * s, y - 0.20 * s], [0.040 * s, y - 0.175 * s], [0.052 * s, y - 0.165 * s]], 16)
-	turn(p, G, [[0.147 * s, y + 0.243 * s], [0.155 * s, y + 0.25 * s], [0.147 * s, y + 0.262 * s], [0.138 * s, y + 0.255 * s]], 20)
-	turn(p, G, [[0.086 * s, y + 0.092 * s], [0.094 * s, y + 0.10 * s], [0.087 * s, y + 0.108 * s]], 20)
+	var hue := _hue(glow)
+	if hue == "":
+		turn(p, glow, [[0.045 * s, y - 0.17 * s], [0.12 * s, y - 0.12 * s], [0.155 * s, y - 0.03 * s], [0.135 * s, y + 0.05 * s], [0.085 * s, y + 0.10 * s], [0.10 * s, y + 0.17 * s], [0.145 * s, y + 0.25 * s]], 20)
+		turn(p, chain, [[0.147 * s, y + 0.243 * s], [0.155 * s, y + 0.25 * s], [0.147 * s, y + 0.262 * s], [0.138 * s, y + 0.255 * s]], 20)
+		turn(p, chain, [[0.086 * s, y + 0.092 * s], [0.094 * s, y + 0.10 * s], [0.087 * s, y + 0.108 * s]], 20)
+	else:
+		var key := "ml." + hue
+		var at := p.buf(key).u.size()
+		turn(p, key, [[0.050 * s, y - 0.180 * s], [0.075 * s, y - 0.172 * s], [0.118 * s, y - 0.140 * s], [0.146 * s, y - 0.092 * s], [0.156 * s, y - 0.040 * s], [0.147 * s, y + 0.012 * s], [0.120 * s, y + 0.054 * s],
+			[0.090 * s, y + 0.082 * s], [0.083 * s, y + 0.104 * s], [0.092 * s, y + 0.140 * s], [0.111 * s, y + 0.184 * s], [0.135 * s, y + 0.228 * s], [0.160 * s, y + 0.264 * s]], 24)
+		_wrap(p, key, at, 0.160 * s)
+		oil_cup(p, Vector3(0, y + 0.03 * s, 0), 1.1 * s, "g.oil", chain)      # (seen from the galleries)
+		for j in 3:      # the ears that the chains go through
+			var a := TAU * j / 3.0
+			var d := Vector3(cos(a), 0, sin(a))
+			p.tube(chain, PackedVector3Array([d * 0.140 * s + Vector3(0, y + 0.026 * s, 0), d * 0.168 * s + Vector3(0, y + 0.024 * s, 0), d * 0.176 * s + Vector3(0, y, 0), d * 0.168 * s + Vector3(0, y - 0.026 * s, 0), d * 0.150 * s + Vector3(0, y - 0.034 * s, 0)]), 0.0055 * s, 6)
+	turn(p, chain, [[0.0, y - 0.215 * s], [0.055 * s, y - 0.215 * s], [0.062 * s, y - 0.20 * s], [0.040 * s, y - 0.185 * s], [0.054 * s, y - 0.176 * s]], 16)
 	tassel(p, "wo.#54201a", Vector3(0, y - 0.21 * s, 0), 1.2 * s)
 	var hub := Vector3(0, y + 0.75 * s, 0)
 	for j in 3:
 		var a := TAU * j / 3.0
-		p.tube(chain, PackedVector3Array([Vector3(cos(a) * 0.15 * s, y - 0.01 * s, sin(a) * 0.15 * s), Vector3(cos(a) * 0.155 * s, y + 0.25 * s, sin(a) * 0.155 * s), hub]), 0.0045, 4)
-	turn(p, G, [[0.0, hub.y - 0.03], [0.022, hub.y - 0.01], [0.022, hub.y + 0.01], [0.0, hub.y + 0.03]], 8)
+		p.tube(chain, PackedVector3Array([Vector3(cos(a) * 0.170 * s, y, sin(a) * 0.170 * s), Vector3(cos(a) * 0.176 * s, y + 0.264 * s, sin(a) * 0.176 * s), hub]), 0.0045, 4)
+	turn(p, chain, [[0.0, hub.y - 0.03], [0.022, hub.y - 0.01], [0.022, hub.y + 0.01], [0.0, hub.y + 0.03]], 8)
 	p.tube(chain, PackedVector3Array([hub, Vector3.ZERO]), 0.005, 4)
 	return nm
 
 
-## a wheel of lamps, r across its rim, hung from y = 0 by four chains; the rim at -drop. n little cups on the rim (and half as many on an inner one)
+## hoops of flat bar one within the other, r across the widest, hung from y = 0 by thin rods, the widest at -drop: n small glasses of oil on it, fewer on the inner ones, a fringe
+## of cut leaves between them, and in the middle an egg of the great running bird, as they hang one among the lamps of every hall, against spiders. o: glow, key, wheel: one wheel
+## with eight spokes instead (the room of tiles, where the wheel is the point)
 static func wheel_lamp(k: Cd, r := 1.2, n := 16, drop := 5.0, o := {}) -> String:
 	var glow: String = o.get("glow", "g.oil")
-	var nm := "wlamp_%d_%d_%d_%s" % [int(r * 100), n, int(drop * 100), glow]
+	var key: String = o.get("key", "brass")
+	var wheel: bool = o.get("wheel", false)
+	var nm := "wlamp_%d_%d_%d_%s_%s%s" % [int(r * 100), n, int(drop * 100), glow, key, "_w" if wheel else ""]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
 	k.shadeless(nm)
 	var y := -drop
-	var th := maxf(0.05, r * 0.045)
-	turn(p, G, [[r - th, y], [r, y], [r + th * 0.5, y + th * 0.7], [r + th * 0.5, y + th * 1.5], [r, y + th * 2.2], [r - th, y + th * 2.2], [r - th, y]], 48)
-	if r > 0.7:
-		turn(p, G, [[r * 0.52 - th * 0.7, y + 0.01], [r * 0.52 + th * 0.4, y + 0.01], [r * 0.52 + th * 0.4, y + th * 1.4], [r * 0.52 - th * 0.7, y + th * 1.4], [r * 0.52 - th * 0.7, y + 0.01]], 36)
-	turn(p, G, [[0.0, y - r * 0.20], [r * 0.03, y - r * 0.18], [r * 0.05, y - r * 0.12], [r * 0.03, y - r * 0.07], [r * 0.09, y], [r * 0.13, y + th], [r * 0.09, y + th * 2.4], [r * 0.035, y + th * 3.6], [r * 0.05, y + th * 4.6], [0.0, y + th * 5.4]], 20)
-	for j in 8:
-		var a := TAU * j / 8.0
-		p.push(Transform3D(Basis(Vector3.UP, -a), Vector3(0, y + th * 0.6, 0)))
-		p.bx(G, r * 0.10, 0.0, -th * 0.22, r - th * 0.9, th * 0.8, th * 0.22, 0.0, "ew")
-		p.ball(G, Vector3(r * 0.74, th * 0.4, 0), th * 0.62, 8)
-		p.pop()
-	var cup := func(q: Cd, c: Vector3) -> void:
-		turn(q, glow, [[0.018, 0.0], [0.040, 0.03], [0.046, 0.085], [0.054, 0.12]], 10, c)
-		turn(q, G, [[0.0, -0.03], [0.022, -0.02], [0.030, 0.0], [0.022, 0.012]], 8, c)
-	for j in n:
-		var a := TAU * (j + 0.5) / n
-		cup.call(p, Vector3(cos(a) * r, y + th * 2.2 + 0.03, sin(a) * r))
-	if r > 0.7:
-		for j in n / 2:
-			var a := TAU * (j + 0.5) / (n / 2)
-			cup.call(p, Vector3(cos(a) * r * 0.52, y + th * 1.4 + 0.03, sin(a) * r * 0.52))
-	for j in 4:
-		var a := TAU * (j + 0.5) / 4.0
-		p.tube(G, PackedVector3Array([Vector3(cos(a) * r, y + th * 2.0, sin(a) * r), Vector3(0, y + r * 1.25, 0)]), 0.009, 5)
-	turn(p, G, [[0.0, y + r * 1.25 - 0.05], [0.05, y + r * 1.25], [0.0, y + r * 1.25 + 0.05]], 10)
-	p.tube(G, PackedVector3Array([Vector3(0, y + r * 1.25, 0), Vector3.ZERO]), 0.012, 5)
+	var hoops: Array = [[1.0, 0.0, 1.0], [0.66, 0.10, 0.64], [0.33, 0.19, 0.32]] if r > 0.75 else [[1.0, 0.0, 1.0], [0.52, 0.12, 0.5]]      # its share of r, how much higher (of r), its share of n
+	if wheel:
+		hoops = [[1.0, 0.0, 1.0], [0.52, 0.0, 0.5]]
+	var hh := 0.030 + 0.011 * r
+	for q: Array in hoops:
+		var R: float = r * float(q[0])
+		var Y: float = y + r * float(q[1])
+		turn(p, key, [[R - 0.004, Y], [R + 0.004, Y], [R + 0.004, Y + hh], [R - 0.004, Y + hh], [R - 0.004, Y]], 48 if R > 0.6 else 30)
+		for yy: float in [Y, Y + hh]:
+			turn(p, key, [[R + 0.004, yy - 0.004], [R + 0.010, yy], [R + 0.004, yy + 0.004]], 48 if R > 0.6 else 30)
+		var m := maxi(4, int(round(n * float(q[2]))))
+		for j in m:
+			var a := TAU * (j + 0.5) / m
+			var d := Vector3(cos(a), 0, sin(a))
+			oil_cup(p, d * (R + 0.050) + Vector3(0, Y + hh * 0.5, 0), 0.92 + 0.10 * r, glow, key)
+			# between two glasses a leaf, cut out of the sheet, standing on the hoop
+			var b := TAU * (j + 1.0) / m
+			p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - b), Vector3(cos(b) * R, Y + hh, sin(b) * R)))
+			var w := minf(0.034, TAU * R / m * 0.22)
+			var leaf_ := PackedVector2Array([Vector2(-w * 0.35, 0.0), Vector2(w * 0.35, 0.0), Vector2(w, w * 0.9), Vector2(w * 0.55, w * 1.6), Vector2(0.0, w * 2.8), Vector2(-w * 0.55, w * 1.6), Vector2(-w, w * 0.9)])
+			p.plate(key, leaf_, 0.001, {"back": true})
+			p.pop()
+	var spokes := 8
+	var rin: float = r * (0.09 if wheel else float(hoops[-1][0]))
+	var yin: float = y + (0.0 if wheel else r * float(hoops[-1][1]))
+	for j in spokes:
+		var a := TAU * j / float(spokes)
+		var d := Vector3(cos(a), 0, sin(a))
+		p.tube(key, PackedVector3Array([d * rin + Vector3(0, yin + hh * 0.5, 0), d * r + Vector3(0, y + hh * 0.5, 0)]), 0.0065 if not wheel else 0.013, 5)
+		if wheel:
+			p.ball(key, d * r * 0.74 + Vector3(0, y + hh * 0.5, 0), 0.026, 8)
+	var top := y + r * 1.25
+	var rods := 12 if r > 1.2 else 8
+	for j in rods:
+		var a := TAU * (j + 0.5) / float(rods)
+		var d := Vector3(cos(a), 0, sin(a))
+		var A := d * r + Vector3(0, y + hh, 0)
+		var B := d * 0.05 + Vector3(0, top, 0)
+		p.tube(key, PackedVector3Array([A, B]), 0.0038, 4)
+		for t: float in [0.30, 0.62]:
+			p.ball(key, A.lerp(B, t), 0.011, 6)
+	turn(p, key, [[0.0, top - 0.05], [0.035, top - 0.04], [0.058, top - 0.005], [0.058, top + 0.008], [0.030, top + 0.03], [0.045, top + 0.06], [0.030, top + 0.09], [0.0, top + 0.10]], 14)
+	if wheel:
+		turn(p, key, [[0.0, y - r * 0.16], [r * 0.03, y - r * 0.14], [r * 0.05, y - r * 0.09], [r * 0.03, y - r * 0.05], [r * 0.09, y], [r * 0.11, y + hh * 0.5], [r * 0.09, y + hh], [0.0, y + hh * 1.3]], 18)
+	elif r > 0.75:
+		var ey := yin + 0.10 + r * 0.16
+		p.tube(key, PackedVector3Array([Vector3(0, ey, 0), Vector3(0, top, 0)]), 0.0032, 4)
+		p.ball("food.egg", Vector3(0, ey, 0), 0.066, 16, 1.26)
+		turn(p, key, [[0.030, ey + 0.073], [0.020, ey + 0.082], [0.012, ey + 0.098], [0.0, ey + 0.104]], 12)
+		turn(p, key, [[0.0, ey - 0.104], [0.012, ey - 0.098], [0.020, ey - 0.082], [0.030, ey - 0.073]], 12)
+		tassel(p, "wo.#54201a", Vector3(0, ey - 0.10, 0), 0.9)
+	p.tube(key, PackedVector3Array([Vector3(0, top + 0.09, 0), Vector3.ZERO]), 0.0075, 5)
+	var up := top + 0.55
+	while up < -0.25:
+		p.ball(key, Vector3(0, up, 0), 0.020, 8)
+		up += 0.55
 	return nm
 
 
-## a standing lamp h high: a turned stem on a lotus, a bowl of fire or a glass globe on it
+## a standing lamp h high: a turned stem on a lotus, a dish, a candle, and over it a bell of clear glass
 static func stand_lamp(k: Cd, h := 1.5, glow := "g.oil", key := G) -> String:
 	var nm := "stand_%s_%s_%d" % [glow, key, int(h * 100)]
 	if k.has_part(nm):
@@ -368,50 +446,59 @@ static func stand_lamp(k: Cd, h := 1.5, glow := "g.oil", key := G) -> String:
 	var p := k.piece(nm)
 	k.shadeless(nm)
 	turn(p, key, [[0.0, 0.0], [0.20, 0.0], [0.21, 0.025], [0.17, 0.05], [0.09, 0.075], [0.05, 0.13], [0.035, 0.18], [0.055, 0.22], [0.030, 0.26], [0.024, h * 0.45], [0.045, h * 0.5], [0.024, h * 0.55], [0.022, h - 0.22], [0.05, h - 0.19], [0.03, h - 0.16], [0.085, h - 0.12], [0.10, h - 0.09]], 20)
-	p.loft(key, [[Cd.fluted(0.10, 8, 0.10, 0.0, 4, true), h - 0.115], [Cd.fluted(0.155, 8, 0.14, 0.0, 4, true), h - 0.05], [Cd.fluted(0.135, 8, 0.12, 0.0, 4, true), h - 0.055]])
-	turn(p, glow, [[0.03, h - 0.075], [0.078, h - 0.045], [0.098, h + 0.02], [0.092, h + 0.075], [0.058, h + 0.135], [0.047, h + 0.18], [0.056, h + 0.215], [0.076, h + 0.240], [0.071, h + 0.242], [0.050, h + 0.215], [0.040, h + 0.18], [0.0, h + 0.13]], 20)      # (a chimney of glass, open above: it had been an egg, and looked like one)
+	var hue := _hue(glow)
+	if hue == "":
+		p.loft(key, [[Cd.fluted(0.10, 8, 0.10, 0.0, 4, true), h - 0.115], [Cd.fluted(0.155, 8, 0.14, 0.0, 4, true), h - 0.05], [Cd.fluted(0.135, 8, 0.12, 0.0, 4, true), h - 0.055]])
+		turn(p, glow, [[0.03, h - 0.075], [0.078, h - 0.045], [0.098, h + 0.02], [0.092, h + 0.075], [0.058, h + 0.135], [0.047, h + 0.18], [0.056, h + 0.215], [0.076, h + 0.240], [0.071, h + 0.242], [0.050, h + 0.215], [0.040, h + 0.18], [0.0, h + 0.13]], 20)      # (a chimney of glass, open above: it had been an egg, and looked like one)
+	else:
+		turn(p, key, [[0.0, h - 0.060], [0.100, h - 0.052], [0.108, h - 0.040], [0.100, h - 0.034], [0.030, h - 0.036], [0.026, h - 0.012], [0.0, h - 0.012]], 20)
+		turn(p, "candle", [[0.0260, h - 0.014], [0.0255, h + 0.066], [0.0235, h + 0.092], [0.0150, h + 0.090], [0.0, h + 0.082]], 12)
+		turn(p, "g.flame", [[0.0, h + 0.090], [0.0105, h + 0.106], [0.0092, h + 0.130], [0.0, h + 0.180]], 8)
+		turn(p, "gc." + hue, [[0.072, h - 0.040], [0.090, h - 0.010], [0.101, h + 0.050], [0.094, h + 0.120], [0.072, h + 0.190], [0.056, h + 0.235], [0.060, h + 0.262], [0.071, h + 0.280]], 20)
+		turn(p, key, [[0.070, h - 0.044], [0.078, h - 0.040], [0.076, h - 0.032], [0.070, h - 0.030]], 20)
+		turn(p, key, [[0.0690, h + 0.277], [0.0745, h + 0.281], [0.0690, h + 0.285], [0.0670, h + 0.281]], 18)
 	p.sol_cyl(Vector3.ZERO, 0.16, h)
 	return nm
 
 
-## a star of coloured glass hung from y = 0, twelve points, its middle at -drop
-static func star_lamp(k: Cd, r := 0.32, drop := 2.0, glow := "g.oil", key := G) -> String:
-	var nm := "star_%s_%d_%d" % [glow, int(r * 100), int(drop * 100)]
+## a globe of pierced brass, r from its middle to its side, hung from y = 0, its middle at -drop: a flame in it, and three rows of stars cut through the sheet
+static func star_lamp(k: Cd, r := 0.32, drop := 2.0, glow := "g.oil", key := "brass") -> String:
+	var hue := _hue(glow)
+	if hue == "":
+		hue = "oil"
+	var nm := "globe_%s_%s_%d_%d" % [hue, key, int(r * 100), int(drop * 100)]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
 	k.shadeless(nm)
 	var c := Vector3(0, -drop, 0)
-	var g := (1.0 + sqrt(5.0)) * 0.5
-	var ico: Array = []
-	for s0: float in [-1.0, 1.0]:
-		for s1: float in [-1.0, 1.0]:
-			ico.append(Vector3(0, s0, s1 * g).normalized())
-			ico.append(Vector3(s0, s1 * g, 0).normalized())
-			ico.append(Vector3(s1 * g, 0, s0).normalized())
-	var near := 2.0 / sqrt(1.0 + g * g) + 0.02
-	for a in 12:
-		for b in range(a + 1, 12):
-			if (ico[a] as Vector3).distance_to(ico[b]) > near:
-				continue
-			for d in range(b + 1, 12):
-				if (ico[a] as Vector3).distance_to(ico[d]) > near or (ico[b] as Vector3).distance_to(ico[d]) > near:
-					continue
-				var A: Vector3 = ico[a] * r * 0.56
-				var B: Vector3 = ico[b] * r * 0.56
-				var D: Vector3 = ico[d] * r * 0.56
-				var tip := (A + B + D).normalized() * r
-				for e: Array in [[A, B], [B, D], [D, A]]:
-					var N := ((e[1] - e[0]) as Vector3).cross(tip - e[0]).normalized()
-					if N.dot(tip) < 0.0:
-						N = -N
-					p.face(glow, PackedVector3Array([c + e[0], c + e[1], c + tip]), N)
-					p.tube(key, PackedVector3Array([c + e[0], c + tip]), 0.006, 4)
-				for e: Array in [[A, B], [B, D], [D, A]]:
-					p.tube(key, PackedVector3Array([c + e[0], c + e[1]]), 0.006, 4)
-	turn(p, key, [[0.03, -drop + r * 0.9], [0.05, -drop + r * 0.95], [0.02, -drop + r * 1.08], [0.0, -drop + r * 1.12]], 10)
-	p.tube(key, PackedVector3Array([Vector3(0, -drop + r * 1.1, 0), Vector3.ZERO]), 0.006, 4)
-	tassel(p, "wo.#54201a", c - Vector3(0, r * 0.95, 0), 1.3)
+	var g := "pl." + hue
+	var b := p.buf(g)
+	var at := b.u.size()
+	var seg := 36
+	var rows := 20
+	var L0 := deg_to_rad(-78.0)
+	var L1 := deg_to_rad(66.0)
+	var prof: Array = []
+	for j in rows + 1:
+		var l := lerpf(L0, L1, float(j) / rows)
+		prof.append([cos(l) * r, sin(l) * r])
+	turn(p, g, prof, seg, c)
+	for i in range(at, b.u.size()):      # (u: once round; v: the latitude, from -0.5 to 0.5)
+		var j := (i - at) % (rows + 1)
+		var s := (i - at) / (rows + 1)
+		b.u[i] = Vector2(float(s) / seg, lerpf(L0, L1, float(j) / rows) / PI)
+	for q: Array in [[0.0, 0.016], [38.0, 0.010], [-42.0, 0.010]]:      # the bands that hold the sheets together
+		var l := deg_to_rad(float(q[0]))
+		var R := cos(l) * r
+		var Y := sin(l) * r
+		var w := r * float(q[1]) * 2.0
+		turn(p, key, [[R - 0.002, Y - w], [R + r * 0.022, Y - w * 0.6], [R + r * 0.022, Y + w * 0.6], [R - 0.002, Y + w]], seg, c)
+	var hi := sin(L1) * r
+	var lo := sin(L0) * r
+	turn(p, key, [[cos(L1) * r + 0.004, hi - 0.004], [cos(L1) * r + r * 0.03, hi + r * 0.03], [r * 0.30, hi + r * 0.10], [r * 0.20, hi + r * 0.30], [r * 0.24, hi + r * 0.36], [r * 0.10, hi + r * 0.44], [r * 0.05, hi + r * 0.60], [0.0, hi + r * 0.64]], 20, c)
+	turn(p, key, [[0.0, lo - r * 0.22], [r * 0.05, lo - r * 0.20], [r * 0.09, lo - r * 0.13], [r * 0.05, lo - r * 0.07], [r * 0.16, lo - r * 0.03], [cos(L0) * r + 0.003, lo + 0.004]], 18, c)
+	p.tube(key, PackedVector3Array([c + Vector3(0, hi + r * 0.62, 0), Vector3.ZERO]), 0.005, 4)
 	return nm
 
 
@@ -441,7 +528,10 @@ static func arm_lamp(k: Cd, glow := "g.oil", key := G) -> String:
 	p.mould(key, Cd.grow(l, -0.028, true), Cd.prof_rope(0.022, 0.032), true)
 	p.tube(key, Cd.bend(PackedVector3Array([Vector3(0, -0.06, 0.02), Vector3(0, -0.13, 0.15), Vector3(0, 0.0, 0.26)]), 0.10, 5), 0.013, 7)
 	turn(p, key, [[0.0, -0.02], [0.05, -0.005], [0.058, 0.012], [0.03, 0.03]], 12, Vector3(0, 0, 0.26))
-	turn(p, glow, [[0.028, 0.02], [0.062, 0.06], [0.070, 0.13], [0.052, 0.19], [0.066, 0.235]], 14, Vector3(0, 0, 0.26))
+	if _hue(glow) == "":
+		turn(p, glow, [[0.028, 0.02], [0.062, 0.06], [0.070, 0.13], [0.052, 0.19], [0.066, 0.235]], 14, Vector3(0, 0, 0.26))
+	else:
+		oil_cup(p, Vector3(0, 0.135, 0.26), 1.35, glow, key)
 	return nm
 
 
@@ -754,6 +844,22 @@ static func jar(k: Cd, h := 0.9, key := "gz.tq", trim := "gz.nv") -> String:
 	turn(p, G, [[h * 0.335, h * 0.53], [h * 0.345, h * 0.54], [h * 0.335, h * 0.555]], 28)
 	turn(p, trim, [[h * 0.22, h * 0.81], [h * 0.16, h * 0.86], [h * 0.15, h * 0.92], [h * 0.19, h * 0.98], [h * 0.195, h], [h * 0.17, h], [h * 0.13, h * 0.92], [h * 0.12, h * 0.8]], 28)
 	p.flat("obs", Cd.ring(20, h * 0.13), h * 0.86)
+	p.sol_cyl(Vector3.ZERO, h * 0.33, h)
+	return nm
+
+
+## a jar from the coast, white and painted in blue once round: h high
+static func painted_jar(k: Cd, h := 0.9, key := "ja.b") -> String:
+	var nm := "pjar_%s_%d" % [key, int(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	turn(p, "gz.wh", [[h * 0.165, 0.0], [h * 0.170, h * 0.02]], 36)
+	var at := p.buf(key).u.size()
+	turn(p, key, [[h * 0.170, h * 0.02], [h * 0.195, h * 0.12], [h * 0.275, h * 0.34], [h * 0.335, h * 0.55], [h * 0.325, h * 0.68], [h * 0.245, h * 0.79], [h * 0.165, h * 0.85], [h * 0.148, h * 0.91], [h * 0.180, h * 0.985], [h * 0.186, h]], 40)
+	_wrap(p, key, at, h * 0.335)
+	turn(p, "gz.wh", [[h * 0.186, h], [h * 0.168, h], [h * 0.132, h * 0.91], [h * 0.130, h * 0.82]], 36)
+	p.flat("obs", Cd.ring(20, h * 0.14), h * 0.84)
 	p.sol_cyl(Vector3.ZERO, h * 0.33, h)
 	return nm
 

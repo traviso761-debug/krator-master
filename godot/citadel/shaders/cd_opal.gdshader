@@ -8,6 +8,7 @@ uniform vec3 body : source_color = vec3(0.74, 0.84, 0.88);   // the milk
 uniform vec3 deep : source_color = vec3(0.10, 0.24, 0.34);   // what is under it
 uniform float fire = 1.0;
 uniform float rough = 0.10;
+uniform float zone = 0.0;                                    // of a great stone: whole tracts of it, so many metres wide, lie one way, and light and go out together
 uniform sampler2D grain : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 
 varying vec3 wp;
@@ -61,9 +62,19 @@ void fragment() {
 		float e = grains(p + float(l) * 17.3, id);
 		vec3 h = h3(id + 91.0);
 		vec3 ax = normalize(h * 2.0 - 1.0 + 0.001);
+		float base = 0.30;
+		float many = 0.0;
+		if (zone > 0.0) {
+			vec3 zi;
+			grains((wp + 0.35 * zone * sin(wp.yzx * 11.0) + R * cell * 2.0 * float(l)) / zone + 40.0, zi);
+			vec3 zh = h3(zi + 7.0);
+			ax = normalize(ax * 0.42 + normalize(zh * 2.0 - 1.0 + 0.001));
+			base = 0.04 + 0.62 * h3(zi + 23.0).x;
+			many = 0.34;
+		}
 		float a = abs(dot(ax, -R));                              // how it lies to the eye
-		float t = clamp(0.30 + (h.x - 0.5) * 0.42 + (1.0 - a) * 0.62, 0.0, 1.0);
-		float on = smoothstep(0.86, 1.16, h.y + 0.38 * a) * smoothstep(0.0, 0.34, e);
+		float t = clamp(base + (h.x - 0.5) * mix(0.42, 0.26, step(0.001, zone)) + (1.0 - a) * 0.62, 0.0, 1.0);
+		float on = smoothstep(0.86, 1.16, h.y * (1.0 - many) + (0.38 + 1.9 * many) * a) * smoothstep(0.0, 0.34, e);
 		on *= mix(1.0, 0.45, far) * (l == 0 ? 0.9 : 0.55) * fire;
 		c = mix(c, spectrum(t) * 1.05 + 0.02, clamp(on, 0.0, 1.0) * 0.82);
 		metal = max(metal, on * 0.5);

@@ -210,12 +210,12 @@ const HOLDS := {
 		{"at": [19.6, 8.1], "name": "the silver chest", "says": "By the dozen, in green flannel; and in the last cloth there are thirteen. The one too many lies at the end, with its handle turned down.", "with": [["spoon", 13]]},
 	],
 	"wheel": [
-		{"at": [-14.35, -6.6], "real": [[2, 4]], "words": "drawers"},
+		{"at": [-15.75, -6.6], "real": [[2, 4]], "words": "drawers"},
 		{"at": [-9.85, -21.55], "name": "the gloves of state", "says": "White kid, four dozen, and all of them for the left hand. The right one is kept bare, for giving to people. The maker sells by the pair.", "with": [["glove", 6]]},
 		{"at": [-13.05, -12.25], "name": "the winter collars", "says": "There was moth in it, and nobody had told them. We all stood and looked. One flew up, very small, and of better gold than anything else in the room.", "with": [["collar", 1]]},
 		{"at": [12.05, -6.55], "real": [[1, 3]], "name": "tea, by the hill", "says": "A drawer to a hill, and to the side of it, and to the hour at which it was picked. The hill that this one is from has come down since, into the river. There are four cups of it left.", "with": [["tea", 1]]},
-		{"at": [19.45, -6.55], "real": [[3, 3]], "name": "tea, by the guest", "says": "“For guests.” “For guests who stay.” They are not the same tea. I was given something out of the first, and have been here for two days.", "with": [["tea", 2]]},
-		{"at": [20.15, 9.35], "real": [[2, 1]], "name": "those that have gone blind", "says": "An opal may, from one day to the next, if it is let get dry. They lie in the dark here, in wet wool, and are looked at every new year. Some of them come back.", "with": [["opal", 3]]},
+		{"at": [18.35, -6.55], "real": [[3, 3]], "name": "tea, by the guest", "says": "“For guests.” “For guests who stay.” They are not the same tea. I was given something out of the first, and have been here for two days.", "with": [["tea", 2]]},
+		{"is": "drawers", "p": [9.2, 0.0, 21.3], "yaw": 135.0, "o": {"w": 0.78, "d": 0.42, "h": 0.74, "cols": 3, "rows": 4, "of": "blkw", "trim": "silv", "lined": "wo.#cfc6b2"}, "real": [[2, 1]], "name": "those that have gone blind", "says": "An opal may, from one day to the next, if it is let get dry. They lie in the dark here, in wet wool, and are looked at every new year. Some of them come back.", "with": [["opal", 3]]},
 	],
 	"yard": [
 		{"at": [-22.75, 10.5], "name": "the sawyers' chest", "says": "Her wedding cloth, with one corner cut out of it. I looked about for the corner. It was in the same chest, and had sleeves.", "with": [["linen", 1], ["small_shirt", 1]]},

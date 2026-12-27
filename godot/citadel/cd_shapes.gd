@@ -12,7 +12,7 @@ const BARE := {
 	"waiting": "panes tiles",
 	"feast": "floor horns tracks",
 	"spine": "window crossing",
-	"wheel": "water",
+	"wheel": "water mirrors",
 	"sultan": "ring stars year",
 	"upper": "water trees pears",
 	"tower": "sill stairs basin noon rods",

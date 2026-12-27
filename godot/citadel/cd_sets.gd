@@ -50,7 +50,7 @@ static func hung(z: Node3D, r: Dictionary, kind: String, x: float, z_: float, y:
 		"star":
 			nm = Parts.star_lamp(k, o.get("r", 0.32), drop, o.get("glow", "g.oil"), o.get("key", "gilt"))
 		"wheel":
-			nm = Parts.wheel_lamp(k, o.get("r", 1.2), o.get("n", 16), drop, o.get("wo", {}))
+			nm = Parts.wheel_lamp(k, o.get("r", 1.2), o.get("n", 16), drop, o.get("wo", {"wheel": o.get("wheel", false)}))
 		_:
 			nm = Parts.glass_lamp(k, drop, o.get("s", 1.0), o.get("glow", "g.oil"), o.get("key", "gilt"))
 	put(z, r, nm, x, z_, o.get("turn", 0.0), y)

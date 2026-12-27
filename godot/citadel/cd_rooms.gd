@@ -173,15 +173,21 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 				ops.append(u)
 		e["ops"] = ops
 		var bands: Array = []
+		var each: Dictionary = (st["each"] as Array)[j] if st.has("each") else {}      # (a band that is of another stuff on every wall: {its key: this wall's})
 		for q: Array in st["bands"]:
 			var q2 := q.duplicate()
 			q2[0] = float(q[0])
 			q2[1] = minf(float(q[1]), h)
+			q2[2] = each.get(q2[2], q2[2])
 			if float(q2[1]) > float(q2[0]):
 				bands.append(q2)
 		k.wall2(a, b, r["c"], 0.0, h, ops, bands, {"t": o.get("t", 0.5), "solid": false, "foot": y0})
 		k.push(fr)
 		k.walls_solid(L, 0.0, h, ops, o.get("t", 0.5))
+		if not st.get("plain", false):
+			for q: Array in bands:
+				if FRAMES.has(str(q[2])) and float(q[1]) - float(q[0]) > 0.7:
+					framed(k, L, float(q[0]), float(q[1]), ops, FRAMES[str(q[2])], q[3] if q.size() > 3 else 0.0)
 		for u: Dictionary in set_:
 			unit(z, k, u, h)
 		if st.has("frieze"):
@@ -212,6 +218,50 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 				_window(z, fr, op)
 		_shade(z, L, maxf(h, float(r["h"])) if st.has("ceil") else h, fr, ops)      # (up to the lid, however low the ceiling hangs: else the sun comes in between them)
 	return out
+
+
+## A DADO OF TILE IS A CARPET ON A WALL (2026-12-27; it had run on behind every door like paper): each free stretch of it has a border of its own all round, whole tiles, and
+## corners. In the wall's frame; ops: what is cut into the wall (the border stops at its outermost moulding); y0, y1 the dado's foot and head
+const FRAMES := {"haft": "bo.turq", "kash": "bo.blue", "zell": "bo.blue", "mtur": "bo.blue", "lot.b": "bo.white", "zel.t": "bo.white"}
+static func framed(k: Cd, L: float, y0: float, y1: float, ops: Array, key: String, z := 0.0, w := 0.16) -> void:
+	if not KFxSwitch.on("cd_framed"):
+		return
+	var cuts: Array = []
+	for op: Dictionary in ops:
+		var wide := 0.0
+		for q: Array in op.get("orders", []):
+			wide += float(q[0])
+		var line := Cd.hole(op)
+		var lo := INF
+		var hi := -INF
+		for q in 7:
+			var x := Cd._across(line, lerpf(y0 + 0.01, y1 - 0.01, q / 6.0))
+			if x.y > x.x:
+				lo = minf(lo, x.x)
+				hi = maxf(hi, x.y)
+		if hi > lo:
+			cuts.append(Vector2(lo - wide, hi + wide))
+	var zz := z + 0.0035
+	var strip := func(a: Vector2, along: Vector2, up: Vector2, l: float, n: int, u0: float) -> void:
+		var b := a + along * l
+		k.piece_of(key, Vector3(a.x, a.y, zz), Vector3(b.x, b.y, zz), Vector3(b.x + up.x * w, b.y + up.y * w, zz), Vector3(a.x + up.x * w, a.y + up.y * w, zz), Rect2(u0 * 0.16, 0.16, n * 0.16, 0.16))
+	var j := 0
+	for s: Vector2 in Cd._sub([Vector2(0.0, L)], cuts):
+		var l := s.y - s.x - 2.0 * w
+		var h := y1 - y0 - 2.0 * w
+		if l < w:
+			continue
+		var n := maxi(1, roundi(l / w))
+		var m := maxi(1, roundi(h / w))
+		# (a wall's y runs up, and Vector2.DOWN is y = 1)
+		strip.call(Vector2(s.x + w, y0), Vector2.RIGHT, Vector2.DOWN, l, n, j * 1.0)
+		strip.call(Vector2(s.x + w, y1 - w), Vector2.RIGHT, Vector2.DOWN, l, n, j + 2.0)
+		strip.call(Vector2(s.x + w, y0 + w), Vector2.DOWN, Vector2.LEFT, h, m, j + 1.0)
+		strip.call(Vector2(s.y, y0 + w), Vector2.DOWN, Vector2.LEFT, h, m, j + 3.0)
+		for q in 4:
+			var c := Vector2(s.x if q % 2 == 0 else s.y - w, y0 if q < 2 else y1 - w)
+			k.piece_of(key, Vector3(c.x, c.y, zz), Vector3(c.x + w, c.y, zz), Vector3(c.x + w, c.y + w, zz), Vector3(c.x, c.y + w, zz), Rect2(((q + j) % 4) * 0.16, 0.0, 0.16, 0.16))
+		j += 1
 
 
 ## where the units go along a wall: as many as fit in each free length, evenly, the list's first in the middle and then turn about outward
@@ -302,6 +352,7 @@ static func floor_(z: Node3D, r: Dictionary, f: Dictionary) -> void:
 	var y: float = r["y"]
 	var p: PackedVector2Array = r["poly"]
 	var a := p
+	var laid: String = sawn(z, str(f["key"])) if f.get("sawn", true) and not f.has("dots") else str(f["key"])
 	for b: Array in f.get("border", []):
 		var q := Cd.inset(a, b[0])
 		k.band(str(b[1]), a, q, y)
@@ -329,12 +380,26 @@ static func floor_(z: Node3D, r: Dictionary, f: Dictionary) -> void:
 			_dotted(k, a, holes, f, y)
 		else:
 			for q: PackedVector2Array in cut(a, holes):
-				k.flat(str(f["key"]), q, y, true, f.get("uo", Vector2.ZERO))
+				k.flat(laid, q, y, true, f.get("uo", Vector2.ZERO))
 		for q: PackedVector2Array in cut(p, f["wells"]):
 			k.sol_floor(q, y)
 		return
-	flat_hole(k, str(f["key"]), a, hole, y, true, f.get("uo", Vector2.ZERO))
+	flat_hole(k, laid, a, hole, y, true, f.get("uo", Vector2.ZERO))
 	k.sol_floor(p, y)
+
+
+## a polished stone, as a floor, is laid in slabs (cd_mats.gd "laid."); the same key for whatever is no polished stone or is laid already
+static func sawn(z: Node3D, key: String) -> String:
+	if not KFxSwitch.on("cd_slabs"):
+		return key
+	var s: Dictionary = z.mats.call("spec", key)
+	var lib: String = s.get("lib", "")
+	if s.has("cs") or s.has("s") or s.has("mat"):
+		return key
+	for q: String in ["stone.marble", "stone.travertine", "stone.soapstone", "stone.basalt.polished", "stone.onyx", "stone.porphyry", "stone.nephrite", "stone.amazonite", "stone.lapis", "rock.marble.white"]:
+		if lib.begins_with(q) and not lib.contains("ashlar"):
+			return "laid." + key
+	return key
 
 
 ## "dots": [size, [keys]]: large slabs with their corners cut off, and where four of them meet a small stone of another kind. The grain of every other slab lies across

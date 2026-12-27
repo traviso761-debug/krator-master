@@ -52,6 +52,9 @@ const CARDS := {
 	"petal": ["card.petal.coral", 3, "leaf", 0.42, 0.26, 14, {"back": 0.9}], "crest": ["card.feather.crest", 1, "leaf", 0.85, 0.75, 5, {}], "pleat": ["card.hood.pleat", 3, "leaf", 0.75, 0.62, 8, {}],
 	"trumpetflower": ["card.flower.angeltrumpet", 3, "hang", 0.36, 0.36, 1, {}], "bloom": ["card.flower.bloom", 3, "tuft", 0.22, 0.26, 2, {"up": 0.5}],
 	"pad": ["card.lotus", 3, "pad", 0.55, 0.55, 1, {}], "victoria": ["card.lily.victoria", 1, "pad", 1.7, 1.7, 1, {}], "lotus": ["card.lotus.bloom", 3, "bloom", 0.42, 0.42, 1, {}], "rainbowlily": ["card.lily.iridescent", 1, "pad", 0.62, 0.62, 1, {"back": 0.9}],
+	# (the vine in the Tea room: a leaf with five fingers, taken grey and given the vine's own green; a few have begun to turn)
+	"vine": ["card.lobed", 3, "mat", 0.19, 0.19, 1, {"cells": [1, 3, 5, 7], "sat": 0.0, "tint": Vector3(0.30, 0.56, 0.115), "tint2": Vector3(0.62, 0.86, 0.17), "back": 0.95, "up": 0.0, "sway": 0.006}],
+	"vine.y": ["card.lobed", 3, "mat", 0.18, 0.18, 1, {"cells": [1, 3, 5, 7], "sat": 0.30, "tint": Vector3(0.90, 0.80, 0.20), "tint2": Vector3(0.78, 0.58, 0.16), "back": 0.95, "up": 0.0, "sway": 0.006}],
 	"creeper": ["card.creeper.beach", 3, "mat", 0.62, 0.62, 5, {}], "night": ["card.sunrosette", 3, "mat", 0.26, 0.26, 5, {}], "jadeplant": ["card.jade", 3, "mat", 0.42, 0.42, 5, {}],
 	"curtain": ["card.vine.hanging.2", 1, "hang", 1.8, 1.4, 3, {"tint": Vector3(1.9, 2.3, 1.5), "tint2": Vector3(2.5, 2.7, 1.8)}], "curtain2": ["card.vine.hanging.5", 1, "hang", 1.6, 1.3, 3, {"tint": Vector3(1.9, 2.2, 1.5), "tint2": Vector3(2.5, 2.6, 1.8)}],
 	# (the climbers on the arches: a white blossom, dyed)

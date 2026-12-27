@@ -1604,9 +1604,67 @@ var weather := false      # (what is in it stands in the open, whatever its zone
 func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, folded := []) -> Dictionary:
 	var sp: Variant = parent.get("spec")
 	mats.set("outside", weather or sp is Dictionary and ((sp as Dictionary).is_empty() or bool((sp as Dictionary).get("out", false))))      # (where it rains: cd_mats.gd `weathered`)
+	var from := parent.get_child_count()
+	var lean := KFxSwitch.on("cd_lod")
+	var herds := _in_herds() if lean else []
 	var st := _build_cut(parent, mats, body, layers, folded)
 	mats.set("outside", false)
+	for nm: String in herds:
+		part_far.erase(nm)
+	if lean:
+		_simpler(parent, from, herds)
 	return st
+
+
+## SEEN FROM AFAR A THING IS DRAWN MORE SIMPLY. The kit makes everything as fine as a hand's breadth from the eye wants it, and the engine can only simplify a mesh that brings its
+## simpler versions along, and only by how far off the GROUP stands: of the gilt wheels on the houses' fronts (1,416 triangles each) 686 were one group as wide as the citadel, a
+## million triangles in every view and in every ring of the sun's shadow. So a part of FINE triangles or more brings simpler versions of itself, and one that comes to MANY in a
+## zone stands in groups of a few houses each. The engine takes a simpler one only where nobody can tell (a pixel). `--fx-off=cd_lod`
+const FINE := 240
+const MANY := 20000
+const WIDE := 36.0
+static var spent := [0, 0]      # (meshes made simpler, milliseconds it took: citadel.gd says so)
+static var _simple := {}
+
+
+func _in_herds() -> Array:
+	var out := []
+	for nm: String in puts:
+		if float(part_far.get(nm, 0.0)) <= 0.0 and (puts[nm] as Array).size() > 3:
+			var t: int = parts[nm].tris()      # (a part may be the Sanctum's, of its kit and not of this)
+			if t >= FINE and t * (puts[nm] as Array).size() >= MANY:
+				part_far[nm] = WIDE * 2.0      # (sn_kit.gd `herd`: groups half as wide as that)
+				out.append(nm)
+	return out
+
+
+static func _simpler(parent: Node3D, from: int, herds: Array) -> void:
+	var t0 := Time.get_ticks_msec()
+	var own := herds.map(func(nm: String) -> String: return ("P_" + nm).validate_node_name())
+	for i in range(from, parent.get_child_count()):
+		var c := parent.get_child(i)
+		var mm: MultiMesh = (c as MultiMeshInstance3D).multimesh if c is MultiMeshInstance3D else null
+		var m: Mesh = mm.mesh if mm != null else ((c as MeshInstance3D).mesh if c is MeshInstance3D else null)
+		if not m is ArrayMesh:
+			continue
+		if mm != null and own.any(func(q: String) -> bool: return str(c.name) == q or str(c.name).begins_with(q + "_h") or str(c.name).begins_with(q + "_lit") or str(c.name).begins_with(q + "_r")):
+			(c as GeometryInstance3D).visibility_range_end = 0.0      # (in groups, but seen from as far as ever)
+		var t := 0
+		for s in (m as ArrayMesh).get_surface_count():
+			t += (m as ArrayMesh).surface_get_array_index_len(s) / 3
+		if t < FINE or mm == null and m.get_aabb().size.length() > 12.0:      # (a wall as wide as its house is never far off)
+			continue
+		if not _simple.has(m):
+			var im := ImporterMesh.from_mesh(m)
+			im.generate_lods(25.0, 60.0, [])
+			_simple[m] = im.get_mesh()
+			spent[0] += 1
+		if mm != null:
+			mm.mesh = _simple[m]
+		else:
+			(c as MeshInstance3D).mesh = _simple[m]
+	_simple.clear()
+	spent[1] += Time.get_ticks_msec() - t0
 
 
 func _build_cut(parent: Node3D, mats: Object, body: CollisionObject3D, layers: int, folded: Array) -> Dictionary:

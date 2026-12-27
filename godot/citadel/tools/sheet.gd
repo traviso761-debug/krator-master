@@ -5,7 +5,7 @@ extends SceneTree
 const Kit := preload("res://citadel/cd_kit.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth"]
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -13,6 +13,8 @@ var step := 0
 var cam: Camera3D
 var holder: Node3D
 var shots: Array = []
+var we: WorldEnvironment
+var sun: DirectionalLight3D
 
 
 func _initialize() -> void:
@@ -20,7 +22,7 @@ func _initialize() -> void:
 	out = a[0] if a.size() > 0 else "."
 	want = Array(a.slice(1)) if a.size() > 1 else SETS.duplicate()
 	mats = Mats.new()
-	var we := WorldEnvironment.new()
+	we = WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.55, 0.66, 0.78)
@@ -32,6 +34,7 @@ func _initialize() -> void:
 	we.environment = e
 	root.add_child(we)
 	var s := DirectionalLight3D.new()
+	sun = s
 	s.rotation = Vector3(deg_to_rad(-42), deg_to_rad(-35), 0)
 	s.light_energy = 1.6
 	s.light_color = Color(1.0, 0.94, 0.84)
@@ -94,6 +97,51 @@ func _process(_d: float) -> bool:
 
 func _look(from: Vector3, to: Vector3) -> void:
 	cam.look_at_from_position(from, to)
+
+
+## the lamps of the house in a dark room, each with the light it throws; and again from an arm's length
+func _lamps(k: Kit, near := false) -> void:
+	we.environment.background_color = Color(0.02, 0.02, 0.025)
+	we.environment.ambient_light_energy = 0.05
+	we.environment.glow_enabled = true
+	we.environment.glow_intensity = 0.4
+	sun.visible = false
+	k.wall2(Vector2(-7, -1.6), Vector2(7, -1.6), Vector2(0, 5), 0.0, 5.0, [], [[0.0, 1.1, "zell"], [1.1, 5.0, "lw.#7c5a6a"]])
+	var L := func(p: Vector3, col: Color, e: float) -> void:
+		var o := OmniLight3D.new()
+		o.position = p
+		o.light_color = col
+		o.light_energy = e
+		o.omni_range = 5.5
+		o.shadow_enabled = true
+		holder.add_child(o)
+	var W := Color(1.0, 0.86, 0.69)
+	k.put(Parts.wheel_lamp(k, 1.2, 20, 2.6), Transform3D(Basis.IDENTITY, Vector3(-4.6, 5.0, 0)))
+	L.call(Vector3(-4.6, 2.1, 0), W, 1.6)
+	k.put(Parts.glass_lamp(k, 2.7, 1.6), Transform3D(Basis.IDENTITY, Vector3(-1.9, 5.0, 0)))
+	L.call(Vector3(-1.9, 2.1, 0), W, 1.0)
+	k.put(Parts.star_lamp(k, 0.34, 2.7), Transform3D(Basis.IDENTITY, Vector3(-0.2, 5.0, 0)))
+	L.call(Vector3(-0.2, 1.8, 0.0), W, 0.8)
+	k.put(Parts.star_lamp(k, 0.26, 2.4, "g.sky"), Transform3D(Basis.IDENTITY, Vector3(1.0, 5.0, 0)))
+	L.call(Vector3(1.0, 2.2, 0.0), Color(0.5, 0.75, 1.0), 0.6)
+	k.put(Parts.glass_lamp(k, 2.3, 1.2, "g.rose"), Transform3D(Basis.IDENTITY, Vector3(2.1, 5.0, 0)))
+	k.put(Parts.stand_lamp(k, 1.5), Transform3D(Basis.IDENTITY, Vector3(3.2, 0.0, 0)))
+	L.call(Vector3(3.2, 1.9, 0), W, 0.9)
+	k.put(Parts.arm_lamp(k), Transform3D(Basis.IDENTITY, Vector3(4.4, 1.9, -1.6)))
+	L.call(Vector3(4.4, 2.2, -1.1), W, 0.6)
+	k.put(Parts.stand_lamp(k, 0.34, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(3.8, 0.0, 1.0)))
+	k.put(Parts.wheel_lamp(k, 0.9, 12, 2.6, {"wheel": true}), Transform3D(Basis.IDENTITY, Vector3(5.7, 5.0, 0)))
+	L.call(Vector3(5.7, 2.1, 0), W, 1.0)
+	if near:
+		_look(Vector3(-0.7, 2.25, 1.75), Vector3(-0.72, 2.25, 0))
+		cam.fov = 62
+	else:
+		_look(Vector3(0.3, 1.9, 6.6), Vector3(0.3, 2.35, 0))
+		cam.fov = 72
+
+
+func _lampnear(k: Kit) -> void:
+	_lamps(k, true)
 
 
 func _cols(k: Kit) -> void:

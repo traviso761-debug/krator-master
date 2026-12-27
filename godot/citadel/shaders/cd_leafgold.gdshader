@@ -13,6 +13,7 @@ uniform vec3 under = vec3(0.27, 0.20, 0.135);
 uniform vec4 rub = vec4(1.06, 1.50, 0.46, 1.0);
 uniform float worn = 0.10;       // everywhere
 uniform float dim = 1.0;
+uniform float even = 0.0;        // how much better than usual the squares lie in one plane
 vec2 h2(vec2 q) { q = mod(q, 4096.0); vec3 a = fract(vec3(q.xyx) * vec3(0.1031, 0.1030, 0.0973)); a += dot(a, a.yzx + 33.33); return fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0; }
 float gn(vec2 q) {
 	vec2 i = floor(q), f = fract(q);
@@ -48,13 +49,13 @@ void fragment() {
 	float low = smoothstep(-0.05, 0.42, h) * 0.45 + 0.55;      // (dust and shoe-black near the floor)
 	ALBEDO = mix(mix(red, under * gl, raw), leafc, 1.0 - gone) * low * dim;
 	METALLIC = (1.0 - gone) * 0.92;
-	ROUGHNESS = mix(0.86, 0.36 + 0.10 * r.x + 0.10 * gn(q * 9.0), 1.0 - gone);
+	ROUGHNESS = mix(0.86, 0.36 + 0.10 * r.x * (1.0 - even) + 0.10 * gn(q * 9.0), 1.0 - gone);
 	SPECULAR = 0.4;
 	// the leaf lies as the ground lies, and every square a little otherwise
 	vec3 n = texture(nrm, q / tile).xyz * 2.0 - 1.0;
 	float s = 0.0016;
 	vec2 cr = vec2(gn((q + vec2(s, 0.0)) * 62.0) - gn((q - vec2(s, 0.0)) * 62.0), gn((q + vec2(0.0, s)) * 62.0) - gn((q - vec2(0.0, s)) * 62.0)) * fine;
-	vec2 t = n.xy * 0.30 + (r * 0.030 - cr * 0.16) * (1.0 - gone);
+	vec2 t = n.xy * 0.30 + (r * 0.030 * (1.0 - even) - cr * 0.16) * (1.0 - gone);
 	NORMAL_MAP = normalize(vec3(t, 1.0)) * 0.5 + 0.5;
 	NORMAL_MAP_DEPTH = 1.0;
 }

@@ -112,6 +112,112 @@ func finish(static_root: Node3D) -> void:
 	if h != 0 and not (gi_spec as Dictionary).is_empty():      # (the bake's name is made of what hangs under the zone itself: a room under a node of its own has to say that it has changed)
 		for g: Dictionary in [gi_spec] + (gi_more as Array):
 			g["rooms"] = h
+	if KFxSwitch.on("cd_still"):
+		stats["still"] = _still_twins()
+
+
+## A LAMP KEEPS ITS SHADOW FROM FRAME TO FRAME for as long as nothing stirs in its light; and to the renderer a stuff whose shader moves its threads by the clock stirs always. One
+## curtain, and every lamp near it drew its whole room anew, six faces of it, in every frame: in a furnished room five draws of every six were that (measured 2026-12-27). So such
+## a stuff casts no shadow itself any more. Beside it hangs a twin that is nothing but a shadow, drawn by the same shader with its clock stopped. (People do stir: theirs stay.)
+func _still_twins() -> int:
+	var n := 0
+	for c: Node in find_children("*", "GeometryInstance3D", true, false):
+		var g := c as GeometryInstance3D
+		if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			continue
+		var mm: MultiMesh = (g as MultiMeshInstance3D).multimesh if g is MultiMeshInstance3D else null
+		var m: Mesh = mm.mesh if mm != null else ((g as MeshInstance3D).mesh if g is MeshInstance3D else null)
+		if m == null or m.get_surface_count() == 0:
+			continue
+		var some := stirs(g.material_override)
+		if g.material_override == null:
+			for j in m.get_surface_count():
+				some = some or stirs(m.surface_get_material(j))
+		if not some:
+			continue
+		var t: GeometryInstance3D
+		if mm != null:
+			t = MultiMeshInstance3D.new()
+			var q := mm
+			if g.material_override == null:      # (its stuffs are the mesh's own: the twin needs a mesh of its own, and the same places)
+				q = mm.duplicate()
+				q.mesh = _stopped_mesh(m)
+			(t as MultiMeshInstance3D).multimesh = q
+		else:
+			t = MeshInstance3D.new()
+			(t as MeshInstance3D).mesh = m if g.material_override != null else _stopped_mesh(m)
+		if g.material_override != null:
+			t.material_override = stopped(g.material_override)
+		t.name = str(g.name) + "_shade"
+		t.layers = g.layers
+		t.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		t.visibility_range_begin = g.visibility_range_begin
+		t.visibility_range_end = g.visibility_range_end
+		t.add_to_group("no_twin")
+		t.set_meta("shade", true)
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.add_child(t)
+		n += 1
+	twins += n
+	return n
+
+
+## does this stuff's shader move what it draws by the clock?
+static var twins := 0
+static var _stir := {}      # a shader -> true or false
+static var _stop := {}      # a shader or a stuff -> the same with its clock stopped
+static func stirs(m: Material) -> bool:
+	if not m is ShaderMaterial or (m as ShaderMaterial).shader == null:
+		return false
+	var sh := (m as ShaderMaterial).shader
+	if not _stir.has(sh):
+		var v := _body_of(sh.code, "vertex")
+		var f := _body_of(sh.code, "fragment")
+		_stir[sh] = _clock().search(v) != null or _clock().search(f) != null and (f.contains("discard") or f.contains("ALPHA_SCISSOR"))
+	return _stir[sh]
+
+
+static func _body_of(code: String, nm: String) -> String:
+	var at := code.find("void " + nm + "()")
+	if at < 0:
+		return ""
+	var i := code.find("{", at)
+	var deep := 1
+	var j := i + 1
+	while deep > 0 and j < code.length():
+		var c := code[j]
+		deep += 1 if c == "{" else (-1 if c == "}" else 0)
+		j += 1
+	return code.substr(i, j - i)
+
+
+static func _clock() -> RegEx:
+	var r := RegEx.new()
+	r.compile("\\bTIME\\b")
+	return r
+
+
+static func stopped(m: Material) -> Material:
+	if not stirs(m):
+		return m
+	if not _stop.has(m):
+		var sh := (m as ShaderMaterial).shader
+		if not _stop.has(sh):
+			var o := Shader.new()
+			o.code = _clock().sub(sh.code, "0.0", true)
+			_stop[sh] = o
+		var q := m.duplicate() as ShaderMaterial
+		q.shader = _stop[sh]
+		_stop[m] = q
+	return _stop[m]
+
+
+static func _stopped_mesh(m: Mesh) -> Mesh:
+	var q := m.duplicate() as Mesh
+	for j in q.get_surface_count():
+		q.surface_set_material(j, stopped(q.surface_get_material(j)))
+	return q
 
 
 ## TWO ROOMS' BOXES OF BOUNCED LIGHT HAVE TO MEET inside the wall between them. Where they do not, the reveal of the door has the sky's light on it: a blue seam in a
@@ -388,8 +494,23 @@ func rec(rid: String) -> Dictionary:
 	return preload("res://citadel/cd_rooms.gd").rec(self, rid if rid.contains(".") else id + "." + rid)
 
 
+## AN EYE GETS USED TO LAMPLIGHT. A flame by itself is orange, and as it was written down every lamplit room of the first draft was orange too: purple coats went brown and no blue was
+## left in any of them. Whoever has sat in such a room for a minute sees a white cloth as white, only warm. So a flame's colour goes PALE of the way to white, and is a little
+## brighter for it. Fires, braziers, coloured glass and the daylight stay what they are. `--fx-off=cd_used`
+const PALE := 0.40
+static func used_to(col: Color) -> Array:
+	if not (col.r >= col.g and col.g > col.b and col.g > 0.62 and col.b < 0.86 and col.b > 0.30):
+		return [col, 1.0]
+	var c := col.lerp(Color(col.r, col.r, col.r), PALE)
+	return [c, 1.08 * col.srgb_to_linear().get_luminance() / c.srgb_to_linear().get_luminance()]
+
+
 # ------------------------------------------------------------------ the clock
 func _lamp(l: Light3D, col: Color, e: float, o: Dictionary) -> void:
+	if not o.get("raw", false) and KFxSwitch.on("cd_used"):
+		var q := used_to(col)
+		col = q[0]
+		e *= float(q[1])
 	super(l, col, e, o)
 	if o.get("out", false):      # (a lamp under a porch: it lights what stands under the sky as well)
 		l.light_cull_mask |= 1

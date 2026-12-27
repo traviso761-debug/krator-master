@@ -73,6 +73,6 @@ $L -s res://tests/citadel_mount_test.gd -- --citadel --no-gi --zones=land,walls,
 ## Files
 
 `PLAN.md` section 10 lists them. In short: `../citadel.gd` is the host; `cd_plan.gd`, `cd_water.gd` and `cd_song.gd` are the design as data; `cd_z_<zone>.gd` builds a
-zone and `cd_shell_<place>.gd` the outside of a house; `cd_kit.gd`, `cd_parts.gd`, `cd_sets.gd`, `cd_craft.gd` and `cd_mats.gd` are what they build with, on the
+zone (the Wheel House's rooms are `cd_wheel_<room>.gd`) and `cd_shell_<place>.gd` the outside of a house; `cd_kit.gd`, `cd_parts.gd`, `cd_sets.gd`, `cd_craft.gd` and `cd_mats.gd` are what they build with, on the
 Sanctum's mason's kit; `cd_words*.gd`, `cd_wares*.gd`, `cd_holds.gd` and `cd_shapes.gd` are what one reads, takes and opens; `cd_sim_*.gd`, `cd_folk*.gd`,
 `cd_people.gd` and `cd_talk.gd` are the people.

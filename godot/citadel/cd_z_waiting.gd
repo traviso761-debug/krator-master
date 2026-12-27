@@ -641,7 +641,7 @@ static func _tile(z: Node3D) -> void:
 		k.pop())
 	# light: the drum's blue glass, and day by the loggia's door
 	z.area(Vector3(-9.3, 11.4, -1.9), Vector3(0, -1, 0), 7.0, 7.0, Color(0.78, 0.92, 1.0), 0.40, 15.0, {"role": "day", "gi": 1.1, "fog": 0.3, "spec": 0.4})
-	Sets.hung(z, r, "wheel", 0.0, 0.0, 13.5, 8.9, 1.9, 11.0, {"r": 1.5, "n": 24, "shadow": false})
+	Sets.hung(z, r, "wheel", 0.0, 0.0, 13.5, 8.9, 1.9, 11.0, {"r": 1.5, "n": 24, "shadow": false, "wheel": true})
 	for q: Array in [[0, -4.6], [0, 4.6], [2, -4.6], [2, 4.6]]:
 		Sets.arm(z, r, q[0], q[1], 2.10, 0.7, 5.0, {"key": "brass"})
 	# the merchants' places: four carpets, each with its low table, its scales and its samples

@@ -215,7 +215,7 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 - **The Hall of the Decree.** *A stately pleasure-dome decree.* **A white hall strung like a loom.** Its one motif is line, and the only red in it is thread. In the black floor seventy-two white strings run from the throne to the door, as many as a dulcimer has
   *(p)*, and part round the one place without a line: where somebody stands. In the aisles, behind white arches, the threads of seventeen reigns hang from the beam. One petition is heard in a week. Whoever is heard holds up one end of a red thread and the Sultan
   has the other for as long as it takes; granted, it is strung from top to bottom; refused, it is cut over the raised hand and hangs. So one sees from across the hall who gave: under the height of a raised hand the wall is red or it is black *(p)*. After every fifty-second thread there is a gap, so the
-  years can be counted: a hundred and ninety-seven, of which the ninth reign has twenty, the tenth three and a half and the present one twenty-two so far *(p)*. It is read like a line of writing, from the throne round by the door and back. The first Sultan granted everything, the second had nothing left to grant; the ninth heard more than any other and granted next to none, and whoever comes in has them on the right hand, which the ushers call an accident of arithmetic; the twelfth came
+  years can be counted: a hundred and ninety-four, of which the ninth reign has twenty, the tenth three and a half and the present one twenty-two so far *(p)*. It is read like a line of writing, from the throne round by the door and back. The first Sultan granted everything, the second had nothing left to grant; the ninth heard more than any other and granted next to none, and whoever comes in has them on the right hand, which the ushers call an accident of arithmetic; the twelfth came
   down once and stood on the stone themselves, with a white thread and nobody at the other end; the present one cannot say no, and on the bare wall that is left the Vizier has worked out in chalk how long there is still room: seven years, each a little wider than the last
   *(p)*. The scissors are the Vizier's; they are oiled every Manḍē and have not been used in this reign *(p)*. No flame may stand nearer to the threads than three paces *(p)*. Over it all a net of ribs with the same lines drawn on inward, 24 m up; one wheel window 10 m
   across, whose picture goes over the floor and up the throne. From the floor the lines are only lines; the few who sit behind the screens upstairs can see what they are the lines of, and it looks back
@@ -345,6 +345,21 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   ambassadors *(p)*.
 - **The yard** and its Gate of Loads: nobody may be asked their business until they have put down what they are carrying *(p)*. The Treasury allowed it one colour, and the dyers have so far found fifty-seven of it *(p)*.
 
+### The house of Kolariji (2026-12-27)
+
+The history is the owner's and stands in `LORE.md` 6.13: the two kingdoms, the invasion eight hundred years ago, Samyu I proclaimed Sultan of all Xanadu, Oidong given to the Monks in
+perpetuity, the Black Ninth fallen out with the eight and never quite gone, and five Sultans with something to their names. The palace had its reigns already, seventeen of them, wound round
+the walls of the Hall of the Decree at 29 cm a year. How the two are joined is only *proposed*:
+
+- **The seventeen are the house's, not the Sultanate's.** The palace as it stands is 194 years old. **Nathan IV** built it with the first gold out of Kold-Lod and called his own reign the
+  first, having won back what an ancestor of his, Rishtowar VII, had died for. Long before him there were others.
+- **Danyu, the Gardener, is the sixth** (fifteen years; three threads in five cut), **Samyu V the seventh** (nine years; hardly a thread cut, and the state's accounts in the red), **Andhoni III
+  the ninth** (twenty years; next to every thread cut), **Davit II the twelfth** (thirteen years; he answered in white thread). The other twelve have no names.
+- **The wedding was the one feast the ninth ever gave**, and the Black Ninth poured, eighty-eight years ago. The bridegroom would not take the chair where his father had fallen. It was his
+  brother who was carried in, who was seven: the tenth reign, three years and a half, in which whoever had brought a story was heard.
+- **The Dome is black and white because it is in mourning.** It was all colours until that evening. They did it in one winter, and nobody has given the order to stop.
+- Nobody in the house tells any of this in one piece. It is there in things that are a little out of place, and a visitor who has seen five of them knows more than the ushers say.
+
 ### The colours, place by place (2026-12-26, second pass; *proposed*)
 
 Each place has one bold colour that belongs to it, and its neighbour another. All of it is lime, glaze, silk, wood, stone or petals.
@@ -355,9 +370,14 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Its gallery | Peacock lime, a red runner |
 | The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them |
 | The Library | Plum walls, a painted cedar ceiling in red and gold, peacock posts, books in dyed leather, a dome with the Song in it in blue |
-| The Wheel House | Eight rooms in the colours of eight Orders, all of them mirrored in the black pool in the middle |
-| Its Room of Strings and Swords | Velvet and lime in violet under gilt coffers; lutes on old gold silk; behind the shapes cut out of the plaster screen (a flask, a lute, a cup) gold leaf, and a small lamp below each, out of sight |
-| Its Physicians' Room | White, on a floor of white marble and green stone; and along one wall all their bottles before a sheet of milky glass with lamps behind it, so that one sees what has turned |
+| The Wheel House | Eight rooms in the colours of eight Orders round a hall of mirror mosaic, every piece of glass leaning its own way. Behind each of its doors, but in the black pool only, stands the room's colour; over each wall lies the lime of the room behind it |
+| Its Room of Gifts | Leaf gold on red bole, rubbed off as high as a shoulder reaches; in niches of crimson velvet one gift each |
+| Its Tea Room | Malachite, dark green lime, old leaf gold for a sky, and one vine out of one tub over all of it |
+| Its Room of Opals | Black: 1,104 small niches, in each a lamp and a stone, under pleated black silk. What colour there is comes out of the stones |
+| Its Room of Dreams | A tent of white linen dipped in indigo, darkest at the top; one lamp throws a wheel of stars on it |
+| Its Room of Strings and Swords | An instrument case: stamped gilt leather below, presses lined with plum velvet; above, plaster from plum into indigo, cut through in the shapes of flasks and lutes, with old gold leaf behind them and a small lamp below each, out of sight |
+| Its Physicians' Room | White, all of it: marble, lime, linen, silver. The only colour is what one takes, in 144 bowls on a stair, laid out as a person is, the head's at the top; and over the drawers a picture of somebody cut open like a house (`tools/make_body.py`) |
+| Its Room of Robes | Crimson, by the metre: an arcade of presses, robes of state in it all alike, and between them doors that are all looking-glass |
 | The Sultan's bath | Teal, patterned tile, star lamps |
 | His wardrobe | Malachite lime over walnut, so that 363 coats in every colour have one behind them that none of them has; a painted ceiling |
 | His dice room | No colour on the walls, which are painted in greys as rooms that are not there; the floor antique red and black |
@@ -475,7 +495,7 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `cd_plan.gd`, `cd_water.gd`, `cd_song.gd` | the plan, the water and the words as data, each with its audit |
 | `cd_kit.gd`, `cd_parts.gd`, `cd_mats.gd`, `cd_zone.gd` | arches, domes, nets of ribs, muqarnas, columns; pieces; materials; a zone |
 | `cd_plants.gd`, `cd_flow.gd` | planting by `KLPlantLib`; the drawn water |
-| `cd_z_*.gd` | one builder a zone |
+| `cd_z_*.gd` | one builder a zone; the eight rooms round the Still Water have a file each, `cd_wheel_*.gd` |
 | `cd_life.gd`, `tools/make_wings.py` | what lives in the grounds: carp, butterflies where they have flowers, swallows, the two storks of the Keeper's day book; a swarm is one MultiMesh, and its going about is in its shader (off with `--fx-off=cd_life`) |
 | `cd_sim_plan.gd`, `cd_sim_layer.gd` | the week as data; the household that lives it (no picture needed: tests run it bare) |
 | `cd_folk.gd`, `cd_folk_looks.gd`, `cd_people.gd`, `cd_talk.gd` | the figures, who wears what, the household drawn as the sim has it, what they say. `data/folk/` is made by `tools/make_folk.py` and `tools/folk_hands.py` from the bodies of `core/charactermodels` (read only), posed in `shaders/cd_folk.gdshader`; looked at with `tools/folk.gd` |
@@ -483,6 +503,9 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `data/walk.json` | the ways, places, seats and beds: `tools/walk_raw.gd` floods the real floors, `tools/places.py` names the places, `tools/make_walk.py` joins them; `tools/drawn.gd`, `tools/tops.py` and `tools/map.py` draw it from above |
 | `cd_things.gd` | what can be used, read, opened, taken and spoken to |
 | `tools/floors.gd`, `tests/citadel_walk_test.gd` | a visitor's body driven through every room, to every thing and along every edge |
+| `tools/make_lamps.py`, `tools/make_borders.py`, `tools/make_body.py` | pictures drawn by code into `data/art/`: the enamel of the mosque lamps and a blue-and-white jar; borders of glazed tile that frame every tiled dado (`cd_rooms.gd framed`, off with `--fx-off=cd_framed`); the physicians' picture |
+| `tools/weigh.gd` | what a zone draws, piece by piece, the dearest first. Parts of more than 240 triangles get simpler versions for the distance (`cd_kit.gd`, off with `--fx-off=cd_lod`) |
+| `tools/sight.py` | which doors open on something that is not drawn from where one stands |
 | `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way. (Godot 4.7.2 lights a mesh with two VoxelGI boxes and no more, the first two it was found in: `citadel.gd _own_light_first` sees to it that a room's own box is one of them, and the other of its own zone if there is one; off with `--fx-off=cd_first`) |
 | `tools/gi_second.gd` | into whose rooms a zone's light box reaches: only the shaft over the Still Water, round which the Sultan's rooms are built. (`cd_zone.gd _meet` lets the boxes of two rooms meet in the doorway between them, and stops where one would reach out into a court or a garden: a sunlit wall inside a room's box turns black in the shade) |
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the two sheets of the plan, with every room and every way between them (`plans/site-above.png`, `plans/site-below.png`) |
@@ -497,6 +520,11 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/make_mount.py`, `tools/stand_in_world.gd` | the lowest floors, measured; a stand-in for the open world, for the test of the seam and for pictures |
 
 Order: data and audits; kit; two zones end to end (the brightest, the Hall, and the darkest, the Sunless Sea); the rest by the way in; people; tests and drawings; a fresh critic; the second draft.
+
+**Three things that work in every room, each with its switch.** The flames' light is drawn two fifths of the way to white, as an eye does it that has been indoors a while (`cd_zone.gd used_to`;
+`--fx-off=cd_used`). A lamp's shadows are kept as long as nothing in its light stirs, and a cloth in a draught stirs all day: so whatever a shader moves throws its shadow by a twin that hangs still
+(`_still_twins`; `cd_still`). A polished floor is laid in slabs, each out of another place in the block, turned, not quite level, with dust in the joints (`cd_rooms.gd sawn`,
+`shaders/cd_slabs.gdshader`; `cd_slabs`).
 
 ## 11. Open to the owner
 

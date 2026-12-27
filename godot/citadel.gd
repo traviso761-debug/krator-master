@@ -87,7 +87,7 @@ func _ready() -> void:
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
 	_reckon()
 	_build_zones()
-	print("CITADEL built in %d ms" % (Time.get_ticks_msec() - t0))
+	print("CITADEL built in %d ms (%d parts with simpler versions, made in %d ms; %d still shadows)" % [Time.get_ticks_msec() - t0, Kit.spent[0], Kit.spent[1], Zone.twins])
 	_tick_day(0.0, true)
 	_setup_player_and_camera()
 	_mend(true)
