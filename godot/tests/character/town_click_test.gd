@@ -8,6 +8,7 @@ extends SceneTree
 const Crowd := preload("res://krator/sim_crowd.gd")
 const TOWNS := ["esper", "battered_port", "erewhon", "kautoa", "valapo"]
 const HOURS := [8.5, 12.0, 17.5]
+const KIDS := ["erewhon", "kautoa", "valapo"]      # the towns whose children are drawn as children
 const EACH := 8      # people clicked on at each hour
 
 var passes := 0
@@ -62,16 +63,19 @@ func _initialize() -> void:
 	var day := float((scene.get("sky") as Node).get("day"))
 	for h: float in HOURS:
 		var from := Vector3(cam.global_position)
+		if KIDS.has(town) and town != "erewhon":      # (from where the children are: there may be none by the town's first view)
+			sim.call("tick_frame", 0.6, day, h, from)
+			from = _among_children(sim, citizens, from)
 		for k in 3:      # (the bodies are handed out every half second)
 			sim.call("tick_frame", 0.6, day, h, from)
 			await process_frame
 		var slots: Dictionary = (sim.get("_slot_to_cit") as Dictionary).duplicate()
 		var npcs: Array = crowd.get("npcs")
-		if town == "erewhon":
+		if KIDS.has(town):
 			drawn += slots.size()
-			due += mini(60, citizens.filter(func(c: Dictionary) -> bool:
+			due += mini(60 if town == "erewhon" else 62, citizens.filter(func(c: Dictionary) -> bool:
 				var p: Dictionary = sim.call("citizen_pos", c)
-				return bool(p["outdoor"]) and (p["pos"] as Vector2).distance_to(Vector2(from.x, from.z)) < 80.0).size())
+				return bool(p["outdoor"]) and (p["pos"] as Vector2).distance_to(Vector2(from.x, from.z)) < float(sim.get("EMBODY_RADIUS"))).size())
 			for i: int in slots.keys():
 				var c: Dictionary = citizens[int(str(slots[i]).get_slice(".", 2))]
 				var kid: bool = str(c["age"]) == "child"
@@ -92,7 +96,10 @@ func _initialize() -> void:
 						mis_aged.append([slots[i], rec.get("age"), snappedf(head, 0.01), snappedf(tall, 0.01), worn["torso"], worn["legs"]])
 				elif not kid and rec.get("age") != null:
 					mis_aged.append([slots[i], rec["age"]])
-				if (str(npcs[i]["tier"]) != want and not kid) or str(rec.get("tier")) != want or str(rec.get("body")) != str(c["body"]):
+				if town != "erewhon":      # (the isles' grown are in any islander's clothes)
+					if kid and kid_clothes and str(rec.get("body")) != str(c["body"]):
+						undressed.append([slots[i], want, c["body"], npcs[i]["tier"], rec.get("body")])
+				elif (str(npcs[i]["tier"]) != want and not kid) or str(rec.get("tier")) != want or str(rec.get("body")) != str(c["body"]):
 					undressed.append([slots[i], want, c["body"], npcs[i]["tier"], rec.get("body")])
 		var n := 0
 		for i: int in slots.keys():
@@ -129,8 +136,8 @@ func _initialize() -> void:
 	ok("a click on somebody shows who they are (%d clicked on)" % clicked, clicked >= 6 and none.is_empty(), str(none.slice(0, 6)))
 	ok("and it is they who stand there", other.is_empty(), str(other.slice(0, 6)))
 	ok("told in words", ids.is_empty(), str(ids.slice(0, 6)))
-	if town == "erewhon":
-		ok("each is in the clothes of their own rank, a man on a man's body and a woman on a woman's", undressed.is_empty(), "%d are not, %s" % [undressed.size(), undressed.slice(0, 4)])
+	if KIDS.has(town):
+		ok("each is in the clothes of their own rank, a man on a man's body and a woman on a woman's" if town == "erewhon" else "a boy is on a boy's body and a girl on a girl's", undressed.is_empty(), "%d are not, %s" % [undressed.size(), undressed.slice(0, 4)])
 		if kid_clothes:
 			ok("a child is drawn as a child, dressed, and nobody else is (%d children)" % kids, kids > 0 and mis_aged.is_empty(), "%d are not, %s" % [mis_aged.size(), mis_aged.slice(0, 4)])
 		ok("and few go undrawn for it", drawn >= 0.85 * due, "%d of %d" % [drawn, due])
@@ -149,6 +156,23 @@ func _initialize() -> void:
 		ok("whoever is talked to is the one drawn there", wrong.is_empty(), str(wrong.slice(0, 6)))
 	print("town_click_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## above the place outdoors with the most children round it, of a sample of them
+func _among_children(sim: Node, citizens: Array, from: Vector3) -> Vector3:
+	var at: Array = []
+	for c: Dictionary in citizens:
+		if str(c["age"]) == "child":
+			var p: Dictionary = sim.call("citizen_pos", c)
+			if bool(p["outdoor"]):
+				at.append(p["pos"])
+	var best := 0
+	for i in range(0, at.size(), maxi(1, at.size() / 60)):
+		var n: int = at.filter(func(q: Vector2) -> bool: return q.distance_to(at[i]) < 40.0).size()
+		if n > best:
+			best = n
+			from = Vector3(at[i].x, float(scene.call("height_at", at[i].x, at[i].y)) + 12.0, at[i].y)
+	return from
 
 
 func _click(at: Vector2) -> void:

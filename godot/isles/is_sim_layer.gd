@@ -182,7 +182,10 @@ const STORE_PIECES := {
 ## who the town's figures are (core/charactermodels peoples: the Islanders' tiers), by role
 const LOOKS := [["islanders", "kau_fisher_diver"], ["islanders", "kau_salt_weaver"], ["islanders", "kau_shell_factor"], ["islanders", "west_rumah_planter"],
 	["islanders", "kau_valapo_smith"], ["islanders", "kau_tebutebu_guard"], ["islanders", "kau_marapu_noble"], ["islanders", "west_master_carver"]]
-const POOL_TOWN := 62
+const POOL_TOWN := 50             # the grown bodies, and
+const POOL_KIDS := 20             # as many boys' and as many girls': these towns are full of children, out at play by day
+const DRAWN := 62                 # no more of them all at once
+const KID_AGES := [8.0, 5.0, 11.0, 6.5, 9.5, 4.0]      # years: how big each child's body is
 const FAR_MESH_M := 22.0
 const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
 const HAND_ACTS := ["FETCH", "DELIVER", "STOW", "BUY", "DOLE"]
@@ -235,6 +238,7 @@ var _last_hour_bucket := -1
 var _last_day_bucket := -1
 var _acc_embody := 0.0
 var _slot_to_cit := {}
+var _pool_groups := {}                # slot -> "grown", or a child's "child/<body>" (_body_for)
 var _mps := 0.5
 var time_moves := true
 
@@ -3089,7 +3093,7 @@ func hero_index(_hero: String) -> int:
 ## place's key or its kind. An act that is not here is stood through; the seated have their seat's clip
 const DOING := {
 	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"}, "DOLE": {"act": "BUY"}, "FEAST": {"act": "FESTIVAL"},
-	"PLAY": {"act": "SOCIALIZE"},      # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
+	"PLAY": {"act": "SOCIALIZE"},      # (at PLAY they would jump on the spot)
 	"FETCH": {"act": "LOAD"}, "DELIVER": {"act": "STORE"}, "STOW": {"act": "STORE"}, "market": {"act": "SELL"}, "pens": {"act": "FEED", "furniture": "trough"},
 	"field:taro": {"act": "FARM", "trade": "farmhands and ploughmen"}, "field:rice": {"act": "FARM"},
 	"field:banana": {"act": "FARM", "trade": "orchardmen"}, "field:coconut": {"act": "FARM", "trade": "orchardmen"},
@@ -3101,16 +3105,49 @@ const FACING := {"ie-pens": [[-4.0, -1.4], [3.4, -2.4], [4.0, 3.2]], "field": 0.
 var facing := KTownFacing.new(FACING)
 
 
+const KID_SEED := 12448      # (one child in twenty is drawn without hair: none of these)
+
+
+## which of the bodies may be a citizen's: a key of _pool_groups
+func _body_for(c: Dictionary) -> String:
+	return "child/%s" % c["body"] if str(c["age"]) == "child" else "grown"
+
+
+## who is drawn, and on which body: the nearest DRAWN of those for whom one of their kind is free
+func _hand_out(cands: Array, count: int) -> Dictionary:
+	var slots := {}
+	for i in range(count):
+		(slots.get_or_add(_pool_groups[i], []) as Array).append(i)
+	var near := {}
+	var n := 0
+	for cand: Array in cands:
+		var g := _body_for(_cit(str(cand[1])))
+		var them: Array = near.get_or_add(g, [])
+		if n < DRAWN and them.size() < (slots.get(g, []) as Array).size():
+			them.append(cand)
+			n += 1
+	var out := {}
+	for g: String in near.keys():
+		out.merge(KratorSimCrowdScript.keep_bodies(_slot_to_cit, near[g], slots.get(g, [])))
+	return out
+
+
 func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
 	var sd := 9000
 	for i in range(POOL_TOWN):
+		_pool_groups[i] = "grown"
 		sd += 37
 		var lk: Array = LOOKS[i % LOOKS.size()]
 		specs.append({"id": "IsleTown_%02d" % i, "people": lk[0], "tier": lk[1], "body": "mpfb_male" if i % 2 == 0 else "mpfb_female", "seed": sd,
 			"group": "town", "schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 0, 0), 5.0)]}})
+	for i in range(POOL_KIDS * 2):
+		var body: String = "mpfb_male" if i % 2 == 0 else "mpfb_female"
+		_pool_groups[specs.size()] = "child/%s" % body
+		specs.append({"id": "IsleChild_%02d" % i, "people": "islanders", "tier": LOOKS[i % LOOKS.size()][1], "body": body, "seed": KID_SEED + 37 * i,
+			"age": KID_AGES[(i >> 1) % KID_AGES.size()], "group": "town", "schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 0, 0), 5.0)]}})
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
@@ -3141,7 +3178,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = KratorSimCrowdScript.keep_bodies(_slot_to_cit, cands, range(npcs.size()))
+		_slot_to_cit = _hand_out(cands, npcs.size())
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, cands.size() - _slot_to_cit.size())
 	for i: int in _slot_to_cit.keys():
