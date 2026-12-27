@@ -5,7 +5,8 @@
 //   two cloth chains. A thin band: d from the bone within r + 0.015 lands at r - 0.015 + d * 0.03 / (r + 0.015), so
 //   two tiers of one skirt keep their order and cloth that lies right barely moves (a 4 cm shell outside r crumpled
 //   flaps and a robe's back at rest); a thigh's top third pushes nothing behind it (the buttock: the seat covers it); inside a leg a vertex leaves on the side
-//   away from the body's axis (kcH), never behind the knee. kcS draws each vertex to its nearest capsule only. The arms' capsules (kcB.w 1) are hard: only what is inside moves, so a raised arm lifts a
+//   away from the body's axis (kcH), never behind the knee. What is an arm's, a sleeve, is no skirt: neither the legs nor the seat push it
+//   (the cuff of a hand by a knee wrapped itself round that). kcS draws each vertex to its nearest capsule only. The arms' capsules (kcB.w 1) are hard: only what is inside moves, so a raised arm lifts a
 //   mantle's hem (and a giant's lower arms, 10-13; the seat, 14-15). kcA / kcB: the capsules' ends in the skeleton's space, kcA.w the radius (_leg_caps).
 // - kcT > 0 (trousers or a skirt under a top that closes round the waist, kit item 'tucks'): the band above the hips
 //   drawn in toward the trunk's axis (kcH up kcU) by up to kcT, so a waistband stays under the top in any pose.
@@ -43,8 +44,11 @@ uniform float kcHm = 0.0;
 uniform float kcEO = 0.0;
 uniform mat3 kcTl = mat3(1.0);
 
-// kv the skinned vertex, kn its normal, ry and rr its rest height and its rest distance from the axis (CUSTOM1)
-void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
+// kv the skinned vertex, kn its normal, ry its rest height; ra its rest distance from the axis, and over that how much of it is an arm's, four metres
+// for each sixteenth (CUSTOM1: KCharFigure._of_arms)
+void kc_push(inout vec3 kv, vec3 kn, float ry, float ra) {
+	float carm = floor(ra * 0.25) / 16.0;
+	float rr = mod(ra, 4.0);
 	// behind the hips: the seat's capsules (14, 15) lie behind them
 	vec3 bk = (kcA[14].xyz + kcA[15].xyz) * 0.5 - kcH;
 	bk -= kcU * dot(bk, kcU);
@@ -52,14 +56,14 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 	vec3 clat = cross(kcU, bk);
 	float cflap = kcL > 0.1 && kcL < 0.5 && kcS > 0.0 && kcSH < 1.0 && rr > 0.142 && ry > 0.45 && abs(dot(kv - kcH, bk)) > abs(dot(kv - kcH, clat)) * 1.1 ? 1.0 : 0.0;
 	float cloose = (kcL > 0.5 && !(kcS > 0.0 && kcSH > 10.0)) || cflap > 0.5 ? 1.0 : 0.0;
-	float ceo = kcEO > 0.5 && cloose > 0.5 && (rr < 0.22 || ry < 0.88) ? 1.0 : 0.0;
+	float ceo = kcEO > 0.5 && cloose > 0.5 && (rr < 0.22 || ry < 0.88) && carm < 0.5 ? 1.0 : 0.0;
 	float cshort = smoothstep(0.32, 0.44, kcHm);
 	if (cloose > 0.5) {
 		float ctier = clamp(rr - (0.24 - 0.12 * clamp(ry, 0.0, 0.80)), 0.0, 0.16) * smoothstep(0.15, 0.32, ry) * (1.0 - smoothstep(0.82, 1.04, ry));
 		for (int i = 0; i < 16; i++) {
 			// a chainless garment (ceo) takes the hull in place of every limb's capsule; the arms' hard capsules (kcB.w 1) push
 			// only what hangs out near them at rest (pushOut in 50-figure.js: |x| there, the rest distance from the axis here)
-			if (kcA[i].w <= 0.0 || (ceo > 0.5 && i < 14) || (kcB[i].w > 0.5 && (kcEO > 0.5 || rr < 0.20 || ry < 1.05))) {
+			if (kcA[i].w <= 0.0 || (ceo > 0.5 && i < 14) || (kcB[i].w > 0.5 ? kcEO > 0.5 || rr < 0.20 || ry < 1.05 : carm >= 1.0)) {
 				continue;
 			}
 			vec3 a = kcA[i].xyz;
@@ -69,6 +73,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			if (sl <= 0.0) {
 				continue;
 			}
+			sl *= kcB[i].w > 0.5 ? 1.0 : 1.0 - carm;
 			float t = dot(kv - a, ab) / max(dot(ab, ab), 1e-8);
 			// how far the limb has left hanging (a shin takes its thigh's too): deep is measured from the bare limb on a
 			// hanging leg, or the mirror below folds ordinary cloth round it (pushOut in 50-figure.js)
@@ -144,7 +149,7 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 		// the hull (pushOut in 50-figure.js): the legs' points (kcE: six a leg, and the six midpoints between the two
 		// legs' pairs) set how far out from the body's axis the cloth must reach at their bearing, as a ray from the axis
 		// against a circle round each point; every loose garment takes it, a chainless one (ceo) at rest too
-		if (rr < 0.22 || ry < 0.88) {
+		if ((rr < 0.22 || ry < 0.88) && carm < 0.5) {
 			vec2 ep = kv.xz - kcH.xz;
 			float er = length(ep);
 			float ew = 0.0;

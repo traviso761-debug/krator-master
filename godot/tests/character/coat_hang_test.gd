@@ -5,18 +5,24 @@ extends SceneTree
 # anywhere past 7.5 m in the others, and a robe left the legs of a man on his knees or on his back bare. Measured on the joints as posed: where the
 # hem is under the hips, how far a coat is from where the full step has it at rest, whether a long robe has the shins in it, and how far the hem goes
 # in a frame as somebody comes nearer, goes away, sits down or gets up. Of the far mesh, how far behind its wearer its cloth reaches.
+# Of short jackets, solved in full, whether the hem lies on the thigh of somebody who is down at a load: it was laid as far along as it had hung under the
+# hip joint, and so came up past the belt, inside out. And of all of them, whether what the shader takes for a sleeve, which no leg pushes, is on an arm.
 #   python tools/harness.py lock --lane auto --stall 60 --desc "coats" -- godot --headless --path godot --script res://tests/character/coat_hang_test.gd
 # (`-- male` or `-- female` after it: one body only, so that the two can go side by side)
 const DIR := "res://data/characters"
 const DT := 1.0 / 60.0
 const COATS := {"male": ["xan_m_town_tunic", "xan_m_guild_coat", "order_m_elder_robe", "xan_m_rich_jama", "order_m_novice_skirt"],
 	"female": ["xan_f_town_tunic", "xan_f_guild_coat", "order_f_elder_robe", "xan_f_rich_jama", "order_f_novice_skirt"]}
+const SHORT := {"male": ["order_m_courier_jacket", "order_m_tethis_jerkin", "order_m_chronomonk_robe"],
+	"female": ["order_f_courier_jacket", "order_f_tethis_jerkin", "order_f_chronomonk_robe"]}
+const SHADER := "res://krator/character/kchar_push.gdshaderinc"
 const NEAR := 11.0                         # metres from the camera: near enough for the near pose, not for the full step
 const OFF := 25.0                          # and past it
 const UNDER := 8.0                         # cm: how far the middle of a hem may be from where it is under the hips as it was fitted
 const SAME := 2.0                          # cm: how far the points of a coat may be, on average, from where the full step has them at rest
 const JUMP := 25.0                         # cm: how far any point of a hem may go in a frame that changes how it is worked out, or as he sits down
 const LIES := 33.0                         # cm: and how high over the ankles of somebody asleep on his back
+const BELT := 2.0                          # cm: how far the hem of a jacket may come up past where it hangs from, on somebody who stays down at a load
 const FAR := 15.0                          # cm: how much farther behind him than it was fitted the cloth of the far mesh may reach
 const GOES := {"walk": 1.4, "walk_carry": 1.2}
 var bad := 0
@@ -56,8 +62,15 @@ func _run() -> void:
 			_sits_down(coat)
 			_comes_and_goes(coat)
 			_far_mesh(coat)
+			_sleeves(coat)
 		_told()
 		_told_none()
+		for coat: String in SHORT[body]:
+			if not _wears(coat):
+				print("     %s is not in this checkout" % coat)
+				continue
+			_lies_on_the_leg(coat)
+			_sleeves(coat)
 		crowd.free()
 	ok("there was a coat to look at", worn > 0)
 	print("coat_hang_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
@@ -366,3 +379,65 @@ func _told_none() -> void:
 	for i in 60:
 		_step("walk", OFF)
 	ok("until he is himself again", (fig._push_mats[0] as ShaderMaterial).get_shader_parameter("kcB") != was)
+
+
+# a jacket's hem lies on the thigh of somebody who stays down at a load: it does not come up past the belt that it hangs from
+func _lies_on_the_leg(coat: String) -> void:
+	crowd.cloth_hero_dist = 7.5
+	for clip: String in ["low_armful", "low_pack"]:
+		for i in 60:
+			_step("idle", 4.0)
+		var over := -INF
+		for i in 100:
+			_step(clip, 4.0)
+			if i < 60:
+				continue
+			var up := (fig._gp(fig._hips) * (fig._binds[fig._hips] as Transform3D)).basis.y.normalized()
+			for ch in _chains():
+				var q := _points(ch)
+				over = maxf(over, (q[-1] - q[0]).dot(up) * 100.0)
+		ok("%s lies on the thigh of somebody in %s (its hem %.1f cm %s the belt)" % [coat, clip, absf(over), "over" if over > 0.0 else "under"], over < BELT)
+	crowd.cloth_hero_dist = 0.0
+
+
+# the legs push nothing that is an arm's, and all the rest: how much of a point is, it has with its distance from the axis at rest (KCharFigure._of_arms), and
+# the shader takes the two apart as they were put together
+func _sleeves(coat: String) -> void:
+	var apart := RegEx.create_from_string("float carm = floor\\(ra \\* ([\\d.]+)\\) / ([\\d.]+);\\s+float rr = mod\\(ra, ([\\d.]+)\\);").search(FileAccess.get_file_as_string(SHADER))
+	if apart == null or absf(apart.get_string(1).to_float() * apart.get_string(3).to_float() - 1.0) > 1e-6:
+		ok("%s: the shader knows a sleeve" % coat, false)
+		return
+	var on := 0
+	var most := 0.0
+	var out := 0.0
+	for id: String in fig._live:
+		var mi := fig._live[id] as MeshInstance3D
+		if not id.contains(coat) or mi == null or mi.skin == null:
+			continue
+		for si in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(si)
+			if arrays[Mesh.ARRAY_CUSTOM1] == null or arrays[Mesh.ARRAY_BONES] == null:
+				continue
+			var at_rest: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var rest: PackedFloat32Array = arrays[Mesh.ARRAY_CUSTOM1]
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / at_rest.size()
+			for v in at_rest.size():
+				var arm := 0.0
+				var fore := 0.0
+				for k in range(v * per, v * per + per):
+					if weights[k] > 0.0:
+						var joint := str(mi.skin.get_bind_name(bones[k]))
+						if joint == "":
+							joint = fig.skeleton.get_bone_name(mi.skin.get_bind_bone(bones[k]))
+						arm += weights[k] if joint.contains("Arm") or joint.contains("Hand") else 0.0
+						fore += weights[k] if joint.contains("ForeArm") or joint.contains("Hand") else 0.0
+				var told := floorf(rest[2 * v + 1] * apart.get_string(1).to_float()) / apart.get_string(2).to_float()
+				# (of what is by the trunk, or low, it need not be told: no sleeve is there)
+				if told > 0.0 or fore >= 0.5:
+					most = maxf(most, absf(told - arm))
+				on += int(fore >= 0.5)
+				out = maxf(out, absf(fmod(rest[2 * v + 1], apart.get_string(3).to_float()) - Vector2(at_rest[v].x, at_rest[v].z).length()))
+	ok("%s: no leg pushes its sleeves, and only those (%d points on the forearms; how much of a point is an arm's is told to %.2f, its distance to %.5f m)" % [coat, on, most, out],
+		most < 0.04 and out < 1e-4)

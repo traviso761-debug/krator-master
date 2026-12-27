@@ -436,6 +436,13 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				var hp_g: Vector3 = gen.get_bone_global_rest(hb_g).origin
 				piv_y = hp_g.y + 0.045
 				piv_z = hp_g.z + 0.055
+		var arms := PackedByteArray()     # 1 for each joint it is skinned to that is an arm's (no garment has cloth joints on an arm)
+		if mi.skin != null and gen != null:
+			for k in mi.skin.get_bind_count():
+				var joint := str(mi.skin.get_bind_name(k))
+				if joint == "" and mi.skin.get_bind_bone(k) >= 0:
+					joint = gen.get_bone_name(mi.skin.get_bind_bone(k))
+				arms.append(int(joint.contains("Arm") or joint.contains("Hand")))
 		for s in src.get_surface_count():
 			var arrays := src.surface_get_arrays(s)
 			var mat := src.surface_get_material(s)
@@ -493,7 +500,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				if arr[Mesh.ARRAY_BONES] != null and arr[Mesh.ARRAY_BONES].size() == arr[Mesh.ARRAY_VERTEX].size() * 8:
 					flags |= Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 				# each vertex's rest height and rest distance from the axis (CUSTOM1), and the piece's lowest and highest:
-				# the fur shells' band (_fur), the hull (kc_push)
+				# the fur shells' band (_fur), the hull (kc_push); and with the distance how much of it is an arm's
 				var pv: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 				var ys := PackedFloat32Array()
 				ys.resize(pv.size() * 2)
@@ -502,6 +509,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 					ys[q * 2 + 1] = Vector2(pv[q].x, pv[q].z).length()
 					y_lo = minf(y_lo, pv[q].y)
 					y_hi = maxf(y_hi, pv[q].y)
+				if arms.has(1) and arr[Mesh.ARRAY_BONES] != null:
+					_of_arms(ys, arr[Mesh.ARRAY_BONES], arr[Mesh.ARRAY_WEIGHTS], arms)
 				arr[Mesh.ARRAY_CUSTOM1] = ys
 				flags |= Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 				if verts0 == null:
@@ -630,6 +639,22 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			break
 	_cache[glb] = built
 	return built
+
+
+# how much of each vertex is an arm's, by its weights, put on top of its rest distance from the axis: four metres for each sixteenth (kc_push takes them
+# apart: a sleeve is no skirt, and neither the legs nor the seat push it). What is as near to the axis as the trunk, or as low as a skirt, is none
+const ARM_FROM := Vector2(0.6, 0.14)      # metres: so high, and so far out
+
+static func _of_arms(rest: PackedFloat32Array, bones: PackedInt32Array, weights: PackedFloat32Array, arms: PackedByteArray) -> void:
+	var per := bones.size() * 2 / rest.size()
+	for v in rest.size() / 2:
+		if rest[2 * v] < ARM_FROM.x or rest[2 * v + 1] < ARM_FROM.y:
+			continue
+		var share := 0.0
+		for k in range(v * per, v * per + per):
+			if arms[bones[k]] == 1:
+				share += weights[k]
+		rest[2 * v + 1] += 4.0 * roundf(minf(share, 1.0) * 16.0)
 
 
 # the skin's regions as one surface: each region's arrays and shapes appended, its indices moved past the vertices
@@ -4265,6 +4290,7 @@ const LEG_LAY_SPAN := 14.0
 static var cloth_leg_follow := true      # false: no leg follow and no lay-on-leg (a bounce probe switch)
 static var leg_ang_max := 0.0     # the largest thigh swing from hanging the leg follow has seen, degrees (the bounce probe reads and resets it)
 const LEG_RIDE := 0.06          # metres the cloth laid on a raised leg stands off the leg's capsule: the bare limb's; trousers are worn over it (_rigid)
+const LEG_SHORT := Vector2(0.12, 0.28)  # a chain that ends no farther below the hip joint than the first of these (metres) is a jacket's, from the second on a robe's (_rigid)
 
 
 ## how what hangs below the hips is turned, `HT` being how they have moved since it was bound and `hs` their size: with the hips' heading when
@@ -4406,7 +4432,12 @@ func _rigid(ch: Dictionary) -> Transform3D:
 					sh_r = [float(cp_f.get("ra", cp_f["r"])), float(cp_f.get("rb", cp_f["r"]))]
 			var hip_c: Vector3 = _gp(hi).origin
 			var over_to := Vector3(hip_c.x - hj.x, 0.0, hip_c.z - hj.z).normalized() if goes_round != null else Vector3.ZERO
+			# (a jacket's hem ends by the hips. Laid as far along the leg as it hung below the joint, it came up over the belt that it hangs
+			# from, inside out, on somebody going down to a load: it lies as far along as it is long, from where its top is over the leg)
+			var robe := smoothstep(LEG_SHORT.x / size, LEG_SHORT.y / size, hj.y - (tw_rig[tw_rig.size() - 1] as Vector3).y) if goes_round != null else 1.0
+			var down_it := maxf(0.0, ((tw_rig[0] as Vector3) - hj).dot(d1))
 			for k in range(1, tw.size()):
+				down_it += float(ch["len"][k - 1])
 				var out_h := Vector3((tw_rig[k] as Vector3).x - hip_c.x, 0.0, (tw_rig[k] as Vector3).z - hip_c.z)
 				if out_h.length_squared() < 1e-6:
 					continue
@@ -4437,13 +4468,16 @@ func _rigid(ch: Dictionary) -> Transform3D:
 				# reaches it (a wide ramp by the leg's angle left the knee through the robe's front in a kick's first instants,
 				# and the cloth crumpled between hanging and lying on the leg); only a walk's stride is left out, the
 				# collisions and the hull carry it (leg_lay_a0, a 14-degree ramp above it)
-				var w_top := w_own * w_one * smoothstep(0.0, 0.06 / size, drop) * smoothstep(-0.07 / size, 0.02 / size, front)
+				var w_low := smoothstep(0.0, 0.06 / size, drop)
+				if robe < 1.0:
+					w_low = lerpf(1.0, w_low, robe)
+				var w_top := w_own * w_one * w_low * smoothstep(-0.07 / size, 0.02 / size, front)
 				if leg_lay_a0 > 0.0:
 					w_top *= smoothstep(deg_to_rad(leg_lay_a0), deg_to_rad(leg_lay_a0 + LEG_LAY_SPAN), ang)
 				if w_top > 0.001:
 					# along the thigh only: what hung below the knee's reach hangs on from the knee, straight down (laid on along
 					# the shin, a shin folded back under a raised knee took the cloth with it and crumpled the robe)
-					var along: float = minf(drop, th_len)
+					var along: float = minf(drop if robe >= 1.0 else lerpf(down_it, maxf(drop, 0.0), robe), th_len)
 					var past: float = maxf(0.0, drop - th_len)
 					var ax_l: Vector3 = d1
 					var q_l: Vector3 = hj + d1 * along
