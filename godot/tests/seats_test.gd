@@ -75,6 +75,14 @@ func _unit() -> void:
 		and hips_at.distance_to(want) < 0.01 and str(f9["clip"]) == "ual_sit", "%s vs %s" % [hips_at, want])
 	var u9: Dictionary = S.call("rise", eat, "eat", 9.0)
 	ok("getting up ends on her feet where she stood", bool(u9["done"]) and (u9["pos"] as Vector3).distance_to(st) < 0.01)
+	# a child of four, its legs half a man's: its own hips onto the same seat, its feet off the floor, and down onto them again
+	var c9: Dictionary = S.call("frame", eat, "relax", 9.0, 0.5)
+	var child_hips := (c9["pos"] as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, hip.x, hip.y) * 0.5
+	var child_want := ((by[eat] as Dictionary)["at"] as Vector3) + Vector3(0.0, KSeats.HIP_OVER * 0.5, 0.0)
+	ok("a child's hips come to rest on the seat too, its feet hanging", child_hips.distance_to(child_want) < 0.01 and (c9["pos"] as Vector3).y > 0.15,
+		"%s vs %s, feet at %.2f" % [child_hips, child_want, (c9["pos"] as Vector3).y])
+	ok("a child gets down onto its feet where it stood", ((S.call("frame", eat, "relax", 0.0, 0.5) as Dictionary)["pos"] as Vector3).distance_to(st) < 0.01
+		and ((S.call("rise", eat, "relax", 9.0, 0.5) as Dictionary)["pos"] as Vector3).distance_to(st) < 0.01)
 
 
 func run(seconds: float, until: Callable = Callable()) -> float:

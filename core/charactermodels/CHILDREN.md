@@ -94,13 +94,38 @@ Approach B, done as the plan below says, with these choices:
 - **Cosmetic Lab**: an Age row on the Body page (3 to 18 years, far right grown; what no longer fits comes off) and
   Roll a child; the crowd batch has a Children box.
 - **Godot crowd**: a spawn spec with `age` (years) is a child (`sim_crowd.gd` `build_child_record`); `KCharFar` and
-  `KCharMid` are built from the live figure, so a child's far mesh is a child's. The crowd entry carries the age.
+  `KCharMid` are built from the live figure. The crowd entry carries the age. As wired it drew grown bodies for children (a
+  crowd's figures drop their blend shapes: Skyroost's six stood there full-grown), and a people's native record
+  (`KCharNativeKits`) replaced the one with its `children` block. Mended 2026-12-27 ("In the towns", below).
 - **Sim**: `SIM.actor({..., age})`, exported when given; the sim's decisions do not read it.
 - **Loj Twenny** (`claude/ecstatic-kalam-5cf909`, not on this branch): its citizens already carry `age: "child"`; the
   patch in the coordinator's notes (`loj-twenny-children.patch`) gives the pool six child slots (a boy and a girl at
   each band) and embodies the nearest children in them. It needs this branch's `sim_crowd.gd`.
 - **Shots**: `python tools/child_shots.py <out>` (the kit's own figure, unpatched; `feet.json` the feet over each clip).
   `handoff-shots/children-wired/`.
+
+## In the towns (Godot, 2026-12-27)
+
+- **A crowd's child is in shape.** A crowd figure sheds its blend shapes, all but the ages' on a child
+  (`kchar_figure.gd` `_ages`), and its far mesh is baked with them (`kchar_far.gd` `_shaped`); it keeps its own far pose
+  (`sim_crowd.gd` `_far_pose`: the shared ones are grown people's). A native record keeps its people's `children` block
+  (`kchar_native_kits.gd` `_with_children`).
+- **Never undressed.** A child whose clothes are not in the checkout, or whose body or clothes have no child's shape in
+  them, is not made (`KratorSimCrowd.child_dressed`): it has no entry in `npcs`, `children_left_out` counts it, and one
+  warning says so. So a host finds an entry by its `id`, never by the spec's place in the list. The isles then have grown
+  figures stand for the children, as before; Skyroost draws none.
+- **Seats.** `KSeats` takes a sitter's leg length over a man's (`k`; `legs_of(fig)`): a child's hips go onto the seat too,
+  and its feet hang.
+- **Kautoa and Valapo** (`isles/is_sim_layer.gd`): 40 of the pool are children, a boy and a girl at each age; a citizen
+  child has its years (`c["years"]`) and is drawn by the figure nearest them. One whose act is PLAY runs about the green or
+  the square it is on (`krator/kplay.gd`, data alone: short bent runs at the run's own speed, rests, a word with a
+  playmate; clear of houses, trees, other children and whoever stands or walks there; home when the game is over). The
+  sim's books know nothing of it: a child's spot is where the sim put it. One whose spot is inside something solid stands.
+- **Skyroost** (`skyroost/sk_town.gd`): its six (aged 9) are drawn at their size; they stand and pick things up at play.
+- **Tests**: `godot/tests/character/crowd_children_test.gd`, `godot/tests/kplay_test.gd`,
+  `godot/tests/isle_activities_test.gd`, `godot/tests/skyroost_test.gd`.
+- **Open**: Loj Twenny leaves its children out (above); Esper, Erewhon, the Battered Port and Skywatch have grown figures
+  stand for theirs. `_deal` in the isles' layer is the pattern: some of the pool are children, dealt to children alone.
 
 ## The plan (the spike's, kept)
 

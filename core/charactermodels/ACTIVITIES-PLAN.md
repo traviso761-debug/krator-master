@@ -211,7 +211,8 @@ game can read the same records to stand the actor at the furniture. Still owed: 
    `DOES` in `godot/isles/is_sim_layer.gd`; `godot/tests/isle_activities_test.gd`); Girder, Esper, Skywatch and the rest
    still pick their clips in their own code. Someone standing is never given a clip that walks along, nor, away from
    furniture, the jump, the lean on a rail or the doze on a chair (`NOT_IN_THE_OPEN`): so children at play (PLAY: a jump, a
-   run, a jog) only stand and talk until play has clips of its own. A lone cup or bite is held in the hand its clip lifts to
+   run, a jog) only stand and talk there until play has clips of its own; the isles have theirs run about besides
+   (2026-12-27: `godot/krator/kplay.gd`; CHILDREN.md, "In the towns"). A lone cup or bite is held in the hand its clip lifts to
    the mouth (clips.json `face`), whichever hand the row names: `drink` and `ual_consume` lift the left.
 2. **Done.** The free clips: UAL's jab, cross, hook recovery, scratch (`claw_swipe`), dance, spell cast and held
    ready, formal walk, leaning on a rail (`lean_rail`), nod. The table uses them (CHAM and FESTIVAL dance, SOCIALIZE

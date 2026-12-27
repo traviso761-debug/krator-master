@@ -4,9 +4,11 @@ extends SceneTree
 ## Until 2026-12-26 everyone not walking or in a seat stood in the plain idle. Here: every act that is done outdoors is named as
 ## the table names it; no clip they are given for it hangs in the air or sits where there is no chair; on the feast day the
 ## people drawn dance, cheer and talk on the greens and nobody walks on the spot; one who drinks has the cup in the hand and it
-## is gone after; and as the viewer walks through a green each figure stays with the person it draws. The names want no more
-## than the repository; the rest wants the town's ground (git lfs) and the characters' pieces (godot/tools/link_pieces.py), and
-## a checkout without them skips it and says so.
+## is gone after; and as the viewer walks through a green each figure stays with the person it draws. The children (2026-12-27;
+## until then grown men and women drew them, standing where they played): each is drawn by a child's figure of about their age,
+## dressed, and runs about the green (krator/kplay.gd), through nothing and nobody, as fast as its feet go, and goes on from its
+## own spot when the game is over. The names want no more than the repository; the rest wants the town's ground (git lfs) and
+## the characters' pieces (godot/tools/link_pieces.py), and a checkout without them skips it and says so.
 const Sim := preload("res://isles/is_sim_layer.gd")
 const Loco := preload("res://krator/character/kchar_locomotion.gd")
 const CUP := "Sip_IslanderCoconutKavaCup"
@@ -18,6 +20,17 @@ var crowd: KratorSimCrowd = null
 var frame := 0
 var passes := 0
 var fails := 0
+var errors := Errors.new()
+
+
+## how many script errors the town's own layer and the children's play printed (one ends the call it is in and nothing else: no
+## other check need see it)
+class Errors:
+	extends Logger
+	var n := 0
+
+	func _log_error(_function: String, file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		n += 1 if error_type == ERROR_TYPE_SCRIPT and (file.begins_with("res://isles/") or file == "res://krator/kplay.gd") else 0
 
 
 func ok(good: bool, what: String) -> void:
@@ -29,6 +42,7 @@ func ok(good: bool, what: String) -> void:
 
 
 func _initialize() -> void:
+	OS.add_logger(errors)
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--town="):
 			town = a.get_slice("=", 1)
@@ -58,6 +72,8 @@ func _process(_dt: float) -> bool:
 			_feast()
 			_cup()
 			_kept()
+			_children()
+			ok(errors.n == 0, "no script error in the town's people or the children's play (%d)" % errors.n)
 	print("isle_activities_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
@@ -193,7 +209,7 @@ func _cup() -> void:
 	var at := _green()
 	_look(at, 1.0)
 	var slots: Dictionary = sim.get("_slot_to_cit")
-	var i: int = slots.keys().filter(func(k: int) -> bool: return not (crowd.npcs[k]["does"] as Dictionary).is_empty())[0]
+	var i: int = slots.keys().filter(func(k: int) -> bool: return not (crowd.npcs[k]["does"] as Dictionary).is_empty() and sim.call("_cit", slots[k])["age"] != "child")[0]
 	var c: Dictionary = sim.call("_cit", slots[i])
 	var fig: KCharFigure = crowd.npcs[i]["fig"]
 	if not FileAccess.file_exists("res://data/characters/pieces/props/%s.glb" % CUP):
@@ -226,3 +242,151 @@ func _kept() -> void:
 		drawn += now.size()
 		was = now
 	ok(drawn > 600 and moved == 0, "over a walk of 60 m each figure stays with its person (%d of %d changed hands)" % [moved, drawn])
+
+## a green with a good many children at play, the clock put on to when some of them have to go in the next half minute or so (12
+## of the town's): its middle
+func _game() -> Vector2:
+	sim.call("jump_to", 3.0, 10.0)
+	for k in 90:
+		sim.call("step_minutes", 2.0)
+		var now: float = sim.get("clock_min")
+		var by := {}
+		for c: Dictionary in sim.get("citizens"):
+			if c["act"] == "PLAY" and float(c["t1"]) < now:
+				by[c["place"]] = (by.get(c["place"], Vector2i.ZERO) as Vector2i) + Vector2i(1, 1 if absf(float(c["task_end"]) - now - 6.0) < 4.0 else 0)
+		for p: String in by:
+			if by[p].x > 24 and by[p].y > 3:
+				return sim.get("places")[p]["centre"]
+	return _green()
+
+
+## the children of a green at play: who draws them, and 30 s of their game
+func _children() -> void:
+	var mid := _game()
+	var eye := Vector3(mid.x, float(sim.get("ground").call("height_at", mid.x, mid.y)) + 1.7, mid.y + 13.0)
+	for k in 20:
+		_tick(eye, 1.0 / 30.0)                   # (the figures are dealt now and then, not every frame)
+	var slots: Dictionary = sim.get("_slot_to_cit")
+	if crowd.children_left_out > 0:
+		var drawn: int = slots.values().filter(func(id: String) -> bool: return sim.call("_cit", id)["age"] == "child").size()
+		ok(crowd.children_left_out == Sim.POOL_KIDS and drawn > 5, "without the children's clothes the children are drawn as they were, by grown figures (%d)" % drawn)
+		print("isle_activities_test: the children skipped, this checkout has not got their clothes with a child's shape in them")
+		return
+	var wrong := []                              # drawn by the other kind of figure
+	var bare := []
+	var other := []                              # drawn by the other sex's, though one of their own was free
+	var off := 0.0
+	var kids := 0
+	for i: int in slots:
+		var e: Dictionary = crowd.npcs[i]
+		var c: Dictionary = sim.call("_cit", slots[i])
+		if KratorSimCrowd.is_child(e) != (c["age"] == "child"):
+			wrong.append(c["id"])
+		if not KratorSimCrowd.is_child(e):
+			continue
+		kids += 1
+		if not KratorSimCrowd.child_dressed(e["fig"], "islanders"):
+			bare.append(e["id"])
+		if e["body"] != c["body"] and range(crowd.npcs.size()).any(func(k: int) -> bool:
+				return KratorSimCrowd.is_child(crowd.npcs[k]) and crowd.npcs[k]["body"] == c["body"] and not slots.has(k)):
+			other.append(c["id"])
+		off = maxf(off, absf(float(e["age"]) - float(c["years"])))
+	ok(kids > 15 and wrong.is_empty() and bare.is_empty() and other.is_empty(), "on a green of children at play all %d drawn are children's figures, dressed, a boy's for a boy, and everyone else's are grown (%.1f years off at the most)" % [kids, off])
+
+	const FPS := 30.0
+	var play: RefCounted = sim.get("play")
+	var was := {}                                # citizen -> [the figure, where it was]
+	var ran := {}                                # citizen -> m
+	var jump := 0.0                              # the longest step of a frame, in what the child runs in one
+	var feet := 0.0                              # how much faster than the feet the ground goes by, of their speed
+	var body := INF
+	var solid := 0
+	var looks := 0
+	var home := 0
+	var astray := 0
+	for f in int(30.0 * FPS):
+		var playing: Array = play.get("kids").keys()
+		_tick(eye, 1.0 / FPS)
+		var now := {}
+		var kid: Dictionary = play.get("kids")
+		for i: int in sim.get("_slot_to_cit"):
+			var e: Dictionary = crowd.npcs[i]
+			var id: String = sim.get("_slot_to_cit")[i]
+			var at := Vector2(e["world_pos"].x, e["world_pos"].z)
+			now[id] = [i, at]
+			if not KratorSimCrowd.is_child(e):
+				continue
+			var c: Dictionary = sim.call("_cit", id)
+			var top: float = float(e["fig"].loco_natural_speed("ual_jog")) * float(e["cadence_jitter"])
+			if was.has(id) and was[id][0] == i:
+				var m: float = at.distance_to(was[id][1])
+				jump = maxf(jump, m * FPS / top)
+				if kid.has(id) and playing.has(id) and m > 0.001:
+					ran[id] = float(ran.get(id, 0.0)) + m
+					looks += 1
+					feet = maxf(feet, m * FPS / top - 1.0)
+					solid += 1 if _solid(at) else 0
+			if playing.has(id) and not kid.has(id):
+				home += 1                        # (its game is over: it goes on from here with its walk)
+			if kid.has(id) and c["act"] == "PLAY" and (sim.call("citizen_pos", c)["pos"] as Vector2) != c["spot"]:
+				astray += 1
+		for id: String in now:
+			if kid.has(id) and float(kid[id]["v"]) > 0.0:
+				for o: String in now:
+					if o != id:
+						body = minf(body, (now[id][1] as Vector2).distance_to(now[o][1]))
+		was = now
+	var far: int = ran.values().filter(func(m: float) -> bool: return m > 5.0).size()
+	ok(far > 10 and astray == 0, "%d of them run about in 30 s, %.0f m between them; the sim has them on their own spots all the while" % [far, ran.values().reduce(func(a: float, b: float) -> float: return a + b, 0.0)])
+	ok(looks > 500 and feet < 0.02 and jump < 1.6 and home > 0, "no faster than their feet go (%.1f%% over), and with no jump, nor as they go off when the game is over (%.2f of a stride; %d did)" % [feet * 100.0, jump, home])
+	var walls: bool = (sim.get("laid")["lots"] as Array).slice(0, 20).any(func(L: Dictionary) -> bool: return _solid(Vector2(L["x"], L["z"])))
+	ok(solid == 0 and body > 0.35 and walls, "through no house and no tree (%d of %d looks) and nobody else (%.2f m from the nearest)" % [solid, looks, body])
+
+	# the clock stopped: everyone stays where they are
+	var held := {}
+	for k in 12:
+		_tick(eye, 0.0)
+		for i: int in sim.get("_slot_to_cit"):
+			var e: Dictionary = crowd.npcs[i]
+			if not held.has(i):
+				held[i] = [e["world_pos"], true]
+			held[i][1] = held[i][1] and e["world_pos"] == held[i][0] and not bool(e["moving"])
+	ok(held.size() > 15 and held.values().all(func(h: Array) -> bool: return h[1]), "with the clock stopped nobody moves")
+	# spoken to, a child stops, and turns to who speaks
+	var runner := -1
+	for f in 300:
+		_tick(eye, 1.0 / FPS)
+		for i: int in sim.get("_slot_to_cit"):
+			if runner < 0 and KratorSimCrowd.is_child(crowd.npcs[i]) and bool(crowd.npcs[i]["moving"]) and crowd.npcs[i]["move_clip"] == "ual_jog":
+				runner = i
+		if runner >= 0:
+			break
+	var it: Dictionary = crowd.npcs[runner]
+	var stood: Vector3 = it["world_pos"]
+	it["talk_face_yaw"] = float(it["yaw"]) + 1.8
+	it["talking"] = true
+	for f in 45:
+		_tick(eye, 1.0 / FPS)
+	var still: bool = it["world_pos"] == stood and not bool(it["moving"]) and absf(angle_difference(it["yaw"], it["talk_face_yaw"])) < 0.15
+	it["talking"] = false
+	var on := 0.0
+	for f in 240:
+		_tick(eye, 1.0 / FPS)
+		on = maxf(on, stood.distance_to(it["world_pos"]))
+	ok(still and on > 1.0, "a child spoken to stops, turns to whoever speaks, and runs on after (%.1f m)" % on)
+
+
+## a frame of the town as its host has it, the clock at its slowest pace (dt 0: stopped)
+func _tick(eye: Vector3, dt: float) -> void:
+	var t: float = float(sim.get("clock_min")) + 0.4 * dt
+	sim.call("tick_frame", maxf(dt, 0.02), floorf(t / 1440.0), fposmod(t, 1440.0) / 60.0, eye)
+
+
+## is there something solid at a child's chest here
+func _solid(at: Vector2) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.2
+	q.shape = ball
+	q.transform.origin = Vector3(at.x, float(sim.get("ground").call("height_at", at.x, at.y)) + 0.65, at.y)
+	return not sim.get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()

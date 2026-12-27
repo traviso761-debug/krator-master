@@ -43,10 +43,11 @@ const UP_S := 1.0
 const SWAP_S := 0.45                # the origin's shift between two seated clips whose hips lie differently
 ## what each purpose is sat for with
 const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "social": "ual_sit_talk", "sit": "ual_sit"}
-## each seated clip's hips over its own origin: (height, how far in front: - behind)
+## each seated clip's hips over its own origin: (height, how far in front: - behind), on a grown man, whose standing hips are at MAN_HIPS
 const HIPS := {"ual_sit": Vector2(0.62, -0.27), "ual_sit_talk": Vector2(0.62, -0.27), "ual_sit_down": Vector2(0.62, -0.27),
 	"ual_sit_up": Vector2(0.62, -0.27), "sit_drink": Vector2(0.57, 0.01), "clap_sit": Vector2(0.62, -0.05),
 	"sit_crosslegged": Vector2(0.19, -0.02)}
+const MAN_HIPS := 1.004
 
 var seats: Array = []               # [{id, piece, key, room, at, floor_y, h, yaw, backed, table, hearth, by}]
 var tables: Array = []              # [{id, key, room, at, yaw, hu, hv, top}]
@@ -293,14 +294,19 @@ func facing(id: String) -> float:
 	return float((by_id[id] as Dictionary)["yaw"])
 
 
-## the figure's origin sat in a seat with a clip (its hips onto the seat's hip point, the clip's own way)
-func origin(id: String, clip: String) -> Vector3:
+## a sitter's hips against the grown man's HIPS was measured on: `k` below (a child's: its hips go onto the seat, its feet hang)
+static func legs_of(fig: Node) -> float:
+	return float(fig.get("skel")["joints"][int(fig.get("_hips"))]["t"][1]) * float(fig.get("stride")) / MAN_HIPS
+
+
+## the figure's origin sat in a seat with a clip (its hips onto the seat's hip point, the clip's own way). k: legs_of(it)
+func origin(id: String, clip: String, k: float = 1.0) -> Vector3:
 	var s: Dictionary = by_id[id]
 	var hp: Vector2 = HIPS.get(clip, HIPS["ual_sit"])
 	var f := Vector3(sin(float(s["yaw"])), 0.0, cos(float(s["yaw"])))
 	var at: Vector3 = s["at"]
-	var o := at - f * hp.y
-	o.y = at.y + HIP_OVER - hp.x
+	var o := at - f * hp.y * k
+	o.y = at.y + (HIP_OVER - hp.x) * k
 	return o
 
 
@@ -314,7 +320,7 @@ func stand_spot(id: String) -> Vector3:
 ## t seconds after the sitter reached its stand spot: {clip, pos, yaw, once}. The sit-down clip first (the origin eased up
 ## to its seated height while the clip takes the hips back onto the seat), then the purpose's own clip (eased across to
 ## where that clip has the hips)
-func frame(id: String, purpose: String, t: float) -> Dictionary:
+func frame(id: String, purpose: String, t: float, k: float = 1.0) -> Dictionary:
 	var yaw := facing(id)
 	var st := stand_spot(id)
 	var clip := clip_at(id, purpose)
@@ -323,24 +329,22 @@ func frame(id: String, purpose: String, t: float) -> Dictionary:
 		var bend := DOWN_S * 0.55
 		if t < bend:
 			return {"clip": DOWN_CLIP, "pos": st, "yaw": yaw, "once": true}
-		return {"clip": clip, "pos": st.lerp(origin(id, clip), smoothstep(0.0, 1.0, (t - bend) / (DOWN_S - bend))), "yaw": yaw, "once": false}
-	var sat := origin(id, "ual_sit")
+		return {"clip": clip, "pos": st.lerp(origin(id, clip, k), smoothstep(0.0, 1.0, (t - bend) / (DOWN_S - bend))), "yaw": yaw, "once": false}
+	var sat := origin(id, "ual_sit", k)
 	if t < DOWN_S:
-		var k := smoothstep(0.0, 1.0, t / DOWN_S)
-		return {"clip": DOWN_CLIP, "pos": st.lerp(sat, k), "yaw": yaw, "once": true}
-	var k2 := smoothstep(0.0, 1.0, (t - DOWN_S) / SWAP_S)
-	return {"clip": clip, "pos": sat.lerp(origin(id, clip), k2), "yaw": yaw, "once": false}
+		return {"clip": DOWN_CLIP, "pos": st.lerp(sat, smoothstep(0.0, 1.0, t / DOWN_S)), "yaw": yaw, "once": true}
+	return {"clip": clip, "pos": sat.lerp(origin(id, clip, k), smoothstep(0.0, 1.0, (t - DOWN_S) / SWAP_S)), "yaw": yaw, "once": false}
 
 
 ## t seconds into getting up from a seat sat for `purpose`: {clip, pos, yaw, done}
-func rise(id: String, purpose: String, t: float) -> Dictionary:
+func rise(id: String, purpose: String, t: float, k: float = 1.0) -> Dictionary:
 	var yaw := facing(id)
-	var from := origin(id, clip_at(id, purpose))
-	var sat := origin(id, "ual_sit") if not low(id) else from
+	var from := origin(id, clip_at(id, purpose), k)
+	var sat := origin(id, "ual_sit", k) if not low(id) else from
 	var st := stand_spot(id)
 	var k0 := smoothstep(0.0, 1.0, t / SWAP_S)
-	var k := smoothstep(0.0, 1.0, clampf((t - SWAP_S * 0.5) / UP_S, 0.0, 1.0))
-	return {"clip": UP_CLIP, "pos": from.lerp(sat, k0).lerp(st, k), "yaw": yaw, "done": t >= SWAP_S * 0.5 + UP_S}
+	var k1 := smoothstep(0.0, 1.0, clampf((t - SWAP_S * 0.5) / UP_S, 0.0, 1.0))
+	return {"clip": UP_CLIP, "pos": from.lerp(sat, k0).lerp(st, k1), "yaw": yaw, "done": t >= SWAP_S * 0.5 + UP_S}
 
 
 ## every seat with its sitter: [] when no two sitters share a seat and every claim is its seat's (the audit a host checks)
