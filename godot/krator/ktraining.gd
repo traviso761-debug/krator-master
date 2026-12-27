@@ -210,6 +210,8 @@ func _play(m: Node3D, s: Dictionary) -> void:
 		if player.has_animation(c):
 			m.call("play_once", c, float(s.get("rep_s", 3.0)))
 			r["clip"] = int(r["clip"]) + i + 1
+			r["drill"] = c
+			r["more"] = int((s.get("times", {}) as Dictionary).get(c, 1)) - 1
 			return
 
 
@@ -253,7 +255,12 @@ func step(dt: float) -> void:
 		if str(s.get("mode", "place")) == "lane" and (m.get("path") as Array).is_empty():
 			_next_leg(m)
 		r["t"] = float(r["t"]) + dt
-		if float(r["t"]) < float(s.get("rep_s", 3.0)):
+		var left := float(s.get("rep_s", 3.0)) - float(r["t"])
+		if left > 0.0:
+			# (a punch is over in a third of the rep: thrown again, as often as the station has it)
+			if int(r.get("more", 0)) > 0 and str((m.get("fig") as Object).get("_clip")) != str(r["drill"]):
+				r["more"] = int(r["more"]) - 1
+				m.call("play_once", r["drill"], left)
 			continue
 		r["t"] = 0.0
 		r["rep"] = int(r["rep"]) + 1

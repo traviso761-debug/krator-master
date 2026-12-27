@@ -1211,9 +1211,19 @@ static func _get_body_template(body_id: String) -> Dictionary:
 	var bone_set := {}
 	for j in skel["joints"]:
 		bone_set[String(j["name"])] = true
-	var loop_map := {}
-	for c in skel.get("clips", []):
-		loop_map[String(c.get("name", ""))] = bool(c.get("loop", true))
+
+	var clip_data_map := {}
+	var faces_map := {}
+	var all_faces_map := {}
+	var look_map := {}
+	if FileAccess.file_exists(CHAR_DIR + "/clips.json"):
+		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))
+		for c in cj.get("clips", []):
+			clip_data_map[c["key"]] = c
+		KCharFigure.clip_pack_data(CHAR_DIR, clip_data_map)
+		all_faces_map = cj.get("faces", {})
+		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
+		look_map = cj.get("look", {})
 
 	var lib := AnimationLibrary.new()
 	var anim_body := String(kit.get("anims", body_id))
@@ -1237,8 +1247,7 @@ static func _get_body_template(body_id: String) -> Dictionary:
 							b.remove_track(ti)
 							continue
 						b.track_set_path(ti, NodePath("Skeleton3D:" + bone))
-					var is_once: bool = loop_map.has(nm) and (not bool(loop_map[nm]))
-					b.loop_mode = Animation.LOOP_NONE if is_once else Animation.LOOP_LINEAR
+					b.loop_mode = Animation.LOOP_NONE if KCharFigure.plays_once(nm, skel, clip_data_map) else Animation.LOOP_LINEAR
 					if not lib.has_animation(nm):
 						lib.add_animation(nm, b)
 		anims_scene.free()
@@ -1248,19 +1257,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		for p in JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/props.json"))["props"]:
 			props_map[p["id"]] = p
 	KCharNativeKits.merge_props_map(CHAR_DIR, props_map)
-
-	var clip_data_map := {}
-	var faces_map := {}
-	var all_faces_map := {}
-	var look_map := {}
-	if FileAccess.file_exists(CHAR_DIR + "/clips.json"):
-		var cj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))
-		for c in cj.get("clips", []):
-			clip_data_map[c["key"]] = c
-		KCharFigure.clip_pack_data(CHAR_DIR, clip_data_map)
-		all_faces_map = cj.get("faces", {})
-		faces_map = all_faces_map.get(kit.get("body", ""), all_faces_map.get("mpfb_male", {}))
-		look_map = cj.get("look", {})
 
 	var fur_map := {}
 	if FileAccess.file_exists(CHAR_DIR + "/fur.json"):

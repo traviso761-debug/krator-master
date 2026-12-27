@@ -451,8 +451,14 @@ area you are about to change.
   as the next begins, inside that one to its own end (dropped, walk and run changed about every two steps wound a foot 111
   degrees off both); the first step in the old clip's pose alone, as the engine has it; and unit length, in every step
   (`Quaternion.inverse()` is only the conjugate: the errors multiplied from fade to fade until a rotation was zero).
-- **Set a shared clip only where that changes it**: `animation.loop_mode = x`, the same value too, has the player of every
-  figure of the body build its tracks afresh in its next step, over 1 ms each, at every clip change of any of them.
+- **Set a shared clip only where that changes it, and let its record say how it plays**: `animation.loop_mode = x`, the
+  same value too, has the player of every figure of the body build its tracks afresh in its next step, over 1 ms each.
+  `KCharFigure._loops()` sets it only where it differs. `plays_once()` says which clips play once: the body's own clip list
+  (`skeleton.json`), for a clip pack's clip its record (`clip-packs/*.json`, `"loop": false`). Both libraries of a body, the
+  crowd's and the one a figure loads, are settled by it as they are made, so play has nothing left to change. The packs'
+  falls were set to loop by `play()` and back by the fight, and each fighter down cost all the others of the body a step.
+  One who is to stay where a clip ends (a fall): `stay_in_clip()`. `godot/tests/character/clip_fall_test.gd` counts
+  `caches_cleared` on the others.
 - **A player advanced where its clip has ended reads all its clips afresh in every step**: it finds the end again and throws
   away what it has read of the whole library (Godot 4.7.2, `animation_player.cpp` `_blend_post_process`), 0.6 to 1.6 ms a
   step with 374 clips, 0.004 while the clip runs: in the crowd's light step one who lay there cost as much as fifty who
@@ -773,8 +779,10 @@ section with the same number; section 13 is new. Entries already in this file ar
 
 ### 6. Animation clips and per-frame passes
 
-- **A fall that stands the body back up and drops it again** → the pack's fall and death clips imported as looping: set them
-  LOOP_NONE. A crowd figure (`KFightBody`) that lacks a clip quietly plays idle instead: play the fall on the figure itself.
+- **A fall that stands the body back up and drops it again** → the clip loops, or the figure went back to its loop at the
+  end: give a pack's fall `"loop": false` in its record, and call `stay_in_clip()` once it plays (never set the shared clip's
+  `loop_mode` by hand: section 6 above). A crowd figure (`KFightBody`) that lacks a clip quietly plays idle instead: play the fall
+  on the figure itself.
 - **A body already down re-staggered** → two exchanges on one defender in the same tick; the director skips an exchange marked
   `done` (`kcombat_director.gd` `_step_exchange`): check `done` before every exchange step.
 - **Fast CMU strikes changed the balance** (raiders won every yard fight) → raise each new strike's skill minimum in

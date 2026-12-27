@@ -197,6 +197,9 @@ func load_body(data_dir: String, body_id: String) -> void:
 						if not lib.has_animation(nm):
 							lib.add_animation(nm, _retarget(pfrom.get_animation(nm)))
 			pack.free()
+		# (each clip's loop mode is settled here, once, as in the crowd's library: play() finds it right and changes nothing)
+		for nm in lib.get_animation_list():
+			_loops(lib.get_animation(nm), not plays_once(nm, skel, bm["clip_data"]))
 		_anim_lib_cache[anim_key] = lib
 	player.add_animation_library("", _anim_lib_cache[anim_key] as AnimationLibrary)
 	morph = bm["morph0"]
@@ -230,6 +233,15 @@ static func clip_pack_data(dir: String, into: Dictionary) -> void:
 		for cv: Variant in ((doc as Dictionary).get("clips", []) as Array):
 			if cv is Dictionary and not into.has(String((cv as Dictionary).get("key", ""))):
 				into[String((cv as Dictionary)["key"])] = cv
+
+
+## whether a clip plays once (an attack, a fall) and then goes back to the last loop: the body's own clip list says it of the
+## body's clips (skeleton.json), a pack's record of the pack's (`data`: clip_pack_data). One that neither names is a loop
+static func plays_once(clip: String, body_skel: Dictionary, data: Dictionary) -> bool:
+	for c in body_skel.get("clips", []):
+		if c["name"] == clip:
+			return c.get("loop", true) == false
+	return data.get(clip, {}).get("loop", true) == false
 
 
 ## a body's clip packs, in name order: <dir>/<body>/clip-packs/*.glb, then clip-packs-private/*.glb
@@ -7214,11 +7226,8 @@ func play(clip: String) -> void:
 		player.stop()
 		rest_pose()
 		return
-	# skeleton.json's clip list says which play once (an attack, a fall): those go back to the last loop when done
-	var once := false
-	for c in skel.get("clips", []):
-		if c["name"] == clip:
-			once = c.get("loop", true) == false
+	# (one that plays once goes back to the last loop when done)
+	var once := plays_once(clip, skel, clip_data)
 	if not once:
 		looping = clip
 	_loops(player.get_animation(clip), not once)
@@ -7351,15 +7360,21 @@ func _clip_over() -> void:
 		play(looping)
 
 
-## the playing clip's last pose at once, and held there as if it had been played through (one who is down already)
-func stay_at_end() -> void:
+## the playing clip is the one to stay in: played to its end, and its last pose held there (a fall)
+func stay_in_clip() -> void:
 	if _clip == "" or not player.has_animation(_clip):
 		return
 	looping = _clip
-	var a := player.get_animation(_clip)
-	_loops(a, false)
+	_loops(player.get_animation(_clip), false)
+
+
+## that last pose at once, as if the clip had been played through (one who is down already)
+func stay_at_end() -> void:
+	if _clip == "" or not player.has_animation(_clip):
+		return
+	stay_in_clip()
 	_fade_is(null)
-	player.seek(a.length, true)
+	player.seek(player.get_animation(_clip).length, true)
 	_at_end = not player.is_playing()
 	_bf_last = -1.0                      # (and its arms out of the body at once, the posture let go)
 	_let = -1.0

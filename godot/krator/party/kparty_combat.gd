@@ -1790,7 +1790,7 @@ func unboard(m: Node3D) -> bool:
 			var fg := m.get("fig") as KCharFigure
 			if fg != null and fg.player.has_animation("knock_down"):
 				fg.play("knock_down")
-				fg.player.get_animation("knock_down").loop_mode = Animation.LOOP_NONE
+				fg.stay_in_clip()
 	var cf: Dictionary = by_member.get(c, {})
 	if not cf.is_empty():
 		_power(cf)
@@ -3179,11 +3179,8 @@ func _down(f: Dictionary, by: Dictionary, zone: String, how: String = "dead") ->
 	# (the fall is where it rests: a clip played once goes back to the figure's standing clip when it ends, and the
 	# fallen stood up again, frozen in their guard)
 	var fig := m.get("fig") as KCharFigure
-	if fig != null and fig._clip != "":
-		fig.looping = fig._clip
-		# (a clip pack's clip plays as a loop unless the body's clip list says otherwise: a fall must play once)
-		if fig.player.has_animation(fig._clip):
-			fig.player.get_animation(fig._clip).loop_mode = Animation.LOOP_NONE
+	if fig != null:
+		fig.stay_in_clip()
 	director.release_all_slots_for(br)
 	var by_m: Node3D = by.get("member") if not by.is_empty() else null
 	fighter_down.emit(m, by_m, zone)

@@ -205,6 +205,24 @@ func _yard_checks() -> void:
 	party.call("order_interact", tid("pell"), [kira])
 	run(4.0)
 	ok("NEG: at the cap the station takes her not", not (tr.get("trainees") as Dictionary).has(kira) and absf(float(prog.call("skill", "melee_atk")) - cap) < 1e-6)
+	# a punch at the post is over in a third of its rep: thrown three times; an elbow and a knee fill theirs
+	(prog.get("skills") as Dictionary)["toughness"] = 15.0
+	party.call("order_interact", tid("conditioning_post"), [kira])
+	for i in 600:
+		if (tr.get("trainees") as Dictionary).has(kira):
+			break
+		run(0.05)
+	var fig: KCharFigure = kira.get("fig")
+	var struck := {}
+	var was := ["", 0.0]
+	for i in 191:                        # (four reps of 2.4 s, but for the last step, which begins the fifth)
+		run(0.05)
+		var now := [fig._clip, fig.player.current_animation_position]
+		if now[0] != was[0] or now[1] < was[1]:
+			struck[now[0]] = int(struck.get(now[0], 0)) + 1
+		was = now
+	var post := ["cmu_punch_r1", "elbow_strike", "knee_strike", "cmu_punch_r2"]
+	ok("at the post three punches to a rep, or an elbow, or a knee", post.map(func(c: String) -> int: return int(struck.get(c, 0))) == [3, 1, 1, 3], str(struck))
 	# the lanes: run, and walked sneaking
 	var at_a := float(kp.call("skill", "athletics"))
 	party.call("order_interact", tid("running_lane"), [kiri])
