@@ -30,7 +30,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -1256,6 +1256,14 @@ def _drop_degenerate_tris_and_orphan_verts(glb_path: Path) -> int:
     return int(n_verts - used.sum())
 
 
+def _write_new_file(path: Path, data: bytes) -> None:
+    """Write `data` under a temporary name and move it over `path`, never in place: `pieces/` is git-ignored and may be
+    hard-linked between worktrees (`link_pieces.py`), and a write through a link changes every checkout's copy."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+
+
 def _write_direct_gshapes(
     glb_path: Path,
     gsh_out: Path,
@@ -1276,7 +1284,7 @@ def _write_direct_gshapes(
     else:
         D_garment = gcore.compute_mhclo_morph_deltas(P_arr=P_arr, VI_arr=VI_arr, slot=slot)
     gsh_bytes = make_mpfb.godot_shapes(str(glb_path), lambda _n: gid, {"d_" + gid: D_garment})
-    gsh_out.write_bytes(gsh_bytes)
+    _write_new_file(gsh_out, gsh_bytes)
     return len(gsh_bytes)
 
 
@@ -1517,8 +1525,13 @@ def compile_godot_garment(
     arms: int = 2,
     auto_clone_lower_sleeves: bool = True,
     lower_parts: Optional[List[Any]] = None,
+    before_gshapes: Optional[Callable[[Path], Any]] = None,
 ) -> Dict[str, Any]:
-    """Compile a single garment piece natively into `godot/data/characters/pieces/{BODY_ID}/` with v2 1K PBR + `UV2` Bevels + `GSH1`."""
+    """Compile a single garment piece natively into `godot/data/characters/pieces/{BODY_ID}/` with v2 1K PBR + `UV2` Bevels + `GSH1`.
+
+    `before_gshapes(glb_path)` runs on each assembled `.glb` just before its `.gshapes.bin` is written: a set's own clean-up
+    of weights or textures goes here. Never replace `_write_direct_gshapes` from another module for that: four sets did, and
+    none of them could build once it took more arguments than their wrappers."""
     body_id = gcore.BODY_ID
     out_dir = GODOT_CHAR_DIR / "pieces" / body_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1563,7 +1576,8 @@ def compile_godot_garment(
                 legged=legged,
                 allow_floating=allow_floating,
             )
-            dst_glb.write_bytes((tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
+            # A new file, so another worktree's hard link keeps its bytes; the passes below then edit only this one.
+            _write_new_file(dst_glb, (tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
             tmp_morph = tmp_root / "pieces" / body_id / f"{gid}.morph.bin"
             if tmp_morph.exists():
                 m_ents = make_mpfb.unpack_morphs(tmp_morph.read_bytes())
@@ -1666,11 +1680,17 @@ def compile_godot_garment(
         flesh_glb = GODOT_CHAR_DIR / "pieces" / body_id / "mod_arms_flesh.glb"
         mods.fit_four(str(dst_glb), str(flesh_glb), lower_vi_ranges)
         slv2_glb = out_dir / f"{gid}.sleeves2.glb"
-        if mods.split_lower(str(dst_glb), str(slv2_glb), lower_vi_ranges):
+        slv2_tmp = out_dir / f"{gid}.sleeves2.glb.tmp"
+        if mods.split_lower(str(dst_glb), str(slv2_tmp), lower_vi_ranges):
+            os.replace(slv2_tmp, slv2_glb)
             entry["sleeves2"] = f"pieces/{body_id}/{gid}.sleeves2.glb"
+            if before_gshapes is not None:
+                before_gshapes(slv2_glb)
             _write_direct_gshapes(slv2_glb, out_dir / f"{gid}.sleeves2.gshapes.bin", gid, precomputed_D=precomputed_D, slot=slot)
             compact_and_slim_v2_glb(slv2_glb)
 
+    if before_gshapes is not None:
+        before_gshapes(dst_glb)
     _write_direct_gshapes(dst_glb, out_dir / f"{gid}.gshapes.bin", gid, precomputed_D=precomputed_D, slot=slot)
     compact_and_slim_v2_glb(dst_glb, recompress_bloated_jpegs=True, slot=slot)
     entry.update(pbr_meta)
