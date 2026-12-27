@@ -8,6 +8,7 @@ extends RefCounted
 ## 6. Smooth Ramp-Collided Spiral Stairways, Clean Carved Waterfall Spillways & 7 Aligned Helical Observation-Minarets.
 
 const SkywatchInteriors := preload("res://skywatch/sw_interiors.gd")
+const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
@@ -136,6 +137,31 @@ func _build_forecourt_and_bridge(root: Node3D, people_root: Node3D, placards_roo
 		_spawn_lantern(br_node, Vector3(-4.8, 5.7, zp), false)
 		_spawn_lantern(br_node, Vector3(4.8, 5.7, zp), false)
 
+	# 1b. The northern trail's bridge over the same stream, north-west of the cedar camp (SkywatchTerrainFlora.N_TRAIL)
+	var tb_node := Node3D.new()
+	tb_node.name = "NorthTrailBridge"
+	tb_node.position = Vector3(SkywatchTerrainFlora.N_BRIDGE_X, 0.0, 0.0)
+	root.add_child(tb_node)
+	var tz: Array[float] = SkywatchTerrainFlora.N_BRIDGE_Z
+	var ty: float = SkywatchTerrainFlora.N_BRIDGE_Y
+	var tw: float = SkywatchTerrainFlora.N_BRIDGE_HALF_M * 2.0
+	var t_mid: float = (tz[1] + tz[2]) * 0.5
+	var t_len: float = tz[2] - tz[1]
+	_add_box(tb_node, Vector3(0.0, ty - 0.3, t_mid), Vector3(tw, 0.6, t_len), "floor_flagstone", true)
+	for t_end: Array in [[tz[0], tz[1]], [tz[3], tz[2]]]:
+		var foot := Vector3(0.0, terrain.height_at(SkywatchTerrainFlora.N_BRIDGE_X, t_end[0]), t_end[0])
+		var head := Vector3(0.0, ty, t_end[1])
+		_add_walk_ramp(tb_node, foot, head, tw, "floor_flagstone")
+		for t_side: float in [-1.0, 1.0]:
+			var out := Vector3(t_side * (tw * 0.5 - 0.25), 0.85, 0.0)
+			_add_walk_ramp(tb_node, foot + out, head + out, 0.5, "marble")
+			_add_walk_ramp(tb_node, foot + out - Vector3(0.0, 0.42, 0.0), head + out - Vector3(0.0, 0.42, 0.0), 0.5, "marble")
+			_spawn_lantern(tb_node, head + out, false)
+	for t_side: float in [-1.0, 1.0]:
+		_add_box(tb_node, Vector3(t_side * (tw * 0.5 - 0.25), ty + 0.35, t_mid), Vector3(0.5, 1.0, t_len), "marble", true)
+		for zp: float in [-9.5, 0.0, 9.5]:
+			_add_box(tb_node, Vector3(t_side * 2.9, 0.6, t_mid + zp), Vector3(1.6, 4.2, 2.4), "band_brick", true)
+
 	# 2. Triumphal Priory Threshold Gate at z = +103.5 m (wide 9.6 m walkable central arch at the foot of the Mesa!)
 	var gate := Node3D.new()
 	gate.name = "PrioryThresholdGate"
@@ -167,7 +193,7 @@ func _build_forecourt_and_bridge(root: Node3D, people_root: Node3D, placards_roo
 
 	for pi: int in range(6):
 		var pang: float = TAU * float(pi) / 6.0 + 0.35
-		var ppos := Vector3(cos(pang) * 6.4, 4.62, 91.0 + sin(pang) * 6.4)
+		var ppos := Vector3(cos(pang) * 5.6, 4.62, 91.0 + sin(pang) * 5.6)      # (between the bowl and the carts' way)
 		_spawn_priest_figure(people_root, ppos, atan2(-cos(pang), -sin(pang)), ["robe_crimson", "robe_saffron", "robe_indigo"][pi % 3], pi % 2 == 0)
 
 	walk_audit_waypoints["forecourt"] = Vector3(9.0, 4.6, 91.0)

@@ -4,7 +4,9 @@ extends "res://tests/skywatch_stairs_test.gd"
 ##   <godot> --headless --path godot --script res://tests/skywatch_carts_test.gd
 ## A morning and an afternoon are gone through 1.2 s at a time, with caravans coming in and going out. Nothing on wheels is
 ## anywhere it could not have driven to since the last look, nor in another; a cart that would drive into one waits, and not
-## for long; the freight apron has no more carts than bays. PASS or FAIL per check; any FAIL exits 1.
+## for long; the freight apron has no more carts than bays. No cart, and no wagon anywhere along its caravan's way in or out, goes
+## through a wall, a pier, a hillside or water. PASS or FAIL per check; any FAIL exits 1.
+const Flora := preload("res://skywatch/sw_terrain_flora.gd")
 const LOOK := 0.02                       # minutes from one look to the next
 const FAR := 2.6                         # metres: what a cart drives in that, on the outside of a corner
 const ARC := 1.6                         # metres: no beast walks its cart round in less (it turns in 2.1)
@@ -15,6 +17,8 @@ var spins := []
 var drove := 0.0
 var apron := 0
 var trains := {}
+var solid := {}                          # what was driven through: once for each thing and each vehicle
+var box := PhysicsShapeQueryParameters3D.new()
 
 
 func _run() -> void:
@@ -36,7 +40,36 @@ func _run() -> void:
 	ok("no two are in each other", near.is_empty(), "%d pairs%s" % [near.size(), ": " + "; ".join(near.values().slice(0, 9)) if not near.is_empty() else ""])
 	ok("a cart is on its way, more than it waits", drove > 60.0 and held < drove * 0.15, "%.0f minutes driven, %.0f waited" % [drove, held])
 	ok("the freight apron has no more carts than bays", apron <= 4, "%d at the most" % apron)
+	_caravan_ways()
+	ok("none goes through a wall, a hillside or water", solid.is_empty(), "%d places%s" % [solid.size(), ": " + "; ".join(solid.values().slice(0, 9)) if not solid.is_empty() else ""])
 	_porter()
+
+
+## a vehicle's bed and beast, 0.8 m over the ground: is it in anything solid; and its wheels, are they under the stream?
+func _through(id: String, p: Vector3, yaw: float) -> void:
+	if box.shape == null:
+		box.shape = BoxShape3D.new()
+		box.shape.size = Vector3(1.2, 1.0, 3.0)
+	box.transform = Transform3D(Basis(Vector3.UP, yaw), p + Vector3(sin(yaw), 0.0, cos(yaw)) * 0.85 + Vector3(0.0, 1.3, 0.0))
+	for h: Dictionary in root.get_world_3d().direct_space_state.intersect_shape(box, 4):
+		var what := "%s/%s" % [h["collider"].get_parent().name, h["collider"].name]
+		if h["collider"].name != "TalkHitbox":      # (a person, who is no wall)
+			solid[id + what] = "%s in %s at %s" % [id, what, p]
+	if absf(p.x) < 170.0 and absf(p.z - Flora.river_center_z(p.x)) < 13.5 and p.y < Flora.river_water_y(p.x) + 0.1:
+		solid[id + "water"] = "%s %.1f m under water at %s" % [id, Flora.river_water_y(p.x) - p.y, p]
+
+
+## every caravan's way in and its way out, a metre at a time, for the first wagon and the last
+func _caravan_ways() -> void:
+	var all: Array = sim.get("caravans")
+	for inbound: bool in [true, false]:
+		for vi in all.size():
+			sim.call("_route_caravan", all[vi], vi, inbound, _now())
+			for k: int in [0, 5]:
+				var w: Dictionary = all[vi]["ways"][k]
+				for d in int(w["path_total_m"]):
+					var at: Dictionary = sim.call("_way_pose", w, float(d))
+					_through("%s's wagon %d, %s," % [all[vi]["id"], k, "coming" if inbound else "going"], at["pos"], at["yaw"])
 
 
 func _worst(of: Array) -> String:
@@ -89,6 +122,8 @@ func _watch(minutes: float) -> void:
 			there += int(not c["moving"] and p.x > -33.0 and p.x < -9.0 and p.z < 103.0)
 		apron = maxi(apron, there)
 		if n % 5 == 0:
+			for c: Dictionary in sim.get("carts"):
+				_through(c["id"], c["pos"], float(c["yaw"]))
 			var ids := now.keys()
 			for i in ids.size():
 				for j in range(i + 1, ids.size()):

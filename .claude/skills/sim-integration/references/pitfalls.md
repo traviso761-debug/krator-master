@@ -208,3 +208,9 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **A long row of bays runs off its road**: bays numbered on without end put carts beyond the last road node, and the way to
   them went straight through a rock arch, houses and a canal with no bridge. Check every leg of a way that is far longer than the road's
   node spacing, and every pose against the solid bodies and the tree trunks (trees have no collision body here).
+- **A road in the way-finding graph is not a road on the ground**: Skywatch's north trail was three nodes with straight lines between
+  them, so caravans drove 2 m deep through a stream and into the foot of a hill; and carts keeping 1.35 m to the right of the
+  nodes' line went through a gate pier. Sweep the whole way of every vehicle, in its own lane and with the people who walk
+  beside it, as a box against the solid bodies and the water, then lay the road (and its bridge) where the way is. Keep the clearing for a new road
+  out of the mask that scattered trees are drawn against by lot, or every tree on the map moves. When a lane shifts, look at the
+  waiting too: parked carts 10 cm short of the clearance the rules ask for stopped every wagon that passed.

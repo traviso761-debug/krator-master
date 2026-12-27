@@ -202,6 +202,7 @@ const WALK_EDGE_M := 3.0                    # over this much of a walk's ends on
 const CART_M_PER_MIN := 84.0                # a laden beast's walk, 1.4 m/s (it was 66: slower than the people beside it)
 const CARAVAN_M_PER_MIN := 80.0             # a caravan goes at the pace of those who walk with it
 const VEH_LANE_M := 1.35                    # a vehicle keeps this far right of the road's middle
+const PIER_WAY := Vector3(-9.3, 4.52, 98.7)    # the road past the priory gate's west pier, to the freight apron
 const VEH_FORE_M := 2.5                     # a vehicle is so long before its middle, with its beast (to the middle of the beast's breast),
 const VEH_AFT_M := 0.8                      # ... and behind it;
 const VEH_CLEAR_M := 1.7                    # ... two whose middle lines are this far apart are clear of each other (they are 1.4 m wide)
@@ -739,7 +740,7 @@ func _build_nav_graph() -> void:
 	_add_nav_node("hearth_n", Vector3(0.0, 4.55, 85.0), false, false)
 	_add_nav_node("hearth_w", Vector3(-6.8, 4.55, 91.0), false, false)
 	_add_nav_node("hearth_e", Vector3(6.8, 4.55, 91.0), false, false)
-	_add_nav_node("hearth_s", Vector3(0.0, 4.52, 99.0), true, false)
+	_add_nav_node("hearth_s", Vector3(0.0, 4.52, 98.3), true, false)       # (so far behind the gate that who keeps right clears its piers)
 	_add_nav_node("hearth_cart_turn", Vector3(-20.0, 4.52, 99.5), true, false)
 	_add_nav_node("undercroft_queue_s", Vector3(-20.0, 4.52, 90.5), true, false)
 	_add_nav_node("undercroft_dock_out", Vector3(-20.0, 4.52, 82.6), true, false)
@@ -949,8 +950,11 @@ func _build_nav_graph() -> void:
 	_add_nav_node("moot_pav", Vector3(-118.0, 2.50, 156.8), false, true)
 	_add_nav_node("moot_aisle_n", Vector3(-135.0, 2.50, 143.5), false, true)
 	_add_nav_node("moot_aisle_s", Vector3(-135.0, 2.50, 170.0), false, true)
-	_add_nav_node("n_pass_mid", Vector3(-98.0, 2.10, 98.0), true, true)
-	_add_nav_node("port_north_frontier", Vector3(-128.0, 1.80, 48.0), true, true)
+	# (the trail's points but the first, which is the forest gate's, and the last, which is the port)
+	var trail_ids: Array[String] = ["port_nw_forest", "n_trail_bridge_s", "n_trail_bridge_n", "n_pass_mid", "n_trail_w", "port_north_frontier"]
+	for k_t: int in range(1, trail_ids.size()):
+		var p_t: Vector2 = SkywatchTerrainFlora.N_TRAIL[k_t]
+		_add_nav_node(trail_ids[k_t], Vector3(p_t.x, 3.0, p_t.y), true, true)
 	_link_nav("tw_r175_x-72", "gate_nw_out", true, true)
 	_link_nav("gate_nw_out", "port_nw_forest", true, true)
 	_link_nav("gate_nw_out", "nw_corner_out", true, true)
@@ -959,8 +963,8 @@ func _build_nav_graph() -> void:
 	_link_nav("moot_pav", "moot_aisle_n", false, true)
 	_link_nav("moot_aisle_n", "moot_aisle_s", false, true)
 	_link_nav("moot_pav", "moot_aisle_s", false, true)
-	_link_nav("port_nw_forest", "n_pass_mid", true, true)
-	_link_nav("n_pass_mid", "port_north_frontier", true, true)
+	for k_t: int in range(1, trail_ids.size()):
+		_link_nav(trail_ids[k_t - 1], trail_ids[k_t], true, true)
 
 	# E. Outlying West & East Agricultural Terraces (lanes at `x = ±164` sit cleanly between `±142` and `±188` fields/farmhouses!)
 	var w_xs: Array[int] = [-124, -164, -204, -236]
@@ -2072,8 +2076,8 @@ func _register_all_places() -> void:
 	})
 	_add_place({
 		"id": "port_north_frontier", "name": "Northern Boatmurder & Sasquatch Border Trail", "kind": "port",
-		"pos": Vector3(-128.0, 1.80, 48.0),
-		"door": Vector3(-128.0, 1.80, 48.0),
+		"pos": Vector3(-136.0, 3.40, 44.0),
+		"door": Vector3(-136.0, 3.40, 44.0),
 		"nav_id": "port_north_frontier", "activities": [],
 	})
 
@@ -7534,12 +7538,12 @@ func _cart_bay(ct: Dictionary, pid: String) -> int:
 ## how many points of a bay's way are an aisle between bays: one drives up its middle, a turning circle from the bays either side
 func _aisle_n(pid: String, way: Array) -> int:
 	var yard: String = _yard_of(pid)
-	return way.size() - (1 if way[0].x > 0.0 or way[-1].x > 0.0 else 0) if yard == DOCK or yard == "sw_almanac_print_shop" else 0
+	return way.size() - 1 if yard == DOCK or yard == "sw_almanac_print_shop" else 0
 
 
 ## over the east forecourt to the aisle at `x`, and up it to the bay beside it at `z`
 static func _forecourt_way(x: float, z: float) -> Array:
-	var way: Array = [Vector3(9.6, 4.52, 98.6)]
+	var way: Array = [Vector3(9.6, 4.52, 98.3)]
 	if z < 97.0:
 		way.append(Vector3(x, 4.52, 98.6))
 	if z < 91.0:
@@ -7555,7 +7559,7 @@ func _bay_way(pid: String, idx: int) -> Array:
 		if idx >= DOCK_BAYS:
 			return _forecourt_way(24.6, slot.z)
 		# in at the apron's south side and up the aisle between the two columns
-		return [Vector3(-16.8, 4.52, 100.6), Vector3(-16.8, 4.52, slot.z + 5.0)]
+		return [PIER_WAY, Vector3(-16.8, 4.52, 100.6), Vector3(-16.8, 4.52, slot.z + 5.0)]
 	if pid == "sw_caravanserai":
 		return [Vector3(signf(slot.x) * 96.0, 2.8, slot.z + 4.5)]
 	if pid == "sw_serai_cart_yard":
@@ -7716,7 +7720,7 @@ func _caravan_lane(vi: int) -> Dictionary:
 	var dep: String = str(caravans[vi]["depot_id"])
 	if dep == DOCK:
 		# in the two painted bays on the west side of the freight apron, clear of the carts': two files of three
-		return {"node": "hearth_s", "road_pts": 1, "way": [Vector3(-17.2, 4.52, 100.6), Vector3(-25.4, 4.52, 100.9), Vector3(-25.4, 4.52, 86.8)], "file_m": -4.0}
+		return {"node": "hearth_s", "road_pts": 2, "way": [PIER_WAY, Vector3(-17.2, 4.52, 100.6), Vector3(-25.4, 4.52, 100.9), Vector3(-25.4, 4.52, 86.8)], "file_m": -4.0}
 	if dep == "sw_customs_warehouse":
 		return {"node": "tw_r276_x96", "way": [Vector3(97.4, 2.8, 281.0), Vector3(100.3, 2.8, 286.0), Vector3(100.3, 2.8, 317.0)]}
 	if dep == "sw_south_wayfarer_inn":
@@ -7737,7 +7741,7 @@ func _caravan_lane(vi: int) -> Dictionary:
 ## the middle of the road a wagon that stands at `p` comes out to, to leave the depot by
 func _caravan_out(dep: String, p: Vector3) -> Array:
 	if dep == DOCK:
-		return [Vector3(-27.0, 4.52, 100.6), Vector3(-17.2, 4.52, 100.6)]
+		return [Vector3(-27.0, 4.52, 100.6), Vector3(-17.2, 4.52, 100.6), PIER_WAY]
 	if dep == "sw_south_wayfarer_inn":
 		var out: Array = []
 		for z: float in range(int(p.z) - 4, 379, 6):
@@ -7831,6 +7835,15 @@ func _caravan_set_out(cv: Dictionary, start_min: float) -> void:
 	cv["travel_start_min"] = start_min
 	cv["travel_end_min"] = start_min + float(cv.get("arrive_span", 1.0))
 	cv["arrive_min"] = float(cv["travel_end_min"])
+
+
+## where one who walks with a wagon goes: so far beside its middle, so far before it. Between the priory gate and the hearth it is
+## narrow, and they go before its beast there
+static func _escort_at(p: Vector3) -> Vector2:
+	var k: float = 1.0
+	if p.z > 90.0 and p.z < 116.0 and absf(p.x) < 22.0:
+		k = smoothstep(0.0, 1.0, clampf(maxf((absf(p.x) - 13.0) / 8.0, (p.z - 107.0) / 8.0), 0.0, 1.0))
+	return Vector2(0.35, 3.7).lerp(Vector2(1.85, 1.55), k)
 
 
 ## where a vehicle is `d` metres along its way
@@ -8010,6 +8023,9 @@ func _floor_near(p: Vector3) -> float:
 	return (hit["position"] as Vector3).y if not hit.is_empty() else NAN
 
 
+var _trail_ends := Vector2.ZERO            # the ground at the northern trail's bridge's two ends
+
+
 func _snap_vehicle_ground_y(pos: Vector3) -> float:
 	# 1. Priory Forecourt, Mesa Cliff-Vault Freight Apron & East Forecourt Print Shop Apron (`z = 50..103.5`)
 	if pos.x >= -33.2 and pos.x <= 32.0 and pos.z >= 77.5 and pos.z <= 103.5:
@@ -8026,7 +8042,12 @@ func _snap_vehicle_ground_y(pos: Vector3) -> float:
 			var y_south: float = _terrain_y_fast(pos.x, 166.5) if terrain != null else 2.82
 			return lerpf(4.55, y_south, (pos.z - 154.0) / 12.5)
 	if terrain != null and pos.y < 12.0:
-		return _terrain_y_fast(pos.x, pos.z)
+		var y: float = _terrain_y_fast(pos.x, pos.z)
+		if absf(pos.x - SkywatchTerrainFlora.N_BRIDGE_X) <= SkywatchTerrainFlora.N_BRIDGE_HALF_M and pos.z > 96.0 and pos.z < 138.0:
+			if _trail_ends == Vector2.ZERO:
+				_trail_ends = Vector2(terrain.height_at(SkywatchTerrainFlora.N_BRIDGE_X, SkywatchTerrainFlora.N_BRIDGE_Z[0]), terrain.height_at(SkywatchTerrainFlora.N_BRIDGE_X, SkywatchTerrainFlora.N_BRIDGE_Z[3]))
+			y = maxf(y, SkywatchTerrainFlora.trail_bridge_y(pos.x, pos.z, _trail_ends))
+		return y
 	return pos.y
 
 
@@ -8069,7 +8090,7 @@ func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
 		if slot_idx >= DOCK_BAYS:                  # (one that comes all the same: across the forecourt, by the print shop)
 			p = Vector3(29.0, 4.52, 87.4 + float(slot_idx - DOCK_BAYS) * 6.2)
 		else:
-			p = Vector3(-21.2 if slot_idx % 2 == 0 else -12.4, 4.52, 87.2 + float(int(slot_idx / 2)) * 6.5)
+			p = Vector3(-21.2 if slot_idx % 2 == 0 else -12.4, 4.52, 86.8 + float(int(slot_idx / 2)) * 6.4)
 		yaw = PI
 	elif pid == "sw_caravanserai":
 		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88)
@@ -8096,8 +8117,8 @@ func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
 		p = Vector3(-67.4 if slot_idx % 6 < 3 else -76.6, 2.45, 150.5 - float(slot_idx % 3) * 7.0)
 	elif pid == "sw_town_windmill":
 		# outside the west wall, on the west side of the mill road that comes down from the north-west corner
-		var z_w: float = 175.0 - float(slot_idx % 3) * 6.8      # (the mill itself stands across the road's last metres)
-		p = Vector3(_mill_road_x(z_w) + (-4.4 if slot_idx < 3 else 4.4), 2.5, z_w)
+		var z_w: float = 175.0 - float(slot_idx % 2) * 6.8      # (the mill itself stands across the road's last metres)
+		p = Vector3(_mill_road_x(z_w) + (-4.4 if slot_idx % 4 < 2 else 4.4), 2.5, z_w)
 	else:
 		var g: Dictionary = _generic_bay_frame(pid)
 		# (a row on the door's side of the road, and then the other side)
@@ -8542,7 +8563,7 @@ func _drive_to(until: float) -> void:
 func _crossing_at(p: Vector3) -> int:
 	if _crossings.is_empty():
 		_crossings.append(Vector2(-17.2, 100.6))       # (the freight apron, and its mouth, is one too)
-		_crossings.append(Vector2(0.0, 99.0))          # (and where its road leaves the Mesa road)
+		_crossings.append(Vector2(0.0, 98.3))          # (and where its road leaves the Mesa road)
 		for id: String in nav_nodes:
 			var n: Dictionary = nav_nodes[id]
 			if (n["edges"] as Array).filter(func(e: Dictionary) -> bool: return bool(e["road"])).size() >= 3:
@@ -10242,7 +10263,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 				_sync_wagon_load(wn, cv, wagon_k)
 			if wagon_k >= CARAVAN_ESCORTS:
 				continue
-			var escort_p: Vector3 = w_p + right_w * (1.85 if wagon_k % 2 == 0 else -1.85) + fwd_w * 1.55
+			var escort_p: Vector3 = w_p + right_w * _escort_at(w_p).x * (1.0 if wagon_k % 2 == 0 else -1.0) + fwd_w * _escort_at(w_p).y
 			escort_p.y = _snap_vehicle_ground_y(escort_p)
 			if use_rigged_caravaneers:
 				var esc_idx: int = carts.size() + vi * 3 + wagon_k
