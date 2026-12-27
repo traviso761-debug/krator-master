@@ -412,8 +412,9 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
     is wrong with the lines, and lays a stretch again (`--lay=0 --from=2200 --to=4000`). Then the bake.
   - **The game lays their ledges last** (`godot/krator/trail_bench.gd`; `--no-trail-bench`: none): each trail graded again on the ground as every cut has left it, level for 5 m to
     either hand and eased out over 8 more, only where the ground does not lie so already. It climbs no steeper than 1 in 7 but where the land itself does for 100 m (the ramp up to
-    Qiblai's gate). No river's bed is moved and no lot's ground; a river is crossed from the top of one bank to the top of the other. It is in `height_at` and in the drawn chunks
-    alike (`krator/xa_region_ground.gd` `set_trail_bench`).
+    Qiblai's gate). No river's bed is moved and no lot's ground; a river is crossed from the top of one bank to the top of the other. No ledge is cut or filled over 12 m (3.4 is
+    the most now): where a later cut has taken the land from under a line, the trail hangs and `xanadu_trail_test.gd` says where, until that stretch is laid again. It is in
+    `height_at` and in the drawn chunks alike (`krator/xa_region_ground.gd` `set_trail_bench`).
   - **Where they run now:** 15.5 km from Erehwon to Theodiga and 11.8 km on to Qiblai (20.5 and 19.3 before). The first sets out from the end of Erehwon's avenue and passes above
     the lake's villages. They meet at the Silt Road's head, up on Theodiga's plateau, and the second goes over the plateau and down the hillside east of the gorge, and crosses the
     Ālph under it. No trail comes to Gate Square any more: the town was laid again on 2026-12-17, and the square lies 300 m under the plateau's rim since.
@@ -626,7 +627,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
 - `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, 24 checks; 26 with `--soils`): the trails lie on their ground from end to end
-  but at their bridges, level across the tread, in the chunks too, and no river's bed has moved. `godot/tests/trail_bench_test.gd` (14, a second) asks the same of a hillside made up for it.
+  but at their bridges, level across the tread, in the chunks too, and no river's bed has moved. `godot/tests/trail_bench_test.gd` (16, a second) asks the same of a hillside made up for it.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 18 checks; 11 with `--look=low`, 2 with `--old-light`): the day's light, and that the

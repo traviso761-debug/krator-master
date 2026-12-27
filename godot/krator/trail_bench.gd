@@ -13,7 +13,9 @@ extends RefCounted
 ##   a river       is crossed from bank to bank: the profile runs straight from the top of the one to the top of the other, CLEAR metres over the
 ##                 bed at the least, and the scene lays a deck there (xanadu_open.gd _decks_of). No ledge is laid in the channel
 ##   the ledge     HALF metres to either hand at the profile, eased into the ground over OUT more. Only where the ground lies off the profile or
-##                 leans under the tread: elsewhere the land keeps its shape, and the trough the trail is worn into (krator/land_shape.gd)
+##                 leans under the tread: elsewhere the land keeps its shape, and the trough the trail is worn into (krator/land_shape.gd).
+##                 And none deeper than MOST: there the line itself is wrong (a cut laid across it since), the trail hangs, and the test says so.
+##                 openworld/xanadu-sphere/tools/lay_trail_lines.py lays such a stretch again
 ##
 ## The record is the road grade's (krator/kroad_grade.gd), given to the ground whole (krator/xa_region_ground.gd set_trail_bench), which lays it last:
 ## in height_at and in the drawn chunks alike, never on a river's bed. tests/xanadu_trail_test.gd
@@ -27,6 +29,7 @@ const HALF := 5.0               # metres held level to either hand. (The ground 
 const OUT := 8.0
 const OFF := 0.15               # metres the ground may lie off the profile, in the middle and AT to either hand, before a ledge is laid
 const AT := 2.0
+const MOST := 12.0              # metres a ledge may cut or fill: more would dam a gorge
 const EASE := 3                 # points of the trail (5 m apart) over which a ledge comes in and goes out
 const JOIN := 6                 # and as many between two ledges are one
 const CLEAR := 1.4              # a deck's middle over a river's bed
@@ -64,7 +67,7 @@ static func build(trails: Array, height: Callable, opts: Dictionary = {}) -> Dic
 		never.resize(n)
 		for k in n:
 			var d := (P[mini(k + 1, n - 1)] - P[maxi(k - 1, 0)]).normalized().orthogonal() * AT
-			never[k] = 1 if in_bed[k] == 1 or (over[k] == 1 and h[k] - g[k] > GAP) or (wet.is_valid() and bool(wet.call(P[k].x, P[k].y))) else 0
+			never[k] = 1 if in_bed[k] == 1 or (over[k] == 1 and h[k] - g[k] > GAP) or absf(h[k] - g[k]) > MOST or (wet.is_valid() and bool(wet.call(P[k].x, P[k].y))) else 0
 			want[k] = 1 if never[k] == 0 and maxf(absf(h[k] - g[k]), maxf(absf(h[k] - float(height.call(P[k].x + d.x, P[k].y + d.y))), absf(h[k] - float(height.call(P[k].x - d.x, P[k].y - d.y))))) > OFF else 0
 		var k_ := laid(want, never)
 		for k in range(1, n):

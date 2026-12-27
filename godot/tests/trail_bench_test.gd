@@ -99,5 +99,16 @@ func _initialize() -> void:
 		for x in range(250, 560):
 			step = maxf(step, absf(on.call(x + 1.0, z) - on.call(x, z)) - absf(land(x + 1.0, z) - land(x, z)))
 	ok("a ledge comes in and goes out without a step", step < 0.12, "%.2f m in a metre more than the land's own" % step)
+	# over a brow 80 m high in 10, where no trail goes
+	var brow := func(x: float, _z: float) -> float: return -8.0 * clampf(x - 450.0, 0.0, 10.0)
+	var B := TrailBench.build([P.slice(0, 181)], brow)
+	var dug := 0.0
+	var gap := 0.0
+	for x in 900:
+		dug = maxf(dug, absf(KRoadGrade.apply(B, x, 0.0, brow.call(x, 0.0)) - brow.call(x, 0.0)))
+	for k in 181:
+		gap = maxf(gap, absf((B["profiles"][0] as PackedFloat32Array)[k] - brow.call(P[k].x, 0.0)))
+	ok("where the land falls away under it no dam is built", dug > 5.0 and dug <= TrailBench.MOST, "%.1f m of cut or fill at most" % dug)
+	ok("  negative: its profile would ask for one", gap > 2.0 * TrailBench.MOST, "%.1f m" % gap)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
