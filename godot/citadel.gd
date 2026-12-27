@@ -26,6 +26,7 @@ const Wares := preload("res://citadel/cd_wares.gd")
 const SimLayer := preload("res://citadel/cd_sim_layer.gd")
 const People := preload("res://citadel/cd_people.gd")
 const Specks := preload("res://citadel/cd_specks.gd")
+const Doors := preload("res://citadel/cd_doors.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -47,6 +48,7 @@ var safe := Vector3.ZERO
 var flags := {}
 var sim: Node = null             # the residents: where everyone is and what they do there (citadel/cd_sim_layer.gd), and who draws them (citadel/cd_people.gd)
 var folk: Node3D = null
+var doors: Node3D = null         # and the leaves in every doorway between two rooms (citadel/cd_doors.gd)
 var audio: Node3D = null
 var sim_day := Plan.DAY          # the residents' clock, the sky's and the lamps'
 var sim_hour := Plan.HOUR
@@ -187,6 +189,8 @@ func _build_zones() -> void:
 		var t := Time.get_ticks_msec()
 		_make_zone(made[id][0])
 		_count_zone(id, made[id][0], made[id][1], Time.get_ticks_msec() - t, _light_zone(id, made[id][0]))
+	if doors != null:
+		doors.call("hang", mats)
 
 
 ## every zone drawn by its builder, and all the stuffs and furniture they ask for fetched: id -> [the zone, how long it took]
@@ -194,6 +198,7 @@ func _draw_zones() -> Dictionary:
 	var made := {}
 	var keys := {}
 	var want := {}
+	Doors.Rooms.cut_doors.clear()
 	for id: String in ORDER:
 		var path: String = (_opt["try"] as Dictionary).get(id, B + id + ".gd")
 		if not _want(id) or not ResourceLoader.exists(path):
@@ -227,6 +232,14 @@ func _draw_zones() -> Dictionary:
 	Goods.materials(mats)
 	for q: String in Wares.keys():
 		keys[q] = true
+	if KFxSwitch.on("cd_doors"):
+		doors = Doors.new()
+		interiors_root.add_child(doors)
+		var by := {}
+		for id: String in made:
+			by[id] = made[id][0]
+		for q: String in doors.call("plan", self, by):
+			keys[q] = true
 	mats.call("load_all", keys.keys())
 	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing")), str(dress.get("missing"))])
 	return made
@@ -551,6 +564,7 @@ func _show_neighbours(eye: Vector3) -> void:
 	var inside := not bool(sp.get("out", false))
 	var buried := active in DEEP and not bool(sp.get("open", false))
 	var stairs := _on_a_stair(eye)
+	var by_door: Dictionary = doors.call("through", active, sees, eye) if doors != null and _cut.is_empty() else {}
 	for id: String in zones:
 		var on := id == active or id in sees or id == "land" or id in stairs or not _cut.is_empty()      # (a drawing shows whatever has been loaded)
 		if not on:
@@ -563,6 +577,8 @@ func _show_neighbours(eye: Vector3) -> void:
 			elif boxes.has(id):
 				var d := (eye - (boxes[id] as AABB).get_center()).abs() - (boxes[id] as AABB).size * 0.5
 				on = not inside and not buried and d.max(Vector3.ZERO).length() < float(q.get("far", 12.0))
+		if by_door.has(id) and not id in stairs:      # (one looks through a door that is open, and does not look through one that is shut)
+			on = by_door[id]
 		var z: Node3D = zones[id]
 		if on and not z.visible:
 			_sort = SORT_AFTER
@@ -895,6 +911,8 @@ func _live(dt: float) -> void:
 	var eye := eye_at()
 	_enter(_zone_at(eye))
 	if active != "":
+		if doors != null:
+			doors.call("step", dt)
 		if Engine.get_frames_drawn() % 6 == 0:
 			_show_neighbours(eye)
 		_set_air(_room_air(zones[active], eye), clampf(dt * 1.6, 0.0, 1.0))

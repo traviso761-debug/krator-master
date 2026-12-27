@@ -21,6 +21,8 @@ uniform float gloss = 0.80;                    // how rough it is: lime .80, var
 uniform float spec = 0.28;
 uniform float cloudy = 1.0;                    // how unevenly the ground was laid on
 uniform vec3 leafc = vec3(0.60, 0.37, 0.115);  // what is laid on where the picture has gold (in the Grand Vizier's house it is tin)
+uniform float leafm = 0.85;                    // and how much of a metal that is
+uniform float gilded = 0.0;                    // 1: the ground itself is leaf, sheet by sheet, and the plants stand on it
 varying vec3 at;
 
 const vec3 GOLD = vec3(0.578, 0.352, 0.089);   // (what the pictures paint for it: c8a054)
@@ -43,12 +45,18 @@ void fragment() {
 	float cloud = 0.50 * n2(q * 0.7 + 5.0) + 0.30 * n2(q * vec2(1.3, 3.9) + 17.0) + 0.20 * n2(q * vec2(4.0, 21.0) + 3.0);
 	vec3 ground = tint * mix(1.0, mix(0.70, 1.30, cloud), cloudy) * mix(1.0, l, 0.55 * cloudy);
 	ground = mix(ground, ground * vec3(1.10, 1.0, 0.88), n2(q * 0.31 + 70.0) * cloudy);
+	if (gilded > 0.0) {      // (a sheet is a hand's breadth; each lies a hair over the one before it, and where two lie it is a little deeper in colour)
+		vec2 sh = q / 0.094 + vec2(0.0, 0.37 * floor(q.x / 0.094));
+		vec2 fs = abs(fract(sh) - 0.5);
+		float lap = smoothstep(0.455, 0.480, max(fs.x, fs.y));
+		ground = mix(ground, tint * mix(0.90, 1.10, h1(floor(sh) + 9.0)) * mix(0.86, 1.12, n2(q * vec2(7.0, 9.0))) * (1.0 - 0.20 * lap), gilded);
+	}
 	float leaf = smoothstep(0.20, 0.07, distance(p.rgb, GOLD));
 	vec3 paint = p.rgb * mix(0.80, 1.14, n2(q * 13.0 + 9.0)) * mix(1.0, l, 0.35);
 	paint = mix(paint, leafc * mix(0.75, 1.1, n2(q * 31.0)), leaf);
 	float on = p.a * (1.0 - 0.30 * smoothstep(0.55, 0.85, n2(q * 5.0 + 90.0)));
 	vec3 c = mix(ground, paint, on);
-	float metal = leaf * on * 0.85;
+	float metal = mix(gilded * 0.88, leaf * leafm, on);
 	// what has come off, in flakes with an edge; and what has been rubbed off
 	float flake = 0.50 * n2(q * 2.3 + 60.0) + 0.32 * n2(q * 9.0 + 8.0) + 0.18 * n2(q * 37.0 + 2.0);
 	float gone = smoothstep(0.735, 0.765, flake) * age;

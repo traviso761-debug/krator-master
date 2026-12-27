@@ -81,12 +81,24 @@ static func doors(r: Dictionary, a: Vector2, b: Vector2, st: Dictionary) -> Arra
 			op["y"] = float(l["o"]["at_y"]) - float((_by[r["id"]] as Dictionary)["y"])
 			op["door"] = true
 		op["deep"] = float(op.get("deep", maxf(off, 0.12)))
+		if str(l["kind"]) == "door" and _pinched(op):
+			op["head"] = "flat"
 		op["link"] = l
 		op["slack"] = Vector2(maxf(0.0, (float(l["w"]) - float(op["w"])) * 0.5), maxf(0.0, float(l["h"]) - float(op["h"])))      # (the way is wider or higher than it is cut here: cd_kit.gd _collar)
 		out.append(op)
 		if str(l["kind"]) in ["door", "secret", "arch"]:
 			cut_doors.append([l, str(r["id"]), fr, op])
 	return out
+
+
+## an arch so low and narrow that no leaf one can go under would find room in it has a lintel instead
+static func _pinched(op: Dictionary) -> bool:
+	var head := str(op["head"])
+	if head in ["flat", "trap", "step"]:
+		return false
+	var h: float = op["h"]
+	var y := maxf(h - Cd.rise_of(head, op["w"]), minf(2.1, h - 0.2))
+	return Cd._across(Cd.outline("persian" if head == "cusp" else head, op["w"], h, 10), y).y < 0.45
 
 
 static func _edge(poly: PackedVector2Array, a: Vector2, b: Vector2) -> int:
@@ -187,6 +199,9 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 			q2[2] = each.get(q2[2], q2[2])
 			if float(q2[1]) > float(q2[0]):
 				bands.append(q2)
+		for op: Dictionary in ops:      # (a door that is not to be seen goes in the wall's own stuffs: cd_doors.gd)
+			if op.has("link") and str(op["link"]["kind"]) == "secret":
+				op["bands"] = bands
 		k.wall2(a, b, r["c"], 0.0, h, ops, bands, {"t": o.get("t", 0.5), "solid": false, "foot": y0})
 		k.push(fr)
 		k.walls_solid(L, 0.0, h, ops, o.get("t", 0.5))

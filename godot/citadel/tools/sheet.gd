@@ -5,7 +5,8 @@ extends SceneTree
 const Kit := preload("res://citadel/cd_kit.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear"]
+const Doors := preload("res://citadel/cd_doors.gd")
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -97,6 +98,71 @@ func _process(_d: float) -> bool:
 
 func _look(from: Vector3, to: Vector3) -> void:
 	cam.look_at_from_position(from, to)
+
+
+## doors, each in a doorway of its own in one wall: [what is behind it (cd_doors.gd FACE), what the room is that one stands in, how wide, how high, its head, how far open]
+func _doorway(k: Kit, l: Array, wall: String) -> void:
+	var step := 3.0
+	var ops: Array = []
+	for i in l.size():
+		var q: Array = l[i]
+		ops.append({"s": step * (i + 0.5), "w": q[2], "h": q[3], "head": q[4], "n": 10, "deep": 1.2, "orders": [[0.20, 0.0, "cal"], [0.05, 0.05, "gilt.2"]], "rev": wall})
+	var L := step * l.size()
+	k.wall2(Vector2(-L * 0.5, 0.6), Vector2(L * 0.5, 0.6), Vector2(0, 9), 0.0, 5.4, ops, [[0.0, 0.2, "basp", 0.03], [0.2, 5.4, wall]])
+	k.wall2(Vector2(L * 0.5, -3.0), Vector2(-L * 0.5, -3.0), Vector2(0, -9), 0.0, 5.4, [], [[0.0, 5.4, "lw.#3c3a44"]])
+	k.flat("slab", Kit.rect2(-L * 0.5, -3.0, L * 0.5, 9.0), 0.002, true)
+	for i in l.size():
+		var q: Array = l[i]
+		var a := {"w": q[2], "h": q[3], "head": q[4], "deep": 0.6, "n": 10, "orders": [[0.05, 0.05, ""]]}
+		var d := Doors.shape(a, a, Doors._rough(Doors.FACE[q[0]]) and Doors._rough(Doors.FACE[q[1]]))
+		var base := Transform3D(Basis.IDENTITY, Vector3(-L * 0.5 + step * (i + 0.5), 0, 0))
+		var at: Array = []
+		var n := 0
+		for p: Array in Doors.drawn(d, Doors.FACE[q[0]], Doors.FACE[q[1]]):
+			var nm := "door_%d_%d" % [i, n]
+			var kit: Kit = p[0]
+			k.parts[nm] = kit
+			k.part_far[nm] = 0.0
+			var t: Transform3D = (base if int(p[3]) < 0 else at[int(p[3])] as Transform3D) * (p[1] as Transform3D)
+			if n > 0:
+				t = t * Doors.turned(p[2], q[5], int(p[3]) >= 0)
+			at.append(t)
+			k.put(nm, t)
+			n += 1
+		var o := OmniLight3D.new()
+		o.position = base.origin + Vector3(0, 3.6, 3.4)
+		o.light_color = Color(1.0, 0.86, 0.69)
+		o.light_energy = 1.1
+		o.omni_range = 7.0
+		o.shadow_enabled = true
+		holder.add_child(o)
+	we.environment.ambient_light_energy = 0.30
+	sun.visible = false
+	cam.fov = 40
+
+
+func _doors1(k: Kit) -> void:
+	_doorway(k, [["wheel.blue", "spine.mid", 2.8, 4.0, "persian", 0.0], ["sultan.robes", "sultan.ring", 2.4, 3.2, "persian", 0.0], ["waiting.cabinet", "waiting.tile", 2.0, 3.0, "persian", 0.0],
+		["spine.west", "waiting.back", 1.6, 2.6, "persian", 0.0], ["cups.given", "cups.court", 1.6, 2.6, "persian", 0.0], ["envoys.voth", "envoys.hall", 1.4, 3.2, "flat", 0.0]], "lw.#8a7a68")
+	_look(Vector3(0, 1.75, 11.6), Vector3(0, 2.05, 0))
+
+
+func _doors2(k: Kit) -> void:
+	_doorway(k, [["wheel.gold", "spine.mid", 2.4, 3.4, "persian", 0.0], ["waiting.felt", "waiting.tile", 2.0, 3.0, "persian", 0.0], ["divan.room", "divan.ante", 2.4, 3.4, "persian", 0.0],
+		["harem.golden", "harem.lodge", 2.4, 3.2, "persian", 0.0], ["mint.count", "street.count", 2.4, 3.6, "persian", 0.0], ["vizier.study", "vizier.court", 1.4, 2.4, "flat", 0.0]], "lw.#6f7f88")
+	_look(Vector3(0, 1.75, 11.6), Vector3(0, 2.05, 0))
+
+
+func _doors3(k: Kit) -> void:
+	_doorway(k, [["waiting.glass", "spine.west", 2.4, 3.0, "persian", 0.55], ["kitchen.larder", "kitchen.wash", 1.4, 2.4, "trap", 0.0], ["under.men", "under.hall", 1.2, 2.4, "trap", 0.7],
+		["sultan.bed", "sultan.ring", 2.8, 3.4, "persian", 0.45], ["sultan.bath", "sultan.bed", 2.4, 3.0, "persian", 1.0], ["guard.arms", "guard.yard", 2.0, 3.0, "flat", 0.35]], "lw.#7d6a72")
+	_look(Vector3(0, 1.75, 11.6), Vector3(0, 2.05, 0))
+
+
+func _doornear(k: Kit) -> void:
+	_doorway(k, [["seals.maps", "seals.hall", 1.6, 2.6, "persian", 0.0], ["wheel.gold", "spine.mid", 2.0, 3.0, "persian", 0.0], ["vizier.bed", "vizier.study", 1.4, 2.6, "flat", 0.0]], "lw.#8a7a68")
+	_look(Vector3(0.0, 1.62, 4.3), Vector3(0.0, 1.5, 0))
+	cam.fov = 66
 
 
 ## the lamps of the house in a dark room, each with the light it throws; and again from an arm's length

@@ -101,6 +101,10 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		var ops: Array = Rooms.doors(r, P[e], P[(e + 1) % 4], st)
 		var way: float = fr.basis.x.x
 		var from := fr.origin.x
+		for op: Dictionary in ops:
+			if str(op["link"]["kind"]) == "secret":
+				var m := from + float(op["s"]) * way
+				op["bands"] = [[0.0, 0.26, tone(m, 0.55), 0.03], [0.26, Y, tone(m)]]
 		for j in n:
 			var m := (float(xs[j]) + float(xs[j + 1])) * 0.5
 			if (j + which + (0 if s > 0.0 else 1)) % 2 or float(xs[j + 1]) - float(xs[j]) > 4.0 or not clear.call(s, float(xs[j]) + 0.28, float(xs[j + 1]) - 0.28):

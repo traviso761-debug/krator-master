@@ -45,6 +45,8 @@ func draw(day: float, hour: float, back: bool) -> void:
 		if body != null and body.get_parent() != null:
 			body.get_parent().remove_child(body)
 		_drawn.append([id, z, body, made[id][1], Time.get_ticks_msec() - t])
+	if doors != null:
+		doors.call("hang", mats)
 	if not back and bool(_opt["people"]) and KFxSwitch.on("cd_people"):
 		_first = SimLayer.new()
 		_first.call("read")
@@ -182,6 +184,8 @@ func _far(dt: float) -> void:
 	if folk != null and folk.visible:
 		folk.visible = false
 	if Engine.get_frames_drawn() % 30 == 0:
+		if doors != null:
+			doors.call("step", dt)
 		_show_neighbours(eye_at())
 	_tick_day(dt)
 
