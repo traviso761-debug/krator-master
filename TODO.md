@@ -454,6 +454,18 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Look at the isles' children in a full checkout**: with the real house models, the grown Islanders' own clothes and a real
   GPU, and run `kchar_test.gd` and the drawn half of `seats_test.gd`; the cloud container had not the files for these.
 
+## Open after the roll-up of the seated, sleeve, clip and sipping branches *(2026-12-27, `claude/awesome-planck-yo0y5p`)*
+
+- **`activities.json` names a clip `look` that no body has**: in ALARM, and in KEEP for `monk_crimson` and `monk_beacon`. The
+  crowd plays the row's other clips there. Make the clip (a lookout's slow scan) or name one that is there.
+- **A standing drinker sips once a stop** and then stands with the cup: `drink` plays once (`sit_drink` goes round).
+- **The bandits' waterskin wants a pose of its own** (`qirba_waterskin`): it hangs from its sling, and in the lifted hand the bag
+  goes through the neck.
+- **Run in a full checkout** what the cloud container had no clothes or prop models for: `godot_native_kits_test`,
+  `phase1_pbr_bevel_test`, `outlaw_heroes_test`, `chain_sway_test`, `kchar_test`, `sip_contact_test`, `crowd_children_test`. Rebuild
+  the git-ignored pieces first: `append_clips.py` for the clips (`core/charactermodels/README.md`, "Files") and
+  `merge_native_overlay.py --base-only` for the skin under cuffs (`core/charactermodels/KNOWN_ISSUES.md`).
+
 ## Ride along with the next Godot refresh build
 
 **The Godot refresh build** (the owner, 2026-12-14: the HTML pages are retired, and the final all-builds rebuild of every
