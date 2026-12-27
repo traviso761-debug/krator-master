@@ -983,29 +983,61 @@ func _bough_in_hut(p: Dictionary, sub: Dictionary) -> bool:
 	return false
 
 
-## The planters of a small platform that farms: {"at", "ang", "len", "tall"}, 1.45 m broad, their length square to `ang`
+## The planters of a small platform that farms: {"at", "ang", "len", "tall"}, 1.45 m broad, their length square to `ang`.
+## They stand in rows along the deck's own outline, however it is stretched, turned or squared, evenly along each row (or each side of a square one).
 static func farm_beds(p: Dictionary) -> Array[Dictionary]:
 	var beds: Array[Dictionary] = []
 	if not str(p.get("use", "")) in ["farm", "mixed"]:
 		return beds
-	var stairwell: PackedVector2Array = small_opening(p, 0, 0.3)          # (no bed over the stair)
+	var kept_free: Array[PackedVector2Array] = [small_opening(p, 0, 0.3)]          # (no bed over the stair)
+	for sub: Dictionary in p["subs"]:
+		kept_free.append(hut_floor(p, sub, 0.6))
 	var r_ring: float = 4.8
 	var ring_idx: int = 0
 	while r_ring < float(p["R"]) - 2.6:
-		var n_beds: int = maxi(4, int(floorf(TAU * r_ring / 5.2)))
-		for bi: int in range(n_beds):
-			var a_bed: float = (float(bi) + 0.5 + float(ring_idx) * 0.37) / float(n_beds) * TAU
+		for slot: Dictionary in _bed_slots(p, r_ring, float(ring_idx) * 0.37):
+			var at: Vector2 = slot["at"]
+			var a_bed: float = plat_angle_to(p, at.x, at.y)
 			var near: bool = false
 			for sub: Dictionary in p["subs"]:
 				near = near or ang_dist(a_bed, float(sub["ang"])) * r_ring < float(sub["size"]) * 0.65 + 2.2
 			for head: Dictionary in p["heads"]:
 				near = near or ang_dist(a_bed, float(head["ang"])) * r_ring < 3.2
-			var bed := {"at": plat_xz(p, r_ring, a_bed), "ang": a_bed, "len": clampf((TAU * r_ring / float(n_beds)) - 1.1, 2.2, 4.4), "tall": (bi + ring_idx) % 3 == 0}
-			if not near and not overlap(bed_floor(bed), stairwell):
-				beds.append(bed)
+			slot["tall"] = (int(slot["i"]) + ring_idx) % 3 == 0
+			var ground: PackedVector2Array = bed_floor(slot)
+			if not near and not kept_free.any(func(q: PackedVector2Array) -> bool: return overlap(ground, q)):
+				beds.append(slot)
 		r_ring += 2.65
 		ring_idx += 1
 	return beds
+
+
+## The places for planters in the row at `r` of a small platform, a planter's length and 1.1 m from one to the next: {"i", "at", "ang", "len"}
+static func _bed_slots(p: Dictionary, r: float, shift: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if str(p.get("shape", "round")) == "square":
+		var run: float = 2.0 * r - 1.45          # (a side, without the corners: these are the next side's ends and the way through)
+		var n_side: int = maxi(1, int(floorf(run / 5.2)))
+		for side: int in range(4):
+			var from: Vector2 = plat_xz(p, r, (side - 0.5) * PI * 0.5)
+			var to: Vector2 = plat_xz(p, r, (side + 0.5) * PI * 0.5)
+			var along: Vector2 = (to - from).normalized()
+			for i: int in range(n_side):
+				out.append({"i": side * n_side + i, "at": (from + to) * 0.5 + along * run * ((i + 0.5) / n_side - 0.5), "ang": along.angle() - PI * 0.5, "len": clampf(run / n_side - 1.1, 2.2, 4.4)})
+		return out
+	var line := PackedVector2Array()
+	var gone := PackedFloat32Array([0.0])          # (how far along the row each point of it is)
+	for k: int in range(181):
+		line.append(plat_xz(p, r, k * TAU / 180.0))
+		if k > 0:
+			gone.append(gone[k - 1] + line[k].distance_to(line[k - 1]))
+	var n_beds: int = maxi(4, int(floorf(gone[180] / 5.2)))
+	for i: int in range(n_beds):
+		var way: float = fposmod((i + 0.5 + shift) / n_beds, 1.0) * gone[180]
+		var k: int = clampi(gone.bsearch(way), 1, 180)
+		var along: Vector2 = (line[k] - line[k - 1]).normalized()
+		out.append({"i": i, "at": line[k - 1] + along * (way - gone[k - 1]), "ang": along.angle() - PI * 0.5, "len": clampf(gone[180] / n_beds - 1.1, 2.2, 4.4)})
+	return out
 
 
 static func bed_floor(bed: Dictionary) -> PackedVector2Array:
@@ -1085,7 +1117,10 @@ func _set_out_deck_pieces(p: Dictionary) -> void:
 				spots.sort()
 				for spot: Vector3 in spots:
 					var at: Vector2 = plat_xz(p, spot.y, spot.z)
-					var wide: PackedVector2Array = piece_floor(at, spot.z + turn, half + Vector2(reach.y, reach.y))
+					var yaw: float = spot.z + turn
+					if i < 4:          # (in line with the deck's outline there, as the rows of planters are; a bench faces the middle)
+						yaw = PI - (plat_xz(p, spot.y, spot.z + 0.01) - plat_xz(p, spot.y, spot.z - 0.01)).angle() + turn
+					var wide: PackedVector2Array = piece_floor(at, yaw, half + Vector2(reach.y, reach.y))
 					var wide_r: float = (half + Vector2(reach.y, reach.y)).length()
 					var clear: bool = true
 					for i_o: int in range(all.size()):
@@ -1093,7 +1128,7 @@ func _set_out_deck_pieces(p: Dictionary) -> void:
 							clear = false
 							break
 					if clear:
-						best = {"at": at, "yaw": spot.z + turn}
+						best = {"at": at, "yaw": yaw}
 						found = true
 						break
 			if not found:

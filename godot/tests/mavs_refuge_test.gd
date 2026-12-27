@@ -386,6 +386,24 @@ func _run() -> void:
 						in_hut.append("%s on %s" % [pk, sp_h["name"]])
 				if planters.any(func(q: PackedVector2Array) -> bool: return MavsRefugeLayout.overlap(floor_p, q)):
 					in_bed.append("%s on %s" % [pk, sp_h["name"]])
+	# The planters stand clear of each other, of the huts and of the deck's edge
+	var bad_beds: Array = []
+	var planters_seen: int = 0
+	for sp_f: Dictionary in layout.sat_plats:
+		var rows: Array = MavsRefugeLayout.farm_beds(sp_f).map(MavsRefugeLayout.bed_floor)
+		var edge := PackedVector2Array()
+		for k_e: int in range(180):
+			edge.append(MavsRefugeLayout.plat_xz(sp_f, float(sp_f["R"]) - 0.6, k_e * TAU / 180.0))
+		for i_b: int in range(rows.size()):
+			planters_seen += 1
+			var amiss: bool = not Geometry2D.clip_polygons(rows[i_b], edge).is_empty()
+			for j_b: int in range(i_b):
+				amiss = amiss or MavsRefugeLayout.overlap(rows[i_b], rows[j_b])
+			for hut: Dictionary in sp_f["subs"]:
+				amiss = amiss or MavsRefugeLayout.overlap(rows[i_b], MavsRefugeLayout.hut_floor(sp_f, hut))
+			if amiss:
+				bad_beds.append(sp_f["name"])
+	ok("Small platforms: no planter stands in another, in a hut or over the deck's edge", planters_seen > 1300 and bad_beds.is_empty(), "planters=%d amiss=%d %s" % [planters_seen, bad_beds.size(), str(bad_beds.slice(0, 6))])
 	ok("Small platforms: no bench, store, rack or guard shelter stands in a planter", in_bed.is_empty(), "%d %s" % [in_bed.size(), str(in_bed.slice(0, 6))])
 	ok("Small platforms: no bench, store, rack or guard shelter stands in a hut, and no bough or rope goes through one",
 		pieces_seen >= layout.sat_plats.size() * 4 and in_hut.is_empty(), "pieces=%d %s" % [pieces_seen, str(in_hut.slice(0, 6))])
