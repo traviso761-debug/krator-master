@@ -461,10 +461,16 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **A standing drinker sips once a stop** and then stands with the cup: `drink` plays once (`sit_drink` goes round).
 - **The bandits' waterskin wants a pose of its own** (`qirba_waterskin`): it hangs from its sling, and in the lifted hand the bag
   goes through the neck.
-- **Run in a full checkout** what the cloud container had no clothes or prop models for: `godot_native_kits_test`,
-  `phase1_pbr_bevel_test`, `outlaw_heroes_test`, `chain_sway_test`, `kchar_test`, `sip_contact_test`, `crowd_children_test`. Rebuild
-  the git-ignored pieces first: `append_clips.py` for the clips (`core/charactermodels/README.md`, "Files") and
-  `merge_native_overlay.py --base-only` for the skin under cuffs (`core/charactermodels/KNOWN_ISSUES.md`).
+- **Before `main`: the tests in a full checkout** (the owner, 2026-12-27: wait for them). The cloud container had not the
+  children's clothes, the giant or most prop models. In this order:
+  1. Copy both bodies' `anims.glb` away, then rebuild the git-ignored pieces: `append_clips.py --kinds ringsea_throne
+     climb_date_palm_harvest banquet_recline_toast cflit_trench_breaststroke_glide` (`core/charactermodels/README.md`, "Files") and
+     `merge_native_overlay.py --base-only` (`core/charactermodels/KNOWN_ISSUES.md`).
+  2. `python tools/test_all.py --nightly`. Without `--nightly` it runs no Godot test. Two steps fail on `main` (f044f8ed1) too:
+     `check_budgets` (the page of `kits/shumari` is over its cap) and `sync_core.py --check` (`kseason.gd`, `kfield_test.gd`).
+  3. The ones that are in no list, each through a lane: `godot_native_kits_test`, `phase1_pbr_bevel_test`, `outlaw_heroes_test`,
+     `chain_sway_test`, `kchar_test` (all in `godot/tests/character/`), `seats_test`, `skyroost_test`, `kyrene_people_test`. Judge a
+     failure against the same test on `main`.
 
 ## Ride along with the next Godot refresh build
 
