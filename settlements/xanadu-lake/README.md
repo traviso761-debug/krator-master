@@ -179,6 +179,10 @@ KRATOR_GL=gpu python3 settlements/xanadu-lake/verify.py "settlements/xanadu-lake
 The node tests check the specs against the tune and each town's plan and ground (`tests/`, their headers); the verify runs
 Xanadu's page checks and the town's own (`verify.py`'s docstring).
 
+The governor's court is walked in Godot (`godot/xanadu/xa_governor_court.gd`: its boxes, Erewhon's too). Where the hill would cross
+the way from its gate to its door, `xlTerraceLots` stands the house higher: Saffron, Alph-head. After moving one,
+`godot/tests/lake_governor_court_test.gd` walks a player up each terrace, through the gate to the door and back.
+
 ## Adding a town (L1 to L4)
 
 1. Its row in `89zl-xl-specs.js` under its tune key (its plan's quarters, landmarks, works, craft and layout; `world` its
