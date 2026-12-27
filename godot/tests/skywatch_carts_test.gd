@@ -7,9 +7,11 @@ extends "res://tests/skywatch_stairs_test.gd"
 ## for long; the freight apron has no more carts than bays. PASS or FAIL per check; any FAIL exits 1.
 const LOOK := 0.02                       # minutes from one look to the next
 const FAR := 2.6                         # metres: what a cart drives in that, on the outside of a corner
+const ARC := 1.6                         # metres: no beast walks its cart round in less (it turns in 2.1)
 const TOUCH := 1.2                       # metres between the middle lines of two vehicles: one is 1.4 m wide, its beast less
 var jumps := []
 var near := {}
+var spins := []
 var drove := 0.0
 var apron := 0
 var trains := {}
@@ -29,10 +31,11 @@ func _run() -> void:
 				_watch(4.5)
 		held += float(sim.get("metrics").get("carts_held_min", 0.0)) - had
 	ok("no cart and no wagon jumps", jumps.is_empty(), "%d jumps%s" % [jumps.size(), ": " + _worst(jumps) if not jumps.is_empty() else ""])
+	ok("none turns on the spot, or swings round at once", spins.is_empty(), "%d times%s" % [spins.size(), ": " + _worst(spins).replace(" m, ", " degrees, ") if not spins.is_empty() else ""])
 	ok("caravans were seen to come in, stand and go", trains.has("inbound") and trains.has("trading") and trains.has("outbound"), str(trains.keys()))
 	ok("no two are in each other", near.is_empty(), "%d pairs%s" % [near.size(), ": " + "; ".join(near.values().slice(0, 9)) if not near.is_empty() else ""])
 	ok("a cart is on its way, more than it waits", drove > 60.0 and held < drove * 0.15, "%.0f minutes driven, %.0f waited" % [drove, held])
-	ok("the freight apron has no more carts than bays", apron <= 5, "%d at the most" % apron)
+	ok("the freight apron has no more carts than bays", apron <= 4, "%d at the most" % apron)
 	_porter()
 
 
@@ -75,6 +78,10 @@ func _watch(minutes: float) -> void:
 			var fresh: bool = was.has(id) and was[id][2] == "outbound" and now[id][2] == "inbound"
 			if was.has(id) and not fresh and (now[id][0] as Vector3).distance_to(was[id][0]) > FAR:
 				jumps.append([(now[id][0] as Vector3).distance_to(was[id][0]), "%s, %s, %s to %s" % [id, now[id][2], was[id][0], now[id][0]]])
+			if was.has(id) and not fresh:
+				var by := absf(angle_difference(was[id][1], now[id][1]))
+				if by > (now[id][0] as Vector3).distance_to(was[id][0]) / ARC + 0.04:
+					spins.append([rad_to_deg(by), "%s, %s, %.2f m driven, at %s" % [id, now[id][2], (now[id][0] as Vector3).distance_to(was[id][0]), now[id][0]]])
 		var there := 0
 		for c: Dictionary in sim.get("carts"):
 			drove += LOOK if c["moving"] else 0.0

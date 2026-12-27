@@ -1387,7 +1387,7 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 	# 2. Formal Mesa-Crown Cloister Highland Cypresses & Accented Cloister Blossom Trees — ALL with solid 3D trunks!
 	var terrace_spots: Array = [
 		Vector3(-35.2, 4.5, 85.5), Vector3(35.0, 4.5, 85.5),
-		Vector3(-34.0, 4.5, 102.0), Vector3(26.0, 4.5, 99.0),
+		Vector3(-34.0, 4.5, 102.0), Vector3(26.0, 4.5, 104.5),      # (clear of where the carts turn into the forecourt)
 		Vector3(-20.0, MESA_TOP_Y, 42.0), Vector3(18.0, MESA_TOP_Y, 42.0),
 		Vector3(-52.0, MESA_TOP_Y, 24.0), Vector3(52.0, MESA_TOP_Y, 24.0),
 		Vector3(-53.0, MESA_TOP_Y, -10.0), Vector3(53.0, MESA_TOP_Y, -10.0),

@@ -16,6 +16,7 @@ const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
 const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
+const SkywatchTracks := preload("res://skywatch/sw_tracks.gd")
 const SkywatchWays := preload("res://skywatch/sw_ways.gd")
 const SkywatchInside := preload("res://skywatch/sw_inside.gd")
 const SkywatchLadder := preload("res://skywatch/sw_ladder.gd")
@@ -201,21 +202,18 @@ const WALK_EDGE_M := 3.0                    # over this much of a walk's ends on
 const CART_M_PER_MIN := 84.0                # a laden beast's walk, 1.4 m/s (it was 66: slower than the people beside it)
 const CARAVAN_M_PER_MIN := 80.0             # a caravan goes at the pace of those who walk with it
 const VEH_LANE_M := 1.35                    # a vehicle keeps this far right of the road's middle
-const VEH_EDGE_M := 7.0                     # over this much of a way's ends it leaves its lane for its bay, or comes out to it
-const VEH_TURN_M := 2.5                     # a vehicle turns a corner from this far before it to this far past it
 const VEH_FORE_M := 2.5                     # a vehicle is so long before its middle, with its beast (to the middle of the beast's breast),
 const VEH_AFT_M := 0.8                      # ... and behind it;
-const VEH_CLEAR_M := 1.9                    # ... two whose middle lines are this far apart are clear of each other (they are 1.4 m wide)
+const VEH_CLEAR_M := 1.7                    # ... two whose middle lines are this far apart are clear of each other (they are 1.4 m wide)
 const DRIVE_STEP_MIN := 0.05                # the traffic is worked out in steps of this (four metres of a cart's way)
-const CROSSING_M := 6.5                     # a crossing of roads reaches so far from its middle
-const DOCK_BAYS := 5                        # as many carts as the freight apron holds, and the windmill's roadside; no more are sent there
+const CROSSING_M := 7.5                     # a crossing of roads reaches so far from its middle
+const BAY_ROW := 18                         # so many bays in a row by the road at a shop or a field
+const DOCK_BAYS := 4                        # as many carts as a yard that is closed in holds (_yard_open); no more are sent there
 const DRIVE_HELD_MIN := 0.8                 # one waits this long for what stands in its way, and then squeezes by
 const WAGON_GAP_M := 10.0                   # a caravan's wagons, one behind another on the road,
+const OUT_M := 16.0                         # so far a wagon drives as it comes round from where it stood on to the road
 const WAGON_STAND_M := 6.0                  # ... and closed up where they stand
 const CART_GAP_MIN := 0.15                  # two carts leave a depot no nearer together than this (a dozen metres of road)
-const CARAVAN_TURN_WAIT_MIN := 1.0          # come to a stand, a caravan's wagons are turned about where they stand, the last first:
-const CARAVAN_TURN_EACH_MIN := 0.9          # ... one after another,
-const CARAVAN_TURN_MIN := 0.6               # ... each in this long (it leaves the way it came, its last wagon leading)
 const CART_CAP_M3 := 0.85
 const CART_CAP_KG := 320.0
 # a caravan is six of the two-wheeled carts drawn for it (the donkey cart's 1.1 x 0.9 m bed, a load 0.86 m deep), each
@@ -7520,10 +7518,11 @@ func _cart_bay(ct: Dictionary, pid: String) -> int:
 	if str(ct.get("bay_pid", "")) == pid and ct.has("bay"):
 		return int(ct["bay"])
 	# (the shops and stalls about one crossing have their bays in the same places: a bay is free that nobody stands in, or is on
-	# the way to, whatever it is a bay of)
+	# the way to, whatever it is a bay of; and none is on a crossing of roads, or down in a canal)
 	var i: int = 0
 	var slot: Dictionary = _depot_dock_slot(pid, 0)
-	while i < 24 and carts.any(func(o: Dictionary) -> bool: return not is_same(o, ct) and o.has("bay_at") and _veh_gap(o["bay_at"]["pos"], o["bay_at"]["yaw"], slot["pos"], slot["yaw"]) < VEH_CLEAR_M):
+	var level: float = slot["pos"].y
+	while i < BAY_ROW * 2 and (_crossing_at(slot["pos"]) > 0 or absf(slot["pos"].y - level) > 0.7 or carts.any(func(o: Dictionary) -> bool: return not is_same(o, ct) and o.has("bay_at") and _veh_gap(o["bay_at"]["pos"], o["bay_at"]["yaw"], slot["pos"], slot["yaw"]) < VEH_CLEAR_M)):
 		i += 1
 		slot = _depot_dock_slot(pid, i)
 	ct["bay_pid"] = pid
@@ -7532,23 +7531,37 @@ func _cart_bay(ct: Dictionary, pid: String) -> int:
 	return i
 
 
+## how many points of a bay's way are an aisle between bays: one drives up its middle, a turning circle from the bays either side
+func _aisle_n(pid: String, way: Array) -> int:
+	var yard: String = _yard_of(pid)
+	return way.size() - (1 if way[0].x > 0.0 or way[-1].x > 0.0 else 0) if yard == DOCK or yard == "sw_almanac_print_shop" else 0
+
+
+## over the east forecourt to the aisle at `x`, and up it to the bay beside it at `z`
+static func _forecourt_way(x: float, z: float) -> Array:
+	var way: Array = [Vector3(9.6, 4.52, 98.6)]
+	if z < 97.0:
+		way.append(Vector3(x, 4.52, 98.6))
+	if z < 91.0:
+		way.append(Vector3(x, 4.52, z + 5.0))
+	return way
+
+
 ## the way between the road and bay `idx` of a depot, in order from the road to the bay (without the bay itself)
 func _bay_way(pid: String, idx: int) -> Array:
 	var slot: Vector3 = _depot_dock_slot(pid, idx)["pos"] as Vector3
 	pid = _yard_of(pid)
 	if pid == DOCK:
 		if idx >= DOCK_BAYS:
-			return [Vector3(9.6, 4.52, 98.6), Vector3(24.0, 4.52, 98.0)]
+			return _forecourt_way(24.6, slot.z)
 		# in at the apron's south side and up the aisle between the two columns
-		if slot.z > 97.0:
-			return [Vector3(-17.2, 4.52, 100.6)]
-		return [Vector3(-17.2, 4.52, 100.6), Vector3(-17.2, 4.52, slot.z + 3.6)]
+		return [Vector3(-16.8, 4.52, 100.6), Vector3(-16.8, 4.52, slot.z + 5.0)]
 	if pid == "sw_caravanserai":
-		return [Vector3(96.0, 2.8, slot.z + 4.5)]
+		return [Vector3(signf(slot.x) * 96.0, 2.8, slot.z + 4.5)]
 	if pid == "sw_serai_cart_yard":
 		return [Vector3(signf(slot.x) * 96.0, 2.8, slot.z + 3.2)]
 	if pid == "sw_almanac_print_shop":
-		return [Vector3(9.6, 4.52, 98.2), Vector3(slot.x, 4.52, 96.5)]
+		return _forecourt_way(17.7 if idx < 4 else 24.6, slot.z)
 	if pid == "sw_south_wayfarer_inn":
 		return [Vector3(SkywatchTerrainFlora.highway_center_x(slot.z - 4.5), 2.2, slot.z - 4.5)]
 	if pid == "sw_nw_cedar_camp":
@@ -7556,9 +7569,9 @@ func _bay_way(pid: String, idx: int) -> Array:
 	if pid == "sw_town_windmill":
 		return [Vector3(_mill_road_x(slot.z - 4.5), 2.5, slot.z - 4.5)]
 	var g: Dictionary = _generic_bay_frame(pid)
-	if g.is_empty() or idx <= 0:
+	if g.is_empty() or idx % BAY_ROW == 0:
 		return []
-	return [(g["road_p"] as Vector3) + (g["dir"] as Vector3) * maxf(0.0, float(idx) * 6.8 - 4.0)]
+	return [(g["road_p"] as Vector3) + (g["dir"] as Vector3) * maxf(0.0, float(idx % BAY_ROW) * 6.8 - 4.0)]
 
 
 ## the mill road outside the west wall, from the north-west corner (-115.5, 160.5) down to the mill (-111, 186)
@@ -7641,22 +7654,13 @@ static func _poly_prune(pts: Array[Vector3]) -> Array[Vector3]:
 	return out
 
 
-func _set_way(v: Dictionary, pts: Array[Vector3]) -> float:
-	var snaps: Array[bool] = []
-	var cum := PackedFloat32Array()
-	cum.resize(pts.size())
-	var tot: float = 0.0
-	for i: int in range(pts.size()):
-		snaps.append(true)
-		if i > 0:
-			tot += pts[i - 1].distance_to(pts[i])
-		cum[i] = tot
+## a vehicle's way: the points it is led over, and the line it drives by them (sw_tracks.gd)
+func _set_way(v: Dictionary, pts: Array[Vector3], track: Dictionary) -> float:
 	v["path_pts"] = pts
-	v["path_snaps"] = snaps
-	v["path_cum"] = cum
-	v["path_total_m"] = tot
+	v["track"] = track
+	v["path_total_m"] = float(track["cum"][-1])
 	v["turns"] = {}
-	return tot
+	return v["path_total_m"]
 
 
 ## a cart sets out from the bay it stands in for a bay at `dst_pid`
@@ -7679,7 +7683,7 @@ func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
 	for p_o: Variant in out_way:
 		pts.append(p_o as Vector3)
 	var a_node: String = _bay_road_node(from_pid, from_bay)
-	ct["stood_yaw"] = float(ct["yaw"])
+	var stood: float = float(ct.get("park_yaw", _depot_dock_slot(from_pid, from_bay)["yaw"]))
 	ct["held_min"] = 0.0
 	ct.erase("bay")
 	ct.erase("bay_pid")
@@ -7694,14 +7698,16 @@ func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
 	pts = _poly_prune(pts)
 	if pts.size() < 2:
 		pts = [pts[0], slot["pos"] as Vector3]
-	var tot: float = _set_way(ct, pts)
+	# from the bay, as it stands there, by the right of the road into the other bay, headed the one way or the other along it
+	var track: Dictionary = SkywatchTracks.join(SkywatchTracks.start(pts[0], stood),
+			SkywatchTracks.road(pts.slice(1, -1), VEH_LANE_M, _aisle_n(from_pid, out_way), _aisle_n(dst_pid, _bay_way(dst_pid, bay)), SkywatchTracks.MORE, SkywatchTracks.MORE) if pts.size() >= 4 else {}, slot["pos"], [float(slot["yaw"]), float(slot["yaw"]) + PI])
+	var tot: float = _set_way(ct, pts, track)
 	var t0: float = maxf(now_min, float(_cart_last_out.get(from_pid, -1.0e9)) + CART_GAP_MIN)
 	_cart_last_out[from_pid] = t0
 	ct["travel_start_min"] = t0
 	ct["arrive_min"] = t0 + maxf(0.3, tot / CART_M_PER_MIN)
 	ct["travel_end_min"] = float(ct["arrive_min"])
-	var last: Vector3 = pts[pts.size() - 1] - pts[pts.size() - 2]
-	ct["park_yaw"] = atan2(last.x, last.z) if Vector2(last.x, last.z).length() > 0.05 else float(slot["yaw"])
+	ct["park_yaw"] = float(track["yaw_end"])
 
 
 ## where caravan `vi` stands while it stays: the road node it leaves the road at and its way in from there. Its lead
@@ -7710,7 +7716,7 @@ func _caravan_lane(vi: int) -> Dictionary:
 	var dep: String = str(caravans[vi]["depot_id"])
 	if dep == DOCK:
 		# in the two painted bays on the west side of the freight apron, clear of the carts': two files of three
-		return {"node": "hearth_s", "road_pts": 1, "way": [Vector3(-17.2, 4.52, 100.6), Vector3(-23.7, 4.52, 101.2), Vector3(-25.4, 4.52, 100.0), Vector3(-25.4, 4.52, 87.2)], "file_m": -4.0}
+		return {"node": "hearth_s", "road_pts": 1, "way": [Vector3(-17.2, 4.52, 100.6), Vector3(-25.4, 4.52, 100.9), Vector3(-25.4, 4.52, 86.8)], "file_m": -4.0}
 	if dep == "sw_customs_warehouse":
 		return {"node": "tw_r276_x96", "way": [Vector3(97.4, 2.8, 281.0), Vector3(100.3, 2.8, 286.0), Vector3(100.3, 2.8, 317.0)]}
 	if dep == "sw_south_wayfarer_inn":
@@ -7728,7 +7734,19 @@ func _caravan_lane(vi: int) -> Dictionary:
 	return {"node": "tw_r276_x96", "way": [Vector3(94.4, 2.8, 270.5), Vector3(91.8, 2.8, 264.0), Vector3(91.8, 2.8, 222.0)]}
 
 
-## a caravan sets out: in from its port to its lane, or (having been turned about) out of its lane to its port
+## the middle of the road a wagon that stands at `p` comes out to, to leave the depot by
+func _caravan_out(dep: String, p: Vector3) -> Array:
+	if dep == DOCK:
+		return [Vector3(-27.0, 4.52, 100.6), Vector3(-17.2, 4.52, 100.6)]
+	if dep == "sw_south_wayfarer_inn":
+		var out: Array = []
+		for z: float in range(int(p.z) - 4, 379, 6):
+			out.append(Vector3(SkywatchTerrainFlora.highway_center_x(z), 2.2, z))
+		return out
+	return [Vector3(96.0, 2.8, p.z + (4.0 if dep == "sw_customs_warehouse" else -4.0))]
+
+
+## a caravan sets out: in from its port to its lane, or out of its lane to its port
 func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> void:
 	var lane: Dictionary = _caravan_lane(vi)
 	var port_nav: String = str((places[str(cv["port_id"])] as Dictionary)["nav_id"])
@@ -7747,21 +7765,31 @@ func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> v
 			back = float(k / 2) * WAGON_STAND_M
 			if k % 2 == 0:                              # (the first of a pair into the far file)
 				for i: int in [-1, -2]:
-					way[i] += Vector3(float(lane["file_m"]), 0.0, -2.2)
+					way[i] += Vector3(float(lane["file_m"]), 0.0, -1.0 if i == -1 else 0.0)
 		while way.size() > 1 and (way[-1] as Vector3).distance_to(way[-2]) <= back:
 			back -= (way[-1] as Vector3).distance_to(way[-2])
 			way.pop_back()
 		if way.size() > 1:
 			way[-1] = (way[-1] as Vector3).move_toward(way[-2], back)
+		var from: Dictionary = {} if inbound else (cv["park_poses"] as Array)[k]
 		if not inbound:
-			way.reverse()
+			way = _caravan_out(str(cv["depot_id"]), from["pos"])
 		var pts: Array[Vector3] = []
 		pts.assign((road + way) if inbound else (way + road))
 		var w := {}
-		var tot: float = _set_way(w, pts)
-		# it keeps its lane on the road and through the turn off it: not where it stands at the depot
-		w["lane_from_m"] = -VEH_EDGE_M if inbound else float((w["path_cum"] as PackedFloat32Array)[way.size() - on_road]) - VEH_EDGE_M
-		w["lane_to_m"] = float((w["path_cum"] as PackedFloat32Array)[road.size() - 1 + on_road]) + VEH_EDGE_M if inbound else tot + VEH_EDGE_M
+		if inbound:
+			# it keeps its lane on the road: not where it stands at the depot
+			_set_way(w, pts, SkywatchTracks.road(pts, VEH_LANE_M, 0, way.size() - on_road))
+		else:
+			# round in an arc to the road; but on the freight apron there is no room for that: it is backed out, and round as it goes
+			var begun: Dictionary = SkywatchTracks.start(from["pos"], from["yaw"])
+			if str(cv["depot_id"]) == DOCK:
+				SkywatchTracks.ahead(begun, maxf(0.5, 101.0 - float(from["pos"].z)), true)
+				SkywatchTracks.round_by(begun, -PI * 0.25, true)
+				SkywatchTracks.ahead(begun, 0.8, true)
+				SkywatchTracks.ahead(begun, 0.8)
+				SkywatchTracks.round_by(begun, -PI * 0.25)
+			_set_way(w, pts, SkywatchTracks.join(begun, SkywatchTracks.road(pts, VEH_LANE_M, 2 if str(cv["depot_id"]) == DOCK else 0, 0, SkywatchTracks.MORE), Vector3.ZERO, []))
 		ways_w.append(w)
 	cv["ways"] = ways_w
 	# how far each is behind: on the road all alike; they go out the last first, each when the one before it has gone far enough
@@ -7772,10 +7800,19 @@ func _route_caravan(cv: Dictionary, vi: int, inbound: bool, now_min: float) -> v
 	if not inbound:
 		behind[-1] = 0.0
 		for k: int in range(CARAVAN_WAGONS - 2, -1, -1):
-			behind[k] = behind[k + 1] + maxf(0.0, WAGON_GAP_M - float(ways_w[k]["lane_from_m"]) + float(ways_w[k + 1]["lane_from_m"]))
+			behind[k] = behind[k + 1] + maxf(14.0 if str(cv["depot_id"]) == DOCK else 3.0, WAGON_GAP_M - float(ways_w[k]["path_total_m"]) + float(ways_w[k + 1]["path_total_m"]))
 	cv["behind_m"] = behind
+	# the stretch of road its wagons come round on to as they go out (the freight apron is a crossing of its own)
+	cv.erase("out_box")
+	if not inbound and str(cv["depot_id"]) != DOCK:
+		var box := Rect2(Vector2(cv["park_poses"][0]["pos"].x, cv["park_poses"][0]["pos"].z), Vector2.ZERO)
+		for w: Dictionary in ways_w:
+			for d: int in range(0, int(OUT_M) + 1, 2):
+				var p: Vector3 = _way_pose(w, d)["pos"]
+				box = box.expand(Vector2(p.x, p.z))
+		cv["out_box"] = box.grow(1.5)
 	var first: Dictionary = ways_w[0 if inbound else -1]
-	for key: String in ["path_pts", "path_snaps", "path_cum", "path_total_m"]:
+	for key: String in ["path_pts", "path_total_m"]:
 		cv[key] = first[key]
 	cv["tail_first"] = not inbound
 	# (coming, its first wagon starts its train's length along the way, the others on the road behind it)
@@ -7796,29 +7833,10 @@ func _caravan_set_out(cv: Dictionary, start_min: float) -> void:
 	cv["arrive_min"] = float(cv["travel_end_min"])
 
 
-## [the place `d` metres along a vehicle's way, the way it heads there]: a corner is taken in a curve, over VEH_TURN_M on either side
-func _way_pose(v: Dictionary, d: float) -> Array:
-	var tot: float = maxf(0.1, float(v["path_total_m"]))
-	var turn: float = minf(VEH_TURN_M, minf(d, tot - d))
-	var a: Dictionary = _sample_polyline_pose(v["path_pts"], v["path_snaps"], v["path_cum"], tot, (d - turn) / tot)
-	if turn < 0.05:
-		return [a["pos"], a["yaw"]]
-	var b: Dictionary = _sample_polyline_pose(v["path_pts"], v["path_snaps"], v["path_cum"], tot, (d + turn) / tot)
-	var by: Vector3 = (b["pos"] as Vector3) - (a["pos"] as Vector3)
-	return [(a["pos"] as Vector3) + by * 0.5, atan2(by.x, by.z) if Vector2(by.x, by.z).length() > 0.05 else float(a["yaw"])]
-
-
-## a wagon of a caravan `d` metres along the caravan's way: in its lane on the road, on the way itself at the depot
-func _caravan_wagon_pose(cv: Dictionary, d: float) -> Dictionary:
-	var tot: float = maxf(0.1, float(cv["path_total_m"]))
-	var dd: float = clampf(d, 0.0, tot)
-	var at: Array = _way_pose(cv, dd)
-	var p: Vector3 = at[0]
-	var yw: float = at[1]
-	var f: float = clampf((dd - float(cv.get("lane_from_m", 0.0))) / VEH_EDGE_M, 0.0, 1.0) * clampf((float(cv.get("lane_to_m", tot)) - dd) / VEH_EDGE_M, 0.0, 1.0)
-	p += Vector3(-cos(yw), 0.0, sin(yw)) * (VEH_LANE_M * smoothstep(0.0, 1.0, f))
-	p.y = _snap_vehicle_ground_y(p)
-	return {"pos": p, "yaw": yw}
+## where a vehicle is `d` metres along its way
+func _way_pose(v: Dictionary, d: float) -> Dictionary:
+	var at: Array = SkywatchTracks.pose(v["track"], d)
+	return {"pos": Vector3(at[0].x, _snap_vehicle_ground_y(at[0]), at[0].z), "yaw": at[1]}
 
 
 ## how far apart the middle lines of two vehicles are, each with its beast before it (more than 9 m: 9)
@@ -8026,17 +8044,18 @@ func _yard_of(pid: String) -> String:
 	return DOCK if str(_generic_bay_frame(pid).get("road_id", "")).begins_with("undercroft") else pid
 
 
-## whether a cart may be sent from `src` to `dst`: not to the freight apron or the windmill's roadside when as many are there, or on
-## the way, as it holds
+## whether a cart may be sent from `src` to `dst`: not to a yard that is closed in (the freight apron, the windmill's roadside, the
+## print shop's forecourt, the cedar camp) when as many are there, or on the way, as it holds (the handcarts that wait at the print
+## shop have room there besides)
 func _yard_open(ct: Dictionary, src: String, dst: String) -> bool:
-	for yard: String in [DOCK, "sw_town_windmill"]:
+	for yard: String in [DOCK, "sw_town_windmill", "sw_almanac_print_shop", "sw_nw_cedar_camp"]:
 		if _yard_of(src) != yard and _yard_of(dst) != yard:
 			continue
 		var n: int = 0
 		for o: Dictionary in carts:
 			if not is_same(o, ct) and (_yard_of(str(o.get("bay_pid", ""))) == yard or (str(o["state"]) == "to_pickup" and _yard_of(str(o["dst_id"])) == yard)):
 				n += 1
-		if n >= DOCK_BAYS:
+		if n >= (3 if yard == "sw_almanac_print_shop" else DOCK_BAYS):
 			return false
 	return true
 
@@ -8048,15 +8067,14 @@ func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
 	if pid == DOCK:
 		# the freight apron: two columns either side of an aisle, facing the dock (the caravan's lane is west of them)
 		if slot_idx >= DOCK_BAYS:                  # (one that comes all the same: across the forecourt, by the print shop)
-			p = Vector3(27.4, 4.52, 87.4 + float(slot_idx - DOCK_BAYS) * 6.2)
-		elif slot_idx < 5:
-			p = Vector3(-21.2 if slot_idx % 2 == 0 else -12.4, 4.52, 86.0 + float(int(slot_idx / 2)) * 6.5)
+			p = Vector3(29.0, 4.52, 87.4 + float(slot_idx - DOCK_BAYS) * 6.2)
 		else:
-			p = Vector3(-21.2, 4.52, 86.0 + float(slot_idx - 2) * 6.5)
+			p = Vector3(-21.2 if slot_idx % 2 == 0 else -12.4, 4.52, 87.2 + float(int(slot_idx / 2)) * 6.5)
 		yaw = PI
 	elif pid == "sw_caravanserai":
 		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88)
-		p = Vector3(91.8, 2.8, 209.0 - float(slot_idx) * 7.0)
+		# (as far as the canal, which has no bridge there; and then by the West Ring, the same way, and north from there)
+		p = Vector3(91.8, 2.8, 209.0 - float(slot_idx) * 7.0) if slot_idx < 7 else Vector3(-91.8, 2.8, 209.0 - float(slot_idx - 7) * 7.0 if slot_idx < 14 else 216.0 + float(slot_idx - 14) * 7.0)
 	elif pid == "sw_serai_cart_yard":
 		if slot_idx < 8:
 			# East Ring outer shoulder abreast of the Caravanserai, north of where the second caravan stands (z >= 234)
@@ -8067,20 +8085,23 @@ func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
 		yaw = PI
 	elif pid == "sw_almanac_print_shop":
 		# East Forecourt Print Shop Apron bays clear of East Stair (x <= 9.7), print shop south wall (z = 82.4), and stepwell (x >= 33.4)
-		p = Vector3(13.5 + float(slot_idx % 2) * 8.4, 4.52, 86.8 + float(int(slot_idx / 2)) * 6.6)
+		# (two columns either side of an aisle; and what they do not hold, east of them)
+		p = Vector3(13.3 + float(slot_idx % 2) * 8.8, 4.52, 86.8 + float(int(slot_idx / 2)) * 6.6) if slot_idx < 4 else Vector3(29.0, 4.52, 87.4 + float(slot_idx - 4) * 6.2)
 		yaw = PI
 	elif pid == "sw_south_wayfarer_inn":
 		var z_i: float = 354.0 + float(slot_idx) * 7.0
 		p = Vector3(SkywatchTerrainFlora.highway_center_x(z_i) - 5.0, 2.2, z_i)
 	elif pid == "sw_nw_cedar_camp":
-		p = Vector3(-67.4, 2.45, 150.5 - float(slot_idx) * 7.0)     # (southward from the gate: the gate tower stands north)
+		# (southward from the gate, for the gate tower stands north, as far as the canal; on the one side of its road and on the other)
+		p = Vector3(-67.4 if slot_idx % 6 < 3 else -76.6, 2.45, 150.5 - float(slot_idx % 3) * 7.0)
 	elif pid == "sw_town_windmill":
 		# outside the west wall, on the west side of the mill road that comes down from the north-west corner
-		var z_w: float = 175.0 - float(slot_idx) * 6.8      # (the mill itself stands across the road's last metres)
-		p = Vector3(_mill_road_x(z_w) - 4.4, 2.5, z_w)
+		var z_w: float = 175.0 - float(slot_idx % 3) * 6.8      # (the mill itself stands across the road's last metres)
+		p = Vector3(_mill_road_x(z_w) + (-4.4 if slot_idx < 3 else 4.4), 2.5, z_w)
 	else:
 		var g: Dictionary = _generic_bay_frame(pid)
-		p = (g["road_p"] as Vector3) + (g["perp"] as Vector3) * 4.4 + (g["dir"] as Vector3) * (float(slot_idx) * 6.8)
+		# (a row on the door's side of the road, and then the other side)
+		p = (g["road_p"] as Vector3) + (g["perp"] as Vector3) * (4.4 if slot_idx < BAY_ROW else -4.4) + (g["dir"] as Vector3) * (float(slot_idx % BAY_ROW) * 6.8)
 		yaw = atan2((g["dir"] as Vector3).x, (g["dir"] as Vector3).z)
 	p.y = _snap_vehicle_ground_y(p)
 	return {"pos": p, "yaw": yaw}
@@ -8292,8 +8313,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 		ct["yaw"] = cp[1]
 		ct["moving"] = cp[2]                           # (not yet set off: standing in its bay, where the way begins)
 
-	# 2. A caravan's wagons follow one another along its way; come to its lane's end they stand where they stopped,
-	#    and are turned about there, the last first, to leave the way they came
+	# 2. A caravan's wagons follow one another along its way; come to its lane's end they stand where they stopped
 	for cv: Dictionary in caravans:
 		if not bool(cv["visible"]):
 			cv["wagon_poses"] = []
@@ -8410,12 +8430,8 @@ func _cart_pose(ct: Dictionary, t: float) -> Array:
 		var tot: float = maxf(0.1, float(ct["path_total_m"]))
 		var t0: float = ct["travel_start_min"]
 		var u: float = clampf((t - t0) / (float(ct["arrive_min"]) - t0), 0.0, 1.0)
-		var at: Array = _way_pose(ct, u * tot)
-		if u <= 0.0:
-			at[1] = float(ct.get("stood_yaw", at[1]))     # (until it sets off it stands as it stood)
-		var p: Vector3 = (at[0] as Vector3) + Vector3(-cos(at[1]), 0.0, sin(at[1])) * (VEH_LANE_M * smoothstep(0.0, 1.0, clampf(minf(u, 1.0 - u) * tot / VEH_EDGE_M, 0.0, 1.0)))
-		p.y = _snap_vehicle_ground_y(p)
-		return [p, at[1], t >= t0 - 1e-4]
+		var at: Dictionary = _way_pose(ct, u * tot)
+		return [at["pos"], at["yaw"], t >= t0 - 1e-4]
 	var pid: String = str(ct.get("bay_pid", ct.get("place_id", "")))
 	var slot: Dictionary = _depot_dock_slot(pid if places.has(pid) else "sw_caravanserai", _cart_bay(ct, pid if places.has(pid) else "sw_caravanserai"))
 	return [slot["pos"], float(ct.get("park_yaw", slot["yaw"])), false]
@@ -8427,13 +8443,9 @@ func _wagon_poses(cv: Dictionary, t: float) -> Array:
 	if _on_way(cv, t):
 		var m: float = float(cv["head_m"]) + CARAVAN_M_PER_MIN * (t - float(cv["travel_start_min"]))
 		for k: int in CARAVAN_WAGONS:
-			out.append(_caravan_wagon_pose(cv["ways"][k], m - float(cv["behind_m"][k])))
+			out.append(_way_pose(cv["ways"][k], m - float(cv["behind_m"][k])))
 	elif cv.has("park_poses") and str(cv["state"]) in ["inbound", "trading"]:
-		var from: float = float(cv["arrive_min"]) + CARAVAN_TURN_WAIT_MIN
-		var parked: Array = cv["park_poses"]
-		for k: int in parked.size():
-			var u: float = smoothstep(0.0, 1.0, clampf((t - from - float(parked.size() - 1 - k) * CARAVAN_TURN_EACH_MIN) / CARAVAN_TURN_MIN, 0.0, 1.0))
-			out.append({"pos": parked[k]["pos"], "yaw": float(parked[k]["yaw"]) + PI * u})
+		return cv["park_poses"]
 	else:
 		return cv.get("wagon_poses", [])
 	return out
@@ -8474,23 +8486,25 @@ func _drive_to(until: float) -> void:
 	while _drive_min < until - 1e-6:
 		var h: float = minf(DRIVE_STEP_MIN, until - _drive_min)
 		var t: float = _drive_min + h
-		var at: Array = []                          # everything on wheels: [pos, yaw, whether it drives, the caravan it is of or -1, the crossing it is on or -1]
+		var at: Array = []                          # everything on wheels: [pos, yaw, whether it drives, the caravan it is of or -1, the crossing it is on or -1, whether it is on its way]
 		for ct: Dictionary in carts:
 			var pose: Array = _cart_pose(ct, _drive_min)
 			pose[2] = pose[2] and float(ct.get("held_min", 0.0)) == 0.0
-			at.append(pose + [-1, _crossing_at(pose[0]) if _on_way(ct, _drive_min) and _drive_min > float(ct["travel_start_min"]) else -1])
+			var out: bool = _on_way(ct, _drive_min) and _drive_min > float(ct["travel_start_min"])
+			at.append(pose + [-1, _crossing_at(pose[0]) if out else -1, out])
 		for vi: int in caravans.size():
 			if bool(caravans[vi]["visible"]):
 				var goes: bool = _on_way(caravans[vi], _drive_min) and float(caravans[vi].get("held_min", 0.0)) == 0.0
 				for w: Dictionary in _wagon_poses(caravans[vi], _drive_min):
-					at.append([w["pos"], w["yaw"], goes, vi, _crossing_at(w["pos"]) if _on_way(caravans[vi], _drive_min) else -1])
+					at.append([w["pos"], w["yaw"], goes, vi, _crossing_at(w["pos"]) if _on_way(caravans[vi], _drive_min) else -1, _on_way(caravans[vi], _drive_min)])
 		# a caravan has the right of way: the road between its wagons, and a wagon's length and more before it, is taken too
 		var real: int = at.size()
 		for vi: int in caravans.size():
-			if bool(caravans[vi]["visible"]) and _on_way(caravans[vi], _drive_min):
+			# (not by one that is still to set out: it waits itself till that road is clear)
+			if bool(caravans[vi]["visible"]) and _on_way(caravans[vi], _drive_min) and not (caravans[vi].has("out_box") and _drive_min < float(caravans[vi]["travel_start_min"]) + DRIVE_STEP_MIN * 0.5):
 				for ahead: float in [0.33, 0.66]:
 					for w: Dictionary in _wagon_poses(caravans[vi], _drive_min + ahead * WAGON_GAP_M / CARAVAN_M_PER_MIN):
-						at.append([w["pos"], w["yaw"], float(caravans[vi].get("held_min", 0.0)) == 0.0, vi, _crossing_at(w["pos"])])
+						at.append([w["pos"], w["yaw"], float(caravans[vi].get("held_min", 0.0)) == 0.0, vi, _crossing_at(w["pos"]), true])
 		var k0: int = carts.size()
 		for vi: int in caravans.size():
 			var cv: Dictionary = caravans[vi]
@@ -8507,7 +8521,7 @@ func _drive_to(until: float) -> void:
 						cv[key] = float(cv[key]) + h
 				else:
 					for k: int in n:
-						at[k0 + k] = [to[k]["pos"], to[k]["yaw"], true, vi, _crossing_at(to[k]["pos"])]
+						at[k0 + k] = [to[k]["pos"], to[k]["yaw"], true, vi, _crossing_at(to[k]["pos"]), true]
 			k0 += n
 		for ki: int in carts.size():
 			var ct: Dictionary = carts[ki]
@@ -8515,10 +8529,12 @@ func _drive_to(until: float) -> void:
 				continue
 			var to: Array = _cart_pose(ct, t)
 			if _waits(ct, _in_the_way(at, real, ki, to[0], to[1], -1, float(ct.get("held_min", 0.0))), h):
+				# (one that has not set out yet does not by a part of a step either)
+				var late: float = t - float(ct["travel_start_min"]) if float(ct["travel_start_min"]) >= _drive_min - DRIVE_STEP_MIN * 0.5 else h
 				for key: String in ["travel_start_min", "travel_end_min", "arrive_min"]:
-					ct[key] = float(ct[key]) + h
+					ct[key] = float(ct[key]) + late
 			else:
-				at[ki] = to + [-1, _crossing_at(to[0])]
+				at[ki] = to + [-1, _crossing_at(to[0]), true]
 		_drive_min = t
 
 
@@ -8592,24 +8608,90 @@ func _crossing_taken(at: Array, real: int, i: int, k: int, p: Vector3, yaw: floa
 	return false
 
 
+## whether vehicle `i`, gone on to `p`, keeps out of a stretch where a caravan's wagons come round on to the road: a cart that is on
+## it drives on off it, none comes on to it till the last wagon is out, and the first wagon waits till it is clear
+func _out_taken(at: Array, i: int, p: Vector3, yaw: float, vi: int, setting_off: bool) -> bool:
+	var fore: Vector2 = SkywatchTracks.fore(yaw) * VEH_FORE_M
+	for vo: int in caravans.size():
+		var cv: Dictionary = caravans[vo]
+		if not cv.has("out_box") or not bool(cv["visible"]) or not _on_way(cv, _drive_min):
+			continue
+		var box: Rect2 = cv["out_box"]
+		var gone: float = CARAVAN_M_PER_MIN * (_drive_min - float(cv["travel_start_min"]))
+		if vi == vo:
+			if gone < CARAVAN_M_PER_MIN * DRIVE_STEP_MIN * 0.5:
+				for k: int in carts.size():
+					var q := Vector2(at[k][0].x, at[k][0].z)
+					if at[k][5] and (box.has_point(q) or box.has_point(q + SkywatchTracks.fore(at[k][1]) * VEH_FORE_M) or (int(at[k][4]) >= 0 and _soon_in(k, box))):
+						return true
+		elif gone < float(cv["behind_m"][0]) + OUT_M and box.has_point(Vector2(p.x, p.z) + fore):
+			if setting_off or (int(at[i][4]) < 0 and not box.has_point(Vector2(at[i][0].x, at[i][0].z) + SkywatchTracks.fore(at[i][1]) * VEH_FORE_M)):
+				# (but while one still stands on a crossing behind it, on its way here, the caravan has not begun: that one must get off)
+				if setting_off or gone >= CARAVAN_M_PER_MIN * DRIVE_STEP_MIN * 0.5 or not range(carts.size()).any(func(k: int) -> bool: return at[k][5] and int(at[k][4]) >= 0 and _soon_in(k, box)):
+					return true
+		elif vi < 0 and gone < float(cv["behind_m"][0]) + OUT_M and int(at[i][4]) < 0 and _crossing_at(p) >= 0 and _soon_in(i, box):
+			return true                                # (it waits before a crossing, not on it)
+	return false
+
+
+## whether cart `k` drives into `box` on its next stretch of road
+func _soon_in(k: int, box: Rect2) -> bool:
+	var ct: Dictionary = carts[k]
+	var t0: float = float(ct["travel_start_min"])
+	var d: float = float(ct["path_total_m"]) * clampf((_drive_min - t0) / maxf(0.01, float(ct["arrive_min"]) - t0), 0.0, 1.0)
+	for more: float in [8.0, 14.0, 20.0]:
+		var p: Vector3 = SkywatchTracks.pose(ct["track"], d + more)[0]
+		if box.has_point(Vector2(p.x, p.z)):
+			return true
+	return false
+
+
+## whether cart `i`, about to set out, would come before or into another on its arc out to the road, as both drive now
+func _cart_comes(i: int) -> bool:
+	for k: int in carts.size():
+		if k == i or not _on_way(carts[k], _drive_min) or float(carts[k]["travel_start_min"]) >= _drive_min:
+			continue
+		var held: bool = float(carts[k].get("held_min", 0.0)) > 0.0
+		for n: int in range(1, 9):
+			var mine: Array = _cart_pose(carts[i], _drive_min + 0.04 * float(n))
+			for late: float in ([-float(n), 0.0, 1.0] if held else [0.0, 1.0]):
+				var its: Array = _cart_pose(carts[k], _drive_min + 0.04 * (float(n) + late))
+				if absf(mine[0].x - its[0].x) + absf(mine[0].z - its[0].z) < 14.0 and _veh_gap(its[0], its[1], mine[0], mine[1]) < VEH_CLEAR_M + 0.3:
+					return true
+	return false
+
+
+## whether a caravan will be by `p` within a good half minute: one waits in its bay till it has gone by
+func _caravan_comes(p: Vector3) -> bool:
+	for cv: Dictionary in caravans:
+		if bool(cv["visible"]) and _on_way(cv, _drive_min):
+			for k: int in range(1, 8):
+				if (_wagon_poses(cv, _drive_min + 0.09 * float(k))[-1 if bool(cv["tail_first"]) else 0]["pos"] as Vector3).distance_to(p) < 7.0:
+					return true
+	return false
+
+
 ## whether vehicle `i` of `at`, gone on to `p`, would be too near another than it is now (it may always draw away from one). One
-## that has waited long enough squeezes by what stands, not by what drives. From `real` on, `at` has the road a caravan is about
+## that has waited long enough squeezes by what stands (much longer, by one that only waits too), not by what drives. From `real` on, `at` has the road a caravan is about
 ## to take: a cart stops short of it, if it is not in it already, and so does of two caravans the later in the list
 func _in_the_way(at: Array, real: int, i: int, p: Vector3, yaw: float, vi: int, held: float) -> bool:
-	var squeeze: bool = held >= DRIVE_HELD_MIN
-	var setting_off: bool = vi < 0 and carts[i].get("stood_yaw") == at[i][1] and float(carts[i]["travel_start_min"]) >= _drive_min - DRIVE_STEP_MIN      # (it looks first)
+	var setting_off: bool = vi < 0 and float(carts[i]["travel_start_min"]) >= _drive_min - DRIVE_STEP_MIN * 0.5      # (it looks first)
+	if setting_off:
+		held *= 0.25                                   # (in its bay it is in nobody's way: it has time)
 	if held < DRIVE_HELD_MIN * 4.0:
+		if (setting_off and (_caravan_comes(p) or _cart_comes(i))) or _out_taken(at, i, p, yaw, vi, setting_off):
+			return true
 		var onto: int = _crossing_at(p)
 		if onto >= 0 and int(at[i][4]) != onto and _crossing_taken(at, real, i, onto, p, yaw, vi):
 			return true
 	for o: int in at.size():
 		if o >= real and vi < 0 and int(at[i][4]) >= 0:
 			break                                      # (on a crossing already: the caravan waits for it to be off)
-		if o == i or (squeeze and not at[o][2]) or (vi >= 0 and (at[o][3] == vi or (o >= real and int(at[o][3]) > vi))):
+		if o == i or (held >= DRIVE_HELD_MIN * (4.0 if at[o][5] else 1.0) and not at[o][2]) or (vi >= 0 and (at[o][3] == vi or (o >= real and int(at[o][3]) > vi))):
 			continue
-		if o >= real and vi < 0 and cos(float(at[o][1]) - yaw) > 0.7:
+		if o >= real and vi < 0 and not setting_off and cos(float(at[o][1]) - yaw) > 0.7:
 			continue                                   # (one that goes the caravan's way goes between its wagons)
-		var clear: float = VEH_CLEAR_M + (0.7 if o >= real else 3.0 if setting_off and at[o][2] else 0.0)
+		var clear: float = VEH_CLEAR_M + (0.7 if o >= real else 7.0 if setting_off and int(at[o][3]) >= 0 and at[o][5] else 3.0 if setting_off and at[o][2] else 0.0)
 		var gap: float = _veh_gap(at[o][0], at[o][1], p, yaw)
 		if gap < clear:
 			var was: float = _veh_gap(at[o][0], at[o][1], at[i][0], at[i][1])

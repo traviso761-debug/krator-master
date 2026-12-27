@@ -199,3 +199,12 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   for it waits before the last crossing, not on it. Of two rules that let one go first, both must name the same one.
 - **"The same task goes on" is not "it stands where it stood"**: a porter that had stood by the one it carried with took up
   the same work alone, and was back on its own spot 11 m off at once. Compare the place with the spot and walk if they differ.
+- **Vehicles that turn on the spot**: Skywatch's carts and wagons followed their way's points and took each new heading at
+  once, or eased it while they stood: 1,161 turns in a test's morning and afternoon, up to 180 degrees. Heading is not a thing to ease: build
+  the whole way as a line that can be driven (`godot/skywatch/sw_tracks.gd`: arc, straight, arc out of and into a bay, rounded
+  corners, a reverse at half pace where there is no room to turn) with position and heading per metre, and read the pose off it.
+  Test heading change against metres driven. Turning takes room, so the layout has to give it: an aisle between bays, bays
+  off the crossings, a cap on each closed-in yard.
+- **A long row of bays runs off its road**: bays numbered on without end put carts beyond the last road node, and the way to
+  them went straight through a rock arch, houses and a canal with no bridge. Check every leg of a way that is far longer than the road's
+  node spacing, and every pose against the solid bodies and the tree trunks (trees have no collision body here).
