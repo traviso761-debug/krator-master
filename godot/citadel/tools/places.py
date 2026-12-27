@@ -279,7 +279,40 @@ Z['harem'] = {
 
 # ------------------------------------------------------------------------------------------------- the great court and the houses round it
 _m = [-38.1 + 3.05 * j for j in range(8)]
+def _stones(numbers):
+    """whoever stands on these of the thousand place-stones of the great wheel, laid as cd_z_court.gd lays them (_stones): back and forth along the water, the first by the
+    basin; one looks at the back of whoever is before one"""
+    import math
+    T22, C22, A0, PITCH, LINES, OUT, CH = 0.41421356, 0.92387953, 8.6, 1.8, 7, 20.6, 0.40
+    HALVES = [2.4, 1.5, 1.5, 1.5, 1.7]
+    of, n = {}, 0
+    for e in (-1.0, 1.0):
+        for i in range(4):
+            th = math.pi / 8 + math.pi / 4 * i
+            m, t = (e * math.sin(th), math.cos(th)), (e * math.cos(th), -math.sin(th))
+            rows, long = [], 0.0
+            for q in range(LINES):
+                j = q if i % 2 == 0 else LINES - 1 - q
+                a = A0 + PITCH * (j + 0.5) if j < LINES - 1 else (A0 + PITCH * (LINES - 1) + CH * 0.5 + OUT) * 0.5
+                lo, hi = -(a * T22 - HALVES[i] / C22) + 0.72, a * T22 - HALVES[i + 1] / C22 - 0.72
+                rows.append((a, lo if q % 2 == 1 else hi, hi if q % 2 == 1 else lo))
+                long += hi - lo
+            gap = long / 125.0
+            u, last = gap * 0.5, (0 if e < 0 else 500) + 125 * (i + 1)
+            for a, u0, u1 in rows:
+                sg = 1.0 if u1 > u0 else -1.0
+                while u < abs(u1 - u0) and n < last:
+                    n += 1
+                    of[n] = (m[0] * a + t[0] * (u0 + sg * u), m[1] * a + t[1] * (u0 + sg * u), -t[0] * sg, -t[1] * sg)
+                    u += gap
+                u = max(0.0, u - abs(u1 - u0))
+            n = last      # (rounding may leave one or two on the last stone: nobody stands there)
+    moves = ['wait', 'folded', 'behind', 'wait', 'stand']
+    return [q for i, k in enumerate(numbers) for q in at(round(of[k][0], 3), round(of[k][1], 3), of[k][0] + of[k][2], of[k][1] + of[k][3], moves[i * 7 % 5])]
+
+
 Z['court'] = {
+    'stones': _stones([1, 4, 8, 11, 17, 20, 25, 29, 32, 38, 43, 46, 52, 57, 61, 67, 70, 76, 83, 88, 94, 101, 109, 116, 131, 146]),
     'petitions': [q for z in (_m[4], _m[2], _m[5], _m[3], _m[6], _m[1], _m[7], _m[0]) for q in at(-62.12, z, -64, z, 'wait|tell|bow')],
     'petitions.wait': seats(5, -59.4, -40.6, -59.4, -30.6, -1, 0, 'sit|sittalk') + seats(4, -59.4, -25.6, -59.4, -17.4, -1, 0, 'sittalk|sit') + pair(-60.9, -34.4, .3, 1) + pair(-60.8, -21.0, .2, 1),
     'clerks': [q for z in (-25.5, -31.6, -28.5, -22.4, -34.7, -19.4) for q in seat(-63.7, z, 0, 1, 'write')],

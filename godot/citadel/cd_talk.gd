@@ -631,6 +631,24 @@ const SAY := {
 		["", "“I come every day,” {he} says. “It is paid for.”"],
 		["", "“That man over there has been about to go in since the spring,” {he} says. “I bring him an apple.”"],
 	],
+	"stander": [
+		["@court.stones", "{He} does not turn round. “If I look behind me I shall see how many there are,” {he} says."],
+		["@court.stones h12-13", "“One may eat,” {he} says. “One may not sit.”"],
+		["@court.stones", "“I know that back better than my brother's,” {he} says, and nods ahead."],
+		["", "“It has settled itself in the meantime,” {he} says. “But I have got so far.”"],
+		["", "“Nine since the new year,” {he} says. {He} means stones."],
+	],
+	"visitor": [
+		["@court.fountain", "“It breathes,” {he} says. “Stand here. No, here. Now.”"],
+		["@court.iwan", "“I only came in to cool my feet,” {he} whispers. “Why am I whispering?”"],
+		["d2 h7-11", "“They have turned it off,” {he} says. “We walked up for that.”"],
+		["", "“We had our wedding breakfast on that bench,” {he} says. “It was another tree then.”"],
+		["", "“So that is where it goes,” {he} says, and looks at the fountain as one looks at somebody else's horse."],
+	],
+	"child.town": [
+		["", "“We are playing,” {he} says. “Whoever moves is dead.” {He} looks at the people on the stones. “They are very good.”"],
+		["", "“There are a thousand,” {he} says. “I have counted them. One has no number.”"],
+	],
 	"merchant": [
 		["!Market", "“Never buy before you have eaten,” {he} says, “and never let them see you eat.”"],
 		["", "“What does your paper say about the carpets?” {he} asks. I do not answer. “As much as that,” {he} says."],

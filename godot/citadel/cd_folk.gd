@@ -9,7 +9,7 @@ extends Node3D
 const DIR := "res://citadel/data/folk/"
 const NEAR := [7.5, 24.0, 130.0]               # how far the finest cut is drawn, the middle one, the coarse one
 const SHADOW := 40.0
-const PEOPLE := 256
+const PEOPLE := 320
 const BLEND := 0.35                               # seconds one takes to go over into another movement
 
 static var J := {}

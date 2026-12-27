@@ -8,7 +8,7 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 ## what the masons mixed: how far along, and the colour
-const TONE := [[0.0, "ead9c2"], [0.16, "e2c3a4"], [0.33, "d29a7a"], [0.50, "b3634f"], [0.65, "86352e"], [0.80, "62241e"], [0.92, "431819"], [1.0, "321214"]]
+const TONE := [[0.0, "ead9c2"], [0.16, "e2c3a4"], [0.33, "cda18b"], [0.50, "a8705f"], [0.65, "834339"], [0.80, "5f2a24"], [0.92, "421a1b"], [1.0, "321214"]]
 const Y := 4.2            # where the vault springs
 const A := 2.4            # half its width
 const ZC := 0.1           # its middle

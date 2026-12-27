@@ -328,6 +328,14 @@ const PEOPLE := [
 		"6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["messenger", "a messenger of the gate", 1, "", "stable", "town", "town", 0.5, {
 		"*": "5.40 EAT; 6.50 WORK gate.names.front; 9 WORK waiting.corridor+talar.book+court.clerks.stand*30; 12 EAT company; 13 WORK gate.names.front+mint.hall.payees+seals.hall*40; 16.40 HOME; 18.20 EAT; 21 SLEEP"}],
+	# (the queue on the numbered stones, and whoever comes up to see the water jump: the great court is open to the town from morning to evening)
+	["stander", "who is standing on a stone", 26, "", "petitioner", "town", "town", 0.0, {
+		"*": "6 EAT; 8 DUTY court.stones; 12.10 PACK court.stones; 12.40 DUTY court.stones; 16.50 HOME; 18.40 EAT; 20.50 SLEEP",
+		"6": "8 EAT; 10.10 FREE court.trees+court.arcade.e+court.iwan.w; 13 PACK court.trees+court.arcade.e+court.arcade.w; 13.40 FREE court.arcade.w+court.fountain; 15.40 HOME; 18 EAT; 21 SLEEP"}],
+	["visitor", "from the town", 12, "", "towns", "town", "town", 0.0, {
+		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll+court.iwan.w+court.iwan.e; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+court.fountain+court.trees+court.arcade.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
+	["child.town", "from the town", 3, "", "child", "town", "town", 0.0, {
+		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.fountain+court.stroll+court.trees; 16.20 HOME; 18.30 EAT; 20 SLEEP"}],
 ]
 
 ## the gate company: eight, one of them always on the wall, two at the Throat while it is open, two at the counting hall; by whose bed it is
