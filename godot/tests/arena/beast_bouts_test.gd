@@ -55,7 +55,9 @@ func _node(kind: String, at: Vector3, sd: int) -> Node3D:
 ## a pit with this card's fighters on their marks, the gong struck
 func _pit(card: Dictionary, sd: int) -> Node3D:
 	var pit := (load("res://thunderdome_arena.gd") as GDScript).new() as Node3D
-	pit.set("plan", Plan.new(5610))
+	var plan := Plan.new(5610)
+	plan.card = card
+	pit.set("plan", plan)
 	var list: Array = pit.get("fighters")
 	for s in 2:
 		var kinds: Array = card["a" if s == 0 else "b"]
