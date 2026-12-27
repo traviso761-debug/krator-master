@@ -198,4 +198,5 @@ def main():
         print('bo_%s.jpg' % kind)
 
 
-main()
+if __name__ == '__main__':
+    main()

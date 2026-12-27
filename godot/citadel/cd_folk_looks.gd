@@ -44,6 +44,7 @@ const KINDS := {
 	"groom": {"b": "m", "wear": "chuba", "hat": "fur", "beard": 0.5, "dye": {"robe": ["wool 8c5026", "wool 7a4422"], "trim": ["ribbed d8b04a"], "sash": ["leather 38271b"], "hat": ["felt 7a3a1c"], "band": ["astrakhan 2a2018"], "fur": ["astrakhan 2a2018"]}},
 	"monk": {"b": "", "wear": "monk", "hat": "", "beard": 0.0, "face": ["base_m"], "facef": ["f_bone"], "old": 0.4, "dye": {"robe": ["wool 5a4a38", "wool 4f4334"], "mantle": ["wool 8a3224", "wool b0682c", "wool b88e38", "wool 40683e", "wool 2c666a", "wool 34507e", "wool 543a6c", "wool d8ceb4"],
 		"sash": ["wool 46331f"], "boots": ["leather 3d2b1e"]}},
+	"dreamer": {"b": "", "wear": "monk", "hat": "", "beard": 0.0, "face": ["base_m"], "facef": ["f_bone"], "old": 0.3, "dye": {"robe": ["linen 33456b", "linen 41597f", "linen 2b3a5c"], "mantle": ["wool 1f2f55", "wool 2a4169"], "sash": ["wool a9a48f"]}},
 	"abbot": {"b": "m", "wear": "monk", "hat": "", "beard": 0.0, "face": ["base_m"], "old": 1.0, "dye": {"robe": ["wool c08a2a"], "mantle": ["damask 8a2a20"], "sash": ["wool 46331f"]}},
 	"historian": {"b": "m", "wear": "monk", "hat": "", "beard": 0.0, "face": ["base_m"], "dye": {"robe": ["wool 7a4a20"], "mantle": ["wool d0781f"], "sash": ["wool 7a4a20"]}},
 	"physician": {"b": "", "wear": "vest", "hat": "turban", "beard": 1.0, "old": 0.8, "dye": {"robe": ["wool e0d8c4"], "coat": ["wool 1f6a50"], "trim": ["ribbed 8fbcae"], "sash": ["linen cfc09a"], "hat": ["muslin e8dfca"], "band": ["felt 1f6a50"]}},

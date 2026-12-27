@@ -187,7 +187,7 @@ static func rooms() -> Array:
 		_r("wheel.saffron", "the Room of Maps", corner(1, -1), YP, 6.4, {"who": "g"}),
 		_r("wheel.green", "the Room of Tea", rect(9.5, 186, 22, 200), YP, 6.4, {"who": "g"}),
 		_r("wheel.opal", "the Room of Opals", corner(1, 1), YP, 6.4, {"who": "g"}),
-		_r("wheel.blue", "the Room of Dreams", rect(-7, 202.5, 7, 215), YP, 6.4, {"who": "g"}),
+		_r("wheel.blue", "the Room of Dreams", rect(-7, 202.5, 7, 215), YP, 6.4, {"who": "g", "bed": 6}),
 		_r("wheel.violet", "the Room of Strings and Swords", corner(-1, 1), YP, 6.4, {"who": "g"}),
 		_r("wheel.white", "the Physicians' Room", rect(-22, 186, -9.5, 200), YP, 6.4, {"who": "h"}),
 		_r("wheel.crimson", "the Room of Robes", corner(-1, -1), YP, 6.4, {"who": "h"}),

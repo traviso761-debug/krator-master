@@ -3,7 +3,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // THE THREADS in the aisles of the Hall of the Decree (cd_z_decree.gd): red silk, one for every petition that was heard (one a week, on Manday), strung from
 // a beam to a bar before a dark wall, four rows deep, forty-five to the metre; after fifty-two of them there is a gap: a year. Nothing of it is modelled: behind one flat pane the place is found where the eye's line meets
 // each row, and there every thread is as wide as it is; so they stand in front of one another as one walks along. Far off they run together into
-// their own average, and what is seen is where they hang close and where thin.
+// their own average, and what is seen is where they hang close and where thin. What was asked is knotted into each of them while it is being heard, over the height where it may be cut,
+// in small hard knots that only the clerks of the thread can read: so across the whole wall, at twice a man's height, there runs what from the far side of the hall looks like writing.
 // UV: metres along the whole wall, left to right for whoever looks at it (it begins by the throne, goes round by the door and comes back), and minus
 // the height over the floor. REIGN and BAY are the script's too: a test holds them against each other.
 uniform vec2 high = vec2(0.36, 7.95);      // the kerb's top and the beam's underside
@@ -53,12 +54,13 @@ vec4 row_(float m, float y, float w, float wy, float l, inout float lean) {
 	float yr = (m - R.x) / year;      // (a thread's breadth of nothing between one year and the next, wider than between two weeks)
 	float slit = abs(yr - floor(yr + 0.5)) * year;
 	float open_ = yr > 0.5 ? clamp((slit - 0.0135) / w + 0.5, 0.0, 1.0) : 1.0;
-	gap *= mix(open_, 1.0 - 0.027 / year, smoothstep(0.10, 0.22, w));
+	gap *= mix(open_, 1.0 - 0.027 / year, smoothstep(0.0035, 0.011, w));      // (from afar the years are not told apart: at even distances their gaps would be the folds of a curtain)
 	float age = float(k) / float(REIGNS - 1);
 	vec3 dye = mix(old, fresh, age * age * (1.6 - 0.6 * age)) * (0.86 + 0.28 * h1(float(k) * 3.7 + 1.0));      // (no two reigns bought it of the same dyer)
 	dye.g *= 0.7 + 1.0 * h1(float(k) * 5.1);
-	float slow = (0.90 + 0.20 * n1(m * 1.9 + 31.0)) * mix(0.70 + 0.60 * n1(m * 23.0 + 3.0 * l), 1.0, smoothstep(0.012, 0.045, w));
-	float dens = R.y * clamp(1.0 - 0.20 * (1.0 - n1(m * 4.7 + 13.0 * l)), 0.0, 1.0);
+	float slow = 0.86 + 0.28 * n1(m * 1.9 + 31.0);
+	float few = 0.50 * n1(m * 1.31 + 13.0) + 0.30 * n1(m * 3.7 + 5.0 + 9.0 * l) + 0.20 * n1(m * 9.7 + 21.0 * l);      // (there were months when hardly anybody came)
+	float dens = R.y * mix(0.52, 1.0, smoothstep(0.22, 0.60, few));
 	float tall = (y - high.x) / (high.y - high.x);
 	float tau = touch.z - abs(m - touch.x) / 1.2;      // (they shiver one after the other)
 	float shiver = tau > 0.0 && (m - touch.x) * touch.w > 0.0 && abs(m - touch.x) < 1.5 ? 0.012 * sin(3.14159 * tall) * exp(-1.5 * tau) * sin(tau * 34.0) / (1.0 + l) : 0.0;
@@ -71,26 +73,35 @@ vec4 row_(float m, float y, float w, float wy, float l, inout float lean) {
 		float i = at + float(j);
 		float key = i + l * 5077.0;
 		bool white = l == 0.0 && i == floor(WHITE / pitch + off);
-		if (h1(key + 0.3) > dens && !white) {
+		bool wedding = l == 0.0 && k == 8 && i == floor((REIGN[9].x - 0.052) / pitch + off);      // (the last of the ninth reign)
+		if (h1(key + 0.3) > dens && !white && !wedding) {
 			continue;
 		}
-		float cut = h1(key + 1000.7) < R.z && !white ? 1.0 : 0.0;      // (nobody ever cut the white one)
+		float cut = h1(key + 1000.7) < R.z && !white && !wedding ? 1.0 : 0.0;      // (nobody ever cut the white one)
 		float foot = mix(high.x, wrist + (h1(key + 2000.1) - 0.5) * 0.46, cut);
-		float mid = (i + 0.5 + (h1(key + 3000.9) - 0.5) * 0.55 - off) * pitch;
+		float mid = (i + 0.5 + (h1(key + 3000.9) - 0.5) * 0.62 - off) * pitch + 0.0045 * (n1(y * 0.9 + key * 3.1) - 0.5) * (1.0 - tall * tall);      // (nor does any hang quite straight)
 		float free = clamp((high.y - y) / (high.y - wrist), 0.0, 1.0);
 		mid += cut * free * free * 0.0065 * sin(TIME * (1.02 + 0.12 * h1(key + 77.0)) + m * 1.7);      // (nothing holds their lower ends)
 		float d = (m + shiver) - mid;
 		float r = thick * (0.80 + 0.45 * h1(key + 4000.2)) * (white ? 1.25 : 1.0);
+		float at_ = (y - 2.42) / 0.062;      // the knots: places one under the other, and at some of them one, two or three turns
+		float no = floor(at_);
+		float kn = at_ > 0.0 && at_ < 26.0 && h1(key * 1.7 + no * 31.0) < 0.30 ? 1.0 - smoothstep(0.5, 1.0, abs(at_ - no - 0.5) * 0.062 / (0.0055 + 0.0060 * h1(key + no))) : 0.0;
+		r *= 1.0 + (white ? 0.0 : 1.35 * kn);
 		float cov = clamp((r - abs(d)) / w + 0.5, 0.0, min(1.0, 2.0 * r / w)) * clamp((y - foot) / wy + 0.5, 0.0, 1.0);
 		vec3 t = white ? vec3(0.62, 0.58, 0.50) : dye * slow * (0.62 + 0.76 * h1(key + 5000.3));
 		float twist = 0.5 + 0.5 * sin((y * 520.0 + d / r * 1.8) + key);
-		t *= mix(0.80 + 0.36 * twist, 1.0, smoothstep(0.0006, 0.0022, w));
+		t *= mix(0.80 + 0.36 * twist, 1.0, smoothstep(0.0006, 0.0022, w)) * (1.0 + 0.35 * kn);
 		lean += (1.0 - a) * cov * clamp(d / r, -1.0, 1.0);
 		c += (1.0 - a) * cov * t;
 		a += (1.0 - a) * cov;
 	}
 	float whole = clamp((y - (wrist - 0.23)) / 0.46, 0.0, 1.0);
 	float avg = dens * min(1.0, 2.1 * thick / pitch) * mix(1.0 - R.z, 1.0, whole);
+	vec2 cell = vec2(m / (pitch * 2.0) + l * 0.37, (y - 2.42) / 0.062);      // (the knots from across the hall)
+	float line = h1(floor(cell.x) * 17.0 + floor(cell.y) * 131.0 + l * 7.0);
+	avg *= 1.0 + (step(0.0, cell.y) * step(cell.y, 26.0) * (1.0 - smoothstep(0.035, 0.09, w))) * (line < 0.34 ? 0.75 : -0.12);
+	avg *= mix(0.72 + 0.56 * h1(floor(m / (pitch * 1.5)) + 91.0 * l), 1.0, smoothstep(0.030, 0.080, w));      // (and no two threads side by side are of one strength)
 	float far = smoothstep(0.55 * pitch, 1.6 * pitch, w);
 	c = mix(c, dye * slow * avg, far) * gap;
 	a = mix(a, avg, far) * gap;

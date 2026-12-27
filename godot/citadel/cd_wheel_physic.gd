@@ -43,7 +43,7 @@ static func build(z: Node3D) -> void:
 	for q: Array in [[-5.45, 5.75], [5.3, 6.1], [5.3, -3.6], [5.3, 3.4]]:
 		Sets.pot(z, r, "treelily", q[0], q[1], 0.7, "gz.wh", "silv", 1.0)
 	for x: float in [-3.4, 3.4]:      # (what comes back from a white vault)
-		z.omni(Rooms.p3(r, x, 4.35, 0.0), MILK, 0.60, 9.0, {"shadow": false, "gi": 0.3, "fog": 0.0, "spec": 0.0})
+		z.omni(Rooms.p3(r, x, 4.35, 0.0), MILK, 1.70, 10.0, {"shadow": false, "gi": 0.3, "fog": 0.0, "spec": 0.0})
 	_herbs(z, r)
 	k.put(linen_screen(k), Transform3D(Basis(Vector3.UP, 0.06), Rooms.p3(r, 2.60, 0.0, 2.55)))
 	k.push(Transform3D(Basis(Vector3.UP, 0.06), Rooms.p3(r, 2.60, 0.0, 2.55)))

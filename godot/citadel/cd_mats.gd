@@ -42,6 +42,10 @@ const FAM := {
 	"pg": {"lib": "ground.sand.black", "tile": 0.30, "sat": 0.0, "norm": true, "macro_k": 0.0, "nscale": 1.0, "spec": 0.16},                                     # grains
 	"gz": {"lib": "ceramic.glaze", "tile": 1.6, "sat": 0.0, "norm": true, "calm": 0.7, "macro_k": 0.5, "nscale": 0.18, "rough_mul": 0.5, "rough_add": 0.04, "rough_min": 0.10, "spec": 0.6},   # glaze, a whole surface of it
 	"st": {"lib": "stone.stucco.yeseria", "tile": 1.5, "sat": 0.0, "norm": true, "macro_k": 0.2, "nscale": 1.1, "spec": 0.35},                                  # carved stucco
+	"gg": {"cs": "cd_ganch", "art": "gn_deep", "lib": "plaster.ganch.carved", "tile": 2.3, "norm": true, "nscale": 1.2, "gild": 1.0},                           # ... its straps gilded
+	"fs": {"cs": "cd_fresco", "art": "tr_scroll", "lib": "plaster.white_stucco_02", "norm": true, "size": Vector2(0.59, 1.03), "turn": 1.0},                                  # painted lime, a scroll of vines on it (tools/make_trees.py)
+	"ft": {"cs": "cd_fresco", "art": "tr_almond", "lib": "plaster.white_stucco_02", "norm": true, "size": Vector2(0, 0), "rub": Vector2(1.30, 1.75)},              # ... and a panel with a cypress and an almond tree: two of them side by side (UV 0 to .5 and .5 to 1)
+	"sx": {"cs": "cd_starcross", "norm": true},                                                                                                                 # glazed stars and crosses, the crosses in this colour
 	"gn": {"cs": "cd_ganch", "art": "gn_deep", "lib": "plaster.ganch.carved", "tile": 1.6, "norm": true, "nscale": 1.1},                                       # carved ganch, star work, painted
 	"cv": {"lib": "stone.dome.mamluk", "tile": 1.8, "sat": 0.0, "norm": true, "macro_k": 0.25, "nscale": 1.0, "spec": 0.35},                                    # a deep relief
 	"lq": {"cs": "cd_wall", "lib": "wood.lacquer", "tile": 1.8, "norm": true, "nscale": 0.20, "flake": 0.62, "cloud": 0.7, "brush": 0.8, "below": Vector3(0.105, 0.050, 0.024), "rough_mul": 0.55, "rough_add": 0.04, "rough_min": 0.14, "spec": 0.55},
@@ -398,7 +402,7 @@ const CD := {
 	# water, mirrors, screens
 	"wa.pool": {"cs": "cd_water", "lib": "patterns/xanadu/zellige-star", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.75, 0.85), "body": Vector3(0.003, 0.035, 0.040), "see": 0.55, "rip": 0.05, "scale": 1.3, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
 	"wa.basin": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.5, 0.55, 0.56), "body": Vector3(0.002, 0.010, 0.012), "see": 0.5, "rip": 0.016, "scale": 2.0, "cast": false, "gi": Color(0.01, 0.015, 0.02)},
-	"wa.strand": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.46, 0.46), "body": Vector3(0.0015, 0.0055, 0.0060), "see": 0.42, "flow": Vector2(0.0, -0.45), "rip": 0.020, "scale": 2.4, "caustic": 0.05, "cast": false, "gi": Color(0.01, 0.012, 0.014)},      # (dark water going by: the hall's)
+	"wa.strand": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.42, 0.46, 0.46), "body": Vector3(0.0015, 0.0055, 0.0060), "see": 0.42, "flow": Vector2(0.0, -0.22), "rip": 0.0055, "scale": 1.1, "caustic": 0.05, "cast": false, "gi": Color(0.01, 0.012, 0.014)},      # (dark water going by, without a sound: the hall's)
 	"wa.black": {"cs": "cd_water", "lib": "stone.marble.black", "bed_size": Vector2(2.4, 2.4), "bed_tint": Vector3(0.4, 0.4, 0.4), "body": Vector3(0.002, 0.004, 0.005), "see": 0.25, "rip": 0.006, "scale": 0.7, "cast": false, "gi": Color(0.01, 0.01, 0.01)},
 	"wa.run": {"cs": "cd_water", "lib": "patterns/xanadu/haft-rangi", "bed_size": Vector2(1.0, 1.0), "bed_tint": Vector3(0.55, 1.05, 1.05), "body": Vector3(0.004, 0.090, 0.095), "see": 0.72, "flow": Vector2(0.0, -0.6), "rip": 0.035, "scale": 2.6, "cast": false, "gi": Color(0.02, 0.05, 0.05)},
 	"wa.pan": {"cs": "cd_water", "lib": "ground.gypsum.crust", "bed_size": Vector2(1.5, 1.5), "bed_tint": Vector3(0.40, 0.345, 0.27), "body": Vector3(0.020, 0.024, 0.022), "see": 0.72, "rip": 0.006, "scale": 1.7, "cast": false, "gi": Color(0.10, 0.09, 0.08)},      # (brine, a finger deep)
@@ -441,6 +445,7 @@ const CD := {
 	"thin.o": {"cs": "cd_thin", "share": 0.0, "lamp": Vector3(0.95, 0.56, 0.25), "energy": 0.55, "cast": false, "gi": Color(0.45, 0.42, 0.36)},      # ... from without: by night the lamps are behind it
 	"slit": {"cs": "cd_thin", "share": 1.0, "plain": 1.0, "energy": 3.4, "cast": false, "gi": Color(0.6, 0.65, 0.7)},      # nothing but the day, between two doors
 	"breath": {"cs": "cd_breath", "cast": false, "gi": Color(0, 0, 0)},
+	"lead.p": {"lib": "metal.pewter", "tile": 0.6, "metal": 0.55, "sat": 0.06, "tint": "c4c6c6", "gain": 1.25, "calm": 0.4, "nscale": 0.25, "rough_mul": 0.34, "rough_add": 0.10, "macro_k": 0.3, "gi": Color(0.20, 0.20, 0.20)},      # lead that is rubbed bright every week
 	"pipe": {"lib": "metal.pewter", "tile": 0.9, "metal": 0.92, "sat": 0.1, "tint": "a9a9a3", "gain": 0.72, "calm": 0.65, "nscale": 0.10, "rough_mul": 0.55, "rough_add": 0.16, "macro_k": 0.6, "gi": Color(0.16, 0.16, 0.16)},      # lead with a little tin in it
 	"tarr": {"lib": "wood.tarred", "tile": 1.8, "sat": 0.15, "tint": "8a857c", "gain": 0.75, "nscale": 0.55, "rough_mul": 0.8, "macro_k": 0.4, "spec": 0.35},      # a door that has been tarred, and tarred again
 	"flag.n": {"lib": "stone.flag.basalt", "tile": 3.4, "sat": 0.25, "macro_k": 0.4, "nscale": 0.22, "tint": "ffffff", "gain": 0.62, "spec": 0.5, "rough_mul": 0.26, "rough_add": 0.03},      # wet, always
@@ -462,6 +467,7 @@ const CD := {
 	"fire": {"cs": "cd_fire", "cast": false, "gi": Color(0, 0, 0)},
 	"ash": {"lib": "ash.hearth", "tile": 0.9, "sat": 0.4, "macro_k": 0.3, "nscale": 1.2, "spec": 0.1},
 	"burnt": {"lib": "wood.tarred", "tile": 0.8, "sat": 0.0, "norm": true, "tint": "1c1a18", "nscale": 1.6, "rough_add": 0.2, "spec": 0.25},
+	"bron.v": {"lib": "metal.bronze.verdigris", "tile": 0.7, "metal": 0.45, "sat": 0.75, "tint": "a8a08a", "gain": 0.52, "macro_k": 0.5, "nscale": 0.4, "rough_add": 0.10, "gi": Color(0.06, 0.07, 0.055)},      # old bronze that has lain on a road
 	"bron.m": {"lib": "metal.brass.burnished", "tile": 1.1, "metal": 1.0, "sat": 0.35, "tint": "b0895e", "gain": 0.85, "calm": 0.6, "rough_mul": 0.30, "rough_add": 0.05, "nscale": 0.03, "macro_k": 0.5, "gi": Color(0.26, 0.19, 0.11)},      # bronze rubbed until it shows a face
 	"copp.k": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.3, "tint": "c48a72", "gain": 0.78, "calm": 0.4, "rough_mul": 0.8, "rough_add": 0.12, "nscale": 0.14, "macro_k": 0.5, "gi": Color(0.20, 0.10, 0.07)},      # (pans that hang by the fire all day)
 	"sugar": {"cs": "cd_sugar", "lib": "stone.alabaster", "gi": Color(0.55, 0.40, 0.24)},
@@ -865,6 +871,13 @@ func pic(key: String, w: float, h: float, more := {}) -> String:
 	return nm
 
 
+## a stuff like another but for a few things, under a name of its own
+func like(nm: String, key: String, more: Dictionary) -> String:
+	if not added.has(nm):
+		added[nm] = spec(key).duplicate().merged(more, true)
+	return nm
+
+
 func load_all(keys: Array) -> void:
 	var all := keys.duplicate()
 	for key: String in keys:
@@ -895,7 +908,7 @@ func art(nm: String) -> Texture2D:
 					t = ImageTexture.create_from_image(im)
 				else:      # (a mask: three numbers, not a colour; a figure in brick: a glaze and whether it is there)
 					var im := Image.load_from_file(p)
-					im.convert(Image.FORMAT_RGBA8 if nm.begins_with("br_") or nm.begins_with("la_") else Image.FORMAT_RGB8)
+					im.convert(Image.FORMAT_RGBA8 if nm.left(3) in ["br_", "la_", "tr_"] else Image.FORMAT_RGB8)
 					im.generate_mipmaps()
 					t = ImageTexture.create_from_image(im)
 				break
@@ -985,7 +998,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins":
+		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)
@@ -1015,7 +1028,7 @@ func mat(key: String) -> Material:
 			var a := avg(lib)
 			m.set_shader_parameter("mean_c", Vector3(a.r, a.g, a.b))
 			m.set_shader_parameter("mean_l", (a.r + a.g + a.b) / 3.0)
-		"cd_flask", "cd_phial":
+		"cd_flask", "cd_phial", "cd_starcross":
 			pass
 		"cd_mosque":
 			m.set_shader_parameter("alb", pic_)
@@ -1040,6 +1053,8 @@ func mat(key: String) -> Material:
 		m.set_shader_parameter("dues", _dues())
 	if s["cs"] == "cd_ganch":
 		m.set_shader_parameter("pat", pic_)
+	if s["cs"] == "cd_fresco":
+		m.set_shader_parameter("pic", pic_)
 	for k: String in ["wash", "pay", "hours"]:      # (rows of colours)
 		if s.has(k):
 			var row := PackedVector3Array()

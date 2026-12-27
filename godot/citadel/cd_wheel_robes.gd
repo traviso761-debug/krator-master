@@ -128,15 +128,19 @@ static func _presses(z: Node3D, k: Cd, x0: float, x1: float, bays: Array) -> voi
 		var a := x0 + w * i + 0.055
 		var b := x0 + w * (i + 1) - 0.055
 		var m := (a + b) * 0.5
-		# the head of the bay: a board with an arch cut in it, a gilt line round the arch
-		var arch := Cd.moved(Cd.outline("persian", b - a, 0.62, 12), v2(m, HIGH - 0.44))
-		for p: PackedVector2Array in Rooms.cut(Cd.rect2(a, HIGH - 0.44, b, HIGH + 0.24), [arch]):
-			k.plate("lq.ox", p, DEEP - 0.03, {"back": DEEP - 0.055})
+		# the head of the bay: a board with a low pointed arch cut in it, a gilt line along the arch
+		var top := HIGH + 0.245
+		var last := Vector3.ZERO
 		var open := PackedVector3Array()
-		for q in arch:
-			if q.y > HIGH - 0.43:
-				open.append(Vector3(q.x, q.y, DEEP - 0.026))
-		k.tube("gilt", open, 0.010, 7, true)
+		for g in 25:
+			var t := g / 12.0 - 1.0
+			var q := Vector3(m + (b - a) * 0.5 * t, HIGH - 0.30 + 0.36 * pow(maxf(0.0, 1.0 - pow(absf(t), 2.6)), 0.60) + 0.075 * pow(1.0 - absf(t), 1.6), DEEP - 0.030)
+			open.append(q + Vector3(0, 0, 0.004))
+			if g > 0:
+				k.quad("lq.ox", last, q, Vector3(q.x, top, q.z), Vector3(last.x, top, q.z), Vector3(0, 0, 1))
+				k.quad("lq.ox", last, q, q - Vector3(0, 0, 0.030), last - Vector3(0, 0, 0.030), Vector3(q.y - last.y, last.x - q.x, 0).normalized())
+			last = q
+		k.tube("gilt", open, 0.009, 7, true)
 		if str(bays[i]) == "m":
 			for s: float in [-1.0, 1.0]:      # two leaves; one stands a finger open
 				var g := 0.0 if s < 0.0 else 0.10 + 0.10 * rng.randf()
@@ -191,11 +195,11 @@ static func robe(k: Cd, v: int) -> String:
 	for u: float in [0.0, 1.0]:
 		var row := PackedVector3Array()
 		for g in 22:
-			var q0: Vector3 = (rings[9] as PackedVector3Array)[g].lerp((rings[10] as PackedVector3Array)[g], 0.45 + 0.56 * u)
+			var q0: Vector3 = (rings[9] as PackedVector3Array)[g].lerp((rings[10] as PackedVector3Array)[g], 0.62 + 0.39 * u)
 			row.append(Vector3(q0.x * 1.05, q0.y, q0.z * 1.012))
 		row.append(row[0])
 		band.append(row)
-	p.sheet("br.gold", band, true, 1.0)
+	p.sheet("br.horn", band, true, 1.0)
 	# the sleeve: from the shoulder, forward and down, wide at the hand; a cuff
 	var line := [Vector3(0, -0.165, 0.205), Vector3(0.004, -0.34, 0.262), Vector3(-0.003, -0.58, 0.272), Vector3(0.004, -0.80, 0.266), Vector3(0.0, -0.97, 0.262)]
 	var wide := [0.030, 0.044, 0.048, 0.055, 0.064]
@@ -210,15 +214,15 @@ static func robe(k: Cd, v: int) -> String:
 		tube.append(row)
 	p.sheet(key, tube, true, 1.0)
 	var cuff: Array = []
-	for u: float in [-0.80, -0.972]:
+	for u: float in [-0.862, -0.972]:
 		var row := PackedVector3Array()
 		for g in 14:
 			var a := TAU * g / 14.0
-			var wd := lerpf(0.060, 0.069, (-0.80 - u) / 0.172)
+			var wd := lerpf(0.0625, 0.069, (-0.862 - u) / 0.11)
 			row.append(Vector3(cos(a) * wd * 0.75, u, 0.264 + sin(a) * wd))
 		row.append(row[0])
 		cuff.append(row)
-	p.sheet("br.gold", cuff, true, 1.0)
+	p.sheet("br.horn", cuff, true, 1.0)
 	p.push(Transform3D(Basis.IDENTITY.scaled(Vector3(0.75, 1.0, 1.0)), Vector3(0, -0.965, 0.264)))
 	p.flat("vt.#2a0a0c", Cd.ring(14, 0.062), 0.0, false)
 	p.pop()

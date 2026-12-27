@@ -1,9 +1,11 @@
 extends RefCounted
-## THE HALL OF THE DECREE (second draft, 2026-12-25): *a stately pleasure-dome decree.* A white hall strung like a loom. Everything in it is a line: in
+## THE HALL OF THE DECREE (third draft, 2026-12-27): *a stately pleasure-dome decree.* A hall strung like a loom, and one whole day long. Everything in it is a line: in
 ## the black floor seventy-two white strings run from the throne to the door and part round the place where somebody stands; in the aisles, behind
-## white arches, hangs a red thread for every petition that was heard; over it all a net, and behind the net one day is painted, from its dawn over the door to its night
+## the arches, hangs a red thread for every petition that was heard; over it all a net, and behind the net one day is painted, from its dawn over the door to its night
 ## over the throne; and from the stone to the crown of the vault and down to
-## the Sultan's hand goes the one thread that is in use. THE ONLY RED IN THE HALL IS THREAD. Behind the throne, gold on black.
+## the Sultan's hand goes the one thread that is in use. The walls go with the day (HOUR): every bay has one colour for all that is in it, tile, carved plaster and painted lime,
+## from the violet before sunrise to the violet after dusk; and the gold on them begins where the petitioner stands and is thickest by the throne (GILD). THE ONLY RED IN THE HALL IS
+## THREAD: the walls have every colour but that.
 ## In the zone's axes: x east, z south, the floor at 0; the door at z -22, the throne at +18. The nave is 20 m wide, its piers 2.5 m deep, the aisles
 ## 3.5 m, galleries over them at 9 m.
 const Plan := preload("res://citadel/cd_plan.gd")
@@ -16,6 +18,7 @@ const Regalia := preload("res://citadel/cd_regalia.gd")
 const Water := preload("res://citadel/cd_water.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Gate := preload("res://citadel/cd_z_gate.gd")
+const House := preload("res://citadel/cd_decree_house.gd")
 
 const B := 8.8                 # a bay
 const Z0 := -22.0
@@ -32,7 +35,13 @@ const DAIS := 0.9
 const DZ := 13.2               # the dais' edge
 const AP := 18.8               # the apse's front
 const WARM := Color(1.0, 0.77, 0.49)
-const G := "goldm"             # behind the throne, and nowhere else in the hall
+const G := "goldm"             # behind the throne; on the walls it only begins at the stone
+## the hours of the five bays, from the door to the throne: before sunrise, morning, noon, afternoon, night. No red
+const HOUR := ["#664a6e", "#a8946a", "#3a6a62", "#3a598c", "#2c2a5c"]
+const SHADE := ["#46304f", "#5e5338", "#234f49", "#223d6c", "#1d1c40"]      # the same in the shade: behind the trees
+const EDGE := ["bo.turq", "bo.blue", "bo.plum", "bo.turq", "bo.blue"]      # the tiles that run round each arch
+const GILD := [0.0, 0.0, 0.30, 0.75, 1.0]                                  # how much of the upper walls' straps is gold
+const REV := 2.36              # an arch's reveal, from its inner edge to the aisle
 const NIGHT := "ta.#0c4a5a"    # what is behind the ladies' screens
 const PALE := {"lacquer": "wal", "gold": "brass", "cr": "bk", "tq": "bk", "gr": "bk", "bl": "bk", "sf": "bk", "cloth": "mu.cm", "wood": "wal", "stone": "blk", "tile": "blk", "ceramic": "cu.#2e2a26"}
 
@@ -61,6 +70,7 @@ static func build(z: Node3D) -> void:
 	_apse(z, k)
 	_dais(z, k)
 	_furniture(z, k)
+	_house(z, k)
 	_back(z, k)
 	_light(z, k)
 	_things(z)
@@ -121,7 +131,7 @@ static func _floor(z: Node3D, k: Cd) -> void:
 	for q: PackedVector2Array in polys:
 		if absf(Cd.area2(q)) > 0.02:
 			k.flat("strings", q, 0.0)
-	for i in 2:      # the channel's sides in white marble, a hair of brass along their edges
+	for i in 2:      # the channel's sides, and a finger's breadth of its edges, in the white marble the strings are of (brass, here, caught every light in the hall)
 		var s := -1.0 + 2.0 * i
 		for e in 2:
 			var runs: Array = [[]]
@@ -141,8 +151,8 @@ static func _floor(z: Node3D, k: Cd) -> void:
 				for j in a.size() - 1:
 					var u := Vector3(0, 0.0018, 0)
 					var d := (a[j + 1] - a[j]).normalized()
-					var n := Vector3(d.z, 0, -d.x) * s * (0.012 if e == 1 else -0.012)
-					k.quad("bron", a[j] + u, a[j + 1] + u, a[j + 1] + n + u, a[j] + n + u, Vector3.UP)
+					var n := Vector3(d.z, 0, -d.x) * s * (0.018 if e == 1 else -0.018)
+					k.quad("cal", a[j] + u, a[j + 1] + u, a[j + 1] + n + u, a[j] + n + u, Vector3.UP)
 		k.flat("wa.strand", arms[i], Water.y("rill") - 4.5, true)
 	k.sol_floor(hall, 0.0)
 	# the stone: a round of onyx, worn by those who stood on it. It is the one thing in the round
@@ -151,32 +161,49 @@ static func _floor(z: Node3D, k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ the nave's two walls
-static func _bands() -> Array:
-	return [[0.0, 1.12, "noir"], [1.12, 4.2, "cal"], [4.2, 8.46, "cv.wh"], [8.46, 9.22, "net"], [9.22, 13.95, "gn.hours"], [13.95, FACE, "net"]]
+## the carved plaster over the script: its straps go from lime to gold as one comes nearer the throne
+static func _upper(z: Node3D, j: int) -> String:
+	return z.mats.call("like", "hall.up%d" % j, "gg." + str(HOUR[j]), {"gild": GILD[j]})
+
+
+static func _bands(z: Node3D, j: int) -> Array:
+	return [[0.0, 1.12, "noir"], [1.12, 4.2, "sx." + str(HOUR[j])], [4.2, 8.46, "gn." + str(HOUR[j])], [8.46, 9.22, "net"], [9.22, 13.95, _upper(z, j)], [13.95, FACE, "net"]]
+
+
+## where the arch of bay j stands, and half of how wide it is (the last is the dais' own way in from the aisle)
+static func arch_at(j: int) -> float:
+	return Z0 + B * (j + 0.5) if j < 4 else 16.1
 
 
 static func _nave(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:
 		var a := v2(s * NAVE, Z0)
 		var b := v2(s * NAVE, -Z0)
-		var ops: Array = []
 		var flip := -1.0 if s < 0.0 else 1.0      # (the wall's frame runs left to right as one faces it)
-		var at := func(zz: float) -> float: return 22.0 + flip * zz
-		var line: Array = [[0.030, -0.03, "net"], [0.36, 0.12, "gn.hours"], [0.030, 0.05, "net"]]
 		for j in 5:
-			var zz := Z0 + B * (j + 0.5)
-			if j < 4:
-				ops.append({"s": at.call(zz), "w": 6.2, "h": 7.85, "head": "persian", "n": 12, "deep": 2.5, "rev": "net", "sill": "", "orders": line.duplicate(true)})
-				ops.append({"s": at.call(zz), "y": 10.0, "w": 5.2, "h": 3.95, "head": "persian", "n": 10, "deep": 2.5, "rev": "net", "shut": true, "orders": [[0.20, -0.05, "net"], [0.03, 0.05, "net"]]})
-			else:      # (the dais' own way in from the aisle, and a box over it)
-				ops.append({"s": at.call(16.1), "w": 3.3, "h": 6.2, "head": "persian", "n": 10, "deep": 2.5, "rev": "net", "sill": "", "orders": line.duplicate(true)})
-				ops.append({"s": at.call(16.1), "y": 10.0, "w": 3.3, "h": 3.7, "head": "persian", "n": 10, "deep": 2.5, "rev": "net", "shut": true, "orders": [[0.20, -0.05, "net"], [0.03, 0.05, "net"]]})
-		k.wall2(a, b, Vector2.ZERO, 0.0, FACE, ops, _bands(), {"t": 2.5})
-		for j in 5:
-			var zz := Z0 + B * (j + 0.5) if j < 4 else 16.1
-			_jambs(k, s, zz, 3.1 if j < 4 else 1.65)
+			var zz := arch_at(j)
+			var mid := Z0 + B * (j + 0.5)
+			var za := Z0 + B * j
+			var paint := "fs." + str(HOUR[j])
+			var at := B * 0.5 + flip * (zz - mid)
+			var line: Array = [[0.030, -0.03, "net"], [0.36, 0.12, "net"], [0.030, 0.05, "net"]]
+			var lo := {"s": at, "w": 6.2, "h": 7.85, "head": "persian", "n": 12, "deep": 2.5, "rev": paint, "sill": "", "orders": line}
+			var hi := {"s": at, "y": 10.0, "w": 5.2, "h": 3.95, "head": "persian", "n": 10, "deep": 2.5, "rev": paint, "shut": true, "orders": [[0.20, -0.05, "net"], [0.03, 0.05, "net"]]}
+			if j == 4:      # (and a box over it)
+				lo.merge({"w": 3.3, "h": 6.2, "n": 10}, true)
+				hi.merge({"w": 3.3, "h": 3.7}, true)
+			k.wall2(v2(s * NAVE, za), v2(s * NAVE, za + B), Vector2.ZERO, 0.0, FACE, [lo, hi], _bands(z, j), {"t": 2.5})
+			k.on_wall(v2(s * NAVE, za), v2(s * NAVE, za + B), Vector2.ZERO)
+			_border(k, lo, str(EDGE[j]), 0.05, 0.37, -0.087, 1.12)
+			for e: float in [-1.0, 1.0]:      # the black foot goes through under it, and a strip of white closes the tiles above and below
+				var x := at + e * float(lo["w"]) * 0.5
+				k.bx("noir", minf(x, x + e * 0.42), 0.0, -0.10, maxf(x, x + e * 0.42), 1.12, 0.036, 0.0, "nb")
+				for y: float in [1.12, 4.17]:
+					k.bx("net", 0.0 if e < 0.0 else x + 0.42, y, -0.01, x - 0.42 if e < 0.0 else B, y + 0.055, 0.022, 0.006, "new")
+			k.pop()
+			_jambs(k, s, zz, float(lo["w"]) * 0.5, j)
 			# the ladies' screens before the gallery: pierced marble to the height of one who sits, a rail on it worn bright by hands
-			var gw := 2.6 if j < 4 else 1.65
+			var gw := float(hi["w"]) * 0.5
 			var x := s * (NAVE + 0.42)
 			for f: float in [-1.0, 1.0]:
 				k.quad("ja.wh", Vector3(x + f * 0.02, 10.0, zz - gw), Vector3(x + f * 0.02, 10.0, zz + gw), Vector3(x + f * 0.02, 11.30, zz + gw), Vector3(x + f * 0.02, 11.30, zz - gw), Vector3(f, 0, 0))
@@ -185,35 +212,81 @@ static func _nave(z: Node3D, k: Cd) -> void:
 			for q in 5:
 				var zq := zz - gw + 2.0 * gw * (q + (0.02 if q == 0 else (-0.02 if q == 4 else 0.0))) / 4.0
 				k.bx("net", x - 0.055, 10.0, zq - 0.05, x + 0.055, 11.30, zq + 0.05, 0.0, "tb")
-		# the arches as the aisle and the gallery see them
-		var back: Array = []
-		for op: Dictionary in ops:
-			var q := op.duplicate()
-			q["s"] = 44.0 - float(op["s"])
-			q["orders"] = []
-			q["deep"] = 0.0
-			back.append(q)
-		var lo: Array = back.filter(func(q: Dictionary) -> bool: return not q.has("y"))
-		var hi: Array = back.filter(func(q: Dictionary) -> bool: return q.has("y"))
-		k.wall2(v2(s * AISLE, Z0), v2(s * AISLE, -Z0), v2(s * 14.0, 0), 0.0, 8.5, lo, [[0.0, 1.12, "noir"], [1.12, 8.5, "net"]], {"solid": false})
-		k.wall2(v2(s * AISLE, Z0), v2(s * AISLE, -Z0), v2(s * 14.0, 0), GAL, GAL + 5.0, hi.map(func(q: Dictionary) -> Dictionary: return q.merged({"y": 1.0}, true)), [[GAL, GAL + 5.0, NIGHT]], {"solid": false})
-		# giant columns between the bays, and the Song from one to the next
+			# the arches as the aisle and the gallery see them; and in the aisle, too, the tiles of that hour
+			var back: Array = []
+			for op: Dictionary in [lo, hi]:
+				back.append(op.merged({"s": B - at, "orders": [], "deep": 0.0}, true))
+			var tiles: Array = [[0.0, 1.12, "noir"], [1.12, 2.62, "sx." + str(HOUR[j])], [2.62, 2.66, "net", 0.012], [2.66, 8.5, "net"]]
+			k.wall2(v2(s * AISLE, za), v2(s * AISLE, za + B), v2(s * 14.0, mid), 0.0, 8.5, [back[0]], tiles, {"solid": false})
+			k.wall2(v2(s * AISLE, za), v2(s * AISLE, za + B), v2(s * 14.0, mid), GAL, GAL + 5.0, [(back[1] as Dictionary).merged({"y": 1.0}, true)], [[GAL, GAL + 5.0, NIGHT]], {"solid": false})
+			# the cornice: in every bay its cells have the hour's colour
+			k.honey(["lw." + str(HOUR[j]), "net"], G if j > 2 else "net", PackedVector2Array([v2(s * NAVE, za), v2(s * NAVE, za + B)]), FACE, 2, 0.44, (SPRING - FACE) * 0.5, 0.175, {"closed": false, "at": v2(0.0, mid)})
+		# giant columns between the bays, on each a block that comes forward out of the cornice for the ribs to stand on; and the Song from one to the next
 		for j in range(1, 5):
-			k.put(k.column("flute", FACE, 0.33, {"key": "cal", "base": "noir", "gold": "net", "cap": 0.60, "bell": "net", "name": "nave"}), Transform3D(Basis.IDENTITY, Vector3(s * (NAVE - 0.10), 0.0, Z0 + B * j)))
+			var gold := G if j > 2 else "net"
+			k.put(k.column("flute", FACE - 0.10, 0.33, {"key": "cal", "base": "noir", "gold": gold, "cap": 0.56, "bell": "leafg.v" if j > 2 else "net", "name": "nave%d" % int(j > 2)}), Transform3D(Basis.IDENTITY, Vector3(s * (NAVE - 0.10), 0.0, Z0 + B * j)))
+			k.put(_impost(k, gold), Transform3D(Basis.IDENTITY, Vector3(s * (NAVE - 0.02), FACE - 0.10, Z0 + B * j)))
 		var lines: Array = ["xanadu", "decree", "xanadu", "decree", "xanadu"] if s < 0.0 else ["circle", "thread", "circle", "thread", "circle"]
 		k.on_wall(a, b, Vector2.ZERO)
 		for j in 5:
 			k.frieze("ink.k", [lines[j]], B * j + 0.42, B - 0.84, 8.56, 0.52, 0.03, {"gold": "bron"})
 		k.pop()
-		k.honey(["net", "net"], "net", PackedVector2Array([a, b]), FACE, 2, 0.44, (SPRING - FACE) * 0.5, 0.175, {"closed": false, "at": Vector2.ZERO})
 		k.sweep("net", PackedVector2Array([a, b]) if s > 0.0 else PackedVector2Array([b, a]), PackedVector2Array([v2(0.0, -0.035), v2(0.022, -0.028), v2(0.022, -0.008), v2(0.0, 0.0)]), FACE, {"at": Vector2.ZERO})
 
 
-## the two sides of an arch: the black foot goes through
-static func _jambs(k: Cd, s: float, zz: float, hw: float) -> void:
+## what the ribs come down on: eight-sided, in three steps, each a little wider than the one under it, a hair of gold between them (its foot at 0: the capital's head)
+static func _impost(k: Cd, gold: String) -> String:
+	var nm := "impost_" + gold
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	var y := 0.0
+	for q: Array in [[0.40, 0.46, 0.22], [0.50, 0.58, 0.24], [0.62, 0.68, 0.30]]:
+		p.taper("net", Cd.ring(8, q[0], Vector2.ZERO, PI / 8), y, Cd.ring(8, q[1], Vector2.ZERO, PI / 8), y + float(q[2]), {"bot": true})
+		p.prism(gold, Cd.ring(8, float(q[1]) + 0.012, Vector2.ZERO, PI / 8), y + float(q[2]) - 0.045, y + float(q[2]) - 0.015, {"bot": true, "top": true})
+		y += float(q[2])
+	return nm
+
+
+## glazed tiles run round an arch (in its wall's frame), from g0 to g1 outside its line, z before the wall, beginning over `foot`: a row of the scroll and a row of squares, as a frame has
+static func _border(k: Cd, op: Dictionary, key: String, g0: float, g1: float, z: float, foot: float) -> void:
+	var base := Cd.line_of(op)
+	var a := Cd.grow(base, g1, false)
+	var b := Cd.grow(base, g0, false)
+	var gone := 0.0
+	for j in a.size() - 1:
+		var pa: Vector2 = a[j]
+		var qa: Vector2 = a[j + 1]
+		var pb: Vector2 = b[j]
+		var qb: Vector2 = b[j + 1]
+		if j == 0:
+			pa.y = foot
+			pb.y = foot
+		if j == a.size() - 2:
+			qa.y = foot
+			qb.y = foot
+		var n := maxi(1, roundi(pa.distance_to(qa) / 1.6))      # (long straight stretches in several pieces: a picture bends along the diagonal of what it is laid on)
+		for i in n:
+			var A0 := pa.lerp(qa, float(i) / n)
+			var A1 := pa.lerp(qa, float(i + 1) / n)
+			var B0 := pb.lerp(qb, float(i) / n)
+			var B1 := pb.lerp(qb, float(i + 1) / n)
+			var l := ((A0 + B0) * 0.5).distance_to((A1 + B1) * 0.5)
+			k.piece_of(key, Vector3(B0.x, B0.y, z), Vector3(B1.x, B1.y, z), Vector3(A1.x, A1.y, z), Vector3(A0.x, A0.y, z), Rect2(gone, 0.0, l, 0.32))
+			gone += l
+
+
+## the two sides of an arch: the black foot goes through, and over it, on the lime of that hour, a cypress with an almond tree wound round it (tools/make_trees.py), two that are not alike
+static func _jambs(k: Cd, s: float, zz: float, hw: float, j: int) -> void:
 	for e: float in [-1.0, 1.0]:
 		var L := k.on_wall(v2(s * (NAVE + 0.13), zz + e * hw), v2(s * AISLE, zz + e * hw), v2(s * 11.3, zz))
 		k.bx("noir", 0.0, 0.0, -0.01, L, 1.12, 0.022, 0.0, "nb")
+		var w := 2.04
+		var h := w * 1688.0 / 1024.0
+		var x := (L - w) * 0.5
+		var half := 0.5 if (j + int(e > 0.0) + int(s > 0.0)) % 2 == 1 else 0.0
+		var y := 1.24 if j == 4 else 1.33
+		k.piece_of("ft." + str(SHADE[j]), Vector3(x, y, 0.005), Vector3(x + w, y, 0.005), Vector3(x + w, y + h, 0.005), Vector3(x, y + h, 0.005), Rect2(half, 0.0, 0.5, 1.0))
 		k.pop()
 
 
@@ -239,7 +312,7 @@ static func _aisles(z: Node3D, k: Cd) -> void:
 			for e: float in [-1.0, 1.0]:
 				var zz := z1 + e * 0.45
 				var cr := {"s": 1.75, "w": 2.5, "h": 6.9, "head": "persian", "n": 10, "deep": 0.9 if e < 0.0 else 0.0, "rev": "net", "sill": "", "orders": []}
-				k.wall2(v2(s * AISLE, zz), v2(s * WALL, zz), v2(s * 14.0, zz + e), 0.0, 8.5, [cr], [[0.0, 1.12, "noir"], [1.12, 8.5, "net"]], {"solid": e < 0.0, "t": 0.9})
+				k.wall2(v2(s * AISLE, zz), v2(s * WALL, zz), v2(s * 14.0, zz + e), 0.0, 8.5, [cr], [[0.0, 1.12, "noir"], [1.12, 2.62, "sx." + str(HOUR[j if e < 0.0 else j + 1])], [2.62, 2.66, "net", 0.012], [2.66, 8.5, "net"]], {"solid": e < 0.0, "t": 0.9})
 	# (what keeps the sun out behind the threads)
 	for s: float in [-1.0, 1.0]:
 		(z.sh as Cd).quad("shade", Vector3(s * 17.2, -0.3, -22.6), Vector3(s * 17.2, -0.3, 13.2), Vector3(s * 17.2, 8.9, 13.2), Vector3(s * 17.2, 8.9, -22.6), Vector3(s, 0, 0))
@@ -340,9 +413,12 @@ static func _threads(z: Node3D, k: Cd) -> void:
 		for q in n:
 			k.lathe_at("g.flame", v2(s * 12.63, mid - hl + (q + 0.5) * hl * 2.0 / n), PackedVector2Array([v2(0.0, 8.112), v2(0.011, 8.128), v2(0.010, 8.150), v2(0.0, 8.185)]), 8)
 		z.area(Vector3(s * 12.90, 8.03, mid), Vector3(s * 2.64, -4.3, 0.0).normalized(), hl * 2.0, 0.22, WARM, 6.4, 13.0, {"role": "eve", "by": 0.60, "spec": 0.35, "fog": 0.0})
-	for j in range(1, REIGNS.size()):      # a rod of bronze between one reign and the next
-		var c := metre(float(REIGNS[j][0]) + (0.0 if j < 17 else 0.012))
+	for j in REIGNS.size():      # a rod of bronze between one reign and the next, and on it a tag of horn with as many nails in it as there have been reigns
+		var c := metre(float(REIGNS[j][0]) + (0.03 if j == 0 else (0.0 if j < 17 else 0.012)))
 		k.tube("bron", PackedVector3Array([Vector3(float(c[0]) * 15.505, KERB + 0.01, c[1]), Vector3(float(c[0]) * 15.505, BEAM + 0.02, c[1])]), 0.0075 if j < 17 else 0.004, 8)
+		if j < 17:
+			var h := metre(float(REIGNS[j][0]) + (0.09 if j == 0 else 0.06))
+			k.put(House.tag(k, j + 1), Transform3D(Basis(Vector3.UP, -float(h[0]) * PI * 0.5) * Basis(Vector3.BACK, 0.05 * sin(j * 2.9)), Vector3(float(h[0]) * 15.468, 1.86, h[1])))
 	# lamps on the floor against the piers, for the lower half
 	for s: float in [-1.0, 1.0]:
 		for j in 5:
@@ -351,7 +427,7 @@ static func _threads(z: Node3D, k: Cd) -> void:
 				if zz < Z0 or zz > 13.2 or (s > 0.0 and j == 0):
 					continue
 				k.put(_stand(k), Transform3D(Basis(Vector3.UP, zz * 3.1), Vector3(s * 12.86, 0.0, zz)))
-				z.omni(Vector3(s * 12.95, 1.16, zz), WARM, 1.0, 5.6, {"role": "eve", "by": 0.5, "spec": 0.4, "nogi": e > 0.0, "fog": 0.2})
+				z.omni(Vector3(s * 12.95, 1.16, zz), WARM, 1.3, 5.6, {"role": "eve", "by": 0.5, "spec": 0.4, "nogi": e > 0.0, "fog": 0.2})
 				k.sol_cyl(Vector3(s * 12.86, 0, zz), 0.13, 1.1)
 	# where they are stringing now: a ladder, a basket, a stool, and the end of the one that is going up
 	var now := metre(56.4)
@@ -506,7 +582,7 @@ static func _ends(z: Node3D, k: Cd) -> void:
 	# the north wall: the great door, and over it the wheel
 	var a := v2(-NAVE, Z0)
 	var b := v2(NAVE, Z0)
-	var door := {"s": 10.0, "w": 4.4, "h": 8.0, "head": "persian", "n": 14, "deep": 1.32, "rev": "gn.hours", "sill": "blk", "orders": [[0.62, 0.12, "noir"], [0.26, 0.10, "zel.k"], [0.020, 0.04, "bron"]]}
+	var door := {"s": 10.0, "w": 4.4, "h": 8.0, "head": "persian", "n": 14, "deep": 1.32, "rev": "fs." + str(HOUR[0]), "sill": "blk", "orders": [[0.62, 0.12, "noir"], [0.26, 0.10, "zel.k"], [0.020, 0.04, "bron"]]}
 	var W := Plan.WHEEL_WIN
 	var wheel := {"s": 10.0, "y": W.x - W.y, "w": W.y * 2.0, "h": W.y * 2.0, "head": "circle", "n": 24, "deep": 1.15, "rev": "net", "shut": true, "fill": z.mats.call("pic", "gl.wheel", 10.0, 10.0), "fill_d": 0.72, "pic": true,
 		"orders": [[0.50, 0.12, "noir"], [0.020, 0.06, "bron"]]}
@@ -514,9 +590,10 @@ static func _ends(z: Node3D, k: Cd) -> void:
 	k.on_wall(a, b, Vector2.ZERO)
 	k.opening(door)
 	k.opening(wheel)
-	for q: Array in [[0.0, 1.12, "noir", 0.0], [1.12, 4.2, "cal", 0.0], [4.2, 8.46, "cv.wh", 0.0], [8.46, SPRING, "net", 0.0]]:
-		k.skin(q[2], 0.0, 20.0, q[0], q[1], holes, q[3])
-	_lunette(k, "net", [holes[1]])
+	for q: Array in _bands(z, 0):
+		k.skin(q[2], 0.0, 20.0, q[0], q[1], holes, 0.0)
+	k.skin(_upper(z, 0), 0.0, 20.0, FACE, SPRING, holes, 0.0)
+	_lunette(k, _upper(z, 0), [holes[1]])
 	var tp := Geometry2D.intersect_polygons(Cd.line_of(door), Cd.rect2(0.0, 5.92, 20.0, 9.0))
 	for q: PackedVector2Array in tp:
 		k.plate("ja.k", q, -0.95)
@@ -556,11 +633,12 @@ static func _ends(z: Node3D, k: Cd) -> void:
 	sh.push(f0)
 	sh.skin("shade", -7.0, 27.0, -0.3, 26.5, [Cd.line_of(door)], -1.25, {"back": true})
 	sh.pop()
-	# the south wall over the apse: the wheel again, in bronze, with no light behind it
+	# the south wall over the apse: the wheel again, in gold, with no light behind it
 	k.on_wall(v2(-NAVE, -Z0), v2(NAVE, -Z0), Vector2.ZERO)
-	k.skin("net", 0.0, 20.0, 13.9, SPRING, [])
-	_lunette(k, "net", [])
-	k.put(k.wheel_part("bron", 16, 0.022), Transform3D(Basis.from_scale(Vector3(3.3, 3.3, 3.0)), Vector3(10.0, 18.7, 0.06)))
+	k.skin(_upper(z, 4), 0.0, 20.0, 13.9, SPRING, [])
+	_lunette(k, _upper(z, 4), [])
+	k.lathe_z("noir", Vector3(10.0, 18.7, 0.010), 3.62, 0.03, 64)      # (on a disc of the floor's black)
+	k.put(k.wheel_part(G, 16, 0.022), Transform3D(Basis.from_scale(Vector3(3.3, 3.3, 3.0)), Vector3(10.0, 18.7, 0.06)))
 	k.pop()
 	sh.push(Cd.wall_frame(v2(-NAVE, -Z0), v2(NAVE, -Z0), Vector2.ZERO))
 	sh.skin("shade", -7.0, 27.0, -0.3, 26.5, [], -1.4, {"back": true})
@@ -568,7 +646,7 @@ static func _ends(z: Node3D, k: Cd) -> void:
 	# the aisles' ends
 	for s: float in [-1.0, 1.0]:
 		for e: float in [-1.0, 1.0]:
-			k.wall2(v2(s * AISLE, e * 22.0), v2(s * WALL, e * 22.0), v2(s * 14.0, 0), 0.0, 8.5, [], [[0.0, 1.12, "noir"], [1.12, 8.5, "net"]])
+			k.wall2(v2(s * AISLE, e * 22.0), v2(s * WALL, e * 22.0), v2(s * 14.0, 0), 0.0, 8.5, [], [[0.0, 1.12, "noir"], [1.12, 2.62, "sx." + str(HOUR[0 if e < 0.0 else 4])], [2.62, 2.66, "net", 0.012], [2.66, 8.5, "net"]])
 	# two benches for those who open it
 	for s: float in [-1.0, 1.0]:
 		z.prop("xanadu_common_bench", Vector3(s * 6.6, 0.0, Z0 + 0.42), 0.0, 1.0, PALE)
@@ -713,10 +791,9 @@ static func _apse(z: Node3D, k: Cd) -> void:
 		var q := v2(s * NAVE, AP)
 		var ops: Array = []
 		for y: float in [DAIS + 0.9, DAIS + 5.4, DAIS + 9.4]:
-			ops.append({"s": 1.95, "y": y, "w": 1.7, "h": 3.4 if y < 9.0 else 2.6, "head": "persian", "n": 8, "deep": 0.3, "rev": "net", "shut": true, "orders": [[0.16, 0.04, "net"]],
-				"niche": {"back": "ta.#12181a.m", "hood": ["net", "net"], "edge": "net", "deep": 0.16, "tiers": 4, "cells": 7, "floor": "noir"}})
-		k.wall2(p, q, Vector2.ZERO, 0.0, top, ops, [[DAIS, DAIS + 0.7, "noir"], [DAIS + 0.7, top, "net"]], {"t": 3.0})
-		k.put(Parts.jar(k, 0.95, "cal", "cal"), Transform3D(Basis.IDENTITY, Vector3(s * 8.05, DAIS + 0.9, AP + 0.72)))
+			ops.append({"s": 1.95, "y": y, "w": 1.7, "h": 3.4 if y < 9.0 else 2.6, "head": "persian", "n": 8, "deep": 0.3, "rev": "net", "shut": true, "orders": [[0.03, -0.03, "net"], [0.16, 0.07, "noir"], [0.02, 0.02, G]],
+				"niche": {"back": "leafg.v", "hood": ["leafg.v", "gz.#0d2c30"], "edge": G, "deep": 0.16, "tiers": 4, "cells": 7, "floor": "noir"}})
+		k.wall2(p, q, Vector2.ZERO, 0.0, top, ops, [[DAIS, DAIS + 0.7, "noir"], [DAIS + 0.7, top, "gn." + str(HOUR[4])]], {"t": 3.0})
 	k.crest("net", PackedVector2Array([v2(-NAVE, AP - 0.12), v2(NAVE, AP - 0.12)]), top, 0.42, 0.44, {"kind": "leaf", "t": 0.03})
 	k.flat("net", Cd.rect2(-NAVE, AP - 0.25, NAVE, -Z0), top)
 	# the hollow: the train, and old gold over it
@@ -822,7 +899,7 @@ static func _dais(z: Node3D, k: Cd) -> void:
 		k.quad("cal", Vector3(-x, y - rise, zz), Vector3(x, y - rise, zz), Vector3(x, y, zz), Vector3(-x, y, zz), Vector3.FORWARD)
 		if j < n - 1:
 			k.quad("cal", Vector3(-x, y, zz), Vector3(x, y, zz), Vector3(x, y, zz + 0.36), Vector3(-x, y, zz + 0.36), Vector3.UP)
-		k.bx(G, -x, y - 0.012, zz - 0.006, x, y + 0.002, zz + 0.008, 0.0, "ews")
+		k.bx(G, -x, y - 0.006, zz - 0.004, x, y + 0.0015, zz + 0.004, 0.0, "ews")
 	k.sol_hull(PackedVector3Array([Vector3(-4.4, 0, DZ - 0.36 * n + 0.10), Vector3(4.4, 0, DZ - 0.36 * n + 0.10), Vector3(-4.4, DAIS, DZ + 0.1), Vector3(4.4, DAIS, DZ + 0.1), Vector3(-4.4, 0, DZ + 0.1), Vector3(4.4, 0, DZ + 0.1)]))
 	for s: float in [-1.0, 1.0]:
 		var x0 := s * 4.4
@@ -830,11 +907,11 @@ static func _dais(z: Node3D, k: Cd) -> void:
 		k.sb("noir", minf(x0, x1), 0.0, DZ - 1.95, maxf(x0, x1), 0.62, DZ + 0.02, 0.012, "bs")
 		k.put(_tree(k, 2.3), Transform3D(Basis(Vector3.UP, 0.3), Vector3(s * 5.45, 0.62, DZ - 1.0)))
 		k.sol_cyl(Vector3(s * 5.45, 0.62, DZ - 1.0), 0.30, 2.2)
-		z.omni(Vector3(s * 5.45, 2.35, DZ - 1.0), WARM, 2.0, 8.0, {"role": "eve", "by": 0.6, "spec": 0.5})
+		z.omni(Vector3(s * 5.45, 2.35, DZ - 1.0), WARM, 2.0, 8.0, {"role": "eve", "by": 0.45, "spec": 0.12})
 		# the dais' front beside the steps, a low rail over it
 		k.quad("cal", Vector3(x1, 0, DZ), Vector3(s * NAVE, 0, DZ), Vector3(s * NAVE, DAIS, DZ), Vector3(x1, DAIS, DZ), Vector3.FORWARD)
 		k.quad("cal", Vector3(x0, 0.6, DZ), Vector3(x1, 0.6, DZ), Vector3(x1, DAIS, DZ), Vector3(x0, DAIS, DZ), Vector3.FORWARD)
-		k.bx(G, minf(x0, s * NAVE), DAIS - 0.012, DZ - 0.006, maxf(x0, s * NAVE), DAIS + 0.002, DZ + 0.008, 0.0, "ews")
+		k.bx(G, minf(x0, s * NAVE), DAIS - 0.006, DZ - 0.004, maxf(x0, s * NAVE), DAIS + 0.0015, DZ + 0.004, 0.0, "ews")
 		k.parapet("net", "ja.wh", PackedVector3Array([Vector3(s * 4.6, DAIS, DZ + 0.14), Vector3(s * 9.4, DAIS, DZ + 0.14)]), 0.72, {"gold": "bron", "bay": 1.2})
 		# up to it from the aisle, within the arch
 		for j in 6:
@@ -898,11 +975,12 @@ static func _furniture(z: Node3D, k: Cd) -> void:
 	# the ring of lamps over the stone, and THE THREAD: from the wrist to the crown of the vault and down to the Sultan's hand
 	k.put(_ring(k), Transform3D(up, Vector3(0, 8.6, STONE)))
 	k.tube("bron", PackedVector3Array([Vector3(0, 11.98, STONE), Vector3(0, 23.6, STONE)]), 0.009, 6)
-	z.omni(Vector3(0, 9.1, STONE), WARM, 3.6, 17.0, {"role": "eve", "by": 0.25, "gi": 1.3})
+	z.omni(Vector3(0, 9.1, STONE), WARM, 2.4, 17.0, {"role": "eve", "by": 0.25, "gi": 1.3, "spec": 0.08})
+	z.spot(Vector3(0.7, 8.4, STONE - 1.1), Vector3(0.0, 0.0, STONE + 0.1), WARM, 6.0, 11.0, 26.0, {"shadow": true, "size": 0.30, "role": "eve", "by": 0.6, "spec": 0.15, "fog": 0.3, "nogi": true})      # (whoever stands there has a shadow)
 	var st := Vector3(0.0, 0.0, STONE + 1.55)
 	k.push(Transform3D(up, st))
 	k.lathe("bron", PackedVector2Array([v2(0.0, 0.0), v2(0.17, 0.0), v2(0.18, 0.025), v2(0.10, 0.05), v2(0.035, 0.11), v2(0.020, 0.26), v2(0.018, 0.86), v2(0.05, 0.89), v2(0.062, 0.905), v2(0.0, 0.91)]), 24)
-	k.lathe("thread", PackedVector2Array([v2(0.018, 0.915), v2(0.040, 0.925), v2(0.060, 0.98), v2(0.062, 1.04), v2(0.042, 1.105), v2(0.018, 1.115)]), 20)
+	k.lathe("thread.d", PackedVector2Array([v2(0.018, 0.915), v2(0.040, 0.925), v2(0.060, 0.98), v2(0.062, 1.04), v2(0.042, 1.105), v2(0.018, 1.115)]), 20)
 	k.lathe("bron", PackedVector2Array([v2(0.016, 1.11), v2(0.034, 1.12), v2(0.020, 1.14), v2(0.0, 1.17)]), 16)
 	k.sol_cyl(Vector3.ZERO, 0.16, 1.2)
 	k.pop()
@@ -916,11 +994,11 @@ static func _furniture(z: Node3D, k: Cd) -> void:
 	k.sol_cyl(Vector3(1.35, 0, STONE + 1.75), 0.15, 0.95)
 	# the throne
 	k.put(Regalia.throne(k), Transform3D(Basis(Vector3.UP, PI), Vector3(0, DAIS, 18.55)))
-	k.put(Parts.rug(k, z.mats.call("pic", "rg.still", 2.6, 3.9), 2.6, 3.9, "rp.bk", "mu.cm"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, DAIS + 0.002, 15.4)))
+	k.put(Parts.rug(k, z.mats.call("pic", "rg.still", 2.6, 3.9), 2.6, 3.9, "rp.bk", "mu.cm"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, DAIS + 0.002, 15.78)))
 	for s: float in [-1.0, 1.0]:      # (so far out that he can come round it from behind, where they set him down)
 		k.put(_tree(k, 1.7, 4), Transform3D(Basis(Vector3.UP, s), Vector3(s * 4.25, DAIS, 18.1)))
 		k.sol_cyl(Vector3(s * 4.25, DAIS, 18.1), 0.24, 1.7)
-		z.omni(Vector3(s * 4.10, DAIS + 1.5, 17.8), WARM, 1.8, 7.0, {"role": "eve", "by": 0.8})
+		z.omni(Vector3(s * 4.10, DAIS + 1.5, 17.8), WARM, 1.8, 7.0, {"role": "eve", "by": 0.6, "spec": 0.08})
 		z.prop("xanadu_court_low_table", Vector3(s * 4.15, DAIS, 16.9), s * PI * 0.5, 1.0, PALE)
 		for q in 4:      # the tails of the eight houses, one ring on the first's pole, eight on the last's: in the round's order from the west wall to the east
 			var c := Vector3(s * (5.3 + 1.2 * q), DAIS, DZ + 0.72)
@@ -941,6 +1019,25 @@ static func _furniture(z: Node3D, k: Cd) -> void:
 	z.prop("xanadu_court_desk", Vector3(5.7, 0, STONE + 0.6), -PI * 0.5, 1.0, PALE)
 	z.prop("xanadu_court_ledger_chest", Vector3(-9.35, 0, STONE + 1.75), PI * 0.5, 1.0, PALE)
 	z.prop("xanadu_common_scroll_rack", Vector3(9.55, 0, STONE + 1.75), -PI * 0.5, 1.0, PALE)
+
+
+## what the House of Kolariji keeps here (cd_decree_house.gd)
+static func _house(z: Node3D, k: Cd) -> void:
+	var up := Basis.IDENTITY
+	z.mats.call("like", "ninth.a", "page.b", {"size": v2(0.275, 0.364), "edge": Vector4(0.022, 0.024, 0.018, 0.026), "pitch": 0.0158, "high": 0.0112})
+	z.mats.call("like", "ninth.b", "page.c", {"size": v2(0.275, 0.364), "edge": Vector4(0.020, 0.024, 0.020, 0.026), "pitch": 0.0158, "high": 0.0112, "written": 0.30, "fresh": 1.0})
+	House.stone(k, [-8.9, -7.7, -6.5, -5.3, 5.3, 6.5, 7.7, 8.9])
+	k.put(House.chair(k), Transform3D(Basis(Vector3.UP, 0.02), House.CHAIR))
+	for j in House.KINGS:      # in the order in which they were found: from the lowest on the west side up, and then up the east
+		var s := -1.0 if j < 3 else 1.0
+		var y: float = [0.9, 5.4, 9.4][j % 3]
+		var size := 0.76 if j == 5 else 1.0
+		k.put(House.king(k, j), Transform3D(Basis(Vector3.UP, -0.16 * s + 0.05 * sin(j * 1.9)) * Basis.from_scale(Vector3.ONE * size), Vector3(s * 8.05, DAIS + y + 0.004, AP + 0.44)))
+	for s: float in [-1.0, 1.0]:      # (from the gallery's edge: what is in the niches can be seen from the stone)
+		z.spot(Vector3(s * 5.2, 10.4, 8.4), Vector3(s * 8.05, 7.2, AP + 0.4), Color(1.0, 0.84, 0.62), 5.0, 15.0, 27.0, {"shadow": false, "role": "eve", "by": 0.7, "spec": 0.12, "fog": 0.0, "att": 0.4})
+	k.put(House.record(k), Transform3D(up, Vector3(-14.25, 0.0, -21.71)))
+	k.put(Parts.arm_lamp(k, "g.oil", "bron"), Transform3D(up, Vector3(-14.25, 1.56, -21.99)))
+	z.omni(Vector3(-14.25, 1.92, -21.52), WARM, 0.60, 3.4, {"role": "eve", "by": 0.7, "spec": 0.3, "nogi": true, "fog": 0.0})
 
 
 ## a pair of shears on black velvet on a stem of walnut
@@ -1059,15 +1156,15 @@ static func _light(z: Node3D, _k: Cd) -> void:
 	var W := Plan.WHEEL_WIN
 	var fr := Transform3D(Basis.IDENTITY, Vector3(0, W.x, Z0 - 0.72))
 	z.glass_sun("Noon", fr, 10.0, 10.0, "gl_wheel", 300.0, Vector3(-10, 0, Z0), Vector3(10, 24, 18.6), {"k": 0.00055, "round": true, "back": 2.6, "back_r": 20.0, "floor": 0.0})
-	z.area(Vector3(0, W.x, Z0 + 0.12), Vector3(0, -0.10, 1.0).normalized(), 7.6, 7.6, Color(1.0, 0.86, 0.76), 0.42, 60.0, {"role": "day", "spec": 0.4, "fog": 0.0})
-	z.area(Vector3(0, 3.9, Z0 + 0.10), Vector3(0, 0, 1), 4.2, 7.2, Color(0.84, 0.93, 1.0), 0.6, 44.0, {"role": "day", "spec": 0.6, "fog": 0.15})
+	z.area(Vector3(0, W.x, Z0 + 0.12), Vector3(0, -0.10, 1.0).normalized(), 7.6, 7.6, Color(1.0, 0.90, 0.82), 0.62, 60.0, {"role": "day", "spec": 0.4, "fog": 0.0})
+	z.area(Vector3(0, 3.9, Z0 + 0.10), Vector3(0, 0, 1), 4.2, 7.2, Color(0.84, 0.93, 1.0), 1.1, 44.0, {"role": "day", "spec": 0.4, "fog": 0.15})
 	# the gold behind the throne has its own lamps, on the ledge where the train ends; and one from the gallery finds the throne
 	for s: float in [-1.0, 0.0, 1.0]:
 		z.omni(Vector3(s * 2.9, 8.9, AP + 1.0 + (1.6 if s == 0.0 else 0.0)), Color(1.0, 0.78, 0.48), 1.9, 8.5, {"role": "eve", "by": 0.8, "spec": 0.9})
-	z.spot(Vector3(0, 12.6, 1.5), Vector3(0, 2.4, 18.6), Color(1.0, 0.86, 0.66), 9.0, 30.0, 15.0, {"shadow": true, "role": "eve", "by": 0.8, "size": 0.15, "att": 0.6, "fog": 0.4})
+	z.spot(Vector3(0, 12.6, 1.5), Vector3(0, 2.4, 18.6), Color(1.0, 0.86, 0.66), 9.0, 30.0, 15.0, {"shadow": true, "role": "eve", "by": 0.8, "size": 0.15, "att": 0.6, "fog": 0.4, "spec": 0.12})
 	for s: float in [-1.0, 1.0]:      # after dark the vault is lit from its cornice
 		for j in 2:
-			z.area(Vector3(s * 9.2, SPRING + 0.1, -11.0 + 18.0 * j), Vector3(-s * 0.45, 1.0, 0).normalized(), 0.35, 14.0, WARM, 2.0, 13.0, {"role": "eve", "by": 0.0, "spec": 0.0, "fog": 0.2})
+			z.area(Vector3(s * 9.2, SPRING + 0.1, -11.0 + 18.0 * j), Vector3(-s * 0.45, 1.0, 0).normalized(), 0.35, 14.0, WARM, 2.8, 13.0, {"role": "eve", "by": 0.0, "spec": 0.0, "fog": 0.2})
 	z.bounce(Vector3(0, 11.9, 4.0), Vector3(36.4, 28.0, 54.0), {"sub": 2, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.probe(Vector3(0, 7.0, -8.0), Vector3(20.4, 28.0, 28.0), {"box": true, "interior": true, "off": Vector3(0, -4.0, 0)})
 	z.probe(Vector3(0, 7.0, 12.0), Vector3(20.4, 28.0, 22.0), {"box": true, "interior": true, "off": Vector3(0, -4.0, 0)})
@@ -1086,6 +1183,12 @@ static func _things(z: Node3D) -> void:
 	thing.call("ring", Vector3(0, 8.6, STONE), "look", 9.0)
 	thing.call("steps", Vector3(0, 0.4, 12.0), "look", 3.0)
 	thing.call("tails", Vector3(-7.0, 3.0, DZ + 0.7), "look", 6.0)
+	thing.call("ninth", Vector3(0.0, DAIS + 0.05, DZ + 0.72), "look", 3.4)
+	thing.call("chair", House.CHAIR + Vector3(0, 0.6, 0), "look", 3.2)
+	thing.call("kings", Vector3(-8.05, DAIS + 2.2, AP + 0.4), "look", 9.0)
+	thing.call("kings.last", Vector3(8.05, DAIS + 10.2, AP + 0.4), "look", 14.0)
+	thing.call("record", Vector3(-14.25, 1.05, -21.7), "read", 2.4)
+	thing.call("bays", Vector3(NAVE - 0.1, 2.6, -13.2), "look", 5.0)
 	thing.call("throne", Vector3(0, 1.9, 18.0), "look", 5.0)
 	thing.call("train", Vector3(0, 6.0, 22.6), "look", 12.0)
 	thing.call("back", Vector3(3.3, 2.2, 24.2), "look", 3.0)
@@ -1102,7 +1205,7 @@ static func _things(z: Node3D) -> void:
 	thing.call("mirrors", Vector3(-15.7, 1.6, 27.0), "look", 3.0)
 	thing.call("coats", Vector3(-12.0, 1.5, 29.7), "look", 2.6)
 	thing.call("clock", Vector3(12.2, 1.0, 27.9), "look", 2.4)
-	for q: Array in [["one", 2.4], ["two", 5.4], ["nine", 27.8], ["ten", 31.1], ["twelve", WHITE], ["now", 53.4], ["chalk", 58.6]]:
+	for q: Array in [["one", 2.4], ["two", 5.4], ["six", 16.6], ["seven", 20.1], ["nine", 27.8], ["ten", 31.1], ["twelve", WHITE], ["tag", 50.06], ["now", 53.4], ["chalk", 58.6]]:
 		var c := metre(q[1])
 		thing.call("reign." + str(q[0]), Vector3(float(c[0]) * 15.4, 1.5, c[1]), "look", 3.2)
 	# a finger drawn along the threads: they shiver one after the other, and it can be heard

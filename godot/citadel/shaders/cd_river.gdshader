@@ -39,16 +39,17 @@ void fragment() {
 	vec2 off = vec2(h1(id + 51.0), h1(id + 63.0));
 	vec2 q0 = R * p / 2.4 + off;
 	vec3 c = mix(textureGrad(alb0, q0, R * gx / 2.4, R * gy / 2.4).rgb, mean0, calm) * t0 * (1.0 + (h - 0.5) * 0.20);
-	float ro = 0.13 * (0.7 + 0.6 * textureGrad(rgh0, q0, gx / 2.4, gy / 2.4).r);
+	float ro = 0.205 * (0.7 + 0.6 * textureGrad(rgh0, q0, gx / 2.4, gy / 2.4).r) * (0.86 + 0.30 * h1(id + 19.0));
 	vec2 q = p - stone;
 	float r2 = max(dot(q, q), 1e-3);
 	float a2 = a * a;
 	bool in_ = r2 < a2;
 	vec2 f = fract(p / slab);
 	vec2 s = min(f, 1.0 - f) * slab;
-	float j = in_ ? 0.0 : (1.0 - smoothstep(0.002, 0.002 + px, min(s.x, s.y))) * clamp(0.003 / px, 0.0, 1.0);
-	c *= 1.0 - 0.55 * j;
-	ro += 0.3 * j;
+	float chip = smoothstep(0.66, 0.90, n2(p * 5.0)) * n2(p * 41.0 + 3.0) * 0.006;
+	float j = in_ ? 0.0 : (1.0 - smoothstep(0.0016 + chip, 0.0016 + chip + max(px, 0.0006), min(s.x, s.y))) * clamp((0.0032 + 2.0 * chip) / px, 0.0, 1.0);
+	c = mix(c, vec3(0.064, 0.057, 0.048), 0.80 * j);      // (in a black floor the dust in the joints is pale)
+	ro = mix(ro, 0.80, j);
 	// where they walk: on both banks, and round the stone
 	float psi = q.x * (1.0 - a2 / r2);
 	float way = exp(-pow((abs(psi) - 0.95) / 0.55, 2.0)) * (in_ ? 0.0 : 1.0) + (in_ ? 0.55 * smoothstep(0.35, 1.0, sqrt(r2) / a) : 0.0);
@@ -80,6 +81,9 @@ void fragment() {
 	c = mix(c, vec3(0.62, 0.40, 0.13), k * br);
 	ALBEDO = c;
 	METALLIC = k * br;
-	ROUGHNESS = clamp(mix(ro, 0.22, k), 0.06, 1.0);
-	SPECULAR = 0.5;
+	ROUGHNESS = clamp(mix(ro, 0.24, k), 0.10, 1.0);
+	SPECULAR = 0.5 * (1.0 - 0.7 * j);
+	vec2 tl = in_ ? vec2(0.0) : (vec2(h1(id + 71.0), h1(id + 83.0)) - 0.5) * 0.013;      // (no two slabs lie quite level: what is mirrored breaks where they meet)
+	NORMAL_MAP = vec3(tl, 1.0) * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 1.0;
 }

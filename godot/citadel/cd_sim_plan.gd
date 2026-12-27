@@ -336,6 +336,11 @@ const PEOPLE := [
 		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll+court.iwan.w+court.iwan.e; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+court.fountain+court.trees+court.arcade.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
 	["child.town", "from the town", 3, "", "child", "town", "town", 0.0, {
 		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.fountain+court.stroll+court.trees; 16.20 HOME; 18.30 EAT; 20 SLEEP"}],
+	# ------------------------------------------------ those who sleep for the house (their beds are the couches in the Room of Dreams; the sixth is nobody's)
+	["dreamer", "of the Azure Dream, who sleeps here for the house", 4, "", "dreamer", "wheel.blue", "hall", 0.25, {
+		"*": "6.30 WORK wheel.dreams; 7.40 EAT; 8.40 FREE upper.walk+cups.court*60; 12.10 EAT; 13.10 SLEEP; 15.40 WORK wheel.dreams; 16.40 FREE upper.walk; 18.30 EAT; 19.30 WORK wheel.dreams; 20.30 SLEEP"}],
+	["dreamscribe", "of the Azure Dream, who writes it down", 1, "", "dreamer", "wheel.blue", "hall", 0.25, {
+		"*": "7.10 EAT; 8 SLEEP; 15 FREE upper.walk; 17.40 EAT; 18.40 WORK wheel.dreams.desk; 25 PACK wheel.dreams.desk; 25.40 WORK wheel.dreams.desk"}],
 ]
 
 ## the gate company: eight, one of them always on the wall, two at the Throat while it is open, two at the counting hall; by whose bed it is
