@@ -60,7 +60,7 @@ static func _ring(z: Node3D) -> void:
 		k.walls_solid(c.distance_to(d), 0.0, h, [op], 0.6)
 		k.pop()
 		# floor and ceiling of the bay
-		k.flat("trav.f", PackedVector2Array([a, b, c, d]), 0.0)
+		k.flat("fi.star", PackedVector2Array([a, b, c, d]), 0.0)
 		k.flat("rp.#3d1513", PackedVector2Array([a * 0.955, b * 0.955, c * 1.055, d * 1.055]), 0.012)
 		for q: Array in [[0.955, 0.937, "rp.#170b0c"], [0.935, 0.932, "rp.#9a7b45"], [1.055 * 9.5 / 12.0 + 0.0145, 1.055 * 9.5 / 12.0, "rp.#170b0c"], [1.055 * 9.5 / 12.0 + 0.0190, 1.055 * 9.5 / 12.0 + 0.0162, "rp.#9a7b45"]]:
 			k.flat(str(q[2]), PackedVector2Array([a * float(q[0]), b * float(q[0]), b * float(q[1]), a * float(q[1])]), 0.0155)
@@ -92,10 +92,10 @@ static func _ring(z: Node3D) -> void:
 				k.mould("wal", l, Cd.prof_rope(0.14, 0.12), true)
 			Parts.banquette(k, L * 0.5 - 1.6, L * 0.5 + 1.6, {"d": 0.7, "h": 0.42, "base": "wal", "bed": "vt." + hue, "cushions": ["da." + hue, "vt." + str(HOURS[(j + 1) % 8]), "da.#8a6a3c"]})
 			k.pop()
-	# at the corners, slim shafts of gilt
+	# at the corners, slim shafts of painted wood with rings of gilt
 	for j in 8:
 		var p := poly[j] * 0.978
-		k.put(k.column("flute", h, 0.10, {"key": "wal", "gold": "gilt.2", "base": "basp", "name": "ring"}), Transform3D(Basis.IDENTITY, Vector3(p.x, 0, p.y)))
+		k.put(k.column("flute", h, 0.10, {"key": "wd.#8c3227", "gold": "gilt.2", "base": "basp", "name": "ring"}), Transform3D(Basis.IDENTITY, Vector3(p.x, 0, p.y)))
 	Rooms.shade_top(z, poly, h + 0.5)
 	for a: float in [0.0, 0.25, 0.5, 0.75]:
 		var c := Vector3(cos(a * TAU) * 10.8, 2.6, sin(a * TAU) * 10.8)
@@ -356,7 +356,7 @@ static func _dice(z: Node3D) -> void:
 			var u1 := 1.257 / FAR_OFF * (j + 1.5)
 			var quad := PackedVector2Array([v2(VAN.x + u0 * d0, VAN.y - d0), v2(VAN.x + u1 * d0, VAN.y - d0), v2(VAN.x + u1 * d1, VAN.y - d1), v2(VAN.x + u0 * d1, VAN.y - d1)])
 			for part: PackedVector2Array in Geometry2D.intersect_polygons(quad, box):
-				k.flat("two.s" if posmod(i + j, 2) == 0 else "noir", part, 0.0)
+				k.flat("mb.#5e2a26" if posmod(i + j, 2) == 0 else "noir", part, 0.0)
 	k.sol_floor(r["poly"], 0.0)
 	# the ceiling: boards, battens that run together, beams that stand closer and closer
 	Rooms.ceiling(z, r, r["poly"], 5.6, {"k": "flat", "key": "oak.d"})
@@ -523,10 +523,10 @@ static func _robes(z: Node3D) -> void:
 		return {"x": x, "y": 3.25, "w": 1.9, "h": 1.35, "head": "horse", "orders": [], "rev": "lime.w", "fill": "thin", "pic": false, "fill_d": 0.3, "lamp": [DAY, 1.4, 9.0, 0.5]}
 	var r := Rooms.dress(z, "sultan.robes", {
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.03, "bron"]]},
-		"bands": [[0.0, 0.16, "wal"], [0.16, 99.0, "lime.w"]],
+		"bands": [[0.0, 0.16, "wal"], [0.16, 99.0, "lw.#2f7759"]],
 		"door": {"h": {"orders": [[0.05, -0.03, "bron"], [0.20, 0.05, "wal"]], "rev": "wal"}, "s": {"orders": [[0.10, 0.02, "wal"]], "rev": "lime.w"}},
 		"wall": [], "corn": {"mould": "wal", "h": 0.22, "d": 0.14},
-		"ceil": {"k": "beams", "beam": "oak.d", "bracket": "oak.d", "gold": "oak.d", "gap": 1.1, "board": "oak"}},
+		"ceil": {"k": "beams", "beam": "oak.d", "bracket": "oak.d", "gold": "oak.d", "gap": 1.1, "board": "cedar.m"}},
 		{"win": {3: [pane.call(-5.6), pane.call(0.0), pane.call(5.6)],
 			2: [{"x": 0.0, "y": 0.34, "w": 1.5, "h": 2.95, "head": "persian", "orders": [[0.05, -0.03, "bron"], [0.17, 0.06, "wal"]], "rev": "lime.w", "fill": "lime.w", "fill_d": 0.60}]}})
 	var rng := RandomNumberGenerator.new()
@@ -578,7 +578,7 @@ static func _robes(z: Node3D) -> void:
 		k.mould("bron", l, Cd.prof_rope(0.07, 0.05), true)
 		_calendar(z, Vector3(-2.35, 1.62, 0.0)))
 	Sets.hung(z, r, "glass", 0.0, 8.30, 3.20, 0.42, 1.35, 9.0, {"s": 0.62, "key": "bron", "role": {}, "shadow": true, "gi": 1.0, "fog": 0.9})
-	k.put(Craft.form(k), Transform3D(Basis(Vector3.UP, PI + 0.16), Rooms.p3(r, 0.0, 0.0, 3.1)))
+	k.put(Craft.form(k, "ab.red"), Transform3D(Basis(Vector3.UP, PI + 0.16), Rooms.p3(r, 0.0, 0.0, 3.1)))
 	k.sol_cyl(Rooms.p3(r, 0.0, 0.0, 3.1), 0.66, 1.9)
 	Sets.carpet(z, r, "kl.brown", 1.9, 6.4, 0.0, -3.4, 0.0, "rp.ma")
 	Rooms.furnish(z, r, [["xanadu_common_stool", -1.7, 4.2, 0.0], ["xanadu_court_dowry_chest", 0.0, -1.4, 90.0], ["xanadu_common_workbench", 2.7, 5.6, 200.0]], {"tq": "br", "cr": "br", "ma": "br"})
@@ -783,7 +783,7 @@ static func _bed(z: Node3D) -> void:
 		var prof := v2(sin(t) * 3.9, cos(t) * 3.4)
 		var n := Vector3(-cos(a) * sin(t) / 3.9, -cos(t) / 3.4, -sin(a) * sin(t) / 3.9).normalized()
 		var p := c + Vector3(cos(a) * prof.x, prof.y, sin(a) * prof.x) * 0.982
-		var size: float = [0.05, 0.05, 0.075, 0.11][rng.randi() % 4]
+		var size: float = [0.022, 0.028, 0.038, 0.062][rng.randi() % 4]
 		k.put(star, Transform3D(Basis.looking_at(-n, Vector3(0, 0, 1)) * Basis.from_scale(Vector3.ONE * size), p))
 	z.area(c + Vector3(0, 1.4, 0), Vector3(0, -1, 0), 5.0, 5.0, Color(0.62, 0.76, 1.0), 0.8, 11.0, {"role": "day", "gi": 1.2, "fog": 0.8, "spec": 0.10})
 	z.omni(c + Vector3(0, 0.2, 0), Color(0.40, 0.55, 1.0), 0.35, 6.0, {"gi": 0.8, "spec": 0.0, "fog": 0.0, "nogi": true})
@@ -801,7 +801,7 @@ static func _star(k: Cd) -> String:
 	if k.has_part("glass_star"):
 		return "glass_star"
 	var p := k.piece("glass_star")
-	p.plate("gl.star", Cd.moved(Cd.outline("star", 2.0, 2.0, 8), v2(0, -1.0)), 0.0)
+	p.plate("gl.spark", Cd.moved(Cd.outline("star", 2.0, 2.0, 8), v2(0, -1.0)), 0.0)
 	return "glass_star"
 
 

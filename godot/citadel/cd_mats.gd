@@ -290,7 +290,7 @@ const CD := {
 	"gl.flame": {"cs": "cd_glass", "art": "gl_flame", "size": Vector2(1.6, 3.2)},
 	"gl.frost": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.2, 1.2), "metres": true},
 	"gl.opal": {"cs": "cd_glass", "lib": "stone.alabaster", "size": Vector2(2.6, 2.6), "metres": true, "tint": "a9cfc4", "deep": 1.5},      # milk glass, thick, a little green: the winter garden's leaf
-	"gl.star": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.0, 1.0), "metres": true, "share": 1.6},
+	"gl.star": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.0, 1.0), "metres": true, "share": 1.6}, "gl.spark": {"cs": "cd_glass", "lib": "glass.frosted", "size": Vector2(1.0, 1.0), "metres": true, "share": 3.4},
 	"gl.oros": {"cs": "cd_glass", "art": "gl_orosi", "size": Vector2(0.9, 0.9), "metres": true},
 	"rg.river": {"cs": "cd_hang", "art": "rg_river", "size": Vector2(4.0, 6.0), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
 	"rg.eye": {"cs": "cd_hang", "art": "rg_eye", "size": Vector2(3.0, 4.5), "sway": 0.0, "fold": 0.0, "sheen": 0.15, "rough": 0.95, "gold": 0.0},
