@@ -366,8 +366,10 @@ func _run() -> void:
 	ok("Small platforms: no two huts stand in each other, nor their roofs", in_each_other.is_empty(), str(in_each_other.slice(0, 6)))
 	# Nor does anything stand in a hut that belongs on the deck (as placed, by the pieces' own sizes), nor go the bough or a rope through one
 	var in_hut: Array = []
+	var in_bed: Array = []
 	var pieces_seen: int = 0
 	for sp_h: Dictionary in layout.sat_plats:
+		var planters: Array = MavsRefugeLayout.farm_beds(sp_h).map(MavsRefugeLayout.bed_floor)
 		for hut: Dictionary in sp_h["subs"]:
 			if layout._bough_in_hut(sp_h, hut):
 				in_hut.append("bough or rope on %s" % sp_h["name"])
@@ -382,6 +384,9 @@ func _run() -> void:
 				for hut: Dictionary in sp_h["subs"]:
 					if MavsRefugeLayout.overlap(floor_p, MavsRefugeLayout.hut_eaves(sp_h, hut) if size_p.y > 3.0 else MavsRefugeLayout.hut_floor(sp_h, hut)):
 						in_hut.append("%s on %s" % [pk, sp_h["name"]])
+				if planters.any(func(q: PackedVector2Array) -> bool: return MavsRefugeLayout.overlap(floor_p, q)):
+					in_bed.append("%s on %s" % [pk, sp_h["name"]])
+	ok("Small platforms: no bench, store, rack or guard shelter stands in a planter", in_bed.is_empty(), "%d %s" % [in_bed.size(), str(in_bed.slice(0, 6))])
 	ok("Small platforms: no bench, store, rack or guard shelter stands in a hut, and no bough or rope goes through one",
 		pieces_seen >= layout.sat_plats.size() * 4 and in_hut.is_empty(), "pieces=%d %s" % [pieces_seen, str(in_hut.slice(0, 6))])
 

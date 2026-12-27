@@ -1013,7 +1013,7 @@ static func bed_floor(bed: Dictionary) -> PackedVector2Array:
 
 
 ## Sets out what stands on a small platform's deck: "deck_pieces", its two benches (0 and 2), its two stores (1 and 3) and the guard shelter (4) of a camp's
-## waypost, as {"at", "yaw"}. Each has its usual place; if a hut, the bough or a piece before it is there, it goes to the nearest place on the deck clear of
+## waypost, as {"at", "yaw"}. Each has its usual place; if a hut, the bough, a planter or a piece before it is there, it goes to the nearest place on the deck clear of
 ## the huts and the way to their doors, the stair, the bridges, the planters, the camp and the other pieces.
 func _set_out_deck_pieces(p: Dictionary) -> void:
 	var huts: Array[PackedVector2Array] = []
@@ -1029,8 +1029,10 @@ func _set_out_deck_pieces(p: Dictionary) -> void:
 			if q.y + q.w > float(p["y"]) and q.y - q.w < float(p["y"]) + 2.0:
 				huts.append(piece_floor(Vector2(q.x, q.z), 0.0, Vector2(q.w, q.w) * 0.8))
 	shut.append(small_opening(p, 0, 0.8))
+	var planters: Array[PackedVector2Array] = []
 	for bed: Dictionary in farm_beds(p):
-		shut.append(bed_floor(bed))
+		planters.append(bed_floor(bed))
+	shut.append_array(planters)
 	for rope: PackedVector3Array in hawsers(p):
 		shut.append(piece_floor(Vector2(rope[0].x, rope[0].z), 0.0, Vector2(0.9, 0.9)))
 	for berth: Dictionary in flyer_camp_berths:
@@ -1054,22 +1056,47 @@ func _set_out_deck_pieces(p: Dictionary) -> void:
 		var best := {"at": usual, "yaw": ang + turn}
 		var there: PackedVector2Array = piece_floor(usual, ang + turn, half)
 		var in_way := func(q: PackedVector2Array, whats: Array[PackedVector2Array]) -> bool: return whats.any(func(o: PackedVector2Array) -> bool: return overlap(q, o))
-		if in_way.call(there, huts) or in_way.call(there, taken):
-			var near: float = INF
-			var r: float = 4.0
-			while r < float(p["R"]) - 1.6 - half.length():
-				for k: int in range(180):
-					var a: float = ang + k * TAU / 180.0
-					var at: Vector2 = plat_xz(p, r, a)
-					if at.distance_to(usual) >= near:
-						continue
-					var wide: PackedVector2Array = piece_floor(at, a + turn, half + Vector2(0.35, 0.35))
-					if in_way.call(wide, huts) or in_way.call(wide, taken) or in_way.call(wide, shut):
-						continue
-					near = at.distance_to(usual)
-					best = {"at": at, "yaw": a + turn}
-				r += 0.3
-			if near == INF:
+		if in_way.call(there, huts) or in_way.call(there, planters) or in_way.call(there, taken):
+			var all: Array[PackedVector2Array] = huts + taken + shut
+			var rounds: Array[Vector3] = []          # (the circle round each, to pass over what is far off)
+			for o: PackedVector2Array in all:
+				var box := Rect2(o[0], Vector2.ZERO) if not o.is_empty() else Rect2(INF, INF, 0.0, 0.0)
+				for q: Vector2 in o:
+					box = box.expand(q)
+				rounds.append(Vector3(box.get_center().x, box.get_center().y, box.size.length() * 0.5))
+			var found: bool = false
+			for reach: Vector2 in [Vector2(5.0, 0.35), Vector2(5.0, 0.2), Vector2(1000.0, 0.35)]:          # (within 5 m rather a little closer to its neighbours)
+				if found:
+					break
+				var spots: Array[Vector3] = []          # (how far from its place, at what radius and angle: the nearest first)
+				var r: float = 4.0
+				while r < float(p["R"]) - 1.6 - half.length():
+					for side: int in [1, -1]:
+						var last: float = INF
+						for k: int in range(0 if side > 0 else 1, 91 if side > 0 else 90):
+							var a: float = ang + side * k * TAU / 180.0
+							var off: float = plat_xz(p, r, a).distance_to(usual)
+							if off > reach.x + 1.0 and off > last:          # (going away from it)
+								break
+							last = off
+							if off <= reach.x:
+								spots.append(Vector3(off, r, a))
+					r += 0.3
+				spots.sort()
+				for spot: Vector3 in spots:
+					var at: Vector2 = plat_xz(p, spot.y, spot.z)
+					var wide: PackedVector2Array = piece_floor(at, spot.z + turn, half + Vector2(reach.y, reach.y))
+					var wide_r: float = (half + Vector2(reach.y, reach.y)).length()
+					var clear: bool = true
+					for i_o: int in range(all.size()):
+						if at.distance_to(Vector2(rounds[i_o].x, rounds[i_o].y)) < rounds[i_o].z + wide_r and overlap(wide, all[i_o]):
+							clear = false
+							break
+					if clear:
+						best = {"at": at, "yaw": spot.z + turn}
+						found = true
+						break
+			if not found:
 				push_warning("Mav's Refuge: no clear place for deck piece %d on %s" % [i, p["name"]])
 		if i < 4 or str(p.get("use", "")) == "waypost":
 			taken.append(piece_floor(best["at"], best["yaw"], half))
