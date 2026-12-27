@@ -405,9 +405,9 @@ static func adopt(protos: Dictionary, baked: Dictionary, part_flags: Dictionary 
 		var f_on := bool(b.get("fruit_on", false))
 		var is_far_tree := int(b["lod"]) >= 2
 		var pname := str(b.get("pname", "xa." + str(b["key"])))
-		var pr := KLPlantLib.preset(pname)
+		var pr := KLPlantLib.far_preset(pname) if is_far_tree else KLPlantLib.preset(pname)
 		var fold_k := float((pr.get("fruit", {}) as Dictionary).get("crown_fold", 0.0)) if (f_on and is_far_tree and pr.has("fruit")) else 0.0
-		var mk := "%s|%d|%.2f%s" % [pname, b["seed"], b["s"], "|cf" if fold_k > 0.0 else ""]
+		var mk := "%s|%d|%.2f%s%s" % [pname, b["seed"], b["s"], "|cf" if fold_k > 0.0 else "", "|far" if is_far_tree and KLPlantLib.far_differs(pname) else ""]
 		if not _mats.has(mk):
 			var c: Vector3 = b["centre"]
 			var s := float(b["s"])
@@ -646,7 +646,7 @@ static func swap_protos(protos: Dictionary, by_species: Dictionary, keys: Packed
 static func _bake_impostor(key: String, seed: int, vi: int, v: Dictionary, with_fruit: bool = false) -> Dictionary:
 	var has_ns := str(_split_ns_key(key)[0]) != ""
 	var pname := key if has_ns else ("xa." + key)
-	var pr := KLPlantLib.preset(pname)
+	var pr := KLPlantLib.far_preset(pname)
 	var dk := KLPlantLib._disk_key(pname, pr, seed, 3)
 	var f_suf := "_f1" if (with_fruit and int(v.get("fruit_count", 0)) > 0) else ""
 	var trees := not KLPlantLib.old_light()

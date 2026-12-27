@@ -1,18 +1,21 @@
 """PICTURES FOR THE PLANTS WITH A STEM OR A LEAF OF THEIR OWN SHAPE (godot/krator/lplant/lplant_xanadu.gd, FAT: the bottle palm, the desert rose, the dragon fruit,
-the prickly pear, the silver fan palm, the tree ferns, the violet plantain and the frills). Sheets of leaves and flowers, three cells by three, and two skins that
+the prickly pear, the silver fan palm, the tree ferns, the violet plantain and the frills), AND BOUGHS FOR THE BROAD-LEAVED TREES WHOSE LEAVES WERE TOO LARGE (BOUGH
+there; TWIGS here). Sheets of leaves and flowers, three cells by three, and two skins that
 tile, all laid together from the library's own cards and skins (core/materials/library): it has a strap leaf, a plume, a glossy sprig, a ruffled flower, a fan, a
 frond, a banana's paddle, a curled frill and a ribbed cactus, but no bundle of thin hanging blades, no flower with the owner's black rim, no wing of a dragon fruit's
 stem and no pad, and its paddles and fronds lie aslant in their cards and in other colours than the owner's.
 
 A cell's foot is its lower edge, as the grower's cards read it (shaders/realistic_tree.gdshader, leaf_flip_v).
 
-Rerun:  python godot/tools/bake_plant_sheets.py [<sheet> ...] [--out <another folder>] [--check]      (without a name, all nine)
+Rerun:  python godot/tools/bake_plant_sheets.py [<sheet> ...] [--out <another folder>] [--check]      (without a name, all fifteen)
 It writes godot/data/xanadu-trees/tex/*.webp (Git LFS). After it: python godot/tools/lplant_leaf_cuts.py, and the printed means go into lplant_xanadu.gd's MEAN.
 """
 import argparse
 import io
 import os
 import sys
+import zlib
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from PIL import Image
@@ -506,6 +509,255 @@ def skin_pad():
     return g
 
 
+# ---- LEAFY BOUGHS ------------------------------------------------------------------------------------------------------------------------------------
+# The library's cards are twigs of two to twenty leaves, a hand's breadth or two of a real tree. The grower lays one card over 0.7 to 2.7 m of a crown, and
+# over 1.2 to 4.5 m in the middle distance, so the ironwood's single leaves were 0.6 m across near by and a metre from afar, the agate tree's 1.2 and 2 m, a
+# white tree's flowers 0.3 and 0.6 m, and the paper maple was hung with winged seeds a metre long: cut paper, not a crown. Here each cell is a bough: a
+# branch with leafy plumes to either side, a dozen to sixty of the same twigs on it, those behind in the shade of those in front.
+# (Tried and left out, 2026-12-26: the wingnut's, the gum's, the olive's, the lantern tree's and the sage's twigs. Their leaves are narrow or finely cut, or of
+# a true size as they are, and by the dozen on a card they ran together into torn sheets from forty metres on. A bough that filled its cell from rim to rim
+# was a lily pad there, whatever its leaves.)
+TWIGS = {
+    # card; feet: where a twig is cut off ('low': its lowest point; 'mid': the lowest in the cell's middle; or a corner a cell); size: a twig's length in cells;
+    # plumes: how many, and how likely one more; off: how far they stand off the branch (degrees); step: a twig every so many cells; turn: how far it turns off
+    # its plume; kin: the card's cells that may share a bough; deep: how dark the hindmost plume is; clean: the alpha its key ends at; plain: greyed so far, for
+    # a species that tints it
+    'lobed': dict(card='lobed', feet='low', size=0.150, off=54, step=0.060, turn=44, wood=(0x5a, 0x48, 0x40), kin=((0, 2, 4, 6, 8), (1, 3, 5, 7))),
+    'ginkgo': dict(card='ginkgo', feet='low', size=0.150, off=54, step=0.062, turn=44, wood=(0x7a, 0x68, 0x58)),
+    'blossom': dict(card='blossom', feet=('tl', 'bl', 'br', 'br', 'bl', 'br'), size=0.165, off=52, step=0.060, turn=42, wood=(0x5a, 0x4a, 0x42), clean=216),
+    'maple': dict(card='lobed', feet='low', size=0.150, off=56, step=0.058, turn=46, wood=(0x8a, 0x76, 0x6c), kin=((1, 3, 5, 7),), plain=0.80),
+    # (rosettes of long glossy leaves: as fine as the others they melted into sheets of torn paper from forty metres on, so a bough of them has fewer, larger twigs)
+    'cloud': dict(card='broadleaf.cloud', feet='low', size=0.330, plumes=(3, 0.60), off=50, step=0.150, turn=44, wood=(0x50, 0x44, 0x36), deep=0.34, kin=((0, 4), (1, 3, 5, 7), (0, 2, 4, 6, 8))),
+    'glossy': dict(card='croptree.glossy', feet='mid', size=0.360, plumes=(3, 0.60), off=50, step=0.170, turn=42, wood=(0x4a, 0x3e, 0x2c), deep=0.34),
+}
+FINE = 2      # (laid at twice the size and drawn together)
+
+
+def clean_twig(p, cut, spill):
+    """a keyed twig without its rim: two texels off its outline, and the key's own colour (magenta) where it shines through"""
+    a = p.copy()
+    solid = ndimage.binary_erosion(np.pad(a[..., 3] > cut, 2), iterations=2)[2:-2, 2:-2]
+    a[..., 3] = np.clip(ndimage.gaussian_filter(solid.astype(float), 0.7) * 1.25, 0, 1) * 255.0
+    if spill:
+        c = lin(a[..., :3])
+        bad = (c[..., 2] > c[..., 1] * 1.05) & (c[..., 0] > c[..., 1] * 1.05) & solid
+        if bad.any() and (solid & ~bad).sum() > 50:
+            w = (solid & ~bad).astype(float)
+            soft = np.stack([ndimage.gaussian_filter(c[..., k] * w, 5) for k in range(3)], -1) / np.maximum(ndimage.gaussian_filter(w, 5), 1e-4)[..., None]
+            c[bad] = soft[bad]
+            a[..., :3] = srgb(np.clip(c, 0, 1))
+    return a
+
+
+def foot_of(p, way):
+    """where a twig is cut off: texels of its piece"""
+    ys, xs = np.nonzero(p[..., 3] > 128)
+    if way == 'mid':
+        w = p.shape[1]
+        near = np.abs(xs - 0.5 * w) < 0.09 * w
+        ys, xs = ys[near], xs[near]
+        way = 'low'
+    score = {'low': ys, 'tl': -(xs + ys), 'br': xs + ys, 'bl': ys - xs}[way]
+    far = score >= np.sort(score)[-max(8, len(score) // 900)]
+    return xs[far].mean(), ys[far].mean()
+
+
+def twigs_of(t):
+    """the card's twigs, each stood up: [piece, its foot], the foot low, the tip high"""
+    out = []
+    for i in range(9):
+        way = t['feet'] if isinstance(t['feet'], str) else (t['feet'][i] if i < len(t['feet']) else None)
+        if way is None:
+            continue
+        p = clean_twig(cut_out(t['card'], 3, 3, i % 3, i // 3).astype(np.float64), t.get('clean', 128), t['card'] not in ('lobed', 'blossom'))
+        foot = foot_of(p, way)
+        ys, xs = np.nonzero(p[..., 3] > 128)
+        far = np.hypot(xs - foot[0], ys - foot[1])
+        reach = np.quantile(far, 0.98)
+        turn = np.arctan2(xs.mean() - foot[0], foot[1] - ys.mean())      # (0: straight up; clockwise)
+        out.append((p, foot, turn, reach))
+    return out
+
+
+def lay(rgb, al, twig, x, y, heading, length, shade, hue, mirror):
+    """a twig on the sheet: its foot at x, y, its tip `length` texels off along `heading` (radians off straight up, clockwise)"""
+    src, (fx, fy), turn, reach = twig
+    k = length / reach
+    a = -(heading - (-turn if mirror else turn))
+    w, h = src[0].size
+    m = -1.0 if mirror else 1.0
+    c, s = np.cos(a), np.sin(a)
+    # where its corners come to lie, so no more is drawn than the twig needs
+    cor = [((px - fx) * m * k, (py - fy) * k) for px, py in ((0, 0), (w, 0), (0, h), (w, h))]
+    xs, ys = [c * u + s * v for u, v in cor], [-s * u + c * v for u, v in cor]
+    H, W = al.shape
+    x0, y0 = max(0, int(x + min(xs)) - 2), max(0, int(y + min(ys)) - 2)
+    x1, y1 = min(W, int(x + max(xs)) + 3), min(H, int(y + max(ys)) + 3)
+    if x1 <= x0 or y1 <= y0:
+        return
+    # from the sheet's texel (u, v) of this box back to the twig's
+    u0, v0 = x0 + 0.5 - x, y0 + 0.5 - y
+    back = (m * c / k, -m * s / k, fx + m * (c * u0 - s * v0) / k, s / k, c / k, fy + (s * u0 + c * v0) / k)
+    q = [np.asarray(im.transform((x1 - x0, y1 - y0), Image.AFFINE, back, Image.BILINEAR), np.float64) for im in src]
+    a_q = np.clip(q[3], 0, 1)
+    if not (a_q > 0.01).any():
+        return
+    col = np.stack(q[:3], -1) / np.maximum(a_q, 1e-4)[..., None] * shade * hue
+    # what lies under it stands in its shade (drawn a quarter as fine)
+    small = Image.fromarray(a_q.astype(np.float32)).resize((max(1, (x1 - x0) // 4), max(1, (y1 - y0) // 4)), Image.BOX)
+    dark = ndimage.gaussian_filter(np.asarray(small), 0.013 * H / 4)
+    dark = np.asarray(Image.fromarray(dark).resize((x1 - x0, y1 - y0), Image.BILINEAR), np.float64)[..., None]
+    under_c, under_a = rgb[y0:y1, x0:x1] * (1.0 - 0.55 * dark), al[y0:y1, x0:x1]
+    out = a_q + under_a * (1 - a_q)
+    rgb[y0:y1, x0:x1] = np.where(out[..., None] > 1e-5, (col * a_q[..., None] + under_c * (under_a * (1 - a_q))[..., None]) / np.maximum(out, 1e-5)[..., None], rgb[y0:y1, x0:x1])
+    al[y0:y1, x0:x1] = out
+
+
+def ready(twig):
+    """a twig's light and cover as four planes the picture library turns quickly"""
+    p, *rest = twig
+    a = p[..., 3:] / 255.0
+    q = np.concatenate([lin(p[..., :3]) * a, a], -1).astype(np.float32)
+    return ([Image.fromarray(q[..., i]) for i in range(4)], *rest)
+
+
+def stick(rgb, al, pts, r0, r1, wood):
+    """a shoot of wood along points, thinning, its left side in the light"""
+    H, W = al.shape
+    for i in range(len(pts) - 1):
+        (xa, ya), (xb, yb) = pts[i], pts[i + 1]
+        ra, rb = (r0 + (r1 - r0) * (i + e) / (len(pts) - 1) for e in (0, 1))
+        m = max(ra, rb) + 2
+        x0, x1 = int(max(0, min(xa, xb) - m)), int(min(W, max(xa, xb) + m + 1))
+        y0, y1 = int(max(0, min(ya, yb) - m)), int(min(H, max(ya, yb) + m + 1))
+        if x1 <= x0 or y1 <= y0:
+            continue
+        Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float64)
+        d = np.array([xb - xa, yb - ya])
+        l = max(np.hypot(*d), 1e-6)
+        t = np.clip(((X - xa) * d[0] + (Y - ya) * d[1]) / l ** 2, 0, 1)
+        side = ((X - xa) * d[1] - (Y - ya) * d[0]) / l
+        off = np.hypot(X - xa - t * d[0], Y - ya - t * d[1])
+        r = ra + (rb - ra) * t
+        a = np.clip(r - off + 0.5, 0, 1)
+        c = lin(np.array(wood, float)) * np.clip(0.85 - 0.45 * side / np.maximum(r, 0.5) * np.sign(-d[1] if d[1] else 1), 0.35, 1.35)[..., None]
+        ua = al[y0:y1, x0:x1]
+        out = a + ua * (1 - a)
+        rgb[y0:y1, x0:x1] = np.where(out[..., None] > 1e-5, (c * a[..., None] + rgb[y0:y1, x0:x1] * (ua * (1 - a))[..., None]) / np.maximum(out, 1e-5)[..., None], rgb[y0:y1, x0:x1])
+        al[y0:y1, x0:x1] = out
+
+
+def bough(t, twigs, seed):
+    """one cell: the bough's foot at the middle of the lower edge. A spray of leafy plumes, five or six and the tip's own, some long and some short, with sky
+    between them, one wholly in front of the next (from sixty metres off a leaf is a pixel or two, and it is the plumes one sees: a cell filled from rim to rim
+    was a lily pad there). It covers about as much of its cell as the twig it stands in for, so a crown is as thick as it was"""
+    N = CELL * FINE
+    r = rnd(seed)
+    rgb, al = np.zeros((N, N, 3)), np.zeros((N, N))
+    size = t['size']
+    tall = 0.985 - 0.92 * size                                       # (the twig at the tip still fits)
+    bend = (r.random() - 0.5) * 0.22
+
+    def shoot(x, y, h, l, curl, steps=8):
+        pts = [(x, y)]
+        for j in range(steps):
+            a = h + curl * (j + 0.5) / steps
+            x, y = x + np.sin(a) * l / steps, y - np.cos(a) * l / steps
+            pts.append((x, y))
+        return pts
+
+    def along(pts, q):
+        at = min(max(q, 0.0), 0.9999) * (len(pts) - 1)
+        k = int(at)
+        (xa, ya), (xb, yb) = pts[k], pts[k + 1]
+        return xa + (xb - xa) * (at - k), ya + (yb - ya) * (at - k), np.arctan2(xb - xa, ya - yb)
+
+    axis = [((0.5 + bend * np.sin(np.pi * q * 0.85)) * N, (1.0 - tall * q) * N) for q in np.linspace(0, 1, 15)]
+    # the plumes: (points, thick at the foot, at the tip, where the leaves begin, how near it lies, how large its twigs are)
+    ways = [(axis, 0.0080 * N, 0.0026 * N, 0.62, 0.30 + 0.5 * r.random(), 1.0)]
+    n = t.get('plumes', (5, 0.45))
+    n = n[0] + int(r.random() < n[1])
+    near = r.permutation(n) / (n - 1)
+    side = 1 if seed % 2 else -1
+    for i in range(n):
+        q = 0.10 + 0.68 * (i + 0.25 * r.random()) / n
+        x, y, up = along(axis, q)
+        h = up + side * np.radians(t['off'] * (1.12 - 0.42 * q) + 14 * (r.random() - 0.5))
+        l = 0.52 * np.sqrt(max(1.0 - ((q - 0.24) / 0.80) ** 2, 0.06)) * (0.62 + 0.46 * r.random()) * N
+        room = (0.5 - 0.72 * size) * N / max(abs(np.sin(h)), 0.25)
+        l = max(min(l, room), 0.12 * N)
+        pts = shoot(x, y, h, l, -side * (0.15 + 0.35 * r.random()))
+        ways.append((pts, 0.0050 * N, 0.0018 * N, 0.24, near[i], 0.88 + 0.26 * r.random()))
+        if l > 0.30 * N:
+            x2, y2, h2 = along(pts, 0.44 + 0.14 * r.random())
+            s2 = side if r.random() < 0.7 else -side
+            ways.append((shoot(x2, y2, h2 + s2 * np.radians(36 + 14 * r.random()), l * (0.24 + 0.14 * r.random()), -s2 * 0.3, 5), 0.0032 * N, 0.0014 * N, 0.40, near[i], 0.85))
+        side = -side
+    seats = []
+    for w, (pts, r0, r1, start, z, big) in enumerate(ways):
+        stick(rgb, al, pts, r0, r1, t['wood'])
+        leg = sum(np.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][1] - pts[j][1]) for j in range(len(pts) - 1))
+        m = max(1, int(round((1 - start) * leg / (t['step'] * N))))
+        for j in range(m + 1):
+            x, y, h = along(pts, start + (1 - start) * j / m)
+            h += 0.0 if j == m else (1 if (j + w) % 2 else -1) * np.radians(t['turn'] * (0.70 + 0.6 * r.random()))
+            # (a plume is widest in its middle)
+            l = size * N * big * (0.80 + 0.36 * r.random()) * (0.80 + 0.28 * np.sin(np.pi * j / max(m, 1)))
+            seats.append((x, y, h + np.radians(16) * (r.random() - 0.5), l, 0.76 * z + 0.24 * r.random()))
+    # a twig that would run over the cell's edge turns in, and if that is not enough it is a shorter one
+    for i, (x, y, h, l, z) in enumerate(seats):
+        for _ in range(24):
+            tx, ty = x + np.sin(h) * l, y - np.cos(h) * l
+            over_x = max(0.030 * N + 0.20 * l * abs(np.cos(h)) - tx, tx - (0.970 * N - 0.20 * l * abs(np.cos(h))))
+            over_y = 0.012 * N - ty
+            if over_x <= 0 and over_y <= 0:
+                break
+            if over_x > 0:
+                h += np.radians(5) * (1 if tx < 0.5 * N else -1) * (1 if np.cos(h) > 0 else -1)
+            else:
+                h += np.radians(5) * (1 if x < 0.5 * N else -1)
+            l *= 0.985
+        seats[i] = (x, y, h, l, z)
+    deep = t.get('deep', 0.22)
+    for x, y, h, l, z in sorted(seats, key=lambda q: q[4]):
+        warm = r.standard_normal() * 0.035
+        hue = np.exp(0.09 * r.standard_normal()) * np.array([1.0 + warm, 1.0, 1.0 - 1.4 * warm])
+        lay(rgb, al, twigs[int(r.random() * len(twigs))], x, y, h, l, deep + (1.24 - deep) * np.clip(z, 0, 1) ** 0.80, hue, r.random() < 0.5)
+    a = al.reshape(CELL, FINE, CELL, FINE).mean((1, 3))
+    c = (rgb * al[..., None]).reshape(CELL, FINE, CELL, FINE, 3).mean((1, 3)) / np.maximum(a, 1e-5)[..., None]
+    # (no leaf runs into the next cell)
+    edge = np.minimum.outer(np.minimum(np.arange(CELL), np.arange(CELL)[::-1]), np.full(CELL, CELL)).astype(float)
+    edge = np.minimum(edge, edge.T)
+    low = np.arange(CELL)[:, None] >= CELL - 3
+    return c, a * np.where(low, 1.0, np.clip((edge - 1.0) / 2.0, 0, 1))
+
+
+def sheet_boughs(name):
+    t = TWIGS[name]
+    twigs = twigs_of(t)
+    if t.get('plain'):
+        # in one tone, for a species that tints it: its own light and shade, and `plain` of its hue taken out
+        for i, (p, *rest) in enumerate(twigs):
+            c = lin(p[..., :3])
+            solid = p[..., 3] > 128
+            l = c @ np.array([0.45, 0.45, 0.10])
+            l = (l / l[solid].mean())[..., None]
+            c = (c / c[solid].mean(0)) * (1 - t['plain']) + l * t['plain']
+            q = p.copy()
+            q[..., :3] = srgb(np.clip(c * np.array([0.44, 0.36, 0.30]), 0, 1))
+            twigs[i] = (q, *rest)
+    twigs = [ready(w) for w in twigs]
+    kin = t.get('kin', (tuple(range(len(twigs))),))
+    rgb, al = np.zeros((3 * CELL, 3 * CELL, 3)), np.zeros((3 * CELL, 3 * CELL))
+    # (as many cells of a kind as the card has of its twigs)
+    of = [k for k in kin for _ in k] if len(kin) > 1 and sum(len(k) for k in kin) == 9 else [kin[i % len(kin)] for i in range(9)]
+    for i in range(9):
+        c, a = bough(t, [twigs[j] for j in of[i]], zlib.crc32(('%s %d' % (name, i)).encode()))
+        y, x = (i // 3) * CELL, (i % 3) * CELL
+        rgb[y:y + CELL, x:x + CELL], al[y:y + CELL, x:x + CELL] = c, a
+    return rgb, al
+
+
 def webp(rgb, al, quality):
     a = np.clip(srgb(np.clip(rgb, 0, 1)), 0, 255)
     a = np.concatenate([a, al[..., None] * 255.0], -1) if al is not None else a
@@ -515,8 +767,15 @@ def webp(rgb, al, quality):
 
 
 SHEETS = {'bottlepalm': sheet_palm, 'desertrose': sheet_rose, 'silverfan': sheet_fan, 'treefern': sheet_fern, 'paddle': sheet_paddle, 'frill': sheet_frill,
-          'ribbonpine': sheet_pine}
+          'ribbonpine': sheet_pine, **{'bough_' + k: (lambda k=k: sheet_boughs(k)) for k in TWIGS}}
 SKINS = {'dragonwing': skin_wing, 'pearpad': skin_pad}
+
+
+def make(name):
+    rgb, al = SHEETS[name]()
+    on = al > CUT
+    line = '%-14s %4d x %4d, %2.0f %% leaf, mean of what shows (linear) %s' % (name, al.shape[1], al.shape[0], 100 * on.mean(), np.round(rgb[on].mean(0), 4).tolist())
+    return name, line, webp(filled(rgb, al), al, 90)
 
 
 def main():
@@ -527,11 +786,10 @@ def main():
     a = ap.parse_args()
     made = {}
     want = a.sheet or [*SHEETS, *SKINS]
-    for name in [n for n in SHEETS if n in want]:
-        rgb, al = SHEETS[name]()
-        on = al > CUT
-        print('%-12s %4d x %4d, %2.0f %% leaf, mean of what shows (linear) %s' % (name, al.shape[1], al.shape[0], 100 * on.mean(), np.round(rgb[on].mean(0), 4).tolist()))
-        made[name] = webp(filled(rgb, al), al, 90)
+    with ProcessPoolExecutor(max_workers=int(os.environ.get('SHEETS_WORKERS', 2))) as pool:
+        for name, line, b in pool.map(make, [n for n in SHEETS if n in want]):
+            print(line, flush=True)
+            made[name] = b
     for name in [n for n in SKINS if n in want]:
         rgb = SKINS[name]()
         print('%-12s %4d x %4d, mean (linear) %s' % (name, rgb.shape[1], rgb.shape[0], np.round(rgb.mean((0, 1)), 4).tolist()))

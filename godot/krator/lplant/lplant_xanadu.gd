@@ -60,6 +60,13 @@ const MEAN := {
 	"godot/data/xanadu-trees/tex/desertrose.webp": Vector3(0.437, 0.225, 0.166),
 	"godot/data/xanadu-trees/tex/dragonwing.webp": Vector3(0.105, 0.306, 0.077),
 	"godot/data/xanadu-trees/tex/pearpad.webp": Vector3(0.162, 0.313, 0.105),
+	# the boughs (BOUGH below; tools/bake_plant_sheets.py prints them)
+	"godot/data/xanadu-trees/tex/bough_lobed.webp": Vector3(0.279, 0.082, 0.010),
+	"godot/data/xanadu-trees/tex/bough_ginkgo.webp": Vector3(0.198, 0.214, 0.101),
+	"godot/data/xanadu-trees/tex/bough_glossy.webp": Vector3(0.071, 0.131, 0.031),
+	"godot/data/xanadu-trees/tex/bough_cloud.webp": Vector3(0.113, 0.123, 0.045),
+	"godot/data/xanadu-trees/tex/bough_blossom.webp": Vector3(0.386, 0.314, 0.227),
+	"godot/data/xanadu-trees/tex/bough_maple.webp": Vector3(0.335, 0.273, 0.230),
 }
 
 ## the kit's bark per species, as xa_flora.gd's look pass gives it (its sp lists by kit index): [map, library set for the
@@ -92,6 +99,44 @@ const STEM_ON_TOP := ["card.spruce", "card.larch", "card.beech.southern", "card.
 
 static func stem_on_top(card: String) -> bool:
 	return STEM_ON_TOP.has(card) and not OS.get_cmdline_user_args().has("--old-sprays")
+
+
+## LEAVES THE SIZE OF LEAVES (2026-12-26; the owner, 2026-12-25: "the medium distance plants here seem too pastel-colored and contrast with the darker
+## foreground green", "wanting to get every place up to the quality of the hero slice"): the library's card of a broad-leaved tree is one twig of two to twenty
+## leaves, and a crown lays it over 0.7 to 2.7 m, from ninety metres off over 1.2 to 4.5 m. So an ironwood's single maple leaf was 0.6 m across near by and a
+## metre in the middle distance, an agate tree's leaf 1.2 and 2 m long, a white tree's flower 0.3 and 0.6 m, and Oidong's paper maple wore winged seeds a metre
+## long. Here the same twigs stand together on a bough (tools/bake_plant_sheets.py, TWIGS) and the card shows the bough: leaves a sixth as long, those of the
+## agate, the amethyst, the beard tree, the camphor and Oidong's topiary a third. The rest keep their twigs: the cacao's leaves are a foot long, the wisteria's
+## racemes of a true size, the shelf oak's, the beech's and the fig's cards boughs as they come, and the narrow or finely cut leaves (gum, olive, wingnut, lantern tree, sage)
+## ran together into torn sheets when they were made small. --old-leaves gives every one its twig back
+## BOUGH_NEAR: of the glossy-leaved ones only the shapes near by wear the bough. From ninety metres on a crown has a sixth of its cards, each two and a half
+## times as long, and there these boughs melted into rags where the twigs stay crisp: the middle shape and the far stand-in keep the twig
+const BOUGH := {
+	"xa.parrotia": "lobed", "xa.ginkgo": "ginkgo", "xa.hazeblossom": "blossom", "xa.braidcloud": "blossom", "xa.agatetree": "cloud", "xa.amethystgiant": "cloud",
+	"xa.beardtree": "cloud",
+	"oi.ginkgo": "ginkgo", "oi.hazeblossom": "blossom", "oi.maple": "maple", "oi.camphor": "glossy", "oi.topiary": "glossy",
+}
+
+
+## a species' record with the bough in the place of its twig (it stands foot down in all nine cells)
+const BOUGH_NEAR := ["cloud", "glossy"]
+
+
+## whether a species ("xa.<key>", "oi.<key>[@<stage>]") wears one picture near by and another from ninety metres on
+static func far_differs(name: String) -> bool:
+	return BOUGH_NEAR.has(BOUGH.get(name.get_slice("@", 0), "")) and not OS.get_cmdline_user_args().has("--old-leaves")
+
+
+static func leafy(name: String, S: Dictionary, far := false) -> Dictionary:
+	if not BOUGH.has(name) or OS.get_cmdline_user_args().has("--old-leaves") or (far and far_differs(name)):
+		return S
+	var out := S.duplicate()
+	out["card"] = "godot/data/xanadu-trees/tex/bough_%s.webp" % BOUGH[name]
+	out["leaf_cells"] = 9
+	out["hang"] = false
+	out.erase("cells")
+	out.erase("leaf_uv_mode")
+	return out
 
 
 ## THE ELEVEN THAT ARE ALL STEM, STAND ON A FAT ONE, OR WEAR A FEW GREAT LEAVES (2026-12-26; the owner, 2026-12-25: "wanting to get every place up
@@ -329,12 +374,14 @@ static func _tint(set_id: String, hexes: Array, lo: float, hi: float) -> Color:
 
 
 ## a species' preset (empty for one not ported)
-static func preset(key: String) -> Dictionary:
+## far: as its middle and far shapes are dressed (far_differs)
+static func preset(key: String, far := false) -> Dictionary:
 	if not SPECIES.has(key):
 		return {}
 	var S: Dictionary = SPECIES[key]
 	if key == "swirlpine" and OS.get_cmdline_user_args().has("--old-conifers"):
 		S = S.merged(PINE_OF_OLD, true)
+	S = leafy("xa." + key, S, far)
 	var habit := str(S["habit"])
 	var pr: Dictionary
 	if habit == "own":

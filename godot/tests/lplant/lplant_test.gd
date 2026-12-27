@@ -1291,6 +1291,47 @@ func _process(_dt: float) -> bool:
 	ok("--old-conifers gives them back to the kit, and only them", ["mistspruce", "agatepine", "krummholz"].all(func(k: String) -> bool: return (xa_mod.get("RANGES") as Array).has(k)) \
 		and (xa_mod.get("RANGES") as Array).size() == 3 and not bool(xa_mod.call("keeps_kit", "mistspruce")))
 
+	# LEAVES THE SIZE OF LEAVES (2026-12-26): twelve broad-leaved trees wear boughs laid out of their own twigs, at every size, and nothing else of theirs differs
+	var boughs: Dictionary = xa_mod.get("BOUGH")
+	var twigs_on := OS.get_cmdline_user_args().has("--old-leaves")
+	var b_wrong: Array = []
+	var b_kept: Array = []
+	for nm: String in boughs:
+		var b_pr := KLPresets.by_name(nm)
+		var b_rec: Dictionary = (xa_mod.get("SPECIES") as Dictionary).get(nm.substr(3), {}) if nm.begins_with("xa.") else (oidong_mod.call("_species_table") as Dictionary).get(nm.substr(3), {})
+		var b_pic := "godot/data/xanadu-trees/tex/bough_%s.webp" % boughs[nm]
+		if (str(b_pr.get("leaf", "")) == b_pic) == twigs_on or not FileAccess.file_exists("res://" + b_pic.trim_prefix("godot/")) or not (xa_mod.get("MEAN") as Dictionary).has(b_pic):
+			b_wrong.append(nm)
+		var b_out: Dictionary = xa_mod.call("leafy", nm, b_rec)
+		if str(b_rec.get("card", "")).begins_with("card.") and b_out.keys().all(func(k: String) -> bool: return b_out[k] == b_rec.get(k) or k in ["card", "leaf_cells", "hang"]) \
+				and not b_out.has("cells") and int(b_out["leaf_cells"]) == 9 and not bool(b_out["hang"]):
+			b_kept.append(nm)
+	ok("%d kinds of tree wear a bough of their twigs, its picture there and its colour known (wrong: %s)" % [boughs.size(), str(b_wrong)], boughs.size() >= 12 and b_wrong.is_empty())
+	ok("their records still hold the twig, which --old-leaves draws, and only the leaf's picture differs", twigs_on or b_kept.size() == boughs.size(), str(b_kept))
+	ok("  negative: a species not in the table keeps its record as it is", xa_mod.call("leafy", "xa.cacao", (xa_mod.get("SPECIES") as Dictionary)["cacao"]) == (xa_mod.get("SPECIES") as Dictionary)["cacao"])
+	# ... and the glossy-leaved ones only near by: the swap dresses the middle shape and paints the far card in the twig, at the same colour
+	var near_only: Array = boughs.keys().filter(func(k: String) -> bool: return bool(xa_mod.call("far_differs", k)))
+	var b_far_bad: Array = []
+	for nm2: String in boughs:
+		var f_leaf := str(KLPlantLib.far_preset(nm2).get("leaf", ""))
+		if (f_leaf != str(KLPresets.by_name(nm2).get("leaf", ""))) != near_only.has(nm2) or (near_only.has(nm2) and not f_leaf.begins_with("card.")):
+			b_far_bad.append(nm2)
+	ok("%d of them wear it near by only, their middle and far shapes the twig (wrong: %s)" % [near_only.size(), str(b_far_bad)], b_far_bad.is_empty() and near_only.size() == (0 if twigs_on else 5))
+	var Sw_b := load("res://krator/lplant/lplant_swap.gd")
+	var b_box := BoxMesh.new()
+	var b_am := ArrayMesh.new()
+	b_am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b_box.get_mesh_arrays())
+	var b_dress := func(nm3: String) -> Array:
+		var b_pro := {"bt|2": {"H": 9.0, "parts": [{}]}, "bt|1": {"H": 9.0, "parts": [{}]}}
+		var b_baked := {}
+		for b_pk: String in b_pro:
+			b_baked[b_pk] = {"mesh": b_am, "key": nm3.substr(3), "pname": nm3, "seed": 5, "lod": 1 if b_pk == "bt|2" else 2, "s": 1.0, "centre": Vector3.UP, "radius": 1.0, "tris": 12, "kit_tris": 12}
+		Sw_b.adopt(b_pro, b_baked)
+		return [((b_pro["bt|2"]["parts"] as Array)[0]["material"] as ShaderMaterial), ((b_pro["bt|1"]["parts"] as Array)[0]["material"] as ShaderMaterial)]
+	var b_ag: Array = b_dress.call("xa.agatetree")
+	var b_iw: Array = b_dress.call("xa.parrotia")
+	ok("  in the swap: the agate tree's two shapes have a picture each and the ironwood's one between them", (b_ag[0] != b_ag[1]) != twigs_on and b_iw[0] == b_iw[1])
+
 	# THE TRUNKS (2026-12-26): a bole a man cannot reach round is round at every stage, its foot spreads into its roots and goes on under the ground, and not a
 	# leaf has moved for it
 	var oak_seed := KLPlantLib.variant_seed(7, "xa.hyrcanoak", 0)

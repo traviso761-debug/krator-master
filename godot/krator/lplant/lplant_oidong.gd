@@ -499,12 +499,12 @@ static func stage_record(base_S: Dictionary, stage: String) -> Dictionary:
 
 
 ## Build the complete KLPLANT preset dict for an Oidong/High-Rift species and growth stage.
-static func preset(key: String, stage: String = "mature") -> Dictionary:
+static func preset(key: String, stage: String = "mature", far := false) -> Dictionary:
 	var tbl := _species_table()
 	if not tbl.has(key):
 		return {}
 	var stg := stage if STAGES.has(stage) else "mature"
-	var S := stage_record(tbl[key] as Dictionary, stg)
+	var S := KLX.leafy("oi." + key, stage_record(tbl[key] as Dictionary, stg), far)
 	return build_from_record(S, "oi." + key + ("" if stg == "mature" else ("@" + stg)), key)
 
 

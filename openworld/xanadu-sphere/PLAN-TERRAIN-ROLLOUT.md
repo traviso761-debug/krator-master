@@ -472,6 +472,17 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   five, and past 85 m a third of the corners. Five are left as they were: the three lotuses on the water, the mossed boulder (not laid beside the crags) and the ice. **They stand on the slope:** a cluster is two to ten metres wide and was set level, so on a hillside half of it hung in the air, up to 2.9 m;
   each is leaned with the ground under its four sides now, its feet on the slope and its stems upright (`_lay`), as are the other kinds. The meadow's own stick flowers and
   shards of litter go where the ground underfoot brings real ones.
+- **Trees stand in groves** (2026-12-26, `xanadu/xa_flora.gd` `stand_at`, `_kind`, `_thick`; `--no-stands`): every tree drew its kind for itself, so a wood was a dozen kinds shuffled,
+  confetti from three hundred metres. The land falls into stands of some 60 to 140 m with wandering edges; two thirds to nineteen in twenty of a stand's trees are of one kind,
+  the rest draw for themselves, and one stand is thicker than the next. Which kinds a place allows, and how much of each there is in all, are as they were. The Rift had stands of
+  its own and keeps them. `tests/xanadu_stands_test.gd` (8).
+- **Leaves the size of leaves** (2026-12-26, `krator/lplant/lplant_xanadu.gd` `BOUGH`, `leafy`; `--old-leaves`): a card of the library is one twig, and a crown laid it over one to
+  four metres, so an ironwood's leaf was 0.6 m across and a metre in the middle distance. Twelve kinds of tree (the ironwood, both ginkgos, the white and the pink
+  blossom, Oidong's maple, camphor and topiary, the agate, amethyst and beard trees) wear boughs laid out of their own twigs now, six sheets made by
+  `tools/bake_plant_sheets.py`: leaves a third to a sixth as long. The gum, the olive, the wingnut, the lantern tree and the sage-leaved ones were tried and keep their twigs: that
+  small, their leaves ran together into torn sheets from forty metres on. The five glossy-leaved ones (agate, amethyst, beard tree, camphor, topiary) wear the bough near by only
+  (`BOUGH_NEAR`): from ninety metres on, where a crown has few and large cards, it went to rags and the twig stays crisp, so the middle shape has a material of its own.
+  The far stand-ins of all kinds are remade once at the first start, as after every change to the grower's scripts.
 - **Leaves** (`godot/shaders/lib/land_green.gdshaderinc`; `--no-land-green`): the green ones are drawn toward their biome's own grass (`"green"` in its `"woods"`), and none
   is lighter than nine tenths of it: turf lies flat to a low sun and a crown stands up to it, so at one lightness a crown shines twice as bright, and the middle distance
   was mint green, then lime, behind a dark meadow. Where the grass is straw the leaves go to olive, no lighter than turf (`krator/biome_lie.gd leafy`), not to gold.
@@ -493,7 +504,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   this world's numbers. Dawn, night and the eclipse are as they were. In the shade there is the light that sunlit ground throws back, as warm as the ground
   is (`fill`: it goes with the sun's strength and height), beside the blue of the sky: without it whole valleys in a mountain's shade were blue and nearly
   black. It is the engine's plain ambient colour, so it costs nothing; bounce light worked out for real (SDFGI) stays with the `photo` tier. Seen from that shade a slope in the
-  sun beyond burnt out, so the grade burns it in (`burn`): what is bright comes down by itself, smoothly, and the shade stays open. The motes and petals on the air
+  sun beyond burnt out, so the grade burns it in (`burn`, and the firmer the wider the frame is opened: `burn_open`): what is bright comes down by itself, smoothly, and the shade stays open. The motes and petals on the air
   are the size of motes and petals (they were 5 to 17 cm across, and read as snowballs against the sky). And the meter knows the sun (`in_the_sun`, `MEADOW`): the more of
   what one looks at stands in it, the nearer the exposure comes to what a sunlit meadow wants at that hour. By the frame's middle light alone the same turf under the same
   sun came out 1.6 times as bright beneath dark spruces as in the open, and pale as mint; it is 1.05 times now. A frame in the shade opens as far as it did.
@@ -601,8 +612,10 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
-- `godot/tests/xanadu_light_test.gd -- --soils` (headless, 14 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the
+- `godot/tests/xanadu_light_test.gd -- --soils` (headless, 18 checks; 11 with `--look=low`, 2 with `--old-light`): the day's light, and that the
   night, the giant's eclipse and every other scene keep theirs.
+- `godot/tests/xanadu_stands_test.gd` (headless, 8 checks): stands of one kind 60 to 140 m wide, their mix as it was over the whole land; negative: `--no-stands`' shuffle. The
+  boughs are checked in `tests/lplant/lplant_test.gd`.
 - `godot/tests/xanadu_land_green_test.gd` (headless, 32 checks; 25 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out
   or washes out.
 - `godot/tests/lplant/flower_plants_test.gd` (headless, 11 checks): the flowers as plants.
