@@ -399,8 +399,9 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
   strip past the first steps. Only where its bench is wide and level enough (`BENCH`), and not where it crosses a river (`CROSS`: 16 m from the river's own line; it runs straight for
   44 m to either side and winds in full from 80 m on). Beside a river it winds as elsewhere. (It was held straight wherever one ran within 44 m: three kilometres of the two trails for that reason alone.)
 - **A bridge is a crossing, and runs from bank to bank** (`xanadu_open.gd` `_decks_of`): a stretch of up to 120 m that hangs over its ground and comes near a river gets its deck
-  whole: seven on the two long trails, none more than 6.6 m up. Asked of each few metres by itself, eight ends stood in mid-air, and boards hung in pieces up to 189 m over the dam's
-  gorge. The decks lie on the tread, wherever it winds.
+  whole: five on the two long trails, none more than 4 m up. Asked of each few metres by itself, eight ends stood in mid-air, and boards hung in pieces up to 189 m over the dam's
+  gorge. The decks lie on the tread, wherever it winds. The river is the one the game has cut (`region_streams`), which meanders off the index's line: the Ḍhom Ḍrāi by 69 m where the
+  first trail crosses it.
 - **The long trails lie on the land as the game leaves it** (2026-12-27). They were laid and benched on the baked land, and what cuts that land when the world loads (the lake
   villages' floors, the dam's gorge, the rivers' banks) had left them hanging: the first more than a metre for 3.9 km, up to 224 m, the second for 5.6 km, up to 198 m. The cuts
   are as deep as they are meant to be, and reach no further: a village's floor is whole within 30 m of its lots and gone 250 m from them; its box, 4 to 5 km across, is only its
@@ -624,8 +625,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 33 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
-- `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, @@TT@@ checks; also with `--soils`): the trails lie on their ground from end to end
-  but at their bridges, level across the tread, in the chunks too, and no river's bed has moved. `godot/tests/trail_bench_test.gd` (12, a second) asks the same of a hillside made up for it.
+- `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, 24 checks; 26 with `--soils`): the trails lie on their ground from end to end
+  but at their bridges, level across the tread, in the chunks too, and no river's bed has moved. `godot/tests/trail_bench_test.gd` (14, a second) asks the same of a hillside made up for it.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 18 checks; 11 with `--look=low`, 2 with `--old-light`): the day's light, and that the

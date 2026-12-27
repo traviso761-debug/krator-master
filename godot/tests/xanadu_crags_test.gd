@@ -123,6 +123,7 @@ func _wayside(region: RefCounted, ctx: Dictionary) -> void:
 	if ways == null:
 		return
 	var cells := {}
+	var squares := {}      # of 100 m, that the trails pass through: a straight one more than a winding one
 	var metres := 0.0
 	for L: PackedVector2Array in (ways.get("lines") as Array).slice(0, 2):
 		var m := 0.0
@@ -131,6 +132,7 @@ func _wayside(region: RefCounted, ctx: Dictionary) -> void:
 			if m < 3000.0 or m > 6000.0:
 				continue
 			metres += L[i].distance_to(L[i + 1])
+			squares[Vector2i(floori(L[i].x / 100.0), floori(L[i].y / 100.0))] = true
 			var c := Vector2i(floori(L[i].x / 64.0), floori(L[i].y / 64.0))
 			for k in 9:
 				cells[c + Vector2i(k % 3 - 1, k / 3 - 1)] = true
@@ -163,7 +165,7 @@ func _wayside(region: RefCounted, ctx: Dictionary) -> void:
 	var hundred := {}
 	for r: Dictionary in by:
 		hundred[Vector2i(floori(_xz(r).x / 100.0), floori(_xz(r).y / 100.0))] = true
-	ok("  in stretches, and not at even steps", hundred.size() > 0.15 * metres / 100.0 and hundred.size() < 0.85 * metres / 100.0, "in %d of some %.0f squares of 100 m; %.1f ms a cell" % [hundred.size(), metres / 100.0, ms])
+	ok("  in stretches, and not at even steps", hundred.size() > 0.15 * squares.size() and hundred.size() < 0.85 * squares.size(), "in %d of some %d squares of 100 m; %.1f ms a cell" % [hundred.size(), squares.size(), ms])
 
 
 func _run() -> void:
