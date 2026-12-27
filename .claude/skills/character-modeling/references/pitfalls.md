@@ -1166,6 +1166,10 @@ repeated. Each block goes at the end of the section with the same number.
 - **Three steps draw a crowd's cloth; shoot each.** `KratorSimCrowd` runs a figure in full within `cloth_hero_dist`, in the cheap
   step (`step_crowd_lod(dt, true)`) to 18 m, in the far one past that. A fix seen on a talker says nothing of the one behind:
   set `cloth_hero_dist` to 1000 for the first, 0 for the second, 0 with `near_ik_max` 0 for the third. Many towns set it to 0.
+- **A coat on a lap has no slack** (2026-12-27). Past the near pose a hanging coat waits until a joint has gone 2.5 cm (`TOLD_M`); one
+  laid on the legs is laid again after 1 cm (`TOLD_LAP_M`). Two branches merged with the one rule for both passed every headless
+  test, and knees, trousers and hands came through the lap. It starts right and goes wrong as the sitter shifts: shoot one some
+  seconds into the clip, beside the same frame of each branch.
 - **The cheap and far steps hang the strips from the fitted rest** (`p`), not the postured one (`r`): they do not run `_posture`,
   and with `r` a man's coat stood back off his legs in every crowd past the full step.
 - **A seat is told by the body's balance, not by the thighs' angle or the clip's name** (`_lap_frame`): a crouch and a crouched walk

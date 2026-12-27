@@ -167,6 +167,9 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                # children: how they run about where they play (krator/kplay.gd: data alone), and a crowd's child figures (skipped
                # where the pieces hold no child's shapes); the isles' test above has both together
                'res://tests/kplay_test.gd', 'res://tests/character/crowd_children_test.gd',
+               # a crowd's clothes from near to far, a long coat on a sitter's lap, and those who sit on the ground with their hips on it
+               # (the figures' parts skipped where the pieces are not)
+               'res://tests/character/crowd_clothes_test.gd', 'res://tests/character/seated_lap_test.gd', 'res://tests/ground_sitters_test.gd',
                # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
                'res://tests/fauna_autorig_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and
