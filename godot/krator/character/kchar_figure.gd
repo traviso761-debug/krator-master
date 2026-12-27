@@ -3120,7 +3120,8 @@ func _two_hands(dt: float) -> void:
 	var most := lerpf(_begun[2], FWD, own)
 	var go := 0
 	while go < 5 and still > 0.0 and _down < most - 1e-4:
-		# no further than the left arm reaches (|W + s d - S| = l1 + l2 - 0.01), or than it already stretches
+		# no further than the left arm reaches (|W + s d - S| = l1 + l2 - 0.01), or than it already stretches; and only as far as the clip
+		# has come in (own): the arm brushes past the jaw as a chop begins, and had both hands go down and straight back up for it
 		var dn := Vector3.DOWN
 		var lim2 := l1 + l2 - 0.01
 		var bq := (W - S).dot(dn)
