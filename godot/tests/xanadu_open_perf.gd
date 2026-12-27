@@ -341,6 +341,10 @@ func _ablate_start() -> void:
 		cands = cands.filter(func(c: Node3D) -> bool: return str(c.name) in ["TerrainRoot", "XanaduWorld"])
 	# --ablate=keys: the steps of --ablate-keys alone, each with a baseline beside it; a key named again is measured again
 	# (hide:<path>[+<path>] the nodes at those paths under the anchor hidden, noshadow:<path>[+...] casting no shadow)
+	# what limits the frame (2026-12-26): scale:<k> the 3D drawn at k of its size, the mesh LODs held as they were, so the
+	# pixels alone fall; lodpx:<px> coarser meshes, so the triangles alone fall; atlas:<px> the sun's shadow map that size;
+	# sunshadows no shadow from any directional light, set after the scene's own frame (sun_shadow is set back by it);
+	# unshaded every surface without light
 	var abl_keys := OS.get_cmdline_user_args().has("--ablate=keys")
 	if abl_keys:
 		cands = []
@@ -424,6 +428,25 @@ func _setting(k: String, on: bool) -> void:
 			vp.msaa_3d = abl_saved if on else Viewport.MSAA_DISABLED
 		"msaa2":
 			vp.msaa_3d = abl_saved if on else Viewport.MSAA_2X
+		"sunshadows":
+			if on:
+				_dark = false
+				for lv: Array in (abl_saved as Array):
+					(lv[0] as DirectionalLight3D).shadow_enabled = lv[1]
+			elif not _dark:
+				_dark = true
+				if not RenderingServer.frame_pre_draw.is_connected(_no_sunshadows):
+					RenderingServer.frame_pre_draw.connect(_no_sunshadows)
+		"unshaded":
+			vp.debug_draw = abl_saved if on else Viewport.DEBUG_DRAW_UNSHADED
+		_ when k.begins_with("scale:"):
+			vp.scaling_3d_scale = abl_saved[0] * (1.0 if on else float(k.substr(6)))
+			vp.mesh_lod_threshold = abl_saved[1] * (1.0 if on else float(k.substr(6)))
+		_ when k.begins_with("lodpx:"):
+			vp.mesh_lod_threshold = abl_saved[1] if on else float(k.substr(6))
+		_ when k.begins_with("atlas:"):
+			if on or abl_wait == 0:
+				RenderingServer.directional_shadow_atlas_set_size(abl_saved if on else int(k.substr(6)), true)
 		"sun_shadow":
 			if sun: sun.shadow_enabled = abl_saved if on else false
 		"root_process":
@@ -606,6 +629,15 @@ func _ground_variant(kind: String, active: bool) -> void:
 					(gi2 as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+var _dark := false
+
+
+func _no_sunshadows() -> void:
+	if _dark:
+		for l: Node in root.find_children("*", "DirectionalLight3D", true, false):
+			(l as DirectionalLight3D).shadow_enabled = false
+
+
 func _setting_get(k: String) -> Variant:
 	var env := _env()
 	match k:
@@ -616,6 +648,12 @@ func _setting_get(k: String) -> Variant:
 		"ssil": return env.ssil_enabled if env else false
 		"glow": return env.glow_enabled if env else false
 		"msaa", "msaa2": return root.get_viewport().msaa_3d
+		"sunshadows": return root.find_children("*", "DirectionalLight3D", true, false).map(func(l: DirectionalLight3D) -> Array: return [l, l.shadow_enabled])
+		"unshaded": return root.get_viewport().debug_draw
+		_ when k.begins_with("scale:") or k.begins_with("lodpx:"):
+			return [root.get_viewport().scaling_3d_scale, root.get_viewport().mesh_lod_threshold]
+		_ when k.begins_with("atlas:"):
+			return 4096   # (xanadu/xa_look.gd "shadow_atlas")
 		"sun_shadow": return _sun().shadow_enabled if _sun() else false
 		"cloud_ta", "cloud_front", "cloud_screen":
 			var sc: Object = _screen_clouds()
