@@ -115,8 +115,9 @@ Approach B, done as the plan below says, with these choices:
   grown one's height, its feet 28 to 58 cm up.
 - **Never undressed.** A child whose clothes are not in the checkout, or whose body or clothes have no child's shape in
   them, is not made (`KratorSimCrowd.child_dressed`): it has no entry in `npcs`, `children_left_out` counts it, and one
-  warning says so. So a host finds an entry by its `id`, never by the spec's place in the list. The isles then have grown
-  figures stand for the children, as before; Skyroost draws none.
+  warning says so. So a host finds an entry by its `id`, never by the spec's place in the list, and one that makes its
+  people itself gets an empty entry back from `_instantiate_npc` for such a child, not a body. The isles then have grown
+  figures stand for the children, as before; Skyroost and Darling draw none.
 - **Seats.** `KSeats` takes a sitter's leg length over a man's (`k`; `legs_of(fig)`): a child's hips go onto the seat too,
   and its feet hang.
 - **Kautoa and Valapo** (`isles/is_sim_layer.gd`): 40 of the pool are children, a boy and a girl at each age; a citizen
@@ -127,8 +128,11 @@ Approach B, done as the plan below says, with these choices:
   24% of those at play in Kautoa, 3% in Valapo (2026-12-27), since a square's spots are laid out with no look at the
   houses and the monument there (`is_sim_layer.gd`, the spiral of 40); 22% of everybody on Kautoa's squares stands so.
 - **Skyroost** (`skyroost/sk_town.gd`): its six (aged 9) are drawn at their size; they stand and pick things up at play.
+- **Darling** (`kyrene_fall/kf_people.gd`): 466 of its 1,995 people are under 13, each made as they come near. They talk,
+  wave, sit on the ground and sleep in beds; none is given a seat (one would want `legs_of`). A child who cannot be dressed is
+  tried once (`_undrawn`), and the next nearest is drawn instead.
 - **Tests**: `godot/tests/character/crowd_children_test.gd`, `godot/tests/kplay_test.gd`,
-  `godot/tests/isle_activities_test.gd`, `godot/tests/skyroost_test.gd`.
+  `godot/tests/isle_activities_test.gd`, `godot/tests/skyroost_test.gd`, `godot/tests/kyrene_crowd_test.gd`.
 - **Open**: Loj Twenny leaves its children out (above); Esper, Erewhon, the Battered Port and Skywatch have grown figures
   stand for theirs. `_deal` in the isles' layer is the pattern: some of the pool are children, dealt to children alone.
 

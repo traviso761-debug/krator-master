@@ -23,6 +23,7 @@ var _walks := {}                            # path number -> [points, distance t
 var _legs := {}                             # "person/entry" -> the whole way of that leg
 var _seats := {}                            # piece id -> kseats.gd of its room
 var _near := []                             # the people close enough to draw, nearest first
+var _undrawn := {}                          # children the crowd made no figure of: their clothes are not in this checkout
 var _scan := 0
 var _found := []
 var _t := 0.0
@@ -310,7 +311,7 @@ func step(dt: float, eye: Vector3) -> void:
 	var all: Array = doc().people
 	for k in 220:                                                               # the town is looked over a part at a time: all of it in nine frames
 		var w := where(_scan, hour)
-		if w.seen:
+		if w.seen and not _undrawn.has(_scan):
 			var d: float = eye.distance_to(w.pos)
 			if d < R_OUT:
 				_found.append([d, _scan])
@@ -342,10 +343,12 @@ func _draw(dt: float, eye: Vector3) -> void:
 	for q: Array in _near:
 		var i := _slot(q[1])
 		if i < 0:
-			if fresh <= 0 or (q[0] > R_IN and crowd.npcs.size() >= MOST):
+			if fresh <= 0 or _undrawn.has(q[1]) or (q[0] > R_IN and crowd.npcs.size() >= MOST):
 				continue
 			fresh -= 1
 			i = _embody(q[1])
+			if i < 0:
+				continue
 		var e: Dictionary = crowd.npcs[i]
 		var w := where(q[1], hour)
 		e.world_pos = w.pos
@@ -368,6 +371,7 @@ static func n_id(n: int) -> String:
 	return doc().people[n].id
 
 
+## a body for person n: its place in crowd.npcs, or -1 for a child who cannot be dressed (KratorSimCrowd.child_dressed)
 func _embody(n: int) -> int:
 	var p: Dictionary = doc().people[n]
 	var spec := {"id": p.id, "seed": KRand.child(5190, p.id) & 0x3fffffff, "people": "yuni", "tier": p.tier if p.tier != "child" else "peasant",
@@ -376,6 +380,9 @@ func _embody(n: int) -> int:
 	if int(p.age) < 13:
 		spec.age = float(p.age)
 	var e := crowd._instantiate_npc(spec)
+	if e.is_empty():
+		_undrawn[n] = true
+		return -1
 	e.who = n
 	e.exact_y = true
 	return crowd.npcs.size() - 1

@@ -165,8 +165,9 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                # it names for theirs (the drawn parts want those pieces)
                'res://tests/character/crowd_activity_test.gd', ('res://tests/isle_activities_test.gd', '--no-desert', '--town=valapo'),
                # children: how they run about where they play (krator/kplay.gd: data alone), and a crowd's child figures (skipped
-               # where the pieces hold no child's shapes); the isles' test above has both together
-               'res://tests/kplay_test.gd', 'res://tests/character/crowd_children_test.gd',
+               # where the pieces hold no child's shapes); the isles' test above has both together; and Darling's people where the
+               # children cannot be dressed (data alone)
+               'res://tests/kplay_test.gd', 'res://tests/character/crowd_children_test.gd', 'res://tests/kyrene_crowd_test.gd',
                # a crowd's clothes from near to far, a long coat on a sitter's lap, and those who sit on the ground with their hips on it
                # (the figures' parts skipped where the pieces are not)
                'res://tests/character/crowd_clothes_test.gd', 'res://tests/character/seated_lap_test.gd', 'res://tests/ground_sitters_test.gd',
