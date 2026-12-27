@@ -638,6 +638,13 @@ area you are about to change.
   hold eases back to the clip). Bring both hands down (it shortens the reach), capped by what the arm reaches, then
   swing the elbow away from what is left. Measure the right obstacle: the chin sits 13 cm in front of the head joint and 3
   cm below it; the skull ball does not reach it (a `jaw` face point does).
+- **Both hands jumped 28 cm up and back as a looping chop started over** (Godot, 2026-12-27): the hold above is worked out
+  afresh in every step from how deep the arm still is, so it let go of them in the one step the arm came clear. Cap how
+  fast it lets go, and do it *after* that fresh answer (`_two_hands`, `LET_UP`). Begun from the last step's answer
+  instead, a solve of a few rounds a step goes on from there: the way down ran ahead of the clip (22 cm in a step of
+  1/144 s) and both hands moved in a pause. Look at a loop from one round into the next, at 30 to 144 steps a second, with
+  a pause after each step, and beside the same clip without the pass: in the crowd's light step the hands flew forward
+  with the stroke as they jumped, and there-and-back showed 3 cm of the 21.
 - **A clip that holds the other hand up hikes its shoulder** (Eat: the right hand reaches to the face; bring it down to
   the bowl and the collarbone stays up by the ear): bring the collarbone down to its rest elevation (plus a few degrees)
   before solving the arm to its new place.

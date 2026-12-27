@@ -40,6 +40,9 @@ extends SceneTree
 ## In a wood chop both hands come down out of the face, and neither elbow goes off by itself as they do. (The right hand passes
 ## close by its shoulder, and that elbow came out now on this side and now on that, 33 cm off in a step with the hand all but still.)
 ## Nor do the hands dip as it begins, where the arm brushes past the jaw for a few steps. (The woman's did, by 8 cm in one.)
+## Nor do they jump where one stroke ends and the next begins: the arm is out of the jaw there within two steps, and what holds
+## the hands down lets go of them over the whole of the blow, not in one step of it. (They went up by as much as 28 cm in that,
+## and straight back down with the clip, at every stroke.) They are taken down no faster for it, and a pause lets them up no further.
 ## In a swing that takes the haft out of its reach the left hand lets go, and it does not flick there either (it went half
 ## way round, and 84 cm, in one step). The hold brings a weapon nearer and never turns it: that is as with one hand on it
 ## all the way, in a clip with no track for the hands too (by up to half a turn off it, in the crowd's light step).
@@ -106,6 +109,8 @@ const SLOW := 60                 # and for the pistol, whose left hand is longer
 # the arm at full stretch. The elbow swung clear of it went the wrong way round, and was in by as much as 0.104 and 0.043 there)
 const JAW := {"mpfb_male": [0.001, 0.021], "mpfb_female": [0.001, 0.0075]}
 const PAST := {"mpfb_male": 0.038, "mpfb_female": 0.027}      # and in the light step while the clip comes in: the fade takes the arm, stretched, straight past it (80 ms)
+const UP_BY := 0.13              # metres further up than the clip a hand may go in one step of it, as what held it down lets go,
+const DOWN_BY := 0.145           # and further down, as it is taken out of the face
 const MORE := 1.25               # times as far as the fade alone takes it a hand may go in a step as the pistol's begins or ends
 const OFF_BY := 0.8              # seconds into pistol_draw by which the left hand is off the pistol
 const EASE := 0.25               # and that it takes on and off it round the span
@@ -155,6 +160,7 @@ func _process(_dt: float) -> bool:
 			_over(fig, body, full)
 			_tube(fig, "%s: the tube on the shoulder, %s" % [body, _how(full)], full)
 			_out_of_jaw(fig, "%s: ual_chop with an axe, %s" % [body, _how(full)], full, JAW[body][0 if full else 1])
+			_next_stroke(fig, "%s: ual_chop with an axe, %s" % [body, _how(full)], full, JAW[body][0 if full else 1])
 			_draw(fig, "%s: pistol_draw with a pistol, %s" % [body, _how(full)], full)
 			_fist(fig, "%s: jab_l, %s" % [body, _how(full)], full)
 			_stills(fig, "%s: a still of" % body, full)
@@ -624,6 +630,53 @@ func _out_of_jaw(fig: KCharFigure, name: String, full: bool, jaw: float) -> void
 	var down: float = minf(plain[ends - 1]["L"].y - at[ends - 1]["L"].y, plain[ends - 1]["R"].y - at[ends - 1]["R"].y)
 	ok("%s: in it the support arm is as far out of the jaw as ever, both hands down for it" % name, deep <= jaw and past <= (jaw if full else PAST[fig.body]) and down > 0.3,
 		"%.1f mm in it at most, %.1f allowed, and %.1f as it comes in; the hands %.0f cm down at the end" % [deep * 1000.0, jaw * 1000.0, past * 1000.0, down * 100.0])
+
+
+## From one stroke of a chop into the next and to the end of that, beside the same with clear_jaw out of it
+func _next_stroke(fig: KCharFigure, name: String, full: bool, jaw: float) -> void:
+	var axe := {"R": "axe", "both": true}
+	var chop: Dictionary = fig.clip_data["ual_chop"]
+	var one := _steps_of(fig, "ual_chop")
+	var runs := []
+	for cj: bool in [false, true]:
+		chop["clear_jaw"] = cj
+		fig.hold(axe)
+		runs.append(_through(fig, "ual_chop", full, false, FADE, 2 * one - 1))
+	var plain: Array = runs[0]
+	var at: Array = runs[1]
+	var ends := at.size() - FADE
+	var back := [0.0, 0]
+	var up := [0.0, 0]                   # (beyond the clip: in the light step a hand goes on forward as it jumps up, which is no there-and-back)
+	var down := [0.0, 0]
+	var deep := 0.0
+	for k in range(1, ends):
+		for side: String in ["L", "R"]:
+			var was: Vector3 = at[k - 1][side]
+			var now: Vector3 = at[k][side]
+			var then: Vector3 = at[k + 1][side]
+			back = _more(back, was.distance_to(now) + now.distance_to(then) - was.distance_to(then), k)
+			var by: float = now.y - was.y - (plain[k][side].y - plain[k - 1][side].y)
+			up = _more(up, by, k)
+			down = _more(down, -by, k)
+		if k >= one:
+			deep = maxf(deep, at[k]["jaw"])
+	ok("%s: from one stroke into the next no hand goes away and straight back" % name, back[0] <= BACK, "%.1f cm there and back at most (step %d)" % [back[0] * 100.0, back[1]])
+	ok("%s: the hands are let up, and taken down, little by little" % name, up[0] <= UP_BY and down[0] <= DOWN_BY,
+		"%.1f cm further up than the clip in a step at most (step %d), %.1f further down (step %d)" % [up[0] * 100.0, up[1], down[0] * 100.0, down[1]])
+	var low: float = minf(plain[ends - 1]["L"].y - at[ends - 1]["L"].y, plain[ends - 1]["R"].y - at[ends - 1]["R"].y)
+	ok("%s: in the next stroke too the support arm is out of the jaw, both hands down for it" % name, deep <= jaw and low > 0.3,
+		"%.1f mm in it at most, %.1f allowed; the hands %.0f cm down at the end" % [deep * 1000.0, jaw * 1000.0, low * 100.0])
+	# the same again, with a step of no time after each one of the next stroke
+	fig.hold(axe)
+	_stand(fig, full)
+	fig.play("ual_chop")
+	var off := 0.0
+	for k in range(1, ends):
+		_one_step(fig, full)
+		if k >= one:
+			_nought(fig, full)
+			off = maxf(off, _gone(_look(fig), at[k]))
+	ok("%s: with a pause after each step of that the hands go the same way" % name, off <= 0.001, "%.2f mm off it at most" % (off * 1000.0))
 
 
 ## The quick draw, beside the same one with both hands on the pistol all along, and with one all along (in the idle too)

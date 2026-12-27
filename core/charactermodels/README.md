@@ -329,7 +329,9 @@ passes the face (Chop's top turns the left shoulder under the chin and holds bot
 hands come down together by twice the depth, five times over and 40 cm in all, no further than the left arm reaches,
 and then the elbow swings about the shoulder-to-wrist line, away from what is left, the way it first went while the need
 lasts (`elbowDown`, `fig.jawNeed`). (The Godot figure's `_elbow_down` finds where round that line the arm is farthest out and goes
-that way as far as it takes, 2026-12-27: turned as the page does it, an arm nearly stretched went from 5 cm in to 10.) It is switched on per clip: on the melee clips (Overhead chop, Heavy blunt swing,
+that way as far as it takes, 2026-12-27: turned as the page does it, an arm nearly stretched went from 5 cm in to 10. And it lets
+both hands up again by 6.5 m a clip second at most, `LET_UP`: where one stroke goes over into the next they went up 28 cm in one step
+and straight back down.) It is switched on per clip: on the melee clips (Overhead chop, Heavy blunt swing,
 which have the same fault) it lowered the windup 40 cm.
 *The bow* has no modelled string: the figure draws it between the limb tips (`string`), through the right hand while
 that hand is behind the bow, turns the bow about its handle to face the drawing hand, and lays the arrow from the

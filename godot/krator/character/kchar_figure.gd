@@ -1385,6 +1385,7 @@ const CLEAR_OVER := 0.25                # clip seconds a clip takes, from its st
 var _both := 1.0                        # both hands' weight (two_when) as the step before had it,
 var _jaw_clear := 0.0                   # how much of clear_jaw's swing of the elbow (0..1),
 var _down := 0.0                        # and how far down clear_jaw had both hands, metres
+const LET_UP := 6.5                     # metres a clip second they come up from there at most (slower, the blow has fallen before they are up)
 var _begun: Array[float] = [1.0, 0.0, 0.0]   # those three as they were when the clip began: what it goes over from
 var _since := INF                       # clip seconds since then (_slide); INF: its own at once
 const MOVE := 0.45
@@ -2999,7 +3000,6 @@ func _two_hands(dt: float) -> void:
 	var cj := bool(info.get("clear_jaw", false))
 	_both = w2
 	_jaw_clear = lerpf(_begun[1], 1.0 if cj else 0.0, own)
-	_down = 0.0
 	if w2 <= 0.0 or _onto <= 0.0:        # (as one gets up it leans on the ground)
 		_no_hold()
 		return
@@ -3107,6 +3107,7 @@ func _two_hands(dt: float) -> void:
 	_reach_eased(ELBOW, arm, W, qa, dt, _to_side(own_l, out_of[0], (W - S).normalized(), out_of[2]))
 	var out_l := _gp(fore).origin - S
 	var out_r := _gp(int(r_arm[1])).origin - _gp(int(r_arm[0])).origin
+	var had := _down - LET_UP * cadence * maxf(dt, 0.0)      # (how far down they still are at the least, from the last step)
 	# both hands come up again from where clear_jaw had them in the clip before, no further from the left shoulder than its arm reaches
 	_down = _begun[2] * (1.0 - own)
 	if _down > 0.0:
@@ -3135,6 +3136,14 @@ func _two_hands(dt: float) -> void:
 		_reach_arm(up, fore, hand, W, qa, out_l, 1.0)
 		still = _elbow_down(up, fore, hand, qa, 0.0)
 		go += 1
+	# and they are not let go of at once: as a chop's next stroke begins the arm is out of the jaw within two steps, and they went up by as
+	# much as 28 cm in one of them and straight back down, for the clip brings them down there. (After the loop, which begins afresh in every
+	# step as before: begun from where the last one had them it ran ahead of the clip, 22 cm in a step of 1/144 s, and went on in a pause)
+	if _down < had:
+		W += _bring(r_arm, Vector3.DOWN * (had - _down), out_r)
+		W += _bring(r_arm, (S - W).normalized() * clampf(W.distance_to(S) - (l1 + l2 - 0.01), 0.0, MOVE), out_r)
+		_reach_arm(up, fore, hand, W, qa, out_l, 1.0)
+		_down = had
 	jaw_need = _elbow_down(up, fore, hand, qa, _jaw_clear) if _jaw_clear > 0.0 else 0.0
 	if dW > l1 + l2 - 0.01 and _jaw_clear > 0.0:
 		var rh3: int = int(r_arm[2])
@@ -3177,12 +3186,13 @@ func _no_hold() -> void:                 # (the next step with one begins afresh
 	_forget_turns()
 
 
-# the next step has the arms turned as its pose has them, at once
+# the next step has the arms turned as its pose has them, at once, and both hands no further down than that asks for
 func _forget_turns() -> void:
 	_eased.clear()
 	_going.clear()
 	_brings = false
 	_clear = NAN
+	_down = 0.0
 
 
 # how far the right arm brings the prop in for a left wrist at W, from the shoulder at S with an arm so long. A prop standing on the
