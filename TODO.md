@@ -310,6 +310,25 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
+## Children in crowds: merge the fix that is already there *(2026-12-27, `claude/loving-bohr-eqnijc`; the owner: add it here)*
+
+- **A crowd's child is a grown-up in children's clothes, taller than the adults** (by 7% at nine, 13% at five; Skyroost's
+  six show it). Still so on `main` (f044f8ed1) and on `claude/loving-bohr-eqnijc`: `KCharFigure.apply` gives a crowd
+  figure the child's scale but not its shape. In `sleep`, `sit` and `kneel_pray` it also hangs 13 to 47 cm too high.
+- **Two branches fix it and neither is merged: take what is there, do not write a third.** `claude/gallant-edison-maoqja`
+  (73b8b4170, a70d0a206) has a test of its own, `godot/tests/character/crowd_children_test.gd`.
+  `claude/focused-cerf-fmqf9w` (3ef6cabd5) does it another way and also gives Erewhon its children (`er_sim_layer.gd`).
+  They clash in `kchar_figure.gd`, `kchar_native_kits.gd` and `sim_crowd.gd`. Suggested, not tried: the first one's crowd
+  code with the second one's Erewhon.
+- **Watch for, when merging:** the first leaves out a child whose clothes a checkout has not got, and Erewhon hands out
+  its bodies by their place in `npcs`, so everyone after that child would shift (`sk_town.gd` now goes by id there).
+  `hips_k = 1.0 if crowd_lite` (6b75ef36, `claude/awesome-planck-yo0y5p`) was for a child on a grown body's legs: leave it
+  out.
+- **Neither has met the seats of `claude/loving-bohr-eqnijc`** (`KCharFigure.seat_h`, the ground sitters). With both in,
+  run `crowd_children_test`, `ground_sitters_test`, `seat_heights_test`, `crowd_clothes_test` and `far_mesh_test`, look at
+  a crowd's child sat on the ground and on a low seat, and strike "the children are drawn with adult bodies" from
+  `openworld/catch-bowl/PLAN-BANDS.md`.
+
 ## Open after the 2026-12-17 sweep
 
 - **Dinosaurs into the game** (`tools/dino_trial/TRIAL.md`): `kits/fauna` variants (raptor as `riding-raptor` or Dalab's
