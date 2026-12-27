@@ -87,8 +87,8 @@ const TRADE_OF_KEY := {
 var floor_terraces: Array[Dictionary] = []
 const LIFT_LEDGE: Array[Vector2] = [Vector2(13.0, -620.6), Vector2(0.0, -620.6), Vector2(-8.5, -620.6), Vector2(-44.0, -620.8)]      # the lift road's first way, before the lift's stage and the mesa's foot
 const LIFT_LEDGE_FALL := 8.2
-const WEST_TRACK: Array[Vector2] = [Vector2(-746.0, 430.7), Vector2(-723.0, 408.5), Vector2(-691.5, 391.6), Vector2(-688.5, 397.0), Vector2(-692.0, 425.0), Vector2(-689.5, 430.7),
-	Vector2(-659.5, 411.9), Vector2(-643.5, 402.1)]      # the west gate's track, from field path to field path
+const WEST_TRACK: Array[Vector2] = [Vector2(-764.73, 441.52), Vector2(-714.0, 403.7), Vector2(-694.0, 393.0), Vector2(-677.0, 375.0), Vector2(-659.0, 365.6),
+	Vector2(-651.5, 363.2), Vector2(-645.5, 363.6), Vector2(-640.0, 366.6)]      # the west gate's track, between the fields and round the end of the last one
 var farm_cells: Array[Dictionary] = []       # PRF.plan's field cells (corners in x, z)
 var palisade_runs: Array = []                # PRF.plan's palisade runs (Array[Vector2] each)
 var palisade_poly := PackedVector2Array()
@@ -1003,9 +1003,10 @@ func _build_pads_and_roads() -> void:
 			tp.append(Vector2(float((q2_v as Array)[0]), float((q2_v as Array)[1])))
 		var tt := _thin2(tp, 24.0)
 		if str((tk_v as Dictionary).get("name", "")) == "the track from the west gate":
-			# (the plan's runs straight through three fields: along the paths between them)
-			tt = tt.filter(func(q: Vector2) -> bool: return q.x < -745.0) + WEST_TRACK
+			# (the plan's runs straight through three fields)
+			tt = tt.filter(func(q: Vector2) -> bool: return q.x < -770.0) + WEST_TRACK
 			_fields_back_from(WEST_TRACK, 2.3)
+			_fields_back_from(WEST_TRACK.slice(5), 4.3)          # (the beasts turn round there)
 		ground_trails.append({"id": "farm_" + str((tk_v as Dictionary).get("name", "")).validate_node_name(), "pts": tt})
 	for ct_v: Variant in ((P.get("camps_full", {}) as Dictionary).get("tracks", []) as Array):
 		var cp: Array = []
@@ -1033,17 +1034,21 @@ func _build_pads_and_roads() -> void:
 			ground_trails.append({"id": "track_transship_yard", "pts": [Vector2(float(gt_t["x"]), float(gt_t["z"])), TRANSSHIP_YARD]})
 
 
-## the fields beside a track end `gap` metres short of its middle: a corner nearer than that goes back along its field's long side
+## the fields beside a track end `gap` metres short of its middle: either long side of one that comes nearer is cut back from the end next to the track
 func _fields_back_from(track: Array, gap: float) -> void:
 	for fc: Dictionary in farm_cells:
 		var cn: Array[Vector2] = fc["corners"]
 		if cn.size() != 4:
 			continue
-		for i: int in 4:
-			var to: Vector2 = cn[i ^ 1]
-			for k: int in range(1, track.size()):
-				while Geometry2D.get_closest_point_to_segment(cn[i], track[k - 1], track[k]).distance_to(cn[i]) < gap and cn[i].distance_to(to) > 1.0:
-					cn[i] = cn[i].move_toward(to, 0.1)
+		for k: int in range(1, track.size()):
+			for i: int in [0, 2]:
+				var off := func(c: Vector2) -> float: return Geometry2D.get_closest_point_to_segment(c, track[k - 1], track[k]).distance_to(c)
+				var near: int = i if off.call(cn[i]) < off.call(cn[i + 1]) else i + 1
+				while cn[i].distance_to(cn[i + 1]) > 1.0:
+					var q := Geometry2D.get_closest_points_between_segments(cn[i], cn[i + 1], track[k - 1], track[k])
+					if q[0].distance_to(q[1]) >= gap:
+						break
+					cn[near] = cn[near].move_toward(cn[near ^ 1], 0.1)
 
 
 static func _thin2(pts: Array, step: float) -> Array:
