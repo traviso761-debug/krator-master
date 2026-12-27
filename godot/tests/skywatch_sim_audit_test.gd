@@ -523,7 +523,8 @@ func _observe_vehicles(t: float) -> void:
 		var d: float = p.distance_to(prev_cart_pos[ki] as Vector3)
 		if d > CART_TELEPORT_M:
 			_off("C1 cart teleport", d, "cart %d at %s: %.0f m in a minute %s to %s (%s)" % [ki, _hm(t), d, _v(prev_cart_pos[ki]), _v(p), str(ct["state"])])
-		elif not mv and not bool(prev_cart_moving[ki]) and d > CART_HOP_M:
+		elif not mv and not bool(prev_cart_moving[ki]) and d > CART_HOP_M and not (float(ct.get("arrive_min", 0.0)) > t - 1.0 and d <= float(ct["path_total_m"]) + 3.0):
+			# (a short trip that began and ended since the last look is no hop)
 			_off("C2 cart hop", d, "cart %d at %s: %.1f m while standing %s to %s (%s at %s)" % [ki, _hm(t), d, _v(prev_cart_pos[ki]), _v(p), str(ct["state"]), str(ct.get("bay_pid", ct.get("place_id", "")))])
 		cart_was_pos[ki] = prev_cart_pos[ki]
 		prev_cart_pos[ki] = p

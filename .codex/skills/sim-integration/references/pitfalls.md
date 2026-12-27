@@ -188,3 +188,14 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **A test that returns early from `_process` loops**: an error before `quit()` ends `_process` and the next frame runs it
   again, forever (loj_twenny_unrest_test, 50 minutes of errors). Guard with a frame counter so the body runs once. Config
   dicts from a `const` are read-only: `duplicate(true)` before editing one in a test.
+- **Overlaps cured by moving the vehicle**: Skywatch's headway pass threw any cart that came within 6 m of another to a free
+  spot, every frame: 1,150 jumps in 50 minutes, up to 24 m, and it hid the layout faults under it (a caravan parked across
+  the freight apron's only way in, two shops' bays on one spot, bays running down a hill). A vehicle's place is a pure
+  function of its way and the time; traffic only makes it wait (its times are put later by what it waits). Judge nearness by
+  the vehicles' shapes (their middle lines, the beast included), not by their centres: a point rule stopped carts a third of the time.
+- **Carts that wait need rules for crossings**: with only "stop before what is near", carts that turn stop each other inside
+  a crossing and a caravan's gap fills with carts that block it. Nobody enters a crossing that another crosses the other way
+  or turns on, a caravan's road ahead counts as taken, a yard with one way in takes one vehicle at a time, and who is bound
+  for it waits before the last crossing, not on it. Of two rules that let one go first, both must name the same one.
+- **"The same task goes on" is not "it stands where it stood"**: a porter that had stood by the one it carried with took up
+  the same work alone, and was back on its own spot 11 m off at once. Compare the place with the spot and walk if they differ.
