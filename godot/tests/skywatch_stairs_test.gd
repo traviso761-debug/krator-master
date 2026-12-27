@@ -1,7 +1,7 @@
 extends SceneTree
 ## Skywatch's people on its stairs and bridges (skywatch/sw_ways.gd, krator/character/kchar_climb.gd), headless:
 ##   <godot> --headless --path godot --script res://tests/skywatch_stairs_test.gd
-## One who walks up or down a stair of the town puts its feet on the treads, at every range it is drawn at, and they stand as
+## No step of the town's stairs is higher than one goes up at a walk. One who walks up or down a stair of the town puts its feet on the treads, at every range it is drawn at, and they stand as
 ## still there and as high over the stone as on the level; so does one who goes across a stair, or stops on it to talk. Two with
 ## a crate go up as two, the crate as steep as the stair. A way up the tower or over to a minaret goes by the stair and the
 ## bridge that are there, and none on the mesa goes through steps or a wall, or over an open stairwell. In the town's own frame (tick_frame). PASS or FAIL per check; any
@@ -21,6 +21,8 @@ const STAIRS := [
 const SMOOTH := [["orr_porch", "st2_b"], ["st2_b", "st2_a"], ["st2_a", "mer_n"], ["mer_n", "st3_b"], ["st3_b", "st3_a"], ["st3_a", "sum_door"],
 	["min_br_in_0", "min_br_out_0"], ["min_br_out_0", "min_top_0"]]
 const SAME := 0.03                       # metres: a foot stands so near as high over the stone as on the level
+const HIGH := 0.19                       # a step of a stair of this town is no higher, and one goes on no less than DEEP over it
+const DEEP := 0.25
 const STILL := 0.62                      # metres a second: and slides hardly more (on the level the clip's own does 0.5)
 const HOP := 0.055                       # metres in a slow frame: a walk goes 4.4 cm in it
 const DROP := 0.055                      # and the hips no more over the line the walker goes by
@@ -72,6 +74,7 @@ func _run() -> void:
 	(sim.get("caravaneer_actors") as Array).clear()
 	crowd.call("flush_spawns")
 	_treads()
+	_steps()
 	var slots := _slots()
 	if slots.size() < 4:
 		return ok("four people of the town are drawn as whole figures", false, "%d" % slots.size())
@@ -127,6 +130,37 @@ func _run() -> void:
 	_crown()
 	_well(who[0])
 	_crate(who[0], who[2], level)
+
+
+## every stair as one finds it who goes up its middle: how high each step is, from the ground before it to the landing, and how
+## far it is to the next
+func _steps() -> void:
+	for w: Dictionary in sw.get("citadel_builder").get("walkways"):
+		if int(w["treads"]) == 0:
+			continue
+		var a: Vector3 = w["pts"][0]
+		var b: Vector3 = w["pts"][1]
+		var run := Vector2(b.x - a.x, b.z - a.z).length()
+		var n := ceili(run / 0.01) + 60
+		var was := NAN
+		var from := NAN
+		var most := 0.0
+		var least := INF
+		var steps := 0
+		for k in range(-30, n):
+			var s := k * 0.01
+			var p := a.lerp(b, s / run)
+			p.y = clampf(p.y, a.y, b.y)
+			var y := _floor(p)
+			if not is_nan(was) and absf(y - was) > 0.02:
+				most = maxf(most, absf(y - was))
+				if not is_nan(from) and steps > 1 and p.y < b.y:
+					least = minf(least, s - from)
+				from = s
+				steps += 1
+			was = y
+		ok("the stair from (%.0f, %.0f, %.0f) up has steps to walk on" % [a.x, a.y, a.z], steps > 8 and most <= HIGH and least >= DEEP,
+			"%d steps, the highest %.0f cm, the shortest %.0f cm deep" % [steps, most * 100.0, least * 100.0])
 
 
 ## what was seen of them, against what is seen of them on the level from as far

@@ -14,7 +14,7 @@ const LIP := 0.09               # metres a tread reaches out over the one below 
 const STANDS := 0.54            # a foot stands from so much of a step before the hips are over it to as much after
 const LIFTS := 0.27             # of its way through the air a foot at a tread's height needs so much to be up over the next edge
 const LIFTS_TWO := 0.13         # the same where it takes two treads at once: the edge of the one between is right before its toes
-const BACK := 0.05              # metres: and going up its feet are so much nearer the edge of their own, which is no deeper than they are long
+const BACK := 0.05              # metres: and going up its feet are so much nearer the edge of their own, which is no deeper than they are long (and down, where the host says "heels": the riser behind is as near)
 const CATCH := 0.15             # seconds its own walk takes to fall in with the treads'
 const LETS := 0.12              # and what it did before (it came on the stair, stopped on it, left it) is let go of in
 const REACH := 0.995            # of a leg's length it stretches to at most
@@ -408,9 +408,11 @@ static func _top(on: Dictionary, n: int) -> float:
 	return on["ends"][k] if on.has("ends") and on["ends"].has(k) else clampf(k + 0.5, 0.0, on["treads"]) * on["high"]
 
 
-## how far past a tread's middle a foot goes on it: the landing may reach over some of the last one
+## how far past a tread's middle a foot goes on it: the landing may reach over some of the last one, or begin where it ends
 static func _mid(on: Dictionary, n: int) -> float:
-	return on["mids"].get(n, 0.0) if on.has("mids") else -BACK if on.has("two") and on["up"] > 0 and n >= 0 and n < on["treads"] else 0.0
+	if on.has("mids") and on["mids"].has(n):
+		return on["mids"][n]
+	return -BACK if on.has("two") and (on["up"] > 0 or on["up"] < 0 and on.has("heels")) and n >= 0 and n < on["treads"] else 0.0
 
 
 ## where that end of a foot is which stands on the last tread under a landing that reaches out over the stair

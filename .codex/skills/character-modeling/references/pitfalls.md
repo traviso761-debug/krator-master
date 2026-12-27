@@ -496,12 +496,15 @@ area you are about to change.
   shares its pose (`_far_pose`) has another's steps.
 - **What a ray meets on a stair may not be what is drawn**: Skywatch's flights are boxes to the eye and one smooth ramp
   to a body, half a tread off. And a landing may reach out over the stair's last tread (by 30 and 54 cm on two of
-  them): a foot in the middle of that tread was in the landing. Measure heel, ball and tip against the drawn boxes,
+  them, until each flight was ended at its landing's edge): a foot in the middle of that tread was in the landing. Measure heel, ball and tip against the drawn boxes,
   from end to end: `tests/skywatch_stairs_test.gd` has the town's builder draw each flight once more for them.
-- **Small treads are taken two at a time** (`climbs["two"]`; lofts and house stairs, 17 to 22 cm high and 26 to 34
-  deep): one tread a step is a patter. The foot then has to clear the edge of the tread between, right before its
+- **Small treads are taken two at a time** (`climbs["two"]`; lofts and house stairs, and since 2026-12-27 the town's
+  own, all 16 to 22 cm high and 26 to 34 deep): one tread a step is a patter. The foot then has to clear the edge of the tread between, right before its
   toes: it lifts twice as fast (`LIFTS_TWO`), and going up it is set down 5 cm nearer the edge (`BACK`), or its heel's
-  swing is in the riser; going down that would put its ball over the edge.
+  swing is in the riser; going down that would put its ball over the edge of an open house stair, but on treads that lie
+  over each other (`climbs["heels"]`) the heel needs it there too.
+- **A person's feet are placed by the floor they stand on, not by the town's bare ground** (`KCharFigure.foot_ik`, sim_crowd.gd
+  `_foot_ground_of`): paving lies a hand over the ground, and near the viewer everybody on it stood 5 cm in the stone.
 - **Two hands on one load want one turn of the trunk** (`_hands_lean`): turned for the hand that was worse off, then
   for the other, the trunk of one behind a crate ended up bent to a side, and a hand up to 34 cm off its hold. It takes
   the least turn that brings both within reach.

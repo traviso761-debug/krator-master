@@ -16,6 +16,7 @@ const BY := 1.5                 # one who is so many treads from a stair's end f
 const SAME := 0.03              # metres: a floor so near the height a stair ends at is as high as that
 const FOOT := 0.28              # and so much of a tread has to be seen for a foot to go on it
 const LIP := KCharFigure.KCharClimb.LIP
+const TWO := 0.28               # metres: steps no higher than this are taken two at a time (at a walk's pace, one at a time they would run)
 
 var ways: Array[Dictionary] = []
 var floor_at := Callable()      # (Vector3) -> the height of the floor there, NAN: none; not set: the ways' own ends are the floor
@@ -34,10 +35,23 @@ func setup(walkways: Array) -> void:
 			way["run"] = run.length()
 			way["dir"] = Vector3(run.x, 0.0, run.y) / run.length()
 			way["heads"] = atan2(run.x, run.y)
+			var n: int = way["treads"]
+			var one := (pts[-1] - pts[0]) / n
+			way["foot"] = pts[0]
+			way["from"] = 0.0            # (how far past that foot the slope begins, and ends)
+			way["to"] = way["run"]
+			if w.has("ends"):
+				way["ends"] = w["ends"]          # (known: nothing to look for; sw_inside.gd has them by twos already)
+			elif one.y <= TWO and n % 2 == 0:
+				# (every other tread, from the first: as deep and as high as two, each with one of them in its middle)
+				way["two"] = true
+				way["treads"] = n / 2
+				way["foot"] = pts[0] - 0.5 * one
+				way["from"] = 0.5 * way["run"] / n
+				way["to"] += way["from"]
+				way["mids"] = {n / 2: 0.5 * FOOT + LIP - way["from"]}      # (on the landing a foot goes no nearer its edge than this)
 			way["deep"] = run.length() / way["treads"]
 			way["high"] = (pts[-1].y - pts[0].y) / way["treads"]
-			if w.has("ends"):
-				way["ends"] = w["ends"]          # (known: nothing to look for)
 		ways.append(way)
 
 
@@ -132,7 +146,7 @@ func _across(a: Vector3, b: Vector3) -> Array:
 		var to := _in(w, b)
 		var t0 := 0.0
 		var t1 := 1.0
-		for lim: Array in [[from.x, to.x, -w["half"], w["half"]], [from.y, to.y, 0.2, w["run"] - 0.2]]:
+		for lim: Array in [[from.x, to.x, -w["half"], w["half"]], [from.y, to.y, w["from"] + 0.2, w["to"] - 0.2]]:
 			var d: float = lim[1] - lim[0]
 			if absf(d) < 1e-4:
 				if lim[0] < lim[2] or lim[0] > lim[3]:
@@ -241,7 +255,7 @@ func sides(pts: Array[Vector3], legs: Dictionary) -> PackedVector3Array:
 		var on: Dictionary = legs[i]
 		if on.get("up", 0) == 0:
 			continue
-		# (one that is gone up two treads at a time may end a tread short of the floor: sw_inside.gd)
+		# (one that is gone up two treads at a time may end a tread short of the floor)
 		var step := 0.15 if not ways[on["way"]]["two"] else 0.3
 		for k: int in [i - 1, i + 1]:
 			if k > 0 and k < n and not legs.has(k) and left[k].dot(left[i]) > ALONG and absf(pts[k].y - pts[k - 1].y) < step:
@@ -259,7 +273,7 @@ func by(on: Dictionary, p: Vector3) -> bool:
 	var there := _in(w, p)
 	if on["up"] == 0:
 		return absf(there.x) < w["half"]
-	return there.y > -BY * w["deep"] and there.y < w["run"] + BY * w["deep"]
+	return there.y > w["from"] - BY * w["deep"] and there.y < w["to"] + BY * w["deep"]
 
 
 ## how high the ground is at a place on a leg that goes by a way, or across it; `y` the leg's own height there
@@ -272,10 +286,10 @@ func height(on: Dictionary, p: Vector3, y: float, drawn: bool) -> float:
 		return lerpf(y, _plane(w, there.y), clampf((w["half"] - absf(there.x)) / SIDE, 0.0, 1.0))
 	if not drawn:
 		return _plane(w, there.y)
-	var foot: float = w["pts"][0].y
+	var foot: float = w["foot"].y
 	var ends := _ends(w)
-	if there.y <= 0.0 or there.y >= w["run"]:
-		return foot + ends[-1 if there.y <= 0.0 else w["treads"]]
+	if there.y <= w["from"] or there.y >= w["to"]:
+		return foot + ends[-1 if there.y <= w["from"] else w["treads"]]
 	return maxf(foot + ends[-1], _plane(w, there.y))
 
 
@@ -284,25 +298,28 @@ func climbs(on: Dictionary, p: Vector3) -> Dictionary:
 	if not on.has("up"):
 		return on if absf(on["slope"]) > 0.02 else {}
 	var w := ways[on["way"]]
-	var out := {"at": _in(w, p).y, "y": p.y - w["pts"][0].y, "deep": w["deep"], "high": w["high"], "treads": w["treads"], "heads": w["heads"], "up": on["up"], "ends": _ends(w)}
+	var out := {"at": _in(w, p).y, "y": p.y - w["foot"].y, "deep": w["deep"], "high": w["high"], "treads": w["treads"], "heads": w["heads"], "up": on["up"], "ends": _ends(w)}
 	if w["two"]:
 		out["two"] = true
+		if not w["inside"]:
+			out["heels"] = true
+	if w.has("mids"):
+		out["mids"] = w["mids"]
 	if w.has("edge"):
 		out["edge"] = w["edge"]
-		out["mids"] = w["mids"]
 	return out
 
 
 ## (how far beside the middle of a stair, and how far past its foot)
 static func _in(w: Dictionary, p: Vector3) -> Vector2:
-	var foot: Vector3 = w["pts"][0]
+	var foot: Vector3 = w["foot"]
 	var dir: Vector3 = w["dir"]
 	return Vector2((p.x - foot.x) * dir.z - (p.z - foot.z) * dir.x, (p.x - foot.x) * dir.x + (p.z - foot.z) * dir.z)
 
 
 ## the line through the middles of its treads
 static func _plane(w: Dictionary, at: float) -> float:
-	return w["pts"][0].y + clampf(at / w["deep"], 0.0, w["treads"]) * w["high"]
+	return w["foot"].y + clampf(at, w["from"], w["to"]) / w["deep"] * w["high"]
 
 
 ## how high over its foot a stair's ends are: the ground before it (-1), its first tread and its last, and the landing past it.
@@ -314,12 +331,16 @@ func _ends(w: Dictionary) -> Dictionary:
 	var n: int = w["treads"]
 	var deep: float = w["deep"]
 	var high: float = w["high"]
-	var out := {-1: 0.0, 0: 0.5 * high, n - 1: (n - 0.5) * high, n: n * high}
+	var out := {-1: w["from"] / deep * high, 0: 0.5 * high, n - 1: (n - 0.5) * high, n: w["to"] / deep * high}
 	if floor_at.is_valid():
 		for k: int in [-1, 0, n]:
-			var y := _found(w, [-0.4, 0.5 * deep, w["run"] + 0.4][mini(k + 1, 2)])
-			if absf(y - out[k]) > SAME and absf(y - out[k]) < 0.3 and (k != 0 or y > out[k]):
+			var y := _found(w, [w["from"] - 0.4, 0.5 * deep, w["to"] + 0.4][mini(k + 1, 2)])
+			if absf(y - out[k]) > (SAME if k != 0 else 0.0) and absf(y - out[k]) < 0.3 and (k != 0 or y > out[k]):
 				out[k] = y
+		if w["two"]:                     # (its landings begin where it ends: sw_citadel_builder.gd)
+			if Engine.get_physics_frames() > 2:
+				w["ends"] = out
+			return out
 		var edge: float = w["run"] - LIP     # of the landing
 		while edge > w["run"] - LIP - deep and absf(_found(w, edge - 0.02) - out[n]) < SAME:
 			edge -= 0.02
@@ -336,4 +357,4 @@ func _ends(w: Dictionary) -> Dictionary:
 
 ## how high over a stair's foot the floor is so far past it (NAN: none is found)
 func _found(w: Dictionary, at: float) -> float:
-	return floor_at.call(w["pts"][0] + w["dir"] * at + Vector3(0.0, _plane(w, at) - w["pts"][0].y, 0.0)) - w["pts"][0].y
+	return floor_at.call(w["foot"] + w["dir"] * at + Vector3(0.0, _plane(w, at) - w["foot"].y, 0.0)) - w["foot"].y

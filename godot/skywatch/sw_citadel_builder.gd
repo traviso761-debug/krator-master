@@ -34,6 +34,8 @@ var walk_audit_waypoints: Dictionary = {}
 # is smooth)}
 var walkways: Array[Dictionary] = []
 
+const LAMPS_APART := 4.6         # metres between the lanterns by a long flight of steps
+
 var stats: Dictionary = {
 	"wings_and_halls": 0,
 	"walkable_chambers": 0,
@@ -316,7 +318,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 65.8), PI * 0.5)
 
 	# --- 3. Internal Rock-Cut Porter Ramp-Stair (`x = -20.0, z = 44.0 -> 20.90, y = +4.52 -> +16.52 m`, flush with Vault slab!) ---
-	_build_straight_stair_flight(bgrp, Vector3(-20.0, 4.52, 44.0), Vector3(-20.0, 16.52, 20.90), 4.4, 34)
+	_build_straight_stair_flight(bgrp, Vector3(-20.0, 4.52, 44.0), Vector3(-20.0, 16.52, 20.90), 4.4, 68)
 	_add_box(bgrp, Vector3(-22.85, 14.0, 32.4), Vector3(0.85, 19.6, 24.4), "band_brick", true)
 	_add_box(bgrp, Vector3(-17.15, 14.0, 32.4), Vector3(0.85, 19.6, 24.4), "band_brick", true)
 	_add_walk_ramp(bgrp, Vector3(-20.0, 11.20, 44.0), Vector3(-20.0, 23.20, 20.90), 5.8, "rubble", true)
@@ -381,7 +383,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.build_brass_chandelier(bgrp, Vector3(18.0, 23.45, 5.0), 3.6, 0.80, interior_lights, 1.75, false)
 
 	# --- 5. East Mesa Cloister Stairwell (`x = +26.0, z = +21.0 -> +39.42, y = +16.52 -> +28.02 m`, flush with Mesa landing!) ---
-	_build_straight_stair_flight(bgrp, Vector3(26.0, 16.52, 21.0), Vector3(26.0, 28.02, 39.42), 3.3, 28)
+	_build_straight_stair_flight(bgrp, Vector3(26.0, 16.52, 21.0), Vector3(26.0, 28.02, 39.42), 3.3, 64)
 	_add_box(bgrp, Vector3(26.0, 27.80, 40.3), Vector3(4.6, 0.44, 1.8), "floor_flagstone", true)
 	# Retaining shaft walls (`x = 23.80`, `x = 28.20`, flush with `y = 28.00 m` Mesa rim + side parapets stopping north of Torana!)
 	_add_box(bgrp, Vector3(23.80, 21.80, 29.8), Vector3(0.50, 12.4, 19.8), "band_brick", true)
@@ -571,12 +573,12 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	var hs_grp := Node3D.new()
 	hs_grp.name = "HillsideTerraceStairs"
 	root.add_child(hs_grp)
-	# 1. Lower East Stair (`~30.2 deg`): Forecourt `(-8.3, 4.52, 87.8)` -> Terrace I Landing `(-8.3, 11.52, 75.8)`
-	_build_straight_stair_flight(hs_grp, Vector3(-8.3, 4.52, 87.8), Vector3(-8.3, y1, 75.8), 2.8, 22)
-	# 2. Middle West Stair (`~29.5 deg`): Terrace I `(-31.1, 11.52, 78.8)` -> Terrace II Sundial Courtyard `(-31.1, 19.12, 65.4)`
-	_build_straight_stair_flight(hs_grp, Vector3(-31.1, y1, 78.8), Vector3(-31.1, y2, 65.4), 2.6, 22)
-	# 3. Upper East Stair (`~30.0 deg`): Terrace II `(-8.9, 19.12, 65.6)` -> Mesa Crown Plaza `(-8.9, 28.03, 50.2)` + flush Mesa landing!
-	_build_straight_stair_flight(hs_grp, Vector3(-8.9, y2, 65.6), Vector3(-8.9, 28.03, 50.2), 2.8, 25)
+	# 1. Lower East Stair (`~30.2 deg`): Forecourt `(-8.3, 4.52, 87.8)` -> Terrace I Landing `(-8.3, 11.52, 75.95)`
+	_build_straight_stair_flight(hs_grp, Vector3(-8.3, 4.52, 87.8), Vector3(-8.3, y1, 75.95), 2.8, 40)
+	# 2. Middle West Stair (`~29.5 deg`): Terrace I `(-31.1, 11.52, 78.8)` -> Terrace II Sundial Courtyard `(-31.1, 19.12, 65.6)`
+	_build_straight_stair_flight(hs_grp, Vector3(-31.1, y1, 78.8), Vector3(-31.1, y2, 65.6), 2.6, 44)
+	# 3. Upper East Stair (`~30.0 deg`): Terrace II `(-8.9, 19.12, 65.6)` -> Mesa Crown Plaza `(-8.9, 28.03, 50.55)` + flush Mesa landing!
+	_build_straight_stair_flight(hs_grp, Vector3(-8.9, y2, 65.6), Vector3(-8.9, 28.03, 50.55), 2.8, 50)
 	_add_box(hs_grp, Vector3(-8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
 
 	walk_audit_waypoints["hillside_terrace_1"] = Vector3(-20.5, y1 + 0.16, 69.5)
@@ -703,9 +705,9 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	var ehs_grp := Node3D.new()
 	ehs_grp.name = "EastHillsideTerraceStairs"
 	root.add_child(ehs_grp)
-	_build_straight_stair_flight(ehs_grp, Vector3(8.3, 4.52, 87.8), Vector3(8.3, y1, 75.8), 2.8, 22)
-	_build_straight_stair_flight(ehs_grp, Vector3(31.1, y1, 78.8), Vector3(31.1, y2, 65.4), 2.6, 22)
-	_build_straight_stair_flight(ehs_grp, Vector3(8.9, y2, 65.6), Vector3(8.9, 28.03, 50.2), 2.8, 25)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.3, 4.52, 87.8), Vector3(8.3, y1, 75.95), 2.8, 40)
+	_build_straight_stair_flight(ehs_grp, Vector3(31.1, y1, 78.8), Vector3(31.1, y2, 65.6), 2.6, 44)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.9, y2, 65.6), Vector3(8.9, 28.03, 50.55), 2.8, 50)
 	_add_box(ehs_grp, Vector3(8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
 
 	walk_audit_waypoints["east_terrace_1"] = Vector3(20.5, y1 + 0.16, 69.5)
@@ -2200,15 +2202,15 @@ func _build_continuous_spire_stairways(root: Node3D) -> void:
 	st_grp.name = "SpirePilgrimStairways"
 	root.add_child(st_grp)
 
-	# Flight 1 (Rock-Cut South Mesa Canyon Stair): Forecourt `(0, 4.55, 84.5)` -> South Mesa Rim `(0, 28.03, 50.5)` (`34.6°` bedrock cleft!)
-	_build_straight_stair_flight(st_grp, Vector3(0.0, 4.55, 84.5), Vector3(0.0, 28.03, 50.5), 6.2, 44)
+	# Flight 1 (Rock-Cut South Mesa Canyon Stair): Forecourt `(0, 4.55, 84.5)` -> South Mesa Rim `(0, 28.04, 50.6)` (`34.6°` bedrock cleft!)
+	_build_straight_stair_flight(st_grp, Vector3(0.0, 4.55, 84.5), Vector3(0.0, 28.04, 50.6), 6.2, 132)
 	_add_box(st_grp, Vector3(0.0, 27.82, 48.8), Vector3(7.2, 0.44, 3.6), "floor_flagstone", true)
 
 	# Four Short Temple Plinth Flights (`y = +28.02 -> +31.25 m`) from the Mesa Cloister Court onto the Central Orrery Plinth (`S, N, E, W`)!
-	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, 28.2), Vector3(0.0, 31.25, 22.4), 6.0, 9)
-	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, -28.2), Vector3(0.0, 31.25, -22.4), 6.0, 9)
-	_build_straight_stair_flight(st_grp, Vector3(28.2, 28.02, 0.0), Vector3(22.4, 31.25, 0.0), 6.0, 9)
-	_build_straight_stair_flight(st_grp, Vector3(-28.2, 28.02, 0.0), Vector3(-22.4, 31.25, 0.0), 6.0, 9)
+	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, 28.2), Vector3(0.0, 31.25, 22.95), 6.0, 18)
+	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, -28.2), Vector3(0.0, 31.25, -22.95), 6.0, 18)
+	_build_straight_stair_flight(st_grp, Vector3(28.2, 28.02, 0.0), Vector3(22.95, 31.25, 0.0), 6.0, 18)
+	_build_straight_stair_flight(st_grp, Vector3(-28.2, 28.02, 0.0), Vector3(-22.95, 31.25, 0.0), 6.0, 18)
 
 	# Flight 2 (Lower Tower Masonry Wall-Stair): Orrery Plinth `(-4/56*TAU, y=31.245, R=23.00)` -> Meridian Gallery `(-25..-28/56*TAU, y=53.000, R=20.60)`!
 	_build_helical_cliff_stair_smooth(st_grp, 31.245, 53.000, 20.60, 20.60, -4, -25, -28, 46, 3.20, 23.00, 20.60)
@@ -2226,19 +2228,25 @@ func _note_walkway(parent: Node3D, pts: PackedVector3Array, width: float, treads
 	walkways.append({"pts": to_town * pts, "width": width, "treads": treads})
 
 
+## p1: at the edge of the landing, or it reaches over the last treads. An even count, for the town's people take these two at a
+## time (sw_ways.gd); a step 16 to 18 cm high
 func _build_straight_stair_flight(parent: Node3D, p0: Vector3, p1: Vector3, width: float, steps: int) -> void:
 	_note_walkway(parent, PackedVector3Array([p0, p1]), width, steps)
 	var horiz := Vector3(p1.x - p0.x, 0.0, p1.z - p0.z)
 	var yaw_f: float = atan2(horiz.x, horiz.z)
 	var step_d: float = horiz.length() / float(steps)
+	var lamp_every: int = maxi(1, roundi(LAMPS_APART / step_d))
 
 	# Visual carved marble steps (non-colliding so discrete step corners NEVER snag the walker!)
 	for i: int in range(steps):
 		var t: float = (float(i) + 0.5) / float(steps)
 		var sp: Vector3 = p0.lerp(p1, t)
-		var tread := _add_box(parent, Vector3(sp.x, sp.y - 0.18, sp.z), Vector3(width, 0.36, step_d + 0.18), "marble_warm", false)
+		var tread := _add_box(parent, Vector3(sp.x, sp.y - 0.03, sp.z), Vector3(width, 0.06, step_d + 0.18), "marble_warm", false)
 		tread.rotation.y = yaw_f
-		if i % 7 == 0 and steps > 12:
+		# (its riser stands back under it, of a darker stone: from below, where no tread shows, the steps can still be told apart)
+		var riser := _add_box(parent, Vector3(sp.x, sp.y - 0.21, sp.z) + horiz.normalized() * 0.02, Vector3(width, 0.30, step_d + 0.14), "floor_flagstone", false)
+		riser.rotation.y = yaw_f
+		if i % lamp_every == 0 and horiz.length() > 2.0 * LAMPS_APART:
 			var side := Vector3(cos(yaw_f), 0.0, -sin(yaw_f)) * (width * 0.5 + 0.32)
 			_spawn_lantern(parent, sp + side + Vector3(0.0, 0.25, 0.0), true)
 			_spawn_lantern(parent, sp - side + Vector3(0.0, 0.25, 0.0), false)
