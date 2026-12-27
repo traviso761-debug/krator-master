@@ -3079,9 +3079,8 @@ func _pin_down(f: Dictionary) -> void:
 	br.active_attack_link = {}
 	br.enter_downed("knock_down", "ual_get_up", 1e9, 0.65)
 	var fig := (f["member"] as Node3D).get("fig") as KCharFigure
-	if fig != null and fig._clip != "" and fig.player.has_animation(fig._clip):
-		fig.looping = fig._clip
-		fig.player.seek(fig.player.get_animation(fig._clip).length, true)
+	if fig != null:
+		fig.stay_at_end()
 
 
 ## a fighter is out of it: it falls and lies, and what was aimed at it is called off

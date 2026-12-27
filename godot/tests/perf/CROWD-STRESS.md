@@ -69,11 +69,12 @@ All of it is off unless a host asks (`far_mesh_dist` is 0 by default), so every 
 
 1. **The far mesh** (`krator/character/kchar_far.gd`; `sim_crowd.far_mesh_dist`). Past 22 m a figure is drawn as one
    mesh on its own skeleton: every worn piece decimated to about 7 % of its triangles (`ImporterMesh`'s LODs; the
-   topology cached per piece), the skin hidden under the clothes dropped, each vertex coloured from its texture at its
-   UV, one surface, one material, one skin of about 22 binds (the fingers', the face's and the cloth chains' weights
-   folded onto the hand, the head and the spine). The figure's own meshes are hidden **and taken off the skeleton**:
-   hidden, they still took every pose. A far mesh takes about 12 ms to build once its pieces are cached; a host builds
-   them over the frames they are first wanted in (4 ms a frame), or all at once (`build_far_meshes()`).
+   topology cached per piece), the skin hidden under the clothes dropped, what a loose top or a skirt hangs over drawn
+   in a little under it, each vertex coloured from its texture at its UV, one surface, one material, one skin of about
+   22 binds (the fingers' and the face's weights folded onto the hand and the head, the cloth chains' onto the hips and
+   legs their garment is weighed to). The figure's own meshes are hidden **and taken off the skeleton**: hidden, they
+   still took every pose. A far mesh takes about 12 ms to build once its pieces are cached; a host builds them over the
+   frames they are first wanted in (4 ms a frame), or all at once (`build_far_meshes()`).
 2. **Pose pacing.** A far figure's pose runs thirty times a second to 38 m, ten to 60 m, five beyond, each figure on its
    own phase so the updates are spread over the frames (p95 fell from about 1.7 times the median to about 1.15). Past 60 m
    a figure is looked at every third frame.
@@ -82,7 +83,8 @@ All of it is off unless a host asks (`far_mesh_dist` is 0 by default), so every 
    a distant crowd runs no animation of its own. A figure holding a prop, or playing a clip that plays once, keeps its
    own. Figures dressed alike share one `Skin`, so a shared skeleton feeds them from one upload.
 4. **A cap on the near pose** (`sim_crowd.near_ik_max`): at most so many figures a frame get the 150-microsecond near
-   pose; the rest within 18 m get the plain one.
+   pose; the rest within 18 m get the plain one. (Since 2026-12-24 the near pose is 30 to 40 microseconds: the garments' caps are
+   found once an outfit. A plain step that also hangs the clothes is 12 standing and 28 walking; before, it left them behind.)
 5. **`cull_dist`**: a host with far meshes can draw its people past the pool's 98 m (the bands: 160 m).
 
 `godot/tests/character/far_mesh_test.gd` (headless, 9/9) checks the mesh, the swap both ways, the shared poses, and that

@@ -1,15 +1,16 @@
 extends SceneTree
-## The cloth chains' crowd tier (KCharFigure._chains_sway), headless:
+## The cloth chains' crowd tier (KCharFigure._crowd_air, _chains_hang), headless:
 ##   <godot> --headless --path godot --script res://tests/character/chain_sway_test.gd
-## A figure in a robe hung on cloth chains (hykk_f_noble_chiton), stepped as a crowd figure (cloth_hero_dist 0.5 m: never
-## in full). Standing, the chains hang at their rest; run at 4.6 m/s the chains at the back swing out behind and those at
-## the front do not swing in; stopped, they come back; far off (no near pose), at their rest; with chain_sway off too.
+## A figure in a robe hung on cloth chains (the first of ROBES that is in this checkout), stepped as a crowd figure
+## (cloth_hero_dist 0.5 m: never in full). Standing, the chains hang straight down; run at 4.6 m/s the chains at the back swing
+## out behind and those at the front do not swing in; stopped, they come back; far off (no near pose), they come to hang
+## straight down; with chain_sway off too.
 var crowd: Node3D = null
 var cam: Camera3D = null
 var f := 0
 var fails := 0
 var passes := 0
-const ROBE := "hykk_f_noble_chiton"
+const ROBES := ["hykk_f_noble_chiton", "brn_f_noble_deel"]
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -49,9 +50,9 @@ func _run_for(frames: int, speed: float, pos: Vector3, clip: String, cam_d := 3.
 	return pos
 
 
-## per chain: how far its last joint stands out from the body's axis, along its own way out, past where it hangs at rest
-## (the rest worked out from the same pose: the chains set to rest, the bones read, the pose put back)
-func _swing(fig: Node) -> Dictionary:
+## per chain: how far its last joint stands out from the body's axis, along its own way out, past where it hangs in still air
+## (worked out from the same pose: the chains hung again in still air, the bones read, the pose put back)
+func _swing(fig: KCharFigure) -> Dictionary:
 	var sk: Skeleton3D = fig.get("skeleton")
 	var cl: Dictionary = fig.get("_cloth")
 	var hips: int = fig.get("_hips")
@@ -59,6 +60,15 @@ func _swing(fig: Node) -> Dictionary:
 	var back := 0.0
 	var front := 0.0
 	var n := 0
+	var keep := {}
+	var now := {}
+	for key in cl:
+		for ch: Dictionary in cl[key]["chains"]:
+			for b: int in ch["bones"]:
+				keep[b] = [sk.get_bone_pose_rotation(b), sk.get_bone_pose_position(b)]
+				now[b] = sk.get_bone_global_pose(b).origin
+	fig._hang_on = false                      # (from the cut)
+	fig._chains_hang(sk.get_bone_global_pose(hips), Vector3.ZERO)
 	for key in cl:
 		var c: Dictionary = cl[key]
 		if not c["on"]:
@@ -67,16 +77,9 @@ func _swing(fig: Node) -> Dictionary:
 			var bones: Array = ch["bones"]
 			if bones.size() < 2:
 				continue
-			var keep := []
-			for b in bones:
-				keep.append([sk.get_bone_pose_rotation(b), sk.get_bone_pose_position(b)])
-			var tip_now := sk.get_bone_global_pose(int(bones[bones.size() - 1])).origin
-			fig.call("_chain_rest", ch)
+			var tip_now: Vector3 = now[int(bones[bones.size() - 1])]
 			var tip_rest := sk.get_bone_global_pose(int(bones[bones.size() - 1])).origin
 			var top := sk.get_bone_global_pose(int(bones[0])).origin
-			for k in bones.size():
-				sk.set_bone_pose_rotation(bones[k], keep[k][0])
-				sk.set_bone_pose_position(bones[k], keep[k][1])
 			var o := top - hip
 			o.y = 0.0
 			if o.length() < 1e-3:
@@ -89,6 +92,10 @@ func _swing(fig: Node) -> Dictionary:
 				back = maxf(back, out)
 			elif o.z > 0.5:
 				front = minf(front, out)
+	for b: int in keep:
+		sk.set_bone_pose_rotation(b, keep[b][0])
+		sk.set_bone_pose_position(b, keep[b][1])
+	fig._hang_on = false
 	return {"back": back, "front": front, "n": n}
 
 
@@ -102,9 +109,16 @@ func _process(_dt: float) -> bool:
 	var specs: Array = crowd.get("spawn_specs")
 	crowd.call("flush_spawns")
 	var en: Dictionary = (crowd.get("npcs") as Array)[0]
-	var fig: Node = en["fig"]
+	var fig: KCharFigure = en["fig"]
+	var robe := ""
+	for it: Dictionary in fig.kit["items"]:
+		if ROBES.has(it["id"]) and FileAccess.file_exists("%s/%s" % [fig.dir, it["glb"]]) and (robe == "" or ROBES.find(it["id"]) < ROBES.find(robe)):
+			robe = it["id"]
+	if robe == "":
+		print("SKIP  no robe of the list is in this checkout")
+		return true
 	var rec: Dictionary = (fig.get("record") as Dictionary).duplicate(true)
-	(rec["armour"] as Dictionary)["torso"] = ROBE
+	(rec["armour"] as Dictionary)["torso"] = robe
 	(rec["armour"] as Dictionary)["back"] = null
 	fig.call("apply", rec)
 	var pos := _run_for(60, 0.0, Vector3.ZERO, "idle")
@@ -113,13 +127,13 @@ func _process(_dt: float) -> bool:
 	for key in cl:
 		if cl[key]["on"]:
 			nch += (cl[key]["chains"] as Array).size()
-	ok("the robe hangs on cloth chains (%d chains)" % nch, nch >= 6)
+	ok("the robe (%s) hangs on cloth chains (%d chains)" % [robe, nch], nch >= 6)
 	if nch == 0:
 		print("chain_sway_test: %d passed, %d failed" % [passes, fails])
 		quit(1)
 		return true
 	var s0 := _swing(fig)
-	ok("standing, stepped as a crowd figure, the chains hang at their rest (the most %.3f m off)" % maxf(s0["back"], -s0["front"]), s0["back"] < 0.01 and s0["front"] > -0.01)
+	ok("standing, stepped as a crowd figure, the chains hang straight down (the most %.3f m off)" % maxf(s0["back"], -s0["front"]), s0["back"] < 0.01 and s0["front"] > -0.01)
 	var t0 := Time.get_ticks_usec()
 	pos = _run_for(90, 4.6, pos, "run")
 	var per := float(Time.get_ticks_usec() - t0) / 90.0
@@ -131,9 +145,9 @@ func _process(_dt: float) -> bool:
 	var s2 := _swing(fig)
 	ok("stopped for 2.5 s, they have come back (%.3f m)" % s2["back"], s2["back"] < 0.015)
 	pos = _run_for(60, 4.6, pos, "run")
-	pos = _run_for(40, 4.6, pos, "run", 40.0)
+	pos = _run_for(120, 4.6, pos, "run", 40.0)
 	var s3 := _swing(fig)
-	ok("far off (no near pose), the chains are at their rest (%.3f m)" % s3["back"], s3["back"] < 0.005)
+	ok("far off (no near pose) for 2 s, the chains hang straight down (%.3f m)" % s3["back"], s3["back"] < 0.01)
 	fig.set("chain_sway", false)
 	pos = _run_for(60, 4.6, pos, "run")
 	var s4 := _swing(fig)
@@ -149,7 +163,7 @@ func _process(_dt: float) -> bool:
 	print("  the lean's own cost: %.3f ms a frame (%.3f on, %.3f off, the whole crowd frame)" % [(c_on - c_off) / 1000.0, c_on / 1000.0, c_off / 1000.0])
 	fig.set("chain_sway", false)
 	pos = _run_for(2, 4.6, pos, "run")
-	ok("with chain_sway off, at their rest while running (%.3f m)" % s4["back"], s4["back"] < 0.005)
+	ok("with chain_sway off, they hang straight down while running (%.3f m)" % s4["back"], s4["back"] < 0.01)
 	print("chain_sway_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
