@@ -29,8 +29,6 @@ static func build(ways: Array, height: Callable, opts: Dictionary = {}) -> Dicti
 	var skip: Callable = opts.get("skip", Callable())
 	var floor_h := float(opts.get("floor", -INF))
 	var segs: Array = []
-	var box := Rect2()
-	var first := true
 	for w_v: Variant in ways:
 		var w: Dictionary = w_v
 		if not classes.has(str(w.get("cls", ""))):
@@ -80,19 +78,23 @@ static func build(ways: Array, height: Callable, opts: Dictionary = {}) -> Dicti
 			var a := st[i - 1]
 			var b := st[i]
 			segs.append({"a": a, "b": b, "ha": hs[i - 1], "hb": hs[i], "hw": hw})
-			var sb := Rect2(a, Vector2.ZERO).expand(b).grow(hw + shoulder)
-			box = sb if first else box.merge(sb)
-			first = false
+	return record(segs, shoulder, opts.get("keep", []))
+
+
+## the record of `segs` ([{a, b, ha, hb, hw}], one with `ka` and `kb` laid only so far at its ends, 0..1: krator/trail_bench.gd), looked up by bins; keep: as build()'s
+static func record(segs: Array, shoulder: float, keep: Array = []) -> Dictionary:
+	var box := Rect2()
 	var bins := {}
 	for s in segs.size():
 		var S: Dictionary = segs[s]
-		var sb2 := Rect2(S["a"] as Vector2, Vector2.ZERO).expand(S["b"] as Vector2).grow(float(S["hw"]) + shoulder)
-		for bj in range(floori(sb2.position.y / BIN), floori(sb2.end.y / BIN) + 1):
-			for bi in range(floori(sb2.position.x / BIN), floori(sb2.end.x / BIN) + 1):
+		var sb := Rect2(S["a"] as Vector2, Vector2.ZERO).expand(S["b"] as Vector2).grow(float(S["hw"]) + shoulder)
+		box = sb if s == 0 else box.merge(sb)
+		for bj in range(floori(sb.position.y / BIN), floori(sb.end.y / BIN) + 1):
+			for bi in range(floori(sb.position.x / BIN), floori(sb.end.x / BIN) + 1):
 				(bins.get_or_add(Vector2i(bi, bj), []) as Array).append(s)
 	var keeps: Array = []
 	var kbins := {}
-	for k_v: Variant in (opts.get("keep", []) as Array):
+	for k_v: Variant in keep:
 		var K: Dictionary = k_v
 		var c: Vector2 = K["c"]
 		var ax: Vector2 = K["ax"]
@@ -102,10 +104,14 @@ static func build(ways: Array, height: Callable, opts: Dictionary = {}) -> Dicti
 		if not kb.intersects(box):
 			continue
 		var ki := keeps.size()
-		keeps.append({"c": c, "ux": ax.normalized(), "uz": az.normalized(), "hx": ax.length(), "hz": az.length()})
+		var by := false      # (whether the grade runs near it at all)
 		for bj in range(floori(kb.position.y / BIN), floori(kb.end.y / BIN) + 1):
 			for bi in range(floori(kb.position.x / BIN), floori(kb.end.x / BIN) + 1):
-				(kbins.get_or_add(Vector2i(bi, bj), []) as Array).append(ki)
+				if bins.has(Vector2i(bi, bj)):
+					(kbins.get_or_add(Vector2i(bi, bj), []) as Array).append(ki)
+					by = true
+		if by:
+			keeps.append({"c": c, "ux": ax.normalized(), "uz": az.normalized(), "hx": ax.length(), "hz": az.length()})
 	return {"segs": segs, "bins": bins, "box": box, "shoulder": shoulder, "keeps": keeps, "kbins": kbins}
 
 
@@ -128,6 +134,7 @@ static func eval(R: Dictionary, x: float, z: float, h: float) -> Vector2:
 	var best_k := 0.0
 	var best_y := h
 	var best_d := INF
+	var best_e := 1.0
 	var segs: Array = R["segs"]
 	for s_v: Variant in (bl as Array):
 		var S: Dictionary = segs[int(s_v)]
@@ -146,6 +153,8 @@ static func eval(R: Dictionary, x: float, z: float, h: float) -> Vector2:
 			best_d = d
 			best_k = k
 			best_y = lerpf(float(S["ha"]), float(S["hb"]), t)
+			best_e = lerpf(S["ka"], S["kb"], t) if S.has("ka") else 1.0
+	best_k *= best_e
 	if best_k > 0.0:
 		var kl: Variant = (R.get("kbins", {}) as Dictionary).get(bi)
 		if kl != null:
@@ -169,8 +178,9 @@ static func hits(R: Dictionary, x0: float, z0: float, x1: float, z1: float) -> b
 	if not (x1 > bx.position.x and x0 < bx.end.x and z1 > bx.position.y and z0 < bx.end.y):
 		return false
 	var bins: Dictionary = R["bins"]
-	for bj in range(floori(z0 / BIN), floori(z1 / BIN) + 1):
-		for bi in range(floori(x0 / BIN), floori(x1 / BIN) + 1):
+	# (only as far as the grade reaches: a far ring's chunk is 64 km across)
+	for bj in range(floori(maxf(z0, bx.position.y) / BIN), floori(minf(z1, bx.end.y) / BIN) + 1):
+		for bi in range(floori(maxf(x0, bx.position.x) / BIN), floori(minf(x1, bx.end.x) / BIN) + 1):
 			if bins.has(Vector2i(bi, bj)):
 				return true
 	return false

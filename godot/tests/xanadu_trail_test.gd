@@ -1,5 +1,6 @@
 extends SceneTree
-## Abora's trail (krator/xa_region_ground.gd abora_trail, set_trail; xanadu_open.gd), headless:
+## Abora's trail (krator/xa_region_ground.gd abora_trail, set_trail; xanadu_open.gd), and the two long ones between the towns
+## (krator/trail_bench.gd), headless:
 ##   & <godot> --headless --path godot --script res://tests/xanadu_trail_test.gd '--' --drawn --no-flora --no-grass --no-life
 ## Each check has a negative. The look is judged on GPU shots on the RTX lane, not here.
 ##   - it runs from the shore on Erehwon's side to the rim's highest point, dry all the way (negative: the foot is far below
@@ -10,8 +11,11 @@ extends SceneTree
 ##   - the drawn chunk on it is height_at's ground (negative: the unbenched ground misses it);
 ##   - it is one of the drawn world's trails, so the plants and the sward keep off it and no near bush stands on it (negative:
 ##     40 m off it is open ground);
-##   - on the bake's two trails a deck runs from bank to bank (negative: ended where the river's reach ends, as until 2026-12-26, some of them
-##     end in mid-air). Run it with --soils too: there the tread winds, and the decks lie on it.
+##   - the two long trails lie on their ground from end to end but at their bridges, and are level across the tread (negative: with the benches
+##     taken away, which the scene lays once every cut is made);
+##   - the drawn chunks have those benches (negative: the ground without them), and no river's bed is moved (negative: the bench would fill it);
+##   - a deck runs from bank to bank (negative: 10 m shorter at each end, its ends hang).
+## Run it with --soils too: there the tread winds, and the benches and the decks lie on it.
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -169,19 +173,173 @@ func _process(_dt: float) -> bool:
 		found and on_n >= samples - 1 and on_bush == 0)
 	ok("  negative: 40 m off it the ground is open (%d kept out)" % off_n, off_n == 0)
 	fl.free()
-	_decks(region)
+	_long(region)
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true
 
 
-## the bake's trails' decks (xanadu_open.gd _decks_of): each end stands on its bank
-func _decks(region: RefCounted) -> void:
-	var gap: float = scene.get_script().get_script_constant_map()["BRIDGE_GAP"]
+## the two long trails, as the scene has graded them (xanadu_open.gd _bench_trails, _decks_of)
+func _long(region: RefCounted) -> void:
+	var cs: Dictionary = scene.get_script().get_script_constant_map()
+	var gap: float = cs["BRIDGE_GAP"]
+	var half: float = cs["TRAIL_HALF"]
+	var ways: RefCounted = region.get("land_ways")
+	var bench: Dictionary = region.get("trail_bench")
+	var ground := func(p: Vector2) -> float: return region.call("height_at", p.x, p.y)
+	var near := _near_river(region)
+	var decks := 0
+	var loose := 0      # ends that hang
+	var short_ := 0      # ... were each deck 10 m shorter at each end
+	var high := 0.0      # how far up the boards stand
+	var off := [0.0, 0.0]      # how far a point off the decks lies from its ground, with the benches and without
+	var hang := [0, 0]      # the metres of trail that lie more than one off it
+	var lean := [[], []]      # and how far the tread's edges lie from level with one another (without the benches: where one was laid)
+	var worst := [Vector2.ZERO, Vector2.ZERO]      # where the first is most, and the second, with the benches
+	var most := 0.0
+	var places: Array[Vector2] = []      # where the benches did most, for the chunks
+	var did: Array[float] = []
+	for tr: Dictionary in (region.get("idx") as Dictionary).get("trails", []):
+		if str(tr.get("id", "")) == "xd.trail.abora":
+			continue
+		var P := PackedVector3Array()
+		for p: Array in tr["pts"]:
+			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			if ways != null:      # (--soils: the tread winds, and the decks with it)
+				s = ways.call("on", s.x, s.y)
+			P.append(Vector3(s.x, float(p[2]), s.y))
+		var D: PackedByteArray = scene.call("_decks_of", P, near)
+		var up := PackedFloat32Array()
+		for q in P:
+			up.append(q.y - float(ground.call(Vector2(q.x, q.z))))
+		var a := -1
+		for k in D.size() + 1:
+			if k < D.size() and D[k] == 1:
+				a = k if a < 0 else a
+				high = maxf(high, maxf(up[k], up[k + 1]))
+			elif a >= 0:      # a deck from point a to point k
+				decks += 1
+				loose += int(up[a] > gap) + int(up[k] > gap)
+				short_ += int(up[mini(a + 2, k)] > gap) + int(up[maxi(k - 2, a)] > gap)
+				a = -1
+		for which in 2:
+			region.set("trail_bench", bench if which == 0 else {})
+			for k in range(1, P.size() - 1):
+				if D[k - 1] == 1 or D[k] == 1:
+					continue
+				var at := Vector2(P[k].x, P[k].z)
+				var u := absf(P[k].y - float(ground.call(at)))
+				if which == 0 and u > off[0]:
+					worst[0] = at
+				off[which] = maxf(off[which], u)
+				hang[which] += int(5.0 * float(u > 1.0))
+				var t := Vector2(P[k + 1].x - P[k - 1].x, P[k + 1].z - P[k - 1].z).normalized().orthogonal() * half
+				var by := absf(float(ground.call(at + t)) - float(ground.call(at - t)))
+				if which == 0 and by > most:
+					most = by
+					worst[1] = at
+				if which == 0 or KRoadGrade.eval(bench, at.x, at.y, 0.0).x >= 1.0:
+					(lean[which] as Array).append(by)
+				if which == 1 and k % 20 == 0:
+					places.append(at)
+					did.append(u)
+		region.set("trail_bench", bench)
+	ok("the two long trails lie on their ground from end to end but at their bridges: %.2f m off it at most" % off[0], off[0] < 1.0 and not bench.is_empty(), "at %s" % worst[0])
+	ok("  negative: without their benches they lie up to %.1f m off it, and %d m of them more than one" % [off[1], hang[1]], off[1] > 1.5 and hang[1] > 100)
+	var ro: Vector2 = region.get("off")
+	var was := 0.0
+	for k in 60:
+		var at := Vector2(9457.0, 1328.0).lerp(Vector2(9600.0, 2600.0), k / 59.0)
+		was = maxf(was, float(region.call("_region_h", at.x + ro.x, at.y + ro.y, 0, null)) - float(ground.call(at)))
+	ok("  negative: in the dam's gorge, where the second of them ran, the baked land lies up to %.0f m over the ground" % was, was > 50.0)
+	for l: Array in lean:
+		l.sort()
+	var at99 := func(l: Array) -> float: return l[int(l.size() * 0.99)]
+	ok("and level across the tread: %.2f m from edge to edge at 99 of 100 points, %.2f at most" % [at99.call(lean[0]), lean[0][-1]], at99.call(lean[0]) < 0.35 and lean[0][-1] < 1.0, "at %s" % worst[1])
+	ok("  negative: without them it leans %.2f m, and %.2f at most" % [at99.call(lean[1]), lean[1][-1]], at99.call(lean[1]) > 0.7)
+	_long_chunks(region, bench, places, did)
+	_long_beds(region, bench)
+	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 4 and loose == 0 and high < 12.0)
+	ok("  negative: 10 m shorter at each end, %d ends hang" % short_, short_ > 0)
+	if ways == null:
+		return
+	# the boards themselves: both their edges lie half a deck's width from the middle of the tread
+	var A: Array = ((scene.find_child("TrailBridges", true, false) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
+	var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
+	var corners := 0
+	var side := [0.0, 0.0]      # as they lie, and were they laid a metre aside
+	for i in V.size():
+		if N[i].y > 0.9:
+			corners += 1
+			for by: Vector2 in [Vector2.ZERO, Vector2(1.0, 0.0), Vector2(0.0, 1.0)]:
+				var c := Vector2(V[i].x, V[i].z) + by
+				var m: Vector2 = ways.call("on", c.x, c.y)
+				side[int(by != Vector2.ZERO)] = maxf(side[int(by != Vector2.ZERO)], absf(m.distance_to(c) - half))
+	ok("the boards follow the tread: at their %d corners its middle is half their width away, within %.2f m" % [corners, side[0]], corners > 100 and side[0] < 0.25)
+	ok("  negative: laid a metre aside they would be %.2f m off it" % side[1], side[1] > 0.7)
+
+
+## the drawn chunks at the four places where the benches moved the ground most: their posts lie on height_at's ground
+func _long_chunks(region: RefCounted, bench: Dictionary, places: Array[Vector2], did: Array[float]) -> void:
+	var order := range(places.size())
+	order.sort_custom(func(i: int, j: int) -> bool: return did[i] > did[j])
+	var cm: float = XaRegion.chunk_m(0)
+	var worst := [0.0, 0.0]
+	var posts := 0
+	for o: int in order.slice(0, 4):
+		var ci := floori(places[o].x / cm)
+		var cj := floori(places[o].y / cm)
+		var V: PackedVector3Array = (region.call("_chunk_arrays", 0, ci, cj) as Array)[Mesh.ARRAY_VERTEX]
+		for which in 2:
+			region.set("trail_bench", bench if which == 0 else {})
+			for k in (XaRegion.CN + 1) * (XaRegion.CN + 1):
+				var x := ci * cm + V[k].x
+				var z := cj * cm + V[k].z
+				if KRoadGrade.eval(bench, x, z, 0.0).x >= 1.0:
+					posts += 1 - which
+					worst[which] = maxf(worst[which], absf(V[k].y - float(region.call("height_at", x, z))))
+		region.set("trail_bench", bench)
+	ok("the drawn chunks have the benches: %d posts on them, within %.3f m of height_at's ground" % [posts, worst[0]], posts > 200 and worst[0] < 0.05)
+	ok("  negative: the ground without them misses the posts by up to %.2f m" % worst[1], worst[1] > 1.0)
+
+
+## no river's bed has moved: along the lines of the rivers, 0 and 8 m to either hand, wherever a bench reaches
+func _long_beds(region: RefCounted, bench: Dictionary) -> void:
+	var moved := 0.0
+	var would := 0.0
+	var n := 0
+	for r: Dictionary in (region.get("idx") as Dictionary).get("rivers", []):
+		var rp: Array = r["pts"]
+		for q in rp.size() - 1:
+			var a: Vector2 = region.call("sphere_to_scene", float(rp[q][0]), float(rp[q][1]))
+			var b: Vector2 = region.call("sphere_to_scene", float(rp[q + 1][0]), float(rp[q + 1][1]))
+			if not KRoadGrade.hits(bench, minf(a.x, b.x) - 20.0, minf(a.y, b.y) - 20.0, maxf(a.x, b.x) + 20.0, maxf(a.y, b.y) + 20.0):
+				continue
+			var m := maxi(1, int(a.distance_to(b) / 4.0))
+			for f in m:
+				for side: float in [-8.0, 0.0, 8.0]:
+					var at := a.lerp(b, float(f) / m) + (b - a).normalized().orthogonal() * side
+					if not bool(region.call("river_in_bed", at.x, at.y)):
+						continue
+					var with_: float = region.call("height_at", at.x, at.y)
+					region.set("trail_bench", {})
+					var bare: float = region.call("height_at", at.x, at.y)
+					region.set("trail_bench", bench)
+					var e := KRoadGrade.eval(bench, at.x, at.y, bare)
+					moved = maxf(moved, absf(with_ - bare))
+					would = maxf(would, e.x * absf(e.y - bare))
+					n += int(e.x > 0.0)
+	ok("no river's bed has moved: %.3f m at %d places where a bench reaches one" % [moved, n], moved < 0.001 and n > 0)
+	ok("  negative: the benches would move them up to %.2f m" % would, would > 0.3)
+
+
+## whether a place lies within 45 m of a river's line, for _decks_of
+func _near_river(region: RefCounted) -> Callable:
 	# the rivers' lines, every 8 m, in 48 m bins
 	var bins := {}
-	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
-		var rp: Array = (r_v as Dictionary)["pts"]
+	for r: Dictionary in (region.get("idx") as Dictionary).get("rivers", []):
+		var rp: Array = r["pts"]
 		for q in rp.size() - 1:
 			var a: Vector2 = region.call("sphere_to_scene", float(rp[q][0]), float(rp[q][1]))
 			var b: Vector2 = region.call("sphere_to_scene", float(rp[q + 1][0]), float(rp[q + 1][1]))
@@ -192,7 +350,7 @@ func _decks(region: RefCounted) -> void:
 				if not bins.has(key):
 					bins[key] = []
 				(bins[key] as Array).append(at)
-	var near := func(x: float, z: float) -> bool:
+	return func(x: float, z: float) -> bool:
 		var c := Vector2i(floori(x / 48.0), floori(z / 48.0))
 		for dj in range(-1, 2):
 			for di in range(-1, 2):
@@ -200,63 +358,3 @@ func _decks(region: RefCounted) -> void:
 					if q.distance_to(Vector2(x, z)) < 45.0:
 						return true
 		return false
-	var ways: RefCounted = region.get("land_ways")
-	var decks := 0
-	var loose := 0      # ends that hang
-	var old_loose := 0      # ... as they were
-	var high := 0.0      # how far up the boards stand
-	var old_high := 0.0
-	var baked := 0.0      # how far a deck's points would lie off the tread on the bake's own line
-	for tr_v: Variant in ((region.get("idx") as Dictionary).get("trails", []) as Array):
-		if str((tr_v as Dictionary).get("id", "")) == "xd.trail.abora":
-			continue
-		var P := PackedVector3Array()
-		var L := PackedVector2Array()
-		for p: Array in ((tr_v as Dictionary)["pts"] as Array):
-			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
-			L.append(s)
-			if ways != null:      # (--soils: the tread winds, and the decks with it)
-				s = ways.call("on", s.x, s.y)
-			P.append(Vector3(s.x, float(p[2]), s.y))
-		var up := PackedFloat32Array()
-		for q in P:
-			up.append(q.y - float(region.call("height_at", q.x, q.z)))
-		var D: PackedByteArray = scene.call("_decks_of", P, near)
-		var O := PackedByteArray()
-		for k in P.size() - 1:
-			O.append(1 if (up[k] > gap or up[k + 1] > gap) and bool(near.call(P[k].x, P[k].z)) else 0)
-		for which in 2:
-			var W := D if which == 0 else O
-			for k in range(1, W.size()):
-				if W[k] == W[k - 1]:
-					continue
-				var hangs := up[k] > gap
-				if which == 0:
-					decks += 1 if W[k] == 1 else 0
-					loose += 1 if hangs else 0
-				else:
-					old_loose += 1 if hangs else 0
-		for k in D.size():
-			if D[k] == 1:
-				baked = maxf(baked, L[k].distance_to(Vector2(P[k].x, P[k].z)))
-				high = maxf(high, maxf(up[k], up[k + 1]))
-			if O[k] == 1:
-				old_high = maxf(old_high, maxf(up[k], up[k + 1]))
-	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 4 and loose == 0 and high < 12.0)
-	ok("  negative: each stretch asked by itself, %d ends hang and boards stand %.0f m up" % [old_loose, old_high], old_loose > 0 and old_high > 60.0)
-	if ways == null:
-		return
-	# the boards themselves: both their edges lie half a deck's width from the middle of the tread
-	var half: float = scene.get_script().get_script_constant_map()["TRAIL_HALF"]
-	var A: Array = ((scene.find_child("TrailBridges", true, false) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
-	var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
-	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
-	var corners := 0
-	var off := 0.0
-	for i in V.size():
-		if N[i].y > 0.9:
-			corners += 1
-			var m: Vector2 = ways.call("on", V[i].x, V[i].z)
-			off = maxf(off, absf(m.distance_to(Vector2(V[i].x, V[i].z)) - half))
-	ok("the boards follow the tread: at their %d corners its middle is half their width away, within %.2f m" % [corners, off], corners > 100 and off < 0.25)
-	ok("  negative: on the bake's own line they would lie up to %.2f m beside it" % baked, baked > 0.5)

@@ -218,7 +218,13 @@ func _land() -> void:
 		ok("the drawn world's trails are its ways", false)
 		return
 	var trails: Array = (g.get("idx") as Dictionary)["trails"]
-	ok("the drawn world's trails are its ways", (w.get("lines") as Array).size() == trails.size() and float((w.get("stats") as Dictionary)["metres"]) > 35000.0, "%s, worked out in %.0f ms" % [w.get("stats"), ms])
+	var laid := 0.0
+	for t: Dictionary in trails:
+		var L: PackedVector2Array = LandWays._of(g, t["pts"], 0)
+		for i in L.size() - 1:
+			laid += L[i].distance_to(L[i + 1])
+	var long_ := float((w.get("stats") as Dictionary)["metres"]) / laid      # (they wind about the lines they were laid on)
+	ok("the drawn world's trails are its ways", (w.get("lines") as Array).size() == trails.size() and long_ > 0.98 and long_ < 1.1, "%s, %.3f times the lines they were laid on, worked out in %.0f ms" % [w.get("stats"), long_, ms])
 	var off := 0.0
 	var mean := 0.0
 	var n := 0

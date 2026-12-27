@@ -51,6 +51,8 @@ seams, the outlines of its patches, gullies, far woods and far meadows, and the 
 | `godot/krator/land_shape.gd` | the land's shapes between the bake's 16 m posts and the ground underfoot (T9) |
 | `godot/data/<land>/stands.json`, `solids.json`, `town_solids.json` | what stands, where a shape may not come: the stations' squares, and in them the pieces too stiff to lie on a hump (`godot/tools/stand_pieces.gd` and `town_solids.gd` write down what is there, `openworld/xanadu-sphere/tools/stand_solids.py` picks them out). **Run them again when a station is changed** |
 | `godot/krator/land_ways.gd` | the trails as worn ground (T6) |
+| `openworld/xanadu-sphere/trails.json`, `tools/lay_trail_lines.py` | where the two long trails run, and what lays and checks them (T6) |
+| `godot/krator/trail_bench.gd` | the ledges they lie on in the loaded world (T6) |
 | `godot/tools/hero_ground/bake_wide.py` | the three wide pictures: a rock wall, a meadow, a stony slope (T5b) |
 
 Each biome shares its ground among a floor, patches, hollows, slopes, scree, rock, high ground and grass, by slope, height, hollows and
@@ -399,9 +401,21 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
 - **A bridge is a crossing, and runs from bank to bank** (`xanadu_open.gd` `_decks_of`): a stretch of up to 120 m that hangs over its ground and comes near a river gets its deck
   whole: seven on the two long trails, none more than 6.6 m up. Asked of each few metres by itself, eight ends stood in mid-air, and boards hung in pieces up to 189 m over the dam's
   gorge. The decks lie on the tread, wherever it winds.
-- **Not done: the ledge the loading world takes away.** The two long trails were laid and benched on the baked land, and what cuts the land when the world loads leaves them hanging:
-  Erehwon to Theodiga over 1 m for 3.9 km (up to 224 m, at 5.6 to 6.5 km; up to 113 m, at 7.3 to 8.8 km), Theodiga to Qiblai for 5.6 km (up to 198 m in the dam's gorge, at 10.9 to
-  13.6 km). There the way lies on whatever side of the cut it falls on, with no ledge of its own. They want a new line or a bench of their own in `height_at` and in the chunks alike.
+- **The long trails lie on the land as the game leaves it** (2026-12-27). They were laid and benched on the baked land, and what cuts that land when the world loads (the lake
+  villages' floors, the dam's gorge, the rivers' banks) had left them hanging: the first more than a metre for 3.9 km, up to 224 m, the second for 5.6 km, up to 198 m. The cuts
+  are as deep as they are meant to be, and reach no further: a village's floor is whole within 30 m of its lots and gone 250 m from them; its box, 4 to 5 km across, is only its
+  page's grid. The trails ran through the villages. So:
+  - **Their lines are kept**, in `openworld/xanadu-sphere/trails.json`, and the bake draws them as they are (it routed them anew each time, on land that knew of no village but
+    Theodiga). They were laid by `openworld/xanadu-sphere/tools/lay_trail_lines.py` on the ground of the loaded game, which `godot/tools/xanadu_trail_ground.gd` writes down: clear of
+    every lot, of the lakes, of the quay's face and of the gorge. **After placing or moving a town, a cut or a river by a trail, run that script, then the tool**: it says what
+    is wrong with the lines, and lays a stretch again (`--lay=0 --from=2200 --to=4000`). Then the bake.
+  - **The game lays their ledges last** (`godot/krator/trail_bench.gd`; `--no-trail-bench`: none): each trail graded again on the ground as every cut has left it, level for 5 m to
+    either hand and eased out over 8 more, only where the ground does not lie so already. It climbs no steeper than 1 in 7 but where the land itself does for 100 m (the ramp up to
+    Qiblai's gate). No river's bed is moved and no lot's ground; a river is crossed from the top of one bank to the top of the other. It is in `height_at` and in the drawn chunks
+    alike (`krator/xa_region_ground.gd` `set_trail_bench`).
+  - **Where they run now:** 15.5 km from Erehwon to Theodiga and 11.8 km on to Qiblai (20.5 and 19.3 before). The first sets out from the end of Erehwon's avenue and passes above
+    the lake's villages. They meet at the Silt Road's head, up on Theodiga's plateau, and the second goes over the plateau and down the hillside east of the gorge, and crosses the
+    Ālph under it. No trail comes to Gate Square any more: the town was laid again on 2026-12-17, and the square lies 300 m under the plateau's rim since.
 - **The grass closes in from both sides**, and trees, bushes, flowers, field stones and crags stand off the tread.
 - **Beasts' tracks**, narrow and winding, cross the grass on slopes.
 
@@ -599,6 +613,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 33 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
+- `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, @@TT@@ checks; also with `--soils`): the trails lie on their ground from end to end
+  but at their bridges, level across the tread, in the chunks too, and no river's bed has moved. `godot/tests/trail_bench_test.gd` (12, a second) asks the same of a hillside made up for it.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 14 checks; also with `--look=low`, and 2 with `--old-light`): the day's light, and that the

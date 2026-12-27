@@ -1633,10 +1633,21 @@ def leave_steep(D, P, keep0=0.0, pinf=None, keepE=0.0):
     return P, wins
 
 
+TRAIL_LINES = os.path.join(ROOT, 'openworld', 'xanadu-sphere', 'trails.json')
+
+
+def trail_lines(k):
+    """the lines kept for the trails ({id: (n, 2) drawn metres}, lay_trail_lines.py), which are at one k; none at another"""
+    e = json.load(open(TRAIL_LINES, encoding='utf-8'))
+    return {t['id']: np.array(t['pts'], float) for t in e['trails']} if abs(float(e['k']) - k) < 1e-6 else {}
+
+
 def lay_trails(D, k):
-    """the corridor's trails (bake_corridor's routes, Erehwon to Theodiga to Qiblai, chosen there for the views at the same k
-    and in the same drawn frame) benched on this world's ground: each graded to the cap along its length (bake_corridor.bench)
-    and the ground cut and filled to it (carve_bench, after the terrace weights). Returns the index's records and the paths"""
+    """the corridor's trails (bake_corridor's legs, Erehwon to Theodiga to Qiblai) benched on this world's ground: each graded to
+    the cap along its length (bake_corridor.bench) and the ground cut and filled to it (carve_bench, after the terrace
+    weights). They run on the lines kept for them (trail_lines), which are clear of what the game cuts into this land later:
+    its towns, the dam, the rivers' banks. At a k without lines they are routed here, on the corridor's own routes (chosen for
+    the views at the same k and in the same drawn frame), knowing none of that. Returns the index's records and the paths"""
     p = os.path.join(BC.OUT, 'corridor.json')
     if not os.path.exists(p):
         print('  no corridor bake (%s): no trails' % p)
@@ -1646,20 +1657,24 @@ def lay_trails(D, k):
         print('  the corridor is baked at k %g, not %g: no trails' % (e['k'], k))
         return [], []
     recs, paths = [], []
-    AV = wall_cost(D)
-    gate = BC.theodiga_arrival(D.rivers)
+    kept = trail_lines(k)
+    AV = None if kept else wall_cost(D)
+    gate = None if kept else BC.theodiga_arrival(D.rivers)
     town = BC.theodiga_town(D.rivers)
     D.trail_skip = []
-    if gate is None:
+    if gate is None and not kept:
         print('  no Theodiga town record or no Ālph: the trails end at its seat', flush=True)
     shared = None           # the Erehwon leg's last ARRIVE_SHARE metres: (points, heights), the Qiblai leg starts on them
     for q, (leg, tr) in enumerate(zip(e['legs'], e['trails'])):
         if not tr:
             continue
-        P, wins = leave_wall(D, np.array(tr, float)[:, :2], AV)
-        for lo, hi in wins:
-            print("  trail %s-%s: %.0f-%.0f m re-routed off Lake Erehwon's wall" % (leg['from'], leg['to'], lo, hi), flush=True)
-        P = clear_rivers(D, P)
+        if kept:
+            P = resample(kept['xd.trail.%d' % q])
+        else:
+            P, wins = leave_wall(D, np.array(tr, float)[:, :2], AV)
+            for lo, hi in wins:
+                print("  trail %s-%s: %.0f-%.0f m re-routed off Lake Erehwon's wall" % (leg['from'], leg['to'], lo, hi), flush=True)
+            P = clear_rivers(D, P)
         keep0, pinf = 0.0, None
         if gate is not None and leg['to'] == 'Theodiga':
             A = None
@@ -1711,7 +1726,7 @@ def lay_trails(D, k):
         if it0.any() and it0[0]:
             keep0 = max(keep0, float(arc0[np.flatnonzero(~it0)[0]]) if (~it0).any() else float(arc0[-1]))
         pinf = town_pins if town is not None else pinf
-        P, swins = leave_steep(D, P, keep0, pinf, keepE)
+        P, swins = (P, []) if kept else leave_steep(D, P, keep0, pinf, keepE)
         for lo, hi in swins:
             print('  trail %s-%s: %.0f-%.0f m re-routed up the slope (its bench cut or filled over %.0f m, or crowded its own)' % (
                 leg['from'], leg['to'], lo, hi, STEEP_CUT), flush=True)
@@ -2623,10 +2638,14 @@ def check():
     ok('the ground under each trail is its bench (p95 within 1 m, p99 within 1.6 m, off the bridges)', n_tp > 0 and p95 < 1.0 and p99 < 1.6,
        '(%d points, p95 %.2f m, p99 %.2f m)' % (n_tp, p95, p99))
     ok('negative: the profile 3 m high is off the ground (the check catches it)', off_neg > 2.0, '(%.2f m)' % off_neg)
-    # 10a2. the trails arrive at Theodiga's Gate Square (the owner, 2026-12-09): the Erehwon leg ends and the Qiblai leg starts
-    # on the outer kora's point by the square (bake_corridor.theodiga_arrival, from the town's record by landmark id), at its
-    # height, sharing their last ARRIVE_SHARE metres; the negatives, the Salvage Road's head and the old seat, are not it
-    gate = BC.theodiga_arrival(idx.get('rivers', []))
+    # 10a2. the trails arrive in Theodiga (the owner, 2026-12-09: at Gate Square, the Silt Road's head where the square cannot be
+    # reached in grade, never the Salvage Road's): the Erehwon leg ends and the Qiblai leg starts at one point there
+    # (bake_corridor.theodiga_arrival, from the town's record by landmark id). The lines kept for them arrive at the Silt Road's
+    # head, up on the plateau: the square has lain 300 m under its rim since the town was laid again (2026-12-17). Routed here
+    # they arrive at the square, on the outer kora, sharing their last ARRIVE_SHARE metres
+    kept = trail_lines(idx['world']['k'])
+    at = 'the Silt Road\'s head' if kept else 'Gate Square'
+    gate = BC.theodiga_arrival(idx.get('rivers', []), BC.ARRIVE_FALLBACK if kept else BC.ARRIVE_ID)
     ends = {}
     for tr in trs:
         a = np.array(tr['pts'], float)
@@ -2637,22 +2656,26 @@ def check():
             ends['out'] = a[0]
             ends['out_pts'] = a
     if gate is None or 'in' not in ends or 'out' not in ends:
-        ok("the trails arrive at Theodiga's Gate Square", False, '(gate %s, ends %s)' % (gate is not None, sorted(ends)))
+        ok("the trails arrive in Theodiga, at %s" % at, False, '(gate %s, ends %s)' % (gate is not None, sorted(ends)))
     else:
         g = np.array([gate['s'], gate['t'], gate['y']])
         di = [float(np.hypot(*(ends[k][:2] - g[:2]))) for k in ('in', 'out')]
         dy = [abs(float(ends[k][2] - g[2])) for k in ('in', 'out')]
-        ok("the trails arrive at Theodiga's Gate Square (%s, the outer kora; both legs' ends within 10 m and 1 m of its height)" % gate['id'],
-           max(di) < 10.0 and max(dy) < 1.0, '(%.1f, %.1f m off; %.1f, %.1f m in height; at %.1f m)' % (di[0], di[1], dy[0], dy[1], g[2]))
+        # (the lines kept end where the road of the village there comes up to them, 16 m from the head, and on this land: the game
+        # cuts the head up to 2 m into it, and grades the trails again after that)
+        rd, ry = (20.0, 3.0) if kept else (10.0, 1.0)
+        ok("the trails arrive in Theodiga, at %s (%s; both legs' ends within %.0f m and %.0f m of its height)" % (at, gate['id'], rd, ry),
+           max(di) < rd and max(dy) < ry, '(%.1f, %.1f m off; %.1f, %.1f m in height; at %.1f m)' % (di[0], di[1], dy[0], dy[1], g[2]))
         from scipy.spatial import cKDTree
-        tin = cKDTree(ends['in_pts'][:, :2])
-        Po = ends['out_pts']
-        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(Po[:, :2], axis=0).T))])
-        sh = arc <= BC.ARRIVE_SHARE - 20.0
-        dd, jx = tin.query(Po[sh, :2])
-        dh = np.abs(Po[sh, 2] - ends['in_pts'][jx, 2])
-        ok('the two legs share their last %.0f m up to the square (on one line within 6 m, one profile within 0.5 m)' % BC.ARRIVE_SHARE,
-           float(dd.max()) < 6.0 and float(dh.max()) < 0.5, '(%.1f m apart, %.2f m in height at most)' % (float(dd.max()), float(dh.max())))
+        if not kept:
+            tin = cKDTree(ends['in_pts'][:, :2])
+            Po = ends['out_pts']
+            arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(Po[:, :2], axis=0).T))])
+            sh = arc <= BC.ARRIVE_SHARE - 20.0
+            dd, jx = tin.query(Po[sh, :2])
+            dh = np.abs(Po[sh, 2] - ends['in_pts'][jx, 2])
+            ok('the two legs share their last %.0f m up to the square (on one line within 6 m, one profile within 0.5 m)' % BC.ARRIVE_SHARE,
+               float(dd.max()) < 6.0 and float(dh.max()) < 0.5, '(%.1f m apart, %.2f m in height at most)' % (float(dd.max()), float(dh.max())))
         T_ = json.load(open(BC.THEO_TOWN, encoding='utf-8'))
         salv = [l for l in T_.get('landmarks', []) if 'salvage' in str(l.get('id', '')).lower()]
         neg = BC.theodiga_arrival(idx.get('rivers', []), salv[0]['id']) if salv else None
