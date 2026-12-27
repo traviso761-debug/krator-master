@@ -12,6 +12,10 @@ const SHORT_BLOW := 0.82         # metres: the shortest strike a person has (com
 const BLOW := 1.3                # ... and what most of them want
 const HALF_DEEP := 0.2           # half a person's depth
 const TALL := 1.75               # ... and his height
+const NEAR := 0.2                # metres a size may be off the rig: a tenth at either end
+# sizes that are not the rig's whole outline, as the bestiary once had them: one its rig has in no pose, one with its
+# saddlebags on
+const NOT_ITS_SIZE := {"br_arena_tiger": Vector3(0.95, 1.84, 2.65), "horse": Vector3(1.19, 2.04, 2.46)}
 
 var fails := 0
 var passes := 0
@@ -49,10 +53,12 @@ func run(combat: Node, seconds: float) -> String:
 
 
 ## a rig as it stands (skinned here: headless there is no renderer to ask): how far it goes [ahead, behind, to a side] from
-## the place a fight measures to (up to `up`), and how far out in each of BINS directions, up to a person's height (a
-## flyer's head and wings are over his)
+## the place a fight measures to (up to `up`), how high from its feet to its top, and how far out in each of BINS
+## directions, up to a person's height (a flyer's head and wings are over his)
 func outline(c: KCombatCreature, up: float = INF) -> Dictionary:
 	var box := [0.0, 0.0, 0.0]
+	var low := INF
+	var top := -INF
 	var rad := PackedFloat32Array()
 	rad.resize(BINS)
 	c.ap.play(c.idle_clip)
@@ -92,12 +98,21 @@ func outline(c: KCombatCreature, up: float = INF) -> Dictionary:
 					if sum > 0.0:
 						v = q / sum
 				v = to * v
+				low = minf(low, v.y)
+				top = maxf(top, v.y)
 				if v.y < up:
 					box = [maxf(box[0], v.z), maxf(box[1], -v.z), maxf(box[2], absf(v.x))]
 				if v.y < TALL:
 					var at := posmod(roundi(atan2(v.x, v.z) / TAU * BINS), BINS)
 					rad[at] = maxf(rad[at], Vector2(v.x, v.z).length())
-	return {"box": box, "rad": rad}
+	return {"box": box, "tall": top - low, "rad": rad}
+
+
+## how far a size (width, height, length) is off the whole outline of the rig as drawn, where it is furthest off
+func off_size(size: Vector3, drawn: Dictionary) -> float:
+	var b: Array = drawn["box"]
+	var d := (size - Vector3(2.0 * float(b[2]), float(drawn["tall"]), float(b[0]) + float(b[1]))).abs()
+	return maxf(d.x, maxf(d.y, d.z))
 
 
 ## how near the middle of somebody `d` metres off, in direction `a` off its nose, is to that body
@@ -209,7 +224,8 @@ func _run() -> void:
 	var missing := []
 	var built := 0
 	var unlike := []                               # rigs whose body is not where the bestiary has it
-	var boxes := 0                                 # ... and that are not as long as their boxes
+	var sizes := []                                # ... and whose size, which their hit points come from, is not theirs
+	var caught := []                               # ... and that would be told from the sizes in NOT_ITS_SIZE
 	var tight := []                                # rigs that somebody who strikes them stands in, or against
 	var least := INF
 	var in_it := []                                # ... and that he stood in while his distance was taken from the middle
@@ -225,7 +241,10 @@ func _run() -> void:
 		for i in 3:
 			if absf(float(drawn["box"][i]) - float(body[i])) > 0.1:
 				unlike.append("%s %s: %.2f, drawn %.2f" % [k2, ["ahead", "behind", "side"][i], body[i], drawn["box"][i]])
-		boxes += int(absf(float(drawn["box"][0]) + float(drawn["box"][1]) - (c.spec["size"] as Vector3).z) > 0.3)
+		if off_size(c.spec["size"], drawn) > NEAR:
+			sizes.append("%s %s, drawn %.2f wide, %.2f high, %.2f long" % [k2, c.spec["size"], 2.0 * float(drawn["box"][2]), drawn["tall"], float(drawn["box"][0]) + float(drawn["box"][1])])
+		if NOT_ITS_SIZE.has(k2) and off_size(NOT_ITS_SIZE[k2], drawn) > NEAR:
+			caught.append("%s off by %.2f m" % [k2, off_size(NOT_ITS_SIZE[k2], drawn)])
 		var worst := INF
 		var was := INF
 		for i in BINS:
@@ -246,7 +265,8 @@ func _run() -> void:
 		c.free()
 	ok("every fauna rig is a fighter with its clips", missing.is_empty() and built == KCombatBestiary.FAUNA.size(), "%d built; %s" % [built, str(missing)])
 	ok("each body goes as far ahead, behind and to a side as the bestiary has it", unlike.is_empty(), str(unlike))
-	ok("NEG: the boxes its hit points come from would not do", boxes >= 5, "%d of %d are off its length by more than 0.3 m" % [boxes, built])
+	ok("the size its hit points come from is its whole outline, for every one of them", sizes.is_empty(), str(sizes))
+	ok("NEG: a size its rig never has, and one with its tack on, would be caught", caught.size() == NOT_ITS_SIZE.size(), str(caught))
 	ok("whoever strikes a beast, from any side, stands outside it", tight.is_empty(), "at the least %.2f m from his middle to its skin; %s" % [least, str(tight)])
 	ok("NEG: his distance taken from its middle, he stands in it", in_it.size() > built / 2, "in %d of %d" % [in_it.size(), built])
 

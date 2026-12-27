@@ -200,7 +200,9 @@ func _make_clips() -> void:
 		ap.remove_animation_library("")
 	var size: Vector3 = spec["size"]
 	var s := clampf(maxf(size.z, size.x) * 0.18, 0.06, 0.9)
-	var w := size.x
+	# how wide it is to its fall. An animal wider than it is high (a crab, a dragonfly) falls on its trunk, its legs or wings
+	# under it; a walker's hull does not give
+	var w := minf(size.x, size.y) if String(spec["kind"]) == "fauna" else size.x
 	var base := "trot" if ap.has_animation("trot") else ("walk" if ap.has_animation("walk") else "")
 	for mv: String in spec.get("moves", []):
 		var m: Dictionary = KCombatBestiary.MOVES[mv]

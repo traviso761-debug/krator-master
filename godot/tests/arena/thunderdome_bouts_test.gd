@@ -18,6 +18,7 @@ const LONGER := 0.8                      # metres a beast's reach is lengthened 
 const STEPS := [1.0 / 60.0, 1.0 / 30.0, 1.0 / 20.0]      # frames: a good one, the shots' own, a full house's
 const R := 6.0                           # the closed field of the first half
 const OUT := 0.02                        # metres past an edge that are only the sum's rounding
+const WAS_LONG := 2.65                   # metres: how long the bestiary had the tiger when it was fought from its middle
 var fails := 0
 var passes := 0
 var arena: Node3D = null
@@ -258,10 +259,10 @@ func _bout(c: Dictionary, k: int, fault: String = "") -> Dictionary:
 				var beast := (f_v as Dictionary)["member"] as KCombatCreature
 				out["beasts"] = int(out["beasts"]) + int(beast != null)
 				if beast != null and fault == "middle":
-					# (his distance from its middle, and its own from half the box its hit points come from)
+					# (his distance from its middle, and its own from half the length the bestiary gave it then)
 					beast.spec["body"] = [0.2, 0.2, 0.2]
 					for l: Dictionary in ((f_v as Dictionary)["ai"] as KCombatAI).moves():
-						l["dist_m"] = (beast.spec["size"] as Vector3).z * 0.5 + 0.7
+						l["dist_m"] = WAS_LONG * 0.5 + 0.7
 				if old:
 					((f_v as Dictionary)["ai"] as KCombatAI).give_s = INF
 			if old:

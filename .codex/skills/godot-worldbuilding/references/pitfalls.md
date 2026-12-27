@@ -483,8 +483,9 @@ Run and inspected on RTX shots (`xanadu/xa_twins.gd`, `xa_twins_sites.gd`, `test
   it, blinks to it or reels it in, and for the reach of an arm (`KCombatAI.off_from`). A walker's is its body up to 3 m,
   not its box: its hull and guns are over his head. As a beast turns to one at its flank its head comes round over him in
   a tenth of a second: `KPartyCombat._ease_apart` shoves him out. A new rig needs its `BODY` row:
-  `tests/creature_fight_test.gd` measures the drawn rig and prints what the row should say. The box in `FAUNA` sets the
-  hit points only: all twelve Beast Riders' rigs are another length (0.3 to 4.2 m) than theirs.
+  `tests/creature_fight_test.gd` measures the drawn rig and prints what the row should say. An animal's size, which
+  sets its hit points and how hard it hits, is its whole outline standing and bare: `BODY`'s width and length and the height
+  in `FAUNA`. The same test holds it to the rig: twelve animals once had a box there that their rigs have in no pose.
 - **Measure a rig after a frame has passed.** In `_initialize` the tree is not live yet: `is_visible_in_tree()` is true for a
   mesh under a hidden slot (the tiger's folded cage made it 0.4 m longer), and `global_transform` is the identity.
 - **Pitfalls:** the post-apoc pack drops canvas textures (`TEX.chain`), so the cage drew as opaque sheet, and its `plain`
