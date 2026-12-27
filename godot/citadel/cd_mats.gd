@@ -702,6 +702,13 @@ const CD := {
 	"cau.sun": {"cs": "cd_caustic", "col": Vector3(1.0, 0.93, 0.80), "energy": 0.40, "scale": 1.0, "speed": 0.10, "bent": 0.50, "at": Vector3(0.0, 0.0, 0.0), "reach": 1000.0, "by_sun": 1.0, "cast": false, "gi": Color(0, 0, 0)},      # (the sun, thrown up off water)
 	# borders of glazed tile (tools/make_borders.py; cd_rooms.gd `framed`): the lower half a strip, the upper four tiles for the corners
 	"ja.b": {"cs": "cd_pic", "art": "ja_blue", "size": Vector2(1.0, 1.0), "metres": true, "rough": 0.11, "age": 0.10, "sat": 1.0, "tint": Vector3(0.95, 0.95, 0.95)},      # a jar from the coast, painted once round
+	# the Long Passage (cd_z_spine.gd): tiles that go dark by lot; and the river on its walls (cd_alph.gd)
+	"dusk.w": {"cs": "cd_dusk", "mode": 0, "step_": 0.19667, "foot": 0.12, "wash": ["efe6d0", "ecdcb4", "dcd3a6", "b9cfae", "7fb9a6", "3f9a9a", "2a7796", "27558c", "2b3a78", "33265a", "2a1634", "150d16"], "pay": ["4f9fa6", "3f93a0", "2f8798", "24708c", "1f5a84", "1d447a", "1f3266", "2a2450", "3c1c3c", "451826", "2c0f16", "120a0c"], "gi": Color(0.20, 0.30, 0.31)},
+	"dusk.l": {"cs": "cd_dusk", "mode": 2, "foot": 1.30, "high": 0.12, "wash": ["4f9fa6", "3f93a0", "2f8798", "24708c", "1f5a84", "1d447a", "1f3266", "2a2450", "3c1c3c", "451826", "2c0f16", "120a0c"], "pay": ["efe6d0", "ecdcb4", "dcd3a6", "b9cfae", "7fb9a6", "3f9a9a", "2a7796", "27558c", "2b3a78", "33265a", "2a1634", "150d16"], "gi": Color(0.10, 0.15, 0.22)},
+	"dusk.f": {"cs": "cd_dusk", "mode": 1, "wash": ["d3c9b0", "c6bb9e", "b0ab92", "9a8672", "7f4d45", "6b3c42", "562f42", "432743", "321f3e", "241833", "170f22", "0b0810"], "pay": ["2f8a94", "2b7f90", "27728c", "236285", "1f527c", "1d4270", "1c3462", "1c2850", "1a1e3e", "16162c", "100e1c", "07070b"], "gi": Color(0.20, 0.13, 0.11)},
+	"alph": {"cs": "cd_alph", "lib": "plaster.white_stucco_02", "mode": 0, "wash": ["2f8f9c", "2a7f98", "39739a", "c8622e", "962f4a", "4a2450", "3a1216", "7a2a14"], "pay": ["176a86", "155e8a", "184c8c", "283a86", "2f2a72", "1f1a4c", "0e0a20", "050408"], "hours": ["47705a", "3c6644", "566238", "8a7436", "6c4a44", "33263a", "16131a", "0a090c"], "gi": Color(0.30, 0.31, 0.24)},
+	"alph.v": {"cs": "cd_alph", "lib": "plaster.white_stucco_02", "mode": 1, "wash": ["2f8f9c", "2a7f98", "39739a", "c8622e", "962f4a", "4a2450", "3a1216", "7a2a14"], "pay": ["176a86", "155e8a", "184c8c", "283a86", "2f2a72", "1f1a4c", "0e0a20", "050408"], "hours": ["47705a", "3c6644", "566238", "8a7436", "6c4a44", "33263a", "16131a", "0a090c"], "gi": Color(0.18, 0.28, 0.36)},
+	"alph.fig": {"cs": "cd_alphfig", "art": "tr_mural", "lib": "plaster.white_stucco_02", "wash": ["fffaf2", "ffffff", "fff7ea", "ffeccd", "dccad2", "9c8ea2", "7a6e88", "5c546c"], "cast": false, "lit": true, "gi": Color(0, 0, 0)},
 	"dome.old": {"cs": "cd_fresco", "art": "tr_carn", "lib": "plaster.white_stucco_02", "norm": true, "tint": "1f4a8c", "size": Vector2(0.62, 0.835), "gi": Color(0.05, 0.09, 0.24)},      # the walls of the Pleasure Dome, as they were before the wedding
 	"dome.olds": {"cs": "cd_fresco", "art": "tr_carn", "lib": "plaster.white_stucco_02", "norm": true, "tint": "1f4a8c", "size": Vector2(0.62, 0.835), "rub": Vector2(1.34, 1.74), "age": 0.72, "gi": Color(0.05, 0.09, 0.24)},      # ... where the servants are, and nobody has done them over: rubbed by every tray that has gone by
 	"bo.khat": {"cs": "cd_pic", "art": "bo_khat", "size": Vector2(0.576, 0.165), "metres": true, "rough": 0.34, "age": 0.10, "sat": 0.95, "tint": Vector3(0.92, 0.92, 0.92)},      # rods of brass, bone, ebony and red wood, glued and sawn across: round the rose of the household's instrument
@@ -914,7 +921,7 @@ func art(nm: String) -> Texture2D:
 	var id := "art:" + nm
 	if not _tex.has(id):
 		var t: Texture2D = null
-		for ext: String in [".jpg", ".png"]:
+		for ext: String in [".jpg", ".png", ".webp"]:
 			var p := ProjectSettings.globalize_path(ART + nm + ext)
 			if FileAccess.file_exists(p):
 				if nm.begins_with("sg_"):      # (lines in lime: one number)
@@ -1018,7 +1025,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco", "cd_flamed":
+		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco", "cd_flamed", "cd_alph", "cd_alphfig":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)
@@ -1048,7 +1055,7 @@ func mat(key: String) -> Material:
 			var a := avg(lib)
 			m.set_shader_parameter("mean_c", Vector3(a.r, a.g, a.b))
 			m.set_shader_parameter("mean_l", (a.r + a.g + a.b) / 3.0)
-		"cd_flask", "cd_phial", "cd_starcross":
+		"cd_flask", "cd_phial", "cd_starcross", "cd_dusk":
 			pass
 		"cd_mosque":
 			m.set_shader_parameter("alb", pic_)
@@ -1073,7 +1080,7 @@ func mat(key: String) -> Material:
 		m.set_shader_parameter("dues", _dues())
 	if s["cs"] == "cd_ganch":
 		m.set_shader_parameter("pat", pic_)
-	if s["cs"] == "cd_fresco":
+	if s["cs"] in ["cd_fresco", "cd_alphfig"]:
 		m.set_shader_parameter("pic", pic_)
 	for k: String in ["wash", "pay", "hours"]:      # (rows of colours)
 		if s.has(k):

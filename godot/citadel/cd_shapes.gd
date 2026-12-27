@@ -11,7 +11,7 @@ const BARE := {
 	"decree": "reign.# floor steps train screens back net @Draw@a@finger@along@the@threads",
 	"waiting": "panes tiles",
 	"feast": "floor horns tracks",
-	"spine": "window crossing",
+	"spine": "window crossing river tiles town woman sea dark",
 	"wheel": "water mirrors",
 	"sultan": "ring stars year",
 	"upper": "water trees pears",

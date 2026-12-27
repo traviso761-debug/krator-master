@@ -225,7 +225,9 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 
 **The palace**
 
-- **The Long Passage.** From noon to night in two minutes, and nobody can say where it gets dark, though everybody has tried. The lamps at its dark end burn by day; five Sultans have each been hung a little further in than the last *(p)*.
+- **The Long Passage.** From noon to night in two minutes, and nobody can say where it gets dark, though everybody has tried. The lamps at its dark end burn by day; four Sultans have each been hung a little further in than the last *(p)*.
+  Along both its walls, a hundred and twenty metres each, somebody has painted the river: out of a rock no higher than one's eyes, past the town, through meadows, forest and the caverns, to a sea with no sun over it, where riders stand *(p)*. By day the sky is torn gold leaf over blue; further on the leaf
+  gets thinner, and what is left of it is stars. The bricks underfoot and the stars and crosses under the picture were drawn by lot out of twelve sacks of glaze, of which each was a little darker than the last, so that there is no place where they change *(p)*.
 - **The waiting wing.** One waits in order of what one has come for: a **loggia** whose whole wall is a sundial, so that it tells everybody how long they have been there; the **tent** the family came in, with the palace built round it, since nobody has found the moment to
   take it down, its fire never out *(p)*; the **room of tile**; the **cabinet**; and last the **Glass Room**, whose light goes over the south wall from two and has come to the east one by five: nobody who has watched it all the way has waited less than three hours *(p)*.
 - **The Wheel House** (the Sultan's own). Eight rooms of one stone each round a white octagon with a black pool so still that the dome hangs in it: gold (gifts and automata: *a miracle of rare device*), saffron (maps), green (tea), opal, blue (dreams), violet (music and war),
@@ -384,6 +386,7 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 |---|---|
 | Hall of the Decree | One day, from the door to the throne. The vault goes from rose and gold through a white noon, turquoise and lapis into night, and every bay under it is in the pigment of its hour: violet, ochre, green, blue, night; glazed stars and crosses below, carved plaster with gilt straps above, and on the reveals of the great arches a cypress with an almond tree in flower round it. No red anywhere but in the thread: it is taken
 | Its gallery | Peacock lime, a red runner |
+| The Long Passage | The whole day, along 120 metres: gold leaf and turquoise at the spring, malachite meadows, a madder dusk over the forest, plum and black at the sea; the river in it silver leaf, blue as long as there is a sky for it (`cd_alph.gd`, `tools/make_mural.py`) |
 | The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them |
 | The Library | Plum walls, a painted cedar ceiling in red and gold, peacock posts, books in dyed leather, a dome with the Song in it in blue |
 | The Wheel House | Eight rooms in the colours of eight Orders round a hall of mirror mosaic, every piece of glass leaning its own way. Behind each of its doors, but in the black pool only, stands the room's colour; over each wall lies the lime of the room behind it |
@@ -532,6 +535,8 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/draw_section.py` | the citadel cut open on its axis over its ground floor, and its roofs and gardens from above, both by the scene's own camera (`plans/section.jpg`; the second is not drawn yet) |
 | `tools/look_round.gd` | stands an eye wherever a visitor can stand and finds what shows them its back: a wall seen from behind, a stair without an underside, a hole (`krator/look_audit.gd` does the looking) |
 | `tools/bad_points.gd` | points of a mesh without a normal or a tangent, or with both along one line: a pixel that comes out of them has no colour, and the glow makes a white ball of it |
+| `cd_doors.gd`, `tools/make_lacquer.py` | a door in every doorway that has a frame for one: 102, seven of them nobody sees. Each wears on this side the colour of the room behind it, painted with a plant or inlaid; they open by `[E]`, by walking at them, and before whoever lives here, stand open by day where many go, and what lies behind a shut one is not drawn (off with `--fx-off=cd_doors`) |
+| `cd_alph.gd`, `tools/make_mural.py` with `mural_*.py`, `shaders/cd_alph*.gdshader`, `cd_dusk.gdshader` | the painted river of the Long Passage: what stands where along it, as data; the 71 figures it is made of, drawn by code into one sheet; the wall, the figures and the tiles that darken by lot |
 | `cd_specks.gd` | the last net for such pixels: a compute pass before the glow that gives a pixel without a colour the mean of its neighbours. They also come out of sound meshes, where MSAA works out a sliver seen edge on beyond its own edge (off with `--fx-off=cd_specks`) |
 | `tools/hidden.py` | where the ground between the houses lies over a floor (`cd_ground.gd LOW` lets it down there) |
 | `tools/poke.py` | what one zone draws inside the rooms of another: a vault that comes up through the floor over it is not seen while one looks at its own zone alone |

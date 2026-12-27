@@ -45,7 +45,7 @@ A set that is only a pointer shows as white squares (a leaf) or as one plain col
 |---|---|
 | the plan (`cd_plan.gd`), the water (`cd_water.gd`) | the plan test; `tools/dump_plan.gd`, then `tools/draw_plan.py` for the two sheets in `plans/` |
 | the axis (gate, court, palace, tower), the gardens, the roofs | `tools/draw_section.py`: the long section over the ground floor, and everything from above, drawn by the scene's own camera (`plans/section.jpg`; the other is not drawn yet; an hour each without a graphics card) |
-| a floor, a door, a piece of furniture | the walk test; then the ways: `tools/walk_raw.gd`, `tools/make_walk.py`, `tests/citadel_ways_test.gd`; then the chair's: `tools/chair_ways.gd` |
+| a floor, a door, a piece of furniture | the walk test and the doors' test; then the ways: `tools/walk_raw.gd`, `tools/make_walk.py`, `tests/citadel_ways_test.gd`; then the chair's: `tools/chair_ways.gd` |
 | a thing one can look at | its words, its outline (`PLAN.md` section 9), the words and the hand test |
 | a window or a wall outside | `tools/dump_panes.gd` for that zone, `tools/shades.gd`, `tools/gi_gaps.gd` |
 | the height of a ceiling or a vault | `tools/poke.py`: does it come up through the floor above? |
@@ -62,6 +62,7 @@ A set that is only a pointer shows as white squares (a leaf) or as one plain col
 L="python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot"
 $L -s res://tests/citadel_plan_test.gd                                                             # the plan, the water and the Song as data
 $L -s res://tests/citadel_walk_test.gd -- --no-gi --no-people                                      # a visitor's body in every room, at every thing, along every edge: two minutes, 8 GB
+$L -s res://tests/citadel_doors_test.gd -- --no-gi --no-people                                     # every doorway has its door, it opens wide enough and shuts tight: two minutes
 $L -s res://tests/citadel_words_test.gd                                                            # every thing has words, and what they name is there
 $L -s res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier,street          # E, Alt, Ctrl, the bag, a purchase, the two endings
 $L -s res://tests/citadel_ways_test.gd -- --no-gi --no-people                                      # the household's ways against the real floors
