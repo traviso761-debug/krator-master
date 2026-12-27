@@ -8598,6 +8598,8 @@ func _chain_rest(ch: Dictionary) -> void:
 # rest, the skirt laid over the legs. TOLD_A_ROUND figures a frame at most, whoever is left over the next frame; and a mover
 # no more often than its `gap` in seconds, which the crowd sets by how far off it is
 const TOLD_M := 0.025                 # metres (a skirt's and trousers' own slack)
+const TOLD_LAP_M := 0.01              # a coat that lies on the legs has none: it is laid again as soon as _lap_keep would, and
+                                      # looked at every step (told as a hanging one is, knees came through it)
 const TOLD_ARM_M := 0.08              # the elbows: only a mantle's hem is held off the arms
 const TOLD_A_ROUND := 8
 const TOLD_GAP := 0.05                # seconds: a crowd's gap from 18 to 38 m
@@ -8646,12 +8648,13 @@ func _follow_legs(dt: float, gap: float) -> void:
 		at = _told_places()
 		var m := 1.0 if gap <= 0.0 else (2.0 if gap <= TOLD_GAP else 4.0)      # (two pixels, 18 m off and 38)
 		moved = _chain_fresh or _chain_leaning or _told.is_empty()
+		var near_m := TOLD_LAP_M if _lapped else TOLD_M
 		for k in (0 if moved else 6):
-			moved = moved or at[k].distance_to(_told[k]) > TOLD_M * m
+			moved = moved or at[k].distance_to(_told[k]) > near_m * m
 		arms = not moved and maxf(at[6].distance_to(_told[6]), at[7].distance_to(_told[7])) > TOLD_ARM_M * m
 		_told_still = 0 if moved else _told_still + 1
-		_told_wait = TOLD_LOOK if _told_still >= TOLD_REST else 0
-		rests = _told_due and _told_wait > 0
+		_told_wait = TOLD_LOOK if _told_still >= TOLD_REST and not _lapped else 0
+		rests = _told_due and _told_still >= TOLD_REST
 		eases = _chain_easing and _chain_since >= TOLD_EASE
 		if not (moved or arms or rests or eases):
 			return

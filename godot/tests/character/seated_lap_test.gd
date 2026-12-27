@@ -6,7 +6,9 @@ extends SceneTree
 ## table holds. Seated, on a stool or on the ground, the coat lies on the lap (_lay_lap) in all three steps, the full, the cheap
 ## and the far one: no strip of it folded back on itself or under the ground, each joint turned the way its strip runs. Whoever
 ## gets up, walks or crouches has it hanging again, and in the cheap and the far step as it was fitted, straight down from a
-## waist that leans, not as the posture bends it. In a boat (seat_clearance) it keeps inside the hull.
+## waist that leans, not as the posture bends it. In a boat (seat_clearance) it keeps inside the hull. A sitter who leans and
+## shifts in the far step has it laid again before a leg has gone LATE from under it: told as seldom as a hanging skirt, knees and
+## trousers came through (2026-12-27).
 const ELDERS := [["the man", "mpfb_male", 11498], ["the woman", "mpfb_female", 11356]]
 const SEATS := {"ual_sit_talk": "on a stool", "monk_debate_listen_seated": "cross-legged"}
 const HANGS := ["idle_4", "walk", "ual_crouch", "ual_crouch_walk"]
@@ -15,6 +17,7 @@ const FOLD := 130.0                      # degrees between two segments: more is
                                          # comes down on the ground beside the hips and runs out along it, 119)
 const TURN := 45.0                       # degrees a joint may be off its strip (the full step's posture leans them 26)
 const HULL := 0.22
+const LATE := 0.022                      # metres
 var f := 0
 var fails := 0
 var passes := 0
@@ -155,6 +158,23 @@ func _seats(who: String, fig: KCharFigure, how: String) -> void:
 			r["laid"] == 0 and absf(t[0][1]) < 0.01 and (how == "full" or r["fit"] < 0.03), "%d laid, a hem %.3f m off its fitted place; leant with the waist %.3f" % [r["laid"], r["fit"], r["leant"]])
 
 
+## the most a knee, an ankle or the hips are from where the coat was last laid on them, and from where they were at the start, in
+## `secs` of the clip in the far step (metres)
+func _late(fig: KCharFigure, secs: float) -> Array:
+	var start: PackedVector3Array = fig.call("_told_places")
+	var late := 0.0
+	var went := 0.0
+	for i in roundi(secs / DT):
+		KCharFigure.crowd_rounds += 1           # (as a crowd's step does: only so many figures are told in a round)
+		_step(fig, "far", DT)
+		var told: PackedVector3Array = fig.get("_told")
+		var at: PackedVector3Array = fig.call("_told_places")
+		for k in [0, 2, 3, 4, 5]:
+			late = maxf(late, at[k].distance_to(told[k]) * fig.size)
+			went = maxf(went, at[k].distance_to(start[k]) * fig.size)
+	return [late, went]
+
+
 func _process(_dt: float) -> bool:
 	f += 1
 	if f < 3:
@@ -180,6 +200,11 @@ func _process(_dt: float) -> bool:
 		_skin(who, fig, rec)
 		for how: String in ["full", "cheap", "far"]:
 			_seats(who, fig, how)
+		fig.play("sit")
+		_late(fig, 1.0)                                   # (it sits down)
+		var w := _late(fig, 5.0)
+		ok("%s leans and shifts on a seat, the far step: the coat is laid again before a leg is out from under it" % who, w[0] < LATE and w[1] > 2.0 * LATE,
+			"a joint %.1f cm at most from where it was laid, %.1f from where it began" % [100.0 * w[0], 100.0 * w[1]])
 		# what is no seat, and what is one from end to end, looked at eight times a second
 		for clip: String in HANGS + ["sit_f"]:
 			fig.play(clip)

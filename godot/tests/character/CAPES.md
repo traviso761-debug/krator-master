@@ -179,14 +179,17 @@ as well as coats, are held to where the push shader was last told the legs are (
 began: whoever sat down left their trousers standing in the air, and a walker's stayed in one stride. Now they are told, and
 the coat hung again, when a joint has gone 2.5 cm from where it was told (twice that past 18 m, four times past 38: two
 pixels), and once more when the body has come to rest. For an elbow gone 8 cm they are told, for a mantle's hem, and nothing
-is hung again. At most `TOLD_A_ROUND` (8) figures a frame, the rest in turn; and whoever moves some twenty times a second past
+is hung again. A coat that lies on a lap has no such slack: it is laid again after 1 cm (`TOLD_LAP_M`), and whoever sits under
+it is looked at every step (2026-12-27: told as a hanging one is, a leg went 5 cm from under it, and knees, trousers and hands
+came through). At most `TOLD_A_ROUND` (8) figures a frame, the rest in turn; and whoever moves some twenty times a second past
 18 m (`TOLD_GAP`), twice past 38 (`TOLD_GAP_FAR`). Whoever has to wait has its trousers and boots left to the joints meanwhile
 (`_slacken`), not drawn in to where the legs were. A figure drawn as its far mesh is told nothing and has nothing hung: that
 mesh has the cloth on the legs (`tests/perf/CROWD-STRESS.md`, "The far mesh's coats").
 
 Cost, on a 4-core cloud machine, the old code run in turn with it: the near pose 191 us a figure where it took 246 (`_leg_caps`
 looks its joints and radii up once an outfit: two thirds of its time); past it, told every step, 20 to 31 us standing, 100
-walking and 149 running, where it took 16. The crowd's step for a hundred people, two in five of them walking:
+walking and 149 running, where it took 16. A sitter's lap takes 20 to 30 there (it was 17 told at 2.5 cm). The crowd's step
+for a hundred people, two in five of them walking:
 
 | ms a frame | before | now |
 |---|---|---|
@@ -202,5 +205,6 @@ far meshes are.
 at rest when stopped, when far off and with it off. `crowd_clothes_test.gd` (headless, 36/36): twelve people past the near
 pose standing, sitting, on one knee, harvesting, asleep, walking, 25 and 45 m off, as far meshes, running in the near pose and
 stepped in full again. Still seen: a knee lifted forward makes a small notch at the front hem (the shader's capsule), as before.
-`seated_lap_test.gd` (headless, 70/70): the Beast Riders' elders on a stool and cross-legged, in the full step, the near pose
-and past it: the coat laid on the lap, no strip folded or under the ground, hanging again once up; no lap in a walk or a crouch.
+`seated_lap_test.gd` (headless, 72/72): the Beast Riders' elders on a stool and cross-legged, in the full step, the near pose
+and past it: the coat laid on the lap, no strip folded or under the ground, hanging again once up; no lap in a walk or a crouch; and a
+sitter who leans and shifts past the near pose never a leg more than 2 cm from under it.
