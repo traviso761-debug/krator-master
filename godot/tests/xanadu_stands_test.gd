@@ -1,8 +1,9 @@
 extends SceneTree
-## TREES STAND IN GROVES (xanadu/xa_flora.gd stand_at, _kind, _thick):
+## TREES STAND IN GROVES (xanadu/xa_flora.gd stand_at, _kind, _thick, gathered):
 ##   godot --headless --path godot --script res://tests/xanadu_stands_test.gd
 ## The rule alone, asked over 4 km of land: the mix of kinds in all stays what each tree's own draw made it, neighbours are mostly of one kind, the stands
-## are of the size they should be, no edge of theirs runs straight, and with --no-stands (or for a point asked by itself) nothing is changed.
+## are of the size they should be, no edge of theirs runs straight, and with --no-stands (or for a point asked by itself) nothing is changed. Where they are
+## few they stand in clumps, where they are many they leave glades, and there are as many as each cell's own draw made.
 
 const Flora := preload("res://xanadu/xa_flora.gd")
 const KRand := preload("res://tests/rand/krand.gd")
@@ -55,6 +56,51 @@ func _alike(kind: PackedByteArray) -> float:
 	return float(n) / float(N * (N - 1))
 
 
+## the trees of a land that is `share` full of them: how full it came out, how near a tree's nearest neighbour stands against trees strewn at random (over 1:
+## evener than chance), and the share of the land's 36 m squares that bear none, against what chance leaves empty
+func _strewn(share: float, on: bool) -> Vector3:
+	var at := PackedVector2Array()
+	at.resize(N * N)
+	var bears := PackedByteArray()
+	bears.resize(N * N)
+	var n := 0
+	for j in N:
+		for i in N:
+			var h := KRand.cell(78, i, j)
+			var p := Vector2(float(i) + 0.1 + 0.8 * KRand.unit(h), float(j) + 0.1 + 0.8 * KRand.unit(KRand.mix32(h + 1))) * CELL + Vector2(-1700.0, 900.0)
+			var u := KRand.unit(KRand.mix32(h + 3))
+			at[j * N + i] = p
+			if (Flora.gathered(p.x, p.y, u) if on else u) <= share:
+				bears[j * N + i] = 1
+				n += 1
+	var sum := 0.0
+	var m := 0
+	const REACH := 7
+	for j in range(REACH, N - REACH):
+		for i in range(REACH, N - REACH):
+			if bears[j * N + i] == 0:
+				continue
+			var best := INF
+			for dj in range(-REACH, REACH + 1):
+				for di in range(-REACH, REACH + 1):
+					if (di != 0 or dj != 0) and bears[(j + dj) * N + i + di] == 1:
+						best = minf(best, at[j * N + i].distance_squared_to(at[(j + dj) * N + i + di]))
+			if best < INF:
+				sum += sqrt(best)
+				m += 1
+	var empty := 0
+	var sq := 0
+	for j in range(0, N - 2, 3):
+		for i in range(0, N - 2, 3):
+			var c := 0
+			for q in 9:
+				c += bears[(j + q / 3) * N + i + q % 3]
+			empty += 1 if c == 0 else 0
+			sq += 1
+	var full := float(n) / float(N * N)
+	return Vector3(full, sum / float(m) / (0.5 * CELL / sqrt(full)), float(empty) / float(sq) / pow(1.0 - full, 9.0))
+
+
 func _initialize() -> void:
 	var F: Object = Flora.new()
 	var t0 := Time.get_ticks_msec()
@@ -84,6 +130,20 @@ func _initialize() -> void:
 		small += 1 if d < 50.0 else 0
 	ok("few far larger or smaller", float(big + small) < 0.12 * float(seen.size()), "%d over 160 m, %d under 50 (those cut by the sheet's edge among them)" % [big, small])
 	ok("the land as thick with trees as before", absf(float(W["thick"]) - 1.0) < 0.03, "%.3f" % float(W["thick"]))
+	var off_by := 0.0
+	var says := ""
+	for share: float in [0.08, 0.2, 0.45, 0.8]:
+		var got := 0
+		for q in 60000:
+			var h := KRand.cell(79, q, 3)
+			got += 1 if Flora.gathered(KRand.unit(h) * 90000.0 - 40000.0, KRand.unit(KRand.mix32(h + 1)) * 90000.0, KRand.unit(KRand.mix32(h + 2))) <= share else 0
+		off_by = maxf(off_by, absf(float(got) / 60000.0 - share))
+		says += "%.3f of %.2f  " % [float(got) / 60000.0, share]
+	ok("as many trees as each cell's own draw gives, few or many", off_by < 0.008, says)
+	var few := _strewn(0.12, true)
+	var few_own := _strewn(0.12, false)
+	ok("few trees stand in clumps, with clear ground between", few.y < 0.85 and few_own.y > 1.05 and few.z > 1.4 and few_own.z < 1.1,
+		"the nearest at %.2f of chance's distance, %.2f times chance's empty squares; each for itself %.2f, %.2f" % [few.y, few.z, few_own.y, few_own.z])
 	# an edge between two stands: over 40 m of it no straight line within half a metre
 	var bent := 0
 	var tried := 0

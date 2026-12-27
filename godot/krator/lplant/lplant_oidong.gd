@@ -281,7 +281,7 @@ static func _species_table() -> Dictionary:
 			"card": "card.croptree.glossy", "bset": "bark.smooth",
 			"lean": [34, 50], "bole": 1.1, "forks": 3, "twigs": 2, "droop": 0.0, "lk": 1.2, "puff": 1,
 			"bottle": [1.55, 1.30, 1.12, 1.0]},
-		"cedar": {"name": "Temple cedar", "habit": "cone", "H": [18.0, 34.0], "R": [3.0, 5.5], "rb": [0.50, 0.90],
+		"cedar": {"name": "Temple cedar", "habit": "cone", "tip": true, "H": [18.0, 34.0], "R": [3.0, 5.5], "rb": [0.50, 0.90],
 			"leaf": [0x2e5a34, 0x366a3c, 0x2a5030, 0x3e7244], "bark": [0x6a4a3c, 0x5e4236, 0x785248],
 			"card": "card.spruce", "bset": "bark.cedar.red", "btile": 2.0, "bark_con": 1.25,
 			"leaf_roughness": 0.90, "shader_over": {"leaf_specular": 0.16},
@@ -322,7 +322,7 @@ static func _species_table() -> Dictionary:
 			"card": "card.bamboo.giant", "bset": "bark.bamboo.jade", "btile": 0.65, "lk": 1.1, "pale": true, "leaf_roughness": 0.84},
 
 		# --- oh_flora.gd's 5-stage woody species (same valley) ---
-		"rift_larch": {"name": "Golden rift larch", "habit": "cone", "H": [8.5, 14.0], "R": [2.2, 3.8], "rb": [0.20, 0.34],
+		"rift_larch": {"name": "Golden rift larch", "habit": "cone", "tip": true, "H": [8.5, 14.0], "R": [2.2, 3.8], "rb": [0.20, 0.34],
 			"leaf": [0xe8b848, 0xd8a034, 0xf0c858, 0xc89228], "bark": [0x7a6250, 0x6a5444],
 			"card": "card.larch", "bset": "bark.larch", "btile": 1.8, "bark_con": 1.25,
 			"leaf_roughness": 0.88, "shader_over": {"leaf_specular": 0.18},
@@ -334,7 +334,7 @@ static func _species_table() -> Dictionary:
 		"jade_bamboo": {"name": "Jade bamboo", "habit": "culms", "H": [7.0, 11.5], "R": [1.5, 2.8], "rb": [0.055, 0.095], "culms": 7, "nodes": 10,
 			"leaf": [0xa9cf9a, 0xb8d8a8, 0x98c088, 0xc4e0b6], "bark": [0xa9cf9a, 0xb8d8a8, 0x98c088],
 			"card": "card.bamboo.giant", "bset": "bark.bamboo.jade", "btile": 0.65, "lk": 1.1, "pale": true, "leaf_roughness": 0.84},
-		"temple_cedar": {"name": "Temple cedar", "habit": "cone", "H": [10.0, 16.5], "R": [2.6, 4.2], "rb": [0.28, 0.46],
+		"temple_cedar": {"name": "Temple cedar", "habit": "cone", "tip": true, "H": [10.0, 16.5], "R": [2.6, 4.2], "rb": [0.28, 0.46],
 			"leaf": [0x2e5a34, 0x366a3c, 0x2a5030, 0x3e7244], "bark": [0x6a4a3c, 0x5e4236, 0x785248],
 			"card": "card.spruce", "bset": "bark.cedar.red", "btile": 2.0, "bark_con": 1.25,
 			"leaf_roughness": 0.90, "shader_over": {"leaf_specular": 0.16},
@@ -907,10 +907,15 @@ static func _cone(S: Dictionary) -> Dictionary:
 	var jin := bool(S.get("jin", false))
 	var cone_spire := bool(S.get("cone_spire", false))
 	var st: Array = S.get("strands", [])
-	var sl_floor := 0.08 if cone_spire else 0.35
+	# tip: a cone whose twigs shorten with the bough that bears them, so its crown runs out into a point (2026-12-27; lplant_xanadu.gd _flame says why; --old-conifers)
+	var tip := bool(S.get("tip", false)) and not cone_spire and not OS.get_cmdline_user_args().has("--old-conifers")
+	var sl_floor := 0.08 if cone_spire else (0.18 if tip else 0.35)
 	var sl := "(%s * pow(1.0 - o / %s, %s) + %s)" % [_f(lm), _f(float(maxi(1, N))), _f(cp), _f(sl_floor)]
 	var lf_s := ("rr(%s,%s,20) * clamp(0.46 + 0.54 * l / %s, 0.44, 1.15)" % [_f(lf_a * 0.8), _f(lf_a * 1.15), _f(maxf(0.1, lm))]) if cone_spire else lf
 	var lf_top := _f(lf_a * 0.52) if cone_spire else lf
+	if tip:
+		lf_s = "%s * min(1.0, 0.30 + 0.9 * l / (pow(0.53, o) * %s))" % [lf, _f(maxf(0.1, lm))]
+		lf_top = _f(lf_a * 0.42)
 	var la := "rr(%s,%s,%%d)" % [_f(float(lean[0])), _f(float(lean[1]))]
 	var stems := int(S.get("stems", 1))
 	var ax := ""
@@ -925,7 +930,7 @@ static func _cone(S: Dictionary) -> Dictionary:
 		node = "F(l) [ &(%s) %s ] /(rr(78,102,2)) [ &(%s) %s ] /(rr(78,102,4)) [ &(%s) %s ] /(rr(78,102,6)) [ &(%s) %s ] /(rr(18,42,8)) T(l*0.985, o+1)" % [la % 1, arm_sym, la % 3, arm_sym, la % 5, arm_sym, la % 7, arm_sym]
 	var top_rule := "F(l*0.6) [ &(22) F(l*0.85) [ -(28) F(l*0.42) ] ] [ -(28) L(%s) ]" % lf_top if jin else (
 		("F(l*0.7) [ &(22) L(%s) ] /(120) [ &(22) L(%s) ] /(120) [ &(22) L(%s) ] F(l*0.5) L(%s)" % [lf_top, lf_top, lf_top, lf_top]) if cone_spire
-		else ("F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lf, lf])
+		else ("F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lf_top, lf_top])
 	)
 	var w_tag := " W(l)" if not st.is_empty() else ""
 	var rules := {

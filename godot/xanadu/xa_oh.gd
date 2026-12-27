@@ -229,6 +229,49 @@ static func build_protos(protos: Dictionary, by_species: Dictionary, repo: Strin
 		"stages": OhFlora.STAGES.size(), "vertices": verts, "ms": Time.get_ticks_msec() - t0}
 
 
+## THEIR TREES NEAR AND FAR (2026-12-27): build_protos gives a tree one mesh a stage, keyed "|h", and it stands for the middle distance too. That was right
+## for the kit's own trees (620 triangles on the average); a grown one (krator/lplant) has 8,000 to 9,000, and they stood so to 1.5 km. And the placer lets
+## only a key ending "|2" cast a shadow, so none of them did. Here they get the keys the other trees have: "|2" near, "|1" from 90 m on (the swap gives
+## that its middle shape, its far card past 320 m, and the near one's shadow), and from the juvenile on three prototypes a stage instead of one, which the
+## swap makes three different trees. A species that is not grown keeps its one mesh in all. After the build cache, which holds build_protos' own. Returns
+## how many trees have a middle one
+const TREES_A_STAGE := 3
+static func give_tiers(protos: Dictionary, by_species: Dictionary) -> int:
+	var n := 0
+	for sp: String in OhFlora.WOODY_SPECIES:
+		var rec: Dictionary = by_species.get(sp, {})
+		var stg: Dictionary = rec.get("stages", {})
+		var near: Array = []
+		var mid: Array = []
+		for si in OhFlora.STAGES.size():
+			var sname: String = OhFlora.STAGES[si]
+			var was := KEY % [sp, si, "h"]
+			if not protos.has(was):
+				continue
+			var pr: Dictionary = protos[was]
+			protos.erase(was)
+			stg[sname] = []
+			for tier: String in (["2"] if si < 2 else ["2", "1"]):
+				var ks: Array = []
+				for v in (1 if si < 2 else TREES_A_STAGE):
+					var parts: Array = []
+					for pt: Dictionary in pr["parts"]:
+						parts.append(pt.duplicate())
+					var own := pr.duplicate()
+					own["parts"] = parts
+					var k := str(v) + (KEY % [sp, si, tier]).substr(1)
+					protos[k] = own
+					ks.append(k)
+				stg[sname if tier == "2" else sname + "_mid"] = ks
+				if si >= 3:
+					(near if tier == "2" else mid).append_array(ks)
+				n += ks.size() if tier == "1" else 0
+		if not near.is_empty():
+			rec["hero"] = near
+			rec["mid"] = mid
+	return n
+
+
 ## every species the biomes place (the audit's list)
 static func species() -> Array:
 	return OhFlora.WOODY_SPECIES + OhFlora.UNDERSTORY_SPECIES

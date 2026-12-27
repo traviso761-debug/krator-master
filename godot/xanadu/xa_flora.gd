@@ -475,6 +475,8 @@ func _adopt_lib() -> void:
 					rs.set_meta("d", {"protos": P, "by_species": B, "stats": st, "deps": deps, "sig": lib_signature(P, B)})
 					KBC.save_entry("xa_oh_protos", ck_oh, rs)
 			# the KLPLANT swap after the cache, on a hit or a build (the cache holds the library before it)
+			if not Swap.old_tiers():
+				XaOH.give_tiers(P, B)
 			var oh_lp_st := {}
 			var oh_lp_ms := 0
 			var lpo_env := OS.get_environment("KRATOR_LPLANT_OIDONG").strip_edges()
@@ -3766,6 +3768,30 @@ func _thick() -> float:
 	return 1.0 if _stand == 0 else lerpf(STAND_THICK.x, STAND_THICK.y, KRand.unit(KRand.mix32(_stand + 5)))
 
 
+## AND THEY GATHER (2026-12-27; --no-stands): each cell of the lattice drew for itself whether it bears a tree, so an open plain's were strewn over it like an
+## orchard's, one by one. The draw leans on a field now that wanders over some 30 m. Where trees are few they stand in clumps with lone ones and clear ground
+## between, and a wood has glades. The leaning draw is as even over 0 to 1 as each cell's own was (GATHER_AT: the field's levels at each sixteenth of the land),
+## so a land has as many trees as it had, whatever its share of them
+const GATHER := 0.70
+const GATHER_AT: Array[float] = [0.0, 0.2475, 0.3030, 0.3447, 0.3805, 0.4126, 0.4427, 0.4717, 0.5003, 0.5288, 0.5579, 0.5879, 0.6203, 0.6559, 0.6973, 0.7526, 1.0]
+
+
+static func gathered(x: float, z: float, own: float) -> float:
+	var f := 0.7 * Smp.vnoise2(x / 30.0, z / 30.0, 1531) + 0.3 * Smp.vnoise2(x / 13.0, z / 13.0, 1532)
+	var i := 8 if f >= GATHER_AT[8] else 0
+	while i < 15 and f >= GATHER_AT[i + 1]:
+		i += 1
+	var v := (float(i) + (f - GATHER_AT[i]) / (GATHER_AT[i + 1] - GATHER_AT[i])) / 16.0
+	# (the share of all pairs of even draws whose weighted sum is under this one's)
+	var s := GATHER * v + (1.0 - GATHER) * own
+	var a := 1.0 - GATHER
+	if s < a:
+		return s * s / (2.0 * a * GATHER)
+	if s <= GATHER:
+		return (s - 0.5 * a) / GATHER
+	return 1.0 - (1.0 - s) * (1.0 - s) / (2.0 * a * GATHER)
+
+
 ## the country's tree, or in a town's ring on gentle ground a garden tree (the kit's orchard, shade and yard trees),
 ## extended to Xanadu's cold high-alpine/subnival & hot arid/saline climate extremes where ev_flora previously placed little.
 func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
@@ -4318,7 +4344,8 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 				continue
 			var y := float(ground.call("height_at", x, z))
 			_stand = stand_at(x, z) if stands_on else 0
-			var sp := _tree_species(x, z, y, KRand.unit(KRand.mix32(h + 3)) / _thick(), _kind(0, KRand.unit(KRand.mix32(h + 4))))
+			var u_here := KRand.unit(KRand.mix32(h + 3))
+			var sp := _tree_species(x, z, y, (gathered(x, z, u_here) if stands_on else u_here) / _thick(), _kind(0, KRand.unit(KRand.mix32(h + 4))))
 			_stand = 0
 			if sp == "" or not by_species.has(sp):
 				continue

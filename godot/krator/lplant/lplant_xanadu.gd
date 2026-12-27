@@ -185,7 +185,7 @@ const SPECIES := {
 	"agatetree": {"name": "Agate tree", "habit": "spread", "H": [26, 42], "R": [8, 12], "rb": [0.9, 1.5], "boughs": 6,
 		"leaf": [0x4a8a3a, 0x5a9a40, 0x3e7a36, 0x6aa848], "bark": [0xffffff, 0xf0e8e0, 0xfff0e8],
 		"card": "card.broadleaf.cloud", "bset": "bark.marble", "lean": [16, 30], "bole": 6.0, "forks": 3, "twigs": 2, "droop": 0.0, "lk": 1.5,
-		"puff": 1, "btile": 3.2},
+		"puff": 1, "btile": 3.2, "shader_over": {"leaf_far": 0.87}},
 	"ringbeech": {"name": "Ring beech", "habit": "spread", "H": [20, 30], "R": [5, 7], "rb": [0.45, 0.75], "boughs": 5,
 		"leaf": [0x5a9a3a, 0x6aa840, 0x4a8a34, 0x7ab848], "bark": [0x8a8a9a, 0x9a98a8, 0x7a7a8a],
 		"card": "card.beech.southern", "bset": "bark.banded.ring", "lean": [14, 24], "bole": 1.8, "forks": 4, "twigs": 3, "droop": 0.0, "lk": 0.9, "leader": true},
@@ -198,7 +198,7 @@ const SPECIES := {
 		"lmode": 1, "strands": [1, 3, 1.0, 1.3, 0.5]},
 	"parrotia": {"name": "Persian ironwood", "habit": "stems", "H": [9, 16], "R": [5, 8], "rb": [0.3, 0.5], "boughs": 4,
 		"leaf": [0xd8a030, 0xc86a28, 0x6a9a3a, 0xb83a3a, 0xe0b840], "bark": [0x9a8a70, 0x8a7a78, 0xa89880],
-		"card": "card.lobed", "bset": "bark.plane", "lean": [30, 46], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0},
+		"card": "card.lobed", "bset": "bark.plane", "lean": [30, 46], "bole": 0.9, "forks": 3, "twigs": 3, "droop": 0.0, "lk": 1.0, "shader_over": {"leaf_far": 0.90}},
 	"hyrcanoak": {"name": "Chestnut-leaved oak", "habit": "spread", "H": [22, 34], "R": [9, 14], "rb": [0.9, 1.5], "boughs": 7,
 		"leaf": [0x2e6a2a, 0x3a7a30, 0x2a5a28, 0x447a34], "bark": [0x6a5a58, 0x7a6a60, 0x5a4a50],
 		"card": "card.shelfoak", "bset": "bark.bark_brown_01", "lean": [38, 52], "bole": 1.3, "forks": 4, "twigs": 3, "droop": 0.0, "lk": 1.1},
@@ -219,7 +219,7 @@ const SPECIES := {
 		"leaf": [0xd8e0f0, 0xe0e8f8, 0xc8d0e8], "bark": [0xc8c0c8, 0xb8b0c0, 0xd8d0d8],
 		"card": "biomes/xanadu/tex/willow.albedo.webp", "bset": "bark.birch", "lean": [34, 48], "bole": 1.1, "forks": 3, "twigs": 1, "droop": -0.2, "lk": 1.1, "pale": true, "lmode": 1,
 		"strands": [2, 3, 3.0, 0.5, 0.5, 4], "ribbon_w": 0.4, "hang": true, "lum": 1.3},
-	"wollemi": {"name": "Wollemi pine", "habit": "cone", "H": [18, 30], "R": [3, 5], "rb": [0.35, 0.55], "stems": 3,
+	"wollemi": {"name": "Wollemi pine", "habit": "cone", "tip": true, "H": [18, 30], "R": [3, 5], "rb": [0.35, 0.55], "stems": 3,
 		"leaf": [0x3a6a3a, 0x2e5a30, 0x4a7a44], "bark": [0x7a5040, 0x6a4838, 0x8a5a48],
 		"card": "card.spruce", "bset": "bark.larch", "lean": [60, 78], "lmax": 0.11, "cp": 0.6, "n": 16, "droop": -0.06, "lk": 0.9,
 		"leaf_roughness": 0.90, "leaf_specular": 0.16},
@@ -253,7 +253,7 @@ const SPECIES := {
 	"silverscrub": {"name": "Silver scrub", "habit": "stems", "H": [0.8, 2], "R": [0.8, 1.8], "rb": [0.08, 0.15], "boughs": 7,
 		"leaf": [0xb0bca8, 0xa0ac98, 0xc0ccb8], "bark": [0x7a6a60],
 		"card": "card.sage", "bset": "bark.smooth", "lean": [24, 44], "bole": 0.5, "forks": 2, "twigs": 3, "droop": 0.0, "lk": 1.0, "pale": true,
-		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+		"leaf_roughness": 0.90, "leaf_specular": 0.16, "shader_over": {"leaf_far": 1.12}},
 	# --- the ranges' conifers (RANGES): the records of xanadu/xa_station_flora.gd REC. The pine: a clear pale bole, long level boughs in its
 	# upper half, tufted at the ends. The spire: drooping tiers from near the foot, their tips lifting. The krummholz: a mat laid down the wind ---
 	"agatepine": {"name": "Agate pine", "habit": "pine", "H": [14, 26], "R": [4, 7], "rb": [0.4, 0.75],
@@ -263,7 +263,7 @@ const SPECIES := {
 	"mistspruce": {"name": "Mist spruce", "habit": "spire", "H": [16, 30], "R": [2.4, 3.8], "rb": [0.35, 0.6],
 		"leaf": [0x163a3a, 0x1c4440, 0x123234], "bark": [0x6a6470, 0x5a5662, 0x787080],
 		"card": "card.spruce", "bset": "bark.spruce", "hang": true, "lk": 1.0, "lum": 1.45,
-		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+		"leaf_roughness": 0.90, "leaf_specular": 0.16, "shader_over": {"leaf_far": 0.86}},
 	"krummholz": {"name": "Agate krummholz", "habit": "krumm", "H": [1.5, 2.9], "R": [1.8, 3.2], "rb": [0.12, 0.22], "boughs": 10,
 		"leaf": [0x2e5a52, 0x3a6a60, 0x24504a], "bark": [0xffffff, 0xf4ece4, 0xfff2ea], "btile": 1.3,
 		"card": "card.pine", "bset": "bark.marble", "lk": 1.0, "lum": 1.25,
@@ -271,7 +271,7 @@ const SPECIES := {
 	# --- those with a stem, a foot or leaves of their own shape (FAT): sizes and radii in metres in their rules, _fat() ---
 	"ponytail": {"name": "Bottle palm", "habit": "fat", "H": [11.6, 13.4], "wood": [9.4, 11.0], "R": [2.6, 3.6], "rb": [1.1, 1.4],
 		"leaf": [0x6a9a40, 0x7aa848, 0x5a8a38], "bark": [0xa89888, 0x98887a, 0xb8a898], "bset": "bark.cork", "btile": 1.7, "bark_sat": 0.55, "bark_con": 1.15,
-		"card": "godot/data/xanadu-trees/tex/bottlepalm.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24},
+		"card": "godot/data/xanadu-trees/tex/bottlepalm.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24, "shader_over": {"leaf_far": 0.88}},
 	"pitaya": {"name": "Pitaya", "habit": "fat", "H": [3.8, 4.8], "R": [1.8, 2.6], "rb": [0.10, 0.13],
 		"leaf": [0x5a9a50, 0x4a8a44, 0x6aa458], "bark": [0x5a9a50, 0x4a8a44, 0x6aa458], "bset": "godot/data/xanadu-trees/tex/dragonwing.webp", "bark_n": "skin.cactus",
 		"btile": 1.2, "untinted_bark": true, "bark_lift": 0.78,
@@ -288,31 +288,31 @@ const SPECIES := {
 			"gloss": 0.36, "bloom": 0.08, "ripen_amount": 0.55, "colours": [0xe86a20, 0xd8402a, 0xf08028, 0xe89030], "catalog": "generic_fruit_tuna"}},
 	"adenium": {"name": "Desert rose", "habit": "fat", "H": [4.1, 5.0], "wood": [3.7, 4.7], "R": [1.4, 2.0], "rb": [0.8, 1.0],
 		"leaf": [0x4a7a34, 0x3e6a2e], "bark": [0xa89880, 0x9a8a72, 0xb0a088], "bset": "bark.baobab", "btile": 1.5, "bark_con": 1.25,
-		"card": "godot/data/xanadu-trees/tex/desertrose.webp", "untinted_leaf": true, "leaf_roughness": 0.66, "leaf_specular": 0.36},
+		"card": "godot/data/xanadu-trees/tex/desertrose.webp", "untinted_leaf": true, "leaf_roughness": 0.66, "leaf_specular": 0.36, "shader_over": {"leaf_far": 0.78}},
 	# (the next seven: their leaves are straps from sheets of their own, tools/bake_plant_sheets.py)
 	"silverfan": {"name": "Silver fan palm", "habit": "fat", "H": [9.8, 11.2], "wood": [7.6, 8.8], "R": [2.5, 4.0], "rb": [0.28, 0.40],
 		"leaf": [0xa4b8b0, 0x96aca6, 0xb0c2ba], "bark": [0x8a7a68, 0x7a6a58, 0x9a8a78], "bset": "bark.banded.ring", "btile": 1.1, "bark_sat": 0.55,
-		"card": "godot/data/xanadu-trees/tex/silverfan.webp", "untinted_leaf": true, "leaf_roughness": 0.62, "leaf_specular": 0.34, "shader_over": {"crown_thick": 0.0}},
+		"card": "godot/data/xanadu-trees/tex/silverfan.webp", "untinted_leaf": true, "leaf_roughness": 0.62, "leaf_specular": 0.34, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.86}},
 	"cloudfern": {"name": "Cloud tree-fern", "habit": "fat", "H": [13.4, 15.4], "wood": [11.4, 12.8], "R": [4.0, 6.0], "rb": [0.40, 0.70],
 		"leaf": [0x5a9a44, 0x68aa4c, 0x528f46], "bark": [0x5a4a40, 0x4e3e34, 0x665446], "bset": "bark.palm", "btile": 1.1,
-		"card": "godot/data/xanadu-trees/tex/treefern.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.52}},
+		"card": "godot/data/xanadu-trees/tex/treefern.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.81}},
 	"emberpalm": {"name": "Ember palm", "habit": "fat", "H": [12.2, 13.6], "wood": [10.0, 11.4], "R": [4.0, 6.0], "rb": [0.40, 0.70],
 		"leaf": [0xe86a18, 0xf08a24, 0xd85a14], "bark": [0x5a4038, 0x4e342e, 0x664a40], "bset": "bark.palm", "btile": 1.1,
-		"card": "godot/data/xanadu-trees/tex/treefern.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.84}},
+		"card": "godot/data/xanadu-trees/tex/treefern.webp", "untinted_leaf": true, "leaf_roughness": 0.80, "leaf_specular": 0.24, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.61}},
 	"violetplantain": {"name": "Violet plantain", "habit": "fat", "H": [7.0, 7.8], "wood": [6.6, 7.4], "R": [2.0, 3.2], "rb": [0.18, 0.30],
 		"leaf": [0x6a3a9a, 0x7a48b0, 0x5a2e8a], "bark": [0x5a3a6a, 0x4a2e5a, 0x6a4a7a], "bset": "bark.tiered", "btile": 0.9,
-		"card": "godot/data/xanadu-trees/tex/paddle.webp", "untinted_leaf": true, "leaf_roughness": 0.58, "leaf_specular": 0.36, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.92},
+		"card": "godot/data/xanadu-trees/tex/paddle.webp", "untinted_leaf": true, "leaf_roughness": 0.58, "leaf_specular": 0.36, "shader_over": {"crown_thick": 0.0},
 		"fruit": {"form": "hand", "where": "knots", "count": [10, 12], "finger_len": 0.26, "finger_r": 0.034, "fingers": 7, "stalk_len": 0.03, "min_sep": 0.1,
 			"gloss": 0.42, "ripen_amount": 0.5, "colours": [0xf0d040, 0xe8c838, 0xd8cc48], "catalog": "generic_fruit_plantain"}},
 	"travelers": {"name": "Traveller's palm", "habit": "fat", "H": [10.9, 11.9], "wood": [7.0, 7.8], "R": [4.0, 6.0], "rb": [0.35, 0.55],
 		"leaf": [0x5a9a3a, 0x6aa844, 0x4a8a34], "bark": [0x9a9a78, 0x8a8a6a, 0xa8a888], "bset": "bark.banded.ring", "btile": 1.2,
-		"card": "godot/data/xanadu-trees/tex/paddle.webp", "untinted_leaf": true, "leaf_roughness": 0.60, "leaf_specular": 0.34, "shader_over": {"crown_thick": 0.0}},
+		"card": "godot/data/xanadu-trees/tex/paddle.webp", "untinted_leaf": true, "leaf_roughness": 0.60, "leaf_specular": 0.34, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.89}},
 	"barrelfrill": {"name": "Barrel frill", "habit": "fat", "H": [3.6, 4.1], "wood": [3.4, 3.8], "R": [1.4, 2.4], "rb": [0.8, 1.5],
 		"leaf": [0x7a8a4a, 0x8a9a52, 0x6a7a44], "bark": [0x7a6a58, 0x8a7a60, 0x6a5a4a], "bset": "bark.frill.ribbed", "btile": 1.1, "bark_sat": 0.5,
-		"card": "godot/data/xanadu-trees/tex/frill.webp", "untinted_leaf": true, "leaf_roughness": 0.74, "leaf_specular": 0.28, "shader_over": {"crown_thick": 0.0}},
+		"card": "godot/data/xanadu-trees/tex/frill.webp", "untinted_leaf": true, "leaf_roughness": 0.74, "leaf_specular": 0.28, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.86}},
 	"cloudfrill": {"name": "Chasm frill", "habit": "fat", "H": [15.0, 16.6], "wood": [13.6, 15.6], "R": [3.0, 5.0], "rb": [0.9, 1.5],
 		"leaf": [0x6aa850, 0x7ab858, 0x5a9a50], "bark": [0x6a7a5a, 0x5e7050, 0x768a64], "bset": "bark.frill.ribbed", "btile": 1.5, "bark_sat": 0.8,
-		"card": "godot/data/xanadu-trees/tex/frill.webp", "untinted_leaf": true, "leaf_roughness": 0.74, "leaf_specular": 0.28, "shader_over": {"crown_thick": 0.0}},
+		"card": "godot/data/xanadu-trees/tex/frill.webp", "untinted_leaf": true, "leaf_roughness": 0.74, "leaf_specular": 0.28, "shader_over": {"crown_thick": 0.0, "leaf_far": 0.88}},
 	# --- 5 new KLPLANT-native Xanadu species (no legacy kit mesh; registered via KLPlantSwap.register_native) ---
 	"pompomspire": {"name": "Sunpom spire", "habit": "pompom", "H": [7.5, 13.5], "R": [2.2, 3.6], "rb": [0.22, 0.38],
 		"flare": 2.1, "bset": "bark.cord.braided", "bark": [0x9e7a56, 0x8a6848, 0xb08a64], "btile": 1.5, "bark_con": 1.40,
@@ -343,7 +343,7 @@ const SPECIES := {
 		"trunk_irid": Color(1.32, 0.96, 0.62, 0.36),
 		# (sprays of its own, gold green from end to end: the pine card's tan needle tips, under this tint, stood round its crown like a line of light)
 		"card": "godot/data/xanadu-trees/tex/ribbonpine.webp", "untinted_leaf": true, "leaf": [0x86a034, 0xa8ad34, 0x48704c, 0xc0aa38],
-		"leaf_roughness": 0.90, "leaf_specular": 0.16},
+		"leaf_roughness": 0.90, "leaf_specular": 0.16, "shader_over": {"leaf_far": 0.80}},
 }
 ## and as it was until 2026-12-26, with --old-conifers
 const PINE_OF_OLD := {"card": "card.pine", "untinted_leaf": false, "lum": 1.32}
@@ -944,7 +944,9 @@ static func _fat(key: String) -> Dictionary:
 ## foliage to the foot on a short bole, a leader that winds a slow helix as it rises (each node turned and tipped a
 ## little, the tropism pulling it back up), three steep sprays a node on the golden angle plus a turn, their reach a
 ## flame's profile (widest a quarter up, a long taper to a flicking tip), each spray a dense fan of short twigs, so the
-## column has depth and lumps where the kit's lathe was smooth
+## column has depth and lumps where the kit's lathe was smooth.
+## Its twigs shorten with the spray that bears them, so the crown runs out into a point (2026-12-27; --old-conifers): they were of one length to the very top,
+## and a twig card is drawn half as large again near by and two and a half times as large from ninety metres on, so a cypress ended in a flat brush, a clipped pillar
 static func _flame(S: Dictionary) -> Dictionary:
 	var N := int(S.get("n", 30))
 	var lean: Array = S["lean"]
@@ -955,7 +957,12 @@ static func _flame(S: Dictionary) -> Dictionary:
 	# a spray's reach (in the leader's units: a node is 1): the flame's profile on u = o / N, about the crown's radius
 	# over the node's length at its widest
 	var k := Rm / (Hm / float(N)) * 0.95
-	var sl := "(%s * pow(max(o, 0.6) / %s, 0.3) * pow(1.0 - o / %s, 1.35) + 0.2)" % [_f(k * 2.0), _f(float(N)), _f(float(N + 1))]
+	var old := OS.get_cmdline_user_args().has("--old-conifers")
+	var sl := "(%s * pow(max(o, 0.6) / %s, 0.3) * pow(1.0 - o / %s, %s) + %s)" % [_f(k * 2.0), _f(float(N)), _f(float(N + 1)), "1.35" if old else "1.55", "0.2" if old else "0.12"]
+	var lt := lf
+	if not old:
+		lt = "%s * 0.42" % lf
+		lf = "%s * min(1.0, 0.24 + 0.36 * l / pow(0.57, o))" % lf
 	var la := "rr(%s,%s,%%d)" % [_f(float(lean[0])), _f(float(lean[1]))]
 	var node := "F(l) [ &(%s) S(%s, 0) ] /(rr(110,130,2)) [ &(%s) S(%s, 0) ] /(rr(110,130,4)) [ &(%s) S(%s, 0) ] /(rr(150,175,6)) &(rr(1.5,3.5,7)) T(l*0.995, o+1)" % [la % 1, sl, la % 3, sl, la % 5, sl]
 	return {
@@ -979,7 +986,7 @@ static func _flame(S: Dictionary) -> Dictionary:
 		"rules": {
 			"T(l,o)": [
 				{"if": "o < %d" % N, "then": node},
-				{"if": "o >= %d" % N, "then": "F(l*0.7) [ &(25) L(%s) ] [ ^(25) L(%s) ] L(%s)" % [lf, lf, lf]},
+				{"if": "o >= %d" % N, "then": "F(l*0.7) [ &(25) L(%s) ] [ ^(25) L(%s) ] L(%s)" % [lt, lt, lt]},
 			],
 			# a spray: it rises along the column (the up tropism), fanning into short twigs, every twig carded
 			"S(l,o)": [
@@ -988,7 +995,7 @@ static func _flame(S: Dictionary) -> Dictionary:
 			],
 		},
 		"end": {
-			"T(l,o)": "F(l) L(%s)" % lf,
+			"T(l,o)": "F(l) L(%s)" % lt,
 			"S(l,o)": "F(l*0.5) L(%s) L(%s)" % [lf, lf],
 		},
 	}
@@ -1002,7 +1009,13 @@ static func _cone(S: Dictionary) -> Dictionary:
 	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
 	var lf_a := clampf(0.3 + 0.028 * Hm, 0.32, 1.4) * float(S.get("lk", 1.0))
 	var lf := "rr(%s,%s,20)" % [_f(lf_a * 0.8), _f(lf_a * 1.15)]
-	var sl := "(%s * pow(1.0 - o / %s, %s) + 0.35)" % [_f(lm), _f(float(N)), _f(cp)]
+	var lt := lf
+	# (tip: its twigs shorten with the bough that bears them, so the crown runs out into a point: _flame)
+	var tip := bool(S.get("tip", false)) and not OS.get_cmdline_user_args().has("--old-conifers")
+	if tip:
+		lt = "%s * 0.42" % lf
+		lf = "%s * min(1.0, 0.30 + 0.9 * l / (pow(0.53, o) * %s))" % [lf, _f(lm)]
+	var sl := "(%s * pow(1.0 - o / %s, %s) + %s)" % [_f(lm), _f(float(N)), _f(cp), "0.18" if tip else "0.35"]
 	var la := "rr(%s,%s,%%d)" % [_f(float(lean[0])), _f(float(lean[1]))]
 	var stems := int(S.get("stems", 1))
 	var ax := ""
@@ -1036,7 +1049,7 @@ static func _cone(S: Dictionary) -> Dictionary:
 		"rules": {
 			"T(l,o)": [
 				{"if": "o < %d" % N, "then": node},
-				{"if": "o >= %d" % N, "then": "F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lf, lf]},
+				{"if": "o >= %d" % N, "then": "F(l*0.6) L(%s) [ &(30) L(%s) ]" % [lt, lt]},
 			],
 			"S(l,o)": [
 				{"if": "o < 2", "then": "Q(%s) F(l*0.45) [ &(rr(30,50,7)) L(%s) ] [ +(rr(30,50,8)) S(l*0.5, o+1) ] [ -(rr(30,50,9)) S(l*0.5, o+1) ] F(l*0.4) [ ^(rr(30,50,10)) L(%s) ] S(l*0.55, o+1)" % [_f(droop), lf, lf]},
@@ -1044,7 +1057,7 @@ static func _cone(S: Dictionary) -> Dictionary:
 			],
 		},
 		"end": {
-			"T(l,o)": "F(l) L(%s)" % lf,
+			"T(l,o)": "F(l) L(%s)" % lt,
 			"S(l,o)": "F(l*0.5) L(%s)" % lf,
 		},
 	}
@@ -1056,20 +1069,21 @@ static func _cone(S: Dictionary) -> Dictionary:
 static func _spire(S: Dictionary) -> Dictionary:
 	var Hm := lerpf(float(S["H"][0]), float(S["H"][1]), 0.5)
 	var Rm := lerpf(float(S["R"][0]), float(S["R"][1]), 0.5)
-	var step := 0.82
+	var step := 0.62
 	var N := int(round((Hm - 2.0) / step))
 	var lf := clampf(0.3 + 0.028 * Hm, 0.32, 1.4) * float(S.get("lk", 1.0))
 	# a bough's length and its sprays' size, by how far up the crown it stands
 	var up := "(o / %s)" % _f(float(N))
 	var long := "((%s * pow(1.0 - 0.97 * %s, 0.82) + 0.10) * rr(0.80, 1.10, %%d))" % [_f(maxf(0.6, Rm - 0.45 * lf)), up]
-	var size := "(%s * (1.0 - 0.58 * %s))" % [_f(lf), up]
+	var size := "(%s * (1.0 - 0.52 * %s - 0.30 * pow(%s, 5.0)))" % [_f(lf), up, up]
 	var lean := "(rr(96, 108, %%d) - 52.0 * %s)" % up
 	var ring := ""
-	for i in 5:
-		ring += "[ &(%s) S(%s, 0, %s) ] /(rr(62,82,%d)) " % [lean % (3 * i + 1), long % (3 * i + 2), size, 3 * i + 3]
-	# and sprays that hang close about the stem, so it is seen in glimpses only
-	for i in 7:
-		ring += "[ /(%s + rr(-12,12,%d)) &(rr(62,84,%d)) F(%s*rr(0.50,0.72,%d)) &(rr(50,74,%d)) L(%s) ] " % [_f(360.0 / 7.0 * i + 36.0), 40 + i, 47 + i, size, 54 + i, 61 + i, size]
+	for i in 6:
+		ring += "[ &(%s) S(%s, 0, %s) ] /(rr(52,72,%d)) " % [lean % (3 * i + 1), long % (3 * i + 2), size, 3 * i + 3]
+	# and sprays that hang close about the stem, so it is seen in glimpses only (thirteen to a tier and most of them kept near by, 2026-12-27: with seven,
+	# and under half of those drawn, the stem stood bare from foot to top and a spruce at forty metres was ivy on a pole)
+	for i in 13:
+		ring += "[ /(%s + rr(-12,12,%d)) &(rr(62,84,%d)) F(%s*rr(0.50,0.72,%d)) &(rr(50,74,%d)) L(%s) ] " % [_f(360.0 / 13.0 * i + 36.0), 40 + i, 60 + i, size, 80 + i, 100 + i, size]
 	return {
 		"axiom": "F(0.7) F(0.7) /(rr(0,360,2)) &(rr(0.5,2.5,3)) F(0.6) T(%s, 0)" % _f(step),
 		"angle": 30.0,
@@ -1087,12 +1101,12 @@ static func _spire(S: Dictionary) -> Dictionary:
 		"leaf_out": 0.25,
 		"leaf_fold": 0.18,
 		"leaf_sphere_n": 0.6,
-		"far_keep": 0.36,
+		"leaf_keeps": [1.0, 0.80, 0.30],
 		"wind_power": 0.1,
 		"rules": {
 			"T(l,o)": [
 				{"if": "o < %d" % N, "then": "F(l) %s/(rr(20,50,17)) T(l, o+1)" % ring},
-				{"if": "o >= %d" % N, "then": "F(l*0.5) [ &(24) L(%s) ] [ ^(24) L(%s) ] F(l*0.5) L(%s)" % [_f(lf * 0.46), _f(lf * 0.46), _f(lf * 0.5)]},
+				{"if": "o >= %d" % N, "then": "F(l*0.5) [ &(24) L(%s) ] [ ^(24) L(%s) ] F(l*0.5) L(%s)" % [_f(lf * 0.30), _f(lf * 0.30), _f(lf * 0.34)]},
 			],
 			"S(l,o,k)": [
 				{"if": "o < 3 and l > k * 0.62", "then": "Q(0.05) F(l*0.32) [ +(rr(38,58,21)) &(rr(4,26,26)) L(k*rr(0.72,1.0,22)) ] [ -(rr(38,58,23)) &(rr(4,26,27)) L(k*rr(0.72,1.0,24)) ] [ &(rr(28,56,25)) L(k*0.74) ] S(l*0.80, o+1, k*0.93)"},
