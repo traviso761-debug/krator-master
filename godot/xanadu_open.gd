@@ -904,9 +904,6 @@ const BRIDGE_LONG := 120.0             # metres: a longer run that hangs is no c
                                        # graded on the land as the cuts leave it: _bench_trails)
 
 
-## the drawn world's trails (index.json "trails": bake_drawn_ground.py lays the corridor's routes on its benches): a tread
-## of packed earth on the bench, and where the ground falls away under the profile (a river's channel) a plank deck on
-## posts down to the ground. Under the anchor, in the scene frame
 ## the ground's shader given the Twins' relief (es_ground.gdshader twr_*): the range's faces banded basalt where it stands
 func _bind_twins_shader(mat: ShaderMaterial) -> void:
 	if mat == null or twins_relief == null:
@@ -1001,6 +998,9 @@ func _bench_trails() -> void:
 	metrics["trail_bench_segs"] = (R["segs"] as Array).size()
 
 
+## the drawn world's trails (index.json "trails", graded on their benches: _bench_trails): a tread of packed earth on the bench (with --soils worn into
+## the ground itself: krator/land_ways.gd), and where the ground falls away under the profile (a river's channel) a plank deck on posts down to the
+## ground. Under the anchor, in the scene frame
 func _build_trails() -> void:
 	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
 	if trails.is_empty():

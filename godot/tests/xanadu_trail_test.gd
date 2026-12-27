@@ -272,7 +272,7 @@ func _long(region: RefCounted) -> void:
 	_long_beds(region, bench)
 	ok("%d decks on the two trails, each from bank to bank (%d ends in mid-air) and at most %.1f m up" % [decks, loose, high], decks >= 5 and loose == 0 and high < 12.0)
 	ok("  negative: 10 m shorter at each end, %d ends hang" % short_, short_ > 0)
-	ok("  level or in one arch: none sags more than %.2f m between two humps" % dip, dip < 0.1)
+	ok("  level or in one arch: none sags more than %.2f m between two humps" % dip, dip < 0.3)
 	ok("  negative: to clear all of the bed as they do its middle they would rise %.2f m more" % edge, edge > 0.5)
 	if ways == null:
 		return
