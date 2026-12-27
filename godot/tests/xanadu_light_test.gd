@@ -145,23 +145,40 @@ func _initialize() -> void:
 		ok("the lit ground throws a warm light into the shade", float(morning[1]) > 0.1 and float(morning[1]) < 0.6 and (morning[0] as Vector3).z < 0.6 * (morning[0] as Vector3).x,
 			"%.2f of the sky's, blue beside red %.2f" % [morning[1], (morning[0] as Vector3).z / maxf((morning[0] as Vector3).x, 1.0e-6)])
 		ok("  negative: none at midnight", (fill.call(0.5)[0] as Vector3) == Vector3.ZERO)
-		# the grade's meter (shaders/hero/grade_meter), worked by hand on the frames of two places under one sun: the open meadow at the first trail (its middle
-		# light .213, .72 of its land in the sun) and the west rim's beneath dark spruces (.108, .43)
-		var g: Dictionary = XaLook.DAY["grade"]
-		var meter := func(mean: float, sunny: float, top: float) -> float:
-			var hi := lerpf(float(g["most"]), clampf(top, 0.6, float(g["most"])), smoothstep(0.12, 0.45, sunny))
-			return lerpf(1.0, clampf(float(g["key"]) / mean, 0.6, hi), float(g["adapt"])) * float(g["exposure"])
-		var at := func(hour: float) -> Vector2:
-			var sun := float(_at(a[0], hour)["sun"])
-			return XaLook.in_the_sun(sun, float(((a[0] as Node).get("state") as Dictionary)["sunAlt"]), g)
-		var early: Vector2 = at.call(8.6)
-		var open_: float = meter.call(0.213, 0.72, early.y)
-		var trees: float = meter.call(0.108, 0.43, early.y)
-		ok("the same turf in the same sun stands about as bright beneath dark trees as in the open", trees / open_ < 1.25 and trees >= open_, "%.2f times" % (trees / open_))
-		ok("  negative: by the meter alone it does not", meter.call(0.108, 0.0, early.y) / open_ > 1.5, "%.2f times" % (meter.call(0.108, 0.0, early.y) / open_))
-		ok("a frame in the shade is opened as far as it was", absf(meter.call(0.053, 0.10, early.y) - meter.call(0.053, 0.0, 99.0)) < 1.0e-6)
-		var late: Vector2 = at.call(18.0)
-		ok("an evening's meadow is not held down: its sun is weak", late.y >= float(g["most"]) - 0.4 and late.x < 0.5 * early.x, "the top %.2f, by morning %.2f" % [late.y, early.y])
+		# (the low tier draws no grade: its light is the darker for it, and a grade's numbers under that sun would say nothing)
+		var graded := ((a[1] as RefCounted).get("light") as Dictionary).has("grade")
+		ok("this tier's light has a grade" if graded else "the low tier's light has no grade", graded == (str(KratorLook.from_args(OS.get_cmdline_user_args(), "high").get("tier", "high")) != "low"))
+		if graded:
+			# the grade's meter (shaders/hero/grade_meter), worked by hand on the frames of two places under one sun: the open meadow at the first trail (its middle
+			# light .213, .72 of its land in the sun) and the west rim's beneath dark spruces (.108, .43)
+			var g: Dictionary = XaLook.DAY["grade"]
+			var meter := func(mean: float, sunny: float, top: float) -> float:
+				var hi := lerpf(float(g["most"]), clampf(top, 0.6, float(g["most"])), smoothstep(0.12, 0.45, sunny))
+				return lerpf(1.0, clampf(float(g["key"]) / mean, 0.6, hi), float(g["adapt"])) * float(g["exposure"])
+			var at := func(hour: float) -> Vector2:
+				var sun := float(_at(a[0], hour)["sun"])
+				return XaLook.in_the_sun(sun, float(((a[0] as Node).get("state") as Dictionary)["sunAlt"]), g)
+			var early: Vector2 = at.call(8.6)
+			var open_: float = meter.call(0.213, 0.72, early.y)
+			var trees: float = meter.call(0.108, 0.43, early.y)
+			ok("the same turf in the same sun stands about as bright beneath dark trees as in the open", trees / open_ < 1.25 and trees >= open_, "%.2f times" % (trees / open_))
+			ok("  negative: by the meter alone it does not", meter.call(0.108, 0.0, early.y) / open_ > 1.5, "%.2f times" % (meter.call(0.108, 0.0, early.y) / open_))
+			ok("a frame in the shade is opened as far as it was", absf(meter.call(0.053, 0.10, early.y) - meter.call(0.053, 0.0, 99.0)) < 1.0e-6)
+			var late: Vector2 = at.call(18.0)
+			ok("an evening's meadow is not held down: its sun is weak", late.y >= float(g["most"]) - 0.4 and late.x < 0.5 * early.x, "the top %.2f, by morning %.2f" % [late.y, early.y])
+			# burning in (shaders/hero/grade_apply), worked by hand: out of the Rift's dark grove (its middle light .035, a sixth of its land in the sun) and from
+			# the open meadow, the same white crown in the sun beyond, four times as light as the turf at its foot
+			var burnt := func(ex: float, light: float, firm: float) -> float:
+				var la := light * ex
+				return la * pow(1.0 + pow(la, 2.0), -float(g["burn"]) * (1.0 + firm * maxf(log(ex) / log(2.0), 0.0)))
+			var crown := 4.0 * 2.0 * early.x
+			var firm_k := float(g["burn_open"])
+			var grove: float = meter.call(0.035, 0.17, early.y)
+			var was_w: float = burnt.call(grove, crown, 0.0)
+			var now_w: float = burnt.call(grove, crown, firm_k)
+			ok("a white crown in the sun, seen out of a dark grove, keeps its drawing", grove > 1.6 and now_w < XaLook.HeroGrade.new().guard_at, "light %.2f at exposure %.2f" % [now_w, grove])
+			ok("  negative: as firmly burnt in as in the open it is flat white", was_w > XaLook.HeroGrade.new().guard_at, "%.2f" % was_w)
+			ok("  and from the open it stands as it did", burnt.call(open_, crown, firm_k) > 0.97 * burnt.call(open_, crown, 0.0), "%.2f beside %.2f" % [burnt.call(open_, crown, firm_k), burnt.call(open_, crown, 0.0)])
 		# the curve of the shade: the look's own at night, none of its lift by day
 		_at(a[0], 0.5)
 		var e: Environment = (a[0] as Node).get("env")

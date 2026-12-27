@@ -255,6 +255,20 @@ static func preset(preset_name: String) -> Dictionary:
 	return KLPresets.by_name(preset_name)
 
 
+## ... as its middle and far shapes are dressed: the same, but for the few whose leaf picture is for near by only (lplant_xanadu.gd BOUGH_NEAR)
+static func far_preset(preset_name: String) -> Dictionary:
+	if not far_differs(preset_name):
+		return preset(preset_name)
+	var sub := preset_name.substr(3)
+	if preset_name.begins_with("xa."):
+		return (load("res://krator/lplant/lplant_xanadu.gd") as Script).call("preset", sub, true)
+	return (load("res://krator/lplant/lplant_oidong.gd") as Script).call("preset", sub.get_slice("@", 0), sub.get_slice("@", 1) if sub.contains("@") else "mature", true)
+
+
+static func far_differs(preset_name: String) -> bool:
+	return bool((load("res://krator/lplant/lplant_xanadu.gd") as Script).call("far_differs", preset_name))
+
+
 ## the Realistic Tree material for one variant: its crown's centre and reach set (the page left
 ## distance_from_center_factor without a default), the preset's library card and bark. half: crown_half's, so a column's and a parasol's
 ## crown are measured by their own shape (a ball of the crown's reach where it is not given)

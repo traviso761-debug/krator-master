@@ -3479,7 +3479,7 @@ func _gh_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) 
 		return "?"
 	if float(Z["sl"]) > 0.34:
 		return ""
-	var sp := XaGH.tree_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hw + 2)), KRand.unit(KRand.mix32(hw + 1)))
+	var sp := XaGH.tree_at(sp2.x, sp2.y, _kind(1, KRand.unit(KRand.mix32(hw + 2))), KRand.unit(KRand.mix32(hw + 1)))
 	if sp == "?" or sp == "":
 		return sp
 	# the station's density: the Grove's continuous forest, elsewhere along the warm fissures (gh_station_look.gd: tree_prob x fiss)
@@ -3573,7 +3573,7 @@ func _west_tree(x: float, z: float, u: float, u2: float, Z: Dictionary) -> Strin
 	var hot := temp + (KRand.unit(KRand.mix32(hw + 3)) - 0.5) * 2.0 > 19.0
 	var pool: Array = RIFT_FLOOR if hot else RIFT_CLOUD
 	# a stand is mostly of one kind (a 160 m field), the rest mixed in
-	var k := Smp.vnoise2(x / 160.0, z / 160.0, 1361) if u2 < 0.65 else KRand.unit(KRand.mix32(hw + 2))
+	var k := Smp.vnoise2(x / 160.0, z / 160.0, 1361) if (u2 if _stand == 0 else KRand.unit(KRand.mix32(hw + 4))) < 0.65 else KRand.unit(KRand.mix32(hw + 2))
 	var sp := str(pool[clampi(int(k * 4.0), 0, 3)])
 	return sp if by_species.has(sp) else ""
 
@@ -3641,7 +3641,7 @@ func _oh_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary) 
 	var u_st := KRand.unit(KRand.mix32(hw + 1))
 	if u > XaOH.tree_p(sp2.x, sp2.y, u_st):
 		return ""
-	var sp := XaOH.tree_at(sp2.x, sp2.y, KRand.unit(KRand.mix32(hw + 2)), u_st, float(Z.get("alpine", 0.0)))
+	var sp := XaOH.tree_at(sp2.x, sp2.y, _kind(1, KRand.unit(KRand.mix32(hw + 2))), u_st, float(Z.get("alpine", 0.0)))
 	if sp == "?" or sp == "":
 		return sp
 	return sp if by_species.has(sp) else "?"
@@ -3688,7 +3688,7 @@ func _opal_tree(x: float, z: float, y: float, u: float, u2: float, Z: Dictionary
 		return ""
 	if u2 >= XaOpal.OWN_SHARE:
 		return "?"
-	var sp := XaOpal.pick(XaOpal.TREES[st], KRand.unit(KRand.mix32(hw + 2)))
+	var sp := XaOpal.pick(XaOpal.TREES[st], _kind(1, KRand.unit(KRand.mix32(hw + 2))))
 	return sp if by_species.has(sp) else "?"
 
 
@@ -3721,6 +3721,49 @@ func _opal_cluster(x: float, z: float, y: float, u: float, u2: float, Z: Diction
 		if not XaOpal.WET.has(sp) or damp > 0.25:
 			break
 	return sp if by_species.has(sp) else "?"
+
+
+## TREES STAND IN GROVES (2026-12-26). Every tree drew its kind for itself, and a dozen kinds shuffled tree by tree are confetti from three hundred metres.
+## The land falls into stands now, some 60 to 140 m across and with wandering edges: most of a stand's trees are of one kind, the rest draw for themselves
+## as before, and one stand is thicker than the next. What may grow where, and how much of each kind there is in all, stay as they were (--no-stands: every
+## tree for itself). A point asked by itself, as the audits do, has no stand: only the lattice sets one
+const STAND_M := 100.0
+const STAND_OWN := Vector2(0.05, 0.35)       # how many of its trees draw their own kind: in the purest stand and in the most mixed
+const STAND_THICK := Vector2(0.55, 1.45)     # how thick it stands against its land
+var stands_on := not OS.get_cmdline_user_args().has("--no-stands")
+var _stand := 0
+
+
+## the stand that holds a place, by its number: the nearest of the points strewn one to a square, the place itself pushed about a little
+static func stand_at(x: float, z: float) -> int:
+	var px := (x + 44.0 * (Smp.vnoise2(x / 41.0, z / 41.0, 1501) - 0.5)) / STAND_M
+	var pz := (z + 44.0 * (Smp.vnoise2(x / 41.0, z / 41.0, 1502) - 0.5)) / STAND_M
+	var ci := int(floor(px - 0.5))
+	var cj := int(floor(pz - 0.5))
+	var best := INF
+	var out := 1
+	for j in range(cj, cj + 2):
+		for i in range(ci, ci + 2):
+			var h := KRand.cell(SEED + 1511, i, j)
+			var d := Vector2(float(i) + 0.2 + 0.6 * KRand.unit(h) - px, float(j) + 0.2 + 0.6 * KRand.unit(KRand.mix32(h + 1)) - pz).length_squared()
+			if d < best:
+				best = d
+				out = h
+	return maxi(out, 1)
+
+
+## the draw a tree picks its kind by (own: the one it would have made for itself; which: a list of its own gets a draw of its own). As even over 0 to 1 as `own` is
+func _kind(which: int, own: float) -> float:
+	if _stand == 0:
+		return own
+	var lone := lerpf(STAND_OWN.x, STAND_OWN.y, KRand.unit(KRand.mix32(_stand + 3)))
+	if own < lone:
+		return own / lone
+	return fposmod(KRand.unit(KRand.mix32(_stand + 11 + which)) + 0.06 * ((own - lone) / (1.0 - lone) - 0.5), 1.0)
+
+
+func _thick() -> float:
+	return 1.0 if _stand == 0 else lerpf(STAND_THICK.x, STAND_THICK.y, KRand.unit(KRand.mix32(_stand + 5)))
 
 
 ## the country's tree, or in a town's ring on gentle ground a garden tree (the kit's orchard, shade and yard trees),
@@ -3844,7 +3887,7 @@ func _tree_species(x: float, z: float, y: float, u: float, u2: float) -> String:
 		return base
 
 	var ho := KRand.cell(SEED + 909, int(floor(x / 6.0)), int(floor(z / 6.0)))
-	var up_p := KRand.unit(KRand.mix32(ho + 1))
+	var up_p := _kind(2, KRand.unit(KRand.mix32(ho + 1)))
 
 	# 3. Wind-sheared crag & cold subalpine treeline enrichment (frostlantern only in cold subalpine/alpine air)
 	if has_ext and (crag > 0.44 or subalpine > 0.36):
@@ -4274,7 +4317,9 @@ func _compute_staged_lattice(centre: Vector2) -> Dictionary:
 			if KRand.unit(KRand.mix32(h + 2)) > keep:
 				continue
 			var y := float(ground.call("height_at", x, z))
-			var sp := _tree_species(x, z, y, KRand.unit(KRand.mix32(h + 3)), KRand.unit(KRand.mix32(h + 4)))
+			_stand = stand_at(x, z) if stands_on else 0
+			var sp := _tree_species(x, z, y, KRand.unit(KRand.mix32(h + 3)) / _thick(), _kind(0, KRand.unit(KRand.mix32(h + 4))))
+			_stand = 0
 			if sp == "" or not by_species.has(sp):
 				continue
 

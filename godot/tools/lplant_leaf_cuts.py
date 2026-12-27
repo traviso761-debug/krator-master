@@ -35,9 +35,13 @@ def named():
     out = set()
     for f in glob.glob(PRESETS):
         with open(f, encoding='utf-8') as fh:
-            for m in re.finditer(r'"(?:card|leaf)":\s*"([^"]+)"', fh.read()):
-                if m.group(1).startswith('card.') or '/' in m.group(1):
-                    out.add(m.group(1))
+            text = fh.read()
+        for m in re.finditer(r'"(?:card|leaf)":\s*"([^"]+)"', text):
+            if m.group(1).startswith('card.') or '/' in m.group(1):
+                out.add(m.group(1))
+        # the boughs that stand in for a species' twig (lplant_xanadu.gd, BOUGH)
+        for m in re.finditer(r'"(?:xa|oi)\.[a-z_]+":\s*"([a-z]+)"', text):
+            out.add('godot/data/xanadu-trees/tex/bough_%s.webp' % m.group(1))
     return sorted(out)
 
 
