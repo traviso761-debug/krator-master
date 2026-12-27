@@ -5,6 +5,7 @@ extends RefCounted
 ## pattern is ehighlands_open.gd's (_update_towns, _build_town_job, _finish_town): one task at a time, the node built out of the
 ## tree. The town stands in the dam frame (the levels' holder: the dam's foot and turn, scale 1), on the bench where
 ## settlements/theodiga/world/lay_town.js laid it; its seat is the bake's ground (town-ground.bin), not a table height.
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaTown := preload("res://xanadu/xa_theodiga_town.gd")
 const XaFields := preload("res://xanadu/xa_fields.gd")
 const XaBridges := preload("res://xanadu/xa_bridges.gd")
@@ -146,8 +147,9 @@ func _cut_benches(L: Dictionary) -> void:
 const FIELD_CUT_KEY := "theodiga_fields"
 
 
-## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), on the main thread
-func _bank_over() -> Dictionary:
+## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), read by the build's worker
+## (2026-12-24, as Misṭ-Gārḍan's: xa_viridian_mount.gd). The region and the frames are taken here, on the main thread
+func _bank_frame() -> Dictionary:
 	if not holder.is_inside_tree() or not FileAccess.file_exists(VILLAGES) or OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		return {}
 	var region: Object = null
@@ -162,14 +164,17 @@ func _bank_over() -> Dictionary:
 	var groot: Node3D = region.get("root")
 	if groot == null or not groot.is_inside_tree():
 		return {}
+	return {"region": region, "to": groot.global_transform.affine_inverse() * holder.global_transform}
+
+
+func _bank_over(F: Dictionary) -> Dictionary:
+	if F.is_empty():
+		return {}
 	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
 	var PGj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/theodiga/province-ground.json"))
 	if not (V is Dictionary) or not (PGj is Dictionary):
 		return {}
-	var over := XaBridges.bank_heights((V as Dictionary).get("ways", []), (PGj as Dictionary).get("rivers", []), region,
-		groot.global_transform.affine_inverse() * holder.global_transform)
-	stats["bank_nodes"] = over.size()
-	return over
+	return XaBridges.bank_heights((V as Dictionary).get("ways", []), (PGj as Dictionary).get("rivers", []), F["region"], F["to"])
 
 
 func _cut_fields(L: Dictionary) -> void:
@@ -315,16 +320,16 @@ func update(cam_global: Vector3) -> void:
 	if holder == null:
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	var d := distance_to(cam_global)
 	if node == null and d < mount_r and not _failed:
-		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
+		_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "bank": _bank_frame()}
 		(_job["node"] as Node3D).name = "TheodigaTown"
-		_task = WorkerThreadPool.add_task(_build.bind(_job), false, "theodiga town")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build.bind(_job), false, "theodiga town"), "theodiga town")
 	elif node != null and d > drop_r:
 		node.queue_free()
 		node = null
@@ -337,7 +342,7 @@ func update(cam_global: Vector3) -> void:
 func mount_now() -> void:
 	if node != null or holder == null:
 		return
-	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "over": _bank_over()}
+	_job = {"node": Node3D.new(), "t0": Time.get_ticks_msec(), "bank": _bank_frame()}
 	(_job["node"] as Node3D).name = "TheodigaTown"
 	_build(_job)
 	_finish()
@@ -353,7 +358,8 @@ func _build(J: Dictionary) -> void:
 	if FileAccess.file_exists(VILLAGES) and not OS.get_cmdline_user_args().has("--no-theodiga-villages"):
 		var Vt := XaTown.new()
 		Vt.laid_file = VILLAGES.get_file()
-		Vt.ground_over = J.get("over", {})
+		J["over"] = _bank_over(J["bank"])
+		Vt.ground_over = J["over"]
 		if Vt.load_data():
 			var vn := Node3D.new()
 			vn.name = "TheodigaVillages"
@@ -377,6 +383,7 @@ func _finish() -> void:
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["town"] = (town.get("stats") as Dictionary).duplicate()
+	stats["bank_nodes"] = (_job.get("over", {}) as Dictionary).size()
 	if villages != null:
 		stats["villages"] = (villages.get("stats") as Dictionary).duplicate()
 	_job = {}

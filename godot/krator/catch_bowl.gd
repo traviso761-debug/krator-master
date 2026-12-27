@@ -130,6 +130,7 @@ func _ready() -> void:
 
 	fx = KratorAtmosFx.new()
 	fx.name = "AtmosFx"
+	fx.region_id = "catchbowl"   # res://luts/catchbowl_<band>.png, when one is made (KratorLook.lut_for)
 	add_child(fx)
 	if _arg("nofog", "") != "":
 		fx.fog_scale = 0.0

@@ -23,6 +23,12 @@ surrounded by a walled `core/city` surface town (`~6,200` people; **~7,860** per
    `~6,000–6,800` in the walled `core/city` garrison, mech-yard, and caravanserai town, plus `core/camp` caravan pitches
    outside the gates.
 
+> **Godot only (2026-12-21, session 3 of the Greater Xanadu wave; `openworld/xanadu-sphere/PLAN-GX-SETTLEMENTS.md`).**
+> HTML is retired, so `dist/eidolon.html`, `build.py`, `verify.py` and phases E2-E6 below are replaced by **section 8,
+> the native Godot build**, on the Bowl's pipeline (Esper, Solta, Mantis). Sections 1-7 stand as the design, reconciled
+> to the ground and the tune by `openworld/catch-bowl/PLAN-BLUEPRINTS.md` section 6 (the gates turned to the roads,
+> water without a river, the ring S/W/E, the census 10,000 + 6,000). No sim layer in this pass.
+
 ---
 
 ## Core adoption
@@ -260,3 +266,32 @@ row, `21-hamlet-iziz.js`) places:
 | `Eidolon at night` | Warm amber Citadel casemates, lit `tal_*` / `vern_*` civic avenues, dark sealed eastern Citadel wing, and campfire glow outside the gates |
 | `Cutaway — Council Bowl War-Room` | Citadel `community` level (`+38.4 m`) re-dressed in `iziz` livery with operable doors and pinwheel command bastions |
 | `Cutaway — Bonded Pit and Customs` | Subterranean `pit` vaults, cargo hoists, and the tunnel under the highway to the Customs Shelter |
+
+---
+
+## 8. The native Godot build (2026-12-21)
+
+The data side (E0-E1) stands as written, in node; everything drawn is Godot's.
+
+| Layer | Where |
+|---|---|
+| Ground | `settlements/eidolon/tools/bake_ground.py` -> `godot/data/eidolon/ground.json`, `near.bin` (4 m, +-2,400 m), `mid.bin` (32 m, +-9,600 m): the plateau bicubic, the town pad on the `+28 m` rim datum with its feather, **the Arckibuz pit** (228 x 228 m, 27.8 m deep, its stepped ledges) and **the sunken highway trench** at `x = +154 m` with its 3.5 % ramps (section 3.1), the glacis bastions' bunds |
+| Layout | `src/40-eid-town.js` (`EID_TOWN.make` on `KCITY.create`, `rand: 'krand'`, `core/space`), `eid-load.js`, `bake_eidolon.js` -> `godot/data/eidolon/eidolon-laid.json`; `test-eid-town.js` (section 6's E1 checks: no lot overlaps, none in the pit, glacis or trench, the gates and approaches clear, the civic anchors placed, census in band, deterministic) |
+| The Citadel | integration-4's `arckibuz.glb` (`godot/data/catch-bowl/arcologies/`, d=3, already exported) seated in the pit, the trench passing its east side over the Shelter |
+| Kits | `iziz-vernacular`, `talia`, `pylon` subset packs in `godot/data/eidolon/kits/` (on `KratorMultikitCity`, as Mantis's three) |
+| Walls | `tal_wall` / `tal_wall_tower` runs and `tal_east_gate` gates as kit lots along the curtain (the plan's section 3.2) |
+| Garrison | the standing walkers and convoy vehicles of section 4.1 from `godot/data/mechs` and `godot/data/vehicles` where packed, parked (no patrols: that is the sim's) |
+| Camps | the Godsgate faubourg's camp outside the S gate from the `tents` pack |
+| Scene | `godot/eidolon.tscn`, `godot/eidolon.gd` (extends `esper.gd`), `godot/eidolon/eid_*.gd` |
+| Test | `godot/tests/eidolon_test.gd` (headless): data present; the pit and trench cut to their datums; the Citadel seated in the pit; every laid lot a kit piece; census in band; the walls closed with their gates; a walker from the Godsgate down the trench; no Label3D |
+| Shots | one batch: section 7's views less the cut-aways (the overview, the Godsgate and the trench, the caravanserai ward at eye level, the Praetorium and the West bridge, the Forgemasters and the mech paddock, night) |
+
+**The owner's calls (asked 2026-12-21)**: the blueprint's two open calls, the **census split** (the Sealed Wing unsealed,
+840; a permanent Godsgate faubourg, 1,300; town 10,000) and **the gates turned to the roads** (the Iziz Gate at the NW
+corner, the Yuni Gate on the SE face, the Iron Gate W, the Godsgate S).
+
+**The owner, 2026-12-21: "Accept both".** The census is the tune's 10,000 (Citadel 1,660 + the Sealed Wing unsealed 840 +
+the walled town 6,200 + the Godsgate faubourg 1,300) with a ring of 6,000 (not drawn in this pass); the gates face the
+measured roads: **the Iziz Gate at the NW corner** (the trench's north end bends NW outside it), **the Yuni Gate on the SE
+face** (the East Highway Junction moves SE), **the Iron Gate W**, **the Godsgate S**. These override sections 3.2 and 3.3
+where they differ.

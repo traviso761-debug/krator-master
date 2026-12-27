@@ -90,5 +90,19 @@ func _initialize() -> void:
 		if _live(C) != _live(D):
 			differs = true
 	ok("  negative: a door moved behind the grid's back is caught by the comparison", differs)
+	# the budget: a call that has spent it leaves the rest for the next, and the same doors stand in the end
+	var E := _rig(world, recs)
+	var F := _rig(world, recs)
+	var eb := Vector3(0.0, 1.7, 0.0)
+	KratorKitDoors.stream(E, eb, 300.0)
+	var n_first := KratorKitDoors.stream(F, eb, 300.0, 0.0)
+	var left := int(F["_waiting"])
+	var partial := _live(F) != _live(E)
+	var calls := 1
+	while int(F["_waiting"]) > 0 and calls < 1000:
+		KratorKitDoors.stream(F, eb, 300.0, 0.0)
+		calls += 1
+	ok("on a budget the same doors stand, over many calls", _live(F) == _live(E) and calls > 10, "%d doors in %d calls" % [_live(E).size(), calls])
+	ok("  negative: after the first call the doors differ, and the rest are counted as waiting", partial and n_first + left == _live(E).size(), "%d made, %d waiting" % [n_first, left])
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)

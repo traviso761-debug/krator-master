@@ -889,11 +889,11 @@ check('%d unique pins across the 10 stages; the duplicates on the ids Gemini\'s 
 check('the Twins dropped in SETT_DROPPED 5.1e33 and gone from defSetts and every add batch (edit 28)',
       'sthetwins01' not in by_id_21 and "'5.1e33':[\"sthetwins01\"]" in s_src
       and s_src.count('"sthetwins01"') == 1)
-check('the two salt works landed in the reserved batch 5.1e10 as outposts on their own ground (edit 31)',
+check('the two salt works landed in the reserved batch 5.1e10 as outposts on their own ground (edit 31; Solta moved by edit 58)',
       "'5.1e10':" in s_src
       and all(by_id_21[i]['type'] == 'outpost' for i in ('svhmyhf33w', 's0zgu7u6yb'))
       and (by_id_21['svhmyhf33w']['px'], by_id_21['svhmyhf33w']['py']) == (1080, 1428)
-      and (by_id_21['s0zgu7u6yb']['px'], by_id_21['s0zgu7u6yb']['py']) == (1169, 1150))
+      and (by_id_21['s0zgu7u6yb']['px'], by_id_21['s0zgu7u6yb']['py']) == (1168, 1124))
 check('Bab al-Hawa on the Godsgate thalweg at 1027,1258 and Esper named (edits 29 and 31)',
       (by_id_21['sbabalhawa01']['px'], by_id_21['sbabalhawa01']['py']) == (1027, 1258)
       and by_id_21['sq11desertw7']['name'] == 'Esper')
@@ -1590,6 +1590,97 @@ if "'5.1e53':" in _src53:
     check('5.1e53 negative: the old pin draws away from it', not _drawn53(_old53))
     check('5.1e53 the town table (towns.json) carries the new pin, its frame and a real seat, on 5.1e53', _table53(_T53))
     check('5.1e53 negative: a table left on the old pin fails', not _table53(_neg53))
+# ---- 45. 5.1 edit 55 (records): the scoped and built bandit camps pinned (the owner, 2026-12-23). Each is an outpost on dry ground at
+#          the height its record says, 6 km or more from any other pin, on its plan's side of the border. The negatives run the same
+#          guard on a camp moved into a lake, onto a town, off its height and inside the Sultanate.
+if "'5.1e55':" in s_src:
+    import edit_555_bandit_camps as E555   # noqa: E402
+    _pr55 = E555.probe.Probe(D)
+    _by55 = {s_['id']: s_ for s_ in P.settlements()}
+    _i55 = s_src.index("'5.1e55':") + len("'5.1e55':")
+    _add55 = _json.JSONDecoder().raw_decode(s_src, _i55)[0]
+    check('5.1e55 the %d bandit camps are pinned as outposts, the same record in defSetts and SETT_ADDED' % len(E555.CAMPS),
+          _add55 == [E555.record(c_) for c_ in E555.CAMPS] and all(_by55.get(r_['id']) == r_ and r_['type'] == 'outpost' for r_ in _add55))
+    check('5.1e55 every camp is dry, at its recorded height, 6 km clear of other pins and on its side of the border',
+          not any(E555.faults(c_, _pr55) for c_ in E555.CAMPS))
+
+    def _moved55(i_, px_, py_):
+        c_ = list(next(c_ for c_ in E555.CAMPS if c_[0] == i_))
+        c_[3], c_[4] = px_, py_
+        c_[5] = _pr55.at(px_, py_)['ground_m']
+        return E555.faults(tuple(c_), _pr55)
+
+    _wet55 = _pr55.wet[len(_pr55.wet) // 2]
+    check('5.1e55 negative: a camp in a lake fails', 'in the water' in _moved55('sbf12summer1', int(_wet55[1]), int(_wet55[0])))
+    check('5.1e55 negative: a camp on a town fails (the Salt-Thirsters on Mantis, the scope\'s old px)',
+          any('Mantis' in f_ for f_ in _moved55('sbf05culv001', 1113, 1164)))
+    check('5.1e55 negative: the Black Ninth inside the Sultanate fails', 'inside Xanadu Sultanate' in _moved55('sbf11ninth01', 942, 1630))
+    _low55 = list(E555.CAMPS[0])
+    _low55[5] -= 500
+    check('5.1e55 negative: a camp 500 m off its recorded height fails', bool(E555.faults(tuple(_low55), _pr55)))
+# ---- 46. 5.1 edit 56 (terrain): the straight wall in the far west taken out (the owner, 2026-12-23). Row 1210, px 0 to 60, was the top
+#          edge of the Firebliss work box. The seam and every row near it must step like natural ground, and nothing outside the window
+#          may differ from the recorded repair. The negatives put the wall back, and move it.
+if D.get('edit_556'):
+    import edit_556_west_barrier as E556   # noqa: E402
+    _r56 = json.load(open(os.path.join(TOOL, 'edit_556_west_barrier.report.json'), encoding='utf-8'))
+    _E56 = np.asarray(E, float)
+
+    def _wall56(E_):
+        return E556.seam(E_)[0] < 150 and E556.seam(E_)[1] < 400 and E556.straightest(E_)[0] < 300
+
+    def _put56(row_):
+        E_ = _E56.copy()
+        E_[row_:row_ + 40, :61] += 1900.0
+        return E_
+
+    check('5.1e56 no straight wall in the far west: the old line steps %.0f m (it was %d), the straightest row %.0f m'
+          % (E556.seam(_E56)[0], _r56['seam_m']['before'][0], E556.straightest(_E56)[0]), _wall56(_E56))
+    check('5.1e56 negative: the wall put back on its line fails', not _wall56(_put56(1210)))
+    check('5.1e56 negative: a wall moved 30 rows south fails', not _wall56(_put56(1240)))
+    _b56 = _r56['changed_box_px']
+    check('5.1e56 the repair kept to its window, lowered ground only, and moved no pin\'s ground',
+          _b56[1] >= E556.ROW and _b56[2] < E556.X1 and _b56[3] < E556.Y1 and _r56['raised_max_m'] <= 0 and not _r56['pins_on_changed_ground'])
+# ---- 47. 5.1 edit 57 (records): the last three built bandit camps pinned at the spots the owner agreed (2026-12-23), by edit 55's guards.
+#          The negatives put each camp back on the spot its plan or the scope recorded.
+if "'5.1e57':" in s_src:
+    import edit_557_three_camps as E557   # noqa: E402
+    _pr57 = E557.E55.probe.Probe(D)
+    _by57 = {s_['id']: s_ for s_ in P.settlements()}
+    _add57 = _json.JSONDecoder().raw_decode(s_src, s_src.index("'5.1e57':") + len("'5.1e57':"))[0]
+    check('5.1e57 the three camps are pinned as outposts, the same record in defSetts and SETT_ADDED',
+          _add57 == [E557.record(c_) for c_ in E557.CAMPS] and all(_by57.get(r_['id']) == r_ and r_['type'] == 'outpost' for r_ in _add57))
+    check('5.1e57 every camp is dry, at its recorded height, 6 km clear of other pins and in its region',
+          not any(E557.E55.faults(c_, _pr57) for c_ in E557.CAMPS))
+    for _c57, _old57 in zip(E557.CAMPS, ((1385, 1110), (1106, 1442), (1290, 898))):
+        check('5.1e57 negative: %s on its old spot %d,%d fails' % ((_c57[1],) + _old57),
+              bool(E557.E55.faults(_c57[:3] + _old57 + _c57[5:], _pr57)))
+# ---- 48. 5.1 edit 58 (records): Solta's pin moved to the lake's north side, where the game stands the town (the owner, 2026-12-24).
+#          The negatives put it back on the old pin, on the lake, and leave one copy of the record behind.
+if "'5.1e58':" in s_src:
+    import edit_558_solta_pin as E558   # noqa: E402
+    _pr58 = E558.E55.probe.Probe(D)
+
+    def _copies58(src_):
+        out_, j_ = [], 0
+        while '"id": "%s"' % E558.ID in src_[j_:]:
+            a_ = src_.rindex('{', 0, src_.index('"id": "%s"' % E558.ID, j_))
+            r_, j_ = _json.JSONDecoder().raw_decode(src_, a_)
+            out_.append(r_)
+        return out_
+
+    def _same58(src_):
+        c_ = _copies58(src_)
+        return len(c_) == 3 and all(r_ == c_[0] and (r_['px'], r_['py']) == E558.NEW and r_['notes'] == E558.NOTES for r_ in c_)
+
+    _mv58 = _json.JSONDecoder().raw_decode(s_src, s_src.index("'5.1e58':") + len("'5.1e58':"))[0]
+    check('5.1e58 Solta stands at %d,%d, the same record in defSetts, SETT_ADDED and SETT_MOVED' % E558.NEW,
+          _same58(s_src) and [r_['id'] for r_ in _mv58] == [E558.ID] and s_src.index('const SETT_MOVED=') < s_src.index("'5.1e58':"))
+    check('5.1e58 negative: a copy left on the old pin fails', not _same58(s_src.replace('"px": 1168, "py": 1124', '"px": 1169, "py": 1150', 1)))
+    check('5.1e58 the pin is dry, at its recorded height, clear of other pins, in Jabal Shiekdom and north of the lake',
+          not E558.faults(E558.NEW, _pr58))
+    check('5.1e58 negative: the old pin, south of the lake, fails', 'not north of the lake' in E558.faults(E558.OLD, _pr58))
+    check('5.1e58 negative: a pin in the lake fails', 'in the water' in E558.faults((1168, 1142), _pr58))
 print('%d checks passed' % ok)
 
 

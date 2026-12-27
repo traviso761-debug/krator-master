@@ -1745,6 +1745,7 @@ func _build_tier4_summit_observatory_crown(root: Node3D, people_root: Node3D, pl
 	if FileAccess.file_exists(tel_glb_path) and not KratorGalleryNav.is_lfs_pointer(tel_glb_path):
 		var tel_doc := GLTFDocument.new()
 		var tel_st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(tel_st)
 		if tel_doc.append_from_file(ProjectSettings.globalize_path(tel_glb_path), tel_st) == OK:
 			var tel_scene := tel_doc.generate_scene(tel_st) as Node3D
 			if tel_scene != null:

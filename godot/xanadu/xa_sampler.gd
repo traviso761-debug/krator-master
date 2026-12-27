@@ -6,6 +6,7 @@ extends "res://oidong/ov_sampler.gd"
 ## module's worker: everything here is built once in _init and only read after.
 
 const XaFlora := preload("res://xanadu/xa_flora.gd")
+const XaWest := preload("res://xanadu/xa_west.gd")
 const BIN := 512.0                 # metres: the towns' cores binned, so a sample tests only the cores near it
 const PAVE_BIN := 2.0              # metres: fine paved-surface & building-footprint keep-out inside built settlements
 
@@ -23,6 +24,11 @@ func _init(p_ground: RefCounted, p_flora: Node = null, p_overland_trails: Dictio
 	grass_density = 0.85
 	grass_tint = Vector3(0.34, 0.56, 0.18)
 	flora = p_flora
+	if p_ground.get("idx") is Dictionary and (p_ground.get("idx") as Dictionary).has("west_expansion") and XaWest.load_mask(p_ground.get("idx")) and XaWest.surf != null:
+		_west_off = p_ground.get("off")
+		_west_box = Rect2(XaWest.box().position - _west_off, XaWest.box().size)
+		_lava_box = XaWest.lava_box()
+		_lava_box.position -= _west_off
 	_bin_streams()
 	_bin_sites()
 	if flora == null:
@@ -252,6 +258,9 @@ func grass_fields(x0: float, z0: float, m: int, g: float) -> PackedFloat32Array:
 			var green := Color(0.13, 0.23, 0.06)
 			if c.x >= 0.0:
 				green = green.lerp(Color(0.26, 0.26, 0.14), (1.0 - smoothstep(-1.0, 6.0, c.y)) * 0.7)
+				# the steppe's straw (grass_cell_dens): dry grass cures to straw where the rain is short
+				if c.x > 5.0:
+					green = green.lerp(Color(0.33, 0.27, 0.12), (1.0 - smoothstep(STEPPE_GRASS_MM.y, STEPPE_GRASS_MM.x, c.x)) * 0.75)
 			green = green.lerp(Color(0.07, 0.16, 0.04), smoothstep(0.3, 0.8, wet))
 			var k := (j * m + i) * 4
 			F[k] = wet
@@ -261,9 +270,31 @@ func grass_fields(x0: float, z0: float, m: int, g: float) -> PackedFloat32Array:
 	return F
 
 
+## THE STEPPE'S SWARD (2026-12-21, the SE expansion's RTX shots: closed turf at 80-400 mm): the sward's base density for a
+## cell by its rain (the lowest of its centre and corners), full over STEPPE_GRASS_MM.x and STEPPE_GRASS_DENS of it under .y;
+## under 0.42 krator/biome_testbed_grass.gd draws the cell as tussocks round the moisture. No climate (a cell past the bake):
+## the density as it was
+const STEPPE_GRASS_MM := Vector2(560.0, 280.0)
+const STEPPE_GRASS_DENS := 0.22
+
+
+func grass_cell_dens(x0: float, z0: float, x1: float, z1: float, dens: float) -> float:
+	var r := INF
+	for q: Vector2 in [Vector2(0.5 * (x0 + x1), 0.5 * (z0 + z1)), Vector2(x0, z0), Vector2(x1, z0), Vector2(x0, z1), Vector2(x1, z1)]:
+		var c: Vector3 = _clim(q.x, q.y)
+		if c.x > 5.0:
+			r = minf(r, c.x)
+	if r == INF:
+		return dens
+	return dens * lerpf(STEPPE_GRASS_DENS, 1.0, smoothstep(STEPPE_GRASS_MM.y, STEPPE_GRASS_MM.x, r))
+
+
 ## true where nothing water_h reads can reach the square [x0, x1] x [z0, z1]: no site's box, no lake's box, no paving,
 ## trail, town core or stream (KEEP_BIN bins) and not the dam's box. A square that is not clear asks water_h a blade
 const KEEP_BIN := 64.0
+var _west_box := Rect2()             # the west expansion's box, scene frame (empty without it), and its lava's
+var _lava_box := Rect2()
+var _west_off := Vector2.ZERO        # scene to sphere
 var _keep_bins := {}                 # Vector2i -> true: the KEEP_BIN bins a keep-out or a stream reaches
 
 
@@ -279,8 +310,17 @@ func grass_cell(x0: float, z0: float, x1: float, z1: float) -> bool:
 			if _keep_bins.has(Vector2i(i, j)):
 				return false
 	var r := Rect2(x0, z0, x1 - x0, z1 - z0)
+	if _west_box.intersects(r):
+		# the west's ice and lava: any corner or the middle near either, and the square asks kept_out a blade
+		for q: Vector2 in [Vector2(x0, z0), Vector2(x1, z0), Vector2(x0, z1), Vector2(x1, z1), Vector2((x0 + x1) * 0.5, (z0 + z1) * 0.5)]:
+			if XaWest.surface_at(q.x + _west_off.x, q.y + _west_off.y).g > 0.1:
+				return false
+		if _lava_box.intersects(r):
+			return false
 	var dm: Variant = ground.get("dam")
 	if dm is Dictionary and not (dm as Dictionary).is_empty() and ((dm as Dictionary)["box"] as Rect2).intersects(r, true):
+		return false
+	if ground.has_method("house_near") and bool(ground.call("house_near", r)):
 		return false
 	var lh: Variant = ground.get("_lake_hash")
 	var lakes: Variant = ground.get("region_lakes")
@@ -355,6 +395,8 @@ var grass_slope_max := 0.42
 ## in an unbuilt town's core, on a built town's paved road / lot footprint, or on an overland trail's tread
 func kept_out(x: float, z: float) -> bool:
 	if bool(ground.call("dam_keep", x, z)):
+		return true
+	if _west_box.has_point(Vector2(x, z)) and XaWest.barren(x + _west_off.x, z + _west_off.y):
 		return true
 	if pave_bins.has(Vector2i(floori(x / PAVE_BIN), floori(z / PAVE_BIN))):
 		return true

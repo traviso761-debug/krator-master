@@ -26,6 +26,10 @@ uniform vec3 wet_tint = vec3(0.55, 0.60, 0.42);   // linear: damp silt with a gr
 uniform vec3 ground_tint = vec3(1.0, 1.0, 1.0);
 uniform vec3 wet_color = vec3(0.10, 0.20, 0.06);   // linear
 uniform float wet_mix = 0.0;
+// the lakes' beds under the water (see THE LAKES' BEDS below; Greater Xanadu sets 1)
+uniform float bed_silt = 0.0;
+uniform vec3 bed_silt_color = vec3(0.105, 0.088, 0.062);   // linear: grey-brown silt
+uniform vec3 bed_gravel_color = vec3(0.16, 0.15, 0.13);    // linear: pale gravel
 // how much the wet ground shines (Esper's damp silt: 0.25); a meadow's wet ground is grass, not a sheet (the valley: 0.05)
 uniform float wet_gloss = 0.25;
 // THE CLIMATE PASS (Guari's megabreccia, godot/guari.gd; off by default, so Esper, Solta and Mantis are unchanged). The bake's
@@ -109,9 +113,30 @@ uniform vec2 twr_n = vec2(2.0, 2.0);
 uniform float twr_band = 7.6;   // the flows' banding, 34 m on the station / sqrt(20) on the drawn world
 uniform vec4 twins_ice_a = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Erebus glacier snow & volcanic basalt
 uniform vec4 twins_ice_b = vec4(0.0);   // (scene_x, scene_z, inner_r, outer_r): Shroud-Vale -34 C blue glacier ice
+// THE WEST EXPANSION'S GROUND (xanadu/xa_west.gd bind, from the bake's surface_mask and lava; PLAN-WEST-EXPANSION.md): over
+// west_box (scene, un-rebased) west_mask r is the bare-rock country (the Rift and its rims: rock and scree show from gentler
+// slopes), g the ice (the model's EF climate), b the copper country, whose ice is veined; over west_lava_box west_lava r is
+// the Copper-Fissure Vent's lava, g how far it has crusted. Off unless west_on
+uniform float west_on = 0.0;
+uniform sampler2D west_mask : filter_linear, repeat_disable;
+uniform vec4 west_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform sampler2D west_lava : filter_linear, repeat_disable;
+uniform vec4 west_lava_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 west_vent = vec4(1.0e9, 1.0e9, 1.0, 2.0);   // the open vent: x, z (scene, un-rebased), its cinders to .z, no ice inside .w
 uniform float opal_scale = 3.0;   // the bedding's scale against the station's (the drawn world's walls are ~3x its)
 // the desert's variety (Esper's pavement, drifts and rust patches: 1); a site whose ground is not a desert turns it down
 uniform float desert_variety = 1.0;
+// ... and by the climate (the Greater Xanadu SE expansion, 2026-12-21): where the baked rain (v_clim.x, rain / 4080 mm) is under
+// desert_arid_mm.x, the variety rises toward desert_arid by desert_arid_mm.y, so the Bowl's and the Catch's floors read as
+// desert pavement, drifts and rust while the wet Vale keeps the site's own (0: off, every scene but Greater Xanadu)
+uniform float desert_arid = 0.0;
+uniform vec2 desert_arid_mm = vec2(420.0, 160.0);
+// DESERT VARNISH (2026-12-21, the SE wall's and the Gate's faces drew as smooth pale strata): a dry land's rock faces darken
+// under the manganese and iron skin they grow, in streaks down the face. On the faces only, by desert_arid's own dryness
+// (never desert_variety's), so a wet region's faces are as they were. The bake's lithology is on a 1 km grid whose slopes never
+// reach its dark-face class
+uniform vec3 desert_varnish = vec3(0.07, 0.05, 0.04);
+uniform float desert_varnish_k = 0.72;
 // the puna (the climate pass): its tussock gold and straw, the dark soil and rubble between the clumps, linear
 uniform vec3 puna_gold = vec3(0.46, 0.27, 0.035);
 uniform vec3 puna_straw = vec3(0.60, 0.46, 0.11);
@@ -163,6 +188,13 @@ uniform vec3 skylight_hole = vec3(0.0, 0.0, 0.0);
 // optional list of circular skylight holes in scene frame (v_w.xz + noise_off; count 0 = disabled, zero change elsewhere)
 uniform int skylight_hole_count = 0;
 uniform vec3 skylight_holes[32];
+// ROOMS IN A HILLSIDE (krator/xa_region_ground.gd set_house_mask): where houses stand level in a slope the ground is not drawn
+// inside their walls. One picture over a town: the distance to the nearest plot's edge, under half inside. box: its corner and
+// size in its own axes (size 0: none, no cost elsewhere); o: its origin in the scene frame, whole metres
+uniform sampler2D house_mask : filter_linear, repeat_disable, hint_default_white;
+uniform vec4 house_mask_box = vec4(0.0);
+uniform vec4 house_mask_ax = vec4(1.0, 0.0, 0.0, 1.0);
+uniform vec2 house_mask_o = vec2(0.0);
 // THE SALT CRUST (Solta's sabkha; settlements/solta/PLAN.md): 1 - COLOR.a. Esper writes alpha 1, so none of this shows there.
 // The crust is the salt_crust layer, whitened and broken into the polygonal ridges a drying sabkha makes (an integer-hash
 // Voronoi edge), with damp dark patches where the brine is near the surface
@@ -331,6 +363,14 @@ void fragment() {
 			}
 		}
 	}
+	if (house_mask_box.z > 0.0) {
+		vec2 hm_d = v_w.xz + (noise_off - house_mask_o);
+		vec2 hm_p = vec2(dot(hm_d, house_mask_ax.xy), dot(hm_d, house_mask_ax.zw)) - house_mask_box.xy;
+		if (hm_p.x > 0.0 && hm_p.y > 0.0 && hm_p.x < house_mask_box.z && hm_p.y < house_mask_box.w
+				&& textureLod(house_mask, hm_p / house_mask_box.zw, 0.0).r < 0.5) {
+			discard;
+		}
+	}
 	// camera-tiled coordinates keep the texture lookups precise far from the origin (pitfalls 14)
 	vec2 cam_tile = floor(INV_VIEW_MATRIX[3].xz / 1024.0) * 1024.0;
 	vec2 p = v_w.xz - cam_tile;
@@ -345,8 +385,26 @@ void fragment() {
 		up = min(up, mix(up, face_up, smoothstep(0.58, 0.40, face_up)));
 	}
 	float soft = slope_soft * mix(1.0, slope_soft_far, smoothstep(slope_far.x, slope_far.y, length(v_w - INV_VIEW_MATRIX[3].xyz)));
-	float steep = clamp((0.93 - slope_shift - up) / (0.12 * soft), 0.0, 1.0);
-	float rocky = clamp((0.80 - slope_shift - up) / (0.15 * soft), 0.0, 1.0);
+	// the west expansion's masks (0 everywhere else): in the bare-rock country the drawn world's slope shift (which keeps its
+	// hills grassed) is taken back and the far softening halved, so the Rift's walls stand as rock over scree
+	vec3 west = vec3(0.0);
+	vec2 westl = vec2(0.0, 1.0);
+	float s_shift = slope_shift;
+	if (west_on > 0.5) {
+		vec2 w_q = v_w.xz + noise_off;
+		vec2 w_uv = (w_q - west_box.xy) / (west_box.zw - west_box.xy);
+		if (w_uv.x > 0.0 && w_uv.x < 1.0 && w_uv.y > 0.0 && w_uv.y < 1.0) {
+			west = textureLod(west_mask, w_uv, 0.0).rgb;
+			s_shift -= 0.115 * west.r;
+			soft = mix(soft, min(soft, slope_soft), west.r * 0.7);
+			vec2 l_uv = (w_q - west_lava_box.xy) / (west_lava_box.zw - west_lava_box.xy);
+			if (l_uv.x > 0.0 && l_uv.x < 1.0 && l_uv.y > 0.0 && l_uv.y < 1.0) {
+				westl = textureLod(west_lava, l_uv, 0.0).rg;
+			}
+		}
+	}
+	float steep = clamp((0.93 - s_shift - up) / (0.12 * soft), 0.0, 1.0);
+	float rocky = clamp((0.80 - s_shift - up) / (0.15 * soft), 0.0, 1.0);
 	float macro = vn(v_w.xz * macro_scale) * 0.6 + vn(v_w.xz * macro_scale * 3.7) * 0.4;
 	float sand = smoothstep(0.35, 0.75, macro * (0.55 + 0.45 * v_c.g)) * (1.0 - steep);
 	// THE WIDER DESERT'S VARIETY (the owner, 2026-11-30: "it's very montonous"). Two coarser fields (about 900 m and 160 m)
@@ -359,11 +417,17 @@ void fragment() {
 	float pave = 0.0;
 	float drift = 0.0;
 	float ruddy = 0.0;
-	if (desert_variety != 0.0) {
+	float dvar = desert_variety;
+	float arid_k = 0.0;
+	if (desert_arid > 0.0 && v_clim.x > 0.0005) {   // a cell with no climate (rain byte 0, or -1 past the rings) is not a desert
+		arid_k = desert_arid * smoothstep(desert_arid_mm.x / 4080.0, desert_arid_mm.y / 4080.0, v_clim.x);
+		dvar = max(dvar, arid_k);
+	}
+	if (dvar != 0.0) {
 		float m2 = vn(v_w.xz * 0.0011 + vec2(17.0, 5.0)) * 0.6 + vn(v_w.xz * 0.0062 + vec2(3.0, 41.0)) * 0.4;
-		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * desert_variety;
-		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * desert_variety;
-		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * desert_variety;
+		pave = smoothstep(0.56, 0.80, m2) * (1.0 - steep) * dvar;
+		drift = smoothstep(0.34, 0.12, m2) * (1.0 - steep) * dvar;
+		ruddy = smoothstep(0.62, 0.86, vn(v_w.xz * 0.0021 + vec2(31.0, 9.0))) * dvar;
 	}
 	sand = clamp(sand + drift * 0.55 - pave * 0.6, 0.0, 1.0);
 	// THE TAPS BY WEIGHT (GPU, 2026-12-15, godot/krator/GROUND-SHADER-PERF.md): a set is read only where its weight in the mix
@@ -494,6 +558,18 @@ vec2 forest_tilt = vec2(0.0);
 			vec2 fq = vec2(dot(v_w.xz, ht), v_w.y);
 			float fm = 0.6 * vn(fq * vec2(0.017, 0.026) + vec2(3.1, 8.3)) + 0.4 * vn(fq * vec2(0.07, 0.11) + vec2(9.7, 1.9));
 			rockc *= mix(1.0, 0.76 + 0.48 * fm, smoothstep(0.3, 0.8, face_w));
+		}
+		if (arid_k > 0.0 && desert_varnish_k > 0.0) {
+			// the varnish's streaks: narrow across the face, long down it, broken into runs. Laid on the fixed world axes
+			// (blended by the normal), never on a tangent from the pixel's own normal: v_w is kilometres from the origin, so
+			// a tangent that wobbles with the normal swings dot(v_w, t) by hundreds of metres and drew wood-grain swirls
+			vec2 aw = pow(abs(v_n.xz) + vec2(1.0e-4), vec2(6.0));
+			aw /= (aw.x + aw.y);
+			float sx = 0.7 * vn(vec2(v_w.z * 0.21, v_w.y * 0.012) + vec2(7.0, 13.0)) + 0.3 * vn(vec2(v_w.z * 0.05, v_w.y * 0.02) + vec2(2.0, 5.0));
+			float sz = 0.7 * vn(vec2(v_w.x * 0.21, v_w.y * 0.012) + vec2(11.0, 3.0)) + 0.3 * vn(vec2(v_w.x * 0.05, v_w.y * 0.02) + vec2(4.0, 9.0));
+			float st = aw.x * sx + aw.y * sz;
+			float vk = arid_k * desert_varnish_k * smoothstep(0.2, 0.7, face_w) * smoothstep(0.48, 0.72, st);
+			rockc = mix(rockc, desert_varnish * rgrain, vk);
 		}
 		if (strata_k > 0.001 && strata_k * smoothstep(0.15, 0.6, face_w) > 0.0) {
 			// THE STRATA: the bed's place along its block's bedding (y + g . xz), wavering a little; each bed its own shade, a
@@ -742,10 +818,13 @@ vec2 forest_tilt = vec2(0.0);
 				float jag = (vn(q * 0.0031 + vec2(5.0, 23.0)) - 0.5) * 2.4 * tree_line_soft;
 				float below = 1.0 - smoothstep(tree_line - tree_line_soft + jag, tree_line + 0.25 * tree_line_soft + jag, v_w.y);
 				float krumm = smoothstep(tree_line - 2.2 * tree_line_soft + jag, tree_line - 0.4 * tree_line_soft + jag, v_w.y);
-				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * smoothstep(forest_low.x, forest_low.y, v_w.y);
+				// the Rift's floor lies under the lake flats' line (forest_low is Erehwon's): its woods run on down it, in groves
+				float rift_f = west.r * (1.0 - smoothstep(-470.0, 0.0, v_w.y));
+				float dens = mix(0.64, 0.92, smoothstep(0.985, 0.90, up)) * mix(smoothstep(forest_low.x, forest_low.y, v_w.y), 1.0, west.r);
+				dens *= 1.0 - 0.26 * rift_f;
 				dens *= 1.0 - 0.55 * krumm;
 				// far off, the clearings close (2026-12-08): a 300 m meadow at 15 km drew a pale blotch, and the walls read as lichen, not woods
-				dens = mix(dens, max(dens, 1.0 - 0.3 * krumm), smoothstep(3000.0, 9000.0, eye_d0) * 0.9);
+				dens = mix(dens, max(dens, 1.0 - 0.3 * krumm), smoothstep(3000.0, 9000.0, eye_d0) * 0.9 * (1.0 - 0.7 * rift_f));
 				if (forest_thin.z > 0.0) {
 					// scattered groves, not none (2026-12-08, the owner: Abora read untextured): at .22 the woods' threshold drew nothing
 					dens *= mix(0.5, 1.0, smoothstep(forest_thin.z * 0.8, forest_thin.z * 1.2, length(q - forest_thin.xy)));
@@ -776,6 +855,12 @@ vec2 forest_tilt = vec2(0.0);
 					vec2 bc = floor(q / 12.0);
 					float bl = hsh(bc + vec2(311.0, 7.0));
 					vec3 bloom = hsh(bc + vec2(5.0, 917.0)) < 0.5 ? vec3(0.20, 0.075, 0.085) : vec3(0.20, 0.090, 0.020);
+					if (rift_f > 0.001) {
+						// the Rift's own crowns: teal columns, violet tiers, the red trumpets among them
+						vec3 fr = mix(vec3(0.014, 0.034, 0.040), vec3(0.044, 0.026, 0.060), smoothstep(0.35, 0.70, st));
+						fc = mix(fc, fr, rift_f * 0.85);
+						bloom = mix(bloom, hsh(bc + vec2(5.0, 917.0)) < 0.5 ? vec3(0.17, 0.060, 0.15) : vec3(0.15, 0.022, 0.040), step(0.5, rift_f));
+					}
 					fc = mix(fc, bloom, step(0.965, bl) * (1.0 - krumm) * mix(0.25, 0.6, aa));
 					// THE CANOPY (the owner, 2026-12-08: the far woods read as a flat wash, not as forest). Crowns as cells (11 m, each a dome
 					// of its own size with a dark gap round it) and groves (42 m: the clumps and the shaded gaps between them that still read
@@ -977,6 +1062,79 @@ vec2 forest_tilt = vec2(0.0);
 			}
 		}
 	}
+	// THE LAKES' BEDS (2026-12-22, the SE quality pass: Gate Tarn, 3.5 m deep at its median under the clear water, showed its
+	// bed as a bright green lawn): where the bake marks the ground under water (wet near 1) the bed is silt and gravel, toned by
+	// a 14 m field, the damp shore (wet below 0.6) as it was. 0: off (every scene but Greater Xanadu)
+	if (bed_silt > 0.001) {
+		float bed_k = smoothstep(0.6, 0.95, wet) * bed_silt;
+		if (bed_k > 0.001) {
+			float bl = dot(alb, vec3(0.3, 0.5, 0.2));
+			float bn = vn(v_w.xz * 0.07 + vec2(31.0, 5.0));
+			vec3 silt = mix(bed_silt_color, bed_gravel_color, smoothstep(0.45, 0.75, bn)) * (0.75 + 0.9 * clamp(bl, 0.0, 0.5));
+			alb = mix(alb, silt, bed_k);
+		}
+	}
+	vec3 west_glow = vec3(0.0);
+	float vent_d = west_on > 0.5 ? distance(v_w.xz + noise_off, west_vent.xy) : 1.0e9;
+	if (west.g > 0.02 || westl.x > 0.02 || vent_d < west_vent.w) {
+		vec2 wi = v_w.xz + noise_off;
+		// THE OPEN VENT'S CONE: bare cinder, dark and rust, its foot ragged; no ice lies on the hot ground
+		float vn_e = vn(wi * 0.0125 + vec2(9.0, 4.0)) * 0.6 + vn(wi * 0.061 + vec2(1.0, 7.0)) * 0.4 - 0.5;
+		float cinder = 1.0 - smoothstep(west_vent.z * 0.92, west_vent.z * 1.10, vent_d + vn_e * 260.0);
+		if (cinder > 0.002) {
+			float cn = vn(wi * 0.019 + vec2(31.0, 2.0)) * 0.55 + vn(wi * 0.13 + vec2(6.0, 27.0)) * 0.45;
+			vec3 cc = mix(vec3(0.040, 0.034, 0.033), vec3(0.135, 0.052, 0.032), smoothstep(0.45, 0.78, cn)) * (0.75 + 0.5 * vn(wi * 0.55));
+			alb = mix(alb, cc, cinder);
+			nr = mix(nr, vec4(0.5, 0.5, 0.92, nr.a), cinder * 0.6);
+			forest_k *= 1.0 - cinder;
+			sward_t *= 1.0 - cinder;
+			snow *= 1.0 - cinder;
+		}
+		// THE ICE: firn on the gentle ground, blue ice where it steepens and breaks (crevasses across the slope, faded to their
+		// mean under a pixel), bare dark rock where a wall is too steep to hold any; its edge ragged by three fields
+		float ie = vn(wi * 0.0042 + vec2(3.0, 17.0)) * 0.42 + vn(wi * 0.021 + vec2(8.0, 5.0)) * 0.33 + vn(wi * 0.093 + vec2(14.0, 2.0)) * 0.25 - 0.5;
+		// (a gully holds it lower down, a spur sheds it: the slope moves the line)
+		float ice = smoothstep(0.465, 0.535, west.g + ie * 0.62 - 0.35 * smoothstep(0.97, 0.80, up) * (1.0 - west.g)) * smoothstep(0.50, 0.66, up) * (1.0 - smoothstep(0.02, 0.3, westl.x));
+		ice *= smoothstep(west_vent.w * 0.80, west_vent.w * 0.86, vent_d + vn_e * 260.0);
+		if (ice > 0.002) {
+			float drift_i = vn(wi * 0.011 + vec2(8.4, 21.6)) * 0.65 + vn(wi * 0.057 + vec2(2.3, 13.7)) * 0.35;
+			float bluek = clamp(smoothstep(0.965, 0.80, up) * 0.85 + smoothstep(0.62, 0.86, drift_i) * 0.35, 0.0, 1.0);
+			vec3 firn = vec3(0.66, 0.72, 0.79) * (0.88 + 0.18 * drift_i);
+			vec3 blue_i = vec3(0.23, 0.43, 0.58) * (0.78 + 0.42 * drift_i);
+			vec3 ic = mix(firn, blue_i, bluek);
+			// malachite and azurite in the copper country's ice: thin wandering bands, only where the blue ice is bared
+			float vb = abs(vn(wi * vec2(0.0031, 0.0052) + vec2(41.0, 7.0)) - 0.5);
+			vec3 veinc = mix(vec3(0.05, 0.36, 0.24), vec3(0.05, 0.17, 0.46), smoothstep(0.35, 0.65, vn(wi * 0.0017 + vec2(5.0, 29.0))));
+			ic = mix(ic, veinc, (1.0 - smoothstep(0.010, 0.045, vb)) * west.b * bluek * 0.6);
+			vec2 fall_i = length(v_n.xz) > 0.02 ? normalize(v_n.xz) : vec2(1.0, 0.0);
+			float cph = dot(wi, fall_i) / 19.0 + 2.2 * vn(wi * 0.013 + vec2(1.0, 31.0));
+			float caa_i = 1.0 - smoothstep(0.12, 0.5, fwidth(cph));
+			float crev = (1.0 - smoothstep(0.03, 0.11, abs(fract(cph) - 0.5))) * smoothstep(0.55, 0.75, vn(wi * 0.0083 + vec2(12.0, 3.0)));
+			ic = mix(ic, vec3(0.045, 0.12, 0.20), mix(0.10, crev, caa_i) * smoothstep(0.985, 0.93, up) * 0.8);
+			// the dirty margin: till melting out at the edge
+			ic = mix(mix(alb, ic, 0.55), ic, smoothstep(0.0, 0.9, ice));
+			alb = mix(alb, ic, ice);
+			nr = mix(nr, vec4(0.5, 0.5, mix(0.62, 0.30, bluek), nr.a), ice * 0.85);
+			forest_k *= 1.0 - ice;
+			sward_t *= 1.0 - ice;
+			relief_t *= 1.0 - 0.6 * ice;
+		}
+		// THE LAVA'S BED (the melt itself is krator_lava.gdshader's, on its own mesh: xanadu/xa_west_lava.gd): fresh basalt under
+		// and beside it, and past the mesh's reach the cracks' glow, so the flow still reads from the next valley
+		if (westl.x > 0.02) {
+			float bed = smoothstep(0.04, 0.45, westl.x) * step(330.0, vent_d);   // (the crater's floor is its cinders: the lake is a mesh)
+			float cr = vn(wi * 0.09 + vec2(4.0, 9.0)) * 0.6 + vn(wi * 0.31 + vec2(6.0, 2.0)) * 0.4;
+			alb = mix(alb, vec3(0.020, 0.018, 0.018) * (0.7 + 0.7 * cr), bed);
+			nr = mix(nr, vec4(0.5, 0.5, 0.88, nr.a), bed * 0.8);
+			forest_k *= 1.0 - bed;
+			sward_t *= 1.0 - bed;
+			snow *= 1.0 - bed;
+			float heat = (1.0 - westl.y) * smoothstep(0.55, 0.95, westl.x);
+			west_glow = mix(vec3(0.42, 0.030, 0.002), vec3(1.0, 0.26, 0.03), heat) * heat * mix(smoothstep(0.50, 0.72, cr), 0.35, smoothstep(300.0, 1800.0, eye_d0)) * 2.2;
+			// (by the crater the lake's mesh stands in its rampart: the floor round it is cold cinder up close)
+			west_glow *= mix(1.0, smoothstep(700.0, 2200.0, eye_d0), step(vent_d, 330.0));
+		}
+	}
 	if (snow > 0.001) {
 		alb = mix(alb, snow_color * (0.92 + 0.12 * vn(v_w.xz * 0.05)), snow);
 		nr = mix(nr, vec4(0.5, 0.5, 0.42, nr.a), snow * 0.8);
@@ -1019,7 +1177,7 @@ vec2 forest_tilt = vec2(0.0);
 		ALBEDO = mix(ALBEDO, temp_ramp(t_air) * band * 0.6, 0.75);
 	}
 	// the street lamps' glow (off by day and where no town has a lamp map)
-	EMISSION = lamp_glow(v_w, normalize(v_n), ALBEDO);
+	EMISSION = lamp_glow(v_w, normalize(v_n), ALBEDO) + west_glow;
 	if (debug_mode == 1) { ALBEDO = vec3(macro); }
 	if (debug_mode == 9) { ALBEDO = vec3(pave, drift, ruddy); NORMAL = normalize((VIEW_MATRIX * vec4(v_n, 0.0)).xyz); }
 	if (debug_mode == 2) { ALBEDO = vec3(sand); }

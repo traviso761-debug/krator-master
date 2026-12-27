@@ -13,6 +13,7 @@ extends RefCounted
 ##   - Soft radial-alpha shaded `GPUParticles3D` (`billboard_keep_scale = true`, `SHADING_MODE_PER_VERTEX`)
 ##   - All spotlights lock `light_volumetric_fog_energy = 0.0` (`0` volumetric night/abyss self-glow!)
 
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const OrganicLoft := preload("res://krator/organic_loft.gd")
 const KitPbrHydrator := preload("res://krator/kit_pbr_hydrator.gd")
 const KScript := preload("res://krator/kscript_plaques.gd")
@@ -446,6 +447,7 @@ static func build_dalab_bathysphere(parent: Node3D, world_pos: Vector3, yaw: flo
 	ti_mat.albedo_color = Color(0.38, 0.42, 0.46)
 	ti_mat.roughness = 0.48
 	ti_mat.metallic = 0.58
+	KTexWire.dress(ti_mat, "metal.steel.brushed", 1.2)
 	var bz_mat: Material = mats["copper_dend"]
 
 	# Solid 18 cm forged titanium-paktong pressure sphere

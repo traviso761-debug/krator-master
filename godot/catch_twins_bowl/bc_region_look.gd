@@ -525,14 +525,16 @@ func _stage_bowl_station(station_id: String, sampler: RefCounted, stats: Diction
 
 		"mantis":
 			# Mantis Socotran Monsoon Oasis (-980 m, 1.58 atm): Three-Fabric Dasri/Yuni/Izani houses on dry terraces ringing the (-1150, 700) spring pond!
-			_living.call("build_vernacular_structure", _bc_root, sampler, "dasri_zabur_courtyard", -1128.0, 638.0, 0.35, 1.0)
-			_living.call("build_vernacular_structure", _bc_root, sampler, "dasri_zabur_courtyard", -1182.0, 646.0, 0.72, 0.95)
-			_living.call("build_vernacular_structure", _bc_root, sampler, "yuni_buttressed_dome", -1086.0, 654.0, -0.85, 1.0)
-			_living.call("build_vernacular_structure", _bc_root, sampler, "izani_windcatcher_house", -1118.0, 756.0, -2.65, 1.05)
-			stats["compounds_placed"] = int(stats["compounds_placed"]) + 4
-			_place_sp("Catch_DomedSabilAndBirka", -1084.0, 696.0, -1.45, sampler, stats)
-			_place_sp("Catch_FourTongueWaterRationBoard", -1094.0, 676.0, -1.15, sampler, stats)
-			_place_sp("Xanadu_ExpatFactorCompoundGate", -1072.0, 718.0, -1.65, sampler, stats, true)
+			# where the town itself is built beside the station (the open world: meta town_built), its houses and set pieces are the town's
+			if not bool(get_meta("town_built", false)):
+				_living.call("build_vernacular_structure", _bc_root, sampler, "dasri_zabur_courtyard", -1128.0, 638.0, 0.35, 1.0)
+				_living.call("build_vernacular_structure", _bc_root, sampler, "dasri_zabur_courtyard", -1182.0, 646.0, 0.72, 0.95)
+				_living.call("build_vernacular_structure", _bc_root, sampler, "yuni_buttressed_dome", -1086.0, 654.0, -0.85, 1.0)
+				_living.call("build_vernacular_structure", _bc_root, sampler, "izani_windcatcher_house", -1118.0, 756.0, -2.65, 1.05)
+				stats["compounds_placed"] = int(stats["compounds_placed"]) + 4
+				_place_sp("Catch_DomedSabilAndBirka", -1084.0, 696.0, -1.45, sampler, stats)
+				_place_sp("Catch_FourTongueWaterRationBoard", -1094.0, 676.0, -1.15, sampler, stats)
+				_place_sp("Xanadu_ExpatFactorCompoundGate", -1072.0, 718.0, -1.65, sampler, stats, true)
 			_place_hs("mantis_resin_steelyard_winnow_rig", -1142.0, 766.0, -2.85, sampler, stats)
 			_place_cg(["frankincense", "frankincense", "date_fardel", "tea_chest", "mezcal_rack"], -1134.0, 762.0, 0.3, sampler, stats)
 			stats["caravan_rigs"] = int(stats["caravan_rigs"]) + int(_living.call(

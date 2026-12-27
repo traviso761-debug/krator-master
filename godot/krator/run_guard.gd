@@ -5,7 +5,9 @@
 ##    thread. An autoload is the root's first child, and the tree closes its children last first, so this runs after the
 ##    scene's own _exit_tree joins. In a --script run (the headless tests, the bakes and tools) the drain is bounded:
 ##    a tracked task still blocked DRAIN_MS after quit ends the process with the run's result (its printed summary's,
-##    else 1), and it says so, instead of a run that never exits.
+##    else 1), and it says so, instead of a run that never exits. The game itself waits WINDOW_DRAIN_MS: a city half built
+##    is not waited for by a player who has closed the window (2026-12-24; a build cache entry is written under a temporary
+##    name and renamed, so none is left half written).
 ##
 ## 2. In a --script run a script error fails the run fast instead of looping: a parse or compile error (a script that does
 ##    not compile, loaded by the run) at once, and the same runtime script error LOOP_N times over (a _process that breaks
@@ -19,6 +21,7 @@ extends Node
 const KWorkers := preload("res://krator/kworkers.gd")
 const LOOP_N := 20
 const DRAIN_MS := 20000
+const WINDOW_DRAIN_MS := 5000
 
 var _logger: GuardLogger = null
 var _tripped := false
@@ -110,15 +113,16 @@ func _trip(msg: String) -> void:
 
 func _exit_tree() -> void:
 	if OS.get_environment("KRATOR_RUN_GUARD_DRAIN") != "0":
-		var d := KWorkers.drain(DRAIN_MS if _script_run else -1)
+		var ms := DRAIN_MS if _script_run else WINDOW_DRAIN_MS
+		var d := KWorkers.drain(ms)
 		if int(d["running"]) > 0:
 			print("KRunGuard: %d worker task(s) still running at exit" % int(d["running"]))
 		if not (d["stuck"] as Array).is_empty():
-			var code := 1
+			var code := 1 if _script_run else 0
 			if _logger != null and _logger.result() >= 0:
 				code = 1 if _tripped else _logger.result()
 			print("KRunGuard: %s still blocked %d ms after quit; ending the process with the run's result, exit %d" % [
-				", ".join(d["stuck"] as Array), DRAIN_MS, code])
+				", ".join(d["stuck"] as Array), ms, code])
 			_end_process(code)
 	if _logger != null:
 		OS.remove_logger(_logger)

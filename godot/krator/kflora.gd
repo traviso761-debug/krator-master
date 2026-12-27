@@ -74,6 +74,36 @@ static func apply_crown_dome_uniforms(crown_mesh: Mesh, mat: ShaderMaterial, dom
 	return cp
 
 
+## The feeder (krator/ktrample_feed.gd): the nodes of group `k_trampler` handed to a field a few times a second.
+const TrampleFeed := preload("res://krator/ktrample_feed.gd")
+const TRAMPLE_FEED_NAME := "KTrampleFeed"
+
+
+## the feeder under `host` (one a host; made on first asking). The host must be, or come to be, in the tree.
+static func trample_feed(host: Node) -> Node:
+	var f := host.get_node_or_null(TRAMPLE_FEED_NAME)
+	if f == null:
+		f = TrampleFeed.new()
+		f.name = TRAMPLE_FEED_NAME
+		host.add_child(f)
+	return f
+
+
+## One line for a lawn builder that draws `grass_sward.gdshader` on its own materials: a field `size_m` to a side bound to
+## `mats`, fed from the group `k_trampler` by a feeder under `host`. null (and nothing made) where the look has trampling
+## off (KratorWorldGrass.trample_enabled: the legacy tier, --no-trample). `offset_fn`: a Callable returning the Vector3 to
+## add to a world point to reach the frame the materials' `reg_pos` is in (a floating origin); none: world metres.
+static func attach_trample(host: Node, mats: Array, size_m := 24.0, offset_fn := Callable()) -> TrampleField:
+	if host == null or not KratorWorldGrass.trample_enabled:
+		return null
+	var field := TrampleField.new(Vector2.ZERO, size_m, 64)
+	for m in mats:
+		if m is ShaderMaterial:
+			field.bind_material(m as ShaderMaterial)
+	trample_feed(host).call("add_field", field, offset_fn)
+	return field
+
+
 ## Sliding `64x64` viscoelastic grass/understory trampling field (`FORMAT_RGBA8`).
 class TrampleField extends RefCounted:
 	var res: int = 64

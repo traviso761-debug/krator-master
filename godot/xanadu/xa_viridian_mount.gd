@@ -7,6 +7,7 @@ extends RefCounted
 ##     xsphere/xs_lake_mount.gd cut_h), weighted in within CUT_NEAR of a pad, so the open world's ground and the estate's agree;
 ##   - the wild plants kept off its lots, pads, courts and ways (keep_plants: flora.trail_bins);
 ##   - built on a worker within mount_r of its centre, dropped past drop_r.
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaEstate := preload("res://xanadu/xa_viridian_estate.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 
@@ -326,15 +327,15 @@ func update(cam_global: Vector3) -> void:
 	if holder == null:
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	var d := distance_to(cam_global)
 	if node == null and d < mount_r and not _failed:
 		_start()
-		_task = WorkerThreadPool.add_task(_build.bind(_job), false, "viridian estate")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build.bind(_job), false, "viridian estate"), "viridian estate")
 	elif node != null and d > drop_r:
 		node.queue_free()
 		node = null
@@ -353,29 +354,33 @@ func mount_now() -> void:
 	_finish()
 
 
-## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights), on the main thread
-func _bank_over() -> Dictionary:
+## the open world's heights by the streams under the villages' ways (XaBridges.bank_heights): 0.7 s, so the build's worker reads
+## them (2026-12-24; height_at is the plants' workers' too). The frames are taken here, on the main thread, as the build starts
+func _bank_frame() -> Dictionary:
 	if region == null or holder == null or not holder.is_inside_tree() or not FileAccess.file_exists(VILLAGES) \
 			or OS.get_cmdline_user_args().has("--no-viridian-villages"):
 		return {}
 	var groot: Node3D = region.get("root")
 	if groot == null or not groot.is_inside_tree():
 		return {}
+	return {"to": groot.global_transform.affine_inverse() * holder.global_transform * xf_pin}
+
+
+func _bank_over(F: Dictionary) -> Dictionary:
+	if F.is_empty():
+		return {}
 	var V: Variant = JSON.parse_string(FileAccess.get_file_as_string(VILLAGES))
 	var FEj: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/viridian/estate-ground-features.json"))
 	if not (V is Dictionary) or not (FEj is Dictionary):
 		return {}
-	var over := XaBridges.bank_heights((V as Dictionary).get("ways", []), (FEj as Dictionary).get("rivers", []), region,
-		groot.global_transform.affine_inverse() * holder.global_transform * xf_pin)
-	stats["bank_nodes"] = over.size()
-	return over
+	return XaBridges.bank_heights((V as Dictionary).get("ways", []), (FEj as Dictionary).get("rivers", []), region, F["to"])
 
 
 func _start() -> void:
 	var nd := Node3D.new()
 	nd.name = "ViridianEstate"
 	nd.transform = xf
-	_job = {"node": nd, "t0": Time.get_ticks_msec(), "over": _bank_over()}
+	_job = {"node": nd, "t0": Time.get_ticks_msec(), "bank": _bank_frame()}
 
 
 func _build(J: Dictionary) -> void:
@@ -401,7 +406,8 @@ func _build(J: Dictionary) -> void:
 		Vt.data_dir = "res://data/viridian/"
 		Vt.laid_file = VILLAGES.get_file()
 		Vt.ground_base = "res://data/viridian/estate-ground"
-		Vt.ground_over = J.get("over", {})
+		J["over"] = _bank_over(J["bank"])
+		Vt.ground_over = J["over"]
 		if Vt.load_data():
 			var vn := Node3D.new()
 			vn.name = "ViridianVillages"
@@ -426,6 +432,7 @@ func _finish() -> void:
 	stats["mounted"] += 1
 	stats["build_ms"] = Time.get_ticks_msec() - int(_job["t0"])
 	stats["estate"] = (town.get("stats") as Dictionary).duplicate()
+	stats["bank_nodes"] = (_job.get("over", {}) as Dictionary).size()
 	villages = _job.get("villages", null)
 	grange = _job.get("grange", null)
 	if villages != null:

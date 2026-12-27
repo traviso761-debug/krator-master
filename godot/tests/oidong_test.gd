@@ -551,6 +551,32 @@ func _check_rooms(hs: Array, node: Node3D) -> void:
 	var closed := rl.size() - rl.filter(func(L): return bool(KratorHamletRooms.room_of(str(L["key"])).get("open", false))).size()
 	ok("longsong: THE WALK: every walled room's door is reached from the ground outside (%d doors)" % closed, shut.is_empty(), ", ".join(shut.slice(0, 5)))
 	ok("longsong: a walk through a room's side wall is stopped (%d of %d)" % [walls_hit, closed], walls_hit == closed)
+	# THE DAIRIES' YAKS: two by each dairy, on the ground, and no yard animal inside a walled room
+	var yard: Node = scene.find_child("HamletYardFauna", true, false)
+	var beasts: Array = yard.get_children() if yard != null else []
+	var indoors: Array = []
+	var unkept: Array = []
+	var dairies := 0
+	for L_v: Variant in rl:
+		var L: Dictionary = L_v
+		var R := KratorHamletRooms.room_of(str(L["key"]))
+		var b: Array = R["box"]
+		var inv := KratorHamletRooms.xf_of(L).affine_inverse()
+		var by := 0
+		for a_v: Variant in beasts:
+			var a := a_v as Node3D
+			var q := inv * a.global_position
+			if str((a.get_meta("krator", {}) as Dictionary).get("kind", "")) == "yak" and Vector2(q.x, q.z).length() < 11.0:
+				by += 1
+			if not bool(R.get("open", false)) and q.x > float(b[0]) - 0.7 and q.x < float(b[2]) + 0.7 and q.z > float(b[1]) - 0.7 and q.z < float(b[3]) + 0.7:
+				indoors.append(str(L["id"]))
+		if str(L["key"]) == "xa_dairy":
+			dairies += 1
+			if by < 2:
+				unkept.append("%s (%d)" % [str(L["id"]), by])
+			print("dairy %s x %.2f y %.2f z %.2f ry %.4f yaks %d" % [str(L["id"]), float(L["x"]), float(L["y"]), float(L["z"]), float(L["ry"]), by])
+	ok("longsong: no yard animal stands in a walled room, and every dairy has its two yaks outside (%d dairies)" % dairies,
+		dairies > 0 and indoors.is_empty() and unkept.is_empty(), "indoors %s; short of yaks %s" % [str(indoors), str(unkept)])
 
 
 ## THE OIDONG VILLAGE KIT (oidong/kit/ov_kit.gd): every piece whole (no face wound against its normal, its foot in the

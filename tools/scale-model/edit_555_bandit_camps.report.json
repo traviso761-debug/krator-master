@@ -1,0 +1,286 @@
+{
+ "edit": "5.1 edit 55: the scoped and built bandit camps pinned (2026-12-23)",
+ "date": "2026-12-23",
+ "key": "5.1e55",
+ "records_only": true,
+ "pins": [
+  {
+   "id": "sbf04hold001",
+   "name": "The Red-Chalk Reivers' hold",
+   "band": "Red-Chalk Reivers",
+   "px": [
+    1035,
+    390
+   ],
+   "ground_m": 4436,
+   "lo_m": 3999,
+   "hi_m": 4660,
+   "water": false,
+   "water_km": 81.0,
+   "water_m": -564,
+   "regions": [
+    "Korona / NE [None]",
+    "arachnoid canyons [None]"
+   ],
+   "near": [
+    {
+     "km": 72.1,
+     "name": "Korona village (to be named)",
+     "type": "village",
+     "px": [
+      1033,
+      354
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf05culv001",
+   "name": "The Salt-Thirsters' culvert",
+   "band": "Salt-Thirsters",
+   "px": [
+    1149,
+    1142
+   ],
+   "ground_m": -1147,
+   "lo_m": -1262,
+   "hi_m": -768,
+   "water": false,
+   "water_km": 2.0,
+   "water_m": -1158,
+   "regions": [
+    "The Bowl [None]",
+    "sedesert [None]",
+    "big demo [None]",
+    "little demo [None]",
+    "the bowl [None]",
+    "Jabal Shiekdom [None]"
+   ],
+   "near": [
+    {
+     "km": 43.1,
+     "name": "Solta",
+     "type": "outpost",
+     "px": [
+      1169,
+      1150
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf08bowl001",
+   "name": "The Cat's Bowl (Wildcat's Pack)",
+   "band": "Fellgangs",
+   "px": [
+    432,
+    1428
+   ],
+   "ground_m": 4236,
+   "lo_m": 4236,
+   "hi_m": 4810,
+   "water": false,
+   "water_km": 100.2,
+   "water_m": -1862,
+   "regions": [
+    "The Rift [None]",
+    "rift rim S [None]",
+    "Fellgangs [None]"
+   ],
+   "near": [
+    {
+     "km": 41.8,
+     "name": "Fellgang gold camp (to be named)",
+     "type": "outpost",
+     "px": [
+      438,
+      1448
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf08neck001",
+   "name": "The Neck (the Hornbairns)",
+   "band": "Fellgangs",
+   "px": [
+    391,
+    1472
+   ],
+   "ground_m": 2805,
+   "lo_m": 1312,
+   "hi_m": 5401,
+   "water": false,
+   "water_km": 110.9,
+   "water_m": -1435,
+   "regions": [
+    "rift rim S [None]",
+    "Fellgangs [None]"
+   ],
+   "near": [
+    {
+     "km": 52.2,
+     "name": "Hall of Heroes",
+     "type": "inhabited ruin",
+     "px": [
+      365,
+      1474
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf08notch01",
+   "name": "The Notch (the Crag Drove)",
+   "band": "Fellgangs",
+   "px": [
+    376,
+    1515
+   ],
+   "ground_m": 1969,
+   "lo_m": 1924,
+   "hi_m": 4607,
+   "water": false,
+   "water_km": 110.5,
+   "water_m": 1420,
+   "regions": [
+    "Labyrinth [None]",
+    "Kimr [None]"
+   ],
+   "near": [
+    {
+     "km": 8.2,
+     "name": "Kraghoul",
+     "type": "village",
+     "px": [
+      372,
+      1514
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf11ninth01",
+   "name": "The Monastery of the Ninth (the Black Ninth)",
+   "band": "The Black Ninth",
+   "px": [
+    1038,
+    1552
+   ],
+   "ground_m": 3110,
+   "lo_m": 2964,
+   "hi_m": 3257,
+   "water": false,
+   "water_km": 124.7,
+   "water_m": -1685,
+   "regions": [
+    "twins [None]"
+   ],
+   "near": [
+    {
+     "km": 115.0,
+     "name": "Strongbow",
+     "type": "arcology",
+     "px": [
+      1001,
+      1596
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf12summer1",
+   "name": "The Crow's Table (the Dust-Devils' summer camp)",
+   "band": "Dust-Devils",
+   "px": [
+    1199,
+    995
+   ],
+   "ground_m": 2839,
+   "lo_m": 1884,
+   "hi_m": 2944,
+   "water": false,
+   "water_km": 92.5,
+   "water_m": -1510,
+   "regions": [
+    "Empire of Iziz [None]",
+    "sedesert [None]",
+    "big demo [None]",
+    "little demo [None]"
+   ],
+   "near": [
+    {
+     "km": 68.4,
+     "name": "Izani-Dasri village (to be named)",
+     "type": "village",
+     "px": [
+      1172,
+      974
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf12winter1",
+   "name": "The Thorn (the Dust-Devils' winter camp)",
+   "band": "Dust-Devils",
+   "px": [
+    1103,
+    1061
+   ],
+   "ground_m": 1944,
+   "lo_m": 1402,
+   "hi_m": 2331,
+   "water": false,
+   "water_km": 123.7,
+   "water_m": -990,
+   "regions": [
+    "Empire of Iziz [None]",
+    "big demo [None]",
+    "little demo [None]"
+   ],
+   "near": [
+    {
+     "km": 49.4,
+     "name": "Uintarfera",
+     "type": "village",
+     "px": [
+      1080,
+      1052
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sbf13coil001",
+   "name": "The Goldclaws' coil",
+   "band": "Goldclaws",
+   "px": [
+    942,
+    1623
+   ],
+   "ground_m": -541,
+   "lo_m": -1056,
+   "hi_m": 344,
+   "water": false,
+   "water_km": 33.0,
+   "water_m": -1685,
+   "regions": [
+    "The Rift [None]",
+    "Xanadu Sultanate [None]",
+    "xanadu [None]"
+   ],
+   "near": [
+    {
+     "km": 39.7,
+     "name": "Gihon",
+     "type": "city",
+     "px": [
+      955,
+      1608
+     ]
+    }
+   ]
+  }
+ ]
+}

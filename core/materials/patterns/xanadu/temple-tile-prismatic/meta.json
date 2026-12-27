@@ -1,0 +1,65 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "pattern_crop": [
+    1014,
+    1013
+   ],
+   "seam_after": [
+    0.969,
+    0.745
+   ],
+   "seam_before": [
+    3.626,
+    5.776
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": true,
+   "rough": 0.3,
+   "rough_var": 0.12,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "xanadu",
+  "id": "xanadu/temple-tile-prismatic",
+  "metal": 0,
+  "roughness": 0.3,
+  "scale": [
+   0.8,
+   0.8
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "temple-tile-prismatic.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-b6f1-7284-81d4-81b5fa9f9667), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view, perfectly flat surface filling the whole frame edge to edge. Flat, even, shadowless lighting, as if scanned: no highlights, no vignette, no shading gradient across the image. No perspective, no objects, no text, no border, no watermark. The left edge must continue into the right edge and the top into the bottom. Material: glazed ceramic wall tiles in a Persian-Tibetan temple pattern: 20 cm square tiles laid in a grid with thin pale grout, each tile an eight-pointed star inside an eight-spoked wheel, small lotus buds in the corners where four tiles meet. Painted in two tones of one light neutral colour only: pale warm grey (#d8d4cc) ground with the motifs in a slightly darker grey (#a8a49c) and fine white outlines. Glossy glaze with very slight unevenness and pooling of glaze in the recesses, a few hairline craze lines. Keep colours neutral and even, so the texture can be tinted to any colour.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: glazed ceramic wall tiles in a Persian-Tibetan pattern: exactly 4 x 4 square tiles with thin pale grout, each an eight-pointed star inside an eight-spoked wheel, small lotus buds where four tiles meet. Two tones of one neutral only: pale warm grey (#d8d4cc) ground, motifs in darker grey (#a8a49c), fine white outlines. Slightly uneven glaze pooling in recesses, a few hairline craze lines. Neutral, even colour so it can be tinted.",
+  "sha1": "88c99c07417194a6150e04e9c88ce0f8f61a54d6"
+ }
+}

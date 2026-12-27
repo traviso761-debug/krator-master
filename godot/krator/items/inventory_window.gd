@@ -18,6 +18,11 @@ var thumbs: Node = null
 var owner_name := ""
 var read_only := false
 var other_inv: Callable = Callable()       # -> the KInventory open beside this one (a double click sends a thing across), or null
+var on_use: Callable = Callable()          # (id) -> bool: what the host does with a thing on a double or a right click (item_slot.gd)
+var wears := true                          # false: nobody to dress here (a chest, a visitor with no equipment screen); only the notes change
+var heading := ""                          # the title in full, instead of "<name> · inventory"
+var note := ""                             # the line at the foot, instead of its own
+var weighs := true                         # false: a chest, whose load nobody feels
 var page_name := "body"
 var slots: Array = []
 var _title: Label
@@ -133,11 +138,18 @@ func drop_on_page(pg: String, d: Dictionary) -> bool:
 func refresh() -> void:
 	if inv == null:
 		return
-	_title.text = "%s  ·  inventory" % owner_name
-	_note.visible = not read_only
+	_title.text = heading if heading != "" else "%s  ·  inventory" % owner_name
+	_note.visible = not read_only or note != ""
 	var across: bool = other_inv.is_valid() and other_inv.call() != null and other_inv.call() != inv
 	_note.text = ("Drag to move  ·  double click to hand it across  ·  right click to wear or wield" if across
 		else "Drag to move  ·  double click to wear or wield  ·  drag onto the body to equip")
+	if not wears:
+		_note.text = "Drag to move  ·  double click to hand it across" if across else "Drag to move  ·  drag it off the page to put it down"
+	if note != "":
+		_note.text = note
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if note != "" else TextServer.AUTOWRAP_OFF      # (a line of the owner's own may be long: the window stays as wide as its places)
+	_load_lbl.visible = weighs
+	_load_bar.visible = weighs
 	var load: float = inv.call("load_kg")
 	var cap: float = inv.call("cap_kg")
 	var gross: float = inv.call("gross_kg")
@@ -150,7 +162,7 @@ func refresh() -> void:
 	_load_bar.modulate = Color(1.0, 0.45, 0.4) if over else Color(0.8, 0.9, 0.6)
 	var has_pack: bool = not inv.pack.is_empty()
 	var body_n: int = inv.body.size()
-	_tab_body.text = "About the body  %d / %d" % [body_n - int(inv.call("free_places", "body")), body_n]
+	_tab_body.text = ("About the body  %d / %d" if weighs else "%d of %d places") % [body_n - int(inv.call("free_places", "body")), body_n]
 	_tab_pack.visible = has_pack
 	if has_pack:
 		var pk: Dictionary = inv.call("pack_spec")
@@ -174,5 +186,6 @@ func refresh() -> void:
 		sl.set("index", i)
 		sl.set("read_only", read_only)
 		sl.set("other", other_inv)
+		sl.set("on_use", on_use)
 		sl.queue_redraw()
 	reset_size()

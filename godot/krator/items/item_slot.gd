@@ -20,6 +20,7 @@ var on_refused: Callable = Callable()
 var on_changed: Callable = Callable()
 var read_only := false                     # looked at, not handled (another person's things)
 var other: Callable = Callable()           # -> the KInventory open beside this one that things can go across to, or null
+var on_use: Callable = Callable()          # (id) -> bool: what a host does with a thing here (a letter is read); true, and no more is done
 var _hover := false
 
 
@@ -189,7 +190,8 @@ func across() -> RefCounted:
 	return to if to != inv else null
 
 
-## the obvious thing: with another inventory open, what is in a place goes across to it; otherwise as `wear`
+## the obvious thing: with another inventory open, what is in a place goes across to it; otherwise it is used, if the host has
+## a use for it, or as `wear`
 func quick() -> bool:
 	var to := across()
 	if to != null and where != "worn":
@@ -221,6 +223,8 @@ func hand_over(to: RefCounted) -> bool:
 ## wear or wield what is in a place; take off what is on the body
 func wear() -> bool:
 	var h := held()
+	if on_use.is_valid() and not h.is_empty() and bool(on_use.call(str(h["id"]))):
+		return true
 	if read_only or h.is_empty() or inv == null:
 		return false
 	if where == "worn":

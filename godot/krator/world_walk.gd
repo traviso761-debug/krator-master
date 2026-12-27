@@ -22,11 +22,25 @@ const HEIGHT := 1.8
 const GRAVITY := 9.8
 const STEP := 0.6               # metres the walker steps up over (_step_up)
 const PITCH_LIMIT := 1.48
+# the walker's feel (2026-12-22; tests/feel/feel_gap_test.gd). Top speeds and the jump are what they were: these shape
+# only how the walker gets there. Autopilot (drive) and non-interactive runs take none of it.
+const KCamFeel := preload("res://krator/feel/kcam_feel.gd")
+const KRumble := preload("res://krator/feel/krumble.gd")
+const ACCEL_TIME := 0.12        # seconds from rest to the top speed in force
+const DECEL_TIME := 0.10        # seconds from it to rest
+const TURN_RATE := 14.0         # radians a second the travel direction swings (a half turn brakes and reverses instead)
+const TURN_MAX := 2.1           # radians: past this the walker brakes rather than arcs
+const COYOTE := 0.14            # seconds after leaving the floor a jump press still counts
+const JUMP_BUFFER := 0.12       # seconds before landing a jump press is kept
+const JUMP_V := 5.2             # the jump's take-off speed (unchanged)
+const LAND_RUMBLE := 2.5        # m/s of fall at landing before the pad is shaken
+const LAND_SHAKE := 7.5         # m/s of fall at landing before the camera is
 
 var stream: KratorWorldStream
 var walker: CharacterBody3D
 var avatar_rig: PlayerAvatar.WalkerAvatarRig = null
 var cam: Camera3D
+var audio: Node   # the KAudioHost (null with --no-audio-host)
 var interactive := false
 var keyboard_enabled := true
 var walk_mode := true
@@ -51,6 +65,80 @@ var _anim_t := 0.0
 var _grass_t := 0.0
 var _yaw := 0.0
 var _pitch := -0.22
+var _hvel := Vector3.ZERO        # the commanded horizontal velocity, eased (interactive walking only)
+var _jump := {"air": 0.0, "buf": 0.0, "jumped": false}
+var _lead := Vector3.ZERO        # the chase camera's look-ahead (interactive only)
+var _shake_off := Vector3.ZERO   # the shake's offset now in cam.position (taken out before the camera is moved)
+var _feel_ready := false
+
+
+# ---- the feel's decisions, pure (tests/feel/feel_gap_test.gd drives these) ----
+
+## the speed for a move input of this length: a half-pushed stick walks at half the top speed, keys (length 1) at all of it
+static func analog_speed(mag: float, top: float) -> float:
+	return clampf(mag, 0.0, 1.0) * top
+
+
+## the wanted horizontal velocity for a move input (x right, y back) seen from this yaw
+static func move_velocity(iv: Vector2, yaw: float, top: float) -> Vector3:
+	var l := iv.length()
+	if l <= 1e-5:
+		return Vector3.ZERO
+	return (Basis(Vector3.UP, yaw) * Vector3(iv.x, 0.0, iv.y)).normalized() * analog_speed(l, top)
+
+
+## one step of the commanded velocity toward the wanted one: the speed ramps (ACCEL_TIME up, DECEL_TIME down, against
+## the top speed in force), the direction swings at TURN_RATE. Never faster than the faster of the two.
+static func hvel_step(cur: Vector3, target: Vector3, top: float, dt: float) -> Vector3:
+	var cl := cur.length()
+	var tl := target.length()
+	var rate := maxf(maxf(top, cl), 0.01) / (ACCEL_TIME if tl >= cl else DECEL_TIME)
+	if cl > 0.05 and tl > 0.05:
+		var ang := cur.signed_angle_to(target, Vector3.UP)
+		if absf(ang) < TURN_MAX:
+			var nd := cur.normalized().rotated(Vector3.UP, clampf(ang, -TURN_RATE * dt, TURN_RATE * dt))
+			return nd * move_toward(cl, tl, rate * dt)
+	return cur.move_toward(target, rate * dt)
+
+
+## one physics step of the jump rule; true when the walker takes off now. st is {"air", "buf", "jumped"} (kept by the
+## caller). On the floor a press or a held key jumps (as before); a press up to JUMP_BUFFER before landing is kept; a
+## press up to COYOTE after walking off an edge still jumps, once.
+static func jump_step(st: Dictionary, on_floor: bool, pressed: bool, held: bool, dt: float) -> bool:
+	if on_floor:
+		st["air"] = 0.0
+		st["jumped"] = false
+	else:
+		st["air"] = float(st["air"]) + dt
+	st["buf"] = JUMP_BUFFER if pressed else maxf(float(st["buf"]) - dt, 0.0)
+	var want := float(st["buf"]) > 0.0
+	var fire := false
+	if on_floor:
+		fire = want or held
+	elif want and not bool(st["jumped"]) and float(st["air"]) <= COYOTE:
+		fire = true
+	if fire:
+		st["buf"] = 0.0
+		st["jumped"] = true
+	return fire
+
+
+func _feel_setup() -> void:
+	_feel_ready = true
+	KInput.ensure_once()
+	KCamFeel.shake_scale = float(KInput.get_setting("shake_scale"))
+	KRumble.intensity = float(KInput.get_setting("rumble"))
+
+
+func _input(e: InputEvent) -> void:
+	if interactive:
+		KInput.note(e)   # which device is in use (pad prompts, rumble)
+
+
+func _unshake() -> void:
+	if cam != null and _shake_off != Vector3.ZERO:
+		cam.position -= _shake_off
+	_shake_off = Vector3.ZERO
 
 
 static func make(index_path: String, collide := true, threaded := true) -> KratorWorldWalk:
@@ -87,6 +175,15 @@ static func make(index_path: String, collide := true, threaded := true) -> Krato
 	w.cam.near = 0.2
 	w.cam.fov = 58.0
 	w.add_child(w.cam)
+	# the audio host (krator/audio/kaudio_host.gd): beds, thunder, footsteps and rooms round this camera
+	if not OS.get_cmdline_user_args().has("--no-audio-host"):
+		var ah: Node = preload("res://krator/audio/kaudio_host.gd").new()
+		ah.name = "KAudioHost"
+		w.add_child(ah)
+		ah.listener = w.cam
+		var st := w.stream
+		ah.surface_lookup = func(p: Vector3) -> Variant: return st.sample_grass_ground(p.x, p.z)
+		w.audio = ah
 	return w
 
 
@@ -190,6 +287,7 @@ func start_at(x: float, z: float) -> void:
 	var sy := _surface_y_at(x, z)
 	walker.position = stream.local(x, (sy if is_finite(sy) else 0.0) + HEIGHT * 0.5 + 0.08, z)
 	walker.velocity = Vector3.ZERO
+	_hvel = Vector3.ZERO
 	if avatar_rig != null:
 		avatar_rig.snap_yaw(_yaw)
 		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, _yaw, false)
@@ -206,6 +304,7 @@ func walk_at(x: float, z: float, yaw_rad := NAN) -> void:
 	var sy := _surface_y_at(x, z)
 	walker.position = stream.local(x, sy + HEIGHT * 0.5 + 0.08, z)
 	walker.velocity = Vector3.ZERO
+	_hvel = Vector3.ZERO
 	if avatar_rig != null:
 		avatar_rig.snap_yaw(_yaw)
 		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3.ZERO, _yaw, false)
@@ -225,6 +324,7 @@ func set_walk_mode(on: bool, at_xz = null) -> void:
 			target = Vector2(cr.x, cr.z)
 		walk_at(target.x, target.y, _yaw)
 	else:
+		_unshake()
 		driving = false
 		walk_mode = false
 		if avatar_rig != null:
@@ -259,6 +359,7 @@ func set_view_region(eye_reg: Vector3, target_reg: Vector3, as_walk := false, ex
 	if as_walk:
 		walk_at(target_reg.x, target_reg.z, _yaw)
 	else:
+		_unshake()
 		walk_mode = false
 		var ey := eye_reg.y
 		if not exact_eye:
@@ -398,8 +499,17 @@ func _physics_process(dt: float) -> void:
 	if stream == null:
 		return
 	var t_phys := Time.get_ticks_usec()
+	_unshake()
+	var inter := interactive and keyboard_enabled
+	if inter:
+		if not _feel_ready:
+			_feel_setup()
+		var lv := KInput.look_vector()   # the pad's right stick (the mouse comes through look_drag from the host)
+		if lv != Vector2.ZERO:
+			look_drag(lv.x * dt, lv.y * dt)
 	if walk_mode:
 		var dir := Vector3.ZERO
+		var iv := Vector2.ZERO
 		if driving:
 			var here: Array = stream.region(walker.position)
 			while route_i < route.size():
@@ -412,29 +522,32 @@ func _physics_process(dt: float) -> void:
 				route_i += 1
 			if route_i >= route.size():
 				driving = false
-		elif interactive and keyboard_enabled:
-			var iv := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
-			if Input.is_key_pressed(KEY_A): iv.x -= 1
-			if Input.is_key_pressed(KEY_D): iv.x += 1
-			if Input.is_key_pressed(KEY_W): iv.y -= 1
-			if Input.is_key_pressed(KEY_S): iv.y += 1
-			if iv.length() > 0:
-				dir = (Basis(Vector3.UP, _yaw) * Vector3(iv.x, 0, iv.y)).normalized()
-		var run_mul := 5.0 if interactive and keyboard_enabled and Input.is_key_pressed(KEY_SHIFT) else (0.35 if interactive and keyboard_enabled and Input.is_key_pressed(KEY_CTRL) else 1.0)
+		elif inter:
+			iv = KInput.move_vector()   # WASD / arrows: length 1; the left stick: its deflection
+		var run_mul := 5.0 if inter and Input.is_action_pressed("k_sprint") else (0.35 if inter and Input.is_key_pressed(KEY_CTRL) else 1.0)
 		var v := speed * speed_mul * run_mul
-		walker.velocity.x = dir.x * v
-		walker.velocity.z = dir.z * v
-		if walker.is_on_floor():
-			if interactive and keyboard_enabled and Input.is_key_pressed(KEY_SPACE):
-				walker.velocity.y = 5.2
-			else:
-				walker.velocity.y = 0.0
+		if inter and not driving:
+			_hvel = hvel_step(_hvel, move_velocity(iv, _yaw, v), v, dt)
+		else:
+			_hvel = dir * v
+		walker.velocity.x = _hvel.x
+		walker.velocity.z = _hvel.z
+		var on_floor := walker.is_on_floor()
+		if jump_step(_jump, on_floor, inter and Input.is_action_just_pressed("k_jump"), inter and Input.is_action_pressed("k_jump"), dt):
+			walker.velocity.y = JUMP_V
+		elif on_floor:
+			walker.velocity.y = 0.0
 		else:
 			walker.velocity.y -= GRAVITY * dt
+		var fall_v := -walker.velocity.y
 		var t_move := Time.get_ticks_usec()
 		_step_up(Vector3(walker.velocity.x, 0, walker.velocity.z) * dt)
 		walker.move_and_slide()
 		_rescue_under_terrain()
+		if interactive and not on_floor and fall_v > LAND_RUMBLE and walker.is_on_floor():   # a landing: felt by how hard
+			KRumble.play("land", clampf(fall_v / 10.0, 0.0, 1.0))
+			if fall_v > LAND_SHAKE:
+				KCamFeel.add_trauma(clampf((fall_v - LAND_SHAKE) / 14.0, 0.0, 0.5))
 		move_ms = (Time.get_ticks_usec() - t_move) / 1000.0
 		if dir.length() > 0 and not interactive:
 			_yaw = atan2(dir.x, dir.z) + PI
@@ -452,15 +565,13 @@ func _physics_process(dt: float) -> void:
 			var b := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _pitch)
 			var fwd := -b.z
 			var rgt := b.x
-			if Input.is_key_pressed(KEY_W) or Input.is_action_pressed("ui_up"): mv += fwd
-			if Input.is_key_pressed(KEY_S) or Input.is_action_pressed("ui_down"): mv -= fwd
-			if Input.is_key_pressed(KEY_D) or Input.is_action_pressed("ui_right"): mv += rgt
-			if Input.is_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"): mv -= rgt
+			var fiv := KInput.move_vector()   # keys: length 1 (as before); the left stick: its deflection scales the speed
+			mv += fwd * -fiv.y + rgt * fiv.x
 			if Input.is_key_pressed(KEY_E) or Input.is_key_pressed(KEY_SPACE): mv += Vector3.UP
 			if Input.is_key_pressed(KEY_Q): mv -= Vector3.UP
 			if mv.length_squared() > 1e-6:
-				var mul := 4.0 if Input.is_key_pressed(KEY_SHIFT) else (0.25 if Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_ALT) else 1.0)
-				cam.position += mv.normalized() * (fly_speed_mps() * mul * dt)
+				var mul := 4.0 if Input.is_action_pressed("k_sprint") else (0.25 if Input.is_key_pressed(KEY_CTRL) or Input.is_key_pressed(KEY_ALT) else 1.0)
+				cam.position += mv.limit_length(1.0) * (fly_speed_mps() * mul * dt)
 			var cr := cam_region()
 			var min_ry := _min_fly_reg_y(cr, 1.2)
 			if is_finite(min_ry):
@@ -469,6 +580,8 @@ func _physics_process(dt: float) -> void:
 					cam.position.y = min_local_y
 			walker.position = Vector3(cam.position.x, cam.position.y, cam.position.z)
 		_apply_fly_basis()
+	if interactive or KCamFeel.trauma > 0.0:
+		_shake_off = KCamFeel.apply(cam, dt)   # blasts, thunder, hard landings: KCamFeel.add_trauma from anywhere
 	stream.poll()   # attach what the worker finished
 	steps += 1
 	_t += dt
@@ -592,15 +705,24 @@ func _follow(snap: bool) -> void:
 		avatar_rig.sync_walker(0.0, walk_mode, first_person, Vector3(walker.velocity.x, 0.0, walker.velocity.z), _yaw, false)
 	if not cam.is_inside_tree():
 		return
+	if snap:
+		_unshake()
+		_lead = Vector3.ZERO
 	_update_cam_near()
 	if first_person:
+		_lead = Vector3.ZERO
 		cam.position = walker.position + Vector3(0.0, HEIGHT * 0.42, 0.0)
 		cam.basis = Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _pitch)
 		return
 	var pivot := walker.position + Vector3(0.0, 1.25, 0.0)
+	# the look-ahead (interactive only): the camera's target leads the walker's real motion a little; the spring arm's
+	# ray still starts at the walker, so the lead never carries the camera through a wall
+	if interactive and not snap:
+		_lead = KCamFeel.lead_step(_lead, walker.get_real_velocity(), get_physics_process_delta_time())
+	var aim := pivot + _lead
 	var arm_pitch := clampf(_pitch, -1.25, 0.45)
 	var arm := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, arm_pitch) * Vector3(0.0, 0.0, chase_dist)
-	var want := pivot + arm
+	var want := aim + arm
 	if get_world_3d() != null:
 		var sp := get_world_3d().direct_space_state
 		var q := PhysicsRayQueryParameters3D.create(to_global(pivot), to_global(want))
@@ -609,12 +731,12 @@ func _follow(snap: bool) -> void:
 		if not hit.is_empty():
 			var hp := to_local(hit["position"] as Vector3)
 			var safe_d := maxf(pivot.distance_to(hp) - 0.35, 0.8)
-			want = pivot + arm.normalized() * safe_d
+			want = pivot + (want - pivot).normalized() * safe_d
 	var cr: Array = stream.region(want)
 	var want_reg := Vector3(float(cr[0]), float(cr[1]), float(cr[2]))
 	var min_ry := _min_fly_reg_y(want_reg, 0.65)
 	if is_finite(min_ry):
 		want.y = maxf(want.y, stream.local(want_reg.x, min_ry, want_reg.z).y)
 	cam.position = want if snap else cam.position.lerp(want, 0.24)
-	if cam.position.distance_squared_to(pivot) > 1e-4:
-		cam.look_at(pivot, Vector3.UP)
+	if cam.position.distance_squared_to(aim) > 1e-4:
+		cam.look_at(aim, Vector3.UP)

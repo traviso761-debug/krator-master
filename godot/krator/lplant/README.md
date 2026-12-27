@@ -75,9 +75,9 @@ shadow clamp and the specular). Keep the page's leaf light (edge and back scatte
 
 ## Textures
 
-Leaves: `card.orchard.small` (pale, tintable sprigs; `tint` in the preset colours them). Wood: `bark.smooth`. The library
-has no normal or translucency map for any leaf card, so the leaves light flat and their back light is the pale card
-itself: named as a gap in `core/materials/PROMPTS-NEEDED.md`, section 106 (`card.sprig.boxleaf` and its back-lit pass).
+Leaves: `card.sprig.boxleaf` for the bush and the twigs (2026-12-23; `tint` in the preset colours it), the first leaf card
+with a normal and a translucency map of its own: `lplant_lib.gd` reads both when a set has them, and `scatter` tints the back
+light. Every other leaf card still lights flat, its back light the card itself. Wood: `bark.smooth`.
 
 ## A whole tree: the haze blossom (a trial against the kit's)
 

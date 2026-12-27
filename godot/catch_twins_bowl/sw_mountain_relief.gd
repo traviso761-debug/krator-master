@@ -19,6 +19,7 @@ const CtbLiving := preload("res://catch_twins_bowl/ctb_caravans_and_fauna.gd")
 const OhSereneFauna := preload("res://oidong_highrift/oh_serene_fauna.gd")
 const RfGeo := preload("res://rift/rf_alien_flora.gd")
 const KRand := preload("res://tests/rand/krand.gd")
+const KBuildCache := preload("res://krator/kbuild_cache.gd")
 
 const CORDILLERAN_ROCK_SHADER_CODE := """
 shader_type spatial;
@@ -201,6 +202,7 @@ void fragment() {
 }
 """
 
+var near_only := false                 # the open world: the near felsenmeer only (build_station_relief)
 var _mats: Dictionary = {}
 var _mtn_mats: Dictionary = {}
 var _mtn_shader: Shader = null
@@ -364,10 +366,19 @@ static func _vnoise2(x: float, y: float) -> float:
 	var fy: float = y - iy
 	fx = fx * fx * (3.0 - 2.0 * fx)
 	fy = fy * fy * (3.0 - 2.0 * fy)
-	var a := _hash2(ix, iy)
-	var b := _hash2(ix + 1.0, iy)
-	var c := _hash2(ix, iy + 1.0)
-	var d := _hash2(ix + 1.0, iy + 1.0)
+	# (_hash2 at the four corners, written out: the meshes ask some hundred thousand times)
+	var x0 := ix * 127.1
+	var x1 := (ix + 1.0) * 127.1
+	var y0 := iy * 311.7
+	var y1 := (iy + 1.0) * 311.7
+	var a := sin(x0 + y0) * 43758.5453
+	a -= floorf(a)
+	var b := sin(x1 + y0) * 43758.5453
+	b -= floorf(b)
+	var c := sin(x0 + y1) * 43758.5453
+	c -= floorf(c)
+	var d := sin(x1 + y1) * 43758.5453
+	d -= floorf(d)
 	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
 
 
@@ -385,6 +396,21 @@ static func _ridged_fbm(x: float, y: float, octaves: int = 4) -> float:
 	return sum / maxf(norm, 1e-4)
 
 
+## a mountain's mesh from the build cache (krator/kbuild_cache.gd), or made and kept there: it follows from its numbers alone,
+## and Oidong's and the High Rift's stations spent half their load on them (2026-12-24)
+static func _kept(kind: String, args: Array, make: Callable) -> ArrayMesh:
+	if not KBuildCache.enabled():
+		return make.callv(args)
+	var id := "mtn_%s_%s" % [kind, var_to_bytes(args).hex_encode().md5_text().left(16)]
+	var k := KBuildCache.key([id])
+	var got := KBuildCache.load_entry(id, k) as ArrayMesh
+	if got != null:
+		return got
+	var mesh: ArrayMesh = make.callv(args)
+	KBuildCache.save_entry(id, k, mesh)
+	return mesh
+
+
 ## Builds a continuous, naturally-eroded 2D heightfield cordilleran mountain range or bowed glacial cirque amphitheatre!
 ## Local space:
 ##   X in [-span_x*0.5 .. +span_x*0.5] along range strike;
@@ -393,6 +419,21 @@ static func _ridged_fbm(x: float, y: float, octaves: int = 4) -> float:
 ## Vertex COLOR channels:
 ##   R = elevation snowline potential, G = incised drainage couloir/gully mask, B = basal scree/talus fan, A = foothill turf blend.
 static func build_eroded_range_mesh(
+	span_x: float,
+	depth_z: float,
+	height_y: float,
+	seed_i: int,
+	n_peaks: float = 3.2,
+	bow_forward_m: float = 0.0,
+	notch_u: float = -1.0,
+	notch_width_u: float = 0.11,
+	notch_cut_frac: float = 0.46,
+	has_snow: bool = true
+) -> ArrayMesh:
+	return _kept("range", [span_x, depth_z, height_y, seed_i, n_peaks, bow_forward_m, notch_u, notch_width_u, notch_cut_frac, has_snow], _range_mesh_now)
+
+
+static func _range_mesh_now(
 	span_x: float,
 	depth_z: float,
 	height_y: float,
@@ -528,6 +569,18 @@ static func build_eroded_range_mesh(
 ## Replaces radial star-cones with an asymmetric curved ridge spine, secondary shoulder peak, scooped concave cirques,
 ## 2D ridged-multifractal rock ribs, and narrow dendritic snow couloirs (`0` snowcaps on tors with `ry < 85 m`!).
 static func _build_mountain_massif(
+	rx: float,
+	ry: float,
+	rz: float,
+	seed_i: int,
+	is_horn: bool = false,
+	is_mirror: bool = false,
+	has_snow: bool = true
+) -> ArrayMesh:
+	return _kept("massif", [rx, ry, rz, seed_i, is_horn, is_mirror, has_snow], _massif_mesh_now)
+
+
+static func _massif_mesh_now(
 	rx: float,
 	ry: float,
 	rz: float,
@@ -1001,6 +1054,10 @@ func _scatter_near_felsenmeer(
 			th = maxf(th, shelf_y)
 		if not is_finite(th) or wh > th - 0.05:
 			continue
+		# talus rests below its angle of repose: no block on a face steeper than 42 deg (the open world's drawn faces reach 55,
+		# where the seat's 2.6 m corner cap would leave a block's downhill side standing off the ground)
+		if sampler.has_method("slope_deg") and float(sampler.call("slope_deg", px, pz)) > 42.0:
+			continue
 		var sx := 0.75 + pow(rng.next(), 1.7) * 2.8
 		var sy := sx * (0.55 + rng.next() * 0.55)
 		var sz := sx * (0.75 + rng.next() * 0.45)
@@ -1028,6 +1085,8 @@ func _scatter_near_felsenmeer(
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "FelsenmeerMM_%d" % bi
 		mmi.multimesh = mm
+		# the instances as data too: a headless run's dummy renderer keeps no MultiMesh transforms (the open world's seat test)
+		mmi.set_meta("xforms", xfs)
 		mmi.material_override = b_mat
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		grp.add_child(mmi)
@@ -1129,17 +1188,49 @@ func build_station_relief(
 					var sx := lerpf(276.0, 148.0, u)
 					var sz := lerpf(-334.0, -304.0, u)
 					var tr_r := 13.0 + float(ti) * 1.6
+					# seated on the mean of its rim, not its lowest corner, and battered (2026-12-21, the SE expansion's shots: on
+					# the open world's steeper ground a terrace seated on its low corner stood as a 4 m sheer-sided disc)
 					var sy := maxf(0.05, CtbLiving._min_corner_y(sampler, sx, sz, tr_r * 0.75))
+					if sampler.has_method("slope_deg"):
+						var ms := 0.0
+						for k in 8:
+							var ang := TAU * float(k) / 8.0
+							ms += float(sampler.call("terrain_h", sx + cos(ang) * tr_r, sz + sin(ang) * tr_r))
+						sy = maxf(0.05, ms / 8.0 - 0.6)
 					var step_disc := MeshInstance3D.new()
 					var cm := CylinderMesh.new()
 					cm.top_radius = tr_r
-					cm.bottom_radius = cm.top_radius + 3.2
+					cm.bottom_radius = cm.top_radius + (6.5 if sampler.has_method("slope_deg") else 3.2)
 					cm.height = 4.2
 					cm.radial_segments = 24
 					step_disc.mesh = cm
 					step_disc.material_override = _mats["sinter_amber" if (ti % 2 == 0) else "sinter_white"]
 					step_disc.position = Vector3(sx, sy - 1.65 + (1.0 - u) * 0.85, sz)
 					root.add_child(step_disc)
+					# a rimstone dam holds a pool (2026-12-22, the quality pass: each tier read as a plain pale disc): the tier's
+					# top is a shallow pool of the tarn's water inside a raised sinter lip, the lip in the tier's own sinter
+					var top_y := step_disc.position.y + cm.height * 0.5
+					var lip := MeshInstance3D.new()
+					var lm := TorusMesh.new()
+					lm.inner_radius = tr_r - 0.75
+					lm.outer_radius = tr_r + 0.05
+					lm.rings = 48
+					lm.ring_segments = 8
+					lip.mesh = lm
+					lip.material_override = step_disc.material_override
+					lip.scale = Vector3(1.0, 0.7, 1.0)
+					lip.position = Vector3(sx, top_y + 0.05, sz)
+					root.add_child(lip)
+					var pool := MeshInstance3D.new()
+					var pm := CylinderMesh.new()
+					pm.top_radius = tr_r - 0.45
+					pm.bottom_radius = pm.top_radius
+					pm.height = 0.1
+					pm.radial_segments = 32
+					pool.mesh = pm
+					pool.material_override = _mats["tarn_water"]
+					pool.position = Vector3(sx, top_y + 0.12, sz)
+					root.add_child(pool)
 				_place_eroded_range(root, sampler, 225.0, -455.0, 760.0, 280.0, 172.0, "megabreccia", 341, -0.14, 3.6, 56.0, -1.0, 0.1, 0.14, true)
 				mid_massifs += 4
 				near_rocks += _scatter_near_felsenmeer(root, sampler, Vector2(228.0, -256.0), cam_2d, tgt_2d, "megabreccia", 54, 125.0, 348)
@@ -1254,6 +1345,16 @@ func build_station_relief(
 				near_rocks += _scatter_near_felsenmeer(root, sampler, Vector2(-118.0, 74.0), cam_2d, tgt_2d, "tibasalt", 52, 115.0, 588)
 				far_peaks += _build_far_cordilleran_ring(root, sampler, Vector2.ZERO, "granite_gneiss", 1140.0, 350.0, 10, 589)
 
+	# THE OPEN WORLD (xanadu/xa_bowl_se_sites.gd): the drawn ground is the mountains there, so the page's mid massifs and far
+	# ring (its skyline, stood up round a page with no land past its edge) are taken out and only the near felsenmeer is kept
+	if near_only:
+		for ch: Node in root.get_children():
+			var nm := str(ch.name)
+			if nm.begins_with("CordilleranRange_") or nm.begins_with("MountainMassif_") or nm == "FarCordilleranPeakRing":
+				root.remove_child(ch)
+				ch.free()
+		mid_massifs = 0
+		far_peaks = 0
 	stats["mountain_near_boulders"] = near_rocks
 	stats["mountain_mid_massifs"] = mid_massifs
 	stats["mountain_far_peaks"] = far_peaks

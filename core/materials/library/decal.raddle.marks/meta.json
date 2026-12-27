@@ -1,0 +1,41 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "key": "#00ff00",
+   "pad": 0.03,
+   "size": 1024,
+   "spill": "unmix"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "decal",
+  "id": "decal.raddle.marks",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   0.8,
+   0.8
+  ],
+  "tint": false
+ },
+ "source": {
+  "file": "decal.raddle.marks.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-cd1a-760e-b0d9-44af1882ceaf), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "A single decal on a fully transparent background, PNG with alpha, square,\n1024x1024, front view, flat even lighting, no shadow, no text, no border.\nContent: marks daubed in red raddle (powdered red ochre in grease) as on\ngrey stone: a block of tally strokes in groups of five with a stroke across,\none open-handed handprint, and a rough downward arrow; the paint dry and\nchalky, brick red (#9a3a28), thin and patchy where the brush ran out, edges\nsoft. Only the marks are opaque; everything else is transparent.",
+  "prompt_sent": "Marks daubed in red raddle (powdered red ochre in grease) on solid flat bright green (#00ff00) background, square, front view, flat even light, no shadow, no text, no border, nothing else in the frame: a block of tally strokes in groups of five with a stroke across, one open-handed handprint, and a rough downward arrow, well apart. The paint dry and chalky, brick red (#9a3a28), thin and patchy where the brush ran out, soft worn edges. No green in the marks.",
+  "sha1": "61e73b8cd14d35ad26cb3abf26ad980383a03856"
+ }
+}

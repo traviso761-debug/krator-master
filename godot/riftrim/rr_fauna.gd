@@ -815,7 +815,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 			var vz := cos(ang) * orb * om * (0.82 + fig8)
 			var gh := maxf(float(sampler.call("terrain_h", wx, wz)), float(sampler.call("water_h", wx, wz)))
 			var bob := 0.22 * sin(t * 3.4 + ph) if sp in ["prism-skimmer", "mist-cup-drinker"] else 1.15 * sin(t * 0.9 + ph)
-			n.global_position = Vector3(wx, gh + float(rec["agl"]) + bob, wz)
+			n.position = Vector3(wx, gh + float(rec["agl"]) + bob, wz)
 			var bank := clampf(-0.32 * cos(ang), -0.38, 0.38)
 			n.rotation = Vector3(0.04 * sin(t * 1.5 + ph), atan2(vx, vz), bank)
 			var flap_hz := 9.5 if sp in ["prism-skimmer", "mist-cup-drinker"] else 1.15
@@ -834,7 +834,7 @@ func step(dt: float, sampler: RefCounted, _cam_pos: Vector3) -> void:
 			var wz_w := home.z + sin(ang_w) * orb * 0.84
 			var gh_w := float(sampler.call("terrain_h", wx_w, wz_w))
 			var nrm_w: Vector3 = sampler.call("terrain_normal", wx_w, wz_w, 1.8)
-			n.global_position = Vector3(wx_w, gh_w, wz_w)
+			n.position = Vector3(wx_w, gh_w, wz_w)
 			var yaw_w := atan2(-sin(ang_w) * orb, cos(ang_w) * orb * 0.84)
 			n.rotation = Vector3(nrm_w.z * 0.26, yaw_w, -nrm_w.x * 0.26)
 

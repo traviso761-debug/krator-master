@@ -62,6 +62,7 @@ func setup(p_preset: Dictionary, p_ground: Callable) -> void:
 	subtitle = str(preset.get("subtitle", ""))
 	ground_y = p_ground
 	name = ("Member_" + pid).validate_node_name()
+	add_to_group(&"k_trampler")
 	var spec := PlayerAvatar.build_combat_spec_from_preset(preset)
 	strength = float((spec.get("stats", {}) as Dictionary).get("strength", 15.0))
 	athletics = float((spec.get("stats", {}) as Dictionary).get("athletics", 50.0))
