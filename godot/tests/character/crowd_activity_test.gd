@@ -4,9 +4,10 @@ extends SceneTree
 ##   <godot> --headless --path godot --script res://tests/character/crowd_activity_test.gd
 ## The first part asks the crowd for clips and needs only the tracked tables. The second walks real figures round their waypoints,
 ## and places them as a sim does, and reads what they play and hold; it is skipped in a checkout with no character pieces. The towns
-## with a sim of their own are gone round in tests/character/town_doings_test.gd.
+## with a sim of their own are gone round in tests/character/town_doings_test.gd, and the whole table on open ground in crowd_table_test.gd.
 
 const Crowd := preload("res://krator/sim_crowd.gd")
+const KCharGround := preload("res://krator/character/kchar_ground.gd")
 const DIR := "res://data/characters/"
 const SEEDS := 40
 ## the sims whose people's activities the crowd is told, and the peoples it dresses there
@@ -115,19 +116,20 @@ func _clips() -> void:
 		_listed("CRAFT", "by_furniture", "bellows")) and _listed("CRAFT", "by_furniture", "bellows") != _listed("CRAFT", "by_trade", "smiths and craftsmen"))
 	ok("GUARD by the person's tier", _all_in(_got(_at("GUARD"), {"tier": "operative"}), _listed("GUARD", "by_role", "operative")))
 	ok("GUARD by their people", _all_in(_got(_at("GUARD"), {"people": "chichani"}), _listed("GUARD", "by_people", "chichani")))
-	ok("the activity a spec names counts at a waypoint that names nothing", _all_in(_got(_at("idle"), {"role_act": "EAT"}), _listed("EAT")))
-	ok("a waypoint's own word comes before it", _all_in(_got(_at("fire"), {"role_act": "EAT"}), Crowd.FIRE_WARM_CLIPS))
+	ok("the activity a spec names counts at a waypoint that names nothing", _all_in(_got(_at(""), {"role_act": "EAT"}), _listed("EAT")))
+	ok("a waypoint's own word comes before it", _all_in(_got(_at("fire"), {"role_act": "EAT"}), Crowd.FIRE_WARM_CLIPS) and _all_in(_got(_at("idle"), {"role_act": "EAT"}), _listed("IDLE")))
+	ok("a waypoint that names nothing, of a spec that does not either: they stand idle", _all_in(_got(_at("")), _listed("IDLE")))
 	ok("a clip the waypoint names comes before any activity", _got(_at("WORK", {"clip": "sweep"})).keys() == ["sweep"])
 	# work that is all walks, for one who stands at it
 	var docker := _got(_at("WORK", {"trade": "dockers and stevedores"}))
 	ok("a docker, whose own clip is a walk with a load, works as the others do", _listed("WORK", "by_trade", "dockers and stevedores") == ["walk_carry"]
 		and _all_in(docker, ["ual_repair", "craft_bench"]), str(docker))
 	var loaded := _got(_at("RELAX"), {"carry_hand": "L"})
-	ok("one with a load in the hand relaxes too, and does not stretch with it", _all_in(loaded, _listed("RELAX")) and loaded.size() > 1 and not loaded.has("stretch")
+	ok("one with a load in the hand relaxes too, and does not stretch with it", _all_in(loaded, ["ual_arms_folded", "idle_6", "sit_floor_doze"]) and loaded.size() > 1
 		and _got(_at("RELAX")).has("stretch"), str(loaded))
 	var patrol := _got(_at("PATROL"), {"people": "xanadu"})
-	ok("a patrol, with nothing but walks to do, stands", _all_in(patrol, Crowd.IDLE_GESTURE_CLIPS), str(patrol))
-	# the clock runs on between one dwell and the next: the person keeps to their clip
+	ok("a patrol, with nothing but walks to do, stands", _all_in(patrol, _listed("IDLE")), str(patrol))
+	# the clock runs on between one dwell and the next: the person keeps to their clip as long as they stay, and may do another at another stop
 	var changed := 0
 	for s in SEEDS:
 		var e := {"seed": s, "people": "jimjam", "fig": null}
@@ -140,6 +142,14 @@ func _clips() -> void:
 				break
 	crowd.set("_sim_clock_sec", 0.0)
 	ok("nobody changes their activity's clip from one dwell to the next", changed == 0, "%d of %d do" % [changed, SEEDS])
+	for act: String in ["idle", "market"]:
+		var many := 0
+		for s in SEEDS:
+			var did := {}
+			for stop in 4:
+				did.merge(_got(_at(act), {"seed": s, "wp_idx": stop}, 1))
+			many += 1 if did.size() > 1 else 0
+		ok("%s: most do not do one thing at all their stops" % act, many > SEEDS * 0.9, "%d of %d do more" % [many, SEEDS])
 
 
 ## every activity of the table, with each of its overrides, for someone on open ground: nobody sits, lies or runs on nothing
@@ -162,30 +172,43 @@ func _places() -> void:
 			var lists: Array = KChar.activity_layers(Crowd._activities_table, act, spec.merged({"role": spec["tier"]}))["layers"]
 			if lists.any(func(l: Dictionary) -> bool: return (l.get("clips", []) as Array).any(func(c: String) -> bool: return Crowd._clip_need(c) < 3)):
 				still += 1
-				own += 1 if got.keys().any(func(c: String) -> bool: return not Crowd.IDLE_GESTURE_CLIPS.has(c)) else 0
+				own += 1 if got.keys().any(func(c: String) -> bool: return not _listed("IDLE").has(c)) else 0
 			for c: String in got:
 				var speed: Variant = (known.get(c, {}) as Dictionary).get("root_speed")
 				var on_it: bool = (scenes.get(c, []) as Array).any(func(s: Dictionary) -> bool: return s["at"][1] >= 0.0 and absf(s["at"][2]) < 0.3)
-				if on_it or (speed is Array and absf(speed[2]) >= 0.5) or c in ["sit_floor", "dozing", "lean_rail", "sprint"]:
+				if on_it or (speed is Array and absf(speed[2]) >= 0.5) or c in ["dozing", "lean_rail", "sprint"]:
 					bad["%s %s" % [act, way]] = c
 		for piece: String in e.get("by_furniture", {}):
 			_got(_at(act, {"furniture": piece}), {"people": "nobody"}, 12)
 	ok("no seat, bed or room to run is missing under anyone (%d activities and overrides)" % asked, bad.is_empty(), str(bad).left(300))
 	ok("most that are not all walks have a clip of their own to play there", own > still * 0.85, "%d of %d" % [own, still])
-	ok("sitting on the floor is done on the floor", _got(_at("REST")).has("sit_crosslegged"), str(_got(_at("REST"))))
-	ok("and at a bench it is the bench's height", _got(_at("DEBATE", {"furniture": "bench"})).has("sit_floor"), str(_got(_at("DEBATE", {"furniture": "bench"}))))
+	# those whose clips are a chair's: on the ground where there is none, on the seat where there is one
+	for a: Array in [["LODGE", ["sit_crosslegged", "sit_floor"], ["ual_sit"]], ["DEBATE", ["ual_talk", "sit_floor_talk", "argue", "sit_floor"], ["ual_talk", "sit_answer", "argue", "ual_sit"]],
+			["STUDY", ["sit_floor_read", "sit_floor"], ["read", "ual_sit"]], ["TEA", ["sit_floor_drink"], ["sit_drink"]], ["RULE", ["sit_floor", "sit_floor_talk"], ["sit", "sit_answer"]],
+			["BOARD_FERRY", ["idle", "sit_floor"], ["idle", "sit"]]]:
+		var down := _got(_at(a[0]), {"people": "nobody"})
+		var up := _got(_at(a[0], {"furniture": "bench"}), {"people": "nobody"})
+		ok("%s: on the ground, and on a bench on the bench" % a[0], down.size() == a[1].size() and _all_in(down, a[1]) and up.size() == a[2].size() and _all_in(up, a[2]), "%s, %s" % [down, up])
+	var hands: Array = Crowd._clip_places["sit_drink"]["hands"]
+	ok("one with a load in the hand does not drink with it, on the ground either", hands.size() == 1 and _all_in(_got(_at("TEA"), {"people": "nobody", "carry_hand": hands[0]}), _listed("IDLE")), str(hands))
 
 
-## the crowd's own words keep their pools, on purpose: "idle" is what a waypoint says when it is told nothing, "market" a stall's keeper
+## a word the table has is the table's, in either case; the crowd has pools of its own for those it has not got
 func _words() -> void:
-	print("--- idle, market, sleep")
-	ok("idle keeps the crowd's gestures", _all_in(_got(_at("idle")), Crowd.IDLE_GESTURE_CLIPS))
-	ok("market keeps the stall keeper's", _all_in(_got(_at("market")), Crowd.MARKET_CLIPS))
-	var idle_t := _got(_at("IDLE"))
-	ok("IDLE, as the table spells it, is the table's", _all_in(idle_t, _listed("IDLE")) and idle_t.size() > 6, str(idle_t))
-	ok("MARKET is the table's shopper", _all_in(_got(_at("MARKET")), _listed("BUY")))
-	var sleep := _got(_at("sleep"))
-	ok("sleep is the table's: they lie on the ground", _all_in(sleep, _listed("SLEEP")), str(sleep))
+	print("--- idle, market, sleep, and the crowd's own words")
+	for word: Array in [["idle", "IDLE", 15], ["market", "BUY", 4], ["sleep", "SLEEP", 2]]:      # (the last: how many different clips it lists)
+		for as_said: String in [word[0], String(word[0]).to_upper()]:
+			var got := _got(_at(as_said))
+			ok("%s is the table's" % as_said, _all_in(got, _listed(word[1])) and got.size() >= mini(word[2], 7), str(got))
+	var idlers := _got(_at("idle"), {}, 10 * SEEDS)
+	var stances := ["idle_5", "idle_8", "idle_10", "idle_13", "idle_14"]
+	ok("they have all of its idles but a fighter's stances (a brawler's, a crouch, a squat, a guard, a sparrer's turns)",
+			_listed("IDLE").all(func(c: String) -> bool: return idlers.has(c) != stances.has(c)) and stances.all(_listed("IDLE").has), str(idlers))
+	var named := [_got(_at("CONTEMPLATE")), _got(_at("MOURN"))]
+	ok("an activity that names one of those has it: idle_5 in thought, idle_13 in mourning", named[0].has("idle_5") and named[1].has("idle_13"), str(named))
+	for word: String in Crowd.ACT_POOLS:
+		ok("%s, which it has not got, keeps its gestures" % word, not acts.has(word.to_upper()) and _all_in(_got(_at(word)), Crowd.ACT_POOLS[word]))
+	ok("a word nobody knows: they stand idle", _all_in(_got(_at("no such word")), _listed("IDLE")))
 
 
 ## the towns' tables of what the crowd is to have their people do: nothing in them is a word the crowd does not know, or without a clip
@@ -203,10 +226,11 @@ func _towns() -> void:
 				bad[word] = d
 				continue
 			var e: Dictionary = acts[act] if not acts[act].has("alias") else acts[acts[act]["alias"]]
-			var its_own: Array = (e["clips"] as Array) + [Crowd.GROUND_SIT]
+			var its_own: Array = (e["clips"] as Array).duplicate()
 			for layer: String in ["by_trade", "by_people", "by_furniture"]:
 				for o: Dictionary in (e.get(layer, {}) as Dictionary).values():
 					its_own += o.get("clips", [])
+			its_own += its_own.map(KCharGround.of_chair)
 			for people: String in TOWNS[town]:
 				var got := _got(d, {"people": people}, 12)
 				if not _all_in(got, its_own):
@@ -457,7 +481,7 @@ func _told_by_a_sim() -> void:
 	did = _say(c, 0.5, smith.merged({"carry": "basket"}))
 	ok("a load taken up at work: in one hand, the hammer in the other", did == ["hammer_anvil"] and _hands(e) == {"R": "hammer", "L": "basket"}, str([did, _hands(e)]))
 	did = _say(c, 0.5, drinks.merged({"carry": "basket"}))
-	ok("nobody drinks out of their basket: they stand", not did.has("drink") and _all_in({did[-1]: 1}, Crowd.IDLE_GESTURE_CLIPS) and _hands(e) == {"L": "basket"}, str([did, _hands(e)]))
+	ok("nobody drinks out of their basket: they stand", not did.has("drink") and _all_in({did[-1]: 1}, _listed("IDLE")) and _hands(e) == {"L": "basket"}, str([did, _hands(e)]))
 	did = _say(c, 0.5, {"doing": {"act": "WORK", "trade": "miners"}, "carry": "basket"})
 	ok("nor swings it with a pickaxe", not did.has("dig") and _hands(e).get("L") == "basket", str([did, _hands(e)]))
 	did = _say(c, 0.5, {"moving": true, "carry": "basket"})

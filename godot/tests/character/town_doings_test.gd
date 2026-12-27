@@ -18,6 +18,7 @@ var doc := {}
 
 func _initialize() -> void:
 	doc = _json("activities.json")
+	acts = doc["activities"]
 	Crowd._ensure_peoples()
 	for a: String in OS.get_cmdline_user_args():
 		if STOOD.has(a):
@@ -115,7 +116,7 @@ func _does(e: Dictionary, d: Dictionary) -> Array:
 	if Crowd.ACT_POOLS.has(act):
 		return [(Crowd.ACT_POOLS[act] as Array).has(clip) and plays == clip, said]
 	var who := {"people": e["people"], "role": e["tier"], "trade": d.get("trade", ""), "furniture": d.get("furniture", "")}
-	var its := [Crowd.GROUND_SIT]
+	var its := []
 	for layer: Dictionary in KChar.activity_layers(doc, act, who)["layers"]:
 		its += layer.get("clips", [])
 	var prop: Variant = KChar.activity(doc, act, who).get("prop")
@@ -126,10 +127,11 @@ func _does(e: Dictionary, d: Dictionary) -> Array:
 		var hand := "R" if str((fig.get("props") as Dictionary).get(bag, {}).get("hand", "L")) == "R" else "L"
 		var other := "L" if hand == "R" else "R"
 		held = _hands(e).get(hand) == bag and (not want.has(other) or _hands(e).get(other) == want[other]) and not _takes(clip, hand) and not _lifts(clip)
-		if its.all(func(k: String) -> bool: return k == Crowd.GROUND_SIT or _takes(k, hand)):
-			its = Crowd.IDLE_GESTURE_CLIPS
+		if its.all(func(k: String) -> bool: return _takes(k, hand)):
+			its = _listed("IDLE")
 		said += " (%s is what they carry)" % bag
 	elif prop is Dictionary and want.is_empty():
 		held = true
 		said += " (its props are not in this checkout)"
+	its += its.map(KCharGround.of_chair)          # (what a chair's clip is with no chair there)
 	return [its.has(clip) and (plays == clip or plays == "idle") and held, said]

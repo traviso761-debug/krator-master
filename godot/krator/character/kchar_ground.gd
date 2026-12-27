@@ -28,6 +28,8 @@ const FLOOR := {
 	"sit_floor_weave": {"from": "weave"},
 	"sit_floor_doze": {"from": "dozing"},
 }
+## a chair's clips that FLOOR makes nothing of -> what comes nearest to them on the ground
+const NEAREST := {"sit": "sit_floor", "sit_f": "sit_floor", "ual_sit": "sit_floor", "sit_answer": "sit_floor_talk"}
 const MARK := "ground"               # the mark on a clip that sits there: how high over it the hips' joints are, metres
 
 # the seat, for the neutral man; another body's goes by its own thigh's thickness, or its legs' length
@@ -42,6 +44,20 @@ const TIPS := 0.16                   # and so far from the wrist its fingers go
 
 const TRUNK := ["Hips", "Spine", "Spine1", "Spine2"]
 const ARM := ["Shoulder", "Arm", "ForeArm", "Hand"]
+
+
+## what somebody told to play a chair's clip `chair` plays where there is no chair: the same thing sat on the ground. "" for what cannot be
+## done there (rowing, milking)
+static func of_chair(chair: String) -> String:
+	for nm: String in FLOOR:
+		if FLOOR[nm]["from"] == chair:
+			return nm
+	return NEAREST.get(chair, "")
+
+
+## whether `clip` is one that sits on the ground
+static func sits(clip: String) -> bool:
+	return FLOOR.has(clip) or clip in DOWN
 
 
 ## the clips of `lib` that sit on the ground laid on it, and those of FLOOR made; `skel` is the body's skeleton.json

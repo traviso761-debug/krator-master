@@ -111,6 +111,7 @@ godot --headless --path godot --script res://tests/export/isle_test.gd   # Kauto
 godot --headless --path godot --script res://tests/export/isle_test.gd -- --case=world-isle-valapo --town=valapo   # Valapo's village centre, the same checks
 xvfb-run -a godot --path godot --rendering-method gl_compatibility --rendering-driver opengl3 --script res://tests/atmos/waves_gpu_check.gd   # the wave include on a GPU
 godot --headless --path godot --script res://tests/character/kchar_test.gd   # core/charactermodels: records and morphs against the JS golden, a MakeHuman figure from the pieces
+godot --headless --path godot --script res://tests/character/crowd_table_test.gd   # every activity of activities.json given to somebody of the crowd on open ground: one of its clips, its props in hand, nobody on a chair that is not there
 godot --headless --path godot --script res://tests/character/crowd_activity_test.gd   # the crowd (krator/sim_crowd.gd): the activity a waypoint, or the sim that drives them, names is played, its props in hand
 godot --headless --path godot --script res://tests/character/town_doings_test.gd -- esper   # what a town's own sim has its people do where they stand, and hold, over a day (or battered_port, loj_twenny, erewhon, kautoa)
 godot --headless --path godot --script res://tests/kits/kkit_test.gd         # core/kits: KratorKits unlocks, ward zoning & construct_order against JS golden

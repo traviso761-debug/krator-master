@@ -3619,7 +3619,7 @@ const RIDER_SEAT := 0.48          # the `sit` clip's seat over the figure's feet
 ## what the crowd has the town's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
 ## place's kind. An act that is not here is stood through; the seated have their seat's clip
 const DOING := {
-	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "COOL_OFF": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "COOL_OFF": {"act": "RELAX"}, "REST": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
 	"PLAY": {"act": "SOCIALIZE"},                 # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
 	"FETCH": {"act": "LOAD"}, "DELIVER": {"act": "STORE"}, "STOW": {"act": "STORE"}, "SALLY": {"act": "SENTRY"}, "DEFEND": {"act": "SENTRY"},
 	"guard": {"act": "SENTRY"}, "field": {"act": "FARM", "trade": "farmhands and ploughmen"}, "pens": {"act": "FEED", "furniture": "trough"},

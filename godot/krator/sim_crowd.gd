@@ -25,18 +25,11 @@ const CLOTH_HERO_DIST := 22.0
 const FAR_POSE_INTERVAL := 0.35
 const MID_POSE_INTERVAL := 0.045
 
-const IDLE_GESTURE_CLIPS := [
-	"idle", "idle_3", "idle_5", "idle_6",
-	"ual_talk", "talk_open", "ual_arms_folded", "agree", "nod",
-]
 const OBSERVE_CLIPS := [
 	"idle_5", "idle_13", "ual_talk", "talk_open", "agree", "ual_arms_folded",
 ]
 const FIRE_WARM_CLIPS := [
 	"ual_talk", "talk_open", "ual_arms_folded", "idle_6", "agree", "stretch",
-]
-const MARKET_CLIPS := [
-	"talk_open", "ual_talk", "give", "take", "agree", "ual_arms_folded",
 ]
 const MONK_CONTEMPLATE_CLIPS := [
 	"idle_5", "ual_arms_folded", "ual_talk", "agree", "nod", "idle_13",
@@ -44,22 +37,16 @@ const MONK_CONTEMPLATE_CLIPS := [
 const TALK_STEP_CLIPS := [
 	"ual_talk", "talk_open", "agree",
 ]
-## What a waypoint's "act" (or a spec's "role_act") may say: one of these words, each a small pool of standing gestures, or
-## an activity of activities.json, whose clips and props _pick_activity_clip takes. The table has an IDLE and a MARKET too, but
-## these two words keep their pools: "idle" is only what _wp writes when it is told nothing, and "market" marks a stall's keeper
-## (the table's MARKET is a shopper, an alias of BUY). "IDLE" and "MARKET", spelled as the table spells them, mean the table
+## What a waypoint's "act" says (or, where it names none, the spec's "role_act"): an activity of activities.json, in either case
+## ("EAT", "idle", "market"), whose clips and props _pick_activity_clip takes; or one of these words, which the table has not got,
+## each a small pool of standing gestures. A word that neither has is the table's fallback, IDLE
 const ACT_POOLS := {
-	"idle": IDLE_GESTURE_CLIPS,
 	"observe": OBSERVE_CLIPS,
 	"fire": FIRE_WARM_CLIPS,
-	"market": MARKET_CLIPS,
 	"monk": MONK_CONTEMPLATE_CLIPS,
 }
-## Clips that need more than open ground although clips.json names no piece for them. These sit at a chair's height ("sit_floor"
-## too, whatever its name: with no seat there GROUND_SIT, which does sit on the ground, is played for it), ...
-const SEAT_CLIPS := ["sit_floor", "dozing", "gourd_pyrography"]
-const SEATS := ["chair", "bench", "stool", "seat"]
-const GROUND_SIT := "sit_crosslegged"
+## Clips that need more than open ground although clips.json names no piece for them. These sit at a chair's height, ...
+const SEAT_CLIPS := ["dozing", "gourd_pyrography"]
 ## ... and these need a rail, a mount, a potter's wheel, an oar bench, a couch, a palm or the water
 const NOT_STANDING_FREE := [
 	"lean_rail", "ual_drive", "camel_ride", "lux_turn_celadon_wheel", "bireme_chained_oar_stroke", "banquet_recline_toast",
@@ -71,6 +58,10 @@ const WALKS := [
 	"walk_carry", "walk_bucket", "walk_sack", "walk_yoke", "walk_lead", "walk_formal", "pull_handcart", "carry_body_shoulder",
 	"ual_carry", "push", "ual_push", "spear_walk", "bow_walk", "walk_shoot", "walk_shoot_high", "sprint",
 ]
+## The table's IDLE lists every idle there is, and these of them are a fighter's stance all through: a brawler's, a wrestler's crouch, a
+## deep squat, a boxer's guard, a sparrer's turns. One who stands idle takes one of the others. Where another activity names one
+## (idle_5 in thought, idle_13 in mourning) it is done, and a hero whose own it is has it too (signature_clip)
+const STANCES := ["idle_5", "idle_8", "idle_10", "idle_13", "idle_14"]
 ## Clips that throw the arms up over the head: nobody does one with a load in the hand (a stretch, with a full sack at arm's length)
 const ARMS_UP := [
 	"stretch", "cheer", "cheer_hands_up", "cheer_rally", "cflit_semaphore_wave", "invoke_arms_raised", "voth_solstice_heart_offering",
@@ -1103,39 +1094,31 @@ static func _own_moment(fig: Variant, clip: String, sd: int) -> void:
 
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	e["activity"] = ""
-	if wp.has("clip") and String(wp["clip"]) != "":
-		_hold_for_activity(e, null)
-		return String(wp["clip"])
-	var role_act := String(e.get("role_act", "idle"))
-	var act := String(wp.get("act", role_act))
-	if act == "idle" and _names_activity(role_act):
-		act = role_act                          # (the waypoint names nothing, the person's spec does)
-	# a leader standing idle plays their own idle, not the crowd's gestures
-	if act.to_lower() == "idle":
-		var sig := signature_clip(e)
-		if sig != "":
-			_hold_for_activity(e, null)
-			return sig
-	if _names_activity(act):
+	var clip := String(wp.get("clip", ""))
+	var act := String(wp.get("act", e.get("role_act", "idle")))
+	# a leader standing idle plays their own idle, not the crowd's
+	if clip == "" and act.to_lower() == "idle":
+		clip = signature_clip(e)
+	if clip == "" and not ACT_POOLS.has(act):
 		e["activity"] = act.to_upper()
 		return _pick_activity_clip(e, wp)
 	_hold_for_activity(e, null)
-	var pool: Array = ACT_POOLS.get(act, IDLE_GESTURE_CLIPS)
+	if clip != "":
+		return clip
+	var pool: Array = ACT_POOLS[act]
 	var idx := int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()
 	return String(pool[idx])
 
 
-static func _names_activity(act: String) -> bool:
-	return not ACT_POOLS.has(act) and (_activities_table.get("activities", {}) as Dictionary).has(act.to_upper())
-
-
 ## The clip of e["activity"] for a person at this waypoint, its props put in their hands. The table's overrides count as in
 ## KChar.activity: the waypoint's "furniture", then its "trade" and "role" (or the spec's trade and tier), then the people.
-## One clip a person, by their seed and never by the clock, which would change it at every dwell. Of the nearest override's clips
-## they take one that can be done on open ground; failing that one that is done standing at a piece (a smith hammers, with no anvil
-## there); never one that sits or lies on a piece that is not there, and never a walk, which would tread the ground where they stand.
-## With none of those they look to the next override, and at last (a patrol, a herder: all their clips are walks) stand as the idle do,
-## the props still in hand. A sleeper's hands are empty unless the table says otherwise
+## One clip for as long as they stay: it goes by the person and the stop, never by the clock, which would change it, and the prop
+## with it, at every dwell; at their next stop the same person may do another of the activity's clips. Of the nearest override's
+## clips they take one that can be done on open ground (a chair's is sat on the ground there: KCharGround.of_chair); failing that one
+## that is done standing at a piece (a smith hammers, with no anvil there); never one that sits or lies on a piece that is not there,
+## and never a walk, which would tread the ground where they stand. With none of those they look to the next override, and at last
+## (a patrol, a herder: all their clips are walks) stand as the table's idle do, the props still in hand. A sleeper's hands are empty
+## unless the table says otherwise
 func _pick_activity_clip(e: Dictionary, wp: Dictionary) -> String:
 	var furniture := String(wp.get("furniture", ""))
 	var at := KChar.activity_layers(_activities_table, String(e["activity"]), {
@@ -1168,9 +1151,10 @@ func _props_of(doings: Array) -> Array:
 			continue
 		asked[who] = true
 		for d: Dictionary in doings:
-			if not _names_activity(String(d.get("act", ""))):
+			var act := String(d.get("act", "idle"))
+			if ACT_POOLS.has(act):
 				continue
-			var prop: Variant = _activity_prop(KChar.activity_layers(_activities_table, String(d["act"]).to_upper(), {"people": String(e["people"]),
+			var prop: Variant = _activity_prop(KChar.activity_layers(_activities_table, act.to_upper(), {"people": String(e["people"]),
 				"role": String(d.get("role", e["tier"])), "trade": String(d.get("trade", e["trade"])), "furniture": String(d.get("furniture", ""))}))
 			for side: String in ["R", "L"]:
 				var id: Variant = (prop as Dictionary).get(side) if prop is Dictionary else null
@@ -1185,25 +1169,33 @@ static func _prop_here(id: Variant) -> bool:
 
 static func _fitting_clip(e: Dictionary, at: Dictionary, furniture: String) -> String:
 	var player: AnimationPlayer = e["fig"].get("player") as AnimationPlayer if e.get("fig") != null else null
-	var sd := int(e.get("seed", 1))
+	var sd := KChar.KRand.hash_ints(int(e.get("seed", 1)), [int(e.get("wp_idx", 0))])
 	var loaded := String(e.get("carry_hand", ""))
+	var on_seat := KSeats.kind_of(furniture) == "seat"
+	var idle: bool = String(at["act"]) == "IDLE"
 	var layers: Array = at["layers"]
 	for i in layers.size():
 		var listed: Array = (layers[i] as Dictionary).get("clips", [])
-		for most: int in ([2] if i == 0 and bool(at["by_furniture"]) else [0, 1]):     # (the furniture's own clips are done at it)
+		if idle:
+			listed = listed.filter(func(c: String) -> bool: return not STANCES.has(c))
+		var its_own: bool = i == 0 and bool(at["by_furniture"])      # (the furniture's own clips are done at it)
+		for most: int in ([2] if its_own else [0, 1]):
 			var fit := []
 			for c: String in listed:
-				if c == "sit_floor" and _clip_need(c, furniture) > most:
-					c = GROUND_SIT
-				if _clip_need(c, furniture) <= most and (player == null or player.has_animation(c)) and not (_clip_places.get(c, {}).get("hands", []) as Array).has(loaded):
+				if on_seat and not its_own and KCharGround.sits(c):
+					c = "ual_sit"                # (nobody sits on the ground where a bench stands)
+				elif not its_own and _clip_need(c, furniture) == 2:
+					c = KCharGround.of_chair(c)
+				if c != "" and _clip_need(c, furniture) <= most and (player == null or player.has_animation(c)) and not (_clip_places.get(c, {}).get("hands", []) as Array).has(loaded):
 					fit.append(c)
 			if not fit.is_empty():
 				return KChar.act_pick(fit, String(at["act"]), sd)
-	return KChar.act_pick(IDLE_GESTURE_CLIPS, String(at["act"]), sd)
+	return "idle" if idle else _fitting_clip(e, KChar.activity_layers(_activities_table, "IDLE"), "")
 
 
 ## What a clip asks of the place it is played at: 0 open ground, 1 a piece to stand at (an anvil, a bench), 2 a piece to sit or lie
-## on, 3 that the figure is moved along (a walk). clips.json names the pieces it was keyed at, 0 at one that the furniture is
+## on, 3 that the figure is moved along (a walk). clips.json names the pieces it was keyed at, 0 at one that the furniture is (one seat
+## does for another: a chair's clip on a bench)
 static func _clip_need(clip: String, furniture: String = "") -> int:
 	if _clip_places.is_empty():
 		for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))["clips"]:
@@ -1225,14 +1217,16 @@ static func _clip_need(clip: String, furniture: String = "") -> int:
 			elif String(c.get("group", "")) == "move":       # (a crouch, a jump)
 				place["need"] = maxi(place["need"], 1)
 		for c: String in SEAT_CLIPS:
-			_clip_places[c] = {"need": 2, "pieces": SEATS}
+			_clip_places[c] = {"need": 2, "pieces": ["seat"]}
 		for c: String in NOT_STANDING_FREE:
 			_clip_places[c] = {"need": 2, "pieces": []}
 		for c: String in ARMS_UP:
 			_clip_places.get_or_add(c, {"need": 0, "pieces": []})["hands"] = ["R", "L"]
+		for c: String in KCharGround.FLOOR:     # (they do what a chair's clip does, with the same hands)
+			_clip_places[c] = {"need": 0, "pieces": [], "hands": (_clip_places.get(KCharGround.FLOOR[c]["from"], {}) as Dictionary).get("hands", [])}
 	var pl: Dictionary = _clip_places.get(clip, {})
 	for key: String in pl.get("pieces", []):
-		if furniture != "" and (key == furniture or key.ends_with("_" + furniture)):
+		if furniture != "" and (key == furniture or key.ends_with("_" + furniture) or (KSeats.kind_of(furniture) == "seat" and KSeats.kind_of(key) == "seat")):
 			return 0
 	return int(pl.get("need", 0))
 
@@ -1464,6 +1458,8 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 # ---------------------------------------------------------------------------
 
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
+const KCharGround = preload("res://krator/character/kchar_ground.gd")
+const KSeats = preload("res://krator/kseats.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
 const KCharOwnClips = preload("res://krator/character/kchar_own_clips.gd")
@@ -2321,15 +2317,17 @@ func _read_cam_pos(host: Node) -> Vector3:
 # Waypoint Helper Builders
 # ---------------------------------------------------------------------------
 
-## a waypoint. act: one of ACT_POOLS' words or an activity of activities.json ("WORK", "EAT"), unless clip names the clip itself.
-## A caller may add "furniture" (what they are at there: "anvil", "bench", "well"), "trade" and "role", the keys of the table's overrides
-static func _wp(pos: Vector3, dwell: float = 4.5, act: String = "idle", snap_ground: bool = false, look_at_v: Variant = null, clip: String = "") -> Dictionary:
+## a waypoint. act: an activity of activities.json ("EAT", "idle") or one of ACT_POOLS' words; "" for the spec's own "role_act", which
+## is "idle" unless it says otherwise. A clip named here comes before either. A caller may add "furniture" (what they are at there:
+## "anvil", "bench", "well"), "trade" and "role", the keys of the table's overrides
+static func _wp(pos: Vector3, dwell: float = 4.5, act: String = "", snap_ground: bool = false, look_at_v: Variant = null, clip: String = "") -> Dictionary:
 	var d := {
 		"pos": pos,
 		"dwell": dwell,
-		"act": act,
 		"snap_ground": snap_ground,
 	}
+	if act != "":
+		d["act"] = act
 	if look_at_v is Vector3:
 		d["look_at"] = look_at_v
 	if clip != "":

@@ -117,6 +117,13 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   what is missing. Set `will_do` to the table's values, so that no prop is read from disk while somebody is watching.
 - **HAUL, CARRY, PORTER, DELIVER, FETCH_WATER, PATROL and HERD are all walks**: nobody who stands is given one (`WALKS` in
   `krator/sim_crowd.gd`), so there they stand idle with its props. At a stop name what is done there: LOAD, STORE, WATER, SENTRY.
+- **A stop of a scripted crowd names an activity too** (2026-12-27; `KratorSimCrowd._wp`): any of activities.json, in either case, so
+  `idle` and `market` are the table's IDLE and MARKET (a shopper's, an alias of BUY); IDLE lists every idle there is, and the crowd's
+  idlers leave out the five that are a fighter's stance (`STANCES`). `observe`, `fire` and `monk` are words of the crowd's own
+  (`ACT_POOLS`). A stop that names nothing leaves it to the spec's `role_act`. The clip and the props hold as long as the person stays.
+- **A chair's clip is sat on the ground where the crowd knows of no seat** (`KCharGround.of_chair`: `read` is `sit_floor_read`): for the
+  bench's height a stop or a `doing` says `"furniture": "bench"`. `tests/character/crowd_table_test.gd` goes through the whole table on open
+  ground; an activity whose clips are all walks, or need a mount or an oar, goes in its `STANDS`.
 - **Give out the bodies with `keep_bodies`**, not by rank: with the nearest first in slot 0, every body changes its person when somebody
   walks past.
 - **Loads in walkers' hands**: `carry_props` and `e["carry"]` (Esper). A load keeps its hand whatever the person does: the activity's
