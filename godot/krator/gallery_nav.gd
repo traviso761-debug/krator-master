@@ -162,6 +162,15 @@ const CURATED := {
 		"data_dir": "res://data/kyrene-fall",
 		"blurb": "The hub of the basin, 2,000 people in a town built of Kyrene's plates: the great gate and the crooked main street, the market hall under the sun tube, the breakers' yard, the ranger post, and furnished rooms behind the doors.",
 	},
+	"native:ruinsgate": {
+		"name": "Ruinsgate — The Severed Arcology",
+		"section": "world",
+		"source": "settlements/ruinsgate",
+		"tag": "New",
+		"scene": "res://ruinsgate.tscn",
+		"data_dir": "res://data/ruinsgate",
+		"blurb": "The Bowl's ruined arcology on the outer wall's flank, its core blown out: the east half lies in wrecks and rubble, the west half still stands, and 450 divers, salvagers and post keepers live round the rain lake in its pit. The highway's end, the divers' camp and the cistern shelves are in the views list.",
+	},
 	"native:esper": {
 		"name": "Esper — Caravan Town on the Reg",
 		"section": "world",

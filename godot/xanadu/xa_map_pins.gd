@@ -189,10 +189,22 @@ func _shade(H: PackedFloat32Array, W: PackedByteArray, step: float) -> Image:
 	return Image.create_from_data(n, n, false, Image.FORMAT_RGB8, bytes)
 
 
+## the map's records gone, its relief, zoom and pan kept (KratorMinimap.clear drops those too: a dropped pin blanked the map
+## until the eye had gone a third of its frame)
+func _clear_labels() -> void:
+	var tex := mm.relief_tex
+	var z := mm.zoom
+	var fol := mm.follow_viewer
+	mm.clear()
+	mm.relief_tex = tex
+	mm.zoom = z
+	mm.follow_viewer = fol
+
+
 ## the labels near the eye: the rivers and streams, the towns, the Opal Valley's sites, the pins (as records, so the map's hover
 ## names them)
 func _relabel() -> void:
-	mm.clear()
+	_clear_labels()
 	var c := _labels_at
 	var R := RELIEF_SPAN
 	_draw_waters(c, R)
