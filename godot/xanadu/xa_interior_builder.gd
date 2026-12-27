@@ -30,6 +30,39 @@ static func _mat(mats: Dictionary, key: String, fallback: String = "marble_wall"
 	return null
 
 
+const XaPbr := preload("res://xanadu/xa_pbr_materials.gd")
+static var _uv_mats := {}
+
+
+## KRATOR_TEXWIRE=0: the halls as they were before the temple sets (the "before" picture)
+static func _wired() -> bool:
+	return OS.get_environment("KRATOR_TEXWIRE") != "0"
+
+
+static func _uv_mat(fam: String, uv: Vector2, tint := Color.WHITE) -> Material:
+	var k := "%s|%.2f|%.2f|%s" % [fam, uv.x, uv.y, tint.to_html()]
+	if not _uv_mats.has(k):
+		_uv_mats[k] = XaPbr.get_helper().call("make_uv_material", fam, uv, tint)
+	return _uv_mats[k] as Material
+
+
+## one whole painted panel (a sheet that does not repeat) on a quad, its gilt frame behind it. face: where it looks
+static func _add_painting(parent: Node3D, nm: String, pos: Vector3, face: Vector3, h: float, aspect: float, fam: String, m_trim: Material) -> void:
+	var w := h * aspect
+	var ry := atan2(face.x, face.z)
+	var fr := _add_box_mesh(parent, nm + "_PaintingFrame", pos, Vector3(w + 0.24, h + 0.24, 0.06), m_trim)
+	fr.rotation.y = ry
+	var qm := QuadMesh.new()
+	qm.size = Vector2(w, h)
+	var mi := MeshInstance3D.new()
+	mi.name = nm + "_Painting"
+	mi.mesh = qm
+	mi.material_override = _uv_mat(fam, Vector2.ONE)
+	mi.position = pos + face * 0.036
+	mi.rotation.y = ry
+	parent.add_child(mi)
+
+
 static func _add_box_mesh(parent: Node3D, nm: String, pos: Vector3, sz: Vector3, mat: Material, cast := GeometryInstance3D.SHADOW_CASTING_SETTING_ON) -> MeshInstance3D:
 	var bm := BoxMesh.new()
 	bm.size = sz
@@ -99,6 +132,25 @@ static func build_hall(parent: Node3D, body: StaticBody3D, cfg: Dictionary, mats
 		_add_box_mesh(parent, nm + "_Carpet", origin + Vector3(0.0, 0.045, 0.0), Vector3(minf(3.6, w * 0.28), 0.03, d - 2.2), m_rug)
 		stats["meshes"] += 1
 
+	# Rows of niche rugs either side of the runner (cfg "saf_tint"): one niche a seat, facing the back wall
+	if cfg.has("saf_tint") and _wired():
+		var rug_w := 1.4
+		var rug_x := minf(3.6, w * 0.28) * 0.5 + 0.35 + rug_w
+		for sx2: float in [-1.0, 1.0]:
+			var pm := PlaneMesh.new()
+			var rows := maxi(1, int((d - 6.0) / 1.5))
+			pm.size = Vector2(rug_w * 2.0, float(rows) * 1.4)
+			var rug := MeshInstance3D.new()
+			rug.name = "%s_Saf_%s" % [nm, "W" if sx2 < 0.0 else "E"]
+			rug.mesh = pm
+			rug.material_override = _uv_mat("cloth.rug.saf", Vector2(2.0, float(rows)), cfg["saf_tint"] as Color)
+			rug.position = origin + Vector3(sx2 * rug_x, 0.036, 1.0)
+			rug.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if back_wall == "south":
+				rug.rotation.y = PI
+			parent.add_child(rug)
+			stats["meshes"] += 1
+
 	# 2. Carved stone approach steps descending deep into terrain with solid cheek walls (zero gap)
 	for side_v: Variant in step_sides:
 		var side := str(side_v)
@@ -154,6 +206,7 @@ static func build_hall(parent: Node3D, body: StaticBody3D, cfg: Dictionary, mats
 	var shaft_top := origin.y + h - 0.48
 	var shaft_h := maxf(2.0, shaft_top - shaft_bot)
 	var pil_idx := 0
+	var wrap_fam := str(cfg.get("pillar_wrap", "")) if _wired() else ""
 
 	var place_pillar := func(sx: float, sz: float) -> void:
 		var mat_this: Material = m_pillar
@@ -169,7 +222,11 @@ static func build_hall(parent: Node3D, body: StaticBody3D, cfg: Dictionary, mats
 		var pmi := MeshInstance3D.new()
 		pmi.name = "%s_Shaft_%d" % [nm, pil_idx]
 		pmi.mesh = cyl
-		pmi.material_override = mat_this
+		if wrap_fam != "":
+			# the painted diaper goes round the shaft three times (0.58 m a tile); a cylinder's side is the top half of its UVs
+			pmi.material_override = _uv_mat(wrap_fam, Vector2(3.0, 2.0 * cyl.height / 0.58))
+		else:
+			pmi.material_override = mat_this
 		pmi.position = origin + Vector3(sx, 0.28 + shaft_h * 0.5, sz)
 		parent.add_child(pmi)
 		var cap_pos := origin + Vector3(sx, h - 0.36, sz)
@@ -252,6 +309,11 @@ static func build_hall(parent: Node3D, body: StaticBody3D, cfg: Dictionary, mats
 			_add_box_collider(body, Vector3(wx, wall_y, origin.z), Vector3(wall_t, wall_h, span_d))
 		stats["meshes"] += 3
 		stats["box_colliders"] += 1
+		if cfg.has("painting") and _wired():
+			var face := {"north": Vector3(0, 0, 1), "south": Vector3(0, 0, -1), "east": Vector3(-1, 0, 0), "west": Vector3(1, 0, 0)}[back_wall] as Vector3
+			var on_wall := Vector3(origin.x - face.x * (hx - 0.33), origin.y + wall_h * 0.55, origin.z - face.z * (hz - 0.33))
+			_add_painting(parent, nm, on_wall, face, wall_h * 0.60, 0.75, str(cfg["painting"]), m_trim)
+			stats["meshes"] += 2
 
 	# 7. Side Wainscot Dado Walls & Entrance Corner Returns (ground architectural bays into plinth & ceiling)
 	if side_wainscot:

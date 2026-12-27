@@ -155,9 +155,37 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   `step_external_pool` (CPU-bound; the arena's own binding 2 ms). LOD settings measured: mid 7, far 12, pose share 16 m
   (10.5 m was slower). Measure the pool's step apart from your own binding before tuning.
 
-## 8. Open
-- Loads in walkers' hands: `krator/sim_crowd.gd` sets a figure's held prop once, when the figure is made; the sack and
-  basket props exist in `data/characters/pieces/props/` (`basket`, `car_corded_burlap_bale_sack`).
+## 8. What a citizen does and holds
+- **The crowd plays it, the sim names it** (2026-12-24): each frame the embodiment writes `e["doing"]` beside `world_pos` and `moving`,
+  from the town's `DOING` table through `KratorSimCrowd.doing_of` (an act by its name; WORK by the person's role, the place's key or its
+  kind), for somebody who has arrived and has no seat, and `{}` for everybody else. The clips and props are the activity's in
+  `data/characters/activities.json`. Name the work done there (FARM, MINE, LOAD), not WORK, which has one set of tools for a
+  whole people, whatever the place (the islanders': a war paddle).
+- **A new act or workplace needs its line in `DOING`**, or people stand idle at it: `tests/character/town_doings_test.gd -- <town>` names
+  what is missing. Set `will_do` to the table's values, so that no prop is read from disk while somebody is watching.
+- **HAUL, CARRY, PORTER, DELIVER, FETCH_WATER, PATROL and HERD are all walks**: nobody who stands is given one (`WALKS` in
+  `krator/sim_crowd.gd`), so there they stand idle with its props. At a stop name what is done there: LOAD, STORE, WATER, SENTRY.
+- **Give out the bodies with `keep_bodies`**, not by rank: with the nearest first in slot 0, every body changes its person when somebody
+  walks past.
+- **Loads in walkers' hands**: `carry_props` and `e["carry"]` (Esper). A load keeps its hand whatever the person does: the activity's
+  tool is in the other, and a clip that needs the loaded hand, or throws it over the head (`ARMS_UP`), is passed over: nobody drinks
+  out of the basket.
+- **A seed for each body.** It decides the clip, its timing, the hair and the colouring. Take it from the list's own length: `sd += 37`
+  inside the lambda that made Esper's and Battered Port's specs added to the lambda's copy of `sd`, so a whole town had one seed and
+  stretched in step.
+- **Turn them to what they do it at** (2026-12-25, `krator/sim/town/ktown_facing.gd`): a heading drawn from the person's seed has a seller
+  with their back to the stall. A new kind of place needs its line in `FACING` (what there is to look at, in the lot's frame, by the lot's key
+  or the place's kind), or people look to its middle; the way itself is worked out once, in `_assign` (`c["face"]`). Whom they are with comes
+  first in what is done together (talk, play, rest, meals), and at a market the buyer for the seller and the seller for the buyer. In the loop,
+  a standing body goes to `facing.stand`, and `facing.turn` is called before `step_external_pool`: do not write `e["yaw"]` for it, or it jumps
+  round, and never comes round to a player who talks to it.
+- **A spot for each** (2026-12-25, `krator/sim/town/ktown_places.gd`): `spots[seed % 6]` had up to 769 of Erewhon's people on six points of its square.
+  Claim one in `_assign`, and send nobody to a place without room. Lay the spots by hand round what is drawn there: those of the work first, then
+  rounds of three to five, who face one another by themselves. Check each in the scene (`tests/erewhon_test.gd`): a ray finds the floor, a body
+  touches nothing, the player gets there on foot. A piece's foot is not its deck (the harbour quay's lies 0.28 m under it, the small quay's 1.15 m
+  over): measure the drawn mesh.
+- **Needs that fall in step** send the whole town to one place in one hour and leave it empty the next: start each person's at a number of their own,
+  and let nobody miss company in their sleep.
 
 ## 9. Loj Twenny (2026-12-13)
 - **Meters too slow for C9**: C9 counts a meal as `needs.eat` rising more than 0.2 in a minute, so the meter must climb
@@ -214,3 +242,23 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   beside it, as a box against the solid bodies and the water, then lay the road (and its bridge) where the way is. Keep the clearing for a new road
   out of the mask that scattered trees are drawn against by lot, or every tree on the map moves. When a lane shifts, look at the
   waiting too: parked carts 10 cm short of the clearance the rules ask for stopped every wagon that passed.
+
+## 10. What people stand on (Battered Port, Erewhon; 2026-12-25)
+- **`height_at` is the bare ground**, and decks, plinths and streets lie over it; past a shore it is the bed. Seated by it, 3771 of
+  the 6784 standing places of a day in Battered Port and 720 of 1869 in Erewhon were off by more than a hand's width, up to the
+  chest and the waist. Take the height from `krator/sim/town/ktown_footing.gd` and set `exact_y`: within 48 m the crowd puts its own
+  height under anybody without it. The check is `tests/character/town_footing_test.gd -- <town>`.
+- **First ask whether the height is wrong or the place.** Erewhon's waterside places had their spots and their doors 2 m past the
+  front of their lots, in the lake, where no height is right. `footing.stands(q)` tells. The nearest good place to a point in the
+  water may be a moored boat: put a landing's people in a row on its deck.
+- **Look at the town as it opens, too.** `--shot-batch` holds the clock there, and in Erewhon everybody then stands at a door. The
+  first check looked only at people who had arrived somewhere: it passed, and the pictures still showed people in the lake.
+- **A place that cannot be used must not use up the search.** With bad spots counted as tries, the 443 people at a market ran past
+  its end and took its first spot together: count the pairs on one spot before and after (C11).
+- **Headless, a MultiMesh keeps no instances.** Read the kit pieces from `town.city.protos["<kit>:<key>#<v>"].surfaces[i].arrays`,
+  one for each lot of `_plan_lots()`. The mesh of a MeshInstance3D can be read back.
+- **A face over the head is not always a wall's.** Eaves and awnings are one sheet, and some pieces have no back. Whether a point is
+  in the stone is the winding number of the piece's triangles (the test), or the count of faces along a few level lines
+  (`Solid.holds`).
+- **A lake lies under every deck, a basin's water does not**: the kit's quays and villas carry basins of their own, metres over the
+  sea.

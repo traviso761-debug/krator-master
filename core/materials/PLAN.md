@@ -2337,6 +2337,30 @@ And **stone.carved.spiral.circuit**, pale glazed relief of spirals and circuit t
 and interior walls too. The source already tiled: process it with `--seam-axes none`. On a megalith, gold, the glyph
 stone and this relief are never side by side.
 
+#### Delivered 2026-12-23 and processed: the last owed prompts (Meshy gpt-image-2, 192 credits)
+
+| id | what | m a tile | drawn in Godot by | also fits |
+|---|---|---|---|---|
+| card.blossom.white | nine white blossom sprays | card | `lplant` haze blossom, braided cloud | any orchard; tints pink |
+| card.sprig.boxleaf | nine small-leaved sprigs, with normal and translucency maps | card | `lplant` bush and grafted twigs | box, privet, myrtle |
+| card.tree.lacquer | the lacquer sumac, whole | card | nothing: no scene places the tree | crops page |
+| cloth.hide.cultured | stretched cream-tan hide | set's meta | Dalab `dHide` | awnings, drum skins, tents |
+| cloth.rug.saf | rows of prayer niches | set's meta | Qiblai's Hall of Decree | any hall's rows of seats |
+| decal.raddle.marks | red chalk tallies | decal | nothing: the Reiver kit has no mark pieces | sheep marks, tally walls |
+| glass.stained.prismatic | star lattice stained glass | panel | every kit's `stained` glass | temple and guild windows |
+| metal.stalker.plate | scavenged armour plate | set's meta | Tin-Skulls `plate` | scrap hulls, raider doors |
+| rock.diatomite | sawn pale blocks | 1.5 | Highlands frontier `hfDiatomite` | any white soft-stone wall |
+| roof.thatch.beargrass | coarse grass thatch | 1.5 | Dust-Devils `grass` | wickiups, field shelters |
+| wall.drystone.gorge | dark unmortared courses | 2.0 | Red-Chalk Reivers `rvBasalt` | field walls, sheepfolds |
+| wall.sod.blocks | cut turf blocks | 1.4 | lake pirates `hfTurfWall` | soddies, turf banks |
+| wall.stone.dry | fieldstone stacked dry | 1.8 | lake pirates `hfBasalt` | field walls, terraces |
+| wood.cactus.rib | cardon ribs | 0.6 | packed for the Iziz Vernacular; its Godot export has no such piece yet | desert ceilings, screens |
+| wood.lacquer.black | neutral black lacquer | set's meta | Lizardmen `lacq`, the Rift war carts | every lacquer that is not red |
+| patterns/xanadu: coffer-ceiling, column-diaper, damsel-mural, temple-tile-prismatic, wave-mosaic | the temple halls | panels and sheets | Qiblai, Gihon's Mint, Strongbow's lobby, Erewhon's throne hall and baths | other Orders' halls |
+
+The Godot kits read these from Godot-only packs, `godot/data/kit_tex/<kit>/` (`tools/textures/pack.py godot/data/kit_tex/<kit>`),
+so no HTML page changed.
+
 ## Next steps
 
 0. **Scan libraries:** catalogued (see "Available, not committed"). Nothing is reduced or committed until the demo texture

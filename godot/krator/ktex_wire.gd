@@ -96,6 +96,70 @@ static func put_library(mats: Dictionary, key: String, repo_root: String, set_id
 	put(mats, key, repo_root, rel, set_id, tint, false, opts)
 
 
+static var _means := {}
+
+
+## A flat StandardMaterial3D given a library set's surface, its own colour kept: the set's albedo is divided by its mean, so what
+## it adds is grain, not a hue; laid triplanar in the mesh's own metres (a piece that moves carries its grain with it).
+## Colour, metal and every other setting stay the caller's; the set's roughness map swings about the caller's roughness.
+## Returns m, untouched when the set is missing (reported) or KRATOR_TEXWIRE=0
+static func dress(m: StandardMaterial3D, set_id: String, tile := 1.0) -> StandardMaterial3D:
+	if not enabled():
+		return m
+	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/library/" + set_id).simplify_path()
+	if not _means.has(set_id):
+		var img: Image = null
+		var rgh: Image = null
+		if FileAccess.file_exists(dir + "/albedo.jpg") and FileAccess.file_exists(dir + "/roughness.png"):
+			img = _image(dir + "/albedo.jpg")
+			rgh = _image(dir + "/roughness.png")
+		_means[set_id] = [_mean(img, true), _mean(rgh, false)] if img != null and rgh != null else []
+	var mean: Array = _means[set_id]
+	if mean.is_empty():
+		push_warning("KTexWire: no library set '%s'" % set_id)
+		return m
+	var mc: Color = mean[0]
+	var lin := m.albedo_color.srgb_to_linear()
+	var k := Color(minf(lin.r / maxf(mc.r, 0.01), 4.0), minf(lin.g / maxf(mc.g, 0.01), 4.0), minf(lin.b / maxf(mc.b, 0.01), 4.0)).linear_to_srgb()
+	k.a = m.albedo_color.a
+	m.albedo_color = k
+	m.albedo_texture = KratorKmat._tex(dir + "/albedo.jpg", _tex_cache)
+	m.normal_enabled = true
+	m.normal_texture = KratorKmat._tex(dir + ("/normal.jpg" if FileAccess.file_exists(dir + "/normal.jpg") else "/normal.png"), _tex_cache, "normal")
+	m.normal_scale = 0.8
+	m.roughness_texture = KratorKmat._tex(dir + "/roughness.png", _tex_cache, "data")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	m.roughness = clampf(m.roughness / maxf((mean[1] as Color).r, 0.05), 0.0, 1.0)
+	m.uv1_triplanar = true
+	m.uv1_scale = Vector3.ONE / maxf(tile, 0.05)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
+# the file behind a path, an LFS pointer followed to its object (which has no extension: read by its content)
+static func _image(p: String) -> Image:
+	var b := FileAccess.get_file_as_bytes(KratorCook.resolve_lfs_path(p))
+	var im := Image.new()
+	var err := im.load_png_from_buffer(b) if b.size() > 4 and b[0] == 0x89 else im.load_jpg_from_buffer(b)
+	return im if err == OK else null
+
+
+static func _mean(src: Image, srgb: bool) -> Color:
+	var im := src.duplicate() as Image
+	im.convert(Image.FORMAT_RGB8)
+	im.generate_mipmaps()
+	im.resize(32, 32, Image.INTERPOLATE_TRILINEAR)
+	var s := Vector3.ZERO
+	for y in 32:
+		for x in 32:
+			var c := im.get_pixel(x, y)
+			if srgb:
+				c = c.srgb_to_linear()
+			s += Vector3(c.r, c.g, c.b)
+	s /= 1024.0
+	return Color(s.x, s.y, s.z)
+
+
 ## world() into mats[key] only when it builds (the old material stays as the fallback otherwise).
 ## KRATOR_TEXWIRE=0 skips the wiring (A/B "before" screenshots and audits)
 static func put(mats: Dictionary, key: String, repo_root: String, rel: String, fam: String, tint: Vector3, greyscale: bool, opts := {}) -> void:

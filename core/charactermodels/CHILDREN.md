@@ -95,7 +95,9 @@ Approach B, done as the plan below says, with these choices:
   Roll a child; the crowd batch has a Children box.
 - **Godot crowd**: a spawn spec with `age` (years) is a child (`sim_crowd.gd` `build_child_record`). The crowd entry
   carries the age. Until 2026-12-24 such a child was drawn, at every distance, as a grown body made larger: "In the
-  crowd", below.
+  crowd", below. Where a checkout lacks the pieces, or their child shapes, a grown figure of the spec's tier stands in
+  (`_child_here`). Towns with children: Skyroost, Erewhon (`er_sim_layer.gd`, six boys' bodies and six girls'), Kautoa and
+  Valapo (`is_sim_layer.gd`, twenty and twenty).
 - **Sim**: `SIM.actor({..., age})`, exported when given; the sim's decisions do not read it.
 - **Loj Twenny** (`claude/ecstatic-kalam-5cf909`, not on this branch): its citizens already carry `age: "child"`; the
   patch in the coordinator's notes (`loj-twenny-children.patch`) gives the pool six child slots (a boy and a girl at
@@ -122,7 +124,7 @@ against 0.98 and 1.38.
   through a ponytail's middle mesh, 4 % on a grown woman. The far pose skeletons (`far_share_dist`) are shared by body and
   year. The box a figure is spoken to by is the child's height (`KCharFigure.stature`).
 - **Clothes** are baked the same way, so a child's piece needs its `.gshapes.bin` beside its `.glb`. A child whose top or
-  bottom is not in the checkout is not drawn, with a warning.
+  bottom is not in the checkout is not drawn: a grown figure stands in for it (`_child_here`).
 - **A seated child's skirt or kilt lies on its lap at every distance**, as a grown figure's does
   (`godot/tests/character/CAPES.md`, "The lap"). Past the near radius the crowd left cloth chains at their rest, so a skirt
   hung down behind the sitter and the thighs came out bare. (The first cure, for children alone, covered them but stood a

@@ -35,6 +35,7 @@ const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
 const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
 const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
+const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const IsSimWards := preload("res://isles/is_sim_wards.gd")
 const IsHooks := preload("res://isles/is_hooks.gd")
@@ -181,7 +182,10 @@ const STORE_PIECES := {
 ## who the town's figures are (core/charactermodels peoples: the Islanders' tiers), by role
 const LOOKS := [["islanders", "kau_fisher_diver"], ["islanders", "kau_salt_weaver"], ["islanders", "kau_shell_factor"], ["islanders", "west_rumah_planter"],
 	["islanders", "kau_valapo_smith"], ["islanders", "kau_tebutebu_guard"], ["islanders", "kau_marapu_noble"], ["islanders", "west_master_carver"]]
-const POOL_TOWN := 62
+const POOL_TOWN := 50             # the grown bodies, and
+const POOL_KIDS := 20             # as many boys' and as many girls': these towns are full of children, out at play by day
+const DRAWN := 62                 # no more of them all at once
+const KID_AGES := [8.0, 5.0, 11.0, 6.5, 9.5, 4.0]      # years: how big each child's body is
 const FAR_MESH_M := 22.0
 const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
 const HAND_ACTS := ["FETCH", "DELIVER", "STOW", "BUY", "DOLE"]
@@ -234,6 +238,7 @@ var _last_hour_bucket := -1
 var _last_day_bucket := -1
 var _acc_embody := 0.0
 var _slot_to_cit := {}
+var _pool_groups := {}                # slot -> "grown", or a child's "child/<body>" (_body_for)
 var _mps := 0.5
 var time_moves := true
 
@@ -1348,6 +1353,7 @@ func _assign(c: Dictionary, dest: String, act: String, dur: float) -> void:
 	c["place"] = dest
 	_stand_release(c)
 	c["spot"] = target
+	c["face"] = facing.at(p, target, int(c["seed"]), act)
 	c["pos"] = target
 	if c.has("slot") or c.has("seat") or c.has("hand"):
 		var key := Vector2i(int(floor(target.x / 0.7)), int(floor(target.y / 0.7)))
@@ -2922,7 +2928,8 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 		return {"pos": Vector2(st.x, st.z), "yaw": float(seats.call("facing", str(rs["id"]))), "moving": false, "outdoor": true,
 			"seat": str(rs["id"]), "purpose": str(rs["purpose"]), "rise_t": (t - float(rs["from"])) / maxf(_mps, 1e-4)}
 	if t < float(c["t0"]):
-		return {"pos": c["path"][0] if (c["path"] as Array).size() > 0 else c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": true}
+		return {"pos": c["path"][0] if (c["path"] as Array).size() > 0 else c["spot"], "yaw": KTownFacing.leg(c["path"], 0, float(c.get("face", 0.0))),
+			"moving": false, "outdoor": true}
 	if t < float(c["t1"]) and (c["path"] as Array).size() >= 2:
 		var path: Array = c["path"]
 		var s: float = (t - float(c["t0"])) * WALK_M_MIN
@@ -2941,7 +2948,7 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 			"purpose": str(c.get("seat_for", "relax")), "sat_t": (t - float(c["t1"])) / maxf(_mps, 1e-4)}
 	var p: Dictionary = places.get(str(c["place"]), {})
 	var indoor: bool = not bool(p.get("outdoor", false)) or str(c["act"]) in ["SLEEP", "REST", "EAT"]
-	return {"pos": c["spot"], "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false, "outdoor": not indoor}
+	return {"pos": c["spot"], "yaw": float(c.get("face", 0.0)), "moving": false, "outdoor": not indoor}
 
 
 func seat_present() -> int:
@@ -3082,20 +3089,70 @@ func hero_index(_hero: String) -> int:
 
 
 # ================================================================================================================ embodiment
+## what the crowd has the isles' people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## place's key or its kind. An act that is not here is stood through; the seated have their seat's clip
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"}, "DOLE": {"act": "BUY"}, "FEAST": {"act": "FESTIVAL"},
+	"PLAY": {"act": "SOCIALIZE"},      # (at PLAY they would jump on the spot)
+	"FETCH": {"act": "LOAD"}, "DELIVER": {"act": "STORE"}, "STOW": {"act": "STORE"}, "market": {"act": "SELL"}, "pens": {"act": "FEED", "furniture": "trough"},
+	"field:taro": {"act": "FARM", "trade": "farmhands and ploughmen"}, "field:rice": {"act": "FARM"},
+	"field:banana": {"act": "FARM", "trade": "orchardmen"}, "field:coconut": {"act": "FARM", "trade": "orchardmen"},
+	"field:cloves": {"act": "FARM", "trade": "orchardmen"}, "field:cacao": {"act": "FARM", "trade": "orchardmen"},
+}
+## what there is to look at where they stand (krator/sim/town/ktown_facing.gd): the pens' sty, hen house and duck pond, and at the markets
+## the sacks laid there; a field's rows run away from its front
+const FACING := {"ie-pens": [[-4.0, -1.4], [3.4, -2.4], [4.0, 3.2]], "field": 0.0}
+var facing := KTownFacing.new(FACING)
+
+
+const KID_SEED := 12448      # (one child in twenty is drawn without hair: none of these)
+
+
+## which of the bodies may be a citizen's: a key of _pool_groups
+func _body_for(c: Dictionary) -> String:
+	return "child/%s" % c["body"] if str(c["age"]) == "child" else "grown"
+
+
+## who is drawn, and on which body: the nearest DRAWN of those for whom one of their kind is free
+func _hand_out(cands: Array, count: int) -> Dictionary:
+	var slots := {}
+	for i in range(count):
+		(slots.get_or_add(_pool_groups[i], []) as Array).append(i)
+	var near := {}
+	var n := 0
+	for cand: Array in cands:
+		var g := _body_for(_cit(str(cand[1])))
+		var them: Array = near.get_or_add(g, [])
+		if n < DRAWN and them.size() < (slots.get(g, []) as Array).size():
+			them.append(cand)
+			n += 1
+	var out := {}
+	for g: String in near.keys():
+		out.merge(KratorSimCrowdScript.keep_bodies(_slot_to_cit, near[g], slots.get(g, [])))
+	return out
+
+
 func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
 	var sd := 9000
 	for i in range(POOL_TOWN):
+		_pool_groups[i] = "grown"
 		sd += 37
 		var lk: Array = LOOKS[i % LOOKS.size()]
 		specs.append({"id": "IsleTown_%02d" % i, "people": lk[0], "tier": lk[1], "body": "mpfb_male" if i % 2 == 0 else "mpfb_female", "seed": sd,
 			"group": "town", "schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 0, 0), 5.0)]}})
+	for i in range(POOL_KIDS * 2):
+		var body: String = "mpfb_male" if i % 2 == 0 else "mpfb_female"
+		_pool_groups[specs.size()] = "child/%s" % body
+		specs.append({"id": "IsleChild_%02d" % i, "people": "islanders", "tier": LOOKS[i % LOOKS.size()][1], "body": body, "seed": KID_SEED + 37 * i,
+			"age": KID_AGES[(i >> 1) % KID_AGES.size()], "group": "town", "schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 0, 0), 5.0)]}})
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("will_do", DOING.values())
 
 
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
@@ -3121,9 +3178,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(mini(npcs.size(), cands.size())):
-			_slot_to_cit[i] = str((cands[i] as Array)[1])
+		_slot_to_cit = _hand_out(cands, npcs.size())
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, cands.size() - _slot_to_cit.size())
 	for i: int in _slot_to_cit.keys():
@@ -3135,6 +3190,9 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			continue
 		var cp2 := citizen_pos(c2)
 		e["idle_clip"] = "idle"
+		var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) and not cp2.has("seat")
+		var place: Dictionary = places.get(str(c2["place"]), {}) if there else {}
+		e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if there else {}
 		if cp2.has("seat") and seats != null:
 			var sid2 := str(cp2["seat"])
 			var st_t: float = float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"])
@@ -3148,8 +3206,12 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var pos2: Vector2 = cp2["pos"]
 		e["exact_y"] = false
 		e["world_pos"] = Vector3(pos2.x, ground.call("height_at", pos2.x, pos2.y), pos2.y)
-		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
+		if bool(e["moving"]):
+			e["yaw"] = float(cp2["yaw"])
+		else:
+			facing.stand(i, float(cp2["yaw"]), place, pos2, str(c2["act"]))
+	facing.turn(npcs, _slot_to_cit, dt)
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
 
 

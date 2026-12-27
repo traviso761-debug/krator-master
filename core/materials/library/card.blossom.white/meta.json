@@ -1,0 +1,41 @@
+{
+ "maps": {
+  "map": "albedo.png"
+ },
+ "processing": {
+  "options": {
+   "anchor": "none",
+   "key": "#ff00ff",
+   "pad": 0.03,
+   "size": 1024,
+   "spill": "unmix"
+  },
+  "script": "tools/textures/cards.py",
+  "source_size": [
+   1024,
+   1024
+  ],
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "card",
+  "id": "card.blossom.white",
+  "kind": "card",
+  "metal": 0,
+  "roughness": 0.85,
+  "scale": [
+   0.9,
+   0.9
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "card.blossom.white.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-cfb3-7739-b366-ff3287babfb4), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Blossom card sheet on a fully transparent background, PNG with alpha, square,\n2048x2048, nine cells in a 3 x 3 grid, one spreading sprig of blossom centred\nin each cell with a little margin. Viewed straight from above, flat even\nshadowless lighting, as if scanned. Each sprig: a thin dark twig rising from\nthe bottom centre of its cell and forking two or three times, crowded along\nits length with five-petalled blossoms 2 to 3 cm across, open flowers and a\nfew buds, so dense the twig shows only in gaps, a few tiny pale green leaves\nat the bases. Petals a clean neutral white (#f4f4f2), the faintest violet\nblush at a few petal bases (#ece4f4), stamens pale yellow; twigs a dark\nplum-grey (#4a3a3e). Clean hard alpha edges with no halo, no grey or coloured\nfringe, no stepped or blocky edge. No shadow, no text, no border. Only the\nsprigs are opaque; everything else is transparent.",
+  "prompt_sent": "Blossom card sheet, square, nine cells in an even 3 x 3 grid, one different spreading sprig centred in each cell with a clear margin, on solid flat bright magenta (#ff00ff), crisp edges, no halo, no shadows, no text; no magenta or pink in the subject. Seen from above, flat shadowless scan light. Each: a thin dark grey twig (#4a4242) rising from the bottom centre of its cell, forking two or three times, crowded with five-petalled blossoms, open flowers and a few buds, so dense the twig shows only in gaps, a few tiny pale green leaves. Petals clean neutral white (#f4f4f2), stamens pale yellow.",
+  "sha1": "00e75b0e5081b7d80995705b58881169937140ad"
+ }
+}

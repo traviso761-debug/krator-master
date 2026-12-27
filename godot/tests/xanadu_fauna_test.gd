@@ -346,7 +346,41 @@ func _run() -> void:
 	var vf_by: Dictionary = vf_res.get("by_species", {})
 	_chk(int(vf_res.get("total", 0)) >= 18 and vf_by.has("lotus_carp") and vf_by.has("giant_honeybee") and vf_by.has("yak") and vf_by.has("alpaca") and vf_by.has("moon_bear") and vf_by.has("pool_deer") and vf_by.has("mist_crane"),
 		"Oidong populate_hamlet_fauna populates ponds, apiaries, pens, orchards & ghats (%s)" % str(vf_by))
+	# The yards' yaks are the caravans' skinned animal, 1.2 to 1.7 m tall with its feet on the ground, no tack shown
+	if not KratorGalleryNav.is_lfs_pointer(KratorCaravanSpawner.FAUNA_PACK_CORE):
+		var rigged := 0
+		var odd: Array = []
+		for a_n: Node in (vf_res["node"] as Node).get_children():
+			if str((a_n.get_meta("krator", {}) as Dictionary).get("kind", "")) != "yak":
+				continue
+			rigged += 1 if not a_n.find_children("*", "Skeleton3D", true, false).is_empty() else 0
+			for m_n: Node in a_n.find_children("*", "MeshInstance3D", true, false):
+				var mi := m_n as MeshInstance3D
+				if String(mi.name).begins_with("Slot_"):
+					if mi.visible:
+						odd.append("%s shown" % mi.name)
+				elif absf(mi.get_aabb().position.y) > 0.05 or mi.get_aabb().size.y < 1.2 or mi.get_aabb().size.y > 1.7:
+					odd.append("%s %s" % [mi.name, mi.get_aabb()])
+		_chk(rigged == int(vf_by.get("yak", 0)) and rigged > 0 and odd.is_empty(), "the yards' %d yaks are the skinned animal, untacked and on their feet (%s)" % [rigged, ", ".join(odd.slice(0, 3))])
 	mock_people.free()
+
+	# A dairy's yaks stand outside its walls, whichever way it faces, and move round it when a neighbour stands behind
+	var flat := func(_x: float, _z: float) -> float: return 2090.0
+	var bad: Array = []
+	for t: int in range(8):
+		var a := float(t) * 0.8
+		var D := {"key": "xa_dairy", "x": 40.0, "y": 2090.0, "z": -30.0, "ry": a, "w": 10.0, "d": 7.0}
+		var behind := {"key": "xa_poor_a", "x": 40.0 - sin(a) * 9.0, "y": 2090.0, "z": -30.0 - cos(a) * 9.0, "ry": a, "w": 10.0, "d": 7.0}
+		for near: Array in [[D], [D, behind]]:
+			var yard: Array = OvVillage.dairy_yard(D, near, [], flat)
+			if yard.size() != 2:
+				bad.append("%d yaks" % yard.size())
+			for q: Vector3 in yard:
+				for h: Dictionary in near:
+					var dv := Vector2(q.x - float(h["x"]), q.z - float(h["z"]))
+					if absf(dv.dot(Vector2(cos(a), -sin(a)))) < 5.0 and absf(dv.dot(Vector2(sin(a), cos(a)))) < 4.1:
+						bad.append("in %s at ry %.1f" % [h["key"], a])
+	_chk(bad.is_empty(), "a dairy's two yaks stand outside it and its neighbour (%s)" % ", ".join(bad.slice(0, 4)))
 
 	var mock_cam := Camera3D.new()
 	root.add_child(mock_cam)

@@ -303,6 +303,9 @@ static func mesh_bytes(arrays: Array) -> int:
 	return n
 
 
+const KWorkers := preload("res://krator/kworkers.gd")
+
+
 static func upload_throttle(bytes: int) -> void:
 	if bytes <= 0 or OS.get_thread_caller_id() == OS.get_main_thread_id() or DisplayServer.get_name() == "headless":
 		return
@@ -317,7 +320,7 @@ static func upload_throttle(bytes: int) -> void:
 	if not over:
 		return
 	var t0 := Time.get_ticks_msec()
-	while Engine.get_process_frames() == f and Time.get_ticks_msec() - t0 < UPLOAD_WAIT_MS:
+	while Engine.get_process_frames() == f and Time.get_ticks_msec() - t0 < UPLOAD_WAIT_MS and not KWorkers.hurried():
 		OS.delay_msec(1)
 
 

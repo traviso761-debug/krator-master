@@ -514,6 +514,8 @@ func _plan_town_lots() -> Array:
 		var y := _foot_y(x, z, ry, dm.x, dm.z)
 		if key in ["xa_harbour_quay", "xa_quay", "xa_ghat"]:
 			y = maxf(height_at(x, z + 4.0) - 0.1, LAKE_LVL + 2.2)
+		if key == "xa_quay":
+			y = LAKE_LVL          # its origin is its waterline (xanadu/xa_shore.gd)
 		if not force and y < LAKE_LVL + 0.5:
 			return false
 		lots.append({
@@ -673,7 +675,7 @@ func _build_azure_dream_monastery() -> void:
 		"back_wall": "south", "step_sides": ["north"], "side_wainscot": true, "roof_tiers": 2,
 		"floor_mat": "marble_floor", "plinth_mat": "ashlar_plinth", "pillar_mat": "marble_wall",
 		"wall_mat": "ganch_plaster", "mural_mat": "dream_mural", "beam_mat": "timber_beam",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"soffit_mat": "star_ceiling", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
 		"dado_mat": "teal_tile", "carpet_mat": "azure_cloth",
 	}, mats)
 	stats["box_colliders"] += int(res["box_colliders"])
@@ -708,6 +710,7 @@ func _build_azure_dream_monastery() -> void:
 	if FileAccess.file_exists(cot_path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(cot_path, st) == OK:
 			var proto := doc.generate_scene(st)
 			if proto != null:
@@ -756,6 +759,7 @@ func _build_azure_dream_monastery() -> void:
 	if FileAccess.file_exists(pw_path):
 		var d2 := GLTFDocument.new()
 		var s2 := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(s2)
 		if d2.append_from_file(pw_path, s2) == OK:
 			var pw := d2.generate_scene(s2) as Node3D
 			if pw != null:

@@ -2,6 +2,7 @@ extends RefCounted
 ## Full Canonical Kirstabal (`sl758m2396`) mounted in the 1:20 drawn Xanadu Sphere open world (`res://xanadu_open.tscn --drawn`).
 ## Mirrors `xa_gihon_mount.gd`.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaKirstabalTown := preload("res://xanadu/xa_kirstabal_town.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 
@@ -388,7 +389,7 @@ func update(cam_global: Vector3) -> void:
 	var d := distance_to(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			KWorkers.join(_task)
 			_task = -1
 			_job = {}
 		node.queue_free()
@@ -397,27 +398,27 @@ func update(cam_global: Vector3) -> void:
 		stats["dropped"] += 1
 		return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not auto or node != null or _failed:
 		return
 	if _city == null and not _warm_failed and d < maxf(mount_r * WARM_K, warm_r):
 		_job = {"warm": true, "t0": Time.get_ticks_msec()}
-		_task = WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "kirstabal kit pack")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_warm_worker.bind(_job), false, "kirstabal kit pack"), "kirstabal kit pack")
 		return
 	if d < mount_r:
 		_job = _new_build_job()
-		_task = WorkerThreadPool.add_task(_build_worker.bind(_job), false, "kirstabal town")
+		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "kirstabal town"), "kirstabal town")
 
 
 func mount_now() -> void:
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:

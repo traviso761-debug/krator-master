@@ -5,6 +5,7 @@
     python3 tools/vehicles_pack.py --manifest [--out godot/data/vehicles]       # write vehicles-manifest.json
     python3 tools/vehicles_pack.py --smoke [collection ...]                     # headless Node smoke test across collections
     python3 tools/vehicles_pack.py --export-glb [collection ...] [--out DIR]    # export <collection>.glb + .glb.json + gen_tex/*.png
+    python3 tools/vehicles_pack.py --add key,key                                # new catalog-props pieces in a shard of their own; the others stay
 
 Collections ported (zero source-kit files modified; read in place):
   1. ringsea         — 51 Ring Sea, Dalab Lake, Eternian Canal & Xanadu Lake watercraft (true y=0 waterline + draft + deckY)
@@ -2858,6 +2859,17 @@ function loadCollection(colId, genTexDir) {
   throw new Error('Unknown collection: ' + colId);
 }
 
+// A canvas is saved to gen_tex/ top row first, and a GLB counts V down from the top; three counts it up from the bottom of a canvas
+// texture (flipY). So a part that wears a drawn picture has its V turned over, once, on its way out. `genTexV` in the material's extras
+// records it (tools/fix_gen_tex_v.py turns over packs written before 2026-12-22).
+function turnPictureV(pt) {
+  const ud = pt.mat.userData, uv = pt.geo.attributes.uv;
+  if (!ud || !ud.genTex || !uv || ud.genTexV === 'down') return;
+  for (let i = 1; i < uv.array.length; i += 2) uv.array[i] = 1 - uv.array[i];
+  if (ud.uvOffset) ud.uvOffset = [ud.uvOffset[0], r3(1 - (ud.uvScale ? ud.uvScale[1] : 1) - ud.uvOffset[1])];
+  ud.genTexV = 'down';
+}
+
 async function run() {
   const sbOut = createSandbox();
   const THREE_OUT = sbOut.THREE;
@@ -2934,6 +2946,7 @@ async function run() {
           const surfSummaries = [];
 
           built.parts.forEach((pt, si) => {
+            turnPictureV(pt);
             const mud = pt.mat.userData || {};
             const triCnt = pt.geo.index ? (pt.geo.index.count / 3) : (pt.geo.attributes.position.count / 3);
             const mesh = new THREE_OUT.Mesh(pt.geo, pt.mat);
@@ -3269,6 +3282,66 @@ def write_manifest(out_dir=DEFAULT_OUT, summary=None):
     return doc, len(txt.encode('utf-8')), manifest_path
 
 
+def add_catalog_props(keys, out_dir=DEFAULT_OUT):
+    """Append pieces the catalog-props pack lacks as one more shard; no shard already there is rewritten. A piece in the pack
+    is refused (its shard would keep the old one). The next full --export-glb catalog-props files them in the usual shards."""
+    cid = 'catalog-props'
+    meta_p = os.path.join(out_dir, cid + '.glb.json')
+    man_p = os.path.join(out_dir, 'vehicles-manifest.json')
+    with open(meta_p, encoding='utf-8') as fh:
+        meta = json.load(fh)
+    with open(man_p, encoding='utf-8') as fh:
+        man = json.load(fh)
+    have = {p['key'] for p in meta['prototypes'].values()}
+    dup = [k for k in keys if k in have]
+    if dup:
+        raise SystemExit('already in the pack: ' + ', '.join(dup))
+    n = 1
+    while os.path.exists(os.path.join(out_dir, '%s-%d.glb' % (cid, n))) or '%s-%d.glb' % (cid, n) in meta['shards']:
+        n += 1
+    shard = '%s-%d.glb' % (cid, n)
+    with tempfile.TemporaryDirectory() as td:
+        got = _run_node_pipeline([cid], mode='export', out_dir=td, variants=1, only_keys=keys)['collections'][cid]
+        lost = [k for k in keys if k not in got['order']]
+        if lost or got.get('errors'):
+            raise SystemExit('not exported: %s %s' % (', '.join(lost), got.get('errors') or ''))
+        import glb_readback
+        if glb_readback.check([os.path.join(td, cid + '.glb')]):
+            raise SystemExit('the new shard fails its read-back; nothing written')
+        with open(os.path.join(td, cid + '.glb.json'), encoding='utf-8') as fh:
+            new = json.load(fh)
+        gen = os.path.join(td, 'gen_tex')
+        for f in sorted(os.listdir(gen)) if os.path.isdir(gen) else []:
+            os.makedirs(os.path.join(out_dir, 'gen_tex'), exist_ok=True)
+            shutil.copyfile(os.path.join(gen, f), os.path.join(out_dir, 'gen_tex', f))
+        shutil.copyfile(os.path.join(td, cid + '.glb'), os.path.join(out_dir, shard))
+    for pk, p in new['prototypes'].items():
+        p['glb'] = shard
+        meta['prototypes'][pk] = p
+    meta['shards'].append(shard)
+    for q in ('bytes', 'protoCount', 'totalTris', 'repairedPieces', 'repairedStrutsTotal'):
+        meta[q] += new[q]
+    col = man['collections'][cid]
+    fresh = [k for k in got['order'] if k not in col['pieces']]
+    if fresh:                          # pieces --manifest has not listed yet
+        col['order'] += fresh
+        for k in fresh:
+            col['pieces'][k] = got['pieces'][k]
+        tris = sum(p['tris'] for p in new['prototypes'].values() if p['key'] in fresh)
+        for d, q in ((col, 'pieceCount'), (col, 'protoCount'), (man, 'totalPieces'), (man, 'totalPrototypes')):
+            d[q] += len(fresh)
+        col['totalTris'] += tris
+        man['totalTris'] += tris
+        col['cultures'] = sorted(set(col['cultures']) | set(got['cultures']))
+    for path, doc in ((meta_p, meta),) + (((man_p, man),) if fresh else ()):
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8', newline=NL) as fh:
+            fh.write(json.dumps(doc, indent=2, ensure_ascii=False) + NL)
+        os.replace(tmp, path)
+    print('added %d pieces in %s (%d new to the manifest)' % (len(keys), shard, len(fresh)))
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description='Krator Vessels, Mechs & Vehicles sealer, manifest builder & Godot GLB exporter')
     ap.add_argument('--list', action='store_true', help='Print registered vehicle/vessel/mech collections')
@@ -3278,9 +3351,14 @@ def main(argv=None):
     ap.add_argument('--variants', type=int, default=4, help='Max variants per piece during --export-glb (default 4)')
     ap.add_argument('--out', metavar='DIR', default=DEFAULT_OUT, help='Output directory (default godot/data/vehicles)')
     ap.add_argument('--only', default='', help='With --export-glb catalog-props or fauna: a comma list of piece keys to export (a build''s own subset pack; default every piece)')
+    ap.add_argument('--add', default='', help='A comma list of catalog piece keys the catalog-props pack lacks: append them as one more shard')
     args = ap.parse_args(argv)
 
     out_dir = os.path.abspath(args.out)
+    if args.add:
+        if HERE not in sys.path:
+            sys.path.insert(0, HERE)
+        return add_catalog_props([k.strip() for k in args.add.split(',') if k.strip()], out_dir)
 
     if args.list:
         mpath = os.path.join(out_dir, 'vehicles-manifest.json')

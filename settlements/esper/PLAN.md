@@ -53,11 +53,12 @@ of the ledger (section 6).
 | Layer | Where | What |
 |---|---|---|
 | **Ground** | `settlements/esper/tools/bake_ground.py` → `godot/data/esper/ground.bin`, `ground.json` | the site heightfield (4 m cells, ±1,200 m): the model's 2 km heights (bicubic) + the Bruk cedra's valley and channel carved along its `rivers.json` line + the town terrace + the leat on its contour + the field terraces + seeded detail; the river, leat and road polylines; the far land is the region's own `godot/data/catch-bowl/height.png` |
+| **The water's beds** (2026-12-22) | `settlements/esper/tools/bake_water.py` -> `godot/data/esper/channels.json`, `channels.bin` | the river's and the leat's levels, fitted to the ground as it is drawn, and their beds as finer cells (4, 2 and 1 m) that `es_ground.gd` draws, collides with and answers `height_at` from in place of the rings' own; run it again after `bake_ground.py` (`--check` says when it is stale). `ground.json` keeps the first lines, which the town was laid out by |
 | **Layout** | `settlements/esper/src/40-es-town.js` (core/city: `KCITY.create`, `rand: 'krand'`), baked by `settlements/esper/bake_esper.js` → `godot/data/esper/esper-laid.json` | lots (kit key, footprint, ry, people, role), ways, the wall and its gates (built and unbuilt runs), fields and gardens (burnt ones marked), the serai, the camps; tested in node (`test-es-town.js`: no overlaps, every lot on its ground, every gate on a way, census in band) |
 | **Kits** | `python tools/kit_pack.py --export-glb dasri iziz-vernacular tents desert-nomads --out godot/data/kits` | the packed `.glb`s (gitignored: rebuilt by that command) |
 | **Scene** | `godot/esper.tscn`, `godot/esper.gd` (root), `godot/esper/es_*.gd` | Skywatch's composition: sky, ground, water, flora, town, walker and avatar, host UI, weather, CLI and `--shot-batch` |
 | **Sim** | `godot/esper/es_sim_layer.gd`, `es_item_catalog.gd` | places from the laid records, 800 citizens in households, schedules and needs, the goods and money ledger, carts and caravans on the road ports, the raiders, embodiment through `krator/sim_crowd.gd`'s external pool |
-| **Tests** | `godot/tests/esper_test.gd` (headless) + `godot/tests/esper_perf.gd` (non-headless) + `node settlements/esper/test-es-town.js` | section 8 |
+| **Tests** | `godot/tests/esper_test.gd`, `godot/tests/esper_water_test.gd` (headless) + `godot/tests/esper_perf.gd` (non-headless) + `node settlements/esper/test-es-town.js` | section 8 |
 
 **Shared, read as-is**: `krator/sky.gd`, `sim_crowd.gd` (external pool; a new `make_esper` factory), `npc_talk.gd`,
 `player_avatar.gd`, `host_ui.gd`, `interact_prompt.gd`, `weather_fx.gd`, `kit_doors.gd`, `kit_lighting.gd`,

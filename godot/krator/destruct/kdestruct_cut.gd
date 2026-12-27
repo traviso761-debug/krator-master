@@ -260,7 +260,7 @@ static func _cut(pid: String, proto: Dictionary, caps: bool) -> Dictionary:
 	keys.sort()
 	for key: String in keys:
 		chunks.append(_chunk(pid, key, buckets[key], surfaces, msurfs, pools, edges_all, caps, owners))
-	_cores(chunks, _backing(chunks))
+	_cores(chunks, _backing(chunks, func() -> Dictionary: return _beside_skin(buckets, surfaces, msurfs, pools)))
 	_supports(chunks)
 	return {"pid": pid, "chunks": chunks, "tris": tri_total, "meta": meta, "caps": caps}
 
@@ -877,12 +877,68 @@ static func _reach(h: Dictionary, tv: Array, p: Vector3, dir: Vector3, maxd: flo
 
 ## a render is a skin: a chunk whose structural class is plaster or paint stands on what the building's walls are built
 ## of under it (the wall phase's largest class that is not a skin or glass), its mass and strength that backing's;
-## a building of nothing but render (wattle and daub) keeps the render's own
+## a building of nothing but render (wattle and daub) keeps the render's own.
+## A house's floors, stairs and beams are wood too, and in a furnished kit they outweigh the masonry its render shows
+## (2026-12-22: a frag blew in the wynd house's stone front as if it were boards; 15 of the 61 rendered Highlands pieces).
+## So where the largest class is wood or metal, `beside` (a Callable: _beside_skin) is asked what the render lies on:
+## masonry there, BACK_K times the wood and metal and no mere trace, is what the walls are built of
 const SKINS := ["plaster", "painted"]
 const BEARING := ["stone", "brick", "earth", "wood", "metal", "paving"]   # what a wall under a render can be
+const MASONRY := ["stone", "brick", "earth"]
+const BACK_K := 1.5             # masonry beside the render over the wood and metal beside it, to be the wall
+const BACK_SHARE := 0.05        # ... and its least share of the render's own upright area
+const BACK_CELL := 0.5          # beside: in the same half-metre cell as an upright face of the render
 
 
-static func _backing(chunks: Array) -> String:
+## the upright area (m2) of each bearing class lying beside the render's upright faces in the wall phase, and the render's
+## own as "~skin". Each face is sampled about every 0.06 m2 by a fixed low-discrepancy sequence: the same every run
+static func _beside_skin(buckets: Dictionary, surfaces: Array, msurfs: Array, pools: Array) -> Dictionary:
+	var near := {}
+	var out := {"~skin": 0.0}
+	for lay in 2:                 # the render's cells first, then what shares them
+		for key: String in buckets:
+			if String(buckets[key]["phase"]) != "wall":
+				continue
+			var surf: Dictionary = buckets[key]["surf"]
+			for si: int in surf:
+				var s: Dictionary = surfaces[si]
+				var ms: Dictionary = msurfs[si] if si < msurfs.size() else {}
+				if bool(s.get("non_structural", ms.get("nonStructural", false))) or bool(s.get("glass", false)):
+					continue
+				var cls := KDestructParams.class_of(ms.get("lib", s.get("lib")), ms.get("fam", s.get("fam")))
+				if not cls in (SKINS if lay == 0 else BEARING):
+					continue
+				var V: PackedVector3Array = (pools[si] as Pool).v
+				var ids: Array = surf[si]
+				for k in range(0, ids.size(), 3):
+					var a := V[ids[k]]
+					var ab := V[ids[k + 1]] - a
+					var ac := V[ids[k + 2]] - a
+					var x := ab.cross(ac)
+					var l := x.length()
+					if l < 1e-9 or absf(x.y) >= 0.5 * l:
+						continue
+					var n := clampi(int(ceil(l * 0.5 / 0.06)), 1, 128)
+					var hit := 0
+					for q in n:
+						var u := fposmod(0.5 + q * 0.7548776662, 1.0)
+						var w := fposmod(0.5 + q * 0.5698402910, 1.0)
+						if u + w > 1.0:
+							u = 1.0 - u
+							w = 1.0 - w
+						var c := Vector3i(((a + ab * u + ac * w) / BACK_CELL).floor())
+						if lay == 0:
+							near[c] = true
+						elif near.has(c):
+							hit += 1
+					if lay == 0:
+						out["~skin"] = float(out["~skin"]) + l * 0.5
+					elif hit > 0:
+						out[cls] = float(out.get(cls, 0.0)) + l * 0.5 * float(hit) / float(n)
+	return out
+
+
+static func _backing(chunks: Array, beside: Callable = Callable()) -> String:
 	var by := {}
 	for ch: Dictionary in chunks:
 		if String(ch["phase"]) != "wall":
@@ -899,6 +955,16 @@ static func _backing(chunks: Array) -> String:
 			back = c2
 	if back == "":
 		return ""
+	var has_masonry := MASONRY.any(func(m: String) -> bool: return by.has(m))
+	if back in ["wood", "metal"] and has_masonry and beside.is_valid() and chunks.any(func(c: Dictionary) -> bool: return String(c["cls"]) in SKINS):
+		var by_skin: Dictionary = beside.call()
+		var mason := ""
+		for m2: String in MASONRY:
+			if float(by_skin.get(m2, 0.0)) > float(by_skin.get(mason, 0.0)):
+				mason = m2
+		var light := float(by_skin.get("wood", 0.0)) + float(by_skin.get("metal", 0.0))
+		if mason != "" and float(by_skin[mason]) >= BACK_K * light and float(by_skin[mason]) >= BACK_SHARE * float(by_skin["~skin"]):
+			back = mason
 	var mb := KDestructParams.mat(back)
 	for ch2: Dictionary in chunks:
 		if String(ch2["cls"]) in SKINS:

@@ -141,6 +141,9 @@
           "kind": "major",
           "entries": [
             {
+              "id": "native:sanctum"
+            },
+            {
               "id": "native:esper"
             },
             {

@@ -12,8 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MARK = '#---- krator_gallery.py ----'
 
 LAUNCHER = r'''#!/usr/bin/env bash
-# Krator Gallery for Linux: downloads the latest Krator from GitHub, builds the gallery of every Krator world with
-# the World Menagerie, and serves it at http://localhost:8001/.
+# Krator Gallery for Linux: downloads the latest Krator from GitHub, builds the gallery of every Krator world,
+# and serves it at http://localhost:8001/.
 #
 #   bash krator-gallery.sh                  the window (or, without one, the same work in this terminal)
 #   bash krator-gallery.sh --update --serve [--home DIR] [--local-only]      in this terminal

@@ -58,7 +58,7 @@ var _rest := [Vector3.ZERO, 0.0, 0.0, Vector3.ZERO, Vector3.ZERO]
 ## how much further the clip goes in this step
 func pace(fig: KCharFigure, dt: float) -> float:
 	var on := fig.climbs
-	var free := dt * fig.cadence
+	var free := fig._loco_advance(dt)
 	var was := _how
 	_how = _what(fig, on, dt)
 	if _how == "rungs":

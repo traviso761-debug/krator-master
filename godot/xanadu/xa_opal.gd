@@ -183,7 +183,9 @@ static func build_protos(protos: Dictionary, by_species: Dictionary) -> Dictiona
 		var wj := ST_DIR + s + "/world.json"
 		if not FileAccess.file_exists(wj):
 			continue
-		var w := KratorWorld.build(wj)
+		# its items only: its weather replaced the open world's from this worker, under the main thread's reads (Atmos.W freed
+		# in use: the crash on the first frames after a load, 2026-12-22)
+		var w := KratorWorld.build(wj, false)
 		if w == null:
 			continue
 		var items := w.get_node_or_null("Items")

@@ -27,6 +27,14 @@ static var _tried := false
 static var DAY_REAL_MIN: float = float(read("clock.day_real_min", 72.0))
 ## a town's people walk (citizens, porters, field hands): the drawn speed and the sim's, at 1x (the owner, 2026-12-12/13)
 static var TOWN_WALK_MPS: float = float(read("town.walk_ms", 1.43))
+## what else moves in a town, at 1x, in world m/s (RECONCILE step 2, 2026-12-14: no town hard-codes its own metres a minute):
+## a porter under a load, a beast's cart at a walk, a pack caravan at its drovers' walk. A ship goes at its own spec's
+## speed_mps (travel.ride); a hoist is a timed ride, not a speed. A town's sim counts each in game minutes by m_per_min()
+static var TOWN_PORTER_MPS: float = float(read("town.porter_ms", 1.2))
+static var TOWN_CART_MPS: float = float(read("town.cart_ms", 1.4))
+static var TOWN_CARAVAN_MPS: float = float(read("town.caravan_ms", 1.3))
+## a ship working a harbour (under oars and a reefed sail), where its spec gives no speed
+static var TOWN_SHIP_MPS: float = float(read("town.ship_ms", 2.5))
 ## pause / 1x / 2x / 5x
 static var LEVELS: Array = _floats(read("clock.steps", [0.0, 1.0, 2.0, 5.0]))
 ## the overland run: speed = base x (1 + athletics_span x (athletics - 50) / 50) x (1 - load_k x burden), kept within
@@ -76,6 +84,21 @@ static func _floats(a: Array) -> Array:
 ## walks in, so at 1x nobody zooms
 static func town_m_per_min() -> float:
 	return TOWN_WALK_MPS / game_min_per_s()
+
+
+## metres covered in a game minute at `mps` world metres a second on the one clock (a cart, a caravan, a ship's spec speed)
+static func m_per_min(mps: float) -> float:
+	return mps / game_min_per_s()
+
+
+## game minutes in `world_s` world seconds: a timed thing (a hoist's lift, a ferry's crossing) set in the world's seconds
+static func game_min(world_s: float) -> float:
+	return world_s * game_min_per_s()
+
+
+## game seconds a real second at 1x: the clock_rate a town's scene runs at (20 at a 72-minute day)
+static func one_x() -> float:
+	return game_min_per_s() * 60.0
 
 
 ## game minutes a world second

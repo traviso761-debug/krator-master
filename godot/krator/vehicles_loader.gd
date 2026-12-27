@@ -124,6 +124,7 @@ func ensure_collection(col_id: String) -> bool:
 
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(state)
 		var err := doc.append_from_file(sf_path, state)
 		if err != OK:
 			missing_collections[col_id] = true

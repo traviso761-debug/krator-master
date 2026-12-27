@@ -739,6 +739,9 @@ def bundle(path, three=THREE_CDN, worlds=None):
             return '<script src="%s"></script>' % os.path.basename(src)
         body = open(os.path.join(here, src.replace('%20', ' ')), encoding='utf-8').read()
         return '<script>\n' + body.replace('</script', '<\\/script') + '\n</script>'
+    # a three.min.js tag with more attributes (Dilihan's onerror) is the same library: from /worlds/ its path would miss,
+    # and what an onerror adds loads after the page's own scripts have run
+    html = re.sub(r'<script src="[^"]*three\.min\.js"\s[^>]*></script>', lambda m: '<script src="%s"></script>' % three, html)
     return re.sub(r'<script src="([^"]+)"></script>', inline, html).replace(THREE_CDN, three)
 
 
@@ -797,6 +800,10 @@ def main():
     found, sections = ([], []) if '--no-discover' in sys.argv else discover(build='--no-build' not in sys.argv, skip=skip)
     entries = sorted([e for e in ENTRIES if build_dir(e[2]) not in skip and e[2] not in skip] + found,
                      key=lambda e: alpha(e[3]))   # each section alphabetical, the bar's menu too
+    absent = [e[2] for e in entries if not os.path.isfile(os.path.join(ROOT, e[2]))]
+    if absent:   # said before the old gallery is deleted: it may be the one being served
+        sys.exit('gallery: %d built page(s) missing, nothing changed; run with --build-missing to make them:\n  %s'
+                 % (len(absent), '\n  '.join(absent)))
     if os.path.isdir(site):
         shutil.rmtree(site)
     os.makedirs(os.path.join(site, 'worlds'))
@@ -853,11 +860,6 @@ def main():
                  'background:rgba(18,14,58,.85);color:#e8c98a;border:1px solid #c99a55;padding:7px 12px;'
                  'font:14px Georgia,serif;text-decoration:none;border-radius:2px">Open on your phone or tablet</a>\n'
                  % html.escape(share))
-        # and, at the foot of the page, the way to the World Menagerie the same server carries (when host/sync.py
-        # found its checkout and filled host/menagerie/)
-        if os.path.isdir(os.path.join(ROOT, 'host', 'menagerie')):
-            page = page.replace('</footer>', ' · <a href="%s">The World Menagerie &rarr;</a></footer>'
-                                % html.escape(lod.get('menagerie', '/menagerie')), 1)
     with open(os.path.join(site, 'index.html'), 'w', encoding='utf-8') as fh:
         fh.write(page)
     total = sum(os.path.getsize(os.path.join(site, 'worlds', i['slug'] + '.html')) for i in items if not i.get('href'))

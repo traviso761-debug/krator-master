@@ -107,6 +107,7 @@ func _build_materials(repo_root: String) -> void:
 	_mats["hull_rust"] = _pbr_mat(repo_root, "metal.rust.heavy", Vector3(0.46, 0.32, 0.24), 1.8, false, 0.30, 1.1)
 	_mats["bronze_hoop"] = _pbr_mat(repo_root, "metal.bronze", Vector3(0.68, 0.50, 0.28), 1.4, false, 0.78, 0.85)
 	_mats["deck_floor"] = _pbr_mat(repo_root, "metal.deck.hangar", Vector3(0.36, 0.38, 0.40), 1.6, false, 0.50, 1.0)
+	_mats["track_bed"] = _pbr_mat(repo_root, "concrete.slab", Vector3(0.62, 0.61, 0.58), 3.0, false, 0.0, 1.0)
 	_mats["rail_steel"] = _pbr_mat(repo_root, "metal.steel.brushed", Vector3(0.48, 0.50, 0.54), 1.6, false, 0.82, 0.8)
 
 	var glass := StandardMaterial3D.new()
@@ -282,7 +283,8 @@ func _build_car(idx: int, car_count: int) -> Dictionary:
 	}
 
 
-func _build_4track_bed() -> void:
+## cfg track_offsets: the tracks laid (metres off the curve); track_deck false: rails only, on a bed that already stands
+func _build_4track_bed(cfg: Dictionary = {}) -> void:
 	if curve == null:
 		return
 	var L := curve.get_baked_length()
@@ -291,7 +293,8 @@ func _build_4track_bed() -> void:
 	var B := KBuild.new()
 	var n_seg := clampi(int(round(L / 8.0)), 4, 140)
 	# Canonical 4-track guideway offsets (-9.0, -3.0, +3.0, +9.0 m) on 26 m concrete/stone bed
-	var track_offsets := [-9.0, -3.0, 3.0, 9.0]
+	var track_offsets: Array = cfg.get("track_offsets", [-9.0, -3.0, 3.0, 9.0])
+	var deck := bool(cfg.get("track_deck", true))
 	for i: int in range(n_seg):
 		var d0 := L * float(i) / float(n_seg)
 		var d1 := L * float(i + 1) / float(n_seg)
@@ -310,7 +313,8 @@ func _build_4track_bed() -> void:
 		var up := right.cross(fwd).normalized()
 		var xf := Transform3D(Basis(right, up, -fwd), (p0 + p1) * 0.5)
 		B.push(xf)
-		B.box("deck_floor", Vector3(0.0, -0.18, 0.0), Vector3(24.0, 0.36, slen + 0.15), 0.0, true)
+		if deck:
+			B.box("track_bed", Vector3(0.0, -0.18, 0.0), Vector3(24.0, 0.36, slen + 0.15), 0.0, true)
 		for tx: float in track_offsets:
 			B.box("rail_steel", Vector3(tx - 0.72, 0.08, 0.0), Vector3(0.14, 0.18, slen + 0.12), 0.0, false)
 			B.box("rail_steel", Vector3(tx + 0.72, 0.08, 0.0), Vector3(0.14, 0.18, slen + 0.12), 0.0, false)
@@ -342,7 +346,7 @@ func setup(cfg: Dictionary) -> void:
 		curve = _make_curve(wps, closed)
 
 	if bool(cfg.get("build_track", false)) and curve != null:
-		_build_4track_bed()
+		_build_4track_bed(cfg)
 
 	stations.clear()
 	for st: Variant in (cfg.get("stations", []) as Array):

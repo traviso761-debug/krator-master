@@ -8,7 +8,7 @@ extends SceneTree
 ## between steps: the head joint's height above the ball of the foot and the leg's length are the hand-made child's, and so
 ## are the drawn skin, the clothes and the ground under them; the middle, far and shared-pose tiers are a child's too; two
 ## children of one age share their meshes, which are no bigger than a grown figure's; a child whose clothes are not in the
-## checkout is not drawn; a grown figure is as it was; and a child, in the crowd or by hand, is no taller in the step a clip
+## checkout has a grown figure in its place; a grown figure is as it was; and a child, in the crowd or by hand, is no taller in the step a clip
 ## that plays once ends in. (A seated one's skirt: crowd_lap_test.gd.) PASS or FAIL per check; without the git-ignored
 ## character pieces only the record's own numbers are checked.
 const KCharFar := preload("res://krator/character/kchar_far.gd")
@@ -358,7 +358,7 @@ func _at_end(fig: KCharFigure, full: bool) -> float:
 	return INF
 
 
-## a child whose top this checkout has not got is not drawn (the pieces are git-ignored); with it, it is
+## in the place of a child whose top this checkout has not got (the pieces are git-ignored) stands a grown figure; with it, the child
 func _unclothed() -> void:
 	var kit: Dictionary = (KratorSimCrowd._get_body_template(BODIES[0]) as Dictionary)["kit"]
 	var tops: Array = (kit["items"] as Array).filter(func(it: Dictionary) -> bool: return it.get("child", false) and it["slot"] == "torso")
@@ -370,8 +370,9 @@ func _unclothed() -> void:
 		for i in tops.size():
 			tops[i]["glb"] = files[i]
 		var fig: KCharFigure = e["fig"]
+		var kid := not KChar.youth(fig.record, fig.kit).is_empty()
 		var bare := KChar.item(fig.record, fig.kit, "torso") == null
-		ok("a child %s its top in this checkout is %s" % ["without" if lost else "with", "not drawn" if lost else "drawn"], bare == lost and fig.is_visible_in_tree() != lost)
+		ok("a child %s its top in this checkout is %s" % ["without" if lost else "with", "a grown figure" if lost else "drawn"], kid != lost and (kid and not bare or not kid) and fig.is_visible_in_tree())
 
 
 ## a grown crowd figure stands on the default body in the grown meshes, whatever children were made beside it

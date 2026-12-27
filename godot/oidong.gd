@@ -415,7 +415,7 @@ func _setup_hamlets() -> void:
 			metrics["kit_pieces"] = int(kn.get_meta("pieces", 0)) if kn != null else 0
 		fields = ValleyVillage.build_fields(town_root, plots, Callable(self, "height_at"))
 		metrics["terraced_plots"] = int(fields.get_meta("terraced", 0)) if fields != null else 0
-		var vf_res: Dictionary = ValleyVillage.populate_hamlet_fauna(people_root, lots, Callable(self, "height_at"), Callable(ground, "lake_at"))
+		var vf_res: Dictionary = ValleyVillage.populate_hamlet_fauna(people_root, lots, Callable(self, "height_at"), Callable(ground, "lake_at"), plots)
 		village_fauna = vf_res.get("fauna_lib") as RefCounted
 		metrics["hamlet_fauna"] = int(vf_res.get("total", 0))
 	metrics["hamlets"] = hamlets.size()

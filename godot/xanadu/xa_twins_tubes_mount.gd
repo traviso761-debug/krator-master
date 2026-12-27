@@ -13,6 +13,7 @@ extends RefCounted
 ##   - mount_now(leg_id, near_global): synchronous mount for tests, shots, and perf stops.
 ##   - views(): underground & skylight view records (abs_y: true) for xanadu_open's view dropdown.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const KCavernScript := preload("res://krator/kcavern.gd")
 const KRayFireScript := preload("res://krator/fx/spatial_fire.gd")
 const KThirdParty := preload("res://krator/kthirdparty.gd")
@@ -254,9 +255,9 @@ func update(cam_global: Vector3) -> void:
 
 	# Finish active worker task if completed
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish_job()
 
@@ -277,7 +278,7 @@ func update(cam_global: Vector3) -> void:
 			best_L = L
 	if not best_L.is_empty():
 		_job = {"leg": best_L, "parsed": {}}
-		_task = WorkerThreadPool.add_task(_parse_worker.bind(_job), false, "twins tube " + str(best_L["id"]))
+		_task = KWorkers.track(WorkerThreadPool.add_task(_parse_worker.bind(_job), false, "twins tube " + str(best_L["id"])), "twins tube " + str(best_L["id"]))
 
 
 func _parse_worker(job: Dictionary) -> void:
@@ -937,7 +938,7 @@ func mount_now(leg_id: String = "", near_global: Vector3 = Vector3(INF, 0.0, 0.0
 	if tubes_root == null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish_job()
 	var cam_sc := _cam_to_scene2(near_global) if near_global.x < 1e18 else Vector2(INF, INF)

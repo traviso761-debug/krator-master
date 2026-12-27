@@ -467,16 +467,21 @@ func select_nearest_drawn() -> int:
 		if i >= npcs.size():
 			continue
 		var a := (npcs[i] as Dictionary).get("actor") as Node3D
-		var cid: String = str(slots[i])
-		if a == null or not a.visible or not cid.begins_with("es.cit.") or cam.is_position_behind(a.global_position + Vector3.UP):
+		var ci := _citizen_of(str(slots[i]))
+		if a == null or not a.visible or ci < 0 or cam.is_position_behind(a.global_position + Vector3.UP):
 			continue
 		var d: float = a.global_position.distance_to(cam.global_position)
 		if d < best_d:
 			best_d = d
-			best = int(cid.get_slice(".", 2))
+			best = ci
 	selected_ci = best
 	_refresh_status()
 	return best
+
+
+## the citizen a body is drawn for, by the id the sim gave it: each town's are "<town>.cit.N" (es, is, er, bp); -1 for a caravan's, a raider
+func _citizen_of(id: String) -> int:
+	return int(id.get_slice(".", 2)) if id.get_slice(".", 1) == "cit" else -1
 
 
 ## a click with no tool: the drawn townsperson nearest the click (within 36 px) is selected; a click on nothing clears it
@@ -502,9 +507,9 @@ func click(screen_pos: Vector2) -> void:
 		if cam.is_position_behind(head):
 			continue
 		var d: float = cam.unproject_position(head).distance_to(screen_pos)
-		var cid: String = str(slots[i])
-		if d < best_d and cid.begins_with("es.cit."):
+		var ci := _citizen_of(str(slots[i]))
+		if d < best_d and ci >= 0:
 			best_d = d
-			best = int(cid.get_slice(".", 2))
+			best = ci
 	selected_ci = best
 	_refresh_status()

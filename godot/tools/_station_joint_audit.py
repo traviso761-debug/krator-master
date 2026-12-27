@@ -291,7 +291,10 @@ def audit_station_16_phases_connected(sid: str, root: SceneNodeSpec) -> Tuple[fl
             raw_v = np.vstack([np.vstack(v) for v in nd.visual._pos.values()]).astype(np.float32)
             raw_static_chunks.append((raw_v @ cur_r.T) + cur_t)
             ns = 2000 if is_root else 1200
-            st_parts.append((_sample_mesh_surface(nd.visual, ns, cap_raw=600) @ cur_r.T) + cur_t)
+            # a `Rope_*` lies in its sheave's groove and carries its load: it holds a pivot up (dense set, rest check),
+            # and it is not something a pivot can clip
+            if not nd.name.startswith("Rope_"):
+                st_parts.append((_sample_mesh_surface(nd.visual, ns, cap_raw=600) @ cur_r.T) + cur_t)
             st_dense_parts.append((_sample_mesh_surface(nd.visual, 16000 if is_root else 6000, cap_raw=None) @ cur_r.T) + cur_t)
         for ch in nd.children:
             _walk_static(ch, cur_r, cur_t, False)

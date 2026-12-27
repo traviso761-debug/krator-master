@@ -33,8 +33,10 @@
 function buildXaGhat(G,o){reseed(34801+(o.v|0));const V=xV(o)%2,stone=xC(xPick(XPAL.stone)),cope=stone.clone().multiplyScalar(1.1),wet=stone.clone().multiplyScalar(.55),
  weed=xC(0x3e4a34),tim=xC(0x5a4632),wash=xC(xPick(XPAL.wash)),gold=xC(xPick(XPAL.gold)),W=24,WATER=-1.2,N=12,T=10/N,R=.22;
  vnReg('Landing stair (ghat)',0,0,12,3);
- /* the landing: a stone body, its flags on top at 0 (z -8 to -2) */
- vB('vStone',0,-3.4,-5,W,3.05,6,0,stone.clone().multiplyScalar(.85));xnPave(0,-5,W,6,0,stone.clone().multiplyScalar(.95),1.6,-.35);
+ /* the landing: a stone body, filled between the kerbs up to the flags' bed, the flags' tops 2 to 3 cm over 0 (z -8 to -2) */
+ vB('vStone',0,-3.4,-5,W,3.05,6,0,stone.clone().multiplyScalar(.85));vB('vStone',0,-.35,-5,W-5,.3,6,0,stone.clone().multiplyScalar(.85));
+ xnPave(0,-5,W,6,0,stone.clone().multiplyScalar(.95),1.6,-.05);
+ vB('vStone',0,-1.2,-8.25,W-5,1.03,.5,0,stone);   /* a step up on to it from the shore, where the ground lies lower (a walker climbs 0.42 m) */
  /* the stair: N steps down from z -2 to +8, each a tread of T m, R m lower; those at or under the water wet and dark */
  for(let k=0;k<N;k++){const top=-(k+1)*R,z0=-2+k*T,c=top<WATER+.35?wet:stone;
   vB('vStone',0,-3.4,z0+T/2,W-5,top+3.4,T,0,c.clone().multiplyScalar(rr(.94,1.04)));}
@@ -74,7 +76,8 @@ function buildXaGovernor(G,o){reseed(34821+(o.v|0));const V=xV(o)%2,plain=V===1,
  for(const x of[-4.4,-1.5,1.5,4.4])vPst('vPost',x,.32,zf+2.5,.16,3.3,tim);
  vB('vWood',0,3.62,zf+1.4,10.4,.28,3.0,0,tim);vnAwning(0,3.5,zf+2.9,0,10,1.2,xC(XPAL.red));
  /* the forecourt: paved, walled, the gate on +z */
- xnPave(0,6,26,13,0,stone.clone().multiplyScalar(.92),2.2,-.3);
+ vB('vStone',0,-.3,5.95,26,.32,12.9,0,stone.clone().multiplyScalar(.8));   /* its bed */
+ xnPave(0,5.95,26,12.9,0,stone.clone().multiplyScalar(.92),2.2,0);      /* the flags' tops 7 to 8 cm over 0, as the kit's other courts: a town sinks its lots 5 cm */
  const wallC=xC(xPick(plain?XPAL.earth:XPAL.wash)),item=plain?'xEarthB':'xWashB';
  for(const s of[-1,1]){vB(item,s*14.4,0,0,.6,2.4,24.6,0,wallC);vB('xTilesB',s*14.4,2.4,0,.9,.2,24.8,0,tile);
   vB(item,s*8.4,0,12.2,11.8,2.4,.6,0,wallC);vB('xTilesB',s*8.4,2.4,12.2,12.0,.2,.9,0,tile);}

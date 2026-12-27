@@ -2,16 +2,16 @@ extends SceneTree
 ## The street check (krator/street_audit.gd) on every laid plan under res://data, and a negative test for each rule.
 ##   python tools/harness.py lock --lane auto --stall 60 -- godot --headless --path godot --script res://tests/street_audit_test.gd
 ## Prints "STREETS <key> <buildings> <on_road> <ends> <dead_ends>" for each plan, which tools/tests/test_street_audit.py
-## compares with tools/check_streets.py (the same rules over the same JSON). Exit 1 on a failed negative test.
+## compares with tools/check_streets.py (the same rules over the same JSON). Ends in the shared result (tests/kresult.gd): fail
+## on a failed negative test, couldn't check when no plan was read or one is still an LFS pointer.
 
 const KStreetAudit := preload("res://krator/street_audit.gd")
-var fails := 0
+const KResult := preload("res://tests/kresult.gd")
+var R := KResult.new("street_audit_test")
 
 
 func _ok(c: bool, msg: String) -> void:
-	print(("PASS " if c else "FAIL ") + msg)
-	if not c:
-		fails += 1
+	R.ok(msg, c)
 
 
 func _walk(dir: String, out: Array) -> void:
@@ -26,7 +26,10 @@ func _initialize() -> void:
 	var files: Array = []
 	_walk("res://data", files)
 	files.sort()
+	var plans := 0
 	for f: String in files:
+		if not R.need_file(f):
+			continue
 		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(f))
 		if not d is Dictionary:
 			continue
@@ -39,7 +42,10 @@ func _initialize() -> void:
 		var fn := rel.get_file()
 		var key := rel.get_slice("/", 0) if fn in ["town-laid.json", "laid.json", "plan.json"] else rel.trim_suffix(".json")
 		var r := KStreetAudit.audit(o)
+		plans += 1
 		print("STREETS %s %d %d %d %d" % [key, r["buildings"], (r["on_road"] as Array).size(), r["ends"], (r["dead_ends"] as Array).size()])
+	R.need(plans > 0, "no laid town plan was found under res://data")
+	print("  %d laid plans read" % plans)
 	# negative tests: a clean street plan passes; a house planted on the road and a street that dangles must fail
 	var lots_ok := []
 	for i in 12:
@@ -60,5 +66,4 @@ func _initialize() -> void:
 	var door := good.duplicate(true)
 	(door["ways"] as Array).append({"id": "d", "cls": "side", "w": 4.0, "pts": [[120.0, 2.0], [120.0, 9.0]]})
 	_ok((KStreetAudit.audit(door)["dead_ends"] as Array).is_empty(), "a street that ends at a door is not a dead end")
-	print("street_audit_test: %s" % ("PASS" if fails == 0 else "%d FAILED" % fails))
-	quit(1 if fails > 0 else 0)
+	R.finish(self)

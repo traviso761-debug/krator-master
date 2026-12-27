@@ -21,6 +21,7 @@ const WARN_MS := 30000
 static var _mx := Mutex.new()
 static var _tracked := {}            # task id -> label
 static var _cancel := false
+static var _joining := 0             # joins the main thread is in now
 
 
 ## wait for task `id`, the render server pumped on the main thread. max_ms >= 0: give up after that long and return false
@@ -31,20 +32,60 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 	if OS.get_thread_caller_id() == OS.get_main_thread_id():
 		var t0 := Time.get_ticks_msec()
 		var warned := false
+		# in a window nothing else is waited for, so the calls are answered back to back: a sleep between them is a millisecond
+		# or more on Windows, and a town makes tens of thousands. Headless keeps the sleep, for the reason pump() gives
+		var tight := DisplayServer.get_name() != "headless"
+		_joining += 1
 		while not WorkerThreadPool.is_task_completed(id):
 			RenderingServer.force_sync()
-			OS.delay_usec(POLL_USEC)
+			if not tight:
+				OS.delay_usec(POLL_USEC)
 			var el := Time.get_ticks_msec() - t0
 			if max_ms >= 0 and el > max_ms:
+				_joining -= 1
 				return false
 			if not warned and el > WARN_MS:
 				warned = true
 				push_warning("KWorkers: task %d (%s) still running after %d ms of pumping" % [id, label, el])
+		_joining -= 1
 	WorkerThreadPool.wait_for_task_completion(id)
 	_mx.lock()
 	_tracked.erase(id)
 	_mx.unlock()
 	return true
+
+
+## once a frame while a build runs on a worker: true when it is done (join it then). Until then the main thread answers the
+## worker's render server calls for PUMP_MS of the frame: each call that returns a value otherwise waits for the frame's end,
+## and a town makes over a thousand (Wadi Winda in a window at 60 frames a second, 2026-12-23: 20.6 s, 2.4 s with this, 1.5 s on
+## the main thread). The time is one allowance a frame for every caller together: any caller's sync answers every worker
+##
+## NOT WITHOUT A WINDOW: --headless draws with Godot's dummy renderer, whose lists of meshes, multimeshes and materials take no lock
+## (servers/rendering/dummy/storage/*.h, RID_Owner without THREAD_SAFE): a worker makes a mesh while the main thread runs another's
+## command, and the process ends with signal 11 (2026-12-23, the pump's own test) or logs "Attempting to initialize the wrong RID".
+## A frame's one flush makes that rare, a tight loop common. There the build waits on the frames, as before
+const PUMP_MS := 2.0
+static var _pump_frame := -1
+static var _pump_us := 0
+
+
+static func pump(id: int) -> bool:
+	if WorkerThreadPool.is_task_completed(id):
+		return true
+	if OS.get_thread_caller_id() != OS.get_main_thread_id() or DisplayServer.get_name() == "headless":
+		return false
+	var f := Engine.get_process_frames()
+	if f != _pump_frame:
+		_pump_frame = f
+		_pump_us = 0
+	var t0 := Time.get_ticks_usec()
+	var left := int(PUMP_MS * 1000.0) - _pump_us
+	while Time.get_ticks_usec() - t0 < left:
+		RenderingServer.force_sync()
+		if WorkerThreadPool.is_task_completed(id):
+			break
+	_pump_us += Time.get_ticks_usec() - t0
+	return WorkerThreadPool.is_task_completed(id)
 
 
 ## file a task for drain(); returns the id. A task joined later must be joined with join(), not a plain wait
@@ -59,6 +100,12 @@ static func track(id: int, label := "") -> int:
 ## true once drain() has begun: a tracked task's steps may stop early
 static func cancelled() -> bool:
 	return _cancel
+
+
+## true while the main thread waits on a worker, or the run is ending: no frame comes, so a worker that paces itself by the frames
+## (krator/cook.gd upload_throttle) must not wait for one
+static func hurried() -> bool:
+	return _cancel or _joining > 0
 
 
 ## join every tracked task (finished ones are only reaped) within max_ms in all (-1: no limit). Returns

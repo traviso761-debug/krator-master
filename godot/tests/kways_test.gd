@@ -7,6 +7,9 @@ extends SceneTree
 ##    twice)
 ##  - every laid plan under res://data: the graph builds; lane routes between points of one network stay on its carriageways
 ##    and keep right (the negative: a route with keep_right off does not keep right)
+##  - Solta, Esper and Mantis on their own ground: every junction has its patch, and the carriageway round it is paved and stands
+##    over the ground (the negative: the patch as one coarse fan, without its arms' missed ground, leaves more of it bare)
+##  - a town of 400 ways and 24,000 points: its graph in seconds (each way against those near it, not against all of them)
 ##  - the road grade levels a way across a slope, leaves the ground past its shoulder, a skipped bed and a street alone
 
 const EsTown := preload("res://esper/es_town.gd")
@@ -29,7 +32,10 @@ class Flat extends RefCounted:
 func _initialize() -> void:
 	_synthetic()
 	_plans()
+	for t: String in ["solta", "esper", "mantis"]:
+		_town(t)
 	_loop()
+	_many()
 	_grade()
 	print("kways: %d failed" % fails)
 	quit(1 if fails else 0)
@@ -194,6 +200,115 @@ func _plans() -> void:
 		"a follower 15 m along stands at (10, 5) and ends at the path's end")
 
 
+func _town(key: String) -> void:
+	var g: RefCounted = (load("res://esper/es_ground.gd") as GDScript).new()
+	g.set("data_dir", "res://data/%s/" % key)
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/%s/%s-laid.json" % [key, key]))
+	if not bool(g.call("load_data")) or not d is Dictionary:
+		_ok(false, "%s: its ground and plan load" % key)
+		return
+	var ways: Array = (d as Dictionary)["ways"]
+	var bare: Array = []
+	for fill: bool in [true, false]:
+		var es: RefCounted = EsTown.new()
+		es.set("repo_root", ProjectSettings.globalize_path("res://").path_join("..").simplify_path())
+		es.set("ground", g)
+		es.set("laid", {"ways": ways})
+		es.set("junction_fill", fill)
+		var root := Node3D.new()
+		var t0 := Time.get_ticks_msec()
+		es.call("build_streets", root)
+		var ms := Time.get_ticks_msec() - t0
+		var st: Dictionary = es.get("stats")
+		if fill:
+			_ok(int(st.get("junctions_bare", 0)) == 0 and int(st.get("junction_patches", 0)) > 0, "%s: every junction has its patch (%d, %d without; %d arms run on; %d ms)" % [
+				key, int(st.get("junction_patches", 0)), int(st.get("junctions_bare", 0)), int(st.get("junction_stubs", 0)), ms])
+		bare.append(_bare(_faces((root.get_node("Streets") as MeshInstance3D).mesh), ways, g))
+		root.free()
+	var a: Vector3i = bare[0]
+	var b: Vector3i = bare[1]
+	_ok(a.z > 500 and float(a.x + a.y) / a.z < 0.004, "%s: the carriageway round its junctions is paved over the ground (%d bare, %d under it, of %d)" % [key, a.x, a.y, a.z])
+	_ok(b.x + b.y > a.x + a.y, "  (negative) the coarse patches leave more (%d bare, %d under it)" % [b.x, b.y])
+
+
+## a mesh's triangles (Mesh.get_faces answers nothing on the headless renderer)
+func _faces(mesh: Mesh) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for si in range(mesh.get_surface_count()):
+		var a := mesh.surface_get_arrays(si)
+		var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		if a[Mesh.ARRAY_INDEX] == null or (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			out.append_array(V)
+		else:
+			for i in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+				out.append(V[i])
+	return out
+
+
+## carriageway samples within 14 m of a junction: (no paving over them, paving under the ground, all)
+func _bare(F: PackedVector3Array, ways: Array, g: RefCounted) -> Vector3i:
+	const B := 4.0
+	var near := {}
+	for J_v: Variant in KWays.mouths(KWays.graph(ways)):
+		var c := Vector2i((((J_v as Dictionary)["p"] as Vector2) / B).floor())
+		for i in range(-3, 4):
+			for j in range(-3, 4):
+				near[c + Vector2i(i, j)] = true
+	var bins := {}
+	for i in range(0, F.size(), 3):
+		var lo := Vector2(minf(F[i].x, minf(F[i + 1].x, F[i + 2].x)), minf(F[i].z, minf(F[i + 1].z, F[i + 2].z)))
+		var hi := Vector2(maxf(F[i].x, maxf(F[i + 1].x, F[i + 2].x)), maxf(F[i].z, maxf(F[i + 1].z, F[i + 2].z)))
+		for x in range(floori(lo.x / B), floori(hi.x / B) + 1):
+			for z in range(floori(lo.y / B), floori(hi.y / B) + 1):
+				var k := Vector2i(x, z)
+				if near.has(k):
+					(bins.get_or_add(k, []) as Array).append(i)   # (a packed array out of a dictionary is a copy)
+	var out := Vector3i.ZERO
+	for w_v: Variant in ways:
+		var w: Dictionary = w_v
+		var P: Array = w["pts"]
+		var hw := float(w.get("w", 5.0)) * 0.5
+		var pl := PackedVector2Array()
+		for p_v: Variant in P:
+			pl.append(Vector2(float((p_v as Array)[0]), float((p_v as Array)[1])))
+		var L := KWays.length(pl)
+		var s := 0.75
+		var k2 := 1
+		var acc := 0.0
+		while s < L:
+			while k2 < pl.size() - 1 and acc + pl[k2 - 1].distance_to(pl[k2]) < s:
+				acc += pl[k2 - 1].distance_to(pl[k2])
+				k2 += 1
+			var a := pl[k2 - 1]
+			var d := (pl[k2] - a).normalized()
+			var c := a + d * (s - acc)
+			s += 1.5
+			for u: float in [-0.75, 0.0, 0.75]:
+				var q := c + Vector2(-d.y, d.x) * (u * hw)
+				var cell := Vector2i((q / B).floor())
+				if not near.has(cell):
+					continue
+				out.z += 1
+				var top := -INF
+				for i: int in (bins.get(cell, []) as Array):
+					var A := F[i]
+					var C1 := F[i + 1]
+					var D1 := F[i + 2]
+					var den := (C1.z - D1.z) * (A.x - D1.x) + (D1.x - C1.x) * (A.z - D1.z)
+					if absf(den) < 1e-9:
+						continue
+					var u1 := ((C1.z - D1.z) * (q.x - D1.x) + (D1.x - C1.x) * (q.y - D1.z)) / den
+					var v1 := ((D1.z - A.z) * (q.x - D1.x) + (A.x - D1.x) * (q.y - D1.z)) / den
+					if u1 < -1e-4 or v1 < -1e-4 or u1 + v1 > 1.0001:
+						continue
+					top = maxf(top, A.y * u1 + C1.y * v1 + D1.y * (1.0 - u1 - v1))
+				if top == -INF:
+					out.x += 1
+				elif top < float(g.call("height_at", q.x, q.y)) + 0.01:
+					out.y += 1
+	return out
+
+
 func _components(G: Dictionary) -> Dictionary:
 	var comp := {}
 	var nodes: Array = G["nodes"]
@@ -310,6 +425,30 @@ func _side_index(ways: Array, G: Dictionary) -> Dictionary:
 
 ## a closed way (a ring road: its first point its last) with a spur: the graph closes it on one node, routes go round it either
 ## way, and the lanes keep right all the way round
+## 100 blocks of four crossing ways, 60 points each, the blocks apart: every segment against every other took a minute in Jabal
+## (717 ways, 32,000 points; 2026-12-23), and about half that here
+func _many() -> void:
+	var ways: Array = []
+	for b in 100:
+		var o := Vector2((b % 10) * 200.0, (b / 10) * 200.0)
+		for w in 4:
+			var pts: Array = []
+			for k in 60:
+				var along := -59.0 + 2.0 * k
+				var q := o + (Vector2(along, -20.0 + 40.0 * w) if w < 2 else Vector2(-20.0 + 40.0 * (w - 2), along))
+				pts.append([q.x, q.y])
+			ways.append({"pts": pts, "w": 5.0, "cls": "side"})
+	var t0 := Time.get_ticks_msec()
+	var G := KWays.graph(ways)
+	var ms := Time.get_ticks_msec() - t0
+	_ok((G["nodes"] as Array).size() == 1200 and (G["edges"] as Array).size() == 1200, "400 ways in 100 blocks: 4 crossings and 8 ends a block, 12 pieces (%d nodes, %d edges)" % [(G["nodes"] as Array).size(), (G["edges"] as Array).size()])
+	_ok(ms < 6000, "  in seconds (%d ms)" % ms)
+	# the negative: ways that only just reach one another are not passed over as apart
+	var near := KWays.graph([{"pts": [[0.0, 0.0], [50.0, 0.0]], "w": 5.0, "cls": "side"}, {"pts": [[25.0, 2.9], [25.0, 60.0]], "w": 5.0, "cls": "side"}])
+	var far := KWays.graph([{"pts": [[0.0, 0.0], [50.0, 0.0]], "w": 5.0, "cls": "side"}, {"pts": [[25.0, 3.1], [25.0, 60.0]], "w": 5.0, "cls": "side"}])
+	_ok((near["edges"] as Array).size() == 3 and (far["edges"] as Array).size() == 2, "  a way ending 2.9 m short of another meets it; 3.1 m short does not (%d and %d pieces)" % [(near["edges"] as Array).size(), (far["edges"] as Array).size()])
+
+
 func _loop() -> void:
 	var ring := []
 	for k in 25:

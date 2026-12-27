@@ -34,6 +34,7 @@ const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownUnrest := preload("res://krator/sim/town/ktown_unrest.gd")
 const KTownMeetings := preload("res://krator/sim/town/ktown_meetings.gd")
 const KTownCrisis := preload("res://krator/sim/town/ktown_crisis.gd")
+const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const LtGoods := preload("res://loj_twenny/lt_goods.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
@@ -113,13 +114,21 @@ const UNREST := {"smooth": 5.0, "hyst": 5.0, "stages": {"grumble": 50.0, "demand
 const MEETINGS := [{"id": "big", "name": "the Big Meeting", "day": 1, "every": 365, "hour": 18, "hours": 2, "cheer": 8.0, "days": 6.0},
 	{"id": "loj", "name": "the loj meeting", "day": 4, "every": 7, "hour": 18, "hours": 2}]
 const SEAT_FOR := {"EAT": "eat", "PAIL": "eat", "REST": "relax", "MEET": "sit", "SOCIALIZE": "social"}
-const HAND_ACTS := ["FETCH", "DELIVER", "BUY", "WATER", "STOW", "TAKE", "PARK"]
 const WORK_PIECES := {"beds": ["fungus_trays"], "vein": ["ore_bins", "pick_rack"], "shop": ["fixers_bench"], "fans": ["fan_frame", "wax_vat"],
 	"cistern": ["cistern_tap", "water_butt"], "office": ["lever_frame", "steward_desk"], "post": ["door_winch", "bench", "click_ribs"],
 	"market": ["platform_stall"], "last": ["seal_plate"], "bath": ["wash_trough"], "hall": ["meeting_bench"]}
 const POOL_N := 40
+## what the crowd has the hold's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## place's kind. An act that is not here (BATHE, PARK) is stood through; the seated have their seat's clip
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "PAIL": {"act": "EAT"}, "EAT": {"act": "EAT"}, "MEET": {"act": "observe"}, "WAIT": {"act": "WAIT"}, "MOURN": {"act": "MOURN"},
+	"BUY": {"act": "BUY"}, "WATER": {"act": "WATER"}, "FETCH": {"act": "LOAD"}, "TAKE": {"act": "LOAD"}, "DELIVER": {"act": "STORE"}, "STOW": {"act": "STORE"},
+	"beds": {"act": "FARM", "trade": "mushroom growers"}, "vein": {"act": "MINE"}, "shop": {"act": "CRAFT", "furniture": "workbench"}, "fans": {"act": "REPAIR"},
+	"cistern": {"act": "WATER"}, "market": {"act": "SELL"}, "post": {"act": "GUARD"}, "office": {"act": "RADIO_WATCH"}, "last": {"act": "KEEP_DEAD"},
+}
 const EMBODY_RADIUS := 70.0
 const EMBODY_EVERY := 0.45
+var facing := KTownFacing.new()    # (what there is to look at here is WORK_PIECES and the places' containers: _face)
 
 var hold: RefCounted = null
 var H: Dictionary = {}
@@ -1072,6 +1081,7 @@ func _assign(c: Dictionary, dest: String, act: String, end_t: float) -> void:
 	c["act"] = act
 	c["place"] = dest
 	c["spot"] = spot
+	c["face"] = _face(c, p, act)
 
 
 func _arrive_now(c: Dictionary) -> void:
@@ -1112,11 +1122,7 @@ func _pick_spot(c: Dictionary, p: Dictionary, act: String) -> Vector3:
 	var taken: Dictionary = p["taken"]
 	var near: Vector3 = p["door3"]
 	if act == "WORK" or act == "PAIL" or act == "MOURN":
-		var words: Array = WORK_PIECES.get(str(p["kind"]), [])
-		var pcs: Array = hold.call("pieces_of", str(p["id"]), words) if not words.is_empty() else []
-		if not pcs.is_empty():
-			var f: Dictionary = pcs[int(c["i"]) % pcs.size()]
-			near = Vector3(float(f["x"]), float(f["y"]), float(f["z"]))
+		near = _work_piece(c, p)
 	elif act in ["SOCIALIZE", "PLAY"]:
 		near = spots[int(_h(int(c["i"]), int(clock_min / 60.0)) * spots.size()) % spots.size()]
 	var best := -1
@@ -1133,6 +1139,26 @@ func _pick_spot(c: Dictionary, p: Dictionary, act: String) -> Vector3:
 	taken[best] = str(c["id"])
 	c["stand"] = [str(p["id"]), best]
 	return spots[best]
+
+
+## the piece of a place's furniture this one works at; its door where it has none
+func _work_piece(c: Dictionary, p: Dictionary) -> Vector3:
+	var words: Array = WORK_PIECES.get(str(p["kind"]), [])
+	var pcs: Array = hold.call("pieces_of", str(p["id"]), words) if not words.is_empty() else []
+	if pcs.is_empty():
+		return p["door3"]
+	var f: Dictionary = pcs[int(c["i"]) % pcs.size()]
+	return Vector3(float(f["x"]), float(f["y"]), float(f["z"]))
+
+
+## the heading they take at their spot, nobody else by: to the piece they work or wash at, all others to the nearest thing there that
+## holds goods (at the market a stall), or to the place's door
+func _face(c: Dictionary, p: Dictionary, act: String) -> float:
+	var spot: Vector3 = c["spot"]
+	if act in ["WORK", "PAIL", "MOURN", "BATHE"]:
+		var piece := _work_piece(c, p)
+		p = {"look": Vector2(piece.x, piece.z)}
+	return facing.at(p, Vector2(spot.x, spot.z), int(c["seed"]), act)
 
 
 func _complete(c: Dictionary) -> void:
@@ -1922,28 +1948,13 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 			acc += sl
 	var spot: Vector3 = c["spot"]
 	var home := str(p.get("kind", "")) == "home"
-	var out := {"pos": Vector2(spot.x, spot.z), "pos3": spot, "yaw": float(int(c["seed"]) % 360) * 0.0174533, "moving": false,
+	var out := {"pos": Vector2(spot.x, spot.z), "pos3": spot, "yaw": float(c.get("face", 0.0)), "moving": false,
 		"outdoor": bool(p.get("outdoor", false)), "drawn": not home}
 	if c.has("seat") and seats != null:
 		out["seat"] = str(c["seat"])
 		out["purpose"] = str(c.get("seat_for", "sit"))
 		out["sat_t"] = (t - float(c["t1"])) / maxf(_mps, 1e-4)
 		out["yaw"] = float(seats.call("facing", str(c["seat"])))
-	elif str(c["act"]) in ["WORK", "PAIL", "MOURN"] and not p.is_empty():
-		var near: Vector3 = p["door3"]
-		var words: Array = WORK_PIECES.get(str(p["kind"]), [])
-		if not words.is_empty():
-			var pcs: Array = hold.call("pieces_of", str(p["id"]), words)
-			if not pcs.is_empty():
-				var f: Dictionary = pcs[int(c["i"]) % pcs.size()]
-				near = Vector3(float(f["x"]), float(f["y"]), float(f["z"]))
-		var dd := Vector2(near.x - spot.x, near.z - spot.z)
-		if dd.length() > 0.05:
-			out["yaw"] = atan2(dd.x, dd.y)
-	elif str(c["act"]) in HAND_ACTS and not p.is_empty():
-		var dd2 := Vector2((p["door3"] as Vector3).x - spot.x, (p["door3"] as Vector3).z - spot.z)
-		if dd2.length() > 0.05:
-			out["yaw"] = atan2(dd2.x, dd2.y)
 	return out
 
 
@@ -2064,6 +2075,7 @@ func _configure_pool() -> void:
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
+	crowd.set("will_do", DOING.values())
 
 
 func _tier_of(c: Dictionary) -> String:
@@ -2098,11 +2110,11 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				(cands[tr] as Array).append([d, c["id"]])
 		for g: Variant in cands:
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var had := _slot_to_cit
 		_slot_to_cit = {}
-		for i in range(npcs.size()):
-			var lst: Array = cands.get(str(_pool_groups.get(i, "crew")), [])
-			if not lst.is_empty():
-				_slot_to_cit[i] = str((lst.pop_front() as Array)[1])
+		for g: String in cands:
+			var slots := range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "crew")) == g)
+			_slot_to_cit.merge(KratorSimCrowdScript.keep_bodies(had, cands[g], slots))
 		metrics["rigged"] = _slot_to_cit.size()
 	for i: int in _slot_to_cit.keys():
 		if i >= npcs.size():
@@ -2112,8 +2124,12 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		if c2.is_empty():
 			continue
 		var cp2 := citizen_pos(c2)
+		var place: Dictionary = places.get(str(c2["place"]), {}) if clock_min >= float(c2["t1"]) and bool(cp2["drawn"]) else {}
+		e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if not place.is_empty() and not cp2.has("seat") else {}
 		e["exact_y"] = true
 		if cp2.has("seat") and seats != null:
+			if not place.is_empty():
+				facing.here(i, place, cp2["pos"], str(c2["act"]))
 			var sid := str(cp2["seat"])
 			var fr: Dictionary = seats.call("frame", sid, str(cp2["purpose"]), maxf(float(cp2["sat_t"]), 9.0) if not time_moves else float(cp2["sat_t"]))
 			e["world_pos"] = fr["pos"]
@@ -2122,7 +2138,11 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			e["idle_clip"] = str(fr["clip"])
 			continue
 		e["world_pos"] = cp2["pos3"]
-		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"
+		if bool(e["moving"]):
+			e["yaw"] = float(cp2["yaw"])
+		else:
+			facing.stand(i, float(cp2["yaw"]), place, cp2["pos"], str(c2["act"]))
+	facing.turn(npcs, _slot_to_cit, dt)
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)

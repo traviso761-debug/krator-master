@@ -1284,7 +1284,7 @@ static func collide_case(w: Node3D) -> void:
 				if b is MeshInstance3D and (b as MeshInstance3D).visible and (b as MeshInstance3D).mesh != null and not _is_nonstructural_bucket(b as MeshInstance3D):
 					if (b as MeshInstance3D).get_node_or_null("Collision") != null:
 						continue
-					var shape: Shape3D = (b as MeshInstance3D).mesh.create_trimesh_shape()
+					var shape: Shape3D = SbSeat.rock_shape(b as MeshInstance3D) if w.has_meta("sb_rock") and b == SbSeat.rock_of(w) else (b as MeshInstance3D).mesh.create_trimesh_shape()
 					if shape == null:
 						continue
 					var body := StaticBody3D.new()
@@ -1303,7 +1303,74 @@ func arcology(p: Dictionary, w: Node3D) -> Node3D:
 	var at: Array = A["at"]
 	a.transform = Transform3D(Basis(Vector3.UP, float(A["ry"])), Vector3(float(at[0]) - float(o[0]), float(at[1]) - float(o[1]), float(at[2]) - float(o[2])))
 	a.set_meta("arcology", A)
+	_seat_arcology(a, w)
 	return a
+
+
+# Strongbow's page set on the region's ground (strongbow/sb_seat.gd): the foot town on the apron (it falls 14 m over the town's
+# kilometre: the page is drawn on a flat floor), the ends of the cliff and the plateau slab let into the scarp, and the region's
+# own scarp opened where the page's bay is quarried (it stood 20 to 40 m behind the lip, in front of the bay's back wall)
+const SbSeat := preload("res://strongbow/sb_seat.gd")
+const SbHomes := preload("res://strongbow/sb_homes.gd")
+const ARC_TINT := Color(0.62, 0.92, 0.88)   # the page's basalt toward the region's grown-over scarp, over the ends' taper
+
+static func _seat_arcology(a: Node3D, w: Node3D) -> void:
+	var g: Node3D = w.get_meta("ground") if w.has_meta("ground") else null
+	if g == null:
+		return
+	var X := a.transform
+	var ground := func(x: float, z: float) -> float:
+		var q := X * Vector3(x, 0.0, z)
+		return KData.height_at(g, q.x, q.z) + g.position.y - X.origin.y
+	var mi: MeshInstance3D = g as MeshInstance3D if g is MeshInstance3D else g.get_node_or_null("Terrain") as MeshInstance3D
+	var rep := {}
+	rep["rock"] = SbSeat.fit_rock(a, ground, Vector2(840, 840), Vector2(1095, 1095), ARC_TINT)
+	# the town's houses whole, from the page's own kit (the export holds only their far copies: sb_homes.gd), each level on the highest
+	# ground under it, or on the page's scree by the cliff
+	var whole := SbHomes.has_kit()
+	var plots := []
+	var under := SbSeat.on_scree(a, func(x: float, z: float) -> float: return lerpf(SbSeat.FLOOR, float(ground.call(x, z)), SbSeat.drape_w(x, z)))
+	if whole:
+		SbHomes.strip(a)
+		plots = SbSeat.SbHuman.all_plots()
+		SbSeat.SbHuman.level(plots, under, 0.0, 0.05)
+	rep["drape"] = SbSeat.drape(a, ground)
+	rep["blocks"] = SbSeat.seat_blocks(a, under, plots)
+	rep["notch"] = SbSeat.notch(mi, X.affine_inverse() * (g.transform if mi == g else g.transform * mi.transform)) if mi != null else 0
+	if whole:
+		var homes: Node3D = SbHomes.new()
+		homes.name = "Homes"
+		a.add_child(homes)
+		homes.call("build", plots, Transform3D.IDENTITY, 1.0, true, under)
+		rep["homes"] = homes.get("metrics")
+	# last: all of it was set down by the ground as it was, eased to the page's floor round the plaza; now the ground follows
+	rep["fill"] = SbSeat.fill(g, mi, X.affine_inverse() * Transform3D(Basis.IDENTITY, g.position), X.affine_inverse() * (g.transform if mi == g else g.transform * mi.transform)) if mi != null else 0
+	a.set_meta("seat", rep)
+
+
+# The arcology's town past that disc, as _built_vols: each house's plot, each leg of its streets and of its line
+static func _arcology_vols(A: Dictionary, homes: Node) -> Array:
+	var out := []
+	var at: Array = A["at"]
+	var ry := float(A["ry"])
+	var B := Basis(Vector3.UP, ry)
+	var add := func(x: float, z: float, r: float, hw: float, hd: float) -> void:
+		var q := B * Vector3(x, 0.0, z)
+		out.append([float(at[0]) + q.x, float(at[2]) + q.z, cos(ry + r), sin(ry + r), hw, hd])
+	if homes != null:
+		for L: Dictionary in homes.get("lots"):
+			add.call(float(L["x"]), float(L["z"]), float(L["ry"]), float(L["w"]) * 0.5 + 0.3, float(L["d"]) * 0.5 + 0.3)
+	var D := SbSeat.SbHuman.data()
+	var lines: Array = (D["ways"] as Array).duplicate()
+	lines.append(D["line"])
+	for r: Array in lines:             # [width, x, z, x, z, ...], the page's plan
+		for i in range(1, r.size() - 3, 2):
+			var a := Vector2(float(r[i]), float(r[i + 1]))
+			var b := Vector2(float(r[i + 2]), float(r[i + 3]))
+			var m := (a + b) * 0.5
+			var hw := float(r[0]) * 0.5
+			add.call(m.x + SbSeat.SbHuman.PAGE.x, m.y + SbSeat.SbHuman.PAGE.z, atan2(b.x - a.x, b.y - a.y), hw, a.distance_to(b) * 0.5 + hw * 0.5)
+	return out
 
 
 # Longsong Monastery (settlements/longsong -> places/sq80bzd7ep-monastery): seated at pin, turned by ry (-LS.SITE.rot),
@@ -2108,6 +2175,7 @@ func _ensure_road_and_built_caches() -> void:
 			if p.get("arcology") is Dictionary and p["arcology"].get("at") is Array:
 				var aat: Array = p["arcology"]["at"]
 				_built_vols.append([float(aat[0]), float(aat[2]), 1.0, 0.0, 520.0, -1.0])
+				_built_vols.append_array(_arcology_vols(p["arcology"], (places_open[pid] as Node3D).get_node_or_null("Arcology/Homes")))
 			var pw: Node3D = places_open[pid]
 			var tags: Dictionary = pw.get_meta("tags", {}) if pw.has_meta("tags") else {}
 			for rk in tags:

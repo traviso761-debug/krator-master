@@ -858,6 +858,8 @@ static func sierra_material(sm: ShaderMaterial) -> void:
 		# the hills behind a big lake stand 4-5 km away); a river's banks are near. The march keeps its 32 steps either way
 		var still := sm.shader.resource_path.ends_with("water_still.gdshader")
 		sm.set_shader_parameter("ssr_far", 8000.0 if still else 600.0)
+		if not still:       # (a river under a cliff mirrors past the top of the screen: over the lakes' narrow fade its image ended in a line)
+			sm.set_shader_parameter("ssr_edge", Vector2(0.22, 0.4))
 	if glint_on():
 		sm.set_shader_parameter("glint_k", 1.0)
 	if waves_on() and sm.shader.resource_path.ends_with("water_still.gdshader"):

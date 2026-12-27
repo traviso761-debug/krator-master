@@ -594,37 +594,43 @@ static func clear_kit_cache() -> void:
 	_loaded_kit_glbs.clear()
 
 
+## the pieces the compounds stand (the _site_ and _stop_compound_layouts'), read from their kit with its textures by the kit
+## reader every town uses. A pack's pieces lie under one root and carry no textures: read as a plain scene, none was found
+## (2026-12-22). tn-camp-halt is a caravan's whole laager, 40 m by 55, so no layout takes it
+const KIT_PIECES := ["ds_vil_compound", "ds_vil_granary", "ds_vil_house_elder", "ds_vil_house_mid", "ds_vil_oasis_qasr", "ds_vil_salt_shed", "ds_vil_saqiya_well", "ds_vil_shade_loggia", "ds_vil_watch_post", "tn-bell-m", "tn-black-l", "tn-black-m", "tn-fly-m", "tn-marquee-m", "tn-ridge-m", "tn-yurt-m"]
+
+
 static func _ensure_kit_loaded(glb_path: String) -> void:
 	if _loaded_kit_glbs.has(glb_path):
 		return
 	_loaded_kit_glbs[glb_path] = true
 	if not FileAccess.file_exists(glb_path) or KratorGalleryNav.is_lfs_pointer(glb_path):
 		return
-	var doc := GLTFDocument.new()
-	var st := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(glb_path), st) != OK:
-		return
-	var scene_root := doc.generate_scene(st) as Node3D
-	if scene_root == null:
-		return
-	var kids: Array[Node] = []
-	for ch in scene_root.get_children():
-		kids.append(ch)
-	for ch: Node in kids:
-		if ch is Node3D:
-			scene_root.remove_child(ch)
-			var proto := ch as Node3D
-			var pname := String(proto.name)
-			KratorTrailsideSetpieces._convert_colliders_in_place(proto, pname)
-			var rec := {
-				"id": pname,
-				"name": pname.trim_suffix("__v0").replace("_", " "),
-				"key": pname,
-				"family": "Oasis Compound Structure",
-			}
-			proto.set_meta("krator_piece_record", rec)
-			_kit_proto_cache[pname] = proto
-	scene_root.free()
+	var kit := glb_path.get_file().get_basename()
+	var city := KratorMultikitCity.new(glb_path.get_base_dir(), kit)
+	for nm: String in KIT_PIECES:
+		if (kit == "tents") == nm.begins_with("tn-"):
+			city.only_protos["%s:%s#0" % [kit, nm]] = true
+	city.ensure_kit(kit)
+	for pid: String in city.only_protos:
+		var P: Dictionary = city.protos.get(pid, {})
+		if P.is_empty():
+			push_warning("catch_bowl_network: %s has no %s" % [glb_path, pid])
+			continue
+		var pname := pid.get_slice(":", 1).trim_suffix("#0")
+		var proto := Node3D.new()
+		proto.name = pname
+		for sf_v: Variant in (P["surfaces"] as Array):
+			var sf: Dictionary = sf_v
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sf["arrays"])
+			if sf["material"] != null:
+				am.surface_set_material(0, sf["material"])
+			var mi := MeshInstance3D.new()
+			mi.mesh = am
+			proto.add_child(mi)
+		proto.set_meta("krator_piece_record", {"id": pname, "name": pname.replace("_", " "), "key": pname, "family": "Oasis Compound Structure"})
+		_kit_proto_cache[pname + "__v0"] = proto
 
 
 static func _instantiate_kit_piece(piece_name: String) -> Node3D:
@@ -881,7 +887,7 @@ static func _site_compound_layout(sid: String) -> Dictionary:
 				],
 				"kits": [
 					["tn-ridge-m__v0", Vector2(-22.0, -12.0), 0.4],
-					["tn-camp-halt__v0", Vector2(22.0, -14.0), -0.4],
+					["tn-fly-m__v0", Vector2(22.0, -14.0), -0.4],
 				],
 				"stations": [
 					["stalker_pneumatic_gategun_turret", Vector2(0.0, 20.0), 0.0],
@@ -921,7 +927,7 @@ static func _stop_compound_layout(stop_id: String, skind: String) -> Dictionary:
 				],
 				"kits": [
 					["tn-fly-m__v0", Vector2(20.0, -12.0), -0.4],
-					["tn-camp-halt__v0", Vector2(-14.0, 16.0), 0.25],
+					["tn-fly-m__v0", Vector2(-14.0, 16.0), 0.25],
 				],
 				"stations": [],
 			}
@@ -995,7 +1001,7 @@ static func _stop_compound_layout(stop_id: String, skind: String) -> Dictionary:
 					["StalkerGate_KeptWayhouseAndTank", Vector2(-18.0, -10.0), 0.3],
 				],
 				"kits": [
-					["tn-camp-halt__v0", Vector2(16.0, 10.0), -0.4],
+					["tn-fly-m__v0", Vector2(16.0, 10.0), -0.4],
 				],
 				"stations": [],
 			}
@@ -1135,7 +1141,7 @@ func _build_compound_registry(meta: Dictionary) -> void:
 			"is_outlaw": true,
 			"layout": {
 				"setpieces": [[sp_root, Vector2(0.0, 0.0), 0.0]],
-				"kits": [["tn-black-l__v0", Vector2(-16.0, 10.0), 0.4], ["tn-camp-halt__v0", Vector2(14.0, -10.0), -0.3]],
+				"kits": [["tn-black-l__v0", Vector2(-16.0, 10.0), 0.4], ["tn-fly-m__v0", Vector2(14.0, -10.0), -0.3]],
 				"stations": [],
 			},
 			"spawned": false,

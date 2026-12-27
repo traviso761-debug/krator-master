@@ -1,0 +1,33 @@
+{
+ "build": "godot/data/kit_tex/lake-pirates",
+ "note": "Godot only: sets that arrived after the HTML pages were retired. Read before the kit's own pack (krator/multikit_city.gd tex_dirs_of), so the page packs and their hashes stay as they are.",
+ "size": 1024,
+ "families": {
+  "hfTurfWall": {
+   "lib": "wall.sod.blocks",
+   "scale": [
+    1.4,
+    1.4
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.15,
+   "specular": 0.2
+  },
+  "hfBasalt": {
+   "lib": "wall.stone.dry",
+   "scale": [
+    1.8,
+    1.8
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": 0.56
+   },
+   "roughLift": 0.15,
+   "specular": 0.3
+  }
+ }
+}

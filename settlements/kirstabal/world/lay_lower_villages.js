@@ -289,18 +289,20 @@ for (const vmeta of G.villages) {
   }
 
   // 1. Waterfront quay at shore edge (z = -6..-12, facing north -z out onto Lake Qiblai)
-  pushLot('xa_quay', 0, 0, -4, 0, 1.4, { id: `ll.${vmeta.key}.quay`, kind: 'quay', water: true, base: -6.0 });
+  pushLot('xa_quay', 0, 0, -4, Math.PI, 0, { id: `ll.${vmeta.key}.quay`, kind: 'quay', water: true, base: -6.0 });
   if (vmeta.trade === 'fishery') {
-    pushLot('xa_quay', 0, -38, -4, 0, 1.4, { id: `ll.${vmeta.key}.quay.w`, kind: 'quay', water: true, base: -6.0 });
-    pushLot('xa_quay', 0, 38, -4, 0, 1.4, { id: `ll.${vmeta.key}.quay.e`, kind: 'quay', water: true, base: -6.0 });
+    pushLot('xa_quay', 0, -38, -4, Math.PI, 0, { id: `ll.${vmeta.key}.quay.w`, kind: 'quay', water: true, base: -6.0 });
+    pushLot('xa_quay', 0, 38, -4, Math.PI, 0, { id: `ll.${vmeta.key}.quay.e`, kind: 'quay', water: true, base: -6.0 });
   }
 
   // 2. Moored boats strictly in wet water (mask == 1)
+  // the launch lies off the quay's own boats, which stand out as far as the shore shelves (godot/xanadu/xa_shore.gd seat_quays)
+  const launchZ = { temple: -38, rice: -42 }[vmeta.trade] || -32;
   const boatDefs = vmeta.trade === 'fishery'
     ? [['xa_launch', 0, -18, -32, 0.3], ['xa_lake_barge', 1, 22, -38, -0.2], ['xa_dugout', 0, -48, -26, 0.5], ['xa_dugout', 0, -36, -24, 0.1], ['xa_dugout', 0, 44, -26, -0.4]]
     : vmeta.trade === 'hamlet'
       ? [['xa_dugout', 0, -12, -26, 0.2], ['xa_dugout', 0, 12, -26, -0.2]]
-      : [['xa_launch', 0, 0, -32, 0.0], ['xa_dugout', 0, -24, -26, 0.25], ['xa_dugout', 0, 26, -26, -0.25]];
+      : [['xa_launch', 0, 0, launchZ, 0.0], ['xa_dugout', 0, -24, -26, 0.25], ['xa_dugout', 0, 26, -26, -0.25]];
   for (const [bk, bv, bx, bz, bry] of boatDefs) {
     if (maskAt(bx, bz) === 1) {
       const bres = resolveProto(bk, bv);

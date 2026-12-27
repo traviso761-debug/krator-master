@@ -3,6 +3,8 @@ extends SceneTree
 ##   & godot_console --headless --path godot --script res://tests/erewhon_test.gd
 
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
+const APART := 0.7            # metres from one spot to the next, at the least
+const ON_ONE_SPOT := 0.6      # two people nearer than this stand on one spot (the town audit's C11)
 
 const REQUIRED_FILES := [
 	"res://data/erewhon/ground.json",
@@ -28,6 +30,18 @@ var _walk_targets: Array = []
 var _walk_idx := 0
 var _walk_ticks := 0
 var _walk_grounded := 0
+
+
+## er_works' trees and reeds, told where they stand and not drawn (a MultiMesh gives no transforms back in a headless run)
+class Trees extends "res://erewhon/er_works.gd":
+	var at := PackedVector2Array()
+
+	func _emit_tree_mm(_to: Node3D, _name: String, xfs: Array, _cypress: bool) -> void:
+		for xf: Transform3D in xfs:
+			at.append(Vector2(xf.origin.x, xf.origin.z))
+
+	func _emit_reeds_mm(_to: Node3D, xfs: Array) -> void:
+		_emit_tree_mm(null, "", xfs, false)
 
 
 func ok(label: String, good: bool, detail: String = "") -> void:
@@ -100,6 +114,9 @@ func _physics_process(_dt: float) -> bool:
 	if phase == 0 and frame == 4:
 		_check_erewhon_ground()
 		_check_erewhon_town_and_interiors()
+		_check_erewhon_seats()
+		_check_erewhon_spots()
+		_check_erewhon_on_foot()
 		_check_erewhon_sim()
 		phase = 1
 		_walk_targets = [
@@ -258,12 +275,216 @@ func _check_erewhon_town_and_interiors() -> void:
 	ok("Sim beds in furnished houses lie on drawn beds", on_bed >= 300 and off_bed == 0, "on=%d off=%d" % [on_bed, off_bed])
 
 
+## the open-air pieces set down right: the quays and washing stairs by the lake as their kit drew them for it, the garden and the parterre level
+## and out of the road
+func _check_erewhon_seats() -> void:
+	var town: RefCounted = er_scene.get("town")
+	var g: RefCounted = er_scene.get("ground")
+	var floors: Dictionary = (town.get_script() as Script).get_script_constant_map()["FLOORS"].duplicate()
+	floors["xa_quay"] = [[-12.0, -3.5, 12.0, 3.5, 1.15, 1.15]]
+	floors["xa_ghat"] = [[-9.4, -8.0, 9.4, -2.0, 0.03, 0.03], [-9.4, -2.0, 9.4, 8.0, -0.22, -2.64]]
+	var LAKE := -520.0
+	var afloat: Array = []      # the small quays whose boats hang over the lake or lie under it: how high the bottom of their hulls is, and the top
+	var stairs: Array = []      # the washing stairs that do not run down into the lake, or whose landing is not at the shore
+	var buried: Array = []      # ground over a floor
+	var in_road: Array = []
+	var n := 0
+	for L: Dictionary in town.call("_plan_lots"):
+		var key := str(L["key"])
+		if not key in ["xa_quay", "xa_ghat", "xa_harbour_quay", "xa_garden", "xa_parterre"]:
+			continue
+		n += 1
+		var at := Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), float(L["y"]), float(L["z"])))
+		if key == "xa_quay" and (at.origin.y - 0.35 > LAKE - 0.1 or at.origin.y + 0.46 < LAKE + 0.1):
+			afloat.append([L["id"], snappedf(at.origin.y - 0.35 - LAKE, 0.01), snappedf(at.origin.y + 0.46 - LAKE, 0.01)])
+		if key == "xa_ghat":
+			var low := at * Vector3(0.0, -2.75, 8.0)
+			var back := at * Vector3(0.0, -0.28, -9.0)      # (a step under its landing)
+			if low.y > LAKE or float(g.height_at(low.x, low.z)) > LAKE or absf(float(g.height_at(back.x, back.z)) - back.y) > 0.3 or absf(at.origin.y - LAKE - 1.2) > 0.1:
+				stairs.append([L["id"], "foot %.2f over the lake, its bed %.2f, the shore %.2f over the landing" % [low.y - LAKE,
+					float(g.height_at(low.x, low.z)) - LAKE, float(g.height_at(back.x, back.z)) - back.y]])
+		var worst := 0.0
+		for f: Array in floors.get(key, []):
+			for j in 13:
+				for i in 13:
+					var p := at * Vector3(lerpf(f[0], f[2], i / 12.0), lerpf(f[4], f[5], j / 12.0), lerpf(f[1], f[3], j / 12.0))
+					if key == "xa_harbour_quay" or (key == "xa_garden" and f[5] < f[4]):      # its yard is the shore's own; the steps run out into the ground
+						continue
+					worst = maxf(worst, float(g.height_at(p.x, p.z)) - p.y)
+					for w: Dictionary in (town.get("laid") as Dictionary)["ways"]:
+						for k in range(1, (w["pts"] as Array).size()):
+							var a := Vector2(w["pts"][k - 1][0], w["pts"][k - 1][1])
+							var b := Vector2(w["pts"][k][0], w["pts"][k][1])
+							var q := Vector2(p.x, p.z)
+							if q.distance_to(Geometry2D.get_closest_point_to_segment(q, a, b)) < float(w["w"]) * 0.5 and not in_road.has(L["id"]):
+								in_road.append(L["id"])
+		if worst > 0.08:
+			buried.append([L["id"], key, snappedf(worst, 0.01)])
+	ok("Erehwon's moored boats float", afloat.is_empty() and n == 8, str(afloat))
+	ok("Erehwon's washing stairs run from the shore down into the lake", stairs.is_empty(), str(stairs))
+	ok("Erehwon's landings, quays, garden and parterre stand clear of the ground", buried.is_empty(), str(buried))
+	ok("Erehwon's open-air pieces stand clear of the roads", in_road.is_empty(), str(in_road))
+	# on what is drawn: a lamp's post up to its lantern, and nothing across the garden's gates
+	var post := _drawn_between("xanadu:xa_harbour_quay#0", Vector3(8.0, 3.0, -4.4), Vector3(9.0, 3.0, -4.4)) and _drawn_between("xanadu:xa_harbour_quay#0", Vector3(-9.0, 3.0, -4.4), Vector3(-8.0, 3.0, -4.4))
+	ok("Erehwon's quay lamps have a post up to the lantern", post)
+	var shut: Array = [-6.0, 0.0, 6.0].filter(func(u: float) -> bool: return _drawn_between("xanadu:xa_garden#0", Vector3(u, 0.8, 17.0), Vector3(u, 0.8, 13.0)))
+	ok("Erehwon's garden gates are open, its wall between them stands", shut.is_empty() and _drawn_between("xanadu:xa_garden#0", Vector3(3.0, 0.8, 17.0), Vector3(3.0, 0.8, 13.0))
+		and _drawn_between("xanadu:xa_garden#0", Vector3(12.0, 0.8, 17.0), Vector3(12.0, 0.8, 13.0)), "shut at u %s" % str(shut))
+
+
+func _drawn_between(proto: String, a: Vector3, b: Vector3) -> bool:
+	for s: Dictionary in ((er_scene.get("town").get("city").get("protos") as Dictionary)[proto] as Dictionary)["surfaces"]:
+		var V: PackedVector3Array = s["arrays"][Mesh.ARRAY_VERTEX]
+		var I: Variant = s["arrays"][Mesh.ARRAY_INDEX]
+		for k in range(0, (I as PackedInt32Array).size() if I != null else V.size(), 3):
+			var t: Array = [k, k + 1, k + 2].map(func(i: int) -> Vector3: return V[I[i]] if I != null else V[i])
+			if Geometry3D.segment_intersects_triangle(a, b, t[0], t[1], t[2]) != null:
+				return true
+	return false
+
+
+## where the town's people stand in the open: a spot for each who works at a place, and every spot dry, on the floor that is drawn there, clear of
+## whatever is solid and of the trees, and apart from all the others
+func _check_erewhon_spots() -> void:
+	var sim: Node = er_scene.get("sim")
+	var town: RefCounted = er_scene.get("town")
+	var g: RefCounted = er_scene.get("ground")
+	var space := er_scene.get_world_3d().direct_space_state
+	var trees := Trees.new()
+	trees.call("_build_flora", town, g, null)
+	var one := PhysicsShapeQueryParameters3D.new()      # somebody who stands there, from the shins up
+	one.shape = CapsuleShape3D.new()
+	one.shape.radius = 0.3
+	one.shape.height = 1.45
+	one.exclude = [(er_scene.get("walker") as CharacterBody3D).get_rid()]
+	var at_work := {}
+	for c: Dictionary in sim.get("citizens"):
+		at_work[c["work"]] = int(at_work.get(c["work"], 0)) + 1
+	var few: Array = []
+	var wet: Array = []
+	var off: Array = []
+	var hit: Array = []
+	var near: Array = []
+	var all: Array = []
+	for p: Dictionary in (sim.get("places") as Dictionary).values():
+		if not bool(p["outdoor"]):
+			continue
+		if int(p.get("work_spots", (p["spots"] as Array).size())) < int(at_work.get(p["id"], 0)):
+			few.append([p["id"], at_work[p["id"]]])
+		for q: Vector2 in p["spots"]:
+			var y := _floor(q)
+			var under := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(q.x, y + 1.0, q.y), Vector3(q.x, y - 1.0, q.y), 0xFFFFFFFF, one.exclude))
+			one.transform.origin = Vector3(q.x, y + 0.3 + 0.725, q.y)
+			var by := space.intersect_shape(one, 1)
+			if y < -519.99:
+				wet.append([p["id"], q])
+			if under.is_empty() or absf(float(under["position"].y) - y) > 0.2:      # (a street is drawn up to 0.18 m over the ground that is solid)
+				off.append([p["id"], q, snappedf(y - float(under.get("position", Vector3.INF).y), 0.01)])
+			if not by.is_empty() or Array(trees.at).any(func(t: Vector2) -> bool: return t.distance_to(q) < 1.0):
+				hit.append([p["id"], q, by[0]["collider"].name if not by.is_empty() else "a tree"])
+			if all.any(func(o: Vector2) -> bool: return o.distance_to(q) < APART):
+				near.append([p["id"], q])
+			all.append(q)
+	ok("Erehwon has a spot in the open for each who works there", few.is_empty(), str(few))
+	ok("Erehwon's spots are dry (%d of them)" % all.size(), wet.is_empty(), _some(wet))
+	ok("and on the floor that is there", off.is_empty(), _some(off))
+	ok("and clear of all that is solid, and of the trees (%d)" % trees.at.size(), hit.is_empty() and trees.at.size() > 100, _some(hit))
+	ok("and each %.1f m or more from the next" % APART, near.is_empty(), _some(near))
+
+
+## the player walks to where people work in the open: onto the quays, down the washing stairs, in between the fish racks. From one side or
+## another of the piece, straight there
+func _check_erewhon_on_foot() -> void:
+	var sim: Node = er_scene.get("sim")
+	var wk: CharacterBody3D = er_scene.get("walker")
+	var tried := 0
+	var lost: Array = []
+	for p: Dictionary in (sim.get("places") as Dictionary).values():
+		if not bool(p["outdoor"]) or not p.has("lot"):
+			continue
+		var L: Dictionary = p["lot"]
+		var mid := Vector2(float(L["x"]), float(L["z"]))
+		var out := Vector2(float(L["w"]), float(L["d"])) * 0.5 + Vector2(2.0, 2.0)
+		for k in int(p.get("work_spots", 1)):
+			var to: Vector2 = p["spots"][k]
+			var there := false
+			var end := Vector3.ZERO
+			var from: Array = []       # behind the piece and before it, straight and slantwise, and at its ends
+			for u: float in [0.0, -4.0, 4.0, -8.0, 8.0]:
+				from.append_array([Vector2(u, -out.y), Vector2(u, out.y)])
+			for u: float in [-out.x, out.x]:
+				from.append(Vector2(u, (to - mid).rotated(float(L["ry"])).y))
+			for q: Vector2 in from:
+				var at := mid + q.rotated(-float(L["ry"]))
+				wk.global_position = Vector3(at.x, _floor(at) + 0.1, at.y)
+				wk.velocity = Vector3.ZERO
+				for tick in 60 + int(at.distance_to(to) * 12.0):
+					var way := (to - Vector2(wk.global_position.x, wk.global_position.z))
+					if way.length() < 0.15:
+						break
+					way = way.normalized() * 6.0
+					var on := Vector3(way.x, 0.0, way.y) / 60.0      # (up a low step as the player goes up one: esper.gd _physics_process)
+					var by := wk.move_and_collide(on, true) if wk.is_on_floor() else null
+					if by != null and by.get_normal().y < 0.58 and not wk.test_move(wk.global_transform.translated(Vector3(0.0, 0.65, 0.0)), on):
+						wk.global_position.y += 0.42
+					wk.velocity = Vector3(way.x, -0.5 if wk.is_on_floor() else wk.velocity.y - 20.0 / 60.0, way.y)
+					wk.move_and_slide()
+				end = wk.global_position
+				there = Vector2(end.x, end.z).distance_to(to) < 0.2 and absf(end.y - _floor(to)) < 0.25
+				if there:
+					break
+			tried += 1
+			if not there:
+				lost.append([p["id"], k, to, end])
+	ok("Erehwon's player gets on foot to where people work in the open (%d spots)" % tried, lost.is_empty() and tried > 0, _some(lost))
+
+
+## where one stands in Erewhon: on what is drawn there (krator/sim/town/ktown_footing.gd)
+func _floor(at: Vector2) -> float:
+	return (er_scene.get("sim") as Node).get("footing").call("floor_at", at)
+
+
+func _some(them: Array) -> String:
+	return "%d: %s" % [them.size(), str(them.slice(0, 5))] if not them.is_empty() else ""
+
+
+## a day of the town's people, looked at every ten minutes: nobody who stands in the open is on somebody else's spot, and by day there are
+## people on the square
+func _check_erewhon_day(sim: Node) -> void:
+	var on := {}                      # place id -> how often somebody stood on another there
+	var most := 0
+	var square := {}                  # hour -> how many stand on the square
+	for m in range(10, 1441, 10):
+		sim.call("step_minutes", 10.0)
+		var them := []
+		var cells := {}
+		for c: Dictionary in sim.get("citizens"):
+			var at: Dictionary = sim.call("citizen_pos", c)
+			if bool(at["outdoor"]) and not bool(at["moving"]):
+				(cells.get_or_add(Vector2i(((at["pos"] as Vector2) / ON_ONE_SPOT).floor()), []) as Array).append(them.size())
+				them.append([c["place"], at["pos"]])
+		for i in them.size():
+			var q: Vector2 = them[i][1]
+			var cell := Vector2i((q / ON_ONE_SPOT).floor())
+			var alone := true
+			for d in 9:
+				alone = alone and (cells.get(cell + Vector2i(d % 3 - 1, d / 3 - 1), []) as Array).all(func(j: int) -> bool: return j == i or (them[j][1] as Vector2).distance_to(q) >= ON_ONE_SPOT)
+			if not alone:
+				on[them[i][0]] = int(on.get(them[i][0], 0)) + 1
+		most = maxi(most, them.size())
+		var hour := int(fposmod(float(sim.get("clock_min")) / 60.0, 24.0))
+		square[hour] = maxi(int(square.get(hour, 0)), them.filter(func(o: Array) -> bool: return o[0] == "er.square").size())
+	ok("Erehwon's people each have a spot of their own, all day (at most %d stand in the open at once)" % most, on.is_empty() and most > 0, str(on))
+	var by_day: Array = range(8, 20).map(func(h: int) -> int: return square[h])
+	ok("and there are people on the square by day", by_day.min() >= 10, "hour by hour from 8: %s" % str(by_day))
+
+
 func _check_erewhon_sim() -> void:
 	var sim: Node = er_scene.get("sim")
 	ok("Erehwon sim layer active", sim != null)
 	if sim == null:
 		return
-	sim.call("step_minutes", 1440.0)
+	_check_erewhon_day(sim)
 	sim.call("tick_frame", 0.1, float(sim.get("clock_min")) / 1440.0, fposmod(float(sim.get("clock_min")) / 60.0, 24.0), Vector3(-310.0, -507.0, 145.0))
 	var sm: Dictionary = sim.get("metrics")
 	var rep: Dictionary = sim.call("get_ledger_report")

@@ -13,6 +13,7 @@ const KratorCaravanSpawnerScript := preload("res://krator/caravan_spawner.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaInteriorBuilder := preload("res://xanadu/xa_interior_builder.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const XaShore := preload("res://xanadu/xa_shore.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 
 const GROUND_SHADER := preload("res://esper/es_ground.gdshader")
@@ -386,6 +387,7 @@ func place_runtime_glb(parent: Node3D, glb_path: String, nm: String, pos: Vector
 	else:
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
 		var node: Node = doc.generate_scene(st)
@@ -421,6 +423,7 @@ func place_runtime_glb_node(parent: Node3D, glb_path: String, node_name: String,
 	else:
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
 		var gen: Node = doc.generate_scene(st)
@@ -586,6 +589,9 @@ func place_multidir_kit_lots(kit_dirs_by_kit: Dictionary, lots: Array, batch_nam
 
 	for L_v: Variant in lots:
 		var L2: Dictionary = L_v
+		if XaShore.is_quay(L2):
+			XaShore.add_quay_colliders(L2, static_body)
+			continue
 		# a hollow kit building (godot/xanadu/xa_rooms.gd: its pack drawn round its interior set item's rooms): its walls,
 		# floors and stairs instead of the one footprint box
 		var nr := XaRooms.add_colliders(L2, static_body)

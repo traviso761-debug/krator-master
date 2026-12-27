@@ -33,7 +33,7 @@ func setup(p_host: Node3D, p_sim: Node3D, p_talk: CanvasLayer) -> void:
 		var preset: Dictionary = PlayerAvatar.sanitize_preset((BP_HEROES[hero] as Dictionary)["preset"])
 		var m := Member.new()
 		add_child(m)
-		m.setup(preset, Callable(host, "height_at"))
+		m.setup(preset, ground_y)
 		var at := post(hero)
 		var p2: Vector2 = at["pos"]
 		m.place(Vector3(p2.x, _y_at(p2, at), p2.y), float(at["yaw"]))
@@ -50,13 +50,17 @@ func post(hero: String) -> Dictionary:
 	if hero == "kamal":
 		var rc: Vector2 = sim.get("raid_camp")
 		var to_quay := (Vector2(-135.0, -125.0) - rc).normalized()
-		var at: Vector2 = rc + to_quay * 2.2
-		return {"pos": at, "yaw": atan2(to_quay.x, to_quay.y), "shown": true, "y": 3.2}
+		return {"pos": (sim.get("_camp") as Array)[-1], "yaw": atan2(to_quay.x, to_quay.y), "shown": true, "y": 3.2}
 	return super.post(hero)
 
 
+## on what is drawn there: the quay's deck, the vault's wharf (where the sim runs without its town there is only the host's ground)
+func ground_y(x: float, z: float) -> float:
+	return float(sim.call("foot_y", x, z)) if sim.get("footing") != null else super.ground_y(x, z)
+
+
 func _y_at(p2: Vector2, at: Dictionary) -> float:
-	return float(at["y"]) if at.has("y") else float(host.call("height_at", p2.x, p2.y))
+	return float(at["y"]) if at.has("y") and sim.get("footing") == null else ground_y(p2.x, p2.y)
 
 
 static func presets() -> Array:

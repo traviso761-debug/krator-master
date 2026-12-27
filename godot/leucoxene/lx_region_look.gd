@@ -354,6 +354,7 @@ func _load_trade_glb(rel_res: String) -> Node3D:
 		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(abs_p, st) != OK:
 		_trade_cache[rel_res] = null
 		return null
