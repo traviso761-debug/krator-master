@@ -723,6 +723,18 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
 - **A worker task is forgotten once joined, and its id then reads "not completed" for ever**: a loop on `is_task_completed` after someone else's join never
   ends. Join tracked tasks with `KWorkers.join` alone, which remembers them (`tests/kworkers_twice_test.gd`). A scene added in a test's `_init` leaves
   the tree after the autoloads, so `KRunGuard` drains its tasks first. A run that times out may have passed: read its output before its exit.
+- **A shader's `light()` runs once a light and must add** (`DIFFUSE_LIGHT +=`): `realistic_tree.gdshader` assigned, so the last light replaced the rest:
+  square patches beside lamps, and a light of energy 0 wiped the sun off every leaf. A floor under `ATTENUATION`, or a term without it, is for
+  directional lights only. Test: `tests/lplant/tree_light_shots.gd`.
+- **From the south-east basins (2026-12-26 merge; the whole list is in `openworld/se-basins/PLAN.md`)**:
+  - Key a lake's sheet by its tile and its level, not by a part of its id: a three-part key drew one 15 x 74 km sheet 1 km up. A lake stands no higher
+    than its lowest outlet, and one whose ground a landform has dug away is dry.
+  - Cut a page's landform into drawn ground as depths under the drawn ground, not at the page's own heights: those raise a box where the ground is
+    lower and lose a wall where it falls away.
+  - A builder that reads its page's sky, clock or frame has none in the open world: fog decks drew full day at night, haze glowed white, caravans stood
+    kilometres up. The region sets daylight, sun and haze each frame, and moves each spawner's rig by its parent transform once.
+  - `godot/data` has a `.gdignore`: `load()` finds no importer there, so read a texture from its file.
+  - A shot after a long jump waits for the ground at its spot, then reads heights: before that `height_at` gives the coarse far value.
 - **A test without its arguments fails like a broken world**: the `xanadu_*` tests want `'--' --drawn` (see each header). PowerShell drops a bare
   `--` in `& godot ... -- --drawn`; quote it, or use Start-Process with a list.
 - **Picture a scene's first view on a real card after merging any change to the look tiers**, beside the published build. The feature-gap branch turned
