@@ -15,6 +15,7 @@ var passes := 0
 const TOL := 0.02          # m: the grip frame on the prop's grip, the pad on its seat
 const HEAD_CLEAR := 0.02   # m between the skull (0.09 round its middle) and the tube's shell, at least
 const R_TUBE := 0.112      # the tube's widest (its bronze bands)
+const IDLE := 160          # steps of 0.05 s: a whole idle (idle_8)
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -150,24 +151,28 @@ func _process(_dt: float) -> bool:
 	ok("the sight is clear of her head", pod_clear >= 0.01, "%.3f m" % pod_clear)
 	# the left forearm, crossing under the tube to the forend, clear of her face: the forearm's line (the gauntlet 0.05
 	# round it) from the head joint (the jaw 0.08 round it) and from the skull's middle (0.09)
-	var la_f: Vector3 = bone.call("LeftForeArm")
 	# (her chin and mouth: 0.1 m ahead of the head joint along her facing, a little down, 0.05 round)
-	var chin := (bone.call("Head") as Vector3) + fw * 0.1 - Vector3.UP * 0.02
-	var face := INF
-	for c_v: Array in [[bone.call("Head") as Vector3, 0.08], [skull, 0.09], [chin, 0.05]]:
-		var c: Vector3 = c_v[0]
-		face = minf(face, c.distance_to(Geometry3D.get_closest_point_to_segment(c, la_f, lw)) - float(c_v[1]) - 0.05)
+	var off_face := func() -> float:
+		var head: Vector3 = bone.call("Head")
+		var least := INF
+		for c_v: Array in [[head, 0.08], [head + Vector3.UP * 0.08, 0.09], [head + fw * 0.1 - Vector3.UP * 0.02, 0.05]]:
+			var c: Vector3 = c_v[0]
+			least = minf(least, c.distance_to(Geometry3D.get_closest_point_to_segment(c, bone.call("LeftForeArm"), bone.call("LeftHand"))) - float(c_v[1]) - 0.05)
+		return least
+	var face: float = off_face.call()
 	ok("her left forearm is clear of her face", face >= 0.02, "%.3f m" % face)
-	# without the left elbow's pole the forearm crosses nearer her chin (negative: the pole is what clears it)
-	arm.drop_elbow = false
-	_run(0.3)
-	var la_n: Vector3 = bone.call("LeftForeArm")
-	var lw_n: Vector3 = bone.call("LeftHand")
-	var face_n := INF
-	for c_v: Array in [[bone.call("Head") as Vector3, 0.08], [skull, 0.09], [chin, 0.05]]:
-		var c: Vector3 = c_v[0]
-		face_n = minf(face_n, c.distance_to(Geometry3D.get_closest_point_to_segment(c, la_n, lw_n)) - float(c_v[1]) - 0.05)
-	ok("without the left elbow's pole it crosses nearer her chin (negative)", face_n < face - 0.005, "%.3f m against %.3f m" % [face_n, face])
+	# without the left elbow's pole the forearm crosses nearer her chin (negative: the pole is what clears it). Not in every
+	# moment by as much, she looks about: where each comes nearest in a whole idle
+	var least := {}
+	for drop: bool in [true, false]:
+		arm.drop_elbow = drop
+		_run(0.3)
+		least[drop] = INF
+		for k in IDLE:
+			_run(0.05)
+			least[drop] = minf(least[drop], off_face.call())
+	ok("without the left elbow's pole it crosses nearer her chin (negative)", least[false] < least[true] - 0.005,
+		"%.3f m at the least against %.3f m" % [least[false], least[true]])
 	arm.drop_elbow = true
 	_run(0.3)
 	# a rocket leaves the tube's mouth along its axis

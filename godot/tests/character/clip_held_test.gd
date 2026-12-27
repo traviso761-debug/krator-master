@@ -1,5 +1,5 @@
 extends SceneTree
-## One who stays where a clip ended (somebody knocked down) costs no more per step than one that moves
+## One who stays where a clip ended (somebody knocked down) costs about what one that moves does per step
 ## (krator/character/kchar_figure.gd _advance, kchar_fade.gd last_pose), headless:
 ##   python3 tools/harness.py lock --lane auto --stall 60 --desc "held clip test" -- \
 ##     godot --headless --path godot --script res://tests/character/clip_held_test.gd
@@ -16,7 +16,8 @@ extends SceneTree
 const BODIES := ["mpfb_male", "mpfb_female", "mpfb_giant"]     # (the giant plays the man's own clips: one last pose for both)
 const FALLS := ["knock_down", "fall_down", "die", "dead", "ual_death", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"]
 const DT := 1.0 / 60.0
-const DEARER := 1.5              # a held step may cost this many times a moving one (it costs less: this is for a busy machine)
+const DEARER := 2.0              # a held step may cost this many times a moving one: less in full, in the light step half as much
+                                 # again, for one who lies is laid on the ground there (0.01 ms: kchar_lie.gd)
 
 var f := 0
 var fails := 0
@@ -306,5 +307,5 @@ func _cost(who: String, full: bool) -> void:
 				each.append(Time.get_ticks_usec() - t)
 			each.sort()
 			ms.append(each[100] / 1000.0)
-	ok("%s: a held step costs no more than a moving one" % who, ms[1] <= DEARER * ms[0],
+	ok("%s: a held step costs about what a moving one does" % who, ms[1] <= DEARER * ms[0],
 		"%.3f ms, moving %.3f; with the player advanced %.3f, moving %.3f" % [ms[1], ms[0], ms[3], ms[2]])

@@ -124,8 +124,9 @@ func _init(sk: Skeleton3D, hips: int, from: Animation, at: float, before: RefCou
 	_hips_old = _hips_shown
 
 
-## into `to`, wherever it begins (another one than before, where that had hardly come in)
-func into(to: Animation) -> void:
+## into `to`, wherever it begins (another one than before, where that had hardly come in). `own`: joint -> [its turn before the
+## figure's passes in the last step, the one they left it in] (KCharFigure._loose)
+func into(to: Animation, own := {}) -> void:
 	_to = to
 	_new = tracks(to, _sk, _hips)
 	_starts = true
@@ -134,8 +135,10 @@ func into(to: Animation) -> void:
 		if _new.of[b] < 0:
 			_only.append(b)
 	for b in _new.bones:
-		if not _turned.has(b):
-			_shown[b] = _sk.get_bone_pose_rotation(b)            # (nothing turned it yet: from where it stands)
+		if not _turned.has(b):           # (nothing turned it yet: from where it stands, what a hold turned it by left out)
+			var q := _sk.get_bone_pose_rotation(b)
+			var was: Array = own.get(b, [null, null])
+			_shown[b] = was[0] if was[1] != null and was[1] == q else q
 
 
 func _place(a: Animation, t: Tracks, at: float) -> Vector3:
