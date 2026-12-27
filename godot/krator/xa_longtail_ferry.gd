@@ -44,7 +44,7 @@ const FLOOR_Z1 := 5.0        # the forward bulkhead; the foredeck covers the bow
 const MID_Z := 2.25          # the open mid-deck: |z| < MID_Z, no benches
 const AISLE := 0.40          # half the aisle between the bench halves
 const BENCH_Z := [-2.7, -3.5, -4.3, -5.1, 2.7, 3.5]
-const SEAT_Y := 0.47         # the bench's top over the floor (the rowers' thwarts too: between the bodies' seated hips)
+const SEAT_Y := 0.47         # the bench's top over the floor (the rowers' thwarts too: a centimetre under the seated clips' own)
 const POSTS_Z := [-5.9, -4.32, -2.0, 2.0, 3.95]   # the aft middle post between the second and third rowers' tholes
 const CANOPY_Z0 := -6.15
 const CANOPY_Z1 := 4.65
@@ -71,25 +71,26 @@ const ROW_REST_T := 1.47              # held here at a stop: the recovery, the h
 const THOLE_BACK := 0.135             # the thole is this far aft of the rower's origin: the middle of the hands' travel
 const OAR_RATIO := 2.5                # outboard (thole to the blade's middle) over inboard (palm to thole)
 const BLADE_DEEP := -0.12             # the blade's middle at the finish, under the waterline (the blade 0.15 m wide)
-const SEAT_TOP := 0.47                # the thwart's top over the rower's origin (the clip's hips 0.52-0.62 over it)
-const PALM_YMAX_R := 0.746            # the right palm's highest over the origin (the tables' highest)
-const PALM_YMAX_L := 0.801            # the left palm's: the clip holds it 5 cm higher
+const SEAT_TOP := 0.47                # the thwart's top over the rower's origin (the clip's hips 0.61-0.62 over it)
+const PALM_YMAX_R := 0.815            # the right palm's highest over the origin (the tables' highest)
+const PALM_YMAX_L := 0.870            # the left palm's: the clip holds it 5 cm higher
 ## the palms (between the wrist and the middle knuckle) of the `row` clip in the figure's frame (it faces +z), 24 samples
-## over the stroke, the mean of mpfb_male and mpfb_female (each within 4.4 cm of it). Re-probe if the clip is rebaked.
-const PALM_R := [Vector3(-0.206, 0.658, 0.302), Vector3(-0.206, 0.658, 0.297), Vector3(-0.208, 0.657, 0.284),
-	Vector3(-0.210, 0.658, 0.260), Vector3(-0.213, 0.665, 0.223), Vector3(-0.216, 0.673, 0.182), Vector3(-0.217, 0.688, 0.131),
-	Vector3(-0.217, 0.708, 0.077), Vector3(-0.217, 0.726, 0.031), Vector3(-0.217, 0.739, -0.004), Vector3(-0.217, 0.746, -0.025),
-	Vector3(-0.217, 0.746, -0.030), Vector3(-0.217, 0.698, -0.030), Vector3(-0.217, 0.651, -0.030), Vector3(-0.217, 0.648, -0.025),
-	Vector3(-0.217, 0.645, -0.004), Vector3(-0.217, 0.641, 0.031), Vector3(-0.217, 0.636, 0.077), Vector3(-0.216, 0.637, 0.125),
-	Vector3(-0.213, 0.640, 0.172), Vector3(-0.211, 0.643, 0.217), Vector3(-0.209, 0.647, 0.254), Vector3(-0.207, 0.653, 0.280),
-	Vector3(-0.206, 0.657, 0.296)]
-const PALM_L := [Vector3(0.205, 0.693, 0.343), Vector3(0.206, 0.693, 0.339), Vector3(0.208, 0.695, 0.324),
-	Vector3(0.209, 0.701, 0.296), Vector3(0.212, 0.709, 0.261), Vector3(0.214, 0.723, 0.215), Vector3(0.214, 0.744, 0.158),
-	Vector3(0.214, 0.763, 0.105), Vector3(0.214, 0.781, 0.058), Vector3(0.214, 0.794, 0.024), Vector3(0.214, 0.801, 0.003),
-	Vector3(0.214, 0.801, -0.002), Vector3(0.214, 0.754, -0.003), Vector3(0.214, 0.706, -0.002), Vector3(0.214, 0.703, 0.003),
-	Vector3(0.214, 0.700, 0.024), Vector3(0.214, 0.696, 0.058), Vector3(0.214, 0.691, 0.105), Vector3(0.214, 0.685, 0.158),
-	Vector3(0.213, 0.683, 0.210), Vector3(0.210, 0.686, 0.254), Vector3(0.209, 0.687, 0.293), Vector3(0.207, 0.689, 0.322),
-	Vector3(0.206, 0.692, 0.338)]
+## over the stroke, the mean of mpfb_male and mpfb_female (each within 4.1 cm of it;
+## tests/character/sitter_feet_test.gd holds them to it). Re-probe if the clip is rebaked, or KCharTread seats either of them otherwise.
+const PALM_R := [Vector3(-0.205, 0.710, 0.305), Vector3(-0.206, 0.710, 0.300), Vector3(-0.208, 0.711, 0.286),
+	Vector3(-0.210, 0.714, 0.262), Vector3(-0.212, 0.723, 0.224), Vector3(-0.216, 0.733, 0.182), Vector3(-0.217, 0.751, 0.130),
+	Vector3(-0.217, 0.773, 0.074), Vector3(-0.217, 0.792, 0.027), Vector3(-0.217, 0.806, -0.009), Vector3(-0.217, 0.815, -0.030),
+	Vector3(-0.217, 0.814, -0.036), Vector3(-0.217, 0.767, -0.036), Vector3(-0.217, 0.720, -0.036), Vector3(-0.217, 0.716, -0.030),
+	Vector3(-0.217, 0.713, -0.009), Vector3(-0.217, 0.708, 0.027), Vector3(-0.217, 0.700, 0.074), Vector3(-0.215, 0.699, 0.123),
+	Vector3(-0.213, 0.701, 0.172), Vector3(-0.211, 0.701, 0.218), Vector3(-0.209, 0.703, 0.256), Vector3(-0.207, 0.707, 0.282),
+	Vector3(-0.206, 0.709, 0.299)]
+const PALM_L := [Vector3(0.206, 0.745, 0.346), Vector3(0.206, 0.746, 0.341), Vector3(0.208, 0.749, 0.326),
+	Vector3(0.210, 0.757, 0.298), Vector3(0.212, 0.767, 0.262), Vector3(0.215, 0.783, 0.215), Vector3(0.214, 0.806, 0.157),
+	Vector3(0.214, 0.828, 0.102), Vector3(0.214, 0.847, 0.054), Vector3(0.214, 0.861, 0.019), Vector3(0.214, 0.870, -0.003),
+	Vector3(0.214, 0.869, -0.008), Vector3(0.214, 0.822, -0.008), Vector3(0.214, 0.775, -0.008), Vector3(0.214, 0.771, -0.003),
+	Vector3(0.214, 0.768, 0.019), Vector3(0.214, 0.763, 0.054), Vector3(0.214, 0.756, 0.102), Vector3(0.215, 0.747, 0.157),
+	Vector3(0.213, 0.743, 0.210), Vector3(0.211, 0.743, 0.255), Vector3(0.209, 0.743, 0.295), Vector3(0.207, 0.743, 0.324),
+	Vector3(0.206, 0.745, 0.340)]
 const OAR_PIVOTS := ["Pivot_Oar_0_P", "Pivot_Oar_0_S", "Pivot_Oar_1_P", "Pivot_Oar_1_S", "Pivot_Oar_2_P", "Pivot_Oar_2_S"]
 
 const NZ := 64               # stations along the hull
@@ -163,7 +164,7 @@ const SPEC_ENGINE := {
 const SPEC_SWEEP := {
 	"native": "xa_longtail_ferry", "variant": "sweep", "culture": "xanadu",
 	"factions": ["xanadu", "erewhon"],
-	"bounds_whd": [7.566, 4.801, 20.199], "draft_m": DRAFT, "deck_y": DECK_Y,
+	"bounds_whd": [7.560, 4.801, 20.199], "draft_m": DRAFT, "deck_y": DECK_Y,
 	"hull_len_m": 15.0, "beam_m": BEAM,
 	"helm_offset": Vector3(0.0, DECK_Y, -6.3),
 	"passenger_offsets": PAX,
@@ -175,9 +176,9 @@ const SPEC_SWEEP := {
 		"Pivot_Oar_0_P", "Pivot_Oar_0_S", "Pivot_Oar_1_P", "Pivot_Oar_1_S", "Pivot_Oar_2_P", "Pivot_Oar_2_S"],
 	## the oarsmen (seat = seat(k), checked by tests/xa_longtail_oars_test.gd): a figure stands its origin on `seat`, turned `yaw` (aft), plays `clip`, held each frame at
 	## row_clip_time(hull) (`fig.player.seek(t, true)`) so its hands stay on the oars
-	"rowers": [{"seat": Vector3(0.0, 0.4643, -2.75), "yaw": PI, "clip": "row"},
-		{"seat": Vector3(0.0, 0.5152, -3.75), "yaw": PI, "clip": "row"},
-		{"seat": Vector3(0.0, 0.5837, -4.75), "yaw": PI, "clip": "row"}],
+	"rowers": [{"seat": Vector3(0.0, 0.3953, -2.75), "yaw": PI, "clip": "row"},
+		{"seat": Vector3(0.0, 0.4462, -3.75), "yaw": PI, "clip": "row"},
+		{"seat": Vector3(0.0, 0.5147, -4.75), "yaw": PI, "clip": "row"}],
 	"row_cycle_s": ROW_CYCLE,
 	## seats on the benches (bench_seats("sweep"), checked by tests/xa_longtail_oars_test.gd): XaLongtailFerry.sit_on(fig, seat)
 	"bench_seats": [

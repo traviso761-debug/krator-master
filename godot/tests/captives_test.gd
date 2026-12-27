@@ -59,6 +59,16 @@ func held(rid: String) -> Array:
 	return ((cap.get("restraints") as Dictionary)[rid] as Dictionary)["held"]
 
 
+# how much longer or shorter the bones of his arms and legs are than his own, the most of any (cm)
+func off_length(m: Node3D) -> float:
+	var fig: KCharFigure = m.get("fig")
+	var worst := 0.0
+	for b: String in ["LeftForeArm", "LeftHand", "RightForeArm", "RightHand", "LeftLeg", "LeftFoot", "RightLeg", "RightFoot"]:
+		var k := fig.skeleton.find_bone(b)
+		worst = maxf(worst, fig.skeleton.get_bone_pose_position(k).distance_to(fig.morph["t"][k]) * 100.0)
+	return worst
+
+
 func rec(m: Node3D) -> Dictionary:
 	return (cap.get("captives") as Dictionary).get(m, {})
 
@@ -116,6 +126,8 @@ func _process(_dt: float) -> bool:
 	var took := run(30.0, func() -> bool: return str(haul_of(b1).get("state", "")) == "carried")
 	var c1: Dictionary = (cap.get("carries") as Dictionary).get(b1, {})
 	ok("Kira walks to him and takes him over her shoulder (%.1f s)" % took, bool(go.get("ok", false)) and str(c1.get("mode", "")) == "shoulder" and bool(c1.get("lifted", false)))
+
+	var as_carried := off_length(r1)
 
 	# to the prisoner pole, and tied
 	var to: Dictionary = party.call("order_interact", pole, [kira], false)
@@ -187,7 +199,10 @@ func _process(_dt: float) -> bool:
 		bool(join.get("ok", false)) and (party.get("members") as Array).has(r1) and held(pole)[0] == null and not (cap.get("fallen") as Dictionary).has(r1))
 
 	# let go
+	var as_held := off_length(r4)
 	var lg: Dictionary = cap.call("release", r4)
+	var as_freed := off_length(r4)
+	ok("carried, locked in and let go, they are as long of arm and leg as they were (%.1f, %.1f and %.1f cm off)" % [as_carried, as_held, as_freed], maxf(as_carried, maxf(as_held, as_freed)) < 0.1)
 	var off := run(80.0, func() -> bool: return gone_n.has(r4))
 	ok("let go, he walks off and is gone (%.0f s)" % off, bool(lg.get("ok", false)) and held(cell)[0] == null and gone_n.has(r4))
 

@@ -535,6 +535,17 @@ func _town() -> void:
 				idle_workers += 1
 	ok(at_work == 40, "everyone at work at 10:00 (%d)" % at_work)
 	ok(idle_workers == 0, "no worker idling at a work spot (%d)" % idle_workers)
+	# there are no seats on the decks: who sits down to a meal, to a council or to the evening's talk sits on the boards
+	var sat := 0
+	var on_air := {}
+	for h: float in [6.3, 9.0, 12.3, 18.4, 20.0]:
+		tw.warp(h)
+		for p: Dictionary in tw.people:
+			if String(p["clip"]).contains("sit"):
+				sat += 1
+				if not String(p["clip"]).begins_with("sit_floor"):
+					on_air[String(p["clip"])] = true
+	ok(sat > 60 and on_air.is_empty(), "who sits sits on the boards (%d do through the day; as on a chair: %s)" % [sat, ", ".join(PackedStringArray(on_air.keys()))])
 	# every plan of the day reachable from home on the walk graph
 	var unreachable := 0
 	for p: Dictionary in tw.people:

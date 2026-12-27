@@ -12,14 +12,17 @@ extends RefCounted
 ##   S.link()                                   # each seat's table and hearth (and a backless bench turned to its table)
 ##   var id := S.find("eat", near, "room id")   # the best free seat for that: at a table, near, by the fire ...
 ##   S.claim(id, who); S.release(who)
-##   var f := S.frame(id, "eat", t)             # {clip, pos, yaw}: the figure's origin and clip t seconds after it got there
+##   var f := S.frame(id, "eat", t)             # {clip, pos, yaw, seat_h}: the figure's origin and clip t seconds after it got there
+##   fig.seat_h = f["seat_h"]                   # ... and how high its seat is (in a crowd's entry: e["seat_h"], erased when it has got up)
 ##   var u := S.rise(id, "eat", t)              # ... and getting up again
 ##
 ## The figure's placing is measured from the seated clips themselves (tests/probe_sit_clips.gd): the chair sit (ual_sit)
 ## has the hips 0.62 m up and 0.27 m behind the figure's origin, the seat's top 0.48 m up; a figure stands where it will
 ## sit from (its origin over the same spot), turns its back to the seat, and the sit-down clip takes its hips back and
-## down onto it. Everything here is data and arithmetic: the hosts draw it (krator/party/kparty_seats.gd for the party;
-## esper/es_sim_layer.gd for a town's crowd).
+## down onto it. A higher or a lower seat does not move the figure, which would lift its feet off the floor or put them
+## in it: it is told how high the seat is (KCharFigure.seat_h), and has its hips there and its feet on the floor. Only
+## to sit cross-legged on a low one is all of it up on the seat. Everything here is data and arithmetic: the hosts draw
+## it (krator/party/kparty_seats.gd for the party; esper/es_sim_layer.gd for a town's crowd).
 
 const SEAT_WORDS := ["bench", "diwan", "divan", "chair", "stool", "seat", "settle", "throne", "sofa", "couch", "majlis", "pouf", "ottoman"]
 const NOT_SEAT := ["alembic", "work", "tool", "loom", "carpenter", "craft", "potter", "smith", "anvil", "press", "grind", "glass", "lathe"]
@@ -41,12 +44,15 @@ const DOWN_S := 1.3
 const UP_CLIP := "ual_sit_up"
 const UP_S := 1.0
 const SWAP_S := 0.45                # the origin's shift between two seated clips whose hips lie differently
+const LOW_SWAP_S := 0.5             # ... and between the floor and a low seat: about as fast as the legs fold and unfold (KCharFigure.DOWN_FADE), or the hips dip into it, or hop
+const THEN := {DOWN_CLIP: "ual_sit", UP_CLIP: "idle"}      # these play once: what a figure goes on with, until it is told
 ## what each purpose is sat for with
 const CLIPS := {"eat": "sit_drink", "drink": "sit_drink", "relax": "ual_sit", "social": "ual_sit_talk", "sit": "ual_sit"}
-## each seated clip's hips over its own origin: (height, how far in front: - behind)
+## each seated clip's hips over its own origin: (height, how far in front: - behind). The neutral man's; a body whose clip sits lower, as the
+## woman's do, is lifted up to them as it is loaded (character/kchar_tread.gd), so a new seated clip for another height of seat goes in here
 const HIPS := {"ual_sit": Vector2(0.62, -0.27), "ual_sit_talk": Vector2(0.62, -0.27), "ual_sit_down": Vector2(0.62, -0.27),
 	"ual_sit_up": Vector2(0.62, -0.27), "sit_drink": Vector2(0.57, 0.01), "clap_sit": Vector2(0.62, -0.05),
-	"sit_crosslegged": Vector2(0.19, -0.02)}
+	"sit_crosslegged": Vector2(0.13, -0.01)}
 
 var seats: Array = []               # [{id, piece, key, room, at, floor_y, h, yaw, backed, table, hearth, by}]
 var tables: Array = []              # [{id, key, room, at, yaw, hu, hv, top}]
@@ -279,6 +285,11 @@ static func clip_for(purpose: String) -> String:
 	return str(CLIPS.get(purpose, "ual_sit"))
 
 
+## how high the seat is that a seated clip was made on
+static func made_for(clip: String) -> float:
+	return (HIPS.get(clip, HIPS["ual_sit"]) as Vector2).x - HIP_OVER
+
+
 func low(id: String) -> bool:
 	return float((by_id[id] as Dictionary)["h"]) < LOW_SEAT
 
@@ -293,14 +304,19 @@ func facing(id: String) -> float:
 	return float((by_id[id] as Dictionary)["yaw"])
 
 
-## the figure's origin sat in a seat with a clip (its hips onto the seat's hip point, the clip's own way)
+## how high a seat is, for the figure's `seat_h`: it stands on the floor, its hips up on the seat. NAN for a low one: cross-legged, all of it is
+func height(id: String) -> float:
+	return NAN if not by_id.has(id) or low(id) else float((by_id[id] as Dictionary)["h"])
+
+
+## the figure's origin sat in a seat with a clip (its hips over the seat's hip point, the clip's own way): on the floor, or up on a low seat
 func origin(id: String, clip: String) -> Vector3:
 	var s: Dictionary = by_id[id]
 	var hp: Vector2 = HIPS.get(clip, HIPS["ual_sit"])
 	var f := Vector3(sin(float(s["yaw"])), 0.0, cos(float(s["yaw"])))
 	var at: Vector3 = s["at"]
 	var o := at - f * hp.y
-	o.y = at.y + HIP_OVER - hp.x
+	o.y = at.y if low(id) else float(s["floor_y"])       # (cross-legged one sits with all of it on the ground: character/kchar_ground.gd)
 	return o
 
 
@@ -311,9 +327,9 @@ func stand_spot(id: String) -> Vector3:
 	return o
 
 
-## t seconds after the sitter reached its stand spot: {clip, pos, yaw, once}. The sit-down clip first (the origin eased up
-## to its seated height while the clip takes the hips back onto the seat), then the purpose's own clip (eased across to
-## where that clip has the hips)
+## t seconds after the sitter reached its stand spot: {clip, pos, yaw, seat_h, once}. The sit-down clip first (it takes the hips
+## back and down onto the seat, as high as the figure is told that is, its `seat_h`), then the purpose's own clip (the origin
+## eased across to where that clip has the hips)
 func frame(id: String, purpose: String, t: float) -> Dictionary:
 	var yaw := facing(id)
 	var st := stand_spot(id)
@@ -322,25 +338,21 @@ func frame(id: String, purpose: String, t: float) -> Dictionary:
 		# (a low seat: the sit-down clip as far as the knees bend, then down cross-legged onto the cushion)
 		var bend := DOWN_S * 0.55
 		if t < bend:
-			return {"clip": DOWN_CLIP, "pos": st, "yaw": yaw, "once": true}
-		return {"clip": clip, "pos": st.lerp(origin(id, clip), smoothstep(0.0, 1.0, (t - bend) / (DOWN_S - bend))), "yaw": yaw, "once": false}
-	var sat := origin(id, "ual_sit")
+			return {"clip": DOWN_CLIP, "pos": st, "yaw": yaw, "seat_h": NAN, "once": true}
+		return {"clip": clip, "pos": st.lerp(origin(id, clip), smoothstep(0.0, 1.0, (t - bend) / LOW_SWAP_S)), "yaw": yaw, "seat_h": NAN, "once": false}
 	if t < DOWN_S:
-		var k := smoothstep(0.0, 1.0, t / DOWN_S)
-		return {"clip": DOWN_CLIP, "pos": st.lerp(sat, k), "yaw": yaw, "once": true}
-	var k2 := smoothstep(0.0, 1.0, (t - DOWN_S) / SWAP_S)
-	return {"clip": clip, "pos": sat.lerp(origin(id, clip), k2), "yaw": yaw, "once": false}
+		return {"clip": DOWN_CLIP, "pos": st, "yaw": yaw, "seat_h": height(id), "once": true}
+	return {"clip": clip, "pos": st.lerp(origin(id, clip), smoothstep(0.0, 1.0, (t - DOWN_S) / SWAP_S)), "yaw": yaw, "seat_h": height(id), "once": false}
 
 
-## t seconds into getting up from a seat sat for `purpose`: {clip, pos, yaw, done}
+## t seconds into getting up from a seat sat for `purpose`: {clip, pos, yaw, seat_h, done}. From a low one too it gets up with its feet
+## put down on the floor
 func rise(id: String, purpose: String, t: float) -> Dictionary:
 	var yaw := facing(id)
 	var from := origin(id, clip_at(id, purpose))
-	var sat := origin(id, "ual_sit") if not low(id) else from
 	var st := stand_spot(id)
-	var k0 := smoothstep(0.0, 1.0, t / SWAP_S)
-	var k := smoothstep(0.0, 1.0, clampf((t - SWAP_S * 0.5) / UP_S, 0.0, 1.0))
-	return {"clip": UP_CLIP, "pos": from.lerp(sat, k0).lerp(st, k), "yaw": yaw, "done": t >= SWAP_S * 0.5 + UP_S}
+	var k := smoothstep(0.0, 1.0, t / (LOW_SWAP_S if low(id) else SWAP_S))
+	return {"clip": UP_CLIP, "pos": from.lerp(st, k), "yaw": yaw, "seat_h": float((by_id[id] as Dictionary)["h"]), "done": t >= SWAP_S * 0.5 + UP_S}
 
 
 ## every seat with its sitter: [] when no two sitters share a seat and every claim is its seat's (the audit a host checks)

@@ -59,6 +59,8 @@ const FALL_M := 1.2                # a drop deeper than this under the feet is a
 var known: Dictionary = {"party": {}, "foe": {}}     # side -> {record id: true}: the hazards each side has seen or felt
 var ragdolls: Dictionary = {}      # member -> KRagdoll: thrown loose, tumbling until it comes to rest
 const RAGDOLL_MPS := 3.0           # a knock-down harder than this (m/s at the chest) sends the body sprawling loose
+const RISE_S := 0.35               # come to rest, it goes from the way it lies into its get-up in this long
+const CLOTH_S := 1.5               # and what one who stays down wears falls for this long yet
 var _clock := 0.0
 
 ## what each mine load does to bodies besides its doses (KHazard.MINES): hp at the core, of which kind, thrown how hard
@@ -1892,6 +1894,17 @@ func discharge(m: Node3D) -> void:
 	if f.is_empty():
 		return
 	var br := f["brain"] as KCombatBrain
+	if ragdolls.has(m):
+		# (still tumbling: it is where it would have come to rest)
+		var rd := ragdolls[m] as KRagdoll
+		if not rd.settled:
+			rd.finish()
+			_lay(f)
+		if (f["ai"] as KCombatAI).out:
+			rd.stop()
+			ragdolls.erase(m)
+		else:
+			_rise(f)
 	director.unregister_fighter(br)
 	for ex_v: Variant in director._exchanges:
 		if (ex_v as Dictionary)["attacker"] == br or (ex_v as Dictionary)["defender"] == br:
@@ -2377,7 +2390,8 @@ func step(dt: float) -> void:
 			m.set("pace", float((mk as RefCounted).call("fight_speed")) / maxf(float((mk as RefCounted).call("speed", true)), 0.1))
 		# one walked by hand is the player's; one with a load in her hands is busy with it
 		ai.manual = bool(m.get("manual")) or bool(m.get("carry_clip")) or bool(m.get("pull_clip"))
-		(f["brain"] as KCombatBrain).drive_figure = ai.out or _in_fight(f)
+		# (thrown loose, its ragdoll has the figure: no clip plays over the tumble)
+		(f["brain"] as KCombatBrain).drive_figure = (ai.out or _in_fight(f)) and not ragdolls.has(m)
 		ai.step(dt, heads)
 		# (what her status window says she is doing)
 		if ai.out:
@@ -2403,6 +2417,7 @@ func step(dt: float) -> void:
 					director.unregister_fighter(f3["brain"] as KCombatBrain)    # it lies as it fell
 			if String(f3.get("ko", "")) != "":
 				_step_ko(f3, dt)
+	_pose_ragdolls(dt)
 	if was and not (not standing("party").is_empty() and not standing("foe").is_empty()):
 		fighting = false
 		var winner := "party" if not standing("party").is_empty() else "foe"
@@ -2428,6 +2443,8 @@ func _ease_apart(dt: float) -> void:
 				continue
 			var ma := a["member"] as Node3D
 			var mb := b["member"] as Node3D
+			if ragdolls.has(ma) or ragdolls.has(mb):
+				continue                              # (nobody makes room for one who tumbles past)
 			if _rides(ma, mb) or _rides(mb, ma):
 				continue                              # (a rider and the beast under her stand in one place)
 			var off := Vector3(mb.position.x - ma.position.x, 0.0, mb.position.z - ma.position.z)
@@ -2517,7 +2534,8 @@ func _on_detonated(rec: Dictionary, at: Vector3, load: String, left: Dictionary)
 	said.emit("An explosion: %d caught in it" % hits.size())
 
 
-## a body knocked down hard: its skeleton goes loose (KRagdoll) and its brain holds it down until it comes to rest
+## a body knocked down hard: its skeleton goes loose (KRagdoll) and its brain holds it down until it comes to rest. One who
+## rides is thrown from the saddle; one aboard a walker is held by its seat
 func _on_knocked(brain: Node, push: Vector3) -> void:
 	if push.length() < RAGDOLL_MPS:
 		return
@@ -2526,7 +2544,11 @@ func _on_knocked(brain: Node, push: Vector3) -> void:
 		return
 	var m := f["member"] as Node3D
 	var fig := m.get("fig") as KCharFigure
-	if fig == null or ragdolls.has(m):
+	if fig == null or f.has("aboard"):
+		return
+	if ragdolls.has(m) and not (ragdolls[m] as KRagdoll).settled:
+		(ragdolls[m] as KRagdoll).shove(push)     # (thrown again before it lay still)
+		director.end_shove(f["brain"] as KCombatBrain)
 		return
 	var g: Variant = m.get("ground_y")
 	if not (g is Callable) or not (g as Callable).is_valid():
@@ -2540,42 +2562,106 @@ func _on_knocked(brain: Node, push: Vector3) -> void:
 	var br := f["brain"] as KCombatBrain
 	br.drive_figure = false
 	br.state_duration = 1e9                       # (down until it comes to rest)
+	director.end_shove(br)
+	f["lain"] = 0.0
+	if m.get("mount") != null:
+		(m.get("mount") as RefCounted).call("dismount", true)
+		said.emit("%s is thrown from the saddle" % str(m.get("who")))
 
 
+## the ones thrown loose tumble on, each one's node under its hips. Where they come to rest the living get up, and the rest lie
 func _step_ragdolls(dt: float) -> void:
 	for m_v: Variant in ragdolls.keys():
-		var m := m_v as Node3D
-		var rd := ragdolls[m] as KRagdoll
-		var f: Dictionary = by_member.get(m, {})
-		if f.is_empty() or not is_instance_valid(m):
+		var f: Dictionary = by_member.get(m_v, {}) if is_instance_valid(m_v) else {}
+		if f.is_empty():
 			ragdolls.erase(m_v)
 			continue
-		var dead := (f["ai"] as KCombatAI).out
-		# (the dead at rest are not stepped, unless a ruin may yet go from under them)
-		if not (dead and rd.settled and ruins.is_empty()):
-			rd.step(dt)
-		if dead:
-			var at_d := rd.rest_xz()
-			m.position = at_d
-			f["y"] = at_d.y
-		if not rd.settled:
+		var m := m_v as Node3D
+		var rd := ragdolls[m] as KRagdoll
+		var out := (f["ai"] as KCombatAI).out
+		# (one who stays down is left to whoever drags or carries it off, unless a ruin may yet go from under it)
+		if out and rd.settled and ruins.is_empty():
 			continue
+		var gone := (m.call("feet") as Vector3) - rd.rest_xz()
+		if f.has("loose") and Vector2(gone.x, gone.z).length() > 3.0:
+			rd.carry(Vector3(gone.x, 0.0, gone.z))
+		rd.step(dt)
+		f["loose"] = true
 		var br := f["brain"] as KCombatBrain
-		if not dead and (f["stats"] as KCombatStats).knocked_out():
-			_down(f, {}, "", "ko")                # (thrown down hard enough to pass out: it lies as it came to rest)
+		if not rd.settled:
+			_put(f, rd.rest_xz())
+			# (whatever else strikes it before it lies still, it stays down)
+			if not out and (br.state != KCombatBrain.State.DOWNED or br._downed_phase != 0):
+				br.enter_downed("knock_down", "ual_get_up", 1e9, 0.65)
+			br.state_duration = 1e9
 			continue
-		if dead:
-			continue                              # (the dead lie as they fell: the pose stays, nothing poses it again)
-		# at rest: the body is where its hips came down, and gets up from there
-		var at := rd.rest_xz()
-		m.position = Vector3(at.x, at.y, at.z)
-		f["y"] = at.y
-		m.set("yaw", rd.lying_yaw())
-		rd.stop()
-		ragdolls.erase(m_v)
-		br.drive_figure = true
-		if br.state == KCombatBrain.State.DOWNED:
+		if not out and (f["stats"] as KCombatStats).knocked_out():
+			_down(f, {}, "", "ko")                # (thrown down hard enough to pass out)
+			out = true
+		_lay(f)
+		if not out:
+			_rise(f)
 			br.state_duration = br.state_time     # (the get-up starts on its next tick)
+
+
+## a fighter's node put at `at`, turned to `yaw` if that is given, and its figure with it
+func _put(f: Dictionary, at: Vector3, yaw: float = NAN) -> void:
+	var m := f["member"] as Node3D
+	if m.is_inside_tree():
+		m.global_position = at
+	else:
+		m.position = at
+	f["y"] = at.y
+	if not is_nan(yaw):
+		m.set("yaw", yaw)
+		m.rotation = Vector3(0.0, yaw, 0.0)
+	if m.has_method("sync_holder"):
+		m.call("sync_holder")
+
+
+## come to rest, it lies as the falls leave a body: its node under its hips, its head behind it
+func _lay(f: Dictionary) -> void:
+	var fig := (f["member"] as Node3D).get("fig") as KCharFigure
+	var rd := ragdolls[f["member"]] as KRagdoll
+	var was := fig.skeleton.global_transform
+	_put(f, rd.rest_xz(), rd.lying_yaw())
+	fig.stay_put(was)
+	rd.pose()
+
+
+## and gets up from there, wherever it may have been dragged since: its brain has the figure again, and the node goes where the get-up
+## has its hips over these
+func _rise(f: Dictionary) -> void:
+	var m := f["member"] as Node3D
+	var fig := m.get("fig") as KCharFigure
+	var br := f["brain"] as KCombatBrain
+	var was := fig.skeleton.global_transform
+	_put(f, (m.call("feet") as Vector3) - fig.hips_off(br.resolve_clip("ual_get_up")).rotated(Vector3.UP, m.rotation.y), m.rotation.y)
+	fig.stay_put(was)
+	fig.ease_from_here(RISE_S)
+	(ragdolls[m] as KRagdoll).stop()
+	ragdolls.erase(m)
+	f.erase("loose")
+	br.drive_figure = true
+
+
+## the bones of the ones thrown loose, once everything that moves a node has: they are where their ragdoll is, in the world
+func _pose_ragdolls(dt: float) -> void:
+	for m_v: Variant in ragdolls:
+		var f: Dictionary = by_member.get(m_v, {}) if is_instance_valid(m_v) else {}
+		if f.is_empty():
+			continue
+		var rd := ragdolls[m_v] as KRagdoll
+		var lain := float(f.get("lain", 0.0))
+		f["lain"] = lain + dt if rd.settled else 0.0
+		if lain > CLOTH_S and ruins.is_empty():
+			continue
+		var still := lain > 0.0 and ruins.is_empty()
+		if not still:
+			if (m_v as Node3D).has_method("sync_holder"):
+				(m_v as Node3D).call("sync_holder")
+			rd.pose()
+		((m_v as Node3D).get("fig") as KCharFigure).step_loose(clampf(dt, 0.0, 0.05), still)
 
 
 func _step_status(dt: float) -> void:
@@ -2751,13 +2837,7 @@ func _wake(f: Dictionary) -> void:
 	if m.has_node("FoeRing"):
 		(m.get_node("FoeRing") as Node3D).visible = true
 	if ragdolls.has(m):
-		var rd := ragdolls[m] as KRagdoll
-		var at := rd.rest_xz()
-		m.position = at
-		f["y"] = at.y
-		m.set("yaw", rd.lying_yaw())
-		rd.stop()
-		ragdolls.erase(m)
+		_rise(f)
 	if float(f["down_t"]) <= 0.0:
 		director.register_fighter(br)
 	f["down_t"] = 0.0
@@ -2876,6 +2956,8 @@ func _pose(m: Node3D, vel: Vector3, _dt: float) -> bool:
 		var fa := m.get("fig") as KCharFigure
 		if fa != null:
 			fa._process(clampf(_dt, 0.0, 0.05))
+		return true
+	if ragdolls.has(m):
 		return true
 	if f.is_empty() or not _in_fight(f):
 		return false

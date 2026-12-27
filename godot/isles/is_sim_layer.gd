@@ -3135,6 +3135,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			continue
 		var cp2 := citizen_pos(c2)
 		e["idle_clip"] = "idle"
+		e.erase("seat_h")
 		if cp2.has("seat") and seats != null:
 			var sid2 := str(cp2["seat"])
 			var st_t: float = float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"])
@@ -3142,6 +3143,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			e["exact_y"] = true
 			e["world_pos"] = fr["pos"]
 			e["yaw"] = float(fr["yaw"])
+			e["seat_h"] = fr["seat_h"]
 			e["moving"] = false
 			e["idle_clip"] = str(fr["clip"])
 			continue

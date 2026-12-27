@@ -152,10 +152,15 @@ point, at most 30 times a second:
   far that part of the leg has come up from hanging). Without it the push shader alone shoved a robe's skirt out past
   its rigid back drape round a back leg kicked up, folding it and showing the drape's lining through it. A hanging leg
   is left to the shader (the skeleton's rest has the legs apart: measured against it, a standing robe was thrown out).
+  One who sits lower than on 48 cm (`KCharFigure.seat_h`) has the thighs up higher: cloth that ends on them goes up
+  with them, a long skirt falls over the knees (2026-12-24).
 - The full step was tried for this (`_cloth_step` with `cloth` off: rigid hang, collisions, layering) and costs about
   10 ms a robe a frame in GDScript, mostly the layering and the collisions; not a crowd's.
 - Farther off, or with `chain_sway` off, the chains are put to their rest once; a figure stepped in full again starts
-  its chains from their rest. Nothing is written while no leg is raised and the air has settled.
+  its chains from their rest. Nothing is written while no leg is raised and the air has settled. One who sits farther
+  off has them laid on the thighs instead, once a clip and seat (`_legs_far`): at their rest they hang through the seat.
+  On the ground the strips in front go up over the crossed legs and down to the ground beyond, joint by joint
+  (`_chain_lies`, 2026-12-25).
 - Cost, a 21-chain robe: 0.06 ms a frame running, nothing standing.
 
 `chain_sway_test.gd` (headless, 7/7): at rest standing; the back swings out in a run and the front does not swing in;
