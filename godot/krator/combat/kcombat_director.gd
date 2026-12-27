@@ -280,6 +280,10 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 		base_dist *= attacker.stats.lunge_multiplier()
 	# (a rider in the saddle, or the beast under her, keeps a foe on foot its girth further off: KCombatAI.girth_of)
 	base_dist += KCombatAI.girth_of(attacker.actor_3d) + KCombatAI.girth_of(defender.actor_3d)
+	# (and an animal or a machine is struck from outside its own bulk)
+	if attacker.actor_3d != null:
+		var from := attacker.actor_3d.global_position if attacker.actor_3d.is_inside_tree() else attacker.actor_3d.position
+		base_dist += KCombatAI.bulk_of(defender.actor_3d, from)
 
 	_exchange_seq += 1
 	var ex := {

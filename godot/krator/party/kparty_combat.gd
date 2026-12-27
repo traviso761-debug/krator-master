@@ -193,6 +193,9 @@ func _on_crushed(at: Vector3, radius: float, damage: float) -> void:
 ## again when what the side knows, the taboos or the ruins' standing pieces change, at most once a NAV_REBAKE_S
 var navs: Dictionary = {}          # side -> KNav
 var cultures: Dictionary = {"party": "", "foe": ""}   # side -> the culture or faction its taboos read ("" none)
+## the pit or ring the fight is held in, if it is held in one (keep_in): nobody walks, slides or tumbles out of it
+var ring := Vector3.ZERO
+var ring_r := INF
 const NAV_REBAKE_S := 1.0
 var NAV_ASYNC := DisplayServer.get_name() != "headless"
 const NAV_PAD := 20.0
@@ -2399,6 +2402,7 @@ func step(dt: float) -> void:
 			m.set("activity", "Fighting" if ai.target != null else "On guard")
 	director.tick(dt)
 	_ease_apart(dt)
+	_hold_in_ring()
 	for f_v3: Variant in fighters:
 		var f3: Dictionary = f_v3
 		var ai3 := f3["ai"] as KCombatAI
@@ -2427,6 +2431,39 @@ func step(dt: float) -> void:
 				(f4["member"] as Node3D).set("activity", "Idle")
 		fight_over.emit(winner)
 		said.emit("The fight is over" if winner == "party" else "The party is down")
+
+
+## the fight is held within `r` metres of `middle`, a wall round it; INF: the way out is open again
+func keep_in(middle: Vector3, r: float) -> void:
+	ring = middle
+	ring_r = r
+	for f_v: Variant in fighters:
+		((f_v as Dictionary)["ai"] as KCombatAI).ring_r = INF             # (_hold_in_ring gives each its own)
+
+
+## half a body, off the wall
+func _half(m: Node3D) -> float:
+	var c := m as KCombatCreature
+	return 0.35 if c == null else maxf((c.spec["size"] as Vector3).x, (c.spec["size"] as Vector3).z) * 0.5
+
+
+## who has been carried past the ring's wall (a step, a blow's shove, a comrade's elbow) is put back to it
+func _hold_in_ring() -> void:
+	if ring_r == INF:
+		return
+	for f_v: Variant in fighters:
+		var f: Dictionary = f_v
+		var m := f["member"] as Node3D
+		var ai := f["ai"] as KCombatAI
+		ai.ring = ring
+		ai.ring_r = maxf(0.5, ring_r - _half(m))
+		# (the fallen lie where they are, or are dragged off; one thrown loose is kept in by _step_ragdolls)
+		if ai.out or ragdolls.has(m) or f.has("aboard"):
+			continue
+		var at := m.call("feet") as Vector3
+		var held := ai.in_ring(at)
+		if held != at:
+			_put(f, held)
 
 
 ## two of a side who have come to stand in each other (each drawn to its own enemy, mid strike, where its head does
@@ -2585,6 +2622,10 @@ func _step_ragdolls(dt: float) -> void:
 		if f.has("loose") and Vector2(gone.x, gone.z).length() > 3.0:
 			rd.carry(Vector3(gone.x, 0.0, gone.z))
 		rd.step(dt)
+		if ring_r < INF and not rd.settled:
+			var hips := rd.rest_xz()
+			var in_it := (f["ai"] as KCombatAI).in_ring(hips) - hips
+			rd.carry(Vector3(in_it.x, 0.0, in_it.z))       # (against the wall it slides along, or drops at its foot)
 		f["loose"] = true
 		var br := f["brain"] as KCombatBrain
 		if not rd.settled:

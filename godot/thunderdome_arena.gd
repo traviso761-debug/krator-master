@@ -881,6 +881,7 @@ func _start_fight() -> void:
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
 	combat.call("setup", null, false)
+	combat.call("keep_in", Vector3.ZERO, Plan.PIT_R - 0.3)      # (the wall, less the tyres on its face)
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
@@ -1007,6 +1008,8 @@ func _step_drags() -> void:
 
 ## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate
 func _walk_out() -> void:
+	if combat != null:
+		combat.call("keep_in", Vector3.ZERO, INF)                      # (the gates are open)
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
 		if not is_instance_valid(node):
