@@ -6,15 +6,17 @@
     ... --via=s,t;s,t  through these points    --cap=0.11  no steeper than this    --coarse=2  on a grid of so many cells (16 m): 1 to 2 on
                                                                                                    flat land, 3 to 4 up a mountain
 
-bake_drawn_ground.py lay_trails draws these lines and benches the land for them. Until 2026-12-27 it chose them itself, in each bake again, on
-the land before anything was cut into it: they ran through Lake Erehwon's villages, across the face of Theodiga's quay and into the lake and the
-gorge the dam's cut opens, up to 224 m over the ground there. The land as the game leaves it, with every town's lots, is what
-godot/tools/xanadu_trail_ground.gd writes: RUN THAT FIRST, and again when a town, a cut or a river by a trail has moved.
+bake_drawn_ground.py shapes the land round these lines (no valley across one, no raised spur under it) and lays the trails on them last. Until
+2026-12-27 it chose the lines itself, in each bake again, on the land before anything was cut into it: they ran through Lake Erehwon's villages,
+across the face of Theodiga's quay and into the lake and the gorge the dam's cut opens, up to 224 m over the ground there. The land as the game
+leaves it, with every town's lots, is what godot/tools/xanadu_trail_ground.gd writes: RUN THAT FIRST, and again when a town, a cut or a river by
+a trail has moved. Then this, and when it has laid a line the bake, that script and this once more: the land has been shaped round it since.
 
 THE SEARCH is the least-cost walk over that land, as the corridor's is (bake_corridor.trail), and its heading is part of where it stands, so
 that a turn has a price: a mountain trail climbs in a few long legs. Dear to it are height won steeper than CAP, turns, hillsides over SIDE,
-ground the game cuts deeper than CUT (the bench the bake lays there would be gone), and a river's own line and a village's roads, which it may
-cross but not follow. Shut to it are the lakes, every lot grown by LOT_PAD, and ground that falls away over WALL.
+ground the game cuts deeper than CUT (a town's or the dam's, and it moves with them), the floors of Lake Erehwon's villages, and a river's own
+line and a village's roads, which it may cross but not follow. Shut to it are the lakes, every lot grown by LOT_PAD, and ground that falls away
+over WALL.
 All in drawn metres (the sphere's frame), as the bake. No heights are kept: the bake grades the line on its land (bake_corridor.bench), the game
 on its own (godot/krator/trail_bench.gd).
 """
@@ -39,6 +41,8 @@ LOT_PAD = 14.0          # metres clear of a lot: a trail's ledge with its slopes
 WALL = 1.2              # rise over run: past it the land is a cut's face or a cliff, no place for a ledge
 CUT = 4.0               # metres the game may cut or fill the baked land before the search shuns it, and by how much the cost grows from there
 CUT_COST = 0.25
+FLOOR = 250.0           # metres from a lake village's lots and ways to where its floor has eased out (godot/xsphere/xs_lake_mount.gd CUT_EASE). How deep
+FLOOR_COST = 4.0        # that cuts hangs on where the bake ended the rim's valleys: over 200 m on one machine's land, nothing on another's
 SIDE = 0.4              # rise over run: a steeper hillside costs more (the deeper a ledge is cut), and by how much
 SIDE_COST = 3.0
 ALONG = 4.0             # the cost of following a river's line or a village's road
@@ -66,6 +70,8 @@ class Land:
         self.rivers = [{'id': r['id'], 'pts': np.array(r['pts'], float)} for r in J['rivers'] if len(r['pts']) > 1]
         self.lots = [(L['of'], np.array(L['q'], float)) for L in J['lots']]
         self.ways = [(W['of'], W['cls'], np.array(W['pts'], float)) for W in J['ways'] if len(W['pts']) > 1]
+        self.floors = [resample(q, 8.0) for of, q in [(of, np.vstack([q, q[:1]])) for of, q in self.lots] + [(w[0], w[2]) for w in self.ways]
+                       if of in J['floors']]
         self.cut = np.abs(self.H - self.baked)
         gz, gx = np.gradient(self.H, self.cell)
         self.slope = np.hypot(gx, gz)
@@ -97,6 +103,10 @@ class Land:
             d[k], who[k] = x[x < d[js]], of
         return d, who
 
+    def on_floor(self, P):
+        """whether each point lies on the floor the game lays for a lake village (FLOOR)"""
+        return cKDTree(np.vstack(self.floors or [np.full((1, 2), 1e9)])).query(P, distance_upper_bound=FLOOR)[0] < FLOOR
+
     def walk(self, a, b, cap, coarse, margin=1500.0):
         """the least-cost walk from a to b, its corners not yet rounded, or None"""
         a, b, c, st = np.asarray(a, float), np.asarray(b, float), self.cell, coarse
@@ -110,6 +120,7 @@ class Land:
         near = lambda p: np.hypot(S - p[0], T - p[1]) < 1.5 * st * c      # (the ends stay open: a road's head stands among its lots)
         shut &= ~(near(a) | near(b))
         dear = (1.0 + CUT_COST * np.maximum(self.cut[box] - CUT, 0.0)) * (1.0 + SIDE_COST * np.maximum(self.slope[box] - SIDE, 0.0))
+        dear[self.on_floor(Q).reshape(S.shape)] *= FLOOR_COST
         line = np.zeros(S.shape, bool)
         for pts in [r['pts'] for r in self.rivers] + [w[2] for w in self.ways]:
             ii, jj = np.round(self.to_cells(resample(pts, c * 0.5)) - (i0, j0)).astype(int).T
@@ -280,6 +291,7 @@ def look(W, rec, say=print):
     runs(m, 'too tight a turn')
     runs((d < LOT_PAD - 1.0) & ~ends, 'too near a lot')
     runs(W.at(W.lake, P) > 0.5, 'in a lake')
+    runs(W.on_floor(P), 'on a village\'s floor')
     runs(cKDTree(np.vstack([resample(r['pts']) for r in W.rivers])).query(P)[0] < BESIDE[0], 'along a river', BESIDE[1])
     runs((np.abs(cut) > 6.0) & dry, 'cut or filled over 6 m')
     runs(np.concatenate([grade > BC.GRADE_CAP + 0.005, [False]]), 'steeper than the cap')

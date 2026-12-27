@@ -240,8 +240,8 @@ it off before it starts and runs it again when it is done. The land as the bakes
   land. That holds 2% of the land. A town that lays its own ground is held as far as it lays it, its easing strip with it. The twenty lake towns
   bring theirs as files (`godot/data/xanadu-lake/ground/`, Git LFS): where those are pointers the game skips them without a word, and a list written
   there lacks them (the first one did; no house stood wrong, but the strip round the lots did, by up to 32 m at Hive). The script stops there now
-  and says what to fetch. **After placing or moving a town, a station or a trail, run that script, then the bake**: `xanadu_natural_land_test.gd`
-  fails until both are done. The game looks for some places itself, on the ground it finds (Opal Valley's canyon pools): if the script's `--check`
+  and says what to fetch. **After placing or moving a town, a station or Abora's trail, run that script, then the bake** (the two long trails are
+  laid on the land after it: T6): `xanadu_natural_land_test.gd` fails until both are done. The game looks for some places itself, on the ground it finds (Opal Valley's canyon pools): if the script's `--check`
   then names one that went elsewhere, `--hold` writes the new place down as a "spare" that is held too, and the bake is run once more (two spares
   today).
 - **Outlines**: every contour is rounded by its own bend, so stairs and saw teeth go while a wall stays as steep and a pit as wide; then the ground
@@ -406,16 +406,22 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
   villages' floors, the dam's gorge, the rivers' banks) had left them hanging: the first more than a metre for 3.9 km, up to 224 m, the second for 5.6 km, up to 198 m. The cuts
   are as deep as they are meant to be, and reach no further: a village's floor is whole within 30 m of its lots and gone 250 m from them; its box, 4 to 5 km across, is only its
   page's grid. The trails ran through the villages. So:
-  - **Their lines are kept**, in `openworld/xanadu-sphere/trails.json`, and the bake draws them as they are (it routed them anew each time, on land that knew of no village but
-    Theodiga). They were laid by `openworld/xanadu-sphere/tools/lay_trail_lines.py` on the ground of the loaded game, which `godot/tools/xanadu_trail_ground.gd` writes down: clear of
-    every lot, of the lakes, of the quay's face and of the gorge. **After placing or moving a town, a cut or a river by a trail, run that script, then the tool**: it says what
-    is wrong with the lines, and lays a stretch again (`--lay=0 --from=2200 --to=4000`). Then the bake.
+  - **They run on lines of their own**, kept in `openworld/xanadu-sphere/trails.json` (the bake had routed them anew each time, on land that knew of no village but Theodiga).
+    `openworld/xanadu-sphere/tools/lay_trail_lines.py` laid them on the ground of the loaded game, which `godot/tools/xanadu_trail_ground.gd` writes down: clear of every lot, of
+    the lakes, of the quay's face and of the gorge, and off the floors of Lake Erehwon's villages. **After placing or moving a town, a cut or a river by a trail, run that script,
+    then the tool**: it says what is wrong with the lines, and lays a stretch again (`--lay=0 --from=2200 --to=4000`). Then the bake.
+  - **The rim is shaped round the lines and round the old routes** (the index's `routes`). Lake Erehwon's rim has its valleys and raised spurs from the bake, and these keep off
+    a trail: under a line the ground is the rim as it was before them, whatever else is done round it. The routes the bake used to lay the trails on still count, for every town
+    and village was placed on what came of them. (Shaped round the lines alone, the land opened a valley 250 m deep beside Erehwon and moved under two thirds of her lots.) No
+    benches are cut on them any more, save the one the dock village's fish racks were laid on, over the gorge (`village_ledges`). Those routes come out differently from one
+    machine to the next, and with them the rim behind the villages: where one ran through a village no valley was cut down to it, and its floor went up to 224 m into the rim. A
+    line that keeps off the floors lies well either way.
   - **The game lays their ledges last** (`godot/krator/trail_bench.gd`; `--no-trail-bench`: none): each trail graded again on the ground as every cut has left it, level for 5 m to
     either hand and eased out over 8 more, only where the ground does not lie so already. It climbs no steeper than 1 in 7 but where the land itself does for 100 m (the ramp up to
-    Qiblai's gate). No river's bed is moved and no lot's ground; a river is crossed from the top of one bank to the top of the other. No ledge is cut or filled over 12 m (3.4 is
-    the most now): where a later cut has taken the land from under a line, the trail hangs and `xanadu_trail_test.gd` says where, until that stretch is laid again. It is in
+    Qiblai's gate). No river's bed is moved and no lot's ground; a river is crossed from the top of one bank to the top of the other. No ledge is cut or filled over 12 m (none
+    comes to 4 now): where a later cut has taken the land from under a line, the trail hangs and `xanadu_trail_test.gd` says where, until that stretch is laid again. It is in
     `height_at` and in the drawn chunks alike (`krator/xa_region_ground.gd` `set_trail_bench`).
-  - **Where they run now:** 15.5 km from Erehwon to Theodiga and 11.8 km on to Qiblai (20.5 and 19.3 before). The first sets out from the end of Erehwon's avenue and passes above
+  - **Where they run now:** 15.6 km from Erehwon to Theodiga and 12.3 km on to Qiblai (20.5 and 19.3 before). The first sets out from the end of Erehwon's avenue and passes above
     the lake's villages. They meet at the Silt Road's head, up on Theodiga's plateau, and the second goes over the plateau and down the hillside east of the gorge, and crosses the
     Ālph under it. No trail comes to Gate Square any more: the town was laid again on 2026-12-17, and the square lies 300 m under the plateau's rim since.
 - **The grass closes in from both sides**, and trees, bushes, flowers, field stones and crags stand off the tread.
@@ -623,7 +629,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_near_ground_test.gd` (38 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
   stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, the ground one
   walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
-- `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 33 checks, with their negatives): nothing that stands moves by a millimetre, the
+- `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 23 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
 - `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, 24 checks; 26 with `--soils`): the trails lie on their ground from end to end

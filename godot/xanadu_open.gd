@@ -962,7 +962,7 @@ func _decks_of(P: PackedVector3Array, near_river: Callable) -> PackedByteArray:
 ## THE LONG TRAILS' BENCHES (krator/trail_bench.gd). The bake graded the trails between the towns on its own land, and the cuts laid since took that
 ## ground away in places. With all of them laid the trails are graded again on what is there: their points take those heights (index.json's are the
 ## bake's), and the ground takes their ledges, off the settlements' lots. Abora's trail has its own (krator/xa_region_ground.gd set_trail). Before
-## the treads and the decks, which are built on it. --no-trail-bench: the bake's heights, over whatever the cuts left
+## the treads and the decks, which are built on it. --no-trail-bench: the bake's heights and no ledges, over whatever the cuts left
 func _bench_trails() -> void:
 	var ways: RefCounted = region.get("land_ways")
 	var trails: Array = []
@@ -1013,7 +1013,7 @@ func _build_trails() -> void:
 	var n_post := 0
 	# the rivers' lines in 16 m bins, a deck within about 40 m of one (it spans only a channel: on a dry slope, or beside a
 	# river, the tread keeps to the ground). As carve_rivers has cut them, not the index's: they meander off those, the Ḍhom
-	# Ḍrāi by 65 m where the first trail crosses it, and that trail went over its bed on nothing
+	# Ḍrāi by 69 m where the first trail crosses it, and that trail went over its bed on nothing
 	var rbin := {}
 	for r_v: Variant in (region.get("region_streams") as Array):
 		if not str((r_v as Dictionary)["id"]).begins_with("xd.river."):

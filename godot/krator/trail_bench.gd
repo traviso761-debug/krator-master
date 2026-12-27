@@ -1,10 +1,10 @@
 extends RefCounted
 ## THE LONG TRAILS' BENCHES: the ledge each trail between the towns lies on, on the ground as it finally stands.
 ##
-## The bake lays the trails and benches the land for them (openworld/xanadu-sphere/tools/bake_drawn_ground.py lay_trails, carve_bench). Then the
-## loading world lays the towns' floors, the dam, the rivers' beds and the landforms on that land, and where one of them reached a trail its bench
-## was gone: the trail hung over its ground, or lay across whatever slope the cut had left (2026-12-26: up to 224 m, and 9.5 km of the two trails'
-## 40 hung more than a metre). So once everything is cut each trail is graded again, as a trail is built:
+## The bake benched the land for the trails, and then the loading world lays the towns' floors, the dam, the rivers' beds and the landforms on that
+## land: where one of them reached a trail its bench was gone, and the trail hung over its ground, or lay across whatever slope the cut had left
+## (2026-12-26: up to 224 m, and 9.5 km of the two trails' 40 hung more than a metre). So the bake only says where they run
+## (openworld/xanadu-sphere/trails.json), and once everything is cut each trail is graded here, as a trail is built:
 ##
 ##   its profile   the ground along it, no steeper than CAP: half way between the highest line under the ground and the lowest over it (the bake's
 ##                 own rule: bake_corridor.py bench). Where the land itself climbs steeper than that over LONG metres (the ramp up to a city's

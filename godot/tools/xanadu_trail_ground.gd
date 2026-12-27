@@ -7,7 +7,8 @@ extends SceneTree
 ##   python tools/harness.py lock --lane auto --stall 60 --desc trail-ground -- godot --headless --path godot --script res://tools/xanadu_trail_ground.gd -- --drawn --no-flora --no-grass --no-life
 ## Writes openworld/xanadu-sphere/.cache/trail-ground/ (git-ignored), in drawn metres as the bake has them (the scene's and the region's `off`):
 ##   ground.f32, baked.f32, lake.f32   the ground, the bake's own there, and a lake's level (nan where there is none), CELL metres apart
-##   land.json                         where those lie, the rivers' lines as they are cut, and the settlements' lots (corners) and ways
+##   land.json                         where those lie, the rivers' lines as they are cut, and the settlements' lots (corners) and ways; "floors": which
+##                                     of them are Lake Erehwon's villages, that bring their own ground (xsphere/xs_lake_mount.gd)
 
 const OUT := "res://../openworld/xanadu-sphere/.cache/trail-ground/"
 const CELL := 16.0              # the bake's own
@@ -56,7 +57,9 @@ func _process(_dt: float) -> bool:
 				v[j * nx + i] = f.call(s0 + i * CELL, t0 + j * CELL)
 		_write(name + ".f32", v.to_byte_array())
 		print("trail ground: %s, %d x %d" % [name, nx, nz])
-	var doc := {"s0": s0, "t0": t0, "cell": CELL, "nx": nx, "nz": nz, "rivers": [], "lots": [], "ways": []}
+	var villages: RefCounted = scene.get("lake_towns")
+	var doc := {"s0": s0, "t0": t0, "cell": CELL, "nx": nx, "nz": nz, "rivers": [], "lots": [], "ways": [],
+			"floors": [] if villages == null else (villages.get("towns") as Array).map(func(t: Dictionary) -> String: return str(t["key"]))}
 	for st: Dictionary in region.get("region_streams"):
 		if str(st["id"]).begins_with("xd.river."):
 			doc["rivers"].append({"id": st["id"], "pts": (st["pts"] as Array).map(func(p: Variant) -> Array: return _at(Vector2(p[0], p[1]) + off))})

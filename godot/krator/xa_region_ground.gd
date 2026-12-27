@@ -711,8 +711,8 @@ func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 
 
 ## THE LONG TRAILS' BENCHES (krator/trail_bench.gd, xanadu_open.gd _bench_trails): the ledges the trails between the towns lie on, laid after every
-## cut, since the bake that benched the land for them knows none of the cuts (a trail hung up to 224 m over its ground where one had taken it,
-## 2026-12-26). A record like the road grade's, set once and whole: the chunk workers read it. {}: none
+## cut: the bake, which benched the land for them until 2026-12-27, knows none of the cuts, and a trail hung up to 224 m over its ground where one
+## had taken it. A record like the road grade's, set once and whole: the chunk workers read it. {}: none
 const BENCH_BED := 6.0                # metres past a river's bed and lower banks (river_in_bed) over which a bench comes in: it moves no bed
 var trail_bench: Dictionary = {}
 

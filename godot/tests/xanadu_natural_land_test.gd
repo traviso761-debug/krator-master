@@ -94,7 +94,8 @@ func _land(dir: String) -> RefCounted:
 	return g if FileAccess.file_exists(dir + "index.json") and bool(g.call("load_data")) else null
 
 
-## points of what stands, drawn metres: of a box and a disc the middle, the edge and between, of a line its own; the towns and trails of the index
+## points of what stands, drawn metres: of a box and a disc the middle, the edge and between, of a line its own; of the index the towns, and the routes
+## between them the land was shaped round (the trails' own lines, where they run on those)
 func _points(st: Dictionary, idx: Dictionary) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for r: Array in st["boxes"]:
@@ -109,7 +110,8 @@ func _points(st: Dictionary, idx: Dictionary) -> PackedVector2Array:
 		for i in 16:
 			out.append(Vector2(r[0], r[1]) + Vector2(float(r[2]) * (0.5 if i % 2 == 0 else 1.0), 0.0).rotated(TAU * i / 16.0))
 	var lines: Array = [st["lines"][0]["pts"]]
-	for t: Dictionary in idx.get("trails", []):
+	var routes: Array = idx.get("routes", [])
+	for t: Dictionary in routes if not routes.is_empty() else idx.get("trails", []):
 		lines.append(t["pts"])
 	for l: Array in lines:
 		for i in range(0, l.size(), 5):

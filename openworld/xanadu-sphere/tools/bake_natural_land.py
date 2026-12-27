@@ -12,10 +12,11 @@ bake would move the ground those were set on. So this is a step on the finished 
   ... --jobs=N   worker processes (else the cores less one, 4 at most; each takes some 2 GB)
   ... --no-range   the regions of RANGES and TAKEN left as domes
 
-WHAT STANDS STAYS (hold()): the ground under every town, station, pin and trail, and round it, keeps its heights to the byte, its water
+WHAT STANDS STAYS (hold()): the ground under every town, station and pin, and round it, keeps its heights to the byte, its water
 and climate too. What stands comes from the land's stands.json, which the game itself writes
 (godot/tools/xanadu_stands.gd; run it again when a town or a station is placed or moved), and from the drawn index (the towns, the
-trails, the stations' pins, Mount Abora, the vent's lava). It is let go over FADE metres.
+stations' pins, Mount Abora, the vent's lava, and the corridor's routes between the towns, which the trails once ran on). It is let go over
+FADE metres. The trails' own lines are not held: they are laid last, on the land as it is then (trails_on()).
 
 THE REST, each tile with its neighbours' ground round it (natural()):
 - past the scale model's end the flat run-on becomes the rolling upland the wide layer already has there (past_map_end())
@@ -46,6 +47,7 @@ import subprocess
 import sys
 import time
 import zlib
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -80,7 +82,7 @@ MEET = 32                                # cells either side of a border over wh
 EDGE = 256                               # cells of the wide layer's ground round all of them
 HOLD, FADE, FADE_NEAR = 48.0, 900.0, 170.0       # drawn metres round what stands: held so far, then let go: the wander over the second, what moves
                                          # the ground a few steps only (corners, stairs, gullies, relief) over the third
-TRAIL_HALF = 72.0                        # drawn metres either side of a trail's line: its bench and the cut above it
+TRAIL_HALF = 72.0                        # drawn metres either side of a route's line: a trail's bench and the cut above it
 PIN_R = 110.0                            # round a pin
 RIVER_HALF = 120.0                       # either side of a river that is held whole
 EASE = 90.0                              # drawn metres along a river its corners are taken off over
@@ -643,7 +645,7 @@ def hold(idx, x0, z0, shape):
             P = np.asarray(r['pts'], float)
             if ((P[:, 0] > b[0]) & (P[:, 1] > b[1]) & (P[:, 0] < b[2]) & (P[:, 1] < b[3])).any():
                 line(P, RIVER_HALF)
-    for t in idx.get('trails', []):
+    for t in idx.get('routes') or idx.get('trails', []):       # (a trail on a line of its own is laid on what comes of this: trails_on)
         line(t['pts'], TRAIL_HALF)
     for x in ('se_expansion', 'west_expansion', 'high_rift_expansion'):
         for p in ((idx.get(x) or {}).get('pins') or {}).values():
@@ -1744,6 +1746,23 @@ def summits(H, inside):
     return float(np.median(H[j, i] - ring)) / (6.0 * C), float((pit & (floor[lab] < 13)).sum() / m.sum())      # (13 points: 0.03 km2)
 
 
+# ------------------------------------------------------------------------------------------------------------------ the trails
+def _bd():
+    """the drawn bake's module, which lays the trails"""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    import bake_drawn_ground as BD
+    return BD
+
+
+def trails_on(idx, S, x0, z0):
+    """the trails that run on lines of their own (bake_drawn_ground.py trail_lines) laid on this ground, S its sheet: each graded on it
+    again. Those on the corridor's routes stay as they are, benched, their ground held"""
+    if idx.get('routes'):
+        BD, k = _bd(), idx['world']['k']
+        idx['trails'] = BD.lay_trails(SimpleNamespace(H=S, cell=C, s0=x0, t0=z0, rivers=idx['rivers']), k, BD.trail_lines(k))[0]
+
+
 def bake(jobs):
     from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
     T0 = time.time()
@@ -1913,6 +1932,7 @@ def bake(jobs):
         idx[k] = [dict(r, pts=moved.get(r['id'], r['pts'])) for r in idx[k]]
     idx['cascades'] = [where.get((round(c[0], 1), round(c[1], 1)), c[:2]) + list(c[2:]) for c in idx['cascades']]
     idx['lakes'] = rows
+    trails_on(idx, G, x0, z0)
     west = idx.get('west_expansion') or {}
     west_goes_on(west, w)
     for k in ('region_mask', 'surface_mask'):
@@ -2119,6 +2139,13 @@ def check():
     a, b, n = f.dry(G[0], idx), f.dry(G[1], was), f.dry(G[0], idx, 60.0)
     ok('  the game gives water to every one it gave to', not (a - b), '%d it holds dry, %d before%s' % (len(a), len(b), ': %s' % sorted(a - b)[:6] if a - b else ''))
     ok('  negative: not to one 60 m higher', len(n) > len(a) + 40, '%d of them dry' % len(n))
+    if idx.get('routes'):
+        BD = _bd()
+        at = lambda x, z: ndimage.map_coordinates(G[0], [(np.asarray(z) - f.z0) / C, (np.asarray(x) - f.x0) / C], order=1)
+        off = [BD.ledges(d['trails'], at, idx['rivers']) for d in (idx, dict(trails=[dict(t, pts=[[p[0], p[1] + 400.0, p[2]] for p in t['pts']]) for t in idx['trails']]))]
+        ok('each trail lies near the ground, no ledge deeper than the game cuts one', off[0].size > 0 and off[0].max() < BD.LEDGE,
+           '%.1f m at 95 of 100 points, %.1f at most, off the rivers; else lay it again: lay_trail_lines.py' % (np.percentile(off[0], 95), off[0].max()))
+        ok('  negative: 400 m beside its line it does not', off[1].max() > BD.LEDGE, '%.0f m' % off[1].max())
     # no seams
     T, bad = set(f.T), 0
     for i, j in f.T:
