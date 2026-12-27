@@ -185,7 +185,7 @@ Godot (`biomes/GODOT.md`).
 |---|---|
 | `30-core-field.js` | the terrain field (global `KFIELD`, [G data]: no THREE, no DOM): a world's `terrainH` baked once onto a Float32 heightmap in metres, with finer insets, named water surfaces and an optional land-cover byte grid; `h(x,z)` is bilinear sampling, `export()` the `krator-field` file Godot reads. Below |
 | `test-field.js`, `golden-field.json` | `node core/terrain/test-field.js` (each check with a negative; `--write` rewrites the golden file): the contract, and the golden vectors `kfield.gd` is held to |
-| `kfield.gd`, `kfield_test.gd` | the GDScript twin (`class_name KField`: `from_export`, `h`, `normal`, `water_at`, `water_h`, `cover_at`, insets) and its test on the same golden file; the project's copies are `godot/tests/terrain/` (`godot/tools/sync_core.py`), passing in Godot 4.5 and, merged into `full-refactor` (2026-10-12), in 4.7.2 |
+| `kfield.gd`, `kfield_test.gd` | the GDScript twin (`class_name KField`: `from_export`, `h`, `normal`, `water_at`, `water_h`, `cover_at`, insets) and its test on the same golden file (it reports through `godot/tests/kresult.gd`, so run the project's copy); the project's copies are `godot/tests/terrain/` (`godot/tools/sync_core.py`), passing in Godot 4.5 and, merged into `full-refactor` (2026-10-12), in 4.7.2 |
 | `35-core-strata.js` | bedded rock as data (global `KSTRATA`, [G data], needs `KRAND`; `core/terrain/STRATA-PLAN.md` S1-S5): formations stacked bottom to top, each a recipe's beds drawn by `KRAND.hash`; a closed-form warp, dip, folds, faults and a lateral change give the stratigraphic height, so `at` / `surface` name the bed, its kind, colour, hardness, the downslope wash and the cover's colour on the CPU where the GPU draws them; `megabreccia` is blocks, not beds; alterations under height lines; the ledge pass (`ledge`, `ledgeField`); `bake`, the bytes the shaders read; `legacy` is today's column bit for bit. Recipes `canyon`, `badland`, `danxia`, `rift`, `tepui`, `outland`, `tibasalt`, `tibasalt-ponded`, `megabreccia` (`crest`), `pillar`, `ringfold`, `loess`. Below, "Strata" |
 | `test-strata.js`, `golden-strata.json` | `node core/terrain/test-strata.js` (each check with a negative; `--write` rewrites the golden file) |
 | `kstrata.gd`, `kstrata_test.gd` | the GDScript twin (`class_name KStrata`: `from_export`, `yy`, `at`, `surface`, `ledge`, `terrace`, `bake`, `params`, `apply`; the noise lattice from `krand.gd`) and its test on the golden file (the points, and the baked bytes by sha256); the shader is `godot/shaders/lib/strata.gdshaderinc`, its GPU check `godot/tests/terrain/kstrata_gpu_check.gd`; copies in `godot/tests/terrain/` (`godot/tools/sync_core.py`), passing in Godot 4.7.2 |
@@ -1001,7 +1001,8 @@ panel's rate row) and `simulation/example/`.
 (Krator's sites); `latitude > 0` turns the year half round; `lagD` delays the wet behind the sun (a river's flood after
 the rains), `sharp` squares it toward two seasons, `wetIn: 'winter'` is a Mediterranean year. Plain data; the GDScript
 twin is `core/clock/kseason.gd` (vendored to `godot/tests/clock/` by `godot/tools/sync_core.py`; `kseason_test.gd` runs
-`golden-season.json`, which `node core/clock/test-clock.js --write` rewrites). Its takers are the foliage's season blend
+`golden-season.json`, which `node core/clock/test-clock.js --write` rewrites); its `calendar_of`, `values` and `tick` (GDScript
+only) read a host's calendar for the leaf shader's two globals (`godot/krator/kseason_driver.gd`). Its takers are the foliage's season blend
 (`core/biome/README.md`, "The season") and a still's seasonal level (`core/water/README.md`, "Seasonal still water").
 
 **Adopting it:** a page with core/clock already has it. Read it where a pass wants the season:

@@ -540,7 +540,9 @@ node settlements/isle-demo/tools/export-sim.js   # godot/data/isle: sim.json (th
 ## Rules
 
 - This folder holds no Krator logic of its own that a build needs: the builds never read it.
-- `tests/rand/` follows `core/rand/`, never the other way: fix upstream, then `python3 godot/tools/sync_core.py`.
+- `tests/rand/` follows `core/rand/`, never the other way: fix upstream, then `python3 godot/tools/sync_core.py`. So does every copy it keeps.
+  One that was edited in place all the same is not written over: the run names it and exits 1 until its text is in core (`--take godot <path>`)
+  or dropped (`--take core <path>`).
 - An importer that has to guess records the guess as a gap in its report, so the list stays honest.
 
 ## Colour space in the Compatibility renderer
