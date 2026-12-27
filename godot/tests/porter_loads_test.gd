@@ -14,7 +14,7 @@ const FRAMES := 800
 const LOOKS := 20                # frames with one porter
 const LATE := 2                  # frames that somebody may be behind the sim: past 60 m the crowd looks at him in every third one
 const NEAR := Vector2(10.0, 7.0) # metres: how far the first has to go, and each after him farther
-const CARRIES := ["walk_carry", "walk_laden", "walk_sack", "walk_armful", "ual_carry"]      # (and what one stands in who is asked for these)
+const CARRIES := ["walk_carry", "walk_laden", "walk_sack", "walk_armful", "walk_pack", "ual_carry"]      # (and what one stands in who is asked for these)
 
 var fails := 0
 

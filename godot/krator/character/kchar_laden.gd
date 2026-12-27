@@ -13,12 +13,15 @@ extends RefCounted
 ## With what one can take in his arms, a crate or a cask, he walks as anybody walks, and the clip that was made for it (ual_carry) does not: it bounces
 ## along at half a metre a second, his face to the sky. walk_armful is all of `walk`, its steps as long, under the trunk and the arms of somebody who
 ## stands with his load (KCharStand's form of ual_carry), his hands lower, so that he sees over it. When he stops, he has it where he had it as he went.
+##
+## walk_pack is that for a load on his back (KCharPack): all of `walk` under the bent back of walk_tumpline, his fists on the band at his temples.
 const KCharTread := preload("res://krator/character/kchar_tread.gd")
 
 const STANDS := "stand_"         # and the walk: what somebody stands in (KCharStand.NAME)
 # the clip made -> whose legs it has, whose load, and how many strides that one is long; and "stands", if he has it as somebody who stands in that
 const MADE := {"walk_laden": {"legs": "walk", "load": "walk_carry", "strides": 3},
-	"walk_armful": {"legs": "walk", "load": "ual_carry", "strides": 1, "stands": "stand_ual_carry"}}
+	"walk_armful": {"legs": "walk", "load": "ual_carry", "strides": 1, "stands": "stand_ual_carry"},
+	"walk_pack": {"legs": "walk", "load": "walk_tumpline", "strides": 1, "stands": "stand_walk_tumpline", "band": true}}
 # and the clip of a load -> the walk that takes over from its shuffle
 const WALK_WITH := {"walk_carry": "walk_laden"}
 const LEGS := ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]
@@ -35,6 +38,10 @@ const HIGH := 0.15
 const SWAYS := 0.3
 const HANDS := Vector3(0.05, -0.19, -0.04)
 const ARM := 0.537
+# with one on his back: what he has in either fist is there by his head, metres from its joint as it is turned (in walk_tumpline his fists are in his
+# cheeks); and there in his hand, from the wrist
+const FIST := Vector3(0.122, 0.085, 0.015)
+const IN_HAND := Vector3(0.02, 0.056, 0.013)
 const TRUNK := ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"]      # each on the one before it
 
 
@@ -47,7 +54,7 @@ static func add(lib: AnimationLibrary, sk: Skeleton3D) -> void:
 			continue
 		var legs := lib.get_animation(of["legs"])
 		if of.has("stands"):
-			var stands := _hands_lower(lib.get_animation(load), sk)
+			var stands := _hands_there(lib.get_animation(load), sk, of.has("band"))
 			lib.add_animation(STANDS + nm, stands)
 			lib.add_animation(nm, _under(stands, legs, sk))
 			continue
@@ -73,13 +80,15 @@ static func records(by_clip: Dictionary) -> void:
 				by_clip[made] = rec
 
 
-# ---- a load in his arms
+# ---- a load in his arms, or on his back
 
-# somebody who stands as `stands` has him, with his wrists by HANDS from where they are there and his hands turned as they are: his elbows bend as they
-# have to, on their own side
-static func _hands_lower(stands: Animation, sk: Skeleton3D) -> Animation:
+# somebody who stands as `stands` has him, with his wrists by HANDS from where they are there, or his fists at the ends of a band over his head, and his
+# hands turned as they are: his elbows bend as they have to, on their own side
+static func _hands_there(stands: Animation, sk: Skeleton3D, band: bool) -> Animation:
 	var out: Animation = stands.duplicate(true)
-	var chest: Quaternion = _turned(stands, 0.0, sk)[TRUNK.find("Spine2")]
+	var turned := _turned(stands, 0.0, sk)
+	var chest: Quaternion = turned[TRUNK.find("Spine2")]
+	var head := chest * sk.get_bone_rest(sk.find_bone("Neck")).origin + turned[TRUNK.find("Neck")] * sk.get_bone_rest(sk.find_bone("Head")).origin
 	for side: String in ["Left", "Right"]:
 		var at := Vector3.ZERO                       # (from where his shoulders hang on his chest)
 		var q := chest
@@ -97,7 +106,8 @@ static func _hands_lower(stands: Animation, sk: Skeleton3D) -> Animation:
 		var wrist := joints[3]
 		var upper := elbow.distance_to(shoulder)
 		var fore := wrist.distance_to(elbow)
-		var to := wrist + HANDS * Vector3(1.0 if side == "Left" else -1.0, 1.0, 1.0) * (upper + fore) / ARM
+		var his := Vector3(1.0 if side == "Left" else -1.0, 1.0, 1.0) * (upper + fore) / ARM
+		var to := head + turned[TRUNK.find("Head")] * (FIST * his) - turns[3] * (IN_HAND * his) if band else wrist + HANDS * his
 		var way := (to - shoulder).normalized()
 		var far := clampf(to.distance_to(shoulder), absf(upper - fore) + 0.001, (upper + fore) * 0.995)
 		var along := (upper * upper - fore * fore + far * far) / (2.0 * far)

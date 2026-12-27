@@ -73,10 +73,13 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
-## external pool, opt-in per town: its item catalogue. Then the goods that somebody carries are drawn on him, in his arms or on his shoulder, and he goes
-## and stands with them (krator/character/kchar_load.gd): an entry's "load" is the good ("" for nothing), "load_kg" how much of it he has, and
-## "load_culture" whose marks it bears
+## external pool, opt-in per town: its item catalogue. Then the goods that somebody carries are drawn on him, in his arms, on his shoulder or on his back,
+## and he goes and stands with them (krator/character/kchar_load.gd): an entry's "load" is the good ("" for nothing), "load_kg" how much of it he has,
+## "load_culture" whose marks it bears, and "load_of" who he is, if the town draws others by the same entry
 var loads_from: KratorItemCatalog = null
+## and if somebody who stands is to set his load down there: whether something can stand in a place by him, func(at, size, e) -> `at` put on the floor, or
+## null if there is no room for it. `at`: a Transform3D in the crowd's space, as high as his feet; `size`: how large it is there, metres
+var loads_down := Callable()
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
@@ -260,7 +263,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
 		var is_prio: bool = bool(e.get("priority", false))
 		var carried: KCharLoad = e.get("carries")
-		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]), pos_ref)
+		var own_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else gait_of(e, String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]), pos_ref)
+		var want_clip := own_clip
 		if carried != null:                      # (he has his hands full, and if he talks he does it without them)
 			want_clip = gait_of(e, carried.clip, pos_ref)
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
@@ -281,6 +285,8 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			else:
 				pos_ref.y = float(e.get("last_snap_y", pos_ref.y))
 
+		if carried != null and carried.rest(e, pos_ref, clamped_dt, loads_down, npcs, not actor.visible or actor.position.distance_to(pos_ref) > KCharTurn.AT_ONCE):
+			want_clip = own_clip
 		var yaw_now: float = float(e["yaw"])
 		var turn := turn_person(e, pos_ref, float(e.get("talk_face_yaw", yaw_now)) if is_talking else yaw_now,
 			clamped_dt * (3.0 if bool(e.get("far_on", false)) and float(e.get("far_d", 0.0)) > 60.0 else 1.0), want_clip)

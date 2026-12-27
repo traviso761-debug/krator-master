@@ -81,7 +81,7 @@ class Body:
 	var yaw := 0.0
 	var spin := 0.0
 	var rem := 0.0                        # how far it still has to come round
-	var low := 0.0                        # seconds until he is up, who knelt or sat: he does not go off before
+	var low := 0.0                        # seconds until he is up, who knelt or sat, or has his load up: he does not go off before
 	var may := INF                        # and how fast the leg he stands on lets him go
 
 	func like(o: Body) -> void:
@@ -226,6 +226,7 @@ var _stops := false                     # and has just come so near, or been tol
 var _was := []                          # his feet as he was drawn last then: [their frame, each one's ankle and turn, their toes, the way he faced]
 var _sorts := false                     # and is still to see which foot he puts right first
 var _hurry := 1.0
+var _loads := 0.0                       # seconds until he has the load on him that he takes up
 var _in := ""                           # the clip his figure is in,
 var _on_spot := false                   # which is the one he stands in: any steps he takes are none of its,
 var _steps := "walk"                    # but this one's
@@ -321,6 +322,8 @@ func _from(e: Dictionary, to: Vector3, new_yaw: float, pace: float, legs: KCharS
 	if Vector2(to.x - at.x, to.z - at.z).length() < 1e-4:
 		_since = float(e.get("still", RESTS))      # (that long already it has not moved him)
 	_goes = _on_its_way(e)
+	if _goes and e.has("carries"):
+		_loads = e["carries"].lifts()
 	_on_spot = not walking and not _goes
 	if not _on_spot:
 		_walk = clip_now
@@ -604,7 +607,7 @@ func changed(goes_on: bool) -> void:
 		return
 	_busy = 1.0
 	var fig: KCharFigure = _fig
-	_body.low = maxf(0.0, fig.blends - BLENDS)
+	_body.low = maxf(_loads, fig.blends - BLENDS)
 	var gait := _gait(fig._clip)
 	if gait.good:
 		fig.player.seek(fig.player.current_animation_length * _goes_on(gait) / (gait.down[0] as PackedByteArray).size())

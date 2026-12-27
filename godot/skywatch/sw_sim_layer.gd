@@ -15,6 +15,7 @@ extends Node3D
 const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const SkywatchCelestial := preload("res://skywatch/sw_celestial.gd")
 const SkywatchItemCatalogScript := preload("res://skywatch/sw_item_catalog.gd")
+const KCharPack := preload("res://krator/character/kchar_pack.gd")
 const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
@@ -2830,8 +2831,8 @@ func get_citizen_carry_data(cit_idx: int) -> Dictionary:
 	return {"carry": {"cur": float(inv.call("load_kg")), "max": float(inv.call("cap_kg")), "speed": float(inv.call("speed"))}, "equipment": true}
 
 
-## the tools a citizen's work puts in the hands are worn items (a load of goods is not: the sack in the hand is the
-## goods themselves)
+## the tools a citizen's work puts in the hands are worn items (a load of goods is not: what a shopper has in hand is the
+## goods themselves, and a porter's load is drawn on him)
 func _sync_citizen_hands(c: Dictionary) -> void:
 	var inv: RefCounted = c["inv"]
 	var worn: Dictionary = inv.get("worn")
@@ -2991,25 +2992,17 @@ static func _hold_spec_for_citizen(c: Dictionary) -> Dictionary:
 	elif act == "EAT":
 		return {"L": "tandoori_naan", "R": "chai_glass"} if int(c["seed"]) % 2 == 0 else {"L": "apricot_laddoo", "R": "chai_glass"}
 
-	var p_good: String = str(c.get("porter_cargo_good", ""))
-	if p_good == "":
-		p_good = str(c.get("carrying_good", ""))
+	# (what a porter has is drawn on him as it is: npc_e["load"])
+	var p_good: String = str(c.get("carrying_good", ""))
 	if p_good != "":
 		if SkywatchItemCatalogScript.ITEM_SPECS.has(p_good):
 			var hp: String = str((SkywatchItemCatalogScript.ITEM_SPECS[p_good] as Dictionary).get("hand_prop", "sack"))
 			return {"R": hp}
 		return {"R": "sack"}
 
-	if act == "WORK":
-		var r: String = str(c["role"])
-		if r.contains("Porter"):
-			# empty-handed while waiting, and on the way to a cart for a load
-			if str(c.get("porter_state", "")) in ["rest", "to_cart"]:
-				return {}
-			return {"R": "sack"}
-		# the kit is in hand only once it has been taken off its rack at the work place (`_sync_tools`)
-		if c.has("kit"):
-			return (c["kit"] as Dictionary).duplicate() if bool(c.get("tools_in_hand", false)) else {}
+	# the kit is in hand only once it has been taken off its rack at the work place (`_sync_tools`)
+	if act == "WORK" and c.has("kit"):
+		return (c["kit"] as Dictionary).duplicate() if bool(c.get("tools_in_hand", false)) else {}
 	return {}
 
 
@@ -7784,6 +7777,7 @@ func _evaluate_all_poses(motion_min: float) -> void:
 						lane_off = -0.38 if ci < nb_w else 0.38
 						break
 			c["lane_off"] = lane_off
+			c.erase("stands_from")
 			_walk_on(c, motion_min)
 			c["hidden"] = false
 			outdoor_cnt += 1
@@ -7832,7 +7826,10 @@ func _evaluate_all_poses(motion_min: float) -> void:
 
 			var is_ind: bool = bool(p["indoor"]) and not bool(p["walkable_interior"])
 			var hide_inside: bool = (not bool(c.get("is_hero", false))) and is_ind and (str(p["kind"]) == "home" and int(c["idx"]) % 3 != 0)
-			var ph: float = motion_min * 0.85 + float(c["seed"]) * 0.17
+			# (who has set a load down by him stays there by it until he goes on, and does not move about the place)
+			if str(c.get("porter_cargo_good", "")) != "" and not c.has("stands_from"):
+				c["stands_from"] = motion_min
+			var ph: float = float(c.get("stands_from", motion_min)) * 0.85 + float(c["seed"]) * 0.17
 			var wander_r: float = 0.0 if bool(c.get("exact_spot", false)) else (0.85 if act_s == "WORK" else 0.68)
 			var wp := Vector3(sp.x + cos(ph) * wander_r, sp.y, sp.z + sin(ph * 1.3) * wander_r)
 			if terrain != null and (not bool(c.get("exact_y", false))) and (not bool(p.get("subterranean", false))) and (not bool(p["indoor"])) and wp.y < 12.0 and str(p["kind"]) != "field":
@@ -8406,6 +8403,55 @@ func _configure_sim_crowd_pool() -> void:
 		sim_crowd.set("external_sim_driven", true)
 	if "spawn_batch_per_frame" in sim_crowd:
 		sim_crowd.set("spawn_batch_per_frame", 4)
+	# what a porter has is drawn on him, and stands on the floor by him where he stands
+	if "loads_from" in sim_crowd:
+		sim_crowd.set("loads_from", item_catalog)
+		sim_crowd.set("loads_down", _load_stands)
+		KCharPack.prepare()
+
+
+## whether a porter's load of `size` can stand at `at` (KratorSimCrowd.loads_down): there put on the floor, level or nearly, with nothing and nobody in its
+## way, or null
+const BED_HALF := 0.62                     # metres from the middle of a sleeper to the side of the bed
+const BY_ONE := 0.3                        # and from the middle of anybody else to what stands by them
+
+func _load_stands(at: Transform3D, size: Vector3, e: Dictionary) -> Variant:
+	var feet: Vector3 = e["world_pos"]
+	var drop := 0.25
+	if str((citizens[int(e["bound_cit_idx"])] as Dictionary)["act"]) == "SLEEP":      # (he is on a bed: beside it, and lower than he is)
+		if absf((at.origin - feet).dot(Vector3(cos(float(e["yaw"])), 0.0, -sin(float(e["yaw"]))))) < BED_HALF + size.z * 0.5:
+			return null
+		drop = 0.9
+	var space := get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(at.origin + Vector3.UP * 0.6, at.origin + Vector3.DOWN * drop)
+	ray.exclude = sim_crowd.get("_talk_hitbox_rids")
+	var on := space.intersect_ray(ray)
+	if on.is_empty() or (on["normal"] as Vector3).y < 0.97:
+		return null
+	at.origin = on["position"]
+	at.basis = Basis(Quaternion(Vector3.UP, on["normal"])) * at.basis
+	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(-1.0, 1.0), Vector2(1.0, 1.0)]:
+		var under := at * Vector3(corner.x * (size.x * 0.5 - 0.04), 0.0, corner.y * (size.z * 0.5 - 0.04))
+		ray.from = under + Vector3.UP * 0.1
+		ray.to = under + Vector3.DOWN * 0.04
+		if space.intersect_ray(ray).is_empty():
+			return null
+	var box := BoxShape3D.new()
+	box.size = Vector3(size.x, size.y - 0.05, size.z)
+	var room := PhysicsShapeQueryParameters3D.new()
+	room.shape = box
+	room.transform = at * Transform3D(Basis.IDENTITY, Vector3(0.0, 0.05 + box.size.y * 0.5, 0.0))
+	room.collide_with_areas = true
+	room.exclude = ray.exclude
+	if space.intersect_shape(room, 16).any(func(hit: Dictionary) -> bool: return not hit["collider"] is Area3D or hit["collider"].name == "StoragePickArea"):
+		return null
+	var to := at.affine_inverse()
+	for c: Dictionary in citizens:                 # (who stands there, drawn yet or not; who goes by, goes by)
+		var who: Vector3 = to * (c["pos"] as Vector3)
+		if absf(who.x) < size.x * 0.5 + BY_ONE and absf(who.z) < size.z * 0.5 + BY_ONE and absf(who.y) < 1.5 \
+				and not bool(c["moving"]) and not bool(c["hidden"]) and int(c["idx"]) != int(e["bound_cit_idx"]):
+			return null
+	return at
 
 
 const VEHICLE_PROTO_RIG_SPECS: Dictionary = {
@@ -9709,6 +9755,10 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			elif npc_e.has("move_clip"):
 				npc_e.erase("move_clip")
 			_team_hands(c, npc_e)
+			# and a porter's own load is drawn on the one who draws him, by its kilograms (KCharLoad)
+			npc_e["load"] = str(c.get("porter_cargo_good", "")) if str(c.get("team_role", "")) == "" else ""
+			npc_e["load_kg"] = float(c.get("porter_cargo_qty", 0.0)) * SkywatchItemCatalogScript.get_item_unit_kg(str(npc_e["load"]))
+			npc_e["load_of"] = cit_i
 			if cit_changed or refresh_dlg:
 				var hk_s: String = str(c.get("hero_kind", ""))
 				npc_e["talk_name"] = str(c["name"])
@@ -9732,7 +9782,9 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 						hb.set_meta("krator_piece_record", rec_meta)
 			var fig_obj: Variant = npc_e.get("fig", null)
 			if fig_obj is Object and (fig_obj as Object).has_method("hold"):
-				var want_hold: Dictionary = _hold_spec_for_citizen(c)
+				# (nothing else is in his hands before he has set it down)
+				var has_on: Variant = npc_e.get("carries")
+				var want_hold: Dictionary = _hold_spec_for_citizen(c) if has_on == null or has_on.down else {}
 				var hold_sig: String = "%s|%s|%s" % [str(want_hold.get("L", "")), str(want_hold.get("R", "")), str(want_hold.get("both", false))]
 				if str(npc_e.get("last_hold_sig", "__init__")) != hold_sig:
 					npc_e["last_hold_sig"] = hold_sig

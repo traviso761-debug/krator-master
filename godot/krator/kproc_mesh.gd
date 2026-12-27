@@ -223,9 +223,10 @@ func band(key: String, pts: Array, ups: Array, half_w: Variant, half_t: Variant,
 
 
 ## a triplanar PBR material on a library set: tile metres a repeat, tint an sRGB hex multiplied over the map (linear
-## for AgX), metallic, roughness (times the map), normal strength. Without the images: the tint alone. Cached by its args
-static func lib_mat(lib: String, tile: float, tint: String = "ffffff", metal: float = 0.0, rough: float = 1.0, nscale: float = 0.6) -> StandardMaterial3D:
-	var key := "%s|%s|%s|%s|%s|%s" % [lib, tile, tint, metal, rough, nscale]
+## for AgX), metallic, roughness (times the map), normal strength, and how many pixels of its maps to use (tex()).
+## Without the images: the tint alone. Cached by its args
+static func lib_mat(lib: String, tile: float, tint: String = "ffffff", metal: float = 0.0, rough: float = 1.0, nscale: float = 0.6, px: int = 0) -> StandardMaterial3D:
+	var key := "%s|%s|%s|%s|%s|%s|%s" % [lib, tile, tint, metal, rough, nscale, px]
 	if _lib_cache.has(key):
 		return _lib_cache[key]
 	var sm := StandardMaterial3D.new()
@@ -233,16 +234,16 @@ static func lib_mat(lib: String, tile: float, tint: String = "ffffff", metal: fl
 	var col := Color.html(tint).srgb_to_linear()
 	sm.metallic = metal
 	sm.roughness = rough
-	var alb := tex(lib, "albedo")
+	var alb := tex(lib, "albedo", px)
 	if alb != null:
 		sm.albedo_texture = alb
 		sm.albedo_color = col
-		var nt := tex(lib, "normal")
+		var nt := tex(lib, "normal", px)
 		if nt != null:
 			sm.normal_enabled = true
 			sm.normal_texture = nt
 			sm.normal_scale = nscale
-		var rt := tex(lib, "roughness")
+		var rt := tex(lib, "roughness", px)
 		if rt != null:
 			sm.roughness_texture = rt
 			sm.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
@@ -257,9 +258,10 @@ static func lib_mat(lib: String, tile: float, tint: String = "ffffff", metal: fl
 	return sm
 
 
-## a map of a library set (albedo | normal | roughness), or null where the image is missing or an LFS pointer
-static func tex(lib: String, kind: String) -> Texture2D:
-	var k := lib + "/" + kind
+## a map of a library set (albedo | normal | roughness), or null where the image is missing or an LFS pointer. `px`: made no
+## larger than so many pixels a side (0: as it is), for what is thin or small: a rope takes a sixteenth of the memory at 256
+static func tex(lib: String, kind: String, px: int = 0) -> Texture2D:
+	var k := "%s/%s@%d" % [lib, kind, px]
 	if _tex_cache.has(k):
 		return _tex_cache[k]
 	var t: Texture2D = null
@@ -279,6 +281,8 @@ static func tex(lib: String, kind: String) -> Texture2D:
 			continue
 		if kind == "normal":
 			img.convert(Image.FORMAT_RGB8)
+		if px > 0 and img.get_width() > px:
+			img.resize(px, px, Image.INTERPOLATE_LANCZOS)
 		img.generate_mipmaps()
 		t = ImageTexture.create_from_image(img)
 		break

@@ -1,8 +1,9 @@
 extends SceneTree
 # What somebody in a crowd carries is drawn on him (krator/character/kchar_load.gd, KratorSimCrowd.loads_from): the goods that his town says he has, as
-# many full-size units as the kilograms fill, in his hands or on his shoulder and not in his body or before his face, however far off he is seen. It goes
-# with him and not with his place in the pool, it is gone when he has put it down, and who has nothing walks with his arms at his sides. The porters of
-# Girder and Mav's Refuge had walked for miles with their arms round nothing. Measured on the joints as posed and on points all over the load.
+# many full-size units as the kilograms fill, in his hands or on his shoulder and not in his body or before his face, however far off he is seen. What is
+# more than his arms take is on his back, all of it, his fists on the band over his head (kchar_pack.gd). It goes with him and not with his place in the
+# pool, it is gone when he has put it down, and who has nothing walks with his arms at his sides. The porters of Girder and Mav's Refuge had walked for
+# miles with their arms round nothing. Measured on the joints as posed and on points all over the load.
 #   python tools/harness.py lock --lane auto --stall 60 --desc "loads" -- godot --headless --path godot --script res://tests/character/carried_load_test.gd
 # (`-- male` or `-- female` after it: one body only, so that the two can go side by side)
 const DT := 1.0 / 60.0
@@ -15,17 +16,19 @@ const SIZES := {"as most are": 1.0, "short": 0.92, "tall": 1.15}      # (a crowd
 const SEEN := {"up close": [4.0, 6.5, 0.0, 0.0], "near by": [11.0, 6.5, 0.0, 0.0], "farther off": [25.0, 6.5, 0.0, 0.0], "as a far mesh": [40.0, 6.5, 24.0, 0.0],
 	"on a shared skeleton": [70.0, 6.5, 24.0, 36.0]}
 const ONE_OF_EACH := ["cloth", "food", "weapons"]      # in his arms, over his shoulder, on it
+const ON_BACK := {"food": 60.0, "beer": 60.0, "cloth": 50.0}         # and more than his arms take, kg: sacks, casks and bales
 # cm:
 const IN_HAND := 9.0                       # how far the middle of a palm may be from what it holds (it is two from its own skin),
 const IN_BODY := 4.0                       # how deep a load may go into his trunk or his arms,
 const SOFT := 8.0                          # and a sack, that gives,
+const ON_HEAD := [0.2, 2.0]                # how far the outside of a band is over his skin,
 const IN_HEAD := 3.0                       # and into his head
 const HIDES := 2.0                         # how far over his eyes what is in his arms may come: the bung of a cask
 const LAID := [14.0, 21.0]                 # how far over the joint of his shoulder what lies on it is: that is under the skin
 const SLIPS := 2.0                         # how far a load may go in a frame, as he sees it (past 24 m he is stepped in every second one),
 const SWAPS := 12.0                        # and in one that has him join the far ones, or leave them, whose stride is not his
 const POINTS := 1500                       # all over a load
-const CARRIES := ["walk_carry", "walk_laden", "walk_sack", "walk_armful", "ual_carry"]      # (and what one stands in who is asked for these)
+const CARRIES := ["walk_carry", "walk_laden", "walk_sack", "walk_armful", "walk_pack", "ual_carry"]      # (and what one stands in who is asked for these)
 const TRUNK := ["Hips", "Spine1"]
 # metres from the joint of his head, as it is turned: his eyes; and his skull and his jaw, and how large they are
 const EYES := {"mpfb_male": Vector3(0.0, 0.098, 0.12), "mpfb_female": Vector3(0.0, 0.078, 0.10)}
@@ -65,6 +68,7 @@ func _run() -> void:
 			fig.record["scale"] = SIZES[build]
 			fig.apply(fig.record)
 			_held(body, build)
+			_on_back(body, build)
 		crowd.free()
 		for how: String in SEEN:
 			_seen(body, how)
@@ -139,18 +143,25 @@ static func _loads(one: Dictionary) -> Array[Node3D]:
 	return out
 
 
-# points all over what is drawn of a load, in its own space: so many to a square metre
+# how many units of its good a load has
+static func _units(load: Node3D) -> int:
+	return load.get_children().filter(func(child: Node) -> bool: return child.name.begins_with("Unit_")).size()
+
+
+# points all over what is drawn of a load, its units and the frame that they are on, in its own space: so many to a square metre
 func _all_over(load: Node3D, good: String) -> PackedVector3Array:
+	good += " x%d" % _units(load)
 	if _points.has(good):
 		return _points[good]
 	var tris := PackedVector3Array()
 	for part: MeshInstance3D in load.find_children("*", "MeshInstance3D", true, false):
 		var to := part.transform
-		var up := part.get_parent() as Node3D
-		while up != load:
-			to = up.transform * to
-			up = up.get_parent() as Node3D
-		tris.append_array(to * part.mesh.get_faces())
+		var of := part as Node3D
+		while of.get_parent() != load:
+			of = of.get_parent() as Node3D
+			to = of.transform * to
+		if of.name == "Frame" or of.name.begins_with("Unit_"):
+			tris.append_array(to * part.mesh.get_faces())
 	var area := 0.0
 	for i in range(0, tris.size(), 3):
 		area += (tris[i + 1] - tris[i]).cross(tris[i + 2] - tris[i]).length() * 0.5
@@ -267,6 +278,75 @@ func _held(body: String, size: String) -> void:
 			ok("%s, %s: his %s is in his hands and not in him (cm at the worst: %s)" % [body, size, good, _told(worst)], _well(worst, good))
 
 
+# more than his arms take: on his back, out of him, his fists on the ropes of the band, and that over the front of his head
+func _on_back(body: String, size: String) -> void:
+	for good: String in ON_BACK:
+		_gives(e, good, ON_BACK[good])
+		var worst := {"band": 0.0}
+		var load: Node3D = null
+		for speed: float in [PACE, 0.0]:
+			for f in 45:
+				_step(speed, 11.0)
+			if _loads(e).size() != 1 or not _loads(e)[0].has_node("Band"):
+				break
+			load = _loads(e)[0]
+			for m in 8:
+				for f in 8:
+					_step(speed, 11.0)
+				var joints := _joints()
+				var now := _how(load, good)
+				for side: String in ["R", "L"]:
+					var arm := "Right" if side == "R" else "Left"
+					var palm := (joints[_bone(arm + "Hand")].origin + joints[_bone(arm + "HandMiddle1")].origin) * 0.5
+					now[side] = INF
+					for rope: Node3D in load.get_children().filter(func(n: Node) -> bool: return n.name.begins_with("Pull")):
+						var to := load.transform * rope.transform
+						now[side] = minf(now[side], palm.distance_to(Geometry3D.get_closest_point_to_segment(palm, to.origin, to * Vector3(0.0, 0.0, 1.0))) * 100.0)
+				for what: String in now:
+					worst[what] = maxf(now[what], worst.get(what, -INF))
+				var band: Transform3D = joints[_bone("Head")].affine_inverse() * load.transform * (load.get_node("Band") as Node3D).transform
+				for p: Vector3 in [Vector3(0.0, 0.2, 0.1), Vector3(0.1, 0.1, 0.0)]:
+					worst["band"] = maxf(worst["band"], (band * p).distance_to(p) * 100.0)
+		if load == null:
+			ok("%s, %s: %.0f kg of %s are drawn on his back" % [body, size, ON_BACK[good], good], false)
+			continue
+		var units := ceili(ON_BACK[good] / float(cat.cargo_holds(good)["unit_kg"]))
+		ok("%s, %s: he has all %.0f kg of %s on his back, %d of its units (%.1f kg too much), and goes under them (%s)" % [body, size, ON_BACK[good], good, _units(load),
+			float(load.get_meta("cargo_overflow_kg", 0.0)), fig._clip], _units(load) == units and float(load.get_meta("cargo_overflow_kg", 0.0)) < 0.001 and _carries(e))
+		ok("... out of him, his fists on the band (cm at the worst: %.1f and %.1f from it, %.1f in his trunk, %.1f in his thighs, %.1f in an arm, %.1f in his head)" % [worst["R"],
+			worst["L"], worst["trunk"], worst["thighs"], worst["arms"], worst["head"]], worst["R"] <= IN_HAND and worst["L"] <= IN_HAND
+			and worst["trunk"] <= (SOFT if good == "food" else IN_BODY) and worst["thighs"] <= 0.0 and worst["arms"] <= IN_BODY and worst["head"] <= IN_HEAD)
+		ok("... which goes with his head (%.2f cm off it)" % worst["band"], worst["band"] < 0.1)
+	if size == SIZES.keys()[0] and not _loads(e).is_empty() and _loads(e)[0].has_node("Band"):
+		var off := _off_skin(_loads(e)[0].get_node("Band"))
+		ok("%s: the band lies on it (its outside %.1f to %.1f cm over his skin)" % [body, off[0], off[1]], off[0] >= ON_HEAD[0] and off[1] <= ON_HEAD[1])
+
+
+# how far the outside of a band is over his skin, cm, at the least and at the most, on the ways out from the middle of his head
+func _off_skin(band: MeshInstance3D) -> Array[float]:
+	const MIDDLE := Vector3(0.0, 0.10, 0.03)
+	const ROUND := 11                          # (so many points of it lie round its middle, one such ring after another)
+	var skin: Array = []                       # a mesh of his, and the space of his head in its own
+	for part: Dictionary in KChar.parts(fig.record, fig.kit):
+		for id: String in fig._live:
+			if part["slot"] == "base" and id.get_slice("|", 0) == part["key"]:
+				var mi: MeshInstance3D = fig._live[id]
+				for k in mi.skin.get_bind_count():
+					if mi.skin.get_bind_name(k) == "Head":
+						skin.append([mi.mesh.generate_triangle_mesh(), mi.skin.get_bind_pose(k).affine_inverse()])
+	var out: Array[float] = [INF, -INF]
+	var points: PackedVector3Array = band.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	for ring in range(0, points.size(), ROUND):
+		var over := -INF
+		for p in points.slice(ring, ring + ROUND):
+			for one: Array in skin:
+				var hit: Dictionary = one[0].intersect_ray(one[1] * MIDDLE, (one[1] as Transform3D).basis * (p - MIDDLE).normalized())
+				if not hit.is_empty():
+					over = maxf(over, (p.distance_to(MIDDLE) - ((one[1] as Transform3D) * MIDDLE).distance_to(hit["position"])) * 100.0)
+		out = [minf(out[0], over), maxf(out[1], over)]
+	return out
+
+
 # and however far off he is: as many units as the kilograms fill, at their full size, drawn as far as he is
 func _seen(body: String, how: String) -> void:
 	_spawn(body, SEEN[how])
@@ -359,12 +439,13 @@ func _takes_and_puts_down(body: String) -> void:
 	_gives(other, "cookingoil", 0.0)
 	step.call(PACE)
 	ok("%s: he has none of it left (%s)" % [body, has.call()], has.call() == "nothing and nothing" and not _carries(other))
-	# his arms do not take more than they can
-	_gives(e, "food", 60.0)
+	# his back does not take more than it can
+	_gives(e, "food", 300.0)
 	step.call(PACE)
-	var over := float(_loads(e)[0].get_meta("cargo_overflow_kg", 0.0)) if not _loads(e).is_empty() else 0.0
-	ok("%s: of 60 kg of food he has a sack, and is told of the %.0f kg that he has no room for" % [body, over],
-		not _loads(e).is_empty() and _loads(e)[0].get_child_count() == 1 and absf(over - 60.0 + float(cat.cargo_holds("food")["unit_kg"])) < 0.01)
+	var units := _units(_loads(e)[0]) if not _loads(e).is_empty() else 0
+	var over := float(_loads(e)[0].get_meta("cargo_overflow_kg", 0.0)) if units > 0 else 0.0
+	ok("%s: of 300 kg of food he has %d sacks, and is told of the %.0f kg that he has no room for" % [body, units, over],
+		units > 1 and over > 1.0 and absf(over - 300.0 + units * float(cat.cargo_holds("food")["unit_kg"])) < 0.01)
 	crowd.free()
 
 
