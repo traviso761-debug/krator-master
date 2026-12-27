@@ -2,7 +2,7 @@ extends "res://girder/gi_terrain_trees.gd"
 ## Savanna-Hyperjungle Ecotone Valley Terrain (`±1,600 m` detailed + `±3,600 m` far rim),
 ## South Spring Irrigation Stream & Spillway Cascade, 5 Canonical Water Basins (`South Spring`,
 ## `West Seep Pond`, `Dragonfly Breeding Pond`, `Deep Root Rain Pool` & `Heart Sky-Pool`),
-## 3 Walkable Stream Bridges, 40 Margin Hypertrees (`32%` Gate Baobabs), and Strict Flora Keepouts
+## 4 Walkable Stream Bridges, 40 Margin Hypertrees (`32%` Gate Baobabs), and Strict Flora Keepouts
 ## for Godot-Native Pinnacle Rock (`Tsé-Íí'áh`).
 
 

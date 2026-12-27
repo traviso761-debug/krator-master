@@ -75,6 +75,7 @@ func build_all(
 	_build_understory_fungi_and_grass(layout, mat_lib, flora_root)
 
 
+## the near ground as it is drawn: a cell's two triangles meet on its h10-h01 diagonal (_build_terrain_and_far_skirt; tests/drawn_ground_test.gd)
 func height_at(layout: MavsRefugeLayout, x: float, z: float) -> float:
 	if _near_h.is_empty():
 		return layout.terrain_h(x, z)
