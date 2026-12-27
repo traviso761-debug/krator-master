@@ -17,6 +17,7 @@ const SCREEN := 0.24       # how far the plaster screen of the Room of Strings a
 const WATER := -0.05
 const FAR_BIT := 18         # (the Sunless Sea's layer: the two are never seen together)
 const POOL := 4.35          # half the pool, flat to flat
+const SAFFRON := "lw.#b99a4c"      # (the maps' room: the dyer's saffron, which is a yellow; the orange of the Orders' cloth burns red on a whole wall)
 const ROUND := ["gr", "tq", "bl", "vi", "wh", "cr", "go", "sf"]      # by the octagon's sides, from the east round by the south
 
 
@@ -223,10 +224,10 @@ static func _saffron(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.saffron", {
 		"floor": {"key": "plank", "border": [[0.32, "maho"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 2.5, "oak"], [2.5, 2.6, "gilt"], [2.6, 4.6, "ta.sf"], [4.6, 5.3, "ink.k"], [5.3, 99.0, "ta.sf"]],
+		"bands": [[0.0, 0.2, "maho"], [0.2, 2.5, "oak"], [2.5, 2.6, "gilt"], [2.6, 4.6, SAFFRON], [4.6, 5.3, "ink.k"], [5.3, 99.0, SAFFRON]],
 		"frieze": {"ids": ["ancestral"], "y": 4.63, "h": 0.64, "key": "ink.k"},
-		"wall": [], "corn": {"steps": ["lq.or", "lq.cr"], "n": 3, "dx": 0.13, "dy": 0.14, "gold": "gilt"},
-		"ceil": {"k": "beams", "beam": "lq.or", "bracket": "lq.cr", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(20.25, -20.35, 22.0, -13.2)]}})
+		"wall": [], "corn": {"steps": ["wd.#27505a", "lq.cr"], "n": 3, "dx": 0.13, "dy": 0.14, "gold": "gilt"},
+		"ceil": {"k": "beams", "beam": "wd.#27505a", "bracket": "lq.cr", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(20.25, -20.35, 22.0, -13.2)]}})
 	# the stair of state: along the north wall, a landing, along the east wall
 	var o := {"key": "mb.go", "nose": "gilt", "open": true, "soffit": "oak", "line": "gilt", "rail": "gilt"}
 	var a := o.duplicate()

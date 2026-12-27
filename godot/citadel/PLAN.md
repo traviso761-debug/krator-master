@@ -124,8 +124,9 @@ The test: could it be photographed in Isfahan, Samarkand, Jaipur, Lhasa, Cusco o
   22 kW: 370 lamps. A 12 m jet from a 25 mm nozzle takes 7 L/s and 15 m of head.
 - **The cistern.** 36 by 60 by 4.5 m less its columns: 9,500 m3, thirty days' drinking for 15,800 people; the stream fills it in ten and a half hours.
 - **The ice.** Three pits, 436 t, enough to take 19 kW of heat out of the Dome for ninety days.
-- **The queue.** A thousand people at 0.6 m are 600 m: two arms of 300 m, *twice five miles* at the court's mile of 60 m. At 45 petitions a week the
-  thousandth waits 22 weeks, so nobody stands in it: places are held by stones, and are bought, sold and inherited *(p)*.
+- **The queue.** Two channels of 294 m as they are laid, *twice five miles* at the court's mile of 60 m; on their straight runs a thousand numbered stones, one every
+  41 cm. At 45 petitions a week the thousandth waits 22 weeks, so few stand in it: a place is held by a stone, and is bought, sold and inherited *(p)*. By day one
+  finds 26 there who do stand, those whose turn may come this week and those who are paid for it.
 - **The Sultan** and his litter are 280 kg: 70 kg a bearer. Every door on his ways lets a chair and five people through, which is tried with a body as broad as they are (section 8, "He is carried"); the hoist does the rest.
 
 ## 5. The site
@@ -184,7 +185,7 @@ palace, and so much water stopped at once would break it: so under the great sta
 breathes in when the jets fall and out when they rise. One hears it from the court (*as if this earth in fast thick pants were breathing*). There is a door to it.
 
 **The Five Miles**: the fountain's overflow runs through the forecourt's paving in two stepped-fret channels a hand deep, 300 m each: the queue's line, and a
-place-stone every 0.6 m. Both arms end at **the Swallow**, a stone funnel three metres across just inside the gate: so the first thing a visitor sees of the Song's
+place-stone every 41 cm along its straight runs. Both arms end at **the Swallow**, a stone funnel three metres across just inside the gate: so the first thing a visitor sees of the Song's
 river is its end, turning once round and going down into the dark. The caves and the **Sunless Sea**, the cistern under the court, are what is under it. Its spill
 leaves by the cliff and is the upper town's drinking water.
 

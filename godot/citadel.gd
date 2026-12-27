@@ -6,7 +6,7 @@ extends "res://xanadu/xa_scene_base.gd"
 ##   godot --path godot res://citadel.tscn                    -- --hour=9.5 --day=3
 ##   ... -- --zones=decree,talar        build only these       --no-gi  no baked bounce     --rebake  bake again     --try=<zone>=<script>
 ##   ... -- --shot-batch=<abs>.json     [{"zone", "eye", "at", "fov", "wait", "out", "hour", "day"}]: eye and at in the plan's own metres
-##   and a drawing instead of a view: {"cut": "plan"|"long"|"cross", "c": [x, y, z], "size", "deep", "bright"} (citadel/tools/draw_plan.py lays them out)
+##   and a drawing instead of a view: {"cut": "plan"|"floor"|"long"|"cross", "c": [x, y, z], "size", "deep", "bright"} (citadel/tools/draw_section.py lays them out)
 ##   ... -- --fx-off=fog,ssr,glow,cd_haze an effect left out, for the A/B shot       --no-people  the house empty
 
 const BOUNCE := Color(0.46, 0.41, 0.345)      # what lights a shadow by day besides the sky (linear)
@@ -1253,7 +1253,7 @@ var _cut := {}                   # a drawing being made: where the camera stands
 var _cam0 := []
 var _shown: Array = []
 ## a drawing: the building cut open and seen square on from four kilometres (sanctum.gd `_set_cut` says why not with a parallel camera). North is at the
-## top of a plan; a long section looks west, a cross section south
+## top of a plan; a long section looks west, a cross section south; "floor" is a plan with the north on the right, so that it lies under the long section
 func _set_cut(j: Dictionary) -> void:
 	var was := not _cut.is_empty()
 	_cut = {}
@@ -1284,10 +1284,10 @@ func _set_cut(j: Dictionary) -> void:
 				_shown.append([n, "visibility_range_end", (n as GeometryInstance3D).visibility_range_end])
 				(n as GeometryInstance3D).visibility_range_end = 0.0
 	var c: Array = j["c"]
-	var b: Basis = {"plan": Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), "long": Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)),
+	var b: Basis = {"plan": Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), "floor": Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), "long": Basis(Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)),
 		"cross": Basis(Vector3(-1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, -1))}[j["cut"]]
 	var at := Transform3D(b, Vector3(c[0], c[1], c[2]))
-	var off := 4000.0 if j["cut"] == "plan" else maxf(4000.0, float(j["size"]) * 60.0)
+	var off := 4000.0 if j["cut"] in ["plan", "floor"] else maxf(4000.0, float(j["size"]) * 60.0)
 	_cut = {"at": at.origin, "xf": at.translated_local(Vector3(0, 0, off)), "bright": float(j.get("bright", 1.0))}
 	cam.projection = Camera3D.PROJECTION_FRUSTUM
 	cam.size = float(j["size"])

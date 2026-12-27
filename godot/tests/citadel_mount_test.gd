@@ -334,7 +334,7 @@ func _scene() -> void:
 		var key := str(shift)
 		if host.get("sim") != null:
 			var l := []
-			for i in 227:
+			for i in (host.get("folk").get("who") as Array).size():
 				l.append((host.call("here", ((host.get("folk").get("who") as Array)[i]["node"] as Node3D).global_position) as Vector3).snappedf(0.01))
 			spots[key] = l
 		for q: Array in before:

@@ -167,13 +167,13 @@ static func _stair(z: Node3D) -> void:
 	var well := Cd.rect2(20.25, -20.35, 22.0, -13.2)
 	var r := Rooms.dress(z, "sultan.stair", {
 		"floor": {"key": "plank", "border": [[0.30, "maho"], [0.04, "brass"]], "wells": [well]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 2.4, "oak"], [2.4, 2.5, "gilt"], [2.5, 99.0, "ta.sf"]],
+		"bands": [[0.0, 0.2, "maho"], [0.2, 2.4, "oak"], [2.4, 2.5, "gilt"], [2.5, 99.0, "lw.#b99a4c"]],
 		"wall": [{"what": "hang", "key": "tp.ice", "w": 2.7, "h": 1.8, "y": 2.65, "gap": 0.6}],
-		"corn": {"steps": ["lq.or", "lq.cr"], "n": 3, "dx": 0.12, "dy": 0.12, "gold": "gilt"},
-		"ceil": {"k": "beams", "beam": "lq.or", "bracket": "lq.cr", "gap": 1.1, "board": "gceil"}},
-		{"win": {0: [{"x": -1.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.or"]], "rev": "ta.sf", "fill": "gl.warm", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]}],
-			1: [{"x": -3.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.or"]], "rev": "ta.sf", "fill": "gl.flame", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]},
-				{"x": 0.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.or"]], "rev": "ta.sf", "fill": "gl.tree", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]}]}, "bare": [0, 1]})
+		"corn": {"steps": ["wd.#27505a", "lq.cr"], "n": 3, "dx": 0.12, "dy": 0.12, "gold": "gilt"},
+		"ceil": {"k": "beams", "beam": "wd.#27505a", "bracket": "lq.cr", "gap": 1.1, "board": "gceil"}},
+		{"win": {0: [{"x": -1.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.or"]], "rev": "lw.#b99a4c", "fill": "gl.warm", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]}],
+			1: [{"x": -3.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.or"]], "rev": "lw.#b99a4c", "fill": "gl.flame", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]},
+				{"x": 0.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.or"]], "rev": "lw.#b99a4c", "fill": "gl.tree", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]}]}, "bare": [0, 1]})
 	k.parapet("maho", "ja.g", PackedVector3Array([Vector3(21.95, 0.0, -20.42), Vector3(20.18, 0.0, -20.42), Vector3(20.18, 0.0, -13.25)]), 1.0, {"gold": "gilt", "solid": true})
 	k.bx("mb.go", 20.2, -0.95, -20.40, 20.26, 0.0, -13.2, 0.0, "tb")
 	k.bx("mb.go", 20.2, -0.95, -20.40, 22.0, 0.0, -20.34, 0.0, "tb")
