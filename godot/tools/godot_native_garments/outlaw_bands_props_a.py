@@ -816,8 +816,8 @@ def build_Bite_BdtGlassEaterFireclayCake() -> Dict[str, Any]:
         _mat("#b4793c", "food.crust", 0.0, 0.70),
         _mat("#dab87e", None, 0.0, 0.84),
     ], _meta("BF-06 Glass-Eaters Griddle Cake Baked on a Fireclay Retort Shard", "R", "tool", "wide", PROVISIONS, "BF-06",
-             point=[0.0, 0.008, 0.050], edible=EAT),
-        stage_nodes=stages, marker_nodes=[("Bite_Pos", (0.0, 0.008, 0.050), {"socket": "Bite_Pos"})])
+             point=[0.031, -0.002, 0.023], edible=EAT),
+        stage_nodes=stages, marker_nodes=[("Bite_Pos", (0.031, -0.002, 0.023), {"socket": "Bite_Pos"})])
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -1415,8 +1415,8 @@ def build_Bite_BdtDustDevilJerky() -> Dict[str, Any]:
         _mat("#9c2e1a", None, 0.0, 0.86),
         _mat("#161210", None, 0.0, 0.86),
     ], _meta("BF-12 Dust-Devils Sun-Dried Jerky on a Painted Rawhide Wrap", "R", "tool", "wide", PROVISIONS, "BF-12",
-             point=[0.0, 0.004, 0.040], edible=EAT),
-        stage_nodes=stages, marker_nodes=[("Bite_Pos", (0.0, 0.004, 0.040), {"socket": "Bite_Pos"})])
+             point=[0.044, -0.005, 0.026], edible=EAT),
+        stage_nodes=stages, marker_nodes=[("Bite_Pos", (0.044, -0.005, 0.026), {"socket": "Bite_Pos"})])
 
 
 # ------------------------------------------------------------------------------------------------------------------

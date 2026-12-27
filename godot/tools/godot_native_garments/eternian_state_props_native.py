@@ -2284,11 +2284,11 @@ def build_net_new_14_edibles_and_tools(existing_records: Dict[str, Dict[str, Any
         {
             "label": "Lux Crackle-Glazed Jade-Celadon & Gold-Rimmed Steamed Tea Cup",
             "hand": "R", "kind": "cup", "grip": "wide",
-            "upright": [0, 1, 0], "point": [gx, 0.065, 0.0],
+            "upright": [0, 1, 0], "point": [0.072, 0.065, -0.037],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "eternian", "culture_label": "Eternians", "subset": "Eternian Feast & Civic Props",
         },
-        existing_records, stage_nodes=sip_tea, marker_nodes=[("Sip_Pos", (gx, 0.065, 0.0), {"socket": "Sip_Pos"})],
+        existing_records, stage_nodes=sip_tea, marker_nodes=[("Sip_Pos", (0.072, 0.065, -0.037), {"socket": "Sip_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2319,11 +2319,11 @@ def build_net_new_14_edibles_and_tools(existing_records: Dict[str, Dict[str, Any
         {
             "label": "Art-Deco Faceted Crystal & Gilded Tone Sparkling Champagne Flute",
             "hand": "R", "kind": "cup", "grip": "fist",
-            "upright": [0, 1, 0], "point": [fx, 0.142, 0.0],
+            "upright": [0, 1, 0], "point": [0.045, 0.142, -0.019],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "eternian", "culture_label": "Eternians", "subset": "Eternian Feast & Civic Props",
         },
-        existing_records, stage_nodes=sip_flute, marker_nodes=[("Sip_Pos", (fx, 0.142, 0.0), {"socket": "Sip_Pos"})],
+        existing_records, stage_nodes=sip_flute, marker_nodes=[("Sip_Pos", (0.045, 0.142, -0.019), {"socket": "Sip_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2348,11 +2348,11 @@ def build_net_new_14_edibles_and_tools(existing_records: Dict[str, Dict[str, Any
         ],
         {
             "label": "Sanctum Bamboo-Cupped Pleated Steamed Baozi Rice Bun",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.098, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.038, 0.086, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "eternian", "culture_label": "Eternians", "subset": "Eternian Feast & Civic Props",
         },
-        existing_records, stage_nodes=bun_bites, marker_nodes=[("Bite_Pos", (0.0, 0.098, 0.0), {"socket": "Bite_Pos"})],
+        existing_records, stage_nodes=bun_bites, marker_nodes=[("Bite_Pos", (0.038, 0.086, 0.0), {"socket": "Bite_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2377,11 +2377,11 @@ def build_net_new_14_edibles_and_tools(existing_records: Dict[str, Dict[str, Any
         ],
         {
             "label": "Farside Reed-Bound Dried Wineweed Kelp & Golden Roe Roll",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.172, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.027, 0.163, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "eternian", "culture_label": "Farside & Farport", "subset": "Eternian Feast & Civic Props",
         },
-        existing_records, stage_nodes=kelp_bites, marker_nodes=[("Bite_Pos", (0.0, 0.172, 0.0), {"socket": "Bite_Pos"})],
+        existing_records, stage_nodes=kelp_bites, marker_nodes=[("Bite_Pos", (0.027, 0.163, 0.0), {"socket": "Bite_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2407,11 +2407,11 @@ def build_net_new_14_edibles_and_tools(existing_records: Dict[str, Dict[str, Any
         ],
         {
             "label": "Hayrant Toasted Golden-Millet Cake & Roasted Mountain-Garlic Skewer",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.242, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.026, 0.217, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "hayrant", "culture_label": "Hayrant", "subset": "Hayrant Feast & Ritual Props",
         },
-        existing_records, stage_nodes=millet_bites, marker_nodes=[("Bite_Pos", (0.0, 0.242, 0.0), {"socket": "Bite_Pos"})],
+        existing_records, stage_nodes=millet_bites, marker_nodes=[("Bite_Pos", (0.026, 0.217, 0.0), {"socket": "Bite_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -2443,11 +2443,11 @@ def build_net_new_14_edibles_and_tools(existing_records: Dict[str, Dict[str, Any
         {
             "label": "Hayrant Kaen-Crested Stoneware & Silver Buckwheat Beer Mug",
             "hand": "R", "kind": "cup", "grip": "fist",
-            "upright": [0, 1, 0], "point": [mx, 0.106, 0.0],
+            "upright": [0, 1, 0], "point": [0.089, 0.106, -0.043],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "hayrant", "culture_label": "Hayrant", "subset": "Hayrant Feast & Ritual Props",
         },
-        existing_records, stage_nodes=sip_beer, marker_nodes=[("Sip_Pos", (mx, 0.106, 0.0), {"socket": "Sip_Pos"})],
+        existing_records, stage_nodes=sip_beer, marker_nodes=[("Sip_Pos", (0.089, 0.106, -0.043), {"socket": "Sip_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------

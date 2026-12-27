@@ -5,7 +5,7 @@ extends SceneTree
 ## Until 2026-12-26 _pick_idle_clip looked for the act beside data/activities.json's "activities" and not in it, so no act was
 ## ever found and every stop played a stock idle. Here: every act of the table, for every people and role it has a row for,
 ## plays a clip that row names, but never one that walks along or wants a rail or a chair that is not there (they stand); a
-## stop with nothing named keeps the crowd's gestures; a clip the bake has not got is left alone; a cup is in the hand the
+## stop with nothing named is an idle of the table's, and no fighter's; a clip the bake has not got is left alone; a cup is in the hand the
 ## clip lifts; an activity's prop goes into the hand and comes out again, the figure's own hold with it; and someone who hands
 ## a thing over does not walk on the spot afterwards. What needs the props' and the
 ## characters' pieces, which are not in git (godot/tools/link_pieces.py), is skipped in a checkout without them, and says so.
@@ -15,12 +15,14 @@ const CUP := "Sip_IslanderCoconutKavaCup"
 const JUG := "Sip_PirateStonewareGrogJug"
 const TOAST := "islander_kava_cup_clap_toast"
 const LAYERS := ["by_furniture", "by_trade", "by_role", "by_people"]
+const KCharNativeKits := preload("res://krator/character/kchar_native_kits.gd")
 
 var passes := 0
 var fails := 0
 var A := {}
 var skel := {}
 var clips_json := {}
+var props := {}
 var stubs: Array[Stub] = []
 
 
@@ -31,9 +33,14 @@ class Stub:
 	var clip_data := {}
 	var player := AnimationPlayer.new()
 	var held := {"R": null, "L": null, "both": false}
+	var mouth := KCharFigure.new()              # (no body in it: only what it knows of clips and props)
 
 	func hold(want: Dictionary) -> void:
 		held = {"R": want.get("R"), "L": want.get("L"), "both": bool(want.get("both", false))}
+
+	func hold_for(clip: String, want: Dictionary) -> Dictionary:
+		mouth.clip_data = clip_data
+		return mouth.hold_for(clip, want)
 
 
 func ok(good: bool, what: String) -> void:
@@ -54,6 +61,9 @@ func _run() -> void:
 	skel = JSON.parse_string(FileAccess.get_file_as_string(DIR + "/mpfb_male/skeleton.json"))
 	for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(DIR + "/clips.json"))["clips"]:
 		clips_json[c["key"]] = c
+	for p: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(DIR + "/props.json"))["props"]:
+		props[p["id"]] = p
+	KCharNativeKits.merge_props_map(DIR, props)
 	var baked := {}
 	for m in skel["clips"]:
 		baked[String(m["name"])] = true
@@ -67,6 +77,7 @@ func _run() -> void:
 	_drawn_by_a_sim()
 	for f in stubs:
 		f.player.free()
+		f.mouth.free()
 	print("crowd_activity_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -75,6 +86,7 @@ func _stub(clips: Dictionary) -> Stub:
 	var f := Stub.new()
 	f.skel = skel
 	f.clip_data = clips_json
+	f.mouth.props = props
 	var lib := AnimationLibrary.new()
 	for c: String in clips:
 		lib.add_animation(c, Animation.new())
@@ -174,7 +186,7 @@ func _unnamed(baked: Dictionary) -> void:
 	var seen := {}
 	for sd in 60:
 		seen[crowd._pick_idle_clip(_entry(fig, "islanders", "", sd), {"act": "idle"})] = true
-	ok(seen.size() > 5 and seen.keys().all(func(k: String) -> bool: return KratorSimCrowd.IDLE_GESTURE_CLIPS.has(k)), "a stop with nothing named keeps the crowd's gestures: %s" % ", ".join(seen.keys()))
+	ok(seen.size() > 5 and seen.keys().all(func(k: String) -> bool: return A["IDLE"]["clips"].has(k) and not KratorSimCrowd.FIGHT_IDLES.has(k)), "a stop with nothing named is an idle of the table's, and no fighter's: %s" % ", ".join(seen.keys()))
 	var got: String = crowd._pick_idle_clip(_entry(fig, "lizardmen", "tuatara_crest_priest", 4), {"act": "idle"})
 	ok(got == "idle", "a crest priest standing idle plays the table's idle for them: %s" % got)
 	got = crowd._pick_idle_clip(_entry(fig, "jimjam", "", 5), {"act": "observe"})
@@ -230,7 +242,8 @@ func _empty_hands(crowd: KratorSimCrowd, fig: Stub) -> Array:
 			var wp := {"trade": own.get("by_trade", ""), "furniture": own.get("by_furniture", "")}
 			var got: Dictionary = crowd._activity_of(_entry(fig, own.get("by_people", ""), own.get("by_role", ""), sd), wp, String(c[0]).to_lower())
 			var face: Dictionary = clips_json.get(got.get("clip", ""), {}).get("face", {})
-			if face.get("at") != "sip" or not (got.get("prop") is Dictionary):
+			# (the waterskin hangs from its sling: it stays where the row has it, sip_contact_test.gd)
+			if face.get("at") != "sip" or not (got.get("prop") is Dictionary) or got["prop"].values().has("qirba_waterskin"):
 				continue
 			held += 1
 			if got["prop"].get(face["hand"]) == null:
@@ -287,7 +300,7 @@ func _hands(baked: Dictionary) -> void:
 	before = _in_hand(f)
 	x["moving"] = true                          # (they walk off before the sim has said anything else)
 	_over(crowd, x, {"act": "DRINK"}, 1.0)
-	ok(before == [CUP] and _in_hand(f) == [JUG], "what the sim says they do is in their hands while they do it: %s, then %s" % [before, _in_hand(f)])
+	ok(before.has(CUP) and _in_hand(f) == [JUG], "what the sim says they do is in their hands while they do it: %s, then %s" % [before, _in_hand(f)])
 	crowd.free()
 
 

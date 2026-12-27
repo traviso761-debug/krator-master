@@ -1452,13 +1452,13 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         ],
         {
             "label": "White Gills Translucent Brucite Lag-Solt (Lung-Salt) Hypoxia Crystal",
-            "hand": "L", "kind": "tool", "grip": "wide", "point": [0.0, 0.115, 0.0],
+            "hand": "L", "kind": "tool", "grip": "wide", "point": [0.038, 0.110, -0.001],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "catch_twins_caravaneers", "culture_label": "Catch & Twins Caravaneers",
             "subset": "Catch, Bowl & Stalker Frontier Props",
         },
         stage_nodes=b18_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.115, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.038, 0.110, -0.001), {"socket": "Bite_Pos"})],
     ))
 
     # 19. `dasri_halite_slab` (`L`, `tool`, `grip: "wide"`, crystalline pink-white Solta halite + 3D helical palm-bast cordage & Jabal stamp, ~2,550 tris)
@@ -1513,7 +1513,7 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         {"color": "#cf9532", "metallic": 0.94, "roughness": 0.23},
     ], {"label": "Jabal Hammered Tinned-Copper & Brass Spiced Qishr Coffee Ewer", "hand": "R", "kind": "tool", "grip": "fist", "upright": [0, 1, 0], "people": "dasri", "culture_label": "Dasri", "subset": "Catch, Bowl & Stalker Frontier Props"}))
 
-    # 22. `dasri_qishr_cup` (`L`, `tool`, `grip: "flat"`, `upright: [0,1,0]`, `point: [0.036, 0.05, 0.0]`, `Sip_0/1/2` + `Sip_Pos`, ~2,350 tris)
+    # 22. `dasri_qishr_cup` (`L`, `tool`, `grip: "flat"`, `upright: [0,1,0]`, `point: [0.073, 0.048, -0.029]`, `Sip_0/1/2` + `Sip_Pos`, ~2,350 tris)
     p22 = gnat.NativePropMesh()
     cup_prof = [
         (-0.044, 0.003), (-0.040, 0.028), (-0.034, 0.024), (-0.026, 0.020), (-0.014, 0.034),
@@ -1542,12 +1542,12 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         ],
         {
             "label": "Jabal Carved Gypsum-Alabaster Cup of Spiced Ginger Qishr",
-            "hand": "L", "kind": "tool", "grip": "flat", "upright": [0, 1, 0], "point": [0.036, 0.05, 0.0],
+            "hand": "L", "kind": "tool", "grip": "flat", "upright": [0, 1, 0], "point": [0.073, 0.048, -0.029],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "dasri", "culture_label": "Dasri", "subset": "Catch, Bowl & Stalker Frontier Props",
         },
         stage_nodes=s22_stages,
-        marker_nodes=[("Sip_Pos", (0.036, 0.050, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.073, 0.048, -0.029), {"socket": "Sip_Pos"})],
     ))
 
     # =======================================================================================================
@@ -1614,12 +1614,12 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         ],
         {
             "label": "Dasri Blistered Tannur Flatbread Topped with Pressed Oasis Dates",
-            "hand": "L", "kind": "tool", "grip": "wide", "point": [0.0, 0.022, 0.112],
+            "hand": "L", "kind": "tool", "grip": "wide", "point": [0.044, 0.017, 0.100], "point_l": [0.044, 0.017, 0.100],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "dasri", "culture_label": "Dasri", "subset": "Cluster 2 Hand Props & Arms",
         },
         stage_nodes=b26_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.022, 0.112), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.044, 0.017, 0.100), {"socket": "Bite_Pos"})],
     ))
 
     # 27. `abyss_saltrice_fish_skewer` (`L`, `tool`, `grip: "fist"`, `EAT.by_people.tabisti`: charred marsh-fish & sticky salt-rice cakes on totora skewer)
@@ -1642,12 +1642,12 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         ],
         {
             "label": "East Abyss Charred Marsh-Perch & Sticky Salt-Rice Totora Skewer",
-            "hand": "L", "kind": "tool", "grip": "fist", "point": [0.0, 0.205, 0.0],
+            "hand": "L", "kind": "tool", "grip": "fist", "point": [0.018, 0.195, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "tabisti", "culture_label": "Tabisti (East Abyss & Reed Lake)", "subset": "Cluster 2 Hand Props & Arms",
         },
         stage_nodes=b27_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.205, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.018, 0.195, 0.0), {"socket": "Bite_Pos"})],
     ))
 
     # 28. `abyss_palm_toddy_calabash` (`R`, `tool`, `grip: "wide"`, `upright: [0,1,0]`, `DRINK.by_people.tabisti`)
@@ -1672,12 +1672,12 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         ],
         {
             "label": "Ibisen & Reed-Lake Carved Tocapu-Corded Palm-Toddy Calabash",
-            "hand": "R", "kind": "tool", "grip": "wide", "upright": [0, 1, 0], "point": [0.028, 0.088, 0.0],
+            "hand": "R", "kind": "tool", "grip": "wide", "upright": [0, 1, 0], "point": [0.058, 0.088, -0.023],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "tabisti", "culture_label": "Tabisti (East Abyss & Reed Lake)", "subset": "Cluster 2 Hand Props & Arms",
         },
         stage_nodes=s28_stages,
-        marker_nodes=[("Sip_Pos", (0.028, 0.088, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.058, 0.088, -0.023), {"socket": "Sip_Pos"})],
     ))
 
     # 29. `reed_totora_punt_pole` (`R`, `spear`, 2.05 m: chonta-hardwood marsh skiff pole w/ bronze duck-foot mud-fork & awayo wrap)
@@ -1732,7 +1732,7 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         {"color": "#38ecff", "metallic": 0.05, "roughness": 0.14, "emissive": "#28dcff", "emissive_energy": 2.2},
     ], {"label": "Altar of the Abyss Tin-Mirror, Crimson-Lacquer & Cyan-Halite Censer", "hand": "L", "kind": "tool", "grip": "fist", "hang": [0, 0, 1], "hang_clear": [0.08, 0.06, 0.24], "people": "tabisti", "culture_label": "Tabisti (East Abyss & Reed Lake)", "subset": "Cluster 2 Hand Props & Arms"}))
 
-    # 33. `coy_snout_mutton_fungus_skewer` (`L`, `tool`, `grip: "fist"`, SNOUT-SAFE `point: [0.0, 0.268, 0.0]` clearing `mod_head_coyote`!)
+    # 33. `coy_snout_mutton_fungus_skewer` (`L`, `tool`, `grip: "fist"`, SNOUT-SAFE `point: [0.036, 0.253, 0.0]` clearing `mod_head_coyote`!)
     p33 = gnat.NativePropMesh()
     # Long 0.37 m bronze-hilted mesquite skewer (`y = -0.08 .. +0.29`) keeping hand >= 0.268 m behind snout bite tip!
     add_lathe_axis(p33, [(-0.085, 0.004), (-0.070, 0.016), (0.045, 0.014), (0.060, 0.024), (0.068, 0.008), (0.292, 0.003)], n_seg=14, mat_slot=0)
@@ -1753,12 +1753,12 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         ],
         {
             "label": "Coyote Outlands Snout-Length Roasted Mutton & Canyon Shelf-Fungus Skewer",
-            "hand": "L", "kind": "tool", "grip": "fist", "point": [0.0, 0.268, 0.0],
+            "hand": "L", "kind": "tool", "grip": "fist", "point": [0.036, 0.253, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "coyote_men", "culture_label": "Coyote Men (Outlands Tiers)", "subset": "Cluster 2 Hand Props & Arms",
         },
         stage_nodes=b33_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.268, 0.0), {"socket": "Bite_Pos", "snout_safe": True})],
+        marker_nodes=[("Bite_Pos", (0.036, 0.253, 0.0), {"socket": "Bite_Pos", "snout_safe": True})],
     ))
 
     # 34. `coy_ostrich_egg_spout_flask` (`R`, `tool`, `grip: "wide"`, `upright: [0,1,0]`, SNOUT-SAFE `point: [0.0, 0.145, 0.215]`, hypot=0.260 m!)
@@ -1784,7 +1784,7 @@ def build_all_38_c2_props() -> List[Dict[str, Any]]:
         ],
         {
             "label": "Coyote Outlands Kilim-Slung Ostrich-Egg Long-Spout Canteen",
-            "hand": "R", "kind": "tool", "grip": "wide", "upright": [0, 1, 0], "point": [0.0, 0.145, 0.215],
+            "hand": "R", "kind": "tool", "grip": "wide", "upright": [0, 1, 0], "point": [0.0, 0.145, 0.215], "point_l": [0.0, -0.145, -0.215],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "coyote_men", "culture_label": "Coyote Men (Outlands Tiers)", "subset": "Cluster 2 Hand Props & Arms",
         },

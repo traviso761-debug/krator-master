@@ -29,6 +29,10 @@ const IDLE_GESTURE_CLIPS := [
 	"idle", "idle_3", "idle_5", "idle_6",
 	"ual_talk", "talk_open", "ual_arms_folded", "agree", "nod",
 ]
+# The IDLE row's clips that read as a fight: a crouch with a swinging arm, two guards with the hands up, and a sword form
+# that kicks, lunges and travels a metre (idle_14). Whoever idles in a town does not take them (an observer's and a monk's
+# list below have idle_13 by choice)
+const FIGHT_IDLES := ["idle_8", "idle_10", "idle_13", "idle_14"]
 const OBSERVE_CLIPS := [
 	"idle_5", "idle_13", "ual_talk", "talk_open", "agree", "ual_arms_folded",
 ]
@@ -273,7 +277,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else stand_clip)
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
-				_play(e, fig, want_clip)
+				play_clip(fig, want_clip, bool(e["moving"]))
 				e["playing_clip"] = want_clip
 			actor.position = pos_ref
 			actor.rotation.y = float(e["yaw"])
@@ -338,7 +342,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
 		if String(e["playing_clip"]) != want_clip:
-			_play(e, fig, want_clip)
+			play_clip(fig, want_clip, bool(e["moving"]))
 			if fig.has_method("loco_match"):
 				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
@@ -509,7 +513,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
 		if String(e["playing_clip"]) != want_clip:
-			_play(e, fig, want_clip)
+			play_clip(fig, want_clip, bool(e["moving"]))
 			if fig.has_method("loco_match"):
 				fig.loco_match(float(e["walk_speed"]))
 			e["playing_clip"] = want_clip
@@ -976,15 +980,8 @@ static func resolve_tier_body(people_id: String, tier_id: String, fallback_body:
 	return fallback_body
 
 
-## a figure takes up a clip. One that plays once goes back to the last loop after it: for someone standing (take, give, nod)
-## that is a stand, not the walk that brought them, or they walk on the spot for the rest of the stop
-static func _play(e: Dictionary, fig: Variant, clip: String) -> void:
-	var resolved := _resolve_anim(fig, clip)
-	fig.play(resolved)
-	if fig is KCharFigure and not bool(e["moving"]) and fig.looping != resolved and _walk_names(fig).has(fig.looping):
-		fig.looping = "idle"
-
-
+## what someone who stops at `wp` plays there: the waypoint's own clip, else a leader's own idle, else what
+## data/activities.json has for the act (its prop in their hands), else one of the crowd's lists
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	var act := String(wp.get("act", e.get("role_act", "idle")))
 	var clip := String(wp.get("clip", ""))
@@ -1012,48 +1009,33 @@ func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
 	return String(pool[idx])
 
 
-## How data/activities.json has this figure do `act` at this waypoint (KChar.activity's {clip, prop, ...}), or {} when it is
-## left to the crowd's own pools: an act the table has not got, a clip this checkout's bake has not got (it would be walked on
-## the spot, _resolve_anim), and a plain "idle", which is a waypoint with nothing named: that keeps the crowd's gestures,
-## unless the table has an idle for this very figure (a crest priest's rod)
+## How data/activities.json has this figure do `act` at this waypoint (KChar.activity's {clip, prop, ...}), a drink or a food in
+## the hand the clip lifts; {} when it is left to the crowd's own pools: an act the table has not got, and a clip this
+## checkout's bake has not got (it would be walked on the spot, _resolve_anim)
 func _activity_of(e: Dictionary, wp: Dictionary, act: String) -> Dictionary:
-	var table := _standing_table(e["fig"])
-	var rec: Variant = (table.get("activities", {}) as Dictionary).get(act.to_upper())
-	if not (rec is Dictionary):
+	var fig: Variant = e["fig"]
+	var table := _standing_table(fig)
+	if not (table.get("activities", {}) as Dictionary).has(act.to_upper()):
 		return {}
-	var ctx := {
+	var does := KChar.activity(table, act.to_upper(), {
 		"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
 		"people": String(e.get("people", "")),
 		"role": String(wp.get("role", e.get("tier", ""))),
 		"trade": String(wp.get("trade", e.get("trade", ""))),
 		"furniture": String(wp.get("furniture", "")),
-	}
-	if act == "idle" and not ["people", "role", "trade", "furniture"].any(func(k: String) -> bool: return (rec.get("by_" + k, {}) as Dictionary).has(ctx[k])):
-		return {}
-	var does := KChar.activity(table, act.to_upper(), ctx)
+	})
 	var clip := String(does["clip"])
-	if _resolve_anim(e["fig"], clip) != clip:
+	if _resolve_anim(fig, clip) != clip:
 		return {}
-	does["prop"] = _to_the_mouth(e["fig"], clip, does["prop"])
+	if fig.has_method("hold_for"):
+		does["prop"] = fig.call("hold_for", clip, does["prop"] if does["prop"] is Dictionary else {})
 	return does
-
-
-## the one thing in the hands goes in the hand the clip lifts to the mouth (clips.json face): a row names one hand for all
-## its clips, most of them the right, and the packs' own drinks lift the left
-static func _to_the_mouth(fig: Variant, clip: String, prop: Variant) -> Variant:
-	var clips: Variant = fig.get("clip_data")
-	var face: Dictionary = (clips.get(clip, {}) as Dictionary).get("face", {}) if clips is Dictionary else {}
-	if not (prop is Dictionary) or face.get("at") != "sip":
-		return prop
-	var lifted := String(face["hand"])
-	var other := "L" if lifted == "R" else "R"
-	return {lifted: prop[other]} if prop.get(lifted) == null and prop.get(other) != null else prop
 
 
 ## data/activities.json as someone standing takes it, made once: its rows without the clips that walk along (a porter's, a
 ## child's run), which would be walked on the spot, and, where no furniture is named, without the few that want what is not
-## there: a game to lift the body for the jump, a rail to lean on, a chair to doze in. A row with nothing left has the crowd's
-## gestures, its prop in hand
+## there: a game to lift the body for the jump, a rail to lean on, a chair to doze in; and those who idle without a fighter's
+## guard (FIGHT_IDLES). A row with nothing left has the crowd's gestures, its prop in hand
 const NOT_IN_THE_OPEN := ["ual_jump", "lean_rail", "dozing"]
 
 
@@ -1065,6 +1047,8 @@ static func _standing_table(fig: Variant) -> Dictionary:
 		var acts := {}
 		for act: String in _activities_table["activities"]:
 			acts[act] = _standing_row(_activities_table["activities"][act], walks, true)
+		var idle: Dictionary = acts["IDLE"]
+		idle["clips"] = (idle["clips"] as Array).filter(func(c: String) -> bool: return not c in FIGHT_IDLES)
 		_standing_acts = _activities_table.duplicate()
 		_standing_acts["activities"] = acts
 	return _standing_acts
@@ -1124,22 +1108,32 @@ func _step_does(e: Dictionary, fig: Variant) -> String:
 	return clip if clip != "" else String(e["idle_clip"])
 
 
-## The hands while an activity lasts: its prop (KChar.activity's {R, L, both}; null: none) goes in when it is picked and stays
-## until the next one is. One with no prop gives the figure back the hold it had before
+## The hands while an activity lasts: its prop (KChar.activity's {R, L, both}; null: none) goes in when it is picked, beside what
+## the figure carries of its own (a tool for both hands, in its place), and stays until the next one is. One with no prop gives
+## the figure back the hold it had before
 func _sync_act_prop(e: Dictionary, prop: Variant) -> void:
 	var fig: Variant = e.get("fig")
-	var want: Dictionary = _valid_hold(prop) if prop is Dictionary else {}
-	if not (want.has("R") or want.has("L")):
-		want = {}                               # (none of it is in this checkout)
-	if want == e.get("act_hold", {}) or bool(e.get("lock_hold", false)) or fig == null or not fig.has_method("hold"):
+	var act: Dictionary = _valid_hold(prop) if prop is Dictionary else {}
+	if not (act.has("R") or act.has("L")):
+		act = {}                                # (none of it is in this checkout)
+	if act == e.get("act_hold", {}) or bool(e.get("lock_hold", false)) or fig == null or not fig.has_method("hold"):
 		return
 	_far_unshare(e)                             # (a figure with a prop in its hand keeps its own pose: _far_pose)
 	if not e.has("own_hold"):
 		e["own_hold"] = _hold_of(fig)
-	fig.call("hold", want if not want.is_empty() else e["own_hold"])
-	e["act_hold"] = want
-	if want.is_empty():
+	var hold: Dictionary = (e["own_hold"] as Dictionary).duplicate()
+	if act.is_empty():
 		e.erase("own_hold")
+		e["last_hold_sig"] = ""                 # (what a host puts in the hands next goes there: _equip_valid_hold)
+	else:
+		if bool(prop.get("both", false)):
+			hold.erase("L")
+		hold.erase("both")                      # (a two-handed spear goes to one hand beside a cup)
+		hold.merge(act, true)
+		if hold.get("L") != null:
+			hold["both"] = false
+	fig.call("hold", hold)
+	e["act_hold"] = act
 
 
 ## carry_props: the figure holds e["carry"] (a prop id; "" or absent: empty-handed) in the hand its record names, its own
@@ -1176,11 +1170,9 @@ static func _hold_of(fig: Variant) -> Dictionary:
 	var out := {}
 	var held: Variant = fig.get("held")
 	if held is Dictionary:
-		for side in ["R", "L"]:
-			if (held as Dictionary).get(side) != null:
-				out[side] = (held as Dictionary)[side]
-		if bool((held as Dictionary).get("both", false)):
-			out["both"] = true
+		for side: String in held:               # (a second pair of arms has hands too)
+			if held[side] != null and (side != "both" or bool(held[side])):
+				out[side] = held[side]
 	return out
 
 
@@ -1303,6 +1295,14 @@ class HeroGlbFigure extends Node3D:
 
 	func step_crowd_lod(dt: float, _near_ik: bool = true, _gap: float = 0.0) -> void:
 		_process(dt)
+
+
+## the figure plays `clip`. One that plays once goes back, when it is over, to the last loop the figure played
+## (KCharFigure.looping): for whoever has just walked up, the walk, on the spot. So a walk leaves a stand to go back to
+static func play_clip(fig: Variant, clip: String, walking: bool) -> void:
+	fig.play(_resolve_anim(fig, clip))
+	if walking and fig is KCharFigure:
+		(fig as KCharFigure).looping = "idle"
 
 
 static func _resolve_anim(fig: Variant, clip_name: String) -> String:
@@ -2020,7 +2020,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
 	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])
-	fig.play(_resolve_anim(fig, c0))
+	play_clip(fig, c0, bool(entry["moving"]))
 	entry["playing_clip"] = c0
 	fig.cloth = false
 	fig._process(0.12 + fmod(float(sd) * 0.09, 0.55))

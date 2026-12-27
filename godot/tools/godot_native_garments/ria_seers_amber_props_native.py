@@ -956,14 +956,14 @@ def build_all_18_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [fx, 0.108, 0.0],
+            "point": [0.040, 0.106, -0.014],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "seers",
             "culture_label": "Visionary Order of the Needle",
             "subset": "Seer Provisions & Edibles",
         },
         stage_nodes=sip_stages,
-        marker_nodes=[("Sip_Pos", (fx, 0.108, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.040, 0.106, -0.014), {"socket": "Sip_Pos"})],
     ))
 
     # 15. Bite_SeerFastingDateSeedCake — Woven silk napkin holding 3-segment compressed date-and-sesame cake
@@ -998,14 +998,14 @@ def build_all_18_props() -> List[Dict[str, Any]]:
             "hand": "R",
             "kind": "tool",
             "grip": "wide",
-            "point": [0.0, 0.028, 0.036],
+            "point": [0.030, 0.014, 0.037],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "seers",
             "culture_label": "Visionary Order of the Needle",
             "subset": "Seer Provisions & Edibles",
         },
         stage_nodes=bite_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.028, 0.036), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.030, 0.014, 0.037), {"socket": "Bite_Pos"})],
     ))
 
     # =========================================================================

@@ -425,6 +425,10 @@ area you are about to change.
   fixed angle, cut at the waist. Squash the hand's elevation from the shoulder toward a level plane instead.
 - **Godot's `play()` of the clip already playing does not restart it**: a test that plays a one-shot twice samples
   the idle the second time. Seek to 0.
+- **Someone gestures, then walks on the spot (2026-12-26)** → a clip that plays once goes back to `KCharFigure.looping`,
+  the last loop played: for whoever has just walked up, the walk. Every town crowd did it after `take`, `drink`,
+  `ual_consume` or `agree`, and one look at a sip did not show it: watch a clip past its end. Play a crowd's clips with
+  `KratorSimCrowd.play_clip`, which leaves a stand to go back to.
 - **Two `@src` clips side by side swapped places** when each was inserted by counting the clips built so far; give
   every clip a place (its source's index in the build order) and sort once.
 
@@ -469,6 +473,18 @@ area you are about to change.
   the face (head-joint frame, turned with the head) by the arm's two-bone solve, the hand keeping its turn. Weight it
   by time spans, not by how near the clip brings the hand: Bow shot's draw is 20 cm above the head, and the reach to the
   quiver passes the face. Hold the weight to the loose and ease out after it, or the hand drifts off before the shot.
+- **A goblet's rim at the eyes, a skewer's first piece by the ear (2026-12-25)** → the clip's `face.point` is the plain
+  cup's, 6 cm up the handle. A prop of another size brings its own `point` (`props.json`) to the lips. The points had been
+  written by eye and nothing read them: 58 of 60 vessels had theirs inside the open mouth or on the rim's far side, and 14
+  of 63 foods off their first bite. Measure a number on the model before the first code that reads it, and keep a check
+  that does (`godot/tests/character/sip_contact_test.gd`).
+- **An empty fist at the lips and the cup down by the hip (2026-12-25)** → a sip or a bite clip lifts the hand its `face`
+  record names (`drink` and `ual_consume` the left, `sit_drink` the right), and an activity's row names one hand for all of
+  them: 47 of 239 cases had it wrong. Do not swap the row, or the seated clip goes wrong instead: hold
+  `KCharFigure.hold_for(clip, prop)`. A table in code that picks the clip itself (`sw_sim_layer.gd`) names the hand by it.
+- **Godot 4.7.2's `TriangleMesh` queries pass over small triangles without an error** (an epsilon on the area):
+  `intersect_ray` under 5 mm2, `intersect_segment` under 5 mm2 divided by its length in metres (250 mm2 for a 2 cm one).
+  A cup's rim is made of those: ask a copy of the mesh at 1000 times its size.
 - **A symmetric prop's "upright" chosen one way only flipped it 140 degrees** (the bow held top limb down) → take the
   nearer of either end up.
 - **A keep-out pass that starts afresh each frame flips sides**: Block 2's sword, pushed out of the head by turning the
@@ -620,6 +636,10 @@ area you are about to change.
   the skeleton, kit and `pieces/<body>/anims.glb` (no meshes), set `_caps = KChar.colliders(...)`, step `_process`
   at 30 Hz, and write the joints relative to the hips; the page does the same with `f.update(1/30)` on a hidden
   figure. Within 0.2 mm on 28 clip/body cases is what a faithful port gives; anything larger is a real difference.
+- **A fallback hides a lookup that finds nothing (2026-12-26)** → the crowd asked `activities.json` for its acts beside the
+  `activities` key, not under it: 0 of 202 were found, and its built-in lists played instead, with no error. A table with a
+  fallback needs a check that counts what it finds (`crowd_acts_test.gd`). And look at what a repaired lookup lets in: the
+  IDLE row has fifteen stances where the crowd's list had four, and four of the new ones are a fighter's.
 - **A variable name already used earlier in a GDScript function** (`tr`, `ru`) is a parse error that makes the whole
   class unresolvable ("Could not resolve class"), so every script using it fails: load the script alone to see why.
 - **A pull that moved items' `hide` leaves the skin's regions stale** (`refresh_base_cover.py --check`: STALE REGIONS; the wrist

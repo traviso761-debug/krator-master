@@ -113727,9 +113727,9 @@
    "kind": "tool",
    "grip": "wide",
    "point": [
-    0.038,
+    0.048,
     0.0,
-    0.086
+    0.08
    ],
    "edible": {
     "kind": "food",

@@ -229,6 +229,14 @@ func _run_all_gates() -> void:
 		ttr.equip_edible_prop(ttr.edible_prop_ids[0])
 		ttr.operator_fig.set_prop_edible("R", 0.65)
 		_check(true, "Tab 5 Sip_*/Bite_* progressive edible prop stage verified (%s)" % ttr.edible_prop_ids[0])
+		# a drink goes to the hand its clip lifts, whichever the preview or the activity's row names
+		var op_fig: KCharFigure = ttr.operator_fig
+		for drink_id: String in ttr.edible_prop_ids:
+			if op_fig._edible_kind(drink_id) == "drink" and op_fig.player.has_animation("drink"):
+				ttr.equip_edible_prop(drink_id)
+				var up: String = str(op_fig.clip_data["drink"]["face"]["hand"])
+				_check(op_fig.held[up] == drink_id and op_fig.held["L" if up == "R" else "R"] == null, "Tab 5 holds a drink in the hand its clip lifts (%s, %s)" % [drink_id, up])
+				break
 
 	var pkg_ok_cnt: int = 0
 	for pkg_c: String in ttr.packaging_cultures:

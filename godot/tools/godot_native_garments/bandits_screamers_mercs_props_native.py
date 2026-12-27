@@ -1287,12 +1287,12 @@ def build_screamer_props() -> List[Dict[str, Any]]:
         {
             "label": "Screamer Skewered Fire-Roasted Orchard Millipede Tail",
             "hand": "R", "kind": "tool", "grip": "fist",
-            "point": [0.0, 0.235, 0.0],
+            "point": [0.034, 0.205, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "screamers", "culture_label": "Screamers", "subset": "Screamer Provisions",
         },
         stage_nodes=bite_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.235, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.034, 0.205, 0.0), {"socket": "Bite_Pos"})],
     ))
 
     # 16. Bite_ScreamerShadeManiocCake — Leaf-wrapped pressed shade-manioc flatbread (`Bite_0..2`)
@@ -1315,12 +1315,12 @@ def build_screamer_props() -> List[Dict[str, Any]]:
         {
             "label": "Screamer Banana-Leaf Shade-Manioc & Chilli Flatbread",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.026, 0.040],
+            "point": [0.036, 0.014, 0.040],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "screamers", "culture_label": "Screamers", "subset": "Screamer Provisions",
         },
         stage_nodes=manioc_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.026, 0.040), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.036, 0.014, 0.040), {"socket": "Bite_Pos"})],
     ))
 
     # 17. Sip_ScreamerKavaWarBeerGourd — Carved skull-dot calabash bowl of kava & sugar-cane war-beer (`Sip_0..2`)
@@ -1347,12 +1347,12 @@ def build_screamer_props() -> List[Dict[str, Any]]:
             "label": "Screamer Bloodwood-Dotted Calabash of Kava & Cane War-Beer",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [gx, 0.070, 0.0],
+            "point": [0.070, 0.068, -0.034],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "screamers", "culture_label": "Screamers", "subset": "Screamer Provisions",
         },
         stage_nodes=sip_stages,
-        marker_nodes=[("Sip_Pos", (gx, 0.070, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.070, 0.068, -0.034), {"socket": "Sip_Pos"})],
     ))
 
     return props
@@ -1674,12 +1674,12 @@ def build_bandit_props() -> List[Dict[str, Any]]:
         {
             "label": "Fellgang Griddle-Baked Frostoat & Violet Starberry Bannock",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.028, 0.038],
+            "point": [0.034, 0.015, 0.038],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "fellgangs", "culture_label": "Fellgangs", "subset": "Fellgang Provisions",
         },
         stage_nodes=bannock_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.028, 0.038), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.034, 0.015, 0.038), {"socket": "Bite_Pos"})],
     ))
 
     # 29. fg_wildcat_boast_aurochs_horn — Bronze-rimmed aurochs drinking horn (`people: "fellgangs"`, `Sip_0..2`)
@@ -1716,12 +1716,13 @@ def build_bandit_props() -> List[Dict[str, Any]]:
             "label": "BF-08 Wildcat Bronze-Rimmed Aurochs Boast-Horn",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [0.02, 0.118, 0.035],
+            "point": [0.058, 0.124, 0.004],
+            "point_l": [0.064, -0.126, -0.067],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "fellgangs", "culture_label": "Fellgangs", "subset": "Fellgang Provisions",
         },
         stage_nodes=horn_sips,
-        marker_nodes=[("Sip_Pos", (0.02, 0.118, 0.035), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.058, 0.124, 0.004), {"socket": "Sip_Pos"})],
     ))
 
     # 30. bdt_dry_fleet_rusted_cutlass — Barnacle-pitted Dry-Fleet boarding cutlass w/ brass knuckle-bow (convex +Z!)
@@ -1961,12 +1962,12 @@ def build_bandit_props() -> List[Dict[str, Any]]:
         {
             "label": "Plundered Caravan Ship-Biscuit & Spiced Smoked Jerky",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.026, 0.038],
+            "point": [0.032, 0.013, 0.038],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "bandits", "culture_label": "Bandits & Outlaws", "subset": "Outlaw Provisions",
         },
         stage_nodes=jerky_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.026, 0.038), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.032, 0.013, 0.038), {"socket": "Bite_Pos"})],
     ))
 
     # 39. Bite_BanditRansomSaltCone — Wrapped pink-halite sugar/salt loaf (`Bite_0..2`)
@@ -1992,12 +1993,12 @@ def build_bandit_props() -> List[Dict[str, Any]]:
         {
             "label": "BF-05 Salt-Thirsters Blue-Paper Pink-Halite & Sugar Loaf Cone",
             "hand": "R", "kind": "tool", "grip": "fist",
-            "point": [0.0, 0.115, 0.0],
+            "point": [0.016, 0.096, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "bandits", "culture_label": "Bandits & Outlaws", "subset": "Outlaw Provisions",
         },
         stage_nodes=cone_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.115, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.016, 0.096, 0.0), {"socket": "Bite_Pos"})],
     ))
 
     return props
@@ -2325,12 +2326,12 @@ def build_merc_props() -> List[Dict[str, Any]]:
         {
             "label": "Free-Company Marching Hardtack & Glazed Salt-Pork Ration",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.030, 0.038],
+            "point": [0.028, 0.015, 0.037],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "mercenaries", "culture_label": "Free-Company Mercenaries", "subset": "Mercenary Provisions",
         },
         stage_nodes=pork_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.030, 0.038), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.028, 0.015, 0.037), {"socket": "Bite_Pos"})],
     ))
 
     # 53. Sip_MercTeaBrickCanteen — Tin-and-felt marching canteen (`Sip_0..2`, MC-03 dry-law tea)
@@ -2360,12 +2361,12 @@ def build_merc_props() -> List[Dict[str, Any]]:
             "label": "MC-03 Yuni Rifle-Banner Tin-and-Felt Tea-Brick Canteen",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [cx, 0.102, 0.0],
+            "point": [0.036, 0.098, -0.013],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "mercenaries", "culture_label": "Free-Company Mercenaries", "subset": "Mercenary Provisions",
         },
         stage_nodes=tea_sips,
-        marker_nodes=[("Sip_Pos", (cx, 0.102, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.036, 0.098, -0.013), {"socket": "Sip_Pos"})],
     ))
 
     # 54. Sip_MercSpiritsFlask — Hammered pewter & brass company spirits flask (`Sip_0..2`)
@@ -2393,12 +2394,12 @@ def build_merc_props() -> List[Dict[str, Any]]:
             "label": "Free-Company Hammered Pewter & Brass Spirits Hip-Flask",
             "hand": "R", "kind": "tool", "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [fx, 0.100, 0.0],
+            "point": [0.028, 0.099, -0.008],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "mercenaries", "culture_label": "Free-Company Mercenaries", "subset": "Mercenary Provisions",
         },
         stage_nodes=flask_sips,
-        marker_nodes=[("Sip_Pos", (fx, 0.100, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.028, 0.099, -0.008), {"socket": "Sip_Pos"})],
     ))
 
     return props

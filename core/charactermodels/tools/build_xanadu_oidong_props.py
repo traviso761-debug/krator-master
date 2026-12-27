@@ -3642,7 +3642,7 @@ def build_strongbow_porter_yoke():
 # GROUP 1D — Progressive Consumables (Sip_0..2 & Bite_0..2, 7 Standalone Props)
 # ==============================================================================
 def build_oidong_butter_tea_bowl():
-    """#33 oidong_butter_tea_bowl (R, flat, upright:[0,1,0], point:[0,0.055,0.045], Sip_0..2):
+    """#33 oidong_butter_tea_bowl (R, flat, upright:[0,1,0], point:[0.083,0.056,-0.015], Sip_0..2):
        Ø 0.115 m silver-lined burl-walnut pora bowl with creamy yak-butter po cha menisci."""
     atlas = PbrAtlas1024()
     # Top Hero: Figured Himalayan burl-walnut exterior with chased repoussé Oidong silver rim & lotus foot!
@@ -3684,7 +3684,7 @@ def build_oidong_butter_tea_bowl():
     uv_silver_in = atlas.set_slot(0, 'metal.paktong.brushed', tint=(1.16, 1.18, 1.22), metallic=0.95, rough_bias=-0.38)
     uv_silver = atlas.set_slot(1, 'metal.paktong.brushed', tint=(1.22, 1.24, 1.28), metallic=0.96, rough_bias=-0.42)
 
-    # Ø 0.115 m (r = 0.0575 m), rim at y = +0.055 so point [0, 0.055, 0.045] sits right on the drinking lip!
+    # Ø 0.115 m (r = 0.0575 m), rim at y = +0.055: point [0.083, 0.056, -0.015] is its outer edge on the face's side
     cx, cz = 0.038, 0.020
     m_vessel = SculptMesh()
     add_lathe(m_vessel, [cx, 0.0, cz], 'y', [
@@ -3722,7 +3722,8 @@ def build_oidong_butter_tea_bowl():
         'glb': 'pieces/props/oidong_butter_tea_bowl.glb',
         'grip': 'flat',
         'upright': [0, 1, 0],
-        'point': [0.0, 0.055, 0.045],
+        'point': [0.083, 0.056, -0.015],
+        'point_l': [0.083, -0.056, -0.055],
         'edible': {'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
         'people': 'historians',
         'culture_label': 'Order of Historians',
@@ -3799,7 +3800,7 @@ def build_celadon_tea_bowl():
         'glb': 'pieces/props/celadon_tea_bowl.glb',
         'grip': 'wide',
         'upright': [0, 1, 0],
-        'point': [0.035, 0.055, 0.0],
+        'point': [0.082, 0.054, -0.033],
         'edible': {'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
         'people': 'xanadu',
         'culture_label': 'Xanadu',
@@ -3881,7 +3882,7 @@ def build_azure_lotus_dream_cup():
         'glb': 'pieces/props/azure_lotus_dream_cup.glb',
         'grip': 'wide',
         'upright': [0, 1, 0],
-        'point': [0.035, 0.056, 0.0],
+        'point': [0.077, 0.057, -0.031],
         'edible': {'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
         'people': 'xanadu',
         'culture_label': 'Xanadu',
@@ -3981,7 +3982,7 @@ def build_pleasure_sorbet_goblet():
         'glb': 'pieces/props/pleasure_sorbet_goblet.glb',
         'grip': 'wide',
         'upright': [0, 1, 0],
-        'point': [0.036, 0.092, 0.0],
+        'point': [0.055, 0.085, 0.001],
         'edible': {'kind': 'food', 'mode': 'eat', 'stages': ['Bite_0', 'Bite_1', 'Bite_2']},
         'people': 'xanadu',
         'culture_label': 'Xanadu',
@@ -4067,7 +4068,7 @@ def build_pher_spiced_cacao_cup():
         'glb': 'pieces/props/pher_spiced_cacao_cup.glb',
         'grip': 'wide',
         'upright': [0, 1, 0],
-        'point': [0.036, 0.058, 0.0],
+        'point': [0.071, 0.059, -0.026],
         'edible': {'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
         'people': 'xanadu',
         'culture_label': 'Xanadu',

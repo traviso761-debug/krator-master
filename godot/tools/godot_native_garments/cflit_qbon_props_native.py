@@ -1572,12 +1572,12 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Bull-Kelp Monsoon Rainwater Flask w/ Paktong Spout & Nephrite Stopper",
             "hand": "R", "kind": "cup", "grip": "fist",
-            "upright": [0, 1, 0], "point": [kx, 0.138, 0.0],
+            "upright": [0, 1, 0], "point": [0.040, 0.138, -0.013],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=sip_kelp,
-        marker_nodes=[("Sip_Pos", (kx, 0.138, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (kx, 0.138, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.040, 0.138, -0.013), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.040, 0.138, -0.013), {"socket": "Sip_Rim"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1609,12 +1609,12 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Polished Turbo-Nacre Cup of Hot Scurvygrass, Shell-Lime & Urchin Broth",
             "hand": "R", "kind": "cup", "grip": "wide",
-            "upright": [0, 1, 0], "point": [cx_n, 0.068, 0.0],
+            "upright": [0, 1, 0], "point": [0.073, 0.068, -0.039],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=sip_broth,
-        marker_nodes=[("Sip_Pos", (cx_n, 0.068, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (cx_n, 0.068, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.073, 0.068, -0.039), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.073, 0.068, -0.039), {"socket": "Sip_Rim"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1640,12 +1640,12 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         ],
         {
             "label": "Catechu-Smoked Pelagic Bonito & Golden Roe Whalebone Skewer",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.238, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.022, 0.210, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=roe_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.238, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.238, 0.0), {"socket": "Bite_Tip"})],
+        marker_nodes=[("Bite_Pos", (0.022, 0.210, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.022, 0.210, 0.0), {"socket": "Bite_Tip"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1670,12 +1670,12 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         ],
         {
             "label": "High-Calorie Cured Marine Blubber & Landkelp Free-Diver Roll",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.172, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.027, 0.165, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "cflit_qbon", "culture_label": "!Flīt-!Bōn (Fleet-Born)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=blub_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.172, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.172, 0.0), {"socket": "Bite_Tip"})],
+        marker_nodes=[("Bite_Pos", (0.027, 0.165, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.027, 0.165, 0.0), {"socket": "Bite_Tip"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1701,12 +1701,12 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         ],
         {
             "label": "Sill-Pans Solar-Salted Mullet & Pressed Rian Rice-Cake on Pandan Leaf",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.148, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.022, 0.140, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "shore_kin", "culture_label": "Shore-Kin (Arch Half-Divers)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=mullet_bites,
-        marker_nodes=[("Bite_Pos", (0.0, 0.148, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.0, 0.148, 0.0), {"socket": "Bite_Tip"})],
+        marker_nodes=[("Bite_Pos", (0.022, 0.140, 0.0), {"socket": "Bite_Pos"}), ("Bite_Tip", (0.022, 0.140, 0.0), {"socket": "Bite_Tip"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1738,12 +1738,12 @@ def build_all_26_fleetborn_props() -> Dict[str, Dict[str, Any]]:
         {
             "label": "Shore-Kin Creole-Corded Fermented Palm-Brine Toddy Gourd",
             "hand": "R", "kind": "cup", "grip": "fist",
-            "upright": [0, 1, 0], "point": [gx_p, 0.128, 0.0],
+            "upright": [0, 1, 0], "point": [0.045, 0.128, -0.015],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "shore_kin", "culture_label": "Shore-Kin (Arch Half-Divers)", "subset": "Pelagic Edibles & Rations",
         },
         stage_nodes=sip_gourd,
-        marker_nodes=[("Sip_Pos", (gx_p, 0.128, 0.0), {"socket": "Sip_Pos"}), ("Sip_Rim", (gx_p, 0.128, 0.0), {"socket": "Sip_Rim"})],
+        marker_nodes=[("Sip_Pos", (0.045, 0.128, -0.015), {"socket": "Sip_Pos"}), ("Sip_Rim", (0.045, 0.128, -0.015), {"socket": "Sip_Rim"})],
     )
 
     return built
