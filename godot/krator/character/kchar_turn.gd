@@ -7,7 +7,8 @@ extends RefCounted
 ## down where his body will be over it next: under him as he goes, and where the clip he is to stand in has it as he stops. Turning about takes him a
 ## second, in which the town's place for him goes on without him; he makes up for it in the next few, going a little faster than it does. One who
 ## stops goes on as far as his last step takes him, a hand's length or two, and settles back. The town knows nothing of it: only the figure that is
-## drawn is somewhere else for as long.
+## drawn is somewhere else for as long. Nor does it know that somebody has first to take up his load (KCharLoad): its place for him goes on, he stays
+## where he stands (the entry's "kept"), and sets off after it once he has it, by the way that it went (`late`): through the doors that it went through.
 ##
 ## KratorSimCrowd.turn_person makes one for whoever it finds turned or in another clip (on_or_off), keeps it as the entry's "turn", and lets go of it
 ## once he is where he should be:
@@ -38,7 +39,10 @@ const GAINS := 0.38             # and goes so much faster than the town has him 
 const ASIDE := 0.35             # radians: whose place goes no further off the way he faces than this just goes that way
 const BY_HAND := 0.55           # this near to where he is to stand he steps there whichever way he faces, metres
 const AT_ONCE := 0.7            # somebody put further away than this from one frame to the next has not walked there
-const LOST := 2.6               # nor does anybody go after a place this far off
+const LOST := 2.6               # nor does anybody go after a place this far off,
+const LATE := 5.0               # or this far, if he had to see to something first:
+const AHEAD := 0.7              # he makes for the place on its way that is so far ahead of him, metres,
+const CAUGHT := 0.5             # until he is as near as this to where it is itself, and goes its way
 const STRIDE := 0.76            # seconds a stride takes who turns on the spot (a walk's take one),
 const CALM := 1.05              # and who only puts his feet as he is to stand
 const HALTS := 0.3              # metres: this near to where he is to stand he stops,
@@ -81,8 +85,9 @@ class Body:
 	var yaw := 0.0
 	var spin := 0.0
 	var rem := 0.0                        # how far it still has to come round
-	var low := 0.0                        # seconds until he is up, who knelt or sat, or has his load up: he does not go off before
-	var may := INF                        # and how fast the leg he stands on lets him go
+	var low := 0.0                        # seconds until he is up, who knelt or sat, or bent down to his load: he does not go off before
+	var may := INF                        # how fast the leg he stands on lets him go,
+	var late := false                     # and whether he goes after his town: he turns first, then, and swings out no wider than he must
 
 	func like(o: Body) -> void:
 		x = o.x
@@ -93,6 +98,7 @@ class Body:
 		spin = o.spin
 		low = o.low
 		may = o.may
+		late = o.late
 
 	## `t` seconds on. px, pz: the town's place for him; to: the way he is to face there; speed: how fast it goes on, 0 if he is to stand there;
 	## slant: how far off the way he faces it goes then; side: the way he goes round, 1 to his left, -1 to his right, for as long as it is far
@@ -127,7 +133,8 @@ class Body:
 		var wz := dz * 5.0
 		var most := 0.7
 		if walks:
-			most = minf(may, fast * lerpf(1.0, 0.14, smoothstep(0.35, 1.9, absf(rem))) * lerpf(1.0, 0.2, smoothstep(0.0, 0.4, low)))
+			var turns := lerpf(1.0, 0.05, smoothstep(0.2, 1.0, absf(rem))) if late else lerpf(1.0, 0.14, smoothstep(0.35, 1.9, absf(rem)))
+			most = minf(may, fast * turns * lerpf(1.0, 0.2, smoothstep(0.0, 0.4, low)))
 			wx = sin(yaw + slant) * most
 			wz = cos(yaw + slant) * most
 		else:
@@ -215,9 +222,13 @@ var _speed := 0.0                       # how fast that is,
 var _slant := 0.0                       # and how far off the way he faces: not every town has people face the way it moves them
 var _since := 0.0                       # the seconds since it last did
 var _hop := 0.0                         # how far it went then, in a town that does not move its people in every frame
+var _lost := LOST
 var _talks := false
 var _side := 0.0                        # the way he goes round, 1 to his left, -1 to his right
 var _trail := PackedVector3Array()      # where the town had him: the ground he goes over a little later
+var _after := 0                         # and the one of them that he makes for, who is late (0: for the town's place itself): it is
+var _aim := Vector2.ZERO                # there,
+var _aims := NAN                        # and this way it goes on
 var _level := true
 var _steep := 0                         # frames that it has gone straight up or down for
 var _borne := 0                         # and times that it went on though he stands there: something takes him along
@@ -226,7 +237,6 @@ var _stops := false                     # and has just come so near, or been tol
 var _was := []                          # his feet as he was drawn last then: [their frame, each one's ankle and turn, their toes, the way he faced]
 var _sorts := false                     # and is still to see which foot he puts right first
 var _hurry := 1.0
-var _loads := 0.0                       # seconds until he has the load on him that he takes up
 var _in := ""                           # the clip his figure is in,
 var _on_spot := false                   # which is the one he stands in: any steps he takes are none of its,
 var _steps := "walk"                    # but this one's
@@ -238,6 +248,7 @@ var _phase := 0.0                       # strides, on the spot,
 var _per := 0.0                         # and the seconds that one takes him now
 var _trails := 0.0                      # how far behind him a foot may be before he lifts it
 var _calm := 0.0                        # seconds since there was nothing more to do
+var _begins := false                    # and whether nobody has yet seen how he stands, who is to stay where he is
 var _lead := 0.0
 
 var _looked := false                    # whether his feet are looked at: near by
@@ -247,26 +258,29 @@ var _of := {}                           # clip -> Gait, or how it stands, on thi
 var _asked := ["", NAN, []]             # the clip and the moment asked for last, and how it has both feet then: each foot asks (_standing)
 
 
-## somebody `e` of a crowd is to be at `to` and face `new_yaw`, `dt` seconds after he was drawn last: what takes him there step by step, or null
-static func begin(e: Dictionary, to: Vector3, new_yaw: float, dt: float, legs: KCharStride) -> RefCounted:
+## somebody `e` of a crowd is to be at `to` and face `new_yaw`, `dt` seconds after he was drawn last: what takes him there step by step, or null.
+## `late`: he had something to do first, and this way the place has gone in the meantime, without him
+static func begin(e: Dictionary, to: Vector3, new_yaw: float, dt: float, legs: KCharStride, late := []) -> RefCounted:
 	var actor: Node3D = e["actor"]
 	if not actor.visible or bool(e.get("fight", false)):
 		return null
 	var pace: float = e.get("pace", 0.0)
-	if pace > RACES or Vector2(to.x - actor.position.x, to.z - actor.position.z).length() > maxf(AT_ONCE, 3.0 * pace * dt) or absf(to.y - actor.position.y) > 1.0:
+	if pace > RACES or Vector2(to.x - actor.position.x, to.z - actor.position.z).length() > (maxf(AT_ONCE, 3.0 * pace * dt) if late.is_empty() else LATE) \
+			or absf(to.y - actor.position.y) > 1.0:
 		return null
 	if _bound(e) or sits(str(e["playing_clip"])) and not (_told_to_go(e) and _gets_up(str(e["playing_clip"]))):
 		return null
-	return new()._from(e, to, new_yaw, pace, legs)
+	return new()._from(e, to, new_yaw, pace, legs, late)
 
 
-## whether somebody `e` who is to be in `clip` now sets off in it, or comes to stand in it
+## whether somebody `e` who is to be in `clip` now sets off in it, or comes to stand in it; or bends down to a load, or comes up from it, for that has
+## him put his feet farther apart, and back
 static func on_or_off(e: Dictionary, clip: String, legs: KCharStride) -> bool:
 	if e["playing_clip"] == clip:
 		return false
 	var goes: bool = clip.contains("walk") if legs == null else legs.goes(clip)
 	if goes == (str(e["playing_clip"]).contains("walk") if legs == null else legs.goes(legs.fig._clip)):
-		return false
+		return not goes and (KCharLaden.bends(clip) or KCharLaden.bends(str(e["playing_clip"])))
 	return not (goes and float(e.get("pace", 0.0)) > 0.2 and float(e.get("still", RESTS)) < RESTS)       # (not where he stood on something that goes)
 
 
@@ -296,7 +310,7 @@ static func _bound(e: Dictionary) -> bool:
 	return e["fig"] is KCharFigure and (not (e["fig"] as KCharFigure).hands_on.is_empty() or (e["fig"] as KCharFigure).gait != null)
 
 
-func _from(e: Dictionary, to: Vector3, new_yaw: float, pace: float, legs: KCharStride) -> RefCounted:
+func _from(e: Dictionary, to: Vector3, new_yaw: float, pace: float, legs: KCharStride, late: Array) -> RefCounted:
 	var actor: Node3D = e["actor"]
 	_fig = e["fig"]
 	at = actor.position
@@ -306,6 +320,8 @@ func _from(e: Dictionary, to: Vector3, new_yaw: float, pace: float, legs: KCharS
 	_body.yaw = yaw
 	_to = to
 	_trail.append(at)
+	if not late.is_empty():
+		_follows(late)
 	var clip_now := str(e["playing_clip"])
 	var walking := clip_now.contains("walk")
 	if _fig is KCharFigure:
@@ -322,18 +338,51 @@ func _from(e: Dictionary, to: Vector3, new_yaw: float, pace: float, legs: KCharS
 	if Vector2(to.x - at.x, to.z - at.z).length() < 1e-4:
 		_since = float(e.get("still", RESTS))      # (that long already it has not moved him)
 	_goes = _on_its_way(e)
-	if _goes and e.has("carries"):
-		_loads = e["carries"].lifts()
 	_on_spot = not walking and not _goes
+	_begins = _on_spot and not _told_to_go(e)      # (who is told to go, and is not moved, has his town's clock held: he just stands)
 	if not _on_spot:
 		_walk = clip_now
 	_turned(new_yaw)
 	return self
 
 
+# the town's place for him has gone `way` by now, and he goes after it
+func _follows(way: Array) -> void:
+	_to = way[-1]
+	_lost = LATE
+	_speed = 0.0
+	_runs = Vector2.ZERO
+	_since = 0.0
+	_after = _trail.size()
+	_aims = NAN
+	for to: Vector3 in way:
+		_level = _level and absf(to.y - _trail[0].y) < 0.01
+		_trail.append(to)
+
+
+# and makes for a place on that way, a step or two on from where he is, until he has caught up with it, or it stands and he is as near to it as that
+func _looks_ahead() -> void:
+	_body.late = _after > 0
+	if _after == 0:
+		return
+	while _after < _trail.size() - 1 and Vector2(_trail[_after].x - _body.x, _trail[_after].z - _body.z).length() < AHEAD:
+		_after += 1
+	if _after == _trail.size() - 1 and (not _goes or absf(_body.rem) < 0.35 and Vector2(_to.x - _body.x, _to.z - _body.z).length() < CAUGHT):
+		_after = 0
+		_body.late = false
+		_round(_faces)
+		return
+	var to := _trail[_after]
+	_aim = Vector2(to.x, to.z)
+	var goes := atan2(to.x - _trail[_after - 1].x, to.z - _trail[_after - 1].z)
+	if is_nan(_aims) or absf(angle_difference(goes, _aims)) > 0.6:
+		_round(goes)
+	_aims = goes
+
+
 # whether the town has him go somewhere,
 static func _told_to_go(e: Dictionary) -> bool:
-	return bool(e.get("moving", false)) and not bool(e.get("talking", false))
+	return bool(e.get("moving", false)) and not bool(e.get("talking", false)) and not e.has("kept")
 
 
 # and he does
@@ -341,11 +390,17 @@ func _on_its_way(e: Dictionary) -> bool:
 	return _since < RESTS and _told_to_go(e)
 
 
-# the way he is to face is another: which way round he goes. The shorter; but about, out to the side of the foot that he goes on next
+# the way he is to face is another
 func _turned(new_yaw: float) -> void:
 	_faces = new_yaw
 	_runs = Vector2(sin(new_yaw), cos(new_yaw)) * _speed
-	var by := wrapf(new_yaw - _body.yaw, -PI, PI)
+	if _after == 0:
+		_round(new_yaw)
+
+
+# which way round he goes to face `to`. The shorter; but about, out to the side of the foot that he goes on next
+func _round(to: float) -> void:
+	var by := wrapf(to - _body.yaw, -PI, PI)
 	_side = 1.0 if by > 0.0 else -1.0
 	_again()
 	if absf(by) > 2.6 and _fig is KCharFigure:
@@ -368,9 +423,11 @@ func _next_foot() -> int:
 	return 0 if gait.left[0][k] < gait.left[1][k] else 1
 
 
-## one frame on. -> false: he is where the town has him, and faces as it says
-func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
+## one frame on (`late`: see begin). -> false: he is where the town has him, and faces as it says
+func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float, late := []) -> bool:
 	var actor: Node3D = e["actor"]
+	if not late.is_empty():
+		_follows(late)
 	var way := Vector2(to.x - _to.x, to.z - _to.z)
 	var went := way.length()
 	if e["fig"] != _fig or not actor.visible or went > maxf(AT_ONCE, 4.0 * _speed * dt) or _bound(e):
@@ -380,6 +437,8 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 	_talks = bool(e.get("talking", false))
 	_since += dt
 	_steep = _steep + 1 if absf(to.y - _to.y) > 1.2 * went + 0.005 else 0
+	if _steep > 2 and _after > 0:               # (it is on a lift, or a ladder, before he is there)
+		return done()
 	if _steep > 2:                              # (on a lift or a ladder he is as high as the town has him, wherever on it he stands)
 		_trail = PackedVector3Array([to])
 		_level = true
@@ -397,6 +456,7 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 		_speed = 0.0
 		_runs = Vector2.ZERO
 		_trail = PackedVector3Array([to])
+		_after = 0
 		_level = true
 	elif went > 1e-4:
 		# (the ways of a quarter of a second taken together: 600 km out a place moves along one axis at a time)
@@ -415,6 +475,7 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 			_level = _level and absf(to.y - _trail[0].y) < 0.01
 			if _trail.size() > 60:
 				_trail.remove_at(0)
+				_after = maxi(0, _after - 1)
 	_goes = _on_its_way(e)
 	if absf(angle_difference(_faces, new_yaw)) > 0.6:
 		_turned(new_yaw)
@@ -422,7 +483,7 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 		_again()
 	_to = to
 	_faces = new_yaw
-	if Vector2(_to.x - _body.x, _to.z - _body.z).length() > LOST:
+	if Vector2(_to.x - _body.x, _to.z - _body.z).length() > _lost:
 		return done()
 	if _goes:
 		_on_spot = false
@@ -436,10 +497,12 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 	var aside := wrapf(atan2(_runs.x, _runs.y) - _faces, -PI, PI) if _goes and _speed > 0.0 else 0.0
 	_slant = move_toward(_slant, aside if absf(aside) > ASIDE else 0.0, SPIN * t)
 	var n := ceili(t / 0.04)
-	var to_be := _leans(Vector2(_place_x(), _place_z()))
+	_looks_ahead()
+	var on_way := _after > 0
+	var to_be := _aim if on_way else _leans(Vector2(_place_x(), _place_z()))
 	_body.may = _may_go()
 	for i in n:
-		_body.go(to_be.x, to_be.y, _faces, _goes_at(), _slant, _side, t / n)
+		_body.go(to_be.x, to_be.y, _aims if on_way else _faces, _goes_at(), 0.0 if on_way else _slant, _side, t / n)
 	var off := Vector2(_place_x() - _body.x, _place_z() - _body.z)
 	var by := off.length()
 	if by < 0.12 and by > 0.0 and absf(_body.rem) < 0.2:        # (the last few centimetres of it he is let drift)
@@ -458,6 +521,9 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float) -> bool:
 		_calm = 0.0
 		return true
 	_calm += dt
+	if _begins and not _goes:                   # (who only bends down where he stands: his feet are looked at first)
+		_begins = false
+		return true
 	if _calm <= (0.0 if _goes or not _looked else BLENDS) or _talks and Vector2(_to.x - at.x, _to.z - at.z).length() > 0.012:
 		return true                             # (whoever is spoken to stays where he is)
 	if _looked and not _goes and (_fig as KCharFigure).in_clip() < 1.0:
@@ -607,7 +673,7 @@ func changed(goes_on: bool) -> void:
 		return
 	_busy = 1.0
 	var fig: KCharFigure = _fig
-	_body.low = maxf(_loads, fig.blends - BLENDS)
+	_body.low = maxf(0.0, fig.blends - BLENDS)
 	var gait := _gait(fig._clip)
 	if gait.good:
 		fig.player.seek(fig.player.current_animation_length * _goes_on(gait) / (gait.down[0] as PackedByteArray).size())
@@ -688,6 +754,11 @@ func looked_at(in_view: bool, far: float) -> void:
 	if near and _feet.is_empty():
 		_feet = _shape(_fig)
 	(_fig as KCharFigure).goes_round = self if near else null
+
+
+## whether he stands where he is to, neither foot in the air nor still to be put somewhere else; or, `as_good_as`, has only the last step to take
+func stands(as_good_as := false) -> bool:
+	return _on_spot and (_stood() or as_good_as and (_feet[0].stays or _feet[1].stays))
 
 
 ## whether there is anything to do to the pose his clip has him in (feet()): not once both feet are the clip's again, and he only makes up for
@@ -919,17 +990,20 @@ static func _share(was: float, now: float) -> float:
 # `hip`, where the leg is hung now, and how far it reaches: nobody steps farther than it does then, or than the clip has it do
 func _lands(i: int, gait: Gait, left: float, long: float, size: float, hip: Vector3, reach: float) -> Array:
 	_then.like(_body)
-	var px := _place_x()
-	var pz := _place_z()
+	var on_way := _after > 0
+	var px := _aim.x if on_way else _place_x()
+	var pz := _aim.y if on_way else _place_z()
+	var to := _aims if on_way else _faces
+	var slant := 0.0 if on_way else _slant
 	var speed := _goes_at()
-	var fx := sin(_faces + _slant) * speed
-	var fz := cos(_faces + _slant) * speed
+	var fx := sin(to + slant) * speed
+	var fz := cos(to + slant) * speed
 	var on_landing := yaw
 	var from := Vector2.ZERO
 	for part: float in [left, long * 0.5]:
 		var n := ceili(part / 0.08)
 		for s in n:
-			_then.go(px, pz, _faces, speed, _slant, _side, part / n)
+			_then.go(px, pz, to, speed, slant, _side, part / n)
 			px += fx * part / n
 			pz += fz * part / n
 		if part == left:

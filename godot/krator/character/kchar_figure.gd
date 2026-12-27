@@ -6531,7 +6531,9 @@ func _jaw() -> void:
 
 
 ## into `clip`, over so many seconds of it from the one that plays
-func play(clip: String, over := POSTURE_FADE) -> void:
+# `share`: how much of him was in the clip he leaves (in_clip), if that is to go out over all of those seconds. The player has a clip go by so much of
+# him a second: one that he has only half come into is gone, and he is in the next, in half the time
+func play(clip: String, over := POSTURE_FADE, share := 1.0) -> void:
 	# (into a clip that changes no more of his posture than this one, he goes on as he is)
 	var goes_on: bool = _clip != "" and _poise_of == _clip and posture_clips.get(clip) == posture_clips.get(_clip) and \
 			posture_clip_frames.get(clip) == posture_clip_frames.get(_clip)
@@ -6554,7 +6556,7 @@ func play(clip: String, over := POSTURE_FADE) -> void:
 	var mode := Animation.LOOP_NONE if once else Animation.LOOP_LINEAR
 	if player.get_animation(clip).loop_mode != mode:   # (set, if only to what it was, it has every figure on this body find its tracks again: a millisecond each)
 		player.get_animation(clip).loop_mode = mode
-	player.play(clip, over)
+	player.play(clip, over / maxf(share, 0.05))
 
 
 # skeleton.json's row for a clip. The list is long, and in a crowd somebody is always starting one: its rows are kept by name beside it, for all who

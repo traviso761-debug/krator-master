@@ -9784,7 +9784,7 @@ func _update_embodiment(viewer_pos: Vector3, dt: float, force_reassign: bool) ->
 			if fig_obj is Object and (fig_obj as Object).has_method("hold"):
 				# (nothing else is in his hands before he has set it down)
 				var has_on: Variant = npc_e.get("carries")
-				var want_hold: Dictionary = _hold_spec_for_citizen(c) if has_on == null or has_on.down else {}
+				var want_hold: Dictionary = _hold_spec_for_citizen(c) if has_on == null or has_on.is_off() else {}
 				var hold_sig: String = "%s|%s|%s" % [str(want_hold.get("L", "")), str(want_hold.get("R", "")), str(want_hold.get("both", false))]
 				if str(npc_e.get("last_hold_sig", "__init__")) != hold_sig:
 					npc_e["last_hold_sig"] = hold_sig

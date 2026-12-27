@@ -285,11 +285,25 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			else:
 				pos_ref.y = float(e.get("last_snap_y", pos_ref.y))
 
-		if carried != null and carried.rest(e, pos_ref, clamped_dt, loads_down, npcs, not actor.visible or actor.position.distance_to(pos_ref) > KCharTurn.AT_ONCE):
-			want_clip = own_clip
-		var yaw_now: float = float(e["yaw"])
-		var turn := turn_person(e, pos_ref, float(e.get("talk_face_yaw", yaw_now)) if is_talking else yaw_now,
-			clamped_dt * (3.0 if bool(e.get("far_on", false)) and float(e.get("far_d", 0.0)) > 60.0 else 1.0), want_clip)
+		var yaw_now: float = float(e["talk_face_yaw"]) if is_talking and e.has("talk_face_yaw") else float(e["yaw"])
+		var late: Array = e.get("kept", [])
+		if carried != null:
+			var unseen := not actor.visible or actor.position.distance_to(pos_ref) > (KCharTurn.LATE if e.has("kept") or e.has("turn") else KCharTurn.AT_ONCE)
+			var does := carried.rest(e, pos_ref, clamped_dt, loads_down, npcs, cam_dist, unseen)
+			if does == KCharLoad.DOWN:
+				want_clip = own_clip
+			elif does != KCharLoad.ON_HIM:       # (he turns to where it is to stand, or stands, and bends his knees)
+				if not carried.down:
+					late = []
+					pos_ref = e["kept"][0]
+					want_clip = "idle"
+				if does == KCharLoad.BENT:
+					want_clip = carried.low
+				yaw_now = carried.faces(pos_ref)
+		if not late.is_empty():
+			late.append(pos_ref)
+			e.erase("kept")
+		var turn := turn_person(e, pos_ref, yaw_now, clamped_dt * (3.0 if bool(e.get("far_on", false)) and float(e.get("far_d", 0.0)) > 60.0 else 1.0), want_clip, late)
 		if turn != null:
 			pos_ref = turn.at
 			yaw_now = turn.yaw
@@ -599,8 +613,8 @@ static func _way(node: Node3D, to: Vector3) -> Vector2:
 
 ## somebody whom his town has at `to`, facing `yaw`, in `clip`, `dt` seconds after he was last drawn. -> null: he is drawn there; or, if he was
 ## turned faster than people turn, or sets off in that clip, or comes to stand in it, how he does that step by step (krator/character/kchar_turn.gd):
-## he is drawn at its `at`, facing its `yaw`, in its clip()
-static func turn_person(e: Dictionary, to: Vector3, yaw: float, dt: float, clip: String) -> KCharTurn:
+## he is drawn at its `at`, facing its `yaw`, in its clip(). `late`: he had something to do first, and this way his town has had him go without him
+static func turn_person(e: Dictionary, to: Vector3, yaw: float, dt: float, clip: String, late := []) -> KCharTurn:
 	var turn: KCharTurn = e.get("turn")
 	if turn == null:
 		var turned := absf(angle_difference((e["actor"] as Node3D).rotation.y, yaw)) > maxf(KCharTurn.LEAST, KCharTurn.NOTICED * dt)
@@ -609,11 +623,12 @@ static func turn_person(e: Dictionary, to: Vector3, yaw: float, dt: float, clip:
 		var legs: KCharStride = _legs_of(e) if e["fig"] is KCharFigure else null
 		if not turned and not KCharTurn.on_or_off(e, clip, legs):
 			return null
-		turn = KCharTurn.begin(e, to, yaw, dt, legs)
+		turn = KCharTurn.begin(e, to, yaw, dt, legs, late)
 		if turn == null:
 			return null
 		e["turn"] = turn
-	if turn.go(e, to, yaw, dt):
+		late = []
+	if turn.go(e, to, yaw, dt, late):
 		return turn
 	e.erase("turn")
 	return null
@@ -666,7 +681,9 @@ static func change_clip(e: Dictionary, clip: String, appears := false) -> bool:
 		_legs_of(e).change(res)
 	else:
 		if fig is KCharFigure:                   # (he gets up, and down, no faster than people do)
-			fig.play(res, 0.0 if appears else clampf(absf(fig.hips_in(res) - fig.hips_now()) / RISES, KCharFigure.POSTURE_FADE, RISES_IN))
+			var bends := KCharLaden.bends(res) or KCharLaden.bends(fig._clip)
+			fig.play(res, 0.0 if appears else clampf(absf(fig.hips_in(res) - fig.hips_now()) / (BENDS if bends else RISES), KCharFigure.POSTURE_FADE, RISES_IN),
+				fig.in_clip() if bends else 1.0)
 			if fig.looping != res and _legs_of(e).goes(fig.looping):      # (and what he does once does not end in the walk he came in)
 				fig.looping = "idle"
 		else:
@@ -1386,7 +1403,8 @@ const GOES_AT := 1.4                        # metres a second: how fast somebody
 const BRISK := 1.5                          # past this it is the clock that is hurried on,
 const RACES := 8.0                          # and no clip plays faster than so many times its pace
 const RISES := 0.5                          # metres a second: how fast somebody comes up from his knees or a seat, and goes down on them,
-const RISES_IN := 0.9                       # and the seconds it takes him at the most
+const RISES_IN := 0.9                       # and the seconds it takes him at the most;
+const BENDS := 0.8                          # and how fast he bends his knees for a load, and comes up with it
 const RESTS := 0.3                          # seconds in one place after which somebody is taken to stand there, not to wait for his next move
 
 static func _ensure_peoples() -> void:

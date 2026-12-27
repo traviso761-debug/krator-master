@@ -15,6 +15,10 @@ extends RefCounted
 ## stands with his load (KCharStand's form of ual_carry), his hands lower, so that he sees over it. When he stops, he has it where he had it as he went.
 ##
 ## walk_pack is that for a load on his back (KCharPack): all of `walk` under the bent back of walk_tumpline, his fists on the band at his temples.
+##
+## And he bends his knees for either, as he sets it down and as he takes it up: low_armful and low_pack are the hips and the legs of somebody who lifts a stone,
+## when he is lowest, under the trunk and the arms that he stands with; with a load in his arms he is bent forward as far as it takes his hands to come down.
+const KCharLaden := preload("res://krator/character/kchar_laden.gd")
 const KCharTread := preload("res://krator/character/kchar_tread.gd")
 
 const STANDS := "stand_"         # and the walk: what somebody stands in (KCharStand.NAME)
@@ -43,6 +47,14 @@ const ARM := 0.537
 const FIST := Vector3(0.122, 0.085, 0.015)
 const IN_HAND := Vector3(0.02, 0.056, 0.013)
 const TRUNK := ["Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"]      # each on the one before it
+# what he goes in with a load -> what he is in when he is down at it; and the clip whose legs he has there
+const LOW := {"walk_armful": "low_armful", "walk_pack": "low_pack"}
+const LIFTS := "sport_stone_lift"
+# his wrists are there, for a man's ARM: so far to either side, so high over the ground, and so far ahead of the knee that is farther ahead (KCharPosture
+# bends him another ten degrees or so, and they come down to it); and his head goes forward with his chest by so much of what that is bent
+const DOWN := Vector3(0.13, 0.30, 0.08)
+const NODS := 0.5
+const BOWS := 60.0                # degrees: no further than this
 
 
 ## the walks with a load added to a body's clips, those of them whose own clips are in it; with walk_armful comes what he stands in
@@ -61,11 +73,25 @@ static func add(lib: AnimationLibrary, sk: Skeleton3D) -> void:
 		var a := _made(legs, lib.get_animation(load), of["strides"], sk)
 		if a != null:
 			lib.add_animation(nm, a)
+	if not lib.has_animation(LIFTS):
+		return
+	var lowest := _lowest(lib.get_animation(LIFTS))
+	for clip: String in LOW:
+		if not lib.has_animation(LOW[clip]) and lib.has_animation(STANDS + clip):
+			var a := _under(lib.get_animation(STANDS + clip), lowest, sk)
+			if not MADE[clip].has("band"):
+				_bent_down(a, sk)
+			lib.add_animation(LOW[clip], a)
 
 
 ## how many strides a clip is long, left foot to left foot
 static func strides(clip: String) -> int:
 	return MADE[clip]["strides"] if MADE.has(clip) else (MADE[WALK_WITH[clip]]["strides"] if WALK_WITH.has(clip) else 1)
+
+
+## whether somebody in `clip` is down at a load, or under it
+static func bends(clip: String) -> bool:
+	return clip.begins_with("low_")
 
 
 ## what is on record for a clip (clips.json's, posture.json's), by clip: the made ones have what the clip of their load has
@@ -75,39 +101,112 @@ static func records(by_clip: Dictionary) -> void:
 		for made: String in [nm, STANDS + nm] if MADE[nm].has("stands") else [nm]:
 			if of is Dictionary and not by_clip.has(made):
 				var rec := (of as Dictionary).duplicate()
+				if made != nm:
+					rec.erase("derive")              # (nobody goes anywhere in what he stands in, though his load's own clip is a walk)
 				if rec.has("key"):
 					rec["key"] = made
 				by_clip[made] = rec
+	for clip: String in LOW:
+		var low: String = LOW[clip]
+		var of: Variant = by_clip.get(clip)
+		if of is Dictionary and not by_clip.has(low):
+			var rec := (of as Dictionary).duplicate()
+			rec.erase("derive")                      # (he goes nowhere in it)
+			if rec.has("key"):
+				rec["key"] = low
+			by_clip[low] = rec
 
 
 # ---- a load in his arms, or on his back
 
 # somebody who stands as `stands` has him, with his wrists by HANDS from where they are there, or his fists at the ends of a band over his head, and his
-# hands turned as they are: his elbows bend as they have to, on their own side
+# hands turned as they are
 static func _hands_there(stands: Animation, sk: Skeleton3D, band: bool) -> Animation:
 	var out: Animation = stands.duplicate(true)
 	var turned := _turned(stands, 0.0, sk)
 	var chest: Quaternion = turned[TRUNK.find("Spine2")]
 	var head := chest * sk.get_bone_rest(sk.find_bone("Neck")).origin + turned[TRUNK.find("Neck")] * sk.get_bone_rest(sk.find_bone("Head")).origin
 	for side: String in ["Left", "Right"]:
-		var at := Vector3.ZERO                       # (from where his shoulders hang on his chest)
+		var arm := Arm.new(stands, sk, side, chest)
+		var his := Vector3(1.0 if side == "Left" else -1.0, 1.0, 1.0) * (arm.upper + arm.fore) / ARM
+		arm.reach(out, head + turned[TRUNK.find("Head")] * (FIST * his) - arm.turns[3] * (IN_HAND * his) if band else arm.joints[3] + HANDS * his, arm.turns[3])
+	return out
+
+
+# somebody who has his knees bent with his load as he stands with it, bent forward from there until his wrists are where DOWN says, his hands turned as they were
+static func _bent_down(a: Animation, sk: Skeleton3D) -> void:
+	var was := _turned(a, 0.0, sk)
+	var hands: Array[Quaternion] = []
+	var knees := -INF
+	for side: String in ["Left", "Right"]:
+		hands.append(Arm.new(a, sk, side, was[3]).turns[3])
+		var thigh := sk.get_bone_rest(sk.find_bone(side + "UpLeg"))
+		var i := a.find_track(NodePath("Skeleton3D:" + side + "UpLeg"), Animation.TYPE_ROTATION_3D)
+		knees = maxf(knees, (was[0] * (thigh.origin + (a.track_get_key_value(i, 0) as Quaternion) * sk.get_bone_rest(sk.find_bone(side + "Leg")).origin)).z)
+	var hips: Vector3 = a.track_get_key_value(a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D), 0)
+	for bows in range(0, int(BOWS) + 1, 2):
+		var is_there := true
+		var turned: Array[Quaternion] = was.duplicate()
+		var chest := hips                            # (where it is)
+		for j in range(1, TRUNK.size()):
+			turned[j] = Quaternion(Vector3.RIGHT, deg_to_rad(bows * (j / 3.0 if j < 4 else NODS))) * was[j]
+			if j < 4:
+				chest += turned[j - 1] * sk.get_bone_rest(sk.find_bone(TRUNK[j])).origin
+		var to: Array[Vector3] = []
+		var arms: Array[Arm] = []
+		for side: String in ["Left", "Right"]:
+			var arm := Arm.new(a, sk, side, turned[3])
+			var his := (arm.upper + arm.fore) / ARM
+			arms.append(arm)
+			to.append(Vector3(DOWN.x * (1.0 if side == "Left" else -1.0), DOWN.y, 0.0) * his + Vector3(0.0, 0.0, hips.z + knees + DOWN.z * his) - chest)
+			is_there = is_there and to[-1].distance_to(arm.joints[1]) < 0.97 * (arm.upper + arm.fore)
+		if not is_there and bows + 2 <= int(BOWS):
+			continue
+		for j in range(1, TRUNK.size()):
+			_only(a, TRUNK[j], turned[j - 1].inverse() * turned[j])
+		for i in 2:
+			arms[i].reach(a, to[i], hands[i])
+		return
+
+
+# a clip that has `joint` turned by `q` from the one under it all along
+static func _only(a: Animation, joint: String, q: Quaternion) -> void:
+	var i := a.find_track(NodePath("Skeleton3D:" + joint), Animation.TYPE_ROTATION_3D)
+	if i < 0:
+		i = a.add_track(Animation.TYPE_ROTATION_3D)
+		a.track_set_path(i, NodePath("Skeleton3D:" + joint))
+	for k in range(a.track_get_key_count(i) - 1, -1, -1):
+		a.track_remove_key(i, k)
+	a.track_insert_key(i, 0.0, q.normalized())
+
+
+## an arm as a clip has it when it begins, on a chest that is turned so; from where his shoulders hang on that
+class Arm:
+	const PARTS := ["Shoulder", "Arm", "ForeArm", "Hand"]
+	var side := ""
+	var joints: Array[Vector3] = []
+	var turns: Array[Quaternion] = []
+	var upper := 0.0
+	var fore := 0.0
+
+	func _init(a: Animation, sk: Skeleton3D, which: String, chest: Quaternion) -> void:
+		side = which
+		var at := Vector3.ZERO
 		var q := chest
-		var joints: Array[Vector3] = []
-		var turns: Array[Quaternion] = []
-		for part: String in ["Shoulder", "Arm", "ForeArm", "Hand"]:
+		for part: String in PARTS:
 			var rest := sk.get_bone_rest(sk.find_bone(side + part))
-			var i := stands.find_track(NodePath("Skeleton3D:" + side + part), Animation.TYPE_ROTATION_3D)
+			var i := a.find_track(NodePath("Skeleton3D:" + side + part), Animation.TYPE_ROTATION_3D)
 			at += q * rest.origin
-			q = q * (stands.track_get_key_value(i, 0) as Quaternion if i >= 0 else rest.basis.get_rotation_quaternion())
+			q = q * (a.track_get_key_value(i, 0) as Quaternion if i >= 0 else rest.basis.get_rotation_quaternion())
 			joints.append(at)
 			turns.append(q)
+		upper = joints[2].distance_to(joints[1])
+		fore = joints[3].distance_to(joints[2])
+
+	## bent so in `out` that his wrist is at `to`, his hand turned so: his elbow bends as it has to, on its own side
+	func reach(out: Animation, to: Vector3, hand: Quaternion) -> void:
 		var shoulder := joints[1]
 		var elbow := joints[2]
-		var wrist := joints[3]
-		var upper := elbow.distance_to(shoulder)
-		var fore := wrist.distance_to(elbow)
-		var his := Vector3(1.0 if side == "Left" else -1.0, 1.0, 1.0) * (upper + fore) / ARM
-		var to := head + turned[TRUNK.find("Head")] * (FIST * his) - turns[3] * (IN_HAND * his) if band else wrist + HANDS * his
 		var way := (to - shoulder).normalized()
 		var far := clampf(to.distance_to(shoulder), absf(upper - fore) + 0.001, (upper + fore) * 0.995)
 		var along := (upper * upper - fore * fore + far * far) / (2.0 * far)
@@ -115,16 +214,38 @@ static func _hands_there(stands: Animation, sk: Skeleton3D, band: bool) -> Anima
 		pole = (pole - way * way.dot(pole)).normalized()
 		var bent := shoulder + way * along + pole * sqrt(maxf(0.0, upper * upper - along * along))
 		var arm := Quaternion((elbow - shoulder).normalized(), (bent - shoulder).normalized()) * turns[1]
-		var forearm := Quaternion((wrist - elbow).normalized(), (shoulder + way * far - bent).normalized()) * turns[2]
-		var now := {"Arm": turns[0].inverse() * arm, "ForeArm": arm.inverse() * forearm, "Hand": forearm.inverse() * turns[3]}
-		for part: String in now:
-			var i := out.find_track(NodePath("Skeleton3D:" + side + part), Animation.TYPE_ROTATION_3D)
-			if i < 0:
-				i = out.add_track(Animation.TYPE_ROTATION_3D)
-				out.track_set_path(i, NodePath("Skeleton3D:" + side + part))
-			for k in range(out.track_get_key_count(i) - 1, -1, -1):
-				out.track_remove_key(i, k)
-			out.track_insert_key(i, 0.0, (now[part] as Quaternion).normalized())
+		var forearm := Quaternion((joints[3] - elbow).normalized(), (shoulder + way * far - bent).normalized()) * turns[2]
+		KCharLaden._only(out, side + "Arm", turns[0].inverse() * arm)
+		KCharLaden._only(out, side + "ForeArm", arm.inverse() * forearm)
+		KCharLaden._only(out, side + "Hand", forearm.inverse() * hand)
+
+
+# somebody who stays as `a` has him when his hips are lowest
+static func _lowest(a: Animation) -> Animation:
+	var hips := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	var when := 0.0
+	var least := INF
+	for k in a.track_get_key_count(hips):
+		var high: float = (a.track_get_key_value(hips, k) as Vector3).y
+		if high < least:
+			least = high
+			when = a.track_get_key_time(hips, k)
+	var out := Animation.new()
+	out.length = 1.0
+	out.loop_mode = Animation.LOOP_LINEAR
+	for i in a.get_track_count():
+		var to := out.add_track(a.track_get_type(i))
+		out.track_set_path(to, a.track_get_path(i))
+		var has: Variant
+		match a.track_get_type(i):
+			Animation.TYPE_POSITION_3D:
+				has = a.position_track_interpolate(i, when)
+			Animation.TYPE_ROTATION_3D:
+				has = a.rotation_track_interpolate(i, when)
+			_:
+				has = a.track_get_key_value(i, a.track_find_key(i, when))
+		for at: float in [0.0, out.length]:
+			out.track_insert_key(to, at, has)
 	return out
 
 

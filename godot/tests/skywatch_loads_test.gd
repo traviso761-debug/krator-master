@@ -6,6 +6,8 @@ extends SceneTree
 ##   python tools/harness.py lock --lane auto --stall 60 --desc "Skywatch loads" -- godot --headless --path godot --script res://tests/skywatch_loads_test.gd
 ## One morning at the town's own pace, from one haul to the next: as each sets off, as he comes to stand, and as he is done; what lies between is stepped over.
 
+const KCharLoad := preload("res://krator/character/kchar_load.gd")
+const KCharPack := preload("res://krator/character/kchar_pack.gd")
 const DAY := 44.0
 const FROM := 7.6                # o'clock
 const DT := 1.0 / 30.0           # seconds a frame
@@ -130,8 +132,32 @@ func _run() -> void:
 			"it stands on the floor", "and beside him", "it stays there while he does", "and stands in no wall, store or other person",
 			"nobody's arms are round nothing", "no porter at work has a thing in his hands that he is not carrying", "it is no less than full size"]:
 		ok(what + said(what), none(what))
+	_shows_all()
 	print("skywatch_loads_test: %s" % ("PASS" if fails == 0 else "FAIL %d" % fails))
 	quit(1 if fails > 0 else 0)
+
+
+# the most that any of them would be given of each good there is, whether or not one was seen with it: his arms or the frame on his back have room for it
+func _shows_all() -> void:
+	var cat: KratorItemCatalog = crowd.loads_from
+	var over: Array[String] = []
+	var kinds := 0
+	for good: String in SkywatchItemCatalog.ITEM_SPECS:
+		var each := float(cat.cargo_holds(good)["unit_kg"]) if cat.good_moves(good) == "" else 0.0
+		if each <= 0.0:
+			continue
+		kinds += 1
+		var most := 0.0
+		for c: Dictionary in cits:
+			if str(c["role"]) == PORTER:
+				most = maxf(most, float(sim.call("porter_load_units", c, good)) * SkywatchItemCatalog.get_item_unit_kg(good))
+		var takes := cat.cargo_bed_kg(good, KCharLoad.BED)
+		if KCharLoad._much(good, most, cat):
+			var bed := KCharPack.bed(ceili(most / each - 1e-6), cat.cargo_unit_size(good))
+			takes = cat.cargo_bed_kg(good, bed["bed"], 1, bed["height"])
+		if most <= 0.0 or most > takes + 0.001:
+			over.append("%s: %.1f kg, room for %.1f" % [good, most, takes])
+	ok("no porter is ever given more of a good than is drawn on him (%d goods)%s" % [kinds, "" if over.is_empty() else ": " + "; ".join(over)], kinds > 20 and over.is_empty())
 
 
 # the porter who has just set off with something of his own, of a good not seen yet if there is one; the town goes on until there is somebody

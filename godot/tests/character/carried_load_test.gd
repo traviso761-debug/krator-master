@@ -3,7 +3,9 @@ extends SceneTree
 # many full-size units as the kilograms fill, in his hands or on his shoulder and not in his body or before his face, however far off he is seen. What is
 # more than his arms take is on his back, all of it, his fists on the band over his head (kchar_pack.gd). It goes with him and not with his place in the
 # pool, it is gone when he has put it down, and who has nothing walks with his arms at his sides. The porters of Girder and Mav's Refuge had walked for
-# miles with their arms round nothing. Measured on the joints as posed and on points all over the load.
+# miles with their arms round nothing. Where his town says that there is room he sets it down as he stands (KratorSimCrowd.loads_down): he turns to the
+# place, bends his knees, and it stands there on the ground, clear of him, till he goes on; then he takes it up in the same way, and only then sets off, by
+# the way that his town has gone meanwhile. Measured on the joints as posed and on points all over the load.
 #   python tools/harness.py lock --lane auto --stall 60 --desc "loads" -- godot --headless --path godot --script res://tests/character/carried_load_test.gd
 # (`-- male` or `-- female` after it: one body only, so that the two can go side by side)
 const DT := 1.0 / 60.0
@@ -28,6 +30,19 @@ const LAID := [14.0, 21.0]                 # how far over the joint of his shoul
 const SLIPS := 2.0                         # how far a load may go in a frame, as he sees it (past 24 m he is stepped in every second one),
 const SWAPS := 12.0                        # and in one that has him join the far ones, or leave them, whose stride is not his
 const POINTS := 1500                       # all over a load
+# what he sets down, and which way from him there is room, degrees from the way he faces (left of him is more)
+const SETS := {"a bale in his arms": ["cloth", 4.0, 0.0], "a bale, with room beside him only": ["cloth", 4.0, 90.0], "a cask, with room behind him only": ["beer", 4.0, 180.0],
+	"casks on his back": ["beer", 60.0, 180.0], "sacks on his back, with room beside him only": ["food", 60.0, -90.0], "bales on his back, with room before him only": ["cloth", 50.0, 0.0]}
+const SOON := 4.0                          # seconds in which he has set it down, or taken it up,
+const THERE := 10.0                        # and in which he is back at his town's place, who had to take it up first
+const DOWN_AT := 0.72                      # so high his hips are at the most as it touches the ground, of how high they are as he stands,
+const TURNED := 35.0                       # and so far off it he faces, or turns his back to it, degrees
+const FALLS := 7.0                         # cm a frame it goes at the most, on its way there or back,
+const LIES := 0.1                          # and as it stands there,
+const ON_FLOOR := 1.5                      # where it is so far over the ground, or under it, at the most
+const CLEAR := 12.0                        # and so far from the middle of him, at the least
+const STAYS := 12.0                        # cm: so far he has gone at the most before it is off the ground
+const CUTS := 40.0                         # cm: how far off the way that his town went he goes, who comes after it, at the most
 const CARRIES := ["walk_carry", "walk_laden", "walk_sack", "walk_armful", "walk_pack", "ual_carry"]      # (and what one stands in who is asked for these)
 const TRUNK := ["Hips", "Spine1"]
 # metres from the joint of his head, as it is turned: his eyes; and his skull and his jaw, and how large they are
@@ -74,6 +89,10 @@ func _run() -> void:
 			_seen(body, how)
 		_takes_and_puts_down(body)
 		_walks_away(body)
+		for what: String in SETS:
+			_sets_down(body, what)
+		_no_room(body)
+		_on_again(body)
 	ok("there was a body to look at", looked > 0)
 	print("carried_load_test: %s" % ("PASS" if bad == 0 else "FAIL %d" % bad))
 	quit(0 if bad == 0 else 1)
@@ -478,3 +497,177 @@ func _walks_away(body: String) -> void:
 		ok("%s: his %s goes with him as he walks off and comes back (%.1f cm a frame at the most, %.0f m off; %.1f as he joins the far ones or leaves them)" % [body, good,
 			steady, where, jump], was != Vector3.INF and steady <= SLIPS and jump <= SWAPS)
 		crowd.free()
+
+
+# ---- on the ground
+
+# a frame in which his town has him go on at `speed`, facing `yaw`, or stand there
+func _town(speed: float, yaw: float) -> void:
+	at += Vector3(sin(yaw), 0.0, cos(yaw)) * speed * DT
+	e["world_pos"] = at
+	e["yaw"] = yaw
+	e["moving"] = speed > 0.0
+	e["move_clip"] = "walk"
+	e["idle_clip"] = "idle"
+	crowd.step_external_pool(DT, at + Vector3(0.0, 0.0, SEEN["near by"][0]), {0: "w0"})
+
+
+# where a load is, on him or off him, and how far over the ground its lowest point is, cm
+func _is_at(load: Node3D) -> Transform3D:
+	return load.transform if load.top_level else (e["actor"] as Node3D).transform * load.transform
+
+
+func _over_ground(load: Node3D, good: String) -> float:
+	var least := INF
+	for p in _is_at(load) * _all_over(load, good):
+		least = minf(least, p.y)
+	return least * 100.0
+
+
+# how near its side is to the middle of him, cm, on the ground
+func _from_him(load: Node3D, good: String) -> float:
+	var actor := (e["actor"] as Node3D).position
+	var least := INF
+	for p in _is_at(load) * _all_over(load, good):
+		least = minf(least, Vector2(p.x - actor.x, p.z - actor.z).length())
+	return least * 100.0
+
+
+func _hips() -> float:
+	return _joints()[_bone("Hips")].origin.y
+
+
+# his town says that a load can stand only this way from where it has him, degrees from how he faced as he came
+func _room_at(way: float) -> void:
+	crowd.set("loads_down", func(there: Transform3D, _size: Vector3, one: Dictionary) -> Variant:
+		var by := there.origin - (one["world_pos"] as Vector3)
+		return there if absf(angle_difference(atan2(by.x, by.z), deg_to_rad(way))) < 0.1 else null)
+
+
+# he comes to stand with it, sets it down, stands there with his hands free and turns about; then he goes on with it, and his town goes round a corner before he
+# has it
+func _sets_down(body: String, what: String) -> void:
+	var good: String = SETS[what][0]
+	var kg: float = SETS[what][1]
+	var way: float = SETS[what][2]
+	_spawn(body, SEEN["near by"])
+	_gives(e, good, kg)
+	for f in 90:
+		_town(PACE, 0.0)
+	_room_at(way)
+	var tall := _hips()
+	var actor := e["actor"] as Node3D
+	var load := _loads(e)[0]
+	var behind := load.has_node("Band")
+	# from here on, frame by frame: how far it has gone, whether it stands, and how he had himself when it came to, or when he took it off the ground
+	var was := _is_at(load).origin
+	var fell := 0.0
+	var is_down := -1                      # the frame in which it came to stand
+	var hips := INF
+	var off := INF
+	var facing := func() -> float:
+		var by := _is_at(load).origin - actor.position
+		return absf(rad_to_deg(angle_difference(actor.rotation.y, atan2(by.x, by.z) + (PI if behind else 0.0))))
+	for f in int(SOON / DT):
+		_town(0.0, 0.0)
+		var now := _is_at(load).origin
+		fell = maxf(fell, now.distance_to(was) * 100.0)
+		was = now
+		if _over_ground(load, good) <= ON_FLOOR:
+			is_down = f
+			hips = _hips() / tall
+			off = facing.call()
+			break
+	ok("%s, %s: he has set it down after %.1f s, his knees bent (his hips at %.2f of their height) and turned to the place (%.0f degrees off)" % [body, what, is_down * DT, hips, off],
+		is_down >= 0 and hips <= DOWN_AT and off <= TURNED)
+	if is_down < 0:
+		crowd.free()
+		return
+	# he comes up, stands there, and turns about
+	var lay := 0.0
+	var near := INF
+	var tilts := 0.0
+	var lies := [INF, -INF]
+	for f in 270:
+		_town(0.0, 0.0 if f < 150 else 2.5)
+		var now := _is_at(load)
+		if f > 30:                         # (half a second after it touched the ground)
+			lay = maxf(lay, now.origin.distance_to(was) * 100.0)
+		was = now.origin
+		tilts = maxf(tilts, rad_to_deg(now.basis.y.angle_to(Vector3.UP)))
+		if f % 8 == 0:
+			var over := _over_ground(load, good)
+			lies = [minf(lies[0], over), maxf(lies[1], over)]
+			near = minf(near, _from_him(load, good))
+	ok("... it stands there upright, on the ground and clear of him, while he turns about (%.2f cm a frame, %.1f degrees, %.1f to %.1f cm over it, %.0f from the middle of him)" % [lay, tilts,
+		lies[0], lies[1], near], lay <= LIES and tilts < 0.5 and lies[0] >= -ON_FLOOR and lies[1] <= ON_FLOOR and near >= CLEAR)
+	ok("... and his hands are free (%s, his hips at %.2f)" % [fig._clip, _hips() / tall], not _carries(e) and _hips() / tall > 0.9)
+	# he is told to go: a metre and a half that way, and round the corner
+	var trail := PackedVector3Array([at])
+	var from := actor.position
+	var gone := 0.0                        # how far he had gone when it left the ground
+	hips = INF
+	off = INF
+	var up := -1
+	var there := -1
+	var wide := 0.0
+	for f in int(THERE / DT):
+		_town(PACE, 0.0 if f * PACE * DT < 1.5 else PI * 0.5)
+		trail.append(at)
+		var now := _is_at(load).origin
+		fell = maxf(fell, now.distance_to(was) * 100.0)
+		was = now
+		if up < 0 and _over_ground(load, good) > ON_FLOOR:
+			up = f
+			gone = Vector2(actor.position.x - from.x, actor.position.z - from.z).length() * 100.0
+			hips = _hips() / tall
+			off = facing.call()
+		var least := INF
+		for k in trail.size() - 1:
+			var on := Geometry3D.get_closest_point_to_segment(actor.position, trail[k], trail[k + 1])
+			least = minf(least, Vector2(on.x - actor.position.x, on.z - actor.position.z).length())
+		wide = maxf(wide, least * 100.0)
+		if up >= 0 and there < 0 and Vector2(at.x - actor.position.x, at.z - actor.position.z).length() < 0.05:
+			there = f
+	ok("... he takes it up after %.1f s, his knees bent (%.2f) and turned to it (%.0f degrees off), before he goes anywhere (%.0f cm)" % [up * DT, hips, off, gone],
+		up >= 0 and up * DT <= SOON and hips <= DOWN_AT and off <= TURNED and gone <= STAYS)
+	ok("... it did not jump, down or up (%.1f cm a frame at the most), and he goes with it as before (%s)" % [fell, fig._clip], fell <= FALLS and _carries(e)
+		and _loads(e).size() == 1 and _loads(e)[0] == load and _over_ground(load, good) > 30.0)
+	ok("... he comes after his town by the way that it went (%.0f cm off it at the most) and is there after %.1f s" % [wide, there * DT], wide <= CUTS and there >= 0)
+	crowd.free()
+
+
+# there is none: he keeps it
+func _no_room(body: String) -> void:
+	for good: String in ["cloth", "beer"]:
+		_spawn(body, SEEN["near by"])
+		crowd.set("loads_down", func(_there: Transform3D, _size: Vector3, _one: Dictionary) -> Variant: return null)
+		_gives(e, good, 4.0 if good == "cloth" else ON_BACK[good])
+		for f in 60:
+			_town(PACE, 0.0)
+		for f in 240:
+			_town(0.0, 0.0)
+		ok("%s: where there is no room he keeps his %s (%s, %.0f cm over the ground)" % [body, good, fig._clip, _over_ground(_loads(e)[0], good)], _carries(e)
+			and _over_ground(_loads(e)[0], good) > 30.0)
+		crowd.free()
+
+
+# he is to stand again before he has it up, and to go before he has it down: he does the one and then the other, and it does not jump
+func _on_again(body: String) -> void:
+	_spawn(body, SEEN["near by"])
+	_gives(e, "beer", 60.0)
+	_town(PACE, 0.0)
+	_room_at(180.0)
+	var was := Vector3.INF
+	var jump := 0.0
+	var told := [[PACE, 60], [0.0, 30], [PACE, 45], [0.0, 180], [PACE, 40], [0.0, 60], [PACE, 90], [0.0, 240]]
+	for part: Array in told:
+		for f in int(part[1]):
+			_town(part[0], 0.0)
+			var now := _is_at(_loads(e)[0]).origin
+			if was != Vector3.INF:
+				jump = maxf(jump, now.distance_to(was) * 100.0)
+			was = now
+	ok("%s: told to go on and to stand again before he is done with it, he has it down in the end and it has not jumped (%.1f cm a frame, %.1f over the ground)" % [body, jump,
+		_over_ground(_loads(e)[0], "beer")], jump <= FALLS and absf(_over_ground(_loads(e)[0], "beer")) <= ON_FLOOR and not _carries(e))
+	crowd.free()
