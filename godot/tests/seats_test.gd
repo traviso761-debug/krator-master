@@ -87,12 +87,22 @@ func _unit() -> void:
 	actor.rotation.y = float(got["yaw"]) + 2.0
 	var e := {"actor": actor, "fig": null}
 	KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
-	ok("whose figure has walked up sits down from where it stands", str(e["idle_clip"]) == KSeats.DOWN_CLIP and (e["world_pos"] as Vector3).distance_to(actor.position) < 0.01
+	ok("whose figure has walked up comes to stand before it first, its back to it", str(e["idle_clip"]) == KratorSimCrowd.STANDS_BY
+		and e["world_pos"] == got["stand"] and absf(angle_difference(float(e["yaw"]), float(got["yaw"]))) < 0.001, "%s %s" % [e["idle_clip"], e["world_pos"]])
+	actor.position = e["world_pos"]
+	actor.rotation.y = e["yaw"]
+	KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
+	ok("and sits down from there", str(e["idle_clip"]) == KSeats.DOWN_CLIP and (e["world_pos"] as Vector3).distance_to(actor.position) < 0.01
 		and absf(angle_difference(float(e["yaw"]), actor.rotation.y)) < 0.01, "%s %s" % [e["idle_clip"], e["world_pos"]])
 	for i in range(40):
 		KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
 	ok("two seconds on it sits in the seat, facing its way", str(e["idle_clip"]) == str(sat["clip"]) and (e["world_pos"] as Vector3).distance_to(sat["pos"]) < 0.001
 		and absf(angle_difference(float(e["yaw"]), float(sat["yaw"]))) < 0.001, "%s %s" % [e["idle_clip"], e["world_pos"]])
+	actor.position += Vector3(0.3, 0, 0)
+	e.erase("seat")
+	for i in range(int(KratorSimCrowd.COMES_S / 0.05) + 40):
+		KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
+	ok("and one that does not get there sits in it all the same", str(e["idle_clip"]) == str(sat["clip"]) and (e["world_pos"] as Vector3).distance_to(sat["pos"]) < 0.001)
 	actor.position += Vector3(3, 0, 0)
 	e.erase("seat")
 	KratorSimCrowd.seat_person(e, S, id, "social", 0.05)

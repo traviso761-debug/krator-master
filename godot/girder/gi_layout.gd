@@ -764,9 +764,11 @@ func _build_girder_pads_and_roads() -> void:
 		var ma: float = float(pi_m) / 6.0 * TAU + 0.25
 		var mp := Vector3(moot_c.x + cos(ma) * 30.0, moot_y, moot_c.y + sin(ma) * 26.0)
 		var myaw: float = atan2(moot_c.x - mp.x, moot_c.y - mp.z)
-		# The tether: beside the camp. Whichever band comes, its beast has all its room there (KTownPlaces.MOUNT): no tent, fire or cargo, no other
-		# camp, no road and no way in reaches into it (tests/tied_beasts_test.gd)
-		var tie: Vector3 = mp + Vector3(14.0, 0.0, -5.0).rotated(Vector3.UP, myaw)
+		# The tether: beside the camp, or behind it on the two pads where the road to the Staghorn stead goes by on that side. Whichever band comes,
+		# its beast has all its room there (KTownPlaces.MOUNT): no tent, fire or cargo, no other camp, no road and no way in reaches into it
+		# (tests/tied_beasts_test.gd)
+		var beside := Vector3(2.0, 0.0, -13.0) if pi_m in [1, 4] else Vector3(14.0, 0.0, -5.0)
+		var tie: Vector3 = mp + beside.rotated(Vector3.UP, myaw)
 		pads_arr.append({"id": pi_m, "pos": mp, "yaw": myaw, "tether": Vector3(tie.x, terrain_h(tie.x, tie.z), tie.z)})
 	var roost_berths: Array[Dictionary] = []
 	for rbi: int in range(mini(2, plats.size())):

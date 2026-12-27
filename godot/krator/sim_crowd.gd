@@ -726,20 +726,32 @@ static func step_person(e: Dictionary, dt: float, whole: bool, near_ik := true) 
 		(e["carries"] as KCharLoad).put(e)
 
 
-## the figure of somebody who is in the seat `id` of `seats` (krator/kseats.gd), each frame, `dt` seconds on: drawn last at the spot in front
-## of the seat, it turns its back to it and sits down; drawn anywhere else (it is his only now, or the hour was set), it is sat already. By a clock
-## of its own: the town's may be held or hurried meanwhile. The host erases the entry's "seat" when he is in none
+## the figure of somebody who is in the seat `id` of `seats` (krator/kseats.gd), each frame, `dt` seconds on: drawn last in front of the seat, or on
+## its last steps there (his town has him sit from the moment that its place for him is there: krator/character/kchar_turn.gd), it comes to stand
+## with its back to it, and sits down; drawn anywhere else (it is his only now, or the hour was set), it is sat already. By a clock of its own: the
+## town's may be held or hurried meanwhile. The host erases the entry's "seat" when he is in none
 static func seat_person(e: Dictionary, seats: RefCounted, id: String, purpose: String, dt: float) -> void:
+	var actor: Node3D = e["actor"]
+	var stand: Vector3 = seats.call("stand_spot", id)
+	var faces: float = seats.call("facing", id)
 	var s: Dictionary = e.get("seat", {})
-	if s.get("id") == id:
-		s["t"] += dt
-	else:
-		var actor: Node3D = e["actor"]
-		var walked_up := actor.position.distance_to(seats.call("stand_spot", id)) < SIT_FROM_M
-		s = {"id": id, "t": 0.0 if walked_up else INF, "pos": actor.position, "yaw": actor.rotation.y}
+	if s.get("id") != id:
+		var walked_up := actor.position.distance_to(stand) < (KCharTurn.LOST if e.has("turn") else SIT_FROM_M)
+		s = {"id": id, "comes": 0.0 if walked_up else INF, "t": 0.0 if walked_up else INF, "pos": actor.position, "yaw": actor.rotation.y}
 		e["seat"] = s
+	if s["comes"] < COMES_S:
+		s["pos"] = actor.position
+		s["yaw"] = actor.rotation.y
+		if e.has("turn") or Vector2(actor.position.x - stand.x, actor.position.z - stand.z).length() > 0.01 or absf(angle_difference(actor.rotation.y, faces)) > 0.01:
+			s["comes"] += dt
+			e["world_pos"] = stand
+			e["yaw"] = faces
+			e["idle_clip"] = STANDS_BY
+			return
+		s["comes"] = INF
 	var f: Dictionary = seats.call("frame", id, purpose, s["t"])
 	var turned := smoothstep(0.0, SIT_TURN_S, s["t"])
+	s["t"] += dt
 	e["world_pos"] = (s["pos"] as Vector3).lerp(f["pos"], turned)
 	e["yaw"] = lerp_angle(s["yaw"], f["yaw"], turned)
 	e["idle_clip"] = f["clip"]
@@ -1427,8 +1439,10 @@ const RISES := 0.5                          # metres a second: how fast somebody
 const RISES_IN := 0.9                       # and the seconds it takes him at the most;
 const BENDS := 0.8                          # and how fast he bends his knees for a load, and comes up with it
 const RESTS := 0.3                          # seconds in one place after which somebody is taken to stand there, not to wait for his next move
-const SIT_FROM_M := 0.5                     # as near to the spot in front of a seat as a figure that has walked up to it was last drawn
-const SIT_TURN_S := 0.35                    # seconds it takes to turn its back to the seat
+const SIT_FROM_M := 0.5                     # as near to the spot in front of a seat as a figure that has walked up to it was last drawn;
+const COMES_S := 4.0                        # seconds it has to come to stand there, its back to the seat: after that it sits down as it is,
+const STANDS_BY := "ual_talk"               # (and what it stands there in: KSeats.DOWN_CLIP begins with the feet where they are in this one)
+const SIT_TURN_S := 0.35                    # and is turned round in so many as it does
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():

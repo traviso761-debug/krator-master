@@ -468,7 +468,8 @@ area you are about to change.
   go 18 cm down into the bed (`ON_HIS_SIDE`: not tipped). The full step had both. A side view hides the first: shoot the front too, and look
   at every clip that lies, not at the ones that stand only. (2026-12-26)
 - **A probe that steps with dt 0 after `play(clip, 0.0)` reads the clip before** → what a clip changes of the posture is eased in with the
-  cross-fade. Step once by a second first.
+  cross-fade. Step once by a second first, or set `fig._pose_fade` past it: a tool that made a new clip from such a pose kept the wrong
+  back in it. (2026-12-27)
 - **A build.py reading text without `encoding='utf-8'`** decodes UTF-8 as cp1252 on Windows: the page's non-ASCII
   labels garble and every hash moves. Read bytes for hashes with `\r\n` made `\n` (a core.autocrlf checkout).
 
@@ -745,6 +746,12 @@ section with the same number; section 13 is new. Entries already in this file ar
   spine joint back by 10 to 30 degrees): coats stood out 30 to 50 cm behind their wearers in most towns. Turn chains by
   the hips' heading only (`KCharFigure._cloth_faces`), place their tops by the garment's own weights, and hold every distance tier
   to the full step's rest in centimetres (`coat_hang_test.gd`): each tier looked right by itself. (2026-12-26)
+- **A cuff wrapped itself round the knee** (a black flap, whenever a hand came near a leg: a squat, a kneeling worker) → the push that keeps
+  a skirt off the legs took sleeves too. How much of a vertex is an arm's, by its skin weights, travels with its distance from the axis
+  (`CUSTOM1.y`: metres + 4 per sixteenth, `KCharFigure._of_arms`), and legs and seat push none of that share. (2026-12-27)
+- **A short jacket's hem stood over its belt, inside out, while somebody squatted** → cloth laid along a raised thigh was laid as far along
+  as it hangs under the hip joint, which for a hem 10 cm under it is up the other way. It lies as far along as it is long
+  (`LEG_SHORT` in `_rigid`). Try the deepest squat and a hand on the knee on every new top, near by: a stand and a walk show neither.
 - **Leg-clearing measured against the skeleton's global REST throws robes off standing figures** → REST has the legs apart, so a
   standing figure's knees read as inside the robe. Gate leg-clearing by how far the thigh or shin is raised from hanging.
 - **Simulate a garment without touching its skin or material** → CPU particles write two small RGBF textures (displacement,
@@ -758,6 +765,18 @@ section with the same number; section 13 is new. Entries already in this file ar
   LOOP_NONE. A crowd figure (`KFightBody`) that lacks a clip quietly plays idle instead: play the fall on the figure itself.
 - **A body already down re-staggered** → two exchanges on one defender in the same tick; the director skips an exchange marked
   `done` (`kcombat_director.gd` `_step_exchange`): check `done` before every exchange step.
+- **Somebody went down three times too fast** → Godot shortens a cross-fade that interrupts another (it takes what was left of the first),
+  so a fade is as long as asked only from a clip that is fully in. Give `KCharFigure.play` the share of it he has (`play(clip, over,
+  share)`) where the length matters: a squat, sitting down. (2026-12-27)
+- **A clip made from a walk is taken for a walk** → it inherited the source's `derive`, and whoever stood in it (`stand_walk_pack`) counted
+  as on his way: he stopped and set off without a step. A standing form has no `derive`; test `KCharStride.goes()` of each made clip.
+- **Two parts that both move a figure must hand it over at rest** → a seat put people into it from the frame in which the town's place for
+  them had arrived, while the turning (`kchar_turn.gd`) still had the drawn figure a metre or two behind: the hips leapt by up to 3.4 m.
+  Whoever takes a figure over asks where it is drawn (`actor.position`, `e.has("turn")`), not where the town has it, has it come to
+  stand first, and in the clip whose feet are where the next one begins (0.2 cm apart from `ual_talk` to `ual_sit_down`, 20 to 34 from
+  the idles). Each side's own tests passed; only the merge showed it: `sits_down_test.gd` sends one to a seat from ten sides.
+- **A town whose clock is held** → a turn that is kept alive a frame longer than the town moves him puts him back into walking, for ever.
+  End it at once for whoever is not moving, and test with the clock stopped.
 - **Fast CMU strikes changed the balance** (raiders won every yard fight) → raise each new strike's skill minimum in
   `combat-links.json`, and heal the fighters between test sections, or one section's wounds fail the next.
 - **`randf()` in combat code breaks repeatable tests** → pick from the hit's own numbers (`explode`'s limb choice).
@@ -781,6 +800,12 @@ section with the same number; section 13 is new. Entries already in this file ar
   skeleton he is drawn on, each time that one is stepped (0.003 ms); the clip has the arms where a load is held (`walk_armful`), and the
   load goes to the hands, not they to it. Change load and clip in the same look, and test the three moments when they came apart: he
   takes it up as he turns round, his pool slot goes to somebody else, and he joins the far people's skeleton. (2026-12-27)
+- **A prop that says what somebody does is a claim about the sim** → Skywatch's porters had a hammer in one hand for 50 kg of bronze and a
+  sack for nothing at all. Draw the good and the kilograms that the sim has, or nothing (`crowd.loads_from`), and hold the two to each
+  other in a test at every look: the right good, all its units, and free hands for who has none.
+- **A sim that hands over a load in no time, and a figure that has to bend down for it** → let the figure be late and not the sim: it is
+  kept where it stands (the entry's `kept`) while its place goes on, and goes after it by the way the town had it take (`KCharTurn`'s
+  trail), not across the corners.
 
 ### 10. Godot twin
 

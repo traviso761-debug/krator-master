@@ -459,15 +459,17 @@ func go(e: Dictionary, to: Vector3, new_yaw: float, dt: float, late := []) -> bo
 		_after = 0
 		_level = true
 	elif went > 1e-4:
-		# (the ways of a quarter of a second taken together: 600 km out a place moves along one axis at a time)
-		way /= maxf(_since, 1e-3)
-		if _speed == 0.0:
-			_runs = way
-		elif _runs.dot(way) < 0.0:
-			_runs = way.normalized() * _speed
-		else:
-			_runs = _runs.lerp(way, minf(1.0, _since / 0.25))
-		_speed = _runs.length()
+		# (the ways of a quarter of a second taken together: 600 km out a place moves along one axis at a time. The last bit, that a town puts
+		# somebody on his place in as he arrives, says nothing of how fast he goes)
+		if _speed == 0.0 or _on_its_way(e):
+			way /= maxf(_since, 1e-3)
+			if _speed == 0.0:
+				_runs = way
+			elif _runs.dot(way) < 0.0:
+				_runs = way.normalized() * _speed
+			else:
+				_runs = _runs.lerp(way, minf(1.0, _since / 0.25))
+			_speed = _runs.length()
 		_hop = went if _since > 1.5 * dt else 0.0
 		_since = 0.0
 		if to.distance_squared_to(_trail[-1]) > 0.02:
@@ -843,6 +845,8 @@ func feet(feet: Array, dt: float) -> void:
 				foot.spot = own
 				foot.goal = Vector3.INF
 				foot.all = gait.whole[i][k]
+				if _was.is_empty():                   # (it is where the clip has it by the end of this frame: a frame's way that it is ahead)
+					foot.all *= 1.0 - minf(t / per / maxf(stays, 1e-3), 0.9)
 				foot.on = on_clip
 		if _halts:
 			if foot.does == STANDS and not foot.stays and absf(_body.rem) < 0.25:
