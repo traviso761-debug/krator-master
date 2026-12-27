@@ -7376,7 +7376,10 @@ func _process(dt: float) -> void:
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
 		play(looping)
-		return
+		if _clip == "":
+			return                          # (no loop to go back to: it stands in its rest pose)
+		# and on with the step, as the page does: the pose the clip ended in still wants its hips (a child's stood at a grown
+		# one's height for this one step, its feet in the air) and the rest
 	if not _loco.is_empty():
 		_loco_blend(dt)
 	# the clip writes the hips where the base body's are; the morph moves them
@@ -7737,7 +7740,8 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_pose_fade += dt * cadence
 	if not player.is_playing() and _clip != looping:
 		play(looping)
-		return
+		if _clip == "":
+			return                          # (and on with the step, as in _process)
 	skeleton.set_bone_pose_position(_hips, _hips_clip() + morph["d"][_hips])
 	if not near_ik:
 		return

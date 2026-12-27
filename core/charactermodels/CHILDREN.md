@@ -109,7 +109,9 @@ Approach B, done as the plan below says, with these choices:
 - **A crowd's child is in shape.** A crowd figure sheds its blend shapes, all but the ages' on a child
   (`kchar_figure.gd` `_ages`), and its far mesh is baked with them (`kchar_far.gd` `_shaped`); it keeps its own far pose
   (`sim_crowd.gd` `_far_pose`: the shared ones are grown people's). A native record keeps its people's `children` block
-  (`kchar_native_kits.gd` `_with_children`).
+  (`kchar_native_kits.gd` `_with_children`). In the step a play-once clip ends in, the figure goes on with the whole step,
+  as the page's `update` does (`_process`, `step_crowd_lod`): it stopped there until then, and a child's hips stood at a
+  grown one's height, its feet 28 to 58 cm up.
 - **Never undressed.** A child whose clothes are not in the checkout, or whose body or clothes have no child's shape in
   them, is not made (`KratorSimCrowd.child_dressed`): it has no entry in `npcs`, `children_left_out` counts it, and one
   warning says so. So a host finds an entry by its `id`, never by the spec's place in the list. The isles then have grown

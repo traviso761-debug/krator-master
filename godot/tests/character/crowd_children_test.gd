@@ -42,6 +42,7 @@ func _process(_dt: float) -> bool:
 			for age: float in [4.0, 9.0]:
 				_as_the_full_figure(body, age)
 			_from_afar(body)
+			_past_the_end(body)
 		_crowd()
 	print("crowd_children_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
@@ -182,6 +183,36 @@ func _from_afar(body: String) -> void:
 				var q := fig.skeleton.global_transform.affine_inverse() * p
 				out = maxf(out, (q - q.clamp(mi.custom_aabb.position, mi.custom_aabb.end)).length() if mi.custom_aabb.has_volume() else INF)
 	ok(out == 0.0, "%s: it is culled by a box that holds all of it, standing, running, in a jump and sat on the ground (%.2f m outside)" % [body, out])
+	fig.queue_free()
+
+
+## a clip that plays once runs out and the figure goes back to its stand: in the step it ends in, too, its hips are a child's.
+## (They were a grown one's for that one step, and a child of three hung half a metre up. Near by it is a step of _process, further off
+## one of step_crowd_lod's, a third of a second of it behind the camera)
+func _past_the_end(body: String) -> void:
+	var fig := _child(body, 3.0)
+	var told := []
+	var most := 0.0
+	for clip: String in ["shrug", "nod", "wave"]:
+		for near: bool in [true, false]:
+			fig.play("idle")
+			fig._process(0.5)
+			fig.play(clip)
+			var ended := false
+			for k in 200:
+				if near:
+					fig._process(0.05)
+				else:
+					fig.step_crowd_lod(0.05, false)
+				ended = ended or fig._clip == "idle"
+				var foot := INF
+				for b: String in ["LeftFoot", "RightFoot"]:
+					foot = minf(foot, (fig.skeleton.global_transform * fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone(b))).origin.y)
+				most = maxf(most, foot)
+				if ended and fig.player.current_animation_position > 0.4:
+					break
+			told.append(ended)
+	ok(told == [true, true, true, true, true, true] and most < 0.12, "%s, 3 years: a shrug, a nod or a wave over, it stands on the ground (its lower ankle %.2f m up at the most)" % [body, most])
 	fig.queue_free()
 
 

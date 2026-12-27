@@ -230,7 +230,7 @@ func _odd(goals: PackedVector2Array) -> void:
 	# another child is there all at once, too near to pull up for: it stops dead
 	P = KPlay.new()
 	k = _off(P, w, dt)
-	var b: Dictionary = shut.merged({"home": KPlay.along(k["run"], float(k["run"]["s"]) + 0.9)}, true)
+	var b: Dictionary = shut.merged({"home": KPlay.along(k["run"], float(k["run"]["s"]) + 0.7)}, true)
 	least = INF
 	for i in range(90):
 		P.call("step", dt, {"a": w, "b": b}, [])
