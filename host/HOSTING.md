@@ -22,11 +22,11 @@ The World Menagerie has its own Voth. It is **not** served: `/voth` is always Kr
 ## How it fits together
 
 ```
+WorldMenagerie/                    (optional: its own private repository, JAT117/WorldMenagerie)
 krator-master/                     (this repository)
 ├── settlements/ kits/ biomes/     Krator's worlds, each built to a page in its dist/ folder
 ├── gallery/build_gallery.py       collects those pages into one gallery
 └── host/
-    ├── WorldMenagerie/            the World Menagerie itself, embedded with its history (git subtree)
     ├── krator.toml                the settings you edit: port, Krator's routes, what to drop from the Menagerie
     ├── lod.toml                   each Krator world's level of detail (see "Level of detail")
     ├── sync.py      ──────────►   menagerie/   the Menagerie pages to serve, minus its Voth   (generated)
@@ -229,10 +229,8 @@ host\sitectl.bat update          (Linux service: cd host && ./sitectl update)
 
 Then restart `serve` if `krator.toml` changed.
 
-**Maintainers: World Menagerie work.** `host/WorldMenagerie/` is the only copy of the Menagerie (added with
-`git subtree`, so its history is here). The separate checkout it came from (`../WorldMenagerie`) was retired on
-2026-11-02, everything in it being on `main` already. Work on the Menagerie here, on a Krator branch like any other
-change, then, from `host/`:
+**Maintainers: World Menagerie work.** The Menagerie is its own repository, `JAT117/WorldMenagerie` (private), separated from Krator on 2026-12-23 and checked out beside this one at `../WorldMenagerie`. Without that checkout the site serves
+Krator alone. Commit and push Menagerie work in its own repository, then, from `host/`:
 
 ```
 ./sitectl sync && ./sitectl reload
@@ -251,12 +249,12 @@ Everything is set in `host/krator.toml`. After an edit, run `sync`, then restart
 - **Add a Krator page.** Add it to `ENTRIES` in `gallery/build_gallery.py` and run `build`. It appears in the
   gallery and at `/worlds/<slug>.html`.
 - **One server.** Port 8001 is the only site server. The Menagerie's own service (`menagerie`, port 8000) is
-  retired, and `host/WorldMenagerie/sitectl` no longer installs or starts one.
+  retired, and the Menagerie's `sitectl` no longer installs or starts one.
 
 ### Not served, on purpose
 
 - The World Menagerie's **Voth** (`voth.html`, `src/voth`, `css/voth.css`). Its source is in
-  `host/WorldMenagerie/`, but it is never copied or served.
+  the Menagerie's repository, but it is never copied or served.
 - The Menagerie's **raw OpenStreetMap cache** (`data/osm/raw`, 561 MB). The pages do not need it, and it is not in
   the repository.
 - Seven **development pages** that are not in the gallery: the Ancients kit's `skyi`, `skyj`, `skyk` and `dalab`
@@ -310,14 +308,14 @@ internet. It serves only the files its route table lists and nothing else, but i
 | Other devices cannot connect | They must be on the same network. Use the address `/share` (or `sitectl share`) shows, not `localhost` or `127.0.0.1`. On Windows, see step 4 above. |
 | A world's page is blank | Open the browser's developer console (F12). A "MIME type" error means an old `server.py`: run `git pull`. |
 | `build --all` fails on a biome | That build needs `node`. Use `build` without `--all`; the biomes' built pages are already in the repository. |
-| `sync --check` says `DIFFERS from upstream` | `host/server.py` no longer matches `host/WorldMenagerie/server.py`. Make the fix in the Menagerie copy, then copy it over `host/server.py`. |
+| `sync --check` says `DIFFERS from upstream` | `host/server.py` no longer matches the Menagerie checkout's `server.py`. Make the fix in the Menagerie copy, then copy it over `host/server.py`. |
 
 ## For maintainers
 
 - **Branch:** `main` on `traviso761-debug/krator-master` (merged from `host-server`, pull request #3).
 - **The rule:** nothing a world is built from (`settlements/`, `kits/`, `biomes/`, `core/`) may name `host/` or the
   Menagerie. Run `python3 tools/check_insulation.py` before you commit.
-- **`host/server.py`** is a copy of `host/WorldMenagerie/server.py`, kept byte for byte identical. Fix it in the
+- **`host/server.py`** is a copy of the Menagerie's `server.py` (`../WorldMenagerie/server.py`), kept byte for byte identical. Fix it in the
   Menagerie copy, then copy it over.
 - **`host/menagerie.lock`** records the git tree hash of the Menagerie copy that was last synced. `sync --check`
   compares the two. Commit the lock after a sync.

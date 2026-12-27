@@ -1,8 +1,8 @@
 # host/
 
 The LAN site server for Krator. It serves the Krator Worlds gallery and, next to it, the World Menagerie's
-pages (its Iziz fork, the OpenStreetMap cities, the fan works, the Tongue), pulled from the copy of the
-Menagerie embedded at `host/WorldMenagerie/`. Nothing needs the internet: three.js is served locally.
+pages (its Iziz fork, the OpenStreetMap cities, the fan works, the Tongue), pulled from the Menagerie's own
+checkout beside this repository (`../WorldMenagerie`; without it the site serves Krator alone). Nothing needs the internet: three.js is served locally.
 
 **To set it up and run it (Windows, Linux or macOS), read [HOSTING.md](HOSTING.md).** This file is the maintainers'
 reference.
@@ -47,7 +47,6 @@ model, say) is vendored into a build like any other shared fragment, converted t
 | `address.json` | no | generated at every check and start by `sitectl.py address`: this computer's addresses on its network |
 | `app/` | yes | `KratorGallery.exe`'s source: one window that downloads the latest `main` from GitHub, runs `sitectl.py setup` on its own copy and serves it, with no Python or git needed (`app/README.md`). The exe itself (`app/dist/`) is not committed |
 | `lod.toml` | yes | each Krator world's level of detail, what each level does, and the bar's extra links; `gallery/krator-bar.js` draws the bar (Scenes, LOD, Home) and applies the level |
-| `WorldMenagerie/` | yes | the World Menagerie itself, with its history: a git subtree (see below). Its Voth is in the source but never served |
 | `menagerie.lock` | yes | the Menagerie tree last synced (its git tree hash), and whether it had uncommitted changes |
 | `site.toml` | no | generated: `krator.toml` followed by the Menagerie's routes and mounts |
 | `menagerie/` | no | generated: about 80 MB (the Menagerie's 561 MB raw OSM cache is never copied) |
@@ -79,11 +78,18 @@ Menagerie page, add its route to `drop_routes` and its files to `drop_paths` in 
 The service listens on port 8001, the one site server (the Menagerie's own service on 8000 is retired, and its
 `sitectl` no longer starts one). Serve it on the LAN only; never port-forward it.
 
-## The embedded Menagerie
+## The Menagerie's checkout
 
-`host/WorldMenagerie/` is the World Menagerie with its full history, added with `git subtree`, so a clone of
-Krator serves everything with no second checkout. `sync.py` copies from it what the Menagerie's `site.toml` serves,
-less the drops above. Its Voth stays in the source tree but is never copied or served.
+The World Menagerie is its own repository, `JAT117/WorldMenagerie` (private), separated from Krator on 2026-12-23 and checked out beside this one at `../WorldMenagerie` (`[sync] menagerie` in `krator.toml`). It was embedded at
+`host/WorldMenagerie/` as a git subtree from 2026-11-02 until then; its history up to the split is in its repository.
+`sync.py` copies from the checkout what the Menagerie's `site.toml` serves, less the drops above. Its Voth stays in
+its source tree but is never copied or served.
 
-This is the only copy of the Menagerie: its separate checkout (`../WorldMenagerie`) was retired on 2026-11-02, with
-everything in it already on `main`. Work on it here, then `./sitectl sync && ./sitectl reload` from `host/`.
+```
+cd ..  &&  git clone https://github.com/JAT117/WorldMenagerie.git      # beside krator-master
+cd krator-master/host  &&  ./sitectl sync && ./sitectl reload
+```
+
+Menagerie work is committed and pushed in its own repository, then `./sitectl sync && ./sitectl reload` from
+`host/`. Without the checkout (a fresh clone, the desktop app, `KratorGallery.exe`: the repository is private)
+`sync.py` serves Krator alone, and the gallery leaves out its link to the Menagerie.

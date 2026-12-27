@@ -4,7 +4,8 @@ extends SceneTree
 ## A figure in a robe hung on cloth chains (the first of ROBES that is in this checkout), stepped as a crowd figure
 ## (cloth_hero_dist 0.5 m: never in full). Standing, the chains hang straight down; run at 4.6 m/s the chains at the back swing
 ## out behind and those at the front do not swing in; stopped, they come back; far off (no near pose), they come to hang
-## straight down; with chain_sway off too.
+## straight down; with chain_sway off too. The full step's lap (_lap_of): one who sat close by and walks on as a crowd figure
+## leaves it behind.
 var crowd: Node3D = null
 var cam: Camera3D = null
 var f := 0
@@ -99,6 +100,15 @@ func _swing(fig: KCharFigure) -> Dictionary:
 	return {"back": back, "front": front, "n": n}
 
 
+## whether the push shader takes the figure's legs for a sitter's (kcB.w -1: kchar_push.gdshaderinc)
+func _lapped(fig: Node) -> bool:
+	for m: ShaderMaterial in fig.get("_push_mats"):
+		for b: Vector4 in Array(m.get_shader_parameter("kcB")):
+			if b.w < -0.5:
+				return true
+	return false
+
+
 func _process(_dt: float) -> bool:
 	f += 1
 	if f < 3:
@@ -164,6 +174,12 @@ func _process(_dt: float) -> bool:
 	fig.set("chain_sway", false)
 	pos = _run_for(2, 4.6, pos, "run")
 	ok("with chain_sway off, they hang straight down while running (%.3f m)" % s4["back"], s4["back"] < 0.01)
+	fig.call("play", "sit")
+	for k in 90:
+		fig.call("_process", 1.0 / 60.0)
+	var sat := _lapped(fig)
+	pos = _run_for(60, 1.4, pos, "walk")
+	ok("one who sat close by has a lap, and leaves it behind walking on in the crowd", sat and not _lapped(fig), "a lap sitting: %s, walking on: %s" % [sat, _lapped(fig)])
 	print("chain_sway_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 	return true

@@ -187,9 +187,9 @@ seated 32 and 52. Most of the near pose's went on `_leg_caps` finding its joints
 
 `crowd_hang_test.gd` (headless, 56/56; 13 of them before): both bodies, grown and nine years old, in coats, a shirt over a
 kilt and a shirt over a skirt: hung from the hips as cut, over what is under them, the thighs covered, the trousers on the
-legs at each step of a walk, hanging again after a seat, no hem springing. `chain_sway_test.gd` (headless, 7/7, in whichever
+legs at each step of a walk, hanging again after a seat, no hem springing. `chain_sway_test.gd` (headless, 8/8, in whichever
 robe is in the checkout): at rest standing; the back swings out in a run and the front does not swing in; at rest when
-stopped, when far off and with it off.
+stopped, when far off and with it off; one who sat close by leaves the lap behind walking on.
 
 **Left as it is:**
 

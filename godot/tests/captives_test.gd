@@ -1,8 +1,9 @@
 extends SceneTree
 ## The fallen dead or out cold, carried and held (krator/party/kcaptives.gd in party_yard.tscn): the dead-or-out rule,
 ## one carrier over the shoulder or two between them, a body taken to the prisoner pole and tied, coming to, questioned,
-## a ransom sent for and paid, a place offered and taken, let go, one left lying who wakes and runs, and an ally who
-## carries a foe off when the fight is won. Headless:
+## a ransom sent for and paid, a place offered and taken, let go, one left lying who wakes and runs, an ally who
+## carries a foe off when the fight is won, how the head hangs of one out cold at each restraint, and how his long coat lies
+## over his lap on the bench of a cell. Headless:
 ##   <godot> --headless --path godot --script res://tests/captives_test.gd
 var yard: Node3D = null
 var party: Node3D = null
@@ -61,6 +62,86 @@ func held(rid: String) -> Array:
 
 func rec(m: Node3D) -> Dictionary:
 	return (cap.get("captives") as Dictionary).get(m, {})
+
+
+## how the head hangs of one held: the way from the neck to the head, and the way the face looks, each along the chest's
+## front (Spine2's front at rest, as the pose has turned it) and down
+func hang(m: Node3D) -> Dictionary:
+	var fig := m.get("fig") as KCharFigure
+	if fig == null or fig.skeleton == null:
+		return {"head_fwd": 0.0, "head_down": 0.0, "face_fwd": 0.0, "face_down": 0.0}
+	var sk := fig.skeleton
+	var to_world := sk.global_transform.basis.orthonormalized()
+	var c := sk.find_bone("Spine2")
+	var turned := sk.get_bone_global_pose(c).basis.get_rotation_quaternion() * sk.get_bone_global_rest(c).basis.get_rotation_quaternion().inverse()
+	var chest := to_world * (turned * Vector3.BACK)
+	var head := (to_world * (sk.get_bone_global_pose(sk.find_bone("Head")).origin - sk.get_bone_global_pose(sk.find_bone("Neck")).origin)).normalized()
+	var face := to_world * fig.face_forward()
+	return {"head_fwd": head.dot(chest), "head_down": -head.y, "face_fwd": face.dot(chest), "face_down": -face.y}
+
+
+## how the long coat of one held sitting lies, by its cloth's points: the lowest its front comes along the thighs, over the
+## line from the hips to the knees (cm); how far past the knees the front reaches, where it reaches least (cm); and the most
+## any two neighbours round the coat are drawn apart, against how far apart they are in the coat as fitted. {}: no coat on
+func coat(m: Node3D) -> Dictionary:
+	var fig := m.get("fig") as KCharFigure
+	if fig == null or fig.skeleton == null:
+		return {}
+	var at := func(bone: String) -> Vector3: return fig.skeleton.get_bone_global_pose(fig.skeleton.find_bone(bone)).origin
+	var hips: Vector3 = ((at.call("LeftUpLeg") as Vector3) + (at.call("RightUpLeg") as Vector3)) * 0.5
+	var knees: Vector3 = ((at.call("LeftLeg") as Vector3) + (at.call("RightLeg") as Vector3)) * 0.5
+	var th := hips.distance_to(knees)
+	var along := (knees - hips).normalized()
+	var up := along.cross(Vector3.UP.cross(along)).normalized()
+	var cm := 100.0 * fig.size
+	var out := {}
+	for key: String in fig._cloth:
+		var c: Dictionary = fig._cloth[key]
+		if not bool(c["on"]) or str((c["item"] as Dictionary)["id"]) != str((fig.record["armour"] as Dictionary).get("torso")):
+			continue
+		out = {"over": INF, "past": INF, "apart": 0.0}
+		for ch: Dictionary in c["chains"]:
+			var top: Vector3 = ch["p"][0]
+			if absf(rad_to_deg(atan2(top.x, top.z))) > 50.0:
+				continue
+			var past := -INF
+			for k in range(1, (ch["x"] as Array).size()):
+				var x: Vector3 = ch["x"][k]
+				var s := (x - hips).dot(along) / th
+				if s > 0.1 and s < 0.9:
+					out["over"] = minf(float(out["over"]), (x - hips).dot(up) * cm)
+				past = maxf(past, (x - knees).dot(along) * cm)
+			out["past"] = minf(float(out["past"]), past)
+		for pt: Dictionary in c["parts"]:
+			var g: Array = pt["chains"]
+			for i in range(g.size() if bool(pt["closed"]) else g.size() - 1):
+				var a: Dictionary = c["chains"][int(g[i])]
+				var b: Dictionary = c["chains"][int(g[(i + 1) % g.size()])]
+				for k in range(1, mini((a["x"] as Array).size(), (b["x"] as Array).size())):
+					out["apart"] = maxf(float(out["apart"]), (a["x"][k] as Vector3).distance_to(b["x"][k]) / maxf((a["p"][k] as Vector3).distance_to(b["p"][k]), 1e-4))
+	return out
+
+
+## a long coat on him that is in this checkout, where his own is not
+func long_coat(m: Node3D, sex: String) -> void:
+	var fig := m.get("fig") as KCharFigure
+	var own: Variant = KChar.item(fig.record, fig.kit, "torso")
+	if own != null and FileAccess.file_exists("%s/%s" % [fig.dir, own["glb"]]):
+		return
+	var rec_c: Dictionary = fig.record.duplicate(true)
+	rec_c["armour"]["torso"] = "brn_%s_noble_deel" % sex[0]
+	var it: Variant = KChar.item(rec_c, fig.kit, "torso")
+	if it != null and FileAccess.file_exists("%s/%s" % [fig.dir, it["glb"]]):
+		fig.apply(rec_c)
+
+
+func coat_ok(m: Node3D, name: String) -> void:
+	var l := coat(m)
+	if l.is_empty():
+		print("SKIP  %s: no long coat on him (its piece is not in this checkout)" % name)
+		return
+	ok("%s, his coat lies over both thighs and down over the knees, in one piece (its front %.1f cm over the thighs' line at the least, %.1f cm past the knees; neighbours drawn %.2f times apart at the most)" % [name, float(l["over"]), float(l["past"]), float(l["apart"])],
+		float(l["over"]) > 0.0 and float(l["past"]) > 2.0 and float(l["apart"]) < 1.8)
 
 
 func _process(_dt: float) -> bool:
@@ -205,6 +286,33 @@ func _process(_dt: float) -> bool:
 	var won := run(4.0, func() -> bool: return not (cap.get("carries") as Dictionary).is_empty())
 	var brought := run(60.0, func() -> bool: return not rec(foe).is_empty())
 	ok("the fight won, the ally carries the out-cold foe to a free place and he is held (%.1f + %.1f s)" % [won, brought], not rec(foe).is_empty())
+
+	# out cold at each restraint, both bodies: the head let down on the chest. Not thrown back behind the shoulders, nor
+	# bowed so far that the face goes into the chest
+	cap.call("release", foe)
+	cap.set("allies_take_captives", false)
+	for sex: String in ["male", "female"]:
+		for kind: String in ["pole", "cage", "cell"]:
+			var m := spawn("fellgangs", "hostile", Vector3(-9.0, 0.0, -5.0), {"sex": sex})
+			long_coat(m, sex)
+			yard.call("knock_out", m, false)
+			run(0.3)
+			var bound := bool(cap.call("bind", m, str(ids[kind]))) and not bool(rec(m)["awake"])
+			var h := hang(m)
+			ok("out cold at the %s (%s), the head is in front of the neck, near level with it (%.2f along the chest's front, %.2f down)" % [kind, sex, float(h["head_fwd"]), float(h["head_down"])],
+				bound and float(h["head_fwd"]) > 0.7 and absf(float(h["head_down"])) < 0.5)
+			ok("... and the face looks down, not back into the chest (%.2f along the chest's front, %.2f down)" % [float(h["face_fwd"]), float(h["face_down"])],
+				bound and float(h["face_fwd"]) > 0.3 and float(h["face_down"]) > 0.5)
+			# on the bench, out cold and come to: his long coat over his lap, not his thighs through it. (On the cage's planks
+			# it lies round his legs: captive_seat_test.gd)
+			if kind == "cell":
+				run(0.3)
+				coat_ok(m, "out cold in the %s (%s)" % [kind, sex])
+				rec(m)["awake"] = true
+				cap.call("_hold_pose", rec(m))
+				run(1.5)
+				coat_ok(m, "awake in the %s (%s)" % [kind, sex])
+			cap.call("release", m)
 
 	print("captives_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
