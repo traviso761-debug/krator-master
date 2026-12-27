@@ -3144,14 +3144,15 @@ func _reach_arm(up: int, fore: int, hand: int, w: Vector3, q: Quaternion, pole_d
 
 # twin of elbowDown: an arm _two_hands solved has its elbow swung about the shoulder-to-wrist line (the hand stays,
 # turned to q) until the upper arm, from ELB_FROM of its length to the elbow, is out of the jaw and the skull (faces
-# jaw, head); away from the deepest, the way it first went while the need lasts. Returns the depth left (swing 0: only
-# measures it; between 0 and 1 so much of each turn, a clip with clear_jaw beginning or ending); _elb_d is from the
-# deepest obstacle out to the arm
+# jaw, head). Returns the depth left (swing 0: only measures it; between 0 and 1 so much of the turn, a clip with clear_jaw
+# beginning or ending). It goes toward where the arm is farthest out, the nearer way round, and no further than it takes. (The
+# page turns it away from the deepest place, three times by as much as ELB_MAX, and on the way it went first: an arm nearly
+# stretched it took from 5 cm in to 10)
 const ELB_FROM := 0.4
-const ELB_MAX := 0.6
+const ELB_LOOKS := 12                    # places round that line looked at for the one farthest out
+const ELB_BACK := deg_to_rad(150.0)      # with that farther round than this, the elbow goes the way it went in the last step
 const FWD := 0.4
 var _elb_s := {}
-var _elb_d := Vector3.ZERO
 
 
 func _elbow_down(up: int, fore: int, hand: int, q: Quaternion, swing: float) -> float:
@@ -3161,44 +3162,59 @@ func _elbow_down(up: int, fore: int, hand: int, q: Quaternion, swing: float) -> 
 	var cu := _cap_of(nm)
 	if cu.is_empty():
 		return 0.0
-	for k in 4:
-		var S := _gp(up).origin
-		var E := _gp(fore).origin
-		var Wr := _gp(hand).origin
-		var need := 0.0
-		for n in ["jaw", "head"]:
-			var fp := _face_point(n)
-			if fp.size() < 2 or float(fp[1]) <= 0.0:
-				continue
-			var C: Vector3 = fp[0]
-			var P0 := S.lerp(E, ELB_FROM)
-			var seg := E - P0
-			var t := clampf((C - P0).dot(seg) / maxf(1e-9, seg.length_squared()), 0.0, 1.0)
-			var Pt := P0 + seg * t
-			var d := float(fp[1]) + float(cu["r"]) + BF - C.distance_to(Pt)
-			if d > need:
-				need = d
-				_elb_d = Pt - C
-		if swing <= 0.0:
-			return maxf(0.0, need)
-		if need <= 0.0:
-			if k == 0:
-				_elb_s.erase(nm)
-			return 0.0
-		if k == 3:
-			return need
-		var K := (Wr - S).normalized()
-		var T := (E - S) - K * K.dot(E - S)
-		var off := T.length()
-		if off < 0.02:
-			return need
-		T = K.cross(T).normalized()
-		if not _elb_s.has(nm):
-			_elb_s[nm] = 1.0 if T.dot(_elb_d) >= 0.0 else -1.0
-		_turn(up, Quaternion(K, minf(ELB_MAX, need / off) * float(_elb_s[nm]) * swing))
-		var par := skeleton.get_bone_parent(hand)
-		skeleton.set_bone_pose_rotation(hand, (_gp(par).basis.get_rotation_quaternion().inverse() * q).normalized())
-	return 0.0
+	var balls := []                      # the jaw and the skull, as wide as they are with the arm's thickness
+	for n: String in ["jaw", "head"]:
+		var fp := _face_point(n)
+		if fp.size() >= 2 and float(fp[1]) > 0.0:
+			balls.append([fp[0], float(fp[1]) + float(cu["r"]) + BF])
+	var S := _gp(up).origin
+	var E := _gp(fore).origin
+	var need := _in_face(balls, S, E)
+	if need <= 0.0:
+		if swing > 0.0:
+			_elb_s.erase(nm)
+		return 0.0
+	if swing <= 0.0:
+		return need
+	var K := (_gp(hand).origin - S).normalized()
+	var M := S + K * K.dot(E - S)
+	var T := E - M
+	if T.length() < 0.005:               # (stretched: there is no way round to go)
+		return need
+	var deep := func(a: float) -> float: return _in_face(balls, S, M + T.rotated(K, a))
+	var gap := TAU / ELB_LOOKS
+	var looks := range(ELB_LOOKS).map(func(k: int) -> float: return deep.call(k * gap))
+	var k := looks.find(looks.min())
+	var a: float = looks[k - 1]
+	var b: float = looks[(k + 1) % ELB_LOOKS]
+	var best := wrapf((k + 0.5 * (a - b) / maxf(1e-9, a + b - 2.0 * looks[k])) * gap, -PI, PI)
+	if absf(best) > ELB_BACK and _elb_s.has(nm) and signf(best) != _elb_s[nm]:
+		best += TAU * _elb_s[nm]
+	_elb_s[nm] = signf(best)
+	if deep.call(best) < 0.0:
+		var near := 0.0
+		for go in 8:
+			var half := (near + best) * 0.5
+			if deep.call(half) > 0.0:
+				near = half
+			else:
+				best = half
+	_turn(up, Quaternion(K, best * swing))
+	var par := skeleton.get_bone_parent(hand)
+	skeleton.set_bone_pose_rotation(hand, (_gp(par).basis.get_rotation_quaternion().inverse() * q).normalized())
+	return maxf(0.0, _in_face(balls, S, _gp(fore).origin))
+
+
+# how deep an upper arm from S to E is in the deepest of those (below 0: how far out of the nearest)
+func _in_face(balls: Array, S: Vector3, E: Vector3) -> float:
+	var most := -INF
+	var P := S.lerp(E, ELB_FROM)
+	var seg := E - P
+	for b: Array in balls:
+		var c: Vector3 = b[0]
+		var t := clampf((c - P).dot(seg) / maxf(1e-9, seg.length_squared()), 0.0, 1.0)
+		most = maxf(most, float(b[1]) - c.distance_to(P + seg * t))
+	return most
 
 
 # the playing clip's data/clips.json entry

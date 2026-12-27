@@ -101,10 +101,9 @@ const TUBE := "ancient_launcher_hand"  # laid on the shoulder,
 const TUBE_IN := ["idle", "walk", "run", "sprint", "ual_jog"]  # in these
 const LOOP := 100                # steps looked at of a clip that goes on and on
 const SLOW := 60                 # and for the pistol, whose left hand is longer on its way than the fade
-# metres the support arm is still in the jaw at most in a chop, stepped in full and in the light step: what it was while clear_jaw came and
-# went at once. (In the light step 0.0045 for her and 0.092 for him until the left wrist was laid straight, 83aec940: the arm comes to the
-# haft from another side since, and is that deep for a few steps)
-const JAW := {"mpfb_male": [0.002, 0.105], "mpfb_female": [0.0065, 0.044]}
+# metres the support arm is still in the jaw at most in a chop, stepped in full and in the light step (that one stands as the clip has it, with
+# the arm at full stretch. The elbow swung clear of it went the wrong way round, and was in by as much as 0.104 and 0.043 there)
+const JAW := {"mpfb_male": [0.001, 0.021], "mpfb_female": [0.001, 0.0075]}
 const OFF_BY := 0.8              # seconds into pistol_draw by which the left hand is off the pistol
 const EASE := 0.25               # and that it takes on and off it round the span
 
