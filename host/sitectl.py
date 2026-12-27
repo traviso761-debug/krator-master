@@ -6,7 +6,7 @@ Usage:  python host/sitectl.py <command>        (on Windows:  host\\sitectl.bat 
   setup              first run on a fresh clone: sync, build, check, and print the site's URLs
   run                setup if it has never been done, then serve, and open the gallery in the browser (what the
                      Start Krator launchers do)
-  sync [--check]     pull the World Menagerie's pages into menagerie/ and write site.toml (--check: drift only)
+  sync [--check]     write site.toml from krator.toml (--check: only say whether it is current)
   build [--all | --no-build]
                      build the gallery into site/ with local three.js. By default only worlds whose built page is
                      missing are built (the port's, on a fresh clone); --all rebuilds every world (the biomes need

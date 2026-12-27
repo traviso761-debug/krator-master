@@ -1,4 +1,4 @@
-# Level of detail (LOD) for each Krator world on the LAN site. The Menagerie's pages are not affected.
+# Level of detail (LOD) for each Krator world on the LAN site.
 #
 # Edit this file, then rebuild the gallery:   ./sitectl build --no-build   (Windows: host\sitectl.bat build)
 # No restart is needed: the next page load uses it.
@@ -12,7 +12,6 @@ default = "high"
 
 # Links listed under "Elsewhere on this site" at the end of the Scenes panel.
 extra = [
-  { name = "World Menagerie", href = "/menagerie", blurb = "The Menagerie's own worlds" },
   { name = "Krator Worlds gallery", href = "/", blurb = "Every Krator world, with pictures" },
 ]
 

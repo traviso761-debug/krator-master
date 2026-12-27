@@ -27,6 +27,11 @@ const SLAB := 0.80
 const LANE_W := 3.20
 const BRIDGE_ARCH := 0.55               # m the middle of a brook bridge's deck is higher than its ends
 const BRIDGE_RAMP := 12.0               # m of planks from either end down to the bank, falling 1 in 6: the ends stand up to 2.6 m over the ground
+const BENCH := Vector2(1.61, 0.55)          # (the catalog pieces' floors: breadth and depth)
+const STORE := Vector2(0.81, 0.55)
+const SHELTER := Vector2(2.12, 2.12)
+const HEADROOM := 2.3          # over a small platform's stair where it goes in under the slab
+const STEEPEST := 51.0         # of a stair, in degrees: at 52 the player's walker slides
 
 const SPECIES := [
 	{"id": 0, "name": "Ironbark",    "h_min": 410.0, "h_max": 470.0, "rb_min": 25.0, "rb_max": 29.0, "crown0": 0.50, "cr_min": 170.0, "cr_max": 215.0, "bark_mat": "bark_ironbark", "leaf_mat": "foliage_ironbark"},
@@ -276,6 +281,8 @@ func build_all() -> void:
 	_build_spirals_and_lifts()
 	_build_roosts()
 	_build_ground_precincts_and_camps()
+	for p: Dictionary in sat_plats:
+		_set_out_deck_pieces(p)
 	_build_nav_graph()
 
 
@@ -898,12 +905,303 @@ static func stair_of(p: Dictionary, bay_ang: float, k: int) -> Dictionary:
 	var r_bot: float = r_top - run
 	var rm: float = maxf(3.0, (r_top + r_bot) * 0.5)
 	var da: float = (lane_w_of(p) * 0.5 + 0.15) / rm
+	# In the world: from "top" the way "in" for "len" metres. (The angles above are the platform's own: a satellite is turned by "ry" and stretched)
+	var top: Vector2 = plat_xz(p, r_top, bay_ang)
+	var way: Vector2 = plat_xz(p, r_bot, bay_ang) - top
 	return {
 		"rTop": r_top, "rBot": r_bot,
 		"yTop": float(l0["y"]), "yBot": float(l1["y"]),
 		"angA": bay_ang - da, "angB": bay_ang + da,
 		"run": run, "rise": rise,
+		"top": top, "in": way.normalized(), "len": maxf(way.length(), rise / tan(deg_to_rad(STEEPEST))),
 	}
+
+
+## The opening in level `k` of a small platform over its stair down, `more` metres larger all round: its corners, two at the stair's head and two at its inner
+## end. As broad as the stair with its handrails. As long as one needs to come in under the slab with HEADROOM over him, and past the middle of the stair:
+## the deck goes on over the rest of it, and with it what stands there. (No corners where no stair goes down)
+static func small_opening(p: Dictionary, k: int, more: float = 0.0) -> PackedVector2Array:
+	if bool(p.get("main", false)) or (p["bays"] as Array).is_empty() or k >= (p["levels"] as Array).size() - 1:
+		return PackedVector2Array()
+	var st: Dictionary = stair_of(p, float((p["bays"][0] as Dictionary)["ang"]), k)
+	var way: Vector2 = st["in"]
+	var length: float = float(st["len"]) * minf(1.0, maxf((SLAB + HEADROOM) / float(st["rise"]), 0.53))
+	var side: Vector2 = way.orthogonal() * (lane_w_of(p) * 0.5 + 0.15 + more)
+	var head: Vector2 = (st["top"] as Vector2) - way * more
+	var end: Vector2 = (st["top"] as Vector2) + way * (length + more)
+	return PackedVector2Array([head + side, end + side, end - side, head - side])
+
+
+## How far to either side of the stair level `k` of a small platform keeps free of rooms, as an angle: `half`, or more, so that whoever has come down gets out
+## between the foot of the stair and the walls of the rooms beside it
+static func _bay_half(p: Dictionary, k: int, half: float) -> float:
+	var ang: float = float((p["bays"][0] as Dictionary)["ang"])
+	var st: Dictionary = stair_of(p, ang, k - 1)
+	var middle := Vector2(float(p["x"]), float(p["z"]))
+	var foot: Vector2 = (st["top"] as Vector2) + (st["in"] as Vector2) * (float(st["len"]) + 0.4) - middle
+	for side: float in [-1.0, 1.0]:
+		while half < 1.2 and absf((plat_xz(p, 10.0, ang + side * half) - middle).normalized().cross(foot)) < lane_w_of(p) * 0.5 + 0.9:
+			half += 0.01
+	return half
+
+
+## The floor a small platform's hut takes, out to `more` metres from its walls: its corners
+static func hut_floor(p: Dictionary, sub: Dictionary, more: float = 0.0) -> PackedVector2Array:
+	var at: Vector2 = plat_xz(p, float(sub["r"]), float(sub["ang"]))
+	var ahead: Vector2 = Vector2.from_angle(float(sub["ang"])) * (float(sub["size"]) * 0.45 + 0.11 + more)
+	var side: Vector2 = ahead.orthogonal()
+	return PackedVector2Array([at + ahead + side, at - ahead + side, at - ahead - side, at + ahead - side])
+
+
+static func overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool:
+	return not (a.is_empty() or b.is_empty() or Geometry2D.intersect_polygons(a, b).is_empty())
+
+
+## The four corners of a piece's floor, `half` its breadth and its depth, turned by `yaw`
+static func piece_floor(at: Vector2, yaw: float, half: Vector2) -> PackedVector2Array:
+	var x := Vector2(cos(yaw), -sin(yaw)) * half.x
+	var z := Vector2(sin(yaw), cos(yaw)) * half.y
+	return PackedVector2Array([at + x + z, at - x + z, at - x - z, at + x - z])
+
+
+## The ropes a small platform hangs by from its bough, as [foot on the deck's rim, upper end]
+static func hawsers(p: Dictionary) -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	var ups: Array = p.get("sup_pts", [])
+	for i: int in range(ups.size()):
+		var up: Vector3 = ups[i]
+		for side: float in [-0.75, 0.75]:
+			var rim_a: float = float(i) * PI + side
+			for bv: Variant in p["bays"]:          # (its foot not at the head of the stair: 1.9 m to the side that its upper end is on)
+				var ba: float = float((bv as Dictionary)["ang"])
+				if ang_dist(rim_a, ba) * float(p["R"]) < 1.9:
+					var st: Dictionary = stair_of(p, ba, 0)
+					var up_side: float = (Vector2(up.x, up.z) - (st["top"] as Vector2)).dot((st["in"] as Vector2).orthogonal())
+					rim_a = ba + (1.9 if up_side > 0.0 else -1.9) / float(p["R"])
+			var rim: Vector2 = plat_xz(p, float(p["R"]) - 0.5, rim_a)
+			out.append(PackedVector3Array([Vector3(rim.x, float(p["y"]), rim.y), up]))
+	return out
+
+
+## Whether the platform's own bough, or a rope it hangs by, goes through a hut or its roof (eaves 3.17 m up, the top 5.1 m)
+func _bough_in_hut(p: Dictionary, sub: Dictionary) -> bool:
+	var at: Vector2 = plat_xz(p, float(sub["r"]), float(sub["ang"]))
+	var lines: Array = hawsers(p).map(func(rope: PackedVector3Array) -> Array: return [Vector4(rope[0].x, rope[0].y, rope[0].z, 0.1), Vector4(rope[1].x, rope[1].y, rope[1].z, 0.1)])
+	if p.has("sup_branch_id"):
+		lines.append(branches[int(p["sup_branch_id"])]["pts"])
+	for line: Array in lines:
+		for i: int in range(line.size() - 1):
+			for k: int in range(101):
+				var q: Vector4 = (line[i] as Vector4).lerp(line[i + 1], k / 100.0)
+				var up: float = q.y - float(p["y"])
+				if up < -q.w or up > 5.1 + q.w:
+					continue
+				var off: Vector2 = (Vector2(q.x, q.z) - at).rotated(-float(sub["ang"])).abs()
+				var eave: float = float(sub["size"]) * 0.5 + 0.72
+				var half: float = float(sub["size"]) * 0.45 + 0.11 if up < 3.17 - q.w else eave * clampf(1.0 - (up - q.w - 3.17) / 1.93, 0.0, 1.0)
+				if maxf(off.x, off.y) < half + q.w:
+					return true
+	return false
+
+
+## The planters of a small platform that farms: {"at", "ang", "len", "tall"}, 1.45 m broad, their length square to `ang`.
+## They stand in rows along the deck's own outline, however it is stretched, turned or squared, evenly along each row (or each side of a square one).
+static func farm_beds(p: Dictionary) -> Array[Dictionary]:
+	var beds: Array[Dictionary] = []
+	if not str(p.get("use", "")) in ["farm", "mixed"]:
+		return beds
+	var kept_free: Array[PackedVector2Array] = [small_opening(p, 0, 0.3)]          # (no bed over the stair)
+	for sub: Dictionary in p["subs"]:
+		kept_free.append(hut_floor(p, sub, 0.6))
+	var r_ring: float = 4.8
+	var ring_idx: int = 0
+	while r_ring < float(p["R"]) - 2.6:
+		for slot: Dictionary in _bed_slots(p, r_ring, float(ring_idx) * 0.37):
+			var at: Vector2 = slot["at"]
+			var a_bed: float = plat_angle_to(p, at.x, at.y)
+			var near: bool = false
+			for sub: Dictionary in p["subs"]:
+				near = near or ang_dist(a_bed, float(sub["ang"])) * r_ring < float(sub["size"]) * 0.65 + 2.2
+			for head: Dictionary in p["heads"]:
+				near = near or ang_dist(a_bed, float(head["ang"])) * r_ring < 3.2
+			slot["tall"] = (int(slot["i"]) + ring_idx) % 3 == 0
+			var ground: PackedVector2Array = bed_floor(slot)
+			if not near and not kept_free.any(func(q: PackedVector2Array) -> bool: return overlap(ground, q)):
+				beds.append(slot)
+		r_ring += 2.65
+		ring_idx += 1
+	return beds
+
+
+## The places for planters in the row at `r` of a small platform, a planter's length and 1.1 m from one to the next: {"i", "at", "ang", "len"}
+static func _bed_slots(p: Dictionary, r: float, shift: float) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if str(p.get("shape", "round")) == "square":
+		var run: float = 2.0 * r - 1.45          # (a side, without the corners: these are the next side's ends and the way through)
+		var n_side: int = maxi(1, int(floorf(run / 5.2)))
+		for side: int in range(4):
+			var from: Vector2 = plat_xz(p, r, (side - 0.5) * PI * 0.5)
+			var to: Vector2 = plat_xz(p, r, (side + 0.5) * PI * 0.5)
+			var along: Vector2 = (to - from).normalized()
+			for i: int in range(n_side):
+				out.append({"i": side * n_side + i, "at": (from + to) * 0.5 + along * run * ((i + 0.5) / n_side - 0.5), "ang": along.angle() - PI * 0.5, "len": clampf(run / n_side - 1.1, 2.2, 4.4)})
+		return out
+	var line := PackedVector2Array()
+	var gone := PackedFloat32Array([0.0])          # (how far along the row each point of it is)
+	for k: int in range(181):
+		line.append(plat_xz(p, r, k * TAU / 180.0))
+		if k > 0:
+			gone.append(gone[k - 1] + line[k].distance_to(line[k - 1]))
+	var n_beds: int = maxi(4, int(floorf(gone[180] / 5.2)))
+	for i: int in range(n_beds):
+		var way: float = fposmod((i + 0.5 + shift) / n_beds, 1.0) * gone[180]
+		var k: int = clampi(gone.bsearch(way), 1, 180)
+		var along: Vector2 = (line[k] - line[k - 1]).normalized()
+		out.append({"i": i, "at": line[k - 1] + along * (way - gone[k - 1]), "ang": along.angle() - PI * 0.5, "len": clampf(gone[180] / n_beds - 1.1, 2.2, 4.4)})
+	return out
+
+
+static func bed_floor(bed: Dictionary) -> PackedVector2Array:
+	return piece_floor(bed["at"], PI * 0.5 - float(bed["ang"]), Vector2(float(bed["len"]), 1.45) * 0.5)
+
+
+## Sets out what stands on a small platform's deck: "deck_pieces", its two benches (0 and 2), its two stores (1 and 3) and the guard shelter (4) of a camp's
+## waypost, as {"at", "yaw"}. Each has its usual place; if a hut, the bough, a planter or a piece before it is there, it goes to the nearest place on the deck clear of
+## the huts and the way to their doors, the stair, the bridges, the planters, the camp and the other pieces.
+func _set_out_deck_pieces(p: Dictionary) -> void:
+	var huts: Array[PackedVector2Array] = []
+	var shut: Array[PackedVector2Array] = []          # (where nothing is moved to, though what stands there may stay)
+	for sub: Dictionary in p["subs"]:
+		huts.append(hut_floor(p, sub))
+		var door: Vector2 = plat_xz(p, float(sub["r"]), float(sub["ang"])) - Vector2.from_angle(float(sub["ang"])) * (float(sub["size"]) * 0.45 + 1.1)
+		shut.append(piece_floor(door, PI * 0.5 - float(sub["ang"]), Vector2(1.0, 1.1)))
+	if p.has("sup_branch_id"):
+		var bough: Array = branches[int(p["sup_branch_id"])]["pts"]
+		for i: int in range((bough.size() - 1) * 20):          # (where it comes up through the deck, to a man's height over it)
+			var q: Vector4 = (bough[i / 20] as Vector4).lerp(bough[i / 20 + 1], (i % 20) / 20.0)
+			if q.y + q.w > float(p["y"]) and q.y - q.w < float(p["y"]) + 2.0:
+				huts.append(piece_floor(Vector2(q.x, q.z), 0.0, Vector2(q.w, q.w) * 0.8))
+	shut.append(small_opening(p, 0, 0.8))
+	var planters: Array[PackedVector2Array] = []
+	for bed: Dictionary in farm_beds(p):
+		planters.append(bed_floor(bed))
+	shut.append_array(planters)
+	for rope: PackedVector3Array in hawsers(p):
+		shut.append(piece_floor(Vector2(rope[0].x, rope[0].z), 0.0, Vector2(0.9, 0.9)))
+	for berth: Dictionary in flyer_camp_berths:
+		if int(berth["sat_plat_id"]) == int(p["id"]):
+			shut.append(piece_floor(Vector2(berth["pos"].x, berth["pos"].z), 0.0, Vector2(7.0, 7.0)))
+	var middle := Vector2(float(p["x"]), float(p["z"]))
+	shut.append(piece_floor(middle, 0.0, Vector2(3.4, 3.4)))          # (the trunk's hole or the hearth, and the rack beside it)
+	for head: Dictionary in p["heads"]:
+		var rim: Vector2 = plat_xz(p, float(p["R"]), float(head["ang"]))
+		shut.append(piece_floor((middle + rim) * 0.5, atan2(rim.x - middle.x, rim.y - middle.y), Vector2(1.4, middle.distance_to(rim) * 0.5)))
+	var pieces: Array[Dictionary] = []
+	var taken: Array[PackedVector2Array] = []
+	for i: int in range(5):
+		var usual: Vector2 = deck_seat(p, i) if i < 4 else shelter_spot(p)
+		var ang: float = float(i) / 4.0 * TAU + 0.55 if i < 4 else 0.8
+		var turn: float = -1.6 if i == 4 else (PI if i % 2 == 0 else 0.0)          # (what its yaw is more than its angle)
+		var half: Vector2 = [BENCH, STORE, BENCH, STORE, SHELTER][i] * 0.5
+		if i == 4:          # (the shelter is higher than the huts' eaves)
+			for sub: Dictionary in p["subs"]:
+				huts.append(hut_eaves(p, sub))
+		var best := {"at": usual, "yaw": ang + turn}
+		var there: PackedVector2Array = piece_floor(usual, ang + turn, half)
+		var in_way := func(q: PackedVector2Array, whats: Array[PackedVector2Array]) -> bool: return whats.any(func(o: PackedVector2Array) -> bool: return overlap(q, o))
+		if in_way.call(there, huts) or in_way.call(there, planters) or in_way.call(there, taken):
+			var all: Array[PackedVector2Array] = huts + taken + shut
+			var rounds: Array[Vector3] = []          # (the circle round each, to pass over what is far off)
+			for o: PackedVector2Array in all:
+				var box := Rect2(o[0], Vector2.ZERO) if not o.is_empty() else Rect2(INF, INF, 0.0, 0.0)
+				for q: Vector2 in o:
+					box = box.expand(q)
+				rounds.append(Vector3(box.get_center().x, box.get_center().y, box.size.length() * 0.5))
+			var found: bool = false
+			for reach: Vector2 in [Vector2(5.0, 0.35), Vector2(5.0, 0.2), Vector2(1000.0, 0.35)]:          # (within 5 m rather a little closer to its neighbours)
+				if found:
+					break
+				var spots: Array[Vector3] = []          # (how far from its place, at what radius and angle: the nearest first)
+				var r: float = 4.0
+				while r < float(p["R"]) - 1.6 - half.length():
+					for side: int in [1, -1]:
+						var last: float = INF
+						for k: int in range(0 if side > 0 else 1, 91 if side > 0 else 90):
+							var a: float = ang + side * k * TAU / 180.0
+							var off: float = plat_xz(p, r, a).distance_to(usual)
+							if off > reach.x + 1.0 and off > last:          # (going away from it)
+								break
+							last = off
+							if off <= reach.x:
+								spots.append(Vector3(off, r, a))
+					r += 0.3
+				spots.sort()
+				for spot: Vector3 in spots:
+					var at: Vector2 = plat_xz(p, spot.y, spot.z)
+					var yaw: float = spot.z + turn
+					if i < 4:          # (in line with the deck's outline there, as the rows of planters are; a bench faces the middle)
+						yaw = PI - (plat_xz(p, spot.y, spot.z + 0.01) - plat_xz(p, spot.y, spot.z - 0.01)).angle() + turn
+					var wide: PackedVector2Array = piece_floor(at, yaw, half + Vector2(reach.y, reach.y))
+					var wide_r: float = (half + Vector2(reach.y, reach.y)).length()
+					var clear: bool = true
+					for i_o: int in range(all.size()):
+						if at.distance_to(Vector2(rounds[i_o].x, rounds[i_o].y)) < rounds[i_o].z + wide_r and overlap(wide, all[i_o]):
+							clear = false
+							break
+					if clear:
+						best = {"at": at, "yaw": yaw}
+						found = true
+						break
+			if not found:
+				push_warning("Mav's Refuge: no clear place for deck piece %d on %s" % [i, p["name"]])
+		if i < 4 or str(p.get("use", "")) == "waypost":
+			taken.append(piece_floor(best["at"], best["yaw"], half))
+		pieces.append(best)
+	p["deck_pieces"] = pieces
+
+
+## Where a small platform usually has its two benches (0 and 2) and its two stores (1 and 3)
+static func deck_seat(p: Dictionary, i: int) -> Vector2:
+	return plat_xz(p, maxf(3.8, float(p["R"]) - 2.6) * 0.62, float(i) / 4.0 * TAU + 0.55)
+
+
+## Where a small platform usually has its guard shelter, if it is a flyer camp's waypost (which is settled after its huts)
+static func shelter_spot(p: Dictionary) -> Vector2:
+	return plat_xz(p, maxf(3.8, float(p["R"]) - 2.6) * 0.55, 0.8)
+
+
+## The floor under a hut's roof, to its eaves
+static func hut_eaves(p: Dictionary, sub: Dictionary) -> PackedVector2Array:
+	return hut_floor(p, sub, float(sub["size"]) * 0.05 + 0.61)
+
+
+## A hut that chance has put over the stair, right beside its opening, into a hut before it or in the way of the bough or a rope, goes round the platform to the nearest place clear of the
+## stair, the bridges, the benches, the guard shelter and the other huts. (No number is drawn for it: all that is laid out later hangs on the row of them)
+func _clear_huts(p: Dictionary) -> void:
+	var huts: Array = p["subs"]
+	for hi: int in range(huts.size()):
+		var sub: Dictionary = huts[hi]
+		var in_another: bool = huts.slice(0, hi).any(func(before: Dictionary) -> bool: return overlap(hut_eaves(p, sub), hut_eaves(p, before)))
+		if not in_another and not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0)) and not _bough_in_hut(p, sub):
+			continue
+		var was: float = float(sub["ang"])
+		var found: bool = false
+		for i: int in range(2, 630):
+			sub["ang"] = was + 0.01 * floorf(i * 0.5) * (1.0 if i % 2 == 0 else -1.0)
+			found = not overlap(hut_floor(p, sub, 0.4), small_opening(p, 0))
+			for h: Dictionary in p["heads"]:
+				found = found and ang_dist(float(h["ang"]), float(sub["ang"])) >= 0.75
+			for other: Dictionary in huts:
+				found = found and (is_same(other, sub) or not overlap(hut_eaves(p, sub), hut_eaves(p, other)))
+			for j: int in range(4):
+				found = found and not Geometry2D.is_point_in_polygon(deck_seat(p, j), hut_floor(p, sub, 0.9))
+			found = found and not Geometry2D.is_point_in_polygon(shelter_spot(p), hut_floor(p, sub, 1.6))
+			found = found and not _bough_in_hut(p, sub)
+			if found:
+				break
+		if not found:
+			sub["ang"] = was
+			push_warning("Mav's Refuge: no clear place for a hut on %s" % p["name"])
 
 
 func _arc_free(p: Dictionary, r: float, min_w: float) -> Array:
@@ -1245,6 +1543,10 @@ func _build_platforms_and_bridges() -> void:
 				if sa1 - sa0 < 0.22:
 					continue
 				var sn_rm: int = maxi(1, int(roundf((sa1 - sa0) * srr1 / 9.5)))
+				if str(slv["kind"]) != "roost" and not (sp_p["bays"] as Array).is_empty():          # (a roost has no walls there)
+					var room_beside: float = _bay_half(sp_p, sk, float(sc0[1])) - float(sc0[1])
+					sa0 += room_beside
+					sa1 -= room_beside
 				var sda: float = (sa1 - sa0) / float(sn_rm)
 				for sqi: int in range(sn_rm):
 					(sp_p["rooms"] as Array).append({
@@ -1282,6 +1584,7 @@ func _build_platforms_and_bridges() -> void:
 					"kind": "hut",
 				})
 				placed_h += 1
+			_clear_huts(sp_p)
 
 
 # ---------------------------------------------------------------------------
@@ -1458,6 +1761,7 @@ func _build_branches() -> void:
 					sat["sup_pts"] = sup_pts
 					done = true
 					break
+		_clear_huts(sat)          # (now that its bough and its ropes are known)
 
 
 # ---------------------------------------------------------------------------
@@ -2097,7 +2401,9 @@ func _nav_edge(a: int, b: int, kind_s: String, bridge_id: int = -1, lift_id: int
 	return eid
 
 
-func _nav_ring(p: Dictionary, lvl: int, r: float, y: float, step_m: float, tag: String) -> Array[int]:
+## `opening`: the ring does not lead over it. (A point that is itself over it, as on the smallest platform, keeps one way: it can be reached, but no route
+## goes on from there)
+func _nav_ring(p: Dictionary, lvl: int, r: float, y: float, step_m: float, tag: String, opening := PackedVector2Array()) -> Array[int]:
 	var pid: int = int(p["id"])
 	var n: int = maxi(6, int(roundf(TAU * r / step_m)))
 	var ring: Array[int] = []
@@ -2106,16 +2412,29 @@ func _nav_ring(p: Dictionary, lvl: int, r: float, y: float, step_m: float, tag: 
 		var xz: Vector2 = plat_xz(p, r, a)
 		ring.append(_nav_add(Vector3(xz.x, y, xz.y), pid, lvl, tag, a, r))
 	for j: int in range(n):
-		_nav_edge(ring[j], ring[(j + 1) % n], "deck")
+		if not _leads_over(opening, ring[j], ring[(j + 1) % n]):
+			_nav_edge(ring[j], ring[(j + 1) % n], "deck")
+	for j: int in range(n):
+		if (nav_adj[ring[j]] as Array).is_empty():
+			_nav_edge(ring[j], ring[(j + 1) % n], "deck")
 	return ring
 
 
-func _ring_nearest(ring: Array[int], ang: float) -> int:
+func _leads_over(opening: PackedVector2Array, a: int, b: int) -> bool:
+	if opening.is_empty():
+		return false
+	var pa: Vector3 = (nav_nodes[a] as Dictionary)["pos"]
+	var pb: Vector3 = (nav_nodes[b] as Dictionary)["pos"]
+	return not Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([Vector2(pa.x, pa.z), Vector2(pb.x, pb.z)]), opening).is_empty()
+
+
+## (from the point `from`: the nearest that it has a way to beside the `opening`)
+func _ring_nearest(ring: Array[int], ang: float, from: int = -1, opening := PackedVector2Array()) -> int:
 	var best: int = ring[0]
 	var bd: float = 1e9
 	for nid: int in ring:
 		var d: float = ang_dist(float((nav_nodes[nid] as Dictionary)["ang"]), ang)
-		if d < bd:
+		if d < bd and not (from >= 0 and _leads_over(opening, from, nid)):
 			bd = d
 			best = nid
 	return best
@@ -2230,7 +2549,7 @@ func _build_nav_graph() -> void:
 					var gk1_ring: Array[int] = (rings_by_lvl[k + 1] as Dictionary)["outer"]
 					_nav_edge(cor_id, _ring_insert(p, gk1_ring, float(st["angB"]), k + 1, float((levels[k + 1] as Dictionary)["y"]), "gallery"), "deck")
 		else:
-			var sring: Array[int] = _nav_ring(p, 0, maxf(2.5, float(p["R"]) * 0.62), y0, 10.0, "satdeck")
+			var sring: Array[int] = _nav_ring(p, 0, maxf(2.5, float(p["R"]) * 0.62), y0, 10.0, "satdeck", small_opening(p, 0))
 			rings_by_lvl[0] = {"inner": sring, "outer": sring}
 			for hv: Variant in p["heads"]:
 				var h: Dictionary = hv
@@ -2243,6 +2562,7 @@ func _build_nav_graph() -> void:
 				rings_by_lvl[k2] = {"outer": _nav_ring(p, k2, maxf(2.2, float(lv2["Rout"]) - float(lv2["gw"]) * 0.5), float(lv2["y"]), 10.0, "gallery")}
 			for bv: Variant in p["bays"]:
 				var ba2: float = float((bv as Dictionary)["ang"])
+				var foot_id: int = -1
 				for k2: int in range(levels.size() - 1):
 					var st2: Dictionary = stair_of(p, ba2, k2)
 					var pt2: Vector2 = plat_xz(p, float(st2["rTop"]), float(st2["angA"]))
@@ -2252,8 +2572,11 @@ func _build_nav_graph() -> void:
 					_nav_edge(tid2, bid2, "stair")
 					var r_top_arr: Array[int] = sring if k2 == 0 else ((rings_by_lvl[k2] as Dictionary)["outer"] as Array[int])
 					var r_bot_arr: Array[int] = (rings_by_lvl[k2 + 1] as Dictionary)["outer"] as Array[int]
-					_nav_edge(tid2, _ring_nearest(r_top_arr, float(st2["angA"])), "deck")
-					_nav_edge(bid2, _ring_nearest(r_bot_arr, float(st2["angB"])), "deck")
+					_nav_edge(tid2, _ring_nearest(r_top_arr, float(st2["angA"]), tid2, small_opening(p, k2, -0.2)), "deck")          # (at its edge, or a hand's breadth over it)
+					if k2 == levels.size() - 2:
+						_nav_edge(bid2, _ring_nearest(r_bot_arr, float(st2["angB"])), "deck")
+					_nav_edge(foot_id, tid2, "deck")          # (from the foot of a flight one goes along the side of the next opening to the head of the next flight)
+					foot_id = bid2
 
 		p["nav_rings"] = rings_by_lvl
 

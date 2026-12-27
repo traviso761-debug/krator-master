@@ -9,8 +9,7 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const htmlPath = path.join(__dirname, '..', 'dist', 'pylon.html');
 const threePath = [
   path.join(ROOT, 'kits/port/three.min.js'),
-  path.join(ROOT, 'settlements/iziz/three.min.js'),
-  path.join(ROOT, 'host/WorldMenagerie/vendor/three/three.min.js')
+  path.join(ROOT, 'settlements/iziz/three.min.js')
 ].find(p => fs.existsSync(p));
 
 const threeSrc = fs.readFileSync(threePath, 'utf8');
