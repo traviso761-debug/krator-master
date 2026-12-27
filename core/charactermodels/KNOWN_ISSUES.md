@@ -1,5 +1,14 @@
 # core/charactermodels: known issues
 
+- **In 24 of Meshy's 52 standing clips the feet point down, the toes in the ground** (found 2026-12-27, on every body,
+  grown and child): agree, argue, the two bows, the cheers, orate, shout, shrug, stomp, talk_open, the waves, the
+  blows; 21 of them are in `activities.json`, so every town plays them. From the ankle to the ball the foot points 52 to
+  54 degrees down where it stands at 17 at rest, and a man's boot goes 14 cm into flat ground. The transfer does it, not
+  the clip: `tools/make_pieces.py` `retarget` lines a joint up with the source by the way to its child joint, and on
+  Meshy's rig that way is 50 degrees down from an ankle over a flat foot (its own feet stay within 4 degrees of their
+  rest). The sources are in `donors/anims/`. A foot wants to be lined up by its heading alone; the derive `feet`
+  (`feet_clip`) levels one clip after the fact, and only the limp has it.
+
 - **Open door's hand is held by its clip, not by a door.** The Animation Lab draws a door for it (`92-animlab.js sets`),
   placed where each figure's hand first closes on the lever and swung where the hand pulls; the hand stays within 2 to
   4 cm of the lever on the neutral and short bodies, 6 on the tall ones (the posture pass and the morphs bend the baked

@@ -122,7 +122,9 @@ Approach B, done as the plan below says, with these choices:
   child has its years (`c["years"]`) and is drawn by the figure nearest them. One whose act is PLAY runs about the green or
   the square it is on (`krator/kplay.gd`, data alone: short bent runs at the run's own speed, rests, a word with a
   playmate; clear of houses, trees, other children and whoever stands or walks there; home when the game is over). The
-  sim's books know nothing of it: a child's spot is where the sim put it. One whose spot is inside something solid stands.
+  sim's books know nothing of it: a child's spot is where the sim put it. One whose spot is inside something solid stands:
+  24% of those at play in Kautoa, 3% in Valapo (2026-12-27), since a square's spots are laid out with no look at the
+  houses and the monument there (`is_sim_layer.gd`, the spiral of 40); 22% of everybody on Kautoa's squares stands so.
 - **Skyroost** (`skyroost/sk_town.gd`): its six (aged 9) are drawn at their size; they stand and pick things up at play.
 - **Tests**: `godot/tests/character/crowd_children_test.gd`, `godot/tests/kplay_test.gd`,
   `godot/tests/isle_activities_test.gd`, `godot/tests/skyroost_test.gd`.
