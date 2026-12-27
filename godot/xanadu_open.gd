@@ -54,6 +54,7 @@ const WeatherFx := preload("res://krator/weather_fx.gd")
 const WeatherControl := preload("res://krator/weather_control.gd")
 const XaWeatherClimate := preload("res://xanadu/xa_weather_climate.gd")
 const DevNotes := preload("res://krator/dev_notes.gd")
+const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
 const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
@@ -1792,7 +1793,7 @@ func _process(dt: float) -> void:
 		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if longsong_mount != null:
 		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
-			clampf((-sky.sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0))
+			KInteriorsLight.sun_up(sky.sun))
 	if placed_sites_mount != null:
 		placed_sites_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if twins_tubes_mount != null:

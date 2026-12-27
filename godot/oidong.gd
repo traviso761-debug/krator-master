@@ -13,6 +13,7 @@ extends "res://esper.gd"
 ##   --clouds=volumes|layers|off, --shot-pois=<dir>, --shot-hour=<h>   as Guari's
 ## Same CLI and --shot-batch as Esper's.
 const ValleyHost := preload("res://oidong/ov_host.gd")
+const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
 const ValleyFlora := preload("res://oidong/ov_flora.gd")
@@ -913,7 +914,7 @@ func _process(dt: float) -> void:
 	super._process(dt)
 	var cp_m := cam.global_position if cam != null else Vector3(INF, INF, INF)
 	if monastery != null and sky != null and sky.sun != null:
-		monastery.call("update", clampf((-sky.sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0), cp_m, dt)
+		monastery.call("update", KInteriorsLight.sun_up(sky.sun), cp_m, dt)
 	# one clock, the sky's (its day too: the roles' weeks and the festival days): the people step a sim minute at a time
 	# to it and drive the economy on the same minute
 	var sday := int(floor(float(sky.day))) if sky != null else 0

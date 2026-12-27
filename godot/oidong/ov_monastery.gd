@@ -93,7 +93,9 @@ func build_shell(parent: Node3D, meta: Dictionary) -> bool:
 	parent.add_child(node)
 	if not imeta.is_empty():
 		KInteriorsLight.setup_monastery(node, imeta)
-		KInteriorsLight.set_room_ambient(node, true)
+		# the rooms' light as emission, never set_room_ambient: where SDFGI is on (the high tier, a discrete card) the engine
+		# puts its own ambient in place of a surface's IRRADIANCE, and in a closed room that is near black
+		KInteriorsLight.set_room_ambient(node, false)
 	KratorWorldStream.collide_case(node)
 	_build_meadow_mask()
 	_setup_lamp_pool()
@@ -746,7 +748,7 @@ func _update_lamp_pool(eye_world: Vector3, sun_up: float) -> void:
 			var rc: Dictionary = rc_v
 			chosen.append({
 				"pos": rc["reg_pos"], "color": rc["color"], "energy": float(rc["energy"]),
-				"range": float(rc["range"]), "shadow": bool(rc.get("shadow", false)),
+				"range": float(rc["range"]), "shadow": bool(rc.get("shadow", false)), "lamp": str(rc.get("kind", "")) == "lamp",
 			})
 	else:
 		var o_cand := []
@@ -781,7 +783,8 @@ func _update_lamp_pool(eye_world: Vector3, sun_up: float) -> void:
 			ol.omni_range = float(c["range"])
 			ol.omni_attenuation = 0.92 if in_vault else 1.55
 			ol.light_specular = 0.14 if in_vault else 0.03
-			ol.light_cull_mask = (KInteriorsLight.INDOOR_LAYER | 1) if in_vault else KInteriorsLight.INDOOR_LAYER
+			# a room's lamps light its people too (they are on layer 1); a window's fill, 15 m of it, would show on the walls outside
+			ol.light_cull_mask = (KInteriorsLight.INDOOR_LAYER | 1) if in_vault or bool(c.get("lamp", false)) else KInteriorsLight.INDOOR_LAYER
 			ol.shadow_enabled = bool(c.get("shadow", false))
 			ol.visible = true
 		else:

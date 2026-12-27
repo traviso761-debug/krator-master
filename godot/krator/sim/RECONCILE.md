@@ -1482,7 +1482,18 @@ the full test (39 / 0) checks that the two agree, that each stands clear on its 
 - **Trap: the catalog pack stands four iron posts round the round vat** (its exporter's `repairedStruts`): `no_struts` leaves them out.
 - Catalog pieces under Longsong's roofs no longer take the weather's moss (`_keep_dry`).
 - **Still not drawn:** the Assembly Hall's oil jars and incense chests, the meal arks of the wheel, Vault, drill ground, gardens and
-  orchard, and the two stalls' chests. Several library rooms are close to black at noon in the scene.
+  orchard, and the two stalls' chests.
+
+**Longsong's rooms lit (2026-12-27).** The library was near black at noon. Its lamps and its rooms' baked light were right; two
+faults kept them off the screen. No lamp was made stronger. Full test 40 / 0 (one new check), open world 27 / 0.
+- **SDFGI wrote over the rooms' light.** `ov_monastery.gd` had the indoor surfaces take it as `IRRADIANCE` (`set_room_ambient`),
+  and where SDFGI is on (the high tier, a discrete card) the engine puts its own ambient in that place: near black in a closed
+  room. They take it as emission now, which SDFGI leaves alone. Any place that calls `set_room_ambient(true)` has this fault.
+- **Day and night were swapped indoors.** The sun's height was read as `-basis.z.y`; the light shines along -z, so it is
+  `+basis.z.y`. `KInteriorsLight.sun_up(sun)` is the one reading, for Longsong's scene and the open world. **`walk.gd` still has
+  the old sign in three places** (the rooms' light, and twice the underwater effect): not changed, not looked at.
+- A room's live lamps light layer 1 too, so its people take lamplight. They are still darker than the walls round them: their
+  ambient is SDFGI's.
 
 ## 6. Keeping it from drifting again
 

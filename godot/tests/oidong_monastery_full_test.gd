@@ -95,6 +95,28 @@ func _serving(m: RefCounted) -> void:
 	ok("M4: the halls' %d tea vats and meal arks drawn as their stores count them, on the floor, clear, holding their levels" % want, want == 21 and bad.is_empty(), str(bad.slice(0, 8)))
 
 
+## the rooms' light (krator/kinteriors_light.gd): their day is the sky's day, by the scene's own sun at noon and at
+## midnight, and no indoor surface takes it as IRRADIANCE, which SDFGI writes over (the library black at noon)
+func _rooms_light(m: RefCounted) -> void:
+	var KIL: GDScript = load("res://krator/kinteriors_light.gd")
+	var sky: Object = scene.get("sky")
+	var h0 := float(sky.get("hour"))
+	var up := []
+	for h in [12.0, 0.0]:
+		sky.set("hour", h)
+		sky.call("_update")
+		up.append(float(KIL.call("sun_up", sky.get("sun"))))
+	sky.set("hour", h0)
+	sky.call("_update")
+	var mats: Array = ((m.get("node") as Node3D).get_meta("stage7_interiors") as Dictionary)["materials"]
+	var lost := 0
+	for mt: ShaderMaterial in mats:
+		if mt.shader.code.contains("#define K_ROOM_AMBIENT"):
+			lost += 1
+	ok("M1: the rooms' day is the sky's (noon %.2f, midnight %.2f), and SDFGI cannot write over it (%d of %d surfaces' light exposed)" % [up[0], up[1], lost, mats.size()],
+		up[0] > 0.9 and up[1] < 0.1 and lost == 0 and not mats.is_empty())
+
+
 func _initialize() -> void:
 	print("=== oidong_monastery_full_test ===")
 	scene = (load("res://oidong.tscn") as PackedScene).instantiate()
@@ -369,6 +391,7 @@ func _physics_process(_dt: float) -> bool:
 		(m.get("stats") as Dictionary)["kit_snap"] = (load("res://oidong/ov_kit_piece.gd") as GDScript).call("snap_all", (m.get("node") as Node3D).get_world_3d().direct_space_state)
 		m.set("_snap_frames", -1)
 	_serving(m)
+	_rooms_light(m)
 	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true
