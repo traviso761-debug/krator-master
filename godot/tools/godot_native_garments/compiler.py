@@ -31,7 +31,7 @@ import tempfile
 import time
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from PIL import Image, ImageFilter
@@ -1521,8 +1521,13 @@ def compile_godot_garment(
     arms: int = 2,
     auto_clone_lower_sleeves: bool = True,
     lower_parts: Optional[List[Any]] = None,
+    before_gshapes: Optional[Callable[[Path], Any]] = None,
 ) -> Dict[str, Any]:
-    """Compile a single garment piece natively into `godot/data/characters/pieces/{BODY_ID}/` with v2 1K PBR + `UV2` Bevels + `GSH1`."""
+    """Compile a single garment piece natively into `godot/data/characters/pieces/{BODY_ID}/` with v2 1K PBR + `UV2` Bevels + `GSH1`.
+
+    `before_gshapes(glb_path)` runs on each assembled `.glb` just before its `.gshapes.bin` is written: a set's own clean-up
+    of weights or textures goes here. Never replace `_write_direct_gshapes` from another module for that: four sets did, and
+    none of them could build once it took more arguments than their wrappers."""
     body_id = gcore.BODY_ID
     out_dir = GODOT_CHAR_DIR / "pieces" / body_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1674,11 +1679,17 @@ def compile_godot_garment(
         flesh_glb = GODOT_CHAR_DIR / "pieces" / body_id / "mod_arms_flesh.glb"
         mods.fit_four(str(dst_glb), str(flesh_glb), lower_vi_ranges)
         slv2_glb = out_dir / f"{gid}.sleeves2.glb"
-        if mods.split_lower(str(dst_glb), str(slv2_glb), lower_vi_ranges):
+        slv2_tmp = out_dir / f"{gid}.sleeves2.glb.tmp"
+        if mods.split_lower(str(dst_glb), str(slv2_tmp), lower_vi_ranges):
+            os.replace(slv2_tmp, slv2_glb)
             entry["sleeves2"] = f"pieces/{body_id}/{gid}.sleeves2.glb"
+            if before_gshapes is not None:
+                before_gshapes(slv2_glb)
             _write_direct_gshapes(slv2_glb, out_dir / f"{gid}.sleeves2.gshapes.bin", gid, precomputed_D=precomputed_D, slot=slot)
             compact_and_slim_v2_glb(slv2_glb)
 
+    if before_gshapes is not None:
+        before_gshapes(dst_glb)
     _write_direct_gshapes(dst_glb, out_dir / f"{gid}.gshapes.bin", gid, precomputed_D=precomputed_D, slot=slot)
     compact_and_slim_v2_glb(dst_glb, recompress_bloated_jpegs=True, slot=slot)
     entry.update(pbr_meta)

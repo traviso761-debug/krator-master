@@ -535,27 +535,18 @@ def compile_v2_piece(
     bare_feet: bool = False,
 ) -> Dict[str, Any]:
     clamp_non_head_parts_z(parts, slot)
-    orig_gsh = gnat._write_direct_gshapes
-
-    def _pre_sanitized_gsh(glb_path: Path, gsh_out: Path, g_id: str, **kw: Any) -> int:
-        sanitize_non_head_weights(glb_path, slot)
-        return orig_gsh(glb_path, gsh_out, g_id, **kw)
-
-    gnat._write_direct_gshapes = _pre_sanitized_gsh
-    try:
-        ent = gnat.compile_godot_garment(
-            gid=gid,
-            label=label,
-            slot=slot,
-            culture=culture,
-            parts=list(parts),
-            covers_hair=covers_hair,
-            covers_face=covers_face,
-            legged=legged,
-            open_torso=open_torso,
-        )
-    finally:
-        gnat._write_direct_gshapes = orig_gsh
+    ent = gnat.compile_godot_garment(
+        gid=gid,
+        label=label,
+        slot=slot,
+        culture=culture,
+        parts=list(parts),
+        covers_hair=covers_hair,
+        covers_face=covers_face,
+        legged=legged,
+        open_torso=open_torso,
+        before_gshapes=lambda glb: sanitize_non_head_weights(glb, slot),
+    )
 
     if covers_hair:
         ent["covers_hair"] = True

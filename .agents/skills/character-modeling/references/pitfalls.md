@@ -1083,12 +1083,15 @@ repeated. Each block goes at the end of the section with the same number.
   left it as it was, so both were dropped. The look is the gold's highlight on a front a thigh holds out, not a fault
   in the ring sim. The RGB layer audit (Lab batch job `"debug_mode": 1`) tells another layer coming through (a
   different colour) from a piece cutting itself (one colour).
-- **Pieces hard-linked from another checkout are written through** → the Godot-native compiler and the Longsong builder
-  write GLBs in place (`write_bytes`), so a worktree whose `pieces/` are hard links to krator-stage8 rewrites stage8's
-  files. Break the links on every file a build will write (copy to a temp name, `os.replace` over the original) before
-  running it; a fix script writes through a temp file and `os.replace` for the same reason. The Longsong builder also
-  keeps a machine-wide entry cache (`%TEMP%/krator_lsg_entry_cache_v1/<gid>.json`): a changed piece rebuilds only with
-  `--rebuild` or its cache file deleted.
+- **Pieces hard-linked from another checkout are written through** → a builder that writes in place (`write_bytes`)
+  changes every checkout that shares the file: a worktree whose `pieces/` are hard links to krator-stage8 rewrites
+  stage8's. Since 2026-12-27 `compile_godot_garment` gives each garment's `.glb` and `.gshapes.bin` a new file, so
+  compiling one no longer touches another checkout's copy. Prop exports (`export_native_prop_glb`) and the Longsong
+  builder's own passes still write in place: break the links on every file they will write (copy to a temp name,
+  `os.replace` over the original) before running them; a fix script writes through a temp file and `os.replace` for the
+  same reason. The Longsong builder also keeps a machine-wide entry cache
+  (`%TEMP%/krator_lsg_entry_cache_v1/<gid>.json`): a changed piece rebuilds only with `--rebuild` or its cache file
+  deleted.
 
 ## Sweep 2026-12-16 additions (bandit outfits W0-W3f and bandit props, `claude/merge-1205`)
 
@@ -1106,6 +1109,14 @@ repeated. Each block goes at the end of the section with the same number.
   before the shapes are written (ec3ce2c38). Open: 12 pieces of other cultures keep the fault until their builders rerun
   (`yok_kira/kiri_{m,f}_veil`, `kor_{m,f}_hoar_hood`, `kor_{m,f}_pc_hoar_crown`, `brc_{m,f}_trapper_kasa`,
   `jjr_{m,f}_rolo_hood`). (sweep 2026-12-16, bandit-outfits)
+- **Godot-native compiler: every piece of a set fails with `TypeError: ... got an unexpected keyword argument`** → the
+  set's module replaced a compiler function with a wrapper of its own, and the function gained arguments afterwards.
+  `_write_direct_gshapes` took `precomputed_D` and `slot` on 2026-12-13 (38298894d); Eternian (with Battered Isle),
+  Islanders, Ring Sea Mariners and Cflit/Qbon could not build a piece from then until 2026-12-27. Do not replace a
+  compiler function for this: a set's own clean-up goes in `compile_godot_garment(..., before_gshapes=fn)`, which runs it
+  on each GLB just before its shapes are written. A wrapper that has to stay takes `*args, **kwargs` and passes them on.
+  One that only accepts them builds without an error, but every piece is then fitted as a torso: a boot follows the hip,
+  up to 40 cm off at a body slider's end.
 - **Morphs: a face key `"proportion"` does nothing** → the slider is `"proportions"`; nothing reads the singular. W3a's
   faces were fixed in 64e3726da; 78 other outfits in `godot_native_peoples.json`, from other builders, still carry it
   until those builders rerun. (sweep 2026-12-16, bandit-outfits)
