@@ -195,6 +195,8 @@ static func _walls(z: Node3D, k: Kit) -> void:
 				q.bx("n.lac", -0.485, y - 0.05, 0.0, 0.485, y + 0.05, 0.03, 0.004, "n"), {"t": 0.06, "prompt": "Slide a hand along the paper", "back": "Push the paper", "name": "The paper behind the ninth", "sub": "There is no lamp behind this one's lower half", "hidden": true})
 	Way.panel(z, k, 8, func(q: Kit, side: int) -> void:
 		q.bx("n.white" if side == 0 else "n.tar", -0.47, 0.0, -0.02, 0.47, 2.088, 0.0, 0.0, "n"), {"prompt": "Push the wall", "deep": 1.5, "sub": "There is a hair's breadth of dark round it"})
+	# and the house's stair up from there, inside the east wall, to the table at the top
+	Way.build(z, k, 8, Callable(), {"dress": [["shoes", 0.75, -1.0]], "lamps": [0.9, 10.6]})
 	# carved white under the ceiling, and a foot to the walls
 	var ring := rect(-R, -R, R, R)
 	k.band("n.white", Kit.inset(ring, -0.02), Kit.inset(ring, 0.16), H - 0.02, false)
@@ -269,14 +271,16 @@ static func _nine(z: Node3D, k: Kit) -> void:
 		var at := k.at(W(q[0], 0, q[1]), yaw)
 		k.put("white_seat", at)
 		var clean := j == 0
-		k.put(Abbot.robes(k, not clean), at * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * BIG), W(0, FOOT, 0)))
+		k.put(Abbot.robes(k, ".w" if clean else ".wd"), at * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * BIG), W(0, FOOT, 0)))
 		k.put(Abbot.bones(k), at * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * BIG), W(0, FOOT, 0)))
 		k.push(at)
 		k.sol_box(-0.62, 0.0, -0.58, 0.62, FOOT + 1.2, 0.58)
 		k.pop()
 		var h := Kit.new()
 		h.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * BIG), Vector3.ZERO))
-		h.put(Abbot.turban(h, not clean), Transform3D.IDENTITY)
+		h.put(Abbot.turban(h, ".w" if clean else ".wd"), Transform3D(Basis.IDENTITY.scaled(W(1.0, 1.22, 1.0)), W(0, -0.045, 0)))
+		if not clean:
+			h.put(Abbot.crest(h), Transform3D.IDENTITY)
 		Abbot.mask_on(h, m)
 		h.pop()
 		var xf := at * Transform3D(Basis.IDENTITY, W(0, FOOT, 0) + Abbot.NECK * BIG)
@@ -451,8 +455,8 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	k.put(P.broom(k), Transform3D(Basis(Vector3.BACK, 0.12) * Basis(Vector3.RIGHT, -0.10), W(-R + 0.22, 0.0, -3.05)))
 	O.light_butter(k, W(x1 - 0.12, 1.30, -5.12), 0.0, 1.3)
 	k.bx("n.beam", x1 - 0.26, 1.24, -5.28, x1, 1.30, -4.98, 0.006)
-	z.call("omni", W(-8.6, 1.95, -4.75), Color(1.0, 0.72, 0.42), 1.3, 5.0, {"shadow": true, "fog": 0.2, "spec": 0.4, "att": 1.0})
-	z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.72, 0.42), 0.9, 5.5, {"fog": 0.2, "spec": 0.4, "att": 1.1})
+	z.call("omni", W(-8.6, 1.95, -4.75), Color(1.0, 0.78, 0.52), 1.9, 5.0, {"shadow": true, "fog": 0.0, "spec": 0.4, "att": 1.0})
+	z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 1.5, 5.5, {"fog": 0.0, "spec": 0.4, "att": 1.1})
 
 
 # ------------------------------------------------------------------ light: from everywhere, so that there is no shadow

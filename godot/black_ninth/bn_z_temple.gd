@@ -584,7 +584,7 @@ static func _light(z: Node3D, _k: Kit) -> void:
 	# the porch: three red lanterns; and what is left of the day behind whoever comes in
 	z.call("omni", Vector3(0, 6.2, 35.0), Color(1.0, 0.20, 0.07), 2.4, 9.5, {"shadow": true, "fog": 0.5, "att": 1.0})
 	z.call("lit", z.call("area", Vector3(0, 5.0, 38.4), Vector3(0, -0.1, -1), 9.0, 9.0, Color(0.42, 0.56, 0.86), 0.12, 20.0, {"fog": 0.6, "spec": 0.4}), "day", 0.12)
-	z.call("bounce", Vector3(0, 7.0, 9.0), Vector3(27.6, 15.6, 45.5), {"energy": 0.9, "prop": 0.6, "without": ["flame"]})
+	z.call("bounce", Vector3(0, 7.0, 9.0), Vector3(27.6, 15.6, 45.5), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"]})
 	z.call("probe", Vector3(0, 6.4, 21.4), Vector3(24.8, 12.9, 18.0), {"off": Vector3(0, -3.6, -2.0), "far": 60.0})
 	z.call("probe", Vector3(0, 7.2, 0.0), Vector3(24.8, 14.4, 24.8), {"off": Vector3(0, -2.0, -8.6), "far": 60.0})
 	z.call("dust", Vector3(0, 5.0, 14.0), Vector3(20.0, 9.0, 32.0), 420, Color(1.0, 0.72, 0.42), 0.012)
@@ -594,7 +594,7 @@ static func _light(z: Node3D, _k: Kit) -> void:
 static func _do(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	z.call("use", Vector3(0.82, 2.05, -1.35), "Lay a coin in the hand", func(_c: Dictionary) -> bool:
-		if not bool(host.call("hand_over", "bn_qud")):
+		if not bool(host.call("hand_over", "qud")):
 			host.call("toast", "The open hand", "There is nothing in your pockets that would do. It stays open.", 5.0)
 			return true
 		host.call("sound", "coin", z.transform * Vector3(0.8, 2.6, -1.9), 1.0)

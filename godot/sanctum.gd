@@ -51,6 +51,7 @@ const ORDER := ["gate", "petitions", "register", "undercroft", "throat", "roll",
 var its_plan: GDScript = Plan
 var its_builders: Dictionary = BUILDERS
 var its_order: Array = ORDER
+var its_layer := {}                 # zone -> render layer (1..16, 18), for a house with more zones than there are layers: two may share one if they are never shown together
 var its_zone: GDScript = Zone
 var its_touch: GDScript = Touch
 var its_audio: GDScript = Audio
@@ -203,7 +204,7 @@ func _build_zones() -> void:
 		var t1 := Time.get_ticks_msec()
 		var z: Node3D = its_zone.new()
 		mats.set("who", id)
-		z.call("setup", id, frames[id], mats, self, 1 + its_order.find(id))
+		z.call("setup", id, frames[id], mats, self, int(its_layer.get(id, 1 + its_order.find(id))))
 		interiors_root.add_child(z)
 		scripts[id].call("build", z)
 		_hand.call("furnish", z, words, wares)

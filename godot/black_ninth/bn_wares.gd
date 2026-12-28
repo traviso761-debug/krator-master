@@ -61,6 +61,11 @@ const LIST := [
 	["scarf", "turquoise scarf", 0.05, "goods", "cloth", 2, "Silk of the Iridescent. It is another colour to whoever sees one leave.", true],
 	["weight", "brass weight", 0.2, "goods", "metal", 3, "It says a fifth. It is a sixth.", true],
 	["handwheel", "hand wheel", 0.3, "goods", "wood", 1, "It goes round the other way. It is the same prayer. It arrives from behind.", true],
+	["nail", "square nail", 0.01, "goods", "metal", 1, "Out of the black sand. There are eight in the scabbard over the north door, and a ninth hole.", true],
+	["belt", "belt, black", 0.2, "goods", "cloth", 1, "It was undyed when it was given out. Nobody has dyed it.", false],
+	["quill", "black thorn", 0.04, "goods", "bone", 9, "It has been shed, not broken. It is as long as a finger and has never been blunt. One has met it upstairs, in the map, and in the beads.", false],
+	["ninth", "phial of the ninth", 0.06, "goods", "glass", 3, "A black that nothing comes back from. It stands a little higher on the side that one is not looking at.", true],
+	["prism", "prism of the Rainbow Temple", 14.0, "goods", "glass", 1, "Three sides, as long as an arm, and warm. It hums on one note, and the note is lower the farther down one carries it.", true],
 	["twigs", "bundle of twigs", 0.25, "goods", "wood", 1, "For the broom. He cuts them himself.", false],
 ]
 
@@ -315,6 +320,19 @@ static func draw(id: String, k: Kit) -> void:
 				for e: Array in [[0.0, 0.0], [-0.004, -0.004], [0.004, 0.004]]:
 					k.lathe_at("blk", V(e[0], e[1]), PackedVector2Array([V(0.0012, 0.0148), V(0, 0.0154)]), 6)
 				k.pop()
+		"nail":
+			k.push(Transform3D(Basis(Vector3.BACK, 0.10), Vector3(-0.026, 0.004, 0)))
+			k.bx("n.iron", 0.0, -0.0020, -0.0020, 0.030, 0.0020, 0.0020, 0.0004)
+			k.bx("n.iron", 0.030, -0.0013, -0.0013, 0.056, 0.0013, 0.0013, 0.0004)
+			k.bx("n.iron", -0.004, -0.0062, -0.0062, 0.0, 0.0062, 0.0062, 0.0014)
+			k.pop()
+		"belt":
+			for j in 7:
+				var r := 0.052 - 0.0062 * j
+				k.lathe("c.black", PackedVector2Array([V(r, 0.0), V(r + 0.0052, 0.002), V(r + 0.0052, 0.038), V(r, 0.040), V(r, 0.0)]), 26)
+			k.bx("c.black", 0.052, 0.001, -0.004, 0.128, 0.039, 0.003, 0.002)
+			for j in 9:
+				k.tube("c.black", PackedVector3Array([Vector3(0.127, 0.004 + 0.004 * j, 0), Vector3(0.144, 0.003 + 0.0042 * j, 0.004 * sin(j * 2.0))]), 0.0012, 4)
 		"scarf":
 			for j in 4:
 				k.bx("c.turquoise", -0.07 + 0.004 * j, 0.006 * j, -0.045 + 0.003 * j, 0.07 - 0.003 * j, 0.006 * j + 0.0056, 0.045 - 0.002 * j, 0.0024)
@@ -326,6 +344,27 @@ static func draw(id: String, k: Kit) -> void:
 			k.lathe("n.mantra", PackedVector2Array([V(0.033, -0.004), V(0.033, -0.062)]), 20)
 			k.lathe("n.gilt2", PackedVector2Array([V(0.0, 0.002), V(0.036, 0.002), V(0.036, -0.006), V(0.033, -0.006)]), 20)
 			k.lathe("n.gilt2", PackedVector2Array([V(0.033, -0.060), V(0.036, -0.060), V(0.036, -0.068), V(0.010, -0.078), V(0, -0.090)]), 20)
+			k.pop()
+		"quill":
+			var p := PackedVector3Array()
+			var r := PackedFloat32Array()
+			for j in 11:
+				var t := j / 10.0
+				p.append(Vector3(-0.062 + 0.124 * t, 0.0042 + 0.010 * t * t, 0.013 * t * t))
+				r.append(0.0042 * pow(1.0 - t, 0.8) * (1.0 + 0.10 * float(j % 2)) + 0.0002)
+			k.tube("obs", p, r, 7, true)
+			k.ball("obs", Vector3(-0.0625, 0.0042, 0), 0.0050, 7, 0.8)
+		"ninth":
+			k.lathe("glass", PackedVector2Array([V(0, 0), V(0.022, 0), V(0.027, 0.006), V(0.027, 0.070), V(0.016, 0.088), V(0.010, 0.094), V(0.010, 0.108)]), 16)
+			k.lathe("obs", PackedVector2Array([V(0, 0.002), V(0.020, 0.002), V(0.0245, 0.007), V(0.0245, 0.054), V(0.0225, 0.060), V(0.012, 0.0545), V(0, 0.052)]), 16)
+			k.lathe("n.wax", PackedVector2Array([V(0.013, 0.102), V(0.0145, 0.116), V(0.010, 0.123), V(0, 0.124)]), 12)
+		"prism":
+			k.push(Transform3D(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)).orthonormalized(), Vector3(0, 0.0755, 0)))
+			var c := PackedVector2Array()
+			for j in 3:
+				c.append(V(cos(TAU * j / 3.0 + PI * 0.5), sin(TAU * j / 3.0 + PI * 0.5)) * 0.150)
+			k.prism("glass", c, -0.30, 0.30, {"top": true, "bot": true})
+			k.prism("glass", Kit.scaled(c, 0.55), -0.30, 0.30, {})
 			k.pop()
 		"twigs":
 			for j in 22:

@@ -12,6 +12,7 @@ extends "res://sanctum.gd"
 
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const Grade := preload("res://black_ninth/bn_grade.gd")
 const DIR := "res://black_ninth/"
 const ORDER_9 := ["gorge", "court", "temple", "kora", "mouth", "under", "deep", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "shell"]
 
@@ -31,6 +32,8 @@ func _init() -> void:
 		if ResourceLoader.exists(DIR + "bn_z_%s.gd" % id):
 			its_builders[id] = DIR + "bn_z_%s.gd" % id
 	its_order = ORDER_9
+	# (nineteen zones; layer 17 is what stands about on floors (sn_kit.gd), 19 the people, and there are twenty. The white room and the tower's outside would have been on those two)
+	its_layer = {"s8": 1 + ORDER_9.find("gorge"), "shell": 1 + ORDER_9.find("deep")}
 	its_zone = load(DIR + "bn_zone.gd")
 	its_touch = load(DIR + "bn_touch.gd")
 	if ResourceLoader.exists(DIR + "bn_audio.gd"):
@@ -48,7 +51,7 @@ func _setup_environment() -> void:
 	var env: Environment = sky.env
 	env.adjustment_saturation = 1.05
 	if KFxSwitch.on("sn_grade"):
-		env.adjustment_color_correction = (load(DIR + "bn_grade.gd") as Script).call("lut")
+		env.adjustment_color_correction = Grade.lut()
 
 
 ## (the stones a room names are read before it is built, by the engine's threads: which they are is read off its builder)
@@ -128,13 +131,34 @@ func _tick_clock(dt: float) -> void:
 			(zones[id] as Node3D).call("at_hour", d, a, sim_hour)
 	for q: Array in by_sun:
 		(q[0] as ShaderMaterial).set_shader_parameter(q[1], lerpf(float(q[3]), float(q[2]), d))
-	if active != "" and bool(((zones[active] as Node3D).get("spec") as Dictionary).get("sky", false)) and _cli_hour < 0.0:
+	if sky.env.background_mode == Environment.BG_SKY and _cli_hour < 0.0:
 		sky.hour = sim_hour
 
 
 func _enter(id: String, now := false) -> void:
 	super._enter(id, now)
 	_lit_t = 0.0
+
+
+## a room under the open sky in a house without one (the crown, the bridge: `airs` with "sky"), and a storey's own place where red ends ("amber")
+var _grades := {}
+var _amber := -1.0
+func _set_air(sp: Dictionary, k: float) -> void:
+	super._set_air(sp, k)
+	var env: Environment = sky.env
+	var open: bool = sp.get("sky", false)
+	if (env.background_mode == Environment.BG_SKY) != open:
+		env.background_mode = Environment.BG_SKY if open else Environment.BG_COLOR
+		sky.set_process(open)
+		sky.sun.visible = bool(sp.get("sun", open))
+		sky.hour = sim_hour if _cli_hour < 0.0 else _cli_hour
+		sky._update()
+	var a: float = sp.get("amber", Grade.AMBER)
+	if a != _amber and KFxSwitch.on("sn_grade"):
+		_amber = a
+		if not _grades.has(a):
+			_grades[a] = Grade.lut(a)
+		env.adjustment_color_correction = _grades[a]
 
 
 ## some hours go by with the eyes shut
@@ -347,4 +371,6 @@ func do_mask_on() -> void:
 
 func wear_mask(on: bool) -> void:
 	flags["mask"] = on
+	if on:
+		flags["mask.once"] = true
 	_mask_t = 2.6 if on else 0.0

@@ -7,6 +7,7 @@ extends "res://sanctum/sn_zone.gd"
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 var hours: Array = []                  # [Light3D, energy, when, floor]
+var beams: Array = []                  # [a drawn beam, its colour, its lamp, the lamp's energy when it was drawn]
 var snares: Array = []                 # [centre, radius or half sizes, act, when, armed, again, inside]
 
 
@@ -39,6 +40,25 @@ func at_hour(day: float, dawn: float, _h: float) -> void:
 		k = lerpf(float(q[3]), 1.0, k)
 		l.light_energy = float(q[1]) * k
 		l.visible = k > 0.004
+	for q: Array in beams:      # (what is drawn of a lamp in the air goes out with it)
+		if is_instance_valid(q[0]) and is_instance_valid(q[2]):
+			var e := (q[2] as Light3D).light_energy / maxf(float(q[3]), 0.0001) if (q[2] as Light3D).visible else 0.0
+			(q[0] as MeshInstance3D).visible = e > 0.004
+			((q[0] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("col", (q[1] as Vector3) * e)
+
+
+func shafts(nm: String, fr: Transform3D, wins: Array, lamp: Light3D, lo: Vector3, hi: Vector3, o := {}) -> MeshInstance3D:
+	return _beam(super.shafts(nm, fr, wins, lamp, lo, hi, o), lamp)
+
+
+func fall(nm: String, c: Vector3, foot: Vector2, head: Vector2, lamp: Light3D, o := {}) -> MeshInstance3D:
+	return _beam(super.fall(nm, c, foot, head, lamp, o), lamp)
+
+
+func _beam(mi: MeshInstance3D, lamp: Light3D) -> MeshInstance3D:
+	if mi != null:
+		beams.append([mi, (mi.material_override as ShaderMaterial).get_shader_parameter("col"), lamp, lamp.light_energy])
+	return mi
 
 
 ## r: a radius, or half sizes across the zone's axes (Vector3)
@@ -74,3 +94,10 @@ func stores() -> void:
 
 func portieres(_kit: Kit, _o: Dictionary) -> void:
 	pass
+
+
+## somebody arrives here who did not come by the door (T2 the cushion, T7 the tea): the zone's builder may have something ready for it (meta "receive": a Callable
+## that is told how he came)
+func receive(how: String) -> void:
+	if has_meta("receive"):
+		(get_meta("receive") as Callable).call(how)

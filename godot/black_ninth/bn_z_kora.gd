@@ -574,7 +574,7 @@ static func _alms(z: Node3D, k: Kit) -> void:
 			gn.position = up - Vector3(0, 3.24 * float(gs["d"]), 0))
 	var bowl := Vector3(-14.15, 1.02, -9.02)
 	z.call("use", bowl, "Put something in the bowl", func(_c: Dictionary) -> bool:
-		if not bool(host.call("hand_over", "bn_qud")):
+		if not bool(host.call("hand_over", "qud")):
 			host.call("sound", "coin", z.transform * bowl, 0.3)
 		else:
 			host.call("sound", "coin", z.transform * bowl, 1.0)
@@ -585,7 +585,7 @@ static func _alms(z: Node3D, k: Kit) -> void:
 		host.call("toast", "Something to give", "The bars are down before the coin has stopped turning. It is very quiet. On the back wall a small white face goes on grinning, at the height of one's knees when one is standing and of one's eyes when one has sat down.\n\nThere is still the bowl.", 11.0)
 		return true, {"reach": 1.7, "until": func() -> bool: return bool(host.call("has", "alms.given"))})
 	z.call("use", bowl + Vector3(-0.02, 0.0, -0.06), "Take a coin out of the bowl", func(_c: Dictionary) -> bool:
-		host.call("give", "bn_qud", 1)
+		host.call("give", "qud", 1)
 		st["free"] = true
 		host.call("sound", "coin", z.transform * bowl, 0.8)
 		host.call("sound", "latch", z.transform * Vector3(x1, 1.2, -9.9), 0.9)
@@ -678,7 +678,7 @@ static func _vault(z: Node3D, k: Kit) -> void:
 	k.push(xf)
 	Rooms.vault(z, k, xf)
 	k.pop()
-	z.call("bounce", xf.origin + Vector3(0, 2.3, 0), Vector3(7.4, 4.8, 7.4), {"energy": 0.9, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", xf.origin + Vector3(0, 2.3, 0), Vector3(7.4, 4.8, 7.4), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
 
 
 static func _bench(z: Node3D, k: Kit) -> void:
@@ -686,7 +686,7 @@ static func _bench(z: Node3D, k: Kit) -> void:
 	k.push(xf)
 	Rooms.bench(z, k, xf)
 	k.pop()
-	z.call("bounce", xf.origin + Vector3(0, 2.3, 0), Vector3(7.4, 4.8, 7.4), {"energy": 0.9, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", xf.origin + Vector3(0, 2.3, 0), Vector3(7.4, 4.8, 7.4), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
 	for s: float in [-1.0, 1.0]:
 		P.gates(z, "Small%s" % ("E" if s > 0.0 else "W"), Transform3D(Basis.IDENTITY, Vector3(s * 18.9, 0, 28.95)), 1.3, 2.4, {"one": true, "near": 1.7, "hue": "crimson"})
 
@@ -703,9 +703,9 @@ static func _light(z: Node3D) -> void:
 	# what comes in from the water: red (as long as nobody has built the water)
 	if not ((z.get("host") as Node).get("its_builders") as Dictionary).has("mouth"):
 		z.call("area", Vector3(0, 3.4, -23.6), Vector3(0, 0, 1), 8.6, 6.4, Color(1.0, 0.16, 0.07), 0.9, 12.0, {"fog": 0.6, "spec": 0.0})
-	z.call("bounce", Vector3(19.9, 3.7, 2.8), Vector3(9.6, 8.0, 51.5), {"energy": 0.9, "prop": 0.6, "without": ["flame"]})
-	z.call("bounce", Vector3(-19.9, 3.7, 2.8), Vector3(9.6, 8.0, 51.5), {"energy": 0.9, "prop": 0.6, "without": ["flame"], "more": true})
-	z.call("bounce", Vector3(0, 3.7, -19.0), Vector3(31.0, 8.0, 8.0), {"energy": 0.9, "prop": 0.6, "without": ["flame"], "more": true})
+	z.call("bounce", Vector3(19.9, 3.7, 2.8), Vector3(9.6, 8.0, 51.5), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"]})
+	z.call("bounce", Vector3(-19.9, 3.7, 2.8), Vector3(9.6, 8.0, 51.5), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true})
+	z.call("bounce", Vector3(0, 3.7, -19.0), Vector3(31.0, 8.0, 8.0), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true})
 	for q: Array in [[Vector3(18.9, 3.7, 15.3), Vector3(7.0, 7.4, 25.4)], [Vector3(18.9, 3.7, -9.9), Vector3(7.0, 7.4, 25.0)], [Vector3(-18.9, 3.7, 15.3), Vector3(7.0, 7.4, 25.4)], [Vector3(-18.9, 3.7, -9.9), Vector3(7.0, 7.4, 25.0)], [Vector3(0, 3.7, -18.9), Vector3(30.8, 7.4, 7.0)]]:
 		z.call("probe", q[0], q[1], {"off": Vector3(0, -1.6, 0), "far": 45.0})
 	z.call("dust", Vector3(18.9, 3.4, 3.0), Vector3(6.4, 6.0, 48.0), 260, Color(1.0, 0.72, 0.42), 0.010)

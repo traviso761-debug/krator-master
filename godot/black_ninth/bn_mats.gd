@@ -12,7 +12,7 @@ const PAT := "../patterns/"
 
 const SPEC := {
 	# masonry, black in five ways
-	"n.wall": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "4c4642", "sat": 0.35, "nscale": 0.95, "macro_k": 0.8, "rough_add": 0.08, "spec": 0.35},      # soot and limewash over rubble: the battered walls
+	"n.wall": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "47423f", "sat": 0.22, "nscale": 0.95, "macro_k": 0.38, "rough_add": 0.08, "spec": 0.35},      # soot and limewash over rubble: the battered walls
 	"n.wash": {"lib": "plaster.limewash.red", "tile": 2.6, "tint": "8a6a64", "gain": 0.7, "sat": 0.30, "nscale": 0.5, "macro_k": 0.7, "rough_add": 0.05, "spec": 0.35},      # the inner walls: red once, smoked since
 	"n.ox": {"lib": "plaster.limewash.red", "tile": 2.2, "tint": "d8a898", "gain": 0.62, "nscale": 0.5, "macro_k": 0.5, "spec": 0.35},      # oxblood, where it is kept fresh: reveals, the backs of niches
 	"n.stone": {"lib": "stone.fortress.block", "tile": 2.4, "tint": "d0cac4", "nscale": 0.8, "macro_k": 0.5, "rough_add": 0.02},
@@ -31,7 +31,7 @@ const SPEC := {
 	"n.ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "tint": "b8aca0", "sat": 0.45, "nscale": 0.7, "macro_k": 0.4},
 	"n.ganchw": {"lib": "plaster.ganch.carved", "tile": 1.4, "tint": "f0ece2", "sat": 0.0, "nscale": 1.1, "macro_k": 0.1, "gain": 1.1},
 	"n.white": {"lib": "stone.alabaster", "tile": 2.4, "tint": "eeece6", "sat": 0.22, "calm": 0.45, "rough_mul": 0.8, "macro_k": 0.15, "nscale": 0.15},
-	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "nscale": 0.5, "macro_k": 0.25, "spec": 0.3},      # the white storey's walls
+	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "calm": 0.6, "nscale": 0.5, "macro_k": 0.12, "spec": 0.3},      # the white storey's walls
 	"n.twig": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "6a3a30", "gain": 1.0, "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},      # the band of twigs under an eave, dyed oxblood
 	"n.twigk": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "3a3331", "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},
 	"n.oss": {"lib": "bone.ossuary", "tile": 1.5, "tint": "c8b8a0", "sat": 0.7, "nscale": 1.2, "macro_k": 0.3},
@@ -204,6 +204,12 @@ static func materials(m: RefCounted) -> void:
 	fl.set_shader_parameter("emission_strength", 0.8)
 	fl.set_shader_parameter("sway_amount", 0.10)
 	m.call("add", "flame", {"mat": fl, "cast": false, "lit": 1.0, "gi": Color(0.1, 0.05, 0.02), "emit": Color(1.0, 0.5, 0.2), "e": 0.8})
+	var fb: ShaderMaterial = fl.duplicate()      # a brazier's: broad flames, so less of it and redder, or it is a crown of white paper
+	fb.set_shader_parameter("emission_strength", 0.52)
+	fb.set_shader_parameter("sway_amount", 0.16)
+	fb.set_shader_parameter("color_core", Vector3(1.0, 0.70, 0.26))
+	fb.set_shader_parameter("color_mid", Vector3(1.0, 0.34, 0.035))
+	m.call("add", "flame.b", {"mat": fb, "cast": false, "lit": 1.0, "gi": Color(0.1, 0.05, 0.02), "emit": Color(1.0, 0.45, 0.15), "e": 0.6})
 
 
 static func paper(m: RefCounted, glow: Vector3, e: float, skin: Vector3, o: Dictionary) -> Dictionary:
@@ -303,6 +309,15 @@ static func sculpt(m: RefCounted, o: Dictionary) -> Dictionary:
 static func variant(m: RefCounted, key: String, name: String, o: Dictionary) -> String:
 	if not (m.get("added") as Dictionary).has(name):
 		var sp: Dictionary = ((m.get("added") as Dictionary)[key] as Dictionary).duplicate()
+		if not sp.has("mat"):      # (a stone out of SPEC, made only when it is asked for: its row with other words in it; a tint may be linear)
+			var row := sp.merged(o, true)
+			if row.get("tint") is Vector3:
+				var t: Vector3 = row["tint"]
+				var top := maxf(maxf(t.x, t.y), maxf(t.z, 1e-4))
+				row["tint"] = Color(t.x / top, t.y / top, t.z / top).linear_to_srgb().to_html(false)
+				row["gain"] = top
+			m.call("add", name, row)
+			return name
 		var s := (sp["mat"] as ShaderMaterial).duplicate() as ShaderMaterial
 		for q: String in o:
 			s.set_shader_parameter(q, o[q])

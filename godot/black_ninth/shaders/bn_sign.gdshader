@@ -23,45 +23,63 @@ uniform float rough_mul = 1.0;
 uniform float rough_add = 0.0;
 uniform float nscale = 0.6;
 uniform float edge = 0.0;               // metres: a drawn line round it, that far in
+uniform float age = 0.0;                // 0..1: made old: tea and smoke
 
 float h1(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
 
-float written(vec2 uv) {
+float written(vec2 uv, float sd) {      // (how much ink is here, the sheet's own grey)
 	if (lines > 0.0) {
 		vec2 m = vec2(margin * size.y / size.x, margin);
 		vec2 q = (uv - m) / (1.0 - 2.0 * m);
+		float lh = size.y * (1.0 - 2.0 * margin) / lines;
+		float su = size.x * (1.0 - 2.0 * m.x) / (lh * 0.78 * 16.0);
+		vec2 g = vec2(q.x * su, q.y * lines / 0.76 / 8.0);      // (without the jump from line to line, for the mipmaps)
+		vec2 gx = dFdx(g);
+		vec2 gy = dFdy(g);
 		if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 0.0;
 		float l = floor(q.y * lines);
 		float v = fract(q.y * lines);
-		float w = 1.0 - 0.35 * step(0.86, h1(l + seed * 7.1)) - 0.12 * h1(l * 1.7 + seed);
+		float w = 1.0 - 0.35 * step(0.86, h1(l + sd * 7.1)) - 0.12 * h1(l * 1.7 + sd);
 		if (q.x > w) return 0.0;
-		float row = floor(h1(l * 3.3 + seed) * 8.0);
-		float lh = size.y * (1.0 - 2.0 * margin) / lines;
-		float u = h1(l * 5.7 + seed) + q.x * size.x * (1.0 - 2.0 * m.x) / (lh * 0.78 * 16.0);
-		return texture(ink, vec2(u, (row + clamp((v - 0.12) / 0.76, 0.02, 0.98)) / 8.0)).r * step(0.12, v) * step(v, 0.88);
+		float row = floor(h1(l * 3.3 + sd) * 8.0);
+		float u = h1(l * 5.7 + sd) + q.x * su;
+		return textureGrad(ink, vec2(u, (row + clamp((v - 0.12) / 0.76, 0.02, 0.98)) / 8.0), gx, gy).r * step(0.12, v) * step(v, 0.88);
 	}
 	float h = 1.0 - 2.0 * margin;
 	float w = min(h * size.y * aspect / size.x, 0.94);
 	h = w * size.x / (size.y * aspect);
 	vec2 q = vec2((uv.x - 0.5) / w + 0.5, (uv.y - 0.5) / h + 0.5);
+	vec2 g = mix(at.xy, at.zw, q);
+	vec2 gx = dFdx(g);
+	vec2 gy = dFdy(g);
 	if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 0.0;
-	return texture(ink, mix(at.xy, at.zw, q)).r;
+	return textureGrad(ink, g, gx, gy).r;
 }
 
 void fragment() {
-	vec2 m = UV * size / tile;
-	vec3 a = texture(alb, m).rgb * tint;
+	vec2 uv = vec2(fract(UV.x), UV.y);      // (Kit.panel gives every panel a whole number of its own in UV.x)
+	float own = floor(UV.x);
+	float sd = seed + own * 0.37;
+	vec2 m = uv * size / tile + vec2(own * 0.31, own * 0.17);
+	vec3 t = texture(alb, m).rgb;
+	vec3 a = t * tint;
 	float r = texture(rgh, m).r * rough_mul + rough_add;
-	float k = smoothstep(0.25, 0.65, written(UV));
+	float w = written(uv, sd);
+	float far = lines > 0.0 ? fwidth(uv.y) * lines * 1.6 : fwidth(uv.y) * 7.0;      // (too small to be read: the grey of it)
+	float k = mix(smoothstep(0.25, 0.65, w), min(w * 1.5, 1.0), smoothstep(0.25, 0.8, far));
+	vec2 d = min(uv, 1.0 - uv) * size;
+	float e = min(d.x, d.y);
 	if (edge > 0.0) {
-		vec2 d = min(UV, 1.0 - UV) * size;
-		float e = min(d.x, d.y);
 		k = max(k, smoothstep(0.0035, 0.0015, abs(e - edge)));
+	}
+	if (age > 0.0) {      // (dipped in tea, and hung in smoke)
+		float g = dot(t, vec3(0.333));
+		a *= mix(vec3(1.0), vec3(0.62, 0.40, 0.22) * (0.75 + 0.5 * g), age * (0.72 + 0.28 * smoothstep(0.05, 0.0, e)));
 	}
 	vec3 c = col;
 	if (lines > 0.0) {
-		float l = floor((UV.y - margin) / (1.0 - 2.0 * margin) * lines);
-		c = mix(col, red, step(0.90, h1(l * 9.1 + seed)) * step(UV.x, 0.4));
+		float l = floor((uv.y - margin) / (1.0 - 2.0 * margin) * lines);
+		c = mix(col, red, step(0.90, h1(l * 9.1 + sd)) * step(uv.x, 0.4));
 	}
 	ALBEDO = mix(a, mix(c, a * 0.18, cut), k);
 	METALLIC = metal * k * (1.0 - cut);

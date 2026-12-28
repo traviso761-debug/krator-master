@@ -350,7 +350,8 @@ static func pull(k: Kit) -> String:
 # ------------------------------------------------------------------ ceilings
 ## THE CHOLET'S CEILING: a wheel in steps. steps: [[outline, half size, height of its soffit]] from the outside in; the room's own ceiling joins the
 ## first. Each step has a lip, a cove behind it lit in the storey's hue (`cove`, a key k.<hue>), and eight ribs that run down all of them to the hub; the
-## ninth spoke is the axle and comes through. o: soffits (keys, in turn), lip, rib, hub (radius), axle (how far it hangs down; 0 none), hz (a room's depth over its width), top
+## ninth spoke is the axle and comes through. o: soffits (keys, in turn), lip, rib, hub (radius), axle (how far it hangs down; 0 none), hz (a room's depth over its width), top,
+## open (Vector2: no hub but a hole of that radius, whose side goes up so far)
 static func ceiling(k: Kit, steps: Array, cove: String, o := {}) -> void:
 	var sof: Array = o.get("soffits", ["n.lac", "n.mgilt"])
 	var lip: String = o.get("lip", "n.giltb")
@@ -401,6 +402,11 @@ static func ceiling(k: Kit, steps: Array, cove: String, o := {}) -> void:
 				k.bx(rib, inn[i].length() - 0.055, y - 0.055, -w, inn[i].length() + 0.004, y + lh, w, 0.012, "")
 				k.pop()
 			out = wall
+		elif o.has("open"):      # no hub: the last step runs round a hole, and what stands in it is somebody else's floor (S7's: the white room's disc)
+			var q: Vector2 = o["open"]      # (its radius, how far up its side goes)
+			k.band(o.get("top", sof[j % sof.size()]), out, ring("circ", q.x), y, false)
+			k.lathe("n.lac", PackedVector2Array([Vector2(q.x, y + q.y), Vector2(q.x, y)]), 72, 0.0, TAU, true)
+			k.lathe(rib, PackedVector2Array([Vector2(q.x + 0.07, y + 0.002), Vector2(q.x + 0.05, y - 0.035), Vector2(q.x + 0.004, y - 0.030), Vector2(q.x - 0.002, y + 0.004)]), 72)
 		else:
 			var hub: float = o.get("hub", 0.42)
 			k.flat(o.get("top", sof[j % sof.size()]), out, y, false)
@@ -416,6 +422,39 @@ static func ceiling(k: Kit, steps: Array, cove: String, o := {}) -> void:
 			var ax: float = o.get("axle", 1.1)
 			if ax > 0.0:
 				k.lathe("n.iron", PackedVector2Array([Vector2(0.0, y - ax), Vector2(0.018, y - ax + 0.05), Vector2(0.045, y - ax + 0.34), Vector2(0.045, y - ax + 0.34), Vector2(0.075, y - ax + 0.36), Vector2(0.075, y - ax + 0.41), Vector2(0.032, y - ax + 0.43), Vector2(0.032, y)]), 12)
+
+
+## A LONG COFFER over an aisle or a table, in steps, each lit from the one before: from x0, z0 to x1, z1 at height y; steps: [[how far in, how far up], ...], each counted
+## from the first edge; o: soffits, lip, wheels (how many of the turned wheel in its last field, along the longer way), thick (of theirs)
+static func coffer(k: Kit, x0: float, z0: float, x1: float, z1: float, y: float, steps: Array, cove: String, o := {}) -> void:
+	var sof: Array = o.get("soffits", ["n.mgilt", "n.lac"])
+	var a := Rect2(x0, z0, x1 - x0, z1 - z0)
+	var ya := y
+	for j in steps.size():
+		var b := Rect2(x0, z0, x1 - x0, z1 - z0).grow(-float(steps[j][0]))
+		var yb := y + float(steps[j][1])
+		var p := a.position
+		var e := a.end
+		k.panel(cove, Vector3(p.x, ya, e.y), Vector3(p.x, ya, p.y), Vector3(p.x, yb, p.y), Vector3(p.x, yb, e.y), Vector3.RIGHT)
+		k.panel(cove, Vector3(e.x, ya, p.y), Vector3(e.x, ya, e.y), Vector3(e.x, yb, e.y), Vector3(e.x, yb, p.y), Vector3.LEFT)
+		k.panel(cove, Vector3(p.x, ya, p.y), Vector3(e.x, ya, p.y), Vector3(e.x, yb, p.y), Vector3(p.x, yb, p.y), Vector3.BACK)
+		k.panel(cove, Vector3(e.x, ya, e.y), Vector3(p.x, ya, e.y), Vector3(p.x, yb, e.y), Vector3(e.x, yb, e.y), Vector3.FORWARD)
+		var ra := PackedVector2Array([p, Vector2(e.x, p.y), e, Vector2(p.x, e.y)])
+		var rb := PackedVector2Array([b.position, Vector2(b.end.x, b.position.y), b.end, Vector2(b.position.x, b.end.y)])
+		k.band(sof[j % sof.size()], ra, rb, yb, false)
+		var lip := PackedVector2Array([Vector2(p.x, p.y), Vector2(p.x, e.y), e, Vector2(e.x, p.y)])
+		k.sweep(str(o.get("lip", "n.giltb")), lip, PackedVector2Array([Vector2(-0.045, 0.0), Vector2(-0.045, 0.055), Vector2(0.0, 0.075), Vector2(0.03, 0.055), Vector2(0.03, -0.03), Vector2(0.0, -0.04)]), ya, {"closed": true})
+		a = b
+		ya = yb
+	k.flat("n.lac", PackedVector2Array([a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]), ya + 0.001, false)
+	var n: int = o.get("wheels", 0)
+	for j in n:
+		var t := (j + 0.5) / n
+		var c := a.get_center()
+		var at := Vector3(lerpf(a.position.x, a.end.x, t), ya - 0.03, c.y) if a.size.x > a.size.y else Vector3(c.x, ya - 0.03, lerpf(a.position.y, a.end.y, t))
+		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), at))
+		wheel(k, minf(a.size.x, a.size.y) * 0.44, {"thick": float(o.get("thick", 0.026)), "beads": false, "sword": false})
+		k.pop()
 
 
 # ------------------------------------------------------------------ columns
@@ -512,13 +551,13 @@ static func bow(p: Kit, y: float, w: float, h: float, d: float, key: String, lin
 
 
 # ------------------------------------------------------------------ light
-static func flame(k: Kit, w := 0.045, h := 0.10) -> String:
-	var nm := "flame_%d_%d" % [roundi(w * 1000.0), roundi(h * 1000.0)]
+static func flame(k: Kit, w := 0.045, h := 0.10, key := "flame") -> String:
+	var nm := "flame_%d_%d%s" % [roundi(w * 1000.0), roundi(h * 1000.0), key.substr(5).replace(".", "_")]
 	if not k.has_part(nm):
 		var p := k.part(nm, 60.0)
 		k.shadeless(nm)
 		p.pid = 0
-		p.panel("flame", Vector3(-w, 0, 0), Vector3(w, 0, 0), Vector3(w, h, 0), Vector3(-w, h, 0), Vector3.BACK, Vector2(0, 1))
+		p.panel(key, Vector3(-w, 0, 0), Vector3(w, 0, 0), Vector3(w, h, 0), Vector3(-w, h, 0), Vector3.BACK, Vector2(0, 1))
 	return nm
 
 
@@ -655,7 +694,7 @@ static func brazier(k: Kit, p: Vector3, r := 0.42, y := 0.85, solid := true) -> 
 		q.tube("n.iron", _circle(r * 0.86, y * 0.42, 18), 0.012, 5)
 	k.put(nm, k.at(p))
 	for q: Array in [[0.0, 0.0, 1.0], [0.38, 0.25, 0.72], [-0.34, 0.30, 0.66], [0.10, -0.42, 0.78], [-0.28, -0.26, 0.58]]:
-		k.put(flame(k, 0.19, 0.62), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(q[2]) * r / 0.42), p + Vector3(float(q[0]) * r, y - 0.02, float(q[1]) * r)))
+		k.put(flame(k, 0.19, 0.62, "flame.b"), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(q[2]) * r / 0.42), p + Vector3(float(q[0]) * r, y - 0.02, float(q[1]) * r)))
 	if solid:
 		k.sol_cyl(p, r * 1.1, y)
 
@@ -837,6 +876,36 @@ static func rail(k: Kit, a: Vector2, b: Vector2, y: float, o := {}) -> void:
 	k.bx(o.get("key", "n.lac"), 0.0, 0.10, -0.035, L, 0.17, 0.035, 0.006)
 	k.quad(o.get("fill", "x.step"), Vector3(0, 0.17, 0), Vector3(L, 0.17, 0), Vector3(L, h - 0.12, 0), Vector3(0, h - 0.12, 0), Vector3.BACK)
 	k.sol_box(0.0, 0.0, -0.06, L, h, 0.06)
+	k.pop()
+
+
+## the rail of a flight: from the foot of its line a to its head b (on the noses of the treads), upright posts, everything else goes up with the stair. o: as rail
+static func slope(k: Kit, a: Vector3, b: Vector3, o := {}) -> void:
+	var h: float = o.get("h", 1.0)
+	var d := Vector2(b.x - a.x, b.z - a.z)
+	var L := d.length()
+	var s := (b.y - a.y) / L
+	var n := maxi(1, int(roundf(L / float(o.get("bay", 1.4)))))
+	k.push(Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)), a))
+	for j in n + 1:
+		if (j == 0 and o.get("no_first", false)) or (j == n and o.get("no_last", false)):
+			continue
+		k.put(_post(k, h, o.get("key", "n.lac"), o.get("line", "n.giltb"), o.get("bud", "n.gilt")), k.at(Vector3(L * j / n, s * L * j / n - 0.02, 0)))
+	for q: Array in [[o.get("key", "n.lac"), h - 0.10, h - 0.02, 0.045], [o.get("line", "n.giltb"), h - 0.125, h - 0.105, 0.020], [o.get("key", "n.lac"), 0.10, 0.17, 0.035]]:
+		var y0: float = q[1]
+		var y1: float = q[2]
+		var w: float = q[3]
+		var up := Vector3(-s, 1, 0).normalized()
+		k.quad(q[0], Vector3(0, y1, w), Vector3(L, y1 + s * L, w), Vector3(L, y1 + s * L, -w), Vector3(0, y1, -w), up)
+		k.quad(q[0], Vector3(0, y0, w), Vector3(L, y0 + s * L, w), Vector3(L, y0 + s * L, -w), Vector3(0, y0, -w), -up)
+		for t: float in [-1.0, 1.0]:
+			k.quad(q[0], Vector3(0, y0, t * w), Vector3(L, y0 + s * L, t * w), Vector3(L, y1 + s * L, t * w), Vector3(0, y1, t * w), Vector3(0, 0, t))
+			k.quad(q[0], Vector3(L * (t * 0.5 + 0.5), y0 + s * L * (t * 0.5 + 0.5), -w), Vector3(L * (t * 0.5 + 0.5), y0 + s * L * (t * 0.5 + 0.5), w), Vector3(L * (t * 0.5 + 0.5), y1 + s * L * (t * 0.5 + 0.5), w), Vector3(L * (t * 0.5 + 0.5), y1 + s * L * (t * 0.5 + 0.5), -w), Vector3(t, 0, 0))
+	k.quad(o.get("fill", "x.step"), Vector3(0, 0.17, 0), Vector3(L, 0.17 + s * L, 0), Vector3(L, h - 0.12 + s * L, 0), Vector3(0, h - 0.12, 0), Vector3.BACK)
+	var pts := PackedVector3Array()
+	for z: float in [-0.05, 0.05]:
+		pts.append_array(PackedVector3Array([Vector3(0, 0, z), Vector3(0, h, z), Vector3(L, s * L, z), Vector3(L, s * L + h, z)]))
+	k.sol_hull(pts)
 	k.pop()
 
 

@@ -392,6 +392,72 @@ static func coins(k: Kit, r := 0.30, h := 0.07, key := "n.gilt") -> String:
 	return nm
 
 
+## A SACK, full (part). kind 0, 1, 2: lying on its side, 0.78 long, its two ears at one end, each a little differently slumped; 3: standing, 0.62 high, its neck tied
+static func sack(k: Kit, kind := 0, key := "c.sack") -> String:
+	var nm := "sack%d_%s" % [kind, key.replace(".", "")]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var n := 28
+	var rows: Array = []
+	if kind < 3:
+		var L := 0.39
+		for r in 19:
+			var t := r / 9.0 - 1.0
+			var e := pow(maxf(0.0, 1.0 - pow(absf(t), 3.2)), 0.42)
+			var hw := 0.235 * e * (1.0 + 0.07 * sin(t * 3.0 + kind * 2.1)) + 0.035 * pow(absf(t), 6.0) + 0.02
+			var hh := 0.132 * e * (1.0 + 0.10 * sin(t * 2.2 + kind * 1.7 + 0.6)) + 0.008
+			var row := PackedVector3Array()
+			for c in n + 1:
+				var a := TAU * c / n
+				var q := V(signf(cos(a)) * pow(absf(cos(a)), 0.74), signf(sin(a)) * pow(absf(sin(a)), 0.80))
+				var fold := 0.012 * sin(5.0 * a + 4.0 * t + kind) * e + 0.010 * sin(11.0 * a + 9.0 * t) * pow(absf(t), 2.0)
+				var y := hh * (1.0 + q.y) + fold * maxf(0.0, q.y)
+				row.append(W(t * L + 0.015 * sin(a * 2.0 + kind), maxf(0.0, y - 0.012 * (1.0 - absf(q.y))), q.x * (hw + fold)))
+			rows.append(row)
+		p.sheet(key, rows, true, 1.0, true)
+		for s: float in [-1.0, 1.0]:      # its ears, and the string round each
+			p.push(p.at(W(L * 0.955, 0.05, s * 0.165)))
+			p.ball(key, W(0.045, 0.004, s * 0.030), 0.040, 8, 0.75)
+			p.tube("n.rope", PackedVector3Array([W(-0.012, 0.034, s * 0.006), W(0.022, 0.028, s * -0.026), W(0.020, -0.018, s * -0.020), W(-0.006, -0.028, s * 0.018), W(0.004, 0.030, s * 0.030)]), 0.005, 5)
+			p.pop()
+	else:
+		var prof: Array = [[0.0, 0.10], [0.004, 0.19], [0.05, 0.232], [0.16, 0.242], [0.29, 0.226], [0.40, 0.186], [0.47, 0.120], [0.505, 0.058], [0.525, 0.044], [0.55, 0.066], [0.60, 0.098], [0.612, 0.088], [0.56, 0.050], [0.53, 0.0]]
+		for r in prof.size():
+			var y: float = prof[r][0]
+			var R: float = prof[r][1]
+			var row := PackedVector3Array()
+			for c in n + 1:
+				var a := TAU * c / n
+				var f := 0.010 * sin(6.0 * a + y * 7.0) * smoothstep(0.0, 0.2, y) + 0.016 * sin(9.0 * a) * smoothstep(0.34, 0.5, y) * (R / 0.12)
+				row.append(W(cos(a) * (R + f), y, sin(a) * (R + f) * 0.86))
+			rows.append(row)
+		p.sheet(key, rows, true, 1.0, true)
+		var ring := PackedVector3Array()
+		for c in 13:
+			ring.append(W(cos(TAU * c / 12.0) * 0.052, 0.522 + 0.004 * sin(c * 2.0), sin(TAU * c / 12.0) * 0.045))
+		p.tube("n.rope", ring, 0.007, 6)
+	return nm
+
+
+## A WIDTH OF CLOTH with a lamp behind it (part, throws no shadow: what stands behind it throws one on it). key: a variant of h.veil with this size; it hangs from
+## the origin, w wide and h long, in so many folds
+static func width(k: Kit, nm: String, key: String, w: float, h: float, folds: float, deep := 1.0) -> String:
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		var rows: Array = []
+		for r in 25:
+			var t := r / 24.0
+			var row := PackedVector3Array()
+			for c in 17:
+				var u := c / 16.0
+				row.append(W(w * (u - 0.5), -h * t, deep * ((0.018 + 0.040 * t) * sin(u * TAU * folds + 0.7 * sin(t * 2.0)) + 0.03 * t * sin(u * 5.0 + 1.0))))
+			rows.append(row)
+		O.cloth(p, key, rows)
+		k.shadeless(nm)
+	return nm
+
+
 ## a coil of rope as it is hung up (part, on a peg at the origin, flat against z 0)
 static func rope(k: Kit, r := 0.22, key := "n.ropek") -> String:
 	var nm := "ropecoil_%d_%s" % [roundi(r * 100), key]
@@ -409,8 +475,9 @@ static func rope(k: Kit, r := 0.22, key := "n.ropek") -> String:
 
 
 # ------------------------------------------------------------------ what does something
-## A PANEL THAT TURNS about its upright middle, a wall on both sides: xf stands on its foot, x along the wall. face: Callable(kit, side) draws each side of
-## it on the plane z 0 looking to +z (side 0 the room's, 1 the other). It turns a quarter for whoever pushes it, by [E] from either side, and shuts itself
+## A PANEL THAT TURNS, a wall on both sides: xf stands on its foot, x along the wall. face: Callable(kit, side) draws each side of it on the plane z 0
+## looking to +z (side 0 the room's, 1 the other). It turns a quarter for whoever pushes it, away from him, by [E] from either side, and shuts itself. Its pin is a
+## hand's breadth from one edge (o.hinge -1 the left as the room sees it, 1 the right): about its middle it would leave two gaps, and nobody goes through either
 static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, face: Callable, o := {}) -> Dictionary:
 	var k := Kit.new()
 	var t: float = o.get("t", 0.16)
@@ -424,7 +491,8 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		k.bx("n.tar", x * w * 0.5 - 0.02, 0.0, -t * 0.5, x * w * 0.5 + 0.02, h, t * 0.5, 0.0, "tb")
 	k.sol_box(-w * 0.5, 0.0, -t * 0.5, w * 0.5, h, t * 0.5)
 	var n: Node3D = z.call("mover", name, k, xf, true)
-	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h}
+	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h, "dir": 1.0}
+	var pin := W((w * 0.5 - 0.045) * float(o.get("hinge", -1.0)), 0, 0)
 	var host: Node = z.get("host")
 	z.call("tick", func(dt: float) -> void:
 		d["look"] = float(d.get("look", 0.0)) - dt
@@ -434,6 +502,10 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 				d["held"] = 1.2
 		if d.has("force") and bool(d["force"]):
 			d["held"] = 1.0
+		if float(d["open"]) > 0.0:      # (it does not shut on whoever stands in it)
+			var lp: Vector3 = (z.transform * xf).affine_inverse() * (host.call("eye_feet") as Vector3)
+			if absf(lp.x) < w * 0.5 + 0.35 and absf(lp.z) < 1.15 and absf(lp.y) < 2.2:
+				d["held"] = maxf(0.6, float(d["held"]))
 		d["held"] = maxf(0.0, float(d["held"]) - dt)
 		var was: float = d["open"]
 		var now := move_toward(was, 1.0 if float(d["held"]) > 0.0 else 0.0, dt * 0.9)
@@ -442,12 +514,15 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		if was == 0.0:
 			host.call("sound", "door", z.transform * xf.origin, 0.5)
 		d["open"] = now
-		n.transform = xf * Transform3D(Basis(Vector3.UP, -PI * 0.5 * smoothstep(0.0, 1.0, now) * float(o.get("turn", 0.94))), Vector3.ZERO))
+		var b := Basis(Vector3.UP, -signf(pin.x) * float(d["dir"]) * PI * 0.5 * smoothstep(0.0, 1.0, now) * float(o.get("turn", 0.97)))
+		n.transform = xf * Transform3D(b, pin - b * pin))
 	for s: float in [-1.0, 1.0]:
 		z.call("use", xf * W(0, minf(1.25, h * 0.6), s * (t * 0.5 + 0.05)), str(o.get("prompt", "Push the panel")) if s > 0.0 else str(o.get("back", "Push the panel")), func(_c: Dictionary) -> bool:
 			if (o.get("when", Callable()) as Callable).is_valid() and not bool((o["when"] as Callable).call()):
 				host.call("toast", o.get("no", ["The panel", "It does not move."])[0], o.get("no", ["", "It does not move."])[1], 4.0)
 				return true
+			if float(d["open"]) == 0.0:
+				d["dir"] = s      # (from the room it goes into the wall, from the wall into the room)
 			d["held"] = 6.0
 			if o.has("then"):
 				(o["then"] as Callable).call()
@@ -637,3 +712,33 @@ static func spinners(z: Node3D, name: String, kit: Kit, at: Array, o := {}) -> D
 			gs[j] = p0.distance_to((at[j] as Transform3D).origin) / 5.5
 		st["go"] = gs
 	return st
+
+## STEAM off a kettle, smoke off a cone: three crossed ribbons, w across and h high, in the shader the monasteries use. o: tint, under, energy, opacity, speed, curl, drift
+static func steam(z: Node3D, name: String, p: Vector3, w := 0.16, h := 0.8, o := {}) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 14
+	for j in 3:
+		var a := PI * j / 3.0
+		var u := W(cos(a), 0, sin(a))
+		for r in n:
+			for q: Array in [[0.0, r], [1.0, r], [1.0, r + 1], [0.0, r], [1.0, r + 1], [0.0, r + 1]]:
+				var t := float(q[1]) / n
+				st.set_normal(W(-u.z, 0, u.x))
+				st.set_uv(V(q[0], t))
+				st.add_vertex(u * (float(q[0]) - 0.5) * w * (0.35 + 0.65 * t) + W(0, h * t, 0))
+	var s := ShaderMaterial.new()
+	s.shader = load("res://shaders/longsong_incense_smoke.gdshader")
+	for q: Array in [["smoke_tint", o.get("tint", W(0.62, 0.66, 0.72))], ["underglow_color", o.get("under", W(1.0, 0.62, 0.30))], ["underglow_strength", o.get("energy", 0.25)], ["opacity", o.get("opacity", 0.30)], ["rise_speed", o.get("speed", 0.42)],
+			["curl_amp", o.get("curl", w * 0.35)], ["wind_drift", o.get("drift", V(0.015, 0.008))]]:
+		s.set_shader_parameter(q[0], q[1])
+	var mi := MeshInstance3D.new()
+	mi.name = name
+	mi.mesh = st.commit()
+	mi.material_override = s
+	mi.position = p
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)
+	return mi
