@@ -2,8 +2,9 @@ extends Node3D
 ## THE THUNDERDOME, a working arena (job D of the asset-pack study, HANDOFF-PACK-LESSONS-2026-12-16.md; the owner chose the
 ## post-apoc kit's `arena`). A scene of its own: the building from the post-apoc kit pack, and on it the show that
 ## arena/arena_plan.gd keeps (KArenaPlan: the timetable, the cards, the stage sets, the places and the crowd's schedule).
-##   <godot> --path godot res://thunderdome_arena.tscn
-##   ... '--' --cam=seat|floor|box|high          where the camera stands (default high); keys 1-4 the same, Space pauses
+##   <godot> --path godot res://thunderdome_arena.tscn      with the shared toolbar: a camera to fly, who fights next, and a fighter
+##                                               to take in hand (arena/arena_host.gd, arena/arena_hand.gd); not with --shots or --perf
+##   ... '--' --cam=seat|floor|box|gate|high     where the camera stands at first (default high)
 ##   ... '--' --shots=<prefix> --at=30,80,...    a PNG at each show second (fixed 1/30 s steps), then quit
 ##   ... '--' --perf=<seconds> --perf-at=<s>     frame times measured for `perf` seconds from show second `perf-at`
 ##   ... '--' --pace=<k>                         every show time scaled by k (0.25: a session in about 2.5 minutes)
@@ -17,16 +18,24 @@ extends Node3D
 ##                canopy and chairs (BOX_COLOUR, used nowhere else in the arena), its own stair behind; its guests walk
 ##                in by the W gate and round the outer lane like everyone else
 ##   banners      hung at even steps from the cage's iron ring on the pit side, both ends on the ring
-##   the gates    the Cauldron's portcullis-and-gong rig (hero_station_rig.gd) in the E and W gate corridors, working as
-##                each bout's fighters come out; beast cages by the E (beast) gate
+##   the gates    a portcullis in the E and W gate corridors (arena/arena_gate.gd), wide and high enough for every set piece on its
+##                sledge, its bars drawn up into a frame over the lintel for whoever passes and down while a bout is fought
+##                (_step_bars), its gong struck as each bout's fighters come out; beast cages by the E (beast) gate. The pit's own
+##                gates before them, which the kit has too low for the set, are raised as high (arena/arena_pit_gate.gd)
 ##   the stage    each card's pieces (props packs: rocks, a felled tree, barricades, stakes, braziers) hauled in on a sledge
-##                through the E or W gate by two hands before the bout, and out after, outside the fighting circle
+##                through the E or W gate by two hands before the bout, one behind another, and out after it when the fallen
+##                have been dragged off, outside the fighting circle
 ##   the bouts    each card's fighters (the captives_and_arena people, their tier's outfit and weapon) and beasts walk out of
 ##                their gates and fight on the combat engine (krator/party/kparty_combat.gd); its result ends the bout
 ##   the crowd    the plan's spectators on the shared crowd (krator/sim_crowd.gd's external pool): they walk in, sit,
 ##                clap, rise and cheer when a fighter falls, and walk out; nobody sits where the floor cannot be seen
 
 const Plan := preload("res://arena/arena_plan.gd")
+const Gate := preload("res://arena/arena_gate.gd")
+const PitGate := preload("res://arena/arena_pit_gate.gd")
+const Ways := preload("res://arena/arena_ways.gd")
+const Host := preload("res://arena/arena_host.gd")
+const FlyCamera := preload("res://krator/fly_camera.gd")
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const SkyScript := preload("res://krator/sky.gd")
 
@@ -34,8 +43,10 @@ const BOX_COLOUR := "5b2a86"            # the box's purple: nothing else in the 
 const BANNER_COLOURS := ["8a3a2c", "3b7f6e", "c99a2e"]   # the kit's own three (its emblem plates)
 const SPECTATOR_PEOPLES := [["hazmat_and_trades", 0.35], ["frogmen", 0.25], ["izani", 0.25], ["bandits", 0.15]]
 const HAULERS := 12
-const DRAGGERS := 8                    # four pairs of attendants who drag the fallen off
-const DRAG_MPS := 0.9
+const DRAGGERS := 2 * Plan.DRAG_PAIRS  # the attendants who drag the fallen off
+const FLESH := 0.1                     # m a body reaches past its bones
+const SALUTE_S := 3.0                  # a bout's survivors stand this long, and then walk out
+const FILE_M := 0.6                    # what is left between two who go out by one gate, the one behind the other
 const WIN_CLIPS := ["fist_pump", "cheer_hands_up", "cheer_rally"]
 
 @export var show_pace := 1.0
@@ -50,10 +61,13 @@ var crowd: KratorSimCrowd = null
 var spawner: KratorCaravanSpawner = null
 var combat: Node = null
 var fighters: Array = []                 # [{node, side, kind, home (gate), creature}]
-var portcullis: Array = []
+var portcullis := {}                     # gate -> its portcullis (arena/arena_gate.gd)
 var piece_nodes := {}                    # piece id -> {node, sledge}
 var _glb_cache := {}
 var _slots := {}
+var crowd_on := true                     # the spectators are drawn
+var crowd_waits := false                 # the crowd stands as it is in this frame (its time is made up in the next)
+var _crowd_dt := 0.0
 var paused := false
 var shots: Array = []
 var shot_prefix := ""
@@ -70,8 +84,7 @@ var _perf_draws: Array = []
 var _perf_prims: Array = []
 var pool_max := 240
 var stats := {"arena_tris": 0, "pieces_drawn": 0, "bouts": [], "bouts_engine": 0, "crowd_max": 0, "fighters_missing": 0}
-var _after_walk := false
-var drags: Array = []                    # [{node, road, t0, pair}]: a fallen fighter or beast and the pair dragging it off
+var drags: Array = []                    # the fallen of the bout just fought, till they are off (`_lying`)
 var drag_hands := {}                     # attendant slot -> actor, this frame
 
 
@@ -96,6 +109,7 @@ func _ready() -> void:
 		pool_max = mini(pool_max, 60)
 	plan = Plan.new(5610, show_pace)
 	plan.set_pool(pool_max)
+	plan.lying = _lying
 	_stage()
 	_build_arena()
 	_build_stands()
@@ -106,7 +120,17 @@ func _ready() -> void:
 	add_child(spawner)
 	_build_crowd()
 	_place_camera()
+	if shot_prefix == "" and perf_s <= 0.0 and not headless_test:
+		mount_host()
 	print("THUNDERDOME census=%s pool=%d" % [plan.census(), pool_max])
+
+
+## the toolbar and the player's controls (arena/arena_host.gd). Shots, measurements and tests run the show without them, or mount them themselves
+func mount_host() -> Node:
+	var host := Host.new()
+	host.name = "Host"
+	add_child(host)
+	return host
 
 
 func phase_name() -> String:
@@ -122,8 +146,17 @@ func report() -> Dictionary:
 
 # ---------------------------------------------------------------------------- the place
 
-func _ground(_x: float, _z: float) -> float:
-	return 0.0
+## how high the ground is where people walk: on the kit's paving, which lies all round the pit out to PAVED_R. In the pit a bout is fought
+## on 0
+const PAVED_R := 28.0
+func _ground(x: float, z: float) -> float:
+	var r := Vector2(x, z).length()
+	return 0.06 * smoothstep(Plan.PIT_R - Plan.BODY_HALF, WALL_SAND, r) * smoothstep(PAVED_R + 0.2, PAVED_R, r)
+
+
+## what goes over it lengthwise, `way` to either side of there, on the highest it is under it
+func _on_ground(at: Vector3, way: Vector3) -> Vector3:
+	return Vector3(at.x, maxf(_ground(at.x, at.z), maxf(_ground(at.x + way.x, at.z + way.z), _ground(at.x - way.x, at.z - way.z))), at.z)
 
 
 func _stage() -> void:
@@ -159,7 +192,7 @@ func _stage() -> void:
 	sand.material_override = sm2
 	sand.name = "PitSand"
 	add_child(sand)
-	cam = Camera3D.new()
+	cam = FlyCamera.new()
 	cam.fov = 60.0
 	cam.far = 900.0
 	add_child(cam)
@@ -179,11 +212,13 @@ func _build_arena() -> void:
 	# the chain-link's materials, by the pack's surface families (the materials themselves carry no names)
 	chain_mats.clear()
 	var other_mats := {}
+	var fam := {_chain_mat(): "chain"}
 	var P: Dictionary = city.protos.get("post-apoc:arena#0", {})
 	for sd: Dictionary in P.get("surfaces", []):
 		var mt: Variant = sd.get("material")
 		if mt == null:
 			continue
+		fam[mt] = str(sd.get("fam", ""))
 		if str(sd.get("fam", "")) == "chain":
 			chain_mats[(mt as Object).get_instance_id()] = true
 		else:
@@ -193,6 +228,8 @@ func _build_arena() -> void:
 			push_warning("thunderdome: the chain-link's material is shared with another family; left as it is")
 			chain_mats.erase(k)
 	stats["stands_tris_cut"] = _strip_stands(arena_root, Transform3D.IDENTITY)
+	PitGate.raise(arena_root, fam)
+	Ways.open(arena_root, fam)
 	stats["chain_surfaces"] = chains
 	stats["chain_mats"] = chain_mats.size()
 	stats["arena_surfaces"] = surf_info.duplicate()
@@ -207,6 +244,8 @@ static func _stand_tri(c: Vector3) -> bool:
 	var r := Vector2(c.x, c.z).length()
 	if r < WALL_SAND and c.y < 0.15:
 		return true                        # the kit's pit discs and its ring line: the scene's sand is laid in their place
+	if r < 10.0 and c.y < 0.3:
+		return true                        # ... and the four loose tyres on them, which everyone would walk through
 	if r < 12.3 or r > 24.2 or c.y < 0.08:
 		return false
 	if absf(c.x) < 4.7 and c.z > 11.6:
@@ -556,7 +595,10 @@ func _build_box_and_banners() -> void:
 	_quad(m, "box", cp[0], cp[1], cp[2], cp[3], canopy_n)
 	_quad(m, "box", cp[0] - Vector3(0, 0.04, 0), cp[1] - Vector3(0, 0.04, 0), cp[2] - Vector3(0, 0.04, 0), cp[3] - Vector3(0, 0.04, 0), -canopy_n)
 	m.box("box", Vector3(Plan.BOX_W * 1.02 + 0.6, 0.35, 0.03), Transform3D(Basis.IDENTITY, Vector3(0, y_f - 0.15, zf + 0.42)))   # valance
-	m.box("box", Vector3(Plan.BOX_W - 0.3, y_b - dy - 0.1, 0.03), Transform3D(Basis.IDENTITY, Vector3(0, dy + (y_b - dy) * 0.5, zb + 0.05)))
+	# the back cloth in two, apart where the stair comes up between them
+	var cloth := hw - 0.15 - 0.65
+	for sx3: float in [-1.0, 1.0]:
+		m.box("box", Vector3(cloth, y_b - dy - 0.1, 0.03), Transform3D(Basis.IDENTITY, Vector3(sx3 * (0.65 + cloth * 0.5), dy + (y_b - dy) * 0.5, zb + 0.05)))
 	# the chairs: an iron frame, a purple seat and back
 	for bp: Dictionary in plan.box_places:
 		var feet: Vector3 = bp["pos"]
@@ -621,15 +663,15 @@ func _box_mat(key2: String) -> Material:
 	return KProcMesh.lib_mat("cloth.canvas", 0.8, BANNER_COLOURS[int(key2.trim_prefix("ban"))], 0.0, 0.9)
 
 
-## the portcullis-and-gong rigs in the E and W gate corridors, facing the pit; small beast cages by the E gate
+## the portcullises in the E and W gate corridors, facing the pit; small beast cages by the E gate
 func _build_gates() -> void:
 	for g: String in ["E", "W"]:
-		var x := 13.6 if g == "E" else -13.6
-		var yaw := -PI / 2 if g == "E" else PI / 2
-		var rig := KratorHeroStationRig.make("drum_cauldron_arena_portcullis_rig", Transform3D(Basis(Vector3.UP, yaw), Vector3(x, 0, 0)))
-		rig.name = "Portcullis" + g
-		add_child(rig)
-		portcullis.append(rig)
+		var sg := 1.0 if g == "E" else -1.0
+		var gate := Gate.make(sg)
+		gate.name = "Portcullis" + g
+		gate.transform = Transform3D(Basis(Vector3.UP, -sg * PI / 2), Vector3(sg * 13.6, 0, 0))
+		add_child(gate)
+		portcullis[g] = gate
 	var cage := _glb_node("res://data/props/trade/ironwood_arena_beast_cage.glb", "")
 	if cage != null:
 		for i in range(3):
@@ -639,6 +681,36 @@ func _build_gates() -> void:
 				c.position = Vector3(15.95, 0.46, 2.2)
 			c.rotation.y = -PI / 2
 			add_child(c)
+
+
+## the gates' bars (KArenaPlan.step_bars draws them up and lets them down). The plan knows when the set and its hands pass; it is
+## told here of the others: a fighter or a beast by the path it has before it (it comes in at a run and goes out at a walk), and at a
+## bout's end by the one it will take when it has saluted, the fallen by their attendants' times
+func _step_bars(step: float) -> void:
+	var due := {"E": INF, "W": INF}
+	for f: Dictionary in fighters:
+		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		if node == null:
+			continue
+		var g := String(f["home"])
+		var beast := node as KCombatCreature
+		var reach := half_of(node)
+		if _is_down(node):
+			# (one who falls in the gateway holds the bars up until it has been dragged clear)
+			due[g] = minf(due[g], Plan.gate_ahead(g, node.position, [], maxf(reach, 0.9)))
+			continue
+		var mps := KCombatCreature.WALK if beast != null else KFightBody.WALK
+		var way: Array = node.get("path")
+		var wait := 0.0
+		if plan.phase == "enter":
+			mps = (KCombatCreature.RUN if beast != null else KFightBody.RUN) / plan.pace
+		elif plan.phase == "after" and plan.t <= SALUTE_S * plan.pace:
+			wait = SALUTE_S * plan.pace - plan.t
+			way = plan.way_out(g, node.position)
+		due[g] = minf(due[g], wait + Plan.gate_ahead(g, node.position, way, reach) / (mps * maxf(1.0, float(node.get("pace")))))
+	plan.step_bars(step, due)
+	for g2: String in portcullis:
+		portcullis[g2].call("draw_bars", plan.bars_lift(g2))
 
 
 # ---------------------------------------------------------------------------- props from the packs
@@ -653,6 +725,9 @@ func _glb_scene(path: String) -> Node3D:
 		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(path, st) == OK:
 			root = doc.generate_scene(st) as Node3D
+			# (its collision boxes are meshes too, and would be drawn round it)
+			for box: Node in root.find_children("*-convcolonly", "", true, false):
+				box.free()
 	_glb_cache[path] = root
 	return root
 
@@ -719,8 +794,8 @@ func _step_stage() -> Dictionary:
 		(rec["sledge"] as Node3D).visible = moving
 		if rec["prop"] != null:
 			(rec["prop"] as Node3D).position.y = 0.15 if moving else 0.0
-		holder.position = at["pos"]
 		holder.rotation.y = float(at["yaw"])
+		holder.position = _on_ground(at["pos"], holder.basis.x * float(Plan.PIECES[s["kind"]][2])) if moving else at["pos"]
 		var hands: Array = at["hands"]
 		for k in range(hands.size()):
 			var slot := int(s.get("hand", 0)) * 2 + k
@@ -779,9 +854,12 @@ func _people_for(i: int) -> String:
 func _step_crowd(dt: float, haul: Dictionary) -> void:
 	if crowd == null:
 		return
+	_crowd_dt += dt
+	if crowd_waits:
+		return
 	var npcs: Array = crowd.get("npcs")
 	_slots = {}
-	var acts: Array = plan.crowd_actors()
+	var acts: Array = plan.crowd_actors() if crowd_on else []
 	stats["crowd_max"] = maxi(int(stats["crowd_max"]), acts.size())
 	for a: Dictionary in acts:
 		var si: int = a["si"]
@@ -796,14 +874,16 @@ func _step_crowd(dt: float, haul: Dictionary) -> void:
 		if slot3 < npcs.size():
 			_bind(npcs[slot3], drag_hands[d], slot3)
 	var t_p := Time.get_ticks_usec()
-	crowd.call("step_external_pool", dt, cam.global_position, _slots)
+	crowd.call("step_external_pool", _crowd_dt, cam.global_position, _slots)
+	_crowd_dt = 0.0
 	_pool_ms = float(Time.get_ticks_usec() - t_p) / 1000.0
 
 
 func _bind(e: Dictionary, a: Dictionary, slot: int) -> void:
 	_slots[slot] = true
 	e["exact_y"] = true
-	e["world_pos"] = a["pos"]
+	var at: Vector3 = a["pos"]
+	e["world_pos"] = Vector3(at.x, maxf(at.y, _ground(at.x, at.z)), at.z)
 	e["yaw"] = float(a["yaw"])
 	var moving := bool(a["moving"])
 	e["moving"] = moving
@@ -817,7 +897,6 @@ func _bind(e: Dictionary, a: Dictionary, slot: int) -> void:
 
 func _spawn_fighters(c: Dictionary) -> void:
 	_clear_fighters()
-	_after_walk = false
 	var n_in := 0
 	for side_key: String in ["a", "b"]:
 		var gate := "W" if side_key == "a" else "E"
@@ -837,7 +916,7 @@ func _spawn_fighters(c: Dictionary) -> void:
 					cr.position = outside
 					node = cr
 			else:
-				node = _gladiator(kind, String(spec.get("tier", "")), outside, 7000 + plan.n_bouts * 13 + i * 3 + (0 if side_key == "a" else 50))
+				node = _gladiator(kind, outside, 7000 + plan.n_bouts * 13 + i * 3 + (0 if side_key == "a" else 50))
 			if node == null:
 				stats["fighters_missing"] = int(stats["fighters_missing"]) + 1
 				continue
@@ -845,17 +924,25 @@ func _spawn_fighters(c: Dictionary) -> void:
 			node.call("go_to", plan.gate_road(gate).slice(1) + [spot])
 			fighters.append({"node": node, "side": "party" if side_key == "a" else "foe", "kind": kind, "home": gate, "creature": spec.has("fauna")})
 			n_in += 1
-	for r: Node in portcullis:
-		r.call("trigger_interaction")
+	for gate2: Node3D in portcullis.values():
+		(gate2.get("rig") as Node).call("trigger_interaction")
 
 
-func _gladiator(kind: String, tier: String, at: Vector3, seed_v: int) -> Node3D:
+## one of the arena's people as his kind comes out: his looks, his tier's outfit (which is his armour too), what he holds
+static func dress(kind: String, seed_v: int, kit: Dictionary) -> Dictionary:
+	var rec := KratorSimCrowd.build_cultural_record(seed_v, kit, Plan.FIGHTER_PEOPLE, String((Plan.KINDS[kind] as Dictionary).get("tier", "")))
+	# (the condemned man's tier names nothing for his hands, and then a stranger keeps what he was drawn with: a sickle, an oar, a sword and
+	# shield. He is to have no blade)
+	if kind == "unarmed":
+		rec["hold"] = null
+	return rec
+
+
+func _gladiator(kind: String, at: Vector3, seed_v: int) -> Node3D:
 	if not KratorSimCrowd.has_character_pieces():
 		return null
 	var fig := KratorSimCrowd.create_cached_figure("mpfb_male" if seed_v % 5 != 0 else "mpfb_female")
-	var rec := KratorSimCrowd.build_cultural_record(seed_v, fig.kit, Plan.FIGHTER_PEOPLE, tier)
-	if bool((Plan.KINDS.get(kind, {}) as Dictionary).get("bare", false)):
-		rec["hold"] = {}
+	var rec := dress(kind, seed_v, fig.kit)
 	if not rec.is_empty():
 		fig.apply(rec)
 		if rec.get("hold") is Dictionary and fig.has_method("hold"):
@@ -884,18 +971,11 @@ func _start_fight() -> void:
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
 	combat.call("setup", null, false)
-	combat.call("keep_in", Vector3.ZERO, Plan.PIT_R - 0.3)      # (the wall, less the tyres on its face)
+	call_out(combat, fighters, plan.n_bouts, plan.show_seed)
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
-		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if bool(f["creature"]):
-			combat.call("add_creature", node, f["side"])
-		else:
-			combat.call("add_body", node, f["side"], 1.0, _skills(String(f["kind"])))
-		var edge := float(plan.card.get("edge", 1.0))
-		if f["side"] == ("foe" if edge > 1.0 else "party"):
-			_give_edge((combat.call("fighter", node) as Dictionary).get("stats"), maxf(edge, 1.0 / edge))
 		sides[f["side"]] = int(sides[f["side"]]) + 1
+	combat.set("fence", _held)
 	if int(sides["party"]) == 0 or int(sides["foe"]) == 0:
 		plan.external_fights = false
 		return
@@ -905,33 +985,114 @@ func _start_fight() -> void:
 	stats["bouts_engine"] = int(stats["bouts_engine"]) + 1
 
 
+## a bout's fighters called out on the combat engine, on the arena's own terms, so that each card comes out near its odds (arena/README.md,
+## "The odds"). `who`: [{node, side ("party" the W gate, "foe" the E), kind, creature}]
+static func call_out(fight: Node, who: Array, bout: int, show: int) -> void:
+	# (every fight in the game starts from the same dice, and a fighter's own go by his name: a tiger would do the same things in the same order
+	# each time it was let in. A bout has its own, all of them, or one run of luck leans every bout of a card the same way)
+	var dice := "bout|%d|%d" % [show, bout]
+	(fight.get("director") as KCombatDirector).rng.seed = hash(dice)
+	# (of two who come within reach together, the one called out first strikes first: the gates take turns at it)
+	var first := "party" if bout % 2 == 0 else "foe"
+	var called := who.filter(func(f: Dictionary) -> bool: return f["side"] == first)
+	called.append_array(who.filter(func(f: Dictionary) -> bool: return f["side"] != first))
+	# (men against men: one of either gate whose heart fails him gives up, alone. Against beasts no man gives up: there is nobody to give up to.
+	# A gate's beasts, with no man among them, lose heart all together)
+	var men := who.all(func(f: Dictionary) -> bool: return not bool(f["creature"]))
+	fight.set("breaks", ["party", "foe"].filter(func(s: String) -> bool:
+		return men or who.all(func(f: Dictionary) -> bool: return f["side"] != s or bool(f["creature"]))))
+	for i in called.size():
+		var f: Dictionary = called[i]
+		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		if node == null:
+			continue
+		var kind := String(f["kind"])
+		var one: Dictionary
+		if bool(f["creature"]):
+			var own := _beast(kind, who.filter(func(o: Dictionary) -> bool: return o["side"] != f["side"]).size())
+			var spec := (node as KCombatCreature).spec
+			for k: String in own:
+				if k == "skills":
+					(spec["skills"] as Dictionary).merge(own["skills"], true)
+				else:
+					spec[k] = own[k]
+			one = fight.call("add_creature", node, f["side"])
+			if not one.is_empty():
+				one["band"] = "beasts of the " + String(f["side"])        # (the engine would have those of both gates in one)
+		else:
+			if men:
+				node.set_meta("band", String(node.name))
+			one = fight.call("add_body", node, f["side"], 1.0, _skills(kind))
+		if not one.is_empty():
+			(one["ai"] as KCombatAI).roll(hash("%s|%d" % [dice, i]))
+
+
+## the bout is held in by the pit wall and the set (arena_plan.gd `hold`); the gates are open again when it is over
+func _held(at: Vector3, who: Node3D) -> Vector3:
+	var side := float(((who as KCombatCreature).spec["body"] as Array)[2]) if who is KCombatCreature else Plan.BODY_HALF
+	return plan.hold(at, half_of(who), plan.phase != "fight", side)
+
+
+## how far a fighter's middle keeps from what it stands before: half a man's breadth, and of a beast its longest way, nose, tail or flank, for
+## it turns about
+static func half_of(who: Node3D) -> float:
+	if not who is KCombatCreature:
+		return Plan.BODY_HALF
+	return ((who as KCombatCreature).spec["body"] as Array).max()
+
+
 func _on_fight_over(w: String) -> void:
+	tend(combat, w)
 	plan.bout_over("a" if w == "party" else "b")
+
+
+## the bout is over. Those who won it and are on their feet, man or beast, have their wounds bound there and then: left to bleed, one in four
+## dropped within ten seconds of winning (arena/README.md, "The winners walk out"). The fallen lie until their attendants come: one who came to
+## would have the fight begin again
+static func tend(fight: Node, won: String) -> void:
+	for f: Dictionary in fight.get("fighters"):
+		if (f["ai"] as KCombatAI).out:
+			f["ko_t"] = -INF
+		elif f["side"] == won:
+			var st := f["stats"] as KCombatStats
+			for limb: Dictionary in st.limbs.values():
+				limb["bleed_rate"] = 0.0
+			KCombatWounds.treat(st, st.wounds.size())
 
 
 func _on_fighter_down(_m: Node3D, _by: Node3D, _z: String) -> void:
 	plan.fighter_down()
 
 
-## a card's underdog made a match (its `edge`, Plan.CARDS): more skilled by as much, and a blow does it so much less harm
-static func _give_edge(st: KCombatStats, k: float) -> void:
-	if st == null or k <= 1.0:
-		return
-	for s: String in ["martial_arts", "melee_attack", "melee_defense", "dodge", "toughness", "strength", "dexterity"]:
-		st.set(s, maxf(float(st.get(s)), minf(float(st.get(s)) * k, 95.0)))
-	st.harm_k = 1.0 / k
-	st.recalculate_derived(true)
-
-
 static func _skills(kind: String) -> Dictionary:
 	match kind:
 		"champion":
-			return {"melee_atk": 72.0, "melee_def": 66.0, "dodge": 55.0, "toughness": 70.0, "strength": 70.0}
+			# (two men at once are far more than twice one: it takes his blade, his harness and his nerve to hold them near the odds)
+			return {"melee_atk": 90.0, "melee_def": 84.0, "dodge": 55.0, "toughness": 90.0, "strength": 70.0, "dexterity": 90.0, "leadership": 80.0,
+				"armour": [0.46, 0.82, 0.39]}
 		"unarmed":
-			return {"melee_atk": 28.0, "melee_def": 22.0, "dodge": 35.0, "toughness": 35.0, "strength": 45.0}
+			# (his fists go by martial_arts: left out it is 60, better than the armed man's blade)
+			return {"martial_arts": 40.0, "melee_atk": 28.0, "melee_def": 22.0, "dodge": 35.0, "toughness": 35.0, "strength": 45.0}
 		"netter":
 			return {"melee_atk": 58.0, "melee_def": 52.0, "dodge": 60.0, "toughness": 50.0, "strength": 55.0}
 	return {"melee_atk": 56.0, "melee_def": 54.0, "dodge": 45.0, "toughness": 58.0, "strength": 60.0}
+
+
+## what the pit's own beasts have over the wild ones of their kind (kcombat_bestiary.gd), by how many men they are let in on. Two tigers are
+## kept: an old slow one for a condemned man alone, and a killer, thick of hide, for two men. Neither gives ground (`give_s`): a tiger's
+## reach is the longer, and when it backed off from a man who came on, the frame rate settled who struck first
+static func _beast(kind: String, against: int) -> Dictionary:
+	match kind:
+		"tiger":
+			if against < 2:
+				return {"skills": {"dodge": 35.0, "dexterity": 40.0}, "hit": 0.74, "give_s": 0.0}
+			return {"skills": {"toughness": 84.0}, "armour": [0.28, 0.25, 0.28], "hit": 1.25, "give_s": 0.0}
+		"lizard":
+			return {"skills": {"toughness": 90.0}, "armour": [0.30, 0.75, 0.12], "hit": 1.8}
+		"beetle":
+			# (both its blows go for the legs, where a man of the pit wears greaves)
+			return {"hit": 1.41}
+	return {}
 
 
 func _clear_fighters() -> void:
@@ -939,107 +1100,128 @@ func _clear_fighters() -> void:
 		combat.queue_free()
 		combat = null
 	for f: Dictionary in fighters:
-		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if is_instance_valid(node):
-			var hold: Variant = node.get("holder")
-			if hold is Node3D and is_instance_valid(hold):
-				(hold as Node3D).queue_free()
-			node.queue_free()
+		if is_instance_valid(f["node"]):
+			_take_out(f["node"])
 	fighters.clear()
 
 
+func _take_out(node: Node3D) -> void:
+	var hold: Variant = node.get("holder")
+	if hold is Node3D and is_instance_valid(hold):
+		(hold as Node3D).queue_free()
+	node.queue_free()
+
+
 func _is_down(node: Node3D) -> bool:
-	if combat == null or not is_instance_valid(node):
-		return false
-	var cond := String(combat.call("condition", node)).to_lower()
-	return cond.contains("down") or cond.contains("dead") or cond.contains("out")
+	return combat != null and is_instance_valid(node) and String(combat.call("condition", node)) == "down"
 
 
-## the fallen, each dragged off by a pair of attendants: they walk in from off stage through the fallen's own gate,
-## take hold and drag it back out the same way; a pair takes the next body when it is done with one
-func _start_drags() -> void:
-	var pair_free := [plan.clock, plan.clock, plan.clock, plan.clock]
-	var k := 0
+## how a body lies, by its bones: the middle of it, which way its length runs (a man's from his hips to his head), half its length and half
+## its breadth
+static func lies(node: Node3D) -> Dictionary:
+	var body: Node3D = node.get("holder") if node.get("holder") is Node3D else node
+	var yaw := node.rotation.y
+	var at: Array = []
+	for sk: Skeleton3D in body.find_children("*", "Skeleton3D", true, false):
+		var bone := func(b: int) -> Vector3: return sk.global_transform * sk.get_bone_global_pose(b).origin
+		at.append_array(range(sk.get_bone_count()).map(bone))
+		if sk.find_bone("Hips") >= 0 and sk.find_bone("Head") >= 0:
+			var up: Vector3 = bone.call(sk.find_bone("Head")) - bone.call(sk.find_bone("Hips"))
+			yaw = atan2(up.x, up.z)
+	var turned := at.map(func(p: Vector3) -> Vector3: return p.rotated(Vector3.UP, -yaw))
+	var lo: Vector3 = turned.reduce(func(m: Vector3, p: Vector3) -> Vector3: return m.min(p), Vector3.INF)
+	var hi: Vector3 = turned.reduce(func(m: Vector3, p: Vector3) -> Vector3: return m.max(p), -Vector3.INF)
+	var mid := ((lo + hi) * 0.5).rotated(Vector3.UP, yaw)
+	return {"pos": Vector3(mid.x, 0, mid.z), "yaw": yaw, "half": (hi.z - lo.z) * 0.5 + FLESH, "wide": (hi.x - lo.x) * 0.5 + FLESH}
+
+
+## the fallen, when the floor is to be struck: the plan has each dragged off by a pair of attendants (arena_plan.gd `_fetch`)
+func _lying() -> Array:
+	drags = []
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node) or not _is_down(node):
-			continue
-		f["down"] = true
-		var g := String(f["home"])
-		var p0 := node.global_position
-		var road: Array = plan.gate_road(g) + [Vector3(p0.x, 0, p0.z)]
-		var L := KArenaPlan.path_len(road)
-		var pair := k % 4
-		var t0: float = float(pair_free[pair]) + 1.5 * plan.pace * float(k / 4)
-		drags.append({"node": node, "road": road, "t0": t0, "pair": pair, "L": L})
-		pair_free[pair] = t0 + (L / Plan.WALK_MPS + L / DRAG_MPS) * plan.pace
-		k += 1
-	stats["dragged"] = int(stats.get("dragged", 0)) + k
+		if node != null and _is_down(node):
+			f["down"] = true
+			drags.append(lies(node).merged({"node": node, "from": node.global_transform}))
+	stats["dragged"] = int(stats.get("dragged", 0)) + drags.size()
+	return drags
 
 
 func _step_drags() -> void:
 	drag_hands = {}
-	var keep: Array = []
 	for d: Dictionary in drags:
+		var at := plan.drag_at(d)
+		var hands: Array = at["hands"]
+		for k in range(hands.size()):
+			drag_hands[int(d["pair"]) * 2 + k] = hands[k]
 		var node: Node3D = d["node"] if is_instance_valid(d["node"]) else null
-		var road: Array = d["road"]
-		var L: float = d["L"]
-		var Tw := L / Plan.WALK_MPS * plan.pace
-		var Td := L / DRAG_MPS * plan.pace
-		var e: float = plan.clock - float(d["t0"])
-		if e < 0.0:
-			keep.append(d)
+		if node == null:
 			continue
-		var base := int(d["pair"]) * 2
-		if e < Tw:
-			var w: Array = KArenaPlan.along(road, e / Tw * L)
-			var yaw: float = w[1]
-			var side := Vector3(cos(yaw), 0, -sin(yaw))
-			for sg in range(2):
-				drag_hands[base + sg] = {"pos": (w[0] as Vector3) + side * (0.5 if sg == 0 else -0.5), "yaw": yaw, "moving": true, "clip": "walk"}
-			keep.append(d)
-		elif e < Tw + Td:
-			var dd := L - (e - Tw) / Td * L
-			var at: Array = KArenaPlan.along(road, dd)
-			var ahead: Array = KArenaPlan.along(road, maxf(dd - 0.5, 0.0))
-			var dv: Vector3 = (ahead[0] as Vector3) - (at[0] as Vector3)
-			var dy := atan2(dv.x, dv.z) if Vector2(dv.x, dv.z).length() > 1e-4 else 0.0
-			var fwd := Vector3(sin(dy), 0, cos(dy))
-			var side2 := Vector3(fwd.z, 0, -fwd.x)
-			if is_instance_valid(node):
-				node.global_position = Vector3((at[0] as Vector3).x, 0.0, (at[0] as Vector3).z)
-				node.rotation.y = dy + PI
-			for sg2 in range(2):
-				drag_hands[base + sg2] = {"pos": (at[0] as Vector3) + fwd * 1.3 + side2 * (0.4 if sg2 == 0 else -0.4), "yaw": dy, "moving": true, "clip": "pull"}
-			keep.append(d)
-		else:
-			# off stage, behind the screen: gone from the show
-			if is_instance_valid(node):
-				var hold: Variant = node.get("holder")
-				if hold is Node3D and is_instance_valid(hold):
-					(hold as Node3D).queue_free()
-				node.queue_free()
-	drags = keep
+		if at["gone"]:
+			_take_out(node)
+			continue
+		var was := Transform3D(Basis(Vector3.UP, d["yaw"]), d["pos"])
+		var turn := Basis(Vector3.UP, at["yaw"])
+		var now := Transform3D(turn, _on_ground(at["pos"], turn.z * float(d["half"])))
+		node.global_transform = now * was.affine_inverse() * (d["from"] as Transform3D)
+	drags = drags.filter(func(d: Dictionary) -> bool: return not plan.drag_at(d)["gone"])
 
 
-## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate
+## the bout's fighters who are on their feet, between so and so far from the middle
+func _on_feet(from: float, to: float) -> Array:
+	return fighters.filter(func(f: Dictionary) -> bool:
+		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
+		var r := Vector2(node.position.x, node.position.z).length() if node != null else INF
+		return r >= from and r < to and not _is_down(node))
+
+
+## ... where the house can see them
+func _still_in() -> Array:
+	return _on_feet(0.0, Plan.SCREEN_R)
+
+
+## after the bout they walk back out, each by his own gate, the one nearest it first and the next as soon as he will not walk into him. One
+## whom something has stopped is sent on
 func _walk_out() -> void:
-	if combat != null:
-		combat.call("keep_in", Vector3.ZERO, INF)                      # (the gates are open)
+	var line := _still_in()
+	var way := func(f: Dictionary) -> Array: return plan.way_out(String(f["home"]), (f["node"] as Node3D).position)
+	var to_go := func(f: Dictionary) -> float: return Plan.path_len([(f["node"] as Node3D).position] + way.call(f))
+	line.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return to_go.call(a) < to_go.call(b))
+	var before := {}                       # gate -> the last one to go by it
+	for f: Dictionary in line:
+		var node := f["node"] as Node3D
+		if not f.has("off_at"):
+			var o: Dictionary = before.get(f["home"], {})
+			var room := 0.0 if o.is_empty() else half_of(o["node"]) + half_of(node) + FILE_M - float(to_go.call(f)) + float(to_go.call(o))
+			f["off_at"] = maxf(plan.t, float(o.get("off_at", 0.0)) + room / KCombatCreature.WALK)
+			node.call("stop")
+		before[f["home"]] = f
+		if plan.t < float(f["off_at"]) or not (node.get("path") as Array).is_empty():
+			continue
+		node.call("go_to", way.call(f))
+		node.set("_run", false)            # (whoever has more than 6 m to go would run it)
+
+
+## the arena has called time on a bout nobody has won: those still up stand where they are and let each other be
+func _call_off() -> void:
+	for f: Dictionary in combat.get("fighters"):
+		if not (f["ai"] as KCombatAI).out:
+			combat.call("_set_side", f, "neutral")
+			(f["member"] as Node3D).call("stop")
+	tend(combat, "neutral")
+
+
+## the ones no bout steps, held in by the pit all the same: who gave the bout up stands by until it is over, and in the change of the floor
+## its survivors keep walking off, to the end of their road: the sledges come by there (the fallen lie until their attendants come)
+func _step_free(dt: float) -> void:
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
-		if not is_instance_valid(node):
+		if node == null or bool(f.get("down", false)) or (plan.phase in ["fight", "after"] and (combat.get("bodies") as Array).has(node)):
 			continue
-		var down := false
-		if combat != null:
-			var cond := String(combat.call("condition", node))
-			down = cond.to_lower().contains("down") or cond.to_lower().contains("dead") or cond.to_lower().contains("out")
-		if down:
-			continue
-		var g := String(f["home"])
-		var back: Array = plan.gate_road(g)
-		back.reverse()
-		node.call("go_to", back)
+		node.call("step", dt)
+		node.position = _held(node.position, node)
+		if plan.phase in ["change", "empty"] and (node.get("path") as Array).is_empty() and node.position.length() > Plan.SCREEN_R:
+			_take_out(node)
 
 
 # ---------------------------------------------------------------------------- the clock
@@ -1058,35 +1240,30 @@ func _process(dt: float) -> void:
 			"gong":
 				_start_fight()
 			"bout_over":
-				pass
-			"phase":
-				if String(ev["phase"]) in ["change", "empty"]:
-					_start_drags()
+				if String(ev["winner"]) == "draw" and combat != null:
+					_call_off()
 	if plan.phase == "enter":
+		# (at the show's own pace, as the set and its hands: they are through the gates, and the bars down, before the gong)
 		for f: Dictionary in fighters:
 			if is_instance_valid(f["node"]):
-				(f["node"] as Node3D).call("step", step)
+				(f["node"] as Node3D).call("step", step / plan.pace)
 	elif combat != null and plan.phase == "fight":
 		combat.call("step", step)
+		_step_free(step)
 	elif plan.phase == "after":
-		if not _after_walk and plan.t > 3.0 * plan.pace:
-			_after_walk = true
+		if plan.t > SALUTE_S * plan.pace:
 			_walk_out()
 		if combat != null:
 			combat.call("step", step)
+		_step_free(step)
+		plan.leaving = not _still_in().is_empty()
 	elif plan.phase in ["change", "empty"]:
-		# the bout's survivors keep walking off; the fallen lie until their attendants come
-		for f: Dictionary in fighters:
-			var fo: Variant = f["node"]
-			if is_instance_valid(fo) and not bool(f.get("down", false)):
-				(fo as Node3D).call("step", step)
-		# (after a bout called a draw both sides are still in their guard, and it is their brains that pose them)
-		if combat != null:
-			(combat.get("director") as KCombatDirector).tick(step)
+		_step_free(step)
 	var t_b := Time.get_ticks_usec()
 	_step_drags()
-	for r: Node in portcullis:
-		r.call("step_station", step)
+	for gate: Node3D in portcullis.values():
+		(gate.get("rig") as Node).call("step_station", step)
+	_step_bars(step)
 	var haul := _step_stage()
 	var t_c := Time.get_ticks_usec()
 	_step_crowd(step, haul)
@@ -1151,7 +1328,13 @@ func _perf(dt: float) -> void:
 # ---------------------------------------------------------------------------- the camera
 
 func _place_camera() -> void:
-	match cam_mode:
+	var v := view_of(cam_mode)
+	cam.look_from(v[0], v[1])
+
+
+## one of the scene's views: [the eye, what it looks at]
+func view_of(mode: String) -> Array:
+	match mode:
 		"seat":
 			# a seated spectator's eye, the fourth row, the south-east quadrant, looking at the floor
 			# (a place nobody of the pool takes, so the eye is not inside a spectator)
@@ -1164,29 +1347,12 @@ func _place_camera() -> void:
 				if not taken.has(i6) and int(p["quad"]) == 0 and int(p["row"]) == 3 and float(p["aisle_d"]) > 2.0:
 					pl = p
 					break
-			var e: Vector3 = (pl.get("pos", Vector3(14, 5, 12)) as Vector3) + Vector3(0, Plan.EYE_SEATED, 0)
-			cam.position = e
-			cam.look_at(Vector3(-2, 0.8, -3), Vector3.UP)
+			return [(pl.get("pos", Vector3(14, 5, 12)) as Vector3) + Vector3(0, Plan.EYE_SEATED, 0), Vector3(-2, 0.8, -3)]
 		"floor":
-			cam.position = Vector3(-7.5, 1.65, 4.0)
-			cam.look_at(Vector3(4, 2.4, -6), Vector3.UP)
+			return [Vector3(-7.5, 1.65, 4.0), Vector3(4, 2.4, -6)]
 		"box":
 			# a box guest's eye, front chairs, between the middle two
-			cam.position = Vector3(0.0, Plan.box_deck() + Plan.BENCH_H - Plan.SEAT_UP + Plan.EYE_SEATED + 0.1, -(Plan.BOX_R0 + Plan.BOX_SEAT_IN + 0.35))
-			cam.look_at(Vector3(0, 0.8, 1.0), Vector3.UP)
+			return [Vector3(0.0, Plan.box_deck() + Plan.BENCH_H - Plan.SEAT_UP + Plan.EYE_SEATED + 0.1, -(Plan.BOX_R0 + Plan.BOX_SEAT_IN + 0.35)), Vector3(0, 0.8, 1.0)]
 		"gate":
-			cam.position = Vector3(-9.0, 1.7, -0.8)
-			cam.look_at(Vector3(12, 1.5, 0), Vector3.UP)
-		_:
-			cam.position = Vector3(0, 26, 38)
-			cam.look_at(Vector3(0, 1, -2), Vector3.UP)
-
-
-func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and (ev as InputEventKey).pressed:
-		var k := (ev as InputEventKey).keycode
-		if k == KEY_SPACE:
-			paused = not paused
-		elif k >= KEY_1 and k <= KEY_5:
-			cam_mode = ["high", "seat", "floor", "box", "gate"][k - KEY_1]
-			_place_camera()
+			return [Vector3(-9.0, 1.7, -0.8), Vector3(12, 1.5, 0)]
+	return [Vector3(0, 26, 38), Vector3(0, 1, -2)]

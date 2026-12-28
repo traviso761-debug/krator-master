@@ -93,6 +93,30 @@ The run, now what a walker is mostly seen in, threw its heels up to its own seat
 of any long coat: the shin now comes to level and no further, as the captured runner's does (`_low_heel` in `kchar_figure.gd`; for everyone
 who runs, and nothing of the leg that bears is changed).
 
+A fighter's feet hold too, on a `KFightBody` with no fight on and in one (2026-12-23; the same test): 0.4 to 1.7 cm a step, where in a
+running game a run slid 50 to 68, a walk 25 to 44 and a guarded advance 10 to 24. In a fight the brain has the figure's clock, so
+`kparty_combat.gd` `_pose` gives it the pace (`legs_rate`) and how long the body has gone (`legs_dt`), and it takes them only while it
+stands or closes in: every blow lands on the frame it did. Two things still slide, for the player and the party as well: the quarter second
+in which a gait fades in or a run drops to a walk, the foot going with the body, which in a fight is about half the time on the legs; and a
+step to the side or back, 3 % of it, nearly all while the body turns about. No clip is right for those: `walk_back` (some 1.5 m/s by the
+man's foot) is there and not used, and `fight_step_l` and `fight_step_r` go as far ahead as they go aside. Missing are loops that walk and
+run straight to the left and to the right, and a run backwards. One walked by hand in first person faces where it looks and needs them most.
+
+The fight's clock was put right the same day, at the owner's word (`tests/fight_pace_test.gd`). In a running game every brain in a fight was
+ticked twice a frame, by `combat.step` and by its director's own `_process`, which `kparty_combat.gd` `setup` switched off before the
+director was in the tree: Godot switches a script's `_process` on when its node gets ready, whatever was set before. So a blow landed in
+half its clip's time, and a beast's while its clip, which went at its right speed, was not half way to the strike; stamina, bleeding and
+statuses ran twice as fast; and a fight went on through a pause. It is ticked once now, as the headless tests always had it, and a blow
+takes about twice as long as it did. What fighters think, wait and walk between blows was never doubled, so a bout in the arena is up to
+three fifths longer, not twice as long.
+
+One thing it tipped, the arena's cards: from one blow to the next less of the shell beetle's time is that clock's than of a man's (1.8 s to
+2.4). At the owner's word (2026-12-24) the beetle's blows were made a twenty-fifth lighter than its bulk makes them (`hit`, in its row in
+`kcombat_bestiary.gd`) and the champion tougher; then the pit was made to hold its fighters, and no fighter gives ground for ever any more
+(`arena/README.md`, "The pit holds its fighters"; `kcombat_ai.gd`, `kcombat_director.gd`). The counts all this was set by were fought by men
+without their outfits, and an outfit is armour in a fight. So the same day all eight cards were set once more, on the arena's own bouts and
+each to its odds, by numbers that are the pit's alone (`thunderdome_arena.gd` `_skills`, `_beast`): `arena/README.md`, "The odds".
+
 What the captured motion still adds: feet that hold to under half a centimetre and lie on the ground as it slopes, gaits blended with the
 speed and not switched, and a lean into turns and stops. Heels that come down were on this list too: the walk clip carried each bearing heel
 8 to 9 cm up, on the man and the woman alike, a tiptoe. It is put right for everybody as the clips are loaded (2026-12-23,

@@ -326,8 +326,8 @@ func _apply_temporal_freeze_status(ent: Dictionary, frozen: bool) -> void:
 	var fig: KCharFigure = ent.get("fig") as KCharFigure
 	if fig != null:
 		if frozen:
-			fig.cloth = false
 			fig.set_process(false)
+			fig.cloth = false
 			if fig.player != null:
 				fig.player.speed_scale = 0.0
 				fig.player.pause()
@@ -659,7 +659,6 @@ func _spawn_hostile_extraplanar_npc(E: Dictionary, pos: Vector3, face_ry: float)
 	brain.actor_3d = holder
 	brain.stance = int(E.get("stance", KCombatBrain.Stance.AGGRESSIVE))
 	brain.hitstop_remaining = 999999.0
-	brain.set_process(false)
 	holder.add_child(brain)
 	if combat_director != null:
 		combat_director.register_fighter(brain)

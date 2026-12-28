@@ -278,12 +278,13 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 	var base_dist := float(link.get("dist_m", 1.08))
 	if bool(link.get("lunge", false)) and attacker.stats != null:
 		base_dist *= attacker.stats.lunge_multiplier()
-	# (a rider in the saddle, or the beast under her, keeps a foe on foot its girth further off: KCombatAI.girth_of)
-	base_dist += KCombatAI.girth_of(attacker.actor_3d) + KCombatAI.girth_of(defender.actor_3d)
-	# (and an animal or a machine is struck from outside its own bulk)
-	if attacker.actor_3d != null:
-		var from := attacker.actor_3d.global_position if attacker.actor_3d.is_inside_tree() else attacker.actor_3d.position
-		base_dist += KCombatAI.bulk_of(defender.actor_3d, from)
+	# (one in the saddle strikes from her beast's girth further off. What the one struck adds, a beast's body as it turns,
+	# is taken each frame: _glide_spacing)
+	base_dist += KCombatAI.girth_of(attacker.actor_3d)
+	# (one too near draws back to its strike's distance as it winds up, a long beast that is metres too near by no more than BACK_M)
+	if attacker.actor_3d != null and defender.actor_3d != null:
+		var off := _between(attacker, defender).length() - KCombatAI.girth_toward(defender.actor_3d, _at(attacker))
+		base_dist = minf(base_dist, maxf(off, 0.0) + BACK_M)
 
 	_exchange_seq += 1
 	var ex := {
@@ -527,8 +528,7 @@ func end_shove(f: KCombatBrain) -> void:
 func _away(a: KCombatBrain, b: KCombatBrain) -> Vector3:
 	if a == null or b == null or a.actor_3d == null or b.actor_3d == null:
 		return Vector3.FORWARD
-	var d := b.actor_3d.global_position - a.actor_3d.global_position if a.actor_3d.is_inside_tree() and b.actor_3d.is_inside_tree() else b.actor_3d.position - a.actor_3d.position
-	d.y = 0.0
+	var d := _between(a, b)
 	return d.normalized() if d.length() > 0.01 else Vector3.FORWARD
 
 
@@ -557,7 +557,7 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 	ex["elapsed"] = float(ex["elapsed"]) + dt
 	var t := float(ex["elapsed"])
 
-	# Smoothly glide paired spacing toward link.dist_m during windup (100 ms snap for paired grapples)
+	# Smoothly glide paired spacing toward link.dist_m during windup (100 ms snap for paired grapples), outside a beast's body
 	if not bool(ex["contacted"]) and not bool(ex["link"].get("ranged", false)):
 		_glide_spacing(atk, def, float(ex["dist_m"]), 0.10 if bool(ex["grapple"]) else 0.18, dt)
 
@@ -576,6 +576,19 @@ func _step_exchange(ex: Dictionary, dt: float) -> void:
 		exchange_finished.emit(ex)
 
 
+const BACK_M := 0.8              # how far one that strikes from too near draws back for it at most
+
+
+static func _at(b: KCombatBrain) -> Vector3:
+	return b.actor_3d.global_position if b.actor_3d.is_inside_tree() else b.actor_3d.position
+
+
+## the way from one to the other along the ground
+static func _between(a: KCombatBrain, b: KCombatBrain) -> Vector3:
+	var way := b.actor_3d.global_position - a.actor_3d.global_position if a.actor_3d.is_inside_tree() and b.actor_3d.is_inside_tree() else b.actor_3d.position - a.actor_3d.position
+	return Vector3(way.x, 0.0, way.z)
+
+
 func _glide_spacing(atk: KCombatBrain, def: KCombatBrain, want_dist: float, tau: float, dt: float) -> void:
 	if atk.actor_3d == null or def.actor_3d == null or atk.actor_3d.get("slaved") == true:
 		return
@@ -586,7 +599,7 @@ func _glide_spacing(atk: KCombatBrain, def: KCombatBrain, want_dist: float, tau:
 	delta.y = 0.0
 	var cur := delta.length()
 	var dir := (delta / cur) if cur > 1e-4 else Vector3.RIGHT
-	var target_pa := pd - dir * want_dist
+	var target_pa := pd - dir * (want_dist + KCombatAI.girth_toward(def.actor_3d, pa))
 	target_pa.y = pa.y
 	var alpha := 1.0 - exp(-dt / maxf(0.02, tau))
 	if use_global:

@@ -412,8 +412,8 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   Either `hill_town.js` tags the way the trails should meet (Bazaar Street, the avenue, passes 16.8 m from the square's
   middle), or the README and `ARRIVE_WAY` change together. `test-th-town-world.js` should check the README's list, so the
   next re-lay cannot drop it unseen. Then a new drawn bake. Take e4247cb5 first: it changed `theodiga_arrival` too.
-- **The Thunderdome**: a full house's crowd costs about 50 ms a frame (`step_external_pool`); `tools/kit_pack.py` drops
-  canvas textures (post-apoc `chain`).
+- **The Thunderdome**: measure a full house's frame again on the RTX (its crowd took about 50 ms of it; most of that was one write to
+  the shared clips, gone since: `godot/arena/README.md`, "Frame cost"); `tools/kit_pack.py` drops canvas textures (post-apoc `chain`).
 - **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws
   (HANDOFF-OPEN-WORLD-PERF-2026-12-14.md, its 12-17 section).
 

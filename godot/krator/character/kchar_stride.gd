@@ -12,6 +12,7 @@ extends RefCounted
 ##   if fig._clip != p[0]: legs.change(p[0])       # in place of fig.play: the same foot goes on being the one that bears
 ##   legs.step(dt, p[1])                           # in place of fig._process
 ## A crowd's people are stepped by KratorSimCrowd.step_person, each at the rate that holds his feet to the ground he has covered.
+## Where something else has the figure's clock, that takes the rate and the time gone (a fighter's brain: kcombat_brain.gd legs_rate, legs_dt).
 const KCharLaden := preload("res://krator/character/kchar_laden.gd")
 const KCharTread := preload("res://krator/character/kchar_tread.gd")
 
@@ -39,6 +40,8 @@ func _init(figure: KCharFigure) -> void:
 
 ## the clip for legs that go at `speed` over the ground, metres a second, and how fast it plays: [clip, rate]
 func pace(speed: float) -> Array:
+	if speed <= 0.0 and fig._clip in ["walk", "run"]:
+		return [fig._clip, SLOWEST]            # (at a corner of its way a body ends a leg on a part of a step, and says no speed: its gait goes on)
 	_fit()
 	var line := WALK_TO * sqrt(_leg) * (KEEP if fig._clip == "run" else 1.0)
 	var clip := "run" if speed > line and fig.player.has_animation("run") else "walk"

@@ -16,7 +16,8 @@ const BOUTS := [
 	{"at": Vector3(0, 0, 0), "party": [["fauna", "mule", Vector3(7, 0, 0)], ["fauna", "mule", Vector3(-6, 0, 4)]], "foe": [["mech", "iz_lictor", Vector3(0, 0, -2), 1]]},
 	{"at": Vector3(22, 0, 0), "party": [["fauna", "two-snout-mammoth", Vector3(0, 0, -4)], ["fauna", "great-aurochs", Vector3(-5, 0, 2)]], "foe": [["mech", "an_trooper", Vector3(4, 0, 4)], ["mech", "an_trooper", Vector3(6, 0, -1)]]},
 	{"at": Vector3(0, 0, 26), "party": [["fauna", "great-aurochs", Vector3(9, 0, 2)]], "foe": [["mech", "iz_castra", Vector3(0, 0, 0), 2]],
-		"reserve": Vector3(-4, 0, -4), "kill_at": 5.0, "relieve_at": 6.5},
+		# (the pilot dies as the two close: the Castra's first stomp would end it)
+		"reserve": Vector3(-4, 0, -4), "kill_at": 3.0, "relieve_at": 4.5},
 ]
 
 var combats: Array = []

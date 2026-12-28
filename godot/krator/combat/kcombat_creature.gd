@@ -17,6 +17,7 @@ const WALK := 1.6
 const RUN := 3.8
 const RUN_OVER := 6.0
 const TURN := 6.0
+const FLESH := 0.2                 # half a person's depth
 
 var spec: Dictionary = {}
 var pid := ""
@@ -41,8 +42,9 @@ var move_clip := "walk"
 var brain: KCombatBrain = null     # kparty_combat's, once it is in a fight
 var crew: KMechCrew = null         # a walker's places aboard (KMechCrew); null for an animal or a machine no one rides
 var powered := true                # false: a walker whose pilot's seat is empty or whose pilot is out stands dead
-var girth := 0.0                   # how far past a strike's own distance a foe on foot stands off it (a ridden beast's: KMount)
+var girth := 0.0                   # ridden or led (KMount): how far past a strike's own distance a foe stands off it, all round
 var _slump := 0.0
+var eyes_on: Variant = null        # a place it keeps facing as it walks (Vector3: it backs away from a foe), null: it faces where it goes
 var _run := false
 
 
@@ -198,7 +200,9 @@ func _make_clips() -> void:
 		ap.remove_animation_library("")
 	var size: Vector3 = spec["size"]
 	var s := clampf(maxf(size.z, size.x) * 0.18, 0.06, 0.9)
-	var w := size.x
+	# how wide it is to its fall. An animal wider than it is high (a crab, a dragonfly) falls on its trunk, its legs or wings
+	# under it; a walker's hull does not give
+	var w := minf(size.x, size.y) if String(spec["kind"]) == "fauna" else size.x
 	var base := "trot" if ap.has_animation("trot") else ("walk" if ap.has_animation("walk") else "")
 	for mv: String in spec.get("moves", []):
 		var m: Dictionary = KCombatBestiary.MOVES[mv]
@@ -231,8 +235,21 @@ func feet() -> Vector3:
 	return global_position if is_inside_tree() else position
 
 
+## how far past a strike's own distance one who strikes at it from `from` stands off its middle: out to its skin on that
+## side, further at its nose than at its flank, less the half of a person's depth the strike's own distance holds already
+## (a strike is measured from the middle of one person to the middle of another)
+func girth_toward(from: Vector3) -> float:
+	return girth if girth > 0.0 else bulk(feet(), yaw, from)
+
+
+## how far past a person's its body goes toward a place, were it to stand `at` a spot, turned as `face`
+func bulk(at: Vector3, face: float, toward: Vector3) -> float:
+	return maxf(0.0, KCombatBestiary.skin_at(spec, atan2(toward.x - at.x, toward.z - at.z) - face) - FLESH)
+
+
 func go_to(points: Array, _then: Dictionary = {}) -> void:
 	path = points.duplicate()
+	eyes_on = null
 	var far := 0.0
 	var from := feet()
 	for p_v: Variant in path:
@@ -265,11 +282,13 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 			position.y = float(ground_y.call(position.x, position.z))
 		return
 	_slump = 0.0
+	var back := false                              # (going backwards: its walk is played the other way)
 	if not slaved and not path.is_empty():
 		var goal: Vector3 = path[0]
 		var to := Vector3(goal.x - position.x, 0.0, goal.z - position.z)
 		var d := to.length()
 		var speed := (RUN if _run else WALK) * pace
+		var look: Vector3 = to if eyes_on == null else (eyes_on as Vector3) - position
 		if d <= maxf(speed * dt, 0.06):
 			position.x = goal.x
 			position.z = goal.z
@@ -277,8 +296,9 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 			moving = not path.is_empty()
 		else:
 			position += to / d * speed * dt
-			yaw = lerp_angle(yaw, atan2(to.x, to.z), clampf(dt * TURN, 0.0, 1.0))
+			yaw = lerp_angle(yaw, atan2(look.x, look.z), clampf(dt * TURN, 0.0, 1.0))
 			moving = true
+			back = to.x * sin(yaw) + to.z * cos(yaw) < 0.0
 	elif not slaved:
 		moving = false
 	if ground_y.is_valid():
@@ -292,7 +312,7 @@ func step(dt: float, _manual_vel: Vector3 = Vector3.ZERO) -> void:
 			ap.play(want, 0.2)
 		# (a strike cut short leaves the pivot where it was: it eases home)
 		pose.transform = pose.transform.interpolate_with(Transform3D.IDENTITY, clampf(dt * 8.0, 0.0, 1.0))
-		ap.speed_scale = clampf(((RUN if _run else WALK) * pace) / maxf(0.3, stride), 0.5, 2.5) if moving else 1.0
+		ap.speed_scale = clampf(((RUN if _run else WALK) * pace) / maxf(0.3, stride), 0.5, 2.5) * (-1.0 if back else 1.0) if moving else 1.0
 	else:
 		ap.speed_scale = 1.0
 	ap.advance(clampf(dt, 0.0, 0.1))
