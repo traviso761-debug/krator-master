@@ -77,8 +77,8 @@ const NOTES := [
 		"text": "Everybody who sleeps in this house has one tied to a toe on the first night, so that the dream finds its way down. One is told that it is for the draught.\n\nThis one is mine. I know the knot. It has not moved for eleven years, and one gets used to it."},
 	{"kind": "look", "id": "quiet", "name": "The Quiet", "say": "Listen", "sub": "Forty-one carpets, from eleven caravans", "p": Vector3(-33.6, 9.6, 22.6), "toward": Vector3(-29.0, 8.6, 20.2), "reach": 2.0, "view": true,
 		"text": "*No. 408.* They are here so that one does not hear oneself coming. Each lamp is smaller than the one before it, and the ninth has never been lit.\n\nWhen I was first sent down I thought that it was a very long way. It is only the lamps."},
-	{"kind": "look", "id": "strokes", "name": "No. 17", "say": "Look at the strokes", "sub": "One down, one across", "p": Vector3(-36.42, 21.1, 24.04), "toward": Vector3(-35.9, 21.15, 24.65), "reach": 1.9, "box": [-37.6, 20.2, 23.1, -35.1, 22.2, 25.4],
-		"text": "Whoever goes down to be dipped makes a stroke here, and whoever comes up again puts one across it. Sixty-one have gone down. Three have nothing across them.\n\nThat leaves fifty-eight. I have counted the ones across four times. There are fifty-nine."},
+	{"kind": "look", "id": "strokes", "name": "No. 17", "say": "Look at the strokes", "sub": "One down, one up", "p": Vector3(-36.42, 21.1, 24.04), "toward": Vector3(-35.9, 21.15, 24.65), "reach": 1.9, "box": [-37.6, 20.2, 23.1, -35.1, 22.2, 25.4],
+		"text": "Whoever goes down to be dipped makes a stroke down, and whoever comes up again puts one up beside it. Sixty-one have gone down. Three have nothing beside them.\n\nThat leaves fifty-eight. I have counted the ones that go up four times. There are fifty-nine."},
 	{"kind": "look", "id": "vat", "name": "The ninth vat", "say": "Look up", "sub": "It is a long way for a vat", "p": Vector3(-36.4, 9.9, 22.6), "toward": Vector3(-37.5, 16.0, 23.0), "reach": 1.9, "view": true, "box": [-39.4, 12.0, 21.0, -35.6, 29.0, 25.0],
 		"text": "*No. 407.* Eight vats, and one more. The eight are full. This one has never had anything in it but a stair, and in all these years nobody has put a hand in to see."},
 	{"kind": "look", "id": "mouth", "name": "The horn", "say": "Look at the horn", "sub": "It came up by itself, the whole way", "p": Vector3(20.9, 1.3, -2.4), "toward": Vector3(19.85, 1.3, -3.0), "reach": 2.2, "box": [19.3, 0.0, -4.3, 20.4, 3.4, -1.8], "till": "guest.gone",
@@ -368,7 +368,7 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 		if j == 0:
 			continue
 		O.light_butter(k, p, 0.0, 1.1)
-		z.call("omni", p + pol(a, -0.22, 0.20), WARM, 2.4, 5.0, {"att": 1.0, "fog": 0.08, "spec": 0.4})
+		z.call("omni", p + pol(a, -0.22, 0.20), Color(1.0, 0.80, 0.56), 2.1, 5.0, {"att": 1.0, "fog": 0.08, "spec": 0.4})      # (whiter than the house's fires: clean wood under those is an orange)
 	# and over all of it, level with the floor up there, a skin of black: whoever looks into the vat sees that it is full. It is not there. One walks on it for a
 	# step or two, and then one's feet are in it, and then it is over one's head
 	var sk := SurfaceTool.new()
@@ -392,8 +392,8 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 	z.add_child(mi)
 
 
-## half way down the vat somebody has kept count, in chalk: a stroke for whoever goes down to be dipped, one across it when he comes up. Sixty-one strokes, the oldest
-## highest; three have nothing across them; and at the end of the row is one across that lies on none
+## half way down the vat somebody has kept count, in chalk: a stroke down for whoever goes down to be dipped, and one up beside it when he comes up. Sixty-one strokes, the
+## oldest highest; three have no other beside them; and at the end of the row is one that goes up, by itself. (Laid across, they were sixty little crosses)
 static func _strokes(k: Kit, th0: float, dth: float, rise: float) -> void:
 	var q := k.part("vatmarks", 40.0)
 	var stave := TAU / 48.0
@@ -404,14 +404,13 @@ static func _strokes(k: Kit, th0: float, dth: float, rise: float) -> void:
 		var r := VAT_R * cos(stave * 0.5) / cos(fposmod(a, stave) - stave * 0.5) - 0.004
 		var y: float = DOWN + rise * (a + TAU * 2.0 - th0) / dth + (1.44 if row == 0 else 1.17) + 0.03 * (P.h1(j, 91) - 0.5)
 		q.push(Kit.radial(a, y, 0.0))
-		var lean := 0.022 * (P.h1(j, 92) - 0.5)
-		var h := 0.062 + 0.018 * P.h1(j, 93)
-		if j < 61:
-			q.quad("n.lime", W(r, h, lean - 0.0055), W(r, h, lean + 0.0045), W(r, -h, -lean + 0.0030), W(r, -h, -lean - 0.0030), W(-1, 0, 0))
-		if not j in [17, 40, 58]:
-			var up := 0.016 * (P.h1(j, 94) - 0.5)
-			var w := 0.028 + 0.012 * P.h1(j, 95)
-			q.quad("n.lime", W(r - 0.0015, 0.0045 + up, -w), W(r - 0.0015, 0.0035 - up, w), W(r - 0.0015, -0.0030 - up, w), W(r - 0.0015, -0.0045 + up, -w), W(-1, 0, 0))
+		var lean := 0.010 * (P.h1(j, 92) - 0.5)
+		var h := 0.050 + 0.014 * P.h1(j, 93)
+		if j < 61:      # down
+			q.quad("n.lime", W(r, h, -0.040 + lean), W(r, h, -0.030 + lean), W(r, -h, -0.0045), W(r, -h, -0.0100), W(-1, 0, 0))
+		if not j in [17, 40, 58]:      # and up again
+			var g := h * (0.86 + 0.30 * P.h1(j, 94))
+			q.quad("n.lime", W(r, g, 0.031 + lean), W(r, g, 0.040 + lean), W(r, -h * 0.94, 0.0065), W(r, -h * 0.94, 0.0010), W(-1, 0, 0))
 		q.pop()
 	k.put("vatmarks", Transform3D.IDENTITY)
 

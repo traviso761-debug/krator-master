@@ -83,6 +83,7 @@ static func build(z: Node3D) -> void:
 	_gate(z, k)
 	_low(k)
 	_up(z, k)
+	_dyers(z, k)
 	_flags(k)
 	_birds(z)
 	_light(z, k)
@@ -748,6 +749,46 @@ static func _up(z: Node3D, k: Kit) -> void:
 		k.face("n.wall", PackedVector3Array([W(47.8, 0.1, zz), W(57.0, 0.1, zz), W(57.0, 0.55, zz), W(47.8, 3.0, zz)]), W(0, 0, 1.0 if zz > 60.0 else -1.0))
 	# the course's cleft has no roof: only the lintel over the way back to the temple
 	k.bx("n.lac", 24.9, 3.0, -21.0, 26.4, 3.5, -17.0, 0.03, "w")
+
+
+## THE DYE WORKS from above (from the crown, and from the western windows): they stand half in the hill behind the Comb, a blind block with a flat roof, and on the
+## roof the lantern: a square turned in a square and at the top a skin of gut. By night it has the colour of the lamps under it
+static func _dyers(z: Node3D, k: Kit) -> void:
+	var m: RefCounted = z.get("mats")
+	if not (m.get("added") as Dictionary).has("sh.gut"):
+		m.call("add", "sh.gut", BnMats.paper(m, W(1.0, 0.46, 0.15), 0.60, W(0.16, 0.13, 0.10), {"flick": 0.3}))
+	((z.get("host") as Node).get("by_sun") as Array).append([m.call("mat", "sh.gut"), "energy", 0.03, 0.60])
+	var x0 := -47.9
+	var x1 := -26.7
+	var z0 := 11.1
+	var z1 := 32.7
+	_block(k, x0, z0, x1, z1, -21.0, -1.4, [1, 2, 3], [], 210)
+	k.flat("n.earth", rect(x0, z0, x1, z1), -1.4)
+	Roof.parapet(k, PackedVector2Array([V(x1, z1), V(x1, z0), V(x0, z0), V(x0, z1)]), -1.25, 0.55, {"at": V(1e4, 22), "s": 0.9, "gap": 3.2, "far": 150.0})
+	var c := V(-37.5, 23.0)
+	var y := -1.4
+	for j in 4:
+		var h: float = [3.65, 2.72, 2.02, 1.42][j]
+		var up: float = [0.26, 0.34, 0.36, 0.62][j]
+		var q := PackedVector2Array()
+		for s in 4:
+			var a := PI * 0.25 + PI * 0.5 * s + PI * 0.25 * ((j + 1) % 2)
+			q.append(c + V(cos(a), sin(a)) * h * sqrt(2.0))
+		k.prism("n.tar", q, y, y + up, {"topkey": "n.earth"})
+		y += up
+	k.flat("sh.gut", rect(c.x - 1.15, c.y - 1.15, c.x + 1.15, c.y + 1.15), y + 0.02)
+	for s: float in [-0.383, 0.383]:
+		k.bx("n.iron", c.x + s - 0.03, y, c.y - 1.2, c.x + s + 0.03, y + 0.07, c.y + 1.2, 0.0, "b")
+		k.bx("n.iron", c.x - 1.2, y, c.y + s - 0.03, c.x + 1.2, y + 0.068, c.y + s + 0.03, 0.0, "b")
+	for j in 5:      # what the wind has left on the roof, and not round the lantern
+		var p: Vector2 = [V(-45.6, 13.4), V(-30.0, 13.0), V(-46.2, 28.0), V(-29.4, 29.6), V(-38.6, 12.8)][j]
+		var r: Vector2 = [V(1.7, 1.6), V(2.6, 1.2), V(1.1, 3.4), V(1.9, 2.2), V(4.2, 0.9)][j]
+		var q := PackedVector2Array()
+		for i in 18:
+			var a := TAU * i / 18.0
+			var t := 0.72 + 0.40 * P.h1(i, 300 + j)
+			q.append(V(clampf(p.x + cos(a) * r.x * t, x0 + 0.5, x1 - 0.5), clampf(p.y + sin(a) * r.y * t, z0 + 0.5, z1 - 0.1)))
+		k.flat("n.snow", q, -1.37 + 0.002 * j)
 
 
 # ------------------------------------------------------------------ what the wind has

@@ -116,6 +116,29 @@ func watched(through: Array, reach := 45.0) -> bool:
 	return false
 
 
+## the same, to the letter: whether one of these places can be seen from where he stands through one of these openings, each [its middle, half its width as a vector,
+## half its height]. (A doorway that is before his eyes at a slant shows nothing of what goes round behind it, and it was that doorway that kept the wheel going)
+func seen_through(openings: Array, places: Array) -> bool:
+	if host == null or str(host.get("active")) == id:
+		return true
+	var c := host.get("cam") as Camera3D
+	if c == null:
+		return true
+	var e := transform.affine_inverse() * c.global_position
+	for o: Array in openings:
+		var m: Vector3 = o[0]
+		var u: Vector3 = o[1]
+		var n := u.cross(Vector3.UP).normalized()
+		var de := (e - m).dot(n)
+		for p: Vector3 in places:
+			var dp := (p - m).dot(n)
+			if de * dp < 0.0:
+				var q := e.lerp(p, de / (de - dp))
+				if absf((q - m).dot(u.normalized())) < u.length() and absf(q.y - m.y) < float(o[2]) and c.is_position_in_frustum(transform * q):
+					return true
+	return false
+
+
 ## (the Sanctum's stores and hangings are its own plan's: this house draws its stores where its rooms are drawn)
 func stores() -> void:
 	if ResourceLoader.exists("res://black_ninth/bn_stores.gd"):

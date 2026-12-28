@@ -535,7 +535,7 @@ static func _lamp_at(z: Node3D, k: Kit, p: Vector3, yaw: float) -> void:
 
 ## THE EIGHT GREETINGS. They go off one after another down the hall, a wave of them every twelve seconds; or all at once, when somebody beats the drum
 static func _greetings(z: Node3D, k: Kit) -> void:
-	var st := {"t": 4.0, "all": -99.0, "e": []}
+	var st := {"t": 4.0, "all": 99.0, "e": []}      # (all: how long ago all eight struck at once)
 	z.set_meta("greet", st)
 	var limbs: Array = []
 	for j in 8:
@@ -607,7 +607,7 @@ static func _greetings(z: Node3D, k: Kit) -> void:
 			# slowly wound up, and then at once; and it stops there, a hand short, and stands
 			var e := 0.0
 			if t < 0.13:
-				e = t / 0.13
+				e = clampf(t / 0.13, 0.0, 1.0)
 				e = e * e
 			elif t < 2.4:
 				e = 1.0 - 0.035 * exp(-(t - 0.13) * 9.0) * cos((t - 0.13) * 46.0)

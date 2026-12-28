@@ -23,6 +23,7 @@ const LANES := 5.7
 const NINTH := Vector2(-6.4, -18.0)        # nobody lights it
 const MAST := Vector2(-11.6, -9.6)
 const KILN := Vector2(11.2, -9.0)
+const GRATE := Vector2(-17.0, -13.0)       # over the forge's fire (bn_under_rooms.gd, forge: its smoke goes up here)
 
 
 static func V(x: float, y: float) -> Vector2:
@@ -40,6 +41,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 static func build(z: Node3D, k: Kit) -> void:
 	var m: RefCounted = z.get("mats")
 	_ground(k)
+	_grating(z, k)
 	_wheel(k)
 	_quarters(z, k, m)
 	_dojo(z, k, m)
@@ -57,13 +59,39 @@ static func build(z: Node3D, k: Kit) -> void:
 
 
 static func _ground(k: Kit) -> void:
-	k.flat("yd.up", rect(-28.0, FOOT - 0.1, 28.0, 0.0), Y)
+	k.band("yd.up", rect(-28.0, FOOT - 0.1, 28.0, 0.0), rect(GRATE.x - 0.98, GRATE.y - 0.98, GRATE.x + 0.98, GRATE.y + 0.98), Y)
 	k.flat("yd.up", rect(-4.0, 0.0, 4.0, 0.596), Y)
 	k.sol_floor(rect(-28.3, FOOT - 0.3, 28.3, 0.0), Y, 0.40)
 	k.sol_floor(rect(-4.0, 0.0, 4.0, 0.60), Y, 0.40)
 	for q: Array in [[-28.0, 0.0, -18.0, 0.0, 0.0, -1.0, 1.4, 0.44, 31], [-28.0, -5.6, -28.0, 0.0, 1.0, 0.0, 1.2, 0.42, 33], [14.0, 0.0, 28.0, 0.0, 0.0, -1.0, 1.3, 0.40, 35], [28.0, 0.0, 28.0, -3.6, -1.0, 0.0, 1.1, 0.38, 37],
 			[-28.0, FOOT, -14.0, FOOT, 0.0, 1.0, 1.2, 0.42, 39], [14.0, FOOT, 28.0, FOOT, 0.0, 1.0, 1.3, 0.44, 41], [28.0, -30.0, 28.0, FOOT, -1.0, 0.0, 1.3, 0.46, 43]]:
 		C.bank(k, V(q[0], q[1]), V(q[2], q[3]), V(q[4], q[5]), Y, q[6], q[7], q[8])
+
+
+## THE ONE WARM PLACE UP HERE. The forge is under it: a kerb of four stones, nine bars, and what comes up between them. The snow keeps a yard away; whoever has
+## the watch must. Somebody has stood his boots on it
+static func _grating(z: Node3D, k: Kit) -> void:
+	k.push(k.at(W(GRATE.x, Y, GRATE.y)))
+	const A0 := 0.70
+	const A1 := 1.00
+	const DEEP := 0.85
+	k.band("n.bas.b", rect(-A1, -A1, A1, A1), rect(-A0, -A0, A0, A0), 0.035)
+	for j in 4:
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * j), Vector3.ZERO))
+		k.quad("n.bas.b", W(-A1, 0.0, A1), W(A1, 0.0, A1), W(A1, 0.035, A1), W(-A1, 0.035, A1), Vector3.BACK)
+		k.quad("n.cinder", W(-A0, -DEEP, -A0), W(A0, -DEEP, -A0), W(A0, 0.035, -A0), W(-A0, 0.035, -A0), Vector3.BACK)
+		k.bx("n.lac", A0 - 0.006, 0.030, -A1, A0 + 0.006, 0.037, -A0, 0.0, "b")      # (the joint of two of its stones)
+		k.pop()
+	k.flat("ct.nich", rect(-A0, -A0, A0, A0), -DEEP)
+	for j in 9:
+		var x := -0.60 + 0.15 * j
+		k.bx("n.iron", x - 0.017, -0.045, -A0 - 0.02, x + 0.017, 0.028, A0 + 0.02, 0.004, "ns")
+	for zz: float in [-0.30, 0.30]:
+		k.bx("n.iron", -A0 - 0.02, -0.075, zz - 0.022, A0 + 0.02, -0.040, zz + 0.022, 0.004, "ew")
+	k.put(P.pair(k, 1), k.at(W(0.20, 0.036, -0.93), 0.16))
+	k.pop()
+	z.call("omni", W(GRATE.x, Y + 0.42, GRATE.y), Color(1.0, 0.33, 0.10), 1.7, 4.4, {"fog": 0.5, "spec": 0.0, "att": 1.1})
+	P.steam(z, "ForgeSmoke", W(GRATE.x, Y + 0.03, GRATE.y), 1.0, 3.6, {"tint": W(0.36, 0.36, 0.40), "under": W(1.0, 0.36, 0.12), "energy": 0.5, "opacity": 0.32, "speed": 0.5})
 
 
 # ------------------------------------------------------------------ the wheel in the ground

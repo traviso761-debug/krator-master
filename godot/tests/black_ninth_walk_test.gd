@@ -259,6 +259,41 @@ func _reach() -> void:
 	if not some.is_empty():
 		host.set("rooms", (host.get("rooms") as Array).filter(func(q: Dictionary) -> bool: return some.has(q["zone"])))
 	super._reach()
+	_flown()
+
+
+## what moves stays in the house. Each zone's clock is run through its first two minutes, and every drawn thing asked where it is: for the first hundred seconds two of the
+## dojo's eight limbs were thirty kilometres below it, and no part, picture or flood had said so (a clock that began at -99, squared)
+func _flown() -> void:
+	var zones: Dictionary = host.get("zones")
+	var was: String = str(host.get("active"))
+	var bad := {}
+	var n := 0
+	for id: String in zones:
+		var z := zones[id] as Node3D
+		if id in ["gorge", "shell"] or z == null:      # (the land, the sky's birds)
+			continue
+		var box := AABB()
+		for r: Dictionary in all_rooms:
+			if str(r["zone"]) == id:
+				for q: Vector2 in (r["wp"] as PackedVector2Array):
+					for y: float in [float(r["y0"]) - float(r.get("low", 0.0)), float(r["y1"])]:
+						box = AABB(Vector3(q.x, y, q.y), Vector3.ZERO) if box.size == Vector3.ZERO and box.position == Vector3.ZERO else box.expand(Vector3(q.x, y, q.y))
+		box = box.grow(40.0)
+		host.set("active", id)
+		var all: Array = z.find_children("*", "GeometryInstance3D", true, false)
+		n += all.size()
+		for sec in 12:
+			for t: Callable in (z.get("ticks") as Array):
+				for j in 4:
+					t.call(0.1 if j < 3 else 9.7)
+			for g: Node3D in all:
+				if is_instance_valid(g):
+					var c := g.global_transform * (g as GeometryInstance3D).get_aabb().get_center()
+					if not (c.is_finite() and box.has_point(c)):
+						bad["%s: %s at %s" % [id, z.get_path_to(g), c.snappedf(0.1)]] = true
+	host.set("active", was)
+	ok("nothing that moves has flown away (%d drawn things, through two minutes of each zone's clock)" % n, bad.is_empty() and n > 20, _list(bad.keys()))
 
 
 ## (a case of drawers has a line round the whole of it as well as one round each drawer: as many as the zones that are there say they have)

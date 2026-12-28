@@ -341,14 +341,18 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 			(c as VisualInstance3D).layers |= Kit.STANDS
 	var st := {"a": 0.35, "v": 1.0, "to": 1.0, "t": 0.0}
 	z.set_meta("wheel", st)
-	var through: Array = []      # (what it and its nine shadows are seen through from elsewhere: the way out to the kora in the north, the great door, the two small ones)
-	for x: float in [-3.2, 0.0, 3.2]:
-		for y: float in [0.6, 3.4, 6.6]:
-			through.append(Vector3(x, y, -14.2))
-			through.append(Vector3(x * 0.65, y, 31.0))
-	for s: float in [-1.0, 1.0]:
-		for y: float in [0.5, 1.6, 2.6]:
-			through.append(Vector3(s * 13.8, y, 25.5))
+	# what it and its nine shadows are seen by from elsewhere: the great door, with the light that falls out of it; the two small ones, from beside them; and from
+	# the north whatever of the nave one sees past him through the opening
+	var front: Array = [Vector3(0, 0.3, 34.0), Vector3(0, 0.3, 37.5), Vector3(-2.0, 1.0, 31.0), Vector3(2.0, 1.0, 31.0), Vector3(0, 6.6, 31.0)]
+	var sides: Array = [Vector3(-13.8, 0.4, 25.5), Vector3(-13.8, 2.4, 25.5), Vector3(13.8, 0.4, 25.5), Vector3(13.8, 2.4, 25.5)]
+	var nave: Array = [HUB]
+	for j in 8:
+		nave.append(HUB + Vector3(cos(TAU * j / 8.0), sin(TAU * j / 8.0), 0) * 2.7)
+	for x: float in [-9.0, -4.0, 0.0, 4.0, 9.0]:
+		for y: float in [0.4, 5.0, 11.0]:
+			nave.append(Vector3(x, y, 12.0))
+	var turns := func() -> bool:
+		return z.call("watched", front) or z.call("watched", sides, 14.0) or z.call("seen_through", [[Vector3(0, 3.5, -14.8), Vector3(3.5, 0, 0), 3.5]], nave)
 	var air := _spokes(z)
 	z.call("tick", func(dt: float) -> void:
 		if float(st["t"]) > 0.0:
@@ -357,7 +361,7 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 				st["to"] = 1.0
 				host.call("sound", "chain", z.transform * HUB, 0.8)
 		st["v"] = move_toward(float(st["v"]), float(st["to"]), dt * 0.5)
-		if float(st["v"]) == 0.0 or not bool(z.call("watched", through)):
+		if float(st["v"]) == 0.0 or not bool(turns.call()):
 			return      # (it waits until somebody looks. Nobody has ever caught it at it)
 		st["a"] = fposmod(float(st["a"]) + dt * 0.105 * float(st["v"]), TAU)
 		n.transform = Transform3D(Basis(Vector3.BACK, float(st["a"])), HUB)
@@ -606,6 +610,7 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 	for q: Array in [[Vector3(-10.6, 0, 32.0), 0.0, 5.7], [Vector3(-13.6, 0, 34.75), PI * 0.5, 3.4]]:
 		k.push(k.at(q[0], q[1]))
 		var w: float = q[2]
+		k.quad("n.lime", Vector3(-w * 0.5, 0.06, 0.004), Vector3(w * 0.5, 0.06, 0.004), Vector3(w * 0.5, 2.38, 0.004), Vector3(-w * 0.5, 2.38, 0.004), Vector3.BACK)      # (limewashed behind the shelves: one is to see whose are here)
 		for b in int(w / 0.95) + 1:
 			var x := lerpf(-w * 0.5, w * 0.5, float(b) / int(w / 0.95))
 			k.bx("n.plank", x - 0.018, 0.0, 0.0, x + 0.018, 2.42, 0.34, 0.003)
@@ -630,7 +635,7 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 		k.bx("n.tar", x - 0.03, 0.0, 35.8, x + 0.03, 0.36, 36.15, 0.006)
 	k.put(P.broom(k), Transform3D(Basis(Vector3.RIGHT, 0.10) * Basis(Vector3.BACK, 0.05), Vector3(-7.62, 0.0, 36.32)))
 	k.put(O.hexlamp(k, 0.5, 0.17, 0.32), k.at(Vector3(-10.4, 3.2, 34.6)))
-	z.call("omni", Vector3(-10.4, 2.05, 34.6), Color(1.0, 0.70, 0.38), 3.4, 7.5, {"shadow": true, "fog": 0.2, "gi": 1.0, "att": 1.05, "spec": 0.10})
+	z.call("omni", Vector3(-10.4, 2.05, 34.6), Color(1.0, 0.79, 0.54), 5.6, 7.5, {"shadow": true, "fog": 0.1, "gi": 1.0, "att": 1.0, "spec": 0.05})
 	z.call("omni", Vector3(-10.4, 2.92, 34.6), Color(1.0, 0.70, 0.38), 0.7, 3.6, {"fog": 0.0, "att": 1.0, "spec": 0.0})      # (and what goes up from it, to the beams)
 	z.call("bounce", Vector3(-10.5, 1.7, 34.3), Vector3(7.8, 4.2, 5.8), {"energy": 1.0, "prop": 0.65, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
 	P.gates(z, "ShoeDoor", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-6.78, 0, 34.4)), 1.2, 2.4, {"one": true, "near": 1.9})
