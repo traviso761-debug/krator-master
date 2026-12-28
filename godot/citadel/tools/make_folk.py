@@ -1300,6 +1300,36 @@ def trousers(t, low=.22, full=.034, slot='trousers'):
     return o
 
 
+def hose(t, low=.250, slot='trousers'):
+    """knitted stockings, from inside the boot to the middle of the thigh: under a gown there is a leg all the same, and whoever kneels to a floor shows it"""
+    b, o = t.b, []
+    k = (b.j('LeftUpLeg')[1] - b.j('LeftFoot')[1]) / .87
+    n = (14, 9, 6)[t.lod]
+    th = np.linspace(0, TAU, n + 1)
+    for S in ('Left', 'Right'):
+        H, K, A = b.j(S + 'UpLeg'), b.j(S + 'Leg'), b.j(S + 'Foot')
+        V = b.P[b.D[:, [JX[S + q] for q in ('UpLeg', 'Leg')]].sum(1) > .5]
+        P = []
+        for y in np.linspace(low * k, K[1] + (H[1] - K[1]) * .52, (13, 7, 4)[t.lod]):
+            c = K + (H - K) * (y - K[1]) / (H[1] - K[1]) if y > K[1] else A + (K - A) * (y - A[1]) / (K[1] - A[1])
+            q = V[np.abs(V[:, 1] - y) < .02]
+            c = np.array([(q[:, 0].min() + q[:, 0].max()) / 2, y, (q[:, 2].min() + q[:, 2].max()) / 2]) if len(q) > 6 else c
+            r = np.percentile(np.linalg.norm((q - c)[:, [0, 2]], axis=1), 88) if len(q) > 6 else .055
+            # (inside the boot's top; above it with a few wrinkles, as knitted wool has)
+            r = min(r + .004, .046 * k + .9 * max(0, y - .275 * k)) + .0025 * np.sin(y * 96) * sm(.27, .30, y / k) * (1 - sm(K[1] - .12, K[1] - .04, y))
+            P.append(np.stack([c[0] + np.sin(th) * r, np.full(n + 1, y), c[2] + np.cos(th) * r], 1))
+        P = np.array(P)
+        Q = P.reshape(-1, 3)
+        x = sm(K[1] - .07, K[1] + .07, Q[:, 1])
+        D = np.zeros((len(Q), len(JOINTS)))
+        D[:, JX[S + 'Leg']], D[:, JX[S + 'UpLeg']] = 1 - x, x
+        g = sheet(slot, P, np.stack([np.broadcast_to(th * .06, P.shape[:2]), P[..., 1]], -1), D, True)
+        if ((g.P - Q.mean(0)) * g.N * [1, 0, 1]).sum() < 0:
+            g.N, g.T = -g.N, g.T[:, ::-1]
+        o.append(g)
+    return o
+
+
 # --------------------------------------------------------------------------------------------------------------- the heads
 # whose heads are lent, and to whom. Each is laid on the bald head of the body it goes on (base_m, base_f), so that every hat fits all
 FACES = {'male': ('base_m', 'bronze', 'scout', 'bone'), 'female': ('f_scout', 'f_bronze', 'f_bone')}
@@ -1996,6 +2026,8 @@ def wardrobe(t):
     # what is under a coat, a sleeveless coat, a coat of plates
     for low, high, by in (('middle', 'coat', .005), ('middle', 'vest', .005), ('coated', 'coat', .011), ('vested', 'vest', .009), ('coated', 'middle', .004), ('vested', 'middle', .004), ('tunic', 'armour', .008)):
         tuck(t, W[low], W[high], by)
+    for k in ('robe', 'plain', 'coated', 'vested') + (('gown', 'maid', 'work') if f else ()):
+        W[k] = W[k] + hose(t)
     return W
 
 
