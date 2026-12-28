@@ -211,6 +211,7 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 	var own := "%s/pieces/%s/anims.glb" % [dir, clips_of]
 	var files := PackedStringArray([own] if FileAccess.file_exists(own) else [])
 	files.append_array(clip_pack_paths(dir, clips_of))
+	var clips := {}
 	for path: String in files:
 		var scene := _scene(path)
 		var src: AnimationPlayer = scene.find_child("AnimationPlayer", true, false)
@@ -218,12 +219,13 @@ func clip_library(data: Dictionary) -> AnimationLibrary:
 			for lib_name in src.get_animation_library_list():
 				var from := src.get_animation_library(lib_name)
 				for nm in from.get_animation_list():
-					if lib.has_animation(nm):
+					if clips.has(nm):
 						continue
-					var a := KCharTread.mend(nm, _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm)))), skeleton, data, lib)
+					var a := _low_heel(nm, _cut_hold(nm, _retarget(from.get_animation(nm))))
 					a.loop_mode = Animation.LOOP_NONE if once.get(nm, false) else Animation.LOOP_LINEAR
-					lib.add_animation(nm, a)
+					clips[nm] = a
 		scene.free()
+	KCharTread.mend_all(clips, skeleton, data, lib)
 	KCharGround.lay(lib, skeleton, skel)
 	_anim_lib_cache[anim_key] = lib
 	return lib
@@ -2188,6 +2190,8 @@ static func _fik_ease(v: float, target: float, dt: float, snap: bool) -> float:
 func _after_clip(dt: float) -> void:
 	var feet := _feet() if gait == null and (_treads(_clip) or _sat.x > 0.0) else []
 	var laid := _hands_laid() if _down > 0.0 else []
+	var kneels := 0.0 if feet.is_empty() or _sat.x > 0.0 else _kneels()
+	var hips := _hip_joints() if kneels > 0.0 else []
 	_posture()
 	_lean_pass(dt)
 	for h: Array in laid:
@@ -2198,6 +2202,8 @@ func _after_clip(dt: float) -> void:
 		if _mix < 1.0 and gait == null:
 			_feet_back(_feet())
 	else:
+		if kneels > 0.0:
+			_hips_back(hips, kneels)
 		_down_to(feet, dt)
 		_legs_back(feet)
 	if gait != null and dt >= 0.0:
@@ -3047,6 +3053,36 @@ func _on_ball(side: String, q: Quaternion, up: float) -> Array:
 	var toes := q * skeleton.get_bone_pose_rotation(skeleton.find_bone(side + "ToeBase"))
 	var dips := asin(clampf(-(toes * (s[5] as Vector3)).y, -1.0, 1.0))
 	return [Quaternion(about, down) * q, Quaternion(about, minf(down, asin(minf(1.0, over / KCharTread.TOES)) - dips)) * toes]
+
+
+# how much of the figure's weight is on a knee: one on the floor, the hip well over it
+func _kneels() -> float:
+	var out := 0.0
+	for side: String in ["Left", "Right"]:
+		var knee := _gp(skeleton.find_bone(side + "Leg")).origin.y
+		out = maxf(out, (1.0 - smoothstep(0.06, 0.1, knee + skeleton.position.y / size))
+			* smoothstep(0.1, 0.25, _gp(skeleton.find_bone(side + "UpLeg")).origin.y - knee))
+	return out
+
+
+# where the thighs hang from the hips: [the left one's joint, the right one's]
+func _hip_joints() -> Array:
+	return ["LeftUpLeg", "RightUpLeg"].map(func(b: String) -> Vector3: return _gp(skeleton.find_bone(b)).origin)
+
+
+# there the posture leans the pelvis about its own side axis, not the figure's: the joints `was` go back to where the clip has them (`by` so much),
+# and with them the knees, both of them. The thighs and the back keep their ways
+func _hips_back(was: Array, by: float) -> void:
+	var now := _hip_joints()
+	var turns := {}
+	for b: String in ["Spine", "LeftUpLeg", "RightUpLeg"]:
+		turns[b] = _gp(skeleton.find_bone(b)).basis.get_rotation_quaternion()
+	var back := Quaternion().slerp(Quaternion((now[0] - now[1]).normalized(), (was[0] - was[1]).normalized()), by)
+	_turn(_hips, back)
+	for b: String in turns:
+		skeleton.set_bone_pose_rotation(skeleton.find_bone(b), (_gp(_hips).basis.get_rotation_quaternion().inverse() * (turns[b] as Quaternion)).normalized())
+	now = _hip_joints()
+	skeleton.set_bone_pose_position(_hips, skeleton.get_bone_pose_position(_hips) + (was[0] + was[1] - now[0] - now[1]) / 2.0 * by)
 
 
 # the posture leans the pelvis about the figure's own side axis, so where a clip has the hips turned to one side (crouch_walk, idle_5, a

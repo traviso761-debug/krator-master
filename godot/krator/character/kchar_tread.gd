@@ -22,9 +22,13 @@ extends RefCounted
 ## bears. Where the recording has a foot, or a whole leg, back to front for a while, it is turned round first. A strike cut from one goes into
 ## the guard as that stands now.
 ## And a clip that sits lower than the worlds have their seats, as all but two of the woman's did, is lifted onto the seat (_onto_seat).
+## A figure on its knee, or on both, had it up to 12 cm over the floor, or in it. There the hips go down, or up, until it rests on the floor
+## (_kneel), and hands that work near the floor stay as high over it as they were, by the arms (_keep_hands).
 ##
 ## tests/character/walker_feet_test.gd holds them to it, on every body.
 const KSeats := preload("res://krator/kseats.gd")
+
+const KWorkers := preload("res://krator/kworkers.gd")
 
 # (and what is made on the legs of these: clips.json derive.from)
 const WALKS := ["walk", "walk_formal", "walk_carry", "crouch_walk", "walk_limp", "walk_injured", "walk_bucket", "bow_walk", "spear_walk",
@@ -48,6 +52,8 @@ const RIGS := {
 	"none": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 }
 const UNTILTED := ["xp_stagger"]   # made by hand on a body thrown back and then set upright again, its feet with it
+# clips whose maker says they kneel, but which have that knee up to 0.12 m over the feet; in any other the knee itself tells (_kneel)
+const ON_KNEES := ["kneel", "tent_peg_hammer", "sheep_shear", "voth_tufek_kneel_aim_fire"]
 const FLOWN := {"hit_flyup": "fights", "ual_jump": "ual", "xp_frozen_strain": "ual", "m2m_sword_attack_air_vertical": "m2m"}   # in the
                                  # air all through, and the rig they are from, which their feet do not tell (_rig_of)
 const GUARD := "unarmed_guard"   # what a strike cut from a capture eases into at its end (a clip's mocap.settle)
@@ -84,6 +90,11 @@ const LAID := 0.04               # nor is one this far up with the hips no furth
 const LIES := 0.25               # this over it, nor two under a crouch: the figure lies;
 const KNEELS := 0.32             # and from here on it kneels, at the least
 const KNEE := 0.05               # and a knee comes no lower than this
+const RESTS := [0.043, 0.04]     # one that bears is so high, less so much as its shin slopes (times the sine);
+const BEARS := [0.03, 0.12]      # it is no further than this over the lower sole, or in one of ON_KNEES than that,
+const RISES := 0.25              # and out of it once it is this much higher
+const INSTEP := Vector3(0.0, 0.007, 0.058)   # from the ankle, on the foot at rest
+const HANDS := [0.2, 0.4]        # metres: hands no higher over the floor than this keep to it, and over this they go with the body (_keep_hands)
 const TOES_UP := 75.0            # degrees the toes bend up at the most, under a heel that is up
 const GIVES := 0.06              # metres the hips come down at the most where a leg is too short
 const LETS_GO := 0.3             # seconds after a stand, and before the next, a foot goes through the air as the clip has it
@@ -100,8 +111,47 @@ const LIES_ON := [0.18, 0.28]    # metres from the middle of a thigh or a shin: 
 const RESTS_ON := [0.12, 0.2]    # and so with an elbow
 const STRETCHED := [0.94, 0.99]  # of an arm's length: rather than reach further than this a hand slides up the thigh, and no arm is ever longer
 const ELBOW := 0.02              # metres: an elbow this far off the line from shoulder to wrist shows which way it bends
+const THREADS := 4               # so many at the most put a body's clips right
 
-## clip `nm`, its feet put right. `clip_data` is clips.json's clips by key; `lib` has the clips put right before this one
+## `clips` by name, their feet put right, into `lib`: first the guard, which the strikes end in, then the others on several threads at a time. This
+## thread takes its share, so a pool that is busy, or waits for this one to draw, only leaves it more of them
+static func mend_all(clips: Dictionary, sk: Skeleton3D, clip_data: Dictionary, lib: AnimationLibrary) -> void:
+	sk.get_bone_global_rest(0)                   # (works all of them out, once, before several threads read them)
+	if clips.has(GUARD):
+		lib.add_animation(GUARD, mend(GUARD, clips[GUARD], sk, clip_data, lib))
+	var names := clips.keys().filter(func(nm: String) -> bool: return nm != GUARD)
+	var lock := Mutex.new()
+	var count := PackedInt32Array([0, 0])        # how many are taken, and how many are done
+	var work := func() -> void:
+		while true:
+			lock.lock()
+			var i := count[0]
+			count[0] += 1
+			lock.unlock()
+			if i >= names.size():
+				return
+			mend(names[i], clips[names[i]], sk, clip_data, lib)
+			lock.lock()
+			count[1] += 1
+			lock.unlock()
+	var tasks := []
+	for i in mini(OS.get_processor_count(), THREADS) - 1:
+		tasks.append(KWorkers.track(WorkerThreadPool.add_task(work, true, "clips' feet"), "clips' feet"))
+	work.call()
+	while tasks.any(func(id: int) -> bool: return not WorkerThreadPool.is_task_completed(id)):
+		lock.lock()
+		var done := count[1] == names.size()     # (one that has not begun yet will find nothing to do: it is not waited for)
+		lock.unlock()
+		if done:
+			break
+		OS.delay_usec(100)
+	for id: int in tasks:
+		KWorkers.join(id, "clips' feet", 1)
+	for nm: String in names:
+		lib.add_animation(nm, clips[nm])
+
+
+## clip `nm`, its feet put right. `clip_data` is clips.json's clips by key; `lib` has the guard put right, if this is a strike
 static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary, lib: AnimationLibrary) -> Animation:
 	var of := PackedStringArray([nm])            # itself, what its legs were made on, what those were, back to the first
 	var stays := false                           # its hips keep their height
@@ -137,7 +187,7 @@ static func mend(nm: String, a: Animation, sk: Skeleton3D, clip_data: Dictionary
 	elif RIGS.has(source):
 		rig = source
 	var was := _first_key(a) if nm == GUARD else {}
-	if _level(a, sk, rig, stays, aloft, nm in MOUNTS) and not stays:
+	if _level(a, sk, rig, stays, aloft, nm in MOUNTS, nm in ON_KNEES) and not stays:
 		a.set_meta(MENDED, true)
 	if sits:
 		_onto_seat(a, sk, of, ((clip_data.get(nm, {}) as Dictionary).get("derive", {}) as Dictionary).has("trade"))
@@ -420,14 +470,26 @@ class Leg:
 	var flat: PackedFloat32Array             # how high the sole is with the foot's own pitch and no roll
 	var heads: PackedFloat32Array            # which way it points then, radians; none in a capture, where its nose tells
 	var aside: PackedVector3Array            # how far its ankle goes aside for its sole to stay in its place (_keep_place)
+	var bent: Array[Quaternion] = [Quaternion(), Quaternion()]       # how bend_to has the thigh turned, and the shin
 
 	# how far under the ankle the sole's lowest point is (the toes' end apart)
 	func lowest(f: Quaternion, t: Quaternion) -> float:
 		return minf(minf((f * heel).y, (f * ball).y), (f * joint).y + (t * under).y)
 
-	# how high the lowest of it is at key k, the toes' ends too
-	func end(k: int) -> float:
-		return minf(sole[k], ankle[k].y + (foot[k] * joint).y + (toes[k] * tip).y)
+	# how high that is at every key
+	func lows() -> PackedFloat32Array:
+		var out := PackedFloat32Array()
+		for k in ankle.size():
+			var f := foot[k]
+			out.append(ankle[k].y + minf(minf((f * heel).y, (f * ball).y), (f * joint).y + (toes[k] * under).y))
+		return out
+
+	# and how high the lowest of it all, the toes' ends too
+	func ends() -> PackedFloat64Array:
+		var out := PackedFloat64Array()
+		for k in ankle.size():
+			out.append(minf(sole[k], ankle[k].y + (foot[k] * joint).y + (toes[k] * tip).y))
+		return out
 
 	# and with the toes `up` by so many degrees, or the heel (less than none), and the foot not turned over at all
 	func pitched(up: float) -> float:
@@ -443,6 +505,30 @@ class Leg:
 		at.y = -lowest(f, t)
 		return at
 
+	# KCharTread.bend with the two turns put into `turns`
+	static func bend_leg(turns: Array[Quaternion], hip: Vector3, knee: Vector3, ankle: Vector3, to: Vector3, out: Vector3) -> Vector3:
+		var thigh_long := hip.distance_to(knee)
+		var shin_long := knee.distance_to(ankle)
+		var long := clampf(hip.distance_to(to), absf(thigh_long - shin_long) + 0.001, (thigh_long + shin_long) * 0.9985)
+		var way := (to - hip).normalized()
+		to = hip + way * long
+		var along := (thigh_long * thigh_long - shin_long * shin_long + long * long) / (2.0 * long)
+		var knee_to := hip + way * along + out.slide(way).normalized() * sqrt(maxf(0.0, thigh_long * thigh_long - along * along))
+		var turn := Quaternion((knee - hip).normalized(), (knee_to - hip).normalized())
+		turns[0] = turn
+		turns[1] = Quaternion((turn * (ankle - knee)).normalized(), (to - knee_to).normalized())
+		return to
+
+	# at key k, let down by `drop`, bent so that its ankle comes to `to`, the knee in the clip's own plane: how the thigh is turned and the shin
+	# (`bent`), -> and where the ankle then is
+	func bend_to(k: int, drop: float, to: Vector3) -> Vector3:
+		var down := Vector3(0.0, drop, 0.0)
+		var at := bend_leg(bent, hip[k] - down, knee[k] - down, ankle[k] - down, to, bends[k])
+		var turn := bent[0]
+		bent[0] = turn * thigh[k]
+		bent[1] = bent[1] * turn * shin[k]
+		return at
+
 	# how much too high the hip is at key k for the leg to reach that
 	func short(k: int, f: Quaternion, t: Quaternion, up: float) -> float:
 		var to := hip[k] - set_down(k, f, t, up)
@@ -455,15 +541,16 @@ static func _legs(a: Animation, sk: Skeleton3D, each := 1, whole := false) -> Ar
 	var out: Array[Leg] = []
 	var hips := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_ROTATION_3D)
 	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
-	if hips < 0 or place < 0:
+	if hips < 0 or place < 0 or a.track_get_key_count(hips) != a.track_get_key_count(place):
 		return []
+	var keys := range(0, a.track_get_key_count(place) - (0 if whole else 1), each)
 	for side: String in ["Left", "Right"]:
 		var g := Leg.new()
 		var bones := PackedInt32Array()
 		for b: String in ["UpLeg", "Leg", "Foot", "ToeBase"]:
 			bones.append(sk.find_bone(side + b))
 			g.tracks.append(a.find_track(NodePath("Skeleton3D:" + side + b), Animation.TYPE_ROTATION_3D))
-			if g.tracks[-1] < 0 or a.track_get_key_count(g.tracks[-1]) != a.track_get_key_count(place) or a.track_get_key_count(hips) != a.track_get_key_count(place):
+			if g.tracks[-1] < 0 or a.track_get_key_count(g.tracks[-1]) != a.track_get_key_count(place):
 				return []
 		var to_thigh := sk.get_bone_rest(bones[0]).origin
 		var to_knee := sk.get_bone_rest(bones[1]).origin
@@ -483,26 +570,36 @@ static func _legs(a: Animation, sk: Skeleton3D, each := 1, whole := false) -> Ar
 		var foot_back := g.foot_rest.inverse()
 		var toes_back := g.toes_rest.inverse()
 		g.line = rad_to_deg(atan2(-g.joint.y, Vector2(g.joint.x, g.joint.z).length()))
-		for k in range(0, a.track_get_key_count(place) - (0 if whole else 1), each):
+		var tracks := g.tracks                   # (an array of a leg's is taken out of it once: to look it up at every key takes longer than to use it)
+		var hip := g.hip
+		var knee := g.knee
+		var ankle := g.ankle
+		var toe := g.toe
+		var thigh := g.thigh
+		var shin := g.shin
+		var foot := g.foot
+		var toes := g.toes
+		var reach := 0.0
+		for k: int in keys:
 			var q: Quaternion = a.track_get_key_value(hips, k)
-			var at: Vector3 = a.track_get_key_value(place, k) + q * to_thigh
-			g.hip.append(at)
-			q = q * (a.track_get_key_value(g.tracks[0], k) as Quaternion)
-			g.thigh.append(q)
-			at += q * to_knee
-			g.knee.append(at)
-			q = q * (a.track_get_key_value(g.tracks[1], k) as Quaternion)
-			g.shin.append(q)
+			var from: Vector3 = a.track_get_key_value(place, k) + q * to_thigh
+			hip.append(from)
+			q = q * (a.track_get_key_value(tracks[0], k) as Quaternion)
+			thigh.append(q)
+			var at := from + q * to_knee
+			knee.append(at)
+			q = q * (a.track_get_key_value(tracks[1], k) as Quaternion)
+			shin.append(q)
 			at += q * to_ankle
-			g.ankle.append(at)
-			q = q * (a.track_get_key_value(g.tracks[2], k) as Quaternion)
-			g.foot.append(q * foot_back)
+			ankle.append(at)
+			reach = maxf(reach, from.distance_to(at))
+			q = q * (a.track_get_key_value(tracks[2], k) as Quaternion)
+			foot.append(q * foot_back)
 			at += q * to_toe
-			g.toe.append(at)
-			q = q * (a.track_get_key_value(g.tracks[3], k) as Quaternion)
-			g.toes.append(q * toes_back)
-			g.reach = maxf(g.reach, g.hip[-1].distance_to(g.ankle[-1]))
-		g.reach = clampf(g.reach, (g.thigh_long + g.shin_long) * BENT, (g.thigh_long + g.shin_long) * REACH)
+			toe.append(at)
+			q = q * (a.track_get_key_value(tracks[3], k) as Quaternion)
+			toes.append(q * toes_back)
+		g.reach = clampf(reach, (g.thigh_long + g.shin_long) * BENT, (g.thigh_long + g.shin_long) * REACH)
 		out.append(g)
 	return out
 
@@ -514,10 +611,10 @@ static func _ahead(turn: Quaternion) -> Vector3:
 
 static func _pitch(turn: Quaternion) -> float:
 	var f := turn * Vector3.BACK
-	return rad_to_deg(atan2(f.y, f.dot(_ahead(turn))))
+	return rad_to_deg(atan2(f.y, f.dot((turn * Vector3.RIGHT).cross(Vector3.UP).normalized())))
 
 
-static func _middle(of: Array) -> float:
+static func _middle(of: PackedFloat64Array) -> float:
 	of.sort()
 	return of[of.size() / 2]
 
@@ -551,18 +648,19 @@ static func _undo(tilt: Vector2) -> Quaternion:
 static func _find_down(legs: Array[Leg], dt: float) -> float:
 	var n := legs[0].hip.size()
 	var near: Array[PackedByteArray] = []
-	var gx := []
-	var gz := []
+	var gx := PackedFloat64Array()
+	var gz := PackedFloat64Array()
 	for g in legs:
-		for k in n:
-			g.low.append(g.ankle[k].y + g.lowest(g.foot[k], g.toes[k]))
-		var sorted := g.low.duplicate()
+		g.low = g.lows()
+		var low := g.low
+		var toe := g.toe
+		var sorted := low.duplicate()
 		sorted.sort()
 		var by := PackedByteArray()
 		for k in n:
-			by.append(1 if g.low[k] < sorted[n / 20] + NEARLY else 0)
+			by.append(1 if low[k] < sorted[n / 20] + NEARLY else 0)
 			if by[k]:
-				var v := (g.toe[mini(k + 1, n - 1)] - g.toe[maxi(k - 1, 0)]) / (dt * maxi(mini(k + 1, n - 1) - maxi(k - 1, 0), 1))
+				var v := (toe[mini(k + 1, n - 1)] - toe[maxi(k - 1, 0)]) / (dt * maxi(mini(k + 1, n - 1) - maxi(k - 1, 0), 1))
 				gx.append(v.x)
 				gz.append(v.z)
 		near.append(by)
@@ -576,32 +674,44 @@ static func _find_down(legs: Array[Leg], dt: float) -> float:
 		g.down.resize(n)
 		g.lies.resize(n)
 		g.tilt.resize(n)
+		var ankle := g.ankle
+		var toe := g.toe
+		var foot := g.foot
+		var glide := g.glide
+		var down := g.down
+		var lies := g.lies
+		var tilt := g.tilt
+		var by := near[i]
+		var holds := maxf(STILL, ground.length() * HOLDS)
 		for k in n:
 			var k0 := maxi(k - 1, 0)
 			var k1 := mini(k + 1, n - 1)
 			var over := dt * maxi(k1 - k0, 1)
-			g.glide.append(minf(((g.ankle[k1] - g.ankle[k0]) / over - ground).length(), ((g.toe[k1] - g.toe[k0]) / over - ground).length()))
-			if not near[i][k]:
+			glide.append(minf(((ankle[k1] - ankle[k0]) / over - ground).length(), ((toe[k1] - toe[k0]) / over - ground).length()))
+			if not by[k]:
 				continue
-			g.tilt[k] = _tilt(g.foot[k])
-			g.down[k] = 1 if g.glide[k] < maxf(STILL, ground.length() * HOLDS) else 0
-			g.lies[k] = 1 if g.down[k] and rad_to_deg(g.foot[k0].angle_to(g.foot[k1])) / over < TURNS else 0
+			tilt[k] = _tilt(foot[k])
+			down[k] = 1 if glide[k] < holds else 0
+			lies[k] = 1 if down[k] and rad_to_deg(foot[k0].angle_to(foot[k1])) / over < TURNS else 0
 		# (and not once the toes' end, which is what meets the floor under a foot so tilted, has left it)
-		var lows := []
-		var ends := []
+		var low := g.low
+		var toes := g.toes
+		var tip := g.tip
+		var lows := PackedFloat64Array()
+		var ends := PackedFloat64Array()
 		for k in n:
-			if g.down[k]:
-				lows.append(g.low[k])
-				ends.append(minf(g.low[k], g.toe[k].y + (g.toes[k] * g.tip).y))
+			if down[k]:
+				lows.append(low[k])
+				ends.append(minf(low[k], toe[k].y + (toes[k] * tip).y))
 		if not lows.is_empty():
 			g.level = _middle(lows)
 			var end := _middle(ends.duplicate())
 			var i1 := 0
 			for k in n:
-				if g.down[k]:
+				if down[k]:
 					if ends[i1] > end + 1.5 * NEARLY:
-						g.down[k] = 0
-						g.lies[k] = 0
+						down[k] = 0
+						lies[k] = 0
 					i1 += 1
 	return ground.length()
 
@@ -620,9 +730,9 @@ static func _rig_of(legs: Array[Leg]) -> String:
 
 # any clip but a walk: each foot turned flat by one angle and the figure lifted or let down by one height all through it, and what that
 # still leaves a foot in the floor or over it, taken by the leg. `stays`: the hips keep their height. `aloft`: there is no floor. `hangs`:
-# there is one, but feet that keep still over it are not to go down to it.
+# there is one, but feet that keep still over it are not to go down to it. `on_knee`: it is down on a knee, that knee well over them or not.
 # -> whether the feet were put on a floor
-static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft: bool, hangs: bool) -> bool:
+static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft: bool, hangs: bool, on_knee: bool) -> bool:
 	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
 	if place < 0:
 		return false
@@ -665,11 +775,12 @@ static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft
 		high = _stands(legs, dt * each)
 		var lift := 0.0 if stays or is_nan(high) else _no_knee_under(legs, -high)
 		ups = _ups(legs, lift)
+		var knees := _on_knees(legs, on_knee, dt * each)
 		if goes == 0.0:
 			if not hangs:
 				_find_floating(legs, ups, dt * each)
 			_find_tilted(legs, ups, dt * each)
-		if _off(legs, ups, dt * each) or _on_edge(legs, ups, dt * each):
+		if not knees.is_empty() or _off(legs, ups, dt * each) or _on_edge(legs, ups, dt * each):
 			if each > 1:
 				var fine := _legs(a, sk, 1, true)
 				_find_down(fine, dt)
@@ -679,6 +790,7 @@ static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft
 					_turn_flat(fine[i])
 				legs = fine
 				ups = _ups(legs, lift)
+				knees = _on_knees(legs, on_knee, dt)
 				if goes == 0.0:
 					if not hangs:
 						_find_floating(legs, ups, dt)
@@ -687,18 +799,24 @@ static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft
 				for g in legs:
 					g.down[0] = maxi(g.down[0], g.down[-1])
 					g.down[-1] = g.down[0]
-			if _on_edge(legs, ups, dt):
+			var to := _kneel(legs, knees, ups, stays, dt)
+			if _on_edge(legs, to, dt):
 				for g in legs:
-					_lay_by_key(g, ups, dt)
-			_plant(a, legs, ups, stays, dt)
+					_lay_by_key(g, to, dt)
+				to = _kneel(legs, knees, ups, stays, dt)
+			if not knees.is_empty():
+				_keep_hands(a, sk, ups, to)
+			_plant(a, legs, to, stays, dt)
 			return true
 	for g in legs:
 		# (a turn from rest, taken into the bone's own space)
 		var foot := g.foot_rest.inverse() * g.foot_flat * g.foot_rest
+		var foot_back := foot.inverse()
 		var toes := g.toes_rest.inverse() * g.toes_flat * g.toes_rest
+		var tracks := g.tracks
 		for k in keys:
-			a.track_set_key_value(g.tracks[2], k, (a.track_get_key_value(g.tracks[2], k) as Quaternion) * foot)
-			a.track_set_key_value(g.tracks[3], k, foot.inverse() * (a.track_get_key_value(g.tracks[3], k) as Quaternion) * toes)
+			a.track_set_key_value(tracks[2], k, (a.track_get_key_value(tracks[2], k) as Quaternion) * foot)
+			a.track_set_key_value(tracks[3], k, foot_back * (a.track_get_key_value(tracks[3], k) as Quaternion) * toes)
 	if not ups.is_empty():
 		for k in keys:
 			a.track_set_key_value(place, k, (a.track_get_key_value(place, k) as Vector3) + Vector3(0.0, ups[mini(roundi(float(k) / each), ups.size() - 1)], 0.0))
@@ -707,12 +825,20 @@ static func _level(a: Animation, sk: Skeleton3D, rig: String, stays: bool, aloft
 
 # the sole turned flat, and how high it then is; a foot on its side, or on its toes alone, or up in the air, is not down
 static func _turn_flat(g: Leg) -> void:
-	for k in g.foot.size():
-		g.foot[k] = g.foot[k] * g.foot_flat
-		g.toes[k] = g.toes[k] * g.toes_flat
-		g.sole.append(g.ankle[k].y + g.lowest(g.foot[k], g.toes[k]))
-		if g.down[k] and (_turned_over(g.foot[k]) or g.sole[k] > (LAID if g.hip[k].y < g.sole[k] + LIES else CROSSED)):
-			g.down[k] = 0
+	var foot := g.foot
+	var toes := g.toes
+	var foot_flat := g.foot_flat
+	var toes_flat := g.toes_flat
+	for k in foot.size():
+		foot[k] = foot[k] * foot_flat
+		toes[k] = toes[k] * toes_flat
+	g.sole = g.lows()
+	var sole := g.sole
+	var hip := g.hip
+	var down := g.down
+	for k in foot.size():
+		if down[k] and (sole[k] > (LAID if hip[k].y < sole[k] + LIES else CROSSED) or _turned_over(foot[k])):
+			down[k] = 0
 
 
 # a foot on its side, on its toes' ends or far back on its heel
@@ -726,10 +852,12 @@ static func _stands(legs: Array[Leg], dt: float) -> float:
 	var high := 0.0
 	var n := 0
 	for g in legs:
-		var at := []
-		for k in g.sole.size():
-			if g.down[k]:
-				at.append(g.sole[k])
+		var at := PackedFloat64Array()
+		var sole := g.sole
+		var down := g.down
+		for k in sole.size():
+			if down[k]:
+				at.append(sole[k])
 		if at.size() > 1 and at.size() * dt > 0.08 and _middle(at) > -CROSSED:
 			high += _middle(at)
 			n += 1
@@ -747,18 +875,232 @@ static func _no_knee_under(legs: Array[Leg], lift: float) -> float:
 # the lift key by key: none of it for a figure that lies, all for one that stands
 static func _ups(legs: Array[Leg], lift: float) -> PackedFloat32Array:
 	var n := legs[0].hip.size()
-	var stands := []
-	for k in n:
-		if legs[0].down[k] or legs[1].down[k]:
-			stands.append(legs[0].hip[k].y)
 	var out := PackedFloat32Array()
-	if lift == 0.0 or stands.is_empty():
-		out.resize(n)
+	out.resize(n)
+	if lift == 0.0:
 		return out
-	var high: float = _middle(stands)
+	var hip := legs[0].hip
+	var down := [legs[0].down, legs[1].down]
+	var stands := PackedFloat64Array()
 	for k in n:
-		out.append(lift * smoothstep(0.35, 0.7, legs[0].hip[k].y / high))
+		if down[0][k] or down[1][k]:
+			stands.append(hip[k].y)
+	if stands.is_empty():
+		return out
+	var high := _middle(stands)
+	for k in n:
+		out[k] = lift * smoothstep(0.35, 0.7, hip[k].y / high)
 	return out
+
+
+# where the figure is on its knee, or on both: one that is as low as the soles, or lower, still, and the hips well over it, bears.
+# -> from which key to before which, by turns
+static func _on_knees(legs: Array[Leg], on_knee: bool, dt: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var n := legs[0].hip.size()
+	var hip := [legs[0].hip, legs[1].hip]
+	var knee := [legs[0].knee, legs[1].knee]
+	var sole := [legs[0].sole, legs[1].sole]
+	var since := -1
+	for k in n + 1:
+		var bears := false
+		if k < n:
+			var i := 0 if knee[0][k].y < knee[1][k].y else 1
+			var low := minf(minf(sole[0][k], sole[1][k]) + BEARS[int(on_knee)], FLOATS)
+			bears = knee[i][k].y - RESTS[0] < low and hip[i][k].y > knee[i][k].y + LIES and _over_rest(legs[i], knee[i][k], legs[i].ankle[k]) < low
+		if bears and since < 0:
+			since = k
+		elif not bears and since >= 0:
+			if (k - since) * dt > SHOWN and legs.all(func(g: Leg) -> bool: return maxf(_goes(g.knee, since, k, dt), _goes(g.hip, since, k, dt)) < 2.0 * STILL):
+				out.append_array([since, k])
+			since = -1
+	return out
+
+
+# there the hips go down with the lower knee, or up (and only up where they `stay`), until it rests on the floor; before and after by as much
+# less as the knee is higher. The feet are put down by their legs. -> `ups` with that in it
+static func _kneel(legs: Array[Leg], knees: PackedInt32Array, ups: PackedFloat32Array, stays: bool, dt: float) -> PackedFloat32Array:
+	if knees.is_empty():
+		return ups
+	var n := ups.size()
+	var gaps := PackedFloat32Array()                 # how far the lower knee is over where it would rest,
+	var over := PackedFloat32Array()                 # and the hip over it
+	for k in n:
+		var g := legs[0] if legs[0].knee[k].y < legs[1].knee[k].y else legs[1]
+		gaps.append(_over_rest(g, g.knee[k], g.ankle[k]))
+		over.append(g.hip[k].y - g.knee[k].y)
+	for g in legs:
+		if g.bends.is_empty():
+			_knees(g)
+	var by := PackedFloat32Array()                   # how far the hips go up for it,
+	by.resize(n)
+	var left := PackedFloat32Array()                 # and how much of that is left
+	left.resize(n)
+	for i in range(0, knees.size(), 2):
+		var from := knees[i]
+		var end := knees[i + 1]
+		var stay := legs.map(func(g: Leg) -> bool: return _goes(g.toe, from, end, dt) < 2.0 * STILL)
+		var need := PackedFloat32Array()
+		for k in range(from, end):
+			for j in 2:
+				var g := legs[j]
+				_tucked(g, k)
+				if stay[j] and g.sole[k] - maxf(gaps[k], 0.0) < APART and g.hip[k].y > g.sole[k] + LIES:
+					g.down[k] = 1
+			need.append(_rests(legs, k, -gaps[k]))
+		need = _evened(need, maxi(1, roundi(EASE / dt)))
+		for k in range(from, end):
+			by[k] = need[k - from]
+			left[k] = _bearing(gaps[k] + by[k], over[k])
+	for i in range(0, knees.size() + 1, 2):          # (up to the first, between two, and from the last on)
+		var from := knees[i - 1] if i > 0 else 0
+		var end := knees[i] if i < knees.size() else n
+		var was := PackedFloat32Array()
+		var most := 0.0 if i == 0 else 1.0
+		for k in range(from, end):
+			most = minf(most, _bearing(gaps[k] + by[from - 1], over[k])) if i > 0 else 0.0
+			was.append(most)
+		most = 0.0 if i == knees.size() else 1.0
+		for k in range(end - 1, from - 1, -1):
+			most = minf(most, _bearing(gaps[k] + by[end], over[k])) if i < knees.size() else 0.0
+			var way := 1.0 if i == 0 else 0.0 if i == knees.size() else smoothstep(from - 1, end, k)
+			by[k] = (1.0 - way) * by[maxi(from - 1, 0)] + way * by[mini(end, n - 1)]
+			left[k] = lerpf(was[k - from], most, way)
+	var to := PackedFloat32Array()
+	for k in n:
+		to.append(lerpf(ups[k], by[k], left[k]))
+		if to[k] < ups[k] and gaps[k] + to[k] < BEARS[0]:
+			to[k] = minf(ups[k], maxf(to[k], _rests(legs, k, to[k])))
+		if stays:
+			to[k] = maxf(to[k], ups[k])
+	return to
+
+
+# how much of a figure's weight is on a knee that is `high` over where it rests, and the hip so far over it
+static func _bearing(high: float, over: float) -> float:
+	return (1.0 - smoothstep(0.0, RISES, high)) * smoothstep(0.0, LIES, over)
+
+
+# as high as the highest of those up to `wide` keys off, evened out: nowhere lower than it was
+static func _evened(x: PackedFloat32Array, wide: int) -> PackedFloat32Array:
+	var n := x.size()
+	var most := PackedFloat32Array()
+	for k in n:
+		var m := x[k]
+		for j in range(maxi(0, k - wide), mini(n, k + wide + 1)):
+			m = maxf(m, x[j])
+		most.append(m)
+	var out := PackedFloat32Array()
+	for k in n:
+		var sum := 0.0
+		for j in range(-wide, wide + 1):
+			sum += most[clampi(k + j, 0, n - 1)] * (wide + 1 - absi(j))
+		out.append(sum / ((wide + 1) * (wide + 1)))
+	return out
+
+
+# hips that are lifted by `now` and not by `was` take the hands with them; but hands that are near the floor, at work on it or resting there, stay
+# as high over it as they were: the arms bend, or stretch, both alike, for they may hold one thing
+static func _keep_hands(a: Animation, sk: Skeleton3D, was: PackedFloat32Array, now: PackedFloat32Array) -> void:
+	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
+	var arms: Array[Leg] = []                        # (an arm bends as a leg does)
+	var low := PackedFloat32Array()                  # how high the lowest joint of a hand is
+	low.resize(was.size())
+	low.fill(INF)
+	var before: Array[Quaternion] = []               # how a shoulder is turned
+	for side: String in ["Left", "Right"]:
+		var g := Leg.new()
+		var chain := []                              # from the hips to the last joint of the middle finger: [track or -1, its place on the one before, its turn at rest]
+		for bone: String in ["Hips", "Spine", "Spine1", "Spine2", side + "Shoulder", side + "Arm", side + "ForeArm", side + "Hand", side + "HandMiddle1",
+				side + "HandMiddle2", side + "HandMiddle3"]:
+			var rest := sk.get_bone_rest(sk.find_bone(bone))
+			chain.append([a.find_track(NodePath("Skeleton3D:" + bone), Animation.TYPE_ROTATION_3D), rest.origin, rest.basis.get_rotation_quaternion()])
+		for i in range(5, 8):
+			g.tracks.append(chain[i][0])
+			if g.tracks[-1] < 0 or a.track_get_key_count(g.tracks[-1]) != was.size():
+				return
+		for k in was.size():
+			var t := a.track_get_key_time(place, k)
+			var at: Vector3 = a.track_get_key_value(place, k)
+			var turn := Quaternion()
+			for i in chain.size():
+				var b: Array = chain[i]
+				if i > 0:
+					at += turn * (b[1] as Vector3)
+				if i == 5:
+					before.append(turn)
+					g.hip.append(at)
+				elif i == 6:
+					g.knee.append(at)
+				elif i == 7:
+					g.ankle.append(at)
+				turn *= a.rotation_track_interpolate(b[0], t) if b[0] >= 0 else (b[2] as Quaternion)
+				if i == 5:
+					g.thigh.append(turn)
+				elif i == 6:
+					g.shin.append(turn)
+				elif i == 7:
+					g.foot.append(turn)
+				if i >= 7:
+					low[k] = minf(low[k], at.y + was[k])
+		arms.append(g)
+	for i in 2:
+		var g := arms[i]
+		_knees(g)
+		for k in was.size():
+			var by := (was[k] - now[k]) * (1.0 - smoothstep(HANDS[0], HANDS[1], low[k]))
+			if absf(by) < 1e-4:
+				continue
+			g.bend_to(k, 0.0, g.ankle[k] + Vector3(0.0, by, 0.0))
+			a.track_set_key_value(g.tracks[0], k, (before[i * was.size() + k].inverse() * g.bent[0]).normalized())
+			a.track_set_key_value(g.tracks[1], k, (g.bent[0].inverse() * g.bent[1]).normalized())
+			a.track_set_key_value(g.tracks[2], k, (g.bent[1].inverse() * g.foot[k]).normalized())
+
+
+# a foot behind the knee, its sole turned past upright: the toes are tucked under it, as far as they bend; further over it lies on its instep,
+# and they stay as they are. It is their ends, or the instep, that are lowest
+static func _tucked(g: Leg, k: int) -> void:
+	var over := _tilt(g.foot[k]).x
+	if over < 90.0:
+		return
+	var tucked := g.foot[k] * Quaternion(Vector3.RIGHT, -deg_to_rad(TOES_UP))
+	g.toes[k] = tucked.slerp(g.toes[k], smoothstep(115.0, 135.0, over))
+	var low := minf((g.foot[k] * g.joint + g.toes[k] * g.tip).y, (g.foot[k] * INSTEP).y)
+	g.sole[k] = g.ankle[k].y + minf(g.lowest(g.foot[k], g.toes[k]), low - SLACK / 4.0)
+
+
+# how fast something goes on average from one key to before another, metres a second
+static func _goes(at: PackedVector3Array, from: int, to: int, dt: float) -> float:
+	var way := 0.0
+	for k in range(from + 1, to):
+		way += at[k].distance_to(at[k - 1])
+	return way / (dt * maxi(to - from, 1))
+
+
+# how far a knee at `knee` is over where it rests on the floor
+static func _over_rest(g: Leg, knee: Vector3, ankle: Vector3) -> float:
+	return knee.y - RESTS[0] + RESTS[1] * clampf((ankle.y - knee.y) / g.shin_long, 0.0, 1.0)
+
+
+# how far the hips are to go up, about `up`, for the lower knee to rest there
+static func _rests(legs: Array[Leg], k: int, up: float) -> float:
+	for i in 4:
+		var by := minf(_knee_over(legs[0], k, up), _knee_over(legs[1], k, up))
+		up -= by
+		if absf(by) < 1e-5:
+			break
+	return up
+
+
+# how far a knee is over that with the hips lifted by `up` and the foot where _plant will have it
+static func _knee_over(g: Leg, k: int, up: float) -> float:
+	var by := -g.sole[k] - up
+	if not g.down[k]:
+		by = maxf(by, 0.0)
+	var aside := Vector3.ZERO if g.aside.is_empty() else g.aside[k]
+	var ankle := g.bend_to(k, -up, g.ankle[k] + aside + Vector3(0.0, up + by, 0.0))
+	var knee := g.hip[k] + Vector3(0.0, up, 0.0) + g.bent[0] * (g.thigh[k].inverse() * (g.knee[k] - g.hip[k]))
+	return _over_rest(g, knee, ankle)
 
 
 # in a crouch the clips do not bring the hips down as far as the legs fold, and both feet hang over the floor, still, one of them flat at
@@ -766,13 +1108,14 @@ static func _ups(legs: Array[Leg], lift: float) -> PackedFloat32Array:
 static func _find_floating(legs: Array[Leg], ups: PackedFloat32Array, dt: float) -> void:
 	var n := ups.size()
 	var straight := legs[0].thigh_long + legs[0].shin_long
+	var sole := [legs[0].sole, legs[1].sole]
+	var hip := legs[0].hip
 	var since := -1
 	for k in n + 1:
 		var stands := false
 		if k < n:
-			var low := minf(legs[0].sole[k], legs[1].sole[k]) + ups[k]
-			var folds := straight - legs[0].heel.y - legs[0].hip[k].y
-			if low > SLACK and low < minf(FLOATS, GIVES + maxf(0.0, folds)):
+			var low := minf(sole[0][k], sole[1][k]) + ups[k]
+			if low > SLACK and low < minf(FLOATS, GIVES + maxf(0.0, straight - legs[0].heel.y - hip[k].y)):
 				for g in legs:
 					if _hangs(g, k, low - ups[k], straight + GIVES, dt) and absf(_tilt(g.foot[k]).x) < 20.0:
 						stands = true
@@ -781,7 +1124,7 @@ static func _find_floating(legs: Array[Leg], ups: PackedFloat32Array, dt: float)
 		elif not stands and since >= 0:
 			if (k - since) * dt > SHOWN:
 				for j in range(since, k):
-					var low := minf(legs[0].sole[j], legs[1].sole[j])
+					var low := minf(sole[0][j], sole[1][j])
 					for g in legs:
 						if _hangs(g, j, low, straight + GIVES, dt):
 							g.down[j] = 1
@@ -792,23 +1135,32 @@ static func _find_floating(legs: Array[Leg], ups: PackedFloat32Array, dt: float)
 # as well for long enough, it is down
 static func _find_tilted(legs: Array[Leg], ups: PackedFloat32Array, dt: float) -> void:
 	for g in legs:
+		var down := g.down
+		var glide := g.glide
+		var sole := g.sole
+		var hip := g.hip
+		var foot := g.foot
 		var since := -1
 		for k in ups.size() + 1:
-			if k < ups.size() and (g.down[k] or (g.glide[k] < STILL and absf(g.sole[k] + ups[k]) < 0.5 * CLEAR and g.hip[k].y > g.sole[k] + KNEELS
-					and not _turned_over(g.foot[k]))):
+			if k < ups.size() and (down[k] or (glide[k] < STILL and absf(sole[k] + ups[k]) < 0.5 * CLEAR and hip[k].y > sole[k] + KNEELS
+					and not _turned_over(foot[k]))):
 				since = k if since < 0 else since
 			elif since >= 0:
 				if (k - since) * dt > SHOWN:
 					for j in range(since, k):
-						g.down[j] = 1
+						down[j] = 1
 				since = -1
 
 
 # whether a foot, turned flat, goes nowhere, as low as the other or nearly, under the hips, not on its side, and the leg can take it to
 # the floor
 static func _hangs(g: Leg, k: int, low: float, long: float, dt: float) -> bool:
-	var tilt := _tilt(g.foot[k])
-	if g.sole[k] > low + APART or g.hip[k].y < g.sole[k] + LIES or tilt.x < -15.0 or tilt.x > 95.0 or _leans(g.foot[k]) > 30.0 or g.hip[k].y - g.ankle[k].y + g.sole[k] > long:
+	var sole := g.sole[k]
+	var hip := g.hip[k].y
+	if sole > low + APART or hip < sole + LIES or hip - g.ankle[k].y + sole > long:
+		return false
+	var tilt := _tilt(g.foot[k]).x
+	if tilt < -15.0 or tilt > 95.0 or _leans(g.foot[k]) > 30.0:
 		return false
 	var k0 := maxi(k - 1, 0)
 	var k1 := mini(k + 1, g.toe.size() - 1)
@@ -818,16 +1170,19 @@ static func _hangs(g: Leg, k: int, low: float, long: float, dt: float) -> bool:
 # whether that leaves a foot in the floor, or over it while it is down, for more than a moment
 static func _off(legs: Array[Leg], ups: PackedFloat32Array, dt: float) -> bool:
 	for g in legs:
+		var ends := g.ends()
+		var down := g.down
+		var sole := g.sole
 		var all := 0
 		var off := 0
 		var under := 0
 		for k in ups.size():
-			var end := g.end(k) + ups[k]
+			var end := ends[k] + ups[k]
 			if end < -1.5 * SLACK:
 				under += 1
-			if g.down[k]:
+			if down[k]:
 				all += 1
-				if absf(g.sole[k] + ups[k]) > SLACK or end < -SLACK:
+				if absf(sole[k] + ups[k]) > SLACK or end < -SLACK:
 					off += 1
 		if off * 10 > all or under * dt > 0.08:
 			return true
@@ -837,10 +1192,15 @@ static func _off(legs: Array[Leg], ups: PackedFloat32Array, dt: float) -> bool:
 # whether that leaves a foot on its edge on the floor, or standing with its toes up: one that stands several ways through a clip is flat in one of them
 static func _on_edge(legs: Array[Leg], ups: PackedFloat32Array, dt: float) -> bool:
 	for g in legs:
+		var ends := g.ends()
+		var down := g.down
+		var hip := g.hip
+		var sole := g.sole
+		var foot := g.foot
 		var on := 0
 		for k in ups.size():
-			if (g.down[k] or g.end(k) + ups[k] < 0.5 * CLEAR) and g.hip[k].y - g.sole[k] > KNEELS:
-				on += int(_leans(g.foot[k]) > EVEN or (g.down[k] and _pitch(g.foot[k]) > EVEN))
+			if (down[k] or ends[k] + ups[k] < 0.5 * CLEAR) and hip[k].y - sole[k] > KNEELS:
+				on += int(_leans(foot[k]) > EVEN or (down[k] and _pitch(foot[k]) > EVEN))
 		if on * dt > BRIEF:
 			return true
 	return false
@@ -858,8 +1218,9 @@ static func _lay_by_key(g: Leg, ups: PackedFloat32Array, dt: float) -> void:
 # the middle of its sole, from the ankle
 static func _soles(g: Leg) -> PackedVector3Array:
 	var out := PackedVector3Array()
+	var middle := g.heel + g.ball
 	for q in g.foot:
-		out.append(q * (g.heel + g.ball) / 2.0)
+		out.append(q * middle / 2.0)
 	return out
 
 
@@ -867,6 +1228,8 @@ static func _soles(g: Leg) -> PackedVector3Array:
 # ankle goes aside then
 static func _keep_place(g: Leg, were: PackedVector3Array) -> void:
 	var now := _soles(g)
+	var down := g.down
+	var ankle := g.ankle
 	var x := PackedFloat32Array()
 	var z := PackedFloat32Array()
 	var by_ankle := 0.0
@@ -874,8 +1237,8 @@ static func _keep_place(g: Leg, were: PackedVector3Array) -> void:
 	for k in were.size():
 		x.append(were[k].x - now[k].x)
 		z.append(were[k].z - now[k].z)
-		if k > 0 and g.down[k] and g.down[k - 1]:
-			var goes := (g.ankle[k] - g.ankle[k - 1]).slide(Vector3.UP)
+		if k > 0 and down[k] and down[k - 1]:
+			var goes := (ankle[k] - ankle[k - 1]).slide(Vector3.UP)
 			by_ankle += goes.length()
 			by_sole += (goes + (were[k] - were[k - 1]).slide(Vector3.UP)).length()
 	if by_sole >= by_ankle:
@@ -924,24 +1287,33 @@ static func _plant(a: Animation, legs: Array[Leg], ups: PackedFloat32Array, stay
 		if g.bends.is_empty():
 			_knees(g)
 		if not laid:
+			var sole := g.sole
 			for k in n:
-				_heel_down(g, k, ups[k])
+				if -(sole[k] + ups[k]) >= 0.0005:    # (it is in the floor)
+					_heel_down(g, k, ups[k])
 	if not stays:
 		_hips_down(legs, ups, dt, again)
 	for g in legs:
+		var hip := g.hip
+		var ankle := g.ankle
+		var foot := g.foot
+		var toes := g.toes
+		var sole := g.sole
+		var down := g.down
 		var go := PackedFloat32Array()
 		go.resize(n)
 		var on := PackedInt32Array()
 		for k in n:
-			if g.down[k] and g.sole[k] + ups[k] < -GIVES:
-				g.down[k] = 0
-			if g.down[k]:
+			if down[k] and sole[k] + ups[k] < -GIVES:
+				down[k] = 0
+			if down[k]:
 				on.append(k)
-				go[k] = -g.sole[k] - ups[k]
+				go[k] = -sole[k] - ups[k]
 		var clear := _clear(g, dt, again)
+		var bowed := (g.thigh_long + g.shin_long) * BENT
 		var next := 0
 		for k in n:
-			if g.down[k]:
+			if down[k]:
 				next += 1
 				continue
 			if not on.is_empty():
@@ -955,55 +1327,71 @@ static func _plant(a: Animation, legs: Array[Leg], ups: PackedFloat32Array, stay
 					way = go[on[0 if since == INF else -1]]
 				go[k] = way * (1.0 - smoothstep(0.0, LETS_GO, minf(since, left)))
 				# (no straighter for it than the clip has it there)
-				var at := g.hip[k] - g.ankle[k]
-				var long := maxf(at.length(), (g.thigh_long + g.shin_long) * BENT)
+				var at := hip[k] - ankle[k]
+				var long := maxf(at.length(), bowed)
 				go[k] = maxf(go[k], at.y - sqrt(maxf(0.0, long * long - at.x * at.x - at.z * at.z)))
-			go[k] = maxf(go[k], clear[k] - g.sole[k] - ups[k])
+			go[k] = maxf(go[k], clear[k] - sole[k] - ups[k])
 		var ways := PackedFloat32Array()
 		var more := PackedFloat32Array()             # what its sole and the ends of its toes would still be in the floor
 		var highs := PackedFloat64Array()            # how high over it the toes' joint is,
 		var bends := PackedFloat32Array()            # and how many degrees they bend to be out of it
+		var joint := g.joint
+		var tip := g.tip
 		for k in n:
-			ways.append(ups[k] + _middle([go[maxi(k - 1, 0)], go[k], go[mini(k + 1, n - 1)]]))   # (nor does it jump there and back)
-			more.append(maxf(0.0, clear[k] - g.sole[k] - ways[k]))
-			highs.append(g.ankle[k].y + (g.foot[k] * g.joint).y + ways[k] + more[k] - clear[k])
+			var before := go[maxi(k - 1, 0)]
+			var after := go[mini(k + 1, n - 1)]
+			ways.append(ups[k] + maxf(minf(before, after), minf(maxf(before, after), go[k])))    # (the middle one: nor does it jump there and back)
+			more.append(maxf(0.0, clear[k] - sole[k] - ways[k]))
+			highs.append(ankle[k].y + (foot[k] * joint).y + ways[k] + more[k] - clear[k])
 			if not laid:
-				var toes := _toes_out(g, k, highs[k])
-				bends.append(rad_to_deg(g.toes[k].angle_to(toes)))
-				g.toes[k] = toes
+				var out := toes[k] if (toes[k] * tip).y >= -highs[k] else _toes_out(g, k, highs[k])
+				bends.append(rad_to_deg(toes[k].angle_to(out)))
+				toes[k] = out
 		_ease_toes(g, bends, TOES_UP * dt / EASE, again)
 		for k in n:
-			more[k] += maxf(0.0, -highs[k] - (g.toes[k] * g.tip).y)
+			more[k] += maxf(0.0, -highs[k] - (toes[k] * tip).y)
 		if laid:
 			_widen(more, DROPS * dt)
+		var tracks := g.tracks
+		var aside := g.aside
+		var bent := g.bent
+		var foot_rest := g.foot_rest
+		var toes_rest := g.toes_rest
 		for k in n:
-			var bent := _bent(g, k, -ups[k], g.ankle[k] + g.aside[k] + Vector3(0.0, ways[k] + more[k], 0.0))
-			var foot := g.foot[k] * g.foot_rest
-			var turns := [(a.track_get_key_value(hips, k) as Quaternion).inverse() * bent[0], (bent[0] as Quaternion).inverse() * bent[1],
-				(bent[1] as Quaternion).inverse() * foot, foot.inverse() * g.toes[k] * g.toes_rest]
-			for i in 4:
-				a.track_set_key_value(g.tracks[i], k, (turns[i] as Quaternion).normalized())
+			g.bend_to(k, -ups[k], ankle[k] + aside[k] + Vector3(0.0, ways[k] + more[k], 0.0))
+			var at := foot[k] * foot_rest
+			a.track_set_key_value(tracks[0], k, ((a.track_get_key_value(hips, k) as Quaternion).inverse() * bent[0]).normalized())
+			a.track_set_key_value(tracks[1], k, (bent[0].inverse() * bent[1]).normalized())
+			a.track_set_key_value(tracks[2], k, (bent[1].inverse() * at).normalized())
+			a.track_set_key_value(tracks[3], k, (at.inverse() * toes[k] * toes_rest).normalized())
 	for k in n:
 		a.track_set_key_value(place, k, (a.track_get_key_value(place, k) as Vector3) + Vector3(0.0, ups[k], 0.0))
 
 
 # how far off the floor a foot that goes somewhere is to be: as far as the clip lifts it, up to CLEAR, and there no faster than the clip's
 static func _clear(g: Leg, dt: float, again: bool) -> PackedFloat32Array:
-	var n := g.low.size()
+	var low := g.low
+	var level := g.level
+	var down := g.down
+	var toe := g.toe
+	var ground := g.ground
+	var n := low.size()
 	var out := PackedFloat32Array()
 	out.resize(n)
 	for k in n:
-		if g.down[k] or g.low[k] <= g.level:
+		if down[k] or low[k] <= level:
 			continue
 		var k0 := maxi(k - 1, 0)
 		var k1 := mini(k + 1, n - 1)
-		var goes := ((g.toe[k1] - g.toe[k0]) / (dt * maxi(k1 - k0, 1)) - g.ground).slide(Vector3.UP).length()
-		out[k] = minf(g.low[k] - g.level, CLEAR) * smoothstep(2.0 * STILL, 6.0 * STILL, goes)
-	for way in [-1, 1]:
+		var goes := ((toe[k1] - toe[k0]) / (dt * maxi(k1 - k0, 1)) - ground).slide(Vector3.UP).length()
+		out[k] = minf(low[k] - level, CLEAR) * smoothstep(2.0 * STILL, 6.0 * STILL, goes)
+	var drops := DROPS * dt
+	for way: int in [-1, 1]:
 		for i in range(1, 2 * n if again else n):
 			var k := posmod(way * i - (1 if way < 0 else 0), n)
-			var k0 := posmod(k - way, n)
-			out[k] = minf(out[k], out[k0] + maxf(DROPS * dt, g.low[k] - g.low[k0]))
+			if out[k] > 0.0:
+				var k0 := posmod(k - way, n)
+				out[k] = minf(out[k], out[k0] + maxf(drops, low[k] - low[k0]))
 	return out
 
 
@@ -1014,11 +1402,18 @@ static func _hips_down(legs: Array[Leg], ups: PackedFloat32Array, dt: float, aga
 	need.resize(n)
 	var most := 0.0
 	for g in legs:
+		var down := g.down
+		var hip := g.hip
+		var ankle := g.ankle
+		var aside := g.aside
+		var foot := g.foot
+		var toes := g.toes
+		var straight := g.thigh_long + g.shin_long
 		for k in n:
-			if g.down[k]:
-				var to := g.hip[k] - g.ankle[k] - g.aside[k]
-				var long := (g.thigh_long + g.shin_long) * clampf(to.length() / (g.thigh_long + g.shin_long), BENT, REACH)
-				var short := g.hip[k].y + ups[k] + g.lowest(g.foot[k], g.toes[k]) - sqrt(maxf(0.0, long * long - to.x * to.x - to.z * to.z))
+			if down[k]:
+				var to := hip[k] - ankle[k] - aside[k]
+				var long := straight * clampf(to.length() / straight, BENT, REACH)
+				var short := hip[k].y + ups[k] + g.lowest(foot[k], toes[k]) - sqrt(maxf(0.0, long * long - to.x * to.x - to.z * to.z))
 				if short > need[k]:
 					need[k] = minf(short, minf(GIVES, maxf(0.0, minf(legs[0].knee[k].y, legs[1].knee[k].y) + ups[k] - KNEE)))
 					most = maxf(most, need[k])
@@ -1038,12 +1433,10 @@ static func _hips_down(legs: Array[Leg], ups: PackedFloat32Array, dt: float, aga
 		ups[k] -= sum / ((wide + 1) * (wide + 1))
 
 
-# the toes at key `k`, their joint `high` over the floor: bent up, or back under a foot that lies on its instep, so that their ends are not in it
+# the toes at key `k`, their joint `high` over the floor and their ends in it: bent up, or back under a foot that lies on its instep, to be out of it
 static func _toes_out(g: Leg, k: int, high: float) -> Quaternion:
 	var toes := g.toes[k]
 	var end := toes * g.tip
-	if end.y >= -high:
-		return toes
 	var pitch := _pitch(g.foot[k])
 	var ahead := _toes_ahead(end, _ahead(g.foot[k]))
 	var most := TOES_UP * (1.0 - smoothstep(115.0, 135.0, -pitch))
@@ -1068,14 +1461,16 @@ static func _toes_ahead(end: Vector3, ahead: Vector3) -> Vector3:
 # toes that bend by so many degrees to be out of the floor do it by no more than `step` from key to key: they begin sooner, and end later
 static func _ease_toes(g: Leg, bends: PackedFloat32Array, step: float, again: bool, whole := true) -> void:
 	var n := bends.size()
+	var foot := g.foot
+	var toes := g.toes
 	for way: int in [1, -1]:
 		for i in range(1, 2 * n if again else n):
 			var k := posmod(way * i - (1 if way < 0 else 0), n)
 			var by := posmod(k - way, n)
 			var least := bends[by] - (step if absi(k - by) == 1 or not whole else 0.0)       # (a loop's last key is its first, where it has it)
 			if least > bends[k]:
-				var bent := g.foot[by].inverse() * g.toes[by]
-				g.toes[k] = g.foot[k] * (g.foot[k].inverse() * g.toes[k]).slerp(bent, (least - bends[k]) / (bends[by] - bends[k]))
+				var bent := foot[by].inverse() * toes[by]
+				toes[k] = foot[k] * (foot[k].inverse() * toes[k]).slerp(bent, (least - bends[k]) / (bends[by] - bends[k]))
 				bends[k] = least
 
 
@@ -1109,14 +1504,17 @@ static func _ground(a: Animation, sk: Skeleton3D, strikes: bool) -> bool:
 		ups[k] *= own[k] * smoothstep(0.35, 0.7, legs[0].hip[k].y / (legs[0].thigh_long + legs[0].shin_long))   # (one that lies stays as it lies)
 	for g in legs:
 		var high := PackedFloat32Array()             # how far it is to go up to be as high over its own floor as it goes: down on that where it stands
+		var flat := g.flat
 		for k in n:
-			high.append(-g.flat[k] - ups[k])
+			high.append(-flat[k] - ups[k])
 		_from_stands(g, high)
 		for k in n:
 			high[k] += ups[k]
 		_lay(g, high, own, dt)
+		var low := g.low
+		var sole := g.sole
 		for k in n:
-			g.low.append(g.sole[k] + high[k])
+			low.append(sole[k] + high[k])
 		_knees_by_foot(g)
 	_plant(a, legs, ups, false, dt, true)
 	return true
@@ -1128,10 +1526,17 @@ static func _unspin(g: Leg, a: Animation) -> void:
 	var n := g.hip.size()
 	var turned := PackedByteArray([0])
 	var front := Vector3.ZERO                        # the way the knee goes, from the thigh
+	var hip := g.hip
+	var knee := g.knee
+	var ankle := g.ankle
+	var thigh := g.thigh
+	var shin := g.shin
 	for k in n:
-		front += g.thigh[k].inverse() * (g.knee[k] - g.hip[k]).slide((g.ankle[k] - g.hip[k]).normalized())
+		front += thigh[k].inverse() * (knee[k] - hip[k]).slide((ankle[k] - hip[k]).normalized())
 		if k > 0:
-			turned.append(int(rad_to_deg(minf(g.thigh[k].angle_to(g.thigh[k - 1]), g.shin[k].angle_to(g.shin[k - 1]))) > SPUN))
+			turned.append(int(rad_to_deg(minf(thigh[k].angle_to(thigh[k - 1]), shin[k].angle_to(shin[k - 1]))) > SPUN))
+	if not turned.has(1):
+		return
 	var hips := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_ROTATION_3D)
 	var upper := g.thigh[0].inverse() * (g.knee[0] - g.hip[0])
 	var lower := g.shin[0].inverse() * (g.ankle[0] - g.knee[0])
@@ -1147,13 +1552,13 @@ static func _unspin(g: Leg, a: Animation) -> void:
 		for j in range(well + 1, k):
 			var at: Quaternion = a.track_get_key_value(hips, j)
 			var way := smoothstep(well, k, j)
-			var thigh := at * (before * g.thigh[well]).slerp(after * g.thigh[k], way)
-			var shin := at * (before * g.shin[well]).slerp(after * g.shin[k], way)
-			var knee := g.hip[j] + thigh * upper
-			var turns := bend(g.hip[j], knee, knee + shin * lower, g.ankle[j], thigh * front)
-			g.thigh[j] = turns[0] * thigh
-			g.shin[j] = turns[1] * turns[0] * shin
-			g.knee[j] = g.hip[j] + g.thigh[j] * upper
+			var up := at * (before * thigh[well]).slerp(after * thigh[k], way)
+			var low := at * (before * shin[well]).slerp(after * shin[k], way)
+			var bows := hip[j] + up * upper
+			var turns := bend(hip[j], bows, bows + low * lower, ankle[j], up * front)
+			thigh[j] = turns[0] * up
+			shin[j] = turns[1] * turns[0] * low
+			knee[j] = hip[j] + thigh[j] * upper
 		well = -1
 
 
@@ -1162,16 +1567,23 @@ static func _hold_ankle(g: Leg) -> void:
 	var ankle: Array[Quaternion] = []
 	var toes: Array[Quaternion] = []
 	var folds := PackedFloat32Array()
-	for k in g.foot.size():
-		ankle.append((g.shin[k].inverse() * g.foot[k]).normalized())
-		toes.append((g.foot[k].inverse() * g.toes[k]).normalized())
-		folds.append(rad_to_deg((g.foot[k] * Vector3.BACK).angle_to(g.knee[k] - g.ankle[k])))
+	var shin := g.shin
+	var foot := g.foot
+	var toes_are := g.toes
+	var knee_at := g.knee
+	var ankle_at := g.ankle
+	var toe_at := g.toe
+	for k in foot.size():
+		ankle.append((shin[k].inverse() * foot[k]).normalized())
+		toes.append((foot[k].inverse() * toes_are[k]).normalized())
+		folds.append(rad_to_deg((foot[k] * Vector3.BACK).angle_to(knee_at[k] - ankle_at[k])))
 	_hold(ankle, folds)
 	_hold(toes, PackedFloat32Array())
-	for k in g.foot.size():
-		g.foot[k] = g.shin[k] * ankle[k]
-		g.toes[k] = g.foot[k] * toes[k]
-		g.toe[k] = g.ankle[k] + g.foot[k] * g.joint
+	var joint := g.joint
+	for k in foot.size():
+		foot[k] = shin[k] * ankle[k]
+		toes_are[k] = foot[k] * toes[k]
+		toe_at[k] = ankle_at[k] + foot[k] * joint
 
 
 # the turns of a joint: where one is further from how it is turned most of the time than it GOES, or FOLDS up, it goes from how it was turned well
@@ -1189,11 +1601,12 @@ static func _hold(turns: Array[Quaternion], folds: PackedFloat32Array) -> void:
 			usual = turns[i]
 	var well := -1
 	var lost := false
+	var bends := not folds.is_empty()
 	for k in n + 1:
 		if k < n:
 			var off := rad_to_deg(usual.angle_to(turns[k]))
-			lost = lost or off > GOES[1] or (not folds.is_empty() and folds[k] < FOLDS[1])
-			if off > GOES[0] or (not folds.is_empty() and folds[k] < FOLDS[0]):
+			lost = lost or off > GOES[1] or (bends and folds[k] < FOLDS[1])
+			if off > GOES[0] or (bends and folds[k] < FOLDS[0]):
 				continue
 		if lost and (well >= 0 or k < n):
 			for j in range(well + 1, k):
@@ -1209,22 +1622,30 @@ static func _find_still(legs: Array[Leg], dt: float) -> void:
 	var lows: Array[PackedFloat32Array] = []
 	for g in legs:
 		var low := PackedFloat32Array()
+		var ankle := g.ankle
+		var toe := g.toe
+		var glide := g.glide
+		var heel := g.heel.y
+		var under := g.under.y
 		for k in n:
 			var k0 := maxi(k - 1, 0)
 			var k1 := mini(k + 1, n - 1)
-			g.glide.append(minf(g.ankle[k0].distance_to(g.ankle[k1]), g.toe[k0].distance_to(g.toe[k1])) / (dt * (k1 - k0)))
-			low.append(minf(g.ankle[k].y + g.heel.y, g.toe[k].y + g.under.y))
+			glide.append(minf(ankle[k0].distance_to(ankle[k1]), toe[k0].distance_to(toe[k1])) / (dt * (k1 - k0)))
+			low.append(minf(ankle[k].y + heel, toe[k].y + under))
 		lows.append(low)
 	var apart := PackedFloat32Array()                # how fast either goes from the middle of the two
 	var along := 0
+	var ankle0 := legs[0].ankle
+	var ankle1 := legs[1].ankle
+	var toe0 := legs[0].toe
+	var toe1 := legs[1].toe
 	for k in n:
 		var k0 := maxi(k - 1, 0)
 		var k1 := mini(k + 1, n - 1)
-		var goes := legs[0].ankle[k1] - legs[0].ankle[k0]
-		var other := legs[1].ankle[k1] - legs[1].ankle[k0]
+		var goes := ankle0[k1] - ankle0[k0]
+		var other := ankle1[k1] - ankle1[k0]
 		var level := maxf(absf(goes.y), absf(other.y)) < 2.0 * STILL * dt * (k1 - k0)
-		apart.append(0.5 * minf(goes.distance_to(other), (legs[0].toe[k1] - legs[0].toe[k0]).distance_to(legs[1].toe[k1] - legs[1].toe[k0]))
-			/ (dt * (k1 - k0)) if level else INF)
+		apart.append(0.5 * minf(goes.distance_to(other), (toe0[k1] - toe0[k0]).distance_to(toe1[k1] - toe1[k0])) / (dt * (k1 - k0)) if level else INF)
 		along += int(apart[k] < STILL and minf(legs[0].glide[k], legs[1].glide[k]) > 2.0 * STILL)
 	if along * 4 > n:
 		for g in legs:
@@ -1234,30 +1655,37 @@ static func _find_still(legs: Array[Leg], dt: float) -> void:
 	for i in 2:
 		var g := legs[i]
 		g.down.resize(n)
+		var down := g.down
+		var glide := g.glide
+		var hip := g.hip
+		var low := lows[i]
+		var other := lows[1 - i]
 		for k in n:
-			g.down[k] = 1 if g.glide[k] < STILL and lows[i][k] < lows[1 - i][k] + APART and g.hip[k].y > lows[i][k] + LIES else 0
+			down[k] = 1 if glide[k] < STILL and low[k] < other[k] + APART and hip[k].y > low[k] + LIES else 0
 		# (a break shorter than that is none, and neither is a stand)
 		for is_down: int in [1, 0]:
 			var since := -1
 			for k in n + 1:
-				if k < n and g.down[k] != is_down:
+				if k < n and down[k] != is_down:
 					if since < 0:
 						since = k
 				elif since >= 0:
 					if k - since <= brief and (is_down == 0 or (since > 0 and k < n)):
 						for j in range(since, k):
-							g.down[j] = is_down
+							down[j] = is_down
 					since = -1
 
 
 # `x`, right only while the foot is down, made so before, between and after
 static func _from_stands(g: Leg, x: PackedFloat32Array) -> void:
+	var down := g.down
+	var n := x.size()
 	var from := -1
-	for k in x.size() + 1:
-		if k < x.size() and not g.down[k]:
+	for k in n + 1:
+		if k < n and not down[k]:
 			continue
 		for j in range(from + 1, k):
-			x[j] = (x[k] if k < x.size() else 0.0) if from < 0 else x[from] if k == x.size() else lerpf(x[from], x[k], smoothstep(from, k, j))
+			x[j] = (x[k] if k < n else 0.0) if from < 0 else x[from] if k == n else lerpf(x[from], x[k], smoothstep(from, k, j))
 		from = k
 
 
@@ -1265,7 +1693,13 @@ static func _from_stands(g: Leg, x: PackedFloat32Array) -> void:
 # is up on its toes no further than its ankle is (a marker slips), and does not stand on its heel. What a stand is out by it is out by before and
 # after, or by less: there the flatter counts of what came and what is left without that
 static func _own_pitch(g: Leg, dt: float) -> void:
-	var n := g.foot.size()
+	var foot := g.foot
+	var ankle := g.ankle
+	var down := g.down
+	var pitch := g.pitch
+	var flat := g.flat
+	var ball := Vector2(g.ball.x, g.ball.z).length()
+	var n := foot.size()
 	var came := PackedFloat32Array()
 	var out := PackedFloat32Array()
 	var own := PackedFloat32Array()
@@ -1273,17 +1707,17 @@ static func _own_pitch(g: Leg, dt: float) -> void:
 	out.resize(n)
 	own.resize(n)
 	for k in n:
-		came.append(rad_to_deg(asin(clampf((g.foot[k] * Vector3.BACK).y, -1.0, 1.0))))
-		stands.append(1.0 if g.down[k] else 0.0)
+		came.append(rad_to_deg(asin(clampf((foot[k] * Vector3.BACK).y, -1.0, 1.0))))
+		stands.append(1.0 if down[k] else 0.0)
 	var since := -1
 	for k in n + 1:
-		if k < n and g.down[k]:
+		if k < n and down[k]:
 			since = k if since < 0 else since
 		elif since >= 0:
 			var most := _middle(Array(came.slice(since, k)))
 			if most < 0.0:
 				most *= 1.0 - smoothstep(MEANT, 2.0 * MEANT, -most)
-			var soles := []
+			var soles := PackedFloat64Array()
 			for j in range(since, k):
 				out[j] = most
 				own[j] = (came[j] - most) * smoothstep(ALIKE, MEANT, absf(came[j] - most))
@@ -1291,24 +1725,25 @@ static func _own_pitch(g: Leg, dt: float) -> void:
 				for j in range(up.x, up.y):
 					own[j] = 0.0
 			for j in range(since, k):
-				soles.append(g.ankle[j].y + g.pitched(own[j]))
+				soles.append(ankle[j].y + g.pitched(own[j]))
 			var floor_at := _middle(soles)
 			for j in range(since, k):
 				for i in 3:                              # (each time nearer to the heel's height at which the toes are on the floor)
-					var under := floor_at - g.ankle[j].y - g.pitched(own[j])
-					if under > 0.001:
-						own[j] = minf(own[j] + rad_to_deg(under / Vector2(g.ball.x, g.ball.z).length()), maxf(own[j], 0.0))
+					var under := floor_at - ankle[j].y - g.pitched(own[j])
+					if under <= 0.001:
+						break
+					own[j] = minf(own[j] + rad_to_deg(under / ball), maxf(own[j], 0.0))
 			since = -1
 	_from_stands(g, out)
 	for k in n:
 		var left := came[k] - out[k]
-		g.pitch.append(clampf(0.0, minf(came[k], left), maxf(came[k], left)))
-		own[k] -= g.pitch[k]
+		pitch.append(clampf(0.0, minf(came[k], left), maxf(came[k], left)))
+		own[k] -= pitch[k]
 	_from_stands(g, own)
 	_widen(stands, dt / EASE)
 	for k in n:
-		g.pitch[k] += own[k] * stands[k]
-		g.flat.append(g.ankle[k].y + g.pitched(g.pitch[k]))
+		pitch[k] += own[k] * stands[k]
+		flat.append(ankle[k].y + g.pitched(pitch[k]))
 
 
 # from which key to which, of `from` to `to`, the toes of a foot that stands, up by `x` degrees, are held up: they do not only tap, nor is it a
@@ -1331,26 +1766,32 @@ static func _held_up(x: PackedFloat32Array, from: int, to: int, dt: float) -> Ar
 
 # the same of a foot that one angle has turned flat already: its pitch is all its own, but for toes that are held up while it stands
 static func _kept_pitch(g: Leg, dt: float) -> void:
-	var n := g.foot.size()
+	var foot := g.foot
+	var ankle := g.ankle
+	var down := g.down
+	var pitch := g.pitch
+	var heads := g.heads
+	var flat := g.flat
+	var n := foot.size()
 	var stands := PackedFloat32Array()
 	var up := PackedFloat32Array()
 	up.resize(n)
 	for k in n:
-		g.pitch.append(rad_to_deg(asin(clampf((g.foot[k] * Vector3.BACK).y, -1.0, 1.0))))
-		stands.append(g.pitch[k] if g.down[k] else 0.0)
+		pitch.append(rad_to_deg(asin(clampf((foot[k] * Vector3.BACK).y, -1.0, 1.0))))
+		stands.append(pitch[k] if down[k] else 0.0)
 	for held: Vector2i in _held_up(stands, 0, n, dt):
 		for k in range(held.x, held.y):
-			up[k] = g.pitch[k]
-	if g.down[0] and g.down[-1] and absf(g.pitch[0] - g.pitch[-1]) < ALIKE:
+			up[k] = pitch[k]
+	if down[0] and down[-1] and absf(pitch[0] - pitch[-1]) < ALIKE:
 		up[0] = maxf(up[0], up[-1])
 		up[-1] = up[0]
 	_from_stands(g, up)
 	for k in n:
-		var own := Quaternion(Vector3.RIGHT, -deg_to_rad(g.pitch[k]))
-		var turn := g.foot[k] * own.inverse()
-		g.pitch[k] -= up[k]
-		g.heads.append(2.0 * atan2(turn.y, turn.w))
-		g.flat.append(g.ankle[k].y + g.pitched(g.pitch[k]))
+		var own := Quaternion(Vector3.RIGHT, -deg_to_rad(pitch[k]))
+		var turn := foot[k] * own.inverse()
+		pitch[k] -= up[k]
+		heads.append(2.0 * atan2(turn.y, turn.w))
+		flat.append(ankle[k].y + g.pitched(pitch[k]))
 
 
 # how far the figure is to go up at each key to be on its floor, by its feet: one that keeps still tells it best, then one that keeps its height,
@@ -1363,13 +1804,15 @@ static func _find_floor(legs: Array[Leg], dt: float) -> PackedFloat32Array:
 	sum.resize(n)
 	all.resize(n)
 	for i in 2:
-		var g := legs[i]
+		var flat := legs[i].flat
 		var other := legs[1 - i].flat
+		var glide := legs[i].glide
+		var hip := legs[i].hip
 		for k in n:
-			var rises := absf(g.flat[maxi(k - brief, 0)] - g.flat[k]) + absf(g.flat[mini(k + brief, n - 1)] - g.flat[k])
-			var sure := 1.0 / (1.0 + pow(g.glide[k] / STILL, 2.0) + pow(rises / SLACK, 2.0))
-			sure *= smoothstep(LIES, 2.0 * LIES, g.hip[k].y - g.flat[k]) * (1.0 - smoothstep(0.5 * APART, APART, g.flat[k] - other[k]))
-			sum[k] += sure * g.flat[k]
+			var rises := absf(flat[maxi(k - brief, 0)] - flat[k]) + absf(flat[mini(k + brief, n - 1)] - flat[k])
+			var sure := 1.0 / (1.0 + pow(glide[k] / STILL, 2.0) + pow(rises / SLACK, 2.0))
+			sure *= smoothstep(LIES, 2.0 * LIES, hip[k].y - flat[k]) * (1.0 - smoothstep(0.5 * APART, APART, flat[k] - other[k]))
+			sum[k] += sure * flat[k]
 			all[k] += sure + 1e-9
 	var fades := exp(-dt / EASE)
 	var after := sum.duplicate()
@@ -1398,19 +1841,29 @@ static func _lay(g: Leg, high: PackedFloat32Array, own: PackedFloat32Array, dt: 
 	var near := PackedFloat32Array()                 # how near the floor it is,
 	var over := PackedFloat32Array()                 # whether it is turned over, or its toes are, back under it,
 	var may := PackedFloat32Array()                  # and whether it can be standing at all: the hips over it, and no more out than a marker is
+	var feet := g.foot
+	var toes := g.toes
+	var hip := g.hip
+	var knee := g.knee
+	var ankle := g.ankle
+	var down := g.down
+	var pitch := g.pitch
+	var flats := g.flat
+	var heads := g.heads
 	for k in n:
-		var way := g.foot[k] * Vector3.BACK
-		foot.append(g.foot[k].inverse() * Quaternion(Vector3.UP, g.heads[k] if made else atan2(way.x, way.z)) * Quaternion(Vector3.RIGHT, -deg_to_rad(g.pitch[k])))
-		near.append(1.0 if g.down[k] else 1.0 - smoothstep(0.5 * CLEAR, 2.0 * CLEAR, g.flat[k] + high[k]))
-		over.append(maxf(smoothstep(95.0, 130.0, absf(_pitch(g.foot[k]))), smoothstep(110.0, 140.0, absf(_pitch(g.toes[k])))))
-		var squats := 1.0 if made else smoothstep(0.6, 0.75, (g.knee[k].y - g.ankle[k].y) / g.shin_long)      # its shin up, not along the floor
-		var over_it := smoothstep(LIES, lerpf(2.0 * LIES, KNEELS, squats), g.hip[k].y - g.flat[k])
+		var came := feet[k]
+		var way := came * Vector3.BACK
+		foot.append(came.inverse() * Quaternion(Vector3.UP, heads[k] if made else atan2(way.x, way.z)) * Quaternion(Vector3.RIGHT, -deg_to_rad(pitch[k])))
+		near.append(1.0 if down[k] else 1.0 - smoothstep(0.5 * CLEAR, 2.0 * CLEAR, flats[k] + high[k]))
+		over.append(maxf(smoothstep(95.0, 130.0, absf(_pitch(came))), smoothstep(110.0, 140.0, absf(_pitch(toes[k])))))
+		var squats := 1.0 if made else smoothstep(0.6, 0.75, (knee[k].y - ankle[k].y) / g.shin_long)      # its shin up, not along the floor
+		var over_it := smoothstep(LIES, lerpf(2.0 * LIES, KNEELS, squats), hip[k].y - flats[k])
 		if made:                                     # (nor on its instep, behind one that kneels, on its heel's end or on its side)
-			var tilt := _tilt(g.foot[k]).x
+			var tilt := _tilt(came).x
 			may.append(over_it * (1.0 - smoothstep(100.0, 112.0, tilt)) * (1.0 - smoothstep(25.0, 40.0, -tilt))
-				* (1.0 - smoothstep(40.0, 55.0, _leans(g.foot[k]))))
+				* (1.0 - smoothstep(40.0, 55.0, _leans(came))))
 			continue
-		var most := lerpf(35.0, 80.0, smoothstep(0.35, 0.7, g.hip[k].y / straight))
+		var most := lerpf(35.0, 80.0, smoothstep(0.35, 0.7, hip[k].y / straight))
 		var out := rad_to_deg(Quaternion().angle_to(foot[k]))
 		may.append(over_it * (1.0 - smoothstep(0.82, 0.97, absf(way.y))) * (1.0 - smoothstep(most, most + 20.0, out)))
 	var tips := near.duplicate()
@@ -1444,20 +1897,23 @@ static func _lay(g: Leg, high: PackedFloat32Array, own: PackedFloat32Array, dt: 
 					var off := minf(k - from if k > from else n, to - k if to > k else n) * dt
 					as_near = as_near.slerp(Quaternion(), smoothstep(0.0, LETS_GO, off))
 			turn = as_near.slerp(turn, near[k])
-		var bent := g.foot[k].inverse() * g.toes[k]
+		var came := feet[k]
+		var bent := came.inverse() * toes[k]
 		var by := 1.0 if made else own[k]
-		g.toes[k] = g.toes[k].slerp(g.foot[k] * turn * bent, by)
-		g.foot[k] = g.foot[k] * Quaternion().slerp(turn, by)
-		var flat := Quaternion(Vector3.RIGHT, deg_to_rad(clampf(_pitch(g.foot[k]), -TOES_UP, 0.0)))
-		g.toes[k] = g.foot[k] * (g.foot[k].inverse() * g.toes[k]).slerp(flat, smoothstep(0.0, 1.0, minf(tips[k], 1.0 - over[k])) * by)
-		g.sole.append(g.ankle[k].y + g.lowest(g.foot[k], g.toes[k]))
+		var toe := toes[k].slerp(came * turn * bent, by)
+		came = came * Quaternion().slerp(turn, by)
+		feet[k] = came
+		var flat := Quaternion(Vector3.RIGHT, deg_to_rad(clampf(_pitch(came), -TOES_UP, 0.0)))
+		toes[k] = came * (came.inverse() * toe).slerp(flat, smoothstep(0.0, 1.0, minf(tips[k], 1.0 - over[k])) * by)
+	g.sole = g.lows()
 
 
 # `x` all through a stand what it is at the most there: a foot is not to lie one way and then another as the hips go down over it
 static func _all_through(g: Leg, x: PackedFloat32Array) -> void:
+	var down := g.down
 	var since := -1
 	for k in x.size() + 1:
-		if k < x.size() and g.down[k]:
+		if k < x.size() and down[k]:
 			since = k if since < 0 else since
 		elif since >= 0:
 			var most := 0.0
@@ -1479,16 +1935,21 @@ static func _widen(x: PackedFloat32Array, step: float) -> void:
 # in a capture a leg near straight has its knee any way, back too, and its thigh turned with it: there it goes by the foot, as far to the side
 # of where that points as it does before and after
 static func _knees_by_foot(g: Leg) -> void:
-	var n := g.hip.size()
+	var hip := g.hip
+	var knee := g.knee
+	var ankle := g.ankle
+	var foot := g.foot
+	var bends := g.bends
+	var n := hip.size()
 	var legs := PackedVector3Array()
 	var ahead := PackedVector3Array()
 	var aside := PackedFloat32Array()                # radians, about the leg
 	var sure := PackedFloat32Array()
 	var known := PackedInt32Array()
 	for k in n:
-		legs.append((g.ankle[k] - g.hip[k]).normalized())
-		ahead.append((g.foot[k] * Vector3.BACK).slide(legs[k]))
-		var bend := (g.knee[k] - g.hip[k]).slide(legs[k])
+		legs.append((ankle[k] - hip[k]).normalized())
+		ahead.append((foot[k] * Vector3.BACK).slide(legs[k]))
+		var bend := (knee[k] - hip[k]).slide(legs[k])
 		aside.append(ahead[k].signed_angle_to(bend, legs[k]))
 		sure.append(maxf(smoothstep(0.25 * BOWED, BOWED, bend.length()), 1.0 - smoothstep(0.2, 0.5, ahead[k].length())))
 		if sure[k] == 1.0 and ahead[k].length() > 0.5:
@@ -1502,7 +1963,7 @@ static func _knees_by_foot(g: Leg) -> void:
 			var from := known[maxi(next - 1, 0)]
 			var till := known[mini(next, known.size() - 1)]
 			to = lerp_angle(aside[from], aside[till], smoothstep(from, till, k) if till > from else 0.0)
-		g.bends.append(ahead[k].normalized().rotated(legs[k], lerp_angle(to, aside[k], sure[k])))
+		bends.append(ahead[k].normalized().rotated(legs[k], lerp_angle(to, aside[k], sure[k])))
 
 
 static func _walk(a: Animation, sk: Skeleton3D) -> bool:
@@ -1753,13 +2214,18 @@ static func _smooth(x: PackedFloat32Array, keys: float) -> PackedFloat32Array:
 # which way each knee goes, key by key: as the clip bends it; a leg near straight hardly says, and has it from the keys before and after
 # that do, by how its thigh is turned
 static func _knees(g: Leg) -> void:
-	var n := g.hip.size()
+	var hip := g.hip
+	var knee := g.knee
+	var ankle := g.ankle
+	var thigh := g.thigh
+	var bends := g.bends
+	var n := hip.size()
 	var own := PackedVector3Array()          # in the thigh's own space
 	var sure := PackedFloat32Array()
 	var known := PackedInt32Array()
 	for k in n:
-		var bend := (g.knee[k] - g.hip[k]).slide((g.ankle[k] - g.hip[k]).normalized())
-		own.append(g.thigh[k].inverse() * bend.normalized())
+		var bend := (knee[k] - hip[k]).slide((ankle[k] - hip[k]).normalized())
+		own.append(thigh[k].inverse() * bend.normalized())
 		sure.append(smoothstep(0.25 * BOWED, BOWED, bend.length()))
 		if sure[k] == 1.0:
 			known.append(k)
@@ -1767,38 +2233,22 @@ static func _knees(g: Leg) -> void:
 	for k in n:
 		if sure[k] == 1.0:
 			next += 1
-			g.bends.append(g.thigh[k] * own[k])
+			bends.append(thigh[k] * own[k])
 			continue
 		var like := _ahead(g.foot[k])            # (never bent: as the foot points)
 		if not known.is_empty():
 			var from := known[next - 1] if next > 0 else known[-1] - n
 			var to := known[next] if next < known.size() else known[0] + n
-			like = g.thigh[k] * own[posmod(from, n)].lerp(own[posmod(to, n)], smoothstep(from, to, k)).normalized()
-		g.bends.append(like.lerp(g.thigh[k] * own[k], sure[k]))
-
-
-# leg `g` at key `k`, let down by `drop`, bent so that its ankle comes to `to`, the knee in the clip's own plane: how the thigh is turned
-# and the shin, and where the ankle then is
-static func _bent(g: Leg, k: int, drop: float, to: Vector3) -> Array:
-	var hip := g.hip[k] - Vector3(0.0, drop, 0.0)
-	var knee := g.knee[k] - Vector3(0.0, drop, 0.0)
-	var ankle := g.ankle[k] - Vector3(0.0, drop, 0.0)
-	var turns := bend(hip, knee, ankle, to, g.bends[k])
-	return [turns[0] * g.thigh[k], turns[1] * turns[0] * g.shin[k], turns[2]]
+			like = thigh[k] * own[posmod(from, n)].lerp(own[posmod(to, n)], smoothstep(from, to, k)).normalized()
+		bends.append(like.lerp(thigh[k] * own[k], sure[k]))
 
 
 # a leg bent so that its ankle comes to `to`, or as near as it reaches, with the knee on the side that `out` points to: the turn of the
 # whole leg, then of the shin, and where the ankle then is
 static func bend(hip: Vector3, knee: Vector3, ankle: Vector3, to: Vector3, out: Vector3) -> Array:
-	var thigh_long := hip.distance_to(knee)
-	var shin_long := knee.distance_to(ankle)
-	var long := clampf(hip.distance_to(to), absf(thigh_long - shin_long) + 0.001, (thigh_long + shin_long) * 0.9985)
-	var way := (to - hip).normalized()
-	to = hip + way * long
-	var along := (thigh_long * thigh_long - shin_long * shin_long + long * long) / (2.0 * long)
-	var knee_to := hip + way * along + out.slide(way).normalized() * sqrt(maxf(0.0, thigh_long * thigh_long - along * along))
-	var turn := Quaternion((knee - hip).normalized(), (knee_to - hip).normalized())
-	return [turn, Quaternion((turn * (ankle - knee)).normalized(), (to - knee_to).normalized()), to]
+	var turns: Array[Quaternion] = [Quaternion(), Quaternion()]
+	var at := Leg.bend_leg(turns, hip, knee, ankle, to, out)
+	return [turns[0], turns[1], at]
 
 
 # the hips let down by `drop` and each leg solved again to its foot, written into the clip
@@ -1808,13 +2258,15 @@ static func _solve(a: Animation, legs: Array[Leg], drop: PackedFloat32Array) -> 
 	var place := a.find_track(NodePath("Skeleton3D:Hips"), Animation.TYPE_POSITION_3D)
 	for g in legs:
 		_knees(g)
-		var bent := []
+		var thighs: Array[Quaternion] = []
+		var shins: Array[Quaternion] = []
 		var bends := PackedFloat32Array()
 		for k in n:
 			var to := (g.ankle[k] + Vector3(0.0, -drop[k], 0.0)).lerp(g.set_down(k, g.foot[k], g.toes[k], g.pitch[k]), g.bears[k])
 			to.y = maxf(to.y, g.clear[k] - g.lowest(g.foot[k], g.toes[k]))
-			bent.append(_bent(g, k, drop[k], to))
-			to = bent[k][2]
+			to = g.bend_to(k, drop[k], to)
+			thighs.append(g.bent[0])
+			shins.append(g.bent[1])
 			# and the toes' ends with it
 			bends.append(0.0)
 			var end := g.toes[k] * g.tip
@@ -1828,8 +2280,8 @@ static func _solve(a: Animation, legs: Array[Leg], drop: PackedFloat32Array) -> 
 		_ease_toes(g, bends, TOES_UP * a.length / n / EASE, true, false)
 		for k in n:
 			var hip_turn: Quaternion = a.track_get_key_value(hips, k)
-			var thigh: Quaternion = bent[k][0]
-			var shin: Quaternion = bent[k][1]
+			var thigh := thighs[k]
+			var shin := shins[k]
 			var foot := g.foot[k] * g.foot_rest
 			var turns := [hip_turn.inverse() * thigh, thigh.inverse() * shin, shin.inverse() * foot, foot.inverse() * g.toes[k] * g.toes_rest]
 			for i in 4:
