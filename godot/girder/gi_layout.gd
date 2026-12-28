@@ -765,7 +765,7 @@ func _build_girder_pads_and_roads() -> void:
 		var mp := Vector3(moot_c.x + cos(ma) * 30.0, moot_y, moot_c.y + sin(ma) * 26.0)
 		var myaw: float = atan2(moot_c.x - mp.x, moot_c.y - mp.z)
 		# The tether: beside the camp, or behind it on the two pads where the road to the Staghorn stead goes by on that side. Whichever band comes,
-		# its beast has all its room there (KTownPlaces.MOUNT): no tent, fire or cargo, no other camp, no road and no way in reaches into it
+		# its beast has all its room there (KTownStanding.MOUNT): no tent, fire or cargo, no other camp, no road and no way in reaches into it
 		# (tests/tied_beasts_test.gd)
 		var beside := Vector3(2.0, 0.0, -13.0) if pi_m in [1, 4] else Vector3(14.0, 0.0, -5.0)
 		var tie: Vector3 = mp + beside.rotated(Vector3.UP, myaw)

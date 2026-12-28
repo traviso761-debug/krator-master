@@ -45,6 +45,7 @@ const XaLightwallMount := preload("res://xanadu/xa_lightwall_mount.gd")
 const XaThalabaMount := preload("res://xanadu/xa_thalaba_mount.gd")
 const XaViridianMount := preload("res://xanadu/xa_viridian_mount.gd")
 const XaErehwonCityMount := preload("res://xanadu/xa_erehwon_city_mount.gd")
+const XaLongsongMount := preload("res://xanadu/xa_longsong_mount.gd")
 const XaCavesOfIceMount := preload("res://xanadu/xa_caves_of_ice_mount.gd")
 const XaSouthSitesMount := preload("res://xanadu/xa_south_sites_mount.gd")
 const XaQiblaiMount := preload("res://xanadu/xa_qiblai_mount.gd")
@@ -64,6 +65,7 @@ const WeatherFx := preload("res://krator/weather_fx.gd")
 const WeatherControl := preload("res://krator/weather_control.gd")
 const XaWeatherClimate := preload("res://xanadu/xa_weather_climate.gd")
 const DevNotes := preload("res://krator/dev_notes.gd")
+const KInteriorsLight := preload("res://krator/kinteriors_light.gd")
 const TOWN_TABLE := "res://data/xanadu-sphere/towns.json"
 const WXCELLS := "res://data/atmos/wxcells.json"
 const ER_PX := Vector2(841.0, 1507.9)
@@ -140,6 +142,7 @@ var pher_mount: RefCounted = null      # Pher's mount on the north shore (xanadu
 var thalaba_mount: RefCounted = null   # Thalaba's mount on the spring bench (xanadu/xa_thalaba_mount.gd)
 var viridian_mount: RefCounted = null  # Misṭ-Gārḍan, the tea Order's head house and estate (xanadu/xa_viridian_mount.gd)
 var erehwon_mount: RefCounted = null   # Erehwon City's hybrid capital mount (xanadu/xa_erehwon_city_mount.gd)
+var longsong_mount: RefCounted = null  # Longsong, the monastery and its people (xanadu/xa_longsong_mount.gd)
 var caves_of_ice_mount: RefCounted = null # Self-contained relocatable Caves of Ice mount (xanadu/xa_caves_of_ice_mount.gd)
 var south_sites_mount: RefCounted = null  # Lake Erehwon islands & south-shore rim sites (xanadu/xa_south_sites_mount.gd)
 var qiblai_mount: RefCounted = null       # Qiblai mandala city on Lake Qiblai outlet south bank (xanadu/xa_qiblai_mount.gd)
@@ -322,6 +325,8 @@ func _setup_life() -> void:
 			viridian_mount.call("keep_plants", flora)
 		if erehwon_mount != null:
 			erehwon_mount.call("keep_plants", flora)
+		if longsong_mount != null:
+			longsong_mount.call("keep_plants", flora)
 		if caves_of_ice_mount != null:
 			caves_of_ice_mount.call("keep_plants", flora)
 		if south_sites_mount != null:
@@ -665,6 +670,16 @@ func _setup_world() -> void:
 				extra_cuts.append(ec)
 		else:
 			erehwon_mount = null
+	# LONGSONG (xanadu/xa_longsong_mount.gd): the monastery at its seat by the Lotus Mirror. Its ground is laid once the stations'
+	# is (`lay_ground`, below). --no-longsong
+	if drawn and not OS.get_cmdline_user_args().has("--no-longsong"):
+		longsong_mount = XaLongsongMount.new()
+		if not _batch_jobs.is_empty():
+			longsong_mount.set("auto", false)
+		if bool(longsong_mount.call("setup", region, anchor)):
+			metrics["longsong"] = longsong_mount.get("stats")
+		else:
+			longsong_mount = null
 	if drawn and not OS.get_cmdline_user_args().has("--no-caves-of-ice"):
 		caves_of_ice_mount = XaCavesOfIceMount.new()
 		if not _batch_jobs.is_empty():
@@ -840,6 +855,8 @@ func _setup_world() -> void:
 		metrics["oh_sites"] = {"placed": oh_sites.get("placed"), "notes": oh_sites.get("notes"), "ms": Time.get_ticks_msec() - t_oh}
 		print("xanadu_open: Oidong and High Rift stations ", metrics["oh_sites"])
 		_wlap("oh sites")
+	if longsong_mount != null:
+		longsong_mount.call("lay_ground")
 	if twins_sites != null:
 		var t_tws := Time.get_ticks_msec()
 		var tw_only: Array = []
@@ -1453,6 +1470,8 @@ func keep_outs() -> Dictionary:
 		rects.append(Rect2(float(sd["x"]) - hf, float(sd["z"]) - hf, hf * 2.0, hf * 2.0))
 	for c_v: Variant in (region.get("town_cuts") as Array):
 		rects.append((c_v as Dictionary)["box"])
+	if longsong_mount != null:                  # (the monastery's own ground, laid into the region as a shape)
+		rects.append(longsong_mount.call("scene_rect"))
 	var stations := station_keep_rects(anchor)
 	rects.append_array(stations)
 	var discs: Array = []
@@ -1472,6 +1491,8 @@ func near_keep_outs() -> Dictionary:
 	var rects: Array = ko["keep_rects"]
 	var stations := rects.slice(rects.size() - int(ko["station_rects"]))
 	ko["keep_rects"] = rects.slice(0, (region.get("sites") as Array).size())
+	if longsong_mount != null:
+		(ko["keep_rects"] as Array).append(longsong_mount.call("scene_rect"))
 	return NearGround.open_ground(ko, stations, "res://data/xanadu-sphere/solids.json", region.get("off"), region.get("town_cuts"))
 
 
@@ -1668,6 +1689,10 @@ func hud_line() -> String:
 func height_at(x: float, z: float) -> float:
 	if region == null or not metrics.get("ground_loaded", false):
 		return -512.0
+	if longsong_mount != null:
+		var lh := float(longsong_mount.call("terrain_h", x, z))
+		if not is_nan(lh):
+			return lh
 	return float(region.call("local_h", x, z))
 
 
@@ -1916,7 +1941,11 @@ func _process(dt: float) -> void:
 	if not prewarm_busy and not metrics.has("shared_city_prewarm") and not XsLakeTownBuild.prewarm_stats.is_empty():
 		metrics["shared_city_prewarm"] = XsLakeTownBuild.prewarm_stats.duplicate()
 		print("xanadu_open: the shared city's packs prewarmed ", metrics["shared_city_prewarm"])
-	if not _hold_all_towns and not prewarm_busy:
+	# Longsong's build shares the other towns' packs and caches: it starts when none of them is building, and they wait for it
+	var ls_busy := longsong_mount != null and bool(longsong_mount.call("is_busy"))
+	if ls_busy:
+		longsong_mount.call("update", cam.global_position)
+	if not _hold_all_towns and not prewarm_busy and not ls_busy:
 		# busy while a town builds on its worker or is still being added over frames (its staged add: a half-added town waits for no one)
 		var lt_busy := lake_towns != null and bool(lake_towns.call("is_busy"))
 		var ph_busy := pher_mount != null and int(pher_mount.get("_task")) >= 0
@@ -1974,6 +2003,13 @@ func _process(dt: float) -> void:
 			tt_busy = bool(twins_tubes_mount.call("is_busy"))
 		if placed_sites_mount != null and bool(placed_sites_mount.get("auto")) and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy:
 			placed_sites_mount.call("update", cam.global_position)
+		if longsong_mount != null and not lt_busy and not ph_busy and not tb_busy and not er_busy and not ci_busy and not ss_busy and not tt_busy and not lw_busy and not qb_busy and not gh_busy and not ks_busy and not ld_busy and not lv_busy:
+			longsong_mount.call("update", cam.global_position)
+	if erehwon_mount != null:
+		erehwon_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
+	if longsong_mount != null:
+		longsong_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position,
+			KInteriorsLight.sun_up(sky.sun))
 	if placed_sites_mount != null:
 		placed_sites_mount.call("tick", dt, float(sky.day), float(sky.hour), cam.global_position)
 	if twins_tubes_mount != null:
@@ -2207,6 +2243,21 @@ func _next_batch_job() -> void:
 				var se2: Vector3 = ex * Vector3(float(we2[0]), 0.0, float(we2[1]))
 				j["walk_pos"] = [se2.x, se2.z]
 			erehwon_mount.call("mount_now")
+		if bool(j.get("longsong_frame", false)) and longsong_mount != null:
+			# "longsong_frame": true: eye, at and walk_pos in the monastery's page frame (its interiors.json's metres)
+			var lsx: Transform3D = longsong_mount.get("xf")
+			for key_ls: String in ["eye", "at", "eye_agl", "at_agl"]:
+				if j.has(key_ls):
+					var qls: Array = j[key_ls]
+					var agl: bool = key_ls.ends_with("_agl")
+					var sls: Vector3 = lsx * Vector3(float(qls[0]), 0.0 if agl else float(qls[1]), float(qls[2]))
+					j[key_ls] = [sls.x, float(qls[1]) if agl else sls.y, sls.z]
+			if j.has("walk_pos"):
+				var wls: Array = j["walk_pos"]
+				var pls: Vector3 = lsx * Vector3(float(wls[0]), 0.0, float(wls[1]))
+				j["walk_pos"] = [pls.x, pls.z]
+			if not bool(j.get("longsong_far", false)):
+				longsong_mount.call("mount_now")
 		if bool(j.get("caves_of_ice_frame", false)) and caves_of_ice_mount != null:
 			var cx: Transform3D = caves_of_ice_mount.get("xf")
 			var c_datum := float(caves_of_ice_mount.get("datum_y"))
@@ -2440,6 +2491,8 @@ func _next_batch_job() -> void:
 			viridian_mount.call("mount_now")
 		if erehwon_mount != null and float(erehwon_mount.call("distance_to", cam.global_position)) < float(erehwon_mount.get("mount_r")):
 			erehwon_mount.call("mount_now")
+		if longsong_mount != null and float(longsong_mount.call("distance_to", cam.global_position)) < float(longsong_mount.get("mount_r")):
+			longsong_mount.call("mount_now")
 		if caves_of_ice_mount != null and float(caves_of_ice_mount.call("distance_to", cam.global_position)) < float(caves_of_ice_mount.get("mount_r")):
 			caves_of_ice_mount.call("mount_now")
 		if south_sites_mount != null:
@@ -2812,6 +2865,9 @@ func settlement_grounds() -> Array:
 		for VP_v: Variant in (viridian_mount.call("paving_sets") as Array):
 			var VP: Dictionary = VP_v
 			out.append({"name": "viridian", "xf": VP["xf"], "lots": VP["lots"], "ways": VP["ways"]})
+	if longsong_mount != null:
+		var LP: Dictionary = longsong_mount.call("paving")
+		out.append({"name": "longsong", "xf": LP["xf"], "lots": LP["lots"], "ways": LP["ways"]})
 	# Greater Xanadu's places built before (xanadu/xa_placed_sites_mount.gd paving_sets)
 	if placed_sites_mount != null:
 		for PP_v: Variant in (placed_sites_mount.call("paving_sets") as Array):
@@ -2835,6 +2891,8 @@ func _under_ground_ok(p: Vector3) -> bool:
 	if twins_tubes_mount != null and bool(twins_tubes_mount.call("contains_point", p)):
 		return true
 	if strongbow != null and bool(strongbow.call("room_at", p)):
+		return true
+	if longsong_mount != null and bool(longsong_mount.call("contains_point", p)):
 		return true
 	if walk_mode and walker != null and walker.is_on_floor() and p.y > height_at(p.x, p.z) - 8.5:
 		return true

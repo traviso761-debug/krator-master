@@ -20,6 +20,14 @@ const INDOOR_LAYER := 2
 const SKY_FILL := 6.0
 
 
+## how far the day is up, 0 (night) to 1, for the rooms' light, from a scene's sun: the light shines along -z, so its +z
+## points at the sun and z.y is the sine of its height (krator/sky.gd). Read as -z.y, the rooms had day and night swapped
+static func sun_up(sun: Node3D) -> float:
+	if sun == null:
+		return 1.0
+	return clampf((sun.global_transform.basis.z.y + 0.06) / 0.28, 0.0, 1.0)
+
+
 static func _smooth(a: float, b: float, x: float) -> float:
 	var t := clampf((x - a) / maxf(1e-5, b - a), 0.0, 1.0)
 	return t * t * (3.0 - 2.0 * t)

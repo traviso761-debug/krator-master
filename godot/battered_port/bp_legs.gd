@@ -8,7 +8,7 @@ extends RefCounted
 ##   spots   place id -> the same for each of its standing places out of doors. The first of each is the standing place itself: where
 ##           the lot has it, or the nearest good one that can be walked to; and after those of the lot as many more round them as it
 ##           takes for everybody who comes there at once (nine hundred meet at the market hall at seven in the morning)
-##   carts   place id -> how a hand cart comes to each store of the rim and each hoist's head: [the way there from a street: its first point
+##   carts   place id -> how a hand cart comes to each store, works and shop of the rim and each hoist's head: [the way there from a street: its first point
 ##           is a node of the sim's ways, its last where the carter stops, as near to the door as the cart fits and can be turned to go out
 ##           again (where it cannot leave the street the one point is where the cart stops), the side they go round it by to turn it: 1 or
 ##           -1, as Vector2.rotated has it]

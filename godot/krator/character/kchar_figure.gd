@@ -270,9 +270,16 @@ static func clip_pack_paths(dir: String, anim_body: String) -> PackedStringArray
 	return out
 
 
-static func _scene(path: String) -> Node:
+## a crowd figure's textures: no side over this, and with mipmaps. Without mipmaps the figures were speckled a few metres off; at full
+## size the sixty people of Erehwon City took 432 MB of images, capped 206 MB (2026-12-28)
+const LITE_TEX_PX := 512
+
+
+static func _scene(path: String, lite := false) -> Node:
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	if lite:
+		preload("res://krator/glb_mips.gd").want(st, LITE_TEX_PX)
 	var err := doc.append_from_file(path, st)
 	assert(err == OK, "KCharFigure: cannot read " + path)
 	return doc.generate_scene(st)
@@ -420,7 +427,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			H = g["h"]
 			B = g["b"]
 			o0 = g["base"]
-	var scene := _scene(glb)
+	var scene := _scene(glb, lite)
 	var sks := scene.find_children("*", "Skeleton3D", true, false)
 	var gen: Skeleton3D = sks[0] if not sks.is_empty() else null
 	var built := []

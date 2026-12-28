@@ -78,7 +78,7 @@ func _process(_dt: float) -> bool:
 		sim.call("jump_to_clock", 45.0, from_h)
 		census(sim, "after the clock is set")
 	var hours := arg("hours", 4.0)
-	var step := 0.05                              # sim minutes a look (three seconds at the real-time clock)
+	var step := KGamePace.game_min(3.0)           # sim minutes a look (three seconds of the world, as the town runs them)
 	var carts: Array = sim.get("carts")
 	var caravans: Array = sim.get("caravans")
 	var last := {}
@@ -153,7 +153,7 @@ func _process(_dt: float) -> bool:
 		else:
 			sp_v += float(s2[0])
 			sp_vn += int(s2[1])
-	print("pace while moving, at the real-time clock: carts %.2f m/s, caravan wagons %.2f m/s" % [sp_c / maxf(1.0, float(sp_n)) / (step * 60.0), sp_v / maxf(1.0, float(sp_vn)) / (step * 60.0)])
+	print("pace while moving, at 1x: carts %.2f m/s, caravan wagons %.2f m/s" % [sp_c / maxf(1.0, float(sp_n)) / 3.0, sp_v / maxf(1.0, float(sp_vn)) / 3.0])
 	print("most vehicles within 36 m of the hearth at once: %d; wagons drawn then not (or not then drawn) within 150 m of a viewer at the forecourt: %s" % [max_near, str(vis_flips)])
 	sw.queue_free()
 	quit(0)

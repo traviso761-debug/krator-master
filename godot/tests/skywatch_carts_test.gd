@@ -7,7 +7,7 @@ extends "res://tests/skywatch_stairs_test.gd"
 ## for long; the freight apron has no more carts than bays. No cart, and no wagon anywhere along its caravan's way in or out, goes
 ## through a wall, a pier, a hillside or water. PASS or FAIL per check; any FAIL exits 1.
 const Flora := preload("res://skywatch/sw_terrain_flora.gd")
-const LOOK := 0.02                       # minutes from one look to the next
+const LOOK := 1.2                        # seconds of the world from one look to the next
 const FAR := 2.6                         # metres: what a cart drives in that, on the outside of a corner
 const ARC := 1.6                         # metres: no beast walks its cart round in less (it turns in 2.1)
 const TOUCH := 1.2                       # metres between the middle lines of two vehicles: one is 1.4 m wide, its beast less
@@ -27,18 +27,18 @@ func _run() -> void:
 		sim.call("jump_to_clock", 45.0, from)
 		sim.call("step_minutes", 1.0)
 		var had := float(sim.get("metrics").get("carts_held_min", 0.0))
-		_watch(16.0)
+		_watch(960.0)
 		# (they go out one after another, as they do of a morning)
 		for cv: Dictionary in sim.get("caravans"):
 			if cv["state"] == "trading":
 				cv["depart_min"] = _now()
-				_watch(4.5)
+				_watch(270.0)
 		held += float(sim.get("metrics").get("carts_held_min", 0.0)) - had
 	ok("no cart and no wagon jumps", jumps.is_empty(), "%d jumps%s" % [jumps.size(), ": " + _worst(jumps) if not jumps.is_empty() else ""])
 	ok("none turns on the spot, or swings round at once", spins.is_empty(), "%d times%s" % [spins.size(), ": " + _worst(spins).replace(" m, ", " degrees, ") if not spins.is_empty() else ""])
 	ok("caravans were seen to come in, stand and go", trains.has("inbound") and trains.has("trading") and trains.has("outbound"), str(trains.keys()))
 	ok("no two are in each other", near.is_empty(), "%d pairs%s" % [near.size(), ": " + "; ".join(near.values().slice(0, 9)) if not near.is_empty() else ""])
-	ok("a cart is on its way, more than it waits", drove > 60.0 and held < drove * 0.15, "%.0f minutes driven, %.0f waited" % [drove, held])
+	ok("a cart is on its way, more than it waits", drove > 3600.0 * SEC and held < drove * 0.15, "%.0f minutes driven, %.0f waited" % [drove, held])
 	ok("the freight apron has no more carts than bays", apron <= 4, "%d at the most" % apron)
 	_caravan_ways()
 	ok("none goes through a wall, a hillside or water", solid.is_empty(), "%d places%s" % [solid.size(), ": " + "; ".join(solid.values().slice(0, 9)) if not solid.is_empty() else ""])
@@ -102,10 +102,10 @@ func _wheels() -> Dictionary:
 	return all
 
 
-func _watch(minutes: float) -> void:
+func _watch(seconds: float) -> void:
 	var was := _wheels()
-	for n in roundi(minutes / LOOK):
-		sim.call("step_minutes", LOOK)
+	for n in roundi(seconds / LOOK):
+		sim.call("step_minutes", LOOK * SEC)
 		var now := _wheels()
 		for id: String in now:
 			var fresh: bool = was.has(id) and was[id][2] == "outbound" and now[id][2] == "inbound"
@@ -117,7 +117,7 @@ func _watch(minutes: float) -> void:
 					spins.append([rad_to_deg(by), "%s, %s, %.2f m driven, at %s" % [id, now[id][2], (now[id][0] as Vector3).distance_to(was[id][0]), now[id][0]]])
 		var there := 0
 		for c: Dictionary in sim.get("carts"):
-			drove += LOOK if c["moving"] else 0.0
+			drove += LOOK * SEC if c["moving"] else 0.0
 			var p: Vector3 = c["pos"]
 			there += int(not c["moving"] and p.x > -33.0 and p.x < -9.0 and p.z < 103.0)
 		apron = maxi(apron, there)
@@ -159,7 +159,7 @@ func _porter() -> void:
 		var far := 0.0
 		var was: Vector3 = way[1]
 		for k in 40:
-			sim.call("step_minutes", 0.01)
+			sim.call("step_minutes", 0.6 * SEC)
 			far = maxf(far, (c["pos"] as Vector3).distance_to(was))
 			was = c["pos"]
 		ok(way[3], far < 1.2 and was.distance_to(to) < 0.3 and to.distance_to(way[1]) > 3.0, "%.1f m at once at the most; %.1f m from its spot" % [far, was.distance_to(to)])
@@ -177,7 +177,7 @@ func _porter() -> void:
 	var most := 0.0
 	var at: Vector3 = c["pos"]
 	for k in 40:
-		sim.call("step_minutes", 0.01)
+		sim.call("step_minutes", 0.6 * SEC)
 		most = maxf(most, (c["pos"] as Vector3).distance_to(at))
 		at = c["pos"]
 	ok("a porter who has carried with another walks back to its own spot", most < 1.2 and at.distance_to(c["spot"]) < 1.4, "%.1f m at once at the most; %.1f m from its spot" % [most, at.distance_to(c["spot"])])

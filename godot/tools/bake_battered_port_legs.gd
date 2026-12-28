@@ -10,7 +10,7 @@ extends SceneTree
 ## A standing place that cannot be walked to, on a roof, on a jetty across water or up a wall, is moved to the nearest that can be.
 ## Where more people come at once than a lot has standing places the crowd stands about it: how many come is counted in two days of the
 ## sim.
-## A hand cart goes to a store or a hoist's head by the way people go, from the street, until it would cut into something, have a wheel in a
+## A hand cart goes to a store, a works, a shop or a hoist's head by the way people go, from the street, until it would cut into something, have a wheel in a
 ## basin or stand on too steep a slope: it is led in, turned about and led out again from ever further off, till that goes well.
 const Legs := preload("res://battered_port/bp_legs.gd")
 const Ships := preload("res://battered_port/bp_ships.gd")
@@ -160,11 +160,11 @@ func _elsewhere(q: Vector2, home: Array) -> bool:
 ## the nodes a way from q may end at: those near it, `many` of them at most
 func _goals(p: Dictionary, q: Vector2, reach: float, many: int) -> PackedVector2Array:
 	var ok: Array = (sim.get("TIER_OK") as Dictionary).get(p["tier"], [p["tier"]])
-	var pts: PackedVector2Array = sim.get("nav_pts")
 	var near: Array = []
-	for i in pts.size():
-		if ok.has(str(sim.get("nav_tier")[i])):
-			near.append([pts[i].distance_to(q), pts[i].snappedf(0.001)])         # (as it is written down)
+	for i in int(sim.get("walk").call("size")):
+		if ok.has(sim.call("nav_tier", i)):
+			var at: Vector2 = sim.call("nav_pt", i)
+			near.append([at.distance_to(q), at.snappedf(0.001)])         # (as it is written down)
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	return PackedVector2Array(near.filter(func(a: Array) -> bool: return a[0] < near[0][0] + reach).slice(0, many).map(func(a: Array) -> Vector2: return a[1]))
 
@@ -237,7 +237,8 @@ func _sure(p: Dictionary, found: PackedVector2Array, what: String) -> PackedVect
 	return line
 
 
-## where the hand carts stop, at every store of the rim and every hoist's head: place id -> [the side they are turned by, the way there]
+## where the hand carts stop, at every store, works and shop of the rim and every hoist's head: place id -> [the side they are turned by, the
+## way there]
 func _carts() -> Dictionary:
 	var P: Dictionary = sim.get("places")
 	var ends: Dictionary = sim.get("_cart_ends")
@@ -247,7 +248,7 @@ func _carts() -> Dictionary:
 	for h: Dictionary in sim.get("hoists"):
 		ways[h["head"]] = _by_nodes(P[h["head"]], bays[0])
 	for id: String in P:
-		if str(P[id]["tier"]) == "rim" and bool(P[id]["store"]):
+		if sim.call("_cart_door", P[id]):
 			ways[id] = Array(P[id]["way"])
 	for id: String in ways:
 		ends[P[id]["door"]] = _end_at(ways[id], INF, 0.0)
@@ -275,12 +276,12 @@ func _carts() -> Dictionary:
 					if bad != "":
 						break
 				if bad == "":
-					got = [side] + _flat(PackedVector2Array([sim.get("nav_pts")[ends[door][0]]] + ends[door][1]))
+					got = [side] + _flat(PackedVector2Array([sim.call("nav_pt", ends[door][0])] + ends[door][1]))
 					break
 				why[bad] = at
 			at += BACK
 		if got.is_empty():
-			got = [0.0] + _flat(PackedVector2Array([sim.get("nav_pts")[street[0]]]))
+			got = [0.0] + _flat(PackedVector2Array([sim.call("nav_pt", street[0])]))
 			at = INF
 		ends[door] = street
 		out[id] = got
@@ -294,8 +295,8 @@ func _by_nodes(p: Dictionary, to: Vector2) -> Array:
 	sim.get("_cart_ends")[p["door"]] = [p["way_to"], [], false, 0.0]
 	var out: Array = []
 	for u: int in sim.call("cart_route", p["door"], to):
-		out.append(sim.get("nav_pts")[u])
-		if out.size() > 1 and (sim.get("nav_adj")[u] as Array).filter(func(e: Array) -> bool: return str(sim.get("nav_tier")[e[0]]) == "rim").size() > 2:
+		out.append(sim.call("nav_pt", u))
+		if out.size() > 1 and (sim.get("walk").get("adj")[u] as Array).filter(func(e: Array) -> bool: return sim.call("nav_tier", e[0]) == "rim").size() > 2:
 			break
 	return out
 

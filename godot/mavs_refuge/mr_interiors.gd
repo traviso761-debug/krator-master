@@ -7,7 +7,7 @@ extends RefCounted
 const CATALOG_GLB := "res://data/vehicles/catalog-props.glb"
 const CATALOG_META := "res://data/vehicles/catalog-props.glb.json"
 const KSeatsScript := preload("res://krator/kseats.gd")
-const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownStanding := preload("res://krator/sim/town/ktown_standing.gd")
 
 const NEEDED_PROPS: Array[String] = [
 	"br_court_quetzal_council_throne#0",
@@ -78,7 +78,7 @@ var _placements_outdoor: Dictionary = {} # pkey -> Array[Transform3D] (layers = 
 
 # Sim registries consumed by `mr_sim_layer.gd`
 var seats_reg: RefCounted = null
-var places := KTownPlaces.new()               # where somebody can stand: clear of every piece placed here
+var places := KTownStanding.new()               # where somebody can stand: clear of every piece placed here
 var bed_slots: Array[Dictionary] = []         # {pos: Vector3, yaw: float, plat_id: int, tribe: String, indoor: bool, mode: String ("common", "hammock", "court", "tent_internal")}
 var market_stalls: Array[Dictionary] = []     # {id: String, pos: Vector3, yaw: float, bed_node: Node3D, category: String, good: String, tribe: String}
 var hold_anchors: Array[Dictionary] = []      # {id: String, kind: String, pos: Vector3, yaw: float, plat_id: int, node: Node3D, goods: Array[String]}

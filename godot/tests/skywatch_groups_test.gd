@@ -4,7 +4,7 @@ extends "res://tests/skywatch_stairs_test.gd"
 ## The evening and the morning are gone through 0.6 s at a time. Nobody who socializes or rests, and no visitor, is anywhere
 ## it could not have walked to since the last look: not when a pair meets, nor when it parts, nor when one comes back to a
 ## place it has talked at before. Two who talk stand face to face. PASS or FAIL per check; any FAIL exits 1.
-const LOOK := 0.01                       # minutes from one look to the next
+const LOOK := 0.6                        # seconds of the world from one look to the next
 const FAR := 1.2                         # metres: what one walks in that, and its own side of the way
 var jumps := []
 var guests := []
@@ -17,7 +17,7 @@ func _run() -> void:
 	for from: float in [17.5, 7.0]:
 		sim.call("jump_to_clock", 45.0, from)
 		sim.call("step_minutes", 12.0)
-		_watch(18.0)
+		_watch(1080.0)
 	_returned()
 	_guest()
 	ok("nobody who stands about jumps", jumps.is_empty(), "%d jumps%s" % [jumps.size(), ": " + _worst(jumps) if not jumps.is_empty() else ""])
@@ -31,7 +31,7 @@ func _worst(of: Array) -> String:
 	return "%.1f m, %s" % of[0]
 
 
-func _watch(minutes: float) -> void:
+func _watch(seconds: float) -> void:
 	var people: Array = sim.get("citizens")
 	var visitors: Array = sim.get("visitors")
 	var was := PackedVector3Array()
@@ -40,8 +40,8 @@ func _watch(minutes: float) -> void:
 		was.append(c["pos"])
 		act.append(c["act"])
 	var there := visitors.map(func(v: Dictionary) -> Variant: return v["pos"] if v["in_town"] else null)
-	for k in roundi(minutes / LOOK):
-		sim.call("step_minutes", LOOK)
+	for k in roundi(seconds / LOOK):
+		sim.call("step_minutes", LOOK * SEC)
 		for i in people.size():
 			var c: Dictionary = people[i]
 			var at: Vector3 = c["pos"]
@@ -81,16 +81,16 @@ func _returned() -> void:
 				var over: Vector3 = there + Vector3(11.0, 0.0, 2.0 * i) - pair[i]["spot"]
 				pair[i]["spot"] += over
 				pair[i]["path_pts"][-1] += over
-			pair[i]["travel_end_min"] = _now() + 0.03
+			pair[i]["travel_end_min"] = _now() + 1.8 * SEC
 			pair[i]["stands_from"] = pair[i]["travel_end_min"]
-		_watch_two(pair, 0.4)
+		_watch_two(pair, 24.0)
 
 
-func _watch_two(pair: Array, minutes: float) -> void:
-	for k in roundi(minutes / LOOK):
+func _watch_two(pair: Array, seconds: float) -> void:
+	for k in roundi(seconds / LOOK):
 		var was := pair.map(func(c: Dictionary) -> Vector3: return c["pos"])
 		var stood := pair.map(func(c: Dictionary) -> bool: return _now() > float(c["travel_end_min"]) + 0.001)
-		sim.call("step_minutes", LOOK)
+		sim.call("step_minutes", LOOK * SEC)
 		for i in 2:
 			# (it has just come: from where its way ends)
 			var from: Vector3 = was[i] if stood[i] else pair[i]["path_pts"][-1]
@@ -111,12 +111,12 @@ func _guest() -> void:
 			last = c["pos"]
 	var at := last + Vector3(0.0, 0.0, 8.0)
 	v.merge({"in_town": true, "hidden": false, "task": "look", "place_id": "sw_forecourt_plaza", "spot": at, "pos": at, "path_pts": [], "t0": 0.0, "t1": _now(), "until": _now() + 30.0, "acted": true, "has_look": false}, true)
-	sim.call("step_minutes", LOOK)
+	sim.call("step_minutes", LOOK * SEC)
 	var chats := int(sim.get("metrics").get("visitor_chats", 0))
 	sim.call("_visitor_arrived", v, _now())
 	var was: Vector3 = v["pos"]
 	for k in 20:
-		sim.call("step_minutes", LOOK)
+		sim.call("step_minutes", LOOK * SEC)
 		if (v["pos"] as Vector3).distance_to(was) > FAR:
 			guests.append([(v["pos"] as Vector3).distance_to(was), "up to one it has a word with"])
 		was = v["pos"]

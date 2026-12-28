@@ -2,7 +2,7 @@ extends SceneTree
 ## Whoever holds a seat sits on it. In Girder, Mav's Refuge and Pinnacle Rock one citizen in 20 (24) takes a seat near where he meets the
 ## others, at lunch and in the evening. Until 2026-12-24 the sims sent him back to that meeting place in the very next slice, and he sat
 ## there in the air: of 25, 77 and 52 with a seat at lunch, nobody was on it. And whoever has no seat stands beside the furniture, on a spot
-## of his own (sim/town/ktown_places.gd): 25 to 51 of them stood on one spot, the middle of a bench as a rule. Who is at work goes to and fro
+## of his own (sim/town/ktown_standing.gd): 25 to 51 of them stood on one spot, the middle of a bench as a rule. Who is at work goes to and fro
 ## on a way of his own: of 2414, 4068 and 3622 at ten in the morning 1471, 1100 and 2941 stood in somebody else. And when the refuge bell
 ## rings (Mav's Refuge has none) everybody has a place of his own there: of 2600 in Girder 539 stood in a wall, of 3916 in Pinnacle Rock 1183
 ## in somebody else and 475 in the Garden's rock. None of these places and no seat is where a caravan or a porter comes along: 338, 526 and 128
@@ -13,7 +13,7 @@ extends SceneTree
 
 const KSeats := preload("res://krator/kseats.gd")
 const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
-const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownStanding := preload("res://krator/sim/town/ktown_standing.gd")
 const TOWNS := {"girder": "res://girder.tscn", "mavs_refuge": "res://mavs_refuge.tscn", "pinnacle_rock": "res://pinnacle_rock.tscn"}
 const ON_M := 0.05            # as near to the seat's place as counts as on it
 const FRAME_S := 0.05         # the longest frame the towns step at once
@@ -554,7 +554,7 @@ func _run_into(beasts: Array, among: Node) -> Dictionary:
 		for f: Node in scene.find_children(floor_name, "StaticBody3D", true, false):
 			floors.append((f as StaticBody3D).get_rid())
 	body.exclude = floors
-	var kept := KTownPlaces.new()
+	var kept := KTownStanding.new()
 	var blocks: Dictionary = sim.get("interiors").get("places").get("_blocks")
 	for k: Vector2i in blocks:
 		kept._blocks[k] = (blocks[k] as Array).filter(func(b: Dictionary) -> bool: return not b["route"])
@@ -618,7 +618,7 @@ func _spots() -> Array:
 	return spots
 
 
-## whose place at work, with the others or at the refuge is in something a builder keeps clear of people (KTownPlaces.block)
+## whose place at work, with the others or at the refuge is in something a builder keeps clear of people (KTownStanding.block)
 func _in_the_way() -> Array:
 	var places: Object = sim.get("interiors").get("places")
 	return ((sim.get("citizens") as Array) + _bands()).filter(func(c: Dictionary) -> bool:

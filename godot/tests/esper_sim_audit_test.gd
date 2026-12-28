@@ -23,6 +23,9 @@ var scene: Node3D = null
 var sim: Node3D = null
 var frame := 0
 var days := 2
+const RAID_ACTS := ["SHELTER", "DEFEND", "SALLY", "MUSTER"]
+const SALLY_LINE_MIN := 7.0   # half the lancers' line (24 abreast at 2.4 m) walked at the town's pace: the route is from its middle
+var hides0 := -1.0   # --hides=N
 var found: Dictionary = {}
 var fails := 0
 
@@ -39,6 +42,8 @@ func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--days="):
 			days = int(a.substr(7))
+		if a.begins_with("--hides="):
+			hides0 = float(a.substr(8))
 	scene = (load("res://esper.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
 
@@ -115,6 +120,14 @@ func _ledger_cols() -> Dictionary:
 
 
 func _run() -> void:
+	if hides0 >= 0.0:   # (--hides=N: the town opens with N kg of hides in its stores, to see it buy a train's)
+		var left0 := hides0
+		for pid0: String in (sim.get("places") as Dictionary):
+			var st0: Dictionary = ((sim.get("places") as Dictionary)[pid0] as Dictionary)["stock"]
+			if st0.has("hides"):
+				st0["hides"] = minf(left0, float(st0["hides"]))
+				left0 -= float(st0["hides"])
+		sim.call("reset_ledger")
 	var cits: Array = sim.get("citizens")
 	var n := cits.size()
 	var prev_pos: Array = []
@@ -133,7 +146,14 @@ func _run() -> void:
 	var teleports := 0
 	var tele_people := {}
 	var stuck_rec := {}
+	var legs := {}   # citizen index -> the legs walked since it was last standing (C6a's report)
 	# C6a's bound: the longest walk the plan makes (home to work, at the drawn pace) and a margin; past it a walk is lost
+	# a lancer walking home from a raid: no commute is as long, so that one walk is held to its own route from the raid's
+	# line, plus the same 15 (run esper-14d-2: 24 lancers, one 274-minute walk each)
+	var sallied := {}   # citizen index -> true from the sally until she next stands anywhere else
+	var walk_when := {}   # "HH FROM>TO" -> citizen-minutes on the way (C6b's report: what the walk left, what for, and when)
+	var stood_act := {}   # citizen index -> the act she last stood at, home or away
+	var was_belled := {}   # citizen index -> whether her act a minute ago was a raid's
 	var stuck_max := float(STUCK_MIN)
 	for c_v: Variant in cits:
 		var cw: Dictionary = c_v
@@ -169,13 +189,33 @@ func _run() -> void:
 					_off("C1 teleport", "%s (%s, %s at %s) moved %.0f m in a minute at %s" % [c["id"], c["role"], c["act"], c["place"], d, stamp], 0)
 			prev_pos[i] = pos
 			# C6a: on the way past its walk's end
+			if str(c["act"]) == "SALLY":
+				sallied[i] = true
+			# (the bell, or its all clear, turned her on the way: what follows is a walk of its own)
+			var belled: bool = str(c["act"]) in RAID_ACTS
+			if was_belled.has(i) and bool(was_belled[i]) != belled:
+				far_since[i] = -1
+			was_belled[i] = belled
 			if t < float(c["t1"]):
+				var wkey := "%02dh %s > %s %s%s" % [int(hour), stood_act.get(i, "?"), c["act"], "home" if str(c["place"]) == str(c["home"]) else "out",
+					" (far)" if bool(sim.call("_far", c)) else ""]
+				walk_when[wkey] = int(walk_when.get(wkey, 0)) + 1
+				var bound := stuck_max
+				if sallied.has(i) and str(c["act"]) != "SALLY":
+					bound = maxf(stuck_max, float(sim.call("_route_m", "es.raid.target", str(c["place"]))) / KGamePace.town_m_per_min() + 15.0 + SALLY_LINE_MIN)
+				var leg := "%s to %s %.0f-%.0f" % [c["act"], c["place"], fposmod(float(c["t0"]), 1440.0), fposmod(float(c["t1"]), 1440.0)]
 				if int(far_since[i]) < 0:
 					far_since[i] = int(t)
-				elif int(t) - int(far_since[i]) > int(stuck_max) and not stuck_rec.has(i):
-					stuck_rec[i] = "%s (%s) on its way to %s (%s) for %d min, %s" % [c["id"], c["role"], c["place"], c["act"], int(stuck_max), stamp]
+					legs[i] = [leg]
+				elif str((legs[i] as Array)[-1]) != leg:
+					(legs[i] as Array).append(leg)
+				elif int(t) - int(far_since[i]) > int(bound) and not stuck_rec.has(i):
+					stuck_rec[i] = "%s (%s) on its way to %s (%s) for %d min, %s; legs %s" % [c["id"], c["role"], c["place"], c["act"], int(bound), stamp, str(legs[i])]
 			else:
 				far_since[i] = -1
+				stood_act[i] = str(c["act"]) + (" home" if str(c["place"]) == str(c["home"]) else " out")
+				if str(c["act"]) != "SALLY":
+					sallied.erase(i)
 			# C9: a meal or a drink is the need met (eat and drink set back to full)
 			var ne: float = float((c["needs"] as Dictionary)["eat"])
 			var nd: float = float((c["needs"] as Dictionary)["drink"])
@@ -213,13 +253,27 @@ func _run() -> void:
 			var tot: Dictionary = sim.call("_holdings")
 			for g: Variant in tot:
 				peak[g] = maxf(float(peak.get(g, 0.0)), float(tot[g]))
+			if int(t) % 180 == 0:
+				print("  %s: %s" % [stamp, _where_line(["grain", "flour"])])
+			if int(t) % 720 == 0:
+				print("  %s: held grain %.0f fodder %.0f bread %.0f flour %.0f; undelivered %.0f" % [stamp, float(tot["grain"]), float(tot["fodder"]),
+					float(tot["bread"]), float(tot["flour"]), float((sim.get("metrics") as Dictionary).get("undelivered_kg", 0.0))])
+				var on_hand := {"hides": 0.0, "fuelwood": 0.0}   # (in the town's places: not a train's cargo)
+				for pid: Variant in (sim.get("places") as Dictionary):
+					var st: Dictionary = ((sim.get("places") as Dictionary)[pid] as Dictionary).get("stock", {})
+					for g3: String in on_hand:
+						on_hand[g3] = float(on_hand[g3]) + float(st.get(g3, 0.0))
+				print("  %s: treasury %.0f; in the places hides %.0f fuelwood %.0f" % [stamp, float(sim.call("treasury_t")),
+					float(on_hand["hides"]), float(on_hand["fuelwood"])])
 		if int(t) % 1440 == 0:
 			for i2: int in range(n):
 				var c2: Dictionary = cits[i2]
 				if bool(c2.get("dead", false)):
 					continue
 				if int(ate[i2]) < MEALS_DAY:
-					_off("C9 meals", "%s (%s, %s) ate %d times on day %d" % [c2["id"], c2["role"], c2["age"], int(ate[i2]), day - 1])
+					var hh2: Dictionary = sim.call("_hh", c2)
+					_off("C9 meals", "%s (%s, %s) ate %d times on day %d (%s at %s; house %s purse %.1f larder %s)" % [c2["id"], c2["role"], c2["age"], int(ate[i2]), day - 1,
+						str(c2["act"]), str(c2["place"]), str(hh2.get("id", "")), float(sim.call("_bal", "hh:" + str(hh2.get("id", "")))), str(hh2.get("pantry", {}))])
 				if int(drank[i2]) < DRINKS_DAY:
 					_off("C9 meals", "%s (%s) drank %d times on day %d" % [c2["id"], c2["role"], int(drank[i2]), day - 1])
 				ate[i2] = 0
@@ -233,6 +287,14 @@ func _run() -> void:
 		(found["C1 teleport"]["lines"] as Array).push_front("%d jumps by %d of %d people" % [teleports, tele_people.size(), n])
 	for sr2: Variant in stuck_rec:
 		_off("C6a stuck walking", str(stuck_rec[sr2]))
+	var rm: Dictionary = sim.get("metrics")
+	print("  raids: bells %d, broken %d, passed %d, tolled %d, mauled %d; escorted trains %d" % [int(rm.get("bells", 0)), int(rm.get("raids_broken", 0)),
+		int(rm.get("raids_passed", 0)), int(rm.get("raids_tolled", 0)), int(rm.get("raids_mauled", 0)), int(rm.get("escorted_trains", 0))])
+	for rd_v: Variant in (sim.get("raids") as Array):
+		var rd: Dictionary = rd_v
+		var clear_t := float(rd["t_clear"])
+		print("    %s on the %s: %s, all clear day %d %02d:%02d, %.0f m from the square" % [rd["id"], rd["target"], rd["outcome"], int(clear_t / 1440.0),
+			int(fposmod(clear_t / 60.0, 24.0)), int(clear_t) % 60, (rd["target_pt"] as Vector2).distance_to(((sim.get("places") as Dictionary)["es.square"] as Dictionary)["door"] as Vector2)])
 	if off_bed_n > 0:
 		_off("C8 off bed", "%d sleeper-minutes away from a bed" % off_bed_n, off_bed_n)
 	var routes := int((sim.get("metrics") as Dictionary).get("route_failures", 0)) - routes0
@@ -241,7 +303,7 @@ func _run() -> void:
 	# C6b: at the drawn walking pace the plan keeps the town's walks short (the owner, 2026-12-12)
 	var ws: float = float(sim.call("walk_share"))
 	print("  walking: %.1f%% of the town's time on the way (%.0f m a game minute); %d meals eaten from a packed bag" % [ws * 100.0,
-		float(sim.get("WALK_M_MIN")), int((sim.get("metrics") as Dictionary).get("meals_packed", 0))])
+		KGamePace.town_m_per_min(), int((sim.get("metrics") as Dictionary).get("meals_packed", 0))])
 	var wba: Dictionary = sim.get("walk_by_act")
 	var wtot := 0.0
 	for k: Variant in wba:
@@ -255,6 +317,10 @@ func _run() -> void:
 	for pr: Variant in wparts.slice(0, 10):
 		line += " %s %.0f%%" % [(pr as Array)[1], 100.0 * float((pr as Array)[0]) / maxf(wtot, 1.0)]
 	print(line)
+	var whens: Array = walk_when.keys()
+	whens.sort_custom(func(a: String, b: String) -> bool: return int(walk_when[a]) > int(walk_when[b]))
+	for wk_v: Variant in whens.slice(0, 30):
+		print("    walk %s: %.2f%% of the town's time" % [wk_v, 100.0 * float(walk_when[wk_v]) / (float(n) * 1440.0 * float(days))])
 	if ws > WALK_SHARE_MAX:
 		_off("C6b walking share", "%.1f%% of the town's time is spent walking (at most %.0f%%)" % [ws * 100.0, WALK_SHARE_MAX * 100.0])
 	var mt: Dictionary = sim.get("metrics")
@@ -281,6 +347,60 @@ func _run() -> void:
 	for g6: Variant in tot2:
 		parts.append("%s %.0f>%.0f" % [g6, float(tot0.get(g6, 0.0)), float(tot2[g6])])
 	print("  stocks (kg, start>end): " + ", ".join(parts))
+	# the registry's works (RECONCILE.md "Esper on the registry"): each good made, used and brought in over the run, and
+	# each recipe's batches
+	var led: Dictionary = sim.get("ledger")
+	var mu: Array = []
+	for g7: Variant in led:
+		var L7: Dictionary = led[g7]
+		if str(g7) != "water":
+			mu.append("%s +%.0f -%.0f in %.0f out %.0f" % [g7, float(L7.get("made", 0.0)), float(L7.get("consumed", 0.0)), float(L7.get("imported", 0.0)), float(L7.get("exported", 0.0))])
+	print("  made, used, imported, exported (kg): " + ", ".join(mu))
+	var bt: Dictionary = (sim.get("metrics") as Dictionary).get("batches", {})
+	var bl: Array = []
+	for r7: Variant in bt:
+		bl.append("%s %.1f" % [r7, float(bt[r7])])
+	var dg: Dictionary = (sim.get("metrics") as Dictionary).get("line_diag", {})
+	var dgl: Array = []
+	for r8: Variant in dg:
+		var d8: Array = dg[r8]
+		if not str(r8).ends_with("_field") and str(r8) != "dates_grove":
+			dgl.append("%s: %.0f hand-h over %.0f h, gov %.2f, hands allow %.0f, inputs %.0f, room %.0f" % [r8, float(d8[0]), float(d8[2]),
+				float(d8[1]) / maxf(1.0, float(d8[2])), float(d8[3]), float(d8[4]), float(d8[5])])
+	print("  what bounds each works: " + "; ".join(dgl))
+	print("  treasury %.1f; short %s" % [float(sim.call("treasury_t")), str(sim.get("short"))])
+	# where the piled goods lie at the end (the biggest holders by kind and place, the larders summed)
+	var pl: Dictionary = sim.get("places")
+	for gw: String in ["grain", "fodder", "flour", "bread"]:
+		var rows: Array = []
+		var by_kind := {}
+		for pid_v: Variant in pl.keys():
+			var pq: Dictionary = pl[pid_v]
+			var q: float = float((pq["stock"] as Dictionary).get(gw, 0.0))
+			if q > 0.5:
+				rows.append([q, str(pid_v)])
+				by_kind[str(pq["kind"])] = float(by_kind.get(str(pq["kind"]), 0.0)) + q
+		rows.sort()
+		rows.reverse()
+		var lar := 0.0
+		for hh_v: Variant in (sim.get("households") as Array):
+			lar += float(((hh_v as Dictionary)["pantry"] as Dictionary).get(gw, 0.0))
+		print("  %s lies: larders %.0f; by kind %s; top %s" % [gw, lar, str(by_kind), str(rows.slice(0, 5))])
+		# and in hands (by role and act) and on the trains standing in town
+		var hands := {}
+		for cb_v: Variant in (sim.get("citizens") as Array):
+			var cb: Dictionary = cb_v
+			var qb: float = float((cb.get("bag", {}) as Dictionary).get(gw, 0.0))
+			if qb > 0.01:
+				var hk: String = "%s %s" % [cb["role"], cb["act"]]
+				var hv: Array = hands.get(hk, [0, 0.0])
+				hands[hk] = [int(hv[0]) + 1, snappedf(float(hv[1]) + qb, 0.1)]
+		var trains := 0.0
+		for tr_v: Variant in (sim.get("caravans") as Array):
+			if str((tr_v as Dictionary)["state"]) == "here":
+				trains += float(((tr_v as Dictionary)["cargo"] as Dictionary).get(gw, 0.0))
+		print("    in hands %s; on the trains here %.0f" % [str(hands), trains])
+	print("  batches by recipe: %s; refused by the gate: %s; waiting in holds: %s" % [", ".join(bl), str((sim.get("metrics") as Dictionary).get("gate_refused", [])), str(_holds_waiting())])
 	# the containers each kind of place was given, and what it holds at the end
 	var by_kind := {}
 	var pls: Dictionary = sim.get("places")
@@ -399,7 +519,11 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 		var used: float = _col_delta(led0, led1, g2, "consumed")
 		if used <= EPS or rises.has(g2):
 			continue
+		var rot: float = float((sim.get_script().get_script_constant_map()["SPOIL"] as Dictionary).get(g2, 0.0)) if _col_delta(led0, led1, g2, "spoiled") > EPS else 0.0
 		for f2: Array in falls[g2]:
+			# (the night's rot falls in the same minute as a meal somewhere: a holder that lost its rot's share and no more used nothing)
+			if rot > 0.0 and float(f2[1]) <= rot * float(((h0[f2[0]] as Array)[1] as Dictionary).get(g2, 0.0)) + EPS:
+				continue
 			# used up: someone eating, drinking or at work within reach of the holder, or the holder a person
 			if str(f2[0]).begins_with("cit:"):
 				continue
@@ -416,6 +540,18 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 					break
 			if not near:
 				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there, %s" % [float(f2[1]), g2, f2[0], stamp])
+
+
+## the output waiting out its hold_h in the works' vats and ovens, kg by good
+func _holds_waiting() -> Dictionary:
+	var out := {}
+	var pls: Dictionary = sim.get("places")
+	for id: String in pls:
+		for b_v: Variant in ((pls[id] as Dictionary).get("hold", []) as Array):
+			var o: Dictionary = (b_v as Dictionary)["out"]
+			for g: Variant in o:
+				out[str(g)] = snappedf(float(out.get(str(g), 0.0)) + float(o[g]), 0.1)
+	return out
 
 
 func _col_delta(l0: Dictionary, l1: Dictionary, g: String, col: String) -> float:
@@ -519,3 +655,37 @@ func _who_stacked() -> String:
 		if out.size() >= 4:
 			break
 	return ", ".join(out)
+
+
+## where the mill's and the ovens' goods lie, one line: kg by kind of place (a works by its key), larders, hands, trains, the
+## jobs asked and claimed, and each works' unmet draws
+func _where_line(goods: Array) -> String:
+	var parts: Array = []
+	for g: String in goods:
+		var by := {}
+		for p_v: Variant in (sim.get("places") as Dictionary).values():
+			var p: Dictionary = p_v
+			var k: String = str(p["key"]) if str(p["kind"]) == "works" else str(p["kind"])
+			by[k] = snappedf(float(by.get(k, 0.0)) + float((p["stock"] as Dictionary).get(g, 0.0)), 1.0)
+		for hh_v: Variant in sim.get("households"):
+			by["larders"] = float(by.get("larders", 0.0)) + float(((hh_v as Dictionary)["pantry"] as Dictionary).get(g, 0.0))
+		for c_v: Variant in sim.get("citizens"):
+			by["hands"] = float(by.get("hands", 0.0)) + float(((c_v as Dictionary)["bag"] as Dictionary).get(g, 0.0))
+		for cv_v: Variant in sim.get("caravans"):
+			if str((cv_v as Dictionary)["state"]) == "here":
+				by["trains"] = float(by.get("trains", 0.0)) + float(((cv_v as Dictionary)["cargo"] as Dictionary).get(g, 0.0))
+		var out := ""
+		for k2: String in by:
+			if float(by[k2]) >= 1.0:
+				out += " %s %.0f" % [k2, float(by[k2])]
+		var asked := 0.0
+		var open_kg := 0.0
+		for w_v: Variant in sim.get("jobs"):
+			if str((w_v as Dictionary)["g"]) == g:
+				asked += float((w_v as Dictionary)["kg"])
+				if str((w_v as Dictionary)["by"]) == "":
+					open_kg += float((w_v as Dictionary)["kg"])
+		var v: Dictionary = ((sim.get("governor") as Object).get("view") as Dictionary).get(g, {})
+		parts.append("%s:%s; jobs %.0f (unclaimed %.0f), short %.0f, rate %.2f of cap %.0f" % [g, out, asked, open_kg,
+			float((sim.get("short") as Dictionary).get(g, 0.0)), float(v.get("mult", 0.0)), float(v.get("cap", 0.0))])
+	return " | ".join(PackedStringArray(parts))

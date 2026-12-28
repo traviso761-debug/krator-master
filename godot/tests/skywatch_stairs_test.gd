@@ -7,6 +7,7 @@ extends SceneTree
 ## bridge that are there, and none on the mesa goes through steps or a wall, or over an open stairwell. In the town's own frame (tick_frame). PASS or FAIL per check; any
 ## FAIL exits 1.
 const TICK := 1.0 / 60.0
+static var SEC := KGamePace.game_min(1.0)      # the game's minutes in a second of the world, as the town runs them
 const SLOW := 1.0 / 30.0                 # (a stair from end to end: a slow machine's frames)
 const HOLDS := ["sw_mesa_optics_cellar", "sw_east_granary"]     # (two places lent to the walks: from the one, to the other)
 # the stairs with steps, by the nodes of the walk graph at their foot and their top
@@ -204,11 +205,11 @@ func _across(who: Array, level: Seen) -> void:
 	var over := Seen.new()
 	for i in 4:
 		var c: Dictionary = who[i]["c"]
-		var takes := _walk(who[i], ["stair_cleft_mid", "terrace1_e"][i / 2], ["terrace1_e", "stair_cleft_mid"][i / 2], 0.0) / 60.0
+		var takes := _walk(who[i], ["stair_cleft_mid", "terrace1_e"][i / 2], ["terrace1_e", "stair_cleft_mid"][i / 2], 0.0) * SEC
 		# (on to where it has just come to the middle of the stair, or is as far from there as the bridge is)
 		var cum: PackedFloat32Array = c["path_cum"]
 		var on: int = [(c["path_pts"] as Array).find(sim.get("nav_nodes")["stair_cleft_low"]["pos"]), (c["path_pts"] as Array).find(sim.get("nav_nodes")["terrace1_bridge"]["pos"])][i / 2]
-		var gone: float = cum[on] / float(c["path_total_m"]) * takes + 0.1 / 60.0
+		var gone: float = cum[on] / float(c["path_total_m"]) * takes + 0.1 * SEC
 		c["travel_start_min"] = _now() - gone
 		c["travel_end_min"] = _now() - gone + takes
 	_go(who, 6.0, 1.1, over)
@@ -372,7 +373,7 @@ func _walk(w: Dictionary, a: String, b: String, gone: float) -> float:
 	var takes: float = c["travel_end_min"] - c["travel_start_min"]
 	c["travel_start_min"] = now - takes * gone
 	c["travel_end_min"] = now + takes * (1.0 - gone)
-	return takes * 60.0
+	return takes / SEC
 
 
 func _now() -> float:
@@ -404,7 +405,7 @@ func _said(s: Seen) -> String:
 func _frame(tick: float) -> void:
 	sim.set("_pool_reassign_acc", 0.0)
 	sim.set("_last_sky_abs_min", 45.0 * 1440.0 + 660.0)
-	sim.call("tick_frame", tick, 45.0, 11.0, 1.0, eye)
+	sim.call("tick_frame", tick, 45.0, 11.0, KGamePace.one_x(), eye)
 
 
 ## `seconds` of the town, seen from so far off; what is seen of them goes into `into` once they have walked for `first`

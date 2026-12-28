@@ -53,7 +53,7 @@ func _goes_on(lead: Dictionary, two: Array) -> void:
 	var seen := {"moves": 0, "halts": 0, "who": {}, "carts": 0, "hops": 0}
 	var frame := func() -> void:
 		var now: float = float(sim.get("sim_minute")) + float(sim.get("_accum_min"))
-		sim.call("tick_frame", 1.0 / 60.0, floorf(now / 1440.0), fmod(now, 1440.0) / 60.0, 1.0, (lead["pos"] as Vector3) + Vector3(2.5, 1.6, 2.5))
+		sim.call("tick_frame", 1.0 / 60.0, floorf(now / 1440.0), fmod(now, 1440.0) / 60.0, KGamePace.one_x(), (lead["pos"] as Vector3) + Vector3(2.5, 1.6, 2.5))
 		now = float(sim.get("sim_minute")) + float(sim.get("_accum_min"))
 		for ci: int in (sim.get("_citizen_to_slot") as Dictionary):
 			var c: Dictionary = cits[ci]
@@ -261,11 +261,11 @@ func _run() -> void:
 		sim.call("_evaluate_all_poses", t0 + wait * 0.4)
 		var far0 := (pb["pos"] as Vector3).distance_to(pa["pos"] as Vector3)
 		var g1: bool = not bool(th2["carried"]) and not bool(pa["moving"]) and bool(pb["moving"]) and far0 > 2.0 and far0 < 7.6
-		sim.call("_evaluate_all_poses", t0 + wait - 0.02)
+		sim.call("_evaluate_all_poses", t0 + wait - 1.2 * SEC)
 		var tp2: Dictionary = sim.call("_team_pose", th2)
 		var at_end := absf(((pa["pos"] as Vector3) - (pb["pos"] as Vector3)).dot(tp2["fwd"] as Vector3) - _team_gap(tp2))
 		var g2: bool = bool(th2["carried"]) and not bool(pa["moving"]) and not bool(pb["moving"]) and at_end < 0.02
-		sim.call("_evaluate_all_poses", t0 + wait + 0.4)
+		sim.call("_evaluate_all_poses", t0 + wait + 24.0 * SEC)
 		var g3: bool = bool(th2["carried"]) and bool(pa["moving"]) and bool(pb["moving"])
 		# walking: the litter's formation, and drawn with both figures' hands on the crate's ends
 		var tp3: Dictionary = sim.call("_team_pose", th2)
@@ -288,8 +288,8 @@ func _run() -> void:
 		ok("carried as a litter: the mate the crate's length behind the lead (%.2f m), both facing the way they go" % gap3, form3)
 		ok("and drawn so: both figures' hands on the crate's ends, their own hands empty, the crate between them", hands3 and off3 < 0.02 and crate3, "figures %s %s, hands %s, %.0f mm off, crate %s" % [str(fa is KCharFigure), str(fb is KCharFigure), str(hands3), off3 * 1000.0, str(crate3)])
 		ok("the crate stays on the ground while the second porter walks to it (%.1f m off, the lead standing by it %.2f minutes); with both at its ends it is lifted; then they set off together" % [far0, wait],
-			g1 and g2 and g3 and wait > 0.08, "walking to it %s, lifting %s, off %s" % [str(g1), str(g2), str(g3)])
-		sim.call("step_minutes", wait + 0.4)
+			g1 and g2 and g3 and wait > 4.8 * SEC, "walking to it %s, lifting %s, off %s" % [str(g1), str(g2), str(g3)])
+		sim.call("step_minutes", wait + 24.0 * SEC)
 		_goes_on(pa, [fa, fb])
 		sim.call("_end_team", pa)
 	# with nothing to carry a porter waits with the others by the dock, empty-handed
@@ -323,7 +323,7 @@ func _run() -> void:
 	sim.call("_assign_task", walker, {"act": "WORK", "place_id": to_pl, "dur": 10.0, "errand_kind": "", "errand_good": ""}, now, false)
 	var laden := float(walker["travel_end_min"]) - float(walker["travel_start_min"])
 	winv.call("remove_bulk", rice)
-	ok("a citizen carrying twice what its strength carries freely takes %.1f minutes over a walk of %.1f (%d %% of its pace)" % [laden, light, int(pace * 100.0)], light > 0.2 and absf(laden - light / pace) < 0.05 and pace < 0.6)
+	ok("a citizen carrying twice what its strength carries freely takes %.1f minutes over a walk of %.1f (%d %% of its pace)" % [laden, light, int(pace * 100.0)], light > 12.0 * SEC and absf(laden - light / pace) < 3.0 * SEC and pace < 0.6)
 	# the hand cart by its puller
 	var caps := PackedStringArray()
 	var hand_ok := true
@@ -360,6 +360,7 @@ const LEGS := Vector2(0.0, 0.35)       # ... and its knees and ankles
 const STANDS := 0.7                    # the hips of one who stands
 const HOP := 0.25                      # metres the hips and the head may go in a thirtieth of a second (the sim's walkers go on every tenth)
 const TICK := 1.0 / 30.0
+static var SEC := KGamePace.game_min(1.0)      # the game's minutes in a second of the world, as the town runs them
 
 
 ## All ten wait: their ring is on clear floor, and through a morning nobody else walks into it and no cart is put there;
@@ -465,7 +466,7 @@ func _waiting(porters: Array) -> void:
 	lead["pos"] = store
 	up_there["depart_delay"] = sim.call("_start_team", lead, who, "bronze_ingots", 4.0, up_there["place_id"])
 	sim.call("_assign_task", lead, up_there, t, false)
-	past = _way(c, waiting, t, t + float(up_there["depart_delay"]) - 0.06, past)
+	past = _way(c, waiting, t, t + float(up_there["depart_delay"]) - 3.6 * SEC, past)
 	sim.call("_end_team", lead)
 	for back: Dictionary in [lead, c]:
 		back["place_id"] = "sw_mesa_cliff_vault"
@@ -476,8 +477,8 @@ func _waiting(porters: Array) -> void:
 	var last := float(c["travel_end_min"])
 	past = _way(c, waiting, t, last, past)
 	ok("one of them goes to a cart, to the store, to a crate two carry, and comes back: by no wall, and past the others", past.x == 0.0 and past.y > 0.6, "%d of %d steps in something solid, %.2f m from the nearest of them" % [int(past.x), 60 * (to.size() + 2), past.y])
-	var came := _goes(one, eye, last - 0.1, 12.0)       # (it turns round there on its feet before it sits down: krator/character/kchar_turn.gd)
-	t = last + 1.0
+	var came := _goes(one, eye, last - 6.0 * SEC, 12.0)       # (it turns round there on its feet before it sits down: krator/character/kchar_turn.gd)
+	t = last + 60.0 * SEC
 	ok("one walks up and sits down where it stands, in its own time", came.x < HOP and came.y >= 8.0 and _over(one, ["Hips"]).y < SEAT.y,
 		"it goes %.0f cm at most in a step, %d steps on the way down" % [came.x * 100.0, int(came.y)])
 	one["talking"] = true
@@ -521,9 +522,9 @@ func _goes(e: Dictionary, from: Vector3, t: float, seconds: float) -> Vector2:
 	var was := PackedVector3Array()
 	var clock: float = sim.get("sim_minute")
 	for k in roundi(seconds / TICK):
-		sim.set("sim_minute", t + (k + 1) * TICK / 60.0)     # (one who walks is drawn where it is by then, each frame)
+		sim.set("sim_minute", t + (k + 1) * TICK * SEC)     # (one who walks is drawn where it is by then, each frame)
 		if k % 3 == 0:
-			sim.call("_evaluate_all_poses", t + (k + 1) * TICK / 60.0)
+			sim.call("_evaluate_all_poses", t + (k + 1) * TICK * SEC)
 		_shown(from, TICK)
 		var sk: Skeleton3D = (e["fig"] as KCharFigure).skeleton
 		var now := PackedVector3Array()

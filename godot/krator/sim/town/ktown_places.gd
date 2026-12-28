@@ -1,269 +1,438 @@
 extends RefCounted
-## Places to stand, each for one person: beside the furniture and the houses, not in them, and never on somebody else's
-## spot. Esper's slot claim and stand clash (esper/es_sim_layer.gd) as plain data, one of these for a whole town.
+## A town's places as records (RECONCILE.md step 5): what each is for and when, its door, spots and beds, and the
+## questions asked of them (the nearest open place for an act, by the line or by the walk), the standing places dealt
+## there (Esper's and Battered Port's slots and the town-wide stand grid, Longsong's spot shares and its places' load)
+## and the beds dealt to the homes (one a sleeper; the rest live away: Longsong). Plain data and pure rules: nothing here
+## touches a node or draws a random number.
 ##
 ##   const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
-##   var places := KTownPlaces.new()
-##   places.block(at, yaw, dims)                        # what nobody stands in: a bench, a stall, a house
-##   places.block_routes(convoys, porters, terrain_h)   # nor in the way of the caravans and the porters
-##   var sat := places.hold_posts(named, seats)         # the posts of those who have one, and the spots in front of the seats
-##   c["social_pos"] = places.stand(bench, floor_at)    # the free place nearest to the bench, and his from now on
-##   c["refuge_pos"] = places.stand(square, floor_at, KTownPlaces.BELL)     # and one to go to when the refuge bell rings
-##   places.give_work(citizens, floors)                 # a way of his own beside where he works, for everybody, to go to and fro on
-##   var spot := places.perch(near, yaw, floors)        # the nearest place with room for a flyer: whoever puts it there blocks it
+##   var reg := KTownPlaces.new(places, place_ids)      # the town's own dict of records, read and written in place
 ##
-## `floor_at`: Callable(x, z) -> how high the floor is there, NAN where nobody can stand (a wall, a step). The same one
-## each time a place is asked for: what lies nearer than the last one given is not looked at again. `floors`: krator/kfloor.gd,
-## or whatever answers its three questions.
-## Who asks first stands nearest. Deterministic: no draws. Plain data; nothing here touches a node.
+## A PLACE is the town's Dictionary; what is read here:
+##   id, kind, acts: [act, ..], hours: [open, close] (game hours, close past open), outdoor
+##   door, centre (a Vector2 on the flat or a Vector3), spots: [Vector2|Vector3, ..]
+##   taken: {slot: person id}      the standing slots held (Esper, Battered Port)
+## A person holding a slot also holds a cell of the stand grid (0.7 m: no two people's stands closer than that, across
+## places) by its id, `stand_hold` / `stand_release`.
 
-const KSeats := preload("res://krator/kseats.gd")
-const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
-const APART := 0.9          # metres from one who stands to the next
-const CLEAR := 0.35         # and to what he stands beside: half a body's breadth and a hand
-const TALL := 1.8           # of the air above the floor he has as much; higher up is another floor, or a roof
-const STEP := 0.3           # how finely the ground round a place is looked over
-const TURN := 2.39996       # the golden angle: a spiral of such turns covers the ground evenly
-const LOOKS := 20000        # and so many spots of it reach 42 m out; past that there is no place
-const CELL := 4.0           # the grid the blocks are kept in
-const PACE := 4.2           # how far he goes to and fro who works: he is there, and back, long before he turns round
-const PARTS := 6            # his way is looked over in so many parts, none longer than APART: no two ways cross unseen
-const LEVEL := 0.15         # and the floor is as level along it
-const TURNS := [0.0, 0.7, -0.7, 1.4, -1.4, 2.1, -2.1, 2.8, -2.8]      # which way he can go, from straight out
-const NONE := []
-const DAY := 1              # when a spot is somebody's: while people work,
-const MEET := 2             # while they meet, at lunch and in the evening (and who works then has his way at both times),
-const BELL := 4             # and while the refuge bell rings, which calls everybody away from both;
-const ALWAYS := DAY | MEET | BELL      # a post
-const MOUNT := Vector3(9.6, 3.0, 9.6)       # the room a beast takes, with its wings, whichever way it stands
-const FLYER := Vector3(9.6, 3.0, 7.6)       # and one with its wings out, if it is known which way it stands
-const BEAST := Vector3(3.0, 4.0, 7.4)       # and on the road, with its load: the longcrawler is the broadest and the longest, the mammoth the highest
-const ROUND := Vector3(8.0, 4.0, 8.0)       # and where it turns round
-const PORTER := Vector3(2.0 * (APART - CLEAR), TALL, 2.0 * (APART - CLEAR))
-const AT_SEAT := 1.0        # as near to a seat as a post that is meant to be on it: a bench's middle is half a metre from its seats
+const STAND_M := 0.7
+const SLOT_RING_M := 1.1          # a slot past the spots' first round stands this far out a ring round its spot
+const GOLDEN := 2.39996
 
-var _held := {}             # Vector2i (cells of APART) -> the spots in it that are somebody's, and when: [Vector3, DAY | MEET | BELL]
-var _blocks := {}           # Vector2i (cells of CELL) -> the blocks that reach into it
-var _looked := {}           # a place asked for, and when -> how many spots of the spiral round it are looked at
+var recs := {}
+var ids: Array = []
+var _by_act := {}
+var _stand := {}                  # Vector2i cell -> {person id: Vector2}
+var _held := {}                   # place id -> PackedInt32Array: how many hold each spot (Longsong)
+var _share := {}                  # place id -> {spot * 64 + share: true}
+var _next := {}                   # place id -> the next ring position dealt where a place has no spots
+var place_load := {}                  # place id -> people bound for it now
+var _beds_free := {}              # home id -> Array of free bed indices
 
 
-## nobody stands in this: `dims` broad, high and deep, its foot's middle at `at`. In a `route` nobody sits either (hold_posts)
-func block(at: Vector3, yaw: float, dims: Vector3, route := false) -> void:
-	var half := Vector2(dims.x, dims.z) * 0.5 + Vector2(CLEAR, CLEAR)
-	var b := {"at": Vector2(at.x, at.z), "yaw": yaw, "half": half, "foot": at.y, "top": at.y + dims.y, "route": route}
-	var r := half.length()
-	for i: int in range(floori((at.x - r) / CELL), floori((at.x + r) / CELL) + 1):
-		for j: int in range(floori((at.z - r) / CELL), floori((at.z + r) / CELL) + 1):
-			(_blocks.get_or_add(Vector2i(i, j), []) as Array).append(b)
+func _init(p_recs: Dictionary = {}, p_ids: Array = []) -> void:
+	recs = p_recs
+	ids = p_ids
 
 
-## the beasts kept in a town ("ground_beasts" of its fauna_stations): a mount stands on its spot, any other strolls round its own
-func block_beasts(beasts: Array[Dictionary]) -> void:
-	for b: Dictionary in beasts:
-		block(b["home_pos"], b["home_yaw"], MOUNT if b["mountable"] or b["fixed_deck"] else Vector3(12.0, 3.0, 12.0))
+func add(rec: Dictionary) -> Dictionary:
+	var id := str(rec["id"])
+	if not recs.has(id):
+		ids.append(id)
+	recs[id] = rec
+	_by_act.clear()
+	return rec
 
 
-## the shafts of a town's lifts ("lifts" of its layout), each with its counterweight's
-func block_lifts(lifts: Array[Dictionary]) -> void:
-	for l: Dictionary in lifts:
-		block(Vector3(l["x"], l["y0"], l["z"]), 0.0, Vector3(7.4, l["y_top"] - l["y0"] + 2.0, 7.4))
+static func flat(v: Variant) -> Vector2:
+	if v is Vector3:
+		return Vector2((v as Vector3).x, (v as Vector3).z)
+	return v as Vector2
 
 
-## where a band pitches its two tents, now or later, and where it ties its beast. (The largest reaches 6 m from its middle; the second stands
-## beside it, 5.8 m to the left)
-func block_camp(at: Vector3, yaw: float, tether: Vector3) -> void:
-	block(at + Vector3(-2.3, 0.0, 0.0).rotated(Vector3.UP, yaw), yaw, Vector3(16.6, 4.0, 12.0))
-	block(tether, yaw, MOUNT)
+## the hour h (0..24) in a window [from, to); a window past midnight is written to past 24 ([18, 30]: 2 o'clock is in it,
+## step 7c's fix: Battered Port asked h and h + 24 by hand)
+static func in_window(h: float, w: Array) -> bool:
+	var a := float(w[0])
+	var b := float(w[1])
+	if h >= a and h < b:
+		return true
+	return b > 24.0 and h + 24.0 >= a and h + 24.0 < b
 
 
-## -> the place nearest to `near` for a flyer that stands turned by `yaw`: a floor under all of its room (FLYER), as high as at `near`, and
-## nothing and nobody in it. `near` itself if there is none for 21 m
-func perch(near: Vector3, yaw: float, floors: Object) -> Vector3:
-	for n: int in range(LOOKS):
-		var out := Vector2.from_angle(n * TURN) * (STEP / 2.0 * sqrt(n))          # (on a small deck there is no more than a hand's breadth to spare)
-		var p := near + Vector3(out.x, 0.0, out.y)
-		if _has_room(p, yaw, floors):
-			return p
-	return near
+func open_at(id: String, h: float) -> bool:
+	var p: Dictionary = recs.get(id, {})
+	return not p.is_empty() and in_window(h, p.get("hours", [0, 24]))
 
 
-func _has_room(at: Vector3, yaw: float, floors: Object) -> bool:
-	var n := Vector2i(ceili(FLYER.x / APART), ceili(FLYER.z / APART))         # (squares; the middle of each is looked at)
-	var edge := Vector2(FLYER.x - FLYER.x / n.x, FLYER.z - FLYER.z / n.y) / 2.0
-	for i: int in n.x:
-		var side := lerpf(-edge.x, edge.x, i / (n.x - 1.0))
-		for k: int in n.y:
-			if not is_free(at + Vector3(side, 0.0, lerpf(-edge.y, edge.y, k / (n.y - 1.0))).rotated(Vector3.UP, yaw)):
-				return false
-	for i: int in n.x:
-		var side := lerpf(-edge.x, edge.x, i / (n.x - 1.0))
-		var a := at + Vector3(side, 0.0, -edge.y).rotated(Vector3.UP, yaw)
-		var b := at + Vector3(side, 0.0, edge.y).rotated(Vector3.UP, yaw)
-		if not floors.clear(a, b) or not absf(floors.at(a.x, a.z, a.y) - a.y) < LEVEL or not absf(floors.at(b.x, b.z, b.y) - b.y) < LEVEL:
-			return false
-	return true
+## the places for an act (their kinds in `skip_kinds` left out), in the town's order, cached
+func by_act(act: String, skip_kinds: Array = []) -> Array:
+	var k := act + "|" + ",".join(skip_kinds)
+	if not _by_act.has(k):
+		var out: Array = []
+		for id: String in ids:
+			var p: Dictionary = recs[id]
+			if (p.get("acts", []) as Array).has(act) and not skip_kinds.has(str(p.get("kind", ""))):
+				out.append(id)
+		_by_act[k] = out
+	return _by_act[k]
 
 
-## the ways of a town's caravans ("convoys" of its sim layer, over ground as high as `height`(x, z)) and of its porters, who come along day and
-## night and stop for nobody
-func block_routes(caravans: Array[Dictionary], porters: Array[Dictionary], height: Callable) -> void:
-	for c: Dictionary in caravans:
-		var last := -CELL                             # (every 4 m of the road, and every quarter as they swing through a bend, with 10 cm more round them)
-		var looked := Vector2.ZERO
-		for k: int in ceili(c["len"] * 4.0) + 1:
-			var s: float = minf(k / 4.0, c["len"])
-			var on := KTownCaravan.at(c, s)
-			var p: Vector2 = on["pos"]
-			var way: Vector2 = on["dir"]
-			var next: Vector2 = KTownCaravan.at(c, minf(s + 0.25, c["len"]))["dir"]
-			var swings := absf(way.angle_to(looked)) >= 0.03 or absf(way.angle_to(next)) >= 0.03          # (or it is about to)
-			if s - last < CELL and s < c["len"] and not swings:
-				continue
-			last = s
-			looked = way
-			var h0: float = height.call(p.x - way.x * CELL / 2.0, p.y - way.y * CELL / 2.0)
-			var h1: float = height.call(p.x + way.x * CELL / 2.0, p.y + way.y * CELL / 2.0)
-			block(Vector3(p.x, minf(h0, h1), p.y), atan2(way.x, way.y), BEAST + Vector3(0.2 if swings else 0.0, absf(h1 - h0), 0.2 if swings else 0.0), true)
-		for p: Vector2 in KTownCaravan.turn_spots(c):
-			block(Vector3(p.x, height.call(p.x, p.y), p.y), 0.0, ROUND, true)
-	var paths := {}
-	for p: Dictionary in porters:
-		paths[p["path"]] = true                       # (many have the same)
-	for path: PackedVector3Array in paths:
-		_block_line(path, PORTER)
-
-
-## the way of a porter along this line: he turns round on the spot at the bends, and half of him reaches beyond them
-func _block_line(line: PackedVector3Array, dims: Vector3) -> void:
-	for i: int in range(1, line.size()):
-		var way := line[i] - line[i - 1]
-		var far := Vector2(way.x, way.z).length()
-		if far < 0.1:                                 # (up or down a lift)
+## the place for an act open at hour h whose door is nearest `from` as the crow flies ("" for none); `ok(id)` turns a
+## place down. With `grid_m` set (`use_grid`) the search walks the act's cells outward and stops once no nearer cell can
+## hold a better door (Kautoa: 160 m cells, about 5,900 people a minute)
+func nearest_with(act: String, from: Variant, h: float, ok: Callable = Callable()) -> String:
+	var f := flat(from)
+	if grid_m > 0.0:
+		return _nearest_gridded(act, f, h, ok)
+	var best := ""
+	var bd := 1e18
+	for id: String in by_act(act):
+		var p: Dictionary = recs[id]
+		if not in_window(h, p.get("hours", [0, 24])):
 			continue
-		var parts := ceili(maxf(far / CELL, absf(way.y)))
-		var rise := absf(way.y) / parts
-		for k: int in parts:
-			var at := line[i - 1] + way * ((k + 0.5) / parts)
-			block(at - Vector3(0.0, rise / 2.0, 0.0), atan2(way.x, way.z), Vector3(dims.x, dims.y + rise, far / parts + dims.z), true)
+		var d: float = flat(p["door"]).distance_squared_to(f)
+		if d < bd and (not ok.is_valid() or bool(ok.call(id))):
+			bd = d
+			best = id
+	return best
 
 
-## this spot is somebody's
-func hold(p: Vector3, when := ALWAYS) -> void:
-	(_held.get_or_add(_cell(p), []) as Array).append([p, when])
+var grid_m := 0.0
+var _grid := {}                   # act -> {Vector2i cell: [place id, ..]}
 
 
-func is_free(p: Vector3, when := ALWAYS) -> bool:
-	if _blocked(p):
-		return false
-	var k := _cell(p)
-	for i: int in range(k.x - 1, k.x + 2):
-		for j: int in range(k.y - 1, k.y + 2):
-			for h: Array in _held.get(Vector2i(i, j), NONE):
-				var o: Vector3 = h[0]
-				if h[1] & when and Vector2(o.x - p.x, o.z - p.z).length() < APART and absf(o.y - p.y) < TALL:
-					return false
-	return true
+## nearest_with searches by cells of `m` metres from now on (the cells are built per act on first use)
+func use_grid(m: float) -> void:
+	grid_m = m
+	_grid.clear()
 
 
-## what is somebody's before anybody asks for a place: the spot in front of every seat, and everybody's "duty_pos" who has a post. Whose post
-## is on a seat gets that seat, and its place and yaw for a post -> {his id: the seat (KSeats.take)}. A seat in the way of a caravan or a porter
-## is nobody's any more: the routes are blocked first
-func hold_posts(people: Array[Dictionary], seats: KSeats) -> Dictionary:
-	var sat := {}
-	for s: Dictionary in seats.seats.duplicate():
-		var front := seats.stand_spot(s["id"])
-		if _blocked(s["at"], true) or _blocked(front, true):
-			seats.remove(s["id"])
-		else:
-			hold(front)
-	for p: Dictionary in people:
-		var seat := seats.take(p["id"], "social", p["duty_pos"], AT_SEAT)
-		if seat:
-			sat[p["id"]] = seat
-			p["duty_pos"] = seat["pos"]
-			p["duty_yaw"] = seat["yaw"]
-		hold(p["duty_pos"])
-	return sat
+func _cells_of(act: String) -> Dictionary:
+	if not _grid.has(act):
+		var g := {}
+		for id: String in by_act(act):
+			var d := flat((recs[id] as Dictionary)["door"])
+			var k := Vector2i(int(floor(d.x / grid_m)), int(floor(d.y / grid_m)))
+			if not g.has(k):
+				g[k] = []
+			(g[k] as Array).append(id)
+		_grid[act] = g
+	return _grid[act]
 
 
-## -> the free place nearest to `near` to meet the others at, or to be at when the bell rings, held from now on; `near` itself if there is
-## none for 42 m
-func stand(near: Vector3, floor_at: Callable, when := MEET) -> Vector3:
-	var key := Vector4(near.x, near.y, near.z, when)
-	for n: int in range(_looked.get(key, 0), LOOKS):
-		var out := Vector2.from_angle(n * TURN) * (STEP * sqrt(n))
-		var p := near + Vector3(out.x, 0.0, out.y)
-		if not is_free(p, when):            # (at once, as if the floor were level: to ask for the floor takes twenty times as long)
+func _nearest_gridded(act: String, f: Vector2, h: float, ok: Callable) -> String:
+	var cells := _cells_of(act)
+	if cells.is_empty():
+		return ""
+	var c0 := Vector2i(int(floor(f.x / grid_m)), int(floor(f.y / grid_m)))
+	var best := ""
+	var bd := 1e18
+	var reach := 0
+	for k: Vector2i in cells:
+		reach = maxi(reach, maxi(absi(k.x - c0.x), absi(k.y - c0.y)))
+	for r in range(reach + 1):
+		# a ring r cells out is at least (r - 1) cells away: stop once that is past the best found
+		if best != "" and pow(float(r - 1) * grid_m, 2.0) > bd:
+			break
+		for dx in range(-r, r + 1):
+			for dz in range(-r, r + 1):
+				if maxi(absi(dx), absi(dz)) != r:
+					continue
+				for id: String in cells.get(c0 + Vector2i(dx, dz), []):
+					var p: Dictionary = recs[id]
+					if not in_window(h, p.get("hours", [0, 24])):
+						continue
+					var d: float = flat(p["door"]).distance_squared_to(f)
+					if d < bd and (not ok.is_valid() or bool(ok.call(id))):
+						bd = d
+						best = id
+	return best
+
+
+## the free standing spot of `spots` (Vector2 or Vector3) nearest `near`, held for `cid` in `taken` ({index: person id})
+## -> its index, -1 when every spot is held (Loj Twenny's `_pick_spot`: one person a spot; `release_slot` frees it)
+static func spot_nearest_free(spots: Array, taken: Dictionary, near: Variant, cid: String) -> int:
+	var best := -1
+	var bd := INF
+	for i in range(spots.size()):
+		if taken.has(i):
 			continue
-		p.y = floor_at.call(p.x, p.z)
-		if not is_nan(p.y) and is_free(p, when):
-			_looked[key] = n + 1
-			hold(p, when)
-			return p
-	return near
+		var s: Variant = spots[i]
+		var d: float = (s as Vector3).distance_squared_to(near as Vector3) if s is Vector3 and near is Vector3 \
+			else flat(s).distance_squared_to(flat(near))
+		if d < bd:
+			bd = d
+			best = i
+	if best >= 0:
+		taken[best] = cid
+	return best
 
 
-## everybody's work, once all have their places to meet the others: "work_pos" is where it is, and becomes the near end of a way of his own
-## there, "work_pos_b" the far end. By day it may lead over the places where people meet; whoever does not have the first shift works while
-## the others meet, and keeps clear of them
-func give_work(people: Array[Dictionary], floors: Object) -> void:
-	for c: Dictionary in people:
-		var way := pace(c["work_pos"], floors, DAY if c["shift"] == 0 else DAY | MEET)
-		c["work_pos"] = way[0]
-		c["work_pos_b"] = way[1]
-		c["pos"] = way[0]
-		c["yaw"] = atan2(way[0].x - way[1].x, way[0].z - way[1].z)          # (he faces his work)
+## the pairs of standing points closer than r (a grid of r cells; Vector2 or Vector3, compared on the flat or in 3D as
+## given): the audit's C11 rule in one copy, for Esper's, Loj's and Erewhon's own counts. `floors[i]` (optional, null
+## for none) is a sitter's floor height: two sitters on floors more than `floor_gap` apart are not stacked (Erewhon's
+## tower houses, their rooms laid out alike one above the other)
+static func stacked(points: Array, r: float = 0.6, floors: Array = [], floor_gap: float = 1.5) -> int:
+	var grid := {}
+	var n := 0
+	for i in range(points.size()):
+		var p_v: Variant = points[i]
+		var q3: Vector3 = p_v if p_v is Vector3 else Vector3((p_v as Vector2).x, 0.0, (p_v as Vector2).y)
+		var fy: Variant = floors[i] if i < floors.size() else null
+		var key := Vector2i(int(floor(q3.x / r)), int(floor(q3.z / r)))
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for o: Variant in grid.get(key + Vector2i(dx, dz), []):
+					var oa: Array = o
+					if (oa[0] as Vector3).distance_to(q3) < r:
+						if fy != null and oa[1] != null and absf(float(fy) - float(oa[1])) > floor_gap:
+							continue
+						n += 1
+		if not grid.has(key):
+			grid[key] = []
+		(grid[key] as Array).append([q3, fy])
+	return n
 
 
-## -> [the near end, the far end] of the free way nearest to `near`, held from now on: PACE long, straight, away from `near` or as nearly so as
-## can be, with a floor and nothing and nobody on it. `near` twice if there is none for 42 m
-func pace(near: Vector3, floors: Object, when := ALWAYS) -> Array[Vector3]:
-	var key := Vector4(near.x, near.y, near.z, when)
-	for n: int in range(_looked.get(key, 0), LOOKS / 4):
-		var out := Vector2.from_angle(n * TURN)
-		var a := near + Vector3(out.x, 0.0, out.y) * (STEP * 2.0 * sqrt(n))
-		if not is_free(a, when):
+## of the places `cands`, the one nearest by the walk (`walk_m(id) -> metres`, the town's own reckoning), passing over
+## any `skip(id)` turns down; the straight line from `from` prunes the walks never shorter than it. `best` and `bd` start
+## the search (a fallback and its walk). Returns [id, metres]
+static func nearest_by_walk(recs_: Dictionary, cands: Array, from: Variant, walk_m: Callable, skip: Callable = Callable(), best: String = "", bd: float = 1e18) -> Array:
+	var f := flat(from)
+	for id: String in cands:
+		if skip.is_valid() and bool(skip.call(id)):
 			continue
-		a.y = floors.room(a.x, a.z, near.y)
-		if is_nan(a.y) or not is_free(a, when):
+		var d: float = flat((recs_[id] as Dictionary)["door"]).distance_to(f)
+		if d >= bd:
 			continue
-		for turn: float in TURNS:
-			var way := _way(a, out.rotated(turn) * PACE, floors, when)
-			if not way.is_empty():
-				for p: Vector3 in way:
-					hold(p, when)
-				_looked[key] = n + 1
-				return [a, way[PARTS]]
-	_looked[key] = LOOKS
-	return [near, near]
+		d = float(walk_m.call(id))
+		if d < bd:
+			bd = d
+			best = id
+	return [best, bd]
 
 
-## the spots of the way from `a` that far; none if he cannot go there
-func _way(a: Vector3, to: Vector2, floors: Object, when: int) -> Array[Vector3]:
-	var b := a + Vector3(to.x, 0.0, to.y)
-	if not is_free(b, when):
-		return []
-	b.y = floors.at(b.x, b.z, a.y)
-	if is_nan(b.y):
-		return []
-	var way: Array[Vector3] = [a]
-	for i: int in range(1, PARTS + 1):
-		var p := a.lerp(b, float(i) / PARTS)
-		if not is_free(p, when) or not absf(floors.at(p.x, p.z, p.y) - p.y) < LEVEL:      # (NAN is not less either)
-			return []
-		way.append(p)
-	if not floors.clear(a, b):
-		return []
-	return way
+# ------------------------------------------------------------------------------------------------- slots and stands
+## the standing place a slot gives at a place: slot i stands at spot i % n, the later rounds in rings round it
+static func slot_pos(spots: Array, si: int) -> Vector2:
+	var ring: int = si / spots.size()
+	var ang: float = float(si) * GOLDEN
+	return flat(spots[si % spots.size()]) + (Vector2(cos(ang), sin(ang)) * SLOT_RING_M * float(ring) if ring > 0 else Vector2.ZERO)
 
 
-func _blocked(p: Vector3, by_a_route := false) -> bool:
-	for b: Dictionary in _blocks.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)), NONE):
-		var q := (Vector2(p.x, p.z) - (b["at"] as Vector2)).rotated(b["yaw"])
-		if absf(q.x) < b["half"].x and absf(q.y) < b["half"].y and p.y < b["top"] and p.y + TALL > b["foot"] and (b["route"] or not by_a_route):
+## the lowest free slot at place `p` for person `cid` whose stand clashes with nobody's (when `check`; past `give_up` the
+## next free is taken as it is), held in its `taken`; of those from `first` on (a host puts the spots of those who work there
+## first, and lets those who come for company in behind them: Erewhon). Returns [slot, where it stands]
+func take_slot(p: Dictionary, cid: String, check: bool = true, give_up: int = 4000, first: int = 0) -> Array:
+	var taken: Dictionary = p["taken"]
+	var sp: Array = p["spots"]
+	var si := first
+	var target := Vector2.ZERO
+	while true:
+		if not taken.has(si):
+			target = slot_pos(sp, si)
+			if not check or not stand_clash(target, cid) or si > give_up:
+				break
+		si += 1
+	taken[si] = cid
+	return [si, target]
+
+
+static func release_slot(p: Dictionary, si: int) -> void:
+	if not p.is_empty():
+		(p["taken"] as Dictionary).erase(si)
+
+
+## whether somebody who comes now finds one of the place's own spots free, from number `first` on (no ring round one)
+static func room(p: Dictionary, first: int = 0) -> bool:
+	for k in range(first, (p["spots"] as Array).size()):
+		if not (p["taken"] as Dictionary).has(k):
 			return true
 	return false
 
 
-func _cell(p: Vector3) -> Vector2i:
-	return Vector2i(floori(p.x / APART), floori(p.z / APART))
+const PACE := 1.15          # metres between two people next to one another in a round
+
+
+## the spots of people who stand in rounds and talk, facing one another: each round [x, z, how many, two at the least], one
+## round after another
+static func rounds(them: Array) -> Array:
+	var out: Array = []
+	for g in them.size():
+		var n: int = them[g][2]
+		for k in n:
+			out.append(Vector2(them[g][0], them[g][1]) + Vector2.from_angle(g * GOLDEN + TAU * k / n) * PACE * 0.5 / sin(PI / n))
+	return out
+
+
+static func stand_key(q: Vector2) -> Vector2i:
+	return Vector2i(int(floor(q.x / STAND_M)), int(floor(q.y / STAND_M)))
+
+
+## someone other than `cid` stands within STAND_M of q
+func stand_clash(q: Vector2, cid: String) -> bool:
+	var key := stand_key(q)
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var cell: Dictionary = _stand.get(key + Vector2i(dx, dz), {})
+			for o: String in cell.keys():
+				if o != cid and (cell[o] as Vector2).distance_to(q) < STAND_M:
+					return true
+	return false
+
+
+## `cid` stands at q; returns the cell it holds (give it back with stand_release)
+func stand_hold(cid: String, q: Vector2) -> Vector2i:
+	var key := stand_key(q)
+	if not _stand.has(key):
+		_stand[key] = {}
+	(_stand[key] as Dictionary)[cid] = q
+	return key
+
+
+func stand_release(cid: String, key: Vector2i) -> void:
+	var cell: Dictionary = _stand.get(key, {})
+	cell.erase(cid)
+
+
+func stand_clear() -> void:
+	_stand.clear()
+
+
+# ------------------------------------------------------------------------------------------------- spot shares (Longsong)
+## a standing spot at place `pid` (its `spots`, each [x, z, y] as Longsong's exporter writes them) for someone at `at`:
+## the nearest of those held least (its own floor first: the climb weighed 3 to 1), and the first free share of it (a
+## share past the first is stepped aside of the spot by its caller). Returns [spot, share, i] (i = spot + share x n). A
+## place with no spots deals ring positions round its centre in turn: [-1, 0, i]
+func spot_claim(pid: String, spots: Array, at: Vector3) -> Array:
+	if spots.is_empty():
+		var i := int(_next.get(pid, 0))
+		_next[pid] = i + 1
+		return [-1, 0, i]
+	if not _held.has(pid):
+		var h := PackedInt32Array()
+		h.resize(spots.size())
+		_held[pid] = h
+	var held: PackedInt32Array = _held[pid]
+	var low := 1 << 30
+	for k in range(held.size()):
+		low = mini(low, held[k])
+	var best := 0
+	var bd := INF
+	for k in range(spots.size()):
+		if held[k] != low:
+			continue
+		var s_a: Array = spots[k]
+		var dy := float(s_a[2]) - at.y
+		var d := Vector2(float(s_a[0]) - at.x, float(s_a[1]) - at.z).length_squared() + dy * dy * 9.0
+		if d < bd:
+			bd = d
+			best = k
+	held[best] += 1
+	_held[pid] = held
+	var taken: Dictionary = _share.get(pid, {})
+	var sh := 0
+	while taken.has(best * 64 + sh):
+		sh += 1
+	taken[best * 64 + sh] = true
+	_share[pid] = taken
+	return [best, sh, best + sh * spots.size()]
+
+
+## every spot share given back (the town snapped to a new hour: everyone is dealt again)
+func spots_clear() -> void:
+	_held.clear()
+	_share.clear()
+
+
+func spot_leave(pid: String, k: int, sh: int) -> void:
+	if pid == "" or k < 0 or not _held.has(pid):
+		return
+	var held: PackedInt32Array = _held[pid]
+	if k < held.size() and held[k] > 0:
+		held[k] -= 1
+		_held[pid] = held
+	if _share.has(pid):
+		(_share[pid] as Dictionary).erase(k * 64 + sh)
+
+
+## of the places `cands` (records with x, y, z and a cap), the nearest to `at` with room under its cap by `load`, else the
+## least full ("" for none). Longsong: a hall across the house is an hour's walk, so the nearest with room, not the next
+## in turn
+func nearest_with_room(cands: Array, at: Vector3) -> String:
+	var best := ""
+	var best_d := INF
+	var full := ""
+	var full_r := INF
+	for c_v: Variant in cands:
+		var pl: Dictionary = c_v
+		var id := str(pl["id"])
+		var cap := maxf(1.0, float(pl.get("cap", 1)))
+		var r := float(place_load.get(id, 0)) / cap
+		if r < 1.0:
+			var d: float = Vector3(float(pl.get("x", 0.0)), float(pl.get("y", 0.0)), float(pl.get("z", 0.0))).distance_to(at)
+			if d < best_d:
+				best_d = d
+				best = id
+		elif r < full_r:
+			full_r = r
+			full = id
+	return best if best != "" else full
+
+
+# ------------------------------------------------------------------------------------------------- beds
+## the beds by home: `homes[i]` is bed i's home. A home's sleepers are dealt its beds in order; one dealt none lives away
+func beds_open(homes: Array) -> void:
+	_beds_free.clear()
+	for i in range(homes.size()):
+		var hm := str(homes[i])
+		if not _beds_free.has(hm):
+			_beds_free[hm] = []
+		(_beds_free[hm] as Array).append(i)
+
+
+## the next free bed of a home, -1 when it has none left (the sleeper lives away)
+func bed_take(home: String) -> int:
+	var fb: Array = _beds_free.get(home, [])
+	return -1 if fb.is_empty() else int(fb.pop_front())
+
+
+## the free bed of a home nearest pos (bed_pos[i] is bed i's position), -1 when it has none left: a household dealt beds
+## near its work rather than in list order (Girder's people lived 0.5-1 km from their works)
+func bed_take_near(home: String, pos: Vector3, bed_pos: Array) -> int:
+	var fb: Array = _beds_free.get(home, [])
+	if fb.is_empty():
+		return -1
+	var best_j := 0
+	var best_d := INF
+	for j in range(fb.size()):
+		var d: float = (bed_pos[int(fb[j])] as Vector3).distance_squared_to(pos)
+		if d < best_d:
+			best_d = d
+			best_j = j
+	var bi := int(fb[best_j])
+	fb.remove_at(best_j)
+	return bi
+
+
+## the beds by home in shifts (hot-bunking, Loj Twenny: a berth sleeps three in turn): each bed is free once a shift,
+## bed i's home `homes[i]`; `bed_take_shift(home, shift)` deals the next bed free in that shift. Kept apart from
+## `beds_open`, which deals one bed a sleeper
+func beds_open_shifts(homes: Array, shifts: Array) -> void:
+	_beds_free.clear()
+	for sh: Variant in shifts:
+		for i in range(homes.size()):
+			var key := "%s|%s" % [str(homes[i]), str(sh)]
+			if not _beds_free.has(key):
+				_beds_free[key] = []
+			(_beds_free[key] as Array).append(i)
+
+
+## the next bed of a home free in a shift, -1 when none is left in it
+func bed_take_shift(home: String, shift: String) -> int:
+	return bed_take("%s|%s" % [home, shift])
+
+
+func beds_left(home: String) -> int:
+	return (_beds_free.get(home, []) as Array).size()

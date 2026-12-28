@@ -77,8 +77,8 @@ func _doors(who: Array) -> void:
 			var long := from.distance_to(to)
 			var skip: float = maxf(0.0, there - 4.0) / long
 			var now := _now()
-			w["c"]["travel_start_min"] = now - takes / 60.0 * skip
-			w["c"]["travel_end_min"] = now + takes / 60.0 * (1.0 - skip)
+			w["c"]["travel_start_min"] = now - takes * SEC * skip
+			w["c"]["travel_end_min"] = now + takes * SEC * (1.0 - skip)
 			var least := 1.0
 			var near := INF
 			for f0 in roundi(minf(takes * (1.0 - skip), 8.0) / FRAME):
@@ -219,6 +219,6 @@ func _ladder(who: Array) -> void:
 
 ## on to the last so many seconds of its walk
 func _put_at_end(c: Dictionary, left: float) -> void:
-	var by := float(c["travel_end_min"]) - _now() - left / 60.0
+	var by := float(c["travel_end_min"]) - _now() - left * SEC
 	for key: String in ["travel_start_min", "travel_end_min", "task_end_min"]:
 		c[key] = float(c[key]) - by

@@ -2173,7 +2173,7 @@ func _build_ground_precincts_and_camps() -> void:
 		var pz_nc: float = nc_center.z + sin(pa_nc) * 28.0
 		var py_nc: float = terrain_h(px_nc, pz_nc)
 		var pyaw_nc: float = atan2(nc_center.x - px_nc, nc_center.z - pz_nc)
-		# The tether: beside the camp. Whichever band comes, its beast has all its room there (KTownPlaces.MOUNT): no tent, fire or cargo, no other
+		# The tether: beside the camp. Whichever band comes, its beast has all its room there (KTownStanding.MOUNT): no tent, fire or cargo, no other
 		# camp, no road and no way in reaches into it (tests/tied_beasts_test.gd)
 		var tie_nc: Vector3 = Vector3(px_nc, py_nc, pz_nc) + Vector3(12.0, 0.0, -4.5).rotated(Vector3.UP, pyaw_nc)
 		tie_nc.y = terrain_h(tie_nc.x, tie_nc.z)

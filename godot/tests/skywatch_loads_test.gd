@@ -11,6 +11,7 @@ const KCharPack := preload("res://krator/character/kchar_pack.gd")
 const DAY := 44.0
 const FROM := 7.6                # o'clock
 const DT := 1.0 / 30.0           # seconds a frame
+static var SEC := KGamePace.game_min(1.0)      # the game's minutes in a second of the world, as the town runs them
 const HAULS := 9
 const LATE := 2                  # frames that a figure may be behind the sim
 const TAKES := 1.5               # seconds after which he has taken a load up,
@@ -114,12 +115,12 @@ func _run() -> void:
 			break
 		followed["%d %.2f" % [who["idx"], who["travel_start_min"]]] = true
 		_with(who, 2.0)
-		_skip(float(who["travel_end_min"]) - 0.05)
+		_skip(float(who["travel_end_min"]) - 3.0 * SEC)
 		_with(who, 8.0)
 		var good: String = has(who)[0]
 		if good == "":
 			continue
-		_skip(float(who["task_end_min"]) - 0.04)
+		_skip(float(who["task_end_min"]) - 2.4 * SEC)
 		_with(who, 4.0)
 		delivered += int(has(who)[0] != good or bool(who["moving"]))
 	var told: Array[String] = []
@@ -167,7 +168,7 @@ func _next(followed: Dictionary) -> Dictionary:
 		for c: Dictionary in cits:
 			if str(c["role"]) != PORTER or not bool(c["moving"]) or has(c)[0] == "" or followed.has("%d %.2f" % [c["idx"], c["travel_start_min"]]):
 				continue
-			if float(c["travel_end_min"]) - float(sim.get("sim_minute")) < 0.2:
+			if float(c["travel_end_min"]) - float(sim.get("sim_minute")) < 12.0 * SEC:
 				continue
 			if best.is_empty() or not goods.has(has(c)[0]) and goods.has(has(best)[0]):
 				best = c
@@ -192,7 +193,7 @@ func _with(who: Dictionary, seconds: float) -> void:
 		viewer = (who["pos"] as Vector3) + Vector3(4.0, 1.6, 4.0)
 		var now := float(sim.get("sim_minute")) + float(sim.get("_accum_min"))
 		sim.set("_last_sky_abs_min", now)
-		sim.call("tick_frame", DT, floorf(now / 1440.0), fposmod(now / 60.0, 24.0), 1.0, viewer, {})
+		sim.call("tick_frame", DT, floorf(now / 1440.0), fposmod(now / 60.0, 24.0), KGamePace.one_x(), viewer, {})
 		for e: Dictionary in crowd.npcs:         # (as the tree does at the end of a frame)
 			(e["actor"].get_node("TalkHitbox") as Node3D).force_update_transform()
 		_look()

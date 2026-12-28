@@ -4,7 +4,7 @@ extends SceneTree
 ## The streets, lanes, stairs and quays between the nodes of the sim's ways, and the ways looked up between those and the doors and
 ## standing places (battered_port/bp_legs.gd): along each there is a dry floor, no step higher than KTownFooting.STEP and nothing
 ## solid across it, by the town as it is built; and so along the rides on the hoists, from their platforms up their beds, and before
-## the hand carts, from the hoists' heads to every store. The cart itself is its model, whole, and cuts into nothing where it is led and
+## the hand carts, from the hoists' heads to every store, works and shop. The cart itself is its model, whole, and cuts into nothing where it is led and
 ## turned, nor rolls through a basin. No tree stands on a way. The ways looked up belong to the town that is laid now, and every place somebody
 ## goes to has one. Where the check must fail (the line that ran over the sea, a kiln, a wall, a cart led too far or in a basin) it is shown to.
 const Legs := preload("res://battered_port/bp_legs.gd")
@@ -52,21 +52,24 @@ func _initialize() -> void:
 
 
 func _streets(sim: Node3D) -> void:
-	var pts: PackedVector2Array = sim.get("nav_pts")
+	var walk: RefCounted = sim.get("walk")
 	var ys: PackedFloat32Array = sim.get("nav_y")
 	var laid: Array = sim.get("laid")["ways"]
 	var way: PackedInt32Array = sim.get("nav_way")
 	var bad: Array = []
 	var n := 0
-	for i in pts.size():
-		for e: Array in sim.get("nav_adj")[i]:
+	for i in int(walk.call("size")):
+		var a: Vector2 = sim.call("nav_pt", i)
+		for e: Array in walk.get("adj")[i]:
 			var j: int = e[0]
 			if j < i or str(e[2]).begins_with("hoist"):
 				continue                    # (_rides)
 			n += 1
-			if not _clear(pts[i], pts[j], ys[i], ys[j]):
-				bad.append("%s %s to %s" % [laid[way[i]]["id"] if way[i] >= 0 else str(e[2]), pts[i], pts[j]])
+			var b: Vector2 = sim.call("nav_pt", j)
+			if not _clear(a, b, ys[i], ys[j]):
+				bad.append("%s %s to %s" % [laid[way[i]]["id"] if way[i] >= 0 else str(e[2]), a, b])
 	ok("every stretch of the streets can be walked", bad.is_empty() and n > 900, "%d of %d not%s" % [bad.size(), n, "".join(bad.slice(0, 12).map(func(s: String) -> String: return "; " + s))])
+	ok("the ways of the cove hang together on foot", str(sim.get("metrics")["cove_gaps"]) == " none", str(sim.get("metrics")["cove_gaps"]))
 
 
 ## the first and the last of each of a hoist's files, going up and going down: from its platform's node to their place on it, along the
@@ -99,7 +102,6 @@ func _ways(sim: Node3D) -> void:
 	var legs: RefCounted = sim.get("legs")
 	ok("the ways to the doors and standing places were looked up in the town as it is laid", not legs.get("stale"), "else run tools/bake_battered_port_legs.gd")
 	var P: Dictionary = sim.get("places")
-	var pts: PackedVector2Array = sim.get("nav_pts")
 	var bad: Array = []
 	var off: Array = []                 # those that end at no node
 	var none: Array = []                # places without: a way from the door for all, from their standing places for those out of doors
@@ -114,7 +116,7 @@ func _ways(sim: Node3D) -> void:
 		for k in lines.size():
 			var line: PackedVector2Array = lines[k]
 			n += 1
-			if pts[to[k]].distance_to(line[-1]) > 0.01:
+			if (sim.call("nav_pt", to[k]) as Vector2).distance_to(line[-1]) > 0.01:
 				off.append(id)
 			for i in line.size() - 1:
 				if not _clear(line[i], line[i + 1], y, y):
@@ -154,8 +156,8 @@ func _cart_model() -> void:
 		"%d triangles of %d, %d not where they were, %d on a wheel and not of it" % [parts.size(), whole.size(), lost.size(), off])
 
 
-## the carters' ways: from every store of the rim to every hoist's head and every cart's bay and back, as their carts are led there, laid
-## down, turned about and led on
+## the carters' ways: from every store, works and shop of the rim to every hoist's head and every cart's bay and back, as their carts are led
+## there, laid down, turned about and led on
 func _carts(sim: Node3D) -> void:
 	var P: Dictionary = sim.get("places")
 	var bay: Vector2 = sim.get("carts")[0]["bay"]
@@ -169,7 +171,7 @@ func _carts(sim: Node3D) -> void:
 	var cuts := {}
 	var looks := [0]
 	for id: String in P:
-		if str(P[id]["tier"]) != "rim" or not bool(P[id]["store"]):
+		if not sim.call("_cart_door", P[id]):
 			continue
 		var door: Vector2 = P[id]["door"]
 		var stop: Vector2 = sim.call("_cart_leg", bay, door, 0.0).get("end", door)
@@ -268,7 +270,7 @@ func _faults(sim: Node3D) -> void:
 		var leg: Dictionary = sim.call("_cart_leg", sim.get("carts")[0]["bay"], door, 0.0)
 		sim.get("_cart_ends")[door] = end
 		var hit := [0]
-		Ships.walk_cart(sim, [leg], float(leg["t1"]) - 0.7, leg["t1"], 0.25, func(at: Transform3D, _cp: Dictionary) -> bool:
+		Ships.walk_cart(sim, [leg], float(leg["t1"]) - 38.0 / float(sim.CART_M_MIN), leg["t1"], 0.25, func(at: Transform3D, _cp: Dictionary) -> bool:
 			hit[0] = int(Ships.cart_cuts(at, F))
 			return hit[0] == 1)
 		into += hit[0]

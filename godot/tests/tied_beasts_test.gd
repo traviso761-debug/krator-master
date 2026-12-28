@@ -5,19 +5,19 @@ extends SceneTree
 ## stood in houses, and one had its head in a tent.
 ## Here what is drawn of each beast is held against the tents, the houses and the camps of the others, as the towns start and with every band
 ## at home; and then every band of the roster camps on every pad. On the two campgrounds the whole room of a beast is looked at
-## (KTownPlaces.MOUNT), the ways there too. The towns run in their own scenes; two at a time in lanes:
+## (KTownStanding.MOUNT), the ways there too. The towns run in their own scenes; two at a time in lanes:
 ##   godot --headless --path godot --script res://tests/tied_beasts_test.gd [-- --town=girder]
 ## They need the kit packs of their houses and tents (tools/kit_pack.py --export-glb <kit> --out godot/data/kits): beast-riders, dalab, girder,
 ## iziz-vernacular, locus, mavs-refuge and tents. Pinnacle Rock has some of its houses in other variants than the first: beast-riders and girder
 ## with --variants 12, or those are drawn, and looked at here, in their first one, which may be smaller
 
-const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownStanding := preload("res://krator/sim/town/ktown_standing.gd")
 const TOWNS := {"girder": "res://girder.tscn", "mavs_refuge": "res://mavs_refuge.tscn", "pinnacle_rock": "res://pinnacle_rock.tscn"}
 const CAMPGROUNDS := ["girder", "mavs_refuge"]      # pads in a ring, and one way in for all of them
 const TIED := ["claiming_setup", "pitched", "striking_boarding"]
 const PEG := 0.6              # a tent's peg or rope lower than this a beast steps over
 const LEVEL := 4.0            # what is farther up or down than this is on another deck
-const HALF := KTownPlaces.BEAST.x / 2.0       # so far to each side of its line a beast on the road reaches
+const HALF := KTownStanding.BEAST.x / 2.0       # so far to each side of its line a beast on the road reaches
 const BESIDE := 4.0           # the handler works no farther from the beast's room than this
 
 var fails := 0
@@ -296,7 +296,7 @@ func _tether(s: Dictionary) -> Transform3D:
 
 
 func _room() -> AABB:
-	return AABB(Vector3(-0.5, 0, -0.5) * KTownPlaces.MOUNT, KTownPlaces.MOUNT)
+	return AABB(Vector3(-0.5, 0, -0.5) * KTownStanding.MOUNT, KTownStanding.MOUNT)
 
 
 func _flat(p: Vector3) -> Vector2:

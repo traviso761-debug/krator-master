@@ -16,6 +16,12 @@ const PR_POP_CLEARINGS: int = 916 # Exact `4 × 229` from `openworld/pinnacle/pl
 const PR_POP_TOTAL: int = PR_POP_TOWN + PR_POP_CLEARINGS # 3,916 permanent citizens
 
 
+## Pinnacle keeps Girder's straight walks until its own graph (pr_layout.gd's nav) is checked for routes (RECONCILE.md
+## step 5)
+func _uses_routes() -> bool:
+	return false
+
+
 func _populate_named_citizens_and_households() -> void:
 	named_npcs.clear()
 	citizens.clear()
@@ -195,14 +201,14 @@ func _populate_named_citizens_and_households() -> void:
 			"outdoor": true,
 		})
 	metrics["named_npcs"] = named_npcs.size()
-	var places: KTownPlaces = interiors.get("places")
-	places.block_routes(convoys, town_porters, road_h)
-	_seat_claims = places.hold_posts(named_npcs, seats_reg)
-	places.block_beasts(fauna_stations.get("ground_beasts"))
-	places.block_lifts(layout.get("lifts"))
-	places.block(Vector3(7.0, 250.0, -223.0), 0.0, Vector3(22.0, 3.0, 7.0))          # (the player's party and its mounts start here: pr_party_mode.gd)
+	var standing: KTownStanding = interiors.get("places")
+	standing.block_routes(convoys, town_porters, road_h)
+	_posts = standing.hold_posts(named_npcs, seats_reg)
+	standing.block_beasts(fauna_stations.get("ground_beasts"))
+	standing.block_lifts(layout.get("lifts"))
+	standing.block(Vector3(7.0, 250.0, -223.0), 0.0, Vector3(22.0, 3.0, 7.0))          # (the player's party and its mounts start here: pr_party_mode.gd)
 	for pad: Dictionary in layout.get("nomad_berths"):
-		places.block_camp(pad["pos"], atan2(-pad["pos"].x, -pad["pos"].z), pad["hangar_pos"])
+		standing.block_camp(pad["pos"], atan2(-pad["pos"].x, -pad["pos"].z), pad["hangar_pos"])
 
 	# Build Exact `979` 4-Kin Households (`750` Town = `3,000` pop + `229` Clearings = `916` pop -> `3,916` Total!)
 	var ws_all: Array = interiors.get("workstation_slots")
@@ -270,7 +276,7 @@ func _populate_named_citizens_and_households() -> void:
 		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
 		var refuge_pos := Vector3(cos(float(ci) * 0.41), 0.0, sin(float(ci) * 0.41) * 0.35) * (45.0 + float(ci % 85)) + Vector3(0.0, 250.0, -240.0)
-		refuge_pos = places.stand(refuge_pos, floors.room.bind(250.0), KTownPlaces.BELL)
+		refuge_pos = standing.stand(refuge_pos, floors.room.bind(250.0), KTownStanding.BELL)
 		var role_s: String = "Mesa Artisan"
 		var trade_key: String = "craft"
 		var site_label: String = "Tsé-Íí'áh Mesa Town"
@@ -305,7 +311,7 @@ func _populate_named_citizens_and_households() -> void:
 				social_pos = (c_seats[ci % c_seats.size()] as Dictionary)["pos"]
 			else:
 				social_pos = hall_p + Vector3(cos(float(ci) * 0.63), 0.0, sin(float(ci) * 0.63)) * (24.0 + float(ci % 30))
-			social_pos = places.stand(social_pos, _square_floor)
+			social_pos = standing.stand(social_pos, _square_floor)
 		else:
 			rural_cnt += 1
 			while site_idx < hamlets_arr.size() - 1 and site_used >= int((hamlets_arr[site_idx] as Dictionary)["pop"]):
@@ -344,7 +350,7 @@ func _populate_named_citizens_and_households() -> void:
 			bed_d = rural_beds[(ci - PR_POP_TOWN) % rural_beds.size()]
 			work_pos.y = float(layout.call("terrain_h", work_pos.x, work_pos.z))
 			social_pos = sp_base + Vector3(lerpf(-9.0, 9.0, MRLayout.hash2_i(ci, 47)), 0.0, lerpf(-8.0, 8.0, MRLayout.hash2_i(ci, 59)))
-			social_pos = places.stand(social_pos, ground_at)
+			social_pos = standing.stand(social_pos, ground_at)
 
 		var crowd_people: String = "izani" if ethnic_key == "izani" else "beast_riders"
 		var cid_str: String = "pr_cit_%04d" % ci
@@ -400,7 +406,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 84.0,
 		})
-	places.give_work(citizens, floors)
+	standing.give_work(citizens, floors)
 
 	metrics["population"] = citizens.size()
 	metrics["town_pop"] = town_cnt

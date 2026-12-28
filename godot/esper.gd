@@ -792,6 +792,19 @@ func _place_walker(x: float, z: float) -> void:
 	_vel_y = 0.0
 
 
+## a site that opens with no hour given and no town clock running (no sim) opens once the sun is out: the Giant hides it for up
+## to two hours of every mid-morning on this side of the world (krator/sky_model.gd eclipse), about 9:30, the hour above
+func _open_past_eclipse() -> void:
+	if _cli_hour >= 0.0:
+		return
+	if _cli_day >= 0.0:
+		sky.day = _cli_day
+	sky._update()
+	while float((sky.state as Dictionary).get("eclipse", 0.0)) > 0.0 and sky.hour < 14.0:
+		sky.hour += 0.25
+		sky._update()
+
+
 func _apply_initial_view() -> void:
 	if _cli_hour >= 0.0:
 		sky.hour = _cli_hour

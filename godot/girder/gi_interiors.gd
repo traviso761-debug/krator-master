@@ -7,7 +7,7 @@ extends RefCounted
 const CATALOG_GLB := "res://data/vehicles/catalog-props.glb"
 const CATALOG_JSON := "res://data/vehicles/catalog-props.glb.json"
 const KSeatsScript := preload("res://krator/kseats.gd")
-const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownStanding := preload("res://krator/sim/town/ktown_standing.gd")
 
 const WANTED_PROTOS: Array[String] = [
 	"br_common_bed#0",
@@ -44,7 +44,7 @@ var _placements_indoor: Dictionary = {}
 var _placements_outdoor: Dictionary = {}
 
 var seats_reg: RefCounted = null
-var places: KTownPlaces = null             # where somebody can stand: clear of every piece placed here
+var places: KTownStanding = null             # where somebody can stand: clear of every piece placed here
 var bed_slots: Array[Dictionary] = []
 var workstation_slots: Array[Dictionary] = []
 var hold_anchors: Array[Dictionary] = []
@@ -69,7 +69,7 @@ func load_catalog(repo_root: String = "") -> void:
 	market_stalls.clear()
 	council_seats.clear()
 	seats_reg = KSeatsScript.new()
-	places = KTownPlaces.new()
+	places = KTownStanding.new()
 
 	if not FileAccess.file_exists(CATALOG_JSON) or not FileAccess.file_exists(CATALOG_GLB):
 		return

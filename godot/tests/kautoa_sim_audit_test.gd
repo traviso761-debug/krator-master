@@ -200,10 +200,12 @@ func _run() -> void:
 					far_since[i] = int(t)
 				elif int(t) - int(far_since[i]) == 150:
 					long_walks[i] = true
-				if int(far_since[i]) >= 0 and int(t) - int(far_since[i]) > STUCK_MIN and not stuck_rec.has(i):
+				# (the bound is a walk's time: a laden carrier at the porter's pace, town.porter_ms, has the same route's longer)
+				var stuck_c: float = float(STUCK_MIN) * float(sim.get("WALK_M_MIN")) / float(c.get("speed", sim.get("WALK_M_MIN")))
+				if int(far_since[i]) >= 0 and float(int(t) - int(far_since[i])) > stuck_c and not stuck_rec.has(i):
 					var pth: Array = c["path"]
 					stuck_rec[i] = "%s (%s) on its way to %s (%s) for %d min, %s: route %.0f m, %.0f m straight, %d legs, from t0 %.0f to t1 %.0f" % [c["id"], c["role"], c["place"], c["act"],
-						STUCK_MIN, stamp, float(c.get("path_len", 0.0)), (pth[0] as Vector2).distance_to(pth[pth.size() - 1]) if pth.size() > 0 else 0.0, pth.size(), float(c["t0"]), float(c["t1"])]
+						int(stuck_c), stamp, float(c.get("path_len", 0.0)), (pth[0] as Vector2).distance_to(pth[pth.size() - 1]) if pth.size() > 0 else 0.0, pth.size(), float(c["t0"]), float(c["t1"])]
 			else:
 				far_since[i] = -1
 			# C9: a meal or a drink is the need met (eat and drink set back to full)

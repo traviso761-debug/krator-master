@@ -41,6 +41,82 @@ func _in_room(m: RefCounted, rid: String, p: Vector3) -> bool:
 	return false
 
 
+## the halls' serving stands (ov_monastery_econ.gd SERVING): every vat and ark the halls' stores count is drawn, on its
+## floor, clear of every wall, desk and post round it, and a store's vats hold its tea and its arks its tsampa
+func _serving(m: RefCounted) -> void:
+	var Econ := load("res://oidong/ov_monastery_econ.gd") as GDScript
+	var Sim := load("res://oidong/ov_monastery_sim.gd") as GDScript
+	var KP := load("res://oidong/ov_kit_piece.gd") as GDScript
+	var c := Econ.get_script_constant_map()
+	var node: Node3D = m.get("node")
+	var space := node.get_world_3d().direct_space_state
+	var drawn := {}
+	var bad: Array = []
+	for r_v: Variant in (KP.get("placed") as Array):
+		var r: Dictionary = r_v
+		var n := r["node"] as Node3D
+		if n == null or not n.has_meta("serving"):
+			continue
+		var id := str(n.get_meta("serving"))
+		var key := str(n.get_meta("kit_root"))
+		var D: Dictionary = drawn.get(id, {})
+		D[key] = int(D.get(key, 0)) + 1
+		drawn[id] = D
+		var moved := float(r.get("moved", NAN))
+		if is_nan(moved) or absf(moved) > 0.6:
+			bad.append("%s %s off its floor (%s)" % [id, key, moved])
+		for sb: Node in n.find_children("*", "StaticBody3D", true, false):
+			var cs := sb.get_child(0) as CollisionShape3D
+			var bx := (cs.shape as BoxShape3D).duplicate() as BoxShape3D
+			bx.size.y -= 0.2
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = bx
+			q.transform = cs.global_transform
+			q.exclude = [(sb as StaticBody3D).get_rid()]
+			for h: Dictionary in space.intersect_shape(q, 4):
+				bad.append("%s %s stands in %s" % [id, key, (h["collider"] as Node).name])
+	var want := 0
+	for id2: String in (c["SERVING"] as Dictionary):
+		var cap := {"butter_tea": 0.0, "tsampa": 0.0}
+		for s: Array in (c["STORES"] as Dictionary)[id2]:
+			var vat: bool = str(s[0]) == "tea vat"
+			if not vat and str(s[0]) != "meal ark":
+				continue
+			want += int(s[1])
+			var got := int((drawn.get(id2, {}) as Dictionary).get(c["TEA_VAT"] if vat else c["MEAL_ARK"], 0))
+			if got != int(s[1]):
+				bad.append("%s counts %d of its %s, %d drawn" % [id2, int(s[1]), s[0], got])
+			var g := "butter_tea" if vat else "tsampa"
+			cap[g] += float(s[1]) * float(s[3]) * float((c["KG_M3"] as Dictionary)[g])
+		for hl: Array in (Sim.get_script_constant_map()["HAULS"] as Array):
+			for g2: String in (hl[2] as Dictionary):
+				if str(hl[1]) == id2 and cap.has(g2) and float(hl[2][g2]) > float(cap[g2]):
+					bad.append("%s keeps %.0f kg of %s, its pieces hold %.0f" % [id2, float(hl[2][g2]), g2, float(cap[g2])])
+	ok("M4: the halls' %d tea vats and meal arks drawn as their stores count them, on the floor, clear, holding their levels" % want, want == 21 and bad.is_empty(), str(bad.slice(0, 8)))
+
+
+## the rooms' light (krator/kinteriors_light.gd): their day is the sky's day, by the scene's own sun at noon and at
+## midnight, and no indoor surface takes it as IRRADIANCE, which SDFGI writes over (the library black at noon)
+func _rooms_light(m: RefCounted) -> void:
+	var KIL: GDScript = load("res://krator/kinteriors_light.gd")
+	var sky: Object = scene.get("sky")
+	var h0 := float(sky.get("hour"))
+	var up := []
+	for h in [12.0, 0.0]:
+		sky.set("hour", h)
+		sky.call("_update")
+		up.append(float(KIL.call("sun_up", sky.get("sun"))))
+	sky.set("hour", h0)
+	sky.call("_update")
+	var mats: Array = ((m.get("node") as Node3D).get_meta("stage7_interiors") as Dictionary)["materials"]
+	var lost := 0
+	for mt: ShaderMaterial in mats:
+		if mt.shader.code.contains("#define K_ROOM_AMBIENT"):
+			lost += 1
+	ok("M1: the rooms' day is the sky's (noon %.2f, midnight %.2f), and SDFGI cannot write over it (%d of %d surfaces' light exposed)" % [up[0], up[1], lost, mats.size()],
+		up[0] > 0.9 and up[1] < 0.1 and lost == 0 and not mats.is_empty())
+
+
 func _initialize() -> void:
 	print("=== oidong_monastery_full_test ===")
 	scene = (load("res://oidong.tscn") as PackedScene).instantiate()
@@ -209,12 +285,21 @@ func _physics_process(_dt: float) -> bool:
 			econ.call("advance_hours", 24.0)
 		var em: Dictionary = econ.get("metrics")
 		var rep: Dictionary = econ.call("get_ledger_report")
+		# (the registry rates, 2026-12-24: a chronicle is 80 scribe-hours a kilo, clockwork 50 hours, a mini-procrastinator 200)
 		ok("Econ: 24h production & meals (sutras=%.1f, chronicles=%.1f, meals=%.0f, crates=%d)" % [
 			float(em.get("sutras_printed", 0.0)), float(em.get("chronicles_printed", 0.0)), float(em.get("meals_served", 0.0)), int(em.get("chapterhouse_crates_sent", 0))],
-			float(em.get("sutras_printed", 0.0)) > 10.0 and float(em.get("chronicles_printed", 0.0)) > 2.0 and float(em.get("meals_served", 0.0)) > 100.0)
+			float(em.get("sutras_printed", 0.0)) > 10.0 and float(em.get("chronicles_printed", 0.0)) > 1.0 and float(em.get("meals_served", 0.0)) > 100.0)
+		# (each craft worked, and its output what its hand-hours make at the registry's time, whatever the governor's pace, 0.3 to
+		# 1.5: a kilo of clockwork is 50 hours, of gear 10, a mini-procrastinator 200)
+		var crafts_ok := true
+		for cr: Array in [["clockwork_crafted", "instruments", 50.0], ["order_gear_crafted", "order_gear", 10.0], ["mini_procrastinators_crafted", "mini_procrastinator", 200.0]]:
+			var hrs: float = float(((em.get("line_diag", {}) as Dictionary).get(cr[1], [0.0]) as Array)[0])
+			var worked: float = float(em.get(cr[0], 0.0)) * float(cr[2])
+			print("    %s: %.2f made, %.0f hand-hours, %.0f hours' worth" % [cr[1], float(em.get(cr[0], 0.0)), hrs, worked])
+			crafts_ok = crafts_ok and hrs > 0.0 and worked >= hrs * 0.25 and worked <= hrs * 1.55
 		ok("Econ: skilled artisanal crafting (clockwork=%.1f, order_gear=%.1f, mini_procrastinators=%.2f)" % [
 			float(em.get("clockwork_crafted", 0.0)), float(em.get("order_gear_crafted", 0.0)), float(em.get("mini_procrastinators_crafted", 0.0))],
-			float(em.get("clockwork_crafted", 0.0)) > 5.0 and float(em.get("order_gear_crafted", 0.0)) > 5.0 and float(em.get("mini_procrastinators_crafted", 0.0)) > 0.5)
+			crafts_ok)
 		ok("Econ: Gifts of Fealty & Esteem + Qiblai 8-Orders revenue (fealty=%d, esteem=%d, qiblai_shares=%d)" % [
 			int(em.get("gifts_of_fealty_received", 0)), int(em.get("gifts_of_esteem_received", 0)), int(em.get("qiblai_revenue_shares", 0))],
 			int(em.get("gifts_of_fealty_received", 0)) >= 1 and int(em.get("gifts_of_esteem_received", 0)) >= 1 and int(em.get("qiblai_revenue_shares", 0)) >= 2)
@@ -315,6 +400,11 @@ func _physics_process(_dt: float) -> bool:
 			int(ast.get("bell_cues", 0)), int(ast.get("chime_cues", 0)), int(ast.get("cham_drum_cues", 0)), str(ast.get("vault_hum_active", false))],
 			int(ast.get("bell_cues", 0)) >= 1 and int(ast.get("chime_cues", 0)) >= 1 and int(ast.get("cham_drum_cues", 0)) >= 1 and bool(ast.get("vault_hum_active", false)))
 
+	if not (m.get("stats") as Dictionary).has("kit_snap"):   # (a short headless run may end before the scene has seated its pieces)
+		(m.get("stats") as Dictionary)["kit_snap"] = (load("res://oidong/ov_kit_piece.gd") as GDScript).call("snap_all", (m.get("node") as Node3D).get_world_3d().direct_space_state)
+		m.set("_snap_frames", -1)
+	_serving(m)
+	_rooms_light(m)
 	print("=== oidong_monastery_full_test: %d pass, %d fail ===" % [passes, fails])
 	quit(0 if fails == 0 else 1)
 	return true

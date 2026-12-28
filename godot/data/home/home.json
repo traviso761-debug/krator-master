@@ -154,10 +154,12 @@
               ]
             },
             {
-              "id": "bookmark:catch-bowl:sa5o6dvjdv",
+              "id": "native:jabal",
               "near": [
                 "native:solta",
-                "bookmark:catch-bowl:sz85a8i5js"
+                "bookmark:catch-bowl:sz85a8i5js",
+                "native:upsprings",
+                "native:wadi-winda"
               ]
             },
             {
@@ -178,7 +180,7 @@
               ]
             },
             {
-              "id": "bookmark:catch-bowl:skz25tuq0w"
+              "id": "native:eidolon"
             },
             {
               "id": "native:skywatch"

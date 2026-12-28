@@ -8,6 +8,7 @@ extends SceneTree
 ## and carried out by the ships, unrest reported, the law (a seen theft costs standing, the ledger still closes).
 
 const BpSim := preload("res://battered_port/bp_sim_layer.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 
 var fails := 0
 
@@ -173,6 +174,67 @@ func _initialize() -> void:
 		sim.call("step_minutes", 30.0)
 		var L2: Dictionary = sim.call("get_ledger_report")
 		ok(bool(L2["ok"]), "ledger closes after the theft: goods %.5f, money %.5f" % [float(L2["max_abs_residual"]), float(L2["money_residual"])])
+	# every way a cart could be sent, not the day's alone: from its bay to each of the rim's stores, works and shops, on to
+	# the strongroom and back to the bay, clear of the lots, and its stop there (battered-port-legs.json) not far from the door
+	var cut := {}
+	var off := []                       # those a cart comes to no nearer than the street
+	var legs_n := 0
+	var far := 0.0
+	var bay: Vector2 = (sim.get("carts") as Array)[0]["bay"]
+	var home: Vector2 = places[str(sim.get("_rimwh_id"))]["door"]
+	for pid: String in places:
+		var p3: Dictionary = places[pid]
+		if not bool(sim.call("_cart_door", p3)):
+			continue
+		if not bool(sim.call("_cart_end", p3["door"])[2]):
+			off.append(pid)
+		var from := bay
+		for to: Vector2 in [p3["door"], home, bay]:
+			var leg: Dictionary = sim.call("_cart_leg", from, to, 0.0)
+			legs_n += 1
+			if leg.is_empty():
+				cut[pid] = "no way"
+				break
+			from = leg["end"]
+			if to == p3["door"]:
+				far = maxf(far, from.distance_to(to))
+			for i in range((leg["pts"] as Array).size() - 1):
+				if bool(sim.call("_line_clips", leg["pts"][i], leg["pts"][i + 1])):
+					cut[pid] = leg["pts"][i]
+	ok(legs_n > 400 and cut.is_empty(), "every cart way clear of the lots (%d ways, %d places cut off%s)" % [legs_n, cut.size(), (": " + str(cut)) if cut.size() else ""])
+	ok(far <= 20.0, "the carts stand at the doors they serve (the furthest %.1f m off; at %d doors on the street: %s)" % [far, off.size(), ", ".join(off)])
+	ok(int(m.get("legs_off", 0)) == 0, "every way laid up ends at a node of the streets (%d do not)" % int(m.get("legs_off", 0)))
+	# scraps are no meal: a larder (and a hand's pail) whose foods only add up to a meal. The house goes to buy, and eats
+	# (it was sent home to eat nothing, over and over). Last, after the ledger's checks: the larder is emptied by hand
+	var foods: Array = sim.get("food")
+	var poor: Dictionary = {}
+	var hand: Dictionary = {}
+	for c_v: Variant in cit:
+		var c3: Dictionary = c_v
+		var h3: Dictionary = sim.call("_hh", c3)
+		if str(c3["age"]) == "adult" and str(c3["work"]) != "" and (h3["members"] as Array).size() in [3, 4, 5]:
+			poor = h3
+			hand = c3
+			break
+	ok(not poor.is_empty(), "a household for the scraps")
+	if not poor.is_empty():
+		poor["pantry"] = {foods[0]: 0.2, foods[1]: 0.2}
+		ok(KTownNeeds.food_kg(poor["pantry"], foods) >= BpSim.MEAL and not KTownNeeds.has_meal(poor["pantry"], foods, BpSim.MEAL),
+			"its scraps add up to a meal, and are none")
+		var before := {}
+		for c_v: Variant in cit:
+			var c4: Dictionary = c_v
+			if is_same(sim.call("_hh", c4), poor):
+				c4["pail"] = {}
+				before[int(c4["idx"])] = int(c4.get("meals_n", 0))
+		hand["pail"] = {foods[0]: 0.2, foods[1]: 0.2}
+		sim.call("step_minutes", 1440.0)
+		var unfed := 0
+		for ix: int in before:
+			var c5: Dictionary = cit[ix]
+			if int(c5.get("meals_n", 0)) - int(before[ix]) < 2:
+				unfed += 1
+		ok(before.size() >= 3 and unfed == 0, "a house left with scraps buys and eats twice in the day (%d people, %d did not)" % [before.size(), unfed])
 	print("HUD: " + str(sim.call("format_sim_hud")))
 	print("%s: %d failed" % ["PASS" if fails == 0 else "FAIL", fails])
 	quit(1 if fails > 0 else 0)

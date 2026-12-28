@@ -162,8 +162,10 @@ static func catalog_preload(keys: Array) -> bool:
 	return _catalog.ensure_collection("catalog-props")
 
 
-## a catalog piece as a node (its surfaces, a box collider of its footprint), floor at y = 0; null if not in the pack
-static func catalog_piece(key: String) -> Node3D:
+## a catalog piece as a node (its surfaces, a box collider of its footprint), floor at y = 0; null if not in the pack.
+## `no_struts` leaves out the iron posts the pack's exporter stood at the corners of a piece it took for floating (the round
+## vat's four stand clear of its staves): a surface of theirs alone, twelve triangles a post
+static func catalog_piece(key: String, no_struts: bool = false) -> Node3D:
 	if _catalog == null:
 		return null
 	var P: Dictionary = _catalog.get_proto("catalog-props", key, 0)
@@ -173,7 +175,10 @@ static func catalog_piece(key: String) -> Node3D:
 	var n := Node3D.new()
 	n.name = key
 	var si := 0
+	var strut_tris := int((P.get("meta", {}) as Dictionary).get("repairedStruts", 0)) * 12
 	for s_v: Variant in (P["surfaces"] as Array):
+		if no_struts and strut_tris > 0 and _tris((s_v as Dictionary)["array_mesh"] as Mesh) == strut_tris:
+			continue
 		var mi := MeshInstance3D.new()
 		mi.name = "s%d" % si
 		mi.mesh = (s_v as Dictionary)["array_mesh"]
@@ -193,9 +198,33 @@ static func catalog_piece(key: String) -> Node3D:
 	return n
 
 
+static func _tris(m: Mesh) -> int:
+	return m.get_faces().size() / 3 if m != null else 0
+
+
+static var _dry: Dictionary = {}   # a library material -> its copy without the weather's moss and run-off (weather_k 0)
+
+
+## a piece under a roof: no moss on its lid, no rain marks down its sides
+static func _keep_dry(n: Node3D) -> void:
+	for c: Node in n.get_children():
+		var mi := c as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var sm := mi.mesh.surface_get_material(i) as ShaderMaterial
+			if sm == null or sm.get_shader_parameter("weather_k") == null:
+				continue
+			if not _dry.has(sm):
+				var d := sm.duplicate() as ShaderMaterial
+				d.set_shader_parameter("weather_k", Vector4.ZERO)
+				_dry[sm] = d
+			mi.set_surface_override_material(i, _dry[sm])
+
+
 ## a catalog piece placed like a kit piece (layers, snap)
-static func place_catalog(parent: Node3D, key: String, pos: Vector3, yaw: float = 0.0, indoor: bool = false) -> Node3D:
-	var n := catalog_piece(key)
+static func place_catalog(parent: Node3D, key: String, pos: Vector3, yaw: float = 0.0, indoor: bool = false, no_struts: bool = false) -> Node3D:
+	var n := catalog_piece(key, no_struts)
 	if n == null:
 		return null
 	n.position = pos
@@ -204,6 +233,7 @@ static func place_catalog(parent: Node3D, key: String, pos: Vector3, yaw: float 
 	n.set_meta("kit_root", key)
 	if indoor:
 		set_layers(n, 3)
+		_keep_dry(n)
 	parent.add_child(n)
 	placed.append({"node": n, "seat": pos, "snap": true})
 	return n

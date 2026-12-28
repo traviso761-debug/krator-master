@@ -49,7 +49,7 @@ var laid_down: Variant = null
 var mats := {}
 var stats := {"lots_placed": 0, "kit_lots": 0, "massing_lots": 0, "wall_runs_built": 0, "wall_runs_scaffold": 0,
 	"merlons": 0, "scaffold_poles": 0, "street_strips": 0, "street_ways": 0, "plots": 0, "palms": 0, "dead_palms": 0, "gate_houses": 0,
-	"towers": 0, "tents": 0, "field_shades": 0}
+	"towers": 0, "tents": 0, "field_shades": 0, "field_huts": 0}
 
 
 func load_data() -> bool:
@@ -139,8 +139,64 @@ func _add_field_shades() -> void:
 		lots.append({"id": "es.sablah.%d" % n, "kit": "dasri", "key": "ds_vil_shade_loggia", "v": n % 2, "cls": "civic", "civic": true,
 			"x": snappedf(best.x, 0.01), "z": snappedf(best.y, 0.01), "y": _foot_y(best.x, best.y, ry, 9.6, 6.8) if ground != null else 0.0, "ry": snappedf(ry, 0.0001), "w": 9.6, "d": 6.8, "h": 4.6,
 			"people": 0, "field_shade": true, "fields": fids})
+		_add_field_huts(best, ry, "es.sablah.%d" % n, fids, zone)
 		n += 1
 	stats["field_shades"] = n
+
+
+## the field huts: a Dasri bayt pitched beside a gardens' shade, where the hands whose home is far sleep on the nights
+## they stay out (es_sim_layer: every other night, home the next; C6b). One a shade, two when it serves three gardens;
+## each sleeps HUT_BEDS on the bed rolls es_interiors lays at the sim's beds
+const HUT_KEY := "tent-bayt-small"
+const HUT_W := 8.2
+const HUT_D := 9.4
+func _add_field_huts(at: Vector2, face_ry: float, shade_id: String, fids: Array, zone: PackedVector2Array) -> void:
+	var want: int = 2 if fids.size() >= 3 else 1
+	var lots: Array = laid["lots"]
+	var got := 0
+	for rr: float in [11.0, 13.0, 15.0, 17.0]:
+		for k in range(16):
+			if got >= want:
+				return
+			var ang: float = face_ry + PI + TAU * float(k) / 16.0
+			var p := at + Vector2(sin(ang), cos(ang)) * rr
+			var face: Vector2 = at - p
+			var ry: float = atan2(face.x, face.y)
+			# (its whole footprint clear: the middle and the four corners)
+			var ok := true
+			for q: Vector2 in [Vector2.ZERO, Vector2(-HUT_W, -HUT_D) * 0.5, Vector2(HUT_W, -HUT_D) * 0.5, Vector2(-HUT_W, HUT_D) * 0.5, Vector2(HUT_W, HUT_D) * 0.5]:
+				if not _hut_clear(p + q.rotated(-ry), zone):
+					ok = false
+					break
+			if not ok:
+				continue
+			var id := "es.hut.%d" % int(stats.get("field_huts", 0))
+			lots.append({"id": id, "kit": "desert-nomads", "key": HUT_KEY, "v": 0, "cls": "hut", "x": snappedf(p.x, 0.01),
+				"z": snappedf(p.y, 0.01), "y": _foot_y(p.x, p.y, ry, HUT_W, HUT_D) if ground != null else 0.0, "ry": snappedf(ry, 0.0001),
+				"w": HUT_W, "d": HUT_D, "h": 2.7, "people": 0, "field_hut": true, "shade": shade_id, "fields": fids})
+			stats["field_huts"] = int(stats.get("field_huts", 0)) + 1
+			got += 1
+
+
+## clear for a hut's corner: outside the walls, off the gardens, the lots (the shades, the huts) and the roads; not the
+## shades' own spacing (a hut stands by its shade)
+func _hut_clear(p: Vector2, zone: PackedVector2Array) -> bool:
+	if Geometry2D.is_point_in_polygon(p, zone):
+		return false
+	for f_v: Variant in (laid.get("fields", []) as Array):
+		if _in_rect(p, f_v, 1.5):
+			return false
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		if _in_rect(p, L_v, 1.5):
+			return false
+	for w_v: Variant in (laid.get("ways", []) as Array):
+		var pts: Array = (w_v as Dictionary)["pts"]
+		for i in range(pts.size() - 1):
+			var a := Vector2(float(pts[i][0]), float(pts[i][1]))
+			var b := Vector2(float(pts[i + 1][0]), float(pts[i + 1][1]))
+			if Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p) < float((w_v as Dictionary).get("w", 6.0)) * 0.5 + 1.5:
+				return false
+	return true
 
 
 ## a spot for a field shade: outside the wall, clear of every plot, lot and road
@@ -1421,6 +1477,52 @@ func build_colliders(parent: Node3D) -> void:
 		add_box.call(Vector3(m.x, yb + hh * 0.5 - 0.6, m.y), Vector3(a.distance_to(b) + 0.4, hh + 1.2, WALL_BASE * 1.6), atan2(-(b - a).y, (b - a).x))
 		n += 1
 	stats["colliders"] = n
+
+
+# ------------------------------------------------------------------------------------------------------------ solids
+## kit pieces walked on, not round (a landing stage is a slab), and the camps walked through: no solid
+const WALKED_ON_KEYS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing"]
+var _fight_solids: KTownSolids = null
+
+
+## the town's solids for a fight (krator/combat/ktown_solids.gd), from the records its colliders are built from: every
+## plan lot on its kit piece's footprint (the gate-houses as two blocks either side of their passage), every wall run
+## but the gates', and what a town adds of its own (_more_solids: its furniture records, its modular houses). Built once
+func fight_solids() -> KTownSolids:
+	if _fight_solids != null:
+		return _fight_solids
+	var S := KTownSolids.new()
+	var gates: Array = []
+	S.add_lots(_plan_lots(), func(L: Dictionary) -> Vector3:
+		var key := str(L["key"])
+		if key.begins_with("tn-camp") or key in WALKED_ON_KEYS:
+			return Vector3.ZERO
+		if key == "ds_jabal_bazaar_gate":
+			gates.append(L)
+			return Vector3.ZERO
+		var dims: Dictionary = _kit_dims(str(L.get("kit", default_kit)), key)
+		return Vector3(float(dims.get("w", L.get("w", 8.0))), float(dims.get("d", L.get("d", 8.0))), float(dims.get("h", L.get("h", 6.0)))))
+	for g_v: Variant in gates:
+		var g: Dictionary = g_v
+		var dims: Dictionary = _kit_dims(str(g.get("kit", "dasri")), str(g["key"]))
+		var w := float(dims.get("w", GATE_W))
+		var d := float(dims.get("d", 8.6))
+		var h := float(dims.get("h", 6.0))
+		var ry := float(g.get("ry", 0.0))
+		var y := float(g["y"])
+		var side := (w - 4.4) * 0.5
+		for sgn: float in [-1.0, 1.0]:
+			var off := Vector3((2.2 + side * 0.5) * sgn, 0.0, 0.0).rotated(Vector3.UP, ry)
+			S.add_box("lot:%s:%d" % [str(g["id"]), int(sgn)], "house", Vector2(float(g["x"]) + off.x, float(g["z"]) + off.z), side, d * 0.92, ry, y - 0.3, y + h)
+	S.add_wall_runs(laid.get("wall", []) as Array, WALL_H, 0.9, WALL_BASE * 1.6)
+	_more_solids(S)
+	_fight_solids = S
+	return S
+
+
+## a town's own solids besides its plan's lots and wall (xa_furnish records, modular houses): none here
+func _more_solids(_S: KTownSolids) -> void:
+	pass
 
 
 func _kit_dims(kit: String, key: String) -> Dictionary:

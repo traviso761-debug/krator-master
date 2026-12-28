@@ -1,6 +1,6 @@
 extends RefCounted
 ## The floor as the colliders of a scene have it, where no formula knows it: on decks, in tower rooms, on quays, between walls and fences. For
-## whoever gives out places to work (sim/town/ktown_places.gd).
+## whoever gives out places to work (sim/town/ktown_standing.gd).
 ##
 ##   const KFloor := preload("res://krator/kfloor.gd")
 ##   var floors := KFloor.new(get_world_3d(), ground_at, water_at)      # Callables (x, z) -> how high the ground is, how high water stands

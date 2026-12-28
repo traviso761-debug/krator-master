@@ -80,4 +80,7 @@ func _setup_hud() -> void:
 func _apply_initial_view() -> void:
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2(-4.0, -12.0)
+		if _cli_yaw == INF:
+			_cli_yaw = deg_to_rad(180.0)
+	_open_past_eclipse()
 	super._apply_initial_view()
