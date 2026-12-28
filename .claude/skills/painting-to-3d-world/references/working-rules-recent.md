@@ -268,6 +268,11 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   aim the export box at the feature's own records; measure a raised landform against the ground in a ring round it, and count
   the pits it dams upslope; run a shared kit's own verify after each thing you add to it (5y).
 - **Builders that check themselves (sweep 2026-12-08)**: a builder drawing from a plan checks what it drew against the plan as it draws and publishes `globalThis.KBUILDCHECK[check][builder] = {checked, bad, first}` on a plain load (not only behind `?interiors=1`), so the harness asserts it on every verify (`storey-y`, `slabs-drawn`, `floor-undersides`, `decor-gaps`: `tools/asbuilt/README.md`); answer "what is that" by querying the loaded page with one scratch script (JSON plus named shots), not by reading findings; a verify's own route can be the fault (Voth's Arena walk crossed the stair well); run a round as one background chain with a log per step and check each step's log and output timestamps, not the chain's last exit code; for builds with extra page commands (`kits/xanadu` `--halls`/`--temples`, `kits/ancients` targets) list the pages you expect to change and diff against `git diff --name-only`.
+- **Check a kit's real bucket names before filtering `KIT.items`, and verify by close-up pixels**: `kits/ancients/src/71c-ring.js`
+  uses `BOXC(d)` (`boxC`/`boxCR`) and `SLABC(d)` (`slabC`/`slabCR`), not `boxR`/`slabR`; filtering the wrong names passed every
+  automated check while stripping zero crude boxes until close-ups caught them sitting on top of the replacement kit buildings.
+  Assert the filtered-out count > 0. Also note `BIO.guardNegatives` reports `.failed`, not `.ok`: a `verify.py` runner must check
+  `n.get('ok') if 'ok' in n else n.get('failed')` (5z).
 
 **Shared code and moves** (5v)
 - **Moving a fragment into core: delete every per-build copy in the same commit** (a copy with the same name wins over core);
@@ -288,6 +293,13 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
 - **Reach, views and fragments (sweep 2026-12-07)**: a kit fragment's text is in every page that takes it, so even an option off by default makes them all stale: wrap the kit from the region's adapter to keep the reach small (`tools/reach.py`); give every building, village and trade room a camera view by rule, not by hand (Longsong 46 to 86; `goViews` getters for rooms seated late); list a folder on `main` before numbering a fragment (two branches took `85i`); a level's thin supports must stay a pixel wide at its draw distance (bough rods tapering to 8 cm from 110 m left leaf clumps floating).
 - **Names two fragments share (sweep 2026-12-08, integration)**: `check_assembly` flags any second top-level declaration (even `if(typeof X)var X`) and `buildlib`'s shared-scope rule flags column-0 `var`/`function`; `globalThis.X = globalThis.X || function(){...}` passes both (`kFloraSocket` in the `69c-vern-helpers` copies, `5bc9bf038`); a page-scope `const` already reaches `page.evaluate`, so never re-declare it on `window` (Zeijani's `REG`). Before fixing a red, prove whose it is: smudge `main`'s page beside yours (`git show origin/main:<page> | git lfs smudge <page>`, bytes in Python) and run its verify.
 - **Standalone `core/engine` multi-kit graduation, kit extraction & CLI traps (`settlements/blakhed`, `kits/dalab`)**: sealed `VERN` bundles (`55v-*`) **must** sort after `38-furniture-bundle.js`, `39i-interiors-bundle.js`, **and** `50-core-furnish.js` (`KFURN`) or `VAF` evaluates `null` and skips all hollow interiors; `core/biome` bundles (`56b-*`) sort before `92-world.js`; replace `core/city`'s `EXPORT` stub via `{ by: 'city' }`. Lifting fragments from `settlements/<x>/src/` into `kits/<x>/src/` changes their ratchet key in `check_source.py` (`ORNUM` — fix `||` to `== null ? d : x`) and `check_core_use.py` (register 2D texture-baking `getImageData` in `OWN_OK`, e.g. `69d-dalab-mat.js`); use `dnSkipRng(n)` instead of no-op `*Folk`/`*Priest`/`*Giant`/`*Animal` definitions (`check_kit_proxies.py` forbids the helper names themselves). Never include `'--vendor-check'` in a vendor-free `build.py`'s arg-skip tuple (`check_vendor.py` auto-discovers builds by grepping `'--vendor-check'`), and always invoke `python3 tools/build.py <build>` **one build per command** (extra build paths on the same line get recorded as flags into the first build's `build-inputs.json` `runs` map).
+- **Build-script bundler and global-rewrite traps**: two kits named `kit_bundle.py` (`kits/interiors`, `kits/ancients-interiors`)
+  silently collide in Python's `sys.modules` — load the second via `importlib.util.spec_from_file_location`. When renaming
+  Ancients-kit globals (`tick`, `terrainH`, `REGISTER`), rewrite every loaded `kits/ancients/src` fragment (`36-decor.js`,
+  `69-mat-salvage.js`, `71c-ring.js`), not just `10-core.js`; a thrown arcology builder manifests downstream as a spurious flora
+  attach-audit float. List `core/atmos` sky files explicitly (globbing `89-atmos-*.js` pulls in street/sewer/fog modules);
+  attach `KCITY.lib` inside a `core/city` closure; include any upstream Post-Apoc building fragment whose helpers a derived kit
+  calls (`40-dw-small.js` for `dwHatch`/`dwPlanter`); and house shared vassal sets in a kit to avoid lateral `settlement -> settlement` edges (5z).
 
 **Cloud containers and long runs** (5v)
 - **A local worktree too**: `python3 tools/lfs_needs.py <build> --pull` (checks catalogue); `git lfs checkout` restores
@@ -312,6 +324,12 @@ Extracted verbatim from `SKILL.md` so both `SKILL.md` and this reference fit cle
   zombie that `kill(pid, 0)` still sees: read `/proc/<pid>/stat`.
 - **Experiment in a worktree**, never by swapping a shared source while a batch builds; to attribute a fingerprint or hash
   difference, rebuild that one build with only your change reverted, at the same HEAD.
+- **Survive a cloud microVM drop and package CSP-clean preview HTMLs**: a dropped VM (`RPC::CANCELLED`) leaves the UI stuck at
+  "working" and loses untracked files — commit and push checkpoints early, and keep `// ==================== <filename>` fragment
+  banners in `build.py` so a lost `src/` tree can be extracted verbatim from persistent HTML viewer artifacts. Standalone preview
+  HTMLs for sandboxed iframes need a safe `localStorage` fallback shim, inlined `three.min.js` + WebP-deduped sidecars under
+  20 MB (`__KMAT_DEDUP`), no `new Function` in `26-matlib-bind.js` (use a unique per-id `<script>` callback), and `node --check`
+  on every `<script>` block (5z).
 
 **Text traps and edits**
 - **Assert every scripted edit applied exactly once over its whole block** (`assert s.count(old) == 1`, replace by the

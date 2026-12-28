@@ -379,3 +379,13 @@
   `delight 0`). Write texture prompts as complete paste-ready blocks with explicit tintability sentences and solid `#ff00ff` bright magenta
   backgrounds for cutouts. In `GIT_LFS_SKIP_SMUDGE=1` worktrees, pull `<build>/tex/*` and `core/materials/{library,patterns}/**` first—`130`-byte
   LFS pointer stubs pack silently into `199`-byte data URLs that render every library surface black with zero console errors.
+
+## Added from the Vothic vassals (Nov 2026)
+
+- **`kits/ancients` concrete builders use `boxC`/`boxCR` and `slabC`/`slabCR` (`BOXC`/`SLABC` in `54-mat-concrete.js`), not `boxR`/`slabR`.**
+  A pre-`kbake` filter over `KIT.items` that omits `boxC`/`boxCR`/`slabC`/`slabCR` silently strips nothing; check `kdef` names, assert the stripped count, and inspect close-up renders.
+- **Two Python bundlers named `kit_bundle.py` (`kits/interiors`, `kits/ancients-interiors`) collide in `sys.modules`.**
+  A second `sys.path.insert` + `import kit_bundle` returns the first cached module; load colliding bundlers via `importlib.util.spec_from_file_location`.
+- **Renaming Ancients-kit globals (`tick`, `terrainH`, `REGISTER`) in `10-core.js` without rewriting `36-decor.js`, `69-mat-salvage.js`, and the arcology builder** passes `node --check` and throws in WebGL, where an aborted arcology build can masquerade as a downstream foliage attach-audit failure.
+- **Standalone CSP-clean HTML preview artifacts cannot use `new Function(...)` in `KMAT.bindMat` (`26-matlib-bind.js`) or rely on `localStorage` / CDN `three.min.js` / external `.tex.*.js` sidecars.**
+  Inject an in-memory `localStorage` shim, inline `three.min.js` and WebP-deduped sidecars (`__KMAT_DEDUP`), and register each material's unique `onBeforeCompile` via a per-id `<script>` tag instead of `new Function`.
