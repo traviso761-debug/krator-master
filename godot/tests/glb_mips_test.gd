@@ -60,6 +60,7 @@ func _process(_dt: float) -> bool:
 				_mat_textures(m.surface_get_material(i), tx)
 	_all_mipped("trade good", tx)
 	_same_picture()
+	_mislabelled()
 	_crowd_figure()
 	for f: String in LOADERS:
 		var src := FileAccess.get_file_as_string("res://" + f)
@@ -124,6 +125,24 @@ func _same_picture() -> void:
 		var n := x.get_data().size()
 		_check(y.get_data().slice(0, n) == x.get_data(), "image %d: same picture" % i)
 		_check((a[i] as Texture2D).resource_name == (b[i] as Texture2D).resource_name, "image %d: same name" % i)
+
+
+# a PNG that says it is a JPEG, and the other way round (pieces/*/mindfront_kimono.glb): read by what its bytes are
+func _mislabelled() -> void:
+	var src := Image.create(64, 32, false, Image.FORMAT_RGB8)
+	src.fill(Color(0.2, 0.6, 0.9))
+	var ext: GLTFDocumentExtension = Mips.new()
+	for c: Array in [["a PNG labelled JPEG", src.save_png_to_buffer(), "image/jpeg"], ["a JPEG labelled PNG", src.save_jpg_to_buffer(), "image/png"]]:
+		var st := GLTFState.new()
+		st.set_additional_data(Mips.KEY, 0)
+		var img := Image.new()
+		ext.call("_parse_image_data", st, c[1], c[2], img)
+		_check(img.get_size() == Vector2i(64, 32) and img.has_mipmaps(), "%s is read, with mipmaps" % c[0])
+	var bad := Image.new()
+	var st2 := GLTFState.new()
+	st2.set_additional_data(Mips.KEY, 0)
+	ext.call("_parse_image_data", st2, PackedByteArray([1, 2, 3, 4, 5, 6]), "image/webp", bad)
+	_check(bad.is_empty(), "negative: bytes that are neither are left to the engine")
 
 
 func _crowd_figure() -> void:
