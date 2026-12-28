@@ -432,6 +432,46 @@ def _eval_rigid_triad_deltas(pool, c_query, P_piece, host_anchor=None):
     return D_piece.astype(np.float32)
 
 
+def _eval_back_ride_deltas(P_ride):
+    """Deltas for the rigid parts of a back piece that hang from one joint: one ride for all of them.
+
+    They move as one body with the patch of back they rest on, so a lid stays on its basket and arrows stay in their
+    quiver. The patch, averaged over both sides of the body, says how far they go and how much they tip forward or back
+    with the slope of the back: a back piece never leans or turns to a side. (`_eval_rigid_triad_deltas` reads one
+    triangle of skin. Beside the spine that triangle shears as the muscles there grow, and each part leaned its own way.)
+    """
+    P_f = np.asarray(P_ride, dtype=np.float64).reshape(-1, 3)
+
+    # The patch: the trunk within 3 cm of the parts' closest approach (each vertex once: the UV seams split some)
+    d_b = cKDTree(P_f).query(BP_GL[TRUNK_IDX])[0]
+    patch = TRUNK_IDX[d_b <= d_b.min() + 0.03]
+    patch = patch[np.unique(BASE_VIDX[patch], return_index=True)[1]]
+    S0, vid = BP_GL[patch].astype(np.float64), BASE_VIDX[patch]
+
+    # How far each target moves it, averaged with the same place on the other side
+    mirror = np.array([-1.0, 1.0, 1.0])
+    twin = BASE_VIDX[BASE_TREE_GL.query(S0 * mirror)[1]]
+    d_s = 0.5 * (BASE_MORPH_D[:, vid, :].astype(np.float64) + BASE_MORPH_D[:, twin, :] * mirror)
+
+    # What faces straight back carries the piece; the flanks beside it hardly count
+    w = np.maximum(0.0, -BASE_VN0_VID[vid, 2]) ** 2 + 1e-3
+    w /= w.sum()
+    ctr = w @ S0
+    move = np.einsum('k,tki->ti', w, d_s)
+    rise = S0[:, 1] - ctr[1]
+    # (a patch under some 10 cm tall says little about the slope, so it counts for less)
+    slope = ((d_s[:, :, 2] - move[:, None, 2]) @ (w * rise)) / max(float(w @ rise ** 2), 0.03 ** 2)
+    ang = np.arctan(slope)[:, None]
+    c, s = np.cos(ang), np.sin(ang)
+
+    y, z = (P_f[:, 1] - ctr[1])[None, :], (P_f[:, 2] - ctr[2])[None, :]
+    D_ride = np.empty((len(ang), len(P_f), 3), dtype=np.float64)
+    D_ride[:, :, 0] = move[:, 0:1]
+    D_ride[:, :, 1] = move[:, 1:2] + (c - 1.0) * y - s * z
+    D_ride[:, :, 2] = move[:, 2:3] + s * y + (c - 1.0) * z
+    return D_ride.astype(np.float32)
+
+
 def _pull_exterior_trunk_queries(Q_arr):
     """Keep normal clothing/armor queries (`r_xz <= 0.24 m`) outside the body surface (avoiding interior ribcage
     medial-axis jumps!) while gently drawing wide flaring cape/skirt hems (`r_xz > 0.24 m`) toward the outer hip silhouette.
@@ -458,7 +498,8 @@ def compute_mhclo_morph_deltas(
     """Compute dense `D_garment` (`(N_targets, max_vi + 1, 3)` float32) using:
     1. `.mhclo` 3-vertex triangle barycentric interpolation + C0-smooth vertex-normal standoff tilt,
     2. Multi-layer host-follower locks (collars, waist bands, sleeve-shoulder blends, barycentric overlay tabards),
-    3. `*rigid` 3-vertex reference triad affine frame rotation for surface hardware (`acc_mounts` & compact/dorsal `rigid_overrides`).
+    3. `*rigid` 3-vertex reference triad affine frame rotation for surface hardware (`acc_mounts` & compact `rigid_overrides`),
+    4. one upright ride with the back for the rigid parts of a `back` piece (`_eval_back_ride_deltas`).
     """
     P_f = np.asarray(P_arr, dtype=np.float64)
     VI_i = np.asarray(VI_arr, dtype=np.int32).reshape(-1)
@@ -539,6 +580,16 @@ def compute_mhclo_morph_deltas(
 
     if rigid_overrides:
         pool_tr = MHCLO_POOL_TRUNK if MHCLO_POOL_TRUNK is not None else MHCLO_POOL_ALL
+        if slot == 'back':
+            # What hangs from one joint rides as one: never leaning or turning to a side, never coming apart
+            rides = {}
+            for gs_r, ge_r, jn_r in rigid_overrides:
+                if ge_r > gs_r and (int(gs_r), int(ge_r)) not in done_rigid:
+                    rides.setdefault(jn_r, []).append(np.arange(int(gs_r), int(ge_r)))
+                    done_rigid.add((int(gs_r), int(ge_r)))
+            for ranges in rides.values():
+                gi_r = np.concatenate(ranges)
+                D_gi[:, gi_r, :] = _eval_back_ride_deltas(P_f[gi_r])
         for gs_r, ge_r, _jn in rigid_overrides:
             key_r = (int(gs_r), int(ge_r))
             if key_r in done_rigid or ge_r <= gs_r:
@@ -558,9 +609,9 @@ def compute_mhclo_morph_deltas(
                 D_gi[:, gs_r:ge_r, :] = d_sym
             else:
                 ptp = np.ptp(P_sub, axis=0)
-                is_full_wrap_ring = bool(ptp[0] > 0.20 and ptp[2] > 0.16) and slot != 'back'
-                if not is_full_wrap_ring and (float(ptp.max()) <= 0.24 or slot == 'back'):
-                    pool_rg = pool_tr if (slot in ('torso', 'legs', 'back') and use_trunk_arr[gs_r:ge_r].any()) else MHCLO_POOL_ALL
+                is_full_wrap_ring = bool(ptp[0] > 0.20 and ptp[2] > 0.16)
+                if not is_full_wrap_ring and float(ptp.max()) <= 0.24:
+                    pool_rg = pool_tr if (slot in ('torso', 'legs') and use_trunk_arr[gs_r:ge_r].any()) else MHCLO_POOL_ALL
                     if pool_rg is pool_tr:
                         r_c = math.hypot(float(q_ctr[0]), float(q_ctr[2]))
                         if r_c > 0.24:
@@ -1194,6 +1245,108 @@ def cloth_spec(p, offset, slot='torso'):
     if getattr(p, 'gaps', None):
         spec['gaps'], spec['slit'] = [list(g) for g in p.gaps], round(float(p.slit), 3)
     return spec
+
+
+def _surface_points(P, closed, step=0.0025):
+    """A part's surface as points at most `step` apart: a grid's own corners can be 4 cm apart."""
+    H = np.concatenate([P, P[:, :1]], 1) if closed else P
+    a, b, c, d = (g.reshape(-1, 3) for g in (H[:-1, :-1], H[1:, :-1], H[1:, 1:], H[:-1, 1:]))
+    length = lambda u, v: np.linalg.norm(u - v, axis=1)
+    n = np.ceil(np.stack([np.maximum(length(a, b), length(d, c)), np.maximum(length(a, d), length(b, c))], 1) / step).astype(int) + 1
+    out = [P.reshape(-1, 3)]
+    for ns, nt in np.unique(n, axis=0):
+        m = (n == (ns, nt)).all(1)
+        s, t = (g.reshape(1, -1, 1) for g in np.meshgrid(np.linspace(0, 1, ns), np.linspace(0, 1, nt), indexing='ij'))
+        out.append(((1 - s) * (1 - t) * a[m, None] + s * (1 - t) * b[m, None] + s * t * c[m, None] + (1 - s) * t * d[m, None]).reshape(-1, 3))
+    return np.concatenate(out)
+
+
+def _within_tube(Q, P):
+    """Which of the points Q lie inside the closed tube P: from there its surface fills more than half the view."""
+    within = ((Q >= P.min((0, 1))) & (Q <= P.max((0, 1)))).all(1)
+    H = np.concatenate([P, P[:, :1]], 1)
+    a, b, c, d = (g.reshape(-1, 3) for g in (H[:-1, :-1], H[1:, :-1], H[1:, 1:], H[:-1, 1:]))
+    x, y, z = (np.concatenate(t)[None] - Q[within][:, None] for t in ((a, a), (b, c), (c, d)))
+    lx, ly, lz = (np.linalg.norm(t, axis=2) for t in (x, y, z))
+    full = lx * ly * lz + (x * y).sum(2) * lz + (y * z).sum(2) * lx + (z * x).sum(2) * ly
+    within[within] = np.abs(np.arctan2((x * np.cross(y, z)).sum(2), full).sum(1)) > math.pi
+    return within
+
+
+def _held(P, closed, others):
+    """Whether the part with the points P crosses one of the others (points, closed), lies in it or goes round it, its own
+    middle counted too: an arrow in a quiver, a flame in its lantern, a hoop on a barrel. Such a part floats nowhere, though
+    its wall may be 2 cm from the next one's."""
+    V = P.reshape(-1, 3)
+    V = np.concatenate([V, V.mean(0)[None]])
+    return any((shut and _within_tube(V, G).any()) or (closed and _within_tube(G.reshape(-1, 3), P).any()) for G, shut in others)
+
+
+def _way_to_pack(pt, others, touch=0.0025, reach=0.065):
+    """The shortest way (a vector, metres) from a loose part to the rest of its pack; None when it is on the pack or out of reach.
+
+    Surface to surface, never corner to corner: a lid stands 4 mm off the basket it sits round, though their corners can
+    be 2 cm apart."""
+    Q = _surface_points(pt.P, pt.closed)
+    lo, hi = Q.min(0) - reach, Q.max(0) + reach
+    grids = [o for o in others if o.P.ndim == 3 and min(o.P.shape[:2]) >= 2]
+    R = np.concatenate([np.zeros((0, 3))] + [_surface_points(o.P, o.closed) for o in grids])
+    R = R[((R >= lo) & (R <= hi)).all(1)]
+    if not len(R):
+        return None
+    d, i = cKDTree(R).query(Q)
+    k = int(d.argmin())
+    if not touch < d[k] < reach or _held(pt.P, pt.closed, [(o.P, o.closed) for o in grids]):
+        return None
+    return R[i[k]] - Q[k]
+
+
+def _seat_small_parts(pack, parts):
+    """Pull the small parts of a pack that float 1.5 mm into what they float off; a part already on the pack stays where its builder put it."""
+    main = max(pack, key=lambda p: p.P.size)
+    for pt in pack:
+        V = pt.P.reshape(-1, 3)
+        if pt is main or len(V) > 260 or float(np.ptp(V, axis=0).max()) > 0.24:
+            continue
+        way = _way_to_pack(pt, [op for op in parts if op is not pt])
+        if way is not None:
+            pt.P = pt.P + way * (1.0 + 0.0015 / float(np.linalg.norm(way)))
+
+
+def _pack_parts(parts, gid):
+    """The rigid parts of a pack, its straps and its pad left out, and those of them its depth goes by; none where a cape hangs, which they ride.
+
+    What is fixed to one joint is no strap, whatever it is called: a `tank_band` is a hoop on its tank and goes where that
+    goes. A pack that is a band itself (a satchel cast in that role, worn over a skirt) stands at the depth its builder gave it."""
+    facts = [part_facts(p, gid) for p in parts]
+    if any('strap' not in f and (getattr(p, 'cloth', None) is not None or not getattr(p, 'closed', True)) for p, f in zip(parts, facts)):
+        return [], []
+    fixed = lambda p: getattr(p, 'rigid_joint', None) and getattr(p, 'role', None) != 'drape'
+    pack = [(p, bool(f & {'strap', 'band', 'overlay'})) for p, f in zip(parts, facts) if p.P.ndim == 3]
+    pack = [(p, band) for p, band in pack if fixed(p) or not band]
+    bulkiest = max(pack, key=lambda t: float(np.ptp(t[0].P.reshape(-1, 3), axis=0).prod()), default=(None, True))
+    return [p for p, _ in pack], [] if bulkiest[1] else [p for p, band in pack if not band]
+
+
+def _space_held(P, T, rims):
+    """Six times the space the closed part (P, T) holds, below zero when its triangles face in; 0 for one that has no
+    inside: a flat one, and a flat ring round the head or the neck (a hat's brim, a gorget's collar), whose two mouths are
+    wider than its sheet. `rims`: its first and its last row, each ending where it began."""
+    a, b, c = (P[T[:, k]].astype(np.float64) - P.mean(0) for k in range(3))
+    held = float((a * np.cross(b, c)).sum())
+    sheet = float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum())
+    rims = [r.astype(np.float64) - r.mean(axis=0) for r in rims]
+    mouths = sum(float(np.linalg.norm(np.cross(r[:-1], r[1:]).sum(axis=0))) for r in rims)
+    return held if abs(held) > (0.1 if mouths > sheet else 0.004) * sheet ** 1.5 else 0.0
+
+
+def _shut_tip(G):
+    """How much to draw the last row of the closed part G (rows x columns x 3) together about its middle, to shut the hole in
+    a glove's fingertip; None for any other part. A finger is wide at the hand and ends in a ring of at most 2.6 mm; it
+    is left 0.1 mm wide and not 0, or the compiler would drop its triangles and a vertex."""
+    wide = np.linalg.norm(G - G.mean(axis=1, keepdims=True), axis=2).max(axis=1)
+    finger = len(G) > 3 and 1.1e-4 < wide[-1] < min(0.0026, 0.6 * wide[-2]) and wide[0] > 0.5 * wide.max()
+    return 1e-4 / float(wide[-1]) if finger else None
 
 
 def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers_face=False, open_torso=False, legged=False, allow_floating=False):
@@ -1843,15 +1996,10 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
 
     if slot == 'back' and not is_floating:
         # Rule D_back: Seat rigid dorsal packs/quivers/chests at safe coat-clearing depth (>= 30 mm off bare back skin,
-        # and never pulling upper-pack corners within 38 mm of shoulder/collar zones) + snap small sub-doodads onto main pack.
-        pack_pts = [
-            pt for pt in parts
-            if pt.P.ndim == 3 and getattr(pt, 'cloth', None) is None
-            and not (fx(pt) & {'strap', 'band', 'overlay'})
-        ]
-        has_back_cape = any(getattr(pt, 'cloth', None) is not None or not getattr(pt, 'closed', True) for pt in parts if 'strap' not in fx(pt))
-        if pack_pts and not has_back_cape:
-            all_pk_v = np.vstack([pt.P.reshape(-1, 3) for pt in pack_pts])
+        # and never pulling upper-pack corners within 38 mm of shoulder/collar zones) + seat small sub-doodads that float.
+        pack_pts, depth_pts = _pack_parts(parts, gid)
+        if depth_pts:
+            all_pk_v = np.vstack([pt.P.reshape(-1, 3) for pt in depth_pts])
             back_zone = all_pk_v[
                 (all_pk_v[:, 1] > 0.02)
                 & (all_pk_v[:, 2] >= WAIST - 0.05)
@@ -1875,22 +2023,8 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                         dy_seat = min(min_clr_b - 0.030, max_pull)
                         for pt in pack_pts:
                             pt.P[:, :, 1] -= dy_seat
-            if len(pack_pts) >= 2:
-                main_pk = max(pack_pts, key=lambda p: p.P.size)
-                for pt in pack_pts:
-                    if pt is main_pk:
-                        continue
-                    V_sub = pt.P.reshape(-1, 3)
-                    if len(V_sub) > 260 or float(np.ptp(V_sub, axis=0).max()) > 0.24:
-                        continue
-                    other_v = np.vstack([op.P.reshape(-1, 3) for op in pack_pts if op is not pt])
-                    ot_tree = cKDTree(other_v)
-                    d_sub, i_sub = ot_tree.query(V_sub)
-                    dm = float(d_sub.min())
-                    if 0.0025 < dm < 0.065:
-                        ic = int(np.argmin(d_sub))
-                        vg = other_v[int(i_sub[ic])] - V_sub[ic]
-                        pt.P = pt.P + vg * ((dm + 0.0015) / dm)
+        if len(pack_pts) >= 2:
+            _seat_small_parts(pack_pts, parts)
 
     lens = [p.lengths() for p in parts]
     raw_w = []
@@ -1983,6 +2117,10 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
         pad = 1.5 / TEX
         R_cnt, C_cnt = p.P.shape[:2]
 
+        tip = _shut_tip(p.P) if slot == 'gloves' and p.closed else None
+        if tip is not None:
+            p.P = np.array(p.P)
+            p.P[-1] = p.P[-1].mean(axis=0) + tip * (p.P[-1] - p.P[-1].mean(axis=0))
         P_gl = arms2.to_gl(p.P.reshape(-1, 3)).reshape(R_cnt, C_cnt, 3)
 
         cols_uv = C_cnt + 1 if p.closed else C_cnt
@@ -2020,6 +2158,10 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
         _, near_idx = BASE_TREE_GL.query(f_ctr)
         out_vec = f_ctr - BP_GL[near_idx]
         vote = np.sum(np.sign(np.sum(fn * out_vec, axis=1)) * np.linalg.norm(fn, axis=1))
+        if p.closed:
+            # Half of a lid that stands off the back looks at the skin, and a thumb has skin all round it, so there the
+            # vote is a toss-up; Godot draws what faces in as a lining, and those came out black.
+            vote = _space_held(flat_P, part_tris, (part_P[0], part_P[-1])) or vote
         if vote < 0:
             part_tris = part_tris[:, [0, 2, 1]]
             va = flat_P[part_tris[:, 0]]
@@ -3130,9 +3272,10 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
 
     # Check #11 (Rigid Part Zero Morph Shear — Master of Mines Chain Explosion Guard):
     # every morph target moves a rigid part as a rigid body: compute_mhclo_morph_deltas gives it a triad's rotation and a
-    # translation (`_eval_rigid_triad_deltas`), so its shape under each target must match its rest shape after the best
-    # rotation and translation (Kabsch). A full wrap ring (a fauld hoop) and an over-wide part keep their per-vertex
-    # deltas there on purpose, to swell with the body, and are skipped as that function skips them. (Until 2026-12-14
+    # translation (`_eval_rigid_triad_deltas`; on a back piece `_eval_back_ride_deltas`), so its shape under each target
+    # must match its rest shape after the best rotation and translation (Kabsch). A full wrap ring (a fauld hoop) and an
+    # over-wide part keep their per-vertex deltas there on purpose, to swell with the body, and are skipped as that
+    # function skips them; a back piece's parts never are. (Until 2026-12-14
     # this asked for identical deltas, which the triad rotation of 2026-12-13, 38298894d, never gives: the Violet Storm
     # coat, the Whistle Raider's wraps and the Longsong monk gloves could not be rebuilt.)
     for gs, ge, jname in rigid_overrides:
@@ -3218,7 +3361,8 @@ def assemble_garment(gid, label, slot, culture, parts, covers_hair=False, covers
                 d_host = float(cKDTree(host_pts).query(P_arr[gs:ge])[0].min())
                 is_btn_chk = ('_btn' in pname_l or 'button' in pname_l)
                 max_d_allow = 0.0040 if is_btn_chk else 0.0180
-                assert d_host <= max_d_allow, (
+                held = d_host > max_d_allow and slot == 'back' and _held(p_obj.P, p_obj.closed, [(o.P, o.closed) for _, _, o in part_gi_ranges if o is not p_obj and o.P.ndim == 3])
+                assert d_host <= max_d_allow or held, (
                     f'[GARMENT CHECK FAIL] {gid}/{p_obj.name}: component floats {d_host*1000:.1f}mm '
                     f'(>{max_d_allow*1000:.1f}mm) from garment & body!'
                 )

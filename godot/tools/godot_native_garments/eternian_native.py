@@ -1218,9 +1218,9 @@ def compile_piece(
     clamp_non_head_parts_z(parts, slot)
     orig_gsh = gnat._write_direct_gshapes
 
-    def _pre_sanitized_gsh(glb_path: Path, gsh_out: Path, g_id: str) -> int:
+    def _pre_sanitized_gsh(glb_path: Path, gsh_out: Path, g_id: str, **kw: Any) -> int:
         sanitize_glb_weights_and_red(glb_path, slot, culture)
-        return orig_gsh(glb_path, gsh_out, g_id)
+        return orig_gsh(glb_path, gsh_out, g_id, **kw)
 
     gnat._write_direct_gshapes = _pre_sanitized_gsh
     try:

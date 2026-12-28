@@ -30,6 +30,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -56,6 +57,7 @@ import arms2
 import glbio
 import make_mpfb
 import mods
+from glbio import compute_lengyel_tangents
 from garments import core as gcore
 from garments import paint as gpaint
 from garments.types import plate_forge as gplate_forge
@@ -948,44 +950,6 @@ def synthesize_godot_native_pbr_atlas(
     return alb, alpha_full, orm_rgb, nrm_rgb01, em_tex01, em_factor, meta
 
 
-def compute_lengyel_tangents(P: np.ndarray, N: np.ndarray, UV: np.ndarray, T: np.ndarray) -> np.ndarray:
-    """Compute exact Lengyel `VEC4` (`tx, ty, tz, sign`) vertex tangents for glTF 2.0 / Godot 4.7.2."""
-    n_v = len(P)
-    tan1 = np.zeros((n_v, 3), dtype=np.float64)
-    tan2 = np.zeros((n_v, 3), dtype=np.float64)
-
-    i0, i1, i2 = T[:, 0], T[:, 1], T[:, 2]
-    v0, v1, v2 = P[i0].astype(np.float64), P[i1].astype(np.float64), P[i2].astype(np.float64)
-    w0, w1, w2 = UV[i0].astype(np.float64), UV[i1].astype(np.float64), UV[i2].astype(np.float64)
-
-    e1 = v1 - v0
-    e2 = v2 - v0
-    du1 = w1[:, 0] - w0[:, 0]
-    dv1 = w1[:, 1] - w0[:, 1]
-    du2 = w2[:, 0] - w0[:, 0]
-    dv2 = w2[:, 1] - w0[:, 1]
-
-    det = du1 * dv2 - du2 * dv1
-    valid = np.abs(det) > 1e-10
-    r = np.where(valid, 1.0 / np.where(valid, det, 1.0), 0.0)[:, None]
-    sdir = (dv2[:, None] * e1 - dv1[:, None] * e2) * r
-    tdir = (du1[:, None] * e2 - du2[:, None] * e1) * r
-
-    for idx_arr in (i0, i1, i2):
-        np.add.at(tan1, idx_arr, sdir)
-        np.add.at(tan2, idx_arr, tdir)
-
-    n_f64 = N.astype(np.float64)
-    t_ortho = tan1 - n_f64 * np.sum(n_f64 * tan1, axis=1, keepdims=True)
-    t_len = np.linalg.norm(t_ortho, axis=1, keepdims=True)
-    fallback = np.where(np.abs(n_f64[:, 1:2]) < 0.9, np.array([[0.0, 1.0, 0.0]]), np.array([[1.0, 0.0, 0.0]]))
-    fb_tan = np.cross(fallback, n_f64)
-    fb_tan /= np.maximum(np.linalg.norm(fb_tan, axis=1, keepdims=True), 1e-8)
-    t_unit = np.where(t_len > 1e-7, t_ortho / np.maximum(t_len, 1e-8), fb_tan)
-    handed = np.where(np.sum(np.cross(n_f64, t_unit) * tan2, axis=1) < 0.0, -1.0, 1.0)
-    return np.hstack([t_unit, handed[:, None]]).astype(np.float32)
-
-
 def _upgrade_glb_with_godot_pbr(
     glb_path: Path,
     gid: str,
@@ -1256,6 +1220,15 @@ def _drop_degenerate_tris_and_orphan_verts(glb_path: Path) -> int:
     return int(n_verts - used.sum())
 
 
+def _replace_file(path: Path, data: bytes) -> None:
+    """Write `data` under a temporary name and move it into `path`'s place. A piece can be a hard link shared by several
+    worktrees (`godot/tools/link_pieces.py`): a write in place would change theirs too. What rewrites `path` later in the
+    same compile then writes to this worktree's own file."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+
+
 def _write_direct_gshapes(
     glb_path: Path,
     gsh_out: Path,
@@ -1276,7 +1249,7 @@ def _write_direct_gshapes(
     else:
         D_garment = gcore.compute_mhclo_morph_deltas(P_arr=P_arr, VI_arr=VI_arr, slot=slot)
     gsh_bytes = make_mpfb.godot_shapes(str(glb_path), lambda _n: gid, {"d_" + gid: D_garment})
-    gsh_out.write_bytes(gsh_bytes)
+    _replace_file(gsh_out, gsh_bytes)
     return len(gsh_bytes)
 
 
@@ -1385,8 +1358,16 @@ def _grid_samples(G: np.ndarray, closed: bool) -> np.ndarray:
     return np.concatenate(out, 0)
 
 
-def _seat_floating_ornaments(full_parts: List[Any], P_glb: np.ndarray, VI: np.ndarray, gid: str, hide: Optional[str] = None) -> Tuple[np.ndarray, List[str]]:
-    """Move small parts that float off the garment onto its surface; the moved parts' names (with how far)."""
+def _with_the_rest(full_parts: List[Any], grids: List[np.ndarray], k: int) -> Tuple[SimpleNamespace, List[SimpleNamespace]]:
+    """part k and the others as the assembler's rules take them, but where the .glb has them"""
+    now = [SimpleNamespace(P=g, closed=bool(getattr(p, "closed", False))) for g, p in zip(grids, full_parts)]
+    return now[k], [o for i, o in enumerate(now) if i != k and o.P.ndim == 3 and min(o.P.shape[:2]) >= 2]
+
+
+def _seat_floating_ornaments(full_parts: List[Any], P_glb: np.ndarray, VI: np.ndarray, gid: str, hide: Optional[str] = None,
+                             back: bool = False) -> Tuple[np.ndarray, List[str]]:
+    """Move small parts that float off the garment onto its surface; the moved parts' names (with how far). `back`: a back
+    piece, judged surface to surface as the assembler does (`_way_to_pack`): here a bolt 6 mm inside its quiver looks loose."""
     from scipy.spatial import cKDTree
 
     sizes = [int(np.prod(p.P.shape[:-1])) for p in full_parts]
@@ -1423,15 +1404,20 @@ def _seat_floating_ornaments(full_parts: List[Any], P_glb: np.ndarray, VI: np.nd
         # the piece: it is seated already (the trapper's warpaint was pulled 3.3 cm onto his hat before this)
         if gcore.BASE_TREE_GL is not None and float(gcore.BASE_TREE_GL.query(V)[0].min()) < gap:
             continue
-        q = tree.data[idx[j]]
-        t = (q - V[j]) * (1.0 - SEAT_KEEP / gap)
+        t = tree.data[idx[j]] - V[j]
+        if back:
+            t = gcore._way_to_pack(*_with_the_rest(full_parts, grids, k), touch=SEAT_MIN)
+            if t is None:
+                continue
+            gap = float(np.linalg.norm(t))
+        t = t * (1.0 - SEAT_KEEP / gap)
         P[part_of == k] += t
         grids[k] = grids[k] + t
         samp[k] = samp[k] + t
         moved.append(f"{getattr(p, 'name', '?')} {gap * 100:.1f} cm")
     if moved:
         print(f"  [seat] {gid}: " + "; ".join(moved))
-    _check_ornaments(full_parts, grids, samp, ext, gid, hide)
+    _check_ornaments(full_parts, grids, samp, ext, gid, hide, back)
     return P.astype(P_glb.dtype), moved
 
 
@@ -1448,7 +1434,7 @@ CHECK_FLAGS: List[str] = []
 
 
 def _check_ornaments(full_parts: List[Any], grids: List[np.ndarray], samp: List[np.ndarray], ext: List[float], gid: str,
-                     hide: Optional[str] = None) -> List[str]:
+                     hide: Optional[str] = None, back: bool = False) -> List[str]:
     from scipy.spatial import cKDTree
 
     bvh = getattr(gcore, "BVH", None)
@@ -1484,6 +1470,9 @@ def _check_ornaments(full_parts: List[Any], grids: List[np.ndarray], samp: List[
         if not rest:
             continue
         gap = float(cKDTree(np.concatenate(rest, 0)).query(V)[0].min())
+        if back and gap > CHECK_FLOAT:
+            way = gcore._way_to_pack(*_with_the_rest(full_parts, grids, k), touch=CHECK_FLOAT, reach=np.inf)
+            gap = 0.0 if way is None else float(np.linalg.norm(way))
         skin = float(gcore.BASE_TREE_GL.query(V)[0].min()) if gcore.BASE_TREE_GL is not None else np.inf
         if min(gap, skin) > CHECK_FLOAT:
             flags.append(f"{nm} floats {100 * min(gap, skin):.1f} cm off the piece and the skin")
@@ -1501,6 +1490,21 @@ def _flatten_parts(parts: Sequence[Any]) -> List[Any]:
         elif item is not None:
             flat.append(item)
     return flat
+
+
+def _only_what_the_outfit_pass_bent(P_ref: np.ndarray, P_new: np.ndarray, VI: np.ndarray, parts: List[Any], gid: str) -> np.ndarray:
+    """A back piece's core positions, but with each rigid part of its pack where it was assembled just now.
+
+    The outfit pass bends straps and capes. A pack's part that only stands elsewhere in the core piece was slid there by
+    the assembler of before 2026-12-25 (`_seat_small_parts` in core.py)."""
+    P = P_ref.copy()
+    pack = {id(p) for p in gcore._pack_parts(parts, gid)[0]}
+    ends = np.cumsum([0] + [int(np.prod(p.P.shape[:-1])) for p in parts])
+    for p, first, end in zip(parts, ends[:-1], ends[1:]):
+        own = (VI >= first) & (VI < end)
+        if id(p) in pack and own.any() and np.ptp(P_ref[own] - P_new[own], axis=0).max() < 1e-4:
+            P[own] = P_new[own]
+    return P
 
 
 def compile_godot_garment(
@@ -1563,7 +1567,7 @@ def compile_godot_garment(
                 legged=legged,
                 allow_floating=allow_floating,
             )
-            dst_glb.write_bytes((tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
+            _replace_file(dst_glb, (tmp_root / "pieces" / body_id / f"{gid}.glb").read_bytes())
             tmp_morph = tmp_root / "pieces" / body_id / f"{gid}.morph.bin"
             if tmp_morph.exists():
                 m_ents = make_mpfb.unpack_morphs(tmp_morph.read_bytes())
@@ -1593,6 +1597,8 @@ def compile_godot_garment(
     P_glb = glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["POSITION"]).astype(np.float32)
     N_glb = glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["NORMAL"]).astype(np.float32)
 
+    VI_tmp = np.rint(glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["_VIDX"]).reshape(-1)).astype(np.int64) if "_VIDX" in prim_tmp["attributes"] else np.zeros(0, np.int64)
+
     override_PN: Optional[Tuple[np.ndarray, np.ndarray]] = None
     if n_solidified == 0 and arms == 2:
         core_ref_glb = CORE_CHAR_DIR / "pieces" / body_id / f"{gid}.glb"
@@ -1603,6 +1609,9 @@ def compile_godot_garment(
                 P_ref = glbio.accessor(j_ref, b_ref, p_ref_prim["attributes"]["POSITION"]).astype(np.float32)
                 N_ref = glbio.accessor(j_ref, b_ref, p_ref_prim["attributes"]["NORMAL"]).astype(np.float32)
                 if P_ref.shape == P_glb.shape and N_ref.shape == N_glb.shape:
+                    if slot == "back" and len(VI_tmp):
+                        # the pass writes no normals, and an older core piece has parts inside out: they face as assembled now
+                        P_ref, N_ref = _only_what_the_outfit_pass_bent(P_ref, P_glb, VI_tmp, full_parts, gid), N_glb
                     max_d = float(np.abs(P_ref - P_glb).max())
                     if 0.0004 < max_d < 0.085:
                         P_glb, N_glb = P_ref, N_ref
@@ -1610,8 +1619,7 @@ def compile_godot_garment(
             except Exception:
                 pass
 
-    VI_tmp = np.rint(glbio.accessor(j_tmp, b_tmp, prim_tmp["attributes"]["_VIDX"]).reshape(-1)).astype(np.int64) if "_VIDX" in prim_tmp["attributes"] else np.zeros(0, np.int64)
-    P_seat, seated = _seat_floating_ornaments(full_parts, P_glb, VI_tmp, gid, entry.get("hide")) if len(VI_tmp) else (P_glb, [])
+    P_seat, seated = _seat_floating_ornaments(full_parts, P_glb, VI_tmp, gid, entry.get("hide"), slot == "back") if len(VI_tmp) else (P_glb, [])
     if seated:
         P_glb = P_seat
         override_PN = (P_glb, N_glb)
