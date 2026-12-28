@@ -39,6 +39,7 @@ var _queue: Array = []       # block keys to plan, nearest first
 var _results: Array = []
 var _rmutex := Mutex.new()
 var _task := -1
+var _asks: Array = []        # what stations asked for since the last plan
 var _c_near := Vector2(INF, INF)
 var _c_far := Vector2(INF, INF)
 var stats := {"blocks": 0, "instances": 0, "nodes": 0, "bodies": 0, "shapes": 0, "plan_ms": 0.0, "cells": 0, "by_class": {}}
@@ -65,6 +66,38 @@ func setup(ground: Object, opts := {}) -> void:
 	ctx["crags"] = crags
 	if crags:
 		Cat.crag_walls(ground.get("mat_ground") if "mat_ground" in ground else null)
+
+
+## whether a station may leave its plain rock to the land's scans (krock_asks.gd)
+func takes_asks() -> bool:
+	return G != null and bool(ctx["crags"])
+
+
+## the boulders of a station just built (krock_asks.gd `take`, this node's frame), laid with the next plan
+func ask(rows: Array) -> void:
+	_asks.append_array(rows)
+
+
+## what was asked for goes into the cells it lies in, and their blocks are planned again. (Never while a worker reads them: no task runs here.
+## A station is built 3.2 km off, past the rings, or before the first plan: a block is seldom drawn by then)
+func _take_asks() -> void:
+	if _asks.is_empty():
+		return
+	var by: Dictionary = ctx.get_or_add("asks", {})
+	var again := {}
+	for a: Array in _asks:
+		var far := 2.0 * float(a[2]) >= Crag.ASKED_FAR
+		var cm := Scatter.cell_m("far" if far else "near")
+		var at := Vector3i(floori(float(a[0]) / cm), floori(float(a[1]) / cm), int(far))
+		(by.get_or_add(at, []) as Array).append(a)
+		again[_bkey("f" if far else "n", floori(at.x / 2.0), floori(at.y / 2.0))] = true
+	_asks = []
+	_results = _results.filter(func(r: Array) -> bool: return not again.has(r[0]))
+	for bk: String in again:
+		if _blocks.has(bk):
+			_drop(bk)
+		if _wanted.has(bk) and not _queue.has(bk):
+			_queue.push_front(bk)
 
 
 func _exit_tree() -> void:
@@ -131,6 +164,8 @@ func update(eye: Vector3, walker := Vector3(INF, 0.0, 0.0)) -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		WorkerThreadPool.wait_for_task_completion(_task)
 		_task = -1
+	if _task < 0:
+		_take_asks()
 	if _task < 0 and not _queue.is_empty():
 		var batch: Array = _queue.slice(0, 6)
 		_queue = _queue.slice(6)
@@ -158,6 +193,7 @@ func plan_now(eye: Vector3, walker := Vector3(INF, 0.0, 0.0)) -> void:
 	if _task >= 0:
 		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
+	_take_asks()
 	var e2 := Vector2(eye.x, eye.z)
 	_c_near = e2
 	_c_far = e2

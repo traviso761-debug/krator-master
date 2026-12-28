@@ -11,6 +11,7 @@ only where a scene gives it the biomes' rules; without those it stays idle. The 
 | `krock_formation.gd` | tor, outcrop and rubble: `layout()` is pure data (the planner seats a formation like a rock), `bake()` merges the parts into one mesh with a hull a part, in memory only |
 | `krock_scatter.gd` | the planner: `plan_cell(G, tier, ix, iz, ctx)` gives a cell's records from the ground's own queries, the same in any order. Classes talus, meadow, riverbed, field (near, 64 m cells), erratic and outcrop (far, 256 m). Never on a face (`up < 0.80 - slope_shift`, the ground shader's own line), in a keep-out, on a trail or under water. Seated with every low support point at or under the ground, then buried by class and slope |
 | `krock_crag.gd` | the class `crag` ("Crags" below): `plan_cell(G, tier, ix, iz, ctx)`, records as the planner's |
+| `krock_asks.gd` | a station's plain boulders read out of its builder's meshes, as places for the scans ("A station's boulders" below) |
 | `krock_stream.gd` | the streamer under `SceneAnchor`: 128 m near blocks to 420 m, 512 m far blocks to 2.2 km, planned on a worker; one MultiMesh per piece, mirror and look a block, ranges from on-screen size, shadows from 0.5 m (near) and 2 m (far), convex bodies within 96 m of the walker; `krator_records` on each node |
 
 The landform pass of a station (`krator/biome_testbed_landforms.gd`) draws its boulders on these meshes when
@@ -20,7 +21,7 @@ every station's box (rule 8: the boxes the stations register with `xanadu/xa_sit
 has no sites: God's Hearth, Oidong and the High Rift, the Twins and the Catch), the towns' own ground (from 140 m off their lots, ways
 and fields, by the weight of their cut: `near_keep_outs`, `--held-squares` for the whole of its square) and their footprints. The land's loose
 stones (`LOOSE`: field, lone) do lie in a station's square, off its floors, its blocks and its pools as `data/xanadu-sphere/solids.json` has them:
-without them a square of 480 to 1,160 m was swept bare in the middle of stony country. Its standing rock is its builder's; a shot job may frame a rock with `"rocks_frame": "<class>"`.
+without them a square of 480 to 1,160 m was swept bare in the middle of stony country. Its standing rock is its builder's ("A station's boulders" below); a shot job may frame a rock with `"rocks_frame": "<class>"`.
 `ehighlands_open.gd` runs it on the Eastern Highlands' region ground (`_setup_rocks`, `--no-rocks`): kept out of every settlement's
 seat box, the cairns and the megaliths, and off the region's trails through `EhTrails.trail_near` (the scatter's ctx
 `trail_near` Callable, for a ground without its own). Test: `tests/third_party/ehighlands_rocks_test.gd`.
@@ -55,6 +56,16 @@ have a finer grain than the scans hold, the soils' granite (`GRAIN`): a picture 
 single stones wear its joints twice as large and to 75 m (smooth, a block of a metre was a sawn log). Single stones lie about in the turf too,
 half sunk, a few near each other and then none (the class `lone`). What is near the walker is solid. Kept out of what every class is kept out of,
 and off the trails. Only with `--soils`; `--no-crags` turns them off. Test: `tests/xanadu_crags_test.gd` (headless, on the drawn world).
+
+**A station's boulders** (2026-12-28, the class `asked`, `krock_asks.gd`): the stations' builders lay their plain rock as squashed balls a dozen
+facets round, with one picture stretched about the whole, up to 9 m across. In the open world such a lump is only asked for: `take(look, anchor)` reads
+where it lies, how long, deep and high it is and which way it lies out of the mesh (or the MultiMesh), hides the node, and `KRockStream.ask` lays a scan of
+that size there (`krock_crag.gd` `_asked`): a stone, a face and its back, or a cliff for the largest, and a stone or two broken off it, in the colour of its biome's
+rock, from 4 m of length with the far ring. It stands where the builder set it: only the trails keep it off. Taken: the Rift's horst crags and kopjes, the
+north and west rims' tors, the Chimes' banks, the Labyrinth's chaos blocks, the block fields of the Bowl, the Stalker Range and the outer wall. What is no plain
+rock stays the builder's own: ribs of ore, fault mirrors and the black tors under their iris lichen, rubbing stones, basalt columns. A new builder's plain
+boulders join by their node's name (`LUMPS`). `xanadu_open.gd` `_ask_station_rock` calls it for each station once it is built. Only where the crags stand;
+`--old-station-stone` leaves the lumps. Test: `tests/xanadu_station_rock_test.gd` (headless, on the drawn world).
 
 **Ledges** (2026-12-26, the class `ledge`, `_ledges` in `krock_crag.gd`): the rock that breaks out of a hillside of 19 to 63 degrees. Where the biome's
 rock lies in beds, a line of one to seven slabs, 2.4 to 17 m high, along the contour at the height at which a hard bed comes to the day

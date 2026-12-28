@@ -54,6 +54,7 @@ const XaTwins := preload("res://xanadu/xa_twins.gd")
 const XaTwinsTubesMount := preload("res://xanadu/xa_twins_tubes_mount.gd")
 const TestbedGrass := preload("res://krator/biome_testbed_grass.gd")
 const KRockStream := preload("res://krator/rocks/krock_stream.gd")
+const KRockAsks := preload("res://krator/rocks/krock_asks.gd")
 const WxHost := preload("res://krator/atmos_wx_host.gd")
 const WeatherFx := preload("res://krator/weather_fx.gd")
 const WeatherControl := preload("res://krator/weather_control.gd")
@@ -857,6 +858,7 @@ func _setup_world() -> void:
 		anchor.add_child(rocks)
 		rocks.call("setup", region, kept.merged({"seed": 0x524F434B, "slope_shift": 0.15, "lie": biome_lie()}))
 		metrics["rocks"] = {"keep_rects": (kept["keep_rects"] as Array).size(), "station_rects": kept["station_rects"], "open_stations": (kept.get("squares", []) as Array).size(), "keep_discs": (kept["keep_discs"] as Array).size(), "town_cuts": (kept.get("cuts", []) as Array).size()}
+		_ask_station_rock()
 		# THE WEST EXPANSION'S OWN ROCKS (xanadu/xa_west_rocks.gd; PLAN-WEST-EXPANSION.md): the rock stream above places the
 		# licensed packs and is idle without them; the west regions scatter rocks made here, by region and slope, seated on the
 		# drawn ground, out of the same keep-outs. --no-west-rocks
@@ -1716,10 +1718,31 @@ func gate_sites() -> void:
 	if cam == null or anchor == null:
 		return
 	var p := anchor.to_local(cam.global_position)
+	var built := 0
 	for root: Node3D in [gh_sites, oh_sites, twins_sites, bowl_se_sites, west_sites]:
 		if root != null and is_instance_valid(root):
 			gate_stats[str(root.name)] = SiteGate.update(root, p)
+			built += int(gate_stats[str(root.name)][3])
+	if built > 0:
+		_ask_station_rock()
 	gate_stats["Theodiga"] = XaDam.gate(anchor, cam.global_position)   # the levels and the town (the ruin stays)
+
+
+## A STATION'S PLAIN BOULDERS ARE LEFT TO THE LAND'S SCANNED ROCK (krator/rocks/krock_asks.gd): of every station built by now, once each
+func _ask_station_rock() -> void:
+	if rocks == null or not rocks.call("takes_asks"):
+		return
+	var n := 0
+	for root: Node3D in [gh_sites, oh_sites, twins_sites, bowl_se_sites, west_sites]:
+		if root == null or not is_instance_valid(root):
+			continue
+		for look: Node in root.get_children():
+			if look.has_meta("gate_box") and not look.has_meta("rock_asked") and not SiteGate.deferred(look as Node3D):
+				look.set_meta("rock_asked", true)
+				var rows := KRockAsks.take(look as Node3D, anchor)
+				rocks.call("ask", rows)
+				n += rows.size()
+	metrics["station_rock"] = int(metrics.get("station_rock", 0)) + n
 
 
 func _process(dt: float) -> void:

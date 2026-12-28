@@ -615,7 +615,12 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   do round it, off its floors, blocks and pools (`krock_scatter.gd` `LOOSE`; 2,918 of them in the High Rift's gjar, and 86 more would have lain on something); its standing rock is its builder's.
 - **The stations' own stone has its colour** (2026-12-27, `--old-station-stone`). The Rift's crags and Copper Glacier's and Firebliss's ore ribs stood in full daylight as black holes, at 0.3 to 0.5 % of
   the light. The bark shader's `desat_gain` is a gain on a picture turned grey, and their builders wrote it as an amount to take out: .08 on malachite, azurite, sulphur and the thermal mats, .85 on
-  a basalt whose picture reflects 1.2 %. Under .5 a picture keeps its own colours now (`mvg_region_look.gd` `_make_pbr_bark`), and the Rift's basalt has a gain that brings it to a basalt's 7 %.
+  a basalt whose picture reflects 1.2 %. Under .5 a picture keeps its own colours now (`mvg_region_look.gd` `_make_pbr_bark`), the Black Rim's
+  tors and moraine come to a basalt's 4 % (`rr_station_look.gd` `_black_rock`), and where the Rift's own crags are still drawn they wear the library's bedded basalt at 7 %.
+- **The stations' plain boulders are the land's scanned rock** (2026-12-28, `krator/rocks/krock_asks.gd`, the same switch). The builders lay them as squashed balls up to 9 m across,
+  a dozen facets round, with one picture stretched about the whole: at the outer wall one stood in front of a blurred slab and saw no ground. Each is read back out of its
+  mesh and a scan of its length and height laid there instead, in its biome's rock: the Rift's crags and kopjes, the north and west rims' tors, the Labyrinth's chaos blocks, the
+  block fields of the Bowl, the Stalker Range and the outer wall. Ribs of ore, fault mirrors, the black tors under their iris lichen, rubbing stones and columns stay as they were built.
 - **God's Hearth's pipes** (2026-12-26, `godot/shaders/hearth_fan_fold.gdshader`): the fans on their heads were peppered with black. A colour is worked out a little past its triangle's edge where a
   rib is thinner than a pixel, and ran under nothing; it is held to its own range now.
 

@@ -31,11 +31,13 @@ const SHOWS := 0.18            # a piece of which less than that would show is l
 const CLIFF := Vector2(0.20, 0.85)      # what a scan may be scaled by
 const FACE := Vector2(0.24, 0.95)
 const UP := 0.72               # a crag stands on ground no steeper than this (44 degrees): past it the wall itself is rock
+const ASKED_UP := 0.55         # and what a station's builder set stands on steeper ground too (57)
 const BY_WAY := 4              # as many a cell of the near ring may have by a trail
 const WAY_FAR := 40.0          # metres from a trail that count for that
 const WAY_OFF := Vector2(4.5, 13.0)     # and how far from its middle they stand
 const LONE := 5                # as many lone blocks a cell of the near ring may have, half sunk in the turf
 const LONE_WIDE := Vector2(0.7, 3.1)     # metres across
+const ASKED_FAR := 4.0         # metres long from which a station's boulder (krock_asks.gd) is laid with the far ring, to be seen past the near one's
 const LEDGES := 16             # lines of rock tried on a cell of the far ring
 const LEDGE_ON := Vector2(0.945, 0.80)  # none breaks out of ground less steep than the first (19 degrees), from the second on (37) as many as anywhere
 const LEDGE_UP := 0.48         # nor out of any steeper than this (61 degrees)
@@ -76,6 +78,8 @@ static func plan_cell(G: Object, tier: String, ix: int, iz: int, ctx: Dictionary
 			_crag(G, [at.x, at.y, lerpf(6.0, 14.0, _u(h, 5)), lerpf(0.8, 2.6, _u(h, 6) * _u(h, 7)), side, 1.0], h, row, false, ctx, out)
 		_wayside(G, salt, ix, iz, cm, ctx, out)
 		_lone(G, salt, ix, iz, cm, ctx, out)
+	for a: Array in (ctx.get("asks", {}) as Dictionary).get(Vector3i(ix, iz, int(far)), []):
+		_asked(G, a, ctx, out)
 	return out
 
 
@@ -196,6 +200,58 @@ static func _lone(G: Object, salt: int, ix: int, iz: int, cm: float, ctx: Dictio
 			lerpf(0.10, 0.34, _u(h, 12)), h, tone, row, ctx, out, UP, "lone")
 
 
+## what a station's builder laid as a lump (krock_asks.gd: a row of its take): a stone up to the size a scan of one is drawn at, from there on a face for
+## the high ones and for the low and the largest a cliff, its beds a bench of rock, with another behind it that looks the other way; as long, as deep and as
+## high over the ground as the lump was, and a stone or two broken off it
+static func _asked(G: Object, a: Array, ctx: Dictionary, out: Array) -> void:
+	var p := Vector2(a[0], a[1])
+	var long := 2.0 * float(a[2])
+	var deep := 2.0 * float(a[3])
+	var h := KRand.hash_ints(KRand.child(int(ctx["seed"]), "rocks.asked"), [roundi(p.x * 4.0), roundi(p.y * 4.0)])
+	var tall := maxf(float(a[4]) - float(G.call("height_at", p.x, p.y)), 0.22 * long)
+	var row: Object = (ctx["lie"] as Object).call("row_at", p.x, p.y)
+	var tone := Vector2(_u(h, 1), _u(h, 2))
+	# it looks across its length, to where the ground falls
+	var dir := Vector2.from_angle(float(a[5]) + PI * 0.5)
+	var n := Scatter.normal_at(G, p.x, p.y, 3.0)
+	if Vector2(n.x, n.z).dot(dir) < 0.0 or n.y > 0.995 and _u(h, 3) < 0.5:
+		dir = -dir
+	dir = dir.rotated((_u(h, 4) - 0.5) * 0.5)
+	var low := tall < 0.42 * long
+	var kinds: Array = ["cliff"] if low or long >= 6.6 else ["face1"]
+	if long < 1.5:
+		kinds = ["long", "tall", "block"]
+	elif long < 3.0:
+		kinds = ["block", "face2"]
+	elif long < 4.4:
+		kinds = ["block", "block", kinds[0]]
+	var nm: String = kinds[int(_u(h, 5) * (kinds.size() - 0.01))]
+	var size := _size(ctx, nm)
+	# (a lying scan's length may be its depth: a block's is)
+	var turned := size.z > size.x
+	var s := minf(long, SMALL.get(nm, INF)) / maxf(size.x, size.z)
+	var sy := clampf(tall / (size.y * float(OUT.get(nm, SHOWN))), s * 0.75, s * 1.5)
+	var sd := clampf(deep / minf(size.x, size.z), s * 0.75, s * 1.3)
+	var look := dir.rotated(PI * 0.5) if turned else dir
+	var had := out.size()
+	_put(G, nm, p, look, Vector3(sd if turned else s, sy, s if turned else sd), deg_to_rad(lerpf(LEAN.x, LEAN.y, _u(h, 6))) if long >= 3.0 else (_u(h, 6) - 0.5) * 0.3,
+		(_u(h, 7) - 0.5) * 0.2, 0.0, h, tone, row, ctx, out, ASKED_UP, "asked")
+	if out.size() == had or long < 3.0:
+		return
+	if nm == "cliff":
+		var k := lerpf(0.62, 0.84, _u(h, 8))
+		_put(G, nm, p - dir * size.z * sd * lerpf(0.30, 0.45, _u(h, 9)), (-dir).rotated((_u(h, 10) - 0.5) * 0.6), Vector3(s, sy, sd) * k,
+			deg_to_rad(lerpf(LEAN.x, LEAN.y, _u(h, 11))), (_u(h, 12) - 0.5) * 0.2, 0.04, h ^ 0x5A5A, tone, row, ctx, out, ASKED_UP, "asked")
+	for j in 1 + int(_u(h, 13) * 2.9):
+		var hj := KRand.mix32(h ^ (0x70000 + j * 131))
+		var q := p + dir * (deep * 0.5 + lerpf(0.2, 0.35 * long, pow(_u(hj, 1), 1.6))) + Vector2(-dir.y, dir.x) * (_u(hj, 2) - 0.5) * long * 1.1
+		var nj: String = ["long", "block"][int(_u(hj, 3) * 1.99)]
+		var zj := _size(ctx, nj)
+		var sj := lerpf(0.35, 1.3, pow(_u(hj, 4), 2.0)) / maxf(zj.x, zj.z)
+		_put(G, nj, q, Vector2.from_angle(_u(hj, 5) * TAU), Vector3(sj, sj * lerpf(0.8, 1.15, _u(hj, 6)), sj), (_u(hj, 7) - 0.5) * 0.6, (_u(hj, 8) - 0.5) * 0.6,
+			lerpf(0.05, 0.3, _u(hj, 9)), hj, tone, row, ctx, out, UP, "lone")
+
+
 static func _u(h: int, salt: int) -> float:
 	return KRand.unit(KRand.mix32(h ^ (salt * 0x9E3779B1 & 0x7FFFFFFF)))
 
@@ -281,13 +337,14 @@ static func _put(G: Object, name_: String, p: Vector2, dir: Vector2, sc: Vector3
 	var size := _size(ctx, name_)
 	var r := 0.5 * Vector2(size.x * sc.x, size.z * sc.z).length()
 	var g0: float = G.call("height_at", p.x, p.y)
-	if bool(gates["keep"]) and Scatter.kept_out(p.x, p.y, r, ctx, cls, g0):
+	var asked := cls == "asked"      # it stands where the station's builder set it: among that station's things, on the bank of its stream
+	if bool(gates["keep"]) and not asked and Scatter.kept_out(p.x, p.y, r, ctx, cls, g0):
 		return
 	if bool(gates["trail"]) and (G.has_method("trail_near") or ctx["trail_near"] is Callable):
 		var tn: Vector2 = G.call("trail_near", p.x, p.y) if G.has_method("trail_near") else (ctx["trail_near"] as Callable).call(p.x, p.y)
 		if tn.x < Scatter.TRAIL_PAD + r or Scatter.on_way(G, p.x, p.y, r):
 			return
-	if bool(gates["water"]):
+	if bool(gates["water"]) and not asked:
 		var L: Dictionary = G.call("lake_at", p.x, p.y)
 		if (not L.is_empty() and float(L["level"]) - g0 > -0.05) or float(G.call("wet_at", p.x, p.y)) > 0.55:
 			return
