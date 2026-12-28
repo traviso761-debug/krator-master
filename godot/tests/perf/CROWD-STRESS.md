@@ -70,8 +70,8 @@ All of it is off unless a host asks (`far_mesh_dist` is 0 by default), so every 
 1. **The far mesh** (`krator/character/kchar_far.gd`; `sim_crowd.far_mesh_dist`). Past 22 m a figure is drawn as one
    mesh on its own skeleton: every worn piece decimated to about 7 % of its triangles (`ImporterMesh`'s LODs; the
    topology cached per piece), the skin hidden under the clothes dropped, each vertex coloured from its texture at its
-   UV, one surface, one material, one skin of about 22 binds (the fingers', the face's and the cloth chains' weights
-   folded onto the hand, the head and the spine). The figure's own meshes are hidden **and taken off the skeleton**:
+   UV, one surface, one material, one skin of about 22 binds (the fingers' and the face's weights folded onto the hand
+   and the head, the cloth chains' onto the legs: below, "The far mesh's coats"). The figure's own meshes are hidden **and taken off the skeleton**:
    hidden, they still took every pose. A far mesh takes about 12 ms to build once its pieces are cached; a host builds
    them over the frames they are first wanted in (4 ms a frame), or all at once (`build_far_meshes()`).
 2. **Pose pacing.** A far figure's pose runs thirty times a second to 38 m, ten to 60 m, five beyond, each figure on its
@@ -124,3 +124,22 @@ time did not clearly move (200: 9.2 to 8.0 ms; 400: 15.1 to 17.1 ms, inside the 
 not what limits the near figures: their 14 draw calls each, their skinning and the pool's loop are. So it is left **off**
 in every build; the next lever for the near tier is merging a figure's pieces into fewer draws (a texture atlas an
 outfit), not fewer triangles.
+
+## The far mesh's coats (2026-12-24)
+
+A coat's cloth joints were folded onto the joint they hang from, the hips or the waist, so a far figure's coat was a stiff
+tube: it stood out behind whoever sat or bent, and a walker's thighs came through its front. **What hangs on cloth joints is
+now given to the legs when the mesh is built** (`_with_legs`), as trousers are bound: from the hip joints down the thighs and
+the shins, the two sides mixed across the middle; a cape the same, and what hangs from the head stays with it. It takes no
+work a frame and none of the cloth's joints, so a far figure still takes a shared pose. Two things more, both at the build:
+
+- The decimation is shown a coat bowed forward (`BOW`). Of a straight robe it kept a waist and a hem, 0.27 m without a row of
+  vertices, and that does not bend over a lap; now no gap is over 0.10 m.
+- What the coat covers is drawn in from its hem up (`UNDER`: trousers 3 cm, the skin in them 6), as the near figure's shader
+  does it. A decimated coat lies closer on them than they on the leg, and they showed through it in patches at the hips.
+
+How far the skirts stand off the thighs and shins at the worst, the middle of sixteen people in eight Dasri and Beast Rider
+outfits: sitting on a chair 0.54 m before and 0.26 m now, cross-legged 0.50 and 0.20, harvesting 0.49 and 0.24, walking 0.28
+and 0.21. A build costs what it did (headless on a 4-core cloud machine, the two in turn, twice: a dress's first 84 and 74 ms
+before, 82 and 73 now; again 10.6 and 9.5 before, 10.5 and 9.2 now). `far_mesh_test.gd` (headless, 20/20) checks each of
+these, and that a coat left on the hips would fail it.
