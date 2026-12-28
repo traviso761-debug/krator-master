@@ -193,6 +193,182 @@ func _process(dt: float) -> void:
 	step_crowd(dt, hr, rt, cam_pos)
 
 
+## WHO EACH FIGURE OF A POOL STANDS FOR (2026-12-28). A town has more people than figures, and gives the figures to those near the
+## eye. The nearest used to get figure 0, the next figure 1, each refresh anew, and each figure wore its own clothes whoever it stood
+## for: when one walked past another the two changed bodies. Now
+##   deal(held, cands, slots)  whoever has a figure keeps it for as long as he is among `cands` ([[distance, id]...], nearest first); a free
+##                             one goes to the nearest without; with none free, one nearer by DEAL_M than the farthest who has one takes that
+##   stand_for(slots, look)    each figure dressed as the person it was given to (`look` (id) -> a spec, krator/sim/town/kperson.gd;
+##                             {} leaves the figure as it is). Those not dressed yet are left out of what it returns, for step_external_pool
+const DEAL_M := 12.0
+func deal(held: Dictionary, cands: Array, slots: Array) -> Dictionary:
+	var dist := {}
+	for q: Array in cands:
+		dist[str(q[1])] = float(q[0])
+	var out := {}
+	var has := {}
+	var free: Array = []
+	for s: int in slots:
+		var id := str(held.get(s, ""))
+		if id != "" and dist.has(id) and not has.has(id):
+			out[s] = id
+			has[id] = true
+		else:
+			free.append(s)
+	var far: Array = []                  # those who have one, the farthest last; made when the free ones are gone
+	for q: Array in cands:
+		var id := str(q[1])
+		if has.has(id):
+			continue
+		var s := -1
+		if not free.is_empty():
+			s = _figure_for(id, free)
+			free.erase(s)
+		else:
+			if far.is_empty():
+				for t: int in out:
+					if not _busy_figure(t):
+						far.append([dist[out[t]], t])
+				far.sort()
+			if far.is_empty() or float((far[-1] as Array)[0]) < float(q[0]) + DEAL_M:
+				break
+			s = int((far.pop_back() as Array)[1])
+			has.erase(out[s])
+		out[s] = id
+		has[id] = true
+	return out
+
+
+## the free figure still dressed as this person, else the one longest without anybody
+func _figure_for(id: String, free: Array) -> int:
+	var best := int(free[0])
+	var top := INF
+	for s: int in free:
+		if s >= npcs.size():
+			continue
+		if str(npcs[s].get("who", "")) == id:
+			return s
+		var t := float(npcs[s].get("who_at", -1.0))
+		if t < top:
+			top = t
+			best = s
+	return best
+
+
+func _busy_figure(s: int) -> bool:
+	return s < npcs.size() and (bool(npcs[s].get("talking", false)) or bool(npcs[s].get("fight", false)))
+
+
+var _wear_task := -1            # reads the clothes of those waiting (prewarm, on a worker)
+var _wear_read := {}            # id -> true: read
+var dressed_n := 0              # figures dressed as somebody so far (a test reads it)
+func stand_for(slots: Dictionary, look: Callable, most := 1) -> Dictionary:
+	var out := {}
+	var wait: Array = []
+	for s: int in slots:
+		if s >= npcs.size():
+			continue
+		var id := str(slots[s])
+		if str(npcs[s].get("who", "")) == id or bool(npcs[s].get("fight", false)):
+			out[s] = id
+			npcs[s]["who_at"] = _sim_clock_sec
+		else:
+			wait.append(s)
+	if _wear_task >= 0:
+		if not KWorkers.pump(_wear_task):
+			return out
+		KWorkers.join(_wear_task)
+		_wear_task = -1
+	if wait.is_empty():
+		_wear_read.clear()
+		return out
+	var here := DisplayServer.get_name() == "headless"     # (no worker makes a mesh there)
+	var to_read: Array = []
+	for s: int in wait:
+		var id := str(slots[s])
+		var spec: Dictionary = look.call(id)
+		if spec.is_empty():
+			npcs[s]["who"] = id
+			out[s] = id
+		elif here or _wear_read.has(id):
+			if most > 0:
+				most -= 1
+				dress_as(s, id, spec)
+				out[s] = id
+		else:
+			_wear_read[id] = true
+			to_read.append(spec)
+	if not to_read.is_empty():
+		_wear_task = KWorkers.track(WorkerThreadPool.add_task(prewarm.bind(to_read), false, "clothes of those near"), "clothes of those near")
+	return out
+
+
+## figure `s` made to look like one person, on the figure's own bones when the body is the same
+func dress_as(s: int, id: String, spec: Dictionary) -> void:
+	var e: Dictionary = npcs[s]
+	var fig: Variant = e["fig"]
+	if not (fig is KCharFigure):
+		e["who"] = id
+		return
+	# its stand-ins off and gone: they are the last one's clothes
+	if bool(e.get("far_on", false)):
+		_far_swap(e, fig, 0.0, true)
+	if bool(e.get("mid_on", false)):
+		KCharMid.swap(fig, false)
+		e["mid_on"] = false
+	var far := e.get("far_mesh") as MeshInstance3D
+	if far != null:
+		far.get_parent().remove_child(far)
+		far.queue_free()
+	for k: String in ["far_mesh", "far_hid", "far_none", "seat_k", "last_snap_xz", "last_snap_y", "far_yaw"]:
+		e.erase(k)
+	var body := _body_of(spec, s)
+	if body != str(e["body"]):
+		var holder := e["actor"] as Node3D
+		holder.remove_child(fig)
+		(fig as Node).queue_free()
+		fig = create_cached_figure(body)
+		holder.add_child(fig)
+		(fig as Node).set_process(false)
+		e["fig"] = fig
+		e["body"] = body
+		e["carry_shown"] = ""
+		e.erase("carry_base")
+	var kfig := fig as KCharFigure
+	var rec := _record_of(spec, s, kfig.kit)
+	kfig.apply(rec)
+	kfig.drop_unworn()
+	kfig.set_process(false)
+	var sd := int(spec.get("seed", 0))
+	var P: Dictionary = _peoples_by_id.get(str(spec.get("people", "")), {})
+	var tier := str(spec.get("tier", ""))
+	var tier_s := String((P.get("tier_labels", {}) as Dictionary).get(tier, tier.replace("_", " ").capitalize()))
+	e["who"] = id
+	e["who_at"] = _sim_clock_sec
+	e["people"] = str(spec.get("people", ""))
+	e["tier"] = tier
+	e["seed"] = sd
+	e["age"] = rec.get("age")
+	e["label"] = tier_s
+	e["tier_label"] = "%s %s" % [String(P.get("name", "")), tier_s] if String(P.get("name", "")) != "" else tier_s
+	e["talk_name"] = str(spec.get("talk_name", tier_s))
+	e["talk_role"] = tier_s
+	e["cadence_jitter"] = 0.92 + 0.16 * fmod(float(sd) * 0.271, 1.0)
+	(e["actor"] as Node3D).set_meta("krator_piece_record", {"id": (e["actor"] as Node3D).name, "name": str(e["talk_name"]), "key": tier, "family": String(P.get("name", "")),
+		"culture": e["people"]})
+	kfig.play(_resolve_anim(kfig, "idle"))            # (never a frame with its arms out)
+	e["playing_clip"] = "idle"
+	kfig.cloth = false
+	kfig._process(0.12 + fmod(float(sd) * 0.09, 0.55))
+	dressed_n += 1
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _wear_task >= 0:
+		KWorkers.join(_wear_task)
+		_wear_task = -1
+
+
 func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) -> void:
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	_sim_clock_sec += clamped_dt
@@ -1263,6 +1439,14 @@ static func _record_of(spec: Dictionary, n: int, kit: Dictionary) -> Dictionary:
 		rec = build_child_record(sd, kit, people_id, float(spec["age"]))
 	else:
 		rec = build_cultural_record(sd, kit, people_id, String(spec.get("tier", "")), spec.get("region", null))
+	if spec.has("years") and spec.get("age") == null:          # one person's own (krator/sim/town/kperson.gd): his height, his years in face and hair
+		rec["scale"] = float(rec.get("scale", 1.0) if rec.get("scale") != null else 1.0) * float(spec.get("tall", 1.0))
+		var yr := float(spec["years"])
+		if not (rec.get("morph") is Dictionary):
+			rec["morph"] = {}
+		(rec["morph"] as Dictionary)["age"] = snappedf(clampf(remap(yr, 20.0, 82.0, KChar.AGE[0], KChar.AGE[1]), KChar.AGE[0], KChar.AGE[1]), 0.01)
+		if yr > 45.0 and rec.get("hair_color") != null:
+			rec["hair_color"] = KChar._mix(String(rec["hair_color"]), "#b8b4ae", clampf((yr - 45.0) / 25.0, 0.0, 1.0) * (0.6 + 0.4 * fmod(float(sd) * 0.137, 1.0)))
 	_prune_unbaked_pieces(kit, CHAR_DIR, rec)
 	return rec
 

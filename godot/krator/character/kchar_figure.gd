@@ -723,6 +723,21 @@ static func _pick(arr, keep: PackedInt32Array, nv: int):
 var _bone_ix := {}                         # bone name -> its index in this figure's skeleton (_live_meshes)
 
 
+## the pieces not worn now, let go: a crowd figure dressed as one person after another would keep all their clothes, and a hidden mesh
+## still takes every pose
+func drop_unworn() -> void:
+	for id: String in _live.keys():
+		var mi: MeshInstance3D = _live[id]
+		if mi.visible:
+			continue
+		_live.erase(id)
+		var pt: Dictionary = mi.get_meta("part") if mi.has_meta("part") else {}
+		if _cloth.has(pt.get("key", "")):
+			(_cloth[pt["key"]]["meshes"] as Array).erase(mi)
+		skeleton.remove_child(mi)
+		mi.free()
+
+
 func _live_meshes(part: Dictionary) -> Array:
 	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
 	var out := []

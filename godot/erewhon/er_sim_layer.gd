@@ -6,6 +6,7 @@ extends Node3D
 signal hero_recruited(ci: int)
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KPerson := preload("res://krator/sim/town/kperson.gd")
 const KratorCaravanSpawnerScript := preload("res://krator/caravan_spawner.gd")
 const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd")
 const KMover := preload("res://krator/kmover.gd")
@@ -618,7 +619,6 @@ func _people_of(id: String) -> void:
 		"members": [],
 		"pantry": {"grain": 10.0, "fish": 6.0, "fruit": 6.0, "water": 20.0},
 		"purse": 45.0 + 40.0 * _h(ci, 7),
-		"surname": ["Qorban", "Salim", "Vardhaman", "Tashkent", "Miras", "Kiran", "Oidong", "Shamsi"][households.size() % 8],
 	}
 	households.append(hh)
 	_hh_by[str(hh["id"])] = hh
@@ -629,6 +629,7 @@ func _people_of(id: String) -> void:
 		var c := {
 			"id": "er.cit.%d" % ci,
 			"home": id,
+			"born": "%s/%d" % [id, k],       # (what his name, looks, temper and skills are drawn from: person())
 			"hh": hh["id"],
 			"bed": _bed_at[places_reg.bed_take(id)],   # (n is at most the house's beds: lot_n above)
 			"age": age,
@@ -648,7 +649,6 @@ func _people_of(id: String) -> void:
 			"t0": 0.0,
 			"t1": 0.0,
 			"task_end": 0.0,
-			"name": "%s %s" % [["Ayan", "Zara", "Sorab", "Meera", "Khosrow", "Laleh", "Darius", "Nadia"][ci % 8], hh["surname"]],
 			"seed": ci,
 			"heat": 0.0,
 			"exposure": "home",
@@ -812,7 +812,7 @@ func _open_money() -> void:
 			"settlement": "erewhon", "name": id}, float(p["cash"]))
 	for hh: Dictionary in households:
 		KTownMoney.open_account(kmoney, {"id": _acct_hh(hh), "owner": str(hh["id"]), "kind": "household", "currency": CURRENCY,
-			"settlement": "erewhon", "name": "the house of %s" % str(hh["surname"])}, float(hh["purse"]))
+			"settlement": "erewhon", "name": "house %s" % str(hh["home"])}, float(hh["purse"]))
 	KTownMoney.open_account(kmoney, {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"}, PLAYER_PURSE)
 	for id2: String in kmoney.get("order"):
 		_mirror(id2)
@@ -2249,9 +2249,7 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		var cands: Array = _embody_cands(vp)
 		var outdoor := int(metrics["outdoor"])
 		cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
-		_slot_to_cit = {}
-		for i in range(mini(npcs.size(), cands.size())):
-			_slot_to_cit[i] = str((cands[i] as Array)[1])
+		_slot_to_cit = crowd.call("deal", _slot_to_cit, cands, range(npcs.size()))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 
@@ -2294,7 +2292,22 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 		e["yaw"] = float(cp2["yaw"])
 		e["moving"] = bool(cp2["moving"]) and time_moves
 		e["idle_clip"] = "idle"
-	crowd.call("step_external_pool", dt, viewer_pos, _slot_to_cit)
+	crowd.call("step_external_pool", dt, viewer_pos, crowd.call("stand_for", _slot_to_cit, _look_of))
+
+
+## WHO A CITIZEN IS: his name, body, temper and skills (krator/sim/town/kperson.gd), the same each time; a child's name takes his parents'
+func person(ci: int) -> Dictionary:
+	var c: Dictionary = citizens[ci]
+	var parents: Array = []
+	if str(c["age"]) == "child":
+		for id: String in (_hh(c)["members"] as Array).slice(0, 2):
+			parents.append(person(int(id.get_slice(".", 2))))
+	parents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["sex"]) == "m" and str(b["sex"]) != "m")
+	return KPerson.of("erehwon", c, parents)
+
+
+func _look_of(id: String) -> Dictionary:
+	return KPerson.look(person(int(id.get_slice(".", 2))))
 
 
 ## where the feet of one drawn at `p` are, over ground of height `gy`: the ground, unless the town knows what is laid on it
@@ -2316,13 +2329,14 @@ func get_citizen_status_data(ci: int) -> Dictionary:
 		return {}
 	var c: Dictionary = citizens[ci]
 	var hh := _hh(c)
+	var who := person(ci)
 	return {
 		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "EREHWON CITIZEN",
-		"name": str(c["name"]),
-		"subtitle": "%s · Xanadu" % str(c["tier"]).capitalize().replace("_", " "),
+		"name": str(who["name"]), "person": who,
+		"subtitle": "%s · Xanadu · %s" % [str(c["tier"]).capitalize().replace("_", " "), KPerson.line(who)],
 		"activity_code": str(c["act"]),
 		"activity_text": "%s at %s" % [str(c["act"]).capitalize(), str(c["place"])],
-		"household_summary": "%s · %.1f qud" % [str(hh["surname"]), float(hh["purse"])],
+		"household_summary": "%d in the house · %.1f qud" % [(hh["members"] as Array).size(), float(hh["purse"])],
 		"social_ties": [], "combat_summary": "", "combat_bars": [], "limbs": [], "need_bars": [],
 		"heat": heat_row(0.0, 22.0, "in Erehwon"),
 	}
