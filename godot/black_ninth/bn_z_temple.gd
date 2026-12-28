@@ -1,0 +1,611 @@
+extends RefCounted
+## III. THE TEMPLE OF THE TURNED WHEEL (PLAN.md, section 4). Its one image: a dark violet giant on a lotus, with his back to whoever comes in, and eight open
+## hands held out behind him. Its one light: a bowl of fire between his back and a five-metre wheel that turns against the hand; nine spokes of shadow go round
+## the whole hall. Its colour is crimson, and it is in the carpet, the lacquer and the coves. Axes: the house's (the origin is the tower's; one comes in at
+## the south, z 38, and walks north).
+##   the porch (a honeycomb vault), the shoes beside it; the nave with eight columns in the robes of eight Orders, and the ninth base, which has no column
+##   and a cushion on it (T2); the crossing under the tower, on four legs; the idol; his face, for whoever goes round: a mirror
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const Parts := preload("res://sanctum/sn_parts.gd")
+const O := preload("res://black_ninth/bn_orn.gd")
+const P := preload("res://black_ninth/bn_props.gd")
+const S := preload("res://black_ninth/bn_sculpt.gd")
+const BnMats := preload("res://black_ninth/bn_mats.gd")
+const KEYS := ["parch", "obs", "p.lant", "g.oil", "g.ember", "flame", "h.black", "h.red", "h.flag", "k.crimson", "l.crimson", "x.step"]
+
+const H := 12.4               # the hall: half its width; and how far north
+const PI_ := 7.4              # the legs of the tower stand from here outward
+const SOUTH := 30.4
+const NAVE := 12.9            # the nave's ceiling
+const LOW := 11.8             # the ceiling under the tower, before it steps up
+const IDOL := Vector3(0, 0, -5.6)
+const LOTUS := 1.30
+const HUB := Vector3(0, 7.05, -0.85)
+const FIRE := Vector3(0, 6.72, -3.15)
+const COLS := [15.0, 19.2, 23.4, 27.6]
+const COLX := 6.0
+const COLLARS := ["crimson", "saffron", "gold", "green", "turquoise", "blue", "violet", "white"]
+const TRAP := Rect2(-0.90, 6.9, 1.80, 2.2)      # x, z
+
+const NOTES := [
+	{"kind": "look", "id": "idol", "name": "He who looks the other way", "say": "Look at the giant", "sub": "He has his back to the door", "p": Vector3(0, 1.4, 11.6), "toward": Vector3(0, 6.0, -5.0), "view": true, "reach": 4.0,
+		"text": "*No. 1.* One idol, clay over cedar, eight metres. The Decree says that the Holy looks upon us. This one was made by people who had been looked upon.\n\nThe eight hands behind his back are open and the ninth is in front, where visitors do not see it. That is how it is done at court as well."},
+	{"kind": "look", "id": "wheel", "name": "The turned wheel", "say": "Look at the wheel", "sub": "It goes the other way", "p": Vector3(2.4, 1.4, 11.0), "toward": Vector3(0, 7.0, -0.9), "view": true, "reach": 3.2,
+		"text": "*No. 2.* One wheel, five metres and forty, gilt on iron. It hung in the Rainbow Temple at Qiblai and went with the sun for three hundred years. Here it is hung with its face to the wall, so that it goes against him, and nobody has had to push.\n\nThe ninth spoke is a sword. It was put in cold."},
+	{"kind": "look", "id": "face", "name": "His face", "say": "Look him in the face", "sub": "One has to go round him for it", "p": Vector3(0, 1.5, -11.4), "toward": Vector3(0, 7.1, -4.9), "view": true, "reach": 3.0,
+		"text": "*No. 1, the front.* It has no face. The polisher does it every *Sanḍē* with chalk and a thumb.\n\nPilgrims come round the corner with their eyes lowered, look up, and see who it was all along. Some of them stay."},
+	{"kind": "look", "id": "hands", "name": "The open hands", "say": "Look into the lowest hand", "sub": "There is something in it", "p": Vector3(0.95, 1.95, -0.6), "toward": Vector3(0.8, 2.6, -1.9), "reach": 2.4,
+		"text": "*No. 1, the hands.* The lowest two are worn bright. There is a hole in each palm the size of a qud, and a pipe down the arm. The pipe was my suggestion. I had not been here long and I wished to be useful."},
+	{"kind": "look", "id": "collars", "name": "The columns' collars", "say": "Look at the column", "sub": "Each of them is dressed", "at": [Vector3(5.2, 1.5, 23.4), Vector3(-5.2, 1.5, 19.2)], "reach": 2.2, "each": [[5.45, 0.0, 22.85, 6.55, 9.9, 23.95], [-6.55, 0.0, 18.65, -5.45, 9.9, 19.75]],
+		"text": "*Nos. 20 to 27.* Eight robes, one of each Order, let out at the seams to go round a column. The collars were kept so that one can tell whose they were.\n\nThe Violet one was not stolen. He came in it."},
+	{"kind": "look", "id": "cloaks", "name": "The monks at prayer", "say": "Look at the monks", "sub": "They are sitting very still", "at": [Vector3(4.0, 0.9, 19.9), Vector3(-4.0, 0.9, 16.1)], "reach": 2.0, "each": [[4.4, 0.0, 19.4, 5.4, 0.95, 20.4], [-5.4, 0.0, 15.6, -4.4, 0.95, 16.6]],
+		"text": "There is nobody in them. A winter cloak of yak felt stands by itself when one gets up, and the novices are proud of getting up without moving it.\n\nA pilgrim once confessed to this one for an hour. It was all taken down."},
+	{"kind": "look", "id": "throne", "name": "The Abbot's throne", "say": "Look at the throne", "sub": "Nine cushions", "p": Vector3(9.2, 1.3, 20.2), "reach": 2.8, "box": [9.9, 0.0, 19.0, 12.0, 3.6, 21.4],
+		"text": "*No. 9.* One high seat with nine cushions. Dust: eleven years of it. I wrote my number in it with one finger, the first week, and it is still there.\n\nHe sits on the stool."},
+	{"kind": "look", "id": "lamps", "name": "The butter lamps", "say": "Count the lamps", "sub": "There is a tally on the stand", "p": Vector3(-10.9, 1.2, 27.4), "reach": 2.2, "box": [-12.3, 0.4, 26.4, -11.3, 1.5, 29.6],
+		"text": "*No. 31.* A thousand and eight lamps, one for each name of the Holy that anybody could remember. They are counted every *Sanḍē*. It is always a thousand and seven.\n\nIt has been the task of four novices to find the one that is out. The fourth said that it was the one that counts, and was given a room of his own."},
+	{"kind": "look", "id": "song", "name": "The Song on the hangings", "say": "Look at the writing", "sub": "Gilt on black", "p": Vector3(5.0, 1.5, 17.1), "toward": Vector3(5.9, 7.5, 17.1), "view": true, "reach": 2.0,
+		"text": "*Nos. 40 to 45.* The Song, entire, in a fair hand, from the last word to the first. It is copied from the right edge by a man who cannot read.\n\nThat was held to be a safeguard. He has begun to hum."},
+	{"kind": "look", "id": "lions", "name": "The lions", "say": "Look at the lion", "sub": "Somebody has to watch the door", "at": [Vector3(9.4, 1.5, 15.4), Vector3(-9.4, 1.5, 15.4)], "reach": 2.4, "each": [[9.2, 0.0, 12.6, 10.6, 3.6, 14.6], [-10.6, 0.0, 12.6, -9.2, 3.6, 14.6]],
+		"text": "*Nos. 12, 13.* Two lions, basalt. He does not look at the door, so they do."},
+	{"kind": "look", "id": "ninth", "name": "The ninth base", "say": "Look at the cushion", "sub": "There is no column on this one", "p": Vector3(1.2, 0.8, 8.2), "reach": 1.9, "till": "fell.cushion", "box": [-0.66, 0.0, 7.35, 0.66, 0.62, 8.65],
+		"text": "*No. 28.* Nine bases, eight columns. One kneels on the ninth: it is what the cushion is for, and everybody can see that it is."},
+	{"kind": "look", "id": "shoes", "name": "Three hundred pairs", "say": "Look at the shoes", "sub": "Left by polite people", "p": Vector3(-9.6, 1.2, 34.0), "reach": 2.6, "box": [-13.5, 0.0, 32.1, -8.0, 2.4, 33.0],
+		"text": "*No. 14.* Shoes, three hundred and four pairs, and one. One takes them off before going in. It is a good custom and we have kept it.\n\nThe smallest are on the lowest shelf. He carried those down himself, the same evening, with the child asleep on his shoulder, and she was home before it was light. It is not in the book. I am telling you."},
+	{"kind": "look", "id": "vault", "name": "The honeycomb", "say": "Look up", "sub": "Persian work, or it was", "p": Vector3(0, 1.4, 34.6), "toward": Vector3(0, 9.0, 33.0), "view": true, "reach": 2.0,
+		"text": "The masters who can do this are at Xanadu, and none of them would come. So he was sent for a sister's wedding, by a letter in her hand.\n\nHe was very angry for a week. Then he saw how badly we had begun it."},
+]
+
+const HINTS := {
+	"Kneel on the cushion": {"sub": "As one does", "name": "The cushion", "box": [-0.66, 0.0, 7.35, 0.66, 0.62, 8.65]},
+	"Lay a coin in the hand": {"sub": "It is open", "name": "The lowest hand", "round": [0.35, 0.3, 0.3]},
+	"Pull the chain": {"sub": "It goes up to the wheel", "name": "The wheel's brake", "box": [-7.36, 0.6, 5.7, -7.0, 2.4, 6.3]},
+	"Beat the drum": {"sub": "Once is enough", "name": "The great drum", "round": [0.9, 1.3, 1.3]},
+	"Blow the horn": {"sub": "It takes two breaths", "name": "The long horn", "round": [0.5, 0.9, 0.6]},
+	"Take off your shoes": {"sub": "One does, here", "name": "An empty place on the rack", "round": [0.3, 0.1, 0.3]},
+	"Sit down on the throne": {"sub": "Nobody is looking", "name": "The Abbot's throne", "box": [9.9, 0.0, 19.0, 12.0, 3.6, 21.4]},
+	"Light the one that is out": {"sub": "There is always one", "name": "The thousand and eighth", "round": [0.12, 0.05, 0.16]},
+}
+
+## what lies about: [what, x, y, z, yaw, under its name, how many]
+const LIES := [
+	["incense", 5.0, 1.02, -11.1, 20.0, "On the table before his face", 4],
+	["lamp", -1.25, 1.02, -11.2, 0.0, "It is one of the counted ones"],
+	["candle", -8.35, 0.62, 35.9, 60.0, "On the bench where one sits to take them off", 2],
+	["shoe", -12.7, 0.02, 35.7, 150.0, "It has no place on the rack"],
+]
+
+const HOLDS := [
+	{"is": "coffer", "id": "sacristy", "p": Vector3(10.9, 0.0, 16.9), "yaw": -90.0, "w": 0.95, "d": 0.5, "h": 0.52, "name": "The sacristan's chest", "sub": "Lamp oil and spare cords", "says": "What a temple needs, and what a temple needs at night.",
+		"in": [{"name": "The upper tray", "sub": "Wicks, cones, a cloth", "with": [["incense", 8], ["candle", 3]]}, {"name": "Under the cloth", "sub": "It was folded with some care", "with": ["smoke", ["caltrop", 6]]}]},
+]
+
+
+static func materials(_m: Object) -> void:
+	pass
+
+
+static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Array:
+	return PackedVector2Array([Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)])
+
+
+static func circle(r: float, n := 48, c := Vector2.ZERO) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for j in n:
+		out.append(c + Vector2(cos(TAU * j / n), sin(TAU * j / n)) * r)
+	return out
+
+
+static func build(z: Node3D) -> void:
+	var k: Kit = z.get("k")
+	z.set_meta("start", [Vector3(0, 0.1, 35.4), 0.0])
+	_floor(z, k)
+	_walls(z, k)
+	_ceilings(z, k)
+	_nave(z, k)
+	_idol(z, k)
+	_wheel(z, k)
+	_trap(z)
+	_corners(z, k)
+	_porch(z, k)
+	_shoes(z, k)
+	_light(z, k)
+	_do(z, k)
+
+
+# ------------------------------------------------------------------ the floor
+static func _floor(_z: Node3D, k: Kit) -> void:
+	var t := TRAP
+	# the slab, with a hole in it under the ninth base
+	for q: Array in [[-H - 0.4, -H - 1.5, t.position.x, SOUTH + 0.8], [t.end.x, -H - 1.5, H + 0.4, SOUTH + 0.8], [t.position.x, -H - 1.5, t.end.x, t.position.y], [t.position.x, t.end.y, t.end.x, SOUTH + 0.8]]:
+		k.sol_floor(rect(q[0], q[1], q[2], q[3]), 0.0, 0.6)
+		k.flat("f.temple", rect(q[0], q[1], q[2], q[3]), 0.0)
+	for q: Array in [[Vector3(t.position.x, 0, t.position.y), Vector3(t.end.x, 0, t.position.y), Vector3.BACK], [Vector3(t.position.x, 0, t.end.y), Vector3(t.end.x, 0, t.end.y), Vector3.FORWARD],
+			[Vector3(t.position.x, 0, t.position.y), Vector3(t.position.x, 0, t.end.y), Vector3.RIGHT], [Vector3(t.end.x, 0, t.position.y), Vector3(t.end.x, 0, t.end.y), Vector3.LEFT]]:
+		var a: Vector3 = q[0]
+		var b: Vector3 = q[1]
+		k.quad("n.dry", a - Vector3(0, 1.5, 0), b - Vector3(0, 1.5, 0), b, a, q[2])
+	# the carpet: the only soft thing on the way to him, and it takes the shadows
+	var c := rect(-3.95, 10.4, 3.95, 29.0)
+	k.flat("c.rugt", rect(-3.35, 11.0, 3.35, 28.4), 0.014)
+	k.band("c.black", c, rect(-3.35, 11.0, 3.35, 28.4), 0.014)
+	k.band("c.crimson", rect(-3.75, 10.6, 3.75, 28.8), rect(-3.60, 10.75, 3.60, 28.65), 0.017)
+	for e: Array in [[c[0], c[1], Vector3.FORWARD], [c[1], c[2], Vector3.RIGHT], [c[2], c[3], Vector3.BACK], [c[3], c[0], Vector3.LEFT]]:
+		var a: Vector2 = e[0]
+		var b: Vector2 = e[1]
+		k.quad("c.black", Vector3(a.x, 0, a.y), Vector3(b.x, 0, b.y), Vector3(b.x, 0.014, b.y), Vector3(a.x, 0.014, a.y), e[2])
+	# rings round the throne: one walks in them, and they are worn on one side only
+	var o := Vector2(IDOL.x, IDOL.z)
+	k.band("n.rose", circle(6.35, 64, o), circle(5.05, 64, o), 0.008)
+	for r: Array in [[6.41, 6.35], [5.05, 4.99]]:
+		k.band("n.giltb", circle(r[0], 64, o), circle(r[1], 64, o), 0.010)
+
+
+# ------------------------------------------------------------------ the walls
+static func _walls(z: Node3D, k: Kit) -> void:
+	var mid := Vector2(0, 14)
+	var w := {"at": mid, "orders": 2, "od": 0.16, "os": 0.20, "revkey": "n.lac", "sillkey": "n.bas"}
+	# the south wall, and in it the door
+	k.wall("n.wash", Vector2(-H, SOUTH), Vector2(H, SOUTH), 1.4, 0.0, NAVE + 0.4, [{"s": H, "w": 4.4, "h": 7.2, "deep": 0.72},
+		{"s": 3.4, "w": 2.3, "h": 6.0, "y": 2.7, "head": "step", "n": 5, "rise": 1.2, "fill": "n.nich", "fill_d": 0.7, "shut": true, "metres": true},
+		{"s": 21.4, "w": 2.3, "h": 6.0, "y": 2.7, "head": "step", "n": 5, "rise": 1.2, "fill": "n.nich", "fill_d": 0.7, "shut": true, "metres": true}], w)
+	# the nave's two sides: a door to the way round, and two deep bays
+	for s: float in [-1.0, 1.0]:
+		k.wall("n.wash", Vector2(s * H, 12.4), Vector2(s * H, SOUTH), 1.5, 0.0, NAVE + 0.4, [{"s": 13.1, "w": 1.6, "h": 2.8, "deep": 1.5},
+			{"s": 7.4, "w": 6.6, "h": 8.6, "y": 0.0, "head": "step", "n": 7, "rise": 2.6, "fill": "n.mthang", "fill_d": 1.1, "shut": true, "metres": true, "nosill": true}], w)
+		k.wall("n.wash", Vector2(s * H, -PI_), Vector2(s * H, PI_), 1.4, 0.0, LOW + 0.2, [{"s": PI_, "w": 5.4, "h": 7.6, "y": 1.0, "head": "step", "n": 7, "rise": 2.2, "fill": "n.ox", "fill_d": 0.7, "shut": true}], w)
+	# the north: one sees the water through it
+	k.wall("n.wash", Vector2(-PI_, -H), Vector2(PI_, -H), 1.5, 0.0, LOW + 0.2, [{"s": PI_, "w": 7.0, "h": 7.0}], w.merged({"orders": 1}, true))
+	k.push(k.at(Vector3(0, 0, -H - 0.42)))
+	O.cusped(k, "n.ganch", 7.0, 7.0, {"spring": 3.9, "foils": 11, "back": true, "t": 0.2})
+	k.pop()
+	# a foot, a carved dado and a line along all of it; a band of twigs under the ceiling
+	for s: float in [-1.0, 1.0]:
+		for q: Array in [[12.4, 15.9], [23.7, 24.1], [26.9, SOUTH]]:
+			_dado(k, Vector2(s * H, q[0]), Vector2(s * H, q[1]), -s)
+	for q: Array in [[-H, -2.7], [2.7, H]]:
+		_dado(k, Vector2(q[0], SOUTH), Vector2(q[1], SOUTH), 0.0)
+	var round := PackedVector2Array([Vector2(-H, 12.4), Vector2(-H, SOUTH), Vector2(H, SOUTH), Vector2(H, 12.4)])
+	O.eave(k, round, NAVE - 1.3, 1.25, {"at": Vector2(0, 20), "deep": 0.40})
+	k.sweep("n.giltb", round, PackedVector2Array([Vector2(0, 0), Vector2(0.03, 0), Vector2(0.03, 0.05), Vector2(0, 0.05)]), 9.7, {"at": Vector2(0, 20)})
+	# the four legs of the tower
+	for sx: float in [-1.0, 1.0]:
+		for q: Array in [[Vector3(sx * 9.9, 0, 12.4), 0.0], [Vector3(sx * 7.4, 0, 9.9), -sx * PI * 0.5], [Vector3(sx * 9.9, 0, 7.4), PI], [Vector3(sx * 7.4, 0, -9.9), -sx * PI * 0.5], [Vector3(sx * 9.9, 0, -7.4), 0.0]]:
+			k.push(k.at(q[0], q[1]))
+			O.leg(k, 2.5, LOW)
+			k.pop()
+	# (the step from the nave's ceiling down to the tower's)
+	k.quad("n.wash", Vector3(-H, LOW - 0.02, 12.4), Vector3(H, LOW - 0.02, 12.4), Vector3(H, NAVE + 0.4, 12.4), Vector3(-H, NAVE + 0.4, 12.4), Vector3.BACK)
+
+
+## a dado along a wall from a to b; side: which way it faces along x (0: it is the south wall's)
+static func _dado(k: Kit, a: Vector2, b: Vector2, side: float) -> void:
+	var n := Vector3(side, 0, 0) if side != 0.0 else Vector3(0, 0, -1)
+	var A := Vector3(a.x, 0, a.y)
+	var B := Vector3(b.x, 0, b.y)
+	var yaw := atan2(n.x, n.z)
+	var c := (A + B) * 0.5
+	var L := A.distance_to(B)
+	k.push(k.at(c, yaw))
+	k.bx("n.bas", -L * 0.5, 0.0, -0.05, L * 0.5, 0.42, 0.14, 0.02, "nbew")
+	k.quad("n.yes", Vector3(-L * 0.5, 0.42, 0.05), Vector3(L * 0.5, 0.42, 0.05), Vector3(L * 0.5, 1.62, 0.05), Vector3(-L * 0.5, 1.62, 0.05), Vector3.BACK)
+	k.bx("n.bas.b", -L * 0.5, 1.62, -0.05, L * 0.5, 1.76, 0.12, 0.015, "nbew")
+	for y: float in [0.46, 1.54]:
+		k.bx("n.giltb", -L * 0.5, y, 0.0, L * 0.5, y + 0.035, 0.066, 0.0, "nbew")
+	k.pop()
+
+
+# ------------------------------------------------------------------ over one's head
+static func _ceilings(z: Node3D, k: Kit) -> void:
+	# the nave: painted beams on the columns and across, coffers between them
+	k.flat("n.coff", rect(-H, 12.4, H, SOUTH), NAVE, false)
+	for s: float in [-1.0, 1.0]:
+		O.beam(k, Vector2(s * COLX, 12.4), Vector2(s * COLX, SOUTH), NAVE + 0.01, 0.80, 0.62)
+	for q: float in [12.72] + COLS:
+		O.beam(k, Vector2(-H, q), Vector2(H, q), NAVE + 0.005, 0.52, 0.44, {"bay": 3.1})
+	# under the tower: four great beams from leg to leg, and between them the wheel in steps
+	for s: float in [-1.0, 1.0]:
+		O.beam(k, Vector2(-PI_, s * PI_), Vector2(PI_, s * PI_), LOW + 0.02, 1.15, 0.9, {"bay": 3.7})
+		O.beam(k, Vector2(s * PI_, -PI_), Vector2(s * PI_, PI_), LOW + 0.02, 1.15, 0.9, {"bay": 3.7})
+		k.flat("n.coff", rect(minf(s * PI_, s * H), -PI_, maxf(s * PI_, s * H), PI_), LOW, false)
+		k.flat("n.coff", rect(-PI_, minf(s * PI_, s * H), PI_, maxf(s * PI_, s * H)), LOW, false)
+	O.ceiling(k, [["sq", 7.35, LOW], ["oct", 6.1, LOW + 0.55], ["star", 4.55, LOW + 1.10], ["circ", 3.9, LOW + 1.65], ["circ", 2.3, LOW + 2.20]], "k.crimson", {"axle": 0.6, "hub": 0.5, "lip_h": 0.12})
+	z.get("cast_only").append([Transform3D(Basis.IDENTITY, Vector3(0, LOW + 2.9, 9.0)), Vector3(28.0, 0.3, 46.0)])
+
+
+# ------------------------------------------------------------------ the nave: eight columns, empty cloaks, hangings
+static func _nave(z: Node3D, k: Kit) -> void:
+	var m: RefCounted = z.get("mats")
+	for i in 8:
+		var s := -1.0 if i % 2 == 0 else 1.0
+		var at := Vector3(s * COLX, 0, COLS[i / 2])
+		k.put(O.column(k, NAVE - 0.79, 0.42, {"a": "tab.black", "b": "tab.ox", "collar": "col." + str(COLLARS[i]), "span": 3.4}), k.at(at, PI * 0.5))
+		k.sol_cyl(at, 0.62, 6.0)
+	# what the Song says, on black, between the columns
+	for i in 6:
+		var s := -1.0 if i % 2 == 0 else 1.0
+		O.hanging(k, m, "h.black", 1.9, 6.6, {"p": Vector3(s * (COLX - 0.06), 11.7, (COLS[i / 2] + COLS[i / 2 + 1]) * 0.5), "yaw": -s * PI * 0.5, "mat": {"strip": i}})
+	# those who pray: a table each side, and behind it winter cloaks that stand by themselves
+	for s: float in [-1.0, 1.0]:
+		for j in 2:
+			k.put(P.lowtable(k, 6.4, 0.32, 0.36), k.at(Vector3(s * 4.28, 0, 17.6 + 7.4 * j), PI * 0.5))
+		for j in 8:
+			var q := Vector3(s * 4.92, 0, 14.95 + 1.75 * j + (0.55 if j > 3 else 0.0))
+			var h := P.h1(j, int(s) + 5)
+			k.put(P.seat(k, "c.crimson" if j == 0 else "c.black"), k.at(q, -s * PI * 0.5))
+			if h > 0.22:
+				k.put(P.cloak(k, int(h * 37.0) % 3), Transform3D(Basis(Vector3.UP, -s * PI * 0.5 + (h - 0.6) * 0.5).scaled(Vector3(1.04, 0.92 + 0.14 * P.h1(j, 9), 1.04)), q + Vector3(0, 0.10, 0)))
+				k.sol_cyl(q, 0.36, 0.9)
+			var t := Vector3(s * 4.28, 0.36, q.z)
+			match j % 4:
+				0: k.put(P.bowl(k, "n.brz", 0.062), k.at(t))
+				1: O.light_butter(k, t)
+				2:
+					k.push(k.at(t, 0.2 * s))
+					k.bx("n.lac", -0.05, 0.0, -0.21, 0.05, 0.03, 0.21, 0.004)
+					k.bx("parch", -0.044, 0.03, -0.20, 0.044, 0.045, 0.20)
+					k.pop()
+				3: k.put(P.bowl(k, "n.gilt2", 0.05), k.at(t))
+	# coils of incense over the middle, each hung from its beam
+	for q: Array in [[-1.6, 9.6, 15.0, 0.62, false], [1.9, 10.4, 19.2, 0.74, false], [-2.2, 9.0, 23.4, 0.52, false], [2.4, 9.3, 27.6, 0.60, true], [-0.4, 10.8, 23.4, 0.86, false]]:
+		k.tube("n.ropek", PackedVector3Array([Vector3(q[0], NAVE - 0.5, q[2]), Vector3(q[0], q[1], q[2])]), 0.008, 4)
+		k.put(P.coil(k, q[3], 7, q[4]), k.at(Vector3(q[0], q[1], q[2]), float(q[0])))
+	for q: Array in [[Vector3(-COLX, 11.2, 15.0), Vector3(COLX, 11.2, 19.2)], [Vector3(COLX, 11.2, 23.4), Vector3(-COLX, 11.2, 27.6)]]:
+		O.flags(k, q[0], q[1], 1.1, {"gap": 0.56})
+	# over the door, on the inside: who else has been through it
+	k.put(S.skull(k), S.at(Vector3(0, 8.9, SOUTH - 0.02), PI, 2.5))
+	# the lions look at the door
+	for s: float in [-1.0, 1.0]:
+		k.push(k.at(Vector3(s * 9.9, 0, 13.55)))
+		k.sb("n.bas", -0.80, 0.0, -1.0, 0.80, 0.22, 1.05, 0.02)
+		k.sb("n.lac", -0.70, 0.22, -0.92, 0.70, 0.94, 0.95, 0.02)
+		k.bx("n.bas.b", -0.78, 0.94, -0.98, 0.78, 1.08, 1.02, 0.02)
+		for y: float in [0.30, 0.84]:
+			k.bx("n.giltb", -0.712, y, -0.9, 0.712, y + 0.03, 0.962)
+		k.put(S.lion(k), S.at(Vector3(0, 1.08, 0.12), 0.0, 1.55))
+		k.pop()
+
+
+# ------------------------------------------------------------------ the giant
+static func _idol(z: Node3D, k: Kit) -> void:
+	k.push(k.at(IDOL))
+	O.lotus(k, 3.95, LOTUS)
+	k.pop()
+	k.put(S.idol(k), S.at(IDOL + Vector3(0, LOTUS, 0), PI, 7.0))
+	# three broad steps up to his hands
+	k.stair("n.bas", 0.0, 0.0, 0.95, 3.6, 0.145, 0.32, 5)
+	k.sb("n.bas", -1.8, 0.0, -2.35, 1.8, 0.725, -0.65, 0.0)
+	for s: float in [-1.0, 1.0]:
+		k.sb("n.lac", minf(s * 1.8, s * 2.02), 0.0, -2.35, maxf(s * 1.8, s * 2.02), 0.95, 0.95, 0.02)
+		k.bx("n.giltb", minf(s * 1.79, s * 2.03), 0.90, -2.34, maxf(s * 1.79, s * 2.03), 0.925, 0.96)
+		k.push(k.at(Vector3(s * 1.91, 0.95, 0.70)))
+		k.lathe("n.brz", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.10, 0.0), Vector2(0.10, 0.02), Vector2(0.03, 0.07), Vector2(0.04, 0.22), Vector2(0.14, 0.30), Vector2(0.17, 0.36), Vector2(0.17, 0.36), Vector2(0.14, 0.35), Vector2(0.0, 0.33)]), 16)
+		k.put(O.flame(k, 0.07, 0.20), k.at(Vector3(0, 0.34, 0)))
+		k.pop()
+	# before his face, on the side nobody sees: a table for whoever comes round
+	k.push(k.at(Vector3(0, 0, -11.35)))
+	k.sb("n.lac", -2.6, 0.0, -0.36, 2.6, 0.92, 0.36, 0.015)
+	k.bx("n.bas.b", -2.7, 0.92, -0.42, 2.7, 1.0, 0.42, 0.015)
+	for y: float in [0.10, 0.80]:
+		k.bx("n.giltb", -2.62, y, -0.38, 2.62, y + 0.03, 0.38)
+	for j in 7:
+		k.put(P.bowl(k, "n.gilt2", 0.07), k.at(Vector3(-0.9 + 0.3 * j, 1.0, -0.26)))
+		if j != 2:
+			O.light_butter(k, Vector3(-0.9 + 0.3 * j, 1.0, 0.0), 0.0, 1.3)
+	for j in 6:
+		k.put(P.torma(k, j), k.at(Vector3((-2.35 + 0.24 * j) if j < 3 else (1.85 + 0.24 * (j - 3)), 1.0, -0.12 + 0.12 * (j % 2)), j * 1.3))
+	k.push(k.at(Vector3(1.45, 1.0, 0.16), 0.4))      # the polisher's: a cloth, a lump of chalk
+	k.bx("c.wool", -0.14, 0.0, -0.10, 0.14, 0.018, 0.10, 0.006)
+	k.ball("n.lime", Vector3(0.05, 0.045, 0.0), 0.034, 10, 0.8)
+	k.pop()
+	k.pop()
+	# lamps round the throne's foot, all but where one steps up
+	for j in 40:
+		var a := TAU * (j + 0.5) / 40.0
+		if absf(wrapf(a - PI * 0.5, -PI, PI)) > 0.62 and j != 23:
+			O.light_butter(k, IDOL + Vector3(cos(a) * 4.42, 0.0, sin(a) * 4.42), a, 1.25)
+	# what holds the wheel and the fire up
+	for s: float in [-1.0, 1.0]:
+		k.tube("n.iron", PackedVector3Array([Vector3(s * 0.05, HUB.y, HUB.z - 0.30), Vector3(s * 1.55, LOW + 0.3, HUB.z - 0.34)]), 0.030, 7)
+	k.tube("n.iron", PackedVector3Array([Vector3(0, HUB.y, HUB.z - 0.42), Vector3(0, HUB.y, HUB.z + 0.02)]), 0.075, 10, true)
+	k.shadeless(P.hanglamp(k, 0.36, 5.2))
+	k.put(P.hanglamp(k, 0.36, 5.2), k.at(FIRE))
+	for q: Array in [[0.0, 0.0, 1.0], [0.15, 0.08, 0.75], [-0.14, 0.09, 0.70], [0.02, -0.16, 0.82]]:
+		k.put(O.flame(k, 0.19, 0.62), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(q[2])), FIRE + Vector3(q[0], 0.0, q[1])))
+
+
+# ------------------------------------------------------------------ the wheel
+static func _wheel(z: Node3D, k: Kit) -> void:
+	var host: Node = z.get("host")
+	var q := Kit.new()
+	O.wheel(q, 2.7, {"rim": "n.gilt", "spoke": "n.gilt", "iron": "n.iron", "grip": "n.iron"})
+	var n: Node3D = z.call("mover", "Wheel", q, Transform3D(Basis.IDENTITY, HUB))
+	n.set_meta("w", 0.105)
+	var st := {"a": 0.35, "v": 1.0, "to": 1.0, "t": 0.0}
+	z.set_meta("wheel", st)
+	z.call("tick", func(dt: float) -> void:
+		if float(st["t"]) > 0.0:
+			st["t"] = float(st["t"]) - dt
+			if float(st["t"]) <= 0.0:
+				st["to"] = 1.0
+				host.call("sound", "chain", z.transform * HUB, 0.8)
+		st["v"] = move_toward(float(st["v"]), float(st["to"]), dt * 0.5)
+		st["a"] = fposmod(float(st["a"]) + dt * 0.105 * float(st["v"]), TAU)
+		n.transform = Transform3D(Basis(Vector3.BACK, float(st["a"])), HUB))
+	# its brake: a chain down the leg, with a ring in it
+	var at := Vector3(-PI_ + 0.20, 0, 6.0)
+	k.tube("n.iron", PackedVector3Array([Vector3(at.x, 1.35, at.z), Vector3(at.x, LOW - 1.3, at.z)]), 0.014, 5)
+	var ring := PackedVector3Array()
+	for j in 17:
+		ring.append(Vector3(at.x, 1.22 + cos(TAU * j / 16.0) * 0.12, at.z + sin(TAU * j / 16.0) * 0.12))
+	k.tube("n.iron", ring, 0.016, 6)
+	z.call("use", Vector3(at.x + 0.10, 1.25, at.z), "Pull the chain", func(_c: Dictionary) -> bool:
+		st["to"] = 0.0
+		st["t"] = 7.5
+		host.call("sound", "chain", z.transform * HUB, 1.0)
+		host.call("toast", "It stops", "Nine shadows stand still on the floor. Somewhere above you a pen stops too. Then the weight goes over, and everything goes on, the same way round as before.", 8.0)
+		host.call("set_flag", "wheel.stopped")
+		return true, {"reach": 1.9})
+
+
+# ------------------------------------------------------------------ T2, the cushion of honour
+static func _trap(z: Node3D) -> void:
+	var host: Node = z.get("host")
+	var q := Kit.new()
+	var w := TRAP.size.x * 0.5 - 0.008
+	var d := TRAP.size.y - 0.016
+	var up := Vector3(0, 0, 0.008)      # (its hinge is at its north edge: its own axes start there)
+	q.push(q.at(up))
+	q.flat("f.temple", rect(-w, 0, w, d), 0.0)
+	q.bx("n.iron", -w, -0.14, 0.0, w, -0.001, d, 0.0, "t")
+	var c := d * 0.5
+	q.bx("n.bas", -0.65, 0.0, c - 0.65, 0.65, 0.24, c + 0.65, 0.02, "b")
+	q.bx("n.bas", -0.55, 0.24, c - 0.55, 0.55, 0.36, c + 0.55, 0.02, "b")
+	q.push(q.at(Vector3(0, 0.36, c)))
+	P.cushion(q, 0.92, 0.22, "c.crimson")
+	q.pop()
+	q.sol_box(-w, -0.14, 0.0, w, 0.0, d)
+	q.sol_box(-0.65, 0.0, c - 0.65, 0.65, 0.50, c + 0.65)
+	q.pop()
+	var hinge := Transform3D(Basis.IDENTITY, Vector3(0, 0, TRAP.position.y))
+	var lid: Node3D = z.call("mover", "Trap", q, hinge, true)
+	var st := {"open": 0.0, "to": 0.0, "t": 0.0}
+	z.set_meta("trap", st)
+	z.call("tick", func(dt: float) -> void:
+		if float(st["t"]) > 0.0:
+			st["t"] = float(st["t"]) - dt
+			if float(st["t"]) <= 0.0:
+				st["to"] = 0.0
+		var was: float = st["open"]
+		st["open"] = move_toward(was, float(st["to"]), dt * (3.2 if float(st["to"]) > 0.5 else 0.28))
+		if float(st["open"]) != was:
+			lid.transform = hinge * Transform3D(Basis(Vector3.RIGHT, 1.52 * float(st["open"])), Vector3.ZERO))
+	var fall := func() -> void:
+		st["to"] = 1.0
+		st["t"] = 5.0
+		host.call("set_flag", "fell.cushion")
+		host.call("sound", "slab", z.transform * Vector3(0, 0, 8.0), 1.0)
+		if (host.get("zones") as Dictionary).has("under"):
+			(host.get("zones") as Dictionary)["under"].call("receive", "cushion")
+		host.call("haul", PackedVector3Array([Vector3(0, 0.45, 8.0), Vector3(0, -0.6, 8.05), Vector3(0, -11.2, 8.1), Vector3(0, -13.2, 8.1)]), 1.75, {"fall": true, "dark": 1.0, "then": func() -> void:
+			host.call("haul", PackedVector3Array([Vector3(0, -13.2, 8.1), Vector3(2.6, -12.6, 9.4), Vector3(4.6, -11.98, 10.4)]), 3.4, {"then": func() -> void:
+				host.call("toast", "The Charity", "It is black, and it is not deep. A square of red light lies on the water where one came from, and then it gets narrower.\n\n*Everybody kneels where the cushion is,* says a tag on the lowest rung. *I have asked them to use a plainer one.*", 12.0)})})
+	z.call("use", Vector3(0, 0.62, 8.9), "Kneel on the cushion", func(_c: Dictionary) -> bool:
+		host.call("haul", PackedVector3Array([Vector3((host.get("walker") as Node3D).global_position), Vector3(0, 0.5, 8.05)]), 0.9, {"look": Vector3(0, 7.0, -3.0), "then": func() -> void: fall.call()})
+		return true, {"reach": 1.9})
+	z.call("snare", Vector3(0, 0.6, 8.0), Vector3(0.34, 0.45, 0.34), fall, {"again": true})
+
+
+# ------------------------------------------------------------------ the two sides: a throne nobody uses, and those who make the noise
+static func _corners(z: Node3D, k: Kit) -> void:
+	var host: Node = z.get("host")
+	# in the east bay: nine cushions, and the stool
+	k.push(k.at(Vector3(11.45, 0, 20.2), -PI * 0.5))
+	k.sb("n.bas", -1.35, 0.0, -1.0, 1.35, 0.20, 1.15, 0.02)
+	k.sb("n.lac", -1.10, 0.20, -0.90, 1.10, 1.05, 0.72, 0.02)
+	k.bx("n.bas.b", -1.16, 1.05, -0.94, 1.16, 1.13, 0.78, 0.015)
+	for y: float in [0.28, 0.94]:
+		k.bx("n.giltb", -1.112, y, -0.8, 1.112, y + 0.03, 0.732)
+	for j in 3:
+		k.push(k.at(Vector3(-0.72 + 0.72 * j, 0.62, 0.722)))
+		k.put(O.boss(k, 0.17), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.4), Vector3.ZERO))
+		k.pop()
+	var y0 := 1.13
+	for j in 9:
+		k.push(k.at(Vector3(0.012 * sin(j * 2.3), y0, -0.06 + 0.012 * cos(j * 3.1)), 0.03 * sin(j * 1.7)))
+		P.cushion(k, 1.30 - 0.035 * j, 0.115, ["c.crimson", "c.black", "c.violet", "c.crimson", "c.black", "c.gold", "c.crimson", "c.black", "c.crimson"][j])
+		k.pop()
+		y0 += 0.098
+	# its back: flames cut in black wood round the turned wheel
+	var fl := PackedVector2Array()
+	for j in 33:
+		var a := PI * j / 32.0
+		var r := 1.0 + 0.17 * absf(sin(a * 9.0))
+		fl.append(Vector2(cos(a) * r * 1.02, 2.35 + sin(a) * r * 1.35))
+	fl.append(Vector2(-1.02, 1.1))
+	fl.append(Vector2(1.02, 1.1))
+	k.push(k.at(Vector3(0, 0, -0.86)))
+	O.slab(k, "n.lac", fl, -0.06, 0.05, {"bot": true})
+	var l := PackedVector3Array()
+	for v: Vector2 in fl.slice(0, 33):
+		l.append(Vector3(v.x, v.y, 0.055))
+	k.tube("n.gilt", l, 0.022, 6)
+	k.push(k.at(Vector3(0, 2.75, 0.10)))
+	O.wheel(k, 0.52, {"beads": false, "seg": 40})
+	k.pop()
+	k.pop()
+	k.pop()
+	k.put(P.stool(k), k.at(Vector3(9.35, 0, 20.75), 0.35))
+	z.call("use", Vector3(10.35, 1.5, 19.75), "Sit down on the throne", func(_c: Dictionary) -> bool:
+		if bool(host.call("lean", z.transform * Vector3(10.9, 2.95, 20.2), z.transform * Vector3(0, 2.4, 19.0))):
+			host.call("set_flag", "sat.throne")
+			host.call("sound", "cloth", z.transform * Vector3(11.0, 2.0, 20.2), 1.0)
+			host.call("toast", "Nine cushions", "A great deal of dust, and no draught, and one sees the whole hall. One also sees, from here only, that every cloak on the other side has a pair of shoes under it.", 9.0)
+		return true, {"reach": 2.4})
+	# in the west bay: the drum, two horns, a gong
+	k.put(P.drum(k), k.at(Vector3(-10.9, 0, 21.6), PI * 0.5 - 0.35))
+	for j in 2:
+		k.put(P.horn(k), k.at(Vector3(-11.3, 0, 17.3 + 1.0 * j), PI * 0.5 - 0.08 + 0.16 * j))
+		k.put(P.seat(k), k.at(Vector3(-11.75, 0, 17.3 + 1.0 * j), PI * 0.5))
+	z.call("use", Vector3(-10.2, 1.45, 21.35), "Beat the drum", func(_c: Dictionary) -> bool:
+		host.call("sound", "drum", z.transform * Vector3(-10.9, 1.4, 21.6), 1.0)
+		host.call("toast", "Once", "It goes out through the door and across the hollow, and comes back from the far wall as if it had been somebody else. In the kitchen they put down the ladle.", 7.0)
+		host.call("set_flag", "drum")
+		return true, {"reach": 2.2})
+	z.call("use", Vector3(-10.9, 1.05, 17.35), "Blow the horn", func(_c: Dictionary) -> bool:
+		host.call("sound", "horn", z.transform * Vector3(-8.2, 0.5, 17.3), 1.0)
+		host.call("toast", "Two breaths", "It is so low that it is felt in the teeth. The butter shakes in the lamps.", 6.0)
+		return true, {"reach": 1.9})
+	# the lamps, in ranks along the walls. (1,008 of them with those round the throne and on the stands under the tower)
+	for q: Array in [[Vector3(-H + 0.10, 0, 28.0), PI * 0.5, 3.0, 5, 19], [Vector3(H - 0.10, 0, 28.0), -PI * 0.5, 3.0, 5, 19], [Vector3(-6.4, 0, SOUTH - 0.10), PI, 5.0, 4, 31], [Vector3(6.4, 0, SOUTH - 0.10), PI, 5.0, 4, 31],
+			[Vector3(-H + 0.06, 0, 0.0), PI * 0.5, 5.0, 6, 31], [Vector3(H - 0.06, 0, 0.0), -PI * 0.5, 5.0, 6, 31]]:
+		k.push(k.at((q[0] as Vector3) + Basis(Vector3.UP, q[1]) * Vector3(0, 0, 0.17 * float(q[3])), q[1]))
+		O.butter_rows(k, q[2], q[3], q[4])
+		k.pop()
+	k.put(P.tag(k), k.at(Vector3(-11.32, 1.02, 26.45), PI * 0.5))
+	# hands that hold lamps, out of the south legs and the wall by the door
+	for q: Array in [[Vector3(-7.2, 3.3, 12.53), 0.0], [Vector3(12.2, 3.3, 12.53), 0.0], [Vector3(-3.6, 3.4, SOUTH - 0.02), PI], [Vector3(3.6, 3.4, SOUTH - 0.02), PI]]:
+		k.put(S.sconce(k), S.at(q[0], q[1], 2.1))
+		var f: Vector3 = (q[0] as Vector3) + Basis(Vector3.UP, q[1]) * (Vector3(-0.02, 0.245, 0.42) * 2.1)
+		k.put(O.flame(k, 0.09, 0.26), k.at(f))
+
+
+# ------------------------------------------------------------------ the porch
+static func _porch(z: Node3D, k: Kit) -> void:
+	var y := 12.0
+	var at := Vector2(0, 35)
+	k.sol_floor(rect(-6.4, SOUTH + 0.7, 6.4, 38.3), 0.0, 0.6)
+	k.flat("f.nflag", rect(-6.4, SOUTH + 0.7, 6.4, 38.3), 0.0)
+	k.band("n.giltb", rect(-4.6, 32.6, 4.6, 37.4), rect(-4.55, 32.65, 4.55, 37.35), 0.006)
+	# the wall one goes through
+	k.wall("n.stone", Vector2(-6, 31.8), Vector2(6, 31.8), 0.72, 0.0, 6.6, [{"s": 6.0, "w": 4.4, "h": 7.2, "deep": 0.72}], {"at": at, "revkey": "n.lac"})
+	k.push(k.at(Vector3(0, 0, 31.8)))
+	k.quad("n.stone", Vector3(-6, 6.6, 0), Vector3(-2.2, 6.6, 0), Vector3(-2.2, 7.3, 0), Vector3(-6, 7.3, 0), Vector3.BACK)
+	k.quad("n.stone", Vector3(2.2, 6.6, 0), Vector3(6, 6.6, 0), Vector3(6, 7.3, 0), Vector3(2.2, 7.3, 0), Vector3.BACK)
+	k.quad("n.stone", Vector3(-6, 7.2, 0), Vector3(6, 7.2, 0), Vector3(6, y, 0), Vector3(-6, y, 0), Vector3.BACK)
+	O.frame(k, 4.4, 7.2, {"hue": "crimson", "out": 0.62, "hood": false})
+	k.pop()
+	# its two sides, each with a deep seat for whoever waits; on the left the shoes
+	for s: float in [-1.0, 1.0]:
+		var ops: Array = [{"s": 2.6, "w": 3.0, "h": 4.6, "y": 0.62, "head": "step", "n": 5, "rise": 1.3, "fill": "n.zel", "fill_d": 0.9, "shut": true, "metres": true}] if s > 0.0 else [{"s": 2.6, "w": 1.2, "h": 2.4, "deep": 0.7}]
+		k.wall("n.stone", Vector2(s * 6, 31.8), Vector2(s * 6, 38), 0.9, 0.0, 7.0, ops, {"at": at, "orders": 1, "od": 0.14, "os": 0.16, "revkey": "n.lac"})
+	k.push(k.at(Vector3(-6, 0, 34.4), PI * 0.5))
+	O.frame(k, 1.2, 2.4, {"hue": "crimson", "out": 0.34})
+	k.pop()
+	O.eave(k, PackedVector2Array([Vector2(-6, 38), Vector2(-6, 31.8), Vector2(6, 31.8), Vector2(6, 38)]), 7.55, 0.8, {"at": at, "deep": 0.34})
+	k.push(k.at(Vector3(0, 8.3, 37.9)))
+	O.honeycomb(k, 11.9, 6.1, 5.2, {"tiers": 8, "cell": 0.95, "keys": ["n.ganch", "n.ox", "n.ganch", "n.mgilt"]})
+	k.pop()
+	# lanterns, and what the wall says to whoever can read it
+	for q: Array in [[-3.2, 34.6, 3.4], [3.2, 34.6, 3.4], [0.0, 36.4, 2.5]]:
+		k.put(O.lantern(k, q[2], 0.42, 1.0), k.at(Vector3(q[0], 9.6, q[1])))
+		k.tube("n.iron", PackedVector3Array([Vector3(q[0], 9.6, q[1]), Vector3(q[0], 12.6, q[1])]), 0.008, 4)
+	P.gates(z, "Gate", Transform3D(Basis.IDENTITY, Vector3(0, 0, 31.1)), 4.4, 7.2, {"rest": [1.30, 1.42], "near": 3.2, "speed": 0.35, "full": 1.52, "sound": 1.0})
+	for s: float in [-1.0, 1.0]:      # the doors to the way round
+		P.gates(z, "Kora%s" % ("E" if s > 0.0 else "W"), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * (H + 1.42), 0, 25.5)), 1.6, 2.8, {"one": true, "near": 2.2})
+		k.push(k.at(Vector3(s * H, 0, 25.5), -s * PI * 0.5))
+		O.frame(k, 2.4, 3.2, {"hue": "crimson", "out": 0.34})
+		k.pop()
+
+
+# ------------------------------------------------------------------ three hundred pairs
+static func _shoes(z: Node3D, k: Kit) -> void:
+	var host: Node = z.get("host")
+	var c := Vector2(-10.5, 34.3)
+	k.sol_floor(rect(-13.8, 31.8, -6.3, 36.8), 0.0, 0.5)
+	k.flat("f.board", rect(-13.6, 32.0, -6.3, 36.6), 0.0)
+	var o := {"at": c, "revkey": "n.lac"}
+	k.wall("n.wash", Vector2(-7.4, 32.0), Vector2(-7.4, 36.6), 0.72, 0.0, 3.4, [{"s": 2.4, "w": 1.2, "h": 2.4, "deep": 0.72}], o)
+	k.wall("n.wash", Vector2(-13.6, 36.6), Vector2(-7.4, 36.6), 0.8, 0.0, 3.4, [], o)
+	k.wall("n.wash", Vector2(-13.6, 32.0), Vector2(-7.4, 32.0), 0.8, 0.0, 3.4, [], o)
+	k.wall("n.wash", Vector2(-13.6, 32.0), Vector2(-13.6, 36.6), 0.8, 0.0, 3.4, [], o)
+	k.flat("n.plank", rect(-13.6, 32.0, -7.4, 36.6), 3.4, false)
+	for x: float in [-12.4, -10.9, -9.4, -7.9]:
+		k.bx("n.beam", x - 0.09, 3.18, 32.0, x + 0.09, 3.41, 36.6, 0.01, "tns")
+	# the racks: along the north wall and the west one, seven shelves
+	var i := 0
+	for q: Array in [[Vector3(-10.6, 0, 32.0), 0.0, 5.7], [Vector3(-13.6, 0, 34.75), PI * 0.5, 3.4]]:
+		k.push(k.at(q[0], q[1]))
+		var w: float = q[2]
+		for b in int(w / 0.95) + 1:
+			var x := lerpf(-w * 0.5, w * 0.5, float(b) / int(w / 0.95))
+			k.bx("n.plank", x - 0.018, 0.0, 0.0, x + 0.018, 2.42, 0.34, 0.003)
+		for s in 8:
+			var y := 0.06 + 0.33 * s
+			k.bx("n.plank", -w * 0.5, y, 0.0, w * 0.5, y + 0.022, 0.34, 0.003, "n")
+			if s == 7:
+				continue
+			var n := int(w / 0.245)
+			for j in n:
+				i += 1
+				if P.h1(i, 21) < 0.06:
+					continue
+				var kind := i * 7 + s
+				if s == 0:
+					kind = 7 if i % 3 else 11      # (the smallest, on the lowest shelf)
+				k.put(P.pair(k, kind), k.at(Vector3(-w * 0.5 + w * (j + 0.5) / n + 0.02 * (P.h1(i, 4) - 0.5), y + 0.022, 0.055), 0.20 * (P.h1(i, 5) - 0.5)))
+		k.sol_box(-w * 0.5, 0.0, 0.0, w * 0.5, 2.4, 0.36)
+		k.pop()
+	k.sb("n.tar", -9.9, 0.36, 35.75, -7.7, 0.42, 36.2, 0.01)      # a bench
+	for x: float in [-9.7, -7.95]:
+		k.bx("n.tar", x - 0.03, 0.0, 35.8, x + 0.03, 0.36, 36.15, 0.006)
+	k.put(P.broom(k), Transform3D(Basis(Vector3.RIGHT, 0.10) * Basis(Vector3.BACK, 0.05), Vector3(-7.62, 0.0, 36.32)))
+	k.put(O.hexlamp(k, 0.5, 0.17, 0.32), k.at(Vector3(-10.4, 3.2, 34.6)))
+	z.call("omni", Vector3(-10.4, 2.05, 34.6), Color(1.0, 0.70, 0.38), 1.15, 5.5, {"shadow": true, "fog": 0.3, "gi": 0.8})
+	P.gates(z, "ShoeDoor", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-6.78, 0, 34.4)), 1.2, 2.4, {"one": true, "near": 1.9})
+	var mine := Kit.new()
+	mine.put(P.pair(mine, 1), Transform3D.IDENTITY)
+	var n: Node3D = z.call("mover", "YourShoes", mine, Transform3D(Basis(Vector3.UP, 0.1), Vector3(-8.35, 1.072, 32.055)))
+	n.visible = false
+	z.call("use", Vector3(-8.35, 1.25, 32.42), "Take off your shoes", func(_c: Dictionary) -> bool:
+		n.visible = true
+		host.call("set_flag", "shoes")
+		host.call("sound", "cloth", z.transform * Vector3(-8.3, 1.0, 32.4), 0.7)
+		host.call("toast", "Three hundred and five", "There is an empty place on the rack, and it is the right size. The floor is cold. One makes no noise at all.", 7.0)
+		return true, {"reach": 2.0, "until": func() -> bool: return bool(host.call("has", "shoes"))})
+
+
+# ------------------------------------------------------------------ light
+static func _light(z: Node3D, _k: Kit) -> void:
+	# THE lamp. It stands between his back and the wheel: what it throws on the floor is the wheel, and on the walls to either side his arms
+	z.call("omni", FIRE + Vector3(0, 0.38, 0), Color(1.0, 0.60, 0.28), 9.0, 46.0, {"shadow": true, "cube": true, "att": 0.72, "fog": 2.4, "spec": 0.7, "bias": 0.06, "blur": 1.3, "name": "Fire", "gi": 1.0})
+	# the butter: ranks of small flames, one lamp for each rank
+	for q: Array in [[Vector3(-10.9, 1.5, 28.0), 1.0], [Vector3(10.9, 1.5, 28.0), 1.0], [Vector3(-6.2, 1.5, 29.2), 0.9], [Vector3(6.2, 1.5, 29.2), 0.9], [Vector3(-10.9, 1.7, 0.0), 1.2], [Vector3(10.9, 1.7, 0.0), 1.2], [Vector3(0, 1.4, -10.7), 0.8]]:
+		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.5, {"fog": 0.35, "spec": 0.4, "att": 1.3})
+	for q: Array in [[Vector3(-7.25, 4.25, 13.6), 0.7], [Vector3(12.0, 4.25, 13.6), 0.7], [Vector3(-3.6, 4.3, 29.3), 0.6], [Vector3(3.6, 4.3, 29.3), 0.6]]:
+		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.0, {"fog": 0.3, "spec": 0.4})
+	# from the north: the lanterns over the water, on what he keeps in front of him
+	z.call("spot", Vector3(0, 4.6, -17.5), Vector3(0, 5.2, -5.6), Color(1.0, 0.14, 0.05), 5.0, 22.0, 46.0, {"fog": 0.8, "spec": 1.0, "att": 0.8})
+	# the porch: three red lanterns; and what is left of the day behind whoever comes in
+	z.call("omni", Vector3(0, 6.2, 35.0), Color(1.0, 0.20, 0.07), 2.4, 9.5, {"shadow": true, "fog": 0.5, "att": 1.0})
+	z.call("lit", z.call("area", Vector3(0, 5.0, 38.4), Vector3(0, -0.1, -1), 9.0, 9.0, Color(0.42, 0.56, 0.86), 0.30, 22.0, {"fog": 0.6, "spec": 0.4}), "day", 0.12)
+	z.call("bounce", Vector3(0, 7.0, 9.0), Vector3(27.6, 15.6, 45.5), {"energy": 0.9, "prop": 0.6, "without": ["flame"]})
+	z.call("probe", Vector3(0, 6.4, 21.4), Vector3(24.8, 12.9, 18.0), {"off": Vector3(0, -3.6, -2.0), "far": 60.0})
+	z.call("probe", Vector3(0, 7.2, 0.0), Vector3(24.8, 14.4, 24.8), {"off": Vector3(0, -2.0, -8.6), "far": 60.0})
+	z.call("dust", Vector3(0, 5.0, 14.0), Vector3(20.0, 9.0, 32.0), 420, Color(1.0, 0.72, 0.42), 0.012)
+
+
+# ------------------------------------------------------------------ what a hand can do here besides
+static func _do(z: Node3D, k: Kit) -> void:
+	var host: Node = z.get("host")
+	z.call("use", Vector3(0.82, 2.05, -1.35), "Lay a coin in the hand", func(_c: Dictionary) -> bool:
+		if not bool(host.call("hand_over", "bn_qud")):
+			host.call("toast", "The open hand", "There is nothing in your pockets that would do. It stays open.", 5.0)
+			return true
+		host.call("sound", "coin", z.transform * Vector3(0.8, 2.6, -1.9), 1.0)
+		host.call("toast", "It rolls", "One hears it go down inside the arm, and through the floor, and along, and then a short sound, and then a pen.", 7.0)
+		host.call("set_flag", "gave.idol")
+		return true, {"reach": 2.0})
+	# the thousand and eighth: one lamp in the first rank is out, whichever one lights
+	k.put(O.butter(k), k.at(Vector3(10.35, 0.36, 16.6)))
+	var fl := Kit.new()
+	fl.put(O.flame(fl, 0.020, 0.062), Transform3D.IDENTITY)
+	var n: Node3D = z.call("mover", "LastLamp", fl, Transform3D(Basis.IDENTITY, Vector3(10.35, 0.44, 16.6)))
+	n.visible = false
+	k.bx("n.lac", 10.20, 0.0, 16.45, 10.50, 0.36, 16.75, 0.01)
+	z.call("use", Vector3(10.35, 0.46, 16.6), "Light the one that is out", func(_c: Dictionary) -> bool:
+		n.visible = true
+		host.call("set_flag", "lamp.1008")
+		host.call("toast", "A thousand and eight", "It takes. The whole hall is very slightly brighter. Then, a long way off, behind the giant, something goes out.", 7.0)
+		return true, {"reach": 2.2, "until": func() -> bool: return bool(host.call("has", "lamp.1008"))})

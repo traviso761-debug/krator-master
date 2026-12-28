@@ -262,7 +262,7 @@ static func frame(k: Kit, w: float, h: float, o := {}) -> void:
 		k.bx("n.lac", -x - 0.14, yt + 0.37, -0.02, x + 0.14, yt + 0.46, 0.46, 0.012, "n")
 		k.bx("n.giltb", -x - 0.15, yt + 0.40, 0.0, x + 0.15, yt + 0.425, 0.475, 0.0, "ntb")
 		if o.get("cloth", true):
-			valance(k, "h." + hue if hue != "none" else "h.flag", -x - 0.08, x + 0.08, yt + 0.37, 0.27, 0.36)
+			valance(k, "h." + hue if hue != "none" else "h.flag", -x - 0.08, x + 0.08, yt + 0.37, 0.27, 0.42)
 	k.pop()
 
 
@@ -876,6 +876,226 @@ static func niche(k: Kit, w: float, h: float, d: float, o := {}) -> void:
 		k.panel(o["cove"], Vector3(-hw, 0.0, -d + 0.004), Vector3(hw, 0.0, -d + 0.004), Vector3(hw, h * 0.8, -d + 0.004), Vector3(-hw, h * 0.8, -d + 0.004), Vector3.BACK)
 
 
+# ------------------------------------------------------------------ the large members
+## A CUSPED ARCH, as the Mughals cut them: a plate in the plane z 0, `t` thick behind it, that fills the head of an opening w wide between its springing (o.spring) and
+## its top h, with so many foils (an odd number) cut out of it. o: rise, foils, depth (of a foil), t, line (key of the thread along its edge), side (key), back
+static func cusped(k: Kit, key: String, w: float, h: float, o := {}) -> void:
+	var hw := w * 0.5
+	var y0: float = o.get("spring", h * 0.62)
+	var rise: float = o.get("rise", (h - y0) * 0.88)
+	var nf: int = o.get("foils", 9)
+	var dp: float = o.get("depth", w * 0.045)
+	var t: float = o.get("t", 0.16)
+	var pts := PackedVector2Array()
+	var m := nf * 6
+	for j in m + 1:
+		var f := PI * j / m
+		var b := Vector2(-cos(f) * hw, rise * pow(maxf(sin(f), 0.0), 0.82) * 0.90 + rise * 0.10 * exp(-pow(cos(f) / 0.16, 2.0)))
+		var r := b.length()
+		pts.append(Vector2(0, y0) + b / r * (r - dp * (1.0 - absf(sin(f * nf)))))
+	var edge := func(p: Vector2) -> Vector2:
+		var d := p - Vector2(0, y0)
+		var q := INF
+		if absf(d.x) > 1e-6:
+			q = minf(q, (hw + 0.002) / absf(d.x))
+		if d.y > 1e-6:
+			q = minf(q, (h - y0) / d.y)
+		return Vector2(0, y0) + d * maxf(q, 1.0)
+	var bk: bool = o.get("back", false)
+	for j in m:
+		var a := pts[j]
+		var b := pts[j + 1]
+		var qa: Vector2 = edge.call(a)
+		var qb: Vector2 = edge.call(b)
+		var poly := PackedVector3Array([Vector3(a.x, a.y, 0), Vector3(qa.x, qa.y, 0)])
+		if absf(qa.y - h) > 1e-4 and absf(qb.y - h) < 1e-4:
+			poly.append(Vector3(-hw - 0.002, h, 0))
+		elif absf(qa.y - h) < 1e-4 and absf(qb.y - h) > 1e-4:
+			poly.append(Vector3(hw + 0.002, h, 0))
+		poly.append(Vector3(qb.x, qb.y, 0))
+		poly.append(Vector3(b.x, b.y, 0))
+		k.face(key, poly, Vector3.BACK)
+		if bk:
+			var q := PackedVector3Array()
+			for v: Vector3 in poly:
+				q.append(v - Vector3(0, 0, t))
+			k.face(key, q, Vector3.FORWARD)
+		var n := Vector2(-(b - a).y, (b - a).x).normalized()
+		if n.dot(Vector2(0, y0) - a) < 0.0:
+			n = -n
+		k.quad(o.get("side", key), Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0), Vector3(b.x, b.y, -t), Vector3(a.x, a.y, -t), Vector3(n.x, n.y, 0))
+	if o.get("line", "n.giltb") != "":
+		var l := PackedVector3Array()
+		for q: Vector2 in pts:
+			l.append(Vector3(q.x, q.y, 0.004))
+		k.tube(o.get("line", "n.giltb"), l, o.get("lw", 0.018), 5)
+		if bk:
+			var l2 := PackedVector3Array()
+			for v: Vector3 in l:
+				l2.append(v - Vector3(0, 0, t + 0.008))
+			k.tube(o.get("line", "n.giltb"), l2, o.get("lw", 0.018), 5)
+
+
+## one petal of a throne (part): its foot at the origin, w wide and h high, bulging out along +z, its tip rolled over; edged
+static func _petal(k: Kit, w: float, h: float, key: String, line: String) -> String:
+	var nm := "petal_%d_%d_%s" % [roundi(w * 100.0), roundi(h * 100.0), key]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var at := func(t: float, u: float) -> Vector3:
+		var hw := w * 0.5 * (0.66 + 0.34 * sin(PI * minf(t / 0.50, 1.0) * 0.5)) * pow(maxf(0.0, 1.0 - pow(maxf(0.0, t - 0.36) / 0.64, 1.5)), 0.72)
+		var out := h * (0.36 * sin(PI * minf(t * 0.86, 1.0)) + 0.20 * pow(t, 5.0))
+		return Vector3(u * hw, h * t, out - u * u * h * 0.20 * (1.0 - 0.6 * t))
+	var rows: Array = []
+	for r in 10:
+		var row := PackedVector3Array()
+		for c in 9:
+			row.append(at.call(r / 9.0, c / 4.0 - 1.0))
+		rows.append(row)
+	p.sheet(key, rows, false, 1.0, true)
+	for g: float in [1.0, 0.62]:      # its edge, and a second line inside it
+		var l := PackedVector3Array()
+		for j in 25:
+			var q := j / 12.0
+			var t := (q if q <= 1.0 else 2.0 - q) * (1.0 if g == 1.0 else 0.86)
+			var u := (-1.0 if q <= 1.0 else 1.0) * g
+			l.append((at.call(t, u) as Vector3) + Vector3(0, 0, 0.012 * h))
+		p.tube(line, l, h * (0.026 if g == 1.0 else 0.010), 5)
+	return nm
+
+
+## A LOTUS THRONE, its foot on y 0, its seat at h, r its radius: a ring of petals that turns down, a string of beads, a ring that opens up. o: n, key, line, seat
+static func lotus(k: Kit, r: float, h: float, o := {}) -> void:
+	var n: int = o.get("n", 16)
+	var key: String = o.get("key", "n.lac2")
+	var line: String = o.get("line", "n.gilt")
+	var w := TAU * r * 0.90 / n * 1.02
+	k.lathe("n.lac", PackedVector2Array([Vector2(r * 1.02, 0.0), Vector2(r * 1.02, h * 0.06), Vector2(r * 1.02, h * 0.06), Vector2(r * 0.80, h * 0.12), Vector2(r * 0.76, h * 0.40), Vector2(r * 0.76, h * 0.60), Vector2(r * 0.76, h * 0.92), Vector2(r * 0.74, h), Vector2(r * 0.74, h), Vector2(0.0, h)]), 48)
+	var H := h * 0.56
+	var up := _petal(k, w, H, key, line)
+	for j in n:
+		for q: Array in [[float(j), 0.815, 1.0, 0.0], [j + 0.5, 0.765, 1.06, 0.0]]:      # a ring in front, and one that shows between its petals
+			var a: float = TAU * float(q[0]) / n
+			var d := Vector3(sin(a), 0, cos(a)) * r * float(q[1])
+			k.put(up, Transform3D((Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, -float(q[3]))).scaled(Vector3.ONE * float(q[2])), d + Vector3(0, h * 0.50, 0)))
+			k.put(up, Transform3D((Basis(Vector3.UP, a) * Basis(Vector3.BACK, PI)) * Basis.IDENTITY.scaled(Vector3(1.0, 0.80, 0.9) * float(q[2])), d + Vector3(0, h * 0.47, 0)))      # (the ring that turns down is the same petal on its head)
+	var nb := "lbead_%d" % roundi(h * 100.0)
+	if not k.has_part(nb):
+		k.part(nb, 40.0).ball(line, Vector3.ZERO, h * 0.036, 8)
+	var m := int(TAU * r * 0.845 / (h * 0.075))
+	for j in m:
+		var a := TAU * j / m
+		k.put(nb, k.at(Vector3(sin(a) * r * 0.845, h * 0.484, cos(a) * r * 0.845)))
+	k.sol_cyl(Vector3.ZERO, r * 0.90, h)
+
+
+## A VAULT OF HONEYCOMB over a porch: a half dome in tiers of small hollow cells, each tier half a cell on from the one below. It springs at y 0 from three sides
+## (x -w/2..w/2, z 0 at its open front to -d behind) and closes at h over the middle of the front. o: tiers, cell (metres), keys (in turn), line, light (key for the
+## little window behind each cell of a tier)
+static func honeycomb(k: Kit, w: float, d: float, h: float, o := {}) -> void:
+	var nt: int = o.get("tiers", 7)
+	var cell: float = o.get("cell", 0.8)
+	var keys: Array = o.get("keys", ["n.ganch", "n.ox", "n.ganch", "n.mgilt"])
+	var line: String = o.get("line", "n.giltb")
+	var base := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(-w * 0.5, -d * 0.72), Vector2(-w * 0.36, -d), Vector2(w * 0.36, -d), Vector2(w * 0.5, -d * 0.72), Vector2(w * 0.5, 0)])
+	var L := 0.0
+	for j in 5:
+		L += base[j].distance_to(base[j + 1])
+	var on := func(f: float, s: float) -> Vector2:      # a point of the outline drawn in by f, s of the way along it
+		var q := clampf(s, 0.0, 1.0) * L
+		for j in 5:
+			var e := base[j].distance_to(base[j + 1])
+			if q <= e or j == 4:
+				var p := base[j].lerp(base[j + 1], q / e)
+				var round := Vector2(-cos(PI * s) * w * 0.5, -sin(PI * s) * d)      # (it turns into a half circle as it goes up)
+				return p.lerp(round, clampf((1.0 - f) * 1.4, 0.0, 1.0)) * f
+			q -= e
+		return Vector2.ZERO
+	var fs: Array = []
+	var ys: Array = []
+	for j in nt + 1:
+		var t := float(j) / nt
+		fs.append(lerpf(1.0, 0.0, pow(t, 1.5)) if j < nt else 0.0)
+		ys.append(h * pow(t, 0.80))
+	for j in nt:
+		var m := maxi(3, int(round(L * (float(fs[j]) + 0.12) / cell)))
+		var half := 0.5 * (j % 2)
+		for c in range(0, m + (1 if j % 2 == 1 else 0)):
+			var s0 := clampf((c - half) / m, 0.0, 1.0)
+			var s1 := clampf((c + 1 - half) / m, 0.0, 1.0)
+			if s1 - s0 < 0.2 / m:
+				continue
+			var rows: Array = []
+			for r in 7:
+				var v := r / 6.0
+				var row := PackedVector3Array()
+				for q in 7:
+					var u := q / 6.0
+					var s := lerpf(s0, s1, u)
+					var lo: Vector2 = on.call(fs[j], s)
+					var hi: Vector2 = on.call(fs[j + 1], s)
+					var p := lo.lerp(hi, pow(v, 1.15 + 2.6 * pow(sin(PI * u), 0.7)))
+					row.append(Vector3(p.x, lerpf(ys[j], ys[j + 1], v), p.y))
+				rows.append(row)
+			k.sheet(keys[(c + j * 2) % keys.size()], rows, false, 1.0)
+			for e: float in ([s0] if c < m else [s0]):      # the rib between two cells
+				if e <= 0.001:
+					continue
+				var rib := PackedVector3Array()
+				for r in 7:
+					var v := r / 6.0
+					var p: Vector2 = (on.call(fs[j], e) as Vector2).lerp(on.call(fs[j + 1], e), pow(v, 1.15))
+					rib.append(Vector3(p.x, lerpf(ys[j], ys[j + 1], v), p.y) + Vector3(-p.x, -0.4, -p.y).normalized() * 0.006)
+				k.tube(line, rib, 0.012, 4)
+		var l := PackedVector3Array()
+		for q in 41:
+			var p: Vector2 = on.call(fs[j], q / 40.0)
+			l.append(Vector3(p.x, ys[j], p.y))
+		k.tube(line, l, 0.022, 5)
+
+
+## A PAINTED BEAM from a to b (x, z), its top at y, h high and w wide: black lacquer, a panel of the hue between gilt lines on either side, the wheel's boss on it at
+## every bay, gilt under it. o: hue, bay
+static func beam(k: Kit, a: Vector2, b: Vector2, y: float, h: float, w: float, o := {}) -> void:
+	var L := a.distance_to(b)
+	var u := (b - a) / L
+	var key := "l." + str(o.get("hue", "crimson")) if o.get("hue", "crimson") != "none" else "n.ox"
+	k.push(Transform3D(Basis(Vector3.UP, atan2(-u.y, u.x)), Vector3(a.x, y - h, a.y)))
+	k.bx("n.lac", 0.0, 0.0, -w * 0.5, L, h, w * 0.5, 0.012, "ew")
+	k.quad("n.mgilt", Vector3(0.0, -0.003, -w * 0.30), Vector3(L, -0.003, -w * 0.30), Vector3(L, -0.003, w * 0.30), Vector3(0.0, -0.003, w * 0.30), Vector3.DOWN)
+	var bay: float = o.get("bay", 2.4)
+	var n := maxi(1, int(roundf(L / bay)))
+	for s: float in [-1.0, 1.0]:
+		var z := s * w * 0.5
+		for q: Array in [["n.giltb", 0.14, 0.18, 0.014], [key, 0.22, 0.78, 0.008], ["n.giltb", 0.82, 0.86, 0.014]]:
+			k.bx(q[0], 0.0, h * float(q[1]), minf(z, z + s * float(q[3])), L, h * float(q[2]), maxf(z, z + s * float(q[3])), 0.0, "ew" + ("n" if s > 0.0 else "s"))
+		for j in n:
+			var x := L * (j + 0.5) / n
+			k.push(k.at(Vector3(x, h * 0.5, z + s * 0.008), 0.0 if s > 0.0 else PI))
+			slab(k, "n.lac", PackedVector2Array([Vector2(-h * 0.75, 0), Vector2(-h * 0.30, -h * 0.26), Vector2(h * 0.30, -h * 0.26), Vector2(h * 0.75, 0), Vector2(h * 0.30, h * 0.26), Vector2(-h * 0.30, h * 0.26)]), 0.0, 0.012)
+			slab(k, "n.giltb", PackedVector2Array([Vector2(-h * 0.62, 0), Vector2(-h * 0.26, -h * 0.20), Vector2(h * 0.26, -h * 0.20), Vector2(h * 0.62, 0), Vector2(h * 0.26, h * 0.20), Vector2(-h * 0.26, h * 0.20)]), 0.012, 0.018)
+			k.put(boss(k, 0.17), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * h * 0.95), Vector3(0, 0, 0.018)))
+			k.pop()
+	k.pop()
+
+
+## A LEG OF THE TOWER, one face of it on z 0 looking to +z, from x -hw to hw, up to h: a plinth, a carved dado between lines, a stepped recess with a hanging
+## or small niches in it, a band of twigs, brackets. o: hue, fill ("niches", "none"), top (what it stops at under a ceiling), solid
+static func leg(k: Kit, hw: float, h: float, o := {}) -> void:
+	var fy := 9.4 if h > 11.0 else h * 0.78
+	k.wall("n.wash", Vector2(-hw, 0), Vector2(hw, 0), 0.9, 2.5, h, [{"s": hw, "w": hw * 0.96, "h": fy - 3.6, "y": 3.1, "head": "step", "n": 5, "rise": hw * 0.34, "fill": o.get("back", "n.nich"), "fill_d": 0.62, "shut": true, "metres": true}],
+		{"at": Vector2(0, 5), "orders": 2, "od": 0.14, "os": 0.18, "revkey": "n.lac", "solid": false})
+	k.quad("n.yes", Vector3(-hw, 1.05, 0.0), Vector3(hw, 1.05, 0.0), Vector3(hw, 2.5, 0.0), Vector3(-hw, 2.5, 0.0), Vector3.BACK)
+	k.bx("n.bas", -hw - 0.16, 0.0, -0.1, hw + 0.16, 0.86, 0.16, 0.03, "nb")
+	k.bx("n.bas.b", -hw - 0.10, 0.86, -0.1, hw + 0.10, 1.05, 0.10, 0.02, "nb")
+	for y: float in [1.12, 2.36]:
+		k.bx("n.giltb", -hw - 0.012, y, -0.01, hw + 0.012, y + 0.045, 0.03, 0.0, "nb")
+	k.bx("n.bas", -hw - 0.06, 2.46, -0.02, hw + 0.06, 2.60, 0.09, 0.015, "n")
+	eave(k, PackedVector2Array([Vector2(-hw, 0), Vector2(hw, 0)]), h - 1.15, 1.15, {"at": Vector2(0, 5), "deep": 0.42})
+	if o.get("solid", true):
+		k.sol_box(-hw - 0.16, 0.0, -0.9, hw + 0.16, h, 0.12)
+
+
 ## how a sample of all of it looks: the turntable's (sanctum/tools/see_part.gd --of=...:board)
 static func board(k: Kit) -> void:
 	k.push(k.at(Vector3(-4.2, 0, 0)))
@@ -912,3 +1132,27 @@ static func gates(k: Kit) -> void:
 	screen(k, "x.star", 3.2, 0.3, 5.2, 2.6)
 	screen(k, "x.starg", 5.5, 0.3, 7.5, 2.6)
 	screen(k, "x.bars", -5.4, 0.3, -3.4, 2.6)
+
+
+## the large members, for the turntable
+static func large(k: Kit) -> void:
+	k.push(k.at(Vector3(-5.5, 0, 0)))
+	k.bx("n.wall", -3.4, 0.0, -0.5, -2.2, 8.0, -0.02)
+	k.bx("n.wall", 2.2, 0.0, -0.5, 3.4, 8.0, -0.02)
+	cusped(k, "n.ganch", 4.4, 7.2, {"spring": 4.6, "foils": 9, "back": true})
+	k.pop()
+	lotus(k, 2.2, 0.9, {"key": "n.lac2"})
+	k.push(k.at(Vector3(5.8, 0.0, 1.5)))
+	honeycomb(k, 5.0, 3.0, 4.6)
+	k.pop()
+	beam(k, Vector2(-3.0, -2.0), Vector2(3.4, -2.0), 3.4, 0.6, 0.5)
+	k.push(k.at(Vector3(12.0, 0, 0)))
+	leg(k, 2.5, 11.6)
+	k.pop()
+
+
+static func thrones(k: Kit) -> void:
+	lotus(k, 3.6, 1.0)
+	k.push(k.at(Vector3(7.4, 0, 0)))
+	lotus(k, 2.6, 0.9, {"key": "l.crimson", "n": 12})
+	k.pop()

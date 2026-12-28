@@ -1,0 +1,526 @@
+extends RefCounted
+## WHAT STANDS ABOUT in the House of the Ninth Spoke, in more than one room: seats, tables, drums, coils of incense, shoes, brooms, chests that do not open,
+## the tags of the Keeper, and the fittings that do something (a panel that turns, a hook that is paid). Takes the mason's kit; "part" gives a name to put.
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+const O := preload("res://black_ninth/bn_orn.gd")
+const S := preload("res://black_ninth/bn_sculpt.gd")
+
+
+static func V(x: float, y: float) -> Vector2:
+	return Vector2(x, y)
+
+
+static func W(x: float, y: float, z: float) -> Vector3:
+	return Vector3(x, y, z)
+
+
+static func h1(i: int, s := 0) -> float:
+	var x := (i * 374761393 + s * 668265263) & 0x7fffffff
+	x = ((x ^ (x >> 13)) * 1274126177) & 0x7fffffff
+	return float((x ^ (x >> 16)) & 0xffff) / 65535.0
+
+
+# ------------------------------------------------------------------ the Keeper's
+## her tag: a slip of bone on a thread, hung from the origin, its face to +z (part)
+static func tag(k: Kit) -> String:
+	if not k.has_part("tag"):
+		var p := k.part("tag", 14.0)
+		p.tube("n.rope", PackedVector3Array([W(0, 0, 0), W(0.004, -0.03, 0.004), W(0, -0.062, 0.006)]), 0.0014, 4)
+		O.slab(p, "parch", PackedVector2Array([V(-0.021, -0.135), V(0.021, -0.135), V(0.021, -0.072), V(0.012, -0.060), V(-0.012, -0.060), V(-0.021, -0.072)]), 0.004, 0.0062)
+		for j in 3:
+			p.bx("n.lac", -0.012, -0.090 - 0.013 * j, 0.0061, 0.012 - 0.006 * (j % 2), -0.086 - 0.013 * j, 0.0066, 0.0, "n")
+	return "tag"
+
+
+static func tags(k: Kit, notes: Array) -> void:
+	for q: Dictionary in notes:
+		if q.has("tag"):
+			var t: Array = q["tag"]
+			k.put(tag(k), Transform3D(Basis(Vector3.UP, deg_to_rad(float(t[3]))), W(t[0], t[1], t[2])))
+
+
+# ------------------------------------------------------------------ seats
+## a monk's winter cloak on his seat, standing by itself, open at the neck, with nobody in it (part): 0.86 m high, it looks to +z
+static func cloak(k: Kit, kind := 0, key := "c.wool") -> String:
+	var nm := "cloak%d_%s" % [kind, key]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var rows: Array = []
+	var n := 53
+	for r in 9:
+		var t := r / 8.0
+		var y := 0.80 * t
+		var row := PackedVector3Array()
+		for c in n:
+			var u := float(c) / (n - 1)
+			var gap := lerpf(0.30, 0.10, t)
+			var a := gap + (TAU - 2.0 * gap) * u
+			var R := 0.150 + 0.250 * pow(1.0 - t, 1.25) + 0.035 * exp(-pow((y - 0.56) / 0.12, 2.0))
+			R += 0.022 * sin(17.0 * a + 1.8 * sin(y * 6.0 + kind)) * (1.10 - t) + 0.010 * sin(29.0 * a + 2.0 + kind) * (1.0 - t)
+			row.append(W(sin(a) * R * 1.08 + 0.02 * sin(y * 5.0 + kind * 2.0), y, cos(a) * R * 0.92))
+		rows.append(row)
+	p.sheet(key, rows, false, 1.0, true)
+	var col := PackedVector3Array()      # the collar, rolled over
+	for c in 23:
+		var a := 0.12 + (TAU - 0.24) * c / 22.0
+		col.append(W(sin(a) * 0.170, 0.805 + 0.028 * cos(a + PI), cos(a) * 0.148))
+	p.tube("c.fur" if kind != 1 else key, col, 0.036, 7, true)
+	for s: float in [-1.0, 1.0]:
+		p.tube("n.ropek", PackedVector3Array([W(s * 0.02, 0.79, 0.165), W(s * 0.045, 0.62, 0.225), W(s * 0.03, 0.42 + 0.05 * s, 0.30)]), 0.006, 5)
+	# the seat under it, seen in the gap
+	p.lathe("n.lac", PackedVector2Array([V(0.0, 0.0), V(0.30, 0.0), V(0.30, 0.10), V(0.26, 0.13), V(0.0, 0.13)]), 16)
+	return nm
+
+
+## a square sitting mat with a thin cushion on it (part)
+static func seat(k: Kit, key := "c.black") -> String:
+	var nm := "seat_" + key
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		p.bx("n.reed", -0.40, 0.0, -0.40, 0.40, 0.022, 0.40, 0.005)
+		p.bx(key, -0.31, 0.022, -0.30, 0.31, 0.105, 0.30, 0.036)
+		p.tube("n.giltb", PackedVector3Array([W(-0.31, 0.064, 0.302), W(0.31, 0.064, 0.302)]), 0.004, 5)
+	return nm
+
+
+## a fat square cushion with tassels at its corners (not a part), its foot at y 0
+static func cushion(k: Kit, w: float, h: float, key: String, trim := "n.gilt") -> void:
+	var hw := w * 0.5
+	var rows: Array = []
+	for r in 7:
+		var t := r / 6.0
+		var a := PI * t
+		var ro := hw - (1.0 - sin(a)) * h * 0.42
+		var y := h * (0.5 - 0.5 * cos(a))
+		var row := PackedVector3Array()
+		for c in 33:
+			var u := TAU * c / 32.0
+			var q := maxf(absf(cos(u)), absf(sin(u)))
+			var rr := ro / pow(q, 0.80) * (1.0 - 0.03 * absf(sin(2.0 * u)))
+			row.append(W(cos(u) * rr, y + 0.02 * (1.0 if r == 6 else 0.0), -sin(u) * rr))
+		rows.append(row)
+	k.sheet(key, rows, true, 1.0)
+	var top := PackedVector3Array()
+	var n := 5
+	for i in n:      # its top: hollow in the middle, where knees go
+		pass
+	var last: PackedVector3Array = rows[6]
+	var inn := PackedVector3Array()
+	for v: Vector3 in last:
+		inn.append(W(v.x * 0.45, h * 0.86, v.z * 0.45))
+	var mid := PackedVector3Array()
+	for v: Vector3 in last:
+		mid.append(W(0, h * 0.82, 0))
+	k.sheet(key, [last, inn, mid], true, 1.0)
+	var s2 := hw * 1.02
+	k.tube(trim, PackedVector3Array([W(-s2, h * 0.5, s2), W(s2, h * 0.5, s2), W(s2, h * 0.5, -s2), W(-s2, h * 0.5, -s2), W(-s2, h * 0.5, s2)]), 0.011, 6)
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			k.push(k.at(W(x * (s2 + 0.015), h * 0.5, z * (s2 + 0.015))))
+			k.lathe(trim, PackedVector2Array([V(0.0, -0.13), V(0.022, -0.125), V(0.014, -0.05), V(0.020, -0.035), V(0.020, 0.0), V(0.0, 0.016)]), 9)
+			k.pop()
+
+
+## a long low table (part), w wide, its long side along x: black lacquer, gilt feet
+static func lowtable(k: Kit, w: float, d := 0.34, h := 0.34, key := "n.lac") -> String:
+	var nm := "lowt_%d_%d_%d_%s" % [roundi(w * 100), roundi(d * 100), roundi(h * 100), key]
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		p.sb(key, -w * 0.5, h - 0.045, -d * 0.5, w * 0.5, h, d * 0.5, 0.008)
+		p.bx("n.giltb", -w * 0.5 + 0.01, h - 0.062, -d * 0.5 + 0.01, w * 0.5 - 0.01, h - 0.045, d * 0.5 - 0.01, 0.0, "tb")
+		var n := maxi(2, int(w / 0.9) + 1)
+		for j in n:
+			var x := lerpf(-w * 0.5 + 0.06, w * 0.5 - 0.06, float(j) / (n - 1))
+			for s: float in [-1.0, 1.0]:
+				p.bx(key, x - 0.03, 0.0, s * (d * 0.5 - 0.055) - 0.025, x + 0.03, h - 0.06, s * (d * 0.5 - 0.055) + 0.025, 0.006, "tb")
+				p.bx("n.gilt2", x - 0.034, 0.0, s * (d * 0.5 - 0.055) - 0.029, x + 0.034, 0.05, s * (d * 0.5 - 0.055) + 0.029, 0.004, "tb")
+	return nm
+
+
+## a stool of black wood, one leg mended with cord (part)
+static func stool(k: Kit) -> String:
+	if not k.has_part("stool"):
+		var p := k.part("stool", 0.0)
+		p.bx("n.tar", -0.19, 0.225, -0.13, 0.19, 0.26, 0.13, 0.012)
+		for x: float in [-1.0, 1.0]:
+			for z: float in [-1.0, 1.0]:
+				p.tube("n.tar", PackedVector3Array([W(x * 0.13, 0.235, z * 0.085), W(x * 0.175, 0.0, z * 0.115)]), 0.017, 7, true)
+		p.tube("n.rope", _wind(W(-0.148, 0.15, 0.098), W(-0.162, 0.07, 0.108), 0.021, 6), 0.005, 5)
+		p.tube("n.tar", PackedVector3Array([W(-0.152, 0.10, 0.10), W(0.152, 0.10, -0.10)]), 0.010, 6, true)
+	return "stool"
+
+
+static func _wind(a: Vector3, b: Vector3, r: float, turns: int) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var d := (b - a).normalized()
+	var x := d.cross(Vector3.RIGHT).normalized()
+	var y := d.cross(x)
+	for j in turns * 8 + 1:
+		var t := float(j) / (turns * 8)
+		var an := TAU * turns * t
+		out.append(a.lerp(b, t) + (x * cos(an) + y * sin(an)) * r)
+	return out
+
+
+# ------------------------------------------------------------------ what is burned, beaten and blown
+## a coil of incense as wide as a cart's wheel, hung by its middle from the origin, growing down into a cone; its end glows (part)
+static func coil(k: Kit, r := 0.46, turns := 6, burnt := false) -> String:
+	var nm := "coil_%d_%d_%s" % [roundi(r * 100), turns, burnt]
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		var pts := PackedVector3Array()
+		var n := turns * 18
+		var from := 0 if not burnt else 0
+		for j in range(from, n + 1):
+			var t := float(j) / n
+			var a := TAU * turns * t
+			var rr := r * (0.06 + 0.94 * t)
+			pts.append(W(cos(a) * rr, -0.34 - 0.62 * r * 2.0 * pow(t, 1.15), sin(a) * rr))
+		if burnt:
+			pts = pts.slice(0, int(n * 0.22))
+		p.tube("n.cinder" if burnt else "c.saf" if false else "n.dung", pts, 0.010, 5, true)
+		p.ball("g.ember", pts[pts.size() - 1], 0.013, 7)
+		for j in 3:
+			var a := TAU * j / 3.0
+			var q := pts[mini(pts.size() - 1, int(pts.size() * 0.86) + j * 6)]
+			p.tube("n.iron", PackedVector3Array([W(0, 0, 0), q]), 0.0022, 4)
+		p.tube("n.iron", PackedVector3Array([W(0, 0.0, 0), W(0, -0.34, 0)]), 0.0025, 4)
+		if not burnt:      # a paper strip with somebody's wish on it
+			p.quad("parch", W(-0.03, -0.62 - r * 1.24, 0.0), W(0.03, -0.62 - r * 1.24, 0.0), W(0.03, -0.36, 0.0), W(-0.03, -0.36, 0.0), Vector3.BACK)
+			p.quad("parch", W(0.03, -0.62 - r * 1.24, 0.0), W(-0.03, -0.62 - r * 1.24, 0.0), W(-0.03, -0.36, 0.0), W(0.03, -0.36, 0.0), Vector3.FORWARD)
+	return nm
+
+
+## the great drum, on edge in its stand, skin to +z and to -z (part): 1.5 m across
+static func drum(k: Kit) -> String:
+	if not k.has_part("bigdrum"):
+		var p := k.part("bigdrum", 0.0)
+		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), W(0, 1.42, 0)))
+		p.lathe("n.lacr", PackedVector2Array([V(0.66, -0.36), V(0.76, -0.20), V(0.79, 0.0), V(0.76, 0.20), V(0.66, 0.36)]), 36)
+		p.lathe("n.hide", PackedVector2Array([V(0.0, -0.375), V(0.62, -0.372), V(0.675, -0.355), V(0.685, -0.30)]), 36)
+		p.lathe("n.hide", PackedVector2Array([V(0.685, 0.30), V(0.675, 0.355), V(0.62, 0.372), V(0.0, 0.375)]), 36)
+		p.pop()
+		for z: float in [-1.0, 1.0]:
+			for j in 40:
+				var a := TAU * j / 40.0
+				p.put(O._stud(p), Transform3D(Basis(Vector3(cos(a), sin(a), 0).cross(Vector3.BACK), 0.0) * Basis(Quaternion(Vector3.BACK, Vector3(cos(a), sin(a), z * 0.25).normalized())), W(cos(a) * 0.690, 1.42 + sin(a) * 0.690, z * 0.318)))
+		for x: float in [-1.0, 1.0]:
+			p.bx("n.lac", x * 0.86 - 0.06, 0.0, -0.08, x * 0.86 + 0.06, 2.50, 0.08, 0.012)
+			p.bx("n.lac", x * 0.86 - 0.09, 0.0, -0.46, x * 0.86 + 0.09, 0.14, 0.46, 0.02)
+			p.bx("n.giltb", x * 0.86 - 0.065, 2.36, -0.085, x * 0.86 + 0.065, 2.40, 0.085)
+		p.bx("n.lac", -1.06, 2.44, -0.09, 1.06, 2.58, 0.09, 0.014)
+		p.bx("n.lacr", -1.18, 2.58, -0.13, 1.18, 2.66, 0.13, 0.014)
+		p.bx("n.lac", -0.86, 0.34, -0.05, 0.86, 0.46, 0.05, 0.01)
+		for x: float in [-0.5, 0.5]:
+			p.tube("n.rope", PackedVector3Array([W(x, 2.46, 0), W(x * 0.92, 2.12, 0)]), 0.016, 6)
+	return "bigdrum"
+
+
+## a long horn on its rest, 3.4 m, blown from the origin's end, its bell toward +z (part)
+static func horn(k: Kit) -> String:
+	if not k.has_part("longhorn"):
+		var p := k.part("longhorn", 0.0)
+		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5 + 0.17), W(0, 0.92, 0.0)))
+		p.lathe("n.brz", PackedVector2Array([V(0.030, -0.02), V(0.012, 0.03), V(0.016, 0.10), V(0.030, 1.10), V(0.052, 2.20), V(0.085, 3.00), V(0.150, 3.34), V(0.200, 3.42), V(0.200, 3.42), V(0.185, 3.42), V(0.130, 3.32), V(0.06, 3.0)]), 18)
+		for y: float in [0.12, 1.10, 1.14, 2.20, 2.25, 3.02]:
+			var r := 0.020 + 0.018 * y + 0.006 * maxf(0.0, y - 2.0) * 4.0
+			p.lathe("n.gilt", PackedVector2Array([V(r, y - 0.03), V(r + 0.012, y), V(r, y + 0.03)]), 14)
+		p.pop()
+		for q: Array in [[0.55, 0.84], [2.75, 0.44]]:
+			for x: float in [-1.0, 1.0]:
+				p.tube("n.lac", PackedVector3Array([W(x * 0.22, 0.0, q[0]), W(-x * 0.045, float(q[1]) + 0.12, q[0])]), 0.020, 7, true)
+			p.bx("n.lac", -0.20, 0.10, float(q[0]) - 0.015, 0.20, 0.14, float(q[0]) + 0.015, 0.004)
+	return "longhorn"
+
+
+## a cake of dyed butter and barley, as they are set before a god: kind 0..3 (part)
+static func torma(k: Kit, kind := 0) -> String:
+	var nm := "torma%d" % kind
+	if not k.has_part(nm):
+		var p := k.part(nm, 24.0)
+		var key: String = ["n.white", "c.crimson", "n.wax", "n.lacr"][kind % 4]
+		var h: float = [0.46, 0.34, 0.26, 0.40][kind % 4]
+		p.lathe(key, PackedVector2Array([V(0, 0), V(0.085, 0), V(0.095, 0.03), V(0.060, h * 0.45), V(0.042, h * 0.62), V(0.050, h * 0.72), V(0.018, h * 0.93), V(0, h)]), 14)
+		for j in 3 - kind % 2:
+			var y := h * (0.28 + 0.22 * j)
+			var r := lerpf(0.074, 0.044, float(j) / 2.0)
+			p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.22), W(0, y, r)))
+			p.lathe("n.white" if kind % 2 else "l.crimson", PackedVector2Array([V(0.040, 0.0), V(0.038, 0.010), V(0, 0.014)]), 14)
+			p.lathe("n.gilt", PackedVector2Array([V(0.016, 0.012), V(0.014, 0.020), V(0, 0.024)]), 10)
+			p.pop()
+	return nm
+
+
+## a water bowl, full to the brim (part)
+static func bowl(k: Kit, key := "n.gilt2", r := 0.07) -> String:
+	var nm := "bowl_%s_%d" % [key, roundi(r * 1000)]
+	if not k.has_part(nm):
+		var p := k.part(nm, 20.0)
+		p.lathe(key, PackedVector2Array([V(0, 0), V(r * 0.45, 0), V(r * 0.45, r * 0.10), V(r * 0.80, r * 0.34), V(r, r * 0.80), V(r, r * 0.80), V(r * 0.93, r * 0.80), V(r * 0.90, r * 0.70)]), 18)
+		p.lathe("obs", PackedVector2Array([V(r * 0.91, r * 0.70), V(0, r * 0.70)]), 18)
+	return nm
+
+
+# ------------------------------------------------------------------ the broom, the shoes
+## the broom: a besom, standing on its twigs at the origin, 1.55 m (part)
+static func broom(k: Kit) -> String:
+	if not k.has_part("broom"):
+		var p := k.part("broom", 0.0)
+		p.tube("n.pale", PackedVector3Array([W(0, 0.40, 0), W(0.006, 0.95, 0), W(0, 1.55, 0)]), 0.0145, 8, true)
+		for j in 46:
+			var a := j * 2.39996
+			var r := sqrt(float(j) / 46.0)
+			var s := 1.0 + 0.10 * (h1(j, 3) - 0.5)
+			p.tube("n.tar" if j % 3 else "n.straw", PackedVector3Array([W(cos(a) * r * 0.020, 0.52, sin(a) * r * 0.020), W(cos(a) * r * 0.032, 0.30, sin(a) * r * 0.026), W(cos(a) * r * 0.085 * s, 0.02 * h1(j, 5), sin(a) * r * 0.050 * s)]), PackedFloat32Array([0.0032, 0.0028, 0.0012]), 4)
+		for y: float in [0.47, 0.41, 0.35]:
+			p.lathe("n.rope", PackedVector2Array([V(0.024 + (0.47 - y) * 0.06, y - 0.012), V(0.031 + (0.47 - y) * 0.06, y), V(0.024 + (0.47 - y) * 0.06, y + 0.012)]), 12)
+	return "broom"
+
+
+## one shoe, its heel at the origin, its toe to +z, 0.26 m: 0 a slipper with its toe turned up, 1 a boot, 2 a sandal, 3 a child's
+static func shoe(k: Kit, kind: int, key: String, trim := "n.gilt") -> void:
+	var L: float = [0.255, 0.27, 0.25, 0.165][kind]
+	var rows: Array = []
+	var inn: Array = []
+	for r in 11:
+		var t := r / 10.0
+		var w := L * 0.155 * (0.62 + 0.55 * sin(PI * clampf(t * 0.92 + 0.10, 0, 1)) - 0.55 * smoothstep(0.80, 1.0, t)) + 0.002
+		var h := L * lerpf(0.26, 0.10, smoothstep(0.15, 0.95, t))
+		var y0 := (0.045 * L * 4.0 * pow(maxf(0.0, t - 0.82) / 0.18, 2.0)) if kind in [0, 3] else 0.0
+		var z := L * t - (0.03 * L if kind == 0 and t > 0.97 else 0.0)
+		if kind == 2:
+			h = L * 0.045
+		var open := (1.0 - smoothstep(0.40, 0.56, t)) if kind != 2 else 0.0
+		var row := PackedVector3Array()
+		for c in 11:
+			var a := PI * c / 10.0
+			var lim := lerpf(PI * 0.5, PI * 0.30, open)
+			var a2 := minf(a, lim) if a < PI * 0.5 else maxf(a, PI - lim)
+			var y := sin(a2) * h
+			row.append(W(-cos(a2) * w * (1.0 if open > 0.5 else 1.0), y0 + y + 0.006, z))
+		rows.append(row)
+	k.sheet(key, rows, false, 1.0, true)
+	var sole := PackedVector2Array()
+	for r in 11:
+		sole.append(V((rows[r] as PackedVector3Array)[0].x - 0.004, (rows[r] as PackedVector3Array)[0].z))
+	for r in range(10, -1, -1):
+		sole.append(V((rows[r] as PackedVector3Array)[10].x + 0.004, (rows[r] as PackedVector3Array)[10].z))
+	k.prism("n.tar", sole, 0.0, 0.009, {"bot": false})
+	if kind == 0:
+		k.ball(trim, W(0, L * 0.20, L * 0.97), 0.010, 7)
+	elif kind == 1:
+		k.push(k.at(W(0, 0.0, L * 0.21)))
+		k.lathe(key, PackedVector2Array([V(L * 0.205, 0.05), V(L * 0.200, 0.12), V(L * 0.215, 0.24), V(L * 0.235, 0.31), V(L * 0.235, 0.31), V(L * 0.215, 0.31), V(L * 0.19, 0.20)]), 14)
+		k.lathe(trim, PackedVector2Array([V(L * 0.238, 0.285), V(L * 0.246, 0.298), V(L * 0.238, 0.312)]), 14)
+		k.pop()
+	elif kind == 2:
+		for q: Array in [[0.32, 0.055], [0.62, 0.050]]:
+			k.tube(key, PackedVector3Array([W(-L * 0.15, 0.012, L * float(q[0])), W(0, float(q[1]), L * float(q[0])), W(L * 0.15, 0.012, L * float(q[0]))]), 0.007, 5)
+
+
+## a pair, side by side (part). i: which
+const FEET := ["n.hide", "c.sack", "c.crimson", "n.tar", "c.saf", "c.green", "n.hide", "c.wool", "c.blue", "n.hide", "c.gold", "c.violet"]
+static func pair(k: Kit, i: int) -> String:
+	var nm := "pair%d" % (i % 12)
+	if not k.has_part(nm):
+		var p := k.part(nm, 18.0)
+		var kind: int = [0, 1, 2, 1, 0, 0, 1, 3, 0, 2, 0, 3][i % 12]
+		for s: float in [-1.0, 1.0]:
+			p.push(p.at(W(s * 0.058, 0, 0.01 * s), s * 0.06 + 0.05 * (h1(i, 2) - 0.5)))
+			p.push(Transform3D(Basis.IDENTITY.scaled(W(s, 1, 1)), Vector3.ZERO))
+			shoe(p, kind, FEET[i % 12])
+			p.pop()
+			p.pop()
+	return nm
+
+
+# ------------------------------------------------------------------ boxes that stay shut
+## a travelling chest, iron-bound (part): w by d by h, its front to +z
+static func chest(k: Kit, w := 0.9, d := 0.5, h := 0.5, key := "n.lacr") -> String:
+	var nm := "chest_%d_%d_%d_%s" % [roundi(w * 100), roundi(d * 100), roundi(h * 100), key]
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		p.sb(key, -w * 0.5, 0.03, -d * 0.5, w * 0.5, h * 0.72, d * 0.5, 0.008)
+		p.bx(key, -w * 0.5 - 0.008, h * 0.725, -d * 0.5 - 0.008, w * 0.5 + 0.008, h, d * 0.5 + 0.008, 0.03)
+		for x: float in [-0.38, 0.0, 0.38]:
+			p.bx("n.iron", w * x - 0.022, 0.02, -d * 0.5 - 0.010, w * x + 0.022, h + 0.006, d * 0.5 + 0.012, 0.005)
+		for x: float in [-1.0, 1.0]:
+			for z: float in [-1.0, 1.0]:
+				p.bx("n.iron", x * (w * 0.5 - 0.03) - 0.034, 0.0, z * (d * 0.5 - 0.03) - 0.034, x * (w * 0.5 - 0.03) + 0.034, 0.08, z * (d * 0.5 - 0.03) + 0.034, 0.006)
+		p.bx("n.gilt2", -0.05, h * 0.56, d * 0.5 + 0.010, 0.05, h * 0.80, d * 0.5 + 0.026, 0.006)
+		p.bx("n.iron", -0.006, h * 0.60, d * 0.5 + 0.024, 0.006, h * 0.65, d * 0.5 + 0.0275)
+	return nm
+
+
+## a heap of coins that has been let fall: so wide, so high (part)
+static func coins(k: Kit, r := 0.30, h := 0.07, key := "n.gilt") -> String:
+	var nm := "coins_%d_%d" % [roundi(r * 100), roundi(h * 100)]
+	if not k.has_part(nm):
+		var p := k.part(nm, 26.0)
+		p.lathe(key, PackedVector2Array([V(r * 0.96, 0.0), V(r * 0.70, h * 0.42), V(r * 0.35, h * 0.82), V(0, h * 0.92)]), 17)
+		for j in int(90.0 * clampf(r / 0.3, 0.4, 1.6)):
+			var a := j * 2.39996
+			var t := sqrt(h1(j, 7))
+			var y := h * 0.92 * (1.0 - t * t) + 0.002
+			var tip := Basis(Vector3(cos(a * 1.7), 0, sin(a * 1.7)), 0.5 * h1(j, 8) + 0.35 * t)
+			p.push(Transform3D(tip, W(cos(a) * t * r, y, sin(a) * t * r)))
+			p.lathe(key, PackedVector2Array([V(0.0175, 0), V(0.0175, 0.003), V(0.0, 0.0034)]), 8)
+			p.pop()
+	return nm
+
+
+## a coil of rope as it is hung up (part, on a peg at the origin, flat against z 0)
+static func rope(k: Kit, r := 0.22, key := "n.ropek") -> String:
+	var nm := "ropecoil_%d_%s" % [roundi(r * 100), key]
+	if not k.has_part(nm):
+		var p := k.part(nm, 30.0)
+		for j in 6:
+			var pts := PackedVector3Array()
+			for q in 19:
+				var a := TAU * q / 18.0
+				pts.append(W(sin(a) * r * (0.62 + 0.03 * j), -r * 1.05 + cos(a) * r * (1.02 + 0.035 * sin(j * 2.0)), 0.035 + 0.016 * (j % 3) + 0.004 * sin(a * 3.0 + j)))
+			p.tube(key, pts, 0.0105, 5)
+		p.tube(key, _wind(W(0, -r * 0.35, 0.05), W(0, -r * 1.55, 0.05), 0.040, 5), 0.0095, 5)
+		p.tube("n.iron", PackedVector3Array([W(0, 0.0, 0.0), W(0, 0.0, 0.10), W(0, 0.04, 0.12)]), 0.011, 6, true)
+	return nm
+
+
+# ------------------------------------------------------------------ what does something
+## A PANEL THAT TURNS about its upright middle, a wall on both sides: xf stands on its foot, x along the wall. face: Callable(kit, side) draws each side of
+## it on the plane z 0 looking to +z (side 0 the room's, 1 the other). It turns a quarter for whoever pushes it, by [E] from either side, and shuts itself
+static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, face: Callable, o := {}) -> Dictionary:
+	var k := Kit.new()
+	var t: float = o.get("t", 0.16)
+	for s in 2:
+		k.push(Transform3D(Basis(Vector3.UP, PI * s), Vector3(0, 0, 0)))
+		k.push(k.at(W(0, 0, t * 0.5)))
+		face.call(k, s)
+		k.pop()
+		k.pop()
+	for x: float in [-1.0, 1.0]:
+		k.bx("n.tar", x * w * 0.5 - 0.02, 0.0, -t * 0.5, x * w * 0.5 + 0.02, h, t * 0.5, 0.0, "tb")
+	k.sol_box(-w * 0.5, 0.0, -t * 0.5, w * 0.5, h, t * 0.5)
+	var n: Node3D = z.call("mover", name, k, xf, true)
+	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h}
+	var host: Node = z.get("host")
+	z.call("tick", func(dt: float) -> void:
+		d["look"] = float(d.get("look", 0.0)) - dt
+		if float(d["look"]) <= 0.0:
+			d["look"] = 0.2
+			if host.call("someone_near", z.transform * xf, w * 0.5 + 0.4, 1.3):
+				d["held"] = 1.2
+		if d.has("force") and bool(d["force"]):
+			d["held"] = 1.0
+		d["held"] = maxf(0.0, float(d["held"]) - dt)
+		var was: float = d["open"]
+		var now := move_toward(was, 1.0 if float(d["held"]) > 0.0 else 0.0, dt * 0.9)
+		if now == was:
+			return
+		if was == 0.0:
+			host.call("sound", "door", z.transform * xf.origin, 0.5)
+		d["open"] = now
+		n.transform = xf * Transform3D(Basis(Vector3.UP, -PI * 0.5 * smoothstep(0.0, 1.0, now) * float(o.get("turn", 0.94))), Vector3.ZERO))
+	for s: float in [-1.0, 1.0]:
+		z.call("use", xf * W(0, minf(1.25, h * 0.6), s * (t * 0.5 + 0.05)), str(o.get("prompt", "Push the panel")) if s > 0.0 else str(o.get("back", "Push the panel")), func(_c: Dictionary) -> bool:
+			if (o.get("when", Callable()) as Callable).is_valid() and not bool((o["when"] as Callable).call()):
+				host.call("toast", o.get("no", ["The panel", "It does not move."])[0], o.get("no", ["", "It does not move."])[1], 4.0)
+				return true
+			d["held"] = 6.0
+			if o.has("then"):
+				(o["then"] as Callable).call()
+			return true, {"kind": "use", "reach": 1.9, "name": o.get("name", "A panel that gives"), "sub": str(o.get("sub", "")) if s > 0.0 else "", "hidden": s > 0.0 and o.get("hidden", true)})
+	return d
+
+
+## THE HOOK BY A STAIR, for one thread of the cord (part of the manners: PLAN.md, section 5): a small iron hand out of the wall, palm up, its hue's silk
+## round the wrist. Paid, the storey's stair is only a stair
+static func hook(z: Node3D, k: Kit, p: Vector3, yaw: float, hue: String, said := "") -> void:
+	k.push(k.at(p, yaw))
+	O.slab(k, "n.lac", PackedVector2Array([V(-0.16, -0.24), V(0.16, -0.24), V(0.13, 0.26), V(-0.13, 0.26)]), 0.0, 0.03)
+	O.slab(k, "l." + hue, PackedVector2Array([V(-0.12, -0.20), V(0.12, -0.20), V(0.10, 0.22), V(-0.10, 0.22)]), 0.03, 0.036)
+	k.tube("n.iron", Kit.bend(PackedVector3Array([W(0, 0.10, 0.03), W(0, 0.09, 0.13), W(0, -0.02, 0.15), W(0, 0.0, 0.21), W(0, 0.05, 0.225)]), 0.03, 4), 0.011, 7, true)
+	k.pop()
+	var host: Node = z.get("host")
+	var at := Transform3D(Basis(Vector3.UP, yaw), p)
+	var q := Kit.new()
+	for j in 5:
+		var a := j * 1.2566
+		q.tube("c." + hue, PackedVector3Array([W(0.004 * cos(a), 0.0, 0.004 * sin(a)), W(0.012 * cos(a), -0.10, 0.010 * sin(a)), W(0.020 * cos(a), -0.26 - 0.02 * j, 0.012 * sin(a))]), 0.0030, 5)
+	var n: Node3D = z.call("mover", "Thread_" + hue, q, at * Transform3D(Basis.IDENTITY, W(0, 0.0, 0.152)))
+	n.visible = false
+	z.call("use", at * W(0, 0.0, 0.12), "Pay the storey its thread", func(_c: Dictionary) -> bool:
+		if not bool(host.call("pay", hue)):
+			host.call("toast", "The hook", "It has its thread.", 4.0)
+			return true
+		n.visible = true
+		host.call("sound", "cloth", (z.transform * at).origin, 0.8)
+		host.call("toast", "One thread, " + hue, said if said != "" else "The hook takes it. Somewhere under the floor a weight goes down, and stays down.", 7.0)
+		return true, {"kind": "use", "reach": 1.8, "name": "The hook", "sub": "One colour out of the cord", "until": func() -> bool: return bool(host.call("paid", hue))})
+
+
+## A DOUBLE DOOR on hinges (black lacquer, bn_orn.gd leaf): it opens for whoever comes and shuts itself; it stops nobody. xf: its foot, its middle; it opens to its
+## own -z. o: hue, near, rest [left, right] (how far it stands open anyway, radians), full, speed, one (a single leaf, hinged on the left), when (Callable -> bool)
+static func gates(z: Node3D, name: String, xf: Transform3D, w: float, h: float, o := {}) -> Dictionary:
+	var host: Node = z.get("host")
+	var one: bool = o.get("one", false)
+	var rest: Array = o.get("rest", [0.0, 0.0])
+	var lw := (w if one else w * 0.5) - 0.006
+	var hinge: Array = []
+	var leaf: Array = []
+	for s in (1 if one else 2):
+		var q := Kit.new()
+		q.push(Transform3D(Basis(Vector3.UP, PI * s), Vector3.ZERO))
+		O.leaf(q, lw, h - 0.012, o.get("hue", "crimson"))
+		q.pop()
+		var hx := xf * Transform3D(Basis.IDENTITY, Vector3((float(s) - 0.5) * w, 0.006, 0))
+		hinge.append(hx)
+		leaf.append(z.call("mover", "%s%s" % [name, "LR"[s]], q, hx))
+	var d := {"name": name, "open": -1.0, "held": 0.0, "look": 0.0, "folk": false, "xf": xf, "w": w, "h": h}
+	var set_at := func(e: float) -> void:
+		for s in leaf.size():
+			(leaf[s] as Node3D).transform = (hinge[s] as Transform3D) * Transform3D(Basis(Vector3.UP, (1.0 - 2.0 * s) * lerpf(float(rest[s]), float(o.get("full", 1.5)), e)), Vector3.ZERO)
+	set_at.call(0.0)
+	z.call("tick", func(dt: float) -> void:
+		var lp: Vector3 = (z.transform * xf).affine_inverse() * (host.call("eye_feet") as Vector3)
+		var near: float = o.get("near", 2.6)
+		d["look"] = float(d["look"]) - dt
+		if float(d["look"]) <= 0.0:
+			d["look"] = 0.2
+			d["folk"] = host.call("someone_near", z.transform * xf, w * 0.5 + 0.5, near)
+		var may: bool = not (o.get("when", Callable()) as Callable).is_valid() or bool((o["when"] as Callable).call())
+		if may and (d["folk"] or absf(lp.x) < w * 0.5 + 0.8 and absf(lp.z) < near and absf(lp.y) < 3.0):
+			d["held"] = 1.1
+		if d.has("force") and bool(d["force"]):
+			d["held"] = 1.0
+		d["held"] = maxf(0.0, float(d["held"]) - dt)
+		var was: float = maxf(0.0, d["open"])
+		var now := move_toward(was, 1.0 if float(d["held"]) > 0.0 else 0.0, dt * float(o.get("speed", 1.0)))
+		if now == float(d["open"]):
+			return
+		if was == 0.0 and now > 0.0:
+			host.call("sound", "door", z.transform * xf.origin, o.get("sound", 0.6))
+		d["open"] = now
+		set_at.call(now * now * (3.0 - 2.0 * now)))
+	(z.get("doors") as Array).append(d)
+	return d
+
+
+## a lamp's visible flame in a hanging bowl of iron on three chains (part): the bowl at the origin, the chains `up` metres long to one ring
+static func hanglamp(k: Kit, r := 0.34, up := 3.0) -> String:
+	var nm := "hanglamp_%d_%d" % [roundi(r * 100), roundi(up * 10)]
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		p.lathe("n.iron2", PackedVector2Array([V(0.0, -r * 0.55), V(r * 0.40, -r * 0.50), V(r * 0.82, -r * 0.20), V(r, 0.0), V(r, 0.0), V(r * 1.10, 0.02), V(r * 1.10, 0.02), V(r * 1.05, 0.045), V(r * 0.90, 0.0), V(r * 0.5, -r * 0.30)]), 22)
+		p.lathe("n.gilt", PackedVector2Array([V(0.0, -r * 0.92), V(r * 0.10, -r * 0.84), V(r * 0.16, -r * 0.70), V(r * 0.06, -r * 0.56)]), 10)
+		p.lathe("g.ember", PackedVector2Array([V(r * 0.88, -0.02), V(r * 0.4, 0.01), V(0.0, 0.02)]), 16)
+		for j in 3:
+			var a := TAU * j / 3.0 + 0.4
+			p.tube("n.iron", PackedVector3Array([W(cos(a) * r * 1.05, 0.03, sin(a) * r * 1.05), W(0, up, 0)]), 0.012, 5)
+	return nm
+
+
+## a blank porcelain face, life size, on its tie: what the wardrobe has two hundred of, and one of them goes along in the bag. Middle at the origin
+static func blank_face(k: Kit, s := 1.0) -> void:
+	k.put(S.part(k, "face", {"skin": "s.porc", "tie": "s.black"}), S.at(Vector3.ZERO, 0.0, s))

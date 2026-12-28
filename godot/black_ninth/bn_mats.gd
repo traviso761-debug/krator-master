@@ -23,8 +23,8 @@ const SPEC := {
 	"n.flag": {"lib": "stone.flag.basalt", "tile": 2.4, "tint": "c8beb4", "nscale": 0.8, "macro_k": 0.5},
 	"n.rub": {"lib": "rock.basalt.frostshatter", "tile": 1.8, "tint": "a8a4a2", "sat": 0.4, "nscale": 1.2, "macro_k": 0.6},
 	"n.dry": {"lib": "stone.corbel.slab", "tile": 2.0, "tint": "8e8883", "sat": 0.4, "nscale": 1.0, "macro_k": 0.6},
-	"n.nich": {"lib": "stone.ancestor.niches", "tile": 1.7, "tint": "8a827c", "sat": 0.4, "nscale": 1.2, "macro_k": 0.3},      # bands of small niches
-	"n.yes": {"lib": "stone.stucco.yeseria", "tile": 1.1, "tint": "3e3836", "sat": 0.0, "gain": 1.1, "nscale": 1.2, "macro_k": 0.3, "rough_add": -0.06},      # the carved dado
+	"n.nich": {"lib": "stone.ancestor.niches", "tile": 2.4, "tint": "5a5350", "sat": 0.4, "nscale": 1.2, "macro_k": 0.3},      # bands of small niches
+	"n.yes": {"lib": "stone.stucco.yeseria", "tile": 1.9, "tint": "3e3836", "sat": 0.0, "gain": 1.1, "nscale": 1.2, "macro_k": 0.3, "rough_add": -0.06},      # the carved dado
 	"n.ganch": {"lib": "plaster.ganch.carved", "tile": 1.4, "tint": "34302f", "sat": 0.0, "nscale": 1.2, "macro_k": 0.3, "rough_add": -0.1},
 	"n.blade": {"lib": "stone.jali.blade", "tile": 0.9, "tint": "b0a8a4", "sat": 0.4, "nscale": 1.1},
 	"n.rose": {"lib": PAT + "xanadu/temple-tile-prismatic", "tile": 1.6, "tint": "2e2a2a", "gain": 1.1, "rough_mul": 0.55, "nscale": 0.9, "macro_k": 0.3},      # the Decree's own tile, fired black
@@ -112,11 +112,8 @@ const SAID_AGAIN := {
 	"wood": "n.plank", "woods": "n.beam", "velv": "c.black", "dam": "c.khal", "gilt": "n.gilt", "felt": "n.felt"}
 
 
-## the keys a builder needs loaded, all of them: one house, one table
-static func keys() -> Array:
-	var out: Array = SPEC.keys()
-	out.append_array(["blk", "blk.h", "obs", "gilt.t", "parch", "page.b", "page.c", "page.n", "page.h", "page.d", "page.f", "page.l", "page.y", "page.a", "page.s", "musl", "bark", "g.warm", "g.lamp", "g.dim", "g.bowl", "g.cloth"])
-	return out
+## the keys whose stones are to be read ahead (black_ninth.gd finds them in its builders)
+static var wanted: Array = []
 
 
 static func hue(h: String) -> Vector3:
@@ -132,8 +129,12 @@ static func materials(m: RefCounted) -> void:
 	if (m.get("added") as Dictionary).has("n.wall"):
 		return
 	Engine.set_meta("bn_mats", m)      # (for the turntable, whose parts are not told their table)
+	var ahead: Array = []
 	for k: String in SPEC:
 		m.call("add", k, SPEC[k])
+		if wanted.has(k):
+			ahead.append(k)
+	m.call("load_all", ahead)
 	for k: String in SAID_AGAIN:
 		var s: Dictionary = (SPEC[SAID_AGAIN[k]] as Dictionary).duplicate()
 		if k.ends_with(".l"):
@@ -190,6 +191,8 @@ static func materials(m: RefCounted) -> void:
 	m.call("add", "n.rock", rock(m, "rock.basalt.flowbanded", {"tile": 3.4, "tint": Vector3(0.95, 0.88, 0.82), "wet": 0.35, "rime": 0.55}))      # out of doors
 	m.call("add", "n.rockd", rock(m, "rock.basalt.flowbanded", {"tile": 3.0, "tint": Vector3(0.75, 0.70, 0.68), "wet": 0.9, "rime": 0.0, "rough_mul": 0.8}))      # a wet cave
 	m.call("add", "n.path", rock(m, "rock.basalt.flowbanded", {"tile": 2.4, "tint": Vector3(1.1, 1.0, 0.92), "wet": 0.1, "worn": 1.0, "rime": 0.0}))
+	for q: String in SCULPT:
+		m.call("add", q, sculpt(m, SCULPT[q]))
 	var fl := ShaderMaterial.new()
 	fl.shader = load("res://krator/fx/torch_flame.gdshader")
 	fl.set_shader_parameter("emission_strength", 0.8)
@@ -252,6 +255,42 @@ static func rock(m: RefCounted, lib: String, o: Dictionary) -> Dictionary:
 	var a: Color = m.call("avg", lib)
 	var t: Vector3 = o.get("tint", Vector3.ONE)
 	return {"mat": s, "gi": Color(a.r * t.x, a.g * t.y, a.b * t.z)}
+
+
+## what the carved figures are made of (bn_sculpt.gd): a stuff, what shows where it is rubbed, what lies in the folds. `tile` is in a person's measure: a figure
+## seven times as large has a texture seven times as large
+const SCULPT := {
+	"s.violet": {"lib": "leather.cuir_bouilli", "tile": 0.24, "tint": Vector3(0.115, 0.034, 0.190), "sat": 0.0, "gain": 2.2, "rough_mul": 0.42, "rough_add": 0.10, "nscale": 0.10, "spec": 0.55, "edge": Vector3(0.20, 0.10, 0.26), "edge_k": 0.35, "edge_rough": 0.22, "hollow": Vector3(0.006, 0.002, 0.012), "hollow_k": 0.85},
+	"s.robe": {"lib": "leather.cuir_bouilli", "tile": 0.22, "tint": Vector3(0.026, 0.020, 0.024), "sat": 0.0, "gain": 2.0, "rough_mul": 0.45, "rough_add": 0.14, "nscale": 0.12, "edge": Vector3(0.62, 0.40, 0.14), "edge_k": 0.75, "edge_metal": 0.5, "edge_rough": 0.38, "hollow": Vector3(0.003, 0.002, 0.003), "hollow_k": 0.8},
+	"s.gilt": {"lib": "metal.gilt.leaf", "tile": 0.10, "tint": Vector3(0.95, 0.66, 0.28), "sat": 0.5, "gain": 1.5, "metal": 0.5, "rough_mul": 0.7, "rough_add": 0.12, "nscale": 0.2, "edge": Vector3(1.0, 0.76, 0.40), "edge_k": 0.5, "edge_metal": 0.5, "edge_rough": 0.25, "hollow": Vector3(0.030, 0.014, 0.006), "hollow_k": 0.95},
+	"s.giltd": {"lib": "metal.gilt.leaf", "tile": 0.20, "tint": Vector3(0.62, 0.42, 0.17), "sat": 0.5, "gain": 1.4, "metal": 0.45, "rough_mul": 0.8, "rough_add": 0.20, "nscale": 0.25, "edge": Vector3(0.95, 0.68, 0.32), "edge_k": 0.7, "edge_metal": 0.5, "edge_rough": 0.30, "hollow": Vector3(0.020, 0.012, 0.008), "hollow_k": 1.0, "rime": 0.25},
+	"s.hair": {"lib": "wood.lacquer.black", "tile": 0.2, "tint": Vector3(0.030, 0.034, 0.060), "sat": 0.0, "gain": 3.0, "rough_mul": 0.6, "nscale": 0.1, "edge": Vector3(0.10, 0.12, 0.20), "edge_k": 0.6, "edge_rough": 0.25},
+	"s.iron": {"lib": "metal.iron.pitted", "tile": 0.2, "tint": Vector3(0.42, 0.41, 0.42), "sat": 0.2, "gain": 1.6, "metal": 0.5, "rough_mul": 0.7, "nscale": 0.4, "edge": Vector3(0.55, 0.55, 0.58), "edge_k": 0.8, "edge_metal": 0.5, "edge_rough": 0.25, "hollow": Vector3(0.02, 0.012, 0.01)},
+	"s.mirror": {"lib": "stone.obsidian", "tile": 1.0, "tint": Vector3(0.008, 0.008, 0.010), "sat": 0.0, "rough_mul": 0.0, "rough_add": 0.045, "nscale": 0.0, "spec": 1.0, "hollow_k": 0.0},
+	"s.giant": {"lib": "rock.basalt.flowbanded", "tile": 0.30, "tint": Vector3(0.92, 0.85, 0.80), "gain": 1.0, "nscale": 0.9, "edge": Vector3(0.22, 0.20, 0.18), "edge_k": 0.55, "edge_rough": 0.8, "hollow": Vector3(0.012, 0.010, 0.010), "hollow_k": 0.75, "rime": 0.55, "wet": 0.6},
+	"s.basalt": {"lib": "stone.basalt.polished", "tile": 0.7, "tint": Vector3(1.0, 1.0, 1.0), "gain": 1.3, "rough_mul": 0.8, "nscale": 0.3, "edge": Vector3(0.16, 0.15, 0.15), "edge_k": 0.5, "edge_rough": 0.35, "hollow": Vector3(0.004, 0.004, 0.005), "rime": 0.35, "wet": 0.3},
+	"s.marble": {"lib": "stone.alabaster", "tile": 0.8, "tint": Vector3(1.0, 0.97, 0.92), "sat": 0.4, "gain": 1.05, "rough_mul": 0.6, "nscale": 0.15, "edge": Vector3(0.80, 0.77, 0.72), "edge_k": 0.4, "edge_rough": 0.3, "hollow": Vector3(0.10, 0.07, 0.05), "hollow_k": 0.6},
+	"s.marbled": {"lib": "stone.alabaster", "tile": 0.3, "tint": Vector3(1.0, 1.0, 1.0), "sat": 0.1, "rough_mul": 0.4, "rough_add": 0.6, "nscale": 0.4, "hollow_k": 0.3},
+	"s.bone": {"lib": "bone.skull", "tile": 0.5, "tint": Vector3(1.0, 0.95, 0.86), "sat": 0.7, "gain": 1.1, "nscale": 0.5, "edge": Vector3(0.75, 0.70, 0.60), "edge_k": 0.5, "edge_rough": 0.55, "hollow": Vector3(0.035, 0.022, 0.014), "hollow_k": 0.95, "rime": 0.2},
+	"s.horn": {"lib": "wood.lacquer.black", "tile": 0.3, "tint": Vector3(0.09, 0.08, 0.075), "sat": 0.0, "gain": 2.0, "rough_mul": 0.7, "rough_add": 0.1, "nscale": 0.2, "edge": Vector3(0.24, 0.20, 0.16), "edge_k": 0.6, "edge_rough": 0.35},
+	"s.wool": {"lib": "cloth.felt.boiled", "tile": 0.4, "tint": Vector3(0.050, 0.050, 0.062), "sat": 0.0, "gain": 1.6, "rough_add": 0.2, "nscale": 0.8, "spec": 0.15, "edge": Vector3(0.09, 0.09, 0.11), "edge_k": 0.4, "edge_rough": 0.95, "hollow": Vector3(0.004, 0.004, 0.006), "sheen": 0.6},
+	"s.net": {"lib": "fibre.rope", "tile": 0.12, "tint": Vector3(0.40, 0.34, 0.26), "sat": 0.4, "nscale": 0.8, "spec": 0.15, "hollow_k": 0.4},
+	"s.black": {"lib": "cloth.wool.fulled", "tile": 0.32, "tint": Vector3(0.030, 0.026, 0.032), "sat": 0.0, "gain": 1.7, "rough_mul": 0.6, "rough_add": 0.38, "nscale": 0.9, "spec": 0.16, "edge": Vector3(0.070, 0.062, 0.076), "edge_k": 0.6, "edge_rough": 0.88, "hollow": Vector3(0.003, 0.003, 0.004), "sheen": 0.9},
+	"s.porc": {"lib": "ceramic.mask.porcelain", "tile": 0.6, "tint": Vector3(0.93, 0.91, 0.87), "sat": 0.3, "gain": 1.15, "rough_mul": 0.4, "rough_add": 0.10, "nscale": 0.10, "spec": 0.7, "edge": Vector3(0.95, 0.93, 0.90), "edge_k": 0.3, "edge_rough": 0.2, "hollow": Vector3(0.10, 0.07, 0.06), "hollow_k": 0.55},
+	"s.turban": {"lib": "cloth.silk.slub", "tile": 0.35, "tint": Vector3(0.036, 0.022, 0.050), "sat": 0.0, "gain": 1.5, "rough_mul": 0.6, "rough_add": 0.28, "nscale": 0.6, "spec": 0.25, "edge": Vector3(0.085, 0.060, 0.11), "edge_k": 0.8, "edge_rough": 0.66, "hollow": Vector3(0.004, 0.003, 0.006), "sheen": 0.9},
+}
+static func sculpt(m: RefCounted, o: Dictionary) -> Dictionary:
+	var s := ShaderMaterial.new()
+	s.shader = load(S + "bn_sculpt.gdshader")
+	for q: Array in [["alb", "albedo"], ["nrm", "normal"], ["rgh", "roughness"]]:
+		s.set_shader_parameter(q[0], m.call("tex", o["lib"], q[1]))
+	var t: Vector3 = o.get("tint", Vector3.ONE) * float(o.get("gain", 1.0))
+	for q: String in o:
+		if not q in ["lib", "gain", "tint"]:
+			s.set_shader_parameter(q, o[q])
+	s.set_shader_parameter("tint", t)
+	var a: Color = m.call("avg", o["lib"])
+	return {"mat": s, "gi": Color(minf(a.r * t.x, 0.9), minf(a.g * t.y, 0.9), minf(a.b * t.z, 0.9))}
 
 
 ## the same material with something else about it, under a name of its own (a hanging of another size, a paper with a sign on it)

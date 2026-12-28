@@ -1,0 +1,309 @@
+extends "res://sanctum.gd"
+## THE HOUSE OF THE NINTH SPOKE: the Black Ninth's monastery in the Dry Hollow, temple, monastery and dojo under one nine-storey tower
+## (black_ninth/PLAN.md says what it is and why). It is built on the Sanctum's machinery: this script is sanctum.gd with another plan, other builders,
+## another table of stuffs, and what this house has that the Sanctum has not:
+##   the clock     one hour for the whole house, and it goes on (72 minutes a day): one comes at dusk and is at the top at dawn. A lamp that a zone
+##                 gives a time of day (bn_zone.gd: `lit`) follows the sun; `pass_time` sleeps some hours away
+##   the traps     `haul`: something has hold of the visitor and takes them along a line; nobody is hurt (PLAN.md, section 2, law 6)
+##   the manners   `cord`: the eight threads one came in with, and which storeys have been paid
+##
+##   godot --path godot res://black_ninth.tscn -- [--zones=temple,kora] [--no-gi] [--hour=17.7] [--day=231]
+##   [E] use, look at, read, take   [Alt] what can be used   [Ctrl] what holds things and what can be taken   [I] the bag
+
+const BnPlan := preload("res://black_ninth/bn_plan.gd")
+const BnMats := preload("res://black_ninth/bn_mats.gd")
+const DIR := "res://black_ninth/"
+const ORDER_9 := ["gorge", "court", "temple", "kora", "mouth", "under", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "shell"]
+
+var haul_now := {}                     # what has hold of the visitor: {path, t, secs, L, then, look}
+var dark := 0.0                        # the eyes shut, 0..1 (a sleep, a fall)
+var _dark_to := 0.0
+var _sleep := {}                       # {hours, t, done, then}
+var _lit_t := 0.0
+var _lit_h := -1.0
+var by_sun: Array = []                 # [ShaderMaterial, uniform, by day, by night]: papers and panes that follow the hour
+
+
+func _init() -> void:
+	its_plan = BnPlan
+	its_builders = {}
+	for id: String in ORDER_9:
+		if ResourceLoader.exists(DIR + "bn_z_%s.gd" % id):
+			its_builders[id] = DIR + "bn_z_%s.gd" % id
+	its_order = ORDER_9
+	its_zone = load(DIR + "bn_zone.gd")
+	its_touch = load(DIR + "bn_touch.gd")
+	if ResourceLoader.exists(DIR + "bn_audio.gd"):
+		its_audio = load(DIR + "bn_audio.gd")
+	its_name = "black_ninth"
+	its_caption = "THE HOUSE OF THE NINTH SPOKE · the Dry Hollow"
+	its_pressure = 1.085               # 3,110 m, in Krator's thicker air
+	sim_day = float(BnPlan.DAY)
+	sim_hour = BnPlan.HOUR
+
+
+## (the stones a room names are read before it is built, by the engine's threads: which they are is read off its builder)
+func _build_zones() -> void:
+	var rx := RegEx.create_from_string("\"((?:n|c|f)\\.[a-z0-9.]+)\"")
+	var want := {}
+	var from: Array = [DIR + "bn_orn.gd", DIR + "bn_props.gd"]
+	for id: String in its_order:
+		if its_builders.has(id) and _want(id):
+			from.append((_opt["try"] as Dictionary).get(id, its_builders[id]))
+	for f: String in from:
+		for m: RegExMatch in rx.search_all(FileAccess.get_file_as_string(f)):
+			want[m.get_string(1)] = true
+	BnMats.wanted = want.keys()
+	super._build_zones()
+
+
+# ------------------------------------------------------------------ the clock
+func _hour_for(_sp: Dictionary) -> float:
+	return sim_hour
+
+
+## how much of the day is in the sky: 1 in the sun, 0 at night, between them at dusk and at dawn
+func day_k(h := -1.0) -> float:
+	var t := sim_hour if h < 0.0 else h
+	return smoothstep(4.9, 6.9, t) * (1.0 - smoothstep(17.6, 19.4, t))
+
+
+## the quarter of an hour when the sun looks into the crystal at the top
+func dawn_k(h := -1.0) -> float:
+	var t := sim_hour if h < 0.0 else h
+	return smoothstep(5.55, 5.85, t) * (1.0 - smoothstep(6.45, 6.75, t))
+
+
+func _tick_clock(dt: float) -> void:
+	_lit_t -= dt
+	if _lit_t > 0.0 and absf(sim_hour - _lit_h) < 0.02:
+		return
+	_lit_t = 0.25
+	_lit_h = sim_hour
+	var d := day_k()
+	var a := dawn_k()
+	for id: String in zones:
+		if (zones[id] as Node3D).visible:
+			(zones[id] as Node3D).call("at_hour", d, a, sim_hour)
+	for q: Array in by_sun:
+		(q[0] as ShaderMaterial).set_shader_parameter(q[1], lerpf(float(q[3]), float(q[2]), d))
+	if active != "" and bool(((zones[active] as Node3D).get("spec") as Dictionary).get("sky", false)) and _cli_hour < 0.0:
+		sky.hour = sim_hour
+
+
+func _enter(id: String, now := false) -> void:
+	super._enter(id, now)
+	_lit_t = 0.0
+
+
+## some hours go by with the eyes shut
+func pass_time(hours: float, title := "", text := "", then := Callable()) -> void:
+	if _sleep.is_empty() and haul_now.is_empty():
+		_sleep = {"hours": hours, "t": 0.0, "done": false, "title": title, "text": text, "then": then}
+
+
+func _tick_sleep(dt: float) -> void:
+	if _sleep.is_empty():
+		return
+	_sleep["t"] = float(_sleep["t"]) + dt
+	var t: float = _sleep["t"]
+	_dark_to = 1.0 if t < 2.2 else 0.0
+	if t > 1.4 and not bool(_sleep["done"]):
+		_sleep["done"] = true
+		sim_hour += float(_sleep["hours"])
+		while sim_hour >= 24.0:
+			sim_hour -= 24.0
+			sim_day += 1.0
+		_cli_hour = -1.0
+		_lit_t = 0.0
+		if sim != null:
+			sim.call("jump_to", sim_day, sim_hour)
+		if (_sleep["then"] as Callable).is_valid():
+			(_sleep["then"] as Callable).call()
+		if str(_sleep["title"]) != "":
+			toast(_sleep["title"], _sleep["text"], 7.0)
+	if t > 3.2:
+		_sleep = {}
+
+
+# ------------------------------------------------------------------ what has hold of one
+## the visitor is taken along `path` (world, where the feet go) in so many seconds. o: then (called at the end), look (a point the eyes are turned to, or
+## none), dark (how far the eyes close on the way), fall (true: it gets faster), mid (called half way)
+func haul(path: PackedVector3Array, secs: float, o := {}) -> void:
+	if not haul_now.is_empty() or path.size() < 2 or not walk_mode:
+		return
+	var L := PackedFloat32Array([0.0])
+	for j in range(1, path.size()):
+		L.append(L[j - 1] + path[j].distance_to(path[j - 1]))
+	haul_now = {"path": path, "L": L, "secs": maxf(secs, 0.05), "t": 0.0, "half": false}.merged(o, true)
+	walker.velocity = Vector3.ZERO
+
+
+## ... in a zone's own axes
+func haul_in(zone: String, path: Array, secs: float, o := {}) -> void:
+	var w := PackedVector3Array()
+	for p: Vector3 in path:
+		w.append(_to_world(zone, p))
+	if o.has("look"):
+		o["look"] = _to_world(zone, o["look"])
+	haul(w, secs, o)
+
+
+func _tick_haul(dt: float) -> void:
+	var h := haul_now
+	h["t"] = float(h["t"]) + dt
+	var t := clampf(float(h["t"]) / float(h["secs"]), 0.0, 1.0)
+	var s := t * t if bool(h.get("fall", false)) else smoothstep(0.0, 1.0, t)
+	var L: PackedFloat32Array = h["L"]
+	var P: PackedVector3Array = h["path"]
+	var at := s * L[L.size() - 1]
+	var j := 1
+	while j < L.size() - 1 and L[j] < at:
+		j += 1
+	var u := inverse_lerp(L[j - 1], L[j], at) if L[j] > L[j - 1] else 1.0
+	walker.global_position = P[j - 1].lerp(P[j], clampf(u, 0.0, 1.0))
+	walker.velocity = Vector3.ZERO
+	if h.has("look"):
+		var d := (h["look"] as Vector3) - (walker.global_position + Vector3(0, 1.62, 0))
+		yaw = lerp_angle(yaw, atan2(-d.x, -d.z), clampf(dt * 3.0, 0.0, 1.0))
+		pitch = lerpf(pitch, clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.2, 1.2), clampf(dt * 3.0, 0.0, 1.0))
+	if h.has("dark"):
+		_dark_to = float(h["dark"]) * smoothstep(0.35, 0.75, t)
+	if t >= 0.5 and not bool(h["half"]):
+		h["half"] = true
+		if h.has("mid") and (h["mid"] as Callable).is_valid():
+			(h["mid"] as Callable).call()
+	if t >= 1.0:
+		haul_now = {}
+		_dark_to = 0.0
+		safe = walker.global_position
+		if h.has("then") and (h["then"] as Callable).is_valid():
+			(h["then"] as Callable).call()
+
+
+func _physics_process(dt: float) -> void:
+	if haul_now.is_empty():
+		if _sleep.is_empty():
+			super._physics_process(dt)
+		return
+	for id: String in zones:
+		var z: Node3D = zones[id]
+		if z.visible:
+			for c: Callable in (z.get("pticks") as Array):
+				c.call(dt)
+	_tick_haul(dt)
+	cam.global_position = walker.global_position + Vector3(0, 1.62, 0)
+
+
+func _process(dt: float) -> void:
+	_tick_clock(dt)
+	_tick_sleep(dt)
+	super._process(dt)
+
+
+func _tick_body(dt: float) -> void:
+	super._tick_body(dt)
+	dark = move_toward(dark, _dark_to, dt * 1.7)
+	if _view != null and dark > 0.004:
+		_view.set_shader_parameter("fade", maxf(dark, 0.0))
+		_view_rect.visible = true
+
+
+## (what is in the hand, what one is told: neither while something has hold of one)
+func _tick_prompt(dt: float) -> void:
+	if hud == null or touch == null:
+		return
+	hud.set("suppressed", not _batch_jobs.is_empty() or _shot_path != "")
+	ctx_now = KInteract.ctx(cam.global_position - Vector3(0, 1.62, 0), -cam.global_transform.basis.z, {}, {"hud": hud, "host": self})
+	touch.call("step", dt, ctx_now, walk_mode and not _ride.has("t") and haul_now.is_empty() and _sleep.is_empty(), hud)
+
+
+# ------------------------------------------------------------------ the manners of the house
+## the cord of eight threads one was given with the black yak-hair strip at the gate
+func thread(h: String) -> bool:
+	return not has("paid." + h)
+
+
+func pay(h: String) -> bool:
+	if has("paid." + h):
+		return false
+	set_flag("paid." + h)
+	return true
+
+
+func paid(h: String) -> bool:
+	return has("paid." + h)
+
+
+# ------------------------------------------------------------------ the residents
+func _build_sim() -> void:
+	if _cli_day >= 0.0:
+		sim_day = floorf(_cli_day)
+	if _cli_hour >= 0.0:
+		sim_hour = _cli_hour
+	if not ResourceLoader.exists(DIR + "bn_sim_layer.gd"):
+		return
+	var t := Time.get_ticks_msec()
+	if enable_crowd and KratorSimCrowd.has_character_pieces():
+		crowd = KratorSimCrowd.new()
+	sim = (load(DIR + "bn_sim_layer.gd") as GDScript).new()
+	sim.name = "Sim"
+	sim.call("setup_simulation", (load(DIR + "bn_sim_plan.gd") as GDScript).call("make"), sim_day, sim_hour, crowd)
+	if crowd != null:
+		town_root.add_child(crowd)
+	add_child(sim)
+	if not zones.is_empty() and ResourceLoader.exists(DIR + "bn_folk.gd"):
+		folk = (load(DIR + "bn_folk.gd") as GDScript).new()
+		folk.call("setup", sim, self, mats, 0xFFFFF)
+		add_child(folk)
+	print("BLACK_NINTH %d residents in %d ms%s" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t, "" if crowd != null else "; robed figures only"])
+
+
+func _side_of(p: Vector3) -> String:
+	return zone_of(p + Vector3(0, 0.8, 0))
+
+
+func _tick_sim(dt: float) -> void:
+	if sim != null:
+		super._tick_sim(dt)
+		return
+	sim_hour += dt * KGamePace.game_min_per_s() / 60.0
+	if sim_hour >= 24.0:
+		sim_hour -= 24.0
+		sim_day += 1.0
+
+
+func _tick_goods(dt: float) -> void:
+	if sim != null and sim.has_method("pieces_at"):
+		super._tick_goods(dt)
+
+
+func _known(who: Dictionary) -> String:
+	return str(sim.call("known", who, self)) if sim != null and sim.has_method("known") else ""
+
+
+## (red is this house's first colour: nothing is taken out of the bodies that wear it)
+func _lawful(_n: Node3D) -> void:
+	pass
+
+
+func _on_batch_hook(j: Dictionary) -> void:
+	if j.has("hour"):
+		sim_hour = float(j["hour"])
+		_cli_hour = -1.0
+	super._on_batch_hook(j)
+	for i in 3:
+		_lit_t = 0.0
+		_tick_clock(0.0)
+	if j.has("hour"):
+		sky.hour = float(j["hour"])
+
+
+## (a picture's "do")
+func do_mask_on() -> void:
+	wear_mask(true)
+
+
+func wear_mask(on: bool) -> void:
+	flags["mask"] = on
+	_mask_t = 2.6 if on else 0.0
