@@ -4,6 +4,7 @@ extends SceneTree
 ##   - the picture is the one the engine decodes: same size, same format, same full-size bytes; its materials ask for mipmaps
 ##   - a load that does not ask is untouched (the negative)
 ##   - every prop loader still asks
+##   - a crowd figure's textures are capped and have mipmaps; the player's and a close-up's are full size (the negative)
 ##   godot --headless --path godot -s res://tests/glb_mips_test.gd
 
 const Mips := preload("res://krator/glb_mips.gd")
@@ -59,6 +60,7 @@ func _process(_dt: float) -> bool:
 				_mat_textures(m.surface_get_material(i), tx)
 	_all_mipped("trade good", tx)
 	_same_picture()
+	_crowd_figure()
 	for f: String in LOADERS:
 		var src := FileAccess.get_file_as_string("res://" + f)
 		_check(src.contains("glb_mips.gd\").want("), "%s asks for mipmaps" % f)
@@ -122,3 +124,25 @@ func _same_picture() -> void:
 		var n := x.get_data().size()
 		_check(y.get_data().slice(0, n) == x.get_data(), "image %d: same picture" % i)
 		_check((a[i] as Texture2D).resource_name == (b[i] as Texture2D).resource_name, "image %d: same name" % i)
+
+
+func _crowd_figure() -> void:
+	const PIECE := "res://data/characters/pieces/mpfb_male/mod_head_beaked.glb"
+	if not FileAccess.file_exists(PIECE):
+		print("INFO the character pieces are not here: the crowd figure not checked")
+		return
+	var big := {false: 0, true: 0}
+	for lite: bool in [false, true]:
+		var n := KCharFigure._scene(PIECE, lite)
+		var tx := {}
+		for c: Node in n.find_children("*", "MeshInstance3D", true, false):
+			var m := (c as MeshInstance3D).mesh
+			for i in m.get_surface_count():
+				_mat_textures(m.surface_get_material(i), tx)
+		_check(not tx.is_empty(), "a crowd figure's piece has textures (crowd %s)" % lite)
+		for t: Texture2D in tx:
+			big[lite] = maxi(big[lite], maxi(t.get_width(), t.get_height()))
+			_check(t.get_image().has_mipmaps() == lite, "%s: mipmaps for the crowd's alone (crowd %s)" % [t.resource_name, lite])
+		n.free()
+	_check(big[true] > 0 and big[true] <= KCharFigure.LITE_TEX_PX, "a crowd figure's textures are at most %d px (%d)" % [KCharFigure.LITE_TEX_PX, big[true]])
+	_check(big[false] > KCharFigure.LITE_TEX_PX, "negative: the player's piece keeps its full size (%d)" % big[false])
