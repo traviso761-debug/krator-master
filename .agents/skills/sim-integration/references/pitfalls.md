@@ -243,3 +243,11 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   (`git diff HEAD <commit> -- <file>`, the `-` lines) before taking a file whole.
 - **A frame limit on a machine out of memory fails on any part.** The city's drop read 416 ms on one small lamp mesh with
   under 1 GB free, 33 ms on the second drop of the same run, and passed on a re-run. Read which part it names, then re-run.
+- **A full card is slow for good, not only while it is over** (2026-12-28, 8 GB RTX 5060). With Erehwon City's sixty figures at
+  full size the open world used 7.5 GB by Godot's count: about 8 fps, still 8 with the figures hidden and then freed, 41 without
+  them ever loaded; at 7.38 GB and under it never happened. So "hide it and time again" clears the guilty part. Look at the bus:
+  `nvidia-smi dmon -s ut -d 5` (rxpci 0.3 GB/s as normal, up to 9 when textures spill) and Windows' counter
+  `\GPU Process Memory(*)\Shared Usage`. Filling memory with textures nothing draws proves nothing: they are pushed out free.
+- **Crowd figures are loaded through `glb_mips.gd` with a size cap** (`KCharFigure.LITE_TEX_PX`): mipmaps, 512 px, S3TC. 7.50 GB
+  down to 7.14, and 22 fps with the people, 42 without. A new crowd loader should ask the same way. `KRATOR_CROWD_PACK=0` turns
+  the packing off, to compare.

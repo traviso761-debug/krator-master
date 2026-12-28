@@ -44,6 +44,10 @@ func _parse_image_data(state: GLTFState, data: PackedByteArray, mime: String, im
 		while cap > 0 and maxi(img.get_width(), img.get_height()) > cap:
 			img.shrink_x2()
 		img.generate_mipmaps()
+		# a capped image is a crowd's: packed too (BC1, BC3 with alpha: an eighth and a quarter), by the quick encoder, since
+		# it is made while the game runs. As krator/kmat.gd: none headless or with KRATOR_VRAM=none; KRATOR_CROWD_PACK=0: not these
+		if cap > 0 and OS.get_environment("KRATOR_CROWD_PACK") != "0" and KratorKmat.vram_mode() != "none" and RenderingServer.has_os_feature("s3tc"):
+			img.compress(Image.COMPRESS_S3TC, Image.COMPRESS_SOURCE_GENERIC)
 		_mutex.lock()
 		stats["images"] = int(stats["images"]) + 1
 		stats["ms"] = float(stats["ms"]) + (Time.get_ticks_usec() - t0) / 1000.0
