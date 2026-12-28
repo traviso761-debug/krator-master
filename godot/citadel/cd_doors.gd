@@ -62,7 +62,7 @@ const FACE := {
 	"waiting.felt": ["felt"], "waiting.tile": ["lac", "14466f", 2], "waiting.cabinet": ["lac", "661a1b", 0], "waiting.glass": ["glass"], "waiting.back": ["plank", "oak"],
 	"waiting.ushers": ["plank", "wd.#7a5a34"], "waiting.stair": ["plank", "oak"], "waiting.silver": ["stud", "oak", "iron"], "waiting.ledge": ["plank", "wd.#54402c"],
 	"feast.hall": ["lac", "682617", 2], "feast.servery": ["lac", "1d4a40", 1],
-	"wheel.gold": ["gold", 0], "wheel.saffron": ["lac", "8e631a", 0], "wheel.crimson": ["lac", "6c1420", 5], "wheel.blue": ["lac", "191d54", 2],
+	"wheel.gold": ["gold", 0], "wheel.saffron": ["lac", "8e631a", 0], "wheel.crimson": ["lac", "6c1420", 5], "wheel.blue": ["lac", "191d54", 2], "wheel.green": ["lac", "234f33", 4],
 	"sultan.dice": ["lac", "42100f", 3], "sultan.robes": ["lac", "12523d", 1], "sultan.bed": ["lac", "131a47", 5], "sultan.bath": ["lac", "0e5359", 4], "sultan.plain": ["plank", "wd.#8d8674"],
 	"sultan.linen": ["plank", "cdr"],
 	"divan.room": ["hide", "le.#4f2a18"], "divan.ante": ["stud", "wal.p", "bron"], "divan.library": ["lac", "4a2743", 4], "divan.lattice": ["plank", "oak.d"],

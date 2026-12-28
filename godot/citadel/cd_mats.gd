@@ -702,8 +702,8 @@ const CD := {
 	# what else runs in the Dome: milk, honey, wine (*for he on honey-dew hath fed*), lying and falling
 	"li.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.66, 0.62, 0.55), "see": 0.0, "rip": 0.014, "scale": 1.2, "rough": 0.12, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
 	"li.milk.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.70, 0.665, 0.60), "see": 0.0, "flow": Vector2(0.0, 1.3), "rip": 0.020, "scale": 3.0, "rough": 0.24, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
-	"li.honey": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.42, 0.17, 0.012), "see": 0.0, "rip": 0.012, "scale": 0.8, "cast": false, "gi": Color(0.4, 0.17, 0.02)},
-	"li.honey.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.52, 0.22, 0.016), "see": 0.0, "flow": Vector2(0.0, 0.16), "rip": 0.014, "scale": 2.0, "cast": false, "gi": Color(0.5, 0.21, 0.02)},
+	"li.honey": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.21, 0.078, 0.006), "see": 0.0, "rip": 0.012, "scale": 0.8, "cast": false, "gi": Color(0.4, 0.17, 0.02)},
+	"li.honey.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.33, 0.128, 0.009), "see": 0.0, "flow": Vector2(0.0, 0.16), "rip": 0.014, "scale": 2.0, "cast": false, "gi": Color(0.5, 0.21, 0.02)},
 	"li.wine": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.085, 0.004, 0.012), "see": 0.0, "rip": 0.03, "scale": 1.2, "cast": false, "gi": Color(0.1, 0.01, 0.02)},
 	"li.wine.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.19, 0.008, 0.022), "see": 0.0, "flow": Vector2(0.0, 1.7), "rip": 0.035, "scale": 3.0, "cast": false, "gi": Color(0.2, 0.01, 0.03)},
 	# the Caves of Ice: a block as it is sawn, one with a lamp behind the pile, one low in the bowl; a pane one looks into; snow, straw

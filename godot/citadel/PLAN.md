@@ -571,7 +571,7 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/floors.gd`, `tests/citadel_walk_test.gd` | a visitor's body driven through every room, to every thing and along every edge |
 | `tools/make_lamps.py`, `tools/make_borders.py`, `tools/make_body.py` | pictures drawn by code into `data/art/`: the enamel of the mosque lamps and a blue-and-white jar; borders of glazed tile that frame every tiled dado (`cd_rooms.gd framed`, off with `--fx-off=cd_framed`); the physicians' picture |
 | `tools/weigh.gd` | what a zone draws, piece by piece, the dearest first. Parts of more than 240 triangles get simpler versions for the distance (`cd_kit.gd`, off with `--fx-off=cd_lod`) |
-| `tools/sight.py` | which doors open on something that is not drawn from where one stands |
+| `tools/sight.py` | which doors open on something that is not drawn from where one stands; a door with leaves counts as shut (`--open`: as open). None, 2026-12-28 |
 | `tools/gi_gaps.gd`, `tools/shades.gd`, `tools/inside_out.gd` | seams between the light boxes, sun-blockers, faces turned the wrong way. (Godot 4.7.2 lights a mesh with two VoxelGI boxes and no more, the first two it was found in: `citadel.gd _own_light_first` sees to it that a room's own box is one of them, and the other of its own zone if there is one; off with `--fx-off=cd_first`) |
 | `tools/gi_second.gd` | into whose rooms a zone's light box reaches: only the shaft over the Still Water, round which the Sultan's rooms are built. (`cd_zone.gd _meet` lets the boxes of two rooms meet in the doorway between them, and stops where one would reach out into a court or a garden: a sunlit wall inside a room's box turns black in the shade) |
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the two sheets of the plan, with every room and every way between them (`plans/site-above.png`, `plans/site-below.png`) |
@@ -596,7 +596,7 @@ Order: data and audits; kit; two zones end to end (the brightest, the Hall, and 
 (`_still_twins`; `cd_still`; with the simpler versions of far things, `cd_lod`, the octagon of the Wheel House takes 3,624 draw calls and 5.0 million triangles instead of 5,428 and 17.0, one view, both ways, 2026-12-28). A polished floor is laid in slabs, each out of another place in the block, turned, not quite level, with dust in the joints (`cd_rooms.gd sawn`,
 `shaders/cd_slabs.gdshader`; `cd_slabs`). And whatever stands, stands on its own shadow: most lamps throw none (a shadow costs a drawing of the room), so a chair or a basket under them seems to float; `cd_contact.gd`
 reads every solid body of a zone and lays a soft dark patch round its foot, on the floor it stands on, and under everybody near by as they go (`cd_people.gd _feet`; `cd_contact`). A thing without a body gets none: give
-it one.
+it one. The patches of a zone are one sheet, each cut to the top it lies on (else a table's ran on through the air and drew a dark line along the wall behind).
 
 **What the years leave on a wall.** Limed rooms have a band, darker and smoother than the rest, at the height at which one runs a hand along a wall in the dark (`hand` in the family `lw` of `cd_mats.gd`); over
 every lamp on an arm there is soot (`cd_sets.gd arm`); and three walls are nothing but what people did to them: the scullery's broken plates, the printers' brushes in the temple, the gate company's cry *(p)*.

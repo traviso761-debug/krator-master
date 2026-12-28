@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """WHAT ONE WOULD SEE THROUGH TWO DOORS. Only the zone one stands in, those it `sees` (cd_plan.gd) and what has no roof are drawn. A door that leads into a zone of another
 name shows nothing unless that zone is on the list or something stands for it, and so does the next door behind it, if one can look through both at once. (Out of doors whatever
-is near is drawn.) This walks the plan (tools/dump_plan.gd writes it)
-and says where that happens:
-  python3 sight.py <plan.json> [--all]
+is near is drawn.) A door with a leaf to it is shut, and when it opens the zone behind it is drawn (cd_doors.gd `through`): only those that stand open by day, and arches, are looked
+through here. This walks the plan (tools/dump_plan.gd writes it) and says where that happens:
+  python3 sight.py <plan.json> [--open (as if no door had a leaf)]
 Exit 1 when a place is not on the list and nothing hangs in the door."""
 import json, math, re, sys, os
 
@@ -28,6 +28,16 @@ def sees():
         l = m.group(0)
         q = re.search(r'"sees": \[([^\]]*)\]', l)
         out[m.group(1)] = {"sees": re.findall(r'"(\w+)"', q.group(1)) if q else [], "out": '"out": true' in l}
+    return out
+
+
+def ajar():
+    """the doors that stand open by day, or that whoever drew their rooms has given leaves of his own (cd_doors.gd STAY, OWN)"""
+    s = open(os.path.join(HERE, "..", "cd_doors.gd"), encoding="utf-8").read()
+    out = set()
+    for nm in ("STAY", "OWN"):
+        for a, b in re.findall(r'"([\w.]+)>([\w.]+)"', re.search(r"const %s := \[(.*?)\]" % nm, s, re.S).group(1)):
+            out |= {(a, b), (b, a)}
     return out
 
 
@@ -76,6 +86,9 @@ def main():
     plan = json.load(open(sys.argv[1], encoding="utf-8"))
     rooms = {r["id"]: r for r in plan["rooms"]}
     links = [l for l in plan["links"] if l[0] in rooms and l[1] in rooms and str(l[6] if len(l) > 6 else "") not in HIGH]
+    if "--open" not in sys.argv:
+        stay = ajar()
+        links = [l for l in links if str(l[6] if len(l) > 6 else "") not in ("door", "secret") or (l[0], l[1]) in stay]
     z = sees()
     by = {}
     for l in links:

@@ -407,7 +407,7 @@ const LINKS := [
 	["wheel.saffron", "sultan.stair", 18, 177, 3.0, 2.6, "stair", "h", {"run": 14.0}],
 	["wheel.crimson", "sultan.hoist", -18, 177, 2.6, 3.0, "hoist", "h", {"litter": true}],
 	["wheel.blue", "upper.garden", 0, 216.3, 2.8, 4.0, "door", "h", {"litter": true}],
-	["wheel.green", "cups.court", 24.5, 192.6, 2.4, 3.4, "arch", "h", {"litter": true, "deep": 5.2}],
+	["wheel.green", "cups.court", 24.5, 192.6, 2.4, 3.4, "door", "h", {"litter": true, "deep": 5.2}],
 	["sultan.stair", "sultan.ante", 12.6, 174.5, 2.4, 3.2, "door", "h", {}],
 	["sultan.hoist", "sultan.ante", -12.6, 177.0, 2.4, 3.2, "door", "h", {"litter": true}],
 	["sultan.ante", "sultan.ring", 0, 180.6, 2.8, 3.4, "arch", "h", {"litter": true}],
