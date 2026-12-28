@@ -137,6 +137,11 @@ found nothing, nor is yesterday's list today's: look into the file, and at its h
 time all of it ran it found a sleeper in his own cushions and a way to supper that led through a table (both in places that a run of parts leaves out, because they lie beside a room and not in one), and that the Maskmaker's
 plain mask and the Abbot's were one flag: whoever had tried on the first on the ground floor found the stand at the top bare. No part of a house can show that.
 
+**A way that is free down its middle is not a way that is free.** The flood sweeps every link of the residents' graph once, along its axis, with the furniture that always stands there. People keep to a side,
+give way, cut corners; and on Firaiḍē there are nine tables in the yard. So a week was let go by, two minutes at a time, and everybody who was on his feet was asked what he stood in (`--part=folk`, 77,262 places;
+`--part=week` for the yard with its tables, wet cloth, loot and beasts). A dozen customers came to the tables through the tables; the old man swept through a column every morning; two men went down to the Guest by
+way of the vat's wall, which had been laid as one line because "nobody sees it there", in the week before there was a stair in the vat that everybody sees. The first run took a minute.
+
 **A way round something is drawn on a map, not in the head.** The way round that table was first laid by the drawing, straight into two baskets and a stove. `flood_map.gd` prints the floor in letters in ten seconds.
 
 **Whoever steps into the open goes on having the air of a room.** The porch's air was written as that of a room with a window (`pane`), and the whole valley before it went black. And a hill whose height jumps by twenty metres from one

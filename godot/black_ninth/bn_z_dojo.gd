@@ -135,7 +135,7 @@ static func marks() -> Array:
 	out.append({"id": "nest", "do": "sleep", "p": W(CX + 0.2, 6.24, -29.2), "yaw": 0.0, "who": "novice", "hours": [22.0, 4.0]})
 	out.append({"id": "drum", "do": "drum", "p": W(6.05, 0.0, -31.75), "yaw": -41.0, "who": "novice"})
 	out.append({"id": "sand", "do": "sand", "p": W(CX - 0.80, 0.0, -7.65), "yaw": -90.0, "who": "novice"})
-	out.append({"id": "sweeper", "do": "sweep", "who": "old man", "p": W(-4.35, 0.0, -31.0), "yaw": 180.0, "path": [W(-4.35, 0, -31.0), W(-4.35, 0, -5.2), W(3.6, 0, -4.4), W(4.3, 0, -9.4)], "hours": [3.0, 4.0]})
+	out.append({"id": "sweeper", "do": "sweep", "who": "old man", "p": W(-3.55, 0.0, -31.0), "yaw": 180.0, "path": [W(-3.55, 0, -31.0), W(-3.55, 0, -5.2), W(3.5, 0, -4.4), W(3.5, 0, -9.4)], "hours": [3.0, 4.0]})
 	for j in 8:
 		out.append({"id": "bay%d" % j, "do": "take" if j < 7 else "hang", "p": W(14.55, 0.0, Rooms.Z0 + Rooms.BAY * (j + 0.5)), "yaw": -90.0, "who": "sworn", "room": "arms"})
 	out.append({"id": "bench0", "do": "hone", "p": W(11.75, 0.0, -8.6), "yaw": -90.0, "who": "armourer", "room": "arms", "sit": 0.43})

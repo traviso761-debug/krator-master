@@ -18,6 +18,7 @@ const Dojo := preload("res://black_ninth/bn_z_dojo.gd")
 const Under := preload("res://black_ninth/bn_z_under.gd")
 const Quarters := preload("res://black_ninth/bn_z_quarters.gd")
 const UnderRooms := preload("res://black_ninth/bn_under_rooms.gd")
+const Deep := preload("res://black_ninth/bn_z_deep.gd")
 const S2 := preload("res://black_ninth/bn_z_s2.gd")
 const S3 := preload("res://black_ninth/bn_z_s3.gd")
 const S4 := preload("res://black_ninth/bn_z_s4.gd")
@@ -38,7 +39,7 @@ const COMB := 7.3
 const LOFT := 4.0
 const SHELF := [0.22, 1.02, 1.82]       # the loft's three boards
 const CELLS := [-4, -3, -2, -1, 1, 2, 3, 4]      # the ronin's eight
-const STALLS_AT := [[-8.6, 19.4, 90.0], [-8.6, 23.4, 90.0], [-15.6, 31.0, 180.0], [-20.8, 31.0, 180.0], [8.6, 19.4, -90.0], [8.6, 23.4, -90.0], [8.6, 27.4, -90.0], [15.4, 31.2, 180.0], [-9.2, 7.4, 0.0]]
+const STALLS_AT := [[-8.6, 19.4, 90.0], [-8.6, 23.4, 90.0], [-15.6, 31.0, 180.0], [-20.8, 31.0, 180.0], [8.6, 19.4, -90.0], [8.6, 23.4, -90.0], [8.6, 26.9, -90.0], [15.4, 31.2, 180.0], [-9.2, 7.4, 0.0]]
 const SMUG_AT := [[8.6, 4.4, 38.0], [10.7, 4.0, 24.0], [12.7, 4.6, 30.0], [21.6, 4.9, -62.0]]
 
 var S := {}                              # a spot by its name -> [place, its number]
@@ -263,7 +264,7 @@ func _courts() -> void:
 	link("st.f", "st.a", "stair")
 	link("st.a", "st.b")
 	link("st.b", "st.h", "stair")
-	way("court", 0.0, [["lo.w1", -14.0, 16.0], ["lo.w2", -24.0, 16.0], ["lo.w3", -36.9, 17.0], ["lo.wx", -38.85, 17.0], ["ro.d", -41.2, 17.0], ["ro.i", -44.0, 17.0], ["ro.c", -47.4, 17.0]])
+	way("court", 0.0, [["lo.w1", -14.6, 16.2], ["lo.w2", -24.0, 16.0], ["lo.w3", -36.9, 17.0], ["lo.wx", -38.85, 17.0], ["ro.d", -41.2, 17.0], ["ro.i", -44.0, 17.0], ["ro.c", -47.4, 17.0]])
 	way("court", 0.0, [["lo.e1", 12.0, 16.0], ["lo.e2", 25.0, 15.4], ["lo.e3", 37.6, 16.6], ["mu.d", 41.2, 17.0], ["mu.i", 44.4, 17.0], ["mu.c", 47.0, 17.0]])
 	way("court", 0.0, [["lo.n1", -17.0, 3.7], ["lo.nw", -24.6, 5.6]])
 	way("court", 0.0, [["lo.ne", 17.0, 3.7], ["lo.ne2", 30.2, 5.6], ["lo.ne3", 30.6, 11.4]])
@@ -276,6 +277,12 @@ func _courts() -> void:
 		link(q[0], q[1])
 	way("court", 0.0, [["lo.sm", -12.4, 26.4], ["lo.sn", 11.8, 28.6]], 1.0, false)
 	for q: Array in [["lo.m", "lo.w1"], ["lo.m", "lo.e1"], ["lo.w1", "lo.n1"], ["lo.nw", "lo.w2"], ["lo.e1", "lo.ne"], ["lo.ne3", "lo.e2"], ["lo.w2", "lo.sw"], ["lo.e2", "lo.se"], ["lo.sw", "lo.sm"], ["lo.se", "lo.sn"], ["lo.s", "lo.sn"], ["lo.w1", "lo.sm"], ["lo.e1", "lo.sn"]]:
+		link(q[0], q[1])
+	# at the tails of the beasts that are unloaded, two rows of nine (`home`, below): between every two of them somebody comes in, and there is a side for him
+	for r in 2:
+		way("court", 0.0, range(8).map(func(j: int) -> Array: return ["ho.%d" % (j + 8 * r), 14.25 + 2.5 * j, [24.4, 20.55][r]]), 0.2)
+	way("court", 0.0, [["ho.w", 11.6, 20.9], ["ho.e", 34.6, 20.7]], 0.4, false)
+	for q: Array in [["lo.sn", "ho.0"], ["lo.se", "ho.4"], ["ho.7", "lo.see"], ["lo.e1", "ho.w"], ["ho.w", "ho.8"], ["ho.15", "ho.e"], ["ho.e", "lo.e3"]]:
 		link(q[0], q[1])
 	# up the hall of the ronin, behind the partition
 	way("court", 0.0, [["ro.n1", -47.4, 12.4], ["ro.n2", -47.4, 8.0], ["ro.n3", -47.4, 4.4]], 0.5)
@@ -290,7 +297,7 @@ func _courts() -> void:
 	# the mules' way, the stair, the shelves
 	way("court", 0.0, [["mu.n", 47.2, 9.0], ["mu.nn", 47.0, 4.7]], 0.7)
 	way("court", 0.0, [["mu.sm", 47.0, 21.3], ["mu.s", 47.0, 25.6]], 0.7)
-	way("court", 0.0, [["mu.f", 47.7, 14.4], ["lf.f", 51.3, 14.2]], 0.4)
+	way("court", 0.0, [["mu.f", 47.7, 14.5], ["lf.f", 51.3, 14.4]], 0.0)
 	way("court", LOFT, [["lf.h", 51.3, 7.95], ["lf.a", 49.8, 7.3], ["lf.b", 48.8, 10.4], ["lf.c", 48.8, 14.2], ["lf.d", 48.8, 18.6], ["lf.e", 48.8, 23.0], ["lf.g", 48.8, 27.4], ["lf.i", 48.8, 30.8]], 0.25)
 	link("lf.f", "lf.h", "stair")
 	for q: Array in [["mu.c", "mu.n"], ["mu.c", "mu.sm"], ["mu.c", "mu.f"]]:
@@ -313,7 +320,7 @@ func _courts() -> void:
 	for j in 16:      # the drill: two ranks before the doors of the forge
 		spt("low", "drill%d" % j, V3(-13.4 - 2.35 * (j % 8) - (1.1 if j > 7 else 0.0), 0, 7.2 if j < 8 else 12.9), PI if j < 8 else PI, "drill", {"node": ("lo.n1" if j < 8 else "lo.w1") if j % 8 < 3 else ("lo.nw" if j < 8 else "lo.w2")})
 	spt("low", "drill.m", V3(-21.0, 0, 4.4), 0.0, "teach", {"node": "lo.nw"})
-	spt("low", "sweep.a", V3(-12.0, 0, 20.6), 0.4, "sweep", {"node": "lo.w1", "path": [V3(-12.0, 0, 20.6), V3(-30.0, 0, 20.6), V3(-30.0, 0, 26.6), V3(-13.0, 0, 27.2)]})
+	spt("low", "sweep.a", V3(-12.0, 0, 19.8), 0.4, "sweep", {"node": "lo.w1", "path": [V3(-12.0, 0, 19.8), V3(-24.2, 0, 19.8), V3(-24.2, 0, 26.6), V3(-13.0, 0, 27.2)]})
 	spt("low", "sweep.b", V3(14.0, 0, 21.0), 0.4, "sweep", {"node": "lo.e1", "path": [V3(14.0, 0, 21.0), V3(33.0, 0, 20.4), V3(33.0, 0, 27.6), V3(15.0, 0, 26.4)]})
 	spt("low", "st.w", V3(-4.9, 0, 15.2), 0.0, "guard", {"node": "lo.m"})
 	spt("low", "st.e", V3(4.9, 0, 15.2), 0.0, "guard", {"node": "lo.m"})
@@ -353,7 +360,9 @@ func _courts() -> void:
 		var q := V3(20.2 + cos(a) * 2.6, 0, 9.8 + sin(a) * 2.9)
 		if j == 10:      # (the packs lie at this corner of the cloth: he goes round them)
 			q = V3(22.45, 0, 7.6)
-		spt("low.heap", "heap%d" % j, q, atan2(20.2 - q.x, 9.8 - q.z), "lift", {"node": "lo.h2" if j < 5 else ("lo.h1" if j < 8 else ("lo.ne" if j < 11 else "lo.ne2"))})
+		elif j == 5:
+			q = V3(17.35, 0, 10.75)
+		spt("low.heap", "heap%d" % j, q, atan2(20.2 - q.x, 9.8 - q.z), "lift", {"node": "lo.h2" if j < 5 else ("lo.h1" if j < 7 else ("lo.ne" if j < 11 else "lo.ne2"))})
 	box("low.heap", "wk_pack", 18, PACK[0], PACK[1])      # (three deep on the corner of the cloth)
 	for j in 18:      # and where a beast is held while it is unloaded
 		posts.append({"id": "home%d" % j, "kind": "any", "at": at("court", V3(13.0 + 2.5 * (j % 9), 0, 22.6 if j < 9 else 18.6)), "yaw": PI, "zone": "court"})
@@ -373,14 +382,21 @@ func _courts() -> void:
 		spt("low.unload", "low.fence%d" % j, V3([20.2, 21.35, 23.25][j], 0, [27.6, 29.5, 29.5][j]), [0.4, PI * 0.5, -PI * 0.5][j], "talk" if j == 0 else "lift", {"node": "lo.se"})
 	# the market of other people's things
 	room("low.market", "the market of other people's things", "court", "lo.m")
+	for q: Array in [["mk.2", -13.35, 32.3, "lo.sm"], ["mk.3", -23.1, 32.3, "lo.sw"], ["mk.7", 12.9, 32.5, "lo.sn"], ["mk.9", -15.5, 11.6, "lo.w1"], ["mk.8", -12.2, 9.6, "mk.9"], ["mk.1", -2.4, 24.2, "lo.c"]]:      # (round the end of a table; past the ninth lantern)
+		nd("court", q[0], q[1], 0.0, q[2], "", 0.1)
+		link(q[3], q[0])
 	for j in STALLS_AT.size():
 		var q: Array = STALLS_AT[j]
 		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(q[2])), V3(q[0], 0, q[1]))
-		var n: String = ["lo.w1", "lo.sm", "lo.sm", "lo.sw", "lo.e1", "lo.sn", "lo.sn", "lo.sn", "lo.n1"][j]
+		var n: String = ["lo.w1", "lo.sm", "mk.2", "mk.3", "lo.e1", "lo.sn", "lo.sn", "mk.7", "lo.n1"][j]      # (who sells comes from behind, who buys from the avenue)
+		var nb: String = ["lo.c", "mk.1", "lo.sm", "lo.sw", "lo.c", "lo.j", "lo.s", "lo.sn", "mk.8"][j]
 		spt("low.market", "sell%d" % j, t * V3(0.0, 0, -0.95), deg_to_rad(q[2]), "sell", {"node": n} if j < 8 else {"node": n, "pose": "kneel", "h": 0.10})
 		for i in 3:
-			spt("low.market", "buy%d.%d" % [j, i], t * V3(-0.85 + 0.85 * i, 0, 1.25 + 0.12 * (i % 2)), deg_to_rad(q[2]) + PI, "look", {"node": n})
+			spt("low.market", "buy%d.%d" % [j, i], t * V3(-0.85 + 0.85 * i, 0, 1.25 + 0.12 * (i % 2)), deg_to_rad(q[2]) + PI, "look", {"node": nb})
 	box("low.market", "tray", 45, 8.0, 0.03)      # (what lies on the nine tables, five heaps to a table)
+	way("court", 0.0, range(10).map(func(j: int) -> Array: return ["pk.%d" % j, 21.35 + 1.9 * j, 28.9]), 0.2)      # (before their heads: between every two of them somebody comes in)
+	for q: Array in [["lo.sn", "pk.0"], ["lo.se", "pk.1"], ["lo.see", "pk.6"]]:
+		link(q[0], q[1])
 	for j in 10:      # the beasts they came with, at the south wall
 		posts.append({"id": "park%d" % j, "kind": "mule", "at": at("court", V3(20.4 + 1.9 * j, 0, 30.6)), "yaw": PI, "zone": "court"})
 	# the ronin's hall and their eight rooms
@@ -461,7 +477,11 @@ func _courts() -> void:
 # ------------------------------------------------------------------ the quarters: the chant hall, the Comb, the kitchen and the wash
 func _quarters() -> void:
 	const F := 0.3
-	way("quarters", F, [["qc.d", 9.3, -11.0], ["qc.e", 5.6, -11.0], ["qc.m", 1.7, -11.0], ["qc.n", 1.8, -18.0], ["qc.p", 2.5, -20.3], ["qc.q", 2.3, -21.5], ["qc.o", 0.0, -21.8], ["cb.n", 0.0, -24.7]], 0.6)
+	way("quarters", F, [["qc.d", 9.3, -11.0], ["qc.e", 5.6, -11.0], ["qc.m", 1.7, -11.0], ["qc.n", 1.8, -18.0], ["qc.p", 2.5, -20.3]], 0.6)
+	way("quarters", F, [["qc.q", 2.3, -21.45], ["qc.o", 0.0, -21.6], ["qc.x", 0.0, -23.0]], 0.0)      # (a metre between the back of the altar and the wall: one behind the other)
+	nd("quarters", "cb.n", 0.0, F, -24.7, "", 0.6)
+	link("qc.p", "qc.q")
+	link("qc.x", "cb.n")
 	link("up.cd", "qc.d")
 	way("quarters", F, [["qc.w", -1.9, -11.0], ["qc.v", -2.2, -7.2], ["qc.k", -5.4, -6.35], ["qc.kd", -6.1, -5.25], ["qk.a", -9.2, -5.2], ["qk.b", -11.3, -3.7], ["qk.c", -14.4, -3.4], ["qk.g", -17.5, -3.7], ["qk.h", -17.7, -8.3], ["qk.w", -17.2, -11.9], ["qw.a", -17.2, -13.9], ["qw.b", -17.2, -16.2], ["qw.c", -16.6, -19.7], ["qw.d", -13.0, -19.8], ["qw.e", -9.8, -19.4]], 0.5)
 	link("qc.m", "qc.w")
@@ -469,7 +489,7 @@ func _quarters() -> void:
 	way("quarters", F, [["qc.w1", -2.0, -14.6], ["qc.w2", -2.0, -19.0]], 0.4)
 	way("quarters", F, [["qc.u1", 2.1, -7.4], ["qc.u2", 2.1, -3.0]], 0.4)
 	way("quarters", F, [["qc.n1", 2.0, -14.6], ["qc.n2", 2.4, -19.0]], 0.4)
-	way("quarters", F, [["qc.w3", -2.0, -21.7]], 0.4)
+	way("quarters", F, [["qc.w3", -2.0, -21.5]], 0.0)
 	for q: Array in [["qc.v", "qc.v2"], ["qc.w", "qc.w1"], ["qc.m", "qc.u1"], ["qc.m", "qc.n1"], ["qc.n2", "qc.p"], ["qc.w2", "qc.w3"], ["qc.w3", "qc.o"]]:
 		link(q[0], q[1])
 	way("quarters", F, [["qk.f", -9.6, -8.5], ["qk.i", -13.4, -8.5]], 0.5)
@@ -619,7 +639,9 @@ func was_gallery() -> void:
 
 # ------------------------------------------------------------------ under it: the store, the Charity, the cistern, the lane, the vats, the forge, and what is under that
 func _under() -> void:
-	way("under", 0.0, [["us.d", 17.0, 82.8], ["us.a", 17.0, 79.0], ["us.b", 16.2, 73.6], ["us.c", 15.9, 66.0], ["us.n", 16.0, 61.3], ["ch.0", 16.0, 57.6], ["ch.1", 16.0, 52.6], ["ch.2", 16.0, 47.2], ["ch.3", 16.0, 42.0], ["ch.4", 16.0, 36.4], ["ch.5", 16.0, 30.8], ["ch.6", 16.0, 25.4], ["uw.e", 16.0, 20.4], ["uw.3", 11.4, 20.3], ["uw.2", 1.5, 20.3], ["uw.1", -5.9, 20.1], ["ln.e", -9.0, 19.8], ["ln.w", -25.9, 19.8], ["va.e", -29.0, 19.6]], 0.6)
+	way("under", 0.0, [["us.d", 17.0, 82.8], ["us.a", 17.0, 79.0], ["us.b", 16.7, 73.6]], 0.0)      # (between the first two of the six heaps' boards: one behind the other)
+	way("under", 0.0, [["us.c", 15.9, 66.0], ["us.n", 16.0, 61.3], ["ch.0", 16.0, 57.6], ["ch.1", 16.0, 52.6], ["ch.2", 16.0, 47.2], ["ch.3", 16.0, 42.0], ["ch.4", 16.0, 36.4], ["ch.5", 16.0, 30.8], ["ch.6", 16.0, 25.4], ["uw.e", 16.0, 20.4], ["uw.3", 11.4, 20.3], ["uw.2", 1.5, 20.3], ["uw.1", -5.9, 20.1], ["ln.e", -9.0, 19.8], ["ln.w", -25.9, 19.8], ["va.e", -29.0, 19.6]], 0.6)
+	link("us.b", "us.c")
 	link("lo.ne", "us.d")
 	way("under", 0.0, [["ch.h1", 18.35, 53.95], ["ch.h2", 21.00, 53.20]], 0.2)      # (round the end of the host's table)
 	link("ch.0", "ch.h1")
@@ -732,8 +754,20 @@ func _under() -> void:
 	spt("forge", "fo.fetch", V3(-23.6, 0, 64.6), -PI * 0.5, "shovel", {"node": "uf.g"})
 	spt("forge", "fo.put", V3(-23.6, 0, 63.2), -PI * 0.5, "lift", {"node": "uf.g"})
 	# what lies under that: down by the ninth vat, and round to where two sit and hum
-	nd("under", "de.v", -37.5, -4.0, 23.0, "in", 0.0)
-	nd("deep", "de.a", -35.2, 9.0, 22.95, "in", 0.0)      # (the stair in the ninth vat is not walked where anybody sees it; the Quiet is)
+	nd("under", "vt.d", -34.9, 0.0, 23.05, "", 0.0)      # (between the vat's two posts, over its rim, and four times round)
+	link("va.i0", "vt.d")
+	var was := "vt.d"
+	var th := TAU * 4.0 + 0.22
+	var n := 0
+	while th > Deep.FOOT_TH - 0.01:
+		var on := Deep.on_stair(th)
+		nd("deep", "vt.%d" % n, on.x, on.y, on.z, "", 0.0)
+		link(was, "vt.%d" % n, "stair" if n > 1 else "walk")
+		was = "vt.%d" % n
+		n += 1
+		th = maxf(th - 0.62, Deep.FOOT_TH) if th > Deep.FOOT_TH + 0.01 else -1.0
+	nd("deep", "de.a", -35.2, 9.0, 22.95, "", 0.0)
+	link(was, "de.a")
 	nd("deep", "de.a1", -31.0, 7.62, 21.4, "", 0.2)
 	nd("deep", "de.a2", -27.3, 5.9, 18.9, "", 0.2)
 	nd("deep", "de.a3", -24.5, 4.24, 15.6, "", 0.2)
@@ -743,8 +777,6 @@ func _under() -> void:
 	nd("deep", "de.c", -14.6, 0.0, 6.8, "", 0.4)
 	nd("deep", "de.d", -11.8, 0.0, 7.0)
 	nd("deep", "de.e", -11.8, 0.0, 3.4)
-	link("va.i6", "de.v", "stair")
-	link("de.v", "de.a", "stair")
 	chain(["de.a", "de.a1", "de.a2", "de.a3", "de.a4", "de.a5", "de.b", "de.c", "de.d", "de.e"])
 	room("deep", "where two hum", "deep", "de.d")
 	spt("deep", "hum0", V3(-11.0, 0, 10.4), 2.0, "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})

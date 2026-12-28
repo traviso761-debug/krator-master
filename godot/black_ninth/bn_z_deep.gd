@@ -301,10 +301,16 @@ static func _spikes(k: Kit) -> void:
 
 # ------------------------------------------------------------------ the ninth vat, from the inside
 const STEPS := 131
+const FOOT_TH := 0.62                   # where the lowest step begins (radians, from the way out)
+## a place in the middle of the vat's stair, by how far round it is: FOOT_TH its foot, TAU * 4 the landing at its head
+static func on_stair(a: float) -> Vector3:
+	return W(VAT.x, DOWN + (VAT_TOP - DOWN) * clampf((a - FOOT_TH) / (TAU * 4.0 - FOOT_TH), 0.0, 1.0), VAT.y) + pol(a, 1.30, 0.0)
+
+
 
 static func _way_in(z: Node3D, k: Kit) -> void:
 	var c := VAT
-	var th0 := 0.62
+	var th0 := FOOT_TH
 	var dth := (TAU * 4.0 - th0) / STEPS
 	var rise := (VAT_TOP - DOWN) / STEPS
 	k.push(k.at(W(c.x, 0, c.y)))

@@ -1,13 +1,14 @@
 extends "res://tests/sanctum_walk_test.gd"
 ## THE HOUSE OF THE NINTH, WALKED: the Sanctum's own test (tests/sanctum_walk_test.gd, which says what every part asks) on another house. Its floors are flooded
 ## from the road to the roof, by the visitor's doors and by the house's own; then a body goes the visitor's way with the host's keys.
-##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/black_ninth_walk_test.gd -- --part=names|things|reach|look|lamps|unseen|walk|doors
+##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/black_ninth_walk_test.gd -- --part=names|things|reach|look|lamps|unseen|walk|doors|house|week|folk
 ## `--zones=a,b`: only these are built (a half-built house may be asked about its finished half). `--part=doors`: a body goes through every secret door, and
 ## is not stopped by its leaf. The other options as there: `--in=`, `--rays=`, `--verbose`, `--sweep=`, `--prompts=`, `--from=`, `--to=`.
 const Way := preload("res://black_ninth/bn_wallway.gd")
 const Nine := preload("res://black_ninth/bn_plan.gd")
 const Wares := preload("res://black_ninth/bn_wares.gd")
 const Words := preload("res://black_ninth/bn_words.gd")
+const Week := preload("res://black_ninth/bn_court_week.gd")
 var Touch: GDScript = load("res://sanctum/sn_touch.gd")
 
 var some: PackedStringArray = []
@@ -383,6 +384,20 @@ func _physics_process(dt: float) -> bool:
 		_house()
 		_end()
 		return false
+	if part == "week" and frame == 3:
+		frame += 1
+		part = "week!"
+		_flood()
+		_week()
+		return false
+	if part == "folk" and frame == 3:
+		frame += 1
+		part = "week!"
+		_flood()
+		_folk()
+		return false
+	if part == "week!" and not done:      # (it waits for frames of its own, and ends the run)
+		return false
 	if part == "doors" and frame == 3:
 		frame += 1
 		part = "doors!"
@@ -390,6 +405,102 @@ func _physics_process(dt: float) -> bool:
 		_doors()
 		return false
 	return super._physics_process(dt)
+
+
+## WHAT THE DAY OF THE WEEK PUTS INTO THE LOWER COURT (bn_court_week.gd: stalls, bales, lines of wet cloth, fires for those who saddle) stands in nobody's way on
+## that day. The residents walk by a graph that knows nothing of it: so those hours are let go by, two minutes at a time, and everybody in the yard is asked what he stands in
+const LAID := [["the mules' night", 182, 19.1, 23.9], ["the morning after the great raid", 183, 4.6, 11.9], ["the dyeing day", 184, 8.1, 20.4], ["an ordinary day", 185, 6.0, 18.0], ["the market", 186, 8.1, 17.9], ["the muster", 188, 20.1, 21.9]]
+
+
+func _week() -> void:
+	var z: Node3D = (host.get("zones") as Dictionary).get("court")
+	var sim: Object = host.get("sim")
+	ok("there is a yard for the week to happen in", z != null and z.has_meta("week") and sim != null)
+	if z == null or sim == null:
+		_end()
+		return
+	for q: Array in LAID:
+		var bad: Array = []
+		var n := 0
+		host.set("sim_hour", float(q[2]))      # (the house keeps the clock: set by itself, the sim is put back in the next frame)
+		host.call("do_day", float(q[1]))
+		for i in 4:
+			(z.get_meta("week") as Callable).call(posmod(int(q[1]), 7), float(q[2]))
+			await physics_frame
+		var end := float(q[1]) * 1440.0 + float(q[3]) * 60.0
+		while float(sim.get("clock_min")) < end:
+			sim.call("step_minutes", 2.0)
+			var stood: Array = (sim.get("beasts") as Array).filter(func(b: Dictionary) -> bool: return str(b["state"]) == "stands" and str(b["zone"]) == "court")
+			for c: Dictionary in sim.get("citizens"):
+				var cp: Dictionary = c["cp"]
+				var p: Vector3 = cp["pos3"]
+				if not bool(cp["drawn"]) or absf(p.y + 12.0) > 0.5 or str(host.call("zone_of", p + Vector3(0, 0.8, 0))) != "court":
+					continue
+				n += 1
+				var what := ""
+				var s: Dictionary = a.call("stands", p, 0.16, 0.45, 1.6)
+				if not s.is_empty():
+					what = _thing(s["what"])
+				var lp := w("court", Vector3.ZERO) * -1.0 + p
+				if int(q[1]) % 7 == 2 and what == "":      # (a wet cloth has no body: a visitor may push it aside)
+					for r: Array in Week.LINES:
+						if absf(lp.z - float(r[0])) < 0.22 and (lp.x < float(r[1]) and lp.x > float(r[2]) or lp.x < float(r[3]) and lp.x > float(r[4])):
+							what = "a wet cloth"
+				for b: Dictionary in stood:
+					if what != "" or (b["at"] as Vector3).distance_squared_to(p) > 4.0:
+						continue
+					var bp := Transform3D(Basis(Vector3.UP, float(b["yaw"])), b["at"]).affine_inverse() * p
+					if absf(bp.x) < 0.30 and absf(bp.z) < 0.95:
+						what = "%s, a %s" % [str(b["id"]), str(b["kind"])]
+				if what != "":
+					bad.append({"p": p, "t": "%s %s%s at %s, %05.2f h: in %s" % [str(c["id"]), str(c["act"]), "*" if bool(cp["moving"]) else "", l(p), fposmod(float(sim.get("clock_min")) / 60.0, 24.0), what]})
+		var heaps: Array = (a.get_script() as Script).call("gathered", bad, 0.7)
+		ok("%s: nobody stands in what lies about or walks through it (%d places asked)" % [q[0], n], bad.is_empty(), _list(heaps.map(func(e: Dictionary) -> String: return "%d x %s" % [int(e.get("n", 1)), e["t"]]), 24))
+	_end()
+
+
+## AND EVERYWHERE ELSE: who walks keeps to one side of his way, gives way to whoever comes, cuts a corner; so the ways being free down their middle (`reach`) is
+## not enough. One week goes by, two minutes at a time, and everybody who is on his feet and under way is asked what he is in
+## what is walked through and may be: the Purse's veil (he alone goes behind it), the border on the road (nobody sees it, and it stops only the visitor), and the great
+## chair and the bench at the grindstone, by whoever gets up from them
+const THROUGH := [["s3", Vector3(5.8, 2.35, 0.14)], ["gorge", Vector3(7.18, 4.31, 8.07)], ["s9", Vector3(0.92, 1.5, 0.92)], ["dojo", Vector3(1.31, 0.72, 0.44)]]
+
+
+func _seat(sim: Object, st: Array) -> Vector3:
+	var p: Dictionary = (sim.get("places") as Dictionary)[st[0]]
+	return ((p["whats"] as Array)[st[1]] as Dictionary).get("at", (p["spots"] as Array)[st[1]])
+
+
+func _folk() -> void:
+	var sim: Object = host.get("sim")
+	var here: Dictionary = host.get("zones")
+	var bad: Array = []
+	var n := 0
+	host.set("sim_hour", 0.0)
+	host.call("do_day", 182.0)
+	for i in 4:
+		await physics_frame
+	var end := 189.0 * 1440.0
+	while float(sim.get("clock_min")) < end:
+		sim.call("step_minutes", 2.0)
+		for c: Dictionary in sim.get("citizens"):
+			var cp: Dictionary = c["cp"]
+			if not bool(cp["drawn"]) or not bool(cp["moving"]):
+				continue
+			var p: Vector3 = cp["pos3"]
+			if not here.has(str(host.call("zone_of", p + Vector3(0, 0.8, 0)))):
+				continue
+			if p.distance_to(c["bed"]) < 2.5 or c.has("stand") and _seat(sim, c["stand"]).distance_to(p) < 1.1:      # (he climbs into his bed, or sits down)
+				continue
+			n += 1
+			var s: Dictionary = a.call("stands", p, 0.15, 0.50, 1.55)
+			if not s.is_empty() and not THROUGH.any(func(q: Array) -> bool: return (s["what"]["size"] as Vector3).distance_to(q[1]) < 0.02 and str(s["what"]["body"]).contains(q[0])):
+				var t: float = sim.get("clock_min")
+				bad.append({"p": p, "t": "%s %s at %s, day %d %05.2f h: in %s" % [str(c["id"]), str(c["act"]), l(p), int(t / 1440.0), fposmod(t / 60.0, 24.0), _thing(s["what"])]})
+	var heaps: Array = (a.get_script() as Script).call("gathered", bad, 0.8)
+	heaps.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return int(x.get("n", 1)) > int(y.get("n", 1)))
+	ok("nobody walks through anything, all week (%d places asked, %d of them bad, in %d spots)" % [n, bad.size(), heaps.size()], bad.is_empty(), _list(heaps.map(func(e: Dictionary) -> String: return "%d x %s" % [int(e.get("n", 1)), e["t"]]), 80))
+	_end()
 
 
 ## THE HOUSE'S OWN WAY: up the hollow pillar and through the walls, from the cistern to the black room, without one step on the visitors' stairs. (The flood says

@@ -71,7 +71,8 @@ func setup_simulation(p_plan: RefCounted, day: float, hour: float, p_crowd: Node
 	places = plan.get("places")
 	place_ids = plan.get("order")
 	for q: Dictionary in plan.get("posts"):
-		posts[str(q["id"])] = {"at": q["at"], "yaw": float(q["yaw"]), "zone": str(q["zone"]), "node": int(plan.call("_near", str(q["zone"]), q["at"]))}
+		posts[str(q["id"])] = {"at": q["at"], "yaw": float(q["yaw"]), "zone": str(q["zone"]), "node": int(plan.call("_near", str(q["zone"]), q["at"])),
+			"sides": [0, 1].map(func(j: int) -> int: return int(plan.call("_near", str(q["zone"]), _flank(q["at"], float(q["yaw"]), j))))}      # (where the way to each of its sides begins)
 	seats = KSeats.new()
 	_open_accounts()
 	needs = KTownNeeds.new(WANTS)
@@ -465,15 +466,18 @@ func _by_holder(c: Dictionary, h: String) -> Dictionary:
 		if str((b["by"] as Array)[j]) in ["", str(c["id"])] and not _elbows(b, j):
 			var y := float(b["yaw"])
 			var right := Vector3(cos(y), 0, -sin(y)) * (0.86 if j == 0 else -0.86)
-			return {"place": "low" if str(b["zone"]) == "court" else "road.bar", "i": -1, "name": "beast", "at": _side_at(b, j), "yaw": atan2(-right.x, -right.z), "node": int(posts[b["post"]]["node"]),
+			return {"place": "low" if str(b["zone"]) == "court" else "road.bar", "i": -1, "name": "beast", "at": _side_at(b, j), "yaw": atan2(-right.x, -right.z), "node": int(posts[b["post"]]["sides"][j]),
 				"what": {"name": "beast", "do": "lift", "pose": "stand", "h": 0.0}, "side": [str(b["id"]), j]}
 	return {}
 
 
 ## where one stands at a beast's side: 0 its right, 1 its left
 func _side_at(b: Dictionary, j: int) -> Vector3:
-	var y := float(b["yaw"])
-	return (b["at"] as Vector3) + Vector3(cos(y), 0, -sin(y)) * (0.86 if j == 0 else -0.86) - Vector3(sin(y), 0, cos(y)) * 0.25
+	return _flank(b["at"], float(b["yaw"]), j)
+
+
+static func _flank(p: Vector3, y: float, j: int) -> Vector3:
+	return p + Vector3(cos(y), 0, -sin(y)) * (0.86 if j == 0 else -0.86) - Vector3(sin(y), 0, cos(y)) * 0.25
 
 
 ## is somebody at the next beast's side already, and in the way

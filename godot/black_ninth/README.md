@@ -99,6 +99,8 @@ $L --script res://tests/black_ninth_walk_test.gd -- --part=things               
 $L --script res://tests/black_ninth_walk_test.gd -- --part=walk [--from=s2 --to=s6]      # a visitor walks the whole way with real keys, through every trap
 $L --script res://tests/black_ninth_walk_test.gd -- --part=doors                         # through every secret door, from both sides
 $L --script res://tests/black_ninth_walk_test.gd -- --part=house                         # the house's own stair inside the walls, and that each stretch of it is short
+$L --script res://tests/black_ninth_walk_test.gd -- --part=folk                          # a whole week of everybody who walks, two minutes at a time: is he in something solid?
+$L --script res://tests/black_ninth_walk_test.gd -- --part=week --zones=court,shell      # the same in the lower court, with what each day of the week puts into it
 $L --script res://tests/black_ninth_walk_test.gd -- --part=eyes --zones=s5,s6,s7 --in=s6   # look, lamps and unseen in one load: a room with everything that is drawn beside it
 $L --script res://tests/black_ninth_walk_test.gd -- --part=settle --zones=s4             # where the loose things would come to lie (then tools/settle.py <log>)
 $L --script res://tests/black_ninth_walk_test.gd -- --part=look|lamps|unseen|names       # as for the Sanctum (sanctum/README.md)

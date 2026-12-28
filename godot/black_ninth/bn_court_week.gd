@@ -18,15 +18,15 @@ const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const GROUPS := ["snow", "mules", "loot", "cloth", "market", "muster", "clutter"]
 const SNOWMAN := Vector2(7.9, 11.9)
 ## the market: where a table stands, and which way its customers do (degrees: 0 they stand to the south of it, 90 to the east)
-const STALLS := [[-8.6, 19.4, 90.0], [-8.6, 23.4, 90.0], [-15.6, 31.0, 180.0], [-20.8, 31.0, 180.0], [8.6, 19.4, -90.0], [8.6, 23.4, -90.0], [8.6, 27.4, -90.0], [15.4, 31.2, 180.0], [-9.2, 7.4, 0.0]]
+const STALLS := [[-8.6, 19.4, 90.0], [-8.6, 23.4, 90.0], [-15.6, 31.0, 180.0], [-20.8, 31.0, 180.0], [8.6, 19.4, -90.0], [8.6, 23.4, -90.0], [8.6, 26.9, -90.0], [15.4, 31.2, 180.0], [-9.2, 7.4, 0.0]]
 const HEAP := Vector2(20.4, 9.6)      # what came over the pass on Sanḍē's raid
 ## the light by which it is done: three of the court's lamps go where something is going on (a real card has no room for more of them), and what they
 ## come from is set down there with the rest. Where, how strong, how far
 const LENT_TO := {
-	"muster": [[Vector3(-18.9, 1.95, 18.1), 4.0, 13.0], [Vector3(-26.7, 1.95, 18.1), 4.0, 13.0], [Vector3(-21.55, 1.95, 29.9), 3.2, 11.0]],
+	"muster": [[Vector3(-18.9, 2.05, 18.1), 6.5, 15.0], [Vector3(-26.7, 2.05, 18.1), 6.5, 15.0], [Vector3(-21.55, 2.05, 29.9), 4.5, 13.0]],
 	"mules": [[Vector3(14.0, 0.52, 3.0), 3.2, 9.0], [Vector3(19.6, 0.52, 2.7), 3.0, 9.0], [Vector3(9.7, 0.52, 2.6), 3.2, 9.0]],
 	"loot": [[Vector3(18.96, 1.32, 8.56), 3.4, 9.0], [Vector3(22.05, 0.52, 11.35), 3.0, 9.0], [Vector3(38.55, 0.52, 20.4), 2.4, 7.0]],
-	"cloth": [[Vector3(-19.9, 0.52, 18.3), 3.0, 9.0], [Vector3(-30.1, 0.52, 18.3), 3.0, 9.0], [Vector3(-14.0, 0.52, 13.6), 2.4, 7.0]],
+	"cloth": [[Vector3(-19.9, 0.52, 18.3), 3.0, 9.0], [Vector3(-30.1, 0.52, 18.3), 3.0, 9.0], [Vector3(-18.0, 0.52, 14.6), 2.4, 7.0]],
 	"market": [[Vector3(-7.9, 2.1, 21.4), 2.6, 9.0], [Vector3(7.9, 2.1, 21.4), 2.6, 9.0], [Vector3(-18.2, 2.1, 29.6), 2.6, 9.0]],
 }
 
@@ -206,7 +206,7 @@ static func _loot(k: Kit) -> void:
 	k.put(B.low(k, "p.oil", 0.34, 0.105), k.at(W(-1.30, 0.84, -1.18), 0.5))      # (so that it can be counted)
 	k.put(B.low(k, "p.oil", 0.34, 0.105), k.at(W(1.45, 0.016, 1.88), 0.2))
 	k.sol_box(-2.4, 0, -1.7, -0.3, 0.8, -0.9)
-	k.sol_box(-2.6, 0, 0.1, -0.6, 0.45, 1.1)
+	k.sol_box(-2.55, 0, 0.18, -0.62, 0.41, 1.02)
 	k.sol_box(0.0, 0, -0.7, 1.7, 0.35, 0.6)
 	k.pop()
 	k.put(B.low(k, "p.oil", 0.34, 0.105), k.at(W(38.55, 0, 20.4), 0.3))
@@ -236,37 +236,46 @@ static func _roll(k: Kit, p: Vector3, key: String, yaw: float, L := 1.7) -> void
 
 
 # ------------------------------------------------------------------ Vensḍē: the vats have been open since six
+## (two lines of it, each open in the middle and at its ends: the yard is walked through on this day as on every other. A line: its z, where its two halves begin and end)
+const LINES := [[12.9, -16.2, -22.7, -25.8, -34.4], [21.4, -15.2, -22.7, -25.8, -34.4]]
+
+
 static func _cloth(k: Kit) -> void:
 	for r in 2:
-		var zz: float = [12.9, 21.4][r]
-		var x0 := -14.8
-		var x1 := -35.2
-		for j in 5:
-			var x := lerpf(x0, x1, j / 4.0)
-			for s: float in [-1.0, 1.0]:
-				k.tube("n.pale", PackedVector3Array([W(x, 0.0, zz + s * 0.62), W(x, 3.10, zz - s * 0.06)]), 0.036, 7, true)
-			k.lathe_at("n.rope", V(x, zz), PackedVector2Array([V(0.06, 2.80), V(0.085, 2.86), V(0.06, 2.92)]), 8)
-			k.sol_box(x - 0.08, 0, zz - 0.6, x + 0.08, 1.0, zz + 0.6)
-		k.tube("n.rope", PackedVector3Array([W(x0 + 0.6, 2.88, zz), W(x1 - 0.6, 2.88, zz)]), 0.012, 5)
-		for j in 8:
-			var h: String = BnPlan.EIGHT[(j + 4 * r) % 8]
-			var bay := j / 2
-			var x := lerpf(x0, x1, (bay + 0.27 + 0.46 * (j % 2)) / 4.0)
-			var rows: Array = []
-			for side: float in [-1.0, 1.0]:
-				rows.clear()
-				var L: float = 2.05 if side > 0.0 else 1.25
-				for q in 10:
-					var t := q / 9.0
-					var row := PackedVector3Array()
-					for c in 17:
-						var u := (c / 16.0 - 0.5) * side
-						row.append(W(x + u * 1.9 * (1.0 - 0.05 * t), 2.90 - L * t - 0.05 * absf(u) * (1.0 - t), zz + side * (0.016 + 0.07 * t) + 0.055 * sin(u * 17.0 + j) * t))
-					rows.append(row)
-				O.cloth(k, "dye." + h, rows)
-			# (what has run out of it, and has not frozen yet)
-			k.prism("ct.pool", _blot(V(x, zz + 0.1), 0.95, 0.42, j + 8 * r), 0.0, 0.004, {"top": true})
-	for q: Array in [[-19.9, 18.3], [-30.1, 18.3], [-14.0, 13.6]]:
+		var zz: float = LINES[r][0]
+		for half in 2:
+			var x0: float = LINES[r][1 + 2 * half]
+			var x1: float = LINES[r][2 + 2 * half]
+			var legs := 2 + half      # (the longer half has a third pair in its middle)
+			for j in legs:
+				var x := lerpf(x0, x1, j / float(legs - 1))
+				for s: float in [-1.0, 1.0]:
+					k.tube("n.pale", PackedVector3Array([W(x, 0.0, zz + s * 0.62), W(x, 3.10, zz - s * 0.06)]), 0.036, 7, true)
+				k.lathe_at("n.rope", V(x, zz), PackedVector2Array([V(0.06, 2.80), V(0.085, 2.86), V(0.06, 2.92)]), 8)
+				k.sol_box(x - 0.08, 0, zz - 0.6, x + 0.08, 1.0, zz + 0.6)
+			k.tube("n.rope", PackedVector3Array([W(x0 + 0.5, 2.88, zz), W(x1 - 0.5, 2.88, zz)]), 0.012, 5)
+			var bay := (x1 - x0) / (legs - 1)
+			var per := 4 / (legs - 1)
+			var wide := (absf(bay) - 0.13 * (per + 1)) / per
+			for j in 4:
+				var h: String = BnPlan.EIGHT[(j + 4 * half + 4 * r) % 8]
+				var x := x0 + bay * (j / per + (j % per + 0.5) / per)
+				var n := j + 4 * half + 8 * r
+				var rows: Array = []
+				for side: float in [-1.0, 1.0]:
+					rows.clear()
+					var L: float = 2.05 if side > 0.0 else 1.25
+					for q in 10:
+						var t := q / 9.0
+						var row := PackedVector3Array()
+						for c in 17:
+							var u := (c / 16.0 - 0.5) * side
+							row.append(W(x + u * wide * (1.0 - 0.05 * t), 2.90 - L * t - 0.05 * absf(u) * (1.0 - t), zz + side * (0.016 + 0.07 * t) + 0.055 * sin(u * 17.0 + n) * t))
+						rows.append(row)
+					O.cloth(k, "dye." + h, rows)
+				# (what has run out of it, and has not frozen yet)
+				k.prism("ct.pool", _blot(V(x, zz + 0.1), wide * 0.5, 0.42, n), 0.0, 0.004, {"top": true})
+	for q: Array in [[-19.9, 18.3], [-30.1, 18.3], [-18.0, 14.6]]:
 		k.put(B.low(k, "p.oil", 0.34, 0.105), k.at(W(q[0], 0, q[1]), float(q[0])))
 	for q: Array in [[-13.0, 11.4, "crimson"], [-13.0, 20.0, "blue"]]:
 		k.put(B.basket(k, 0.34, 0.36), k.at(W(q[0], 0, q[1])))
@@ -402,15 +411,8 @@ static func _scales(k: Kit) -> void:
 static func _muster(k: Kit) -> void:      # (the horses are the residents': bn_sim_beasts.gd)
 	# along the south wall what each of them is given: a coil, two pots, a bag for what he finds. Twelve; and at the gate six coils, thinner, for those who do not ride
 	k.flat("c.black", rect(-31.6, 31.9, -13.6, 32.9), 0.016)
-	for q: Array in [[-18.9, 18.1], [-26.7, 18.1], [-21.55, 29.9]]:      # a lantern on a stake, so that nobody buckles himself to somebody else's horse
-		k.push(k.at(W(q[0], 0, q[1])))
-		k.tube("n.pale", PackedVector3Array([W(-0.34, 0.0, 0), W(-0.31, 1.2, 0), W(-0.30, 2.42, 0)]), PackedFloat32Array([0.034, 0.030, 0.022]), 7, true)
-		k.tube("n.iron", PackedVector3Array([W(-0.32, 2.30, 0), W(-0.16, 2.42, 0), W(0.0, 2.36, 0)]), 0.011, 5, true)
-		k.put(C.lant(k, 0.12, "p.oil"), k.at(W(0, 2.36, 0)))
-		for a in 3:
-			k.tube("n.pale", PackedVector3Array([W(-0.33, 0.52, 0), W(-0.33 + cos(a * TAU / 3.0) * 0.30, 0.0, sin(a * TAU / 3.0) * 0.30)]), 0.018, 5, true)
-		k.sol_cyl(W(-0.32, 0, 0), 0.12, 2.0)
-		k.pop()
+	for q: Array in [[-18.9, 18.1], [-26.7, 18.1], [-21.55, 29.9]]:      # a fire on three legs, as high as a horse's shoulder, so that nobody buckles himself to somebody else's horse
+		O.brazier(k, W(q[0], 0, q[1]), 0.36, 1.30)
 	for j in 12:
 		var x := -14.4 - 1.5 * j
 		k.put(P.rope(k, 0.20), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), W(x, 0.05, 32.35)))
