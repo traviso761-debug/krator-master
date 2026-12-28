@@ -504,6 +504,7 @@ const CD := {
 	"burnt": {"lib": "wood.tarred", "tile": 0.8, "sat": 0.0, "norm": true, "tint": "1c1a18", "nscale": 1.6, "rough_add": 0.2, "spec": 0.25},
 	"bron.v": {"lib": "metal.bronze.verdigris", "tile": 0.7, "metal": 0.45, "sat": 0.75, "tint": "a8a08a", "gain": 0.52, "macro_k": 0.5, "nscale": 0.4, "rough_add": 0.10, "gi": Color(0.06, 0.07, 0.055)},      # old bronze that has lain on a road
 	"bron.m": {"lib": "metal.brass.burnished", "tile": 1.1, "metal": 1.0, "sat": 0.35, "tint": "b0895e", "gain": 0.85, "calm": 0.6, "rough_mul": 0.30, "rough_add": 0.05, "nscale": 0.03, "macro_k": 0.5, "gi": Color(0.26, 0.19, 0.11)},      # bronze rubbed until it shows a face
+	"patina": {"cs": "cd_patina", "gi": Color(0.26, 0.19, 0.13)},      # the strip of copper over the hot pipe in the baths' lane
 	"copp.k": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.3, "tint": "c48a72", "gain": 0.78, "calm": 0.4, "rough_mul": 0.8, "rough_add": 0.12, "nscale": 0.14, "macro_k": 0.5, "gi": Color(0.20, 0.10, 0.07)},      # (pans that hang by the fire all day)
 	"sugar": {"cs": "cd_sugar", "lib": "stone.alabaster", "gi": Color(0.55, 0.40, 0.24)},
 	"loaf": {"lib": "ground.gypsum.crust", "tile": 1.3, "sat": 0.0, "norm": true, "tint": "cfcac0", "nscale": 0.35, "calm": 0.4, "macro_k": 0.4, "rough_add": 0.10, "spec": 0.35},      # sugar as it comes, in a cone
@@ -592,6 +593,7 @@ const CD := {
 	"coin.w": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.e": {"cs": "cd_coin", "what": 2, "line": Vector4(0.0, 0.05, 0.2545, 0.05), "gi": Color(0.80, 0.54, 0.20)},
 	"coin.d": {"cs": "cd_coin", "what": 1, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.m": {"cs": "cd_coin", "what": 3, "gi": Color(0.80, 0.54, 0.20)},
 	"coin.s": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "tint": "8d9a90", "metal": 0.0, "rough": 0.55, "worn": 0.75, "gi": Color(0.26, 0.30, 0.27)}, "coin.sm": {"cs": "cd_coin", "what": 3, "mill": 9.0, "tint": "8d9a90", "metal": 0.0, "rough": 0.6, "gi": Color(0.26, 0.30, 0.27)},
+	"pi.thrown": {"cs": "cd_pic", "art": "pi_thrown", "size": Vector2(10.0, 5.0), "metres": true, "tess": 0.0, "age": 0.05, "rough": 0.93, "gi": Color(0.47, 0.52, 0.62)},      # the laundry's walls: washing blue, by the bucket
 	"pi.money": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.12, "rough": 0.86, "sat": 0.96, "gi": Color(0.34, 0.25, 0.17)},      # an earlier Sultan's paper money, pasted up
 	"pi.money.d": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.40, "rough": 0.9, "sat": 0.9, "tint": Vector3(0.70, 0.65, 0.57), "gi": Color(0.22, 0.16, 0.10)},      # ... on the ceiling, where the lamp has been at it
 	"gl.money": {"cs": "cd_glass", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "deep": 1.25, "lead": 0.0, "share": 0.22, "lamp": Vector3(1.25, 0.92, 0.58), "gi": Color(0.30, 0.24, 0.16)},      # ... round a lamp
@@ -1109,7 +1111,7 @@ func mat(key: String) -> Material:
 			var a := avg(lib)
 			m.set_shader_parameter("mean_c", Vector3(a.r, a.g, a.b))
 			m.set_shader_parameter("mean_l", (a.r + a.g + a.b) / 3.0)
-		"cd_flask", "cd_phial", "cd_starcross", "cd_dusk", "cd_scale":
+		"cd_flask", "cd_patina", "cd_phial", "cd_starcross", "cd_dusk", "cd_scale":
 			pass
 		"cd_mosque":
 			m.set_shader_parameter("alb", pic_)

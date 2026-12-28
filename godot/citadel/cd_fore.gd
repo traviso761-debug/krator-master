@@ -357,6 +357,7 @@ static func _porch(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ the boats under the vault
 ## Whoever has come over the lake in bad weather, and got out at the right end of it, hangs a boat up here: thirty-eight, and all of them sail inward *(p)*
 const BOATS := 38
+static var boats := 0      # how many found room (the words test holds the note to it)
 static func _fleet(z: Node3D, k: Cd, a: float, y1: float, zn: float, zs: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7741
@@ -373,6 +374,7 @@ static func _fleet(z: Node3D, k: Cd, a: float, y1: float, zn: float, zs: float) 
 			continue
 		if set_.all(func(q: Vector3) -> bool: return ((q - p) * Vector3(1.0, 1.15, 0.80)).length() > 0.98):
 			set_.append(p)
+	boats = set_.size()
 	for i in set_.size():
 		var p := set_[i]
 		var what: int = 5 if i == 9 else (6 if i == 23 else [0, 1, 2, 0, 1, 3, 4, 1, 2, 0, 3][i % 11])

@@ -359,10 +359,16 @@ static func _divan(z: Node3D) -> void:
 			k.skin(OWED, minf(from, end), maxf(from, end), 0.14, 6.0, [], 0.004)
 			var h := 0.14
 			var n := 0
-			while h < 5.99:
-				var h1 := minf(h + 0.115 + 0.02 * sin(n * 5.0), 6.0)
-				var out := 0.10 + 0.52 * pow(fposmod(n * 0.6180 + 0.21 * j, 1.0), 2.0) * (1.0 if h < 4.6 else 0.35)
-				k.skin(OWED, minf(end, end + s * out), maxf(end, end + s * out), h, h1, [], 0.004)
+			while h < 5.99:      # (strokes of a broad brush, each ending where the arm ended, and ragged where it ran dry)
+				var h1 := minf(h + 0.075 + 0.085 * fposmod(n * 0.7549 + 0.3 * j, 1.0), 6.0)
+				var out := 0.05 + 0.75 * pow(fposmod(n * 0.6180 + 0.21 * j, 1.0), 2.6) * (1.0 if h < 4.4 else 0.4)
+				var up := 0.10 * out * sin(n * 1.7)
+				var pl := PackedVector2Array([v2(end, h)])
+				for i in 7:
+					var t := i / 6.0
+					pl.append(v2(end + s * (out * (1.0 - 0.10 * pow(absf(t - 0.5) * 2.0, 2.0)) + 0.030 * sin(i * 4.1 + n * 2.3) * (0.4 + out)), clampf(lerpf(h, h1, t) + up, 0.14, 6.0)))
+				pl.append(v2(end, h1))
+				k.plate(OWED, pl, 0.004 + 0.0003 * (n % 3))
 				h = h1
 				n += 1
 		)

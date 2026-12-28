@@ -1277,6 +1277,67 @@ def notes():
     save('pi_notes', c, 86)
 
 
+def thrown():
+    """a laundry's wall, 10 m by 5 (it repeats sideways): white lime, and on it the blue that was left in the tub at the end of a week, thrown at it by the bucket. Each throw is a
+    thin coat with a dark rim, tongues where it burst, drops flung further, and what ran down; where they lie over one another the blue is deeper"""
+    W, H, PX = 2048, 1024, 204.8                              # (points a metre)
+    g = np.random.default_rng(190)
+    coats = np.zeros((H, W), np.float32)
+    S = 2                                                      # (each throw drawn twice as large)
+    for n in range(250):
+        y0 = 0.25 + 3.75 * g.beta(1.35, 2.3)                    # (where it hits, metres over the floor)
+        x0 = g.uniform(0, W / PX)
+        r0 = g.uniform(0.13, 0.36) * (1.0 if y0 < 3.2 else 0.75)
+        lean = g.uniform(-0.6, 0.6)
+        w = r0 * 3.2
+        down = min(y0 + 0.02, r0 + g.uniform(0.3, 1.7))
+        cw, ch = int(2 * w * PX) * S, int((w + down) * PX) * S
+        im = Image.new('L', (cw, ch), 0)
+        d = ImageDraw.Draw(im)
+        cx, cy, q = cw * 0.5, w * PX * S, PX * S
+        a = np.linspace(0, TAU, 260, endpoint=False)
+        r = np.ones_like(a) * r0 * 0.72
+        for m in range(2, 7):
+            r *= 1 + 0.10 * np.sin(m * a + g.uniform(0, TAU)) * g.uniform(0.3, 1)
+        for m in range(int(g.integers(7, 16))):                # tongues, most of them upward
+            t = -math.pi / 2 + lean + g.normal(0, 1.15)
+            dd = np.abs((a - t + math.pi) % TAU - math.pi)
+            r += r0 * g.uniform(0.15, 0.95) * np.exp(-(dd / g.uniform(0.035, 0.12)) ** 2)
+        pts = [(cx + q * r[i] * math.cos(a[i]) * 1.05, cy + q * r[i] * math.sin(a[i])) for i in range(len(a))]
+        d.polygon(pts, fill=255)
+        for m in range(int(g.integers(16, 60))):               # drops
+            t = -math.pi / 2 + lean + g.normal(0, 0.95)
+            e = r0 * g.uniform(1.0, 2.7)
+            z = max(1.2, 0.012 * q * g.random() ** 2.5)
+            x, y = cx + q * e * math.cos(t), cy + q * e * math.sin(t)
+            d.ellipse((x - z, y - z * 1.25, x + z, y + z * 1.25), fill=int(g.uniform(150, 255)))
+        for m in range(int(g.integers(4, 13))):                # what ran down
+            x = cx + q * r0 * 0.8 * g.uniform(-1, 1)
+            y1 = cy + q * r0 * 0.35
+            L = q * (down - r0 * 0.35) * g.random() ** 1.7
+            z = 0.0042 * q * g.uniform(0.6, 1.5)
+            wob = g.uniform(0, 9)
+            line = [(x + 1.6 * math.sin(wob + i * 0.7), y1 + L * i / 14) for i in range(15)]
+            d.line(line, fill=225, width=max(2, int(z * 1.5)))
+            d.ellipse((line[-1][0] - z * 1.2, line[-1][1] - z * 1.7, line[-1][0] + z * 1.2, line[-1][1] + z * 1.7), fill=255)
+        im = im.resize((cw // S, ch // S), Image.LANCZOS)
+        m0 = np.asarray(im, float) / 255.0
+        inner = np.asarray(im.filter(ImageFilter.GaussianBlur(5)), float) / 255.0
+        hh, ww = m0.shape
+        lay = m0 * (0.62 + 1.25 * np.clip(1 - inner, 0, 1)) * np.clip(0.95 + 0.55 * soft(hh, ww, 26, g), 0.35, 1.6) * g.uniform(0.45, 1.15)
+        ox, oy = int((x0 - w) * PX), int((5.0 - y0 - w) * PX)
+        ys = np.arange(hh) + oy
+        ok = (ys >= 0) & (ys < H)
+        coats[np.ix_(ys[ok], (np.arange(ww) + ox) % W)] += lay[ok]
+    h = (H - np.arange(H)) / PX
+    coats *= 1.35
+    coats += (0.5 + 2.1 * np.clip((1.5 - h) / 1.5, 0, 1))[:, None] * np.clip((1.75 - h) / 0.5, 0, 1)[:, None] * np.clip(1 + 0.5 * soft(H, W, 70, g) + 0.2 * soft(H, W, 13, g), 0.3, 1.7)
+    white = np.array([0.80, 0.785, 0.735]) * (1 + 0.05 * soft(H, W, 120, g) + 0.03 * soft(H, W, 9, g))[..., None]
+    c = white * np.power(np.array([0.475, 0.625, 0.875]), np.clip(coats, 0, 5.4)[..., None])
+    c = np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.clip(c, 1e-6, 1), 1 / 2.4) - 0.055) * 255
+    save('pi_thrown', c, 86)
+
+
 def calf():
     """a calf's skin on its frame with the day behind it, 1.24 m by 1.72: honey where it is thick along the back and the neck, paler down the flanks, and in it everything the
     animal had run through it: veins from the spine outward, dividing"""
@@ -1736,7 +1797,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

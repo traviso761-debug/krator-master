@@ -405,6 +405,8 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | The Treasurer's office | Papered with a former Sultan's money: a course of blue notes, one of red on yellow, one of violet on green, one of rose; the ceiling the same, browner (`tools/make_fine.py pi_notes`) |
 | The Vizier's small audience | The red in which it is written what is owed, as far as the paper on which one sees his shadow; behind the paper bare lime |
 | His clerks' house | Green, which rests the eyes; a white ceiling ruled in red and blue, twelve columns, with nothing entered |
+| The laundry | White lime, and thrown at it, by the bucket, the washing blue that is left at the end of a week: from the door a garden in the rain (`tools/make_fine.py pi_thrown`) |
+| The baths' lane | Down its middle the strip of copper over the hot pipe: green along the folds, bright where thirteen cats lie (`shaders/cd_patina.gdshader`) |
 | The guard's stable | Blue lime, renewed every spring, because flies cannot bear it; under it straw, dung and brown shells |
 | The Divan | Black and green under gilt; the light is one shaft that comes down by the eye of the dome on to the stone model of the country, and a brighter patch in it that a mirror carries over the hills from morning to evening *(p)* |
 | The Library | Plum walls, a painted cedar ceiling in red and gold, two orders of peacock posts one over the other, a dome with the Song in it in blue. The books lie, as they did in Persia, the title on the edge of the leaves; the monasteries' long ones between them, each in its silk with a tongue hanging out to say which it is |

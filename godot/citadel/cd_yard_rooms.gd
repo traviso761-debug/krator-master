@@ -21,7 +21,6 @@ const NIGHT := {"role": "eve", "by": 0.0, "nogi": true}
 const PLAIN := {"s": {"head": "flat", "orders": [[0.17, -0.03, "beam.k"]], "rev": "beam.k"}}
 const PALE := {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm", "wood": "wal"}      # the catalogue's pieces, as a yard has them
 const LIME := "pt.#cdc3ae"                # lime, some winters old
-const BLUED := "pt.#8c979e"               # and with what was left of the washing blue stirred into it
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -228,7 +227,7 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 	var win: Array = []
 	for x: float in [-7.0, -3.5, 0.0, 3.5, 7.0]:
 		win.append({"x": x, "y": 3.72, "w": 1.9, "h": 0.86, "head": "flat", "orders": [[0.09, -0.03, "beam.k"]], "rev": "pt.wh", "deep": 0.5, "open": true, "sill": "beam.k", "lamp": [Color(0.96, 0.97, 1.0), 2.2, 11.0, 2.4]})
-	var r := Rooms.dress(z, "yard.laundry", {"floor": {"key": "cu.gy", "border": [[0.5, "cu.sl"]]}, "bands": [[0.0, 0.14, "cu.sl"], [0.14, 1.5, BLUED], [1.5, 99.0, "pt.wh"]], "door": PLAIN,
+	var r := Rooms.dress(z, "yard.laundry", {"floor": {"key": "cu.gy", "border": [[0.5, "cu.sl"]]}, "bands": [[0.0, 0.14, "cu.sl"], [0.14, 99.0, "pi.thrown"]], "door": PLAIN,
 		"ceil": {"k": "beams", "beam": "pt.wh", "bracket": "pt.wh", "gold": "iron", "gap": 1.8, "board": "pt.wh", "h": 0.30, "w": 0.22}}, {"win": {0: win}})
 	k.sol_floor(r["poly"], 0.0)
 	# along the north wall the troughs, water running from one to the next; into the last one goes the blue, without which nothing is white
@@ -347,6 +346,7 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 		k.put(Parts.glass_lamp(k, 1.1, 1.2, "g.amber", "iron"), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.72, q[1])))
 		z.omni(Vector3(q[0], 3.3, q[1]), Color(1.0, 0.88, 0.70), 1.5, 9.0, {"role": "eve", "by": 0.25, "nogi": true})
 	z.probe(Vector3(-20.0, 2.6, -33.0), Vector3(18.4, 5.6, 14.4), {"interior": true, "box": true, "ambc": Color(0.90, 0.91, 0.94), "ambe": 0.50, "off": Vector3(0, 0.6, 0)})
+	z.thing({"id": "laundry.walls", "p": Vector3(-20.0, 1.8, -39.7), "kind": "look", "reach": 5.0})
 	z.thing({"id": "laundry.blue", "p": Vector3(-14.2, 0.7, -39.3), "kind": "look", "reach": 2.4})
 	z.thing({"id": "laundry.mangle", "p": Vector3(-13.0, 1.3, -36.8), "kind": "use", "reach": 2.2})
 	z.thing({"id": "laundry.sheet", "p": Vector3(-16.8, 1.3, -28.4), "kind": "look", "reach": 2.4})
