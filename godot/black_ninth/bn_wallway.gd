@@ -191,15 +191,16 @@ static func _walls(k: Kit, n: int, b: Array, L: float, top: float) -> void:
 	var u: float = LANES[n]["door"]
 	if n != 8:
 		ops.append({"s": u - from, "w": DW + 0.02, "h": DH + 0.01, "y": 0.0, "nosill": true})
-	if n == 7:      # (the white room's own panel, at the head of this flight)
+	if n == 7:      # (the white room's own panel, at the head of this flight. A sill is counted from the kit's own floor, not from the wall's foot)
 		var c := axes(7).affine_inverse() * W(7.02, 0, 9.2)
-		ops.append({"s": -c.z - from, "w": DW + 0.04, "h": DH + 0.01, "y": top + 0.2, "nosill": true})
+		ops.append({"s": -c.z - from, "w": DW + 0.04, "h": DH + 0.01, "y": top, "nosill": true})
 	if n == 8:
 		var c := axes(8).affine_inverse() * W(8.0, 0, -1.0)
-		ops.append({"s": -c.z - from, "w": DW + 0.04, "h": DH + 0.01, "y": top + 0.2, "nosill": true})
+		ops.append({"s": -c.z - from, "w": DW + 0.04, "h": DH + 0.01, "y": top, "nosill": true})
 		k.wall("n.rub", V(-HW, -L), V(HW, -L), 0.3, top - 0.2, y1, [], {"at": V(0, 0)})
-	if n == 2:      # it begins at the pillar's head: bn_z_kora.gd's upper door
-		pass
+	if n == 2:      # it begins at the pillar's head: bn_z_kora.gd's upper door, which has its frame there
+		var c := axes(2).affine_inverse() * W(-11.6, 0, BnPlan.HOLLOW.y)
+		ops.append({"s": -c.z - from, "w": 1.10, "h": 2.20, "y": 0.0, "nosill": true})
 	k.wall("n.tar", V(-HW, -from), V(-HW, -L), 0.12, -0.2, y1, ops, {"at": V(0, -L * 0.5), "revkey": "n.tar"})
 	# over one's head: boards, a hand above the tallest hood
 	for i in b.size() - 1:

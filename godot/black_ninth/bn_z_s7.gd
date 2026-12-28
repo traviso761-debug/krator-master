@@ -53,7 +53,7 @@ const NOTES := [
 		"text": "I am told that you have had the honour. There are eleven hats in the net. It would be twelve, but one of them was let keep his, for being polite about it."},
 	{"kind": "look", "id": "coats", "name": "Three coats", "say": "Look at them", "sub": "Each on two brooms", "p": Vector3(0.0, 1.5, -3.5), "toward": Vector3(0, 1.4, -4.9), "reach": 1.9, "view": true, "box": [-0.75, 0.4, -5.4, 0.75, 2.6, -4.4],
 		"text": "*Nos. 9, 10 and 11.* Two brooms each, a basket, a pair of yak's horns, and a colander.\n\nThe one with the colander is the one that people are afraid of."},
-	{"kind": "look", "id": "lamps", "name": "A lamp in a box", "say": "Look at the lamp", "sub": "On the floor, behind each of them", "at": [Vector3(0.0, 0.9, -6.0), Vector3(5.4, 0.9, -6.0)], "reach": 1.7, "each": [[-0.3, 0.0, -6.75, 0.3, 0.75, -6.2], [5.1, 0.0, -6.75, 5.7, 0.75, -6.2]],
+	{"kind": "look", "id": "lamps", "name": "A lamp in a box", "say": "Look at the lamp", "sub": "On the floor, behind each of them", "p": Vector3(5.4, 0.9, -6.0), "reach": 1.7, "box": [5.1, 0.0, -6.75, 5.7, 0.75, -6.2],
 		"text": "A hand to the left and the shadow is two storeys high. A hand to the right and it is a man on a bench.\n\nThere are chalk marks. Somebody has moved them for a joke, and somebody has moved them back."},
 	{"kind": "look", "id": "trumpets", "name": "Three trumpets", "say": "Look at the trumpets", "sub": "Long, middling, short", "p": Vector3(-2.7, 1.1, -3.1), "toward": Vector3(-2.7, 0.9, -3.9), "reach": 1.7, "box": [-3.3, 0.5, -4.35, -2.1, 1.35, -3.7],
 		"text": "The long one is for threats, the middle one for sums. The short one says that the interview is over.\n\nOne mouthpiece is worn more than the other two. It is the one for sums."},
@@ -75,7 +75,7 @@ const HINTS := {
 }
 const LIES := [
 	["cup", -2.28, 0.505, -3.52, 0.0, "Honey, and lemon peel", 1],
-	["pin", -3.12, 0.985, -3.80, 40.0, "It keeps the place", 1],
+	["pin", -3.265, 0.786, -3.889, 71.0, "It keeps the place", 1],
 	["salt", 5.75, 0.02, -7.9, 10.0, "", 1],
 	["apricots", 0.35, 0.36, -0.95, 0.0, "Somebody has brought them a present", 1],
 	["unworn", 6.0, 0.013, 1.1, 60.0, "Somebody stood here, and turned it over, and dropped it", 1],
@@ -154,10 +154,14 @@ static func _floor(z: Node3D, k: Kit) -> void:
 		k.tube("n.pale", PackedVector3Array([W(-0.29, 0.30 + 0.32 * j, 0), W(0.29, 0.30 + 0.32 * j, 0)]), 0.017, 7, true)
 		k.pop()
 	var host: Node = z.get("host")
-	z.call("use", W(5.6, 0.10, 6.05), "Climb down", func(_c: Dictionary) -> bool:
+	var down := func(from: Vector3) -> void:
 		host.call("set_flag", "ladder.down")
 		host.call("sound", "ladder", z.transform * W(5.6, 0.0, 6.0), 0.4)
-		host.call("haul_in", "s7", [W(5.6, 0.02, 4.95), W(5.6, 0.0, 6.28), W(5.6, -2.4, 6.72), W(5.6, -6.48, 7.62)], 6.2, {"look": W(5.6, -3.0, 5.2)})
+		host.call("haul_in", "s7", [from, W(5.6, 0.0, 6.28), W(5.6, -2.4, 6.72), W(5.6, -6.48, 7.62)], 6.2, {"look": W(5.6, -3.0, 5.2)})
+	z.call("snare", W(5.6, -0.30, 6.2), W(0.62, 0.42, 0.60), func() -> void:      # (whoever walks into the hole has his hands on the ladder before he knows it)
+		down.call(W(5.6, 0.0, 6.0)), {"again": true})
+	z.call("use", W(5.6, 0.10, 6.05), "Climb down", func(_c: Dictionary) -> bool:
+		down.call(W(5.6, 0.02, 4.95))
 		return true, {"kind": "use", "reach": 1.9, "name": "The hatch", "sub": "A ladder. It is dark down there, and somebody is breathing", "box": [HATCH[0], -0.25, HATCH[1], HATCH[2], 0.06, HATCH[3]]})
 	k.push(k.at(W(5.6, 0.0, 7.55), PI))
 	k.push(Transform3D(Basis(Vector3.RIGHT, -0.18), Vector3.ZERO))

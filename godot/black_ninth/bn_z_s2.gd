@@ -135,6 +135,7 @@ static func materials(m: Object) -> void:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(DOOR, 0.1, -9.9), 180.0 - 28.0])
+	z.set_meta("airs", [{"box": AABB(Vector3(-13.2, -0.5, -14.2), Vector3(12.0, 6.5, 8.0)), "sky": true, "pane": true}])      # (the door from the bridge)
 	_shell(z, k)
 	_ceiling(k)
 	_shelves(k)

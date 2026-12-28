@@ -79,7 +79,7 @@ const NOTES := [
 	{"kind": "read", "id": "daybook", "name": "The herb monk's daybook", "say": "Read the daybook", "sub": "Left open to dry", "p": Vector3(0.95, 1.2, 8.4), "toward": Vector3(0.95, 0.92, 9.1), "reach": 1.7, "box": [0.66, 0.86, 8.86, 1.24, 0.98, 9.28], "title": "What was asked for, and what was sent", "pages": [
 		"*For the brother of a man at Theodiga.* Nettle, in soup. He complained of the soup.\n\n*For the dogs at the Mint, eleven of them.* Begonia, in liver. All of them awake again by the third bell. One of them has written to thank us; that is, the watchman has, he slept as well.\n\n*For a lady of the Court, for love.* The usual, in a blue flask. She says that it worked. It always does, if it costs enough.",
 		"*For a judge.* Truth. Four drops, not five: at five they begin with their childhood.\n\n*For the same judge, two days later, and from the other side.* Forgetting. He is a well man and remembers nothing, and is thought to be the best judge they have had.\n\n*For the Abbot.* Nothing. He has asked for the red one to be watered.",
-		"*For guests, this month:* nineteen cups. Eleven drunk. Eight into the fern.\n\nThose who pour it into the fern I do not send down. They have been well brought up and will go far. I give them something for the road."]},
+		"*For guests, this month:* nineteen cups. Eleven drunk. Eight into the fern.\n\nThose who pour it into the fern I do not send down. They have been well brought up and will go far. I give them something for the road."], "note": "He writes it up at the end of the day, with the window open. I have asked him what he puts down when somebody does not wake. He said that he has another book."},
 	{"kind": "look", "id": "red", "name": "The red one", "say": "Look at the red flower", "sub": "In a pot of its own, by the door", "p": Vector3(-6.4, 1.3, 8.0), "toward": Vector3(-6.4, 1.0, 9.1), "reach": 1.8, "box": [-6.72, 0.0, 8.76, -6.08, 1.45, 9.40],
 		"text": "It is a hand, and it is open, and it is perfectly harmless. One can eat it. It is said to be good for a cough.\n\nThere are visitors who go round the whole garden without fear, and will not walk past this."},
 	{"kind": "look", "id": "stump", "name": "The ninth bush", "say": "Look at the stump", "sub": "Eight tea bushes, clipped, and this", "p": Vector3(-3.7, 1.2, 6.8), "toward": Vector3(-4.35, 0.5, 5.35), "reach": 1.9, "box": [-4.75, 0.43, 4.95, -3.95, 0.85, 5.75],
@@ -1003,31 +1003,12 @@ static func _climb(x: float) -> float:      # how high the foot stands on it at 
 	return minf(7.0, 3.5 + RISE * (floorf((x - MIDX - LAND) / RUN) + 1.0))
 
 
-static func _out(z: Node3D, k: Kit) -> void:
-	var host: Node = z.get("host")
+## the face of the tower on this side with the stair on it: what is seen of this storey from the courts and the road. The shell stands the same thing up in its place
+## while the storey is away (bn_z_shell.gd: with a plain tread, for it has not these boards)
+static func outside(k: Kit, tread := "n.worn4") -> void:
 	var z0: float = SZ[0]
 	var z1: float = SZ[1]
-	# the passage through the wall, and its door
-	for s: float in [-1.0, 1.0]:
-		k.quad("n.tar", W(DOORX + s * 0.65, 0, HALF - 0.02), W(DOORX + s * 0.65, 0, FACE), W(DOORX + s * 0.65, 2.4, FACE), W(DOORX + s * 0.65, 2.4, HALF - 0.02), W(-s, 0, 0))
-		k.sol_box(DOORX + minf(s * 0.65, s * 1.0), 0.0, HALF, DOORX + maxf(s * 0.65, s * 1.0), 2.4, FACE)
-		for zz: float in [10.75, 11.80]:
-			k.bx("n.beam", DOORX + minf(s * 0.65, s * 0.57), 0.0, zz - 0.06, DOORX + maxf(s * 0.65, s * 0.57), 2.4, zz + 0.06, 0.008, "tb")
-	k.quad("n.tar", W(DOORX - 0.65, 2.4, HALF - 0.02), W(DOORX + 0.65, 2.4, HALF - 0.02), W(DOORX + 0.65, 2.4, FACE), W(DOORX - 0.65, 2.4, FACE), Vector3.DOWN)
-	for zz: float in [10.75, 11.80]:
-		k.bx("n.beam", DOORX - 0.65, 2.28, zz - 0.06, DOORX + 0.65, 2.4, zz + 0.06, 0.008, "tew")
-	k.flat("f.boardk", rect(DOORX - 0.66, HALF - 0.03, DOORX + 0.66, FACE + 0.02), 0.003)
-	k.sol_floor(rect(DOORX - 0.8, HALF - 0.05, DOORX + 0.8, FACE + 0.1), 0.0, 0.4)
-	k.push(Transform3D(Basis(Vector3.UP, PI), W(DOORX, 0, HALF)))
-	O.frame(k, 1.30, 2.40, {"hue": "green", "out": 0.22, "hood": true, "cloth": false})
-	k.pop()
-	k.push(k.at(W(DOORX, 0, FACE)))
-	O.frame(k, 1.30, 2.40, {"hue": "green", "out": 0.22, "hood": false, "cloth": false})
-	k.pop()
-	P.gates(z, "SmallDoor", Transform3D(Basis(Vector3.UP, PI), W(DOORX, 0.004, FACE - 0.42)), 1.29, 2.38, {"hue": "green", "near": 2.2, "one": true})
-	O.light_butter(k, W(DOORX - 0.50, 1.46, 11.28), 0.0, 1.2)
-	k.bx("n.beam", DOORX - 0.65, 1.40, 11.18, DOORX - 0.40, 1.46, 11.38, 0.006, "w")
-	# the tower's own face behind the stair (the shell leaves this piece out: from the floor to the next, all along the south side of this storey)
+	# the tower's own face, from this floor to the next
 	k.wall("n.wall", V(-FACE, FACE), V(FACE, FACE), 0.35, 0.0, 7.0, [{"s": FACE + DOORX, "w": 1.30, "h": 2.40, "nosill": true}], {"at": V(0, 30), "revkey": "n.lac"})
 	for q: Array in [[-5.35, 2.55], [-1.52, 4.75], [2.55, 6.55]]:
 		k.push(k.at(W(q[0], float(q[1]) - 0.95, FACE)))
@@ -1037,19 +1018,23 @@ static func _out(z: Node3D, k: Kit) -> void:
 	k.bx("n.lac", -11.35, -0.30, FACE - 0.05, FX, -0.012, z1 + 0.10, 0.012, "tn")
 	k.flat("f.boardk", rect(-11.35, FACE - 0.05, FX + 0.02, z1 + 0.10), 0.0)
 	k.sol_box(-11.35, -0.4, FACE - 0.1, FX + 0.1, 0.0, z1 + 0.10)
+	for q: Array in [[-FACE, TOPX - 0.06], [7.76, FACE]]:      # (the wall is half a metre thicker than the one over it, and there the roof begins: no ledge to walk along)
+		k.sol_box(q[0], 7.0, 12.28, q[1], 8.3, FACE + 0.03)
 	var mid := (z0 + z1) * 0.5
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(FX, 0.0, mid)))
-	k.stair("n.worn4", 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
+	k.stair(tread, 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
 	k.pop()
 	k.bx("n.lac", MIDX, 3.20, z0 - 0.06, MIDX + LAND, 3.5 - 0.006, z1 + 0.10, 0.010, "t")
 	k.flat("f.boardk", rect(MIDX - 0.02, z0 - 0.06, MIDX + LAND + 0.02, z1 + 0.10), 3.5)
 	k.sol_box(MIDX, 3.2, z0 - 0.06, MIDX + LAND, 3.5, z1 + 0.10)
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(MIDX + LAND, 3.5, mid)))
-	k.stair("n.worn4", 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
+	k.stair(tread, 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
 	k.pop()
 	k.bx("n.lac", TOPX, 6.70, 12.30, 7.70, 7.0 - 0.006, z1 + 0.10, 0.010, "tn")
 	k.flat("f.boardk", rect(TOPX - 0.02, 12.28, 7.70, z1 + 0.10), 7.0)
 	k.sol_box(TOPX, 6.7, 12.2, 7.70, 7.0, z1 + 0.10)
+	for s: float in [-1.0, 1.0]:      # (on both sides of the next storey's door its wall, which the shell draws)
+		k.sol_box(UPDOOR + minf(s * 0.66, s * 2.4), 7.0, 11.9, UPDOOR + maxf(s * 0.66, s * 2.4), 9.6, 12.30)
 	# the strings it runs in, black, a gilt line on them
 	for q: Array in [[FX, 0.0, MIDX, 3.5], [MIDX + LAND, 3.5, TOPX, 7.0]]:
 		var a := V(q[0], q[1])
@@ -1075,7 +1060,7 @@ static func _out(z: Node3D, k: Kit) -> void:
 				tops[key] = V(x, e[2])
 	for key: int in tops:
 		var t: Vector2 = tops[key]
-		k.bx("n.lac", t.x - 0.075, -0.32, z1 + 0.10, t.x + 0.075, t.y + 0.05, z1 + 0.25, 0.014, "b")
+		k.bx("n.lac", t.x - 0.075, -1.55, z1 + 0.10, t.x + 0.075, t.y + 0.05, z1 + 0.25, 0.014, "b")      # (down to the slates of the third storey's roof, which falls away under them: bn_z_shell.gd)
 		k.bx("n.giltb", t.x - 0.082, t.y - 0.42, z1 + 0.093, t.x + 0.082, t.y - 0.39, z1 + 0.257, 0.0, "")
 		k.sol_box(t.x - 0.075, -0.3, z1 + 0.10, t.x + 0.075, t.y, z1 + 0.25)
 	for j in EAVES.size():
@@ -1100,6 +1085,33 @@ static func _out(z: Node3D, k: Kit) -> void:
 	O.flags(k, W(-11.2, 2.55, z1 + 0.30), W(-7.45, 2.60, z1 + 0.30), 0.22, {"gap": 0.40, "w": 0.32, "h": 0.30})
 	O.flags(k, W(-7.2, 4.75, z1 + 0.30), W(-3.6, 4.95, z1 + 0.30), 0.35, {"gap": 0.40, "w": 0.32, "h": 0.30})
 	O.flags(k, W(0.40, 9.2, z1 + 0.32), W(7.5, 9.2, z1 + 0.32), 0.55, {"gap": 0.46, "w": 0.36, "h": 0.32})
+
+
+static func _out(z: Node3D, k: Kit) -> void:
+	var host: Node = z.get("host")
+	var z0: float = SZ[0]
+	var z1: float = SZ[1]
+	# the passage through the wall, and its door
+	for s: float in [-1.0, 1.0]:
+		k.quad("n.tar", W(DOORX + s * 0.65, 0, HALF - 0.02), W(DOORX + s * 0.65, 0, FACE), W(DOORX + s * 0.65, 2.4, FACE), W(DOORX + s * 0.65, 2.4, HALF - 0.02), W(-s, 0, 0))
+		k.sol_box(DOORX + minf(s * 0.65, s * 1.0), 0.0, HALF, DOORX + maxf(s * 0.65, s * 1.0), 2.4, FACE)
+		for zz: float in [10.75, 11.80]:
+			k.bx("n.beam", DOORX + minf(s * 0.65, s * 0.57), 0.0, zz - 0.06, DOORX + maxf(s * 0.65, s * 0.57), 2.4, zz + 0.06, 0.008, "tb")
+	k.quad("n.tar", W(DOORX - 0.65, 2.4, HALF - 0.02), W(DOORX + 0.65, 2.4, HALF - 0.02), W(DOORX + 0.65, 2.4, FACE), W(DOORX - 0.65, 2.4, FACE), Vector3.DOWN)
+	for zz: float in [10.75, 11.80]:
+		k.bx("n.beam", DOORX - 0.65, 2.28, zz - 0.06, DOORX + 0.65, 2.4, zz + 0.06, 0.008, "tew")
+	k.flat("f.boardk", rect(DOORX - 0.66, HALF - 0.03, DOORX + 0.66, FACE + 0.02), 0.003)
+	k.sol_floor(rect(DOORX - 0.8, HALF - 0.05, DOORX + 0.8, FACE + 0.1), 0.0, 0.4)
+	k.push(Transform3D(Basis(Vector3.UP, PI), W(DOORX, 0, HALF)))
+	O.frame(k, 1.30, 2.40, {"hue": "green", "out": 0.22, "hood": true, "cloth": false})
+	k.pop()
+	k.push(k.at(W(DOORX, 0, FACE)))
+	O.frame(k, 1.30, 2.40, {"hue": "green", "out": 0.22, "hood": false, "cloth": false})
+	k.pop()
+	P.gates(z, "SmallDoor", Transform3D(Basis(Vector3.UP, PI), W(DOORX, 0.004, FACE - 0.42)), 1.29, 2.38, {"hue": "green", "near": 2.2, "one": true})
+	O.light_butter(k, W(DOORX - 0.50, 1.46, 11.28), 0.0, 1.2)
+	k.bx("n.beam", DOORX - 0.65, 1.40, 11.18, DOORX - 0.40, 1.46, 11.38, 0.006, "w")
+	outside(k)
 	var fk := Kit.new()
 	var rows: Array = []
 	for r in 6:
@@ -1139,7 +1151,7 @@ static func _out(z: Node3D, k: Kit) -> void:
 	k.push(k.at(W(-10.82, 0.0, 13.12)))
 	k.put(P.coil(k, 0.26, 6), k.at(Vector3.ZERO))
 	k.pop()
-	z.set_meta("airs", [{"box": AABB(W(-13.5, -1.0, FACE - 0.10), W(27.0, 14.0, 6.0)), "sky": true, "fog": 1.2, "exp": 1.0, "amb": 0.10}])
+	z.set_meta("airs", [{"box": AABB(W(-13.5, -1.0, FACE - 0.10), W(27.0, 14.0, 6.0)), "sky": true, "fog": 1.2, "exp": 1.0, "amb": 0.10}, {"box": AABB(W(-10.6, -0.5, 5.5), W(4.0, 4.0, 7.4)), "sky": true, "pane": true}])
 
 
 # ------------------------------------------------------------------ the lamps

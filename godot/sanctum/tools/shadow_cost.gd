@@ -9,6 +9,7 @@ extends SceneTree
 ## views: a batch as for pictures ([{zone, eye, at, fov}, ...]). For each it prints the draw calls of what is seen and of the shadows, a frame,
 ## then the lamps whose shadows are drawn anew, the dearest first: draw calls a frame, how many things in its reach move by their own shader (or
 ## are somebody's), and who they are. Only lamps with such a thing in reach are tried; `--every`: all of them, when the sum does not come out.
+var scene := "res://sanctum.tscn"
 var host: Node = null
 var views: Array = []
 var i := -1
@@ -33,7 +34,9 @@ func _initialize() -> void:
 			most = int(a.substr(7))
 		if a == "--every":
 			every = true
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+		if a.begins_with("--scene="):      # (another house on this machinery: res://black_ninth.tscn)
+			scene = a.substr(8)
+	host = (load(scene) as PackedScene).instantiate()
 	root.add_child(host)
 
 

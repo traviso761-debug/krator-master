@@ -156,24 +156,24 @@ static func sword(k: Kit, l: float, o := {}) -> void:
 
 
 # ------------------------------------------------------------------ eaves and rafters
-static func _rafter(k: Kit, body: String, tip: String, w: float, d: float) -> String:
+static func _rafter(k: Kit, body: String, tip: String, w: float, d: float, far := 46.0) -> String:
 	var nm := "raf_%s_%s_%d_%d" % [body, tip, roundi(w * 1000.0), roundi(d * 1000.0)]
 	if not k.has_part(nm):
-		var p := k.part(nm, 46.0)
+		var p := k.part(nm, far)
 		p.bx(body, -w * 0.5, -w * 0.5, -0.02, w * 0.5, w * 0.5, d, w * 0.08, "n")
 		p.bx(tip, -w * 0.36, -w * 0.36, d - 0.004, w * 0.36, w * 0.36, d + 0.012, 0.0, "n")
 	return nm
 
 
 ## a row of rafter ends from a to b (x, z), sticking out along n, their middles at y; the ninth of every nine has another end
-static func rafters(k: Kit, a: Vector2, b: Vector2, n: Vector2, y: float, w: float, d: float, body := "n.lac", tip := "n.giltb", ninth := "n.lacr", gap := 2.1) -> void:
+static func rafters(k: Kit, a: Vector2, b: Vector2, n: Vector2, y: float, w: float, d: float, body := "n.lac", tip := "n.giltb", ninth := "n.lacr", gap := 2.1, far := 46.0) -> void:
 	var L := a.distance_to(b)
 	var m := maxi(1, int(L / (w * gap)))
 	var u := (b - a) / L
 	var yaw := atan2(n.x, n.y)
 	for j in m:
 		var p := a + u * (L * (j + 0.5) / m)
-		k.put(_rafter(k, body, tip if j % 9 != 4 else ninth, w, d), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, y, p.y)))
+		k.put(_rafter(k, body, tip if j % 9 != 4 else ninth, w, d, far), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, y, p.y)))
 
 
 ## THE BAND UNDER AN EAVE, along a path (x, z): a string, dyed twigs laid end on, bosses, two tiers of rafter ends, a slab. s: its size (1: 1.0 m high);
@@ -195,31 +195,31 @@ static func eave(k: Kit, path: PackedVector2Array, y: float, s: float, o := {}) 
 	k.sweep(line, path, PackedVector2Array([Vector2(dp, 0.94 * s), Vector2(dp + 0.02 * s, 0.94 * s), Vector2(dp + 0.02 * s, 1.0 * s), Vector2(0.0, 1.0 * s)]), y, so)
 	var at: Vector2 = so["at"]
 	var m := path.size()
+	var d0 := path[1] - path[0]      # (which side it faces is asked once, of the first stretch, as the kit's sweep does: asked of each, the ends of the beams looked inward on every other side of whatever had it outside)
+	var sd := -1.0 if Vector2(-d0.y, d0.x).dot(at - (path[0] + path[1]) * 0.5) < 0.0 else 1.0
 	for j in (m if closed else m - 1):
 		var a := path[j]
 		var b := path[(j + 1) % m]
 		if a.distance_to(b) < 0.3 * s:
 			continue
 		var u := (b - a).normalized()
-		var n := Vector2(-u.y, u.x)
-		if n.dot(at - (a + b) * 0.5) * (-1.0 if o.get("flip", false) else 1.0) < 0.0:
-			n = -n
-		rafters(k, a + n * 0.05 * s, b + n * 0.05 * s, n, y + 0.61 * s, 0.105 * s, 0.13 * s, board, tip)
-		rafters(k, a + n * 0.20 * s, b + n * 0.20 * s, n, y + 0.79 * s, 0.105 * s, 0.15 * s, board, tip)
+		var n := Vector2(-u.y, u.x) * sd
+		rafters(k, a + n * 0.05 * s, b + n * 0.05 * s, n, y + 0.61 * s, 0.105 * s, 0.13 * s, board, tip, "n.lacr", o.get("gap", 2.1), o.get("far", 46.0))
+		rafters(k, a + n * 0.20 * s, b + n * 0.20 * s, n, y + 0.79 * s, 0.105 * s, 0.15 * s, board, tip, "n.lacr", o.get("gap", 2.1), o.get("far", 46.0))
 		var gap: float = o.get("boss", 1.9)
 		if gap > 0.0:
 			var L := a.distance_to(b)
 			var c := int(L / gap)
 			for q in c:
 				var p := a + u * (L * (q + 0.5) / c) + n * 0.045 * s
-				k.put(boss(k, 0.17), Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)).scaled(Vector3.ONE * s), Vector3(p.x, y + 0.26 * s, p.y)))
+				k.put(boss(k, 0.17, o.get("far", 40.0)), Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)).scaled(Vector3.ONE * s), Vector3(p.x, y + 0.26 * s, p.y)))
 
 
 ## a gilt boss with the turned wheel on it, on what faces +z (part)
-static func boss(k: Kit, r := 0.17) -> String:
+static func boss(k: Kit, r := 0.17, far := 40.0) -> String:
 	var nm := "boss_%d" % roundi(r * 1000.0)
 	if not k.has_part(nm):
-		var p := k.part(nm, 40.0)
+		var p := k.part(nm, far)
 		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 		p.lathe("n.gilt", PackedVector2Array([Vector2(r, 0.0), Vector2(r, 0.03), Vector2(r, 0.03), Vector2(r * 0.84, 0.045), Vector2(r * 0.80, 0.022), Vector2(r * 0.80, 0.022), Vector2(r * 0.30, 0.026), Vector2(r * 0.24, 0.052), Vector2(0.0, 0.06)]), 20)
 		p.pop()

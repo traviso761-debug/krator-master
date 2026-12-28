@@ -14,6 +14,7 @@ const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const S := preload("res://black_ninth/bn_sculpt.gd")
 const R := preload("res://black_ninth/bn_relics.gd")
+const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Rooms := preload("res://black_ninth/bn_kora_rooms.gd")
@@ -148,8 +149,10 @@ static func wall_at(aisle: String, t: float) -> Transform3D:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(18.9, 0.1, 25.5), 0.0])
+	z.set_meta("airs", [{"box": AABB(Vector3(18.0, -1.0, -24.5), Vector3(13.0, 9.0, 11.0)), "sky": true, "pane": true}])      # (the course beyond its door is open to the sky)
 	_shell(z, k)
 	_overhead(z, k)
+	_coves(z, k)
 	_wheels(z, k)
 	for q: Array in MASKS:
 		_mask(z, k, wall_at(q[0], q[1]), q[2])
@@ -228,6 +231,32 @@ static func _shell(_z: Node3D, k: Kit) -> void:
 	var foot := PackedVector2Array([Vector2(0, 0), Vector2(0.10, 0), Vector2(0.10, 0.26), Vector2(0.04, 0.32), Vector2(0, 0.32)])
 	for q: Array in [[Vector2(A, 24.5), Vector2(A, -A), Vector2(18.9, 0)], [Vector2(A, -A), Vector2(3.7, -A), Vector2(9, -18.9)], [Vector2(-3.7, -A), Vector2(-A, -A), Vector2(-9, -18.9)], [Vector2(-A, -A), Vector2(-A, -11.2), Vector2(-18.9, 0)], [Vector2(-A, -8.6), Vector2(-A, 24.5), Vector2(-18.9, 0)]]:
 		k.sweep("n.bas", PackedVector2Array([q[0], q[1]]), foot, 0.0, {"at": q[2]})
+
+
+# ------------------------------------------------------------------ the eight colours
+## over the niches of the inner wall, across from every face, a trough with its own colour in it: one goes round through all eight in their order, and there is
+## a piece of dark between each and the next. It is all the light the ceiling has
+static func _coves(z: Node3D, k: Kit) -> void:
+	for q: Array in MASKS:
+		var hue: String = Masks.HUE_OF[q[2]]
+		var t := float(q[1])
+		var L := 4.3
+		var xf := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(A, 0, clampf(t, -A + L + 0.6, 22.6 - L + 1.2)))
+		if q[0] == "w":
+			xf = Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-A, 0, clampf(t, -A + L + 0.6, 22.6 - L + 1.2)))
+		elif q[0] == "n":
+			xf = Transform3D(Basis(Vector3.UP, PI), Vector3(t, 0, -A))
+		k.push(xf)
+		k.bx("n.lac", -L, 5.075, 0.0, L, 5.105, 0.225, 0.0, "n")
+		k.bx("n.lac", -L, 5.075, 0.190, L, 5.270, 0.225, 0.006)
+		k.bx("n.giltb", -L, 5.235, 0.2252, L, 5.255, 0.2300, 0.0, "n")
+		for s: float in [-1.0, 1.0]:
+			k.bx("n.lac", s * L - 0.05, 5.03, 0.0, s * L + 0.05, 5.86, 0.250, 0.008, "n")
+			k.ball("n.gilt", Vector3(s * L, 5.16, 0.262), 0.030, 10)
+		k.panel("k." + hue, Vector3(-L + 0.05, 5.11, 0.014), Vector3(L - 0.05, 5.11, 0.014), Vector3(L - 0.05, 5.87, 0.014), Vector3(-L + 0.05, 5.87, 0.014), Vector3.BACK)
+		k.pop()
+		for s: float in [-1.0, 1.0]:
+			z.call("omni", xf * Vector3(s * L * 0.52, 5.44, 0.34), BnMats.lamp(hue), 1.9, 7.2, {"att": 0.95, "fog": 0.18, "spec": 0.12, "far": 44.0})
 
 
 # ------------------------------------------------------------------ over one's head
@@ -545,7 +574,7 @@ static func _alms(z: Node3D, k: Kit) -> void:
 			for y: float in [0.35, 1.55]:
 				q.bx("n.plank", -0.42, y, 0.0, 0.42, y + 0.12, 0.03, 0.004, "n")
 	P.pivot(z, "Small Face", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(x1 + 0.10, 0, -9.9)), 0.95, 2.1, face, {"prompt": "Push the small face", "when": func() -> bool: return bool(st["free"]) or bool(host.call("has", "alms.taken")),
-		"no": ["The small face", "It gives a finger's breadth, and grins, and comes back."], "name": "The small face", "back": "Push the panel", "hidden": false})
+		"no": ["The small face", "It gives a finger's breadth, and grins, and comes back."], "tried": func() -> void: st["tried"] = true, "name": "The small face", "back": "Push the panel", "hidden": false})
 	# what comes down behind whoever has something to give
 	var g := Kit.new()
 	for j in 12:
@@ -591,7 +620,8 @@ static func _alms(z: Node3D, k: Kit) -> void:
 		host.call("sound", "latch", z.transform * Vector3(x1, 1.2, -9.9), 0.9)
 		host.call("set_flag", "alms.taken")
 		host.call("toast", "For the poor", "It is lighter than it looked. Behind the small face something lets go.", 7.0)
-		return true, {"reach": 1.7, "until": func() -> bool: return bool(host.call("has", "alms.taken"))})
+		return true, {"reach": 1.7, "until": func() -> bool: return bool(host.call("has", "alms.taken")),
+			"when": func() -> bool: return bool(host.call("has", "alms.given")) or bool(st.get("tried", false))})      # (nobody thinks of it before he has given, or has tried the face)
 
 
 # ------------------------------------------------------------------ the way the house goes up
@@ -600,10 +630,10 @@ static func _pillar(z: Node3D, k: Kit) -> void:
 	var r := 1.95
 	# its wall, seen from inside, with three doors in it
 	var n := 32
-	var doors := [[PI, 0.0], [PI * 0.5, -12.0], [PI, 15.0]]      # [which way, from what height]: the kora; the cistern (south); the second storey's wall
-	for j in n:
-		var a0 := TAU * j / n
-		var a1 := TAU * (j + 1) / n
+	var doors := [[PI, 0.0, -0.22, 0.15], [PI * 0.5, -12.0, -0.33, 0.15], [PI, 15.0, 0.19, 0.42]]      # [which way, from what height, its frame from .. to (inward from the wall's face)]: the kora; the cistern (south); the second storey's wall
+	for j in n:      # (each door in the middle of three stones left out: 1.05 m between the two beside them)
+		var a0 := TAU * (j - 0.5) / n
+		var a1 := TAU * (j + 0.5) / n
 		var am := (a0 + a1) * 0.5
 		var holes: Array = []
 		for d: Array in doors:
@@ -619,35 +649,48 @@ static func _pillar(z: Node3D, k: Kit) -> void:
 				k.quad("n.dry", pa + Vector3(0, y, 0), pb + Vector3(0, y, 0), pb + Vector3(0, q.x, 0), pa + Vector3(0, q.x, 0), N)
 				var mid := (pa + pb) * 0.5
 				k.push(Transform3D(Basis(Vector3.UP, atan2(N.x, N.z)), mid))
-				k.sol_box(-0.24, y, -0.35, 0.24, q.x, 0.0)
+				var top := minf(q.x, 14.9) if absf(wrapf(am - PI, -PI, PI)) < 0.65 else q.x      # (up there the second storey's own lane goes by, and its boards are the wall)
+				if top > y + 0.01:
+					k.sol_box(-0.24, y, -0.35, 0.24, top, 0.0)
 				k.pop()
 			y = q.y
+	for d: Array in doors:      # each door in a frame of black beams, proud of the stone
+		var o := Vector2(cos(float(d[0])), sin(float(d[0])))
+		k.push(k.at(Vector3(c.x + o.x * r, float(d[1]), c.y + o.y * r), atan2(-o.x, -o.y)))
+		for s: float in [-1.0, 1.0]:
+			k.sb("n.beam", minf(s * 0.47, s * 0.70), 0.0, d[2], maxf(s * 0.47, s * 0.70), 2.30, d[3], 0.012, "b")
+		k.bx("n.beam", -0.47, 2.095, d[2], 0.47, 2.30, float(d[3]) - 0.02, 0.010, "ew")
+		k.pop()
 	k.flat("n.dry", circle(r + 0.1, 24, c), -12.0)
 	k.sol_floor(circle(r + 0.1, 16, c), -12.0, 0.4)
 	k.flat("n.dry", circle(r + 0.1, 24, c), 17.6, false)
-	# two flights: one ends at the kora's door, one at the second storey's. A landing before each door
-	var rise := 0.16
-	var dth := -0.2094      # thirty to a turn
-	for f: Array in [[-12.0, 0.0], [0.0, 15.0]]:
-		var h := float(f[1]) - float(f[0])
-		var steps := int(roundf(h / rise))
-		var rr := h / steps
-		var th1 := PI + 0.42      # where it arrives: just past the door
-		var th0 := th1 - dth * steps
-		k.helix("n.cut", c, 0.34, r - 0.02, f[0], th0, dth, rr, steps, {"thick": 0.10})
-		k.helix_guard(c, 0.36, 1.0, f[0], th0, dth, rr, 4, steps)
+	# two flights (bn_plan.gd, pillar): one ends at the kora's door, one at the second storey's. A landing before each door
+	var l0: float = BnPlan.LANDING[0]
+	var l1: float = BnPlan.LANDING[1]
+	for f: Array in BnPlan.pillar():
+		var steps: int = f[4]
+		var rr := (float(f[1]) - float(f[0])) / steps
+		k.helix("n.cut", c, 0.34, r - 0.02, f[0], f[2], f[3], rr, steps, {"thick": 0.10})
+		k.helix_guard(c, 0.36, 1.0, f[0], f[2], f[3], rr, 4, steps)
 		var land := PackedVector2Array()
 		for j in 9:
-			var a := lerpf(PI + 0.42, PI - 0.86, j / 8.0)
+			var a := lerpf(l0, l1, j / 8.0)
 			land.append(c + Vector2(cos(a), sin(a)) * (r + 0.02))
 		for j in range(8, -1, -1):
-			var a := lerpf(PI + 0.42, PI - 0.86, j / 8.0)
+			var a := lerpf(l0, l1, j / 8.0)
 			land.append(c + Vector2(cos(a), sin(a)) * 0.36)
+		if float(f[1]) > 1.0:      # (as far as the lane's own floor)
+			land = Geometry2D.intersect_polygons(land, rect(-11.62, c.y - 3.0, c.x + 3.0, c.y + 3.0))[0]
 		k.prism("n.cut", land, float(f[1]) - 0.12, f[1], {"top": true, "bot": true})
 		for j in 8:
-			var a0 := lerpf(PI + 0.42, PI - 0.86, j / 8.0)
-			var a1 := lerpf(PI + 0.42, PI - 0.86, (j + 1) / 8.0)
+			var a0 := lerpf(l0, l1, j / 8.0)
+			var a1 := lerpf(l0, l1, (j + 1) / 8.0)
 			k.sol_floor(PackedVector2Array([c + Vector2(cos(a0), sin(a0)) * 0.36, c + Vector2(cos(a0), sin(a0)) * r, c + Vector2(cos(a1), sin(a1)) * r, c + Vector2(cos(a1), sin(a1)) * 0.36]), f[1], 0.14)
+	# the upper landing ends over the last turn of the flight that came up to it: a board across
+	k.push(k.at(Vector3(c.x, 15.0, c.y), -(l1 - 0.02)))
+	k.sb("n.plank", 0.34, 0.02, -0.03, 1.94, 0.96, 0.02, 0.006, "")
+	k.bx("n.beam", 0.34, 0.96, -0.055, 1.94, 1.06, 0.045, 0.012, "")
+	k.pop()
 	# the rope: his own way out
 	var rope := PackedVector3Array()
 	for j in 40:

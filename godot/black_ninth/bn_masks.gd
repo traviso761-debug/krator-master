@@ -53,6 +53,9 @@ static func tex(file: String) -> Texture2D:
 static func material(m: RefCounted, name: String, iron := false, stuff := "") -> String:
 	var key := ("mi." if iron else "m.") + name + ("." + stuff if stuff != "" else "")
 	if (m.get("added") as Dictionary).has(key):
+		var by: Dictionary = (m.get("gave") as Dictionary).get(key, {})      # (whoever asks for it again gives it as well: BnMats.again)
+		if not by.is_empty() and not by.has(m.get("who")):
+			by[m.get("who")] = by.values()[0]
 		return key
 	var s := StandardMaterial3D.new()
 	s.normal_enabled = true

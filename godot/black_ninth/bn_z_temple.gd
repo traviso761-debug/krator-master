@@ -12,6 +12,7 @@ const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const S := preload("res://black_ninth/bn_sculpt.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const KEYS := ["parch", "obs", "p.lant", "g.oil", "g.ember", "flame", "h.black", "h.red", "h.flag", "k.crimson", "k.temple", "l.crimson", "x.step"]
 
 const H := 12.4               # the hall: half its width; and how far north
@@ -23,6 +24,7 @@ const IDOL := Vector3(0, 0, -5.6)
 const LOTUS := 1.30
 const HUB := Vector3(0, 7.90, 0.50)          # (above the flame, not level with it: the floor from z 10 to the door sees the flame through the wheel's lower half,
 const FIRE := Vector3(0, 6.75, -1.90)        # between the hub's shadow and the rim's, and the spokes' shadows go over it at a walking pace)
+const FLAME := Color(1.0, 0.73, 0.46)
 const COLS := [15.0, 19.2, 23.4, 27.6]
 const COLX := 6.0
 const COLLARS := ["crimson", "saffron", "gold", "green", "turquoise", "blue", "violet", "white"]
@@ -84,6 +86,7 @@ const HOLDS := [
 
 static func materials(m: Object) -> void:
 	BnMats.variant(m, "k.crimson", "k.temple", {"energy": 1.35, "fall": 1.7, "glow": Vector3(1.0, 0.045, 0.02)})
+	BnMats.variant(m, "n.mthang", "n.mthangt", {"tile": 4.6, "gain": 0.9, "sat": 0.8})      # large enough to be read from the aisle: sages, wheels, deer
 
 
 static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Array:
@@ -100,6 +103,7 @@ static func circle(r: float, n := 48, c := Vector2.ZERO) -> PackedVector2Array:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, 35.4), 0.0])
+	z.set_meta("airs", [{"box": AABB(Vector3(-9.0, -1.0, 29.6), Vector3(18.0, 16.0, 12.0)), "sky": true, "pane": true}])      # (from the porch one sees out)
 	_floor(z, k)
 	_walls(z, k)
 	_ceilings(z, k)
@@ -118,7 +122,10 @@ static func build(z: Node3D) -> void:
 static func _floor(_z: Node3D, k: Kit) -> void:
 	var t := TRAP
 	# the slab, with a hole in it under the ninth base
-	for q: Array in [[-H - 0.4, -H - 1.5, t.position.x, SOUTH + 0.8], [t.end.x, -H - 1.5, H + 0.4, SOUTH + 0.8], [t.position.x, -H - 1.5, t.end.x, t.position.y], [t.position.x, t.end.y, t.end.x, SOUTH + 0.8]]:
+	# (and another inside the north-west pier, which is hollow: bn_z_kora.gd, _pillar)
+	var h0 := BnPlan.HOLLOW - Vector2(2.0, 2.0)
+	var h1 := BnPlan.HOLLOW + Vector2(2.0, 2.0)
+	for q: Array in [[-H - 0.4, -H - 1.5, h0.x, SOUTH + 0.8], [h1.x, -H - 1.5, t.position.x, SOUTH + 0.8], [h0.x, -H - 1.5, h1.x, h0.y], [h0.x, h1.y, h1.x, SOUTH + 0.8], [t.end.x, -H - 1.5, H + 0.4, SOUTH + 0.8], [t.position.x, -H - 1.5, t.end.x, t.position.y], [t.position.x, t.end.y, t.end.x, SOUTH + 0.8]]:
 		k.sol_floor(rect(q[0], q[1], q[2], q[3]), 0.0, 0.6)
 		k.flat("f.temple", rect(q[0], q[1], q[2], q[3]), 0.0)
 	for q: Array in [[Vector3(t.position.x, 0, t.position.y), Vector3(t.end.x, 0, t.position.y), Vector3.BACK], [Vector3(t.position.x, 0, t.end.y), Vector3(t.end.x, 0, t.end.y), Vector3.FORWARD],
@@ -153,7 +160,7 @@ static func _walls(z: Node3D, k: Kit) -> void:
 	# the nave's two sides: a door to the way round, and two deep bays
 	for s: float in [-1.0, 1.0]:
 		k.wall("n.wash", Vector2(s * H, 12.4), Vector2(s * H, SOUTH), 1.5, 0.0, NAVE + 0.4, [{"s": 13.1, "w": 1.6, "h": 2.8, "deep": 1.5},
-			{"s": 7.4, "w": 6.6, "h": 8.6, "y": 0.0, "head": "step", "n": 7, "rise": 2.6, "fill": "n.mthang", "fill_d": 1.1, "shut": true, "metres": true, "nosill": true}], w)
+			{"s": 7.4, "w": 6.6, "h": 8.6, "y": 0.0, "head": "step", "n": 7, "rise": 2.6, "fill": "n.mthangt", "fill_d": 1.1, "shut": true, "metres": true, "nosill": true}], w)
 		k.wall("n.wash", Vector2(s * H, -PI_), Vector2(s * H, PI_), 1.4, 0.0, LOW + 0.2, [{"s": PI_, "w": 5.4, "h": 7.6, "y": 1.0, "head": "step", "n": 7, "rise": 2.2, "fill": "n.ox", "fill_d": 0.7, "shut": true}], w)
 	# the north: one sees the water through it
 	k.wall("n.wash", Vector2(-PI_, -H), Vector2(PI_, -H), 1.5, 0.0, LOW + 0.2, [{"s": PI_, "w": 7.0, "h": 7.0}], w.merged({"orders": 1}, true))
@@ -326,6 +333,7 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 			(c as VisualInstance3D).layers |= Kit.STANDS
 	var st := {"a": 0.35, "v": 1.0, "to": 1.0, "t": 0.0}
 	z.set_meta("wheel", st)
+	var air := _spokes(z)
 	z.call("tick", func(dt: float) -> void:
 		if float(st["t"]) > 0.0:
 			st["t"] = float(st["t"]) - dt
@@ -334,7 +342,9 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 				host.call("sound", "chain", z.transform * HUB, 0.8)
 		st["v"] = move_toward(float(st["v"]), float(st["to"]), dt * 0.5)
 		st["a"] = fposmod(float(st["a"]) + dt * 0.105 * float(st["v"]), TAU)
-		n.transform = Transform3D(Basis(Vector3.BACK, float(st["a"])), HUB))
+		n.transform = Transform3D(Basis(Vector3.BACK, float(st["a"])), HUB)
+		if air != null:
+			air.set_shader_parameter("turn", float(st["a"])))
 	# its brake: a chain down the leg, with a ring in it
 	var at := Vector3(-PI_ + 0.20, 0, 6.0)
 	k.tube("n.iron", PackedVector3Array([Vector3(at.x, 1.35, at.z), Vector3(at.x, LOW - 1.3, at.z)]), 0.014, 5)
@@ -349,6 +359,41 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 		host.call("toast", "It stops", "Nine shadows stand still on the floor. Somewhere above you a pen stops too. Then the weight goes over, and everything goes on, the same way round as before.", 8.0)
 		host.call("set_flag", "wheel.stopped")
 		return true, {"reach": 1.9})
+
+
+## what one sees of the fire in the air of the nave: eight wedges of light and nine bars of dark, which go round with the wheel (bn_spokes.gdshader)
+static func _spokes(z: Node3D) -> ShaderMaterial:
+	if not KFxSwitch.on("sn_shafts"):
+		return null
+	var lo := Vector3(-H, 0.0, HUB.z + 0.12)
+	var hi := Vector3(H, NAVE - 0.5, SOUTH)
+	var cube := BoxMesh.new()
+	cube.size = hi - lo
+	var arr := cube.get_mesh_arrays()
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for j in vs.size():
+		vs[j] += (lo + hi) * 0.5
+	arr[Mesh.ARRAY_VERTEX] = vs
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://black_ninth/shaders/bn_spokes.gdshader")
+	var c := FLAME.srgb_to_linear()
+	c = c.lerp(Color(c.get_luminance(), c.get_luminance(), c.get_luminance()), 0.35)
+	var posts := PackedVector4Array()
+	for q: float in COLS:
+		posts.append(Vector4(COLX, q, 0.46, 0.0))
+	for q: Array in [["fire", FIRE + Vector3(0, 0.38, 0)], ["hub", HUB], ["rad", 2.7], ["lo", lo], ["hi", hi], ["col", Vector3(c.r, c.g, c.b)], ["k", 0.0062], ["fwd", 0.25], ["dust", 0.35], ["post", posts]]:
+		m.set_shader_parameter(q[0], q[1])
+	var mi := MeshInstance3D.new()
+	mi.name = "Spokes_air"
+	mi.mesh = am
+	mi.material_override = m
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)
+	return m
 
 
 # ------------------------------------------------------------------ T2, the cushion of honour
@@ -569,16 +614,29 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 
 
 # ------------------------------------------------------------------ light
-static func _light(z: Node3D, _k: Kit) -> void:
+static func _light(z: Node3D, k: Kit) -> void:
 	# THE lamp. It stands between his back and the wheel, and is two: what it does near by (his back, the ceiling, the arms' shadows on the walls), and what
 	# goes through the wheel into the nave, which would burn everything near it if it came from the same one. Both draw only what stands (Kit.STANDS)
-	z.call("omni", FIRE + Vector3(0, 0.38, 0), Color(1.0, 0.74, 0.47), 6.5, 21.0, {"shadow": true, "cube": true, "att": 0.85, "fog": 0.18, "spec": 0.6, "bias": 0.06, "blur": 1.3, "name": "Fire", "gi": 1.0, "casts": Kit.STANDS})
-	z.call("spot", FIRE + Vector3(0, 0.38, 0), Vector3(0, 4.2, 30.0), Color(1.0, 0.72, 0.45), 15.0, 60.0, 47.0, {"shadow": true, "att": 0.42, "fog": 0.42, "spec": 0.6, "bias": 0.05, "blur": 1.2, "name": "Spokes", "gi": 1.0, "casts": Kit.STANDS})
+	z.call("omni", FIRE + Vector3(0, 0.38, 0), FLAME, 6.5, 21.0, {"shadow": true, "cube": true, "att": 0.85, "fog": 0.10, "spec": 0.6, "bias": 0.06, "blur": 1.3, "name": "Fire", "gi": 1.0, "casts": Kit.STANDS})
+	z.call("spot", FIRE + Vector3(0, 0.38, 0), Vector3(0, 4.2, 30.0), FLAME, 17.0, 60.0, 47.0, {"shadow": true, "att": 0.42, "fog": 0.03, "spec": 0.6, "bias": 0.05, "blur": 0.8, "name": "Spokes", "gi": 1.0, "casts": Kit.STANDS})
 	# the butter: ranks of small flames, one lamp for each rank
 	for q: Array in [[Vector3(-10.9, 1.5, 28.0), 1.0], [Vector3(10.9, 1.5, 28.0), 1.0], [Vector3(-6.2, 1.5, 29.2), 0.9], [Vector3(6.2, 1.5, 29.2), 0.9], [Vector3(-10.9, 1.7, 0.0), 1.2], [Vector3(10.9, 1.7, 0.0), 1.2], [Vector3(0, 1.4, -10.7), 0.8]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.5, {"fog": 0.35, "spec": 0.4, "att": 1.3})
 	for q: Array in [[Vector3(-7.25, 4.25, 13.6), 0.7], [Vector3(12.0, 4.25, 13.6), 0.7], [Vector3(-3.6, 4.3, 29.3), 0.6], [Vector3(3.6, 4.3, 29.3), 0.6]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.0, {"fog": 0.3, "spec": 0.4})
+	# a lamp at the foot of each column on the side of the aisle, two before each lion, one in each corner behind the legs: black needs a floor to stand on
+	for i in 8:
+		var s := -1.0 if i % 2 == 0 else 1.0
+		var p := Vector3(s * (COLX + 0.86), 0.0, COLS[i / 2] + 0.35)
+		O.light_butter(k, p, 0.4 * i, 1.7)
+		z.call("omni", p + Vector3(0, 0.36, 0), Color(1.0, 0.66, 0.34), 0.75, 4.2, {"fog": 0.12, "spec": 0.12, "att": 1.1})
+	for s: float in [-1.0, 1.0]:
+		for d: float in [-0.95, 0.95]:
+			O.light_butter(k, Vector3(s * 9.9 + d, 0.22, 14.35), d, 1.6)
+		z.call("omni", Vector3(s * 9.9, 0.75, 15.35), Color(1.0, 0.66, 0.34), 1.0, 4.6, {"fog": 0.12, "spec": 0.15, "att": 1.0})
+		for zz: float in [10.2, -10.4]:
+			O.light_butter(k, Vector3(s * 11.7, 0.0, zz), zz, 1.7)
+			z.call("omni", Vector3(s * 11.5, 0.42, zz), Color(1.0, 0.66, 0.34), 0.7, 4.4, {"fog": 0.12, "spec": 0.12, "att": 1.0})
 	# from the north: the lanterns over the water, on what he keeps in front of him
 	z.call("spot", Vector3(0, 4.6, -17.5), Vector3(0, 5.2, -5.6), Color(1.0, 0.14, 0.05), 5.0, 22.0, 46.0, {"fog": 0.8, "spec": 1.0, "att": 0.8})
 	# the porch: three red lanterns; and what is left of the day behind whoever comes in

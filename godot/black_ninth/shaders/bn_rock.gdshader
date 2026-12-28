@@ -18,6 +18,8 @@ uniform float rough_mul = 1.0;
 uniform float rough_add = 0.0;
 uniform vec4 soot = vec4(0.0);
 uniform float worn = 0.0;                // trodden: paler and smoother on what looks up
+uniform float sat = 1.0;
+uniform float beds = 0.0;                // how much one bed of it differs from the next: broad, and never level for long
 varying vec3 wp;
 varying vec3 wn;
 
@@ -49,6 +51,12 @@ void fragment() {
 	vec3 ny = texture(nrm, q.xz / tile).rgb * 2.0 - 1.0;
 	vec3 nz = texture(nrm, vec2(q.x, -q.y) / tile).rgb * 2.0 - 1.0;
 	vec3 wn2 = normalize(n0 + nscale * (vec3(0.0, nx.y, nx.x) * b.x + vec3(ny.x, 0.0, ny.y) * b.y + vec3(nz.x, nz.y, 0.0) * b.z));
+	a = mix(vec3(dot(a, vec3(0.299, 0.587, 0.114))), a, sat);
+	if (beds > 0.0) {
+		float y = wp.y + 5.0 * (vn(vec3(wp.x, 0.0, wp.z) / 23.0) - 0.5) + 1.2 * mid;
+		float bd = vn(vec3(wp.x * 0.03, y * 0.62, wp.z * 0.03)) * 0.65 + vn(vec3(wp.x * 0.06, y * 1.9, wp.z * 0.06) + 9.0) * 0.35;
+		a *= mix(1.0, mix(0.42, 1.55, bd), beds);
+	}
 	vec3 c = a * tint;
 	float ro = r * rough_mul + rough_add;
 	// seeps: long and thin down the face

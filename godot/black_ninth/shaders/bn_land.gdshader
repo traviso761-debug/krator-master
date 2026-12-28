@@ -1,0 +1,145 @@
+shader_type spatial;
+render_mode cull_back, diffuse_burley;
+// THE LAND ROUND THE HOUSE: the hill near by and the walls of the hollow kilometres off, one shader laid on by the world's own axes. Dry grass, broken
+// stone and rock by the slope and by what the builder wrote into the corners (COLOR: r gravel, g snow, b how much grows there, a how open it lies), each
+// at two scales; the small one is gone at a distance. When the sun stands behind the rim, as seen from the house, the engine's sun is put out
+// (black_ninth.gd) and what it still reaches, high on the other side, is worked out here: whatever is above the line that the rim's shadow draws.
+
+uniform sampler2D grass_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D grass_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scree_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scree_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D near_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;      // the same rock at arm's length: grain and cracks, no beds
+uniform sampler2D near_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D snow_a : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec3 grass_t = vec3(0.86, 0.80, 0.70);
+uniform vec3 scree_t = vec3(0.72, 0.66, 0.62);
+uniform vec3 rock_t = vec3(0.95, 0.88, 0.82);
+uniform vec3 near_t = vec3(0.56, 0.56, 0.58);
+uniform float tile = 4.2;
+uniform float wide = 88.0;
+uniform vec3 sun_dir = vec3(-1.0, 0.03, 0.0);
+uniform vec3 sun_col = vec3(0.0);          // what the engine's sun has lost
+uniform vec2 rim = vec2(1200.0, 3600.0);    // how high the rim is on the sun's side, and how far
+varying vec3 wp;
+varying vec3 wn;
+
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wn = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+}
+
+float h21(vec2 p) {
+	vec3 q = fract(vec3(p.xyx) * 0.1031);
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float vn(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = p - i;
+	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// rock on what stands up: two sheets, one along x and one along z
+void rock(sampler2D sa, sampler2D sn, vec3 p, vec3 n, float t, float k, inout vec3 col, inout vec3 bump) {
+	float a = abs(n.x);
+	float b = abs(n.z);
+	float wx = a * a / max(a * a + b * b, 1e-4);
+	vec3 c = vec3(0.0);
+	vec3 m = vec3(0.0);
+	if (wx > 0.04) {
+		vec2 uv = vec2(p.z, -p.y) / t;
+		vec3 q = texture(sn, uv).xyz * 2.0 - 1.0;
+		c += texture(sa, uv).rgb * wx;
+		m += vec3(0.0, q.y, q.x) * wx;
+	}
+	if (wx < 0.96) {
+		vec2 uv = vec2(p.x, -p.y) / t + 0.37;
+		vec3 q = texture(sn, uv).xyz * 2.0 - 1.0;
+		c += texture(sa, uv).rgb * (1.0 - wx);
+		m += vec3(q.x, q.y, 0.0) * (1.0 - wx);
+	}
+	col = c;
+	bump = m * k;
+}
+
+void fragment() {
+	float d = length(VERTEX);
+	float close = 1.0 - smoothstep(110.0, 420.0, d);
+	vec3 n = normalize(wn);
+	float big = vn(wp.xz / 41.0) * 0.55 + vn(wp.xz / 13.0 + 7.0) * 0.45;
+	float far_big = vn(wp.xz / 310.0 + 3.0) * 0.6 + vn(wp.xz / 97.0) * 0.4;
+	big = mix(far_big, big, close * 0.8 + 0.2);
+	float steep = 1.0 - n.y;
+	float wr = smoothstep(0.17, 0.36, steep + (big - 0.5) * 0.20);
+	float ws = (1.0 - wr) * clamp(max(COLOR.r, smoothstep(0.05, 0.19, steep + (big - 0.5) * 0.16)) + (1.0 - COLOR.b) * 0.8, 0.0, 1.0);
+	float wg = max(0.0, 1.0 - wr - ws);
+
+	vec3 col = vec3(0.0);
+	vec3 bump = vec3(0.0);
+	// what lies: the wide sheet always, the small one near by
+	vec2 uw = wp.xz / wide;
+	vec2 us = wp.xz / tile;
+	if (wg > 0.01) {
+		vec3 c = texture(grass_a, uw * 1.7).rgb;
+		if (close > 0.0) {
+			vec3 q = texture(grass_n, us).xyz * 2.0 - 1.0;
+			vec3 f = texture(grass_a, us).rgb;
+			c = mix(c, f * mix(0.72, 1.28, big), close);
+			bump += vec3(q.x, 0.0, -q.y) * 1.0 * close * wg;
+		}
+		col += c * grass_t * wg;
+	}
+	if (ws > 0.01) {
+		vec3 c = texture(scree_a, uw * 2.3).rgb;
+		if (close > 0.0) {
+			vec3 q = texture(scree_n, us * 0.8).xyz * 2.0 - 1.0;
+			c = mix(c, texture(scree_a, us * 0.8).rgb * mix(0.78, 1.18, big), close);
+			bump += vec3(q.x, 0.0, -q.y) * 1.1 * close * ws;
+		}
+		col += c * scree_t * ws;
+	}
+	if (wr > 0.01) {
+		vec3 c;
+		vec3 b;
+		// (its beds are never level for long: laid straight, a hillside of them was a sheet of corrugated iron)
+		float fold = 26.0 * (vn(wp.xz / 173.0 + 5.0) - 0.5) + 9.0 * (vn(wp.xz / 47.0 + 1.0) - 0.5) + 3.0 * (vn(wp.xz / 14.0) - 0.5);
+		rock(rock_a, rock_n, wp + vec3(0.0, fold + 0.10 * wp.x, 0.0), n, wide * 1.9, 0.40, c, b);
+		c = mix(vec3(dot(c, vec3(0.333))), c, 0.6) * 0.75 + 0.022;
+		vec3 c1 = c;
+		vec3 b1 = b;
+		if (close > 0.0) {
+			rock(near_a, near_n, wp + vec3(0.0, 0.16 * fold, 0.0), n, tile * 1.1, 1.0, c1, b1);
+			c1 = mix(vec3(dot(c1, vec3(0.333))), c1, 0.55) * near_t * mix(0.55, 1.45, clamp(dot(c, vec3(2.4)), 0.0, 1.0)) * mix(0.72, 1.28, big);
+			c1 = mix(c, c1, close);
+			b1 = b * 0.5 + b1 * close;
+		}
+		col += c1 * rock_t * wr;
+		bump += b1 * wr;
+	}
+	// old snow in what is shaded, and high up
+	float sn = smoothstep(0.42, 0.62, COLOR.g + (big - 0.5) * 0.7) * smoothstep(0.62, 0.30, steep + (h21(floor(wp.xz * 0.7)) - 0.5) * 0.04);
+	if (sn > 0.0) {
+		col = mix(col, texture(snow_a, mix(uw * 1.3, us * 0.5, close)).rgb * vec3(0.90, 0.93, 1.0), sn);
+		bump *= 1.0 - 0.75 * sn;
+	}
+	n = normalize(n + bump);
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	ALBEDO = col * mix(0.62, 1.0, COLOR.a);
+	AO = COLOR.a;
+	ROUGHNESS = mix(0.94, 0.70, sn);
+	SPECULAR = 0.16;
+	// the last of the sun, above the shadow of the rim
+	if (sun_col.r > 0.0005) {
+		vec2 h = normalize(sun_dir.xz);
+		float along = -dot(wp.xz, h);
+		float across = dot(wp.xz, vec2(-h.y, h.x));
+		float line = rim.x * (0.90 + 0.22 * vn(vec2(across / 330.0, 2.5)) + 0.07 * vn(vec2(across / 90.0, 8.5))) - (along + rim.y) * (sun_dir.y / length(sun_dir.xz));
+		float lit = smoothstep(line - 14.0, line + 14.0, wp.y);
+		EMISSION = ALBEDO * sun_col * max(dot(n, sun_dir), 0.0) * lit;
+	}
+}

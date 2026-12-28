@@ -475,6 +475,28 @@ static func rope(k: Kit, r := 0.22, key := "n.ropek") -> String:
 
 
 # ------------------------------------------------------------------ what does something
+## black water (a material of one's own on the key `water`) that is water again once No. 1 has gone (flag guest.gone): it clears while one looks, in `secs`
+static func clears(z: Node3D, key: String, deep: Vector3, secs := 6.0) -> void:
+	var host: Node = z.get("host")
+	if host == null:
+		return
+	var m := (z.get("mats") as Object).call("mat", key) as ShaderMaterial
+	var was: Vector3 = m.get_shader_parameter("deep")
+	var st := {"k": 0.0}
+	z.call("tick", func(dt: float) -> void:
+		var want := 1.0 if bool(host.call("has", "guest.gone")) else 0.0
+		if float(st["k"]) == want:
+			return
+		st["k"] = move_toward(float(st["k"]), want, dt / secs)
+		m.set_shader_parameter("deep", was.lerp(deep, smoothstep(0.0, 1.0, float(st["k"])))))
+
+
+## the box of a thing that stands at xf, as a use's "box" wants it (in the zone's axes)
+static func boxed(xf: Transform3D, b: AABB) -> Array:
+	var q := xf * b
+	return [q.position.x, q.position.y, q.position.z, q.end.x, q.end.y, q.end.z]
+
+
 ## A PANEL THAT TURNS, a wall on both sides: xf stands on its foot, x along the wall. face: Callable(kit, side) draws each side of it on the plane z 0
 ## looking to +z (side 0 the room's, 1 the other). It turns a quarter for whoever pushes it, away from him, by [E] from either side, and shuts itself. Its pin is a
 ## hand's breadth from one edge (o.hinge -1 the left as the room sees it, 1 the right): about its middle it would leave two gaps, and nobody goes through either
@@ -520,13 +542,15 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		z.call("use", xf * W(0, minf(1.25, h * 0.6), s * (t * 0.5 + 0.05)), str(o.get("prompt", "Push the panel")) if s > 0.0 else str(o.get("back", "Push the panel")), func(_c: Dictionary) -> bool:
 			if (o.get("when", Callable()) as Callable).is_valid() and not bool((o["when"] as Callable).call()):
 				host.call("toast", o.get("no", ["The panel", "It does not move."])[0], o.get("no", ["", "It does not move."])[1], 4.0)
+				if o.has("tried"):
+					(o["tried"] as Callable).call()
 				return true
 			if float(d["open"]) == 0.0:
 				d["dir"] = s      # (from the room it goes into the wall, from the wall into the room)
 			d["held"] = 6.0
 			if o.has("then"):
 				(o["then"] as Callable).call()
-			return true, {"kind": "use", "reach": 1.9, "name": o.get("name", "A panel that gives"), "sub": str(o.get("sub", "")) if s > 0.0 else "", "hidden": s > 0.0 and o.get("hidden", true)})
+			return true, {"kind": "use", "reach": 1.9, "wide": 0.06, "name": o.get("name", "A panel that gives"), "sub": str(o.get("sub", "")) if s > 0.0 else "", "hidden": s > 0.0 and o.get("hidden", true)})      # (wide: the other side's prompt is not offered through the leaf)
 	return d
 
 

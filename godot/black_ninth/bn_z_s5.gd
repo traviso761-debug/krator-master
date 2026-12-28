@@ -95,7 +95,7 @@ const NOTES := [
 	{"kind": "read", "id": "letters5", "name": "Letters, not yet sent", "say": "Read the letters", "sub": "Each in somebody else's hand", "p": Vector3(-7.25, 0.9, 8.05), "toward": Vector3(-7.25, 0.52, 8.45), "reach": 1.6, "box": [-7.55, 0.50, 8.25, -6.95, 0.56, 8.70], "title": "To be sent", "pages": [
 		"*In the hand of a mother, at Gihon.* Come home. It is about the roof.\n\n*In the hand of the same mother, a week later.* It was not about the roof.\n\n*In the hand of a colonel.* Sir, I have the honour to ask for two hundred blankets.\n\n(They came on *Manḍē*. They are very good blankets.)",
 		"*In the hand of the Sultan. Forty of these.*\n\nWe have thought about it, and you may.\n\nIt does not say what. One has only to wait until somebody asks.",
-		"*In my hand.* To the Prior of the House of Annals. Reverend Father, I am well, and have no wish to leave.\n\nI did not write it. It is a better letter than mine. He has noticed how I cross my *ṭ*."]},
+		"*In my hand.* To the Prior of the House of Annals. Reverend Father, I am well, and have no wish to leave.\n\nI did not write it. It is a better letter than mine. He has noticed how I cross my *ṭ*."], "note": "They go out on *Tarsḍē*. The answers come back here, addressed to people who have never written."},
 	{"kind": "look", "id": "seals", "name": "Thirty seals", "say": "Look at the seals", "sub": "Soapstone, cut here", "p": Vector3(-8.35, 1.0, 8.0), "toward": Vector3(-8.35, 0.62, 8.5), "reach": 1.4, "box": [-8.72, 0.48, 8.22, -7.98, 0.86, 8.72],
 		"text": "Nine of them are better than the real ones. The Mint's own came back to us last spring by way of a cousin, with a request that it be made more like."},
 	{"kind": "look", "id": "horns", "name": "The school of voices", "say": "Look at the horns", "sub": "Eight of them, and somebody at the other end", "p": Vector3(5.8, 1.9, 7.55), "toward": Vector3(6.35, 1.75, 7.55), "reach": 1.4, "box": [6.15, 1.10, 6.65, 6.42, 2.10, 8.45],
@@ -109,7 +109,7 @@ const NOTES := [
 	{"kind": "read", "id": "watch5", "name": "The watchers' book", "say": "Read the watchers' book", "sub": "On a string", "p": Vector3(8.0, 1.25, -5.95), "toward": Vector3(8.25, 1.02, -5.95), "reach": 1.6, "box": [8.02, 0.96, -6.25, 8.38, 1.08, -5.65], "title": "What people do before a glass", "pages": [
 		"*Kept by whoever has the stool.*\n\nStraightened his hat. Straightened his hat. Put out his tongue. Straightened his hat.\n\nCounted his teeth, did not like the number, and counted them again.",
 		"Told it something. It was about his brother.\n\nBowed, and waited for it to bow first.\n\nLooked behind it. (*This is the third this year. They ought to be hung lower.*)\n\nSaid: “Not today,” and went out.",
-		"The old man with the broom. He stood a long while, and then he wiped it, and then he stood a while longer.\n\nI asked him afterwards what he had seen. He said that he had been looking for the place he had missed."]},
+		"The old man with the broom. He stood a long while, and then he wiped it, and then he stood a while longer.\n\nI asked him afterwards what he had seen. He said that he had been looking for the place he had missed."], "note": "I copy it out once a month. It is the only book in the house in which nobody is robbed."},
 ]
 
 const HINTS := {
@@ -174,6 +174,7 @@ static func hook_at(j: int, s: float, i: int) -> Vector3:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(5.3, 0.1, 8.45), 14.0])
+	z.set_meta("airs", [{"box": AABB(Vector3(1.5, -0.5, 5.0), Vector3(8.0, 6.5, 8.0)), "sky": true, "pane": true}])      # (the door from the stair outside)
 	var st := {"busy": -1.0, "leaf": -1, "from": 0.0, "out": false}
 	_shell(k)
 	_order(k)

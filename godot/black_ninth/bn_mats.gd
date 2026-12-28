@@ -31,6 +31,7 @@ const SPEC := {
 	"n.ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "tint": "b8aca0", "sat": 0.45, "nscale": 0.7, "macro_k": 0.4},
 	"n.ganchw": {"lib": "plaster.ganch.carved", "tile": 1.4, "tint": "f0ece2", "sat": 0.0, "nscale": 1.1, "macro_k": 0.1, "gain": 1.1},
 	"n.white": {"lib": "stone.alabaster", "tile": 2.4, "tint": "eeece6", "sat": 0.22, "calm": 0.45, "rough_mul": 0.8, "macro_k": 0.15, "nscale": 0.15},
+	"n.chalk": {"lib": "plaster.limewash.red", "tile": 3.1, "tint": "dccfba", "gain": 1.9, "sat": 0.0, "nscale": 0.45, "macro_k": 0.8, "rough_add": 0.05, "spec": 0.3},      # white once: a room somebody has worked and cooked glue in for forty years
 	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "calm": 0.6, "nscale": 0.5, "macro_k": 0.12, "spec": 0.3},      # the white storey's walls
 	"n.twig": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "6a3a30", "gain": 1.0, "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},      # the band of twigs under an eave, dyed oxblood
 	"n.twigk": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "3a3331", "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},
@@ -86,7 +87,7 @@ const SPEC := {
 	# pictures and patterned stuffs of the Sultanate's
 	"n.mgilt": {"lib": PAT + "xanadu/mughal-gilt-ceiling", "tile": 1.6, "tint": "d8c0a0", "sat": 0.75, "gain": 0.75, "metal": 0.25, "rough_mul": 0.8, "nscale": 0.8, "macro_k": 0.3},
 	"n.night": {"lib": "ceiling.night.stars", "tile": 2.4, "tint": "b0b4c8", "gain": 0.7, "nscale": 0.4},
-	"c.rugn": {"lib": "cloth.rug.temple", "tile": 2.3, "tint": "ff3a2c", "sat": 0.55, "gain": 1.0, "nscale": 0.7, "spec": 0.14, "macro_k": 0.7},
+	"c.rugn": {"lib": "cloth.rug.temple", "tile": 2.3, "tint": "b04a3c", "sat": 0.62, "gain": 0.80, "nscale": 0.7, "spec": 0.14, "macro_k": 0.7},
 	"c.tongue": {"both": true, "lib": "cloth.felt.boiled", "tile": 0.9, "tint": "8a1418", "gain": 1.25, "nscale": 0.8, "spec": 0.14, "macro_k": 0.3},      # felt from the first vat
 	"n.tongue": {"lib": "leather.cuir_bouilli", "tile": 1.1, "tint": "9c1218", "gain": 1.15, "nscale": 0.6, "rough_mul": 0.55, "rough_add": 0.08, "spec": 0.30, "macro_k": 0.3},      # and the same thing lacquered, where it is wet
 	"n.gum": {"lib": "leather.cuir_bouilli", "tile": 1.6, "tint": "7c1216", "gain": 1.6, "nscale": 0.8, "rough_mul": 0.8, "rough_add": 0.10, "spec": 0.22, "macro_k": 0.5},
@@ -194,9 +195,10 @@ static func materials(m: RefCounted) -> void:
 		c.set_shader_parameter("energy", 0.80 if h != "white" else 1.3)
 		m.call("add", "k." + h, {"mat": c, "lit": 1.0, "gi": Color(0.05, 0.05, 0.05), "emit": g, "e": 0.55})
 	# rock
-	m.call("add", "n.rock", rock(m, "rock.basalt.flowbanded", {"tile": 3.4, "tint": Vector3(0.95, 0.88, 0.82), "wet": 0.35, "rime": 0.55}))      # out of doors
+	# out of doors: grey, lichened, cracked, its beds broad and few. (The flow-banded one, a band to every hand's breadth, made timber of a cliff)
+	m.call("add", "n.rock", rock(m, "rock.granite.tor", {"tile": 3.8, "tint": Vector3(0.50, 0.49, 0.49), "sat": 0.55, "beds": 0.75, "wet": 0.6, "rime": 0.30}))
 	m.call("add", "n.rockd", rock(m, "rock.basalt.flowbanded", {"tile": 3.0, "tint": Vector3(0.75, 0.70, 0.68), "wet": 0.9, "rime": 0.0, "rough_mul": 0.8}))      # a wet cave
-	m.call("add", "n.path", rock(m, "rock.basalt.flowbanded", {"tile": 2.4, "tint": Vector3(1.1, 1.0, 0.92), "wet": 0.1, "worn": 1.0, "rime": 0.0}))
+	m.call("add", "n.path", rock(m, "rock.hewn.drillmarked", {"tile": 1.7, "tint": Vector3(0.50, 0.47, 0.44), "wet": 0.1, "worn": 1.0, "rime": 0.0}))      # cut out of it, and trodden
 	for q: String in SCULPT:
 		m.call("add", q, sculpt(m, SCULPT[q]))
 	var fl := ShaderMaterial.new()
@@ -279,7 +281,7 @@ const SCULPT := {
 	"s.hair": {"lib": "wood.lacquer.black", "tile": 0.2, "tint": Vector3(0.030, 0.034, 0.060), "sat": 0.0, "gain": 3.0, "rough_mul": 0.6, "nscale": 0.1, "edge": Vector3(0.10, 0.12, 0.20), "edge_k": 0.6, "edge_rough": 0.25},
 	"s.iron": {"lib": "metal.iron.pitted", "tile": 0.2, "tint": Vector3(0.42, 0.41, 0.42), "sat": 0.2, "gain": 1.6, "metal": 0.5, "rough_mul": 0.7, "nscale": 0.4, "edge": Vector3(0.55, 0.55, 0.58), "edge_k": 0.8, "edge_metal": 0.5, "edge_rough": 0.25, "hollow": Vector3(0.02, 0.012, 0.01)},
 	"s.mirror": {"lib": "stone.obsidian", "tile": 1.0, "tint": Vector3(0.008, 0.008, 0.010), "sat": 0.0, "rough_mul": 0.0, "rough_add": 0.045, "nscale": 0.0, "spec": 1.0, "hollow_k": 0.0},
-	"s.giant": {"lib": "rock.basalt.flowbanded", "tile": 0.30, "tint": Vector3(0.92, 0.85, 0.80), "gain": 1.0, "nscale": 0.9, "edge": Vector3(0.22, 0.20, 0.18), "edge_k": 0.55, "edge_rough": 0.8, "hollow": Vector3(0.012, 0.010, 0.010), "hollow_k": 0.75, "rime": 0.55, "wet": 0.6},
+	"s.giant": {"lib": "rock.granite.tor", "tile": 0.36, "tint": Vector3(0.52, 0.51, 0.50), "sat": 0.5, "gain": 1.0, "nscale": 0.8, "edge": Vector3(0.24, 0.22, 0.20), "edge_k": 0.45, "edge_rough": 0.8, "hollow": Vector3(0.012, 0.011, 0.012), "hollow_k": 0.85, "wet": 0.9, "rime": 0.35},
 	"s.basalt": {"lib": "stone.basalt.polished", "tile": 0.7, "tint": Vector3(1.0, 1.0, 1.0), "gain": 1.3, "rough_mul": 0.8, "nscale": 0.3, "edge": Vector3(0.16, 0.15, 0.15), "edge_k": 0.5, "edge_rough": 0.35, "hollow": Vector3(0.004, 0.004, 0.005), "rime": 0.35, "wet": 0.3},
 	"s.marble": {"lib": "stone.alabaster", "tile": 0.8, "tint": Vector3(1.0, 0.97, 0.92), "sat": 0.4, "gain": 1.05, "rough_mul": 0.6, "nscale": 0.15, "edge": Vector3(0.80, 0.77, 0.72), "edge_k": 0.4, "edge_rough": 0.3, "hollow": Vector3(0.10, 0.07, 0.05), "hollow_k": 0.6},
 	"s.marbled": {"lib": "stone.alabaster", "tile": 0.3, "tint": Vector3(1.0, 1.0, 1.0), "sat": 0.1, "rough_mul": 0.4, "rough_add": 0.6, "nscale": 0.4, "hollow_k": 0.3},
@@ -306,9 +308,28 @@ static func sculpt(m: RefCounted, o: Dictionary) -> Dictionary:
 	return {"mat": s, "gi": Color(minf(a.r * t.x, 0.9), minf(a.g * t.y, 0.9), minf(a.b * t.z, 0.9))}
 
 
+## what is made on demand, and is there already: whoever asks for it again gives it as well (the walk test asks who draws with what only another zone gives)
+static func again(m: Object, name: String) -> String:
+	var by: Dictionary = (m.get("gave") as Dictionary).get(name, {})
+	if not by.is_empty() and not by.has(m.get("who")):
+		by[m.get("who")] = by.values()[0]
+	return name
+
+
+static var _said := {}      # name -> the words it was asked for with
+static var _for := {}       # name -> for which table of materials
+
+
 ## the same material with something else about it, under a name of its own (a hanging of another size, a paper with a sign on it)
 static func variant(m: RefCounted, key: String, name: String, o: Dictionary) -> String:
-	if not (m.get("added") as Dictionary).has(name):
+	var words := key + str(o)
+	if (m.get("added") as Dictionary).has(name):
+		if str(_said.get(name, words)) != words and int(_for.get(name, 0)) == m.get_instance_id():
+			push_error("bn_mats: %s is two things: %s, and %s" % [name, _said[name], words])
+		return again(m, name)
+	_said[name] = words
+	_for[name] = m.get_instance_id()
+	if true:
 		var sp: Dictionary = ((m.get("added") as Dictionary)[key] as Dictionary).duplicate()
 		if not sp.has("mat"):      # (a stone out of SPEC, made only when it is asked for: its row with other words in it; a tint may be linear)
 			var row := sp.merged(o, true)
@@ -373,7 +394,7 @@ static func page(m: RefCounted, name: String, size: Vector2, lines: int, seed :=
 
 static func _written(m: RefCounted, name: String, on: String, o: Dictionary) -> String:
 	if (m.get("added") as Dictionary).has(name):
-		return name
+		return again(m, name)
 	var b: Dictionary = SIGN_ON[on]
 	var s := ShaderMaterial.new()
 	s.shader = load(S + "bn_sign.gdshader")

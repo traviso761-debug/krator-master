@@ -249,7 +249,7 @@ static func _token(k: Kit, what: String) -> String:
 static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 	var m: RefCounted = z.get("mats")
 	var host: Node = z.get("host")
-	_room(z, k, xf, "n.lime", "f.board")
+	_room(z, k, xf, "n.chalk", "f.board")
 	# the bench: a slab of poplar as thick as a hand, forty years of knife-marks and lacquer
 	k.push(k.at(W(0, 0, 0.75)))
 	k.bx("n.pale", -1.5, 0.72, -0.40, 1.5, 0.82, 0.44, 0.012)
@@ -334,8 +334,8 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 		var hue: String = (HUES + ["black"])[j]
 		k.push(k.at(W(-1.75 + 0.43 * j, 1.05, 0.15)))
 		k.lathe("n.brz" if j < 8 else "n.iron", PackedVector2Array([V(0.0, 0.0), V(0.085, 0.0), V(0.11, 0.05), V(0.11, 0.14), V(0.088, 0.17), V(0.096, 0.185), V(0.084, 0.185), V(0.074, 0.168)]), 17)
-		k.lathe("l." + hue, PackedVector2Array([V(0.0762, 0.160), V(0.0, 0.160)]), 17)
-		k.sheet("l." + hue, _run(j), false, 1.0, true)
+		k.lathe("l." + hue if j < 8 else "n.lac", PackedVector2Array([V(0.0762, 0.160), V(0.0, 0.160)]), 17)
+		k.sheet("l." + hue if j < 8 else "n.lac", _run(j), false, 1.0, true)
 		k.tube("n.plank", PackedVector3Array([W(0.0, 0.15, 0.0), W(0.05, 0.30, 0.02 * (j % 3 - 1))]), 0.007, 6, true)
 		k.pop()
 	for j in 13:

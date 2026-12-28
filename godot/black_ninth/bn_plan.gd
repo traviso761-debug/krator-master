@@ -14,6 +14,42 @@ const SITE := Vector2(1038, 1552)
 const DAY := 182.0               # the autumn equinox (krator/sky_model.gd, at this place): the sun goes down at six in the west, and comes up at six in the saddle in the
 # east; the larches in the court are gold. The first evening is a Manḍē: the smugglers' night
 const HOUR := 17.7               # one comes at dusk, and a game day is 72 real minutes: forty minutes' walk is the night
+const WEEK := ["mande", "tyusde", "vensde", "tarsde", "phiraide", "saarde", "sande"]      # (KTownRota.weekday counts from Manḍē: day 182 is one)
+
+## WHERE TWO ZONES CAN SEE ONE ANOTHER, for those that do so at a door or a window only: [one, other, how near the eye has to be (m), the places (world)]. Every
+## other pair goes by `sees`. A zone that is not named here nor in the other's `sees` is never drawn with it
+const JOINTS := [
+	["gorge", "court", 44.0, [Vector3(0, -10.4, 124)]],
+	["court", "dojo", 13.0, [Vector3(28, -3.4, 77.8)]],
+	["court", "quarters", 13.0, [Vector3(-28, -3.4, 71), Vector3(-28, -3.4, 53)]],
+	["court", "under", 13.0, [Vector3(17, -10.4, 84), Vector3(-17, -10.4, 84)]],
+	["temple", "court", 13.0, [Vector3(0, 1.6, 38)]],
+	["temple", "shell", 13.0, [Vector3(0, 1.6, 38)]],
+	["mouth", "shell", 14.0, [Vector3(-10, 16.6, -20)]],
+	["mouth", "s2", 14.0, [Vector3(-10, 16.6, -20)]],
+	["s2", "shell", 8.0, [Vector3(-7.8, 16.6, -13.4)]],
+	["s4", "shell", 9.0, [Vector3(-9, 28.1, 14.4), Vector3(-1, 31.0, 14.4), Vector3(6, 35.1, 14.4)]],
+	["s4", "court", 9.0, [Vector3(-9, 28.1, 15.4), Vector3(-1, 31.0, 15.4), Vector3(6, 35.1, 15.4)]],
+	["s4", "s5", 9.0, [Vector3(-1, 31.0, 14.4), Vector3(6, 35.1, 14.4)]],
+	["s5", "shell", 5.0, [Vector3(5.5, 35.1, 12.8)]],
+	["s5", "court", 5.0, [Vector3(5.5, 35.1, 12.8)]],
+	["s5", "s4", 9.0, [Vector3(5.5, 35.1, 12.8)]],
+	["s9", "court", 9.0, [Vector3(0, 66.6, 0)]],
+	["course", "kora", 14.0, [Vector3(25.6, 1.6, -19)]],
+	["course", "dojo", 16.0, [Vector3(38, -2.9, 45)]],
+	["dojo", "court", 13.0, [Vector3(28, -3.4, 77.8)]],
+	["dojo", "course", 16.0, [Vector3(38, -2.9, 45)]],
+	["quarters", "court", 13.0, [Vector3(-28, -3.4, 71), Vector3(-28, -3.4, 53)]],
+	["under", "court", 13.0, [Vector3(17, -10.4, 82), Vector3(-17, -10.4, 82)]],
+	["under", "deep", 9.0, [Vector3(-37.5, -10.4, 23)]]]
+
+
+## the joint of two zones, or nothing (then `sees` says it)
+static func joint(a: String, b: String) -> Array:
+	for q: Array in JOINTS:
+		if q[0] == a and q[1] == b:
+			return q
+	return []
 
 # the levels
 const Y_PLAIN := -36.0           # the hollow's floor, round the hill
@@ -90,7 +126,7 @@ static func frames() -> Dictionary:
 const ZONES := {
 	"gorge": {"title": "The Eight Who Lean", "sub": "Whoever cut them cut the faces last. Somebody else took them off.", "grammar": "rock", "hue": "eight", "hour": 17.7, "exp": 1.0, "fog": 2.2, "sky": true, "sees": ["shell", "court"], "lux": 400, "rev": [0.6, 0.10], "bounces": 20},
 	"court": {"title": "The Lower Court", "sub": "Everything that was somebody else's comes in here", "grammar": "yard", "hue": "crimson", "hour": 18.2, "exp": 1.0, "fog": 1.8, "sky": true, "sees": ["shell", "gorge", "temple"], "lux": 60, "rev": [0.4, 0.05], "bounces": 22},
-	"temple": {"title": "The Temple of the Turned Wheel", "sub": "He has his back to you. It is not personal.", "grammar": "temple", "hue": "crimson", "hour": 19.0, "exp": 1.0, "amb": 0.03, "ambc": Color(0.42, 0.50, 0.72), "fog": 5.0, "sees": ["court", "kora", "shell"], "lux": 30, "rev": [0.85, 0.34], "bounces": 24},
+	"temple": {"title": "The Temple of the Turned Wheel", "sub": "He has his back to you. It is not personal.", "grammar": "temple", "hue": "crimson", "hour": 19.0, "exp": 1.0, "amb": 0.04, "ambc": Color(0.42, 0.50, 0.72), "fog": 3.5, "fogc": Color(0.62, 0.58, 0.68), "sees": ["court", "kora", "shell"], "lux": 30, "rev": [0.85, 0.34], "bounces": 24},
 	"kora": {"title": "The Kora of Masks", "sub": "The left hand to the wall. The left.", "grammar": "temple", "hue": "eight", "hour": 19.3, "exp": 1.0, "eye": 1.3, "amb": 0.05, "ambc": Color(0.42, 0.50, 0.72), "fog": 4.5, "sees": ["temple", "mouth"], "lux": 25, "rev": [0.6, 0.24], "bounces": 16},
 	"mouth": {"title": "The Mouth", "sub": "The ninth one is a door", "grammar": "rock", "hue": "crimson", "hour": 19.6, "exp": 1.0, "amb": 0.03, "ambc": Color(0.42, 0.50, 0.72), "fog": 7.0, "sees": ["kora", "s2", "shell"], "lux": 15, "rev": [0.95, 0.46], "bounces": 22},
 	"under": {"title": "The Charity", "sub": "Nobody in it has ever been sold", "grammar": "works", "hue": "none", "hour": 20.0, "exp": 1.0, "fog": 8.0, "sees": ["kora", "deep"], "lux": 10, "rev": [0.9, 0.44], "bounces": 18},
@@ -103,7 +139,7 @@ const ZONES := {
 	"s4": {"title": "The Garden of Bad Herbs", "sub": "Green. It is polite to be offered tea", "grammar": "storey", "hue": "green", "hour": 23.6, "exp": 1.0, "amb": 0.045, "ambc": Color(0.42, 0.50, 0.72), "fog": 6.0, "sees": ["s3", "s5", "shell"], "lux": 90, "rev": [0.4, 0.10], "bounces": 16},
 	"s5": {"title": "The Wardrobe of Other People", "sub": "Turquoise. Two hundred of them, on hooks", "grammar": "storey", "hue": "turquoise", "hour": 0.6, "exp": 1.0, "amb": 0.045, "ambc": Color(0.42, 0.50, 0.72), "fog": 3.5, "sees": ["s4", "s6", "shell"], "lux": 120, "rev": [0.35, 0.08], "bounces": 14},
 	"s6": {"title": "The Sleepers", "sub": "Blue. There is nobody here.", "grammar": "storey", "hue": "blue", "hour": 2.0, "exp": 1.0, "amb": 0.045, "ambc": Color(0.42, 0.50, 0.72), "eye": 1.25, "fog": 5.0, "sees": ["s5", "s7", "shell"], "lux": 6, "rev": [0.55, 0.24], "bounces": 13},
-	"s7": {"title": "The Veil", "sub": "Violet. He will hear you. He will not answer.", "grammar": "storey", "hue": "violet", "hour": 3.4, "exp": 1.0, "amb": 0.045, "ambc": Color(0.42, 0.50, 0.72), "fog": 5.0, "sky": true, "sees": ["s6", "s8", "shell"], "lux": 25, "rev": [0.6, 0.24], "bounces": 14},
+	"s7": {"title": "The Veil", "sub": "Violet. He will hear you. He will not answer.", "grammar": "storey", "hue": "violet", "hour": 3.4, "exp": 1.0, "amb": 0.045, "ambc": Color(0.42, 0.50, 0.72), "fog": 5.0, "sky": true, "shine": false, "sees": ["s6", "s8", "shell"], "lux": 25, "rev": [0.6, 0.24], "bounces": 14},
 	"s8": {"title": "The Nine Abbots", "sub": "White. One of them is the Abbot.", "grammar": "storey", "hue": "white", "hour": 4.6, "exp": 0.44, "amb": 0.26, "ambc": Color(1.0, 0.99, 0.965), "fog": 0.0, "gif": 0.0, "sees": ["s7", "s9"], "lux": 900, "rev": [0.5, 0.30], "bounces": 12},
 	"s9": {"title": "The Shadow Abbot's Chambers", "sub": "No colour. Nobody has climbed to this door by the stairs before.", "grammar": "storey", "hue": "black", "hour": 5.6, "exp": 1.0, "fog": 4.0, "sees": ["s8", "shell"], "lux": 12, "rev": [0.35, 0.10], "bounces": 14},
 	"shell": {"title": "The House of the Ninth Spoke", "sub": "", "grammar": "outside", "hue": "black", "hour": 17.7, "exp": 1.0, "fog": 1.2, "sky": true, "sees": [], "lux": 100, "rev": [0.1, 0.02], "bounces": 20},
@@ -155,6 +191,14 @@ static func hollow(n: int) -> PackedVector2Array:
 	return out
 
 
+## THE HOLLOW PILLAR'S STAIR: [from, to (world heights), the angle at which it begins, the angle of one step, how many steps]; angles from +x toward +z, so it goes up
+## against the hand. Before each door lies a landing, from LANDING[0] down to LANDING[1], and the next flight begins only where the landing ends: nothing may pass
+## before a door at the height of one's knees. (The kora draws it, the residents walk it, both from here.)
+const LANDING := [PI + 0.42, PI - 0.86]
+static func pillar() -> Array:
+	return [[Y_LOW, 0.0, LANDING[0] + 0.2094 * 75, -0.2094, 75], [0.0, 15.0, LANDING[1], -(TAU * 3.0 - float(LANDING[0]) + float(LANDING[1])) / 94.0, 94]]
+
+
 ## the rooms: id, zone, name, floor (local y), clear height, plan (local x, z); state; density (m2 a piece of furniture); open: no roof or no walls of its
 ## own; low: how far its deepest floor lies under it; deep: what its walls and niches take behind the edge of its floor, one number or one an edge
 static func rooms() -> Array:
@@ -164,8 +208,9 @@ static func rooms() -> Array:
 		r.merge(o, true)
 		R.append(r)
 	# ---- I. the gorge: its stair climbs 22 m past the giants
-	add.call("gor.road", "gorge", "The Last Bend", -24.0, 90.0, rect(-16, 86.2, 16, 132), {"open": true, "low": 0.5, "density": 60.0})
-	add.call("gor.stair", "gorge", "The Eight Who Lean", -22.0, 70.0, rect(-9, 12, 9, 86), {"open": true, "low": 0.5, "density": 60.0})
+	add.call("gor.road", "gorge", "The Last Bend", -24.0, 90.0, PackedVector2Array([Vector2(-9, 86.2), Vector2(9, 86.2), Vector2(13, 92), Vector2(18, 100), Vector2(25, 107), Vector2(33, 113), Vector2(52, 126), Vector2(52, 134),
+		Vector2(30, 134), Vector2(18, 124), Vector2(8, 113), Vector2(-1, 103), Vector2(-9, 98)]), {"open": true, "low": 0.5, "density": 60.0})      # (it comes in from the east along the crest: bn_land.gd, stair_x)
+	add.call("gor.stair", "gorge", "The Eight Who Lean", -22.0, 70.0, rect(-9, 12, 9, 86), {"open": true, "low": 0.5, "density": 60.0, "deep": [0.2, 0.6, 0.2, 3.8]})
 	add.call("gor.fore", "gorge", "The Ninth Niche", 0.0, 48.0, rect(-14, 0.2, 12, 12), {"open": true, "density": 40.0})
 	# ---- the gate and the courts (the court's own axes: z 0 is the wall that holds the upper court up)
 	add.call("gat.way", "court", "The Gate of Left Hands", 0.0, 6.6, rect(-2.6, 34, 2.6, 46), {"density": 20.0})
@@ -215,8 +260,8 @@ static func rooms() -> Array:
 	add.call("doj.arms", "dojo", "The Long Wall", 0.0, 4.2, rect(9.4, -16, 16, 0), {"density": 4.0})
 	add.call("doj.bones", "dojo", "The Bonesetter", 0.0, 3.6, rect(9.4, -34, 16, -17.4), {"density": 5.0})
 	# ---- b. the course (z 0 is the dojo's north door)
-	add.call("crs.start", "course", "The Start", 0.5, 30.0, rect(-5, -7, 5, -0.8), {"open": true, "density": 20.0})
-	add.call("crs.cleft", "course", "The Eight Kindnesses", 0.5, 40.0, rect(-6, -58, 6, -7), {"open": true, "low": 6.5, "density": 60.0})
+	add.call("crs.start", "course", "The Start", 0.5, 30.0, rect(-5, -7, 5, -0.8), {"open": true, "density": 20.0, "deep": [0.2, 1.8, 0.2, 0.4]})
+	add.call("crs.cleft", "course", "The Eight Kindnesses", 0.5, 40.0, rect(-6, -58, 6, -7), {"open": true, "low": 6.5, "density": 60.0, "deep": [0.2, 1.0, 0.2, 1.0]})
 	add.call("crs.gallery", "course", "Those Who Look On", 5.0, 3.4, rect(-9.4, -58, -6.6, -4), {"density": 12.0})
 	add.call("crs.bell", "course", "The Bell", 5.0, 40.0, rect(-6, -68, 6, -58), {"open": true, "density": 30.0})
 	add.call("crs.door", "course", "The Winners' Door", 5.0, 2.8, rect(-12.4, -64.2, -7.2, -61.8), {"density": 30.0})
@@ -238,6 +283,8 @@ static func rooms() -> Array:
 			elif n == 5:      # (its east end is behind the glass: a guests' stair)
 				poly = rect(-r, -r, 6.4, r)
 				deep[1] = 0.3
+			elif n == 7:      # (the gilt door's step, over the air)
+				deep[1] = 3.2
 			add.call(z + ".room", z, ZONES[z]["title"], 0.0, h, poly, {"density": 9.0, "deep": deep})
 			add.call(z + ".wall", z, "Inside the Wall, %d" % n, 0.0, float(STOREYS[n + 1][0]) - float(STOREYS[n][0]) + 2.3, hollow(n), {"density": 60.0, "deep": 0.2, "state": "wall"})
 	add.call("s4.eave", "s4", "The Outside Stair", 0.0, 30.0, rect(-12.6, 13.0, 12.6, 15.2), {"open": true, "density": 60.0})
@@ -247,7 +294,7 @@ static func rooms() -> Array:
 	add.call("s9.bed", "s9", "The Great Bed", 0.0, 4.6, rect(-6.9, -6.9, 1.6, -2.2), {"density": 6.0, "deep": [1.4, 0.2, 0.2, 0.3]})
 	add.call("s9.cell", "s9", "The Room He Uses", 0.0, 2.6, rect(2.3, -6.9, 5.4, -2.2), {"density": 4.0, "deep": 0.2})
 	add.call("s9.ante", "s9", "The Broom Cupboard", 0.0, 2.8, rect(-9.2, 5.8, -7.5, 8.6), {"density": 4.0, "deep": 0.2, "state": "wall"})
-	add.call("s9.crown", "s9", "The Morning", CROWN - 58.5, 5.4, ngon(8, 3.1, 22.5), {"density": 20.0, "deep": 0.3})
+	add.call("s9.crown", "s9", "The Morning", CROWN - 58.5, 5.4, ngon(8, 3.1, 22.5), {"density": 20.0, "deep": 0.9})
 	return R
 
 
@@ -310,7 +357,7 @@ const LINKS := [
 	{"a": "crs.cleft", "b": "crs.bell", "kind": "open", "w": 2.0, "h": 5.0},
 	{"a": "crs.gallery", "b": "crs.door", "kind": "door", "w": 1.2, "h": 2.3},
 	{"a": "crs.bell", "b": "crs.door", "kind": "door", "w": 1.4, "h": 2.3},
-	{"a": "crs.door", "b": "kor.east", "kind": "door", "w": 1.4, "h": 2.3},
+	{"a": "crs.door", "b": "kor.north", "kind": "door", "w": 1.4, "h": 2.3},
 	{"a": "s2.room", "b": "s3.room", "kind": "open", "w": 1.8, "h": 2.3},
 	{"a": "s3.room", "b": "s4.room", "kind": "lift", "w": 1.8, "h": 2.3},
 	{"a": "s4.room", "b": "s4.eave", "kind": "door", "w": 1.3, "h": 2.4},

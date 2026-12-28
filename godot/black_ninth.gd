@@ -13,6 +13,7 @@ extends "res://sanctum.gd"
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Grade := preload("res://black_ninth/bn_grade.gd")
+const Land := preload("res://black_ninth/bn_land.gd")
 const DIR := "res://black_ninth/"
 const ORDER_9 := ["gorge", "court", "temple", "kora", "mouth", "under", "deep", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "shell"]
 
@@ -27,6 +28,7 @@ var by_sun: Array = []                 # [ShaderMaterial, uniform, by day, by ni
 
 func _init() -> void:
 	its_plan = BnPlan
+	Kit.coarse_from = 1500 if KFxSwitch.on("bn_coarse") else 0      # (carved figures by the dozen: coarser ones for far off)
 	its_builders = {}
 	for id: String in ORDER_9:
 		if ResourceLoader.exists(DIR + "bn_z_%s.gd" % id):
@@ -43,6 +45,19 @@ func _init() -> void:
 	its_pressure = 1.085               # 3,110 m, in Krator's thicker air
 	sim_day = float(BnPlan.DAY)
 	sim_hour = BnPlan.HOUR
+	var after := After.new()
+	after.name = "AfterSky"
+	after.act = _after_sky
+	add_child(after)
+
+
+## (something whose turn comes after everybody else's)
+class After extends Node:
+	var act: Callable
+	func _init() -> void:
+		process_priority = 100
+	func _process(_dt: float) -> void:
+		act.call()
 
 
 ## the Sanctum's air with this house's own grade over it: the one it brings turns every red to gold
@@ -112,10 +127,10 @@ func day_k(h := -1.0) -> float:
 	return smoothstep(4.9, 6.9, t) * (1.0 - smoothstep(17.6, 19.4, t))
 
 
-## the quarter of an hour when the sun looks into the crystal at the top
+## the half hour when the sun looks into the crystal at the top, through the one low place the rim has in the east (bn_land.gd)
 func dawn_k(h := -1.0) -> float:
 	var t := sim_hour if h < 0.0 else h
-	return smoothstep(5.55, 5.85, t) * (1.0 - smoothstep(6.45, 6.75, t))
+	return smoothstep(6.24, 6.40, t) * (1.0 - smoothstep(6.80, 7.02, t))
 
 
 func _tick_clock(dt: float) -> void:
@@ -126,9 +141,12 @@ func _tick_clock(dt: float) -> void:
 	_lit_h = sim_hour
 	var d := day_k()
 	var a := dawn_k()
+	var wd := posmod(int(floorf(sim_day)), 7)      # (0 is Manḍē: BnPlan.WEEK)
 	for id: String in zones:
 		if (zones[id] as Node3D).visible:
 			(zones[id] as Node3D).call("at_hour", d, a, sim_hour)
+			if (zones[id] as Node3D).has_meta("week"):      # (what the day of the week changes in it: mules, tables, who has hung what out)
+				((zones[id] as Node3D).get_meta("week") as Callable).call(wd, sim_hour)
 	for q: Array in by_sun:
 		(q[0] as ShaderMaterial).set_shader_parameter(q[1], lerpf(float(q[3]), float(q[2]), d))
 	if sky.env.background_mode == Environment.BG_SKY and _cli_hour < 0.0:
@@ -140,25 +158,106 @@ func _enter(id: String, now := false) -> void:
 	_lit_t = 0.0
 
 
-## a room under the open sky in a house without one (the crown, the bridge: `airs` with "sky"), and a storey's own place where red ends ("amber")
+## a room under the open sky in a house without one (the crown, the bridge: `airs` with "sky"), a room with a window on it ("pane": the sky is drawn, and the air
+## is the room's own), and a storey's own place where red ends ("amber")
 var _grades := {}
 var _amber := -1.0
+var _air_now := {}
 func _set_air(sp: Dictionary, k: float) -> void:
-	super._set_air(sp, k)
-	var env: Environment = sky.env
+	_air_now = sp
 	var open: bool = sp.get("sky", false)
+	super._set_air(sp.merged({"sky": false}, true) if bool(sp.get("pane", false)) else sp, k)
+	var env: Environment = sky.env
 	if (env.background_mode == Environment.BG_SKY) != open:
 		env.background_mode = Environment.BG_SKY if open else Environment.BG_COLOR
 		sky.set_process(open)
-		sky.sun.visible = bool(sp.get("sun", open))
 		sky.hour = sim_hour if _cli_hour < 0.0 else _cli_hour
 		sky._update()
+	if not open:
+		sky.sun.visible = false
 	var a: float = sp.get("amber", Grade.AMBER)
 	if a != _amber and KFxSwitch.on("sn_grade"):
 		_amber = a
 		if not _grades.has(a):
 			_grades[a] = Grade.lut(a)
 		env.adjustment_color_correction = _grades[a]
+
+
+## WHAT THE SKY DOES NOT KNOW. It sets its two lamps, the haze and how far the eye opens, in every frame and after this node's own turn; so this comes after both.
+## The hollow has a rim: the sun is gone from the house long before it sets, and looks over that rim in one place only, for half an hour in the morning; what is
+## still in it then is on the far wall (bn_land.gd). When it is gone the ringed planet, which never moves from its place in the north-east, throws the shadows
+func _after_sky() -> void:
+	var env: Environment = sky.env if sky != null else null
+	if env == null or active == "" or env.background_mode != Environment.BG_SKY or not _cut.is_empty():
+		if sky != null and sky.shine != null:
+			sky.shine.visible = false
+		return
+	var sp := _air_now
+	var pane: bool = sp.get("pane", false)
+	var dir: Vector3 = sky.state["sunDir"]
+	var over := Land.clear(dir)
+	if zones.has("shell"):
+		Land.sun(mats, dir, sky.sun.light_color, sky.sun.light_energy * (1.0 - over))
+	sky.sun.light_energy *= over
+	var gone: bool = sky.sun.light_energy < 0.004
+	sky.sun.visible = bool(sp.get("sun", not pane)) and not gone      # (a room with a window has its own lamp for what comes in by it)
+	var sh: DirectionalLight3D = sky.shine
+	sh.visible = bool(sp.get("shine", not pane)) and KFxSwitch.on("bn_shine")
+	sh.shadow_enabled = gone
+	if sh.visible and sh.directional_shadow_max_distance != sky.sun.directional_shadow_max_distance:
+		for q: String in ["directional_shadow_mode", "directional_shadow_max_distance", "shadow_bias", "shadow_normal_bias", "directional_shadow_split_1", "directional_shadow_blend_splits"]:
+			sh.set(q, sky.sun.get(q))
+		sh.light_volumetric_fog_energy = 0.4
+	if pane:
+		env.tonemap_exposure = _env["exp"]
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = sp.get("ambc", Color(0.42, 0.50, 0.72))
+		env.ambient_light_energy = _env["amb"]
+		env.ambient_light_sky_contribution = _env["skyc"]
+	else:
+		env.tonemap_exposure *= float(_env["exp"])
+		env.ambient_light_energy *= float(_env["ambe"])
+	# the haze in the hollow is lit by whatever lights the hollow: with the sun behind the rim that is the blue overhead, and not the sunset, which is happening to
+	# somebody else (left as the sky has it, all four walls of the place were one orange fog). The air is thin up here, and dry
+	var hz: Color = env.fog_light_color
+	var hl := 0.72 * hz.get_luminance()
+	env.fog_light_color = hz.lerp(Color(0.60 * hl, 0.80 * hl, 1.20 * hl), 0.92 * (1.0 - over))
+	env.fog_sun_scatter *= over
+	env.fog_density *= 0.62
+
+
+## what is drawn beside the zone one is in: those it sees, and those that can be seen from a door or a window only while one is near it (BnPlan.JOINTS); and in the
+## openings of a storey that is not drawn, what they look like from outside (meta `blinds` of the shell)
+var _near_t := 0.0
+func _show_neighbours(_y: float) -> void:
+	var own: Node3D = zones[active]
+	var sees: Array = (own.get("spec") as Dictionary).get("sees", [])
+	if own.has_meta("shut") and bool((own.get_meta("shut") as Callable).call()):
+		sees = []
+	var eye := cam.global_position
+	for o: String in zones:
+		var zn: Node3D = zones[o]
+		var on := o == active
+		if not on:
+			var j := BnPlan.joint(active, o)
+			if j.is_empty():
+				on = o in sees
+			else:
+				var r := float(j[2]) + (1.5 if zn.visible else 0.0)
+				for p: Vector3 in j[3]:
+					on = on or eye.distance_squared_to(p) < r * r
+		if zn.visible != on:
+			zn.visible = on
+			if on:
+				_sort = SORT_AFTER
+				_lit_t = 0.0
+	if zones.has("shell") and (zones["shell"] as Node3D).visible:
+		var sh: Node3D = zones["shell"]
+		var bl: Dictionary = sh.get_meta("blinds", {})
+		for o: String in bl:
+			var away := not (zones.has(o) and (zones[o] as Node3D).visible)
+			for n: Node3D in bl[o]:
+				n.visible = away
 
 
 ## some hours go by with the eyes shut
@@ -263,6 +362,10 @@ func _physics_process(dt: float) -> void:
 func _process(dt: float) -> void:
 	_tick_clock(dt)
 	_tick_sleep(dt)
+	_near_t -= dt
+	if active != "" and (_near_t <= 0.0 or not _batch_jobs.is_empty()):
+		_near_t = 0.2
+		_show_neighbours(cam.global_position.y)
 	super._process(dt)
 
 

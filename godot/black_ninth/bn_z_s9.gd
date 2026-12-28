@@ -443,12 +443,7 @@ static func _table(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	z.call("use", at * W(0, 1.18, 0.10), "Read the last page", func(_c: Dictionary) -> bool:
 		(host.get("touch").get("rd") as Object).call("read", {"title": "The Left-hand Book", "pages": last_page(host), "note": "Everything that comes into the house is written on the left. I have never had to turn the book round.", "hand": true})
-		return true, {"kind": "read", "id": "last", "reach": 1.8, "toward": at * W(0, 1.12, 0.0), "box": _boxed(at, AABB(W(-0.34, 0.95, -0.26), W(0.68, 0.32, 0.52)))})
-
-
-static func _boxed(xf: Transform3D, b: AABB) -> Array:
-	var q := xf * b
-	return [q.position.x, q.position.y, q.position.z, q.end.x, q.end.y, q.end.z]
+		return true, {"kind": "read", "id": "last", "reach": 1.8, "toward": at * W(0, 1.12, 0.0), "box": P.boxed(at, AABB(W(-0.34, 0.95, -0.26), W(0.68, 0.32, 0.52)))})
 
 
 ## a ribbon on the land
@@ -1345,7 +1340,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	z.call("bounce", W(3.85, 1.35, -4.55), W(3.6, 3.0, 5.0), {"energy": 1.0, "sub": 1})
 	z.call("probe", W(0, 2.95, 2.65), W(13.8, 5.9, 8.6), {"off": W(0, -1.2, 0), "interior": true})
 	z.call("probe", W(3.85, 1.3, -4.55), W(3.2, 2.7, 4.8), {"interior": true})
-	z.set_meta("airs", [{"box": AABB(W(-4.4, CROWN - 0.1, -5.2), W(10.0, 5.6, 9.4)), "sky": true, "fog": 1.5, "exp": 1.0, "amb": 0.10}])
+	z.set_meta("airs", [{"box": AABB(W(-4.4, CROWN - 0.1, -5.2), W(10.0, 5.6, 9.4)), "sky": true, "fog": 1.5, "exp": 1.0, "amb": 0.10}, {"box": AABB(W(-9.6, -0.5, -7.4), W(19.2, 6.6, 16.4)), "sky": true, "pane": true}])      # (and behind his window it is getting light)
 
 
 # ------------------------------------------------------------------ the last page
@@ -1364,11 +1359,12 @@ static func last_page(host: Node) -> Array:
 	var out: Array = []
 	out.append("**Come in by the gate, on the evening of the day:** one pilgrim, uninitiated, polite. A strip of yak hair, a cord of eight threads, a bowl.\n\nHe was met at the gate, at the wheels, at the edge of the practice floor, and once at the bottom of the house, by an old man with a broom, and did not ask him anything. Nobody does.")
 	var s := ""
-	for q: Array in [["fell.cushion", "Knelt on the cushion."], ["alms.given", "Gave to the bowl."], ["fell.stones", "Trod where others had trodden."], ["fell.stair", "Showed his feet."], ["fell.balance", "Was heavier than he had said."], ["fell.tea", "Drank what he was given."], ["fell.mirror", "Took a looking-glass for a door, and the other way about."], ["fell.song", "Walked on the carpet that was laid for him."], ["fell.floor", "Bowed to the Abbot. The Abbot was a stick."],
+	for q: Array in [["fell.soot", "Turned the wheel to the right, for a blessing."], ["fell.cushion", "Knelt on the cushion."], ["alms.given", "Gave to the bowl."], ["fell.stones", "Trod where others had trodden."], ["fell.stair", "Showed his feet."], ["fell.balance", "Was heavier than he had said."], ["fell.tea", "Drank what he was given."], ["fell.mirror", "Took a looking-glass for a door, and the other way about."], ["fell.song", "Walked on the carpet that was laid for him."], ["fell.floor", "Bowed to the Abbot. The Abbot was a stick."],
 			["fell.honour", "Accepted the honour."], ["fell.lid", "Opened a man's chest, standing up."], ["deep.eyes", "Looked the Guest in the eyes, as one should."]]:
 		if had.call(q[0]):
 			s += "- " + str(q[1]) + "\n"
-	out.append("**Manners:**\n\n" + (s if s != "" else "- None. I have never been able to write that before.\n") + ("\nSat down on the state bed without being asked. That makes three.\n" if had.call("sat.bed") else "") + ("\nPut on the mask. It was seen to fit.\n" if had.call("mask.once") or had.call("mask") else ""))
+	out.append("**Manners:**\n\n" + (s if s != "" else "- None. I have never been able to write that before.\n") + ("\nSat down on the state bed without being asked. That makes three.\n" if had.call("sat.bed") else "") + ("\nPut on the mask. It was seen to fit.\n" if had.call("mask.once") or had.call("mask") else "")
+		+ ("\nPut a stone on the heap at the bend, for whoever comes after him. It is the only one this year.\n" if had.call("stone.put") else "") + ("\nStood where the ninth stood. The eight lamps went out for him. Nobody here saw it, everybody says.\n" if had.call("stood.all") else ""))
 	var lines := "**Taken out, in the coat, in the sleeves and in the hat:**\n\n"
 	if got.is_empty():
 		lines += "Nothing at all. I have been through the coat twice."

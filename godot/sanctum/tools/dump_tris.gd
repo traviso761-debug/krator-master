@@ -14,7 +14,7 @@ func _initialize() -> void:
 		if a.begins_with("--out="):
 			out = a.substr(6)
 	DirAccess.make_dir_recursive_absolute(out)
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(preload("res://sanctum/tools/which.gd").scene()) as PackedScene).instantiate()
 	root.add_child(host)
 
 

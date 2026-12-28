@@ -27,6 +27,7 @@ class Buf:
 	var t := PackedFloat32Array()
 	var u := PackedVector2Array()
 	var i := PackedInt32Array()
+	var fitted := false      # (some of it was cut smaller for a lamp: it has to stay so)
 
 
 var bufs := {}
@@ -1147,7 +1148,37 @@ func sol_floor(poly: PackedVector2Array, y: float, t := 0.5) -> void:
 
 
 # ------------------------------------------------------------------ the nodes
-static func _mesh(k: Self, mats: Object, keys: Array) -> ArrayMesh:
+## A part of so many triangles or more gets coarser versions of itself, and the engine draws the one whose faults are smaller than a pixel. 0: none does. A house
+## with carved giants in it sets this before it builds (black_ninth.gd)
+static var coarse_from := 0
+static var _bent := {}
+
+
+## a shader that moves the corners itself needs all of them: a flat sheet that sways would be two triangles to whoever counts only where it lies
+static func _bends(m: Material) -> bool:
+	var sm := m as ShaderMaterial
+	if sm == null or sm.shader == null:
+		return false
+	if not _bent.has(sm.shader):
+		var code := sm.shader.code
+		for q: RegExMatch in RegEx.create_from_string("#include\\s+\"([^\"]+)\"").search_all(code):
+			var f := q.get_string(1)
+			code += FileAccess.get_file_as_string(f if f.begins_with("res://") else sm.shader.resource_path.get_base_dir().path_join(f))
+		_bent[sm.shader] = RegEx.create_from_string("\\bVERTEX(\\.[xyz]+)?\\s*[-+*]?=[^=]").search(code) != null
+	return _bent[sm.shader]
+
+
+static func _coarser(arr: Array) -> Array:
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr)
+	im.generate_lods(25.0, 60.0, [])
+	var out := {}
+	for j in im.get_surface_lod_count(0):
+		out[im.get_surface_lod_size(0, j)] = im.get_surface_lod_indices(0, j)
+	return [im.get_surface_arrays(0), out]
+
+
+static func _mesh(k: Self, mats: Object, keys: Array, part := false) -> ArrayMesh:
 	var am := ArrayMesh.new()
 	for key: String in keys:
 		var b: Buf = k.bufs[key]
@@ -1160,8 +1191,13 @@ static func _mesh(k: Self, mats: Object, keys: Array) -> ArrayMesh:
 		arr[Mesh.ARRAY_TANGENT] = b.t
 		arr[Mesh.ARRAY_TEX_UV] = b.u
 		arr[Mesh.ARRAY_INDEX] = b.i
-		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		am.surface_set_material(am.get_surface_count() - 1, mats.call("mat", key))
+		var mat: Material = mats.call("mat", key)
+		if part and coarse_from > 0 and b.i.size() >= coarse_from * 3 and not b.fitted and not _bends(mat):
+			var q := _coarser(arr)
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, q[0], [], q[1])
+		else:
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		am.surface_set_material(am.get_surface_count() - 1, mat)
 	return am
 
 
@@ -1257,6 +1293,7 @@ static func _fit(b: Buf, lamps: Array) -> int:
 			out.append(ix[j + 2])
 	if cut.is_empty():
 		return 0
+	b.fitted = true
 	var n := b.n
 	var t := b.t
 	var u := b.u
@@ -1339,7 +1376,7 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, f
 		for key: String in pk.bufs:
 			(split[bool(mats.call("casts", key)) and not part_calm.has(name)] as Array).append(key)
 		for casts: bool in split:
-			var am := _mesh(pk, mats, split[casts])
+			var am := _mesh(pk, mats, split[casts], true)
 			if am.get_surface_count() == 0:
 				continue
 			var far := float(part_far.get(name, 0.0))

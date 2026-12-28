@@ -61,6 +61,16 @@ func _beam(mi: MeshInstance3D, lamp: Light3D) -> MeshInstance3D:
 	return mi
 
 
+## as the Sanctum's, and `when`: a use that is there only while this is so (a ladder that hangs down, a bowl one has thought of)
+func use(p: Vector3, prompt: String, act: Callable, o := {}) -> Dictionary:
+	if o.has("when"):
+		var w: Callable = o["when"]
+		var u: Callable = o.get("until", Callable())
+		o = o.duplicate()
+		o["until"] = func() -> bool: return not bool(w.call()) or (u.is_valid() and bool(u.call()))
+	return super.use(p, prompt, act, o)
+
+
 ## r: a radius, or half sizes across the zone's axes (Vector3)
 func snare(at: Vector3, r: Variant, act: Callable, o := {}) -> void:
 	snares.append({"at": at, "r": r, "act": act, "when": o.get("when", Callable()), "again": o.get("again", false), "armed": true, "in": false, "out": o.get("out", Callable())})

@@ -33,6 +33,10 @@ const NOTES := [
 		"text": "*No. 1.* Eight of them hang in the passage. This is the ninth. The others are for the Orders, and this one is what they are laughing at.\n\nIt was in the cave when he found the cave. Only the mouth was shut."},
 	{"kind": "look", "id": "stones", "name": "The stones", "say": "Look at the stones", "sub": "Two ways of getting your feet wet", "p": Vector3(0.9, 1.0, -1.1), "toward": Vector3(0.4, -0.2, -3.4), "reach": 2.6, "box": [-0.8, -0.4, -3.2, 0.8, 0.02, -2.2],
 		"text": "*No. 12.* Nine good stones, hollowed by a great many feet, straight to the door. Along the side some others, green, which nobody seems to use.\n\nOne follows those who went before. That is what they are for."},
+	{"kind": "look", "id": "clear", "name": "The water", "say": "Look into the water", "sub": "One can see into it", "p": Vector3(1.6, 1.0, -0.9), "toward": Vector3(2.6, -1.0, -3.6), "reach": 2.4, "box": [1.2, -0.5, -4.4, 4.2, -0.3, -1.8], "view": true, "after": "guest.gone",
+		"text": "It has a bottom. There are shoes on it, one under every stone that gives way, and hats that took longer.
+
+It was never only water that they were afraid of. Now it is, and it comes to the waist."},
 	{"kind": "look", "id": "votives", "name": "Small faces", "say": "Look at the ledges", "sub": "Clay, each as big as a hand", "at": [Vector3(6.4, 1.3, -0.9), Vector3(-6.4, 1.3, -0.9)], "reach": 3.2, "each": [[7.0, 0.9, -5.0, 9.6, 3.4, -1.0], [-9.6, 0.9, -5.0, -7.0, 3.4, -1.0]],
 		"text": "Everyone who has been taken up through it leaves his face here first. One presses it into the clay, and it is not a good likeness.\n\nThere are five hundred and some. I have never been asked to count these."},
 	{"kind": "look", "id": "teeth", "name": "One gold tooth", "say": "Look at the tooth", "sub": "The third from the middle", "p": Vector3(0.0, 2.0, -10.6), "toward": Vector3(-0.9, 3.6, -12.6), "reach": 3.0, "box": [-1.35, 3.15, -13.1, -0.75, 3.95, -12.4],
@@ -92,7 +96,8 @@ static func _rock() -> Dictionary:
 
 static func _cave(z: Node3D, k: Kit) -> void:
 	var o := _rock()
-	var at := {"at": V(0, -8.0), "step": 0.5, "high": 4.2, "lean": 0.03}
+	var at := {"at": V(0, -8.0), "step": 0.5, "high": 4.2, "lean": 0.03,
+		"holes": [[W(0, 1.9, -16.0), W(1.95, 2.3, 2.2)], [W(0, 5.9, -16.0), W(2.7, 1.6, 2.2)]]}      # (where its throat goes through, and the room behind its eyes)
 	Crag.wall(k, "n.rockd", Crag.rounded(PackedVector2Array([V(6.2, 0.1), V(10.0, 0.0), V(10.0, -16.6), V(-10.0, -16.6), V(-10.0, 0.0), V(-6.2, 0.1)]), 3.2), -2.7, 14.6, o.merged(at))
 	# over and beside the way in
 	Crag.wall(k, "n.rockd", PackedVector2Array([V(-8.4, 0.2), V(8.4, 0.2)]), 6.6, 14.8, o.merged({"at": V(0, -8.0), "step": 0.5, "body": false, "ledges": []}, true))
@@ -101,6 +106,7 @@ static func _cave(z: Node3D, k: Kit) -> void:
 	k.flat("n.rockd", rect(-10.6, -17.2, 10.6, 0.6), -2.62)
 	k.sol_floor(rect(-10.6, -17.2, 10.6, 0.6), -2.4, 0.5)
 	k.flat("water.mouth", rect(-10.6, -17.0, 10.6, -0.2), LEVEL)
+	P.clears(z, "water.mouth", Vector3(0.018, 0.060, 0.052))
 	# the way in: from the kora's own wall to the rock, a frame of black stone, and the lintel's teeth are the kora's
 	for s: float in [-1.0, 1.0]:
 		k.sb("n.blk", minf(s * 4.5, s * 6.4), -0.6, -0.55, maxf(s * 4.5, s * 6.4), 7.0, 1.46, 0.03, "b")
@@ -365,7 +371,11 @@ static func _tongue(k: Kit) -> void:
 			under.append(u)
 	k.sheet("n.tongue", under, false, -1.0)
 	for q: Array in [[-18.6, -13.05, 0.60], [-13.05, -12.0, 0.455], [-12.0, -10.95, 0.31], [-10.95, -9.9, 0.165], [-9.9, -8.75, 0.02]]:
-		k.sol_box(-1.22 if float(q[1]) > -12.9 else -0.95, -0.4, q[0], 1.22 if float(q[1]) > -12.9 else 0.95, float(q[2]) - 0.02, q[1])
+		var hw := 1.22 if float(q[1]) > -12.9 else 0.95
+		k.sol_box(-hw, -0.4, q[0], hw, float(q[2]) - 0.02, q[1])
+		if float(q[2]) > 0.1:      # (its steps are round at the edge, and a shade higher than a foot is lifted: what one walks on runs up to each)
+			var y: float = float(q[2]) - 0.02
+			k.sol_hull(PackedVector3Array([W(-hw, y, q[1]), W(hw, y, q[1]), W(-hw, y - 0.145, float(q[1]) + 0.24), W(hw, y - 0.145, float(q[1]) + 0.24), W(-hw, y - 0.25, q[1]), W(hw, y - 0.25, q[1])]))
 	k.sol_floor(rect(-1.45, -18.7, 1.45, -13.4), 0.585, 0.4)
 
 
@@ -587,8 +597,8 @@ static func _gullet(z: Node3D, k: Kit) -> void:
 		k.lathe("n.gilt", PackedVector2Array([V(0.030, 0.0), V(0.026, 0.010), V(0.0, 0.018)]), 10)
 		k.pop()
 	# the wall it comes out through, and its door
-	k.wall("n.blk", V(-13.6, 1.0), V(-11.2, 1.0), 0.45, 15.0, 19.0, [{"s": 1.2, "w": 1.8, "h": 2.6, "deep": 0.45}], {"at": V(-12.4, 5.0), "revkey": "n.lac"})
-	k.wall("n.gum", V(-13.6, 0.55), V(-11.2, 0.55), 0.02, 15.0, 19.0, [{"s": 1.2, "w": 1.8, "h": 2.6}], {"at": V(-12.4, -5.0)})
+	k.wall("n.blk", V(-13.6, 1.0), V(-11.2, 1.0), 0.45, 15.0, 19.0, [{"s": 1.2, "w": 1.8, "h": 2.6, "y": 15.0, "deep": 0.45, "nosill": true}], {"at": V(-12.4, 5.0), "revkey": "n.lac"})
+	k.wall("n.gum", V(-13.6, 0.55), V(-11.2, 0.55), 0.02, 15.0, 19.0, [{"s": 1.2, "w": 1.8, "h": 2.6, "y": 15.0, "nosill": true}], {"at": V(-12.4, -5.0)})
 	k.push(k.at(W(x, 15.0, 1.0)))
 	O.frame(k, 1.8, 2.6, {"hue": "crimson", "out": 0.40})
 	k.pop()
@@ -622,6 +632,7 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 		k.tube("n.lac", PackedVector3Array([q[0], q[1]]), 0.13, 8, true)
 	# rails, black prayer flags, a lamp at the corner
 	O.rail(k, V(-13.5, 3.55), V(-9.0, 3.55), 15.0, {"fill": "x.step"})
+	O.rail(k, V(-13.5, 1.5), V(-13.5, 3.55), 15.0, {"fill": "x.step", "no_last": true})
 	O.rail(k, V(-9.0, 3.6), V(-9.0, 11.7), 15.0, {"fill": "x.step", "no_first": true})
 	O.rail(k, V(-6.65, 1.5), V(-6.65, 11.7), 15.0, {"fill": "x.step"})
 	O.rail(k, V(-10.9, 1.48), V(-6.65, 1.48), 15.0, {"fill": "x.step", "no_last": true})

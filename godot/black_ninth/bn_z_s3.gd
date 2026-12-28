@@ -829,7 +829,7 @@ static func _strong(k: Kit) -> void:
 	_bars(k, V(1.2, 7.5), V(8.3, 7.5), TALL, {"doors": [V(2.6, 3.7)]})
 	_bars(k, V(1.2, 7.5), V(1.2, HALF - 0.05), TALL)
 	_bars(k, V(8.3, 7.5), V(8.3, HALF - 0.05), TALL)
-	_bars(k, V(3.8, 7.56), V(3.62, 8.62), TALL - 0.25)      # (its gate, pushed in and left)
+	_bars(k, V(3.8, 7.60), V(2.75, 7.78), TALL - 0.25)      # (its gate, pushed right back against the bars, and left)
 	k.push(k.at(W(4.35, 0, 7.5), PI))
 	k.bx("n.iron", -0.55, TALL - 0.10, -0.03, 0.55, TALL - 0.04, 0.03, 0.004)
 	k.push(k.at(W(0, TALL + 0.16, 0)))

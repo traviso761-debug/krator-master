@@ -31,9 +31,9 @@ const FOOT := 0.40                           # where he sits
 const NOTES := [
 	{"kind": "look", "id": "nine", "name": "Nine of them", "say": "Look at them", "sub": "They were looking first", "p": Vector3(0.0, 1.2, -2.5), "toward": Vector3(0, 1.3, 5.8), "reach": 2.4, "view": true, "box": [-0.9, 0.0, 5.1, 0.9, 2.2, 6.6],
 		"text": "*No. 8, in nine parts.* Nine coats, nine turbans, nine faces from one mould. Inside each: two laths, an onion sack, and a cord that goes down through the seat.\n\nVisitors bow to all of them, to be on the safe side."},
-	{"kind": "look", "id": "dust", "name": "Dust", "say": "Look at its shoulder", "sub": "Eight of them have it", "at": [Vector3(5.1, 1.5, -0.9), Vector3(4.2, 1.5, 5.1), Vector3(-5.1, 1.5, 3.0)], "reach": 1.9, "each": [[5.3, 0.5, -1.5, 6.4, 1.9, -0.3], [3.6, 0.5, 5.3, 4.8, 1.9, 6.4], [-6.4, 0.5, 2.4, -5.3, 1.9, 3.6]],
+	{"kind": "look", "id": "dust", "name": "Dust", "say": "Look at its shoulder", "sub": "Eight of them have it", "at": [Vector3(5.35, 1.44, -0.56), Vector3(3.86, 1.44, 5.35), Vector3(-5.35, 1.44, 2.66)], "reach": 1.7, "each": [[5.72, 1.32, -0.69, 5.98, 1.56, -0.43], [3.73, 1.32, 5.72, 3.99, 1.56, 5.98], [-5.98, 1.32, 2.53, -5.72, 1.56, 2.79]],
 		"text": "They are dusted on the last day of the month. The ninth of them is never dusty.\n\nI write it in the book every month, and nobody has asked me about it yet."},
-	{"kind": "look", "id": "clean", "name": "No dust", "say": "Look at its shoulder", "sub": "", "p": Vector3(-5.1, 1.5, -4.8), "reach": 1.9, "box": [-6.4, 0.5, -5.4, -5.3, 1.9, -4.2],
+	{"kind": "look", "id": "clean", "name": "No dust", "say": "Look at its shoulder", "sub": "", "p": Vector3(-5.35, 1.44, -5.14), "reach": 1.7, "box": [-5.98, 1.32, -5.27, -5.72, 1.56, -5.01],
 		"text": "Clean. The floor behind it is clean too, and somebody has left a broom there."},
 	{"kind": "look", "id": "ring", "name": "A line in the floor", "say": "Look at the floor", "sub": "As fine as a hair, and quite round", "p": Vector3(1.9, 0.6, -1.25), "toward": Vector3(1.4, 0.0, -0.5), "reach": 1.7, "box": [0.4, -0.01, -1.1, 2.2, 0.03, 0.2],
 		"text": "One sees it better from the floor below.\n\n*It is only for those who lower their eyes, he says. The others have never complained.*"},
@@ -41,7 +41,7 @@ const NOTES := [
 		"text": "*Nos. 611 to 650.* Taken with the Lily's cart on the Theodiga road. Forty names on them, for what is wrong with people.\n\nIt is chalk in all of them. It was chalk when they came."},
 	{"kind": "look", "id": "wheel", "name": "A wheel with nothing on it", "say": "Look at the wheel", "sub": "White on white", "p": Vector3(0.0, 1.6, 4.6), "toward": Vector3(0, 2.42, -7.6), "reach": 2.2, "view": true, "box": [-1.27, 1.15, -7.7, 1.27, 3.7, -7.5],
 		"text": "Eight spokes, and one can see that nothing has been left out by mistake.\n\n*Eight lights make white and eight dyes make black. He has been in both rooms, and says that one can be blind in either.*"},
-	{"kind": "look", "id": "cords", "name": "Nine cords", "say": "Look at the cords", "sub": "Each with a wooden handle, worn", "p": Vector3(-8.9, 1.5, -5.2), "reach": 1.7, "box": [-9.4, 1.0, -5.42, -8.35, 2.3, -5.2],
+	{"kind": "look", "id": "cords", "name": "Nine cords", "say": "Look at the cords", "sub": "Each with a wooden handle, worn", "p": Vector3(-8.9, 2.0, -5.2), "reach": 1.7, "box": [-9.4, 1.62, -5.42, -8.35, 2.62, -5.05],
 		"text": "Eight are worn by one hand and the ninth is not worn at all.\n\nThe undyed fight over who may do the heads. One must not laugh, because it comes up through the seats."},
 ]
 const HINTS := {
@@ -290,7 +290,7 @@ static func _nine(z: Node3D, k: Kit) -> void:
 		z.call("use", at * W(0, 1.45, 0.62), "Bow to him", func(_c: Dictionary) -> bool:
 			host.call("bow")
 			host.call("toast", "One of nine", say, 4.5)
-			return true, {"kind": "use", "reach": 2.3, "id": "abbot%d" % j, "name": "An Abbot", "box": [-0.62, 0.0, -0.58, 0.62, 2.0, 0.58]})
+			return true, {"kind": "use", "reach": 2.3, "id": "abbot%d" % j, "name": "An Abbot", "box": P.boxed(at, AABB(W(-0.62, 0.0, -0.58), W(1.24, 2.0, 1.16)))})
 	z.set_meta("heads", heads)
 	# they look at whoever is there; but nobody has ever seen one of them move
 	z.call("tick", func(dt: float) -> void:
@@ -394,6 +394,7 @@ static func _lily(z: Node3D, k: Kit) -> void:
 	k.lathe("n.white", PackedVector2Array([V(0.0, 0.0), V(0.24, 0.0), V(0.24, 0.0), V(0.22, 0.05), V(0.10, 0.12), V(0.085, 0.45), V(0.12, 0.62), V(0.36, 0.78), V(0.42, 0.86), V(0.42, 0.86), V(0.39, 0.875), V(0.36, 0.85), V(0.30, 0.78)]), 36)
 	k.lathe("n.lac", PackedVector2Array([V(0.421, 0.852), V(0.423, 0.858), V(0.421, 0.864)]), 36)
 	k.flat("water.ink", BnPlan.ngon(32, 0.335, 0.0), 0.825)
+	P.clears(z, "water.ink", Vector3(0.16, 0.20, 0.20), 2.5)
 	k.sol_cyl(W(0, 0, 0), 0.40, 0.88)
 	k.bx("n.white", 0.72, 0.0, -0.16, 0.76, 1.12, -0.12, 0.006, "b")
 	k.bx("n.white", 1.32, 0.0, -0.16, 1.36, 1.12, -0.12, 0.006, "b")
@@ -412,6 +413,11 @@ static func _lily(z: Node3D, k: Kit) -> void:
 	k.pop()
 	z.call("use", W(-4.6, 0.95, -R + 0.55), "Wash your hands", func(_c: Dictionary) -> bool:
 		host.call("sound", "water", z.transform * W(-4.6, 0.9, -7.2), 0.6)
+		if bool(host.call("has", "guest.gone")):
+			host.call("toast", "The basin", ("It is water. It takes some time, and then it has all come off, and the water is black again, this time with a reason.\n\nThe towel is no longer quite so white. Somebody had to."
+				if bool(host.call("has", "hands.black")) else "It is water, and rather cold. One dries one's hands on the towel, and nothing happens."), 7.0)
+			host.call("set_flag", "hands.black", false)
+			return true
 		if bool(host.call("has", "hands.black")):
 			host.call("toast", "The basin", "It has not become water in the meantime.", 4.0)
 			return true
@@ -450,7 +456,7 @@ static func _behind(z: Node3D, k: Kit) -> void:
 		z.set_meta("pulled", 3.0)
 		host.call("sound", "rope", z.transform * W(-8.9, 1.5, -5.1), 0.7)
 		host.call("toast", "Nine cords", "On the other side of the paper eight heads say no.", 5.0)
-		return true, {"kind": "use", "reach": 1.7, "name": "Nine cords", "box": [-9.5, 1.0, -5.4, -8.3, 2.3, -5.2]})
+		return true, {"kind": "use", "reach": 1.7, "name": "Nine cords", "box": [-9.5, 1.04, -5.4, -8.3, 1.42, -5.16]})
 	# a broom, on this side and on that
 	k.put(P.broom(k), Transform3D(Basis(Vector3.BACK, 0.12) * Basis(Vector3.RIGHT, -0.10), W(-R + 0.22, 0.0, -3.05)))
 	O.light_butter(k, W(x1 - 0.12, 1.30, -5.12), 0.0, 1.3)
