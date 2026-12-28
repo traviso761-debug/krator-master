@@ -449,15 +449,19 @@ def build_all_14_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, S
     st = MultiMatMeshBuilder(f"{sid}_Base", mats)
     st.add_box("stone_plinth", (2.90, 0.16, 2.00), (0.0, 0.08, 0.0))
     st.add_cylinder("firebrick", 0.58, 0.52, 0.84, n_seg=16, center=(-0.68, 0.58, -0.10))
-    st.add_box("iron_bandit", (0.46, 0.42, 0.12), (-0.68, 0.54, 0.42))
+    st.add_box("iron_bandit", (0.06, 0.46, 0.24), (-0.91, 0.54, 0.55))
+    st.add_box("iron_bandit", (0.06, 0.46, 0.16), (-0.43, 0.54, 0.51))
+    st.add_box("iron_bandit", (0.54, 0.05, 0.20), (-0.67, 0.755, 0.53))
+    st.add_box("iron_bandit", (0.54, 0.05, 0.20), (-0.67, 0.325, 0.53))
+    st.add_sphere("ember_glow", 0.16, center=(-0.68, 0.52, 0.46), scale_xyz=(1.0, 0.8, 0.45))
     st.add_lathe("copper_still", [(0.0, 0.0), (0.46, 0.06), (0.48, 0.34), (0.18, 0.68)], n_seg=18, offset=(-0.68, 1.00, -0.10))
     st.add_polyline_taper("copper_still", [(-0.68, 1.66, -0.10), (0.05, 1.84, -0.10), (0.76, 1.28, -0.10)], 0.08, 0.045, n_seg=10)
     st.add_cylinder("tarred_hull", 0.48, 0.44, 1.04, n_seg=16, center=(0.76, 0.68, -0.10))
     st.add_cylinder("brass_merc", 0.055, 0.045, 0.22, n_seg=12, axis="z", center=(0.76, 1.02, 0.38))
 
     pv_door = MultiMatMeshBuilder("Mesh_FurnaceDoor", mats)
-    pv_door.add_cylinder("iron_bandit", 0.025, 0.025, 0.38, n_seg=8, center=(0.0, 0.0, 0.0))
-    pv_door.add_box("iron_bandit", (0.38, 0.34, 0.045), (0.19, 0.0, 0.032))
+    pv_door.add_cylinder("iron_bandit", 0.025, 0.025, 0.24, n_seg=8, center=(0.0, 0.0, 0.0))
+    pv_door.add_box("iron_bandit", (0.36, 0.32, 0.035), (0.20, 0.0, 0.022))
 
     pv_valve = MultiMatMeshBuilder("Mesh_CondenserValve", mats)
     pv_valve.add_cylinder("brass_merc", 0.045, 0.045, 0.08, n_seg=10, axis="z", center=(0.0, 0.0, -0.02))
@@ -466,9 +470,9 @@ def build_all_14_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, S
 
     out.append(("bandits", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
-            SceneNodeSpec(name="Pivot_FireboxDoor", translation=(-0.88, 0.54, 0.485), visual=pv_door),
+            SceneNodeSpec(name="Pivot_FireboxDoor", translation=(-0.89, 0.54, 0.66), visual=pv_door),
             SceneNodeSpec(name="Pivot_BleedValve", translation=(0.76, 1.02, 0.48), visual=pv_valve),
-            SceneNodeSpec(name="Socket_EmberGlow", translation=(-0.68, 0.54, 0.42)),
+            SceneNodeSpec(name="Socket_EmberGlow", translation=(-0.68, 0.54, 0.52)),
         ] + _op_children(sid, (0.0, 0.0, 1.44), (2.90, 2.02, 2.00))
     )))
 
@@ -484,8 +488,8 @@ def build_all_14_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, S
     for sx_y in (-0.96, -0.32):
         st.add_box("brass_merc", (0.045, 0.36, 0.06), (sx_y, 1.40, 0.0))
     st.add_box("oak_timber", (0.14, 1.96, 0.14), (0.74, 1.18, -0.22))
-    st.add_box("oak_timber", (0.14, 0.12, 0.38), (0.74, 2.12, -0.08))
-    st.add_box("iron_bandit", (0.08, 0.10, 0.08), (0.74, 2.04, 0.06))
+    st.add_box("oak_timber", (0.14, 0.12, 0.56), (0.74, 2.12, 0.02))
+    st.add_box("iron_bandit", (0.08, 0.10, 0.08), (0.74, 2.04, 0.22))
 
     pv_mir = MultiMatMeshBuilder("Mesh_Heliograph", mats)
     pv_mir.add_cylinder("brass_merc", 0.022, 0.022, 0.68, n_seg=8, axis="x", center=(0.0, 0.0, 0.0))
@@ -493,13 +497,14 @@ def build_all_14_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, S
     pv_mir.add_annulus("steel_merc", 0.02, 0.21, 0.025, 0.04, n_seg=20, axis="z")
 
     pv_bell = MultiMatMeshBuilder("Mesh_TripwireBell", mats)
-    pv_bell.add_box("iron_bandit", (0.30, 0.07, 0.08), (0.0, 0.0, 0.0))
-    pv_bell.add_lathe("brass_merc", [(0.04, 0.0), (0.14, -0.10), (0.18, -0.26)], n_seg=16, offset=(0.0, -0.04, 0.0))
+    pv_bell.add_cylinder("iron_bandit", 0.022, 0.022, 0.14, n_seg=10, axis="x", center=(0.0, 0.0, 0.0))
+    pv_bell.add_box("iron_bandit", (0.14, 0.05, 0.06), (0.0, -0.04, 0.0))
+    pv_bell.add_lathe("brass_merc", [(0.04, 0.0), (0.14, -0.10), (0.18, -0.26)], n_seg=16, offset=(0.0, -0.08, 0.0))
 
     out.append(("bandits", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_SpeculumMirror", translation=(-0.64, 1.56, 0.0), visual=pv_mir),
-            SceneNodeSpec(name="Pivot_BellYoke", translation=(0.74, 2.00, 0.06), visual=pv_bell),
+            SceneNodeSpec(name="Pivot_BellYoke", translation=(0.74, 2.00, 0.22), visual=pv_bell),
         ] + _op_children(sid, (0.0, 0.0, 1.42), (2.76, 2.34, 2.76))
     )))
 
@@ -533,7 +538,7 @@ def build_all_14_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, str, S
     out.append(("mercenaries", sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_CrownGear", translation=(-0.66, 1.11, 0.0), visual=pv_car),
-            SceneNodeSpec(name="Pivot_ChimeStriker", translation=(0.98, 2.06, 0.18), visual=pv_str),
+            SceneNodeSpec(name="Pivot_GongStriker", translation=(0.98, 2.06, 0.18), visual=pv_str),
         ] + _op_children(sid, (0.0, 0.0, 1.44), (2.90, 2.48, 1.96))
     )))
 

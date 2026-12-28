@@ -1,12 +1,13 @@
 extends SceneTree
-## THE NEAREST WATER COMES FIRST (krator/eh_region_ground.gd _update_water, krator/xa_region_ground.gd _lake_rank): after a jump the lakes and streams are
-## laid a few a frame, and the one beside the eye must be among the first few and not the thousandth:
+## THE NEAREST WATER COMES FIRST (krator/eh_region_ground.gd _update_water and _scan_water, krator/xa_region_ground.gd _lake_rank): after a jump the lakes
+## and streams are laid a few milliseconds' worth a frame, and the one beside the eye must be among the first few and not the thousandth:
 ##   godot --headless --path godot --script res://tests/xanadu_water_first_test.gd
-## The region here is the game's own script with a list of made-up lakes and streams and nothing drawn: what is judged is the order, the few a frame, and
-## that all of it comes in the end.
+## The region here is the game's own script with a list of made-up lakes and streams and nothing drawn, each lake two milliseconds' work: what is judged is
+## the order, the few a frame, and that all of it comes in the end.
 
 const N := 400
 const HERE := Vector2(3000.0, -2000.0)
+const WORK_US := 2000
 
 
 class Reg extends "res://krator/xa_region_ground.gd":
@@ -17,6 +18,7 @@ class Reg extends "res://krator/xa_region_ground.gd":
 		var n := Node3D.new()
 		parent.add_child(n)
 		laid.append(str(L["id"]))
+		OS.delay_usec(WORK_US)
 
 	func stream_runs(_S: Dictionary) -> Array:
 		return []
@@ -58,18 +60,20 @@ func _lakes(R: Reg) -> void:
 		R.region_streams.append({"id": "s.%d" % k, "box": [c.x - 5.0, c.y - 5.0, c.x + 5.0, c.y + 5.0], "w": 4.0})
 
 
-## a region set down at HERE and its water laid; the rounds it took
-func _run(R: Reg) -> int:
+## a region set down at HERE and its water laid: the rounds it took, and the most lakes laid in one
+func _run(R: Reg) -> Vector2i:
 	R.water_node = Node3D.new()
 	root.add_child(R.water_node)
+	R.ready_once = true
 	_lakes(R)
 	var n := 0
-	while n < 2000:
+	var most := 0
+	while n < 2000 and not R.water_done():
 		n += 1
+		var had := R.laid.size()
 		R._update_water(Vector3(HERE.x, 0.0, HERE.y))
-		if R._last_water.is_finite():
-			break
-	return n
+		most = maxi(most, R.laid.size() - had)
+	return Vector2i(n, most)
 
 
 func _off(R: Reg, id: String) -> float:
@@ -81,9 +85,13 @@ func _off(R: Reg, id: String) -> float:
 
 func _initialize() -> void:
 	var R := Reg.new()
-	var n := _run(R)
+	ok("no water is done before it is looked up", not R.water_done())
+	var run := _run(R)
+	var n := run.x
 	ok("all the water within reach comes, and once each", R.laid.size() == N + 10 and _once(R.laid) and R.laid_s.size() == 60 and _once(R.laid_s), "%d lakes, %d streams, %d rounds" % [R.laid.size(), R.laid_s.size(), n])
-	ok("four lakes and two streams a frame, as before", n >= (N + 10) / 4 and n <= (N + 10) / 4 + 2, "%d rounds" % n)
+	# (one at the least, or the last would never come; a sleep may run over, so a slow machine lays fewer)
+	var few := int(ceil(float(R.WATER_US) / float(WORK_US))) + 1
+	ok("a few milliseconds' worth a frame, and never none", run.y >= 1 and run.y <= few and n >= (N + 10) / few, "%d at the most (%d allowed), %d rounds" % [run.y, few, n])
 	ok("the lake one stands in is laid first, by its first row, 9 km off", R.laid[0] == "xd.lake.7.0", R.laid[0])
 	ok("then the nearest", R.laid[1] == "l.%d" % (N - 1), "%s, %.0f m off" % [R.laid[1], _off(R, R.laid[1])])
 	var up := true
@@ -97,8 +105,8 @@ func _initialize() -> void:
 	# (what the check would say of the lists' own order)
 	var O := Reg.new()
 	O.water_nearest = false
-	var m := _run(O)
-	ok("in the lists' order the nearest came last (--water-in-order)", O.laid[N - 1] == "l.%d" % (N - 1) and O.laid.find("xd.lake.7.0") == N and O.laid.size() == N + 10 and m >= n - 2, "the lake one stands in after %d others" % O.laid.find("xd.lake.7.0"))
+	var m := _run(O).x
+	ok("in the lists' order the nearest came last (--water-in-order)", O.laid[N - 1] == "l.%d" % (N - 1) and O.laid.find("xd.lake.7.0") == N and O.laid.size() == N + 10, "the lake one stands in after %d others" % O.laid.find("xd.lake.7.0"))
 	# walking on: nothing is laid anew within 400 m, and what falls out of reach goes
 	var before := R.laid.size()
 	R._update_water(Vector3(HERE.x + 300.0, 0.0, HERE.y))
@@ -109,6 +117,7 @@ func _initialize() -> void:
 	var W := Reg.new()
 	W.water_node = Node3D.new()
 	root.add_child(W.water_node)
+	W.ready_once = true
 	_lakes(W)
 	for k in 5:
 		W._update_water(Vector3(HERE.x, 0.0, HERE.y))
@@ -116,8 +125,9 @@ func _initialize() -> void:
 	W._update_water(Vector3(HERE.x, 0.0, HERE.y))
 	ok("a new lake no one has told of waits", not W.laid.has("new") and int(W.stats["water_lookups"]) == 1)
 	W._last_water = Vector2(INF, INF)
+	var had := W.laid.size()
 	W._update_water(Vector3(HERE.x, 0.0, HERE.y))
-	ok("told of, it is the next to be laid", W.laid.find("new") == 24 and int(W.stats["water_lookups"]) == 2, "place %d" % W.laid.find("new"))
+	ok("told of, it is the next to be laid", W.laid.find("new") == had and int(W.stats["water_lookups"]) == 2, "place %d of %d" % [W.laid.find("new"), W.laid.size()])
 	var there := HERE + Vector2(-6000.0, 5000.0)
 	var near_id := ""
 	var near_m := INF
@@ -126,8 +136,9 @@ func _initialize() -> void:
 		if not L.has("box") and not W.laid.has(str(L["id"])) and far < near_m:
 			near_m = far
 			near_id = str(L["id"])
+	had = W.laid.size()
 	W._update_water(Vector3(there.x, 0.0, there.y))
-	ok("400 m on, the nearest there comes first", W.laid.slice(28, 30).has(near_id) and int(W.stats["water_lookups"]) == 3, "%s, %.0f m off: %s" % [near_id, near_m, ", ".join(W.laid.slice(28))])
+	ok("400 m on, the nearest there comes first", W.laid[had] == near_id and int(W.stats["water_lookups"]) == 3, "%s, %.0f m off: %s" % [near_id, near_m, ", ".join(W.laid.slice(had))])
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 

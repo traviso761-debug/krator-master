@@ -134,6 +134,43 @@ const CURATED := {
 		"data_dir": "res://data/catch-bowl",
 		"blurb": "Six provinces across 1,284 x 1,058 km (-2,595 m salt pan to +15,527 m Godthrone shoulder): 7 weather modes, 23 surface & lava-tube routes, 7 moving caravan/Ranger rounds, and live ambient hazards."
 	},
+	"native:se-basins": {
+		"name": "The South-East Basins — Loom Chasms, Siphon Pits & Ricochet Peaks",
+		"section": "openworld",
+		"source": "openworld/se-basins",
+		"tag": "New",
+		"scene": "res://se_basins_open.tscn",
+		"data_dir": "res://data/se-basins-drawn",
+		"blurb": "The Loom Chasms, the Siphon Pits, the Slabfields and the Ricochet crater range in one streamed world: slot canyons strung with cables, fog pooled in the maars at dawn, alien grass on the pit floors, the Yuni towns, and Kyrene's wreck lying across it. The views list jumps to every station.",
+	},
+	"native:kyrene-fall": {
+		"name": "Kyrene Fall — The Wreck and Its Debris Field",
+		"section": "world",
+		"source": "openworld/kyrene-fall",
+		"tag": "New",
+		"scene": "res://kyrene_fall/kf_sites.tscn",
+		"data_dir": "res://data/kyrene-fall",
+		"blurb": "A habitat that fell from the sky on the day of the Cataclysm, at true scale. Walk the debris field, search the wreckage for salvage, climb the fallen sun tube to the hub, and find the way into the dark rooms behind it. Opens where you left off.",
+	},
+	"native:darling": {
+		"name": "Darling — The Scrap Town in Kyrene's Debris",
+		"section": "world",
+		"source": "openworld/kyrene-fall",
+		"tag": "New",
+		"scene": "res://kyrene_fall/kf_sites.tscn",
+		"args": ["--kf-site=kf-darling"],
+		"data_dir": "res://data/kyrene-fall",
+		"blurb": "The hub of the basin, 2,000 people in a town built of Kyrene's plates: the great gate and the crooked main street, the market hall under the sun tube, the breakers' yard, the ranger post, and furnished rooms behind the doors.",
+	},
+	"native:ruinsgate": {
+		"name": "Ruinsgate — The Severed Arcology",
+		"section": "world",
+		"source": "settlements/ruinsgate",
+		"tag": "New",
+		"scene": "res://ruinsgate.tscn",
+		"data_dir": "res://data/ruinsgate",
+		"blurb": "The Bowl's ruined arcology on the outer wall's flank, its core blown out: the east half lies in wrecks and rubble, the west half still stands, and 450 divers, salvagers and post keepers live round the rain lake in its pit. The highway's end, the divers' camp and the cistern shelves are in the views list.",
+	},
 	"native:esper": {
 		"name": "Esper — Caravan Town on the Reg",
 		"section": "world",
@@ -142,6 +179,14 @@ const CURATED := {
 		"scene": "res://esper.tscn",
 		"data_dir": "res://data/esper",
 		"blurb": "A Dasri caravan town of the Catch-Bowl built and run in Godot from its baked records: the walls and gates, the market, the townspeople on their day, raids and the town's answer.",
+	},
+	"native:sanctum": {
+		"name": "The Sanctum — Inside Fulcrum's Arcology",
+		"section": "world",
+		"source": "kits/ancients/targets/sanctum",
+		"tag": "Godot Native · Interior",
+		"scene": "res://sanctum.tscn",
+		"blurb": "The True Heirs' house at the middle of Fulcrum, walked from the gate under the clouds to the roof garden over them: the Hall of Petitions and the back of its screen, the undercroft's black water, the climb nobody may ride, the Forum lit by mirrors, two gold suites, the gallery of the dead.",
 	},
 	"native:loj-twenny": {
 		"name": "Loj Twenny — The Hold on the Line",
@@ -250,6 +295,78 @@ const CURATED := {
 		"scene": "res://gihon.tscn",
 		"data_dir": "res://data/xanadu-marches",
 		"blurb": "Lower Xanadu Lake (-1,685 m) garrison fortress & irregular-square city with the walled inner Forbidden City, Golden Tears Head House, Bullion Scale & Qud Coin Press Mint Hall, and lake harbour.",
+	},
+	"native:dalab-camp": {
+		"name": "Grōv-Kāmp — The Dalab Genepriests' Hearth-Grove Camp",
+		"section": "world",
+		"source": "settlements/dalab-camp",
+		"tag": "Godot Native · Seasonal Camp",
+		"scene": "res://dalab_camp.tscn",
+		"data_dir": "res://data/dalab_camp",
+		"blurb": "The Dalab genepriests' summer botanical camp (+3,688 m, px 835,1390) on the cool south edge of Godshearth's Hearths grove: permanent rammed-earth seed store, shaded drying & pressing frames, carved God's post, cooled spring seep, 6 tn-dress-dalab priest pavilions & hired-hand tent ring (40 summer / 0 winter [M]).",
+	},
+	"native:devisers-camp": {
+		"name": "Kāmp — The Rare Devisers' Expedition Camp on Godshearth",
+		"section": "world",
+		"source": "settlements/devisers-camp",
+		"tag": "Godot Native · Expedition Camp",
+		"scene": "res://devisers_camp.tscn",
+		"data_dir": "res://data/devisers_camp",
+		"blurb": "The Rare Devisers' chartered base (+3,625 m, px 839,1398) at Godshearth's hot caldera lake outlet (Āirã Siṭrīm) and pyroduct mouth tube_god_ssw_14: beveled Xanadu Counting House & strongroom, sulfur/wax sheds, mule corrals & caravan, warm-outlet Bāṭh, watch tower, Imperial Decree stele, and seasonal silk/canvas tent field (150 summer / 7 winter keepers [M]).",
+	},
+	"native:star-arcology": {
+		"name": "Star Arcology — 12-Point Star Fort & Grand Star",
+		"section": "world",
+		"source": "kits/star-arcology",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://star_arcology.tscn",
+		"data_dir": "res://data/arcologies/star_arcology",
+		"blurb": "12-point star fort arcology encircled by a Star Moat and walkable South Star Gate causeway: 3 processional reflecting pools, 38 folded-facet star halls, 200 m Grand Star spire, and beveled Grand Star Central Atrium Rotunda.",
+	},
+	"native:forbidden-city": {
+		"name": "Forbidden City — Imperial Hexagram & Sanctum",
+		"section": "world",
+		"source": "kits/forbidden-city",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://forbidden_city.tscn",
+		"data_dir": "res://data/arcologies/forbidden_city",
+		"blurb": "Imperial hexagram arcology round the 501 m Sanctum: hexagonal Mirror Moat & 6 ritual islands, 6 Great Hexagonal Courts, Outer Moat, 18 walkable tiered gatehouses, 51 star halls, and clock-coupled palace Spirit-Way lanterns.",
+	},
+	"native:arcoforte": {
+		"name": "Arcoforte — 300 m Sea-Cliff Soleri Arcology",
+		"section": "world",
+		"source": "kits/arcoforte",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://arcoforte.tscn",
+		"data_dir": "res://data/arcologies/arcoforte",
+		"blurb": "300 m coastal Soleri arcology seated into a basalt sea cliff over a live ocean & boat-lift harbour with moored vessels, Central Park sluice waterfall, Sky-Crown heliport, and all 12 furnished interior zones via [X] cutaway.",
+	},
+	"native:cascade-arcology": {
+		"name": "Cascade — Hydropowered Gorge Arcology",
+		"section": "world",
+		"source": "kits/cascade",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://cascade_arcology.tscn",
+		"data_dir": "res://data/arcologies/cascade",
+		"blurb": "Iron Republic hydropowered gorge arcology: upper headrace reservoir & elevated aqueduct, roaring 32.6 m multi-drop waterfall cataracts, live spinning overshot waterwheels driving reciprocating foundry trip-hammers & line-shafts, moored barges, and [V] 3-state switcher.",
+	},
+	"native:metropolis": {
+		"name": "Metropolis — 24-Tower Ancient District",
+		"section": "world",
+		"source": "kits/metropolis",
+		"tag": "Godot Native · Arcology",
+		"scene": "res://metropolis.tscn",
+		"data_dir": "res://data/arcologies/metropolis",
+		"blurb": "Walkable 24-tower Ancient metropolis district uniting all 16 tower archetypes, wild ruins, KSHELL skyline tiers, audited open furnished Spindle & Ledger storeys, 4 elevated skybridges, canyon street plazas, and night-lit tower bands.",
+	},
+	"native:arcology-menagerie": {
+		"name": "Ancient Arcologies Menagerie — 53 Walkable Megastructures",
+		"section": "world",
+		"source": "kits/ancients",
+		"tag": "53 Arcologies · Walkable",
+		"scene": "res://arcology_menagerie.tscn",
+		"data_dir": "res://data/arcologies",
+		"blurb": "All 46 Ancient kit arcology targets and 7 inhabited arcology settlements seated in biome-matched canyons, escarpments, pelagic seas, craters, and forested basins with 9.5 cm UV2 beveling, packFormat 2 oct8 PBR textures, volumetric colliders, and dusk/night interior window bands.",
 	},
 	"native:ehighlands": {
 		"name": "Eastern Highlands — Plateau Open World",
@@ -735,8 +852,11 @@ const CURATED := {
 }
 
 const SKIP_DIRS := {
+	"arcologies": true,
 	"biome-testbed": true,
 	"characters": true,
+	"dalab_camp": true,
+	"devisers_camp": true,
 	"ehighlands-ground": true,  # the Highlands' git-ignored ground bake (biomes/ehighlands/tools): read by ehighlands.tscn, not walk.tscn's
 	"ground_layers": true,
 	"isle": true,
@@ -744,6 +864,7 @@ const SKIP_DIRS := {
 	"lizardmen": true,
 	"m1_slice": true,
 	"modhouse": true,  # the modular kits' drawlists (tools/modhouse/export_drawlists.js): read by the kits' own scenes, not a region
+	"se-basins-drawn": true,   # the south-east basins' git-ignored bake: read by se_basins_open.tscn (native:se-basins), not walk.tscn
 	"sky": true,
 	"south-sites": true,
 	"strongbow": true,
@@ -751,6 +872,8 @@ const SKIP_DIRS := {
 	"west-rift-sphere": true,
 	"xanadu-corridor": true,   # the Xanadu sphere's git-ignored bakes (openworld/xanadu-sphere/tools): data for xanadu_open.tscn,
 	"xanadu-drawn": true,      # not streamed regions (their index.json is the bake's, not walk.tscn's); Greater Xanadu's row is curated
+	"xanadu-drawn-west": true,  # the expansions' own bakes, merged into xanadu-drawn
+	"xanadu-drawn-se": true,
 	"xanadu-ground": true,
 	"xanadu-lods": true,
 	"xanadu-sphere": true,     # retired alpha sphere data dir (table & masks read by Greater Xanadu, not a separate Gallery card)
@@ -1106,6 +1229,46 @@ static func discover_entries() -> Array:
 					"records": b_sts.size(),
 					"blurb": str(b_rec.get("region_note", "Walkable Krator biome ecosystem with 5-stage tree cohorts, 3D grass, understory, landforms, and micro-fauna.")),
 				}))
+
+	# 3c. Auto-discover every individual walkable Arcology in `res://data/arcologies/menagerie_manifest.json` (`arcology:<id>`)
+	if res_exists("res://arcology_menagerie.tscn") and FileAccess.file_exists("res://data/arcologies/menagerie_manifest.json") and not is_lfs_pointer("res://data/arcologies/menagerie_manifest.json"):
+		var am_doc = KData.read_json("res://data/arcologies/menagerie_manifest.json")
+		if am_doc is Dictionary and (am_doc as Dictionary).get("arcologies") is Array:
+			for a_v in (am_doc as Dictionary)["arcologies"]:
+				if not (a_v is Dictionary):
+					continue
+				var a_rec: Dictionary = a_v
+				var aid := str(a_rec.get("id", ""))
+				if aid == "":
+					continue
+				var aglb := "res://data/arcologies/" + str(a_rec.get("glb", "targets/%s.glb" % aid))
+				var aglb_ok := res_exists(aglb) and not is_lfs_pointer(aglb)
+				var amb := float(a_rec.get("bytes", 0)) / (1024.0 * 1024.0)
+				var aseat := str(a_rec.get("seating_mode", "mesa_plain")).replace("_", " ")
+				var aspan := float(a_rec.get("span_m", 0.0))
+				var ahgt := float(a_rec.get("height_m", 0.0))
+				var akind := str(a_rec.get("kind", "targets"))
+				entries.append({
+					"id": "arcology:" + aid,
+					"arcology_id": aid,
+					"name": str(a_rec.get("title", aid)),
+					"section": "world",
+					"source": str(a_rec.get("source", "kits/ancients/targets/" + aid)),
+					"tag": "%s · %.0f×%.0f m" % [("Settlement Arcology" if akind == "settlements" else "Ancient Arcology"), aspan, ahgt],
+					"scene": "res://arcology_menagerie.tscn",
+					"data_dir": "",
+					"records": int(a_rec.get("collider_count", 0)),
+					"tris": int(a_rec.get("triangles", 0)),
+					"exists": true,
+					"ready": aglb_ok,
+					"mb": amb,
+					"pointers": PackedStringArray(),
+					"lfs_hint": "python3 godot/tools/export_all_arcologies_godot.py",
+					"blurb": "Walkable %s megastructure (%s seating, %.0f m span × %.0f m height, %.1fK tris) with 9.5 cm UV2 ferrocrete beveling, oct8 specular AA, and volumetric colliders." % [
+						("inhabited settlement arcology" if akind == "settlements" else "Ancient arcology"),
+						aseat, aspan, ahgt, float(a_rec.get("triangles", 0)) / 1000.0
+					],
+				})
 
 	# 4. Auto-discover all ported cultural & architectural building kits in `res://data/kits/kits-manifest.json`
 	if res_exists("res://kits_inspector.tscn") and FileAccess.file_exists("res://data/kits/kits-manifest.json"):

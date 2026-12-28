@@ -110,7 +110,7 @@ func _process(dt: float) -> bool:
 		ok("with the player by the gardens the raid is not rolled: it goes to a fight", saw_fight)
 		ok("lancers and raiders are handed to it", saw_active and lancers >= 1 and raiders >= 1, "%d lancers, %d raiders" % [lancers, raiders])
 		ok("the lancers fight with their spears, the raiders with swords", str(styles.get("party", "")) == "polearm" and str(styles.get("foe", "")) == "sword", str(styles))
-		ok("while it is fought the clock runs at real time", is_equal_approx(cap_seen, 1.0), "cap %.2f" % cap_seen)
+		ok("while it is fought the clock runs at 1x", is_equal_approx(cap_seen, KGamePace.game_min_per_s() * 60.0), "cap %.2f" % cap_seen)
 		ok("blows are traded", max_exchanges >= 2, "%d exchanges" % max_exchanges)
 		var outcome := str(raid["outcome"])
 		ok("the fight's end is the raid's outcome, in the sim's words", bool(raid.get("live", false)) and outcome in ["broken", "tolled", "mauled"],

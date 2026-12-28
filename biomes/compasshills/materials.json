@@ -32,17 +32,17 @@
    "mapOnly": true
   },
   "ground.sand.magnetite": {
-   "lib": "ground.sand.black",
+   "lib": "ground.sand.magnetite",
    "scale": [
     2.2,
     2.2
    ],
    "tint": {
-    "keep": 0.95,
+    "keep": 1.0,
     "mean": null
    },
-   "roughLift": 0.16,
-   "specular": 0.42,
+   "roughLift": 0.3,
+   "specular": 0.3,
    "mapOnly": true
   },
   "ground.gravel": {
@@ -200,15 +200,15 @@
    "specular": 0.5
   },
   "rock.banded": {
-   "lib": "rock.gneiss.banded",
+   "lib": "rock.ironstone.banded",
    "size": 256,
    "scale": [
     2.4,
     2.4
    ],
    "tint": {
-    "keep": 0.35,
-    "mean": 0.56
+    "keep": 1.0,
+    "mean": null
    },
    "roughLift": 0.22,
    "specular": 0.35
@@ -312,15 +312,15 @@
    "specular": 0.42
   },
   "organic.isogauss": {
-   "lib": "rock.lichen.circles",
+   "lib": "organic.lichen.isogauss",
    "size": 256,
    "scale": [
     1.4,
     1.4
    ],
    "tint": {
-    "keep": 0.35,
-    "mean": 0.66
+    "keep": 1.0,
+    "mean": null
    },
    "roughLift": 0.2,
    "specular": 0.36
@@ -791,7 +791,7 @@
    ]
   },
   "compassleaf": {
-   "lib": "card.sage",
+   "lib": "card.shrub.compassleaf",
    "scale": [
     1.0,
     1.0

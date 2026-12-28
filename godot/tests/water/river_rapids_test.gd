@@ -127,7 +127,8 @@ func _process(_dt: float) -> bool:
 
 
 ## 8: rays down onto the rocks within 100 m of col_c stop in each rock's upper half (on: a walker stands on them; off, the
-## negative: they fall through to the bed)
+## negative: none is stopped by a rock's shape). The walker's ground is coarser than the drawn bed and lies over the middle of
+## 4-17% of the rocks wherever it is looked at (2026-12-23), so a ray stopped high up is counted by the shape it hit
 func _col_checks(on: bool, what := "") -> void:
 	var rk: PackedFloat32Array = region.get("rocks")
 	var st := XaRegion.ROCK_STRIDE
@@ -141,6 +142,7 @@ func _col_checks(on: bool, what := "") -> void:
 	var space := scene.get_world_3d().direct_space_state
 	var tried := 0
 	var held := 0
+	var on_rock := 0
 	for i in rk.size() / st:
 		var o := i * st
 		if Vector2(rk[o] - col_c.x, rk[o + 1] - col_c.z).length() > 100.0:
@@ -153,6 +155,8 @@ func _col_checks(on: bool, what := "") -> void:
 		var q := PhysicsRayQueryParameters3D.create(a, b)
 		var hit := space.intersect_ray(q)
 		if not hit.is_empty():
+			if hit["collider"] == body and PhysicsServer3D.shape_get_type(PhysicsServer3D.body_get_shape(body.get_rid(), int(hit["shape"]))) == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
+				on_rock += 1
 			var y := (body.global_transform.affine_inverse() * (hit["position"] as Vector3)).y
 			if y > base + 0.5 * (top - base):
 				held += 1
@@ -160,10 +164,10 @@ func _col_checks(on: bool, what := "") -> void:
 	var cols := int((region.get("stats") as Dictionary).get("rock_colliders", 0))
 	if on:
 		ok("the walker stands on the rocks, %s: rays down stop in their upper half (%d near the walker)" % [what, tried],
-			tried >= 20 and share > 0.9, "%d of %d, %d shapes, all in %.0f ms" % [held, tried, cols,
+			tried >= 20 and share > 0.9 and on_rock > tried * 0.8, "%d of %d (%d by a rock), %d shapes, all in %.0f ms" % [held, tried, on_rock, cols,
 			float((region.get("stats") as Dictionary).get("rock_collide_ms", 0.0))])
 	else:
-		ok("  negative: without their shapes the rays fall through to the bed", share < 0.1, "%d of %d" % [held, tried])
+		ok("  negative: without their shapes no ray is stopped by a rock", on_rock == 0 and share < 0.5, "%d of %d; %d stopped by the walker's coarser ground" % [on_rock, tried, held])
 
 
 func _finish() -> void:
@@ -370,14 +374,22 @@ func _checks() -> void:
 		scene.add_child(h)
 		region.call("_stream_extras", h, S)
 		var inst := 0
+		var shade := -1
 		for c in h.get_children():
 			if c is MultiMeshInstance3D:
-				inst += (c as MultiMeshInstance3D).multimesh.instance_count
+				# the rocks' contact shade (krator/rock_contact_ao.gd, off under --no-rock-ao) is its own node: not a rock
+				if c.name == "RocksAO":
+					shade = (c as MultiMeshInstance3D).multimesh.instance_count
+				else:
+					inst += (c as MultiMeshInstance3D).multimesh.instance_count
 		h.free()
 		ok("a stream's holder draws its rocks, one instance a rock", inst == best_n, "%d of %d" % [inst, best_n])
+		ok("  and the rocks' contact shade one box a rock (or none, under --no-rock-ao)",
+			shade == best_n or (shade == -1 and OS.get_cmdline_user_args().has("--no-rock-ao")), "%d of %d" % [shade, best_n])
 	else:
 		ok("a river has rocks to bake", false)
-	# 6: the water over the bed's steps, every river; the negative on the steepest three
+	# 6: the water over the bed's steps, every river; the negative on the steepest ten (three showed it while the beds still
+	# had their stairs: xa_region_ground.gd THE LIPS LET DOWN took most of what the rows are for, 0.7% to 0.4%)
 	var worst_u := 0.0
 	var worst_id := ""
 	var steep: Array = []
@@ -406,7 +418,7 @@ func _checks() -> void:
 	var u_on := 0.0
 	var u_off := 0.0
 	region.set("water_steps", false)
-	for e: Array in steep.slice(0, 3):
+	for e: Array in steep.slice(0, 10):
 		var b2: Array = _build(_river(str(e[1])))
 		if b2[1] != null:
 			u_off += _under(b2[1])
@@ -414,7 +426,7 @@ func _checks() -> void:
 		u_on += float(e[2])
 	region.set("water_steps", true)
 	ok("  negative: without the rows over the steps, more of the steep rivers' water lies under the ground", u_off > u_on * 1.5 + 0.005,
-		"%.1f%% vs %.1f%% (summed over three)" % [100.0 * u_off, 100.0 * u_on])
+		"%.2f%% vs %.2f%% (summed over ten)" % [100.0 * u_off, 100.0 * u_on])
 	# 7: the steep rivers are white where they break, not all over (the lower Sitar's blotches): their slope foam, as the
 	# shader makes it from each vertex's slope (lib/water_kinds wk_flow_foam), white (over 0.3, a rock's pillow) nowhere and
 	# under 0.15 on the mean; negative: the shader's own foam and the slope from row to row, white on over a fifth of them

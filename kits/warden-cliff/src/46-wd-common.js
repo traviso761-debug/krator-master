@@ -15,7 +15,7 @@ function wdAdd(k,n){if(!CURREC)return;const o=CURREC.wd||(CURREC.wd={});o[k]=(o[
 function wdRegister(parts,ox,oz){if(PLACE_DRY||!CURREC||!CURREC.tid||!SVTAGS)return 0;const M=CM.clone(),T=SVTAGS;let n=0;
  const at=(x,y,z)=>{const v=new THREE.Vector3(x+ox,y,z+oz).applyMatrix4(M);return [+v.x.toFixed(4),+v.y.toFixed(4),+v.z.toFixed(4)];};
  for(const p of parts){T.child(CURREC.tid,{'class':p.cls||'part',kind:p.kind,key:'wd-'+p.kind,name:CURREC.name+': '+p.name,at:at(p.at[0],p.at[1],p.at[2]),ry:CURREC.ry,size:p.size,
-  tags:{culture:'kimr',style:'warden',part:p.kind,role:p.role},frag:KIT.frag});n++;}
+  tags:{culture:'warden',style:'warden',part:p.kind,role:p.role},frag:KIT.frag});n++;}
  wdSet('registered',n);return n;}
 function wdCCW(pts){let a=0;for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1];}return a>0?pts:pts.slice().reverse();}
 function wdBeds(C,x0,x1,z0,zf,ylo,yhi){let n=0;for(const b of C.beds){const y0=Math.max(b.y0,ylo),y1=Math.min(b.y1,yhi);if(y1-y0<.02)continue;

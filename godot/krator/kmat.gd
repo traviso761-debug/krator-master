@@ -68,11 +68,14 @@ static func onesided(m: Material) -> Material:
 	return t
 
 
-# A library material's beveled twin on LIB / LIB_TWOSIDED (never LIB_CUTOUT alpha cards or form_uv2 / unlit surfaces).
+# A library or world-PBR material's beveled twin (never LIB_CUTOUT alpha cards or form_uv2 / unlit surfaces).
 static func beveled(m: Material, bevel_m := 0.045) -> Material:
 	var sm := m as ShaderMaterial
-	if sm == null or (sm.shader != LIB and sm.shader != LIB_TWOSIDED):
+	if sm == null or sm.shader == null or sm.shader == LIB_CUTOUT:
 		return m
+	if sm.shader != LIB and sm.shader != LIB_TWOSIDED:
+		if not sm.shader.code.contains("uniform bool crease_uv2"):
+			return m
 	if sm.get_shader_parameter("form_uv2") == true or sm.get_shader_parameter("unlit") == true:
 		return m
 	var cur_eb: Variant = sm.get_shader_parameter("edge_bevel")
@@ -107,7 +110,7 @@ static func _uf_find(uf: PackedInt32Array, x: int) -> int:
 # (boxes, planks, beams, gables, hip wedges, cornices, frames, footings) and assigns normalized [-1..1]^2 face-edge
 # coordinates in UV2 while leaving curved surfaces (domes, spheres, posts, stupas) at (0, 0) so they stay smooth.
 # Never overwrites existing UV2 (such as core/export `form` or `wind` channels).
-static func bake_crease_uv2(arrays: Array, max_verts := 75000) -> bool:
+static func bake_crease_uv2(arrays: Array, max_verts := 300000) -> bool:
 	if arrays.size() <= Mesh.ARRAY_TEX_UV2 or not (arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array):
 		return false
 	if arrays[Mesh.ARRAY_TEX_UV2] is PackedVector2Array and (arrays[Mesh.ARRAY_TEX_UV2] as PackedVector2Array).size() > 0:
@@ -435,7 +438,7 @@ static func smooth_and_bevel_rock_mesh(src: ArrayMesh, cos_crease := 0.54) -> Ar
 
 # Returns a copy of `mesh` with crease UV2 baked onto eligible triangle surfaces (preserving cooked LODs & shadow_mesh),
 # memoized in `cache` so shared MultiMesh prototypes are baked at most once.
-static func bake_crease_uv2_mesh(mesh: Mesh, cache: Dictionary = {}, max_verts := 75000) -> Mesh:
+static func bake_crease_uv2_mesh(mesh: Mesh, cache: Dictionary = {}, max_verts := 300000) -> Mesh:
 	if mesh == null or not (mesh is ArrayMesh):
 		return mesh
 	if cache.has(mesh):
@@ -582,7 +585,7 @@ static func shader_for(alpha_test: float) -> Shader:
 	return LIB_CUTOUT if alpha_test > 0.0 else LIB
 
 
-static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
+static func apply(scene: Node, state: GLTFState, tex_dir: String, bevel_m := 0.045) -> Dictionary:
 	var out := {"replaced": 0, "families": {}, "unmatched": {}}
 	var pack = KData.read_json(tex_dir + "/pack.json")
 	if not (pack is Dictionary):
@@ -642,7 +645,7 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh:
 			mesh = (n as MultiMeshInstance3D).multimesh.mesh
 		if mesh:
-			var bmesh := bake_crease_uv2_mesh(mesh, cache)
+			var bmesh := bake_crease_uv2_mesh(mesh, cache) if bevel_m > 0.0 else mesh
 			if bmesh != mesh:
 				if n is MeshInstance3D:
 					(n as MeshInstance3D).mesh = bmesh
@@ -672,8 +675,8 @@ static func apply(scene: Node, state: GLTFState, tex_dir: String) -> Dictionary:
 							cache[tkey] = tm
 						nm = cache[tkey]
 						out["tangents"] = out.get("tangents", 0) + 1
-					if (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and nm.shader != LIB_CUTOUT:
-						nm = beveled(nm, 0.045) as ShaderMaterial
+					if bevel_m > 0.0 and (int(mesh.surface_get_format(s)) & Mesh.ARRAY_FORMAT_TEX_UV2) != 0 and nm.shader != LIB_CUTOUT:
+						nm = beveled(nm, bevel_m) as ShaderMaterial
 					mesh.surface_set_material(s, nm)
 					out["replaced"] += 1
 		for c in n.get_children():

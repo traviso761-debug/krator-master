@@ -317,6 +317,18 @@ static func _get_shared_meshes() -> Dictionary:
 	return _mesh_cache
 
 
+## the lamps' shared meshes, their materials and the brazier's fire made ahead on a town's worker: the first building lit in the
+## open world held the frame 0.34 s for them
+static func warm() -> void:
+	for me_v: Variant in _get_shared_meshes().values():
+		var me := me_v as PrimitiveMesh
+		me.get_rid()
+		if me.material != null:
+			me.material.get_rid()
+	if KFxSwitch.on("town_fire"):
+		KFirePicks.warm("brazier")
+
+
 static func _build_default_room_tex() -> Dictionary:
 	# 3-column room_light_tex: col 0 = electrified room, col 1 = traditional room, col 2 = dim vault
 	var img := Image.create_empty(3, 2, false, Image.FORMAT_RGBAF)
@@ -334,6 +346,26 @@ static func _build_default_room_tex() -> Dictionary:
 	}
 
 
+const KAudioRoomZoneS := preload("res://krator/audio/kaudio_room_zone.gd")
+const ROOM_ZONE_MIN_AREA := 60.0   # m2 of floor: below this an interior gets no reverb zone
+const ROOM_ZONE_MIN_H := 4.0       # m of height
+static var room_zones := not OS.get_cmdline_user_args().has("--no-room-zones")
+
+
+# THE LOOK'S SIDE OF EVERY RIG (krator/look.gd `apply` writes it; empty until a host applies a look): the tier's
+# area_portals, interior_probes and voxel_gi. create_rig takes the first two, so a host need not call
+# KratorLook.apply_rig after each rig it makes; look_voxel_gi reads the third
+static var rig_look := {}
+
+
+## a fixed, enclosed hero space's VoxelGI where the applied look asks for it (photo, --voxel-gi): bounds
+## [x0, y0, z0, x1, y1, z1] in the holder's frame, baked from bake_root. null when the look does not ask
+static func look_voxel_gi(holder: Node3D, bounds: Array, bake_root: Node = null) -> VoxelGI:
+	if not bool(rig_look.get("voxel_gi", false)):
+		return null
+	return attach_landmark_voxel_gi(holder, bounds, bake_root)
+
+
 static func create_rig(parent: Node3D = null, rig_name := "KitLightingRig") -> Dictionary:
 	var root := Node3D.new()
 	root.name = rig_name
@@ -349,8 +381,8 @@ static func create_rig(parent: Node3D = null, rig_name := "KitLightingRig") -> D
 		"indoor_mats": [],
 		"mode": MODE_AUTO,
 		"sun_alt": 0.65,
-		"area_portals": true,
-		"interior_probes": true,
+		"area_portals": bool(rig_look.get("area_portals", true)),
+		"interior_probes": bool(rig_look.get("interior_probes", true)),
 		"max_active_probes": 12,
 		"probe_dist_m": 42.0,
 		"total_fixtures": 0,
@@ -1042,6 +1074,18 @@ static func _add_building_lights_now(rig: Dictionary, info: Dictionary, register
 				holder.add_child(pomni)
 				portal_lights.append(pomni)
 
+	# A ROOM FOR THE EAR (krator/audio/kaudio_room_zone.gd): a large enclosed interior is a "hall" to the audio host, so
+	# steps and voices inside it take the hall's reverb. Small rooms stay dry (ROOM_ZONE_MIN_*). The zone is a child of
+	# the building's light holder: made and freed with it, and no cost where no audio host runs
+	if enclosed and room_zones:
+		var zb: Array = lmeta.get("interiorBox", b_arr) if lmeta.get("interiorBox") is Array and (lmeta.get("interiorBox") as Array).size() >= 6 else b_arr
+		var zs := Vector3(float(zb[3]) - float(zb[0]), float(zb[4]) - float(zb[1]), float(zb[5]) - float(zb[2]))
+		if zs.x * zs.z >= ROOM_ZONE_MIN_AREA and zs.y >= ROOM_ZONE_MIN_H:
+			var zone: Area3D = KAudioRoomZoneS.make("hall", zs)
+			zone.name = "RoomZone"
+			zone.position = Vector3((float(zb[0]) + float(zb[3])) * 0.5, (float(zb[1]) + float(zb[4])) * 0.5, (float(zb[2]) + float(zb[5])) * 0.5)
+			holder.add_child(zone)
+
 	# Box-projected interior ReflectionProbe (`interior = true` prevents sky bleed through roofs; activated only within probe_dist_m)
 	var interior_probe: ReflectionProbe = null
 	if enclosed and bool(rig.get("interior_probes", true)):
@@ -1201,7 +1245,9 @@ static func _lazy_note_built(rig: Dictionary, b_all: Array) -> void:
 	rig.erase("_bnext")
 
 
-static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, override_mode := MODE_AUTO, time_sec := 0.0) -> Dictionary:
+## `budget_ms` (>= 0): a lazy rig's buildings are lit until it is spent (one at least a call), rig["_waiting"] those left dark for
+## the next call: a city's first tick lit every building round the eye in one frame
+static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, override_mode := MODE_AUTO, time_sec := 0.0, budget_ms := -1.0) -> Dictionary:
 	if rig.is_empty():
 		return {"active_buildings": 0, "active_artificial_lights": 0, "active_portal_lights": 0, "active_probes": 0, "day_factor": 1.0, "night_factor": 0.0}
 
@@ -1223,6 +1269,8 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 
 	var t_m1 := Time.get_ticks_usec()
 	var n_mat := 0
+	var us_mat := 0
+	var waiting := 0
 	var active_buildings := 0
 	var active_art := 0
 	var active_port := 0
@@ -1251,8 +1299,13 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 		if lazy:
 			var built := holder != null and is_instance_valid(holder)
 			if not built and dist_gain > 0.002:
+				if budget_ms >= 0.0 and n_mat > 0 and us_mat > int(budget_ms * 1000.0):
+					waiting += 1
+					continue
 				n_mat += 1
+				var t_mat := Time.get_ticks_usec()
 				_materialize(rig, bset)
+				us_mat += Time.get_ticks_usec() - t_mat
 				holder = bset.get("holder", null)
 			elif built and edge_dist > fade_m * 1.6:
 				_dematerialize(bset)
@@ -1375,6 +1428,7 @@ static func update_rig(rig: Dictionary, cam_pos: Vector3, sun_alt_rad: float, ov
 
 	var t_m2 := Time.get_ticks_usec()
 	rig["_pf"] = pf
+	rig["_waiting"] = waiting
 	if lazy:
 		_lazy_note_built(rig, rig.get("buildings", []))
 	var active_probes := 0

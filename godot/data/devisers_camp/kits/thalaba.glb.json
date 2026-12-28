@@ -1,0 +1,1904 @@
+{
+ "kitId": "thalaba",
+ "name": "thalaba",
+ "culture": "thalaba",
+ "lineage": "core_engine",
+ "texDir": "kits/xanadu/tex",
+ "prototypeCount": 3,
+ "prototypes": {
+  "tb_devisers#0": {
+   "node": "tb_devisers__v0",
+   "key": "tb_devisers",
+   "v": 0,
+   "w": 52,
+   "d": 42,
+   "h": 13,
+   "tris": 9738,
+   "lighting": {
+    "enclosed": true,
+    "sheltered": false,
+    "storeys": 2,
+    "habY0": 0.0,
+    "bounds": [
+     -26.45,
+     -0.4,
+     -21.45,
+     26.45,
+     12.4,
+     21.75
+    ],
+    "interiorBox": [
+     -26.21,
+     0.0,
+     -21.21,
+     26.21,
+     8.94,
+     21.51
+    ],
+    "fixtures": [
+     {
+      "pos": [
+       -18.571,
+       2.584,
+       -8.914
+      ],
+      "floorY": 0.0,
+      "ceilY": 3.4,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 1.0,
+      "range": 38.0,
+      "interior": true
+     },
+     {
+      "pos": [
+       -3.714,
+       4.05,
+       -11.936
+      ],
+      "floorY": 0.6,
+      "ceilY": 5.0,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 1.0,
+      "range": 38.0,
+      "interior": true
+     },
+     {
+      "pos": [
+       7.429,
+       4.05,
+       -11.936
+      ],
+      "floorY": 0.6,
+      "ceilY": 5.0,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 1.0,
+      "range": 38.0,
+      "interior": true
+     },
+     {
+      "pos": [
+       18.571,
+       4.65,
+       -14.957
+      ],
+      "floorY": 0.0,
+      "ceilY": 5.6,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 1.0,
+      "range": 38.0,
+      "interior": true
+     },
+     {
+      "pos": [
+       -3.714,
+       8.054,
+       -11.936
+      ],
+      "floorY": 5.25,
+      "ceilY": 8.94,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 0.85,
+      "range": 15.542,
+      "interior": true
+     },
+     {
+      "pos": [
+       3.714,
+       8.054,
+       -14.957
+      ],
+      "floorY": 5.25,
+      "ceilY": 8.94,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 0.85,
+      "range": 15.542,
+      "interior": true
+     }
+    ],
+    "portals": [
+     {
+      "id": "tb_devisers@0,0.0",
+      "pos": [
+       0,
+       0.6,
+       -7.175
+      ],
+      "hinge": [
+       -1.248,
+       0.6,
+       -7.175
+      ],
+      "yaw": 0,
+      "sign": 1,
+      "w": 2.496,
+      "h": 3.16,
+      "t": 0.07,
+      "doorKind": "swing",
+      "pair": false,
+      "style": null,
+      "archway": false,
+      "explicit": true,
+      "kind": "door"
+     },
+     {
+      "id": "tb_devisers@0,0.1",
+      "pos": [
+       19,
+       0,
+       -11.3
+      ],
+      "hinge": [
+       18.232,
+       0,
+       -11.3
+      ],
+      "yaw": 0,
+      "sign": 1,
+      "w": 1.536,
+      "h": 2.36,
+      "t": 0.07,
+      "doorKind": "swing",
+      "pair": false,
+      "style": null,
+      "archway": false,
+      "explicit": true,
+      "kind": "door"
+     }
+    ],
+    "fountains": [],
+    "flues": []
+   },
+   "floraSockets": [],
+   "faunaSockets": [],
+   "surfaces": [
+    {
+     "surface": 0,
+     "tris": 792,
+     "phases": [
+      182,
+      586,
+      24
+     ],
+     "fam": "wood",
+     "lib": "wood.siding",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      58,
+      58,
+      68,
+      150,
+      154,
+      234,
+      422,
+      482,
+      538,
+      544,
+      544,
+      544,
+      624,
+      672,
+      720,
+      720,
+      720,
+      720,
+      768,
+      792
+     ]
+    },
+    {
+     "surface": 1,
+     "tris": 566,
+     "phases": [
+      372,
+      192,
+      2
+     ],
+     "fam": "stone",
+     "lib": "stone.cut",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      138,
+      138,
+      220,
+      312,
+      364,
+      444,
+      492,
+      534,
+      538,
+      538,
+      538,
+      538,
+      538,
+      538,
+      564,
+      564,
+      564,
+      564,
+      564,
+      566
+     ]
+    },
+    {
+     "surface": 2,
+     "tris": 180,
+     "phases": [
+      8,
+      162,
+      10
+     ],
+     "fam": "plaster",
+     "lib": "plaster",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      8,
+      8,
+      24,
+      40,
+      40,
+      60,
+      60,
+      60,
+      60,
+      60,
+      68,
+      132,
+      162,
+      162,
+      162,
+      162,
+      180
+     ]
+    },
+    {
+     "surface": 3,
+     "tris": 72,
+     "phases": [
+      0,
+      72,
+      0
+     ],
+     "fam": "iron",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      36,
+      36,
+      36,
+      36,
+      46,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72
+     ]
+    },
+    {
+     "surface": 4,
+     "tris": 416,
+     "phases": [
+      144,
+      272,
+      0
+     ],
+     "fam": "woodV",
+     "lib": "wood.lamppost",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      128,
+      128,
+      128,
+      128,
+      128,
+      304,
+      304,
+      320,
+      320,
+      384,
+      384,
+      384,
+      384,
+      384,
+      408,
+      408,
+      408,
+      408,
+      408,
+      416
+     ]
+    },
+    {
+     "surface": 5,
+     "tris": 80,
+     "phases": [
+      80,
+      0,
+      0
+     ],
+     "fam": "woodV",
+     "lib": "wood.lamppost",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      60,
+      60,
+      60,
+      60,
+      60,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80,
+      80
+     ]
+    },
+    {
+     "surface": 6,
+     "tris": 1200,
+     "phases": [
+      1200,
+      0,
+      0
+     ],
+     "fam": "tarp",
+     "lib": "cloth.tarp",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      180,
+      420,
+      660,
+      1000,
+      1080,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200
+     ]
+    },
+    {
+     "surface": 7,
+     "tris": 24,
+     "phases": [
+      0,
+      24,
+      0
+     ],
+     "fam": "plaster",
+     "lib": "plaster",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4,
+      20,
+      20,
+      20,
+      20,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+     ]
+    },
+    {
+     "surface": 8,
+     "tris": 120,
+     "phases": [
+      0,
+      120,
+      0
+     ],
+     "fam": "warmPane",
+     "lib": null,
+     "glass": true,
+     "emissive": true,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      40,
+      48,
+      48,
+      48,
+      48,
+      48,
+      48,
+      84,
+      120,
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    {
+     "surface": 9,
+     "tris": 240,
+     "phases": [
+      0,
+      240,
+      0
+     ],
+     "fam": "bulb",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      120,
+      120,
+      120,
+      120,
+      170,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240,
+      240
+     ]
+    },
+    {
+     "surface": 10,
+     "tris": 640,
+     "phases": [
+      640,
+      0,
+      0
+     ],
+     "fam": "iron",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      192,
+      320,
+      320,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640
+     ]
+    },
+    {
+     "surface": 11,
+     "tris": 60,
+     "phases": [
+      10,
+      50,
+      0
+     ],
+     "fam": "xEarth",
+     "lib": "earth.rammed",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      10,
+      10,
+      10,
+      22,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60
+     ]
+    },
+    {
+     "surface": 12,
+     "tris": 168,
+     "phases": [
+      0,
+      152,
+      16
+     ],
+     "fam": "xWash",
+     "lib": "plaster.white_stucco_02",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      70,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      168
+     ]
+    },
+    {
+     "surface": 13,
+     "tris": 72,
+     "phases": [
+      0,
+      72,
+      0
+     ],
+     "fam": "xTiles",
+     "lib": "paving.tiles144",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      24,
+      40,
+      40,
+      40,
+      40,
+      64,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72
+     ]
+    },
+    {
+     "surface": 14,
+     "tris": 24,
+     "phases": [
+      0,
+      20,
+      4
+     ],
+     "fam": "xPenbey",
+     "lib": "band.xanadu.twig",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      10,
+      12,
+      12,
+      12,
+      20,
+      24
+     ]
+    },
+    {
+     "surface": 15,
+     "tris": 360,
+     "phases": [
+      0,
+      340,
+      20
+     ],
+     "fam": "xRubble",
+     "lib": "rock.old_stone_wall",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      27,
+      118,
+      134,
+      154,
+      182,
+      182,
+      182,
+      192,
+      192,
+      201,
+      277,
+      324,
+      324,
+      327,
+      360
+     ]
+    },
+    {
+     "surface": 16,
+     "tris": 2664,
+     "phases": [
+      8,
+      2644,
+      12
+     ],
+     "fam": "xPaint",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      8,
+      184,
+      384,
+      488,
+      1116,
+      1116,
+      1116,
+      1296,
+      1304,
+      1592,
+      1932,
+      2520,
+      2520,
+      2636,
+      2664
+     ]
+    },
+    {
+     "surface": 17,
+     "tris": 82,
+     "phases": [
+      0,
+      82,
+      0
+     ],
+     "fam": "xValance",
+     "lib": "patterns/common/valance-scallop",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      40,
+      82,
+      82,
+      82,
+      82
+     ]
+    },
+    {
+     "surface": 18,
+     "tris": 2,
+     "phases": [
+      0,
+      2,
+      0
+     ],
+     "fam": "xPaint",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+     ]
+    },
+    {
+     "surface": 19,
+     "tris": 120,
+     "phases": [
+      0,
+      40,
+      80
+     ],
+     "fam": "xGold",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      120
+     ]
+    },
+    {
+     "surface": 20,
+     "tris": 1856,
+     "phases": [
+      0,
+      1664,
+      192
+     ],
+     "fam": "xPaint",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      244,
+      948,
+      948,
+      948,
+      1088,
+      1088,
+      1088,
+      1184,
+      1520,
+      1520,
+      1664,
+      1856
+     ]
+    }
+   ],
+   "export": {
+    "tris": 9738,
+    "bounds": [
+     [
+      -26.45,
+      -0.4,
+      -21.45
+     ],
+     [
+      26.45,
+      12.4,
+      21.75
+     ]
+    ],
+    "lowY": -0.4,
+    "materials": [
+     "xanadu.xPaint",
+     "xanadu.xGold",
+     "xanadu.xValance",
+     "xanadu.xRubble",
+     "xanadu.xPenbey",
+     "xanadu.xTiles",
+     "xanadu.xWash",
+     "xanadu.xEarth",
+     "xanadu.iron",
+     "xanadu.bulb",
+     "xanadu.warmPane",
+     "xanadu.plaster",
+     "xanadu.tarp",
+     "xanadu.woodV",
+     "xanadu.stone",
+     "xanadu.wood"
+    ],
+    "colliders": 0,
+    "clips": [],
+    "coplanar": {
+     "parts": 310.9311,
+     "ground": 55.0924,
+     "pairs": [
+      [
+       "xanadu.wood",
+       "xanadu.stone",
+       310.8624
+      ],
+      [
+       "xanadu.warmPane",
+       "xanadu.xPaint",
+       0.0518
+      ],
+      [
+       "xanadu.wood",
+       "xanadu.xTiles",
+       0.014
+      ],
+      [
+       "xanadu.warmPane",
+       "xanadu.xRubble",
+       0.0029
+      ]
+     ]
+    }
+   }
+  },
+  "tb_watchhouse#0": {
+   "node": "tb_watchhouse__v0",
+   "key": "tb_watchhouse",
+   "v": 0,
+   "w": 14,
+   "d": 14,
+   "h": 8,
+   "tris": 3248,
+   "lighting": {
+    "enclosed": true,
+    "sheltered": false,
+    "storeys": 2,
+    "habY0": 0.5,
+    "bounds": [
+     -8.1,
+     0.0,
+     -3.8,
+     4.83,
+     11.6,
+     7.3
+    ],
+    "interiorBox": [
+     -3.85,
+     0.5,
+     -1.86,
+     2.585,
+     6.04,
+     1.96
+    ],
+    "fixtures": [
+     {
+      "pos": [
+       -1.635,
+       2.704,
+       0.05
+      ],
+      "floorY": 0.5,
+      "ceilY": 3.4,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 1.0,
+      "range": 10.064,
+      "interior": true
+     },
+     {
+      "pos": [
+       2.375,
+       4.4,
+       -1.65
+      ],
+      "floorY": 3.65,
+      "ceilY": 6.04,
+      "hasMesh": false,
+      "kind": "hearth",
+      "amp": 0.85,
+      "range": 10.064,
+      "interior": true
+     }
+    ],
+    "portals": [
+     {
+      "id": "tb_watchhouse@0,0.0",
+      "pos": [
+       0,
+       0.5,
+       3.3
+      ],
+      "hinge": [
+       -0.672,
+       0.5,
+       3.3
+      ],
+      "yaw": 0,
+      "sign": 1,
+      "w": 1.344,
+      "h": 2.36,
+      "t": 0.07,
+      "doorKind": "swing",
+      "pair": false,
+      "style": null,
+      "archway": false,
+      "explicit": true,
+      "kind": "door"
+     }
+    ],
+    "fountains": [],
+    "flues": []
+   },
+   "floraSockets": [],
+   "faunaSockets": [],
+   "surfaces": [
+    {
+     "surface": 0,
+     "tris": 444,
+     "phases": [
+      124,
+      304,
+      16
+     ],
+     "fam": "wood",
+     "lib": "wood.siding",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      100,
+      164,
+      236,
+      244,
+      284,
+      374,
+      374,
+      374,
+      382,
+      394,
+      396,
+      396,
+      412,
+      428,
+      428,
+      428,
+      428,
+      428,
+      428,
+      444
+     ]
+    },
+    {
+     "surface": 1,
+     "tris": 24,
+     "phases": [
+      24,
+      0,
+      0
+     ],
+     "fam": "stone",
+     "lib": "stone.cut",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      22,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24,
+      24
+     ]
+    },
+    {
+     "surface": 2,
+     "tris": 72,
+     "phases": [
+      4,
+      68,
+      0
+     ],
+     "fam": "plaster",
+     "lib": "plaster",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      4,
+      12,
+      20,
+      20,
+      30,
+      36,
+      36,
+      36,
+      48,
+      56,
+      56,
+      56,
+      56,
+      66,
+      66,
+      66,
+      66,
+      66,
+      72,
+      72
+     ]
+    },
+    {
+     "surface": 3,
+     "tris": 36,
+     "phases": [
+      0,
+      36,
+      0
+     ],
+     "fam": "iron",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36,
+      36
+     ]
+    },
+    {
+     "surface": 4,
+     "tris": 96,
+     "phases": [
+      64,
+      32,
+      0
+     ],
+     "fam": "woodV",
+     "lib": "wood.lamppost",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      48,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      64,
+      96,
+      96
+     ]
+    },
+    {
+     "surface": 5,
+     "tris": 72,
+     "phases": [
+      0,
+      72,
+      0
+     ],
+     "fam": "warmPane",
+     "lib": null,
+     "glass": true,
+     "emissive": true,
+     "nonStructural": true,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      20,
+      24,
+      24,
+      24,
+      24,
+      36,
+      44,
+      56,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72,
+      72
+     ]
+    },
+    {
+     "surface": 6,
+     "tris": 120,
+     "phases": [
+      0,
+      120,
+      0
+     ],
+     "fam": "bulb",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120
+     ]
+    },
+    {
+     "surface": 7,
+     "tris": 314,
+     "phases": [
+      0,
+      286,
+      28
+     ],
+     "fam": "xWash",
+     "lib": "plaster.white_stucco_02",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      60,
+      122,
+      134,
+      172,
+      172,
+      172,
+      172,
+      172,
+      176,
+      177,
+      234,
+      234,
+      234,
+      234,
+      234,
+      234,
+      234,
+      286,
+      314
+     ]
+    },
+    {
+     "surface": 8,
+     "tris": 12,
+     "phases": [
+      0,
+      8,
+      4
+     ],
+     "fam": "xPenbey",
+     "lib": "band.xanadu.twig",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      8,
+      12
+     ]
+    },
+    {
+     "surface": 9,
+     "tris": 1236,
+     "phases": [
+      12,
+      1212,
+      12
+     ],
+     "fam": "xPaint",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      12,
+      48,
+      148,
+      204,
+      384,
+      384,
+      384,
+      512,
+      616,
+      664,
+      792,
+      816,
+      1200,
+      1200,
+      1200,
+      1200,
+      1200,
+      1224,
+      1236
+     ]
+    },
+    {
+     "surface": 10,
+     "tris": 60,
+     "phases": [
+      0,
+      60,
+      0
+     ],
+     "fam": "xValance",
+     "lib": "patterns/common/valance-scallop",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      16,
+      20,
+      20,
+      20,
+      20,
+      20,
+      20,
+      52,
+      56,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60,
+      60
+     ]
+    },
+    {
+     "surface": 11,
+     "tris": 2,
+     "phases": [
+      0,
+      2,
+      0
+     ],
+     "fam": "xPaint",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      2
+     ]
+    },
+    {
+     "surface": 12,
+     "tris": 120,
+     "phases": [
+      0,
+      40,
+      80
+     ],
+     "fam": "xGold",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      30,
+      120
+     ]
+    },
+    {
+     "surface": 13,
+     "tris": 640,
+     "phases": [
+      0,
+      640,
+      0
+     ],
+     "fam": "xPaint",
+     "lib": null,
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      192,
+      192,
+      192,
+      192,
+      192,
+      192,
+      192,
+      276,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640,
+      640
+     ]
+    }
+   ],
+   "export": {
+    "tris": 3248,
+    "bounds": [
+     [
+      -8.1,
+      0.0,
+      -3.8
+     ],
+     [
+      4.83,
+      11.6,
+      7.3
+     ]
+    ],
+    "lowY": 0.0,
+    "materials": [
+     "xanadu.xPaint",
+     "xanadu.xGold",
+     "xanadu.xValance",
+     "xanadu.xPenbey",
+     "xanadu.xWash",
+     "xanadu.bulb",
+     "xanadu.warmPane",
+     "xanadu.woodV",
+     "xanadu.iron",
+     "xanadu.plaster",
+     "xanadu.stone",
+     "xanadu.wood"
+    ],
+    "colliders": 0,
+    "clips": [],
+    "coplanar": {
+     "parts": 51.5768,
+     "ground": 0.0,
+     "pairs": [
+      [
+       "xanadu.wood",
+       "xanadu.stone",
+       51.5284
+      ],
+      [
+       "xanadu.warmPane",
+       "xanadu.xPaint",
+       0.0346
+      ],
+      [
+       "xanadu.woodV",
+       "xanadu.xPaint",
+       0.0139
+      ]
+     ]
+    }
+   }
+  },
+  "tb_calcarone#0": {
+   "node": "tb_calcarone__v0",
+   "key": "tb_calcarone",
+   "v": 0,
+   "w": 12,
+   "d": 12,
+   "h": 4.5,
+   "tris": 560,
+   "lighting": {
+    "enclosed": true,
+    "sheltered": false,
+    "storeys": 1,
+    "habY0": -0.784,
+    "bounds": [
+     -7.5,
+     -1.0,
+     -5.5,
+     5.5,
+     3.2,
+     8.1
+    ],
+    "interiorBox": [
+     -3.227,
+     -0.784,
+     -3.143,
+     3.243,
+     2.737,
+     1.51
+    ],
+    "fixtures": [
+     {
+      "pos": [
+       -1.0,
+       1.688,
+       -0.817
+      ],
+      "floorY": -0.784,
+      "ceilY": 2.468,
+      "hasMesh": false,
+      "kind": "ceiling",
+      "amp": 1.0,
+      "range": 10.515,
+      "interior": true
+     }
+    ],
+    "portals": [
+     {
+      "id": "tb_calcarone.fd0",
+      "pos": [
+       -0.751,
+       0,
+       5.7
+      ],
+      "hinge": [
+       -1.376,
+       0,
+       5.7
+      ],
+      "yaw": 0,
+      "sign": 1,
+      "w": 1.25,
+      "h": 2.5,
+      "t": 0.07,
+      "doorKind": "swing",
+      "pair": false,
+      "style": null,
+      "archway": false,
+      "explicit": true,
+      "kind": "door"
+     }
+    ],
+    "fountains": [],
+    "flues": []
+   },
+   "floraSockets": [],
+   "faunaSockets": [],
+   "surfaces": [
+    {
+     "surface": 0,
+     "tris": 127,
+     "phases": [
+      0,
+      125,
+      2
+     ],
+     "fam": "stone",
+     "lib": "stone.cut",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      118,
+      118,
+      118,
+      118,
+      118,
+      118,
+      118,
+      118,
+      118,
+      118,
+      118,
+      118,
+      125,
+      127,
+      127,
+      127,
+      127,
+      127
+     ]
+    },
+    {
+     "surface": 1,
+     "tris": 193,
+     "phases": [
+      0,
+      155,
+      38
+     ],
+     "fam": "xRubble",
+     "lib": "rock.old_stone_wall",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      0,
+      0,
+      154,
+      154,
+      154,
+      154,
+      154,
+      154,
+      154,
+      154,
+      154,
+      154,
+      154,
+      154,
+      155,
+      193,
+      193,
+      193,
+      193,
+      193
+     ]
+    },
+    {
+     "surface": 2,
+     "tris": 240,
+     "phases": [
+      6,
+      140,
+      94
+     ],
+     "fam": "xRock",
+     "lib": "rock.rock_face",
+     "glass": false,
+     "emissive": false,
+     "nonStructural": false,
+     "quantiles": [
+      0,
+      70,
+      70,
+      124,
+      124,
+      124,
+      124,
+      124,
+      124,
+      124,
+      124,
+      124,
+      124,
+      124,
+      124,
+      146,
+      154,
+      160,
+      184,
+      212,
+      240
+     ]
+    }
+   ],
+   "export": {
+    "tris": 560,
+    "bounds": [
+     [
+      -7.5,
+      -1.0,
+      -5.5
+     ],
+     [
+      5.5,
+      3.2,
+      8.1
+     ]
+    ],
+    "lowY": -1.0,
+    "materials": [
+     "xanadu.xRock",
+     "xanadu.xRubble",
+     "xanadu.stone"
+    ],
+    "colliders": 0,
+    "clips": [],
+    "coplanar": {
+     "parts": 0,
+     "ground": 0.0,
+     "pairs": []
+    }
+   }
+  }
+ }
+}

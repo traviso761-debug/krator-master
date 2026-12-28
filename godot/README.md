@@ -1,9 +1,12 @@
-# godot/: the port spike
+# godot/: Krator in Godot
 
-The first Godot project for Krator (`GODOT-PLAN.md`, Phase 7, "The spike"). It opens Krator's exports in Godot 4 to
-find out what an importer lacks. It is a test bench, not the game: the importers here are the simplest thing that
-reads each contract, and every guess they make is printed as a **gap**. Those gaps are the spike's output; the
-first pass is in `GODOT-PLAN.md` ("The spike: first findings").
+The Godot 4.7.2 project, and since 2026-12-15 Krator's only target (`CLAUDE.md` at the top; `GODOT-PLAN.md` is the plan).
+New work goes here. `godot --path godot` opens the Gallery of everything ported so far. The rules for changes here are in
+`godot/CLAUDE.md`, and every Godot run takes a lane (the top `CLAUDE.md`).
+
+It began in October 2026 as the port spike (`GODOT-PLAN.md`, Phase 7), a test bench that opened Krator's exports to find out
+what an importer lacks. The importers still print every guess they make as a **gap**; the first pass is in `GODOT-PLAN.md`
+("The spike: first findings"), and the older sections below date from then.
 
 Run on Windows with **Godot 4.7.2-stable** too (2026-10-08: the dhelv case and its tests; Verge's replay passes there). A fresh checkout needs
 `godot --headless --path godot --import` once before a `--script` test, so the class names register. Written and first run on 2026-10-05 in a cloud container with **Godot 4.5-stable**: headless for the imports and the
@@ -111,6 +114,9 @@ godot --headless --path godot --script res://tests/export/isle_test.gd   # Kauto
 godot --headless --path godot --script res://tests/export/isle_test.gd -- --case=world-isle-valapo --town=valapo   # Valapo's village centre, the same checks
 xvfb-run -a godot --path godot --rendering-method gl_compatibility --rendering-driver opengl3 --script res://tests/atmos/waves_gpu_check.gd   # the wave include on a GPU
 godot --headless --path godot --script res://tests/character/kchar_test.gd   # core/charactermodels: records and morphs against the JS golden, a MakeHuman figure from the pieces
+godot --headless --path godot --script res://tests/character/crowd_table_test.gd   # every activity of activities.json given to somebody of the crowd on open ground: one of its clips, its props in hand, nobody on a chair that is not there
+godot --headless --path godot --script res://tests/character/crowd_activity_test.gd   # the crowd (krator/sim_crowd.gd): the activity a waypoint, or the sim that drives them, names is played, its props in hand
+godot --headless --path godot --script res://tests/character/town_doings_test.gd -- esper   # what a town's own sim has its people do where they stand, and hold, over a day (or battered_port, loj_twenny, erewhon, kautoa)
 godot --headless --path godot --script res://tests/kits/kkit_test.gd         # core/kits: KratorKits unlocks, ward zoning & construct_order against JS golden
 godot --headless --path godot --script res://tests/kits/multikit_glb_test.gd # KratorMultikitCity: per-kit .glb MultiMeshInstance3D + progressive construction
 godot --path godot --script res://tests/perf/perf_capture.gd -- --cases=world-sedesert,world-iziz   # the perf table (PERF.md, perf-<case>.json): run it on the real GPU, below
@@ -251,7 +257,7 @@ SwiftShader; both 1600 x 900):
 | `krator/water_import.gd` | `KratorWater`: the `water` section's open surfaces drawn (a grid in world space on `shaders/water.gdshader`), and `check_probes` (the page's own heights against KWater) |
 | `krator/lamps_import.gd` | a page's lamps (`lamps.json`, krator-lamps; Girder's `_api.lamps`): halos on `halo.gdshader` and the nearest 32 as OmniLight3D, run by `atmos_lights.gd` |
 | `krator/records_import.gd` | Yuni's records to stand-in nodes, each node's `krator` metadata its core/tags record (`tags.json`; a MultiMesh keeps its instances' records in a `records` side table) |
-| `krator/character/` | `kchar.gd` (the twin of core/charactermodels' `KCHAR` for the MakeHuman bodies: morph weights and joints, strangers by people, parts, hidden skin) and `kchar_figure.gd` (a character on one Skeleton3D: morphs as shared blend shapes from `<piece>.gshapes.bin`, skin as one surface of cover regions dropped by `kchar_skin.gdshader`, garments through `kchar_push.gdshader` (their look, the push out of the limbs, the waistband tuck), cloth chains, moved joints and binds, tint, `kchar_eye.gdshader`); data in `data/characters/` (`tools/sync_core.py`: the JSON and golden are tracked, the pieces are copied in and gitignored); body mods (`KChar.mods`, `arms`, `fits`: a second pair of arms or rib gills, drawn as pieces on the lower-arm joints every skeleton has; the lower arms driven from the upper by `_arms2` when the body has four) and a giant (`kit.scale`, the man's clips at its own pace); `kchar_stride.gd` (the walk or the run by the speed a figure goes at, played at that speed over the clip's own on its own legs, so its feet hold the ground: the player's figure and the party take it, and anything else on two legs should; `tests/character/walker_feet_test.gd`); `tests/character/kchar_test.gd` checks it against the JS golden, `kchar_shot.gd` draws five strangers (`--giant`: three giants) |
+| `krator/character/` | `kchar.gd` (the twin of core/charactermodels' `KCHAR` for the MakeHuman bodies: morph weights and joints, strangers by people, parts, hidden skin) and `kchar_figure.gd` (a character on one Skeleton3D: morphs as shared blend shapes from `<piece>.gshapes.bin`, skin as one surface of cover regions dropped by `kchar_skin.gdshader`, garments through `kchar_push.gdshader` (their look, the push out of the limbs, the waistband tuck), cloth chains, moved joints and binds, tint, `kchar_eye.gdshader`); data in `data/characters/` (`tools/sync_core.py`: the JSON and golden are tracked, the pieces are copied in and gitignored); body mods (`KChar.mods`, `arms`, `fits`: a second pair of arms or rib gills, drawn as pieces on the lower-arm joints every skeleton has; the lower arms driven from the upper by `_arms2` when the body has four) and a giant (`kit.scale`, the man's clips at its own pace); `kchar_stride.gd` (the walk or the run by the speed a figure goes at, played at that speed over the clip's own on its own legs, so its feet hold the ground: the player's figure and the party take it, and anything else on two legs should; `tests/character/walker_feet_test.gd`); `kchar_tread.gd` (the tilt the retarget left in the feet of every clip, taken out as the clips are loaded, once for every figure: a step lands on the heel, lies flat and leaves by the toes, whoever stands, talks, works, fights or kneels has the soles on the floor, each time a foot is set down if it stands several ways through a clip, and a seat finds the hips where they were, but for a clip made for a lower chair than the worlds have (the woman's were): that one is lifted onto theirs (`KSeats.HIPS`), and what lay on a leg stays on it; a new walk goes into its `WALKS`, clips from a new source rig get a row in `RIGS`; the captures of real people, `cmu_*`, are out by another angle at each step, sideways too, and are laid flat key by key, a foot or a leg that was recorded back to front turned round first; the same test measures it, and `walker_feet_shots.gd` films the feet from the side and from ahead); `kchar_stand.gd` (puts down the feet of a clip that is made here of a few poses, as `character_lab.gd` makes the fighters' spear moves, sweep and fall: say through which seconds each foot stands) and `kchar_own_clips.gd` (does it for a model with bones and clips of its own, Phil); while one clip gives way to the next `KCharFigure._on_soles` keeps the soles out of the floor and level (after a `seek` to look at a clip frame by frame, call `settle()`); `tests/character/feet_elsewhere_test.gd` measures those three; on a chair the hips of a grown figure are as high over the seat as the clip has them, short or tall, and the legs are bent to have the soles on the floor (`KCharFigure._feet_sat`; a clip counts as sat on a chair by the chair, stool or bench in its `scene` in clips.json, or by its name in `KCharTread.SEATS`; sitting on the floor, saddles and lying clips are not in it); that seat is 48 cm high, as the clips were made for, or as high as the host says (`KCharFigure.seat_h`, from `KSeats.frame`; `seat_h` in a crowd's entry): the figure's origin stays on the floor, and where its legs do not reach down the balls of the feet do, or the feet hang; `tests/character/sitter_feet_test.gd` and `seat_heights_test.gd` measure it; `kchar_ground.gd` (sitting on the ground: the clips that do are laid on it as they are loaded, the thighs on the ground and the shins crossed, whoever's body it is; and of the chair's clips it makes `sit_floor_talk`, `_drink`, `_read`, `_write`, `_weave` and `_doze`, for whoever sits where there is no seat: a chair's clip has them half a metre up in the air there; `tests/character/ground_sitters_test.gd`, and in the places themselves (a camp, Skyroost's meals, Skywatch's porters, the activities) `tests/ground_places_test.gd`); `tests/character/kchar_test.gd` checks it against the JS golden, `kchar_shot.gd` draws five strangers (`--giant`: three giants) |
 | `krator/kdoor.gd` | `KDoor`: core/door's records (`KDOOR.export()`, `krator-doors`: kinds, pairs, styles, `p0`) rebuilt as leaves (`leaves`, the twin of `KDOOR.leaves`; `build`, a node per door and a leaf per leaf; `pose`), and the glass kinds (`KGLASS.SPEC`) as `StandardMaterial3D`: `world_import.gd` takes a `kglass:<kind>` material by name |
 | `tests/door/`, `tools/door_golden.js` | `door_test.gd`: every kind's leaves at five open fractions against the page's (`node godot/tools/door_golden.js` writes `golden.json`; rerun after changing core/door), the importer's nodes, the glass; each with a negative |
 | `krator/fly_camera.gd` | the camera |
@@ -418,6 +424,71 @@ is the GPU's and the table says what it measured at.
 `tools/test_all.py --nightly` smokes, into `shots/perf/` so it never overwrites a real table; it fails only if the script
 crashes or cannot write, never on a number. `--compare` prints, before overwriting, each figure that moved against the
 previous capture of the case (`--compare=<dir>` reads them from elsewhere).
+
+## The result of a check: pass, fail, couldn't check
+
+A test that finds its kit pack missing and exits 0 has told everyone it passed. New Godot tests end in the shared result,
+`tests/kresult.gd`, which has three outcomes and an exit code for each:
+
+| Outcome | Exit | When |
+|---|---|---|
+| pass | 0 | every check held, and at least one ran: a pass on zero checks is refused |
+| fail | 1 | a check did not hold (a fail outranks a "couldn't check"), or the run broke |
+| couldn't check | 77 | an input is missing, empty or still a Git LFS pointer, or a scene never came up; the reason is printed |
+
+```gdscript
+const KResult := preload("res://tests/kresult.gd")
+var R := KResult.new("my_test")
+if R.need_file("res://data/kits/dasri.glb"):      # missing, empty or a pointer: couldn't check, with the reason
+	R.ok("the hall has a door", doors > 0, "%d doors" % doors)
+R.finish(self)                                     # prints the summary, KRESULT {json}, KTEST-END code=N, and quits
+```
+
+`tools/kresult.py` is the Python side (`Result`, the twin, for Python checks). `tools/test_all.py` reads every step through it:
+"couldn't check" is its own line and is listed again at the end, never counted as a pass; `--strict` makes the whole run exit 77
+when something could not be checked and nothing failed. `python tools/kresult.py survey` lists the tests not converted yet, first
+those whose own skip still ends in exit 0. Converted so far: `sim/town_audit.gd`, `character/cape_test.gd`,
+`docks/kdocks_test.gd`, `kit_cpu_arrays_test.gd`, `street_audit_test.gd`, `terrain/kfield_test.gd`. Tests: `tests/kresult_test.gd`
+and `tools/tests/test_kresult.py` (`--godot=<binary>`, on a lane, proves the real exit codes case by case).
+
+## Random views: does a world look right from places nobody chose
+
+Hand-picked views hide faults: the SE basins looked fine from above and bare at walking height. `godot/tools/random_views.py`
+draws views by a seed among the places a player can stand and has them scored by someone who did not build the scene.
+
+```powershell
+python godot/tools/random_views.py run --scene esper --out <dir>
+python godot/tools/random_views.py pack --out <dir> --pack <dir>/pack
+python godot/tools/random_views.py score --pack <dir>/pack
+python godot/tools/random_views.py replay --records <dir>/records.json --ids fresh-c0-water --out <dir2>
+python godot/tools/random_views.py probe --scene esper --out <dir3>
+```
+
+- **Scenes**: `xanadu_open` (the open world, `--drawn`), `esper`, or `res://<town>.tscn` for another scene built on `esper.gd`.
+  A new kind of scene needs an adapter in `tests/qa/views/` (its ground, water, streets, and what is still loading); no scene
+  is edited. `run` takes the front of the rtx lane; set `KRATOR_HARNESS` to use another copy of the harness, `GODOT` to the binary.
+- **Where a view may be** (`tests/qa/views/view_run.gd`): the scene's own walker is put there and left to the scene's physics. A
+  spot is refused past the edge, underwater, on a slope the walker cannot hold, inside something solid, under the ground, in the
+  air, or where it cannot walk 10 m off; a bearing that faces something nearer than 1.6 m is drawn again. Every refusal is recorded.
+- **`probe`** checks those rules in the real scene, headless: it puts the player in the middle of houses, in the middle of each
+  water and past the edge, and fails for every such spot that is accepted. Run it for a new scene before trusting its pictures.
+- **Groups**: street, near a settlement, open country, by water, high ground, each at dawn, day, dusk or night. `--clusters` is how
+  many places the views are gathered round, five views each.
+- **Nothing is shot before it has loaded**: the ground's rings, its collision, the plants, the sward and the towns. A place that
+  has not loaded in `--settle` seconds is "couldn't check", with no picture. A run whose scene reports a missing file (a texture
+  still an LFS pointer, a station with no data) is "couldn't check" as a whole, and `pack` refuses its pictures.
+- **Two sets, reported apart**: *fixed* is `tests/qa/views/<scene>.fixed.json`, the same poses every run (`pin` writes it from a
+  run); *fresh* is a new draw every run. Do not tune a scene to a fresh view and then quote that view's score.
+- **`records.json`** is the replay record of each view: commit, scene, seed, group, hour, pose, refused spots. The
+  commit is read when Godot starts, not when the job was queued, and `edited` lists the scripts and scenes that differed from it.
+- **Flags** (bare ground, speckle, black, blank) point at pictures. They never score.
+- **Scoring**: give a fresh subagent the pack folder and nothing else; its `RUBRIC.md` says what to do. The known good and bad
+  pictures are `tests/qa/views/anchors/`; a scorer who does not put every good one above every bad one is refused. `score`
+  reports the median, the minimum and the worst five of each set. No picture goes to an outside service.
+
+Tests: `tests/qa/random_views_test.gd` (the sampler on a toy world, with a pond, a cliff, a rock and a sealed court) and
+`tools/tests/test_random_views.py`. The idea is from the documentation of LeanEntropy/playdreams-harness (Apache-2.0); no code
+of theirs is used.
 
 ## Re-exporting the data
 

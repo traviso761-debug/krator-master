@@ -31,6 +31,7 @@ var decks: Array = []        # {y, r_in, r_out}
 var platforms: Array = []    # {ctr, r, limb}
 var bridges: Array = []      # {a, b, w}
 var ramps: Array = []        # [Array of points along the ramp's centre line]
+var struts: Array = []       # [foot, top] of each strut from the trunk to a ramp (drawn by _ramps): some come up through the deck below it
 var lift_stops: Array = []   # deck heights (world y) the lift serves
 var limbs: Array = []        # {pts: [Vector3], rads: [float]}
 var rookery: Dictionary = {}
@@ -387,6 +388,8 @@ func _ramps(plank: Dictionary, wood: Dictionary, rope: Dictionary) -> void:
 					var anchor := Vector3(base.x, a.y - 3.0 - gap_to_trunk * 0.7, base.z) + out * (tr - 0.4)
 					SB.beam(wood, anchor, under - out * (RAMP_W * 0.5 - 0.2), 0.3, 0.3, MyMesh.lin("#8a7458"))
 					SB.beam(wood, anchor, under + out * (RAMP_W * 0.5 - 0.2), 0.22, 0.22, MyMesh.lin("#8a7458"))
+					struts.append([anchor, under - out * (RAMP_W * 0.5 - 0.2)])
+					struts.append([anchor, under + out * (RAMP_W * 0.5 - 0.2)])
 				else:
 					var foot := Vector3(under.x, base.y - 0.5, under.z) + out * (RAMP_W * 0.5 - 0.3)
 					var top := under + out * (RAMP_W * 0.5 - 0.3)

@@ -1159,7 +1159,6 @@ def _seal_iziz_capital(spec):
     kit_id = spec['id']
     iz_src = os.path.join(ROOT, 'settlements', 'iziz', 'src')
     anc_src = os.path.join(ROOT, 'kits', 'ancients', 'src')
-    iv_extra = os.path.join(ROOT, 'kits', 'iziz-vernacular', 'extra', '75-vern-hamlet-extra.js')
 
     ordered = _ancients_foundation_files(include_vern=True, include_hl=True) + [
         os.path.join(ROOT, 'kits', 'iziz-vernacular', 'src', '71-vern-trade.js'),
@@ -1179,7 +1178,6 @@ def _seal_iziz_capital(spec):
         os.path.join(iz_src, '89-lab.js'),
         os.path.join(iz_src, '75-hotel.js'),
         os.path.join(iz_src, '75-port-embassy.js'),
-        os.path.join(iv_extra),
         os.path.join(iz_src, '76-campus.js'),
         os.path.join(iz_src, '76-port-chapterhouse.js'),
         os.path.join(iz_src, '77-anc-guilds.js'),
@@ -1223,8 +1221,7 @@ function _izBake(G) {
 
 var _IZ_VERN_KEYS = [
   "port_voth_embassy", "port_order_chapterhouse",
-  "anc_salvagers_guild", "anc_mercenary_guild",
-  "vern_shrine", "vern_sawpit"
+  "anc_salvagers_guild", "anc_mercenary_guild"
 ];
 
 var _IZ_EXTRA = {
@@ -2211,22 +2208,20 @@ def _seal_vern_extra(spec):
 def _seal_yuni_frontier(spec):
     """The Yuni SE-basin frontier sheet (kits/yuni build.py --frontier: the engine plus yunikit.FRONTIER, never FILES):
     the 'yuni' lineage reads the four house files 56-59 for its pieces, so this reads the frontier files in their
-    place. 06-yf-families.js rides after the engine's 05-palette.js (it adds to FAMMAT and PAL before 47-texture.js
-    fills the maps, as the sheet's name order puts it), the rest of FRONTIER rides as 56-mid.js, 57-59 read empty."""
+    place (the frontier material families basalt/rammed/turf/felt live in 05-palette.js); FRONTIER rides as 56-mid.js,
+    57-59 read empty."""
     kdir = os.path.join(ROOT, 'kits', 'yuni')
     if kdir not in sys.path:
         sys.path.insert(0, kdir)
     import yunikit
-    fam = yunikit.path('06-yf-families.js')
     # the frontier record (59f) builds on KMODHOUSE: core/modhouse goes first, as on the sheet (CORE_MODULES)
     mh = [os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')] + [os.path.join(ROOT, 'core', 'modhouse', f) for f in ('10-core-modhouse.js', '20-modhouse-donors.js') + tuple(_kp.MODHOUSE_HELPERS)]
-    body = mh + [yunikit.path(f) for f in yunikit.FRONTIER if f != '06-yf-families.js' and f not in spec.get('skip_files', ())]
+    body = mh + [yunikit.path(f) for f in yunikit.FRONTIER if f not in spec.get('skip_files', ())]
     swap = {os.path.normcase(yunikit.path('56-mid.js')): body,
             os.path.normcase(yunikit.path('57-poor.js')): [], os.path.normcase(yunikit.path('58-rich.js')): [],
             os.path.normcase(yunikit.path('59-civic.js')): []}
     for part in _kp.LOCUS_PARTS.get('59-civic.js', []):   # the civic file's split parts, appended after it
         swap[os.path.normcase(yunikit.path(part))] = []
-    pal = os.path.normcase(os.path.join(ROOT, 'settlements', 'locus', 'src', '05-palette.js'))
     orig = _kp.rd
 
     def _rd(p, *a, **k):
@@ -2240,8 +2235,6 @@ def _seal_yuni_frontier(spec):
                 if f.endswith('59h-yu-frontier-houses.js'):   # it exports through globalThis (the bundle's proxy); 59k reads the name
                     out.append('var yfmodDraw = (typeof yfmodDraw === "function") ? yfmodDraw : globalThis.yfmodDraw;')
             return NL.join(out)
-        if n == pal:
-            return orig(p, *a, **k) + NL + ';' + NL + orig(fam)
         return orig(p, *a, **k)
     _kp.rd = _rd
     try:
@@ -2254,7 +2247,7 @@ def _seal_yuni_frontier(spec):
             raise RuntimeError('yuni_frontier: the yuni match function moved; update the key filter')
         js = js.replace(m0, 'function _ykMatch(A) { return !A.kit && %s.test(A.key); }' % json.dumps(spec['key_filter']).join(['new RegExp(', ')']))
     keep = [s for s in sources if not re.search(r'kits/yuni/src/5[6-9]-', s)]
-    return js, keep + [rel(fam)] + [rel(f) for f in body]
+    return js, keep + [rel(f) for f in body]
 
 
 def _seal_xanadu_bandits(spec):
@@ -2927,6 +2920,60 @@ NEW_KITS = [
         'defaultDoorH': 2.3,
         'access': 'ground',
     },
+    # North-Basin & SE-Basin frontier homestead kits (kits/yuni, kits/highlands, kits/dilihan --frontier)
+    {
+        'id': 'yuni-frontier',
+        'name': 'Yuni SE-Basin Frontier Homesteads & Civic',
+        'culture': 'yuni',
+        'lineage': 'yuni',
+        'sealer': 'yuni_frontier',
+        'pack': 'yuni',
+        'key_filter': r'^yu_fr_',
+        'skip_files': ('59i-yu-glasseater-record.js', '59j-yu-glasseater-parts.js', '59k-yu-glasseater-houses.js'),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'highlands-frontier',
+        'name': 'Highland Cantons North-Basin Frontier Homesteads & Civic',
+        'culture': 'rustic',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'highlands-rustic',
+        'pack': 'highlands',
+        'key_filter': r'^hl_fr_',
+        'extra_files': dict(_HL_BAND_BASE, **{
+            '88p-hl-fr-mod-record.js': 'kits/highlands/extra/88p-hl-fr-mod-record.js',
+            '88q-hl-fr-mod-plan.js': 'kits/highlands/extra/88q-hl-fr-mod-plan.js',
+            '88r-hl-fr-mod-houses.js': 'kits/highlands/extra/88r-hl-fr-mod-houses.js',
+            '88s-hl-fr-civic.js': 'kits/highlands/extra/88s-hl-fr-civic.js',
+        }),
+        'defaultDoorH': 2.2,
+        'access': 'ground',
+    },
+    {
+        'id': 'dilihan-frontier',
+        'name': 'Dilihan North-Basin Frontier Homesteads, Boatmurder & Wreck Camps',
+        'culture': 'dilihan',
+        'lineage': 'vernacular',
+        'sealer': 'vern_extra',
+        'base_mode': 'dilihan',
+        'pack': 'jimjam',
+        'key_filter': r'^dil_fr_',
+        'extra_files': {
+            '10-core-modhouse.js': 'core/modhouse/10-core-modhouse.js',
+            '20-modhouse-donors.js': 'core/modhouse/20-modhouse-donors.js',
+            '50-db-wrecks.js': 'biomes/dambasins/src/50-db-wrecks.js',
+            '88s0-nb-hulk-record.js': 'kits/north-basin/src/40-nb-hulk-record.js',
+            '88s1-nb-graveyard.js': 'kits/north-basin/src/42-nb-graveyard.js',
+            '88s-dil-frontier-record.js': 'kits/dilihan/extra/88s-dil-frontier-record.js',
+            '88t-dil-frontier-plan.js': 'kits/dilihan/extra/88t-dil-frontier-plan.js',
+            '88u-dil-frontier-houses.js': 'kits/dilihan/extra/88u-dil-frontier-houses.js',
+            '88v-dil-boatmurder.js': 'kits/dilihan/extra/88v-dil-boatmurder.js',
+        },
+        'defaultDoorH': 2.3,
+        'access': 'ground',
+    },
 ]
 
 NEW_KIT_BY_ID = {k['id']: k for k in NEW_KITS}
@@ -2961,6 +3008,9 @@ NEW_KIT_TEX_FALLBACKS = {
     'xanadu-citadel': ['settlements/xanadu/tex', 'kits/qiblai/tex', 'settlements/iziz/tex'],
     'tabisti-desert': ['kits/tabisti/tex', 'kits/desert-nomads/tex'],
     'pylon-ancients': ['settlements/iziz/tex', 'kits/iziz-vernacular/tex', 'kits/ancients/tex'],
+    'yuni-frontier': ['settlements/yuni/tex', 'kits/north-basin/tex'],
+    'highlands-frontier': ['kits/north-basin/tex', 'kits/highlands/tex'],
+    'dilihan-frontier': ['settlements/jimjam/tex', 'kits/north-basin/tex'],
 }
 
 # Equivalent Godot `res://../...` paths (since Godot project root is `godot/`):

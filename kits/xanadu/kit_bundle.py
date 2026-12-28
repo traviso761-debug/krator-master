@@ -103,8 +103,8 @@ def files(scrap=False, qiblai=False, modular=False, temples=False, atitlan=False
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
         names.update({f: os.path.join(HERE, 'extra', f) for f in ATITLAN})
-    if garden:   # the extra 8 m garden tiles & shrines (88m, 88n), opt-in
-        names.update({f: os.path.join(HERE, 'extra', f) for f in GARDEN_EXTRA})
+    if garden:   # the 8 m garden tiles & shrines (88m, 88n, now in src/)
+        names.update({f: os.path.join(SRC, f) for f in GARDEN_EXTRA})
     if modular:
         names['08-core-rand.js'] = os.path.join(ROOT, 'core', 'rand', '08-core-rand.js')
         names['10-core-modhouse.js'] = os.path.join(ROOT, 'core', 'modhouse', '10-core-modhouse.js')
@@ -199,7 +199,7 @@ function xakDims() { var out = {}; VERN.order.forEach(function (k) { var D = VER
    frame (xnAsbadRotors, src/76-xa-farm.js); [] for any other def */
 function xakRotors(key, v) { return key === 'xa_windmill' ? xnAsbadRotors({ v: v | 0 }) : []; }
 function xakBind(K) { if (!K || !K.bindMat || !K.packed || !K.packed('xanadu', 'xWash')) return null; return K.bindMat('xanadu', MAT, { tile: K.ANCIENT_TILES }); }
-return { proto: xakProto, dims: xakDims, bind: xakBind, rotors: xakRotors, VERN: VERN, MAT: MAT, ticks: TICKS, errors: XAK_ERRS };
+return { proto: xakProto, dims: xakDims, bind: xakBind, rotors: xakRotors, doors: typeof XS_DOORS !== 'undefined' ? XS_DOORS : null, VERN: VERN, MAT: MAT, ticks: TICKS, errors: XAK_ERRS };
 '''
 
 

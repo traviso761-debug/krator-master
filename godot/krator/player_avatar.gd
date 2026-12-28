@@ -26,7 +26,7 @@ const ETERNIAN_HUMAN_SKINS: Array[String] = [
 	"#f0d5be", "#dfb896", "#c69670", "#9c6d4c",
 ]
 
-# Verified standing looping idle clips shared across both mpfb_male and mpfb_female rigs.
+# Verified standing looping idle clips shared across both mpfb_male and mpfb_female rigs (Dozing alone sits, on the ground).
 const ALLOWED_IDLE_CLIPS: Array[Dictionary] = [
 	{"id": "idle", "label": "Idle"},
 	{"id": "idle_1", "label": "Idle 1"},
@@ -47,7 +47,7 @@ const ALLOWED_IDLE_CLIPS: Array[Dictionary] = [
 	{"id": "stretch", "label": "Stretch"},
 	{"id": "confused", "label": "Confused Scratch"},
 	{"id": "mirror", "label": "Mirror Viewing"},
-	{"id": "dozing", "label": "Dozing"},
+	{"id": "sit_floor_doze", "label": "Dozing"},
 	{"id": "unarmed_guard", "label": "Martial Guard"},
 ]
 
@@ -1266,6 +1266,8 @@ static func sanitize_preset(raw: Dictionary) -> Dictionary:
 		nm = random_cultural_name(cid, gender, absi(sd))
 
 	var idle_raw := String(raw.get("idle_clip", "idle")).strip_edges()
+	if idle_raw == "dozing":                # (saved when Dozing was the chair's clip: they sit on the ground with it now)
+		idle_raw = "sit_floor_doze"
 	var idle_clean := idle_raw if is_allowed_idle_clip(idle_raw) else "idle"
 
 	var tier_s := String(raw.get("tier", "")).strip_edges()
@@ -1906,6 +1908,7 @@ static func attach_to_walker(parent_node: Node3D, foot_offset_y: float = 0.0, fa
 		fallback_mesh.visible = false
 	if parent_node != null:
 		parent_node.add_child(rig)
+		parent_node.add_to_group(&"k_trampler")
 	rig.reload_from_active_preset()
 	return rig
 
@@ -1922,6 +1925,11 @@ class WalkerAvatarRig extends Node3D:
 	var current_yaw: float = 0.0
 	var current_clip: String = "idle"
 	var _yaw_initialized: bool = false
+	const KCharLocomotionScript := preload("res://krator/character/kchar_locomotion.gd")
+	var _yaw_prev: float = 0.0
+	var lean_in: bool = true              # the lean into a turn (KCharLocomotion)
+	var foot_ik: bool = true              # the feet placed on stairs and slopes (KCharFootIK)
+	var ground_query := Callable()        # Callable(world: Vector3) -> float: a host whose ground is not a collider sets it
 	var hero: Node3D = null            # --hero-pc: krator/hero/hero_stand_in.gd stands where the figure would (the figure stays, hidden)
 	var _hero_asked: int = -1
 	var legs: KCharStride = null       # the clip and its pace by the speed gone at, so the feet hold the ground
@@ -2106,8 +2114,37 @@ class WalkerAvatarRig extends Node3D:
 			legs.change(want_clip)
 			current_clip = want_clip
 
+		# the lean into a turn, and the feet on stairs and slopes
+		var yaw_rate := wrapf(current_yaw - _yaw_prev, -PI, PI) / dt if dt > 1e-4 else 0.0
+		_yaw_prev = current_yaw
+		if absf(yaw_rate) > 12.0:               # the first frame shown, a snap of the yaw: no turn to lean into
+			yaw_rate = 0.0
+		fig.lean = KCharLocomotionScript.lean_angle(h_spd, yaw_rate) if lean_in else 0.0
+		fig.foot_ik = foot_ik
+		fig.foot_ik_hold = false
+		if not fig.foot_ground.is_valid() or fig.foot_ground.get_object() == self:
+			fig.foot_ground = ground_query if ground_query.is_valid() else Callable(self, "_ray_ground")
+
 		fig.cloth = true
 		legs.step(dt, clip_rate)
+
+	## the ground under a world point, by a ray against what the walker's body stands on (its collision mask): floors
+	## indoors and stairs count. NAN where nothing is within reach of a foot
+	func _ray_ground(wp: Vector3) -> float:
+		if not is_inside_tree():
+			return NAN
+		var w3 := get_world_3d()
+		if w3 == null or w3.direct_space_state == null:
+			return NAN
+		var y0 := global_position.y
+		var q := PhysicsRayQueryParameters3D.create(Vector3(wp.x, y0 + 0.55, wp.z), Vector3(wp.x, y0 - 0.65, wp.z))
+		var body := get_parent() as CollisionObject3D
+		if body != null:
+			q.collision_mask = body.collision_mask
+			q.exclude = [body.get_rid()]
+		var hit := w3.direct_space_state.intersect_ray(q)
+		# (and the lumps the ground is drawn with there and the body does not feel: he is lifted by them himself, foot_lift)
+		return float((hit["position"] as Vector3).y) + NearLift.at(wp.x, wp.z) if not hit.is_empty() else NAN
 
 	func sync_mounted(
 		dt: float,
@@ -2144,5 +2181,7 @@ class WalkerAvatarRig extends Node3D:
 				fig.play("sit")
 			fig.seat_legs("sit")
 			current_clip = "sit"
+		fig.foot_ik_hold = true                # riding: the saddle has the legs
+		fig.lean = 0.0
 		fig.cloth = true
 		fig._process(clampf(dt, 0.0, 0.05))

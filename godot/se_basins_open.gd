@@ -520,6 +520,20 @@ static func _rock_place_k(x: float, z: float, cls: String, rg: RefCounted) -> Ve
 	return RICOCHET_ROCKS[cls]
 
 
+## THE MAP (se_basins/sb_map.gd): the host's minimap painted from the ground round the eye, its places named. --no-map: blank
+var map: Node = null
+
+
+func _setup_hud() -> void:
+	super._setup_hud()
+	if region == null or not metrics.get("ground_loaded", false) or OS.get_cmdline_user_args().has("--no-map"):
+		return
+	map = preload("res://se_basins/sb_map.gd").new()
+	map.name = "Map"
+	add_child(map)
+	map.call("setup", self)
+
+
 ## the station's pin in the scene frame (INF where it has none)
 func station_point(sid: String) -> Vector2:
 	var p: Vector2 = region.call("station_point", sid) if region != null else Vector2(INF, INF)

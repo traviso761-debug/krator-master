@@ -646,6 +646,33 @@ func find_route(a: Vector2, b: Vector2, ta: String = "rim", tb: String = "rim", 
 	return out
 
 
+## game minutes a walk between two places takes (es_dead.gd plans a funeral by it), door to door along the walker's own
+## route: the stair at its slower pace, and for a hoist half a cycle's wait (the mean) and the ride. An estimate: no
+## seat is booked. Cached by the pair, and worked out again if either door has moved (a landing's target, a body)
+var _walk_cache := {}                # "<a>><b>" -> [door a, door b, minutes]
+func _walk_min(a: String, b: String) -> float:
+	if not places.has(a) or not places.has(b) or a == b:
+		return 0.0
+	var pa: Dictionary = places[a]
+	var pb: Dictionary = places[b]
+	var key := a + ">" + b
+	var hit: Array = _walk_cache.get(key, [])
+	if not hit.is_empty() and hit[0] == pa["door"] and hit[1] == pb["door"]:
+		return float(hit[2])
+	var r := find_route(pa["door"], pb["door"], str(pa["tier"]), str(pb["tier"]), float(pa["y"]), float(pb["y"]))
+	var pts: Array = r["pts"]
+	var kinds: Array = r["kinds"]
+	var t := 0.0
+	for i in range(1, pts.size()):
+		var kind: String = str(kinds[i])
+		if kind.begins_with("hoist:"):
+			t += HOIST_CYCLE * 0.5 + HOIST_RIDE
+		else:
+			t += (pts[i - 1] as Vector2).distance_to(pts[i]) / (WALK_M_MIN * (STAIR_SLOW if kind == "stair" else 1.0))
+	_walk_cache[key] = [pa["door"], pb["door"], t]
+	return t
+
+
 var _mids := {}
 const ROUTE_TOL := 0.35            # a corner dropped from a route if the straight line passes within this of it
 
@@ -2916,7 +2943,10 @@ func _tick_raid() -> void:
 			_strike()
 			raid["state"] = "contact"
 			st = "contact"
-	if st == "fight" and (not _frames_live() or clock_min >= float(raid["t_end"])):
+	if st == "fight" and _frames_live() and fight != null and bool(fight.get("active")):
+		_hold_raid()
+	elif st == "fight" and (not _frames_live() or clock_min >= float(raid["t_end"])):
+		# nobody is watching any more (the frames stopped), or it was never joined
 		fight_abort()
 		st = "contact"
 	if st == "contact" and clock_min >= float(raid["t_clear"]):
@@ -2933,6 +2963,17 @@ func _tick_raid() -> void:
 				_choose_task(c)
 	if str(raid["state"]) == "over" and clock_min >= float(raid["t_gone"]):
 		raid = {}
+
+
+## while a landing is fought for real it is not over: its end, and the all-clear and the way home after it, are kept ahead of
+## the clock till the fight ends by itself (es_fight.gd: one side beaten, or its own time limit) and fight_result sets them
+## anew. Everybody's tasks go by these: the boarders stay ashore, their cutter waits, the guards and crews hold the line
+const HOLD_MIN := 1.0            # sim minutes ahead
+func _hold_raid() -> void:
+	var by: float = clock_min + HOLD_MIN - float(raid["t_end"])
+	if by > 0.0:
+		for k: String in ["t_end", "t_clear", "t_gone"]:
+			raid[k] = float(raid[k]) + by
 
 
 func _frames_live() -> bool:
@@ -2965,11 +3006,22 @@ func fight_result(outcome: String, killed: int, lancers_down: int = 0) -> void:
 	metrics["raids_fought"] = int(metrics.get("raids_fought", 0)) + 1
 
 
+## a raid that was to be fought for real is settled without that: nobody is watching any more, or the two sides never met.
+## The fight lets go of everyone; one in which somebody has fallen is called as it stands (fight_result), else the raid is
+## rolled after all
 func fight_abort() -> void:
 	if raid.is_empty() or str(raid["state"]) != "fight":
 		return
+	if fight != null and bool(fight.call("give_up")):
+		return
 	_strike()
 	raid["state"] = "contact"
+
+
+## one wounded in a fight that was given up: brought in, and at home till the all-clear
+func bring_in(c: Dictionary) -> void:
+	_assign(c, str(c["home"]), "SHELTER", maxf(1.0, float(raid["t_clear"]) - clock_min))
+	_arrive_now(c)
 
 
 func clock_cap() -> float:
@@ -4228,16 +4280,27 @@ const POOL_TOWN := 62
 const FAR_MESH_M := 22.0
 const POOL_GUARD := 8
 const POOL_RAIDER := 12
+## what the crowd has the port's people do where they stand (krator/sim_crowd.gd, doing_of): for each act, and for WORK by the
+## role, the lot's key or its kind. An act that is not here (CART, beside the cart) is stood through
+const DOING := {
+	"SOCIALIZE": {"act": "SOCIALIZE"}, "RELAX": {"act": "RELAX"}, "COOL_OFF": {"act": "RELAX"}, "DRINK": {"act": "DRINK"}, "BUY": {"act": "BUY"},
+	"PLAY": {"act": "SOCIALIZE"},             # (the crowd's bodies are all grown: at PLAY they would jump on the spot)
+	"LOAD": {"act": "LOAD"}, "UNLOAD": {"act": "UNLOAD"}, "SALLY": {"act": "GUARD"}, "DEFEND": {"act": "GUARD"}, "guard": {"act": "GUARD"},
+	"terrace": {"act": "FARM", "trade": "farmhands and ploughmen"}, "et_paddy": {"act": "FARM"},
+	"et_mushroom_cellar": {"act": "FARM", "trade": "mushroom growers"}, "et_tea_garden": {"act": "HARVEST_TEA"}, "et_wrack_heap": {"act": "GATHER"},
+	"et_goat_fold": {"act": "FEED", "furniture": "trough"}, "et_stock_pens": {"act": "FEED", "furniture": "trough"},
+	"harbor": {"act": "LOAD"}, "hoist": {"act": "LOAD"}, "et_dock": {"act": "LOAD"}, "et_canal_landing": {"act": "LOAD"}, "et_ferry_landing": {"act": "LOAD"},
+	"et_fish_landing": {"act": "FISH"}, "market": {"act": "SELL"},
+}
 
 
 func _configure_pool() -> void:
 	if crowd == null:
 		return
 	var specs: Array[Dictionary] = []
-	var sd := 7400
+	# (the seeds are counted on the list: a lambda has its own copy of a local, and a count kept in one gave everybody one seed)
 	var mk := func(id: String, people: String, tier: String, body: String, group: String) -> Dictionary:
-		sd += 37
-		return {"id": id, "people": people, "tier": tier, "body": body, "seed": sd, "group": group,
+		return {"id": id, "people": people, "tier": tier, "body": body, "seed": 7400 + 37 * (specs.size() + 1), "group": group,
 			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, 100, 0), 5.0)]}}
 	var town_roles: Array = ["household", "bp_rigger", "bp_terrace", "bp_smith", "bp_factor", "bp_mariner", "bp_envoy", "household"]
 	for i in range(POOL_TOWN):
@@ -4252,6 +4315,7 @@ func _configure_pool() -> void:
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("far_mesh_dist", FAR_MESH_M)
+	crowd.set("will_do", DOING.values())
 	for i in range(specs.size()):
 		_pool_groups[i] = str(specs[i]["group"])
 
@@ -4298,6 +4362,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		metrics["outdoor"] = outdoor
 		for g: String in cands.keys():
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var had := _slot_to_cit
 		_slot_to_cit = {}
 		var used := {}
 		if fight != null:
@@ -4305,16 +4370,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			for ps: Variant in pins:
 				_slot_to_cit[int(ps)] = str(pins[ps])
 				used[str(pins[ps])] = true
-		for i in range(npcs.size()):
-			if _slot_to_cit.has(i):
-				continue
-			var lst: Array = cands.get(str(_pool_groups.get(i, "town")), [])
-			while not lst.is_empty():
-				var pick: Array = lst.pop_front()
-				if not used.has(pick[1]):
-					used[pick[1]] = true
-					_slot_to_cit[i] = str(pick[1])
-					break
+		for g: String in cands.keys():
+			var slots := range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "town")) == g and not _slot_to_cit.has(i))
+			var near := (cands[g] as Array).filter(func(n: Array) -> bool: return not used.has(n[1]))
+			_slot_to_cit.merge(KratorSimCrowdScript.keep_bodies(had, near, slots))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 	var extras := {}
@@ -4338,6 +4397,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(dr2["moving"])
 			y = float(dr2.get("y", NAN))
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
+			e["doing"] = {}
 		else:
 			var c2 := _cit(cid)
 			if c2.is_empty():
@@ -4348,6 +4408,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			moving = bool(cp2["moving"])
 			y = float(cp2.get("y", NAN))
 			e["idle_clip"] = "idle"
+			var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"])
+			e["doing"] = KratorSimCrowdScript.doing_of(c2, places.get(str(c2["place"]), {}), DOING) if there else {}
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
 				e.erase("priority")

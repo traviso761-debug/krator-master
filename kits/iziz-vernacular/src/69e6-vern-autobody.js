@@ -36,13 +36,13 @@ const VAUTO={matched:0,byKey:{},busy:false,
    // an INSET body (the item's `inset: true`: Xanadu's battered and stepped stacks, planned on the footprint every storey
    // shares, inside the builder's blocks): a block that holds the footprint, at most 5 m wider a side, is one of its storeys
    // (1.8 m until 2026-11-10: the temples', the guild halls' and the manors' blocks stayed solid, their rooms sealed in them)
-   const inset=S.inset&&(()=>{const c=loc(x,z,0,0,0),q=S.poly,cx=q.reduce((a,p)=>a+p[0],0)/4,cz=q.reduce((a,p)=>a+p[1],0)/4,c2=Math.cos(ry||0),s2=Math.sin(ry||0);
-    return q.every(p=>{const dx=p[0]-c[0],dz=p[1]-c[1],lx=dx*c2-dz*s2,lz=dx*s2+dz*c2;return Math.abs(lx)<=w*m/2+.15&&Math.abs(lz)<=d*m/2+.15&&Math.abs(lx)>=w*m/2-5&&Math.abs(lz)>=d*m/2-5;})&&Math.hypot(cx-x,cz-z)<2;})();
-   if(inset||K.every(p=>S.poly.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.6))){
-    // a box spanning several storeys (one block for a two-storey wall) is the lowest storey's: it takes that one's floor
-    if(S.level)for(const S0 of VAUTO.shells(item))if(S0.level===0&&S0.id.split('.')[0]===S.id.split('.')[0]&&y<S0.top-.6)return S0;
-    return S;}}
-  return null;},
+    const inset=S.inset&&(()=>{const c=loc(x,z,0,0,0),q=S.poly,cx=q.reduce((a,p)=>a+p[0],0)/4,cz=q.reduce((a,p)=>a+p[1],0)/4,c2=Math.cos(ry||0),s2=Math.sin(ry||0);
+     return q.every(p=>{const dx=p[0]-c[0],dz=p[1]-c[1],lx=dx*c2-dz*s2,lz=dx*s2+dz*c2;return Math.abs(lx)<=w*m/2+.15&&Math.abs(lz)<=d*m/2+.15&&Math.abs(lx)>=w*m/2-5&&Math.abs(lz)>=d*m/2-5;})&&Math.hypot(cx-x,cz-z)<1.2;})();
+    if(inset||K.every(p=>S.poly.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.6))){
+     // a box spanning several storeys (one block for a two-storey wall) is the lowest storey's: it takes that one's floor
+     if(S.level)for(const S0 of VAUTO.shells(item))if(S0.level===0&&S0.id.split('.')[0]===S.id.split('.')[0]&&y<S0.top-.6)return S0;
+     return S;}}
+   return null;},
  // a matched box as a hollow body (69e vnBody), noted for its floor
  body(S,item,x,y,z,w,h,d,ry,c,k){const C=VERN.cur,B=vnBody(item,x,y,z,w,h,d,ry,c,{t:S.inset?Math.min(.35,S.t):Math.max(.2,Math.min(.6,S.t)),floor:false,k:k||0});   // an inset body's walls no thicker than its plan's: their lean never reaches the rooms
   if(!B)return null;B.shell=S;VAUTO.matched++;VAUTO.byKey[C.D.key]=(VAUTO.byKey[C.D.key]||0)+1;return B;},
@@ -61,8 +61,8 @@ function vaBattered(flat,x,y,z,w,h,d,ry,c,k){const C=VERN.cur;if(!C||!C.hollow||
   const low=new Map();for(const B of C.hollow)if(B.shell&&(!low.has(B.shell)||B.y<low.get(B.shell).y))low.set(B.shell,B);
   for(const [S,B] of low){if(S.floor===false)continue;const t=B.t,fy=Math.max(B.y,S.y),fw=B.w*(1-B.k*Math.max(0,Math.min(1,(fy-B.y)/B.h)))-2*t+.02,
     fd=B.d*(1-B.k*Math.max(0,Math.min(1,(fy-B.y)/B.h)))-2*t+.02;
-   if(fy-B.y>.06)vB(B.item,B.x,B.y,B.z,fw,fy-B.y-.04,fd,B.ry,B.c);
-   vB('vWood',B.x,fy-.04,B.z,fw,.04,fd,B.ry,vC(VPAL.woodMid[0]).multiplyScalar(.82));
+   if(fy-B.y>.06)vB(B.item,B.x,B.y,B.z,fw,fy-B.y-.02,fd,B.ry,B.c);
+   vB('vWood',B.x,fy-.02,B.z,fw,.04,fd,B.ry,vC(VPAL.woodMid[0]).multiplyScalar(.82));
    // an INSET shell's band (between the block's hollow wall and the rooms planned inside it) is floor a walker crosses from
    // the block's door to the rooms' (2026-11-10): in core/walk, untagged as a room's, so the audit reads it as a way, not a floor
    if(S.inset&&typeof KWALK!=='undefined'){const P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const q=loc(B.x,B.z,a*fw/2,b*fd/2,B.ry),v=IZDOOR._w(q[0],fy,q[1]);return[v[0],v[2],v[1]];});
@@ -101,19 +101,20 @@ VAUTO.doors={planned:0,cut:0,uncut:0,first:[]};
 (globalThis.KDOORCUT=globalThis.KDOORCUT||{}).vauto=VAUTO.doors;
 function vaDoorUncut(C,b,d,why){const T=VAUTO.doors;T.uncut++;if(T.first.length<12)T.first.push({key:C.D&&C.D.key,body:b.id||null,door:d.id||d.to||null,at:d.at,why});}
 function vaPlanDoors(C){const it=C.ixItem;if(!it)return;
- for(const b of it.bodies||[])for(const d of b.doors||[]){if(!d.at)continue;VAUTO.doors.planned++;const y=b.y==null?0:b.y,P=b.poly;
+ for(const b of it.bodies||[])for(const d of b.doors||[]){if(!d.at)continue;VAUTO.doors.planned++;const y=b.y==null?0:b.y,P=(b.levels&&b.levels[0]&&b.levels[0].poly)||b.poly;
   // the door's face: the edge of the footprint it stands on, its outward yaw
   let best=null,bd=1e9;for(let i=0;i<P.length;i++){const a=P[i],q=P[(i+1)%P.length],ex=q[0]-a[0],ez=q[1]-a[1],L2=ex*ex+ez*ez||1,
    t=Math.max(0,Math.min(1,((d.at[0]-a[0])*ex+(d.at[1]-a[1])*ez)/L2)),dd=Math.hypot(d.at[0]-a[0]-ex*t,d.at[1]-a[1]-ez*t);if(dd<bd){bd=dd;best=[ex,ez];}}
   if(!best||bd>.6){vaDoorUncut(C,b,d,'off the footprint ('+(best?Math.round(bd*100)/100+' m from its nearest edge':'no edge')+')');continue;}const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cz=P.reduce((s,p)=>s+p[1],0)/P.length;
   let nx=best[1],nz=-best[0];const nl=Math.hypot(nx,nz)||1;nx/=nl;nz/=nl;if(nx*(d.at[0]-cx)+nz*(d.at[1]-cz)<0){nx=-nx;nz=-nz;}
-  const ry=Math.atan2(nx,nz),F=vnFaceOf(d.at[0],y+.1,d.at[1],ry);const w=(d.w==null?1:d.w);
+  const ry=Math.atan2(nx,nz),F=vnFaceOf(d.at[0],y+.1,d.at[1],ry);const w=(d.w==null?1:d.w),dh=(d.h==null?2.2:d.h);
   // an INSET body's room line stands 0.46-0.86 m inside the battered block's base face, past vnFaceOf's 0.4 m: the face is
-  // looked for outward along the door's normal, and a door its builder cut there (xfRange) counts as cut (counting only)
-  if(!F){let G=null;for(let s=.2;s<=1.01&&!G;s+=.2)G=vnFaceOf(d.at[0]+nx*s,y+.1,d.at[1]+nz*s,ry);
+  // looked for outward along the door's normal, and cut if the builder cut no opening there
+  if(!F){let G=null,gS=0;for(let s=.2;s<=1.01&&!G;s+=.2){G=vnFaceOf(d.at[0]+nx*s,y+.1,d.at[1]+nz*s,ry);if(G)gS=s;}
    if(G&&G.B.ops.some(o=>o.door&&o.face===G.face&&Math.abs(o.u-G.u)<(o.w+w)/2+.3)){VAUTO.doors.cut++;continue;}
+   if(G&&vaOpen(d.at[0]+nx*gS,y,d.at[1]+nz*gS,ry,w,dh,true)){VAUTO.doors.cut++;const m=loc(d.at[0]+nx*gS,d.at[1]+nz*gS,0,-G.B.t/2,ry);IZDOOR.leaf(m[0],y,m[1],ry,w*.96,dh-.04,.07,null);VAUTO.planDoors=((VAUTO.planDoors==null?0:VAUTO.planDoors))+1;continue;}
    vaDoorUncut(C,b,d,G?'its face, outward of the room line, holds no opening':'on no hollow face (the block it stands on was drawn solid)');continue;}
   if(F.B.ops.some(o=>o.door&&o.face===F.face&&Math.abs(o.u-F.u)<(o.w+w)/2+.3)){VAUTO.doors.cut++;continue;}
-  if(!vaOpen(d.at[0],y,d.at[1],ry,w,(d.h==null?2.2:d.h),true)){vaDoorUncut(C,b,d,'the cut found no face');continue;}VAUTO.doors.cut++;const m=loc(d.at[0],d.at[1],0,-F.B.t/2,ry);IZDOOR.leaf(m[0],y,m[1],ry,w*.96,((d.h==null?2.2:d.h))-.04,.07,null);VAUTO.planDoors=((VAUTO.planDoors==null?0:VAUTO.planDoors))+1;}}
+  if(!vaOpen(d.at[0],y,d.at[1],ry,w,dh,true)){vaDoorUncut(C,b,d,'the cut found no face');continue;}VAUTO.doors.cut++;const m=loc(d.at[0],d.at[1],0,-F.B.t/2,ry);IZDOOR.leaf(m[0],y,m[1],ry,w*.96,dh-.04,.07,null);VAUTO.planDoors=((VAUTO.planDoors==null?0:VAUTO.planDoors))+1;}}
 {const fl1=vnHollowFlush;vnHollowFlush=function(C){if(C.ixItem)try{vaPlanDoors(C);}catch(e){reportErr('vaPlanDoors '+(C.D&&C.D.key)+': '+e);}return fl1.apply(this,arguments);};}
 function vaWrapRoom(f0){return function(x,y,z,w,h,d,ry){if(vaOpen(x,y,z,ry,w,h,false))return;return f0.apply(this,arguments);};}

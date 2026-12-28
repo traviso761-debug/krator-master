@@ -10,8 +10,8 @@
 > 2. **Great Godot Biome Port + Kit Refresh (`>= Oidong / High Rift` Bar):** Immediately post-rebuild, port **all biomes** to native Godot 4.7.2 using Forward+ graphical headroom to the fullest — denser canopies, thicker 3D foliage (no stick plants), **all plant growth stages**, open-world cut deployment scaffolding, and an **automated check guaranteeing 100% of biome features (travertines, prismatic springs, etc.) appear on the open-world map** — alongside refreshing previously ported building & vehicle/object kits *(character models/props stay with the character/props session)*.
 > 3. **Settlements Port With Open-World Slices -> One Grand Sim:** Standalone settlements are not ported ahead of their region unless already Godot-native or on an open-world cut. Extend **`Oidong / High Rift` -> `Xanadu`** (ported + live sim & economy) -> **`Catch / Bowl`** -> **`West Rift`**, annealing parallel mechanics testbeds (e.g. **`Jimjam` & environs**) as borders meet into **one unified Grand Simulation covering the entire map**. See `HANDOFF-REBUILD.md` (top section) and `TODO.md`.
 
-The direction is set (`biomes/WORLD.md`, Travis, Oct 2026): three.js generates and previews, Godot runs the open
-world. This file is the repo-wide plan for getting there. It says how to audit every module, which parts are
+The direction was first set in October 2026 (`biomes/WORLD.md`): three.js generates and previews, Godot runs the open
+world. Since 2026-12-15 Godot does both, as the note above says. This file is the repo-wide plan for getting there. It says how to audit every module, which parts are
 browser-native and get quarantined or retired, which parts cross over as data, and in what order. The per-module
 contracts already written stay the authority for their modules: `biomes/GODOT.md` (flora), `core/atmos/GODOT.md`
 (the air), `settlements/yuni/GAME_EXPORT.md` (buildings, doors, interiors). `TODO.md` tags each feature idea

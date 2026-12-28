@@ -16,6 +16,7 @@ extends RefCounted
 ## Not here yet: the scene's water craft, its crowd and its gardens' own placer (xs_lake_flora.gd); the world's plants plant
 ## the ring round a town (xa_flora.gd's garden trees outside the core).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaLakeHarbour := preload("res://xanadu/xa_lake_harbour.gd")
@@ -185,9 +186,9 @@ func update(cam_global: Vector3) -> void:
 			if not _stage.is_empty():
 				return
 	if _task >= 0:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not KWorkers.pump(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if not _stage.is_empty():
@@ -207,19 +208,19 @@ func update(cam_global: Vector3) -> void:
 			var T: Dictionary = T_v
 			if _centre_global(T).distance_to(cam_global) < maxf(float(T["mount_r"]) * WARM_K, float(T.get("warm_r", 0.0))):
 				_job = {"warm": true, "t0": Time.get_ticks_msec()}
-				_task = WorkerThreadPool.add_task(_warm.bind(_job), false, "lake towns' pack")
+				_task = KWorkers.track(WorkerThreadPool.add_task(_warm.bind(_job), false, "lake towns' pack"), "lake towns' pack")
 				return
 	if best.is_empty():
 		return
 	_job = _new_job(best)
 	_job["staged"] = true
-	_task = WorkerThreadPool.add_task(_build.bind(_job), false, "lake town %s" % best["key"])
+	_task = KWorkers.track(WorkerThreadPool.add_task(_build.bind(_job), false, "lake town %s" % best["key"]), "lake town %s" % best["key"])
 
 
 ## at once on the main thread (a shot's jump, a test): `key` the town's, else every town within its mount_r of `at` (global)
 func mount_now(key: String = "", at := Vector3.INF) -> int:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if not _stage.is_empty():

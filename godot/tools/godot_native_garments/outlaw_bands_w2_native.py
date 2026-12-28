@@ -138,7 +138,7 @@ def build_bf04(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(pk + [ob.bedroll(f"{px}_rv_roll", oc, p_bedroll), ob.coil(f"{px}_rv_rope", oc, p_rope)])))
     outs["bf04_reiver"] = outfit("bf04_reiver", s, f"{px}_raddle_bonnet", f"{px}_raddle_tunic", f"{px}_chalked_gloves",
                                  f"{px}_smoked_trews", f"{px}_brogue_boots", f"{px}_raid_roll",
-                                 {"R": "msh_clan_jarl_broadsword", "L": "msh_clan_bronze_buckler"})
+                                 {"R": "bdt_rv_free_clan_broadsword", "L": "clan_turned_bronze_disc"})
 
     # ---- toll-man ---------------------------------------------------------------------------------------------
     p_hat = P("rv_smoke_dk", 0.05, [B("bottom", 0.0, 0.02, "solid", "rv_raddle")], fabric="cloth.felt.boiled")
@@ -159,7 +159,7 @@ def build_bf04(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(pk2 + [ledger, ob.bedroll(f"{px}_tm_roll", oc2, p_bedroll, dz=0.13)])))
     outs["bf04_tollman"] = outfit("bf04_tollman", s, f"{px}_toll_hat", f"{px}_toll_coat", f"{px}_chalked_gloves",
                                   f"{px}_smoked_trews", f"{px}_brogue_boots", f"{px}_toll_box",
-                                  {"R": "sk_paktong_steelyard_scale"})
+                                  {"R": "sk_paktong_steelyard_scale", "L": "bdt_rv_tolled_bale"})
 
     # ---- company sergeant -------------------------------------------------------------------------------------
     p_steel = P("rv_smoke_dk", 0.03, [B("bottom", 0.0, 0.03, "solid", "rv_bronze")], fabric="metal.steel.hammered")
@@ -183,7 +183,7 @@ def build_bf04(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        pf.forged_plate_gauntlets(f"{px}_sg_glv", p_bronze, p_chalk, couter=False, f0=0.46)))
     outs["bf04_sergeant"] = outfit("bf04_sergeant", s, f"{px}_raddle_helm", f"{px}_sergeant_brig", f"{px}_sergeant_gauntlets",
                                    f"{px}_smoked_trews", f"{px}_brogue_boots", f"{px}_sergeant_roll",
-                                   {"R": "msh_clan_jarl_broadsword", "L": "msh_clan_bronze_buckler"})
+                                   {"R": "bdt_rv_free_clan_broadsword", "L": "bdt_rv_red_chalk_skein"})
     return items, outs
 
 
@@ -262,7 +262,7 @@ def build_pf07(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_oilskin_roll", "Lake Reaver Oarsman's Oilskin Roll & Mooring Rope", "back",
                        ob.lock_back(pk + [ob.bedroll(f"{px}_oa_roll", oc, p_oil), ob.coil(f"{px}_oa_rope", oc, p_rope)])))
     outs["pf07_oarsman"] = outfit("pf07_oarsman", s, f"{px}_lye_cap", f"{px}_oar_smock", f"{px}_lye_hands",
-                                  f"{px}_tarred_trews", f"{px}_oilskin_boots", f"{px}_oilskin_roll", {"R": "oar"})
+                                  f"{px}_tarred_trews", f"{px}_oilskin_boots", f"{px}_oilskin_roll", {"R": "bdt_lr_lye_hook"})
 
     # ---- steersman --------------------------------------------------------------------------------------------
     items.append(PIECE(f"{px}_oilskin_hood", "Lake Reaver Steersman's Tarred Oilskin Hood", "head",
@@ -277,7 +277,8 @@ def build_pf07(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_lamp_pack", "Lake Reaver Steersman's Bronze Night-Lamp & Oilskin Roll", "back",
                        ob.lock_back(pk2 + [lamp, ob.bedroll(f"{px}_st_roll", oc2, p_oil, dz=0.12)])))
     outs["pf07_steersman"] = outfit("pf07_steersman", s, f"{px}_oilskin_hood", f"{px}_steer_coat", f"{px}_lye_hands",
-                                    f"{px}_tarred_trews", f"{px}_oilskin_boots", f"{px}_lamp_pack", {"R": "oar"})
+                                    f"{px}_tarred_trews", f"{px}_oilskin_boots", f"{px}_lamp_pack",
+                                    {"R": "bdt_lr_lye_hook", "L": "bdt_lr_oar_badge"})
 
     # ---- oar-thane --------------------------------------------------------------------------------------------
     p_scale = P("lr_bronze", 0.03, [B("bottom", 0.0, 0.03, "solid", "lr_verdigris")], [PN(0.0, 1.0, "lamellar_scale", "lr_verdigris", "lr_bronze", 0.12)],
@@ -300,7 +301,7 @@ def build_pf07(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(ob.cape_over(f"{px}_th", torso_th, P("lr_lyegrey", 0.06, [B("bottom", 0.0, 0.08, "solid", "lr_firwhite")], fabric="cloth.wool.fulled")))))
     outs["pf07_oar_thane"] = outfit("pf07_oar_thane", s, f"{px}_thane_helm", f"{px}_thane_scale", f"{px}_thane_gauntlets",
                                     f"{px}_tarred_trews", f"{px}_oilskin_boots", f"{px}_thane_cape",
-                                    {"R": "msh_clan_jarl_broadsword", "L": "msh_clan_bronze_buckler"})
+                                    {"R": "bdt_lr_lye_hook", "L": "bdt_lr_oar_badge"})
     return items, outs
 
 
@@ -372,7 +373,9 @@ def build_pf08(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_oar_net_pack", "Bargewrecker's Hung Net & Oar (the Band's Mark)", "back", ob.lock_back(pk + oar_net_mark(f"{px}_fi_mark", oc))))
     for tid, head, beard in (("pf08_fisher", f"{px}_knit_cap", True), ("pf08_wrecker", f"{px}_night_mask", False)):
         outs[tid] = outfit(tid, s, head, f"{px}_gansey_apron", f"{px}_net_mitts", f"{px}_wool_breeks", f"{px}_wading_boots",
-                           f"{px}_oar_net_pack", {"R": "net"} if tid == "pf08_fisher" else {"R": "scr_weighted_capture_net"}, beard=beard)
+                           f"{px}_oar_net_pack",
+                           {"L": "bdt_bw_weighted_net"} if tid == "pf08_fisher" else {"R": "bdt_bw_barge_hook", "L": "bdt_bw_weighted_net"},
+                           beard=beard)
 
     # ---- net-and-hook man -------------------------------------------------------------------------------------
     tr2, slv2 = ob.tunic(f"{px}_hk", p_canvas, hem="knee")
@@ -387,7 +390,7 @@ def build_pf08(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(pk2 + oar_net_mark(f"{px}_hk_mark", oc2, w=0.18, h=0.20) + hooks)))
     for tid, head, beard in (("pf08_hookman", f"{px}_souwester", True), ("pf08_hookman_night", f"{px}_night_mask", False)):
         outs[tid] = outfit(tid, s, head, f"{px}_hook_coat", f"{px}_net_mitts", f"{px}_wool_breeks", f"{px}_wading_boots",
-                           f"{px}_net_hook_pack", {"R": "rep_nauen_barge_boathook"}, beard=beard)
+                           f"{px}_net_hook_pack", {"R": "bdt_bw_barge_hook", "L": "bdt_bw_weighted_net"}, beard=beard)
 
     # ---- speaker of the Thing ---------------------------------------------------------------------------------
     tr3, slv3 = ob.tunic(f"{px}_sp", p_rep, hem="knee")
@@ -404,7 +407,7 @@ def build_pf08(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                                                                              fabric="cloth.oilskin.tarred_seams")))))
     for tid, head, beard in (("pf08_speaker", f"{px}_speaker_cap", True), ("pf08_speaker_night", f"{px}_night_mask", False)):
         outs[tid] = outfit(tid, s, head, f"{px}_speaker_coat", f"{px}_net_mitts", f"{px}_wool_breeks", f"{px}_wading_boots",
-                           f"{px}_speaker_cloak", {"R": "rep_nauen_barge_boathook"}, beard=beard)
+                           f"{px}_speaker_cloak", {"R": "bdt_bw_barge_hook"}, beard=beard)
     return items, outs
 
 
@@ -473,7 +476,8 @@ def build_bf12(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_raid_pack", "Dust-Devil Raider's Waterskin & Goat-Hair Roll", "back",
                        ob.lock_back(pk + [skin, ob.bedroll(f"{px}_rd_roll", oc, p_goat, dz=0.12)])))
     outs["bf12_raider"] = outfit("bf12_raider", s, f"{px}_goathair_headcloth", f"{px}_buck_shirt", f"{px}_buck_gloves",
-                                 f"{px}_buck_leggings", f"{px}_hide_boots", f"{px}_raid_pack", {"R": "msh_dasri_camel_lance"})
+                                 f"{px}_buck_leggings", f"{px}_hide_boots", f"{px}_raid_pack",
+                                 {"R": "msh_dasri_silver_jambiya", "L": "bdt_ddv_painted_hand"})
 
     # ---- scout ------------------------------------------------------------------------------------------------
     lith, _q = ob.veil(f"{px}_lith", p_goat)
@@ -487,7 +491,7 @@ def build_bf12(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     case = lib.build_quiver_or_case_back(f"{px}_sc_case", torso_sc, p_buck_plain, p_goat, p_cord, fletch_paint=p_buck, n_projectiles=1, tilt_x=0.16)
     items.append(PIECE(f"{px}_gun_case", "Dust-Devil Scout's Fringed Long-Gun Case", "back", ob.lock_back(case)))
     outs["bf12_scout"] = outfit("bf12_scout", s, f"{px}_litham", f"{px}_scout_shirt", f"{px}_buck_gloves",
-                                f"{px}_buck_leggings", f"{px}_hide_boots", f"{px}_gun_case", {"R": "msh_dasri_jezail_musket"}, beard=False)
+                                f"{px}_buck_leggings", f"{px}_hide_boots", f"{px}_gun_case", {"R": "bdt_ddv_trade_musket"}, beard=False)
 
     # ---- war-party leader -------------------------------------------------------------------------------------
     a, b, up, bk, left, *_ = ob.head_landmarks_exact()
@@ -510,7 +514,8 @@ def build_bf12(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_goathair_cloak", "Dust-Devil War-Leader's Black Goat-Hair Cloak", "back",
                        ob.lock_back(ob.cape_over(f"{px}_wl", torso_wl, p_goat))))
     outs["bf12_war_party_leader"] = outfit("bf12_war_party_leader", s, f"{px}_horned_cap", f"{px}_war_shirt", f"{px}_buck_gloves",
-                                           f"{px}_buck_leggings", f"{px}_hide_boots", f"{px}_goathair_cloak", {"R": "msh_dasri_camel_lance"})
+                                           f"{px}_buck_leggings", f"{px}_hide_boots", f"{px}_goathair_cloak",
+                                           {"R": "msh_dasri_silver_jambiya", "L": "bdt_ddv_painted_hand"})
     return items, outs
 
 
@@ -580,7 +585,7 @@ def build_bf11(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(pk + [ob.coil(f"{px}_sh_rope", oc, p_rope, r_ring=0.080), bag])))
     outs["bf11_shadow"] = outfit("bf11_shadow", s, f"{px}_yak_veil_turban", f"{px}_shadow_silk", f"{px}_black_gloves",
                                  f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_rope_pack",
-                                 {"R": "msh_xanadu_straight_sword", "L": "xw_caltrop_bag"}, beard=False)
+                                 {"R": "ord_violet_dao", "L": "bdt_xb_caltrop_pouch"}, beard=False)
 
     # ---- the pilgrim disguise (the shadow's second outfit) -----------------------------------------------------
     p_pil = P("xb_pilgrim", 0.06, [B("bottom", 0.0, 0.06, "ob_xan_cholet", "xb_pilgrim_red", "xb_pilgrim", 0.12)], fabric="cloth.wool.fulled")
@@ -600,7 +605,8 @@ def build_bf11(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_pilgrim_bundle", "Pilgrim's Bedroll Bundle (a Shadow's Rope Inside)", "back",
                        ob.lock_back(pk2 + [ob.bedroll(f"{px}_pg_roll", oc2, p_pil, r=0.055)])))
     outs["bf11_shadow_pilgrim"] = outfit("bf11_shadow_pilgrim", s, f"{px}_pilgrim_hat", f"{px}_pilgrim_robe", f"{px}_black_gloves",
-                                         f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_pilgrim_bundle", {"R": "xan_hand_mani_wheel"})
+                                         f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_pilgrim_bundle",
+                                         {"R": "pil_lacquered_pilgrim_gourd", "L": "bdt_xb_tea_brick"})
 
     # ---- ronin warden -----------------------------------------------------------------------------------------
     p_ward = P("xb_warden", 0.06, [B("bottom", 0.0, 0.05, "solid", "xb_black"), B("top", 0.10, 0.12, "solid", "xb_gilt")], fabric="cloth.wool.fulled")
@@ -618,7 +624,8 @@ def build_bf11(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     case = lib.build_quiver_or_case_back(f"{px}_wd_case", torso_wd, p_leather, p_silk, p_lac, fletch_paint=p_ward, n_projectiles=1, tilt_x=0.14)
     items.append(PIECE(f"{px}_musket_case", "Ronin Warden's Lacquered Musket Case", "back", ob.lock_back(case)))
     outs["bf11_ronin_warden"] = outfit("bf11_ronin_warden", s, f"{px}_warden_hat", f"{px}_warden_coat", f"{px}_black_gloves",
-                                       f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_musket_case", {"R": "msh_xanadu_concession_toradar"})
+                                       f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_musket_case",
+                                       {"R": "bdt_xb_dung_smoke_pot", "L": "bdt_xb_blacked_wheel"})
 
     # ---- sworn of the Ninth -----------------------------------------------------------------------------------
     veil_w, _q2 = ob.veil(f"{px}_sw_veil", P("xb_yak", 0.07, fabric="cloth.tent.black"))
@@ -641,7 +648,7 @@ def build_bf11(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(ob.cape_over(f"{px}_sw", torso_sw, P("xb_yak", 0.07, [B("bottom", 0.0, 0.04, "solid", "xb_lac")], fabric="fur.yak")))))
     outs["bf11_sworn"] = outfit("bf11_sworn", s, f"{px}_sworn_turban", f"{px}_sworn_lamellar", f"{px}_sworn_gauntlets",
                                 f"{px}_black_trousers", f"{px}_felt_boots", f"{px}_yak_cloak",
-                                {"R": "msh_xanadu_straight_sword", "L": "msh_xanadu_composite_bow"}, beard=False)
+                                {"R": "ord_violet_dao", "L": "ord_violet_recurve_bow"}, beard=False)
     return items, outs
 
 
@@ -734,7 +741,8 @@ def build_bf06(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_field_still", "Glass-Eater Lieutenant's Field Retort & Oilskin Roll", "back",
                        ob.lock_back(pk2 + [still, ob.bedroll(f"{px}_lt_roll", oc2, p_oil, dz=0.15)])))
     outs["bf06_lieutenant"] = outfit("bf06_lieutenant", s, f"{px}_smoked_goggles", f"{px}_trencadis_coat", f"{px}_retort_gloves",
-                                     f"{px}_sooted_trousers", f"{px}_kiln_boots", f"{px}_field_still", {"R": "bdt_naphtha_fire_pot"})
+                                     f"{px}_sooted_trousers", f"{px}_kiln_boots", f"{px}_field_still",
+                                     {"R": "bdt_naphtha_fire_pot", "L": "bdt_ge_cracked_lens"})
     return items, outs
 
 
@@ -803,6 +811,11 @@ def build_bf08(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        [ob.helm(f"{px}_helm", P("fg_white_plate", 0.03, [B("bottom", 0.0, 0.03, "solid", "fg_soot")], fabric="armor.lamellar.rawhide"), comb=0.004),
                         ob.head_band(f"{px}_helm_band", p_fur, f0=0.68, f1=0.74, ease=0.032)], covers_hair=True))
 
+    fell_lt_tokens = {
+        "bf08_wildcat": "bdt_fg_wildcat_feather",
+        "bf08b_hornbairn": "bdt_fg_hornbairn_ivory_ring",
+        "bf08c_crag_drove": "bdt_fg_crag_drove_horn_tip",
+    }
     for pre, nm, tok in FELL_BANDS:
         sfx = pre.split("_", 1)[1]
         # ---- the hand ----
@@ -843,7 +856,7 @@ def build_bf08(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                            [tr3, slv3, plate, fur, bl3] + fell_token(f"{px}_{sfx}_lt_tok", tok, [plate], chest_front(core.CHEST - 0.01, 0.03, x=0.0))))
         outs[f"{pre}_lieutenant"] = outfit(f"{pre}_lieutenant", s, f"{px}_bone_helm", f"{px}_{sfx}_lt_plates", f"{px}_hide_mitts",
                                            f"{px}_wool_trews", f"{px}_fur_brogues", f"{px}_lt_mantle",
-                                           {"R": "msh_fell_icecutter_war_pick", "L": "msh_fell_slate_targe"})
+                                           {"R": "msh_fell_icecutter_war_pick", "L": fell_lt_tokens[pre]})
     return items, outs
 
 
@@ -919,7 +932,8 @@ def build_bf14(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_saddle_roll", "Ifrilen Rider's Saddle Roll & Lead Rope", "back",
                        ob.lock_back(pk + [ob.bedroll(f"{px}_rd_roll", oc, p_mirror), ob.coil(f"{px}_rd_rope", oc, P("if_hide", 0.04, fabric="straw.plaited"))])))
     outs["bf14_rider"] = outfit("bf14_rider", s, f"{px}_indigo_veil", f"{px}_frill_jacket", f"{px}_lac_gloves", f"{px}_wool_breeches",
-                                f"{px}_riding_boots", f"{px}_saddle_roll", {"R": "msh_tabisti_takouba_sword", "L": "msh_tabisti_round_hide_shield"}, beard=False)
+                                f"{px}_riding_boots", f"{px}_saddle_roll",
+                                {"R": "bdt_ifr_lizard_lance", "L": "tbm_gilded_forearm_buckler"}, beard=False)
 
     # ---- breaker ----
     items.append(PIECE(f"{px}_mirror_cap", "Ifrilen Breaker's Tin-Mirror Felt Cap", "head",
@@ -935,7 +949,8 @@ def build_bf14(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_rope_pack", "Ifrilen Breaker's Coiled Lunge Lines", "back",
                        ob.lock_back(pk2 + [ob.coil(f"{px}_bk_rope_a", oc2, P("if_hide", 0.04, fabric="straw.plaited"), r_ring=0.082, turns=3)])))
     outs["bf14_breaker"] = outfit("bf14_breaker", s, f"{px}_mirror_cap", f"{px}_breaker_jerkin", f"{px}_lac_gloves", f"{px}_wool_breeches",
-                                  f"{px}_riding_boots", f"{px}_rope_pack", {"R": "goad"})
+                                  f"{px}_riding_boots", f"{px}_rope_pack",
+                                  {"R": "bdt_ifr_riding_goad", "L": "bdt_ifr_red_lacquer_scale"})
 
     # ---- lieutenant ----
     p_lam = P("if_crimson", 0.03, [B("bottom", 0.0, 0.03, "solid", "if_crimson_dk")], [PN(0.0, 1.0, "lamellar_scale", "if_crimson_dk", "if_crimson", 0.10)],
@@ -951,7 +966,8 @@ def build_bf14(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(ob.cape_over(f"{px}_lt", torso_lt, P("if_indigo", 0.05, [B("bottom", 0.0, 0.06, "ob_tinmirror", "if_tin", "if_indigo", 0.10)],
                                                                              fabric="cloth.wool.fulled")))))
     outs["bf14_lieutenant"] = outfit("bf14_lieutenant", s, f"{px}_indigo_veil", f"{px}_lac_lamellar", f"{px}_lac_gloves", f"{px}_wool_breeches",
-                                     f"{px}_riding_boots", f"{px}_indigo_cloak", {"R": "msh_tabisti_verge_arquebus"}, beard=False)
+                                     f"{px}_riding_boots", f"{px}_indigo_cloak",
+                                     {"R": "bdt_ifr_lizard_lance", "L": "bdt_ifr_red_lacquer_scale"}, beard=False)
     return items, outs
 
 
@@ -1014,7 +1030,8 @@ def build_bf16(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                            P("fd_verdigris", 0.03, fabric="metal.bronze.verdigris"), n=12, rigid_joint="Spine2")
     items.append(PIECE(f"{px}_memorial_case", "Struck Preceptor's Verdigris Memorial Case", "back", ob.lock_back(pk + [case])))
     outs["bf16_struck_preceptor"] = outfit("bf16_struck_preceptor", s, f"{px}_struck_cap", f"{px}_struck_robe", f"{px}_court_gloves",
-                                           f"{px}_court_trousers", f"{px}_court_boots", f"{px}_memorial_case", {"R": "etn_farport_seal_pike"})
+                                           f"{px}_court_trousers", f"{px}_court_boots", f"{px}_memorial_case",
+                                           {"R": "etn_farport_seal_pike", "L": "bdt_fdy_forged_pass"})
 
     # ---- failed candidate ----
     tr2, slv2 = ob.tunic(f"{px}_fc", p_hemp, hem="knee")
@@ -1026,7 +1043,8 @@ def build_bf16(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     box = ob.on_pack(f"{px}_fc_box", oc2, 0.0, 0.0, (0.13, 0.050, 0.15), P("fd_ink", 0.03, [B("top", 0.0, 0.02, "solid", "fd_wax")], fabric="armor.lamellar.urushi"))
     items.append(PIECE(f"{px}_book_box", "Failed Candidate's Lacquered Book Box", "back", ob.lock_back(pk2 + [box])))
     outs["bf16_failed_candidate"] = outfit("bf16_failed_candidate", s, f"{px}_exam_cap", f"{px}_candidate_robe", f"{px}_court_gloves",
-                                           f"{px}_court_trousers", f"{px}_court_boots", f"{px}_book_box", {"R": "xg_toll_seal"})
+                                           f"{px}_court_trousers", f"{px}_court_boots", f"{px}_book_box",
+                                           {"R": "bdt_warrant_signet", "L": "bdt_fdy_forged_pass"})
 
     # ---- court officer ----
     p_scale = P("fd_verdigris", 0.03, [B("bottom", 0.0, 0.03, "solid", "fd_bronze")], [PN(0.0, 1.0, "ob_fishscale", "fd_bronze", "fd_verdigris", 0.10)],
@@ -1047,7 +1065,8 @@ def build_bf16(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_officer_gauntlets", "Court Officer's Verdigris Gauntlets", "gloves",
                        pf.forged_plate_gauntlets(f"{px}_co_glv", P("fd_verdigris", 0.03, fabric="metal.bronze.verdigris"), p_ink, couter=False, f0=0.46)))
     outs["bf16_court_officer"] = outfit("bf16_court_officer", s, f"{px}_officer_helm", f"{px}_officer_scale", f"{px}_officer_gauntlets",
-                                        f"{px}_court_trousers", f"{px}_court_boots", f"{px}_officer_cape", {"R": "etn_farport_seal_pike"})
+                                        f"{px}_court_trousers", f"{px}_court_boots", f"{px}_officer_cape",
+                                        {"R": "etn_farport_seal_pike", "L": "bdt_fdy_forged_pass"})
     return items, outs
 
 
@@ -1109,7 +1128,8 @@ def build_bf17(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                        ob.lock_back(pk + [ob.bedroll(f"{px}_sp_roll", oc, P("kh_plum", 0.05, [], [PN(0.0, 1.0, "ob_sister_kilim", "kh_ash", "kh_plum", 0.25)],
                                                                              fabric="cloth.wool.fulled"))])))
     outs["bf17_halved_spear"] = outfit("bf17_halved_spear", s, f"{px}_ash_scarf", f"{px}_scale_vest", f"{px}_wrap_gloves", f"{px}_slate_trousers",
-                                       f"{px}_soot_boots", f"{px}_kilim_roll", {"R": "msh_yonni_crescent_spear"})
+                                       f"{px}_soot_boots", f"{px}_kilim_roll",
+                                       {"R": "msh_yonni_crescent_spear", "L": "bdt_khv_halved_finial_charm"})
 
     # ---- powder cook ----
     p_nitre = P("kh_nitre", 0.06, [B("bottom", 0.0, 0.06, "solid", "kh_soot")], fabric="leather.buckskin")
@@ -1128,7 +1148,8 @@ def build_bf17(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                                                                                            fabric="leather.cuir_bouilli")) for k, dx in enumerate((-0.05, 0.05))]
     items.append(PIECE(f"{px}_powder_gourds", "Halved Powder Cook's Powder Gourds", "back", ob.lock_back(pk2 + gourds)))
     outs["bf17_powder_cook"] = outfit("bf17_powder_cook", s, f"{px}_powder_rag", f"{px}_nitre_apron", f"{px}_wrap_gloves", f"{px}_slate_trousers",
-                                      f"{px}_soot_boots", f"{px}_powder_gourds", {"R": "msh_yonni_dagger"}, beard=False)
+                                      f"{px}_soot_boots", f"{px}_powder_gourds",
+                                      {"R": "msh_yonni_dagger", "L": "bdt_khv_nitre_twist"}, beard=False)
 
     # ---- the Dyad's chosen sisters: one cut, two palettes ----
     for tid, nm, c_main, c_trim, c_mantle in (("bf17_dyad_sister_sun", "Sun", "kh_ivory", "kh_bronze", "kh_bronze"),
@@ -1153,7 +1174,7 @@ def build_bf17(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
                            ob.lock_back(ob.cape_over(f"{px}_{k}", torso, P(c_mantle, 0.05, [B("bottom", 0.0, 0.06, "ob_dyad", c_main, c_mantle, 0.10)],
                                                                                  fabric="cloth.wool.fulled")))))
         outs[tid] = outfit(tid, s, f"{px}_{k}_circlet", f"{px}_{k}_dyad_scale", f"{px}_wrap_gloves", f"{px}_slate_trousers", f"{px}_soot_boots",
-                           f"{px}_{k}_cloak", {"R": "msh_yonni_crescent_spear"})
+                           f"{px}_{k}_cloak", {"R": "msh_yonni_crescent_spear", "L": "bdt_khv_halved_finial_charm"})
     return items, outs
 
 
@@ -1207,7 +1228,8 @@ def build_pf02(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_sail_roll", "Tei Lete Rover's Pandanus Sail Roll & Lashing", "back",
                        ob.lock_back(pk + [ob.bedroll(f"{px}_rv_roll", oc, p_pandanus), ob.coil(f"{px}_rv_rope", oc, p_cord)])))
     outs["pf02_rover"] = outfit("pf02_rover", s, f"{px}_red_band", f"{px}_ikat_vest", f"{px}_sail_gloves", f"{px}_tapa_wrap",
-                                f"{px}_reef_sandals", f"{px}_sail_roll", {"R": "msh_isl_tebutebu_sword"})
+                                f"{px}_reef_sandals", f"{px}_sail_roll",
+                                {"R": "msh_isl_tebutebu_sword", "L": "bdt_kr_white_moon_shell"})
 
     # ---- pilot ----
     tr2, slv2 = ob.tunic(f"{px}_pl", p_ikat, hem="thigh", sleeves="elbow")
@@ -1222,7 +1244,8 @@ def build_pf02(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_stick_chart", "Tei Lete Pilot's Rolled Stick-Chart & Pandanus Bag", "back",
                        ob.lock_back(pk2 + [chart, ob.on_pack(f"{px}_pl_bag", oc2, 0.0, -0.05, (0.10, 0.040, 0.09), p_pandanus)])))
     outs["pf02_pilot"] = outfit("pf02_pilot", s, f"{px}_pandanus_hat", f"{px}_rattan_guard", f"{px}_sail_gloves", f"{px}_tapa_wrap",
-                                f"{px}_reef_sandals", f"{px}_stick_chart", {"R": "msh_isl_tebutebu_sword"})
+                                f"{px}_reef_sandals", f"{px}_stick_chart",
+                                {"R": "bdt_kr_boarding_axe", "L": "isl_hikau_wave_stick_chart"})
 
     # ---- lieutenant ----
     p_shell = P("tl_shell", 0.03, [B("bottom", 0.0, 0.03, "solid", "tl_red")], [PN(0.0, 1.0, "lamellar_scale", "tl_red_dk", "tl_shell", 0.10)], fabric="shell.nacre")
@@ -1239,7 +1262,8 @@ def build_pf02(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     items.append(PIECE(f"{px}_tapa_cloak", "Tei Lete Lieutenant's Tapa Cloak (the Red Tail)", "back",
                        ob.lock_back(ob.cape_over(f"{px}_lt", torso_lt, P("tl_tapa", 0.05, [B("bottom", 0.0, 0.08, "solid", "tl_red")], fabric="cloth.bark.tapa")))))
     outs["pf02_lieutenant"] = outfit("pf02_lieutenant", s, f"{px}_rattan_helm", f"{px}_shell_cuirass", f"{px}_sail_gloves", f"{px}_tapa_wrap",
-                                     f"{px}_reef_sandals", f"{px}_tapa_cloak", {"R": "msh_bandit_hullcutter_boarding_axe"})
+                                     f"{px}_reef_sandals", f"{px}_tapa_cloak",
+                                     {"R": "bdt_kr_boarding_axe", "L": "bdt_kr_white_moon_shell"})
     return items, outs
 
 
@@ -1330,7 +1354,8 @@ def build_bf13(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     shield, _ = lzm._mount_blob_on_pad(f"{px}_lw_shield", pm, 0.0, 0.0, (0.20, 0.050, 0.26), p_lac)
     items.append(liz_piece(f"{px}_slung_shield", "Goldclaw Line Warrior's Slung Lacquered Hide Shield", "back", lzm._lock_dorsal([*pad, shield])))
     outs["bf13_line_warrior"] = outfit("bf13_line_warrior", s, f"{px}_lacquer_casque", f"{px}_lacquer_lamellar", f"{px}_lacquer_vambraces",
-                                       f"{px}_split_apron", f"{px}_bone_sandals", f"{px}_slung_shield", {"R": "msh_lizardman_ge_dagger_axe"})
+                                       f"{px}_split_apron", f"{px}_bone_sandals", f"{px}_slung_shield",
+                                       {"R": "lzw_bronze_ji", "L": "bdt_lf_oracle_bone"})
 
     # ---- drover ----
     band = lzm._saurian_cranial_band(f"{px}_dr_band", p_reed, f_bot=0.66, f_top=0.79, ease=0.019)
@@ -1344,7 +1369,7 @@ def build_bf13(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     creel, _ = lzm._mount_blob_on_pad(f"{px}_dr_creel", pm2, 0.0, 0.0, (0.16, 0.090, 0.20), p_reed)
     items.append(liz_piece(f"{px}_fodder_creel", "Goldclaw Drover's Reed Fodder Creel", "back", lzm._lock_dorsal([*pad2, creel])))
     outs["bf13_drover"] = outfit("bf13_drover", s, f"{px}_reed_band", f"{px}_chitin_collar", f"{px}_reed_cuffs",
-                                 f"{px}_split_apron", f"{px}_bone_sandals", f"{px}_fodder_creel", {"R": "liz_gila_sledge_venom_goad"})
+                                 f"{px}_split_apron", f"{px}_bone_sandals", f"{px}_fodder_creel", {"R": "lzw_catch_pole"})
 
     # ---- tender (the band's lieutenant: the Tally-Bone's caste) ----
     casque = lzm._saurian_cranial_band(f"{px}_td_casque", p_verd, f_bot=0.66, f_top=0.86, ease=0.020)
@@ -1365,7 +1390,8 @@ def build_bf13(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Dict[str, Any]]]
     urn, _ = lzm._mount_blob_on_pad(f"{px}_td_urn", pm3, 0.0, 0.0, (0.12, 0.085, 0.16), p_verd)
     items.append(liz_piece(f"{px}_egg_urn", "Goldclaw Tender's Verdigris Egg-Urn Cradle", "back", lzm._lock_dorsal([*pad3, urn])))
     outs["bf13_tender"] = outfit("bf13_tender", s, f"{px}_verdigris_casque", f"{px}_bone_tallies", f"{px}_reed_cuffs",
-                                 f"{px}_split_apron", f"{px}_bone_sandals", f"{px}_egg_urn", {"R": "msh_lizardman_spear"})
+                                 f"{px}_split_apron", f"{px}_bone_sandals", f"{px}_egg_urn",
+                                 {"R": "bdt_lf_bone_spear", "L": "bdt_lf_oracle_bone"})
     return items, outs
 
 

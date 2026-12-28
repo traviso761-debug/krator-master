@@ -1,0 +1,135 @@
+{
+ "pack": "yuni-vault",
+ "plan": "openworld/PLAN-YUNI-CITY.md section 2",
+ "frame": "the throat door at the origin, +z toward the town, y = depth (m)",
+ "pieces": [
+  {
+   "key": "yv_gatehouse",
+   "v": 0,
+   "x": 0.0,
+   "y": 0.0,
+   "z": 0.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_cable_gallery",
+   "v": 0,
+   "x": 0.0,
+   "y": -1.0,
+   "z": -19.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_antechamber",
+   "v": 0,
+   "x": 0.0,
+   "y": -20.0,
+   "z": -42.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_lift_foot",
+   "v": 0,
+   "x": -26.0,
+   "y": -20.0,
+   "z": -42.0,
+   "ry": -1.570796
+  },
+  {
+   "key": "yv_shaft_landing",
+   "v": 0,
+   "x": -40.0,
+   "y": 10.0,
+   "z": -42.0,
+   "ry": -1.570796
+  },
+  {
+   "key": "yv_ramp",
+   "v": 0,
+   "x": -50.0,
+   "y": -20.0,
+   "z": -70.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_ramp",
+   "v": 1,
+   "x": -50.0,
+   "y": 160.0,
+   "z": -70.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_summit_head",
+   "v": 0,
+   "x": -40.0,
+   "y": 400.0,
+   "z": -42.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_turbine_hall",
+   "v": 0,
+   "x": 40.0,
+   "y": -75.0,
+   "z": -42.0,
+   "ry": 1.570796
+  },
+  {
+   "key": "yv_control_gallery",
+   "v": 0,
+   "x": 40.0,
+   "y": -68.0,
+   "z": -10.0,
+   "ry": 3.141593
+  },
+  {
+   "key": "yv_exchanger_hall",
+   "v": 0,
+   "x": 40.0,
+   "y": -75.0,
+   "z": -85.0,
+   "ry": 1.570796
+  },
+  {
+   "key": "yv_cable_gallery",
+   "v": 2,
+   "x": 62.0,
+   "y": -75.0,
+   "z": -10.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_cable_gallery",
+   "v": 1,
+   "x": 62.0,
+   "y": -75.0,
+   "z": 6.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_bore_hall",
+   "v": 0,
+   "x": 40.0,
+   "y": -150.0,
+   "z": -50.0,
+   "ry": 1.570796
+  },
+  {
+   "key": "yv_archive",
+   "v": 0,
+   "x": 66.0,
+   "y": -150.0,
+   "z": -32.0,
+   "ry": 0.0
+  },
+  {
+   "key": "yv_sealed_floor",
+   "v": 0,
+   "x": 30.0,
+   "y": -226.0,
+   "z": -110.0,
+   "ry": 0.0
+  }
+ ]
+}

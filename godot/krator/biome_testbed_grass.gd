@@ -213,6 +213,8 @@ func _ready() -> void:
 	# its blades in only past 34 m)
 	_fill_mat = _near_mat.duplicate() as ShaderMaterial
 	_fill_mat.set_shader_parameter("stagger_m", 14.0)
+	# whoever is in the group k_trampler bends the near blades (the field is in the stream's frame, as the blades are)
+	KratorFlora.attach_trample(self, [_near_mat, _mid_mat, _plume_mat, _fill_mat], 24.0, func() -> Vector3: return _stream_o if _stream_o != Vector3.INF else Vector3.ZERO)
 	_out_mat = {"near": _near_mat, "mid": _mid_mat, "far": _far_mat, "plume": _plume_mat, "fill": _fill_mat}
 	_out_mesh = {"near": _build_clump_mesh(12, 0.48, 0.036, 0.24), "mid": _build_clump_mesh(6, 0.56, 0.052, 0.34),
 		"far": _build_clump_mesh(3, 0.64, 0.072, 0.44), "plume": _build_plume_mesh(0.64, 0.76)}
@@ -1490,6 +1492,11 @@ static func _build_cell_fast(base: RefCounted, ring: RefCounted, ctx: Dictionary
 	# 2 m: a blade there takes its foot from the land itself, at the most one in eleven. (Not the far ring: the land under it is drawn on posts of 4 m too)
 	var bent: bool = li != 2 and bool(ctx.get("bent", false))
 	var base_dens: float = ctx["base_dens"]
+	# a sampler may thin its sward cell by cell (xanadu/xa_sampler.gd grass_cell_dens: by the cell's rain); under 0.42 the
+	# cell takes the arid mode below (tussocks round the moisture). Not where the biomes' rules say how much is grass: they
+	# have counted the rain already (the sampler's `lie`, below)
+	if base.get(&"lie") == null and base.has_method(&"grass_cell_dens"):
+		base_dens = float(base.call(&"grass_cell_dens", x0, z0, x1, z1, base_dens))
 	var smax: float = ctx["smax"]
 	var gtint: Vector3 = ctx["gtint"]
 	var S: Array = F_SALT[li]

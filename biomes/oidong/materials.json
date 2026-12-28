@@ -486,6 +486,19 @@
    "roughLift": 0.35,
    "specular": 0.25,
    "mapOnly": true
+  },
+  "bark.carved.b": {
+   "lib": "bark.carved.b",
+   "scale": [
+    0.6,
+    0.6
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "class": "flat",
+   "specular": 0.3
   }
  }
 }

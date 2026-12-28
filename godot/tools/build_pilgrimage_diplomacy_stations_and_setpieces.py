@@ -557,7 +557,7 @@ def build_all_8_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, SceneNo
     out.append((sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_DraftShutter", translation=(-0.82, 2.02, 0.45), visual=pv_screen),
-            SceneNodeSpec(name="Pivot_ChimeStriker", translation=(0.96, 1.62, 0.48), visual=pv_striker),
+            SceneNodeSpec(name="Pivot_GongStriker", translation=(0.96, 1.62, 0.48), visual=pv_striker),
             SceneNodeSpec(name="Socket_WarmUplight", translation=(0.0, 1.65, -0.40)),
         ] + _op_children(sid, (0.0, 0.0, 1.56), (3.60, 3.42, 2.50))
     )))

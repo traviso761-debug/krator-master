@@ -887,6 +887,32 @@
     "macro": 0.1,
     "cell": 6
    }
+  },
+  "logs.barricade": {
+   "lib": "wall.barricade.earth_timber",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "class": "relief",
+   "specular": 0.25
+  },
+  "cloth.awayo": {
+   "lib": "patterns/reedlake/awayo",
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "class": "flat",
+   "specular": 0.25
   }
  }
 }

@@ -198,6 +198,105 @@
    },
    "roughLift": 0.1,
    "specular": 0.4
+  },
+  "feather.raptor": {
+   "lib": "plumage.feathers.raptor",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "flight.corvid": {
+   "lib": "plumage.contour.corvid",
+   "scale": [
+    0.2,
+    0.2
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "skin.toad": {
+   "lib": "skin.amphibian.warty_toad",
+   "scale": [
+    0.18,
+    0.18
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "horn.beak": {
+   "lib": "skin.keratin.beak",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "horn.hornbill": {
+   "lib": "keratin.beak.hornbill",
+   "scale": [
+    0.16,
+    0.16
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "chitin.shroudant": {
+   "lib": "chitin.shroudant.bronze",
+   "scale": [
+    0.24,
+    0.24
+   ],
+   "tint": {
+    "keep": 0.3,
+    "mean": 0.78
+   }
+  },
+  "scale.plates": {
+   "lib": "skin.reptile.plates",
+   "scale": [
+    0.2,
+    0.2
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "scale.reptile": {
+   "lib": "skin.reptile.scales",
+   "scale": [
+    0.25,
+    0.25
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
+  },
+  "scale.scutes": {
+   "lib": "skin.reptile.scutes",
+   "scale": [
+    0.3,
+    0.3
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.78
+   }
   }
  }
 }

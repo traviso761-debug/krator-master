@@ -868,6 +868,8 @@ func step(dt: float, caps: Array) -> void:
 	_prev_xf = xf
 	air += xf.basis.inverse() * wind
 	_acc = minf(_acc + dt, H * float(MAX_STEPS))
+	var seated: Dictionary = fig.call("_seated_shelf") if (fig != null and fig.has_method("_seated_shelf")) else {}
+	var seat_on: bool = bool(seated.get("on", false))
 	while _acc >= H:
 		_acc -= H
 		for i in range(cols, n):
@@ -949,6 +951,9 @@ func step(dt: float, caps: Array) -> void:
 					elif dl < rr * rr:
 						_x[i] = p + d * (rr / sqrt(dl) - 1.0)
 						_xp[i] = _xp[i].lerp(_x[i], 0.35)
+			if seat_on:
+				for i in range(cols, n):
+					_x[i] = fig.call("_clamp_seated_point", _x[i], seated)
 			# the length down each column last, from the waist, exactly: cloth neither stretches nor gathers (as a limit
 			# only, the columns gathered on a raised thigh and the hem rode up it). What this leaves inside a leg the
 			# shader keeps out, vertex by vertex
@@ -960,6 +965,8 @@ func step(dt: float, caps: Array) -> void:
 				var dl2 := dv.length()
 				if dl2 > 1e-6:
 					_x[i] = up + dv * (_len_v[i] / dl2)
+				if seat_on:
+					_x[i] = fig.call("_clamp_seated_point", _x[i], seated)
 	# to the shader: every tube row (the rows between the particles' are their mean), the seam's column twice
 	var tw := cols + 1
 	for r in rows:

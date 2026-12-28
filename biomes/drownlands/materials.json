@@ -46,7 +46,7 @@
    "mapOnly": true
   },
   "ground.sponge": {
-   "lib": "organic.sponge",
+   "lib": "organic.sponge.shoal",
    "scale": [
     1.6,
     1.6
@@ -172,15 +172,15 @@
    "specular": 0.22
   },
   "tealsap": {
-   "lib": "bark.prismgum",
+   "lib": "bark.mangrove.tealsap",
    "scale": [
     1.0,
     1.0
    ],
    "size": 256,
    "tint": {
-    "keep": 0.25,
-    "mean": 0.74,
+    "keep": 1.0,
+    "mean": null,
     "colour": "#24b8b0"
    },
    "roughLift": 0.16,
@@ -201,15 +201,15 @@
    "specular": 0.28
   },
   "snag": {
-   "lib": "wood.gnarled",
+   "lib": "bark.snag.oyster",
    "scale": [
     1.8,
     1.8
    ],
    "size": 256,
    "tint": {
-    "keep": 0.35,
-    "mean": 0.74
+    "keep": 1.0,
+    "mean": null
    },
    "roughLift": 0.3,
    "specular": 0.2
@@ -229,15 +229,15 @@
    "specular": 0.26
   },
   "sponge": {
-   "lib": "organic.sponge",
+   "lib": "organic.sponge.shoal",
    "scale": [
     0.8,
     0.8
    ],
    "size": 256,
    "tint": {
-    "keep": 0.35,
-    "mean": 0.76
+    "keep": 1.0,
+    "mean": null
    },
    "roughLift": 0.26,
    "specular": 0.24

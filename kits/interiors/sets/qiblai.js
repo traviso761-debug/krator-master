@@ -12,6 +12,23 @@
   const R3 = function (v) { return Math.round(v * 1000) / 1000; };
   const STEEP = { w: 0.88, riser: 0.2, tread: 0.22 };
 
+  function qBatK(w, h, d) { return 1 - 2 * h * 0.025 / Math.min(w, d) > 0.97 ? 0.98 : 0.96; }
+  function qStack(cx, cz, w, d, hs, o) {
+    let ww = w, dd = d; hs.forEach(function (h) { const k = qBatK(ww, h, dd); ww *= k; dd *= k; });
+    const P = [cx - ww / 2, cx + ww / 2, cz - dd / 2, cz + dd / 2];
+    const doors = (o.doors || []).map(function (D) {
+      const x = D.at[0], z = D.at[1], ex = Math.min(Math.abs(x - P[0]), Math.abs(x - P[1])), ez = Math.min(Math.abs(z - P[2]), Math.abs(z - P[3]));
+      const outX = x < P[0] || x > P[1], outZ = z < P[2] || z > P[3];
+      const onX = outX && !outZ ? true : outZ && !outX ? false : ex < ez;
+      const at = onX ? [x < cx ? P[0] : P[1], Math.max(P[2] + 0.6, Math.min(P[3] - 0.6, z))] : [Math.max(P[0] + 0.6, Math.min(P[1] - 0.6, x)), z < cz ? P[2] : P[3]];
+      return Object.assign({}, D, { at: [R3(at[0]), R3(at[1])] });
+    });
+    return Object.assign({ id: o.id || 'house', poly: rect(R3(ww), R3(dd), cx, cz), y: o.y == null ? 0 : o.y,
+      levels: o.levels || hs.map(function (h) { return { h: h }; }), wall: o.wall == null ? 0.4 : o.wall,
+      roof: o.roof || 'flat', doors: doors, program: o.program, inset: true },
+      o.stair ? { stair: o.stair } : {}, o.windows === false ? { windows: false } : {});
+  }
+
   // Mirror qnStack's batter (89q0-qb-helpers.js qnBatK): each storey shrinks by k (0.98 or 0.96) from the storey below
   // so VAUTO.match recognises upper storeys on wide buildings whose battered corners shift >0.6 m inside the base poly.
   function batLevels(w, d, cx, cz, hs) {
@@ -232,13 +249,37 @@
 
     { key: 'qb_college', name: "Grammarians' college", wealth: 0.78, types: ['religious', 'civic'], lot: [34, 36],
       bodies: [
-        { id: 'library-hall', poly: rect(30.0, 11.0, 0, -10.5), y: 1.0, levels: [{ h: 4.4 }, { h: 3.6 }], wall: 0.42, roof: 'flat',
-          doors: [{ at: [0, -5.0], w: 2.0 }], program: [['school', 'library'], ['library', 'study']] },
-        { id: 'west-wing', poly: rect(6.0, 22.0, -14.0, 2.0), y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, roof: 'flat', stair: STEEP,
-          doors: [{ at: [-11.0, 2.0], w: 1.1 }], program: [['school', 'study'], ['study', 'store']] },
-        { id: 'east-wing', poly: rect(6.0, 22.0, 14.0, 2.0), y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, roof: 'flat', stair: STEEP,
-          doors: [{ at: [11.0, 2.0], w: 1.1 }], program: [['school', 'shrine'], ['study', 'library']] }],
+        qStack(0, -10.5, 30.0, 11.0, [4.6, 3.8], { id: 'library-hall', y: 1.0, levels: [{ h: 4.4 }, { h: 3.6 }], wall: 0.42,
+          doors: [{ at: [0, -5.0], w: 2.0 }], program: [['school', 'library'], ['library', 'study']] }),
+        qStack(-14.0, 2.0, 6.0, 22.0, [3.4, 3.0], { id: 'west-wing', y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, stair: STEEP,
+          doors: [{ at: [-11.0, 2.0], w: 1.1 }], program: [['school', 'study'], ['study', 'store']] }),
+        qStack(14.0, 2.0, 6.0, 22.0, [3.4, 3.0], { id: 'east-wing', y: 1.0, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.38, stair: STEEP,
+          doors: [{ at: [11.0, 2.0], w: 1.1 }], program: [['school', 'shrine'], ['study', 'library']] })],
       note: 'the Grammarians\' College (34 x 32 on 1.0 m plinth) bearing the Sound-Grid Syllabary frieze along its library hall' },
+
+    { key: 'qb_cell_range', name: 'Range of cells', wealth: 0.45, types: ['religious', 'multi-family dwelling'], units: 2, lot: [48, 10],
+      bodies: [qStack(0, -1.5, 48.0, 6.6, [3.2], { id: 'cells', y: 0.5, levels: [{ h: 3.0 }], wall: 0.35,
+        doors: Array.from({ length: 12 }, function (_, i) { return { at: [R3(-24 + 48 * (i + 0.5) / 12 + 0.85), 1.8], w: 0.9 }; }),
+        program: [['dormitory', 'dormitory', 'bedroom', 'bedroom', 'bedroom', 'bedroom']] })],
+      note: 'single-storey 48 m terrace range of twelve monks\' cells behind a prayer-drum cloister walk' },
+
+    { key: 'qb_college_range', name: 'College range (house of studies)', wealth: 0.65, types: ['religious', 'civic'], lot: [80, 15],
+      bodies: [qStack(0, -1.3, 80.0, 11.6, [3.4, 3.0], { id: 'college', y: 0.7, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+        doors: Array.from({ length: 6 }, function (_, i) { return { at: [R3(-40 + 80 * (i + 0.5) / 6), 4.5], w: 1.6 }; }),
+        program: [['school', 'library', 'school', 'kitchen', 'store'], ['dormitory', 'dormitory', 'dormitory', 'study']] })],
+      note: 'two-storey 80 m house-of-studies lecture and dormitory range with court cloister' },
+
+    { key: 'qb_college_range_m', name: 'College range (house of studies, side)', wealth: 0.65, types: ['religious', 'multi-family dwelling'], units: 2, lot: [50, 15],
+      bodies: [qStack(0, -1.3, 50.0, 11.6, [3.4, 3.0], { id: 'college-m', y: 0.7, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+        doors: Array.from({ length: 4 }, function (_, i) { return { at: [R3(-25 + 50 * (i + 0.5) / 4), 4.5], w: 1.6 }; }),
+        program: [['school', 'library', 'kitchen', 'store'], ['dormitory', 'dormitory', 'study']] })],
+      note: 'two-storey 50 m side college range' },
+
+    { key: 'qb_college_range_s', name: 'College range (house of studies, gate side)', wealth: 0.65, types: ['religious', 'multi-family dwelling'], units: 2, lot: [31, 15],
+      bodies: [qStack(0, -1.3, 31.0, 11.6, [3.4, 3.0], { id: 'college-s', y: 0.7, levels: [{ h: 3.2 }, { h: 2.8 }], wall: 0.4, stair: STEEP,
+        doors: Array.from({ length: 2 }, function (_, i) { return { at: [R3(-15.5 + 31 * (i + 0.5) / 2), 4.5], w: 1.6 }; }),
+        program: [['school', 'study', 'store'], ['dormitory', 'study']] })],
+      note: 'two-storey 31 m gate-flanking college/refectory range' },
 
     { key: 'qb_gate_temple', name: 'Gate temple', wealth: 0.78, types: ['religious'], lot: [17, 20],
       bodies: [{ id: 'temple', poly: rect(16.0, 13.0, 0, -1.5), y: 1.4, levels: [{ h: 4.4 }, { h: 3.4 }], wall: 0.42, roof: 'flat',
@@ -298,8 +339,8 @@
       note: 'seat of the Council of Eight Prismarchs (40 x 28 at z -3 on 2.2 m plinth, ten-column portico and eight spoke banners)' },
 
     { key: 'qb_treasury', name: 'Treasury', wealth: 0.88, types: ['civic'], lot: [24, 26],
-      bodies: [{ id: 'treasury', poly: rect(24.0, 20.0, 0, -1.0), y: 1.6, levels: [{ h: 4.8 }, { h: 4.0 }, { h: 3.6 }], wall: 0.55, roof: 'flat', windows: false,
-        doors: [{ at: [0, 9.0], w: 2.2 }], program: [['guard', 'magazine'], ['magazine', 'store'], ['study', 'store']] }],
+      bodies: [qStack(0, -1.0, 24.0, 20.0, [5.0, 4.2, 3.8], { id: 'treasury', y: 1.6, levels: [{ h: 4.8 }, { h: 4.0 }, { h: 3.6 }], wall: 0.55, windows: false,
+        doors: [{ at: [0, 9.0], w: 2.2 }], program: [['guard', 'magazine'], ['magazine', 'store'], ['study', 'store']] })],
       note: 'the iron-barred three-storey Treasury of the Faith (24 x 20 at z -1 on 1.6 m plinth, slit vents below top floor)' },
 
     { key: 'qb_great_wheel', name: 'Great wheel house', types: ['religious'], lot: [34, 28],

@@ -25,18 +25,11 @@ const CLOTH_HERO_DIST := 22.0
 const FAR_POSE_INTERVAL := 0.35
 const MID_POSE_INTERVAL := 0.045
 
-const IDLE_GESTURE_CLIPS := [
-	"idle", "idle_3", "idle_5", "idle_6",
-	"ual_talk", "talk_open", "ual_arms_folded", "agree", "nod",
-]
 const OBSERVE_CLIPS := [
 	"idle_5", "idle_13", "ual_talk", "talk_open", "agree", "ual_arms_folded",
 ]
 const FIRE_WARM_CLIPS := [
 	"ual_talk", "talk_open", "ual_arms_folded", "idle_6", "agree", "stretch",
-]
-const MARKET_CLIPS := [
-	"talk_open", "ual_talk", "give", "take", "agree", "ual_arms_folded",
 ]
 const MONK_CONTEMPLATE_CLIPS := [
 	"idle_5", "ual_arms_folded", "ual_talk", "agree", "nod", "idle_13",
@@ -44,10 +37,41 @@ const MONK_CONTEMPLATE_CLIPS := [
 const TALK_STEP_CLIPS := [
 	"ual_talk", "talk_open", "agree",
 ]
+## What a waypoint's "act" says (or, where it names none, the spec's "role_act"): an activity of activities.json, in either case
+## ("EAT", "idle", "market"), whose clips and props _pick_activity_clip takes; or one of these words, which the table has not got,
+## each a small pool of standing gestures. A word that neither has is the table's fallback, IDLE
+const ACT_POOLS := {
+	"observe": OBSERVE_CLIPS,
+	"fire": FIRE_WARM_CLIPS,
+	"monk": MONK_CONTEMPLATE_CLIPS,
+}
+## Clips that need more than open ground although clips.json names no piece for them. These sit at a chair's height, ...
+const SEAT_CLIPS := ["dozing", "gourd_pyrography"]
+## ... and these need a rail, a mount, a potter's wheel, an oar bench, a couch, a palm or the water
+const NOT_STANDING_FREE := [
+	"lean_rail", "ual_drive", "camel_ride", "lux_turn_celadon_wheel", "bireme_chained_oar_stroke", "banquet_recline_toast",
+	"climb_date_palm_harvest", "cflit_trench_breaststroke_glide",
+]
+## Walks with no speed of their own, or next to none, in the body's clip list: they are for a figure that is moved along, and one
+## who stands would tread the ground
+const WALKS := [
+	"walk_carry", "walk_bucket", "walk_sack", "walk_yoke", "walk_lead", "walk_formal", "pull_handcart", "carry_body_shoulder",
+	"ual_carry", "push", "ual_push", "spear_walk", "bow_walk", "walk_shoot", "walk_shoot_high", "sprint",
+]
+## The table's IDLE lists every idle there is, and these of them are a fighter's stance all through: a brawler's, a wrestler's crouch, a
+## deep squat, a boxer's guard, a sparrer's turns. One who stands idle takes one of the others. Where another activity names one
+## (idle_5 in thought, idle_13 in mourning) it is done, and a hero whose own it is has it too (signature_clip)
+const STANCES := ["idle_5", "idle_8", "idle_10", "idle_13", "idle_14"]
+## Clips that throw the arms up over the head: nobody does one with a load in the hand (a stretch, with a full sack at arm's length)
+const ARMS_UP := [
+	"stretch", "cheer", "cheer_hands_up", "cheer_rally", "cflit_semaphore_wave", "invoke_arms_raised", "voth_solstice_heart_offering",
+	"xp_rift_cast",
+]
 
 # Shared per-body data cache so spawning 30+ KCharFigures parses kit.json & anims.glb only ONCE per sex!
 static var _peoples_by_id: Dictionary = {}
 static var _activities_table: Dictionary = {}
+static var _clip_places: Dictionary = {}    # clip -> {need, pieces, hands}: what it asks of the place it is played at (_clip_need), and the hands it needs
 static var _body_templates: Dictionary = {} # body_id -> Dictionary
 
 var mode := "skywatch"                      # "skywatch" | "oidong"
@@ -73,6 +97,14 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
+## external pool: a host that knows what its people are at writes it in an entry's "doing" each frame, in a waypoint's words:
+## {"act": an activity of activities.json or a word of ACT_POOLS, "trade", "role", "furniture"}, or {} for nothing and on the way
+## (doing_of() reads it off a town's table). While they stand, and the host names no clip of its own (its "idle_clip" is "idle"),
+## they play that activity, its props in their hands (_take_up). Such people must keep their bodies: keep_bodies()
+## will_do: every "doing" the host may write. Once the crowd is dressed their props are read from disk, one a frame: read when
+## first taken in hand, a big one (a Xanadu tea tray) holds the game up for a third of a second
+var will_do: Array = []
+var _props_ahead: Array = []
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
@@ -180,6 +212,11 @@ func on_rebased(_delta: Vector3 = Vector3.ZERO) -> void:
 func _process(dt: float) -> void:
 	if _spawn_cursor < spawn_specs.size():
 		_spawn_next_batch(spawn_batch_per_frame)
+	elif not will_do.is_empty():
+		_props_ahead = _props_of(will_do)
+		will_do = []
+	elif not _props_ahead.is_empty():
+		KCharFigure.prop_scene(_props_ahead.pop_back())
 	if external_sim_driven:
 		return
 	if _manual_step_this_frame:
@@ -192,6 +229,8 @@ func _process(dt: float) -> void:
 	step_crowd(dt, hr, rt, cam_pos)
 
 
+## the host says of each entry where it stands (`world_pos`, `yaw`), what it does (`idle_clip`, `moving`) and, of one who sits, how high the seat
+## is over the floor there (`seat_h`, from KSeats.frame; taken off again when it gets up)
 func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) -> void:
 	var clamped_dt: float = clampf(dt, 0.0, 0.1)
 	_sim_clock_sec += clamped_dt
@@ -226,11 +265,13 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			if far_mesh_dist > 0.0 and bool(e.get("far_on", false)):
 				_far_swap(e, fig, 0.0, true)
 				e["far_d"] = 0.0
+			e["doing_shown"] = {"act": "fight"}      # (it puts a weapon in their hands: what they do is taken up afresh after it)
+			e["last_hold_sig"] = ""
 			continue
 
-		if carry_props and String(e.get("carry", "")) != String(e.get("carry_shown", "")):
-			_far_unshare(e)                     # (a figure with a prop in its hand keeps its own pose: _far_pose)
-			_sync_carry(e, fig)
+		_take_up(e, fig)
+		if not is_talking and not bool(e["moving"]):
+			_count_rest(e, clamped_dt)
 
 		# a far mesh past 60 m is looked at every third frame, each on its own (its place and pose a twentieth of a second
 		# stale at most at sixty frames a second: under a hand's width at a walk)
@@ -249,12 +290,15 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 
 		var pos_ref: Vector3 = e["world_pos"]
 		var cam_dist: float = pos_ref.distance_to(cam_pos)
+		_foot_ik_near(fig, pos_ref, cam_dist)
 		var is_prio: bool = bool(e.get("priority", false))
-		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["idle_clip"]))
+		var does: bool = String(e["doing_clip"]) != "" and String(e["idle_clip"]) == "idle" and not is_talking and not bool(e["moving"])
+		var want_clip: String = String(TALK_STEP_CLIPS[posmod(int(e.get("talk_step_idx", 0)), TALK_STEP_CLIPS.size())]) if is_talking else (String(e.get("move_clip", "walk")) if bool(e["moving"]) else String(e["doing_clip"] if does else e["idle_clip"]))
+		if fig is KCharFigure:
+			(fig as KCharFigure).seat_h = float(e.get("seat_h", NAN))
 		if cam_dist >= (maxf(115.0, cull_dist) if is_prio else cull_dist) and not is_talking:
 			if String(e["playing_clip"]) != want_clip:
-				fig.play(_resolve_anim(fig, want_clip))
-				e["playing_clip"] = want_clip
+				_start_clip(e, fig, want_clip, does and String(e["activity"]) != "")
 			actor.position = pos_ref
 			actor.rotation.y = float(e["yaw"])
 			actor.visible = false
@@ -274,6 +318,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			(e["far_pose_ref"] as Dictionary)["used"] = _far_frame
 			if not actor.visible:
 				actor.visible = true
+			pos_ref.y += (fig as KCharFigure).seat_up(want_clip)       # (the pose is every seat's, so here all of the figure goes up or down with it)
 			if actor.position != pos_ref:
 				actor.position = pos_ref
 			var yaw_far: float = float(e["yaw"])
@@ -318,9 +363,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
 		if String(e["playing_clip"]) != want_clip:
-			var resolved: String = _resolve_anim(fig, want_clip)
-			fig.play(resolved)
-			e["playing_clip"] = want_clip
+			_start_clip(e, fig, want_clip, does and String(e["activity"]) != "")
 			var init_dt: float = 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < cloth_hero_dist and in_front):
 				fig.cloth = true
@@ -348,6 +391,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 						e["far_pose_ref"] = pose
 					e["far_pose_clip"] = want_clip
 					e["far_yaw"] = INF
+					actor.position.y = pos_ref.y + (fig as KCharFigure).seat_up(want_clip)
 					pose["used"] = _far_frame
 					continue
 				if shared:
@@ -380,6 +424,56 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 			e["pose_acc"] = acc
 	if far_share_dist > 0.0:
 		_far_poses_step(clamped_dt)
+
+
+## external pool: what a town has a citizen do who is where they were going, off its table: a "doing" for each act, and for WORK by
+## the person's role, the place's key or its kind, whichever the table names first. {} for what it does not name: they stand
+static func doing_of(c: Dictionary, place: Dictionary, table: Dictionary) -> Dictionary:
+	for word: Variant in ([c.get("role"), place.get("key"), place.get("kind")] if String(c["act"]) == "WORK" else [c["act"]]):
+		if table.has(word):
+			return table[word]
+	return {}
+
+
+## external pool: who has which body, slot -> id. `near`: those who may be drawn, nearest first, as [distance, id]; `slots`: the
+## bodies there are for them, in order; `had`: the last answer. The nearest are drawn, and whoever has a body keeps it, so that
+## nobody's face, clothes and work pass to a neighbour because somebody else has come nearer
+static func keep_bodies(had: Dictionary, near: Array, slots: Array) -> Dictionary:
+	var drawn := {}
+	for n: Array in near:
+		if drawn.size() == slots.size():
+			break
+		drawn[str(n[1])] = true
+	var out := {}
+	var free: Array = []
+	for s: int in slots:
+		if drawn.erase(str(had.get(s, ""))):
+			out[s] = str(had[s])
+		else:
+			free.append(s)
+	for id: String in drawn:                    # (in the order they were put in: the nearest first)
+		out[free.pop_front()] = id
+	return out
+
+
+## external pool: takes up what the host has a person doing ("doing"), and carrying (carry_props), when either changes. A load keeps its
+## hand whatever they do, and the activity has the other: a guard's spear beside a basket, but no cup, and no digging with both hands
+func _take_up(e: Dictionary, fig: Variant) -> void:
+	var doing: Dictionary = e["doing"]
+	var load_changed: bool = carry_props and String(e.get("carry", "")) != String(e.get("carry_shown", ""))
+	if not load_changed and doing == e["doing_shown"]:
+		return
+	_far_unshare(e)                             # (a figure with a prop in its hand keeps its own pose: _far_pose)
+	if load_changed:
+		_hold_for_activity(e, null)
+		_sync_carry(e, fig)
+	e["doing_shown"] = doing.duplicate()
+	e["activity"] = ""
+	e["doing_clip"] = ""
+	if doing.is_empty():
+		_hold_for_activity(e, null)
+	else:
+		e["doing_clip"] = _pick_idle_clip(e, doing)
 
 
 func step_skywatch(hour_24: float, clock_rate: float, cam_world_pos: Vector3, dt: float) -> void:
@@ -466,6 +560,7 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 		var pos_ref: Vector3 = e["reg_pos"] if mode == "oidong" else e["world_pos"]
 		var cam_dist := pos_ref.distance_to(cam_pos)
+		_foot_ik_near(fig, pos_ref, cam_dist)
 		if cam_dist >= CULL_DIST and not is_talking:
 			actor.visible = false
 			continue
@@ -487,10 +582,11 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 			var to_npc := (actor.global_position - get_viewport().get_camera_3d().global_position).normalized()
 			in_front = to_npc.dot(cam_fwd) > -0.22
 
+		var standing: bool = not is_talking and not bool(e["moving"])
+		if standing:
+			_count_rest(e, step_dt)
 		if String(e["playing_clip"]) != want_clip:
-			var resolved := _resolve_anim(fig, want_clip)
-			fig.play(resolved)
-			e["playing_clip"] = want_clip
+			_start_clip(e, fig, want_clip, standing and String(e["activity"]) != "")
 			# Advance immediately so skeleton assumes the clip's natural posture on frame 0 (zero T-pose!)
 			var init_dt := 0.05 + fmod(float(e["seed"]) * 0.037, 0.35)
 			if is_talking or (cam_dist < 10.5 and in_front):
@@ -525,6 +621,41 @@ func step_crowd(dt: float, hour_24: float, clock_rate: float, cam_pos: Vector3) 
 
 	if not palanquin_parties.is_empty():
 		_step_palanquin_parties(step_dt, cam_pos)
+
+
+## Starts a person's clip. When one that plays once is over a figure goes back to its last loop: a seat or a prayer its host gave it, a
+## gesture of the crowd's, but never a walk, which would be on the spot, nor an activity's work (`active`): those leave "idle" behind
+## them. An activity's clip that plays once (a bite, a sip) is to start again after a rest of 2 to 5 s; one that goes round starts at a
+## point of the person's own, or a crew that is given its bodies at one moment swings its picks as one. Who has walked up starts at
+## its beginning
+static func _start_clip(e: Dictionary, fig: Variant, want_clip: String, active: bool) -> void:
+	var clip := _resolve_anim(fig, want_clip)
+	var walked_up: bool = String(e["playing_clip"]) == String(e.get("move_clip", "walk"))
+	fig.play(clip)
+	if fig.has_method("loco_match"):
+		fig.loco_match(float(e["walk_speed"]))
+	e["playing_clip"] = want_clip
+	e["again"] = 0.0
+	_own_moment(fig, clip, int(e["seed"]))
+	if not fig is KCharFigure or not (active or bool(e["moving"])):
+		return
+	var kfig := fig as KCharFigure
+	kfig.looping = "idle"
+	if not active or not kfig.player.has_animation(clip):
+		return
+	var anim := kfig.player.get_animation(clip)
+	if anim.loop_mode == Animation.LOOP_NONE:
+		e["again"] = anim.length + 2.0 + 3.0 * fmod(float(e["seed"]) * 0.137, 1.0)
+	elif not walked_up:
+		kfig.player.seek(anim.length * fmod(float(e["seed"]) * 0.618, 1.0))
+
+
+## counts down to that start: the clip is then forgotten, and so started afresh by the step
+static func _count_rest(e: Dictionary, dt: float) -> void:
+	if float(e["again"]) > 0.0:
+		e["again"] = float(e["again"]) - dt * float(e["cadence_jitter"])
+		if float(e["again"]) <= 0.0:
+			e["playing_clip"] = ""
 
 
 # ---------------------------------------------------------------------------
@@ -837,6 +968,35 @@ static func deflect_longsong_obstacles(rx: float, rz: float) -> Vector2:
 	return Vector2(reg3.x, reg3.z)
 
 
+# ---- foot placement for the figures near the viewer (KCharFigure.foot_ik, krator/character/kchar_foot_ik.gd): on for a
+# figure within FOOT_IK_NEAR that stands on the host's ground (ground_fn), off on a deck, a stair of a building or a
+# bridge (the ground under those is not what the feet stand on) and in the oidong mode (a floating origin: the figure's
+# world is not the ground's frame). --no-crowd-foot-ik turns it off
+const FOOT_IK_NEAR := 12.0
+const FOOT_IK_ON_GROUND := 0.30          # m: the root this close to the ground counts as standing on it
+static var foot_ik_on := not OS.get_cmdline_user_args().has("--no-crowd-foot-ik")
+
+
+func _foot_ground(p: Vector3) -> float:
+	if not ground_fn.is_valid():
+		return NAN
+	var h: Variant = ground_fn.call(p.x, p.z)
+	return float(h) if (h is float or h is int) else NAN
+
+
+func _foot_ik_near(fig: Variant, pos: Vector3, cam_dist: float) -> void:
+	if not (fig is KCharFigure):
+		return
+	var f := fig as KCharFigure
+	var want := false
+	if foot_ik_on and cam_dist <= FOOT_IK_NEAR and mode != "oidong" and ground_fn.is_valid():
+		var h := _foot_ground(pos)
+		want = is_finite(h) and absf(h - pos.y) <= FOOT_IK_ON_GROUND
+	if want and not f.foot_ground.is_valid():
+		f.foot_ground = Callable(self, "_foot_ground")
+	f.foot_ik = want
+
+
 func _resolve_elevation(pos_hint: Vector3, snap_to_ground: bool, prev_y := NAN) -> float:
 	if mode == "oidong" and stream != null:
 		var by := _bridge_deck_y_at(pos_hint.x, pos_hint.z)
@@ -897,46 +1057,223 @@ static func signature_clip(e: Dictionary) -> String:
 	var outs: Variant = (_peoples_by_id.get(String(e.get("people", "")), {}) as Dictionary).get("outfits")
 	if not outs is Dictionary:
 		return ""
-	var o: Variant = ((outs as Dictionary).get(String(e.get("body", "mpfb_male")).trim_prefix("mpfb_"), {}) as Dictionary).get(String(e.get("tier", "")))
+	var od := outs as Dictionary
+	var sx := String(e.get("body", "mpfb_male")).trim_prefix("mpfb_")
+	var tid := String(e.get("tier", ""))
+	var o: Variant = (od.get(sx, {}) as Dictionary).get(tid) if od.get(sx) is Dictionary else null
+	if not (o is Dictionary) and sx == "giant" and od.get("male") is Dictionary:
+		o = (od["male"] as Dictionary).get(tid)
 	return String((o as Dictionary).get("signature_clip", "")) if o is Dictionary else ""
 
 
+static func resolve_tier_body(people_id: String, tier_id: String, fallback_body: String = "mpfb_male") -> String:
+	if tier_id == "":
+		return fallback_body
+	_ensure_peoples()
+	var outs: Variant = (_peoples_by_id.get(people_id, {}) as Dictionary).get("outfits")
+	if not (outs is Dictionary):
+		return fallback_body
+	var od := outs as Dictionary
+	var fb_sx := fallback_body.trim_prefix("mpfb_")
+	if od.get(fb_sx) is Dictionary and (od[fb_sx] as Dictionary).get(tier_id) is Dictionary:
+		var o_fb: Dictionary = (od[fb_sx] as Dictionary)[tier_id]
+		return String(o_fb.get("body", fallback_body))
+	for sx in ["giant", "male", "female"]:
+		if od.get(sx) is Dictionary and (od[sx] as Dictionary).get(tier_id) is Dictionary:
+			var o_sx: Dictionary = (od[sx] as Dictionary)[tier_id]
+			return String(o_sx.get("body", "mpfb_" + sx))
+	return fallback_body
+
+
+## people sit on the ground in company, and sit down to it together: each takes the clip up at a moment of their own, or all who are in the
+## same one would lift a hand at once
+static func _own_moment(fig: Variant, clip: String, sd: int) -> void:
+	if fig is KCharFigure and fig._on_floor(clip):
+		fig.player.seek(fposmod(float(sd) * 0.6180339887, 1.0) * fig.player.get_animation(clip).length)
+
+
 func _pick_idle_clip(e: Dictionary, wp: Dictionary) -> String:
-	if wp.has("clip") and String(wp["clip"]) != "":
-		return String(wp["clip"])
+	e["activity"] = ""
+	var clip := String(wp.get("clip", ""))
 	var act := String(wp.get("act", e.get("role_act", "idle")))
-	# a leader standing idle plays their own idle, not the crowd's gestures
-	if act == "idle":
-		var sig := signature_clip(e)
-		if sig != "":
-			return sig
-	var act_upper := act.to_upper()
-	if not _activities_table.is_empty() and _activities_table.has(act_upper):
-		var act_ctx := {
-			"seed": int(abs(int(e.get("seed", 1)) * 13 + int(_sim_clock_sec * 0.25))),
-			"people": String(e.get("people", "")),
-			"role": String(wp.get("role", e.get("tier", ""))),
-			"trade": String(wp.get("trade", e.get("trade", ""))),
-			"furniture": String(wp.get("furniture", "")),
-		}
-		var res := KChar.activity(_activities_table, act_upper, act_ctx)
-		if not bool(e.get("lock_hold", false)) and res.get("prop") is Dictionary and e.get("fig") != null:
-			_equip_valid_hold(e["fig"], res["prop"] as Dictionary, e)
-		var rclip := String(res.get("clip", ""))
-		if rclip != "":
-			return rclip
-	var pool: Array = IDLE_GESTURE_CLIPS
-	match act:
-		"observe":
-			pool = OBSERVE_CLIPS
-		"fire":
-			pool = FIRE_WARM_CLIPS
-		"market":
-			pool = MARKET_CLIPS
-		"monk":
-			pool = MONK_CONTEMPLATE_CLIPS
+	# a leader standing idle plays their own idle, not the crowd's
+	if clip == "" and act.to_lower() == "idle":
+		clip = signature_clip(e)
+	if clip == "" and not ACT_POOLS.has(act):
+		e["activity"] = act.to_upper()
+		return _pick_activity_clip(e, wp)
+	_hold_for_activity(e, null)
+	if clip != "":
+		return clip
+	var pool: Array = ACT_POOLS[act]
 	var idx := int(abs(int(e["seed"]) * 13 + int(_sim_clock_sec * 0.25))) % pool.size()
 	return String(pool[idx])
+
+
+## The clip of e["activity"] for a person at this waypoint, its props put in their hands. The table's overrides count as in
+## KChar.activity: the waypoint's "furniture", then its "trade" and "role" (or the spec's trade and tier), then the people.
+## One clip for as long as they stay: it goes by the person and the stop, never by the clock, which would change it, and the prop
+## with it, at every dwell; at their next stop the same person may do another of the activity's clips. Of the nearest override's
+## clips they take one that can be done on open ground (a chair's is sat on the ground there: KCharGround.of_chair); failing that one
+## that is done standing at a piece (a smith hammers, with no anvil there); never one that sits or lies on a piece that is not there,
+## and never a walk, which would tread the ground where they stand. With none of those they look to the next override, and at last
+## (a patrol, a herder: all their clips are walks) stand as the table's idle do, the props still in hand. A sleeper's hands are empty
+## unless the table says otherwise
+func _pick_activity_clip(e: Dictionary, wp: Dictionary) -> String:
+	var furniture := String(wp.get("furniture", ""))
+	var at := KChar.activity_layers(_activities_table, String(e["activity"]), {
+		"people": String(e.get("people", "")),
+		"role": String(wp.get("role", e.get("tier", ""))),
+		"trade": String(wp.get("trade", e.get("trade", ""))),
+		"furniture": furniture,
+	})
+	var clip := _fitting_clip(e, at, furniture)
+	var prop: Variant = _activity_prop(at)
+	_hold_for_activity(e, {} if prop == null and clip.begins_with("sleep") else prop)
+	return clip
+
+
+## the props of the nearest override that names any, null when none does ({}: the table's null, work done with empty hands)
+static func _activity_prop(at: Dictionary) -> Variant:
+	for lay: Dictionary in at["layers"]:
+		if lay.has("prop"):
+			return lay["prop"] if lay["prop"] is Dictionary else {}
+	return null
+
+
+## the files of the props that these "doing"s would put in this crowd's hands, those in the checkout, each once
+func _props_of(doings: Array) -> Array:
+	var out := {}
+	var asked := {}
+	for e: Dictionary in npcs:
+		var who: Array = [e["people"], e["tier"], e["trade"]]
+		if asked.has(who):
+			continue
+		asked[who] = true
+		for d: Dictionary in doings:
+			var act := String(d.get("act", "idle"))
+			if ACT_POOLS.has(act):
+				continue
+			var prop: Variant = _activity_prop(KChar.activity_layers(_activities_table, act.to_upper(), {"people": String(e["people"]),
+				"role": String(d.get("role", e["tier"])), "trade": String(d.get("trade", e["trade"])), "furniture": String(d.get("furniture", ""))}))
+			for side: String in ["R", "L"]:
+				var id: Variant = (prop as Dictionary).get(side) if prop is Dictionary else null
+				if _prop_here(id):
+					out["%s/pieces/props/%s.glb" % [CHAR_DIR, String(id)]] = true
+	return out.keys()
+
+
+static func _prop_here(id: Variant) -> bool:
+	return id != null and FileAccess.file_exists("%s/pieces/props/%s.glb" % [CHAR_DIR, String(id)])
+
+
+static func _fitting_clip(e: Dictionary, at: Dictionary, furniture: String) -> String:
+	var player: AnimationPlayer = e["fig"].get("player") as AnimationPlayer if e.get("fig") != null else null
+	var sd := KChar.KRand.hash_ints(int(e.get("seed", 1)), [int(e.get("wp_idx", 0))])
+	var loaded := String(e.get("carry_hand", ""))
+	var on_seat := KSeats.kind_of(furniture) == "seat"
+	var idle: bool = String(at["act"]) == "IDLE"
+	var layers: Array = at["layers"]
+	for i in layers.size():
+		var listed: Array = (layers[i] as Dictionary).get("clips", [])
+		if idle:
+			listed = listed.filter(func(c: String) -> bool: return not STANCES.has(c))
+		var its_own: bool = i == 0 and bool(at["by_furniture"])      # (the furniture's own clips are done at it)
+		for most: int in ([2] if its_own else [0, 1]):
+			var fit := []
+			for c: String in listed:
+				if on_seat and not its_own and KCharGround.sits(c):
+					c = "ual_sit"                # (nobody sits on the ground where a bench stands)
+				elif not its_own and _clip_need(c, furniture) == 2:
+					c = KCharGround.of_chair(c)
+				if c != "" and _clip_need(c, furniture) <= most and (player == null or player.has_animation(c)) and not (_clip_places.get(c, {}).get("hands", []) as Array).has(loaded):
+					fit.append(c)
+			if not fit.is_empty():
+				return KChar.act_pick(fit, String(at["act"]), sd)
+	return "idle" if idle else _fitting_clip(e, KChar.activity_layers(_activities_table, "IDLE"), "")
+
+
+## What a clip asks of the place it is played at: 0 open ground, 1 a piece to stand at (an anvil, a bench), 2 a piece to sit or lie
+## on, 3 that the figure is moved along (a walk). clips.json names the pieces it was keyed at, 0 at one that the furniture is (one seat
+## does for another: a chair's clip on a bench)
+static func _clip_need(clip: String, furniture: String = "") -> int:
+	if _clip_places.is_empty():
+		for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/clips.json"))["clips"]:
+			var place := {"need": 0, "pieces": [], "hands": []}
+			if c.has("two_hands") or (c.get("fist", []) as Array).size() == 2:      # (both at a tool or a rope)
+				place["hands"] = ["R", "L"]
+			elif c.has("face"):                                                     # (one goes to the mouth)
+				place["hands"] = [c["face"]["hand"]]
+			for s: Dictionary in c.get("scene", []):
+				if float(s["at"][1]) >= 0.0:         # (below: a sleeper's bed, sunk so that its top is the ground)
+					place["pieces"].append(String(s["key"]))
+					place["need"] = maxi(place["need"], 2 if absf(float(s["at"][2])) < 0.3 else 1)
+			_clip_places[String(c["key"])] = place
+		for c: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(CHAR_DIR + "/mpfb_male/skeleton.json"))["clips"]:
+			var place: Dictionary = _clip_places.get_or_add(String(c["name"]), {"need": 0, "pieces": []})
+			var v = c.get("root_speed")              # (m/s, on the clips cut from a walk)
+			if WALKS.has(c["name"]) or (v is Array and Vector2(v[0], v[2]).length() >= 0.5):
+				_clip_places[String(c["name"])] = {"need": 3, "pieces": []}
+			elif String(c.get("group", "")) == "move":       # (a crouch, a jump)
+				place["need"] = maxi(place["need"], 1)
+		for c: String in SEAT_CLIPS:
+			_clip_places[c] = {"need": 2, "pieces": ["seat"]}
+		for c: String in NOT_STANDING_FREE:
+			_clip_places[c] = {"need": 2, "pieces": []}
+		for c: String in ARMS_UP:
+			_clip_places.get_or_add(c, {"need": 0, "pieces": []})["hands"] = ["R", "L"]
+		for c: String in KCharGround.FLOOR:     # (they do what a chair's clip does, with the same hands)
+			_clip_places[c] = {"need": 0, "pieces": [], "hands": (_clip_places.get(KCharGround.FLOOR[c]["from"], {}) as Dictionary).get("hands", [])}
+	var pl: Dictionary = _clip_places.get(clip, {})
+	for key: String in pl.get("pieces", []):
+		if furniture != "" and (key == furniture or key.ends_with("_" + furniture) or (KSeats.kind_of(furniture) == "seat" and KSeats.kind_of(key) == "seat")):
+			return 0
+	return int(pl.get("need", 0))
+
+
+## An activity's props in a person's hands: {} empties them, null (it says nothing of them) leaves them their own hold. That is
+## kept while the activity's props are out, and given back after it, or when none of the props' files is in this checkout. Beside
+## a load (carry_props) all this is for the other hand alone
+static func _hold_for_activity(e: Dictionary, prop: Variant) -> void:
+	var fig = e.get("fig")
+	if fig == null or not fig.has_method("hold"):
+		return
+	if String(e.get("carry_hand", "")) != "":
+		var other := "R" if String(e["carry_hand"]) == "L" else "L"
+		var its: Variant = (e["carry_base"] as Dictionary).get(other)
+		if prop is Dictionary and ((prop as Dictionary).is_empty() or _prop_here((prop as Dictionary).get(other))):
+			its = (prop as Dictionary).get(other)
+		fig.call("hold", {String(e["carry_hand"]): e["carry_shown"], other: its})
+		return
+	var here := false
+	if prop is Dictionary:
+		here = (prop as Dictionary).is_empty() or _prop_here((prop as Dictionary).get("R")) or _prop_here((prop as Dictionary).get("L"))
+	if not here:
+		if e.has("own_hold"):
+			fig.call("hold", e["own_hold"])
+			e.erase("own_hold")
+			e["last_hold_sig"] = ""
+		return
+	if not e.has("own_hold"):
+		e["own_hold"] = _held_now(fig)
+	if (prop as Dictionary).is_empty():
+		fig.call("hold", {})
+		e["last_hold_sig"] = ""
+	else:
+		_equip_valid_hold(fig, prop, e)
+
+
+## a figure's hold as hold() takes it
+static func _held_now(fig: Variant) -> Dictionary:
+	var out := {}
+	var cur = fig.get("held")
+	if cur is Dictionary:
+		for side: String in ["R", "L"]:
+			if (cur as Dictionary).get(side) != null:
+				out[side] = (cur as Dictionary)[side]
+		if bool((cur as Dictionary).get("both", false)):
+			out["both"] = true
+	return out
 
 
 ## carry_props: the figure holds e["carry"] (a prop id; "" or absent: empty-handed) in the hand its record names, its own
@@ -945,22 +1282,12 @@ static func _sync_carry(e: Dictionary, fig: Variant) -> void:
 	var want_id := String(e.get("carry", ""))
 	if want_id == String(e.get("carry_shown", "")) or fig == null or not fig.has_method("hold"):
 		return
-	if want_id != "" and not FileAccess.file_exists("%s/pieces/props/%s.glb" % [CHAR_DIR, want_id]):
+	if want_id != "" and not _prop_here(want_id):
 		want_id = ""                            # (a prop that is not in this checkout: the hands stay as they are)
-		if String(e.get("carry_shown", "")) == "":
-			e["carry_shown"] = String(e.get("carry", ""))
-			return
-	var cur_held = fig.get("held")
-	if String(e.get("carry_shown", "")) == "" and not e.has("carry_base"):
-		var base := {}
-		if cur_held is Dictionary:
-			for side in ["R", "L"]:
-				if (cur_held as Dictionary).get(side) != null:
-					base[side] = (cur_held as Dictionary)[side]
-			if bool((cur_held as Dictionary).get("both", false)):
-				base["both"] = true
-		e["carry_base"] = base
-	var hold_d: Dictionary = (e.get("carry_base", {}) as Dictionary).duplicate()
+	if not e.has("carry_base"):
+		e["carry_base"] = _held_now(fig)
+	var hold_d: Dictionary = (e["carry_base"] as Dictionary).duplicate()
+	e["carry_hand"] = ""
 	if want_id != "":
 		var rec_v = (fig.get("props") as Dictionary).get(want_id, {}) if fig.get("props") is Dictionary else {}
 		var hand := String((rec_v as Dictionary).get("hand", "L")) if rec_v is Dictionary else "L"
@@ -968,9 +1295,9 @@ static func _sync_carry(e: Dictionary, fig: Variant) -> void:
 			hand = "L"
 		hold_d[hand] = want_id
 		hold_d.erase("both")                    # (a two-handed spear is shifted to one hand while the other carries)
+		e["carry_hand"] = hand
 	fig.call("hold", hold_d)
 	e["carry_shown"] = String(e.get("carry", ""))
-	e["lock_hold"] = want_id != ""              # (an activity's prop does not take the load out of the hand)
 	e["last_hold_sig"] = ""
 	if want_id == "":
 		e.erase("carry_base")
@@ -1032,6 +1359,9 @@ class HeroGlbFigure extends Node3D:
 	var player: AnimationPlayer = null
 	var cloth: bool = false
 	var portrait_head_lift: float = 0.065
+	const MIX := 0.22                    # seconds one clip takes to give way to the next,
+	var _mixes: float = 0.0              # what is left of them,
+	var _legs: Array = []                # and the legs that are kept out of the floor meanwhile (KCharOwnClips)
 
 	static func make_from_glb(glb_path: String, body_scale: float = 1.045) -> HeroGlbFigure:
 		var h := HeroGlbFigure.new()
@@ -1073,6 +1403,9 @@ class HeroGlbFigure extends Node3D:
 					var anim := lb.get_animation(an_name)
 					if anim != null:
 						anim.loop_mode = Animation.LOOP_LINEAR
+			if h.skeleton != null:
+				KCharOwnClips.put_right(h.player, h.skeleton)
+				h._legs = KCharOwnClips.legs_of(h.skeleton)
 
 		h.set_process(false)
 		return h
@@ -1081,11 +1414,15 @@ class HeroGlbFigure extends Node3D:
 		if player == null or not player.has_animation(clip_name):
 			return
 		if player.current_animation != clip_name or not player.is_playing():
-			player.play(clip_name, 0.22)
+			_mixes = MIX if player.is_playing() else 0.0
+			player.play(clip_name, MIX)
 
 	func _process(dt: float) -> void:
 		if player != null:
 			player.advance(dt)
+			if _mixes > 0.0:
+				_mixes -= dt
+				KCharOwnClips.out_of_floor(skeleton, _legs)
 
 	func step_crowd_lod(dt: float, _near_ik: bool = true) -> void:
 		_process(dt)
@@ -1121,8 +1458,11 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 # ---------------------------------------------------------------------------
 
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
+const KCharGround = preload("res://krator/character/kchar_ground.gd")
+const KSeats = preload("res://krator/kseats.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
+const KCharOwnClips = preload("res://krator/character/kchar_own_clips.gd")
 
 static func _ensure_peoples() -> void:
 	if _activities_table.is_empty():
@@ -1149,40 +1489,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 
 	var skel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [CHAR_DIR, body_id]))
 	var kit: Dictionary = KCharNativeKits.merge_kit(CHAR_DIR, body_id, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id])))
-	var bone_set := {}
-	for j in skel["joints"]:
-		bone_set[String(j["name"])] = true
-	var loop_map := {}
-	for c in skel.get("clips", []):
-		loop_map[String(c.get("name", ""))] = bool(c.get("loop", true))
-
-	var lib := AnimationLibrary.new()
-	var anim_body := String(kit.get("anims", body_id))
-	var anims_path := "%s/pieces/%s/anims.glb" % [CHAR_DIR, anim_body]
-	# anims.glb, then the body's clip packs (KCharFigure.clip_pack_paths: a few clips more in files of their own)
-	var clip_files := PackedStringArray([anims_path] if FileAccess.file_exists(anims_path) else [])
-	clip_files.append_array(KCharFigure.clip_pack_paths(CHAR_DIR, anim_body))
-	for clip_file: String in clip_files:
-		var anims_scene := KCharFigure._scene(clip_file)
-		var src: AnimationPlayer = anims_scene.find_child("AnimationPlayer", true, false)
-		if src != null:
-			for lib_name in src.get_animation_library_list():
-				var from := src.get_animation_library(lib_name)
-				for nm in from.get_animation_list():
-					var b := from.get_animation(nm).duplicate(true) as Animation
-					for ti in range(b.get_track_count() - 1, -1, -1):
-						var tp := String(b.track_get_path(ti))
-						var bone := tp.get_slice(":", 1) if tp.contains(":") else tp.get_file()
-						bone = bone.trim_prefix("mixamorig_").trim_prefix("mixamorig:")
-						if bone == "" or not bone_set.has(bone):
-							b.remove_track(ti)
-							continue
-						b.track_set_path(ti, NodePath("Skeleton3D:" + bone))
-					var is_once: bool = loop_map.has(nm) and (not bool(loop_map[nm]))
-					b.loop_mode = Animation.LOOP_NONE if is_once else Animation.LOOP_LINEAR
-					if not lib.has_animation(nm):
-						lib.add_animation(nm, b)
-		anims_scene.free()
 
 	var props_map := {}
 	if FileAccess.file_exists(CHAR_DIR + "/props.json"):
@@ -1228,7 +1534,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 	var tpl := {
 		"skel": skel,
 		"kit": kit,
-		"anim_lib": lib,
 		"props": props_map,
 		"clip_data": clip_data_map,
 		"faces": faces_map,
@@ -1273,7 +1578,7 @@ static func create_cached_figure(body_id: String) -> KCharFigure:
 	fig.size = float(fig.kit.get("scale", 1.0))
 	fig.cadence = 1.0 / sqrt(fig.size)
 	fig.skeleton.scale = Vector3.ONE * fig.size
-	fig.player.add_animation_library("", tpl["anim_lib"])
+	fig.player.add_animation_library("", fig.clip_library(tpl["clip_data"]))
 	fig.morph = (tpl["morph0"] as Dictionary).duplicate(true)
 	fig._low_setup()
 	fig.props = tpl["props"]
@@ -1305,47 +1610,129 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		reg_arg = region_override
 	elif region_override is String and String(region_override) != "":
 		reg_arg = String(region_override)
-	var sex := String(kit.get("body", "mpfb_male")).trim_prefix("mpfb_")
-	# an outlaw band's tier bodied from its home people (`body_from`, KChar.home_people): drawn as that tier alone, so the
-	# body comes from the home people too and not from whichever tier the draw would have picked
+	var body_id := String(kit.get("body", "mpfb_male"))
+	var sex := body_id.trim_prefix("mpfb_")
+	var outfits_all: Dictionary = people.get("outfits", {}) if people.get("outfits") is Dictionary else {}
+	var outfits_sex: Dictionary = outfits_all.get(sex, {}) if outfits_all.get(sex) is Dictionary else {}
+	if sex == "giant" and tier_override != "" and not outfits_sex.has(tier_override) and outfits_all.get("male") is Dictionary:
+		if (outfits_all["male"] as Dictionary).has(tier_override):
+			outfits_sex = outfits_all["male"]
+	var outfit: Dictionary = outfits_sex.get(tier_override, {}) if (tier_override != "" and outfits_sex.get(tier_override) is Dictionary) else {}
+	var has_incarnations: bool = outfit.get("incarnation_seeds") is Array and not (outfit["incarnation_seeds"] as Array).is_empty()
+	var is_fixed_leader: bool = (not outfit.is_empty()) and (not has_incarnations) and (
+		bool(outfit.get("fixed_face", false))
+		or outfit.has("face_seed")
+		or outfit.has("hero_face")
+		or tier_override.begins_with("hero_")
+		or tier_override.begins_with("boss_")
+		or tier_override.begins_with("hl_")
+		or tier_override.begins_with("herolite_")
+		or (outfit.get("ancestry") is Dictionary and outfit.get("morph") is Dictionary)
+	)
+	var draw_seed := seed_val
+	if is_fixed_leader:
+		draw_seed = int(outfit["face_seed"]) if outfit.has("face_seed") else KChar.act_salt("%s:%s:%s" % [people_id, tier_override, sex])
+	# an outlaw band's tier bodied from its home people (`body_from`, KChar.home_people) or a fixed leader: drawn as that tier
+	# alone, so the body comes from the home people too and not from whichever tier the draw would have picked
 	var draw_people: Dictionary = people
-	if tier_override != "" and not people.is_empty():
-		var o_bf: Variant = (people.get("outfits", {}) as Dictionary).get(sex, {}).get(tier_override)
-		if o_bf is Dictionary and (o_bf as Dictionary).get("body_from") != null:
-			draw_people = people.duplicate(false)
-			draw_people["tiers"] = [[tier_override, 1.0]]
-	var rec := KChar.stranger(seed_val, kit, draw_people if not draw_people.is_empty() else null, 0.48, reg_arg)
+	if not outfit.is_empty() and (outfit.get("body_from") != null or is_fixed_leader):
+		draw_people = people.duplicate(false)
+		draw_people["tiers"] = [[tier_override, 1.0]]
+	var rec := KChar.stranger(draw_seed, kit, draw_people if not draw_people.is_empty() else null, 0.48, reg_arg)
 
-	# Apply explicit cultural tier outfit while keeping randomized facial/body morphs, age/height/build, and skin/hair!
-	if tier_override != "" and not people.is_empty():
-		var outfits_sex: Dictionary = people.get("outfits", {}).get(sex, {})
-		if outfits_sex.has(tier_override):
-			var outfit: Dictionary = outfits_sex[tier_override]
-			rec["tier"] = tier_override
-			for slot in ["head", "torso", "gloves", "legs", "feet", "back", "implant"]:
-				var want = outfit.get(slot)
-				var valid := false
-				if want != null:
-					for it in kit["items"]:
-						if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
-							valid = true
-							break
-				rec["armour"][slot] = want if valid else null
-			if outfit.has("beard"):
-				rec["beard"] = outfit.get("beard")
-			if outfit.has("hair"):
-				rec["hair"] = outfit.get("hair")
-			if outfit.get("hold") is Dictionary:
-				rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
+	if not outfit.is_empty():
+		rec["tier"] = tier_override
+		for slot in ["head", "torso", "gloves", "legs", "feet", "back", "implant"]:
+			var want = outfit.get(slot)
+			var valid := false
+			if want != null:
+				for it in kit["items"]:
+					if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
+						valid = true
+						break
+			rec["armour"][slot] = want if valid else null
+		if is_fixed_leader:
+			if not outfit.has("hair") and not KChar.replaces_head(rec, kit):
+				var style_src: Dictionary = people
+				if outfit.get("body_from") != null:
+					var hp_st := KChar.home_people(outfit["body_from"], KChar.KRand.Stream.new(draw_seed))
+					if not hp_st.is_empty():
+						style_src = hp_st
+				var st_map: Dictionary = style_src.get("styles", {}) if style_src.get("styles") is Dictionary else {}
+				var st_list: Variant = st_map.get(sex)
+				if not (st_list is Array) and sex == "giant":
+					st_list = st_map.get("male")
+				if st_list is Array and not (st_list as Array).is_empty():
+					var valid_hairs: Array = []
+					for st_id_v: Variant in (st_list as Array):
+						var st_id := String(st_id_v)
+						for it_h in kit["items"]:
+							if it_h["id"] == st_id and it_h["slot"] == "hair" and KChar.fits(it_h, rec, kit):
+								valid_hairs.append(st_id)
+								break
+					if not valid_hairs.is_empty():
+						rec["hair"] = valid_hairs[posmod(draw_seed, valid_hairs.size())]
+			if outfit.get("skin") is Array and not (outfit["skin"] as Array).is_empty():
+				rec["skin"] = String((outfit["skin"] as Array)[0])
+			elif outfit.get("skin") is String and String(outfit["skin"]) != "":
+				rec["skin"] = String(outfit["skin"])
+			if outfit.get("hair_colors") is Array and not (outfit["hair_colors"] as Array).is_empty():
+				rec["hair_color"] = String((outfit["hair_colors"] as Array)[0])
+			elif outfit.get("hair_color") is String and String(outfit["hair_color"]) != "":
+				rec["hair_color"] = String(outfit["hair_color"])
+			if outfit.get("eye_colors") is Array and not (outfit["eye_colors"] as Array).is_empty():
+				rec["eye_color"] = String((outfit["eye_colors"] as Array)[0])
+			elif outfit.get("eyes") is Array and not (outfit["eyes"] as Array).is_empty():
+				rec["eye_color"] = String((outfit["eyes"] as Array)[0])
+			elif outfit.get("eye_color") is String and String(outfit["eye_color"]) != "":
+				rec["eye_color"] = String(outfit["eye_color"])
+			if outfit.get("ancestry") is Dictionary:
+				var anc := {}
+				var o_anc: Dictionary = outfit["ancestry"]
+				for ak_v: Variant in o_anc.keys():
+					var av: Variant = o_anc[ak_v]
+					if av is Array and (av as Array).size() >= 2:
+						anc[String(ak_v)] = 0.5 * (float((av as Array)[0]) + float((av as Array)[1]))
+					elif av is float or av is int:
+						anc[String(ak_v)] = float(av)
+				rec["ancestry"] = anc
+			if outfit.has("skin_metallic"):
+				rec["skin_metallic"] = float(outfit["skin_metallic"])
+			if outfit.get("morph") is Dictionary:
+				var m_fixed := {
+					"age": 0.0,
+					"muscle": 0.0,
+					"weight": 0.0,
+					"height": 0.0,
+					"proportions": 0.0,
+					"cupsize": 0.0,
+					"firmness": 0.0,
+				}
+				var o_morph: Dictionary = outfit["morph"]
+				for mk_v: Variant in o_morph.keys():
+					var mk := "proportions" if String(mk_v) == "proportion" else String(mk_v)
+					var mv_raw: Variant = o_morph[mk_v]
+					if mv_raw is Array and (mv_raw as Array).size() >= 2:
+						m_fixed[mk] = 0.5 * (float((mv_raw as Array)[0]) + float((mv_raw as Array)[1]))
+					elif mv_raw is float or mv_raw is int:
+						m_fixed[mk] = float(mv_raw)
+				rec["morph"] = m_fixed
+		if outfit.has("beard"):
+			rec["beard"] = outfit.get("beard")
+		if outfit.has("hair"):
+			rec["hair"] = outfit.get("hair")
+		if outfit.get("hold") is Dictionary:
+			rec["hold"] = (outfit["hold"] as Dictionary).duplicate(true)
 
-	# Ensure natural variety in height, build, and age across the crowd
+	# Ensure natural variety in height, build, and age across the crowd (never overriding a fixed leader's face/body)
 	if not (rec.get("morph") is Dictionary):
 		rec["morph"] = {}
 	var mv: Dictionary = rec["morph"]
-	if not mv.has("height"):
-		mv["height"] = snappedf(-0.32 + 0.68 * fmod(absf(sin(float(seed_val) * 12.9898)) * 43758.5453, 1.0), 0.01)
-	if not mv.has("weight"):
-		mv["weight"] = snappedf(-0.26 + 0.54 * fmod(absf(sin(float(seed_val + 17) * 78.233)) * 24634.6345, 1.0), 0.01)
+	if not is_fixed_leader:
+		if not mv.has("height"):
+			mv["height"] = snappedf(-0.32 + 0.68 * fmod(absf(sin(float(seed_val) * 12.9898)) * 43758.5453, 1.0), 0.01)
+		if not mv.has("weight"):
+			mv["weight"] = snappedf(-0.26 + 0.54 * fmod(absf(sin(float(seed_val + 17) * 78.233)) * 24634.6345, 1.0), 0.01)
 	if tier_override == "lu_tze_melon_monk":
 		mv["age"] = 0.68
 		mv["height"] = -0.18
@@ -1366,9 +1753,9 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 		if float(mv.get("age", 0.0)) < 0.45:
 			rec["beard"] = null
 	# Avoid rare legacy beard pieces lacking morph targets; keep clean verified beards
-	if sex == "male" and rec.get("beard") != null:
+	if (sex == "male" or sex == "giant") and rec.get("beard") != null:
 		var bid := String(rec["beard"])
-		if not FileAccess.file_exists("%s/pieces/mpfb_male/%s.gshapes.bin" % [CHAR_DIR, bid]) or bid.begins_with("beard_s"):
+		if bid.begins_with("beard_s") or (not (is_fixed_leader and outfit.has("beard")) and not FileAccess.file_exists("%s/pieces/%s/%s.gshapes.bin" % [CHAR_DIR, body_id, bid])):
 			rec["beard"] = null
 
 	return rec
@@ -1513,11 +1900,38 @@ func _spawn_next_batch(max_count: int) -> void:
 		spawned += 1
 
 
+static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
+	var kit: Dictionary = kfig.kit
+	var base_dir: String = kfig.dir
+	for sl: String in KChar.SLOTS:
+		var it: Variant = KChar.item(rec, kit, sl)
+		if it is Dictionary:
+			var glb_rel: String = String((it as Dictionary).get("glb", ""))
+			if glb_rel != "" and not FileAccess.file_exists("%s/%s" % [base_dir, glb_rel]):
+				if sl == "hair" or sl == "beard":
+					rec[sl] = null
+				elif rec.get("armour") is Dictionary:
+					(rec["armour"] as Dictionary)[sl] = null
+	if rec.get("mods") is Array and not (rec["mods"] as Array).is_empty():
+		var bad_mods := {}
+		for m_v: Variant in KChar.mods(rec, kit):
+			if m_v is Dictionary:
+				var m_glb: String = String((m_v as Dictionary).get("glb", ""))
+				if m_glb != "" and not FileAccess.file_exists("%s/%s" % [base_dir, m_glb]):
+					bad_mods[String((m_v as Dictionary).get("id", ""))] = true
+		if not bad_mods.is_empty():
+			var kept: Array = []
+			for mid: Variant in (rec["mods"] as Array):
+				if not bad_mods.has(String(mid)):
+					kept.append(mid)
+			rec["mods"] = kept
+
+
 func _instantiate_npc(spec: Dictionary) -> Dictionary:
 	var sd := int(spec.get("seed", 100 + npcs.size() * 37))
-	var body_id := String(spec.get("body", BODIES[npcs.size() % 2]))
 	var people_id := String(spec.get("people", "jimjam"))
 	var tier_id := String(spec.get("tier", ""))
+	var body_id := resolve_tier_body(people_id, tier_id, String(spec.get("body", BODIES[npcs.size() % 2])))
 
 	var holder := Node3D.new()
 	holder.name = String(spec.get("id", "NPC_%02d" % npcs.size())).validate_node_name()
@@ -1542,6 +1956,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
 		else:
 			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
+		_prune_unbaked_pieces(kfig, rec)
 		kfig.apply(rec)
 		kfig.set_process(false)
 		fig = kfig
@@ -1639,6 +2054,11 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"talk_face_yaw": 0.0,
 		"schedule_kind": String(spec.get("schedule_kind", "citadel")),
 		"role_act": String(spec.get("role_act", "idle")),
+		"trade": String(spec.get("trade", "")),
+		"activity": "",
+		"doing": {},
+		"doing_shown": {},
+		"doing_clip": "",
 		"schedules": schedules,
 		"active_sched": init_sched,
 		"wp_idx": 0,
@@ -1651,16 +2071,16 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		"cadence_jitter": 0.92 + 0.16 * fmod(float(sd) * 0.271, 1.0),
 		"idle_clip": "idle",
 		"playing_clip": "",
+		"again": 0.0,
 		"pose_acc": fmod(float(sd) * 0.07, MID_POSE_INTERVAL),
 	}
 	_snap_npc_to_route(entry, schedules[init_sched])
-	if String(entry["role_act"]) == "idle" and signature_clip(entry) != "":
+	if String(entry["role_act"]) == "idle" and String(entry["activity"]) == "" and signature_clip(entry) != "":
 		entry["idle_clip"] = signature_clip(entry)
 
 	# Settle initial pose immediately so character NEVER renders a single frame in T-pose!
 	var c0 := "walk" if bool(entry["moving"]) else String(entry["idle_clip"])
-	fig.play(_resolve_anim(fig, c0))
-	entry["playing_clip"] = c0
+	_start_clip(entry, fig, c0, not bool(entry["moving"]) and String(entry["activity"]) != "")
 	fig.cloth = false
 	fig._process(0.12 + fmod(float(sd) * 0.09, 0.55))
 
@@ -1694,6 +2114,7 @@ func spawn_palanquin_party(route_pts: Array, noble_spec: Dictionary = {}) -> Dic
 	if FileAccess.file_exists(pal_path):
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(ProjectSettings.globalize_path(pal_path), st) == OK:
 			pal_node = doc.generate_scene(st) as Node3D
 	if pal_node != null:
@@ -1896,13 +2317,17 @@ func _read_cam_pos(host: Node) -> Vector3:
 # Waypoint Helper Builders
 # ---------------------------------------------------------------------------
 
-static func _wp(pos: Vector3, dwell: float = 4.5, act: String = "idle", snap_ground: bool = false, look_at_v: Variant = null, clip: String = "") -> Dictionary:
+## a waypoint. act: an activity of activities.json ("EAT", "idle") or one of ACT_POOLS' words; "" for the spec's own "role_act", which
+## is "idle" unless it says otherwise. A clip named here comes before either. A caller may add "furniture" (what they are at there:
+## "anvil", "bench", "well"), "trade" and "role", the keys of the table's overrides
+static func _wp(pos: Vector3, dwell: float = 4.5, act: String = "", snap_ground: bool = false, look_at_v: Variant = null, clip: String = "") -> Dictionary:
 	var d := {
 		"pos": pos,
 		"dwell": dwell,
-		"act": act,
 		"snap_ground": snap_ground,
 	}
+	if act != "":
+		d["act"] = act
 	if look_at_v is Vector3:
 		d["look_at"] = look_at_v
 	if clip != "":

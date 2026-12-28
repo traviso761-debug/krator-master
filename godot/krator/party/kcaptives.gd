@@ -27,15 +27,20 @@ const BODY_KG := Vector2(58.0, 92.0)      # a body's weight, by its build (and w
 const RANSOM_S := 40.0                    # seconds from word sent to the messenger at the gate
 const RANSOM_ITEM := "silver"             # what a ransom is paid in (KItems goods: a hundredth of a kilo each)
 const VITAL := ["head", "chest", "stomach"]
+const SLUMPS := 0.6                       # seconds: what one wears who is put in a restraint out cold lies on him by then
+const LIES := 0.12                        # metres, on a man: how far over the ground the hips' joint is of one who lies on it
 const HAND_M := 2.4                       # walked by hand: a body this near is picked up, a restraint this far past its reach dealt with
 const KNEEL_CLIP := "guari_captive_kneel_bound"
 const SIT_CLIP := "sit_floor"
+const BENCH_CLIP := "ual_sit"
+const HOLDS := {"kneel": KNEEL_CLIP, "sit": SIT_CLIP, "bench": BENCH_CLIP}
 const GETUP_CLIP := "ual_get_up"
-## a restraint's places: where each captive is held, in its own frame (+Z its front), and how he is held there
+## a restraint's places: where each captive is held, in its own frame (+Z its front, y the top of its floor as make_restraint draws it), and how he
+## is held there; on a bench, how high that is over the floor
 const KINDS := {
 	"pole": {"label": "prisoner pole", "places": [Vector3(0.0, 0.0, 0.42)], "hold": "kneel", "r": 0.75, "h": 0.7, "verb": "Tie %s to the pole"},
-	"cage": {"label": "cage", "places": [Vector3(0.0, 0.08, -0.15)], "hold": "sit", "r": 0.95, "h": 0.8, "verb": "Lock %s in the cage"},
-	"cell": {"label": "cell", "places": [Vector3(-0.9, 0.06, -0.65), Vector3(0.0, 0.06, -0.7), Vector3(0.9, 0.06, -0.65)], "hold": "sit", "r": 1.5, "h": 1.0, "verb": "Lock %s in the cell"},
+	"cage": {"label": "cage", "places": [Vector3(0.0, 0.14, -0.15)], "hold": "sit", "r": 0.95, "h": 0.8, "verb": "Lock %s in the cage"},
+	"cell": {"label": "cell", "places": [Vector3(-0.9, 0.06, -0.63), Vector3(0.0, 0.06, -0.63), Vector3(0.9, 0.06, -0.63)], "hold": "bench", "seat_h": 0.39, "r": 1.5, "h": 1.0, "verb": "Lock %s in the cell"},
 }
 
 signal said(text: String)
@@ -348,14 +353,14 @@ func _lay(m: Node3D, at: Vector3, yaw: float) -> void:
 		var turn := yaw - float(lying["yaw"])
 		m.global_transform = Transform3D(Basis(Vector3.UP, turn) * xf.basis, xf.origin)
 	else:
-		sk.reset_bone_poses()
+		_at_rest(fig)
 		_still_clip(fig, "knock_down", 1.0)
 		m.global_transform = Transform3D(Basis(Vector3.UP, yaw) * body_axes(m).inverse(), at)
 	# the hips over the spot, the body on the ground
 	var hips := _bone_world(m, "Hips")
 	var gy := float((party.get("ground_y") as Callable).call(at.x, at.z))
 	if not is_nan(hips.x):
-		var lift := float(lying.get("hips_up", 0.18))
+		var lift := float(lying.get("hips_up", LIES * fig.size))
 		m.global_position += Vector3(at.x - hips.x, gy + lift - hips.y, at.z - hips.z)
 	_sync_thing(m)
 
@@ -559,7 +564,7 @@ func ransom_value(m: Node3D) -> int:
 	return int(round((60.0 + 240.0 * skill + gear * 4.0) / 10.0)) * 10
 
 
-## a captive posed as he is held: kneeling bound at the pole, sitting in a cage or cell; slumped while out cold
+## a captive posed as he is held: kneeling bound at the pole, sitting on a cage's floor or a cell's bench; slumped while out cold
 func _hold_pose(rec: Dictionary) -> void:
 	var m: Node3D = rec["m"]
 	var r: Dictionary = restraints[str(rec["restraint"])]
@@ -575,9 +580,10 @@ func _hold_pose(rec: Dictionary) -> void:
 	var fig := m.get("fig") as KCharFigure
 	if fig == null or fig.skeleton == null:
 		return
-	fig.skeleton.reset_bone_poses()
+	_at_rest(fig)
 	fig.hold({})
-	var clip := KNEEL_CLIP if str(spec["hold"]) == "kneel" else SIT_CLIP
+	fig.seat_h = float(spec.get("seat_h", NAN))
+	var clip: String = HOLDS[str(spec["hold"])]
 	if not fig.player.has_animation(clip):
 		clip = "kneel" if str(spec["hold"]) == "kneel" and fig.player.has_animation("kneel") else ("sit_crosslegged" if fig.player.has_animation("sit_crosslegged") else "idle")
 	rec["clip"] = clip
@@ -585,25 +591,37 @@ func _hold_pose(rec: Dictionary) -> void:
 		fig.play(clip)
 		fig.looping = clip
 	else:
+		fig.play("")                              # (with nothing left of how he was carried)
 		_still_clip(fig, clip, 0.35)
-		# senseless: the head down on the chest
-		var sk := fig.skeleton
-		var down_s := (sk.global_transform.basis.inverse() * Vector3.DOWN).normalized()
-		var fwd_s := (sk.global_transform.basis.inverse() * (b * Vector3.BACK * -1.0)).normalized()
-		_aim(sk, "Neck", "Head", (down_s + fwd_s * 0.6).normalized(), 0.75)
-		_aim(sk, "Head", "HeadTop_End", (down_s + fwd_s * 0.3).normalized(), 0.5)
+		rec["slumps"] = SLUMPS
+		_slump(m, 0.0)
 
 
-## a captive's figure, each frame: awake, his held clip plays; out cold, he is still
+## a captive's figure, each frame: awake, his held clip plays; out cold, he sinks into it and is still
 func _pose_captive(m: Node3D, _vel: Vector3, dt: float) -> bool:
 	var rec: Dictionary = captives.get(m, {})
 	var fig := m.get("fig") as KCharFigure
-	if not rec.is_empty() and bool(rec["awake"]) and fig != null:
+	if rec.is_empty() or fig == null:
+		return true
+	if bool(rec["awake"]):
 		if fig._clip != str(rec.get("clip", "")):
 			fig.play(str(rec["clip"]))
 			fig.looping = str(rec["clip"])
 		fig._process(clampf(dt, 0.0, 0.05))
+	elif float(rec.get("slumps", 0.0)) > 0.0 and dt > 0.0:
+		rec["slumps"] = float(rec["slumps"]) - dt
+		_slump(m, minf(dt, 0.05))
 	return true
+
+
+## a step of one out cold in his clip: that puts him on his seat, his feet on the floor and what he wears round his legs. Then the head goes down
+## on the chest
+func _slump(m: Node3D, dt: float) -> void:
+	var fig := m.get("fig") as KCharFigure
+	fig._process(dt)
+	var left := (fig.skeleton.global_transform.basis.inverse() * m.global_transform.basis * body_axes(m).x).normalized()
+	_turn(fig.skeleton, "Neck", left, deg_to_rad(35.0))
+	_turn(fig.skeleton, "Head", left, deg_to_rad(25.0))
 
 
 ## a body's figure, each frame: left as it is (it is posed where it is carried or laid)
@@ -615,15 +633,6 @@ func _pose_still(_m: Node3D, _vel: Vector3, _dt: float) -> bool:
 func _take_from_fight(m: Node3D) -> void:
 	if combat == null:
 		return
-	var rds: Dictionary = combat.get("ragdolls")
-	var fig := m.get("fig") as KCharFigure
-	if rds.has(m):
-		# (a ragdoll's stop puts the bones back at rest: the pose it left is kept)
-		var keep: Array = _get_pose(fig.skeleton) if fig != null and fig.skeleton != null else []
-		(rds[m] as Object).call("stop")
-		rds.erase(m)
-		if not keep.is_empty():
-			_set_pose(fig.skeleton, keep)
 	if not (combat.call("fighter", m) as Dictionary).is_empty():
 		combat.call("discharge", m)
 	(combat.get("bodies") as Array).erase(m)
@@ -785,6 +794,9 @@ func _untie(rec: Dictionary) -> void:
 	if not r.is_empty():
 		(r["held"] as Array)[int(rec["place"])] = null
 	captives.erase(m)
+	var fig := m.get("fig") as KCharFigure
+	if fig != null:
+		fig.seat_h = NAN
 	var bid := body_thing(m)
 	var things: Dictionary = party.get("things")
 	if things.has(bid):
@@ -803,7 +815,7 @@ func _walk_off(m: Node3D) -> void:
 	m.set("slaved", false)
 	var fig := m.get("fig") as KCharFigure
 	if fig != null and fig.skeleton != null:
-		fig.skeleton.reset_bone_poses()
+		_at_rest(fig)
 	m.call("place", m.global_position, float(m.get("yaw")))
 	m.call("play_once", GETUP_CLIP, 1.6)
 	m.call("go_to", [exit_at], {})
@@ -894,9 +906,9 @@ func _lift(m: Node3D, c: Dictionary) -> void:
 	var hips := _bone_world(m, "Hips")
 	var fr: Dictionary = fallen.get(m, {})
 	var gy := float((party.get("ground_y") as Callable).call(hips.x, hips.z)) if not is_nan(hips.x) else 0.0
-	fr["lying"] = {"bones": _get_pose(sk), "xf": m.global_transform, "yaw": float(c["proxy"].rotation.y), "hips_up": clampf(hips.y - gy, 0.08, 0.4) if not is_nan(hips.x) else 0.18}
+	fr["lying"] = {"bones": _get_pose(sk), "xf": m.global_transform, "yaw": float(c["proxy"].rotation.y), "hips_up": clampf(hips.y - gy, 0.08, 0.4) if not is_nan(hips.x) else LIES * fig.size}
 	# the shape: from his rest pose (upright and square: a clip's stance turns the hips), bent as he is carried
-	sk.reset_bone_poses()
+	_at_rest(fig)
 	c["shaped"] = false
 
 
@@ -1066,7 +1078,7 @@ func _rise(m: Node3D) -> void:
 	var fig := m.get("fig") as KCharFigure
 	var at := _bone_world(m, "Hips")
 	if fig != null and fig.skeleton != null:
-		fig.skeleton.reset_bone_poses()
+		_at_rest(fig)
 	m.call("place", at if not is_nan(at.x) else m.global_position, float(m.get("yaw")))
 	m.call("play_once", GETUP_CLIP, 1.6)
 	m.set_meta("status", ["wounded", "exhausted"])
@@ -1267,6 +1279,14 @@ static func _set_pose(sk: Skeleton3D, pose: Array) -> void:
 		sk.set_bone_pose_position(b, p[0])
 		sk.set_bone_pose_rotation(b, p[1])
 		sk.set_bone_pose_scale(b, p[2])
+
+
+## every bone at its rest, and as long as this body has it (Skeleton3D.reset_bone_poses gives it the neutral body's)
+static func _at_rest(fig: KCharFigure) -> void:
+	fig.skeleton.reset_bone_poses()
+	var own: Array = fig.morph["t"]
+	for i in own.size():
+		fig.skeleton.set_bone_pose_position(i, own[i])
 
 
 ## a clip's frame put on the figure and held there (`at`: how far through, 0 to 1)

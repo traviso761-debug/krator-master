@@ -15,7 +15,7 @@ or double-click `krator_worlds.pyw` (Windows runs `.pyw` files with `pythonw`, s
 | Button | What happens |
 |---|---|
 | **Check GitHub** (also on start) | asks GitHub for the newest commit on `main` and says whether this computer has it |
-| **Get the latest** | the first time, a shallow clone of `main` into `%LOCALAPPDATA%\KratorWorlds\krator-master` (one commit, no Git LFS images: the built pages carry their textures). After that, fetches `main` and resets the copy to it. Then `host/sitectl.py update`: syncs the Menagerie pages and builds the gallery into the copy's `host/site/` with local three.js and the level-of-detail bar, building only the pages GitHub does not carry (the port's) |
+| **Get the latest** | the first time, a shallow clone of `main` into `%LOCALAPPDATA%\KratorWorlds\krator-master` (one commit, no Git LFS images: the built pages carry their textures). After that, fetches `main` and resets the copy to it. Then `host/sitectl.py update`: writes `site.toml` and builds the gallery into the copy's `host/site/` with local three.js and the level-of-detail bar, building only the pages GitHub does not carry (the port's) |
 | **Open Krator Worlds** | serves the copy's `host/site.toml` on `http://localhost:8011/` (this computer only: `127.0.0.1`) and opens it in the browser. Closing the window stops the server |
 
 It never touches a working checkout. Everything it keeps is under `%LOCALAPPDATA%\KratorWorlds\` (on Linux and

@@ -45,7 +45,7 @@ def clip_map() -> Dict[str, str]:
             continue
         out.update(own)
         lead = (band.get("leader") or {}).get("signature_clip")
-        for sex in ("male", "female"):
+        for sex in ("male", "female", "giant"):
             for tid, o in (B.get("outfits", {}).get(sex, {}) or {}).items():
                 if lead and tid.startswith("boss_") and o.get("region") == band["id"] and tid not in out:
                     out[tid] = lead
@@ -54,7 +54,7 @@ def clip_map() -> Dict[str, str]:
 
 def _stamp_outfits(outfits_by_sex: Dict[str, Dict], m: Dict[str, str]) -> int:
     n = 0
-    for sex in ("male", "female"):
+    for sex in ("male", "female", "giant"):
         for tid, o in (outfits_by_sex.get(sex) or {}).items():
             if tid in m and isinstance(o, dict) and o.get("signature_clip") != m[tid]:
                 o["signature_clip"] = m[tid]
@@ -76,7 +76,7 @@ def main(argv=None) -> int:
         k = 0
         for tp in md.get("tier_patches") or []:
             if tp.get("tier_id") in m:
-                k += _stamp_outfits({s: {tp["tier_id"]: tp[s]} for s in ("male", "female") if s in tp}, m)
+                k += _stamp_outfits({s: {tp["tier_id"]: tp[s]} for s in ("male", "female", "giant") if s in tp}, m)
         if k:
             mans.append((mp, md, k))
     print(f"{len(m)} leader tiers; {n} outfits to stamp in godot_native_peoples.json; "

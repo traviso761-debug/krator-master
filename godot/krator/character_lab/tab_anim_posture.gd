@@ -503,7 +503,7 @@ func play_clip(clip_key: String) -> void:
 			anim.loop_mode = Animation.LOOP_LINEAR
 			current_duration = maxf(0.05, anim.length)
 			fg.play(clip_key)
-			fg._pose_fade = KCharFigure.POSTURE_FADE
+			fg.settle()
 	_sync_all_figures_to_time(0.0, 0.02)
 	_update_timeline_readout()
 	_sync_posture_ui()
@@ -539,10 +539,10 @@ func _sync_all_figures_to_time(t_sec: float, step_dt: float) -> void:
 			continue
 		if fg._clip != current_clip or fg.player.current_animation != current_clip:
 			fg.play(current_clip)
-		fg._pose_fade = KCharFigure.POSTURE_FADE
+		fg.settle()
 		fg.skeleton.set_bone_pose_position(fg._hips, KChar._v(fg.skel["joints"][fg._hips]["t"]))
 		fg.player.seek(clampf(t_sec, 0.0, current_duration), true)
-		fg.skeleton.set_bone_pose_position(fg._hips, fg.skeleton.get_bone_pose_position(fg._hips) + (fg.morph["d"][fg._hips] as Vector3))
+		fg.skeleton.set_bone_pose_position(fg._hips, fg._hips_clip())
 		fg._after_clip(step_dt)
 		if absf(extra_l_p) > 0.01:
 			var bl: int = fg.skeleton.find_bone("LeftShoulder")

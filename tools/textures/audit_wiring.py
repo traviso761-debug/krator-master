@@ -33,7 +33,7 @@ def set_ok(lib, fam):
     m = os.path.join(d, 'meta.json')
     if not os.path.isfile(m):
         return False
-    meta = json.load(open(m))
+    meta = json.load(open(m, encoding='utf-8'))
     maps = meta.get('maps') or {}
     for k in ('map', 'normalMap', 'roughnessMap'):
         p = maps.get(k)
@@ -53,12 +53,12 @@ def sources(b):
 
 def audit(b):
     mj = os.path.join(ROOT, b, 'materials.json')
-    j = json.load(open(mj))
+    j = json.load(open(mj, encoding='utf-8'))
     fams = j['families']
     pack = {}
     pj = os.path.join(ROOT, b, 'tex/pack.json')
     if os.path.isfile(pj):
-        p = json.load(open(pj))
+        p = json.load(open(pj, encoding='utf-8'))
         pack = p.get('families', p)
     else:
         errors.append('%s: no tex/pack.json (run pack.py)' % b)
@@ -70,9 +70,11 @@ def audit(b):
     bp = os.path.join(ROOT, b, 'build.py')
     host = any(s in (open(bp, encoding='utf-8').read() if os.path.isfile(bp) else '') +
                ''.join(open(f, encoding='utf-8').read() for f in glob.glob(os.path.join(ROOT, b, '*_bundle.py')))
-               for s in ('materials.json', "'tex'", 'tex/', 'record/'))
-    if not host and b.replace(os.sep, '/') in ('kits/pylon', 'kits/talia', 'kits/marr'):
-        host = True   # built through settlements/iziz/build.py --kit, which reads the kit's tex/ (src/88yp, 88yt, 88ym)
+               for s in ('materials.json', "'tex'", 'tex/', 'record/', 'matlib_pack'))
+    if not host and b.replace(os.sep, '/') in (
+            'kits/pylon', 'kits/talia', 'kits/marr', 'kits/qiblai',
+            'kits/north-basin', 'kits/guari', 'kits/hill-talei', 'biomes/gills'):
+        host = True   # vassal kits (iziz/xanadu --kit), shared sub-kits (north-basin, gills), or Godot-native kits (guari, hill-talei)
     if not host:
         errors.append('%s: neither build.py nor a bundle reads tex/ or materials.json' % b)
     miss = unused = 0

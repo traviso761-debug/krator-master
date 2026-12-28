@@ -13,7 +13,7 @@ for (const f of ['biome/37-core-traps.js', 'hazard/20-core-hazard.js', 'hazard/2
   'delve/22-core-delve-dress.js', 'delve/sites/30-delve-xanadu.js', 'delve/sites/31-delve-xanadu-xp.js']) (0, eval)(fs.readFileSync(C(f), 'utf8'));
 // the catalog's entries (FURN records: plain data; THREE is touched only when a piece is built, which this never does)
 globalThis.THREE = new Proxy({}, { get: () => function () { return {}; } }); globalThis.TAU = Math.PI * 2;
-(0, eval)(['core/catalog/krator-furniture-core.js', 'kits/catalog/krator-master-furniture.js', 'kits/ancients/furniture/krator-master-furniture-ancient-ruins.js']
+(0, eval)(['core/catalog/krator-furniture-core.js', 'kits/catalog/krator-master-furniture.js', 'kits/catalog/krator-master-furniture-ancient-ruins.js']
   .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n') + '\n;globalThis.__KF = {FURN_BY_KEY, entryDims};');
 const KF = globalThis.__KF, D = globalThis.KDELVE;
 const dims = (k, v) => { const A = KF.FURN_BY_KEY[k]; if (!A) return null; const m = KF.entryDims(A, v); return { w: m.w, d: m.d, h: m.h, cap: A.holds ? A.holds.n : 0 }; };

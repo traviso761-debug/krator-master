@@ -452,6 +452,8 @@ func tick(dt: float) -> void:
 const KNOCKDOWN_MPS := 3.0
 
 func explode(at: Vector3, radius: float = 5.0, damage: float = 40.0, dmg_type: String = "fire", knockback: float = 7.0, status: Dictionary = {}) -> Array:
+	preload("res://krator/feel/kcam_feel.gd").add_trauma(0.7, at, radius * 6.0)
+	preload("res://krator/feel/krumble.gd").play("blast")
 	var hits: Array = []
 	for f in _fighters:
 		if not is_instance_valid(f) or f.actor_3d == null:
@@ -509,6 +511,11 @@ func _step_shoves(dt: float) -> void:
 		if "yaw" in f.actor_3d:
 			f.actor_3d.set("yaw", f.yaw_from_blast)
 		s["vel"] = v * exp(-dt * 3.2)
+
+
+## a body that a ragdoll has (KPartyCombat) goes where that takes it, and does not slide as well
+func end_shove(f: KCombatBrain) -> void:
+	_shoves = _shoves.filter(func(s: Dictionary) -> bool: return s["brain"] != f)
 
 
 ## the flat direction from a to b (a blow's push)

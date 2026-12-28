@@ -136,13 +136,9 @@ var _col_centre := Vector2(INF, INF)
 var _col_task := -1
 var _col_result := {}
 var _col_mutex := Mutex.new()
-var _last_water := Vector2(INF, INF):      # where the waters were last seen to; INF: not all of them are laid. Whoever sets it so has them looked up again
-	set(v):
-		_last_water = v
-		_water_due = []
-var _water_due: Array = []           # [lakes' rows, streams' rows] still to be laid, the next at the end (_waters_due)
-var _water_at := Vector2(INF, INF)   # where the eye was when they were looked up
-var water_nearest := not OS.get_cmdline_user_args().has("--water-in-order")      # the nearest waters are laid first (_update_water)
+var _last_water := Vector2(INF, INF)      # where the waters were last looked up from; INF: whoever sets it so has them looked up again
+var _water_todo: Array = []           # the scan's lagunas and streams not drawn yet, the farthest first: [distance, stream?, record]
+var water_nearest := not OS.get_cmdline_user_args().has("--water-in-order")      # the nearest waters are laid first (_scan_water); off: as the lists have them
 var ready_once := false              # every wanted chunk of the first update is in the tree
 
 
@@ -693,12 +689,17 @@ func _tile_bicubic(rx: float, rz: float, lt: Variant = null) -> float:
 		var t := _tile(ti, tj, lt)
 		if t.is_empty():
 			return NAN
+		# (the four rows written out: this is most of what a height costs)
 		var hb: PackedByteArray = t["h"]
-		var wz := [wz0, wz1, wz2, wz3]
-		for r in range(4):
-			var o := ((lj - 1 + r) * t_n + li - 1) * 2
-			var row := wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6)
-			acc += float(wz[r]) * row
+		var o := ((lj - 1) * t_n + li - 1) * 2
+		var n2 := t_n * 2
+		acc = wz0 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz1 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz2 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
+		o += n2
+		acc += wz3 * (wx0 * hb.decode_u16(o) + wx1 * hb.decode_u16(o + 2) + wx2 * hb.decode_u16(o + 4) + wx3 * hb.decode_u16(o + 6))
 		return h_lo + acc * h_k
 	var wzs := [wz0, wz1, wz2, wz3]
 	var wxs := [wx0, wx1, wx2, wx3]
@@ -721,10 +722,21 @@ static func vnoise(x: float, z: float, seed: int) -> float:
 	var fz := z - iz
 	var sx := fx * fx * (3.0 - 2.0 * fx)
 	var sz := fz * fz * (3.0 - 2.0 * fz)
-	var a := _vh(ix, iz, seed)
-	var b := _vh(ix + 1, iz, seed)
-	var c := _vh(ix, iz + 1, seed)
-	var d := _vh(ix + 1, iz + 1, seed)
+	# (_vh at the four corners, written out: the lattice's two products made once)
+	var hx := ix * 374761393 + seed * 2147483647
+	var hz := iz * 668265263
+	var v := (hx + hz) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var a := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + 374761393 + hz) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var b := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + hz + 668265263) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var c := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
+	v = (hx + 374761393 + hz + 668265263) & 0xFFFFFFFF
+	v = ((v ^ (v >> 13)) * 1274126177) & 0xFFFFFFFF
+	var d := float((v ^ (v >> 16)) & 0xFFFFFF) / 16777215.0
 	return (a + (b - a) * sx) * (1.0 - sz) + (c + (d - c) * sx) * sz
 
 
@@ -1416,7 +1428,7 @@ const CACHE_KEEP := 3                 # the newest states' folders kept (a start
 const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queue_wide", "_tasks_wide", "_want", "_fallback",
 	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
 	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
-	"_last_water", "_water_due", "_water_at", "water_nearest", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
+	"_last_water", "_water_todo", "water_nearest", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
 	"_hole_mats", "_hole_sync_on"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
 const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
 var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
@@ -2535,98 +2547,120 @@ func _lake_rank(_L: Dictionary, off: float, _cp: Vector2) -> float:
 	return off
 
 
+## a run leaving a lake that asks for it ("lead_out": metres) begun that far back on the lake's own water: a ribbon fades in
+## over its first 40 m (_ribbon END_FADE), and trimmed to the shore it did so on its bare bed below the lake (the Great
+## Cataract's pool; the owner, 2026-12-23: "a distinct color/transparency difference with that water pool")
+const LEAD_FALL := 0.012
+const LEAD_DEEP := 1.4
+func _led_out(S: Dictionary, run: Array) -> Array:
+	var P: Array = S["pts"]
+	var i := 0
+	while i < P.size() and (absf(float(P[i][0]) - float(run[0][0])) > 0.01 or absf(float(P[i][1]) - float(run[0][1])) > 0.01):
+		i += 1
+	if i == 0 or i >= P.size():
+		return run
+	var a := Vector2(float(P[i - 1][0]), float(P[i - 1][1]))
+	var L := lake_at(a.x, a.y)
+	if not L.has("lead_out"):
+		return run
+	var b := Vector2(float(P[i][0]), float(P[i][1]))
+	for k in 8:
+		var m := a.lerp(b, 0.5)
+		if lake_at(m.x, m.y).is_empty():
+			b = m
+		else:
+			a = m
+	var rows: Array = [a]
+	var left := float(L["lead_out"])
+	for j in range(i - 1, -1, -1):
+		var q := Vector2(float(P[j][0]), float(P[j][1]))
+		if left <= 0.0 or str(lake_at(q.x, q.y).get("id", "")) != str(L["id"]):
+			break
+		if q.distance_to(rows[-1]) > 0.5:
+			left -= q.distance_to(rows[-1])
+			rows.append(q)
+	rows.reverse()
+	var out: Array = []
+	for q: Vector2 in rows:
+		var row := [q.x, q.y, float(L["level"]) + 0.06]
+		if (run[0] as Array).size() > 3:
+			row.append(run[0][3])
+		out.append(row)
+	# and past the edge its water eases down from the lake's to its own, LEAD_FALL a metre (over a flat bed under the lake's level it
+	# was a film, clear beside the lake), as far as the bed's brink: past LEAD_DEEP of water it falls with its bed
+	var on := 0.0
+	var ease := true
+	var last: Vector2 = rows[-1]
+	for r: Array in run:
+		var q2 := Vector2(float(r[0]), float(r[1]))
+		on += q2.distance_to(last)
+		last = q2
+		var y := float(L["level"]) + 0.06 - on * LEAD_FALL
+		ease = ease and y > float(r[2]) and y - float(r[2]) < LEAD_DEEP
+		if ease:
+			r = r.duplicate()
+			r[2] = y
+		out.append(r)
+	return out
+
+
+## THE WATER ROUND THE EYE: a scan each 400 m lists what is not drawn yet, and each frame draws from the list, the nearest first,
+## for WATER_US (a piece at least; a stream is its points' heights and a ribbon, a lake its flooded cells). Until 2026-12-24 a
+## frame drew four rows in the bake's order and read the whole list again: the Rift's 1,849 rows (320 lakes) took 463 frames,
+## and a jump there looked down on dry beds
+const WATER_US := 6000                # a frame's time for it
+const WATER_LOAD_US := 40000          # before the first ground stands (the load: no frame is seen)
+
+
 func _update_water(cam: Vector3) -> void:
-	var cp := Vector2(cam.x, cam.z)
-	if water_node == null or cp.distance_to(_last_water) < 400.0:
+	if water_node == null:
 		return
-	# LOOKED UP ONCE, where the eye has come to, and worked off in the frames after (2026-12-28). Looked up again in each of them, Xanadu's 3,854 rows
-	# took 10 ms of every one (on a slow machine), for some 960 frames after a start or a jump
-	if _water_due.is_empty() or cp.distance_to(_water_at) >= 400.0:
-		_water_due = _waters_due(cp)
-		_water_at = cp
-		stats["water_lookups"] = int(stats.get("water_lookups", 0)) + 1
-	var due := _water_due
-	_last_water = cp                          # (this empties _water_due)
-	# a few lagunas and streams a frame (a stream is its points' heights and a ribbon: built all at once on a jump they held
-	# the frame for 100 ms)
-	var due_l: Array = due[0]
-	var due_s: Array = due[1]
-	for k in mini(4, due_l.size()):
-		var L2: Dictionary = due_l.pop_back()
-		if _lake_nodes.has(str(L2["id"])):        # (two rows of one name: the first is the lake, as before)
-			continue
-		var before := water_node.get_child_count()
-		_lake(water_node, L2)
-		if water_node.get_child_count() > before:
-			_lake_nodes[str(L2["id"])] = water_node.get_child(water_node.get_child_count() - 1)
-	for k2 in mini(2, due_s.size()):
-		var S: Dictionary = due_s.pop_back()
-		var sid := str(S["id"])
-		if _stream_nodes.has(sid):
-			continue
-		# its runs: stopped at a settlement's own bake and under a lake's water (stream_runs)
-		var runs := stream_runs(S)
-		var holder := Node3D.new()
-		holder.name = sid
-		water_node.add_child(holder)
-		for ln_v: Variant in runs:
-			var run_ln: Array = ln_v
-			if run_ln.size() >= 2:
-				# Extend downstream river mouth smoothly into any adjacent lake/sea within 420 m so zero dry gap separates river & coast!
-				var p_tail: Array = run_ln[run_ln.size() - 1]
-				var p_prev: Array = run_ln[run_ln.size() - 2]
-				var tdir := Vector2(float(p_tail[0]) - float(p_prev[0]), float(p_tail[1]) - float(p_prev[1]))
-				if tdir.length() > 1.0:
-					tdir = tdir.normalized()
-					var hit_lk := {}
-					var hit_d := 0.0
-					for step_d: int in range(24, 432, 24):
-						var tx := float(p_tail[0]) + tdir.x * float(step_d)
-						var tz := float(p_tail[1]) + tdir.y * float(step_d)
-						var lk := lake_at(tx, tz)
-						if not lk.is_empty():
-							hit_lk = lk
-							hit_d = float(step_d)
-							break
-					if not hit_lk.is_empty():
-						var lk_lv := float(hit_lk["level"])
-						var reach_d := hit_d + 48.0
-						var n_ext := maxi(2, int(ceil(reach_d / 24.0)))
-						for ei: int in range(1, n_ext + 1):
-							var ed := reach_d * (float(ei) / float(n_ext))
-							var ex_m := float(p_tail[0]) + tdir.x * ed
-							var ez_m := float(p_tail[1]) + tdir.y * ed
-							var ext := [ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))]
-							if p_tail.size() > 3:
-								ext.append(float(p_tail[3]))
-							run_ln.append(ext)
-			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
-		_stream_extras(holder, S)
-		_stream_nodes[sid] = holder
+	var cp := Vector2(cam.x, cam.z)
+	if cp.distance_to(_last_water) >= 400.0:
+		_last_water = cp
+		_scan_water(cp)
+	if _water_todo.is_empty():
+		return
+	var t0 := Time.get_ticks_usec()
+	var lim := WATER_US if ready_once else WATER_LOAD_US
+	while not _water_todo.is_empty() and not _water_held():
+		var w: Array = _water_todo.pop_back()
+		if bool(w[1]):
+			_draw_stream(w[2])
+		elif not _lake_nodes.has(str((w[2] as Dictionary)["id"])):      # (two rows of one name: the first is the lake)
+			var before := water_node.get_child_count()
+			_lake(water_node, w[2])
+			if water_node.get_child_count() > before:
+				_lake_nodes[str((w[2] as Dictionary)["id"])] = water_node.get_child(water_node.get_child_count() - 1)
+		if Time.get_ticks_usec() - t0 > lim:
+			break
 	stats["lakes_drawn"] = _lake_nodes.size()
 	stats["streams_drawn"] = _stream_nodes.size()
-	if not due_l.is_empty() or not due_s.is_empty():
-		_last_water = Vector2(INF, INF)
-		_water_due = due
 
 
-## the lakes and the streams within reach of the eye that are not laid yet, [lakes' rows, streams' rows], and those out of reach taken away. The one
-## to lay first is at the end of each. NEAREST FIRST (2026-12-26): in the lists' own order the lake one had just been set down beside could be the
-## thousandth to come, an empty bed for some four seconds (--water-in-order: as it was)
-func _waters_due(cp: Vector2) -> Array:
+## whether the list waits (a subclass's lakes in the making)
+func _water_held() -> bool:
+	return false
+
+
+## what is within reach of the eye and not drawn yet, NEAREST FIRST (--water-in-order: as the lists have it, where the lake one had just been
+## set down beside could be the thousandth to come), and what is out of reach taken away
+func _scan_water(cp: Vector2) -> void:
+	_water_todo = []
+	stats["water_lookups"] = int(stats.get("water_lookups", 0)) + 1
 	var keep := {}
-	var due := PackedVector2Array()                 # what is not laid yet: how far off, its number in the list
 	for li in range(region_lakes.size()):
 		var L: Dictionary = region_lakes[li]
-		var off: float
+		var d := 0.0
 		if bool(L.get("model_lake", false)):
 			# a model lake's row (2 km deep, up to 100 km long): from its box, out to the far rings
-			off = _box_off(L["box"], cp)
-			if off > MODEL_LAKE_R:
+			var lb: Array = L["box"]
+			d = Vector2(maxf(maxf(float(lb[0]) - cp.x, cp.x - float(lb[2])), 0.0), maxf(maxf(float(lb[1]) - cp.y, cp.y - float(lb[3])), 0.0)).length()
+			if d > MODEL_LAKE_R:
 				continue
 		else:
-			off = Vector2(float(L["x"]), float(L["z"])).distance_to(cp)
-			if off > LAKE_R:
+			d = Vector2(float(L["x"]), float(L["z"])).distance_to(cp)
+			if d > LAKE_R:
 				continue
 		var id := str(L["id"])
 		keep[id] = true
@@ -2636,28 +2670,80 @@ func _waters_due(cp: Vector2) -> Array:
 		# Xanadu sphere's caldera lake, whose towns' stations do not carry it) is always the region's
 		if not bool(L.get("own", false)) and not bool(L.get("model_lake", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
 			continue
-		due.append(Vector2(_lake_rank(L, off, cp), li))
+		_water_todo.append([_lake_rank(L, d, cp), false, L])
 	for id2_v: Variant in _lake_nodes.keys():
 		if not keep.has(id2_v):
 			(_lake_nodes[id2_v] as Node).queue_free()
 			_lake_nodes.erase(id2_v)
 	var keep_s := {}
-	var due_s := PackedVector2Array()
-	for si in range(region_streams.size()):
-		var S0: Dictionary = region_streams[si]
-		var off_s := _box_off(S0["box"], cp)
-		if off_s > STREAM_R:
+	for S_v: Variant in region_streams:
+		var S: Dictionary = S_v
+		var b: Array = S["box"]
+		var dx := maxf(maxf(float(b[0]) - cp.x, cp.x - float(b[2])), 0.0)
+		var dz := maxf(maxf(float(b[1]) - cp.y, cp.y - float(b[3])), 0.0)
+		var ds := Vector2(dx, dz).length()
+		if ds > STREAM_R:
 			continue
-		keep_s[str(S0["id"])] = true
-		if not _stream_nodes.has(str(S0["id"])):
-			due_s.append(Vector2(off_s, si))
+		var sid := str(S["id"])
+		keep_s[sid] = true
+		if not _stream_nodes.has(sid):
+			_water_todo.append([ds, true, S])
 	for sid2_v: Variant in _stream_nodes.keys():
 		if not keep_s.has(sid2_v):
 			(_stream_nodes[sid2_v] as Node).queue_free()
 			_stream_nodes.erase(sid2_v)
 	if water_nearest:
-		due.sort()
-		due_s.sort()
-	due.reverse()
-	due_s.reverse()
-	return [Array(due).map(func(d: Vector2) -> Dictionary: return region_lakes[int(d.y)]), Array(due_s).map(func(d: Vector2) -> Dictionary: return region_streams[int(d.y)])]
+		_water_todo.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	else:
+		_water_todo.reverse()
+	stats["lakes_drawn"] = _lake_nodes.size()
+	stats["streams_drawn"] = _stream_nodes.size()
+
+
+## whether all the water within reach of where the eye was last is drawn
+func water_done() -> bool:
+	return _last_water.is_finite() and _water_todo.is_empty()
+
+
+func _draw_stream(S: Dictionary) -> void:
+	var sid := str(S["id"])
+	# its runs: stopped at a settlement's own bake and under a lake's water (stream_runs)
+	var runs := stream_runs(S)
+	var holder := Node3D.new()
+	holder.name = sid
+	water_node.add_child(holder)
+	for ln_v: Variant in runs:
+		var run_ln: Array = ln_v
+		if run_ln.size() >= 2:
+			run_ln = _led_out(S, run_ln)
+			# Extend downstream river mouth smoothly into any adjacent lake/sea within 420 m so zero dry gap separates river & coast!
+			var p_tail: Array = run_ln[run_ln.size() - 1]
+			var p_prev: Array = run_ln[run_ln.size() - 2]
+			var tdir := Vector2(float(p_tail[0]) - float(p_prev[0]), float(p_tail[1]) - float(p_prev[1]))
+			if tdir.length() > 1.0:
+				tdir = tdir.normalized()
+				var hit_lk := {}
+				var hit_d := 0.0
+				for step_d: int in range(24, 432, 24):
+					var tx := float(p_tail[0]) + tdir.x * float(step_d)
+					var tz := float(p_tail[1]) + tdir.y * float(step_d)
+					var lk := lake_at(tx, tz)
+					if not lk.is_empty():
+						hit_lk = lk
+						hit_d = float(step_d)
+						break
+				if not hit_lk.is_empty():
+					var lk_lv := float(hit_lk["level"])
+					var reach_d := hit_d + 48.0
+					var n_ext := maxi(2, int(ceil(reach_d / 24.0)))
+					for ei: int in range(1, n_ext + 1):
+						var ed := reach_d * (float(ei) / float(n_ext))
+						var ex_m := float(p_tail[0]) + tdir.x * ed
+						var ez_m := float(p_tail[1]) + tdir.y * ed
+						var ext := [ex_m, ez_m, maxf(lk_lv - 0.08, height_at(ex_m, ez_m))]
+						if p_tail.size() > 3:
+							ext.append(float(p_tail[3]))
+						run_ln.append(ext)
+		_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
+	_stream_extras(holder, S)
+	_stream_nodes[sid] = holder

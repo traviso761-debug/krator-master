@@ -2881,7 +2881,7 @@ function KCharFigure(body, sliders, load){
       sh.vertexShader = 'uniform vec4 kcA[' + NCAP + '];\nuniform vec4 kcB[' + NCAP + '];\nuniform vec4 kcE[' + NHULL + '];\nuniform float kcHm;\nuniform float kcEO;\nuniform mat3 kcTl;\nuniform float kcR[' + NCAP + '];\nuniform vec3 kcH;\nuniform vec3 kcU;\nuniform float kcP;\nuniform float kcPO;\nuniform float kcM;\nuniform float kcK;\nuniform float kcSl;\nuniform float kcL;\nuniform float kcT;\nuniform float kcS;\nuniform float kcSH;\n' + sh.vertexShader.replace('#include <skinning_vertex>',
         '#include <skinning_vertex>\n\tvec3 cbk = (kcA[14].xyz + kcA[15].xyz) * 0.5 - kcH; cbk -= kcU * dot(cbk, kcU); cbk *= kcA[14].w > 0.0 ? 1.0 / max(length(cbk), 1e-5) : 0.0; vec3 clat = cross(kcU, cbk);\n' +
         '\tfloat cflap = kcL > 0.1 && kcL < 0.5 && kcS > 0.0 && kcSH < 1.0 && length(position.xz) > 0.142 && position.y > 0.45 && abs(dot(transformed - kcH, cbk)) > abs(dot(transformed - kcH, clat)) * 1.1 ? 1.0 : 0.0;\n' +
-        '\tfloat cloose = (kcL > 0.5 && !(kcS > 0.0 && kcSH > 10.0)) || cflap > 0.5 ? 1.0 : 0.0, ceo = kcEO > 0.5 && cloose > 0.5 && (abs(position.x) < 0.22 || position.y < 0.88) ? 1.0 : 0.0, cstr = smoothstep(0.35, 0.85, kcM), cshort = smoothstep(0.32, 0.44, kcHm);\n' +
+        '\tfloat cloose = (kcL > 0.5 && !(kcS > 0.0 && kcSH > 10.0)) || cflap > 0.5 ? 1.0 : 0.0, ceo = kcEO > 0.5 && cloose > 0.5 && (abs(position.x) < 0.22 || position.y < 0.88) ? 1.0 : 0.0, cshort = smoothstep(0.32, 0.44, kcHm);\n' +
         '\tfloat crr = length(position.xz), ctier = clamp(crr - (0.24 - 0.12 * clamp(position.y, 0.0, 0.80)), 0.0, 0.16) * smoothstep(0.15, 0.32, position.y) * (1.0 - smoothstep(0.82, 1.04, position.y));\n' +
         '\tfor(int ci = 0; ci < ' + NCAP + '; ci++){\n\t\tif(cloose < 0.5 || kcA[ci].w <= 0.0 || (ceo > 0.5 && ci < 14) || (kcB[ci].w > 0.5 && (kcEO > 0.5 || abs(position.x) < 0.20 || position.y < 1.05))) continue;\n' +
         '\t\tvec3 ca = kcA[ci].xyz, cab = kcB[ci].xyz - ca; float csh = kcB[ci].w > 0.5 ? 0.0 : 0.015;\n' +
@@ -2893,20 +2893,23 @@ function KCharFigure(body, sliders, load){
         '\t\tfloat ct = dot(transformed - ca, cab) / max(dot(cab, cab), 1e-8), cup = 1.0;\n' +
         '\t\tfloat csl = kcSl > -0.5 && ci < 6 ? smoothstep(kcK + kcSl - 0.08, kcK + kcSl + 0.02, position.y) : 1.0;\n\t\tif(csl <= 0.0) continue;\n' +
         '\t\tint cth = ci < 2 ? ci : ci - 2; vec3 ctd = ci < 4 ? kcB[cth].xyz - kcA[cth].xyz : cab;\n' +
-        '\t\tfloat clf = smoothstep(0.12, 0.4, 1.0 - abs(ctd.y) / max(length(ctd), 1e-5));\n' +
-        '\t\tif(ci >= 2 && ci < 4) clf = max(clf, smoothstep(0.3, 0.6, 1.0 - abs(cab.y) / max(length(cab), 1e-5)));\n' +
+        '\t\tfloat clf = smoothstep(0.12, 0.4, 1.0 + ctd.y / max(length(ctd), 1e-5));\n' +
+        '\t\tvec3 cabn = cab / max(length(cab), 1e-5), ctop = vec3(0.0, 1.0, 0.0) - cabn * cabn.y;\n' +
+        '\t\tctop = dot(ctop, ctop) > 0.01 ? normalize(ctop) : vec3(0.0, 1.0, 0.0);\n' +
+        '\t\tfloat craise = ci < 6 ? smoothstep(0.85, 1.25, 1.0 + cabn.y) : 0.0;\n' +
+        '\t\tif(ci >= 2 && ci < 4) clf = max(clf, smoothstep(0.3, 0.6, 1.0 + cab.y / max(length(cab), 1e-5)));\n' +
         '\t\tif(ci < 2){ cup = kcA[14].w <= 0.0 ? 0.0 : 1.0 - smoothstep(-0.05, 0.0, dot(transformed - ca, cbk));\n' +
         '\t\t\tcup = max(cup, smoothstep(0.3, 0.4, ct)); if(cup <= 0.0) continue; }\n\t\tct = clamp(ct, 0.0, 1.0);\n' +
         '\t\tvec3 cq = ca + cab * ct, cd = transformed - cq; float cl = length(cd);\n' +
-        '\t\tfloat ccr = ci < 2 ? smoothstep(0.42, 0.68, 1.0 - abs(cab.y) / max(length(cab), 1e-5)) * smoothstep(-0.04, 0.03, cd.y) : (ci >= 10 && kcB[ci].w < 0.5 ? smoothstep(-0.02, 0.04, position.y - 0.88) : 0.0);\n' +
-        '\t\tfloat csup = ci < 4 ? smoothstep(0.42, 0.68, 1.0 - abs(cab.y) / max(length(cab), 1e-5)) * smoothstep(-0.04, 0.03, cd.y) : ccr;\n' +
+        '\t\tfloat ccr = ci < 2 ? smoothstep(0.42, 0.68, 1.0 + cab.y / max(length(cab), 1e-5)) * smoothstep(-0.04, 0.03, cd.y) : (ci >= 10 && kcB[ci].w < 0.5 ? smoothstep(-0.02, 0.04, position.y - 0.88) : 0.0);\n' +
+        '\t\tfloat csup = ci < 4 ? smoothstep(0.42, 0.68, 1.0 + cab.y / max(length(cab), 1e-5)) * smoothstep(-0.04, 0.03, cd.y) : ccr;\n' +
         // how far the limb has left hanging (a shin takes its thigh's too: in a crouch it stands upright, the knee well forward).
         // Cloth round a hanging limb has not been passed through. And standing still the fit already clears the trousers, so
         // PAD_OVER (kcPO) comes in with the stride (kcM, legCaps), on both legs: at full strength at rest it held an open robe's
         // panels 5.5 cm off the thigh and they parted at the seam (the boubou, the agent's coat); per limb, the leg a
         // runner stands on took none, and the other leg's swing threw the cloth through it
         '\t\tfloat cpd = csh > 0.0 ? kcP + cflap * 0.035 + kcPO * kcM + (ci >= 14 ? (ctier + cflap * 0.035) * 0.9 * kcM : 0.0) + smoothstep(0.03, 0.04, kcP) * 0.075 * ccr : 0.0;\n' +
-        '\t\tfloat cr = mix(kcA[ci].w, kcR[ci] > 0.0 ? kcR[ci] : kcA[ci].w, ct) + cpd;\n' +
+        '\t\tfloat cr = mix(kcA[ci].w, kcR[ci] > 0.0 ? kcR[ci] : kcA[ci].w, ct) + cpd + (ci < 4 && csh > 0.0 ? 0.03 * smoothstep(0.5, 1.0, 1.0 + cabn.y) : 0.0);\n' +
         // a bent knee's corner, which the thigh's and the shin's capsules leave uncovered: the radius grows toward the knee
         // by up to KNEE as the leg bends (an Order robe's front showed the whole knee in a run)
         '\t\tif(ci < 4 && csh > 0.0){ int th = ci < 2 ? ci : ci - 2;\n' +
@@ -2924,12 +2927,12 @@ function KCharFigure(body, sliders, load){
         // deep, and the mirror folded the tube's inner half onto its outer, baring a calf through a court skirt and a
         // thigh through a coat in a walk)
         '\t\t\tfloat cr0 = cr - cpd * (1.0 - clf);\n' +
-        '\t\t\tif(cl < cr0 && csh > 0.0 && col > 1e-4){ co = normalize(mix(co / col, vec3(0.0, 1.0, 0.0), csup)); if(ci < 14 && dot(objectNormal, co) < 0.0 && csup < 0.5) co = -co; float cs = dot(cd, co); if(cs < 0.0) cd -= 2.0 * cs * co;\n' +
+        '\t\t\tif(cl < cr0 && csh > 0.0 && col > 1e-4){ co = normalize(mix(co / col, ctop, csup)); if(ci < 14 && dot(objectNormal, co) < 0.0 && csup < 0.5) co = -co; float cs = dot(cd, co); if(cs < 0.0) cd -= 2.0 * cs * co;\n' +
         '\t\t\t\tfloat cw = 1.0 - cl / cr0; cw *= cw; cd = normalize(cd) * (1.0 - cw) + co * cw; }\n' +
         // (the legs' capsules hand over to the hull in a stride: the two together tore the cloth where they disagreed)
         // (held at full strength in a stride beside the hull, 2026-11-02 to 06, the two together put the trade skirt's shin
         // through its back in a run and the court gown's underskirt through the gown: the audit, REVIEW-GARMENTS-2026-11-06.md)
-        '\t\t\ttransformed = mix(transformed, cq + normalize(cd) * (cr - csh + cl * 2.0 * csh / cR), cup * csl * (ci < 6 ? 1.0 - max(kcM, ceo) : 1.0));\n\t\t}\n\t}\n' +
+        '\t\t\ttransformed = mix(transformed, cq + normalize(cd) * (cr - csh + cl * 2.0 * csh / cR), cup * csl * (ci < 6 ? 1.0 - max(kcM * (1.0 - craise), ceo) : 1.0));\n\t\t}\n\t}\n' +
         // the hull: pushed out of a capsule, cloth a limb has gone through opens round it like a collar and the limb stays
         // through (a run's shin kicked straight back through a robe, with the sole on the end of it). So the leg's points
         // (legCaps) also set how far out from the body's axis the cloth must reach at their bearing: the row of the point
@@ -2942,6 +2945,7 @@ function KCharFigure(body, sliders, load){
         '\t\tif(er > 1e-4 && transformed.y < ehy){\n\t\t\tvec2 eu = ep / er;\n\t\t\tfor(int ei = 0; ei < 18; ei++){\n' +
         '\t\t\t\tvec4 es = ei < 12 ? kcE[ei] : 0.5 * (kcE[ei - 12] + kcE[ei - 6]);\n' +
         '\t\t\t\tif(es.w <= 0.0) continue;\n' +
+        '\t\t\t\tif(ei >= 12 && (kcE[ei - 12].w <= 0.0 || kcE[ei - 6].w <= 0.0)) continue;\n' +
         '\t\t\t\tvec2 esp = es.xz - kcH.xz;\n' +
         '\t\t\t\tfloat esR = es.w + kcP + (ceo > 0.5 ? 0.020 : 0.022) + cflap * 0.035 + kcPO * max(kcM, 0.45);\n' +
         // (a point's reach round its bearing 6 cm wider than its padded circle, 2026-11-08: at the circle alone a run's trailing
@@ -3317,7 +3321,14 @@ function KCharFigure(body, sliders, load){
       // (idle 14 swung it across the head; its top lies by the head whenever the head tips that way); the forearm and
       // hand may come to it (a scratch, a palm on the brow, a fighter's guard at the chin)
       if(skull) obs.push(skull);
-      if(arm[4]) caps.forEach(function(c){                   // a giant's lower arm: its side's upper arm too
+      var bfClipName = self.action ? self.action.getClip().name : '', bfMeta = bfClipName && meta[bfClipName];
+      var climbCopy = (bfMeta && bfMeta.group === 'climb') || /climb|ladder/.test(bfClipName);
+      if(!climbCopy && arm[4] && byName[arm[4] + 'Arm'] !== undefined && byName[arm[4] + 'Hand'] !== undefined && byName[arm[2]] !== undefined){
+        var uReach = at(byName[arm[4] + 'Hand']).sub(at(byName[arm[4] + 'Arm'])).normalize();
+        var lReach = at(byName[arm[2]]).sub(at(byName[arm[0]])).normalize();
+        if(uReach.y > 0.35 && lReach.y > 0.35 && uReach.dot(lReach) > 0.70) climbCopy = true;
+      }
+      if(arm[4] && !climbCopy) caps.forEach(function(c){      // a giant's lower arm: its side's upper arm too (except vertical ladder reach)
         if(c.a === byName[arm[4] + 'Arm'] || c.a === byName[arm[4] + 'ForeArm']) obs.push(ends({ c:c, ra:c.r * sc, rb:c.r * sc, n:'' }));
       });
       // the other arm of the pair, as it stands, for the forearm and hand only (Arms folded: each wrist sank 2.5 to 3

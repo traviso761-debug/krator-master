@@ -1,7 +1,7 @@
 # host/app/: Krator Gallery, the one-click Windows app
 
 `KratorGallery.exe` downloads the latest Krator from GitHub (`traviso761-debug/krator-master`, branch `main`),
-builds the gallery of every Krator world with the World Menagerie beside it, and serves it on this computer and
+builds the gallery of every Krator world and serves it on this computer and
 the local network (the same site as `host/sitectl`; `host/README.md` has the site map). Nothing else needs to be
 installed: the exe carries its own Python. Git is used when it is on PATH and is optional.
 
@@ -13,7 +13,6 @@ Double-click `KratorGallery.exe`.
 |---|---|
 | Download latest and build | asks GitHub for the latest `main`; if this copy is older, fetches it, builds, and opens the gallery |
 | Open gallery | starts the server (port 8001, or the next free one) and opens `http://localhost:<port>/` |
-| Open Menagerie | the same, at the World Menagerie's front page (`/menagerie`: `[sync] menagerie_index` in `host/krator.toml`) |
 | Stop server | stops it. Closing the window stops it too |
 | Rebuild | builds again from the copy on disk (after a failed build) |
 | Open folder | the folder the app keeps its copy in |
@@ -41,7 +40,7 @@ other files in it and it makes `Krator Gallery/` inside it. It never touches a K
    A first run took about 1.5 minutes on a fast connection (October 2026).
 2. **Clear stale pages.** After a git update, the ignored files in every build's `dist/` (the pages the repo does
    not carry: Ys, the Port) are deleted (`git clean -X`) so they are built from the new sources.
-3. **Build.** `host/sitectl.py setup`: sync the Menagerie into `host/menagerie/`, build the missing pages
+3. **Build.** `host/sitectl.py setup`: write `host/site.toml`, build the missing pages
    (`build_gallery.py --build-missing`: the biomes' node syntax check is skipped where node is absent), write
    `host/site/`, check `site.toml`. About two minutes.
 4. **Serve.** `host/server.py --config host/site.toml --port <port>`, after writing `address.json` for `/share`.

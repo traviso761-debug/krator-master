@@ -1,0 +1,943 @@
+{
+ "format": "krator-yuni-props",
+ "pieces": {
+  "sk_cell_pack__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.254,
+    0.0,
+    -0.17,
+    0.254,
+    0.39,
+    0.184
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_cell_pack",
+   "lights": [],
+   "root": "sk_cell_pack__v0",
+   "tris": 448,
+   "variant": 0
+  },
+  "sk_collar__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.271,
+    0.0,
+    -0.39,
+    0.271,
+    0.627,
+    0.273
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_collar",
+   "lights": [],
+   "root": "sk_collar__v0",
+   "tris": 932,
+   "variant": 0
+  },
+  "sk_collar__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.271,
+    0.0,
+    -0.39,
+    0.271,
+    0.627,
+    0.273
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_collar",
+   "lights": [],
+   "root": "sk_collar__v1",
+   "tris": 932,
+   "variant": 1
+  },
+  "sk_cradle__v0": {
+   "articulated": [],
+   "bbox": [
+    -1.6,
+    0.0,
+    -1.227,
+    1.85,
+    2.66,
+    1.2
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_cradle",
+   "lights": [
+    {
+     "color": [
+      0.6,
+      0.8,
+      1.0
+     ],
+     "energy": 0.4,
+     "kind": "cradle",
+     "pos": [
+      0.0,
+      2.3,
+      0.0
+     ],
+     "range": 4.0
+    }
+   ],
+   "root": "sk_cradle__v0",
+   "tris": 676,
+   "variant": 0
+  },
+  "sk_cradle__v1": {
+   "articulated": [],
+   "bbox": [
+    -1.85,
+    0.0,
+    -1.227,
+    1.6,
+    2.66,
+    1.2
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_cradle",
+   "lights": [
+    {
+     "color": [
+      0.6,
+      0.8,
+      1.0
+     ],
+     "energy": 0.4,
+     "kind": "cradle",
+     "pos": [
+      0.0,
+      2.3,
+      0.0
+     ],
+     "range": 4.0
+    }
+   ],
+   "root": "sk_cradle__v1",
+   "tris": 676,
+   "variant": 1
+  },
+  "sk_patrol_post__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.3,
+    0.0,
+    -0.3,
+    0.3,
+    2.16,
+    0.3
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_patrol_post",
+   "lights": [],
+   "root": "sk_patrol_post__v0",
+   "tris": 564,
+   "variant": 0
+  },
+  "sk_patrol_post__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.3,
+    0.0,
+    -0.3,
+    0.3,
+    2.16,
+    0.3
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_patrol_post",
+   "lights": [],
+   "root": "sk_patrol_post__v1",
+   "tris": 564,
+   "variant": 1
+  },
+  "sk_wand__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.025,
+    0.0,
+    -0.026,
+    0.025,
+    0.605,
+    0.026
+   ],
+   "glb": "res://data/props/yuni/yuni_stalkers.glb",
+   "key": "sk_wand",
+   "lights": [],
+   "root": "sk_wand__v0",
+   "tris": 344,
+   "variant": 0
+  },
+  "st_bollard__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.13,
+    0.0,
+    -0.13,
+    0.13,
+    0.948,
+    0.13
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_bollard",
+   "lights": [],
+   "root": "st_bollard__v0",
+   "tris": 284,
+   "variant": 0
+  },
+  "st_bollard__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.156,
+    0.0,
+    -0.16,
+    0.156,
+    0.95,
+    0.16
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_bollard",
+   "lights": [],
+   "root": "st_bollard__v1",
+   "tris": 152,
+   "variant": 1
+  },
+  "st_cable_pole__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.8,
+    0.0,
+    -0.4,
+    0.8,
+    7.5,
+    0.4
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_cable_pole",
+   "lights": [],
+   "root": "st_cable_pole__v0",
+   "tris": 572,
+   "variant": 0
+  },
+  "st_cable_pole__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.8,
+    0.0,
+    -0.4,
+    0.8,
+    7.5,
+    0.4
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_cable_pole",
+   "lights": [],
+   "root": "st_cable_pole__v1",
+   "tris": 676,
+   "variant": 1
+  },
+  "st_handcart__v0": {
+   "articulated": [
+    "Wheel_L",
+    "Wheel_R"
+   ],
+   "bbox": [
+    -0.72,
+    0.0,
+    -0.58,
+    1.606,
+    1.025,
+    0.58
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_handcart",
+   "lights": [],
+   "root": "st_handcart__v0",
+   "tris": 808,
+   "variant": 0
+  },
+  "st_handcart__v1": {
+   "articulated": [
+    "Wheel_L",
+    "Wheel_R"
+   ],
+   "bbox": [
+    -0.72,
+    0.0,
+    -0.58,
+    1.606,
+    1.18,
+    0.58
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_handcart",
+   "lights": [],
+   "root": "st_handcart__v1",
+   "tris": 1024,
+   "variant": 1
+  },
+  "st_junction_box__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.45,
+    0.0,
+    -0.371,
+    0.45,
+    1.481,
+    0.25
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_junction_box",
+   "lights": [],
+   "root": "st_junction_box__v0",
+   "tris": 264,
+   "variant": 0
+  },
+  "st_junction_box__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.45,
+    0.0,
+    -0.371,
+    0.45,
+    1.481,
+    0.25
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_junction_box",
+   "lights": [],
+   "root": "st_junction_box__v1",
+   "tris": 264,
+   "variant": 1
+  },
+  "st_market_stall__v0": {
+   "articulated": [],
+   "bbox": [
+    -1.3,
+    0.0,
+    -0.667,
+    1.3,
+    2.5,
+    0.767
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_market_stall",
+   "lights": [],
+   "root": "st_market_stall__v0",
+   "tris": 944,
+   "variant": 0
+  },
+  "st_notice_post__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.55,
+    0.0,
+    -0.5,
+    0.55,
+    2.4,
+    0.6
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_notice_post",
+   "lights": [],
+   "root": "st_notice_post__v0",
+   "tris": 160,
+   "variant": 0
+  },
+  "st_palm_planter__v0": {
+   "articulated": [],
+   "bbox": [
+    -1.511,
+    0.0,
+    -1.81,
+    2.06,
+    5.379,
+    1.81
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_palm_planter",
+   "lights": [],
+   "root": "st_palm_planter__v0",
+   "tris": 1660,
+   "variant": 0
+  },
+  "st_palm_planter__v1": {
+   "articulated": [],
+   "bbox": [
+    -1.511,
+    0.0,
+    -1.81,
+    2.06,
+    6.179,
+    1.81
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_palm_planter",
+   "lights": [],
+   "root": "st_palm_planter__v1",
+   "tris": 1660,
+   "variant": 1
+  },
+  "st_streetlight__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.3,
+    0.0,
+    -0.3,
+    1.85,
+    7.25,
+    0.3
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_streetlight",
+   "lights": [
+    {
+     "color": [
+      1.0,
+      0.86,
+      0.62
+     ],
+     "energy": 1.3,
+     "kind": "street",
+     "pos": [
+      1.55,
+      6.8,
+      0.0
+     ],
+     "range": 11.0
+    }
+   ],
+   "root": "st_streetlight__v0",
+   "tris": 560,
+   "variant": 0
+  },
+  "st_streetlight__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.7,
+    0.0,
+    -0.24,
+    0.7,
+    4.13,
+    0.24
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_streetlight",
+   "lights": [
+    {
+     "color": [
+      1.0,
+      0.86,
+      0.62
+     ],
+     "energy": 0.8,
+     "kind": "street",
+     "pos": [
+      -0.55,
+      3.55,
+      0.0
+     ],
+     "range": 7.0
+    },
+    {
+     "color": [
+      1.0,
+      0.86,
+      0.62
+     ],
+     "energy": 0.8,
+     "kind": "street",
+     "pos": [
+      0.55,
+      3.55,
+      0.0
+     ],
+     "range": 7.0
+    }
+   ],
+   "root": "st_streetlight__v1",
+   "tris": 1748,
+   "variant": 1
+  },
+  "st_streetlight__v2": {
+   "articulated": [],
+   "bbox": [
+    -0.45,
+    0.0,
+    -0.45,
+    1.223,
+    5.333,
+    0.45
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_streetlight",
+   "lights": [
+    {
+     "color": [
+      1.0,
+      0.86,
+      0.62
+     ],
+     "energy": 1.0,
+     "kind": "street",
+     "pos": [
+      0.95,
+      4.75,
+      0.0
+     ],
+     "range": 9.0
+    }
+   ],
+   "root": "st_streetlight__v2",
+   "tris": 1768,
+   "variant": 2
+  },
+  "st_tile_bench__v0": {
+   "articulated": [],
+   "bbox": [
+    -1.322,
+    0.0,
+    -0.548,
+    1.322,
+    0.845,
+    0.463
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_tile_bench",
+   "lights": [],
+   "root": "st_tile_bench__v0",
+   "tris": 892,
+   "variant": 0
+  },
+  "st_tile_bench__v1": {
+   "articulated": [],
+   "bbox": [
+    -1.322,
+    0.0,
+    -0.548,
+    1.322,
+    0.845,
+    0.463
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_tile_bench",
+   "lights": [],
+   "root": "st_tile_bench__v1",
+   "tris": 892,
+   "variant": 1
+  },
+  "st_water_jar__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.394,
+    0.0,
+    -0.4,
+    0.507,
+    1.5,
+    0.4
+   ],
+   "glb": "res://data/props/yuni/yuni_street.glb",
+   "key": "st_water_jar",
+   "lights": [],
+   "root": "st_water_jar__v0",
+   "tris": 512,
+   "variant": 0
+  },
+  "vc_buggy__v0": {
+   "articulated": [
+    "Wheel_RL",
+    "Wheel_RR",
+    "Wheel_FL",
+    "Wheel_FR"
+   ],
+   "bbox": [
+    -1.719,
+    0.0,
+    -0.92,
+    1.42,
+    1.43,
+    0.92
+   ],
+   "glb": "res://data/props/yuni/yuni_vehicles.glb",
+   "key": "vc_buggy",
+   "lights": [],
+   "root": "vc_buggy__v0",
+   "tris": 2420,
+   "variant": 0
+  },
+  "vc_cargo_trike__v0": {
+   "articulated": [
+    "Wheel_F",
+    "Wheel_RL",
+    "Wheel_RR"
+   ],
+   "bbox": [
+    -1.32,
+    0.0,
+    -0.72,
+    1.36,
+    1.15,
+    0.72
+   ],
+   "glb": "res://data/props/yuni/yuni_vehicles.glb",
+   "key": "vc_cargo_trike",
+   "lights": [],
+   "root": "vc_cargo_trike__v0",
+   "tris": 1200,
+   "variant": 0
+  },
+  "vc_crawler__v0": {
+   "articulated": [],
+   "bbox": [
+    -1.3,
+    0.0,
+    -0.97,
+    1.66,
+    2.25,
+    0.97
+   ],
+   "glb": "res://data/props/yuni/yuni_vehicles.glb",
+   "key": "vc_crawler",
+   "lights": [],
+   "root": "vc_crawler__v0",
+   "tris": 1164,
+   "variant": 0
+  },
+  "vc_fuel_tanker__v0": {
+   "articulated": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR"
+   ],
+   "bbox": [
+    -2.54,
+    0.0,
+    -1.13,
+    2.54,
+    2.55,
+    1.13
+   ],
+   "glb": "res://data/props/yuni/yuni_vehicles.glb",
+   "key": "vc_fuel_tanker",
+   "lights": [],
+   "root": "vc_fuel_tanker__v0",
+   "tris": 1764,
+   "variant": 0
+  },
+  "vc_ore_hauler__v0": {
+   "articulated": [
+    "Wheel_50L",
+    "Wheel_50R",
+    "Wheel_20L",
+    "Wheel_20R",
+    "Wheel_10L",
+    "Wheel_10R"
+   ],
+   "bbox": [
+    -2.8,
+    0.0,
+    -1.15,
+    3.012,
+    2.8,
+    1.15
+   ],
+   "glb": "res://data/props/yuni/yuni_vehicles.glb",
+   "key": "vc_ore_hauler",
+   "lights": [],
+   "root": "vc_ore_hauler__v0",
+   "tris": 2704,
+   "variant": 0
+  },
+  "vy_canopy_frame__v0": {
+   "articulated": [],
+   "bbox": [
+    -3.3,
+    0.0,
+    -2.397,
+    3.3,
+    4.014,
+    2.397
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_canopy_frame",
+   "lights": [],
+   "root": "vy_canopy_frame__v0",
+   "tris": 376,
+   "variant": 0
+  },
+  "vy_engine_stand__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.5,
+    0.0,
+    -0.36,
+    0.623,
+    1.32,
+    0.36
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_engine_stand",
+   "lights": [],
+   "root": "vy_engine_stand__v0",
+   "tris": 780,
+   "variant": 0
+  },
+  "vy_engine_stand__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.5,
+    0.0,
+    -0.36,
+    0.623,
+    1.32,
+    0.36
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_engine_stand",
+   "lights": [],
+   "root": "vy_engine_stand__v1",
+   "tris": 780,
+   "variant": 1
+  },
+  "vy_fuel_pump__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.883,
+    0.0,
+    -1.04,
+    0.45,
+    1.66,
+    0.45
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_fuel_pump",
+   "lights": [],
+   "root": "vy_fuel_pump__v0",
+   "tris": 756,
+   "variant": 0
+  },
+  "vy_lift_ramp__v0": {
+   "articulated": [],
+   "bbox": [
+    -2.2,
+    0.0,
+    -1.3,
+    2.5,
+    3.425,
+    1.3
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_lift_ramp",
+   "lights": [],
+   "root": "vy_lift_ramp__v0",
+   "tris": 480,
+   "variant": 0
+  },
+  "vy_parts_rack__v0": {
+   "articulated": [],
+   "bbox": [
+    -1.23,
+    0.0,
+    -0.3,
+    1.23,
+    2.25,
+    0.3
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_parts_rack",
+   "lights": [],
+   "root": "vy_parts_rack__v0",
+   "tris": 1028,
+   "variant": 0
+  },
+  "vy_parts_rack__v1": {
+   "articulated": [],
+   "bbox": [
+    -1.23,
+    0.0,
+    -0.3,
+    1.23,
+    2.25,
+    0.3
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_parts_rack",
+   "lights": [],
+   "root": "vy_parts_rack__v1",
+   "tris": 1028,
+   "variant": 1
+  },
+  "vy_refit__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.919,
+    0.0,
+    -0.62,
+    0.919,
+    0.37,
+    0.62
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_refit",
+   "lights": [],
+   "root": "vy_refit__v0",
+   "tris": 764,
+   "variant": 0
+  },
+  "vy_refit__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.04,
+    0.0,
+    -0.7,
+    0.183,
+    0.9,
+    0.7
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_refit",
+   "lights": [],
+   "root": "vy_refit__v1",
+   "tris": 656,
+   "variant": 1
+  },
+  "vy_refit__v2": {
+   "articulated": [],
+   "bbox": [
+    -0.43,
+    0.0,
+    -0.25,
+    0.518,
+    0.375,
+    0.25
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_refit",
+   "lights": [],
+   "root": "vy_refit__v2",
+   "tris": 440,
+   "variant": 2
+  },
+  "vy_tyre_stack__v0": {
+   "articulated": [],
+   "bbox": [
+    -0.414,
+    0.0,
+    -0.42,
+    0.444,
+    1.033,
+    0.44
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_tyre_stack",
+   "lights": [],
+   "root": "vy_tyre_stack__v0",
+   "tris": 780,
+   "variant": 0
+  },
+  "vy_tyre_stack__v1": {
+   "articulated": [],
+   "bbox": [
+    -0.414,
+    0.0,
+    -0.42,
+    0.444,
+    1.293,
+    0.44
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_tyre_stack",
+   "lights": [],
+   "root": "vy_tyre_stack__v1",
+   "tris": 972,
+   "variant": 1
+  },
+  "vy_wreck_saloon__v0": {
+   "articulated": [],
+   "bbox": [
+    -2.1,
+    0.0,
+    -0.885,
+    2.122,
+    1.45,
+    0.885
+   ],
+   "glb": "res://data/props/yuni/yuni_yard.glb",
+   "key": "vy_wreck_saloon",
+   "lights": [],
+   "root": "vy_wreck_saloon__v0",
+   "tris": 916,
+   "variant": 0
+  }
+ },
+ "sets": {
+  "stalkers": {
+   "glbs": [
+    "res://data/props/yuni/yuni_stalkers.glb"
+   ],
+   "roots": [
+    "sk_collar__v0",
+    "sk_collar__v1",
+    "sk_cell_pack__v0",
+    "sk_cradle__v0",
+    "sk_cradle__v1",
+    "sk_patrol_post__v0",
+    "sk_patrol_post__v1",
+    "sk_wand__v0"
+   ]
+  },
+  "street": {
+   "glbs": [
+    "res://data/props/yuni/yuni_street.glb"
+   ],
+   "roots": [
+    "st_streetlight__v0",
+    "st_streetlight__v1",
+    "st_streetlight__v2",
+    "st_cable_pole__v0",
+    "st_cable_pole__v1",
+    "st_junction_box__v0",
+    "st_junction_box__v1",
+    "st_tile_bench__v0",
+    "st_tile_bench__v1",
+    "st_water_jar__v0",
+    "st_market_stall__v0",
+    "st_palm_planter__v0",
+    "st_palm_planter__v1",
+    "st_bollard__v0",
+    "st_bollard__v1",
+    "st_handcart__v0",
+    "st_handcart__v1",
+    "st_notice_post__v0"
+   ]
+  },
+  "vehicle_yard": {
+   "glbs": [
+    "res://data/props/yuni/yuni_yard.glb",
+    "res://data/props/yuni/yuni_vehicles.glb"
+   ],
+   "roots": [
+    "vy_lift_ramp__v0",
+    "vy_tyre_stack__v0",
+    "vy_tyre_stack__v1",
+    "vy_fuel_pump__v0",
+    "vy_parts_rack__v0",
+    "vy_parts_rack__v1",
+    "vy_engine_stand__v0",
+    "vy_engine_stand__v1",
+    "vy_wreck_saloon__v0",
+    "vy_refit__v0",
+    "vy_refit__v1",
+    "vy_refit__v2",
+    "vy_canopy_frame__v0",
+    "vc_buggy__v0",
+    "vc_ore_hauler__v0",
+    "vc_fuel_tanker__v0",
+    "vc_cargo_trike__v0",
+    "vc_crawler__v0"
+   ]
+  }
+ }
+}

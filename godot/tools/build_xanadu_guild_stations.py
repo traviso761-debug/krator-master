@@ -468,7 +468,7 @@ def build_dye_vats(mats) -> Tuple[str, SceneNodeSpec]:
         jib.add_cylinder(m, 0.03, 0.025, 0.28, n_seg=8, center=(0.75, -0.89, z))           # lowest 1.07 over the rim
 
     bucket = MultiMatMeshBuilder("Mesh_DipBasket", mats)
-    bucket.add_tube_between("rope", (0.0, 0.0, 0.0), (0.0, -0.55, 0.0), 0.008, 0.008, n_seg=5)
+    bucket.add_tube_between("rope", (0.0, 0.16, 0.0), (0.0, -0.55, 0.0), 0.008, 0.008, n_seg=5)
     bucket.add_torus("iron", 0.03, 0.007, n_maj=10, n_min=4, axis="x", offset=(0.0, -0.57, 0.0))
     for k in range(3):
         a = k * TAU / 3

@@ -554,10 +554,10 @@ func _bind_bark_pbr(sm: ShaderMaterial, slot: String, xa_tex: String, lib_dir: S
 		"bark0": ["xa:bark0.albedo.webp", "bark.whorled/normal.jpg", "bark.whorled/roughness.png", Vector3.ONE, 1.05, 0.20],
 		"bark1": ["xa:bark1.albedo.webp", "wood.petrified/normal.jpg", "wood.petrified/roughness.png", Vector3.ONE, 1.0, 0.12],
 		"bark2": ["xa:bark2.albedo.webp", "bark.bark015/normal.jpg", "bark.bark015/roughness.png", Vector3.ONE, 1.1, 0.20],
-		"bark3": ["xa:bark3.albedo.webp", "bark.juniper/normal.png", "bark.juniper/roughness.png", Vector3.ONE, 1.22, 0.18],
+		"bark3": ["xa:bark3.albedo.webp", "bark.juniper/normal.jpg", "bark.juniper/roughness.png", Vector3.ONE, 1.22, 0.18],
 		"bark4_rib": ["lib:bark.frill.ribbed/albedo.jpg", "bark.frill.ribbed/normal.jpg", "bark.frill.ribbed/roughness.png", Vector3(1.42, 1.26, 1.38), 1.08, 0.16],
 		"bark6": ["xa:bark6.albedo.webp", "skin.cactus/normal.jpg", "skin.cactus/roughness.png", Vector3.ONE, 1.0, 0.18],
-		"rock": ["xa:rock.albedo.webp", "rock.limestone.karst/normal.png", "rock.limestone.karst/roughness.png", Vector3.ONE, 1.15, 0.20],
+		"rock": ["xa:rock.albedo.webp", "rock.limestone.karst/normal.jpg", "rock.limestone.karst/roughness.png", Vector3.ONE, 1.15, 0.20],
 		"cushion": ["grey:foliage.tea.clipped/albedo.jpg", "foliage.tea.clipped/normal.jpg", "foliage.tea.clipped/roughness.png", Vector3(1.80, 1.80, 1.80), 1.15, 0.12],
 	}
 	if not specs.has(slot):

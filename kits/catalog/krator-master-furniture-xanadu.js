@@ -4527,7 +4527,7 @@ FURN({
    ====================================================================== */
 FURN({
   key: 'xanadu_common_colour_chart_rack', name: 'Rack of silk colour charts of the divided light', culture: 'xanadu', tier: 'common', type: 'rack', setting: 'indoor',
-  rooms: ['colour library', 'library', 'lecture', 'school'], anchor: 'wall', clearance: { front: 0.8 },
+  rooms: ['colour library', 'library', 'study', 'lecture', 'school', 'hall'], anchor: 'wall', clearance: { front: 0.8 },
   materials: ['timber', 'lacquer', 'cloth', 'gold', 'ceramic'],
   w: 1.9, d: 0.42, h: 2.05, variants: 1,
   build: function (F) {
@@ -4558,7 +4558,7 @@ FURN({
         xwAksara(g, w * 0.22, h * 0.77, w * 0.56, i, F.css(F.col('ink')));
       }, 'cloth');
       if (i % 2 === 0) {
-        F.lathe(x + 0.11, 0.30, 0.01, [[0.038, 0], [0.052, 0.05], [0.038, 0.10]], 0, scCol, 'ceramic', { nu: 12 });
+        F.lathe(x + 0.11, 0.30, 0.01, [[0, 0], [0.038, 0], [0.052, 0.05], [0.038, 0.10], [0, 0.10]], 0, scCol, 'ceramic', { nu: 12 });
       }
     }
   }
@@ -4566,7 +4566,7 @@ FURN({
 
 FURN({
   key: 'xanadu_common_lens_grinding_wheel', name: 'Treadle prism and lens grinding wheel with grit jars', culture: 'xanadu', tier: 'common', type: 'workstation', setting: 'indoor',
-  rooms: ['prism workshop', 'workshop', 'school'], anchor: 'floor', clearance: { front: 0.9 },
+  rooms: ['prism workshop', 'workshop', 'study', 'school'], anchor: 'floor', clearance: { front: 0.9 },
   materials: ['timber', 'stone', 'metal', 'bronze', 'ceramic', 'glass', 'hide', 'gold'],
   w: 1.55, d: 0.85, h: 1.42, variants: 1,
   build: function (F) {
@@ -4593,14 +4593,14 @@ FURN({
     F.cyl(-0.40, 0.88, 0.02, 0.21, 0.04, 0, F.col('bronzeOld'), 'bronze');
     F.rod(-0.40, 0.865, -0.30, -0.40, 1.36, -0.30, 0.018, br, 'metal');
     F.tube([[-0.40, 1.36, -0.30], [-0.40, 1.40, -0.14], [-0.40, 1.34, 0.02]], 0.013, br, 'metal', { seg: 7 });
-    F.lathe(-0.40, 1.18, 0.02, [[0.02, 0], [0.075, 0.09], [0.085, 0.16]], 0, br, 'metal', { nu: 16 });
+    F.lathe(-0.40, 1.18, 0.02, [[0, 0], [0.02, 0], [0.075, 0.09], [0.085, 0.16], [0, 0.16]], 0, br, 'metal', { nu: 16 });
     /* (centre x = +0.12): pillow-block bearings & vertical wet fine-grit sandstone prism wheel */
     for (const bx of [0.02, 0.24]) F.box(bx, 0.865, -0.04, 0.045, 0.20, 0.12, 0, dk, 'wood');
     F.rod(0.08, 1.04, -0.04, 0.18, 1.04, -0.04, 0.19, F.col('granite'), 'stone');
     /* (+x = +0.50): 4 lidded celadon corundum-grit jars, brass goniometer & ground moonglass prisms */
     for (let i = 0; i < 4; i++) {
       const jx = 0.42 + (i % 2) * 0.17, jz = -0.24 + Math.floor(i / 2) * 0.18;
-      F.lathe(jx, 0.865, jz, [[0.045, 0], [0.062, 0.06], [0.048, 0.12]], 0, F.col('clayCeladon'), 'ceramic', { nu: 14 });
+      F.lathe(jx, 0.865, jz, [[0, 0], [0.045, 0], [0.062, 0.06], [0.048, 0.12], [0, 0.12]], 0, F.col('clayCeladon'), 'ceramic', { nu: 14 });
       F.dome(jx, 0.985, jz, 0.048, 0.025, 0, F.col('gold'), 'gold');
     }
     F.frustum(0.48, 0.865, 0.20, 0.075, 0.075, 0.15, 0.35, F.col('moonglass'), 'glass', 3);
@@ -4610,7 +4610,7 @@ FURN({
 
 FURN({
   key: 'xanadu_court_prism_stand', name: 'Crystal-opal prism on a turquoise lacquer stand', culture: 'xanadu', tier: 'court', type: 'statue', setting: 'both',
-  rooms: ['shrine bow', 'colour library', 'prism gallery', 'prior cell', 'prism workshop', 'shrine'], anchor: 'floor', clearance: { front: 0.6, back: 0.6, left: 0.6, right: 0.6 },
+  rooms: ['shrine bow', 'colour library', 'prism gallery', 'prior cell', 'prism workshop', 'shrine', 'study', 'hall', 'gallery', 'audience'], anchor: 'floor', clearance: { front: 0.6, back: 0.6, left: 0.6, right: 0.6 },
   materials: ['lacquer', 'gold', 'glass', 'stone', 'cloth'],
   w: 0.85, d: 0.85, h: 1.55, variants: 1,
   build: function (F) {
@@ -4619,7 +4619,7 @@ FURN({
     F.frustum(0, 0, 0, 0.41, 0.38, 0.12, 0, F.col('marbleWhite'), 'stone', 8);
     F.frustum(0, 0.12, 0, 0.35, 0.31, 0.08, 0, bk, 'lacquer', 8);
     F.lathe(0, 0.20, 0, [
-      [0.29, 0], [0.22, 0.12], [0.18, 0.38], [0.23, 0.64], [0.30, 0.74]
+      [0, 0], [0.29, 0], [0.22, 0.12], [0.18, 0.38], [0.23, 0.64], [0.30, 0.74], [0, 0.74]
     ], 0, tq, 'lacquer', { nu: 8 });
     for (let k = 0; k < 4; k++) {
       const a = (k / 4) * F.TAU;
@@ -4641,7 +4641,7 @@ FURN({
 
 FURN({
   key: 'xanadu_court_moonglass_screen', name: 'Folding screen of moonglass panes in turquoise lacquer', culture: 'xanadu', tier: 'court', type: 'screen', setting: 'indoor',
-  rooms: ['prism gallery', 'gallery', 'shrine bow', 'hall', 'bedroom'], anchor: 'floor', clearance: { front: 0.4, back: 0.4 },
+  rooms: ['prism gallery', 'gallery', 'shrine bow', 'hall', 'study', 'audience', 'bedroom'], anchor: 'floor', clearance: { front: 0.4, back: 0.4 },
   materials: ['lacquer', 'gold', 'glass', 'cloth'],
   w: 2.1, d: 0.44, h: 1.95, variants: 1,
   build: function (F) {
@@ -4685,7 +4685,7 @@ FURN({
 
 FURN({
   key: 'xanadu_court_bow_banner', name: 'Banner of the Iridescent Order on its stand', culture: 'xanadu', tier: 'court', type: 'banner', setting: 'indoor',
-  rooms: ['shrine bow', 'assembly', 'guest suite', 'hall'], anchor: 'floor', clearance: { front: 0.6 },
+  rooms: ['shrine bow', 'assembly', 'guest suite', 'hall', 'shrine', 'audience', 'gallery', 'study'], anchor: 'floor', clearance: { front: 0.6 },
   materials: ['lacquer', 'gold', 'cloth', 'glass', 'stone'],
   w: 1.1, d: 0.75, h: 2.75, variants: 1,
   build: function (F) {

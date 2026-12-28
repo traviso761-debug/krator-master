@@ -52,6 +52,28 @@ area you are about to change.
 - **A body much smaller than the adult (children)** → the clip's hips motion and the face's points (`facePoint`, the
   mouth's ball and teeth) are in the adult's metres: the child sinks through the floor in a sit and the mouth ball
   stands out of its face. Scale the first by the hip height and the second by the head height (`CHILDREN.md`).
+- **A pack leans, turns or loses its lid on heavy, muscular, old or thin bodies**, neutral fine (every culture's back
+  pieces, 2026-12-25) → each rigid part turned with the one triangle of skin it was nearest, and beside the spine that
+  triangle shears as the muscles grow. All the parts of a back piece on one joint now ride the back as one body
+  (`_eval_back_ride_deltas` in `garments/core.py`): upright, tipping only forward and back with its slope. Pieces built
+  before then, and git ignores them all, need `python godot/tools/godot_native_garments/refresh_back_shapes.py` once in
+  each checkout (`--check` counts the ones still behind). Test: `tools/tests/test_back_pieces.py`.
+- **A basket's wall comes out through its lid, an arrow stands beside its quiver, or a lid is black** (back pieces,
+  2026-12-25) → two rules of `assemble_garment`. `Rule D_back` slid each small part of a pack onto the nearest *corner* of
+  another part, though a lid stands 4 mm off its basket and only their corners are 2 cm apart; and which way a closed part
+  faces went by a vote against the skin, a toss-up for what stands off the back, so one in five faced in and Godot drew it
+  as a lining. Now only a part that floats is pulled in, surface to surface (`_seat_small_parts`; the compiler's own
+  `[seat]` step asks the same of a back piece), a hoop named `..._band` goes where its tank goes (`_pack_parts`), and a
+  closed part faces out by the space it holds (`_space_held`). Pieces built before then: the same refresh command, which
+  reads the way back from `back_part_moves.json`. Same test.
+- **A glove's thumb, a belt tube or a hat's spire is a dark hollow** (every slot, 2026-12-26; nearly every glove had it) →
+  the same toss-up vote. `_space_held` now decides for the closed parts of every slot, not only of packs. It leaves the vote
+  for what has no inside: a flat part, or a flat ring round the head or neck whose two mouths are wider than its sheet (a
+  hat's brim, a gorget's collar), where "out" would mean the underside. The same refresh command turns pieces already
+  built, in every slot. Same test.
+- **A glove's fingertip ended in a hole.** Every builder ends a finger tube in a ring of 2.4 mm and nothing closed it. The
+  assembler now draws that last ring together (`_shut_tip`, gloves only; it tells a finger by its shape, not its name) to
+  0.1 mm, not 0: at 0 the compiler drops the flat triangles and a vertex. The refresh command does the same to built gloves.
 
 ## 3. Clothing fit and clipping
 
@@ -622,6 +644,10 @@ area you are about to change.
   figure. Within 0.2 mm on 28 clip/body cases is what a faithful port gives; anything larger is a real difference.
 - **A variable name already used earlier in a GDScript function** (`tr`, `ru`) is a parse error that makes the whole
   class unresolvable ("Could not resolve class"), so every script using it fails: load the script alone to see why.
+- **Never write to a clip that figures share** (2026-12-24). A crowd's figures of one body share an `AnimationLibrary`, and any
+  write to an `Animation` in it, `loop_mode` set to what it already was included, has the `AnimationPlayer` of every one of them go
+  through all its clips again on its next step: 48 ms for forty people with 525 clips, at each start of a clip. Compare first
+  (`KCharFigure.play` does); `crowd_activity_test.gd` listens for the library's `animation_changed`.
 
 ## 11. Publishing the pages
 

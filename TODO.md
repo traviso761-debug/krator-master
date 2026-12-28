@@ -1,11 +1,11 @@
 # Krator: to do
 
-A working list. Items marked *(Menagerie)* come from reading the World Menagerie embedded at
-`host/WorldMenagerie/` (paths below are under it). Its code is read for ideas only: anything taken is
-rewritten as a Krator fragment, never imported from `host/` (`tools/check_insulation.py`).
+A working list. Items marked *(Menagerie)* come from reading the World Menagerie (its own private repository,
+`JAT117/WorldMenagerie`, since 2026-12-23; paths below are in it, and older notes elsewhere that cite
+`host/WorldMenagerie/...` mean the same files there). Its code is read for ideas only: anything taken is
+rewritten as a Krator fragment, never imported (`tools/check_insulation.py`).
 
-**Godot tags.** The repo-wide audit and port plan is `GODOT-PLAN.md`; it uses these tags. The plan (`biomes/WORLD.md`) is that three.js generates and previews, and Godot runs the open
-world. The port works when **what** a thing is (data) is kept apart from **how** three.js draws it
+**Godot tags.** The repo-wide audit and port plan is `GODOT-PLAN.md`; it uses these tags. Godot is the only target (owner, 2026-12-15): new generators may be written in Godot directly, and the three.js builds are the source to port from. The port works when **what** a thing is (data) is kept apart from **how** three.js draws it
 (`biomes/GODOT.md`, `core/atmos/GODOT.md`). Each item is tagged:
 
 - **[G data]** engine-neutral: an algorithm or data that crosses over through the exporters as it is. This is
@@ -360,8 +360,16 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   (`tools/pack/camp.py`) are built for the sellable pack only; the game's caravans (`_living` rigs in the station looks) do
   not use them yet.
 - **Theodiga's open items**: `xnBand` over Xanadu-lineage hollow buildings; the Qiblai modular houses' triangle caps
-  (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (PROMPTS-NEEDED §107); the as-built probe's budgets
+  (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (done 2026-12-23); the as-built probe's budgets
   and nightly run; `settlements/theodiga` has no build.py (check_stale NO-MANIFEST).
+- **Theodiga's trails miss Gate Square** (2026-12-25, found while mending the drawn bake's river numbers; for the session on
+  Theodiga): `godot/data/theodiga/town-laid.json` has had no way tagged `the outer kora` since the town was laid again on
+  2026-12-15 (b7195097), though `settlements/theodiga/world/README.md` ("The corridor trails read the laid town") asks the
+  record to keep it. `bake_corridor.theodiga_arrival` looks the trails' arrival up by that tag and now finds nothing. By the
+  code (no bake was run), a fresh `bake_drawn_ground.py` ends both trails at the town's seat and its `--check` 10a2 fails.
+  Either `hill_town.js` tags the way the trails should meet (Bazaar Street, the avenue, passes 16.8 m from the square's
+  middle), or the README and `ARRIVE_WAY` change together. `test-th-town-world.js` should check the README's list, so the
+  next re-lay cannot drop it unseen. Then a new drawn bake. Take e4247cb5 first: it changed `theodiga_arrival` too.
 - **The Thunderdome**: a full house's crowd costs about 50 ms a frame (`step_external_pool`); `tools/kit_pack.py` drops
   canvas textures (post-apoc `chain`).
 - **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws
@@ -424,6 +432,19 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   - prune old `user://water_bake` caches;
   - a stray worker task at `river_rapids_test` exit;
   - `wk_plunge` is in the world frame when `plunge_local` is false.
+
+## Open after the prop audit *(2026-12-25, `claude/prop-audit-2d5508`; `docs/PROP-AUDIT-2026-12-22.md` has places and measures)*
+
+- **29 stations have parts joined to nothing** (cranes, winches, presses), and the pumpjack's rods go 43 cm below ground
+  (`locus_pumpjack_walking_beam_rig`). Fixes 4 to 10 of the report's table are all open.
+- **Portcullis gates lift only 16 cm**, so they never open; `fg_barricade_rail_portcullis_rig` still goes through its lintel.
+- **Machines built but never run**: Battered Port's cliff hoists (`bp_sim_layer.gd` `hoist_cradles()` has no caller), rigs loaded as plain meshes in
+  `er_works.gd` and `qb_city.gd`, and the fixed windmills in Skywatch and Oidong.
+- **35 of the 37 village house kinds have one room for all three seeds** (`core/hamlet/rooms/README.md`, known limits).
+- **The crude yak is still drawn** wherever `xa_fauna.gd` is used without `use_rigs`: for example Oidong High Rift and Opal Valley.
+- **`yuni_court_brass_washstand`'s mirror is an empty frame** (`kits/catalog/krator-master-furniture-yuni.js:1205`).
+- **Three pages carry the old village rooms**: Longsong, oidong-highrift, xanadu-oidong-highrift.
+- **Runtime loaders without mipmaps**: fauna, characters, building kits and town LODs were left out on purpose; check graphics memory before adding any.
 
 ## Ride along with the next Godot refresh build
 

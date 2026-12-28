@@ -112,6 +112,7 @@ var _on_heel := [false, false]
 var _raised := [0.0, 0.0]                      # how far each heel is lifted beyond the pose (radians)
 var _spent := [false, false]                   # its leg was left behind to its full length: it is off the ground until its next step
 var _down := [1.0, 1.0]                        # how firmly each foot stands: contact, a little eased
+var _flat := [1.0, 1.0]                        # how much of each foot's lean to a side is taken out of it
 var _under := []                               # each foot's two sole points, in the foot's own frame
 var _long := [0.0, 0.0]                        # its leg, straight
 var _gait := 0.0                               # the pace his gait has caught up with
@@ -235,7 +236,7 @@ func _choose(dt: float) -> void:
 	stride = clampf(speed / maxf(0.05, rate * reach), 0.0, 1.5) if reach > 0.0 else 1.0
 	if speed > 0.02:
 		phase = fposmod(phase + rate * dt, 1.0)
-	else:
+	elif float(_share.get("idle", 0.0)) > 0.99:                                   # not before the walk has gone out of him: it would jump
 		phase = 0.34                          # the next step off a stand is a right one: the left foot stands here as it does at rest
 	idle_t += dt
 
@@ -321,6 +322,7 @@ func step(dt: float, vel: Vector3, yaw_rate: float, node: Transform3D) -> void:
 		_live(dt, yaw_rate, lv)
 	_chain()
 	if plant:
+		_level(dt)
 		_feet(dt, node)
 	_eyes(dt)
 	_started = true
@@ -386,6 +388,22 @@ func _chain_to(b: int) -> void:                # only the bones above b
 	for k in up:
 		var l := Transform3D(Basis(q[k]), hips if k == HIPS else rest_t[k])
 		g[k] = l if parent[k] < 0 else g[parent[k]] * l
+
+
+# how much a foot has to reach the ground: it bears him, or is about to
+func _due(s: int) -> float:
+	return maxf(clampf(contact[s] * 1.4, 0.0, 1.0), (1.0 - ss(0.02, 0.24, fposmod((0.04 if s == 0 else 0.54) - phase, 1.0))) * ss(0.3, 1.0, speed))
+
+
+# A foot that comes down lies flat from side to side, its toes too. The captures stand on its outer edge, by 3 to 10 degrees (the bake lays
+# a sole flat from heel to toe only), and a bank in a turn would tip it as far again. In the air it has the lean it was captured with.
+func _level(dt: float) -> void:
+	for s in 2:
+		_flat[s] = maxf(_due(s), float(_flat[s]) * exp(-dt / 0.08) if _started else 0.0)
+		for b: int in [FOOT[s], TOE[s]]:
+			var r := g[b].basis.get_rotation_quaternion()
+			var t := Basis(r) * rest_i[b].basis                  # its turn from flat: x to its left, z the way it points
+			_aim_bone(b, Quaternion(t.z.normalized(), clampf(atan2(-t.x.y, t.y.y), -0.6, 0.6) * float(_flat[s])) * r)
 
 
 # Planted feet stay where they came down, soles lie along the ground, and the hips sink so both can reach. What stays put is the
@@ -489,7 +507,7 @@ func _feet(dt: float, node: Transform3D) -> void:
 		p = at[s]
 		var h: Vector3 = p + lay[s] * (hs - bs)                  # a stone under the heel lifts it
 		rise[s] = clampf((float(ground.call(h.x, h.z)) + clampf(hs.y, 0.0, 0.02) - h.y) / 0.17, 0.0, 0.35)
-		due[s] = maxf(clampf(contact[s] * 1.4, 0.0, 1.0), (1.0 - ss(0.02, 0.24, fposmod((0.04 if s == 0 else 0.54) - phase, 1.0))) * ss(0.3, 1.0, speed))
+		due[s] = _due(s)
 		low = minf(low, (p.y + up_to[s].y - a.y) * float(due[s]))
 	var drop := low if not _started else _drop.to(low, 4.5, 0.95, dt)
 	if not _started:
@@ -511,9 +529,9 @@ func _feet(dt: float, node: Transform3D) -> void:
 		var th := _heel_for(side[s], g[UPLEG[s]].origin, at[s], up_to[s], rise[s], 0.95 if contact[s] > 0.3 and hips.z > at[s].z else float(rise[s]), _long[s] * 0.998)
 		var held_up: float = _raised[s]                               # once up it comes down over a few frames, planted or not
 		th = maxf(th, held_up - minf(held_up * (1.0 - exp(-dt / 0.05)), 7.5 * dt))
-		if _started and _held[s] and not standing and th > held_up + 9.0 * dt:
+		if _started and not standing and th > held_up + 9.0 * dt:         # nor does it fly up in the frame its foot is let go
 			th = held_up + 9.0 * dt
-			_spent[s] = true
+			_spent[s] = _spent[s] or _held[s]
 		_raised[s] = th
 		_reach(s, at[s] + Quaternion(side[s], th) * (up_to[s] as Vector3), clampf(float(_down[s]), 0.0, 1.0))
 		_aim_bone(FOOT[s], Quaternion(side[s], th) * lay[s] * foot)

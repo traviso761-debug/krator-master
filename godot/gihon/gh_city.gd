@@ -133,8 +133,8 @@ func build(host: Node3D) -> void:
 		"back_wall": "north", "step_sides": ["south"], "side_wainscot": true, "roof_tiers": 2,
 		"floor_mat": "marble_floor", "plinth_mat": "marble_black", "pillar_mat": "marble_wall",
 		"wall_mat": "ashlar_plinth", "mural_mat": "temple_mural", "beam_mat": "carved_wood",
-		"soffit_mat": "ganch_plaster", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
-		"dado_mat": "teal_tile", "carpet_mat": "crimson_carpet",
+		"soffit_mat": "temple_coffer", "roof_mat": "azure_roof", "trim_mat": "gold_trim",
+		"dado_mat": "temple_tile_turquoise", "carpet_mat": "crimson_carpet",
 	}, mats)
 	metrics["interiors"] += 1
 

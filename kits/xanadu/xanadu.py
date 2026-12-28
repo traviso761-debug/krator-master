@@ -24,7 +24,8 @@ BUILDINGS = ['74-xa-dwell.js', '75-xa-trade.js', '76-xa-farm.js', '77-xa-sacred.
              # landing and the governor's house, 88l the mines' works) join every page of the kit and XAK. 87k1's rooms are
              # kits/interiors/sets/xanadu-lake.js now; 87k2 (the slate wall) stays opt-in. extra/ keeps 88i, 88j and 69dy
              '87k-xa-lake-trades.js', '88c-xa-caravanserai.js', '88d-xa-lakecraft.js', '88e-xa-stall.js', '88f-xa-harbour.js',
-             '88g-xa-works.js', '88h-xa-gihon.js', '88k-xa-landing.js', '88l-xa-mine-works.js', '88m-xa-beast-stable.js']
+             '88g-xa-works.js', '88h-xa-gihon.js', '88k-xa-landing.js', '88l-xa-mine-works.js', '88m-xa-beast-stable.js',
+             '88m-xa-homes-shrines.js', '88n-xa-garden-pieces.js']
 FILES = sorted(FOUNDATION + BUILDINGS)
 # Erewhon's citadel (2026-11-09; settlements/xanadu/citadel/BLUEPRINT.md and refs/citadel/STYLE.md): the Moorish and Mughal
 # parameters (78l, [G data]: XMOOR), the vocabulary (78m: the materials owed in PROMPTS-NEEDED.md section 41, the arch heads, muqarnas, star
@@ -35,7 +36,7 @@ CITADEL = ['78l-xa-moorish-data.js', '78m-xa-moorish.js', '78n-xa-citadel.js']
 # Scrap Xanadu (PLAN-SCRAP.md; the owner, 2026-11-11): the Xanadu body in the Ancients' reclaimed panels, glazing, girders,
 # cable and bronze. Opt-in: not in FILES, so the pages that take the kit stay as they are. The sheet is settlements/xanadu's
 # `scrap` target; kit_bundle.bundle(scrap=True) seals it into XAK (with core/rand, whose hash varies its panels).
-SCRAP = ['87s-xs-mat.js', '87t-xs-helpers.js', '87u-xs-build.js', '87v-xs-poor.js']
+SCRAP = ['87s-xs-mat.js', '87t-xs-helpers.js', '87u-xs-build.js', '87v-xs-poor.js', '87w-xs-doors.js']
 EXTRA = os.path.join(HERE, 'extra')
 SCRAP_MOD = ['88s-xs-mod-record.js', '88t-xs-mod-parts.js', '88u-xs-mod-houses.js']
 # the Prismatic Orders' statues and their roadside shrines (extra/, opt-in: settlements/xanadu/statues/STATUES.md): 77a the packed statues

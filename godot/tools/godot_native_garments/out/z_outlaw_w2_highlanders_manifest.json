@@ -2,7 +2,7 @@
  "compiler_version": 2,
  "culture": "bandits",
  "module": "z_outlaw_w2_highlanders",
- "compile_seconds": 103.33,
+ "compile_seconds": 36.98,
  "male_count": 39,
  "female_count": 39,
  "prop_count": 0,
@@ -94,15 +94,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00273,
-    0.00383,
-    0.00444
+    0.00274,
+    0.00385,
+    0.00445
    ],
    "mip_var_hi": [
-    0.00466,
-    0.00473,
-    0.00476,
-    0.00477
+    0.00468,
+    0.00475,
+    0.00477,
+    0.00479
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -863,13 +863,13 @@
     0.0,
     0.00249,
     0.00478,
-    0.00672
+    0.00673
    ],
    "mip_var_hi": [
     0.00715,
-    0.00724,
-    0.00726,
-    0.00727
+    0.00725,
+    0.00727,
+    0.00728
    ],
    "detail_layer": 4,
    "detail_scale": [
@@ -2108,7 +2108,7 @@
    "mip_var_hi": [
     0.00731,
     0.00736,
-    0.00738,
+    0.00739,
     0.00739
    ],
    "detail_layer": 4,
@@ -2140,8 +2140,8 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00197,
-    0.00429,
+    0.00198,
+    0.0043,
     0.00662
    ],
    "mip_var_hi": [
@@ -2998,10 +2998,10 @@
     0.00241
    ],
    "mip_var_hi": [
-    0.00274,
+    0.00275,
     0.00282,
     0.00286,
-    0.00287
+    0.00288
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -3071,8 +3071,8 @@
    ],
    "mip_var_hi": [
     0.00165,
-    0.0017,
-    0.00172,
+    0.00171,
+    0.00173,
     0.00173
    ],
    "detail_layer": 1,
@@ -3879,14 +3879,14 @@
    "mip_var_lo": [
     0.0,
     0.00213,
-    0.00329,
-    0.00383
+    0.0033,
+    0.00384
    ],
    "mip_var_hi": [
-    0.00408,
-    0.00419,
-    0.00422,
-    0.00423
+    0.00409,
+    0.0042,
+    0.00423,
+    0.00424
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -5161,7 +5161,7 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00118,
+    0.00119,
     0.00224,
     0.0029
    ],
@@ -6202,15 +6202,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00288,
-    0.00455,
-    0.0056
+    0.00289,
+    0.00457,
+    0.00563
    ],
    "mip_var_hi": [
-    0.00609,
-    0.00625,
-    0.00629,
-    0.0063
+    0.00611,
+    0.00628,
+    0.00631,
+    0.00632
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -6278,15 +6278,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00149,
-    0.00217,
-    0.00262
+    0.0015,
+    0.00218,
+    0.00263
    ],
    "mip_var_hi": [
-    0.00283,
-    0.00291,
-    0.00293,
-    0.00295
+    0.00284,
+    0.00292,
+    0.00294,
+    0.00296
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -6427,13 +6427,13 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00072,
+    0.00073,
     0.00267,
     0.00417
    ],
    "mip_var_hi": [
     0.00466,
-    0.00475,
+    0.00476,
     0.00478,
     0.00479
    ],
@@ -7993,15 +7993,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00316,
+    0.00317,
     0.00795,
     0.01703
    ],
    "mip_var_hi": [
-    0.02537,
+    0.02538,
     0.02983,
-    0.03034,
-    0.03047
+    0.03035,
+    0.03048
    ],
    "detail_layer": 4,
    "detail_scale": [
@@ -9243,7 +9243,7 @@
    "mip_var_hi": [
     0.02402,
     0.02792,
-    0.02842,
+    0.02843,
     0.02853
    ],
    "detail_layer": 4,
@@ -10751,15 +10751,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00282,
-    0.00388,
-    0.00446
+    0.00284,
+    0.0039,
+    0.00448
    ],
    "mip_var_hi": [
-    0.00472,
-    0.00478,
+    0.00473,
     0.0048,
-    0.00481
+    0.00482,
+    0.00483
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -11668,8 +11668,8 @@
     0.0068
    ],
    "mip_var_hi": [
-    0.00723,
-    0.00733,
+    0.00724,
+    0.00734,
     0.00735,
     0.00736
    ],
@@ -12793,7 +12793,7 @@
    ],
    "mip_var_hi": [
     0.00733,
-    0.00738,
+    0.00739,
     0.00741,
     0.00741
    ],
@@ -12831,9 +12831,9 @@
     0.00663
    ],
    "mip_var_hi": [
-    0.00727,
+    0.00728,
     0.00736,
-    0.00738,
+    0.00739,
     0.00739
    ],
    "detail_layer": 4,
@@ -13745,7 +13745,7 @@
     0.0,
     0.00222,
     0.00462,
-    0.0068
+    0.00681
    ],
    "mip_var_hi": [
     0.00737,
@@ -13830,7 +13830,7 @@
    ],
    "mip_var_hi": [
     0.00266,
-    0.00273,
+    0.00274,
     0.00279,
     0.0028
    ],
@@ -13896,15 +13896,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00072,
-    0.00118,
+    0.00073,
+    0.00119,
     0.00154
    ],
    "mip_var_hi": [
-    0.0017,
+    0.00171,
     0.00177,
     0.0018,
-    0.00181
+    0.00182
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -14782,7 +14782,7 @@
     0.00736,
     0.00741,
     0.00743,
-    0.00743
+    0.00744
    ],
    "detail_layer": 4,
    "detail_scale": [
@@ -14809,15 +14809,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00215,
-    0.00334,
-    0.00389
+    0.00216,
+    0.00335,
+    0.0039
    ],
    "mip_var_hi": [
-    0.00412,
-    0.00423,
-    0.00426,
-    0.00427
+    0.00413,
+    0.00425,
+    0.00427,
+    0.00428
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -15981,10 +15981,10 @@
     0.00291
    ],
    "mip_var_hi": [
-    0.00311,
+    0.00312,
     0.00318,
     0.0032,
-    0.0032
+    0.00321
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -17133,15 +17133,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00283,
-    0.00453,
-    0.00573
+    0.00285,
+    0.00455,
+    0.00575
    ],
    "mip_var_hi": [
-    0.00612,
-    0.00625,
+    0.00614,
     0.00628,
-    0.0063
+    0.00631,
+    0.00633
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -17209,15 +17209,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00166,
-    0.0023,
-    0.00269
+    0.00167,
+    0.00231,
+    0.0027
    ],
    "mip_var_hi": [
-    0.0029,
-    0.00299,
-    0.00301,
-    0.00302
+    0.00291,
+    0.003,
+    0.00302,
+    0.00303
    ],
    "detail_layer": 1,
    "detail_scale": [
@@ -17363,7 +17363,7 @@
     0.00377
    ],
    "mip_var_hi": [
-    0.00473,
+    0.00474,
     0.00495,
     0.00501,
     0.00502
@@ -18958,15 +18958,15 @@
    "mesh_tangents": true,
    "mip_var_lo": [
     0.0,
-    0.00316,
+    0.00317,
     0.00795,
     0.01703
    ],
    "mip_var_hi": [
-    0.02537,
+    0.02538,
     0.02983,
-    0.03034,
-    0.03047
+    0.03035,
+    0.03048
    ],
    "detail_layer": 4,
    "detail_scale": [
@@ -21445,8 +21445,8 @@
     "feet": "bdt_m_bf04_brogue_boots",
     "back": "bdt_m_bf04_raid_roll",
     "hold": {
-     "R": "msh_clan_jarl_broadsword",
-     "L": "msh_clan_bronze_buckler"
+     "R": "bdt_rv_free_clan_broadsword",
+     "L": "clan_turned_bronze_disc"
     },
     "body_from": "rustic_clansmen"
    },
@@ -21460,8 +21460,8 @@
     "feet": "bdt_f_bf04_brogue_boots",
     "back": "bdt_f_bf04_raid_roll",
     "hold": {
-     "R": "msh_clan_jarl_broadsword",
-     "L": "msh_clan_bronze_buckler"
+     "R": "bdt_rv_free_clan_broadsword",
+     "L": "clan_turned_bronze_disc"
     },
     "body_from": "rustic_clansmen"
    }
@@ -21481,7 +21481,7 @@
     "feet": "bdt_m_pf07_oilskin_boots",
     "back": "bdt_m_pf07_oilskin_roll",
     "hold": {
-     "R": "oar"
+     "R": "bdt_lr_lye_hook"
     },
     "body_from": "rustic_clansmen"
    },
@@ -21495,7 +21495,7 @@
     "feet": "bdt_f_pf07_oilskin_boots",
     "back": "bdt_f_pf07_oilskin_roll",
     "hold": {
-     "R": "oar"
+     "R": "bdt_lr_lye_hook"
     },
     "body_from": "rustic_clansmen"
    }
@@ -21515,7 +21515,8 @@
     "feet": "bdt_m_bf04_brogue_boots",
     "back": "bdt_m_bf04_toll_box",
     "hold": {
-     "R": "sk_paktong_steelyard_scale"
+     "R": "sk_paktong_steelyard_scale",
+     "L": "bdt_rv_tolled_bale"
     },
     "body_from": "rustic_clansmen"
    },
@@ -21529,7 +21530,8 @@
     "feet": "bdt_f_bf04_brogue_boots",
     "back": "bdt_f_bf04_toll_box",
     "hold": {
-     "R": "sk_paktong_steelyard_scale"
+     "R": "sk_paktong_steelyard_scale",
+     "L": "bdt_rv_tolled_bale"
     },
     "body_from": "rustic_clansmen"
    }
@@ -21549,7 +21551,8 @@
     "feet": "bdt_m_pf07_oilskin_boots",
     "back": "bdt_m_pf07_lamp_pack",
     "hold": {
-     "R": "oar"
+     "R": "bdt_lr_lye_hook",
+     "L": "bdt_lr_oar_badge"
     },
     "body_from": "rustic_clansmen"
    },
@@ -21563,7 +21566,8 @@
     "feet": "bdt_f_pf07_oilskin_boots",
     "back": "bdt_f_pf07_lamp_pack",
     "hold": {
-     "R": "oar"
+     "R": "bdt_lr_lye_hook",
+     "L": "bdt_lr_oar_badge"
     },
     "body_from": "rustic_clansmen"
    }
@@ -21583,7 +21587,7 @@
     "feet": "bdt_m_pf08_wading_boots",
     "back": "bdt_m_pf08_oar_net_pack",
     "hold": {
-     "R": "net"
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21606,7 +21610,7 @@
     "feet": "bdt_f_pf08_wading_boots",
     "back": "bdt_f_pf08_oar_net_pack",
     "hold": {
-     "R": "net"
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21635,7 +21639,8 @@
     "feet": "bdt_m_pf08_wading_boots",
     "back": "bdt_m_pf08_oar_net_pack",
     "hold": {
-     "R": "scr_weighted_capture_net"
+     "R": "bdt_bw_barge_hook",
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21659,7 +21664,8 @@
     "feet": "bdt_f_pf08_wading_boots",
     "back": "bdt_f_pf08_oar_net_pack",
     "hold": {
-     "R": "scr_weighted_capture_net"
+     "R": "bdt_bw_barge_hook",
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21688,8 +21694,8 @@
     "feet": "bdt_m_bf04_brogue_boots",
     "back": "bdt_m_bf04_sergeant_roll",
     "hold": {
-     "R": "msh_clan_jarl_broadsword",
-     "L": "msh_clan_bronze_buckler"
+     "R": "bdt_rv_free_clan_broadsword",
+     "L": "bdt_rv_red_chalk_skein"
     },
     "body_from": "rustic_clansmen"
    },
@@ -21703,8 +21709,8 @@
     "feet": "bdt_f_bf04_brogue_boots",
     "back": "bdt_f_bf04_sergeant_roll",
     "hold": {
-     "R": "msh_clan_jarl_broadsword",
-     "L": "msh_clan_bronze_buckler"
+     "R": "bdt_rv_free_clan_broadsword",
+     "L": "bdt_rv_red_chalk_skein"
     },
     "body_from": "rustic_clansmen"
    }
@@ -21724,8 +21730,8 @@
     "feet": "bdt_m_pf07_oilskin_boots",
     "back": "bdt_m_pf07_thane_cape",
     "hold": {
-     "R": "msh_clan_jarl_broadsword",
-     "L": "msh_clan_bronze_buckler"
+     "R": "bdt_lr_lye_hook",
+     "L": "bdt_lr_oar_badge"
     },
     "body_from": "rustic_clansmen"
    },
@@ -21739,8 +21745,8 @@
     "feet": "bdt_f_pf07_oilskin_boots",
     "back": "bdt_f_pf07_thane_cape",
     "hold": {
-     "R": "msh_clan_jarl_broadsword",
-     "L": "msh_clan_bronze_buckler"
+     "R": "bdt_lr_lye_hook",
+     "L": "bdt_lr_oar_badge"
     },
     "body_from": "rustic_clansmen"
    }
@@ -21760,7 +21766,8 @@
     "feet": "bdt_m_pf08_wading_boots",
     "back": "bdt_m_pf08_net_hook_pack",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook",
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21783,7 +21790,8 @@
     "feet": "bdt_f_pf08_wading_boots",
     "back": "bdt_f_pf08_net_hook_pack",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook",
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21812,7 +21820,8 @@
     "feet": "bdt_m_pf08_wading_boots",
     "back": "bdt_m_pf08_net_hook_pack",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook",
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21836,7 +21845,8 @@
     "feet": "bdt_f_pf08_wading_boots",
     "back": "bdt_f_pf08_net_hook_pack",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook",
+     "L": "bdt_bw_weighted_net"
     },
     "body_from": [
      [
@@ -21865,7 +21875,7 @@
     "feet": "bdt_m_pf08_wading_boots",
     "back": "bdt_m_pf08_speaker_cloak",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook"
     },
     "body_from": [
      [
@@ -21888,7 +21898,7 @@
     "feet": "bdt_f_pf08_wading_boots",
     "back": "bdt_f_pf08_speaker_cloak",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook"
     },
     "body_from": [
      [
@@ -21917,7 +21927,7 @@
     "feet": "bdt_m_pf08_wading_boots",
     "back": "bdt_m_pf08_speaker_cloak",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook"
     },
     "body_from": [
      [
@@ -21941,7 +21951,7 @@
     "feet": "bdt_f_pf08_wading_boots",
     "back": "bdt_f_pf08_speaker_cloak",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook"
     },
     "body_from": [
      [

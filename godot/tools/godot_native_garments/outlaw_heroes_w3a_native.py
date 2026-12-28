@@ -262,7 +262,7 @@ def build_shadow_abbot(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
                       kasa + zk + fin + wheel, covers_hair=True, covers_face=True))
 
     # signature (2K): the winged kataginu in Xanadu wheel brocade over the kosode, the obi, the kamon
-    tr, slv = ob.tunic(f"{px}", p_kosode, hem="thigh")
+    tr, slv = ob.tunic(f"{px}", p_kosode, hem="waist")
     fl = ob.chest_plate(f"{px}_kg_fl", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(0.60 * math.pi, 0.93 * math.pi), clearance=0.0100)
     fr_ = ob.chest_plate(f"{px}_kg_fr", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(1.07 * math.pi, 1.40 * math.pi), clearance=0.0100)
     bk_ = ob.chest_plate(f"{px}_kg_bk", tr, p_brocade, core.TOP - 0.020, core.WAIST - 0.030, ang_span=(-0.42 * math.pi, 0.42 * math.pi), clearance=0.0100)
@@ -280,11 +280,18 @@ def build_shadow_abbot(s: str) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     items.append(torso)
     items.append(HERO(f"{px}_tekko", "the Shadow Abbot's Gilt-Cuffed Lacquer Tekko", "gloves",
                       pf.forged_plate_gauntlets(f"{px}_glv", p_lac, p_gilt, couter=True, f0=0.46)))
-    # full pleated hakama (Shumari's cut, bagged wider), the pleats in the relief
-    import shumari_native as shm
-    legs = shm._shm_hakama_or_shalwar(f"{px}_hakama", p_hakama, pleated=True, bag=0.040)
+    # full pleated trapezoidal divided-skirt hakama, the pleats sculpted in geometry and relief
+    legs = shk.divided_skirt(
+        f"{px}_hakama",
+        p_hakama,
+        z_top=core.WAIST - 0.038,
+        z_bot=core.ANKLE + 0.115,
+        ease_waist=0.020,
+        flare=0.060,
+        pleat_amp=0.011,
+    )
     feet = list(boots(f"{px}_kyahan", p_leather, P("xb_black_silk", 0.05, [B("top", 0.0, 0.08, "solid", "xb_gilt")], fabric="cloth.silk.slub"),
-                      top=0.44, wraps=3, wrap_paint=P("xb_lac", 0.04, fabric="cloth.silk.slub"), cuff_paint=p_leather, ease_top=0.030))
+                      top=0.42, wraps=3, wrap_paint=P("xb_lac", 0.04, fabric="cloth.silk.slub"), cuff_paint=p_leather, ease_top=0.014))
     items.append(HERO(f"{px}_hakama", "the Shadow Abbot's Pleated Black Hakama, Cholet-Hemmed", "legs", legs, legged=True))
     items.append(HERO(f"{px}_kyahan", "the Shadow Abbot's Black Tabi & Crimson-Bound Kyahan", "feet", feet))
     case = lib.build_quiver_or_case_back(f"{px}_bow", torso, p_lac, p_silk, p_gilt, fletch_paint=P("hb_violet", 0.04, fabric="cloth.silk.slub"),

@@ -19,11 +19,10 @@ KHAMLET.CULTURES.iziz = {
   },
   works: {
     farming: [{key: 'vern_farmhouse', jobs: 10, share: 0.8}, {key: 'vern_silos', jobs: 5, share: 0.2}],
-    ranch: [{key: 'vern_farmhouse', jobs: 8, share: 0.4}, {key: 'vern_byre', jobs: 6, share: 0.35}, {key: 'vern_pens', jobs: 3, share: 0.25}]
+    ranch: [{key: 'vern_farmhouse', jobs: 8, share: 0.4}, {key: 'vern_byre', jobs: 6, share: 0.35}, {key: 'vern_pens', jobs: 3, share: 0.25}],
+    lumber: [{key: 'vern_sawpit', jobs: 12, share: 1}]
   },
-  focusJobs: {farming: 90, ranch: 50},
-  reach: {farming: 420, ranch: 520},
-  pending: {
-    'vern_shrine': {w: 9, d: 12, h: 8, what: 'a village shrine of the Izani state religion (kits/iziz-vernacular has none yet)'}
-  }
+  focusJobs: {farming: 90, ranch: 50, lumber: 40},
+  reach: {farming: 420, ranch: 520, lumber: 400},
+  pending: {}
 };

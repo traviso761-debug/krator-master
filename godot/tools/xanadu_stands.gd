@@ -98,6 +98,8 @@ static func of(s: Node3D) -> Dictionary:
 		box.call(cut_box(c), "cut:" + str(c.get("id", c.get("name", c.get("key", "")))))
 	for c: Dictionary in region.get("shapes"):
 		box.call(c["box"], "shape:" + str(c.get("id", "")))
+	for c: Dictionary in region.get("lands"):
+		box.call(c["box"], "land:" + str(c.get("id", "")))
 	for c: Dictionary in region.get("lake_carves"):
 		box.call(c["bb"], "lake")
 	var t: Array = region.call("theodiga_box")

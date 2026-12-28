@@ -88,13 +88,13 @@
    "metal": 0
   },
   "domeCarved": {
-   "lib": "stone.stucco.yeseria",
+   "lib": "stone.dome.mamluk",
    "scale": [
     1.8,
     1.8
    ],
    "tint": {
-    "keep": 0.2,
+    "keep": 0.25,
     "mean": 0.76
    },
    "metal": 0
@@ -581,13 +581,13 @@
    "size": 256
   },
   "f_dome": {
-   "lib": "stone.stucco.yeseria",
+   "lib": "stone.dome.mamluk",
    "scale": [
     0.9,
     0.9
    ],
    "tint": {
-    "keep": 0.15,
+    "keep": 0.2,
     "mean": 0.68
    },
    "roughLift": 0.3,
@@ -1614,6 +1614,28 @@
    "specular": 0.18,
    "mapOnly": true,
    "size": 256
+  },
+  "jali.bespoke": {
+   "lib": "stone.jali.blade",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   }
+  },
+  "basalt.ablaq": {
+   "lib": "masonry.ablaq.basalt",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
   }
  }
 }

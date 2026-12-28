@@ -243,7 +243,7 @@ var WDMOD = (function () {
     var F = H.frame, key = 'wd-mod-' + H.wealth + '@' + H.seed;
     return {
       key: key, set: 'warden-mod', name: 'Modular Warden ' + F.kind + ' (' + H.wealth + ')',
-      culture: 'kimr', wealth: H.wealth === 'civic' ? 0.85 : H.wealth === 'alcove' ? 0.55 : 0.30,
+      culture: 'warden', wealth: H.wealth === 'civic' ? 0.85 : H.wealth === 'alcove' ? 0.55 : 0.30,
       types: ['dwelling-multi'], lot: [H.lot.w, H.lot.d], bodies: [], rooms: [],
       pueblo: { shape: F.shape, maxStoreys: F.maxStoreys, fore: H.slots['F.fore'] },
       units: 1, residence: true, skip: 'furnished by KPUEBLO.furnish (WD_FURN)', house: H.id,

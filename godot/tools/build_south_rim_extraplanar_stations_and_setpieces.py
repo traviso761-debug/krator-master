@@ -504,7 +504,7 @@ def build_south_rim_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, Sce
     out.append((sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_BellYoke", translation=(-0.45, 2.44, -0.05), visual=pv_gong),
-            SceneNodeSpec(name="Pivot_ChimeStriker", translation=(-0.45, 2.42, 0.42), visual=pv_striker),
+            SceneNodeSpec(name="Pivot_GongStriker", translation=(-0.45, 2.42, 0.42), visual=pv_striker),
             SceneNodeSpec(name="Socket_BrazierGlow", translation=(0.86, 1.56, 0.0)),
         ] + _op_children(sid, (0.10, 0.0, 1.40), (2.70, 3.20, 1.85))
     )))
@@ -637,9 +637,9 @@ def build_extraplanar_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, S
     st.add_annulus("ext_brass", 0.94, 1.04, -0.06, 0.06, n_seg=32, axis="z", offset=(0.0, 1.82, 0.0))
     st.add_cylinder("ext_gold", 0.08, 0.08, 0.16, n_seg=14, center=(0.0, 0.92, 0.0))
     st.add_quad_panel("plaque_extraplanar", 0.44, 0.44, (0.0, 0.68, 0.28))
-    # Side pedestal at x = +0.96, z = +0.42 holding auxiliary astrolabe wheel on X-axle
+    # Side pedestal at x = +0.92, z = +0.42 holding auxiliary astrolabe wheel on X-axle
     st.add_cylinder("ext_porcelain", 0.16, 0.12, 1.18, n_seg=12, center=(0.92, 0.80, 0.42))
-    st.add_cylinder("ext_brass", 0.065, 0.065, 0.12, n_seg=12, axis="x", center=(0.92, 1.42, 0.42))
+    st.add_cylinder("ext_brass", 0.065, 0.065, 0.16, n_seg=12, axis="x", center=(0.94, 1.42, 0.42))
     _ground_min_y_zero(st)
 
     pv_oph1 = MultiMatMeshBuilder("Mesh_OphanimOuterWheel", mats)
@@ -650,14 +650,14 @@ def build_extraplanar_stations(mats: Dict[str, PBRMatSpec]) -> List[Tuple[str, S
     pv_oph1.add_sphere("ley_cyan_glow", 0.18, center=(0.0, 0.0, 0.0))
 
     pv_oph2 = MultiMatMeshBuilder("Mesh_OphanimSideChariotWheel", mats)
-    pv_oph2.add_cylinder("ext_gold", 0.038, 0.038, 0.18, n_seg=12, axis="x", center=(-0.06, 0.0, 0.0))
-    pv_oph2.add_annulus("ext_brass", 0.18, 0.26, -0.025, 0.025, n_seg=20, axis="x", offset=(0.06, 0.0, 0.0))
-    pv_oph2.add_sphere("corona_amber_glow", 0.07, center=(0.06, 0.0, 0.0))
+    pv_oph2.add_cylinder("ext_gold", 0.038, 0.038, 0.22, n_seg=12, axis="x", center=(-0.06, 0.0, 0.0))
+    pv_oph2.add_annulus("ext_brass", 0.18, 0.26, -0.025, 0.025, n_seg=20, axis="x", offset=(0.08, 0.0, 0.0))
+    pv_oph2.add_sphere("corona_amber_glow", 0.07, center=(0.08, 0.0, 0.0))
 
     out.append((sid, SceneNodeSpec(
         name=sid, visual=st, children=[
             SceneNodeSpec(name="Pivot_Globe", translation=(0.0, 1.82, 0.0), visual=pv_oph1),
-            SceneNodeSpec(name="Pivot_Wheel", translation=(1.02, 1.42, 0.42), visual=pv_oph2),
+            SceneNodeSpec(name="Pivot_Wheel", translation=(1.04, 1.42, 0.42), visual=pv_oph2),
             SceneNodeSpec(name="Socket_OphanimGlow", translation=(0.0, 1.82, 0.0)),
         ] + _op_children(sid, (0.0, 0.0, 1.52), (2.70, 2.95, 2.60))
     )))

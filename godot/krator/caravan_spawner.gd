@@ -1455,6 +1455,7 @@ static func _get_pack_scene(glb_path: String) -> Node3D:
 	if not _pack_cache.has(glb_path) or not is_instance_valid(_pack_cache[glb_path]):
 		var doc := GLTFDocument.new()
 		var state := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(state)
 		if doc.append_from_file(ProjectSettings.globalize_path(glb_path), state) != OK:
 			return null
 		var sc := doc.generate_scene(state) as Node3D
@@ -1818,6 +1819,7 @@ func spawn_hitched_rig(preset_or_spec: Variant) -> Dictionary:
 	var rig_node := Node3D.new()
 	rig_node.name = ("Rig_" + preset_name).validate_node_name()
 	add_child(rig_node)
+	rig_node.add_to_group(&"k_trampler")
 
 	var beast_root := beast["root"] as Node3D
 	rig_node.add_child(beast_root)

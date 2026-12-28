@@ -883,6 +883,7 @@ static func _ensure_packaging_kit() -> void:
 	_packaging_loaded = true
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(ProjectSettings.globalize_path(CULTURAL_PACKAGING_GLB), st) != OK:
 		return
 	var scene_root := doc.generate_scene(st) as Node3D
@@ -1934,6 +1935,7 @@ func _extract_glb_meshes_and_sockets(res_path: String, max_extent_target: float,
 	var root: Node = null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(ProjectSettings.globalize_path(res_path), st) == OK:
 		root = doc.generate_scene(st)
 	elif ResourceLoader.exists(res_path):

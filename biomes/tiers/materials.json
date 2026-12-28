@@ -164,7 +164,7 @@
    "size": 512
   },
   "bark.oak": {
-   "lib": "bark.smooth",
+   "lib": "bark.tiered",
    "owed": "bark.tiered",
    "scale": [
     1.0,
@@ -260,13 +260,13 @@
    "mapOnly": true
   },
   "ground.lichen": {
-   "lib": "rock.lichen.circles",
+   "lib": "rock.lichen.ledges",
    "scale": [
     1.5,
     1.5
    ],
    "tint": {
-    "keep": 0.6,
+    "keep": 0.75,
     "mean": null
    },
    "roughLift": 0.15,
@@ -761,4 +761,3 @@
   }
  }
 }
-

@@ -140,6 +140,7 @@ static func stand_in_model(id: String) -> Node3D:
 		return null
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	preload("res://krator/glb_mips.gd").want(st)
 	if doc.append_from_file(p, st) != OK:
 		return null
 	return doc.generate_scene(st) as Node3D

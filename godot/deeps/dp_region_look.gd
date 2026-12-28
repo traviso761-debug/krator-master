@@ -395,10 +395,14 @@ func _dress_seafloor_ground(station_id: String, preset: Dictionary, world_root: 
 	var repo := DpFloraFauna.KitPbrHydrator.repo_root() + "/core/materials/library/"
 	for idx: int in range(3):
 		var folder := repo + str(libs[idx])
-		var alb := DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/albedo.webp", _tex_cache)
+		var alb := DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/albedo.jpg", _tex_cache)
+		if alb == null:
+			alb = DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/albedo.webp", _tex_cache)
 		if alb == null:
 			alb = DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/albedo.png", _tex_cache)
-		var nrm := DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/normal.webp", _tex_cache)
+		var nrm := DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/normal.jpg", _tex_cache)
+		if nrm == null:
+			nrm = DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/normal.webp", _tex_cache)
 		if nrm == null:
 			nrm = DpFloraFauna.KitPbrHydrator.load_tex_cached(folder + "/normal.png", _tex_cache)
 		if alb != null:

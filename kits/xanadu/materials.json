@@ -1,1911 +1,2186 @@
 {
- "build": "xanadu",
- "note": "The Xanadu kit's adapter onto the material library (core/materials/PLAN.md), for the kit's own sheet (build.py, 2026-11-09): settlements/xanadu/materials.json's rows copied unchanged (every family is the kit's). targets/sheet/88y-xasheet-matlib.js binds them (KMAT.bindMat). Longsong's XAK still takes Xanadu's pack. Keep it in step with Xanadu's until the matlib item (MODULARITY-PLAN.md step 4) gives the kit one adapter. (2026-11-09) xMarble (rock.marble012, the colour map only) is the vein map of the Pleasure Dome's black-and-white pattern system (kits/xanadu/src/78b-xa-pattern.js reads it through KMAT.packed, not KMAT.bindMat: the two stones are made from it in the shader); a polished nero and a statuario are owed (core/materials/PROMPTS-NEEDED.md). (2026-11-10) xMarbleB (stone.marble.black), xMarbleW (stone.marble.calacatta) and xOpArt (patterns/xanadu/op-art-arcs) are the Pleasure Domes' owed sets (core/materials/PROMPTS-NEEDED.md section 41), optional until delivered: 78b's xpLib takes the two marbles in place of xMarble's lift and inversion as soon as both are packed; the op-art sheet is not read yet (the wallcovering is the shader's). (2026-12-08) xat*: the Atitlan stone houses (kits/xanadu/ATITLAN.md, extra/88oa-88od), of the lake's own stone, no concrete (the owner): xatBlock the rubble walls (rock.old_stone_wall), xatSlab the dressed courses, quoins and copings (stone.cut), xatTank the copper cistern; xatM_<id> are the painted murals (core/materials/patterns/xanadu-atitlan, made by kits/xanadu/tools/xat_murals.js; zigzag, lozenge, bird and deer the kit's own). (2026-12-14) xb* (xbBasalt .. xbLacq): the Black Ninth camp kit's own families (kits/xanadu/PLAN-BANDITS.md, extra/88zf), drawn only by build.py --bandits: the other pages leave them out (XB_ONLY), as the xat* families are left out.",
- "size": 512,
- "families": {
-  "wood": {
-   "lib": "wood.siding",
-   "class": "relief",
-   "scale": [
-    2.0,
-    1.7
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.62
-   },
-   "roughLift": 0.3,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 5
-   }
-  },
-  "woodV": {
-   "lib": "wood.lamppost",
-   "class": "flat",
-   "scale": [
-    0.8,
-    1.0
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.62
-   },
-   "roughLift": 0.3,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 5
-   }
-  },
-  "stone": {
-   "m4": true,
-   "pom": 0.02,
-   "lib": "stone.cut",
-   "class": "relief",
-   "scale": [
-    2.0,
-    1.92
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.68
-   },
-   "roughLift": 0.4,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 5
-   }
-  },
-  "plaster": {
-   "m4": true,
-   "lib": "plaster",
-   "class": "flat",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.78
-   },
-   "roughLift": 0.4,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 5
-   }
-  },
-  "thatch": {
-   "lib": "roof.thatch.neutral",
-   "class": "relief",
-   "scale": [
-    2.5,
-    2.5
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.57
-   },
-   "roughLift": 0.2,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 5
-   }
-  },
-  "shingle": {
-   "lib": "roof.shingle.neutral",
-   "class": "relief",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.6
-   },
-   "roughLift": 0.3,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 5
-   }
-  },
-  "cloth": {
-   "lib": "cloth.canvas.striped",
-   "class": "flat",
-   "scale": [
-    1.2,
-    1.18
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.73,
-    "contrast": 2.2
-   },
-   "roughLift": 0.2,
-   "specular": 0.15,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 5
-   }
-  },
-  "white": {
-   "lib": "metal.ancient.white",
-   "class": "flat",
-   "scale": [
-    4.0,
-    4.0
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.875
-   },
-   "metal": 0.35,
-   "roughLift": 0.1,
-   "specular": 0.4,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "verdigris": {
-   "lib": "metal.bronze.verdigris",
-   "class": "flat",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0.6,
-    "mean": 0.453
-   },
-   "metal": 0.25,
-   "roughLift": 0.1,
-   "specular": 0.4,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "concrete": {
-   "lib": "concrete.ancient",
-   "class": "flat",
-   "scale": [
-    1.95,
-    1.8
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.703
-   },
-   "metal": 0,
-   "roughLift": 0.3,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "concreteR": {
-   "lib": "concrete.ancient",
-   "class": "flat",
-   "scale": [
-    1.95,
-    1.8
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.703
-   },
-   "metal": 0,
-   "roughLift": 0.3,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "paving": {
-   "lib": "concrete.ancient.b",
-   "class": "relief",
-   "scale": [
-    3.25,
-    3.07
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.703
-   },
-   "metal": 0,
-   "roughLift": 0.3,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "brick": {
-   "m4": true,
-   "pom": 0.015,
-   "lib": "brick.red",
-   "class": "relief",
-   "scale": [
-    1.2,
-    1.21
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": 0.455
-   },
-   "metal": 0,
-   "roughLift": 0.2,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "corrugate": {
-   "lib": "metal.corrugated_iron_02",
-   "class": "flat",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.527
-   },
-   "metal": 0.3,
-   "roughLift": 0.2,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "timber": {
-   "lib": "wood.weathered_brown_planks",
-   "class": "relief",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": 0.428
-   },
-   "metal": 0,
-   "roughLift": 0.3,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "tarp": {
-   "lib": "cloth.tarp",
-   "class": "flat",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.524
-   },
-   "metal": 0,
-   "roughLift": 0.2,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "rubbleK": {
-   "lib": "rock.rocks013",
-   "class": "relief",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.642
-   },
-   "metal": 0,
-   "roughLift": 0.4,
-   "specular": 0.3,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "whiteWorn": {
-   "lib": "metal.worn",
-   "class": "flat",
-   "scale": [
-    2.4,
-    2.4
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": 0.8
-   },
-   "metal": 0.3,
-   "roughLift": 0.1,
-   "specular": 0.4,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "xEarth": {
-   "lib": "earth.rammed",
-   "class": "relief",
-   "scale": [
-    3,
-    3
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.655,
-    "colour": "#b2a692"
-   },
-   "metal": 0,
-   "normalScale": 0.8,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "xWash": {
-   "lib": "plaster.white_stucco_02",
-   "class": "flat",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.809,
-    "colour": "#d4cec3"
-   },
-   "metal": 0,
-   "normalScale": 0.6,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "xTiles": {
-   "lib": "paving.tiles144",
-   "class": "glazed",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.664
-   },
-   "metal": 0,
-   "normalScale": 0.8,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "xRubble": {
-   "lib": "rock.old_stone_wall",
-   "class": "relief",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.55
-   },
-   "metal": 0,
-   "normalScale": 0.8,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "xRock": {
-   "lib": "rock.rock_face",
-   "class": "relief",
-   "scale": [
-    3,
-    3
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.497,
-    "colour": "#887e70"
-   },
-   "metal": 0,
-   "normalScale": 0.8,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "xPenbey": {
-   "lib": "band.xanadu.twig",
-   "class": "flat",
-   "scale": [
-    1,
-    1
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.536,
-    "colour": "#958680"
-   },
-   "metal": 0,
-   "normalScale": 0.8,
-   "breakup": {
-    "mix": 0.45,
-    "macro": 0.1,
-    "cell": 6
-   }
-  },
-  "xBTile": {
-   "lib": "tile.bath.lens",
-   "class": "glazed",
-   "scale": [
-    1.43,
-    1.43
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0.05,
-   "normalScale": 0.5
-  },
-  "icewall": {
-   "lib": "ice.clear",
-   "class": "flat",
-   "scale": [
-    4.0,
-    4.0
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": 0.72
-   },
-   "roughLift": 0.1
-  },
-  "icefloor": {
-   "lib": "ice.glacier",
-   "class": "flat",
-   "scale": [
-    3.0,
-    3.0
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": 0.78
-   },
-   "roughLift": 0.25
-  },
-  "xMosC": {
-   "lib": "patterns/common/mosaic-star-lapis",
-   "class": "glazed",
-   "roughScale": 0.78,
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xMosD": {
-   "lib": "patterns/common/mosaic-arabesque-lapis",
-   "class": "glazed",
-   "roughScale": 0.85,
-   "scale": [
-    1.2,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xBandC": {
-   "lib": "patterns/common/frieze-star-maroon",
-   "class": "glazed",
-   "roughScale": 0.7,
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xSun": {
-   "lib": "patterns/xanadu/sun-emblem",
-   "class": "cutout",
-   "cutout": true,
-   "scale": [
-    1,
-    1
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0.2,
-   "normalScale": 0.5
-  },
-  "clothR": {
-   "lib": "patterns/canvas/stripe-red",
-   "class": "flat",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 1.0,
-    "mean": null
-   },
-   "metal": 0,
-   "roughLift": 0.2,
-   "specular": 0.15
-  },
-  "xValance": {
-   "lib": "patterns/common/valance-scallop",
-   "class": "cutout",
-   "cutout": true,
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "tint": {
-    "keep": 0.0,
-    "mean": 0.78
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xZel": {
-   "lib": "patterns/xanadu/zellige-star",
-   "class": "glazed",
-   "scale": [
-    1.6,
-    1.6
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xHaft": {
-   "lib": "patterns/xanadu/haft-rangi",
-   "class": "glazed",
-   "scale": [
-    1.2,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xGiltC": {
-   "lib": "patterns/xanadu/mughal-gilt-ceiling",
-   "class": "glazed",
-   "roughScale": 0.54,
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0.15,
-   "normalScale": 0.5
-  },
-  "xYes": {
-   "lib": "stone.stucco.yeseria",
-   "class": "relief",
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.72
-   },
-   "metal": 0,
-   "normalScale": 0.9
-  },
-  "xMuqT": {
-   "lib": "tile.muqarnas.turquoise",
-   "class": "glazed",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xBandR": {
-   "lib": "patterns/xanadu/peacock-band",
-   "class": "glazed",
-   "roughScale": 0.37,
-   "scale": [
-    1.5,
-    1.5
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xPietra": {
-   "lib": "stone.pietra-dura",
-   "class": "glazed",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xSandR": {
-   "lib": "rock.sandstone.red",
-   "class": "relief",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.7
-  },
-  "xMarW": {
-   "lib": "stone.marble.calacatta",
-   "class": "glazed",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xMarK": {
-   "lib": "stone.marble.black",
-   "class": "glazed",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.16
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xJaliC": {
-   "lib": "patterns/xanadu/jali",
-   "class": "card",
-   "owed": "patterns/xanadu/jali",
-   "optional": true,
-   "scale": [
-    1,
-    1
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xMarble": {
-   "lib": "rock.marble012",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.6,
-    "contrast": 1.7
-   },
-   "metal": 0,
-   "mapOnly": true
-  },
-  "xMarbleB": {
-   "lib": "stone.marble.black",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "mapOnly": true,
-   "optional": true
-  },
-  "xMarbleW": {
-   "lib": "stone.marble.calacatta",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "mapOnly": true,
-   "optional": true
-  },
-  "xOpArt": {
-   "lib": "patterns/xanadu/op-art-arcs",
-   "class": "flat",
-   "scale": [
-    2.2,
-    2.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "mapOnly": true,
-   "optional": true
-  },
-  "xatBlock": {
-   "lib": "rock.old_stone_wall",
-   "class": "relief",
-   "scale": [
-    2.4,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.9
-  },
-  "xatRender": {
-   "lib": "plaster.white_stucco_02",
-   "class": "flat",
-   "scale": [
-    2,
-    2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.809,
-    "colour": "#d4cec3"
-   },
-   "metal": 0,
-   "normalScale": 0.6
-  },
-  "xatSlab": {
-   "lib": "stone.cut",
-   "class": "relief",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.7
-  },
-  "xatIron": {
-   "lib": "metal.painted.chipped",
-   "class": "flat",
-   "scale": [
-    1,
-    1
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.6
-   },
-   "metal": 0.25,
-   "normalScale": 0.5
-  },
-  "xatSheet": {
-   "lib": "metal.corrugated_iron_02",
-   "class": "relief",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.6
-   },
-   "metal": 0.3,
-   "normalScale": 0.8
-  },
-  "xatSheetR": {
-   "lib": "metal.corrugated.rusty",
-   "class": "relief",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0.25,
-   "normalScale": 0.8
-  },
-  "xatTank": {
-   "lib": "metal.copper.weathered.streaked",
-   "class": "flat",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0.5,
-   "normalScale": 0.5
-  },
-  "xatPangden": {
-   "lib": "patterns/xanadu/cholet-pangden-stripe",
-   "class": "flat",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_chev_palopo": {
-   "lib": "patterns/xanadu-atitlan/chev-palopo",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_chev_lake": {
-   "lib": "patterns/xanadu-atitlan/chev-lake",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_birds_sanjuan": {
-   "lib": "patterns/xanadu-atitlan/birds-sanjuan",
-   "class": "flat",
-   "scale": [
-    4,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_birds_xanadu": {
-   "lib": "patterns/xanadu-atitlan/birds-xanadu",
-   "class": "flat",
-   "scale": [
-    4,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_lattice_lake": {
-   "lib": "patterns/xanadu-atitlan/lattice-lake",
-   "class": "flat",
-   "scale": [
-    2.4,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_stripes_palopo": {
-   "lib": "patterns/xanadu-atitlan/stripes-palopo",
-   "class": "flat",
-   "scale": [
-    3,
-    3
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_wheel_xanadu": {
-   "lib": "patterns/xanadu-atitlan/wheel-xanadu",
-   "class": "flat",
-   "scale": [
-    3,
-    3
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_tri_frieze": {
-   "lib": "patterns/xanadu-atitlan/tri-frieze",
-   "class": "flat",
-   "scale": [
-    2,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_tri_sunset": {
-   "lib": "patterns/xanadu-atitlan/tri-sunset",
-   "class": "flat",
-   "scale": [
-    2,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_lotus_xanadu": {
-   "lib": "patterns/xanadu-atitlan/lotus-xanadu",
-   "class": "flat",
-   "scale": [
-    2,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_greca_sanjuan": {
-   "lib": "patterns/xanadu-atitlan/greca-sanjuan",
-   "class": "flat",
-   "scale": [
-    2,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_sprites_band": {
-   "lib": "patterns/xanadu-atitlan/sprites-band",
-   "class": "flat",
-   "scale": [
-    2.4,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_zigzag": {
-   "lib": "patterns/xanadu/zigzag",
-   "class": "flat",
-   "scale": [
-    1.8,
-    0.9
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_lozenge": {
-   "lib": "patterns/xanadu/lozenge",
-   "class": "flat",
-   "scale": [
-    2,
-    0.6
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_bird": {
-   "lib": "patterns/xanadu/bird",
-   "class": "flat",
-   "scale": [
-    1,
-    1
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_deer": {
-   "lib": "patterns/xanadu/deer",
-   "class": "flat",
-   "scale": [
-    1,
-    1
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_sprites_sanjuan": {
-   "lib": "patterns/xanadu-atitlan/sprites-sanjuan",
-   "class": "flat",
-   "scale": [
-    4,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_harl_palopo": {
-   "lib": "patterns/xanadu-atitlan/harl-palopo",
-   "class": "flat",
-   "scale": [
-    3.6,
-    2.88
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_hex_palopo": {
-   "lib": "patterns/xanadu-atitlan/hex-palopo",
-   "class": "flat",
-   "scale": [
-    1.98,
-    1.9
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_rays_santamarta": {
-   "lib": "patterns/xanadu-atitlan/rays-santamarta",
-   "class": "flat",
-   "scale": [
-    8.0,
-    4.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_rays_green": {
-   "lib": "patterns/xanadu-atitlan/rays-green",
-   "class": "flat",
-   "scale": [
-    8.0,
-    4.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_beads_raquira": {
-   "lib": "patterns/xanadu-atitlan/beads-raquira",
-   "class": "flat",
-   "scale": [
-    2.2,
-    1.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_zocalo_guatape": {
-   "lib": "patterns/xanadu-atitlan/zocalo-guatape",
-   "class": "flat",
-   "scale": [
-    2.4,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_rombos_catarina": {
-   "lib": "patterns/xanadu-atitlan/rombos-catarina",
-   "class": "flat",
-   "scale": [
-    3.2,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_waves_catarina": {
-   "lib": "patterns/xanadu-atitlan/waves-catarina",
-   "class": "flat",
-   "scale": [
-    2.7,
-    2.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_stars_catarina": {
-   "lib": "patterns/xanadu-atitlan/stars-catarina",
-   "class": "flat",
-   "scale": [
-    2.8,
-    2.1
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_volcano_lake": {
-   "lib": "patterns/xanadu-atitlan/volcano-lake",
-   "class": "flat",
-   "scale": [
-    4.8,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_flora_vine": {
-   "lib": "patterns/xanadu-atitlan/flora-vine",
-   "class": "flat",
-   "scale": [
-    3.6,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_grain_sun": {
-   "lib": "patterns/xanadu-atitlan/grain-sun",
-   "class": "flat",
-   "scale": [
-    3.6,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_herons_lotus": {
-   "lib": "patterns/xanadu-atitlan/herons-lotus",
-   "class": "flat",
-   "scale": [
-    4.2,
-    2.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_stepped_fret": {
-   "lib": "patterns/xanadu-atitlan/stepped-fret",
-   "class": "flat",
-   "scale": [
-    3.0,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_kaleido_star": {
-   "lib": "patterns/xanadu-atitlan/kaleido-star",
-   "class": "flat",
-   "scale": [
-    3.2,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_pleasure_dome": {
-   "lib": "patterns/xanadu-atitlan/pleasure-dome",
-   "class": "flat",
-   "scale": [
-    4.8,
-    3.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_sacred_alph": {
-   "lib": "patterns/xanadu-atitlan/sacred-alph",
-   "class": "flat",
-   "scale": [
-    4.4,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_geometric_weave": {
-   "lib": "patterns/xanadu-atitlan/geometric-weave",
-   "class": "flat",
-   "scale": [
-    3.0,
-    2.4
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_harbour_sails": {
-   "lib": "patterns/xanadu-atitlan/harbour-sails",
-   "class": "flat",
-   "scale": [
-    4.6,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_cacao_harvest": {
-   "lib": "patterns/xanadu-atitlan/cacao-harvest",
-   "class": "flat",
-   "scale": [
-    3.6,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_sulfur_expedition": {
-   "lib": "patterns/xanadu-atitlan/sulfur-expedition",
-   "class": "flat",
-   "scale": [
-    4.6,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_spring_terraces": {
-   "lib": "patterns/xanadu-atitlan/spring-terraces",
-   "class": "flat",
-   "scale": [
-    4.0,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_honeycomb_bees": {
-   "lib": "patterns/xanadu-atitlan/honeycomb-bees",
-   "class": "flat",
-   "scale": [
-    3.4,
-    2.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_mulberry_silk": {
-   "lib": "patterns/xanadu-atitlan/mulberry-silk",
-   "class": "flat",
-   "scale": [
-    3.8,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_cacao_drying": {
-   "lib": "patterns/xanadu-atitlan/cacao-drying",
-   "class": "flat",
-   "scale": [
-    3.8,
-    2.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_crescent_nets": {
-   "lib": "patterns/xanadu-atitlan/crescent-nets",
-   "class": "flat",
-   "scale": [
-    3.8,
-    2.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_river_estuary": {
-   "lib": "patterns/xanadu-atitlan/river-estuary",
-   "class": "flat",
-   "scale": [
-    4.2,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_ancestral_ruins": {
-   "lib": "patterns/xanadu-atitlan/ancestral-ruins",
-   "class": "flat",
-   "scale": [
-    4.2,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_indigo_cloths": {
-   "lib": "patterns/xanadu-atitlan/indigo-cloths",
-   "class": "flat",
-   "scale": [
-    4.0,
-    2.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_shipwright_stocks": {
-   "lib": "patterns/xanadu-atitlan/shipwright-stocks",
-   "class": "flat",
-   "scale": [
-    4.2,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_saffron_crocus": {
-   "lib": "patterns/xanadu-atitlan/saffron-crocus",
-   "class": "flat",
-   "scale": [
-    3.6,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_kiln_amphorae": {
-   "lib": "patterns/xanadu-atitlan/kiln-amphorae",
-   "class": "flat",
-   "scale": [
-    4.0,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_tea_steps": {
-   "lib": "patterns/xanadu-atitlan/tea-steps",
-   "class": "flat",
-   "scale": [
-    4.0,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_thermal_fountain": {
-   "lib": "patterns/xanadu-atitlan/thermal-fountain",
-   "class": "flat",
-   "scale": [
-    4.2,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_windmills_grain": {
-   "lib": "patterns/xanadu-atitlan/windmills-grain",
-   "class": "flat",
-   "scale": [
-    4.4,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_citron_rill": {
-   "lib": "patterns/xanadu-atitlan/citron-rill",
-   "class": "flat",
-   "scale": [
-    4.0,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_ashlar_quarry": {
-   "lib": "patterns/xanadu-atitlan/ashlar-quarry",
-   "class": "flat",
-   "scale": [
-    4.0,
-    2.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_pomegranate_boughs": {
-   "lib": "patterns/xanadu-atitlan/pomegranate-boughs",
-   "class": "flat",
-   "scale": [
-    3.8,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_reed_lotus": {
-   "lib": "patterns/xanadu-atitlan/reed-lotus",
-   "class": "flat",
-   "scale": [
-    4.0,
-    2.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_silver_catch": {
-   "lib": "patterns/xanadu-atitlan/silver-catch",
-   "class": "flat",
-   "scale": [
-    4.2,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xatM_crag_gulls": {
-   "lib": "patterns/xanadu-atitlan/crag-gulls",
-   "class": "flat",
-   "scale": [
-    4.0,
-    3.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xbBasalt": {
-   "lib": "rock.basalt.frostshatter",
-   "class": "relief",
-   "scale": [
-    2.2,
-    2.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.95
-  },
-  "xbFlag": {
-   "lib": "stone.flag.basalt",
-   "class": "relief",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.8
-  },
-  "xbTent": {
-   "lib": "cloth.tent.black",
-   "class": "flat",
-   "scale": [
-    1.6,
-    1.6
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.6
-  },
-  "xbFelt": {
-   "lib": "cloth.felt.boiled",
-   "class": "flat",
-   "scale": [
-    1.4,
-    1.4
-   ],
-   "tint": {
-    "keep": 0,
-    "mean": 0.7
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xbDung": {
-   "lib": "earth.dung.stack",
-   "class": "relief",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.9
-  },
-  "xbGut": {
-   "lib": "hide.gut",
-   "class": "flat",
-   "scale": [
-    0.8,
-    0.8
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.4
-  },
-  "xbJuniper": {
-   "lib": "bark.juniper",
-   "class": "relief",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.8
-  },
-  "xbTurf": {
-   "lib": "roof.turf",
-   "class": "relief",
-   "scale": [
-    2.0,
-    2.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.8
-  },
-  "xbRug": {
-   "lib": "cloth.rug.wool",
-   "class": "flat",
-   "scale": [
-    1.2,
-    1.2
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
-  },
-  "xbYak": {
-   "lib": "fur.yak",
-   "class": "flat",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.6
-  },
-  "xbLacq": {
-   "lib": "wood.lacquer.crimson",
-   "class": "flat",
-   "scale": [
-    1.0,
-    1.0
-   ],
-   "tint": {
-    "keep": 1,
-    "mean": null
-   },
-   "metal": 0,
-   "normalScale": 0.5
+  "build": "xanadu",
+  "note": "The Xanadu kit's adapter onto the material library (core/materials/PLAN.md), for the kit's own sheet (build.py, 2026-11-09): settlements/xanadu/materials.json's rows copied unchanged (every family is the kit's). targets/sheet/88y-xasheet-matlib.js binds them (KMAT.bindMat). Longsong's XAK still takes Xanadu's pack. Keep it in step with Xanadu's until the matlib item (MODULARITY-PLAN.md step 4) gives the kit one adapter. (2026-11-09) xMarble (rock.marble012, the colour map only) is the vein map of the Pleasure Dome's black-and-white pattern system (kits/xanadu/src/78b-xa-pattern.js reads it through KMAT.packed, not KMAT.bindMat: the two stones are made from it in the shader); a polished nero and a statuario are owed (core/materials/PROMPTS-NEEDED.md). (2026-11-10) xMarbleB (stone.marble.black), xMarbleW (stone.marble.calacatta) and xOpArt (patterns/xanadu/op-art-arcs) are the Pleasure Domes' owed sets (core/materials/PROMPTS-NEEDED.md section 41), optional until delivered: 78b's xpLib takes the two marbles in place of xMarble's lift and inversion as soon as both are packed; the op-art sheet is not read yet (the wallcovering is the shader's). (2026-12-08) xat*: the Atitlan stone houses (kits/xanadu/ATITLAN.md, extra/88oa-88od), of the lake's own stone, no concrete (the owner): xatBlock the rubble walls (rock.old_stone_wall), xatSlab the dressed courses, quoins and copings (stone.cut), xatTank the copper cistern; xatM_<id> are the painted murals (core/materials/patterns/xanadu-atitlan, made by kits/xanadu/tools/xat_murals.js; zigzag, lozenge, bird and deer the kit's own). (2026-12-14) xb* (xbBasalt .. xbLacq): the Black Ninth camp kit's own families (kits/xanadu/PLAN-BANDITS.md, extra/88zf), drawn only by build.py --bandits: the other pages leave them out (XB_ONLY), as the xat* families are left out.",
+  "size": 512,
+  "families": {
+    "wood": {
+      "lib": "wood.siding",
+      "class": "relief",
+      "scale": [
+        2.0,
+        1.7
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.62
+      },
+      "roughLift": 0.3,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 5
+      }
+    },
+    "woodV": {
+      "lib": "wood.lamppost",
+      "class": "flat",
+      "scale": [
+        0.8,
+        1.0
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.62
+      },
+      "roughLift": 0.3,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 5
+      }
+    },
+    "stone": {
+      "m4": true,
+      "pom": 0.02,
+      "lib": "stone.cut",
+      "class": "relief",
+      "scale": [
+        2.0,
+        1.92
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.68
+      },
+      "roughLift": 0.4,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 5
+      }
+    },
+    "plaster": {
+      "m4": true,
+      "lib": "plaster",
+      "class": "flat",
+      "scale": [
+        2.0,
+        2.0
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.78
+      },
+      "roughLift": 0.4,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 5
+      }
+    },
+    "thatch": {
+      "lib": "roof.thatch.neutral",
+      "class": "relief",
+      "scale": [
+        2.5,
+        2.5
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.57
+      },
+      "roughLift": 0.2,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 5
+      }
+    },
+    "shingle": {
+      "lib": "roof.shingle.neutral",
+      "class": "relief",
+      "scale": [
+        2.0,
+        2.0
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.6
+      },
+      "roughLift": 0.3,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 5
+      }
+    },
+    "cloth": {
+      "lib": "cloth.canvas.striped",
+      "class": "flat",
+      "scale": [
+        1.2,
+        1.18
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.73,
+        "contrast": 2.2
+      },
+      "roughLift": 0.2,
+      "specular": 0.15,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 5
+      }
+    },
+    "white": {
+      "lib": "metal.ancient.white",
+      "class": "flat",
+      "scale": [
+        4.0,
+        4.0
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.875
+      },
+      "metal": 0.95,
+      "roughLift": 0.1,
+      "specular": 0.4,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "verdigris": {
+      "lib": "metal.bronze.verdigris",
+      "class": "flat",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0.6,
+        "mean": 0.453
+      },
+      "metal": 0.0,
+      "roughLift": 0.1,
+      "specular": 0.4,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "concrete": {
+      "lib": "concrete.ancient",
+      "class": "flat",
+      "scale": [
+        1.95,
+        1.8
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.703
+      },
+      "metal": 0,
+      "roughLift": 0.3,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "concreteR": {
+      "lib": "concrete.ancient",
+      "class": "flat",
+      "scale": [
+        1.95,
+        1.8
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.703
+      },
+      "metal": 0,
+      "roughLift": 0.3,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "paving": {
+      "lib": "concrete.ancient.b",
+      "class": "relief",
+      "scale": [
+        3.25,
+        3.07
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.703
+      },
+      "metal": 0,
+      "roughLift": 0.3,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "brick": {
+      "m4": true,
+      "pom": 0.015,
+      "lib": "brick.red",
+      "class": "relief",
+      "scale": [
+        1.2,
+        1.21
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": 0.455
+      },
+      "metal": 0,
+      "roughLift": 0.2,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "corrugate": {
+      "lib": "metal.corrugated_iron_02",
+      "class": "flat",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.527
+      },
+      "metal": 0.95,
+      "roughLift": 0.2,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "timber": {
+      "lib": "wood.weathered_brown_planks",
+      "class": "relief",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": 0.428
+      },
+      "metal": 0,
+      "roughLift": 0.3,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "tarp": {
+      "lib": "cloth.tarp",
+      "class": "flat",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.524
+      },
+      "metal": 0,
+      "roughLift": 0.2,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "rubbleK": {
+      "lib": "rock.rocks013",
+      "class": "relief",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.642
+      },
+      "metal": 0,
+      "roughLift": 0.4,
+      "specular": 0.3,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "whiteWorn": {
+      "lib": "metal.worn",
+      "class": "flat",
+      "scale": [
+        2.4,
+        2.4
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": 0.8
+      },
+      "metal": 0.95,
+      "roughLift": 0.1,
+      "specular": 0.4,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "xEarth": {
+      "lib": "earth.rammed",
+      "class": "relief",
+      "scale": [
+        3,
+        3
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.655,
+        "colour": "#b2a692"
+      },
+      "metal": 0,
+      "normalScale": 0.8,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "xWash": {
+      "lib": "plaster.white_stucco_02",
+      "class": "flat",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.809,
+        "colour": "#d4cec3"
+      },
+      "metal": 0,
+      "normalScale": 0.6,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "xTiles": {
+      "lib": "paving.tiles144",
+      "class": "glazed",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.664
+      },
+      "metal": 0,
+      "normalScale": 0.8,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "xRubble": {
+      "lib": "rock.old_stone_wall",
+      "class": "relief",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.55
+      },
+      "metal": 0,
+      "normalScale": 0.8,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "xRock": {
+      "lib": "rock.rock_face",
+      "class": "relief",
+      "scale": [
+        3,
+        3
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.497,
+        "colour": "#887e70"
+      },
+      "metal": 0,
+      "normalScale": 0.8,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "xPenbey": {
+      "lib": "band.xanadu.twig",
+      "class": "flat",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.536,
+        "colour": "#958680"
+      },
+      "metal": 0,
+      "normalScale": 0.8,
+      "breakup": {
+        "mix": 0.45,
+        "macro": 0.1,
+        "cell": 6
+      }
+    },
+    "xBTile": {
+      "lib": "tile.bath.lens",
+      "class": "glazed",
+      "scale": [
+        1.43,
+        1.43
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0.05,
+      "normalScale": 0.5
+    },
+    "icewall": {
+      "lib": "ice.clear",
+      "class": "flat",
+      "scale": [
+        4.0,
+        4.0
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": 0.72
+      },
+      "roughLift": 0.1
+    },
+    "icefloor": {
+      "lib": "ice.glacier",
+      "class": "flat",
+      "scale": [
+        3.0,
+        3.0
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": 0.78
+      },
+      "roughLift": 0.25
+    },
+    "xMosC": {
+      "lib": "patterns/common/mosaic-star-lapis",
+      "class": "glazed",
+      "roughScale": 0.78,
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xMosD": {
+      "lib": "patterns/common/mosaic-arabesque-lapis",
+      "class": "glazed",
+      "roughScale": 0.85,
+      "scale": [
+        1.2,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xBandC": {
+      "lib": "patterns/common/frieze-star-maroon",
+      "class": "glazed",
+      "roughScale": 0.7,
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xSun": {
+      "lib": "patterns/xanadu/sun-emblem",
+      "class": "cutout",
+      "cutout": true,
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0.0,
+      "normalScale": 0.5
+    },
+    "clothR": {
+      "lib": "patterns/canvas/stripe-red",
+      "class": "flat",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "metal": 0,
+      "roughLift": 0.2,
+      "specular": 0.15
+    },
+    "xValance": {
+      "lib": "patterns/common/valance-scallop",
+      "class": "cutout",
+      "cutout": true,
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "tint": {
+        "keep": 0.0,
+        "mean": 0.78
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xZel": {
+      "lib": "patterns/xanadu/zellige-star",
+      "class": "glazed",
+      "scale": [
+        1.6,
+        1.6
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xHaft": {
+      "lib": "patterns/xanadu/haft-rangi",
+      "class": "glazed",
+      "scale": [
+        1.2,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xGiltC": {
+      "lib": "patterns/xanadu/mughal-gilt-ceiling",
+      "class": "glazed",
+      "roughScale": 0.54,
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0.0,
+      "normalScale": 0.5
+    },
+    "xYes": {
+      "lib": "stone.stucco.yeseria",
+      "class": "relief",
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.72
+      },
+      "metal": 0,
+      "normalScale": 0.9
+    },
+    "xMuqT": {
+      "lib": "tile.muqarnas.turquoise",
+      "class": "glazed",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xBandR": {
+      "lib": "patterns/xanadu/peacock-band",
+      "class": "glazed",
+      "roughScale": 0.37,
+      "scale": [
+        1.5,
+        1.5
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xPietra": {
+      "lib": "stone.pietra-dura",
+      "class": "glazed",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xSandR": {
+      "lib": "rock.sandstone.red",
+      "class": "relief",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.7
+    },
+    "xMarW": {
+      "lib": "stone.marble.calacatta",
+      "class": "glazed",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xMarK": {
+      "lib": "stone.marble.black",
+      "class": "glazed",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.16
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xJaliC": {
+      "lib": "patterns/xanadu/jali",
+      "class": "card",
+      "owed": "patterns/xanadu/jali",
+      "optional": true,
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xMarble": {
+      "lib": "rock.marble012",
+      "class": "flat",
+      "scale": [
+        3.2,
+        3.2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.6,
+        "contrast": 1.7
+      },
+      "metal": 0,
+      "mapOnly": true
+    },
+    "xMarbleB": {
+      "lib": "stone.marble.black",
+      "class": "flat",
+      "scale": [
+        3.2,
+        3.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "mapOnly": true,
+      "optional": true
+    },
+    "xMarbleW": {
+      "lib": "stone.marble.calacatta",
+      "class": "flat",
+      "scale": [
+        3.2,
+        3.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "mapOnly": true,
+      "optional": true
+    },
+    "xOpArt": {
+      "lib": "patterns/xanadu/op-art-arcs",
+      "class": "flat",
+      "scale": [
+        2.2,
+        2.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "mapOnly": true,
+      "optional": true
+    },
+    "xatBlock": {
+      "lib": "rock.old_stone_wall",
+      "class": "relief",
+      "scale": [
+        2.4,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.9
+    },
+    "xatRender": {
+      "lib": "plaster.white_stucco_02",
+      "class": "flat",
+      "scale": [
+        2,
+        2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.809,
+        "colour": "#d4cec3"
+      },
+      "metal": 0,
+      "normalScale": 0.6
+    },
+    "xatSlab": {
+      "lib": "stone.cut",
+      "class": "relief",
+      "scale": [
+        2.0,
+        2.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.7
+    },
+    "xatIron": {
+      "lib": "metal.painted.chipped",
+      "class": "flat",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.6
+      },
+      "metal": 0.0,
+      "normalScale": 0.5
+    },
+    "xatSheet": {
+      "lib": "metal.corrugated_iron_02",
+      "class": "relief",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.6
+      },
+      "metal": 0.95,
+      "normalScale": 0.8
+    },
+    "xatSheetR": {
+      "lib": "metal.corrugated.rusty",
+      "class": "relief",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0.0,
+      "normalScale": 0.8
+    },
+    "xatTank": {
+      "lib": "metal.copper.weathered.streaked",
+      "class": "flat",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0.95,
+      "normalScale": 0.5
+    },
+    "xatPangden": {
+      "lib": "patterns/xanadu/cholet-pangden-stripe",
+      "class": "flat",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_chev_palopo": {
+      "lib": "patterns/xanadu-atitlan/chev-palopo",
+      "class": "flat",
+      "scale": [
+        3.2,
+        3.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_chev_lake": {
+      "lib": "patterns/xanadu-atitlan/chev-lake",
+      "class": "flat",
+      "scale": [
+        3.2,
+        3.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_birds_sanjuan": {
+      "lib": "patterns/xanadu-atitlan/birds-sanjuan",
+      "class": "flat",
+      "scale": [
+        4,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_birds_xanadu": {
+      "lib": "patterns/xanadu-atitlan/birds-xanadu",
+      "class": "flat",
+      "scale": [
+        4,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_lattice_lake": {
+      "lib": "patterns/xanadu-atitlan/lattice-lake",
+      "class": "flat",
+      "scale": [
+        2.4,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_stripes_palopo": {
+      "lib": "patterns/xanadu-atitlan/stripes-palopo",
+      "class": "flat",
+      "scale": [
+        3,
+        3
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_wheel_xanadu": {
+      "lib": "patterns/xanadu-atitlan/wheel-xanadu",
+      "class": "flat",
+      "scale": [
+        3,
+        3
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_tri_frieze": {
+      "lib": "patterns/xanadu-atitlan/tri-frieze",
+      "class": "flat",
+      "scale": [
+        2,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_tri_sunset": {
+      "lib": "patterns/xanadu-atitlan/tri-sunset",
+      "class": "flat",
+      "scale": [
+        2,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_lotus_xanadu": {
+      "lib": "patterns/xanadu-atitlan/lotus-xanadu",
+      "class": "flat",
+      "scale": [
+        2,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_greca_sanjuan": {
+      "lib": "patterns/xanadu-atitlan/greca-sanjuan",
+      "class": "flat",
+      "scale": [
+        2,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_sprites_band": {
+      "lib": "patterns/xanadu-atitlan/sprites-band",
+      "class": "flat",
+      "scale": [
+        2.4,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_zigzag": {
+      "lib": "patterns/xanadu/zigzag",
+      "class": "flat",
+      "scale": [
+        1.8,
+        0.9
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_lozenge": {
+      "lib": "patterns/xanadu/lozenge",
+      "class": "flat",
+      "scale": [
+        2,
+        0.6
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_bird": {
+      "lib": "patterns/xanadu/bird",
+      "class": "flat",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_deer": {
+      "lib": "patterns/xanadu/deer",
+      "class": "flat",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_sprites_sanjuan": {
+      "lib": "patterns/xanadu-atitlan/sprites-sanjuan",
+      "class": "flat",
+      "scale": [
+        4,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_harl_palopo": {
+      "lib": "patterns/xanadu-atitlan/harl-palopo",
+      "class": "flat",
+      "scale": [
+        3.6,
+        2.88
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_hex_palopo": {
+      "lib": "patterns/xanadu-atitlan/hex-palopo",
+      "class": "flat",
+      "scale": [
+        1.98,
+        1.9
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_rays_santamarta": {
+      "lib": "patterns/xanadu-atitlan/rays-santamarta",
+      "class": "flat",
+      "scale": [
+        8.0,
+        4.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_rays_green": {
+      "lib": "patterns/xanadu-atitlan/rays-green",
+      "class": "flat",
+      "scale": [
+        8.0,
+        4.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_beads_raquira": {
+      "lib": "patterns/xanadu-atitlan/beads-raquira",
+      "class": "flat",
+      "scale": [
+        2.2,
+        1.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_zocalo_guatape": {
+      "lib": "patterns/xanadu-atitlan/zocalo-guatape",
+      "class": "flat",
+      "scale": [
+        2.4,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_rombos_catarina": {
+      "lib": "patterns/xanadu-atitlan/rombos-catarina",
+      "class": "flat",
+      "scale": [
+        3.2,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_waves_catarina": {
+      "lib": "patterns/xanadu-atitlan/waves-catarina",
+      "class": "flat",
+      "scale": [
+        2.7,
+        2.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_stars_catarina": {
+      "lib": "patterns/xanadu-atitlan/stars-catarina",
+      "class": "flat",
+      "scale": [
+        2.8,
+        2.1
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_volcano_lake": {
+      "lib": "patterns/xanadu-atitlan/volcano-lake",
+      "class": "flat",
+      "scale": [
+        4.8,
+        3.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_flora_vine": {
+      "lib": "patterns/xanadu-atitlan/flora-vine",
+      "class": "flat",
+      "scale": [
+        3.6,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_grain_sun": {
+      "lib": "patterns/xanadu-atitlan/grain-sun",
+      "class": "flat",
+      "scale": [
+        3.6,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_herons_lotus": {
+      "lib": "patterns/xanadu-atitlan/herons-lotus",
+      "class": "flat",
+      "scale": [
+        4.2,
+        2.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_stepped_fret": {
+      "lib": "patterns/xanadu-atitlan/stepped-fret",
+      "class": "flat",
+      "scale": [
+        3.0,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_kaleido_star": {
+      "lib": "patterns/xanadu-atitlan/kaleido-star",
+      "class": "flat",
+      "scale": [
+        3.2,
+        3.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_pleasure_dome": {
+      "lib": "patterns/xanadu-atitlan/pleasure-dome",
+      "class": "flat",
+      "scale": [
+        4.8,
+        3.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_sacred_alph": {
+      "lib": "patterns/xanadu-atitlan/sacred-alph",
+      "class": "flat",
+      "scale": [
+        4.4,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_geometric_weave": {
+      "lib": "patterns/xanadu-atitlan/geometric-weave",
+      "class": "flat",
+      "scale": [
+        3.0,
+        2.4
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_harbour_sails": {
+      "lib": "patterns/xanadu-atitlan/harbour-sails",
+      "class": "flat",
+      "scale": [
+        4.6,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_cacao_harvest": {
+      "lib": "patterns/xanadu-atitlan/cacao-harvest",
+      "class": "flat",
+      "scale": [
+        3.6,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_sulfur_expedition": {
+      "lib": "patterns/xanadu-atitlan/sulfur-expedition",
+      "class": "flat",
+      "scale": [
+        4.6,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_spring_terraces": {
+      "lib": "patterns/xanadu-atitlan/spring-terraces",
+      "class": "flat",
+      "scale": [
+        4.0,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_honeycomb_bees": {
+      "lib": "patterns/xanadu-atitlan/honeycomb-bees",
+      "class": "flat",
+      "scale": [
+        3.4,
+        2.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_mulberry_silk": {
+      "lib": "patterns/xanadu-atitlan/mulberry-silk",
+      "class": "flat",
+      "scale": [
+        3.8,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_cacao_drying": {
+      "lib": "patterns/xanadu-atitlan/cacao-drying",
+      "class": "flat",
+      "scale": [
+        3.8,
+        2.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_crescent_nets": {
+      "lib": "patterns/xanadu-atitlan/crescent-nets",
+      "class": "flat",
+      "scale": [
+        3.8,
+        2.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_river_estuary": {
+      "lib": "patterns/xanadu-atitlan/river-estuary",
+      "class": "flat",
+      "scale": [
+        4.2,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_ancestral_ruins": {
+      "lib": "patterns/xanadu-atitlan/ancestral-ruins",
+      "class": "flat",
+      "scale": [
+        4.2,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_indigo_cloths": {
+      "lib": "patterns/xanadu-atitlan/indigo-cloths",
+      "class": "flat",
+      "scale": [
+        4.0,
+        2.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_shipwright_stocks": {
+      "lib": "patterns/xanadu-atitlan/shipwright-stocks",
+      "class": "flat",
+      "scale": [
+        4.2,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_saffron_crocus": {
+      "lib": "patterns/xanadu-atitlan/saffron-crocus",
+      "class": "flat",
+      "scale": [
+        3.6,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_kiln_amphorae": {
+      "lib": "patterns/xanadu-atitlan/kiln-amphorae",
+      "class": "flat",
+      "scale": [
+        4.0,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_tea_steps": {
+      "lib": "patterns/xanadu-atitlan/tea-steps",
+      "class": "flat",
+      "scale": [
+        4.0,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_thermal_fountain": {
+      "lib": "patterns/xanadu-atitlan/thermal-fountain",
+      "class": "flat",
+      "scale": [
+        4.2,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_windmills_grain": {
+      "lib": "patterns/xanadu-atitlan/windmills-grain",
+      "class": "flat",
+      "scale": [
+        4.4,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_citron_rill": {
+      "lib": "patterns/xanadu-atitlan/citron-rill",
+      "class": "flat",
+      "scale": [
+        4.0,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_ashlar_quarry": {
+      "lib": "patterns/xanadu-atitlan/ashlar-quarry",
+      "class": "flat",
+      "scale": [
+        4.0,
+        2.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_pomegranate_boughs": {
+      "lib": "patterns/xanadu-atitlan/pomegranate-boughs",
+      "class": "flat",
+      "scale": [
+        3.8,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_reed_lotus": {
+      "lib": "patterns/xanadu-atitlan/reed-lotus",
+      "class": "flat",
+      "scale": [
+        4.0,
+        2.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_silver_catch": {
+      "lib": "patterns/xanadu-atitlan/silver-catch",
+      "class": "flat",
+      "scale": [
+        4.2,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xatM_crag_gulls": {
+      "lib": "patterns/xanadu-atitlan/crag-gulls",
+      "class": "flat",
+      "scale": [
+        4.0,
+        3.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xbBasalt": {
+      "lib": "rock.basalt.frostshatter",
+      "class": "relief",
+      "scale": [
+        2.2,
+        2.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.95
+    },
+    "xbFlag": {
+      "lib": "stone.flag.basalt",
+      "class": "relief",
+      "scale": [
+        2.0,
+        2.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.8
+    },
+    "xbTent": {
+      "lib": "cloth.tent.black",
+      "class": "flat",
+      "scale": [
+        1.6,
+        1.6
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.6
+    },
+    "xbFelt": {
+      "lib": "cloth.felt.boiled",
+      "class": "flat",
+      "scale": [
+        1.4,
+        1.4
+      ],
+      "tint": {
+        "keep": 0,
+        "mean": 0.7
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xbDung": {
+      "lib": "earth.dung.stack",
+      "class": "relief",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.9
+    },
+    "xbGut": {
+      "lib": "hide.gut",
+      "class": "flat",
+      "scale": [
+        0.8,
+        0.8
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    },
+    "xbJuniper": {
+      "lib": "bark.juniper",
+      "class": "relief",
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.8
+    },
+    "xbTurf": {
+      "lib": "roof.turf",
+      "class": "relief",
+      "scale": [
+        2.0,
+        2.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.8
+    },
+    "xbRug": {
+      "lib": "cloth.rug.wool",
+      "class": "flat",
+      "scale": [
+        1.2,
+        1.2
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xbYak": {
+      "lib": "fur.yak",
+      "class": "flat",
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.6
+    },
+    "xbLacq": {
+      "lib": "wood.lacquer.crimson",
+      "class": "glazed",
+      "scale": [
+        1.0,
+        1.0
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.5
+    },
+    "xGold": {
+      "lib": "metal.gilt.leaf",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "metal": 0.95,
+      "specular": 0.4
+    },
+    "xOpal": {
+      "lib": "inlay.opal",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.4
+    },
+    "xGlass": {
+      "lib": "glass.moonglass",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.35
+    },
+    "xGlass.leaded": {
+      "lib": "glass.moonglass.leaded",
+      "scale": [
+        0.22,
+        0.22
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.35
+    },
+    "xHedge": {
+      "lib": "foliage.tea.clipped",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 0.85,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.25
+    },
+    "xTiles.bannai": {
+      "lib": "tile.dome.bannai",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.35
+    },
+    "xRock.ghat": {
+      "lib": "stone.ghat.wet",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.35
+    },
+    "xEarth.paddy": {
+      "lib": "ground.paddy.wet",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.3
+    },
+    "xEarth.sherds": {
+      "lib": "ground.sherds",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.25
+    },
+    "xEarth.tailings": {
+      "lib": "ground.tailings.ore",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.25
+    },
+    "xEarth.dyeworks": {
+      "lib": "ground.dyeworks",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.3
+    },
+    "xWash.scorched": {
+      "lib": "wall.limewash.scorched",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 0.5,
+        "mean": 0.78
+      },
+      "class": "flat",
+      "specular": 0.25
+    },
+    "wood.gate": {
+      "lib": "wood.gate.studded",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.3
+    },
+    "cloth.marigold": {
+      "lib": "organic.flower.marigold_cluster",
+      "scale": [
+        0.25,
+        0.25
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "relief",
+      "specular": 0.25
+    },
+    "cloth.pleasureB": {
+      "lib": "patterns/xanadu/tapestry-pleasure-dome.b",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.25
+    },
+    "cloth.dreamNight": {
+      "lib": "ceiling.night.stars",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.25
+    },
+    "cloth.dreamMural": {
+      "lib": "wall.mural.dream",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.25
+    },
+    "cloth.dreamBlanket": {
+      "lib": "cloth.blanket.azure",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.25
+    },
+    "cloth.templeMural": {
+      "lib": "wall.mural.temple",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.25
+    },
+    "wood.cofferMandala": {
+      "lib": "ceiling.coffer.mandala",
+      "scale": [
+        1,
+        1
+      ],
+      "tint": {
+        "keep": 1.0,
+        "mean": null
+      },
+      "class": "flat",
+      "specular": 0.25
+    },
+    "xatM_star": {
+      "lib": "patterns/xanadu/star",
+      "class": "flat",
+      "scale": [
+        2,
+        0.89
+      ],
+      "tint": {
+        "keep": 1,
+        "mean": null
+      },
+      "metal": 0,
+      "normalScale": 0.4
+    }
   }
- }
 }

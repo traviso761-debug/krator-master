@@ -1,8 +1,8 @@
 extends Node
 ## The party's seats (krator/kseats.gd drawn for KParty): every free seat of the furniture is a thing the party can be
 ## sent to. A click on one sends the selected to sit: the one clicked takes that seat, the others the free seats nearest
-## it. Each walks to where she stands to sit, turns her back to the seat and sits down onto it (the seat's own height:
-## the figure raised or lowered by what it is over the clips' 0.48 m). Sat at a table with food in her pack, she eats
+## it. Each walks to where she stands to sit, turns her back to the seat and sits down onto it (the figure is told how
+## high that is: its hips go there and its feet stay on the floor). Sat at a table with food in her pack, she eats
 ## it (a portion of it, over EAT_S); else she sits at her ease, or talks if another of them sits beside her. Any new
 ## order gets her up first: she stands up off the seat, then goes.
 ## NPCs sit by the same means (sit), and a host's crowd reads the same seat records (KSeats.frame) to draw its own.
@@ -208,13 +208,15 @@ func _pose(m: Node3D, _vel: Vector3, dt: float) -> bool:
 	m.rotation = Vector3(0.0, float(f["yaw"]), 0.0)
 	var fig := m.get("fig") as KCharFigure
 	if fig != null:
+		fig.seat_h = float(f["seat_h"])
 		var clip := str(f["clip"])
 		if not fig.player.has_animation(clip):
 			clip = "sit" if fig.player.has_animation("sit") else "idle"
-		if fig._clip != clip:
+		# (a once clip, sitting down, ends on the seated loop; getting up, on standing: it is not played again then)
+		var then := "idle" if str(rec["state"]) == "up" else str(seats.call("clip_at", id, str(rec["purpose"])))
+		if fig._clip != clip and fig._clip != then:
 			fig.play(clip)
-			# (a once clip, sitting down, ends on the seated loop; getting up, on standing)
-			fig.looping = "idle" if str(rec["state"]) == "up" else str(seats.call("clip_at", id, str(rec["purpose"])))
+			fig.looping = then
 		fig._process(clampf(dt, 0.0, 0.05))
 	return true
 
@@ -266,6 +268,7 @@ func _up(m: Node3D, rec: Dictionary) -> void:
 	if fig != null:
 		fig.looping = "idle"
 		fig.play("idle")
+		fig.seat_h = NAN
 	m.set("activity", "Idle")
 	if rec.has("next"):
 		var nx: Dictionary = rec["next"]

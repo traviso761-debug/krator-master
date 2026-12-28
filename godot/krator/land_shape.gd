@@ -239,9 +239,10 @@ func _set_up(gr: RefCounted, st: Dictionary, so: Dictionary, towns: Dictionary, 
 
 
 ## whether what stands under this name in the stands (tools/xanadu_stands.gd) is a station's square, the ground it lays there or its pin; or the
-## basin that is raised between Erehwon and Theodiga, on which the low ones lie (krator/xa_region_ground.gd _filled)
+## basin that is raised between Erehwon and Theodiga, on which the low ones lie (krator/xa_region_ground.gd _filled); or a land brought out for a
+## cliff to be cut in (add_land: the table by the Great Cataract)
 static func soft(n: String) -> bool:
-	return n == "station" or n.begins_with("station:") or n.begins_with("shape:station:") or n.begins_with("shape:oh.") or n == "fill"
+	return n == "station" or n.begins_with("station:") or n.begins_with("shape:station:") or n.begins_with("shape:oh.") or n.begins_with("land:") or n == "fill"
 
 
 func _add_box(x0: float, z0: float, x1: float, z1: float, w: int) -> void:

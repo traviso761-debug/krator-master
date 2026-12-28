@@ -1,0 +1,61 @@
+{
+ "maps": {
+  "map": "albedo.jpg",
+  "normalMap": "normal.jpg",
+  "roughnessMap": "roughness.png"
+ },
+ "processing": {
+  "log": {
+   "seam_after": [
+    1.231,
+    0.995
+   ],
+   "seam_before": [
+    2.085,
+    1.047
+   ],
+   "source_size": [
+    1024,
+    1024
+   ]
+  },
+  "options": {
+   "band": 0.06,
+   "dark_gloss": 0.0,
+   "delight": 0.6,
+   "height_soften": 0.8,
+   "invert_height": false,
+   "keep_aspect": false,
+   "lift": 0.12,
+   "mute": 0.0,
+   "normal_strength": 1.0,
+   "pattern": false,
+   "rough": 0.28,
+   "rough_var": 0.25,
+   "seam_axes": "xy",
+   "size": 1024
+  },
+  "script": "tools/textures/process.py",
+  "version": 1
+ },
+ "record": {
+  "colour": "#ffffff",
+  "family": "wood",
+  "id": "wood.lacquer.black",
+  "metal": 0,
+  "roughness": 0.28,
+  "scale": [
+   1.2,
+   1.2
+  ],
+  "tint": true
+ },
+ "source": {
+  "file": "wood.lacquer.black.png",
+  "generator": "Meshy text-to-image (gpt-image-2, task 01a2a211-c0b7-7137-81d1-a30364991542), 2026-12-23, by tools/textures/gen_meshy.py",
+  "licence": "generated for this project by its owner",
+  "prompt": "Seamless tileable texture, square, 2048x2048. Orthographic top-down view,\nperfectly flat surface filling the whole frame edge to edge. Flat, even,\nshadowless lighting, as if scanned: no highlights, no vignette, no shading\ngradient across the image. No perspective, no objects, no text, no border,\nno watermark. The left edge must continue into the right edge and the top\ninto the bottom. Material: a wooden panel finished in thick, hand-polished\nblack lacquer (urushi), a deep neutral near-black (#1a1816) with no red or\nbrown cast in the black itself; fine crazing in the lacquer, a few soft\npolishing swirls, and at a few worn edges and scuffs the black rubbed through\nto a thin dull oxblood undercoat (#5a1a16) and, at the deepest wear, pale\nbare wood. The wear covers less than a tenth of the surface. Keep colours\nnatural but slightly muted and even, so the texture can be tinted to\ndifferent palettes without looking stained.",
+  "prompt_sent": "Seamless tileable texture, square. Top-down, flat, filling the frame. Flat shadowless scan light. No perspective, objects, text or border. Edges wrap. Material: wooden panel in thick hand-polished black urushi lacquer, a deep neutral near-black (#1a1816) with no red or brown cast in the black; fine crazing, a few soft polishing swirls, and at a few scuffs the black rubbed through to a thin dull oxblood undercoat (#5a1a16) and, at the deepest wear, pale bare wood. Wear covers less than a tenth of the surface. Matte scan, no reflections. Muted, even colour so it can be tinted.",
+  "sha1": "32acdf6181d107caad46042ea1883dcd474a48a5"
+ }
+}

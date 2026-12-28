@@ -20,8 +20,8 @@
 - **The estate's overview is near its budget's edge.** It draws 15.1M of 16M triangles: the Vale's flora at 0.55 of its
   quality (trees 7.4M, the floor 6.3M) and the 149k tea blocks. The next pass gives the flora a level of detail by distance,
   not one quality for the whole disc.
-- **The tea's own texture is owed.** `foliage.tea.clipped` (`core/materials/PROMPTS-NEEDED.md` section 57). Until it
-  arrives the tea's blocks wear the Qiblai pack's grass in three greens. With it come `fibre.cane` (the trays),
+- **The tea's own texture is in the library and drawn in Godot** (2026-12-23: `foliage.tea.clipped`, `godot/xanadu/xa_viridian_estate.gd`); this page does not take it.
+  Here the tea's blocks wear the Qiblai pack's grass in three greens. With it come `fibre.cane` (the trays),
   `ground.terrace.field` and `ground.redsoil` (the treads), and `card.crop.tea`, packed from `materials.json`.
 - **The physic garden was thin in `kits/crops`.** Fixed: the Vale's six wild medicinal plants are records now
   (`kits/crops/src/24-crop-vale-wild.js`, opt-in), and the physic garden grows eight crops.

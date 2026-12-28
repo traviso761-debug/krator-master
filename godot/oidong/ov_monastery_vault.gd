@@ -18,6 +18,7 @@ extends RefCounted
 ##       * Strips `temporal_frozen` from every extraplanar NPC, restoring full PBR materials & animations
 ##       * Drops the lattice barriers and unleashes them as live hostile NPCs pursuing & attacking the player.
 
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 const WHEEL_GLB := "res://data/oidong/longsong_procrastinator_wheel.glb"
@@ -48,6 +49,7 @@ const SEALS := [
 		"ability": {"id": "retrograde_toll", "cd": 8.0, "range": 12.0, "dmg": 26.0, "poise_dmg": 42.0}},
 	{"id": "LS-003", "name": "The Unfinished Fire", "cls": "SLOWED", "form": "fire",
 		"tier": "ls_003_ashen_weaver", "body": "mpfb_female", "scale": 2.05, "pose_clip": "xp_frozen_strain", "pose_t": 1.6, "seed": 81003,
+		"gait": "walk", "move_speed": 2.9, # it goes on its feet (the other six float): what the walk covers at its size
 		"species": "revenant", "stance": KCombatBrain.Stance.AGGRESSIVE, "atk": 82.0, "def": 66.0, "ma": 78.0, "dodge": 70.0, "str": 84.0,
 		"ability": {"id": "black_flame_sweep", "cd": 7.0, "range": 9.0, "dmg": 38.0, "poise_dmg": 24.0}},
 	{"id": "LS-004", "name": "The Moth of Many Eyes", "cls": "HELD", "form": "moth",
@@ -115,7 +117,9 @@ func build(p_monastery_node: Node3D) -> Dictionary:
 	combat_links = KCombatLinks.new()
 	combat_director = KCombatDirector.new(combat_links)
 	combat_director.name = "VaultCombatDirector"
-	combat_director.set_process(false) # ticked explicitly in update() when procrastinator is breached
+	# update() ticks it while the procrastinator is breached, so its own _process stays off: switched off once it is ready, as
+	# Godot switches a script's _process on when its node gets ready, whatever was set before
+	combat_director.ready.connect(combat_director.set_process.bind(false), CONNECT_ONE_SHOT)
 	root.add_child(combat_director)
 
 	stats["field_tris_cleared"] = _clear_opaque_seal_fields()
@@ -332,7 +336,7 @@ func _apply_temporal_freeze_status(ent: Dictionary, frozen: bool) -> void:
 				fig.player.speed_scale = 0.0
 				fig.player.pause()
 		else:
-			fig.set_process(true)
+			fig.set_process(brain == null) # a brain moves its figure's clip itself (KCombatBrain.tick)
 			if fig.player != null:
 				fig.player.speed_scale = 1.0
 				fig.play("idle")
@@ -366,18 +370,15 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 	if procrastinator_intact or dt <= 0.0:
 		return
 	if combat_director != null:
-		combat_director.tick(dt)
+		combat_director.tick(dt) # ticks every creature's brain, and the brain its figure's clip: nothing below does so again
 	for ent_v: Variant in entities:
 		var ent: Dictionary = ent_v
 		if bool(ent.get("temporal_frozen", false)):
 			continue
 		var holder := ent.get("node") as Node3D
 		var fig: KCharFigure = ent.get("fig") as KCharFigure
-		var brain := ent.get("combat_brain") as KCombatBrain
 		if holder == null:
 			continue
-		if brain != null:
-			brain.tick(dt)
 		ent["ability_cd_rem"] = maxf(0.0, float(ent.get("ability_cd_rem", 0.0)) - dt)
 		if player_page_pos.x == INF:
 			continue
@@ -386,6 +387,7 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 		if absf(to_p.y) < 12.0 and dist_xz <= float(ent.get("aggro_range", 28.0)):
 			var yaw := atan2(to_p.x, to_p.z)
 			holder.rotation.y = lerp_angle(holder.rotation.y, yaw, clampf(dt * 6.0, 0.0, 1.0))
+			var near := dist_xz <= float(ent.get("attack_range", 2.8))
 			var ab: Dictionary = ent.get("ability", {})
 			if not ab.is_empty() and float(ent["ability_cd_rem"]) <= 0.0 and dist_xz <= float(ab.get("range", 10.0)):
 				ent["ability_cd_rem"] = float(ab.get("cd", 7.0))
@@ -393,26 +395,35 @@ func update(dt: float, player_page_pos: Vector3 = Vector3(INF, INF, INF)) -> voi
 				ent["ai_state"] = "ability:%s" % str(ab["id"])
 				stats["ability_casts"] = int(stats["ability_casts"]) + 1
 				if fig != null:
-					fig.play("attack")
-					ent["anim"] = "attack"
-			if dist_xz > float(ent.get("attack_range", 2.8)):
+					# from beyond its reach it casts off the floor, its arms out, and keeps coming on: `attack` is a lunge on planted feet
+					fig.play("attack" if near else "xp_rift_cast")
+			if not near:
 				if not str(ent.get("ai_state", "")).begins_with("ability:"):
 					ent["ai_state"] = "chase"
 				var dir := Vector3(to_p.x, 0.0, to_p.z).normalized()
 				holder.position += dir * float(ent.get("move_speed", 4.0)) * dt
-				if fig != null and str(ent.get("anim", "")) != "run":
-					fig.play("run")
-					ent["anim"] = "run"
+				_loop(fig, str(ent.get("gait", "run")))
 			else:
-				ent["ai_state"] = "attack"
-				if fig != null and str(ent.get("anim", "")) != "attack":
+				# it gets there with an attack, its cast cut short, and stands in `idle` until its next cast
+				if fig != null and str(ent.get("ai_state", "")) != "attack" and fig.player.current_animation != "attack":
 					fig.play("attack")
-					ent["anim"] = "attack"
+				ent["ai_state"] = "attack"
+				_loop(fig, "idle")
 		else:
 			ent["ai_state"] = "idle"
-			if fig != null and str(ent.get("anim", "")) != "idle":
-				fig.play("idle")
-				ent["anim"] = "idle"
+			_loop(fig, "idle")
+
+
+## a creature's clip between its casts and attacks (its gait, or `idle`): shown at once, or when the one it is in the middle of has played out.
+## What it plays is asked of its figure, not noted here: a figure changes clip by itself when one is over (KCharFigure.looping)
+static func _loop(fig: KCharFigure, clip: String) -> void:
+	if fig == null or fig.looping == clip:
+		return
+	var now := fig.player.current_animation
+	if now != "" and fig.player.get_animation(now).loop_mode == Animation.LOOP_NONE:
+		fig.looping = clip
+	else:
+		fig.play(clip)
 
 
 ## the delivered Procrastinator (longsong_procrastinator_wheel.glb) on the hall floor at HALL_C: its Pivot_WheelDrum turns,
@@ -484,6 +495,7 @@ func _build_turning_wheel() -> void:
 	rib_mat.albedo_color = Color(0.76, 0.56, 0.22)
 	rib_mat.metallic = 0.82
 	rib_mat.roughness = 0.28
+	KTexWire.dress(rib_mat, "metal.gold.sheet.beaten", 1.0)
 	var rib_mesh := BoxMesh.new()
 	rib_mesh.size = Vector3(0.32, WHEEL_H, 0.32)
 	for i in range(12):
@@ -499,6 +511,7 @@ func _build_turning_wheel() -> void:
 	var bar_mat := StandardMaterial3D.new()
 	bar_mat.albedo_color = Color(0.45, 0.28, 0.14)
 	bar_mat.roughness = 0.55
+	KTexWire.dress(bar_mat, "wood.mahogany", 0.9)
 	var bar_mesh := CylinderMesh.new()
 	bar_mesh.top_radius = 0.15
 	bar_mesh.bottom_radius = 0.15
@@ -672,7 +685,8 @@ func _spawn_hostile_extraplanar_npc(E: Dictionary, pos: Vector3, face_ry: float)
 		"faction": "extraplanar",
 		"aggro_range": 28.0,
 		"attack_range": 3.0,
-		"move_speed": 4.2,
+		"move_speed": float(E.get("move_speed", 4.2)),
+		"gait": str(E.get("gait", "run")), # the clip it comes on with
 		"ability": ab,
 		"ability_cd_rem": 0.0,
 		"last_ability": "",
@@ -681,7 +695,6 @@ func _spawn_hostile_extraplanar_npc(E: Dictionary, pos: Vector3, face_ry: float)
 		"temporal_frozen": true,
 		"status": "temporal_frozen",
 		"ai_state": "frozen",
-		"anim": clip,
 		"node": holder,
 		"fig": kfig,
 		"meshes": meshes,

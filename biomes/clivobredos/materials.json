@@ -3,22 +3,259 @@
  "note": "The Cliff Lungs' adapter onto the material library (PLAN.md sections 7, 15; core/materials/PLAN.md). Core flue & collar surfaces at 512 px; bespoke breath-coupled fungoid guild surfaces (chitin, funnel, sieve, bracket, valve, gutter, velvet, vane, chalice, crust) at 256 px mapOnly. Station-specific families are excluded per target via STATION_EXCLUDE in build.py so BIO.packUnsampled is 0 on every station page. Run python3 -u tools/textures/pack.py biomes/clivobredos after any change, then rebuild all stations.",
  "size": 512,
  "families": {
-  "lung.skin": {"lib": "organic.pleat.skin", "scale": [3.0, 3.0], "tint": {"keep": 0.0, "mean": 0.72}, "roughLift": 0.2, "specular": 0.35},
-  "lung.bore": {"lib": "organic.coil.ribbed", "scale": [2.0, 2.0], "tint": {"keep": 0.0, "mean": 0.7}, "roughLift": 0.1, "specular": 0.4},
-  "lung.collar": {"lib": "organic.flesh.cells", "scale": [1.5, 1.5], "tint": {"keep": 0.25, "mean": 0.5}, "roughLift": 0.0, "specular": 0.5},
-  "lung.husk": {"lib": "organic.lichen.plates", "scale": [3.0, 3.0], "tint": {"keep": 0.0, "mean": 0.78}, "roughLift": 0.4, "specular": 0.2},
-  "lung.comb": {"lib": "organic.tendril.banded", "scale": [1.0, 1.0], "tint": {"keep": 0.0, "mean": 0.45}, "roughLift": 0.0, "specular": 0.5},
-  "lung.chitin": {"lib": "organic.chitin.scale", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.15, "mean": 0.68}, "roughLift": 0.25, "specular": 0.3, "mapOnly": true},
-  "lung.funnel": {"lib": "organic.funnel.trumpet", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.15, "mean": 0.7}, "roughLift": 0.15, "specular": 0.35, "mapOnly": true},
-  "lung.sieve": {"lib": "organic.cap.gillcoral", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.12, "mean": 0.68}, "roughLift": 0.15, "specular": 0.35, "mapOnly": true},
-  "lung.bracket": {"lib": "organic.fungus.bracket", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.2, "mean": 0.68}, "roughLift": 0.3, "specular": 0.25, "mapOnly": true},
-  "lung.valve": {"lib": "organic.fungus.leather", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.15, "mean": 0.7}, "roughLift": 0.2, "specular": 0.3, "mapOnly": true},
-  "lung.gutter": {"lib": "organic.tube.waxy", "size": 256, "scale": [1.0, 1.5], "tint": {"keep": 0.15, "mean": 0.68}, "roughLift": 0.1, "specular": 0.45, "mapOnly": true},
-  "lung.velvet": {"lib": "organic.mossball", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.15, "mean": 0.72}, "roughLift": 0.4, "specular": 0.2, "mapOnly": true},
-  "lung.vane": {"lib": "organic.lung.ring", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.1, "mean": 0.72}, "roughLift": 0.2, "specular": 0.3, "mapOnly": true},
-  "lung.chalice": {"lib": "organic.chalicecap", "size": 256, "scale": [1.0, 1.0], "tint": {"keep": 0.2, "mean": 0.74}, "roughLift": 0.15, "specular": 0.35, "mapOnly": true},
-  "lung.crust": {"lib": "stone.geyserite", "size": 256, "scale": [1.2, 1.2], "tint": {"keep": 0.25, "mean": 0.74}, "roughLift": 0.3, "specular": 0.25, "mapOnly": true},
-  "ground.breccia": {"lib": "rock.megabreccia", "scale": [6.0, 6.0], "tint": {"keep": 1.0, "mean": null}, "roughLift": 0.3, "specular": 0.25, "mapOnly": true},
-  "ground.fan": {"lib": "ground.mat.thermal", "scale": [2.4, 2.4], "tint": {"keep": 1.0, "mean": null}, "roughLift": 0.2, "specular": 0.3, "mapOnly": true}
+  "lung.skin": {
+   "lib": "organic.pleat.skin",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.72
+   },
+   "roughLift": 0.2,
+   "specular": 0.35
+  },
+  "lung.bore": {
+   "lib": "organic.coil.ribbed",
+   "scale": [
+    2.0,
+    2.0
+   ],
+   "tint": {
+    "keep": 0.0,
+    "mean": 0.7
+   },
+   "roughLift": 0.1,
+   "specular": 0.4
+  },
+  "lung.collar": {
+   "lib": "organic.flesh.cells",
+   "scale": [
+    1.5,
+    1.5
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.5
+   },
+   "roughLift": 0.0,
+   "specular": 0.5
+  },
+  "lung.husk": {
+   "lib": "organic.husk.dry",
+   "scale": [
+    3.0,
+    3.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.78
+   },
+   "roughLift": 0.4,
+   "specular": 0.2
+  },
+  "lung.comb": {
+   "lib": "organic.comb.throat",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.85,
+    "mean": null
+   },
+   "roughLift": 0.0,
+   "specular": 0.5
+  },
+  "lung.chitin": {
+   "lib": "organic.chitin.scale",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.68
+   },
+   "roughLift": 0.25,
+   "specular": 0.3,
+   "mapOnly": true
+  },
+  "lung.funnel": {
+   "lib": "organic.funnel.trumpet",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.7
+   },
+   "roughLift": 0.15,
+   "specular": 0.35,
+   "mapOnly": true
+  },
+  "lung.sieve": {
+   "lib": "organic.cap.gillcoral",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.12,
+    "mean": 0.68
+   },
+   "roughLift": 0.15,
+   "specular": 0.35,
+   "mapOnly": true
+  },
+  "lung.bracket": {
+   "lib": "organic.fungus.bracket",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.68
+   },
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true
+  },
+  "lung.valve": {
+   "lib": "organic.fungus.leather",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.7
+   },
+   "roughLift": 0.2,
+   "specular": 0.3,
+   "mapOnly": true
+  },
+  "lung.gutter": {
+   "lib": "organic.tube.waxy",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.5
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.68
+   },
+   "roughLift": 0.1,
+   "specular": 0.45,
+   "mapOnly": true
+  },
+  "lung.velvet": {
+   "lib": "organic.mossball",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.15,
+    "mean": 0.72
+   },
+   "roughLift": 0.4,
+   "specular": 0.2,
+   "mapOnly": true
+  },
+  "lung.vane": {
+   "lib": "organic.lung.ring",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.1,
+    "mean": 0.72
+   },
+   "roughLift": 0.2,
+   "specular": 0.3,
+   "mapOnly": true
+  },
+  "lung.chalice": {
+   "lib": "organic.chalicecap",
+   "size": 256,
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "tint": {
+    "keep": 0.2,
+    "mean": 0.74
+   },
+   "roughLift": 0.15,
+   "specular": 0.35,
+   "mapOnly": true
+  },
+  "lung.crust": {
+   "lib": "stone.geyserite",
+   "size": 256,
+   "scale": [
+    1.2,
+    1.2
+   ],
+   "tint": {
+    "keep": 0.25,
+    "mean": 0.74
+   },
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true
+  },
+  "ground.breccia": {
+   "lib": "rock.megabreccia",
+   "scale": [
+    6.0,
+    6.0
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.3,
+   "specular": 0.25,
+   "mapOnly": true
+  },
+  "ground.fan": {
+   "lib": "ground.mat.thermal",
+   "scale": [
+    2.4,
+    2.4
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   },
+   "roughLift": 0.2,
+   "specular": 0.3,
+   "mapOnly": true
+  },
+  "lung.fallout": {
+   "lib": "card.fallout.lawn",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 1.0,
+    "mean": null
+   }
+  }
  }
 }

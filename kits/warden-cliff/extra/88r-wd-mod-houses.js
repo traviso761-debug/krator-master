@@ -17,7 +17,7 @@ function wdmodDraw(H, o) {
       const v = new THREE.Vector3(x + ox, y, z + oz).applyMatrix4(M);
       return [+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)];
     };
-    const r = KPUEBLO.register(P, SVTAGS, { parent: CURREC.tid, culture: 'kimr', at, ry: CURREC.ry, name: CURREC.name, frag: KIT.frag });
+    const r = KPUEBLO.register(P, SVTAGS, { parent: CURREC.tid, culture: 'warden', at, ry: CURREC.ry, name: CURREC.name, frag: KIT.frag });
     wdSet('registered', r.count);
   }
 

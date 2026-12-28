@@ -92,9 +92,9 @@ T.ok('nothing stands on a paddy; nothing of the town\'s in the Iridescent Order\
 function houseBad(H, bowY) { const bad = [], Hh = OF.HOUSE;
   if (H.errs.length) bad.push('no def: ' + H.errs.join(', '));
   const m = H.place.find(p => p.key === 'qb_monastery'); if (!m || m.v !== 4) bad.push('the great monastery missing or not Turquoise');
-  H.place.filter(p => p.key === 'of_cell_range').forEach(p => { const k = Hh.terr.findIndex(vt => Math.abs(p.x - Hh.x0 - (vt - 5)) < 1), lv = bowY - Hh.cut * (k + 1);
+  H.place.filter(p => p.key === 'qb_cell_range').forEach(p => { const k = Hh.terr.findIndex(vt => Math.abs(p.x - Hh.x0 - (vt - 5)) < 1), lv = bowY - Hh.cut * (k + 1);
     if (k < 0 || Math.abs(ofH(p.x, p.z) - lv) > .3) bad.push(p.id + ' off its terrace (' + ofH(p.x, p.z).toFixed(2) + ' / ' + lv.toFixed(2) + ')'); });
-  if (H.place.filter(p => p.key === 'of_cell_range').length !== Hh.terr.length) bad.push('a terrace without its cells');
+  if (H.place.filter(p => p.key === 'qb_cell_range').length !== Hh.terr.length) bad.push('a terrace without its cells');
   /* the Spray Stair: each flight's top and foot on the ground of the platforms it joins (within 0.4 m) */
   for (const S of H.stairs) { const t = ofH(S.xTop + 1.5, S.z) - S.yTop, b = ofH(S.xBot - 1.5, S.z) - S.yBot; if (Math.abs(t) > .4 || Math.abs(b) > .4) bad.push('stair ' + S.id + ' off its platforms (' + t.toFixed(2) + ', ' + b.toFixed(2) + ')'); }
   for (const u of [Hh.bow.u[0] + 6, (Hh.bow.u[0] + Hh.bow.u[1]) / 2, Hh.bow.u[1] - 6]) { const h = ofH(Hh.x0 - 42, Hh.z0 + u); if (Math.abs(h - bowY) > .05) bad.push('the Bow Terrace not level at u ' + u + ' (' + h.toFixed(2) + ')'); }

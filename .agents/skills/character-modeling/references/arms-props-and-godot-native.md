@@ -38,6 +38,9 @@ When building Godot-native kits (`godot/tools/godot_native_garments/`) or upgrad
    - Wrap each piece's future in try/except, print every failure, exit 1; and take `--only <keys>` for a trial build that writes no manifest. Fail-fast cost one full rebuild per failure. (sweep 2026-12-16, bandit-outfits)
 9. **A Rebuild With `--only` Drops the Other Items From the Manifest**:
    - W3a's `--only` wrote a manifest holding just that hero, and re-applying it dropped the rest: rebuild such a builder whole. After re-applying any hero manifest, rerun `outlaw_signature_clips.py` (`patch_native_overlay` replaces outfits whole, so the stamped clip is lost; `--check` confirms). (sweep 2026-12-16, bandit-outfits)
+10. **A Merged Wardrobe Comes Without Its Files**:
+   - `godot/data/characters/pieces/` is gitignored, so a merge brings `kit_godot_native.json` and not the `.glb`/`.gshapes.bin` it names. List the kit ids with no file, and the ids whose kit entry changed (`hide`, `cloth`, `mip_var_*` past a few percent: the old mesh no longer fits its mask). Run the branch's builder with `write_culture_manifest` stubbed, so no tracked file moves, and compare its items with the committed kit: they come out identical.
+   - A changed clip kind needs `core/charactermodels/tools/append_clips.py <key>` on each checkout. Run it with `--pieces <a copy>` and compare: only that clip should differ. The Shadow Abbot's signature moved 8 degrees with the old file and 30 with the new. (sweep 2026-12-23, quality-pass-arcologies-camps)
 
 ### Third-party rigged creatures (low-poly CC0 packs; the dinosaur trial, sweep 2026-12-17)
 

@@ -7,6 +7,7 @@ class_name KratorHostUI
 extends CanvasLayer
 
 const KratorSelectionStatusScript := preload("res://krator/selection_status.gd")
+const KratorSettingsMenuScript := preload("res://krator/settings_menu.gd")
 
 signal case_selected(index_path: String)
 signal poi_selected(poi: Dictionary)
@@ -24,6 +25,7 @@ signal clock_rate_selected(rate_val: float)
 signal poly_action(action: String)
 signal gallery_requested()
 signal minimap_picked(world_xz: Vector2, shift_pressed: bool, picked_record: Dictionary)
+signal graphics_applied(settings: Dictionary, spec: Dictionary)
 
 var cases: Array = []          # [{label, path}]
 var pois: Array = []           # [{label, kind, eye: Vector3, target: Vector3, walk: bool}]
@@ -56,6 +58,8 @@ var btn_flora: Button
 var btn_builds: Button
 var btn_gi: Button
 var btn_map: Button
+var btn_graphics: Button
+var graphics_menu: PanelContainer = null   # krator/settings_menu.gd: the player's graphics settings (F10)
 var hour_slider: HSlider
 var clock_lbl: Label
 var speed_btns := {}
@@ -378,6 +382,10 @@ func _build_ui() -> void:
 	)
 	r_lay.add_child(btn_map)
 
+	btn_graphics = _make_btn("Graphics (F10)", "Graphics settings: tier, anti-aliasing, dynamic resolution, SDFGI, auto-exposure, render scale, vsync (F10)")
+	btn_graphics.pressed.connect(toggle_graphics_menu)
+	r_lay.add_child(btn_graphics)
+
 	# Row 5: Sun Clock & Time-of-Day Slider
 	var r_clk := HBoxContainer.new()
 	r_clk.add_theme_constant_override("separation", 5)
@@ -599,6 +607,12 @@ func _build_ui() -> void:
 	mv.add_child(mhint)
 	call_deferred("_place_minimap")
 
+	# ---------------- Graphics settings (krator/settings_menu.gd), closed until its button or F10
+	graphics_menu = KratorSettingsMenuScript.new()
+	graphics_menu.add_theme_stylebox_override("panel", panel_sb)
+	graphics_menu.connect("applied", func(st: Dictionary, sp: Dictionary): graphics_applied.emit(st, sp))
+	add_child(graphics_menu)
+
 	# ---------------- Minimized pill when chrome is hidden (H / F1)
 	show_pill = _make_btn("UI (H)", "Restore Krator Host UI (H or F1)")
 	show_pill.position = Vector2(10, 10)
@@ -638,6 +652,23 @@ func _place_minimap() -> void:
 		detail_panel.position = Vector2(12.0, maxf(12.0, vs.y - maxf(detail_panel.size.y, dsz.y) - 12.0))
 
 
+# The host's look spec, environment and camera, so the graphics menu's Apply changes the running scene
+# (KratorLook.apply_live on the host's own spec). Unbound, the menu saves and changes the viewport alone
+func bind_graphics(spec: Dictionary, env: Environment = null, cam: Camera3D = null) -> void:
+	if graphics_menu != null:
+		graphics_menu.call("bind", spec, env, cam)
+
+
+func toggle_graphics_menu() -> void:
+	if graphics_menu == null:
+		return
+	graphics_menu.call("toggle")
+	if graphics_menu.visible:
+		var vs := get_viewport().get_visible_rect().size if get_viewport() != null else Vector2(1280, 720)
+		graphics_menu.reset_size()
+		graphics_menu.position = ((vs - graphics_menu.size) * 0.5).max(Vector2(12, 12))
+
+
 func set_minimap_open(on: bool) -> void:
 	minimap_open = on
 	if minimap_panel != null:
@@ -675,6 +706,8 @@ func set_chrome_visible(vis: bool) -> void:
 		tooltip_panel.visible = false
 	if minimap_panel != null:
 		minimap_panel.visible = vis and minimap_open
+	if graphics_menu != null and not vis:
+		graphics_menu.visible = false
 	show_pill.visible = not vis
 
 
@@ -1604,6 +1637,8 @@ func _rebuild_shortcuts_popup() -> void:
 		if not _has_registered_key(KEY_BRACKETLEFT, false) and not _has_registered_key(KEY_BRACKETRIGHT, false):
 			nid = _add_popup_entry(pop, nid, "clock_slower", "Slow Down World Clock", "[", func() -> void: _step_clock_rate(-1))
 			nid = _add_popup_entry(pop, nid, "clock_faster", "Speed Up World Clock", "]", func() -> void: _step_clock_rate(1))
+	if graphics_menu != null:
+		nid = _add_popup_entry(pop, nid, "graphics_menu", "Graphics Settings", "F10", func() -> void: toggle_graphics_menu())
 	nid = _add_popup_entry(pop, nid, "copy_view", "Copy Camera View JSON", "Ctrl+C", func() -> void:
 		btn_copy_cam.pressed.emit()
 	)
@@ -1719,6 +1754,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 			gallery_requested.emit()
 			if get_signal_connection_list("gallery_requested").is_empty() and get_tree() != null:
 				KratorGalleryNav.return_to_gallery(get_tree())
+			if get_viewport() != null:
+				get_viewport().set_input_as_handled()
+		KEY_F10:
+			toggle_graphics_menu()
 			if get_viewport() != null:
 				get_viewport().set_input_as_handled()
 		KEY_M:

@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Config-driven static server for the World Menagerie pages.
+"""Config-driven static server for the Krator Worlds site.
 
 Usage:
   python3 server.py [--config site.toml] [--host ADDR] [--port N]
   python3 server.py --check      validate the config and print the route table
 
 Only paths listed in the config are served; everything else is 404.
-Send SIGHUP (systemctl --user reload iziz) to re-read the config without a restart.
+Send SIGHUP (systemctl --user reload krator) to re-read the config without a restart.
 """
 import argparse
 import email.utils
-import json
 import gzip
 import threading
 import http.server
@@ -34,11 +33,11 @@ if os.name == "nt":
                    (".json", "application/json"), (".svg", "image/svg+xml"), (".wasm", "application/wasm")):
         mimetypes.add_type(t, ext)
 
-# Compressing a fourteen-megabyte city on every request costs the server about a third of a second and it
+# Compressing a fourteen-megabyte world on every request costs the server about a third of a second and it
 # is the same third of a second every time, because the file only changes when somebody regenerates it. So
 # the compressed body is kept, keyed by path and by the file's own mtime and size: a rebuild invalidates it
-# by definition. Bounded, because these are big - a handful of the largest cities is the whole working set -
-# and least-recently-used first out, so the city everybody is looking at stays. `read` is only called on a
+# by definition. Bounded, because these are big - a handful of the largest worlds is the whole working set -
+# and least-recently-used first out, so the world everybody is looking at stays. `read` is only called on a
 # miss: a hit does not read the file at all.
 GZIP_CACHE = {}
 GZIP_CACHE_MAX = 6
@@ -80,17 +79,11 @@ class Site:
         self.port = int(server.get("port", 8001))
         self.log_requests = bool(server.get("log_requests", True))
         self.health = server.get("health")
-        # The menagerie index: the list of scenes, as JSON, for the front page and for the menu each scene
-        # carries. It is built from this config rather than kept anywhere else, so a scene that is turned off
-        # here disappears from both without anything else being edited.
-        self.scenes_path = server.get("scenes")
         self.headers = {str(k): str(v) for k, v in server.get("headers", {}).items()}
-        self.name = str(server.get("name", "World Menagerie"))
 
         # routes: exact URL path -> (file, headers, title, canonical path)
         self.routes = {}
         self.route_list = []
-        self.scenes = []
         for i, r in enumerate(raw.get("route", [])):
             if not r.get("enabled", True):
                 continue
@@ -101,9 +94,6 @@ class Site:
             headers = {**self.headers, **{str(k): str(v) for k, v in r.get("headers", {}).items()}}
             entry = (file, headers, r.get("title", ""), r["path"])
             self.route_list.append((r["path"], list(r.get("aliases", [])), file, entry[2]))
-            if r.get("scene"):
-                self.scenes.append({"path": r["path"], "title": r.get("title", r["path"]),
-                                    "blurb": r.get("blurb", ""), "kind": r.get("kind", "scene")})
             for p in [r["path"], *r.get("aliases", [])]:
                 p = self._norm(p, where)
                 if p in self.routes:
@@ -163,7 +153,7 @@ SITE = None
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    server_version = "Menagerie/1.2"
+    server_version = "Krator/1.2"
     protocol_version = "HTTP/1.1"   # keep-alive: one connection serves the page and everything it loads
 
     def do_GET(self):
@@ -180,17 +170,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = b"ok\n"
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
-            self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            if send_body:
-                self.wfile.write(body)
-            return
-
-        if site.scenes_path and path == site.scenes_path:
-            body = json.dumps({"name": site.name, "scenes": site.scenes}, indent=1).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.end_headers()

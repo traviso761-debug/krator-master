@@ -2,12 +2,12 @@
  "compiler_version": 2,
  "culture": "bandits",
  "module": "z_outlaw_w3e_herolite",
- "compile_seconds": 11.02,
+ "compile_seconds": 13.75,
  "male_count": 5,
  "female_count": 5,
  "prop_count": 0,
- "avg_garment_kb": 272.7,
- "total_glb_mb": 2.66,
+ "avg_garment_kb": 269.6,
+ "total_glb_mb": 4.21,
  "people": null,
  "male_items": [
   {
@@ -425,6 +425,910 @@
   }
  ],
  "props": [],
+ "giant_count": 6,
+ "giant_items": [
+  {
+   "id": "bdt_g_bf08_bone_helm",
+   "name": "Fellband Giant Lieutenant's Bone-Combed Hide Helm",
+   "slot": "head",
+   "glb": "pieces/mpfb_giant/bdt_g_bf08_bone_helm.glb",
+   "culture": "bandits",
+   "covers_hair": true,
+   "crease_uv2": true,
+   "edge_bevel": 0.0065,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00097,
+    0.00346,
+    0.00639
+   ],
+   "mip_var_hi": [
+    0.00815,
+    0.00856,
+    0.00869,
+    0.00872
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_g_bf08_crag_drove_lt_plates",
+   "name": "Crag Drove Giant Lieutenant's Whitened Hide Plates & Fur Mantle (Horn Token)",
+   "slot": "torso",
+   "glb": "pieces/mpfb_giant/bdt_g_bf08_crag_drove_lt_plates.glb",
+   "culture": "bandits",
+   "cloth": {
+    "chains": [
+     {
+      "parent": "Hips",
+      "pts": [
+       1260,
+       1440
+      ],
+      "bw": [
+       [
+        [
+         "RightUpLeg",
+         0.6401
+        ],
+        [
+         "Hips",
+         0.3599
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7291
+        ],
+        [
+         "LeftUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       1263,
+       1443
+      ],
+      "bw": [
+       [
+        [
+         "LeftUpLeg",
+         0.6116
+        ],
+        [
+         "Hips",
+         0.3884
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7291
+        ],
+        [
+         "RightUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       996,
+       1176,
+       1446
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6836
+        ],
+        [
+         "Spine",
+         0.2952
+        ],
+        [
+         "LeftUpLeg",
+         0.0211
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7966
+        ],
+        [
+         "LeftUpLeg",
+         0.2034
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7291
+        ],
+        [
+         "RightUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       999,
+       1179,
+       1449
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5014
+        ],
+        [
+         "Spine",
+         0.4731
+        ],
+        [
+         "LeftUpLeg",
+         0.0254
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7553
+        ],
+        [
+         "LeftUpLeg",
+         0.2447
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7301
+        ],
+        [
+         "RightUpLeg",
+         0.18
+        ],
+        [
+         "Hips",
+         0.09
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1003,
+       1183,
+       1453
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.6363
+        ],
+        [
+         "Hips",
+         0.3511
+        ],
+        [
+         "LeftUpLeg",
+         0.0126
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7249
+        ],
+        [
+         "LeftUpLeg",
+         0.2751
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7363
+        ],
+        [
+         "RightUpLeg",
+         0.1758
+        ],
+        [
+         "Hips",
+         0.0879
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1006,
+       1186,
+       1456
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5645
+        ],
+        [
+         "Spine",
+         0.4169
+        ],
+        [
+         "LeftUpLeg",
+         0.0186
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7472
+        ],
+        [
+         "LeftUpLeg",
+         0.2528
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7333
+        ],
+        [
+         "RightUpLeg",
+         0.1778
+        ],
+        [
+         "Hips",
+         0.0889
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1009,
+       1189,
+       1459
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5969
+        ],
+        [
+         "Spine",
+         0.3904
+        ],
+        [
+         "LeftUpLeg",
+         0.0127
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.8024
+        ],
+        [
+         "LeftUpLeg",
+         0.1976
+        ]
+       ],
+       [
+        [
+         "LeftUpLeg",
+         0.7291
+        ],
+        [
+         "RightUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1012,
+       1192,
+       1462
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.5963
+        ],
+        [
+         "Spine",
+         0.4037
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.9322
+        ],
+        [
+         "LeftUpLeg",
+         0.0377
+        ],
+        [
+         "RightUpLeg",
+         0.0301
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7291
+        ],
+        [
+         "LeftUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1015,
+       1195,
+       1465
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6361
+        ],
+        [
+         "Spine",
+         0.3535
+        ],
+        [
+         "RightUpLeg",
+         0.0105
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.79
+        ],
+        [
+         "RightUpLeg",
+         0.21
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7291
+        ],
+        [
+         "LeftUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1018,
+       1198,
+       1468
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6229
+        ],
+        [
+         "Spine",
+         0.3631
+        ],
+        [
+         "RightUpLeg",
+         0.014
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.7406
+        ],
+        [
+         "RightUpLeg",
+         0.2594
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7335
+        ],
+        [
+         "LeftUpLeg",
+         0.1777
+        ],
+        [
+         "Hips",
+         0.0888
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1021,
+       1201,
+       1471
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5774
+        ],
+        [
+         "Hips",
+         0.4071
+        ],
+        [
+         "RightUpLeg",
+         0.0155
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6004
+        ],
+        [
+         "RightUpLeg",
+         0.3996
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7362
+        ],
+        [
+         "LeftUpLeg",
+         0.1759
+        ],
+        [
+         "Hips",
+         0.0879
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1025,
+       1205,
+       1475
+      ],
+      "bw": [
+       [
+        [
+         "Spine",
+         0.5115
+        ],
+        [
+         "Hips",
+         0.4677
+        ],
+        [
+         "RightUpLeg",
+         0.0207
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.6493
+        ],
+        [
+         "RightUpLeg",
+         0.3507
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7301
+        ],
+        [
+         "LeftUpLeg",
+         0.18
+        ],
+        [
+         "Hips",
+         0.09
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Spine",
+      "pts": [
+       1028,
+       1208,
+       1478
+      ],
+      "bw": [
+       [
+        [
+         "Hips",
+         0.6856
+        ],
+        [
+         "Spine",
+         0.2951
+        ],
+        [
+         "RightUpLeg",
+         0.0193
+        ]
+       ],
+       [
+        [
+         "Hips",
+         0.784
+        ],
+        [
+         "RightUpLeg",
+         0.216
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7291
+        ],
+        [
+         "LeftUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     },
+     {
+      "parent": "Hips",
+      "pts": [
+       1301,
+       1481
+      ],
+      "bw": [
+       [
+        [
+         "RightUpLeg",
+         0.6401
+        ],
+        [
+         "Hips",
+         0.3599
+        ]
+       ],
+       [
+        [
+         "RightUpLeg",
+         0.7291
+        ],
+        [
+         "LeftUpLeg",
+         0.1806
+        ],
+        [
+         "Hips",
+         0.0903
+        ]
+       ]
+      ]
+     }
+    ],
+    "parts": [
+     {
+      "closed": true,
+      "chains": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13
+      ],
+      "stiff": 0.12,
+      "layer": 1
+     }
+    ]
+   },
+   "tucks": true,
+   "loose": true,
+   "hem": 0.163,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADzzAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAwA8AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAACzP////////f//////////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADA/////////////////////////////////////////////////////////z8wA8IAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAMAAAAAAAAAAP/////DAwAAAAAAAAAAAAD/////AwAA////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////P//AADw////Pz8AAAAAAAAAAAAAAAAAAPD///////////////////////////////////////////////////////////////////////////////////8v/wK/gAwwAAz8//////////P////////DDD8A/////////////8f78AAA/AMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADMMw8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAD8AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P////////////////////////////8DAAABzP////////7/////////////////////////////z//f3////////+//////////////////////////////////////////////////////////////DwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD8/////////////////////////////////////////////////////////wMzEAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAA8P///z88AAAAAAAAAAAAAPz///8PAAD8////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz////z//8DAMD//////AAAAAAAAAAAAAAAAAAAwP/////////////////////////////////////////////////////////////////////////////+/////////////f///3/8B/wBMcAAMPD//////////////P///////////zDDP/z/A/////////////////+/fA8PAMA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADw8w==",
+   "hides": 4675,
+   "hide_by": "rays",
+   "hide_parts": [
+    "Human.nipple"
+   ],
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00353,
+    0.00574,
+    0.00679
+   ],
+   "mip_var_hi": [
+    0.00725,
+    0.00732,
+    0.00737,
+    0.00738
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.35,
+    0.18
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.12,
+    0.09,
+    0.05
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_g_bf08_hide_mitts",
+   "name": "Fellband Giant Fur-Cuffed Hide Mitts",
+   "slot": "gloves",
+   "glb": "pieces/mpfb_giant/bdt_g_bf08_hide_mitts.glb",
+   "culture": "bandits",
+   "hide_parts": [
+    "Human.fingernails"
+   ],
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8D/////////////////////////////////////////////////////////////////////////////////////////PwAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAA/P//AAAAAAAA//////////////////////////////////8AAAAAAwD8////APAA8Mz//////////////////w8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8P////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwAPz/////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAADw//8DAAAAAAD8/////////////////////////////////wMAAAAMAPD///8DwAPAM///////////////////PwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 6854,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00106,
+    0.00182,
+    0.00256
+   ],
+   "mip_var_hi": [
+    0.00278,
+    0.00286,
+    0.0029,
+    0.00291
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_g_bf08_wool_trews",
+   "name": "Fellband Giant Sooted Wool Trews",
+   "slot": "legs",
+   "glb": "pieces/mpfb_giant/bdt_g_bf08_wool_trews.glb",
+   "culture": "bandits",
+   "legged": true,
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPT/DwAAMzQAAAAAAPz//w8AAAP8/////////////////////////////////////////8//PwAAAADw////////////////////////////////////////////////////////////////////////////////////////////////////AMDP/8//AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAwAAAAAAAAADwA8AMAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/P//////////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMD/////////////////AwAAAAAAAAAA/P////////////////8DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v8AADCDAwAAAADA////////AAAw8P//z//////////////////////////////////////////////////////////P/////wMAAAAA//////////////////////////////////////////////////////////////////////////////////////////////////////////8DAD////////P/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAADAAAAAPAAAAAAAAAA8A/AAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////wAAAAAAAAAAAP//////////////////AAAAAAAAAAAAAw==",
+   "hides": 2832,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.006,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.005,
+    0.00659,
+    0.00706
+   ],
+   "mip_var_hi": [
+    0.00717,
+    0.00721,
+    0.00723,
+    0.00724
+   ],
+   "detail_layer": 4,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_g_bf08_fur_brogues",
+   "name": "Fellband Giant Fur-Topped Hide Brogues",
+   "slot": "feet",
+   "glb": "pieces/mpfb_giant/bdt_g_bf08_fur_brogues.glb",
+   "culture": "bandits",
+   "hide": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////8AAAAAAAAAAAAAAPD///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPz/////////////////////////////////////////////////////////////////////////////////////////////////////D/z/////////////////////////////////////////////////////////////////////////////////////////////////////////////AwAAAAAAAAAAAAAA/P////////////////////////////////////////////////////////////////////////////////////////8DAAAAAAAAAAAAAAAA/P//////////AwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD//////////////////z8AAAAAAAAAAAAAAPz///////////////8PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////////////////A///////////////////////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAA////////////////////////////////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAP///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+   "hides": 4208,
+   "hide_by": "rays",
+   "crease_uv2": true,
+   "edge_bevel": 0.0058,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00079,
+    0.00115,
+    0.00143
+   ],
+   "mip_var_hi": [
+    0.00156,
+    0.00162,
+    0.00165,
+    0.00167
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "outlaw"
+  },
+  {
+   "id": "bdt_g_hl_ninefingers_hob_drove_horns",
+   "name": "Ninefingers Hob's Notched Drove-Horn Tally Rack & Obsidian Barricade Boss",
+   "slot": "back",
+   "glb": "pieces/mpfb_giant/bdt_g_hl_ninefingers_hob_drove_horns.glb",
+   "culture": "bandits",
+   "crease_uv2": true,
+   "edge_bevel": 0.0064,
+   "mesh_tangents": true,
+   "mip_var_lo": [
+    0.0,
+    0.00279,
+    0.0049,
+    0.00645
+   ],
+   "mip_var_hi": [
+    0.00747,
+    0.00802,
+    0.00814,
+    0.00818
+   ],
+   "detail_layer": 1,
+   "detail_scale": [
+    10.0,
+    10.0
+   ],
+   "clearcoat": [
+    0.76,
+    0.11
+   ],
+   "anisotropy": [
+    0.3,
+    1.0,
+    0.0
+   ],
+   "backlight": [
+    0.12,
+    0.09,
+    0.05
+   ],
+   "made_by": "godot_native_v2",
+   "godot_native": true,
+   "role": "important_npc",
+   "signature_lite": true
+  }
+ ],
  "tier_patches": [
   {
    "people_id": "bandits",
@@ -441,7 +1345,7 @@
     "back": "bdt_m_hl_old_jud_inkfinger_deeds_book",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_wildcat_feather"
     },
     "body_from": "fellgangs",
     "type": "important_npc",
@@ -486,7 +1390,7 @@
     "back": "bdt_m_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_hornbairn_ivory_ring"
     },
     "body_from": "fellgangs",
     "type": "important_npc",
@@ -525,7 +1429,7 @@
     "back": "bdt_f_bf08_lt_mantle",
     "hold": {
      "R": "msh_fell_icecutter_war_pick",
-     "L": "msh_fell_slate_targe"
+     "L": "bdt_fg_hornbairn_ivory_ring"
     },
     "body_from": "fellgangs",
     "type": "important_npc",
@@ -556,6 +1460,52 @@
   },
   {
    "people_id": "bandits",
+   "tier_id": "hl_ninefingers_hob_bf08",
+   "share": 0.0,
+   "label": "Ninefingers Hob \u00b7 Bigun of the Crag Drove (BF-08c)",
+   "giant": {
+    "type": "important_npc",
+    "char_type": "important_npc",
+    "role": "important_npc",
+    "region": "bf08_fellbands",
+    "body_from": "giants",
+    "label": "Ninefingers Hob \u00b7 Bigun of the Crag Drove (BF-08c)",
+    "head": "bdt_g_bf08_bone_helm",
+    "torso": "bdt_g_bf08_crag_drove_lt_plates",
+    "gloves": "bdt_g_bf08_hide_mitts",
+    "legs": "bdt_g_bf08_wool_trews",
+    "feet": "bdt_g_bf08_fur_brogues",
+    "back": "bdt_g_hl_ninefingers_hob_drove_horns",
+    "hold": {
+     "R": "msh_fell_icecutter_war_pick",
+     "L": "bdt_fg_crag_drove_horn_tip"
+    },
+    "ancestry": {
+     "african": 0.35,
+     "asian": 0.35,
+     "caucasian": 0.3
+    },
+    "skin": [
+     "#6a8a4c"
+    ],
+    "hair": "short02",
+    "hair_colors": [
+     "#24301c"
+    ],
+    "eye_colors": [
+     "#6b5a2e"
+    ],
+    "beard": "wdg_scruffy_beard",
+    "morph": {
+     "age": 0.56,
+     "muscle": 0.88,
+     "weight": 0.42,
+     "proportions": 0.56
+    }
+   }
+  },
+  {
+   "people_id": "bandits",
    "tier_id": "hl_millstone_bf13",
    "share": 0.0,
    "label": "Millstone \u00b7 the Goldclaws' Bulwark (BF-13)",
@@ -568,7 +1518,8 @@
     "feet": "bdt_m_bf13_bone_sandals",
     "back": "bdt_m_hl_millstone_millstone",
     "hold": {
-     "R": "msh_lizardman_ge_dagger_axe"
+     "R": "lzw_bronze_ji",
+     "L": "bdt_lf_oracle_bone"
     },
     "body_from": "lizardmen",
     "type": "important_npc",
@@ -585,7 +1536,8 @@
     "feet": "bdt_f_bf13_bone_sandals",
     "back": "bdt_f_hl_millstone_millstone",
     "hold": {
-     "R": "msh_lizardman_ge_dagger_axe"
+     "R": "lzw_bronze_ji",
+     "L": "bdt_lf_oracle_bone"
     },
     "body_from": "lizardmen",
     "type": "important_npc",
@@ -608,7 +1560,8 @@
     "feet": "bdt_m_bf13_bone_sandals",
     "back": "bdt_m_hl_tally_bone_tally_rack",
     "hold": {
-     "R": "msh_lizardman_spear"
+     "R": "bdt_lf_bone_spear",
+     "L": "bdt_lf_oracle_bone"
     },
     "body_from": "lizardmen",
     "type": "important_npc",
@@ -625,7 +1578,8 @@
     "feet": "bdt_f_bf13_bone_sandals",
     "back": "bdt_f_hl_tally_bone_tally_rack",
     "hold": {
-     "R": "msh_lizardman_spear"
+     "R": "bdt_lf_bone_spear",
+     "L": "bdt_lf_oracle_bone"
     },
     "body_from": "lizardmen",
     "type": "important_npc",
@@ -648,7 +1602,8 @@
     "feet": "bdt_m_bf14_riding_boots",
     "back": "bdt_m_bf14_indigo_cloak",
     "hold": {
-     "R": "msh_tabisti_verge_arquebus"
+     "R": "bdt_ifr_lizard_lance",
+     "L": "bdt_ifr_red_lacquer_scale"
     },
     "body_from": "tabisti",
     "beard": null,
@@ -692,7 +1647,8 @@
     "feet": "bdt_f_bf14_riding_boots",
     "back": "bdt_f_bf14_indigo_cloak",
     "hold": {
-     "R": "msh_tabisti_verge_arquebus"
+     "R": "bdt_ifr_lizard_lance",
+     "L": "bdt_ifr_red_lacquer_scale"
     },
     "body_from": "tabisti",
     "type": "important_npc",
@@ -735,7 +1691,7 @@
     "feet": "bdt_f_pf08_wading_boots",
     "back": "bdt_f_hl_marta_ninefinger_speaking_oar",
     "hold": {
-     "R": "rep_nauen_barge_boathook"
+     "R": "bdt_bw_barge_hook"
     },
     "body_from": [
      [

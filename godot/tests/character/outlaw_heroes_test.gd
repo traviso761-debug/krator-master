@@ -47,7 +47,7 @@ func _initialize() -> void:
 			if not only.is_empty() and not only.has(lt):
 				continue
 			var sig := String((L as Dictionary)["signature_clip"])
-			for sex in ["male", "female"]:
+			for sex in ["male", "female", "giant"]:
 				var lo: Dictionary = (B.get("outfits", {}) as Dictionary).get(sex, {}).get(lt, {})
 				if lo.is_empty():
 					continue
@@ -63,14 +63,19 @@ func _initialize() -> void:
 			var tid := String(tid_v)
 			if not only.is_empty() and not only.has(tid):
 				continue
-			for sex in ["male", "female"]:
+			var found_sexes := 0
+			for sex in ["male", "female", "giant"]:
 				var o: Dictionary = (B.get("outfits", {}) as Dictionary).get(sex, {}).get(tid, {})
 				if o.is_empty():
 					continue
+				found_sexes += 1
 				ok(shares.has(tid) and float(shares[tid]) == 0.0, "%s is a 0.0-share tier" % tid)
 				ok(String(o.get("region", "")) == String(band["id"]), "%s.%s region %s" % [sex, tid, o.get("region")])
 				for h in [-1.0, 0.0, 1.0]:
-					cases.append({"tid": tid, "sex": sex, "h": h, "outfit": o})
+					cases.append({"tid": tid, "sex": sex, "h": h, "outfit": o, "single_sex": false})
+			if found_sexes == 1:
+				for idx in range(cases.size() - 3, cases.size()):
+					(cases[idx] as Dictionary)["single_sex"] = true
 	print("outlaw_heroes_test: %d cases" % cases.size())
 	ok(not cases.is_empty(), "at least one leader built")
 
@@ -110,24 +115,30 @@ func _apply(c: Dictionary) -> void:
 				ok((r2.get("armour", {}) as Dictionary).get(sl2) == o.get(sl2), "%s seed %s wears %s" % [c["tid"], sd_v, o.get(sl2)])
 			morphs[JSON.stringify(r2.get("morph", {}))] = true
 		ok(morphs.size() == 3, "%s: three incarnations, three bodies (%d)" % [c["tid"], morphs.size()])
-	# the leader's own face, as the spawn applies it
-	if o.get("skin") is Array and not (o["skin"] as Array).is_empty():
-		rec["skin"] = o["skin"][0]
-	if o.get("hair_colors") is Array and not (o["hair_colors"] as Array).is_empty():
-		rec["hair_color"] = o["hair_colors"][0]
-	if o.get("ancestry") is Dictionary:
-		rec["ancestry"] = (o["ancestry"] as Dictionary).duplicate()
+	elif not (o.get("incarnation_seeds") is Array) and float(c["h"]) == 0.0:
+		# W7 fixed leader faces: build_cultural_record produces identical face morphs, skin/hair/eye tint, ancestry,
+		# hair/beard, and body resolution across arbitrary crowd slot seeds without randomizing per crowd slot
+		var rec_b := KratorSimCrowd.build_cultural_record(98765, fg.get("kit"), "bandits", c["tid"])
+		ok(rec.get("skin") == rec_b.get("skin"), "%s fixed skin across crowd seeds" % c["tid"])
+		if o.get("skin") is Array and not (o["skin"] as Array).is_empty():
+			ok(rec.get("skin") == (o["skin"] as Array)[0], "%s wears fixed leader skin %s" % [c["tid"], (o["skin"] as Array)[0]])
+		ok(rec.get("hair_color") == rec_b.get("hair_color"), "%s fixed hair_color across crowd seeds" % c["tid"])
+		if o.get("hair_colors") is Array and not (o["hair_colors"] as Array).is_empty():
+			ok(rec.get("hair_color") == (o["hair_colors"] as Array)[0], "%s wears fixed leader hair_color %s" % [c["tid"], (o["hair_colors"] as Array)[0]])
+		ok(rec.get("eye_color") == rec_b.get("eye_color"), "%s fixed eye_color across crowd seeds" % c["tid"])
+		ok(rec.get("hair") == rec_b.get("hair") and rec.get("beard") == rec_b.get("beard"), "%s fixed hair/beard across crowd seeds" % c["tid"])
+		ok(JSON.stringify(rec.get("morph", {})) == JSON.stringify(rec_b.get("morph", {})), "%s fixed morph across crowd seeds" % c["tid"])
+		ok(JSON.stringify(rec.get("ancestry", {})) == JSON.stringify(rec_b.get("ancestry", {})), "%s fixed ancestry across crowd seeds" % c["tid"])
+		if bool(c.get("single_sex", false)):
+			var alt_fb := "mpfb_female" if String(c["sex"]) != "female" else "mpfb_male"
+			ok(KratorSimCrowd.resolve_tier_body("bandits", c["tid"], alt_fb) == "mpfb_" + String(c["sex"]),
+				"%s resolves deterministic leader body mpfb_%s" % [c["tid"], c["sex"]])
 	if o.has("skin_metallic"):
-		rec["skin_metallic"] = float(o["skin_metallic"])
-		ok(KCharFigure._is_true_heir(rec), "%s reads as a True Heir (metallic skin)" % c["tid"])
-	var m: Dictionary = {}
-	for k in ["age", "muscle", "weight", "height", "proportions", "cupsize", "firmness"]:
-		m[k] = 0.0
-	if o.get("morph") is Dictionary:
-		for k2 in (o["morph"] as Dictionary):
-			m[k2] = (o["morph"] as Dictionary)[k2]
-	m["height"] = float(c["h"])
-	rec["morph"] = m
+		ok(is_equal_approx(float(rec.get("skin_metallic", 0.0)), float(o["skin_metallic"])) and KCharFigure._is_true_heir(rec),
+			"%s reads as a True Heir (metallic skin)" % c["tid"])
+	if not (rec.get("morph") is Dictionary):
+		rec["morph"] = {}
+	(rec["morph"] as Dictionary)["height"] = float(c["h"])
 	ok(rec.get("hold") == o.get("hold"), "%s hold %s" % [c["tid"], o.get("hold")])
 	fg.apply(rec)
 

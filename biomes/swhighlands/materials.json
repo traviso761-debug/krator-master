@@ -175,7 +175,7 @@
    ]
   },
   "turf": {
-   "lib": "card.moss",
+   "lib": "card.turf.native",
    "scale": [
     1,
     1
@@ -255,7 +255,7 @@
    "mapOnly": true
   },
   "ground.turf": {
-   "lib": "ground.grass_ground",
+   "lib": "ground.turf.native",
    "scale": [
     3.2,
     3.2

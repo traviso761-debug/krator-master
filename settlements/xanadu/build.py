@@ -173,7 +173,7 @@ TARGET_FILES = {'xanadu': [(ATMOS_DIR, CORE_ATMOS), (WATER_DIR, CORE_WATER), (os
                             (os.path.join(TARGETS, 'xanadu'), ['90-xa-still.js']),
                             (os.path.join(ROOT, 'core', 'modhouse'), ['10-core-modhouse.js']),   # the record engine 88p is a spec on
                             (os.path.join(ROOT, 'core', 'modhouse', 'host'), ['11-modhouse-seed.js', '96m-modhouse-host.js']),
-                            (os.path.join(ROOT, 'kits', 'xanadu', 'extra'), ['88m-xa-homes-shrines.js', '88p-xa-mod-record.js',
+                            (os.path.join(ROOT, 'kits', 'xanadu', 'extra'), ['88p-xa-mod-record.js',
                                                                              '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'])]}
 TARGET_OUT = {
     'erewhon': 'erewhon.html',          # the city of Erewhon, Pearl of Xanadu

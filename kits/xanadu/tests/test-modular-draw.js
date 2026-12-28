@@ -14,7 +14,7 @@ const N = +process.argv[2] || 120, TOL = .15;
 /* the drawn triangles against the record's cap, with 10 % over it allowed: the record's part estimates (88p PARTS.tris) run up to
    1.4 x low against what the drawer makes (KNOWN_ISSUES.md, "modular estimates"); recalibrating them would move every default record */
 const CAPD = { poor: 5500, middle: 13200, rich: 33000 };
-const EXTRA = ['88m-xa-homes-shrines.js', '88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'];
+const EXTRA = ['88p-xa-mod-record.js', '88q-xa-mod-parts.js', '88r-xa-mod-houses.js'];
 
 let js = null;
 for (const py of ['python3', 'python']) {

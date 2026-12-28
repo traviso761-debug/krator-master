@@ -281,3 +281,143 @@ def sweeping_bell_gown(
         pleat_amp=0.016,
     )
     return [pt_in, pt_out]
+
+
+def divided_skirt(
+    prefix: str,
+    paint: Any,
+    z_top: float | None = None,
+    z_bot: float | None = None,
+    ease_waist: float = 0.018,
+    flare: float = 0.056,
+    pleat_amp: float = 0.011,
+    yoke_paint: Any | None = None,
+) -> List[Part]:
+    """Sculpted pleated trapezoidal `divided_skirt` (*umanori-bakama* / wide-leg pleated hakama).
+
+    Replaces cylindrical trouser tubes with a true divided pleated skirt silhouette:
+      1. High pleated waist-to-hip yoke (`z_top .. z_split`) with raised rear *koshi-ita* lumbar board.
+      2. Left & right wide trapezoidal A-line divided skirt columns (`z_split + 0.026 .. z_bot`) with
+         crisp longitudinal *hida* knife-pleats on front and back, flat medial *machigi* gusset planes
+         clamped strictly to each leg's own half-space (`sgn * x >= 7..14 mm`) so both panels read as a
+         unified pleated skirt at rest while binding 100% cleanly to their own hip/thigh/shin chain
+         with zero cross-leg taffy or inner-thigh collapse.
+    """
+    zt = float(core.WAIST - 0.035) if z_top is None else float(z_top)
+    zb = float(core.ANKLE + 0.115) if z_bot is None else float(z_bot)
+    z_split = float(core.CROTCH - 0.012)
+    B_body = np.column_stack([core.BP_GL[:, 0], -core.BP_GL[:, 2], core.BP_GL[:, 1]])
+
+    parts: List[Part] = []
+
+    # 1. Waist-to-hip pleated yoke + subtle raised rear koshi-ita board
+    y_rows, y_cols = 9, 44
+    Q_yoke = np.zeros((y_rows, y_cols, 3), dtype=np.float64)
+    for ri in range(y_rows):
+        u = ri / float(y_rows - 1)
+        z_row = zt + (z_split - zt) * u
+        s_hip = u * u * (3.0 - 2.0 * u)
+        sl = B_body[(np.abs(B_body[:, 2] - z_row) < 0.022) & (np.abs(B_body[:, 0]) < 0.24)]
+        if len(sl) >= 8:
+            cx0 = 0.0
+            cy0 = 0.5 * float(sl[:, 1].min() + sl[:, 1].max())
+            b_rx = float(np.abs(sl[:, 0]).max())
+            b_ry = 0.5 * float(sl[:, 1].max() - sl[:, 1].min())
+        else:
+            c_w = spine_at(min(max(z_row, core.CROTCH), core.TOP))
+            cx0, cy0 = float(c_w[0]), float(c_w[1])
+            b_rx, b_ry = 0.140, 0.112
+        rx = max(b_rx + ease_waist, 0.148 + ease_waist + (0.056 + 0.30 * flare) * s_hip)
+        ry = max(b_ry + ease_waist, 0.122 + ease_waist + (0.044 + 0.28 * flare) * s_hip)
+        pl_gate = max(0.0, (u - 0.18) / 0.82)
+        for ci in range(y_cols):
+            ang = 2.0 * math.pi * (ci / float(y_cols))
+            nx, ny = math.cos(ang), math.sin(ang)
+            # Raised trapezoidal rear koshi-ita at +Y (ny > 0) near top waistband
+            koshi_lift = 0.012 * (1.0 - u) * max(0.0, ny) ** 2
+            z = z_row + koshi_lift
+            # 5 crisp front hida pleats (-Y, ny < 0) + 2 rear pleats (+Y, ny > 0)
+            front_w = max(0.0, -ny) ** 1.35
+            back_w = max(0.0, ny) ** 1.60
+            knife = math.sin(10.0 * ang) + 0.32 * math.sin(20.0 * ang)
+            pl = pleat_amp * pl_gate * (front_w * knife + 0.65 * back_w * math.sin(6.0 * ang))
+            Q_yoke[ri, ci] = [cx0 + (rx + pl) * nx, cy0 + (ry + pl * 0.92) * ny, z]
+
+    pt_yoke = Part(f"{prefix}_yoke", Q_yoke, True, ["body"] * y_rows, yoke_paint or paint, role="trunk")
+    pt_yoke.no_conform = True
+    pt_yoke.pbr = {"relief": "pleated_hakama"}
+    parts.append(pt_yoke)
+
+    # 2. Left (+X) and Right (-X) wide trapezoidal divided pleated hakama skirt-legs
+    z_leg_top = z_split + 0.022
+    l_rows, l_cols = 15, 36
+    for side_nm, sgn in ((L, 1.0), (R, -1.0)):
+        hip_j = np.asarray(J(side_nm + "UpLeg"), dtype=np.float64)
+        knee_j = np.asarray(J(side_nm + "Leg"), dtype=np.float64)
+        foot_j = np.asarray(J(side_nm + "Foot"), dtype=np.float64)
+
+        def _leg_center_xy(z_val: float) -> tuple[float, float]:
+            if z_val >= knee_j[2]:
+                t_seg = (hip_j[2] - z_val) / max(1e-6, hip_j[2] - knee_j[2])
+                t_seg = min(max(t_seg, 0.0), 1.0)
+                p = hip_j + (knee_j - hip_j) * t_seg
+            else:
+                t_seg = (knee_j[2] - z_val) / max(1e-6, knee_j[2] - foot_j[2])
+                t_seg = min(max(t_seg, 0.0), 1.0)
+                p = knee_j + (foot_j - knee_j) * t_seg
+            return float(p[0]), float(p[1])
+
+        Q_leg = np.zeros((l_rows, l_cols, 3), dtype=np.float64)
+        for ri in range(l_rows):
+            v = ri / float(l_rows - 1)
+            z = z_leg_top + (zb - z_leg_top) * v
+            lx, ly = _leg_center_xy(z)
+            sl_l = B_body[(np.abs(B_body[:, 2] - z) < 0.020) & (sgn * B_body[:, 0] > 0.005) & (np.abs(B_body[:, 0]) < 0.24)]
+            if len(sl_l) >= 6:
+                ly = 0.5 * float(sl_l[:, 1].min() + sl_l[:, 1].max())
+                b_lx = float(np.abs(sl_l[:, 0] - lx).max())
+                b_ly = 0.5 * float(sl_l[:, 1].max() - sl_l[:, 1].min())
+            else:
+                b_lx, b_ly = 0.085, 0.105
+            # Top rows (v < 0.14) tuck cleanly inside the hip yoke; below z_split, flare trapezoidally to wide hem
+            if v < 0.14:
+                t_tuck = v / 0.14
+                rx = max(b_lx + ease_waist, (0.102 + ease_waist) * (1.0 - t_tuck) + (0.112 + ease_waist + 0.18 * flare) * t_tuck)
+                ry = max(b_ly + ease_waist, (0.136 + ease_waist) * (1.0 - t_tuck) + (0.146 + ease_waist + 0.24 * flare) * t_tuck)
+            else:
+                t_fl = (v - 0.14) / 0.86
+                hem_tuck = -0.004 if ri == l_rows - 1 else 0.0
+                rx = max(b_lx + ease_waist, 0.112 + ease_waist + (0.18 + 0.64 * t_fl) * flare + hem_tuck)
+                ry = max(b_ly + ease_waist, 0.146 + ease_waist + (0.24 + 0.80 * t_fl) * flare + hem_tuck)
+
+            # Shift leg column center slightly toward midline so inner gusset walls meet like a divided skirt
+            cx_panel = lx * (0.88 + 0.08 * v)
+            med_min = 0.0070 + 0.0065 * v
+            pl_scale = min(1.0, v / 0.18) * (0.45 + 0.65 * v)
+
+            for ci in range(l_cols):
+                ang = 2.0 * math.pi * (ci / float(l_cols))
+                nx, ny = math.cos(ang), math.sin(ang)
+                sq = 1.0 + 0.065 * math.cos(4.0 * ang)
+                front_m = max(0.0, -ny) ** 1.25
+                back_m = max(0.0, ny) ** 1.50
+                saw_f = math.sin(6.0 * ang * sgn) + 0.36 * math.sin(12.0 * ang * sgn)
+                saw_b = math.sin(4.0 * ang * sgn)
+                pl = pleat_amp * pl_scale * (front_m * saw_f + 0.70 * back_m * saw_b)
+
+                px = cx_panel + (rx * sq + pl * 0.75) * nx
+                py = ly + (ry * sq + pl) * ny
+                # Strict medial machigi plane: never cross x=0 and never collapse into inner thigh!
+                if sgn * px < med_min:
+                    t_med = min(1.0, (med_min - sgn * px) / max(rx, 1e-4))
+                    px = sgn * (med_min + 0.0015 * (1.0 - abs(ny)))
+                    py = ly + (ry * (1.0 + 0.04 * t_med)) * ny
+                Q_leg[ri, ci] = [px, py, z]
+
+        pt_leg = Part(f"{prefix}_leg_{side_nm[0]}", Q_leg, True, ["body"] * l_rows, paint, role="leg", side=side_nm[0])
+        pt_leg.no_conform = True
+        pt_leg.pbr = {"relief": "pleated_hakama"}
+        parts.append(pt_leg)
+
+    return parts
+

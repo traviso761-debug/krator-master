@@ -1,0 +1,384 @@
+{
+	"format": "krator-random-views",
+	"version": 1,
+	"view_scene": "xanadu_open",
+	"views": [
+		{
+			"id": "fixed-c0-street",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "street",
+			"band": "day",
+			"hour": 10.94,
+			"cluster_at": "Twins Tube · First Breath Skylight (A1)",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				6178.608,
+				-506.524,
+				-1746.923
+			],
+			"eye": [
+				6178.608,
+				-504.904,
+				-1746.923
+			],
+			"yaw": -0.7487,
+			"pitch": 0.0805,
+			"fov": 66.0,
+			"near": "Sani-Grīnari",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c0-near_settlement",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "near_settlement",
+			"band": "dusk",
+			"hour": 17.1,
+			"cluster_at": "Twins Tube · First Breath Skylight (A1)",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				16310.437,
+				816.624,
+				-7342.577
+			],
+			"eye": [
+				16310.437,
+				818.244,
+				-7342.577
+			],
+			"yaw": 1.6924,
+			"pitch": -0.029,
+			"fov": 66.0,
+			"near": "Twins Tube · First Breath Skylight (A1)",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c0-open_country",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "open_country",
+			"band": "dawn",
+			"hour": 7.27,
+			"cluster_at": "Twins Tube · First Breath Skylight (A1)",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				18628.559,
+				473.821,
+				-3010.859
+			],
+			"eye": [
+				18628.559,
+				475.441,
+				-3010.859
+			],
+			"yaw": -2.4632,
+			"pitch": -0.0923,
+			"fov": 66.0,
+			"near": "",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c0-high_ground",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 0,
+			"group": "high_ground",
+			"band": "night",
+			"hour": 20.87,
+			"cluster_at": "Twins Tube · First Breath Skylight (A1)",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				12709.51,
+				1157.567,
+				-10096.32
+			],
+			"eye": [
+				12709.51,
+				1159.187,
+				-10096.32
+			],
+			"yaw": 0.4857,
+			"pitch": -0.1983,
+			"fov": 66.0,
+			"near": "435 m over the ground round it",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-street",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "street",
+			"band": "dusk",
+			"hour": 17.31,
+			"cluster_at": "a random point of the drawn land",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				-535.857,
+				-72.296,
+				-9508.811
+			],
+			"eye": [
+				-535.857,
+				-70.676,
+				-9508.811
+			],
+			"yaw": 1.1635,
+			"pitch": -0.0645,
+			"fov": 66.0,
+			"near": "Thalaba",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-near_settlement",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "near_settlement",
+			"band": "dawn",
+			"hour": 7.56,
+			"cluster_at": "a random point of the drawn land",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				-333.455,
+				-66.925,
+				-9459.136
+			],
+			"eye": [
+				-333.455,
+				-65.305,
+				-9459.136
+			],
+			"yaw": 0.5445,
+			"pitch": -0.0247,
+			"fov": 66.0,
+			"near": "Town · Thalaba",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-open_country",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "open_country",
+			"band": "day",
+			"hour": 13.61,
+			"cluster_at": "a random point of the drawn land",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				-2461.484,
+				484.147,
+				-10746.793
+			],
+			"eye": [
+				-2461.484,
+				485.767,
+				-10746.793
+			],
+			"yaw": 0.7993,
+			"pitch": -0.0616,
+			"fov": 66.0,
+			"near": "",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-water",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "water",
+			"band": "night",
+			"hour": 21.18,
+			"cluster_at": "a random point of the drawn land",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				-493.755,
+				264.544,
+				-10999.438
+			],
+			"eye": [
+				-493.755,
+				266.164,
+				-10999.438
+			],
+			"yaw": 2.5082,
+			"pitch": -0.0309,
+			"fov": 66.0,
+			"near": "xd.river.20, water 1 m off",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c1-high_ground",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 1,
+			"group": "high_ground",
+			"band": "day",
+			"hour": 11.05,
+			"cluster_at": "a random point of the drawn land",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				-6883.369,
+				2816.98,
+				-15078.193
+			],
+			"eye": [
+				-6883.369,
+				2818.6,
+				-15078.193
+			],
+			"yaw": -0.12,
+			"pitch": -0.0977,
+			"fov": 66.0,
+			"near": "2004 m over the ground round it",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-street",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "street",
+			"band": "dawn",
+			"hour": 6.36,
+			"cluster_at": "The Catch · Lasso",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				5893.802,
+				-513.207,
+				-1925.278
+			],
+			"eye": [
+				5893.802,
+				-511.587,
+				-1925.278
+			],
+			"yaw": 1.0294,
+			"pitch": 0.0556,
+			"fov": 66.0,
+			"near": "Sani-Grīnari",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-near_settlement",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "near_settlement",
+			"band": "day",
+			"hour": 11.36,
+			"cluster_at": "The Catch · Lasso",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				26233.182,
+				-38.16,
+				-6114.455
+			],
+			"eye": [
+				26233.182,
+				-36.54,
+				-6114.455
+			],
+			"yaw": -1.6331,
+			"pitch": -0.0338,
+			"fov": 66.0,
+			"near": "The Catch · Lasso",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-open_country",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "open_country",
+			"band": "night",
+			"hour": 1.73,
+			"cluster_at": "The Catch · Lasso",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				23929.744,
+				658.476,
+				-5736.555
+			],
+			"eye": [
+				23929.744,
+				660.096,
+				-5736.555
+			],
+			"yaw": 2.3801,
+			"pitch": -0.1037,
+			"fov": 66.0,
+			"near": "",
+			"set": "fixed"
+		},
+		{
+			"id": "fixed-c2-high_ground",
+			"scene": "res://xanadu_open.tscn",
+			"seed": "krator-fixed-1",
+			"cluster": 2,
+			"group": "high_ground",
+			"band": "dusk",
+			"hour": 18.17,
+			"cluster_at": "The Catch · Lasso",
+			"commit": "4ec1f693d",
+			"scene_args": [
+				"--drawn"
+			],
+			"feet": [
+				27636.188,
+				801.834,
+				-1460.808
+			],
+			"eye": [
+				27636.188,
+				803.454,
+				-1460.808
+			],
+			"yaw": -2.8687,
+			"pitch": -0.1386,
+			"fov": 66.0,
+			"near": "603 m over the ground round it",
+			"set": "fixed"
+		}
+	]
+}

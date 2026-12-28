@@ -87,14 +87,21 @@
   /* the containers by slot id, for KCAMP.outlawHQ's store rule (o.containers) */
   var containers = function (id) { var C = {}; C[id + ':store'] = CONTAINERS; return C; };
 
+  var SIM_TEMPLATE = {campRow: 'glass_eaters', hq: 'KCAMP.glassEaters.hq', furnitureCulture: 'outlaw', roomCulture: 'outlaw-bf06'};
+
   var hq = function (o) {
     o = o || {};
     var id = o.id == null ? 'ge-hq' : o.id;
     var site = Object.assign({form: 'canyon', x: 0, z: 0, axis: [0, 1], length: 150, width: 40, wind: [0, -1]}, o.site || {});
-    var p = Object.assign({faction: 'BF-06', prefix: 'ge_', stage: 'established', fills: FILLS, kit: KIT, hazards: HAZARDS,
-                           goods: GOODS, containers: containers(id)}, o, {id: id, site: site});
+    var p = Object.assign({faction: 'BF-06', prefix: 'ge_', culture: 'outlaw', roomCulture: 'outlaw-bf06', stage: 'established',
+                           fills: FILLS, kit: KIT, hazards: HAZARDS, goods: GOODS, containers: containers(id)}, o, {id: id, site: site});
     return KCAMP.outlawHQ(p);
   };
 
-  KCAMP.glassEaters = {hq: hq, PIECES: PIECES, FILLS: FILLS, KIT: KIT, HAZARDS: HAZARDS, GOODS: GOODS, CONTAINERS: CONTAINERS, containers: containers};
+  if (typeof SIM !== 'undefined' && SIM.OUTLAW_TEMPLATES && SIM.OUTLAW_TEMPLATES['BF-06']) {
+    Object.assign(SIM.OUTLAW_TEMPLATES['BF-06'], SIM_TEMPLATE);
+  }
+
+  KCAMP.glassEaters = {hq: hq, PIECES: PIECES, FILLS: FILLS, KIT: KIT, HAZARDS: HAZARDS, GOODS: GOODS, CONTAINERS: CONTAINERS,
+                       containers: containers, SIM_TEMPLATE: SIM_TEMPLATE, culture: 'outlaw', roomCulture: 'outlaw-bf06'};
 })();

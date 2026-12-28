@@ -9,6 +9,7 @@ extends RefCounted
 ##   7. `march_west`   — West Watch Fort (`smarchw0001`): Western Scarp Bastion & Frontier Garrison
 ##   8. `march_south`  — South Watch Fort (`smarchs0001`): Gold March Road Fortress
 
+const KTexWire := preload("res://krator/ktex_wire.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaCavesOfIceTown := preload("res://xanadu/xa_caves_of_ice_town.gd")
@@ -443,21 +444,25 @@ func _build_custom_masonry(parent: Node3D, h_fn: Callable) -> int:
 			gm.albedo_color = Color(0.86, 0.68, 0.22)
 			gm.metallic = 0.88
 			gm.roughness = 0.24
+			KTexWire.dress(gm, "metal.gold.sheet.beaten", 1.2)
 			mat = gm
 		elif mk == "crimson_band":
 			var cm := StandardMaterial3D.new()
 			cm.albedo_color = Color(0.46, 0.09, 0.08)
 			cm.roughness = 0.78
+			KTexWire.dress(cm, "plaster.limewash.red", 1.8)
 			mat = cm
 		elif mk == "potch_rock":
 			var pm := StandardMaterial3D.new()
 			pm.albedo_color = Color(0.26, 0.24, 0.22)
 			pm.roughness = 0.94
+			KTexWire.dress(pm, "rock.limestone.ironstained", 2.0)
 			mat = pm
 		elif mk == "gravel_floor":
 			var gfm := StandardMaterial3D.new()
 			gfm.albedo_color = Color(0.35, 0.32, 0.28)
 			gfm.roughness = 0.96
+			KTexWire.dress(gfm, "ground.gravel042", 1.6)
 			mat = gfm
 		elif mk == "opal_vein":
 			var om := StandardMaterial3D.new()
@@ -477,6 +482,7 @@ func _build_custom_masonry(parent: Node3D, h_fn: Callable) -> int:
 			var tm := StandardMaterial3D.new()
 			tm.albedo_color = Color(0.58, 0.49, 0.36)
 			tm.roughness = 0.94
+			KTexWire.dress(tm, "ground.gravelly_sand", 2.0)
 			mat = tm
 		mi.material_override = mat
 		root.add_child(mi)
@@ -658,6 +664,7 @@ func _build_rope_bridges(parent: Node3D, _h_fn: Callable) -> int:
 		var mat_rope := StandardMaterial3D.new()
 		mat_rope.albedo_color = Color(0.36, 0.27, 0.16)
 		mat_rope.roughness = 0.92
+		KTexWire.dress(mat_rope, "fibre.rope", 0.4)
 		mi_r.material_override = mat_rope
 		root.add_child(mi_r)
 	return cnt
@@ -758,6 +765,7 @@ func _build_halls(parent: Node3D, h_fn: Callable) -> int:
 		var tq := StandardMaterial3D.new()
 		tq.albedo_color = Color(0.14, 0.48, 0.47)
 		tq.roughness = 0.90
+		KTexWire.dress(tq, "cloth.wool", 1.0)
 		mats["turquoise_cloth"] = tq
 
 	var cnt := 0
@@ -1207,10 +1215,12 @@ func _fix_tempest_barbican(parent: Node3D) -> int:
 	mat_wall.albedo_color = Color(0.80, 0.81, 0.79)
 	mat_wall.roughness = 0.88
 	mat_wall.metallic = 0.0
+	KTexWire.dress(mat_wall, "plaster.white_stucco_02", 2.4)
 	var mat_coping := StandardMaterial3D.new()
 	mat_coping.albedo_color = Color(0.56, 0.56, 0.55)
 	mat_coping.roughness = 0.90
 	mat_coping.metallic = 0.0
+	KTexWire.dress(mat_coping, "stone.cut", 1.8)
 
 	var st_plinth := SurfaceTool.new(); st_plinth.begin(Mesh.PRIMITIVE_TRIANGLES)
 	if mat_plinth != null: st_plinth.set_material(mat_plinth)

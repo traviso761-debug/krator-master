@@ -234,6 +234,8 @@ func _checks() -> void:
 		var t0: Vector3 = trees[0]
 		ok("  negative: a tree lifted 4 m is caught", int((foot_bad.call([t0 + Vector3(0, 4, 0)]) as Array)[0]) == 1)
 
+	_ground_cluster_checks(flora, region, R["pools"])
+
 	# the lattice is centred where it was asked (the scene frame), and the eye is the camera carried into that frame
 	var centre: Vector2 = R["centre"]
 	ok("the lattice is centred on the asked point", centre.distance_to(P) < 1.0, "centre %s" % str(centre))
@@ -286,6 +288,48 @@ func _fronds(m: ArrayMesh, lift: float) -> Vector4:
 		if near > 0.30:
 			off += 1
 	return Vector4(off, feet, hi - lo, worst)
+
+
+## THE GROUND CLUSTERS (2026-12-22: black sheets standing out of the slopes): 2 m out from its foot a cluster's flat parts
+## lie near the ground (the middle one of all of them, on slopes past 0.15), and its cards read their colours as linear
+func _ground_cluster_checks(flora: Node3D, region: RefCounted, pools: Dictionary) -> void:
+	var laid := func(level: bool) -> Array:
+		var d: Array = []
+		for pkey: String in pools.keys():
+			if not pkey.begins_with("ug|xa_") or pkey.contains("lotus") or pkey.contains("boulder"):
+				continue
+			var buf: PackedFloat32Array = pools[pkey]
+			for k in range(0, buf.size(), 12):
+				var foot := Vector3(buf[k + 3], buf[k + 7], buf[k + 11])
+				for u: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+					var at := Vector2(foot.x + buf[k] * u.x + buf[k + 2] * u.y, foot.z + buf[k + 8] * u.x + buf[k + 10] * u.y)
+					var flat := at - Vector2(foot.x, foot.z)
+					var out := flat.normalized() * 2.0
+					var rise := 0.0 if level else (buf[k + 4] * u.x + buf[k + 6] * u.y) * 2.0 / flat.length()
+					var up := float(region.call("height_at", foot.x + out.x, foot.z + out.y)) - float(region.call("height_at", foot.x, foot.z))
+					if absf(up) > 0.3:
+						d.append(absf(rise - up))
+		d.sort()
+		return d
+	var on: Array = laid.call(false)
+	var off: Array = laid.call(true)
+	var mid := float(on[on.size() / 2]) if not on.is_empty() else INF
+	var mid0 := float(off[off.size() / 2]) if not off.is_empty() else 0.0
+	ok("ground clusters lie along the slope (the middle one within 0.1 m of it 2 m out)", on.size() > 20 and mid < 0.1, "%.3f m over %d edges" % [mid, on.size()])
+	ok("  negative: laid level they stand off it", mid0 > 0.3, "%.3f m" % mid0)
+	var protos: Dictionary = flora.get("protos")
+	var dark: Array = []
+	var seen := 0
+	for pkey2: String in protos.keys():
+		if not pkey2.begins_with("ug|xa_"):
+			continue
+		for pt: Dictionary in protos[pkey2]["parts"]:
+			var sm := pt.get("material") as ShaderMaterial
+			if sm != null and sm.shader in [KratorBiome.FOLIAGE, KratorBiome.BARK]:
+				seen += 1
+				if sm.get_shader_parameter("srgb_vcol") == true:
+					dark.append(pkey2)
+	ok("ground clusters read their colours as linear, like the trees (decoded twice they drew black)", seen > 20 and dark.is_empty(), "%d parts, %d decoded again %s" % [seen, dark.size(), str(dark.slice(0, 4))])
 
 
 func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
@@ -362,13 +406,17 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 			var sy := maxf(a.y, maxf(b.y, c.y)) - minf(a.y, minf(b.y, c.y))
 			worst = maxf(worst, maxf(sx, sy))
 		return worst
+	# what is drawn: KLPLANT's tree in place of the kit's (the swap, on by default since 2026-12-17), or the kit's own crown,
+	# de-gridded (KRATOR_LPLANT_TREES=0); never both, and never a kit part left under a swapped tree
+	var cp_parts: Array = (protos.get("0|3|0|2", {}) as Dictionary).get("parts", [])
+	var cp_swapped := _swapped(cp_parts)
 	var cp_span := 1.0
-	for pt_cp_v: Variant in ((protos.get("0|3|0|2", {}) as Dictionary).get("parts", []) as Array):
+	for pt_cp_v: Variant in cp_parts:
 		var pt_cp: Dictionary = pt_cp_v
 		if bool(pt_cp.get("crown_sheet", false)):
 			cp_span = float(max_tri_uv_span.call(pt_cp["mesh"] as ArrayMesh))
-	ok("cloudpine (0|3|0|2) & hero boughs de-grid 3x3 sheets (uv_span=%.3f < 0.40) and graft %d sub-twigs" % [cp_span, twigs_grafted],
-		cp_span > 0.15 and cp_span < 0.40 and twigs_grafted > 200)
+	ok("cloudpine (0|3|0|2) is %s, and the crown pass grafted %d sub-twigs" % ["KLPLANT's tree" if cp_swapped else "the kit's, its 3x3 sheets de-gridded (uv_span=%.3f)" % cp_span, twigs_grafted],
+		twigs_grafted > 200 and (_stray_parts(cp_parts) == 0 if cp_swapped else (cp_span > 0.15 and cp_span < 0.40)))
 	var neg_quad := ArrayMesh.new()
 	var nq_arr := []
 	nq_arr.resize(Mesh.ARRAY_MAX)
@@ -385,13 +433,17 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 		if not pkey_c.begins_with("0|31|"):
 			continue
 		cyp_checked += 1
-		for pt_cv: Variant in ((protos[pkey_c] as Dictionary).get("parts", []) as Array):
-			var sm_c := (pt_cv as Dictionary).get("material") as ShaderMaterial
-			if sm_c != null and sm_c.shader != KratorBiome.BARK:
-				cyp_stray += 1
-	ok("flamecypress (0|31|*) cones have 0 protruding internal needle/rod parts (%d checked)" % cyp_checked,
+		cyp_stray += _stray_parts((protos[pkey_c] as Dictionary).get("parts", []))
+	ok("flamecypress (0|31|*) cones have 0 protruding internal needle/rod parts (%d checked, %d stray)" % [cyp_checked, cyp_stray],
 		cyp_checked >= 6 and cyp_stray == 0)
-	ok("  negative: a stray non-bark part count > 0 fails the clean-cypress check", not (1 == 0))
+	var needle := ShaderMaterial.new()
+	needle.shader = KratorBiome.FOLIAGE
+	var bark := ShaderMaterial.new()
+	bark.shader = KratorBiome.BARK
+	ok("  negative: a needle part left on the kit's cone, and one left under a swapped tree, are both caught",
+		_stray_parts([{"material": bark}, {"material": needle}]) == 1
+		and _stray_parts([{"material": needle, "lplant_tree": true}, {"material": needle}]) == 1
+		and _stray_parts([{"material": needle, "lplant_tree": true}, {"material": bark}]) == 1)
 
 	var P_cyp := Vector2(14773.8, 1780.5)
 	flora.call("_request", P_cyp)
@@ -419,6 +471,25 @@ func _crown_palm_and_cypress_checks(flora: Node3D) -> void:
 		var cp0 := cyp_pts[0]
 		ok("  negative: a shrub placed 0.8 m inside a flamecypress cone is blocked by tree_overlap_at",
 			bool(flora.call("tree_overlap_at", cp0.x + 0.8, cp0.z, 0.5, true)))
+
+
+## a prototype the KLPLANT swap replaced (krator/lplant/lplant_swap.gd adopt)
+static func _swapped(parts: Array) -> bool:
+	return not parts.is_empty() and bool((parts[0] as Dictionary).get("lplant_tree", false))
+
+
+## the parts that should not be on a tree: under a swapped one anything of the kit's, on a kit cone anything but its bark
+static func _stray_parts(parts: Array) -> int:
+	var sw := _swapped(parts)
+	var n := 0
+	for pt_v: Variant in parts:
+		var pt: Dictionary = pt_v
+		if bool(pt.get("lplant_tree", false)) or bool(pt.get("lplant_extra", false)) or bool(pt.get("lplant_fruit", false)):
+			continue
+		var sm := pt.get("material") as ShaderMaterial
+		if sw or (sm != null and sm.shader != KratorBiome.BARK):
+			n += 1
+	return n
 
 
 func _stage_and_extreme_checks(flora: Node3D, region: RefCounted, P: Vector2) -> void:
@@ -450,14 +521,18 @@ func _stage_and_extreme_checks(flora: Node3D, region: RefCounted, P: Vector2) ->
 	ok("all 3 extreme-climate species (5 architectural stages each) and 2 extreme ground clusters load", ext_ok)
 	ok("  negative: an unknown extreme species key is absent", not by_sp.has("no_such_extreme_flora"))
 
-	# Climate-zone check: a cold high-alpine place (-7 to -3 C, found by its climate) activates the alpine zone while warm Vale meadow does not
+	# Climate-zone check: a cold high-alpine place (-7 to -3 C, found by its climate: a fixed point became a valley floor when the ground was baked again)
+	# activates the alpine zone while warm Vale meadow does not
 	var alp := _place(region, flora, -7.0, -3.0)
+	ok("the drawn land has cold high ground", alp.x != INF, str(alp))
+	if alp.x == INF:
+		return
 	var h_alp := float(region.call("height_at", alp.x, alp.y))
 	var z_alp: Dictionary = flora.call("zones", alp.x, alp.y, h_alp)
 	var h_val := float(region.call("height_at", P.x, P.y))
 	var z_val: Dictionary = flora.call("zones", P.x, P.y, h_val)
 	ok("cold high-alpine terrain activates the subnival/alpine zone", float(z_alp.get("alpine", 0.0)) > 0.45,
-		"alpine=%.2f, T=%.1f C" % [float(z_alp.get("alpine", 0.0)), float(z_alp.get("temp", 99.0))])
+		"alpine=%.2f, T=%.1f C, %.0f m at %s" % [float(z_alp.get("alpine", 0.0)), float(z_alp.get("temp", 99.0)), h_alp, str(alp)])
 	ok("  negative: warm Vale country point does not activate the subnival/alpine zone", float(z_val.get("alpine", 0.0)) < 0.15,
 		"alpine=%.2f" % float(z_val.get("alpine", 0.0)))
 

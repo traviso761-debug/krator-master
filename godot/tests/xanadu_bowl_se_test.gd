@@ -19,6 +19,7 @@ extends SceneTree
 ##     over it, at the height of its own page's lake, and the tarns' falls on mountains that are not there (negative: each lifted)
 ##   - every settlement, camp and trail-station pin of the plan lies on baked ground
 
+const KRand := preload("res://tests/rand/krand.gd")
 const SEAT_TOL := 1.6
 const N_STATIONS := 17
 
@@ -311,6 +312,8 @@ func _audit(region: RefCounted, bs: Node) -> void:
 		if not have.has(t) or not is_finite(_h_sphere(region, float(dr[0]), float(dr[1]))):
 			off.append(pid)
 	ok("every pin of the plan lies on baked ground", n_pin >= 30 and off.is_empty(), "%d pins, off %s" % [n_pin, str(off)])
+	_steppe(region)
+	_flowers_and_rocks(region)
 	for nt: Variant in bs.get("notes"):
 		print("  note: ", nt)
 
@@ -325,6 +328,121 @@ func _mesh_box(look: Node3D, n: Node) -> AABB:
 		var b := (look.global_transform.affine_inverse() * mi.global_transform) * mi.mesh.get_aabb()
 		out = b if out.size == Vector3.ZERO else out.merge(b)
 	return out
+
+
+## 7. THE STEPPE (xanadu/xa_flora.gd zones, STEPPE_MM; xanadu/xa_sampler.gd grass_cell_dens): the Gatehouse's cool dry country
+## (about 320 mm, 10 C) thins its trees and takes no hot-country plant; the Bowl's floor (912 mm, 24 C) is as it was. The negative
+## turns the steppe off at the same points
+func _tree_tally(fl: Node, c: Vector2, on: bool) -> Dictionary:
+	fl.set("steppe_on", on)
+	var n := 0
+	var hot := 0
+	var orn := 0
+	var orn_list: Array = fl.get("VALE_ORNAMENT")
+	var hot_list: Array = (fl.get("HOT_DRY") as Array) + (fl.get("VALE_ORNAMENT") as Array)
+	# and a town's lowland garden trees (the cool steppe's towns plant COOL_GARDEN)
+	var cool: Array = fl.get("COOL_GARDEN")
+	for kind: Variant in (fl.get("GARDEN_TREES") as Dictionary):
+		for g: Variant in (fl.get("GARDEN_TREES") as Dictionary)[kind]:
+			if not cool.has(g) and not hot_list.has(g):
+				hot_list.append(g)
+	for j in range(-30, 31):
+		for i in range(-30, 31):
+			var x := c.x + float(i) * 12.0
+			var z := c.y + float(j) * 12.0
+			var hh: int = KRand.cell(9001, i, j)
+			var sp := str(fl.call("_tree_species", x, z, float(scene.get("region").call("height_at", x, z)),
+				KRand.unit(hh), KRand.unit(KRand.mix32(hh + 1))))
+			if sp != "":
+				n += 1
+				if hot_list.has(sp):
+					hot += 1
+				if orn_list.has(sp):
+					orn += 1
+	fl.set("steppe_on", true)
+	return {"n": n, "hot": hot, "orn": orn}
+
+
+func _steppe(region: RefCounted) -> void:
+	var fl: Node = scene.get("flora")
+	if fl == null:
+		ok("the steppe: the flora is up", false)
+		return
+	var gate := Vector2(61961.0, -31739.0)
+	var bowl := Vector2(31125.0, -39588.0)
+	var zg: Dictionary = fl.call("zones", gate.x, gate.y, float(region.call("height_at", gate.x, gate.y)))
+	var zb: Dictionary = fl.call("zones", bowl.x, bowl.y, float(region.call("height_at", bowl.x, bowl.y)))
+	ok("the steppe: the Gatehouse is cool steppe, the Bowl's floor is not", float(zg.get("cold_steppe", 0.0)) > 0.5 and float(zb.get("steppe", 1.0)) == 0.0,
+		"gate steppe %.2f cold %.2f (rain %.0f, %.1f C); bowl steppe %.2f (rain %.0f)" % [float(zg.get("steppe", 0.0)),
+		float(zg.get("cold_steppe", 0.0)), float(zg.get("rain", 0.0)), float(zg.get("temp", 0.0)), float(zb.get("steppe", 1.0)), float(zb.get("rain", 0.0))])
+	var g_on := _tree_tally(fl, gate, true)
+	var g_off := _tree_tally(fl, gate, false)
+	var b_on := _tree_tally(fl, bowl, true)
+	var b_off := _tree_tally(fl, bowl, false)
+	# a hot-country plant may stand where a pass before the country's own chose it (a town's garden): at most 2 % of the trees
+	ok("the steppe: the Gatehouse's trees thinned, its hot-country plants gone", int(g_on["hot"]) * 50 <= int(g_on["n"]) and int(g_on["n"]) * 2 < int(g_off["n"]),
+		"on %s, off %s" % [str(g_on), str(g_off)])
+	ok("  negative: without the steppe the same ground grows hot-country woodland", int(g_off["hot"]) > 0 and int(g_off["n"]) > 20, str(g_off))
+	# the warm steppe below the Gatehouse (about 16-17 C: not cold_steppe) keeps its dry-country plants, never the vale's
+	# garden ornamentals (the purple and orange crowns of the 2026-12-22 shots)
+	var w_on := _tree_tally(fl, Vector2(61700.0, -32300.0), true)
+	var w_off := _tree_tally(fl, Vector2(61700.0, -32300.0), false)
+	ok("the steppe: no garden ornamentals on the warm steppe below the Gatehouse", int(w_on["orn"]) == 0 and int(w_on["n"]) > 50,
+		"on %s" % str(w_on))
+	ok("  negative: without the steppe the same ground grows them", int(w_off["orn"]) > 0, str(w_off))
+	ok("the steppe: the Bowl's floor is unchanged", b_on == b_off and int(b_on["n"]) > 0, "on %s, off %s" % [str(b_on), str(b_off)])
+	var XaS: GDScript = load("res://xanadu/xa_sampler.gd")
+	var smp: RefCounted = XaS.new(region)
+	var dg := float(smp.call("grass_cell_dens", gate.x - 20.0, gate.y - 20.0, gate.x + 20.0, gate.y + 20.0, 0.85))
+	var db := float(smp.call("grass_cell_dens", bowl.x - 20.0, bowl.y - 20.0, bowl.x + 20.0, bowl.y + 20.0, 0.85))
+	ok("the steppe's sward: tussocks at the Gatehouse (under 0.42), full on the Bowl's floor", dg < 0.42 and absf(db - 0.85) < 1e-4,
+		"gate %.3f, bowl %.3f" % [dg, db])
+
+
+## 8. WILDFLOWERS BY CLIMATE AND THE ROCK PACKS (the 2026-12-22 quality pass). The SE box's flowers follow the climate
+## (xa_flora.gd se_flower_w): the Bowl's wet floor flowers, the dry desert floor past the wall does not (negative: a point 40 km
+## outside the box takes no SE flower). The rock packs (krator/rocks/krock_stream.gd) draw round the Gatehouse when the
+## licensed submodule is present, and every rock sits on the drawn ground (negative: each set its radius plus 1 m over the ground is caught)
+func _flowers_and_rocks(region: RefCounted) -> void:
+	var fl: Node = scene.get("flora")
+	if fl != null:
+		var wb := float(fl.call("se_flower_w", 31125.0, -39588.0))
+		var wg := float(fl.call("se_flower_w", 61961.0, -31739.0))
+		fl.call("_se_meadows")
+		var bx: Rect2 = fl.get("_se_box")
+		var out := not bx.has_point(Vector2(31125.0, -39588.0 - 40000.0 - bx.size.y))
+		ok("wildflowers by climate: the Bowl's floor flowers, the Gatehouse's steppe a little or none", wb > 0.3 and wg < wb and bx.has_point(Vector2(31125.0, -39588.0)),
+			"bowl %.2f, gate %.2f, box %s" % [wb, wg, str(bx)])
+		ok("  negative: a point past the SE box is outside it", out and bx.size.x > 1000.0)
+	var rk: Node = scene.get("rocks")
+	if rk == null or rk.get("G") == null:
+		print("  note: rocks idle (", "no stream" if rk == null else str((rk.get("stats") as Dictionary).get("off", "?")), "): no rock check")
+		return
+	var eye := Vector3(61961.0, 0.0, -31739.0)
+	eye.y = float(region.call("height_at", eye.x, eye.z))
+	rk.call("plan_now", eye)
+	var st: Dictionary = rk.get("stats")
+	var blocks: Dictionary = rk.get("_blocks")
+	var n := 0
+	var bad: Array = []
+	var lifted := 0
+	var deep := INF
+	for bk: String in blocks:
+		for r: Dictionary in (blocks[bk]["recs"] as Array):
+			var o: Vector3 = (r["xf"] as Transform3D).origin
+			var g := float(region.call("height_at", o.x, o.z))
+			var rr := float(r["r"])
+			n += 1
+			if o.y - g > rr * 0.6 + 0.3 and bad.size() < 400:
+				bad.append("%s %.0f,%.0f +%.2f r%.2f" % [str(r["cls"]), o.x, o.z, o.y - g, rr])
+			deep = minf(deep, o.y - g)
+			if (maxf(o.y, g) + rr + 1.0) - g > rr * 0.6 + 0.3:
+				lifted += 1
+	ok("the rock packs draw round the Gatehouse", int(st["instances"]) > 50, "instances %d, classes %s" % [int(st["instances"]), str(st["by_class"])])
+	ok("every rock sits on the drawn ground (centre at most 0.6 r + 0.3 m above it)", n > 50 and bad.size() * 100 <= n,
+		"%d rocks, high %d: %s" % [n, bad.size(), str(bad.slice(0, 6))])
+	ok("  negative: each rock set its radius plus 1 m over the ground is caught", lifted == n,
+		"%d of %d (deepest centre %.2f m under the ground)" % [lifted, n, -deep])
 
 
 ## the builders' seating rules (catch_twins_bowl/ctb_caravans_and_fauna.gd), read back on the drawn ground

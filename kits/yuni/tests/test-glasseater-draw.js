@@ -15,7 +15,6 @@ global.YFMOD = require(path.join(__dirname, '..', 'src', '59f-yu-frontier-record
 /* the engine's palette and families, read from the fork the sheet draws through */
 const pal = fs.readFileSync(path.join(ROOT, 'settlements', 'yuni', 'src', '05-palette.js'), 'utf8');
 (0, eval)(pal + ';global.PAL=PAL;global.FAMMAT=FAMMAT;');
-(0, eval)(fs.readFileSync(path.join(__dirname, '..', 'src', '06-yf-families.js'), 'utf8'));
 const defs = {};
 global.ASSET = d => { defs[d.key] = d; };
 (0, eval)(fs.readFileSync(path.join(__dirname, '..', 'src', '59g-yu-frontier-parts.js'), 'utf8') + ';global.YFMOD_DRAW=YFMOD_DRAW;');

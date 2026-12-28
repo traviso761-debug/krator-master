@@ -58,6 +58,7 @@ func _build_hero_props(ground: RefCounted, root: Node3D) -> void:
 			continue
 		var doc := GLTFDocument.new()
 		var st := GLTFState.new()
+		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			continue
 		var inst: Node = doc.generate_scene(st)

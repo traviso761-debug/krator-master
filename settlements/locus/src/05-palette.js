@@ -79,6 +79,17 @@ var PAL = {
   blueGrey:[0x7a8a9a, 0x6a7a8c, 0x8a9aaa, 0x5c6a7c],              /* Burmecia: rain-washed blue-grey stone */
   stoneWarm:[0xb8a888, 0xa89878, 0xc8b898, 0x98886a],             /* dressed warm limestone */
   thorn  : [0x7a6a48, 0x6a5c3e, 0x8a7a54, 0x5e5236],              /* dry thorn, brush fences */
+  /* --- Yuni SE-basin frontier homesteads (kits/yuni/PLAN-FRONTIER.md) --- */
+  basalt    : [0x45423e, 0x3b3936, 0x504c47, 0x34322f],           /* dark vesicular basalt */
+  basaltRust: [0x6a4a38, 0x5e4232],                               /* oxidised basalt */
+  rammed    : [0xb59a72, 0xa88c66, 0xc0a67e, 0x9c8260],           /* buff loess, coursed */
+  turf      : [0x5e6a3a, 0x6a7442, 0x525e34, 0x77784a],           /* steppe sod */
+  turfDry   : [0x8a8250, 0x7c7448],
+  felt      : [0x8a7a62, 0x9a8a70, 0x7a6a56, 0xa8987c],           /* undyed felt */
+  hide      : [0x9a7650, 0x8a6644, 0xa8845c],
+  gut       : [0xd8c8a0, 0xe0d2ae],                               /* gut membrane panes */
+  dung      : [0x5a4632, 0x4e3c2a, 0x66503a],
+  tuffStone : [0xb8a07e, 0xc4ad8a, 0xa89272],                     /* Caelum tuff */
   canalC : [0x6f9a94, 0x2e5a5c],                                   /* canal water: shallow, deep */
   people : { skin:[0x6a4630, 0x8a5c3c, 0x4e3222, 0xa87850, 0x3e281c],
              garb:[0x2e5a8a, 0xf0ece0, 0xd8a030, 0xb83a2e, 0x2f8a6a, 0x1e1a18, 0xc8642a, 0x6a3a7a],
@@ -174,7 +185,12 @@ var FAMMAT = {
   leafy  : { tex:null, scale:[3.0,3.0] },
   bark   : { tex:null, scale:[1.5,3.0] },
   dark   : { tex:null, scale:[1,1] },         /* openings */
-  glowmat: { tex:null, scale:[1,1], basic:true }
+  glowmat: { tex:null, scale:[1,1], basic:true },
+  /* SE-basin frontier families (rock.basalt.vesicular, earth.rammed, roof.turf, cloth.felt.boiled) */
+  basalt : { tex:null, scale:[3.0,3.0], proc:'rock' },
+  rammed : { tex:null, scale:[3.0,3.0], proc:'adobe' },
+  turf   : { tex:null, scale:[2.5,2.5], proc:'thatch' },
+  felt   : { tex:null, scale:[2.0,2.0], proc:'cloth' }
 };
 
 /* triangles 7 M -> 10 M (2026-10-05): the canonical eastern-abyss biome (core/biome + biomes/eastabyss) has six species the old

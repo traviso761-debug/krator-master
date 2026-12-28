@@ -46,14 +46,14 @@
    "mapOnly": true
   },
   "ground.glass": {
-   "lib": "ground.obsidian",
+   "lib": "ground.glass.trinitite",
    "scale": [
     4.0,
     4.0
    ],
    "tint": {
-    "keep": 0.9,
-    "mean": 0.3
+    "keep": 0.95,
+    "mean": null
    },
    "roughLift": 0.0,
    "specular": 0.5,

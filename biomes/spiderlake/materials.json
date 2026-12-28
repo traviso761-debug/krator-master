@@ -32,17 +32,17 @@
    "mapOnly": true
   },
   "ground.travertine": {
-   "lib": "ground.travertine.white",
+   "lib": "ground.travertine.degum",
    "scale": [
     2.2,
     2.2
    ],
    "tint": {
-    "keep": 0.9,
+    "keep": 1.0,
     "mean": null
    },
-   "roughLift": 0.22,
-   "specular": 0.32,
+   "roughLift": 0.3,
+   "specular": 0.25,
    "mapOnly": true
   },
   "ground.sphagnum": {
@@ -102,14 +102,14 @@
    "mapOnly": true
   },
   "bark.willow": {
-   "lib": "bark.bark_willow_02",
+   "lib": "bark.willow.spindle",
    "size": 256,
    "scale": [
     2.0,
     3.2
    ],
    "tint": {
-    "keep": 0.3,
+    "keep": 0.35,
     "mean": 0.68
    },
    "roughLift": 0.28,
@@ -258,14 +258,14 @@
    "specular": 0.48
   },
   "silk.pavilion": {
-   "lib": "cloth.felt",
+   "lib": "organic.silk.broodpavilion",
    "size": 256,
    "scale": [
     1.2,
     1.2
    ],
    "tint": {
-    "keep": 0.12,
+    "keep": 0.15,
     "mean": 0.82,
     "contrast": 1.12
    },
@@ -1801,6 +1801,17 @@
      ]
     }
    ]
+  },
+  "silk.bridgecurtain": {
+   "lib": "card.silk.bridgecurtain",
+   "scale": [
+    1,
+    1
+   ],
+   "tint": {
+    "keep": 0.1,
+    "mean": null
+   }
   }
  }
 }

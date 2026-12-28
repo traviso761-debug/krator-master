@@ -10,16 +10,19 @@
 
 > **EVERY GODOT RUN TAKES A LANE (owner, 2026-12-15): at most two Godot jobs on the machine at once.**
 > Headless tests, bakes, imports and probes use either lane:
-> `python tools/harness.py lock --lane auto --stall 60 -- godot --headless ...`. Screenshots and perf runs go to the
-> front of the RTX queue: `python tools/harness.py lock --priority --lane rtx -- godot ...` (`--priority` lives in the
-> scratchpad copy below until it is merged; a windowed non-RTX shot can take `--lane arc` with `--gpu-index 1`). Waiters queue first come, first served; `python tools/harness.py lanes`
-> shows who holds what. Never start Godot outside a lane, and don't wait on a free-memory rule instead: the lane is the
-> gate. If your worktree's `tools/harness.py` has no `lock`, write `origin/main`'s `tools/harness.py` and `tools/cloud_lane.py` into
-> one scratchpad folder and run that copy.
+> `python tools/harness.py lock --desc "<session>: <what, in plain words>" --lane auto --stall 60 -- godot --headless ...`.
+> Screenshots and perf runs go to the front of the RTX queue:
+> `python tools/harness.py lock --desc "..." --priority --lane rtx -- godot ...` (a windowed non-RTX shot can take
+> `--lane arc` with `--gpu-index 1`). **Every queued job names itself and its priority (owner, 2026-12-21):** `lock`
+> refuses to run without `--desc` (or `KRATOR_GPU_DESC`), and the ticket and the lock's owner line carry the description
+> and `priority` (front or normal), which `python tools/harness.py lanes` and the GPU queue pane show. Waiters queue
+> first come, first served, priority jobs first. Never start Godot outside a lane, and don't wait on a free-memory rule
+> instead: the lane is the gate. Until `--desc` is merged into `origin/main`, run the shared copy:
+> `python C:\Users\travi\AppData\Local\Temp\claude\s\550591288708\scratchpad\lanes\harness.py lock --desc ...`.
 
-Krator is a set of procedural Three.js worlds (settlements, building kits,
-biomes). Each one is built from numbered `src/` fragments by its own `build.py`
-into a single self-contained HTML file.
+Krator is a world in Godot 4.7.2 (`godot/`): its open world, biomes, settlements, simulation and combat. It began as a
+set of procedural three.js worlds (settlements, building kits, biomes), each built from numbered `src/` fragments by its
+own `build.py` into a single self-contained HTML file. Those builds are still here, as the source to port or bake from.
 
 Read `README.md` first: it holds the design rules for every build (tagging,
 modularity, the inspector and polygon tools, the standard skybox). `INDEX.md`
@@ -208,14 +211,15 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 | `core/hall/` | `KHALL` (2026-12-07; `core/modhouse/PLAN-GUILD-AND-MERCENARY-HALLS.md`, steps H0-H3 and the groundwork for H4): guild halls and mercenary halls (`[G data]`). A hall is a programme: the rooms and yards a guild needs by its trade and rank (lodge, hall, great hall, by the census of its masters) or a mercenary band by its tradition (`core/region/MERCENARIES-SCOPE.md`, `MC-01` to `MC-12`), each sized by a count, and the ten hiring bourses (`10`); set out as ranges round a yard or fitted into an Ancient shell (`20`: the Watch's police station, the Reliquary's laboratory, at Iziz's measures); every counted thing laid in its room and lit (`30`); a kit's halls are `KHALL.spec(def)` on `core/modhouse` (`40`: Xanadu `XHALL`, the Iziz Vernacular `IZHALL`, the Iron Republic `RHALL`; the two on the Vernacular's helpers share one drawer, `kits/iziz-vernacular/extra/87ha` `vnhDraw`); `50` is the town groundwork (halls by a census, as a city's kit pieces, a band's lodging, a board of notices), called by no page yet. Read `README.md`; tests `node core/hall/test-hall.js`, `test-hall-plan.js`, `test-hall-town.js` |
 | `core/modhouse/` | `KMODHOUSE` (2026-12-05, the owner's ruling): the modular-house record engine every kit's ordinary houses share. A house is a frame cut into slots, a style, one part per slot, rules as plain functions, an edit as a delta by slot id, and the interior as a kits/interiors item from the record. A kit writes its spec with `KMODHOUSE.create(spec)` (Xanadu's `kits/xanadu/extra/88p` is the worked example; Qiblai, Yuni, the Fellgangs, the Lizardmen and Dalab are planned). Modular houses mix with each kit's fixed houses (`[G data]`). Read `README.md`; test `node core/modhouse/test-modhouse.js` |
 | `core/quest/` | `KQUEST` (2026-12-14): quest hooks as records (`[G data]`): a premise a place offers the player, its giver and steps on the site's plan ids, needs and rewards; `hooks/<site>.json` is the one place hooks are tracked (Pinnacle Rock first); Godot reads them with `KQuestHooks` (`godot/krator/quest/`). Read `README.md`; test `node core/quest/test-quest.js` |
-| `godot/` | the Godot project (the port spike): importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
+| `godot/` | **Krator itself**: the Godot 4.7.2 project, where new work goes (`godot/CLAUDE.md` has its rules): native scenes and simulation, importers for each export, shaders, `data/` exports made by `godot/tools/export_spike.py` (`godot/README.md`) |
 | `gallery/` | the shareable gallery page and the script that publishes it |
-| `host/` | the LAN site server: the gallery plus the World Menagerie's pages (`host/README.md`). The Menagerie is embedded at `host/WorldMenagerie/` as a git subtree. Core never references it: `tools/check_insulation.py` |
+| `host/` | the LAN site server: the gallery (`host/README.md`). The Menagerie is its own private repository (`JAT117/WorldMenagerie`, separated 2026-12-23) with its own server; nothing of it is served here. Core never references it: `tools/check_insulation.py` |
 | `archive/` | old scratch and exported snippets. Do not build from it |
 | `painting-to-3d-world.skill` | procedural 3D world, biome, settlement, open-world & sim design skill (`5b`–`5ad`), unpacked at `.claude/skills/painting-to-3d-world/SKILL.md` (mirrored in `.agents/skills/` and `.codex/skills/`). Read before starting a new build or large expansion |
 | `.claude/skills/character-modeling/` | workflow and bug-prevention runbook for characters, procedural garments, RGB layer audits, sculpted 3D `plate_forge.py` armor & spherical helmets (`references/garments-and-armor.md`), procedural/Meshy arms, shields, tassels & Godot-native 1K PBR character kits (`references/arms-props-and-godot-native.md`), rig/animation/IK pitfalls (`references/pitfalls.md`), and setup (`core/charactermodels/CLAUDE.md` holds always-on guardrails). `character-modeling.skill` is the same, zipped |
 | `.claude/skills/krator-props-and-furniture/` | design bar, coordinate contracts, pan-cultural `Socket_*` trade cargo (`godot/data/props/trade/`), animated multi-node hero stations, and Waves A–D zero-orphan runtime wiring (`references/pitfalls-and-wiring.md`) for `kits/catalog/`, `kits/interiors/`, and Godot world props (`kits/catalog/CLAUDE.md` holds always-on guardrails) |
 | `.claude/skills/godot-worldbuilding/` | workflow and 20-pitfall reference (`references/pitfalls.md`) for Godot 4.7.2 hybrid settlements, embodied sims/vehicles, kit/vehicle/biome porting (`tools/kit_pack.py`, `tools/vehicles_pack.py`), Longsong-grade PBR interiors, canonical Krator script signage, volumetric/snapped-sector/battered geometry, and telescopic sky shaders (`godot/CLAUDE.md` holds always-on `godot/` guardrails) |
+| `.claude/skills/grand-interiors/` | building a large walkable interior in Godot at the Sanctum's level (an arcology, a monastery, a palace): the plan audited as data first, one light idea a room, the mason's kit, residents on the sim, floors flooded by physics tests, the building drawing its own sections, a fresh agent's critique, the light recipes and the pitfalls met. The worked example is `godot/sanctum/` (`PLAN.md`, `NOTES.md`) |
 | `.claude/skills/sim-integration/` | bringing a Godot town's sim to Skywatch's rules: the Skywatch-rules audit test, goods in drawn containers with recorded holdings, a carrier for every move, KMoney accounts, the governor, spoilage, the trade screen, tracing the economy bounded stores expose; each town's parity and the module APIs (`references/modules-and-towns.md`), the traps met on Longsong and Esper (`references/pitfalls.md`) |
 
 ## Keep token use down
@@ -223,7 +227,7 @@ The catalog furniture batch keeps indices when a build asks (`KF.batch({indexed:
 These files are big and generated. **Do not open or grep them:**
 `dist/`, `voth.html`, `yuni*.html`, `.syntax*.js`, `.origin.html`,
 `three.min.js`, `*.zip`, `shots/`, `archive/`, `host/site/`, `host/menagerie/`,
-`godot/data/` (the spike's exports; `.ignore` keeps it out of searches), `host/WorldMenagerie/` (the Menagerie's own source: work on it only when asked; `.ignore` keeps it out of repo-wide searches, so name the path to search it).
+`godot/data/` (the spike's exports; `.ignore` keeps it out of searches).
 Pass `--glob '!**/dist/**'` (or search a `src/` folder) when using Grep.
 
 - **Edit only in `src/` and `targets/`.** The HTML is rebuilt from them.
@@ -285,6 +289,7 @@ the browser. New browser-side code goes in the host fragments, not in data or bu
 
 Godot is the canonical version of Krator (owner, 2026-12-07): do not update or republish the Krator Worlds
 gallery any more, and do not ask whether to. The HTML builds are still rebuilt and checked as the rules above say.
+The local copy that `host/` serves on port 8001 is separate: the owner keeps it running as a reference while the port goes on (2026-12-24).
 
 ## Shared and vendored code
 

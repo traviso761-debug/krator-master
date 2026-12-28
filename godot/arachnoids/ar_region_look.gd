@@ -124,10 +124,10 @@ func _ensure_assets() -> void:
 	(_mats["golden_silk"] as StandardMaterial3D).vertex_color_use_as_albedo = true
 	_mats["saltpeter_nitre"] = OhSereneFauna.make_pbr(lib + "rock.gypsum.bedded", tf, Color(0.86, 0.84, 0.78), 0.80, 0.0, Vector3(0.65, 0.65, 0.65), true)
 	_mats["smoky_quartz"] = OhSereneFauna.make_pbr(lib + "rock.quartz.vein", tf, Color(0.34, 0.29, 0.26), 0.56, 0.06, Vector3(0.85, 0.85, 0.85), true)
-	_mats["timber_plank"] = OhSereneFauna.make_pbr(lib + "bark.whorled", tf, Color(0.48, 0.35, 0.23), 0.86, 0.0, Vector3(1.2, 1.4, 1.2), true)
+	_mats["timber_plank"] = OhSereneFauna.make_pbr(lib + "wood.weathered_brown_planks", tf, Color(0.72, 0.56, 0.42), 0.86, 0.0, Vector3(1.2, 1.4, 1.2), true)
 	_mats["hum_carving"] = OhSereneFauna.make_pbr(lib + "bark.carved", tf, Color(0.42, 0.43, 0.45), 0.82, 0.0, Vector3(0.75, 0.75, 0.75), true)
-	_mats["crimson_lacquer"] = OhSereneFauna.make_pbr(lib + "bark.carved", tf, Color(0.58, 0.16, 0.13), 0.62, 0.04, Vector3(1.5, 1.5, 1.5), true)
-	_mats["tin_metal"] = OhSereneFauna.make_pbr(lib + "rock.megabreccia.polished", tf, Color(0.68, 0.70, 0.73), 0.54, 0.34, Vector3(1.6, 1.6, 1.6), true)
+	_mats["crimson_lacquer"] = OhSereneFauna.make_pbr(lib + "wood.lacquer.crimson", tf, Color(0.95, 0.80, 0.78), 0.62, 0.04, Vector3(1.5, 1.5, 1.5), true)
+	_mats["tin_metal"] = OhSereneFauna.make_pbr(lib + "metal.pewter", tf, Color(0.86, 0.88, 0.92), 0.54, 0.34, Vector3(1.6, 1.6, 1.6), true)
 	_mats["tea_brick"] = OhSereneFauna.make_pbr(lib + "foliage.tea.clipped", tf, Color(0.24, 0.32, 0.16), 0.88, 0.0, Vector3(1.8, 1.8, 1.8), true)
 
 	var fl_m := StandardMaterial3D.new()

@@ -40,7 +40,7 @@ the game.
 **The motion** is five gaits and an idle, captured from people, on one stride clock. Speed picks the two nearest. On top of them: the hips
 lead a turn and the shoulders follow, he leans into a change of pace, his head stays steadier than his chest and looks where he is going,
 his fingers close as he runs. A planted foot is held where it came down, by the heel and then by the ball; it lies along the ground,
-rises before a kerb, and lets the hips sink on a slope.
+flat from side to side where the captures stand on its outer edge, rises before a kerb, and lets the hips sink on a slope.
 
 **The skin** has pores and fine lines at their true size, light that bleeds a few millimetres past the edge of a shadow and comes red
 through the ears. **The hair** is strands, 25,000 of crop and 8,200 of beard, each a ribbon turned to the eye and never thinner than the
@@ -89,7 +89,7 @@ it saves (`--ask=savings`: what each cheaper look saves).
   him. What it would take to settle or simulate the cloth on each body is in `PLAN.md`, step 3.
 - He walks, runs, turns, stands and stops. He does not jump, climb, sit, swim, ride, fight or hold anything.
 - His face does not move beyond the eyes, the lids and the breath.
-- The skin's fine relief is drawn by a script: the library has no human skin close up (`core/materials/PROMPTS-NEEDED.md`, section 109).
+- The skin's fine relief is drawn by a script: the library has no human skin close up (`core/materials/PROMPTS-NEEDED.md`, section 110).
 - The idle comes from the 100STYLE captures (CC BY 4.0). Its credit line must ship with the game: `tools/hero_motion/SOURCES.md`.
 
 ## The rim's land and light (`krator/hero/ground`, `hero_light.gd`, `hero_grade.gd`, `tools/hero_ground`)
