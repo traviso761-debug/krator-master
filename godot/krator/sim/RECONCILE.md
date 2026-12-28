@@ -1522,6 +1522,23 @@ exiles' gate (`bp_sim_layer.gd` `LINES`).
   the butchers took 132 kg of 671 raised, and books and paper were a trickle. Sail hemp and books hardly reach the ships, as before.
   No new pictures: nothing drawn was changed.
 
+**Loj Twenny on the registry (2026-12-27, `claude/town-audit-adapters-c95cc8`).** Its two makers run the registry's recipes through
+KTownLines (`lt_sim_layer.gd` `LINES`): the dark beds `fungus_bed` (1.43 kg a hand-hour, was 1.4), the vein `copper_ore` (6.67, was
+2.0; PLAN.md 1.2 has its ore as copper and rare earths). No new recipe. A hand's efficiency, the blight and a strike scale the
+line's rate as before. The cistern keeps its own 15 kg: water is `gathered`, drawn and not made.
+- **The lamps count.** When the fans' man has no wax the hold is unlit, and the registry's penalty falls on the beds and the vein.
+- **The gap station orders 275 kg of ore a day** (the page's 48 lots). With no order all the train carried off read as demand:
+  in twelve days the vein ran up to 11.9 t, and the bins filled.
+- **The Line's purse is made up to 4000 chits as the train comes in**, as a ship's is, and it takes no more than it can pay for. It had
+  run dry and gone on taking ore for nothing.
+- **The loj's allowance.** The chest pays at the market what a house's purse is short of. A house of one wage and five mouths earns 2
+  chits a day and eats 5: two of them missed meals from day 11, the first audit to run past day 10 (nothing here caused it).
+- Four days 25 / 0 with the recipes alone, walking 10.6%, as before the change. Twenty days on the finished code 25 / 0: walking 10.8%, nobody
+  hungry, 300 kg of ore and 200 of mash a day, the allowance 146 chits in all, the chest 2000 to 1737. `ktown_registry_test` 46 / 0;
+  `loj_twenny_test`, `loj_twenny_unrest_test` and `loj_twenny_sim_audit_test` pass.
+- **Left open.** At the shared rate the order needs about a fifth of the 24 miners' hours; the governor slows the vein rather
+  than send them elsewhere. Fewer miners or a larger order is the owner's to say.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

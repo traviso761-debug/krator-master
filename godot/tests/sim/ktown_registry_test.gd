@@ -54,8 +54,30 @@ func _battered_port(reg: RefCounted) -> void:
 	ok("battered port (neg): its porcelain is refused under another polity", not (elsewhere["refused"] as Array).is_empty())
 
 
+## Loj Twenny's works on the registry: its lines pass the Tungang's gate, their goods priced and weighed
+func _loj_twenny(reg: RefCounted) -> void:
+	var lt: Dictionary = (load("res://loj_twenny/lt_sim_layer.gd") as GDScript).get_script_constant_map()
+	var dens: Dictionary = (load("res://loj_twenny/lt_goods.gd") as GDScript).get_script_constant_map()["KG_M3"]
+	var at := {"region": lt["POLITY"], "techs": reg.call("techs", lt["POLITY"])}
+	var bad: Array = []
+	var rate := {}
+	for kind: String in lt["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, lt["LINES"][kind], lt["NAMES"])
+		bad.append_array(got["refused"])
+		for g: String in got["out"]:
+			rate[g] = float(got["out"][g]) / float(got["posts"])
+			if not dens.has(g) or not (lt["PRICE"] as Dictionary).has(g):
+				bad.append("%s: %s" % [kind, g])
+	ok("loj twenny: its works' lines pass its gate, their goods priced and weighed", bad.is_empty(), str(bad))
+	ok("loj twenny: a hand makes 1.43 kg of mash and 6.67 of ore an hour, as anywhere", near(float(rate.get("fungus", 0.0)), 60.0 / 42.0)
+		and near(float(rate.get("ore", 0.0)), 60.0 / 9.0), str(rate))
+	var bare: Dictionary = KTownLines.place(reg, {"region": lt["POLITY"], "techs": []}, lt["LINES"]["vein"], lt["NAMES"])
+	ok("loj twenny (neg): with no techs its vein is refused", not (bare["refused"] as Array).is_empty())
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
+	_loj_twenny(reg)
 	_battered_port(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")

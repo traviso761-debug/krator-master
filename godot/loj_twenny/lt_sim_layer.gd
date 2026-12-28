@@ -40,6 +40,8 @@ const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
+const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const LtGoods := preload("res://loj_twenny/lt_goods.gd")
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
@@ -65,17 +67,21 @@ const CART_M3 := 0.6
 const PRICE := {"fungus": 0.6, "grain": 1.0, "water": 0.0, "wax": 3.0, "ore": 0.5, "plate": 4.0, "ice": 0.5}
 const MARKUP := 1.2
 const SHOP_BUYS := {"fungus": 0.7, "grain": 0.7}
-## the recipes: kg a worker-hour at full rate (laid as KTownWork.recipe records at the works, `_register_places`; the
-## numbers stay the hold's until the shared registry gives them, RECONCILE.md decision 6)
-# the beds' full rate (kg a worker-hour at full efficiency): enough for the hold, the gap station's mash and a margin for a
-# blight's recovery (at 1.0 they made 173 kg a day at full, against the hold's 152 and the rot: no surplus for the south)
-const RECIPE := {"beds": ["fungus", 1.4], "vein": ["ore", 2.0], "cistern": ["water", 15.0]}
+## THE REGISTRY (krator/sim/registry.json, KTownRegistry, KTownLines; RECONCILE.md "Loj Twenny on the registry"): a works
+## kind's lines as [recipe, posts, station kind, power], under the hold's own names for the goods. The vein's ore is copper
+## with rare earths in it (settlements/loj-twenny/PLAN.md), cut with picks; the beds' mushroom is the hold's mash
+const POLITY := "tungang"
+const LINES := {"beds": [["fungus_bed", 4, "fungus_bed", "hand"]], "vein": [["copper_ore", 8, "mine_face", "hand"]]}
+const NAMES := {"fungal": "fungus", "copper-ore": "ore"}
+## water is drawn, not made: the registry has no recipe for it (it is in its `gathered` list), so its rate at the cistern's
+## tap is the hold's own (kg a worker-hour)
+const WATER_HR := 15.0
 const WAX_HR := 0.4                         # the lamps' wax the fans' man burns an hour
 const PLATE_HR := 0.08                      # the plate a Fixer at the bench spends an hour
 const ICE_MELT_DAY := 4.0
 const SPOIL := {"fungus": 0.06}
 const KEEP := {"by": "ice", "goods": ["fungus"], "share": 0.6, "per": 3.0}
-const GOVERN := {"cover": 3.0, "least": {"fungus": 150.0, "ore": 150.0, "water": 150.0}}
+const GOVERN := {"cover": 3.0, "least": {"fungus": 150.0, "ore": 150.0, "water": 150.0}, "minBy": {"ore": 0.1}}
 ## the train: 18 km at 15 m/s each way (LINE_RUN 431 world minutes on the page at its 3 s a minute: 517 game minutes at
 ## the drawn pace), its dwells; first in at 11:30 on day 0
 const TRAIN := {"first": 690.0, "dwell": 120.0, "cycle": 1250.0, "cap_kg": 12000.0, "cap_m3": 40.0}
@@ -83,7 +89,11 @@ const TRAIN_WANTS := {"grain": 4.0, "wax": 4.0, "plate": 4.0}       # days of us
 const G2_STOCK := {"grain": 900.0, "wax": 400.0, "plate": 200.0}
 ## what the gap station eats of the hold's mash a day (the JS: G2.eats 120 servings against the hold's 332, a share of 0.36):
 ## the governor counts it as the trade's demand, so the beds run for it
-const G2_EATS := {"fungus": 55.0}    # what the gap station has to send (the demands' answer)
+## and its standing order for ore (the JS: 48 lots a day at the vein's .35 lot an hour, 2 kg here): the train takes no more, so
+## the vein cuts to the order (with no bound every kilo sent read as demand, and the vein ran up until ore filled the bins)
+const G2_EATS := {"fungus": 55.0, "ore": 275.0}
+## the Line's purse, made up from the Union's stores down the bore each time the train comes in (off the map, as a ship's)
+const LINE_PURSE := 4000.0
 const KRADZ_RUN := {"hour": 10.0, "dwell": 60.0, "cap_kg": 60.0, "cap_m3": 0.2, "target": 40.0}
 ## the turns, their starts; the roles, their counts, turns, homes' sidings and works
 const TURNS := {"A": 6.0, "B": 14.0, "C": 22.0}
@@ -160,7 +170,7 @@ var _task_chain := {}
 var ledger := {}
 var short := {}                # good -> kg wanted and not had, since the last midnight
 var _short_day := {}
-var metrics := {"population": 0, "homeless": 0, "route_failures": 0, "meals": 0, "drinks": 0, "purchases": 0, "pails": 0,
+var metrics := {"allowances": 0, "allowance_chits": 0.0, "gate_refused": [], "line_diag": {}, "batches": {}, "population": 0, "homeless": 0, "route_failures": 0, "meals": 0, "drinks": 0, "purchases": 0, "pails": 0,
 	"caravan_trades": 0, "carried_loads": 0, "carried_kg": 0.0, "porter_trips": 0, "hungry": 0, "walk_min": 0.0, "person_min": 0.0,
 	"store_pieces_assumed": [], "player_trades": 0, "bells": 0, "undelivered_kg": 0.0, "wage": 0.0}
 var kmoney: RefCounted = null
@@ -174,6 +184,8 @@ var seats: RefCounted = null
 var player_inv: RefCounted = null
 var _shop := {}
 var stewards: Array = []
+var _reg: RefCounted = null     # the shared registry (KTownRegistry)
+var lamps_lit := true           # the fans' man had wax for the hold's lamps the last hour he burned it
 var strikes := {}              # cls -> {until, share}
 var crisis: RefCounted = null
 var turns_rung: Array = []
@@ -333,12 +345,20 @@ func _register_places() -> void:
 				p3["posts"] = 3
 			"post":
 				p3["posts"] = 2
-	for k: String in RECIPE.keys():
-		for id3: String in place_ids:
-			if str((places[id3] as Dictionary)["kind"]) == k:
-				# one batch an hour makes the worker-hour's kg (the recipe's own numbers, the registry later)
-				(places[id3] as Dictionary)["recipe"] = KTownWork.recipe("lt." + k, {}, {RECIPE[k][0]: RECIPE[k][1]}, 60.0,
-					{"trade": k, "out_good": RECIPE[k][0], "rate": RECIPE[k][1]})
+	_reg = KTownRegistry.shared()
+	var techs: Array = _reg.call("techs", POLITY)
+	for id3: String in place_ids:
+		var p4: Dictionary = places[id3]
+		if LINES.has(str(p4["kind"])):
+			var got: Dictionary = KTownLines.place(_reg, {"region": POLITY, "techs": techs}, LINES[str(p4["kind"])], NAMES)
+			for why: String in got["refused"]:
+				push_warning("loj twenny: %s cannot run %s" % [id3, why])
+				(metrics["gate_refused"] as Array).append("%s:%s" % [id3, why])
+			p4["lines"] = got["lines"]
+			p4["hold"] = []
+			p4["recipe"] = {"in": got["in"], "out": got["out"]}
+		elif str(p4["kind"]) == "cistern":
+			p4["recipe"] = KTownWork.recipe("lt.cistern", {}, {"water": WATER_HR}, 60.0, {"trade": "cistern"})
 
 
 ## a room's standing spots: a 0.9 m grid in its box, clear of its furniture
@@ -1183,6 +1203,7 @@ func _buy(c: Dictionary, hh: Dictionary) -> void:
 		if str((st as Array)[0]) == "WATER":
 			to_cistern = true
 	var water := 0.0 if not to_cistern else clampf(n * MEALS_DAY * float(MEAL["water"]) * 3.0 - float((hh["pantry"] as Dictionary).get("water", 0.0)), 0.0, float(c["carry_kg"]) * 0.7)
+	_loj_allowance(c, hh, n)
 	for g: String in ["fungus", "grain"]:
 		var want := n * MEALS_DAY * float(MEAL[g]) * 3.0 - float((hh["pantry"] as Dictionary).get(g, 0.0)) - float((c["bag"] as Dictionary).get(g, 0.0))
 		var price := float(PRICE[g]) * MARKUP
@@ -1200,6 +1221,20 @@ func _buy(c: Dictionary, hh: Dictionary) -> void:
 		bought += q
 	if bought > 0.0:
 		metrics["purchases"] = int(metrics["purchases"]) + 1
+
+
+## the loj feeds its own: what a house's purse is short of for the food it came for, out of the loj's chest (a house with one
+## wage and five mouths earns two chits a day and eats five: its larder was bare in ten days, where Esper and Battered Port
+## give a dole)
+func _loj_allowance(c: Dictionary, hh: Dictionary, n: float) -> void:
+	var bill := 0.0
+	for g: String in ["fungus", "grain"]:
+		var want := n * MEALS_DAY * float(MEAL[g]) * 3.0 - float((hh["pantry"] as Dictionary).get(g, 0.0)) - float((c["bag"] as Dictionary).get(g, 0.0))
+		bill += maxf(0.0, minf(want, _pantry_room(hh, g))) * float(PRICE[g]) * MARKUP
+	var paid := _pay(CHEST, str(hh["purse"]), bill - _bal(str(hh["purse"])), "the loj's allowance")
+	if paid > 0.0:
+		metrics["allowances"] = int(metrics["allowances"]) + 1
+		metrics["allowance_chits"] = float(metrics["allowance_chits"]) + paid
 
 
 func _draw_water(c: Dictionary, hh: Dictionary) -> void:
@@ -1434,6 +1469,12 @@ func _train_in(cv: Dictionary) -> void:
 			cargo[g] = minf(want, _room(cargo, float(cv["cap_kg"]), float(cv["cap_m3"]), g))
 	cv["extra"] = {}
 	cv["cargo"] = cargo
+	# the ore this train is to take: the order since the last one, and what that one went short of (at most a train's worth)
+	var per: float = float(G2_EATS["ore"]) * float(TRAIN["cycle"]) / 1440.0
+	cv["ore_left"] = per + minf(float(cv.get("ore_left", 0.0)), per)
+	var lack: float = LINE_PURSE - _bal(LINE)
+	if lack >= 0.01:
+		kmoney.call("mint", LINE, int(round(lack * KMoney.MINOR)), "the Line's purse")
 	for g2: String in cargo.keys():
 		_book("imported", g2, float(cargo[g2]))
 	metrics["caravan_trades"] = int(metrics["caravan_trades"]) + 1
@@ -1453,6 +1494,10 @@ func _train_tick(cv: Dictionary) -> void:
 	for g2: String in ["ore", "fungus"]:
 		var q2 := minf(float((st["stock"] as Dictionary).get(g2, 0.0)), 80.0)
 		q2 = minf(q2, _room(cg, float(cv["cap_kg"]), float(cv["cap_m3"]), g2))
+		q2 = minf(q2, _bal(LINE) / float(PRICE[g2]))     # (no more than the Line can pay for)
+		if g2 == "ore":
+			q2 = minf(q2, float(cv["ore_left"]))
+			cv["ore_left"] = float(cv["ore_left"]) - maxf(q2, 0.0)
 		if q2 > 0.0:
 			q2 = _take(st["stock"], g2, q2)
 			cg[g2] = float(cg.get(g2, 0.0)) + q2
@@ -1563,6 +1608,7 @@ func _produce_hour() -> void:
 		var kind := str(p["kind"])
 		if kind == "fans" and n_present > 0.0:
 			var w := _take(p["stock"], "wax", WAX_HR)
+			lamps_lit = w >= 0.5 * WAX_HR
 			if w > 0.0:
 				_book("consumed", "wax", w)
 			_short("wax", WAX_HR - w)
@@ -1581,7 +1627,15 @@ func _produce_hour() -> void:
 		var cl := "beds" if kind == "beds" else ("vein" if kind == "vein" else "")
 		if cl != "" and strikes.has(cl) and clock_min < float(strikes[cl]["until"]):
 			k *= 1.0 - float(strikes[cl]["share"])
-		# each hand present makes the recipe's worker-hour at its own efficiency (the meters' band), not a crew share
+		# the registry's lines on the hands present, at their mean efficiency; in the dark when the lamps have no wax
+		if p.has("lines"):
+			var r: Dictionary = KTownLines.run(p, int(n_present), {"now_h": clock_min / 60.0, "k": k * eff / n_present,
+				"space": {"indoor": true, "windows": 0, "light": lamps_lit}, "table": _reg.call("table"), "dens": LtGoods.KG_M3,
+				"diag": metrics["line_diag"], "batches": metrics["batches"]})
+			for g_l: String in (r["made"] as Dictionary):
+				_book("made", g_l, float(r["made"][g_l]))
+			continue
+		# (the cistern) each hand present draws the worker-hour's water at its own efficiency (the meters' band)
 		for g_out: String in (rc["out"] as Dictionary).keys():
 			var out := eff * float(rc["out"][g_out]) * KTownWork.per_hour(rc) * k
 			var q := _put(p, g_out, out)
