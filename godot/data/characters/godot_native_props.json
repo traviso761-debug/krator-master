@@ -20934,6 +20934,91 @@
    "name": "PF-08 Bargewrecker Smoked Lake Eel in Oiled Paper",
    "glb": "pieces/props/Bite_BdtBargewreckerEel.glb",
    "godot_native": true
+  },
+  {
+   "label": "BF-11 Black Ninth Yard Broom of Birch Twigs on a Crooked Stick",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "support": [
+    0.0,
+    0.2,
+    0.0,
+    0.0,
+    0.58,
+    0.0
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-11",
+   "id": "bdt_xb_twig_broom",
+   "name": "BF-11 Black Ninth Yard Broom of Birch Twigs on a Crooked Stick",
+   "glb": "pieces/props/bdt_xb_twig_broom.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 the Shadow Abbot's Prayer Beads of Iron Caltrops, Eight and a Ninth",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.058,
+    0.02,
+    0.415
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-11",
+   "hero": "Shadow Abbot",
+   "id": "bdt_xb_caltrop_rosary",
+   "name": "BF-11 the Shadow Abbot's Prayer Beads of Iron Caltrops, Eight and a Ninth",
+   "glb": "pieces/props/bdt_xb_caltrop_rosary.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 Black Ninth Tally Stick, Eight Notches Wound with the Vats' Threads and a Ninth Burnt",
+   "hand": "R",
+   "kind": "tool",
+   "grip": "fist",
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-11",
+   "id": "bdt_xb_tally_stick",
+   "name": "BF-11 Black Ninth Tally Stick, Eight Notches Wound with the Vats' Threads and a Ninth Burnt",
+   "glb": "pieces/props/bdt_xb_tally_stick.glb",
+   "godot_native": true
+  },
+  {
+   "label": "BF-11 the Cord of Eight Threads, a Thread from Each Vat, through a Ninth Ring of Iron",
+   "hand": "L",
+   "kind": "tool",
+   "grip": "fist",
+   "hang": [
+    0,
+    0,
+    1
+   ],
+   "hang_clear": [
+    0.06,
+    0.02,
+    0.425
+   ],
+   "people": "bandits",
+   "culture_label": "Bandits & Outlaws",
+   "subset": "Outlaw Tokens",
+   "band": "BF-11",
+   "id": "bdt_xb_cord_of_eight",
+   "name": "BF-11 the Cord of Eight Threads, a Thread from Each Vat, through a Ninth Ring of Iron",
+   "glb": "pieces/props/bdt_xb_cord_of_eight.glb",
+   "godot_native": true
   }
  ]
 }

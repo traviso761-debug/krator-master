@@ -43,6 +43,10 @@ var _rest := PackedVector3Array()        # per particle: its place in the mesh a
 var _bone := PackedInt32Array()          # 4 a particle: the skeleton's bones
 var _bind: Array = []                    # 4 a particle: the binds (Transform3D)
 var _w := PackedFloat32Array()           # 4 a particle
+var _slot := PackedInt32Array()          # 4 a particle: which of _mats moves it (-1: no weight)
+var _mbone := PackedInt32Array()         # per matrix: the skeleton's bone, and its bind
+var _mbind: Array[Transform3D] = []
+var _mats: Array[Transform3D] = []       # per bone in use: its pose now, times its bind
 var _a := PackedVector3Array()           # animated places
 var _an := PackedVector3Array()          # animated normals
 var _x := PackedVector3Array()
@@ -54,6 +58,8 @@ var _len_e := PackedFloat32Array()
 var _maxd := PackedFloat32Array()        # per row
 var _drive := PackedFloat32Array()       # per row
 var _edge := PackedFloat32Array()        # per particle: 0 inside, 1 on a free edge or the hem
+var _lo := PackedVector3Array()          # per row: the box its particles stand in, for the limbs
+var _hi := PackedVector3Array()
 var _nsign := 1.0
 var _acc := 0.0
 var _t := 0.0
@@ -154,6 +160,20 @@ func _setup(p_fig: Node, p_mi: MeshInstance3D) -> void:
 				_bone.append(int(pair[0]))
 				_bind.append(pair[1])
 	var n := cols * rows
+	var slot_of := {}
+	for q in n * 4:
+		var b := _bone[q]
+		if _w[q] <= 0.0:
+			_slot.append(-1)
+			continue
+		if not slot_of.has(b):
+			slot_of[b] = _mbone.size()
+			_mbone.append(b)
+			_mbind.append(_bind[q])
+		_slot.append(int(slot_of[b]))
+	_mats.resize(_mbone.size())
+	_lo.resize(rows)
+	_hi.resize(rows)
 	_a.resize(n)
 	_an.resize(n)
 	_x.resize(n)
@@ -266,22 +286,16 @@ func sway(dt: float) -> void:
 
 func _animated() -> void:
 	# as the GPU skins it: the sum of (the bone's pose now, times its bind) by weight
-	var cache := {}
+	for k in _mbone.size():
+		_mats[k] = sk.get_bone_global_pose(_mbone[k]) * _mbind[k]
 	var n := cols * rows
 	for i in n:
 		var p := Vector3.ZERO
-		for q in 4:
-			var wq := _w[i * 4 + q]
-			if wq <= 0.0:
-				continue
-			var b := _bone[i * 4 + q]
-			var m: Transform3D
-			if cache.has(b):
-				m = cache[b]
-			else:
-				m = sk.get_bone_global_pose(b) * (_bind[i * 4 + q] as Transform3D)
-				cache[b] = m
-			p += (m * _rest[i]) * wq
+		var at := _rest[i]
+		for q in range(i * 4, i * 4 + 4):
+			var s := _slot[q]
+			if s >= 0:
+				p += (_mats[s] * at) * _w[q]
 		_a[i] = p
 	for r in rows:
 		for ci in cols:
@@ -345,21 +359,47 @@ func step(dt: float, caps: Array) -> void:
 			_xp[i] = _x[i]
 			_x[i] = _x[i] + v + acc * (H * H)
 		for it in 2:
-			# across and on the diagonals: a sheet
+			# across and on the diagonals: a sheet. Each pair is drawn toward its length, half at either end (written out: a great cloak
+			# has some 2,200 pairs, and in GDScript the call for each cost more than the sum in it)
 			for r in range(1, rows):
+				var below := r < rows - 1
 				for ci in cols:
 					var i := r * cols + ci
+					var p := _x[i]
 					if ci < cols - 1:
-						_pair(i, i + 1, _len_h[i], 0.45)
-					if r < rows - 1:
-						if ci < cols - 1:
-							_pair(i, i + cols + 1, _len_d[i], 0.30)
-						if ci > 0:
-							_pair(i, i + cols - 1, _len_e[i], 0.30)
+						var j := i + 1
+						var q := _x[j]
+						var d := q - p
+						var l := d.length()
+						if l >= 1e-7:
+							d *= 0.5 * 0.45 * (l - _len_h[i]) / l
+							p += d
+							_x[j] = q - d
+						if below:
+							j = i + cols + 1
+							q = _x[j]
+							d = q - p
+							l = d.length()
+							if l >= 1e-7:
+								d *= 0.5 * 0.30 * (l - _len_d[i]) / l
+								p += d
+								_x[j] = q - d
+					if below and ci > 0:
+						var j2 := i + cols - 1
+						var q2 := _x[j2]
+						var d2 := q2 - p
+						var l2 := d2.length()
+						if l2 >= 1e-7:
+							d2 *= 0.5 * 0.30 * (l2 - _len_e[i]) / l2
+							p += d2
+							_x[j2] = q2 - d2
+					_x[i] = p
 			# the animated pose near the collar, the length down each column (hard, from the top), the two clamps
 			for r in rows:
 				var dr := _drive[r]
 				var md := _maxd[r]
+				var lo := Vector3.INF
+				var hi := -Vector3.INF
 				for ci in cols:
 					var i := r * cols + ci
 					var p := _x[i]
@@ -382,7 +422,13 @@ func step(dt: float, caps: Array) -> void:
 					if inw < -BACKSTOP:
 						p -= _an[i] * (inw + BACKSTOP)
 					_x[i] = p
-			# the limbs
+					lo = lo.min(p)
+					hi = hi.max(p)
+				# (a row held to its animated place has no box of its own: always looked at)
+				_lo[r] = lo if dr < 1.0 else -Vector3.INF
+				_hi[r] = hi if dr < 1.0 else Vector3.INF
+			# the limbs. A limb is near a few rows of a long cloak only: a row whose box it does not reach is left at once, and so is a
+			# particle outside the limb's own box. The rest is reckoned as before, so nothing moves otherwise than it did
 			for cp_v: Variant in caps:
 				var cp: Dictionary = cp_v
 				var ca: Vector3 = cp["a"]
@@ -390,18 +436,48 @@ func step(dt: float, caps: Array) -> void:
 				var lsq := maxf(ab.length_squared(), 1e-9)
 				var rr := float(cp["r"]) + CAP_PAD
 				var r0 := int(cp.get("row0", 2))
-				for i in range(r0 * cols, n):
-					var p := _x[i]
-					var q := ca + ab * clampf((p - ca).dot(ab) / lsq, 0.0, 1.0)
-					var d := p - q
-					var dl := d.length_squared()
-					if dl < rr * rr and dl > 1e-10:
+				var out_only := bool(cp.get("out", false))
+				var along := bool(cp.get("along", false))
+				var reach := Vector3.ONE * (rr + 1e-4)
+				var c_lo := ca.min(ca + ab) - reach
+				var c_hi := ca.max(ca + ab) + reach
+				for r in range(r0, rows):
+					var lo := _lo[r]
+					var hi := _hi[r]
+					if lo.y > c_hi.y or hi.y < c_lo.y or lo.x > c_hi.x or hi.x < c_lo.x or lo.z > c_hi.z or hi.z < c_lo.z:
+						continue
+					for i in range(r * cols, (r + 1) * cols):
+						var p := _x[i]
+						if p.x < c_lo.x or p.x > c_hi.x or p.z < c_lo.z or p.z > c_hi.z:
+							continue
+						var q := ca + ab * clampf((p - ca).dot(ab) / lsq, 0.0, 1.0)
+						var d := p - q
+						var dl := d.length_squared()
+						if dl >= rr * rr or dl <= 1e-10:
+							continue
+						if along:
+							# (an arm under a cloak: from wherever in the limb the point is, straight out along the sheet's own normal. An edge
+							# the arm only brushes moves a little, one that it crosses is not thrown from its one side to the other)
+							var nb := _an[i]
+							var m := nb - ab * (nb.dot(ab) / lsq)
+							var mm := maxf(m.length_squared(), 0.2)
+							var dm := d.dot(m)
+							var y := p + nb * ((sqrt(maxf(dm * dm + mm * (rr * rr - dl), 0.0)) - dm) / mm)
+							_x[i] = y
+							_xp[i] = _xp[i].lerp(y, 0.35)
+							_lo[r] = _lo[r].min(y)
+							_hi[r] = _hi[r].max(y)
+							continue
 						# out on the side the animated place is on (never through to the limb's far side)
-						var want := _a[i] - q
+						# (`out`: a leg behind a cloak that hangs to the heels may be past the animated place: always out from the body)
+						var want := _an[i] if out_only else _a[i] - q
 						if d.dot(want) < 0.0 and want.length_squared() > 1e-8:
 							d = want
-						_x[i] = q + d.normalized() * rr
-						_xp[i] = _xp[i].lerp(_x[i], 0.35)      # the limb's friction
+						var z := q + d.normalized() * rr
+						_x[i] = z
+						_xp[i] = _xp[i].lerp(z, 0.35)          # the limb's friction
+						_lo[r] = _lo[r].min(z)
+						_hi[r] = _hi[r].max(z)
 			# the backstop last: nothing done above may leave the cloth in behind its animated place
 			for i in range(cols, n):
 				var inw2 := (_x[i] - _a[i]).dot(_an[i])
@@ -430,16 +506,6 @@ func step(dt: float, caps: Array) -> void:
 	_tex_n.update(_img_n)
 	mat.set_shader_parameter("kcape_wh", Vector3(float(cols), float(rows), 1.0))
 	last_ms = float(Time.get_ticks_usec() - t0) / 1000.0
-
-
-func _pair(i: int, j: int, rest_len: float, k: float) -> void:
-	var d := _x[j] - _x[i]
-	var l := d.length()
-	if l < 1e-7:
-		return
-	var c := d * (0.5 * k * (l - rest_len) / l)
-	_x[i] += c
-	_x[j] -= c
 
 
 ## how far the hem is from its animated place now (a test's number), and the deepest any particle is in behind its own

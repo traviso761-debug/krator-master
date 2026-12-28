@@ -10,7 +10,13 @@ a conflict, reported, the merged value kept. `tier_patches` are applied as the f
 replaced, other positive shares rescaled, 0.0-share tiers last). Items and props: the manifest's are upserted in place,
 and those its previous version had and it no longer has are removed. base_godot_native.gshapes.bin is rebuilt.
 
+When a tier's builder moves from one script to another, the first script's manifest gives its pieces up and nothing else in
+it has changed: name it with --drops-of. The pieces and props its previous version held and it no longer holds leave the
+merged files; nothing of it is applied (it may be older than what was merged since). An outfit that still wears a piece
+dropped this way stops the run before anything is written.
+
   python godot/tools/godot_native_garments/patch_native_overlay.py out/z_bandits_cluster2_manifest.json [...] [--base-rev HEAD]
+      [--drops-of out/z_outlaw_w2_desert_xanadu_manifest.json ...]
 """
 from __future__ import annotations
 
@@ -157,9 +163,42 @@ def _load_nat_kit(body: str) -> Dict[str, Any]:
     return {"body": body, "items": [], "roles": {}}
 
 
+def _manifest_path(name: str) -> Path:
+    mp = Path(name)
+    if not mp.is_absolute():
+        mp = (Path.cwd() / mp) if (Path.cwd() / mp).exists() else (HERE / mp)
+    return mp
+
+
+def given_up(mp: Path, base_rev: str) -> Dict[str, set]:
+    """what a manifest's previous version held and it no longer holds: garment ids by body, prop ids under the key props."""
+    new = json.loads(mp.read_text(encoding="utf-8"))
+    old = _git_json(base_rev, mp) or {}
+    ids = lambda d, key: {it["id"] for it in d.get(key) or []}
+    out = {body: ids(old, f"{sex}_items") - ids(new, f"{sex}_items") for sex, body in mno.BODY_SPECS}
+    out["props"] = ids(old, "props") - ids(new, "props")
+    return out
+
+
+def dangling(peoples: List[Dict[str, Any]], kits: Dict[str, Dict[str, Any]], props: List[Dict[str, Any]], gone: Dict[str, set]) -> List[str]:
+    """the outfits that wear or hold something in `gone` that is in no kit now"""
+    out: List[str] = []
+    here = {p["id"] for p in props}
+    for sex, body in mno.BODY_SPECS:
+        kit = {it["id"] for it in kits[body]["items"]}
+        for p in peoples:
+            for tid, o in ((p.get("outfits") or {}).get(sex) or {}).items():
+                if not isinstance(o, dict):
+                    continue
+                out += [f"{p['id']} {sex} {tid} {k}: {v}" for k, v in o.items() if isinstance(v, str) and v in gone[body] and v not in kit]
+                out += [f"{p['id']} {sex} {tid} hold {k}: {v}" for k, v in (o.get("hold") or {}).items() if v in gone["props"] and v not in here]
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("manifests", nargs="+")
+    ap.add_argument("--drops-of", nargs="+", default=[], metavar="MANIFEST", help="manifests that only gave pieces up: these pieces leave the merged files")
     ap.add_argument("--base-rev", default="HEAD")
     ap.add_argument("--no-gshapes", action="store_true")
     opt = ap.parse_args(argv)
@@ -170,10 +209,17 @@ def main(argv=None) -> int:
     kits = {b: _load_nat_kit(b) for _, b in mno.BODY_SPECS}
     base_peoples = {p["id"]: p for p in json.loads((GCD / "peoples.json").read_text(encoding="utf-8"))["peoples"] if isinstance(p, dict)}
     conflicts: List[str] = []
-    for mp_s in opt.manifests:
-        mp = Path(mp_s)
-        if not mp.is_absolute():
-            mp = (Path.cwd() / mp) if (Path.cwd() / mp).exists() else (HERE / mp)
+    gone: Dict[str, set] = {body: set() for _, body in mno.BODY_SPECS}
+    gone["props"] = set()
+    for mp in map(_manifest_path, opt.drops_of):
+        g = given_up(mp, opt.base_rev)
+        for key, ids in g.items():
+            gone[key] |= ids
+        for _, body in mno.BODY_SPECS:
+            kits[body]["items"] = [it for it in kits[body]["items"] if it["id"] not in g[body]]
+        props = [p for p in props if p["id"] not in g["props"]]
+        print(f"dropped what {mp.name} gave up: " + ", ".join(f"{len(ids)} {key}" for key, ids in g.items() if ids))
+    for mp in map(_manifest_path, opt.manifests):
         new = json.loads(mp.read_text(encoding="utf-8"))
         old = _git_json(opt.base_rev, mp) or {}
         by_id = {p["id"]: i for i, p in enumerate(peoples)}
@@ -224,6 +270,11 @@ def main(argv=None) -> int:
         d_msg = f", deleted_outfits={n_deleted}" if n_deleted else ""
         print(f"applied {mp.name}: people={bool(ppl)}, tier_patches={sum(len(v) for v in tps.values())}{d_msg}, "
               f"items {len(new.get('male_items', []))}M + {len(new.get('female_items', []))}F{g_msg}, props {len(new.get('props', []))}")
+    if any(gone.values()):
+        left = dangling(peoples, kits, props, gone)
+        if left:
+            print("NOTHING WRITTEN: still worn or held, though given up:\n  " + "\n  ".join(left))
+            return 1
     _write(GCD / "godot_native_peoples.json", json.dumps({"peoples": peoples}, indent=1))
     if props != orig_props:
         _write(GCD / "godot_native_props.json", json.dumps({"props": props}, indent=1))

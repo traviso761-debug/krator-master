@@ -5184,6 +5184,12 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: i
 	var use_crease: bool = bool(it.get("crease_uv2", false)) and has_uv2_attr
 	pm.set_shader_parameter("crease_uv2", use_crease)
 	pm.set_shader_parameter("edge_bevel", float(it.get("edge_bevel", 0.006)))
+	if it.has("over_robe"):
+		pm.set_shader_parameter("kcape_over", float(it["over_robe"]))
+	if it.has("true_inside"):
+		pm.set_shader_parameter("true_inside", bool(it["true_inside"]))
+	if it.has("matt"):
+		pm.set_shader_parameter("matt_k", float(it["matt"]))
 	var has_tan_attr: bool = (surf_fmt & Mesh.ARRAY_FORMAT_TANGENT) != 0 or bool(it.get("mesh_tangents", false))
 	pm.set_shader_parameter("mesh_tangents", has_tan_attr)
 
@@ -7400,6 +7406,108 @@ func _skirt_caps() -> Array:
 	return caps
 
 
+## a kit item's `feet_out`: cloth that hangs to the heels (a robe, a great cloak: the Black Ninth's) is kept off the feet too. A
+## foot lifted behind in a stride came out through such a hem; a kilt or a short cape never meets one, so only an item that asks
+func _feet_out(p_mi: Variant) -> bool:
+	return bool(_worn_item(p_mi).get("feet_out", false))
+
+
+func _worn_item(p_mi: Variant) -> Dictionary:
+	if p_mi == null or not is_instance_valid(p_mi) or not (p_mi as Node).has_meta("part"):
+		return {}
+	return _item_of((p_mi as Node).get_meta("part"))
+
+
+## a kit item's `over_arms`, [left, right] m: a sheet that hangs over the arms (the Black Ninth's cloaks, shawls and felts). The step sends the cloth
+## to the side of a limb that its animated place is on; an arm swung right back is past that place, and cuffs and hands stood out of the
+## cloak. From under such a sheet an arm always pushes out, its sleeve (so much thicker at the forearm than the arm's own capsule) and its
+## hand too. 0: an arm the sheet leaves bare: that one goes by the step's own rule down to the middle of the forearm (or the sheet would climb
+## its elbow), and only what swings through the sheet's edge, wrist and hand, pushes it out. The second pair of arms is left out where a body has
+## the one: its joints are there all the same, at rest, held out from the sides, and a cloak's edge caught on hands nobody sees
+const HAND_OVER := 1.2                   # the hand's capsule in forearm radii, wrist to ring finger: from there it reaches the little finger's edge and the thumb
+func _arms_under(caps: Array, sleeves: Array) -> Array:
+	var out: Array = []
+	for c: Dictionary in caps:
+		var nm := String(c.get("arm", ""))
+		if nm == "":
+			out.append(c)
+			continue
+		if nm.contains("2") and not four_arms:
+			continue
+		var sleeve := float(sleeves[0 if nm.begins_with("Left") else 1])
+		var fore := nm.contains("Fore")
+		if sleeve <= 0.0 and not fore:
+			out.append(c)
+			continue
+		var d := c.duplicate()
+		d["r"] = float(c["r"]) + sleeve * (1.0 if fore else 0.4)
+		d["along"] = true
+		if sleeve <= 0.0:
+			var mid := (c["a"] as Vector3).lerp(c["b"], 0.5)
+			var bare := c.duplicate()
+			bare["b"] = mid
+			out.append(bare)
+			d["a"] = mid
+		out.append(d)
+		var tip := skeleton.find_bone(nm.replace("ForeArm", "HandRing3")) if fore else -1
+		if tip >= 0:
+			out.append({"a": c["b"], "b": _gp(tip).origin, "r": float(c["r"]) * HAND_OVER, "row0": 2, "along": true})
+	return out
+
+
+const FOOT_CLEAR := 0.030                # a robe's own vertices off the feet, in its shader: a boot's corners stand 18 mm out of the capsules below
+const ROBE_CLEAR := 0.024                # a cloak over such a robe, farther off the legs than the robe they push out: the two cloths do not meet each other
+
+
+## each foot as a capsule from the heel to the toes, the shader's own line (_foot_ends), in both cloth steps' terms; ia, ib, ir a second
+## one over the instep, where a boot's upper stands a finger clear of that line and of the shin's: for a robe's shader alone (_feet_to)
+func _foot_caps() -> Array:
+	var out: Array = []
+	for cp_v: Variant in _caps:
+		var c: Dictionary = cp_v
+		if c.get("pa") != null:
+			continue
+		var nm := skeleton.get_bone_name(int(c["a"]))
+		if nm.contains("UpLeg") or not nm.ends_with("Leg"):
+			continue
+		var side := "Left" if nm.contains("Left") else "Right"
+		var foot := skeleton.find_bone(side + "Foot")
+		var toe := skeleton.find_bone(side + "ToeBase")
+		if foot < 0 or toe < 0:
+			continue
+		var r := _foot_r(c)
+		var e := _foot_ends(0 if side == "Left" else 1, r, _gp(foot).origin, _gp(toe).origin)
+		r += 0.006                                              # (and the felt of a boot)
+		var pa := _gp(foot).origin
+		var pb := _gp(toe).origin
+		var f := (pb - pa).normalized()
+		var n := (pa - _gp(int(c["a"])).origin).normalized()
+		n = (n - f * n.dot(f)).normalized()
+		out.append({"a": e[0], "b": e[1], "r": r, "ra": r, "rb": r, "shin": true, "side": side.left(1), "bend": 0.0, "row0": 2, "out": true,
+			"ia": pa - n * 0.010 + f * 0.030, "ib": pb - n * 0.010 - f * 0.020, "ir": r - 0.002})
+	return out
+
+
+## the shader of a robe or a cloak to the heels keeps each vertex off the feet too, as a skirt's does off the shins: the cloth step moves
+## one point in two or four columns (9 cm by 10 at a robe's hem), and a heel or an instep came through between them. `sheet`: a cloak
+func _feet_to(mat: ShaderMaterial, feet: Array, clear: float, lines: Array, sheet := false) -> void:
+	if mat == null:
+		return
+	var fa: Array = []
+	var fb: Array = []
+	for c: Dictionary in feet:
+		for k: Array in lines:
+			var a: Vector3 = c[k[0]]
+			var b: Vector3 = c[k[1]]
+			fa.append(Vector4(a.x, a.y, a.z, float(c[k[2]]) + clear))
+			fb.append(Vector4(b.x, b.y, b.z, 1.0 if sheet else 0.0))
+	while fa.size() < 4:
+		fa.append(Vector4.ZERO)
+		fb.append(Vector4.ZERO)
+	mat.set_shader_parameter("kfeet_a", fa)
+	mat.set_shader_parameter("kfeet_b", fb)
+
+
 func _skirts_step(dt: float) -> void:
 	if not skirt_sim or not cloth:
 		_skirts_off()
@@ -7417,9 +7525,16 @@ func _skirts_step(dt: float) -> void:
 	if _skirts.is_empty():
 		return
 	var caps := _skirt_caps()
+	var feet: Array = []
 	for sk_v: Variant in _skirts:
 		(sk_v as RefCounted).set("wind", cape_wind)
-		(sk_v as RefCounted).call("step", dt, caps)
+		var use := caps
+		if _feet_out((sk_v as RefCounted).get("mi")):
+			if feet.is_empty():
+				feet = _foot_caps()
+			use = caps + feet
+			_feet_to((sk_v as RefCounted).get("mat"), feet, FOOT_CLEAR, [["a", "b", "r"], ["ia", "ib", "ir"]])
+		(sk_v as RefCounted).call("step", dt, use)
 	_skirts_on = true
 
 
@@ -7460,10 +7575,27 @@ func _capes_step(dt: float) -> void:
 		if not (leg or nm.contains("Arm")):
 			continue
 		var ends := _cap_ends(c)
-		caps.append({"a": ends[0], "b": ends[1], "r": float(c["r"]), "row0": 2})
+		caps.append({"a": ends[0], "b": ends[1], "r": float(c["r"]), "row0": 2, "leg": leg, "arm": "" if leg else nm})
+	var long_caps: Array = []
+	var feet: Array = []
 	for cape_v: Variant in _capes:
 		(cape_v as RefCounted).set("wind", cape_wind)
-		(cape_v as RefCounted).call("step", dt, caps)
+		var use := caps
+		if _feet_out((cape_v as RefCounted).get("mi")):
+			if long_caps.is_empty():
+				feet = _foot_caps()
+				for c: Dictionary in caps + feet:
+					var d := c.duplicate()
+					d["out"] = bool(d.get("leg", true))
+					if d["out"]:
+						d["r"] = float(d["r"]) + ROBE_CLEAR
+					long_caps.append(d)
+			use = long_caps
+			_feet_to((cape_v as RefCounted).get("mat"), feet, ROBE_CLEAR + FOOT_CLEAR, [["a", "b", "r"]], true)
+		var sleeves: Variant = _worn_item((cape_v as RefCounted).get("mi")).get("over_arms")
+		if sleeves is Array:
+			use = _arms_under(use, sleeves)
+		(cape_v as RefCounted).call("step", dt, use)
 	_capes_on = true
 
 
