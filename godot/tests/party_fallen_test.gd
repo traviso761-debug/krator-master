@@ -5,7 +5,8 @@ extends "res://tests/character/lying_test.gd"
 ## Struck down, or thrown off their feet, dead or out cold: they lie on the ground, at rest, and stay so while the others
 ## fight on. Woken in the fight, come to after it, or up and away: they get up from where they lie; nobody jumps, turns
 ## about, slides or goes down again. One bound from the slope is upright. And the dead of Esper (esper/es_dead.gd) lie on
-## the ground as they are taken over from a fight, on the litter's cloth, and on the ground again where they are laid out.
+## the ground as they are taken over from a fight, on the litter's cloth, and on the ground again where they are laid out,
+## the town's own ground wherever it stands in the world.
 const PUSH := Vector3(3.5, 1.5, 0.6)
 const SLOPE := 15.0
 const TURN := 15.0               # degrees the way from the hips to the head may turn in the step it begins to get up in
@@ -140,6 +141,25 @@ func _esper() -> void:
 	var unseen: KCharFigure = ((dead.get("bodies") as Dictionary)[id] as Node3D).get("fig")
 	_strip(unseen)
 	_ground("... and one the town never saw fall lies on the ground", unseen, IN, ROUGH, hill)
+	# the town at its pin in the open world (xanadu/xa_placed_sites_mount.gd), far off and turned
+	var pin := Node3D.new()
+	pin.transform = Transform3D(Basis(Vector3.UP, 2.1), Vector3(300.0, 40.0, -200.0))
+	root.add_child(pin)
+	var there: Node = load("res://esper/es_dead.gd").new()
+	pin.add_child(there)
+	there.call("setup", town)
+	var own := func(p: Vector3) -> float:
+		var at := pin.to_local(p)
+		return pin.to_global(Vector3(at.x, town.ground.height_at(at.x, at.z), at.z)).y
+	id = there.call("unseen", "three", "enemy", Vector2(-3.0, 2.0))
+	there.call("frame")
+	var far: Node3D = (there.get("bodies") as Dictionary)[id]
+	_strip(far.get("fig"))
+	_ground("... and where the town stands at its pin in the open world", far.get("fig"), IN, ROUGH, own)
+	var job := {"bearers": ["a", "b"], "arrived": {"a": 1, "b": 1}, "place": "es.pit", "dest": "es.burial"}
+	there.call("_lift", id, job, 1.0)
+	there.call("_set_down", id, job, 2.0)
+	_ground("... laid out for its funeral there", far.get("fig"), IN, ROUGH, own)
 
 
 func _strip(fig: KCharFigure) -> void:

@@ -375,7 +375,7 @@ func _came(who: String, town: KCharFigure) -> void:
 	ok("%s keeps the hands that work near the floor as high over it" % who, hands.is_empty(), ", ".join(PackedStringArray(hands)))
 	var came := town.player.get_animation_library("came")
 	for clip: String in came.get_animation_list():
-		if not clip in KNEES and not _holds(came.get_animation(clip), town.player.get_animation(clip)):
+		if not clip in KNEES and not (who == "a woman" and clip in ON_HER_LEGS) and not _holds(came.get_animation(clip), town.player.get_animation(clip)):
 			grips.append(clip)
 	ok("%s keeps hold of a weapon, and of what is in both hands: nothing above the legs is turned, and two hands move as one" % who, grips.is_empty(), ", ".join(PackedStringArray(grips)))
 	ok("... and the arms of one who chops on a knee are found to be", not _holds(came.get_animation("axe_chop"), town.player.get_animation("axe_chop")))
@@ -550,6 +550,7 @@ const KNEES := {"axe_chop": [0.0, 1.5], "harvest": [0.0, 4.6], "pick_fruit": [1.
 const AT_THE_FLOOR := ["axe_chop", "harvest", "pick_fruit", "ual_repair"]
 const CROUCHES := ["reload_kneel", "ual_crouch", "collect"]
 const STRETCHED := ["ual_repair", "pilgrim_prostrate"]      # an arm reaches down as far as it goes there, and nothing is in both hands
+const ON_HER_LEGS := ["clap_sit", "sit", "sit_drink", "ual_sit"]       # a seat made for a man lifts her, and what lies on a leg goes with it (sitter_feet_test)
 const GRIP := 0.75                         # cm: by how much two hands may come to lie otherwise to each other
 const KNEE := 1.5                          # cm: how far over the floor a knee that rests on it may be, or in it
 
@@ -624,7 +625,7 @@ func _on_floor(fig: KCharFigure, clip: String, by: Callable) -> Dictionary:
 	var rest := KChar.fk(fig.skel, fig.morph["t"])
 	var tall: float = (rest["P"][sk.find_bone("LeftUpLeg")] as Vector3).y * 100.0
 	fig.play(clip)
-	for i in ceili(fig._fade / (STEP * fig.cadence)) + 1:        # (blended in: up from the ground that takes longer)
+	for i in ceili(fig._fade_s / (STEP * fig.cadence)) + 1:        # (blended in: up from the ground that takes longer)
 		by.call(STEP)
 	fig.player.seek(0.0, true)
 	for i in int(fig.player.get_animation(clip).length / (STEP * fig.cadence)) - 1:

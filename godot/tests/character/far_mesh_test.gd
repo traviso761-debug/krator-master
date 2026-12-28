@@ -229,8 +229,9 @@ func _run() -> void:
 	for k in range(36):
 		crowd.call("step_external_pool", 0.1, cam.global_position, slots)
 	ok("70 m off, the four far meshes hang on %d shared skeletons (by body, clip and phase), none on its own" % keys.size(), all_shared and off_own and keys.size() >= 2 and keys.size() <= 4)
-	ok("a shared skeleton walks (its leg turns %.2f rad) while the figure's own is left alone (%.3f rad)" % [pq.angle_to(psk.get_bone_pose_rotation(psk.find_bone("LeftLeg"))), own0.angle_to(sk.get_bone_pose_rotation(foot))],
-		pq.angle_to(psk.get_bone_pose_rotation(psk.find_bone("LeftLeg"))) > 0.02 and own0.angle_to(sk.get_bone_pose_rotation(foot)) < 0.0005)
+	# (left alone: the same to the last bit. angle_to reads 0.0007 rad for a turn and itself, where a bit of its length is off)
+	ok("a shared skeleton walks (its leg turns %.2f rad) while the figure's own is left alone" % pq.angle_to(psk.get_bone_pose_rotation(psk.find_bone("LeftLeg"))),
+		pq.angle_to(psk.get_bone_pose_rotation(psk.find_bone("LeftLeg"))) > 0.02 and own0 == sk.get_bone_pose_rotation(foot))
 	# back near: everything as it was
 	slots = _place(-8.0)
 	for k in range(3):

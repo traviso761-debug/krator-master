@@ -96,7 +96,7 @@ func _bare(body: String) -> void:
 			fade = maxf(fade, was.distance_to(_head(fig)[0]))
 		ok("%s: %s: the head goes no further into that step or out of it than in a step of the fade" % [body, clip],
 			not r.is_empty() and r["step"] <= fade, "%.0f mm, in the fade %.0f" % [INF if r.is_empty() else r["step"] * 1000.0, fade * 1000.0])
-	# (a fist opens in one step where the next clip has none: that is the grip's way. It may not open for that step only)
+	# (where the next clip has none a fist goes on to open in the steps after: the grip's way. It may not open for that step only)
 	var flash := [0.0, ""]
 	var fists := once.filter(func(n: String) -> bool: return fig.clip_data.get(n, {}).has("fist"))
 	for clip: String in fists:
@@ -124,7 +124,7 @@ func _bare(body: String) -> void:
 				what = "%s, %s" % [clip, JOINTS[r["at"]]]
 		ok("%s: nor do hands on an axe, %s" % [body, "stepped in full" if full else "in the crowd's light step"], good, "at most %.0f mm more (%s)" % [most * 1000.0, what])
 	# a two-handed parry has the left hand lead on a sword's hilt, the idle has it the other way round, and the parry has its
-	# way to its last pose. (They change over in the step after, at once, as when it starts: that is the hold's way)
+	# way to its last pose. (They change over in the half second after it: the hold's way, hands_steady_test.gd)
 	fig.hold({"R": "sword", "both": true})
 	for full: bool in [true, false]:
 		var r := _through(fig, "parry_2h", full, _joints)
@@ -293,11 +293,10 @@ func _lies(fig: KCharFigure, body: String, clip: String) -> void:
 
 # ---- steps and measures
 
-## a fall played to stay in, as krator/party/kparty_combat.gd does it (a clip pack's clip is a loop until it is told)
+## a fall played to stay in, as krator/party/kparty_combat.gd does it
 func _fall(fig: KCharFigure, clip: String) -> void:
 	fig.play(clip)
-	fig.looping = clip
-	fig.player.get_animation(clip).loop_mode = Animation.LOOP_NONE
+	fig.stay_in_clip()
 
 
 func _one_step(fig: KCharFigure, full: bool, dt: float) -> void:
@@ -367,12 +366,12 @@ func _joints(fig: KCharFigure) -> Array:
 	return JOINTS.map(func(n: String) -> Vector3: return sk.transform * sk.get_bone_global_pose(sk.find_bone(n)).origin)
 
 
-func _turns(fig: KCharFigure) -> Array:
-	return UPPER.map(func(n: String) -> Quaternion: return fig.skeleton.get_bone_pose_rotation(fig.skeleton.find_bone(n)))
-
-
 func _head(fig: KCharFigure) -> Array:
 	return [_joints(fig)[JOINTS.find("Head")]]
+
+
+func _turns(fig: KCharFigure) -> Array:
+	return UPPER.map(func(n: String) -> Quaternion: return fig.skeleton.get_bone_pose_rotation(fig.skeleton.find_bone(n)))
 
 
 ## the middle of each garment's hem (the last joints of its chains). Not its points one by one: one of them or another goes

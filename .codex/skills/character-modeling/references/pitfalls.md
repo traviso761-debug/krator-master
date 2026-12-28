@@ -472,7 +472,8 @@ area you are about to change.
   (`knock_down` 9 to 12 cm over, `dead` 8 to 19, a fighter's fall with the arms 33 cm up and the legs 14 cm in; along a
   slope of 20 degrees 40 cm both ways), another way on each body. `kchar_lie.gd` lets the joints give until the *skin*
   touches (not the colliders: they are round where a back is flat, and lie up to 7 cm deeper). For a host: keep one down
-  with `fig.looping` = the fall and its `loop_mode` LOOP_NONE; give a sloping ground in `fig.ground`; step it until
+  with `fig.stay_in_clip()` as the fall begins; give a sloping ground in `fig.ground` (it is asked for a point of the
+  *world*: a town mounted at its pin turns that into its own, `esper/es_dead.gd` `_ground_under`); step it until
   `fig.lying` (or `is_falling()` is over), then it may be left. One thrown loose: `KRagdoll.go_limp(dt)` in every step
   once it has `settled`. One posed by hand: `KCharLie.settle(fig, ground)`; one lifted off its slope: `KCharLie.upright`;
   one bound or sat up: `fig.picked_up()`.
@@ -482,11 +483,13 @@ area you are about to change.
   two far poses once and fade it: slerped afresh in every step, a turn near half a circle goes now round one way, now
   round the other. Turn a knee or an elbow by its angle round the line from hip to foot, shoulder to hand.
 - **`seek()` right after `play()` poses the body at once, for a frame**: begin part-way into a clip with
-  `play_section(clip, from, -1.0, 0.0)`.
+  `fig.play(clip, at)` (below).
 - **A joint its clip has no track for stays as the passes left it** (75 of the 539 clips lack some: a fighter's fall the
   shoulders, `walk_head_basket` the head, most `kk_*` half the spine): a pass that turns it turned it on again in every
-  step, so heads spun and the arms of one thrown stood straight up. `_unturn` puts it back first; a new pass that turns a
-  joint not in `LOOSE` adds it there, and one that moves a joint files it in `_shifted`.
+  step, so heads spun and the arms of one thrown stood straight up. `_unturn` puts it back first, and a fade out of such a
+  clip begins from that turn too (`KCharFade.into`; from the one the hold had left it in, a mace swung 43 degrees round as
+  `kk_death_b` ended); a new pass that turns a joint not in `LOOSE` adds it there, and one that moves a joint files it in
+  `_shifted`.
 - **Never read a joint's scale back to write it again**: a rounding error a step grew into a head 18 m off (`KRagdoll`,
   a body left lying in a ruin). Keep the size it began with.
 - **A seated clip sits on its actor's seat, and its name does not say on what**: `sit_floor` is a *chair's* (on the
@@ -548,7 +551,45 @@ area you are about to change.
   first fallen, 2.7 m under the ground. `set_notify_local_transform(true)`: that one is told at once.
 - **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
   fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
-  whatever was chosen). `player.stop()` first.
+  whatever was chosen). `player.stop()` first. (The fade of `KCharFigure.play()` is its own since, and goes on as far as a
+  seek goes forward; stopping first is still what shows the new clip's pose at once.)
+- **The AnimationPlayer's cross-fade turns a bone over** (`play(clip, 0.25)`; an AnimationTree adds up the same way): it
+  scales each clip's turn away from the bone's rest, the shorter way round, and that changes sides in the step in which a
+  clip takes the bone past half a turn from its rest (`attack`'s upper arm 0.93 s in; 31 of 374 clips do, 22 of them with
+  the hips). An arm turned 168 degrees in one step and the hand went 90 cm. `KCharFigure.play()` plays the new clip at
+  full weight and `kchar_fade.gd` leads the pose into it: give a figure's `player.play()` no blend time.
+  `godot/tests/character/clip_fade_test.gd` cuts 18 clips into each other.
+- **What a cross-fade of one's own has to keep**: the old clip moving (a frozen pose stops a stride dead at the cut); the
+  way round it set out on (worked out afresh in each step, the shorter way changes sides again); a fade that is still on
+  as the next begins, inside that one to its own end (dropped, walk and run changed about every two steps wound a foot 111
+  degrees off both); the first step in the old clip's pose alone, as the engine has it; and unit length, in every step
+  (`Quaternion.inverse()` is only the conjugate: the errors multiplied from fade to fade until a rotation was zero).
+- **People who change clips together are kept out of step by where the clip begins, not by a long first step**: the crowd
+  stepped a figure 0.05 to 0.4 s in one go after `play()`, and most of its 0.25 s fade, or all of it, went with that step: a
+  hand jumped half a metre. `KCharFigure.play(clip, at)` begins the clip `at` seconds in with the fade at its beginning, and
+  the figure is stepped by the frame's time. (`seek()` after `play()` puts the new clip's pose on the skeleton there and
+  then; `play_section(clip, at)` with `reset_section()` does not, and the clip still loops through its beginning.) Only a
+  pose nobody has seen is left at once, by `play(clip, 0.0, true)` and a long step: a figure just built, out of sight till
+  now, or a pool's that stood elsewhere as someone else a frame ago. `KratorSimCrowd.change_clip` does both, for the caravaneers
+  too, and has the clip keep up with the walker again before its first step (`_at_pace`: `play()` puts it back to its own
+  rate); `godot/tests/character/crowd_fade_test.gd` drives the crowd through it at every distance. (Don't tell by `pose_acc`
+  whether a figure's own pose has been seen: `_far_unshare` leaves it at 1.0 and only the far steps set it back.)
+- **Set a shared clip only where that changes it, and let its record say how it plays**: `animation.loop_mode = x`, the
+  same value too, has the player of every figure of the body build its tracks afresh in its next step, over 1 ms each.
+  `KCharFigure._loops()` sets it only where it differs. `plays_once()` says which clips play once: the body's own clip list
+  (`skeleton.json`), for a clip pack's clip its record (`clip-packs/*.json`, `"loop": false`). Both libraries of a body, the
+  crowd's and the one a figure loads, are settled by it as they are made, so play has nothing left to change. The packs'
+  falls were set to loop by `play()` and back by the fight, and each fighter down cost all the others of the body a step.
+  One who is to stay where a clip ends (a fall): `stay_in_clip()`. `godot/tests/character/clip_fall_test.gd` counts
+  `caches_cleared` on the others.
+- **A player advanced where its clip has ended reads all its clips afresh in every step**: it finds the end again and throws
+  away what it has read of the whole library (Godot 4.7.2, `animation_player.cpp` `_blend_post_process`), 0.6 to 1.6 ms a
+  step with 374 clips, 0.004 while the clip runs: in the crowd's light step one who lay there cost as much as fifty who
+  walk. `KCharFigure._advance()` leaves the player alone at a clip's end (`_held_clip`), and `KCharFade.last_pose()` puts
+  the clip's last pose, worked out once per clip, on the skeleton in every step, for the passes turn joints on top of it. It
+  goes by way of the bone's rest, as the mixer does: read straight from the track, one turn in a hundred came with the
+  other sign. A host that advances a player itself should stop at the end too. `godot/tests/character/clip_held_test.gd`
+  steps a held figure beside one whose player is advanced.
 - **An easing kept by the clip's own time takes a change of clip for time gone by** (`_body_fix`: every kept turn let go
   in one step, a foot jumped 9 cm at the end of a climb): `play()` sets its clock to the new clip's position.
 - **Judge a jump by the steps before it, not by a distance alone**: a hand at the end of a swing goes 5 cm a step quite
@@ -675,6 +716,13 @@ area you are about to change.
   hold eases back to the clip). Bring both hands down (it shortens the reach), capped by what the arm reaches, then
   swing the elbow away from what is left. Measure the right obstacle: the chin sits 13 cm in front of the head joint and 3
   cm below it; the skull ball does not reach it (a `jaw` face point does).
+- **Both hands jumped 28 cm up and back as a looping chop started over** (Godot, 2026-12-27): the hold above is worked out
+  afresh in every step from how deep the arm still is, so it let go of them in the one step the arm came clear. Cap how
+  fast it lets go, and do it *after* that fresh answer (`_two_hands`, `LET_UP`). Begun from the last step's answer
+  instead, a solve of a few rounds a step goes on from there: the way down ran ahead of the clip (22 cm in a step of
+  1/144 s) and both hands moved in a pause. Look at a loop from one round into the next, at 30 to 144 steps a second, with
+  a pause after each step, and beside the same clip without the pass: in the crowd's light step the hands flew forward
+  with the stroke as they jumped, and there-and-back showed 3 cm of the 21.
 - **A clip that holds the other hand up hikes its shoulder** (Eat: the right hand reaches to the face; bring it down to
   the bowl and the collarbone stays up by the ear): bring the collarbone down to its rest elevation (plus a few degrees)
   before solving the arm to its new place.
@@ -865,8 +913,10 @@ section with the same number; section 13 is new. Entries already in this file ar
 
 ### 6. Animation clips and per-frame passes
 
-- **A fall that stands the body back up and drops it again** → the pack's fall and death clips imported as looping: set them
-  LOOP_NONE. A crowd figure (`KFightBody`) that lacks a clip quietly plays idle instead: play the fall on the figure itself.
+- **A fall that stands the body back up and drops it again** → the clip loops, or the figure went back to its loop at the
+  end: give a pack's fall `"loop": false` in its record, and call `stay_in_clip()` once it plays (never set the shared clip's
+  `loop_mode` by hand: section 6 above). A crowd figure (`KFightBody`) that lacks a clip quietly plays idle instead: play the fall
+  on the figure itself.
 - **A body already down re-staggered** → two exchanges on one defender in the same tick; the director skips an exchange marked
   `done` (`kcombat_director.gd` `_step_exchange`): check `done` before every exchange step.
 - **Fast CMU strikes changed the balance** (raiders won every yard fight) → raise each new strike's skill minimum in

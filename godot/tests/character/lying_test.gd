@@ -7,8 +7,9 @@ extends SceneTree
 ## the camera) and in the crowd's light step, a fighter's own fall too; for other builds, children (numbers only, nothing is
 ## drawn here), four arms and beast legs; along a slope; for one thrown loose. One at rest stays as it is: for a second; as
 ## things are taken from its hands and clothes off it; thrown, for as long as it is stepped, until the floor goes from under
-## it. It gets up from where it lies without a jump, and stands as straight and as tall as before. PASS or FAIL per check; a
-## mod whose git-ignored piece is not in the checkout is skipped.
+## it. It gets up from where it lies without a jump, and stands as straight and as tall as before; with a clip put on it that
+## nobody sees it go into (play's `cut`), it stands in that at once. PASS or FAIL per check; a mod whose git-ignored piece is
+## not in the checkout is skipped.
 const Lab := preload("res://character_lab.gd")
 const BODIES := ["mpfb_male", "mpfb_female"]
 const FALLS := ["knock_down", "fall_down", "die", "dead", "ual_death", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"]
@@ -207,6 +208,21 @@ func _up_again(fig: KCharFigure, body: String) -> void:
 	_stand(fig, true)
 	ok(body + ": down and up seven times, it stands as tall and as straight as before", off < 0.015 and lean < 0.1,
 		"the head %.0f mm off at most (it breathes), it leans %.1f degrees" % [off * 1000.0, lean])
+	# seen by nobody (sim_crowd.gd change_clip): no way up, but the clip's own pose, as from one who never fell
+	var never: PackedVector3Array
+	for fell: bool in [false, true]:
+		_stand(fig, true)
+		if fell:
+			_fall(fig, "knock_down")
+			for k in ceili((fig.player.get_animation("knock_down").length / fig.cadence + WAIT) / DT):
+				_step(fig, true)
+		fig.play("walk", 0.3, KCharFigure.CUT)
+		_step(fig, true)
+		if not fell:
+			never = _joints(fig)
+	ok(body + ": given a clip out of sight, it stands in that at once", not fig.lying and _apart(never, _joints(fig)) <= STILL,
+		"a joint %.1f mm at most from where one who never fell has it" % (_apart(never, _joints(fig)) * 1000.0))
+	_stand(fig, true)
 
 
 ## thrown loose from its feet, as a fight does it (krator/party/kparty_combat.gd _on_knocked, _step_ragdolls): bare, and in
@@ -362,8 +378,7 @@ func _stand(fig: KCharFigure, full: bool) -> void:
 
 func _fall(fig: KCharFigure, clip: String) -> void:
 	fig.play(clip)
-	fig.looping = clip
-	fig.player.get_animation(clip).loop_mode = Animation.LOOP_NONE
+	fig.stay_in_clip()
 
 
 func _step(fig: KCharFigure, full: bool) -> void:

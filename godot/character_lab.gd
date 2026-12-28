@@ -2135,9 +2135,13 @@ static func _install_combat_clips_on(fig_node: KCharFigure) -> void:
 	_register_clip_meta(fig_node, "leg_sweep_true", false)
 
 	# Override broken Z-up flying `knock_down` with grounded mat-slam knockdown!
-	if lib.has_animation("knock_down"):
-		lib.remove_animation("knock_down")
-	lib.add_animation("knock_down", _get_or_build_knockdown_anim(fig_node.body, fig_node.skel))
+	# (once a library: every figure of the body plays from it, and a clip taken out or put in has the player of each of them
+	# read all its tracks afresh in its next step)
+	var kd := _get_or_build_knockdown_anim(fig_node.body, fig_node.skel)
+	if not lib.has_animation("knock_down") or lib.get_animation("knock_down") != kd:
+		if lib.has_animation("knock_down"):
+			lib.remove_animation("knock_down")
+		lib.add_animation("knock_down", kd)
 	_register_clip_meta(fig_node, "knock_down", false)
 
 	var sp_anims: Dictionary = _get_or_build_spear_anims(fig_node.body)

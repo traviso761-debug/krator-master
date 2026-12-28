@@ -103,8 +103,11 @@ func _h(x: float, z: float) -> float:
 	return float(g.call("height_at", x, z)) if g != null else 0.0
 
 
+## the ground under a point of the world, in the world (KCharFigure.ground): the town's own, wherever it stands (Greater
+## Xanadu has it at its pin)
 func _ground_under(p: Vector3) -> float:
-	return _h(p.x, p.z)
+	var at := to_local(p)
+	return to_global(Vector3(at.x, _h(at.x, at.z), at.z)).y
 
 
 ## a spot `r` from the centre roughly along `dir`, clear of every field (45 m from a field's middle) and the tracks' camps

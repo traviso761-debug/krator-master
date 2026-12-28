@@ -205,6 +205,12 @@ func _run_all_gates() -> void:
 	var head: Vector3 = at.call("Head")
 	ta.seek_normalized(1.0)
 	_check(head.distance_to(at.call("Head")) < 0.02, "Attack, scrubbed to its last frame, keeps its posture (the head %.0f mm on)" % (head.distance_to(at.call("Head")) * 1000.0))
+	ta.play_clip("pistol_draw")
+	ta.seek_normalized(0.41)
+	var left: Vector3 = at.call("LeftHand")
+	ta.seek_normalized(1.0)
+	ta.seek_normalized(0.41)
+	_check(left.distance_to(at.call("LeftHand")) < 0.01, "Pistol draw, scrubbed to its end and back, has the left hand where it was, on the pistol (%.0f mm off)" % (left.distance_to(at.call("LeftHand")) * 1000.0))
 	ta.play_clip("walk")
 
 	# 6) Tab 3 (Arsenal, Verlet Tassel & Livery)

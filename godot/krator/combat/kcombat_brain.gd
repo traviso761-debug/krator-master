@@ -497,8 +497,7 @@ func enter_downed(fall_clip: String = "knock_down", getup_clip: String = "ual_ge
 	# fall stood up again before it got up. Not where the lookup put an idle in the fall's place)
 	if figure != null and figure._clip == fall and fall != resolve_clip(idle_clip):
 		_fallen = true
-		figure.looping = fall
-		figure.player.get_animation(fall).loop_mode = Animation.LOOP_NONE
+		figure.stay_in_clip()
 
 
 ## no longer in its fall: its clips go back to its guard again

@@ -3,7 +3,10 @@
 
     python3 godot/tools/sync_core.py           # copy core -> godot
     python3 godot/tools/sync_core.py --check   # exit 1 and name the files that drifted
-    python3 godot/tools/sync_core.py --take core|godot [names...]   # the character data twins: one side over the other
+    python3 godot/tools/sync_core.py --take core|godot [names...]   # one side over the other, on purpose
+
+A Godot copy that was edited in place holds text its core file has not got: a plain run does not copy core over it, but
+names it and exits 1. --take godot <path> then takes its text over into core, --take core <path> copies core over it.
 
 The character data (core/charactermodels/data <-> godot/data/characters) is edited on both sides, so it is never copied
 by a plain run: a difference fails both the run and --check until it is taken on purpose (see TWINS below).
@@ -61,7 +64,8 @@ PAIRS += [("core/rand/krand.gd", "godot/tests/audio/krand.gd")]
 # editor brings the other side in step on purpose:
 #     python3 godot/tools/sync_core.py --take core  [names...]    # core/charactermodels/data -> godot/data/characters
 #     python3 godot/tools/sync_core.py --take godot [names...]    # godot/data/characters -> core/charactermodels/data
-# (names: a file's base name, e.g. combat-cues; none = every differing pair). test_all runs --check.
+# (names: a file's base name, e.g. combat-cues, or its path; none = every twin that differs, and never one of the plain
+# copies above: those are taken by name alone). test_all runs --check.
 _CH = "core/charactermodels"
 _GCH = "godot/data/characters"
 _BODIES = sorted(b for b in os.listdir(os.path.join(REPO, _GCH)) if b.startswith("mpfb_") and os.path.isdir(os.path.join(REPO, _GCH, b)))
@@ -95,16 +99,38 @@ def _same(a, b):
     return os.path.exists(pa) and os.path.exists(pb) and filecmp.cmp(pa, pb, shallow=False)
 
 
+def _git(*a):
+    import subprocess
+    return subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True).stdout.strip()
+
+
+def _last(path):
+    """(time, 'hash date') of the last commit that changed a file, (0, 'never committed') without one"""
+    t = _git("log", "-1", "--format=%ct %h %cs", "--", path)
+    return (int(t.split()[0]), t.split(None, 1)[1]) if t else (0, "never committed")
+
+
 def _changed(path):
     """when a file last changed: 'uncommitted' if the working tree differs from HEAD, else its last commit's date"""
-    import subprocess
-    run = lambda *a: subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True).stdout.strip()
     if not os.path.exists(os.path.join(REPO, path)):
         return (0, "missing")
-    if run("status", "--porcelain", "--", path):
-        return (9e12, "uncommitted")
-    t = run("log", "-1", "--format=%ct %h %cs", "--", path)
-    return (int(t.split()[0]), t.split(None, 1)[1]) if t else (0, "never committed")
+    return (9e12, "uncommitted") if _git("status", "--porcelain", "--", path) else _last(path)
+
+
+def _ahead(c, g):
+    """Why core may not go over a Godot copy that differs from it, '' when it may: the copy may have been edited in place.
+    Either in a commit no earlier than core's last (the same one, as in a shallow clone, does not say which is newer), and
+    then whatever has been done to core since; or in this checkout, after core was."""
+    if not os.path.exists(os.path.join(REPO, g)):
+        return ""
+    (tc, at_c), (tg, at_g) = _last(c), _last(g)
+    in_c, in_g = (_git("rev-parse", "-q", "--verify", "HEAD:" + p) for p in (c, g))
+    if in_g and in_g != in_c and tg >= tc:
+        return f"last changed in {at_g}; core: {at_c}"
+    here_c, here_g = (_git("status", "--porcelain", "--", p) for p in (c, g))
+    if here_g and (not here_c or os.path.getmtime(os.path.join(REPO, g)) > os.path.getmtime(os.path.join(REPO, c))):
+        return "edited here, after core"
+    return ""
 
 
 twin_drift = [(c, g) for c, g in TWINS if not _same(c, g)]
@@ -113,9 +139,10 @@ if "--take" in sys.argv:
     side = sys.argv[k + 1] if k + 1 < len(sys.argv) else ""
     if side not in ("core", "godot"):
         sys.exit("sync_core: --take core|godot [names...]")
-    names = [n for n in sys.argv[k + 2:] if not n.startswith("--")]
-    for c, g in twin_drift:
-        if names and os.path.splitext(os.path.basename(c))[0] not in names:
+    names = {n.replace("\\", "/") for n in sys.argv[k + 2:] if not n.startswith("--")}
+    plain = [(c, g) for c, g in PAIRS if os.path.exists(os.path.join(REPO, g)) and not _same(c, g)] if names else []
+    for c, g in twin_drift + plain:
+        if names and not names & {os.path.splitext(os.path.basename(c))[0], c, g}:
             continue
         a, b = (c, g) if side == "core" else (g, c)
         os.makedirs(os.path.dirname(os.path.join(REPO, b)), exist_ok=True)
@@ -133,12 +160,22 @@ drift = [(a, b) for a, b in PAIRS if not os.path.exists(os.path.join(REPO, b))
          or not filecmp.cmp(os.path.join(REPO, a), os.path.join(REPO, b), shallow=False)]
 if "--check" in sys.argv:
     for a, b in drift:
-        print(f"drift: {b} differs from {a}")
+        why = _ahead(a, b)
+        print(f"drift: {b} differs from {a}" + (f", which may not have all its text ({why})" if why else ""))
     sys.exit(1 if drift or twin_drift else 0)
+kept = 0
 for a, b in drift:
+    why = _ahead(a, b)
+    if why:
+        kept += 1
+        print(f"not copied: {b} may hold text that {a} has not got ({why}). Compare them, then take its text over into "
+              f"core (--take godot {b}) or copy core over it (--take core {b})")
+        continue
     os.makedirs(os.path.dirname(os.path.join(REPO, b)), exist_ok=True)
     shutil.copyfile(os.path.join(REPO, a), os.path.join(REPO, b))
     print(f"copied {a} -> {b}")
-print("in step" if not drift else f"{len(drift)} copied")
-if twin_drift:
-    sys.exit(f"sync_core: {len(twin_drift)} character data twin(s) differ (above); not copied")
+print("in step" if not drift else f"{len(drift) - kept} copied")
+left = ([f"{kept} Godot cop{'y' if kept == 1 else 'ies'} may be ahead of core"] if kept else []) + \
+       ([f"{len(twin_drift)} character data twin(s) differ"] if twin_drift else [])
+if left:
+    sys.exit(f"sync_core: {' and '.join(left)} (above); not copied")

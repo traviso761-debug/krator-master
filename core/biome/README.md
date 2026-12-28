@@ -555,7 +555,8 @@ kapok) `season:{drop:.9,colour:0x9a7040,k:.5}`, the bolster `season:{colour:0xd8
     shader_globals, plus the same hash and both terms.
   - `foliage.gdshader` takes `sn_k`, `sn_c`, `fl_k` and `fl_c`, which `krator/biome_import.gd` sets from the exported options.
     Their defaults draw what the shader drew.
-  - `KSeason.set_globals(day, hour, o)` (`core/clock/kseason.gd`) sets both globals each frame.
+  - `KSeason.set_globals(day, hour, o)` (`core/clock/kseason.gd`) sets both globals; `KSeason.tick(calendar, o)` does it from a host's calendar,
+    neutral without one, and `godot/krator/kseason_driver.gd` is the node that sees to it as the days pass.
   - Checked on software GL under Xvfb by `godot/tests/shaders/season_gpu_check.gd`: the include's functions against their GDScript
     twins, and a card through the importer that vanishes at full dry and turns copper at full flush, with negatives.
   - The hash is taken at `MODEL_MATRIX[3]`, the instance's world origin; three's is at its `instanceMatrix`. They agree when the

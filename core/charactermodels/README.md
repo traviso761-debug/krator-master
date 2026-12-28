@@ -310,8 +310,15 @@ the clip before, it came out either way by body and by what played before: the h
 Overhead chop, Heavy blunt swing, Two-handed parry, the men's Pistol stance). Round the handle it turns to the roll that
 lays its own axis (wrist to knuckles) nearest the forearm's line, so the wrist bends least, and the forearm then takes
 half of the hand's twist about its line (`untwist`, `_untwist`: pronation is the forearm's; Spear advance wrung the
-wrist 160 to 180 degrees, now at most 90). A clip with `two_when` (spans of clip seconds) holds with both hands only
-there, easing in and out over 0.25 s: Pistol quick draw brings the left hand to the gun only while it aims, 2.3 to 4.3 s
+wrist 160 to 180 degrees, now at most 90). The Godot figure takes the forearm as the arm will lie at the handle (`_roll`,
+2026-12-25), the page still the clip's own: that one hangs down in many a clip in which the arm then goes to the handle,
+and the wrist was folded back by 67 degrees on average over all clips, and is bent by 28 now. The Godot figure also keeps
+that arm out of the trunk (`_clear_trunk`, 2026-12-26; the page does not): with the right hand low by the hip and the left shoulder
+well back, the arm went to the handle through the chest, 9 cm deep in a plain idle. Its elbow goes out to the side, and both hands
+carry the prop out from the body by as much as it takes, 20 cm at most, but for a prop that stands on the ground (the cart) or that
+a host has laid somewhere (`aim_hold`). On a two-handed weapon both thumbs go round the haft and over the index
+finger (`_round_haft`): the curls of `skeleton.json` leave them standing straight out of the palm, in a one-handed hold still. A clip with `two_when` (spans of
+clip seconds) holds with both hands only there, easing in and out over 0.25 s: Pistol quick draw brings the left hand to the gun only while it aims, 2.3 to 4.3 s
 (it lay on the right forearm); Pistol shot holds the pistol with both, as the other pistol clips. The pistol's support is one point, so in Pistol stance and Pistol
 aim the left hand cups the right hand's fingers. A clip with `lead_left` (Two-handed parry: its left hand is above the
 right, toward the blade) takes a prop with a one-point support the other way round: the prop slides half the support's
@@ -321,7 +328,10 @@ and the front of the throat, measured off the base meshes): where the arm's line
 passes the face (Chop's top turns the left shoulder under the chin and holds both hands up behind the head), both
 hands come down together by twice the depth, five times over and 40 cm in all, no further than the left arm reaches,
 and then the elbow swings about the shoulder-to-wrist line, away from what is left, the way it first went while the need
-lasts (`elbowDown`, `fig.jawNeed`). It is switched on per clip: on the melee clips (Overhead chop, Heavy blunt swing,
+lasts (`elbowDown`, `fig.jawNeed`). (The Godot figure's `_elbow_down` finds where round that line the arm is farthest out and goes
+that way as far as it takes, 2026-12-27: turned as the page does it, an arm nearly stretched went from 5 cm in to 10. And it lets
+both hands up again by 6.5 m a clip second at most, `LET_UP`: where one stroke goes over into the next they went up 28 cm in one step
+and straight back down.) It is switched on per clip: on the melee clips (Overhead chop, Heavy blunt swing,
 which have the same fault) it lowered the windup 40 cm.
 *The bow* has no modelled string: the figure draws it between the limb tips (`string`), through the right hand while
 that hand is behind the bow, turns the bow about its handle to face the drawing hand, and lays the arrow from the
