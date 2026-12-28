@@ -55,14 +55,14 @@ const SPOTS := {
 const NOTES := [
 	{"kind": "look", "id": "wheel", "name": "A wheel that is growing", "say": "Look at the trellis", "sub": "Eight climb it, and a ninth does not", "p": Vector3(8.3, 1.7, 0.0), "toward": Vector3(9.6, 2.3, 0.0), "reach": 2.4, "view": true, "box": [9.35, 0.4, -1.85, 9.72, 4.2, 1.85],
 		"text": "They have never been trained. They all go round to the left by themselves; it is something in the water.\n\nHe has put nine in. The ninth dies every spring. Every spring he puts in another, and says that it was the soil."},
-	{"kind": "look", "id": "uncles", "name": "Nettle", "say": "Look at the first pot", "sub": "*For uncles*", "p": Vector3(8.0, 1.5, -8.6), "toward": Vector3(8.0, 1.4, -9.8), "reach": 1.35, "box": [7.52, 0.8, -10.1, 8.48, 2.4, -9.62], "text": "In soup. The uncle always complains of the soup."},
-	{"kind": "look", "id": "dogs", "name": "Snail begonia", "say": "Look at the second pot", "sub": "*For dogs*", "p": Vector3(6.0, 1.5, -8.6), "toward": Vector3(6.0, 1.4, -9.8), "reach": 1.35, "box": [5.52, 0.8, -10.1, 6.48, 2.4, -9.62], "text": "It does them no harm. They sleep, and in the morning they are ashamed. I have asked, and there is nothing like it for people."},
-	{"kind": "look", "id": "truth", "name": "Lantern lobelia", "say": "Look at the third pot", "sub": "*For the truth*", "p": Vector3(4.0, 1.5, -8.6), "toward": Vector3(4.0, 1.4, -9.8), "reach": 1.35, "box": [3.52, 0.8, -10.1, 4.48, 2.4, -9.62], "text": "One talks for two days and leaves nothing out. They tried it on a poet, and had to ask him to stop."},
-	{"kind": "look", "id": "sleep", "name": "Ghost pipe", "say": "Look at the fourth pot", "sub": "*For sleep*", "p": Vector3(2.0, 1.5, -8.6), "toward": Vector3(2.0, 1.4, -9.8), "reach": 1.35, "box": [1.52, 0.8, -10.1, 2.48, 2.4, -9.62], "text": "It has no green in it at all. It lives on what is under it."},
-	{"kind": "look", "id": "heart", "name": "Skull pod", "say": "Look at the fifth pot", "sub": "*For the heart*", "p": Vector3(0.0, 1.5, -8.6), "toward": Vector3(0.0, 1.4, -9.8), "reach": 1.35, "box": [-0.48, 0.8, -10.1, 0.48, 2.4, -9.62], "text": "Three seeds, and it beats again. Four, and it does not.\n\nThe physicians of the White Lily buy it from us by the ounce, and do not ask who we are. We do not ask who it is for either."},
-	{"kind": "look", "id": "forget", "name": "Night rosette", "say": "Look at the sixth pot", "sub": "*For forgetting*", "p": Vector3(-2.0, 1.5, -8.6), "toward": Vector3(-2.0, 1.4, -9.8), "reach": 1.35, "box": [-2.48, 0.8, -10.1, -1.52, 2.4, -9.62], "text": "There is a note under this pot in my own hand. It says that I have already written one."},
-	{"kind": "look", "id": "love", "name": "Lace pitcher", "say": "Look at the seventh pot", "sub": "*For love*", "p": Vector3(-4.0, 1.5, -8.6), "toward": Vector3(-4.0, 1.4, -9.8), "reach": 1.35, "box": [-4.48, 0.8, -10.1, -3.52, 2.4, -9.62], "text": "It does nothing whatever. It is the one that sells."},
-	{"kind": "look", "id": "wedding", "name": "Hemlock", "say": "Look at the eighth pot", "sub": "*For weddings*", "p": Vector3(-6.0, 1.5, -8.6), "toward": Vector3(-6.0, 1.4, -9.8), "reach": 1.35, "box": [-6.48, 0.8, -10.1, -5.52, 2.4, -9.62], "text": "It takes a day and a half. Everybody has gone home by then, and says how well he looked."},
+	{"kind": "look", "id": "uncles", "name": "Nettle", "say": "Look at the first pot", "sub": "*For uncles*", "p": Vector3(8.0, 1.5, -8.6), "toward": Vector3(8.0, 1.4, -9.8), "reach": 1.35, "box": [7.56, 0.802, -10.13, 8.44, 1.97, -9.45], "text": "In soup. The uncle always complains of the soup."},
+	{"kind": "look", "id": "dogs", "name": "Snail begonia", "say": "Look at the second pot", "sub": "*For dogs*", "p": Vector3(6.0, 1.5, -8.6), "toward": Vector3(6.0, 1.4, -9.8), "reach": 1.35, "box": [5.56, 0.802, -10.13, 6.44, 1.97, -9.45], "text": "It does them no harm. They sleep, and in the morning they are ashamed. I have asked, and there is nothing like it for people."},
+	{"kind": "look", "id": "truth", "name": "Lantern lobelia", "say": "Look at the third pot", "sub": "*For the truth*", "p": Vector3(4.0, 1.5, -8.6), "toward": Vector3(4.0, 1.4, -9.8), "reach": 1.35, "box": [3.56, 0.802, -10.13, 4.44, 1.97, -9.45], "text": "One talks for two days and leaves nothing out. They tried it on a poet, and had to ask him to stop."},
+	{"kind": "look", "id": "sleep", "name": "Ghost pipe", "say": "Look at the fourth pot", "sub": "*For sleep*", "p": Vector3(2.0, 1.5, -8.6), "toward": Vector3(2.0, 1.4, -9.8), "reach": 1.35, "box": [1.56, 0.802, -10.13, 2.44, 1.97, -9.45], "text": "It has no green in it at all. It lives on what is under it."},
+	{"kind": "look", "id": "heart", "name": "Skull pod", "say": "Look at the fifth pot", "sub": "*For the heart*", "p": Vector3(0.0, 1.5, -8.6), "toward": Vector3(0.0, 1.4, -9.8), "reach": 1.35, "box": [-0.44, 0.802, -10.13, 0.44, 1.97, -9.45], "text": "Three seeds, and it beats again. Four, and it does not.\n\nThe physicians of the White Lily buy it from us by the ounce, and do not ask who we are. We do not ask who it is for either."},
+	{"kind": "look", "id": "forget", "name": "Night rosette", "say": "Look at the sixth pot", "sub": "*For forgetting*", "p": Vector3(-2.0, 1.5, -8.6), "toward": Vector3(-2.0, 1.4, -9.8), "reach": 1.35, "box": [-2.44, 0.802, -10.13, -1.56, 1.97, -9.45], "text": "There is a note under this pot in my own hand. It says that I have already written one."},
+	{"kind": "look", "id": "love", "name": "Lace pitcher", "say": "Look at the seventh pot", "sub": "*For love*", "p": Vector3(-4.0, 1.5, -8.6), "toward": Vector3(-4.0, 1.4, -9.8), "reach": 1.35, "box": [-4.44, 0.802, -10.13, -3.56, 1.97, -9.45], "text": "It does nothing whatever. It is the one that sells."},
+	{"kind": "look", "id": "wedding", "name": "Hemlock", "say": "Look at the eighth pot", "sub": "*For weddings*", "p": Vector3(-6.0, 1.5, -8.6), "toward": Vector3(-6.0, 1.4, -9.8), "reach": 1.35, "box": [-6.44, 0.802, -10.13, -5.56, 1.97, -9.45], "text": "It takes a day and a half. Everybody has gone home by then, and says how well he looked."},
 	{"kind": "look", "id": "ninth", "name": "A niche with nothing in it", "say": "Look for the ninth pot", "sub": "There is a ring in the dust where it stood", "p": Vector3(-8.0, 1.5, -8.6), "toward": Vector3(-8.0, 1.4, -9.8), "reach": 1.45, "box": [-8.48, 0.8, -10.1, -7.52, 2.4, -9.62], "text": "Its label says *for guests.*\n\nIt is in the tea."},
 	{"kind": "look", "id": "carrion", "name": "The flower in the north bed", "say": "Look at the flower", "sub": "It opens one night in nine years", "p": Vector3(-2.0, 1.9, -6.6), "toward": Vector3(-2.0, 1.6, -4.8), "reach": 1.9, "view": true, "box": [-2.9, 0.45, -5.5, -1.1, 2.95, -3.9],
 		"text": "It smells of a dead horse. The flies believe it. So did a man who had come about the taxes: he said that he could see we had troubles of our own, and went down again."},
@@ -76,7 +76,7 @@ const NOTES := [
 		"text": "It has stood at the guests' elbow for eleven years, and in that time it has been given a great deal of tea by people with good manners and quick hands.\n\nHe has never moved it, and has never said a word."},
 	{"kind": "look", "id": "still", "name": "The still", "say": "Look at the still", "sub": "A drop at a time", "p": Vector3(2.6, 1.3, 7.5), "toward": Vector3(3.0, 1.1, 8.9), "reach": 2.0, "view": true, "box": [1.7, 0.0, 8.0, 5.0, 2.3, 9.65],
 		"text": "The bottle under the spout was put there on the day of the betrothal at Kirstabal, and it is nearly full. He likes to be in time for people."},
-	{"kind": "read", "id": "daybook", "name": "The herb monk's daybook", "say": "Read the daybook", "sub": "Left open to dry", "p": Vector3(0.95, 1.2, 8.4), "toward": Vector3(0.95, 0.92, 9.1), "reach": 1.7, "box": [0.66, 0.86, 8.86, 1.24, 0.98, 9.28], "title": "What was asked for, and what was sent", "pages": [
+	{"kind": "read", "id": "daybook", "name": "The herb monk's daybook", "say": "Read the daybook", "sub": "Left open to dry", "p": Vector3(0.95, 1.2, 8.4), "toward": Vector3(0.95, 0.92, 9.1), "reach": 1.7, "box": [0.55, 0.84, 8.75, 1.36, 1.12, 9.42], "title": "What was asked for, and what was sent", "pages": [
 		"*For the brother of a man at Theodiga.* Nettle, in soup. He complained of the soup.\n\n*For the dogs at the Mint, eleven of them.* Begonia, in liver. All of them awake again by the third bell. One of them has written to thank us; that is, the watchman has, he slept as well.\n\n*For a lady of the Court, for love.* The usual, in a blue flask. She says that it worked. It always does, if it costs enough.",
 		"*For a judge.* Truth. Four drops, not five: at five they begin with their childhood.\n\n*For the same judge, two days later, and from the other side.* Forgetting. He is a well man and remembers nothing, and is thought to be the best judge they have had.\n\n*For the Abbot.* Nothing. He has asked for the red one to be watered.",
 		"*For guests, this month:* nineteen cups. Eleven drunk. Eight into the fern.\n\nThose who pour it into the fern I do not send down. They have been well brought up and will go far. I give them something for the road."], "note": "He writes it up at the end of the day, with the window open. I have asked him what he puts down when somebody does not wake. He said that he has another book."},
@@ -92,7 +92,7 @@ const NOTES := [
 
 const HINTS := {
 	"Take the cup": {"name": "A cup of tea", "sub": "It is still steaming. Somebody knew when one would come", "round": [0.10, 0.10, 0.02]},
-	"Drink it": {"name": "A cup of tea", "sub": "It has no smell. Tea has", "round": [0.10, 0.10, 0.02]},
+	"Drink it": {"name": "A cup of tea", "sub": "It has no smell. Tea has", "view": true},
 	"Pour it into the pot": {"name": "The plant by the mat", "sub": "It is dead already"},
 	"Touch the leaves": {"name": "A bed of small leaves", "sub": "They do not like it"},
 	"Let one go": {"name": "The flag at the end of the line", "sub": "Its knot is a bow"},
@@ -102,7 +102,7 @@ const HINTS := {
 }
 
 const LIES := [
-	["cup", -7.98, 0.152, -1.86, 30.0, "One of eight. Somebody drank out of it", 1],
+	["cup", -7.980, 0.148, -1.860, 30.0, "One of eight. Somebody drank out of it", 1],
 	["sleep", -1.52, 0.862, 9.18, 0.0, "Blue wax", 1],
 	["bane", -1.38, 0.862, 9.24, 0.0, "Green wax", 1],
 	["incense", -0.62, 0.862, 9.30, 0.0, "To keep off the flies", 1],
@@ -919,7 +919,7 @@ static func _workshop(z: Node3D, k: Kit) -> void:
 	z.call("use", W(4.40, 0.62, 8.62), "Open the tap", func(_c: Dictionary) -> bool:
 		dt0["fast"] = 5.0
 		host.call("toast", "The spout of the still", "It runs for a moment, and then it drips again. At Kirstabal a wedding has come a day nearer.", 6.0)
-		return true, {"kind": "use", "reach": 1.8, "round": [0.10, 0.62, 0.10]})
+		return true, {"kind": "use", "reach": 1.8, "box": [3.85, 0.0, 8.40, 4.95, 1.80, 9.68]})
 	P.steam(z, "StillSteam", W(4.40, 1.26, 9.05), 0.34, 0.9, {"opacity": 0.20})
 	# the monk's hammock, from a post to the wall
 	k.bx("n.lac", 5.42, 0.0, 6.92, 5.56, 2.0, 7.06, 0.012, "b")

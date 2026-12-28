@@ -124,12 +124,12 @@ const HINTS := {
 
 const LIES := [
 	["beard", 2.30, 0.862, -8.92, 20.0, "Spare. It has a crumb in it", 1],
-	["kohl", 3.05, 0.862, -8.95, 0.0, "For eyes that are to look tired", 1],
-	["face", 5.92, 0.862, -8.42, 100.0, "It has been put down on its back", 1],
+	["kohl", 3.059, 0.862, -8.921, 0.0, "For eyes that are to look tired", 1],
+	["face", 3.900, 0.862, -8.920, 100.0, "It has been put down on its back", 1],
 	["ink", -7.80, 0.502, 8.62, 0.0, "", 1],
 	["glass", -6.70, 0.502, 8.32, 40.0, "For looking at other people's handwriting", 1],
 	["needles", -3.05, 0.452, 8.42, 0.0, "A tailor's. All of them steel", 1],
-	["scarf", -6.62, 0.110, -7.72, 25.0, "Left on the cushion. It smells of the court", 1],
+	["scarf", -6.547, 0.084, -8.198, 25.0, "Left on the cushion. It smells of the court", 1],
 	["candle", 8.20, 0.962, -5.35, 0.0, "", 1],
 ]
 

@@ -88,17 +88,17 @@ const HINTS := {
 	"Set the prism in the ninth": {"sub": "It has begun to turn faster", "name": "The ninth", "box": [8.0, 5.2, 2.6, 9.9, 6.9, 4.6]},
 	"Climb the ladder": {"sub": "Somebody comes up here with a cloth", "name": "The ladder", "round": [0.35, 1.2, 3.4]},
 	"Climb down": {"sub": "", "name": "The ladder", "round": [0.35, 1.0, 0.8]},
-	"Touch a thread": {"sub": "One is loose enough", "name": "A thread", "round": [0.12, 0.5, 0.5]},
+	"Touch a thread": {"sub": "One is loose enough", "name": "A thread", "view": true},
 	"Fill a phial": {"sub": "There are empty ones on the shelf", "name": "The trough", "box": [19.3, 0.0, -4.3, 20.5, 0.9, -1.8]},
 	"Drink": {"sub": "It is very cold", "name": "The trough", "box": [19.3, 0.0, -4.3, 20.5, 0.9, -1.8]},
 }
 const LIES := [
-	["quill", -8.7, 0.02, 9.2, 35.0, "It is still warm", 1],
-	["quill", 7.6, 0.02, 12.9, 160.0, "As long as a finger", 1],
-	["quill", 13.6, 0.02, -4.4, 250.0, "It would go through a boot", 1],
-	["quill", -13.4, 0.02, -3.0, 80.0, "Somebody missed one", 1],
-	["ninth", 24.95, 0.955, -3.95, 20.0, "It has a seal on it, and no label", 1],
-	["cup", 6.75, 0.02, 11.55, 10.0, "The tea has gone cold", 1],
+	["quill", -8.700, 0.030, 9.200, 35.0, "It is still warm", 1],
+	["quill", 7.589, 0.031, 12.889, 160.0, "As long as a finger", 1],
+	["quill", 13.600, 0.033, -4.400, 250.0, "It would go through a boot", 1],
+	["quill", -13.400, 0.029, -3.000, 80.0, "Somebody missed one", 1],
+	["ninth", 24.950, 0.955, -4.380, 20.0, "It has a seal on it, and no label", 1],
+	["cup", 6.750, 0.031, 11.550, 10.0, "The tea has gone cold", 1],
 ]
 const HOLDS := [
 	{"is": "press", "id": "deep.press", "p": Vector3(22.6, 0.0, 4.25), "yaw": 180.0, "w": 1.1, "d": 0.5, "h": 1.7, "name": "The dyer's cupboard", "sub": "The left door sticks", "says": "*No. 16.* Gloves, wax, thread, and somebody's lunch.",
@@ -1024,6 +1024,9 @@ static func _guest(z: Node3D, k: Kit) -> void:
 	ring.set("turn", 0.62)
 	ring.call("step", 0.0)
 	z.set_meta("ring", ring)
+	var metal := func(only: String) -> Array:      # (what is outlined of it: the ring's own metal, or the one of its nine places that is empty; never its rays)
+		return ring.get_node("Spin").get_children().filter(func(c: Node) -> bool: return str(c.name).begins_with(only))
+	z.set_meta("lines", {"push it back": metal.bind("Part"), "set the prism in the ninth": metal.bind("Part8"), "ninth": metal.bind("Part8")})
 	z.set_meta("guest", u)
 	var S := {"z": z, "u": u, "ring": ring, "t": 0.0, "gaze": 0.0, "eyes": -1.0, "gone": -1.0, "was": false, "stood": false, "slack": 0.0, "up": 1.0, "on": 1.0, "drum": 6.0, "pluck": Vector4(-1, 0, 0, 0), "reach": 0.0, "clear": 0.0, "fell": null, "dream": 0, "busy": false}
 	z.set_meta("deep", S)

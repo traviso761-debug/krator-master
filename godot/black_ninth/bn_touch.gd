@@ -6,6 +6,7 @@ func _init() -> void:
 	words = preload("res://black_ninth/bn_words.gd")
 	wares = preload("res://black_ninth/bn_wares.gd")
 	Things.data = "res://black_ninth/things.json"
+	Things.foliage = "hl."      # (here "l." is lacquer, and the leaves of the garden have keys of their own: bn_herbs.gd)
 
 
 ## A DRAWER IS ITS FRONT. Its box reaches back through the case, and whoever looks down at one of six looks through the depth of three

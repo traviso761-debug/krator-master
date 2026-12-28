@@ -91,13 +91,13 @@ const NOTES := [
 const HINTS := {}
 
 const LIES := [
-	["qud", -0.25, 0.504, -9.35, 20.0, "Somebody dropped it here. One would have to stop for it", 1],
-	["shoe", -2.45, 2.184, -29.05, 130.0, "One. It is not known whose", 1],
+	["qud", -0.220, 0.497, -9.350, 20.0, "Somebody dropped it here. One would have to stop for it", 1],
+	["shoe", -2.450, 2.180, -29.050, 130.0, "One. It is not known whose", 1],
 	["dice", -8.14, 5.452, -19.1, 15.0, "Left when somebody fell", 1],
-	["tally", -8.16, 5.974, -15.35, 30.0, "On the wrong one", 2],
-	["cup", -8.16, 5.434, -33.7, 0.0, "Still warm", 1],
-	["apricots", -9.02, 5.734, -47.6, 0.0, "For the Dark. It takes a while", 1],
-	["twigs", -8.98, 5.004, -56.35, 40.0, "Off the broom", 1],
+	["tally", -8.160, 5.970, -15.350, 30.0, "On the wrong one", 2],
+	["cup", -8.160, 5.430, -33.700, 0.0, "Still warm", 1],
+	["apricots", -9.020, 5.750, -47.600, 0.0, "For the Dark. It takes a while", 1],
+	["twigs", -8.980, 5.000, -56.350, 40.0, "Off the broom", 1],
 ]
 
 const HOLDS := [

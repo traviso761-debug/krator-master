@@ -42,30 +42,36 @@ static func shells(name: String) -> Dictionary:
 static func part(k: Kit, name: String, keys: Dictionary, far := 0.0, suffix := "") -> String:
 	var nm := "sc_" + name + suffix
 	if not k.has_part(nm):
-		var p: Kit = k.part(nm, far)
-		var sh := shells(name)
-		for s: String in keys:
-			if not sh.has(s):
-				push_error("bn_sculpt: %s has no %s" % [name, s])
-				continue
-			var q: Array = sh[s]
-			var bf: Variant = p.buf(keys[s])
-			var base: int = bf.v.size()
-			bf.v.append_array(q[0])
-			bf.n.append_array(q[1])
-			bf.u.append_array(q[2])
-			var t := PackedFloat32Array()
-			t.resize((q[0] as PackedVector3Array).size() * 4)
-			t.fill(0.5)
-			bf.t.append_array(t)
-			if base == 0:
-				bf.i.append_array(q[3])
-			else:
-				var i := (q[3] as PackedInt32Array).duplicate()
-				for j in i.size():
-					i[j] += base
-				bf.i.append_array(i)
+		lay(k.part(nm, far), name, keys)
 	return nm
+
+
+## a figure laid straight into a kit (one that is no part of anything: a face in somebody's bag)
+static func lay(p: Kit, name: String, keys: Dictionary, xf := Transform3D.IDENTITY) -> void:
+	var sh := shells(name)
+	var turned := xf != Transform3D.IDENTITY
+	var flat := xf.basis.orthonormalized()
+	for s: String in keys:
+		if not sh.has(s):
+			push_error("bn_sculpt: %s has no %s" % [name, s])
+			continue
+		var q: Array = sh[s]
+		var bf: Variant = p.buf(keys[s])
+		var base: int = bf.v.size()
+		bf.v.append_array(xf * (q[0] as PackedVector3Array) if turned else q[0])
+		bf.n.append_array(Transform3D(flat, Vector3.ZERO) * (q[1] as PackedVector3Array) if turned else q[1])
+		bf.u.append_array(q[2])
+		var t := PackedFloat32Array()
+		t.resize((q[0] as PackedVector3Array).size() * 4)
+		t.fill(0.5)
+		bf.t.append_array(t)
+		if base == 0:
+			bf.i.append_array(q[3])
+		else:
+			var i := (q[3] as PackedInt32Array).duplicate()
+			for j in i.size():
+				i[j] += base
+			bf.i.append_array(i)
 
 
 static func at(p: Vector3, yaw := 0.0, s := 1.0, tip := 0.0) -> Transform3D:

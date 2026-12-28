@@ -497,10 +497,12 @@ static func _gate(z: Node3D, k: Kit) -> void:
 	# two towers that stand out on either side, and lean back
 	for s: float in [-1.0, 1.0]:
 		var c := V(s * 9.8, -2.6)
-		k.taper("n.stone", rect(c.x - 3.9, c.y - 4.4, c.x + 3.9, c.y + 4.3), -5.0, rect(c.x - 3.55, c.y - 4.0, c.x + 3.55, c.y + 3.95), 1.9)
-		k.taper("n.wall", rect(c.x - 3.50, c.y - 3.95, c.x + 3.50, c.y + 3.90), 1.9, rect(c.x - 3.2, c.y - 3.6, c.x + 3.2, c.y + 3.55), 9.4)
+		var back := -0.9 - c.y      # (as high as the gatehouse's rooms go a tower is only what stands out before their wall: behind it are the wheel and the tally clerk)
+		k.taper("n.stone", rect(c.x - 3.9, c.y + back, c.x + 3.9, c.y + 4.3), -5.0, rect(c.x - 3.55, c.y + back, c.x + 3.55, c.y + 3.95), 1.9)
+		k.taper("n.wall", rect(c.x - 3.50, c.y + back, c.x + 3.50, c.y + 3.90), 1.9, rect(c.x - 3.30, c.y + back, c.x + 3.30, c.y + 3.667), 6.9)
+		k.taper("n.wall", rect(c.x - 3.30, c.y - 3.717, c.x + 3.30, c.y + 3.667), 6.9, rect(c.x - 3.2, c.y - 3.6, c.x + 3.2, c.y + 3.55), 9.4)
 		k.quad("n.nich", W(c.x - 3.42, 2.1, 1.352), W(c.x + 3.42, 2.1, 1.352), W(c.x + 3.36, 3.3, 1.296), W(c.x - 3.36, 3.3, 1.296), W(0, 0.047, 1).normalized())
-		k.sol_box(c.x - 3.8, -2.0, c.y - 4.0, c.x + 3.8, 6.0, c.y + 4.1)
+		k.sol_box(c.x - 3.8, -2.0, -0.9, c.x + 3.8, 6.0, c.y + 4.1)
 		for j in 2:
 			k.put(Roof.slit(k, "crimson", 0.72, 1.35, s < 0.0 or j == 0), Transform3D(Basis(Vector3.RIGHT, -0.047), W(c.x - 1.55 + 3.1 * j, 4.3, 1.255)))
 			k.put(Roof.slit(k, "crimson", 0.72, 1.35, s > 0.0), Transform3D(Basis(Vector3.RIGHT, -0.047), W(c.x - 1.55 + 3.1 * j, 6.6, 1.145)))

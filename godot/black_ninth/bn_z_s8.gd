@@ -13,6 +13,7 @@ const Abbot := preload("res://black_ninth/bn_abbot.gd")
 const Way := preload("res://black_ninth/bn_wallway.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const Things := preload("res://sanctum/sn_things.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const KEYS := ["p.white", "flame", "water", "c.white"]
 
@@ -50,9 +51,9 @@ const HINTS := {
 	"Pull a cord": {"sub": "It goes through the wall", "name": "Nine cords"},
 }
 const LIES := [
-	["cure", 3.55, 0.86, -7.22, 0.0, "The label says *Regret*", 1],
-	["bane", 5.75, 0.86, -7.24, 0.0, "The label says *Appetite*", 1],
-	["unworn", -8.35, 0.02, -4.1, 25.0, "Swept into the corner with the dust", 1],
+	["cure", 3.550, 0.850, -7.220, 0.0, "The label says *Regret*", 1],
+	["bane", 5.750, 0.850, -7.240, 0.0, "The label says *Appetite*", 1],
+	["unworn", -8.350, 0.000, -4.100, 25.0, "Swept into the corner with the dust", 1],
 ]
 
 
@@ -336,6 +337,7 @@ static func _disc(z: Node3D, k: Kit) -> void:
 	q.pop()
 	var home := Transform3D(Basis.IDENTITY, W(DISC.x, 0.0, DISC.y))
 	var n: Node3D = z.call("mover", "Disc", q, home)
+	z.set_meta("lines", {"ring": func() -> Array: return [Things.piece_of(n, AABB(W(-DR, -0.01, -DR), W(DR * 2.0, 0.02, DR * 2.0)))]})
 	var st := {"t": 0.0}
 	var turn := func() -> void:
 		if float(st["t"]) > 0.0 or not (host.get("haul_now") as Dictionary).is_empty():

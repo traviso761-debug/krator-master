@@ -5,6 +5,7 @@ extends "res://sanctum/sn_zone.gd"
 ##   z.call("snare", at, r, act, {when, again})                  whoever sets foot there (a trap: `act` is called once)
 
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
+const Words := preload("res://black_ninth/bn_words.gd")
 
 var hours: Array = []                  # [Light3D, energy, when, floor]
 var beams: Array = []                  # [a drawn beam, its colour, its lamp, the lamp's energy when it was drawn]
@@ -18,6 +19,9 @@ func setup(p_id: String, xform: Transform3D, p_mats: Object, p_host: Node, p_bit
 
 
 func finish(static_root: Node3D) -> void:
+	var lines: Dictionary = Words.table(id, "LINES", {})      # (a builder's table: what is outlined for a use or a note that no box can find, by the names of what moves or stands in its zone)
+	if not lines.is_empty():
+		set_meta("lines", lines.merged(get_meta("lines", {}), true))
 	super.finish(static_root)
 	at_hour(float(host.call("day_k")) if host.has_method("day_k") else 0.0, 0.0, 18.0)
 

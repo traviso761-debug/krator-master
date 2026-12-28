@@ -55,7 +55,7 @@ const NOTES := [
 	{"kind": "look", "id": "bar", "name": "The bar", "say": "Look at the bar", "sub": "Black yak hair. One came in under it", "p": Vector3(35.6, -11.6, 126.9), "toward": Vector3(36.7, -10.7, 128.0), "reach": 3.4, "box": [33.4, -11.9, 125.4, 39.9, -10.5, 130.6],
 		"text": "*No. 542. The bar.* It keeps nobody out. It counts.\n\nWhoever goes under it with black hair on his sleeve has paid his sixth, and will not be touched again between here and Kirstabal. The other five sixths are looked at, so as to know where they live."},
 	{"kind": "look", "id": "yaks", "name": "Two yaks", "say": "Look at the skulls", "sub": "On either side of the road", "at": [Vector3(34.6, -11.9, 128.9), Vector3(38.2, -11.9, 125.0)], "reach": 2.6,
-		"each": [[33.6, -12.4, 129.6, 35.0, -11.0, 131.0], [38.3, -12.4, 124.6, 39.8, -11.0, 126.0]],
+		"each": [[33.05, -13.0, 130.5, 34.65, -11.1, 131.85], [38.75, -13.0, 124.1, 40.35, -11.1, 125.5]],
 		"text": "*No. 543. Two yaks.* They were called Dust and Other Dust. They carried for the house for eleven years, and nobody could think how else to keep them on."},
 	{"kind": "look", "id": "word", "name": "A word on a stone", "say": "Read the stone", "sub": "One word, cut deep and gilt again every year", "p": Vector3(-2.9, -20.6, 84.4), "toward": Vector3(-3.6, -20.55, 84.4), "reach": 2.8, "box": [-3.75, -21.3, 83.35, -3.35, -19.8, 85.45],
 		"text": "*No. 559. A word.* It is *lepht,* left, and it is the only instruction that anybody is given here. One may as well begin. One puts that hand to the rock and keeps it there: up the stair, through the gate, round the house.\n\nWhatever goes wrong here goes wrong to the right."},
@@ -77,10 +77,9 @@ const NOTES := [
 		"text": "*No. 552. The White Lily,* who heal. The iron was bolted on through the cheek. Somebody has put a dressing on the bolt, sixteen metres up, and it is changed."},
 	{"kind": "look", "id": "ninth", "name": "A place on the rock", "say": "Look at the rock", "sub": "It is paler, in the shape of somebody", "p": Vector3(-2.6, 1.7, 7.0), "toward": Vector3(-14.5, 8.0, 7.0), "reach": 3.0, "view": true,
 		"text": "*No. 553. The ninth.* There were eight. I have read the accounts for the cutting, and eight are signed for. All the same there is a pale place on the rock in the shape of a ninth, standing, and there are the staples that held him.\n\nIt takes three hundred years of rain to make such a place. The staples are bent outward."},
-	{"kind": "look", "id": "feet", "name": "Two feet", "say": "Look at the stone", "sub": "Worn into it", "p": Vector3(-3.9, 1.3, 7.0), "toward": Vector3(-4.6, 1.12, 7.0), "reach": 1.9, "box": [-4.80, 1.08, 6.76, -4.42, 1.16, 7.24], "till": "stood.ninth",
+	{"kind": "look", "id": "feet", "name": "Two feet", "say": "Look at the stone", "sub": "Worn into it", "p": Vector3(-3.9, 1.3, 7.0), "toward": Vector3(-4.62, 1.12, 6.84), "reach": 1.9, "box": [-4.80, 1.08, 6.76, -4.42, 1.16, 7.24], "till": "stood.ninth",
 		"text": "*No. 554. Two feet.* As deep as two fingers, worn by somebody who stood here, and not for an afternoon. They are of no particular size.\n\nEverybody who has stood in them says that they fit."},
-	{"kind": "look", "id": "flags", "name": "Black flags", "say": "Look at the flags", "sub": "They are printed, black on black", "at": [Vector3(24.6, -13.3, 113.0), Vector3(12.0, -18.9, 101.5)], "reach": 3.4,
-		"each": [[24.0, -13.6, 112.4, 25.2, -8.6, 113.6], [11.4, -19.2, 100.9, 12.6, -14.2, 102.1]],
+	{"kind": "look", "id": "flags", "name": "Black flags", "say": "Look at the flags", "sub": "They are printed, black on black", "at": [Vector3(26.1, -12.3, 122.4), Vector3(18.4, -13.7, 115.8)], "each": [[24.01, -13.98, 123.05, 25.71, -7.73, 124.75], [16.25, -15.10, 116.45, 17.95, -8.85, 118.15]], "reach": 3.4,
 		"text": "*No. 556. Flags.* The Song is on them, in black, on black. The wind is supposed to read them on its way past, and to take it to everybody.\n\nOne hopes that it keeps some of it to itself."},
 	{"kind": "look", "id": "sticks", "name": "Sticks, fifty-one", "say": "Look at the sticks", "sub": "Left by whoever had finished climbing", "p": Vector3(10.9, 0.9, 3.0), "reach": 2.4, "box": [10.3, 0.0, 1.7, 12.0, 1.75, 4.4],
 		"text": "*No. 557. Sticks, fifty-one.* People leave them here, since the climb is over. It is.\n\nThe one who sweeps puts them straight every morning, and has a good one laid by for the day when somebody asks for his back."},
@@ -93,17 +92,17 @@ const HINTS := {
 	"Touch the hem": {"sub": "Everybody has", "name": "The hem of a robe", "round": [0.55, 0.35, 0.45]},
 	"Climb up on it": {"sub": "There is nobody else on it", "name": "The ninth plinth", "box": [-11.2, 0.0, 3.4, -4.1, 1.13, 10.6]},
 	"Try the small door": {"sub": "It has no handle on this side", "name": "A small door", "box": [-13.75, 0.0, 1.8, -13.35, 2.15, 2.85]},
-	"Go back the way you came": {"sub": "It is still possible", "name": "The road", "box": [34.6, -13.5, 126.2, 38.8, -11.2, 129.8]},
+	"Go back the way you came": {"sub": "It is still possible", "name": "The road", "box": [34.4, -13.6, 125.9, 39.0, -10.2, 130.1]},
 }
 
 const LIES := [
-	["qud", -3.70, -14.245, 61.10, 20.0, "Put there for the poor", 3],
-	["candle", -3.66, -16.690, 71.45, 100.0, "To read by", 2],
-	["cup", -3.68, -11.800, 52.35, 0.0, "It has been drunk from", 1],
-	["scarf", -3.68, -6.911, 44.10, 75.0, "A compliment", 1],
-	["apricots", -3.68, -2.022, 20.30, 0.0, "One is told to keep one's strength up", 2],
-	["quill", -4.60, 1.108, 7.13, 62.0, "In one of the feet. It has never been blunt", 1],
-	["shoe", 1.70, -9.27, 47.75, 205.0, "One. It is pointing down", 1],
+	["qud", -3.700, -14.267, 61.100, 20.0, "Put there for the poor", 3],
+	["candle", -3.630, -16.693, 71.450, 100.0, "To read by", 2],
+	["cup", -3.680, -11.822, 52.350, 0.0, "It has been drunk from", 1],
+	["scarf", -3.660, -9.378, 44.930, 75.0, "A compliment", 1],
+	["apricots", -3.635, -2.044, 20.378, 0.0, "One is told to keep one's strength up", 2],
+	["quill", -4.564, 1.130, 7.239, 62.0, "Beside the feet. It has never been blunt", 1],
+	["shoe", 1.700, -10.270, 47.660, 205.0, "One. It is pointing down", 1],
 ]
 
 const HOLDS := [
@@ -356,14 +355,19 @@ static func _eight(z: Node3D, k: Kit) -> void:
 		k.taper("n.cut", BnPlan.rect(-13.2, zc - 4.20, -3.52, zc + 4.24), y - 4.4, BnPlan.rect(-13.2, zc - 4.12, -3.64, zc + 4.16), y - 0.42, {})
 		k.bx("n.stone", -13.2, y - 0.52, zc - 4.22, -3.50, y - 0.34, zc + 4.26, 0.03, "b")
 		k.sol_box(-13.2, y - 4.4, zc - 4.20, -3.60, y + 1.13, zc + 4.24)
+		# where the next flight comes up level with his plinth somebody has piled stones on the corner: past them it is two metres down on the other side
+		_cairn(k, W(-3.93, y + 1.13, zc - 3.86), 0.66, 10, 200 + 7 * j)
+		k.sol_box(-4.30, y + 1.0, zc - 4.24, -3.58, y + 1.85, zc - 3.42)
 		if j == 0:      # (the lowest shows two metres of its footing to the road: what has come off the cliff in nine hundred years lies against it)
-			for i in 17:
-				var bx := -13.6 + 0.62 * i + 0.4 * h1(i, 301)
-				var up := i % 3 == 2
-				var bz := zc + (4.75 if up else 5.35) + 0.9 * h1(i, 302)
-				var br := [0.7, 1.1, 1.1][i % 3] as float
-				k.put(Crag.boulder(k, br, i % 3, "n.rockr"), Transform3D(Basis(Vector3.UP, TAU * h1(i, 303)).scaled(Vector3.ONE * lerpf(0.75, 1.15, h1(i, 304)) * (0.8 if up else 1.0)), W(bx, Land.ground(bx, bz, true) + (0.95 if up else 0.10), bz)))
-			k.sol_box(-14.2, y - 4.4, zc + 4.2, -3.9, y - 0.75, zc + 6.1)
+			for i in 30:      # (blocks behind, stones before them, and what has crumbled off both; none before the stone with the word on it)
+				var big := i < 9
+				var mid := not big and i < 18
+				var bx := lerpf(-13.9, -5.7, (i % 9 + 0.5 + 0.7 * (h1(i, 301) - 0.5)) / 9.0)
+				var bz := zc + (4.6 if big else (5.5 if mid else 6.2)) + 0.7 * h1(i, 302)
+				var lies := Basis(Vector3.UP, TAU * h1(i, 303)) * Basis(Vector3.RIGHT, 0.9 * (h1(i, 305) - 0.5)) * Basis(Vector3.BACK, 0.9 * (h1(i, 306) - 0.5))
+				var by := Land.ground(bx, bz, true) + (0.55 if big else (-0.12 if mid else -0.05))
+				k.put(Crag.boulder(k, 1.15 if big else (0.70 if mid else 0.34), i % 4, "n.rockr", 0.90), Transform3D(lies.scaled(Vector3.ONE * lerpf(0.75, 1.2, h1(i, 304))), W(bx, by, bz)))
+			k.sol_box(-14.2, y - 4.4, zc + 4.2, -5.2, y - 0.75, zc + 6.1)
 		if j == 7:      # (behind the uppermost there is a cleft between his seat and the forecourt's wall)
 			k.sol_box(-14.2, y, zc - 4.42, -8.1, y + 5.0, zc - 4.15)
 		k.sol_box(-11.0, y + 1.0, zc - 2.6, -4.9, y + 9.0, zc + 2.6)

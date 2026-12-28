@@ -74,11 +74,11 @@ const HINTS := {
 	"Hold a hand before the lamp": {"sub": "It is a very bright one", "name": "A lamp in a box"},
 }
 const LIES := [
-	["cup", -2.28, 0.505, -3.52, 0.0, "Honey, and lemon peel", 1],
-	["pin", -3.265, 0.786, -3.889, 71.0, "It keeps the place", 1],
-	["salt", 5.75, 0.02, -7.9, 10.0, "", 1],
-	["apricots", 0.35, 0.36, -0.95, 0.0, "Somebody has brought them a present", 1],
-	["unworn", 6.0, 0.013, 1.1, 60.0, "Somebody stood here, and turned it over, and dropped it", 1],
+	["cup", -2.280, 0.500, -3.520, 0.0, "Honey, and lemon peel", 1],
+	["pin", -2.260, 0.500, -3.530, 71.0, "It kept the place, until somebody finished the page", 1],
+	["salt", 5.750, 0.000, -7.900, 10.0, "", 1],
+	["apricots", 0.350, 0.340, -0.950, 0.0, "Somebody has brought them a present", 1],
+	["unworn", 6.000, 0.000, 1.100, 60.0, "Somebody stood here, and turned it over, and dropped it", 1],
 ]
 const HOLDS := [
 	{"is": "coffer", "id": "s7.campaign", "p": Vector3(7.35, 0.0, -6.55), "yaw": -90.0, "name": "A campaign chest", "sub": "It has been in the rain with her", "says": "Everything in it is folded as if for tomorrow.", "w": 0.95, "d": 0.5, "h": 0.5, "n": 3,

@@ -44,7 +44,7 @@ const SPOTS := {
 }
 
 const NOTES := [
-	{"kind": "look", "id": "gold", "name": "A gold ceiling", "say": "Look up", "sub": "Eighty-two lamps, a hand below it", "p": Vector3(7.2, 1.62, -7.6), "toward": Vector3(5.1, 3.7, -7.2), "reach": 2.4, "box": [-10.2, 3.1, -10.2, 10.2, 3.9, -4.1],
+	{"kind": "look", "id": "gold", "name": "A gold ceiling", "say": "Look up", "sub": "Eighty-two lamps, a hand below it", "p": Vector3(7.2, 1.62, -7.6), "toward": Vector3(5.1, 3.7, -7.2), "reach": 2.4, "view": true, "box": [-10.2, 3.1, -10.2, 10.2, 3.9, -4.1],
 		"text": "It was a hundred. The other eighteen are in the accounts.\n\nThey hang so close to it that everybody in here is black from the front. The Purse says that it helps people to sign."},
 	{"kind": "look", "id": "short", "name": "The short way", "say": "Look at the bars", "sub": "Shut", "p": Vector3(7.18, 1.3, -2.8), "toward": Vector3(7.18, 1.4, -2.04), "reach": 1.9, "view": true, "box": [6.1, 0.0, -2.12, 8.24, 2.8, -1.96],
 		"text": "The balance is five paces off, through here. It is the right way round, so it is shut.\n\nOne goes by the north, the west and the south. It takes four minutes, and people have usually thought of something to pledge by then."},
@@ -84,21 +84,25 @@ const NOTES := [
 	{"kind": "look", "id": "keys", "name": "Keys", "say": "Look at the keys", "sub": "Two hundred and three", "p": Vector3(9.0, 1.4, 3.4), "toward": Vector3(10.2, 1.5, 3.4), "reach": 1.9, "box": [10.0, 1.1, 2.9, 10.2, 2.05, 3.9],
 		"text": "People leave us the key and keep the house. It is only fair, since they still have to live there.\n\nNine of them are for doors that we have here. The man who hung them up has forgotten which, and he was the last who would have said."},
 ]
+const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
+	"pan": ["PanA"],
+}
+
 const HINTS := {
-	"Let a coin go": {"sub": "One qud, round and round", "name": "A brass funnel", "round": [0.62, 0.62, 0.12]},
+	"Let a coin go": {"sub": "One qud, round and round", "name": "A brass funnel", "round": [0.66, 1.25, 0.30]},
 	"Step into the pan": {"name": "The great balance", "sub": "It is the only way up for guests", "round": [0.98, 1.2, 0.3]},
 	"Set the pans swinging": {"name": "A small balance", "sub": "For small people"},
 }
 const LIES := [
-	["qud", -6.02, 0.965, -7.18, 0.0, "Left in the bowl", 1],
-	["qud", 3.12, 0.965, -7.18, 0.0, "", 2],
+	["qud", -6.031, 0.979, -7.191, 0.0, "Left in the bowl", 1],
+	["qud", 3.120, 0.962, -7.165, 0.0, "", 2],
 	["bell", -9.72, 1.262, -3.30, 20.0, "No. 8,388. *It keeps saying so*", 1],
 	["beard", -9.70, 1.262, -4.95, -10.0, "No. 8,517. He was not recognised when he came back for it", 1],
 	["shoe", -9.74, 0.592, 4.55, 40.0, "No. 9,115. One only. He is going to come for the other", 1],
 	["incense", -9.72, 1.942, 3.35, 0.0, "No. 8,871", 1],
 	["dice", -9.72, 1.262, 4.75, 15.0, "No. 9,220. Pledged to pay for a loss at dice", 1],
-	["glass", 2.50, 0.42, -3.02, 0.0, "Somebody was sitting here", 1],
-	["tally", 3.40, 0.965, -7.20, 25.0, "It is nobody's. It has been offered to nine people", 1],
+	["glass", 2.509, 0.420, -3.049, 0.0, "Somebody was sitting here", 1],
+	["tally", 3.409, 0.960, -7.171, 25.0, "It is nobody's. It has been offered to nine people", 1],
 ]
 const HOLDS := [
 	{"is": "coffer", "id": "s3.eight", "p": Vector3(6.9, 0.0, 9.55), "yaw": 180.0, "name": "A chest with eight locks", "sub": "All of them are open", "says": "It took four men to get it in. It came from a man who trusted nobody, and he was quite right.", "w": 1.1, "d": 0.6, "h": 0.62, "n": 1, "of": "n.iron", "trim": "n.gilt",

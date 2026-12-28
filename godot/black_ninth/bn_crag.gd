@@ -219,21 +219,21 @@ static func _grid(k: Kit, key: String, rows: Array, toward: Vector3, _p: Vector3
 
 
 ## a stone, about r across, lying (part)
-static func boulder(k: Kit, r: float, seed := 1, key := "n.rockd", flat := 0.72) -> String:
-	var nm := "boulder_%d_%d_%s" % [roundi(r * 100.0), seed, key]
+static func boulder(k: Kit, r: float, seed := 1, key := "n.rockd", flat := 0.84) -> String:
+	var nm := "boulder_%d_%d_%d_%s" % [roundi(r * 100.0), seed, roundi(flat * 100.0), key]
 	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)
 		var f := field(seed + 50, r * 1.6)
 		var rows: Array = []
-		var n := 16 if r > 0.5 else 10
+		var n := 20 if r > 0.5 else 10
 		# (a block that broke off along its joints, and then lay in the weather: a dozen planes through a ball, their edges gone round)
 		var g := RandomNumberGenerator.new()
 		g.seed = 7919 * seed + 13
 		var cuts: Array = []
-		for i in 13:
-			var y := 1.0 - 2.0 * (i + 0.5) / 13.0
-			var b := 2.39996 * i + g.randf_range(-0.5, 0.5)
-			cuts.append([Vector3(sqrt(1.0 - y * y) * cos(b), y, sqrt(1.0 - y * y) * sin(b)), g.randf_range(0.60, 0.98)])
+		for i in 11:
+			var y := 1.0 - 2.0 * (i + 0.5) / 11.0
+			var b := 2.39996 * i + g.randf_range(-0.6, 0.6)
+			cuts.append([Vector3(sqrt(1.0 - y * y) * cos(b), y, sqrt(1.0 - y * y) * sin(b)), g.randf_range(0.56, 1.0)])
 		for i in n + 1:
 			var a := PI * i / n
 			var row := PackedVector3Array()
@@ -242,8 +242,8 @@ static func boulder(k: Kit, r: float, seed := 1, key := "n.rockd", flat := 0.72)
 				var d := Vector3(sin(a) * cos(b), -cos(a), sin(a) * sin(b))
 				var sum := 0.0
 				for c: Array in cuts:
-					sum += pow(maxf(d.dot(c[0]), 0.0) / float(c[1]), 11.0)
-				var q := d * r * (pow(sum, -1.0 / 11.0) * 1.02 + 0.13 * f.get_noise_3dv(d * r + Vector3(seed * 3.1, 0, 0)))
+					sum += pow(maxf(d.dot(c[0]), 0.0) / float(c[1]), 22.0)
+				var q := d * r * (pow(sum, -1.0 / 22.0) * 1.01 + 0.10 * f.get_noise_3dv(d * r + Vector3(seed * 3.1, 0, 0)))
 				q.y = maxf(q.y * flat, -r * flat * 0.55)
 				row.append(q + Vector3(0, r * flat * 0.50, 0))
 			rows.append(row)

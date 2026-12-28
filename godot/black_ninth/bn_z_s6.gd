@@ -67,9 +67,9 @@ const NOTES := [
 		"text": "It was laid by a man who used to make dulcimers. There are six hundred boards in it, and no two of them say the same.\n\nWe go round by the wall."},
 	{"kind": "look", "id": "runner6", "name": "A blue carpet", "say": "Look at the carpet", "sub": "It goes straight across, and there is a lamp to either side", "p": Vector3(0.0, 0.7, -8.0), "toward": Vector3(0.0, 0.0, -6.6), "reach": 1.9, "view": true, "box": [-0.66, 0.03, -7.40, 0.66, 0.07, 7.30],
 		"text": "It is put down for guests.\n\nIt belonged to the governor of Theodiga, who had come up to see whether what one hears about the floor is true."},
-	{"kind": "look", "id": "nets6", "name": "Under the ceiling", "say": "Look up", "sub": "There is somebody", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "one": true, "seek": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4], "at": [Vector3(-8.0, 1.7, -1.9), Vector3(6.2, 1.7, -7.9)], "till": "guest.gone",
+	{"kind": "look", "id": "nets6", "name": "Under the ceiling", "say": "Look up", "sub": "There is somebody", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "one": true, "box": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4], "at": [Vector3(-8.0, 1.7, -1.9), Vector3(6.2, 1.7, -7.9)], "till": "guest.gone",
 		"text": "Twelve men. They come home by the ropes, and climb up there, and nobody sees them again until they are wanted.\n\nOne ought to hear breathing. One does, after a time: all of it together, as if there were only one of them."},
-	{"kind": "look", "id": "nets6b", "name": "Under the ceiling", "say": "Look up", "sub": "Somebody turns over", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "after": "guest.gone", "seek": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4],
+	{"kind": "look", "id": "nets6b", "name": "Under the ceiling", "say": "Look up", "sub": "Somebody turns over", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "after": "guest.gone", "box": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4],
 		"text": "They are breathing each for himself. The third has thrown off his blanket. The ninth has said a name, twice, and it was a woman's.\n\nI have been eleven years in this house, and never knew that one of them snored."},
 	{"kind": "look", "id": "thread6", "name": "A black thread", "say": "Look at the thread", "sub": "It goes from his toe through the floor", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.9, "view": true, "till": "guest.gone", "box": [-5.45, 0.03, 0.05, -5.35, 2.9, 0.15],
 		"text": "There is one on every great toe in the house. When I came I was told that it was for waking us.\n\nIt is always taut. It has never once been pulled from this end."},
@@ -108,22 +108,26 @@ const NOTES := [
 		"text": "Out of the brook behind the house where he was born. There are a great many there, he says, and nobody will have missed it. He asked me to enter it all the same."},
 	{"kind": "look", "id": "place.bell", "name": "A bell without a tongue", "say": "Look at the shelf", "sub": "Off a goat", "p": Vector3(-2.75, 1.45, 8.1), "toward": Vector3(-2.75, 1.18, 8.62), "reach": 1.3, "box": [-2.97, 1.10, 8.48, -2.53, 1.30, 8.68],
 		"text": "He had the goat for six years. It came along on one or two occasions, which is why there is no tongue."},
-	{"kind": "look", "id": "place.nothing", "name": "The twelfth man's shelf", "say": "Look at the shelf", "sub": "There is nothing on it", "p": Vector3(2.75, 1.45, 8.1), "toward": Vector3(2.75, 1.18, 8.62), "reach": 1.3, "box": [2.27, 1.08, 8.46, 3.23, 1.20, 8.70],
+	{"kind": "look", "id": "place.nothing", "name": "The twelfth man's shelf", "say": "Look at the shelf", "sub": "There is nothing on it", "p": Vector3(2.75, 1.45, 8.1), "toward": Vector3(2.75, 1.18, 8.62), "reach": 1.3, "box": [1.90, 1.00, 8.30, 3.60, 1.32, 8.76],
 		"text": "I asked him what I should put down. He thought about it for some time, and said that he had forgotten what it was."},
 ]
 
+const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
+	"climb the ladder": ["Ladder6"],
+}
+
 const HINTS := {
 	"Put on the felt soles": {"name": "A rack of felt soles", "sub": "Twelve pairs, and one that is smaller"},
-	"Take hold of the thread": {"name": "A black thread", "sub": "As thin as a hair, and it does not give"},
+	"Take hold of the thread": {"name": "A black thread", "sub": "As thin as a hair, and it does not give", "view": true},
 	"Let go of the cord": {"name": "A cord with a black ball", "sub": "It goes up, and along under the beams"},
 	"Climb the ladder": {"name": "A ladder", "sub": "Through the ceiling. There is a man asleep beside it"},
 }
 
 const LIES := [
-	["quill", -5.32, 0.034, -4.52, 40.0, "It stands in the floor beside the hole. It has come up from below", 1],
-	["candle", 0.86, 0.542, 8.30, 0.0, "", 1],
-	["sleep", -0.86, 0.542, 8.36, 0.0, "Given to the Sleeper. It has been opened, and smelt at, and shut", 1],
-	["scarf", 7.95, 0.40, -8.42, 15.0, "Silk, and as thin as smoke", 1],
+	["quill", -5.320, 0.030, -4.520, 40.0, "It stands in the floor beside the hole. It has come up from below", 1],
+	["candle", 0.860, 0.540, 8.800, 0.0, "", 1],
+	["sleep", -0.860, 0.540, 8.800, 0.0, "Given to the Sleeper. It has been opened, and smelt at, and shut", 1],
+	["scarf", 7.720, 0.605, -8.500, 15.0, "Silk, and as thin as smoke", 1],
 ]
 
 const HOLDS := [

@@ -12,6 +12,7 @@ const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const S := preload("res://black_ninth/bn_sculpt.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const Things := preload("res://sanctum/sn_things.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const KEYS := ["parch", "obs", "p.lant", "g.oil", "g.ember", "flame", "h.black", "h.red", "h.flag", "k.crimson", "k.temple", "l.crimson", "x.step"]
 
@@ -41,7 +42,7 @@ const NOTES := [
 		"text": "*No. 1, the hands.* The lowest two are worn bright. There is a hole in each palm the size of a qud, and a pipe down the arm. The pipe was my suggestion. I had not been here long and I wished to be useful."},
 	{"kind": "look", "id": "collars", "name": "The columns' collars", "say": "Look at the column", "sub": "Each of them is dressed", "at": [Vector3(5.2, 1.5, 23.4), Vector3(-5.2, 1.5, 19.2)], "reach": 2.2, "each": [[5.45, 0.0, 22.85, 6.55, 9.9, 23.95], [-6.55, 0.0, 18.65, -5.45, 9.9, 19.75]],
 		"text": "*Nos. 20 to 27.* Eight robes, one of each Order, let out at the seams to go round a column. The collars were kept so that one can tell whose they were.\n\nThe Violet one was not stolen. He came in it."},
-	{"kind": "look", "id": "cloaks", "name": "The monks at prayer", "say": "Look at the monks", "sub": "They are sitting very still", "at": [Vector3(4.0, 0.9, 19.9), Vector3(-4.0, 0.9, 16.1)], "reach": 2.0, "each": [[4.4, 0.0, 19.4, 5.4, 0.95, 20.4], [-5.4, 0.0, 15.6, -4.4, 0.95, 16.6]],
+	{"kind": "look", "id": "cloaks", "name": "The monks at prayer", "say": "Look at the monks", "sub": "They are sitting very still", "at": [Vector3(4.0, 0.9, 19.9), Vector3(-3.7, 0.9, 15.0)], "reach": 2.0, "each": [[4.3, 0.0, 19.2, 5.5, 1.05, 21.1], [-5.45, 0.0, 14.4, -4.3, 1.05, 15.55]],
 		"text": "There is nobody in them. A winter cloak of yak felt stands by itself when one gets up, and the novices are proud of getting up without moving it.\n\nA pilgrim once confessed to this one for an hour. It was all taken down."},
 	{"kind": "look", "id": "throne", "name": "The Abbot's throne", "say": "Look at the throne", "sub": "Nine cushions", "p": Vector3(9.2, 1.3, 20.2), "reach": 2.8, "box": [9.9, 0.0, 19.0, 12.0, 3.6, 21.4],
 		"text": "*No. 9.* One high seat with nine cushions. Dust: eleven years of it. I wrote my number in it with one finger, the first week, and it is still there.\n\nHe sits on the stool."},
@@ -65,17 +66,17 @@ const HINTS := {
 	"Pull the chain": {"sub": "It goes up to the wheel", "name": "The wheel's brake", "box": [-7.36, 0.6, 5.7, -7.0, 2.4, 6.3]},
 	"Beat the drum": {"sub": "Once is enough", "name": "The great drum", "round": [0.9, 1.3, 1.3]},
 	"Blow the horn": {"sub": "It takes two breaths", "name": "The long horn", "round": [0.5, 0.9, 0.6]},
-	"Take off your shoes": {"sub": "One does, here", "name": "An empty place on the rack", "round": [0.3, 0.1, 0.3]},
+	"Take off your shoes": {"sub": "One does, here", "name": "An empty place on the rack", "round": [0.42, 0.42, 0.62]},
 	"Sit down on the throne": {"sub": "Nobody is looking", "name": "The Abbot's throne", "box": [9.9, 0.0, 19.0, 12.0, 3.6, 21.4]},
 	"Light the one that is out": {"sub": "There is always one", "name": "The thousand and eighth", "round": [0.12, 0.05, 0.16]},
 }
 
 ## what lies about: [what, x, y, z, yaw, under its name, how many]
 const LIES := [
-	["incense", 5.0, 1.02, -11.1, 20.0, "On the table before his face", 4],
-	["lamp", -1.25, 1.02, -11.2, 0.0, "It is one of the counted ones"],
-	["candle", -8.35, 0.62, 35.9, 60.0, "On the bench where one sits to take them off", 2],
-	["shoe", -12.7, 0.02, 35.7, 150.0, "It has no place on the rack"],
+	["incense", 1.120, 1.000, -11.080, 20.0, "On the table before his face", 4],
+	["lamp", -1.250, 1.000, -11.200, 0.0, "It is one of the counted ones"],
+	["candle", -8.350, 0.420, 35.900, 60.0, "On the bench where one sits to take them off", 2],
+	["shoe", -12.700, 0.000, 35.700, 150.0, "It has no place on the rack"],
 ]
 
 const HOLDS := [
@@ -417,6 +418,8 @@ static func _trap(z: Node3D) -> void:
 	q.pop()
 	var hinge := Transform3D(Basis.IDENTITY, Vector3(0, 0, TRAP.position.y))
 	var lid: Node3D = z.call("mover", "Trap", q, hinge, true)
+	var kneel := func() -> Array: return [Things.piece_of(lid, AABB(Vector3(-0.72, 0.004, c - 0.72), Vector3(1.44, 0.75, 1.44)))]      # (the line goes round the cushion and its base, and nobody is told of the slab)
+	z.set_meta("lines", {"kneel on the cushion": kneel, "ninth": kneel})
 	var st := {"open": 0.0, "to": 0.0, "t": 0.0}
 	z.set_meta("trap", st)
 	z.call("tick", func(dt: float) -> void:

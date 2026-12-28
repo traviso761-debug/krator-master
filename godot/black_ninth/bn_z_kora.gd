@@ -31,21 +31,21 @@ const WARM := Color(1.0, 0.76, 0.48)
 const MASKS := [["e", 19.75, "unblinking"], ["e", 8.75, "reader"], ["e", -2.25, "creditor"], ["n", 10.6, "host"], ["n", -10.6, "flatterer"], ["w", -4.4, "sleeper"], ["w", 6.6, "master"], ["w", 17.6, "nurse"]]
 
 const NOTES := [
-	{"kind": "look", "id": "unblinking", "name": "The Unblinking", "say": "Look at the mask", "sub": "Three eyes and no lids", "p": Vector3(21.9, 1.9, 19.75), "reach": 2.8, "box": [22.6, 1.2, 18.4, 24.2, 4.4, 21.1],
+	{"kind": "look", "id": "unblinking", "name": "The Unblinking", "say": "Look at the mask", "sub": "Three eyes and no lids", "p": Vector3(21.9, 1.9, 19.75), "reach": 2.8, "box": [21.9, 1.22, 18.15, 24.2, 4.95, 21.35],
 		"text": "*No. 101.* The Unblinking. For the Order of the Flashing Eye, who see everything and report it upstairs.\n\nThe three eyes are glass. There is a fourth behind the left one, and it belongs to whoever has the watch."},
-	{"kind": "look", "id": "reader", "name": "The Reader", "say": "Look at the mask", "sub": "The mouth is sewn", "p": Vector3(21.9, 1.9, 8.75), "reach": 2.8, "box": [22.6, 1.2, 7.4, 24.2, 4.4, 10.1],
+	{"kind": "look", "id": "reader", "name": "The Reader", "say": "Look at the mask", "sub": "The mouth is sewn", "p": Vector3(21.9, 1.9, 8.75), "reach": 2.8, "box": [21.9, 1.22, 7.15, 24.2, 4.95, 10.35],
 		"text": "*No. 102.* The Reader. For the History Monks. The beak is to turn the pages with; the mouth was sewn because of what it had read.\n\nIt is my own Order. I was asked whether I was offended. I said that the stitches were very even."},
-	{"kind": "look", "id": "creditor", "name": "The Creditor", "say": "Look at the mask", "sub": "Coins for eyes", "p": Vector3(21.9, 1.9, -2.25), "reach": 2.8, "box": [22.6, 1.2, -3.6, 24.2, 4.4, -0.9],
+	{"kind": "look", "id": "creditor", "name": "The Creditor", "say": "Look at the mask", "sub": "Coins for eyes", "p": Vector3(21.9, 1.9, -2.25), "reach": 2.8, "box": [21.9, 1.22, -3.85, 24.2, 4.95, -0.65],
 		"text": "*No. 103.* The Creditor. For the Beacon, who give light and send the bill.\n\nThe eyes are Gihon money of the year of the drought. They were taken off the eyes of somebody who had no more use for them. It is in the other book under *income*."},
-	{"kind": "look", "id": "host", "name": "The Host", "say": "Look at the mask", "sub": "Its tongue is a ladle", "p": Vector3(10.6, 1.9, -21.9), "reach": 2.8, "box": [9.2, 1.2, -24.2, 12.0, 4.4, -22.6],
+	{"kind": "look", "id": "host", "name": "The Host", "say": "Look at the mask", "sub": "Its tongue is a ladle", "p": Vector3(10.6, 1.9, -21.9), "reach": 2.8, "box": [8.95, 1.22, -24.2, 12.25, 4.95, -21.9],
 		"text": "*No. 104.* The Host. For the Viridian Thought, who pour the tea and ask how you are. The ladle holds a cup and a half.\n\nDo not drink what you are offered upstairs. I am not to write that in the book, so I have written it here, where people only look at the horns."},
-	{"kind": "look", "id": "flatterer", "name": "The Flatterer", "say": "Look at the mask", "sub": "There is another one under it", "p": Vector3(-10.6, 1.9, -21.9), "reach": 2.8, "box": [-12.0, 1.2, -24.2, -9.2, 4.4, -22.6],
+	{"kind": "look", "id": "flatterer", "name": "The Flatterer", "say": "Look at the mask", "sub": "There is another one under it", "p": Vector3(-10.6, 1.9, -21.9), "reach": 2.8, "box": [-12.25, 1.22, -24.2, -8.95, 4.95, -21.9],
 		"text": "*No. 105.* The Flatterer. For the Iridescent, who make beautiful things. Look at the chin first and then at the brow, and it stops smiling.\n\nHe made it in one night, after a letter from his master at Xanadu. I have not seen the letter. The mask is thought to be an answer."},
-	{"kind": "look", "id": "sleeper", "name": "The Sleeper", "say": "Look at the mask", "sub": "Its eyes are shut", "p": Vector3(-21.9, 1.9, -4.4), "reach": 2.8, "box": [-24.2, 1.2, -5.8, -22.6, 4.4, -3.0],
+	{"kind": "look", "id": "sleeper", "name": "The Sleeper", "say": "Look at the mask", "sub": "Its eyes are shut", "p": Vector3(-21.9, 1.9, -4.4), "reach": 2.8, "box": [-24.2, 1.22, -6.05, -21.9, 4.95, -2.75],
 		"text": "*No. 106.* The Sleeper. For the Azure Dream. The eyes are shut.\n\nUpstairs, on the blue floor, they are not. If you must cross it, walk where the beams are."},
-	{"kind": "look", "id": "master", "name": "The Master", "say": "Look at the mask", "sub": "One horn is broken", "p": Vector3(-21.9, 1.9, 6.6), "reach": 2.8, "box": [-24.2, 1.2, 5.2, -22.6, 4.4, 8.0],
+	{"kind": "look", "id": "master", "name": "The Master", "say": "Look at the mask", "sub": "One horn is broken", "p": Vector3(-21.9, 1.9, 6.6), "reach": 2.8, "box": [-24.2, 1.22, 4.95, -21.9, 4.95, 8.25],
 		"text": "*No. 107.* The Master. For the Violet Storm, sword and bow. The left horn was broken on a door-frame by the man who wore it first, on his way out of that Order for good.\n\nIt has been offered to him to have it mended. He said that it was the only part he had made himself."},
-	{"kind": "look", "id": "nurse", "name": "The Nurse", "say": "Look at the mask", "sub": "A white fox", "p": Vector3(-21.9, 1.9, 17.6), "reach": 2.8, "box": [-24.2, 1.2, 16.2, -22.6, 4.4, 19.0],
+	{"kind": "look", "id": "nurse", "name": "The Nurse", "say": "Look at the mask", "sub": "A white fox", "p": Vector3(-21.9, 1.9, 17.6), "reach": 2.8, "box": [-24.2, 1.22, 15.95, -21.9, 4.95, 19.25],
 		"text": "*No. 108.* The Nurse. For the White Lily, who do no harm. It is the kindest face in the house.\n\nIt is also the only one the novices ask to have turned to the wall."},
 	{"kind": "look", "id": "sultan", "name": "The Sultan, by the poet's brother", "say": "Look at the portrait", "sub": "It is the wrong way up", "p": Vector3(21.6, 1.7, 25.25), "toward": Vector3(22.35, 3.1, 25.25), "reach": 3.0, "box": [22.2, 1.3, 24.1, 22.6, 5.0, 26.4],
 		"text": "*No. 41.* The Sultan at a poem. It is hung as he found it, he says, after he had turned it over.\n\nOne gets used to it. When I was next taken to Qiblai to have my teeth seen to, everybody there seemed to be standing on their heads."},
@@ -69,9 +69,9 @@ const NOTES := [
 		"text": "*No. 90.* One camel, wood, four wheels, one ear. Paid at the second milestone by a person of about five years, who had seen that everybody was giving something.\n\nNobody has come for it. It is dusted on *Manḍē*."},
 	{"kind": "look", "id": "robe", "name": "The Founder's robe", "say": "Look at the robe", "sub": "Eight dyes", "p": Vector3(-21.4, 1.6, -18.9), "toward": Vector3(-22.2, 3.2, -18.9), "reach": 3.2, "box": [-22.6, 1.9, -20.9, -22.0, 4.5, -16.9],
 		"text": "*No. 1 of the third part.* One robe. It has been in all eight vats, one after another, each time till the cloth would take no more. It was crimson first; one sees it still at the seams.\n\nEight lights together make white, say the Orders. That is so. He told them what eight dyes make, and showed them his hands."},
-	{"kind": "look", "id": "spade", "name": "The first mask", "say": "Look at the spade", "sub": "It has two holes in it", "p": Vector3(-21.7, 1.6, 1.1), "reach": 2.4, "box": [-22.5, 1.35, 0.8, -22.2, 2.1, 1.4],
+	{"kind": "look", "id": "spade", "name": "The first mask", "say": "Look at the spade", "sub": "It has two holes in it", "p": Vector3(-21.7, 1.6, 1.1), "reach": 2.4, "box": [-23.24, 1.24, 0.88, -22.88, 2.20, 1.32],
 		"text": "*No. 2.* The first mask. It is a spade. He had been set to dig a grave, and it was going to be his. He needed to see, so there are two holes. He did not need to say anything."},
-	{"kind": "look", "id": "tallies", "name": "The left halves", "say": "Look at the tallies", "sub": "The other halves are with whoever paid", "p": Vector3(-21.6, 1.6, 12.1), "reach": 2.6, "box": [-22.5, 0.7, 11.0, -22.2, 2.6, 13.2],
+	{"kind": "look", "id": "tallies", "name": "The left halves", "say": "Look at the tallies", "sub": "The other halves are with whoever paid", "p": Vector3(-21.6, 1.6, 12.1), "reach": 2.6, "box": [-23.18, 0.70, 10.90, -23.02, 2.70, 13.30],
 		"text": "*Nos. 200 to 611.* Split tallies. We keep the left half. Whoever has the right half goes through the pass and is not touched, he and his beasts and whatever they carry, until it is used up.\n\nIt has never been broken. They speak of it in Strongbow as if it were a kind of weather."},
 	{"kind": "look", "id": "wheelback", "name": "A novice's wheel", "say": "Look at the small wheel", "sub": "Black, with a gilt sword in it", "p": Vector3(-21.2, 1.3, 23.1), "reach": 2.4, "box": [-22.4, 0.0, 22.3, -21.6, 1.9, 23.9],
 		"text": "*No. 19.* What the forge gives each of them to hang over his hole when he has been in eight vats. Straight spokes, all the way to the rim; there was a man who bent them, and he was asked to leave.\n\nThis one was not called for."},
@@ -115,12 +115,12 @@ const HOLDS := [
 ]
 
 const LIES := [
-	["face", -18.05, 0.835, 33.72, 200.0, "Not dry", 1],
-	["bell", 16.0, 0.35, 31.0, 0.0, "In the lowest row", 1],
-	["tea", 7.3, 1.17, -22.2, 12.0, "Off the top of the wall", 2],
-	["candle", 21.15, 0.92, 9.6, 40.0, "Left under the Reader", 2],
-	["incense", -21.35, 0.92, 18.5, 80.0, "Left under the Nurse", 5],
-	["caltrop", -21.9, 1.02, 0.7, 0.0, "One bead is loose", 1],
+	["face", -18.050, 0.820, 33.720, 200.0, "Not dry", 1],
+	["bell", 15.660, 0.350, 32.068, 0.0, "In the lowest row", 1],
+	["tea", 7.225, 1.318, -22.200, 12.0, "Off the top of the wall", 2],
+	["candle", 22.835, 0.920, 9.520, 40.0, "Left under the Reader", 2],
+	["incense", -22.835, 0.920, 18.590, 80.0, "Left under the Nurse", 5],
+	["caltrop", -22.530, 0.920, 1.100, 0.0, "One bead is loose", 1],
 ]
 
 
@@ -670,7 +670,7 @@ static func _pillar(z: Node3D, k: Kit) -> void:
 	for f: Array in BnPlan.pillar():
 		var steps: int = f[4]
 		var rr := (float(f[1]) - float(f[0])) / steps
-		k.helix("n.cut", c, 0.34, r - 0.02, f[0], f[2], f[3], rr, steps, {"thick": 0.10})
+		k.helix("n.cut", c, 0.34, r - 0.02, f[0], f[2], f[3], rr, steps, {"thick": 0.10, "nose": "n.pale"})      # (a strip of pale wood along each edge: whoever uses this carries no lamp)
 		k.helix_guard(c, 0.36, 1.0, f[0], f[2], f[3], rr, 4, steps)
 		var land := PackedVector2Array()
 		for j in 9:
@@ -705,7 +705,8 @@ static func _pillar(z: Node3D, k: Kit) -> void:
 		k.bx("n.bas", -0.09, -0.04, -0.06, 0.09, 0.0, 0.12, 0.006)
 		k.pop()
 		O.light_butter(k, p + Vector3(-cos(a), 0, -sin(a)) * 0.06, 0.0, 1.3)
-		z.call("omni", p + Vector3(-cos(a) * 0.3, 0.28, -sin(a) * 0.3), WARM, 0.62, 4.4, {"shadow": true, "fog": 0.3, "spec": 0.4, "far": 26.0})
+		z.call("omni", p + Vector3(-cos(a) * 0.3, 0.28, -sin(a) * 0.3), WARM, 1.7, 5.6, {"shadow": true, "fog": 0.25, "spec": 0.12, "att": 1.0, "far": 26.0})
+	z.call("omni", Vector3(c.x + 0.5, -11.2, c.y + 0.9), Color(1.0, 0.055, 0.030), 1.3, 5.2, {"spec": 0.0, "fog": 0.3, "far": 30.0, "att": 0.9})      # (the water's door is down there)
 
 
 static func circle(r: float, n := 48, c := Vector2.ZERO) -> PackedVector2Array:

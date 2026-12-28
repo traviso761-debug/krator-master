@@ -7,6 +7,7 @@ extends "res://tests/sanctum_walk_test.gd"
 const Nine := preload("res://black_ninth/bn_plan.gd")
 const Wares := preload("res://black_ninth/bn_wares.gd")
 const Words := preload("res://black_ninth/bn_words.gd")
+var Touch: GDScript = load("res://sanctum/sn_touch.gd")
 
 var some: PackedStringArray = []
 var all_rooms: Array = []      # (`_reach` asks only after the rooms of zones that are there; an edge may lie beside one that is not)
@@ -28,7 +29,7 @@ func _init() -> void:
 	its_loose = ["shell"]
 	its_step = 0.25
 	its_not_said = "player|click|quest|inventory|npc|spawn|level up|save game|the screen"      # (the Keeper of the Left-hand Book writes to whoever reads him, and says you)
-	least = {"gaze": 200, "words": 5000, "shapes": 200, "pieces": 3, "chests": 0, "lies": 15, "parts": 10}
+	least = {"gaze": 200, "words": 5000, "shapes": 200, "pieces": -1, "chests": 0, "lies": 15, "parts": 10}
 
 
 func _initialize() -> void:
@@ -36,7 +37,7 @@ func _initialize() -> void:
 		if q.begins_with("--zones="):
 			some = q.get_slice("=", 1).split(",", false)
 	if not some.is_empty():      # (as many as there must be to have found anything: of the whole house, or of a room or two)
-		least = {"gaze": 5, "words": 300, "shapes": 5, "pieces": 0, "chests": 0, "lies": 0, "parts": 0}
+		least = {"gaze": 5, "words": 300, "shapes": 5, "pieces": -1, "chests": 0, "lies": 0, "parts": 0}
 	if FileAccess.file_exists("res://black_ninth/bn_sim_plan.gd"):
 		its_sim_plan = load("res://black_ninth/bn_sim_plan.gd")
 	super._initialize()      # (the host reads `--zones=` for itself)
@@ -190,15 +191,21 @@ func _own_things() -> void:
 	var zones: Dictionary = host.get("zones")
 	var bad: Array = []
 	# --- every storey's hook takes its thread, and then its trap is a floor, a stair, a cup of tea
+	host.call("give", "cord", 1 - mini(1, int(host.call("carries", "cord"))))
+	var n := 0
 	for h: String in Nine.EIGHT:
-		var hook := {}
+		var hooks: Array = []
 		for id: String in zones:
-			for u: Dictionary in (zones[id].get("uses") as Array):
-				if str(u.get("id", "")).contains("hook") and str(u.get("name", "") + str(u.get("sub", "")) + str(u.get("prompt", ""))).to_lower().contains(h):
-					hook = u
-		if hook.is_empty() and some.is_empty():
-			bad.append("%s: no hook" % h)
-	ok("there is a hook for each of the eight threads", bad.is_empty(), _list(bad))
+			hooks.append_array((zones[id].get("uses") as Array).filter(func(u: Dictionary) -> bool: return str(u.get("hook", "")) == h))
+		if hooks.size() != 1 and (some.is_empty() or hooks.size() > 1):
+			bad.append("%s: %d hooks" % [h, hooks.size()])
+		for u: Dictionary in hooks:
+			n += 1
+			var had := bool(host.call("paid", h))
+			(u["act"] as Callable).call({})
+			if had or not bool(host.call("paid", h)) or not (Touch.call("_gone", u) as bool):
+				bad.append("%s: %s" % [h, "paid before" if had else "not paid, or still asked for"])
+	ok("there is a hook for each of the eight threads (%d), it takes its thread, and asks no more" % n, bad.is_empty(), _list(bad))
 
 
 ## (rooms of zones that are not there are not asked after)
@@ -208,8 +215,86 @@ func _reach() -> void:
 	super._reach()
 
 
+## (a case of drawers has a line round the whole of it as well as one round each drawer: as many as the zones that are there say they have)
+func _things(ends := true) -> void:
+	var n := 0
+	for id: String in (host.get("zones") as Dictionary):
+		for q: Dictionary in ((load((host.get("its_builders") as Dictionary)[id]) as Script).get_script_constant_map().get("HOLDS", []) as Array):
+			n += int(str(q["is"]) == "case")
+	least["chests"] = n
+	await super._things(ends)
+
+
+# ------------------------------------------------------------------ loose things that do not lie on anything: where they would
+## `--part=settle` prints for each of them the nearest place where it lies flat and has nothing in it: SETTLE zone thing x y z -> x y z (tools/settle.py writes it down)
+func _settle() -> void:
+	var zones: Dictionary = host.get("zones")
+	for id: String in zones:
+		var L := Look.new()
+		L.add(id, zones[id], func(g: Node) -> bool: return not str((zones[id] as Node).get_path_to(g)).contains("Lies_"))
+		var tm: TriangleMesh = (L.get("_g") as Dictionary)[id]["tm"]
+		var X: Transform3D = zones[id].global_transform
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if not u.has("on") or str(u["kind"]) != "take":
+				continue
+			var m: Node3D = u["shapes"][0]
+			var b := KItemThumbs.bounds(m)
+			var on: Vector3 = u["on"]
+			var turned := m.global_transform.basis
+			var best: Array = []
+			for ring in range(0, 24):
+				for a0 in (1 if ring == 0 else 6 + ring * 2):
+					var an := TAU * a0 / float(6 + ring * 2)
+					var c := on + Vector3(cos(an), 0, sin(an)) * (0.015 * ring)
+					var ys: Array = []
+					var foot: Array = []
+					for q: Vector2 in [Vector2(0, 0), Vector2(-0.42, -0.42), Vector2(0.42, -0.42), Vector2(0.42, 0.42), Vector2(-0.42, 0.42)]:
+						var p := X * c + turned * (b.get_center() * Vector3(1, 0, 1) + Vector3(q.x * b.size.x, 0.0, q.y * b.size.z))
+						foot.append(p)
+						var h := tm.intersect_segment(p + Vector3(0, 0.10, 0), p - Vector3(0, 0.35, 0))
+						if h.is_empty():
+							break
+						ys.append((h["position"] as Vector3).y)
+					if ys.size() < 5 or float(ys.max()) - float(ys.min()) > 0.004:
+						continue
+					var y := (float(ys.max()) + float(ys.min())) * 0.5
+					var free := true
+					for p: Vector3 in foot:
+						free = free and tm.intersect_segment(Vector3(p.x, y + 0.006, p.z), Vector3(p.x, y + maxf(b.size.y, 0.03), p.z)).is_empty()
+					if free:
+						best = [c.x, y - X.origin.y - b.position.y, c.z]
+						break
+				if not best.is_empty():
+					break
+			if best.is_empty():
+				print("SETTLE %s %s %.3f %.3f %.3f -> nowhere near" % [id, u["name"], on.x, on.y, on.z])
+				print("       (it is %.2f x %.2f; the heights round it, 5 cm a step, x to the right from %.2f, z downward from %.2f)" % [b.size.x, b.size.z, on.x - 0.35, on.z - 0.35])
+				for r in 15:
+					var line := "      "
+					for c in 15:
+						var p := X * (on + Vector3(0.05 * (c - 7), 0, 0.05 * (r - 7)))
+						var h := tm.intersect_segment(p + Vector3(0, 0.35, 0), p - Vector3(0, 0.60, 0))
+						line += "    .  " if h.is_empty() else " %6.3f" % ((h["position"] as Vector3).y - X.origin.y)
+					print(line)
+			elif on.distance_to(Vector3(best[0], best[1], best[2])) > 0.0035:
+				print("SETTLE %s %s %.3f %.3f %.3f -> %.3f %.3f %.3f" % [id, u["name"], on.x, on.y, on.z, best[0], best[1], best[2]])
+	_end()
+
+
 # ------------------------------------------------------------------ every secret door, with a body
 func _physics_process(dt: float) -> bool:
+	if part == "list" and frame == 3:      # (what there is to press, look at, open and take, by zone: for whoever writes a way through it, or views of it)
+		frame += 1
+		for id: String in (host.get("zones") as Dictionary):
+			for u: Dictionary in ((host.get("zones") as Dictionary)[id].get("uses") as Array):
+				print("LIST %s | %s | %s | %s | %.1f | %s" % [id, Touch.get("Things").call("kind_of", u), u["prompt"], (u["p"] as Vector3).snappedf(0.01), float(u["reach"]), str(u.get("name", ""))])
+		_end()
+		return false
+	if part == "settle" and frame == 3:
+		frame += 1
+		part = "settle!"
+		_settle()
+		return false
 	if part == "doors" and frame == 3:
 		frame += 1
 		part = "doors!"

@@ -39,21 +39,25 @@ const NOTES := [
 It was never only water that they were afraid of. Now it is, and it comes to the waist."},
 	{"kind": "look", "id": "votives", "name": "Small faces", "say": "Look at the ledges", "sub": "Clay, each as big as a hand", "at": [Vector3(6.4, 1.3, -0.9), Vector3(-6.4, 1.3, -0.9)], "reach": 3.2, "each": [[7.0, 0.9, -5.0, 9.6, 3.4, -1.0], [-9.6, 0.9, -5.0, -7.0, 3.4, -1.0]],
 		"text": "Everyone who has been taken up through it leaves his face here first. One presses it into the clay, and it is not a good likeness.\n\nThere are five hundred and some. I have never been asked to count these."},
-	{"kind": "look", "id": "teeth", "name": "One gold tooth", "say": "Look at the tooth", "sub": "The third from the middle", "p": Vector3(0.0, 2.0, -10.6), "toward": Vector3(-0.9, 3.6, -12.6), "reach": 3.0, "box": [-1.35, 3.15, -13.1, -0.75, 3.95, -12.4],
+	{"kind": "look", "id": "teeth", "name": "One gold tooth", "say": "Look at the tooth", "sub": "The third from the middle", "p": Vector3(-0.5, 1.9, -10.0), "toward": Vector3(-1.22, 3.26, -11.2), "reach": 3.0, "box": [-1.52, 2.62, -12.4, -0.92, 3.92, -10.6],
 		"text": "*No. 13.* The gilding of the third tooth is from the ceiling of the Sultan's bath. He said that it had always bothered him, that they were all alike."},
-	{"kind": "look", "id": "tongue", "name": "The tongue", "say": "Look at the tongue", "sub": "It goes on for longer than one would think", "p": Vector3(0.0, 1.2, -16.4), "reach": 2.4, "box": [-0.75, 0.6, -18.4, 0.75, 0.75, -15.2],
+	{"kind": "look", "id": "tongue", "name": "The tongue", "say": "Look at the tongue", "sub": "It goes on for longer than one would think", "p": Vector3(0.0, 1.2, -16.4), "reach": 2.4, "box": [-1.10, -0.45, -18.5, 1.10, 1.15, -10.5],
 		"text": "Felt, dyed in the first vat, forty metres in one piece. It goes all the way up and is nailed at the top with eight nails.\n\n*They wanted to know whether one is swallowed or whether one speaks. He said that it depends on which way one is walking.*"},
 	{"kind": "look", "id": "roofs", "name": "Over the roofs", "say": "Look down", "sub": "The third watch has just gone round", "p": Vector3(-12.9, 16.1, 2.7), "toward": Vector3(-20.0, 8.0, 16.0), "reach": 2.2, "view": true, "box": [-13.8, 15.0, 3.4, -9.2, 16.1, 3.8],
 		"text": "From here one sees who comes. They come up the stair with their hats in their hands, and look at the roofs, and count the eaves.\n\nNobody has ever looked up here. I used to wave."},
 ]
+const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
+	"stones": ["Worn0", "Worn1", "Worn2", "Worn3", "Worn4"],
+}
+
 const HINTS := {
 	"Climb up behind the eyes": {"sub": "Iron rungs, and a trap at the top", "name": "The rungs"},
 	"Climb down": {"sub": "", "name": "The rungs"},
 }
 const LIES := [
-	["incense", 5.75, 0.955, -0.95, 0.0, "On the rack of lamps", 4],
-	["lamp", -6.2, 0.955, -0.95, 0.0, "It is the thousand and eighth", 1],
-	["handwheel", -9.9, 15.03, 2.0, 40.0, "Dropped, and not looked for", 1],
+	["incense", 5.721, 0.650, -1.019, 0.0, "On the rack of lamps", 4],
+	["lamp", -6.132, 0.650, -1.067, 0.0, "It is the thousand and eighth", 1],
+	["handwheel", -9.900, 15.000, 2.000, 40.0, "Dropped, and not looked for", 1],
 ]
 
 
@@ -540,6 +544,9 @@ static func _throat(z: Node3D, k: Kit) -> void:
 	k.bx("n.plank", -2.7, 4.32, -18.62, 2.7, 4.42, -14.35, 0.0, "")
 	k.sol_floor(rect(-2.7, -18.65, 2.7, -14.35), 4.42, 0.1)
 	O.rail(k, V(-2.6, -14.45), V(2.6, -14.45), 4.42, {"fill": "x.bars", "h": 1.0})
+	k.put(P.lowtable(k, 0.62, 0.34, 0.36, "n.lac"), k.at(W(2.20, 4.42, -16.35), PI * 0.5))
+	O.light_butter(k, W(2.20, 4.785, -16.35), 0.0, 1.5)
+	k.put(P.seat(k, "c.black"), k.at(W(1.55, 4.42, -16.35), PI * 0.5))
 	for s: float in [-1.0, 1.0]:
 		k.sol_box(minf(s * 2.6, s * 3.0), 4.4, -18.6, maxf(s * 2.6, s * 3.0), 7.0, -14.3)
 		k.bx("n.beam", s * 2.62 - 0.08, 4.42, -18.6, s * 2.62 + 0.08, 4.62, -14.4, 0.006, "")
@@ -662,7 +669,8 @@ static func _light(z: Node3D) -> void:
 		c["t"] = fposmod(float(c["t"]) + dt / 6.4, 1.0)
 		var t: float = c["t"]
 		th.light_energy = e0 * (0.72 + 0.34 * (smoothstep(0.0, 0.42, t) - smoothstep(0.52, 1.0, t))))
-	z.call("omni", W(-0.2, 6.9, -19.6), WARM, 0.8, 5.0, {"shadow": true, "fog": 0.3, "spec": 0.4})
+	z.call("omni", W(-0.2, 6.9, -19.6), WARM, 1.5, 6.0, {"shadow": true, "fog": 0.3, "spec": 0.4})
+	z.call("omni", W(2.15, 5.05, -16.35), WARM, 1.6, 5.6, {"shadow": true, "fog": 0.25, "spec": 0.2, "att": 1.1})      # (whoever watches there has a lamp by him; it is what one sees move behind the eyes)
 	z.call("omni", W(-12.3, 7.7, -20.0), WARM, 1.2, 5.0, {"shadow": true, "fog": 0.3, "spec": 0.5})
 	z.call("omni", W(-6.6, 4.9, -20.0), WARM, 1.4, 5.5, {"shadow": true, "fog": 0.3, "spec": 0.5})
 	z.call("bounce", W(0, 6.4, -8.0), W(21.6, 18.4, 18.4), {"energy": 1.0, "prop": 0.65, "without": ["flame", "flame.b"]})

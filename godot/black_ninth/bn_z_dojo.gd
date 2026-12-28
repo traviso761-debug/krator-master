@@ -71,7 +71,7 @@ const NOTES := [
 		"text": "*The Long Wall*, sixteen metres. Seventy-two things hang on it, each on its own shape in bone-white, so that what is missing can be read from the door.\n\nI read it on *Ṭyūsḍē*, when the great raid is home. What is still white by noon is a man, and goes into the other book."},
 	{"kind": "read", "id": "lending", "name": "The lending book", "say": "Read what has been lent", "sub": "Signed for with the left hand", "p": Vector3(11.95, 1.0, -8.95), "toward": Vector3(12.55, 0.82, -8.92), "reach": 1.9, "box": [12.2, 0.78, -9.32, 12.9, 0.88, -8.52], "title": "What has been lent", "hand": true,
 		"pages": ["*Sanḍē.* Twelve sabres, to twelve riders.\n\n*Ṭyūsḍē.* Eleven sabres; and a letter from a gate on the road, to say that the twelfth has been put in a glass case and is much admired.\n\n*The same evening.* Twelve sabres. One glass case.",
-			"*Vensḍē.* One spear, two metres twenty.\n\n*Tarsḍē.* One spear, one metre ten; and one spear, one metre ten. Entered as two.\n\n*Phiraiḍē.* One bow, to a novice, for practice. One window.\n\n*Always.* Two hands. They are on the wall because somebody once asked what he should take if there was nothing left to take."], "note": "I go through it on the last day of the month. The hands are always there. That is the lesson, I am told."},
+			"*Vensḍē.* One spear, two metres twenty.\n\n*Tarsḍē.* One spear, one metre ten; and one spear, one metre ten. Entered as two.\n\n*Firaiḍē.* One bow, to a novice, for practice. One window.\n\n*Always.* Two hands. They are on the wall because somebody once asked what he should take if there was nothing left to take."], "note": "I go through it on the last day of the month. The hands are always there. That is the lesson, I am told."},
 	{"kind": "look", "id": "harness", "name": "Eight coats of plates", "say": "Look at the harness", "sub": "It looks at the wall", "p": Vector3(10.9, 1.4, -7.2), "toward": Vector3(10.0, 1.2, -7.21), "reach": 2.0, "box": [9.72, 0.0, -7.55, 10.34, 1.72, -6.87],
 		"text": "*No. 341 to 348.* Eight coats of black plates, laced in violet. The steel on the breast is polished, so that whoever strikes at it sees who is doing it. Six in ten stop to look.\n\nThe ninth is the sash on the block. It has never been pierced."},
 	# the Bonesetter
@@ -87,15 +87,21 @@ const NOTES := [
 		"text": "Tongs. Short splints. Goose fat. Padded caps. Blankets. Bands for the ribs. Long splints. On the eighth, a pillow and a bowl, for whoever has been kind to himself.\n\nOn the ninth there is wool. It is for the ears. The bell is very loud."},
 ]
 
+const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
+	"posts": ["Post2"],
+	"strike#0": ["Post0"], "strike#1": ["Post1"], "strike#2": ["Post2"], "strike#3": ["Post3"], "strike#4": ["Post4"], "strike#5": ["Post5"], "strike#6": ["Post6"], "strike#7": ["Post7"],
+	"rope9": ["NinthRope"],
+}
+
 const HINTS := {
 	"Kneel": {"sub": "Worn through at the knees", "name": "A mat by the door"},
 }
 
 const LIES := [
-	["dice", 4.78, 6.262, -29.02, 30.0, "Left when somebody came in", 1],
-	["apricots", 4.18, 6.245, -29.30, 0.0, "Saved up", 2],
-	["sleep", 13.52, 0.432, -33.68, 0.0, "By his head. He has not needed it", 1],
-	["candle", 12.72, 0.782, -6.98, 80.0, "For the late ones", 2],
+	["dice", 4.795, 6.274, -29.020, 30.0, "Left when somebody came in", 1],
+	["apricots", 4.180, 6.240, -29.300, 0.0, "Saved up", 2],
+	["sleep", 15.640, 0.424, -30.020, 0.0, "By his head. He has not needed it", 1],
+	["candle", 12.711, 0.786, -6.951, 80.0, "For the late ones", 2],
 ]
 
 const HOLDS := [
@@ -633,7 +639,7 @@ static func _posts(z: Node3D, k: Kit) -> void:
 	for zz: float in POSTS:
 		boxes.append([POST_X - 0.34, 0.85, zz - 0.34, POST_X + 0.34, 1.80, zz + 0.34])
 	var said := {"n": 0}
-	z.call("use", W(POST_X - 0.25, 1.35, POSTS[2]), "Strike the post", func(_c: Dictionary) -> bool:
+	var strike := func(_c: Dictionary) -> bool:
 		var p := _me(z)
 		var s: Dictionary = spin[0]
 		for e: Dictionary in spin:
@@ -652,7 +658,9 @@ static func _posts(z: Node3D, k: Kit) -> void:
 			host.call("sound", "clack", z.transform * (q + W(0, 1.0, 0)), 1.4)
 			host.call("haul_in", "dojo", [q, q + v * 0.6 + W(0, 0.10, 0), q + v * 1.0], 0.36, {"then": func() -> void:
 				host.call("toast", "The striking post", "One, from the left. It has three, and a leg." if int(said["n"]) == 1 else "That was the leg." if int(said["n"]) == 2 else "It has all evening.", 4.0)}))
-		return true, {"kind": "use", "id": "strike", "reach": 1.7, "name": "A striking post", "sub": "It has been hit there before", "boxes": boxes})
+		return true
+	for j in POSTS.size():
+		z.call("use", W(POST_X - 0.25, 1.35, POSTS[j]), "Strike the post", strike, {"kind": "use", "id": "strike#%d" % j, "reach": 1.7, "name": "A striking post", "sub": "It has been hit there before", "box": boxes[j]})
 
 
 # ------------------------------------------------------------------ the north: the withheld blow, the seats
@@ -997,7 +1005,7 @@ static func _ropes(z: Node3D, k: Kit) -> void:
 			if not bool(host.call("flag", "dojo.beam", false)):
 				host.call("set_flag", "dojo.beam", true)
 				host.call("toast", "On the beam", "From here they are as tall as you are, and one sees the rods.\n\nThe novices sleep up here when there is a guest in the hall. They have left the dice.", 8.0)})
-		return true, {"kind": "use", "id": "ropes", "reach": 2.0, "name": "Eight ropes", "sub": "Hands only", "boxes": [[CX - 0.05, 0.3, -29.0, CX + 0.05, 5.8, -24.5]]})
+		return true, {"kind": "use", "id": "ropes", "reach": 2.0, "name": "Eight ropes", "sub": "Hands only", "boxes": [[CX - 0.14, 0.05, -29.0, CX + 0.14, 6.0, -24.3]]})
 	# the novices' nest at the beam's north end: boards on the beam's head, a blanket, a stump of candle
 	k.bx("n.plank", CX - 0.62, 6.205, -29.60, CX + 0.62, 6.24, -28.70, 0.006)
 	k.bx("n.plank", CX - 0.60, 6.165, -29.50, CX + 0.60, 6.205, -29.40, 0.004)

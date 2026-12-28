@@ -63,6 +63,7 @@ const LIST := [
 	["handwheel", "hand wheel", 0.3, "goods", "wood", 1, "It goes round the other way. It is the same prayer. It arrives from behind.", true],
 	["nail", "square nail", 0.01, "goods", "metal", 1, "Out of the black sand. There are eight in the scabbard over the north door, and a ninth hole.", true],
 	["belt", "belt, black", 0.2, "goods", "cloth", 1, "It was undyed when it was given out. Nobody has dyed it.", false],
+	["badge", "badge of the Road", 0.12, "goods", "metal", 1, "Brass, and polished on both sides. Whoever wears it may stop a cart. It does not say what he is to do then.", false],
 	["quill", "black thorn", 0.04, "goods", "bone", 9, "It has been shed, not broken. It is as long as a finger and has never been blunt. One has met it upstairs, in the map, and in the beads.", false],
 	["ninth", "phial of the ninth", 0.06, "goods", "glass", 3, "A black that nothing comes back from. It stands a little higher on the side that one is not looking at.", true],
 	["prism", "prism of the Rainbow Temple", 14.0, "goods", "glass", 1, "Three sides, as long as an arm, and warm. It hums on one note, and the note is lower the farther down one carries it.", true],
@@ -240,7 +241,7 @@ static func draw(id: String, k: Kit) -> void:
 			for j in 8:
 				k.tube("n.blade2", PackedVector3Array([Vector3(-0.018 + 0.005 * j, 0.0024, -0.026), Vector3(-0.018 + 0.005 * j, 0.0024, 0.024)]), 0.0007, 4)
 		"face":
-			(load("res://black_ninth/bn_props.gd") as Script).call("blank_face", k, 0.16)
+			(load("res://black_ninth/bn_sculpt.gd") as Script).call("lay", k, "face", {"skin": "s.porc", "tie": "s.black"}, Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.01, 0)))      # (on its back; as large as a face)
 		"beard":
 			for j in 24:
 				var x := (j - 11.5) * 0.0075
@@ -333,6 +334,12 @@ static func draw(id: String, k: Kit) -> void:
 			k.bx("c.black", 0.052, 0.001, -0.004, 0.128, 0.039, 0.003, 0.002)
 			for j in 9:
 				k.tube("c.black", PackedVector3Array([Vector3(0.127, 0.004 + 0.004 * j, 0), Vector3(0.144, 0.003 + 0.0042 * j, 0.004 * sin(j * 2.0))]), 0.0012, 4)
+		"badge":      # a milestone, and a dot for each of the eight one has to stand by
+			k.lathe("n.brz", PackedVector2Array([V(0.0, 0.0), V(0.040, 0.0), V(0.043, 0.002), V(0.043, 0.005), V(0.040, 0.0062), V(0.0365, 0.0045), V(0.0, 0.0045)]), 30)
+			k.prism("n.brz", PackedVector2Array([V(-0.0085, 0.016), V(-0.0085, -0.010), V(-0.0055, -0.0155), V(0.0, -0.0175), V(0.0055, -0.0155), V(0.0085, -0.010), V(0.0085, 0.016)]), 0.0045, 0.0072, {"top": true})
+			for j in 8:
+				var a := TAU * (j + 0.5) / 8.0
+				k.lathe_at("n.brz", V(sin(a) * 0.029, cos(a) * 0.029), PackedVector2Array([V(0.0022, 0.0045), V(0.0016, 0.0058), V(0.0, 0.0062)]), 7)
 		"scarf":
 			for j in 4:
 				k.bx("c.turquoise", -0.07 + 0.004 * j, 0.006 * j, -0.045 + 0.003 * j, 0.07 - 0.003 * j, 0.006 * j + 0.0056, 0.045 - 0.002 * j, 0.0024)
@@ -363,8 +370,8 @@ static func draw(id: String, k: Kit) -> void:
 			var c := PackedVector2Array()
 			for j in 3:
 				c.append(V(cos(TAU * j / 3.0 + PI * 0.5), sin(TAU * j / 3.0 + PI * 0.5)) * 0.150)
-			k.prism("glass", c, -0.30, 0.30, {"top": true, "bot": true})
-			k.prism("glass", Kit.scaled(c, 0.55), -0.30, 0.30, {})
+			k.prism("glass", c, -0.28, 0.28, {"top": true, "bot": true})
+			k.prism("glass", Kit.scaled(c, 0.55), -0.28, 0.28, {})
 			k.pop()
 		"twigs":
 			for j in 22:

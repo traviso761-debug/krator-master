@@ -577,7 +577,7 @@ static func hook(z: Node3D, k: Kit, p: Vector3, yaw: float, hue: String, said :=
 		n.visible = true
 		host.call("sound", "cloth", (z.transform * at).origin, 0.8)
 		host.call("toast", "One thread, " + hue, said if said != "" else "The hook takes it. Somewhere under the floor a weight goes down, and stays down.", 7.0)
-		return true, {"kind": "use", "reach": 1.8, "name": "The hook", "sub": "One colour out of the cord", "until": func() -> bool: return bool(host.call("paid", hue))})
+		return true, {"kind": "use", "reach": 1.8, "hook": hue, "name": "The hook", "sub": "One colour out of the cord", "until": func() -> bool: return bool(host.call("paid", hue))})
 
 
 ## A DOUBLE DOOR on hinges (black lacquer, bn_orn.gd leaf): it opens for whoever comes and shuts itself; it stops nobody. xf: its foot, its middle; it opens to its

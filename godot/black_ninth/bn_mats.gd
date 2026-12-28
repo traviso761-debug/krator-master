@@ -197,7 +197,7 @@ static func materials(m: RefCounted) -> void:
 	# rock
 	# out of doors: grey, lichened, cracked, its beds broad and few. (The flow-banded one, a band to every hand's breadth, made timber of a cliff)
 	m.call("add", "n.rock", rock(m, "rock.granite.tor", {"tile": 3.8, "tint": Vector3(0.50, 0.49, 0.49), "sat": 0.55, "beds": 0.75, "wet": 0.6, "rime": 0.30}))
-	m.call("add", "n.rockd", rock(m, "rock.basalt.flowbanded", {"tile": 3.0, "tint": Vector3(0.75, 0.70, 0.68), "wet": 0.9, "rime": 0.0, "rough_mul": 0.8}))      # a wet cave
+	m.call("add", "n.rockd", rock(m, "rock.wet.dark", {"tile": 3.2, "tint": Vector3(1.9, 1.75, 1.7), "sat": 0.45, "beds": 0.35, "wet": 0.75, "rime": 0.0, "rough_mul": 0.8}))      # a wet cave
 	m.call("add", "n.path", rock(m, "rock.hewn.drillmarked", {"tile": 1.7, "tint": Vector3(0.50, 0.47, 0.44), "wet": 0.1, "worn": 1.0, "rime": 0.0}))      # cut out of it, and trodden
 	for q: String in SCULPT:
 		m.call("add", q, sculpt(m, SCULPT[q]))
@@ -255,7 +255,7 @@ static func hang(m: RefCounted, lib: String, tint: Vector3, o: Dictionary) -> Di
 			s.set_shader_parameter("fig_k", 1.0)
 		else:
 			s.set_shader_parameter(q, o[q])
-	return {"mat": s, "gi": Color(minf(tint.x, 0.6), minf(tint.y, 0.6), minf(tint.z, 0.6))}
+	return {"mat": s, "cast": false, "gi": Color(minf(tint.x, 0.6), minf(tint.y, 0.6), minf(tint.z, 0.6))}      # (it moves: every lamp with a shadow would draw its whole room anew for it, sixty times a second)
 
 
 static func rock(m: RefCounted, lib: String, o: Dictionary) -> Dictionary:

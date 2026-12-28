@@ -613,15 +613,21 @@ func _things(ends := true) -> void:
 			kinds[Things.kind_of(u)] = int(kinds.get(Things.kind_of(u), 0)) + 1
 			if u.has("stands") or bool(u.get("view", false)):
 				continue
+			if Things.more(zones[id], Things.id_of(u)).is_valid():      # (its builder gives the shape itself: something that moves)
+				continue
 			if (u["shapes"] as Array).is_empty() if u.has("shapes") else (Things.boxes(id).get(Things.id_of(u), []) as Array).is_empty():
 				bad.append("%s %s" % [id, Things.id_of(u)])
 	ok("everything a hand can do something with has a shape to outline (%d: %s)" % [n, ", ".join(kinds.keys().map(func(k: String) -> String: return "%d to %s" % [kinds[k], k]))], bad.is_empty(), _list(bad))
 	bad = []
 	n = 0
 	for id: String in zones:
+		var views := {}      # (a prospect: its box is for the eye to be turned to, and nothing is outlined)
+		for u: Dictionary in (zones[id].get("uses") as Array):
+			if bool(u.get("view", false)):
+				views[Things.id_of(u)] = true
 		for q: String in Things.boxes(id):
 			n += 1
-			if Things.shapes(zones[id], q).is_empty():
+			if not views.has(q) and Things.shapes(zones[id], q).is_empty():
 				bad.append("%s %s" % [id, q])
 	ok("and in every shape (%d) there is something to draw a line round" % n, bad.is_empty() and n > int(least["shapes"]), _list(bad))
 	bad = []

@@ -60,10 +60,10 @@ const NOTES := [
 	{"kind": "read", "id": "week", "name": "Seven boards", "say": "Read the week", "sub": "A bone counter to a man, a black one to a horse", "p": Vector3(0.0, 1.5, 6.0), "toward": Vector3(0, 1.5, 6.9), "reach": 2.2, "box": [-4.7, 0.55, 6.72, 4.7, 2.75, 6.9], "title": "The week", "hand": true,
 		"pages": ["**Sanḍē.** The Turning, at the going down of the light. He sits, they look at him. Two hours after: *the great one* goes out. Twelve by the gate with their beasts, six by the ropes.\n\n**Manḍē.** The tea people, after dark, with mules. They may stay in the garden until late. They are to be counted when they leave.",
 			"**Ṭyūsḍē.** The great one comes home before it is light. It is weighed in the lower court, then written down, and only then may anybody be pleased. Meat at noon. At night the man who buys.\n\n**Vensḍē.** Dyeing. Nobody is to wear anything he likes. After dark *the small one*, eight, on foot, by the rock.",
-			"**Tarsḍē.** The small one comes home. In the afternoon the Kindnesses, before everybody. At night, by the other stair, whoever comes from the Palace. They are never here on the same night, and they are always told that they are the only one.\n\n**Phiraiḍē.** Market in the lower court. Bring back what is asked for by name.",
+			"**Tarsḍē.** The small one comes home. In the afternoon the Kindnesses, before everybody. At night, by the other stair, whoever comes from the Palace. They are never here on the same night, and they are always told that they are the only one.\n\n**Firaiḍē.** Market in the lower court. Bring back what is asked for by name.",
 			"**Sa'arḍē.** Those for the road go down as pilgrims before it is light, and take nothing with them but their manners. The Sixth is collected from seven to six. No bell, no talk.\n\nHe goes out by himself today, and sweeps the stair."],
 		"note": "It is set on *Sanḍē* night and it has been kept, all but twice."},
-	{"kind": "look", "id": "gap", "name": "Where the floor stops", "say": "Look at the gap", "sub": "A hand wide, all round, with iron over it", "p": Vector3(-6.2, 1.0, 1.0), "toward": Vector3(-6.75, 0.0, 1.0), "reach": 1.7, "box": [-6.84, 0.0, 0.0, -6.70, 0.03, 2.0],
+	{"kind": "look", "id": "gap", "name": "Where the floor stops", "say": "Look at the gap", "sub": "A hand wide, all round, with iron over it", "p": Vector3(-6.2, 1.0, 1.0), "toward": Vector3(-6.75, 0.0, 1.0), "reach": 1.7, "plate": [-6.83, 0.014, 0.0, -6.70, 2.0],
 		"text": "It is the white room's light. There is nothing between them here but a grating.
 
 Everything that is said down there comes up with it. He says that a man who means to sit in the dark had better know what he is sitting on."},
@@ -71,7 +71,7 @@ Everything that is said down there comes up with it. He says that a man who mean
 		"text": "Eight spokes, and it goes round against the hand. The ninth is a sword, and does not go round.\n\nPeople see a threat in it. If one has been right down to the bottom of the house, one sees a drawing of a pump."},
 	{"kind": "look", "id": "state", "name": "The state bed", "say": "Look at the bed", "sub": "From the Sultan's progress to Gihon", "p": Vector3(-2.65, 1.1, -3.2), "toward": Vector3(-2.65, 0.8, -5.4), "reach": 2.1, "box": [-4.25, 0.0, -6.8, -1.05, 1.1, -4.1],
 		"text": "*No. 88. Bed, state.* It took fourteen mules, and the last of them has never been the same.\n\nIt had posts. The ceiling did not agree with them. Nobody has slept in it; it has been sat on twice, by people in a hurry."},
-	{"kind": "look", "id": "racks", "name": "An iron rack", "say": "Look at the corner", "sub": "Toothed, and greased", "p": Vector3(-6.2, 1.3, -2.95), "reach": 1.6, "box": [-6.9, 0.0, -2.75, -6.55, 2.2, -2.2],
+	{"kind": "look", "id": "racks", "name": "An iron rack", "say": "Look at the corner", "sub": "Toothed, and greased", "p": Vector3(-6.2, 1.3, -2.95), "reach": 1.6, "box": [-6.98, 0.0, -2.85, -6.45, 5.95, -2.05],
 		"text": "One in each corner, from the floor to the ceiling, and at the height of my chest a stop with a leather on it.\n\nThe leather is worn. Somebody has cut a small notch beside it, and the word for *sitting*."},
 	{"kind": "look", "id": "pallet", "name": "A novice's pallet", "say": "Look at the pallet", "sub": "Straw, and a coat for a blanket", "p": Vector3(4.55, 0.6, -5.2), "reach": 1.7, "box": [4.35, 0.0, -6.8, 5.35, 0.30, -4.9],
 		"text": "It is the one he was given on his first night in his own Order, when he was nine. He took it with him when they put him out. It was the only thing they did not ask to have back.\n\nThere is a brick under one end, for his back."},
@@ -83,9 +83,19 @@ Everything that is said down there comes up with it. He says that a man who mean
 		"text": "One mountain, exactly in the middle.\n\nIt is the one that the monks of the Violet Storm look at when they are told to look at nothing."},
 	{"kind": "look", "id": "prism", "name": "The prism", "say": "Look at the prism", "sub": "Glass, as long as an arm, and older than glass", "p": Vector3(0.0, 8.35, 1.7), "toward": Vector3(0, 8.7, 0.35), "reach": 2.4, "view": true, "till": "prism.taken", "box": [-0.35, 8.35, 0.10, 0.35, 9.05, 0.60],
 		"text": "*No. 2,311. Prism, from the lantern of the Rainbow Temple.* Six Shadows, one night without a moon. There is one of cut glass in its place, and the monks say that the colours have been rather tired this year.\n\nThe Ancients made it, and not for monks. It is one of nine, and eight of the others are at the bottom of this house."},
-	{"kind": "look", "id": "bench", "name": "A bench", "say": "Look at the bench", "sub": "Two places are worn in it", "p": Vector3(-1.5, 7.6, -1.6), "reach": 1.7, "box": [-2.5, 6.5, -2.3, -1.2, 7.1, -1.1],
+	{"kind": "look", "id": "bench", "name": "A bench", "say": "Look at the bench", "sub": "Two places are worn in it", "p": Vector3(-1.5, 7.6, -1.6), "reach": 1.7, "box": [-2.65, 6.49, -2.65, -0.95, 7.1, -0.95],
 		"text": "He brings me up here once a year, on the day I came. We look at the morning. Neither of us says anything about it.\n\nIt is one hundred and four steps down to the gate from the yard, and it has never been locked. I should have liked to write that somewhere."},
 ]
+const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
+	"mask": ["Mask"],
+	"put on the mask": ["Mask"],
+	"take": ["Prism"],
+	"turn": ["Prism", "Cradle"],
+	"hang": ["Cradle"],
+	"open the shutters": ["EastL", "EastR"],
+	"take out a pin": ["CookPin"],
+}
+
 const HINTS := {
 	"Open the shutters": {"sub": "There is a line of light under them", "name": "The east window"},
 	"Lift the lid": {"sub": "It is not locked. That should have told one something", "name": "The chest at its foot"},
@@ -97,14 +107,14 @@ const HINTS := {
 	"Read the last page": {"name": "The Left-hand Book", "sub": "The ink is wet"},
 }
 const LIES := [
-	["unworn", 2.62, 0.755, -5.02, 20.0, "On the shelf over his bed, by itself", 1],
-	["cup", 2.60, 0.755, -5.30, 0.0, "The ninth. There is a hair in the glaze", 1],
-	["cord", 5.27, 1.20, -4.35, 0.0, "His own, from when he had eight colours", 1],
-	["qud", 0.62, 0.825, 5.92, 10.0, "Somebody's stake", 3],
-	["candle", -8.98, 1.315, 6.6, 0.0, "", 2],
-	["scarf", -1.84, 1.02, 5.475, 56.0, "Over the arm of the chair. It smells of juniper", 1],
+	["unworn", 2.620, 0.750, -5.020, 20.0, "On the shelf over his bed, by itself", 1],
+	["cup", 2.600, 0.750, -5.300, 0.0, "The ninth. There is a hair in the glaze", 1],
+	["cord", 2.480, 0.750, -4.840, 0.0, "His own, from when he had eight colours", 1],
+	["qud", 0.300, 0.500, 6.830, 10.0, "Under Vensḍē. Somebody's stake", 3],
+	["candle", -8.980, 1.310, 6.600, 0.0, "", 2],
+	["scarf", -1.915, 0.859, 5.608, 48.7, "Over the arm of the chair. It smells of juniper", 1],
 	["incense", 3.05, 0.815, -6.52, 0.0, "", 2],
-	["splinter", 0.55, 6.51, 1.75, 0.0, "A chip of it", 1],
+	["splinter", 0.550, 6.500, 1.750, 0.0, "A chip of it", 1],
 ]
 
 
@@ -518,6 +528,7 @@ const NEEDLES := {"Erehwon": 6, "Qiblai": 4, "Gihon": 6, "Theodiga": 3, "Strongb
 static func _pins(z: Node3D, g: Dictionary, d: Dictionary) -> void:
 	var host: Node = z.get("host")
 	var q := Kit.new()
+	var his := Kit.new()      # (the under-cook's, which somebody may take out)
 	var ash := Kit.new()
 	var n := 0
 	var cook := Vector3.ZERO
@@ -531,9 +542,9 @@ static func _pins(z: Node3D, g: Dictionary, d: Dictionary) -> void:
 			var l := 0.115 + 0.045 * absf(sin(n * 5.3))
 			var lean := W(0.20 * sin(n * 1.7), 1.0, 0.20 * cos(n * 2.9)).normalized()
 			var head := foot + lean * l
-			var one: Kit = q
-			q.tube("n.lac", PackedVector3Array([foot, foot + lean * l * 0.5 + W(0.002, 0, 0), head]), PackedFloat32Array([0.0006, 0.0021, 0.0034]), 6, true)
-			q.ball("n.lac", head, 0.0042, 6)
+			var one: Kit = his if t["name"] == "Gihon" and j == 5 else q
+			one.tube("n.lac", PackedVector3Array([foot, foot + lean * l * 0.5 + W(0.002, 0, 0), head]), PackedFloat32Array([0.0006, 0.0021, 0.0034]), 6, true)
+			one.ball("n.lac", head, 0.0042, 6)
 			var key := "c." + str(EIGHT[(n * 3 + j) % 8])
 			var side := W(cos(a), 0, sin(a))
 			for e in 2:      # a thread's two ends
@@ -546,10 +557,12 @@ static func _pins(z: Node3D, g: Dictionary, d: Dictionary) -> void:
 		push_warning("the Abbot's table has %d pins, not forty" % n)
 	var xf := Transform3D(Basis.IDENTITY, W(TABLE.x, 0, TABLE.y))
 	var body: Node3D = z.call("mover", "Pins", q, xf)
+	var single: Node3D = z.call("mover", "CookPin", his, xf)
 	var dust: Node3D = z.call("mover", "PinDust", ash, xf)
 	dust.visible = false
 	z.call("tick", func(_dt: float) -> void:
 		var gone: bool = host.call("has", "guest.gone")
+		single.visible = not gone and not bool(host.call("has", "pin.out"))
 		if body.visible == gone:
 			body.visible = not gone
 			dust.visible = gone)
