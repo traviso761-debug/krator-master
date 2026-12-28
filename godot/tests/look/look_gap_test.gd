@@ -148,12 +148,12 @@ func _initialize() -> void:
 	# 5b. a host with its own way of drawing (Xanadu's high tier: FSR 2 at 77 %, xanadu/xa_look.gd): what "auto" stands for there
 	var XL: GDScript = load("res://xanadu/xa_look.gd")
 	var xs: Dictionary = XL.for_region("")
-	var none := PackedStringArray()
+	var no_args := PackedStringArray()
 	var high := KratorLook.tier("high")
-	ok(XL.use_fsr2(xs, high, none) and not XL.use_fsr2(xs, high, PackedStringArray(["--aa-mode=taa"])), "Xanadu's high tier is FSR 2's, not under --aa-mode=")
+	ok(XL.use_fsr2(xs, high, no_args) and not XL.use_fsr2(xs, high, PackedStringArray(["--aa-mode=taa"])), "Xanadu's high tier is FSR 2's, not under --aa-mode=")
 	for pick: Dictionary in [{"aa_mode": "taa"}, {"aa_mode": "msaa"}, {"scale": 0.9}]:
-		ok(not XL.use_fsr2(xs, KratorLook.apply_settings(KratorLook.tier("high"), pick), none), "a saved choice keeps it off (%s)" % str(pick))
-	ok(XL.use_fsr2(xs, KratorLook.apply_settings(KratorLook.tier("high"), {"dyn_res": "off", "vsync": "on"}), none), "negative: a setting that is neither edges nor scale does not")
+		ok(not XL.use_fsr2(xs, KratorLook.apply_settings(KratorLook.tier("high"), pick), no_args), "a saved choice keeps it off (%s)" % str(pick))
+	ok(XL.use_fsr2(xs, KratorLook.apply_settings(KratorLook.tier("high"), {"dyn_res": "off", "vsync": "on"}), no_args), "negative: a setting that is neither edges nor scale does not")
 	var hosted := KratorLook.tier("high")
 	hosted["host_auto"] = {"aa_mode": "fsr2", "scale": 0.77}
 	menu.bind(hosted)
