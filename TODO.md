@@ -171,6 +171,17 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
   - `5.1e22` (`Sphere 27` exterior): `39` sinuous dendritic Ria & Shroudhills rivers (`sin = 1.29–1.51`) with stream-power valley erosion, `x ≈ 702` `"Iron Gates"` hogback sill & `4,210 m³/s` water-gap (`Heartland` `BSk`/`Csa` rain-shadow), `Farside` `55–96 km` seaward foreland (`Farport` at `(248, 585)` `+212 m` above `(243, 586)` harbour), `Crook` `4` drowned calderas + `18` gorge rivers (`9111–9128`), and `Sphere 27` polygons/pins.
   - `5.1e23` (`DATA.canals` / `canals.json` + interactive `Canals` layer + settlement fit): `22` engineered lock, boat-lift, summit-pound & polder canals (`3,171.1 km`, `203` locks) across Eternal State (`8`), Ria Civilization (`7`), Empire of Iziz (`2`), Hykkousoi League (`2`), and Kingdom of Voth (`3`); `4` disjoint `[D]` micro-surgeries (`Almua` spit + `r863 Dip Rivrh`, `The Beacon` `+868 m` knoll, `Dalab` `Wind Bruk` delta grading, `Locus` `r_locus_delta` scarp stream); `7` `[B]`/`[D]` pin relocations; and `13` newly registered settlement pins in `60-settlements.js`. (`359` checks pass in `test_smodel.py`; the downstream pages of `biomes/firebliss`, `settlements/strongwall` & `settlements/thalaba` were left for the all-builds rebuild, dropped with the HTML retirement on 2026-12-14.)
 
+## With the next sim work *(the owner, 2026-12-24)*
+
+- **A worker whose work is a clip that plays once does it once, then stands until the next task.** (Until 2026-12-28 they
+  walked on the spot after it; the crowd puts whoever stands back to `idle` now, in the towns' pool too.) The five towns
+  that say what somebody is at (`e["doing"]`: Battered Port, Erewhon, Esper, the isles, Loj Twenny) play such a clip again
+  after 2 to 5 s. The towns that name their clips themselves do not: Skywatch (`_clip_for_citizen_activity`), Girder and
+  Mav's Refuge (`_work_clip_and_prop`), Skyroost (`ROLES`), the monastery's noon drill (`attack`, `ov_monastery_sim.gd`) and
+  the Thunderdome's standing fans (`STAND_CLIPS`).
+  - To decide: whether they are to do likewise. The way there is `doing`: a town that writes it for whoever works gets the
+    clip, the pause and what is in the hands from `activities.json`.
+
 ## With the native-crop rule *(the owner, 2026-11-12; `openworld/TRADE-SCOPE.md` section 2.5)*
 
 - **Rework the isle demo's crops.** Under the native-crop rule cacao is the Vale's, so the Ring Isles can no longer grow
