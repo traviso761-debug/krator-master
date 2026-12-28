@@ -33,6 +33,7 @@ const POSE_EVERY := 0.25                  # game minutes between the poses of th
 const CURRENCY := "qud"
 const TREASURY := "treasury"
 const TOWN := "town"
+const Steps := preload("res://citadel/cd_steps.gd")
 const TILL := "till:tea"
 const WAGE := 54.0                        # quds a day (LORE.md)
 const MARKUP := 1.25
@@ -83,6 +84,7 @@ var seed := 20261226
 var places := {}
 var place_ids: Array = []
 var stores := {}
+var everybody: Array = []                 # the citizens, and after them those who only belong to the steps
 var citizens: Array = []
 var caravans: Array = []
 var jobs: Array = []
@@ -221,7 +223,7 @@ func _make_places() -> void:
 			(p["how"] as Array).append(str(s[5]))
 			(p["h"] as Array).append(float(s[6]))
 			(p["kind"] as Array).append(kind)
-	# the town: whoever goes home goes out of sight where the road goes down
+	# the town: whoever goes home leaves the book here, where the road goes down; how one still sees them on the steps: `on_the_steps`
 	var t := _place(TOWN, star.get_closest_point(SimPlan.DOOR))
 	t["seat"] = []
 	t["outdoor"] = true
@@ -289,6 +291,19 @@ func _populate() -> void:
 			bearers.append(c)
 	metrics["population"] = citizens.size()
 	metrics["homeless"] = homeless
+	# those who belong to the stair up from the town (cd_steps.gd): seen and spoken to, and in no book
+	everybody = citizens.duplicate()
+	var nr := {}
+	for j in Steps.PASSERS.size():
+		var q: Array = Steps.PASSERS[j]
+		var i := everybody.size()
+		var line := str(q[0])
+		var k := int(nr.get(line, 0))
+		nr[line] = k + 1
+		var nm := str((KSimNames.draw_person("citadel", "cd.%s.%d" % [line, k], "xanadu", str(q[3]), "common", {}, seed) as Dictionary).get("typed", line))
+		everybody.append({"id": "cd.%s.%d" % [line, k], "i": i, "passer": j, "line": line, "k": k, "says": str(q[1]), "sex": str(q[3]), "age": "child" if str(q[2]) == "child" else "adult", "name": nm, "person_name": nm,
+			"look": Looks.look(str(q[2]), i, str(q[3])), "place": TOWN, "zone": "land", "hid": true, "spot": Vector3(0, -900, 0), "act": "FREE", "job": {}, "bed": {}, "week": [[0.0, "FREE", [], 0.0, "", ""]], "wk": 0,
+			"speed": walk_m_min * (0.94 + 0.08 * _h(i, 78))})
 
 
 var _named := {}
@@ -662,6 +677,68 @@ func _away(c: Dictionary, act := "HOME") -> void:
 	else:
 		c["act"] = act
 	c["task_end"] = _stretch(c, act, 0.0, maxf(clock_min, float(c["t1"])), int(t["node"])) if act == "EAT" else maxf(_until(c, int(t["node"])), maxf(clock_min, float(c["t1"])) + 0.5)
+	c["up_at"] = _comes_up(c, int(t["node"]))
+
+
+func _in_town(c: Dictionary, e: Array) -> bool:
+	var act := str(e[1])
+	if act == "HOME":
+		return true
+	if act == "SLEEP" or (act in ["REST", "PACK"] and (e[2] as Array).is_empty()):
+		return (c["bed"] as Dictionary).is_empty()
+	var L := _where(c, e)
+	return not L.is_empty() and str(L[0]) == TOWN
+
+
+## the minute at which whoever is in the town sets out from the gate's terrace again (so he has begun to climb long before it)
+func _comes_up(c: Dictionary, nd: int) -> float:
+	var w: Array = c["week"]
+	var q := _now_next(c)
+	var n := int(q[1])
+	var due := float(q[2])
+	for j in w.size():
+		if not _in_town(c, w[n]):
+			return _sets_off(c, nd, w[n], due)
+		var m := (n + 1) % w.size()
+		due += fposmod(float(w[m][0]) - float(w[n][0]), 10080.0)
+		n = m
+	return INF
+
+
+## ON THE STEPS (cd_steps.gd). Whoever lives in the town is gone, for the book, as soon as they are out at the gate; but one sees them go down, and come up again in time. This asks
+## only the clock: nobody is met or kept there, and nothing of the book hangs on it. {} when one sees nothing of them, else as `figure` has it
+func on_the_steps(c: Dictionary) -> Dictionary:
+	if c.has("passer"):
+		return Steps.passer(c, clock_min)
+	if str(c["place"]) != TOWN or clock_min < float(c["t1"]) or not c.has("down_at"):
+		return {}
+	var i := int(c["i"])
+	if not c.has("road"):
+		var sits := i % 3 == 0 and not str(c["line"]).begins_with("child")
+		if sits:
+			_benches += 1
+		c["road"] = Steps.road(i, Steps.halt(["seat", (_benches * 5) % Steps.BENCHES]) if sits else {}, (places[TOWN] as Dictionary)["door3"])
+	var r: Dictionary = c["road"]
+	var v := float(c["speed"])
+	var stop := float(r["stop"])
+	var rests := 7.0 + 13.0 * _h(i, int(clock_min / 1440.0), 43) if stop >= 0.0 else 0.0
+	var all := float(r["long"]) / v + rests
+	var gone := clock_min - float(c["down_at"])
+	var back := float(c.get("up_at", INF)) - clock_min
+	var t := minf(gone, back)
+	if t < 0.0 or t >= all:
+		return {}
+	var d := t * v
+	if stop >= 0.0 and d > stop:
+		if d < stop + rests * v:
+			return Steps.halted(r, _h(i, int(clock_min / 7.0), 44))
+		d -= rests * v
+	var down := gone <= back
+	var side := (0.32 + 0.62 * _h(i, 77)) * clampf((back - gone) * v / 4.0, -1.0, 1.0)
+	return Steps.on_foot(r, d, side, down, _gait(c))
+
+
+var _benches := 0
 
 
 ## a spot in a place: one's own, or the next free one (those of a house sit down side by side), or {} when it is full
@@ -822,6 +899,8 @@ func _go(c: Dictionary, pid: String, act: String, s: Dictionary, ago: float) -> 
 	c["kind"] = str(s["kind"])
 	c["top"] = float(s["h"])
 	c["goal"] = int(s["node"])
+	if pid == TOWN:
+		c["down_at"] = float(c["t1"])
 
 
 ## one has eaten, and sits on a while
@@ -896,6 +975,9 @@ func _put(c: Dictionary, why: String) -> void:
 	if str(c["act"]) in ["EAT", "PACK"] and float(q[1]) > 24.0:      # (he has eaten, and sits on)
 		c["fed"] = true
 		_sit_on(c)
+	if str(c["place"]) == TOWN:      # (how long ago they went out at the gate)
+		var last := posmod(i - 1, w.size())
+		c["down_at"] = clock_min - (10080.0 if _in_town(c, w[last]) else float(q[1]) - 4.5 - trip_min(c, _node_for(c, w[last]), int((places[TOWN] as Dictionary)["node"])))
 	c.erase("mv_at")      # (the mover has no spot of a person's before the first pass: what sets off from it has `spot`)
 	KMover.warp(c, why)
 	if chair != null and c == lord:
@@ -1686,6 +1768,12 @@ func citizen_pos(c: Dictionary) -> Dictionary:
 
 ## what is to be drawn of a person: {hid, at (the floor under the feet, or the seat's or the bed's top), yaw, how (a movement of cd_folk.gd), went (metres walked) or -1, kind, h}
 func figure(c: Dictionary) -> Dictionary:
+	if str(c["place"]) == TOWN:
+		var o := on_the_steps(c)
+		if not o.is_empty():
+			return o
+		if c.has("passer"):
+			return {"hid": true, "at": c["spot"], "yaw": 0.0, "how": "stand", "went": -1.0, "kind": "at", "h": 0.0}
 	if c.has("rides"):
 		var r: Dictionary = chair.call("figure", c)
 		if not r.is_empty():

@@ -68,7 +68,7 @@ static func _great(z: Node3D) -> void:
 	# (all five of them together throw the shadows: of the cooks, of the tables and of what lies under them)
 	z.area(Vector3(17.2, 1.95, HEARTHS[2]), Vector3(-1, -0.02, 0).normalized(), 14.5, 1.5, COOL, 3.2, 40.0, {"role": "day", "spec": 0.0, "fog": 0.4, "att": 0.95, "shadow": true, "size": 0.5, "name": "Morning"})
 	for j in 5:      # (the morning comes in over the fires)
-		z.glass_sun("Hearth%d" % j, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.72, HEARTHS[j])), 3.0, 1.76, "gl_open", 70.0, Vector3(-19.0, 0.0, -19.0), Vector3(19.0, 5.8, 5.0), {"k": 0.0009, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 9.0, "sat": 1.0})
+		z.glass_sun("Hearth%d" % j, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.72, HEARTHS[j])), 3.0, 1.76, "gl_open", 70.0, Vector3(-19.0, 0.0, -19.0), Vector3(19.0, 5.8, 5.0), {"k": 0.0009, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 9.0, "sat": 1.0, "spec": 0.0})
 	for q: Array in [[-7.6, -12.0], [0.0, -2.8], [-7.6, -2.8], [7.6, -12.0]]:
 		k.put(Old.hoop(k, 1.9, 0.46), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 6.10, q[1])))
 		z.omni(Vector3(q[0], 3.9, q[1]), Old.WARM, 1.9, 11.0, {"spec": 0.4, "fog": 0.8, "flick": 0.15, "size": 0.2}.merged(EVE))
@@ -304,8 +304,8 @@ static func _spit(z: Node3D, k: Cd) -> void:
 	m.tube("iron", PackedVector3Array([Vector3(-1.62, 0, 0), Vector3(1.66, 0, 0)]), 0.017, 8, true)
 	for j in 6:
 		var x := -0.98 + 0.39 * j
-		m.push(Transform3D(Basis(Vector3(0, 0, 1), -PI * 0.5), Vector3(x, 0.012 * sin(j * 2.0), 0)))
-		m.lathe("food.roast", PackedVector2Array([v2(0.0, -0.15), v2(0.062, -0.135), v2(0.105, -0.07), v2(0.112, 0.0), v2(0.098, 0.07), v2(0.060, 0.125), v2(0.0, 0.14)]), 14)
+		m.push(Transform3D(Basis(Vector3.RIGHT, 1.9 * j) * Basis.from_scale(Vector3(-1.0 if j % 2 else 1.0, 1, 1)).orthonormalized(), Vector3(x, 0.0, 0)))
+		_roast(m, j)
 		m.pop()
 	m.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(1.60, 0, 0)))
 	m.put(m.wheel_part("iron", 6, 0.10), Transform3D(Basis.IDENTITY.scaled(Vector3(0.30, 0.30, 0.4)), Vector3.ZERO))
@@ -317,6 +317,42 @@ static func _spit(z: Node3D, k: Cd) -> void:
 		turn[0] = fmod(float(turn[0]) + dt * 0.55, TAU)
 		spit.basis = at.basis * Basis(Vector3.RIGHT, turn[0]))
 	k.bx("iron", -1.15, 0.805, 0.42, 1.15, 0.835, 0.72, 0.004)      # (what drips is worth more than what does not)
+
+
+## one of six on the spit, along x: a haunch with its shank, a rolled piece tied with cord, a bird with its legs trussed
+static func _roast(m: Cd, j: int) -> void:
+	var s := 1.0 + 0.10 * sin(j * 2.7)
+	match [0, 1, 2, 1, 0, 2][j]:
+		0:
+			var rows: Array = []
+			for q: Array in [[-0.150, 0.012, 0.0], [-0.135, 0.066, 0.0], [-0.085, 0.108, 0.006], [-0.020, 0.112, 0.010], [0.045, 0.086, 0.008], [0.100, 0.052, 0.002], [0.135, 0.030, -0.004], [0.150, 0.022, -0.006]]:
+				var row := PackedVector3Array()
+				for i in 17:
+					var a := TAU * i / 16.0
+					row.append(Vector3(q[0], float(q[2]) + cos(a) * float(q[1]) * (0.88 + 0.08 * cos(a * 2.0 + j)), sin(a) * float(q[1]) * (1.10 + 0.05 * sin(a * 3.0))) * s)
+				rows.append(row)
+			m.sheet("food.roast2", rows, true, 1.0)
+			m.tube("food.egg", PackedVector3Array([Vector3(0.140, -0.004, 0.0) * s, Vector3(0.182, -0.014, 0.0) * s, Vector3(0.196, -0.012, 0.0) * s]), [0.013, 0.011, 0.017], 8, true)
+		1:
+			var prof := PackedVector2Array([v2(0.0, -0.150)])
+			for i in 21:      # (the cord cuts in)
+				var t := i / 20.0
+				prof.append(v2((0.090 if i > 0 and i < 20 else 0.060) * (1.0 - 0.13 * pow(absf(cos(t * PI * 5.0)), 10.0)) * s, -0.150 + 0.30 * t))
+			prof.append(v2(0.0, 0.150))
+			m.push(Transform3D(Basis(Vector3(0, 0, 1), -PI * 0.5), Vector3.ZERO))
+			m.lathe("food.roast2", prof, 18)
+			for i in 6:
+				m.lathe("rope", PackedVector2Array([v2(0.0800 * s, -0.1530 + 0.06 * i), v2(0.0845 * s, -0.1500 + 0.06 * i), v2(0.0800 * s, -0.1470 + 0.06 * i)]), 18)
+			m.pop()
+			m.tube("rope", PackedVector3Array([Vector3(-0.15, 0.055, 0.0), Vector3(-0.146, 0.089, 0.0) * s, Vector3(0.146, 0.089, 0.0) * s, Vector3(0.15, 0.055, 0.0)]), 0.0032, 5)
+		2:
+			m.push(Transform3D(Basis.from_scale(Vector3(1.34, 0.96, 1.0)), Vector3.ZERO))
+			m.ball("food.roast2", Vector3(-0.012, 0, 0), 0.092 * s, 16, 1.0)
+			m.pop()
+			for e: float in [-1.0, 1.0]:
+				m.tube("food.roast2", PackedVector3Array([Vector3(0.010, 0.030, e * 0.072), Vector3(0.076, 0.046, e * 0.072), Vector3(0.118, 0.020, e * 0.046), Vector3(0.152, 0.004, e * 0.018)]), [0.034, 0.036, 0.018, 0.010], 9, true)
+				m.tube("food.roast2", PackedVector3Array([Vector3(-0.080, 0.022, e * 0.062), Vector3(-0.030, 0.012, e * 0.096), Vector3(0.022, 0.000, e * 0.088)]), [0.020, 0.018, 0.010], 8, true)
+			m.tube("rope", PackedVector3Array([Vector3(0.140, 0.006, -0.026), Vector3(0.146, 0.018, 0.0), Vector3(0.140, 0.006, 0.026), Vector3(0.136, -0.010, 0.0), Vector3(0.140, 0.006, -0.026)]), 0.003, 5)
 
 
 static func _boiler(z: Node3D, k: Cd) -> void:

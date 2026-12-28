@@ -781,7 +781,7 @@ func stars(nm: String, list: Array, room: Dictionary, o := {}) -> void:
 ## air), round (the window is a circle), back (how much the floor gives back), floor (its height), mean (the picture's colour)
 func glass_sun(nm: String, fr: Transform3D, w: float, h: float, art: String, e: float, lo: Vector3, hi: Vector3, o := {}) -> Dictionary:
 	var ang := rad_to_deg(atan(maxf(w, h) * 0.5 * 1.12 / FAR))
-	var l := spot(fr.origin + fr.basis.z * -FAR, fr.origin, Color(1, 1, 1), e, FAR * 1.75, ang, {"shadow": true, "att": 0.0, "edge": 14.0, "size": 0.0093 * FAR, "fog": 0.0, "nogi": true, "spec": 0.5, "name": nm, "blur": 1.0})
+	var l := spot(fr.origin + fr.basis.z * -FAR, fr.origin, Color(1, 1, 1), e, FAR * 1.75, ang, {"shadow": true, "att": 0.0, "edge": 14.0, "size": 0.0093 * FAR, "fog": 0.0, "nogi": true, "spec": float(o.get("spec", 0.5)), "name": nm, "blur": 1.0})
 	if o.get("blind", false):      # (stopped also by what is drawn in `sh` of the stuff "blind", which lies in the open air's layer)
 		l.shadow_caster_mask |= 1
 	var mean: Color = o.get("mean", Color(1.0, 0.62, 0.42))

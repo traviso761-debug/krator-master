@@ -208,7 +208,15 @@ void fragment() {
 		if (code == 1 || code == 2) {
 			c *= mix(0.70, 1.22, a1 * 0.65 + a2 * 0.35);      // (coat over coat, one man's bucket thinner than the next one's)
 			vec3 under = mix(vec3(0.420, 0.330, 0.235), vec3(0.270, 0.155, 0.090), a2);      // (where it has come off: old lime, and the earth the house is made of)
-			c = mix(c, under * clamp(l, 0.6, 1.3), smoothstep(0.66, 0.76, a1 * 0.62 + a2 * 0.38 + 0.10 * smoothstep(3.0, 0.5, tall)) * 0.85);
+			// it breaks where it is thin, in flakes: the edge follows the lime's own grain, a paler coat shows along it, and in the hole lies rough earth with last year's paint in its hollows
+			float near = 1.0 - smoothstep(0.02, 0.11, far);
+			float loss = a1 * 0.62 + a2 * 0.38 + 0.10 * smoothstep(3.0, 0.5, tall) + near * (0.13 * (vn(at * vec2(4.6, 3.9)) - 0.5) + 0.09 * (vn(at * vec2(13.0, 11.0)) - 0.5) + 0.055 * (vn(at * vec2(37.0, 31.0)) - 0.5) + 0.10 * clamp(1.0 - l, -0.6, 0.6));
+			float wl = fwidth(loss) * 0.8 + mix(0.045, 0.004, near);
+			float gone = smoothstep(0.715 - wl, 0.715 + wl, loss);
+			vec3 rough = texture(alb, uv.yx / 0.83 + 0.37).rgb;
+			float lr = dot(rough, vec3(0.2126, 0.7152, 0.0722)) / mean_l;
+			c = mix(c, vec3(0.56, 0.51, 0.42) * clamp(l, 0.6, 1.2), smoothstep(0.660, 0.700, loss) * near * 0.60);
+			c = mix(c, mix(under * mix(1.0, clamp(lr * lr, 0.45, 1.7), near), c, 0.30 * near * smoothstep(1.02, 1.25, lr)), gone * 0.90);
 			// where the rain runs off a sill and off the roof's edge: a hand wide, darkest at the top and gone before the next storey; from afar only the storeys are left of it
 			float drip = fract((tall - 1.62) / 2.95);
 			float run = smoothstep(0.50, 0.86, vn(vec2(at.x * 6.1, at.y * 0.12)) * 0.55 + vn(vec2(at.x * 15.0, at.y * 0.20)) * 0.45);

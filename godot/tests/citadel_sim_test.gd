@@ -104,7 +104,7 @@ func _talk(s: Node) -> void:
 	var probe: Object = Words.new()
 	var places: Dictionary = s.get("places")
 	var lines := {}
-	for c: Dictionary in s.get("citizens"):
+	for c: Dictionary in s.get("everybody"):
 		lines["%s:%d" % [c["line"], c["k"]]] = c
 		if Talk.lines_of(str(c["line"]), int(c["k"])).is_empty():
 			dumb.append(str(c["id"]))
@@ -123,7 +123,7 @@ func _talk(s: Node) -> void:
 				var good := false
 				match w[0]:
 					"!": good = Book.AFFAIRS.any(func(a: Array) -> bool: return str(a[3]).contains(v))
-					"@": good = v in ["bed", "chair"] or places.keys().any(func(p: String) -> bool: return p.begins_with(v))
+					"@": good = v in ["bed", "chair", "steps"] or places.keys().any(func(p: String) -> bool: return p.begins_with(v))
 					"+": good = v in ["WORK", "REST", "EAT", "CARRY", "WAY"]
 					"d": good = v.is_valid_int() and int(v) < 7
 					"h": good = v.count("-") == 1 and v.get_slice("-", 0).is_valid_float() and v.get_slice("-", 1).is_valid_float()

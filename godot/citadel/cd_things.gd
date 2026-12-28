@@ -502,9 +502,10 @@ func facts(c: Dictionary) -> Dictionary:
 	var sim: Node = host.get("sim")
 	var t: float = sim.get("clock_min")
 	var way: bool = str((sim.call("figure", c) as Dictionary)["kind"]) == "way"
+	var steps: bool = str(c["place"]) == "town" and not (sim.call("on_the_steps", c) as Dictionary).is_empty()
 	var name := str(((c["week"] as Array)[int(c["wk"])] as Array)[5])
 	var job: Dictionary = c.get("job", {})
-	return {"place": "" if way else str(c["place"]), "act": str(c["act"]), "way": way, "carry": str(LOAD.get(job.get("g", ""), "")) if way and str(c["act"]) == "DELIVER" else "",
+	return {"place": "steps" if steps else "" if way else str(c["place"]), "act": str(c["act"]), "way": way, "carry": str(LOAD.get(job.get("g", ""), "")) if way and str(c["act"]) == "DELIVER" else "",
 		"day": posmod(int(floorf(t / 1440.0)), 7), "hour": fposmod(t / 60.0, 24.0), "affairs": [name] if name != "" else [], "flags": host.get("flags")}
 
 
@@ -514,7 +515,7 @@ func bound(c: Dictionary) -> String:
 	if str(c["place"]) in ["bed", ""] or not c.has("goal"):
 		return ""
 	if str(c["place"]) == "town":
-		return "the town"
+		return "" if not ((host.get("sim") as Node).call("on_the_steps", c) as Dictionary).is_empty() else "the town"
 	if _rooms.is_empty():
 		for r: Dictionary in Plan.rooms():
 			_rooms[str(r["id"])] = str(r["name"])
@@ -542,7 +543,7 @@ func batch(j: Dictionary, zone: String) -> void:
 	if str(j.get("act", "")) == "trade":
 		trade(host.call("eye_feet"))
 	if str(j.get("act", "")).begins_with("talk."):
-		for c: Dictionary in (host.get("sim") as Node).get("citizens"):
+		for c: Dictionary in (host.get("sim") as Node).get("everybody"):
 			if str(c["id"]) == "cd." + str(j["act"]).trim_prefix("talk."):
 				speak(c)
 
@@ -554,7 +555,7 @@ func _people(c: Dictionary) -> Array:
 	var folk: Node = host.get("folk")
 	if folk == null:
 		return out
-	var all: Array = (host.get("sim") as Node).get("citizens")
+	var all: Array = (host.get("sim") as Node).get("everybody")
 	for i in (folk.get("who") as Array).size():
 		var d: Dictionary = folk.get("who")[i]
 		if not bool(d["seen"]) or str(d["move"]) in ["", "sleep"]:

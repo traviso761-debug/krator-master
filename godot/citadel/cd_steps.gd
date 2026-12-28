@@ -39,7 +39,7 @@ const HUES := [
 	{"tile": "sx.#1c3a7a", "gz": "gz.#17306a", "lime": "pt.#3f5a86", "boon": ["boon.bl", "boon.bl", "boon.vi"]},
 	{"tile": "sx.#11666e", "gz": "gz.#0f5a62", "lime": "pt.#2f6c70", "boon": ["boon.tq", "boon.tq", "boon.bl"]},
 	{"tile": "sx.#1d5236", "gz": "gz.#184a30", "lime": "pt.#42684f", "boon": ["boon.gr", "boon.gr", "boon.wh"]},
-	{"tile": "leafg", "gz": "gz.#7d5c1c", "lime": "pt.#96794a", "boon": ["boon.go", "boon.go", "boon.sf"]},
+	{"tile": "leafg.v", "gz": "gz.#7d5c1c", "lime": "pt.#96794a", "boon": ["boon.go", "boon.go", "boon.sf"]},
 	{"tile": "sx.#8f5520", "gz": "gz.#7c471a", "lime": "pt.#935f3c", "boon": ["boon.sf", "boon.sf", "boon.go"]},
 	{"tile": "sx.#74201f", "gz": "gz.#651b1c", "lime": "pt.#7a3a33", "boon": ["boon.cr", "boon.cr", "boon.sf"]},
 ]
@@ -82,8 +82,194 @@ static func way(sides: Array = [1, -1, 1, -1, 1, -1, 1]) -> PackedVector3Array:
 	return out
 
 
+# ------------------------------------------------------------------ who goes up and down
+const OUTSIDE := 58.0                # so far out along the town's road one sees them
+const BENCHES := 28                  # two places to each of the fourteen seats
+
+## those who belong to the stair and not to the house: what they are called by, how it is said, their looks, where they stop and what they do there, how they come up, and from when to when they are
+## there (hours; before it one sees them come, after it go). They are in nobody's book: nobody feeds them here
+const PASSERS := [
+	["steps.porter", "who carries things up to the porch", "towns", "m", ["porch", 0, 0, -1.5, -33.6, 0.6, "wait"], "sack", [[8.9, 9.05], [11.75, 11.9], [14.6, 14.8]]],
+	["steps.porter", "who carries things up to the porch", "countrywoman", "f", ["porch", 0, 0, -2.0, -34.6, 0.9, "wait"], "basket", [[9.5, 9.65], [12.3, 12.5], [15.2, 15.35]]],
+	["steps.porter", "who carries things up to the porch", "towns", "m", ["porch", 0, 0, -1.4, -34.2, 0.3, "wait"], "sack", [[7.3, 7.5], [10.1, 10.3], [13.0, 13.2], [15.9, 16.0]]],
+	["steps.porter", "who carries things up to the porch", "countrywoman", "f", ["porch", 0, 0, -2.1, -33.4, 1.2, "wait"], "basket", [[7.9, 8.1], [10.7, 10.85], [13.55, 13.7]]],
+	["steps.porter", "who carries things up to the porch", "towns", "m", ["porch", 0, 0, -1.8, -34.0, 0.0, "wait"], "sack", [[8.4, 8.6], [11.2, 11.4], [14.05, 14.2]]],
+	["steps.old", "who comes up as far as this", "towns", "m", ["seat", 9], "stroll", [[9.6, 16.4]]],
+	["steps.old", "who comes up as far as this", "towns", "m", ["seat", 23], "stroll", [[9.7, 16.4]]],
+	["steps.old", "who comes up as far as this", "countrywoman", "f", ["seat", 4], "stroll", [[12.6, 16.9]]],
+	["steps.child", "who ought to be on an errand", "child", "f", ["landing", 5, 1.0, 1.15, -2.0, 0.4, "hop|hop|cheer|hop|stand"], "walk", [[13.1, 16.0]]],
+	["steps.child", "who ought to be on an errand", "child", "m", ["landing", 5, -1.0, -1.05, -1.7, -0.5, "hop|cheer|hop|stand|hop"], "walk", [[13.15, 16.05]]],
+	["steps.tea", "who sells tea on the other side", "towns", "m", ["terrace", 0, -1.0, -12.45, -1.98, 0.15, "wait|tell|talk"], "walk", [[8.2, 17.2]]],
+	["steps.idle", "who has come for water", "countrywoman", "f", ["terrace", 0, -1.0, -13.5, -2.3, -0.75, "talk|folded|tell|clasp"], "walk", [[13.4, 15.6]]],
+	["steps.idle", "who looks out for a boat", "towns", "f", ["landing", 3, 1.0, 1.7, -3.1, 3.14159, "peer|stand|folded|stand"], "stroll", [[13.8, 16.2]]],
+]
+
+
+## a place to stop on the way: {on, n, s, at (in front of it), seat, yaw, how, kind, h}; what: ["seat", 0..27] | ["porch"|"terrace"|"landing", storey, side, x, z (from the storey's back), yaw, how]
+static func halt(what: Array) -> Dictionary:
+	if str(what[0]) == "seat":
+		var j := int(what[1])
+		var n := 1 + (j % 14) / 2      # (the storey on whose terrace it is: 7 is the square at the foot)
+		var s := 1.0 if j % 2 == 0 else -1.0
+		var x := s * SEAT + (0.36 if j >= 14 else -0.36)
+		var c := y(n + 0.5) if n < N else y(N)
+		return {"on": "terrace" if n < N else "foot", "n": n, "s": s, "at": Vector3(x, c, z0(n) - 0.06), "seat": Vector3(x, c + 0.485, z0(n) + 0.66), "yaw": PI, "how": "sit|sittalk|folded|sit", "kind": "seat", "h": 0.485}
+	var m := int(what[1])
+	var p := Vector3(float(what[3]), TOP, float(what[4]))
+	if str(what[0]) != "porch":
+		p = Vector3(float(what[3]), y(m + 0.5) if str(what[0]) == "terrace" else y(m), z0(m) + float(what[4]))
+	return {"on": str(what[0]), "n": m, "s": float(what[2]), "at": p, "seat": p, "yaw": float(what[5]), "how": str(what[6]), "kind": "at", "h": 0.0}
+
+
+## one person's way from the gate's terrace down to the town: through the forebuilding, over the porch, left or right on every landing as is their habit, and out along the road.
+## `stops`: where they halt on it (`halt`), or {}. {pts, off (to the right of it, by the metre), acc (metres from the terrace), long, stop (how far along it they halt), halt}
+static func road(who: int, stops := {}, from := Vector3(2.5, -1.5, -35.5)) -> Dictionary:
+	var g := RandomNumberGenerator.new()
+	g.seed = 7919 * (who + 1)
+	var e := 1.0 if g.randf() < 0.5 else -1.0
+	var on := str(stops.get("on", ""))
+	var at := int(stops.get("n", -1))
+	var to: Vector3 = stops.get("at", Vector3.ZERO)
+	var stop := -1
+	var L: Array = [[from, 0.0], [Vector3(2.0, -1.5, -32.9), 0.4], [Vector3(e * 2.6, -1.5, -32.0), 0.8], [Vector3(e * 4.5, -1.5, -32.0), 1.0], [Vector3(e * 28.5, -15.5, -32.0), 1.0], [Vector3(e * 29.9, -15.5, -32.65), 0.2],
+		[Vector3(e * 30.8, -15.5, -34.0), 0.5], [Vector3(e * 29.9, -15.5, -35.35), 0.2], [Vector3(e * 28.5, -15.5, -36.0), 1.0], [Vector3(e * 4.5, TOP, -36.0), 1.0], [Vector3(0.0, TOP, -36.0), 0.8 if on != "porch" else 0.0]]
+	if on == "porch":
+		stop = L.size()
+		L.append_array([[to, 0.0], [Vector3(0.0, TOP, -36.0), 0.0]])
+	L.append_array([[Vector3(0.0, TOP, -40.0), 0.8], [Vector3(0.0, TOP, Z0 - W * 0.5), 1.0]])
+	for n in N:
+		var s := 1.0 if g.randf() < 0.5 else -1.0
+		if at == n and on == "terrace" or at == n + 1 and on == "landing":
+			s = float(stops["s"])
+		var up := z0(n) - W * 0.5
+		var lo := zf(n) - W * 0.5
+		var x := s * (OUT + 1.1)
+		# (under the uppermost terraces' back walls stand the two troughs, and jars before the one; in every outer corner a cypress)
+		var room := 0.3 if n == 0 else 0.6
+		var in_ := 0.45 if n == 0 else 0.0
+		L.append([Vector3(s * IN, y(n), up), 1.0])
+		L.append([Vector3(s * OUT, y(n + 0.5), up - in_), room])
+		if at == n and on == "terrace":
+			var a := Vector3(to.x, to.y, up - in_)
+			L.append([a, 0.0])
+			stop = L.size()
+			L.append_array([[to, 0.0], [a, 0.0]])
+			x = minf(absf(to.x), OUT + 1.1) * s
+		else:
+			L.append([Vector3(x, y(n + 0.5), up - in_), room])
+		L.append([Vector3(x, y(n + 0.5), lo), 0.15])
+		L.append([Vector3(s * OUT, y(n + 0.5), lo), 1.0])
+		L.append([Vector3(s * IN, y(n + 1), lo), 0.8])
+		L.append([Vector3(s * 2.24, y(n + 1), lo), 0.22])
+		L.append([Vector3(s * 2.24, y(n + 1), zf(n) - W - P), 0.22])
+		if n < N - 1:
+			var a := Vector3(s * 2.24, y(n + 1), z0(n + 1) - W * 0.5)
+			L.append([a, 0.7 if not (at == n + 1 and on == "landing") else 0.0])
+			if at == n + 1 and on == "landing":
+				stop = L.size()
+				L.append_array([[to, 0.0], [a, 0.0]])
+		else:
+			if on == "foot":
+				L.append([Vector3(s * 2.24, y(N), z0(N) - 2.3), 0.0])
+				L.append([Vector3(to.x, to.y, z0(N) - 2.3), 0.0])
+				stop = L.size()
+				L.append_array([[to, 0.0], [Vector3(to.x, to.y, z0(N) - 2.3), 0.0]])
+			L.append([Vector3(s * 2.0, y(N), EDGE + 0.6), 1.0])
+	var out := 1.0 if g.randf() < 0.5 else -1.0
+	L.append([Vector3(out * 0.8, Place.WAY_FOOT.y, Place.WAY_FOOT.z), 1.0])
+	var zz := Place.WAY_FOOT.z - 1.2
+	while zz > -166.0:
+		L.append([Vector3(out * 0.8, Ground.town(out * 0.8, zz) + 0.03, zz), 1.0])
+		zz -= 4.0
+	for j in int(OUTSIDE / 4.0):
+		var xx := out * (4.0 + 4.0 * j)
+		var zt := -171.0
+		L.append([Vector3(xx, Ground.town(xx, zt) + 0.03, zt), 1.0])
+	var pts := PackedVector3Array()
+	var acc := PackedFloat32Array()
+	var off := PackedVector3Array()
+	var long := 0.0
+	for j in L.size():
+		var p: Vector3 = L[j][0]
+		if j > 0:
+			long += p.distance_to(pts[j - 1])
+		pts.append(p)
+		acc.append(long)
+	for j in L.size():
+		var a := _flat(pts[j] - pts[maxi(j - 1, 0)])
+		var b := _flat(pts[mini(j + 1, L.size() - 1)] - pts[j])
+		if a == Vector3.ZERO:
+			a = b
+		if b == Vector3.ZERO:
+			b = a
+		var m := (a + b).normalized().cross(Vector3.UP) if a.dot(b) > -0.9 else a.cross(Vector3.UP)
+		off.append(m * float(L[j][1]) / maxf(0.6, m.dot(a.cross(Vector3.UP))))
+	return {"pts": pts, "off": off, "acc": acc, "long": long, "stop": acc[stop] if stop >= 0 else -1.0, "halt": stops}
+
+
+static func _flat(v: Vector3) -> Vector3:
+	v.y = 0.0
+	return v.normalized() if v.length() > 0.02 else Vector3.ZERO
+
+
+## how one is seen d metres down one's road (as cd_sim_layer.gd `figure` has it): `side` to the right of its middle, `went` metres walked; going down, or up
+static func on_foot(r: Dictionary, d: float, side: float, down: bool, how: String) -> Dictionary:
+	var q := along(r, d, side)
+	var to: Vector3 = q[1]
+	return {"hid": false, "at": q[0], "yaw": atan2(to.x, to.z) + (0.0 if down else PI), "how": how, "went": d if down else float(r["long"]) - d, "kind": "way", "h": 0.0}
+
+
+## and where they halt; `lot`: 0..1, which of what one does there it is just now
+static func halted(r: Dictionary, lot: float) -> Dictionary:
+	var h: Dictionary = r["halt"]
+	var L := str(h["how"]).split("|")
+	return {"hid": false, "at": h["seat"], "yaw": h["yaw"], "how": L[int(lot * L.size()) % L.size()], "went": -1.0, "kind": h["kind"], "h": h["h"]}
+
+
+## one of those of PASSERS at this minute of the week, or {}
+static func passer(c: Dictionary, now: float) -> Dictionary:
+	var q: Array = PASSERS[int(c["passer"])]
+	if not c.has("road"):
+		c["road"] = road(int(c["i"]), halt(q[4]))
+	var r: Dictionary = c["road"]
+	var v := float(c["speed"])
+	var m := fposmod(now, 1440.0)
+	var best := INF
+	var up := false
+	for w: Array in q[6]:
+		var a := float(w[0]) * 60.0
+		var b := float(w[1]) * 60.0
+		var d := maxf(maxf(a - m, m - b), 0.0) * v
+		if d < best:
+			best = d
+			up = m < a
+	if best <= 0.0:
+		return halted(r, _lot(int(c["i"]), int(now / (4.0 + 5.0 * _lot(int(c["i"]), 1)))))
+	var d := float(r["stop"]) + best
+	if d >= float(r["long"]):
+		return {}
+	return on_foot(r, d, (0.32 + 0.62 * _lot(int(c["i"]), 2)) * (-1.0 if up else 1.0), not up, str(q[5]) if up else "walk")
+
+
+static func _lot(a: int, b: int) -> float:
+	return float(posmod(hash([a, b]), 9973)) / 9973.0
+
+
+## d metres down one's road, `lane` metres to the right of its middle as one goes down it: [where, the way one faces going down]
+static func along(r: Dictionary, d: float, lane: float) -> Array:
+	var acc: PackedFloat32Array = r["acc"]
+	var pts: PackedVector3Array = r["pts"]
+	var off: PackedVector3Array = r["off"]
+	var j := clampi(acc.bsearch(d) - 1, 0, pts.size() - 2)
+	var t := clampf((d - acc[j]) / maxf(acc[j + 1] - acc[j], 1e-5), 0.0, 1.0)
+	var a := pts[j] + off[j] * lane
+	var b := pts[j + 1] + off[j + 1] * lane
+	return [a.lerp(b, t), b - a]
+
+
 static func draw(z: Node3D, k: Cd) -> void:
 	z.mats.call("like", "g.step", "g.oil", {"eve": 0.02})
+	z.mats.call("like", "g.step.n", "g.nook", {"eve": 0.01, "energy": 0.95, "near": Vector2(0.27, 0.16)})
 	_head(z, k)
 	for n in N:
 		_front(z, k, n)
@@ -106,7 +292,29 @@ static func _face(k: Cd, fr: Transform3D, poly: PackedVector2Array, layers: Arra
 		for w: PackedVector2Array in Geometry2D.intersect_polygons(poly, q[1]):
 			for c: PackedVector2Array in Rooms.cut(w, holes):
 				k.plate(str(q[0]), c, float(q[2]))
+				_returns(k, str(q[0]), c, float(q[2]), poly)
 	k.pop()
+
+
+## what stands out of a wall has edges: from below one looks up behind a band, and without them at the sky. (Along the wall's own outline another wall or a coping closes it)
+static func _returns(k: Cd, key: String, c: PackedVector2Array, out: float, poly: PackedVector2Array) -> void:
+	if out < 0.02:
+		return
+	var way := signf(Cd.area2(c))
+	for j in c.size():
+		var a := c[j]
+		var b := c[(j + 1) % c.size()]
+		var d := b - a
+		if d.length_squared() < 1e-6 or _on_line((a + b) * 0.5, poly):
+			continue
+		k.quad(key, Vector3(a.x, a.y, out), Vector3(b.x, b.y, out), Vector3(b.x, b.y, -0.01), Vector3(a.x, a.y, -0.01), Vector3(d.y, -d.x, 0.0).normalized() * way)
+
+
+static func _on_line(p: Vector2, poly: PackedVector2Array) -> bool:
+	for j in poly.size():
+		if Geometry2D.get_closest_point_to_segment(p, poly[j], poly[(j + 1) % poly.size()]).distance_squared_to(p) < 1e-5:
+			return true
+	return false
 
 
 ## a wall that looks north stands in x (west to the right) and y
@@ -178,6 +386,10 @@ static func _lamps(z: Node3D, k: Cd, zz: float, at: Array) -> Array:
 		if not k.has_part("step_lamp"):
 			var p := k.piece("step_lamp")
 			Parts.oil_cup(p, Vector3(0, 0.012, 0), 1.25, "g.step", "bron")
+			# (and the lime of the niche with the flame's light on it: strongest at the foot, gone under the lintel. By day it is lime)
+			var l := Cd.outline("trap", 0.352, 0.455, 2)
+			p.plate("g.step.n", l, -0.124)
+			p.rule("g.step.n", Cd.up3(l, 0.118), Cd.up3(l, -0.124), -1.0, true)
 		k.push(_north(zz))
 		k.put("step_lamp", Transform3D(Basis.IDENTITY, Vector3(q.x, q.y, -0.13)))
 		k.pop()

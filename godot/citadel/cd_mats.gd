@@ -457,7 +457,7 @@ const CD := {
 	"one": {"cs": "cd_plank", "lib": "wood.weathered_brown_planks", "tile": 1.7, "gi": Color(0.26, 0.20, 0.13)},      # a plank thirty metres long (the table of the servants' hall)
 	"boro": {"cs": "cd_boro", "lib": "cloth.linen.sea", "tile": 0.34, "gi": Color(0.10, 0.12, 0.17)},      # the quilt over forty beds
 	"smoky": {"lib": "stone.obsidian", "tile": 1.4, "calm": 0.5, "nscale": 0.02, "rough_mul": 0.12, "rough_min": 0.05, "spec": 0.62},      # the lamps' glass: nobody has yet got all the smoke out of it
-	"scrub": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "7b705e", "macro_k": 0.5, "nscale": 0.26, "calm": 0.22, "rough_add": 0.10, "spec": 0.22}, "scrub.d": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "4a4136", "macro_k": 0.5, "nscale": 0.26, "calm": 0.22, "rough_add": 0.10, "spec": 0.22},      # boards that are scrubbed with sand on Ṭyūsḍē
+	"scrub": {"lib": "wood.plank.smoked", "tile": 1.9, "sat": 0.55, "norm": true, "tint": "85796a", "macro_k": 0.55, "nscale": 0.55, "rough_add": 0.06, "spec": 0.22}, "scrub.d": {"lib": "wood.plank.smoked", "tile": 1.9, "sat": 0.55, "norm": true, "tint": "4a4136", "macro_k": 0.5, "nscale": 0.55, "rough_add": 0.06, "spec": 0.22},      # boards that are scrubbed with sand on Ṭyūsḍē
 	"old.m": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "4b4b44", "macro_k": 0.6, "nscale": 0.16, "calm": 0.6, "rough_mul": 0.60, "rough_min": 0.34, "spec": 0.38},      # ... and along a passage
 	"walk.in": {"cs": "cd_walkers", "art": "rl_makers", "lib": "plaster.white_stucco_02", "wash": ["4a1410", "6d1d14", "932c18", "b2441b", "c4641f", "cd8628", "d3a13c", "d8b85c"], "cast": false, "lit": true, "gi": Color(0, 0, 0)},      # those who go in, on the walls of the gate's western tower (cd_z_gate.gd)
 	"walk.out": {"cs": "cd_walkers", "art": "rl_makers", "lib": "plaster.white_stucco_02", "wash": ["0b1130", "121f55", "1a357c", "26539e", "3d74b4", "5f97c4", "83b0cc", "a3c0cc"], "cast": false, "lit": true, "gi": Color(0, 0, 0)},      # ... and those who go out, on the eastern one's
@@ -508,6 +508,10 @@ const CD := {
 	# the house's papers, in its own letters (tools/make_fine.py sg_lines, pi_leaf): the same sheets as in the Sanctum, whose signs and numbers nobody can read here
 	"page.b": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "kind": 1, "size": Vector2(0.48, 0.629), "edge": Vector4(0.050, 0.046, 0.040, 0.052), "pitch": 0.0212, "high": 0.0150, "ruled": 1.0, "cast": false},
 	"page.c": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "kind": 1, "size": Vector2(0.48, 0.629), "edge": Vector4(0.040, 0.046, 0.050, 0.052), "pitch": 0.0212, "high": 0.0150, "ruled": 1.0, "written": 0.68, "fresh": 11.0, "cast": false},
+	"flag.a": {"cs": "cd_page", "lib": "cloth.cotton.muslin", "tint": "c3b69b", "rubric": "18130f", "size": Vector2(0.28, 0.33), "edge": Vector4(0.020, 0.022, 0.018, 0.030), "pitch": 0.0530, "high": 0.0335, "tile": 0.5, "spec": 0.04},      # cotton printed from a block, a line of the Song on each, and rained on
+	"flag.r": {"cs": "cd_page", "lib": "cloth.cotton.muslin", "tint": "59352b", "rubric": "18130f", "size": Vector2(0.28, 0.33), "edge": Vector4(0.020, 0.022, 0.018, 0.030), "pitch": 0.0530, "high": 0.0335, "tile": 0.5, "spec": 0.04},
+	"flag.b": {"cs": "cd_page", "lib": "cloth.cotton.muslin", "tint": "a4967b", "rubric": "18130f", "size": Vector2(0.28, 0.33), "edge": Vector4(0.020, 0.022, 0.018, 0.030), "pitch": 0.0530, "high": 0.0335, "tile": 0.5, "spec": 0.04},
+	"flag.c": {"cs": "cd_page", "lib": "cloth.cotton.muslin", "tint": "d0c5ae", "rubric": "18130f", "size": Vector2(0.28, 0.33), "edge": Vector4(0.020, 0.022, 0.018, 0.030), "pitch": 0.0530, "high": 0.0335, "tile": 0.5, "spec": 0.04},
 	"page.n": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "metres": true, "size": Vector2(0.143, 0.198), "edge": Vector4(0.014, 0.016, 0.012, 0.018), "pitch": 0.0092, "high": 0.0064},
 	"page.h": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "cast": false},
 	"page.d": {"cs": "cd_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "written": 0.7, "cast": false},
@@ -662,7 +666,7 @@ const CD := {
 	"rl.3": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 1.0, "tint": Vector3(0.95, 0.85, 0.69), "gi": Color(0.30, 0.24, 0.16)},
 	"rl.4": {"cs": "cd_pic", "art": "pi_roll", "size": Vector2(0.111, 0.111), "metres": true, "tess": 0.0, "age": 0.3, "rough": 0.9, "sat": 0.9, "tint": Vector3(1.62, 1.50, 1.26), "gi": Color(0.45, 0.38, 0.28)},
 	"pi.covers": {"cs": "cd_pic", "art": "pi_covers", "size": Vector2(0.60, 1.60), "metres": true, "tess": 0.0, "age": 0.12, "rough": 0.82, "sat": 0.9, "gi": Color(0.40, 0.36, 0.29)},      # damask: the covers are woven in
-	"inkf": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.08, "norm": true, "tint": "3b352d", "macro_k": 0.7, "nscale": 0.26, "calm": 0.15, "rough_mul": 0.78, "rough_add": 0.04, "spec": 0.3},      # boards ink has been spilt on for two hundred years
+	"inkf": {"lib": "wood.plank.smoked", "tile": 1.9, "sat": 0.30, "norm": true, "tint": "3d372f", "macro_k": 0.9, "nscale": 0.55, "rough_mul": 0.78, "rough_add": 0.04, "spec": 0.3},      # boards ink has been spilt on for two hundred years
 	"drawn": {"cs": "cd_drawn", "gi": Color(0.50, 0.47, 0.41)},
 	"drawn.l": {"cs": "cd_drawn", "share": 0.25, "lamp": Vector3(0.22, 0.20, 0.17), "gi": Color(0.52, 0.49, 0.43)},      # (its ceiling is oiled linen with the day behind it)
 	"bill": {"cs": "cd_bill", "cast": false, "gi": Color(0.44, 0.39, 0.29)},
@@ -785,6 +789,7 @@ const CD := {
 	"food.saff": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "e08a08", "macro_k": 0.0, "nscale": 0.1, "rough_add": 0.2, "spec": 0.45},
 	"food.green": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "3a6a18", "macro_k": 0.0, "nscale": 0.1, "rough_add": 0.3, "spec": 0.4},
 	"food.nut": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "a8763c", "macro_k": 0.0, "nscale": 0.5, "spec": 0.3},
+	"food.roast2": {"lib": "food.crust", "tile": 0.42, "sat": 0.30, "norm": true, "tint": "3f3222", "macro_k": 0.9, "nscale": 1.2, "rough_mul": 0.62, "spec": 0.42},      # (skin over a fire: dark, and it shines where it drips)
 	"food.roast": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "8a3e12", "macro_k": 0.6, "nscale": 0.6, "rough_mul": 0.5, "spec": 0.5},
 	"food.pome": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "a01a1c", "macro_k": 0.7, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.5},
 	"food.orange": {"lib": "ceramic.terracotta", "tile": 0.2, "sat": 0.0, "norm": true, "tint": "e2700c", "macro_k": 0.2, "nscale": 0.8, "rough_mul": 0.6, "spec": 0.5},

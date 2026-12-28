@@ -39,7 +39,7 @@ func begin(p_sim: Node, p_host: Node3D) -> bool:
 	if not setup():
 		return false
 	name = "People"
-	for c: Dictionary in sim.get("citizens"):
+	for c: Dictionary in sim.get("everybody"):
 		var i := int(c["i"])
 		dress(i, c["look"])
 		layers(i, FOLK)
@@ -104,16 +104,23 @@ func live(dt: float, eye: Vector3) -> void:
 	var near: Array = []
 	var space := get_world_3d().direct_space_state
 	var late: Array = []
-	for c: Dictionary in sim.get("citizens"):
+	for c: Dictionary in sim.get("everybody"):
 		var i := int(c["i"])
 		var d: Dictionary = who[i]
 		if not d["seen"] and not _snap and not c.has("rides") and (_n + i) % 6 != 0:
 			continue
 		var q: Vector3 = c["mv_at"] if c.get("mv_at") is Vector3 else c["spot"]
+		var hid := bool(c.get("hid", false))
+		var steps := {}
+		if hid and str(c["place"]) == "town":      # (on the way down to it, or up from it)
+			steps = sim.call("on_the_steps", c)
+			if not steps.is_empty():
+				q = steps["at"]
+				hid = false
 		var far := q.distance_to(eye)
-		var on: bool = not bool(c.get("hid", false)) and far < NEAR[2]
+		var on: bool = not hid and far < NEAR[2]
 		if on:
-			var z: Variant = zones.get(str(c["zone"]))
+			var z: Variant = zones.get(str(c["zone"]) if steps.is_empty() else "land")
 			on = z != null and (z as Node3D).visible
 		if not on:
 			d["seen"] = false
@@ -379,7 +386,7 @@ func facing(eye: Vector3, fwd: Vector3, reach := 2.7) -> Dictionary:
 			bs = a + 0.10 * top.distance_to(eye)
 			best = i
 			off = a
-	return (sim.get("citizens") as Array)[best] if best >= 0 else {}
+	return (sim.get("everybody") as Array)[best] if best >= 0 else {}
 
 
 ## about where the head of person i is

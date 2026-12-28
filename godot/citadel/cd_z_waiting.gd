@@ -985,6 +985,18 @@ static func _ledge(z: Node3D) -> void:
 	Sets.flight(z, Vector3(12.2, 9.0, 16.0), v2(1, 0), w, 3.0, 6.5, open)
 	k.sb(key, 10.6, 8.7, 15.2, 12.2, 9.0, 18.5, 0.0)
 	k.sb(key, 12.2, 8.7, 16.76, 20.38, 9.0, 18.5, 0.0)
+	# their undersides, which is what one sees of them for as long as one waits: boards, painted with a vine between gilt lines
+	for q: Array in [[18.7, 24.1, 20.36, 25.95, 2.7], [18.7, 15.2, 20.36, 17.9, 5.7], [10.6, 15.2, 12.2, 18.5, 8.7], [12.2, 16.76, 20.36, 18.5, 8.7]]:
+		var slab := Cd.rect2(q[0], q[1], q[2], q[3])
+		var y := float(q[4]) - 0.012
+		var a1 := Cd.inset(slab, 0.16)
+		var a2 := Cd.inset(slab, 0.20)
+		k.band("wd.#3a1a26", slab, a1, y, false)
+		k.band("gilt", a1, a2, y - 0.004, false)
+		k.flat("fs.#2c4a58", a2, y, false)
+		var g := 0.018
+		for e: Array in [[slab[0].x - g, slab[0].y - g, slab[2].x + g, slab[0].y], [slab[0].x - g, slab[2].y, slab[2].x + g, slab[2].y + g], [slab[0].x - g, slab[0].y, slab[0].x, slab[2].y], [slab[2].x, slab[0].y, slab[2].x + g, slab[2].y]]:
+			k.bx("gilt.2", e[0], float(q[4]) - 0.012, e[1], e[2], float(q[4]) + 0.035, e[3], 0.004)
 	# what holds it up
 	for q: Array in [[16.0, 24.45, 1.36], [18.85, 24.25, 2.7], [18.95, 21.0, 4.22], [18.85, 17.75, 5.7], [15.6, 16.62, 7.12], [12.3, 18.35, 8.7], [15.6, 18.35, 8.7]]:
 		k.put(k.column("flute", q[2], 0.12, {"key": "porph", "gold": "gilt.2", "name": "led_%d" % roundi(float(q[2]) * 10)}), Transform3D(Basis.IDENTITY, Vector3(q[0], 0, q[1])))

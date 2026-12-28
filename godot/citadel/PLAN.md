@@ -507,6 +507,11 @@ Every day: the first in the kitchens at five; the Morning Dark in its season; no
 
 **How they talk.** `[E]` before somebody stops them; they turn and say one line that fits their office, the hour, the affair, the place and what the visitor has done (`cd_talk.gd`: some 500 lines, none twice before all have been said) *(p)*. They talk plainly; the epigrams are the Valuer's.
 
+**On the steps.** The ninety-nine who live in the town are not gone when they have left the gate: one sees them walk home over the Seven Waters, each going left or right on every landing as they always do, and come up again in time for their
+next line; a third of them sit down for a while in a seat in the wall. Between half past five and six some ninety are on the stair. That much the clock alone draws, and no book knows of it (`cd_steps.gd road`, `cd_sim_layer.gd on_the_steps`).
+Thirteen more belong to the stair and not to the house *(p)*: five who carry things up to the porch, where one of the house's takes them; three old people in the seats; two children who jump from scale to scale under the golden mouth; the owner
+of the tea, on the wrong side; one who has come for water, and one who looks out for a boat (`PASSERS`). They can be spoken to; they are in nobody's count.
+
 **How they are.** Thin and stout, tall and short, by lot; a trade wears one colour in several washings, so that no two at one bench are alike. Whoever serves at a table goes out with a full tray and comes back with the plates. Whoever has waited too long, on a bench outside an office, on the cushions of the room of tile, by the furnace, nods off, and comes up with a start.
 
 **How they are proved.**

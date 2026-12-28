@@ -468,7 +468,7 @@ const CARTS := {
 	"cart.hay": ["guard.gates", [0, 3], 7.5, 480.0, 400.0, 1.0, {"grain": 74.0, "roots": 38.0, "tea": 3.2}, "the hay cart"],
 	"cart.gate": ["gate.terrace", [1, 4], 8.0, 420.0, 160.0, 0.35, {"grain": 34.0, "roots": 18.0, "tea": 5.0}, "a barrow from the town"],
 }
-const DOOR := Vector3(0.0, -1.5, -35.0)      # where the road to the town begins: whoever goes home goes out of sight there
+const DOOR := Vector3(0.0, -1.5, -35.0)      # where the road to the town begins: whoever goes home leaves the book there
 
 
 # ------------------------------------------------------------------------------------------------ reading it

@@ -750,10 +750,52 @@ const SAY := {
 		["", "“At home they think that I am at a war,” {he} says. “I write that it is quiet.”"],
 		["", "“The last house we served had one gate, and people came to it with ladders,” {he} says. “Here they come with cheese.”"],
 	],
+	# ------------------------------------------------------------------ on the steps up from the town, and in nobody's book
+	"steps.porter": [
+		["", "“Up to the porch,” {he} says. “There one of theirs takes it. I have never been further.”"],
+		["", "“Three times a day,” {he} says. “Four when somebody is being married.”"],
+		["", "“It is the going down that gets into the knees,” {he} says."],
+	],
+	"steps.porter:1 steps.porter:3": [
+		["", "“The first cup is free,” {he} says, “and I am a new person every time.”"],
+		["", "“My mother carried on these steps,” {he} says. “She said that one should look at the wall going up and at the lake coming down.”"],
+	],
+	"steps.old": [
+		["", "“We come up as far as this,” {he} says. “Last year it was one higher.”"],
+		["", "“From here one sees both our houses,” {he} says. “Mine is the one with the washing.”"],
+		["", "“I have been up there,” {he} says. “Once, with a petition. It was about a wall. The wall has fallen down since, by itself.”"],
+	],
+	"steps.old:2": [
+		["", "“This is the side with the sun,” {he} says. “They sit over there in the shade and tell each other that it is the better one.”"],
+		["", "“He has a cough,” {he} says of nobody I can see. “So today I came up alone.”"],
+	],
+	"steps.child": [
+		["", "“One has to land on a scale,” {he} says, “and not on a line, or it does not count.”"],
+		["", "“I am on an errand,” {he} says, and shows me a coin. It is quite hot. {He} has had it in {his} hand for some time."],
+	],
+	"steps.tea": [
+		["", "“The tea is on the other side,” {he} says. “I am only here for the water. There is a saucer.”"],
+		["", "“They let that basin run dry for my fruit,” {he} says. “I had not asked. One morning it was dry.”"],
+		["", "“Nine cups,” {he} says. “I have never needed ten. I have often needed nine.”"],
+	],
+	"steps.idle": [
+		["", "“It goes quicker if one does not hurry it,” {he} says, and looks at the jar, which has been full for some time."],
+		["", "“Somebody has to stand here,” {he} says, “or one would not hear anything.”"],
+	],
+	"steps.idle:1": [
+		["", "“He said the fourth hour,” {he} says. “He did not say of which day. I ought to have asked.”"],
+		["", "“The one with the brown sail is not him,” {he} says. “The one behind it is not him either.”"],
+	],
 }
 
 ## what anybody may say, when there is nothing of their own left
 const ALL := [
+	["@steps h4-13", "“Left,” {he} says. “I always go left. On the way down as well, so that it comes out even.”"],
+	["@steps", "“It used to go straight up,” {he} says. “People arrived in a temper. Then a Sultan had to come home on foot, once.”"],
+	["@steps", "“One counts them for the first year,” {he} says. “It is another number going down.”"],
+	["@steps h13-24", "“The third seat,” {he} says. “The first two are for people from out of town.”"],
+	["@steps", "“There were two of us who met here every morning for eleven years,” {he} says. “I go right, and she goes left. We have been married for nine of them.”"],
+	["@steps", "“If one of the mouths is dry, that is the fifth,” {he} says. “And if it is the fifth it is a pigeon.”"],
 	["+CARRY", "“{What},” {he} says. “Mind your coat.”"],
 	["+WAY -+REST", "“I am wanted in {to},” {he} says, and goes round me on the right, as they all do."],
 	["+WAY -+REST", "“{To},” {he} says. “If you are going there too, go ahead of me. Then we can both say that we were not late.”"],
