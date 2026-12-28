@@ -52,7 +52,7 @@ builds everything from those records and runs the sim:
 2. In parallel: the region and the ground; the town and the sim's tune; the biome's export and its Godot twin.
 3. The scene and the town in Godot; then the sim layer, the party and the combat.
 4. Tests: node (`test-bp-town.js`, `test-batter-phys.js`), headless Godot (`battered_port_test.gd`, `battered_port_fight_test.gd`,
-   `batter_phys_test.gd`), GPU shots and the perf gate on a lane, looked at.
+   `battered_port_fight_end_test.gd`, `batter_phys_test.gd`), GPU shots and the perf gate on a lane, looked at.
 
 Nothing is pushed or merged into godot-unity without the owner's word.
 
@@ -64,9 +64,9 @@ Node, from the repo root:
 - `node biomes/batteredisle/tests/test-batter-phys.js` covers the biome's physics against the page.
 
 Godot 4.7.2 headless runs from `godot/`, as `godot --headless --path . --script res://tests/<name>.gd`. The tests are
-`battered_port_test`, `battered_port_sim_test`, `battered_port_fight_test`, `battered_port_party_test`,
-`batter_phys_test` and `biome_testbed_test`, with `esper_fight_test` and `party_test` as Esper's controls. In a fresh
-checkout, run `--import` once first.
+`battered_port_test`, `battered_port_sim_test`, `battered_port_fight_test`, `battered_port_fight_end_test`,
+`battered_port_party_test`, `batter_phys_test` and `biome_testbed_test`, with `esper_fight_test` and `party_test` as
+Esper's controls. In a fresh checkout, run `--import` once first.
 
 The figures need assets that git ignores: the garment pieces (the Battered Isle `bti_*` and the Eternian `etn_*`) and
 the kit packs. Link them in from another checkout with

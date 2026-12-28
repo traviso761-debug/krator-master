@@ -59,7 +59,8 @@ caravans.
 ### Esper, 23/23
 Files: `godot/esper/es_sim_layer.gd`, `es_goods.gd` (densities, store pieces, holdings, `KIT_BULK`), `es_interiors.gd`
 (draws the laid pieces), `godot/esper.gd` (`open_esper_trade`). Audit `tests/esper_sim_audit_test.gd`; tests
-`esper_test` (55), `esper_dead_test`, `esper_fight_test`, `esper_kamal_test`, `esper_rigo_test`, `esper_mouse_test`.
+`esper_test` (55), `esper_dead_test`, `esper_fight_test`, `esper_fight_end_test`, `esper_runaway_test`, `esper_kamal_test`, `esper_rigo_test`,
+`esper_mouse_test`.
 Commits 9f555c0d6, b568bd322.
 - 22 porters and an hourly job plan; farmers' baskets; household errands; the dole drawn from any place holding food.
 - KMoney with a 60 treasury reserve and a till float of 20; wage 1.86-2.50 a day.

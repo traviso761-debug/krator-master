@@ -7,6 +7,10 @@ extends Node
 ##
 ## Far from the player, headless, or with nobody drawn to fight, the roll stands as it was.
 ##
+## A fight runs to its own end, one side beaten or TIMEOUT_S; the raid's planned end waits for it (es_sim_layer._hold_raid).
+## One that has to be given up before that (es_sim_layer.fight_abort: no frames any more, or the two sides never met) lets
+## go of everyone at once, and is called as it stands if anybody has fallen in it (give_up).
+##
 ## The player's party (esper.gd, once a hero has asked and been told yes) fights on that hero's side: Rigo's, the town's
 ## (party_side "town": the combat's side "party" is the lancers'); Kamal's, the band's (party_side "raiders": the raiders
 ## are the combat's "party" and the lancers its "foe"). Its members are mustered by the combat, the one walked by hand
@@ -27,6 +31,7 @@ const TIMEOUT_S := 150.0         # a fight nobody wins in this long is called as
 static var CLOCK_CAP: float = KGamePace.game_min_per_s() * 60.0
 static var FORM_CAP: float = KGamePace.game_min_per_s() * 60.0
 const SETTLE_S := 2.6            # seconds after it is decided before it is wound up: the last to fall is let fall
+const LET_GO_M := 1.6            # one who breaks and runs is let go once this far off (KCombatAI's rule for a foe it chose itself)
 const FORM_MIN := 7.0            # sim minutes after the raiders reach their target that the lancers have to come up
 
 # what each side fights with and how well (the autopilot's stats); a raider's are scaled by his band's strength
@@ -46,6 +51,7 @@ var pinned := {}                 # crowd slot -> actor id: the sim must not hand
 var bodies := {}                 # actor id -> KFightBody
 var lying := {}                  # actor id -> crowd slot: who fell, left lying until the raid is gone (a raider) or the all-clear (a lancer)
 var log: Array = []              # what was said of it, newest last
+var sent := {}                   # KCombatAI -> the KCombatAI this fight sent it at (_orders), while that order is this fight's
 var enlisted_raiders := 0
 var enlisted_lancers := 0
 var fought := 0                  # fights brought to an end, since the start
@@ -101,6 +107,8 @@ func step(dt: float) -> void:
 		_get_up("es.cit.")                       # the all-clear: the lancers who fell are on their feet
 	forming = st == "fight" and not active
 	if st != "fight":
+		if active or not bodies.is_empty():
+			give_up()                                # (settled without it: nobody is left standing in a fight that is over)
 		return
 	# (the raiders are still running in from their camels)
 	if not active and float(sim.get("clock_min")) < float(raid["t_contact"]) - 0.15:
@@ -111,6 +119,8 @@ func step(dt: float) -> void:
 	if _scan <= 0.0:
 		_scan = 0.4
 		_enlist_drawn()
+		if active:
+			_orders(true)
 	if not active:
 		if enlisted_raiders > 0 and enlisted_lancers > 0:
 			active = true
@@ -120,10 +130,9 @@ func step(dt: float) -> void:
 			_say("%d lancers meet %d raiders" % [enlisted_lancers, enlisted_raiders])
 		elif float(sim.get("clock_min")) > float(raid["t_contact"]) + FORM_MIN:
 			# one side never came where it could be seen: there is no fight to see, and the roll stands
-			_release_all()
-			forming = false
 			sim.call("fight_abort")
 			return
+	_let_go()
 	combat.call("step", dt)
 	if not active:
 		return
@@ -254,8 +263,9 @@ func _enlist_drawn() -> void:
 
 
 ## each goes for the nearest of the other side still standing (the lines form up thirty metres apart: farther than an
-## autopilot notices of itself)
-func _orders() -> void:
+## autopilot notices of itself). `idle`: only the town's and the band's own who have nobody to fight, sent at the next (one who
+## ran and has his heart back stands twenty metres off, where nobody would notice him); the player's party is the player's
+func _orders(idle: bool = false) -> void:
 	var ours: Array = combat.call("standing", "party")
 	var theirs: Array = combat.call("standing", "foe")
 	for pair: Array in [[ours, theirs], [theirs, ours]]:
@@ -264,18 +274,57 @@ func _orders() -> void:
 			var ai := (combat.call("fighter", m) as Dictionary)["ai"] as KCombatAI
 			if ai.ordered != null and not ai.ordered.out:
 				continue
+			if idle and (ai.target != null or _runs(ai) or not m is KFightBody):
+				continue
 			var best: Node3D = null
 			var best_d := 1e9
 			for o_v: Variant in pair[1] as Array:
+				if _runs(((combat.call("fighter", o_v) as Dictionary)["ai"]) as KCombatAI):
+					continue
 				var d := (m.position - (o_v as Node3D).position).length()
 				if d < best_d:
 					best_d = d
 					best = o_v
 			if best != null:
 				combat.call("order_attack", [m], best)
+				sent[ai] = ai.ordered
 
 
-func _finish(ours: int, theirs: int) -> void:
+## running for it (the one the player walks by hand goes where the player takes him, his heart lost or not)
+func _runs(ai: KCombatAI) -> bool:
+	return not ai.manual and ai.brain != null and ai.brain.stats != null and ai.brain.stats.routed
+
+
+## one who breaks and runs is let go: whoever this fight sent at him gives it up once he is out of reach, and looks round for
+## the next (both run at one speed: he would never be caught, and a fight all but over ran on across the fields to its time
+## limit). An order the player gave stands
+func _let_go() -> void:
+	for ai_v: Variant in sent.keys():
+		var ai := ai_v as KCombatAI
+		var foe := sent[ai_v] as KCombatAI
+		if ai.out or foe.out or ai.ordered != foe:
+			sent.erase(ai_v)
+		elif _runs(foe) and Vector2(ai.pos().x - foe.pos().x, ai.pos().z - foe.pos().z).length() > LET_GO_M:
+			ai.no_orders()
+			sent.erase(ai_v)
+
+
+## given up before its end (es_sim_layer.fight_abort): everyone is let go at once and the clock with them, nobody left lying
+## till the all-clear. If anybody has fallen in it the fight is called as it stands, as at its time limit, the fallen
+## counted and laid out (-> true: fight_result has struck); if nobody has, there is nothing a roll could contradict (-> false)
+func give_up() -> bool:
+	var fallen := false
+	for b_v: Variant in bodies.values():
+		var f: Dictionary = combat.call("fighter", b_v)
+		fallen = fallen or (not f.is_empty() and (f["ai"] as KCombatAI).out)
+	if not fallen:
+		_release_all()
+		return false
+	_finish((combat.call("standing", _town()) as Array).size(), (combat.call("standing", _band()) as Array).size(), true)
+	return true
+
+
+func _finish(ours: int, theirs: int, given_up: bool = false) -> void:
 	var raid: Dictionary = sim.get("raid")
 	var down: Dictionary = raid.get("down", {})
 	var killed := 0
@@ -305,6 +354,9 @@ func _finish(ours: int, theirs: int) -> void:
 				_lay_out(id, b, "friend")
 				_unpin(id, false, false)
 				sim.call("_choose_task", c)
+			elif given_up and not c.is_empty():
+				_unpin(id, false, false)
+				sim.call("bring_in", c)               # (wounded: nobody is there to see him lie)
 			else:
 				_unpin(id, true)
 		else:
@@ -327,6 +379,7 @@ func _finish(ours: int, theirs: int) -> void:
 
 
 func _close() -> void:
+	sent.clear()
 	if combat != null:
 		combat_closing.emit(combat)
 		combat.queue_free()
