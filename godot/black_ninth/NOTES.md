@@ -18,6 +18,7 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 | 14.5 to 17.5 | The hundred and eight standard views, and what each showed: the stairs that read as quilts, the valley put out by an open porch, a hill like a curtain; a second layer for the kitchen, the wash house and the maskmaker | a list of rooms "built" is not a list of rooms looked at |
 | 17.5 to 17.8 | For the first time the whole house in one flood and one walk | six floods of its parts had skipped every cell that lies beside a passage (they are in no room's outline) and one mask that was two: see section 5 |
 | 17.8 to 18.8 | The rest of the views, room by room; the notes in a row; the air of fifteen rooms; lamps asked whether they pass through walls | a question that no test had put yet found four lit rooms with no lamp in them |
+| 18.8 to 21 | The sleepers' storey hung anew; the Ancients' machine given a skin; chalk, snow, sticks, boots; which lamps draw their shadows again in every frame, and what makes them | two of the dojo's eight moving limbs had been thirty kilometres under the house in every picture of it, and no picture, flood or walk had said so |
 
 ## 2. What it weighs
 
@@ -166,3 +167,32 @@ lamp stood in the middle of a rock: `../sanctum/tools/lamps_in.py` shoots two hu
 steep rock it lies along the beds.
 
 **A view is drawn with all it looks into.** Two of the standard views showed a black door because the room behind it had not been asked for. A fault of the picture, looked for in the house.
+
+**What turns while nobody looks should stand still.** A lamp keeps its shadow until something moves in its reach; then all that stands there is drawn again, six times over for a lamp that shines every way. The temple's wheel did that
+to the kora next door, a balance to its counting house, fourteen leaves in the wind to a garden: more than half of all that was drawn. A room asks now whether it is being looked at (`watched`, `seen_through` in `bn_zone.gd`). A doorway in
+view is not yet a thing seen through it: the line from the eye to the thing has to pass the opening. And a leaf whose shader reads the clock where it places its corners counts as moving, blown or not; read
+through a function of its own (`float clock() { return TIME; }`), it does not, and the garden's leaves may still throw the shadow they had.
+
+**A lamp wakes for whatever its light is meant for.** The sleepers' storey asked for 9,700 draw calls and showed 1,900. One man turning over in his net woke every lamp of the storey under him, with two hundred coats in their reach: his
+shadow lay on the layer of all people, and so do the lights of every room. What a lamp's shadow leaves out does not help (measured on one lamp and sixty boxes: its *light's* mask decides). A shadow lies on the layer of its own room now
+(`under_him` in `bn_folk.gd`), and on the eight storeys nothing wakes a lamp any more but the storey's own people.
+
+**A clock that has not begun stands in the past.** "Not yet" was written as 99 seconds *from now*, and the formula squared it. Whoever loaded the house and walked to the dojo within two minutes missed two limbs of eight. The walk
+test lets two minutes pass in every zone and asks each drawn thing whether it is still among its own rooms.
+
+**An image must be there on the night one comes.** The storey of the twelve sleepers was photographed by itself, and was full. In a visit that begins at the gate one gets there at two in the night after the great raid went out, and there were two of
+them at home. Ask the plan of the week who is in a room at the hour at which it will be seen.
+
+**A trap wants somebody who springs it.** The disc in the white room dropped whoever bowed, and one asked how it knew. Behind the wall there is a landing now with two holes at the height of a man's eyes, a leather pad, a handle, and half a loaf.
+
+**Light leaves a room by the box it was baked in.** A box that reached forty centimetres past its wall gave every tread of the dark stair behind it a white end. Black lacquer beside a thin wall shows the bright room on the other side along
+its edges. And the kit's window pane, laid round a loaf as a bell of glass, is milk.
+
+**A machine without a skin is a balloon.** The Ancients' ring was smooth, and from a metre off it was inflated. With lines of growth, pits and one crack it was turned wood; with the lines nearly gone and a brown band where forty years of hands have
+pushed it, it is ivory. All of it is written in the shader and fades with distance.
+
+**Stand where the thing is used.** From the platform at the ring one saw its nine lights and not the socket one had carried the prism to: the rail was at the height of the hands and the socket under it. A step of forty centimetres.
+
+**Small things in a row are read before they are counted.** Six gilt flowers under a bed were six eyes, and sixty strokes with a stroke across them were sixty little crosses. The flowers have petals, and the strokes go down and up.
+
+**A word that nobody listens to fails in silence.** For two rounds the pictures of the ninth socket asked for `low=8`, and nothing in the house knew the word. The picture was only wrong, not refused.

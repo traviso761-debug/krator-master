@@ -65,8 +65,9 @@ void fragment() {
 	vec3 a = t * tint;
 	float r = texture(rgh, m).r * rough_mul + rough_add;
 	float w = written(uv, sd);
-	float far = lines > 0.0 ? fwidth(uv.y) * lines * 1.6 : fwidth(uv.y) * 7.0;      // (too small to be read: the grey of it)
-	float k = mix(smoothstep(0.25, 0.65, w), min(w * 1.5, 1.0), smoothstep(0.25, 0.8, far));
+	// (too small to be read: the grey of it. A page begins that at twenty strokes of the eye to a line: its letters are thin, and from two metres it was blank)
+	float far = lines > 0.0 ? smoothstep(0.045, 0.15, fwidth(uv.y) * lines) : smoothstep(0.25, 0.8, fwidth(uv.y) * 7.0);
+	float k = mix(smoothstep(0.25, 0.65, w), min(w * 1.7, 1.0), far);
 	vec2 d = min(uv, 1.0 - uv) * size;
 	float e = min(d.x, d.y);
 	if (edge > 0.0) {

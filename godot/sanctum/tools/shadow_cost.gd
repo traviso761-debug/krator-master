@@ -102,7 +102,7 @@ func _movers(l: Light3D) -> PackedStringArray:
 	var out := PackedStringArray()
 	var reach := l.global_transform * l.get_aabb()
 	for q: Array in sway:
-		if ((q[0] as GeometryInstance3D).layers & l.shadow_caster_mask) != 0 and reach.intersects(q[1]):
+		if ((q[0] as GeometryInstance3D).layers & l.light_cull_mask) != 0 and reach.intersects(q[1]):      # (the light's own mask wakes it, whatever its shadow leaves out)
 			out.append(str((q[0] as Node).name))
 	return out
 

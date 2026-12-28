@@ -252,3 +252,23 @@ water, the basin in the white room too; in the Comb somebody laughs in their sle
 **To look it in the eyes** is what a polite visitor does, and is its trap: one cannot move, it is nearer each time one blinks, and then it is an hour and a half later.
 
 **Who is there.** Two undyed, chosen because they snore, who hum all through their watch: whoever stops humming is asleep. They sit on stools with one leg.
+
+## 11. Things that are told once
+
+A house is believed for what nobody points at. None of these is on the way, none is explained, and each can be found by whoever looks twice.
+
+| Where | What one sees | What it says |
+|---|---|---|
+| the great stair, half way up | a landing, two dozen sticks, a parasol and an oar | a guest is asked to come up by himself; three have asked for their sticks again |
+| the upper court | a grating over the forge, the only warm stone up there, and a pair of boots on it | whoever has the watch may not stand on it; nothing was said about boots |
+| the first cell | thirty-one wheels in charcoal, by six hands, a ninth spoke in each by another | whoever wakes here draws the wheel; draw one oneself, go away, and it has a ninth spoke too |
+| the wash house | a bath for one, and nine pale places on the wall | everybody goes in after everybody else, last the old man who sweeps; the mirrors hang on the fifth storey now |
+| the Maskmaker's left hand | the wall where he wipes his brushes: eight colours | and one place where he was tired |
+| the sleepers' storey | an empty net with its thread tied to it, taut | whoever goes out leaves something that pulls |
+| the outside stair, at its top | the prints of two feet in the snow, toes to the rail, and none that lead to them | somebody stood there long enough to melt it, looking at the road |
+| the white room, behind its wall | two holes, a pad, a handle, half a loaf | how the floor knew that one had bowed |
+| the ninth vat, half way down | a stroke down for whoever goes to be dipped, and one up when he comes back | sixty-one, fifty-eight, and fifty-nine |
+| the temple | the great wheel | it waits until somebody looks; nobody has ever caught it at it |
+| the kora, by its east door | forty letters nailed up across from the things they ask for, thirty-nine of them sealed or signed | the fortieth asks for nothing but whether the camel has straw |
+| the kora, at the corner by the Mouth | a toy camel on a plinth of black stone, and straw under its wheels | it has. The straw is not in the book |
+| the kora, on the west wall | nine widths off one bolt, from undyed to black | it can be washed out up to the third |

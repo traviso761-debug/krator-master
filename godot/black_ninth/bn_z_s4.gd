@@ -551,7 +551,10 @@ static func _case(z: Node3D, k: Kit) -> void:
 		var q: Array = at[j]
 		var c := Kit.new()
 		Herbs.cobra(c, q[2], q[3])
-		heads.append(z.call("mover", "Cobra%d" % j, c, k.at(W(q[0], 0.55, q[1]))))
+		var n: Node3D = z.call("mover", "Cobra%d" % j, c, k.at(W(q[0], 0.55, q[1])))
+		for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF      # (they are never still, and the lamp over them has the whole garden in its reach)
+		heads.append(n)
 	var yaw: Array = []
 	for j in 9:
 		yaw.append(PI + 0.4 * sin(j * 2.0))

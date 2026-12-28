@@ -405,7 +405,7 @@ static func _spokes(z: Node3D) -> ShaderMaterial:
 	var posts := PackedVector4Array()
 	for q: float in COLS:
 		posts.append(Vector4(COLX, q, 0.46, 0.0))
-	for q: Array in [["fire", FIRE + Vector3(0, 0.38, 0)], ["hub", HUB], ["rad", 2.7], ["lo", lo], ["hi", hi], ["col", Vector3(c.r, c.g, c.b)], ["k", 0.0028], ["fwd", 0.25], ["dust", 0.35], ["post", posts]]:
+	for q: Array in [["fire", FIRE + Vector3(0, 0.38, 0)], ["hub", HUB], ["rad", 2.7], ["lo", lo], ["hi", hi], ["col", Vector3(c.r, c.g, c.b)], ["k", 0.0095], ["fwd", 0.25], ["dust", 0.35], ["post", posts]]:
 		m.set_shader_parameter(q[0], q[1])
 	var mi := MeshInstance3D.new()
 	mi.name = "Spokes_air"
@@ -660,8 +660,8 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# the butter: ranks of small flames, one lamp for each rank
 	for q: Array in [[Vector3(-10.9, 1.5, 28.0), 1.0], [Vector3(10.9, 1.5, 28.0), 1.0], [Vector3(-6.2, 1.5, 29.2), 0.9], [Vector3(6.2, 1.5, 29.2), 0.9], [Vector3(-10.9, 1.7, 0.0), 1.2], [Vector3(10.9, 1.7, 0.0), 1.2], [Vector3(0, 1.4, -10.7), 0.8]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.5, {"fog": 0.35, "spec": 0.4, "att": 1.3})
-	for q: Array in [[Vector3(-7.25, 4.25, 13.6), 0.7], [Vector3(12.0, 4.25, 13.6), 0.7], [Vector3(-3.6, 4.3, 29.3), 0.6], [Vector3(3.6, 4.3, 29.3), 0.6]]:
-		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.0, {"fog": 0.3, "spec": 0.4})
+	for q: Array in [[Vector3(-7.25, 4.25, 13.6), 1.7, 8.5], [Vector3(12.0, 4.25, 13.6), 1.7, 8.5], [Vector3(-3.6, 4.3, 29.3), 0.6, 5.0], [Vector3(3.6, 4.3, 29.3), 0.6, 5.0]]:
+		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], q[2], {"fog": 0.3, "spec": 0.4})
 	# a lamp at the foot of each column on the side of the aisle, two before each lion, one in each corner behind the legs: black needs a floor to stand on
 	for i in 8:
 		var s := -1.0 if i % 2 == 0 else 1.0
@@ -671,10 +671,10 @@ static func _light(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		for d: float in [-0.95, 0.95]:
 			O.light_butter(k, Vector3(s * 9.9 + d, 0.22, 14.35), d, 1.6)
-		z.call("omni", Vector3(s * 9.9, 0.75, 15.35), Color(1.0, 0.66, 0.34), 1.0, 4.6, {"fog": 0.12, "spec": 0.15, "att": 1.0})
+		z.call("omni", Vector3(s * 9.9, 0.75, 15.35), Color(1.0, 0.66, 0.34), 1.8, 4.6, {"fog": 0.12, "spec": 0.15, "att": 1.0})
 		for zz: float in [10.2, -10.4]:
 			O.light_butter(k, Vector3(s * 11.7, 0.0, zz), zz, 1.7)
-			z.call("omni", Vector3(s * 11.5, 0.42, zz), Color(1.0, 0.66, 0.34), 0.7, 4.4, {"fog": 0.12, "spec": 0.12, "att": 1.0})
+			z.call("omni", Vector3(s * 11.5, 0.42, zz), Color(1.0, 0.66, 0.34), 1.5 if zz > 0.0 else 0.7, 4.4, {"fog": 0.12, "spec": 0.12, "att": 1.0})
 	# from the north: the lanterns over the water, on what he keeps in front of him
 	z.call("spot", Vector3(0, 4.6, -17.5), Vector3(0, 5.2, -5.6), Color(1.0, 0.14, 0.05), 5.0, 22.0, 46.0, {"fog": 0.35, "spec": 1.0, "att": 0.8})
 	# the porch: three red lanterns; and what is left of the day behind whoever comes in

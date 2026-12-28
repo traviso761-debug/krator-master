@@ -1650,7 +1650,7 @@ func _update_embodiment(viewer_at: Vector3, dt: float, reassign: bool) -> void:
 		near.append([(q[2] as Vector3).distance_to(viewer_at), e, str(s["zone"])])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	for j in near.size():
-		_lit(near[j][1], j < BODY_SHADES and float(near[j][0]) < 28.0 and (folk == null or bool(folk.call("same_floor", str(near[j][2])))), float(near[j][0]) <= 28.0, PEOPLE | (STANDS if str(near[j][2]) == "dojo" else 0))
+		_lit(near[j][1], j < BODY_SHADES and float(near[j][0]) < 28.0 and (folk == null or bool(folk.call("same_floor", str(near[j][2])))), float(near[j][0]) <= 28.0, int(folk.call("round_him", str(near[j][2]))) if folk != null else PEOPLE)
 	pool_shades = mini(near.size(), BODY_SHADES)
 	crowd.call("step_external_pool", dt, viewer_at, _slot_to_cit)
 

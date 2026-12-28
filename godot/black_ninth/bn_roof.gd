@@ -241,9 +241,13 @@ static func _end(k: Kit) -> String:
 static func tongue(k: Kit) -> String:
 	if not k.has_part("rf_tongue"):
 		var p := k.part("rf_tongue", 700.0)
-		var pts := PackedVector3Array([W(0, -0.02, -0.30), W(0, 0.04, 0.0), W(0, 0.16, 0.30), W(0, 0.40, 0.52), W(0, 0.70, 0.56), W(0, 0.92, 0.42), W(0, 0.98, 0.22), W(0, 0.90, 0.10), W(0, 0.80, 0.14)])
-		p.tube("n.gilt", Kit.bend(pts, 0.10, 3), 0.075, 7, true)
-		p.tube("n.gilt", PackedVector3Array([W(0, 0.34, 0.50), W(0, 0.40, 0.72), W(0, 0.56, 0.86)]), PackedFloat32Array([0.05, 0.035, 0.008]), 6, true)
+		# a horn, thick at its root and sharp at its end. (It curled back upon itself once, and stood before the planet as a question mark)
+		var pts := Kit.bend(PackedVector3Array([W(0, -0.02, -0.30), W(0, 0.04, 0.0), W(0, 0.15, 0.30), W(0, 0.36, 0.55), W(0, 0.68, 0.68), W(0, 1.02, 0.64), W(0, 1.32, 0.48)]), 0.12, 3)
+		var thick := PackedFloat32Array()
+		for j in pts.size():
+			thick.append(0.088 * pow(1.0 - float(j) / pts.size(), 0.75) + 0.004)
+		p.tube("n.gilt", pts, thick, 8, true)
+		p.tube("n.gilt", PackedVector3Array([W(0, 0.30, 0.50), W(0, 0.36, 0.74), W(0, 0.52, 0.92)]), PackedFloat32Array([0.05, 0.035, 0.006]), 6, true)
 		p.tube("n.gilt", PackedVector3Array([W(0, 0.12, 0.26), W(0, 0.10, 0.48), W(0, 0.20, 0.62)]), PackedFloat32Array([0.045, 0.03, 0.006]), 6, true)
 		p.ball("n.gilt", W(0, 0.10, -0.02), 0.15, 10, 0.8)
 	return "rf_tongue"

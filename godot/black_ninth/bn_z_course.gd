@@ -1336,10 +1336,21 @@ static func _bell(z: Node3D, k: Kit) -> void:
 	k.push(k.at(W(-3.35, y, -67.35), 0.16))
 	k.put(O.lantern(k, 0.05, 0.10, 0.25, "p.oil"), k.at(W(1.47, 2.34, 0.22)))
 	k.pop()
-	# snow lies where the sky comes down, thin, and deeper along the rock; a way has been swept to the rope, and round it
-	for e: Array in [[-2.05, -65.1, 0.62, 0.035], [-1.55, -66.6, 0.80, 0.045], [-0.35, -67.6, 0.95, 0.06], [1.35, -67.0, 0.74, 0.045], [2.35, -65.7, 0.60, 0.035], [-2.9, -66.0, 0.42, 0.03], [2.75, -64.5, 0.34, 0.025], [1.9, -63.6, 0.26, 0.02],
-			[-5.4, -68.2, 1.7, 0.24], [5.2, -67.9, 1.8, 0.26], [1.9, -68.4, 1.5, 0.20], [-1.6, -68.5, 1.4, 0.18], [6.2, -62.6, 1.0, 0.16]]:
-		_drift(k, W(e[0], y, e[1]), e[2], e[3])
+	# snow: what comes down here is swept, or blown against the rock, and lies along its foot with a ragged edge; deepest in the two corners
+	var rows: Array = []
+	for a in 8:
+		var t := a / 7.0
+		var row := PackedVector3Array()
+		for b in 91:
+			var x := -6.7 + 0.15 * b
+			var far := pow(absf(x) / 6.7, 2.0)
+			var z0 := -67.55 + 0.95 * far + 0.24 * sin(x * 1.1 + 0.6) + 0.15 * sin(x * 2.7 + 2.0) + 0.07 * sin(x * 6.1) + 0.035 * sin(x * 13.7)
+			var h := (0.17 + 0.42 * far) * (1.0 + 0.22 * sin(x * 0.8 + 1.0))
+			row.append(W(x, y + 0.003 + h * t * t * (3.0 - 2.0 * t) + (0.012 * sin(x * 3.3 + t * 5.0) * t * (1.0 - t)), lerpf(z0, -69.15, t)))
+		rows.append(row)
+	k.sheet("n.snow", rows, false, 1.0)
+	P.from_above(k, "n.snow", 8 * 91)
+	_drift(k, W(6.2, y, -62.6), 1.0, 0.16)
 
 
 ## a little snow that has come to lie at c, so far across and so deep
@@ -1882,6 +1893,8 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", W(-8.2, 6.0, -36.1), Color(1.0, 0.56, 0.26), 1.2, 6.0, {"shadow": true, "att": 1.2, "spec": 0.4, "fog": 0.6, "name": "GalleryFire"})
 	# the ice: what comes down from the sky
 	z.call("spot", W(1.5, 13.5, -39.2), W(3.4, 2.0, -39.6), Color(0.62, 0.74, 1.0), 10.0, 17.0, 26.0, {"att": 0.7, "edge": 0.9, "shadow": true, "fog": 1.6, "spec": 0.9, "name": "Sky"})
+	# and on the mill: its arms go round over the stone a second time, as shadows
+	z.call("spot", W(2.2, 13.6, -50.2), W(-0.2, 3.9, -54.1), Color(0.62, 0.74, 1.0), 11.0, 17.0, 22.0, {"att": 0.65, "edge": 0.9, "shadow": true, "fog": 1.4, "spec": 0.5, "name": "SkyStorm"})
 	# and on the bell: the one place of it all where the sky comes down to the floor
 	z.call("spot", W(-0.5, 15.2, -64.6), BELL, Color(0.62, 0.74, 1.0), 14.0, 17.0, 15.0, {"att": 0.6, "edge": 0.9, "shadow": true, "fog": 2.2, "spec": 0.8, "name": "SkyBell"})
 	z.call("omni", W(-2.35, 7.0, -66.55), Color(1.0, 0.74, 0.44), 1.9, 5.5, {"spec": 0.2, "fog": 0.4, "name": "Board"})

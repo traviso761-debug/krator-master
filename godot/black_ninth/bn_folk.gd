@@ -353,6 +353,18 @@ func same_floor(zone: String) -> bool:
 	return not zone in TOWER or zone == str(host.get("active"))
 
 
+## on what layers a shadow lies: his own zone's, and not the people's. A lamp hears of whatever moves on a layer its LIGHT is for (what its shadow leaves out does not count: measured), so on
+## the people's layer one man turning over in his net had every lamp of the storey under him drawn again, with two hundred coats in their reach
+func under_him(zone: String) -> int:
+	var z: Node3D = (host.get("zones") as Dictionary).get(zone)
+	return (int(z.call("layers")) if z != null else PEOPLE) | (Kit.STANDS if zone == "dojo" else 0)
+
+
+## and a whole figure: the people's, but for the storeys of the tower, which one goes from one to the other in the dark of the wall
+func round_him(zone: String) -> int:
+	return under_him(zone) if zone in TOWER else PEOPLE | (Kit.STANDS if zone == "dojo" else 0)
+
+
 # ------------------------------------------------------------------ every frame, after the sim's
 func draw(dt: float, eye: Vector3, _shows: Callable) -> void:
 	_frame += 1
@@ -423,7 +435,7 @@ func draw(dt: float, eye: Vector3, _shows: Callable) -> void:
 					shades += 1
 					_shade(c["id"], kc, Transform3D(b * Basis.from_scale(SLIM), s["at"]), how)
 					var mi: VisualInstance3D = _shades[c["id"]][0]
-					var on := PEOPLE | (Kit.STANDS if str(s["zone"]) == "dojo" else 0)
+					var on := under_him(str(s["zone"]))
 					if mi.layers != on:
 						mi.layers = on
 		if d < THINGS_M or dark and str(s["zone"]) in OPEN:

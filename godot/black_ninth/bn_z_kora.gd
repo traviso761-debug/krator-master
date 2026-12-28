@@ -18,6 +18,7 @@ const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Rooms := preload("res://black_ninth/bn_kora_rooms.gd")
+const Beds := preload("res://black_ninth/bn_beds.gd")
 const KEYS := ["parch", "g.oil", "g.ember", "flame", "p.lant", "p.oil", "h.black", "h.red", "h.poet", "h.pens", "h.dome", "l.crimson", "l.green", "x.bars", "x.starg"]
 
 const A := 15.4               # the inner wall
@@ -29,6 +30,9 @@ const WARM := Color(1.0, 0.76, 0.48)
 
 ## the outer wall, bay by bay in the order of the walk: what stands in it. [the aisle, where along it, what]
 const MASKS := [["e", 19.75, "unblinking"], ["e", 8.75, "reader"], ["e", -2.25, "creditor"], ["n", 10.6, "host"], ["n", -10.6, "flatterer"], ["w", -4.4, "sleeper"], ["w", 6.6, "master"], ["w", 17.6, "nurse"]]
+
+## the letters by the east door: width, height, lines, and what paper. The last is the one that asks for nothing
+const ASK := [[0.17, 0.25, 10, Vector3(1.0, 1.0, 1.0)], [0.18, 0.21, 7, Vector3(0.62, 0.47, 0.32)], [0.155, 0.26, 12, Vector3(0.55, 0.63, 0.72)], [0.20, 0.17, 5, Vector3(0.95, 0.76, 0.44)], [0.17, 0.21, 3, Vector3(1.0, 0.97, 0.90)]]
 
 const NOTES := [
 	{"kind": "look", "id": "brushes", "name": "The wall on his left", "say": "Look at the wall", "sub": "It is where he wipes his brushes", "p": Vector3(-20.6, 1.65, 34.7), "toward": Vector3(-22.3, 1.65, 34.7), "reach": 1.9, "view": true, "box": [-22.42, 0.88, 33.0, -22.3, 2.5, 36.5],
@@ -51,6 +55,14 @@ const NOTES := [
 		"text": "*No. 108.* The Nurse. For the White Lily, who do no harm. It is the kindest face in the house.\n\nIt is also the only one the novices ask to have turned to the wall."},
 	{"kind": "look", "id": "sultan", "name": "The Sultan, by the poet's brother", "say": "Look at the portrait", "sub": "It is the wrong way up", "p": Vector3(21.6, 1.7, 25.25), "toward": Vector3(22.35, 3.1, 25.25), "reach": 3.0, "box": [22.2, 1.3, 24.1, 22.6, 5.0, 26.4],
 		"text": "*No. 41.* The Sultan at a poem. It is hung as he found it, he says, after he had turned it over.\n\nOne gets used to it. When I was next taken to Qiblai to have my teeth seen to, everybody there seemed to be standing on their heads."},
+	{"kind": "read", "id": "asked", "name": "Forty letters", "say": "Read the letters", "sub": "All of them would like something back", "p": Vector3(16.1, 1.3, 23.1), "toward": Vector3(15.42, 1.2, 23.1), "reach": 2.0, "box": [15.39, 0.36, 21.90, 15.52, 1.92, 24.27],
+		"title": "Forty letters",
+		"pages": ["*From the office of the Grand Vizier, on the good paper.*\n\n*Concerning the chair.* His Majesty has found himself on foot. He has been told that this is by order of his physicians, and he believes it, and walks. He has been as far as the river.\n\nWe beg you most urgently to send it back before he gets any farther.",
+			"*From the garrison at Strongwall, on the back of a ration list.*\n\n*Concerning the bell.* It is very quiet.",
+			"*From a family in the salt trade.*\n\n*Concerning the camel.* We are not asking to have it back, as it was given to pay with. We hope that it finds you well.\n\n(And under that, in another hand, and very large:)\n\n*HAS IT GOT STRAW*"],
+		"note": "*No. 86.* They hang across from the things, so that the two can look at one another. None of them has been answered. But there was straw under the camel the next morning, and I had not put it there."},
+	{"kind": "look", "id": "widths", "name": "Nine widths off one bolt", "say": "Look at the cloth", "sub": "It is all the same cloth", "p": Vector3(-21.3, 1.6, -10.4), "toward": Vector3(-22.2, 2.5, -10.4), "reach": 3.0, "box": [-22.39, 1.0, -13.30, -22.0, 4.36, -7.50],
+		"text": "*No. 3 of the third part.* Nine widths off one bolt. The first has not been in a vat, the second once, and so on up to the last.\n\nThey hang here for the novices, who all ask the same thing. It can be washed out up to the third. I have seen three of them try it at the fourth."},
 	{"kind": "look", "id": "litter", "name": "His chair", "say": "Look at the chair", "sub": "One seat, two people wide", "p": Vector3(20.9, 1.3, 14.25), "reach": 2.6, "box": [21.0, 0.0, 11.9, 23.2, 3.9, 16.7],
 		"text": "*No. 46.* One carrying-chair, for four men, or for six with him in it. He had said that he would have it from under the Sultan without touching anybody.\n\nThe two at the front left were asked to stand back first. That is their pole, on the cushion. Then it came down on the Vizier."},
 	{"kind": "look", "id": "bell", "name": "The bell of Strongwall", "say": "Look at the bell", "sub": "It is very quiet for a bell", "p": Vector3(21.1, 1.3, 3.25), "reach": 2.4, "box": [21.4, 0.0, 2.0, 22.9, 2.6, 4.5],
@@ -68,7 +80,7 @@ const NOTES := [
 	{"kind": "look", "id": "keys", "name": "Two hundred and three keys", "say": "Look at the keys", "sub": "None of them is to anything here", "p": Vector3(-6.4, 1.6, -21.7), "reach": 2.2, "box": [-6.8, 1.2, -22.5, -6.0, 2.0, -22.1],
 		"text": "*No. 84.* Keys, two hundred and three. The drivers hand over the chest and swallow the key, or throw it in the river, or give up the wrong one, and think that they have been clever.\n\nHe has them kept. Somewhere, he says, there are two hundred and three doors, and people on the wrong side of each."},
 	{"kind": "look", "id": "camel", "name": "A camel", "say": "Look at the little one", "sub": "On wheels", "p": Vector3(-14.0, 1.3, -21.2), "reach": 2.4, "box": [-14.3, 0.9, -22.2, -13.7, 1.4, -21.6],
-		"text": "*No. 90.* One camel, wood, four wheels, one ear. Paid at the second milestone by a person of about five years, who had seen that everybody was giving something.\n\nNobody has come for it. It is dusted on *Manḍē*."},
+		"text": "*No. 90.* One camel, wood, four wheels, one ear. Paid at the second milestone by a person of about five years, who had seen that everybody was giving something.\n\nNobody has come for it. It is dusted on *Manḍē*. The straw is not in the book."},
 	{"kind": "look", "id": "robe", "name": "The Founder's robe", "say": "Look at the robe", "sub": "Eight dyes", "p": Vector3(-21.4, 1.6, -18.9), "toward": Vector3(-22.2, 3.2, -18.9), "reach": 3.2, "box": [-22.6, 1.9, -20.9, -22.0, 4.5, -16.9],
 		"text": "*No. 1 of the third part.* One robe. It has been in all eight vats, one after another, each time till the cloth would take no more. It was crimson first; one sees it still at the seams.\n\nEight lights together make white, say the Orders. That is so. He told them what eight dyes make, and showed them his hands."},
 	{"kind": "look", "id": "spade", "name": "The first mask", "say": "Look at the spade", "sub": "It has two holes in it", "p": Vector3(-21.7, 1.6, 1.1), "reach": 2.4, "box": [-23.24, 1.24, 0.88, -22.88, 2.20, 1.32],
@@ -133,6 +145,10 @@ static func materials(m: Object) -> void:
 	BnMats.sign(m, "lepht", Vector2(1.5, 0.26), "wood")
 	for d: String in Rooms.DAYS:
 		BnMats.sign(m, d, Vector2(0.22, 0.16), "wood")
+	Beds.materials(m)
+	for j in ASK.size():
+		var tint: Vector3 = BnMats.SIGN_ON["paper"]["tint"]
+		BnMats.page(m, "ask%d" % j, Vector2(ASK[j][0], ASK[j][1]), int(ASK[j][2]), 91.0 + 7.0 * j, {"tint": tint * (ASK[j][3] as Vector3), "edge": [0.009, 0.0, 0.0, 0.0, 0.0][j]})
 	BnMats.page(m, "left", Vector2(0.51, 0.66), 22, 3.0)
 	BnMats.page(m, "left2", Vector2(0.51, 0.66), 13, 6.0)
 
@@ -160,8 +176,10 @@ static func build(z: Node3D) -> void:
 	for q: Array in MASKS:
 		_mask(z, k, wall_at(q[0], q[1]), q[2])
 	_taken(z, k)
+	_letters(z, k)
 	_paid(z, k)
 	_made(z, k)
+	_widths(z, k)
 	_alms(z, k)
 	_pillar(z, k)
 	_vault(z, k)
@@ -446,6 +464,40 @@ static func _taken(z: Node3D, k: Kit) -> void:
 	k.pop()
 
 
+## THE LETTERS. Everybody from whom something has been taken writes, and what he writes is nailed up by the door, across from the thing: paper on paper, the
+## newest on top, from the knee to the eye. It is the first pale thing in the aisle, and the lamp on the floor has it to land on
+static func _letters(z: Node3D, k: Kit) -> void:
+	k.push(k.at(Vector3(A, 0, 23.1), PI * 0.5))
+	_sheets(k)
+	O.light_butter(k, Vector3(-0.05, 0.0, 0.36), 0.7, 1.5)
+	k.pop()
+	z.call("omni", Vector3(A + 0.62, 0.36, 23.15), WARM, 1.55, 4.0, {"fog": 0.12, "spec": 0.0, "att": 0.9, "far": 30.0})
+
+
+## five rows of eight: whoever came with one put it beside the last
+static func _sheets(k: Kit) -> void:
+	for j in 39:
+		var c := j % 8
+		var r := j / 8
+		var kind := [0, 1, 3, 2, 0, 1, 2, 3, 1, 0, 2, 1, 3, 0, 1, 2, 0, 3, 1, 0, 2, 1, 0][j % 23] as int
+		var x := -0.895 + 0.245 * c + 0.085 * (P.h1(j, 912) - 0.5)
+		var y := 1.885 - 0.285 * r - 0.095 * P.h1(j, 913)
+		_nailed(k, "leaf.ask%d" % kind, Vector3(x, y, 0.004 + 0.003 * ((c + r * 2) % 4)), float(ASK[kind][0]), float(ASK[kind][1]), 0.20 * (P.h1(j, 914) - 0.5), j % 3 != 1)
+	_nailed(k, "leaf.ask4", Vector3(0.80, 0.655, 0.008), ASK[4][0], ASK[4][1], -0.03, false)
+	# what somebody has stuck behind its nail: one straw
+	k.tube("n.straw", PackedVector3Array([Vector3(0.69, 0.668, 0.011), Vector3(0.93, 0.634, 0.015)]), 0.0022, 4)
+
+
+## one sheet on the wall by a nail at the middle of its head, its foot standing off a little; sealed or not
+static func _nailed(k: Kit, key: String, p: Vector3, w: float, h: float, turn: float, sealed: bool) -> void:
+	k.push(Transform3D(Basis(Vector3.BACK, turn), p))
+	k.panel(key, Vector3(-w * 0.5, 0.015 - h, 0.013), Vector3(w * 0.5, 0.015 - h, 0.013), Vector3(w * 0.5, 0.015, 0.0), Vector3(-w * 0.5, 0.015, 0.0), Vector3.BACK)
+	k.lathe_z("n.iron", Vector3(0, 0, 0.0005), 0.0065, 0.007, 6)
+	if sealed:
+		k.lathe_z("l.crimson", Vector3(w * 0.22, 0.045 - h, 0.0125), 0.0145, 0.004, 11)
+	k.pop()
+
+
 ## a small lamp's light
 static func _glim(z: Node3D, p: Vector3, e: float) -> void:
 	z.call("omni", p, WARM, e * 2.0, 6.4, {"fog": 0.30, "spec": 0.25, "att": 1.2, "far": 34.0})
@@ -491,6 +543,13 @@ static func _paid(z: Node3D, k: Kit) -> void:
 	k.push(k.at(Vector3(0, 0.98, 0), -0.7))
 	R.toy_camel(k)
 	k.pop()
+	for j in 34:      # (somebody has given it straw)
+		var a := TAU * P.h1(j, 901)
+		var r := 0.185 * sqrt(P.h1(j, 902))
+		var d := TAU * P.h1(j, 903)
+		var l2 := 0.030 + 0.035 * P.h1(j, 904)
+		var c := Vector3(cos(a) * r, 0.982 + 0.0035 * (j % 4), sin(a) * r)
+		k.tube("n.straw", PackedVector3Array([c - Vector3(cos(d), 0, sin(d)) * l2, c + Vector3(cos(d), 0.05 * (P.h1(j, 905) - 0.3), sin(d)) * l2]), 0.0019, 4)
 	k.pop()
 	l = R.arm_lamp(k, Vector3(0.0, 2.05, 0.02), 0.62)
 	k.pop()
@@ -545,6 +604,29 @@ static func _made(z: Node3D, k: Kit) -> void:
 	k.tube("n.iron", Kit.bend(PackedVector3Array([Vector3(0, 0.05, 0), Vector3(0, 0.05, 0.16), Vector3(0, -0.06, 0.20), Vector3(0, -0.02, 0.27)]), 0.05, 5), 0.013, 7)
 	k.lathe_z("n.iron", Vector3(0, 0.05, 0.0), 0.05, 0.02, 12)
 	k.put(P.tag(k), k.at(Vector3(0.02, -0.10, 0.20)))
+	k.pop()
+
+
+## NINE WIDTHS OFF ONE BOLT, on a pole along the wall: the first has not been in a vat, and the ninth in all of them. One walks past them in that order
+static func _widths(z: Node3D, k: Kit) -> void:
+	var xf := wall_at("w", -10.4)
+	k.push(xf)
+	k.tube("n.iron", PackedVector3Array([Vector3(-2.86, 4.25, 0.17), Vector3(2.86, 4.25, 0.17)]), 0.017, 8, true)
+	for j in 4:
+		var x := -2.80 + 5.6 * j / 3.0
+		k.tube("n.iron", PackedVector3Array([Vector3(x, 4.25, 0.0), Vector3(x, 4.25, 0.17)]), 0.012, 6)
+		k.lathe_z("n.iron", Vector3(x, 4.25, 0.0), 0.05, 0.014, 12)
+	for j in 9:
+		var x := 2.40 - 0.60 * j
+		k.put(P.width(k, "kw_%d" % j, "dip.%d" % j, 0.50, 3.10, 2.0, 0.85), k.at(Vector3(x, 4.236, 0.17)))
+		k.tube("dip.%d" % j, PackedVector3Array([Vector3(x - 0.25, 4.25, 0.17), Vector3(x + 0.25, 4.25, 0.17)]), 0.0215, 8)
+	k.put(P.tag(k), k.at(Vector3(2.76, 4.10, 0.10)))
+	k.sol_box(-2.75, 1.0, 0.0, 2.75, 4.3, 0.24)
+	for x: float in [1.55, -1.35]:
+		O.light_butter(k, Vector3(x, 0.0, 0.66), x, 1.5)
+		z.call("omni", xf * Vector3(x, 0.36, 0.86), WARM, 0.9, 4.4, {"fog": 0.12, "spec": 0.0, "att": 0.85, "far": 32.0})
+	for x: float in [1.45, -1.45]:      # (and one from above to each half of them: from the floor alone, everything after the second dye was the same black)
+		z.call("omni", xf * (R.arm_lamp(k, Vector3(x, 4.62, 0.02), 0.95) + Vector3(0, 0.02, 0.06)), WARM, 3.2, 6.5, {"fog": 0.12, "spec": 0.0, "att": 1.0, "far": 34.0})
 	k.pop()
 
 
@@ -760,7 +842,7 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", Vector3(18.9, 0.7, -19.6), WARM, 0.8, 4.0, {"fog": 0.4, "spec": 0.10})
 	# at the foot of the longest darks of the outer wall somebody has put a lamp on the floor: black needs an edge to stand on
 	var k: Kit = z.get("k")
-	for q: Array in [["e", 23.05], ["e", -7.6], ["w", 21.4], ["w", -8.4]]:
+	for q: Array in [["e", 23.05], ["e", -7.6], ["w", 21.4]]:
 		var at := wall_at(q[0], q[1])
 		O.light_butter(k, at * Vector3(0, 0.0, 0.42), float(q[1]), 1.5)
 		z.call("omni", at * Vector3(0, 0.34, 0.50), WARM, 0.95, 4.4, {"fog": 0.12, "spec": 0.0, "att": 0.9, "far": 30.0})
