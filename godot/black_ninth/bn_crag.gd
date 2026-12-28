@@ -1,0 +1,247 @@
+extends RefCounted
+## LIVING ROCK for the house of the Ninth: walls of a cave or a cleft, a vault over it, a boulder; rough because its surface is pushed out of a plain one by a
+## field that depends on the place alone, so that two pieces that meet do meet. Static functions that take the kit; the stuff is `n.rock` out of doors, `n.rockd`
+## in a wet cave (shaders/bn_rock.gdshader: it is laid on by the world's own axes and needs no UVs).
+##   wall(k, key, path, y0, y1, o)    a face over a line on the ground, seen from the side `o.at`
+##   vault(k, key, poly, y, o)        a roof seen from below, that comes down at its edges
+##   boulder(k, r, seed)              a part, its foot at the origin
+##   out(p, o)                        how far the rock stands out of its plain wall at a place, metres
+
+const Kit := preload("res://sanctum/sn_kit.gd")
+
+static var _fn := {}
+
+
+static func field(seed: int, size: float) -> FastNoiseLite:
+	var key := "%d_%d" % [seed, roundi(size * 100.0)]
+	if not _fn.has(key):
+		var f := FastNoiseLite.new()
+		f.seed = seed
+		f.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		f.frequency = 1.0 / size
+		f.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+		f.fractal_octaves = 4
+		f.fractal_gain = 0.45
+		_fn[key] = f
+	return _fn[key]
+
+
+## o: amp (how much, metres), size (of its masses), seed, ledges [y, ..] (below each it stands out by `shelf` like a shelf), shelf, calm (Callable(p) -> 0..1: how much
+## of the roughness there is there), strata (metres between its beds; 0 none)
+static func out(p: Vector3, o: Dictionary) -> float:
+	var amp: float = o.get("amp", 0.9)
+	var size: float = o.get("size", 5.0)
+	var seed: int = o.get("seed", 1)
+	var a := field(seed, size).get_noise_3dv(p) * 0.5 + 0.5
+	var b := field(seed + 7, size * 0.27).get_noise_3dv(Vector3(p.x, p.y * 1.7, p.z)) * 0.5 + 0.5
+	var v := a * 0.72 + b * 0.28
+	var st: float = o.get("strata", 1.15)
+	if st > 0.0:      # beds, each a little farther out at its foot than the next one's head
+		var h := p.y + 0.5 * a + 0.12 * p.x - 0.07 * p.z
+		var q := fposmod(h / st, 1.0)
+		v = v * 0.80 + 0.20 * (1.0 - q) * (0.4 + 0.6 * fposmod(floorf(h / st) * 0.618, 1.0))
+	if o.has("calm"):
+		v *= float((o["calm"] as Callable).call(p))
+	v *= amp
+	var ledges: Array = o.get("ledges", [])
+	var shelf: float = o.get("shelf", 0.30)
+	var on: float = 1.0 if not o.has("shelved") else float((o["shelved"] as Callable).call(p))
+	for y: float in ledges:
+		var d := y - p.y
+		if d >= 0.0 and d < 0.75:
+			v += shelf * on * (1.0 - smoothstep(0.10, 0.75, d))
+	return v
+
+
+## round the corners of a line on the ground
+static func rounded(path: PackedVector2Array, r: float, n := 6) -> PackedVector2Array:
+	var out_ := PackedVector2Array()
+	for j in path.size():
+		if j == 0 or j == path.size() - 1:
+			out_.append(path[j])
+			continue
+		var a := path[j - 1]
+		var b := path[j]
+		var c := path[j + 1]
+		var q := minf(r, minf(a.distance_to(b), b.distance_to(c)) * 0.49)
+		var p0 := b + (a - b).normalized() * q
+		var p1 := b + (c - b).normalized() * q
+		for i in n + 1:
+			var t := float(i) / n
+			out_.append(p0.lerp(b, t).lerp(b.lerp(p1, t), t))
+	return out_
+
+
+static func _even(path: PackedVector2Array, step: float) -> PackedVector2Array:
+	var L := 0.0
+	for j in path.size() - 1:
+		L += path[j].distance_to(path[j + 1])
+	var n := maxi(1, int(ceilf(L / step)))
+	var res := PackedVector2Array([path[0]])
+	var j := 0
+	var done := 0.0
+	for i in range(1, n):
+		var want := L * i / n
+		while done + path[j].distance_to(path[j + 1]) < want:
+			done += path[j].distance_to(path[j + 1])
+			j += 1
+		var s := path[j].distance_to(path[j + 1])
+		res.append(path[j].lerp(path[j + 1], (want - done) / s))
+	res.append(path[path.size() - 1])
+	return res
+
+
+## o (besides out's own): at (Vector2: the side it is seen from), step (metres between its points), lean (how far each metre of height comes toward one; below
+## nothing: away), holes [[middle Vector3, half sizes Vector3], ..] (nothing is drawn there), body (a collider, on unless false), high (how far up the collider goes),
+## foot (how much farther out it stands at its foot, a scree of it, over the first 1.5 m)
+static func wall(k: Kit, key: String, path: PackedVector2Array, y0: float, y1: float, o := {}) -> Array:
+	var step: float = o.get("step", 0.5)
+	var line := _even(path, step)
+	var m := line.size()
+	var at: Vector2 = o.get("at", Vector2.ZERO)
+	var ys := PackedFloat32Array()
+	var nr := maxi(1, int(ceilf((y1 - y0) / step)))
+	for r in nr + 1:
+		ys.append(lerpf(y0, y1, float(r) / nr))
+	for y: float in o.get("ledges", []):
+		for d: float in [-0.012, 0.012]:
+			if y + d > y0 and y + d < y1:
+				ys.append(y + d)
+	ys.sort()
+	var ns := PackedVector2Array()
+	for c in m:
+		var u := (line[mini(c + 1, m - 1)] - line[maxi(c - 1, 0)]).normalized()
+		var n := Vector2(-u.y, u.x)
+		if n.dot(at - line[c]) < 0.0:
+			n = -n
+		ns.append(n)
+	var rows: Array = []
+	for r in ys.size():
+		var row := PackedVector3Array()
+		for c in m:
+			var p := Vector3(line[c].x, ys[r], line[c].y)
+			var d := out(p, o) + float(o.get("lean", 0.0)) * (ys[r] - y0) + float(o.get("foot", 0.0)) * pow(1.0 - clampf((ys[r] - y0) / 1.5, 0.0, 1.0), 2.0)
+			row.append(p + Vector3(ns[c].x, 0, ns[c].y) * d)
+		rows.append(row)
+	_grid(k, key, rows, Vector3(ns[m >> 1].x, 0, ns[m >> 1].y), rows[ys.size() >> 1][m >> 1], o.get("holes", []))
+	if bool(o.get("body", true)):
+		var top: float = o.get("high", 3.2)
+		var c := 0
+		while c < m - 1:
+			var e := mini(c + 3, m - 1)
+			var pts := PackedVector3Array()
+			var skip := false
+			for q in range(c, e + 1):
+				var far := 0.0
+				var y_lo := 1e9
+				for r in ys.size():
+					if ys[r] <= y0 + top:
+						var p: Vector3 = rows[r][q]
+						far = maxf(far, (Vector2(p.x, p.z) - line[q]).dot(ns[q]))
+						y_lo = minf(y_lo, p.y)
+						for h: Array in o.get("holes", []):
+							var dd := (p - (h[0] as Vector3)).abs()
+							var hs: Vector3 = h[1]
+							if dd.x < hs.x and dd.z < hs.z + 2.0 and dd.y < hs.y:
+								skip = true
+				var f := line[q] + ns[q] * maxf(0.0, far - 0.06)
+				var b := line[q] - ns[q] * 0.8
+				for y: float in [y0, minf(y1, y0 + top)]:
+					pts.append(Vector3(f.x, y, f.y))
+					pts.append(Vector3(b.x, y, b.y))
+			if not skip:
+				k.sol_hull(pts)
+			c = e
+	return rows
+
+
+## a roof: over a rectangle, y at its highest; it hangs down by its own roughness and comes down round its edges over the last `brim` metres by `drop`
+static func vault(k: Kit, key: String, x0: float, z0: float, x1: float, z1: float, y: float, o := {}) -> void:
+	var step: float = o.get("step", 0.55)
+	var nx := maxi(2, int(ceilf((x1 - x0) / step)))
+	var nz := maxi(2, int(ceilf((z1 - z0) / step)))
+	var brim: float = o.get("brim", 3.5)
+	var drop: float = o.get("drop", 4.0)
+	var rows: Array = []
+	for r in nz + 1:
+		var row := PackedVector3Array()
+		for c in nx + 1:
+			var p := Vector3(lerpf(x0, x1, float(c) / nx), y, lerpf(z0, z1, float(r) / nz))
+			var e := minf(minf(p.x - x0, x1 - p.x), minf(p.z - z0, z1 - p.z))
+			if o.has("open") and str(o["open"]).contains("s"):
+				e = minf(minf(p.x - x0, x1 - p.x), p.z - z0)
+			var q := 1.0 - clampf(e / brim, 0.0, 1.0)
+			row.append(p - Vector3(0, drop * (1.0 - sqrt(maxf(0.0, 1.0 - q * q))) + out(p, o), 0))
+		rows.append(row)
+	_grid(k, key, rows, Vector3.DOWN, rows[nz >> 1][nx >> 1], o.get("holes", []))
+
+
+static func _grid(k: Kit, key: String, rows: Array, toward: Vector3, _p: Vector3, holes: Array) -> void:
+	var nr := rows.size()
+	var m := (rows[0] as PackedVector3Array).size()
+	var b: Variant = k.buf(key)
+	var base: int = b.v.size()
+	var mid_r := nr >> 1
+	var mid_c := m >> 1
+	var tst := (rows[mid_r][mini(mid_c + 1, m - 1)] - rows[mid_r][maxi(mid_c - 1, 0)] as Vector3).cross(rows[mini(mid_r + 1, nr - 1)][mid_c] - rows[maxi(mid_r - 1, 0)][mid_c])
+	var sg := 1.0 if tst.dot(toward) > 0.0 else -1.0
+	for r in nr:
+		var row: PackedVector3Array = rows[r]
+		var up: PackedVector3Array = rows[mini(r + 1, nr - 1)]
+		var dn: PackedVector3Array = rows[maxi(r - 1, 0)]
+		for c in m:
+			var du := row[mini(c + 1, m - 1)] - row[maxi(c - 1, 0)]
+			var dv := up[c] - dn[c]
+			var n := (k.xf.basis * du.cross(dv)).normalized() * sg
+			var T := (k.xf.basis * du).normalized()
+			b.v.append(k.xf * row[c])
+			b.n.append(n)
+			b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
+			b.u.append(Vector2(row[c].x + row[c].z, -row[c].y))
+	var turned := sg * k.xf.basis.determinant() < 0.0
+	for r in nr - 1:
+		for c in m - 1:
+			if not holes.is_empty():
+				var q: Vector3 = (rows[r][c] + rows[r + 1][c + 1]) * 0.5
+				var hit := false
+				for h: Array in holes:
+					var d := (q - (h[0] as Vector3)).abs()
+					var hs: Vector3 = h[1]
+					if d.x < hs.x and d.y < hs.y and d.z < hs.z:
+						hit = true
+				if hit:
+					continue
+			var i0 := base + r * m + c
+			if turned:
+				b.i.append_array(PackedInt32Array([i0, i0 + 1, i0 + m, i0 + 1, i0 + m + 1, i0 + m]))
+			else:
+				b.i.append_array(PackedInt32Array([i0, i0 + m, i0 + 1, i0 + 1, i0 + m, i0 + m + 1]))
+
+
+## a stone, about r across, lying (part)
+static func boulder(k: Kit, r: float, seed := 1, key := "n.rockd", flat := 0.72) -> String:
+	var nm := "boulder_%d_%d_%s" % [roundi(r * 100.0), seed, key]
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		var f := field(seed + 50, r * 1.6)
+		var rows: Array = []
+		var n := 14 if r > 0.5 else 9
+		for i in n + 1:
+			var a := PI * i / n
+			var row := PackedVector3Array()
+			for j in n * 2 + 1:
+				var b := TAU * (j % (n * 2)) / (n * 2)
+				var d := Vector3(sin(a) * cos(b), -cos(a), sin(a) * sin(b))
+				var q := d * r * (0.78 + 0.34 * (f.get_noise_3dv(d * r + Vector3(seed * 3.1, 0, 0)) * 0.5 + 0.5))
+				q.y = maxf(q.y * flat, -r * flat * 0.55)
+				row.append(q + Vector3(0, r * flat * 0.50, 0))
+			rows.append(row)
+		p.sheet(key, rows, true, -1.0)
+	return nm
+
+
+static func sample(k: Kit) -> void:
+	wall(k, "n.rockd", rounded(PackedVector2Array([Vector2(-6, 4), Vector2(-6, -5), Vector2(6, -5), Vector2(6, 4)]), 3.0), 0.0, 8.0, {"at": Vector2(0, 2), "ledges": [1.0, 1.9, 2.8], "amp": 1.4, "foot": 0.5})
+	vault(k, "n.rockd", -6.6, -5.6, 6.6, 4.0, 9.6, {"amp": 1.6, "open": "s"})
+	for j in 4:
+		k.put(boulder(k, 0.35 + 0.2 * j, j), k.at(Vector3(-3 + 2.0 * j, 0, 0.5)))

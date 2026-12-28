@@ -41,36 +41,57 @@ static func tags(k: Kit, notes: Array) -> void:
 
 
 # ------------------------------------------------------------------ seats
-## a monk's winter cloak on his seat, standing by itself, open at the neck, with nobody in it (part): 0.86 m high, it looks to +z
+## a monk's winter cloak on his seat with nobody in it (part): it stands as he left it, knees, shoulders and hood; 1.0 m high, it looks to +z. One sees that the
+## hood is empty when one stands before it, and not sooner. kind: 0 upright, 1 the head bowed low, 2 leaning to his neighbour
 static func cloak(k: Kit, kind := 0, key := "c.wool") -> String:
 	var nm := "cloak%d_%s" % [kind, key]
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
+	var bow: float = [0.05, 0.17, 0.08][kind % 3]
+	var lean: float = [0.0, -0.02, 0.10][kind % 3]
+	# [height, half width, half depth, how far forward]
+	var prof: Array = [[0.0, 0.44, 0.40, 0.05], [0.06, 0.435, 0.40, 0.05], [0.15, 0.40, 0.385, 0.06], [0.25, 0.345, 0.32, 0.045], [0.36, 0.285, 0.225, 0.0], [0.48, 0.265, 0.180, -0.02], [0.58, 0.275, 0.160, -0.02], [0.66, 0.245, 0.140, -0.01], [0.715, 0.165, 0.120, 0.005], [0.745, 0.125, 0.115, 0.012]]
+	var n := 61
 	var rows: Array = []
-	var n := 53
-	for r in 9:
-		var t := r / 8.0
-		var y := 0.80 * t
+	for q: Array in prof:
+		var t: float = float(q[0]) / 0.745
 		var row := PackedVector3Array()
 		for c in n:
-			var u := float(c) / (n - 1)
-			var gap := lerpf(0.30, 0.10, t)
-			var a := gap + (TAU - 2.0 * gap) * u
-			var R := 0.150 + 0.250 * pow(1.0 - t, 1.25) + 0.035 * exp(-pow((y - 0.56) / 0.12, 2.0))
-			R += 0.022 * sin(17.0 * a + 1.8 * sin(y * 6.0 + kind)) * (1.10 - t) + 0.010 * sin(29.0 * a + 2.0 + kind) * (1.0 - t)
-			row.append(W(sin(a) * R * 1.08 + 0.02 * sin(y * 5.0 + kind * 2.0), y, cos(a) * R * 0.92))
+			var a := TAU * c / (n - 1.0)
+			var f := 0.030 * sin(13.0 * a + 2.2 * sin(t * 3.0 + kind)) * pow(1.0 - t, 0.8) + 0.012 * sin(27.0 * a + kind) * (1.0 - t)
+			var kn := 0.045 * exp(-pow((t - 0.24) / 0.10, 2.0)) * (exp(-pow(wrapf(a - 0.62, -PI, PI) / 0.42, 2.0)) + exp(-pow(wrapf(a + 0.62, -PI, PI) / 0.42, 2.0)))
+			row.append(W(sin(a) * (float(q[1]) + f + kn) + lean * t * t, q[0], cos(a) * (float(q[2]) + f + kn) + float(q[3]) + bow * t * t * 0.8))
 		rows.append(row)
-	p.sheet(key, rows, false, 1.0, true)
-	var col := PackedVector3Array()      # the collar, rolled over
-	for c in 23:
-		var a := 0.12 + (TAU - 0.24) * c / 22.0
-		col.append(W(sin(a) * 0.170, 0.805 + 0.028 * cos(a + PI), cos(a) * 0.148))
-	p.tube("c.fur" if kind != 1 else key, col, 0.036, 7, true)
-	for s: float in [-1.0, 1.0]:
-		p.tube("n.ropek", PackedVector3Array([W(s * 0.02, 0.79, 0.165), W(s * 0.045, 0.62, 0.225), W(s * 0.03, 0.42 + 0.05 * s, 0.30)]), 0.006, 5)
-	# the seat under it, seen in the gap
-	p.lathe("n.lac", PackedVector2Array([V(0.0, 0.0), V(0.30, 0.0), V(0.30, 0.10), V(0.26, 0.13), V(0.0, 0.13)]), 16)
+	p.sheet(key, rows, true, 1.0, true)
+	# where it closes in front
+	var seam := PackedVector3Array()
+	for q: Array in prof.slice(1):
+		var t: float = float(q[0]) / 0.745
+		seam.append(W(lean * t * t + 0.012, q[0], float(q[2]) + float(q[3]) + bow * t * t * 0.8 + 0.022))
+	p.tube(key, seam, 0.013, 6)
+	# the hood: round nothing
+	var hood: Array = []
+	var top := W(lean, 0.735, 0.012 + bow * 0.8)
+	var tip := Basis(Vector3.RIGHT, bow * 2.4) * Basis(Vector3.BACK, -lean * 1.2)
+	for r in 10:
+		var t := r / 9.0
+		var y := 0.262 * t
+		var R := 0.128 + 0.032 * sin(minf(t * 1.9, 1.0) * PI * 0.5) - 0.150 * pow(maxf(0.0, t - 0.52) / 0.48, 2.2)
+		var row := PackedVector3Array()
+		var gap := 0.62 + 0.34 * sin(minf(t * 1.35, 1.0) * PI) if t < 0.80 else lerpf(0.90, 0.34, (t - 0.80) / 0.20)
+		for c in 27:
+			var a := gap + (TAU - 2.0 * gap) * c / 26.0
+			var v := W(sin(a) * R, y, cos(a) * R * 1.14 + 0.040 * t + 0.030 * pow(maxf(0.0, cos(a)), 2.0))
+			row.append(top + tip * v)
+		hood.append(row)
+	p.sheet(key, hood, false, 1.0, true)
+	var rim := PackedVector3Array()      # its edge, and the bit of cloth that hangs in it
+	for r in 10:
+		rim.append((hood[r] as PackedVector3Array)[0])
+	for r in 10:
+		rim.append((hood[9 - r] as PackedVector3Array)[26])
+	p.tube(key, rim, 0.011, 6)
 	return nm
 
 
@@ -524,3 +545,95 @@ static func hanglamp(k: Kit, r := 0.34, up := 3.0) -> String:
 ## a blank porcelain face, life size, on its tie: what the wardrobe has two hundred of, and one of them goes along in the bag. Middle at the origin
 static func blank_face(k: Kit, s := 1.0) -> void:
 	k.put(S.part(k, "face", {"skin": "s.porc", "tie": "s.black"}), S.at(Vector3.ZERO, 0.0, s))
+
+
+# ------------------------------------------------------------------ many alike that turn, each by itself
+## WHEELS IN A ROW: one kit drawn at many places, each turning about its own upright; one draw call a stuff. They go one way only (against the hand: seen from
+## above, against the clock) and have a pawl in them for whoever comes the other way. at: Array of Transform3D (in order of the walk); o: near (metres: whoever
+## passes that near, going the right way, sets them off), way (Vector3: the right way along the row), slow (seconds to come to rest)
+## Returns {v: PackedFloat32Array of speeds, run: Callable(from: int)}: `run` sends a wave along the row from there
+static func spinners(z: Node3D, name: String, kit: Kit, at: Array, o := {}) -> Dictionary:
+	var host: Node = z.get("host")
+	var one: Node3D = z.call("mover", name, kit)
+	var mms: Array = []
+	for c: Node in one.get_children():
+		if not c is MeshInstance3D:
+			continue
+		var mi := c as MeshInstance3D
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mi.mesh
+		mm.instance_count = at.size()
+		var n := MultiMeshInstance3D.new()
+		n.name = "%s_%s" % [name, mi.name]
+		n.multimesh = mm
+		n.layers = mi.layers
+		n.material_override = mi.material_override
+		n.cast_shadow = mi.cast_shadow
+		n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		n.set_meta("moves", true)
+		z.add_child(n)
+		for j in at.size():
+			mm.set_instance_transform(j, at[j])
+		mms.append(mm)
+		mi.queue_free()
+	var v := PackedFloat32Array()
+	var a := PackedFloat32Array()
+	var go := PackedFloat32Array()      # seconds until the wave is there; below nothing: it is not coming
+	for j in at.size():
+		v.append(0.0)
+		a.append(h1(j, 40) * TAU)
+		go.append(-1.0)
+	var st := {"v": v, "a": a, "go": go, "live": true, "clack": 0.0}
+	var near: float = o.get("near", 1.05)
+	var way: Vector3 = o.get("way", Vector3.FORWARD)
+	var slow: float = o.get("slow", 7.0)
+	z.call("tick", func(dt: float) -> void:
+		var vs: PackedFloat32Array = st["v"]
+		var an: PackedFloat32Array = st["a"]
+		var gs: PackedFloat32Array = st["go"]
+		var w: CharacterBody3D = host.get("walker")
+		var by := Vector3.INF
+		var fast := 0.0
+		if w != null and bool(host.get("walk_mode")):
+			by = z.transform.affine_inverse() * w.global_position
+			fast = (z.transform.basis.inverse() * w.velocity).dot(way)
+		st["clack"] = maxf(0.0, float(st["clack"]) - dt)
+		var any := false
+		for j in vs.size():
+			if gs[j] >= 0.0:
+				gs[j] -= dt
+				any = true
+				if gs[j] < 0.0:
+					vs[j] = 5.5 + 2.0 * h1(j, 41)
+					if j % 4 == 0:
+						host.call("sound", "wheel", z.transform * (at[j] as Transform3D).origin, 0.4)
+			if by != Vector3.INF and absf(fast) > 0.4:
+				var p: Vector3 = (at[j] as Transform3D).origin
+				if Vector2(p.x - by.x, p.z - by.z).length() < near and absf(p.y - by.y) < 1.8:
+					if fast > 0.0:
+						if vs[j] < fast * 3.0:
+							if vs[j] < 0.6:
+								host.call("sound", "wheel", z.transform * p, 0.35)
+							vs[j] = lerpf(vs[j], fast * 3.6, clampf(dt * 6.0, 0.0, 1.0))
+					elif float(st["clack"]) <= 0.0:
+						st["clack"] = 0.55
+						host.call("sound", "clack", z.transform * p, 0.5)
+			if vs[j] > 0.0:
+				any = true
+				vs[j] = maxf(0.0, vs[j] - dt * (0.25 + vs[j]) * 3.0 / slow)
+				an[j] = fposmod(an[j] + vs[j] * dt, TAU)
+				var xf: Transform3D = (at[j] as Transform3D) * Transform3D(Basis(Vector3.UP, an[j]), Vector3.ZERO)
+				for mm: MultiMesh in mms:
+					mm.set_instance_transform(j, xf)
+		st["v"] = vs
+		st["a"] = an
+		st["go"] = gs
+		st["live"] = any)
+	st["run"] = func(from: int) -> void:
+		var gs: PackedFloat32Array = st["go"]
+		var p0: Vector3 = (at[clampi(from, 0, at.size() - 1)] as Transform3D).origin
+		for j in range(maxi(from, 0), at.size()):
+			gs[j] = p0.distance_to((at[j] as Transform3D).origin) / 5.5
+		st["go"] = gs
+	return st

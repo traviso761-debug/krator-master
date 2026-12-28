@@ -707,6 +707,8 @@ static func scriptfall(k: Kit, m: RefCounted, w: float, h: float, run: float, ke
 ## a hanging as large as one likes, flat against what is behind it, a rod over it and one in its hem (not a part)
 static func hanging(k: Kit, m: RefCounted, key: String, w: float, h: float, o := {}) -> void:
 	var nm := "hg_%s_%d_%d" % [key, roundi(w * 100.0), roundi(h * 100.0)]
+	if o.has("mat"):
+		nm += "_%x" % (str(o["mat"]).hash() & 0xffff)
 	var mk: String = (load("res://black_ninth/bn_mats.gd") as Script).call("variant", m, key, nm, {"size": Vector2(w, h)}.merged(o.get("mat", {}), true))
 	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)

@@ -46,15 +46,47 @@ func _init() -> void:
 func _build_zones() -> void:
 	var rx := RegEx.create_from_string("\"((?:n|c|f)\\.[a-z0-9.]+)\"")
 	var want := {}
-	var from: Array = [DIR + "bn_orn.gd", DIR + "bn_props.gd"]
+	var from: Array = [DIR + "bn_orn.gd", DIR + "bn_props.gd", DIR + "bn_masks.gd"]
 	for id: String in its_order:
 		if its_builders.has(id) and _want(id):
 			from.append((_opt["try"] as Dictionary).get(id, its_builders[id]))
+	var also := RegEx.create_from_string("preload\\(\"(res://black_ninth/bn_[a-z0-9_]+\\.gd)\"\\)")      # (and whatever of the house's that builder takes from)
+	for f: String in from.duplicate():
+		for m: RegExMatch in also.search_all(FileAccess.get_file_as_string(f)):
+			if not from.has(m.get_string(1)) and not m.get_string(1).ends_with("bn_mats.gd"):
+				from.append(m.get_string(1))
 	for f: String in from:
 		for m: RegExMatch in rx.search_all(FileAccess.get_file_as_string(f)):
 			want[m.get_string(1)] = true
 	BnMats.wanted = want.keys()
 	super._build_zones()
+	if "--heavy" in OS.get_cmdline_user_args():
+		_heavy()
+
+
+## (--heavy: what each zone is made of, by triangles, the most of them first: "part x how many = thousands")
+func _heavy() -> void:
+	for id: String in zones:
+		var l: Array = []
+		for c: Node in (zones[id] as Node).get_children():
+			var m: Mesh = null
+			var n := 1
+			if c is MultiMeshInstance3D and (c as MultiMeshInstance3D).multimesh != null:
+				m = (c as MultiMeshInstance3D).multimesh.mesh
+				n = (c as MultiMeshInstance3D).multimesh.instance_count
+			elif c is MeshInstance3D:
+				m = (c as MeshInstance3D).mesh
+			if not m is ArrayMesh:
+				continue
+			var t := 0
+			for j in m.get_surface_count():
+				var a: int = (m as ArrayMesh).surface_get_array_index_len(j)
+				t += (a if a > 0 else (m as ArrayMesh).surface_get_array_len(j)) / 3
+			l.append([t * n, "%s %d x %d" % [c.name, t, n]])
+		l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+		print("HEAVY %s" % id)
+		for q: Array in l.slice(0, 26):
+			print("   %7.1fk  %s" % [float(q[0]) / 1000.0, q[1]])
 
 
 # ------------------------------------------------------------------ the clock

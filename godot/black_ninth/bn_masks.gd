@@ -49,8 +49,9 @@ static func tex(file: String) -> Texture2D:
 	return _tex[file]
 
 
-static func material(m: RefCounted, name: String, iron := false) -> String:
-	var key := ("mi." if iron else "m.") + name
+## stuff "clay": the face as the novices press it, small and grey (only its relief is left of the painted one)
+static func material(m: RefCounted, name: String, iron := false, stuff := "") -> String:
+	var key := ("mi." if iron else "m.") + name + ("." + stuff if stuff != "" else "")
 	if (m.get("added") as Dictionary).has(key):
 		return key
 	var s := StandardMaterial3D.new()
@@ -64,6 +65,9 @@ static func material(m: RefCounted, name: String, iron := false) -> String:
 		s.uv1_scale = Vector3.ONE
 		s.metallic = 0.55
 		s.roughness = 0.52
+	elif stuff == "clay":
+		s.albedo_color = Color(0.50, 0.45, 0.39)
+		s.roughness = 0.92
 	else:
 		s.albedo_texture = tex(name + "_a")
 		s.roughness_texture = orm
@@ -149,17 +153,36 @@ static func mane(p: Kit, key: String, roots: Array, dirs: Array, n: int, l: floa
 static func mask(k: Kit, m: RefCounted, name: String, s := 0.45, o := {}) -> String:
 	var iron: bool = o.get("iron", false)
 	var bare: bool = o.get("bare", false)
-	var nm := "mask_%s_%d%s%s" % [name, roundi(s * 1000.0), "_iron" if iron else "", "_bare" if bare else ""]
+	var lod: int = o.get("lod", 1)      # (every so-manieth point of the carving: a small one, or one far off, does with a quarter or a ninth of them)
+	var stuff: String = o.get("stuff", "")
+	var nm := "mask_%s_%d%s%s%s%s" % [name, roundi(s * 1000.0), "_iron" if iron else "", "_bare" if bare else "", "_l%d" % lod if lod > 1 else "", stuff]
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, o.get("far", 0.0))
 	p.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * s), Vector3.ZERO))
-	(load("res://black_ninth/bn_orn.gd") as Script).call("cloth", p, material(m, name, iron), grid(name))
+	(load("res://black_ninth/bn_orn.gd") as Script).call("cloth", p, material(m, name, iron, stuff), _thin(grid(name), lod))
 	# (its back, seen in no niche, is a board: a head one can walk round has it closed)
 	if not bare:
 		trim(p, name, iron)
 	p.pop()
 	return nm
+
+
+static func _thin(rows: Array, by: int) -> Array:
+	if by <= 1:
+		return rows
+	var out: Array = []
+	var r := 0
+	while r < rows.size():
+		var row: PackedVector3Array = rows[r]
+		var q := PackedVector3Array()
+		var c := 0
+		while c < row.size():
+			q.append(row[c])
+			c = c + by if c + by < row.size() or c == row.size() - 1 else row.size() - 1
+		out.append(q)
+		r = r + by if r + by < rows.size() or r == rows.size() - 1 else rows.size() - 1
+	return out
 
 
 static func trim(p: Kit, name: String, iron: bool) -> void:

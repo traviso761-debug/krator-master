@@ -85,6 +85,11 @@ const SPEC := {
 	# pictures and patterned stuffs of the Sultanate's
 	"n.mgilt": {"lib": PAT + "xanadu/mughal-gilt-ceiling", "tile": 1.6, "tint": "d8c0a0", "sat": 0.75, "gain": 0.75, "metal": 0.25, "rough_mul": 0.8, "nscale": 0.8, "macro_k": 0.3},
 	"n.night": {"lib": "ceiling.night.stars", "tile": 2.4, "tint": "b0b4c8", "gain": 0.7, "nscale": 0.4},
+	"c.rugn": {"lib": "cloth.rug.temple", "tile": 2.3, "tint": "ff3a2c", "sat": 0.55, "gain": 1.0, "nscale": 0.7, "spec": 0.14, "macro_k": 0.7},
+	"c.tongue": {"both": true, "lib": "cloth.felt.boiled", "tile": 0.9, "tint": "8a1418", "gain": 1.25, "nscale": 0.8, "spec": 0.14, "macro_k": 0.3},      # felt from the first vat
+	"n.tongue": {"lib": "leather.cuir_bouilli", "tile": 1.1, "tint": "a8141a", "gain": 2.6, "nscale": 0.45, "rough_mul": 0.55, "rough_add": 0.08, "spec": 0.30, "macro_k": 0.3},      # and the same thing lacquered, where it is wet
+	"n.gum": {"lib": "leather.cuir_bouilli", "tile": 1.6, "tint": "861418", "gain": 2.6, "nscale": 0.7, "rough_mul": 0.8, "rough_add": 0.10, "spec": 0.22, "macro_k": 0.5},
+	"n.moss": {"lib": "ground.moss002", "tile": 0.9, "tint": "5e7a44", "gain": 0.8, "nscale": 1.0, "rough_add": 0.1, "spec": 0.16, "macro_k": 0.3},
 	"n.coff": {"lib": PAT + "xanadu/coffer-ceiling", "tile": 1.2, "tint": "b0a49c", "sat": 0.7, "gain": 0.6, "nscale": 0.8},
 	"n.zel": {"lib": PAT + "xanadu/zellige-star", "tile": 1.0, "tint": "b8b4b0", "sat": 0.75, "gain": 0.6, "rough_mul": 0.7, "nscale": 0.5},
 	"n.kashi": {"lib": "tile.kashi.teal_relief", "tile": 1.0, "tint": "b8b8b4", "gain": 0.8, "rough_mul": 0.6, "nscale": 0.8},
@@ -151,7 +156,7 @@ static func materials(m: RefCounted) -> void:
 		m.call("add", "gd." + h, {"s": "sn_glow", "lib": "stone.alabaster", "glow": gv, "energy": 0.38, "tile": 0.9, "rim": 0.8, "lit": 1.0})      # ... seen, and lighting nothing
 		m.call("add", "p." + h, paper(m, gv, 0.85 if h != "white" else 1.2, gv * 0.30 + Vector3(0.02, 0.02, 0.02), {}))
 	# paper
-	m.call("add", "p.lant", paper(m, Vector3(1.0, 0.085, 0.022), 0.95, Vector3(0.42, 0.030, 0.014), {"ribs": 0.075, "low": 0.42}))      # red lanterns
+	m.call("add", "p.lant", paper(m, Vector3(1.0, 0.030, 0.009), 0.66, Vector3(0.30, 0.012, 0.006), {"ribs": 0.075, "low": 0.42}))      # red lanterns
 	m.call("add", "p.oil", paper(m, Vector3(1.0, 0.55, 0.20), 0.85, Vector3(0.50, 0.36, 0.20), {"ribs": 0.075, "low": 0.45}))
 	m.call("add", "p.bone", paper(m, Vector3(1.0, 0.80, 0.56), 0.75, Vector3(0.62, 0.55, 0.44), {"lattice": 0.28}))
 	m.call("add", "p.dark", paper(m, Vector3(0.35, 0.42, 0.62), 0.05, Vector3(0.20, 0.17, 0.13), {"lattice": 0.28}))      # a pane with the night behind it
@@ -326,3 +331,44 @@ static func sign_at(name: String) -> Vector4:
 		_at = JSON.parse_string(FileAccess.get_file_as_string("res://black_ninth/tex/signs.json"))
 	var q: Array = _at.get(name, [0, 0, 0, 0])
 	return Vector4(q[0], q[1], q[2], q[3])
+
+
+## A SIGN of the house on a piece `size` metres large (its UV 0..1: Kit.panel): what it says (signs.json) and on what: "wood" gilt on black lacquer,
+## "stone" cut into black stone, "bone" black on a bone plate, "cloth" gilt on black silk, "paper" ink on oiled paper, "red" black on red lacquer
+const SIGN_ON := {
+	"wood": {"lib": "wood.lacquer.black", "tile": 0.7, "tint": Vector3(1.4, 1.35, 1.3), "col": Vector3(0.62, 0.40, 0.14), "metal": 0.5, "rough": 0.30, "nscale": 0.2, "edge": 0.018},
+	"stone": {"lib": "stone.basalt.polished", "tile": 0.9, "tint": Vector3(2.2, 2.1, 2.0), "col": Vector3(0.62, 0.40, 0.14), "metal": 0.5, "rough": 0.40, "nscale": 0.5},
+	"bone": {"lib": "bone.skull", "tile": 0.5, "tint": Vector3(0.95, 0.90, 0.80), "col": Vector3(0.012, 0.010, 0.010), "metal": 0.0, "rough": 0.6, "nscale": 0.4},
+	"cloth": {"lib": "cloth.silk.slub", "tile": 0.4, "tint": Vector3(0.035, 0.030, 0.036), "col": Vector3(0.60, 0.38, 0.13), "metal": 0.4, "rough": 0.42, "nscale": 0.5, "edge": 0.022},
+	"paper": {"lib": "paper.parchment", "tile": 0.6, "tint": Vector3(0.80, 0.72, 0.58), "col": Vector3(0.018, 0.014, 0.014), "metal": 0.0, "rough": 0.7, "nscale": 0.3},
+	"red": {"lib": "wood.lacquer.crimson", "tile": 0.7, "tint": Vector3(0.9, 0.8, 0.8), "col": Vector3(0.010, 0.008, 0.008), "metal": 0.0, "rough": 0.28, "nscale": 0.2, "edge": 0.018},
+}
+static func sign(m: RefCounted, word: String, size: Vector2, on := "wood") -> String:
+	var name := "sign.%s.%s.%d.%d" % [word, on, roundi(size.x * 100.0), roundi(size.y * 100.0)]
+	var a := sign_at(word)
+	return _written(m, name, on, {"ink": sheet("signs"), "size": size, "at": a, "aspect": (a.z - a.x) * 1024.0 / maxf(1.0, (a.w - a.y) * 512.0)})
+
+
+## A WRITTEN PAGE: so many lines of the Song, `seed` says which
+static func page(m: RefCounted, name: String, size: Vector2, lines: int, seed := 0.0, o := {}) -> String:
+	return _written(m, "leaf." + name, str(o.get("on", "paper")), {"ink": sheet("song"), "size": size, "lines": float(lines), "seed": seed, "margin": 0.10}.merged(o, true))
+
+
+static func _written(m: RefCounted, name: String, on: String, o: Dictionary) -> String:
+	if (m.get("added") as Dictionary).has(name):
+		return name
+	var b: Dictionary = SIGN_ON[on]
+	var s := ShaderMaterial.new()
+	s.shader = load(S + "bn_sign.gdshader")
+	for q: Array in [["alb", "albedo"], ["nrm", "normal"], ["rgh", "roughness"]]:
+		s.set_shader_parameter(q[0], m.call("tex", b["lib"], q[1]))
+	for q: String in b:
+		if q != "lib":
+			s.set_shader_parameter(q, b[q])
+	for q: String in o:
+		if q != "on":
+			s.set_shader_parameter(q, o[q])
+	var c: Color = m.call("avg", b["lib"])
+	var t: Vector3 = b["tint"]
+	m.call("add", name, {"mat": s, "gi": Color(c.r * t.x, c.g * t.y, c.b * t.z)})
+	return name
