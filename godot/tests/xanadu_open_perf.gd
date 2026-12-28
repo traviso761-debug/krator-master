@@ -737,7 +737,22 @@ func _setting_get(k: String) -> Variant:
 	return null
 
 
+## --ablate-move: the camera walks (1.4 m/s) and turns (15 degrees a second) through each step, by the frame count at 60 a
+## second, and ends it at the stop's own pose, so each step's picture is one place seen in motion: an upscaler or an
+## anti-aliasing that gathers frames smears what moves, and a still camera hides it
+func _ablate_move() -> void:
+	var st: Array = stops[-1]
+	var o: Vector2 = region.get("origin")
+	var eye := Vector3(st[1].x - o.x, st[1].y, st[1].z - o.y)
+	var dir := Vector3(st[2].x - o.x, st[2].y, st[2].z - o.y) - eye
+	var left := float(ABL_WARM + ABL_FRAMES - abl_wait) / 60.0
+	eye -= Vector3(dir.x, 0.0, dir.z).normalized() * 1.4 * left
+	scene.call("_look_from", eye, eye + dir.rotated(Vector3.UP, deg_to_rad(15.0 * left)))
+
+
 func _ablate_step() -> bool:
+	if OS.get_cmdline_user_args().has("--ablate-move"):
+		_ablate_move()
 	var e: Array = abl[abl_i]
 	if e[1] is String:
 		if abl_wait == 0:
