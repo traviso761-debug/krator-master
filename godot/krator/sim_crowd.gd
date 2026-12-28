@@ -75,7 +75,11 @@ static var _clip_places: Dictionary = {}    # clip -> {need, pieces, hands}: wha
 static var _body_templates: Dictionary = {} # body_id -> Dictionary
 
 var mode := "skywatch"                      # "skywatch" | "oidong"
-var external_sim_driven: bool = false
+var external_sim_driven: bool = false:      # a town's sim drives the crowd (step_external_pool) and says what its people hold
+	set(v):
+		external_sim_driven = v
+		for e in npcs:
+			_hold_for_activity(e, null)     # (what an activity of the crowd's own schedule put in a hand goes back first)
 var ground_fn: Callable = Callable()
 var stream: KratorWorldStream = null
 
@@ -84,6 +88,7 @@ var palanquin_parties: Array[Dictionary] = []
 var _deposited_props_root: Node3D = null
 var spawn_specs: Array[Dictionary] = []
 var _spawn_cursor: int = 0
+var children_left_out: int = 0             # children (a spec with an `age`) a grown figure stands in for: this checkout has not got their clothes
 var cloth_hero_dist: float = 7.5            # external pool: full cloth for a figure this near and in front (0 = never; Esper's perf gate)
 var far_mesh_dist: float = 0.0             # external pool: past this a figure is drawn as its far mesh (krator/character/kchar_far.gd: one decimated, vertex-coloured mesh for its eleven); 0 = never, as before
 var mid_mesh_dist: float = 0.0             # external pool: past this (and nearer than far_mesh_dist) a figure's worn pieces are their middle meshes (krator/character/kchar_mid.gd: about half the triangles on the same vertices, materials and skin); 0 = never, as before
@@ -1186,6 +1191,11 @@ func _pick_activity_clip(e: Dictionary, wp: Dictionary) -> String:
 	})
 	var clip := _fitting_clip(e, at, furniture)
 	var prop: Variant = _activity_prop(at)
+	if e.get("fig") != null and e["fig"].has_method("hold_for"):
+		# (a drink or a food goes to the hand the clip lifts, whichever the table names; a sip or a bite it names none for has the clip's own)
+		var lifted: Dictionary = e["fig"].call("hold_for", clip, prop if prop is Dictionary else {})
+		if prop is Dictionary or not lifted.is_empty():
+			prop = lifted
 	_hold_for_activity(e, {} if prop == null and clip.begins_with("sleep") else prop)
 	return clip
 
@@ -1320,16 +1330,14 @@ static func _hold_for_activity(e: Dictionary, prop: Variant) -> void:
 		_equip_valid_hold(fig, prop, e)
 
 
-## a figure's hold as hold() takes it
+## a figure's hold as hold() takes it (a second pair of arms has hands too)
 static func _held_now(fig: Variant) -> Dictionary:
 	var out := {}
 	var cur = fig.get("held")
 	if cur is Dictionary:
-		for side: String in ["R", "L"]:
-			if (cur as Dictionary).get(side) != null:
-				out[side] = (cur as Dictionary)[side]
-		if bool((cur as Dictionary).get("both", false)):
-			out["both"] = true
+		for side: String in cur:
+			if cur[side] != null and (side != "both" or bool(cur[side])):
+				out[side] = cur[side]
 	return out
 
 
@@ -1710,6 +1718,11 @@ static func build_child_record(seed_val: int, kit: Dictionary, people_id: String
 	return KChar.child(seed_val, kit, people if not people.is_empty() else null, age)
 
 
+## a child's record, or a child's entry in `npcs` (their age, in years; a grown one's has none)
+static func is_child(of: Dictionary) -> bool:
+	return of.get("age") != null and float(of["age"]) < KChar.ADULT
+
+
 static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: String, tier_override: String = "", region_override: Variant = null) -> Dictionary:
 	_ensure_peoples()
 	var people: Dictionary = _peoples_by_id.get(people_id, {})
@@ -2024,6 +2037,8 @@ static func _child_here(kfig: KCharFigure, rec: Dictionary) -> bool:
 	for sl: String in ["torso", "legs"]:
 		var it: Variant = KChar.item(rec, kfig.kit, sl)
 		if not it is Dictionary:
+			if sl == "torso" and (rec["armour"] as Dictionary).get("torso") == null:
+				continue                    # (his people's own outfit for a boy is a kilt and nothing over it: Voth's, the Chichani's)
 			return false
 		glbs.append("%s/%s" % [kfig.dir, (it as Dictionary)["glb"]])
 	var knots: Array = kfig.kit.get("morph", {}).get("child", [])
@@ -2090,11 +2105,12 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		holder.add_child(kfig)
 		kfig.set_process(false)
 		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
-		var child: bool = spec.get("age") != null and float(spec["age"]) < KChar.ADULT
+		var child := is_child(spec)
 		if child:
 			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
 			# no child is drawn undressed or misshapen: where the pieces for one are missing a grown figure of the tier stands in
 			if not _child_here(kfig, rec):
+				children_left_out += 1
 				child = false
 				rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
 		else:

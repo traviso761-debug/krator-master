@@ -203,8 +203,17 @@ game can read the same records to stand the actor at the furniture. Still owed: 
 1. **Done (2026-11-25).** `data/activities.json` with today's clips (sections 2-4's ✓ and ~ rows), the lookup in both
    runtimes (`KCHAR.activity`, `KChar.activity`; 1568 golden cases), the unmapped list (`tests/check_activities.py`:
    none unmapped; 39 entries marked `gap`), and Longsong's figures on it (its `CLIP()` reads the table). Voth's
-   citizens are not on it yet: they are the next consumer. Godot's crowds are, since 2026-12-27 (`godot/krator/sim_crowd.gd`:
-   the `act` of a stop, or what a town's sim says somebody is at).
+   citizens are not on it yet: they are the next consumer. Godot's crowds are, since 2026-12-27 (`godot/krator/sim_crowd.gd`;
+   until then it looked a level too high and found none): the `act` a stop names on the crowd's own schedules, or what a
+   town's sim says somebody who stands is at, their entry's `doing` (`{"act": "FARM", "trade": "orchardmen"}`; `doing_of`
+   finds it in the town's table `DOING`: Battered Port, Erewhon, Esper, the isles, Loj Twenny). Girder, Skywatch and the
+   rest still pick their clips in their own code. Someone standing is never given a clip that walks along, nor one that wants
+   a seat, a bed or a rail that is not there (`_clip_need`): so children at play (PLAY: a jump, a run, a jog) only stand and
+   talk there until play has clips of its own; the isles have theirs run about besides (`godot/krator/kplay.gd`; CHILDREN.md,
+   "In the towns"). A lone cup or bite is held in the hand its clip lifts to the mouth (clips.json `face`;
+   `KCharFigure.hold_for`), whichever hand the row names: `drink` and `ual_consume` lift the left. Tests:
+   `godot/tests/character/crowd_activity_test.gd`, `crowd_acts_test.gd`, `crowd_table_test.gd` and `town_doings_test.gd`
+   beside it, `godot/tests/isle_activities_test.gd`.
 2. **Done.** The free clips: UAL's jab, cross, hook recovery, scratch (`claw_swipe`), dance, spell cast and held
    ready, formal walk, leaning on a rail (`lean_rail`), nod. The table uses them (CHAM and FESTIVAL dance, SOCIALIZE
    nods, LOAF leans).

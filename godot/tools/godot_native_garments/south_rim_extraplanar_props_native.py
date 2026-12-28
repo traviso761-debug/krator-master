@@ -1056,11 +1056,11 @@ def build_all_30_props() -> List[Dict[str, Any]]:
         "Sip_WardenCliffMistTeaCup", m,
         [M_WDN_OCHRE_TILE, M_WDN_VERDIGRIS, {"color": "#88b864", "metallic": 0.04, "roughness": 0.08, "relief": ""}],
         {"label": "Warden Octagonal Ochre-Glazed Cliff Mist-Tea Cup", "hand": "R", "kind": "tool", "grip": "wide",
-         "upright": [0, 1, 0], "point": [cx_t, 0.052, 0.0],
+         "upright": [0, 1, 0], "point": [0.054, 0.052, -0.028],
          "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
          "people": "warden", "culture_label": "Warden Tribe", "subset": "South Rim Provisions"},
         stage_nodes=sip_tea,
-        marker_nodes=[("Sip_Pos", (cx_t, 0.052, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.054, 0.052, -0.028), {"socket": "Sip_Pos"})],
     ))
 
     # 16. Bite_WardenSaffronFigBarleyCake
@@ -1080,11 +1080,11 @@ def build_all_30_props() -> List[Dict[str, Any]]:
          {"color": "#df9a2c", "metallic": 0.00, "roughness": 0.62, "relief": "salamander_scute"},
          {"color": "#582246", "metallic": 0.02, "roughness": 0.36, "relief": "salamander_scute"}],
         {"label": "Warden Saffron-Glazed Emmer Barley & Bench-Fig Cake", "hand": "R", "kind": "tool", "grip": "wide",
-         "point": [0.0, 0.028, 0.040],
+         "point": [0.030, 0.013, 0.040],
          "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
          "people": "warden", "culture_label": "Warden Tribe", "subset": "South Rim Provisions"},
         stage_nodes=bite_cakes,
-        marker_nodes=[("Bite_Pos", (0.0, 0.028, 0.040), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.030, 0.013, 0.040), {"socket": "Bite_Pos"})],
     ))
 
     # 17. Bite_WardenRoastedMoonCapSkewer
@@ -1102,11 +1102,11 @@ def build_all_30_props() -> List[Dict[str, Any]]:
          {"color": "#94785c", "metallic": 0.00, "roughness": 0.48, "library": "organic.fungus.cap"},
          {"color": "#8ee6d8", "metallic": 0.02, "roughness": 0.22, "emissive": "#5ad8c8", "emissive_energy": 0.85}],
         {"label": "Warden Olive-Glazed Roasted Cave Moon-Cap Skewer", "hand": "R", "kind": "tool", "grip": "fist",
-         "point": [0.0, 0.195, 0.0],
+         "point": [0.030, 0.181, 0.0],
          "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
          "people": "warden", "culture_label": "Warden Tribe", "subset": "South Rim Provisions"},
         stage_nodes=bite_caps,
-        marker_nodes=[("Bite_Pos", (0.0, 0.195, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.030, 0.181, 0.0), {"socket": "Bite_Pos"})],
     ))
 
     # 18. Sip_KraghoulMelinbruMelonBeerGourd
@@ -1128,11 +1128,11 @@ def build_all_30_props() -> List[Dict[str, Any]]:
          M_KRG_IVORY, M_KRG_RAWHIDE,
          {"color": "#e69428", "metallic": 0.02, "roughness": 0.14, "relief": ""}],
         {"label": "Kraghoul Sunstep Melinbru Fermented Melon-Beer Gourd", "hand": "R", "kind": "tool", "grip": "wide",
-         "upright": [0, 1, 0], "point": [gx, 0.095, 0.0],
+         "upright": [0, 1, 0], "point": [0.051, 0.095, -0.023],
          "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
          "people": "kraghoul", "culture_label": "Kraghoul Pueblo", "subset": "Kraghoul Raider Provisions"},
         stage_nodes=sip_mel,
-        marker_nodes=[("Sip_Pos", (gx, 0.095, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.051, 0.095, -0.023), {"socket": "Sip_Pos"})],
     ))
 
     # =========================================================================

@@ -4,7 +4,7 @@ extends SceneTree
 ## A figure in a robe hung on cloth chains (the first of ROBES that is in this checkout), stepped as a crowd figure
 ## (cloth_hero_dist 0.5 m: never in full). Standing, the chains hang straight down; run at 4.6 m/s the chains at the back swing
 ## out behind and those at the front do not swing in; stopped, they come back; far off (no near pose), they come to hang
-## straight down; with chain_sway off too. The full step's lap (_lap_of): one who sat close by and walks on as a crowd figure
+## straight down; with chain_sway off too. The full step's lap (_lay_lap): one who sat close by and walks on as a crowd figure
 ## leaves it behind.
 var crowd: Node3D = null
 var cam: Camera3D = null
@@ -100,12 +100,12 @@ func _swing(fig: KCharFigure) -> Dictionary:
 	return {"back": back, "front": front, "n": n}
 
 
-## whether the push shader takes the figure's legs for a sitter's (kcB.w -1: kchar_push.gdshaderinc)
+## whether the push shader is told that what the figure wears lies on its lap (kcLp: kchar_push.gdshaderinc)
 func _lapped(fig: Node) -> bool:
 	for m: ShaderMaterial in fig.get("_push_mats"):
-		for b: Vector4 in Array(m.get_shader_parameter("kcB")):
-			if b.w < -0.5:
-				return true
+		var share: Variant = m.get_shader_parameter("kcLp")
+		if share != null and float(share) > 0.5:
+			return true
 	return false
 
 

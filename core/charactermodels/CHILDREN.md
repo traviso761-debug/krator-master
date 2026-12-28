@@ -72,8 +72,9 @@ Approach B, done as the plan below says, with these choices:
   appends `child:4`, `child:8`, `child:12` to the kit that stands (both `kit.json` copies, the collider `dr` in both
   `skeleton.json`, the pieces' KMR1 and GSH1 files; it refuses an item whose base is not the kit's within 2 mm). A
   whole build (`mpfb_build.py` without `--children`) records them too. Then
-  `godot/tools/godot_native_garments/merge_native_overlay.py` for Godot's native base (unlink a hard-linked
-  `base_godot_native.gshapes.bin` first; revert the four JSONs it rewrites). Targets: male 89-91, female 93-95.
+  `godot/tools/godot_native_garments/merge_native_overlay.py --base-only` for Godot's native base (since 2026-12-25: no
+  JSON is rewritten, and a hard-linked `base_godot_native.gshapes.bin` is replaced, not written through). Targets: male
+  89-91, female 93-95.
 - **`kit.morph.child`**: per age `[age, target, head, hips, scale]`: head and hip height over the adult's (measured on
   the base in Blender) and the stature scale (1.15, 1.08, 1.04).
 - **KCHAR** (`src/10-rig.js`, `kchar.gd`, held together by `golden-mpfb.json`): `rec.age` in years; `KCHAR.youth(rec, kit)`
@@ -135,13 +136,38 @@ against 0.98 and 1.38.
   far meshes of a dressed child add up to 3.2 to 4.2 MB for its first year and 2.6 to 3.4 MB for each other one, where they
   are drawn. The first child of a body takes about 0.35 s more than the next (its shapes are read once, and kept).
   Skyroost's forty people, six of them girls of nine, take 880 MB instead of 866 and spawn in 12.5 s instead of 12.2.
-- **Known gap: the crowd draws a child's outfit from the whole children's wardrobe**, not from its people's `children`
-  block: the native overlay (`kchar_native_kits.gd` `merge_peoples_map`) drops that block for 31 of the 34 peoples that
-  have one. Before carrying it over, look at the boys' outfits of the Chichani and the Voth arcologies: eight have no top.
+- **A child wears its own people's `children` outfits**, under a native record of that people too (since 2026-12-27:
+  `kchar_native_kits.gd` `_with_children`; until then 31 of the 34 peoples' children drew from the whole wardrobe). Four
+  of the eight outfits of a boy of the Chichani, and of the Voth arcologies, are a kilt with nothing over it, and he is
+  drawn so; anyone else whose top or bottom is missing counts as undressed (`_child_here`).
 - **Test**: `godot/tests/character/crowd_child_test.gd` (headless): head height, leg length, skin, clothes and ground of a
   crowd child against the same child by hand, both bodies, at 5, 9 and 12 years and three ages between; the middle, far
   and shared-pose tiers; grown figures unchanged. The seated skirt: `crowd_lap_test.gd` beside it; standing and walking:
   `crowd_hang_test.gd`. All three need the git-ignored character pieces.
+
+## In the towns (Godot, 2026-12-27)
+
+- **Never undressed.** Where the pieces of a child are not in the checkout, or have no child's shape in them, a grown figure
+  of the spec's tier stands in for it, and `children_left_out` counts it. An entry's `age` says whether a child was asked for
+  (`KratorSimCrowd.is_child`).
+- **Seats.** `KSeats` takes a sitter's leg length over a man's (`k`; `legs_of(fig)`): a child's hips go onto the seat too,
+  and its feet hang.
+- **Kautoa and Valapo** (`isles/is_sim_layer.gd`): 40 of the bodies are children's, twenty boys' and twenty girls' of six
+  ages from 4 to 11; a citizen child has its years (`c["years"]`) and is drawn by the free body nearest them. One whose act is PLAY runs
+  about the green or the square it is on (`krator/kplay.gd`, data alone: short bent runs at the run's own speed, rests, a word
+  with a playmate; clear of houses, trees, other children and whoever stands or walks there; home when the game is over). The
+  sim's books know nothing of it: a child's spot is where the sim put it. One whose spot is inside something solid stands:
+  24% of those at play in Kautoa, 3% in Valapo (2026-12-27), since a square's spots are laid out with no look at the
+  houses and the monument there (`is_sim_layer.gd`, the spiral of 40); 22% of everybody on Kautoa's squares stands so.
+- **Skyroost** (`skyroost/sk_town.gd`): its six (aged 9) stand and pick things up at play.
+- **Darling** (`kyrene_fall/kf_people.gd`): 466 of its 1,995 people are under 13, each made as they come near. They talk,
+  wave, sit on the ground and sleep in beds; none is given a seat (one would want `legs_of`).
+- **Erewhon** (`erewhon/er_sim_layer.gd`): six boys' bodies and six girls'.
+- **Tests**: `godot/tests/character/crowd_children_test.gd`, `godot/tests/kplay_test.gd`,
+  `godot/tests/isle_activities_test.gd`, `godot/tests/skyroost_test.gd`, `godot/tests/kyrene_crowd_test.gd`.
+- **Open**: Loj Twenny leaves its children out (above); Esper, the Battered Port and Skywatch have grown figures stand for
+  theirs. `_hand_out` and `_pool_groups` in the isles' layer are the pattern: some of the bodies are children's, given to
+  children alone.
 
 ## The plan (the spike's, kept)
 

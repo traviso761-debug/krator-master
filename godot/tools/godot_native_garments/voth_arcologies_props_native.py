@@ -1857,11 +1857,11 @@ def build_net_new_18_props(existing_records: Dict[str, Dict[str, Any]]) -> Dict[
         {
             "label": "Vothic Gilded & Blïtrit-Lacquered Spiced Xocolatl Calabash Gourd",
             "hand": "R", "kind": "cup", "grip": "wide",
-            "upright": [0, 1, 0], "point": [gx, 0.114, 0.0],
+            "upright": [0, 1, 0], "point": [0.073, 0.115, -0.035],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "chichani", "culture_label": "Chichani (Voth)", "subset": "Vothic Feast & Civic Props",
         },
-        existing_records, stage_nodes=sip_xoco, marker_nodes=[("Sip_Pos", (gx, 0.114, 0.0), {"socket": "Sip_Pos"})],
+        existing_records, stage_nodes=sip_xoco, marker_nodes=[("Sip_Pos", (0.073, 0.115, -0.035), {"socket": "Sip_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1892,11 +1892,11 @@ def build_net_new_18_props(existing_records: Dict[str, Dict[str, Any]]) -> Dict[
         ],
         {
             "label": "Steamed Vothic Maize-Husk Tamale w/ Red Chili-Cacao Mole",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.172, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.025, 0.149, 0.0],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "chichani", "culture_label": "Chichani (Voth)", "subset": "Vothic Feast & Civic Props",
         },
-        existing_records, stage_nodes=tamale_bites, marker_nodes=[("Bite_Pos", (0.0, 0.172, 0.0), {"socket": "Bite_Pos"})],
+        existing_records, stage_nodes=tamale_bites, marker_nodes=[("Bite_Pos", (0.025, 0.149, 0.0), {"socket": "Bite_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1925,11 +1925,11 @@ def build_net_new_18_props(existing_records: Dict[str, Dict[str, Any]]) -> Dict[
         ],
         {
             "label": "Drum Mushroom-Vault Char-Roasted Alecap Fungus Skewer",
-            "hand": "R", "kind": "food", "grip": "fist", "point": [0.0, 0.236, 0.0],
+            "hand": "R", "kind": "food", "grip": "fist", "point": [0.043, 0.221, 0.001],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "voth_arcologies", "culture_label": "Drum & Torus Arcologies", "subset": "Arcology Edibles & Civic Props",
         },
-        existing_records, stage_nodes=alecap_bites, marker_nodes=[("Bite_Pos", (0.0, 0.236, 0.0), {"socket": "Bite_Pos"})],
+        existing_records, stage_nodes=alecap_bites, marker_nodes=[("Bite_Pos", (0.043, 0.221, 0.001), {"socket": "Bite_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------
@@ -1964,11 +1964,11 @@ def build_net_new_18_props(existing_records: Dict[str, Dict[str, Any]]) -> Dict[
         {
             "label": "Torus Rinkvolk Ceramic-White & Orchard-Ash Forest-Ring Cider Flask",
             "hand": "R", "kind": "cup", "grip": "wide",
-            "upright": [0, 1, 0], "point": [fx, 0.124, 0.0],
+            "upright": [0, 1, 0], "point": [0.052, 0.124, -0.020],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "voth_arcologies", "culture_label": "Torus Rinkvolk", "subset": "Arcology Edibles & Civic Props",
         },
-        existing_records, stage_nodes=sip_cider, marker_nodes=[("Sip_Pos", (fx, 0.124, 0.0), {"socket": "Sip_Pos"})],
+        existing_records, stage_nodes=sip_cider, marker_nodes=[("Sip_Pos", (0.052, 0.124, -0.020), {"socket": "Sip_Pos"})],
     )
 
     # -------------------------------------------------------------------------------------------------------

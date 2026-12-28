@@ -29,6 +29,8 @@ const FLOOR_SEAT_R := 9.0
 const LUNCH_WALK_H := 0.25
 ## A person's second work spot is their own only within this walk of the first (metres); else one spot, two clips.
 const PAIR_NEAR_M := 60.0
+## How far apart two of the farmers are who talk in the evening on their threshing floor (metres).
+const COMPANY_M := 1.4
 
 ## Roles: count, trade key, clips and props at the two work spots, where they work, the crowd tier.
 const ROLES := [
@@ -54,6 +56,7 @@ var node_pos: Array[Vector3] = []
 var node_kind: Array[String] = []      # "walk", "ground", "lift"
 var people: Array = []                 # see _make_people
 var crowd: Node = null
+var _person := {}                      # id -> the person: whose a crowd's entry is
 var hearth := Vector3.ZERO
 var _bound := {}
 var _last_hour := -1.0
@@ -64,6 +67,7 @@ var clock_x := 1440.0 / KGP.DAY_REAL_MIN
 var lead := true
 var _diners := 0               # the tree's people, who eat at the hearth
 var _grown := 0                # the grown ones of them, who keep company on the council deck
+var _farmers: Array = []       # those of the farm, a couple one after the other
 var _tree_reach := 0.0         # how far the tree's walks reach from its trunk (the platforms on their limbs)
 var _farm_homes: Array = []    # {node, beds, used, at}: the stilt houses the farmers sleep in
 var _obstacles: Array = []     # [Vector2 centre, radius]: houses and the granary, which ground walks go round
@@ -454,6 +458,7 @@ func _make_people() -> void:
 		p["i"] = i
 		if bool(p["farm"]):
 			p["floor_seat"] = _floor_seat(p, fk)
+			_farmers.append(p)
 			fk += 1
 		else:
 			p["seat_k"] = _diners
@@ -461,6 +466,8 @@ func _make_people() -> void:
 			if not bool(p["child"]):
 				p["chat_k"] = _grown
 				_grown += 1
+	for k in _farmers.size():
+		_farmers[k]["talk_seat"] = _on_the_floor(k)
 	for p: Dictionary in people:
 		p["slots"] = _schedule(p)
 
@@ -636,24 +643,35 @@ func _meal_seat(p: Dictionary) -> Dictionary:
 
 ## The evening's company: the tree's grown-ups on the elders' council deck, the farmers on their floor, the children by
 ## the hearth where they ate (their evening is an hour; a walk up a deck and back would take most of it). On the decks they
-## talk two and two, face to face, both sitting or both standing.
+## talk two and two, face to face, both sitting or both standing; so do the farmers, a couple drawn together from their two seats.
 func _company_seat(p: Dictionary) -> Dictionary:
-	var k: int = p["i"]
-	var clip := "sit_floor_talk" if k % 2 == 0 else "ual_talk"       # (on the boards: there are no seats up there)
 	if bool(p["farm"]):
-		var fs: Dictionary = p["floor_seat"]
-		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": clip}
+		return p["talk_seat"]
 	if bool(p["child"]):
 		var ms := _meal_seat(p)
 		ms["clip"] = "sit_floor_talk" if int(p["seat_k"]) / 2 % 2 == 0 else "ual_talk"
 		return ms
 	var k2: int = p["chat_k"]
-	clip = "sit_floor_talk" if k2 / 2 % 2 == 0 else "ual_talk"
+	var clip := "sit_floor_talk" if k2 / 2 % 2 == 0 else "ual_talk"      # (on the boards: there are no seats up there)
 	var d: Dictionary = (tree.get("decks") as Array)[2]
 	var mid := (float(d["r_in"]) + float(d["r_out"])) * 0.5 + 0.6
 	var a2 := TAU * (float(k2 / 2) + 0.5) / float(maxi(1, (_grown + 1) / 2))
 	var two := _deck_seats([[a2 + 0.65 / mid, mid], [a2 - 0.65 / mid, mid]], float(d["y"]))
 	return {"at": two[k2 % 2], "node": _nearest(two[k2 % 2], _deck_rings[2]), "face": _yaw_to(two[k2 % 2], two[1 - k2 % 2]), "clip": clip}
+
+
+## The k-th farmer's place in the evening: with the one of their couple (the next to them round the floor), COMPANY_M apart. One
+## left over keeps their seat and looks over the floor. (Once, in setup: each is a spot of its own on the walk graph.)
+func _on_the_floor(k: int) -> Dictionary:
+	var clip := "sit_floor_talk" if k / 2 % 2 == 0 else "ual_talk"
+	var fs: Dictionary = _farmers[k]["floor_seat"]
+	if (k ^ 1) >= _farmers.size():
+		return {"at": fs["at"], "node": fs["node"], "face": fs["face"], "clip": clip}
+	var a: Vector3 = fs["at"]
+	var b: Vector3 = (_farmers[k ^ 1]["floor_seat"] as Dictionary)["at"]
+	var at := (a + b) * 0.5 + (a - b).normalized() * COMPANY_M * 0.5
+	at.y = ground.call("height_at", at.x, at.z)
+	return {"at": at, "node": _ground_spot(at), "face": _yaw_to(at, b), "clip": clip}
 
 
 ## Places on a deck of height y, `at` as [bearing, metres from the trunk's middle] each; or all of them so much further round it that no strut
@@ -917,6 +935,7 @@ func _spawn_crowd() -> void:
 		if bool(p["child"]):
 			spec["age"] = 9
 		specs.append(spec)
+		_person[p["id"]] = p
 	crowd.set("spawn_specs", specs)
 	add_child(crowd)
 	if crowd.has_method("flush_spawns"):
@@ -933,9 +952,9 @@ func _sync_crowd(dt: float, cam_pos: Vector3) -> void:
 	if crowd == null:
 		return
 	var npcs: Array = crowd.get("npcs")
-	for i in mini(npcs.size(), people.size()):
+	for i in npcs.size():
 		var e: Dictionary = npcs[i]
-		var p: Dictionary = people[i]
+		var p: Dictionary = _person[String(e["id"])]
 		e["exact_y"] = true
 		e["world_pos"] = p["pos"]
 		e["yaw"] = p["yaw"]

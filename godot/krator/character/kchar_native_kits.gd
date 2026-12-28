@@ -49,6 +49,17 @@ static func merge_kit(data_dir: String, body_id: String, kit: Dictionary) -> Dic
 	return kit
 
 
+## a native people's record stands in for the whole of peoples.json's, but says nothing of its children (all but one of them): the
+## children's own clothes, hair and ages (`children`, core/charactermodels/CHILDREN.md) stay the people's. Without them a child
+## was dressed out of every people's wardrobe at once. The record itself is shared (the caches above) and is not written to
+static func _with_children(nat: Dictionary, was: Variant) -> Dictionary:
+	if nat.has("children") or not (was is Dictionary) or not (was as Dictionary).has("children"):
+		return nat
+	var out := nat.duplicate()
+	out["children"] = (was as Dictionary)["children"]
+	return out
+
+
 static func merge_peoples_map(data_dir: String, peoples_by_id: Dictionary) -> void:
 	var nat_path := "%s/godot_native_peoples.json" % data_dir
 	var parsed: Dictionary = _load_cached_json_dict(nat_path, _nat_peoples_cache)
@@ -57,15 +68,6 @@ static func merge_peoples_map(data_dir: String, peoples_by_id: Dictionary) -> vo
 	for p in parsed.get("peoples", []):
 		if p is Dictionary and p.has("id"):
 			peoples_by_id[String(p["id"])] = _with_children(p, peoples_by_id.get(String(p["id"])))
-
-
-## a native people in the place of its first record keeps that record's children (their clothes are nowhere else)
-static func _with_children(p: Dictionary, was: Variant) -> Dictionary:
-	if p.has("children") or not was is Dictionary or not (was as Dictionary).has("children"):
-		return p
-	var out := p.duplicate()
-	out["children"] = was["children"]
-	return out
 
 
 static func load_merged_peoples_array(data_dir: String) -> Array:

@@ -1201,11 +1201,12 @@ def banquet_recline_toast(c, clip, cycle=4.8):
         breath = 0.005 * math.sin(2.0 * math.pi * t / cycle)
         # Recline pelvis sideways onto left hip at couch height hips.y = 0.48 * k_h, legs draped along +X/-X couch axis!
         p.rig.hips = np.array([-sd * 0.08 * k_h, (0.48 + breath) * k_h, -0.02 * k_h], float)
-        # Roll pelvis & curve spine upward so banqueter reclines propped comfortably on Left elbow!
-        p.turn(loc, 'Hips', _Rz(-sd * 0.62) @ mp._Ry(-sd * 0.22))
-        p.turn(loc, 'Spine', _Rz(sd * 0.24) @ mp._Rx(-0.04))
-        p.turn(loc, 'Spine1', _Rz(sd * 0.22) @ mp._Rx(0.04))
-        p.turn(loc, 'Head', _Rz(sd * 0.16) @ mp._Ry(sd * 0.18 * (1.0 - sip_w)) @ mp._Rx(nod))
+        # Roll pelvis & curve spine upward so banqueter reclines propped comfortably on Left elbow! (_Rz(+sd * a) tips a
+        # joint's top to the figure's LEFT, over the elbow and away from the legs; _Rx(-a) leans it back)
+        p.turn(loc, 'Hips', _Rz(sd * 0.74) @ mp._Rx(-0.30) @ mp._Ry(sd * 0.22))
+        p.turn(loc, 'Spine', _Rz(-sd * 0.14) @ mp._Rx(-0.04))
+        p.turn(loc, 'Spine1', _Rz(-sd * 0.14) @ mp._Rx(0.04))
+        p.turn(loc, 'Head', _Rz(-sd * 0.24) @ mp._Ry(sd * 0.18 * (1.0 - sip_w)) @ mp._Rx(nod))
         # Legs draped lazily along the couch toward figure's right (+sd*X) at couch height y ~ 0.46..0.50 m
         L_ft = [sd * 0.56 * k_h, 0.46 * k_h, 0.14 * k_h]
         R_ft = [sd * 0.48 * k_h, 0.50 * k_h, 0.28 * k_h]
@@ -1214,10 +1215,10 @@ def banquet_recline_toast(c, clip, cycle=4.8):
         shL, sp2, hd = P[J['LeftArm']], P[J['Spine2']], P[J['Head']]
         # Left elbow propped on kline cushion at y = 0.48 * k_h, Left forearm extending forward on cushion
         L_hand = [shL[0] - sd * 0.12 * k_arm, 0.48 * k_h, shL[2] + 0.26 * k_arm]
-        p.flat_clamped(loc, 'Left', L_hand, np.array([-sd * 0.85, -0.85, -0.25]))
+        p.flat_clamped(loc, 'Left', L_hand, np.array([0.0, -1.0, -0.85]))
         # Right hand rests near chest -> rises in toast -> comes to mouth to sip!
         R_rest  = sp2 + np.array([sd * 0.14 * k_arm, -0.04 * k_arm, 0.28 * k_arm])
-        R_toast = hd  + np.array([sd * 0.16 * k_arm,  0.14 * k_arm, 0.38 * k_arm])
+        R_toast = hd  + np.array([sd * 0.24 * k_arm,  0.14 * k_arm, 0.38 * k_arm])
         R_sip   = hd  + np.array([sd * 0.04 * k_arm, -0.07 * k_arm, 0.21 * k_arm])
         R_pos = R_rest * max(0.0, 1.0 - toast_w - sip_w) + R_toast * toast_w + R_sip * sip_w
         tilt = 0.55 * sip_w
@@ -1352,9 +1353,10 @@ def climb_date_palm_harvest(c, clip, cycle=3.4):
         p.rig.hips = np.array([0.0, (0.86 + 0.05 * hitch_w) * k_h, (-0.18 + 0.07 * hitch_w) * k_h], float)
         L_ft = [-sd * 0.13 * k_h, (0.24 + 0.04 * hitch_w) * k_h, 0.28 * k_h]
         R_ft = [ sd * 0.13 * k_h, 0.20 * k_h, 0.28 * k_h]
-        _solve_legs_to(p, loc, L_ft, R_ft, [-sd * 0.55, 0.35, 1.0], [sd * 0.55, 0.35, 1.0], keep_foot_level=0.45)
-        # Recline pelvis slightly into belt while chest pitches forward toward palm crown
+        # Recline pelvis slightly into belt while chest pitches forward toward palm crown (the pelvis before the legs: they
+        # hang from it, so a turn after the solve swings the planted feet off the trunk)
         p.turn(loc, 'Hips', mp._Rx(-0.22 + 0.06 * hitch_w))
+        _solve_legs_to(p, loc, L_ft, R_ft, [-sd * 0.55, 0.35, 1.0], [sd * 0.55, 0.35, 1.0], keep_foot_level=0.45)
         p.turn(loc, 'Spine', mp._Rx(0.24) @ mp._Ry(-sd * 0.12 * hack_w))
         p.turn(loc, 'Spine1', mp._Rx(0.12))
         p.turn(loc, 'Head', mp._Rx(-0.38 - 0.12 * hack_w))

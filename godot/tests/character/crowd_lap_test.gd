@@ -4,10 +4,12 @@ extends SceneTree
 ##   python3 tools/harness.py lock --lane auto --stall 60 --desc "crowd lap test" -- \
 ##     godot --headless --path godot --script res://tests/character/crowd_lap_test.gd
 ## Both bodies, grown and nine years old, in the clips a town's people sit, ride and row in. On the light step, at its near
-## pose and past it: the cloth covers the thighs, and falls from the knees (it does not stand out past them like a tent). In
+## pose and past it: the cloth covers the thighs, and falls from the knees (it does not stand out past them like a tent; that of
+## one who sits on the ground lies out along it). In
 ## the far mesh it covers the thighs of a sitter and of a walker, what it hangs over does not show through it, and it hangs on
 ## the body's own joints alone, so that a far figure can still share its pose. PASS or FAIL per check; a garment whose
-## git-ignored piece is not in the checkout is skipped. (crowd_hang_test.gd: one that stands, walks or gets up again.)
+## git-ignored piece is not in the checkout, or has not got its shape for a child, is skipped. (crowd_hang_test.gd: one that
+## stands, walks or gets up again.)
 const KCharFar := preload("res://krator/character/kchar_far.gd")
 const SEATS := ["sit", "sit_floor", "sit_drink", "sit_crosslegged", "camel_ride", "row"]
 # body, years (0: grown), top, legs, the garment looked at: its slot
@@ -20,6 +22,9 @@ const ROW := [
 	["mpfb_female", 9, "beast_f_peasant_shirt", "voth_f_trade_skirt", "legs"],
 ]
 const COVER := 0.8               # of the thighs, front and outside, under cloth
+const KILT := 0.6                # ... under a kilt: it ends at the knee, and what goes round the seat is missing there. (The rows under its belt, which sink
+                                 # between a sitter's thighs before the shader spans them, kcLp, are measured as they sink)
+const GROUND := 0.05             # metres over the ground: what is lower lies on it
 const TENT := 1.0                # thighs' lengths the cloth may stand out past the farther knee
 const SHOWN := 0.05              # of the trousers and the skin under a garment, seen through its far mesh
 
@@ -68,10 +73,16 @@ static func dressed(root: Node, row: Array) -> KCharFigure:
 	fig.cloth = false
 	for slot: String in ["torso", "legs"]:
 		var it: Variant = KChar.item(fig.record, fig.kit, slot)
-		if it == null or not FileAccess.file_exists("%s/%s" % [fig.dir, it["glb"]]):
+		if it == null or not FileAccess.file_exists("%s/%s" % [fig.dir, it["glb"]]) or (row[1] > 0
+				and not KCharFigure.has_shape("%s/%s" % [fig.dir, it["glb"]], int((fig.kit["morph"]["child"] as Array)[0][1]))):
 			fig.free()
 			return null
 	return fig
+
+
+## how much of the thighs this garment has to cover
+static func cover_of(garment: String) -> float:
+	return KILT if garment.contains("kilt") else COVER
 
 
 func _one(row: Array) -> bool:
@@ -105,7 +116,7 @@ func _one(row: Array) -> bool:
 				most = t
 				at[1] = clip
 		var where := who + (": seated, at the near pose" if near else ": seated, past the near pose")
-		ok(where + ", the thighs are covered", least >= COVER, "at least %d %% (%s)" % [roundi(least * 100.0), at[0]])
+		ok(where + ", the thighs are covered", least >= cover_of(row[3] if row[4] == "legs" else row[2]), "at least %d %% (%s)" % [roundi(least * 100.0), at[0]])
 		ok(where + ", the cloth falls from the knees", most <= TENT, "out past them by at most %.2f of a thigh (%s)" % [most, at[1]])
 	# the far mesh, of this garment alone
 	for mi: MeshInstance3D in fig._live.values():
@@ -127,7 +138,7 @@ func _one(row: Array) -> bool:
 					if c < least:
 						least = c
 						at = clip
-		ok("%s: in the far mesh %s thighs are covered" % [who, "a sitter's" if clips == SEATS else "a walker's"], least >= COVER, "at least %d %% (%s)" % [roundi(least * 100.0), at])
+		ok("%s: in the far mesh %s thighs are covered" % [who, "a sitter's" if clips == SEATS else "a walker's"], least >= cover_of(row[3] if row[4] == "legs" else row[2]), "at least %d %% (%s)" % [roundi(least * 100.0), at])
 	# and what it hangs over, of the same far mesh: the trousers under a coat, the skin under both
 	for mi: MeshInstance3D in fig._live.values():
 		var part: Dictionary = mi.get_meta("part") if mi.has_meta("part") else {}
@@ -173,9 +184,22 @@ static func drawn(fig: KCharFigure, meshes: Array) -> PackedVector3Array:
 	return tri
 
 
+## ... as the shader leaves them over the floor one sits on (kchar_push.gdshaderinc, kcLf)
+static func held(fig: KCharFigure, meshes: Array) -> PackedVector3Array:
+	var tri := PackedVector3Array()
+	for mi: MeshInstance3D in meshes:
+		var c: Dictionary = fig._cloth.get(String((mi.get_meta("part") as Dictionary).get("key", "")), {}) if mi.has_meta("part") else {}
+		var lap := float(c.get("lap", 0.0))
+		var least := float(c.get("floor", -1e9))
+		for p in drawn(fig, [mi]):
+			tri.append(Vector3(p.x, lerpf(p.y, maxf(p.y, least), lap), p.z))
+	return tri
+
+
 ## the share of a figure's thighs, from the front round to the outside (as it stands), that has one of the triangles before it. Of a thigh
-## that lies level: from its top round to the side away from the other one (that of a crossed leg is rolled out: its own outside is on the ground)
-static func covered(fig: KCharFigure, tri: PackedVector3Array) -> float:
+## that lies level: from its top round to the side away from the other one (that of a crossed leg is rolled out: its own outside is on the ground).
+## within: only what is no farther than that from the middle of the thigh, metres (cloth that lies on it)
+static func covered(fig: KCharFigure, tri: PackedVector3Array, within := INF) -> float:
 	var sk := fig.skeleton
 	var hit := 0
 	var n := 0
@@ -193,10 +217,12 @@ static func covered(fig: KCharFigure, tri: PackedVector3Array) -> float:
 			fore = Vector3.UP.slide(goes).normalized()
 			beside = (hip.origin - other).slide(goes).slide(fore).normalized()
 		for k in 6:
+			var from := hip.origin.lerp(knee, 0.12 + 0.12 * k)
 			for d: Vector3 in [fore, 0.7 * (beside + fore), beside]:
 				n += 1
 				for t in range(0, tri.size(), 3):
-					if Geometry3D.ray_intersects_triangle(hip.origin.lerp(knee, 0.12 + 0.12 * k), d, tri[t], tri[t + 1], tri[t + 2]) != null:
+					var h: Variant = Geometry3D.ray_intersects_triangle(from, d, tri[t], tri[t + 1], tri[t + 2])
+					if h != null and from.distance_to(h) <= within:
 						hit += 1
 						break
 	return float(hit) / n
@@ -247,7 +273,7 @@ func _shows(fig: KCharFigure, over: MeshInstance3D, under: MeshInstance3D) -> fl
 	return shown / maxf(all, 1e-9)
 
 
-## how far the triangles stand out in front of the farther knee, in lengths of the thigh
+## how far the triangles stand out in front of the farther knee, in lengths of the thigh; not what lies on the ground
 func _past_knee(fig: KCharFigure, tri: PackedVector3Array) -> float:
 	var sk := fig.skeleton
 	var hl := sk.get_bone_global_pose(sk.find_bone("LeftUpLeg")).origin
@@ -257,5 +283,6 @@ func _past_knee(fig: KCharFigure, tri: PackedVector3Array) -> float:
 	var ahead := (hl - hr).cross(Vector3.UP).normalized()
 	var most := -INF
 	for p in tri:
-		most = maxf(most, p.dot(ahead))
+		if (sk.global_transform * p).y > GROUND:
+			most = maxf(most, p.dot(ahead))
 	return (most - maxf(kl.dot(ahead), kr.dot(ahead))) / hl.distance_to(kl)

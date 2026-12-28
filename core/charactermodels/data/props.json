@@ -1,5 +1,5 @@
 {
-  "about": "Hand-held props (tools/make_props.py), modelled in the grip frame: +Y along the handle, +Z where the fingers point, +X out of the palm; hand R or L. grip: how the hand closes (skeleton.json hands curls). support: the segment of the handle the left hand may hold when a clip's two_hands names the prop. string: a bow string's ends (the figure draws it, through the drawing hand, and nocks the arrow prop). low_turn: degrees the prop turns about its handle in a lower hand (L2, R2: the forearm held forward in its guard), mirrored on the right. hang: the axis that points down, the load swinging about its bail (+Y) once the forearm has turned the bail level; hang_clear: the hanging body's radius and its span along the hang axis, kept out of the legs. blade: the striking part along +Y (from, to), kept out of the head (and the other hand kept out of it). stock: a gun's butt (a segment along z, its half thickness, half width and half height), kept out of the upper arms and the forearm beside it. upright: the axis the wrist turns to keep up (grip flat: the hand left open). carry: where the wrist goes, from the lower spine (the arm reaches there). arrow_arm: the arrow's length per bow-arm length; length: a prop's own. ground: a prop that stands on the ground (a cart): height, metres from the grip down to the ground (the hand is lifted or lowered to it); y, z: the prop's +Y and +Z in the figure's frame (kept so whatever the hand's turn). data/clips.json hold says which clip holds what.",
+  "about": "Hand-held props (tools/make_props.py), modelled in the grip frame: +Y along the handle, +Z where the fingers point, +X out of the palm; hand R or L. grip: how the hand closes (skeleton.json hands curls). support: the segment of the handle the left hand may hold when a clip's two_hands names the prop. string: a bow string's ends (the figure draws it, through the drawing hand, and nocks the arrow prop). low_turn: degrees the prop turns about its handle in a lower hand (L2, R2: the forearm held forward in its guard), mirrored on the right. hang: the axis that points down, the load swinging about its bail (+Y) once the forearm has turned the bail level; hang_clear: the hanging body's radius and its span along the hang axis, kept out of the legs. blade: the striking part along +Y (from, to), kept out of the head (and the other hand kept out of it). stock: a gun's butt (a segment along z, its half thickness, half width and half height), kept out of the upper arms and the forearm beside it. upright: the axis the wrist turns to keep up (grip flat: the hand left open). point: where a prop meets the lips, in the right hand's grip frame: the outer edge of a vessel's rim on the face's side, a spout's tip, a food's first bite; a clip that brings its hand to the mouth (data/clips.json face, at sip or mouth) takes the point to the lips. In the left hand an upright prop and a food with a point go half round the grip's X; the bite goes round with its food (y and z turned), a round rim is met on the face's side again (y alone). point_l: the left hand's own, in its own grip frame, for a mouth that lies beside the handle (a horn, a spout); a food with one stays in the left hand as it is modelled (a flatbread, which lies along the fingers). carry: where the wrist goes, from the lower spine (the arm reaches there). arrow_arm: the arrow's length per bow-arm length; length: a prop's own. ground: a prop that stands on the ground (a cart): height, metres from the grip down to the ground (the hand is lifted or lowered to it); y, z: the prop's +Y and +Z in the figure's frame (kept so whatever the hand's turn). data/clips.json hold says which clip holds what.",
   "props": [
     {
       "id": "sword",
@@ -8528,9 +8528,14 @@
         0
       ],
       "point": [
-        0.0,
-        0.055,
-        0.045
+        0.083,
+        0.056,
+        -0.015
+      ],
+      "point_l": [
+        0.083,
+        -0.056,
+        -0.055
       ],
       "edible": {
         "kind": "drink",
@@ -8560,9 +8565,9 @@
         0
       ],
       "point": [
-        0.035,
-        0.055,
-        0.0
+        0.082,
+        0.054,
+        -0.033
       ],
       "edible": {
         "kind": "drink",
@@ -8592,9 +8597,9 @@
         0
       ],
       "point": [
-        0.035,
-        0.056,
-        0.0
+        0.077,
+        0.057,
+        -0.031
       ],
       "edible": {
         "kind": "drink",
@@ -8624,9 +8629,9 @@
         0
       ],
       "point": [
-        0.036,
-        0.092,
-        0.0
+        0.055,
+        0.085,
+        0.001
       ],
       "edible": {
         "kind": "food",
@@ -8656,9 +8661,9 @@
         0
       ],
       "point": [
-        0.036,
-        0.058,
-        0.0
+        0.071,
+        0.059,
+        -0.026
       ],
       "edible": {
         "kind": "drink",
@@ -8964,9 +8969,9 @@
         0
       ],
       "point": [
-        0.0,
-        0.08,
-        0.04
+        0.074,
+        0.083,
+        -0.03
       ],
       "edible": {
         "kind": "drink",
@@ -9180,9 +9185,9 @@
         0
       ],
       "point": [
-        0.0,
+        0.084,
         0.04,
-        0.05
+        -0.04
       ],
       "edible": {
         "kind": "drink",
@@ -9212,9 +9217,14 @@
         0
       ],
       "point": [
-        0.0,
-        0.11,
-        0.06
+        0.064,
+        0.117,
+        0.02
+      ],
+      "point_l": [
+        0.064,
+        -0.117,
+        -0.076
       ],
       "edible": {
         "kind": "drink",
@@ -9287,9 +9297,9 @@
         0
       ],
       "point": [
-        0.046,
-        0.125,
-        0.0
+        0.085,
+        0.126,
+        -0.031
       ],
       "edible": {
         "kind": "drink",
@@ -9417,9 +9427,14 @@
         0
       ],
       "point": [
-        0.0,
-        0.1,
-        0.04
+        0.065,
+        0.106,
+        -0.011
+      ],
+      "point_l": [
+        0.065,
+        -0.106,
+        -0.035
       ],
       "edible": {
         "kind": "drink",
@@ -9615,9 +9630,9 @@
         0
       ],
       "point": [
-        0.036,
+        0.071,
         0.05,
-        0.0
+        -0.028
       ],
       "edible": {
         "kind": "drink",
@@ -9647,9 +9662,9 @@
         0
       ],
       "point": [
-        0.038,
-        0.092,
-        0.0
+        0.067,
+        0.096,
+        -0.023
       ],
       "edible": {
         "kind": "drink",
@@ -9679,9 +9694,9 @@
         0
       ],
       "point": [
-        0.04,
-        0.095,
-        0.0
+        0.071,
+        0.099,
+        -0.024
       ],
       "edible": {
         "kind": "drink",
@@ -9890,9 +9905,9 @@
         0
       ],
       "point": [
-        0.056,
-        0.075,
-        0.0
+        0.097,
+        0.077,
+        -0.032
       ],
       "edible": {
         "kind": "drink",
@@ -10076,6 +10091,11 @@
         0.085,
         0.125
       ],
+      "point_l": [
+        0.0,
+        -0.085,
+        -0.125
+      ],
       "edible": {
         "kind": "drink",
         "mode": "drink",
@@ -10099,8 +10119,8 @@
       "subset": "Lizardmen Shang-Bronze & Chitin Props",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
-        0.0,
-        0.235,
+        0.033,
+        0.227,
         0.0
       ],
       "edible": {
@@ -10272,9 +10292,9 @@
         0
       ],
       "point": [
-        0.038,
-        0.082,
-        0.045
+        0.08,
+        0.083,
+        -0.033
       ],
       "edible": {
         "kind": "drink",
@@ -10299,9 +10319,14 @@
       "subset": "Dalab Sacred & Civic Props",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
-        0.025,
+        0.034,
         0.0,
-        0.095
+        0.115
+      ],
+      "point_l": [
+        0.034,
+        0.0,
+        0.115
       ],
       "edible": {
         "kind": "food",
@@ -10489,9 +10514,14 @@
         0
       ],
       "point": [
-        0.026,
-        0.118,
-        0.058
+        0.073,
+        0.12,
+        -0.003
+      ],
+      "point_l": [
+        0.073,
+        -0.12,
+        -0.071
       ],
       "edible": {
         "kind": "drink",
@@ -10516,9 +10546,9 @@
       "subset": "Fellgang Mountain & Salvage Props",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
-        0.032,
+        0.03,
         0.0,
-        0.068
+        0.08
       ],
       "edible": {
         "kind": "food",
@@ -10731,9 +10761,14 @@
         0
       ],
       "point": [
-        0.026,
-        0.096,
-        0.042
+        0.065,
+        0.095,
+        -0.013
+      ],
+      "point_l": [
+        0.065,
+        -0.09,
+        -0.049
       ],
       "edible": {
         "kind": "drink",
@@ -10758,8 +10793,8 @@
       "subset": "Kimr Zero-Metal Megafauna Panoply",
       "src": "procedural_pbr_rift_dalab_fell_kimr",
       "point": [
+        0.066,
         0.068,
-        0.045,
         0.0
       ],
       "edible": {
@@ -10895,9 +10930,14 @@
         0
       ],
       "point": [
-        0.038,
-        0.146,
-        0.058
+        0.084,
+        0.148,
+        -0.03
+      ],
+      "point_l": [
+        0.084,
+        -0.148,
+        -0.042
       ],
       "edible": {
         "kind": "drink",
@@ -10927,9 +10967,9 @@
         0
       ],
       "point": [
-        0.046,
-        0.148,
-        0.022
+        0.057,
+        0.156,
+        -0.009
       ]
     },
     {
@@ -11420,9 +11460,9 @@
         0
       ],
       "point": [
-        0.026,
-        0.118,
-        0.0
+        0.072,
+        0.119,
+        -0.036
       ],
       "edible": {
         "kind": "drink",
@@ -11447,8 +11487,8 @@
       "kind": "food",
       "grip": "fist",
       "point": [
-        0.0,
-        0.236,
+        0.025,
+        0.204,
         0.0
       ],
       "edible": {
@@ -11595,9 +11635,9 @@
         0
       ],
       "point": [
-        0.026,
+        0.084,
         0.058,
-        0.0
+        -0.045
       ],
       "edible": {
         "kind": "drink",
@@ -11622,8 +11662,8 @@
       "kind": "food",
       "grip": "fist",
       "point": [
-        0.0,
-        0.146,
+        0.023,
+        0.138,
         0.0
       ],
       "edible": {
@@ -11689,9 +11729,9 @@
         0
       ],
       "point": [
-        0.028,
-        0.092,
-        0.0
+        0.061,
+        0.088,
+        -0.026
       ],
       "edible": {
         "kind": "drink",
@@ -11716,8 +11756,8 @@
       "kind": "food",
       "grip": "wide",
       "point": [
-        0.0,
-        0.128,
+        0.023,
+        0.112,
         0.0
       ],
       "edible": {
@@ -11783,9 +11823,9 @@
         0
       ],
       "point": [
-        0.026,
+        0.062,
         0.096,
-        0.0
+        -0.028
       ],
       "edible": {
         "kind": "drink",
@@ -11872,9 +11912,9 @@
         0
       ],
       "point": [
-        0.026,
+        0.045,
         0.134,
-        0.0
+        -0.015
       ],
       "edible": {
         "kind": "drink",
@@ -11899,9 +11939,9 @@
       "kind": "food",
       "grip": "wide",
       "point": [
-        0.0,
-        0.145,
-        0.0
+        0.016,
+        0.132,
+        -0.002
       ],
       "edible": {
         "kind": "food",

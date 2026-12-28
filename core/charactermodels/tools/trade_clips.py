@@ -842,9 +842,11 @@ def make(c, kind, clip):
         import longsong_monastery_clips as lmc
         import xanadu_clips as xac
         import outlaw_leader_clips as olc
+        import ringsea_throne_clips as rtc
         KINDS.update(xac.XANADU_KINDS)
         KINDS.update(olc.OUTLAW_LEADER_KINDS)
         KINDS.update(esc.ESPER_SOLTA_KINDS)
         KINDS.update(emc.EHIGHLANDS_MANTIS_KINDS)
         KINDS.update(lmc.LONGSONG_MONASTERY_KINDS)
+        KINDS.update(rtc.RINGSEA_THRONE_KINDS)
     return KINDS[kind](c, clip)

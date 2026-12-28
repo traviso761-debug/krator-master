@@ -18,7 +18,8 @@ extends Node3D
 ##   sea trade   the page's routes (lakatoi, oruwa) to the other town of the polity, kept as an abstract town
 ##               (ktown_abstract.gd) from its own export: each ship's hold bounded by kg and m3, landing at the quays
 ##   embodiment  krator/sim_crowd.gd's external pool: the citizens outdoors nearest the viewer drawn rigged, the rest not
-##               drawn (no placeholder boxes)
+##               drawn (no placeholder boxes); what they do where they stand, and what they hold to do it, is
+##               data/characters/activities.json's (DOING)
 ## Built for scale (Kautoa: 5,920 people, 2,156 places): households and places are found by id and by grid, not by a
 ## walk of every record; the nav graph is joined in a spatial hash; the job plan is indexed.
 
@@ -37,6 +38,8 @@ const KTownSpoil := preload("res://krator/sim/town/ktown_spoil.gd")
 const KTownAbstract := preload("res://krator/sim/town/ktown_abstract.gd")
 const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
 const KSeats := preload("res://krator/kseats.gd")
+const KPlay := preload("res://krator/kplay.gd")
+const KRand := preload("res://tests/rand/krand.gd")
 const IsSimWards := preload("res://isles/is_sim_wards.gd")
 const IsHooks := preload("res://isles/is_hooks.gd")
 
@@ -186,6 +189,7 @@ const POOL_TOWN := 50             # the grown bodies, and
 const POOL_KIDS := 20             # as many boys' and as many girls': these towns are full of children, out at play by day
 const DRAWN := 62                 # no more of them all at once
 const KID_AGES := [8.0, 5.0, 11.0, 6.5, 9.5, 4.0]      # years: how big each child's body is
+const PLAY_R := 16.0              # m from a green's middle its children run at the most
 const FAR_MESH_M := 22.0
 const SEAT_FOR := {"EAT": "eat", "DRINK": "drink", "SOCIALIZE": "social", "RELAX": "relax"}
 const HAND_ACTS := ["FETCH", "DELIVER", "STOW", "BUY", "DOLE"]
@@ -239,6 +243,9 @@ var _last_day_bucket := -1
 var _acc_embody := 0.0
 var _slot_to_cit := {}
 var _pool_groups := {}                # slot -> "grown", or a child's "child/<body>" (_body_for)
+var play: RefCounted = KPlay.new()        # the drawn children running about where they play
+var _grounds := {}                        # place id -> where they can (_playground)
+var _runner: PhysicsShapeQueryParameters3D = null
 var _mps := 0.5
 var time_moves := true
 
@@ -1046,6 +1053,8 @@ func _new_citizen(ci: int, home: String, hh: Dictionary, k: int, age: String) ->
 		"sleep": 0.6, "social": 0.6, "rest": 0.7}, "act": "IDLE", "place": home, "spot": p["door"], "pos": p["door"], "path": [],
 		"t0": 0.0, "t1": 0.0, "task_end": 0.0, "name": _given_name(ci) + " " + str(hh["surname"]), "seed": ci, "bag": {}}
 	c["carry_kg"] = float(CARRY_KG.get(age, 20.0))
+	if age == "child":
+		c["years"] = lerpf(KID_AGES.min(), KID_AGES.max(), _h(ci, 23))      # (how they are drawn: the sim's decisions do not read it)
 	(p["residents"] as Array).append(c["id"])
 	if bed_i >= beds.size():
 		metrics["homeless"] += 1
@@ -2799,6 +2808,7 @@ func _serai() -> Dictionary:
 
 # ================================================================================================================ the clock
 func jump_to(day: float, hour: float) -> void:
+	(play.get("kids") as Dictionary).clear()
 	var t := day * 1440.0 + hour * 60.0
 	if t < clock_min:
 		clock_min = t
@@ -3113,7 +3123,8 @@ func _body_for(c: Dictionary) -> String:
 	return "child/%s" % c["body"] if str(c["age"]) == "child" else "grown"
 
 
-## who is drawn, and on which body: the nearest DRAWN of those for whom one of their kind is free
+## who is drawn, and on which body: the nearest DRAWN of those for whom one of their kind is free. Whoever is drawn already keeps
+## the body they have; a child who comes in has the free one nearest its years
 func _hand_out(cands: Array, count: int) -> Dictionary:
 	var slots := {}
 	for i in range(count):
@@ -3128,7 +3139,30 @@ func _hand_out(cands: Array, count: int) -> Dictionary:
 			n += 1
 	var out := {}
 	for g: String in near.keys():
-		out.merge(KratorSimCrowdScript.keep_bodies(_slot_to_cit, near[g], slots.get(g, [])))
+		var kept: Dictionary = KratorSimCrowdScript.keep_bodies(_slot_to_cit, near[g], slots.get(g, []))
+		out.merge(kept if g == "grown" else _by_years(kept, slots[g]))
+	return out
+
+
+func _by_years(kept: Dictionary, slots: Array) -> Dictionary:
+	var npcs: Array = crowd.get("npcs")
+	var out := {}
+	var fresh: Array = []
+	for i: int in kept:
+		if str(_slot_to_cit.get(i, "")) == kept[i]:
+			out[i] = kept[i]
+		else:
+			fresh.append(kept[i])
+	var free := slots.filter(func(i: int) -> bool: return not out.has(i))
+	for id: String in fresh:
+		var years: float = _cit(id)["years"]
+		var off := func(i: int) -> float: return absf(float((npcs[i] as Dictionary)["age"]) - years) if (npcs[i] as Dictionary).get("age") != null else 0.0
+		var best: int = free[0]
+		for i: int in free:
+			if off.call(i) < off.call(best):
+				best = i
+		out[best] = id
+		free.erase(best)
 	return out
 
 
@@ -3174,6 +3208,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 				continue
 			outdoor += 1
 			var d: float = (cp["pos"] as Vector2).distance_to(vp)
+			if (play.get("kids") as Dictionary).has(c["id"]):
+				d = minf(d, (play.get("kids")[c["id"]]["pos"] as Vector2).distance_to(vp))      # (one who has run up to the viewer stays drawn)
 			if d < EMBODY_RADIUS:
 				cands.append([d, c["id"]])
 		metrics["outdoor"] = outdoor
@@ -3181,6 +3217,8 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		_slot_to_cit = _hand_out(cands, npcs.size())
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, cands.size() - _slot_to_cit.size())
+	var at_play := {}
+	var others := _on_foot()
 	for i: int in _slot_to_cit.keys():
 		if i >= npcs.size():
 			continue
@@ -3189,15 +3227,22 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		if c2.is_empty():
 			continue
 		var cp2 := citizen_pos(c2)
+		var w := _at_play(i, e, c2, cp2)
 		e["idle_clip"] = "idle"
 		e.erase("seat_h")
+		if e.has("walk_own"):
+			e["move_clip"] = "walk"
+			e["walk_speed"] = e["walk_own"]
 		var there: bool = clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]) and not cp2.has("seat")
 		var place: Dictionary = places.get(str(c2["place"]), {}) if there else {}
 		e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if there else {}
+		if str(e["doing"].get("act", "")) == "DRINK" and str(c2["age"]) == "child":
+			e["doing"] = {"act": "DRINK", "furniture": "well"}         # (water: the Islanders' own drink is kava)
 		if cp2.has("seat") and seats != null:
 			var sid2 := str(cp2["seat"])
 			var st_t: float = float(cp2["rise_t"]) if cp2.has("rise_t") else float(cp2["sat_t"])
-			var fr: Dictionary = seats.call("rise", sid2, str(cp2["purpose"]), st_t) if cp2.has("rise_t") else seats.call("frame", sid2, str(cp2["purpose"]), st_t)
+			var legs: float = KSeats.legs_of(e["fig"]) if KratorSimCrowdScript.is_child(e) else 1.0
+			var fr: Dictionary = seats.call("rise" if cp2.has("rise_t") else "frame", sid2, str(cp2["purpose"]), st_t, legs)
 			e["exact_y"] = true
 			e["world_pos"] = fr["pos"]
 			e["yaw"] = float(fr["yaw"])
@@ -3209,12 +3254,133 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		e["exact_y"] = false
 		e["world_pos"] = Vector3(pos2.x, ground.call("height_at", pos2.x, pos2.y), pos2.y)
 		e["moving"] = bool(cp2["moving"]) and time_moves
+		if not w.is_empty():
+			at_play[str(c2["id"])] = w                     # (put where it has run to, and turned, by _run_about)
+			continue
 		if bool(e["moving"]):
 			e["yaw"] = float(cp2["yaw"])
 		else:
 			facing.stand(i, float(cp2["yaw"]), place, pos2, str(c2["act"]))
+		others.append([pos2, Vector2(sin(float(e["yaw"])), cos(float(e["yaw"]))) * WALK_M_MIN * _mps if bool(e["moving"]) else Vector2.ZERO])
 	facing.turn(npcs, _slot_to_cit, dt)
+	_run_about(npcs, at_play, others, dt)
 	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+
+
+# ---------------------------------------------------------------------------------------------------- the children at play
+## a drawn child at play as krator/kplay.gd has it: its own spot, how fast it runs, how long it has and where it may go. {}: not
+## at play, nor still running after what the sim has it doing next
+func _at_play(slot: int, e: Dictionary, c: Dictionary, cp: Dictionary) -> Dictionary:
+	var on: bool = str(c["act"]) == "PLAY" and clock_min >= float(c["t1"])
+	if not KratorSimCrowdScript.is_child(e) or not (on or (play.get("kids") as Dictionary).has(c["id"])):
+		return {}
+	if not e.has("jog"):
+		e["jog"] = float((e["fig"] as Node).call("loco_natural_speed", "ual_jog"))
+		e["walk_own"] = e["walk_speed"]
+	if float(e["jog"]) <= 0.0:
+		return {}
+	var w := {"slot": slot, "home": cp["pos"], "yaw": cp["yaw"], "speed": float(e["jog"]) * float(e["cadence_jitter"]), "over": not on,
+		"still": bool(e.get("talking", false)), "faces": e["yaw"]}
+	if on:
+		var g := _playground(str(c["place"]))
+		w["left"] = (float(c["task_end"]) - clock_min) / maxf(_mps, 1e-4)
+		w["goals"] = g["goals"]
+		w["clear"] = _can_run.bind(g["boxes"], c["spot"])
+	return w
+
+
+## the drawn children at play, put where they have run to. What the sim has of them stays: on their spots, for as long as they play
+func _run_about(npcs: Array, who: Dictionary, others: Array, dt: float) -> void:
+	play.call("step", dt if time_moves else 0.0, who, others)
+	for cid: String in who:
+		var k: Dictionary = (play.get("kids") as Dictionary).get(cid, {})
+		if k.is_empty():
+			continue                                     # (it is back with its walk)
+		var w: Dictionary = who[cid]
+		var e: Dictionary = npcs[int(w["slot"])]
+		var at: Vector2 = k["pos"]
+		if bool(w["still"]):
+			k["yaw"] = w["faces"]                        # (the crowd turns it to whoever it talks with)
+		e["exact_y"] = true
+		e["world_pos"] = Vector3(at.x, ground.call("height_at", at.x, at.y), at.y)
+		e["yaw"] = float(k["yaw"])
+		e["moving"] = float(k["v"]) > 0.3 and time_moves
+		e["move_clip"] = "ual_jog"
+		e["walk_speed"] = e["jog"]
+		e["doing"] = {} if bool(e["moving"]) else DOING["PLAY"]
+
+
+## the player and whoever goes with them, for the children not to run into (the group whose feet tread the grass down)
+func _on_foot() -> Array:
+	var out: Array = []
+	for n: Node in get_tree().get_nodes_in_group(&"k_trampler") if is_inside_tree() else []:
+		if n is Node3D and (n as Node3D).is_visible_in_tree():
+			out.append([Vector2((n as Node3D).global_position.x, (n as Node3D).global_position.z), Vector2.ZERO])
+	return out
+
+
+## where children can run about on a place: points a stride apart on dry ground clear of the houses, inside its outline (a disc
+## of 10 m where it has none) and PLAY_R of its middle; and the houses round it, each [middle, turn, box]
+func _playground(pid: String) -> Dictionary:
+	if _grounds.has(pid):
+		return _grounds[pid]
+	var p: Dictionary = places[pid]
+	var mid: Vector2 = p["centre"]
+	var outline := PackedVector2Array()
+	for g_v: Variant in (laid.get("greens", []) as Array):
+		var line := PackedVector2Array(((g_v as Dictionary)["poly"] as Array).map(func(q: Variant) -> Vector2: return Vector2(float(q[0]), float(q[1]))))
+		if Geometry2D.is_point_in_polygon(mid, line):
+			outline = line
+			break
+	var own := str((p.get("lot", {}) as Dictionary).get("id", ""))       # (a paved square is a lot itself)
+	var boxes: Array = []
+	for L_v: Variant in (laid.get("lots", []) as Array):
+		var L: Dictionary = L_v
+		var at := Vector2(float(L["x"]), float(L["z"]))
+		var half := Vector2(float(L.get("w", 8.0)), float(L.get("d", 8.0))) * 0.45
+		if str(L["id"]) != own and at.distance_to(mid) < PLAY_R * 1.5 + half.length():
+			boxes.append([at, float(L.get("ry", 0.0)), AABB(Vector3(-half.x, -1.0, -half.y), Vector3(half.x * 2.0, 2.0, half.y * 2.0))])
+	var goals := PackedVector2Array()
+	var rng := KRand.Stream.new(KRand.hash_ints(seed, [hash(pid), 23]))
+	for x in range(-10, 11):
+		for z in range(-10, 11):
+			var q := mid + (Vector2(x, z) + Vector2(rng.range_f(-0.25, 0.25), rng.range_f(-0.25, 0.25))) * (PLAY_R / 10.0)
+			if q.distance_to(mid) > (10.0 if outline.is_empty() else PLAY_R) or not (outline.is_empty() or Geometry2D.is_point_in_polygon(q, outline)):
+				continue
+			if float(ground.call("height_at", q.x, q.y)) > 0.3 and not boxes.any(func(b: Array) -> bool: return _in_box(b, q, 0.4)):
+				goals.append(q)
+	_grounds[pid] = {"goals": goals, "boxes": boxes}
+	return _grounds[pid]
+
+
+static func _in_box(b: Array, q: Vector2, by: float) -> bool:
+	var l := (q - (b[0] as Vector2)).rotated(b[1])
+	return (b[2] as AABB).grow(by).has_point(Vector3(l.x, 0.0, l.y))
+
+
+## can a child run straight from a to b: past no house (`boxes`; not one its own spot is on, as a monument's steps), over level
+## ground, with nothing solid in the way (a tree, a wall, a stall). From inside something it cannot: there it stays where it is
+func _can_run(a: Vector2, b: Vector2, boxes: Array, home: Vector2) -> bool:
+	for B: Array in boxes:
+		var p := (a - (B[0] as Vector2)).rotated(B[1])
+		var q := (b - (B[0] as Vector2)).rotated(B[1])
+		if (B[2] as AABB).intersects_segment(Vector3(p.x, 0.0, p.y), Vector3(q.x, 0.0, q.y)) != null and not _in_box(B, home, 0.0):
+			return false
+	var m := (a + b) * 0.5
+	var ya: float = ground.call("height_at", a.x, a.y)
+	var yb: float = ground.call("height_at", b.x, b.y)
+	var ym: float = ground.call("height_at", m.x, m.y)
+	if absf(yb - ya) > 0.1 + 0.3 * a.distance_to(b) or absf(ym - (ya + yb) * 0.5) > 0.35 or minf(ym, minf(ya, yb)) < 0.3:
+		return false
+	if _runner == null:
+		_runner = PhysicsShapeQueryParameters3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 0.3
+		_runner.shape = ball
+	_runner.transform = Transform3D(Basis(), Vector3(a.x, ya + 0.65, a.y))
+	_runner.motion = Vector3(b.x - a.x, yb - ya, b.y - a.y)
+	var space := get_world_3d().direct_space_state
+	return space.cast_motion(_runner)[0] > 0.999 and space.intersect_shape(_runner, 1).is_empty()      # (a cast passes over what it begins in)
 
 
 func format_sim_hud() -> String:

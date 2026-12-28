@@ -1,5 +1,15 @@
 # core/charactermodels: known issues
 
+- **In 24 of Meshy's 52 standing clips the feet point down, the toes in the ground: Godot levels them as it loads the clips**
+  (`godot/krator/character/kchar_tread.gd`, 2026-12-27: every clip's feet, the hips with them; `walker_feet_test.gd`); the
+  baked `anims.glb` and the retired pages still have it (found 2026-12-27, on every body, grown and child): agree, argue, the two bows, the cheers, orate, shout, shrug, stomp, talk_open, the waves, the
+  blows; 21 of them are in `activities.json`, so every town plays them. From the ankle to the ball the foot points 52 to
+  54 degrees down where it stands at 17 at rest, and a man's boot goes 14 cm into flat ground. The transfer does it, not
+  the clip: `tools/make_pieces.py` `retarget` lines a joint up with the source by the way to its child joint, and on
+  Meshy's rig that way is 50 degrees down from an ankle over a flat foot (its own feet stay within 4 degrees of their
+  rest). The sources are in `donors/anims/`. A foot wants to be lined up by its heading alone; the derive `feet`
+  (`feet_clip`) levels one clip after the fact, and only the limp has it.
+
 - **Open door's hand is held by its clip, not by a door.** The Animation Lab draws a door for it (`92-animlab.js sets`),
   placed where each figure's hand first closes on the lever and swung where the hand pulls; the hand stays within 2 to
   4 cm of the lever on the neutral and short bodies, 6 on the tall ones (the posture pass and the morphs bend the baked
@@ -100,7 +110,30 @@
 - **129 tops still hide the skin up to their sleeve openings** (`open_sleeves`): no checkout or published lab holds
   their GLBs as build-manifest.json has them (the 2026-11-06 garment checkpoint), so `make_mpfb.py hides` refreshed the
   other 52 man's and 45 woman's tops and the giant's harness (2026-11-26) and left these. The next whole build
-  (`tools/rebuild.sh`) or a `hides` run on those pieces takes them.
+  (`tools/rebuild.sh`) or a `hides` run on those pieces takes them. (The made ones that a builder in the repo makes are
+  done since 2026-12-25: the next entry.)
+- **The made garments' cuffs and long sleeves: what the wrist rule leaves** (2026-12-25; this takes the place of "look
+  hollow at the wrist up close"). `open_cuffs` (README, step 2) draws the arm into a long sleeve's or an open cuff's end;
+  `godot/tools/godot_native_garments/refresh_cuff_hides.py` put 7,499 records of the kits and manifests through it from
+  the pieces' GLBs, none compiled again. **Every checkout's skin regions have to follow**: run
+  `python godot/tools/godot_native_garments/merge_native_overlay.py --base-only` (a minute; it writes only the git-ignored
+  `pieces/<body>/base_godot_native.gshapes.bin`) or copy that file from a checkout that has it. Until then
+  `refresh_base_cover.py --check` fails, and a strip of arm by the wrist is drawn under the cloth that the outfit hides, for
+  Godot hides a region of the skin only whole (`_hidden_by`): 8 to 12 of the skin's 24,056 triangles for most of the garments,
+  45 at most. What is left:
+  - 70 made pieces of the shared kit had no GLB in that run and keep their old hides: 34 `pmn_*` that no builder in the
+    repo makes, and Meshy's and Blender's (`rep_m_peasant_tunic`, `iziz_*_phil_*`, `voth_f_tzintzun_*`,
+    `fell_*_wildcat_*` and others). The tool takes them in a checkout that has them, and counts what it does not find.
+  - Not opened: a short sleeve's end on the upper arm, an end within 5.5 cm of the elbow, a half glove's edge at the
+    knuckles, and a full glove.
+  - A coat's sleeve still comes through a cuff worn over it (the Beast Riders' council cuffs, in slivers at the rim and in
+    patches toward the elbow): the push stands a man's loose sleeve 4.5 cm off the bone and moves no cuff.
+  - Folded back past a right angle (the right hand in `write`), the heel of the hand comes through a narrow cuff's rim (the
+    Fellgangs' grips), as before, but by 2 to 3 cm2 more: 71 of the 897 cuffs opened, most in the sheriff's and the
+    lancer's gloves (5 to 11). Hidden again, that skin leaves a notch in the ring at rest.
+  - The browser labs and Longsong's packed pieces were not rebuilt (the pages are retired). Rebuilt, they would show the
+    arm through a robe's sleeve on the lap: only Godot leaves a sleeve out of the legs' push (`tests/twin-baseline.json`
+    went from 25 to 33 for it).
 - **The elbow limit is a fixed hinge.** `make_pieces.elbow_limit` reads the elbow's bend about an axis fixed in the
   upper arm at rest; an upper arm turned far on its own axis (an overhead wind-up) reads as a bend backwards, so
   readings past 45 degrees backwards are left alone, and the runtime passes (two-hand solve, `bodyFix`) can still
@@ -191,6 +224,13 @@
   the side of the point above it, so a seated lap or a raised arm is draped, but only points collide: a 20 cm segment
   whose two ends are clear can still cut through a knee's corner. In a deep crouch or on a seat, a long robe's layers
   can still show one through another for a frame or two where the chains swing.
+- **Godot lays the coat of one who sits over the lap** (2026-12-24, `kchar_figure.gd` `_lay_lap`, for Skyroost's elders; the
+  page's chains have no such step). What is left: as one sits down the coat is thrown up for a few frames before it is laid
+  (about 0.4 s into `ual_sit_down`), as it was before; the last second of the old `sit_down` clip does not count as a seat,
+  so a coat still bunches there; and at the ends of the height slider the cross-legged clip itself holds the body over the
+  ground (tall) or in it (short), coat and all. A seat is told by the body's balance (`_lap_frame`), not by the clip's name:
+  a new seated clip whose coat bunches, or a crouch whose coat is laid, is a case for its limits.
+  `godot/tests/character/seated_lap_test.gd` checks the Beast Riders' elders.
 - **In a stride a garment stands wider than it hangs.** The hull (`pushOut`, HANDOFF-GARMENT-DEFECTS.md round 4) keeps the legs inside by taking the cloth over them, so a long robe bells out in a walk and a run. Two tiers of one garment
   can show flecks of the lower through the upper where they meet; the Izani court cape shows more of the robe through it.
 - **No garment has a slit.** `torso_tube(slit=)` and the runtime's handling of it work and are unused: the four skirts cut with one looked worse than uncut once the bones were right.
@@ -310,7 +350,8 @@
   (README, Clipping) made smaller but did not remove. If the gap is still seen, note the body, view and zoom.
 - **Godot's skin regions are behind the page's hides** for the cargo trousers (widened 2026-10-20 by `make_mpfb.py
   hides`, which rewrites kit.json only) and the sleeved tops (their openings, 2026-10-23): the twin draws the skin by `base.gshapes.bin`'s cover regions, which the
-  next whole build (`mpfb_build.py`, `make_mpfb.py`) remakes from the new hides. The nipples' `hide_parts` and the tuck's
+  next whole build (`mpfb_build.py`, `make_mpfb.py`) remakes from the new hides. Which of those regions an item hides it
+  works out from the item's own hides (2026-12-24, `_hidden_by`): one that a changed hide covers only in part stays drawn. The nipples' `hide_parts` and the tuck's
   trunk frame are in the twin already.
 - **Download size.** Pieces are served gzipped as base64 text (the page unzips them with the browser's
   DecompressionStream), one file per item (its GLB and its morph deltas), fetched per item as needed. A published

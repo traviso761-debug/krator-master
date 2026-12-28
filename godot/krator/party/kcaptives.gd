@@ -356,6 +356,7 @@ func _lay(m: Node3D, at: Vector3, yaw: float) -> void:
 		fig.rest_joints()
 		_still_clip(fig, "knock_down", 1.0)
 		m.global_transform = Transform3D(Basis(Vector3.UP, yaw) * body_axes(m).inverse(), at)
+	fig._leg_caps()            # (no clip steps him: his trousers and boots onto his legs as they lie, not as he was carried)
 	# the hips over the spot, the body on the ground
 	var hips := _bone_world(m, "Hips")
 	var gy := float((party.get("ground_y") as Callable).call(at.x, at.z))
@@ -606,6 +607,8 @@ func _pose_captive(m: Node3D, _vel: Vector3, dt: float) -> bool:
 			fig.play(str(rec["clip"]))
 			fig.looping = str(rec["clip"])
 		fig._process(clampf(dt, 0.0, 0.05))
+	else:
+		fig.settle_cloth(clampf(dt, 0.0, 0.05))
 	return true
 
 

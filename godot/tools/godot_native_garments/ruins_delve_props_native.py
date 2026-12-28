@@ -1754,14 +1754,14 @@ def build_all_24_props() -> List[Dict[str, Any]]:
             "hand": "R",
             "kind": "tool",
             "grip": "wide",
-            "point": [0.0, 0.026, 0.044],
+            "point": [0.026, 0.012, 0.044],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "historians",
             "culture_label": "Order of Historians",
             "subset": "Order Containment & Provisions",
         },
         stage_nodes=bite_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.026, 0.044), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.026, 0.012, 0.044), {"socket": "Bite_Pos"})],
     ))
 
     # 24. Sip_HistorianSaffronThermosFlask (`hand: "R"`, `Sip_0..2`)
@@ -1803,14 +1803,14 @@ def build_all_24_props() -> List[Dict[str, Any]]:
             "kind": "tool",
             "grip": "wide",
             "upright": [0, 1, 0],
-            "point": [fx, 0.118, 0.0],
+            "point": [0.041, 0.118, -0.015],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "historians",
             "culture_label": "Order of Historians",
             "subset": "Order Containment & Provisions",
         },
         stage_nodes=sip_stages,
-        marker_nodes=[("Sip_Pos", (fx, 0.118, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.041, 0.118, -0.015), {"socket": "Sip_Pos"})],
     ))
 
     return props

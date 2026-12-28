@@ -200,21 +200,29 @@ stopped, when far off and with it off; one who sat close by leaves the lap behin
   62 % in the full step.
 - On the middle meshes (20 to 24 m) a skirt can show through the tunic over it as its wearer walks, the full step's too.
 
-## The lap: a seated crowd figure's cloth, `KCharFigure._chains_lap` (2026-12-24)
+## The lap: a seated crowd figure's cloth, `KCharFigure._chains_lap` (2026-12-24, two sessions' joined 2026-12-28)
 
 Past its near pose a seated crowd figure's chains hung at their rest, down through the thighs: over 47 long garments (the
 hem a fifth of the shin past the knee or more; both bodies, six seats) 26 to 35 % of a sitter's thighs were under cloth. At
 its near pose each chain was turned as one line to clear the raised leg, and stood out past the knee like a tent, by up to
-1.7 lengths of the thigh.
+1.7 lengths of the thigh. Of the two cures, photographed side by side in four poses, the full step's own lap (`_lay_lap`) is
+the tidier on whoever sits, and the other's, link by link, does for the poses the full step has no lap for.
 
 - **When** (`_seated`), the hips upright: both thighs more than 45 degrees out from hanging and neither behind the figure
   (one sits, rides, rows, squats), or one of them before it, more than 57 degrees with the hips low (a lunge, a crouch) or
   more than 78 (one kneels, climbs), till it is under 41. Of the 539 clips 45 have a lap throughout and 157 for a part
   of the way; a walk or a run never has.
-- **What:** each chain is turned joint by joint. A link hangs from the one above it as the garment was cut, turned out from
-  the body by the least that keeps it off the thighs, the knees and the shins (balls along them), so the cloth lies along
-  the lap and falls from the knee. A chain over a thigh goes the thigh's way. The lean for the air is added as above. No
-  link turns faster than 8 radians a second (`LAP_RATE`): laid at once, a hem sprang half a metre as its wearer sat down.
+- **Whoever sits, on something or on the ground** (`_lap_frame`: the thighs out together, the trunk up, the weight behind the
+  heels) has the strips where the full step lets them settle (`_lap_crowd`): along the thighs, over the knees and down, the
+  back's sat on. On the ground, what reaches it lies out along it, gathered up. The shader is told which garments lie so
+  (`kcLp`): it spans the cloth from thigh to thigh, and holds it over the floor (`kcLf`).
+- **Whoever rides, kneels, squats or climbs** has each chain turned joint by joint. A link hangs from the one above it as the
+  garment was cut, turned out from the body by the least that keeps it off the thighs, the knees and the shins (balls along
+  them). A chain over a thigh goes the thigh's way. The lean for the air is added as above.
+- **On its way** no link turns faster than 8 radians a second (`LAP_RATE`), 7 as the cloth is laid on a lap or let off it
+  (`LAP_TURN`), and none is drawn along the one above it by more than half a metre a second (`LAP_DRAW`): laid at once, a hem
+  sprang half a metre as its wearer sat down. What it is eased from is where the last lap put it (`_links_at`), not where the
+  joint is found: the posture has moved that meanwhile (`_shift_joint`), and the strips went off a little further every step.
 - **Where:** wherever the figure's own meshes are drawn, the near pose and the middle meshes. The lap is laid again only
   when a knee or an ankle has moved 12 mm from the hips.
 - **The far mesh** (`KCharFar._cloth_rides`) hangs a chain's bones on the joints its garment is weighed to (the hips, the
@@ -225,13 +233,24 @@ its near pose each chain was turned as one line to clear the raised leg, and sto
   keeps the layers apart; decimated and without it they cut through each other. Of the trousers under five long coats 13 to
   47 % showed through, now 0 to 6 %; of the skin of grown thighs 9 to 44 % through four skirts and kilts and the top over
   them, now 0 to 3 % (cross-legged and on a camel 6 and 8 % in one of them).
-- **Thighs under cloth, before and after** (means a seat): past the near pose, the 47 long garments 26-35 % and 92-100 %, 81
-  shorter ones 27-46 % and 78-83 %. In the far mesh, long garments: seated 26-37 % and 93-100 %, walking 81-87 % and 100 %
-  (after: 13 of them tried).
-- **Cost a step**: with the other poses', in the section above. A far mesh whose garments are cached takes about 6.1 ms to
-  build (5.8 before).
+- **Thighs under cloth**, before the joining (means a seat): past the near pose, the 47 long garments 26-35 % and 92-100 %,
+  81 shorter ones 27-46 % and 78-83 %. In the far mesh, long garments: seated 26-37 % and 93-100 %, walking 81-87 % and
+  100 % (after: 13 of them tried).
+- **Thighs with cloth on them** (no farther than a hand over the skin), of one who sits cross-legged or talks on the ground,
+  link by link and with the full step's lap: a long skirt 58-61 % and 92-97 %, a kilt to the knee 67-75 % and 61-81 %, two
+  long coats 89-100 % (after).
+- **Cost a step**, microseconds, the mean of five outfits, link by link and with the full step's lap, on one machine in turn:
+  standing (50), walking (56) and running (55) at the near pose the same. Seated on a bench 29 and 28 to 56, drinking there 40
+  and 52 to 90, talking on the ground 67 and 125; past the near pose 14 and 24, 23 and 32, 40 and 79. A far mesh whose
+  garments are cached takes about 6.1 ms to build (5.8 before).
 
-`crowd_lap_test.gd` (headless, 54/54): grown men and women in a long coat, a kilt or a skirt, children of nine in the kilt
-or the skirt: the thighs covered and the cloth falling from the knees at the near pose and past it, the far mesh of a sitter
-and of a walker, nothing under a garment showing through it there. That the cloth hangs again once the figure is up is
-`crowd_hang_test.gd`'s.
+`crowd_lap_test.gd` (headless): grown men and women in a long coat, a kilt or a skirt, children of nine in the kilt or the
+skirt: the thighs covered and the cloth falling from the knees at the near pose and past it, the far mesh of a sitter and of
+a walker, nothing under a garment showing through it there. That the cloth hangs again once the figure is up is
+`crowd_hang_test.gd`'s. `seated_lap_test.gd` (headless): the Beast Riders' elders on a stool and cross-legged, in the full step,
+the near pose and past it: the coat laid on the lap, no strip folded or under the ground, hanging again once up; no lap in a
+walk or a crouch; and a sitter who leans and shifts past the near pose never a leg far from under it. `ground_sit_test.gd`: on
+the ground, the garment on the legs and over the floor as the shader draws it, and going down and up with its wearer.
+
+**Left as it is:** in the last step of getting up from the ground, as the cloth goes back to hanging (or to the full step), a
+long coat's hem still goes up to 29 cm in a thirtieth of a second (35 before): the strips lie over the forward leg till then.

@@ -124,5 +124,6 @@ front, the camp at midday).
 figure past 22 m is one decimated, vertex-coloured mesh, past 38 m the far figures of one body and clip share one posed
 skeleton, and the band's people are drawn to 160 m.
 
-Still open: the children are drawn with adult bodies (the crowd has no child body); the region's rocks are not kept off
+Still open: the children are drawn with adult bodies (since 2026-12-27 the crowd has a child's body to give, for a spawn spec
+with an `age`; the bands' pool asks for none: `_pool_groups` and `_hand_out` in `godot/isles/is_sim_layer.gd` are the pattern); the region's rocks are not kept off
 the camp grounds (a boulder can stand among the tents); the stand-ins of `PROPS-NEEDED.md`.

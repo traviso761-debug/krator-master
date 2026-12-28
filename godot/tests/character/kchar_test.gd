@@ -330,6 +330,8 @@ func _init() -> void:
 		var fore := 9.0
 		for k in 39:
 			fig._process(1.0 / 30.0)
+			if String(fig.player.current_animation) != "parry_2h":      # (its last frame is out: the idle after it)
+				break
 			var la: Vector3 = fig._gp(fig.skeleton.find_bone("LeftForeArm")).origin
 			var lb: Vector3 = fig._gp(fig.skeleton.find_bone("LeftHand")).origin
 			var ra: Vector3 = fig._gp(fig.skeleton.find_bone("RightForeArm")).origin

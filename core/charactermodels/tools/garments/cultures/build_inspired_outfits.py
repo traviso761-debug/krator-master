@@ -1669,6 +1669,7 @@ def _legacy_assemble_garment(gid, label, slot, culture, parts, covers_hair=False
             top_span = BP_GL[:, 1].max() - BP_GL[:, 1].min()
             y_cut = 0.36 * top_span if entry.get('long') else 0.48 * top_span
             tris = tris[(BP_GL[BT[tris], 1] > BP_GL[:, 1].min() + y_cut).all(1)]
+            tris = make_mpfb.open_cuffs(RIG, BP_GL, BT, tris, str(out_glb), loose=bool(cloth_out))
             entry['hide'] = make_mpfb.bits(len(BT), tris)
             entry['hides'] = int(len(tris))
             entry['hide_by'] = 'rays'

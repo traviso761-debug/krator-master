@@ -594,6 +594,11 @@ area you are about to change.
   in one step, a foot jumped 9 cm at the end of a climb): `play()` sets its clock to the new clip's position.
 - **Judge a jump by the steps before it, not by a distance alone**: a hand at the end of a swing goes 5 cm a step quite
   smoothly. Compare a joint's step with its longest of the three before.
+- **Someone gestures, then walks on the spot (2026-12-26)** → a clip that plays once goes back to `KCharFigure.looping`,
+  the last loop played: for whoever has just walked up, the walk. Every town crowd did it after `take`, `drink`,
+  `ual_consume` or `agree`, and one look at a sip did not show it: watch a clip past its end. The shared crowd leaves
+  one who stands the idle to go back to as it begins a clip (`sim_crowd.gd` `_begin_clip`); a host that changes a clip
+  itself sets `fig.looping` too.
 - **Two `@src` clips side by side swapped places** when each was inserted by counting the clips built so far; give
   every clip a place (its source's index in the build order) and sort once.
 
@@ -638,6 +643,18 @@ area you are about to change.
   the face (head-joint frame, turned with the head) by the arm's two-bone solve, the hand keeping its turn. Weight it
   by time spans, not by how near the clip brings the hand: Bow shot's draw is 20 cm above the head, and the reach to the
   quiver passes the face. Hold the weight to the loose and ease out after it, or the hand drifts off before the shot.
+- **A goblet's rim at the eyes, a skewer's first piece by the ear (2026-12-25)** → the clip's `face.point` is the plain
+  cup's, 6 cm up the handle. A prop of another size brings its own `point` (`props.json`) to the lips. The points had been
+  written by eye and nothing read them: 58 of 60 vessels had theirs inside the open mouth or on the rim's far side, and 14
+  of 63 foods off their first bite. Measure a number on the model before the first code that reads it, and keep a check
+  that does (`godot/tests/character/sip_contact_test.gd`).
+- **An empty fist at the lips and the cup down by the hip (2026-12-25)** → a sip or a bite clip lifts the hand its `face`
+  record names (`drink` and `ual_consume` the left, `sit_drink` the right), and an activity's row names one hand for all of
+  them: 47 of 239 cases had it wrong. Do not swap the row, or the seated clip goes wrong instead: hold
+  `KCharFigure.hold_for(clip, prop)`. A table in code that picks the clip itself (`sw_sim_layer.gd`) names the hand by it.
+- **Godot 4.7.2's `TriangleMesh` queries pass over small triangles without an error** (an epsilon on the area):
+  `intersect_ray` under 5 mm2, `intersect_segment` under 5 mm2 divided by its length in metres (250 mm2 for a 2 cm one).
+  A cup's rim is made of those: ask a copy of the mesh at 1000 times its size.
 - **A symmetric prop's "upright" chosen one way only flipped it 140 degrees** (the bow held top limb down) → take the
   nearer of either end up.
 - **A keep-out pass that starts afresh each frame flips sides**: Block 2's sword, pushed out of the head by turning the
@@ -796,12 +813,23 @@ area you are about to change.
   the skeleton, kit and `pieces/<body>/anims.glb` (no meshes), set `_caps = KChar.colliders(...)`, step `_process`
   at 30 Hz, and write the joints relative to the hips; the page does the same with `f.update(1/30)` on a hidden
   figure. Within 0.2 mm on 28 clip/body cases is what a faithful port gives; anything larger is a real difference.
+- **A fallback hides a lookup that finds nothing (2026-12-26)** → the crowd asked `activities.json` for its acts beside the
+  `activities` key, not under it: 0 of 202 were found, and its built-in lists played instead, with no error. A table with a
+  fallback needs a check that counts what it finds (`crowd_acts_test.gd`). And look at what a repaired lookup lets in: the
+  IDLE row has fifteen stances where the crowd's list had four, and four of the new ones are a fighter's.
 - **A variable name already used earlier in a GDScript function** (`tr`, `ru`) is a parse error that makes the whole
   class unresolvable ("Could not resolve class"), so every script using it fails: load the script alone to see why.
 - **Never write to a clip that figures share** (2026-12-24). A crowd's figures of one body share an `AnimationLibrary`, and any
   write to an `Animation` in it, `loop_mode` set to what it already was included, has the `AnimationPlayer` of every one of them go
   through all its clips again on its next step: 48 ms for forty people with 525 clips, at each start of a clip. Compare first
   (`KCharFigure.play` does); `crowd_activity_test.gd` listens for the library's `animation_changed`.
+- **A pull that moved items' `hide` leaves the skin's regions stale** (`refresh_base_cover.py --check`: STALE REGIONS; the wrist
+  rule of 2026-12-25 moved 7,499 records): `merge_native_overlay.py --base-only` rebuilds the git-ignored bin from the kits
+  as they are, in a minute, and writes no JSON.
+- **Skin through a loose top's sleeve near a thigh** → the push, not the hide: `kc_push` moves cloth and never skin, and a
+  thigh's capsule took a robe's sleeve off the wrist on the lap. A sleeve's `CUSTOM1.y` is stored below 0 (cloth the arm's
+  bones hold: `KCharFigure._build`), and such cloth takes only the arms' own capsules. Shoot the frame with the push off
+  before blaming a hide.
 
 ## 11. Publishing the pages
 
@@ -1116,6 +1144,32 @@ repeated. Each block goes at the end of the section with the same number.
 - **Animation clips: a lean-back clip (net hauling) fell 20 cm short of the gunwale.** `idle_4` already leans back.
   Measure the catch point against the hands of the shortest body (scale the reach by `arm_len / 0.537`), drop the hips
   and solve the legs to the planted ankles, rather than adding more spine lean.
+- **Animation clips: a made clip that hangs head down (2026-12-25).** `_Rig.turn` took the parent of the root, -1, as an
+  index: it read the last joint, a thumb of the spare arms, and threw the body over in the three clips that turn the
+  `Hips` (the date palm's climber, the banqueter, the trench swimmer). Fixed in `make_pieces.py`; any code that goes
+  through `c.parents[j]` must treat the root apart. Turn the hips **before** the legs are solved to planted feet: a turn
+  after the solve swings the feet along. Checks: `tools/tests/test_clip_root_turn.py` (the rig, no pieces needed) and
+  `godot/tests/character/clip_upright_test.gd` (the drawn figure). The second fails on a checkout whose `anims.glb` is
+  older than the fix and names the `append_clips.py` command, which now also takes a clip of a
+  `godot/tools/build_*_character_clips.py` builder by its key.
+- **Animation clips: a record in `clips.json` without its builder (2026-12-26).** Fourteen clips of the Ring Sea and
+  Throne peoples came in with their records and no script, so they were only in the `anims.glb` of the machine that
+  baked them. Commit the `*_clips.py` (or `godot/tools/build_*_character_clips.py`) with the records:
+  `tools/tests/test_made_clips.py` fails on a made clip without a builder and on a held prop that no data file has. The
+  fourteen were written again in `core/charactermodels/tools/ringsea_throne_clips.py` (`append_clips.py --kinds
+  ringsea_throne`; that replaces them in `anims.glb`, so first copy one that still holds the old ones).
+- **Animation clips: pose a standing figure for how the game draws it.** After the clip, `data/posture.json` bends the
+  chest 22 to 24 degrees forward and drops the shoulders by 30: both hands move 6 to 10 cm, and 3 to 7 cm apart from
+  each other, so a left hand put on the right one's shaft in the clip misses it on the figure. `_Stand` in
+  `ringsea_throne_clips.py` allows for it: `stand` (upright, feet level), `beside` (the left hand on what the right one
+  holds), `face`, `on_knee`, `over_floor`. Start a new standing clip from it.
+- **Animation clips: leave room for what the game does to a held prop.** `_blade_clear` turns the wrist until a gun's
+  `stock` is clear of both upper arms (about 10 cm from the arm's line): a gun clamped under the arm had its barrel
+  thrown up by 19 to 30 degrees, and one held low at the hip with the elbow back by 2. `_off_hand` pushes an empty hand
+  12 cm off a prop's `blade` span: a second hand on the shaft needs the prop's `support` and the clip's `two_hands`, or
+  a place outside the span. `_hang` and `_stand_up` turn the hand to keep a hanging or upright prop level.
+- **Animation clips: a sip needs a `face` record in `clips.json`** (hand, `"at": "sip"`, the cup's rim as `point`, `when`).
+  Without one the generator's own reach left the banqueter's cup 9 to 17 cm short of the lips, and the drink never goes down.
 - **Animation clips: there is no `mp._Rz`.** Define a local `_Rz`. On the canonical rig `_Rz(sd * a)` (with
   `sd = mp._side(c) = -1`) tilts the top toward the figure's left; check the sign on a stick sheet before a GPU shot.
 - **Props: an activity's prop is the whole activity's, not one clip's.** Giving GUARD a spear put a spear in every guard's
@@ -1140,6 +1194,7 @@ repeated. Each block goes at the end of the section with the same number.
 - **Godot twin: a stale skin-cover bin fails `refresh_base_cover.py --check`.** The hero branch's check failed in a checkout
   whose git-ignored `pieces/<body>/base_godot_native.gshapes.bin` dated from 12-02. Copying the refreshed bins from the
   checkout that made them (back up the old ones first) made it pass; a full `merge_native_overlay.py` was not needed.
+  Since 2026-12-24 a stale table no longer leaves skin drawn (the figure reads the items' own hides, below); stale regions can.
 - **Godot twin (OPEN): the teeth are untextured.** `TeethUpper` and `TeethLower` carry a plain `StandardMaterial3D` with no
   albedo texture, so `ehighlands_world_test`'s "zero untextured opaque non-metal StandardMaterial3D surfaces" fails. It
   predates the megalith and hero merges. Any world test running that audit over scenes with the figure (party, creator, the
@@ -1294,3 +1349,31 @@ repeated. Each block goes at the end of the section with the same number.
 - **Blender's glTF import of a skinned GLB under a scaled armature double-scales the mesh** (the raptor came back 2.3 times too long); Godot follows the spec and is right. Frame a Blender preview by the bounding box and never measure sizes there.
 - **Blender's Python has no PIL**: dump JSON inside Blender, plot or compose in system Python run with `-I`.
 - **PowerShell reports exit 9 or 255 when Blender (or `commit.py`) writes to stderr** though the job succeeded: read the job's own last line (`CARE DONE`, the commit hash), not `$?`.
+
+## Sweep 2026-12-24 additions (seated coats: Skyroost's elders)
+
+- **Skin shows through trousers at a bent knee** → look at the skin's cover before the push. `kcS` 0 on the trousers (no squeeze
+  toward the leg capsules) left the patches as they were: a sharply bent knee's skin stands outside the trousers from the
+  skinning alone (their rows are 6-7 cm apart there), so the skin under them has to be hidden. The figure read which regions
+  an item hides from a table in the git-ignored `base_godot_native.gshapes.bin`, and a bin older than the outfit hid nothing
+  under it. `KCharFigure._hidden_by` now asks the item's own `hide` bits. To see which it is, count the marks in the
+  figure's `hide_tex`, or shoot the figure with its skin mesh hidden.
+- **A seated coat is laid, not settled.** Its strips' targets hang plumb, so on one who sits they run through the thighs and the
+  seat, and the collisions leave the hem folded and inside out. `_lay_lap` puts each strip along the body instead (over the
+  thighs, down off the knees, under the seat) and `_chain_pose` turns the joints to it. Do not tune stiffness for a seat.
+- **Cloth between two push capsules that touch crumples** (under the seat, between the thighs): each pushes it out from its own
+  axis, the left one to the right and the right one back. On a lap the pair pushes as one, straight out (`jo` in `kc_push`).
+- **Three steps draw a crowd's cloth; shoot each.** `KratorSimCrowd` runs a figure in full within `cloth_hero_dist`, in the cheap
+  step (`step_crowd_lod(dt, true)`) to 18 m, in the far one past that. A fix seen on a talker says nothing of the one behind:
+  set `cloth_hero_dist` to 1000 for the first, 0 for the second, 0 with `near_ik_max` 0 for the third. Many towns set it to 0.
+- **A coat on a lap has no slack** (2026-12-27). Past the near pose a hanging coat waits until a joint has gone 2.5 cm (`TOLD_M`); one
+  laid on the legs is laid again after 1 cm (`TOLD_LAP_M`). Two branches merged with the one rule for both passed every headless
+  test, and knees, trousers and hands came through the lap. It starts right and goes wrong as the sitter shifts: shoot one some
+  seconds into the clip, beside the same frame of each branch.
+- **The cheap and far steps hang the strips from the fitted rest** (`p`), not the postured one (`r`): they do not run `_posture`,
+  and with `r` a man's coat stood back off his legs in every crowd past the full step.
+- **A seat is told by the body's balance, not by the thighs' angle or the clip's name** (`_lap_frame`): a crouch and a crouched walk
+  have both thighs up as well, with the feet under the hips. Add a new seated clip to `SEATS` in
+  `godot/tests/character/seated_lap_test.gd`.
+- **Shooting old code beside new**: a second project folder of symlinks to `godot/`'s own entries, with real copies of the changed
+  files at HEAD's version (the folders above them real too), runs both in one session on the same pieces and import cache.

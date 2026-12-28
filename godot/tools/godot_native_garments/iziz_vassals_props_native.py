@@ -1051,8 +1051,11 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         mats: Sequence[Dict[str, Any]],
         stages: Optional[Sequence[Tuple[str, gnat.NativePropMesh, Tuple[float, float, float], Dict[str, Any]]]] = None,
         markers: Optional[Sequence[Tuple[str, Tuple[float, float, float], Dict[str, Any]]]] = None,
+        point: Optional[List[float]] = None,
     ) -> None:
-        props.append(_export_prop_glb(pid, m, mats, core_meta[pid], stage_nodes=stages, marker_nodes=markers))
+        # point: this model's own rim or first bite, where it lies elsewhere than on the older model props.json describes
+        meta = core_meta[pid] if point is None else {**core_meta[pid], "point": point}
+        props.append(_export_prop_glb(pid, m, mats, meta, stage_nodes=stages, marker_nodes=markers))
 
     # -------------------- PART A.1: IZANI & LEGION (17) --------------------
     # 1. msh_izani_crab_boarding_corvus_pike (blade [0.79, 1.33])
@@ -1402,7 +1405,7 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         markers=[("Slot_Part_0", (0.012, 0.020, 0.005), {"slot": "Slot_Part_0"})],
     )
 
-    # 41. dil_zeer_porous_cooler_jar (`Sip_0..2`, `point: [0.046, 0.125, 0.0]`)
+    # 41. dil_zeer_porous_cooler_jar (`Sip_0..2`, `point: [0.076, 0.126, -0.023]`)
     v_zeer = gnat.NativePropMesh()
     zx = 0.046
     _add_lathe_y(
@@ -1434,7 +1437,8 @@ def build_all_69_props() -> List[Dict[str, Any]]:
             {"color": "#5ca6bd", "metallic": 0.04, "roughness": 0.08, "relief": "watered_fluted"},
         ],
         stages=zeer_stages,
-        markers=[("Sip_Pos", (0.046, 0.125, 0.0), {"socket": "Sip_Pos"})],
+        markers=[("Sip_Pos", (0.076, 0.126, -0.023), {"socket": "Sip_Pos"})],
+        point=[0.076, 0.126, -0.023],
     )
 
     # 42. cut_hyperbamboo_billhook (blade [0.20, 0.58] — forward-hooked inner concave edge toward +Z)
@@ -1470,7 +1474,7 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         markers=[("Bite_Pos", (0.032, 0.036, 0.044), {"socket": "Bite_Pos"})],
     )
 
-    # 44. bowl_brinelamp_gourd (`Sip_0..2`, `point: [0.04, 0.095, 0.0]`)
+    # 44. bowl_brinelamp_gourd (`Sip_0..2`, `point: [0.056, 0.096, -0.012]`)
     v_grd = gnat.NativePropMesh()
     gx = 0.040
     _add_lathe_y(
@@ -1500,7 +1504,8 @@ def build_all_69_props() -> List[Dict[str, Any]]:
             {"color": "#649e48", "metallic": 0.02, "roughness": 0.12, "emissive": "#4a8c38", "emissive_energy": 0.45},
         ],
         stages=grd_stages,
-        markers=[("Sip_Pos", (0.040, 0.095, 0.0), {"socket": "Sip_Pos"})],
+        markers=[("Sip_Pos", (0.056, 0.096, -0.012), {"socket": "Sip_Pos"})],
+        point=[0.056, 0.096, -0.012],
     )
 
     # 45. brass_astrolabe (`grip: "flat"`, `upright: [1,0,0]`)
@@ -1564,7 +1569,7 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         ],
     )
 
-    # 48. pleasure_sorbet_goblet (`Bite_0..2`, `point: [0.036, 0.092, 0.0]`)
+    # 48. pleasure_sorbet_goblet (`Bite_0..2`, `point: [0.045, 0.089, 0.025]`)
     v_gob = gnat.NativePropMesh()
     gx_s = 0.036
     _add_lathe_y(
@@ -1599,7 +1604,8 @@ def build_all_69_props() -> List[Dict[str, Any]]:
             {"color": "#b21d38", "metallic": 0.00, "roughness": 0.26, "relief": "salamander_scute"},
         ],
         stages=gob_stages,
-        markers=[("Bite_Pos", (0.036, 0.092, 0.0), {"socket": "Bite_Pos"})],
+        markers=[("Bite_Pos", (0.045, 0.089, 0.025), {"socket": "Bite_Pos"})],
+        point=[0.045, 0.089, 0.025],
     )
 
     # -------------------- PART B: 21 NET-NEW PROPS & PROGRESSIVE EDIBLES --------------------
@@ -2011,12 +2017,12 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         {
             "label": "Garum-Glazed Rosemary & Black-Olive Izani Focaccia",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.028, 0.036],
+            "point": [0.036, 0.012, 0.040],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "izani", "culture_label": "Izani (Iziz)", "subset": "Iziz & Vassal Cuisine",
         },
         stage_nodes=foc_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.028, 0.036), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.036, 0.012, 0.040), {"socket": "Bite_Pos"})],
     ))
 
     # 66. Bite_MarrPlantainCrabEmpanada (`Vessel` + `Bite_0..2`)
@@ -2047,12 +2053,12 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         {
             "label": "Porta Marr Fried Plantain & Spiced Estuary-Crab Empanada",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.030, 0.038],
+            "point": [0.035, 0.014, 0.027],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "izani", "culture_label": "Porta Marr", "subset": "Iziz & Vassal Cuisine",
         },
         stage_nodes=emp_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.030, 0.038), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.035, 0.014, 0.027), {"socket": "Bite_Pos"})],
     ))
 
     # 67. Bite_TaliaHoneyPistachioBaklava (`Vessel` + `Bite_0..2`)
@@ -2077,12 +2083,12 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         {
             "label": "Talia Silver-Niello Saucer of Honey & Crushed-Pistachio Baklava",
             "hand": "R", "kind": "tool", "grip": "wide",
-            "point": [0.0, 0.026, 0.034],
+            "point": [0.024, 0.010, 0.034],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
             "people": "izani", "culture_label": "Talia", "subset": "Iziz & Vassal Cuisine",
         },
         stage_nodes=bak_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.026, 0.034), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.024, 0.010, 0.034), {"socket": "Bite_Pos"})],
     ))
 
     # 68. Sip_MarrSpicedCacaoRromCup (`Vessel` + `Sip_0..2`)
@@ -2118,12 +2124,12 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         {
             "label": "Porta Marr Azulejo Cup of Frothy Spiced Cacao & Dark Rrom",
             "hand": "R", "kind": "tool", "grip": "wide", "upright": [0, 1, 0],
-            "point": [cx_m, 0.088, 0.0],
+            "point": [0.063, 0.088, -0.028],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "izani", "culture_label": "Porta Marr", "subset": "Iziz & Vassal Cuisine",
         },
         stage_nodes=cac_stages,
-        marker_nodes=[("Sip_Pos", (cx_m, 0.088, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.063, 0.088, -0.028), {"socket": "Sip_Pos"})],
     ))
 
     # 69. Sip_DilihanCitronZeerCooler (`Vessel` + `Sip_0..2`)
@@ -2160,12 +2166,12 @@ def build_all_69_props() -> List[Dict[str, Any]]:
         {
             "label": "Dilihan Brass-Rimmed Evaporative Red-Clay Tumbler of Citron Zeer Water",
             "hand": "R", "kind": "tool", "grip": "wide", "upright": [0, 1, 0],
-            "point": [cx_d, 0.096, 0.0],
+            "point": [0.061, 0.096, -0.026],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
             "people": "izani", "culture_label": "Dilihan Province", "subset": "Iziz & Vassal Cuisine",
         },
         stage_nodes=dil_stages,
-        marker_nodes=[("Sip_Pos", (cx_d, 0.096, 0.0), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.061, 0.096, -0.026), {"socket": "Sip_Pos"})],
     ))
 
     return props

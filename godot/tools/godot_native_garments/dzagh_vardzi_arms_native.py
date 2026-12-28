@@ -1183,11 +1183,12 @@ def build_all_dzagh_vardzi_props() -> List[Dict[str, Any]]:
             "label": "Silver-and-Nephrite Khantsi Horn of Century-Buried Mep'e-Qvevri Brandy",
             "slot": "hand", "hand": "R", "kind": "cup",
             "upright": [0, 1, 0],
-            "point": [0.024, 0.140, 0.025],
+            "point": [0.064, 0.145, -0.011],
+            "point_l": [0.065, -0.125, -0.056],
             "edible": {"kind": "drink", "mode": "drink", "stages": ["Sip_0", "Sip_1", "Sip_2"]},
         },
         stage_nodes=sip_stages,
-        marker_nodes=[("Sip_Pos", (0.024, 0.140, 0.025), {"socket": "Sip_Pos"})],
+        marker_nodes=[("Sip_Pos", (0.064, 0.145, -0.011), {"socket": "Sip_Pos"})],
     ))
 
     # 12. `dv_apricot_walnut_churchkhela` (`kind: "food"`, `hand: "R"`, apricot-walnut *churchkhela* & *shotis puri* skewer w/ `Bite_0/1/2`)
@@ -1232,11 +1233,11 @@ def build_all_dzagh_vardzi_props() -> List[Dict[str, Any]]:
         {
             "label": "Sunny-Wall Apricot-Badagi & Walnut Churchkhela on Shotis Puri Skewer",
             "slot": "hand", "hand": "R", "kind": "food",
-            "point": [0.0, 0.215, 0.0],
+            "point": [0.024, 0.201, 0.003],
             "edible": {"kind": "food", "mode": "eat", "stages": ["Bite_0", "Bite_1", "Bite_2"]},
         },
         stage_nodes=bite_stages,
-        marker_nodes=[("Bite_Pos", (0.0, 0.215, 0.0), {"socket": "Bite_Pos"})],
+        marker_nodes=[("Bite_Pos", (0.024, 0.201, 0.003), {"socket": "Bite_Pos"})],
     ))
 
     # 13. `dv_nephrite_weregild_slab` (`kind: "tool"`, `hand: "R"`, sawn polished emerald-nephrite tally-slab w/ gold-skarn clasp & `Slot_Slab_0`)

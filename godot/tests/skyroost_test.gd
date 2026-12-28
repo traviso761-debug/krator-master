@@ -590,6 +590,26 @@ func _town() -> void:
 		ok(worst >= float(floors[act]), "every trade at its place for %s (worst %s %.0f%%, floor %.0f%%)" % [act, worst_r,
 				100.0 * worst, 100.0 * float(floors[act])])
 	ok(int(day["airborne"]) == 0, "nobody walks through the air over the day (%d samples)" % int(day["airborne"]))
+	# the evening's company as that day walked to it: the farmers and the children are there by seven, the tree's grown-ups
+	# climb to the council deck for most of an hour, and the children are in bed by then
+	var twos: Dictionary = day["twos"]
+	ok(int(twos[19.0]) == 16 and int(twos[20.0]) == 34,
+			"the evening's company is in twos, both sitting or both standing, turned to each other near enough to talk (%d of 16 at 19:00, %d of 34 at 20:00)" % [
+			twos[19.0], twos[20.0]])
+	# a jump of the clock sets them down the same way, and they stay so
+	tw.warp(20.0)
+	for k in 20:
+		tw.step(0.25, 20.0, Vector3(0, 9999, 0))
+	ok(_in_twos(tw) == int(twos[20.0]), "set down in the evening by a jump of the clock, they face each other still five seconds on (%d of 34)" % _in_twos(tw))
+	var nearest := INF
+	for p: Dictionary in tw.people:
+		for q: Dictionary in tw.people:
+			if int(q["i"]) > int(p["i"]) and String(p["act"]) == "company" and String(q["act"]) == "company":
+				nearest = minf(nearest, (p["pos"] as Vector3).distance_to(q["pos"]))
+	ok(nearest > 1.2, "nobody in it on top of anybody else (the nearest two %.2f m apart)" % nearest)
+	# negative: one of them turned to the rail leaves two with nobody to talk to
+	tw.people[0]["yaw"] = float(tw.people[0]["yaw"]) + PI * 0.5
+	ok(_in_twos(tw) == int(twos[20.0]) - 2, "negative: one turned away leaves two with nobody to talk to (%d in twos)" % _in_twos(tw))
 	# negative: the same day with nobody leaving early for meals falls below the floor
 	tw.lead = false
 	tw.set_clock(game_x)
@@ -625,10 +645,22 @@ func _town() -> void:
 			if Vector2(at.x - T.base.x, at.z - T.base.z).length() < 90.0:
 				farm_on_tree += 1
 	ok(farm_on_tree == 0, "the farmers' day is all at the farm (%d of it on the tree)" % farm_on_tree)
-	# the figures (the embodied crowd; needs godot/data/characters/pieces)
+	# the figures (the embodied crowd; needs godot/data/characters/pieces), each where its own person is, also when one is missing
+	# from among them
 	ok(tw.figures() == 40, "forty figures in the crowd (%d)" % tw.figures())
 	_sitting(tw)
 	_facing(tw)
+	var npcs: Array = tw.crowd.get("npcs")
+	for gone in 2:
+		tw.step(0.02, 10.0, Vector3.ZERO)
+		var astray := 0
+		for e: Dictionary in npcs:
+			var own: Array = tw.people.filter(func(p: Dictionary) -> bool: return p["id"] == String(e["id"]))
+			if own.size() != 1 or e["world_pos"] != own[0]["pos"] or e["talk_name"] != own[0]["person_name"]:
+				astray += 1
+		ok(astray == 0, "every figure is its own person's (%d of %d not%s)" % [astray, npcs.size(), ", one figure gone" if gone else ""])
+		if gone == 0 and not npcs.is_empty():
+			(npcs.pop_at(npcs.size() / 2)["actor"] as Node).queue_free()
 	# lights: on only where people are awake after dark
 	tw.warp(20.0)
 	tw.sync_lights(-0.3)
@@ -760,7 +792,7 @@ static func _off_of(p: Dictionary, to: Vector3) -> float:
 ## Steps the town from `from_h` to `to_h` at its own clock in one-second steps. For each trade and act: the share of the
 ## act's scheduled hours (SkTown.scheduled) its people spent standing at the act's place; and the share of its waking
 ## hours spent on the way (walking or on the lift). Also counts the samples with someone in the air
-## (SkTown.airborne_walkers).
+## (SkTown.airborne_walkers), and those in twos (_in_twos) at two hours of the evening.
 func _day_shares(tw: SkTown, from_h: float, to_h: float) -> Dictionary:
 	tw.warp(from_h)
 	var hr := from_h
@@ -768,10 +800,14 @@ func _day_shares(tw: SkTown, from_h: float, to_h: float) -> Dictionary:
 	var tally := {}
 	var way := {}
 	var airborne := 0
+	var twos := {}
 	while hr < to_h:
 		hr += tw.clock_x * dt / 3600.0
 		tw.step(dt, hr, Vector3(0, 9999, 0))
 		airborne += tw.airborne_walkers()
+		for h: float in [19.0, 20.0]:
+			if hr >= h and not twos.has(h):
+				twos[h] = _in_twos(tw)
 		for p: Dictionary in tw.people:
 			var s := tw.scheduled(p, hr)
 			var key := "%s|%s" % [p["role"], s["act"]]
@@ -797,4 +833,20 @@ func _day_shares(tw: SkTown, from_h: float, to_h: float) -> Dictionary:
 			shares[r] = {}
 		var v: Array = tally[key]
 		(shares[r] as Dictionary)[key.get_slice("|", 1)] = float(v[1]) / float(maxi(1, int(v[0])))
-	return {"shares": shares, "airborne": airborne, "way": way_share}
+	return {"shares": shares, "airborne": airborne, "way": way_share, "twos": twos}
+
+
+## Those of the evening's company who have someone within 2.4 m (the children keep their places across the hearth's ring), sitting
+## or standing as they do, each looking at the other (within 9 degrees).
+func _in_twos(tw: SkTown) -> int:
+	var here := tw.people.filter(func(p: Dictionary) -> bool: return String(p["act"]) == "company" and not bool(p["moving"]))
+	var n := 0
+	for p: Dictionary in here:
+		for q: Dictionary in here:
+			var to := (q["pos"] as Vector3) - (p["pos"] as Vector3)
+			if q == p or String(q["clip"]) != String(p["clip"]) or to.length() > 2.4:
+				continue
+			if absf(angle_difference(float(p["yaw"]), atan2(to.x, to.z))) < 0.16 and absf(angle_difference(float(q["yaw"]), atan2(-to.x, -to.z))) < 0.16:
+				n += 1
+				break
+	return n

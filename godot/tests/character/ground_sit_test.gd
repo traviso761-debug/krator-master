@@ -7,8 +7,9 @@ extends "res://tests/character/lying_test.gd"
 ## through the whole of the clip: the seat and the legs are on the ground, no hand is in it, and all ranges sit alike. As
 ## one sits down and as one changes to another way of sitting nothing jumps or goes deep into the ground; on a slope they
 ## sit along it; up again, or on a bench, they are as those who never sat there. A skirt, a kilt and a long coat lie on the
-## legs and the ground, not through it. PASS or FAIL per check; a garment whose git-ignored piece is not in the checkout is
-## skipped. (The towns' own people: tests/skyroost_test.gd, tests/catchbowl/bands_test.gd.)
+## legs and the ground, not through it and not over them like a tent. PASS or FAIL per check; a garment whose git-ignored
+## piece is not in the checkout, and a child's where no child can be drawn for want of its shapes, is skipped. (The towns' own
+## people: tests/skyroost_test.gd, tests/catchbowl/bands_test.gd.)
 const Lap := preload("res://tests/character/crowd_lap_test.gd")
 const CLIPS := ["sit_crosslegged", "ual_sit_talk"]      # what the towns seat them in: one at rest, one who talks
 const RANGES := {"near": 4.0, "light": 12.0, "far": 30.0, "shared": 60.0}
@@ -21,7 +22,7 @@ const DIP := -0.06               # ... and a leg into the ground on the way
 const UP := KratorSimCrowd.DOWN_S + 0.2      # seconds: up from the ground, or down on it
 const WALKS := 0.22              # ... as one walks up and off (a walker's own foot goes 0.18)
 const CLOTH := -0.04             # a garment may be in the ground (what is sat on)
-const COVER := 0.8               # of the thighs, front and outside, under a garment that covers them
+const ON := 0.17                 # metres from the middle of a thigh: what is farther off does not lie on it (Lap.cover_of: how much has to)
 const HEM := 0.18                # metres its hem may go in a thirtieth of a second as one sits down and gets up
 const TILT := Vector3(0.12, 1.0, -0.14)      # a slope of 10 degrees: its way up
 # body, years (0: grown), top, legs, the garment looked at: its slot
@@ -299,8 +300,11 @@ func _garments() -> void:
 	var seen := 0
 	for row: Array in WORN:
 		var who := "%s, %s, %s" % [row[0], "grown" if row[1] == 0 else "%d years" % row[1], row[2] if row[4] == "torso" else row[3]]
-		var e: Dictionary = (crowd.get("npcs") as Array).filter(func(o: Dictionary) -> bool: return o["body"] == row[0] and int(o["age"] if o.get("age") != null else 0) == row[1])[0]
-		var fig: KCharFigure = e["fig"]
+		var of: Array = (crowd.get("npcs") as Array).filter(func(o: Dictionary) -> bool: return o["body"] == row[0] and int(o["age"] if o.get("age") != null else 0) == row[1])
+		if of.is_empty():
+			print("SKIP  ", who, ": no child can be drawn in this checkout, a grown one stands in")
+			continue
+		var fig: KCharFigure = of[0]["fig"]
 		_strip(fig, {"torso": row[2], "legs": row[3]})
 		var there := true
 		for slot: String in ["torso", "legs"]:
@@ -320,13 +324,13 @@ func _garments() -> void:
 			for range_: String in ["near", "light"]:
 				_run(RANGES[range_], "idle", UP, false)
 				var down := _hem_goes(fig, range_, clip, 60, worn)
-				var tri := Lap.drawn(fig, worn)
+				var tri := Lap.held(fig, worn)
 				var low := INF
 				for p in tri:
 					low = minf(low, (fig.skeleton.global_transform * p).y)
-				var c := Lap.covered(fig, tri)
-				ok("%s, %s, %s: it lies on the legs and the ground" % [who, clip, range_], low >= CLOTH * fig.size and c >= COVER,
-					"%.0f mm over the ground at the lowest, %d %% of the thighs covered" % [low * 1000.0, roundi(c * 100.0)])
+				var c := Lap.covered(fig, tri, ON * fig.size)
+				ok("%s, %s, %s: it lies on the legs and the ground" % [who, clip, range_], low >= CLOTH * fig.size and c >= Lap.cover_of(row[3] if row[4] == "legs" else row[2]),
+					"%.0f mm over the ground at the lowest, on %d %% of the thighs" % [low * 1000.0, roundi(c * 100.0)])
 				var again := _hem_goes(fig, range_, "idle", 45, worn)
 				var most := maxf(down.x, again.x)
 				low = minf(down.y, again.y)
@@ -353,7 +357,7 @@ func _hem_goes(fig: KCharFigure, range_: String, clip: String, steps: int, worn:
 			most = maxf(most, _apart(was, now))
 		was = now
 		if k % 3 == 0 and k < 30:
-			for p in Lap.drawn(fig, worn):
+			for p in Lap.held(fig, worn):
 				low = minf(low, (fig.skeleton.global_transform * p).y)
 	return Vector2(most, low)
 

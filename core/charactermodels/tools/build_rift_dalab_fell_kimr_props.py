@@ -1938,13 +1938,14 @@ def build_08_liz_shang_jue_spore_cup():
         'R', 'fist', 'lizardmen', 'Lizardmen', 'Lizardmen Shang-Bronze & Chitin Props',
         upright=[0, 1, 0],
         point=[0.0, 0.085, 0.125],
+        point_l=[0.0, -0.085, -0.125],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
 
 
 def build_09_liz_pressed_lakecake_skewer():
-    """#09 liz_pressed_lakecake_skewer (L, fist, Bite_0..2, point:[0.0, 0.235, 0.0]):
+    """#09 liz_pressed_lakecake_skewer (L, fist, Bite_0..2, point:[0.033, 0.227, 0.0]):
        0.08x0.07x0.34 m snout-safe 34 cm carved bone spit of pressed algal lakecake & pink frillpod coins."""
     atlas = PbrAtlas1024()
     # Top Hero: Roasted olive-emerald pressed algal lakecake surface w/ toasted marsh-seed crust!
@@ -1990,7 +1991,7 @@ def build_09_liz_pressed_lakecake_skewer():
 
     # 3 Progressive Bite Stages stacked from tip (Bite_0 around y=+0.235) down toward guard (Bite_2 around y=+0.112)!
     stage_specs = [
-        ('Bite_0', 0.228, 0.0, 12.0),   # Top morsel right at snout-safe point [0, 0.235, 0]!
+        ('Bite_0', 0.228, 0.0, 12.0),   # Top morsel, bitten at its outer side: point [0.033, 0.227, 0]
         ('Bite_1', 0.168, 1, -18.0),    # Middle morsel
         ('Bite_2', 0.108, 2, 16.0),     # Lower morsel
     ]
@@ -2016,7 +2017,7 @@ def build_09_liz_pressed_lakecake_skewer():
         'liz_pressed_lakecake_skewer',
         'Snout-Safe Carved Hexapod-Bone Skewer of Pressed Algal Lakecake & Pink Frillpod Coins',
         'L', 'fist', 'lizardmen', 'Lizardmen', 'Lizardmen Shang-Bronze & Chitin Props',
-        point=[0.0, 0.235, 0.0],
+        point=[0.033, 0.227, 0.0],
         edible={'kind': 'food', 'mode': 'eat', 'stages': ['Bite_0', 'Bite_1', 'Bite_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -2624,7 +2625,7 @@ def build_17_dalab_rattle_coffee_gourd():
         'Dalab Stepped-Fret Terracotta Kero Mug of Dark Roasted Rattlepod Coffee',
         'R', 'wide', 'dalabites', 'Dalab', 'Dalab Sacred & Civic Props',
         upright=[0, 1, 0],
-        point=[0.038, 0.082, 0.045],
+        point=[0.080, 0.083, -0.033],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -2691,7 +2692,8 @@ def build_18_dalab_acorn_flamecake_wedge():
         'dalab_acorn_flamecake_wedge',
         'Sprawl-Oak Leached Acorn Solar Flatbread Glazed with Crimson Flame-Parasol',
         'L', 'wide', 'dalabites', 'Dalab', 'Dalab Sacred & Civic Props',
-        point=[0.025, 0.0, 0.095],
+        point=[0.034, 0.0, 0.115],
+        point_l=[0.034, 0.0, 0.115],
         edible={'kind': 'food', 'mode': 'eat', 'stages': ['Bite_0', 'Bite_1', 'Bite_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -3355,7 +3357,8 @@ def build_26_fg_wildcat_boast_aurochs_horn():
         'Wildcat Roadsign-Banded (`NO SKABS`) Aurochs Horn of Alecap Boast-Draught',
         'R', 'wide', 'fellgangs', 'Fellgangs', 'Fellgang Mountain & Salvage Props',
         upright=[0, 1, 0],
-        point=[0.026, 0.118, 0.058],
+        point=[0.073, 0.120, -0.003],
+        point_l=[0.073, -0.120, -0.071],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -3430,7 +3433,7 @@ def build_27_fg_bellseed_starberry_bannock():
         'fg_bellseed_starberry_bannock',
         'Fellgang Griddle-Baked Bellfir-Seed & Frostoat Bannock with Violet-Teal Starberry Compote',
         'L', 'flat', 'fellgangs', 'Fellgangs', 'Fellgang Mountain & Salvage Props',
-        point=[0.032, 0.0, 0.068],
+        point=[0.030, 0.0, 0.080],
         edible={'kind': 'food', 'mode': 'eat', 'stages': ['Bite_0', 'Bite_1', 'Bite_2']},
     )
     return scene, atlas.encode_blobs(), entry
@@ -4213,7 +4216,8 @@ def build_37_kimr_melyn_horn_cup():
         'Kimr Etched Aurochs Horn Cup Foaming with Saffron Fermented `Melyn Brw` Melon Beer',
         'R', 'wide', 'kimr', 'Kimr', 'Kimr Zero-Metal Megafauna Panoply',
         upright=[0, 1, 0],
-        point=[0.026, 0.096, 0.042],
+        point=[0.065, 0.095, -0.013],
+        point_l=[0.065, -0.090, -0.049],
         edible={'kind': 'drink', 'mode': 'drink', 'stages': ['Sip_0', 'Sip_1', 'Sip_2']},
     )
     return scene, atlas.encode_blobs(zero_metal=True), entry
@@ -4303,7 +4307,7 @@ def build_38_kimr_wild_melyn_wedge():
         'kimr_wild_melyn_wedge',
         'Labyrinth Ribbed Green-Rind Crescent Wedge of Giant Saffron `Melyn` Melon',
         'L', 'wide', 'kimr', 'Kimr', 'Kimr Zero-Metal Megafauna Panoply',
-        point=[0.068, 0.045, 0.0],
+        point=[0.066, 0.068, 0.0],
         edible={'kind': 'food', 'mode': 'eat', 'stages': ['Bite_0', 'Bite_1', 'Bite_2']},
     )
     return scene, atlas.encode_blobs(zero_metal=True), entry
@@ -4411,7 +4415,7 @@ def verify_written_glb(glb_path, entry, blobs):
     if pid == 'liz_shang_jue_spore_cup':
         assert entry.get('point') == [0.0, 0.085, 0.125], f"{pid}: wrong snout-safe point!"
     if pid == 'liz_pressed_lakecake_skewer':
-        assert entry.get('point') == [0.0, 0.235, 0.0], f"{pid}: wrong snout-safe point!"
+        assert entry.get('point') == [0.033, 0.227, 0.0], f"{pid}: wrong snout-safe point!"
 
     # Enforce Kimr strict Zero-Metal law (0.00 metalness on all 10 pure zero-metal Kimr props!)
     if entry['people'] == 'kimr' and pid != 'kimr_counter_turquoise_tally_staff':

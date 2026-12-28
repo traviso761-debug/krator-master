@@ -1,4 +1,8 @@
 {
- "gap": 25,
+ "gap": 122,
+ "godot_only": [
+  "kcLf",
+  "kcLp"
+ ],
  "note": "literals in one push shader copy and not the other (tools/check_twin.py); lower it as the twin converges"
 }

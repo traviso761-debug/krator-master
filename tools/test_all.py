@@ -134,6 +134,10 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                'res://tests/water/ktide_test.gd', 'res://tests/water/ktsunami_test.gd',
                'res://tests/water/falls_case_test.gd', 'res://tests/water/gaps_test.gd', 'res://tests/door/door_test.gd',
                'res://tests/shaders/library_test.gd', 'res://tests/anim/anim_test.gd', 'res://tests/motion/motion_test.gd',
+               # a held cup's rim or a food's first bite at the lips (props.json point; skipped where the character pieces are not: not in git)
+               'res://tests/character/sip_contact_test.gd',
+               # what a town crowd plays and holds at a stop: activities.json's rows (skipped where the character pieces are not)
+               'res://tests/character/crowd_acts_test.gd',
                # a test and its arguments (after Godot's --): Pylon's sheet on Iziz's page, through the city test (core/export/README.md)
                ('res://tests/export/iziz_test.gd', '--case=world-pylon', '--sheet'),
                ('res://tests/export/iziz_test.gd', '--case=world-talia', '--sheet'),
@@ -157,6 +161,19 @@ GODOT_TESTS = ['res://tests/kresult_test.gd', 'res://tests/qa/random_views_test.
                # core/modhouse P7 and P8: modular houses drawn from draw-list packs, and the player's houses (twins of the JS)
                'res://tests/kmod_draw_test.gd', 'res://tests/kmod_builder_test.gd',
                'res://tests/kmod_kits_test.gd', 'res://tests/kmod_furniture_test.gd',
+               # made clips the right way up on the drawn figure (skipped where the character pieces are not: they are not in git)
+               'res://tests/character/clip_upright_test.gd',
+               # the shared crowd plays and holds what data/activities.json names for a stop's activity, and the isles' people what
+               # it names for theirs (the drawn parts want those pieces)
+               'res://tests/character/crowd_activity_test.gd', ('res://tests/isle_activities_test.gd', '--no-desert', '--town=valapo'),
+               # children: how they run about where they play (krator/kplay.gd: data alone), and a crowd's child figures (skipped
+               # where the pieces hold no child's shapes); the isles' test above has both together; and Darling's people where the
+               # children cannot be dressed (data alone)
+               'res://tests/kplay_test.gd', 'res://tests/character/crowd_children_test.gd', 'res://tests/kyrene_crowd_test.gd',
+               # a crowd's clothes from near to far, a long coat on a sitter's lap, and those who sit on the ground with their hips on it
+               # (the figures' parts skipped where the pieces are not)
+               'res://tests/character/crowd_hang_test.gd', 'res://tests/character/crowd_lap_test.gd', 'res://tests/character/seated_lap_test.gd',
+               'res://tests/character/ground_sitters_test.gd', 'res://tests/character/ground_sit_test.gd',
                # runtime hexapod & centaur rigging, two-bone planted-foot IK gaits, muscle masses & auto-fit (krator/fauna_autorig.gd)
                'res://tests/fauna_autorig_test.gd']
 # The must-pass cases compare_shots.py scores in the nightly (M4, M5). COMPARE_ASSERT False: the step prints the table and

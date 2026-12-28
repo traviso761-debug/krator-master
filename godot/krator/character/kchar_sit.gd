@@ -383,11 +383,11 @@ func lay(fig: KCharFigure, c: Dictionary, legs: Array, ground: float) -> void:
 		for i in ways.size():
 			var ch: Dictionary = c["chains"][i]
 			var layer: int = CLOAK if slot == "back" else int(ch.get("layer", 0)) + (APRON if slot == "torso" and ch["turn"] == chest else 0)
-			ch["laid"] = PackedVector3Array() if ways[i] == Vector3.ZERO or (ch["p"][-1] as Vector3).y > hip.y \
+			ch["round"] = PackedVector3Array() if ways[i] == Vector3.ZERO or (ch["p"][-1] as Vector3).y > hip.y \
 				else _lay_out(ch, ways[i], legs, ground, LAYER * float(layer), fig.size, low > hip.y * (1.0 - SHORT))
 	for ch: Dictionary in c["chains"]:
 		var tw: Array = ch["tw"]
-		var by: PackedVector3Array = ch["laid"]
+		var by: PackedVector3Array = ch["round"]
 		for i in range(1, by.size()):    # (the first goes with the body, as it breathes; what lies stays where it is)
 			tw[i] = (tw[i] as Vector3).lerp(by[i], smoothstep(0.0, 1.0, k))
 

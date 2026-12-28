@@ -309,25 +309,6 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
-## Children in crowds: merge the fix that is already there *(2026-12-27, `claude/loving-bohr-eqnijc`; the owner: add it here)*
-
-- **A crowd's child is a grown-up in children's clothes, taller than the adults** (by 7% at nine, 13% at five; Skyroost's
-  six show it). Still so on `main` (f044f8ed1) and on `claude/loving-bohr-eqnijc`: `KCharFigure.apply` gives a crowd
-  figure the child's scale but not its shape. In `sleep`, `sit` and `kneel_pray` it also hangs 13 to 47 cm too high.
-- **Two branches fix it and neither is merged: take what is there, do not write a third.** `claude/gallant-edison-maoqja`
-  (73b8b4170, a70d0a206) has a test of its own, `godot/tests/character/crowd_children_test.gd`.
-  `claude/focused-cerf-fmqf9w` (3ef6cabd5) does it another way and also gives Erewhon its children (`er_sim_layer.gd`).
-  They clash in `kchar_figure.gd`, `kchar_native_kits.gd` and `sim_crowd.gd`. Suggested, not tried: the first one's crowd
-  code with the second one's Erewhon.
-- **Watch for, when merging:** the first leaves out a child whose clothes a checkout has not got, and Erewhon hands out
-  its bodies by their place in `npcs`, so everyone after that child would shift (`sk_town.gd` now goes by id there).
-  `hips_k = 1.0 if crowd_lite` (6b75ef36, `claude/awesome-planck-yo0y5p`) was for a child on a grown body's legs: leave it
-  out.
-- **Neither has met the seats of `claude/loving-bohr-eqnijc`** (`KCharFigure.seat_h`, the ground sitters). With both in,
-  run `crowd_children_test`, `ground_sitters_test`, `seat_heights_test`, `crowd_hang_test`, `crowd_lap_test` and `far_mesh_test`, look at
-  a crowd's child sat on the ground and on a low seat, and strike "the children are drawn with adult bodies" from
-  `openworld/catch-bowl/PLAN-BANDS.md`.
-
 ## Open after the 2026-12-17 sweep
 
 - **Dinosaurs into the game** (`tools/dino_trial/TRIAL.md`): `kits/fauna` variants (raptor as `riding-raptor` or Dalab's
@@ -485,6 +466,35 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 **Not checked for want of files:** the footing on Battered Port's docks (`town_footing_test`, `landing_walk_test`: 14 checks) needs
 the git-ignored kit pack; run both where it is.
+
+## Open after the isles' children *(2026-12-27, `claude/gallant-edison-maoqja`; the owner: leave these as todos)*
+
+- **Draw the other towns' children as children**: Loj Twenny leaves its out; Esper, the Battered Port and Skywatch have
+  grown figures stand for theirs, and so have the nomads' bands (`krator/bands/band_people.gd`); Skyroost, Erewhon, Darling and
+  the isles are done. Pattern: `_pool_groups` and `_hand_out`
+  in `godot/isles/is_sim_layer.gd`, play in `godot/krator/kplay.gd`; `core/charactermodels/CHILDREN.md`, "In the towns".
+- **Move Kautoa's gathering spots out of the buildings.** `is_sim_layer.gd` lays a square's 40 spots in a spiral with no look
+  at what is there: 22% of the people on Kautoa's squares stand inside a house, a monument or its base, and 24% of its
+  children at play cannot run (Valapo 3% of both). Valapo's Park 2 (`valapo.p1`) lies under the sea; nobody was seen there.
+- **Look at the isles' children in a full checkout**: with the real house models, the grown Islanders' own clothes and a real
+  GPU, and run `kchar_test.gd` and the drawn half of `seats_test.gd`; the cloud container had not the files for these.
+
+## Open after the roll-up of the seated, sleeve, clip and sipping branches *(2026-12-27, `claude/awesome-planck-yo0y5p`)*
+
+- **`activities.json` names a clip `look` that no body has**: in ALARM, and in KEEP for `monk_crimson` and `monk_beacon`. The
+  crowd plays the row's other clips there. Make the clip (a lookout's slow scan) or name one that is there.
+- **The bandits' waterskin wants a pose of its own** (`qirba_waterskin`): it hangs from its sling, and in the lifted hand the bag
+  goes through the neck.
+- **Before `main`: the tests in a full checkout** (the owner, 2026-12-27: wait for them). The cloud container had not the
+  children's clothes, the giant or most prop models. In this order:
+  1. Copy both bodies' `anims.glb` away, then rebuild the git-ignored pieces: `append_clips.py --kinds ringsea_throne
+     climb_date_palm_harvest banquet_recline_toast cflit_trench_breaststroke_glide` (`core/charactermodels/README.md`, "Files") and
+     `merge_native_overlay.py --base-only` (`core/charactermodels/KNOWN_ISSUES.md`).
+  2. `python tools/test_all.py --nightly`. Without `--nightly` it runs no Godot test. One step fails on `main` (f044f8ed1) too:
+     `check_budgets` (the page of `kits/shumari` is over its cap).
+  3. The ones that are in no list, each through a lane: `godot_native_kits_test`, `phase1_pbr_bevel_test`, `outlaw_heroes_test`,
+     `chain_sway_test`, `kchar_test` (all in `godot/tests/character/`), `seats_test`, `skyroost_test`, `kyrene_people_test`. Judge a
+     failure against the same test on `main`.
 
 ## Ride along with the next Godot refresh build
 
