@@ -39,7 +39,8 @@ const BARE := {
 	"chasm": "light fall her her2 lamphouse bridge cave behind soup",
 	"bowl": "year tree gate hand.back steps",
 	"street": "cords thisyear orchard.gate baths.cats baths.towels seals.paths orchard.tree orchard.flowers",
-	"walls": "fore.grille fore.fall fore.spring fore.boats",
+	"walls": "fore.grille fore.fall fore.spring fore.boats fore.dry",
+	"land": "steps gate.#",
 	"shells": "mint.measures harem.front.pans mint.front seals.front viz.front viz.garden.plan envoys.front guard.front guard.arms.front guard.hay.outside guard.keep guard.beds harem.front.circle harem.front.bays harem.front.leaf harem.front.forgotten harem.front.behind harem.front.council",
 }
 
@@ -225,6 +226,18 @@ const H := {
 	},
 	"bowl": {
 		"hand": {"max": 6.0, "r": 1.6},
+	},
+	"land": {
+		"water.1": {"box": [-1.64, -37.32, -52.40, 1.64, -36.80, -50.26]},
+		"water.2": {"box": [-1.64, -45.23, -60.49, 1.64, -44.71, -58.35]},
+		"water.3": {"box": [-1.64, -53.15, -68.57, 1.64, -52.63, -66.43]},
+		"water.4": {"box": [-1.64, -61.07, -76.66, 1.64, -60.55, -74.52]},
+		"water.5": {"box": [-1.64, -68.99, -84.75, 1.64, -68.47, -82.61]},
+		"water.6": {"box": [-1.64, -76.90, -92.83, 1.64, -76.38, -90.69]},
+		"water.7": {"box": [-1.64, -84.82, -100.92, 1.64, -84.30, -98.78]},
+		"trough": {"box": [-16.12, -33.36, -46.03, -10.03, -32.72, -44.91]},
+		"beasts": {"box": [4.28, -84.82, -102.52, 9.52, -84.15, -101.53]},
+		"tea": {"box": [11.44, -32.73, -46.00, 12.94, -32.60, -45.10]},
 	},
 	"walls": {
 		"fore.drum.w": {"r": 0.8},

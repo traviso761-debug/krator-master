@@ -2,6 +2,16 @@ extends RefCounted
 ## THE WORDS OF THE GARDENS: the Night Garden, the Rills, the Old Forest and its temple, the Chasm, the Bowl. The voice, its rules and the table's shape: cd_words.gd
 
 const W := {
+	# ------------------------------------------------------------------ the steps up from the town
+	"land": {
+		"steps": ["the steps", "Seven times they part, and seven times they come together again, and at every landing one has to say whether one goes left or right. It makes no difference; I asked. At the fourth I stood for some time all the same."],
+		"water.#": ["the water on the steps", "It comes out of the wall, chatters down a slab cut in scales, lies still in a basin for as long as one takes to look at it, and goes away through the floor. One storey lower it does it all again. Seven times, and every mouth is of another colour, and it comes out of the last as clear as out of the first."],
+		"seat.#": ["a seat in the wall", "Fourteen of them, two to a storey, each with a blanket and a lamp. The stones keep the wind off. I sat down in the third I came to, having told the first two that I was not tired.", "Sit down"],
+		"gate.#": ["the gap half way up", "Half way, on either side, there is a gap in the rail, and through it a path to the town's own terrace. From here one can still go home without anybody having noticed. The slate in the gap is trodden hollow."],
+		"trough": ["the carriers' trough", "Hold a hand under it", "Six spouts out of the wall overhead, one trough, and four jars that nobody is minding. What the carriers leave runs on under the floor and comes out again one landing lower. I looked for the man who counts the jars. There is none. I went on thinking about that for two storeys."],
+		"tea": ["the tea on the terrace", "Boards over a dry trough, a kettle, nine cups upside down, and a saucer with three coins in it. The owner has gone across to the other side for water. One pours for oneself, I suppose, and tries to look honest doing it."],
+		"beasts": ["the trough at the foot", "What is left of the water after seven storeys goes to whoever has carried something as far as this and is let no further. It is a long trough, and a low one, and the slate along its rim has been polished by chins."],
+	},
 	# ------------------------------------------------------------------ the night garden
 	"night": {
 		"pool": ["the black water", "It was ordered without a bottom. The Keeper of Waters said that she had none in store. So it is a hand deep, and black, and has no rim, and the Dome hangs in it upside down over a sky that goes down for ever. One may walk out into it. I did, holding up my coat, and stood among the stars with wet feet."],

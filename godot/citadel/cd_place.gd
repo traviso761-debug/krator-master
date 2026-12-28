@@ -8,14 +8,24 @@ const TOWN_Z := 404.0
 const OVER := 170.0
 const LAKE := -520.0             # the lake's level in the open world
 
-## the last stretch of the Golden Way is a stair of ours, 326 steps from the porch down to the shelf where the town's road leaves off climbing (cd_z_land.gd `_golden_way`)
-const WAY_TOP := Vector3(0.0, -29.4, -39.63)      # (a finger before the edge of the porch: a foot climbing so steeply stumbles over an edge that stands out of the slope)
+## the last stretch of the Golden Way is ours: the steps from the porch down to the shelf where the town's road leaves off climbing (cd_steps.gd), seven storeys of them,
+## each before and below the last; the rail of the uppermost flight's wall, that of the lowest one's, the front of the square at the foot
+const WAY_TOP := Vector3(0.0, -29.4, -39.63)
 const WAY_DROP := 55.42
-const WAY_RUN := 57.05
+const STAGES := 7
+const STEPS_FROM := -44.9
+const STEPS_TO := -101.5
+const PLAZA := -106.0
+const WAY_FOOT := Vector3(0.0, -85.17, -106.72)      # its last step, in the dust of the road
 ## what is the citadel's own, in the plan's metres: the walls and a pace round them, the forebuilding on its bench, that stair
 const SITE := Rect2(-212.0, -3.0, 424.0, 250.0)
 const FORE := Rect2(-36.0, -50.0, 72.0, 55.0)
-const STAIR := Rect2(-5.5, -96.68, 11.0, 58.68)
+const STAIR := Rect2(-17.6, -106.72, 35.2, 68.72)
+## its outline a hand's breadth off its walls: what is planted goes as far as that
+static func on_steps(x: float, z: float, by := 0.5) -> bool:
+	return z < -38.0 and z > WAY_FOOT.z - by and absf(x) < (17.0 if z > -53.0 - by else 13.4) + by
+
+
 ## the arches that bring the water, the pool it settles in, the cut from the river (cd_z_walls.gd `_aqueduct`): their lines, and half their breadth
 const LINES := [[2.2, [[262.0, 398.0], [209.5, 246.0]]], [1.6, [[305.0, 408.0], [284.0, 404.0], [268.6, 399.4]]]]
 const POOL := [262.0, 398.0, 8.4]

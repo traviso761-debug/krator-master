@@ -42,8 +42,8 @@ the open world site."* So `godot/citadel.tscn` opens on its own, with its cliff,
 | wall line X -208..208, Z 0..244 | the present `xa_slate_wall` line, x -208..208, z 404..648 |
 | north gate (0, 0), south gate (0, 244) | where the Golden Way and the South March avenue already arrive |
 
-- Nothing is built outside the wall line but the forebuilding on the cliff (Z -52..0, X -34..34), the last stretch of the Golden Way (a stair of 326 steps,
-  Z -96.7..-39.6, X -5.5..5.5), the outfall under it, and the last arches of the aqueduct with the pool and the cut that feed them (X 209..305, Z 236..408).
+- Nothing is built outside the wall line but the forebuilding on the cliff (Z -52..0, X -34..34), the last stretch of the Golden Way (the Seven Waters, a
+  double stair of 322 risers that parts and comes together seven times, Z -106.7..-38, X -13.4..13.4, the uppermost terraces to 17), the outfall over it, and the last arches of the aqueduct with the pool and the cut that feed them (X 209..305, Z 236..408).
 - The drawn ground meets the town's own heights along the wall.
 
 **In the open world** it is the same scene, zone for zone, hung where the town of Erehwon has its old palace: `xanadu_open.gd ... -- --drawn --citadel` (off without
@@ -52,7 +52,7 @@ the flag). `cd_place.gd` holds the rules, and the standalone scene's town goes b
 - *The ground.* The open world's is one sheet with a corner every four metres and cannot have a hole. Within the walls, under the porch and at the four gates it is let
   down half a metre under the lowest floor near each corner (`data/mount.bin`, measured from what is drawn: `tools/make_mount.py`); outside not one corner moves.
 - *The town.* `Place.trim` leaves out, by their footprints, what stands on the site: 245 lots (148 of them garden plots; 41 lie outside the walls, under the aqueduct and by the forebuilding), 13 stations, 5 set
-  pieces, 12 lamps; the Golden Way's ramp ends at the foot of our stair, and two lanes at the forebuilding's sides. The file of the town is not touched.
+  pieces, 12 lamps; the Golden Way's ramp ends at the foot of our stair, two lanes at the forebuilding's sides, and one that comes along the hill meets the stair half way up on either hand. The file of the town is not touched.
 - *Coming and going* (`cd_mount.gd`, `cd_mounted.gd`). Every zone is drawn on a worker, then a zone a frame comes into the scene, then the people. It goes when the town
   goes; the household with its stores and purses, one's bag, and what one has seen and done are kept. Its hour is the world's; its walker, camera and sky are the world's.
 - *The eye* (`cd_lent.gd`). Within its rooms the citadel has its own exposure, fog and glow, laid over the world's environment at the end of each frame and taken off
@@ -134,7 +134,7 @@ The test: could it be photographed in Isfahan, Samarkand, Jaipur, Lhasa, Cusco o
 North at the top. The court of ceremony is the axis, pleasure and prayer lie west of it, work east, and a chasm divides the palace from the government.
 
 ```
-            cliff, outfall, the Golden Way's stair
+            the lake, the Seven Waters (the stair), cliff, outfall
  ----------------------[ North Gate ]--------------------------------
 | Harem   the Dome's  |                      | Treasury   Bowl of     |
 | house    pool       |  Court of the        |  and mint   Climates    |
@@ -189,6 +189,10 @@ place-stone every 41 cm along its straight runs. Both arms end at **the Swallow*
 river is its end, turning once round and going down into the dark. The caves and the **Sunless Sea**, the cistern under the court, are what is under it. Its spill
 leaves by the cliff and is the upper town's drinking water.
 
+**The Seven Waters** *(proposed)*: 20 L/s of it come down with those who go up. Out of the outfall's basin through six spouts into the carriers' trough, under the floor of the first landing, and from there
+through seven mouths, one to a storey of the stair: down a slab cut in scales, into a basin, along a runnel over the landing, and through the floor again. Below the last it goes into the town's own conduit, and what is
+over into a trough for the beasts. No pump anywhere: 52 m of fall for 1.6 m of pipe.
+
 **Out.** What is dirty never meets what is sacred: kitchen, bath and privy water have their own drain down the Chasm's foot to a settling pit and a second mouth in the cliff. The
 baths' warm water passes under the Bowl of Climates first and warms it.
 
@@ -198,6 +202,11 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
 
 **The way in**
 
+- **The Seven Waters**, the stair up from the town. *A choice that makes no difference, seven times.* On each landing the stair parts, goes out to a terrace on either hand, and comes together again eight metres higher, round a wall with a
+  mouth of water in it. From the lake it is a chain of seven white lozenges with red edges, hung from the forebuilding's door. Each storey has the colour of an Order, on the risers, round its mouth, in its two seats and in what hangs over its
+  walls: crimson at the lake, then saffron, gold, green, turquoise, azure, and violet under the porch; the eighth, white, is the porch's own spring, where the first cup is free *(p)*. Fourteen seats in the walls, each with a blanket and a lamp.
+  Half way, on either hand, there is a gap in the rail and a path to the town's own terrace: from there one can still go home without anybody having noticed *(p)*. At the head two twin basins: in the western one the water stands; the eastern
+  one runs over for nine days in spring, and for the rest of the year somebody dries apricots in it *(p)*.
 - **The forebuilding and the North Gate.** Banded brick on the cliff, the road coming up inside it. In each tower a prayer wheel turns in an open slot; between them one deep front of tile, and a throat of dark oxblood lacquer behind it. The company is called the
   **Biwēr** after its cry (*Biwer! Biwer!*) *(p)*. The towers' two round lights go slowly over the lake, so that the boats know where they are *(p)*. No two towers beside each other wear the same figure in their brick *(p)*.
 - **The porch on the way up.** Halfway up the forebuilding one comes out of the stair behind the waterfall, into a rose room under a blue vault with gold stars, a dado of turquoise tile and
@@ -579,7 +588,8 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/draw_section.py` | the citadel cut open on its axis over its ground floor, and its roofs and gardens from above, both by the scene's own camera (`plans/section.jpg`; the second is not drawn yet) |
 | `tools/look_round.gd` | stands an eye wherever a visitor can stand and finds what shows them its back: a wall seen from behind, a stair without an underside, a hole (`krator/look_audit.gd` does the looking) |
 | `tools/bad_points.gd` | points of a mesh without a normal or a tangent, or with both along one line: a pixel that comes out of them has no colour, and the glow makes a white ball of it |
-| `cd_doors.gd`, `tools/make_lacquer.py` | a door in every doorway that has a frame for one: 102, seven of them nobody sees. Each wears on this side the colour of the room behind it, painted with a plant or inlaid; they open by `[E]`, by walking at them, and before whoever lives here, stand open by day where many go, and what lies behind a shut one is not drawn (off with `--fx-off=cd_doors`) |
+| `cd_doors.gd`, `tools/make_lacquer.py` | a door in every doorway that has a frame for one: 103, seven of them nobody sees. Each wears on this side the colour of the room behind it, painted with a plant or inlaid; they open by `[E]`, by walking at them, and before whoever lives here, stand open by day where many go, and what lies behind a shut one is not drawn (off with `--fx-off=cd_doors`) |
+| `cd_steps.gd` | the Seven Waters: the stair up from the town, seven storeys alike but for their colour. Its levels and its way are functions (`y(n)`, `z0(n)`, `way(sides)`), which the seam's test walks by; the standalone scene's hill (`cd_z_land.gd`) and the open world's (`cd_z_road.gd`) both call it |
 | `cd_alph.gd`, `tools/make_mural.py` with `mural_*.py`, `shaders/cd_alph*.gdshader`, `cd_dusk.gdshader` | the painted river of the Long Passage: what stands where along it, as data; the 71 figures it is made of, drawn by code into one sheet; the wall, the figures and the tiles that darken by lot |
 | `cd_audio.gd`, `tools/make_sound.py` with `snd_*.py`, `data/sound/` | what one hears (below, "The sound"): 183 short sounds made by code, none recorded, and the part that says which of them reach one's ear, from where and through what (off with `--fx-off=cd_sound`) |
 | `tools/listen.gd`, `tools/snd_see.py` | stands somewhere at an hour and records what the building plays there; draws a sound as a picture |

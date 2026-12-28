@@ -45,6 +45,10 @@ const PLACES := {
 	"sea": [0.0, 50.0, -9.5, "the Sunless Sea"],
 	"outfall": [-11.5, -15.0, -10.75, "the outfall"],
 	"city": [-11.5, -41.6, -29.0, "the upper town's basin"],
+	"carriers": [-13.1, -45.5, -32.86, "the water carriers' trough"],
+	"steps": [0.0, -48.4, -32.95, "the first mouth on the steps"],
+	"seventh": [0.0, -99.6, -84.42, "the last of the seven basins"],
+	"town": [0.0, -106.0, -84.9, "the town's own conduit"],
 	# the servants', and what comes of it
 	"tank": [-6.0, 240.0, 17.4, "the servants' tank"],
 	"kitchens": [40.0, 130.0, -1.4, "the kitchens"],
@@ -103,6 +107,10 @@ const LINES := [
 	["swallow", "sea", "fall", 108.0, [], {}],
 	["sea", "outfall", "channel", 275.0, [1.2, 0.5], {}],
 	["outfall", "city", "fall", 275.0, [], {}],
+	["city", "carriers", "fall", 20.0, [], {}],
+	["carriers", "steps", "pipe", 20.0, [0.25], {}],
+	["steps", "seventh", "stair", 20.0, [1.2, 0.02], {}],
+	["seventh", "town", "channel", 20.0, [0.26, 0.09], {}],
 	["tank", "kitchens", "pipe", 8.0, [0.12], {}],
 	["tank", "baths", "pipe", 7.0, [0.15], {}],
 	["tank", "house", "pipe", 5.0, [0.12], {}],
@@ -237,7 +245,7 @@ static func audit(ps := PLACES, ls := LINES) -> Dictionary:
 		if o.get("clean", true) == false:
 			foul[l[1]] = true
 	for id: String in net:
-		if not ["alph", "city", "foul"].has(id) and absf(float(net[id])) > 0.6:
+		if not ["alph", "city", "town", "foul"].has(id) and absf(float(net[id])) > 0.6:
 			faults.append("%s: %+.1f L/s stay there" % [id, net[id]])
 	for l: Array in ls:
 		if foul.has(l[0]) and (l[5] as Dictionary).get("clean", true):
@@ -246,5 +254,5 @@ static func audit(ps := PLACES, ls := LINES) -> Dictionary:
 			faults.append("%s: clean and foul meet there" % l[1])
 	var day := solve(timetable(12.0, 0))
 	var night := solve(timetable(21.0, 0))
-	return {"faults": faults, "in": float(net.get("alph", 0.0)) * -1.0, "city": net.get("city", 0.0), "foul": net.get("foul", 0.0),
+	return {"faults": faults, "in": float(net.get("alph", 0.0)) * -1.0, "city": float(net.get("city", 0.0)) + float(net.get("town", 0.0)), "foul": net.get("foul", 0.0),
 		"kw": night["kw"], "day_fall": day["fall"], "night_fall": night["fall"]}

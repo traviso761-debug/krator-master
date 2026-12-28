@@ -756,6 +756,7 @@ const CD := {
 	"dome.old": {"cs": "cd_fresco", "art": "tr_carn", "lib": "plaster.white_stucco_02", "norm": true, "tint": "1f4a8c", "size": Vector2(0.62, 0.835), "gi": Color(0.05, 0.09, 0.24)},      # the walls of the Pleasure Dome, as they were before the wedding
 	"dome.olds": {"cs": "cd_fresco", "art": "tr_carn", "lib": "plaster.white_stucco_02", "norm": true, "tint": "1f4a8c", "size": Vector2(0.62, 0.835), "rub": Vector2(1.34, 1.74), "age": 0.72, "gi": Color(0.05, 0.09, 0.24)},      # ... where the servants are, and nobody has done them over: rubbed by every tray that has gone by
 	"bo.khat": {"cs": "cd_pic", "art": "bo_khat", "size": Vector2(0.576, 0.165), "metres": true, "rough": 0.34, "age": 0.10, "sat": 0.95, "tint": Vector3(0.92, 0.92, 0.92)},      # rods of brass, bone, ebony and red wood, glued and sawn across: round the rose of the household's instrument
+	"rs.steps": {"cs": "cd_pic", "art": "rs_steps", "size": Vector2(0.64, 1.28), "metres": true, "rough": 0.20, "age": 0.35, "sat": 1.0, "tint": Vector3(0.94, 0.94, 0.94)},      # the risers of the steps from the town: eight strips of .16 m, one under the other
 	"bo.blue": {"cs": "cd_pic", "art": "bo_blue", "size": Vector2(0.64, 0.32), "metres": true, "rough": 0.17, "age": 0.30, "sat": 1.0, "tint": Vector3(0.94, 0.94, 0.94)},
 	"bo.turq": {"cs": "cd_pic", "art": "bo_turq", "size": Vector2(0.64, 0.32), "metres": true, "rough": 0.17, "age": 0.30, "sat": 1.0, "tint": Vector3(0.94, 0.94, 0.94)},
 	"bo.white": {"cs": "cd_pic", "art": "bo_white", "size": Vector2(0.64, 0.32), "metres": true, "rough": 0.17, "age": 0.30, "sat": 1.0, "tint": Vector3(0.94, 0.94, 0.94)},
@@ -794,6 +795,7 @@ const CD := {
 	"food.pear2": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "a07a34", "macro_k": 0.8, "nscale": 0.4, "rough_mul": 0.75, "spec": 0.4},
 	"food.orange2": {"lib": "ceramic.terracotta", "tile": 0.2, "sat": 0.0, "norm": true, "tint": "cc8418", "macro_k": 0.4, "nscale": 0.8, "rough_mul": 0.6, "spec": 0.5},
 	"food.onion2": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "7a4a22", "macro_k": 0.6, "nscale": 0.4, "rough_mul": 0.6, "spec": 0.30},
+	"food.apri": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "a9601f", "macro_k": 1.1, "nscale": 0.8, "rough_mul": 0.8, "spec": 0.35},      # dried apricots
 	"food.plum2": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "4a1a34", "macro_k": 0.4, "nscale": 0.1, "rough_add": 0.30, "spec": 0.35},
 	"food.plum": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "3a1244", "macro_k": 0.3, "nscale": 0.1, "rough_add": 0.25, "spec": 0.4},
 	"food.rose": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "e88aa0", "macro_k": 0.0, "nscale": 0.4, "spec": 0.3},

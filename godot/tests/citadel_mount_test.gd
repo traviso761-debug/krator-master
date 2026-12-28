@@ -6,6 +6,7 @@ extends SceneTree
 ##   (about two minutes; with --paper ten seconds)
 const World := preload("res://citadel/tools/stand_in_world.gd")
 const Place := preload("res://citadel/cd_place.gd")
+const Steps := preload("res://citadel/cd_steps.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const LAID := "res://data/erehwon-city/town-laid.json"
@@ -173,7 +174,7 @@ func _town() -> void:
 	var kept: Dictionary = Place.trim(laid)
 	var road: Array = ((kept["ways"] as Array).filter(func(w: Dictionary) -> bool: return str(w["tag"]) == "Golden Way Upper Ramp"))[0]["pts"]
 	var foot := Vector2(float(road[-1][0]), float(road[-1][1]) - Place.TOWN_Z)
-	var tread := Place.WAY_TOP.y - Place.WAY_DROP
+	var tread := Place.WAY_FOOT.y
 	var over := tread - _high(foot.x, foot.y)
 	ok("the town's road ends where our stair begins, and its last step lies in the ground", absf(foot.x) < 0.1 and absf(foot.y - Place.STAIR.position.y) < 0.1 and over < -0.05 and over > -0.6, "at %s, %.2f m over it" % [foot, over])
 	var flora := Flora.new()
@@ -290,7 +291,7 @@ func _scene() -> void:
 	# up from the road
 	await physics_frame
 	await process_frame
-	var up := [Vector3(0, _high(0, -106) + 0.3, -106), Vector3(0, -82.6, -94.4), Vector3(0, -29.4, -39.2), Vector3(0, -29.4, -36), Vector3(5.2, -29.4, -36), Vector3(29.3, -15.5, -36), Vector3(29.3, -15.5, -32),
+	var up := [Vector3(0, _high(0, -111) + 0.3, -111), Vector3(0, Place.WAY_FOOT.y, Place.WAY_FOOT.z)] + Array(Steps.way()) + [Vector3(0, -29.4, -39.2), Vector3(0, -29.4, -36), Vector3(5.2, -29.4, -36), Vector3(29.3, -15.5, -36), Vector3(29.3, -15.5, -32),
 		Vector3(28, -15.5, -32), Vector3(4.6, -1.5, -32), Vector3(0, -1.5, -26), Vector3(0, -1.5, -6), Vector3(0, -1.5, 8), Vector3(0, -1.5, 24)]
 	_stand(up[0], up[1])
 	await process_frame

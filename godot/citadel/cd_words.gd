@@ -42,6 +42,7 @@ const W := {
 		"fore.spring": ["the spring under the stairs", "Drink", "The first cup is free. Nothing says so. A porter told me, and watched me look for the box with the slot. There is none. It is very cold and tastes of iron, and for the next four days it was the last thing I understood at once."],
 		"fore.boats": ["the boats under the vault", "Whoever has come over the lake in bad weather, and got out at the right end, hangs one up here. Thirty-eight: of reeds, of tin, one of half a nut. They all sail inward. The newest is folded out of a form of our house, and I should like to know who had the presence of mind."],
 		"fore.blades": ["the visitors' blades", "What is worn at the belt is left here. Every blade has a tag of bone with notches in it, and the other half of the tag goes up the stairs in a pocket. I know the system. It is mine, but for the interest.", [["blade", 1], ["tally", 2]]],
+		"fore.dry": ["the dry basin", "The twin of the one over there, tiled like it, and dry but for nine days in spring. It is warm in it, and out of the wind. Eight mats of apricots lie at the bottom, cut side up. They will have been given notice."],
 		"fore.fall": ["the river", "It leaps out of the wall overhead and goes down past the stairs, and one walks up behind it. The Ālph is sacred from end to end; from here down it is also the town's water. I have drunk it for fifty years and had never seen its back."],
 	},
 	# ------------------------------------------------------------------ the north gate

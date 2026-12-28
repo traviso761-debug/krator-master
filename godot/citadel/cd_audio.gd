@@ -65,7 +65,7 @@ const TUBS := ["yard.laundry.tubs", "yard.laundry.coppers"]      # (whatever the
 
 ## what a thing answers when one uses it (cd_things.gd): zone/thing -> [what, how loud as in `cue`]. Whatever is not here has its builder's own sound, or none
 const HAND := {
-	"walls/fore.drum.w": ["brass_turn", 0.8], "walls/fore.drum.e": ["brass_turn", 0.8], "walls/fore.spring": ["pour", 1.0], "gate/hatch": ["wood", 1.0], "gate/wheel.w": ["brass_turn", 0.9], "gate/wheel.e": ["brass_turn", 0.9],
+	"walls/fore.drum.w": ["brass_turn", 0.8], "walls/fore.drum.e": ["brass_turn", 0.8], "walls/fore.spring": ["pour", 1.0], "land/trough": ["pour", 0.8], "gate/hatch": ["wood", 1.0], "gate/wheel.w": ["brass_turn", 0.9], "gate/wheel.e": ["brass_turn", 0.9],
 	"gate/windlass": ["wood_creak", 1.0], "gate/horns": ["horn_low", -14.0], "court/valves": ["brass_turn", 0.7], "court/breath": ["brass_turn", 1.0], "talar/wheel": ["brass_turn", 1.0], "talar/gong": ["gong", 0.0], "talar/ewers": ["pour", 1.0],
 	"waiting/bells": ["bell_small", 0.8], "feast/gong": ["gong", -3.0], "wheel/tree": ["brass_turn", 0.7], "wheel/tea": ["clink", 0.8], "wheel/hoist": ["wood_creak", 0.5], "sultan/hoist": ["wood_creak", 0.5],
 	"divan/abacus": ["wood_click", 0.9], "divan/wheelso": ["wood_creak", 0.9], "divan/wheelsaid": ["wood_creak", 0.9], "upper/cake": ["cloth", 0.8], "dome/dulcimer": ["dulcimer", 1.0], "dome/moon": ["brass_turn", 0.4],

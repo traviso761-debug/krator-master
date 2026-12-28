@@ -10,6 +10,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Town := preload("res://citadel/cd_town.gd")
 const Place := preload("res://citadel/cd_place.gd")
+const Steps := preload("res://citadel/cd_steps.gd")
 const SHADER := preload("res://citadel/shaders/cd_land.gdshader")
 const TEX := "res://data/ground_layers/xanadu/tex/"
 const FINE := Rect2(-240, -140, 480, 144)
@@ -78,7 +79,7 @@ static func build(z: Node3D) -> void:
 	if z.host != null and z.host.has_method("add_water_plane"):
 		z.host.call("add_water_plane", "LakeErehwon", Vector3(0, Ground.LAKE, -3200), Vector2(16000, 10000), Vector3(0.016, 0.075, 0.095), 0.06)
 	_alph(k)
-	_golden_way(z, k)
+	Steps.draw(z, k)
 	var got := Town.build(z)
 	_trees(z)
 	_banks(z)
@@ -90,7 +91,7 @@ static func build(z: Node3D) -> void:
 
 ## where the hill is terraced and sown: as far from the houses as one cares to carry a basket, and where it is not a cliff
 static func _sown(x: float, z: float) -> float:
-	if WALLS.grow(26.0).has_point(v2(x, z)) or absf(x) < 9.0 and z > -110.0 and z < 10.0:
+	if WALLS.grow(26.0).has_point(v2(x, z)) or absf(x) < 9.0 and z > -110.0 and z < 10.0 or Place.on_steps(x, z):
 		return 0.0
 	if absf(x) < 34.0 and z > -60.0 and z < 10.0:      # (either side of the great stairs nothing is sown, but what is steep is planted)
 		return smoothstep(0.34, 0.56, v2(Ground.town(x + 3, z) - Ground.town(x - 3, z), Ground.town(x, z + 3) - Ground.town(x, z - 3)).length() / 6.0)
@@ -130,7 +131,9 @@ static func _cliff(x: float, z: float) -> Vector3:
 	var g := v2(Ground.town(x + 3.0, z) - Ground.town(x - 3.0, z), Ground.town(x, z + 3.0) - Ground.town(x, z - 3.0)) / 6.0
 	var steep := smoothstep(0.5, 1.4, g.length())
 	var edge := minf(minf(x - FINE.position.x, FINE.end.x - x), minf(z - FINE.position.y, FINE.end.y - z))
-	steep *= smoothstep(0.0, 12.0, edge) * smoothstep(0.0, 5.0, absf(x) - 6.0)
+	steep *= smoothstep(0.0, 12.0, edge) * smoothstep(0.0, 5.0, absf(x) - (14.2 if z > -108.0 else 6.0))
+	if absf(x) < 17.2 and z > -44.9:      # (under the floor before the porch, and the two basins)
+		y = minf(y, -30.4)
 	if absf(x) < 44.0:
 		steep *= smoothstep(-43.0, -52.0, z) + smoothstep(33.0, 44.0, absf(x))
 	if steep <= 0.001:
@@ -223,33 +226,6 @@ static func _alph(k: Cd) -> void:
 		L += l
 
 
-## the last stretch of the Golden Way, as the town laid it: a stair as wide as a house, lamps down both its sides
-static func _golden_way(z: Node3D, k: Cd) -> void:
-	var top := Place.WAY_TOP
-	var drop := Place.WAY_DROP
-	var run := Place.WAY_RUN
-	Sets.flight(z, top, v2(0, -1), 9.0, drop, run, {"key": "cu.sl"})
-	var down := v2(-run, -drop).normalized()
-	for s: float in [-1.0, 1.0]:
-		var x := s * 4.5
-		for q: Array in [[x, x + s * 0.7]]:      # its walls, a man high over the steps, down into the ground
-			var a := PackedVector3Array()
-			var b := PackedVector3Array()
-			for t in 9:
-				var p := top + Vector3(0, -drop, -run) * (t / 8.0)
-				a.append(Vector3(q[0], p.y + 0.95, p.z))
-				b.append(Vector3(q[1], p.y + 0.95, p.z))
-			for t in 8:
-				var low := Vector3(0, 12.0, 0)
-				k.quad("pt.wh", a[t] - Vector3(0, 1.2, 0), a[t + 1] - Vector3(0, 1.2, 0), a[t + 1], a[t], Vector3(-s, 0, 0))
-				k.quad("poly", b[t] - low, b[t + 1] - low, b[t + 1], b[t], Vector3(s, 0, 0))
-				k.quad("pt.ma", a[t], a[t + 1], b[t + 1], b[t], Vector3(0, -down.x, down.y).abs())
-				k.sol_hull(PackedVector3Array([a[t], b[t], a[t + 1], b[t + 1], a[t] - low, b[t] - low, a[t + 1] - low, b[t + 1] - low]))
-		for t in 7:
-			var p := top + Vector3(0, -drop, -run) * ((t + 0.5) / 7.0)
-			k.put(Parts.stand_lamp(k, 1.5, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(x + s * 0.35, p.y + 0.93, p.z)))
-
-
 # ------------------------------------------------------------------ what grows and what swims
 ## Dark cedars in groves where nobody sows; in the fields and between the houses single trees in flower, so that the hill is spotted with them like a cloth; on the bluff under the walls
 ## what can live on a cliff.
@@ -272,7 +248,7 @@ static func _trees(z: Node3D) -> void:
 		var keys: Array = [["pagfir", "cedar.s", "ginkgo"], ["cedar", "cedar.s", "cedar"], ["cedar.s", "cedar.s", "ginkgo"], ["pagfir", "cedar", "larch"], ["cedar", "cedar.s", "cedar.s"]][0 if low else 1 + rng.randi() % 4]
 		for i in rng.randi_range(2, 7):
 			var p := c + v2(rng.randfn(0.0, 7.5), rng.randfn(0.0, 7.5))
-			if Place.taken(p.x, p.y, 10.0, 10.0, 0.0) or absf(p.x) < 14.0 and p.y < 0.0:
+			if Place.taken(p.x, p.y, 10.0, 10.0, 0.0) or absf(p.x) < 23.0 and p.y < 0.0:
 				continue
 			var y := Ground.town(p.x, p.y)
 			if y < Ground.LAKE + 2.0 or float(steep.call(p.x, p.y)) > 1.0 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y):
@@ -293,7 +269,7 @@ static func _trees(z: Node3D) -> void:
 		n += 1
 	for i in 900:      # on the bluff
 		var p := v2(rng.randf_range(-232.0, 232.0), rng.randf_range(-128.0, -4.0))
-		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 9.0 or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y):
+		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 19.5 or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y):
 			continue
 		var at := _cliff(p.x, p.y)
 		var s: float = steep.call(p.x, p.y)

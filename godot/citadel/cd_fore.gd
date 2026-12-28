@@ -12,6 +12,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Holds := preload("res://citadel/cd_holds.gd")
+const Steps := preload("res://citadel/cd_steps.gd")
 const BENCH := -29.4             # where the town's road ends
 const MIDWAY := -15.5
 const TOP := -1.5
@@ -28,6 +29,7 @@ const TURRET := {"lean": 0.05, "foot": [["poly", 5.2, 0.10]], "body": "pt.wh", "
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve", "by": 0.0, "nogi": true}
 const RIVER := [11.5, 4.4, -10.9]          # the outfall in the upper flight's wall: how far off the axis, how wide, its floor
+const BASIN_N := -44.88          # the outer face of the two basins: over the first flights of the steps (cd_steps.gd Z0)
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -523,22 +525,75 @@ static func _river(z: Node3D, k: Cd) -> void:
 	Flow.spray(z, foot, 1.6, {"amount": 320, "wide": 1.1, "spread": 55.0, "size": 0.38, "far": 120.0})
 	Garden.steam(z, foot + Vector3(0, 0.5, 0), 1.2, {"n": 22, "size": 3.0, "up": 1.0, "a": 0.13, "life": 2.6, "far": 260.0})
 	Garden.steam(z, foot + Vector3(0, 6.0, 1.0), 1.3, {"n": 16, "size": 3.4, "up": -0.9, "a": 0.07, "life": 3.2, "far": 260.0})
-	# the upper town's basin: it hangs out over the cliff on a wall of its own; six spouts for the water carriers
-	var r := Cd.rect2(x - 5.0, -44.6, x + 4.4, Z0 - 0.7)
+	_basin(z, k, -1.0, y1)
+	_basin(z, k, 1.0, y1)
+	z.thing({"id": "fore.fall", "p": Vector3(x, lower(11.5) + 1.7, Z0 + 0.5), "kind": "look", "reach": 3.0})
+
+
+## the upper town's basin: it hangs out over the cliff on a wall of its own, and by six spouts the water carriers' trough is filled (cd_steps.gd `_over`). On the east side there
+## is its brother for the nine days in spring: tiled like the other, dry, warm, out of the wind, and the rest of the year full of apricots *(p)*
+static func _basin(z: Node3D, k: Cd, s: float, y1: float) -> void:
+	var r := Cd.rect2(minf(s * 7.1, s * 16.5), BASIN_N, maxf(s * 7.1, s * 16.5), Z0 - 0.7)
 	var inn := Cd.inset(r, 0.55)
 	k.prism("poly", r, -52.0, -28.62, {"top": false, "bot": false})
 	k.band("cal", Cd.inset(r, -0.08), inn, -28.62)
 	k.prism("tl.tq", inn, -30.0, -28.62, {"top": false, "bot": false, "in": true})
-	k.flat("wa.pool", inn, y1)
-	k.sol_box(r[0].x, -52.0, r[0].y, r[2].x, -28.62, r[2].y)
+	k.sol_box(r[0].x, -52.0, r[0].y, r[2].x, -28.62 if s < 0.0 else -30.0, r[2].y)
+	var mouths := PackedFloat32Array()
 	for j in 6:
-		var p := Vector3(x - 3.6 + j * 1.35, -29.5, -44.6)
+		mouths.append(s * (10.8 + 0.90 * j))
+	for x in mouths:
+		var p := Vector3(x, -29.5, BASIN_N)
 		k.push(Transform3D(Basis(Vector3(-1, 0, 0), Vector3.UP, Vector3(0, 0, -1)), p))
-		k.lathe_z("gilt", Vector3(0, 0, 0), 0.24, 0.05, 20)
+		k.lathe_z("gilt" if s < 0.0 else "bron.v", Vector3(0, 0, 0), 0.24, 0.05, 20)
 		k.tube("bron", PackedVector3Array([Vector3(0, 0, 0.02), Vector3(0, 0.02, 0.30), Vector3(0, -0.06, 0.42)]), [0.07, 0.055, 0.06], 8, true)
 		k.pop()
-	var g := Flow.new()
-	for j in 6:
-		g.arc(Vector3(x - 3.6 + j * 1.35, -29.56, -45.05), Vector3(0, 0, -0.9), -36.0, 0.04, 0.16, 6, 14)
-	g.build(z, "Spouts", {"rate": 1.2, "far": 200.0})
-	z.thing({"id": "fore.fall", "p": Vector3(x, lower(11.5) + 1.7, Z0 + 0.5), "kind": "look", "reach": 3.0})
+	if s < 0.0:
+		k.flat("wa.pool", inn, y1)
+		var g := Flow.new()
+		var into := Steps.y(0.5) + 0.51
+		for x in mouths:
+			g.arc(Vector3(x, -29.56, BASIN_N - 0.45), Vector3(0, 0, -0.30), into, 0.04, 0.11, 6, 14)
+			Flow.foam(z, Vector3(x, into + 0.01, BASIN_N - 0.45 - 0.30 * sqrt(2.0 * (-29.56 - into) / 9.81)), 0.26)
+		g.build(z, "Spouts", {"rate": 1.2, "far": 200.0})
+		return
+	k.flat("tl.tq", inn, -30.0)
+	for q: Array in [[inn[0], inn[1]], [inn[1], inn[2]], [inn[2], inn[3]], [inn[3], inn[0]]]:      # (its rim is what one would fall over)
+		var a := q[0] as Vector2
+		var b := q[1] as Vector2
+		var o := (a + b) * 0.5 - (inn[0] + inn[2]) * 0.5
+		o = o.normalized() * 0.55
+		k.sol_box(minf(minf(a.x, b.x), a.x + o.x), -30.4, minf(minf(a.y, b.y), a.y + o.y), maxf(maxf(a.x, b.x), a.x + o.x), -28.62, maxf(maxf(a.y, b.y), a.y + o.y))
+	# apricots laid out on mats, cut side up
+	var p := k.piece("apricots")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for i in 11:
+		for j in 7:
+			if rng.randf() < 0.05:
+				continue
+			var c := Vector3(-0.225 + 0.045 * i + rng.randf_range(-0.008, 0.008), 0.0, -0.135 + 0.045 * j + rng.randf_range(-0.008, 0.008))
+			var big := rng.randf_range(0.017, 0.0215)
+			var ring := PackedVector3Array()
+			var low := PackedVector3Array()
+			var t0 := rng.randf() * TAU
+			for q in 8:
+				var t := t0 + TAU * q / 7.0
+				var w := big * (1.0 + 0.10 * sin(t * 2.0 + i))
+				ring.append(c + Vector3(cos(t) * w, 0.010 + 0.002 * sin(t * 3.0 + j), sin(t) * w))
+				low.append(c + Vector3(cos(t) * w * 0.72, 0.0, sin(t) * w * 0.72))
+			var dent := PackedVector3Array()
+			for q in 8:
+				dent.append(c + Vector3(0, 0.0055, 0))
+			p.sheet("food.apri", [low, ring, dent], true, 1.0)
+	p.settle()
+	for q: Array in [[8.55, -43.0, 0.05], [10.2, -42.85, -0.03], [11.95, -43.05, 0.02], [13.6, -42.9, -0.06], [15.1, -42.6, 0.10], [8.6, -40.4, -0.04], [10.3, -40.6, 0.04], [13.7, -40.45, 0.03]]:
+		k.push(Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], -30.0, q[1])))
+		k.bx("reedm", -0.66, 0.0, -1.02, 0.66, 0.012, 1.02, 0.004, "b")
+		for i in 2:
+			for j in 6:
+				if (i + j * 2 + int(float(q[0]) * 3.0)) % 11 == 4:      # (here somebody could not wait)
+					continue
+				k.put("apricots", Transform3D(Basis(Vector3.UP, PI * float((i + j) % 2)), Vector3(-0.29 + 0.58 * i, 0.012, -0.83 + 0.332 * j)))
+		k.pop()
+	z.thing({"id": "fore.dry", "p": Vector3(11.9, -29.6, -41.6), "kind": "look", "reach": 4.0})

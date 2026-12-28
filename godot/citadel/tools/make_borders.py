@@ -2,7 +2,8 @@
 """The borders of the citadel's tiled walls (2026-12-27). A dado of tile is a carpet on a wall: it has a border and four corners, and it ends where a door begins. Four strips, each
 of square tiles of 16 cm, glazed and painted, with the scroll of the enamelled lamps (tools/make_lamps.py) run along them; the picture is one strip .64 m long and .16 m high and
 above it the corner's tile. As a man at a kiln gets them: no two tiles of quite one blue, a crack here and there, the joint a hair of grey lime.
-python3 godot/citadel/tools/make_borders.py [name...]     writes godot/citadel/data/art/bo_<name>.jpg (1024 x 512: the strip below, corner tiles above)"""
+python3 godot/citadel/tools/make_borders.py [name...]     writes godot/citadel/data/art/bo_<name>.jpg (1024 x 512: the strip below, corner tiles above)
+python3 godot/citadel/tools/make_borders.py steps         the risers of the steps up from the town (cd_steps.gd), eight strips one under the other: rs_steps.jpg (1024 x 2048)"""
 import math
 import os
 import sys
@@ -20,6 +21,17 @@ KIND = {
     'turq': (TURQ, WHITE, (NIGHT, WHITE, NIGHT), (WHITE, OCHRE), (WHITE, NIGHT, OCHRE)),
     'white': (WHITE, COBALT, (TURQ, COBALT, GREEN), (RED, OCHRE), (COBALT, WHITE, TURQ)),
     'plum': (PLUM, CREAM, (OCHRE, CREAM, TURQ), (CREAM, OCHRE), (CREAM, BLACK, OCHRE)),
+}
+# the seven waters from the top, and the white of the eighth
+STEPS = {
+    'violet': ((66, 38, 100), CREAM, (OCHRE, CREAM, TURQ), (WHITE, OCHRE), (CREAM, (34, 20, 58), OCHRE)),
+    'azure': (COBALT, WHITE, (TURQ, WHITE, TURQ), (OCHRE, RED), (WHITE, NIGHT, OCHRE)),
+    'teal': ((20, 104, 112), WHITE, (NIGHT, WHITE, NIGHT), (WHITE, OCHRE), (WHITE, NIGHT, OCHRE)),
+    'leaf': ((28, 84, 58), CREAM, (OCHRE, WHITE, OCHRE), (WHITE, RED), (CREAM, (14, 44, 34), OCHRE)),
+    'gold': ((172, 124, 40), (70, 30, 22), (GREEN, WHITE, GREEN), (WHITE, RED), (WHITE, (70, 30, 22), GREEN)),
+    'saffron': ((158, 82, 28), CREAM, (NIGHT, CREAM, TURQ), (WHITE, RED), (CREAM, (64, 26, 20), TURQ)),
+    'crimson': ((122, 28, 30), CREAM, (OCHRE, CREAM, TURQ), (WHITE, OCHRE), (CREAM, (52, 12, 18), OCHRE)),
+    'pearl': (WHITE, COBALT, (TURQ, COBALT, GREEN), (RED, OCHRE), (COBALT, WHITE, TURQ)),
 }
 
 
@@ -188,7 +200,18 @@ def fired(im, seed):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
+def steps():
+    KIND.update(STEPS)
+    im = Image.new('RGB', (W, len(STEPS) * H))
+    for j, kind in enumerate(STEPS):
+        im.paste(strip(kind), (0, j * H))
+    fired(im, 91).save(os.path.join(OUT, 'rs_steps.jpg'), quality=93)
+    print('rs_steps.jpg')
+
+
 def main():
+    if sys.argv[1:] == ['steps']:
+        return steps()
     for i, kind in enumerate(sys.argv[1:] or list(KIND)):
         im = Image.new('RGB', (W, 2 * H))
         for j in range(4):
