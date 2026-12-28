@@ -1,7 +1,7 @@
 extends RefCounted
 ## Bè-tõ-pò's adapter for the one town audit (tests/sim/town_audit.gd; RECONCILE.md step 1). It reads
-## battered_port/bp_sim_layer.gd (a fork of Esper's layer: tiered routes, hoists, carts, ships; stock with no containers,
-## money as floats) the way tests/battered_port_sim_test.gd loads it, and changes nothing in the sim. The scene builds the
+## battered_port/bp_sim_layer.gd (tiered routes, hoists, carts, ships; stock in drawn containers, its works on the shared
+## registry's lines) the way tests/battered_port_sim_test.gd loads it, and changes nothing in the sim. The scene builds the
 ## sim in _ready under --script (no loading screen), so it is there by the runner's tenth frame.
 ##   & <godot> --headless --path godot --script res://tests/sim/town_audit.gd '--' --town=battered_port --days=2 --no-flora --no-crowd
 ## (--no-flora skips the isle's plants and --no-crowd the figures; neither touches the sim. Do not pass --no-sim.)
@@ -10,6 +10,7 @@ const EPS := 1e-5
 const USE_ACTS := ["EAT", "DRINK", "WORK", "LOAD", "UNLOAD", "CART"]
 const KTrade := preload("res://krator/items/ktrade.gd")
 const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 
 var scene: Node = null
 var sim: Node = null
@@ -498,6 +499,16 @@ func extra_report() -> void:
 	print("  goods: %d ships in, %d out, %d porter trips, %d hoist runs (%.0f up, %.0f down), %d cart trips, %.0f made" % [
 		int(mt.get("caravan_arrivals", 0)), int(mt.get("caravan_departures", 0)), int(mt.get("porter_trips", 0)), int(mt.get("hoist_runs", 0)),
 		float(mt.get("hoist_goods_up", 0.0)), float(mt.get("hoist_goods_down", 0.0)), int(mt.get("cart_trips", 0)), float(mt.get("produced", 0.0))])
+	# the registry's lines: what bounded each (RECONCILE "Battered Port on the registry"), and each good's books
+	for ln: String in KTownLines.report(mt.get("line_diag", {}), sim.get("short")):
+		print("  ", ln)
+	print("  refused by the gate: %s" % str(mt.get("gate_refused", [])))
+	var bk: Dictionary = sim.get("ledger")
+	for g_b: String in bk:
+		var rb: Dictionary = bk[g_b]
+		if float(rb["made"]) + float(rb["imported"]) + float(rb["consumed"]) + float(rb["opening"]) > 0.01:
+			print("  good %s: opened %.0f, made %.1f, imported %.1f, used %.1f, spoiled %.1f, exported %.1f" % [g_b, float(rb["opening"]), float(rb["made"]),
+				float(rb["imported"]), float(rb["consumed"]), float(rb["spoiled"]), float(rb["exported"])])
 	if _trace_role != "" or _trace_id != "":
 		var ids: Array = _trace.keys()
 		ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(_meals[a]) < int(_meals[b]))

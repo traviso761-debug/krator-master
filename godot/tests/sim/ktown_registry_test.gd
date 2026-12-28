@@ -36,8 +36,27 @@ func kg_h(reg: RefCounted, rid: String, kind: String, power: String, extra: Dict
 	return KTownWork.per_hour(rc) * out_kg * KTownWork.work_factor(w, reg.call("table"))
 
 
+## Battered Port's works (bp_sim_layer.gd LINES): every line passes the exiles' gate, and every good has a price and a density
+func _battered_port(reg: RefCounted) -> void:
+	var bp: Dictionary = (load("res://battered_port/bp_sim_layer.gd") as GDScript).get_script_constant_map()
+	var dens: Dictionary = (load("res://battered_port/bp_goods.gd") as GDScript).get_script_constant_map()["KG_M3"]
+	var at := {"region": bp["POLITY"], "techs": reg.call("techs", bp["POLITY"])}
+	var bad: Array = []
+	for key: String in bp["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, bp["LINES"][key]["lines"], bp["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in KTownWork.pick_inputs(ln["rc"]["in"], {}).keys() + (ln["rc"]["out"] as Dictionary).keys():
+				if not dens.has(g) or not (bp["PRICE"] as Dictionary).has(g):
+					bad.append("%s: %s" % [key, g])
+	ok("battered port: its works' lines pass its gate, their goods priced and weighed", bad.is_empty(), str(bad))
+	var elsewhere: Dictionary = KTownLines.place(reg, {"region": "iziz", "techs": reg.call("techs", "iziz")}, bp["LINES"]["et_porcelain"]["lines"], bp["NAMES"])
+	ok("battered port (neg): its porcelain is refused under another polity", not (elsewhere["refused"] as Array).is_empty())
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
+	_battered_port(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
 	ok("registry: its own checks pass (ids, loops, held techs, mass, inputs)", bad.is_empty(), "%d: %s" % [bad.size(), str(bad.slice(0, 8))])

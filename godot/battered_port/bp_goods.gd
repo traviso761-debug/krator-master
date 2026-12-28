@@ -17,7 +17,14 @@ const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KG_M3 := {"sweet_potato": 650.0, "taro": 650.0, "fish": 650.0, "wheat": 780.0, "rice": 800.0, "tea": 350.0, "alecap": 400.0,
 	"coke_coal": 450.0, "nickel_steel": 4000.0, "sail_hemp": 300.0, "celadon": 500.0, "uncensored_books": 450.0, "spider_silk": 250.0,
 	"ria_amber": 700.0, "jade": 1500.0, "paktong": 3000.0, "alabaster": 1600.0, "circuit_glass": 800.0, "saltpeter": 1000.0,
-	"tin": 4000.0, "whale_oil": 900.0, "superconductors": 2000.0, "ship_timber": 600.0}
+	"tin": 4000.0, "whale_oil": 900.0, "superconductors": 2000.0, "ship_timber": 600.0,
+	# (on the registry, 2026-12-27) what the works work up: ore, coal and stone heaped, wrack and hemp dried and baled, a
+	# beast with the standing room it needs, milk and sake in jars
+	"water": 1000.0, "coal": 800.0, "iron-ore": 2000.0, "nickel-ore": 1800.0, "iron": 3500.0, "nickel": 4000.0, "marble": 1600.0,
+	"clay": 1500.0, "brick": 1600.0, "lime": 900.0, "kelp": 300.0, "alkali": 900.0, "potash": 1000.0, "fuelwood": 400.0, "timber": 550.0,
+	"hemp": 150.0, "yarn": 250.0, "paper": 600.0, "ink": 1000.0, "salt": 1200.0, "tea-leaf": 200.0, "fodder": 150.0, "livestock": 250.0,
+	"meat": 900.0, "hides": 400.0, "tallow": 900.0, "bone": 700.0, "tanbark": 300.0, "leather": 500.0, "milk": 1000.0, "flour": 600.0,
+	"bread": 300.0, "sake": 1000.0}
 ## the store pieces each kind of place lays, and how many at most (the room or the lot decides how many fit)
 const STORE_PIECES := {
 	"store": ["generic_trade_bin", 16],

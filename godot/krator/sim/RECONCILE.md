@@ -1495,6 +1495,33 @@ faults kept them off the screen. No lamp was made stronger. Full test 40 / 0 (on
 - A room's live lamps light layer 1 too, so its people take lamplight. They are still darker than the walls round them: their
   ambient is SDFGI's.
 
+**Battered Port on the registry (2026-12-27, `claude/town-audit-adapters-c95cc8`).** Its works ran one invented rate each and
+took no inputs for most goods. They run the registry's recipes through KTownLines now: 27 kinds of lot, none refused by the
+exiles' gate (`bp_sim_layer.gd` `LINES`).
+- **Six new recipes, all estimates, for the owner to confirm:** the sweet potato field, kelp, nickel ore, nickel, nickel steel
+  and potash from kelp. The mapping of works to lines is ours too: sake, lime, brick and alkali are made and have no buyer.
+- **The mine was three hours' walk from the houses 51 m off, so nobody worked it.** Ways were joined only within 8.5 m, and
+  the kiln row stops 16 m short of the next street. A dead end now joins the next street within 35 m of clear ground
+  (`_join_dead_ends`), and an ore track runs from the outer ring past the mine to the kiln row (`RIM_TRACKS`). **The track is
+  walked but not drawn.** The mine and quarry are given their hands first.
+- **Orders go to the nearest store that has a load to spare**, one order a good (`_source_for`). They went to the store
+  holding most, two to four hours off, and a new order was opened at each store that had once held the most. Several hands
+  share an order; the hands of a works that has run out go up to 130 minutes for it (60 otherwise).
+- **The governor hears of shortages.** Its `short` was an empty list, so a works out of clay used none, and the quarry was
+  slowed for want of demand. A raw good's most is at least 1.5 times what the works' own bins hold.
+- **A cart's choice gains 10 kg for each hour an order has waited.** The biggest load always went first: in eight days not one
+  of 585 kg of beasts reached a butcher, though four asked.
+- A delivery is set down at the door: at a full bazaar the carrier's stand was 14 m from the goods (I2).
+- **Checked.** Two days 24 / 0, walking 11.8% (the same before the change; the 25th check, seats, does not apply: the town
+  seats nobody). `battered_port_works_test` (new: five days from a tenth of the made goods, food stores whole) 11 / 0: all 35
+  goods made, nobody hungry. `battered_port_sim_test` no failures, `ktown_registry_test` 43 / 0, `ktown_test` 244 / 0. Eight
+  days from the normal opening, before the carts' change: nobody under two meals a day, walking 11.9%, the books close.
+- **The audit's I2 takes a hoist's cradle for a carrier** where a store stands in reach of both hands, as it did two people.
+  Only this town reports cradles, so the other towns' audits were not rerun.
+- **Left open.** From low stores the chains recover slowly, held by the hauling (six carts, 30 kg a hand): in the works test
+  the butchers took 132 kg of 671 raised, and books and paper were a trickle. Sail hemp and books hardly reach the ships, as before.
+  No new pictures: nothing drawn was changed.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

@@ -9734,6 +9734,161 @@
    "machine": 0.1,
    "basis": "M/E",
    "note": ""
+  },
+  {
+   "id": "sweet_potato_field",
+   "in": {},
+   "out": {
+    "sweet-potato": 1.0
+   },
+   "min": 21.0,
+   "hold_h": 0.0,
+   "trade": "harvesting",
+   "act": "WORK",
+   "tech": "agriculture_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "field"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": true,
+   "machine": 0.7,
+   "basis": "estimate",
+   "note": "as potato_field, any root crop (Battered Port, 2026-12-27)"
+  },
+  {
+   "id": "kelp",
+   "in": {},
+   "out": {
+    "kelp": 1.0
+   },
+   "min": 3.0,
+   "hold_h": 0.0,
+   "trade": "harvesting",
+   "act": "WORK",
+   "tech": "extraction_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "field"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": true,
+   "machine": 0.2,
+   "basis": "estimate",
+   "note": "wrack and kelp raked up and dried, as fodder cut (Battered Port, 2026-12-27)"
+  },
+  {
+   "id": "nickel_ore",
+   "in": {},
+   "out": {
+    "nickel-ore": 1.0
+   },
+   "min": 9.0,
+   "hold_h": 0.0,
+   "trade": "mining",
+   "act": "WORK",
+   "tech": "extraction_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "mine_face"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.5,
+   "basis": "estimate",
+   "note": "as copper_ore (Battered Port, 2026-12-27)"
+  },
+  {
+   "id": "nickel",
+   "in": {
+    "nickel-ore": 12.0,
+    "charcoal|coke": 3.0
+   },
+   "out": {
+    "nickel": 1.0
+   },
+   "min": 120.0,
+   "hold_h": 8.0,
+   "trade": "smithing",
+   "act": "WORK",
+   "tech": "metal_3",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "crucible_furnace"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.4,
+   "basis": "estimate",
+   "note": "as copper (Battered Port, 2026-12-27)"
+  },
+  {
+   "id": "nickel_steel",
+   "in": {
+    "iron": 1.1,
+    "nickel": 0.05,
+    "charcoal|coke": 0.9
+   },
+   "out": {
+    "nickel-steel": 1.0
+   },
+   "min": 108.0,
+   "hold_h": 6.0,
+   "trade": "smithing",
+   "act": "WORK",
+   "tech": "metal_3",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "crucible_furnace"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.5,
+   "basis": "estimate",
+   "note": "as steel, with a twentieth of nickel: rustproof (Battered Port, 2026-12-27)"
+  },
+  {
+   "id": "kelp_potash",
+   "in": {
+    "kelp": 30.0,
+    "water": 20.0,
+    "fuelwood": 2.0
+   },
+   "out": {
+    "potash": 1.0
+   },
+   "min": 90.0,
+   "hold_h": 24.0,
+   "trade": "crafting",
+   "act": "WORK",
+   "tech": "chemistry_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "ash_works"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.1,
+   "basis": "estimate",
+   "note": "potash leached from kelp ash in place of wood ash (Battered Port, 2026-12-27)"
   }
  ],
  "polities": [
@@ -11864,7 +12019,6 @@
   "energy-cells-spent",
   "goldore",
   "hemp-flower",
-  "kelp",
   "lead",
   "magnets",
   "mech-wreck",
@@ -11872,7 +12026,6 @@
   "mulberry-bark",
   "mulberry-leaf",
   "murex-purple",
-  "nickel",
   "nitre-earth",
   "opal",
   "ranj",

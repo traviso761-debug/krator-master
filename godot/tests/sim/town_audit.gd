@@ -438,14 +438,16 @@ func _hold_pts(h: Array) -> Array:
 ## up): the store's count does not move (it may hold none of it before or after), so the runner sees one carrier's fall
 ## and the other's rise. Passed when a place (a store the adapter reports, empty or not) stands within reach of both
 func _through_store(h0: Dictionary, h1: Dictionary, g: String, from: String, to: String, fl: Array, r: Array) -> bool:
-	if not from.begins_with("cit:") or not to.begins_with("cit:"):
-		return false
+	# (a hoist's cradle is a carrier too: landed and unloaded at the hoist's foot in the one minute)
+	for who: String in [from, to]:
+		if not who.begins_with("cit:") and not who.begins_with("hoist:"):
+			return false
 	var pf: Array = []
 	for f: Array in fl:
 		if str(f[0]) == from:
 			pf = f[2]
 	for k: String in h1:
-		if k.begins_with("cit:"):
+		if k.begins_with("cit:") or k.begins_with("hoist:"):
 			continue
 		var b: Array = h1[k]
 		var pk := _hold_pts(b)
