@@ -138,6 +138,14 @@ func _physics_process(_dt: float) -> bool:
 		ok("Qiblai 0 trimesh colliders & 0 English Label3D", _count_trimesh(scene) == 0 and scene.find_children("*", "Label3D", true, false).is_empty())
 		var ir: Node = scene.get("interiors_root")
 		ok("Qiblai Hall of Decree & Hospice 100%% PBR textured", _count_untex(ir) == 0, "untex=%d" % _count_untex(ir))
+		# the Hall of Decree's pillars in the eight Prismarchy colours in turn (qb_city.gd, spoke_colors)
+		var pillars := 0
+		var colours := {}
+		for ch: Node in ir.get_children():
+			if String(ch.name).begins_with("HallOfDecreeSanctum_Shaft_"):
+				pillars += 1
+				colours[(ch as MeshInstance3D).material_override] = true
+		ok("Qiblai Hall of Decree has its 13 pillars in eight colours", pillars == 13 and colours.size() == 8, "pillars=%d, colours=%d" % [pillars, colours.size()])
 		var sim: Node = scene.get("sim")
 		sim.call("step_sim", 12.0)
 		var rep: Dictionary = sim.call("get_ledger_report")
