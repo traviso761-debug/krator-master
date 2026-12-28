@@ -53,6 +53,7 @@ var sim: Node3D = null            # the city's people once they are up (kept whe
 var crowd: Node3D = null
 var people: Node3D = null         # what holds them, in the town's frame beside the city's node
 var _sim_new: Node3D = null       # the sim while its setup runs, and the steps still to do
+var _dress := -1                  # the task that reads what its people wear; the last step (they come in) waits for it, nothing else does
 var _sim_steps: Array = []
 
 var _city: KratorMultikitCity = null
@@ -314,9 +315,10 @@ func update(cam_global: Vector3) -> void:
 		_task = KWorkers.track(WorkerThreadPool.add_task(_build_worker.bind(_job), false, "erehwon city"), "erehwon city")
 
 
-## building on its worker, or still being added over frames
+## building on its worker, or still being added over frames, or its people's setup in its last few frames (were the next town let
+## in between, they waited until it stood). The wait for their clothes is not counted: it took half a minute, and no town could come
 func is_busy() -> bool:
-	return _task >= 0 or not _stage.is_empty()
+	return _task >= 0 or not _stage.is_empty() or _sim_steps.size() > 1
 
 
 ## at once, in this frame (a shot's jump, a test)
@@ -521,19 +523,21 @@ func _start_sim() -> void:
 		_sim_new = null
 		_tell_floors())
 	_job = {"sim": true, "t0": Time.get_ticks_msec()}
-	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker, cr != null), false, "erehwon city people"), "erehwon city people")
+	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "erehwon city people"), "erehwon city people")
+	if cr != null:
+		_dress = KWorkers.track(WorkerThreadPool.add_task(KratorSimCrowd.prewarm.bind(PlacedErehwonSim.pool_specs()), false, "erehwon city clothes"), "erehwon city clothes")
 
 
-## the setup's plain data, and the clothes its people will wear: no node is made and nothing here is in the tree
-func _sim_worker(sm: Node3D, steps: Array, dressed: bool) -> void:
+## the setup's plain data: no node is made and nothing here is in the tree
+func _sim_worker(sm: Node3D, steps: Array) -> void:
 	for st: Array in steps:
 		sm.call("run_step", st)
-	if dressed:
-		KratorSimCrowd.prewarm(PlacedErehwonSim.pool_specs())
 
 
 func _run_sim_steps(n: int) -> void:
 	for _k in range(mini(n, _sim_steps.size())):
+		if _sim_steps.size() == 1 and _dress >= 0:
+			return
 		var t := Time.get_ticks_usec()
 		(_sim_steps.pop_front() as Callable).call()
 		stats["sim_step_ms_max"] = maxf(float(stats.get("sim_step_ms_max", 0.0)), (Time.get_ticks_usec() - t) / 1000.0)
@@ -543,6 +547,9 @@ func _run_sim_steps(n: int) -> void:
 
 ## the people up at once (a shot, a test)
 func _sim_now() -> void:
+	if _dress >= 0:
+		KWorkers.join(_dress)
+		_dress = -1
 	if _task >= 0:
 		KWorkers.join(_task)
 		_task = -1
@@ -574,6 +581,12 @@ func _sim_awake(on: bool) -> void:
 
 ## the city's day: its sim stepped to the world's clock, seen from the eye in the town's own frame
 func tick(dt: float, day: float, hour: float, cam: Vector3) -> void:
+	# (here, not in update(): that one is not called while another town builds)
+	if _dress >= 0 and KWorkers.pump(_dress):
+		KWorkers.join(_dress)
+		_dress = -1
+	if _dress < 0 and _task < 0 and node != null and _sim_steps.size() == 1:
+		_run_sim_steps(1)
 	if sim == null or node == null or not is_instance_valid(sim) or not people.visible:
 		return
 	sim.call("tick_frame", dt, day, hour, people.global_transform.affine_inverse() * cam)
