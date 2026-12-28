@@ -469,7 +469,10 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   picture): fronds that arch from a crown, tussocks, mounds of sprigs, pitchers in sedge, whole chalices and bells. What has a body has a round one (`Sheet.turned`): the
   garden's chalices were six-sided tubes, and are fluted trumpets with a ruffled lip; so are the jewel bells, the shade caps and the nacre lilies' cups. Snow lotuses, blue poppies and
   the cushions of the high ground have the leaves and heads their namesakes have. Their colours are the owner's. A cluster is one mesh and one material where it was three to
-  five, and past 85 m a third of the corners. Five are left as they were: the three lotuses on the water, the mossed boulder (not laid beside the crags) and the ice. **They stand on the slope:** a cluster is two to ten metres wide and was set level, so on a hillside half of it hung in the air, up to 2.9 m;
+  five, and past 85 m a third of the corners. Five are left as they were: the three lotuses on the water, the mossed boulder (not laid beside the crags) and the ice.
+  The Rift lends the west's open country five low plants of its own (`lend_rift`), and these had been passed over: its **crown barrel** was a smooth egg with a picture of lichen on it, its flowers sunk into
+  it, and lay about the Rift and its west rim like black stones. Since 2026-12-28 it is what its design says, in the Rift's station and out of it (`rift/rf_station_look.gd`): cushions grown into one,
+  violet-black under silver tufts, pink flowers round each, a night rosette beside them. The other four are the station's own still. **They stand on the slope:** a cluster is two to ten metres wide and was set level, so on a hillside half of it hung in the air, up to 2.9 m;
   each is leaned with the ground under its four sides now, its feet on the slope and its stems upright (`_lay`), as are the other kinds. The meadow's own stick flowers and
   shards of litter go where the ground underfoot brings real ones.
 - **Trees stand in groves** (2026-12-26, `xanadu/xa_flora.gd` `stand_at`, `_kind`, `_thick`; `--no-stands`): every tree drew its kind for itself, so a wood was a dozen kinds shuffled,

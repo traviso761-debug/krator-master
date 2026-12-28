@@ -37,6 +37,8 @@ const KINDS := {
 	"ov_prismfern": 3, "ov_nacrelily": 2, "ov_hyalitecushion": 2, "ov_poppy": 2, "ov_snowlotus": 2,
 	"gh_shadecap": 2, "gh_brimstone_lily": 2, "gh_caldera_cushion": 2,
 	"snow_lotus_rosette": 2, "himalayan_blue_poppy": 2, "geyserite_beadcap": 2,
+	# and the Rift's crown barrel, which its stations lend to the west's open country (rift/rf_alien_flora.gd)
+	"rf_crown_barrel": 3,
 }
 
 static var _places := {}            # a piece's name -> [u, v, w, h, wide over tall, where across it its foot is]
@@ -328,6 +330,30 @@ static func _plant(s: Sheet, sp: String, k: int) -> void:
 		"xa_dwarfwillow":       # a creeping mat of silver leaves, its catkins standing out of it
 			for p: Vector3 in s.spots(4, 0.75, 0.5):
 				s.mound(p, s.r(0.34, 0.55), s.r(0.12, 0.20), ["willow0", "willow1", "willow1", "willow1"], 22, 0.25, Color(0.52, 0.62, 0.50), 0.9)
+		"rf_crown_barrel":      # a colony of cushions grown into one, violet-black under silver hair, pink flowers round each; a night rosette or two by them
+			# (it was a smooth egg with a picture of lichen on it, its flowers and its rosette sunk into it: a black stone from ten metres off)
+			var n := 3 + k % 2
+			for q in n:
+				var a := q * TAU / n + s.r(-0.4, 0.4)
+				var p := Vector3(cos(a), 0.0, sin(a)) * (0.12 if q == 0 else s.r(0.52, 0.74))
+				var R: float = [0.62, 0.46, 0.38, 0.30][q] * s.r(0.92, 1.10)
+				var H := R * s.r(0.62, 0.78)
+				s.hummock(p, R * 0.88, H * 0.80, "crust1", Color(0.17, 0.10, 0.27))
+				s.mound(p, R, H, ["lichen0", "lichen1", "lichen2", "heath1"], 46 if q == 0 else 26, 0.17, Color(0.44, 0.38, 0.68), 0.25)
+				if s.coarse:
+					s.own_rng()          # (its turn at the cluster's numbers, so that what comes after stands where the near one has it)
+				else:
+					s.mound(p, R * 1.02, H * 1.05, ["lichen1", "lichen0"], 10 if q == 0 else 6, 0.13, Color(0.84, 0.88, 1.16), 0.25)
+				s.stars(p, R * 1.06, H * 1.04, "daisy0", 12 if q == 0 else 6, 0.045, Color(1.05, 0.80, 0.98), true)
+			for q in 1 + k % 2:
+				var a := s.rng.randf() * TAU
+				var p := Vector3(cos(a), 0.0, sin(a)) * s.r(0.94, 1.08)
+				var wide := s.r(0.30, 0.42)
+				s.rosette(p + Vector3.UP * 0.03, wide, "spiky", 0.30, Color(0.21, 0.15, 0.40), p)
+				if s.coarse:
+					s.own_rng()
+				else:
+					s.rosette(p + Vector3.UP * 0.07, wide * 0.66, "spiky", 0.75, Color(0.33, 0.19, 0.46), p)
 		"ov_prismfern":
 			s.fern(Vector3.ZERO, s.r(0.85, 1.12), 11, ["prism0", "prism1", "prism2"][k % 3], Color(0.72, 0.96, 0.90))
 			for p: Vector3 in s.spots(2, 0.9, 0.7):
@@ -649,15 +675,18 @@ class Sheet:
 					Vector2(float(e[0]) + float(e[2]) * (0.5 + 0.5 * u.x), float(e[1]) + float(e[3]) * (0.5 + 0.5 * u.y)), 0.85, shade(k, 0.95), foot, 0.02)
 		weave(3, 3)
 
-	## flowers seen from above lying on a cushion (`mound`, `hummock`), each looking the way the cushion does there
-	func stars(at: Vector3, R: float, H: float, piece: String, n: int, size: float, tone: Color) -> void:
+	## flowers seen from above lying on a cushion (`mound`, `hummock`), each looking the way the cushion does there. rim: in a ring low round it
+	func stars(at: Vector3, R: float, H: float, piece: String, n: int, size: float, tone: Color, rim := false) -> void:
 		var e: Array = places[piece]
 		var g := own_rng()
 		var turn := g.randf() * TAU
 		for q in n:
 			var fy := sqrt(1.0 - (q + 0.6) / (n + 1.5))
-			var fr := sqrt(maxf(1.0 - fy * fy, 0.0))
 			var fa := turn + q * 2.39996 + g.randf_range(-0.35, 0.35)
+			if rim:
+				fy = g.randf_range(0.34, 0.62)
+				fa = turn + TAU * q / n + g.randf_range(-0.22, 0.22)
+			var fr := sqrt(maxf(1.0 - fy * fy, 0.0))
 			var d := Vector3(cos(fa) * fr, fy, sin(fa) * fr)
 			var up := (Vector3(d.x / R, d.y / H, d.z / R).normalized() + Vector3(g.randf_range(-0.3, 0.3), 0.25, g.randf_range(-0.3, 0.3))).normalized()
 			var ax := up.cross(Vector3(cos(fa * 3.0), 0.1, sin(fa * 3.0))).normalized()

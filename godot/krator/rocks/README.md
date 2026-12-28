@@ -60,7 +60,7 @@ and off the trails. Only with `--soils`; `--no-crags` turns them off. Test: `tes
 **A station's boulders** (2026-12-28, the class `asked`, `krock_asks.gd`): the stations' builders lay their plain rock as squashed balls a dozen
 facets round, with one picture stretched about the whole, up to 9 m across. In the open world such a lump is only asked for: `take(look, anchor)` reads
 where it lies, how long, deep and high it is and which way it lies out of the mesh (or the MultiMesh), hides the node, and `KRockStream.ask` lays a scan of
-that size there (`krock_crag.gd` `_asked`): a stone, a face and its back, or a cliff for the largest, and a stone or two broken off it, in the colour of its biome's
+that size there (`krock_crag.gd` `_asked`): a stone, a standing face, or a bedded cliff with its back for the low and the largest, and a stone or two broken off it, in the colour of its biome's
 rock, from 4 m of length with the far ring. It stands where the builder set it: only the trails keep it off. Taken: the Rift's horst crags and kopjes, the
 north and west rims' tors, the Chimes' banks, the Labyrinth's chaos blocks, the block fields of the Bowl, the Stalker Range and the outer wall. What is no plain
 rock stays the builder's own: ribs of ore, fault mirrors and the black tors under their iris lichen, rubbing stones, basalt columns. A new builder's plain
