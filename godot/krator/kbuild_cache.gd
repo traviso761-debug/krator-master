@@ -482,12 +482,14 @@ static func args() -> String:
 				"--kit-prof", "--hbench", "--no-town-prewarm", "--town-prewarm",
 				"--defer-stations", "--no-defer-stations", "--no-city-hlod", "--no-erehwon-sim",
 				"--only=", "--hours=", "--ablate", "--jump-settle=", "--vsync", "--stop=",
+				"--no-flora", "--no-grass", "--no-bushes", "--no-life", "--no-fauna", "--fauna", "--no-map",
 				"--qiblai", "--gihon", "--south", "--theodiga", "--twins-tubes"]:
 			if a.begins_with(pre):
 				drop = true
 				break
 		if not drop:
 			keep.append(a)
+	keep.sort()
 	keep.append(env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]))   # (KRATOR_XA_CACHE_VERIFY not: a verify run reads the same entries)
 	return " ".join(keep)
 

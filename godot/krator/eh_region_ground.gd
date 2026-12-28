@@ -35,6 +35,7 @@ const STREAM_R := 6000.0             # streams drawn within this
 const MAX_TASKS := 10                # chunks building on workers at once
 const WIDE_TASKS := 5                # of them, kept for the wide layer's chunks while the tile levels are busy
 const UPLOADS_PER_FRAME := 8         # chunks put in the tree a frame
+var settling_blocking := false       # true during startup/jump blocking settle: drain all ready chunks, skip mid-settle visibility
 ## THE GEOMORPH (opt-in: geomorph; the Xanadu sphere's, the owner, 2026-12-08: "mid/near/far LOD transitions are clunky ...
 ## slopes shift back and forth particularly on mt abora island and in the theodiga gorge"). A ring's chunk switched between
 ## its cells and its parent's (4 m and 8 m) as the eye moved, and on a steep slope the two surfaces are metres apart. Each vertex
@@ -715,6 +716,17 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 	return KRoadGrade.hits(road_grade, x0, z0, x1, z1)
 
 
+## apply the subclass's cuts to a chunk's bordered height grid H (nb = CN + 3, x0/z0 chunk origin). Subclasses may override
+## to pre-filter which carves overlap the chunk's box once instead of testing every carve on every vertex.
+func _carve_chunk_heights(H: PackedFloat32Array, x0: float, z0: float, cell: float, nb: int, lv: int) -> void:
+	var nx := nb - 2
+	for jj in range(-1, nx + 1):
+		var zk := z0 + jj * cell
+		var rok := (jj + 1) * nb + 1
+		for ii in range(-1, nx + 1):
+			H[rok + ii] = _carve_h(x0 + ii * cell, zk, H[rok + ii], lv)
+
+
 ## THE ROAD GRADE (krator/kroad_grade.gd, 2026-12-17): the ground levelled across a town's main ways, eased out past them.
 ## Set once (assigned whole: the chunk workers read it through _carve_h), before the ground under the ways is built or with
 ## the chunks it reaches rebuilt here. --no-road-grade leaves it off in the scenes that set one
@@ -745,8 +757,8 @@ func _site_at(x: float, z: float) -> Array:
 
 
 # ------------------------------------------------------------------------------------------------- the sampler's calls
-func height_at(x: float, z: float) -> float:
-	return level_h(x, z, 0)
+func height_at(x: float, z: float, lt: Variant = null) -> float:
+	return level_h(x, z, 0, lt)
 
 
 func far_at(x: float, z: float) -> float:
@@ -821,7 +833,7 @@ func rock_colour_at(x: float, z: float, cl: Vector3) -> Color:
 	return Color(a[k + 7] / 255.0, a[k + 8] / 255.0, a[k + 9] / 255.0, 1.0)
 
 
-func lake_at(x: float, z: float) -> Dictionary:
+func lake_at(x: float, z: float, lt: Variant = null, h_known: float = NAN) -> Dictionary:
 	var sa := _site_at(x, z)
 	if not sa.is_empty():
 		var L0: Dictionary = (sa[0]["g"] as RefCounted).call("lake_at", sa[1], sa[2])
@@ -834,11 +846,15 @@ func lake_at(x: float, z: float) -> Dictionary:
 	var lst: Variant = _lake_hash.get(hk)
 	if lst == null:
 		return {}
+	var h_val := h_known
 	for li_v: Variant in (lst as Array):
 		var L: Dictionary = region_lakes[int(li_v)]
 		var b: Array = L["box"]
-		if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]) and height_at(x, z) < float(L["level"]):
-			return L
+		if x >= float(b[0]) and x <= float(b[2]) and z >= float(b[1]) and z <= float(b[3]):
+			if is_nan(h_val):
+				h_val = height_at(x, z, lt)
+			if h_val < float(L["level"]):
+				return L
 	return {}
 
 
@@ -1312,7 +1328,7 @@ const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queu
 	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
 	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
 	"_last_water", "_water_todo", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
-	"_hole_mats", "_hole_sync_on"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
+	"_hole_mats", "_hole_sync_on", "settling_blocking"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
 const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
 var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
 var chunk_cache_key := ""
@@ -1447,7 +1463,7 @@ func _cache_count(k: String) -> void:
 func _drain_results() -> void:
 	_rmutex.lock()
 	var take: Array = []
-	var n := mini(_results.size(), UPLOADS_PER_FRAME)
+	var n := _results.size() if settling_blocking else mini(_results.size(), UPLOADS_PER_FRAME)
 	for q in range(n):
 		take.append(_results[q])
 	_results = _results.slice(n)
@@ -1487,8 +1503,10 @@ func _drain_results() -> void:
 		(c as Dictionary)["state"] = 1
 		stats["ground_tris"] = int(stats.get("ground_tris", 0)) + int((arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
 	stats["ground_chunks"] = chunks.size()
-	_visibility()
-	if not ready_once and _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0:
+	var done_now := _queue.is_empty() and _queue_wide.is_empty() and _tasks == 0
+	if not settling_blocking or done_now:
+		_visibility()
+	if not ready_once and done_now:
 		ready_once = true
 
 
@@ -1579,7 +1597,7 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 	out.resize(nb * nb)
 	const C71 := 0.32556815445715676
 	const S71 := 0.9455185755993167
-	var seed := SEED + 2
+	var seed_k := (SEED + 2) * 2147483647
 	for jj in range(nb):
 		var fz := fz0 + jj * cell / t_cell
 		var gj := floori(fz)
@@ -1592,7 +1610,7 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 		var rz := rz0 + jj * cell
 		for ii in range(nb):
 			var hv := h_lo + (w0 * R[r0 + ii] + w1 * R[r0 + nb + ii] + w2 * R[r0 + 2 * nb + ii] + w3 * R[r0 + 3 * nb + ii]) * h_k
-			# the rubble's finest octave (detail(), inline)
+			# the rubble's finest octave (detail(), inline — bit-identical to _vh/vnoise)
 			var rx := rx0 + ii * cell
 			var x2 := (rx * C71 - rz * S71) / 50.0
 			var z2 := (rx * S71 + rz * C71) / 50.0
@@ -1602,10 +1620,20 @@ func _heights_fast(lv: int, x0: float, z0: float, lt: Dictionary) -> PackedFloat
 			var ffz := z2 - iz
 			var sx := ffx * ffx * (3.0 - 2.0 * ffx)
 			var sz := ffz * ffz * (3.0 - 2.0 * ffz)
-			var na := _vh(ix, iz, seed)
-			var nb_ := _vh(ix + 1, iz, seed)
-			var nc := _vh(ix, iz + 1, seed)
-			var nd := _vh(ix + 1, iz + 1, seed)
+			var hx := ix * 374761393 + seed_k
+			var hz := iz * 668265263
+			var vv := (hx + hz) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var na := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
+			vv = (hx + 374761393 + hz) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var nb_ := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
+			vv = (hx + hz + 668265263) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var nc := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
+			vv = (hx + 374761393 + hz + 668265263) & 0xFFFFFFFF
+			vv = ((vv ^ (vv >> 13)) * 1274126177) & 0xFFFFFFFF
+			var nd := float((vv ^ (vv >> 16)) & 0xFFFFFF) / 16777215.0
 			out[jj * nb + ii] = hv + 1.2 * ((na + (nb_ - na) * sx) * (1.0 - sz) + (nc + (nd - nc) * sx) * sz - 0.5)
 	return out
 
@@ -1695,20 +1723,17 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 							if not is_nan(hsv):
 								H[ros + ii] = H[ros + ii] + (hsv - H[ros + ii]) * w
 						break
-	if not H.is_empty() and _carve_box(x0 - cell, z0 - cell, x0 + cm + cell, z0 + cm + cell):
-		# the fast and the core paths read the bake directly: the subclass's cuts here (level_h makes them on the slow path)
-		for jj in range(-1, nx + 1):
-			var zk := z0 + jj * cell
-			var rok := (jj + 1) * nb + 1
-			for ii in range(-1, nx + 1):
-				H[rok + ii] = _carve_h(x0 + ii * cell, zk, H[rok + ii], lv)
 	if H.is_empty():
 		H.resize(nb * nb)
 		for jj in range(-1, nx + 1):
 			var z := z0 + jj * cell
 			var ro := (jj + 1) * nb + 1
 			for ii in range(-1, nx + 1):
-				H[ro + ii] = level_h(x0 + ii * cell, z, lv, lt, sites_on)
+				var x := x0 + ii * cell
+				var rh := _region_h(x + off.x, z + off.y, lv, lt)
+				H[ro + ii] = _site_mix(x, z, rh, lv) if sites_on else rh
+	if _carve_box(x0 - cell, z0 - cell, x0 + cm + cell, z0 + cm + cell):
+		_carve_chunk_heights(H, x0, z0, cell, nb, lv)
 	var nv := nx * nx
 	# the ground as drawn a vertex (F, on the bordered grid: its ring's drop in, so the chunk's node stands at level_drop), the
 	# shore band's (THE SHORE BAND, above) where a lake's level is near, and its waterline fitted (_fit_wet)

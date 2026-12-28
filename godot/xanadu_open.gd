@@ -1389,15 +1389,24 @@ func _start_point() -> Vector2:
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	region.set("settling_blocking", true)
 	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
+	var timed_out := false
 	while true:
+		var prev_chunks := int((region.get("stats") as Dictionary).get("ground_chunks", 0))
+		var prev_tasks := int(region.get("_tasks"))
 		region.call("update_local", at_local)
 		if bool(region.call("is_settled")):
 			break
 		if Time.get_ticks_msec() - t0 > 120000:
 			push_warning("xanadu_open: the ground did not settle in 120 s")
+			timed_out = true
 			break
-		OS.delay_msec(4)
+		if int(region.get("_tasks")) == prev_tasks and int((region.get("stats") as Dictionary).get("ground_chunks", 0)) == prev_chunks:
+			OS.delay_msec(1)
+	region.set("settling_blocking", false)
+	if timed_out:
+		region.call("_visibility")
 	region.call("cache_end")
 	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
 	_settle_ms = Time.get_ticks_msec() - t0
