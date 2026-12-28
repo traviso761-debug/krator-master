@@ -827,6 +827,9 @@ func sun_at(to: Vector3, bright: float, col: Color) -> void:
 		var s := (transform.basis.inverse() * to).normalized()
 		var in_front := -s.dot(fr.basis.z)      # (1: the sun stands square before the window; the glass takes it from about 80 degrees off)
 		var on := bright * smoothstep(0.06, 0.24, in_front) if s.y > 0.02 else 0.0
+		if on > 0.0 and (g["o"] as Dictionary).has("veil"):
+			on *= _past((g["o"] as Dictionary)["veil"], fr, s, float(g["w"]))
+		g["on"] = on
 		var l: SpotLight3D = g["lamp"]
 		var back: OmniLight3D = g["back"]
 		l.visible = on > 0.004
@@ -860,6 +863,18 @@ func sun_at(to: Vector3, bright: float, col: Color) -> void:
 		back.light_energy = float((g["o"] as Dictionary).get("back", 0.6)) * on
 		if g["air"] != null:
 			((g["air"] as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("col", Vector3(col.r, col.g, col.b) * float(g["e"]) * on)
+
+
+## how much of a window the sun reaches past the houses that stand before it (`veil`: boxes, in the zone's axes)
+static func _past(veil: Array, fr: Transform3D, s: Vector3, w: float) -> float:
+	var free := 0
+	for j in 7:
+		var p := fr * Vector3(w * (j / 6.0 - 0.5), 0.0, 0.0)
+		var hit := false
+		for b: AABB in veil:
+			hit = hit or b.intersects_ray(p, s) != null
+		free += 0 if hit else 1
+	return free / 7.0
 
 
 ## the window's picture as the lamp sees it: turned about (it looks at the glass from outside), pressed and slanted, black round it

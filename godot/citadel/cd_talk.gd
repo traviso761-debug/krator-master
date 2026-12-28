@@ -119,6 +119,23 @@ const SAY := {
 		["", "“People ask me whether I have read them all. I have read the backs of them all. It gives one an idea.”"],
 		["+EAT", "{He} has a book open against the bread, and turns the page with {his} elbow."],
 	],
+	"copyist": [
+		["@divan.copy", "“Somebody says a thing, and it is put in a blue one,” {he} says. “When it has been asked for seven times, I put it in a red one. Then it is so.”"],
+		["@divan.copy", "“I am not to read it,” {he} says. “One makes fewer mistakes.”"],
+		["", "“My teacher made one mistake in forty years,” {he} says. “It is in the red ones. There is a village of that name now.”"],
+	],
+	"binder": [
+		["@divan.bind", "“They all break at the same page,” {he} says. “I do not look. I mend it there, and turn over.”"],
+		["@divan.bind", "“That one was here in the spring,” {he} says of the one in the frame, “and the spring before.”"],
+		["", "“Paste is flour and water. The mice are readers too.”"],
+		["+EAT", "{He} eats with the left hand. The right one has paste on it, and is held a little away from the rest of {him}, like a guest."],
+	],
+	"reader": [
+		["@divan.readers", "“I come up because of the window,” {he} says. “The book I have at home.”"],
+		["@divan.readers", "“I have been on this page since the spring,” {he} says. “I understand it. I should only like to know whether I like it.”"],
+		["", "“They let in anybody who wipes their feet,” {he} says. “I do not know of any other place where that is enough.”"],
+		["+EAT", "“One may not eat in there,” {he} says. “One may not laugh either, but nobody has ever been caught at it.”"],
+	],
 
 	# ------------------------------------------------------------------------------------------------- the officers of state
 	"treasurer": [
@@ -469,7 +486,7 @@ const SAY := {
 	],
 	"maid.wait": [
 		["@decree", "“With a feather, and from the far end towards the door,” she says of the threads. “The other way about you get last year's.”"],
-		["@waiting.silver", "“One thousand two hundred and thirteen,” she says. “Do not ask me about it.”"],
+		["@waiting.silver", "“Four thousand two hundred and forty-three,” she says. “Do not ask me about it.”"],
 		["", "“They leave things behind when they are called in. Gloves. A speech, once. I learned it by heart. It was a good one.”"],
 		["", "“Whoever waits here longest is nicest to us,” she says. “In the end they help with the cups.”"],
 	],

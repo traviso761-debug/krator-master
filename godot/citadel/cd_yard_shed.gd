@@ -162,6 +162,58 @@ static func bucket(k: Cd, key: String) -> String:
 	return nm
 
 
+## a pail of oak staves: fourteen of them, none quite as broad as the next, in two hoops of ash that have been driven down until they held; the two long ones have the rope through them.
+## Water in it (and in a stable what else is in the water)
+static func pail(k: Cd, water := "li.d3") -> String:
+	var nm := "pail_" + water
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 50.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var cuts := PackedFloat32Array([0.0])
+	for j in 14:
+		cuts.append(cuts[-1] + rng.randf_range(0.8, 1.2))
+	for j in 14:
+		var a0 := cuts[j] / cuts[-1] * TAU + 0.012
+		var a1 := cuts[j + 1] / cuts[-1] * TAU - 0.012
+		var ear := j == 0 or j == 7
+		var top := 0.415 if ear else 0.318 + rng.randf_range(-0.003, 0.003)
+		var out := rng.randf_range(-0.0015, 0.0015)
+		var key: String = ["oak", "oak.d", "oak"][rng.randi() % 3]
+		var ring := func(r: float, y: float) -> PackedVector3Array:
+			var l := PackedVector3Array()
+			for q in 4:
+				var a := lerpf(a0, a1, q / 3.0)
+				l.append(Vector3(cos(a) * r, y, sin(a) * r))
+			return l
+		var ro := 0.150 + out
+		var rt := ro + 0.092 * top
+		p.sheet(key, [ring.call(ro, 0.0), ring.call(rt, top)], false, -1.0)
+		p.sheet(key, [ring.call(ro - 0.017, 0.0), ring.call(rt - 0.017, top)], false, 1.0)
+		p.sheet(key, [ring.call(rt - 0.017, top), ring.call(rt, top)], false, -1.0)
+		for e in 2:      # the two edges, which one sees where the joint has opened, and over the rim at the ears
+			var a := a0 if e == 0 else a1
+			var d := Vector3(cos(a), 0, sin(a))
+			var side := Vector3(-sin(a), 0, cos(a)) * (-1.0 if e == 0 else 1.0)
+			p.quad(key, d * (ro - 0.017), d * ro, d * rt + Vector3(0, top, 0), d * (rt - 0.017) + Vector3(0, top, 0), side)
+	for q: Array in [[0.055, 0.020], [0.225, 0.022]]:
+		var r := 0.1525 + 0.092 * float(q[0])
+		p.lathe("wick", PackedVector2Array([v2(r, q[0]), v2(r + 0.007, float(q[0]) + 0.003), v2(r + 0.0085, float(q[0]) + float(q[1]) - 0.003), v2(r + 0.002, float(q[0]) + float(q[1]))]), 28)
+	p.flat("oak.d", Cd.ring(18, 0.138, Vector2.ZERO), 0.022)
+	p.flat(water, Cd.ring(20, 0.157, Vector2.ZERO), 0.232)
+	var a := (cuts[0] + cuts[1]) * 0.5 / cuts[-1] * TAU
+	var b := (cuts[7] + cuts[8]) * 0.5 / cuts[-1] * TAU
+	var e0 := Vector3(cos(a) * 0.186, 0.385, sin(a) * 0.186)
+	var e1 := Vector3(cos(b) * 0.186, 0.385, sin(b) * 0.186)
+	var mid := (e0 + e1) * 0.5
+	var lay := Vector3(-(e1 - e0).z, 0, (e1 - e0).x).normalized()
+	p.tube("rope", PackedVector3Array([e0 + (e0 - mid).normalized() * 0.026, e0, e0.lerp(mid, 0.25) + lay * 0.10 + Vector3(0, 0.045, 0), mid + lay * 0.150 + Vector3(0, 0.020, 0), e1.lerp(mid, 0.25) + lay * 0.10 + Vector3(0, 0.045, 0), e1, e1 + (e1 - mid).normalized() * 0.026]), 0.0085, 7, true)
+	for q: Array in [[e0, e0 - mid], [e1, e1 - mid]]:
+		p.ball("rope", (q[0] as Vector3) + (q[1] as Vector3).normalized() * 0.030, 0.017, 8, 0.8)
+	return nm
+
+
 ## a two-wheeled cart, its shafts toward +z (and in them, if asked for, its beast); what lies on it: wool sacks baskets mats wood ""
 static func cart(k: Cd, load: String, beast := false) -> String:
 	var nm := "cart_%s%s" % [load, "_b" if beast else ""]
@@ -800,7 +852,7 @@ static func _shops(z: Node3D, k: Cd) -> void:
 		for i in 5:
 			k.bx("beam.k", DEEP, 4.78, a + 0.75 + 1.6 * i - 0.09, OPEN - 0.38, 5.05, a + 0.75 + 1.6 * i + 0.09, 0.015, "tew")
 		z.omni(Vector3(-13.6, 3.6, c), WARM, 1.6, 8.0, {"role": "eve", "by": 0.35, "nogi": true})
-		k.put(Parts.glass_lamp(k, 1.0, 1.2, "g.amber", "iron"), Transform3D(Basis.IDENTITY, Vector3(-13.6, 4.78, c)))
+		k.put(Parts.horn_lamp(k, 1.9, 1.0), Transform3D(Basis.IDENTITY, Vector3(-13.6, 4.78, c)))
 	z.probe(Vector3(-13.7, 2.5, -7.9), Vector3(6.9, 5.4, 36.6), {"interior": true, "box": true, "ambc": Color(0.80, 0.77, 0.72), "ambe": 0.46, "off": Vector3(1.0, 0.2, 0.6)})
 	_glass(z, k, -21.4)
 	_locks(z, k, -12.4)

@@ -44,7 +44,7 @@ static func build(z: Node3D) -> void:
 	Rooms.furnish(z, r, [["xanadu_common_stool", -4.0, 2.9, 30.0], ["xanadu_common_stool", 4.4, 3.1, -20.0]])
 	Rooms.furnish(z, r, [["xanadu_common_tea_copper", 10.4, 3.2, -90.0]], {"tile": "brk"})
 	for x: float in [-5.6, 5.6]:
-		Sets.hung(z, r, "glass", x, -1.0, 4.6, 1.45, 2.1, 9.5, {"role": {}, "shadow": true})
+		Sets.hung(z, r, "hoop", x, -1.0, 4.6, 1.45, 2.1, 9.5, {"r": 0.42, "n": 8, "role": {}, "shadow": true})
 	for q: Array in [[3, -2.4], [3, 2.4], [1, -2.4], [1, 2.4]]:
 		Sets.arm(z, r, q[0], q[1], 3.05, 0.9, 5.5, {"role": {}})
 	z.omni(Vector3(0.0, -4.0, 26.9), WARM, 0.8, 8.0, {})

@@ -484,17 +484,19 @@ static func coping(z: Node3D, top: PackedVector2Array, y: float, st: Dictionary,
 			k.quad(str(st["body"]), Vector3(c.x, y - 0.6, c.y), Vector3(d.x, y - 0.6, d.y), Vector3(d.x, y + 0.14, d.y), Vector3(c.x, y + 0.14, c.y), Vector3(-n.x, 0, -n.y))
 	if not o.get("bare", false):
 		var hole: PackedVector2Array = o.get("hole", PackedVector2Array())
+		var wells: Array = o.get("wells", [])      # (a hall goes up through this roof: seen from its topmost landing the deck lay across it)
 		if st.has("pave") and not o.has("roof"):      # a terrace: eight-sided slabs with a small glazed one where four meet, and a border
 			var pave: Array = st["pave"]
 			var field := inset(top, 0.36 + 0.62, skip)
-			var holes: Array = [hole] if not hole.is_empty() else []
-			for q: PackedVector2Array in Rooms.cut(inn, [field]):
+			var holes: Array = wells + ([hole] if not hole.is_empty() else [])
+			for q: PackedVector2Array in Rooms.cut(inn, [field] + wells):
 				k.flat(str(pave[3]), q, y - 0.6)
 			Rooms._dotted(k, field, holes, {"key": pave[0], "dots": [pave[1], pave[2]]}, y - 0.6)
 		else:
-			Rooms.flat_hole(k, str(o.get("roof", "clay")), inn, hole, y - 0.6, true)
+			for q: PackedVector2Array in Rooms.cut(inn, wells):
+				Rooms.flat_hole(k, str(o.get("roof", "clay")), q, hole, y - 0.6, true)
 		if o.get("solid", true) and hole.is_empty():
-			for q: PackedVector2Array in (Rooms.cut(inn, o["wells"]) if o.has("wells") else [inn]):
+			for q: PackedVector2Array in Rooms.cut(inn, wells):
 				for p: PackedVector2Array in Geometry2D.decompose_polygon_in_convex(q):
 					k.sol_floor(p, y - 0.6, 0.4)
 	if st.get("crest", "") != "":

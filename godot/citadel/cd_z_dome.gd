@@ -648,7 +648,7 @@ static func _dais(z: Node3D) -> void:
 		var t0 := TAU * j / 24.0
 		k.put(_scallop(k, ["sk.wh", "sk.bk"][j % 2]), Transform3D(Basis(Vector3.UP, -t0 + PI * 0.5), Vector3(cos(t0) * 2.56, 3.42, sin(t0) * 2.56)))
 	k.put(Parts.finial(k, 0.9, "gilt", true), Transform3D(Basis.IDENTITY, Vector3(0, 5.12, 0)))
-	k.put(Parts.glass_lamp(k, 0.9, 1.1, "g.white"), Transform3D(Basis.IDENTITY, Vector3(0, 4.9, 0)))
+	k.put(Parts.bowl_lamp(k, 0.30, 0.9, "al.o", "silv"), Transform3D(Basis.IDENTITY, Vector3(0, 4.9, 0)))
 	k.pop()
 	z.omni(m + Vector3(0, 3.0, 0), WARM, 1.3, 7.0, {"role": "eve", "by": 0.5, "shadow": true, "cube": true, "size": 0.08, "gi": 1.2, "fog": 0.5})
 	var r := {"c": Vector2.ZERO, "y": 0.75}
@@ -1004,8 +1004,8 @@ static func _lattice(z: Node3D) -> void:
 		Sets.round_seats(z, r, 0.0, 6.0 * s, 1.35, 4, ["da.#8f8778", "vt.#2a2622", "da.#4a443c"], 0.6)
 	Rooms.furnish(z, r, [["xanadu_court_great_divan", -2.4, -8.6, 90.0], ["xanadu_court_low_table", -1.0, -9.0, 0.0], ["xanadu_court_instrument_rack", -2.9, 8.6, 90.0], ["xanadu_court_censer", 2.6, 1.9, 0.0], ["xanadu_court_censer", 2.6, -1.9, 0.0], ["jimjam_court_telescope", 1.6, 9.9, 60.0]], {"lacquer": "blkw", "cloth": "da.#4a443c", "wood": "blkw", "tile": "basp"})
 	# (behind a lattice one sees out and is not seen: less light than in the hall, but enough to sort pistachios by)
-	Sets.hung(z, r, "glass", 0.0, -6.0, 5.6, 2.1, 3.2, 10.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
-	Sets.hung(z, r, "glass", 0.0, 6.0, 5.6, 2.1, 3.2, 10.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
+	Sets.hung(z, r, "bowl", 0.0, -6.0, 5.6, 2.1, 3.2, 10.0, {"r": 0.30, "key": "silv", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
+	Sets.hung(z, r, "bowl", 0.0, 6.0, 5.6, 2.1, 3.2, 10.0, {"r": 0.30, "key": "silv", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
 	for s: float in [-9.6, -2.9, 2.9, 9.6]:
 		Sets.arm(z, r, 3, s, 2.05, 0.85, 6.0, {"role": {}, "col": Color(1.0, 0.76, 0.46)})
 	z.probe(Rooms.p3(r, 0, 3.4, 0), Vector3(7.4, 7.0, 24.2), {"box": true, "interior": true, "off": Vector3(-1.0, -0.8, 0)})

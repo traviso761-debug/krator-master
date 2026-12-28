@@ -190,7 +190,7 @@ Test: `godot/tests/arena/thunderdome_timetable_test.gd -- --scene` (48).
 
 ### The Xanadu citadel (Godot-native, `godot/citadel.tscn`, 2026-12-26), 25/25
 
-305 people in one house of 172 rooms, seven named days. Files: `godot/citadel/cd_sim_plan.gd` (the week as data: a line an
+325 people in one house of 172 rooms, seven named days. Files: `godot/citadel/cd_sim_plan.gd` (the week as data: a line an
 office, a book a day, the affairs that break into it), `cd_sim_layer.gd` (KMover, KMoney, `ktown_books`, `_govern`, `_spoil`,
 `_needs`; runs without a picture), `cd_people.gd` on `cd_folk.gd` (its own skinned figures), `data/walk.json` (ways, places,
 seats, beds: `tools/walk_raw.gd` floods the real floors, `tools/places.py` names them, `tools/make_walk.py` joins them).

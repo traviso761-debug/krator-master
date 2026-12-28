@@ -417,7 +417,7 @@ static func _last_ice(z: Node3D) -> void:
 		st["a"] = float(st["a"]) + dt * 0.22 * float(st["now"])
 		var e := smoothstep(0.0, 1.0, float(st["now"]))
 		block.transform = hangs * Transform3D(Basis(Vector3.UP, float(st["a"])), Vector3(0, 0.11 * e, 0)))
-	k.put(Parts.glass_lamp(k, 0.7, 0.9), Transform3D(Basis.IDENTITY, Vector3(1.5, 4.0, 0)))
+	k.put(Parts.bowl_lamp(k, 0.24, 0.7, "al.o", "silv"), Transform3D(Basis.IDENTITY, Vector3(1.5, 4.0, 0)))
 	k.pop()
 	k.pop()
 	z.omni(Vector3(c.x - 1.8, 2.6, c.y - 2.2), WARM, 0.9, 6.0, {"shadow": true, "cube": true, "size": 0.05, "gi": 1.0, "fog": 0.8})
@@ -661,7 +661,7 @@ static func _sherbet(z: Node3D) -> void:
 	z.prop("xanadu_court_sorbet_table", Vector3(c.x + 3.2, 0.0, c.y + 1.4), -PI * 0.5)
 	Rooms.furnish(z, {"c": c, "y": 0.0}, [["xanadu_common_stool", -1.0, 1.0, 30.0], ["xanadu_common_stool", 1.0, 0.5, -40.0]])
 	z.omni(Vector3(c.x, 3.4, c.y), WARM, 0.75, 6.0, {"shadow": true, "cube": true, "size": 0.05, "gi": 1.0, "fog": 0.5})
-	k.put(Parts.glass_lamp(k, 5.0, 1.0), Transform3D(Basis.IDENTITY, Vector3(c.x, 8.9, c.y)))
+	k.put(Parts.bowl_lamp(k, 0.30, 5.0, "al.o", "silv"), Transform3D(Basis.IDENTITY, Vector3(c.x, 8.9, c.y)))
 	z.thing({"id": "ice.syrups", "p": Vector3(c.x, 1.5, -B - 3.9), "kind": "take", "reach": 2.6})
 
 
@@ -706,7 +706,7 @@ static func _carvers(z: Node3D) -> void:
 		k.bx("ice.w", -s, -s * 0.5, -s * 0.6, s, s * 0.5, s * 0.6, 0.0)
 		k.pop()
 	Rooms.furnish(z, {"c": c, "y": 0.0}, [["xanadu_common_workbench", 3.5, -1.2, -90.0], ["xanadu_common_tool_rack", 4.2, 1.6, -90.0], ["xanadu_common_stool", 1.8, -0.4, 20.0]])
-	k.put(Parts.glass_lamp(k, 5.0, 1.0), Transform3D(Basis.IDENTITY, Vector3(c.x, 8.9, c.y)))
+	k.put(Parts.bowl_lamp(k, 0.30, 5.0, "al.o", "silv"), Transform3D(Basis.IDENTITY, Vector3(c.x, 8.9, c.y)))
 	z.omni(Vector3(c.x, 3.4, c.y), WARM, 0.75, 6.0, {"shadow": true, "cube": true, "size": 0.05, "gi": 1.0, "fog": 0.5})
 	z.thing({"id": "ice.carving", "p": Vector3(c.x - 0.6, 1.1, c.y - 0.6), "kind": "look", "reach": 2.6})
 

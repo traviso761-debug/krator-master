@@ -12,7 +12,9 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
-const Holds := preload("res://citadel/cd_holds.gd")
+const Silver := preload("res://citadel/cd_silver.gd")
+const Mulberry := preload("res://citadel/cd_mulberry.gd")
+const Hall := preload("res://citadel/cd_tile_hall.gd")
 const WARM := Color(1.0, 0.78, 0.52)
 const DAY := Color(1.0, 0.97, 0.90)
 const BUFF := "ta.#a98c62"      # the loggia's plaster: the colour of the hills behind the town, so that what the sun writes on it can be read
@@ -25,11 +27,11 @@ static func v2(x: float, y: float) -> Vector2:
 static func build(z: Node3D) -> void:
 	_loggia(z)
 	_felt(z)
-	_tile(z)
+	Hall.draw(z)
 	_cabinet(z)
 	_glass(z)
 	_behind(z)
-	_ledge(z)
+	Mulberry.draw(z)
 	# one volume for the guests' rooms, one for what is behind them
 	z.bounce(Vector3(-11.0, 4.2, 0.3), Vector3(21.2, 9.6, 53.0), {"sub": 2, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(10.0, 5.9, 0.4), Vector3(22.0, 13.0, 53.0), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
@@ -588,111 +590,6 @@ static func _saddle(k: Cd) -> void:
 		k.pop()
 
 
-# ------------------------------------------------------------------ blue tile and running water
-static func _tile(z: Node3D) -> void:
-	var k: Cd = z.k
-	var r := Rooms.rec(z, "waiting.tile")
-	var y := 0.0
-	# the floor in two halves, a rill between them from the wall to the garden
-	for s: float in [-1.0, 1.0]:
-		var a := Cd.rect2(-16.8, -8.8 if s < 0 else -1.78, -1.8, -2.22 if s < 0 else 5.0)
-		var b := Cd.inset(a, 0.34)
-		k.band("haft", a, b, y)
-		k.band("brass", b, Cd.inset(b, 0.025), y)
-		var c := Cd.inset(b, 0.025)
-		k.flat(Rooms.sawn(z, "cal"), c, y)
-		k.quad("cal", Vector3(-16.8, y - 0.16, -2.0 + s * 0.22), Vector3(-1.8, y - 0.16, -2.0 + s * 0.22), Vector3(-1.8, y, -2.0 + s * 0.22), Vector3(-16.8, y, -2.0 + s * 0.22), Vector3(0, 0, -s))
-	k.sol_floor(r["poly"], y - 0.02)
-	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 0, -2.0)))      # (its water runs to -z of its own frame: west)
-	k.flat("gz.tq", Cd.rect2(-0.22, -16.8, 0.22, -1.8), y - 0.15)
-	k.flat("wa.run", Cd.rect2(-0.22, -16.8, 0.22, -1.8), y - 0.055)
-	k.pop()
-	var st := {
-		"bands": [[0.0, 0.16, "basp"], [0.16, 2.46, "zel.b"], [2.46, 2.56, "cal", 0.03], [2.56, 5.5, "kash"], [5.5, 5.58, "cal", 0.03], [5.58, 6.5, "ink.b"], [6.5, 6.58, "cal", 0.03], [6.58, 99.0, "bann"]],
-		"frieze": {"ids": ["sea", "caverns"], "y": 5.60, "h": 0.88, "key": "ink.b"},
-		"door": {"g": {"orders": [[0.09, -0.05, "cal"], [0.26, 0.06, "haft"], [0.05, 0.05, "cal"]], "rev": "zel.b"}, "secret": {"rev": "beam.k"}},
-		"wall": [{"what": "niche", "w": 1.15, "h": 2.3, "y": 2.90, "head": "persian", "gap": 0.8, "orders": [[0.08, -0.03, "cal"], [0.12, 0.04, "gz.nv"], [0.03, 0.04, "gilt"]], "niche": {"back": "gz.wh", "hood": ["gz.wh", "gz.tq"], "edge": "gilt", "deep": 0.13, "tiers": 4, "cells": 5, "floor": "cal"}}],
-		"corn": {"honey": ["gz.#123b41", "gz.#182650", "gz.#123b41"], "edge": "gilt", "tiers": 3, "wide": 0.5, "hi": 0.34, "out": 0.22},
-		"ceil": {"k": "dome", "r": 4.7, "soffit": "tl.nv", "keys": ["tl.nv"], "gores": 16, "lobe": 0.04, "ring": ["gz.#123b41", "gz.#182650"], "tiers": 4, "out": 0.20, "hi": 0.36, "drum": 1.5, "dkey": "gz.nv", "glass": "gl.river", "panes": 16, "h": 4.3, "rib": "gilt", "rw": 0.05, "eye": "gilt", "eye_r": 0.45}}
-	var spring := {"x": -0.1, "y": 0.32, "w": 2.7, "h": 4.9, "head": "persian", "orders": [[0.09, -0.05, "cal"], [0.32, 0.05, "haft"], [0.05, 0.06, "cal"], [0.16, 0.04, "gz.nv"], [0.03, 0.05, "gilt"]],
-		"niche": {"back": "zel.b", "hood": ["gz.wh", "gz.tq", "gz.wh"], "edge": "gilt", "deep": 0.30, "tiers": 6, "cells": 9, "floor": "cal"}}
-	r["walls"] = Rooms.walls(z, r, st, {"more": {1: [spring]}})
-	Sets.niches(z, r, func(j: int, op: Dictionary) -> void:      # a white jar in each, and nothing in it
-		if float(op["w"]) < 2.0:
-			k.put(Parts.jar(k, 0.92 if j % 2 == 0 else 0.78, "gz.wh" if j % 2 == 0 else "gz.nv", "gz.nv" if j % 2 == 0 else "gz.wh"), Transform3D(Basis(Vector3.UP, j * 1.3), Vector3(0, 0, -0.38))))
-	var top := Rooms.cornice(k, r["poly"], 8.0, st["corn"])
-	Rooms.ceiling(z, r, top, 8.0, st["ceil"])
-	# where the water comes from: a slab of carved scales it runs down
-	Sets.on(z, r, 1, func(_L: float) -> void:
-		k.push(Transform3D(Basis.IDENTITY, Vector3(-0.1, 0, -0.10)))
-		var slab: Array = []
-		for j in 25:
-			var t := j / 24.0
-			slab.append(PackedVector3Array([Vector3(-0.46, 1.95 - 1.55 * t, 0.10 + 0.34 * t + 0.022 * absf(sin(t * 34.0))), Vector3(0.46, 1.95 - 1.55 * t, 0.10 + 0.34 * t + 0.022 * absf(sin(t * 34.0)))]))
-		k.sheet("cal", slab, false, -1.0)
-		var wet: Array = []
-		for q: PackedVector3Array in slab:
-			wet.append(PackedVector3Array([q[0] + Vector3(0.03, 0.004, 0.012), q[1] + Vector3(-0.03, 0.004, 0.012)]))
-		k.sheet("wa.fall", wet, false, -1.0)
-		for s: float in [-1.0, 1.0]:
-			k.bx("cal", minf(s * 0.46, s * 0.56), 0.0, 0.0, maxf(s * 0.46, s * 0.56), 2.02, 0.50, 0.01, "bn")
-		k.bx("cal", -0.75, 0.0, 0.42, 0.75, 0.34, 1.14, 0.015, "b")
-		k.flat("wa.pool", Cd.rect2(-0.66, 0.50, 0.66, 1.05), 0.345)
-		k.sol_box(-0.76, 0.0, 0.0, 0.76, 0.4, 1.15)
-		k.sol_box(-0.56, 0.0, 0.0, 0.56, 2.0, 0.5)
-		k.pop())
-	# light: the drum's blue glass, and day by the loggia's door
-	z.area(Vector3(-9.3, 11.4, -1.9), Vector3(0, -1, 0), 7.0, 7.0, Color(0.78, 0.92, 1.0), 0.40, 15.0, {"role": "day", "gi": 1.1, "fog": 0.3, "spec": 0.4})
-	Sets.hung(z, r, "wheel", 0.0, 0.0, 13.5, 8.9, 1.9, 11.0, {"r": 1.5, "n": 24, "shadow": false, "wheel": true})
-	for q: Array in [[0, -4.6], [0, 4.6], [2, -4.6], [2, 4.6]]:
-		Sets.arm(z, r, q[0], q[1], 2.10, 0.7, 5.0, {"key": "brass"})
-	# the merchants' places: four carpets, each with its low table, its scales and its samples
-	for j in 4:
-		var x := [-4.4, 4.0, -4.4, 4.0][j] as float
-		var zz := [-3.3, -3.3, 3.7, 3.7][j] as float
-		Sets.carpet(z, r, "rg.eye", 2.6, 3.9, x, zz, 90.0, "rp.#1b2140")
-		Sets.put(z, r, _counter(k, j), x, zz, 0.0 if j % 2 == 0 else 180.0, 0.012)
-		Sets.round_seats(z, r, x, zz, 1.15, 4, ["vt.nv", "rp.#5a2018", "vt.nv", "rp.#8a6a3c"], 0.78 + j * 0.2)
-	Sets.tray(z, r, -1.4, -4.6, ["sweets", "fruit", "nuts"], {"key": "brass"})
-	Sets.tray(z, r, 1.2, 4.9, ["melon", "sweets"], {"key": "brass"})
-	for q: Array in [[-6.5, -5.9], [6.3, -5.9], [-6.5, 5.9], [6.3, 5.9]]:      # four pots of fire lilies
-		Sets.pot(z, r, "firelily", q[0], q[1], 0.62, "gz.nv", "gz.wh", 1.15)
-	z.probe(Vector3(-9.3, 5.0, -1.9), Vector3(15.2, 13.0, 14.0), {"box": true, "interior": true, "off": Vector3(0, -2.6, 2.0)})
-	z.thing({"id": "waiting.salsabil", "p": Vector3(-2.4, 1.2, -2.0), "kind": "look"})
-	z.thing({"id": "waiting.tiles", "p": Vector3(-9.3, 1.6, -8.5), "kind": "look"})
-
-
-## a merchant's low table: a pair of scales, and what he has brought for them, a little of each kind in little heaps on squares of cloth
-static func _counter(k: Cd, j: int) -> String:
-	var nm := "wait_counter_%d" % j
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm, 40.0)
-	p.bx("wal", -0.36, 0.30, -0.80, 0.36, 0.345, 0.80, 0.010)
-	p.bx("brass", -0.345, 0.3452, -0.785, 0.345, 0.3470, 0.785, 0.0, "b")
-	p.bx("wal", -0.33, 0.3465, -0.77, 0.33, 0.3485, 0.77, 0.0, "b")
-	for x: float in [-1.0, 1.0]:
-		for zz: float in [-1.0, 1.0]:
-			p.tube("wal", PackedVector3Array([Vector3(x * 0.30, 0.31, zz * 0.72), Vector3(x * 0.325, 0.17, zz * 0.745), Vector3(x * 0.30, 0.0, zz * 0.72)]), [0.034, 0.028, 0.020], 8, true)
-		p.bx("wal", x * 0.30 - 0.012, 0.24, -0.72, x * 0.30 + 0.012, 0.30, 0.72, 0.0)
-	var goods: Array = [["sd.#b5452a", "sd.#d9982f", "sd.#5a3a22", "sd.#8a8f3a"], ["sd.#e9e2d0", "sd.#c9a86a", "sd.#7a2f22", "sd.#3b2a20"], ["sd.#2b3a5c", "sd.#a5382c", "sd.#c89a3c", "sd.#4d5c33"], ["sd.#cdbb94", "sd.#6b4a2c", "sd.#a85a2a", "sd.#e6d9b4"]][j % 4]
-	for i in 6:
-		var c := Vector3(-0.14 + 0.28 * (i % 2), 0.3495, 0.02 + 0.24 * (i / 2))
-		p.bx(["da.#5a1f33", "vt.nv"][(i + j) % 2], c.x - 0.095, c.y, c.z - 0.095, c.x + 0.095, c.y + 0.003, c.z + 0.095, 0.0, "b")
-		p.lathe_at(goods[(i + j) % 4], v2(c.x, c.z), PackedVector2Array([v2(0.066, c.y + 0.003), v2(0.045, c.y + 0.018), v2(0.018, c.y + 0.036), v2(0.0, c.y + 0.040)]), 14)
-	# the scales
-	p.lathe_at("brass", v2(0.0, -0.45), PackedVector2Array([v2(0.075, 0.349), v2(0.075, 0.358), v2(0.03, 0.372), v2(0.010, 0.40), v2(0.008, 0.70), v2(0.016, 0.712), v2(0.0, 0.73)]), 16)
-	var tip := 0.05 * (1.0 if j % 2 == 0 else -1.0)
-	p.tube("brass", PackedVector3Array([Vector3(-0.20, 0.70 - tip, -0.45), Vector3(0, 0.704, -0.45), Vector3(0.20, 0.70 + tip, -0.45)]), 0.005, 6)
-	for s: float in [-1.0, 1.0]:
-		var y := 0.70 + tip * s
-		for a: float in [0.4, 2.5, 4.6]:
-			p.tube("brass", PackedVector3Array([Vector3(s * 0.20, y, -0.45), Vector3(s * 0.20 + 0.055 * cos(a), y - 0.21, -0.45 + 0.055 * sin(a))]), 0.0013, 3)
-		p.lathe_at("brass", v2(s * 0.20, -0.45), PackedVector2Array([v2(0.0, y - 0.222), v2(0.035, y - 0.220), v2(0.060, y - 0.208), v2(0.058, y - 0.207), v2(0.030, y - 0.216), v2(0.0, y - 0.217)]), 18)
-	p.sol_box(-0.36, 0.0, -0.80, 0.36, 0.36, 0.80)
-	return nm
-
-
 # ------------------------------------------------------------------ green lacquer and gold
 static func _cabinet(z: Node3D) -> void:
 	var k: Cd = z.k
@@ -732,7 +629,7 @@ static func _cabinet(z: Node3D) -> void:
 			var nm := Parts.jar(k, 0.46 + 0.10 * float(int(u["i"]) % 3), ["gz.wh", "gz.nv", "gz.tq", "neph"][int(u["i"]) % 4], ["gz.nv", "gilt", "gz.wh", "gilt"][int(u["i"]) % 4])
 			k.put(nm, Transform3D(Basis(Vector3.UP, float(u["i"])), Vector3(float(u["s"]), float(u["y"]), -0.10)))
 			k.pop()
-	Sets.hung(z, r, "wheel", 0.0, 0.0, 6.9, 3.5, 1.9, 9.0, {"r": 0.95, "n": 16, "role": {}, "shadow": true})
+	Sets.hung(z, r, "bowl", 0.0, 0.0, 6.9, 3.5, 1.9, 9.0, {"r": 0.42, "key": "gilt", "role": {}, "shadow": true})
 	for q: Array in [[0, -4.6], [0, 4.6], [2, -5.0], [2, 4.4], [3, -3.6], [3, 3.6]]:
 		Sets.arm(z, r, q[0], q[1], 2.05, 0.42, 4.2, {"role": {}})
 	var o := {"base": "lq.dg", "bed": "vt.dg", "cushions": ["da.#8a6a34", "vt.dg", "vt.#5a1c18", "vt.dg"], "roll": "da.#8a6a34", "d": 0.95, "h": 0.32}
@@ -779,7 +676,8 @@ static func _glass(z: Node3D) -> void:
 	z.glass_sun("Flame", Transform3D(way, Vector3(-17.1, 2.45, 24.8)), 1.7, 3.4, "gl_flame", 170.0, lo, hi, {"k": 0.0018, "sat": 2.6, "mean": Color(1.0, 0.60, 0.28), "back": 0.6, "back_r": 7.0, "floor": 0.0})
 	z.glass_sun("River", Transform3D(way, Vector3(-17.1, 2.45, 19.0)), 1.7, 3.4, "gl_river", 170.0, lo, hi, {"k": 0.0018, "sat": 2.6, "mean": Color(0.50, 0.74, 1.0), "back": 0.6, "back_r": 7.0, "floor": 0.0})
 	z.glass_sun("Over", Transform3D(way, Vector3(-17.1, 6.88, 21.6)), 7.4, 1.15, "gl_orosi", 84.0, lo, hi, {"k": 0.0013, "sat": 2.8, "mean": Color(1.0, 0.78, 0.52), "back": 0.5, "back_r": 8.0, "floor": 0.0})
-	Sets.hung(z, r, "wheel", 0.0, 0.0, 7.8, 4.1, 1.5, 9.0, {"r": 1.05, "n": 18, "shadow": true})
+	for q: Array in [[-3.9, 3.3, false], [0.0, 4.3, true], [3.9, 3.3, false]]:
+		Sets.hung(z, r, "glass", q[0], 0.0, 7.8, q[1], 0.62, 8.0, {"s": 1.2, "shadow": q[2]})
 	var o := {"base": "wal", "bed": "vt.#2a1520", "cushions": ["da.#5a1f33", "vt.#2a1520", "da.#8a6a3c"], "roll": "da.#5a1f33", "d": 0.92}
 	Sets.seat(z, r, 0, 1.7, 5.9, o)
 	Sets.seat(z, r, 0, -5.9, -1.7, o)
@@ -829,7 +727,9 @@ static func _behind(z: Node3D) -> void:
 	# (the hollow of the Tile Room's spring is deeper than the wall is thick: its back stands out into the corridor, limed like the rest)
 	var pier := PackedVector2Array([v2(-0.62, -3.75), v2(0.0, -3.30), v2(0.0, -0.70), v2(-0.62, -0.25)])
 	for q: Array in [[0.0, 0.12, "cu.#4a4640", 0.012], [0.12, 1.15, "lime", 0.0], [1.15, 1.21, "pt.ox", 0.004], [1.21, 3.6, "lime", 0.0]]:
-		k.prism(q[2], Cd.inset(pier, -float(q[3])), q[0], q[1], {"bot": false, "top": false})
+		var l := Cd.inset(pier, -float(q[3]))      # (three of its sides: the fourth would stand in the hollow, before its tiles)
+		for i in 3:
+			k.quad(q[2], Vector3(l[i].x, q[0], l[i].y), Vector3(l[i + 1].x, q[0], l[i + 1].y), Vector3(l[i + 1].x, q[1], l[i + 1].y), Vector3(l[i].x, q[1], l[i].y), Vector3((l[i + 1] - l[i]).y, 0, -(l[i + 1] - l[i]).x).normalized())
 	var hull := PackedVector3Array()
 	for p in pier:
 		hull.append_array(PackedVector3Array([Vector3(p.x, 0.0, p.y), Vector3(p.x, 3.6, p.y)]))
@@ -889,127 +789,4 @@ static func _behind(z: Node3D) -> void:
 	z.prop("xanadu_common_tool_rack", Rooms.p3(s, 8.1, 0, -1.2), -PI * 0.5)
 	z.probe(Rooms.p3(s, 0, 2.5, 0), Vector3(17.2, 5.6, 12.0), {"box": true, "interior": true})
 	# the silver room: it is counted every night, and is never the same
-	_silver(z, k)
-
-
-## Twelve hundred and twelve spoons, on two walls: each lies on two pins of its own, a hair further turned than its neighbour, so that any gap shows from the door. The thirteenth
-## that the book has since last year has no place there, and lies on the table
-const SPOONS := [101, 6]      # to a wall: so many in a row, so many rows
-static func _silver(z: Node3D, k: Cd) -> void:
-	var v := Rooms.dress(z, "waiting.silver", {"floor": {"key": "floorw"}, "bands": [[0.0, 0.14, "wal"], [0.14, 3.62, "lw.#5a2622"], [3.62, 3.70, "wal", 0.04], [3.70, 99.0, "lw.#cdbb98"]], "door": PLAIN["door"], "ceil": PLAIN["ceil"]})
-	_spoon(k)
-	for e in 2:
-		Sets.on(z, v, 0 if e == 0 else 2, func(_L: float) -> void:
-			# below, drawers; over them the cloth, wine red, in a frame of walnut, and the spoons on it
-			for q in 10:
-				k.put(Holds.shut(k, "drawers", {"w": 1.62, "d": 0.50, "h": 0.94, "of": "wal", "trim": "silv", "cols": 2, "rows": 4}), Transform3D(Basis.IDENTITY, Vector3(-7.425 + 1.65 * q, 0.0, 0.26)))
-			k.sol_box(-8.26, 0.0, 0.0, 8.26, 0.94, 0.52)
-			k.bx("vt.#40101a", -8.24, 1.06, 0.0, 8.24, 3.50, 0.022, 0.0, "n")
-			for y: float in [1.02, 3.50]:
-				k.bx("wal", -8.30, y, 0.0, 8.30, y + 0.06, 0.055, 0.008, "n")
-			for x: float in [-8.30, 8.24]:
-				k.bx("wal", x, 1.02, 0.0, x + 0.06, 3.56, 0.055, 0.008, "n")
-			for row in SPOONS[1]:
-				for q in SPOONS[0]:
-					var a := 0.92 * sin(q * 0.187 + row * 0.62 + (0.0 if e == 0 else 2.1)) * cos(row * 0.23 + 0.2)
-					var at := Vector3(-8.08 + 16.16 * q / (SPOONS[0] - 1), 1.265 + 0.405 * row, 0.040)
-					k.put("spoon", Transform3D(Basis(Vector3.BACK, a).scaled(Vector3.ONE * 1.42), at)))
-	# what is larger than a spoon
-	Sets.shelves(z, v, 3, -5.7, -1.0, 2.9, ["plate", "jars", "plate"], {"n": 5, "wood": "wal"})
-	Sets.shelves(z, v, 3, 1.2, 5.7, 2.9, ["plate", "plate", "jars"], {"n": 5, "wood": "wal"})
-	# the one too many, on a cloth of its own
-	var o := Rooms.p3(v, -2.0, 0.817, 0.0)      # (on the western table)
-	k.push(Transform3D(Basis(Vector3.UP, 0.3), o))
-	k.put(Parts.rug(k, "vt.#40101a", 0.42, 0.42), Transform3D(Basis.IDENTITY, Vector3(0, 0.002, 0)))
-	k.put("spoon", Transform3D((Basis(Vector3.RIGHT, -PI * 0.5) * Basis(Vector3.BACK, 0.5)).scaled(Vector3.ONE * 1.42), Vector3(0, 0.026, 0)))
-	k.pop()
-	z.thing({"id": "waiting.spoon", "p": o, "kind": "look", "reach": 2.2})
-	z.thing({"id": "waiting.spoons", "p": Rooms.p3(v, -1.5, 2.2, -5.7), "kind": "look", "reach": 4.0})
-	for x: float in [-2.4, 2.4]:
-		z.prop("xanadu_court_table", Rooms.p3(v, x, 0, 0), 0.0, 1.0, {"lacquer": "wal"})
-	for e in 2:      # a long lamp behind the cornice over either wall: it is by the shine that one counts them
-		var side := -1.0 if e == 0 else 1.0
-		z.area(Rooms.p3(v, 0.0, 3.95, side * 5.05), Vector3(0.0, -0.80, side * 0.60), 15.6, 0.22, Color(1.0, 0.90, 0.74), 3.3, 5.0, {"gi": 1.6, "spec": 1.0, "fog": 0.0})
-	for j in 6:
-		z.prop("xanadu_common_stool", Rooms.p3(v, -3.4 + 1.36 * j, 0, 1.1 if j % 2 == 0 else -1.1), 0.7 * j)
-	z.prop("xanadu_court_strongbox", Rooms.p3(v, 7.7, 0, -2.6), -PI * 0.5)
-	z.prop("xanadu_court_strongbox", Rooms.p3(v, 7.7, 0, 0.0), -PI * 0.5)
-	z.prop("xanadu_court_ledger_chest", Rooms.p3(v, 7.7, 0, 2.6), -PI * 0.5)
-	for q: Array in [[-5.2, 1.5], [0.0, 2.6], [5.2, 1.5]]:
-		Sets.hung(z, v, "wheel", q[0], 0.0, 5.0, 2.0, q[1], 9.5, {"role": {}, "key": "silv", "r": 0.62, "n": 8, "shadow": q[0] == 0.0})
-	z.probe(Rooms.p3(v, 0, 2.5, 0), Vector3(17.2, 5.6, 12.0), {"box": true, "interior": true})
-	z.thing({"id": "waiting.silver", "p": Rooms.p3(v, 7.4, 0.9, 2.6), "kind": "read"})
-
-
-## a table spoon: its bowl's middle in the origin, its handle up, and its hollow to +z
-static func _spoon(k: Cd) -> void:
-	if k.has_part("spoon"):
-		return
-	var p := k.piece("spoon", 26.0)
-	var rows: Array = []
-	for i in 6:      # the bowl
-		var t := i / 5.0
-		var row := PackedVector3Array()
-		for j in 13:
-			var a := TAU * j / 12.0
-			row.append(Vector3(cos(a) * 0.0215 * t, sin(a) * 0.0290 * t * (1.0 - 0.10 * sin(a)), 0.0085 * (t * t - 1.0)))
-		rows.append(row)
-	p.sheet("silv", rows, true, 1.0, true)
-	var back: Array = []
-	for i in 7:      # the handle, broadest at its end
-		var t := i / 6.0
-		var w := lerpf(0.0042, 0.0030, t) + 0.0062 * smoothstep(0.62, 0.92, t) * (1.0 - 0.7 * smoothstep(0.94, 1.0, t))
-		var y := 0.027 + 0.112 * t
-		var zz := 0.0 + 0.010 * sin(PI * t) - 0.004 * t
-		back.append(PackedVector3Array([Vector3(-w, y, zz), Vector3(-w * 0.4, y, zz + 0.0022), Vector3(w * 0.4, y, zz + 0.0022), Vector3(w, y, zz)]))
-	p.sheet("silv", back, false, 1.0, true)
-	for q: Vector2 in [Vector2(-0.013, 0.036), Vector2(0.013, 0.036)]:      # the two pins it hangs on by the shoulders of its bowl
-		p.tube("brass", PackedVector3Array([Vector3(q.x, q.y, -0.018), Vector3(q.x, q.y, 0.006)]), 0.0016, 5, true)
-
-
-## the way up to the hall's west gallery: a stair about a well, twelve metres of white and one long lamp
-static func _ledge(z: Node3D) -> void:
-	var k: Cd = z.k
-	var r := Rooms.dress(z, "waiting.ledge", {"floor": {"key": "cal", "border": [[0.4, "porph"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "porph"], [0.2, 1.5, "gg.#5a2439"], [1.5, 1.6, "gilt.2"], [1.6, 9.6, "lw.#6b3046"], [9.6, 10.6, "gg.#5a2439"], [10.6, 99.0, "ta.#2a2034"]],
-		"wall": [], "corn": {"steps": ["ta.#2a2034", "ta.#20182a"], "n": 3, "dx": 0.18, "dy": 0.2, "gold": "gilt"},
-		"ceil": {"k": "flat", "key": "nstar", "border": [[0.3, "gilt"]]}})
-	# three flights round the room to a landing at nine metres, by the gallery's door (22.7, 17.36). Each flight ends exactly at the edge of its landing
-	var key := "cal"
-	var w := 1.5
-	var open := {"key": key, "nose": "gilt.2", "open": true, "soffit": "ta.wh", "line": "gilt"}
-	Sets.flight(z, Vector3(18.7, 3.0, 25.1), v2(-1, 0), w, 3.0, 6.0, open)
-	k.sb(key, 18.7, 2.7, 24.1, 20.4, 3.0, 25.95, 0.0)
-	Sets.flight(z, Vector3(19.6, 6.0, 17.9), v2(0, 1), w, 3.0, 6.2, open)
-	k.sb(key, 18.7, 5.7, 15.2, 20.4, 6.0, 17.9, 0.0)
-	Sets.flight(z, Vector3(12.2, 9.0, 16.0), v2(1, 0), w, 3.0, 6.5, open)
-	k.sb(key, 10.6, 8.7, 15.2, 12.2, 9.0, 18.5, 0.0)
-	k.sb(key, 12.2, 8.7, 16.76, 20.38, 9.0, 18.5, 0.0)
-	# their undersides, which is what one sees of them for as long as one waits: boards, painted with a vine between gilt lines
-	for q: Array in [[18.7, 24.1, 20.36, 25.95, 2.7], [18.7, 15.2, 20.36, 17.9, 5.7], [10.6, 15.2, 12.2, 18.5, 8.7], [12.2, 16.76, 20.36, 18.5, 8.7]]:
-		var slab := Cd.rect2(q[0], q[1], q[2], q[3])
-		var y := float(q[4]) - 0.012
-		var a1 := Cd.inset(slab, 0.16)
-		var a2 := Cd.inset(slab, 0.20)
-		k.band("wd.#3a1a26", slab, a1, y, false)
-		k.band("gilt", a1, a2, y - 0.004, false)
-		k.flat("fs.#2c4a58", a2, y, false)
-		var g := 0.018
-		for e: Array in [[slab[0].x - g, slab[0].y - g, slab[2].x + g, slab[0].y], [slab[0].x - g, slab[2].y, slab[2].x + g, slab[2].y + g], [slab[0].x - g, slab[0].y, slab[0].x, slab[2].y], [slab[2].x, slab[0].y, slab[2].x + g, slab[2].y]]:
-			k.bx("gilt.2", e[0], float(q[4]) - 0.012, e[1], e[2], float(q[4]) + 0.035, e[3], 0.004)
-	# what holds it up
-	for q: Array in [[16.0, 24.45, 1.36], [18.85, 24.25, 2.7], [18.95, 21.0, 4.22], [18.85, 17.75, 5.7], [15.6, 16.62, 7.12], [12.3, 18.35, 8.7], [15.6, 18.35, 8.7]]:
-		k.put(k.column("flute", q[2], 0.12, {"key": "porph", "gold": "gilt.2", "name": "led_%d" % roundi(float(q[2]) * 10)}), Transform3D(Basis.IDENTITY, Vector3(q[0], 0, q[1])))
-		k.sol_cyl(Vector3(q[0], 0, q[1]), 0.13, q[2])
-	for q: Array in [[Vector3(12.7, 0.0, 24.42), Vector3(18.7, 3.0, 24.42)], [Vector3(18.92, 3.0, 24.1), Vector3(18.92, 6.0, 17.9)], [Vector3(18.77, 6.0, 17.85), Vector3(18.77, 6.0, 16.72)], [Vector3(18.7, 6.0, 16.68), Vector3(12.2, 9.0, 16.68)],
-			[Vector3(12.25, 9.0, 16.83), Vector3(20.3, 9.0, 16.83)], [Vector3(10.65, 9.0, 18.43), Vector3(20.3, 9.0, 18.43)], [Vector3(10.67, 9.0, 15.3), Vector3(10.67, 9.0, 18.43)]]:
-		k.parapet("cal", "ja.g", PackedVector3Array([q[0], q[1]]), 0.95, {"gold": "gilt", "bay": 1.0})
-	# one long lamp: nine stars on nine cords, turning down the well
-	for j in 9:
-		var a := 0.9 * j
-		Sets.hung(z, r, "star", 1.0 + 0.95 * cos(a), 1.6 + 0.95 * sin(a), 12.0, 2.6 + 0.86 * j, [1.4, 0.0, 0.0, 0.0, 1.3, 0.0, 0.0, 0.0, 1.2][j], 10.0, {"r": 0.20 + 0.03 * (j % 3), "role": {}})
-	for q: Array in [[0, -4.6, "tp.ice"], [0, 0.2, "tp.damsel"], [3, 0.0, "tp.dome2"]]:
-		Sets.on(z, r, q[0], func(_L: float) -> void: k.put(Parts.hanging(k, z.mats.call("pic", q[2], 3.9, 2.6), 3.9, 2.6, "gilt"), Transform3D(Basis.IDENTITY, Vector3(q[1], 4.2, 0.0))))
-	z.prop("xanadu_court_statue", Rooms.p3(r, -5.6, 0, -3.4), PI * 0.75)
-	z.prop("xanadu_court_bookcase", Rooms.p3(r, -8.0, 0, 3.0), PI * 0.5)
-	z.probe(Rooms.p3(r, 0, 6.0, 0), Vector3(17.2, 12.4, 11.0), {"box": true, "interior": true})
+	Silver.draw(z, k, PLAIN["door"])

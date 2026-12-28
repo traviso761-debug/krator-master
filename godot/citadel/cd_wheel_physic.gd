@@ -50,7 +50,7 @@ static func build(z: Node3D) -> void:
 	k.sol_box(-1.55, 0.0, -0.16, 1.55, 1.8, 0.16)
 	k.pop()
 	for q: Array in [[-2.6, -4.2], [-2.6, 4.2], [3.0, 0.0]]:
-		Sets.hung(z, r, "glass", q[0], q[1], 6.4, 2.8, 0.58, 9.5, {"glow": "g.white", "key": "silv", "col": MILK, "role": {}, "shadow": q[0] > 0.0})
+		Sets.hung(z, r, "bowl", q[0], q[1], 6.4, 2.8, 0.58, 9.5, {"r": 0.30, "key": "silv", "col": MILK, "role": {}, "shadow": q[0] > 0.0})
 	z.probe(Rooms.p3(r, 0, 3.4, 0), Vector3(12.7, 7.0, 14.2), {"box": true, "interior": true, "off": Vector3(3.0, -1.2, 0)})
 	z.thing({"id": "wheel.scales", "p": Rooms.p3(r, -2.6, 1.4, 0), "kind": "look", "reach": 3.4})
 	z.thing({"id": "wheel.drawers", "p": Rooms.p3(r, 0.0, 1.0, -6.3), "kind": "open"})

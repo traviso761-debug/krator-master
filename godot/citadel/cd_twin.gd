@@ -18,7 +18,9 @@ var env: Environment
 var mat: ShaderMaterial
 var water: Array = []            # the water's meshes
 var host: Node
+var under := false               # ... or it is a lid, and one stands beneath it
 var _marked := 0
+const FOLK := 19
 
 
 ## a pool over `poly` (the zone's x and z), its face at y. falls: [Vector3(x, z, how hard)...]
@@ -32,6 +34,24 @@ static func pool(z: Node3D, nm: String, poly: PackedVector2Array, y: float, fall
 	t.set("marks", marks_)
 	z.add_child(t)
 	t.call("_make", z, node, poly, y, falls)
+	return t
+
+
+## ... and a ceiling polished until the room hangs from it: the same, but the second eye is above it and looks down. What lies over it is not seen; whoever is in the room, is.
+## parts: the ceiling's pieces (it may have a hole in it), `poly` its outline
+static func lid(z: Node3D, nm: String, key: String, parts: Array, poly: PackedVector2Array, y: float, marks_: Array) -> Node3D:
+	var q: RefCounted = (load("res://citadel/cd_kit.gd") as Script).new()
+	for p: PackedVector2Array in parts:
+		q.call("flat", key, p, y, false)
+	var node: Node3D = z.call("mover", nm, q, Transform3D.IDENTITY, false)
+	var t: Node3D = (load("res://citadel/cd_twin.gd") as Script).new()
+	t.name = nm + "Twin"
+	t.set("host", z.host)
+	t.set("marks", marks_)
+	t.set("under", true)
+	t.set("far", 40.0)
+	z.add_child(t)
+	t.call("_make", z, node, poly, y, [])
 	return t
 
 
@@ -50,24 +70,25 @@ func _make(z: Node3D, node: Node3D, poly: PackedVector2Array, y: float, falls: A
 			pts.append(base * Vector3(a.x, y, a.y))
 	pts.append(base * Vector3(mid.x, y, mid.y))
 	mat = ShaderMaterial.new()
-	mat.shader = load("res://citadel/shaders/cd_twin.gdshader")
+	mat.shader = load("res://citadel/shaders/cd_lid.gdshader" if under else "res://citadel/shaders/cd_twin.gdshader")
 	var fl: Array = []
 	for f: Vector3 in falls:
 		fl.append(Vector4(f.x, f.y, f.z, 0.0))
-	mat.set_shader_parameter("n", fl.size())
-	while fl.size() < 6:
-		fl.append(Vector4.ZERO)
-	mat.set_shader_parameter("fall", fl)
+	if not under:
+		mat.set_shader_parameter("n", fl.size())
+		while fl.size() < 6:
+			fl.append(Vector4.ZERO)
+		mat.set_shader_parameter("fall", fl)
 	vp = SubViewport.new()
 	vp.name = "Eye"
 	vp.size = Vector2i(640, 360)
 	vp.use_hdr_2d = true
 	vp.msaa_3d = Viewport.MSAA_DISABLED
-	vp.positional_shadow_atlas_size = 0
+	vp.positional_shadow_atlas_size = 1024 if under else 0
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vp)
 	eye = Camera3D.new()
-	eye.cull_mask = 1 << LAYER
+	eye.cull_mask = 1 << LAYER | ((1 << FOLK) if under else 0)
 	vp.add_child(eye)
 	mat.set_shader_parameter("twin", vp.get_texture())
 
@@ -76,7 +97,7 @@ func _process(_dt: float) -> void:
 	var c := get_viewport().get_camera_3d()
 	var stands: Vector3 = (host as Node3D).global_position if host is Node3D else Vector3.ZERO      # (where the citadel itself is, in a larger world)
 	var top := level + stands.y
-	var on := c != null and is_visible_in_tree() and KFxSwitch.on("twin") and c.global_position.y > top + 0.06
+	var on := c != null and is_visible_in_tree() and KFxSwitch.on("twin") and (c.global_position.y < top - 0.06 if under else c.global_position.y > top + 0.06)
 	if on:
 		on = false
 		for q in pts:
@@ -112,7 +133,8 @@ func _process(_dt: float) -> void:
 	if from != null:
 		if env == null:
 			env = Environment.new()
-			env.background_mode = Environment.BG_SKY
+			env.background_mode = Environment.BG_COLOR if under else Environment.BG_SKY      # (past a room's walls there is nothing to be seen in its lid)
+			env.background_color = Color(0.0, 0.0, 0.0)
 			env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 			env.tonemap_exposure = 1.0
 			eye.environment = env
@@ -136,6 +158,8 @@ func _deep(n: Node) -> void:
 	for c: Node in n.get_children():
 		if c == self or c.is_in_group("no_twin"):
 			continue
-		if c is GeometryInstance3D and not c in water and not c is GPUParticles3D:
+		if c is GeometryInstance3D and not c in water and not c is GPUParticles3D and not (under and ((c as GeometryInstance3D).global_transform * (c as GeometryInstance3D).get_aabb()).position.y > level + (host as Node3D).global_position.y - 0.02):
 			(c as GeometryInstance3D).layers |= 1 << LAYER
+		elif under and (c is Light3D or c is VoxelGI):      # (a room has lamps of its own, and an eye is not told of a lamp that is on none of its layers)
+			(c as VisualInstance3D).layers |= 1 << LAYER
 		_deep(c)

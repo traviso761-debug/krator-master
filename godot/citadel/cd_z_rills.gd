@@ -329,7 +329,7 @@ static func _ring(z: Node3D, k: Cd) -> void:
 	for j in 8:
 		var a := deg_to_rad(45.0 * j + 22.5)
 		z.omni(Vector3(cos(a) * 9.1, 2.0, sin(a) * 9.1), WARM, 0.8, 5.5, EVE)
-		k.put(Parts.glass_lamp(k, 0.75, 0.8, "g.amber"), Transform3D(Basis.IDENTITY, Vector3(cos(a) * 9.1, 3.1, sin(a) * 9.1)))
+		k.put(Parts.gourd_lamp(k, 1.5, 0.75), Transform3D(Basis.IDENTITY, Vector3(cos(a) * 9.1, 3.1, sin(a) * 9.1)))
 	z.thing({"id": "rills.fish", "p": Vector3(1.6, ground(1.6, 17.0) + 0.05, 17.0), "kind": "look", "reach": 2.6})
 	z.thing({"id": "rills.ring", "p": Vector3(6.6, 1.6, 6.6), "kind": "look", "reach": 3.0})
 
@@ -814,7 +814,7 @@ static func _lampwall(z: Node3D, k: Cd) -> void:
 	k.bx("trav", b.x, HIGH - 0.1, Z1 - 0.16, a.x, HIGH + 0.05, Z1 + 0.5, 0.03, "b")
 	for x: float in nooks:      # a bench in each, a lamp over it
 		k.put(Garden.bench(k, 1.8, "trav"), Transform3D(Basis(Vector3.UP, PI), Vector3(x, y0, Z1 + 0.62)))
-		k.put(Parts.glass_lamp(k, 0.35, 0.7, "g.amber"), Transform3D(Basis.IDENTITY, Vector3(x, y0 + 2.4, Z1 + 0.5)))
+		k.put(Parts.gourd_lamp(k, 1.2, 0.42), Transform3D(Basis.IDENTITY, Vector3(x, y0 + 2.4, Z1 + 0.5)))
 		z.thing({"id": "rills.bench", "p": Vector3(x, y0 + 0.5, Z1 + 0.5), "kind": "sit", "reach": 1.9})
 	for x: float in [-31.0, -10.5, 11.5, 38.6]:
 		z.omni(Vector3(x, y0 + 1.9, Z1 + 0.2), WARM, 1.0, 5.5, EVE)
@@ -976,7 +976,7 @@ static func _ramp(z: Node3D, k: Cd) -> void:
 		k.tube("plank", PackedVector3Array([Vector3(x, c.y + 0.02, c.z - 0.62), Vector3(x + 0.03, c.y + float(q[1]), c.z - 0.98)]), 0.018, 6, true)
 		k.bx("iron", x - float(q[2]) + 0.03, c.y + float(q[1]) - 0.02, c.z - 1.02, x + float(q[2]) + 0.03, c.y + float(q[1]) + 0.18, c.z - 0.99)
 	z.omni(c + Vector3(0, 2.1, -0.7), WARM, 0.7, 4.0, {"nogi": true})
-	k.put(Parts.glass_lamp(k, 0.30, 0.6, "g.oil"), Transform3D(Basis.IDENTITY, c + Vector3(0, 2.45, -0.7)))
+	k.put(Parts.horn_lamp(k, 1.0, 0.38), Transform3D(Basis.IDENTITY, c + Vector3(0, 2.45, -0.7)))
 	var nail := c + Vector3(0.36, 1.035, -1.22)      # on a nail by itself: a pair of scissors with a blue thread
 	k.tube("iron", PackedVector3Array([nail, nail + Vector3(0, 0.002, 0.032), nail + Vector3(0, 0.010, 0.036)]), 0.0024, 6, true)
 	k.put(Craft.scissors(k, 0.17, "steel", "wo.#23406e"), Transform3D(Basis(Vector3(0.06, -1, 0).normalized(), Vector3(0, 0, 1), Vector3(-1, -0.06, 0).normalized()), nail + Vector3(0.018, -0.072, 0.018)))

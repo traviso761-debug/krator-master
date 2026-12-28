@@ -67,7 +67,7 @@ static func build(z: Node3D) -> void:
 	Sets.put(z, r, Regalia.armour(k, "pl", "silv"), -6.1, 5.0, 100.0)
 	Sets.put(z, r, Regalia.armour(k, "bk", "bron"), -5.0, 6.1, 150.0)
 	Sets.round_seats(z, r, 0.0, 0.0, 2.9, 7, ["vt.#3f1f3c", "le.#b07f33", "da.#2b3568", "le.#8c5a26"], 0.6, 0.62)
-	Sets.hung(z, r, "wheel", 0.0, 0.0, 6.12, 2.2, 3.0, 11.0, {"r": 1.0, "n": 16, "shadow": true, "role": {"role": "eve", "by": 0.7}})
+	Sets.hung(z, r, "cords", 0.0, 0.0, 6.12, 2.2, 3.0, 11.0, {"r": 1.0, "n": 17, "harp": true, "shadow": true, "role": {"role": "eve", "by": 0.7}})
 	for q: Array in [[1, -4.75], [1, 4.75], [0, -4.85], [0, 4.85]]:
 		Sets.arm(z, r, q[0], q[1], 1.95, 0.85, 5.5, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 3.0, 0), Vector3(13.7, 6.4, 13.7), {"box": true, "interior": true, "off": Vector3(0, -1.0, 0)})

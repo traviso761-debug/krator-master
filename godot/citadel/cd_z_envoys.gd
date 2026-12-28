@@ -475,7 +475,7 @@ static func _porch(z: Node3D, k: Cd) -> void:
 			for i in 12:
 				k.put(_slippers(k), Transform3D(Basis(Vector3.UP, PI + 0.03 * sin(i * 2.9 + s)), Vector3(s * 5.5 - 2.53 + 0.46 * i, 0.0, 0.80))))
 	for q: Array in [[21.4, -4.4], [21.4, 4.4]]:
-		k.put(Parts.glass_lamp(k, 2.7, 1.15, "ln.wh", "iron"), Transform3D(Basis.IDENTITY, Vector3(q[0], 6.98, q[1])))
+		k.put(Parts.horn_lamp(k, 2.3, 2.7), Transform3D(Basis.IDENTITY, Vector3(q[0], 6.98, q[1])))
 		z.omni(Vector3(q[0], 3.9, q[1]), WARM, 1.6, 11.0, {"role": "eve", "by": 0.0, "nogi": true, "fog": 0.6, "out": true})
 	z.area(Vector3(24.4, 3.4, 0.0), Vector3(-1, -0.1, 0), 16.0, 5.0, Color(0.92, 0.96, 1.0), 0.16, 12.0, {"role": "day", "nogi": true, "fog": 0.3, "out": true})
 	z.probe(Vector3(21.8, 3.4, 0.0), Vector3(5.6, 7.2, 18.4), {"box": true, "off": Vector3(0.2, -1.4, 0.0)})

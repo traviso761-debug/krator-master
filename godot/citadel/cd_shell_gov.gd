@@ -180,7 +180,7 @@ static func _year(z: Node3D) -> void:
 	# two lanterns by the door
 	for s: float in [-1.0, 1.0]:
 		var p := fr * Vector3(DOOR + s * 2.18, 4.55, 0.42)
-		k.put(Parts.glass_lamp(k, 0.4, 1.1, "ln.cm", "bron"), Transform3D(Basis.IDENTITY, p))
+		k.put(Parts.horn_lamp(k, 2.0, 0.75), Transform3D(Basis.IDENTITY, p))
 		k.tube("bron", PackedVector3Array([p + Vector3(0, 0.02, -0.46), p + Vector3(0, 0.12, -0.20), p + Vector3(0, 0.02, 0.03)]), 0.018, 6, true)
 		z.omni(Vector3(p.x, p.y - 1.0, p.z + 0.5), WARM, 1.4, 8.0, EVE)
 	for x: float in [77.1, 91.8, 103.6, 112.5]:

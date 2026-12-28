@@ -134,7 +134,7 @@ static func out(z: Node3D) -> void:
 	_over(k, i)
 	_roof(k)
 	# by night one lamp: it is seen from the end of the garden
-	k.put(Parts.glass_lamp(k, 1.05, 0.52, "g.oil", "brass"), Transform3D(Basis.IDENTITY, Vector3(0, F + TOP - 0.06, C + 0.92)))
+	k.put(Parts.bowl_lamp(k, 0.17, 1.05, "al.r", "brass"), Transform3D(Basis.IDENTITY, Vector3(0, F + TOP - 0.06, C + 0.92)))
 	z.omni(Vector3(0, F + 2.72, C + 0.92), WARM, 1.15, 6.5, {"role": "eve", "by": 0.0, "fog": 0.5, "name": "BayLamp"})
 	# (and what stands in for the room behind it, when that is not drawn)
 	var st: Cd = z.stand_in("sultan")

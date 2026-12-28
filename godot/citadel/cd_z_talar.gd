@@ -796,7 +796,7 @@ static func _lamps(z: Node3D) -> void:
 	var r := Rooms.rec(z, "talar.loggia")
 	var m := v2((float(r["b"].position.x) + float(r["b"].end.x)) * 0.5, (float(r["b"].position.y) + float(r["b"].end.y)) * 0.5)
 	for x: float in [-23.25, -15.75, -8.25, 0.0, 8.25, 15.75, 23.25]:
-		Sets.hung(z, r, "glass", x - m.x, -2.25 - m.y, TOP - 0.12, 4.6, 5.0, 13.0, {"s": 2.4, "glow": "g.amber" if absf(x) > 1.0 else "g.oil", "role": {"role": "eve"}, "shadow": absf(x) < 9.0})
+		Sets.hung(z, r, "hoop", x - m.x, -2.25 - m.y, TOP - 0.12, 4.6, 5.0, 13.0, {"r": 1.15, "n": 18, "key": "bron", "role": {"role": "eve"}, "shadow": absf(x) < 9.0})
 	for x: float in [-10.0, 10.0]:
 		z.omni(Vector3(x, 5.2, 1.0), WARM, 2.2, 11.0, {"role": "eve"})
 	for i in 3:      # the lamps behind the water

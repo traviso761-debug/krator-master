@@ -13,6 +13,9 @@ const Regalia := preload("res://citadel/cd_regalia.gd")
 const Song := preload("res://citadel/cd_song.gd")
 const House := preload("res://citadel/cd_house.gd")
 const Traces := preload("res://citadel/cd_traces.gd")
+const Council := preload("res://citadel/cd_council.gd")
+const Lib := preload("res://citadel/cd_library.gd")
+const Bath := preload("res://citadel/cd_z_bath.gd")
 const DAY := Color(1.0, 0.96, 0.88)
 const WARM := Color(1.0, 0.77, 0.49)
 
@@ -106,9 +109,10 @@ static func _divan(z: Node3D) -> void:
 		k.pop()
 	k.prism("blk", Cd.ring(48, 1.98), 0.0, 0.40)
 	k.band("gilt", Cd.ring(48, 1.99), Cd.ring(48, 1.90), 0.405)
-	k.put(Craft.realm(k, 1.88), Transform3D(Basis.IDENTITY, Vector3(0, 0.40, 0)))
-	k.put(Cats.cat(k, "round", 4), Transform3D(Basis(Vector3.UP, 0.7), Vector3(0.04, 0.405, -1.24)))      # (on the lake)
-	z.thing({"id": "divan.cat", "p": Vector3(c.x + 0.04, 0.5, c.y - 1.24), "kind": "look", "reach": 3.4})
+	k.put(Craft.realm(k), Transform3D(Basis.IDENTITY, Vector3(0, 0.40, 0)))
+	var low: Array = Craft.country["cat"]      # (on the Lower Lake)
+	k.put(Cats.cat(k, "long", 4), Transform3D(Basis(Vector3.UP, 0.12).scaled(Vector3.ONE * 0.94), Vector3(low[0], 0.40 + float(low[1]), low[2])))
+	z.thing({"id": "divan.cat", "p": Vector3(c.x + float(low[0]), 0.52, c.y + float(low[2])), "kind": "look", "reach": 3.4})
 	k.sol_cyl(Vector3.ZERO, 1.98, 0.62)
 	# what lies on it: papers, ink, a cup of oil before each, books
 	z.mats.call("like", "council.0", "page.a", {"size": Vector2(0.20, 0.30), "fresh": 40.0})
@@ -119,7 +123,7 @@ static func _divan(z: Node3D) -> void:
 	for j in 8:
 		var a := lerpf(a0 + 0.36, a1 - 0.36, j / 7.0)
 		var d := v2(cos(a), sin(a))
-		k.put(Craft.seat_of_state(k, seats[j][0], seats[j][1], k.wheel_part("bron", 8)), Transform3D(Basis(Vector3.UP, -PI * 0.5 - a), Vector3(d.x * 4.15, 0.0, d.y * 4.15)))
+		k.put(Council.chair(k, j, seats[j][0], seats[j][1]), Transform3D(Basis(Vector3.UP, -PI * 0.5 - a), Vector3(d.x * 4.15, 0.0, d.y * 4.15)))
 		k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 - a), Vector3(d.x * 4.15, 0.0, d.y * 4.15)))
 		k.sol_box(-0.62, 0.0, -0.55, 0.62, 0.45, 0.45)
 		k.pop()
@@ -129,9 +133,18 @@ static func _divan(z: Node3D) -> void:
 		if j % 2 == 0:
 			z.omni(Vector3(c.x + d.x * 2.75, 1.22, c.y + d.y * 2.75), Color(1.0, 0.82, 0.55), 0.85, 5.0, {"gi": 1.0, "fog": 0.6, "spec": 0.6, "role": "eve", "by": 0.14})
 	k.pop()
-	# a wheel of lamps hung low over the stone hills
-	k.put(Parts.wheel_lamp(k, 1.7, 24, 9.96), Transform3D(Basis.IDENTITY, Vector3(c.x, TOP + 0.84 + 3.56, c.y)))
-	z.omni(Vector3(c.x, 3.9, c.y), WARM, 2.6, 10.0, {"shadow": true, "gi": 1.6, "fog": 0.7, "name": "Council", "role": "eve", "by": 0.16})
+	# over the stone hills the giant, where it belongs. At night it is all the light the country has
+	var giant := Vector3(c.x, 0.0, c.y) + Council.HANGS
+	var rise := TOP + 0.84 + 3.5 * sqrt(1.0 - pow(v2(Council.HANGS.x, Council.HANGS.z).length() / R, 2.0)) - Council.HANGS.y
+	k.put(Council.giant(k, rise), Transform3D(Basis.IDENTITY, giant))
+	k.lathe_at("gilt", v2(giant.x, giant.z), PackedVector2Array([v2(0.0, giant.y + rise - 0.10), v2(0.05, giant.y + rise - 0.08), v2(0.17, giant.y + rise - 0.03), v2(0.18, giant.y + rise + 0.06)]), 20)
+	z.omni(giant, Color(0.56, 0.76, 1.0), 3.4, 12.0, {"shadow": true, "size": 0.35, "gi": 1.5, "fog": 0.7, "name": "Council", "role": "eve", "by": 0.0, "raw": true, "spec": 0.0})
+	var stone: ShaderMaterial = z.mats.mat("agate")
+	z.tick(func(_dt: float) -> void:
+		var d: Dictionary = z.host.get("daylight") if z.host != null else {}
+		if not d.is_empty():
+			stone.set_shader_parameter("eve", d["dark"]))
+	z.thing({"id": "divan.giant", "p": giant, "kind": "look", "reach": 5.0})
 	z.area(Vector3(c.x, 5.0, c.y), Vector3(0, 1, 0), 3.0, 3.0, Color(0.78, 1.0, 0.76), 1.25, 13.0, {"gi": 1.0, "fog": 0.3, "spec": 0.6, "att": 0.7})
 	_shaft(z, c, TOP + 0.84 + 3.5)
 	# and in the afternoon the tree in the west window comes in over the empty seat, and lies on whoever is being asked
@@ -159,10 +172,9 @@ static func _divan(z: Node3D) -> void:
 ## patch in it is brighter, the mirror's own, and goes on over the hills with the hour, a valley or so between one question and the next
 static func _shaft(z: Node3D, c: Vector2, y: float) -> void:
 	var up := Vector3(c.x, y + 9.0, c.y)
-	z.spot(up, Vector3(c.x, 0.5, c.y), DAY, 2.9, 27.0, 5.0, {"role": "day", "shadow": true, "att": 0.0, "edge": 5.0, "size": 0.04, "fog": 0.0, "spec": 0.5, "gi": 3.6, "name": "Shaft"})
-	var core: Light3D = z.spot(up, Vector3(c.x, 0.5, c.y), Color(1.0, 0.94, 0.80), 6.5, 27.0, 1.62, {"role": "day", "shadow": true, "att": 0.0, "edge": 3.0, "size": 0.02, "fog": 0.0, "spec": 0.5, "gi": 2.0, "name": "Mirror"})
-	z.omni(Vector3(c.x, 1.45, c.y), DAY, 2.5, 13.0, {"role": "day", "gi": 2.2, "fog": 0.3, "spec": 0.0})
-	z.beam("Shaft", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, y + 0.9, c.y)), EYE * 2.1, EYE * 2.1, y + 0.4, 1.0, {"k": 0.045, "dust": 0.7})
+	z.spot(up, Vector3(c.x, 0.5, c.y), DAY, 1.7, 27.0, 5.4, {"role": "day", "shadow": true, "att": 0.0, "edge": 1.5, "size": 0.10, "fog": 7.0, "spec": 0.0, "gi": 6.0, "name": "Shaft"})
+	var core: Light3D = z.spot(up, Vector3(c.x, 0.5, c.y), Color(1.0, 0.94, 0.80), 3.0, 27.0, 1.62, {"role": "day", "shadow": true, "att": 0.0, "edge": 3.0, "size": 0.02, "fog": 0.0, "spec": 0.5, "gi": 2.0, "name": "Mirror"})
+	z.omni(Vector3(c.x, 3.6, c.y), DAY, 3.4, 15.0, {"role": "day", "gi": 2.0, "fog": 0.3, "spec": 0.0, "att": 0.7, "size": 0.9})      # (what the white hills give back)
 	(z.panes as Array).append({"p": z.transform * Vector3(c.x, y + 1.0, c.y), "n": Vector3.ZERO, "w": EYE * 2.0, "h": 0.0, "head": "eye", "fill": ""})
 	var last := [-9.0]
 	z.tick(func(_dt: float) -> void:
@@ -335,7 +347,7 @@ static func _oriel(k: Cd, real: bool) -> void:
 		k.flat("blk", Cd.rect2(-2.0, -2.0, 2.0, 2.0), -0.016)
 		k.quad("ta.ma", Vector3(-1.98, 0, -1.98), Vector3(2, 0, -1.98), Vector3(2, 3, -1.98), Vector3(-1.98, 3, -1.98), Vector3(0, 0, 1))
 		k.quad("ta.ma", Vector3(-1.98, 0, 2), Vector3(-1.98, 0, -1.98), Vector3(-1.98, 3, -1.98), Vector3(-1.98, 3, 2), Vector3(1, 0, 0))
-	k.put(Parts.glass_lamp(k, 0.7, 1.0, "g.amber"), Transform3D(Basis.IDENTITY, Vector3(-0.6, 2.97, -0.6)))
+	k.put(Parts.bowl_lamp(k, 0.16, 0.7, "al.r"), Transform3D(Basis.IDENTITY, Vector3(-0.6, 2.97, -0.6)))
 
 
 # ------------------------------------------------------------------ the officers' anteroom: the balance of the realm in beads
@@ -413,7 +425,7 @@ static func _library(z: Node3D) -> void:
 	var well := Cd.rect2(-12.0, 2.6, 13.4, 18.0)
 	var spir := [v2(-10.85, 3.75), v2(12.25, 16.85)]
 	var win := func(x: float, y: float, h: float) -> Dictionary:
-		return {"x": x, "y": y, "w": 1.5, "h": h, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.12, 0.04, "wal"]], "rev": "wal", "fill": "thin", "pic": false, "fill_d": 0.55, "lamp": [DAY, 2.6, 11.0, 0.7]}
+		return {"x": x, "y": y, "w": 1.5, "h": h, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.12, 0.04, "wal"]], "rev": "wal", "fill": "thin.h", "pic": false, "fill_d": 0.55, "lamp": [DAY, 2.6, 11.0, 0.7]}
 	var south: Array = []
 	for x: float in [-11.4, -3.8, 3.8, 11.4]:
 		south.append(win.call(x, 0.55, 3.0))
@@ -422,8 +434,17 @@ static func _library(z: Node3D) -> void:
 	for x: float in [-5.2, 5.2]:
 		west.append(win.call(x, 0.55, 3.0))
 		west.append(win.call(x, GY + 0.9, 2.9))
+	# (the floor is painted with the History Monks' yellow, and one can read off it to which of the two wheels people go)
+	z.mats.call("like", "boards.lib", "boards", {"coat": "94702c", "wood": "80715b", "broad": 0.31, "longest": 4.6, "wide": 0.52, "worn": 0.20, "gi": Color(0.27, 0.17, 0.05)})
+	var trod := []
+	for q: Array in [[11.4, -0.6, 10.6, 4.4], [10.6, 4.4, 8.7, 6.2], [11.2, 0.4, 9.6, 5.8], [8.7, 6.2, 4.6, 8.4], [4.6, 8.4, 2.6, 9.6], [8.7, 6.2, 12.4, 9.8], [12.4, 9.8, 9.4, 14.2], [9.4, 14.2, 4.9, 12.0]]:
+		trod.append(Vector4(q[0], q[1], q[2], q[3]))
+	var boards: ShaderMaterial = z.mats.mat("boards.lib")
+	boards.set_shader_parameter("way", trod)
+	boards.set_shader_parameter("ways", trod.size())
+	z.thing({"id": "divan.floor", "p": Vector3(9.8, 0.02, 4.9), "kind": "look", "reach": 3.0})
 	var r := Rooms.dress(z, "divan.library", {
-		"floor": {"key": "floorw", "border": [[0.45, "wal"], [0.05, "brass"]]},
+		"floor": {"key": "boards.lib", "border": [[0.45, "wal"], [0.05, "brass"]]},
 		"bands": [[0.0, 0.2, "maho"], [0.2, 99.0, "ta.#57304f"]], "wall_h": 10.0,
 		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "maho"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
 		"wall": [], "corn": {"steps": ["maho", "wal"], "n": 2, "dx": 0.12, "dy": 0.12, "gold": "gilt"}, "ceil": {"k": "none"}},
@@ -525,9 +546,17 @@ static func _library(z: Node3D) -> void:
 	for id: String in ids:
 		total += k.song_long(id, h) + 0.55
 	var room := PI * (r0 * r0 - pow(eye + 0.25, 2.0)) / pitch
-	var end := k.song_along("ink.b", ids, h * minf(1.0, room / total) if total > room else h, at, func(_s: float) -> Vector3: return Vector3.DOWN, 0.0, 0.55, 0.16)
+	var end := k.song_along("ink.sky", ids, h * minf(1.0, room / total) if total > room else h, at, func(_s: float) -> Vector3: return Vector3.DOWN, 0.0, 0.55, 0.16)
 	r["song"] = [total, room, end]
-	k.band("ta.nv", Cd.ring(72, R, c), Cd.ring(72, eye, c), 9.996, false)
+	Lib.heaven(k, "ink.sky", c, R, eye, 9.996, h)
+	# where it begins: at a star of gold leaf, a hand before the first letter
+	var first: Array = at.call(-0.62)
+	var star := (first[0] as Vector3) + (first[1] as Vector3) * h * 0.5
+	k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), star))
+	k.plate("gsun", Bath.star8(0.24), 0.004)
+	k.mould("gilt", Bath.star8(0.24), Cd.prof_flat(0.0, 0.020, 0.020, 0.006), true)
+	k.plate("ta.nv", Bath.star8(0.10), 0.008)
+	k.pop()
 	k.lathe_at("gilt", c, PackedVector2Array([v2(eye, 9.98), v2(eye + 0.12, 9.94), v2(eye + 0.16, 9.97), v2(eye + 0.16, 10.0)]), 48)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 	k.lathe("lime", PackedVector2Array([v2(eye, 9.98), v2(eye, 12.0)]), 48, 0.0, TAU, true)
@@ -541,9 +570,8 @@ static func _library(z: Node3D) -> void:
 	k.pop()
 	Rooms.shade_top(z, r["poly"], 10.5)
 	(z.panes as Array).append({"p": z.transform * Vector3(c.x, 12.0, c.y), "n": Vector3.ZERO, "w": eye * 2.0, "h": 0.0, "head": "eye", "fill": ""})
-	z.beam("Reading", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, 11.9, c.y)), eye * 1.75, eye * 1.75, 11.1, 1.0, {"k": 0.05, "dust": 0.6})
-	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 1.0, 16.0, 5.6, {"role": "day", "shadow": true, "att": 0.0, "edge": 6.0, "size": 0.05, "fog": 0.0, "spec": 0.6, "name": "Heliostat", "gi": 19.0})
-	z.spot(Vector3(c.x, 0.98, c.y), Vector3(c.x, 6.0, c.y), DAY, 3.2, 13.0, 84.0, {"role": "day", "gi": 2.2, "fog": 0.4, "spec": 0.0, "edge": 0.6})      # (what the page gives back goes up from it: it must not shine on the page)
+	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 1.0, 16.0, 5.8, {"role": "day", "shadow": true, "att": 0.0, "edge": 1.5, "size": 0.10, "fog": 11.0, "spec": 0.0, "name": "Heliostat", "gi": 19.0})
+	z.spot(Vector3(c.x, 0.98, c.y), Vector3(c.x, 6.0, c.y), DAY, 1.9, 13.0, 84.0, {"role": "day", "gi": 2.2, "fog": 0.4, "spec": 0.0, "edge": 0.6})      # (what the page gives back goes up from it: it must not shine on the page)
 	z.omni(Vector3(c.x, 4.4, c.y), DAY, 1.0, 13.0, {"role": "day", "nogi": true, "fog": 0.2, "spec": 0.0})
 	# the reading table under it, and the book that is open on it
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
@@ -590,15 +618,19 @@ static func _library(z: Node3D) -> void:
 		z.omni(at_ + Vector3(side * 0.36, 1.42, -0.02), WARM, 0.55, 2.6, {"gi": 0.8, "fog": 0.2, "spec": 0.4})
 		z.thing({"id": "divan." + str(q[0]), "p": at_ + Vector3(0, 1.10, -0.05), "kind": "read", "reach": 2.0})
 	Rooms.furnish(z, r, [["xanadu_court_card_cabinet", 0.0, -5.7, 0.0], ["xanadu_common_relic_case", 0.0, 5.9, 180.0], ["xanadu_common_reader_seat", -3.4, 5.0, 150.0], ["xanadu_common_reader_seat", 3.4, 5.0, 210.0],
-		["xanadu_works_scribe_desk", -11.0, 5.6, 180.0], ["xanadu_works_scribe_desk", 11.0, -5.6, 0.0], ["xanadu_court_astrolabe", 11.2, 5.0, 0.0], ["xanadu_court_armillary", -11.2, -4.6, 0.0], ["xanadu_common_bench", -13.6, 0.0, 90.0], ["xanadu_court_map_table", 13.9, 0.0, 90.0]], {"tq": "nv"})
+		["xanadu_court_astrolabe", 11.2, 5.0, 0.0], ["xanadu_court_armillary", -11.2, -4.6, 0.0], ["xanadu_court_map_table", 13.9, 0.0, 90.0]], {"tq": "nv"})
 	_upstairs(z, r)
+	Lib.copying(z, k, Transform3D(Basis.IDENTITY, Vector3(0.7, 0.0, 5.1)))      # (half way between the two wheels, with the light before it)
+	Lib.binding(z, k, Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.10), Vector3(-9.9, 0.0, 15.6)))
+	k.put(Lib.bench(k, 1.5, "vt.#4a1720"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-13.0, 0.0, 10.0)))
 	Sets.carpet(z, r, "rg.river", 4.0, 6.0, 0.0, 0.0, 90.0, "rp.cr")
 	for q: Array in [[6.4, -9.5, 0.0], [-7.4, 9.5, PI], [14.5, -3.6, -PI * 0.5]]:
 		k.put(Craft.ladder(k, 3.7, 0.55), Transform3D(Basis(Vector3.UP, q[2]), Rooms.p3(r, q[0], 0.0, q[1])))
-	for q: Array in [[-13.5, -7.0, "rose"], [-13.5, 7.0, "sky"], [13.9, -7.0, "amber"], [13.9, 7.0, "violet"], [-5.0, -9.0, "sky"], [5.0, -9.0, "lime"], [-7.6, 9.0, "amber"], [0.0, 9.0, "rose"], [7.6, 9.0, "lime"]]:      # (each reader brings their own; the glass was never chosen by anybody)
-		Sets.hung(z, r, "glass", q[0], q[1], GY - 0.26, 1.0, 3.2, 8.5, Sets.stained(q[2], {"role": {"role": "eve", "by": 0.30}, "fog": 0.4, "s": 1.25}, 0.62))
-	for q: Array in [[-11.2, -6.2, "amber"], [11.2, -6.2, "sky"], [-11.2, 6.2, "violet"], [11.2, 6.2, "rose"]]:
-		Sets.hung(z, r, "star", q[0], q[1], 10.0, 2.3, 2.4, 9.0, Sets.stained(q[2], {"r": 0.30, "role": {"role": "eve", "by": 0.35}, "fog": 0.4}, 0.45))
+	var own := {"role": {"role": "eve", "by": 0.30}, "fog": 0.4}
+	for q: Array in [[-13.5, -7.0, "horn", {"s": 1.6}], [-13.5, 7.0, "gourd", {"s": 1.5}], [13.9, -7.0, "bowl", {"r": 0.24}], [13.9, 7.0, "hoop", {"r": 0.24, "n": 4}], [-5.0, -9.0, "star", {"r": 0.22, "key": "bron"}], [5.0, -9.0, "bowl", {"r": 0.20, "stone": "al.r"}], [-7.6, 9.0, "hoop", {"r": 0.20, "n": 3, "key": "iron"}], [0.0, 9.0, "horn", {"s": 1.3}], [7.6, 9.0, "gourd", {"s": 1.8}]]:      # (each reader brings their own)
+		Sets.hung(z, r, q[2], q[0], q[1], GY - 0.26, 1.0, 3.2, 8.5, (q[3] as Dictionary).merged(own))
+	for q: Array in [[-11.2, -6.2], [11.2, -6.2], [-11.2, 6.2], [11.2, 6.2]]:
+		Sets.hung(z, r, "star", q[0], q[1], 10.0, 2.3, 2.4, 9.0, {"r": 0.30, "key": "bron", "role": {"role": "eve", "by": 0.35}, "fog": 0.4})
 	for q: Array in [[-7.3, -5.4], [8.7 - 0.7, -5.4], [-7.3, 5.4], [8.0, 5.4]]:
 		z.omni(Rooms.p3(r, q[0], 6.2, q[1]), WARM, 1.5, 10.0, {"role": "eve", "by": 0.8, "gi": 1.4, "fog": 0.3, "spec": 0.4})
 	z.area(Vector3(c.x, 6.6, c.y), Vector3(0, 1, 0), 9.0, 9.0, Color(1.0, 0.88, 0.70), 1.7, 6.5, {"gi": 1.4, "fog": 0.0, "spec": 0.4})

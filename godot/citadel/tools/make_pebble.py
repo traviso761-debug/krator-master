@@ -9,7 +9,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
-TILE = {'star': 1.6, 'rose': 1.6, 'scale': 1.6, 'vine': 1.6, 'moon': 1.6}
+TILE = {'star': 1.6, 'rose': 1.6, 'scale': 1.6, 'vine': 1.6, 'moon': 1.6, 'deep': 2.4}
 # what the river brings down: quartz, slate, jasper, ochre, serpentine, sodalite, rose, grey, and the green-blue copper rock
 STONE = {'w': 'd9cfba', 'k': '2a2d30', 'r': '86402f', 'o': 'ad8142', 'g': '4b6d56', 'b': '3b587d', 'p': 'b07c6c', 's': '747a7b', 't': '4c8182'}
 LINE = .5333                               # how wide the running border is (vine): three to a picture
@@ -161,6 +161,23 @@ def moon(u, v):
     key = np.where(np.abs(x2) + np.abs(y2) + 1.6 * np.minimum(np.abs(x2), np.abs(y2)) < .15, 'o', key)
     ang = np.where((r > .80) & (r < 1.25), np.arctan2(y, x) + np.pi / 2, np.where(r <= .80, np.pi / 2, 0))
     return key, ang
+
+
+def deep(u, v):
+    """the bottom of the sea, for the floor of a bath: long swells one behind the other, black in the trough and green up to the crest, where a thread of quartz runs; no two of them alike"""
+    T = 2 * np.pi
+    y = v + .034 * np.sin(T * (u + .15)) + .016 * np.sin(T * (3 * u + v)) + .008 * np.sin(T * (5 * u - 2 * v) + 1.0)
+    dy = T * (.034 * np.cos(T * (u + .15)) + .048 * np.cos(T * (3 * u + v)) + .040 * np.cos(T * (5 * u - 2 * v) + 1.0))
+    dv = 1 + T * (.016 * np.cos(T * (3 * u + v)) - .016 * np.cos(T * (5 * u - 2 * v) + 1.0))
+    n = 7
+    i = np.floor(y * n).astype(int) % n
+    t = y * n - np.floor(y * n)
+    top = np.array([.62, .50, .70, .56, .66, .48, .60])[i] + .06 * np.sin(T * (2 * u) + i * 1.9)
+    key = np.where(t < top, 'k', 'g')
+    key = np.where((t > top - .10) & (t < top), 's', key)
+    key = np.where(t > .925, 'w', key)
+    key = np.where((t > top + .12) & (t < top + .20) & (i % 2 == 0), 't', key)
+    return key, np.arctan2(-dy, dv)
 
 
 def make(name, px=1024, at=None):

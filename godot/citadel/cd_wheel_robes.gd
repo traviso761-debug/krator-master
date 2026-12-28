@@ -98,7 +98,7 @@ static func build(z: Node3D) -> void:
 	for q: Array in [["ox", 1.6], ["bk", 2.9], ["ox", 4.2]]:
 		Sets.put(z, r, Regalia.armour(k, q[0], "gilt"), 5.9, q[1], -90.0)
 	Sets.carpet(z, r, "rg.river", 4.0, 6.0, 2.75, -1.35, 0.0, "rp.cr")
-	Sets.hung(z, r, "wheel", 2.4, -0.8, 6.6, 2.6, 1.7, 8.5, {"r": 0.9, "n": 16, "shadow": true, "role": {}})
+	Sets.hung(z, r, "hoop", 2.4, -0.8, 6.6, 2.6, 1.7, 8.5, {"r": 0.75, "n": 14, "key": "brass", "shadow": true, "role": {}})
 	Sets.arm(z, r, 4, 4.6, 2.05, 0.7, 5.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(13.7, 6.8, 13.7), {"box": true, "interior": true, "off": Vector3(2.0, -1.0, 0)})
 	z.thing({"id": "wheel.hoist", "p": c + Vector3(1.8, 1.1, 0), "kind": "use", "reach": 2.4})

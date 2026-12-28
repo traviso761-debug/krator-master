@@ -72,7 +72,7 @@ static func _front(z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -3.28)))
 	k.put(Parts.drapes(k, "wo.#27454a", 2.75, 3.35, {"full": 1.5, "tail": ""}), Transform3D.IDENTITY)
 	k.pop()
-	k.put(Parts.glass_lamp(k, 2.6, 1.25, "ln.cm", "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 7.7, -1.5)))
+	k.put(Parts.bowl_lamp(k, 0.34, 2.6), Transform3D(Basis.IDENTITY, Vector3(0, 7.7, -1.5)))
 	k.pop()
 	z.omni(Vector3(FACE + 1.5, 4.2, 120.0), Color(1.0, 0.76, 0.48), 1.8, 9.0, {"role": "eve", "by": 0.0, "nogi": true})
 	z.omni(Vector3(FACE - 2.6, 3.0, 120.0), Color(1.0, 0.76, 0.52), 1.1, 11.0, {"role": "eve", "by": 0.0, "nogi": true})

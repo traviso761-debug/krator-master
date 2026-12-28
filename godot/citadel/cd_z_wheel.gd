@@ -197,8 +197,8 @@ static func _saffron(z: Node3D) -> void:
 	Sets.carpet(z, r, "rg.river", 5.0, 7.2, -1.6, 0.8, 90.0, "rp.sf")
 	Rooms.furnish(z, r, [["xanadu_court_map_table", -1.2, 0.4, 90.0], ["xanadu_war_march_map_table", 2.6, 3.0, 20.0], ["xanadu_court_astrolabe", -4.9, -3.4, 40.0], ["xanadu_court_rehal", -4.4, 3.6, 200.0], ["xanadu_common_scroll_rack", -6.2, -2.4, 90.0],
 		["xanadu_court_armillary", 2.7, -2.7, 0.0], ["xanadu_common_stool", 1.0, 1.4, 0.0], ["xanadu_common_stool", -1.4, -2.1, 30.0], ["xanadu_book_lectern", -5.4, 0.8, 90.0]])
-	Sets.hung(z, r, "wheel", -1.2, 0.4, 6.6, 2.7, 2.0, 9.0, {"r": 1.0, "n": 16, "shadow": true, "role": {}})
-	Sets.hung(z, r, "glass", 4.4, -5.9, 6.4, 1.0, 0.9, 6.0, {"role": {}, "s": 0.8})
+	Sets.hung(z, r, "cords", -1.2, 0.4, 6.6, 2.7, 2.0, 9.0, {"r": 0.62, "n": 18, "shadow": true, "role": {}})
+	Sets.hung(z, r, "bowl", 4.4, -5.9, 6.4, 1.0, 0.9, 6.0, {"role": {}, "r": 0.20})
 	Sets.arm(z, r, 4, 0.0, 2.9, 0.5, 5.0, {"role": {}})
 	z.omni(Vector3(18.6, 1.6, -12.4), WARM, 0.5, 5.0, {"gi": 1.0})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(13.7, 6.8, 13.7), {"box": true, "interior": true, "off": Vector3(-1.0, -1.0, 1.0)})

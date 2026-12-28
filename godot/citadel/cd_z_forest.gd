@@ -205,7 +205,7 @@ static func _giants(z: Node3D, k: Cd) -> void:
 		var r: float = _skin(GIANTS[q[0]][2], q[0]).call(a, 3.3)
 		var p := Vector3(c.x, ground(c.x, c.y) + 3.0, c.y) + d * r
 		k.tube("bron", PackedVector3Array([p - d * 0.1, p + d * 0.35 + Vector3(0, 0.12, 0), p + d * 0.62 + Vector3(0, 0.04, 0)]), [0.028, 0.022, 0.016], 6, true)
-		k.put(Parts.glass_lamp(k, 0.40, 0.75, "g.amber"), Transform3D(Basis.IDENTITY, p + d * 0.62 + Vector3(0, 0.05, 0)))
+		k.put(Parts.horn_lamp(k, 1.3, 0.49), Transform3D(Basis.IDENTITY, p + d * 0.62 + Vector3(0, 0.05, 0)))
 		z.omni(p + d * 0.7 - Vector3(0, 0.6, 0), WARM, 1.2, 9.0, EVE)
 
 
@@ -250,7 +250,7 @@ static func _gate(z: Node3D, k: Cd) -> void:
 		k.cols.append({"k": "box", "xf": k.xf * Transform3D(Basis(Vector3.UP, -a), Vector3(cos(a) * 2.62, 2.0, sin(a) * 2.62)), "size": Vector3(0.85, 4.6, 0.86)})
 	k.pop()
 	_roots(k, v2(c.x, c.z), 3.0, 1, [S, -S])
-	k.put(Parts.glass_lamp(k, 2.6, 0.9, "g.amber"), Transform3D(Basis.IDENTITY, c + Vector3(0, 6.2, 0)))
+	k.put(Parts.hoop_lamp(k, 0.42, 7, 2.6, "bron"), Transform3D(Basis.IDENTITY, c + Vector3(0, 6.2, 0)))
 	z.omni(c + Vector3(0, 3.2, 0), Color(1.0, 0.76, 0.46), 1.0, 6.0, {"nogi": true})
 	z.thing({"id": "forest.gate", "p": c + Vector3(1.9, 1.7, 0), "kind": "look", "reach": 3.0})
 

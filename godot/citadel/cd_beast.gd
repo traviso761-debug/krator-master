@@ -5,6 +5,8 @@ extends RefCounted
 ##   hair hairc                the bristles that go with a head
 const Cd := preload("res://citadel/cd_kit.gd")
 const FILE := "res://citadel/data/art/glyptodont.bin"
+const CARVED := "res://citadel/data/art/carved.bin"      # (chairs, by the same hand: tools/make_carved.py, cd_thrones.gd)
+const REALM := "res://citadel/data/art/realm.bin"        # (the council's map in slabs of stone: tools/make_realm.py, cd_craft.gd realm)
 const EYE := Vector3(0.238, 0.082, 0.372)
 static var part := {}
 
@@ -13,9 +15,9 @@ static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
 
 
-static func _read() -> void:
-	var f := FileAccess.open(FILE, FileAccess.READ)
-	assert(f != null and f.get_buffer(4).get_string_from_ascii() == "KGLY", FILE)
+static func _read(file: String) -> void:
+	var f := FileAccess.open(file, FileAccess.READ)
+	assert(f != null and f.get_buffer(4).get_string_from_ascii() == "KGLY", file)
 	for _q in f.get_32():
 		var nm := f.get_buffer(8).get_string_from_ascii()
 		var n := f.get_32()
@@ -45,8 +47,8 @@ static func _read() -> void:
 
 
 static func lay(w: Cd, nm: String, key: String) -> void:
-	if part.is_empty():
-		_read()
+	if not part.has(nm):
+		_read(CARVED if nm.begins_with("carved") or nm == "drape" else (REALM if nm.begins_with("realm.") else FILE))
 	var q: Dictionary = part[nm]
 	var b := w.buf(key)
 	var from := b.v.size()

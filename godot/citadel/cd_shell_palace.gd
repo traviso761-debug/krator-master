@@ -310,8 +310,26 @@ static func _west(z: Node3D) -> void:
 		up.append(Shell.window(-(x + 38.5), 5.0, 1.15, 1.8))
 	for x: float in [-45.4, -40.4, -35.4]:
 		up.append(Shell.window(-(x + 38.5), 1.7, 1.15, 1.9))
-	Shell.block(z, Cd.rect2(-58.5, 109.5, -18.5, 163.0), F, 13.0, WHITE, {0: up}, {"skip": [1], "from": {2: 10.9, 3: 10.5}, "brow": "wh", "solid": true, "wells": [Cd.rect2(-37.9, 151.0, -19.0, 162.4)]})      # (the stair of the ledge goes up through it, under the higher roof)
-	Shell.block(z, Cd.rect2(-38.3, 150.6, -18.5, 163.1), 11.8, 17.4, WHITE.merged({"foot": []}, true), {3: Shell.row(3, 3.4, 1.6, 1.0, 1.7), 0: Shell.row(4, 4.2, 1.6, 1.0, 1.7)}, {"skip": [1], "behind": false, "gold": "gilt"})
+	Shell.block(z, Cd.rect2(-58.5, 109.5, -18.5, 163.0), F, 13.0, WHITE, {0: up}, {"skip": [1], "from": {2: 10.9, 3: 10.5}, "brow": "wh", "solid": true, "wells": [Cd.rect2(-37.9, 151.0, -19.0, 162.4), Cd.rect2(-22.36, 138.2, -20.6, 150.0)]})      # (the stair in the tree goes up through it, under the higher roof; and the silver room has its day from a slit)
+	Shell.block(z, Cd.rect2(-38.3, 150.6, -18.5, 163.1), 11.8, 17.4, WHITE.merged({"foot": []}, true), {}, {"skip": [1], "gold": "gilt"})
+	# over the slit a long low ridge of frosted glass between two kerbs
+	for x: float in [-22.45, -20.62]:
+		k.bx("cal", x - 0.09, 12.38, 138.05, x + 0.11, 12.72, 150.15, 0.02)
+	for zz: float in [138.10, 150.10]:
+		k.bx("cal", -22.34, 12.38, zz - 0.08, -20.71, 12.72, zz + 0.08, 0.02)
+		var way := 1.0 if zz > 144.0 else -1.0
+		k.face("rf.pb", PackedVector3Array([Vector3(-22.42, 12.72, zz + 0.02 * way), Vector3(-20.62, 12.72, zz + 0.02 * way), Vector3(-21.52, 13.26, zz + 0.02 * way)]), Vector3(0, 0, way))
+	for j in 14:
+		var za := 138.10 + 12.0 * j / 14.0
+		var zb := za + 12.0 / 14.0
+		k.quad("gl.frost.o", Vector3(-22.42, 12.72, za), Vector3(-22.42, 12.72, zb), Vector3(-21.52, 13.26, zb), Vector3(-21.52, 13.26, za), Vector3(-0.5, 0.86, 0))
+		k.quad("gl.frost.o", Vector3(-20.62, 12.72, za), Vector3(-20.62, 12.72, zb), Vector3(-21.52, 13.26, zb), Vector3(-21.52, 13.26, za), Vector3(0.5, 0.86, 0))
+	for j in 15:
+		var zz := 138.10 + 12.0 * j / 14.0
+		k.tube("rf.pb", PackedVector3Array([Vector3(-22.43, 12.71, zz), Vector3(-21.52, 13.275, zz), Vector3(-20.61, 12.71, zz)]), 0.028, 6)
+	k.tube("rf.pb", PackedVector3Array([Vector3(-21.52, 13.28, 138.05), Vector3(-21.52, 13.28, 150.15)]), 0.055, 8, true)
+	k.sol_box(-22.54, 12.3, 138.0, -20.5, 13.1, 150.2)
+	z.cast_only.append([Transform3D(Basis.IDENTITY, Vector3(-21.5, 12.42, 144.1)), Vector3(2.2, 0.06, 12.4)])
 	# the loggia's roof is a walk along the garden
 	_eave_of(z, v2(-62.35, 109.5), v2(-62.35, 163.0), v2(-90, 136), 10.55, 1.0, "pt.ox", "cal")
 	k.flat("clay", Cd.rect2(-62.2, 109.5, -58.0, 163.0), 10.72)
@@ -544,8 +562,92 @@ static func _cups(z: Node3D) -> void:
 			pass
 	Shell.block(z, Cd.rect2(25.5, 195.5, 59.5, 215.6), F, 10.4, ROSE, {2: Shell.row(3, 4.2, 1.7, 1.0, 1.6, {"brow": "wh"}).map(func(q: Dictionary) -> Dictionary:
 		q["x"] = float(q["x"]) + 7.8
-		return q), 1: Shell.row(3, 4.6, 1.7, 1.0, 1.6, {"brow": "wh"})}, {"skip": [0], "brow": "wh", "hole": Cd.ring(8, 2.05, v2(50.2, 204.8), PI / 8)})
-	_lantern(k, v2(50.2, 204.8), 9.8, 1.75, "gl.frost.o")
+		return q), 1: Shell.row(3, 4.6, 1.7, 1.0, 1.6, {"brow": "wh"})}, {"skip": [0], "brow": "wh", "hole": Cd.ring(20, 0.90, v2(50.2, 204.8))})
+	_heliostat(z, k, v2(50.2, 204.8), 9.8)
+	# the slit over the valets, of two kinds of glass (cd_cups_valets.gd): it runs due north, so that at noon the sun stands in it
+	for q: Array in [[33.81, 33.988, "gl.two.b.o"], [34.012, 34.19, "gl.two.y.o"]]:
+		k.quad(q[2], Vector3(q[0], 9.915, 196.6), Vector3(q[1], 9.915, 196.6), Vector3(q[1], 9.915, 213.0), Vector3(q[0], 9.915, 213.0), Vector3.UP)
+	for x: float in [33.79, 34.0, 34.21]:
+		k.bx("bron", x - 0.022, 9.78, 196.57, x + 0.022, 9.935, 213.03, 0.004, "b")
+	for j in 21:
+		k.bx("bron", 33.80, 9.78, 196.6 + 0.82 * j - 0.013, 34.20, 9.928, 196.6 + 0.82 * j + 0.013, 0.0, "bew")
+	k.sol_box(33.75, 9.7, 196.55, 34.25, 9.93, 213.05)
+
+
+## the eye over the eighteen chairs, and the mirror that looks after the sun for it: an oval of polished bronze in a fork, and the fork on a ring round the eye. It is turned so that whatever
+## time of the day it is the light goes straight down
+static func _heliostat(z: Node3D, k: Cd, c: Vector2, y: float) -> void:
+	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, y, c.y)))
+	k.lathe("pt.wh", PackedVector2Array([v2(1.16, 0.0), v2(1.13, 0.05), v2(1.10, 0.52), v2(1.16, 0.57), v2(1.16, 0.66), v2(0.64, 0.70), v2(0.64, 0.60)]), 40)
+	k.lathe("bron", PackedVector2Array([v2(0.93, 0.670), v2(0.93, 0.720), v2(0.915, 0.735), v2(0.885, 0.735), v2(0.87, 0.720), v2(0.87, 0.680)]), 48)
+	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, 0.655, 0)))
+	k.plate("gl.frost.o", Cd.ring(32, 0.655), 0.0)
+	k.pop()
+	k.pop()
+	k.sol_cyl(Vector3(c.x, y, c.y), 1.14, 0.70)
+	# the fork (it turns about the plumb line)
+	var fork := Cd.new()
+	fork.lathe("bron", PackedVector2Array([v2(0.955, 0.725), v2(0.955, 0.765), v2(0.940, 0.780), v2(0.860, 0.780), v2(0.845, 0.765), v2(0.845, 0.725)]), 48)
+	for s: float in [-1.0, 1.0]:
+		var arm := PackedVector3Array()
+		for q: Array in [[0.90, 0.76], [0.99, 0.92], [1.03, 1.16], [0.96, 1.44], [0.87, 1.70], [0.83, 1.96]]:
+			arm.append(Vector3(s * float(q[0]), q[1], 0.0))
+		fork.tube("bron", arm, [0.046, 0.040, 0.034, 0.032, 0.034, 0.040], 10, true)
+		for t: float in [-1.0, 1.0]:
+			fork.tube("bron", PackedVector3Array([Vector3(s * 0.80, 0.77, t * 0.44), Vector3(s * 0.96, 1.02, t * 0.20), Vector3(s * 1.028, 1.16, 0.0)]), [0.020, 0.018, 0.016], 8, true)
+		fork.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(s * 0.83, 1.96, 0)))
+		fork.lathe("bron", PackedVector2Array([v2(0.0, -0.075), v2(0.058, -0.070), v2(0.066, -0.050), v2(0.066, 0.050), v2(0.058, 0.070), v2(0.0, 0.075)]), 18)
+		fork.pop()
+	# a wheel with a worm to it, by which it is tilted
+	fork.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0.93, 1.96, 0)))
+	fork.lathe("bron", PackedVector2Array([v2(0.150, -0.012), v2(0.165, -0.012), v2(0.165, 0.012), v2(0.150, 0.012), v2(0.150, -0.012)]), 28)
+	for j in 6:
+		var a := TAU * j / 6.0
+		fork.tube("bron", PackedVector3Array([Vector3.ZERO, Vector3(cos(a) * 0.155, 0, sin(a) * 0.155)]), 0.008, 6)
+	fork.pop()
+	# and what it holds: fifteen plates in a frame, ribbed behind
+	var eye := Cd.new()
+	var oval := PackedVector2Array()
+	for j in 48:
+		oval.append(v2(cos(TAU * j / 48.0) * 0.76, sin(TAU * j / 48.0) * 1.38))
+	for i in 5:
+		for j in 3:
+			var cell := Cd.rect2(-0.78 + 0.52 * j + 0.003, -1.40 + 0.56 * i + 0.003, -0.78 + 0.52 * (j + 1) - 0.003, -1.40 + 0.56 * (i + 1) - 0.003)
+			for q: PackedVector2Array in Geometry2D.intersect_polygons(cell, oval):
+				eye.plate("bron.m", q, 0.020, {"uo": v2(0.37 * i + 0.11 * j, 0.23 * j)})
+	eye.plate("bron.d", Cd.scaled(oval, 1.0, Vector2.ZERO), 0.012)
+	eye.plate("bron.d", oval, -0.004, {"back": true})
+	var rim := PackedVector3Array()
+	for q in oval:
+		rim.append(Vector3(q.x, q.y, 0.006))
+	rim.append(rim[0])
+	eye.tube("bron", rim, 0.030, 8)
+	for x: float in [-0.40, 0.0, 0.40]:
+		var h := 1.38 * sqrt(1.0 - pow(x / 0.76, 2.0))
+		eye.bx("bron.d", x - 0.018, -h, -0.052, x + 0.018, h, -0.004, 0.0, "s")
+	for w: float in [-0.80, 0.0, 0.80]:
+		var b := 0.76 * sqrt(1.0 - pow(w / 1.38, 2.0))
+		eye.bx("bron.d", -b, w - 0.020, -0.066, b, w + 0.020, -0.004, 0.0, "s")
+	var turn: Node3D = z.mover("EyeFork", fork, Transform3D(Basis.IDENTITY, Vector3(c.x, y, c.y)), false)
+	var tilt: Node3D = z.mover("EyeMirror", eye, Transform3D(Basis.IDENTITY, Vector3(c.x, y + 1.96, c.y)), false)
+	var was := [Vector3.ZERO]
+	var follow := func(_dt: float) -> void:
+		var to := Vector3(0.0, 0.5, -0.866)
+		if z.host != null and z.host.get("daylight") != null:
+			var way: Vector3 = (z.global_transform.basis.inverse() * ((z.host.get("daylight") as Dictionary)["to"] as Vector3)).normalized() if z.is_inside_tree() else to
+			if way.y > 0.03:
+				to = way
+			elif was[0] != Vector3.ZERO:
+				return      # (by night it stands as the last light left it)
+		if to.distance_to(was[0]) < 0.006:
+			return
+		was[0] = to
+		var n := (to + Vector3.DOWN).normalized()
+		var x := Vector3.UP.cross(n).normalized()
+		turn.basis = Basis(x, Vector3.UP, x.cross(Vector3.UP))
+		tilt.basis = Basis(x, n.cross(x), n)
+	follow.call(0.0)
+	z.tick(follow)
 
 
 # ------------------------------------------------------------------ what it all stands on

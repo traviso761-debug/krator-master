@@ -25,6 +25,8 @@ uniform vec3 smoke = vec3(0.0);                // lamps burn under it: from this
 uniform float arm = 0.0;                       // ... and somebody scrubs it as high as they reach: so far apart are the places they stood in (metres)
 uniform vec3 rub = vec3(0.0);                  // large animals lean on it and scrape along: from this height to that one, and how much of the paint is gone
 uniform float hand = 0.0;                      // so high (metres) people go along it with a hand: there it is darker, and smooth
+uniform vec4 lift = vec4(0.0);                 // painted from a scaffold, plank by plank, each time with more lime in the pot: the lowest lift ends at x (the zone's metres), the others are y high, z of them in all; w: how far a brush strays where two meet
+uniform vec3 pale = vec3(0.6);                 // ... and this is the topmost
 varying float side;
 varying float tall;
 varying float along;
@@ -37,6 +39,12 @@ void vertex() {
 	along = VERTEX.x + VERTEX.z;
 }
 
+vec3 pot(float n) {
+	float r = fract(sin(n * 12.9898 + 4.1) * 43758.5453) - 0.5;
+	float t = clamp((n + r * 0.55 * step(0.5, n) * step(n, lift.z - 1.5)) / max(1.0, lift.z - 1.0), 0.0, 1.0);
+	return exp(mix(log(tint + 1e-4), log(pale), t));
+}
+
 void fragment() {
 	vec2 uv = UV / tile;
 	float l = dot(texture(alb, uv).rgb, L) / mean_l;
@@ -44,8 +52,25 @@ void fragment() {
 	float c2 = dot(textureLod(alb, uv.yx * 0.041 + 0.67, 3.6).rgb, L) / mean_l - 1.0;
 	float slow = clamp(c1 * 2.6 + c2 * 2.2, -0.75, 0.75);
 	float thin = smoothstep(1.10, 1.75, l + slow * 0.55);
-	vec3 c = tint * mix(1.0, clamp(l, 0.35, 1.7), brush) * (1.0 + slow * cloud * (slow > 0.0 ? 0.85 : 0.70));
-	vec3 older = mix(below, tint * 1.45 + vec3(0.035), 0.55);      // (last year's coat, mostly: the sun has had it, but it was the same colour)
+	vec3 dye = tint;
+	float twice = 0.0;
+	float ran = 0.0;
+	if (lift.z > 0.5) {
+		float stray = lift.w * (sin(along * 0.83 + 0.6) * sin(along * 0.31 + 2.0) + 0.5 * sin(along * 5.3) * sin(along * 1.9 + 1.0) + 1.1 * (l - 1.0) + 2.0 * c1);
+		float e = clamp((tall + stray - lift.x) / lift.y + 1.0, 0.0, lift.z - 0.001);
+		float n = floor(e);
+		float f = (e - n) * lift.y;
+		float soft = max(fwidth(tall) * 1.2, 0.006);
+		dye = mix(pot(max(0.0, n - 1.0)), pot(n), n > 0.5 ? smoothstep(0.0, soft, f) : 1.0);
+		twice = n > 0.5 ? exp(-f / 0.055) * (1.0 - smoothstep(0.05, 0.4, soft)) : 0.0;      // (where the upper coat goes over the lower one's edge it lies double)
+		float d = lift.y - f;
+		float drip = dot(textureLod(alb, vec2(along * 0.37, n * 0.37 + 0.13), 3.0).rgb, L) / mean_l - 1.0;
+		ran = n < lift.z - 1.5 ? smoothstep(0.02, 0.20, drip) * (1.0 - smoothstep(0.0, 0.10 + 3.2 * max(drip, 0.0), d)) : 0.0;
+		dye = mix(dye, pot(min(n + 1.0, lift.z - 1.0)), ran * 0.55);
+		dye *= 1.0 - 0.20 * twice;
+	}
+	vec3 c = dye * mix(1.0, clamp(l, 0.35, 1.7), brush) * (1.0 + slow * cloud * (slow > 0.0 ? 0.85 : 0.70));
+	vec3 older = mix(below, dye * 1.45 + vec3(0.035), 0.55);      // (last year's coat, mostly: the sun has had it, but it was the same colour)
 	c = mix(c, older * clamp(0.62 + 0.38 * l, 0.6, 1.1), thin * flake);
 	float r = texture(rgh, uv).r;
 	if (pour > 0.0) {

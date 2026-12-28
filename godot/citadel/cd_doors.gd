@@ -66,7 +66,7 @@ const FACE := {
 	"sultan.dice": ["lac", "42100f", 3], "sultan.robes": ["lac", "12523d", 1], "sultan.bed": ["lac", "131a47", 5], "sultan.bath": ["lac", "0e5359", 4], "sultan.plain": ["plank", "wd.#8d8674"],
 	"sultan.linen": ["plank", "cdr"],
 	"divan.room": ["hide", "le.#4f2a18"], "divan.ante": ["stud", "wal.p", "bron"], "divan.library": ["lac", "4a2743", 4], "divan.lattice": ["plank", "oak.d"],
-	"cups.court": ["lac", "7c4540", 2], "cups.given": ["lac", "4d2a14", 3], "cups.valets": ["plank", "wd.#7a5a34"],
+	"cups.court": ["lac", "7c4540", 2], "cups.given": ["lac", "5c2723", 3], "cups.valets": ["plank", "wd.#7a5a34"],
 	"kitchen.larder": ["plank", "wd.#4a5866"], "kitchen.sweet": ["plank", "wd.#5d5169"], "kitchen.wash": ["plank", "wd.#4d6e67"],
 	"under.long": ["plank", "oak"], "under.hall": ["plank", "wd.#7a5a34"], "under.men": ["plank", "wd.#7c5522"], "under.women": ["plank", "wd.#4c6a58"], "under.linen": ["plank", "wd.#8d8674"],
 	"under.winch": ["stud", "oak", "iron"],

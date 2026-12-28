@@ -113,7 +113,7 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:
 		var c := Vector3(s * 26.6, 0.0, -22.6)
 		k.put(Parts.kiosk(k, 1.9, 3.0, 8, {"name": "gate", "col": "cu.cm", "plinth": "poly", "face": "kash", "gold": "cal", "soffit": "cedar", "dkey": "bk.l"}), Transform3D(Basis.IDENTITY, c))
-		k.put(Parts.glass_lamp(k, 0.8, 1.2, "g.amber"), Transform3D(Basis.IDENTITY, c + Vector3(0, 3.5, 0)))
+		k.put(Parts.horn_lamp(k, 2.1, 0.8), Transform3D(Basis.IDENTITY, c + Vector3(0, 3.5, 0)))
 		z.omni(c + Vector3(0, 2.4, 0), WARM, 1.6, 7.0, EVE)
 		k.bx("cu.cm", c.x - 1.0, 0.40, c.z - 1.52, c.x + 1.0, 0.47, c.z - 1.08, 0.02)
 		for x: float in [-0.7, 0.7]:
@@ -174,7 +174,7 @@ static func _front(z: Node3D, k: Cd) -> void:
 		k.wall2(v2(s * HALF, 7.5), v2(s * HALF, 13.6), v2(s * 40.0, 10.0), 0.0, 12.52, [], [[0.0, 1.9, "poly"], [1.9, 12.52, "bk.net"]], {"solid": false})
 	k.wall2(v2(-HALF, 13.6), v2(HALF, 13.6), v2(0, 40), 8.0, 12.52, [], [[8.0, 12.52, "bk.net"]], {"solid": false})
 	# in the recess it is dark by day; at night one lamp hangs in the hood, and the red comes out of the mouth
-	k.put(Parts.glass_lamp(k, 5.6, 1.5, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 15.4, -12.9)))
+	k.put(Parts.hoop_lamp(k, 1.0, 16, 5.6, "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 15.4, -12.9)))
 	z.omni(Vector3(0, 8.6, -12.9), WARM, 2.4, 13.0, EVE)
 	z.omni(Vector3(0, 2.6, -10.2), Color(1.0, 0.26, 0.14), 5.0, 9.0, {"role": "eve", "by": 0.15})
 	# the two round lights, which go over the water at night
@@ -322,10 +322,10 @@ static func _throat(z: Node3D, k: Cd) -> void:
 	for zz: float in RIBS:
 		_rib(k, zz)
 	# at the lake's end the one long lamp
-	k.put(Parts.glass_lamp(k, 1.6, 3.4, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 9.1, -4.72)))
+	k.put(Parts.cord_lamp(k, 0.95, 34, 2.5), Transform3D(Basis.IDENTITY, Vector3(0, 9.1, -4.72)))
 	z.omni(Vector3(0, 6.3, -4.72), Color(1.0, 0.74, 0.50), 3.0, 10.0, {"shadow": true, "gi": 1.0})
 	for zz: float in [5.9, 11.8]:
-		k.put(Parts.glass_lamp(k, 2.2, 1.7, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 9.2, zz)))
+		k.put(Parts.hoop_lamp(k, 0.80, 12, 2.2, "bron"), Transform3D(Basis.IDENTITY, Vector3(0, 9.2, zz)))
 		z.omni(Vector3(0, 6.6, zz), Color(1.0, 0.76, 0.52), 1.9, 8.5, {"gi": 1.0})
 	# the light of the wheels: gold from the left hand, silver from the right
 	for s: float in [-1.0, 1.0]:
@@ -728,7 +728,7 @@ static func _watch(z: Node3D, k: Cd) -> void:
 	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 0.4), Rooms.p3(r, -0.45, 0.83, 0.62)))
 	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 1.1), Rooms.p3(r, -0.32, 0.83, 0.75)))
 	Sets.tray(z, r, -0.3, 1.3, ["bread", "nuts"], {"r": 0.24, "h": 0.80, "key": "copp"})
-	Sets.hung(z, r, "glass", -0.45, 0.8, 3.7, 1.35, 2.2, 7.0, {"glow": "g.ember", "shadow": true, "col": Color(1.0, 0.60, 0.32)})
+	Sets.hung(z, r, "horn", -0.45, 0.8, 3.7, 1.35, 2.2, 7.0, {"s": 1.7, "shadow": true, "col": Color(1.0, 0.60, 0.32)})
 	z.omni(Rooms.p3(r, 0.0, 0.7, 3.6), Color(1.0, 0.40, 0.15), 2.0, 5.0, {"gi": 1.0})
 	z.probe(Rooms.p3(r, 0, 1.9, 0), Vector3(4.6, 4.2, 10.0), {"box": true, "interior": true, "ambc": Color(0.90, 0.56, 0.36), "ambe": 0.18, "off": Vector3(0, -0.3, 1.4)})
 	z.thing({"id": "gate.windlass", "p": Rooms.p3(r, 0.0, 1.2, -2.7), "kind": "use"})

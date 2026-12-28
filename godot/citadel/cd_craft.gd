@@ -3,6 +3,7 @@ extends RefCounted
 ## that is a barge. Each function draws a part once and returns its name (as cd_parts.gd does): foot at the origin, front to +z, unless it says otherwise.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
+const Beast := preload("res://citadel/cd_beast.gd")
 const DYES := ["cr", "or", "sf", "go", "li", "em", "tq", "sy", "bl", "nv", "vi", "mg", "pk", "ro"]
 
 
@@ -402,66 +403,47 @@ static func seat_of_state(k: Cd, hue: String, head: String, sign_ := "", wood :=
 	return nm
 
 
-## the realm cut in stone, r across from the middle: its hills in malachite and white, the Alph let into it in silver, the city a pin of gold; its floor at 0
-static func realm(k: Cd, r: float) -> String:
-	var nm := "realm_%d" % roundi(r * 100)
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm)
-	var nz := FastNoiseLite.new()
-	nz.seed = 404
-	nz.frequency = 1.15 / r
-	nz.fractal_octaves = 4
-	var river := func(t: float) -> Vector2:      # (from the hills in the south to the lake in the north)
-		return v2(0.16 * r * sin(t * 7.0) * (1.0 - 0.5 * t) + 0.20 * r * (1.0 - t), lerpf(0.86, -0.50, t) * r)
-	var high := func(q: Vector2) -> float:
-		var d := 9.0
-		for j in 25:
-			d = minf(d, q.distance_to(river.call(j / 24.0)))
-		var e := q.length() / r
-		var hills := pow(clampf(0.5 + 0.9 * nz.get_noise_2d(q.x, q.y), 0.0, 1.0), 1.7)
-		var south := clampf((q.y / r + 0.75) * 0.75, 0.10, 1.25)
-		var lake := smoothstep(0.30, 0.46, q.distance_to(v2(0.0, -0.66 * r)) / r)
-		return (0.02 + 0.30 * r * 0.98 * hills * south * smoothstep(0.03, 0.30, d / r)) * lake * (1.0 - smoothstep(0.93, 1.0, e)) + 0.004
-	var nr := 26
-	var na := 84
-	var H: Array = []
-	for i in nr + 1:
-		var row := PackedVector3Array()
-		for j in na + 1:
-			var a := TAU * (j % na) / na
-			var q := v2(cos(a), sin(a)) * r * maxf(0.002, float(i) / nr)
-			row.append(Vector3(q.x, high.call(q), q.y))
-		H.append(row)
-	for i in nr:
-		for j in na:
-			var a: Vector3 = H[i][j]
-			var b: Vector3 = H[i][j + 1]
-			var c: Vector3 = H[i + 1][j + 1]
-			var d: Vector3 = H[i + 1][j]
-			var m := (a + b + c + d) * 0.25
-			var n := (d - a).cross(b - a)
-			if n.y < 0.0:
-				n = -n
-			n = n.normalized()
-			var steep := n.y < 0.72
-			var key := "laz" if m.y < 0.007 else ("cal" if m.y > 0.150 * r else ("serp" if steep else ("mala" if m.y < 0.050 * r else "trav")))
-			p.quad(key, a, b, c, d, n)
-	var line := PackedVector3Array()
-	for j in 40:
-		var q: Vector2 = river.call(j / 39.0)
-		line.append(Vector3(q.x, float(high.call(q)) + 0.004, q.y))
-	p.tube("silv", line, 0.010, 6)
-	p.lathe_at("gilt", river.call(0.86) + v2(0.05, 0.0), PackedVector2Array([v2(0.0, 0.085), v2(0.014, 0.06), v2(0.020, 0.045), v2(0.016, 0.03), v2(0.016, 0.0)]), 12)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 12
-	for j in 19:      # pins: red where something is owed, black where somebody has not written
-		var a := rng.randf() * TAU
-		var q := v2(cos(a), sin(a)) * r * sqrt(rng.randf_range(0.05, 0.75))
-		var y: float = high.call(q)
-		p.tube("brass", PackedVector3Array([Vector3(q.x, y, q.y), Vector3(q.x, y + 0.09, q.y)]), 0.0022, 5)
-		p.ball("gz.cr" if j % 4 != 3 else "blk", Vector3(q.x, y + 0.095, q.y), 0.011, 8, 1.0)
-	return nm
+## the country about Erehwon cut out of slabs of stone, a slab to every contour, its foot at the origin (radius 1.88; north is -z): the scale model's own heights, lakes, rivers and
+## towns (tools/make_realm.py). What lies outside the realm has been left rough
+const REALM := ["rm.obs", "rm.blk", "rm.serp", "mala", "rm.jad", "rm.honey", "rm.sand", "rm.rosso", "rm.porph", "rm.white", "rm.rough", "rm.laz"]
+static var country: Dictionary = {}
+static func realm(k: Cd) -> String:
+	if country.is_empty():
+		country = JSON.parse_string(FileAccess.get_file_as_string("res://citadel/data/realm.json"))
+	if k.has_part("realm"):
+		return "realm"
+	var p := k.piece("realm")
+	for i in REALM.size():
+		var b := p.buf(REALM[i])
+		var from := b.v.size()
+		Beast.lay(p, "realm.%d" % i, REALM[i])
+		for q in range(from, b.v.size()):      # (every slab is a piece of stone of its own)
+			var v: Vector3 = b.v[q]
+			var n: Vector3 = b.n[q]
+			if n.y > 0.5:
+				b.u[q] = v2(v.x, v.z) + v2(0.37, 0.61) * roundf(v.y * 87.0)
+			else:
+				b.u[q] = v2(v.x * n.z - v.z * n.x, -v.y)
+	for q: Dictionary in country["rivers"]:
+		var line := PackedVector3Array()
+		var wide: Array = []
+		var m: int = (q["at"] as Array).size()
+		for i in m:
+			var at: Array = q["at"][i]
+			line.append(Vector3(at[0], float(at[1]) + 0.0012, at[2]))
+			wide.append(lerpf(0.0014, 0.0016 + 0.0016 * float(q["wide"]), clampf(i / minf(m, 40.0), 0.0, 1.0)))
+		p.tube("silv", line, wide, 6)
+	for q: Dictionary in country["pins"]:      # the towns: gilt for a city, white for an arcology, black for a fort, and the Orders in their colours
+		var at := Vector3(q["at"][0], q["at"][1], q["at"][2])
+		var kind: String = q["kind"]
+		var hue: String = {"Red Monastery": "gz.cr", "The Beacon": "gilt", "Mist-Gārdan": "gz.dg", "The House of the Tempest": "gz.vi"}.get(q["name"], {"city": "gilt", "arcology": "ivo", "fort": "obs", "monastery": "gz.cr"}.get(kind, "brass"))
+		var big: float = {"city": 1.5, "arcology": 1.25, "monastery": 1.0}.get(kind, 0.85)
+		if kind == "arcology":
+			p.lathe_at(hue, v2(at.x, at.z), PackedVector2Array([v2(0.0, at.y + 0.075), v2(0.005, at.y + 0.055), v2(0.008, at.y), v2(0.0, at.y)]), 10)
+		else:
+			p.tube("brass", PackedVector3Array([at, at + Vector3(0, 0.030 * big, 0)]), 0.0016, 5)
+			p.ball(hue, at + Vector3(0, 0.030 * big + 0.006 * big, 0), 0.0085 * big, 12, 1.0)
+	return "realm"
 
 
 ## a counting frame w by h on a wall, foot at the origin: red lacquer, brass rods, and on each rod seven beads: jade and ivory for what there is, coral for what is owed

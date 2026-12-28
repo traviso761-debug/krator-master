@@ -283,6 +283,8 @@ func _process(_d: float) -> bool:
 		ok("he owes as many cups as the text counts", [] if int(house.get("cups")) == 455 and e.to_lower().contains("four hundred and fifty-five") else ["%d cups stand there; the text says: %s" % [house.get("cups"), e.left(200)]])
 	for q: Array in [["walls", "fore.boats", "cd_fore.gd", "boats", 38, "thirty-eight", "as many boats hang in the porch as the text counts"],
 			["gate", "cords", "cd_gate_names.gd", "knots", 117, "a hundred and seventeen", "the brown cord has as many knots as the text counts"],
+			["waiting", "cocoons", "cd_mulberry.gd", "lamps", 72, "there are seventy-two.", "there are as many cocoons in the tree as the text counts"],
+			["sultan", "mirrors", "cd_sultan_ante.gd", "mirrors", 1625, "one thousand six hundred and twenty-five", "there are as many mirrors over the antechamber as the text counts"],
 			["envoys", "horns", "cd_envoys_pass.gd", "count", 381, "three hundred and eighty-one", "as many horns come out of the envoys wall as the text counts"],
 			["wheel", "opal", "cd_wheel_opal.gd", "stones", 1104, "eleven hundred and four", "there are as many niches for opals as the text counts"]]:
 		if ids.has(q[0]):
@@ -290,9 +292,9 @@ func _process(_d: float) -> bool:
 			var e := str(Words.entry(str(q[0]), "%s.%s" % [q[0], q[1]]))
 			ok(str(q[6]), [] if n == int(q[4]) and e.to_lower().contains(str(q[5])) else ["%d stand there; the text says: %s" % [n, e.left(200)]])
 	if ids.has("waiting"):
-		var rows: Array = (load("res://citadel/cd_z_waiting.gd") as GDScript).get_script_constant_map()["SPOONS"]
+		var rows: Array = (load("res://citadel/cd_silver.gd") as GDScript).get_script_constant_map()["SPOONS"]
 		var e := str(Words.entry("waiting", "waiting.silver"))
-		ok("the silver book has as many spoons as hang there", [] if int(rows[0]) * int(rows[1]) * 2 == 1212 and e.contains("1,212") else ["%s hang there; the book says: %s" % [rows, e.left(200)]])
+		ok("the silver book has as many spoons as hang there", [] if int(rows[0]) * int(rows[1]) * 2 == 4242 and e.contains("4,242") else ["%s hang there; the book says: %s" % [rows, e.left(200)]])
 	print("%d passed, %d failed (%.1f s)" % [passed, failed, (Time.get_ticks_msec() - t0) * 0.001])
 	Words.here.clear()
 	Wares._mats = null

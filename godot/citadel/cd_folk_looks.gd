@@ -23,6 +23,7 @@ const KINDS := {
 	"officer": {"b": "", "wear": "coat", "hat": "turban", "beard": 0.9, "old": 0.6, "dye": {"robe": ["damask 6a2432", "damask 245a4e", "damask 50346a", "damask a8742c"], "coat": ["cloudblue ffffff", "mosaic ffffff", "cloudgreen ffffff", "cloudgold ffffff", "velvet 3c2458", "reedplum ffffff"], "trim": ["ribbed c49a3c"],
 		"sash": ["silk c8641c", "silk 1f7a7a", "silk a8264a"], "fur": ["astrakhan 2a2522"], "hat": ["muslin e0d4b8", "muslin c98a2a", "muslin 8fbcae"], "band": ["felt c49a3c", "felt 7a1f2a", "felt 2f6a3c", "felt 23407a"]}},
 	"clerk": {"b": "", "wear": "robe", "hat": "cap", "beard": 0.35, "old": 0.25, "dye": {"robe": ["wool 2a4070", "wool 24545a", "wool 453054"], "trim": ["ribbed c89a3a"], "sash": ["reedmadder ffffff", "linen c9642a"], "hat": ["felt 1f1d20", "felt 7a1f1c"], "band": ["ribbed c89a3a"]}},
+	"binder": {"b": "", "wear": "work", "hat": "cap", "beard": 0.5, "old": 0.8, "dye": {"robe": ["wool 4a4f5e", "wool 5a5047"], "trim": ["ribbed 8a7348"], "apron": ["leather 5a4128"], "hat": ["felt 2a2f3c"], "band": ["ribbed 8a7348"], "sash": ["leather 38271b"], "boots": ["leather 3d2b1e"]}},
 	"usher": {"b": "", "wear": "vest", "hat": "cap", "beard": 0.3, "old": 0.3, "staff": true, "dye": {"robe": ["wool c9b07c"], "coat": ["wheels ffffff"], "trim": ["brocade b5822c"], "sash": ["silk 1f7a78", "silk 8a2a20", "silk 2f4a86"], "hat": ["felt 7a2a20"], "band": ["ribbed c49a3c"]}},
 	"valet": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.2, "dye": {"robe": ["wool 2a5a60"], "trim": ["ribbed c89a3a"], "sash": ["reedmadder ffffff"], "hat": ["felt 2a4a50"], "band": ["ribbed b8702c"], "trousers": ["wool 232a40"]}},
 	"bearer": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.3, "dye": {"robe": ["wool 6e2630", "wool 62222c"], "trim": ["ribbed d29a2c"], "sash": ["silk c49234"], "hat": ["felt 2a2024"], "band": ["ribbed d29a2c"], "trousers": ["wool 2a2024"]}},
@@ -30,6 +31,7 @@ const KINDS := {
 	"cook": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.25, "old": 0.2, "dye": {"robe": ["wool b88c42", "linen d0b98a", "wool 94692f", "linen c6a050", "wool a3552c"], "trim": ["ribbed 8a2f1c"], "under": ["linen a8501c", "linen 5c6a3c", "linen cbb892"], "apron": ["linen e0d6bd", "linen 2f6a7a", "linen cdbb94", "linen 8a8f84"],
 		"hat": ["linen efe6d2", "linen d8a23a", "linen 9c3a24"], "band": ["linen b8462a", "linen 3d5a6a"], "sash": ["linen b8462a", "linen 5a3a24"]}},
 	"scullion": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.05, "size": 0.97, "dye": {"robe": ["linen b09250", "wool 7c5f34", "linen bfae88"], "trim": ["ribbed 7a4a20"], "apron": ["linen 7a4a2c", "leather 3a2c20"], "hat": ["linen c0703a", "linen b9a57e", "linen 5c6a4a"], "band": ["linen 7a4a20"], "sash": ["linen 7a4a2c"]}},
+	"maid.grey": {"b": "f", "wear": "maid", "hat": "kerchief", "old": 0.4, "dye": {"robe": ["wool 565b66", "wool 494e5a", "wool 62666f"], "trim": ["ribbed 9a9c9e"], "apron": ["linen cbc6ba", "linen bfb9ac"], "edge": ["wool 2f3a5a"], "sash": ["wool 2f3a5a"], "hat": ["linen cbc6ba", "linen 565b66"], "iron": ["metal c4c6c6"]}},
 	"maid": {"b": "f", "wear": "maid", "hat": "kerchief", "old": 0.2, "dye": {"robe": ["wool 6c3235", "wool 5c2a30", "wool 7a413c"], "trim": ["ribbed b08a45"], "apron": ["awayo ffffff", "kilim ffffff", "kilim d8d0c4"], "edge": ["wool 5a1f3a"], "sash": ["wool 1f6a70"],
 		"hat": ["linen e0d2b8", "linen 7a2c34", "linen b58c44", "linen 3a5478"], "band": ["linen 4a1c26"]}},
 	"laundress": {"b": "f", "wear": "work", "hat": "kerchief", "old": 0.2, "dye": {"robe": ["linen 3c6494", "linen 4a789c", "linen 33527e"], "trim": ["ribbed e0d6bd"], "apron": ["linen e4dac2", "linen cfc09a"], "hat": ["linen efe6d2", "linen 2f62a8"], "band": ["linen c9642a"], "sash": ["linen c9642a"]}},
@@ -81,7 +83,7 @@ const SKIN := ["bf9470", "a87c58", "946a48", "7c5636"]
 const HAIR := ["110e0c", "1d1713", "2d231b", "17120f"]
 const OLD := ["8a847c", "6a645d", "a9a39a"]
 ## what a movement puts into one's hands
-const HELD := {"spear": "spear", "sweep": "broom", "stir": "ladle", "lamp": "lamp", "water": "jug", "read": "book", "write": "pen", "sitdrink": "cup", "tray": "tray", "bear": "tray", "sup": "cup", "sack": "sack", "basket": "basket", "kora": "wheel", "give": "scroll", "beat": "beater", "strike": "ash", "sight": "astrolabe", "paint": "brush"}
+const HELD := {"spear": "spear", "sweep": "broom", "stir": "ladle", "lamp": "lamp", "water": "jug", "read": "book", "study": "book", "write": "pen", "scribe": "pen", "rub": "ewer", "sitdrink": "cup", "tray": "tray", "bear": "tray", "sup": "cup", "sack": "sack", "basket": "basket", "kora": "wheel", "give": "scroll", "beat": "beater", "strike": "ash", "sight": "astrolabe", "paint": "brush"}
 
 
 static func _pick(v: Variant, r: float) -> Variant:

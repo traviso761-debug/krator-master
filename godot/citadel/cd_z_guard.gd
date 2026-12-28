@@ -286,7 +286,7 @@ static func _barrack(z: Node3D) -> void:
 	_beds(z, k, r, rng)
 	_ends(z, k, r)
 	for q: Array in [[MIDDLE, -28.2], [MIDDLE, -7.7]]:
-		Sets.hung(z, r, "glass", float(q[0]) - (r["c"] as Vector2).x, float(q[1]) - (r["c"] as Vector2).y, 4.6, 1.6, 1.7, 11.0, {"s": 0.8, "glow": "g.amber", "key": "iron", "gi": 1.5, "fog": 0.5})
+		Sets.hung(z, r, "horn", float(q[0]) - (r["c"] as Vector2).x, float(q[1]) - (r["c"] as Vector2).y, 4.6, 1.6, 1.7, 11.0, {"s": 1.7, "gi": 1.5, "fog": 0.5})
 	z.probe(Vector3(MIDDLE, 2.3, -24.0), Vector3(13.4, 5.6, 12.4), {"interior": true, "box": true})
 	z.probe(Vector3(MIDDLE, 2.3, -12.0), Vector3(13.4, 5.6, 12.4), {"interior": true, "box": true})
 	z.dust(Vector3(MIDDLE, 2.6, -18.0), Vector3(6.0, 4.0, 20.0), 170, Color(1.0, 0.90, 0.76), 0.008)

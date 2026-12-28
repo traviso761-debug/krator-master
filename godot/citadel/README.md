@@ -1,8 +1,8 @@
 # The Citadel of Erehwon (Godot)
 
 The Sultan of Xanadu's palace on its bluff over the lake: the palace itself, the Pleasure Dome, the household's court, the Grand Vizier's house, the bath, the
-ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,213 things a hand or an eye can do something with,
-305 people who live there or come up from the town, for a week, and begin again. `PLAN.md` says what it is and why, and what in it is a proposal (*(p)*): names, rites and numbers are,
+ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,237 things a hand or an eye can do something with,
+325 people who live there or come up from the town, for a week, and begin again. `PLAN.md` says what it is and why, and what in it is a proposal (*(p)*): names, rites and numbers are,
 unless `LORE.md` has them.
 
 ## Run

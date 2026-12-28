@@ -142,7 +142,7 @@ static func _granary(z: Node3D, k: Cd) -> void:
 		k.strap("lime", PackedVector3Array([Vector3(x, 6.0, -21.325), Vector3(x + 0.004, 5.90 - 0.03 * (i % 3), -21.325)]), PackedVector3Array([Vector3.BACK, Vector3.BACK]), 0.016 + 0.010 * (i % 3), 0.003, 0.001)
 	z.dust(Vector3(22.5, 3.6, -33.0), Vector3(13.0, 5.0, 12.0), 260, Color(1.0, 0.93, 0.80), 0.010)
 	for q: Array in [[22.7, 5.9, -33.0], [22.7, 5.9, -19.0], [17.6, 5.6, -25.6]]:
-		k.put(Parts.glass_lamp(k, 6.9 - float(q[1]), 1.2, "g.amber", "iron"), Transform3D(Basis.IDENTITY, Vector3(q[0], 6.62, q[2])))
+		k.put(Parts.horn_lamp(k, 2.2, 6.9 - float(q[1])), Transform3D(Basis.IDENTITY, Vector3(q[0], 6.62, q[2])))
 		z.omni(Vector3(q[0], float(q[1]) - 0.5, q[2]), WARM, 1.9, 10.0, {"role": "eve", "by": 0.35, "nogi": true, "shadow": float(q[2]) < -30.0})
 	z.area(Vector3(22.5, 6.5, -20.0), Vector3(0, -1, 0), 12.0, 14.0, Color(1.0, 0.95, 0.84), 0.16, 9.0, {"role": "day", "nogi": true, "spec": 0.2})
 	z.probe(Vector3(21.95, 3.6, -26.0), Vector3(14.3, 7.6, 28.4), {"interior": true, "box": true, "ambc": Color(0.86, 0.82, 0.76), "ambe": 0.40, "off": Vector3(0, 0.6, 0)})
@@ -329,7 +329,7 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 			Parts.cloth(k, "mu.cm" if (i * 3 + j * 2) % 7 == 3 else "mu.wh", 1.92, h, 11, 8, func(u: float, v: float) -> Vector3: return Vector3(x + (u - 0.5) * 1.92, 4.34 - 0.012 * absf(x + 20.0) * -1.0 - v * h - 0.03 * sin(u * PI) * (1.0 - v), w + (0.05 * sin(u * 8.0 + i) + 0.03 * sin(u * 17.0 + j)) * (0.25 + 0.75 * v) + 0.02), true, true)
 	Garden.steam(z, Vector3(-21.0, 2.6, -33.0), 6.0, {"n": 22, "size": 3.4, "up": 0.12, "a": 0.045, "life": 9.0, "far": 30.0})
 	for q: Array in [[-24.0, -32.0], [-16.0, -34.6]]:
-		k.put(Parts.glass_lamp(k, 1.1, 1.2, "g.amber", "iron"), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.72, q[1])))
+		k.put(Parts.horn_lamp(k, 2.0, 1.1), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.72, q[1])))
 		z.omni(Vector3(q[0], 3.3, q[1]), Color(1.0, 0.88, 0.70), 1.5, 9.0, {"role": "eve", "by": 0.25, "nogi": true})
 	z.probe(Vector3(-20.0, 2.6, -33.0), Vector3(18.4, 5.6, 14.4), {"interior": true, "box": true, "ambc": Color(0.90, 0.91, 0.94), "ambe": 0.50, "off": Vector3(0, 0.6, 0)})
 	z.thing({"id": "laundry.walls", "p": Vector3(-20.0, 1.8, -39.7), "kind": "look", "reach": 5.0})

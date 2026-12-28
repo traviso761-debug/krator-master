@@ -80,7 +80,7 @@ static func build(z: Node3D) -> void:
 	k.sol_box(-0.95, 0.0, -0.30, 0.95, 0.85, 0.32)
 	k.pop()
 	Rooms.furnish(z, r, [["xanadu_common_ancient_clock", 4.75, 5.15, -150.0], ["lizardmen_court_egg_cradle", -4.6, 5.0, 150.0], ["islander_hikau_ancestor_shrine_cabinet", 2.75, -5.7, 0.0]])
-	Sets.hung(z, r, "wheel", 0.0, 0.0, 6.7, 2.7, 1.9, 9.0, {"r": 1.1, "n": 20, "shadow": true, "role": {}})
+	Sets.hung(z, r, "cords", 0.0, 0.0, 6.7, 2.7, 1.9, 9.0, {"r": 0.62, "n": 21, "key": "gilt", "shadow": true, "role": {}})
 	for q: Array in [[0, -3.1], [0, 4.2], [2, -3.3], [2, 3.3]]:
 		Sets.arm(z, r, q[0], q[1], 2.35, 0.45, 4.5, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(14.2, 6.8, 12.7), {"box": true, "interior": true, "off": Vector3(0, -1.0, 1.0)})

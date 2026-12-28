@@ -228,10 +228,12 @@ static func walls(z: Node3D, r: Dictionary, st: Dictionary, o := {}) -> Array:
 					if hi > lo:
 						cuts.append(Vector2(lo - 0.10, hi + 0.10))
 				var ids: Array = f["ids"]
+				if ids[0] is Array:      # (each wall its own lines)
+					ids = ids[j % ids.size()]
 				var n := 0
 				for s: Vector2 in Cd._sub([Vector2(0.0, L)], cuts):
 					if s.y - s.x > 1.0:
-						k.frieze(str(f.get("key", "ink.b")), ids.slice(n % ids.size()) + ids.slice(0, n % ids.size()), s.x, s.y - s.x, float(f["y"]), float(f["h"]), 0.012, {"gold": f.get("gold", "gilt")})
+						k.frieze(str(f.get("key", "ink.b")), ids.slice(n % ids.size()) + ids.slice(0, n % ids.size()), s.x, s.y - s.x, float(f["y"]), float(f["h"]), 0.012, {"gold": f.get("gold", "gilt"), "mark": f.get("mark", "wheel")})
 					n += 1
 		k.pop()
 		for op: Dictionary in ops:

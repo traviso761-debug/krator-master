@@ -1431,7 +1431,7 @@ func piece_of(key: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, uv: R
 
 ## a frieze of lines, one after the other and again, a gilt wheel between them, over L metres from x
 func frieze(key: String, ids: Array, x: float, L: float, y: float, h: float, z := 0.0, o := {}) -> void:
-	var wheel := wheel_part(str(o.get("gold", "gilt")), 8)
+	var wheel := wheel_part(str(o.get("gold", "gilt")), 8) if str(o.get("mark", "wheel")) == "wheel" else _star_part(str(o.get("gold", "gilt")))      # (the wheel is the house's own sign: at its gates and thrones)
 	var w := h * 0.92
 	var one := 0.0
 	for id: String in ids:
@@ -1460,6 +1460,26 @@ func frieze(key: String, ids: Array, x: float, L: float, y: float, h: float, z :
 		s += w + slack
 		if j < n:
 			s += song(key, ids[j % ids.size()], s, y, h, z)
+
+
+## a star of eight points, two squares laid over one another, a unit in radius, facing +z
+func _star_part(key: String) -> String:
+	var nm := "mark_star_" + key
+	if has_part(nm):
+		return nm
+	var p := piece(nm)
+	for q: Array in [[0.62, 0.0, 0.10], [0.34, 0.10, 0.16]]:
+		var l := PackedVector2Array()
+		for i in 16:
+			var a := TAU * i / 16.0
+			l.append(Vector2(cos(a), sin(a)) * float(q[0]) * (1.0 if i % 2 == 0 else 0.7654))
+		p.plate(key, l, float(q[2]))
+		for i in 16:
+			var u := l[i]
+			var v := l[(i + 1) % 16]
+			var m := (u + v).normalized()
+			p.quad(key, Vector3(u.x, u.y, q[1]), Vector3(v.x, v.y, q[1]), Vector3(v.x, v.y, q[2]), Vector3(u.x, u.y, q[2]), Vector3(m.x, m.y, 0))
+	return nm
 
 
 ## an eight-spoked wheel, a unit in radius, facing +z

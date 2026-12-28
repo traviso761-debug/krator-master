@@ -10,7 +10,8 @@ const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Cats := preload("res://citadel/cd_cats.gd")
 const Beast := preload("res://citadel/cd_beast.gd")
 const Stable := preload("res://citadel/cd_guard_stable.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear"]
+const Thrones := preload("res://citadel/cd_thrones.gd")
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -77,7 +78,13 @@ func _process(_d: float) -> bool:
 		root.add_child(holder)
 		var k: Kit = Kit.new()
 		k.flat("cu.cm", Kit.rect2(-30, -30, 30, 30), 0.0, true)
-		call("_" + nm, k)
+		if nm.contains(":"):      # (throne:<key>:<turn>:<how high one looks>:<from how far>)
+			var a := nm.split(":")
+			_one(k, a[1], float(a[2]) if a.size() > 2 else 0.4, float(a[3]) if a.size() > 3 else 0.9, float(a[4]) if a.size() > 4 else 3.0)
+			nm = nm.replace(":", "_").replace(".", "")
+			shots[-1] = nm
+		else:
+			call("_" + nm, k)
 		mats.load_all(k.bufs.keys())
 		for q: String in k.parts:
 			mats.load_all((k.parts[q] as Kit).bufs.keys())
@@ -233,21 +240,21 @@ func _lamps(k: Kit, near := false) -> void:
 		o.shadow_enabled = true
 		holder.add_child(o)
 	var W := Color(1.0, 0.86, 0.69)
-	k.put(Parts.wheel_lamp(k, 1.2, 20, 2.6), Transform3D(Basis.IDENTITY, Vector3(-4.6, 5.0, 0)))
+	k.put(Parts.cord_lamp(k, 0.95, 34, 2.5), Transform3D(Basis.IDENTITY, Vector3(-4.6, 5.0, 0)))
 	L.call(Vector3(-4.6, 2.1, 0), W, 1.6)
 	k.put(Parts.glass_lamp(k, 2.7, 1.6), Transform3D(Basis.IDENTITY, Vector3(-1.9, 5.0, 0)))
 	L.call(Vector3(-1.9, 2.1, 0), W, 1.0)
 	k.put(Parts.star_lamp(k, 0.34, 2.7), Transform3D(Basis.IDENTITY, Vector3(-0.2, 5.0, 0)))
 	L.call(Vector3(-0.2, 1.8, 0.0), W, 0.8)
-	k.put(Parts.star_lamp(k, 0.26, 2.4, "g.sky"), Transform3D(Basis.IDENTITY, Vector3(1.0, 5.0, 0)))
+	k.put(Parts.bowl_lamp(k, 0.30, 2.4), Transform3D(Basis.IDENTITY, Vector3(1.0, 5.0, 0)))
 	L.call(Vector3(1.0, 2.2, 0.0), Color(0.5, 0.75, 1.0), 0.6)
-	k.put(Parts.glass_lamp(k, 2.3, 1.2, "g.rose"), Transform3D(Basis.IDENTITY, Vector3(2.1, 5.0, 0)))
+	k.put(Parts.gourd_lamp(k, 1.7, 2.3), Transform3D(Basis.IDENTITY, Vector3(2.1, 5.0, 0)))
 	k.put(Parts.stand_lamp(k, 1.5), Transform3D(Basis.IDENTITY, Vector3(3.2, 0.0, 0)))
 	L.call(Vector3(3.2, 1.9, 0), W, 0.9)
 	k.put(Parts.arm_lamp(k), Transform3D(Basis.IDENTITY, Vector3(4.4, 1.9, -1.6)))
 	L.call(Vector3(4.4, 2.2, -1.1), W, 0.6)
 	k.put(Parts.stand_lamp(k, 0.34, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(3.8, 0.0, 1.0)))
-	k.put(Parts.wheel_lamp(k, 0.9, 12, 2.6, {"wheel": true}), Transform3D(Basis.IDENTITY, Vector3(5.7, 5.0, 0)))
+	k.put(Parts.cord_lamp(k, 0.9, 17, 2.6, true), Transform3D(Basis.IDENTITY, Vector3(5.7, 5.0, 0)))
 	L.call(Vector3(5.7, 2.1, 0), W, 1.0)
 	if near:
 		_look(Vector3(-0.7, 2.25, 1.75), Vector3(-0.72, 2.25, 0))
@@ -468,6 +475,34 @@ func _one_beast(k: Kit, asleep: bool, skin: String, fr: Transform3D, wash: bool)
 	Beast.head(k, skin, "le.#5f381c", asleep)
 	k.pop()
 	k.pop()
+
+
+## what kings have given, four at a time; `throne:<which>[:turn]` one of them from near
+func _thrones(k: Kit, l: Array) -> void:
+	for i in l.size():
+		k.put(Thrones.throne(k, l[i]), Transform3D(Basis(Vector3.UP, 0.35 if i % 2 == 0 else -0.35), Vector3((i - (l.size() - 1) * 0.5) * 2.35, 0, 0)))
+	_look(Vector3(0, 1.65, 7.6), Vector3(0, 1.28, 0.0))
+
+
+func _thrones1(k: Kit) -> void:
+	_thrones(k, ["voth", "iziz", "riders", "kimr"])
+
+
+func _thrones2(k: Kit) -> void:
+	_thrones(k, ["korona", "tabisti", "ria", "giants"])
+
+
+func _thrones3(k: Kit) -> void:
+	_thrones(k, ["mepe", "coyote", "guari", "hykkousoi"])
+
+
+func _thrones4(k: Kit) -> void:
+	_thrones(k, ["yuni", "yonni", "islander", "sheet"])
+
+
+func _one(k: Kit, key: String, turn: float, high: float, far: float) -> void:
+	k.put(Thrones.throne(k, key), Transform3D(Basis(Vector3.UP, turn), Vector3.ZERO))
+	_look(Vector3(0, 1.6, far), Vector3(0, high, 0.0))
 
 
 func _beastnear(k: Kit) -> void:

@@ -626,6 +626,48 @@ static func hoop_lamp(k: Cd, r := 0.55, n := 7, drop := 2.0, key := "copp.w", gl
 	return nm
 
 
+## a lamp like the cords on which people are counted here: n of dyed wool from a ring of bronze, each with its knots and at its end a small glass of oil, every one a little longer than the last,
+## so that the flames wind down like a stair. harp: from a rod, side by side, as the strings of a harp stand. Hung from y = 0, their middle at -drop
+static func cord_lamp(k: Cd, r := 0.5, n := 18, drop := 3.0, harp := false, key := "bron") -> String:
+	var nm := "cords_%d_%d_%d_%s_%s" % [int(r * 100), n, int(drop * 100), key, "h" if harp else "s"]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var dyes := ["wo.#5e211c", "wo.#6d4c22", "wo.#5e211c", "wo.#1f3a50"]
+	var fall := r * (1.15 if harp else 2.1)
+	var top := -maxf(0.16, drop - fall * 0.5 - r * 0.55)
+	if harp:
+		p.tube(key, PackedVector3Array([Vector3(-r - 0.05, top, 0), Vector3(r + 0.05, top, 0)]), 0.011, 8, true)
+		for s: float in [-1.0, 1.0]:
+			p.ball(key, Vector3(s * (r + 0.06), top, 0), 0.020, 9)
+			p.tube(key, PackedVector3Array([Vector3(s * r * 0.8, top, 0), Vector3(s * 0.03, minf(-0.02, top + r * 0.8), 0)]), 0.0035, 4)
+		p.tube(key, PackedVector3Array([Vector3(0, minf(-0.02, top + r * 0.8), 0), Vector3.ZERO]), 0.005, 5)
+	else:
+		turn(p, key, [[r - 0.008, top], [r, top - 0.008], [r + 0.008, top], [r, top + 0.008], [r - 0.008, top]], 40)
+		var hub := Vector3(0, minf(-0.05, top + r * 0.9), 0)
+		for j in 3:
+			p.tube(key, PackedVector3Array([Vector3(cos(TAU * j / 3.0) * r, top, sin(TAU * j / 3.0) * r), hub]), 0.0035, 4)
+		p.ball(key, hub, 0.018, 9)
+		p.tube(key, PackedVector3Array([hub, Vector3.ZERO]), 0.005, 5)
+	for j in n:
+		var t := (j + 0.5) / n
+		var a := TAU * t
+		var at := Vector3(lerpf(-r, r, t), 0, 0) if harp else Vector3(cos(a) * r, 0, sin(a) * r)
+		var y := -drop + fall * (0.5 - (pow(t, 0.62) if harp else t))
+		var wool: String = dyes[(j * 3 + j / 5) % 4]
+		var end := at + Vector3(0, y + 0.115, 0)
+		p.tube(wool, PackedVector3Array([at + Vector3(0, top, 0), end]), 0.0040, 4)
+		for i in 1 + (j * 7) % 4:      # (what is counted on them)
+			p.ball(wool, at + Vector3(0, lerpf(top, end.y, 0.30 + 0.17 * i), 0), 0.0095, 6, 1.3)
+		p.ball(wool, end, 0.0105, 6, 1.2)
+		var side := Vector3(-sin(a), 0, cos(a)) if not harp else Vector3.BACK
+		for s: float in [-1.0, 1.0]:
+			p.tube(key, PackedVector3Array([end, at + side * s * 0.046 + Vector3(0, y, 0)]), 0.0022, 3)
+		oil_cup(p, at + Vector3(0, y, 0), 1.0, "g.oil", key)
+	return nm
+
+
 ## a globe of pierced brass, r from its middle to its side, hung from y = 0, its middle at -drop: a flame in it, and three rows of stars cut through the sheet
 static func star_lamp(k: Cd, r := 0.32, drop := 2.0, glow := "g.oil", key := "brass") -> String:
 	var hue := _hue(glow)

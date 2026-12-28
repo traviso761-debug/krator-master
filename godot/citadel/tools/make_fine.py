@@ -1313,6 +1313,41 @@ def pasted():
     save('gl_notes', np.clip(c, 0, 1) ** 0.92 * 255, 88)
 
 
+def halves():
+    """the slit over the valets' room, 0.34 by 16.4 metres: blue glass on the one side of a bar, yellow on the other, with a lead to every pane"""
+    W, H = 128, 2048
+    rng = np.random.default_rng(94)
+    a = np.zeros((H, W, 3))
+    s = soft(H, W, 60, rng)[..., None]
+    a[:, :W // 2] = np.array([0.24, 0.45, 0.98])
+    a[:, W // 2:] = np.array([1.0, 0.70, 0.20])
+    a *= 0.94 + 0.10 * s
+    a[:, W // 2 - 4:W // 2 + 4] = 0.0
+    a[:, :3] = 0.0
+    a[:, -3:] = 0.0
+    for j in range(21):
+        y = int(j * (H - 4) / 20)
+        a[y:y + 4] = 0.0
+    save('gl_halves', np.clip(a, 0, 1) * 255, 92)
+
+
+def fives():
+    """the five windows of the antechamber, 1.5 by 2.7 metres each: what they have of the older panes (two of them out of the middle of a rose), and all five side by side, small,
+    for the mirrors over them"""
+    src = lambda nm: Image.open(os.path.join(OUT, nm + '.jpg')).convert('RGB')
+    row = Image.new('RGB', (5 * 160, 288))
+    for j, nm in enumerate(('gl_flame', 'gl_river', 'gl_rose_warm', 'gl_rose_cool', 'gl_tree')):
+        im = src(nm)
+        w, h = im.size
+        if 'rose' in nm:
+            hh = h / 1.15
+            im = im.crop((int(w / 2 - hh * 5 / 18), int(h / 2 - hh / 2), int(w / 2 + hh * 5 / 18), int(h / 2 + hh / 2)))
+        im = im.resize((640, 1152), Image.LANCZOS)
+        save('gl_five%d' % j, np.asarray(im, np.float32), 90)
+        row.paste(im.resize((160, 288), Image.LANCZOS), (160 * j, 0))
+    save('gl_fives', np.asarray(row, np.float32), 92)
+
+
 def thrown():
     """a laundry's wall, 10 m by 5 (it repeats sideways): white lime, and on it the blue that was left in the tub at the end of a week, thrown at it by the bucket. Each throw is a
     thin coat with a dark rim, tongues where it burst, drops flung further, and what ran down; where they lie over one another the blue is deeper"""
@@ -2356,7 +2391,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_notes': pasted, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_notes': pasted, 'gl_halves': halves, 'gl_fives': fives, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

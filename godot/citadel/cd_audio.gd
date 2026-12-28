@@ -34,7 +34,7 @@ const SOAK := {
 ## yards that give a sound back: [how much, after how long (ms)]. Under the open sky there is no other echo
 const YARDS := {"court": [0.10, 170.0], "cups": [0.16, 60.0], "harem": [0.14, 55.0], "vizier": [0.14, 45.0], "guard": [0.12, 70.0], "yard": [0.07, 130.0], "chasm": [0.26, 210.0], "gate": [0.05, 90.0], "talar": [0.08, 120.0]}
 ## what one treads on where nothing else has been written down
-const FLOOR := {"forest": "grass", "rills": "gravel", "bowl": "gravel", "land": "grass", "wheel.blue": "soft", "waiting.felt": "soft", "yard.house": "wood", "harem.school": "wood", "wheel.violet": "wood",
+const FLOOR := {"forest": "grass", "rills": "gravel", "bowl": "gravel", "land": "grass", "wheel.blue": "soft", "waiting.felt": "soft", "waiting.tile": "soft", "sultan.ante": "soft", "yard.house": "wood", "harem.school": "wood", "wheel.violet": "wood",
 	"envoys.school": "wood", "guard.hay": "soft", "guard.barrack": "wood", "under.men": "wood", "under.women": "wood"}
 const STRIDE := 0.71
 const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora"]
@@ -67,7 +67,7 @@ const TUBS := ["yard.laundry.tubs", "yard.laundry.coppers"]      # (whatever the
 const HAND := {
 	"walls/fore.drum.w": ["brass_turn", 0.8], "walls/fore.drum.e": ["brass_turn", 0.8], "walls/fore.spring": ["pour", 1.0], "land/trough": ["pour", 0.8], "gate/hatch": ["wood", 1.0], "gate/wheel.w": ["brass_turn", 0.9], "gate/wheel.e": ["brass_turn", 0.9],
 	"gate/windlass": ["wood_creak", 1.0], "gate/horns": ["horn_low", -14.0], "court/valves": ["brass_turn", 0.7], "court/breath": ["brass_turn", 1.0], "talar/wheel": ["brass_turn", 1.0], "talar/gong": ["gong", 0.0], "talar/ewers": ["pour", 1.0],
-	"waiting/bells": ["bell_small", 0.8], "feast/gong": ["gong", -3.0], "wheel/tree": ["brass_turn", 0.7], "wheel/tea": ["clink", 0.8], "wheel/hoist": ["wood_creak", 0.5], "sultan/hoist": ["wood_creak", 0.5],
+	"waiting/bells": ["bell_small", 0.8], "waiting/tea": ["clink", 0.6], "waiting/lamp": ["brass_turn", 0.35], "feast/gong": ["gong", -3.0], "wheel/tree": ["brass_turn", 0.7], "wheel/tea": ["clink", 0.8], "wheel/hoist": ["wood_creak", 0.5], "sultan/hoist": ["wood_creak", 0.5],
 	"divan/abacus": ["wood_click", 0.9], "divan/wheelso": ["wood_creak", 0.9], "divan/wheelsaid": ["wood_creak", 0.9], "upper/cake": ["cloth", 0.8], "dome/dulcimer": ["dulcimer", 1.0], "dome/moon": ["brass_turn", 0.4],
 	"dome/river.water": ["pour", 1.0], "dome/river.wine": ["pour", 1.0], "dome/river.honey": ["clink", 0.4], "dome/river.milk": ["pour", 1.0], "dome/lift": ["wood_creak", 0.7], "ice/crane": ["wood_creak", 1.0], "ice/coats": ["cloth", 1.0],
 	"harem/school.samyu": ["dulcimer", 0.9], "sea/boat": ["wood_creak", 0.6], "sea/lamps": ["drip", 1.0], "under/wheel": ["wood_creak", 1.0], "under/hall.urns": ["pour", 0.8], "under/men.stove": ["wood", 0.9],

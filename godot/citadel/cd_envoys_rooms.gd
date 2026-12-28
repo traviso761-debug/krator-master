@@ -329,7 +329,7 @@ static func wet(z: Node3D) -> void:
 	for q: Vector2 in [v2(-15.6, 14.4), v2(-12.4, 16.6)]:
 		Garden.steam(z, Vector3(q.x, 0.3, q.y), 4.0, {"n": 16, "size": 2.4, "up": 0.28, "a": 0.10, "life": 7.0, "col": Color(0.86, 1.0, 0.92), "far": 30.0, "level": 0.09})
 	for q: Array in [[-8.6, 9.0, 1.0], [-17.4, 9.0, 1.0]]:
-		k.put(Parts.glass_lamp(k, 2.6, 0.9, "g.oil", "brass"), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.85, float(q[1]) + 0.9)))
+		k.put(Parts.gourd_lamp(k, 1.7, 2.6), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.85, float(q[1]) + 0.9)))
 		z.omni(Vector3(q[0], 2.1, float(q[1]) + 0.9), WARM, 1.5, 8.5, {"gi": 1.4, "fog": 0.2, "role": "eve", "by": 0.7})
 	# a bowl of beaten copper with a fire in it, over a warmed stone
 	var S := v2(-19.35, 15.6)
@@ -429,7 +429,7 @@ static func _sand_bed(z: Node3D, k: Cd) -> void:
 	k.bx("bamb", w + 0.02, 0.42, 2.62, w + 0.10, 0.48, 3.12, 0.004)
 	k.pop()
 	z.omni(Vector3(c.x + 1.2, 1.25, c.y + 2.2), WARM, 1.1, 6.0, {"gi": 1.0, "fog": 0.3, "shadow": true})      # (low: so that one sees who is expected)
-	k.put(Parts.glass_lamp(k, 3.5, 1.0, "g.oil", "brass"), Transform3D(Basis.IDENTITY, Vector3(c.x + 1.2, 4.85, c.y + 2.2)))
+	k.put(Parts.gourd_lamp(k, 1.7, 3.5), Transform3D(Basis.IDENTITY, Vector3(c.x + 1.2, 4.85, c.y + 2.2)))
 
 
 static func _tail_chair(k: Cd) -> String:
@@ -566,7 +566,7 @@ static func god(z: Node3D) -> void:
 	k.sol_cyl(Vector3.ZERO, 0.54, 0.5)
 	k.pop()
 	z.omni(Vector3(1.9, 3.2, 10.4), Color(1.0, 0.86, 0.60), 0.55, 9.0, {"role": "eve", "by": 0.3, "gi": 1.4, "fog": 0.4})
-	k.put(Parts.glass_lamp(k, 1.55, 0.8, "g.oil", "iron"), Transform3D(Basis.IDENTITY, Vector3(1.9, 5.0, 10.4)))
+	k.put(Parts.hoop_lamp(k, 0.30, 5, 1.55, "iron"), Transform3D(Basis.IDENTITY, Vector3(1.9, 5.0, 10.4)))
 	z.probe(Vector3(1.6, 2.4, 14.7), Vector3(11.0, 5.2, 12.8), {"interior": true, "box": true})
 	z.thing({"id": "envoys.god.pane", "p": Vector3(P.x, 4.4, P.y), "kind": "look", "reach": 5.0})
 	z.thing({"id": "envoys.god.bed", "p": Vector3(P.x + 0.95, 0.5, P.y), "kind": "sit", "reach": 2.2})

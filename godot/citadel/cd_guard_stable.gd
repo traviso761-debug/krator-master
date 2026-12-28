@@ -449,7 +449,7 @@ static func _washing(_z: Node3D, k: Cd, w: Cd) -> void:
 	for q: Array in [[-0.4, 1.22, 3.2, 1.0, 7], [0.9, -1.52, 2.4, 1.1, 8]]:
 		Beast.lather(k, func(u: float, v: float) -> Transform3D: return Transform3D(Basis.IDENTITY, WASHED + Vector3(float(q[0]) + (u - 0.5) * float(q[2]), 0.004, float(q[1]) + (v - 0.5) * float(q[3]))), 60, 32, int(q[4]), 0.44, 0.030, Vector2(0.11, 0.17), -0.002)
 	for q: Array in [[1.95, -1.55], [-2.05, 0.95]]:
-		k.put(Shed.bucket(k, "copp"), Transform3D(Basis(Vector3.UP, float(q[0])), WASHED + Vector3(q[0], 0.004, q[1])))
+		k.put(Shed.pail(k), Transform3D(Basis(Vector3.UP, float(q[0])), WASHED + Vector3(q[0], 0.004, q[1])))
 		k.sol_cyl(WASHED + Vector3(q[0], 0.0, q[1]), 0.18, 0.4)
 	k.push(Transform3D(Basis(Vector3.UP, 0.05), WASHED + Vector3(-1.05, 0.0, -1.58)))      # to stand on
 	for s: float in [-1.0, 1.0]:
@@ -549,7 +549,7 @@ static func _nursery(z: Node3D) -> void:
 		head.transform = f2 * Transform3D(Basis(Vector3.UP, 0.30 * sin(now * 0.61)) * Basis(Vector3.RIGHT, 0.10 * sin(now * 0.97)), neck))
 	k.put(_straw(k, 1), Transform3D(Basis(Vector3.UP, 2.1).scaled(Vector3(0.86, 1.0, 0.86)), Vector3(bay(5) - 0.2, 0.004, 2.9)))
 	k.put(Shed.basket(k, "root", 0.20), Transform3D(Basis.IDENTITY, Vector3(c.x + 0.75, 0.01, c.z + 1.55)))
-	k.put(Shed.bucket(k, "copp"), Transform3D(Basis.IDENTITY, Vector3(c.x + 1.3, 0, c.z + 1.4)))
+	k.put(Shed.pail(k), Transform3D(Basis.IDENTITY, Vector3(c.x + 1.3, 0, c.z + 1.4)))
 	z.thing({"id": "guard.stable.calf", "p": c + Vector3(0, 0.9, 0.3), "kind": "look", "reach": 4.0})
 	z.use(c + Vector3(0.75, 0.3, 1.55), "Give it a piece of melon", func() -> bool:
 		return true, {"reach": 3.6, "sub": "it was born in the spring"})

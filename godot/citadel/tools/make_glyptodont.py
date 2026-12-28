@@ -416,6 +416,12 @@ PARTS = {
 }
 
 
+def seen(nm, c):
+    if nm.startswith(('fore', 'hind')):      # nobody sees its sole, nor where it goes into the shell
+        return (c[:, 1] > .004) & (c[:, 1] < .715)
+    return c[:, 2] > -.345
+
+
 def make(nm):
     f, lo, hi, h, want = PARTS[nm]
     v, q = nets(f, lo, hi, h)
@@ -429,11 +435,7 @@ def make(nm):
     n = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
     flip = (n * g[t].mean(1)).sum(1) > 0      # (the front of a face goes round with the clock)
     t[flip] = t[flip][:, [0, 2, 1]]
-    if nm.startswith(('fore', 'hind')):      # nobody sees its sole, nor where it goes into the shell
-        c = v[t].mean(1)
-        t = t[(c[:, 1] > .004) & (c[:, 1] < .715)]
-    else:
-        t = t[v[t].mean(1)[:, 2] > -.345]
+    t = t[seen(nm, v[t].mean(1))]
     used, back = np.unique(t, return_inverse=True)
     v, t = v[used], back.reshape(-1, 3)
     full = len(t)

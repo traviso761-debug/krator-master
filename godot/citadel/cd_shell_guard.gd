@@ -174,7 +174,7 @@ static func _between(z: Node3D, k: Cd) -> void:
 	for q: Array in [[-1.9, -2.6], [-1.9, 2.6], [1.9, -2.6], [1.9, 2.6]]:
 		k.put(Gate.hair(k, 1, 4.4), Transform3D(Basis(Vector3.UP, float(q[1])), Vector3(KEEP.x + float(q[0]), 7.5, KEEP.y + float(q[1]))))
 	z.omni(AT + Vector3(KEEP.x, 3.4, KEEP.y), WARM, 1.6, 9.0, EVE)
-	k.put(Parts.glass_lamp(k, 0.7, 1.1, "g.amber", "iron"), Transform3D(Basis.IDENTITY, Vector3(KEEP.x, 4.0, KEEP.y)))
+	k.put(Parts.horn_lamp(k, 2.0, 0.75), Transform3D(Basis.IDENTITY, Vector3(KEEP.x, 4.0, KEEP.y)))
 	z.thing({"id": "guard.keep", "p": AT + Vector3(KEEP.x + 2.6, 4.2, KEEP.y), "kind": "read", "reach": 9.0})
 	# between the barrack and the stable, a door to the lane
 	Garden.arch(k, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-4.30, 0.0, -3.20)), 2.0, 3.7, 1.38, {"w": 1.6, "h": 2.6, "head": "flat", "orders": [[0.18, -0.05, "beam"]], "rev": "beam", "sill": "cu.sl"},

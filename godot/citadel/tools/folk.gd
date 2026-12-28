@@ -63,8 +63,9 @@ func _initialize() -> void:
 func _one(i: int) -> void:
 	var q := a[5 + i].split(":")
 	var k := q[0].split("/")
-	var g := k[0].split(".")
-	var look: Dictionary = Looks.look(g[0], int(g[1]) if g.size() > 1 else 0)
+	var g := k[0].rsplit(".", true, 1)      # (a kind may have a dot of its own: maid.grey.2)
+	var counted := g.size() > 1 and g[1].is_valid_int()
+	var look: Dictionary = Looks.look(g[0] if counted else k[0], int(g[1]) if counted else 0)
 	var m: String = q[1] if q.size() > 1 else str(look.get("does", "stand"))
 	var at := 0.4
 	if m.contains("@"):

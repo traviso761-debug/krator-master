@@ -2073,12 +2073,13 @@ MOVES = {
     'round': ('cham_precession', 18, STAND), 'whirl': ('cham_eruption_whirl', 18, STAND), 'reel': ('dance_joyful', 18, STAND), 'dance': ('dance', 18, STAND), 'vow': ('cham_vow_bow', 15, STAND),
     'applaud': ('applaud_stand', 15, STAND), 'horn': ('sit_crosslegged', 8, LAP, 'horn'),
     'bear': ('idle', 10, STAND, 'as:ual_carry:still'), 'sup': ('sit_crosslegged', 10, LAP, 'as:sit_drink'), 'gab': ('sit_crosslegged', 10, LAP, 'as:ual_sit_talk'), 'clapon': ('sit_crosslegged', 15, LAP, 'as:clap_sit'),
+    'rub': ('weave', 15, CHAIR), 'scribe': ('sit_crosslegged', 12, LAP, 'as:write'), 'study': ('sit_crosslegged', 8, LAP, 'as:read'),
 }
 
 # how the hands are while one does it (HOLDS); where nothing is said they are at rest
 HOLDING = {'wait': 'clasp', 'stroll': 'clasp', 'spear': 'right', 'lamp': 'right', 'stir': 'right', 'write': 'right', 'sitdrink': 'right', 'water': 'right', 'sight': 'right', 'paint': 'right', 'kora': 'right',
            'basket': 'right', 'plant': 'right', 'eat': 'right', 'peer': 'right', 'beat': 'right', 'strike': 'right', 'sweep': 'both', 'crank': 'both', 'draw': 'both', 'litter': 'right', 'yoke': 'right', 'litter2': 'clasp', 'yoke2': 'clasp', 'kneel': 'right', 'kneel2': 'clasp', 'sack': 'both', 'mend': 'both', 'give': 'both',
-           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat', 'clapon': 'flat', 'applaud': 'flat', 'sup': 'right'}
+           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat', 'clapon': 'flat', 'applaud': 'flat', 'sup': 'right', 'scribe': 'right', 'rub': 'both'}
 
 
 WALKS = ('walk_formal', 'ual_carry', 'walk_sack', 'walk_head_basket', 'walk_yoke')
@@ -2832,12 +2833,31 @@ def _brush(g):
     return g.bound({'LeftHand': 1}, n)
 
 
+def _jug_and_rag(g):
+    """a little silver ewer held by its neck, and in the other hand a rag with whiting on it"""
+    p, G = g.palm('Right')
+    d = unit(G[:, 1])
+    rng = np.random.default_rng(6)
+    for j in range(3):
+        a = p + (rng.random(3) - .5) * .03
+        g.lathe('paper', [(0, -.055), (.030, -.040), (.042, -.010), (.036, .022), (.022, .046), (0, .052)], 9, a, unit(d + (rng.random(3) - .5) * .9), .6)
+    g.bound({'RightHand': 1})
+    n = len(g.o)
+    q, H = g.palm('Left')
+    u = unit(UP + H[:, 0] * .25)
+    c = q - u * .150
+    g.lathe('iron', [(0, 0), (.036, 0), (.038, .008), (.022, .018), (.030, .034), (.050, .060), (.054, .085), (.044, .112), (.022, .134), (.016, .152), (.019, .172), (.026, .184), (.022, .184), (0, .170)], 16, c, u)
+    f = unit(np.cross(u, H[:, 0]))
+    g.rod('iron', c + u * .078 + f * .046, c + u * .165 + f * .092, .0085, .0050, 7)
+    return g.bound({'LeftHand': 1}, n)
+
+
 # the thing: (how it is made, the movement and the second in which it is put into the hand)
 THINGS = {
     'spear': (_spear, 'spear', 1.0), 'staff': (lambda g: _spear(g, True), 'spear', 1.0), 'broom': (_broom, 'sweep', .4), 'ladle': (_ladle, 'stir', .5),
     'lamp': (_lamp, 'lamp', .5), 'jug': (_jug, 'water', 1.9), 'book': (_book, 'read', 1.0), 'pen': (_pen, 'write', .5), 'cup': (_cup, 'sitdrink', 1.0),
     'tray': (_tray, 'tray', .5), 'sack': (_sack, 'sack', .3), 'basket': (_basket, 'basket', .3), 'wheel': (_wheel, 'kora', .5), 'scroll': (_scroll, 'give', 1.6),
-    'beater': (_beater, 'beat', .1), 'ash': (_ash, 'strike', .1), 'astrolabe': (_astrolabe, 'sight', 1.0), 'brush': (_brush, 'paint', 1.0),
+    'ewer': (_jug_and_rag, 'rub', 1.0), 'beater': (_beater, 'beat', .1), 'ash': (_ash, 'strike', .1), 'astrolabe': (_astrolabe, 'sight', 1.0), 'brush': (_brush, 'paint', 1.0),
 }
 
 
@@ -3264,6 +3284,27 @@ def write_pieces():
     return index, layer
 
 
+def add_things(J, names):
+    """only these things to hold, put behind what is already there (--things=ewer): the clothes stay as they are"""
+    p = os.path.join(OUT, 'pieces.bin')
+    raw = bytearray(open(p, 'rb').read())
+    for b in ('m', 'f', 's'):
+        r = body(b, 0).b
+        for k in names:
+            make, m, sec = THINGS[k]
+            if b == 's' and k != 'cup':
+                continue
+            cut = next((x for x in MOVES[m][3:] if isinstance(x, tuple)), None)
+            A, T, _ = frames(r.c, movement(r.c, MOVES[m][0]), 'once' not in MOVES[m], cut)
+            i = min(len(A) - 1, int(sec * FPS))
+            one, nv, ni, skirt = blob(make(Thing(r.c, A[i], T[i], SIZE[r.name][0])), {'base_m': 0, 'base_f': 1})
+            z = zlib.compress(one, 9)
+            J['pieces']['%s/%s/0' % (b, k)] = [len(raw), len(z), len(one), nv, ni, int(skirt)]
+            raw += z
+            print('%s/%s/0: %d points, %d bytes' % (b, k, nv, len(z)))
+    open(p, 'wb').write(raw)
+
+
 bones, nudes = {}, {}
 
 
@@ -3389,6 +3430,9 @@ def main(a):
         J['moves'] = write_moves(some[0] if some else None)
     if every or '--dress' in a:
         J['pieces'], J['faces'] = write_pieces()
+    few = [q[9:].split(',') for q in a if q.startswith('--things=')]
+    if few:
+        add_things(J, few[0])
     J['eyes'] = eyes(J['faces'])
     children(J)
     J['joints'], J['slots'], J['wide'], J['net'] = JOINTS, slots(), WIDE, [Cage.K, Cage.R]

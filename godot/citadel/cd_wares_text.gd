@@ -138,7 +138,7 @@ const HOLDS := {
 			"with": [["phial", 5], ["linen", 1]]},
 	],
 	"cups": [
-		{"at": [-6.0, 20.5], "name": "the valets' chest", "says": "Whatever sixteen kings have given to the people who carried their bags. It is four coins and a button. The button is the best of it.",
+		{"at": [-3.4, 3.25], "name": "the valets' chest", "says": "Whatever sixteen kings have given to the people who carried their bags. It is four coins and a button. The button is the best of it.",
 			"with": [["foreign_coin", 4], ["button", 1], ["comb", 1]]},
 	],
 	"decree": [
@@ -207,7 +207,7 @@ const HOLDS := {
 	],
 	"waiting": [
 		{"at": [-6.3, 6.7], "real": [[3, 4]], "name": "the cards of whoever has waited", "says": "They are kept by the length of the wait. The long ones are at the bottom. Two of those have streets named after them by now.", "with": [["card", 4]]},
-		{"at": [19.6, 8.1], "name": "the silver chest", "says": "By the dozen, in green flannel; and in the last cloth there are thirteen. The one too many lies at the end, with its handle turned down.", "with": [["spoon", 13]]},
+		{"p": [20.02, 0.0, 4.90], "yaw": -90.0, "is": "chest", "o": {"w": 1.30, "d": 0.56, "h": 0.60, "of": "blkw", "trim": "iron", "lined": "fl.#2c4234"}, "name": "the silver chest", "says": "By the dozen, in green flannel; and in the last cloth there are thirteen. The one too many lies at the end, with its handle turned down.", "with": [["spoon", 13]]},
 	],
 	"wheel": [
 		{"at": [-15.75, -6.6], "real": [[2, 4]], "words": "drawers"},
@@ -273,7 +273,7 @@ const FORM := {
 	"talar": ["The Talar, eighteen columns", "162,000", "Nine thousand to a column. Every village says that it was more."],
 	"decree": ["The Hall of the Decree", "730,000", "Thread: ten thousand and eighty-eight weeks."],
 	"waiting": ["The Waiting, four rooms", "220,000", "Most of it in the fourth, so that nobody should mind."],
-	"feast": ["The Hall of the Two Horns", "300,000", "Spoons: 1,213."],
+	"feast": ["The Hall of the Two Horns", "300,000", "Spoons: 4,243."],
 	"spine": ["The Long Passage", "96,000", "Not a room. One pays for the distance."],
 	"wheel": ["The Wheel House, eight rooms", "540,000", "Colours: eight. I have put them down one by one."],
 	"sultan": ["The Sultan's rooms", "380,000", "There is a room that is not on the plan. It is not on this, either."],

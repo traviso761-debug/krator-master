@@ -51,10 +51,10 @@ const PEOPLE := [
 		"5": "5.40 EAT; 6.50 WORK @sultan; 14 EAT; 15 WORK @sultan; 20.30 EAT dome@dome.servery; 21.20 WORK @sultan; 26.20 SLEEP",
 		"6": "6.40 EAT; 7.40 WORK @sultan; 14 EAT harem@harem.lodge; 14.40 WORK @sultan; 19.10 EAT; 20 WORK @sultan; 22.40 SLEEP"}],
 	["valet", "a valet of the bedchamber", 2, "m", "valet", "cups.valets", "hall", 0.3, {
-		"2": "5 EAT; 5.35 WORK sultan.levee; 6.40 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 FREE cups.boots+cups.valets; 22 WORK sultan.levee; 24.20 SLEEP",
-		"3": "6.20 EAT; 7 WORK sultan.levee; 8 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 22 WORK sultan.levee; 23.30 SLEEP",
-		"*": "5.40 EAT; 6.40 WORK sultan.levee; 7.50 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 21.30 WORK sultan.levee; 22.50 SLEEP",
-		"5": "6.10 EAT; 7.10 WORK sultan.levee; 8.20 WORK sultan.robes; 11.40 EAT; 13 WORK sultan.robes+sultan.bath*50; 26.20 SLEEP",
+		"2": "5 EAT; 5.35 WORK sultan.levee; 6.40 WORK sultan.robes; 11.40 EAT; 13 WORK cups.boots; 15.10 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 FREE cups.boots+cups.valets; 22 WORK sultan.levee; 24.20 SLEEP",
+		"3": "6.20 EAT; 7 WORK sultan.levee; 8 WORK sultan.robes; 11.40 EAT; 13 WORK cups.boots; 15.10 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 22 WORK sultan.levee; 23.30 SLEEP",
+		"*": "5.40 EAT; 6.40 WORK sultan.levee; 7.50 WORK sultan.robes; 11.40 EAT; 13 WORK cups.boots; 15.10 WORK sultan.robes+sultan.bath*50; 17 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 21.30 WORK sultan.levee; 22.50 SLEEP",
+		"5": "6.10 EAT; 7.10 WORK sultan.levee; 8.20 WORK sultan.robes; 11.40 EAT; 13 WORK cups.boots; 15.10 WORK sultan.robes+sultan.bath*50; 26.20 SLEEP",
 		"6": "6.20 EAT; 7.10 WORK sultan.levee; 7.50 WORK sultan.robes; 11.40 EAT; 13 FREE cups.boots+cups.valets; 18 EAT; 19.20 WORK sultan.dice; 21.30 WORK sultan.levee; 22.50 SLEEP"}],
 	["guard.day", "of the palace guard", 2, "", "guard", "under.men", "hall", 0.2, {
 		"*": "5 EAT; 6 WORK sultan.guards; 13.50 EAT; 14.40 FREE ~men; 18.30 EAT; 19.20 FREE ~men; 20.40 SLEEP"}],
@@ -223,10 +223,10 @@ const PEOPLE := [
 		"6": "6.30 PACK; 7.40 FREE ~women; 11.30 EAT; 13 FREE ~out; 17 EAT; 18.40 FREE ~women; 20.50 SLEEP"}],
 	["seamstress", "a seamstress", 3, "f", "maid", "under.women", "hall", 0.2, {
 		"*": "6.30 PACK; 7.20 WORK under.women.sewing; 11.50 EAT; 13.10 WORK under.women.sewing; 17 EAT; 18.20 FREE ~women; 21 SLEEP", "6": "7 PACK; 8 FREE ~women; 11.50 EAT; 13 FREE ~out; 17 EAT; 18.40 FREE ~women; 21 SLEEP"}],
-	["maid.wait", "a maid of the waiting rooms", 4, "f", "maid", "under.women", "hall", 0.4, {
-		"*": "5.20 PACK; 6.20 WORK waiting.silver; 9 WORK decree.dust+spine.mend*70; 11.40 EAT; 12.50 WORK spine.mend+decree.robing+waiting.silver*60; 16 WORK waiting.silver; 18 EAT ushers; 18.50 FREE ~women; 20.50 SLEEP",
+	["maid.wait", "a maid of the waiting rooms", 4, "f", "maid.grey", "under.women", "hall", 0.4, {
+		"*": "5.20 PACK; 6.20 WORK waiting.tree; 6.50 WORK waiting.silver; 9 WORK waiting.silver+decree.dust*80; 11.40 EAT; 12.50 WORK waiting.silver+spine.mend*70; 16 WORK waiting.silver; 18 EAT ushers; 18.50 FREE ~women; 20.50 SLEEP",
 		"0": "5 PACK; 5.50 WORK decree.dust; 9.20 WORK spine.mend+waiting.silver*60; 11.40 EAT; 12.50 WORK waiting.silver+spine.mend*70; 16 WORK waiting.silver; 18 EAT ushers; 18.50 FREE ~women; 20.50 SLEEP",
-		"5": "5.20 PACK; 6.20 WORK waiting.silver; 9 WORK decree.dust+spine.mend*70; 11.40 EAT; 12.50 WORK spine.mend+decree.robing+waiting.silver*60; 16 WORK waiting.silver; 17.40 EAT; 18.40 FREE ~women; 20.50 SLEEP",
+		"5": "5.20 PACK; 6.20 WORK waiting.tree; 6.50 WORK waiting.silver; 9 WORK waiting.silver+decree.dust*80; 11.40 EAT; 12.50 WORK waiting.silver+spine.mend*70; 16 WORK waiting.silver; 17.40 EAT; 18.40 FREE ~women; 20.50 SLEEP",
 		"6": "7 PACK; 8 FREE ~women; 11.40 EAT; 13 FREE ~out; 16.20 WORK waiting.silver; 18 EAT ushers; 18.50 FREE ~women; 20.50 SLEEP"}],
 	["maid.wheel", "a maid of the eight rooms", 4, "f", "maid", "under.women", "hall", 0.4, {
 		"*": "5.20 PACK; 6.40 WORK wheel.robes+wheel.hub.wipe+wheel.gold+wheel.maps+wheel.opal*50; 11.30 EAT; 12.40 WORK wheel.tea.make+wheel.robes+cups.given*50; 16 FREE cups.court+spine.talk; 17.20 EAT; 18.50 FREE ~women; 20.50 SLEEP",
@@ -343,6 +343,13 @@ const PEOPLE := [
 	# (the Grand Vizier's own: they wait on seven pairs of benches, the longer the lower; and on the last of them, before the paper with his shadow on it, sits he)
 	["sitter", "who is waiting for the Grand Vizier", 14, "", "petitioner", "town", "town", 0.0, {
 		"*": "6.40 EAT; 8.30 DUTY vizier.divan; 12.10 PACK vizier.divan; 12.50 DUTY vizier.divan; 16.30 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	# (the Library's: one writes, one mends, and four have come up to read)
+	["copyist", "who copies in the Library", 1, "", "clerk", "town", "town", 0.0, {
+		"*": "6.30 EAT; 8.30 WORK divan.copy; 12.10 PACK divan.bench; 12.50 WORK divan.copy; 16.30 HOME; 18.30 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	["binder", "who mends the Library's books", 1, "", "binder", "town", "town", 0.0, {
+		"*": "6.10 EAT; 8.10 WORK divan.bind; 12.10 PACK divan.bench; 12.50 WORK divan.bind; 16.20 HOME; 18.20 EAT; 20.50 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	["reader", "who has come up to read", 4, "", "caller", "town", "town", 0.0, {
+		"*": "7 EAT; 8.50 FREE divan.readers; 12.10 PACK court.trees+divan.bench; 13 FREE divan.readers; 16.10 HOME; 18.30 EAT; 21.30 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["usher.talar", "the usher of the great porch", 1, "", "usher", "town", "town", 0.0, {
 		"*": "6.40 EAT; 8.20 WORK talar.usher; 12.10 EAT ushers; 12.50 WORK talar.usher; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["guard.porch", "of the guard, before the hall's door", 2, "", "guard", "town", "town", 0.0, {

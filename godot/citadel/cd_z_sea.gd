@@ -539,7 +539,7 @@ static func _keeper(z: Node3D, w: Cd) -> void:
 	z.prop("xanadu_common_tea_copper", Vector3(-8.5, 0, 29.35), PI)
 	z.prop("xanadu_common_scroll_rack", Vector3(-6.7, 0, 29.6), PI)
 	z.prop("xanadu_common_bench", Vector3(5.2, 0, 29.5), PI)
-	w.put(Parts.glass_lamp(w, 1.7, 0.8), Transform3D(Basis.IDENTITY, Vector3(-12.0, 4.0, 28.6)))
+	w.put(Parts.horn_lamp(w, 1.5, 1.7), Transform3D(Basis.IDENTITY, Vector3(-12.0, 4.0, 28.6)))
 	z.lamp_under(z.omni(Vector3(-12.0, 1.95, 28.6), WARM, 1.1, 7.5, {"gi": 1.4, "fog": 0.7, "name": "Desk"}), WATER, FAR_BIT)
 	z.thing({"id": "sea.book", "p": Vector3(-12.6, 0.9, 29.2), "kind": "read"})
 	# coils of rope, a spare pole, jars along the wall

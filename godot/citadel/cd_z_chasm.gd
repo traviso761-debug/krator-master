@@ -1554,7 +1554,7 @@ static func _waiting(z: Node3D, k: Cd) -> void:
 	k.put(Parts.cup(k, "gz.#2f4a40", 0.10), Transform3D(Basis.IDENTITY, Vector3(0.12, 0.445, 0.24)))
 	k.lathe_at("food.soup", v2(0.12, 0.24), PackedVector2Array([v2(0.0385, 0.445 + 0.086), v2(0.0, 0.445 + 0.086)]), 18)      # that one is full
 	k.pop()
-	k.put(Parts.glass_lamp(k, 0.5, 0.8, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(-16.45, 0.42, 19.5)))
+	k.put(Parts.horn_lamp(k, 1.35, 0.52), Transform3D(Basis.IDENTITY, Vector3(-16.45, 0.42, 19.5)))
 	k.tube("bron", PackedVector3Array([Vector3(-17.2, 0.30, 19.5), Vector3(-16.8, 0.52, 19.5), Vector3(-16.42, 0.45, 19.5)]), 0.022, 7, true)
 	z.omni(Vector3(-16.2, -0.5, 19.5), WARM, 1.1, 6.0, {"nogi": true, "shadow": true, "cube": true})
 	z.thing({"id": "chasm.lover", "p": Vector3(-16.2, -1.8, 19.5), "kind": "sit", "reach": 2.2})

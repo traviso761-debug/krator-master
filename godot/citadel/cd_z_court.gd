@@ -649,7 +649,7 @@ static func _arcade(z: Node3D, k: Cd, e: float) -> void:
 		k.flat("nstar" if j % 2 == 0 else "gceil", r, LID, false)
 		k.flat(RAY, r, 0.0)
 		k.flat("zell" if j % 2 == 0 else "mbro", Cd.rect2(xm - 1.7, zz - 1.7, xm + 1.7, zz + 1.7), 0.005)
-		k.put(Parts.glass_lamp(k, 1.5, 1.6, "g.amber", "bron"), Transform3D(Basis.IDENTITY, Vector3(xm, LID, zz)))
+		k.put(Parts.star_lamp(k, 0.30, 1.5, "g.oil", "bron"), Transform3D(Basis.IDENTITY, Vector3(xm, LID, zz)))
 		z.omni(Vector3(xm, LID - 1.8, zz), WARM, 2.6, 8.0, EVE)
 	for zz: float in [-h2, h2]:      # (the two that stand by the portal)
 		k.put(_rib(k), Transform3D(Basis.IDENTITY, Vector3(xm, 0, zz)))
@@ -737,7 +737,7 @@ static func _portal(z: Node3D, k: Cd, e: float) -> void:
 	k.dome(["gz.tq"], Vector3((x0 + x1) * 0.5, 12.6, 0), Cd.dome_prof("onion", 3.1, 4.4, 16), 32, {"per": 4, "lobe": 0.10})
 	k.put(Parts.finial(k, 2.2, "gilt", true), Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, 16.8, 0)))
 	Rooms.dome_over(z, bay, 9.0, {"r": 2.5, "soffit": "pt.cm", "ring": ["st.wh", "gz.tq"], "tiers": 4, "hi": 0.9, "out": 0.2, "drum": 0.35, "dkey": "pt.wh", "h": 1.7, "cells_dome": ["st.wh", "gz.tq"], "dtiers": 7, "dcells": 16})
-	k.put(Parts.wheel_lamp(k, 1.0, 12, 2.2), Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, 10.6, 0)))
+	k.put(Parts.hoop_lamp(k, 1.0, 16, 2.2, "bron"), Transform3D(Basis.IDENTITY, Vector3((x0 + x1) * 0.5, 10.6, 0)))
 	z.omni(Vector3((x0 + x1) * 0.5, 7.9, 0), WARM, 4.2, 12.0, EVE)
 	z.thing({"id": "court.portal." + ("w" if e < 0.0 else "e"), "p": Vector3(e * (E0 - 1.0), 1.4, 3.4), "kind": "look", "reach": 2.4})
 

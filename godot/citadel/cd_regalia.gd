@@ -367,7 +367,8 @@ static func chair(k: Cd) -> String:
 
 
 ## a standard: a wheel on a pole 3.7 m high in a stone foot, a long tongue of silk in one of the eight colours, a horse's tail under the wheel
-static func standard(k: Cd, hue: String, h := 3.7) -> String:
+## (`silk`: what its tongue is of)
+static func standard(k: Cd, hue: String, h := 3.7, silk := "da.#2a211c") -> String:
 	var nm := "standard_%s_%d" % [hue, int(h * 10)]
 	if k.has_part(nm):
 		return nm
@@ -397,9 +398,9 @@ static func standard(k: Cd, hue: String, h := 3.7) -> String:
 	p.tube("bron", PackedVector3Array([Vector3(-0.30, h - 1.22, 0.05), Vector3(0.30, h - 1.22, 0.05)]), 0.010, 8, true)
 	for s: float in [-1.0, 1.0]:
 		p.ball("bron", Vector3(s * 0.31, h - 1.22, 0.05), 0.018, 10)
-		Parts.cloth(p, "da.#2a211c", 0.27, h - 2.35, 4, 14, func(u: float, v: float) -> Vector3:
+		Parts.cloth(p, silk, 0.27, h - 2.35, 4, 14, func(u: float, v: float) -> Vector3:
 			var x := (u if s > 0.0 else u - 1.0) * 0.27 * (1.0 - 0.75 * maxf(0.0, v - 0.72) / 0.28 * (1.0 - u if s < 0.0 else u))
-			return Vector3(x, h - 1.23 - v * (h - 2.35), 0.055 + 0.03 * sin(v * 7.0 + x * 9.0) * v), true, true)
+			return Vector3(x, h - 1.23 - v * (h - 2.35), 0.056 + 0.026 * (1.0 + sin(v * 7.0 + x * 9.0)) * v), true, true)      # (never nearer to the pole than its rings are thick)
 	p.sol_cyl(Vector3.ZERO, 0.22, h)
 	return nm
 

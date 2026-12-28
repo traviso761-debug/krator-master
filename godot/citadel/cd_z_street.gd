@@ -166,7 +166,7 @@ static func _cords(z: Node3D, k: Cd) -> void:
 	for i in 7:      # between the years a lantern
 		var p := Vector3(-23.15 + 8.8 * i, 5.55, MID)
 		if i < 6:
-			k.put(Parts.glass_lamp(k, 0.9, 1.25, LAMP, "bron"), Transform3D(Basis.IDENTITY, p))
+			k.put(Parts.horn_lamp(k, 2.0, 0.9), Transform3D(Basis.IDENTITY, p))
 			z.omni(p - Vector3(0, 1.3, 0), WARM, 1.5, 9.0, EVE)
 	z.thing({"id": "street.cords", "p": Vector3(-19.0, 3.2, MID), "kind": "read", "reach": 4.6})
 	z.thing({"id": "street.thisyear", "p": Vector3(27.0, 3.2, MID), "kind": "read", "reach": 4.0})
@@ -885,7 +885,7 @@ static func _smoke(z: Node3D, k: Cd) -> void:
 	for i in 7:
 		k.put(Parts.jar(k, 0.55 + 0.1 * (i % 3), [POT, "gz.br", "ad.oc"][i % 3], "ad.br"), Transform3D(Basis.IDENTITY, Vector3(27.0 + 0.62 * i, y, 68.75 - 0.2 * (i % 2))))
 	for x: float in [14.0, 42.2, 56.0]:
-		k.put(Parts.glass_lamp(k, 0.5, 1.2, LAMP, "iron"), Transform3D(Basis.IDENTITY, Vector3(x, y + 3.9, 66.0)))
+		k.put(Parts.horn_lamp(k, 1.9, 0.72), Transform3D(Basis.IDENTITY, Vector3(x, y + 3.9, 66.0)))
 		z.omni(Vector3(x, y + 2.9, 66.0), WARM, 1.2, 8.0, EVE)
 	for q: Array in [[25.4, 67.6, 1, 0.4], [44.0, 66.0, 0, 2.0], [57.4, 68.6, 3, 1.0]]:
 		k.put(_cat(k, q[2]), Transform3D(Basis(Vector3.UP, q[3]), Vector3(q[0], y + 0.006, q[1])))

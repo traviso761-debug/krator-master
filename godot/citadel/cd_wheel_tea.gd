@@ -69,7 +69,7 @@ static func build(z: Node3D) -> void:
 	Sets.shelves(z, r, 2, 0.9, 5.6, 2.2, ["tea", "tea", "jars"], {"n": 4, "wood": "maho"})
 	_gardeners(z, r)
 	for q: Array in [[-3.0, 1.1], [3.2, 1.1]]:
-		Sets.hung(z, r, "glass", q[0], q[1], 6.0, 2.9, 1.1, 8.0, {"col": Color(1.0, 0.82, 0.52), "shadow": q[0] < 0.0})
+		Sets.hung(z, r, "gourd", q[0], q[1], 6.0, 2.9, 1.1, 8.0, {"s": 1.7, "col": Color(1.0, 0.82, 0.52), "shadow": q[0] < 0.0})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(12.7, 6.8, 14.2), {"box": true, "interior": true, "off": Vector3(0, -1.0, 0)})
 	z.thing({"id": "wheel.tea", "p": Rooms.p3(r, 0.0, 1.0, 1.3), "kind": "use"})
 	z.thing({"id": "wheel.vines", "p": Vector3(21.1, 1.55, -6.05), "kind": "look", "reach": 2.8})
