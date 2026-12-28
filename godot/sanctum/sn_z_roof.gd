@@ -234,7 +234,7 @@ static func _parapet(c: Dictionary) -> void:
 		k.prism("bas", Kit.cruci(1.7, 1.45, 3, 0.2, Vector2(26.1, 0)), 0.0, 0.5)
 		k.prism("cream", Kit.cruci(1.5, 1.25, 3, 0.2, Vector2(26.1, 0)), 0.5, 1.7)
 		k.prism("gilt", Kit.cruci(1.53, 1.28, 3, 0.2, Vector2(26.1, 0)), 1.5, 1.58, {"bot": true})
-		k.sol_box(24.3, 0.0, -1.4, 27.7, 4.0, 1.4)
+		k.sol_prism(Kit.cruci(1.7, 1.45, 3, 0.2, Vector2(26.1, 0)), 0.0, 4.0)
 		k.pop()
 		if i != 3:        # the corner after it (240 degrees is the lift's)
 			# a bronze balcony on the head of the well's corner shaft: the one place from which one can look straight down
@@ -424,7 +424,7 @@ static func _yoke(k: Kit, h: float) -> String:
 		var y := lerpf(1.32, h - 0.4, f)
 		p.prism("brass", Plan.hexagon(0.52 - 0.16 * f), y, y + 0.12, {"bot": true})
 	p.prism("brass", Plan.hexagon(0.42), h - 0.45, h - 0.18, {"bot": true})
-	p.sol_box(-1.3, 0.0, -1.3, 1.3, 1.05, 1.3)
+	p.sol_prism(Kit.cruci(1.45, 1.45, 3, 0.28), 0.0, 1.05)
 	p.sol_cyl(Vector3.ZERO, 0.45, h)
 	return nm
 

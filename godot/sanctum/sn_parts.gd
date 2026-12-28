@@ -1049,8 +1049,18 @@ static func desk(k: Kit, v := 0) -> String:
 	p.prism("brass", _hex(0.08), 0.0, 0.025)
 	shade(p, 0.36)
 	p.pop()
+	# the slide he writes on: a board drawn out from under the top, as low as the hands of one who sits; his sheet, and the black stone for the ink
+	p.bx("wood", -0.36, 0.612, -0.615, 0.36, 0.630, -0.20, 0.004)
+	p.bx("brass", -0.36, 0.609, -0.622, 0.36, 0.633, -0.612, 0.003)
+	for s: float in [-1.0, 1.0]:
+		p.bx("wood", s * 0.385 - 0.02, 0.60, -0.36, s * 0.385 + 0.02, 0.72, 0.28, 0.0, "t")
+	p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.10, 0.10)), Vector3(-0.05, 0.630, -0.500)))
+	p.bx("parch", -0.105, 0.0, -0.105, 0.105, 0.003, 0.140, 0.0, "bt")
+	p.panel("page.h", Vector3(0.105, 0.003, -0.105), Vector3(-0.105, 0.003, -0.105), Vector3(-0.105, 0.003, 0.140), Vector3(0.105, 0.003, 0.140), Vector3.UP)
+	p.pop()
+	p.bx("obs", -0.30, 0.630, -0.54, -0.22, 0.650, -0.42, 0.004)
 	# the stool
-	p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)), Vector3(0, 0, -0.78)))
+	p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)), Vector3(0, 0, -0.90)))
 	p.bx("wood", -0.21, 0.42, -0.19, 0.21, 0.46, 0.19, 0.01)
 	p.bx("velv", -0.19, 0.46, -0.17, 0.19, 0.50, 0.17, 0.015, "b")
 	for s: float in [-1.0, 1.0]:

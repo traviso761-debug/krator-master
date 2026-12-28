@@ -74,11 +74,35 @@ def _dense_pts(parts_list):
     return np.vstack(chunks) if chunks else None
 
 
+def is_ring_grid(Q):
+    """True for a grid whose columns go once round without the first being repeated at the end, as
+    `np.linspace(0, TAU, n, endpoint=False)` makes them: where the rows are widest, the last column stands no
+    farther from the first than the columns stand from one another. Fewer than eight columns say nothing (a
+    short, strongly curved plate has its two edges a step or two apart as well)."""
+    Q = np.asarray(Q, dtype=np.float64)
+    if Q.ndim != 3 or Q.shape[1] < 8:
+        return False
+    steps = np.linalg.norm(np.diff(Q, axis=1), axis=2)
+    r = int(np.argmax(steps.sum(axis=1)))
+    step = float(np.median(steps[r]))
+    return 0.25 * step < float(np.linalg.norm(Q[r, 0] - Q[r, -1])) <= 1.5 * step
+
+
 def solidify_plate_grid(name, Q_outer, paint, ref_origin=None, thick=0.0042, rim_lip=0.0018,
-                        rigid_joint=None, role=None, side=None, no_conform=False):
+                        rigid_joint=None, role=None, side=None, no_conform=False, ring=None):
     """Turn an open `(R, C, 3)` curved plate grid into a closed `(R, 2*C, 3)` solid forged metal plate
-    with outward rolled rim turnovers and rounded selvedge edges."""
+    with outward rolled rim turnovers and rounded selvedge edges.
+
+    A grid that goes all the way round (a hat's cone, a brim, a crown: `is_ring_grid`; `ring` says it outright) is
+    closed on itself: as a plate it had two edges a column apart, and every straw hat a slice missing (the owner,
+    2026-12-25). Its first column is repeated at the end, so its solid is `(R, 2*(C+1), 3)`, laid out as a plate's
+    is (the outer face, then the inner one back), and the two columns at the join share their normals (`col_weld`,
+    garments/core.py). Its faces meet along the hem and the top, with no open rim between them."""
     Q = np.asarray(Q_outer, dtype=np.float64)
+    if ring is None:
+        ring = is_ring_grid(Q)
+    if ring:
+        Q = np.concatenate([Q, Q[:, :1]], axis=1)
     R_cnt, C_cnt = Q.shape[:2]
     if C_cnt < 2 or R_cnt < 2:
         pt = Part(name, Q, False, ['body'] * R_cnt, paint, rigid_joint=rigid_joint, role=role, side=side)
@@ -93,8 +117,11 @@ def solidify_plate_grid(name, Q_outer, paint, ref_origin=None, thick=0.0042, rim
         r1 = min(R_cnt - 1, r + 1)
         dr_v = Q[r1] - Q[r0]
         for c in range(C_cnt):
-            c0 = max(0, c - 1)
-            c1 = min(C_cnt - 1, c + 1)
+            if ring:      # (the last column is the first again)
+                c0, c1 = (c - 1) % (C_cnt - 1), (c + 1) % (C_cnt - 1)
+            else:
+                c0 = max(0, c - 1)
+                c1 = min(C_cnt - 1, c + 1)
             dc_v = Q[r, c1] - Q[r, c0]
             nrm = np.cross(dc_v, dr_v[c])
             nl = float(np.linalg.norm(nrm))
@@ -114,8 +141,8 @@ def solidify_plate_grid(name, Q_outer, paint, ref_origin=None, thick=0.0042, rim
         is_r_rim = (r == 0 or r == R_cnt - 1)
         r_pinch = 0.72 if is_r_rim else 1.0
         for c in range(C_cnt):
-            u_c = (c / float(max(C_cnt - 1, 1))) - 0.5
-            is_c_rim = (c == 0 or c == C_cnt - 1)
+            u_c = 0.0 if ring else (c / float(max(C_cnt - 1, 1))) - 0.5
+            is_c_rim = not ring and (c == 0 or c == C_cnt - 1)
             lip = rim_lip if (is_r_rim or is_c_rim) else 0.0
             edge_round = math.sqrt(max(0.10, 1.0 - (1.92 * u_c) ** 2))
             p_base = Q[r, c]
@@ -124,11 +151,34 @@ def solidify_plate_grid(name, Q_outer, paint, ref_origin=None, thick=0.0042, rim
             Q_solid[r, c] = p_base + n_v * (lip + 0.0006 * edge_round)
             # Inner backing face (-thick, tapering slightly at borders for crisp beveled rim)
             Q_solid[r, 2 * C_cnt - 1 - c] = p_base - n_v * (thick * r_pinch * (0.45 + 0.55 * edge_round))
+            if ring and is_r_rim:
+                Q_solid[r, 2 * C_cnt - 1 - c] = Q_solid[r, c]
 
     pt = Part(name, Q_solid, True, ['body'] * R_cnt, ensure_armor_metal(paint),
               rigid_joint=rigid_joint, role=role, side=side)
     pt.no_conform = no_conform
+    if ring:
+        pt.col_weld = {C_cnt - 1: 0, C_cnt: 2 * C_cnt - 1}
     return pt
+
+
+def cone_hat_grid(bowl, y0, z_rim, r_hat, cols=36, rows=7, power=0.92, stretch=1.03, thick=0.0042, air=0.002, z_tip=None):
+    """The grid of a conical hat (kasa, pandan hat) worn over a cowl, for `solidify_plate_grid`: a ring grid, closed at the tip.
+
+    Its tip stands as low as it can with the whole cone clear of the cowl. A tip a finger over the skull's zenith was not enough: the skull is
+    round there and the cone straight, and the cowl came through it as a patch beside the tip (2026-12-25). `z_tip` asks for a higher one."""
+    tip = 0.0008      # (a ring of 6 mm left a hole one could see through)
+    P = np.asarray(bowl.P, dtype=np.float64).reshape(-1, 3)
+    v = np.clip((np.hypot(P[:, 0], (P[:, 1] - y0) / stretch) - tip) / r_hat, 0.0, 1.0) ** (1.0 / power)
+    k = v < 0.85
+    wall = thick * math.hypot(1.0, max(0.0, float(P[:, 2].max()) - z_rim) / r_hat)
+    z0 = float(((P[k, 2] + wall + air - z_rim * v[k]) / (1.0 - v[k])).max())
+    if z_tip is not None:
+        z0 = max(z0, float(z_tip))
+    vf = np.linspace(0.0, 1.0, rows)[:, None]
+    an = np.linspace(0.0, 2.0 * math.pi, cols, endpoint=False)[None, :]
+    rad = tip + r_hat * vf ** power
+    return np.stack([rad * np.cos(an), y0 + rad * np.sin(an) * stretch, np.broadcast_to(z0 * (1.0 - vf) + z_rim * vf, (rows, cols))], axis=-1)
 
 
 def forged_cuirass(gid, plate_paint, trim_paint=None, style='musculata',

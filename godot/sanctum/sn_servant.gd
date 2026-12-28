@@ -6,6 +6,7 @@ extends RefCounted
 ## All face +z; build(z) once a servitor, then `round` (a walk there and back) or `stand` (it only turns its head).
 
 const Kit := preload("res://sanctum/sn_kit.gd")
+const Face := preload("res://sanctum/sn_face.gd")
 
 const KEYS := ["mask", "brass", "gilt", "brzb", "brz", "dam", "velv", "obs", "g.warm", "cel", "blkc", "musl"]
 
@@ -26,7 +27,7 @@ static func pleats(k: Kit, key: String, prof: PackedVector2Array, n: int, amp: V
 	k.sheet(key, rows, true, -1.0)
 
 
-## o: cloth, sash, holds ("tea" | "lamp" | ""), reach (its arms up and before it, taking something down), h (its height over 2.15), glow
+## o: cloth, sash, holds ("tea" | "lamp" | "mask" | ""), reach (its arms up and before it, taking something down), h (its height over 2.15), glow
 static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictionary:
 	var cloth: String = o.get("cloth", "dam")
 	var glow: String = o.get("glow", "g.warm")
@@ -97,7 +98,24 @@ static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictiona
 			ak.prism("brz", Kit.cruci(0.075, 0.075, 2, 0.02), 0.15, 0.17, {"bot": true})
 			ak.prism("brz", Kit.cruci(0.040, 0.040, 2, 0.012), 0.17, 0.20)
 			ak.pop()
+		"mask":      # (a cushion on a tray, and on it, leaning back, one white face. It is a node of its own, `gift`: whoever takes it leaves the cushion)
+			ak.push(Transform3D(Basis.IDENTITY, Vector3(0, -0.318, 0.40)))
+			ak.bx("brz", -0.205, 0.0, -0.170, 0.205, 0.016, 0.170, 0.006)
+			ak.bx("velv", -0.180, 0.016, -0.145, 0.180, 0.066, 0.145, 0.022, "b")
+			ak.tube("gilt", PackedVector3Array([Vector3(-0.178, 0.041, -0.143), Vector3(0.178, 0.041, -0.143), Vector3(0.178, 0.041, 0.143), Vector3(-0.178, 0.041, 0.143), Vector3(-0.178, 0.041, -0.143)]), 0.0055, 6)
+			for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				ak.ball("gilt", Vector3(q.x * 0.181, 0.041, q.y * 0.146), 0.013, 8)
+			ak.tube("brass", PackedVector3Array([Vector3(0, 0.05, -0.105), Vector3(0, 0.235, -0.150)]), 0.006, 6, true)      # (what it leans on)
+			ak.pop()
 	var arms: Node3D = z.call("mover", nm + "Arms", ak)
+	var gift: Node3D = null
+	if o.get("holds", "") == "mask":
+		var gk := Kit.new()
+		Face.draw(gk, "mask", 0.125, 0.13, 26, 38)
+		gift = z.call("mover", nm + "Gift", gk)
+		gift.transform = Transform3D(Basis(Vector3.RIGHT, -0.50), Vector3(0, -0.318 + 0.205, 0.385))
+		z.remove_child(gift)
+		arms.add_child(gift)
 	for n: Node3D in [head, arms]:
 		z.remove_child(n)
 		root.add_child(n)
@@ -106,7 +124,7 @@ static func steward(z: Node3D, nm: String, xf: Transform3D, o := {}) -> Dictiona
 	var s: float = o.get("s", 1.0)
 	root.transform = xf * Transform3D(Basis.from_scale(Vector3.ONE * s), Vector3.ZERO)
 	_solid(z, nm, root, s)
-	return {"root": root, "head": head, "arms": arms, "s": s, "yaw": xf.basis.get_euler().y, "hy": 0.0, "hp": 0.0, "bow": 0.0, "t": 0.0}
+	return {"root": root, "head": head, "arms": arms, "gift": gift, "s": s, "yaw": xf.basis.get_euler().y, "hy": 0.0, "hp": 0.0, "bow": 0.0, "t": 0.0}
 
 
 ## two metres of bronze and cloth stop whoever comes against them, and let by whoever goes on leaning for a second (as the residents do: sn_folk.gd).
@@ -126,6 +144,7 @@ static func _solid(z: Node3D, nm: String, root: Node3D, s: float) -> void:
 	b.add_child(cs)
 	z.add_child(b)
 	b.position = root.position
+	root.set_meta("body", b)
 	var lean := [0.0]
 	(z.get("pticks") as Array).append(func(dt: float) -> void:
 		var at := z.transform * root.position
@@ -193,4 +212,6 @@ static func beat(z: Node3D, a: Dictionary, pts: PackedVector3Array, speed := 0.5
 			if ahead.length() > 0.05:
 				a["yaw"] = lerp_angle(float(a["yaw"]), atan2(ahead.x, ahead.z), clampf(dt * 1.5, 0.0, 1.0))
 		root.basis = Basis(Vector3.UP, a["yaw"]).scaled(Vector3.ONE * float(a["s"])))
-	(a["root"] as Node3D).position = pos.call(float(a["d"]))
+	var first: Node3D = a["root"]
+	first.position = pos.call(float(a["d"]))
+	(first.get_meta("body") as Node3D).position = first.position      # (or it stands where the figure was made until the zone is first shown, and stops one there)

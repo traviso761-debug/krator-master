@@ -591,7 +591,8 @@ static func _way(k: Kit, z: Node3D) -> void:
 	k.wall("ashd", Vector2(-w, -37.275), Vector2(w, -34.85), 0.5, 0.0, WH + 0.95, [{"s": 1.848, "w": 2.2, "y": 0.0, "h": 3.0}], {"at": Vector2(0, -20), "orders": 2, "od": 0.09, "os": 0.12, "revkey": "verd", "sillkey": "brass"})
 	for s: float in [-1.0, 1.0]:
 		var e: float = ends[s]
-		k.sol_box(minf(s * w, s * (w + 0.8)), 0.0, e - 1.0, maxf(s * w, s * (w + 0.8)), WH, 0.0)
+		for q: Array in [[-0.5, 0.0], [e - 1.0, -0.5 - BAY * NB]]:      # (before the first door and after the last: between them each bay stops one as deep as its door lies)
+			k.sol_box(minf(s * w, s * (w + 0.8)), 0.0, q[0], maxf(s * w, s * (w + 0.8)), WH, q[1])
 		for i in NB:
 			var dark := s > 0.0 and i == 3
 			var t := Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * w, 0, -0.5 - BAY * (i + 0.5)))
@@ -678,6 +679,9 @@ static func _bay(k: Kit) -> String:
 	p.wall("ashd", Vector2(-2.5, 0), Vector2(2.5, 0), 0.8, 0.0, WH, [{"s": 2.5, "w": 1.9, "y": 0.0, "h": 3.1, "shut": true, "nosill": true, "fill": "brzb", "fill_d": 0.58, "metres": true}], {"at": Vector2(0, 5), "orders": 3, "od": 0.10, "os": 0.10, "revkey": "ashd", "sillkey": "blk", "solid": false})
 	p.quad("blk", Vector3(-1.30, 0.0, 0.0), Vector3(1.30, 0.0, 0.0), Vector3(1.30, 0.0, -0.62), Vector3(-1.30, 0.0, -0.62), Vector3.UP)      # (the floor goes in under the door)
 	p.bx("brass", -0.95, 0.0, -0.56, 0.95, 0.012, -0.50, 0.0, "b")
+	for s: float in [-1.0, 1.0]:
+		p.sol_prism(PackedVector2Array([Vector2(s * 2.5, 0.0), Vector2(s * 1.25, 0.0), Vector2(s * 0.95, -0.3), Vector2(s * 0.95, -0.8), Vector2(s * 2.5, -0.8)]), 0.0, WH)
+	p.sol_box(-0.95, 0.0, -0.8, 0.95, WH, -0.38)      # (its bar, not its leaf: one leans against that)
 	for s: float in [-1.0, 1.0]:
 		var q := Kit.new()
 		quilt(q, "felt.q", 0.84, 2.86, 6, 20, 0.04)

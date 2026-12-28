@@ -187,7 +187,7 @@ static func rooms() -> Array:
 	# the podium: the subjects' way
 	add.call("gate.fore", "gate", "The Forecourt", -0.5, 60.0, rect(-60, 47, 60, 121), {"open": true})
 	add.call("gate.passage", "gate", "The Gate of the Heirs", 0.0, 24.0, rect(-14, 29.5, 14, 46.4))
-	add.call("gate.atrium", "gate", "The South Atrium", 0.0, 29.5, hexagon(34.0, 0.0), {"open": true})
+	add.call("gate.atrium", "gate", "The South Atrium", 0.0, 29.5, hexagon(34.0, 0.0), {"open": true, "deep": [1.3, 0.3, 0.3, 0.3, 0.3, 1.3]})      # (two of its sides have a shut door, deep in the wall)
 	# (behind two of its doors. The first draft had four lit ones and no room behind any: nobody can wait all day without either of these)
 	add.call("gate.cloaks", "gate", "The Cloakroom", 0.0, 3.2, beside_atrium(2), {"density": 6.0})
 	add.call("gate.wash", "gate", "The Washroom", 0.0, 3.2, beside_atrium(3), {"density": 6.0})

@@ -2,7 +2,8 @@ extends SceneTree
 ## What is drawn, as triangles, for coplanar.py: `godot --headless --path godot --script res://sanctum/tools/dump_tris.gd -- --out=<dir>
 ## [--zones=a,b]`. A zone writes <id>.bin (a surface's vertices, its UVs, its indices, the transforms it is drawn with in the zone's own
 ## axes) and <id>.json (a row a surface: its name, its stuff, whether it throws a shadow, and where its numbers lie); frames.json says where
-## each zone stands, lamps.json what lamps it has and what stands in it only to throw a shadow (for folded.py).
+## each zone stands, lamps.json what lamps it has and what stands in it only to throw a shadow (for folded.py), ways.json where one goes and where
+## the doors are (for floor_maps.py).
 ## coplanar.py says what is left out of the check; who.py names the faces behind a point of find_holes.gd's pictures.
 var host: Node = null
 var n := 0
@@ -39,8 +40,30 @@ func _process(_d: float) -> bool:
 	j = FileAccess.open(out.path_join("lamps.json"), FileAccess.WRITE)
 	j.store_string(JSON.stringify(lamps))
 	j.close()
+	j = FileAccess.open(out.path_join("ways.json"), FileAccess.WRITE)
+	j.store_string(JSON.stringify(_ways()))
+	j.close()
 	quit()
 	return true
+
+
+## for floor_maps.py, in the world: where the residents go (what is open floor and what is the inside of a wall, a plan cannot tell by itself), what can
+## be used, and the doors: [zone, name, the four numbers of its line on the ground, its floor, whether it asks for something]
+func _ways() -> Dictionary:
+	var d := {"nodes": [], "uses": [], "doors": []}
+	for p: Vector3 in ((host.get("sim") as Object).get("plan") as Object).get("walk").get("pos"):
+		(d["nodes"] as Array).append([p.x, p.y, p.z])
+	for id: String in (host.get("zones") as Dictionary):
+		var z: Node3D = (host.get("zones") as Dictionary)[id]
+		for u: Dictionary in (z.get("uses") as Array):
+			var p := z.global_transform * (u["p"] as Vector3)
+			(d["uses"] as Array).append([id, str(u["prompt"]), p.x, p.y, p.z])
+		for q: Dictionary in (z.get("doors") as Array):
+			var f: Transform3D = z.global_transform * (q["xf"] as Transform3D)
+			var a := f * Vector3(-float(q["w"]) * 0.5, 0, 0)
+			var b := f * Vector3(float(q["w"]) * 0.5, 0, 0)
+			(d["doors"] as Array).append([id, str(q["name"]), a.x, a.z, b.x, b.z, f.origin.y, (q["when"] as Callable).is_valid()])
+	return d
 
 
 ## shown, as far as its own zone goes (a zone nobody is near is hidden whole)

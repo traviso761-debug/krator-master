@@ -74,6 +74,7 @@ var _far_poses := {}                        # "body|clip|phase" -> {holder, sk, 
 ## props.json record names (the left by default) while it is set, and gives the figure back its own hold when it is cleared
 ## (the goods a carrier walks with: Esper's bag, es_sim_layer.gd)
 var carry_props: bool = false
+var light_layers: int = 1                  # the light layers the figures are drawn on (KCharFigure.render_layers), set before they are spawned: a host whose lamps reach only some gives them its own
 var near_ik_max: int = -1                  # external pool: the most figures a frame given the near pose (hands on their props, the garments' caps: 0.15 ms each); -1 = every figure within 18 m, as before
 var _far_spent_us: int = 0
 var _far_frame: int = 0
@@ -121,6 +122,21 @@ static func make_oidong(p_stream: KratorWorldStream, immediate: bool = false) ->
 
 static func has_character_pieces() -> bool:
 	return DirAccess.dir_exists_absolute(CHAR_DIR + "/pieces/mpfb_male") and DirAccess.dir_exists_absolute(CHAR_DIR + "/pieces/mpfb_female")
+
+
+## whether the clothes of one tier of a people are on this machine: the pieces are baked where they are wanted, and a body asked to wear what is not
+## there ends in a script error. A town that draws its people's walks of life by lot asks here first (sanctum/sn_sim_layer.gd `worn_tier`)
+static func has_tier_pieces(people_id: String, tier_id: String, body_id: String) -> bool:
+	_ensure_peoples()
+	var outs: Dictionary = (_peoples_by_id.get(people_id, {}) as Dictionary).get("outfits", {})
+	var o: Variant = (outs.get(body_id.trim_prefix("mpfb_"), {}) as Dictionary).get(tier_id)
+	if not o is Dictionary:
+		return false
+	for slot: String in ["head", "torso", "gloves", "legs", "feet", "back"]:
+		var id: Variant = (o as Dictionary).get(slot)
+		if id != null and not FileAccess.file_exists("%s/pieces/%s/%s.glb" % [CHAR_DIR, body_id, id]):
+			return false
+	return true
 
 
 # ---------------------------------------------------------------------------
@@ -328,6 +344,8 @@ func dress_as(s: int, id: String, spec: Dictionary) -> void:
 		holder.remove_child(fig)
 		(fig as Node).queue_free()
 		fig = create_cached_figure(body)
+		if light_layers != 1:
+			(fig as KCharFigure).render_layers = light_layers
 		holder.add_child(fig)
 		(fig as Node).set_process(false)
 		e["fig"] = fig
@@ -483,7 +501,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		if actor.rotation.y != yaw_now:
 			actor.rotation.y = yaw_now
 		if fig is KCharFigure or fig.has_method("set_shadow_casting"):
-			fig.set_shadow_casting(cam_dist <= 28.0)
+			fig.set_shadow_casting(cam_dist <= float(e.get("shadow_m", 28.0)))      # (an entry's own "shadow_m": 0 where the host casts its shadow for it)
 		if moved_far:
 			actor.force_update_transform()
 			var hb_n := actor.get_node_or_null("TalkHitbox") as Node3D
@@ -546,7 +564,7 @@ func step_external_pool(dt: float, cam_pos: Vector3, bound_slots: Dictionary) ->
 		elif in_front and cam_dist < 18.0:
 			fig.cloth = false
 			ik_left -= 1
-			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0)
+			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), ik_left >= 0 or bool(e.get("near_pose", false)))      # (an entry's own "near_pose": the host has laid its hands on something)
 		elif in_front and cam_dist < 38.0:
 			fig.cloth = false
 			fig.step_crowd_lod(clamped_dt * float(e["cadence_jitter"]), false)
@@ -1946,6 +1964,8 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		fig.set_process(false)
 	else:
 		var kfig := create_cached_figure(body_id)
+		if light_layers != 1:
+			kfig.render_layers = light_layers
 		holder.add_child(kfig)
 		kfig.set_process(false)
 		rec = _record_of(spec, npcs.size(), kfig.kit)

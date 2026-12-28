@@ -3,12 +3,14 @@ extends RefCounted
 ## stair wound on its wall a turn and a half, and in the middle the paper mains, which pass every threshold without stopping. A
 ## round of black water at the foot holds all of it upside down.
 ## Three thresholds take three things: THE CLOSED EYE (y 30) one's eyes: the door opens to a bowed head; THE ROBING (y 45) one's
-## face: a mask off the wall; THE VISOR (y 60) one's name: the old machine reads a mask and gives it a number.
+## face: a mask, held out to one beside a door that has the same mask let into it; THE VISOR (y 60) one's name: the old machine reads a mask and
+## gives it a number. Going up they ask; coming down they ask nothing of anybody.
 ##   the light: amber sparks climbing the mains, lamps as far as the Heirs' stone goes, then the Ancients' white from above.
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const Parts := preload("res://sanctum/sn_parts.gd")
 const Plan := preload("res://sanctum/sn_plan.gd")
+const Servant := preload("res://sanctum/sn_servant.gd")
 
 const R := 19.0
 const AP := 18.8375           # the wall's apothem (24 sides)
@@ -411,7 +413,7 @@ static func _eye(k: Kit, z: Node3D) -> void:
 		q.pop()
 	var host: Node = z.get("host")
 	var d: Dictionary = z.call("door", "ClosedEye", fr, 2.7, 5.2, func(q: Kit) -> void: half.call(q, -1.0), func(q: Kit) -> void: half.call(q, 1.0),
-		{"near": 5.0, "speed": 0.34, "travel": 0.94, "when": func() -> bool: return bool(host.call("bowed"))})
+		{"near": 5.0, "speed": 0.34, "travel": 0.94, "out": true, "when": func() -> bool: return bool(host.call("bowed"))})
 	z.set_meta("eye_door", d)
 	z.call("use", t * Vector3(16.7, 1.5, 0.6), "Lower the eyes", func(_c: Dictionary) -> bool:
 		host.call("bow")
@@ -438,7 +440,6 @@ static func _robing(k: Kit, z: Node3D) -> void:
 	var host: Node = z.get("host")
 	var n := 0
 	var ai := int(ceilf(rad_to_deg(a1 - deg_to_rad(9.0)) / 15.0)) - 1
-	var mid := deg_to_rad(15.0 * (ai - 0.0))
 	for q in 1:
 		var a := deg_to_rad(15.0 * (ai - q))
 		var fr := Kit.facing_in(a, y, AP - 0.02)      # (its frame a finger before the wall's own panels)
@@ -468,26 +469,67 @@ static func _robing(k: Kit, z: Node3D) -> void:
 	# robes on a rail, the grey of those who serve
 	var fr2 := Kit.facing_in(deg_to_rad(15.0 * (ai - 1)), y, AP)
 	k.push(fr2)
-	k.tube("brass", PackedVector3Array([Vector3(-1.9, 2.05, 0.55), Vector3(1.9, 2.05, 0.55)]), 0.022, 6)
-	for x: float in [-1.85, 1.85]:
+	k.tube("brass", PackedVector3Array([Vector3(-0.72, 2.05, 0.55), Vector3(1.9, 2.05, 0.55)]), 0.022, 6)
+	for x: float in [-0.67, 1.85]:
 		k.tube("brass", PackedVector3Array([Vector3(x, 2.05, 0.0), Vector3(x, 2.05, 0.55)]), 0.022, 6)
-	k.sol_box(-1.9, 0.0, 0.0, 1.9, 2.1, 0.80)
+	k.sol_box(-0.72, 0.0, 0.0, 1.9, 2.1, 0.80)
 	k.pop()
-	for j in 9:
-		var at := fr2 * Transform3D(Basis(Vector3.UP, [0.10, -0.22, 0.05, 0.0, 0.31, -0.08, 0.0, 0.16, -0.27][j]), Vector3(-1.62 + 0.405 * j, 0, 0.55))
-		if j in [3, 6]:      # (two are out)
+	for j in 6:
+		var at := fr2 * Transform3D(Basis(Vector3.UP, [0.05, -0.17, 0.31, 0.0, 0.16, -0.27][j]), Vector3(-0.41 + 0.405 * j, 0, 0.55))
+		if j == 3:      # (one is out)
 			k.put("hook", at)
 		else:
-			k.put(Parts.cape(k, "felt", [0, 2, 1, 0, 1, 0, 0, 2, 1][j]), at)
+			k.put(Parts.cape(k, "felt", [0, 2, 1, 0, 2, 1][j]), at)
 	k.part("hook", 30.0).tube("brass", PackedVector3Array([Vector3(0, 1.925, 0), Vector3(0, 2.045, 0), Vector3(0.022, 2.075, 0), Vector3(0.030, 2.055, 0)]), 0.0055, 5)
-	var mp := Kit.facing_in(mid, y, AP)
-	z.call("use", mp * Vector3(0, 1.4, 0.8), "Take a mask", func(_c: Dictionary) -> bool:
+	# THE ONE THAT IS TO BE TAKEN. (Until 2026-12-25 it was any of the fifty-one on the wall, and the owner stood before a shut door with the whole wall
+	# outlined behind them.) A steward of the robing stands between the robes and the door and holds one out on a cushion, under a lamp of its own
+	var st := fr2 * Transform3D(Basis(Vector3.UP, 0.95), Vector3(-1.42, 0.0, 0.66))
+	var dr: Dictionary = Servant.steward(z, "Dresser", st, {"cloth": "blkc", "sash": "velv", "holds": "mask"})
+	Servant.stand(z, dr)
+	var gift: Node3D = dr["gift"]
+	var held := st * Vector3(0, 1.44, 0.40)
+	z.call("use", held, "Put on the mask", func(_c: Dictionary) -> bool:
 		host.call("wear_mask", true)
-		return true, {"sub": "Porcelain, unmarked. It fits everyone.", "reach": 3.0, "until": func() -> bool: return bool(host.call("has", "mask"))})
-	# out by a door that wants no face
+		dr["bow"] = 1.0
+		return true, {"sub": "It is being held out to me", "name": "The mask", "reach": 3.0, "shapes": [dr["arms"]], "until": func() -> bool: return bool(host.call("has", "mask"))})
+	z.call("tick", func(dt: float) -> void:
+		gift.visible = not bool(host.call("has", "mask"))
+		dr["bow"] = maxf(0.0, float(dr["bow"]) - dt * 0.4))
+	var lamp := st * Vector3(0.0, 3.02, 0.98)
+	k.push(fr2)
+	var lp := fr2.affine_inverse() * lamp
+	k.bx("brass", lp.x - 0.06, 3.20, 0.0, lp.x + 0.06, 3.34, 0.020, 0.006, "n")
+	k.tube("brass", Kit.bend(PackedVector3Array([Vector3(lp.x, 3.27, 0.0), Vector3(lp.x, 3.27, lp.z), Vector3(lp.x, 3.10, lp.z)]), 0.10, 5), 0.011, 8)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(lp.x, 3.02, lp.z)))
+	k.lathe("brass", PackedVector2Array([Vector2(0.012, 0.10), Vector2(0.034, 0.07), Vector2(0.042, 0.02), Vector2(0.088, -0.045), Vector2(0.092, -0.058), Vector2(0.084, -0.052), Vector2(0.034, 0.01)]), 22)
+	k.ball("g.warm", Vector3(0, -0.028, 0), 0.026, 10)
+	k.pop()
+	k.pop()
+	z.call("spot", lamp - Vector3(0, 0.06, 0), held + Vector3(0, -0.10, 0), Color(1.0, 0.93, 0.82), 4.2, 4.4, 17.0, {"att": 0.7, "fog": 0.5, "spec": 0.5, "shadow": true, "size": 0.02, "edge": 1.1, "name": "OnTheMask"})
+	# out by a door that has the same face on it: a piece of the wall of masks let into its two leaves, lit from the lintel, and no handle on this side
 	var t2 := _bar(k, "anc", "brzb", a1 - deg_to_rad(41.0), y, 2.7, 4.6, {"sill": "anc"})
-	z.call("bronze", "Robing", t2 * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, -0.95)), 2.7, 4.6, {"near": 4.6, "when": func() -> bool: return bool(host.call("has", "mask"))})
-	z.set_meta("robing", [t, t2, mp])
+	var half := func(q: Kit, s: float) -> void:
+		q.push(Transform3D(Basis.IDENTITY, Vector3(s * 1.35, 0, 0)))
+		Parts.leaf(q, 1.346, 4.6, "brz", s > 0.0, 2)
+		q.pop()
+		q.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.80, 0.035)))
+		q.bx("velv", minf(s * 0.003, s * 0.50), -0.62, 0.0, maxf(s * 0.003, s * 0.50), 0.62, 0.034, 0.0, "n")
+		q.bx("brzb", minf(s * 0.50, s * 0.57), -0.69, 0.0, maxf(s * 0.50, s * 0.57), 0.69, 0.062, 0.010, "n")
+		for e: float in [-1.0, 1.0]:
+			q.bx("brzb", minf(s * 0.003, s * 0.50), minf(e * 0.62, e * 0.69), 0.0, maxf(s * 0.003, s * 0.50), maxf(e * 0.62, e * 0.69), 0.062, 0.0, "n")
+		q.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.034)))
+		Parts.face(q, "mask", 0.40, 0.30, 34, 50, false, 0.0 if s > 0.0 else -0.86, 0.86 if s > 0.0 else 0.0)
+		q.pop()
+		q.pop()
+	var d: Dictionary = z.call("door", "Robing", t2 * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, -0.95)), 2.7, 4.6, func(q: Kit) -> void: half.call(q, -1.0), func(q: Kit) -> void: half.call(q, 1.0),
+		{"near": 4.6, "out": true, "when": func() -> bool: return bool(host.call("has", "mask"))})
+	z.call("tells", d, 1.0, "Try the door", "It stays shut to a bare face", "It wants a face", "There is no handle. There is a mask, let into the bronze where the two halves meet, and I am looking at it with a bare face. The same mask lies on the cushion that the tall one is holding out to me, here beside the door.")
+	k.push(t2)
+	k.bx("brass", 16.7 - 0.34, 4.582, -0.70, 16.7 + 0.34, 4.60, -0.50, 0.0, "t")
+	k.bx("g.warm", 16.7 - 0.29, 4.574, -0.66, 16.7 + 0.29, 4.583, -0.54, 0.0, "t")
+	k.pop()
+	z.call("spot", t2 * Vector3(16.7, 4.55, -0.46), t2 * Vector3(16.7, 1.74, -0.92), Color(1.0, 0.90, 0.74), 4.6, 5.2, 21.0, {"att": 0.6, "fog": 0.4, "spec": 0.5, "shadow": true, "size": 0.03, "edge": 1.0, "name": "OnTheDoor"})
+	z.set_meta("robing", [t, t2, st])
 
 
 static func _visor(k: Kit, z: Node3D) -> void:
@@ -533,7 +575,9 @@ static func _visor(k: Kit, z: Node3D) -> void:
 		scl.position = sm.position + Vector3(0, 1.8, 0)
 		scl.light_energy = on * 0.9
 		((z.get("mats") as Object).call("mat", "scan") as ShaderMaterial).set_shader_parameter("k", on))
-	z.call("door", "Visor", t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, -0.95)), 2.6, 4.4, func(q: Kit) -> void: _white_leaf(q, 1.296, 4.4, -1.0), func(q: Kit) -> void: _white_leaf(q, 1.296, 4.4, 1.0), {"near": 4.0, "when": gate, "speed": 1.4})
+	var d: Dictionary = z.call("door", "Visor", t * Transform3D(Basis.IDENTITY, Vector3(16.7, 0, -0.95)), 2.6, 4.4, func(q: Kit) -> void: _white_leaf(q, 1.296, 4.4, -1.0), func(q: Kit) -> void: _white_leaf(q, 1.296, 4.4, 1.0), {"near": 4.0, "when": gate, "speed": 1.4, "out": true})
+	z.call("tells", d, 1.0, "Try the door", "It waits for the light to have read me", "It waits for the light", func() -> String:
+		return "The light is still reading. It goes over me twice, and one stands still for it." if bool(host.call("has", "mask")) else "The light went through me, and stopped at nothing. What it reads is a mask, and I am wearing none. They are held out to one on the landing below this, beside the bronze door.")
 	z.set_meta("visor", t)
 
 

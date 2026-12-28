@@ -537,9 +537,9 @@ def compile_v2_piece(
     clamp_non_head_parts_z(parts, slot)
     orig_gsh = gnat._write_direct_gshapes
 
-    def _pre_sanitized_gsh(glb_path: Path, gsh_out: Path, g_id: str) -> int:
+    def _pre_sanitized_gsh(glb_path: Path, gsh_out: Path, g_id: str, **kw: Any) -> int:
         sanitize_non_head_weights(glb_path, slot)
-        return orig_gsh(glb_path, gsh_out, g_id)
+        return orig_gsh(glb_path, gsh_out, g_id, **kw)
 
     gnat._write_direct_gshapes = _pre_sanitized_gsh
     try:
@@ -699,19 +699,10 @@ def build_islander_head(culture: str, gid: str, label: str, spec: Dict[str, Any]
     if style == "pandan_conical":
         bowl = pf.forged_skull_bowl(f"{gid}_cowl", p_main, f_brow=bf, f_low=-0.10, ease=0.0175, rows=14, n=38, medial_comb=0.001)
         bowl.paint = p_main
-        z_zen = float(bowl.P[:, :, 2].max())
         y_zen = float(bowl.P[-1, :, 1].mean())
         z_rim = float(a_s[2]) + (bf + 0.028) * h_ab
         r_hat = float(spec.get("r_hat", 0.245))
-        R_k, C_k = 7, 38
-        angs_k = np.linspace(0.0, 2.0 * math.pi, C_k, endpoint=False)
-        Q_k = np.zeros((R_k, C_k, 3), dtype=np.float64)
-        for ri in range(R_k):
-            vf = ri / float(R_k - 1)
-            rad_k = 0.006 + r_hat * (vf ** 0.92)
-            pz_k = (z_zen + 0.008) * (1.0 - vf) + z_rim * vf
-            for cj, an in enumerate(angs_k):
-                Q_k[ri, cj] = [math.cos(an) * rad_k, y_zen + math.sin(an) * rad_k * 1.03, pz_k]
+        Q_k = pf.cone_hat_grid(bowl, y_zen, z_rim, r_hat, cols=38, thick=0.0044)
         cone = pf.solidify_plate_grid(f"{gid}_cone", Q_k, p_trim, ref_origin=a_s, thick=0.0044, rim_lip=0.0018, rigid_joint="Head", no_conform=True)
         cone.paint = p_trim
         p_fb, _ = lib.anchor_on_part(cone, a_s + up_u * ((bf + 0.05) * h_ab) + fwd * 0.16, sink=0.002)
