@@ -30,6 +30,11 @@ static func course(k: Cd, key: String, L: float, ya: float, yb: float, holes: Ar
 		k.plate(key, PackedVector2Array([v2(e0 * ya, ya), v2(e0 * yb, ya), v2(e0 * yb, yb)]), zz)
 	if e1 > 1e-4:
 		k.plate(key, PackedVector2Array([v2(L - e1 * yb, ya), v2(L - e1 * ya, ya), v2(L - e1 * yb, yb)]), zz)
+	if zz > 0.002:      # (it stands out: the edges round what is cut through it, or one sees the sky between it and the door's frame)
+		var box := PackedVector2Array([v2(-1, ya), v2(-1, yb), v2(L + 1, yb), v2(L + 1, ya)])
+		for h: PackedVector2Array in holes:
+			for pl: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(h + PackedVector2Array([h[0]]) if h[0].y > 0.01 else h, box):
+				k.rule(key, Cd.up3(pl, zz), Cd.up3(pl, -0.004), -1.0)
 
 
 ## one leaning wall from y0 to y1. ops: openings {x: from the wall's middle, y, w, h, head, orders, fill..., glow: what is behind the lattice, brow: a hue, door: true}.

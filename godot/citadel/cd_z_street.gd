@@ -695,6 +695,13 @@ static func _bath_walk(z: Node3D, k: Cd) -> void:
 		var n := Vector3(0, float(q[1]) - float(q[0]), -(float(q[3]) - float(q[2]))).normalized()
 		for s: Array in [[a, 37.65, "brk", 0.0], [38.35, b, "brk", 0.0], [37.65, 38.35, "copp", 0.006]]:
 			k.quad(s[2], Vector3(s[0], float(q[2]) + float(s[3]), q[0]), Vector3(s[1], float(q[2]) + float(s[3]), q[0]), Vector3(s[1], float(q[3]) + float(s[3]), q[1]), Vector3(s[0], float(q[3]) + float(s[3]), q[1]), n)
+	# (it was beaten out in sheets as long as a man, folded one into the next and nailed down; where the carts go round the cats the nails are bright)
+	for i in 19:
+		var w := 24.45 + 1.87 * i
+		k.bx("copp", 37.65, 0.90, w - 0.013, 38.35, 0.9125, w + 0.013, 0.004, "b")
+		for s: float in [-1.0, 1.0]:
+			for q in 4:
+				k.lathe_at("copp", v2(38.0 + s * 0.325, w + 0.23 + 0.47 * q), PackedVector2Array([v2(0.0115, 0.9058), v2(0.0095, 0.9088), v2(0.004, 0.9104), v2(0.0, 0.9106)]), 9)
 	for i in 7:
 		var w := 25.6 + 5.6 * i
 		k.bx("bron", 37.7, 0.88, w - 0.30, 38.3, 0.925, w + 0.30, 0.01, "b")

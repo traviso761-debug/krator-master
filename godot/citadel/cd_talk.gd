@@ -422,6 +422,18 @@ const SAY := {
 		["@talar.gong", "“When I was ill they had three noons,” {he} says."],
 		["", "“I am never late,” {he} says. “It is always the others who were early.”"],
 	],
+	"usher.talar": [
+		["@talar.usher", "“Good morning,” {he} says, to the water. “It is the left shoe.” I looked. It was the left shoe."],
+		["@talar.usher", "“They think that I know the voices,” {he} says. “I know the knees. By the thirtieth step one has heard what somebody has come to say.”"],
+		["@talar.usher", "“The one before me turned round once,” {he} says. “It was a goat.”"],
+		["", "“I have never seen the stairs,” {he} says. “I am told that they are very fine.”"],
+	],
+	"guard.porch": [
+		["@talar.guard", "“Nobody has ever run up them,” {he} says of the stairs. “Down, yes.”"],
+		["@talar.guard", "“The water comes out from under the door,” {he} says, “and we see to it that nothing goes in by the same way.”"],
+		["+EAT", "“My feet are still up there,” {he} says."],
+		["", "“We are here for the look of it,” {he} says. “We look all day.”"],
+	],
 	"usher.m usher.f": [
 		["@decree", "“Stand on the line, please,” {he} says, “and when he looks at you, breathe.”"],
 		["@decree", "“Three times I have to call for the king of Gihon,” {he} says. “My father did it before me. He had a better voice, and nobody came for him either.”"],
@@ -614,6 +626,8 @@ const SAY := {
 		["", "“How many do they say there are?” {he} asks, of the spoons. I tell {him}. {He} counts something on {his} fingers. “Then it is not only us,” {he} says."],
 	],
 	"housefolk": [
+		["@envoys.horns", "“Shh,” {he} says. “Chapter nine.”"],
+		["@envoys.horns", "“They know,” {he} says, with an ear to the brass. “If I miss a day they ask at supper whether I am ill.”"],
 		["@envoys.sand", "“From left to right, and then one goes out backward,” {he} says. “I have finished on the wrong side twice.”"],
 		["d6", "“Today the door is locked, and it is our own pot,” {he} says. “We draw lots for who pretends not to be in.”"],
 		["", "“The one wants it hot, and the one wants it cold, and the one wants it before the sun is up,” {he} says, “and they all sit at the same table.”"],

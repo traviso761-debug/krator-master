@@ -61,9 +61,10 @@ static func _house(z: Node3D) -> void:
 	for i in range(1, 8):
 		south.append(op.call(-(bay(i) - mid), 1.1))
 	var r := Rooms.dress(z, "guard.stable", {
-		"bands": [[0.0, 0.30, "cu.bk", 0.03], [0.30, 1.35, "pt.#857760"], [1.35, 1.41, "beam", 0.03], [1.41, 99.0, "pt.#c4b79c"]],
+		"bands": [[0.0, 0.30, "cu.bk", 0.03], [0.30, 1.35, "pq.#5a718a"], [1.35, 1.41, "beam", 0.03], [1.41, 99.0, "pq.#7893b2"]],
 		"door": {"o": {"w": 4.0, "h": 5.0, "head": "round", "n": 12, "orders": [[0.30, -0.05, "cu.gy"]], "rev": "cu.gy"}},
 		"at": {"guard.hay": {"w": 3.2, "h": 4.15, "head": "round", "n": 12, "orders": [[0.26, -0.04, "cu.gy"]], "rev": "cu.gy"}}}, {"win": {0: north, 2: south}})
+	z.thing({"id": "guard.stable.walls", "p": Vector3(bay(2), 2.5, 0.1), "kind": "look", "reach": 5.0})
 	k.sol_floor(P, 0.0)
 	# the floor: cobbles up the middle, slate under the straw
 	k.flat("cobb", Cd.rect2(X0, NORTH, X1, SOUTH), 0.0, true)
@@ -108,7 +109,7 @@ static func _house(z: Node3D) -> void:
 			var b := NORTH - 0.34 if w == 0 else D
 			var x := X0 + BAY * i
 			for q: Array in ([[a, b]] if w == 0 else [[a, RUN - 0.38], [RUN + 0.38, b]]):
-				k.bx("pt.#a89a80", x - 0.13, 0.0, q[0], x + 0.13, 1.36, q[1], 0.0, "tb")
+				k.bx("pq.#7890aa", x - 0.13, 0.0, q[0], x + 0.13, 1.36, q[1], 0.0, "tb")
 				k.sweep("cal", PackedVector2Array([v2(x, q[0]), v2(x, q[1])]), PackedVector2Array([v2(0.16, 0.0), v2(0.17, 0.06), v2(0.12, 0.13), v2(0.0, 0.155), v2(-0.12, 0.13), v2(-0.17, 0.06), v2(-0.16, 0.0)]), 1.35, {"caps": true})
 				k.sol_box(x - 0.15, 0.0, q[0], x + 0.15, 1.5, q[1])
 	# the bars: two poles, in iron hooks. Those of the stall whose tenant is out lie on the floor
@@ -139,7 +140,7 @@ static func _pier(k: Cd) -> String:
 		var c := w * 0.80
 		return PackedVector2Array([v2(-c, -w), v2(c, -w), v2(w, -c), v2(w, c), v2(c, w), v2(-c, w), v2(-w, c), v2(-w, -c)])
 	p.taper("cu.bk", sq.call(0.42), 0.0, sq.call(0.40), 0.34, {"top": true})
-	p.taper("pt.#c4b79c", sq.call(0.355), 0.34, sq.call(0.285), 6.25, {})
+	p.taper("pq.#86a0bb", sq.call(0.355), 0.34, sq.call(0.285), 6.25, {})
 	p.taper("cal", sq.call(0.30), 6.25, sq.call(0.40), 6.46, {"top": true, "bot": true})
 	for q: Array in [[0.72, 6.46, 6.62], [1.02, 6.62, 6.80], [1.34, 6.80, 7.08]]:      # the corbels under the plate
 		p.bx("beam", -float(q[0]), q[1], -0.17, q[0], q[2], 0.17, 0.05)

@@ -28,6 +28,7 @@ const OAK := "oak"
 const DARK := "oak.d"
 const PEN := "pt.#1f1914"
 const MADDER := "pt.#5a1a17"
+const OWED := "lw.#643433"             # the small audience, as far as the paper: the red in which it is written what is owed
 const PAPER := "pp.#b9ab8c"
 const LINEN := "mu.#a89f8b"
 const EYE := Vector2(-16.9, -29.0)       # the nail
@@ -325,7 +326,7 @@ static func _thread(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ the small audience
 static func _divan(z: Node3D) -> void:
 	var k: Cd = z.k
-	Rooms.dress(z, "vizier.divan", {"floor": {"key": "cu.sl"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, LIME]], "door": {"o": FRAME},
+	var r := Rooms.dress(z, "vizier.divan", {"floor": {"key": "cu.sl"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, LIME]], "each": [{LIME: OWED}, {}, {}, {}], "door": {"o": FRAME},
 		"ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.8, "board": OAK, "h": 0.34, "w": 0.22}})
 	var x0 := -17.5
 	var x1 := -7.2
@@ -347,6 +348,25 @@ static func _divan(z: Node3D) -> void:
 	k.sol_box(-18.0, 0.0, SCREEN - 0.10, x1 + 0.10, 6.0, SCREEN + 0.06)
 	k.put(Bathing._curtain(k, 1.08, 2.50, true), Transform3D(Basis(Vector3.UP, PI), Vector3(-6.55, 0, SCREEN)))
 	k.bx(LIME, -7.1, 2.52, SCREEN - 0.09, -6.0, 5.10, SCREEN + 0.05, 0.0)
+	for q: Array in [[-18.0, 5.10, -6.0, 6.0], [-18.0, 0.34, x0, 5.10], [-7.1, 2.52, -6.0, 5.10]]:
+		k.quad(OWED, Vector3(q[2], q[1], SCREEN - 0.094), Vector3(q[0], q[1], SCREEN - 0.094), Vector3(q[0], q[3], SCREEN - 0.094), Vector3(q[2], q[3], SCREEN - 0.094), Vector3(0, 0, -1))
+	# the room is red up to here; a few strokes went on behind the paper, and then the painter saw what stands there
+	for j: int in [1, 3]:
+		Sets.on(z, r, j, func(L: float) -> void:
+			var s := 1.0 if j == 1 else -1.0      # (the way to the screen, along the wall)
+			var from := -s * L * 0.5
+			var end := from + s * (SCREEN + 21.6)
+			k.skin(OWED, minf(from, end), maxf(from, end), 0.14, 6.0, [], 0.004)
+			var h := 0.14
+			var n := 0
+			while h < 5.99:
+				var h1 := minf(h + 0.115 + 0.02 * sin(n * 5.0), 6.0)
+				var out := 0.10 + 0.52 * pow(fposmod(n * 0.6180 + 0.21 * j, 1.0), 2.0) * (1.0 if h < 4.6 else 0.35)
+				k.skin(OWED, minf(end, end + s * out), maxf(end, end + s * out), h, h1, [], 0.004)
+				h = h1
+				n += 1
+		)
+	z.thing({"id": "viz.divan.walls", "p": Vector3(-17.7, 1.6, SCREEN + 0.4), "kind": "look", "reach": 3.0})
 	# what one sees of the Vizier
 	z.spot(LAMP, Vector3(LAMP.x, 2.75, SCREEN), Color(1.0, 0.82, 0.55), 3.2, 9.5, 61.0, {"shadow": true, "att": 0.0, "edge": 0.35, "size": 0.012, "fog": 0.0, "nogi": true, "spec": 0.2, "name": "Lamp"})
 	z.area(Vector3(-12.35, 2.7, SCREEN - 0.16), Vector3(0, 0, -1), 10.0, 4.6, Color(1.0, 0.85, 0.62), 0.14, 12.0, {"gi": 1.2, "fog": 0.5})

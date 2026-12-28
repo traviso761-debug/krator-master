@@ -651,13 +651,13 @@ static func _block(k: Cd, s: float, j: int) -> void:
 					var a := s * (0.5 if l % 2 else 1.0) - 0.006
 					var b := s * 0.42 - 0.005
 					p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.030, 0.030)), Vector3(s * 0.5 * e + rng.randf_range(-0.004, 0.004), h * l, s * 0.42 * w + rng.randf_range(-0.004, 0.004))))
-					p.bx("pack", -a * 0.5, 0.0, -b * 0.5, a * 0.5, h - 0.003, b * 0.5, 0.0, "b" if l > 0 else "")
+					p.bx("pack.%d" % (posmod(j, 4) if l == 4 else rng.randi() % 4), -a * 0.5, 0.0, -b * 0.5, a * 0.5, h - 0.003, b * 0.5, 0.0, "b" if l > 0 else "")
 					if l == 4:
 						p.push(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 1.0, b / (a * 0.5) * 0.97)), Vector3(0, h - 0.0022, 0)))
 						_note(p, a * 0.97, posmod(j * 3 + (1 if w > 0.0 else 0), 8), posmod(j, 4))
 						p.pop()
 					var t := a * rng.randf_range(-0.10, 0.10)
-					p.bx("wo.#4b4438", t - 0.011, -0.001, -b * 0.5 - 0.0012, t + 0.011, h - 0.0012, b * 0.5 + 0.0012, 0.0, "b")
+					p.bx("wo.#7c2a24", t - 0.016, -0.001, -b * 0.5 - 0.0012, t + 0.016, h - 0.0012, b * 0.5 + 0.0012, 0.0, "b")
 					p.pop()
 	k.put(nm, Transform3D.IDENTITY)
 

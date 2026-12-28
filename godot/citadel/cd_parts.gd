@@ -181,7 +181,7 @@ static func rug(k: Cd, key: String, w: float, l: float, edge := "rp.cr", fringe 
 		p.flat(key, Cd.rect2(-a, -b, a, b), y)
 	else:
 		p.panel(key, Vector3(-a, y, b), Vector3(a, y, b), Vector3(a, y, -b), Vector3(-a, y, -b), Vector3.UP)
-	p.bx(edge, -a, 0.0, -b, a, y - 0.0005, b, 0.0, "tb")
+	p.bx(edge if edge != "" else key, -a, 0.0, -b, a, y - 0.0005, b, 0.0, "tb")
 	if key.begins_with("rp."):      # (a plain one has its border woven in: a stripe and a line)
 		for q: Array in [[0.0, 0.055, edge], [0.105, 0.150, edge], [0.175, 0.190, fringe if fringe != "" else edge]]:
 			if minf(a, b) > float(q[1]) * 2.0:

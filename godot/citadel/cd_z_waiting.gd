@@ -929,7 +929,7 @@ static func _silver(z: Node3D, k: Cd) -> void:
 		z.prop("xanadu_court_table", Rooms.p3(v, x, 0, 0), 0.0, 1.0, {"lacquer": "wal"})
 	for e in 2:      # a long lamp behind the cornice over either wall: it is by the shine that one counts them
 		var side := -1.0 if e == 0 else 1.0
-		z.area(Rooms.p3(v, 0.0, 3.95, side * 5.05), Vector3(0.0, -0.80, side * 0.60), 15.6, 0.22, Color(1.0, 0.90, 0.74), 5.0, 5.0, {"gi": 1.6, "spec": 1.0, "fog": 0.0})
+		z.area(Rooms.p3(v, 0.0, 3.95, side * 5.05), Vector3(0.0, -0.80, side * 0.60), 15.6, 0.22, Color(1.0, 0.90, 0.74), 3.3, 5.0, {"gi": 1.6, "spec": 1.0, "fog": 0.0})
 	for j in 6:
 		z.prop("xanadu_common_stool", Rooms.p3(v, -3.4 + 1.36 * j, 0, 1.1 if j % 2 == 0 else -1.1), 0.7 * j)
 	z.prop("xanadu_court_strongbox", Rooms.p3(v, 7.7, 0, -2.6), -PI * 0.5)

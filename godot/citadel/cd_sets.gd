@@ -77,6 +77,9 @@ static func stand(z: Node3D, r: Dictionary, x: float, z_: float, h: float, e: fl
 static func arm(z: Node3D, r: Dictionary, j: int, s: float, y: float, e: float, reach: float, o := {}) -> void:
 	on(z, r, j, func(_L: float) -> void:
 		z.k.put(Parts.arm_lamp(z.k, o.get("glow", "g.oil"), o.get("key", "gilt")), Transform3D(Basis.IDENTITY, Vector3(s, y, 0.0)))
+		for b: Array in r.get("bands", []):      # (over a lamp the lime is brown. Silk one takes down and washes)
+			if float(b[0]) < y + 0.5 and float(b[1]) > y + 1.0 and str(b[2]).left(3) in ["lw.", "pt.", "pq.", "ta."]:
+				z.k.put(Parts.soot(z.k, false, 1.0), Transform3D(Basis.IDENTITY, Vector3(s, y + 0.86, 0.014)))
 		if e > 0.0:
 			var q := {"gi": 1.0, "fog": 0.5}
 			q.merge(o.get("role", EVE), true)

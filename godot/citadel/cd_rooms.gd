@@ -795,6 +795,7 @@ static func dress(z: Node3D, rid: String, st: Dictionary, o := {}) -> Dictionary
 	if st.has("floor"):
 		floor_(z, r, st["floor"])
 	r["walls"] = walls(z, r, st, o)
+	r["bands"] = st.get("bands", [])
 	var top: PackedVector2Array = r["poly"]
 	if st.has("corn"):
 		top = cornice(z.k, top, r["y"] + h, st["corn"])

@@ -706,17 +706,20 @@ static func _sack(k: Cd, key := "mu.cm") -> String:
 		return nm
 	var p := k.piece(nm, 60.0)
 	var rows: Array = []
-	for t in 8:
-		var s := t / 7.0
-		var r := 0.25 * (0.80 + 0.36 * sin(PI * pow(s, 0.75)) - 0.55 * pow(s, 7.0))
+	for t in 15:
+		var s := t / 14.0
+		var r := lerpf(0.25 * (0.84 + 0.30 * sin(PI * pow(minf(s / 0.80, 1.0), 0.8))), 0.052 + 0.085 * smoothstep(0.86, 1.0, s), smoothstep(0.62, 0.86, s))
 		var row := PackedVector3Array()
 		for c in 19:
 			var a := TAU * c / 18.0
-			row.append(Vector3(cos(a) * r * (1.15 + 0.03 * cos(a * 5.0 + s * 3.0)), 0.72 * s, sin(a) * r * (0.86 + 0.04 * sin(a * 4.0))))
+			var frill := 1.0 + 0.22 * cos(a * 6.0) * smoothstep(0.70, 1.0, s)
+			row.append(Vector3(cos(a) * r * frill * lerpf(1.15, 1.0, s) * (1.0 + 0.03 * cos(a * 5.0 + s * 3.0)), 0.74 * s, sin(a) * r * frill * lerpf(0.88, 1.0, s) * (1.0 + 0.04 * sin(a * 4.0))))
 		rows.append(row)
-	p.sheet(key, rows, true, -1.0)
-	for s: float in [-1.0, 1.0]:
-		p.ball(key, Vector3(s * 0.13, 0.72, 0), 0.055, 8)
+	p.sheet(key, rows, true, -1.0, true)
+	var neck := PackedVector3Array()
+	for c in 13:
+		neck.append(Vector3(cos(TAU * c / 12.0) * 0.062, 0.636, sin(TAU * c / 12.0) * 0.058))
+	p.tube("rope", neck, 0.009, 5)
 	p.sol_box(-0.27, 0.0, -0.21, 0.27, 0.72, 0.21)
 	return nm
 
@@ -728,7 +731,7 @@ static func _works(z: Node3D, k: Cd) -> void:
 	var poly := Cd.rect2(-14.0, Z0, 14.0, Z1)
 	var r := {"id": "temple.mill", "poly": poly, "y": 0.0, "h": H, "c": v2(0, (Z0 + Z1) * 0.5), "b": Rect2(-14, Z0, 28, Z1 - Z0), "links": (Rooms.rec(z, "temple.mill") as Dictionary)["links"], "name": "the works"}
 	var glass := func(x: float) -> Dictionary: return {"x": x, "y": 2.1, "w": 0.95, "h": 1.7, "head": "persian", "n": 8, "orders": [[0.16, 0.05, "cu.sl"]], "rev": "pt.wh", "deep": 0.55, "sill": "cu.sl", "open": true}
-	r["walls"] = Rooms.walls(z, r, {"bands": [[0.0, 1.15, DARK, 0.03], [1.15, 99.0, "pt.wh"]], "wall": [], "door": {"w": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}, "g": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}}},
+	r["walls"] = Rooms.walls(z, r, {"bands": [[0.0, 1.15, DARK, 0.03], [1.15, 99.0, "wipes"]], "wall": [], "door": {"w": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}, "g": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}}},
 		{"win": {3: [glass.call(0.0)], 0: [glass.call(-8.4), glass.call(8.4)]},
 		"more": {0: [{"x": 0.0, "y": SHAFT - 0.42, "w": 0.84, "h": 0.84, "head": "circle", "n": 28, "orders": [[0.07, -0.04, "brass"]], "rev": "cu.sl", "deep": 0.66, "sill": ""}],
 			2: [{"x": 0.0, "y": SHAFT - 0.42, "w": 0.84, "h": 0.84, "head": "circle", "n": 28, "orders": [[0.07, -0.04, "brass"]], "rev": "cu.sl", "deep": 0.7, "sill": ""},
@@ -797,6 +800,7 @@ static func _works(z: Node3D, k: Cd) -> void:
 	k.put(Shed.basket(k, "bread", 0.22), Transform3D(Basis.IDENTITY, Vector3(-13.2, 0.80, 22.3)))
 	# --- flags: the press, the blocks, and what it has printed today hung up to dry
 	z.prop("xanadu_common_press", Vector3(8.6, 0.0, 20.0), 0.0, 1.0, PALE)
+	z.thing({"id": "temple.wipes", "p": Vector3(9.9, 1.8, 18.45), "kind": "look", "reach": 3.0})
 	z.prop("xanadu_common_tablet_rack", Vector3(11.6, 0.0, 18.8), 0.0, 1.0, PALE)
 	z.prop("xanadu_common_tablet_rack", Vector3(12.9, 0.0, 18.8), 0.0, 1.0, PALE)
 	z.prop("xanadu_common_workbench", Vector3(5.9, 0.0, 18.95), 0.0, 1.0, PALE)
@@ -1126,6 +1130,11 @@ const CELLS := [[-36.0, 8.0, -31.6, 12.5, 1], [-36.0, 13.0, -31.6, 17.5, 1], [-3
 const CEIL := 3.1
 
 
+## the eight Orders have not agreed on a colour, and up to as high as the abbot reaches each cell has its own: blue (the Azure Dream), crimson (the Flashing Eye), white (the White Lily),
+## saffron (the History Monks), gold (the Beacon), green (the Viridian Thought), violet (the Violet Storm), turquoise (the Iridescent)
+const OF_ORDER := ["lw.#566476", "lw.#6b4743", "lw.#cfc8b8", "lw.#a08e66", "lw.#a09a74", "lw.#5d695c", "lw.#5d5667", "lw.#5a7877"]
+
+
 static func _cells(z: Node3D, k: Cd) -> void:
 	const X0 := -31.1
 	const X1 := -24.9
@@ -1201,6 +1210,7 @@ static func _cells(z: Node3D, k: Cd) -> void:
 	for q: Array in [[-28.0, 2.6, 18.0], [-25.2, 2.2, 9.4]]:
 		z.omni(Vector3(q[0], q[1], q[2]), WARM, 0.8, 7.0, {"role": "eve", "by": 0.0, "nogi": true})
 	z.probe(Vector3(-28.0, 2.6, 18.0), Vector3(6.4, 5.4, 20.2), {"box": true, "interior": false})
+	z.thing({"id": "temple.cells", "p": Vector3(X0 + 0.05, 1.7, 15.4), "kind": "look", "reach": 3.0})
 	z.thing({"id": "temple.yard", "p": Vector3(-28.0, 1.2, 14.6), "kind": "look", "reach": 2.6})
 
 
@@ -1224,7 +1234,7 @@ static func _cell(z: Node3D, k: Cd, j: int) -> void:
 			# (the window is on the same hand of the door as it is outside: seen from in here, the other)
 			ops.append({"s": s, "w": 0.95, "h": 2.15, "head": "trap", "orders": [], "rev": "pt.wh", "deep": 0.25})
 			ops.append({"s": s - (1.45 if west else -1.45), "y": 1.15, "w": 0.62, "h": 0.74, "head": "trap", "orders": [], "rev": "pt.wh", "deep": 0.25, "sill": "pt.wh"})
-		k.wall2(a, b, m, 0.0, CEIL, ops, [[0.0, 0.10, DARK, 0.015], [0.10, 0.92, "ad.#8a7055"], [0.92, 0.94, "pt.#1f1914"], [0.94, CEIL, "pt.wh"]], {"t": 0.3})
+		k.wall2(a, b, m, 0.0, CEIL, ops, [[0.0, 0.10, DARK, 0.015], [0.10, 2.28, OF_ORDER[j]], [2.28, 2.30, "pt.#1f1914"], [2.30, CEIL, "pt.wh"]], {"t": 0.3})
 	k.flat("cu.#5c5449", poly, 0.0)
 	Rooms.ceiling(z, {"poly": poly, "y": 0.0, "h": CEIL, "c": m, "b": Rect2(x0, z0, x1 - x0, z1 - z0), "id": "", "links": []}, poly, CEIL, {"k": "beams", "beam": "beam.k", "board": "smok.w", "bracket": "beam.k", "gold": "beam.k", "gap": 0.9, "h": 0.16, "w": 0.13})
 	Rooms.shade_top(z, poly, CEIL + 0.3)

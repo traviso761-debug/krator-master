@@ -1353,7 +1353,7 @@ static func _stokers(z: Node3D, k: Cd, r: Dictionary) -> void:
 		k.put(Old.flame(k), Transform3D(Basis.IDENTITY, Vector3(-1.15, 0.46, 0.30))))
 	k.put(Kitchen._loaf(k), Transform3D(Basis(Vector3.UP, 0.4), Vector3(27.3, FY + 0.46, 7.70)))
 	k.put(Shed.bucket(k, "stave"), Transform3D(Basis.IDENTITY, Vector3(28.4, FY, 7.1)))
-	for q: Array in [[20.55, 2.75, 1, 2.2], [20.9, 3.25, 5, 4.4]]:
+	for q: Array in [[20.55, 2.75, 0, 2.2], [20.9, 3.25, 3, 4.4]]:
 		k.put(Street._cat(k, q[2]), Transform3D(Basis(Vector3.UP, q[3]), Vector3(q[0], FY, q[1])))
 	k.push(Transform3D(Basis.IDENTITY, Vector3(21.3, FY, -5.9)))      # nut shells from the kitchens: they burn hottest
 	heap(k, "soil", 1.05, 0.62, 3)

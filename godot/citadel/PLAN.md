@@ -396,6 +396,16 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Its stair to the ledge | Mulberry lime, a dark ceiling with stars |
 | The Long Passage | The whole day, along 120 metres: gold leaf and turquoise at the spring, malachite meadows, a madder dusk over the forest, plum and black at the sea; the river in it silver leaf, blue as long as there is a sky for it (`cd_alph.gd`, `tools/make_mural.py`) |
 | The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them. Voth's ambassador has had his walls lined with silk from home, dark plum, in knife pleats, over a dado of stone |
+| Yuni's room in the Envoys' house | Sand-coloured clay smoothed by hand; round the walls, as high as one reaches, the black, white and red of a house wall in Yuni, put on by its two guests with a hen's feather (`yuni.w`); seven coins of sun |
+| The Envoys' kitchen | A sea-blue lime, brown with smoke above; overhead six poles, and on each what one of the six countries sends its people: rings of bread, red peppers, dice of cheese, stockfish, mushrooms, violet shells. Six trunks along the wall |
+| The passage behind it | An oxblood throat, and out of the wall six brass horns, one from each guest's room, each on a disc of that room's own stone, with a stool before it |
+| The princes' hall | The blue of a drawing on blue paper, and on it in white, by calculation, where the giant's shadow stands at each of the twenty-four hours |
+| The temple's works | White lime, black below; behind the block press the wall on which its printers have wiped their brushes for a hundred and ninety years (`shaders/cd_wipes.gdshader`) |
+| The monks' eight cells | Each up to the height of the abbot's hand in the colour of an Order, the one thing the eight have not agreed on; above it white |
+| The Treasurer's office | Papered with a former Sultan's money: a course of blue notes, one of red on yellow, one of violet on green, one of rose; the ceiling the same, browner (`tools/make_fine.py pi_notes`) |
+| The Vizier's small audience | The red in which it is written what is owed, as far as the paper on which one sees his shadow; behind the paper bare lime |
+| His clerks' house | Green, which rests the eyes; a white ceiling ruled in red and blue, twelve columns, with nothing entered |
+| The guard's stable | Blue lime, renewed every spring, because flies cannot bear it; under it straw, dung and brown shells |
 | The Divan | Black and green under gilt; the light is one shaft that comes down by the eye of the dome on to the stone model of the country, and a brighter patch in it that a mirror carries over the hills from morning to evening *(p)* |
 | The Library | Plum walls, a painted cedar ceiling in red and gold, two orders of peacock posts one over the other, a dome with the Song in it in blue. The books lie, as they did in Persia, the title on the edge of the leaves; the monasteries' long ones between them, each in its silk with a tongue hanging out to say which it is |
 | The Hall of the Two Horns | Red stone and gold leaf over black: coffers with the stepped cross in them, five cloths from five valleys, and by day only what comes in by honey-coloured glass |
@@ -464,7 +474,7 @@ with the room.
 
 ## 8. The people and their week
 
-**300 are drawn and simulated by name**, standing for a household of some 500 and those who come to it: 208 have a bed of their own here, the others come up from the town, 26 of them to stand on the numbered stones of the great court from eight till five, one behind the other along the water, fifteen to look at the fountain and five to look back at the town from the gate; seven have business in Counting Street, three weed the Bowl; and eleven have been sent for *(p)*. They wait their way through the waiting wing, from the loggia with the sundial in the morning to the Glass Room in the afternoon, in a coat that belongs to a neighbour, and at four they are told tomorrow *(p)*. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.
+**303 are drawn and simulated by name**, standing for a household of some 500 and those who come to it: 208 have a bed of their own here, the others come up from the town, 26 of them to stand on the numbered stones of the great court from eight till five, one behind the other along the water, fifteen to look at the fountain and five to look back at the town from the gate; seven have business in Counting Street, three weed the Bowl; and eleven have been sent for *(p)*. They wait their way through the waiting wing, from the loggia with the sundial in the morning to the Glass Room in the afternoon, in a coat that belongs to a neighbour, and at four they are told tomorrow *(p)*. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.
 
 | Day | The state | The house |
 |---|---|---|
@@ -581,6 +591,9 @@ Order: data and audits; kit; two zones end to end (the brightest, the Hall, and 
 `shaders/cd_slabs.gdshader`; `cd_slabs`). And whatever stands, stands on its own shadow: most lamps throw none (a shadow costs a drawing of the room), so a chair or a basket under them seems to float; `cd_contact.gd`
 reads every solid body of a zone and lays a soft dark patch round its foot, on the floor it stands on, and under everybody near by as they go (`cd_people.gd _feet`; `cd_contact`). A thing without a body gets none: give
 it one.
+
+**What the years leave on a wall.** Limed rooms have a band, darker and smoother than the rest, at the height at which one runs a hand along a wall in the dark (`hand` in the family `lw` of `cd_mats.gd`); over
+every lamp on an arm there is soot (`cd_sets.gd arm`); and three walls are nothing but what people did to them: the scullery's broken plates, the printers' brushes in the temple, the gate company's cry *(p)*.
 
 ### The sound (2026-12-28; *proposed*)
 

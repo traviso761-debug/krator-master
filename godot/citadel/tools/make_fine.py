@@ -1104,8 +1104,8 @@ def hands():
 
 # ---------------------------------------------------------------- an earlier Sultan's paper money
 def notes():
-    """a sheet of paper money, eight notes by four, each .15 m by .30 and upright, pasted up edge over edge: one ink, blue once, and nothing on it a hand could draw
-    again: curves laid through curves. A tile: 1.2 m by 1.2 m"""
+    """a sheet of paper money, eight notes by four, each .15 m by .30 and upright, pasted up edge over edge, a course to each of the four issues: each printed twice, in two inks,
+    on a paper dyed beforehand, and nothing on it a hand could draw again: curves laid through curves. A tile: 1.2 m by 1.2 m"""
     import json
     S = 3                                                  # (drawn three times as large)
     NW, NH = 256, 512
@@ -1119,26 +1119,27 @@ def notes():
         im = np.asarray(crop.resize((max(8, int(c['long'] * high)), int(high)), Image.LANCZOS), float) / 255.0
         return np.clip((im - 0.30) / 0.35, 0, 1)
 
-    def master(kind):
+    def master(kind, n):
+        """five plates of one note: the lines of its wheel, the lines of its ground, the words, and two flat ones laid under them"""
         w, h = NW * S, NH * S
-        im = Image.new('L', (w, h), 0)
-        g = ImageDraw.Draw(im)
+        im, im2 = Image.new('L', (w, h), 0), Image.new('L', (w, h), 0)
+        g, g2 = ImageDraw.Draw(im), ImageDraw.Draw(im2)
 
-        def curve(p, v=150, wd=2):
-            g.line([tuple(q) for q in p], fill=v, width=wd)
+        def curve(p, v=150, wd=3, on=None):
+            (on or g).line([tuple(q) for q in p], fill=min(255, int(v * 1.6)), width=wd)
         t = np.linspace(0, 1, 700)
         for (x0, y0, x1, y1) in ((20, 34, w - 20, 34), (20, h - 34, w - 20, h - 34)):              # the border: ten waves through each other
             for k in range(10):
                 ph = TAU * k / 10
                 y = y0 + 19 * np.sin(TAU * t * 11 + ph) * (0.72 + 0.28 * np.sin(TAU * t * 22 + ph * 2))
-                curve(np.stack([x0 + (x1 - x0) * t, y], 1), 130)
+                curve(np.stack([x0 + (x1 - x0) * t, y], 1), 130, 2, g2)
         for x0 in (34, w - 34):
             for k in range(10):
                 ph = TAU * k / 10
                 x = x0 + 19 * np.sin(TAU * t * 23 + ph) * (0.72 + 0.28 * np.sin(TAU * t * 46 + ph * 2))
-                curve(np.stack([x, 20 + (h - 40) * t], 1), 130)
+                curve(np.stack([x, 20 + (h - 40) * t], 1), 130, 2, g2)
         for q in (62, 67, 74):
-            g.rectangle((q, q, w - q, h - q), outline=170 if q != 67 else 90, width=2)
+            g2.rectangle((q, q, w - q, h - q), outline=255 if q != 67 else 150, width=3)
         a = np.linspace(0, TAU, 1500)
 
         def rose_(cx, cy, r0, r1, n, m, lines, v=135, sq=1.0):
@@ -1152,11 +1153,13 @@ def notes():
         rose_(cx, cy, big * 0.62, big * 0.80, 40, 12, 8, 110)
         rose_(cx, cy, big * 0.10, big * 0.30, 9, 3, 7, 120)
         for q in (0.585, 0.565, 1.02):
-            g.ellipse((cx - big * q, cy - big * q, cx + big * q, cy + big * q), outline=190, width=2)
+            g.ellipse((cx - big * q, cy - big * q, cx + big * q, cy + big * q), outline=255, width=4)
         if kind == 1:
             for s in (-1, 1):
                 rose_(cx, cy + s * h * 0.29, big * 0.30, big * 0.62, 16, 4, 10)
         a_ = np.asarray(im, float) / 255.0
+        b_ = np.asarray(im2, float) / 255.0
+        w_ = np.zeros((h, w))
         yy, xx = np.mgrid[0:h, 0:w]
         # a ground of lines as fine as they could be cut, thicker where it is darker: the mountain, and the sky over it
         fx, fy = (xx - w * 0.5) / w * 0.72, (yy - h * (0.60, 0.5, 0.30)[kind]) / (h * 0.42)
@@ -1170,53 +1173,77 @@ def notes():
         if kind == 1:
             for s in (-1, 1):
                 away *= np.clip((np.hypot(xx - cx, yy - cy - s * h * 0.29) - big * 0.66) / 6.0, 0, 1)
-        a_ = np.maximum(a_, ln * inside * away * 0.62)
+        b_ = np.maximum(b_, ln * inside * away * 0.80)
+        # the flat plates: the ring of the wheel (scalloped), its heart; the mountain and the frame
+        th = np.arctan2(yy - cy, xx - cx)
+        R = np.hypot(xx - cx, yy - cy) / big
+
+        def step(v, wide=0.008):
+            return np.clip(v / wide + 0.5, 0, 1)
+        ring = step(0.985 - 0.045 * np.abs(np.sin(12 * th)) - R) * step(R - 0.62)
+        petals = 0.5 + 0.5 * np.cos(24 * th + 9.0 * (R - 0.8))
+        ring *= 0.60 + 0.40 * step(petals - 0.5, 0.3)
+        heart = step(0.545 + 0.018 * np.cos(9 * th) - R) * step(R - 0.31)
+        heart = np.maximum(heart, step(0.085 - R))
+        if kind == 1:
+            for s in (-1, 1):
+                R2, t2 = np.hypot(xx - cx, yy - cy - s * h * 0.29) / big, np.arctan2(yy - cy - s * h * 0.29, xx - cx)
+                ring = np.maximum(ring, step(0.605 - 0.03 * np.abs(np.sin(8 * t2)) - R2) * step(R2 - 0.33) * 0.9)
+                heart = np.maximum(heart, step(0.285 - R2))
+        rim = (np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) < 58).astype(float) * (np.minimum(np.minimum(xx, w - xx), np.minimum(yy, h - yy)) > 12)
+        flat = np.maximum(rim * 0.72, under * inside * away * np.exp(-np.clip(fy - hill, 0, 1) * 1.1) * 0.70)
 
         def lay(m, x, y, v=1.0, clear=0.0):
             hh, ww = m.shape
             x, y = int(x), int(y)
             ww = min(ww, w - x)
-            r = a_[y:y + hh, x:x + ww]
-            if clear > 0:
-                blur = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)), float)[:, :ww] / 255.0
-                r *= 1 - np.clip(blur * clear, 0, 1)
-            a_[y:y + hh, x:x + ww] = np.maximum(r, m[:, :ww] * v)
+            if clear > 0:                                      # (the words stand in a clearing of all the other plates)
+                blur = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), float)[:, :ww] / 255.0
+                for pl in (a_, b_, ring, heart, flat):
+                    pl[y:y + hh, x:x + ww] *= 1 - np.clip(blur * clear, 0, 1)
+            w_[y:y + hh, x:x + ww] = np.maximum(w_[y:y + hh, x:x + ww], m[:, :ww] * v)
         for id_, hi, at in ((('decree', 60, 0.445), ('sea', 40, 0.795), ('caves', 40, 0.845)), (('decree', 58, 0.345), ('xanadu', 44, 0.655)),
                             (('paradise', 50, 0.105), ('xanadu', 42, 0.480), ('circle', 38, 0.905)))[kind]:
             m = text(id_, hi)
             lay(m, (w - m.shape[1]) * 0.5, h * at, 0.95, 2.4)
         # how much it is: rings, as many as it is worth
-        n = (3, 7, 5)[kind]
         for j in range(n):
-            x, y = w * 0.5 + 28 * (j - (n - 1) * 0.5), h * (0.925, 0.075, 0.455)[kind]
+            x, y = w * 0.5 + 34 * (j - (n - 1) * 0.5), h * (0.925, 0.075, 0.455)[kind]
             q = np.hypot(xx - x, yy - y)
-            a_ = np.maximum(a_, np.clip(2.6 - np.abs(q - 8.0), 0, 1))
-        return a_
+            w_ = np.maximum(w_, np.clip(4.2 - np.abs(q - 10.0), 0, 1))
+            for pl in (a_, b_, ring, heart, flat):
+                pl *= 1 - np.clip(2.4 - q / 10.0, 0, 1)
+        return a_, b_, w_, ring, heart, flat
 
-    masters = [master(q) for q in range(3)]
+    # the four issues, as they came out: what they show, how many rings; the paper, the wheel's ink, the ground's ink, the ring's flat ink, the heart's, the words'
+    ISSUES = [(0, 3, (222, 205, 166), (34, 48, 104), (44, 96, 128), (72, 104, 158), (196, 142, 62), (24, 30, 58)),
+              (2, 5, (214, 186, 122), (142, 34, 38), (36, 84, 74), (190, 78, 54), (58, 104, 92), (70, 20, 22)),
+              (1, 7, (182, 200, 170), (88, 36, 96), (28, 96, 88), (150, 92, 146), (222, 172, 74), (48, 22, 56)),
+              (0, 9, (222, 166, 146), (18, 88, 84), (150, 40, 62), (62, 142, 128), (224, 178, 92), (62, 16, 34))]
+    masters = [master(q[0], q[1]) for q in ISSUES]
     rng = np.random.default_rng(1741)
     W, H = NW * 8, NH * 4
-    paper = np.array([194, 184, 160.0])
-    ink = np.array([70, 87, 101.0])
     c = np.ones((H, W, 3)) * np.array([92, 84, 71.0])
     order = [(r, q) for r in range(4) for q in range(8)]
     rng.shuffle(order)
     for r, q in order:                                     # each laid over its neighbours by a finger's breadth
-        k = int(rng.choice([0, 0, 0, 1, 2, 2]))
+        k = ISSUES[r][0]
+        paper, ink1, ink2, fl1, fl2, ink3 = [np.array(t, float) for t in ISSUES[r][2:]]
         ow, oh = NW + 10, NH + 12
-        m = Image.fromarray((masters[k] * 255).astype(np.uint8))
         turn = rng.normal(0, 0.50) + (180 if rng.random() < 0.05 else 0)
         pad = 16
-        big = Image.new('L', (ow + pad * 2, oh + pad * 2), 0)
-        big.paste(m.resize((ow, oh), Image.LANCZOS), (pad, pad))
+        plates = []
+        for m, slip in zip(masters[r], (0, 1, 0, 1, 1, 2)):                             # (no plate ever came down twice in the same place)
+            big = Image.new('L', (ow + pad * 2, oh + pad * 2), 0)
+            big.paste(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).resize((ow, oh), Image.LANCZOS), (pad + int(round(rng.normal(0, 0.5 * slip))), pad + int(round(rng.normal(0, 0.5 * slip)))))
+            plates.append(np.asarray(big.rotate(turn, Image.BICUBIC), float) / 255.0)
         al = Image.new('L', big.size, 0)
         ImageDraw.Draw(al).rectangle((pad, pad, pad + ow - 1, pad + oh - 1), fill=255)
-        big, al = big.rotate(turn, Image.BICUBIC), al.rotate(turn, Image.BICUBIC)
-        a = np.asarray(big, float) / 255.0
+        al = al.rotate(turn, Image.BICUBIC)
         o = np.asarray(al, float) / 255.0
-        hh, ww = a.shape
+        hh, ww = o.shape
         g = np.random.default_rng(2000 + r * 8 + q)
-        age = g.uniform(0.80, 1.08)
+        age = g.uniform(0.86, 1.05)
         st = soft(hh, ww, 90, g) * 0.10 + soft(hh, ww, 16, g) * 0.035
         pc = paper * age * (1 + st)[..., None] * (1.0 + np.array([0.02, 0.0, -0.05]) * g.uniform(-1, 2.2))
         edge = np.clip(1 - np.asarray(al.filter(ImageFilter.GaussianBlur(7)), float) / 255.0, 0, 1)
@@ -1225,17 +1252,19 @@ def notes():
             fx = int(hh * g.uniform(0.40, 0.60))
             pc[fx:fx + 1] *= 0.86
             pc[fx + 1:fx + 2] *= 1.05
-        fade = g.uniform(0.34, 0.86) * np.clip(0.95 + 0.5 * soft(hh, ww, 60, g), 0, 1.1)
-        k_ = np.clip(a * fade, 0, 1)[..., None]
-        pc = pc * (1 - k_) + ink * k_
+        fade = g.uniform(0.70, 1.0) * np.clip(0.95 + 0.30 * soft(hh, ww, 60, g), 0, 1.05)
+        lines, ground, words, ring, heart, flat = plates
+        for m, ink, much in ((flat, ink2, 0.72), (ring, fl1, 0.86), (heart, fl2, 0.86), (ground, ink2, 0.85), (lines, ink1, 0.92), (words, ink3, 1.0)):
+            k_ = np.clip(m * fade * much, 0, 1)[..., None]
+            pc = pc * (1 - k_) + ink * k_ * (1 + 0.6 * st)[..., None]
         sx, sy = ww * 0.70, hh * (0.62, 0.72, 0.40)[k]                                # the seal: red, one corner of it dry
         yy, xx = np.mgrid[0:hh, 0:ww]
         u, v = (xx - sx) / 19.0, (yy - sy) / 19.0
         box = np.clip((1 - np.maximum(np.abs(u), np.abs(v))) * 19, 0, 1)
         rr, th = np.hypot(u, v), np.arctan2(v, u)                                          # (a frame, a ring, and in it a flower of five leaves: nobody's letter)
         cutm = ((np.abs(np.maximum(np.abs(u), np.abs(v)) - 0.80) < 0.05) | (np.abs(rr - 0.60) < 0.05) | (np.abs(rr - 0.34 * (0.72 + 0.28 * np.cos(5 * th))) < 0.05)).astype(float)
-        se = (box * (1 - cutm) * np.clip(0.75 + 0.9 * soft(hh, ww, 9, g), 0, 1) * 0.72)[..., None]
-        pc = pc * (1 - se) + np.array([112, 44, 34.0]) * se
+        se = (box * (1 - cutm) * np.clip(0.75 + 0.9 * soft(hh, ww, 9, g), 0, 1) * 0.86)[..., None]
+        pc = pc * (1 - se) + np.array([158, 34, 24.0]) * se
         x0 = q * NW - pad - 5 + int(round(rng.normal(0, 2.4)))
         y0 = r * NH - pad - 6 + int(round(rng.normal(0, 4.5)))
         sha = np.asarray(al.filter(ImageFilter.GaussianBlur(3)), float) / 255.0
@@ -1245,7 +1274,7 @@ def notes():
         c[np.ix_(ys2, xs)] *= 1 - 0.34 * (sha * (1 - o))[..., None]                        # (its shadow on those under it)
         cur = c[np.ix_(ys, xs)]
         c[np.ix_(ys, xs)] = cur * (1 - o[..., None]) + pc * o[..., None]
-    save('pi_notes', c, 88)
+    save('pi_notes', c, 86)
 
 
 def calf():

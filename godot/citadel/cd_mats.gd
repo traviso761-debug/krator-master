@@ -31,7 +31,7 @@ const BRICK := {"": [Vector3(0.400, 0.262, 0.160), Vector3(0.330, 0.172, 0.104),
 ## stuffs that take a colour: norm: the picture's own mean is divided out, so the hue is what one sees
 const FAM := {
 	"hide": {"lib": "hide.pachyderm", "tile": 0.9, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 1.0, "spec": 0.25},                                                        # a beast's skin
-	"lw": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.7, "norm": true, "nscale": 0.45, "flake": 0.25, "cloud": 0.55, "brush": 0.32, "spec": 0.22},              # the same within doors, where no rain has drawn it out
+	"lw": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.7, "norm": true, "nscale": 0.45, "flake": 0.25, "cloud": 0.55, "brush": 0.32, "spec": 0.22, "hand": 1.08},              # the same within doors, where no rain has drawn it out
 	"pt": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.42, "cloud": 0.62, "brush": 0.75, "spec": 0.30},              # lime paint
 	"pq": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.34, "cloud": 0.85, "brush": 0.36, "spec": 0.30},              # ... and lime laid on last summer: on a strong blue the rain's streaks looked like the grain of a cloth
 	"ta": {"cs": "cd_wall", "lib": "plaster.ochre", "tile": 3.4, "norm": true, "nscale": 0.14, "flake": 0.10, "cloud": 0.95, "brush": 0.85, "rough_mul": 0.36, "rough_add": 0.08, "rough_min": 0.14, "spec": 0.5},   # polished lime (tadelakt)
@@ -291,6 +291,7 @@ const CD := {
 	"rd.sea": {"lib": "res://citadel/data/art/rd_sea", "tile": 0.80, "macro_k": 0.12, "nscale": 0.45, "rough_mul": 0.52, "rough_add": 0.0, "spec": 0.35, "both": true},
 	"br.suns": {"lib": "patterns/court/brocade", "tile": 0.62, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true, "tint": "e2e2e2"},      # cinnabar silk, woven with suns
 	"br.purp": {"lib": "patterns/voth/damask-purple-gold", "tile": 0.80, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true},      # murex and gold, from Voth
+	"yuni.w": {"lib": "patterns/yuni/paintbw", "tile": 1.50, "sat": 0.86, "tint": "cfc8c0", "macro_k": 0.45, "nscale": 0.5, "rough_add": 0.15, "spec": 0.16},      # a house wall in Yuni: black, white and red earths, put on with a feather
 	"br.opal": {"lib": "patterns/yuni/eucalyptus-opal-bazin", "tile": 0.70, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.02, "spec": 0.40, "both": true},      # the opal valley's gums on waxed blue cotton
 	"br.arch": {"lib": "patterns/scyvoi/arch-lining", "tile": 1.50, "macro_k": 0.15, "nscale": 0.35, "rough_add": 0.10, "spec": 0.20, "both": true},      # the lining of a tent: flowering arches on green
 	"br.tent": {"lib": "patterns/nomad/lining-muted", "tile": 1.90, "macro_k": 0.15, "nscale": 0.35, "rough_add": 0.10, "spec": 0.18, "both": true},      # ... and on brown madder
@@ -515,6 +516,7 @@ const CD := {
 	"linen": {"lib": "cloth.linen.sea", "tile": 0.30, "sat": 0.0, "norm": true, "tint": "cfc8b8", "nscale": 0.5, "spec": 0.2},
 	"stave": {"lib": "wood.oak.coopered", "tile": 1.1, "sat": 0.55, "tint": "ffffff", "gain": 0.80, "nscale": 0.8, "macro_k": 0.4, "spec": 0.3},
 	"lime.c": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.60, "flake": 0.22, "below": "6b5f4d", "cloud": 0.30, "brush": 0.30, "pour": 0.35, "tint": "b9ad94", "spec": 0.25},      # a cellar's lime, some years old
+	"wipes": {"cs": "cd_wipes", "lib": "plaster.limewash.red", "gi": Color(0.46, 0.41, 0.33)},      # white lime on which a hundred and ninety years of printers have wiped their brushes
 	"shards": {"cs": "cd_shards", "lib": "plaster.limewash.red", "first": 1.53, "gi": Color(0.27, 0.26, 0.22)},      # (the scullery: every plate that ever broke here)
 	"hands.n": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "gi": Color(0.20, 0.16, 0.12)},      # (the Under-Way's two walls: tools/make_fine.py hands)
 	"hands.s": {"cs": "cd_hands", "art": "sg_hands", "lib": "plaster.limewash.red", "side": 1.0, "from": Vector2(119.0, 1.0), "gi": Color(0.20, 0.16, 0.12)},
@@ -590,8 +592,8 @@ const CD := {
 	"coin.w": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.e": {"cs": "cd_coin", "what": 2, "line": Vector4(0.0, 0.05, 0.2545, 0.05), "gi": Color(0.80, 0.54, 0.20)},
 	"coin.d": {"cs": "cd_coin", "what": 1, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "gi": Color(0.80, 0.54, 0.20)}, "coin.m": {"cs": "cd_coin", "what": 3, "gi": Color(0.80, 0.54, 0.20)},
 	"coin.s": {"cs": "cd_coin", "what": 0, "line": Vector4(0.0, 0.0, 0.2415, 0.05), "tint": "8d9a90", "metal": 0.0, "rough": 0.55, "worn": 0.75, "gi": Color(0.26, 0.30, 0.27)}, "coin.sm": {"cs": "cd_coin", "what": 3, "mill": 9.0, "tint": "8d9a90", "metal": 0.0, "rough": 0.6, "gi": Color(0.26, 0.30, 0.27)},
-	"pi.money": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.15, "rough": 0.86, "sat": 0.95, "gi": Color(0.38, 0.34, 0.24)},      # an earlier Sultan's paper money, pasted up
-	"pi.money.d": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.45, "rough": 0.9, "sat": 0.9, "tint": Vector3(0.74, 0.69, 0.60), "gi": Color(0.27, 0.22, 0.14)},      # ... on the ceiling, where the lamp has been at it
+	"pi.money": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.12, "rough": 0.86, "sat": 0.96, "gi": Color(0.34, 0.25, 0.17)},      # an earlier Sultan's paper money, pasted up
+	"pi.money.d": {"cs": "cd_pic", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "tess": 0.0, "age": 0.40, "rough": 0.9, "sat": 0.9, "tint": Vector3(0.70, 0.65, 0.57), "gi": Color(0.22, 0.16, 0.10)},      # ... on the ceiling, where the lamp has been at it
 	"gl.money": {"cs": "cd_glass", "art": "pi_notes", "size": Vector2(1.2, 1.2), "metres": true, "deep": 1.25, "lead": 0.0, "share": 0.22, "lamp": Vector3(1.25, 0.92, 0.58), "gi": Color(0.30, 0.24, 0.16)},      # ... round a lamp
 	"mill": {"lib": "stone.chiselled", "tile": 1.3, "sat": 0.15, "norm": true, "tint": "7d7a72", "macro_k": 0.3, "nscale": 1.0, "spec": 0.2},      # a millstone, a crucible: grey, and every blow of the chisel still to be seen
 	"flag.d": {"lib": "stone.flag.basalt", "tile": 3.4, "sat": 0.15, "norm": true, "tint": "3b3833", "macro_k": 0.6, "nscale": 0.5, "rough_mul": 0.9, "rough_add": 0.05, "spec": 0.3},      # flags soot has been trodden into
@@ -615,6 +617,10 @@ const CD := {
 	"cont.f": {"cs": "cd_contour", "lib": "stone.basalt.polished", "tile": 2.2, "tint": "34383b", "cloud": 0.3, "brush": 0.5, "nscale": 0.12, "metal": 1.0, "ink": "a8854e", "every": 0.036, "wide": 0.0070, "dark": 1.0, "rough": 0.42, "spec": 0.5, "gi": Color(0.045, 0.05, 0.055)},      # ... brass in slate
 	"cont.p": {"cs": "cd_contour", "lib": "paper.parchment", "tile": 0.9, "tint": "c2b596", "cloud": 0.3, "brush": 0.6, "nscale": 0.3, "every": 0.05, "wide": 0.0007, "grain": 3.4, "gone": 0.72, "dark": 0.80, "gi": Color(0.44, 0.39, 0.28)},      # ... ink on a sheet
 	"pack.o": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "93866c", "other": "695f4c", "board": 0.0035, "rough": 0.9, "gi": Color(0.25, 0.22, 0.16)},      # (... older: ledgers nobody has opened)
+	"pack.0": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "8f979c", "other": "4d6380", "board": 0.0030, "rough": 0.88, "gi": Color(0.24, 0.27, 0.31)},      # a pack of an earlier Sultan's notes from the side: the ink of their edges
+	"pack.1": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "9c9068", "other": "4f6a52", "board": 0.0030, "rough": 0.88, "gi": Color(0.31, 0.27, 0.15)},      # ...
+	"pack.2": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "86967f", "other": "3f6f64", "board": 0.0030, "rough": 0.88, "gi": Color(0.22, 0.29, 0.21)},      # ...
+	"pack.3": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "ad857a", "other": "8a4350", "board": 0.0030, "rough": 0.88, "gi": Color(0.37, 0.21, 0.18)},      # ...
 	"pack": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "aea48c", "other": "8d8370", "board": 0.0035, "rough": 0.85, "gi": Color(0.36, 0.33, 0.25)},      # paper, seen from the side
 	"layers": {"cs": "cd_layers", "lib": "wood.timber", "tile": 0.8, "tint": "a2947b", "other": "4a3c2e", "stain": 0.60, "low": 0.95, "snow": 1.47, "wash": ["3b8a74", "5a9450", "a3ab45", "d8ab48", "c67433", "8a452c"], "gi": Color(0.27, 0.24, 0.12)},      # the valley, in boards
 	"g.melt": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.10), "energy": 5.0, "tile": 0.3, "flick": 0.4, "lit": 1.0}, "g.cool": {"s": "sn_glow", "lib": "metal.gold", "glow": Vector3(1.0, 0.24, 0.03), "energy": 1.1, "tile": 0.4, "lit": 1.0},
@@ -1067,7 +1073,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco", "cd_flamed", "cd_alph", "cd_alphfig", "cd_tomes", "cd_relief", "cd_walkers", "cd_cry", "cd_shards":
+		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco", "cd_flamed", "cd_alph", "cd_alphfig", "cd_tomes", "cd_relief", "cd_walkers", "cd_cry", "cd_shards", "cd_wipes":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)

@@ -368,6 +368,8 @@ Z['envoys'] = {
     'table': seat(1.0, -29.65, 0, 1, 'sitdrink|sit') + seat(2.7, -29.65, 0, 1, 'sit|sitdrink') + seat(.8, -27.68, 0, -1, 'sitdrink') + seat(2.5, -27.62, 0, -1, 'sittalk') + seat(4.2, -27.68, 0, -1, 'sitdrink|sit') + seat(6.55, -28.5, -1, 0, 'sit'),
     'pantry': at(-2.9, -28.2, -3.8, -28.2, 'mend') + at(-2.9, -31.2, -3.8, -31.2, 'paint') + at(16.8, -24.6, 18, -24.6, 'mend') + at(9.6, -26.2, 6, -28, 'sweep'),
     'sand': row(2, 8.6, 3.2, -8.2, 3.4, 1, 0, 'sweep'),
+    # (on the stools before the horns, with an ear to the wall)
+    'horns': seat(8.24, -15.78, 0, 1, 'sit|doze', .44) + seat(8.24, -12.10, 0, 1, 'doze|sit', .44),
 }
 
 # ------------------------------------------------------------------------------------------------- the Biwer's house
@@ -563,6 +565,8 @@ Z['talar'] = {
     'wheels': at(-15.2, 1.45, -15.2, 3.0, 'crank') + at(15.2, 1.45, 15.2, 3.0, 'crank'),
     'rest': seats(2, 9.3, .8, 10.7, .8, 0, 1, 'sit|sittalk') + seats(2, 9.3, 3.1, 10.7, 3.1, 0, -1, 'sittalk|sit'),
     'wait': row(5, -25.0, 2.0, -20.0, 2.0, 0, -1, 'wait|folded|behind') + pair(-14.2, -2.6, 1, .3) + pair(17.6, -2.8, 1, -.2) + pair(23.0, 1.4, .4, 1) + at(-7.8, -2.6, -7.8, -8, 'behind') + at(8.0, -2.4, 8, -8, 'folded') + at(28.0, 1.6, 30, 0, 'wait'),
+    # (his back to the stairs: who is coming up he sees in the water)
+    'usher': at(-3.7, -4.75, 0, -4.9, 'folded|behind|stand'),
     'guard': at(-2.7, 3.9, 0, 0, 'spear') + at(2.7, 3.9, 0, 0, 'spear') + at(-5.7, -5.2, 0, -8, 'spear') + at(5.7, -5.2, 0, -8, 'spear'),
     'sweep': at(12.2, -2.2, 9, -2, 'sweep') + at(-18.0, 1.6, -21, 1, 'sweep'),
 }

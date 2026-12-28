@@ -23,6 +23,7 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const DAY := Color(0.97, 0.965, 1.0)
 const LIME := "lime.w"
 const BLUE := "lw.#456b94"               # the ledger hall: the court's own blue, thinned (it was left over)
+const GREEN := "lw.#546f6a"              # the clerks' house: it rests the eyes
 const OAK := "oak"
 const DARK := "oak.d"
 const TAR := "tarr"
@@ -830,8 +831,8 @@ static func _clerks(z: Node3D) -> void:
 		east.append(pane.merged({"x": float(beds[i]) - 22.7, "y": 2.35, "w": 0.95, "h": 1.15, "lamp": [DAY, 2.2, 10.0, 0.5]}))
 		if i > 2:
 			west.append(pane.merged({"x": 22.7 - float(beds[i]), "y": 2.35, "w": 0.95, "h": 1.15, "lamp": [DAY, 2.2, 10.0, 0.5]}))
-	var r := Rooms.dress(z, "vizier.clerks", {"floor": {"key": "scrub"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, LIME]], "door": {"o": FRAME},
-		"ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.85, "board": OAK, "h": 0.30, "w": 0.20}},
+	var r := Rooms.dress(z, "vizier.clerks", {"floor": {"key": "scrub"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, GREEN]], "door": {"o": FRAME},
+		"ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.85, "board": "lw.#cfcabb", "h": 0.30, "w": 0.20}},
 		{"win": {1: east, 3: west, 2: [pane.merged({"x": 2.6, "y": 1.35, "w": 1.1, "h": 1.7, "lamp": [DAY, 2.4, 11.0, 0.5]}), pane.merged({"x": -2.6, "y": 1.35, "w": 1.1, "h": 1.7, "lamp": [DAY, 2.4, 11.0, 0.5]})]}})
 	for j in 12:
 		var e := j < 6
@@ -843,6 +844,21 @@ static func _clerks(z: Node3D) -> void:
 			k.pop())
 		z.thing({"id": "viz.clerks.bed.%d" % (j + 1), "p": Vector3(17.4 if e else 10.0, 1.3, w), "kind": "look", "reach": 2.4})
 	var die := _long_table(z, k)
+	# the ceiling is ruled like a page: a column to every bed, its head over the sleeper's, a red line down the margin
+	for s: float in [-1.0, 1.0]:
+		for i in 15:
+			var x := 13.7 + s * (5.02 - 0.32 * i)
+			k.flat("pt.#6f8494" if i else "pt.#7c2f26", Cd.rect2(x - 0.006, 10.42, x + 0.006, 34.98), 3.997, false)
+		k.flat("pt.#7c2f26", Cd.rect2(13.7 + s * 5.075 - 0.007, 10.42, 13.7 + s * 5.075 + 0.007, 34.98), 3.997, false)
+		k.flat("pt.#7c2f26", Cd.rect2(13.7 + s * 0.05 - 0.009, 10.42, 13.7 + s * 0.05 + 0.009, 34.98), 3.996, false)
+	for i in 7:
+		var c := 10.90 + 3.70 * i
+		for d: float in [-0.028, 0.028]:
+			k.flat("pt.#7c2f26", Cd.rect2(8.42, c + d - 0.007, 18.98, c + d + 0.007), 3.995, false)
+		for d: float in [1.05, 2.55]:
+			if c + d < 34.9:
+				k.flat("pt.#7c2f26", Cd.rect2(8.42, c + d - 0.004, 18.98, c + d + 0.004), 3.995, false)
+	z.thing({"id": "viz.clerks.ceiling", "p": Vector3(13.7, 3.5, 22.0), "kind": "look", "reach": 5.0})
 	# the stove at the end, the basin, and what is drying
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(13.7, 0, 34.98)))
 	k.bx("kit.w", -0.60, 0.0, 0.0, 0.60, 2.15, 0.62, 0.030, "n")

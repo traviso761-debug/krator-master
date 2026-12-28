@@ -11,13 +11,16 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Winter := preload("res://citadel/cd_harem_winter.gd")
+const Holds := preload("res://citadel/cd_holds.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
+const Kitchen := preload("res://citadel/cd_z_kitchen.gd")
 
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.97, 0.92)
 const COOL := Color(0.86, 0.93, 1.0)
 const WOOD := "wal"
 const TIMBER := "beam.k"
-const EARTH := "ad.#a28766"
+const EARTH := "ad.#a5947b"
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -216,8 +219,8 @@ static func _chain(w: float, h: float, n := 14) -> PackedVector2Array:
 
 static func school(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Rooms.dress(z, "envoys.school", {"floor": {"key": "ad.#96744f"}, "bands": [[0.0, 0.34, "ad.#7d5f41", 0.0], [0.34, 99.0, EARTH]],
-		"door": {"g": {"head": "flat", "orders": [], "rev": EARTH, "sill": "ad.#96744f"}}, "ceil": {"k": "none"}})
+	var r := Rooms.dress(z, "envoys.school", {"floor": {"key": "ad.#8b7d6b"}, "bands": [[0.0, 0.34, "ad.#75604a", 0.0], [0.34, 0.40, "ad.#2a2420", 0.004], [0.40, 1.98, "yuni.w", 0.0], [1.98, 2.04, "ad.#2a2420", 0.004], [2.04, 99.0, EARTH]],
+		"door": {"g": {"head": "flat", "orders": [], "rev": EARTH, "sill": "ad.#8b7d6b"}}, "ceil": {"k": "none"}})
 	# palm trunks, and reed laid over them; seven holes in it, each with a cowl on the roof that stands to the sun
 	var holes: Array = []
 	for q: Array in COINS:
@@ -239,7 +242,7 @@ static func school(z: Node3D) -> void:
 		k.flat("gl.frost", Cd.ring(20, q[2]), 5.68, false)
 		k.pop()
 		st.append([Vector3(c.x, 4.97, c.y), Vector3.DOWN, q[2], Color(1.0, 0.93, 0.80)])
-	z.stars("Coins", st, {"mid": r["c"], "floor": 0.0, "n": 4, "ap": 6.3, "top": 5.0, "half": v2(4.7, 6.3)}, {"air": 0.11, "spot": 0.85, "breath": 0.10, "kind": 3})
+	z.stars("Coins", st, {"mid": r["c"], "floor": 0.0, "n": 4, "ap": 6.3, "top": 5.0, "half": v2(4.7, 6.3)}, {"air": 0.11, "spot": 0.36, "breath": 0.10, "kind": 3})
 	z.area(Vector3(0.9, 4.75, -15.4), Vector3.DOWN, 6.5, 2.4, DAY, 0.55, 11.0, {"role": "day", "gi": 1.6, "fog": 0.2})
 	# across the room a wall one would like to put one's hand on: two ways in it, and behind each a place to sleep
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0.9, 0.0, -17.25)))
@@ -310,6 +313,7 @@ static func school(z: Node3D) -> void:
 	z.probe(Vector3(0.9, 2.4, -14.7), Vector3(9.6, 5.2, 12.8), {"interior": true, "box": true})
 	z.thing({"id": "envoys.school.town", "p": Vector3(0.6, 0.8, -13.4), "kind": "look", "reach": 2.8})
 	z.thing({"id": "envoys.school.wall", "p": Vector3(0.9, 1.5, -17.0), "kind": "look", "reach": 2.8})
+	z.thing({"id": "envoys.school.paint", "p": Vector3(5.6, 1.3, -10.6), "kind": "look", "reach": 2.8})
 	z.thing({"id": "envoys.school.coins", "p": Vector3(0.6, 0.2, -10.2), "kind": "look", "reach": 3.0})
 	z.thing({"id": "envoys.school.jars", "p": Vector3(4.9, 0.7, -12.7), "kind": "open", "reach": 2.0})
 
@@ -803,10 +807,11 @@ static func voth(z: Node3D) -> void:
 # ------------------------------------------------------------------ the kitchen, where they live
 static func pantry(z: Node3D) -> void:
 	var k: Cd = z.k
+	var wall: String = z.mats.call("like", "env.sea", "lw.#5a7f8c", {"smoke": Vector3(3.0, 5.6, 0.75)})
 	var win: Array = []
 	for x: float in [-6.6, -1.4, 4.2]:
-		win.append({"x": x, "y": 1.35, "w": 1.2, "h": 1.5, "head": "trap", "orders": [], "rev": "pt.wh", "deep": 0.70, "open": true, "sill": WOOD, "lamp": [DAY, 2.0, 12.0, 0.5]})
-	var r := Rooms.dress(z, "envoys.back", {"floor": {"key": "brk"}, "bands": [[0.0, 0.14, "smok.w", 0.02], [0.14, 99.0, "pt.wh"]], "ceil": {"k": "beams", "beam": TIMBER, "bracket": TIMBER, "gold": TIMBER, "gap": 1.35, "board": "smok.w", "h": 0.24, "w": 0.18}}, {"win": {0: win}})
+		win.append({"x": x, "y": 1.35, "w": 1.2, "h": 1.5, "head": "trap", "orders": [], "rev": "pt.wh", "deep": 0.70, "open": true, "sill": WOOD, "lamp": [DAY, 3.0, 13.0, 0.5]})
+	var r := Rooms.dress(z, "envoys.back", {"floor": {"key": "brk.s"}, "bands": [[0.0, 0.14, "smok.w", 0.02], [0.14, 99.0, wall]], "ceil": {"k": "beams", "beam": TIMBER, "bracket": TIMBER, "gold": TIMBER, "gap": 1.35, "board": "smok.w", "h": 0.24, "w": 0.18}}, {"win": {0: win}})
 	# the hearth, in the south wall's middle: one could roast a deer in it, and on feast days one of them does
 	Sets.on(z, r, 2, func(_L: float) -> void:
 		var x := 5.6
@@ -834,6 +839,8 @@ static func pantry(z: Node3D) -> void:
 			k.pop()
 			k.bx("iron", x - 1.2 + 0.6 * i - 0.010, 1.70 - 0.05 * (i % 2) + R, 1.085, x - 1.2 + 0.6 * i + 0.010, 1.93, 1.095, 0.0))
 	z.omni(Vector3(1.5, 0.75, -23.3), Color(1.0, 0.52, 0.20), 1.8, 9.0, {"gi": 1.2, "fog": 0.4, "flick": 1.0, "shadow": true})
+	_overhead(k)
+	z.thing({"id": "envoys.back.ceiling", "p": Vector3(5.5, 3.7, -28.0), "kind": "look", "reach": 4.6})
 	# hooks: six countries' coats
 	Sets.on(z, r, 1, func(L: float) -> void:
 		k.bx(WOOD, -L * 0.5 + 6.9, 1.86, 0.0, L * 0.5 - 0.5, 2.02, 0.03, 0.004)
@@ -861,7 +868,7 @@ static func pantry(z: Node3D) -> void:
 	k.pop()
 	for x: float in [1.0, 3.8]:
 		k.put(Parts.glass_lamp(k, 2.75, 1.0, "g.oil", "iron"), Transform3D(Basis.IDENTITY, Vector3(x, 4.74, -28.6)))
-		z.omni(Vector3(x, 1.85, -28.6), WARM, 1.2, 8.5, {"role": "eve", "by": 0.25, "gi": 1.4, "fog": 0.3})
+		z.omni(Vector3(x, 1.85, -28.6), WARM, 1.2, 8.5, {"role": "eve", "by": 0.45, "gi": 1.4, "fog": 0.3})
 	# what is kept: along the west wall
 	Sets.shelves(z, r, 3, -5.2, 5.2, 2.3, ["jars", "bowls", "jars", "baskets"], {"wood": WOOD, "d": 0.44})
 	# and at the other end four beds, each behind a board
@@ -873,13 +880,137 @@ static func pantry(z: Node3D) -> void:
 		if j < 3:
 			k.bx("floorw", x + 1.15, 0.0, -34.0, x + 1.20, 2.05, -31.7, 0.0, "b")
 			k.sol_box(x + 1.13, 0, -34.0, x + 1.22, 2.05, -31.7)
-	z.omni(Vector3(12.8, 3.0, -30.4), WARM, 0.9, 9.5, {"role": "eve", "by": 0.2, "gi": 1.3, "fog": 0.3})
+	z.omni(Vector3(12.8, 3.0, -30.4), WARM, 0.9, 9.5, {"role": "eve", "by": 0.45, "gi": 1.3, "fog": 0.3})
+	_what_they_brought(z, k)
 	k.put(Parts.glass_lamp(k, 1.5, 0.9, "g.oil", "iron"), Transform3D(Basis.IDENTITY, Vector3(12.8, 4.74, -30.4)))
 	z.probe(Vector3(7.1, 2.4, -28.1), Vector3(22.0, 5.2, 12.0), {"interior": true, "box": true})
 	z.thing({"id": "envoys.back.table", "p": Vector3(2.4, 0.9, -28.6), "kind": "look", "reach": 3.2})
 	z.thing({"id": "envoys.back.coats", "p": Vector3(17.7, 1.5, -24.6), "kind": "look", "reach": 3.0})
 	z.thing({"id": "envoys.back.pot", "p": Vector3(1.5, 0.95, -22.8), "kind": "use", "reach": 2.2})
 	z.thing({"id": "envoys.back.shelves", "p": Vector3(-3.5, 1.4, -28.1), "kind": "open", "reach": 2.4})
+
+
+## six trunks along the wall, as they came, and on each what one has from home to put over one's knees; a table to work at, wood for the fire, something to stand on by the beds
+static func _what_they_brought(z: Node3D, k: Cd) -> void:
+	var trunk := [["fe", "iron", "wo.#3d3f44", "wo.#6b6d70"], ["le.#6a4a30", "rope", "wo.#26335c", "wo.#7a4a2a"], ["wd.#7a5a2c", "brass", "wo.#a5762c", "wo.#7c2e24"], ["bark.r", "horn", "wo.#3e4a30", "wo.#5b4a38"], ["lq.bk", "gbeat", "wo.#3a1f47", "wo.#26202c"], ["wd.#2f4f49", "verd", "wo.#1f5a5a", "wo.#4a5a50"]]
+	for j in 6:
+		var x := 9.85 + 1.36 * j
+		var w: float = [1.05, 0.96, 1.12, 0.90, 1.08, 1.0][j]
+		var h: float = [0.52, 0.60, 0.50, 0.44, 0.56, 0.48][j]
+		k.push(Transform3D(Basis(Vector3.UP, PI + 0.03 * sin(j * 2.3)), Vector3(x, 0.0, -22.40)))
+		k.put(Holds.shut(k, "chest", {"w": w, "d": 0.56, "h": h, "of": trunk[j][0], "trim": trunk[j][1]}), Transform3D.IDENTITY)
+		k.put(Parts.folded(k, trunk[j][2], 0.62, 0.40, 3), Transform3D(Basis(Vector3.UP, 0.10 * cos(j * 1.7)), Vector3(-0.08, h + 0.004, 0.0)))
+		if j % 2 == 0:
+			k.put(Parts.folded(k, trunk[j][3], 0.54, 0.36, 2), Transform3D(Basis(Vector3.UP, -0.16), Vector3(-0.05, h + 0.090, 0.0)))
+		if j == 0:
+			k.put(Cats.cat(k, "round", 3), Transform3D(Basis(Vector3.UP, 0.8), Vector3(-0.04, h + 0.147, 0.0)))
+		k.sol_box(-w * 0.5, 0.0, -0.28, w * 0.5, h, 0.28)
+		k.pop()
+	z.thing({"id": "envoys.back.trunks", "p": Vector3(11.2, 0.75, -22.5), "kind": "look", "reach": 3.0})
+	# where the bread is made, for tomorrow
+	k.push(Transform3D(Basis(Vector3.UP, 0.06), Vector3(10.9, 0.0, -27.2)))
+	for i in 3:
+		k.bx("floorw", -1.25, 0.74, -0.42 + 0.28 * i + 0.003, 1.25, 0.81, -0.14 + 0.28 * i - 0.003, 0.006)
+	for q: Array in [[-1.05, -0.30], [1.05, -0.30], [-1.05, 0.30], [1.05, 0.30]]:
+		k.bx("floorw", q[0] - 0.05, 0.0, float(q[1]) - 0.05, q[0] + 0.05, 0.74, float(q[1]) + 0.05, 0.008, "t")
+	k.bx("floorw", -1.05, 0.18, -0.30, 1.05, 0.22, 0.30, 0.0)
+	k.sol_box(-1.25, 0, -0.42, 1.25, 0.81, 0.42)
+	for i in 7:
+		k.put(Kitchen._loaf(k), Transform3D(Basis(Vector3.UP, i * 0.9), Vector3(-0.98 + 0.30 * (i % 4) + 0.13 * int(i > 3), 0.81, -0.20 + 0.36 * int(i > 3))))
+	k.put(Shed.basket(k, "crust", 0.24), Transform3D(Basis.IDENTITY, Vector3(0.86, 0.81, 0.10)))
+	k.put(Parts.jar(k, 0.44, "terr", "terr"), Transform3D(Basis.IDENTITY, Vector3(-0.55, 0.22, 0.0)))
+	k.put(Parts.jar(k, 0.38, "gz.#5f6f68", "terr"), Transform3D(Basis.IDENTITY, Vector3(0.05, 0.22, 0.02)))
+	k.put(Shed.basket(k, "onion", 0.26), Transform3D(Basis.IDENTITY, Vector3(0.70, 0.22, 0.0)))
+	k.pop()
+	# the wood for the fire, split, its ends to the room
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	for i in 34:
+		var row := int(i / 7.0)
+		var x := 3.55 + 0.21 * (i % 7) + 0.10 * (row % 2) + rng.randf_range(-0.012, 0.012)
+		var y := 0.10 + 0.165 * row
+		var R := rng.randf_range(0.078, 0.095)
+		var o := Cd.ring(7, R, v2(x, y), rng.randf() * TAU)
+		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 0.0, -22.62 - rng.randf_range(0.0, 0.05))))
+		var m := PackedVector2Array()
+		for p: Vector2 in o:
+			m.append(v2(-p.x, p.y))
+		m.reverse()
+		k.plate("endg", m, 0.0)
+		k.rule("bark.r", Cd.up3(m, -0.58), Cd.up3(m, 0.0), 1.0, true)
+		k.pop()
+	k.sol_box(3.42, 0.0, -22.70, 5.10, 0.95, -22.02)
+	k.put(Parts.rug(k, "kl.brown", 6.6, 3.2), Transform3D(Basis.IDENTITY, Vector3(2.4, 0.0, -28.6)))
+	for j in 4:
+		k.put(Parts.rug(k, ["kl.hen", "kl.brown", "kl.awayo", "kl.hen"][j], 0.72, 1.5, "", ""), Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 3.0)), Vector3(9.3 + 2.35 * j - 0.88, 0.0, -32.7)))
+
+
+## overhead, on six poles under the beams, what six countries send their people: bread, peppers, cheese, fish, mushrooms, and the shells of something violet
+static func _overhead(k: Cd) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 6
+	for j in 6:
+		var zz: float = [-32.9, -31.2, -29.7, -27.5, -26.0, -24.7][j]
+		k.tube("husk", PackedVector3Array([Vector3(-3.75, 4.03, zz), Vector3(1.6, 4.0, zz + 0.02), Vector3(7.0, 4.01, zz - 0.01), Vector3(12.4, 3.99, zz + 0.02), Vector3(17.75, 4.03, zz)]), 0.024, 7, true)
+		for i in 9:
+			k.tube("rope", PackedVector3Array([Vector3(-3.2 + 2.55 * i, 4.0, zz), Vector3(-3.2 + 2.55 * i, 4.80, zz)]), 0.006, 4)
+		var eaten: float = [3.4, 5.2, 0.4, 8.8, 6.6, 2.2][j]      # (one begins over the table)
+		var x := -3.5
+		while x < 17.6:
+			if absf(x - eaten) > [0.9, 1.3, 0.5, 0.25, 0.7, 0.4][j]:
+				if j == 0:
+					k.put(_strand(k, 0), Transform3D(Basis(Vector3.UP, rng.randf_range(-0.42, 0.42)) * Basis(Vector3.RIGHT, rng.randf() * TAU) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.80, 1.16)), Vector3(x, 3.985, zz)))
+				else:
+					k.put(_strand(k, j), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(1.0, rng.randf_range(0.82, 1.18), 1.0)), Vector3(x, 3.985, zz)))
+			x += float([0.068, 0.19, 0.145, 0.095, 0.165, 0.135][j]) * rng.randf_range(0.85, 1.2)
+
+
+static func _strand(k: Cd, j: int) -> String:
+	var nm := "env_str_%d" % j
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 90 + j
+	if j == 0:      # rings of bread with a hole in them, as hard as the pole
+		p.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3.ZERO))
+		p.lathe("food.crust", PackedVector2Array([v2(0.034, -0.010), v2(0.120, -0.012), v2(0.131, 0.0), v2(0.120, 0.012), v2(0.034, 0.010), v2(0.034, -0.010)]), 16)
+		p.pop()
+		return nm
+	p.tube("rope", PackedVector3Array([Vector3(0, 0.02, 0), Vector3(0, -0.62, 0)]), 0.003, 4)
+	match j:
+		1:      # red peppers
+			for i in 46:
+				var a := i * 2.4 + rng.randf() * 0.5
+				var y := -0.05 - 0.0132 * i
+				var d := Vector3(cos(a), 0, sin(a))
+				p.tube("lq.#7d160f", PackedVector3Array([Vector3(0, y, 0) + d * 0.008, Vector3(0, y - 0.028, 0) + d * 0.046, Vector3(0, y - 0.085, 0) + d * rng.randf_range(0.045, 0.062)]), [0.006, 0.0105, 0.002], 4)
+		2:      # cheese, in dice, on a string: one sucks at a piece from here to the pass
+			for i in 13:
+				p.push(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.12, 0.12)), Vector3(0, -0.07 - 0.046 * i, 0)))
+				p.bx("lw.#cdb98c", -0.022, -0.019, -0.021, 0.022, 0.019, 0.021, 0.004)
+				p.pop()
+		3:      # fish, split and tied by the tail, two and two
+			for s: float in [-1.0, 1.0]:
+				p.push(Transform3D(Basis(Vector3.UP, s * 0.5) * Basis(Vector3.RIGHT, s * 0.09), Vector3(0, 0.0, s * 0.012)))
+				var o := PackedVector2Array([v2(-0.030, -0.045), v2(-0.008, -0.10), v2(-0.036, -0.20), v2(-0.046, -0.30), v2(-0.034, -0.40), v2(-0.012, -0.445), v2(0.012, -0.445), v2(0.034, -0.40), v2(0.046, -0.30), v2(0.036, -0.20), v2(0.008, -0.10), v2(0.030, -0.045), v2(0.0, -0.062)])
+				p.plate("lq.#75868c" if s > 0.0 else "lq.#8d938a", o, 0.004)
+				p.plate("lq.#8d938a" if s > 0.0 else "lq.#75868c", o, -0.004, {"back": true})
+				p.pop()
+		4:      # mushrooms, threaded through the middle
+			for i in 13:
+				var R := rng.randf_range(0.026, 0.044)
+				p.push(Transform3D(Basis(Vector3.RIGHT, rng.randf_range(-0.3, 0.3)) * Basis(Vector3.BACK, rng.randf_range(-0.3, 0.3)), Vector3(0, -0.07 - 0.043 * i, 0)))
+				p.lathe(["le.#6a4426", "le.#7d5733", "le.#543620"][i % 3], PackedVector2Array([v2(0.0, -0.012), v2(R * 0.5, -0.010), v2(R, -0.014), v2(R * 0.94, 0.002), v2(R * 0.5, 0.014), v2(0.0, 0.017)]), 9)
+				p.pop()
+		5:      # the shells of something violet, dried, one stuck in the other
+			for i in 10:
+				var R := rng.randf_range(0.030, 0.040)
+				p.push(Transform3D(Basis(Vector3.RIGHT, rng.randf_range(-0.2, 0.2)) * Basis(Vector3.BACK, rng.randf_range(-0.2, 0.2)), Vector3(0, -0.06 - 0.055 * i, 0)))
+				p.lathe("lq.#321539", PackedVector2Array([v2(R, -0.050), v2(R * 1.04, -0.020), v2(R * 0.80, 0.015), v2(R * 0.30, 0.028), v2(0.0, 0.030)]), 9)
+				p.lathe("lq.#5a3a4c", PackedVector2Array([v2(R, -0.050), v2(R * 0.92, -0.020), v2(0.0, 0.005)]), 9, 0.0, TAU, true)
+				p.pop()
+	return nm
 
 
 ## a chair from each room (whoever sits on it looks to +z)

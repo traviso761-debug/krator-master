@@ -32,8 +32,8 @@ const HUB := 4.44
 const HOME := 59.47                # degrees south
 const INK := "pt.#e8e0cc"
 const SLATE := "cu.#45443f"
-const SKY := "lw.#2f4d78"            # overhead, as the sky is before it is dark
-const WALL := "lw.#53799c"          # a blue lime, and what is drawn on it is white
+const SKY := "lw.#263650"            # overhead, as the sky is before it is dark
+const WALL := "lw.#3c5272"          # a deep blue lime, and what is drawn on it is white
 const BEDS := [-8.0, 0.0, 8.0]
 const TURN := 44.0                 # seconds for a day, when somebody turns the key
 
@@ -96,7 +96,7 @@ static func _lines(k: Cd, gone: Array, fr: Array) -> void:
 		k.quad(INK, a - s + up, b - s + up, b + s + up, a + s + up, N)
 		return true
 	for h in 24:
-		var wide := 0.0190 if h % 6 == 0 else 0.0130
+		var wide := 0.0270 if h % 6 == 0 else 0.0175
 		var line: Array = []
 		var was := edge(h, 0.0)
 		for i in range(1, M + 1):
@@ -145,7 +145,7 @@ static func _lines(k: Cd, gone: Array, fr: Array) -> void:
 			var ring := PackedVector3Array()
 			for c in 12:
 				var a := TAU * c / 12.0
-				ring.append(p + N * 0.0030 + (u * cos(a) + Vector3.UP * sin(a)) * 0.0125)
+				ring.append(p + N * 0.0030 + (u * cos(a) + Vector3.UP * sin(a)) * 0.0155)
 			k.face(INK, ring, N)
 
 
@@ -397,7 +397,7 @@ static func _place(z: Node3D, k: Cd, i: int) -> void:
 	k.put(_bed(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.03)))
 	z.bed(Vector3(0, 0.47, 1.12), Vector3.BACK)
 	k.put(_chest(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 2.42)))
-	k.put(Parts.rug(k, "rp.#a8321f", 0.78, 1.75, "rp.#e0c48a", ""), Transform3D(Basis.IDENTITY, Vector3(-0.98, 0.0, 1.12)))
+	k.put(Parts.rug(k, "rp.#6e2a20", 0.78, 1.75, "rp.#a58a5c", ""), Transform3D(Basis.IDENTITY, Vector3(-0.98, 0.0, 1.12)))
 	# a board over the head, two pegs, and what hangs on them
 	k.bx("wal", -0.66, 1.50, 0.0, 0.66, 1.526, 0.21, 0.004, "n")
 	for s: float in [-0.50, 0.50]:
@@ -437,7 +437,7 @@ static func _bed(k: Cd) -> String:
 		p.bx("wal", -0.476, float(q[3]) - 0.045, q[0], 0.476, q[3], q[1], 0.004, "ew")
 	p.bx("bu.cm", -0.48, 0.30, 0.05, 0.48, 0.335, 2.02, 0.0, "")
 	p.put(Parts.cushion(p, "mu.cm", 0.95, 1.94, 0.13, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.335, 1.035)))
-	p.put(Parts.cushion(p, "wo.#c8761c", 0.985, 1.40, 0.052, "wo.#c8761c"), Transform3D(Basis.IDENTITY, Vector3(0, 0.452, 1.300)))
+	p.put(Parts.cushion(p, "wo.#8f6430", 0.985, 1.40, 0.052, "wo.#8f6430"), Transform3D(Basis.IDENTITY, Vector3(0, 0.452, 1.300)))
 	p.put(Parts.cushion(p, "mu.wh", 0.990, 0.24, 0.058, "mu.wh"), Transform3D(Basis.IDENTITY, Vector3(0, 0.453, 0.640)))
 	p.put(Parts.pillow(p, "mu.wh", 0.64, 0.38, 0.12), Transform3D(Basis(Vector3.RIGHT, -0.07), Vector3(0, 0.450, 0.29)))
 	p.settle()

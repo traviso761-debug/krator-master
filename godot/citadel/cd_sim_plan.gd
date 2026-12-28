@@ -117,11 +117,11 @@ const PEOPLE := [
 		"4": "5.50 EAT; 6.50 WORK guard.drill.captain; 8.10 WORK guard.arms; 11.50 EAT; 17.30 EAT company; 18.20 FREE ~guard; 21.40 SLEEP",
 		"5": "5.50 EAT; 6.50 WORK guard.drill.captain; 8.10 WORK guard.arms; 11.50 EAT; 12.50 REST; 25.20 SLEEP", "6": "8.20 EAT; 13.10 EAT; 14 REST; 17.50 WORK guard.drill.captain; 19 EAT; 20 FREE ~guard; 21.40 SLEEP"}],
 	["guard.a", "of the guard, the morning watch", 4, "", "guard", "guard.barrack", "barrack", 0.3, {
-		"*": "4.50 EAT; 6.40 WORK court.guards; 11.40 EAT company; 12.30 WORK court.guards; 14.10 FREE ~guard; 17.50 WORK guard.drill; 19 EAT; 19.50 FREE ~guard; 21 SLEEP",
-		"6": "5.40 EAT; 7.30 WORK court.guards; 11.40 EAT company; 12.30 WORK court.guards; 14 FREE guard.bench+forest.lie; 17.50 WORK guard.drill; 19 EAT; 19.50 FREE ~guard; 21 SLEEP"}],
+		"*": "4.50 EAT; 6.40 WORK court.guards+gate.watch*30; 11.40 EAT company; 12.30 WORK court.guards+gate.watch*30; 14.10 FREE ~guard; 17.50 WORK guard.drill; 19 EAT; 19.50 FREE ~guard; 21 SLEEP",
+		"6": "5.40 EAT; 7.30 WORK court.guards+gate.watch*30; 11.40 EAT company; 12.30 WORK court.guards+gate.watch*30; 14 FREE guard.bench+forest.lie; 17.50 WORK guard.drill; 19 EAT; 19.50 FREE ~guard; 21 SLEEP"}],
 	["guard.b", "of the guard, the evening watch", 4, "", "guard", "guard.barrack", "barrack", 0.3, {
-		"*": "5.50 EAT; 6.50 WORK guard.drill; 8.10 FREE ~guard; 11.30 EAT; 13.50 WORK court.guards; 17 EAT company; 18 WORK talar.guard; 21.40 SLEEP",
-		"3": "5.50 EAT; 6.50 WORK guard.drill; 8.10 FREE ~guard; 11.30 EAT; 13.50 WORK court.guards; 16.30 EAT company; 18 WORK talar.guard; 21.40 SLEEP",
+		"*": "5.50 EAT; 6.50 WORK guard.drill; 8.10 FREE ~guard; 11.30 EAT; 13.50 WORK court.guards+gate.watch*30; 17 EAT company; 18 WORK talar.guard; 21.40 SLEEP",
+		"3": "5.50 EAT; 6.50 WORK guard.drill; 8.10 FREE ~guard; 11.30 EAT; 13.50 WORK court.guards+gate.watch*30; 16.30 EAT company; 18 WORK talar.guard; 21.40 SLEEP",
 		"5": "5.50 EAT; 6.50 WORK guard.drill; 8.10 FREE ~guard; 11.30 EAT; 12.20 REST; 16.30 EAT; 25.30 SLEEP"}],
 	["guard.c", "of the guard, the Dome's watch", 3, "", "guard", "guard.barrack", "barrack", 0.3, {
 		"*": "6 EAT; 8 WORK dome.guards; 12 EAT dome@dome.servery; 12.40 WORK dome.guards; 16.10 FREE ~guard; 17.50 WORK guard.drill; 19 EAT; 20 FREE ~guard; 21.30 SLEEP"}],
@@ -314,7 +314,7 @@ const PEOPLE := [
 	["guest.voth", "from Voth, about a matter of spoons", 2, "", "envoy", "envoys.voth", "envoys", 0.0, {
 		"*": "7.20 EAT; 8.30 FREE envoys.voth; 10.20 FREE waiting.tile+waiting.cabinet; 12.30 EAT; 13.40 FREE rills.benches+envoys.hall; 15.40 FREE night.walk+court.iwan.w; 18.40 EAT; 19.40 FREE envoys.voth+envoys.hall; 22 SLEEP", "5": "7.30 EAT; 8.40 FREE envoys.voth; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
 	["housefolk", "of the Envoys' house", 4, "", "maid", "envoys.back", "envoys", 0.4, {
-		"*": "5.10 EAT; 5.50 WORK envoys.sand+envoys.pantry+envoys.pot*60; 11.30 EAT; 12.20 WORK envoys.pantry+envoys.hall*60; 16 FREE envoys.porch+rills.benches; 18 EAT; 18.40 WORK envoys.pantry; 20.40 SLEEP"}],
+		"*": "5.10 EAT; 5.50 WORK envoys.sand+envoys.pantry+envoys.pot*60; 11.30 EAT; 12.20 WORK envoys.horns+envoys.pantry+envoys.hall*60; 16 FREE envoys.porch+rills.benches; 18 EAT; 18.40 WORK envoys.horns+envoys.pantry; 20.40 SLEEP"}],
 
 	# ------------------------------------------------ from the town, in at the gate in the morning and out at it before dark
 	["counter", "of Counting Street", 4, "", "clerk", "town", "town", 0.1, {
@@ -324,7 +324,7 @@ const PEOPLE := [
 	["stonesitter", "who has a place-stone in the court", 3, "", "countrywoman", "town", "town", 0.0, {
 		"*": "6 EAT; 8 DUTY court.trees; 12 PACK court.trees; 12.40 DUTY court.trees; 16.30 HOME; 18.20 EAT; 20.40 SLEEP"}],
 	["merchant", "a merchant of the Golden Tears", 2, "", "envoy", "town", "town", 0.0, {
-		"*": "7 EAT; 9.20 FREE waiting.loggia+waiting.tile; 12.30 EAT ushers; 13.20 FREE wheel.opal+waiting.cabinet; 16 HOME; 18.30 EAT; 21.40 SLEEP", "4": "5 EAT; 18.30 EAT; 21 SLEEP", "5": "8 EAT; 10.20 FREE waiting.loggia+waiting.tile; 12.30 EAT ushers; 13.20 FREE wheel.opal+waiting.cabinet; 25.20 SLEEP",
+		"*": "7 EAT; 9.20 FREE waiting.loggia+waiting.tile+wheel.gold; 12.30 EAT ushers; 13.20 FREE wheel.opal+wheel.gold+waiting.cabinet; 16 HOME; 18.30 EAT; 21.40 SLEEP", "4": "5 EAT; 18.30 EAT; 21 SLEEP", "5": "8 EAT; 10.20 FREE waiting.loggia+waiting.tile; 12.30 EAT ushers; 13.20 FREE wheel.opal+waiting.cabinet; 25.20 SLEEP",
 		"6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["messenger", "a messenger of the gate", 1, "", "stable", "town", "town", 0.5, {
 		"*": "5.40 EAT; 6.50 WORK gate.names.front; 9 WORK waiting.corridor+talar.book+court.clerks.stand*30; 12 EAT company; 13 WORK gate.names.front+mint.hall.payees+seals.hall*40; 16.40 HOME; 18.20 EAT; 21 SLEEP"}],
@@ -333,16 +333,20 @@ const PEOPLE := [
 		"*": "6 EAT; 8 DUTY court.stones; 12.10 PACK court.stones; 12.40 DUTY court.stones; 16.50 HOME; 18.40 EAT; 20.50 SLEEP",
 		"6": "8 EAT; 10.10 FREE court.trees+court.arcade.e+court.iwan.w; 13 PACK court.trees+court.arcade.e+court.arcade.w; 13.40 FREE court.arcade.w+court.fountain; 15.40 HOME; 18 EAT; 21 SLEEP"}],
 	["visitor", "from the town", 12, "", "towns", "town", "town", 0.0, {
-		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll+court.iwan.w+court.iwan.e; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+court.fountain+court.trees+court.arcade.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
+		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll+court.iwan.w+court.iwan.e+gate.wheel.w; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+court.fountain+court.trees+court.arcade.e+gate.wheel.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
 	["child.town", "from the town", 3, "", "child", "town", "town", 0.0, {
 		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.fountain+court.stroll+court.trees; 16.20 HOME; 18.30 EAT; 20 SLEEP"}],
 	# (they have been sent for, and wait their way from the room with the sundial to the one where the light goes over the wall: the waiting wing's own people, PLAN.md section 7)
 	["caller", "who has been sent for", 11, "", "caller", "town", "town", 0.0, {
 		"*": "7 EAT; 9.10 DUTY waiting.loggia+waiting.felt+waiting.tile*50; 12.10 PACK waiting.tile+waiting.felt; 12.50 DUTY waiting.tile+waiting.cabinet+waiting.glass*65; 16.10 HOME; 18.30 EAT; 21.20 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
+	["usher.talar", "the usher of the great porch", 1, "", "usher", "town", "town", 0.0, {
+		"*": "6.40 EAT; 8.20 WORK talar.usher; 12.10 EAT ushers; 12.50 WORK talar.usher; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	["guard.porch", "of the guard, before the hall's door", 2, "", "guard", "town", "town", 0.0, {
+		"*": "6.10 EAT; 8 WORK talar.guard; 12 EAT company; 12.40 WORK talar.guard; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["buyer", "with business in Counting Street", 7, "", "towns", "town", "town", 0.0, {
 		"*": "8 EAT; 9.50 DUTY street.counters.front+street.talk+street.benches*30; 12 PACK street.benches; 12.40 DUTY street.counters.front+street.orchard+street.talk*30; 15.50 HOME; 18.30 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["gazer", "who has come up for the view", 5, "", "towns", "town", "town", 0.0, {
-		"*": "8.10 EAT; 10 DUTY gate.view+gate.sofa.w+gate.kiosk.w*35; 12.10 PACK gate.sofa.w+gate.sofa.e; 12.50 DUTY gate.view+gate.sofa.e+gate.kiosk.e*35; 16.50 HOME; 18.40 EAT; 21.20 SLEEP"}],
+		"*": "8.10 EAT; 9.30 DUTY gate.wheel.w; 10 DUTY gate.view+gate.sofa.w+gate.kiosk.w*35; 12.10 PACK gate.sofa.w+gate.sofa.e; 12.50 DUTY gate.view+gate.sofa.e+gate.kiosk.e*35; 16.10 DUTY gate.wheel.e; 16.50 HOME; 18.40 EAT; 21.20 SLEEP"}],
 	["weeder", "who comes up by the day to weed the Bowl", 3, "f", "gardener", "town", "town", 0.6, {
 		"*": "5.20 EAT; 7.10 WORK bowl.work; 11.50 PACK bowl.benches; 12.30 WORK bowl.work; 15.50 HOME; 18 EAT; 20.40 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["tuner", "who keeps the house's instruments in tune", 1, "", "towns", "town", "town", 0.1, {

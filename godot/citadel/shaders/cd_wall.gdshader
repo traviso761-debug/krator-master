@@ -23,6 +23,7 @@ uniform float rough_min = 0.2;
 uniform float spec = 0.35;
 uniform vec3 smoke = vec3(0.0);                // lamps burn under it: from this height (the zone's metres) it is brown, from that it is black; how much
 uniform float arm = 0.0;                       // ... and somebody scrubs it as high as they reach: so far apart are the places they stood in (metres)
+uniform float hand = 0.0;                      // so high (metres) people go along it with a hand: there it is darker, and smooth
 varying float side;
 varying float tall;
 varying float along;
@@ -68,6 +69,12 @@ void fragment() {
 		c *= mix(vec3(1.0), vec3(0.42, 0.285, 0.175), smoothstep(0.0, 0.55, s));
 		c = mix(c, vec3(0.0110, 0.0088, 0.0068) * (0.75 + 0.5 * l), smoothstep(0.28, 1.0, s));
 		r = mix(r, 0.60, s);
+	}
+	if (hand > 0.0) {
+		float d = (-UV.y - hand - 0.045 * sin(UV.x * 0.9 + 1.0) - slow * 0.07) / 0.060;
+		float b = exp(-0.5 * d * d) * side * smoothstep(-0.45, 0.55, c1 * 3.0 + 0.40 * sin(UV.x * 1.3) + 0.15 * sin(UV.x * 3.7)) * clamp(0.55 + 0.45 * l, 0.0, 1.2);
+		c *= mix(vec3(1.0), vec3(0.50, 0.42, 0.33), b * 0.50);
+		r = mix(r, 0.40, b * 0.7);
 	}
 	ALBEDO = c;
 	NORMAL_MAP = texture(nrm, uv).rgb;

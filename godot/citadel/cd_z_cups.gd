@@ -276,7 +276,7 @@ static func _cups(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ the valets
-const YOLK := "lw.#ab8b49"
+const YOLK := "lw.#a68d58"
 const NIGHT := "lw.#3f619c"
 static func _valets(z: Node3D) -> void:
 	var k: Cd = z.k
@@ -337,7 +337,7 @@ static func _valets(z: Node3D) -> void:
 	z.bed(Vector3(-0.02, 0.77, 0.55), Vector3.LEFT)
 	k.pop()
 	# the long table: boots, brushes, somebody's cards; a line of bells on springs, each with a colour under it
-	Rooms.furnish(z, r, [["xanadu_common_table", 0.6, -4.4, 90.0], ["xanadu_common_table", 0.6, -2.5, 90.0], ["xanadu_common_bench", -0.4, -4.0, 90.0], ["xanadu_common_bench", 1.6, -4.2, 90.0], ["xanadu_common_hearth", -1.4, 8.6, 180.0], ["xanadu_common_chest", 3.0, 8.7, 180.0], ["xanadu_common_wall_shelves", 5.6, -8.7, 0.0], ["xanadu_common_robe_rack", 5.6, -7.0, -90.0], ["xanadu_common_stool", -0.4, 6.0, 20.0], ["xanadu_common_stool", -2.2, 6.3, 70.0], ["xanadu_common_low_table", -1.4, 5.2, 0.0]])
+	Rooms.furnish(z, r, [["xanadu_common_table", 0.6, -4.4, 90.0], ["xanadu_common_table", 0.6, -2.5, 90.0], ["xanadu_common_bench", -0.4, -4.0, 90.0], ["xanadu_common_bench", 1.6, -4.2, 90.0], ["xanadu_common_hearth", -1.4, 8.6, 180.0], ["xanadu_common_chest", 3.0, 8.7, 180.0], ["xanadu_common_wall_shelves", 5.6, -8.7, 0.0], ["xanadu_common_robe_rack", 5.6, -7.0, -90.0], ["xanadu_common_stool", -0.4, 6.0, 20.0], ["xanadu_common_stool", -2.2, 6.3, 70.0], ["xanadu_common_low_table", -1.4, 5.2, 0.0]], {"lacquer": "wal", "gold": "brass", "cloth": "wo.#6d4a2c", "wood": "wal", "ceramic": "cu.#6f695e"})
 	for j in 7:
 		k.put(Sets.boots(k, "le." + ["#4a1d16", "#17120f", "#3a2a1a", "#2b1713", "#201d1e", "#5b3f27", "#33241a"][j]), Transform3D(Basis(Vector3.UP, 0.2 * sin(j * 2.0)), Rooms.p3(r, 3.0 + 0.42 * j, 0.0, -8.75)))
 	k.put(Sets.boots(k, "go"), Transform3D(Basis(Vector3.UP, 0.4), Rooms.p3(r, 0.6, 0.80, -4.6)))
