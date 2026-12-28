@@ -53,7 +53,7 @@ const EIGHT := [[0.0, "arrival", "LS-008"], [45.0, "table", "LS-001"], [90.0, "c
 ## COLUMNS, where a builder has to put them: room -> {at: [[x, z]...] in the zone's axes, r: half its breadth, clear: what must be free between any two and
 ## the walls it does not touch}. No column stands in a public room that is not here
 const COLS := {
-	"hal.forty": {"at": [[-19.5, -7], [-6.5, -7], [6.5, -7], [19.5, -7], [-19.5, 7], [-6.5, 7], [6.5, 7], [19.5, 7]], "r": 1.35, "clear": 10.0},
+	"hal.forty": {"at": [[-19.5, -9], [-6.5, -9], [6.5, -9], [19.5, -9], [-19.5, 9], [-6.5, 9], [6.5, 9], [19.5, 9]], "r": 1.35, "clear": 10.0},      # (each in the middle of a bay of the old forty: ls_z_hall.gd)
 }
 
 
@@ -167,11 +167,12 @@ const ZONES := {
 ## WHERE TWO ZONES CAN SEE ONE ANOTHER, for those that do so at a door or a window only: [one, other, how near the eye has to be (m), the places (world)].
 ## Every other pair goes by `sees`
 const JOINTS := [
-	["hall", "chapels", 14.0, [Vector3(-16, 32.6, 58), Vector3(16, 32.6, 58)]],
-	["hall", "debate", 16.0, [Vector3(-26.6, 32.6, 38.5)]],
-	["hall", "readers", 14.0, [Vector3(-26.6, 32.6, 46.2)]],
-	["hall", "testimony", 14.0, [Vector3(26.6, 32.6, 46.2)]],
-	["hall", "welcome", 16.0, [Vector3(26.6, 32.6, 38.5)]],
+	["hall", "chapels", 14.0, [Vector3(-13, 32.6, 58), Vector3(13, 32.6, 58)]],
+	["hall", "debate", 16.0, [Vector3(-26.6, 32.6, 39)]],
+	["hall", "readers", 14.0, [Vector3(-26.6, 32.6, 45)]],
+	["hall", "testimony", 14.0, [Vector3(26.6, 32.6, 45)]],
+	["hall", "welcome", 16.0, [Vector3(26.6, 32.6, 39)]],
+	["hall", "assembly", 34.0, [Vector3(0, 41, 62)]],      # (the thread, from the hall's floor, through the Round and both its doors)
 	["round", "table", 12.0, [Vector3(17.4, 41.6, 74.6)]],
 	["round", "garden", 12.0, [Vector3(-17.4, 41.6, 74.6)]],
 	["round", "cells", 12.0, [Vector3(25.3, 41.6, 92)]],
@@ -220,14 +221,14 @@ static func rooms() -> Array:
 	add.call("cha.lamps", "chapels", "The Lamp Hall", 1, 0.0, 7.6, rect(7, 0, 25, 14), {"density": 10.0})
 	add.call("cha.low", "chapels", "The Low Way", 1, 0.0, 3.2, rect(-6.2, 9.8, 6.2, 13), {"density": 20.0})
 	# ---- west: to ask
-	add.call("deb.lobby", "debate", "The Two Doors", 1, 0.0, 3.6, rect(17, 5.5, 18.8, 9.5), {"density": 20.0})
+	add.call("deb.lobby", "debate", "The Two Doors", 1, 0.0, 3.6, rect(17, 6, 18.8, 10), {"density": 20.0})
 	add.call("deb.court", "debate", "The Court of Open and Shut", 1, 0.0, 40.0, rect(-16, -12, 16, 12), {"open": true, "density": 6.0})
 	add.call("deb.gallery", "debate", "The Gallery of the Undecided", 1, 5.4, 34.0, rect(-16, -12, 16, 12), {"open": true, "density": 8.0})
-	add.call("rea.cloaks", "readers", "Cloaks and Slips", 1, 0.0, 4.2, rect(6, -19.6, 18.8, -14), {"density": 10.0})
+	add.call("rea.cloaks", "readers", "Cloaks and Slips", 1, 0.0, 4.2, rect(6, -20.6, 18.8, -14), {"density": 10.0})
 	add.call("rea.hall", "readers", "The Reading Room", 1, 0.0, 7.8, rect(-16, -12, 16, 12), {"density": 8.0})
 	add.call("rea.answers", "readers", "The Answers", 1, 0.0, 5.0, rect(-32, -10, -18, 10), {"density": 20.0})
 	# ---- east: to give
-	add.call("wel.lobby", "welcome", "The Bowing Step", 1, 0.0, 3.6, rect(-16.8, 5.5, -15, 9.5), {"density": 20.0})
+	add.call("wel.lobby", "welcome", "The Bowing Step", 1, 0.0, 3.6, rect(-16.8, 6, -15, 10), {"density": 20.0})
 	add.call("wel.hall", "welcome", "The Hall of Welcome", 1, 0.0, 8.2, rect(-14, -12, 14, 12), {"density": 8.0})
 	add.call("wel.gifts", "welcome", "What Was Given", 1, 0.0, 5.2, rect(15.2, -12, 19.8, 12), {"density": 12.0})
 	add.call("wel.moss", "welcome", "The Moss Court", 1, 0.0, 40.0, rect(21, -3, 35, 12), {"open": true, "density": 20.0})
@@ -235,7 +236,7 @@ static func rooms() -> Array:
 		add.call("wel.g%d" % (k + 1), "welcome", ["The Room of the Envoy", "The Room of the Second Envoy", "The Scholar's Room"][k], 1, 0.0, 3.6, rect(21 + 4.9 * k, -12, 25.2 + 4.9 * k, -4.2), {"density": 15.0})
 		add.call("wel.g%d" % (k + 4), "welcome", ["The Room with the Good Bed", "The Room Nobody Asks For", "The Room of the One Who Stayed"][k], 1, 0.0, 3.6, rect(36.2, -12 + 8.2 * k, 46, -4.4 + 8.2 * k), {"density": 20.0})
 	add.call("wel.bath", "welcome", "The Guests' Bath", 1, 0.0, 3.6, rect(32, 13.4, 46, 19.4), {"density": 12.0})
-	add.call("tes.wait", "testimony", "The Bench", 1, 0.0, 4.2, rect(-16.8, -14.6, -4, -9), {"density": 5.0})
+	add.call("tes.wait", "testimony", "The Bench", 1, 0.0, 4.2, rect(-16.8, -15.6, -4, -9), {"density": 5.0})
 	add.call("tes.hall", "testimony", "The Hall of Testimony", 1, 0.0, 7.8, rect(-14, -7, 14, 9), {"density": 20.0})
 	add.call("tes.secretary", "testimony", "The Secretary of the Order", 3, 0.0, 5.0, rect(16, -7, 30, 7), {"density": 15.0})
 	# ---- the Closed Ward: it looks like the front's blank west end
@@ -409,14 +410,14 @@ const LINKS := [
 	{"a": "ask.way", "b": "hal.forty", "kind": "open", "at": [0, 31, 26.5], "w": 4.4, "h": 4.2},
 	{"a": "hal.forty", "b": "hal.stair", "kind": "open", "at": [0, 35.2, 57.5], "w": 10.0, "h": 11.0},
 	{"a": "hal.stair", "b": "rou.n", "kind": "open", "at": [0, 40, 67.7], "w": 6.0, "h": 6.0},
-	{"a": "hal.forty", "b": "deb.lobby", "kind": "door", "at": [-26.6, 31, 38.5], "w": 2.6, "h": 3.3},
-	{"a": "deb.lobby", "b": "deb.court", "kind": "door", "at": [-29.5, 31, 38.5], "w": 2.6, "h": 3.3},
+	{"a": "hal.forty", "b": "deb.lobby", "kind": "door", "at": [-26.6, 31, 39], "w": 2.6, "h": 3.3},
+	{"a": "deb.lobby", "b": "deb.court", "kind": "door", "at": [-29.5, 31, 39], "w": 2.6, "h": 3.3},
 	{"a": "deb.court", "b": "deb.gallery", "kind": "stair", "at": [-46, 36.4, 31], "w": 1.4, "h": 3.0},
-	{"a": "hal.forty", "b": "rea.cloaks", "kind": "door", "at": [-26.6, 31, 46.2], "w": 2.6, "h": 3.3},
+	{"a": "hal.forty", "b": "rea.cloaks", "kind": "door", "at": [-26.6, 31, 45], "w": 2.6, "h": 3.3},
 	{"a": "rea.cloaks", "b": "rea.hall", "kind": "door", "at": [-34, 31, 51], "w": 2.4, "h": 3.2},
 	{"a": "rea.hall", "b": "rea.answers", "kind": "open", "at": [-63, 31, 64], "w": 2.0, "h": 3.0},
-	{"a": "hal.forty", "b": "wel.lobby", "kind": "door", "at": [26.6, 31, 38.5], "w": 2.6, "h": 3.3},
-	{"a": "wel.lobby", "b": "wel.hall", "kind": "door", "at": [29.5, 31, 38.5], "w": 2.6, "h": 3.3},
+	{"a": "hal.forty", "b": "wel.lobby", "kind": "door", "at": [26.6, 31, 39], "w": 2.6, "h": 3.3},
+	{"a": "wel.lobby", "b": "wel.hall", "kind": "door", "at": [29.5, 31, 39], "w": 2.6, "h": 3.3},
 	{"a": "wel.hall", "b": "wel.gifts", "kind": "open", "at": [58.6, 31, 31], "w": 2.4, "h": 3.4},
 	{"a": "wel.gifts", "b": "wel.moss", "kind": "door", "at": [64.4, 31, 35.5], "w": 1.8, "h": 2.6},
 	{"a": "wel.moss", "b": "wel.g1", "kind": "door", "at": [67.1, 31, 27.4], "w": 1.0, "h": 2.2},
@@ -426,11 +427,11 @@ const LINKS := [
 	{"a": "wel.moss", "b": "wel.g5", "kind": "door", "at": [79.6, 31, 31.4], "w": 1.0, "h": 2.2},
 	{"a": "wel.moss", "b": "wel.g6", "kind": "door", "at": [79.6, 31, 39.4], "w": 1.0, "h": 2.2},
 	{"a": "wel.moss", "b": "wel.bath", "kind": "door", "at": [77.6, 31, 43.7], "w": 1.0, "h": 2.2},
-	{"a": "hal.forty", "b": "tes.wait", "kind": "door", "at": [26.6, 31, 46.2], "w": 2.6, "h": 3.3},
+	{"a": "hal.forty", "b": "tes.wait", "kind": "door", "at": [26.6, 31, 45], "w": 2.6, "h": 3.3},
 	{"a": "tes.wait", "b": "tes.hall", "kind": "door", "at": [34, 31, 51], "w": 1.8, "h": 2.6},
 	{"a": "tes.hall", "b": "tes.secretary", "kind": "door", "at": [59, 31, 60], "w": 1.2, "h": 2.4, "gate": "the Secretary's clerk"},
-	{"a": "hal.forty", "b": "cha.founders", "kind": "open", "at": [-16, 31, 58], "w": 2.4, "h": 3.6},
-	{"a": "hal.forty", "b": "cha.lamps", "kind": "open", "at": [16, 31, 58], "w": 2.4, "h": 3.6},
+	{"a": "hal.forty", "b": "cha.founders", "kind": "open", "at": [-13, 31, 58], "w": 2.4, "h": 3.6},
+	{"a": "hal.forty", "b": "cha.lamps", "kind": "open", "at": [13, 31, 58], "w": 2.4, "h": 3.6},
 	{"a": "cha.founders", "b": "cha.low", "kind": "open", "at": [-6.6, 31, 70.4], "w": 1.8, "h": 2.5},
 	{"a": "cha.low", "b": "cha.lamps", "kind": "open", "at": [6.6, 31, 70.4], "w": 1.8, "h": 2.5},
 	# the wheel

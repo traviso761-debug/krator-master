@@ -116,9 +116,12 @@ inside: loops, so that nothing is walked back through twice.
 4. **The Asking**: a passage 4.8 m wide, 12 m long and 4.2 m high through a wall one could live in. Dark. One lamp, one desk, one
    question. This is the tightening.
 5. **The Hall of Forty**: 52 x 30 m and 17 m high, full of sun from over one's shoulder. *Forty pillars, standing in eight*: eight
-   great bundles of five shafts, 13 and 14 m apart on centre, so 10 m and more is clear between them and one sees across. (There used
-   to be forty, evenly spaced. Visitors got lost. The house's own note says what it cost to gather them, and that the roof was never
-   told.) Eight doors: to ask (Debate, Reading Room), to give (Welcome, Testimony), to honour (Founders, Lamps), in, and on.
+   great bundles of five shafts leaning round one axis, tied at the waist with a rope of brass: each is an hourglass. They stand 13 and
+   18 m apart on centre, so 10 m and more is clear between them and one sees across. (There used to be forty, evenly spaced. Visitors
+   got lost. The house's own note says what it cost to gather them, and that the roof was never told: the beams still end in forty
+   capitals over nothing, the floor still has forty round stones, and at dusk a novice sets a lamp on each: four go on the lowest step,
+   for the four that are under the stair.) Everything in the room stands on the old forty's lines: eight beams, seven windows between
+   them, the doors in the bays, each bundle in the middle of four that were. Eight doors: to ask (Debate, Reading Room), to give (Welcome, Testimony), to honour (Founders, Lamps), in, and on.
 6. **The White Stair** rises out of the hall's floor between the last two bundles, 9 m, narrowing a little as it goes, and at its
    head, in the dark, is a bright upright line that turns out to be falling.
 7. **The Assembly.** Where the axis of the whole house, 290 m long, stands on end.
