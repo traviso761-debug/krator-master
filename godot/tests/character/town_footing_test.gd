@@ -13,18 +13,19 @@ extends SceneTree
 ## crowd's own rule.
 
 const Crowd := preload("res://krator/sim_crowd.gd")
+const Footing := preload("res://krator/sim/town/ktown_footing.gd")
 const TOWNS := ["battered_port", "erewhon"]
 const HAND := 0.10                          # m: a hand's width
 const TALL := 1.6                           # m: a surface no more than this over the feet goes through the body
 const LOOK := 100.0                         # m: whoever stands in one such square is looked at from its middle (its corners are
                                             # nearer than a sim gives bodies: 75 m, 80 m)
 const FAR := Vector3(1e6, 0.0, 1e6)
-## the bodies there are for each of a sim's groups: more than it draws in play, so that nobody near the viewer goes without one
-const POOL := {"town": 500, "guard": 300, "raider": 40}
-## the share of the steps of those on their way that may be off. The port's ways run through some houses' walls and basins and over
-## the sea to the vault, where nothing is drawn to walk on (2.3 in a hundred, 2026-12-25), Erewhon's avenue through the golden way's
-## stair (0.2 in a hundred). It may only fall
-const ASTRAY := {"battered_port": 0.04, "erewhon": 0.005}
+## the bodies there are for each of a sim's groups: more than it draws in play, so that nobody near the viewer goes without one (nine
+## hundred of the port's meet at its market hall at seven in the morning)
+const POOL := {"town": 1000, "guard": 300, "raider": 40}
+## the share of the steps of those on their way that may be off: none of the port's, whose ways are looked up round what stands
+## between (battered_port/bp_legs.gd); Erewhon's avenue runs through the golden way's stair (0.2 in a hundred). It may only fall
+const ASTRAY := {"battered_port": 0.0, "erewhon": 0.005}
 ## the heroes of a town, who stand in it but not in its crowd
 const HEROES := {"battered_port": "res://battered_port/bp_heroes.gd"}
 
@@ -239,7 +240,7 @@ func _initialize() -> void:
 	_give_it_feet()
 	_a_day()
 	for r: Dictionary in stood.values() + walked.values():
-		drawn.want(Vector2(r["feet"].x, r["feet"].z))
+		drawn.want(_at(r["feet"]))
 	_control(true)
 	var T: RefCounted = scene.get("town")
 	# (VaultHood is the outer face of the sea vault's one sheet of rock, VaultShell its inner: a ceiling, not stone round anybody)
@@ -350,12 +351,18 @@ func _look_at_heroes(heroes: Node3D, hour: float) -> void:
 			"feet": Vector3(p.x, float(heroes.call("_y_at", p, at)), p.y)}
 
 
+## where what is drawn at somebody's feet is read: 2 mm off, as the sim's own helper reads it (at the edge of a step the two would
+## otherwise differ by the step)
+func _at(feet: Vector3) -> Vector2:
+	return Vector2(feet.x, feet.z) + Footing.HAIR
+
+
 ## how far these feet are from what is drawn: [metres over it (sunk in it: below 0), what it is, are they off]
 func _off(feet: Vector3) -> Array:
 	var on: Array = []
 	var under: Array = []
 	var across: Array = []
-	for h: Array in drawn.at(Vector2(feet.x, feet.z)):
+	for h: Array in drawn.at(_at(feet)):
 		var d: float = h[0] - feet.y
 		if d > TALL:
 			# (what is over the head: a water, a ground or a street that faces up is all round them, one that faces down is a
@@ -387,11 +394,11 @@ func _control(ask: bool) -> void:
 		var L: Dictionary = (scene.get("town").call("_plan_lots") as Array).filter(func(l: Dictionary) -> bool: return str(l["key"]) in ["et_canal_landing", "xa_quay"])[0]
 		var back := Vector2(0.0, -2.2).rotated(-float(L.get("ry", 0.0)))
 		_deck = Vector2(float(L["x"]), float(L["z"])) + back
-		drawn.want(_deck)
+		drawn.want(_at(Vector3(_deck.x, 0.0, _deck.y)))
 		return
 	var ground := float(scene.get("ground").call("height_at", _deck.x, _deck.y))
 	var top := ground
-	for h: Array in drawn.at(_deck):
+	for h: Array in drawn.at(_at(Vector3(_deck.x, 0.0, _deck.y))):
 		if h[1] > 0 and not h[2] and h[0] < ground + 6.0:
 			top = maxf(top, h[0])
 	var low := _off(Vector3(_deck.x, ground, _deck.y))

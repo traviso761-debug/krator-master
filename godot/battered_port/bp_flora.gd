@@ -6,8 +6,9 @@ extends Node3D
 ## own ground kept), then
 ##   dropped   where the town stands (a lot's footprint, a way, the hoists' lines, the vault), in the sea (but the sound kelp
 ##             under 1.5 m of water and the coralline crust at the tide line), trees on a cliff (over 45 degrees), the
-##             station's host rocks and its fauna (the port's animals are the sim's), and anything the station stood on
-##             a host rock (more than 1.5 m over its ground, not part of a tree)
+##             station's host rocks and its fauna (the port's animals are the sim's), anything the station stood on
+##             a host rock (more than 1.5 m over its ground, not part of a tree), and the trees and rocks on the ways people
+##             go by on foot between the streets and the doors (bp_legs.gd; what is soft may grow there)
 ##   a tree    is its trunk (the bark buckets, cut into their connected pieces) and its crown (an instanced item) seated
 ##             together: a crown takes the offset of the trunk under it, and goes with it when the trunk is dropped
 ## The per-row LOD (lib/lod.gdshaderinc) is turned off (mode 0): its chunk box is the station's frame, and the plants are no
@@ -28,6 +29,9 @@ const TILES := [
 ]
 const SMALL_M := 1.5
 const MID_M := 5.0
+const Legs := preload("res://battered_port/bp_legs.gd")
+const SOLID := ["boulder", "slab", "vein", "trunk", "rod_pandan"]   # the items nobody walks through (the bark buckets are trunks all)
+const TRUNK_M := 1.2                    # m round a trunk's base that a way keeps clear of
 const CELL := [96.0, 192.0, 480.0]
 const RANGE := [130.0, 380.0, 1400.0]
 
@@ -37,6 +41,7 @@ var town: RefCounted = null
 var stats := {"tiles": 0, "items_in": 0, "items_kept": 0, "trunk_pieces_in": 0, "trunk_pieces_kept": 0, "crowns_on_trunks": 0,
 	"crowns_orphan": 0, "dropped": {}, "nodes": 0, "station_ms": {}}
 var _occ := {}            # Vector2i (4 m cells) -> true: where the town stands
+var _walked := {}         # Vector2i (0.5 m cells) -> true: where people go on foot off the streets
 var _groups := {}         # "key|class|cx|cz" -> {mesh, mat, colors, custom, buf: PackedFloat32Array, n, shadow}
 var _bucket_out: Array = []
 var _crowned := {}       # this tile's trunks with a crown seated on them (the bare-stem count)
@@ -49,6 +54,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, _cam: Camera3D) -> void:
 	town = p_scene.get("town")
 	var t0 := Time.get_ticks_msec()
 	_build_occupancy()
+	_mark_walked()
 	stats["occ_ms"] = Time.get_ticks_msec() - t0
 	var by_station := {}
 	for T_v: Variant in TILES:
@@ -131,6 +137,29 @@ func _build_occupancy() -> void:
 
 func _occupied(x: float, z: float) -> bool:
 	return _occ.has(Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0))))
+
+
+func _mark_walked() -> void:
+	var legs := Legs.new(str(town.get("data_dir")) + str(town.get("laid_file")))
+	var lines: Array = legs.doors.values()
+	for of: Array in legs.spots.values():
+		lines.append_array(of)
+	for line: PackedVector2Array in lines:
+		for i in range(1, line.size()):
+			var n := ceili(line[i].distance_to(line[i - 1]) / 0.4)
+			for k in range(n + 1):
+				_walked[Vector2i((line[i - 1].lerp(line[i], float(k) / maxi(n, 1)) * 2.0).floor())] = true
+
+
+## does somebody go through a rectangle of the plan on foot
+func _on_foot(box: Rect2) -> bool:
+	var a := Vector2i((box.position * 2.0).floor())
+	var b := Vector2i((box.end * 2.0).floor())
+	for i in range(a.x, b.x + 1):
+		for j in range(a.y, b.y + 1):
+			if _walked.has(Vector2i(i, j)):
+				return true
+	return false
 
 
 func _h(x: float, z: float) -> float:
@@ -284,6 +313,9 @@ func _lay_station(st: String, tiles: Array) -> void:
 			var hm := _h(t.x, t.y)
 			if _occupied(t.x, t.y):
 				_drop("trunk_on_town")
+				continue
+			if _on_foot(Rect2(t, Vector2.ZERO).grow(TRUNK_M)):
+				_drop("trunk_on_a_way")
 				continue
 			if hm < 0.8:
 				_drop("trunk_in_sea")
@@ -663,6 +695,11 @@ func _lay_items(W: Node3D, sg: StationGround, sc: Vector2, tc: Vector2, q: int, 
 						_drop("item_on_cliff")
 						continue
 					np = Vector3(t.x, hm + agl, t.y)
+					if SOLID.any(func(k: String) -> bool: return str(N["name"]).contains(k)):
+						var box: AABB = Transform3D(rot * (R[1] as Basis), np) * ((N["mm"] as MultiMesh).mesh.get_aabb())
+						if _on_foot(Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(0.2)):
+							_drop("item_on_a_way")
+							continue
 			placed[ri] = np
 			_add_instance(N, R[1], np, int(R[4]), int(R[5]), rot)
 

@@ -20,9 +20,10 @@ extends "res://esper/es_town.gd"
 ##               tsunami-hoist hero rig (data/stations/eternian_state/battered_port_tsunami_cliff_hoist_rig.glb)
 ##   the gong    the seamount watch's tsunami gong on its basalt frame beside the beacon tower
 ##   cisterns    the four tuff-contact springs' cisterns: a basalt ring round still water (core/water's still shader)
-##   the vault   Da-wò-hò, the sea cave under the west rim: its vaulted shell, the gallery quay along its wall, the mouth (the
-##               ground's triangles inside the cave cut away, its collision replaced), the bolt-hole tunnel west to the sea, and
-##               the mole along which one walks from the beach at the mouth to the wharf (WHARF_MOLE)
+##   the vault   Da-wò-hò, the sea cave under the west rim: its vaulted shell, the mouth (the ground's triangles inside the cave
+##               cut away, its collision replaced) and the bolt-hole tunnel west to the sea from its back wall
+##   the shore   what people walk on where the ground does not do (bp_shore.gd, the laid extras.shore): the vault's quays, the
+##               postern to its south beach, the causeways and stairs to the boom's towers
 ##   colliders   volumetric: a box a building (a wall ring with a door gap for the two walked-in interiors), a landing's solids, a
 ##               box a plinth, the stair's flights, the hoists' beds and parapets, the winding houses, the cradles, the gong's posts
 ## No English text in the world; every surface a library PBR set at world-metre scale (es_triplanar.gdshader).
@@ -33,27 +34,21 @@ const DIG_M := 0.5            # the most a building's floor is cut into its slop
 const PLINTH_FOOT := 0.8      # how far a plinth runs under the lowest ground
 const CELL_M := 240.0         # the procedural meshes' cells (culling and shadow cascades)
 const STAIR_W := 3.4
+const BpShore := preload("res://battered_port/bp_shore.gd")
 const RAIL_GAUGE := 3.2
 const BED_W := 5.6
 ## the pieces that are walked on: they are collided by their own drawn solids
 const LANDINGS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing"]
-## and the way up on to those the kit draws none for, from the landward side (KKitSolids.add_flight): a quay stands 2.25 m over its yard,
-## a ferry's stage 1.3 m; a jetty 1.18 m, with a gap between it and its bank
+## and the way up on to one the kit draws none for, from the landward side (KKitSolids.add_flight): a jetty stands 1.18 m up, with a gap
+## between it and its bank. (The quays and the ferry's stage have gangways laid to them from the street: extras.shore, bp_shore.gd)
 const FLIGHTS := {
-	"et_quay": {"of": "stone", "x": [3.0, 7.0], "z": -7.0, "y": 2.25, "steps": 8, "rise": 0.25, "run": -0.5, "foot": -2.5},
-	"et_ferry_landing": {"of": "timber", "x": [-1.0, 2.0], "z": -1.4, "y": 1.30, "steps": 4, "rise": 0.26, "run": -0.4, "foot": 0.0},
 	"et_fish_landing": {"of": "timber", "x": [-1.4, 1.4], "z": -1.1, "y": 1.18, "steps": 2, "rise": 0.26, "run": -0.45, "foot": 0.0},
 }
-## the way on to the wharf in the sea vault (cove:16): from the beach at the cave's mouth along the line the alley is laid on, to
-## the wharf's north side: [x, z, height]
-const WHARF_MOLE := [[-227.2, -22.8, 1.45], [-227.9, -18.6, 1.65], [-229.6, -15.9, 1.95], [-232.6, -14.7, 2.6], [-236.5, -14.0, 3.45],
-	[-242.4, -12.95, 3.6], [-248.6, -11.85, 3.6]]
-const MOLE_BATTER := 0.06     # how much a mole's sides lean out, a metre down
 
 var walk_in_lots := {}        # lot id -> true: the interiors (bp_interiors.gd) the walker goes into: a wall ring, not a box
 var vault: Dictionary = {}
 var bolt: Dictionary = {}
-var hoist_recs: Array = []    # per hoist: {id, x, zb, zt, ybot, ytop, prof: [[z, y]...], house: Vector3, cradle: Vector3}
+var hoist_recs: Array = []    # per hoist: {id, x, zb, zt, ybot, ytop, prof: _hoist_bed, house: Vector3, cradle: Vector3}
 var stair_prof: Array = []    # the cliff stair's own profile [[x, z, y]...]
 var mask_sites := 0
 var harbour: RefCounted = null # bp_harbour.gd's node (battered_port.gd sets it): the boom it draws is raised and lowered here
@@ -583,23 +578,19 @@ func build_streets(town_root: Node3D) -> void:
 	var earth := lib_mat("earth.floor.packed", 2.4, Vector3(0.78, 0.70, 0.66), 0.5)
 	var mb := MeshBuild.new()
 	var eb := MeshBuild.new()
-	var lift := {"avenue": 0.1, "main": 0.085, "side": 0.07, "lane": 0.06, "alley": 0.055}
+	var lift := {"avenue": 0.1, "main": 0.085, "side": 0.07, "lane": 0.06, "alley": 0.055, "path": 0.05}
 	var wi := 0
 	for w_v: Variant in (laid.get("ways", []) as Array):
 		var w: Dictionary = w_v
 		var cls := str(w.get("cls", "side"))
-		if cls == "stair" or cls == "tunnel":
-			continue
+		if cls in ["stair", "tunnel", "walk"]:
+			continue                                  # (a `walk` is built: bp_shore.gd)
 		var pts: Array = w["pts"]
-		if str(w.get("tier", "")) == "cave":
-			continue
-		# (the alley laid on into the sea vault has no ground under it from the mouth on: WHARF_MOLE goes on from there)
-		for i in pts.size():
-			if _in_vault_rock(Vector3(pts[i][0], _gy(pts[i][0], pts[i][1]), pts[i][1])):
-				pts = pts.slice(0, i)
-				break
 		var lf: float = float(lift.get(cls, 0.06)) + 0.0015 * (wi % 7)
-		_strip(mb if cls in ["avenue", "main"] else eb, pts, float(w.get("w", 5.0)), lf)
+		if cls == "path":
+			_trodden(eb, pts, float(w["w"]), lf)
+		else:
+			_strip(mb if cls in ["avenue", "main"] else eb, pts, float(w.get("w", 5.0)), lf)
 		wi += 1
 		stats["street_strips"] += 1
 	_mi(town_root, "Streets", mb.mesh(flag), false)
@@ -608,8 +599,57 @@ func build_streets(town_root: Node3D) -> void:
 	_keep(eb)
 
 
+## a `path`, trodden earth, lies on the ground just as that is drawn, `lift` over it: it is cut along the ground's triangles, and its
+## edges go in. (A strip takes the ground's height in rows two metres apart: on the spits the rock stood up through a tenth of it.)
+## Its bends are gentle, its ends round
+func _trodden(mb: MeshBuild, pts: Array, w: float, lift: float) -> void:
+	var line := PackedVector2Array(pts.map(func(p: Array) -> Vector2: return Vector2(p[0], p[1])))
+	var last := line.size() - 1
+	var ahead: Array = range(last).map(func(i: int) -> Vector2: return (line[i + 1] - line[i]).normalized())
+	var side: Array = range(last + 1).map(func(i: int) -> Vector2:          # half its width, to one side of each point
+		var on: Vector2 = ahead[mini(i, last - 1)]
+		var n: Vector2 = (ahead[maxi(i - 1, 0)] + on).normalized()
+		return n.orthogonal() * w * 0.5 / n.dot(on))
+	for i in last:
+		for t: Vector2 in [Vector2(-1.0, 1.0), Vector2(1.0, 1.0 + VERGE), Vector2(-1.0, -1.0 - VERGE)]:
+			var a: Vector2 = line[i] + side[i] * t.x
+			var b: Vector2 = line[i] + side[i] * t.y
+			var c: Vector2 = line[i + 1] + side[i + 1] * t.y
+			var d: Vector2 = line[i + 1] + side[i + 1] * t.x
+			var out := lift if absf(t.y) <= 1.0 else -0.18
+			_lay(mb, [a, b, c], Vector3(lift, out, out))
+			_lay(mb, [a, c, d], Vector3(lift, out, lift))
+	for e in [0, last]:
+		var r: Vector2 = side[e] * (1.0 if e == 0 else -1.0)                  # (from one side of its end round to the other)
+		for k in 6:
+			var p := r.rotated(-PI * k / 6.0)
+			var q := r.rotated(-PI * (k + 1) / 6.0)
+			_lay(mb, [line[e], line[e] + p, line[e] + q], Vector3(lift, lift, lift))
+			_lay(mb, [line[e] + p, line[e] + p * (1.0 + VERGE), line[e] + q * (1.0 + VERGE)], Vector3(lift, -0.18, -0.18))
+			_lay(mb, [line[e] + p, line[e] + q * (1.0 + VERGE), line[e] + q], Vector3(lift, -0.18, lift))
+
+
+const VERGE := 0.08           # of half its width: how far out a path's edge goes into the ground
+
+
+## a triangle of the plan laid on the ground as that is drawn, its corners so much over it
+func _lay(mb: MeshBuild, tri: Array, over: Vector3) -> void:
+	var T := PackedVector2Array(tri)
+	var between := func(q: Vector2, C: PackedVector2Array, v: Vector3) -> float:
+		return Geometry3D.get_triangle_barycentric_coords(Vector3(q.x, q.y, 0.0), Vector3(C[0].x, C[0].y, 0.0), Vector3(C[1].x, C[1].y, 0.0), Vector3(C[2].x, C[2].y, 0.0)).dot(v)
+	for g: PackedVector3Array in ground.call("drawn_triangles", Rect2(T[0], Vector2.ZERO).expand(T[1]).expand(T[2])):
+		var G := PackedVector2Array([Vector2(g[0].x, g[0].z), Vector2(g[1].x, g[1].z), Vector2(g[2].x, g[2].z)])
+		for P: PackedVector2Array in Geometry2D.intersect_polygons(T, G):
+			var top := Array(P).map(func(q: Vector2) -> Vector3:
+				return Vector3(q.x, between.call(q, G, Vector3(g[0].y, g[1].y, g[2].y)) + between.call(q, T, over), q.y))
+			for k in range(1, top.size() - 1):
+				mb.tri(top[0], top[k], top[k + 1], Vector3.UP)
+
+
 ## the Hoist 2 cliff stair (the laid way `stair:*`): its profile follows the ground, smoothed and never cut more than a
-## step under it; flights of 0.17 m risers on that profile, a parapet on either side, an inclined collider a flight
+## step under it; flights of 0.17 m risers on that profile, a parapet on either side, an inclined collider a flight, a landing at each
+## turn. Its line runs on into the streets at its head and its foot: nothing of it is built there (its parapets stood across the
+## promenade)
 func build_stairs() -> void:
 	for w_v: Variant in (laid.get("ways", []) as Array):
 		var w: Dictionary = w_v
@@ -639,9 +679,15 @@ func build_stairs() -> void:
 		stair_prof = []
 		for i in range(line.size()):
 			stair_prof.append([(line[i] as Vector2).x, (line[i] as Vector2).y, sm[i]])
+		# (no parapet stands on the rails of a hoist that crosses on the level)
+		var beds: Array = ((laid.get("extras", {}) as Dictionary).get("hoists", []) as Array).map(func(H: Dictionary) -> Array: return [H["x"], _hoist_bed(H)])
+		var on_rails := func(p: Vector2) -> bool: return beds.any(func(bed: Array) -> bool: return absf(p.x - bed[0]) < RAIL_GAUGE * 0.5 + 0.3 \
+			and bed[1].any(func(q: Array) -> bool: return q[2] == 1 and absf(p.y - q[0]) < 3.1))
 		for i in range(line.size() - 1):
 			var a2: Vector2 = line[i]
 			var b2: Vector2 = line[i + 1]
+			if on_street((a2 + b2) * 0.5, 0.3):
+				continue
 			var ya: float = sm[i]
 			var yb: float = sm[i + 1]
 			var dir := (b2 - a2).normalized()
@@ -661,34 +707,43 @@ func build_stairs() -> void:
 			# the stringers under the flight down to the ground, and the parapets either side
 			var side := Vector2(-dir.y, dir.x) * (STAIR_W * 0.5 + 0.2)
 			for sg: float in [-1.0, 1.0]:
-				var pa2: Vector2 = a2 + side * sg
-				var pb2: Vector2 = b2 + side * sg
-				var ga: float = minf(_gy(pa2.x, pa2.y), ya - 0.4) - 0.6
-				var gb: float = minf(_gy(pb2.x, pb2.y), yb - 0.4) - 0.6
-				var mbp := _mb("tuff", pa2.x, pa2.y)
-				var n3 := Vector3(side.x * sg, 0.0, side.y * sg).normalized()
-				var w2 := 0.2
-				var o := Vector3(n3.x, 0.0, n3.z) * w2
-				var A := Vector3(pa2.x, ga, pa2.y)
-				var Bq := Vector3(pb2.x, gb, pb2.y)
-				var At := Vector3(pa2.x, ya + 0.95, pa2.y)
-				var Bt := Vector3(pb2.x, yb + 0.95, pb2.y)
-				mbp.quad(A + o, Bq + o, Bt + o, At + o, n3)
-				mbp.quad(Bq - o, A - o, At - o, Bt - o, -n3)
-				mbp.quad(At + o, Bt + o, Bt - o, At - o, Vector3.UP)
-				_col_beam(Vector3(pa2.x, ya + 0.95, pa2.y), Vector3(pb2.x, yb + 0.95, pb2.y), 0.4, 1.6)
+				if not on_rails.call((a2 + b2) * 0.5 + side * sg):
+					_stair_wall(a2 + side * sg, b2 + side * sg, ya, yb, side * sg)
 			_col_beam(Vector3(a2.x, ya, a2.y), Vector3(b2.x, yb, b2.y), STAIR_W + 0.4, 0.6)
-			# a disc under each joint: square-cut beams leave a wedge open on a bend's outer side, and the walker caught in
-			# it meets the next flight's end face (its top a hair under the joint, so it never stands proud of a flight)
-			if i > 0:
-				var cs := CollisionShape3D.new()
-				var cyl := CylinderShape3D.new()
-				cyl.radius = STAIR_W * 0.5 + 0.2
-				cyl.height = 0.6
-				cs.shape = cyl
-				cs.position = Vector3(a2.x, ya - 0.06 - 0.3, a2.y)
-				_body.add_child(cs)
-				stats["colliders"] = int(stats.get("colliders", 0)) + 1
+			# where the line turns the square ends of two flights leave a wedge open on the outer side: a landing, and its parapet
+			if i > 0 and not on_street((line[i - 1] + a2) * 0.5, 0.3):
+				var d0: Vector2 = (a2 - line[i - 1]).normalized()
+				var turn := d0.cross(dir)
+				if absf(turn) > 0.01:
+					var out0 := Vector2(-d0.y, d0.x) * -signf(turn) * (STAIR_W * 0.5 + 0.2)
+					var out1 := side * -signf(turn)
+					var top: Array = [a2, a2 + out0, a2 + out1].map(func(q: Vector2) -> Vector3: return Vector3(q.x, ya, q.y))
+					_mb("tuff", a2.x, a2.y).tri(top[0], top[1], top[2], Vector3.UP)
+					if not on_rails.call(a2 + (out0 + out1) * 0.5):
+						_stair_wall(a2 + out0, a2 + out1, ya, ya, out0 + out1)
+					var hull := PackedVector3Array()
+					for q: Vector3 in top:
+						hull.append(q)
+						hull.append(q - Vector3(0.0, 0.6, 0.0))
+					_col_hull(hull)
+					stats["stair_landings"] = int(stats.get("stair_landings", 0)) + 1
+
+
+## a wall along a side of the stair, from the ground to 0.95 m over the treads (ya and yb at its ends); `out` is away from the stair
+func _stair_wall(a: Vector2, b: Vector2, ya: float, yb: float, out: Vector2) -> void:
+	var n3 := Vector3(out.x, 0.0, out.y).normalized()
+	var o := n3 * 0.2
+	var A := Vector3(a.x, minf(_gy(a.x, a.y), ya - 0.4) - 0.6, a.y)
+	var B := Vector3(b.x, minf(_gy(b.x, b.y), yb - 0.4) - 0.6, b.y)
+	var At := Vector3(a.x, ya + 0.95, a.y)
+	var Bt := Vector3(b.x, yb + 0.95, b.y)
+	var mb := _mb("tuff", a.x, a.y)
+	mb.quad(A + o, B + o, Bt + o, At + o, n3)
+	mb.quad(B - o, A - o, At - o, Bt - o, -n3)
+	mb.quad(At + o, Bt + o, Bt - o, At - o, Vector3.UP)
+	mb.quad(A - o, A + o, At + o, At - o, (A - B).normalized())
+	mb.quad(B + o, B - o, Bt - o, Bt + o, (B - A).normalized())
+	_col_beam(At, Bt, 0.4, 1.6)
 
 
 ## the stair's tread height at (x, z): its smoothed profile at the nearest sample (the ground if no stair is built)
@@ -721,47 +776,72 @@ func stair_dist(x: float, z: float) -> float:
 
 
 # ------------------------------------------------------------------------------------------------------------ hoists
+## a hoist's bed up the cliff by even steps of 3 m at most, from its foot to its head: [[z, how high its top is, what crosses it on the
+## level there: 1 the cliff stair, 2 a street, 0 nothing], ...]
+func _hoist_bed(H: Dictionary) -> Array:
+	var x: float = float(H["x"])
+	var zb: float = float((H["lift"] as Dictionary)["z"])
+	var zt: float = float((H["top"] as Dictionary)["z"])
+	var yb: float = _gy(x, zb) + 0.45
+	var yt: float = float((H["top"] as Dictionary)["y"]) + 0.3
+	var prof: Array = []
+	var n: int = int(ceil(absf(zt - zb) / 3.0))
+	var far := -1                             # the last point on a street at the foot
+	for i in range(8):
+		if on_street(Vector2(x, lerpf(zb, zt, float(i) / n)), 1.0):
+			far = i
+	for i in range(n + 1):
+		var z: float = lerpf(zb, zt, float(i) / n)
+		var yl: float = lerpf(yb, yt, float(i) / n)
+		if far >= 0:
+			yl = minf(yl, _gy(x, lerpf(zb, zt, float(far) / n)) + 0.76 * absf(zt - zb) * (i - far) / n) if i > far else -INF
+		var yz := yl
+		for px in range(-2, 3):               # (a rib of rock one node wide runs up under Hoists 2 and 3)
+			yz = maxf(yz, _gy(x + px, z) + 0.45)
+		# where the cliff stair crosses, the bed is sunk so the rail heads lie flush with its tread, if there is no room to walk under it
+		var level := 0
+		if stair_dist(x, z) < STAIR_W * 0.5 + 1.2 and yz - 0.6 < stair_y(x, z) + 2.4:
+			level = 1
+			yz = stair_y(x, z) - 0.28
+		elif i <= far and on_street(Vector2(x, z), 1.0):
+			level = 2
+			yz = _gy(x, z) + 0.18 - 0.28
+		prof.append([z, yz, level])
+	return prof
+
+
 ## the four cliff hoists (laid extras.hoists): from the cradle on the quay bench (lift.z) up the cliff to the winding house at
 ## the head (top), the rails on the straight line between them where it stands off the cliff, on the ground plus the bed
-## where the cliff bulges over it
+## where the cliff bulges over it. A street across the foot is crossed on the level, the rail heads flush with its paving and the
+## chains in a slot: the run lies on the ground to the far side of it and climbs back to its line from there
 func build_hoists(parent: Node3D) -> void:
 	var ex: Dictionary = laid.get("extras", {})
 	hoist_recs = []
 	for h_v: Variant in (ex.get("hoists", []) as Array):
 		var H: Dictionary = h_v
 		var x: float = float(H["x"])
-		var bot: Dictionary = H["bottom"]
-		var top: Dictionary = H["top"]
-		var lift: Dictionary = H.get("lift", {})
-		var zb: float = float(lift.get("z", bot["z"]))
-		var zt: float = float(top["z"])
-		var yb: float = _gy(x, zb) + 0.45
-		var yt: float = float(top["y"]) + 0.3
-		var prof: Array = []
-		var n: int = int(ceil(absf(zt - zb) / 3.0))
-		for i in range(n + 1):
-			var z: float = lerpf(zb, zt, float(i) / n)
-			var yl: float = lerpf(yb, yt, float(i) / n)
-			var yz: float = maxf(yl, maxf(_gy(x - 2.0, z), _gy(x + 2.0, z)) + 0.45)
-			# where the cliff stair crosses, the bed is sunk so the rail heads lie flush with its tread
-			if stair_dist(x, z) < STAIR_W * 0.5 + 1.2:
-				yz = stair_y(x, z) - 0.28
-			prof.append([z, yz])
-		var rec := {"id": str(H["id"]), "x": x, "zb": zb, "zt": zt, "ybot": yb, "ytop": yt, "prof": prof}
+		var prof := _hoist_bed(H)
+		var zb: float = prof[0][0]
+		var zt: float = prof[-1][0]
+		var rec := {"id": str(H["id"]), "x": x, "zb": zb, "zt": zt, "ybot": _gy(x, zb) + 0.45, "ytop": float((H["top"] as Dictionary)["y"]) + 0.3, "prof": prof}
 		for i in range(prof.size() - 1):
 			var za: float = prof[i][0]
 			var zb2: float = prof[i + 1][0]
 			var ya: float = prof[i][1]
 			var yb2: float = prof[i + 1][1]
+			var level: int = maxi(prof[i][2], prof[i + 1][2])
 			var A := Vector3(x, ya, za)
 			var B := Vector3(x, yb2, zb2)
-			# the bed: a basalt slab, piers under it where it stands off the ground
-			_beam("basalt", A + Vector3(0, -0.3, 0), B + Vector3(0, -0.3, 0), BED_W, 0.6)
+			# the bed: a basalt slab, its top on the line, piers under it where it stands off the ground
+			var under := Vector3(0, za - zb2, yb2 - ya).normalized() * -0.3
+			_beam("basalt", A + under, B + under, BED_W, 0.6)
 			var gmid: float = minf(_gy(x - 2.4, (za + zb2) * 0.5), _gy(x + 2.4, (za + zb2) * 0.5))
 			var ymid: float = (ya + yb2) * 0.5
 			if ymid - gmid > 0.9 and i % 2 == 0:
 				for sx: float in [-1.0, 1.0]:
 					var px := x + sx * (BED_W * 0.5 - 0.5)
+					if stair_dist(px, za) < STAIR_W * 0.5 + 0.8:
+						continue                          # (nor on the stair that goes under it)
 					var gp: float = _gy(px, za) - 0.6
 					_box("basalt", Vector3(px, (gp + ya - 0.6) * 0.5, za), Vector3(0.45, maxf(0.2, (ya - 0.6 - gp) * 0.5), 0.45))
 				_beam("basalt", Vector3(x - BED_W * 0.5 + 0.5, ya - 0.75, za), Vector3(x + BED_W * 0.5 - 0.5, ya - 0.75, za), 0.5, 0.4)
@@ -775,27 +855,31 @@ func build_hoists(parent: Node3D) -> void:
 				var o := Vector3(sx * RAIL_GAUGE * 0.5, 0.21, 0)
 				_beam("iron", A + o, B + o, 0.09, 0.14)
 				# the parapets either side of the bed (the shaft's walls: nobody walks across a working hoist), open where the
-				# cliff stair crosses the line (a crossing over the bed, the rails flush with it)
+				# cliff stair or a street crosses the line (a crossing over the bed, the rails flush with it)
 				var po := Vector3(sx * (BED_W * 0.5 - 0.2), 0.0, 0)
 				var pm := (A + B) * 0.5 + po
-				if stair_dist(pm.x, pm.z) > STAIR_W * 0.5 + 1.6:
+				if level == 0 or (level == 1 and stair_dist(pm.x, pm.z) > STAIR_W * 0.5 + 1.6):
 					_beam("basalt", A + po + Vector3(0, 0.55, 0), B + po + Vector3(0, 0.55, 0), 0.4, 1.1)
 					_col_beam(A + po + Vector3(0, 1.1, 0), B + po + Vector3(0, 1.1, 0), 0.45, 1.8)
 				else:
 					stats["hoist_crossings"] = int(stats.get("hoist_crossings", 0)) + 1
-				# the twin chains on their rollers, a hand over the rails
-				var co := Vector3(sx * 0.55, 0.62, 0)
-				_beam("iron", A + co, B + co, 0.05, 0.05)
-			if stair_dist((A.x + B.x) * 0.5, (A.z + B.z) * 0.5) > STAIR_W * 0.5 + 0.6:
+				# the twin chains on their rollers, a hand over the rails (in a slot under them where the run is crossed)
+				_beam("iron", A + Vector3(sx * 0.55, 0.16 if prof[i][2] else 0.62, 0), B + Vector3(sx * 0.55, 0.16 if prof[i + 1][2] else 0.62, 0), 0.05, 0.05)
+			if level == 0 or stair_dist((A.x + B.x) * 0.5, (A.z + B.z) * 0.5) > STAIR_W * 0.5 + 0.6:
 				_col_beam(A, B, BED_W, 0.8)
-		# the cradle at the foot: a timber deck on posts with a frame over it (the lugger or skiff rides up in it)
+		# the cradle at the foot: a timber deck on posts with a frame over it (the lugger or skiff rides up in it), its uphill end in the
+		# bank; the posts stand on the quay, and the deck on beams across from the one to the other
 		var cy: float = float(prof[0][1]) + 0.55
 		var cz: float = zb + 4.0
 		_box("planks", Vector3(x, cy, cz), Vector3(3.0, 0.18, 9.0))
+		for pz: float in [-8.5, 0.0, 8.5]:
+			for px: float in [-3.6, 3.6]:
+				var h2: float = (cy + 3.2 - minf(cy, _gy(x + px, cz + pz) - 0.5)) * 0.5
+				_box("timber", Vector3(x + px, cy + 3.2 - h2, cz + pz), Vector3(0.16, h2, 0.16))
+				_col_box(Vector3(x + px, cy + 3.2 - h2, cz + pz), Vector3(0.32, h2 * 2.0, 0.32))
+			if pz >= 0.0:
+				_beam("timber", Vector3(x - 3.9, cy - 0.9, cz + pz), Vector3(x + 3.9, cy - 0.9, cz + pz), 0.3, 0.3)
 		for px: float in [-3.6, 3.6]:
-			for pz: float in [-8.5, 0.0, 8.5]:
-				_box("timber", Vector3(x + px, cy + 1.6, cz + pz), Vector3(0.16, 1.6, 0.16))
-				_col_box(Vector3(x + px, cy + 1.6, cz + pz), Vector3(0.32, 3.2, 0.32))
 			_beam("timber", Vector3(x + px, cy + 3.15, cz - 8.7), Vector3(x + px, cy + 3.15, cz + 8.7), 0.22, 0.22)
 		_box("timber", Vector3(x, cy - 0.45, cz), Vector3(2.6, 0.3, 8.6))
 		_col_box(Vector3(x, cy - 0.2, cz), Vector3(6.0, 0.8, 18.0))
@@ -829,6 +913,14 @@ func build_hoists(parent: Node3D) -> void:
 			for g in rig.find_children("*", "GeometryInstance3D", true, false):
 				(g as GeometryInstance3D).layers = 3
 			_keep_model(rig)
+			# (what stops the player there stops everybody: nobody goes between the posts, past the bucket)
+			for stop: CollisionShape3D in rig.find_children("*", "CollisionShape3D", true, false):
+				var box := AABB(stop.shape.points[0], Vector3.ZERO)
+				for c: Vector3 in stop.shape.points:
+					box = box.expand(c)
+				var solid := MeshBuild.new()
+				solid.box(rig.position + box.get_center(), box.size * 0.5, Basis.IDENTITY)
+				_keep(solid)
 			rec["rig"] = true
 		elif rig != null:
 			rig.free()
@@ -943,9 +1035,73 @@ func build_cisterns(water_root: Node3D) -> void:
 		stats["cisterns"] += 1
 
 
+## the springs' rills as the ground is to draw them (ground.json streams_lines): less what of each runs under the streets (the laid
+## extras.culverts)
+func open_rills(lines: Array) -> Array:
+	var out: Array = []
+	for L_v: Variant in lines:
+		var L: Dictionary = L_v
+		var pts: Array = L["pts"]
+		var s := 0.0                                  # how far along the rill the point in hand is
+		var run: Array = [pts[0]]
+		var runs: Array = [run]
+		var cuts: Array = ((laid.get("extras", {}) as Dictionary).get("culverts", []) as Array).filter(func(c: Dictionary) -> bool: return str(c["rill"]) == str(L["id"]))
+		for i in range(pts.size() - 1):
+			var a: Array = pts[i]
+			var b: Array = pts[i + 1]
+			var d := Vector2(float(a[0]), float(a[1])).distance_to(Vector2(float(b[0]), float(b[1])))
+			var stops: Array = []                 # [metres along, does the water go under there]
+			for c: Dictionary in cuts:
+				for e: Array in [[float(c["s0"]) + MOUTH, true], [float(c["s1"]) - MOUTH, false]]:
+					if e[0] > s and e[0] <= s + d:
+						stops.append(e)
+			for e: Array in stops:
+				var t: float = (e[0] - s) / d
+				run.append([lerpf(a[0], b[0], t), lerpf(a[1], b[1], t), lerpf(a[2], b[2], t)])
+				if e[1]:
+					run = []                      # (under the street: nobody's)
+				else:
+					run = [run[-1]]
+					runs.append(run)
+			run.append(b)
+			s += d
+		for k in runs.size():
+			if (runs[k] as Array).size() > 1:
+				var R := L.duplicate()
+				R["id"] = "%s_%d" % [L["id"], k]
+				R["pts"] = runs[k]
+				out.append(R)
+	return out
+
+
+const MOUTH := 0.3                    # m: how far into its mouth a rill is drawn
+
+
+## where a rill goes under a street and comes out of it again: a slab on two cheeks, dark behind
+func build_culverts() -> void:
+	for c_v: Variant in ((laid.get("extras", {}) as Dictionary).get("culverts", []) as Array):
+		var c: Dictionary = c_v
+		var a := Vector2(float(c["a"][0]), float(c["a"][1]))
+		var b := Vector2(float(c["b"][0]), float(c["b"][1]))
+		var u := (b - a).normalized()
+		for e: Array in [[a, u], [b, -u]]:
+			var in_: Vector2 = e[1]                   # into the street
+			var p: Vector2 = e[0] + in_ * 0.3
+			var g := _gy(p.x, p.y)
+			var ry := atan2(in_.x, in_.y)
+			for sg: float in [-1.0, 1.0]:
+				var q: Vector2 = p + in_.orthogonal() * 0.92 * sg
+				_box("basalt", Vector3(q.x, g + 0.12, q.y), Vector3(0.17, 0.52, 0.3), ry)
+			_box("basalt", Vector3(p.x, g + 0.74, p.y), Vector3(1.17, 0.1, 0.36), ry)
+			var back := p + in_ * 0.2
+			_box("basalt", Vector3(back.x, g + 0.12, back.y), Vector3(0.75, 0.52, 0.08), ry)
+			_col_box(Vector3(p.x, g + 0.3, p.y), Vector3(2.34, 1.08, 0.72), Basis(Vector3.UP, ry))
+			stats["culvert_mouths"] = int(stats.get("culvert_mouths", 0)) + 1
+
+
 # ------------------------------------------------------------------------------------------------------------ the vault
-## the dome's height over (x, z) inside the cave (its floor at floorY, crown at crownY), 0 outside it
-func vault_roof_y(x: float, z: float) -> float:
+## the dome's height over (x, z) inside the cave (its floor at floorY, or `down` under that; its crown at crownY), -INF outside it
+func vault_roof_y(x: float, z: float, down: float = 0.0) -> float:
 	if vault.is_empty():
 		return -INF
 	var dx: float = (x - float(vault["cx"])) / float(vault["rx"])
@@ -953,7 +1109,7 @@ func vault_roof_y(x: float, z: float) -> float:
 	var q: float = 1.0 - (dx * dx + dz * dz)
 	if q <= 0.0:
 		return -INF
-	var f0: float = float(vault.get("floorY", -6.5))
+	var f0: float = float(vault.get("floorY", -6.5)) - down
 	return f0 + (float(vault.get("crownY", 18.0)) - f0) * sqrt(q)
 
 
@@ -970,7 +1126,7 @@ func _vault_open(x: float, y: float) -> bool:
 
 
 ## Da-wò-hò's shell (a vault of palagonite over the water, drawn from inside and out: inside the cave, and where it stands
-## out of the cliff as the mouth's hood), the gallery quay round its wall at galleryY, the mouth's arch, the bolt-hole
+## out of the cliff as the mouth's hood), the mouth's arch, the bolt-hole from its back wall. Its quays are bp_shore.gd's
 func build_vault(parent: Node3D) -> void:
 	if vault.is_empty():
 		return
@@ -980,7 +1136,6 @@ func build_vault(parent: Node3D) -> void:
 	var rz: float = float(vault["rz"])
 	var f0: float = vault_bed()
 	var crown: float = float(vault.get("crownY", 18.0))
-	var gal: float = float(vault.get("galleryY", 5.2))
 	var NU := 64
 	var NV := 10
 	var inner := MeshBuild.new()
@@ -990,6 +1145,9 @@ func build_vault(parent: Node3D) -> void:
 		var a := TAU * float(u) / NU
 		var b := (PI * 0.5) * float(v) / NV
 		return Vector3(cx + rx * cos(b) * cos(a), f0 + (crown - f0) * sin(b), cz + rz * cos(b) * sin(a))
+	var holes: Array = BpShore.new(self).shell_holes()
+	if not bolt.is_empty():
+		holes.append(_bolt_mouth())
 	for v in range(NV):
 		for u in range(NU):
 			var p00: Vector3 = P.call(u, v)
@@ -1000,9 +1158,11 @@ func build_vault(parent: Node3D) -> void:
 			if _vault_open(c.x, c.y):
 				continue
 			var n_in := (Vector3(cx, f0, cz) - c).normalized()
-			inner.quad(p00, p10, p11, p01, n_in)
-			outer.quad(p00, p10, p11, p01, -n_in)
-			col.append_array([p00, p10, p11, p00, p11, p01])
+			for part: PackedVector3Array in BpShore.less_all(PackedVector3Array([p00, p10, p11, p01]), holes):
+				for i in range(1, part.size() - 1):
+					inner.tri(part[0], part[i], part[i + 1], n_in)
+					outer.tri(part[0], part[i], part[i + 1], -n_in)
+					col.append_array([part[0], part[i], part[i + 1]])
 	var cave_mat := _mat_for("cave")
 	_mi(parent, "VaultShell", inner.mesh(cave_mat), false)
 	_keep(inner)
@@ -1025,25 +1185,6 @@ func build_vault(parent: Node3D) -> void:
 			rim.y = clampf(_gy(rim.x, rim.z) + 0.2, f0, -5.0)
 		bed.append_array([rim, rim + Vector3.DOWN * 2.0])
 	_col_hull(bed)
-	_mole(WHARF_MOLE, 3.8, f0)
-	# the gallery: a basalt ledge 7 m wide round the north, west and south walls at galleryY, and its walk to the mouth
-	var gw := 7.0
-	var segs := 40
-	for i in range(segs):
-		var a0 := PI * 0.32 + (TAU - PI * 0.64) * float(i) / segs
-		var a1 := PI * 0.32 + (TAU - PI * 0.64) * float(i + 1) / segs
-		var am := (a0 + a1) * 0.5
-		var ro := 0.94
-		var ri := 1.0 - gw / minf(rx, rz) * 0.9
-		var po := Vector3(cx + rx * ro * cos(am), gal, cz + rz * ro * sin(am))
-		var pi := Vector3(cx + rx * ri * cos(am), gal, cz + rz * ri * sin(am))
-		var c2 := (po + pi) * 0.5
-		var arc: float = Vector2(rx * cos(a1) - rx * cos(a0), rz * sin(a1) - rz * sin(a0)).length()
-		var hw: float = po.distance_to(pi) * 0.5 + 0.4
-		var ry := atan2(po.x - pi.x, po.z - pi.z)
-		var hh: float = (gal - f0) * 0.5
-		_box("basalt", Vector3(c2.x, f0 + hh, c2.z), Vector3(arc * 0.5 + 0.15, hh, hw), ry + PI * 0.5)
-		_col_box(Vector3(c2.x, f0 + hh, c2.z), Vector3(arc + 0.3, hh * 2.0, hw * 2.0), Basis(Vector3.UP, ry + PI * 0.5))
 	# the mouth's arch: basalt voussoirs on the cave's east end
 	var m: Dictionary = vault.get("mouth", {})
 	var mx: float = float(m.get("x", cx + rx)) - 18.0
@@ -1053,7 +1194,7 @@ func build_vault(parent: Node3D) -> void:
 		var t := PI * float(k) / 12.0
 		var p := Vector3(mx, mc - 6.0 + 6.0 * sin(t), float(vault["cz"]) - cos(t) * mw * 0.5)
 		_box("basalt", p, Vector3(1.2, 1.1, 1.3), 0.0)
-	# the bolt-hole: a tube west from the vault's back wall, a towpath on its north side
+	# the bolt-hole: a tube west from the vault's back wall, a towpath on its north side (from the basin on, by the boats' arch)
 	if not bolt.is_empty():
 		var bp: Array = bolt["pts"]
 		var bw: float = float(bolt.get("widthM", 11.0))
@@ -1073,7 +1214,8 @@ func build_vault(parent: Node3D) -> void:
 			var ring: Array = []
 			for k in range(NA + 1):
 				var t := PI * float(k) / NA
-				ring.append(Vector3(p2.x, bf + (bc - bf) * sin(t), p2.y) + nrm * (cos(t) * bw * 0.5))
+				var rp := Vector3(p2.x, bf + (bc - bf) * sin(t), p2.y) + nrm * (cos(t) * bw * 0.5)
+				ring.append(rp if i > 0 else rp + Vector3(d.x, 0.0, d.y) * (_shell_ahead(rp, d) - 0.4))
 			if started:
 				for k in range(NA):
 					var a: Vector3 = prev[k]
@@ -1091,6 +1233,9 @@ func build_vault(parent: Node3D) -> void:
 			if i < bp.size() - 1:
 				var q := Vector2(float(bp[i + 1][0]), float(bp[i + 1][1]))
 				var side := Vector3(-(q - p2).normalized().y, 0.0, (q - p2).normalized().x) * (bw * 0.5 - 1.6)
+				var ch: Dictionary = ((laid.get("extras", {}) as Dictionary).get("shore", {}) as Dictionary).get("channel", {})
+				if i == 0 and ch.has("x0"):
+					p2 = p2.lerp(q, clampf((float(ch["x0"]) - p2.x) / (q.x - p2.x), 0.0, 1.0))
 				_beam("basalt", Vector3(p2.x, 0.6, p2.y) + side, Vector3(q.x, 0.6, q.y) + side, 2.6, 0.8)
 				_col_beam(Vector3(p2.x, 1.0, p2.y) + side, Vector3(q.x, 1.0, q.y) + side, 2.6, 1.2)
 		_mi(parent, "BoltHole", tube.mesh(cave_mat), false)
@@ -1103,52 +1248,37 @@ func build_vault(parent: Node3D) -> void:
 		cbody.add_child(tcs)
 
 
-## a mole along a line ([x, z, its height] a point): a battered basalt wall `w` wide, flagged on top, up from `foot`. Level where it
-## turns and a ramp between, so every part of its top is a plane, and each part's collider is the part
-func _mole(line: Array, w: float, foot: float) -> void:
-	var hw := w * 0.5
-	var P: Array[Vector3] = []
-	for q: Array in line:
-		P.append(Vector3(q[0], q[2], q[1]))
-	var n := P.size()
-	var dir: Array[Vector3] = []        # along each stretch, level
-	for i in n - 1:
-		dir.append(Vector3(P[i + 1].x - P[i].x, 0.0, P[i + 1].z - P[i].z).normalized())
-	var turn := PackedFloat32Array()    # how far a turn reaches along the stretches either side of it
-	for i in n:
-		turn.append(hw * tan(dir[i - 1].angle_to(dir[i]) * 0.5) if i > 0 and i < n - 1 else 0.0)
-	for i in n - 1:
-		var a := P[i] + dir[i] * turn[i]
-		var b := P[i + 1] - dir[i] * turn[i + 1]
-		var s := dir[i].cross(Vector3.UP)
-		_mole_part([a - s * hw, a + s * hw, b + s * hw, b - s * hw], [-s, s, s, -s], foot, [i == 0, true, i == n - 2, true])
-		if i < n - 2:
-			# the turn: a kite, its sharp end on the inner side
-			var t := dir[i + 1].cross(Vector3.UP)
-			var o := -1.0 if dir[i].cross(dir[i + 1]).y < 0.0 else 1.0
-			var m := (s + t).normalized()
-			_mole_part([P[i + 1] - m * (o * hw / m.dot(s)), b + s * (o * hw), P[i + 1] + m * (o * hw / m.dot(s)), P[i + 1] + dir[i + 1] * turn[i + 1] + t * (o * hw)],
-				[Vector3.ZERO, s * o, m * (o / m.dot(s)), t * o], foot, [false, true, true, false])
+## how far along `d` from a point inside it the vault's shell is
+func _shell_ahead(p: Vector3, d: Vector2) -> float:
+	var f0: float = float(vault.get("floorY", -6.5)) - 1.0
+	var h: float = (p.y - f0) / (float(vault.get("crownY", 18.0)) - f0)
+	var o := Vector2((p.x - float(vault["cx"])) / float(vault["rx"]), (p.z - float(vault["cz"])) / float(vault["rz"]))
+	var e := Vector2(d.x / float(vault["rx"]), d.y / float(vault["rz"]))
+	var b := o.dot(e)
+	return (-b + sqrt(maxf(b * b - e.length_squared() * (o.length_squared() - 1.0 + h * h), 0.0))) / e.length_squared()
 
 
-## one part of a mole: its top's four corners in turn, which way each corner's edge leans out below, and the sides that are seen
-func _mole_part(top: Array, lean: Array, foot: float, seen: Array) -> void:
-	var c: Vector3 = (top[0] + top[1] + top[2] + top[3]) * 0.25
-	var low: Array = []
-	for k in 4:
-		var q: Vector3 = top[k] + lean[k] * MOLE_BATTER * (top[k].y - foot)
-		low.append(Vector3(q.x, foot, q.z))
-	_mb("flag", c.x, c.z).quad(top[0], top[1], top[2], top[3], (top[1] - top[0]).cross(top[3] - top[0]).normalized() * signf((top[1] - top[0]).cross(top[3] - top[0]).y))
-	for k in 4:
-		if seen[k]:
-			var j := (k + 1) % 4
-			var out: Vector3 = (top[j] - top[k]).cross(Vector3.UP).normalized()
-			_mb("basalt", c.x, c.z).quad(low[k], low[j], top[j], top[k], out * signf(out.dot((top[k] + top[j]) * 0.5 - c)))
-	_col_hull(PackedVector3Array(top + low))
+## the bolt-hole's section where it leaves the vault, as the sides of a hole through the shell's back wall (bp_shore.gd prism)
+func _bolt_mouth() -> Array:
+	var bp: Array = bolt["pts"]
+	var a := Vector2(float(bp[0][0]), float(bp[0][1]))
+	var d := (Vector2(float(bp[1][0]), float(bp[1][1])) - a).normalized()
+	var bf: float = float(bolt.get("floorY", -5.2))
+	var ring := PackedVector3Array()
+	for k in range(11):
+		var t := PI * float(k) / 10.0
+		var o: float = cos(t) * float(bolt.get("widthM", 11.0)) * 0.5
+		ring.append(Vector3(a.x - d.y * o, bf + (float(bolt.get("crownY", 9.5)) - bf) * sin(t), a.y + d.x * o))
+	var d3 := Vector3(d.x, 0.0, d.y)
+	var P: Array = BpShore.prism(ring, d3)
+	P.append([-d3, -d3.dot(ring[0])])                 # (the back wall, not the mouth on the harbour)
+	return P
 
 
 ## the ground's own triangles inside the cave cut away (the near ring's chunks over the vault), so the mouth opens on the cave
-## and the cave is not roofed by the hill's underside; returns the triangles cut
+## and the cave is not roofed by the hill's underside; returns the triangles cut. A triangle that stays may have a corner that hangs
+## in the cave, under its ceiling and over who walks on the quay (the rock over it is thinner there than the ground's cells are
+## wide): that corner is lifted clear of the shell, in the mesh and in the ground's own heights
 func cut_ground_for_vault(terrain_root: Node3D) -> int:
 	if vault.is_empty():
 		return 0
@@ -1158,6 +1288,11 @@ func cut_ground_for_vault(terrain_root: Node3D) -> int:
 	var rz: float = float(vault["rz"])
 	var box := AABB(Vector3(cx - rx - 8.0, -200.0, cz - rz - 8.0), Vector3(2.0 * rx + 16.0, 600.0, 2.0 * rz + 16.0))
 	var cut := 0
+	var parts: Array = []                             # [chunk, its mesh's arrays]
+	var lift := {}                                    # node of the near ring -> [its height, the height it is lifted to]
+	var cell: float = float(ground.get("c_near"))
+	var half: float = float(ground.get("h_near"))
+	var node := func(p: Vector3) -> Vector2i: return Vector2i(((Vector2(p.x, p.z) + Vector2(half, half)) / cell).round())
 	# es_ground's near chunks are TerrainRoot's own children, Near_<ci>_<cj>
 	for ch in terrain_root.get_children():
 		var mi := ch as MeshInstance3D
@@ -1167,11 +1302,37 @@ func cut_ground_for_vault(terrain_root: Node3D) -> int:
 		ab.position += mi.position
 		if not ab.intersects(box):
 			continue
+		var arrays: Array = mi.mesh.surface_get_arrays(0)
+		parts.append([mi, arrays])
+		var V0: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var I0: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for t in range(0, I0.size(), 3):
+			if _in_vault_rock((V0[I0[t]] + V0[I0[t + 1]] + V0[I0[t + 2]]) / 3.0 + mi.position):
+				continue
+			for k in 3:
+				var p := V0[I0[t + k]] + mi.position
+				var over := vault_roof_y(p.x, p.z, 1.0) + 0.35
+				if p.y > float(vault["galleryY"]) + 1.5 and p.y < over and not _vault_open(p.x, over):
+					lift[node.call(p)] = [p.y, over]
+	var near: PackedFloat32Array = ground.get("near")
+	for k: Vector2i in lift:
+		near[k.y * int(ground.get("n_near")) + k.x] = lift[k][1]
+	ground.set("near", near)
+	stats["vault_ground_lifted"] = lift.size()
+	for part: Array in parts:
+		var mi: MeshInstance3D = part[0]
 		var am := mi.mesh as ArrayMesh
 		var fmt: int = am.surface_get_format(0)
-		var arr: Array = am.surface_get_arrays(0)
+		var arr: Array = part[1]
 		var V: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var I: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		var lifted := false
+		for i in V.size():
+			var up: Array = lift.get(node.call(V[i] + mi.position), [])
+			if not up.is_empty() and absf(V[i].y + mi.position.y - up[0]) < 0.01:      # (not a skirt's foot)
+				V[i].y = up[1] - mi.position.y
+				lifted = true
+		arr[Mesh.ARRAY_VERTEX] = V
 		var keep := PackedInt32Array()
 		for t in range(0, I.size(), 3):
 			var c: Vector3 = (V[I[t]] + V[I[t + 1]] + V[I[t + 2]]) / 3.0 + mi.position
@@ -1179,7 +1340,7 @@ func cut_ground_for_vault(terrain_root: Node3D) -> int:
 				cut += 1
 				continue
 			keep.append_array([I[t], I[t + 1], I[t + 2]])
-		if keep.size() == I.size():
+		if keep.size() == I.size() and not lifted:
 			continue
 		if keep.is_empty():
 			mi.visible = false
@@ -1251,6 +1412,15 @@ func build_vault_hole_collision(parent: Node3D) -> void:
 	body.add_child(cs)
 
 
+# ------------------------------------------------------------------------------------------------------------ the shore
+## the walks round the harbour and in the vault (bp_shore.gd)
+func build_shore() -> void:
+	var shore := BpShore.new(self)
+	shore.build()
+	for k: String in shore.stats:
+		stats["shore_" + k] = shore.stats[k]
+
+
 # ------------------------------------------------------------------------------------------------------------ quay
 ## the quay's sea wall: a basalt face along the bench's edge where the bench stands over the water, bollards every 12 m; open where a
 ## landing's yard lies against it
@@ -1278,10 +1448,34 @@ func build_quay() -> void:
 		var c := p + out * 0.6
 		if in_lot(c.x, c.y, 1.3):
 			continue   # (the ferry's: one walks on to it from the street, and back)
+		if on_street(c, 1.6):
+			continue                                  # a lane goes through it down to the beach
 		_box("basalt", Vector3(c.x, (top - 6.0) * 0.5 + 0.05, c.y), Vector3(2.05, (top + 6.0) * 0.5, 0.9), atan2(dir.x, dir.y) + PI * 0.5)
 		_col_box(Vector3(c.x, (top - 6.0) * 0.5, c.y), Vector3(4.1, top + 6.0, 1.8), Basis(Vector3.UP, atan2(dir.x, dir.y) + PI * 0.5))
 		if i % 3 == 0:
 			_box("iron", Vector3(c.x - out.x * 0.4, top + 0.4, c.y - out.y * 0.4), Vector3(0.22, 0.4, 0.22))
+
+
+var _streets: Array = []               # [the box a street lies in, its line, half its width], ...
+
+
+## is a point on a street, or no more than `m` off one (the stair, the passage and the built walks are none)
+func on_street(p: Vector2, m: float) -> bool:
+	if _streets.is_empty():
+		for w: Dictionary in laid.get("ways", []):
+			if str(w.get("cls", "")) in ["stair", "tunnel", "walk"]:
+				continue
+			var L := PackedVector2Array((w["pts"] as Array).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])))
+			var box := Rect2(L[0], Vector2.ZERO)
+			for q: Vector2 in L:
+				box = box.expand(q)
+			_streets.append([box, L, float(w.get("w", 4.0)) * 0.5])
+	for S: Array in _streets:
+		if (S[0] as Rect2).grow(S[2] + m).has_point(p):
+			for i in range(S[1].size() - 1):
+				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, S[1][i], S[1][i + 1])) < S[2] + m:
+					return true
+	return false
 
 
 # ------------------------------------------------------------------------------------------------------------ colliders
@@ -1392,7 +1586,8 @@ func build_all(town_root: Node3D, _wall_root: Node3D, _flora_root: Node3D, water
 	var steps := [["buildings", func(): build_buildings(town_root)], ["plinths", func(): build_plinths()],
 		["colliders", func(): build_colliders(town_root)], ["streets", func(): build_streets(town_root)],
 		["stairs", func(): build_stairs()], ["hoists", func(): build_hoists(fixtures)], ["gong", func(): build_gong()],
-		["cisterns", func(): build_cisterns(water_root)], ["quay", func(): build_quay()], ["vault", func(): build_vault(fixtures)]]
+		["cisterns", func(): build_cisterns(water_root)], ["culverts", func(): build_culverts()], ["quay", func(): build_quay()], ["vault", func(): build_vault(fixtures)],
+		["shore", func(): build_shore()]]
 	for s_v: Variant in steps:
 		var t0 := Time.get_ticks_msec()
 		((s_v as Array)[1] as Callable).call()

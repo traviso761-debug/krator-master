@@ -24,7 +24,7 @@ no `class_name`.
 | `ktown_crisis.gd` | crises (blight, flood, fever): a kind of works' output cut for some days, the mood it costs | Loj Twenny PLAN.md 1.2, the blight |
 | `ktown_caravan.gd` | how a caravan goes to and fro on its road: at either end it stops, its beasts turn round on the spot in two game minutes, and it goes back (`walk`, `yaw`); each swings through the bends over its own length (`at`); where they turn (`turn_spots`), which `block_routes` keeps clear. Girder, Mav's Refuge and Pinnacle Rock walk on it | those towns' sims |
 | `ktown_facing.gd` | which way the people who stand about look: the nearest thing of the place (the host's `FACING` table, what is laid there), the rows of a field, or whom they are with; the drawn body comes round to it | Skywatch's `look_target`, no JS |
-| `ktown_footing.gd` | what is underfoot, from what the town was built of (its ground's triangles, streets, masonry, kit pieces): the floor somebody stands on, whether a point is a good place to stand, the nearest that is, a walker's feet from frame to frame | none |
+| `ktown_footing.gd` | what is underfoot, from what the town was built of (its ground's triangles, streets, masonry, kit pieces): the floor somebody stands on, whether a point is a good place to stand, the nearest that is, a walker's feet from frame to frame, whether one can walk straight from a point to another, the way on foot round what stands between | none |
 | `ktown_places.gd` | places to stand, each for one person: beside the furniture, the stalls and the houses (`block`), 0.9 m from everybody else's, the nearest free one to where he wants to be (`stand`), to meet the others at or for when the refuge bell rings (`BELL`: that may lie where others meet or work, who are called away too); the named people's posts and the fronts of the seats are held first (`hold_posts`). Nobody gets a place in the way of the caravans and the porters, who stop for nobody, and a seat there is given up (`block_routes`, before `hold_posts`: the routes have to be known when the people get their places). And a way for everybody to go to and fro on at work (`give_work`), 4.2 m of floor next to his workplace that no other way crosses: `krator/kfloor.gd` says where there is a floor and no wall. What a builder draws besides the furniture (a rail, a column, a row of crops, a cliff's foot) it blocks itself, in the line beside it. A band's camp is blocked with the spot its beast is tied up at (`block_camp`), those of a campground all before the first band gets its places, and `perch` finds the room for a flyer nearest to a spot. Girder, Mav's Refuge and Pinnacle Rock meet and work on it | Esper's stand clash, `godot/esper/es_sim_layer.gd` |
 | `ktown_spots.gd` | a spot of one's own at a place, so that no two people stand on one: claim the first free one from a number on, leave it, is there room; and the spots of people who stand in rounds and talk (Erewhon's `SPOTS`) | Esper's slot claim, no JS |
 
@@ -60,8 +60,14 @@ lie over it, and past a shore it is the bed. A town takes this in three steps:
   sim has for somebody on a stair or in a cave, else NAN.
 - Its standing places are tried with `footing.stands`, and moved with `footing.stand` where they fall in water or a wall.
   So are its doors: people set out from them, and are seen there as the town opens.
+- Between a street and a door or a standing place there may be a wall, a basin or a kiln. `footing.way(from, to, near)` finds the
+  way on foot from a point to the nearest of some others (tens of milliseconds, so a town looks its doors up ahead), and
+  `footing.clear(a, b)` tells whether a straight line can be walked. Battered Port's are baked by
+  `godot/tools/bake_battered_port_legs.gd` into `battered-port-legs.json`, with a doorstep for every place (people live on farms and
+  quays too) and, where a crowd meets, as many standing places as come. Between bed and doorstep nobody is seen.
 
-Test: `godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port` (or erewhon).
+Tests: `godot --headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port` (or erewhon), and
+`tests/battered_port_ways_test.gd`: every street and every way that was looked up can be walked.
 
 The player is a body and stands on colliders. A house has one box; a landing (a quay, a dock, a stage, a ghat) is walked on, so
 it has its own drawn solids, by `krator/kit_solids.gd` (`KKitSolids`): the town calls `collide(body, at, proto)` for the lot in

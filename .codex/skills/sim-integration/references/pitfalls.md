@@ -284,3 +284,40 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   (`Solid.holds`).
 - **A lake lies under every deck, a basin's water does not**: the kit's quays and villas carry basins of their own, metres over the
   sea.
+- **The straight line from a door to the nearest street node goes through what stands between.** 2.3 in 100 walking steps of the port
+  were inside a kiln, a wall or a basin, or on the harbour's bed. Find the ways on the town as it is built (`footing.way`), bake them
+  (`godot/tools/bake_battered_port_legs.gd`), and test every one (`tests/battered_port_ways_test.gd`).
+- **Every place people sleep in needs a doorstep, not only the houses**: 550 of the port's live on farms, quays and landings, whose
+  standing places are out of doors, and rose from bed to walk out through the wall. Nobody is seen between bed and doorstep.
+- **Check a baked way in the numbers the game reads back.** At the edge of a wall the last rounding decides: the bake passed ways that
+  the test then failed. For the same reason count faces with care: where two solids stand flush a line meets only one of the two
+  faces that lie at one place.
+- **Look at more than one day.** The check's own day was clean while four days on somebody walked through a fish landing. A scratch
+  copy of the test that first lets some days pass finds these.
+- **A ride is part of the way.** The port's hoists joined the streets at a point under their platforms: riders came up through the
+  planks and were carried through a rib of rock and a parapet that stood on the rails. Join a lift at the deck people can walk onto,
+  give the ride the heights of its bed, and test it metre by metre like a street.
+- **A check and its helper must read the drawn faces at the same spot.** 2 mm apart they differ by a whole riser at the edge of every
+  step, and a check that lets nobody be off then fails by chance.
+- **Think of everything that moves and everything that is solid.** The port's carters had a route code of their own that cut through
+  yards and winding houses, and the sim's test saw it only on a day when a cart went there: send carts by the ways people walk, the
+  carter in front, and check every such way. The footing knows only what the town was built of: keep the trees and rocks planted
+  after it off the ways (`battered_port/bp_flora.gd`), and give it the collider of a model that is an open frame.
+
+## 11. Carts that are drawn (Battered Port, 2026-12-27)
+- **A cart is larger than its point.** Where their middle was well clear the port's carts cut into walls: with the tail as they were
+  turned about, with the shafts as these were laid down. Walk the cart as it is drawn over every way, standing and turning too
+  (`battered_port/bp_ships.gd` `walk_cart`, `cart_cuts`; the test and the bake both use them), and give the bake 10 cm to spare,
+  measured level and off the ground: a stop with nothing to spare passes at one step length and fails at the next.
+- **Water is not solid, and a wheel reaches lower than its hub.** `across` finds no basin, and the lines began at the hubs: a wheel stood
+  in a granary's basin while every test passed, and a picture of that stop showed it. Look at the lower half of each rim too (`dry_at`).
+- **Carts that stand count too.** The headway check looks only at those on their way, while carts stood in one another at the
+  stores (13,300 times in the 43,000 moments of a day that were looked at). Plan a trip whole, with its waiting in the cart's own
+  bay (`_cart_trip`).
+- **Take the hands from the figure.** Between the fists is `_grip_t` on the hand bones in the clip that is played, not the wrist, and a
+  man's are 10 cm higher than a woman's: read them each frame, and let the shafts end there.
+- **Packed arrays are shared, also by `Array.duplicate()`.** Moving the vertices of one part of a model moved them in the pack's own
+  mesh, and half of the cart was drawn a second time on its wheel. `duplicate()` the packed array itself, and check that the
+  parts together are the model.
+- **The bed is not the ground, nor is the ground level across**: seat each wheel by `floor_at` under its own rim (`KWheeled`'s "lean"),
+  or it sinks into kerbs and hangs over the verge.

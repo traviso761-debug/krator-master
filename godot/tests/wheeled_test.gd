@@ -454,6 +454,40 @@ func _on_a_node() -> void:
 		absf(wrapf(spin_l - float(st["wheel_angle_l"]), -PI, PI)) < 1e-4 and absf(wrapf(spin_r - float(st["wheel_angle_r"]), -PI, PI)) < 1e-4
 		and absf(float(st["wheel_angle_l"]) - float(st["wheel_angle_r"])) > 0.5,
 		"left %.3f rad, right %.3f rad" % [float(st["wheel_angle_l"]), float(st["wheel_angle_r"])])
+	# the same along that slope, its left side up it, and over a kerb of 12 cm; then up a street of 1 in 1
+	var leaning := rig.duplicate()
+	leaning["lean"] = true
+	var kerb := func(x: float, z: float) -> float: return x * 0.1 + (0.12 if z > 1.5 else 0.0)
+	var gaps := {}                  # with "lean" and without: the least and the most that is between the ground and a wheel's rim over it
+	for r: Dictionary in [leaning, rig]:
+		var on := KWheeled.new_trailer(float(rig["hitch_fwd"]) - float(rig["axle_fwd"]), float(rig["radius"]), float(rig["track"]))
+		var least := INF
+		var most := -INF
+		var way := PackedVector3Array()
+		_line(Vector3(0.0, 0.0, 0.0), Vector3(0.0, 0.0, 6.0), way)
+		for p in way:
+			KWheeled.step(on, Vector3(p.x, float(kerb.call(p.x, p.z)) + 0.9, p.z), DT)
+			KWheeled.pose_node(on, cart, r, kerb)
+			for w: Node3D in [wl, wr]:
+				var gap := INF
+				for k in range(-10, 11):
+					var q := w.global_position + Vector3(0.0, -cos(k * 0.1), sin(k * 0.1)) * 0.35
+					gap = minf(gap, q.y - float(kerb.call(q.x, q.z)))
+				least = minf(least, gap)
+				most = maxf(most, gap)
+		gaps[r.has("lean")] = Vector2(least, most)
+	ok("pose_node with lean in the rig: each wheel stands on the ground under itself along a slope, and climbs a kerb with no more than its edge in the rim (6 cm; without it 16)",
+		gaps[true].x > -0.06 and gaps[true].y < 0.01 and gaps[false].x < -0.15,
+		"from %.3f to %.3f m over it; without from %.3f to %.3f" % [gaps[true].x, gaps[true].y, gaps[false].x, gaps[false].y])
+	var steep := func(_x: float, z: float) -> float: return z
+	var tips := []
+	for r: Dictionary in [rig, rig.merged({"pitch_max": 1.2})]:
+		var on := KWheeled.new_trailer(1.0, float(rig["radius"]), float(rig["track"]))
+		KWheeled.step(on, Vector3(0.0, 1.9, 1.0), DT)
+		KWheeled.pose_node(on, cart, r, steep)
+		tips.append(asin(cart.global_transform.basis.z.y))
+	ok("pose_node with pitch_max in the rig: the bed tips as far as a street of 1 in 1 is steep, and else no further than 0.6 rad",
+		absf(tips[0] - 0.6) < 1e-3 and tips[1] > 0.7, "%.3f and %.3f rad" % [tips[0], tips[1]])
 	cart.free()
 
 

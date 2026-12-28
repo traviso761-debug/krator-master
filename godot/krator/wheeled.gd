@@ -407,6 +407,9 @@ static func spin_wheels(state: Dictionary, rig: Dictionary) -> void:
 ## the hitch's height; a wagon, or a rig with no hitch point, lies along the ground between its axle and what leads it.
 ## Without `ground`, y is the state's and the bed is level. (The model is flat: on a slope the hitch point comes a few
 ## centimetres short of the hitch along the ground.)
+## Two more keys a caller may set in a trailer's rig. "lean" (true): each wheel stands on the ground under itself, looked at
+## along its rim, so that it climbs a kerb and does not cut into it, and the bed leans over with the axle; without it the axle
+## is level, on the ground under its middle. "pitch_max" (0.6 rad): how far the bed may tip, for streets steeper than that.
 static func node_transform(state: Dictionary, rig: Dictionary = {}, ground: Callable = Callable()) -> Transform3D:
 	var yaw: float = float(state["yaw"])
 	var yaw_off: float = float(rig.get("yaw_offset", 0.0))
@@ -417,7 +420,17 @@ static func node_transform(state: Dictionary, rig: Dictionary = {}, ground: Call
 	if not ground.is_valid():
 		return Transform3D(Basis(Vector3.UP, yaw + yaw_off), p - fwd * axle_fwd)
 	var hub_h: float = float(rig.get("radius", 0.0))
-	var gy: float = float(ground.call(p.x, p.z))
+	var lean: float = 0.0
+	var gy: float
+	if bool(rig.get("lean", false)):
+		var half: float = float(rig["track"]) * 0.5
+		var left := Vector3(cos(yaw), 0.0, -sin(yaw)) * half
+		var hub_l: float = _hub_over(p + left, fwd, hub_h, ground)
+		var hub_r: float = _hub_over(p - left, fwd, hub_h, ground)
+		gy = (hub_l + hub_r) * 0.5 - hub_h
+		lean = asin(clampf((hub_l - hub_r) / (half * 2.0), -1.0, 1.0))
+	else:
+		gy = float(ground.call(p.x, p.z))
 	var hitch: Vector3 = state["hitch"]
 	var pitch: float = 0.0
 	if str(state.get("kind", "trailer")) == "wagon":
@@ -430,12 +443,22 @@ static func node_transform(state: Dictionary, rig: Dictionary = {}, ground: Call
 		pitch = asin(clampf((hitch.y - gy - hub_h) / bar, -1.0, 1.0)) - atan2(rise, reach)
 	else:
 		pitch = atan2(float(ground.call(hitch.x, hitch.z)) - gy, maxf(Vector2(hitch.x - p.x, hitch.z - p.z).length(), 1e-4))
-	pitch = clampf(pitch, -0.6, 0.6)
-	var along: Vector3 = fwd * cos(pitch) + Vector3.UP * sin(pitch)
-	var up_l: Vector3 = Vector3.UP * cos(pitch) - fwd * sin(pitch)
-	# +X is the rig's left, so a nose-up pitch is a negative turn about it (positive for a model that faces -Z)
-	var basis := Basis(Vector3.UP, yaw + yaw_off) * Basis(Vector3.RIGHT, -pitch * flip)
-	return Transform3D(basis, Vector3(p.x, gy + hub_h, p.z) - along * axle_fwd - up_l * hub_h)
+	var tip: float = float(rig.get("pitch_max", 0.6))
+	pitch = clampf(pitch, -tip, tip)
+	# +X is the rig's left, so a nose-up pitch is a negative turn about it (positive for a model that faces -Z), and a lean
+	# with the left side up a positive one about +Z
+	var basis := Basis(Vector3.UP, yaw + yaw_off) * Basis(Vector3.BACK, lean * flip) * Basis(Vector3.RIGHT, -pitch * flip)
+	return Transform3D(basis, Vector3(p.x, gy + hub_h, p.z) - basis * Vector3(0.0, hub_h, axle_fwd * flip))
+
+
+## how high a wheel's hub is with its rim on the ground and nowhere under it: `at` the hub's place on the plan, rolling along `fwd`
+static func _hub_over(at: Vector3, fwd: Vector3, radius: float, ground: Callable) -> float:
+	var y: float = -INF
+	for k: int in range(-3, 4):
+		var a: float = float(k) * 0.35
+		var q: Vector3 = at + fwd * (radius * sin(a))
+		y = maxf(y, float(ground.call(q.x, q.z)) + radius * cos(a))
+	return y
 
 
 ## Writes a state on a Node3D (its global transform when it is in the tree, else its own) and spins the rig's wheels.

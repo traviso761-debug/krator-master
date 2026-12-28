@@ -20,14 +20,14 @@ const DOOR := true                  # the door there is opened
 
 ## the round over each kind of landing, in its lot's frame: [x along it, z out over the water, the height drawn there over the lot's
 ## own y]. The heights are the kit's own (kits/eternian/src/71-et-harbour.js, kits/xanadu/src/87c-xa-erewhon.js, 88f-xa-harbour.js)
-const QUAY := [[5.0, -6.0, 2.25], [5.0, 1.6, 2.25], [-6.0, 1.6, 2.25], [-6.0, -5.8, 2.25], [14.5, -5.8, 2.25], [14.5, 1.6, 2.25],
-	[14.5, 5.0, 0.0], [-14.5, 5.0, 0.0], [14.5, 5.0, 0.0], [18.6, 5.0, S], [18.6, -9.0, S], [5.0, -12.6, S], [5.0, -6.0, 2.25]]
+const QUAY := [[5.0, -5.8, 2.25], [5.0, 1.6, 2.25], [-6.0, 1.6, 2.25], [-6.0, -5.8, 2.25], [14.5, -5.8, 2.25], [14.5, 1.6, 2.25],
+	[14.5, 5.0, 0.0], [-14.5, 5.0, 0.0], [14.5, 5.0, 0.0], [18.6, 5.0, S], [18.6, -9.0, S]]
 const CANAL := [[-3.0, 3.0, 0.0], [-3.0, -0.8, 1.23], [-5.2, -4.8, 1.23], [0.4, -4.8, 1.23], [0.4, -1.5, 1.23], [5.4, -1.5, 1.23],
 	[0.4, -1.5, 1.23], [-3.0, -0.8, 1.23], [-3.0, 3.0, 0.0]]
 const DOCK := [[-6.0, -11.0, 0.0], [-2.0, -11.0, 0.0], [-2.0, 4.6, 0.0], [-8.0, 4.6, 0.0, DOOR], [-8.0, 1.6, 0.38], [-10.4, -7.0, 0.38],
 	[-5.6, -7.0, 0.38], [-8.0, 1.6, 0.38], [-8.0, 4.6, 0.0], [-0.6, 0.0, 0.0], [1.2, 9.2, 0.40], [7.0, 9.6, 0.40], [7.0, 11.5, 0.0], [11.0, 11.5, 0.0],
 	[11.0, -11.0, 0.0], [-6.0, -11.0, 0.0]]
-const FERRY := [[0.5, -6.5, 0.0], [0.5, -0.6, 1.30], [0.0, 6.0, 1.30], [0.5, -0.6, 1.30], [0.5, -6.5, 0.0]]
+const FERRY := [[-0.35, -6.5, 0.0], [-0.35, -0.6, 1.30], [0.0, 6.0, 1.30], [-0.35, -0.6, 1.30], [-0.35, -6.5, 0.0]]
 const FISH := [[2.4, -1.0, 0.0], [2.4, -3.2, 0.40], [0.0, -3.6, 0.40], [0.0, 0.0, 1.18], [0.0, 7.2, 1.18], [0.0, 0.0, 1.18], [0.0, -3.6, 0.40],
 	[-6.0, -3.2, 0.40], [-2.4, -1.0, 0.0], [-2.4, 6.4, 0.0], [-2.4, -1.0, 0.0], [-6.0, -3.2, 0.40], [2.4, -3.2, 0.40], [2.4, -1.0, 0.0]]
 const XA_QUAY := [[4.0, -3.0, 1.18], [4.0, 2.8, 1.10], [-10.8, 2.2, 1.18], [-11.4, -3.0, 1.18], [11.4, -3.0, 1.18], [11.4, 2.4, 1.10],
@@ -41,16 +41,17 @@ const COURT := [[0.0, 12.2, 0.075], [0.0, 8.0, 0.075], [-9.0, 8.0, 0.075], [-9.0
 ## from the water before the vault's wharf (cove:16) out at the cave's mouth and up the sea's floor to the beach: the world's x and z
 const WADE_OUT := [[-222.0, -4.0], [-212.0, -6.0], [-213.0, -18.0], [-222.0, -24.0], [-227.2, -23.5]]
 ## a landing -> [the way on to it from the shore, the round over it]; back by the way it came
-const WAYS := {
+## (three of the port's have a gangway from the street, laid at its own place on each: extras.shore's quay:gangway_*)
+static var WAYS := {
 	"battered_port": {
-		"cove:0": [[[5.0, -12.6, S]], QUAY], "cove:1": [[[5.0, -12.6, S]], QUAY], "cove:2": [[[5.0, -12.6, S]], QUAY],
+		"cove:0": _quay(6.6), "cove:1": _quay(4.1), "cove:2": _quay(-0.95),
 		"cove:3": [[[3.0, -15.5, S], [3.0, -11.0, 0.0]], DOCK], "cove:4": [[[-6.0, -15.5, S]], DOCK],
 		"cove:5": [[[9.6, 5.3, S], [7.0, 5.3, 0.0], [-3.0, 5.3, 0.0]], CANAL], "cove:24": [[[-3.0, 9.5, S]], CANAL],
-		"cove:7": [[[0.5, -10.0, S]], FERRY],
+		"cove:7": [[[-0.35, -10.0, S]], FERRY],
 		"cove:6": [[[9.6, -1.5, S], [6.2, -1.0, 0.0]], FISH], "cove:26": [[[2.4, 10.5, S], [2.4, 6.4, 0.0]], FISH],
-		# the wharf in the sea vault: from the beach at the vault's mouth, along its mole
-		"cove:16": [[[20.0, 15.5, S], [17.6, 14.8, S], [13.6, 14.1, S], [10.9, 12.4, S], [9.7, 9.4, S], [9.0, 5.5, S], [7.9, -0.4, S],
-			[7.0, -5.4, S], [5.3, -4.8, 1.23], [5.4, -1.5, 1.23], [-3.0, -0.8, 1.23]], CANAL]},
+		# the wharf in the sea vault: from the lane on the beach at the vault's mouth, along the walk laid round the shell's end
+		"cove:16": [[[26.4, 12.8, S], [21.2, 11.8, S], [15.2, 13.8, S], [10.6, 13.8, S], [7.4, 10.6, S], [7.4, -1.5, S], [5.2, -1.5, 1.23],
+			[-3.0, -0.8, 1.23]], CANAL]},
 	"erewhon": {
 		"er.lot.22": [[[0.0, -8.5, S]], HARBOUR_QUAY], "er.lot.23": [[[4.0, -8.5, S]], XA_QUAY], "er.lot.24": [[[4.0, -8.5, S]], XA_QUAY],
 		"er.lot.25": [[[0.0, -9.5, S]], GHAT], "er.lot.26": [[[0.0, -9.5, S]], GHAT],
@@ -58,6 +59,12 @@ const WAYS := {
 		"er.lot.16": [[[0.0, -9.5, S]], GHAT]},      # the pilgrims' ghat on its islet
 }
 const LANDINGS := ["et_quay", "et_dock", "et_canal_landing", "et_fish_landing", "et_ferry_landing", "xa_quay", "xa_harbour_quay", "xa_ghat", "xa_governor"]
+
+
+## a quay's round, on to it and off by the gangway at `x`
+static func _quay(x: float) -> Array:
+	return [[[x, -13.0, S], [x, -6.0, 2.25]], QUAY + [[x, -13.0, S], [x, -6.0, 2.25]]]
+
 
 var fails := 0
 var passes := 0
