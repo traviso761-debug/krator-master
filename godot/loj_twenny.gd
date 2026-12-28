@@ -244,9 +244,9 @@ func _place_vehicles() -> void:
 	for i in range(mini(carts.size(), _trolleys.size())):
 		var c: Dictionary = carts[i]
 		var tn: Node3D = _trolleys[i]
-		var p: Vector3 = sim.call("cart_world", c)
-		tn.position = p
-		tn.rotation.y = float(c.get("yaw", 0.0))
+		var at: Array = sim.call("cart_drawn", c)
+		tn.position = at[0]
+		tn.rotation.y = at[1]
 
 
 func _hud_text() -> String:

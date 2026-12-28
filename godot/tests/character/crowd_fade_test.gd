@@ -6,12 +6,14 @@ extends SceneTree
 ## The crowd's own code changes the clips: the pool a town's sim drives (KratorSimCrowd.step_external_pool), the crowd on its
 ## own schedules (step_crowd) and Skywatch's caravaneers (sw_sim_layer.gd, _step_caravaneer_actor). Four people of each body,
 ## one with a spear in both hands, near (stepped in full), in the light step with the hands' pass and without it, and further
-## off, where a figure is stepped ten times a second. Each figure then goes through the same change by the fade alone, stepped
+## off, where a figure is stepped ten times a second. Whoever walks goes on down a road by himself (goes_with: nobody has him set off or stop
+## foot by foot; krator/character/kchar_turn.gd has tests of its own). Each figure then goes through the same change by the fade alone, stepped
 ## when the crowd stepped it and by the time gone since, its new clip begun as far in: no hand goes further in a frame of the
-## crowd than there. (At every change the crowd stepped a figure once by 0.05 to 0.4 s, so that people do not move in step: the
-## fade lasts 0.25 s, and a hand went half a metre in that frame.)
+## crowd than there, and no fade is shorter than a figure's own; one who gets up from a seat takes as long as that needs. (At every change
+## the crowd stepped a figure once by 0.05 to 0.4 s, so that people do not move in step: the fade lasts 0.25 s, and a hand went half a metre
+## in that frame.)
 ## People who change in the same frame are still out of step with each other. A clip that goes on under another name goes on.
-## One who walks has the clip keep up with the ground from its first step, by every way into it (KCharFigure.loco_match).
+## One who walks has the clip keep up with the ground from its first step, by every way into it (KratorSimCrowd.step_person).
 ## With the far meshes on, as Girder and Mav's Refuge have them: one who has come near from a far pose shared with others fades
 ## at the next change like anyone else, and one still on such a pose goes over to the new clip's without a step of its own.
 ## And a figure in a pose nobody has seen (just built, out of sight till now, or given to someone who stands elsewhere) has its
@@ -28,7 +30,7 @@ const LEAD := 40                         # frames in the clip before
 const AFTER := 40                        # and in the new one (the fade is over in 15)
 const MORE := 0.0005                     # metres a hand may go further in a frame than by the fade alone
 const OWN := 0.02                        # metres a hand, a foot or the head may be from its place in the clip's own pose
-const Loco := preload("res://krator/character/kchar_locomotion.gd")
+const PACE := 1.2                        # metres a second: how fast they walk
 # a people with neither clothes nor hair: only the body is looked at, and a checkout may lack any of the rest
 const BARE := {"id": "bare", "tiers": [["bare", 1.0]], "outfits": {
 	"male": {"bare": {"hair": null, "beard": null}}, "female": {"bare": {"hair": null, "beard": null}}}}
@@ -42,6 +44,7 @@ var passes := 0
 var cam: Camera3D
 var stage: Node3D                        # the caravaneers' own root
 var layer: Object                        # Skywatch's sim, never in the tree: only its caravaneers' step is asked for
+var road := 0.0                          # how far down it they have all come, metres
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -90,8 +93,7 @@ func _run() -> void:
 				for ch: Array in CHANGES:
 					_change(body, place, crowd, people, ch[0], ch[1], far)
 			_goes_on(body, place, crowd, people)
-			if place != ROAD:                # (Skywatch has its caravaneers walk by the clip's own rate)
-				_keeps_pace(body, place, crowd, people)
+			_keeps_pace(body, place, crowd, people)
 		_hidden(body, crowd)
 		_given_away(body, crowd)
 		_afar(body, crowd)
@@ -127,8 +129,12 @@ func _caravaneers(body: String) -> Array:
 	return out
 
 
-## one frame: everyone in `clip`, a row across the camera's way, `dist` metres from it and `along` metres down the road
-func _frame(place: String, crowd: KratorSimCrowd, people: Array, clip: String, dist: float, along := 0.0) -> void:
+## one frame: everyone in `clip`, a row across the camera's way, `dist` metres from it and `along` metres further down the road. Who `goes` gets on by
+## a frame's way at PACE
+func _frame(place: String, crowd: KratorSimCrowd, people: Array, clip: String, dist: float, along := 0.0, goes := clip == "walk") -> void:
+	if goes:
+		road += PACE * DT
+	along += road
 	cam.position = Vector3(0.0, 0.0, along - dist)
 	cam.rotation = Vector3(0.0, PI, 0.0)
 	var slots := {}
@@ -136,11 +142,16 @@ func _frame(place: String, crowd: KratorSimCrowd, people: Array, clip: String, d
 		var e: Dictionary = people[i]
 		var pos := Vector3(0.6 * (float(i) - 0.5 * float(people.size() - 1)), 0.0, along)
 		if place == ROAD:
-			layer.call("_step_caravaneer_actor", e, pos, 0.0, false, clip, cam.position, DT)
+			layer.call("_step_caravaneer_actor", e, pos, 0.0, goes, "idle" if goes else clip, cam.position, DT, clip)
 			continue
 		# (nobody's activity: one who works or sits on the ground takes a clip up at a point of their own, KratorSimCrowd._moment)
-		for k_v: Array in [["world_pos", pos], ["yaw", 0.0], ["moving", false], ["idle_clip", clip], ["activity", ""], ["exact_y", true], ["floor_settled", true], ["dwell", 1e6]]:
+		for k_v: Array in [["world_pos", pos], ["yaw", 0.0], ["moving", goes], ["move_clip", clip if goes else "walk"], ["idle_clip", "idle" if goes else clip], ["activity", ""],
+				["goes_with", true], ["exact_y", true], ["floor_settled", true], ["dwell", 1e6]]:
 			e[k_v[0]] = k_v[1]
+		if place == TOWN and goes:           # (it walks its people itself: here to a point far down the road, from a frame's way back)
+			e["walk_speed"] = PACE
+			e["schedules"]["day"][0]["pos"] = pos + Vector3(0.0, 0.0, 1000.0)
+			e["world_pos"] = pos - Vector3(0.0, 0.0, PACE * DT)
 		slots[i] = str(e["id"])
 	if place == POOL:
 		crowd.step_external_pool(DT, cam.position, slots)
@@ -165,13 +176,14 @@ func _at(fig: Node3D) -> float:
 	return (fig.get("player") as AnimationPlayer).current_animation_position
 
 
-## how fast its clip runs: by the body's cadence, and as the ground asks of one who walks (KCharFigure.loco_match)
+## how fast its clips run of themselves
 func _pace(fig: Node3D) -> float:
-	return (fig as KCharFigure).cadence * _rate(fig) if fig is KCharFigure else 1.0
+	return (fig as KCharFigure).cadence if fig is KCharFigure else 1.0
 
 
-func _rate(fig: Node3D) -> float:
-	return (fig as KCharFigure).clip_rate if fig is KCharFigure else 1.0
+## and how long the change goes on that it is in, or was in last
+func _fades(fig: Node3D) -> float:
+	return (fig as KCharFigure)._fade_s if fig is KCharFigure else KratorSimCrowd.HeroGlbFigure.MIX
 
 
 func _rest(fig: Node3D) -> void:
@@ -182,35 +194,21 @@ func _rest(fig: Node3D) -> void:
 		(fig.get("player") as AnimationPlayer).stop()
 
 
-## a clip begun `at` seconds in, by hand, at the rate the crowd had it at: the fade at its beginning
-func _begin(fig: Node3D, clip: String, at: float, rate := 1.0) -> void:
-	var p: AnimationPlayer = fig.get("player")
-	if fig is KCharFigure:
-		var k := fig as KCharFigure
-		k.play(clip)
-		k.clip_rate = rate
-		k._own_step = true
-		p.seek(at)
-		k._own_step = false
-		k._fade_at = at
-		k._bf_last = at
-	else:
-		p.play(clip, 0.22)
-		p.seek(at)
-
-
-func _step(fig: Node3D, dt: float, full: bool, hands: bool) -> void:
+## a step of `dt` seconds, for as long as which its clip plays at `rate`
+func _step(fig: Node3D, dt: float, full: bool, hands: bool, rate := 1.0) -> void:
 	fig.set("cloth", full)
+	(fig.get("player") as AnimationPlayer).speed_scale = rate
 	if full:
 		fig.call("_process", dt)
 	else:
 		fig.call("step_crowd_lod", dt, hands)
+	(fig.get("player") as AnimationPlayer).speed_scale = 1.0
 
 
 ## the pose of `clip` alone, `at` seconds in: a figure put into it from rest
 func _own_pose(fig: Node3D, clip: String, at: float, full: bool) -> PackedVector3Array:
 	_rest(fig)
-	_begin(fig, clip, 0.0)
+	fig.call("play", clip)
 	_step(fig, at / _pace(fig), full, true)
 	return _pose(fig)
 
@@ -229,21 +227,21 @@ func _change(body: String, place: String, crowd: KratorSimCrowd, people: Array, 
 	var dist: float = FAR[far]
 	var full := far == "near"
 	var hands := dist < 18.0 or place == TOWN
-	var was: Array = []              # per person: its pose in each frame, where its clip was, and the rate that ran at
+	var was: Array = []              # per person: its pose in each frame, and where its clip was; and how long its change goes on
 	var clock: Array = []
-	var rate: Array = []
+	var fades: Array = []
 	for e: Dictionary in people:
 		_rest(e["fig"])
 		e["playing_clip"] = ""
 		was.append([])
 		clock.append([])
-		rate.append([])
+		fades.append(0.0)
 	for k in LEAD + AFTER:
 		_frame(place, crowd, people, from if k < LEAD else to, AFAR if from_afar and k < LEAD / 2 else dist)
 		for i in people.size():
 			was[i].append(_pose(people[i]["fig"]))
 			clock[i].append(_at(people[i]["fig"]))
-			rate[i].append(_rate(people[i]["fig"]))
+			fades[i] = _fades(people[i]["fig"])
 	var good := true
 	var worst := -INF
 	var said := ""
@@ -251,29 +249,31 @@ func _change(body: String, place: String, crowd: KratorSimCrowd, people: Array, 
 	for i in people.size():
 		var e: Dictionary = people[i]
 		var fig: Node3D = e["fig"]
-		var frame := DT * float(e["cadence_jitter"])
 		_rest(fig)
-		_begin(fig, from, 0.0, rate[i][0])
-		var gone := 0.0              # the time since the crowd's last step of it
+		fig.call("play", from)
+		var frames := 0              # since the crowd's last step of it
 		var changed := false
 		var last := PackedVector3Array()
 		var most := 0.0
 		var alone := 0.0
 		for k in LEAD + AFTER:
 			var off := from_afar and k < LEAD / 2
-			gone += frame
+			frames += 1
 			if k == 0:
 				_step(fig, float(clock[i][0]) / _pace(fig), full and not off, true)
-				gone = 0.0
+				frames = 0
 			elif was[i][k] != was[i][k - 1]:
-				if k < LEAD:             # (as far as it went in the crowd: on a shared pose its own clip stands still)
-					gone = fposmod(float(clock[i][k]) - float(clock[i][k - 1]), (fig.get("player") as AnimationPlayer).current_animation_length) / _pace(fig)
-				elif not changed:
+				# (who stands has a time of his own, and who walks goes by the ground; as far on as it came in the crowd)
+				var secs := DT * frames * (1.0 if (from if k < LEAD else to) == "walk" else float(e["cadence_jitter"]))
+				var since := float(clock[i][k - 1])
+				if k >= LEAD and not changed:
 					changed = true
-					begun.append(maxf(0.0, float(clock[i][k]) - gone * _pace(fig) / _rate(fig) * float(rate[i][k])))
-					_begin(fig, to, begun[-1], rate[i][k])
-				_step(fig, gone, full and not off, hands and not off)
-				gone = 0.0
+					since = KratorSimCrowd._ahead(e)
+					begun.append(since)
+					fig.call("play", to, since, fades[i])
+				var on := fposmod(float(clock[i][k]) - since, (fig.get("player") as AnimationPlayer).current_animation_length)
+				_step(fig, secs, full and not off, hands and not off, on / (secs * _pace(fig)))
+				frames = 0
 			var now := _pose(fig)
 			if k >= LEAD:
 				var by_fade := _furthest(now, last, 2)
@@ -282,9 +282,10 @@ func _change(body: String, place: String, crowd: KratorSimCrowd, people: Array, 
 				alone = maxf(alone, by_fade)
 				good = good and in_crowd <= by_fade + MORE
 			last = now
+		good = good and changed and float(fades[i]) > (KCharFigure.POSTURE_FADE if fig is KCharFigure else KratorSimCrowd.HeroGlbFigure.MIX) - 1e-3
 		if most - alone > worst:
 			worst = most - alone
-			said = "at most %.1f cm in a frame, by the fade alone %.1f; seed %d" % [100.0 * most, 100.0 * alone, int(e["seed"])]
+			said = "at most %.1f cm in a frame, by the fade alone %.1f, in %.2f s; seed %d" % [100.0 * most, 100.0 * alone, fades[i], int(e["seed"])]
 	var at := far + (", come from afar" if from_afar else "")
 	ok("%s, %s, %s: %s into %s, no hand goes further in a frame than the fade has it go" % [body, place, at, from, to], good, said)
 	if people.size() < 2:
@@ -302,26 +303,26 @@ func _goes_on(body: String, place: String, crowd: KratorSimCrowd, people: Array)
 	for k in LEAD:
 		_frame(place, crowd, people, "walk", 12.0)
 	var good := true
-	var said := ""
+	var said := PackedStringArray()
 	var at := people.map(func(e: Dictionary) -> float: return _at(e["fig"]))
-	_frame(place, crowd, people, "no_such_clip", 12.0)
+	_frame(place, crowd, people, "no_such_clip", 12.0, 0.0, true)
 	for i in people.size():
 		var fig: KCharFigure = people[i]["fig"]
-		var long := fig.player.current_animation_length
-		var on := fposmod(_at(fig) - float(at[i]), long)
-		good = good and fig.player.current_animation == "walk" and absf(on - DT * float(people[i]["cadence_jitter"]) * _pace(fig)) < 1e-4
-		said += "%s%.3f" % [", " if i > 0 else "", on]
-	ok("%s, %s: a clip that goes on under another name goes on" % [body, place], good, "in one frame of %.3f s it went %s s on" % [DT, said])
+		var on := fposmod(_at(fig) - float(at[i]), fig.player.current_animation_length)
+		good = good and fig.player.current_animation == "walk" and absf(on - _by_ground(people[i])) < 2e-4
+		said.append("%.4f, by the ground %.4f" % [on, _by_ground(people[i])])
+	ok("%s, %s: a clip that goes on under another name goes on" % [body, place], good, "s in one frame: %s" % "; ".join(said))
 
 
 # ---- the pace of one who walks ----
 
-## how fast its walk is to run for the feet to stay where they are put
+## how far on in its walk the way of a frame takes it, seconds, for the feet to stay where they are put
 func _by_ground(e: Dictionary) -> float:
-	return Loco.match_rate(float(e["walk_speed"]), (e["fig"] as KCharFigure).loco_natural_speed("walk"))
+	var fig: KCharFigure = e["fig"]
+	return PACE * DT * fig.cadence / (float(KratorSimCrowd._legs_of(e)._own("walk")[0]) * (e["actor"] as Node3D).scale.z)
 
 
-## the clip as far on after its first frame as at that rate: play() has put it back to its own
+## the clip as far on in its first frame as the ground says
 func _keeps_pace(body: String, place: String, crowd: KratorSimCrowd, people: Array) -> void:
 	for seen: bool in [true, false]:
 		for k in LEAD:
@@ -329,18 +330,17 @@ func _keeps_pace(body: String, place: String, crowd: KratorSimCrowd, people: Arr
 		if not seen:
 			_frame(place, crowd, people, "idle", 1000.0)
 		_frame(place, crowd, people, "walk", 12.0)
+		var at := people.map(func(e: Dictionary) -> float: return _at(e["fig"]))
+		if not seen:                         # (that was in it at once, _ahead() seconds in: it has gone nowhere in those)
+			_frame(place, crowd, people, "walk", 12.0)
 		var good := true
 		var said := PackedStringArray()
-		for e: Dictionary in people:
-			var fig: KCharFigure = e["fig"]
-			var by_ground := _by_ground(e)
-			var ahead := KratorSimCrowd._ahead(e)
-			var step := fig.cadence * by_ground
-			var want := ahead + DT * float(e["cadence_jitter"]) * step if seen else ahead * step
-			good = good and by_ground != 1.0 and is_equal_approx(fig.clip_rate, by_ground) and absf(_at(fig) - want) < 1e-4
-			said.append("%.2f" % fig.clip_rate)
+		for i in people.size():
+			var on := _at(people[i]["fig"]) - (KratorSimCrowd._ahead(people[i]) if seen else float(at[i]))
+			good = good and absf(on - _by_ground(people[i])) < 2e-4
+			said.append("%.4f of %.4f" % [on, _by_ground(people[i])])
 		ok("%s, %s, %s: the walk keeps up with the ground from its first step" % [body, place, "seen in another clip" if seen else "out of sight till now"],
-			good, "at %s of its own rate" % ", ".join(said))
+			good, "s in one frame: %s" % ", ".join(said))
 
 
 # ---- far meshes: past AFAR the figures of one body in one clip hang on one pose (sim_crowd.gd, _far_pose) ----
@@ -360,8 +360,12 @@ func _afar(body: String, crowd: KratorSimCrowd) -> void:
 	for i in on.size():
 		good = good and on[i]["far_pose_clip"] == "walk" and _pose(on[i]["fig"]) == was[i]
 	ok("%s, %s, on a pose shared with others: on the new clip's in the same frame, with no step of its own" % [body, POOL], good, "%d of them" % on.size())
-	ok("%s, %s, ... and its own walk is to keep up with the ground when it comes near" % [body, POOL],
-		on.all(func(e: Dictionary) -> bool: return is_equal_approx((e["fig"] as KCharFigure).clip_rate, _by_ground(e))))
+	for k in 2:
+		was = on.map(func(e: Dictionary) -> float: return _at(e["fig"]))
+		_frame(POOL, crowd, crowd.npcs, "walk", 12.0)
+	var goes := range(on.size()).map(func(i: int) -> float: return fposmod(_at(on[i]["fig"]) - float(was[i]), (on[i]["fig"] as KCharFigure).player.current_animation_length))
+	ok("%s, %s, ... and its own walk keeps up with the ground when it comes near" % [body, POOL],
+		range(on.size()).all(func(i: int) -> bool: return absf(float(goes[i]) - _by_ground(on[i])) < 2e-4), "%s s in one frame" % str(goes))
 	crowd.far_mesh_dist = 0.0
 	crowd.far_share_dist = 0.0
 

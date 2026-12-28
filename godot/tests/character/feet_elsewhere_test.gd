@@ -1,6 +1,6 @@
 extends "res://tests/character/walker_feet_test.gd"
 # The feet where KCharTread does not reach, which puts a body's clips right as they are loaded (walker_feet_test.gd has those): the clips
-# character_lab.gd makes of a few poses for every fighter (krator/character/kchar_stand.gd), the quarter second in which one clip gives way to
+# character_lab.gd makes of a few poses for every fighter (krator/character/kchar_planted.gd), the quarter second in which one clip gives way to
 # the next (KCharFigure._on_soles), and a figure that is one model with bones and clips of its own, Phil (krator/character/kchar_own_clips.gd).
 #   python tools/harness.py lock --lane auto --stall 60 --desc feet -- godot --headless --path godot --script res://tests/character/feet_elsewhere_test.gd
 # Needs a body's pieces (data/characters/pieces/mpfb_male, mpfb_female, mpfb_giant); a body that is not there is skipped, and none at all fails. So is

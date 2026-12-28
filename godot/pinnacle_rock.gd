@@ -30,7 +30,7 @@ const PR_LOAD_STEPS := [
 	["layout", "3-tier sandstone mesa, 26 fins/spires, 6 terraces, 4 clearings & 3D nav", 1.2],
 	["sky", "Real 5.1 Inner-Wall horizon, 1.88 atm sky, gas-giant & One-Pace clock", 1.5],
 	["materials", "Cross-bedded Navajo sandstone, slickrock, Tajug lacquer & Tł'aai plaques", 1.8],
-	["terrain", "South Spring stream, 5 water basins, 3 bridges & ecotone baobabs/giants", 5.0],
+	["terrain", "South Spring stream, 5 water basins, 4 bridges & ecotone baobabs/giants", 5.0],
 	["towers_town", "3-tier mesa, Deep Root cavern, 4 roofed lifts, Stair, Crown Hall & town", 12.0],
 	["rural", "4 clearing hamlets (916 pop), 9 pasture kraals, Yuni seep & 10 hero rigs", 6.5],
 	["sim", "3,916 citizens (3,000 town + 916 clearings), KSimNames & 0.00000 ledger", 7.5],
@@ -111,6 +111,7 @@ func _load_step(id: String) -> void:
 			fauna_stations = PRFaunaScript.new()
 			fauna_stations.build_all(layout, fauna_root, stations_root)
 			rural_builder = PRRuralScript.new()
+			rural_builder.ground_at = height_at
 			rural_builder.build_all(layout, mat_lib, interiors, fauna_stations, outskirts_root, fauna_root, interiors_root)
 			interiors.commit_batches(interiors_root)
 			micro_fauna = MicroFaunaScript.new()
@@ -122,6 +123,7 @@ func _load_step(id: String) -> void:
 			sim_layer.name = "PinnacleSimLayer"
 			sim_root.add_child(sim_layer)
 			var immediate_spawns: bool = (not _batch_jobs.is_empty()) or (_shot_path != "") or (_cli_perf_s > 0.0) or _wants_load_screen()
+			sim_layer.ground_at = height_at
 			sim_layer.setup_simulation(layout, arch_builder, interiors, fauna_stations, mat_lib, sky.day, sky.hour, immediate_spawns)
 		"politics_party":
 			party_mode = PRPartyScript.new()

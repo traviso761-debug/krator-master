@@ -16,6 +16,16 @@ func ok(label: String, cond: bool, detail: String = "") -> void:
 		print("  FAIL  %s%s" % [label, (" (" + detail + ")") if detail != "" else ""])
 
 
+## Who has which slot of the crowd's pool (the slots after the named leaders', who keep theirs always): slot -> id
+func _pool_ids(sim: MavsRefugeSimLayer) -> Dictionary:
+	var out: Dictionary = {}
+	for sk: Variant in sim._slot_bindings.keys():
+		var b: Dictionary = sim._slot_bindings[sk]
+		if b.has("src"):
+			out[sk] = str((b["src"] as Dictionary)["id"])
+	return out
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -70,28 +80,52 @@ func _run() -> void:
 		str(barter))
 
 	# Step visual convoys & crowd pool across multiple frames at Mav's Crown Market to verify sticky non-teleporting slots!
-	if sim.crowd != null and sim.crowd.has_method("flush_spawns"):
+	# The figures' models are not in git (`data/characters/pieces/`). Without them no figure spawns, so the slots get empty
+	# stand-ins (no `fig`: nothing is drawn): who is given which slot, and keeps it, is the sim's own work all the same.
+	var stand_ins: bool = not KratorSimCrowd.has_character_pieces()
+	if stand_ins:
+		for spec: Dictionary in sim.crowd.spawn_specs:
+			var holder := Node3D.new()
+			sim.crowd.add_child(holder)
+			sim.crowd.npcs.append({"id": str(spec["id"]), "actor": holder, "fig": null})
+	else:
 		sim.crowd.flush_spawns()
 	var cr: Dictionary = (mr.get("layout") as MavsRefugeLayout).crown_plat
 	var market_view := Vector3(float(cr["x"]) + float(cr["rt"]) + 12.0, float(cr["y"]) + 3.0, float(cr["z"]) + 6.0)
 	sim.step_frame(0.70, sim.clock_min, market_view)
-	var first_ids: Dictionary = {}
-	for sk0: Variant in sim._slot_bindings.keys():
-		var bv0: Dictionary = sim._slot_bindings[sk0]
-		first_ids[sk0] = str((bv0["src"] as Dictionary)["id"]) if bv0.has("src") else str(bv0.get("id", ""))
+	var first_ids: Dictionary = _pool_ids(sim)
 	var slot_swaps: int = 0
+	var twice: int = 0
 	for _fi: int in range(8):
 		sim.step_minutes(0.15)
 		sim.step_frame(0.70, sim.clock_min, market_view + Vector3(0.8 * float(_fi), 0.0, -0.5 * float(_fi)))
+		var now_ids: Dictionary = _pool_ids(sim)
 		for sk: Variant in first_ids.keys():
-			if sim._slot_bindings.has(sk):
-				var bv: Dictionary = sim._slot_bindings[sk]
-				var cur_id: String = str((bv["src"] as Dictionary)["id"]) if bv.has("src") else str(bv.get("id", ""))
-				if cur_id != str(first_ids[sk]):
-					slot_swaps += 1
+			if str(now_ids.get(sk, "")) != str(first_ids[sk]):
+				slot_swaps += 1
+		var people: Dictionary = {}
+		for pid_n: String in now_ids.values():
+			twice += int(people.has(pid_n))
+			people[pid_n] = true
 	ok("Sticky hysteresis crowd pool prevents citizen outfit/position teleportation at Crown Market",
-		first_ids.size() >= 8 and slot_swaps == 0,
-		"bound=%d swaps=%d" % [first_ids.size(), slot_swaps])
+		first_ids.size() == MavsRefugeSimLayer.POOL_CITIZENS and slot_swaps == 0 and twice == 0,
+		"bound=%d of %d swaps=%d twice=%d%s" % [first_ids.size(), MavsRefugeSimLayer.POOL_CITIZENS, slot_swaps, twice, " (stand-ins: no figure models here)" if stand_ins else ""])
+	# (and the check sees a change of people: out of everybody's reach the slots are given up, and other people get them elsewhere)
+	sim.step_frame(0.70, sim.clock_min, market_view + Vector3(0.0, 4000.0, 0.0))
+	var far_ids: Dictionary = _pool_ids(sim)
+	var hold: Dictionary = (mr.get("layout") as MavsRefugeLayout).plat_by_name["Highbough"]
+	sim.step_frame(0.70, sim.clock_min, Vector3(float(hold["x"]) + float(hold["rt"]) + 12.0, float(hold["y"]) + 3.0, float(hold["z"])))
+	var other_ids: Dictionary = _pool_ids(sim)
+	var the_same: int = 0
+	for sk: Variant in other_ids.keys():
+		the_same += int(str(other_ids[sk]) == str(first_ids.get(sk, "")))
+	ok("Crowd pool slots are given up out of reach (80 m) and go to other people at Highbough", far_ids.is_empty() and other_ids.size() >= 8 and the_same == 0,
+		"far=%d highbough=%d same=%d" % [far_ids.size(), other_ids.size(), the_same])
+	if stand_ins:
+		for e: Dictionary in sim.crowd.npcs:
+			(e["actor"] as Node3D).queue_free()
+		sim.crowd.npcs.clear()
+		sim._slot_bindings.clear()
 
 	# Exercise Nomadic Band Campground arrival/pitching, wholesale trade & all 3 diplomatic actions!
 	var ncamp: MavsRefugeNomadCamp = mr.get("nomad_camp")

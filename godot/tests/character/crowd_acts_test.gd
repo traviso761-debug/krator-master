@@ -140,7 +140,8 @@ func _plays_once(eye: Vector3) -> void:
 			for k in 260:                                        # a second's walk, then the ten seconds the longest takes
 				if by_sim:
 					e["moving"] = k < 20
-					e["world_pos"] = Vector3(minf(-0.6 + k * 0.06, 0.6), 0, 0)
+					e["world_pos"] = Vector3(minf(-0.54 + k * 0.06, 0.6), 0, 0)      # (on from the first step: who is told to walk and does not get on stands)
+					e["yaw"] = PI / 2.0
 					e["idle_clip"] = clip
 					c.step_external_pool(0.05, eye, {0: 0})
 				else:

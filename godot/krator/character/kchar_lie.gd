@@ -107,7 +107,7 @@ func fall(fig: KCharFigure, of: String) -> bool:
 ## how it lies from the pose it is in, on the ground there: `ground`, a point of the world -> the ground's height under it
 func rest_as(fig: KCharFigure, ground: Callable) -> bool:
 	var q0 := _posed(fig)
-	for e: Array in fig._shifted:        # (the hunch of one on its feet is up to 16 cm of them: it goes, as the back goes slack)
+	for e: Array in fig.shifts():        # (the hunch of one on its feet is up to 16 cm of them: it goes, as the back goes slack)
 		if shift.has(e[0]):
 			continue
 		shift[e[0]] = [fig.skeleton.get_bone_pose_position(e[0]), e[1]]

@@ -1302,6 +1302,12 @@ func cargo_holds(id: String) -> Dictionary:
 	return {"unit_kg": held, "piece_kg": []}
 
 
+## how large one unit of the good is as instantiate_cargo draws it (W, H, D), metres
+func cargo_unit_size(id: String) -> Vector3:
+	var ids := cargo_prop_ids(id)
+	return _cargo_unit_size(str(ids[0] if str(cargo_rule(str(ids[1]))["mode"]) == "parcels" else ids[1]))
+
+
 ## the most of the good a bed takes (kg): its units laid as instantiate_cargo lays them, each holding what it holds
 ## (`height`, the bed's load depth in metres, sets the layers of parcels when given)
 func cargo_bed_kg(id: String, bed: Vector2, layers: int = 1, height: float = 0.0) -> float:

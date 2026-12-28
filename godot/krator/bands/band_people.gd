@@ -203,8 +203,9 @@ func step(dt: float, viewer: Vector3, b: Dictionary, s: Dictionary, prog: Dictio
 		else:
 			e["exact_y"] = false
 			e["idle_clip"] = str(a.get("clip", "idle"))
+			e["move_clip"] = str(a.get("clip", "walk"))
 			e["world_pos"] = Vector3(p.x, gy, p.y)
-			e["moving"] = bool(a["moving"]) and not a.has("clip")
+			e["moving"] = bool(a["moving"])
 		e["yaw"] = float(a["yaw"])
 		e["on_ground"] = bool(a.get("on_ground", false))
 		if e["on_ground"]:

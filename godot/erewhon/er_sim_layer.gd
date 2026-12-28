@@ -11,7 +11,7 @@ const KratorWatercraftSplineScript := preload("res://krator/watercraft_spline.gd
 const EsperClimate := preload("res://esper/es_climate.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const KTownFacing := preload("res://krator/sim/town/ktown_facing.gd")
-const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownSpots := preload("res://krator/sim/town/ktown_spots.gd")
 const KTownFooting := preload("res://krator/sim/town/ktown_footing.gd")
 
 const WALK_M_MIN := 72.0
@@ -467,7 +467,7 @@ func _register_places() -> void:
 func _lay_spots(p: Dictionary) -> void:
 	var at: Dictionary = SPOTS.get(p["id"], SPOTS.get(p["key"]))
 	var L: Dictionary = p.get("lot", {"x": 0.0, "z": 0.0})
-	var them: Array = (at["work"] as Array).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])) + KTownPlaces.rounds(at["rounds"])
+	var them: Array = (at["work"] as Array).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])) + KTownSpots.rounds(at["rounds"])
 	p["spots"] = them.map(func(q: Vector2) -> Vector2: return _lot_local(L, q.x, q.y))
 	p["work_spots"] = (at["work"] as Array).size()
 	p["others_from"] = int(p["work_spots"]) + int(L.get("people", 0))
@@ -1165,7 +1165,7 @@ var facing := KTownFacing.new(FACING)
 const UNSEEN := ["SLEEP", "REST", "EAT"]
 ## where people stand in the open, by a place's id or its lot's key, in the lot's own frame (u along its front, v out of it; the square and the halt in the
 ## world's x and z). "work": a spot for each who works there, at what they work on. "rounds": then those who are there for company,
-## [u, v, how many] (KTownPlaces.rounds), the first of them filled first. "look": what all there look to. Laid round the stalls, trees and
+## [u, v, how many] (KTownSpots.rounds), the first of them filled first. "look": what all there look to. Laid round the stalls, trees and
 ## goods that stand there and off the ways (tests/erewhon_test.gd checks them against what is solid)
 const SPOTS := {
 	"er.square": {"work": [], "rounds": [
@@ -1183,7 +1183,7 @@ const SPOTS := {
 	"xa_garden": {"work": [[-6.6, -13.2], [6.6, -13.2]], "rounds": [[-12.6, 12.9, 4], [12.4, 12.9, 4], [-6.2, -9.9, 4], [6.2, -9.9, 4], [-12.0, -9.6, 3], [3.1, 12.9, 2], [-3.1, 12.9, 2]]},
 	"xa_parterre": {"work": [[0.0, -2.3]], "rounds": [[-6.6, -2.8, 4], [6.6, -3.2, 4], [0.4, -7.4, 4]]},
 }
-var stands := KTownPlaces.new()
+var stands := KTownSpots.new()
 var _meets: Array = []      # the ids of the places people go to for company
 
 

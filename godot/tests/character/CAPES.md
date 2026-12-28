@@ -166,7 +166,7 @@ it). One that stands still, or is drawn as its far mesh, is left be.
 host solves no cloth (`cloth_hero_dist` 0: Esper, Skywatch, Ys, Erewhon, the bands and most others):
 
 - **A long coat hung swept back on one who stood or walked**, the legs bare in front. The chains rode the spine, which the
-  clips lean about 17 degrees forward (the full step's posture stands it up; the light step takes none): 0.35 to 0.40 m at
+  clips lean about 17 degrees forward (the full step's posture stands it up; the light step took none then): 0.35 to 0.40 m at
   a man's hem.
 - **A walker's tight trousers were pinched to spikes at the shins**: the shader's capsules stayed where the last near step
   had left them.
@@ -222,7 +222,7 @@ the tidier on whoever sits, and the other's, link by link, does for the poses th
 - **On its way** no link turns faster than 8 radians a second (`LAP_RATE`), 7 as the cloth is laid on a lap or let off it
   (`LAP_TURN`), and none is drawn along the one above it by more than half a metre a second (`LAP_DRAW`): laid at once, a hem
   sprang half a metre as its wearer sat down. What it is eased from is where the last lap put it (`_links_at`), not where the
-  joint is found: the posture has moved that meanwhile (`_shift_joint`), and the strips went off a little further every step.
+  joint is found: the posture has moved that meanwhile (`_poised`), and the strips went off a little further every step.
 - **Where:** wherever the figure's own meshes are drawn, the near pose and the middle meshes. The lap is laid again only
   when a knee or an ankle has moved 12 mm from the hips.
 - **The far mesh** (`KCharFar._cloth_rides`) hangs a chain's bones on the joints its garment is weighed to (the hips, the

@@ -4521,6 +4521,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			y = float(dr2.get("y", NAN))
 			e["idle_clip"] = str(dr2.get("clip", "idle"))
 			e["doing"] = {}
+			e["goes_with"] = false
 		else:
 			var c2 := _cit(cid)
 			if c2.is_empty():
@@ -4535,6 +4536,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			if clock_min >= float(c2["t1"]) and bool(cp2["outdoor"]):
 				place = places.get(str(c2["place"]), {})
 			e["doing"] = KratorSimCrowdScript.doing_of(c2, place, DOING) if not place.is_empty() else {}
+			e["goes_with"] = act in ["CART", "BEAR"]     # (his cart is drawn where he is here, and so is a body between its bearers)
 			if e.has("talk_lines"):
 				e.erase("talk_lines")
 				e.erase("priority")

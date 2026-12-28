@@ -7,7 +7,8 @@ Compared: the uniforms each declares (a mismatch fails, but for those the baseli
 the pages are retired since 2026-12-15, and what is added to the push now is not ported to them), and the numeric literals in each push body (a threshold, a
 pad, a fade: every tuned number), as a multiset. Literals in one copy and not the other are listed; the count of
 those is held to tests/twin-baseline.json, so a change that widens the gap fails and one that closes it is asked to
-lower the baseline.
+lower the baseline. Since the pages were retired (2026-12-15) a change made for Godot alone stays there and raises the
+baseline by its own numbers: 25 to 31 on 2026-12-27, the sleeves that a skirt's legs do not push (`carm`).
 
   python3 tools/check_twin.py            # check
   python3 tools/check_twin.py --baseline # write the baseline from the copies as they stand

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Seats (krator/kseats.gd) and the party sat on them (krator/party/kparty_seats.gd, the Party Yard's eating corner):
 ## what a piece is by its key (a barrel is not a bar), a bench's places and its turn to the table, the seat's height read
-## from its mesh, the best seat for eating and for resting, claims; then Kira sent to eat at the table (her hips onto
+## from its mesh, the best seat for eating and for resting, claims, a town's sitter drawn; then Kira sent to eat at the table (her hips onto
 ## the bench, the bread eaten), Kiri to the diwan and then beside her (they talk), a seat already taken refused, and
 ## Kira got up by an order to walk (the seat given back). Headless:
 ##   <godot> --headless --path godot --script res://tests/seats_test.gd
@@ -75,14 +75,48 @@ func _unit() -> void:
 		and hips_at.distance_to(want) < 0.01 and str(f9["clip"]) == "ual_sit" and absf((f9["pos"] as Vector3).y - st.y) < 0.001, "%s vs %s" % [hips_at, want])
 	var u9: Dictionary = S.call("rise", eat, "eat", 9.0)
 	ok("getting up ends on her feet where she stood", bool(u9["done"]) and (u9["pos"] as Vector3).distance_to(st) < 0.01)
-	# a child of four, its legs half a man's: its own hips onto the same seat, its feet off the floor, and down onto them again
+	# a child of four, its legs half a man's: over the same place of the seat, further back; how high it sits is its figure's to say, by the
+	# seat's height (tests/character/seat_heights_test.gd), and it gets down again where it stood
 	var c9: Dictionary = S.call("frame", eat, "relax", 9.0, 0.5)
-	var child_hips := (c9["pos"] as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, hip.x, hip.y) * 0.5
-	var child_want := ((by[eat] as Dictionary)["at"] as Vector3) + Vector3(0.0, KSeats.HIP_OVER * 0.5, 0.0)
-	ok("a child's hips come to rest on the seat too, its feet hanging", child_hips.distance_to(child_want) < 0.01 and (c9["pos"] as Vector3).y > 0.15,
-		"%s vs %s, feet at %.2f" % [child_hips, child_want, (c9["pos"] as Vector3).y])
+	var child_hips := (c9["pos"] as Vector3) + Basis(Vector3.UP, yaw) * Vector3(0.0, 0.0, hip.y) * 0.5
+	var child_want := (by[eat] as Dictionary)["at"] as Vector3
+	ok("a child's hips come over the same place of the seat, which it is told the height of", Vector2(child_hips.x - child_want.x, child_hips.z - child_want.z).length() < 0.01
+		and c9["seat_h"] == f9["seat_h"] and absf((c9["pos"] as Vector3).y - st.y) < 0.001, "%s vs %s, %s" % [child_hips, child_want, c9["seat_h"]])
 	ok("a child gets down onto its feet where it stood", ((S.call("frame", eat, "relax", 0.0, 0.5) as Dictionary)["pos"] as Vector3).distance_to(st) < 0.01
 		and ((S.call("rise", eat, "relax", 9.0, 0.5) as Dictionary)["pos"] as Vector3).distance_to(st) < 0.01)
+	# a town's sim finds and claims a seat in one, and a town's crowd draws who is in it (KratorSimCrowd.seat_person)
+	var got: Dictionary = S.call("take", "c", "social", Vector3(0, 0, -2), 3.0)
+	var id := str(got["id"])
+	var sat: Dictionary = S.call("frame", id, "social", 9.0)
+	ok("a seat taken is the taker's, with the spot to stand and the place and turn sat in it; none where there is none", str(S.call("seat_of", "c")) == id
+		and got["stand"] == S.call("stand_spot", id) and got["pos"] == sat["pos"] and got["yaw"] == sat["yaw"]
+		and (S.call("take", "d", "social", Vector3(60, 0, 0), 3.0) as Dictionary).is_empty() and str(S.call("seat_of", "d")) == "")
+	var actor := Node3D.new()
+	actor.position = (got["stand"] as Vector3) + Vector3(0.1, 0, 0.1)
+	actor.rotation.y = float(got["yaw"]) + 2.0
+	var e := {"actor": actor, "fig": null}
+	KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
+	ok("whose figure has walked up comes to stand before it first, its back to it", str(e["idle_clip"]) == KratorSimCrowd.STANDS_BY
+		and e["world_pos"] == got["stand"] and absf(angle_difference(float(e["yaw"]), float(got["yaw"]))) < 0.001, "%s %s" % [e["idle_clip"], e["world_pos"]])
+	actor.position = e["world_pos"]
+	actor.rotation.y = e["yaw"]
+	KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
+	ok("and sits down from there", str(e["idle_clip"]) == KSeats.DOWN_CLIP and (e["world_pos"] as Vector3).distance_to(actor.position) < 0.01
+		and absf(angle_difference(float(e["yaw"]), actor.rotation.y)) < 0.01, "%s %s" % [e["idle_clip"], e["world_pos"]])
+	for i in range(40):
+		KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
+	ok("two seconds on it sits in the seat, facing its way", str(e["idle_clip"]) == str(sat["clip"]) and (e["world_pos"] as Vector3).distance_to(sat["pos"]) < 0.001
+		and absf(angle_difference(float(e["yaw"]), float(sat["yaw"]))) < 0.001, "%s %s" % [e["idle_clip"], e["world_pos"]])
+	actor.position += Vector3(0.3, 0, 0)
+	e.erase("seat")
+	for i in range(int(KratorSimCrowd.COMES_S / 0.05) + 40):
+		KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
+	ok("and one that does not get there sits in it all the same", str(e["idle_clip"]) == str(sat["clip"]) and (e["world_pos"] as Vector3).distance_to(sat["pos"]) < 0.001)
+	actor.position += Vector3(3, 0, 0)
+	e.erase("seat")
+	KratorSimCrowd.seat_person(e, S, id, "social", 0.05)
+	ok("whose figure was drawn elsewhere (another's until now, or the hour was set) is sat at once", str(e["idle_clip"]) == str(sat["clip"]) and (e["world_pos"] as Vector3).distance_to(sat["pos"]) < 0.001)
+	actor.free()
 
 
 func run(seconds: float, until: Callable = Callable()) -> float:

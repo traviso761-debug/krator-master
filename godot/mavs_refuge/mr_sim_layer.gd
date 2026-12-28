@@ -12,6 +12,8 @@ extends Node3D
 const KSeatsScript := preload("res://krator/kseats.gd")
 const KCorpsesScript := preload("res://krator/kcorpses.gd")
 const KSimNames := preload("res://krator/ksim_names.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KFloor := preload("res://krator/kfloor.gd")
 
 signal royalty_remitted(amount_talents: float, oil_kg: float)
 signal trade_completed(good: String, kg: float, talents: float)
@@ -30,8 +32,10 @@ const BEAST_LOW_G_FEED: float = 0.667
 const SLICE_MIN: float = 0.50
 const WALK_M_SIM_MIN: float = 3.30
 const PORTER_M_SIM_MIN: float = 2.70
+const STRAIGHT_WAY_M: float = 25.0   # as far as people walk to a new place: they go in a straight line, and one much longer leaves the ground
 const CONVOY_M_SIM_MIN: float = 2.60
 const CONVOY_HEADWAY_M: float = 6.8 # >= 4.8 m sequential headway (`pitfalls.md §19`)
+const KTownCaravan := preload("res://krator/sim/town/ktown_caravan.gd")
 const EMBODY_RADIUS: float = 58.0
 const EMBODY_RELEASE_RADIUS: float = 78.0
 const EMBODY_INTERVAL: float = 0.65
@@ -124,6 +128,7 @@ const RECIPES: Dictionary = {
 }
 
 var layout: MavsRefugeLayout = null
+var ground_at: Callable                 # (x, z) -> how high the ground is drawn there, set by the scene: up to 1.5 m under `terrain_h` beside a stream
 var arch: MavsRefugeArchBuilder = null
 var interiors: MavsRefugeInteriors = null
 var fauna_stations: MavsRefugeFaunaStations = null
@@ -158,7 +163,7 @@ var stock_ema_72h: Dictionary = {}     # good -> 72h EMA world stock
 var target_stock: Dictionary = {}      # good -> baseline equilibrium stock
 var dynamic_prices: Dictionary = {}    # good -> current Talent/kg price
 var _slot_bindings: Dictionary = {}    # crowd slot idx -> source dict ref
-var _seat_claims: Dictionary = {}      # citizen_id -> seat index in `seats_reg`
+var _seat_claims: Dictionary = {}      # who -> the seat he holds (KSeats.take), {} if there was none
 
 # Strict Double-Entry Conservation Ledger (`opening + produced + imported - exported - consumed - spoiled - stolen == closing`)
 var ledger: Dictionary = {}
@@ -235,8 +240,8 @@ func setup_simulation(
 
 	_init_holds_and_workshops()
 	_init_market_stall_wares()
-	_populate_named_citizens_and_households()
 	_init_ground_convoys_and_porters()
+	_populate_named_citizens_and_households()          # (nobody's place is in the way of a caravan or a porter: their routes are there first)
 	_init_price_baselines()
 	_reset_conservation_ledger()
 	_init_room_occupancy_bindings()
@@ -494,7 +499,7 @@ func _populate_named_citizens_and_households() -> void:
 		 "barter_good": "dried_fish",
 		 "lines": ["Every fishing skiff and cargo canoe on Béesh Baatar calls here at Coterie Quay between the West Cataract portage and Lease Four!", "Watch the skiffs land river-catch while cargo barges ferry orchard grain, silk, and lamp-kerosene."]},
 		{"id": "named_silk_mother", "name": "Silk-Mother Ispaadar Sii · Arachneapolita", "people": "beast_riders", "tier": "noble", "body": "mpfb_female",
-		 "pos": Vector3(float(layout.plat_by_name["The Silk Loft"]["x"]) + 14.0, float(layout.plat_by_name["The Silk Loft"]["y"]), float(layout.plat_by_name["The Silk Loft"]["z"])), "yaw": -1.2,
+		 "pos": Vector3(float(layout.plat_by_name["The Silk Loft"]["x"]) + float(layout.plat_by_name["The Silk Loft"]["rt"]) + 5.0, float(layout.plat_by_name["The Silk Loft"]["y"]), float(layout.plat_by_name["The Silk Loft"]["z"])), "yaw": -1.2,
 		 "lines": ["Walk softly on the Silk Loft's galleries—our weavers read footsteps through the web-strands three tiers down.", "Without golden spider-cable, neither the trunk lifts nor a single Quetzal war-harness could hold the sky."]},
 		{"id": "named_wing_marshal", "name": "Wing-Marshal Bįtł'aa Khaan · The Rookery", "people": "beast_riders", "tier": "cataphract", "body": "mpfb_male",
 		 "pos": Vector3(float(layout.plat_by_name["The Rookery"]["x"]), float(layout.plat_by_name["The Rookery"]["y"]), float(layout.plat_by_name["The Rookery"]["z"]) + 22.0), "yaw": 0.0,
@@ -534,7 +539,8 @@ func _populate_named_citizens_and_households() -> void:
 			"id": "named_gate_warden_%d" % gi,
 			"name": ("Envoy Lift-Master · %s" % str(lf["name"])) if is_nm else ("Lift-Master Lǫtł'oolar #%d · %s" % [gi + 1, str(lf["name"])]),
 			"people": "beast_riders", "tier": "trade", "body": "mpfb_male",
-			"pos": Vector3(float(lf["x"]) + 4.2, float(lf["y0"]), float(lf["z"]) + 3.2), "yaw": float(lf["a"]),
+			# (on the lift's dock, beside the cage)
+			"pos": Vector3(float(lf["x"]), float(lf["y0"]), float(lf["z"])) + Vector3(4.2, 0.0, 2.2).rotated(Vector3.UP, -float(lf["a"])), "yaw": float(lf["a"]),
 			"lines": [
 				"Step onto the elevator cage and press [E] to ride straight between the Nomad Moot and Riders' Rest promenade (+192 m)!" if is_nm else "Press [E] to summon the Baobab cage or step aboard and press [E] to ride between Ground Yard and Canopy Promenade!",
 				"Counterweighted silk-and-cordage hoists—smooth, smoke-free, and built for envoys and freight alike.",
@@ -583,7 +589,7 @@ func _populate_named_citizens_and_households() -> void:
 				"people": envoy_peoples[pi_e % envoy_peoples.size()],
 				"tier": envoy_tiers[pi_e % envoy_tiers.size()],
 				"body": "mpfb_male" if pi_e % 2 == 0 else "mpfb_female",
-				"pos": pp_e + Vector3(0.0, 0.0, 3.2),
+				"pos": pp_e + Vector3(-2.5, 0.0, 6.6).rotated(Vector3.UP, pd_e["yaw"]),          # (beside the road, which leads over the second pad)
 				"yaw": float(pd_e["yaw"]),
 				"barter_good": "iron_scrap" if pi_e == 1 else "grain",
 				"lines": [
@@ -653,6 +659,20 @@ func _populate_named_citizens_and_households() -> void:
 			"outdoor": true,
 		})
 	metrics["named_npcs"] = named_npcs.size()
+	var places := interiors.places
+	places.block_routes(convoys, canopy_porters, ground_at)
+	_seat_claims = places.hold_posts(named_npcs, seats_reg)
+	places.block_beasts(fauna_stations.ground_beasts)
+	places.block_lifts(layout.lifts)
+	for pad: Dictionary in layout.flyer_camp_berths:
+		places.block_camp(pad["pos"], pad["yaw"], pad["hangar_bay_pos"])
+	for pad: Dictionary in layout.nomad_campground["pads"]:          # (register_nomad_band_unit is too late: the bands before it have their places by then)
+		places.block_camp(pad["pos"], pad["yaw"], pad["tether"])
+	var floors := KFloor.new(get_world_3d(), ground_at, layout.water_height_at)
+	for pad: Dictionary in layout.flyer_camp_berths:
+		pad["perch_pos"] = places.perch(pad["pos"] + Vector3(10.8, 0.0, 0.0).rotated(Vector3.UP, pad["yaw"]), pad["yaw"], floors)          # (the band's second mount, to the right of its tents)
+		places.block(pad["perch_pos"], pad["yaw"], KTownPlaces.FLYER)
+	var crown_deck := func(_x: float, _z: float) -> float: return aud_rostrum.y
 
 	# 2. Build `~1,100` Households (`4` kin per household) & `4,400` Citizens (`880` = `20.0%` Assimilated Izani in Quetzal Tribe!)
 	var coterie_ws: Array[Dictionary] = []
@@ -665,7 +685,8 @@ func _populate_named_citizens_and_households() -> void:
 	if canopy_ws.is_empty():
 		canopy_ws = interiors.workstation_slots
 
-	var nav_cnt: int = maxi(1, layout.nav_nodes.size())
+	var nav_cnt: int = maxi(1, layout.nav_places)
+	var rig_nodes := layout.nav_nodes.slice(0, nav_cnt).filter(func(n: Dictionary) -> bool: return n["tag"] != "spiral")          # (there is no room to work on a stair)
 	var st_cnt: int = maxi(1, interiors.market_stalls.size())
 	var hh_size: int = 4
 	var n_hh: int = int(ceilf(float(POPULATION_TARGET) / float(hh_size)))
@@ -714,8 +735,7 @@ func _populate_named_citizens_and_households() -> void:
 		if in_coterie:
 			coterie_count += 1
 
-		var work_pos: Vector3
-		var work_pos_b: Vector3
+		var work_pos: Vector3                     # (where his work is: `give_work`, below, makes it a way of his own there)
 		var social_pos: Vector3
 		var role_s: String = "Artisan"
 		var trade_key: String = "craft"
@@ -724,10 +744,7 @@ func _populate_named_citizens_and_households() -> void:
 			if ci % 3 == 0 and not coterie_ws.is_empty():
 				var cws: Dictionary = coterie_ws[ci % coterie_ws.size()]
 				var cws_tr: String = str(cws.get("trade", "orchard_farmer"))
-				var ca: float = float(ci) * 1.21
-				work_pos = (cws["pos"] as Vector3) + Vector3(cos(ca) * 1.8, 0.0, sin(ca) * 1.8)
-				var cws_b: Dictionary = coterie_ws[(ci + 1) % coterie_ws.size()]
-				work_pos_b = (cws_b["pos"] as Vector3) + Vector3(2.2, 0.0, -1.5)
+				work_pos = cws["pos"]
 				role_s = cws_tr.replace("_", " ").capitalize()
 				trade_key = "farm" if cws_tr.contains("farm") else ("fish" if cws_tr.contains("fish") else "craft")
 			elif ci % 3 == 1:
@@ -737,12 +754,6 @@ func _populate_named_citizens_and_households() -> void:
 					o_p.z + lerpf(-22.0, 22.0, MavsRefugeLayout.hash2_i(ci, 53))
 				)
 				work_pos.y = layout.terrain_h(work_pos.x, work_pos.z)
-				work_pos_b = Vector3(
-					o_p.x + lerpf(-46.0, 46.0, MavsRefugeLayout.hash2_i(ci, 57)),
-					0.0,
-					o_p.z + lerpf(-20.0, 20.0, MavsRefugeLayout.hash2_i(ci, 59))
-				)
-				work_pos_b.y = layout.terrain_h(work_pos_b.x, work_pos_b.z)
 				role_s = "Coterie Orchardist"
 				trade_key = "farm"
 			else:
@@ -751,62 +762,43 @@ func _populate_named_citizens_and_households() -> void:
 					iq_pos.y,
 					iq_pos.z - lerpf(1.5, 7.5, MavsRefugeLayout.hash2_i(ci, 73))
 				)
-				work_pos_b = Vector3(
-					iq_pos.x + lerpf(-10.0, 10.0, MavsRefugeLayout.hash2_i(ci, 79)),
-					iq_pos.y,
-					iq_pos.z - lerpf(2.0, 8.0, MavsRefugeLayout.hash2_i(ci, 81))
-				)
 				role_s = "Quay Fisher & Canoe-Hand"
 				trade_key = "fish"
-			social_pos = Vector3(
-				iv_pos.x + lerpf(-18.0, 18.0, MavsRefugeLayout.hash2_i(ci, 83)),
-				layout.terrain_h(iv_pos.x, iv_pos.z),
-				iv_pos.z + lerpf(-14.0, 14.0, MavsRefugeLayout.hash2_i(ci, 97))
-			)
+			social_pos = iv_pos + Vector3(lerpf(-18.0, 18.0, MavsRefugeLayout.hash2_i(ci, 83)), 0.0, lerpf(-14.0, 14.0, MavsRefugeLayout.hash2_i(ci, 97)))
+			social_pos = places.stand(social_pos, ground_at)
 		elif is_geo and not layout.geomancer_enclave.is_empty():
 			var gp_o: Vector3 = layout.geomancer_enclave["pos"]
 			work_pos = gp_o + Vector3(lerpf(-32.0, 32.0, MavsRefugeLayout.hash2_i(ci, 17)), 0.0, lerpf(-22.0, 22.0, MavsRefugeLayout.hash2_i(ci, 29)))
 			work_pos.y = layout.terrain_h(work_pos.x, work_pos.z)
-			work_pos_b = gp_o + Vector3(lerpf(-26.0, 26.0, MavsRefugeLayout.hash2_i(ci, 31)), 0.0, lerpf(-16.0, 16.0, MavsRefugeLayout.hash2_i(ci, 37)))
-			work_pos_b.y = layout.terrain_h(work_pos_b.x, work_pos_b.z)
-			social_pos = gp_o + Vector3(8.0, 0.0, 6.0)
-			social_pos.y = layout.terrain_h(social_pos.x, social_pos.z)
+			social_pos = places.stand(gp_o + Vector3(8.0, 0.0, 6.0), ground_at)
 			role_s = "Lease IV Oil Refiner"
 			trade_key = "oil"
 		else:
 			if ci % 4 == 0 and st_cnt > 0:
-				var ms: Dictionary = interiors.market_stalls[ci % st_cnt]
-				var ma: float = float(ci) * 0.7
-				work_pos = (ms["pos"] as Vector3) + Vector3(cos(ma) * 2.2, 0.0, sin(ma) * 2.2)
-				var ms2: Dictionary = interiors.market_stalls[(ci + 3) % st_cnt]
-				work_pos_b = (ms2["pos"] as Vector3) + Vector3(-1.8, 0.0, 1.8)
-				if absf(work_pos_b.y - work_pos.y) > 2.5:
-					work_pos_b = work_pos + Vector3(cos(ma + 2.0) * 5.0, 0.0, sin(ma + 2.0) * 5.0)
+				work_pos = interiors.market_stalls[ci % st_cnt]["pos"]
 				role_s = "Market Trader"
 				trade_key = "market"
 			elif ci % 2 == 0 and not canopy_ws.is_empty():
 				var wsd: Dictionary = canopy_ws[ci % canopy_ws.size()]
 				var wtr: String = str(wsd.get("trade", "weaver"))
-				var wa: float = float(ci) * 0.93
-				work_pos = (wsd["pos"] as Vector3) + Vector3(cos(wa) * 1.6, 0.0, sin(wa) * 1.6)
-				work_pos_b = work_pos + Vector3(cos(wa + 2.2) * 5.2, 0.0, sin(wa + 2.2) * 5.2)
+				work_pos = wsd["pos"]
 				role_s = wtr.replace("_", " ").capitalize()
 				trade_key = "smith" if wtr.contains("smith") else ("farm" if wtr.contains("farm") or wtr.contains("tapper") else "craft")
 			else:
-				var nn: Dictionary = layout.nav_nodes[(ci * 13) % nav_cnt]
-				work_pos = nn["pos"] as Vector3
-				var nn_b: Dictionary = layout.nav_nodes[(ci * 13 + 3) % nav_cnt]
-				work_pos_b = nn_b["pos"] as Vector3
-				if absf(work_pos_b.y - work_pos.y) > 3.0 or work_pos_b.distance_to(work_pos) > 36.0:
-					work_pos_b = work_pos + Vector3(cos(float(ci)) * 6.0, 0.0, sin(float(ci)) * 6.0)
+				work_pos = rig_nodes[(ci * 13) % rig_nodes.size()]["pos"]
 				role_s = "Canopy Rigger & Bough-Farmer"
 				trade_key = "farm" if (ci % 3 == 0) else "craft"
 			if ci % 6 == 0 and not interiors.council_seats.is_empty():
 				var cs_d: Dictionary = interiors.council_seats[ci % interiors.council_seats.size()]
-				social_pos = cs_d["pos"] as Vector3
+				social_pos = places.stand(cs_d["pos"], crown_deck)
 			else:
-				var social_nn: Dictionary = layout.nav_nodes[(ci * 29 + 7) % nav_cnt]
-				social_pos = social_nn["pos"] as Vector3
+				# (the next walkway node along that is nobody's; not a stair's foot or a corridor, where some satellites have no floor, nor under a lift)
+				for k: int in range(nav_cnt):
+					var social_nn: Dictionary = layout.nav_nodes[(ci * 29 + 7 + k) % nav_cnt]
+					social_pos = social_nn["pos"]
+					if not str(social_nn["tag"]) in ["stairfoot", "corridor", "lift_ground"] and places.is_free(social_pos):
+						break
+				places.hold(social_pos, places.MEET)
 
 		var cid_str: String = "cit_%04d" % ci
 		var sex_want: String = "m" if hh_mem_i == 0 else ("f" if hh_mem_i == 1 else ("m" if ci % 2 == 0 else "f"))
@@ -843,10 +835,9 @@ func _populate_named_citizens_and_households() -> void:
 			"bed_pos": bed_d["pos"] as Vector3,
 			"bed_yaw": float(bed_d["yaw"]),
 			"work_pos": work_pos,
-			"work_pos_b": work_pos_b,
 			"social_pos": social_pos,
 			"pos": work_pos,
-			"yaw": atan2(work_pos_b.x - work_pos.x, work_pos_b.z - work_pos.z),
+			"yaw": 0.0,
 			"act": "WORK",
 			"moving": false,
 			"outdoor": true,
@@ -863,6 +854,7 @@ func _populate_named_citizens_and_households() -> void:
 			},
 			"happiness": 82.0,
 		})
+	places.give_work(citizens, floors)
 
 	metrics["population"] = citizens.size()
 	metrics["coterie_village_pop"] = coterie_count
@@ -884,7 +876,7 @@ func _init_ground_convoys_and_porters() -> void:
 
 	for ti: int in range(layout.ground_trails.size()):
 		var tr_d: Dictionary = layout.ground_trails[ti]
-		var pts2: Array = tr_d["pts"]
+		var pts2: Array = layout.beasts_way(tr_d)
 		if pts2.size() < 2:
 			continue
 		var poly := PackedVector2Array()
@@ -930,6 +922,9 @@ func _init_ground_convoys_and_porters() -> void:
 			# Start near turnaround so even at realistic `1.3 m/s` stride, first delivery completes promptly!
 			"head_s": maxf(CONVOY_HEADWAY_M * 3.5, total_l - 85.0 - float(ti) * 35.0),
 			"dir": 1.0,
+			"gap": CONVOY_HEADWAY_M,
+			"ends": Vector2(CONVOY_HEADWAY_M * 3.0 + 4.0, total_l - 4.0),
+			"turn": 0.0,
 			"good": good_carry,
 			"carry_kg": init_carry_kg,
 			"units": units,
@@ -992,6 +987,7 @@ func _setup_external_crowd(immediate: bool) -> void:
 	crowd.far_share_dist = 36.0
 	crowd.near_ik_max = 4
 	crowd.cull_dist = 82.0
+	crowd.loads_from = item_catalog
 	if "spawn_batch_per_frame" in crowd:
 		crowd.set("spawn_batch_per_frame", 1)
 
@@ -1291,6 +1287,9 @@ func register_nomad_band_unit(
 	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
 	var father_nm: Dictionary = {}
 	var mother_nm: Dictionary = {}
+	var places: KTownPlaces = interiors.places
+	places.block_camp(camp_pos, camp_yaw, mount_pos)
+	var floors := KFloor.new(get_world_3d(), ground_at, layout.water_height_at)          # (it knows the tents that stand by now)
 
 	for mi: int in range(4):
 		var m_idx: int = nomad_members.size()
@@ -1315,7 +1314,7 @@ func register_nomad_band_unit(
 		elif mi == 3:
 			duty_p = camp_pos + fwd_v * 4.2 + right_v * 2.4
 			ntrade_k = "craft"
-		var soc_p: Vector3 = camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35)
+		var way := places.pace(duty_p, floors, KTownPlaces.DAY)
 		nomad_members.append({
 			"id": mem_id,
 			"is_nomad": true,
@@ -1341,12 +1340,12 @@ func register_nomad_band_unit(
 			"shift": 0,
 			"bed_pos": camp_pos + bed_off,
 			"bed_yaw": camp_yaw,
-			"work_pos": duty_p,
-			"work_pos_b": camp_pos + fwd_v * 1.6 - right_v * 2.0,
-			"social_pos": soc_p,
+			"work_pos": way[0],
+			"work_pos_b": way[1],
+			"social_pos": places.stand(camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35), floors.room.bind(camp_pos.y)),
 			"override_pos": null,
 			"override_act": "",
-			"pos": duty_p,
+			"pos": way[0],
 			"yaw": camp_yaw,
 			"act": "TRANSIT",
 			"moving": false,
@@ -1359,17 +1358,13 @@ func register_nomad_band_unit(
 			},
 		})
 	metrics["nomad_members_total"] = nomad_members.size()
-	set_nomad_band_pitched(slot_idx, is_pitched, camp_pos, camp_yaw, mount_pos, market_pos, band_info)
+	set_nomad_band_pitched(slot_idx, is_pitched, band_info)
 	return nhh
 
 
 func set_nomad_band_pitched(
 	slot_idx: int,
 	is_pitched: bool,
-	camp_pos: Vector3,
-	camp_yaw: float,
-	mount_pos: Vector3,
-	market_pos: Vector3,
 	band_info: Dictionary = {}
 ) -> void:
 	var nhh_idx: int = -1
@@ -1406,8 +1401,6 @@ func set_nomad_band_pitched(
 			pantry[gs] = 0.0
 
 	nhh["pitched"] = is_pitched
-	var right_v := Vector3(cos(camp_yaw), 0.0, -sin(camp_yaw))
-	var fwd_v := Vector3(sin(camp_yaw), 0.0, cos(camp_yaw))
 	var cult_p: String = str(band_info.get("naming_culture", band_info.get("culture_pack", "beast_riders"))) if not band_info.is_empty() else "beast_riders"
 	var people_s: String = "izani" if cult_p == "izani" else ("geomancers" if cult_p in ["geomancers", "yuni"] else "beast_riders")
 	var role_titles: Array[String] = [
@@ -1444,18 +1437,6 @@ func set_nomad_band_pitched(
 			nm["people"] = people_s
 			nm["role"] = role_titles[mi]
 			nm["name"] = "%s · %s (%s)" % [str(nm.get("person_name", role_titles[mi])), role_titles[mi], str(nhh["band_name"])]
-		var bed_off: Vector3 = right_v * (float(mi - 1.5) * 0.85) - fwd_v * 0.45 + Vector3(0.0, 0.08, 0.0)
-		nm["bed_pos"] = camp_pos + bed_off
-		nm["bed_yaw"] = camp_yaw
-		var duty_p: Vector3 = camp_pos + fwd_v * 2.8
-		if mi == 1:
-			duty_p = mount_pos
-		elif mi == 2:
-			duty_p = market_pos
-		elif mi == 3:
-			duty_p = camp_pos + fwd_v * 4.2 + right_v * 2.4
-		nm["work_pos"] = duty_p
-		nm["social_pos"] = camp_pos + fwd_v * 3.1 + right_v * (float(mi - 1.5) * 1.35)
 		if not is_pitched:
 			nm["override_pos"] = null
 			nm["override_act"] = ""
@@ -1813,23 +1794,15 @@ func _step_convoys_sim(dt_m: float) -> void:
 	var min_sep: float = 999.0
 	for cv: Dictionary in convoys:
 		var total_l: float = float(cv["len"])
-		var dir_f: float = float(cv["dir"])
-		var s: float = float(cv["head_s"]) + dir_f * CONVOY_M_SIM_MIN * dt_m
-		if s >= total_l - 4.0:
-			s = total_l - 4.0
-			cv["dir"] = -1.0
+		if KTownCaravan.walk(cv, CONVOY_M_SIM_MIN, dt_m):
 			_deliver_convoy_to_nearest_gate(cv)
-		elif s <= CONVOY_HEADWAY_M * 3.0 + 4.0:
-			s = CONVOY_HEADWAY_M * 3.0 + 4.0
-			cv["dir"] = 1.0
-			_deliver_convoy_to_nearest_gate(cv)
-		cv["head_s"] = s
+		var s: float = cv["head_s"]
 
 		var units: Array = cv["units"]
 		var prev_p := Vector2(1e9, 1e9)
 		for ui: int in range(units.size()):
 			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
-			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
+			var pose: Dictionary = KTownCaravan.at(cv, us)
 			var p2: Vector2 = pose["pos"]
 			if ui > 0:
 				min_sep = minf(min_sep, p2.distance_to(prev_p))
@@ -1958,8 +1931,7 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 		var cid_s: String = str(c["id"])
 		if asleep:
 			if _seat_claims.has(cid_s):
-				if str(_seat_claims[cid_s]) != "" and seats_reg != null:
-					seats_reg.call("release", cid_s)
+				seats_reg.call("release", cid_s)
 				_seat_claims.erase(cid_s)
 			c["act"] = "SLEEP"
 			c["pos"] = c["bed_pos"]
@@ -1968,18 +1940,30 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			c["outdoor"] = false
 		else:
 			var want_soc: bool = (hr >= 18.0 and hr < 22.0 and sh == 0) or (hr >= 12.15 and hr < 13.15)
+			var act_was: String = str(c["act"])
 			c["act"] = "SOCIALIZE" if want_soc else "WORK"
 			var ci_num: int = int(c["idx"])
 			var work_sub_b: bool = fposmod(clock_min * 0.19 + float(ci_num) * 0.27, 1.0) > 0.56
 			var w_tgt: Vector3 = (c.get("work_pos_b", c["work_pos"]) if work_sub_b else c["work_pos"]) as Vector3
 			var tgt: Vector3 = (c["social_pos"] if want_soc else w_tgt) as Vector3
-			c["hauling"] = (not want_soc) and work_sub_b
 			if not want_soc and _seat_claims.has(cid_s):
-				if str(_seat_claims[cid_s]) != "" and seats_reg != null:
-					seats_reg.call("release", cid_s)
+				seats_reg.call("release", cid_s)
 				_seat_claims.erase(cid_s)
+			# One in 24, come to where he meets the others, looks once for a seat near by. While he holds one that is his goal: the spot in front of
+			# it, and from there the seat (his figure sits down: KratorSimCrowd.seat_person)
+			var seat: Variant = null
+			if want_soc and ci_num % 24 == 0 and seats_reg != null:
+				if not _seat_claims.has(cid_s) and (c["pos"] as Vector3).distance_to(tgt) <= 0.18:
+					_seat_claims[cid_s] = seats_reg.call("take", cid_s, "social", tgt, 6.5)
+				seat = _seat_claims.get(cid_s)
+				if seat:
+					tgt = seat["stand"]
 
-			if not bool(c["outdoor"]) or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+			# (put there: from indoors, to another level, and, setting out for a place too far off for the straight way; everybody else walks)
+			var too_far: bool = str(c["act"]) != act_was and (c["pos"] as Vector3).distance_to(tgt) > STRAIGHT_WAY_M
+			if seat and c["pos"] == seat["pos"]:
+				pass                                       # (he sits)
+			elif not bool(c["outdoor"]) or too_far or absf((c["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
 				c["pos"] = tgt
 				c["moving"] = false
 			else:
@@ -1995,16 +1979,9 @@ func _update_citizen_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 				else:
 					c["pos"] = tgt
 					c["moving"] = false
-					# Claim a nearby `KSeats` bench once per socialize shift (`""` memoized on miss so 4,400 citizens never rescan 751 seats!)
-					if want_soc and seats_reg != null and not _seat_claims.has(cid_s) and ci_num % 24 == 0:
-						var sid_claim: String = str(seats_reg.call("find", "social", tgt, "", 6.5))
-						if sid_claim != "" and bool(seats_reg.call("claim", sid_claim, cid_s)):
-							var sf: Dictionary = seats_reg.call("frame", sid_claim, "social", 2.0)
-							_seat_claims[cid_s] = str(sf.get("clip", "ual_sit_talk"))
-							c["pos"] = sf["pos"] as Vector3
-							c["yaw"] = float(sf["yaw"])
-						else:
-							_seat_claims[cid_s] = ""
+			if seat and c["pos"] == tgt:
+				c["pos"] = seat["pos"]
+				c["yaw"] = seat["yaw"]
 			c["outdoor"] = true
 	_update_nomad_poses_for_hour(hr, dt_m)
 
@@ -2019,6 +1996,7 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nm["moving"] = false
 			nm["act"] = "TRANSIT"
 			continue
+		var act_was: String = str(nm["act"])
 		var ov_pos: Variant = nm.get("override_pos", null)
 		if ov_pos is Vector3:
 			var tgt_ov: Vector3 = ov_pos
@@ -2026,7 +2004,8 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			nm["act"] = ov_act
 			nm["outdoor"] = true
 			var cp_ov: Vector3 = nm["pos"]
-			if absf(cp_ov.y - tgt_ov.y) > 4.5 or dt_m <= 0.0:
+			var ov_too_far: bool = ov_act != act_was and cp_ov.distance_to(tgt_ov) > STRAIGHT_WAY_M
+			if ov_too_far or absf(cp_ov.y - tgt_ov.y) > 4.5 or dt_m <= 0.0:
 				nm["pos"] = tgt_ov
 				nm["moving"] = false
 			elif cp_ov.distance_to(tgt_ov) > 0.18:
@@ -2051,7 +2030,8 @@ func _update_nomad_poses_for_hour(hr: float, dt_m: float = 0.0) -> void:
 			var sub_nm: bool = fposmod(clock_min * 0.17 + float(int(nm["nomad_idx"])) * 0.31, 1.0) > 0.62
 			var w_nm: Vector3 = (nm.get("work_pos_b", nm["work_pos"]) if sub_nm else nm["work_pos"]) as Vector3
 			var tgt: Vector3 = (nm["social_pos"] if want_soc_nomad else w_nm) as Vector3
-			if not bool(nm["outdoor"]) or absf((nm["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
+			var too_far: bool = str(nm["act"]) != act_was and (nm["pos"] as Vector3).distance_to(tgt) > STRAIGHT_WAY_M          # (as the citizens; the trader's post is at the market)
+			if not bool(nm["outdoor"]) or too_far or absf((nm["pos"] as Vector3).y - tgt.y) > 4.5 or dt_m <= 0.0:
 				nm["pos"] = tgt
 				nm["moving"] = false
 			else:
@@ -2086,7 +2066,6 @@ static func _sample_poly(poly: PackedVector2Array, cum: PackedFloat32Array, s: f
 func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 	for cv: Dictionary in convoys:
 		var s: float = float(cv["head_s"])
-		var dir_f: float = float(cv["dir"])
 		var total_l: float = float(cv["len"])
 		var units: Array = cv["units"]
 		for ui: int in range(units.size()):
@@ -2096,12 +2075,10 @@ func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 			if root == null or not is_instance_valid(root):
 				continue
 			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
-			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
+			var pose: Dictionary = KTownCaravan.at(cv, us)
 			var p2: Vector2 = pose["pos"]
-			var d2: Vector2 = (pose["dir"] as Vector2) * dir_f
-			var py: float = layout.terrain_h(p2.x, p2.y)
-			root.position = Vector3(p2.x, py, p2.y)
-			root.rotation.y = atan2(d2.x, d2.y)
+			root.position = Vector3(p2.x, ground_at.call(p2.x, p2.y), p2.y)
+			root.rotation.y = KTownCaravan.yaw(cv, pose["dir"])
 
 			var ap: AnimationPlayer = frec.get("anim_player") as AnimationPlayer
 			if ap != null and root.position.distance_to(viewer_pos) < 520.0:
@@ -2260,6 +2237,11 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			e["world_pos"] = npos
 			e["yaw"] = float(nd2["yaw"])
 			e["moving"] = bool(nd2.get("moving", false))
+			var post: Variant = _seat_claims.get(nd2["id"])
+			if post and npos == post["pos"]:
+				KratorSimCrowd.seat_person(e, seats_reg, post["id"], "social", dt)
+				continue
+			e.erase("seat")
 			var nspec: Dictionary = _work_clip_and_prop(str(nd2.get("trade_key", "talk")), str(nd2.get("act", "WORK")), si2 + phase_step, false)
 			e["idle_clip"] = "talk_open" if si2 == 0 else str(nspec["clip"])
 			if npos.distance_to(viewer_pos) < 26.0:
@@ -2269,22 +2251,25 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			var src: Dictionary = binfo["src"]
 			var is_p: bool = bool(binfo["porter"])
 			var cid_emb: String = str(src.get("id", ""))
-			var seat_clip: String = str(_seat_claims.get(cid_emb, ""))
-			var is_seated: bool = (not is_p) and seat_clip != ""
+			var seat: Variant = _seat_claims.get(cid_emb)
 			var wpos_s: Vector3 = src["pos"] as Vector3
 			var is_mv: bool = is_p or bool(src.get("moving", false))
-			var is_haul: bool = is_p or bool(src.get("hauling", false))
 			e["exact_y"] = true
 			e["world_pos"] = wpos_s
 			e["yaw"] = float(src["yaw"])
 			e["moving"] = is_mv
-			e["move_clip"] = ("walk_carry" if (si2 % 2 == 0) else "walk_sack") if is_haul else "walk"
-			if is_seated:
-				e["idle_clip"] = seat_clip
-				e["seat_h"] = seats_reg.call("height", seats_reg.call("seat_of", cid_emb))
+			e["move_clip"] = "walk"
+			# what the sim says he has in transit is drawn on him, by its kilograms; a porter on his way back has nothing (KratorSimCrowd.loads_from)
+			var carried: float = float(src.get("carry_kg", 0.0)) if is_p else 0.0
+			e["load"] = _vis_good(str(src["good"])) if carried > 0.01 else ""
+			e["load_kg"] = carried
+			e["load_culture"] = "geomancers" if str(src.get("good", "")) == "lamp_oil" else "beast_riders"
+			if seat and not is_mv:
+				KratorSimCrowd.seat_person(e, seats_reg, seat["id"], "social", dt)
 				if wpos_s.distance_to(viewer_pos) < 26.0:
 					_sync_worker_prop(e, {})
 			else:
+				e.erase("seat")
 				var cspec: Dictionary = _work_clip_and_prop(str(src.get("trade_key", "craft")), str(src.get("act", "WORK")), int(src.get("idx", si2)) + phase_step, is_p)
 				e["idle_clip"] = str(cspec["clip"])
 				if wpos_s.distance_to(viewer_pos) < 26.0:
@@ -2296,12 +2281,12 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 
 static func _work_clip_and_prop(trade_key: String, act_s: String, seed_i: int, is_porter: bool) -> Dictionary:
 	if is_porter:
-		return {"clip": "ual_carry", "prop": {}}
+		return {"clip": "idle", "prop": {}}
 	if act_s == "SOCIALIZE":
 		var soc_clips: Array[String] = ["ual_talk", "talk_open", "agree", "laugh_stand", "nod", "ual_arms_folded"]
 		return {"clip": soc_clips[posmod(seed_i, soc_clips.size())], "prop": {}}
 	if act_s in ["CLAIM", "SETUP", "STRIKE"]:
-		var camp_clips: Array[String] = ["ual_repair", "pick_up", "craft_bench", "ual_carry"]
+		var camp_clips: Array[String] = ["ual_repair", "pick_up", "craft_bench", "collect"]
 		return {"clip": camp_clips[posmod(seed_i, camp_clips.size())], "prop": {"R": "hammer"} if act_s == "SETUP" else {}}
 	match trade_key:
 		"farm":
@@ -2314,14 +2299,14 @@ static func _work_clip_and_prop(trade_key: String, act_s: String, seed_i: int, i
 			var s_clip: String = s_clips[posmod(seed_i, s_clips.size())]
 			return {"clip": s_clip, "prop": {} if s_clip == "forge_pump_bellows" else {"R": "hammer"}}
 		"fish":
-			var fi_clips: Array[String] = ["collect", "pick_up", "ual_carry", "ual_repair"]
+			var fi_clips: Array[String] = ["collect", "pick_up", "ual_repair"]
 			return {"clip": fi_clips[posmod(seed_i, fi_clips.size())], "prop": {}}
 		"oil":
 			var o_clips: Array[String] = ["ual_repair", "craft_bench", "ual_push"]
 			var o_clip: String = o_clips[posmod(seed_i, o_clips.size())]
 			return {"clip": o_clip, "prop": {"R": "hammer"} if o_clip != "ual_push" else {}}
 		"herd":
-			var h_clips: Array[String] = ["ual_water", "sweep", "pick_up", "ual_carry"]
+			var h_clips: Array[String] = ["ual_water", "sweep", "pick_up", "collect"]
 			var h_clip: String = h_clips[posmod(seed_i, h_clips.size())]
 			return {"clip": h_clip, "prop": {"R": "bucket"} if h_clip == "ual_water" else {}}
 		"market":

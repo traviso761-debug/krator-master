@@ -113,6 +113,16 @@ const STRETCHED := [0.94, 0.99]  # of an arm's length: rather than reach further
 const ELBOW := 0.02              # metres: an elbow this far off the line from shoulder to wrist shows which way it bends
 const THREADS := 4               # so many at the most put a body's clips right
 
+## whether `clip` is a walk, or made on the legs of one (derive.from). `clip_data` as below
+static func walks(clip: String, clip_data: Dictionary) -> bool:
+	for i in 9:
+		if clip in WALKS:
+			return true
+		var made: Dictionary = (clip_data.get(clip, {}) as Dictionary).get("derive", {})
+		clip = String(made.get("from", "")).get_slice("@", 0)
+	return false
+
+
 ## `clips` by name, their feet put right, into `lib`: first the guard, which the strikes end in, then the others on several threads at a time. This
 ## thread takes its share, so a pool that is busy, or waits for this one to draw, only leaves it more of them
 static func mend_all(clips: Dictionary, sk: Skeleton3D, clip_data: Dictionary, lib: AnimationLibrary) -> void:
@@ -459,6 +469,7 @@ class Leg:
 	var reach := 0.0                         # the longest the leg is to be, hip to ankle, metres
 	var stood := 0.0                         # how high over the floor the clip has the sole, once it is flat
 	var on := 0.0                            # how far ahead of there the foot is set down, metres
+	var to: PackedVector3Array               # where the ankle is to be, key by key, if somebody has settled that already (kchar_laden.gd)
 	# for a clip that does not walk (_level)
 	var line := 0.0                          # degrees our own ankle-to-ball line slopes
 	var low: PackedFloat32Array              # how high the clip has its sole's lowest point,
@@ -2266,8 +2277,12 @@ static func _solve(a: Animation, legs: Array[Leg], drop: PackedFloat32Array) -> 
 		var shins: Array[Quaternion] = []
 		var bends := PackedFloat32Array()
 		for k in n:
-			var to := (g.ankle[k] + Vector3(0.0, -drop[k], 0.0)).lerp(g.set_down(k, g.foot[k], g.toes[k], g.pitch[k]), g.bears[k])
-			to.y = maxf(to.y, g.clear[k] - g.lowest(g.foot[k], g.toes[k]))
+			var to: Vector3
+			if g.to.is_empty():
+				to = (g.ankle[k] + Vector3(0.0, -drop[k], 0.0)).lerp(g.set_down(k, g.foot[k], g.toes[k], g.pitch[k]), g.bears[k])
+				to.y = maxf(to.y, g.clear[k] - g.lowest(g.foot[k], g.toes[k]))
+			else:
+				to = g.to[k]
 			to = g.bend_to(k, drop[k], to)
 			thighs.append(g.bent[0])
 			shins.append(g.bent[1])

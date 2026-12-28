@@ -81,7 +81,7 @@ func build_all(
 	lights_grp.name = "GirderLights"
 	towers_root.add_child(lights_grp)
 
-	_build_cyclopean_ruin_towers(layout, mat_lib, towers_root)
+	_build_cyclopean_ruin_towers(layout, mat_lib, interiors, towers_root)
 	_build_tower_overgrowth(layout, mat_lib, towers_root)
 	_build_tower_infill_dwellings(layout, mat_lib, interiors, towers_root, interiors_root, lights_grp)
 	_build_sky_roost_decks_bridges_and_lifts(layout, mat_lib, interiors, towers_root, interiors_root, lights_grp)
@@ -280,7 +280,7 @@ static func _bay_hi(b: int, half: float) -> float:
 	return -8.0 if b < 0 else ((half + PLATE_LIP) if b > 0 else 8.0)
 
 
-func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, towers_root: Node3D) -> void:
+func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, interiors: RefCounted, towers_root: Node3D) -> void:
 	var grp := Node3D.new()
 	grp.name = "CyclopeanRuinTowers"
 	towers_root.add_child(grp)
@@ -426,6 +426,8 @@ func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, tower
 				MRTerrain._add_oriented_box_collider(col_sb, hl_p, Vector3.RIGHT, Vector3.BACK, 3.2, 0.50, 8.2)
 				MRTerrain._add_oriented_box_mesh(rebar_st, Vector3(tx + 4.45, fy + rise + 0.98, tz), Vector3.BACK, Vector3.RIGHT, 2.35, 0.08, 0.08)
 
+		interiors.get("places").block(Vector3(tx + 1.8, y_ground, tz), 0.0, Vector3(12.4, top_y - y_ground, 8.4))          # (the stairs, all the way up)
+
 		# C. 2-Storey Built-Up I-Beam X-Bracing across the middle bay of every face (with fallen gaps!)
 		for f_br: Array in [[0.0, -1.0], [0.0, 1.0], [-1.0, 0.0], [1.0, 0.0]]:
 			var bfx: float = float(f_br[0])
@@ -440,9 +442,9 @@ func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, tower
 				var pz_b: float = tz + bfz * (thalf - 0.42)
 				var ax_o: float = 0.0 if absf(bfx) > 0.5 else -8.0
 				var az_o: float = 0.0 if absf(bfz) > 0.5 else -8.0
-				_emit_ibeam_brace(rust_a_st, rust_w_st, Vector3(px_b + ax_o, ya_b, pz_b + az_o), Vector3(px_b - ax_o, yb_b, pz_b - az_o), f_norm)
+				_emit_ibeam_brace(rust_a_st, rust_w_st, Vector3(px_b + ax_o, ya_b, pz_b + az_o), Vector3(px_b - ax_o, yb_b, pz_b - az_o), f_norm, interiors.get("places"))
 				if not _chance(0.24):
-					_emit_ibeam_brace(rust_d_st, rust_a_st, Vector3(px_b - ax_o, ya_b, pz_b - az_o), Vector3(px_b + ax_o, yb_b, pz_b + az_o), f_norm)
+					_emit_ibeam_brace(rust_d_st, rust_a_st, Vector3(px_b - ax_o, ya_b, pz_b - az_o), Vector3(px_b + ax_o, yb_b, pz_b + az_o), f_norm, interiors.get("places"))
 
 		# D. Unfinished 2-Storey Bare Steel Crown Frame & Fallen Rooftop Girders
 		for lv_c: int in [1, 2]:
@@ -487,7 +489,7 @@ func _build_cyclopean_ruin_towers(layout: RefCounted, mat_lib: RefCounted, tower
 	MRArch._commit_st(grp, "TowerGroundPlinths", plinth_st, mat_lib.get_mat("concrete_plinth"), 1)
 
 
-static func _emit_ibeam_brace(web_st: SurfaceTool, flange_st: SurfaceTool, a: Vector3, b: Vector3, face_norm: Vector3) -> void:
+static func _emit_ibeam_brace(web_st: SurfaceTool, flange_st: SurfaceTool, a: Vector3, b: Vector3, face_norm: Vector3, places: RefCounted) -> void:
 	var dv: Vector3 = b - a
 	var dl: float = dv.length()
 	if dl < 0.2:
@@ -497,6 +499,7 @@ static func _emit_ibeam_brace(web_st: SurfaceTool, flange_st: SurfaceTool, a: Ve
 	MRTerrain._add_oriented_box_mesh(web_st, mid, dir, face_norm, dl, 0.34, 0.92)
 	for off_f: float in [-0.42, 0.42]:
 		MRTerrain._add_oriented_box_mesh(flange_st, mid + face_norm * off_f, dir, face_norm, dl, 1.02, 0.14)
+	places.call("block", a + Vector3(dir.x, 0.0, dir.z).normalized() * 2.2, atan2(dir.x, dir.z), Vector3(1.0, 2.5, 4.4))          # (its foot: from there on it is over their heads)
 
 
 # ---------------------------------------------------------------------------
@@ -744,6 +747,7 @@ func _build_tower_infill_dwellings(
 			MRTerrain._add_oriented_box_mesh(plank_st, cpos + Vector3(0.0, hh - 0.08, 0.0), right, fwd, bw, 0.14, bd)
 			# Swinging door (`KratorKitDoors`)
 			var door_xf := Transform3D(Basis(right, Vector3.UP, fwd), cpos + fwd * (bd * 0.5 - 0.08))
+			interiors.get("places").block(door_xf.origin, atan2(fwd.x, fwd.z), Vector3(dw, dh, 2.4))         # (its leaves swing here)
 			KratorKitDoors.add_building_doors(canopy_door_rig, {
 				"id": str(sl["id"]),
 				"kit_id": "beast-riders",
@@ -779,13 +783,17 @@ func _build_tower_infill_dwellings(
 					var pp: Vector3 = cpos + right * (px_c * (bw * 0.5 - 0.16)) + fwd * (pz_c * (bd * 0.5 - 0.16))
 					MRTerrain._add_oriented_box_mesh(crimson_st, pp + Vector3(0.0, hh * 0.5, 0.0), Vector3.UP, right, hh, 0.28, 0.28)
 					MRTerrain._add_oriented_box_mesh(gilt_st, pp + Vector3(0.0, hh - 0.16, 0.0), Vector3.UP, right, 0.22, 0.42, 0.42)
+			var rail_yaw: float = atan2(fwd.x, fwd.z)
 			MRTerrain._add_oriented_box_mesh(wst, cpos - fwd * (bd * 0.5 - 0.10) + Vector3(0.0, 0.52, 0.0), right, fwd, bw, 1.04, 0.16)
+			interiors.get("places").block(cpos - fwd * (bd * 0.5 - 0.10), rail_yaw, Vector3(bw, 1.04, 0.3))
 			for sg_rl: float in [-1.0, 1.0]:
 				MRTerrain._add_oriented_box_mesh(wst, cpos + right * (sg_rl * (bw * 0.5 - 0.10)) + Vector3(0.0, 0.52, 0.0), fwd, right, bd - 0.3, 1.04, 0.16)
+				interiors.get("places").block(cpos + right * (sg_rl * (bw * 0.5 - 0.10)), rail_yaw, Vector3(0.3, 1.04, bd))         # (the posts too)
 
 		else: # shrine — miniature two-tier Tajug sanctuary with cool glow-fungus light!
 			var sw_s: float = minf(bw, 4.8)
 			MRTerrain._add_oriented_box_mesh(plank_st, cpos + Vector3(0.0, 0.15, 0.0), right, fwd, sw_s, 0.30, sw_s)
+			interiors.get("places").block(cpos, atan2(fwd.x, fwd.z), Vector3(sw_s, 2.4, sw_s))
 			for cx_s: float in [-1.0, 1.0]:
 				for cz_s: float in [-1.0, 1.0]:
 					MRTerrain._add_oriented_box_mesh(crimson_st, cpos + right * (cx_s * (sw_s * 0.5 - 0.3)) + fwd * (cz_s * (sw_s * 0.5 - 0.3)) + Vector3(0.0, 1.35, 0.0), Vector3.UP, right, 2.1, 0.24, 0.24)
@@ -1462,6 +1470,7 @@ func _build_tajug_assembly_hall(
 				"transform": Transform3D(Basis(tan_d, Vector3.UP, out_d), mid_w),
 				"lighting": {"portals": [{"id": "td_%d" % si, "pos": [0.0, 0.0, 0.0], "yaw": 0.0, "w": seg_w * 0.88, "h": 3.05, "t": 0.09, "doorKind": "swing", "pair": true, "kind": "door"}]},
 			}, true)
+			interiors.get("places").block(mid_w, atan2(out_d.x, out_d.z), Vector3(seg_w, 3.05, 2.6))         # (its leaves swing here)
 		else:
 			MRTerrain._add_oriented_box_mesh(wall_st, mid_w + Vector3(0.0, wh * 0.5, 0.0), tan_d, out_d, seg_w + 0.06, wh, 0.32)
 			MRTerrain._add_oriented_box_collider(col_sb, mid_w + Vector3(0.0, wh * 0.5, 0.0), tan_d, out_d, seg_w + 0.06, wh, 0.34)
@@ -1744,6 +1753,7 @@ func _build_palisade_market_and_town_civic(
 		var aw_m: SurfaceTool = aw_warm_st if si_m % 2 == 0 else aw_jade_st
 		var aw_dir_m: Vector3 = (sfwd * 2.85 - Vector3(0.0, 0.60, 0.0)).normalized()
 		MRTerrain._add_oriented_box_mesh(aw_m, sp + sfwd * 0.15 + Vector3(0.0, 2.66, 0.0), aw_dir_m, sright, 2.92, 0.07, 3.85)
+		interiors.get("places").block(sp, syaw, Vector3(3.4, 2.9, 2.4))
 		interiors.call("place_prop", "br_common_counter#0", sp + sfwd * 0.72, syaw, 1.0, false, str(sd["id"]))
 		if si_m % 2 == 0:
 			interiors.call("place_prop", "br_common_wall_shelves#0", sp - sfwd * 0.95, syaw, 0.95, false, str(sd["id"]))
@@ -1785,11 +1795,11 @@ func _build_palisade_market_and_town_civic(
 		})
 		interiors.call("register_civic_lot_sim_anchors", cv, interiors_root)
 		var t_off: float = float(cv.get("totem_off", 6.8)) # the big venue pieces set theirs past their front wall
-		MRArch._spawn_tlaai_totem_post(grp, mat_lib, cpos + Vector3(sin(cyaw) * t_off + cos(cyaw) * 4.2, 0.0, cos(cyaw) * t_off - sin(cyaw) * 4.2), str(cv["label"]), "quetzal")
+		MRArch._spawn_tlaai_totem_post(grp, mat_lib, cpos + Vector3(sin(cyaw) * t_off + cos(cyaw) * 4.2, 0.0, cos(cyaw) * t_off - sin(cyaw) * 4.2), str(cv["label"]), "quetzal", interiors.get("places"))
 	town_br_city = br_city.build_plan({"lots": br_lots})
 	town_br_city.name = "TownBeastRidersCivicPrecinct"
 	town_root.add_child(town_br_city)
-	MRArch._build_kit_lot_colliders(br_city, br_lots, town_br_city)
+	MRArch._build_kit_lot_colliders(br_city, br_lots, town_br_city, interiors.get("places"))
 	KratorMultikitCity.update_lighting(town_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 	stats["town_civic_lots"] = br_lots.size()
 

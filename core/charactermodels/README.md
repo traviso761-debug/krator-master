@@ -159,7 +159,7 @@ onto the rig by `make_pieces.write_anims` (bone directions matched, hips motion 
 Meshy's animation library (`meshy` ids, fetched on the scout donor's rig with `tools/meshy.py anims`, 3 credits each:
 `donors/anims/actions*.glb`) and Quaternius's Universal Animation Library 1 and 2 (`ual`, CC0:
 `donors/anims/UAL*.glb`, an Unreal-style skeleton mapped by `NAME_MAP`). `loop: false` clips play once and go back
-to the last loop. Loops play in place: their drift over a cycle is taken out and kept as `root_speed` (m/s, in
+to the last loop (in a Godot crowd only if that is standing about or a talk: `KratorSimCrowd.change_clip`). Loops play in place: their drift over a cycle is taken out and kept as `root_speed` (m/s, in
 `skeleton.json`'s clip list) for a game to move the character by; one-shots (rolls, knockdowns) keep their motion.
 Neither library has hoeing, hammering, a pickaxe or a straight thrust, so some clips are made (`derive` in
 `data/clips.json`, `make_pieces.derived_clips`, posed with `_Rig`: forward kinematics on the canonical skeleton, a
@@ -882,7 +882,7 @@ numbers are in `data/posture.json`, which both runtimes read:
 - `fSpine`, `fSpine1`, `fSpine2`, `fNeck` (in `bodies` or a clip's change): that joint moved forward (positive) or back
   in centimetres of the body's own size, after the angles, the joints above it held where they were: the lumbar
   pushed forward bends the small of the back without carrying the chest along. The clips never place bones, so the
-  shifted joints go back each frame before the pass (`unshift`; Godot `_unshift`). `fHead` and `uHead` move the
+  shifted joints go back each frame before the pass (`unshift`; Godot `KCharPosture._move`). `fHead` and `uHead` move the
   whole head (its face joints with it) forward or up, the neck stretching to it: the neck's length after the neck and
   shoulders have been turned.
 - `clips`: per clip key and body, degrees **added** to the body's values while that clip plays (walk and run lift the
@@ -897,6 +897,20 @@ numbers are in `data/posture.json`, which both runtimes read:
   `joint` (2026-10-26), so it is the default and only the two crooked sword clips take `self` (`clipFrames`); in a
   twisted torso the two give a different chest, so a clip moved from one to the other wants retuning. On an
   upright torso all three agree. The Posture panel's Copy JSON carries `clipFrames` through. The shoulders' drop and draw-back stay in the figure's frame.
+
+**Posture in Godot** (2026-12-26) is `godot/krator/character/kchar_posture.gd`, and everybody has it: who is stepped in full, a crowd at every
+distance and the skeletons that far people share. The page's crowd, and Godot's until then, stands as the clips alone have it. The feet of who stands or
+goes stay where the clip has them (`hold(true)`, `stand`). Four things go beyond the page:
+
+- A clip with no entry of its own that is made of the walk or the run (`derive` in `clips.json`; `ual_carry` and `ual_drive` too) takes that one's entry
+  for the body (`of_clip`): it has the walk's chin, which is up by more than any other clip's, and whoever pulled a cart looked at the sky.
+- A clip that lacks a track of a joint that is turned after it gets one at the rest (`add_tracks`): nothing set that joint back, and the head under a
+  basket went round.
+- Who stands at a work that is a walk (`kchar_stand.gd`) has the hips of another clip under his trunk: his spine is pitched about its own side axes
+  (`own`, 0 to 1, a key that an entry may have in Godot only), or he leans to one side, a man by 10 degrees.
+- Who tosses on his side in his sleep is not tipped by `lean` and `pelvis` (`ON_HIS_SIDE`): that took a man's head 18 cm down into his bed.
+
+The Character Lab shows what a clip takes in this way, and its first change of its own comes on top of that.
 
 **The Animation Lab's Posture panel** (under the review marks) sets them by hand: a slider per joint for the body
 chosen, every figure of that body changing at once. **Every clip** edits `bodies`; **This clip** edits the clip playing:

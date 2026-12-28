@@ -15,7 +15,7 @@
 extends Node3D
 
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
-const KCharStand := preload("res://krator/character/kchar_stand.gd")
+const KCharPlanted := preload("res://krator/character/kchar_planted.gd")
 const DIR := "res://data/characters"
 const BODIES := ["mpfb_male", "mpfb_female", "mpfb_giant"]
 
@@ -1857,8 +1857,8 @@ static func _get_or_build_sweep_anim(body_id: String, skel_json: Dictionary) -> 
 			anim.rotation_track_insert_key(r_trk, float(keyframes[ki]["t"]), lr[bi] as Quaternion)
 
 	# (one foot goes under him as he drops, and he turns on its ball; the other sweeps)
-	var bones := KCharStand.rig(skel_json)
-	KCharStand.put_down(anim, bones, {"Left": [[0.0, 0.03, 0.0], [0.15, 0.66, 0.40, 0.5], [0.86, 0.92, 0.92]], "Right": [[0.0, 0.02, 0.0], [0.88, 0.92, 0.92]]})
+	var bones := KCharPlanted.rig(skel_json)
+	KCharPlanted.put_down(anim, bones, {"Left": [[0.0, 0.03, 0.0], [0.15, 0.66, 0.40, 0.5], [0.86, 0.92, 0.92]], "Right": [[0.0, 0.02, 0.0], [0.88, 0.92, 0.92]]})
 	bones.free()
 	_sweep_anim_cache[body_id] = anim
 	return anim
@@ -1872,7 +1872,7 @@ static func _solve_spear_ik_keyframe(fg: KCharFigure, hips_delta: Vector3, body_
 		var bi: int = fg.skeleton.find_bone(String(step[0]))
 		if bi >= 0:
 			fg._turn(bi, step[1] as Quaternion)
-	fg.skeleton.set_bone_pose_position(hips_i, fg.skeleton.get_bone_pose_position(hips_i) - Vector3(0.0, KCharStand.over_floor(fg.skeleton), 0.0))
+	fg.skeleton.set_bone_pose_position(hips_i, fg.skeleton.get_bone_pose_position(hips_i) - Vector3(0.0, KCharPlanted.over_floor(fg.skeleton), 0.0))
 
 	var r_arm: Array = fg.skel["hands"]["R"]["arm"]
 	var r_up: int = int(r_arm[0])
@@ -2021,7 +2021,7 @@ static func _get_or_build_spear_anims(body_id: String) -> Dictionary:
 	var stays := [[0.0, 9.0, 0.0]]
 	var steps := {"spear_thrust_low": [[0.0, 0.18, 0.0], [0.38, 0.58, 0.42], [0.80, 0.86, 0.86]], "spear_quick_jab": [[0.0, 0.10, 0.0], [0.25, 0.34, 0.26], [0.54, 0.60, 0.60]]}
 	for nm: String in out:
-		KCharStand.put_down(out[nm], solver.skeleton, {"Left": steps.get(nm, stays), "Right": stays})
+		KCharPlanted.put_down(out[nm], solver.skeleton, {"Left": steps.get(nm, stays), "Right": stays})
 	solver.free()
 	_spear_anim_cache[body_id] = out
 	return out
@@ -2117,8 +2117,8 @@ static func _get_or_build_knockdown_anim(body_id: String, skel_json: Dictionary)
 			var lr: Array = solved[ki]["local_r"]
 			anim.rotation_track_insert_key(r_trk, float(keyframes[ki]["t"]), lr[bi] as Quaternion)
 
-	var bones := KCharStand.rig(skel_json)
-	KCharStand.put_down(anim, bones, {})
+	var bones := KCharPlanted.rig(skel_json)
+	KCharPlanted.put_down(anim, bones, {})
 	bones.free()
 	_knockdown_anim_cache[body_id] = anim
 	return anim

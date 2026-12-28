@@ -42,8 +42,9 @@ func _run_for(frames: int, speed: float, pos: Vector3, clip: String, cam_d := 3.
 		pos += Vector3(0.0, 0.0, speed / 60.0)
 		en["world_pos"] = pos
 		en["yaw"] = 0.0
-		en["moving"] = false
-		en["idle_clip"] = clip
+		en["moving"] = speed > 0.0             # (who is told to walk and does not go stands: KCharStand)
+		en["move_clip"] = clip
+		en["idle_clip"] = "idle"
 		en["exact_y"] = true
 		cam.global_position = pos + Vector3(0.0, 1.6, cam_d)
 		cam.look_at(pos + Vector3(0.0, 1.0, 0.0))

@@ -621,10 +621,10 @@ func _apply_clip_filters() -> void:
 # ---------------------------------------------------------------------------
 
 func _get_posture_val(pkey: String) -> float:
-	return StudioHelpers.get_posture_val(posture_doc, posture_body_key, posture_scope, current_clip, pkey)
+	return StudioHelpers.get_posture_val(posture_doc, posture_body_key, posture_scope, current_clip, pkey, lineup_entries)
 
 func _set_posture_joint_value(pkey: String, total_val: float) -> void:
-	StudioHelpers.set_posture_joint_value(posture_doc, posture_body_key, posture_scope, current_clip, pkey, total_val)
+	StudioHelpers.set_posture_joint_value(posture_doc, posture_body_key, posture_scope, current_clip, pkey, total_val, lineup_entries)
 	_push_posture_doc_to_figures()
 	_sync_all_figures_to_time(current_time, 0.0)
 

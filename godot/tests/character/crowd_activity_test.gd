@@ -431,13 +431,18 @@ func _sims_crowd(hold: Dictionary, n: int = 1) -> Node3D:
 	return c
 
 
-## the sim says this of its person for so many seconds; returns the clips they played, in turn
+## the sim says this of its person for so many seconds, and has them get on if they are `moving`; returns the clips they played, in turn
 func _say(c: Node3D, seconds: float, said: Dictionary) -> Array:
 	var e: Dictionary = c.get("npcs")[0]
-	e.merge({"world_pos": Vector3(0.0, 0.0, 1.0), "exact_y": true, "moving": false, "idle_clip": "idle", "doing": {}}, true)
+	e.merge({"exact_y": true, "moving": false, "idle_clip": "idle", "doing": {}, "goes_with": true}, true)      # (put along: nobody has them set off foot by foot)
+	if not e.has("placed"):
+		e["placed"] = true
+		e["world_pos"] = Vector3(0.0, 0.0, 1.0)
 	e.merge(said, true)
 	var clips := []
 	for k in int(seconds * 30.0):
+		if bool(e["moving"]):
+			e["world_pos"] = (e["world_pos"] as Vector3) + Vector3(0.0, 0.0, 1.2 / 30.0)
 		c.call("step_external_pool", 1.0 / 30.0, root.get_camera_3d().global_position, {0: "someone"})
 		if clips.is_empty() or clips[-1] != e["fig"].get("_clip"):
 			clips.append(e["fig"].get("_clip"))
@@ -472,9 +477,11 @@ func _told_by_a_sim() -> void:
 	_say(c, 1.0, {"moving": true})
 	did = _say(c, 6.0, {"idle_clip": "nod"})
 	ok("a nod after a walk: they stand when it is over, and do not walk on the spot", did == ["nod", "idle"], str(did))
+	e["seat"] = {"id": "a bench"}              # (one of the town's: KratorSimCrowd.seat_person. Whoever gets up from any other for it stands then: setting_off_test.gd)
 	_say(c, 1.0, {"idle_clip": "ual_sit_talk"})
 	did = _say(c, 6.0, {"idle_clip": "nod"})
 	ok("a nod in a seat: they are sitting still when it is over", did == ["nod", "ual_sit_talk"], str(did))
+	e.erase("seat")
 	# a load in the hand
 	c.set("carry_props", true)
 	_say(c, 0.5, smith)
@@ -512,7 +519,7 @@ func _told_by_a_sim() -> void:
 	var clips: AnimationLibrary = crew.get("npcs")[0]["fig"].player.get_animation_library("")
 	clips.animation_changed.connect(note)
 	for w: Dictionary in crew.get("npcs"):
-		w.merge({"world_pos": Vector3(0.0, 0.0, 1.0), "exact_y": true, "moving": false, "idle_clip": "idle"}, true)
+		w.merge({"world_pos": Vector3(0.0, 0.0, 1.0), "exact_y": true, "moving": false, "idle_clip": "idle", "goes_with": true}, true)
 		w.merge(smith, true)
 	for k in 10:
 		crew.call("step_external_pool", 1.0 / 30.0, root.get_camera_3d().global_position, {0: "a", 1: "b", 2: "c", 3: "d"})
@@ -522,6 +529,8 @@ func _told_by_a_sim() -> void:
 	for said: Dictionary in [{"moving": true, "doing": {}}, smith.merged({"moving": false})]:
 		for w: Dictionary in crew.get("npcs"):
 			w.merge(said, true)
+			if bool(w["moving"]):
+				w["world_pos"] = (w["world_pos"] as Vector3) + Vector3(0.0, 0.0, 1.2 / 30.0)
 		crew.call("step_external_pool", 1.0 / 30.0, root.get_camera_3d().global_position, {0: "a", 1: "b", 2: "c", 3: "d"})
 	at = (crew.get("npcs") as Array).map(func(w: Dictionary) -> float: return w["fig"].player.current_animation_position)
 	ok("four who have just walked up start at the first of their work", at.max() < 0.45, str(at))

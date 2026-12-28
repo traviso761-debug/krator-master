@@ -12,6 +12,7 @@ extends RefCounted
 ##   S.link()                                   # each seat's table and hearth (and a backless bench turned to its table)
 ##   var id := S.find("eat", near, "room id")   # the best free seat for that: at a table, near, by the fire ...
 ##   S.claim(id, who); S.release(who)
+##   var s := S.take(who, "social", near, 6.5)  # ... or found and claimed in one, for a town's sim: {id, stand, pos, yaw}
 ##   var f := S.frame(id, "eat", t)             # {clip, pos, yaw, seat_h}: the figure's origin and clip t seconds after it got there
 ##   fig.seat_h = f["seat_h"]                   # ... and how high its seat is (in a crowd's entry: e["seat_h"], erased when it has got up)
 ##   var u := S.rise(id, "eat", t)              # ... and getting up again
@@ -22,7 +23,8 @@ extends RefCounted
 ## down onto it. A higher or a lower seat does not move the figure, which would lift its feet off the floor or put them
 ## in it: it is told how high the seat is (KCharFigure.seat_h), and has its hips there and its feet on the floor. Only
 ## to sit cross-legged on a low one is all of it up on the seat. Everything here is data and arithmetic: the hosts draw
-## it (krator/party/kparty_seats.gd for the party; esper/es_sim_layer.gd for a town's crowd).
+## it (krator/party/kparty_seats.gd for the party; esper/es_sim_layer.gd for a town's crowd, and KratorSimCrowd.seat_person
+## for Girder's, Mav's Refuge's and Pinnacle Rock's).
 
 const SEAT_WORDS := ["bench", "diwan", "divan", "chair", "stool", "seat", "settle", "throne", "sofa", "couch", "majlis", "pouf", "ottoman"]
 const NOT_SEAT := ["alembic", "work", "tool", "loom", "carpenter", "craft", "potter", "smith", "anvil", "press", "grind", "glass", "lathe"]
@@ -203,6 +205,12 @@ static func _rect_nearest(t: Dictionary, p: Vector3) -> Vector3:
 	return (t["at"] as Vector3) + b * l
 
 
+## nobody sits there any more: the piece stands in a road, say
+func remove(id: String) -> void:
+	seats.erase(by_id[id])
+	by_id.erase(id)
+
+
 func is_free(id: String) -> bool:
 	return by_id.has(id) and str((by_id[id] as Dictionary)["by"]) == ""
 
@@ -276,6 +284,16 @@ func release(who: String) -> void:
 	claims.erase(who)
 	if by_id.has(id) and str((by_id[id] as Dictionary)["by"]) == who:
 		(by_id[id] as Dictionary)["by"] = ""
+
+
+## `who` looks for a seat for a purpose near a place, and takes it: {id, stand: where he stands to sit down, pos, yaw: his origin and
+## the way he faces, sat in it}; {} if none is free there
+func take(who: String, purpose: String, near: Vector3, max_d: float) -> Dictionary:
+	var id := find(purpose, near, "", max_d)
+	if id == "" or not claim(id, who):
+		return {}
+	var sat := frame(id, purpose, INF)
+	return {"id": id, "stand": stand_spot(id), "pos": sat["pos"], "yaw": sat["yaw"]}
 
 
 func seat_of(who: String) -> String:

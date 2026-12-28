@@ -144,7 +144,10 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		cliff_st, cap_st, col_sb,
 		mesa_c.x, mesa_c.y, 1.0, 1.0, mesa_beds, 240, 26,
 		func(a: float) -> float: return PRPlan.rim_r(mesa_b, a),
-		false
+		false, {}, null,
+		# the lifts stand in the open: a slot is cut for each into the wall's foot, open above, where the wall lies back
+		(layout.get("lifts") as Array).map(func(lf: Dictionary) -> Dictionary: return {
+			"p": Vector3(float(lf["x"]), float(lf["y0"]), float(lf["z"])), "out": Vector3(float(lf["ox"]), 0.0, float(lf["oz"])).normalized(), "hw": 5.2, "back": 4.2})
 	)
 
 	# THE TOP'S CAP, out to the plan's rim exactly: the outline is a radius per angle from the top's centre (KSTACKS' rim), so
@@ -247,7 +250,8 @@ func _build_three_tier_mesa_fins_spires_and_cavern(
 		func(a: float) -> float: return PRPlan.rim_r(gm_b, a),
 		true,
 		# the Deep Root's door is cut through this wall (the carved face stands round it)
-		{"p": Vector2(door_p.x, door_p.z), "n": door_n, "hw": 6.8, "y1": door_p.y + 8.0}
+		{"p": Vector2(door_p.x, door_p.z), "n": door_n, "hw": 6.8, "y1": door_p.y + 8.0},
+		interiors.get("places")
 	)
 
 	var heart_beds: Array = [
@@ -434,7 +438,8 @@ static func _emit_ring_strip_smooth(
 	up_tilt_hi: float,
 	v_lo: float,
 	v_hi: float,
-	skip: Callable = Callable()
+	skip: Callable = Callable(),
+	slots: Array = []
 ) -> void:
 	var n: int = ring_lo.size()
 	var nrms_lo := PackedVector3Array(); nrms_lo.resize(n)
@@ -459,6 +464,13 @@ static func _emit_ring_strip_smooth(
 		var u1: float = float(i2 + 1) / float(n) * 16.0
 		if skip.is_valid() and bool(skip.call((ring_lo[i2] + ring_lo[j2] + ring_hi[j2] + ring_hi[i2]) * 0.25)):
 			continue
+		var hit: Array = slots.filter(func(s: Dictionary) -> bool: return _slot_near(s, [ring_lo[i2], ring_lo[j2], ring_hi[j2], ring_hi[i2]]))
+		if not hit.is_empty():
+			var c00 := [ring_lo[i2], nrms_lo[i2], Vector2(u0, v_lo), ao_lo]
+			var c11 := [ring_hi[j2], nrms_hi[j2], Vector2(u1, v_hi), ao_hi]
+			_emit_round_slot(st, [c00, [ring_lo[j2], nrms_lo[j2], Vector2(u1, v_lo), ao_lo], c11], hit[0])
+			_emit_round_slot(st, [c00, c11, [ring_hi[i2], nrms_hi[i2], Vector2(u0, v_hi), ao_hi]], hit[0])
+			continue
 		_emit_rock_quad_ao(
 			st,
 			ring_lo[i2], nrms_lo[i2], Vector2(u0, v_lo), ao_lo,
@@ -466,6 +478,61 @@ static func _emit_ring_strip_smooth(
 			ring_hi[j2], nrms_hi[j2], Vector2(u1, v_hi), ao_hi,
 			ring_hi[i2], nrms_hi[i2], Vector2(u0, v_hi), ao_hi
 		)
+
+
+## a slot in a wall is {p: its middle at the ground, out: which way it opens, hw: half its breadth, back: how far behind p it goes}; from its sides and its
+## back in, as planes (n, d) with n.x < d inside
+static func _slot_planes(slot: Dictionary) -> Array[Plane]:
+	var o: Vector3 = slot["out"]
+	var n := Vector3(-o.z, 0.0, o.x)
+	var p: Vector3 = slot["p"]
+	return [Plane(n, n.dot(p) + float(slot["hw"])), Plane(-n, -n.dot(p) + float(slot["hw"])), Plane(-o, -o.dot(p) + float(slot["back"]))]
+
+
+static func _slot_near(slot: Dictionary, quad: Array) -> bool:
+	return _slot_planes(slot).all(func(pl: Plane) -> bool: return quad.any(func(q: Vector3) -> bool: return pl.distance_to(q) < 0.0))
+
+
+## a triangle of the wall (its corners [point, normal, uv, ao]) but for what lies in the slot; from the cut edges the slot's own walls go in to its back and
+## down to its floor. Their faces are kept in slot.faces, for the collider
+static func _emit_round_slot(st: SurfaceTool, tri: Array, slot: Dictionary) -> void:
+	var planes := _slot_planes(slot)
+	var hint: Vector3 = tri[0][1] + tri[1][1] + tri[2][1]
+	var inside: Array = tri
+	for pl: Plane in planes:
+		var keep := []
+		var rest := []
+		for i: int in inside.size():
+			var a: Array = inside[i]
+			var b: Array = inside[(i + 1) % inside.size()]
+			var da: float = pl.distance_to(a[0])
+			var db: float = pl.distance_to(b[0])
+			(keep if da >= 0.0 else rest).append(a)
+			if (da >= 0.0) != (db >= 0.0):
+				var t: float = da / (da - db)
+				var c := [a[0].lerp(b[0], t), a[1].lerp(b[1], t).normalized(), a[2].lerp(b[2], t), lerpf(a[3], b[3], t)]
+				keep.append(c)
+				rest.append(c)
+		for k: int in range(1, keep.size() - 1):
+			_emit_rock_tri_ao(st, keep[0][0], keep[0][1], keep[0][2], keep[0][3], keep[k][0], keep[k][1], keep[k][2], keep[k][3],
+				keep[k + 1][0], keep[k + 1][1], keep[k + 1][2], keep[k + 1][3], hint)
+		inside = rest
+	var floor_y: float = slot["p"].y - 2.0
+	var faces: PackedVector3Array = slot.get("faces", PackedVector3Array())
+	for i2: int in inside.size():
+		var p: Vector3 = inside[i2][0]
+		var q: Vector3 = inside[(i2 + 1) % inside.size()][0]
+		for w: int in 3:
+			if absf(planes[w].distance_to(p)) > 0.002 or absf(planes[w].distance_to(q)) > 0.002 or p.distance_to(q) < 0.01 or maxf(p.y, q.y) < floor_y:
+				continue
+			var p2 := Vector3(p.x, floor_y, p.z) if w == 2 else planes[2].project(p)
+			var q2 := Vector3(q.x, floor_y, q.z) if w == 2 else planes[2].project(q)
+			var nrm: Vector3 = -planes[w].normal
+			var along := Vector3(-nrm.z, 0.0, nrm.x)
+			var uv := func(v: Vector3) -> Vector2: return Vector2(v.dot(along) * 0.0046, v.y * 0.16)          # (the beds go on round the corner)
+			_emit_rock_quad_ao(st, p, nrm, uv.call(p), 0.9, q, nrm, uv.call(q), 0.9, q2, nrm, uv.call(q2), 0.62, p2, nrm, uv.call(p2), 0.62)
+			faces.append_array([p, q, q2, p, q2, p2])
+	slot["faces"] = faces
 
 
 static func _emit_bed_step_ledge(
@@ -523,7 +590,9 @@ static func _emit_sculpted_mesa_tier(
 	n_flutes: int,
 	lobe_fn: Callable,
 	emit_cap_disc: bool,
-	cut: Dictionary = {}
+	cut: Dictionary = {},
+	places: RefCounted = null,
+	slots: Array = []
 ) -> void:
 	# an opening cut through the wall (a door): the wall's quads and its colliders below cut.y1 within cut.hw of the door
 	var cut_fn := Callable()
@@ -574,6 +643,13 @@ static func _emit_sculpted_mesa_tier(
 				var lb: float = float(lobe_fn.call(a)) * _mesa_flute_factor(a, n_flutes, fl_here, b_seed)
 				rg[si] = Vector3(cx + cos(a) * rx * lb * ps, py, cz + sin(a) * rz * lb * ps)
 			rings.append(rg)
+		if bi == 0 and places != null:          # (nobody stands in the cliff: the physics panels, below, are halfway up its slope, metres farther in than its foot)
+			for si_b: int in range(n_seg):
+				var ft_a: Vector3 = rings[1][si_b]
+				var ft_b: Vector3 = rings[1][(si_b + 1) % n_seg]
+				var in_b := Vector3(ft_a.z - ft_b.z, 0.0, ft_b.x - ft_a.x).normalized()
+				var deep: float = 0.12 * Vector2(ft_a.x - cx, ft_a.z - cz).length()
+				places.call("block", (ft_a + ft_b) * 0.5 + in_b * deep * 0.5, atan2(in_b.x, in_b.z), Vector3(ft_a.distance_to(ft_b), y1 - y0, deep))
 
 		# Connect exposed bench ledge or overhang soffit between consecutive beds seamlessly!
 		if not prev_top_ring.is_empty():
@@ -585,7 +661,7 @@ static func _emit_sculpted_mesa_tier(
 			_emit_ring_strip_smooth(
 				cliff_st, rings[ri], rings[ri + 1], cx, cz,
 				float(r_a[2]), float(r_b[2]), float(r_a[3]), float(r_b[3]),
-				float(r_a[0]) * 0.16, float(r_b[0]) * 0.16, cut_fn
+				float(r_a[0]) * 0.16, float(r_b[0]) * 0.16, cut_fn, slots
 			)
 		prev_top_ring = rings[rings.size() - 1]
 
@@ -648,7 +724,33 @@ static func _emit_sculpted_mesa_tier(
 			var mid_h := Vector3(seg_mid.x, 0.5 * (yh + y_max_all), seg_mid.z)
 			MRTerrain._add_oriented_box_collider(col_sb, mid_h - out_c * 1.4, tan_m, out_c, q00.distance_to(q10) + 0.8, y_max_all - yh + 1.0, 3.0)
 			continue
-		MRTerrain._add_oriented_box_collider(col_sb, seg_mid - out_c * 1.4, tan_m, out_c, q00.distance_to(q10) + 0.8, slp_m.length() + 1.0, 3.0)
+		var mid_c: Vector3 = seg_mid - out_c * 1.4
+		var spans: Array[Vector2] = [Vector2(-0.5, 0.5) * (q00.distance_to(q10) + 0.8)]          # (the panel's stretches along its middle, but for the slots)
+		for slot: Dictionary in slots:
+			var so: Vector3 = slot["out"]
+			if out_c.dot(so) < 0.5:
+				continue
+			var sn := Vector3(-so.z, 0.0, so.x)
+			var s_mid: float = (slot["p"] - mid_c).dot(sn) / tan_m.dot(sn)
+			var s_half: float = absf(float(slot["hw"]) / tan_m.dot(sn))
+			var left: Array[Vector2] = []
+			for sp: Vector2 in spans:
+				left.append_array([Vector2(sp.x, minf(sp.y, s_mid - s_half)), Vector2(maxf(sp.x, s_mid + s_half), sp.y)].filter(func(q: Vector2) -> bool: return q.y - q.x > 0.05))
+			spans = left
+		for sp2: Vector2 in spans:
+			MRTerrain._add_oriented_box_collider(col_sb, mid_c + tan_m * (sp2.x + sp2.y) * 0.5, tan_m, out_c, sp2.y - sp2.x, slp_m.length() + 1.0, 3.0)
+	for slot2: Dictionary in slots:
+		var sp3: Vector3 = slot2["p"]
+		var so3: Vector3 = slot2["out"]
+		var walls := ConcavePolygonShape3D.new()
+		walls.backface_collision = true
+		walls.set_faces(slot2["faces"])
+		var walls_cs := CollisionShape3D.new()
+		walls_cs.shape = walls
+		col_sb.add_child(walls_cs)
+		# (behind the shaft, all the way up)
+		MRTerrain._add_oriented_box_collider(col_sb, Vector3(sp3.x, 0.5 * (sp3.y + y_max_all), sp3.z) - so3 * (float(slot2["back"]) + 1.05), Vector3(-so3.z, 0.0, so3.x), so3,
+			2.0 * float(slot2["hw"]) + 2.0, y_max_all - sp3.y + 2.0, 2.0)
 
 
 static func _stack_outline_r(ang: float, rx: float, rz: float, sq: float, n_flutes: int, flute_d: float, seed_i: int, bed_k: int) -> float:
@@ -1403,6 +1505,7 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 				var qp: Vector2 = pa2.lerp(pb2, (float(si_p) + 0.5) / float(n_st))
 				var pyp: float = float(layout.call("terrain_h", qp.x, qp.y))
 				MRTerrain._add_oriented_box_mesh(stake_st, Vector3(qp.x, pyp + 2.1, qp.y), Vector3.UP, Vector3.RIGHT, 4.8, 0.36, 0.36)
+				interiors.get("places").block(Vector3(qp.x, pyp, qp.y), 0.0, Vector3(0.36, 4.5, 0.36))
 	for gt_v: Variant in layout.get("floor_palisade_gates"):
 		var gt: Dictionary = gt_v
 		var gyp: float = float(layout.call("terrain_h", float(gt["x"]), float(gt["z"])))
@@ -1416,7 +1519,7 @@ func _build_mesa_dwellings_civic_and_floor_terraces(
 		town_br_city = br_city.build_plan({"lots": kit_lots})
 		town_br_city.name = "PinnacleKitCity"
 		grp.add_child(town_br_city)
-		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city)
+		MRArch._build_kit_lot_colliders(br_city, kit_lots, town_br_city, interiors.get("places"))
 		KratorMultikitCity.update_lighting(town_br_city, Vector3.ZERO, 0.4, KratorKitLighting.MODE_TRADITIONAL, 0.0)
 		# D. THE HOUSEHOLDS' LAMP PANES (the sim lights them while a household is up after dark,
 		# apply_room_occupancy_lights): two on each kit house's front, each laid on the house's own drawn wall (a ray from

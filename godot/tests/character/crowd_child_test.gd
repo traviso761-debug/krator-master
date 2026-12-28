@@ -82,7 +82,7 @@ func _process(_dt: float) -> bool:
 ## the joints' own places on a figure's skeleton: the posture's shifts (which come and go with a clip) put back, and the hips,
 ## which a clip moves, from the figure's morph
 func _places(fig: KCharFigure) -> Array:
-	fig._unshift()
+	fig.unshifted()
 	var t: Array = []
 	for i in (fig.skel["joints"] as Array).size():
 		t.append(fig.morph["t"][i] if i == fig._hips else fig.skeleton.get_bone_pose_position(i))

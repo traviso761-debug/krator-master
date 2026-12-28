@@ -375,6 +375,39 @@ The owner asked for money, shopkeepers, paying to buy, and a trade screen for th
 - Jimjam's own browser sim calls its currency "Raja Solar Talent" (`settlements/jimjam/targets/city/78-jj-sim.js`). The label is one line, but changing it means rebuilding and re-verifying Jimjam's page, so it is a follow-up.
 - Wages (0.35 T a day) and prices are Skywatch's old numbers, not re-tuned to M1's labour cost.
 
+## The carts' errands (2026-12-27)
+
+Up to 19 carts stood at the mesa's dock at once, and the row of its bays had no end: the eighth cart stood in the river, the twelfth on its other bank, and the porters walked out over the water to unload them. Two sessions cured it, one by the yards and one by the errands; this is both together.
+
+**Why so many.** Every idle cart looked at the same stock and set out for the same load, so two in three came for nothing. And the almanacs went to and fro between the dock and the caravanserai all day, because each was a store the other was filled from.
+
+**What changed**, in `sw_sim_layer.gd`:
+
+- **A cart is sent only for what is there for it.** What it is on its way to fetch is spoken for (`claim_q`, `_haul_avail`), and so is the room where it brings it (`_cart_room_for`), the shelves that other goods on their way will take included.
+- **What is gathered stays.** Goods held at a depot for a caravan in town, or at the dock for the mesa's halls and for the caravan that comes there, are not carted away again.
+- **A yard that is closed in holds only so many** (`_yard_open`): four at the mesa's dock, the windmill and the cedar camp, three at the print shop. No cart sets out for one that is full, from either end. Elsewhere the bays go in a row by the road (`_cart_bay`), past whatever stands in it, and a cart that would drive into another waits for it.
+- **A load with no room** goes to a store that has room, or back to where it was loaded.
+- **The two water gates** are manned from the town's bank. Their nodes lay on the river's bed, so the guards stood on the water, and their way there went through the town wall.
+- **The royal caravan** no longer lands again the almanacs it has just bought. (Now that they are left at its depot for it, it landed 73.8 of them a second time in two days, and the books counted them as imports.)
+
+What the errands alone did, two days before and after, on the branch they were made on (its dock had five numbered bays):
+
+| Two days | Before | After |
+|---|---|---|
+| Carts at the dock at once, at most | 19 | 5 |
+| Trips to fetch a load, and those that found none | 1567, 1075 | 313, 1 |
+| Loads with no room where they were brought | 104 of 706 | 0 of 319 |
+| Loads delivered | 672 | 379 |
+| Carts on the move, on average | 4.5 | 1.0 |
+| Units short | 186.3 (flour 18.2) | 170.3 (flour 2.4) |
+| Units made | 880.7 | 854.7 (flatbread 94 to 74, chai 101 to 87, brass optics 19 to 26) |
+| Units sold to caravans | 436.3 (almanacs 43.7) | 460.6 (almanacs 69.1) |
+| C2 cart hop (this audit) | 28 | 8 |
+
+Meals and what is eaten are the same. The roads are quieter: most of the traffic was carts that drove for nothing. Joined with the yards, in one day and night: 145 carts sent for a load, 1 of them for nothing; no good carted to and fro between two depots (almanacs were, until a cart took only what it was sent for and the dock kept what its own caravan buys on two visits); 15 loads brought to the dock and 14 carried in by the porters.
+
+**Tests:** `tests/skywatch_hauls_test.gd` checks every depot's bays, then steps a day and a night and looks at every cart that stands, what each is sent for and every walk over the river; `tests/skywatch_carts_test.gd` how they drive.
+
 ## What goes to the owner
 
 - Nothing in `core/simulation` was touched. Skywatch runs its own loop (`sw_sim_layer.gd`), so every fix above is local to Skywatch.

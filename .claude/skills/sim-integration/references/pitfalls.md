@@ -117,6 +117,14 @@
 - **Carts through buildings**: a route through a midpoint crosses buildings (Longsong, still open). Route on the open
   ground's graph.
 - **Caravans over their camels**: load to `cap_kg` and `cap_m3` and land only what the serai's containers take.
+- **All the idle carts sent for one load** (Skywatch, 2026-12-27): two trips in three found nothing, and 19 carts stood at
+  one dock. What a cart is on its way to fetch is spoken for, and so is the room where it brings it, the shelves that other
+  goods on their way will take included.
+- **Goods carted to and fro**: two stores that are each a source for the other's want pass a load between them all day.
+  Leave what is gathered for a caravan in town, or for the porters.
+- **Bays without an end**: a row of bays ran on through the river, and the porters after it. Give each depot a number of
+  bays, all on dry, level ground and clear of the next, and send a cart only where one is free at both ends.
+- **A caravan that trades in parts** lands only what it came to sell, never what it bought at the part before.
 
 ## 5. Money
 - **A float treasury**: Longsong's treasury was a float outside any books. Put every coin on KMoney accounts and pay
@@ -193,7 +201,7 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
   first in what is done together (talk, play, rest, meals), and at a market the buyer for the seller and the seller for the buyer. In the loop,
   a standing body goes to `facing.stand`, and `facing.turn` is called before `step_external_pool`: do not write `e["yaw"]` for it, or it jumps
   round, and never comes round to a player who talks to it.
-- **A spot for each** (2026-12-25, `krator/sim/town/ktown_places.gd`): `spots[seed % 6]` had up to 769 of Erewhon's people on six points of its square.
+- **A spot for each** (2026-12-25, `krator/sim/town/ktown_spots.gd`): `spots[seed % 6]` had up to 769 of Erewhon's people on six points of its square.
   Claim one in `_assign`, and send nobody to a place without room. Lay the spots by hand round what is drawn there: those of the work first, then
   rounds of three to five, who face one another by themselves. Check each in the scene (`tests/erewhon_test.gd`): a ray finds the floor, a body
   touches nothing, the player gets there on foot. A piece's foot is not its deck (the harbour quay's lies 0.28 m under it, the small quay's 1.15 m
