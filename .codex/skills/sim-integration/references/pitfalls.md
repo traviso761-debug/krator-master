@@ -228,3 +228,18 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **People outside the sim's loops** (Mav's C8, C9): the 44 named NPCs were never fed and the 20 canopy porters had
   no bed record, so "sharing a bed" and missed meals were people no rule reached. List every person the audit sees
   and the rule that feeds and beds each; a bed record needs a drawn bed (Lease IV's bunkhouse replaced six undrawn).
+
+## 12. A placed town's people on a mount that adds its parts over frames (2026-12-27, the merge of the open world's people)
+
+- **Start the people from the last part's arrival, not the build's end.** The sim lists the town's wall bodies when it
+  starts (`_tell_floors`); on a staged add most are not in the tree yet. `xa_erehwon_city_mount.gd` starts or wakes it in
+  `_mounted`, which both the staged and the at-once path end in.
+- **Clear the job before calling what may start another.** `_finish` ran `_mounted(nd, _job)` and then `_job = {}`: with the
+  sim started inside `_mounted`, that wiped the sim's own job. Take the job into a local, clear the field, then call.
+- **One owner for the wall cells.** The staged add's `_strip` splits the shape bodies itself; the at-once path needs
+  `_in_cells`. A town dropped half in goes through `KLetGo` too, once its parts not yet added are freed.
+- **"Take their file" can drop your lines.** Outside the conflict marks git had doubled three functions of `town_audit.gd`,
+  so the whole file was taken from the branch, but that lost this side's Sanctum adapter. List the lines only your side has
+  (`git diff HEAD <commit> -- <file>`, the `-` lines) before taking a file whole.
+- **A frame limit on a machine out of memory fails on any part.** The city's drop read 416 ms on one small lamp mesh with
+  under 1 GB free, 33 ms on the second drop of the same run, and passed on a re-run. Read which part it names, then re-run.
