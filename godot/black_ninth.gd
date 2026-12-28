@@ -483,6 +483,9 @@ func _on_batch_hook(j: Dictionary) -> void:
 	if j.has("hour"):
 		sim_hour = float(j["hour"])
 		_cli_hour = -1.0
+	for d: String in (j.get("do", []) as Array):      # (what is no function's name is a flag's: "s9.east", "guest.gone")
+		if not has_method("do_" + d.get_slice("=", 0)):
+			set_flag(d)
 	super._on_batch_hook(j)
 	for i in 3:
 		_lit_t = 0.0

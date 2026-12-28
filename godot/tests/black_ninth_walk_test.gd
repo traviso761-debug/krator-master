@@ -26,6 +26,7 @@ func _init() -> void:
 	its_plan = Nine
 	its_views = "res://black_ninth/views.json"
 	its_goods = Wares
+	its_across = true
 	its_patience = 160
 	its_reach = {"gorge": [60.0, 6.0, 30.0], "court": [6.0, 3.0, 8.0], "shell": [900.0, 900.0, 900.0], "mouth": [6.0, 4.0, 4.0], "deep": [6.0, 14.0, 6.0], "course": [6.0, 12.0, 8.0], "under": [5.2, 2.0, 1.2], "s9": [4.0, 3.0, 9.0], "s4": [4.0, 3.0, 4.0], "s5": [4.0, 3.0, 4.0]}
 	its_out = ["gorge", "court", "shell"]
@@ -97,6 +98,44 @@ func _caught(q: Dictionary) -> bool:
 
 # ------------------------------------------------------------------ what can be walked to
 ## where one is carried: [what it is called, zone, from, zone, to] (each in its zone's own axes)
+## as black_ninth.gd `_show_neighbours` has it: a pair with a joint sees one another near its places only, every other pair by `sees`
+func _together(zn: String, eyes: PackedVector3Array) -> Array:
+	var zones: Dictionary = host.get("zones")
+	var own: Node = zones[zn]
+	var near: Array = []
+	for o: String in zones:
+		var j: Array = Nine.joint(zn, o)
+		if o != zn and not j.is_empty():
+			near.append([o, j])
+	# (a zone may ask where one stands before it says what it sees: so whoever looks is stood there first)
+	var asks := own.has_meta("shut")
+	var body: Node3D = host.get("walker")
+	var was := body.global_position
+	var by := {}
+	for e: Vector3 in eyes:
+		var ids: Array = [zn]
+		if asks:
+			body.global_position = e
+		if not asks or not bool((own.get_meta("shut") as Callable).call()):
+			for o: String in ((own.get("spec") as Dictionary).get("sees", []) as Array):
+				if zones.has(o) and o not in ids and Nine.joint(zn, o).is_empty():
+					ids.append(o)
+		for q: Array in near:
+			for p: Vector3 in q[1][3]:
+				if e.distance_to(p) < float(q[1][2]) and q[0] not in ids:
+					ids.append(q[0])
+		ids.sort()
+		if not by.has(ids):
+			by[ids] = PackedVector3Array()
+		var some: PackedVector3Array = by[ids]
+		some.append(e)
+		by[ids] = some
+	if asks:
+		body.global_position = was
+		(own.get_meta("shut") as Callable).call()
+	return by.keys().map(func(ids: Array) -> Array: return [ids, by[ids]])
+
+
 func _carried() -> Array:
 	var out: Array = [
 		["up onto the ninth's plinth", "gorge", W(-3.3, 0.02, 7.0), "gorge", W(-4.6, 1.15, 7.0)],
@@ -600,7 +639,7 @@ func _route() -> void:
 	# ---- S4: tea (T7), and the stair out of doors
 	var s4: Array = [["use", "s4", "Take the cup", 0], ["use", "s4", "Drink it", 0], ["until", "T7: it was polite", func() -> bool: return bool(host.call("has", "fell.tea")) and (host.get("_sleep") as Dictionary).is_empty(), 6.0]]
 	if zones.has("under"):
-		s4 += [["ok", "one wakes in a cell", func() -> bool: return str(host.get("active")) == "under"], ["use", "under", "Push the door", 0], ["wait", 1.2], ["use", "under", "Take your bag", 0],
+		s4 += [["ok", "one wakes in a cell", func() -> bool: return str(host.get("active")) == "under"], ["use", "under", "Push the door", 0], ["wait", 1.2], ["use", "under", "Open the cell", 1], ["wait", 1.2], ["use", "under", "Take your bag", 0],
 			["go", "under", W(16.0, 0.05, 59.0)]]
 	s4 += [["do", func() -> void: _begin(["s4"])], ["until", "there is another cup", func() -> bool: return not (Touch.call("_gone", _find("s4", "Take the cup")) as bool), 60.0],
 		["use", "s4", "Take the cup", 0], ["use", "s4", "Pour it into the pot", 0], ["ok", "well brought up", has.call("tea.poured")],

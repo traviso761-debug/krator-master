@@ -58,7 +58,7 @@ static func build(z: Node3D, k: Kit) -> void:
 
 static func _ground(k: Kit) -> void:
 	k.flat("yd.up", rect(-28.0, FOOT - 0.1, 28.0, 0.0), Y)
-	k.flat("yd.up", rect(-4.0, 0.0, 4.0, 0.62), Y)
+	k.flat("yd.up", rect(-4.0, 0.0, 4.0, 0.596), Y)
 	k.sol_floor(rect(-28.3, FOOT - 0.3, 28.3, 0.0), Y, 0.40)
 	k.sol_floor(rect(-4.0, 0.0, 4.0, 0.60), Y, 0.40)
 	for q: Array in [[-28.0, 0.0, -18.0, 0.0, 0.0, -1.0, 1.4, 0.44, 31], [-28.0, -5.6, -28.0, 0.0, 1.0, 0.0, 1.2, 0.42, 33], [14.0, 0.0, 28.0, 0.0, 0.0, -1.0, 1.3, 0.40, 35], [28.0, 0.0, 28.0, -3.6, -1.0, 0.0, 1.1, 0.38, 37],
@@ -129,6 +129,7 @@ static func _quarters(z: Node3D, k: Kit, m: RefCounted) -> void:
 	# a pilaster between the hall and the Comb, and the Comb: twenty-seven who sleep in rows, three of them with a light
 	k.taper("n.cut", rect(24.9, -0.05, 26.1, 0.62), 0.0, rect(25.0, -0.05, 26.0, 0.30), 7.25, {"top": false})
 	k.bx("n.giltb", 24.93, 1.30, 0.0, 26.07, 1.335, 0.58, 0.0, "nb")
+	C.pier_body(k, 25.5, 0.60, 0.62, 0.50, 0.30, 7.25)
 	k.push(k.at(W(-C.COMB, 0, 0)))
 	O.frame(k, 1.6, 2.6, {"hue": "none", "out": 0.36, "cloth": false})
 	k.pop()
@@ -171,6 +172,7 @@ static func _dojo(z: Node3D, k: Kit, m: RefCounted) -> void:
 	for x: float in [-36.0, -28.3, -20.6, -12.9]:
 		k.taper("n.cut", rect(x - 0.52, -0.05, x + 0.52, 0.58), 0.0, rect(x - 0.44, -0.05, x + 0.44, 0.26), 7.25, {"top": false})
 		k.bx("n.giltb", x - 0.505, 1.30, 0.0, x + 0.505, 1.335, 0.545, 0.0, "nb")
+		C.pier_body(k, x, 0.52, 0.58, 0.44, 0.26, 7.25)
 	for x: float in [-32.15, -16.75]:
 		k.put(C.felt(k, 2.6, 2.7), k.at(W(x, 3.95, 0.10)))
 	# a rack that is left out for whoever comes early, and three men of straw
@@ -198,10 +200,12 @@ static func _terrace(k: Kit) -> void:
 		for x: float in [8.62, 14.95, 21.3, 27.45]:
 			k.taper("n.cut", rect(s * x - 0.60, -0.05, s * x + 0.60, 0.78), 0.0, rect(s * x - 0.50, -0.05, s * x + 0.50, 0.46), 4.28, {"top": false})
 			k.bx("n.giltb", s * x - 0.585, 1.02, 0.0, s * x + 0.585, 1.055, 0.72, 0.0, "nb")
+			C.pier_body(k, s * x, 0.60, 0.78, 0.50, 0.46, 4.28)
 		for q: Array in [[9.16, 14.41], [15.49, 20.76], [21.84, 26.91]]:
 			for r in 2:
 				C.niches(k, minf(s * q[0], s * q[1]), maxf(s * q[0], s * q[1]), 1.16 + 1.42 * r, int(q[0]) + r * 7 + (0 if s > 0.0 else 50), 0.34 if r == 0 else 0.22)
 		O.eave(k, PackedVector2Array([V(minf(s * 8.0, s * 28.0), 0.0), V(maxf(s * 8.0, s * 28.0), 0.0)]), 4.20, 0.78, {"at": V(s * 18.0, 50.0), "boss": 2.2, "gap": 1.6, "far": 70.0})
+		O.eave_end(k, W(s * 8.0, 4.20, 0.0), Vector3(-s, 0, 0), 0.78)      # (from the steps one looked into the end of it)
 		k.sol_box(minf(s * 8.0, s * 28.2), 0.0, -0.6, maxf(s * 8.0, s * 28.2), 5.0, 0.34)
 		k.pop()
 		# its flank beside the steps
@@ -260,7 +264,7 @@ static func _mast(z: Node3D, k: Kit, m: RefCounted) -> void:
 		var r := lerpf(0.155, 0.085, clampf((y - 0.8) / 12.6, 0.0, 1.0)) + 0.008
 		k.lathe("n.iron2" if y > 2.5 else "n.gilt2", PackedVector2Array([V(r - 0.01, y - 0.05), V(r + 0.008, y - 0.04), V(r + 0.008, y + 0.04), V(r - 0.01, y + 0.05)]), 14)
 	k.lathe("n.gilt2", PackedVector2Array([V(0.09, 13.4), V(0.19, 13.45), V(0.21, 13.52), V(0.10, 13.62), V(0.14, 13.78), V(0.10, 13.95), V(0.03, 14.05), V(0.0, 14.45)]), 14)
-	k.lathe("c.crimson", PackedVector2Array([V(0.20, 13.46), V(0.235, 13.30), V(0.26, 13.05), V(0.245, 13.03)]), 18)
+	k.lathe("c.crimson", PackedVector2Array([V(0.245, 13.03), V(0.26, 13.05), V(0.235, 13.30), V(0.20, 13.46)]), 18)
 	# one length of black down the whole of it
 	var key := BnMats.variant(m, "h.black", "h.mast", {"size": V(1.15, 9.2), "sway": 0.16})
 	var rows: Array = []

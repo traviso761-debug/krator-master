@@ -132,7 +132,7 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	var at := V(12.7, -8.0)
 	k.flat("f.boardk", rect(AX0, -16.0, AX1, 0.0), 0.0)
 	k.sol_floor(rect(AX0, -16.0, AX1, 0.0), 0.0, 0.5)
-	k.wall("d.smoked", V(AX0, 0.0), V(AX0, -16.0), 0.5, 0.0, AH, [{"s": 14.95, "w": 1.6, "h": 2.6}], {"at": at, "revkey": "n.lac", "sillkey": "f.boardk"})
+	k.wall("d.smoked", V(AX0, 0.0), V(AX0, -16.0), 0.5, 0.0, AH, [{"s": 14.95, "w": 1.6, "h": 2.6, "nosill": true}], {"at": at, "revkey": "n.lac"})
 	k.wall("d.smoked", V(AX0, -16.0), V(AX1, -16.0), 0.5, 0.0, AH, [], {"at": at})
 	k.wall("d.smoked", V(AX1, 0.0), V(AX0, 0.0), 0.5, 0.0, AH, [], {"at": at})
 	k.wall("n.lac", V(AX1, -16.0), V(AX1, 0.0), 0.5, 0.0, AH, [], {"at": at})
@@ -358,9 +358,9 @@ static func _grindstone(z: Node3D, k: Kit, p: Vector3) -> void:
 	k.bx("n.lac", 0.05, 0.05, -0.06, 0.50, 0.075, 0.06, 0.005)      # the treadle
 	k.sol_box(-0.45, 0.0, -0.22, 0.86, 0.72, 0.22)
 	var q := Kit.new()
-	q.lathe_z("n.stone", W(0, 0, 0.040), 0.30, 0.080, 40, true)
-	q.lathe_z("n.iron", W(0, 0, 0.055), 0.045, 0.110, 12, true)
-	q.lathe_z("n.iron", W(0, 0, 0.21), 0.014, 0.42, 8, true)
+	q.lathe_z("n.stone", W(0, 0, -0.040), 0.30, 0.080, 40, true)
+	q.lathe_z("n.iron", W(0, 0, -0.055), 0.045, 0.110, 12, true)
+	q.lathe_z("n.iron", W(0, 0, -0.21), 0.014, 0.42, 8, true)
 	q.tube("n.iron", PackedVector3Array([W(0, 0, 0.205), W(0.09, 0, 0.205), W(0.09, 0, 0.245)]), 0.009, 6, true)
 	var hub: Transform3D = k.xf * Transform3D(Basis.IDENTITY, W(0, 0.64, 0))
 	var wheel: Node3D = z.call("mover", "Grindstone", q, hub)
@@ -419,6 +419,7 @@ static func stool(k: Kit) -> String:
 			p.tube("n.tar", PackedVector3Array([W(cos(a) * 0.085, 0.400, sin(a) * 0.085), W(cos(a) * 0.172, 0.0, sin(a) * 0.172)]), [0.019, 0.016], 7, true)
 			var b := a + TAU / 3.0
 			p.tube("n.tar", PackedVector3Array([W(cos(a) * 0.140, 0.150, sin(a) * 0.140), W(cos(b) * 0.140, 0.150, sin(b) * 0.140)]), 0.009, 6)
+		p.sol_cyl(W(0, 0, 0), 0.16, 0.43)
 	return "stool43"
 
 
@@ -513,7 +514,7 @@ static func bonesetter(z: Node3D, k: Kit) -> void:
 	var at := V(12.7, -26.0)
 	k.flat("f.board", rect(AX0, BZ0, AX1, BZ1), 0.0)
 	k.sol_floor(rect(AX0, BZ0, AX1, BZ1), 0.0, 0.5)
-	k.wall("d.lime", V(AX0, BZ1), V(AX0, BZ0), 0.5, 0.0, BH, [{"s": 1.1, "w": 1.3, "h": 2.3}], {"at": at, "revkey": "n.lac", "sillkey": "f.board"})
+	k.wall("d.lime", V(AX0, BZ1), V(AX0, BZ0), 0.5, 0.0, BH, [{"s": 1.1, "w": 1.3, "h": 2.3, "nosill": true}], {"at": at, "revkey": "n.lac"})
 	k.wall("d.lime", V(AX0, BZ0), V(AX1, BZ0), 0.5, 0.0, BH, [], {"at": at})
 	k.wall("d.lime", V(AX1, BZ0), V(AX1, BZ1), 0.5, 0.0, BH, [], {"at": at})
 	k.wall("d.lime", V(AX1, BZ1), V(AX0, BZ1), 0.5, 0.0, BH, [], {"at": at})
@@ -551,7 +552,7 @@ static func bonesetter(z: Node3D, k: Kit) -> void:
 	var bed := Transform3D(Basis.IDENTITY, W(12.7, 0.0, BZ0 + 0.10))
 	k.put(cot(k, 2), bed)
 	k.push(bed)
-	k.bx("c.sack", -0.375, 0.325, 0.07, 0.375, 0.425, 1.90, 0.035)
+	k.bx("c.sack", -0.375, 0.331, 0.50, 0.375, 0.425, 1.90, 0.035)
 	k.put(A.dummy(k, 1), Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), W(0.0, 0.535, 1.93)))
 	var rows: Array = []      # and the blanket, tucked in up to what he has for a chest
 	for r in 13:
@@ -688,7 +689,7 @@ static func _table(z: Node3D, k: Kit) -> void:
 	var lamp := k.part("bonelamp", 0.0)
 	k.shadeless("bonelamp")
 	lamp.lathe("n.iron2", PackedVector2Array([V(0.40, 0.0), V(0.41, 0.012), V(0.24, 0.17), V(0.085, 0.245), V(0.085, 0.245), V(0.06, 0.30), V(0.0, 0.31)]), 28)
-	lamp.lathe("n.plate", PackedVector2Array([V(0.0, 0.235), V(0.085, 0.230), V(0.235, 0.158), V(0.398, 0.004)]), 28, 0.0, TAU, true)
+	lamp.lathe("n.plate", PackedVector2Array([V(0.0, 0.235), V(0.085, 0.230), V(0.235, 0.158), V(0.398, 0.004)]), 28)
 	lamp.lathe("n.brz", PackedVector2Array([V(0.0, 0.028), V(0.03, 0.030), V(0.055, 0.050), V(0.050, 0.072), V(0.0, 0.066)]), 14)
 	for j in 3:
 		var a := TAU * j / 3.0

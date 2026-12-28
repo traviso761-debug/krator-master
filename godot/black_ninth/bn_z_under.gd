@@ -732,7 +732,7 @@ static func _quay(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	# a boat of one yak, and what it is poled with
 	k.push(Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, 0.03), W(2.9, WATER - 0.10, 15.2)))
 	k.lathe("n.hide", PackedVector2Array([V(0.0, -0.02), V(0.36, 0.0), V(0.62, 0.12), V(0.74, 0.30), V(0.76, 0.43)]), 26)
-	k.lathe("n.pale", PackedVector2Array([V(0.735, 0.43), V(0.60, 0.13), V(0.34, 0.02), V(0.0, 0.0)]), 26, 0.0, TAU, true)
+	k.lathe("n.pale", PackedVector2Array([V(0.735, 0.43), V(0.60, 0.13), V(0.34, 0.02), V(0.0, 0.0)]), 26)
 	k.lathe("n.beam", PackedVector2Array([V(0.725, 0.40), V(0.785, 0.405), V(0.79, 0.44), V(0.75, 0.455), V(0.72, 0.44)]), 26)
 	k.bx("n.beam", -0.72, 0.27, -0.11, 0.72, 0.30, 0.11, 0.008)
 	k.pop()
@@ -860,7 +860,7 @@ static func _trunk(x: float) -> float:
 static func _lane(z: Node3D, k: Kit, _m: Object) -> void:
 	const X0 := -26.8
 	const X1 := -7.8
-	k.flat("flag.wet", rect(X0 - 1.2, 18.4, X1 + 1.2, 21.0), 0.0)
+	k.flat("flag.wet", rect(X0 - 1.2, 18.4, X1 + 0.02, 21.0), 0.0)
 	k.sol_floor(rect(X0 - 1.2, 18.4, X1 + 1.2, 21.0), 0.0)
 	for s: float in [-1.0, 1.0]:      # limewashed to the height of a man, and bare over that
 		var zz := 18.4 if s < 0.0 else 21.0

@@ -4,6 +4,7 @@
   godot --headless --path godot --script res://sanctum/tools/dump_tris.gd -- --out=<dir>       (through a lane, as every Godot run)
   python3 godot/sanctum/tools/coplanar.py <dir> [zone ...] [--gap=0.0015] [--min=0.02]
   python3 godot/sanctum/tools/coplanar.py <dir> --doors          (instead: every two zones that are seen together, one against the other)
+      --plan=<another house's plan.gd>          whose `sees` rows, and `JOINTS` if it has any, say which two those are (the Sanctum's own unless told)
 
 A triangle is put in a bucket by its plane (its normal, and how far that plane lies from the zone's middle). In each bucket the
 triangles that face the same way and lie within `gap` metres are cut by one another; the area both cover is the fault, if they are
@@ -18,7 +19,8 @@ import sys
 
 import numpy as np
 
-SKIP = ("sn_leaf", "sn_beam", "sn_tint", "sn_mist", "sn_cloudsea", "sn_overcast", "sn_drape", "sn_robe", "sn_cloth", "sn_scan", "sn_view")
+SKIP = ("sn_leaf", "sn_beam", "sn_tint", "sn_mist", "sn_cloudsea", "sn_overcast", "sn_drape", "sn_robe", "sn_cloth", "sn_scan", "sn_view",
+        "bn_leaf", "bn_spokes", "bn_flame", "bn_ray", "bn_rise", "bn_stain")
 
 
 def load(d, zone):
@@ -90,10 +92,14 @@ def shared(A, B):
     return abs(ar) * 0.5, np.array([cx, cy]) / (3.0 * ar)
 
 
-def seen_together():
-    """the pairs of zones that may both be drawn, off the plan (`sees` in sn_plan.gd)"""
-    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sn_plan.gd"), encoding="utf-8").read()
+def seen_together(plan=None):
+    """the pairs of zones that may both be drawn, off the plan (`sees` in sn_plan.gd; a house may also have `JOINTS`: rows [zone, other, ...])"""
+    src = open(plan or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sn_plan.gd"), encoding="utf-8").read()
     sees = {m[1]: re.findall(r'"(\w+)"', m[2]) for m in re.finditer(r'^\t"(\w+)": \{[^\n]*?"sees": \[([^\]]*)\]', src, re.M)}
+    joints = re.search(r'^const JOINTS := \[\n(.*?)^\]', src, re.M | re.S)
+    for a, b in re.findall(r'^\t\["(\w+)", "(\w+)",', joints[1] if joints else "", re.M):
+        if b not in sees.setdefault(a, []):
+            sees[a].append(b)
     return sorted({tuple(sorted((a, b))) for a in sees for b in sees[a]} | {tuple(sorted((b, c))) for a in sees for b in sees[a] for c in sees[a] if b != c})
 
 
@@ -190,8 +196,10 @@ def main():
     o = dict((q[2:].split("=") + ["1"])[:2] for q in sys.argv[1:] if q.startswith("--"))
     d = a[0]
     if "doors" in o:
-        for x, y in seen_together():
-            if not a[1:] or x in a[1:] or y in a[1:]:
+        for x, y in seen_together(o.get("plan")):
+            if not all(os.path.exists(os.path.join(d, q + ".bin")) for q in (x, y)):
+                print("== %s against %s: not in this dump" % (x, y))
+            elif not a[1:] or x in a[1:] or y in a[1:]:
                 zone(d, x, float(o.get("gap", 0.0015)), float(o.get("min", 0.02)), y)
         return
     zs = a[1:] or sorted(f[:-4] for f in os.listdir(d) if f.endswith(".bin"))

@@ -6,6 +6,7 @@ extends RefCounted
 ##   nothing    no face in that direction, and no glass either: a slit, a corner nobody closed. It is told by what stands at its rim
 ##   inside     one stands in a drawn thing: a pier, a cistern, a statue's base that nobody made solid
 ##   through    ... or in a low one, a bench or a desk, up to the waist: stands()
+##   across     ... or goes from one place to the next through something upright: a wall that was drawn over a doorway: across()
 ## and of the light: which lamps shine into a room through its wall: shines()
 ## and of the things themselves: which of them nobody can see at all, from anywhere: unseen()
 ## No picture shows the first (it reads as a slightly odd version of the thing), and a picture shows the second only from where one thought of
@@ -43,6 +44,7 @@ var _holes := true
 var _lo := 0.3
 var _hi := 1.6
 var _lamps: Array = []
+var _to := PackedVector3Array()
 var _got: Array = []
 var _sees := {}
 var _from := {}             # place -> [its eyes, {a cube of three metres: the eyes in it}]
@@ -183,6 +185,15 @@ func stands(ids: Array, feet: PackedVector3Array, lo := 0.3, hi := 1.6) -> Array
 	_hi = hi
 	rays += feet.size() * 5
 	return _ask(_down, ids, feet)
+
+
+## whoever goes from one place (`from`) to the one beside it (`to`, the same index) goes through something drawn: a line from the one to the other at the height
+## of a knee, a belt and a chin meets a face. stands() looks down and cannot see this: a wall is a line from above, and a wall of another part of the house that was
+## drawn over a door has no body to stop anybody. What moves, and what is drawn from both sides (a curtain, a hanging), is let by. {what: across, p, eye, who}
+func across(ids: Array, from: PackedVector3Array, to: PackedVector3Array) -> Array:
+	_to = to
+	rays += from.size() * 3
+	return _ask(_over, ids, from)
 
 
 ## LIGHT THAT COMES THROUGH A WALL. A lamp without a shadow lights whatever is in its reach, the room next door too, and there a wall stands in a
@@ -494,6 +505,26 @@ func _down(i: int) -> void:
 			var nm: int = (_g[hit[1]]["who"] as PackedInt32Array)[run]
 			if not names[nm][2]:
 				out.append({"what": "through", "p": p + o + Vector3(0, _hi - float(hit[0]), 0), "eye": p, "d": Vector3.DOWN, "who": nm, "wide": 0.0})
+				break
+	_lock.lock()
+	_got[i] = out
+	_lock.unlock()
+
+
+func _over(i: int) -> void:
+	var out: Array = []
+	for e in range(i * CHUNK, mini((i + 1) * CHUNK, _eyes.size())):
+		for h: float in [0.5, 0.95, 1.45]:
+			var p := _eyes[e] + Vector3(0, h, 0)
+			var v := _to[e] - _eyes[e]
+			var long := v.length()
+			var hit := _first(p, v / long)
+			if hit.is_empty() or float(hit[0]) > long:
+				continue
+			var run := _run(hit[1], hit[2])
+			var nm: int = (_g[hit[1]]["who"] as PackedInt32Array)[run]
+			if not names[nm][2] and (_g[hit[1]]["two"] as PackedByteArray)[run] != 1:
+				out.append({"what": "across", "p": p + v / long * float(hit[0]), "eye": _eyes[e], "d": v / long, "who": nm, "wide": 0.0})
 				break
 	_lock.lock()
 	_got[i] = out

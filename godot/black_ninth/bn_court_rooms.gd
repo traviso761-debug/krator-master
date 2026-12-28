@@ -49,6 +49,10 @@ static func bay(j: int) -> float:      # the middle of a cell
 
 static func materials(m: RefCounted) -> void:
 	B.materials(m)
+	if (m.get("added") as Dictionary).has("felt.two"):
+		BnMats.again(m, "felt.two")
+	else:
+		BnMats.variant(m, "n.felt", "felt.two", {"both": true})
 	BnMats.page(m, "ctwage", V(0.24, 0.30), 9, 51.0)
 	BnMats.page(m, "ctbill", V(0.20, 0.28), 6, 57.0)
 	BnMats.page(m, "ctanswer", V(0.30, 0.22), 2, 61.0)
@@ -154,13 +158,13 @@ static func _cell(z: Node3D, k: Kit, n: int) -> void:
 	var c := bay(j)
 	var h := func(s: int) -> float: return C.h1(n + 3, s)
 	# its back, with a curtain for a door
-	for q: Array in [[c - 1.63, c + 0.60], [c + 1.50, c + 1.63]]:
+	for q: Array in [[c - 1.63, c + 0.595], [c + 1.505, c + 1.63]]:      # (its ends behind the posts of the door)
 		k.sb("n.plank", PART - 0.05, 0.0, q[0], PART + 0.05, 2.40, q[1], 0.006, "b")
 	k.bx("n.plank", PART - 0.05, 2.06, c + 0.58, PART + 0.05, 2.40, c + 1.52, 0.0, "")
 	k.bx("n.lac", PART - 0.08, 2.40, c - 1.63, PART + 0.08, 2.465, c + 1.63, 0.006, "")
 	k.bx("n.lac", PART - 0.07, 0.0, c + 0.55, PART + 0.07, 2.06, c + 0.60, 0.004, "b")
 	k.bx("n.lac", PART - 0.07, 0.0, c + 1.50, PART + 0.07, 2.06, c + 1.55, 0.004, "b")
-	B.curtain(k, ["c.stripe", "c.sack", "n.felt", "c.sack", "c.stripe", "n.felt", "c.sack", "c.stripe"][n], V(PART - 0.09, c + 0.58), V(PART - 0.09, c + 1.52), [0.92, 0.16, 0.90, 0.95, 0.18, 0.92, 0.88, 0.94][n], 2.04, {"drawn": [0.30, 0.62, 0.0, 0.45, 0.55, 0.25, 0.0, 0.40][n], "seed": float(n)})
+	B.curtain(k, ["c.stripe", "c.sack", "felt.two", "c.sack", "c.stripe", "felt.two", "c.sack", "c.stripe"][n], V(PART - 0.09, c + 0.58), V(PART - 0.09, c + 1.52), [0.92, 0.16, 0.90, 0.95, 0.18, 0.92, 0.88, 0.94][n], 2.04, {"drawn": [0.30, 0.62, 0.0, 0.45, 0.55, 0.25, 0.0, 0.40][n], "seed": float(n)})
 	P.gates(z, "ct_cell%d" % n, Transform3D(Basis(Vector3.UP, PI * 0.5), W(-40.42, 0, c - 0.80)), 1.0, 2.1, {"one": true, "near": 1.25, "full": 1.45, "speed": 1.4, "sound": 0.35, "hue": "none"})
 	# a bed on two boards, his coat over it, his harness as if somebody were going to inspect it
 	k.sb("n.plank", -46.22, 0.24, c - 1.60, -44.18, 0.30, c - 0.80, 0.006, "")
@@ -380,6 +384,8 @@ static func _their_corner(z: Node3D, k: Kit) -> void:
 	k.pop()
 	k.put(P.sack(k, 3), k.at(W(-51.5, 0, 25.5)))
 	k.put(P.sack(k, 3), k.at(W(-51.55, 0, 27.6), 1.0))
+	for zz: float in [25.5, 27.6]:
+		k.sol_cyl(W(-51.52, 0, zz), 0.30, 0.62)
 
 
 ## the ninth room: a good bed, made, and the bolt on the outside
@@ -454,6 +460,12 @@ static func _mules(z: Node3D, k: Kit, m: RefCounted) -> void:
 		k.flat("n.tar", r, h, false)
 		k.flat("f.board", r, LOFT)
 		k.sol_floor(r, LOFT, 0.55)
+	if not k.has_part("blindloft"):
+		var bl := k.part("blindloft", 0.0)
+		for r: Array in [[40.6, 1.4, w[0] - 0.02, 32.6], [w[0] - 0.02, 1.4, 52.6, w[1] - 0.02], [w[0] - 0.02, w[2] + 0.02, 52.6, 32.6]]:
+			bl.bx("n.tar", r[0], h + 0.2, r[1], r[2], LOFT - 0.2, r[3], 0.0, "")
+	k.stands("blindloft")
+	k.put("blindloft", Transform3D.IDENTITY)
 	k.quad("n.beam", W(w[0], h, w[1]), W(w[0], h, w[2]), W(w[0], LOFT, w[2]), W(w[0], LOFT, w[1]), Vector3.RIGHT)
 	k.quad("n.beam", W(w[0], h, w[1]), W(52.0, h, w[1]), W(52.0, LOFT, w[1]), W(w[0], LOFT, w[1]), Vector3.BACK)
 	k.quad("n.beam", W(w[0], h, w[2]), W(52.0, h, w[2]), W(52.0, LOFT, w[2]), W(w[0], LOFT, w[2]), Vector3.FORWARD)
@@ -505,6 +517,7 @@ static func _mules(z: Node3D, k: Kit, m: RefCounted) -> void:
 	_rail_up(k)
 	# what they have left behind them, steaming
 	C.heap(k, "n.dung", W(47.2, 0.0, 30.6), 1.1, 0.95, 0.42, 21)
+	k.sol_cyl(W(47.2, 0.0, 30.6), 0.72, 0.36)
 	P.steam(z, "Heap", W(47.2, 0.36, 30.6), 0.7, 0.9, {"energy": 0.10})
 	for j in 26:
 		C.heap(k, "ct.straw", W(45.1 + 3.2 * C.h1(j, 21), 0.0, 2.6 + 28.6 * C.h1(j, 22)), 0.25 + 0.35 * C.h1(j, 23), 0.2 + 0.3 * C.h1(j, 24), 0.018, 30 + j)
@@ -568,6 +581,7 @@ static func _tack(z: Node3D, k: Kit) -> void:
 			k.put(R.saddle(k, n % 3), k.at(W(x, 0.98, 0.36)))
 			k.put(C.bridle(k, n % 2), k.at(W(x + 0.55, 1.68, 0.05)))
 		k.put(C.peg(k), k.at(W(x + 0.55, 1.68, 0.045)))
+	k.sol_box(19.7, 0.86, 0.0, 29.7, 1.48, 0.68)      # (what hangs out into the room there is at one's ribs)
 	k.pop()
 	# barley, water, the bench on which all of it is mended
 	k.put(P.chest(k, 1.5, 0.72, 0.78, "n.plank"), k.at(W(51.55, 0, 3.4), -PI * 0.5))
@@ -724,6 +738,7 @@ static func _loft(z: Node3D, k: Kit, m: RefCounted) -> void:
 			k.put(P.broom(k), Transform3D(Basis(Vector3.RIGHT, -0.07) * Basis(Vector3.UP, C.h1(n, 81) * 3.0), W(x + 0.08, LOFT + 0.01, 2.24)))
 	for q: Array in [[44.6, 4.2, 0.24, 0.30], [45.3, 4.5, 0.22, 0.26], [46.1, 4.1, 0.27, 0.32], [49.9, 3.0, 0.28, 0.34], [50.7, 3.4, 0.24, 0.30], [51.4, 2.7, 0.28, 0.34]]:
 		k.put(B.basket(k, q[2], q[3]), k.at(W(q[0], LOFT, q[1]), float(q[0]) * 3.0))
+		k.sol_cyl(W(q[0], LOFT, q[1]), float(q[2]) + 0.02, float(q[3]) + 0.04)
 	for q: Array in [[49.4, 5.2], [51.5, 6.3]]:
 		k.put(Low.barrel(k), k.at(W(q[0], LOFT, q[1]), 0.8))
 	# wool that was wet this morning, on a line
@@ -753,7 +768,7 @@ static func _rack(k: Kit, x0: float, dir: float, z0: float, z1: float, s: int) -
 		n += 1
 	k.sol_box(a, LOFT, z0, b, LOFT + 2.6, z1)
 	for zz: float in [z0, z1]:      # (its two ends are boarded)
-		k.bx("n.plank", a, LOFT, zz - 0.022, b, LOFT + 2.66, zz + 0.022, 0.004, "b")
+		k.bx("n.plank", a + 0.004, LOFT, zz - 0.022, b - 0.004, LOFT + 2.66, zz + 0.022, 0.004, "b")
 	if not k.has_part("ct_loaf"):
 		var p := k.part("ct_loaf", 0.0)
 		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), W(0, 0.075, -0.24)))
@@ -842,6 +857,7 @@ static func lamps(z: Node3D) -> void:
 	for q: Vector2 in HUNG:
 		own.call(z.call("omni", W(q.x, RH - 0.92, q.y), OIL, 4.4, 9.5, {"att": 1.0, "spec": 0.2, "fog": 0.3, "far": 44.0}))
 	own.call(z.call("omni", W(46.65, 2.55, 21.9), OIL, 4.8, 11.5, {"att": 1.0, "shadow": true, "cube": true, "size": 0.08, "spec": 0.25, "fog": 0.7, "far": 48.0}))
-	own.call(z.call("omni", W(46.65, 2.55, 11.0), OIL, 3.6, 10.5, {"att": 1.0, "spec": 0.25, "fog": 0.5, "far": 48.0}))
-	own.call(z.call("omni", W(48.72, LOFT + 2.05, 22.0), OIL, 3.4, 11.5, {"att": 1.0, "spec": 0.15, "fog": 0.3, "far": 48.0}))
+	# (these two throw one shadow each, that of the floor between them, which nobody sees: `blindloft`. Without it the stable's lamp lit the loft and the loft's the stable)
+	own.call(z.call("omni", W(46.65, 2.55, 11.0), OIL, 3.6, 10.5, {"att": 1.0, "spec": 0.25, "fog": 0.5, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
+	own.call(z.call("omni", W(48.72, LOFT + 2.05, 22.0), OIL, 3.4, 11.5, {"att": 1.0, "spec": 0.15, "fog": 0.3, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
 	own.call(z.call("omni", W(48.72, LOFT + 0.95, 31.2), Color(1.0, 0.62, 0.32), 1.9, 5.0, {"att": 1.0, "spec": 0.25, "fog": 0.2, "far": 40.0}))

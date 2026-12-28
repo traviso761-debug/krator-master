@@ -179,6 +179,14 @@ const CURATED := {
 		"scene": "res://sanctum.tscn",
 		"blurb": "The True Heirs' house at the middle of Fulcrum, walked from the gate under the clouds to the roof garden over them: the Hall of Petitions and the back of its screen, the undercroft's black water, the climb nobody may ride, the Forum lit by mirrors, two gold suites, the gallery of the dead.",
 	},
+	"native:black-ninth": {
+		"name": "The Black Ninth — The House of the Ninth Spoke",
+		"section": "world",
+		"source": "kits/xanadu",
+		"tag": "Godot Native · Interior",
+		"scene": "res://black_ninth.tscn",
+		"blurb": "The bandits' monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, past eight masks and into the mouth of the ninth, then up nine storeys from crimson to black, to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the house stands on.",
+	},
 	"native:loj-twenny": {
 		"name": "Loj Twenny — The Hold on the Line",
 		"section": "world",

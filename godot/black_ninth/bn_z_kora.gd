@@ -168,13 +168,18 @@ static func build(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ floor and walls
-static func _shell(_z: Node3D, k: Kit) -> void:
+static func _shell(z: Node3D, k: Kit) -> void:
 	for q: Array in [[A, -B, B, Z1], [-B, -B, -A, Z1], [-A, -B, A, -A]]:
 		k.sol_floor(rect(q[0], q[1], q[2], q[3]), 0.0, 0.6)
 		k.flat("f.temple", rect(q[0], q[1], q[2], q[3]), 0.0)
-	for q: Array in [[12.6, DOOR - 0.86, A, DOOR + 0.86], [-A, DOOR - 0.86, -12.6, DOOR + 0.86], [-3.56, -A, 3.56, -13.8], [-4.56, -24.0, 4.56, -B], [18.2, Z1, 19.6, Z1 + 0.86], [-19.6, Z1, -18.2, Z1 + 0.86], [B, -19.75, B + 1.8, -18.25]]:
+	for q: Array in [[12.6, DOOR - 0.86, A, DOOR + 0.86], [-A, DOOR - 0.86, -12.6, DOOR + 0.86], [-3.56, -A, 3.56, -13.8], [-4.56, -23.943, 4.56, -B], [18.2, Z1, 19.6, Z1 + 0.86], [-19.6, Z1, -18.2, Z1 + 0.86], [B, -19.75, B + 2.6, -18.25]]:
 		k.sol_floor(rect(q[0], q[1], q[2], q[3]), 0.0, 0.4)
 		k.flat("f.temple", rect(q[0], q[1], q[2], q[3]), 0.0)
+	for q: Array in [[B, 14.25, 2.45], [B, 3.25, 2.45], [-B - 0.77, 1.1, 1.7], [-B - 0.77, 12.1, 1.7]]:      # (and in the bays between the masks)
+		k.sol_floor(rect(q[0], float(q[1]) - float(q[2]), float(q[0]) + 0.77, float(q[1]) + float(q[2])), 0.0, 0.4)
+		k.flat("n.bas", rect(q[0], float(q[1]) - float(q[2]), float(q[0]) + 0.77, float(q[1]) + float(q[2])), 0.0)
+	for q: Array in [[-B, -B - 0.35, B, -B], [B, -B, B + 0.35, Z1], [-B - 0.35, -B, -B, Z1]]:      # (and under the stepped feet of every niche)
+		k.flat("n.bas", rect(q[0], q[1], q[2], q[3]), -0.003)
 	# the path worn by nine hundred years of feet, or by eleven of ours: along the wheels
 	for q: Array in [[A + 0.75, -14.4, A + 2.05, 27.6], [-A - 2.05, -14.4, -A - 0.75, 27.6]]:
 		k.flat("n.bas", rect(q[0], q[1], q[2], q[3]), 0.004)
@@ -183,7 +188,7 @@ static func _shell(_z: Node3D, k: Kit) -> void:
 	var bay := {"w": 4.9, "h": 5.0, "y": 0.0, "head": "step", "n": 6, "rise": 1.1, "fill": "n.nich", "fill_d": 0.75, "metres": true, "shut": true, "nosill": true}
 	var o := {"orders": 2, "od": 0.13, "os": 0.17, "revkey": "n.lac", "sillkey": "n.bas"}
 	# the outer walls
-	var e: Array = [{"s": B - 19.0, "w": 1.4, "h": 2.3, "deep": 1.7}]
+	var e: Array = [{"s": B - 19.0, "w": 1.4, "h": 2.3}]
 	for q: Array in MASKS:
 		if q[0] == "e":
 			e.append(mask.merged({"s": float(q[1]) + B}))
@@ -207,14 +212,18 @@ static func _shell(_z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.wall("n.wash", Vector2(s * A, Z1), Vector2(s * B, Z1), 0.8, 0.0, H, [{"s": 3.5, "w": 1.3, "h": 2.4, "deep": 0.8}], o.merged({"at": Vector2(s * 18.9, 20), "orders": 1}, true))
 		k.push(k.at(Vector3(s * 18.9, 0, Z1), PI))
-		O.frame(k, 1.3, 2.4, {"hue": "none", "out": 0.40})
+		O.frame(k, 1.3, 2.4, {"hue": "none", "out": 0.40, "thru": 0.15})
 		k.pop()
 		k.push(k.at(Vector3(s * A, 0, DOOR), s * PI * 0.5))
-		O.frame(k, 1.6, 2.8, {"hue": "crimson", "out": 0.36})
+		O.frame(k, 1.6, 2.8, {"hue": "crimson", "out": 0.36, "thru": 0.15})
 		k.pop()
 	k.push(k.at(Vector3(B, 0, -19.0), -PI * 0.5))
-	O.frame(k, 1.4, 2.3, {"hue": "none", "out": 0.36})
+	O.frame(k, 1.4, 2.3, {"hue": "none", "out": 0.36, "thru": 0.28})
 	k.pop()
+	for s: float in [-1.0, 1.0]:      # (on through the other's wall as far as the leaves of its last door, which hang 2.6 m in)
+		k.quad("n.lac", Vector3(24.298, 0, -19.0 + s * 0.7), Vector3(25.003, 0, -19.0 + s * 0.7), Vector3(25.003, 2.3, -19.0 + s * 0.7), Vector3(24.298, 2.3, -19.0 + s * 0.7), Vector3(0, 0, -s))
+	k.quad("n.lac", Vector3(24.298, 2.3, -19.7), Vector3(25.003, 2.3, -19.7), Vector3(25.003, 2.3, -18.3), Vector3(24.298, 2.3, -18.3), Vector3.DOWN)
+	P.gates(z, "Winners", k.at(Vector3(24.95, 0, -19.0), PI * 0.5), 1.4, 2.3, {"hue": "none", "near": 2.2})
 	# along the inner wall, over the wheels: the thousand little niches one sees round the foot of every tower of theirs
 	for q: Array in [[Vector3(A + 0.02, 0, 23.9), Vector3(A + 0.02, 0, -A), Vector3.RIGHT], [Vector3(-A - 0.02, 0, -8.5), Vector3(-A - 0.02, 0, 23.9), Vector3.LEFT], [Vector3(-A, 0, -A - 0.02), Vector3(-3.9, 0, -A - 0.02), Vector3.FORWARD], [Vector3(3.9, 0, -A - 0.02), Vector3(A, 0, -A - 0.02), Vector3.FORWARD]]:
 		var a: Vector3 = q[0]
@@ -541,7 +550,7 @@ static func _made(z: Node3D, k: Kit) -> void:
 static func _alms(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	var m: RefCounted = z.get("mats")
-	var x0 := -14.92
+	var x0 := -14.90
 	var x1 := -12.78
 	var at := Vector2(-13.8, -9.9)
 	k.sol_floor(rect(x0 - 0.5, -11.0, -11.6, -8.8), 0.0, 0.4)
@@ -550,6 +559,9 @@ static func _alms(z: Node3D, k: Kit) -> void:
 		k.wall("n.ox", q[0], q[1], 0.5, 0.0, 3.3, [], {"at": at})
 	k.wall("n.ox", Vector2(x1, -11.0), Vector2(x1, -8.8), 0.9, 0.0, 3.3, [{"s": 1.1, "w": 0.95, "h": 2.1, "deep": 0.9}], {"at": at, "revkey": "n.tar"})
 	k.flat("n.plank", rect(x0 - 0.1, -11.0, x1, -8.8), 3.3, false)
+	for q: Array in [[0.0, 0.275, 3.198], [0.275, 0.55, 3.031], [0.55, 0.825, 2.865], [0.825, 1.1, 2.698]]:      # (the inner side of the wall, over its stepped head: one looked up behind it, to the back of the aisle's own face)
+		for s: float in [-1.0, 1.0]:
+			k.quad("n.ox", Vector3(-14.9, q[2], -9.9 + s * float(q[0])), Vector3(-14.9, q[2], -9.9 + s * float(q[1])), Vector3(-14.9, 3.302, -9.9 + s * float(q[1])), Vector3(-14.9, 3.302, -9.9 + s * float(q[0])), Vector3.RIGHT)
 	# the bowl, on a hand of stone out of the south wall
 	k.push(k.at(Vector3(-14.15, 0, -8.8), PI))
 	k.sb("n.bas", -0.24, 0.0, 0.0, 0.24, 0.10, 0.34, 0.012, "n")

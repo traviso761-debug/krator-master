@@ -252,7 +252,7 @@ static func _ceiling(k: Kit) -> void:
 		var n := (V(0.0, 1.02) - (p0 + p1) * 0.5)
 		n = V(signf(n.x), 0.0) if absf(p0.x - p1.x) < 0.01 else V(0.0, signf(n.y))
 		k.quad("n.lac", W(p0.x, LOW, p0.y), W(p1.x, LOW, p1.y), W(p1.x, H, p1.y), W(p0.x, H, p0.y), W(n.x, 0, n.y))
-	k.sweep("n.giltb", PackedVector2Array([m[0], m[3], m[2], m[1]]), PackedVector2Array([V(-0.05, -0.02), V(-0.05, 0.05), V(0.0, 0.07), V(0.03, 0.03), V(0.03, -0.05), V(0.0, -0.06)]), LOW, {"closed": true})
+	k.sweep("n.giltb", PackedVector2Array([m[0], m[3], m[2], m[1]]), PackedVector2Array([V(0.0, -0.06), V(0.03, -0.05), V(0.03, 0.03), V(0.0, 0.07), V(-0.05, 0.05), V(-0.05, -0.02), V(0.0, -0.06)]), LOW, {"closed": true})
 	for q: PackedVector2Array in around(rect(MID[0], MID[1], MID[2], MID[3])):
 		k.flat("n.plank", q, H, false)
 	var edge := outline()
@@ -261,7 +261,7 @@ static func _ceiling(k: Kit) -> void:
 		var p1 := edge[(q + 1) % edge.size()]
 		var d := (p1 - p0).normalized()
 		var n := V(-d.y, d.x)      # (into the hole)
-		k.panel("k.green", W(p0.x, TOP - 0.02, p0.y), W(p1.x, TOP - 0.02, p1.y), W(p1.x, H, p1.y), W(p0.x, H, p0.y), W(n.x, 0, n.y))
+		k.panel("k.green", W(p0.x, TOP - 0.002, p0.y), W(p1.x, TOP - 0.002, p1.y), W(p1.x, H, p1.y), W(p0.x, H, p0.y), W(n.x, 0, n.y))
 	var wire := PackedVector3Array()
 	for q in edge.size() + 1:
 		wire.append(W(edge[q % edge.size()].x, H, edge[q % edge.size()].y))
@@ -342,7 +342,7 @@ static func _bars(k: Kit, a: Vector2, b: Vector2, h: float, o := {}) -> void:
 
 ## the house's sign in this storey: six coins, and the sixth is black (its middle at the origin, on z 0, looking to +z)
 static func _six(k: Kit, r: float) -> void:
-	k.bx("n.lac", -r * 7.6, -r * 1.7, 0.0, r * 7.6, r * 1.7, r * 0.28, r * 0.10, "n")
+	k.bx("n.lac", -r * 7.6, -r * 1.7, 0.0, r * 7.6, r * 1.7, r * 0.28, r * 0.10)
 	k.bx("n.giltb", -r * 7.3, -r * 1.45, r * 0.28, r * 7.3, -r * 1.36, r * 0.32, 0.0, "n")
 	k.bx("n.giltb", -r * 7.3, r * 1.36, r * 0.28, r * 7.3, r * 1.45, r * 0.32, 0.0, "n")
 	for j in 6:
@@ -565,6 +565,7 @@ static func _queue(z: Node3D, k: Kit) -> void:
 		k.put(P.sack(k, int(P.h1(int(float(q[0]) * 100.0), 5) * 2.99)), k.at(W(q[0], float(q[3]) * 0.80, q[1]), float(q[2]) + PI * 0.5 + (PI if float(q[3]) > 0.1 else 0.0)))
 	k.put(P.sack(k, 3), k.at(W(3.52, 0.0, -3.42), 0.4))
 	k.sol_box(3.66, 0.0, -3.9, 5.6, 0.6, -2.7)
+	k.sol_cyl(W(3.52, 0.0, -3.42), 0.22, 0.6)
 	k.push(k.at(W(5.45, 0, -4.05), 0.4))
 	for j in 3:
 		var a := TAU * j / 3.0 + 0.4
@@ -775,7 +776,7 @@ static func _purse(z: Node3D, k: Kit) -> void:
 	var x0 := -7.5
 	var x1 := -1.7
 	k.sb("n.lac", x0, 0.0, 8.1, x1, 0.45, HALF, 0.014, "b")
-	k.flat("f.boardk", rect(x0 + 0.02, 8.12, x1 - 0.02, HALF), 0.4512)
+	k.flat("f.boardk", rect(x0 + 0.02, 8.12, x1 - 0.02, HALF), 0.455)
 	for zz: Array in [[8.0, 0.15], [7.70, 0.0]]:
 		k.sb("n.lac", -5.4, 0.0, float(zz[0]) - 0.26, -3.8, 0.15 + float(zz[1]), float(zz[0]) + 0.12, 0.010, "b")
 	k.sol_hull(PackedVector3Array([W(-5.4, 0.0, 7.14), W(-3.8, 0.0, 7.14), W(-5.4, 0.45, 8.04), W(-3.8, 0.45, 8.04), W(-5.4, 0.45, 8.14), W(-3.8, 0.45, 8.14), W(-5.4, 0.0, 8.14), W(-3.8, 0.0, 8.14)]))      # (for the feet)
@@ -826,8 +827,16 @@ static func _purse(z: Node3D, k: Kit) -> void:
 	O.light_butter(k, W(-4.16, 0.775, 8.86), 0.0, 1.2)
 	z.call("spot", W(-4.52, 1.12, 10.08), W(-4.58, 1.62, 8.2), Color(1.0, 0.86, 0.66), 7.5, 4.8, 58.0, {"shadow": true, "casts": Kit.STANDS, "att": 0.35, "fog": 0.05, "spec": 0.0, "edge": 0.55, "bias": 0.02})
 	z.call("omni", W(-4.16, 1.15, 9.05), WARM, 0.55, 2.6, {"fog": 0.1, "spec": 0.1, "att": 1.0})
-	k.sol_box(x0, 0.45, 8.10, -5.5, 2.8, 8.24)
-	k.sol_box(-3.7, 0.45, 8.10, x1, 2.8, 8.24)
+	k.sol_box(x0, 0.45, 8.10, x1, 2.8, 8.24)      # (nobody goes in to him: not even between the two halves)
+	var host: Node = z.get("host")
+	z.call("use", W(-4.6, 1.55, 8.05), "Draw the veil aside", func(_c: Dictionary) -> bool:
+		host.call("sound", "cloth", z.transform * W(-4.6, 1.5, 8.2), 0.6)
+		if bool(host.call("has", "veil.hand")):
+			host.call("toast", "The Purse", "It is held, this time, from within, between two fingers, before you have touched it.", 5.0)
+			return true
+		host.call("set_flag", "veil.hand")
+		host.call("toast", "The Purse", "Somebody takes the edge of it out of your fingers from the other side, and puts it back where it was. Not roughly.\n\nThe hand with the coin has not moved. So there are two of them in there; or there is one, and he has three hands.", 9.0)
+		return true, {"kind": "use", "reach": 1.5, "id": "veil.hand", "sub": "Two widths of silk that do not quite meet", "name": "The Purse", "box": [-5.54, 0.44, 8.14, -3.65, 2.90, 8.32]})
 
 
 # ------------------------------------------------------------------ the strongroom
@@ -859,6 +868,8 @@ static func _strong(k: Kit) -> void:
 		k.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(q[2])), W(q[0], 0, q[1])))
 		k.lathe(q[3], PackedVector2Array([V(0.0, 0.0), V(0.08, 0.0), V(0.085, 0.02), V(0.045, 0.05), V(0.05, 0.08), V(0.15, 0.17), V(0.165, 0.27), V(0.10, 0.36), V(0.075, 0.42), V(0.105, 0.47), V(0.095, 0.47), V(0.060, 0.42), V(0.0, 0.40)]), 22)
 		k.pop()
+		k.sol_cyl(W(q[0], 0.0, q[1]), 0.15 * float(q[2]), 0.47 * float(q[2]))
+	k.sol_box(5.20, 0.0, HALF - 0.36, 6.50, 1.75, HALF)
 	k.push(Transform3D(Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, 0.10), W(5.85, 0.0, HALF - 0.32)))
 	k.bx("n.gilt", -0.62, 0.0, -0.03, 0.62, 1.75, 0.03, 0.02)
 	k.bx("n.plank", -0.55, 0.07, 0.030, 0.55, 1.68, 0.034, 0.0, "n")
@@ -894,8 +905,8 @@ static func _ingots(k: Kit, n: int) -> void:
 		var row: int = [0, 0, 0, 1, 1, 2, 2, 2][j]
 		var x: float = [-0.10, 0.0, 0.10, -0.05, 0.05, 0.0, 0.0, 0.0][j]
 		k.push(k.at(W(x, 0.041 * row, 0), 0.03 * sin(j * 2.0)))
-		k.taper("n.gilt", rect(-0.045, -0.10, 0.045, 0.10), 0.0, rect(-0.034, -0.088, 0.034, 0.088), 0.040, {})
-		k.flat("n.gilt", rect(-0.034, -0.088, 0.034, 0.088), 0.040)
+		k.taper("n.coin", rect(-0.045, -0.10, 0.045, 0.10), 0.0, rect(-0.034, -0.088, 0.034, 0.088), 0.040, {})
+		k.flat("n.coin", rect(-0.034, -0.088, 0.034, 0.088), 0.040)
 		k.pop()
 
 

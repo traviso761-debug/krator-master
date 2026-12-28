@@ -49,6 +49,7 @@ var its_out: Array = OUT                      # (the zones from which one sees t
 var its_skin: Array = SKIN
 var its_loose: Array = []                     # (zones that have no rooms: what is drawn there stands beside none)
 var its_patience := 40                        # (steps for which one waits before a thing until it is offered)
+var its_across := false                       # (the looking test asks as well what one goes through sideways: a wall drawn over a doorway)
 var least := {"gaze": 250, "words": 5000, "shapes": 200, "pieces": 12, "chests": 6, "lies": 15, "parts": 15}      # (a test that has found next to nothing has not looked)
 
 var host: Node3D = null
@@ -127,7 +128,10 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	if frame == 4:
 		_flood()
-		if part == "unseen":
+		if part == "unseen" or part == "eyes":      # (eyes: all three that look, one load for them all)
+			if part == "eyes":
+				_look(1.0)
+				_lamps(1.0)
 			_unseen()
 			_end()
 			return false
@@ -959,7 +963,18 @@ func _lamps(share: float) -> void:
 		for i in maxi(1, ceili(want / 24.0)):
 			var p := cells[rng.randi() % cells.size()]
 			eyes.append(p + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(1.3, 1.72), rng.randf_range(-0.1, 0.1)))
-		var got: Array = L.shines([zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array), eyes, 24, list, hash(at))
+		var got: Array = []
+		for g: Array in _together(zn, eyes):
+			var some: Array = L.shines(g[0], g[1], 24, list, hash(at))
+			if got.is_empty():
+				got = some
+				continue
+			for j in some.size():      # (the same lamps, asked with other rooms open to one: it adds up)
+				if float(some[j]["most"]) > float(got[j]["most"]):
+					got[j]["most"] = some[j]["most"]
+					got[j]["p"] = some[j]["p"]
+				for q: String in ["lost", "free", "n"]:
+					got[j][q] += some[j][q]
 		n += eyes.size() * 24
 		for j in got.size():
 			var o: Dictionary = got[j]
@@ -978,6 +993,12 @@ func _lamps(share: float) -> void:
 	ok("no lamp lights a room through its wall", bad.is_empty(), _list(bad.map(func(q: Array) -> String: return q[1]), 200))
 
 
+## what is drawn together for whoever stands in this zone: [[the zones, those places from which it is these], ...]. Another house may show some of its
+## neighbours near a door only
+func _together(zn: String, eyes: PackedVector3Array) -> Array:
+	return [[[zn] + ((((host.get("zones") as Dictionary)[zn] as Node).get("spec") as Dictionary).get("sees", []) as Array), eyes]]
+
+
 func _look(share: float) -> void:
 	var t := Time.get_ticks_msec()
 	var L := _all_drawn()
@@ -991,6 +1012,18 @@ func _look(share: float) -> void:
 	var bad: Array = []
 	var thin: Array = []
 	var n := 0
+	var on := {}      # each place -> those beside it to which one can go (each two once)
+	if its_across:
+		for f: RefCounted in [a] + fine:
+			var star: AStar3D = f.get("star")
+			var pos: PackedVector3Array = f.get("pos")
+			for i: int in star.get_point_ids():
+				var to := PackedVector3Array()
+				for j: int in star.get_point_connections(i):
+					if j > i and pos[i].distance_to(pos[j]) < 1.2:
+						to.append(pos[j])
+				if not to.is_empty():
+					on[pos[i]] = to
 	for at: String in by:
 		var zn: String = by[at][0]
 		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
@@ -1004,13 +1037,23 @@ func _look(share: float) -> void:
 		for i in again:
 			for p: Vector3 in cells:
 				eyes.append(p + Vector3(rng.randf_range(-0.1, 0.1), rng.randf_range(1.5, 1.72), rng.randf_range(-0.1, 0.1)))
-		var ids: Array = [zn] + ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array)
-		if zn in its_out and not its_skin.is_empty():
-			ids.append("skin")
-		var got: Array = L.look(ids, eyes, clampi(ceili(want / eyes.size()), 3, 64), hash(at), not open.has(at) and zn not in ["shell"])
+		var skin: Array = ["skin"] if zn in its_out and not its_skin.is_empty() else []
+		var got: Array = []
+		for g: Array in _together(zn, eyes):
+			got.append_array(L.look((g[0] as Array) + skin, g[1], clampi(ceili(want / eyes.size()), 3, 64), hash(at), not open.has(at) and zn not in ["shell"]))
 		got = got.filter(func(q: Dictionary) -> bool: return q["what"] != "nothing" or not _to_the_sky(zn, q["eye"], q["d"], open))
 		var solid: Array = got.filter(func(q: Dictionary) -> bool: return q["what"] == "inside" and not _soft(L.names[q["who"]]))
-		solid.append_array(L.stands(ids, cells).filter(func(q: Dictionary) -> bool: return not _soft(L.names[q["who"]]) and not _is_solid(q["p"])))
+		for g: Array in _together(zn, cells):
+			solid.append_array(L.stands((g[0] as Array) + skin, g[1]).filter(func(q: Dictionary) -> bool: return not _soft(L.names[q["who"]]) and not _is_solid(q["p"])))
+		if its_across:      # (from each place to the ones beside it)
+			for g2: Array in _together(zn, cells):
+				var fr := PackedVector3Array()
+				var to := PackedVector3Array()
+				for p: Vector3 in (g2[1] as PackedVector3Array):
+					for q2: Vector3 in (on.get(p, PackedVector3Array()) as PackedVector3Array):
+						fr.append(p)
+						to.append(q2)
+				solid.append_array(L.across((g2[0] as Array) + skin, fr, to).filter(func(q: Dictionary) -> bool: return not _soft(L.names[q["who"]])))
 		var g: Array = L.gathered(got.filter(func(q: Dictionary) -> bool: return q["what"] != "inside"))
 		var inv: Transform3D = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse()      # (places are said in the axes of the zone one looks from)
 		n += eyes.size()
@@ -1029,7 +1072,7 @@ func _look(share: float) -> void:
 			var where: Array = (q["at"] as Array).map(func(e: Array) -> String:
 				var p4: Vector3 = inv * (e[0] as Vector3)
 				return "(%.2f, %.2f, %.2f)" % [p4.x, p4.y, p4.z])
-			thin.append("%s: one %s %s/%s, %d times: %s" % [at, "stands inside" if q["what"] == "inside" else "walks through", L.names[q["who"]][0], L.names[q["who"]][1], q["n"], " ".join(where)])
+			thin.append("%s: one %s %s/%s, %d times: %s" % [at, {"inside": "stands inside", "across": "goes across"}.get(q["what"], "walks through"), L.names[q["who"]][0], L.names[q["who"]][1], q["n"], " ".join(where)])
 	print("  %.1f million rays from %d places in %.1f s" % [L.rays / 1e6, n, (Time.get_ticks_msec() - t) / 1000.0])
 	ok("what looks solid is solid", thin.is_empty(), _list(thin, 200))
 	ok("nobody sees the back of a face, or out of the house through a crack", bad.is_empty(), _list(bad, 200))
@@ -1049,7 +1092,11 @@ func _unseen() -> void:
 			continue
 		if not eyes.has(zn):
 			eyes[zn] = PackedVector3Array()
-			sees[zn] = ((zones[zn].get("spec") as Dictionary).get("sees", []) as Array) + (["skin"] if zn in its_out and not its_skin.is_empty() else [])
+			sees[zn] = (["skin"] if zn in its_out and not its_skin.is_empty() else [])
+			for g: Array in _together(zn, by[at][1]):
+				for o: String in g[0]:
+					if o != zn and o not in sees[zn]:
+						(sees[zn] as Array).append(o)
 		for p: Vector3 in (by[at][1] as PackedVector3Array):
 			eyes[zn].append(p + Vector3(0, 1.62, 0))
 	var got: Array = L.unseen(eyes, sees)

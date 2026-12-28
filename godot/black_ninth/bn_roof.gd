@@ -86,6 +86,12 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 			var e1 := exp(-pow((1.0 - u) * l / reach, 1.35)) * pow(v, 1.6)
 			p += d0 * push * e0 + d1 * push * e1
 			return W(p.x, yt - (yt - yf) * (1.0 - pow(1.0 - v, hol)) + lift * (e0 + e1), p.y)
+		var half_v := [a0.distance_to(a1) * 0.5, L * 0.5]
+		var plumb := func(s: float, v: float, s0: float, s1: float) -> float:      # (a cut goes straight in from the eave to the wall, not along the fan of the rolls: what goes through it, a stair, a door, is as wide up there as down here)
+			var hv := lerpf(half_v[0], half_v[1], v)
+			var lo := s0 if s0 < 0.01 else L * clampf(0.5 + (s0 - L * 0.5) / (2.0 * hv), 0.0, 1.0)
+			var hi := s1 if s1 > L - 0.01 else L * clampf(0.5 + (s1 - L * 0.5) / (2.0 * hv), 0.0, 1.0)
+			return lerpf(lo, hi, (s - s0) / (s1 - s0))
 		var spans: Array = [[0.0, L]]
 		for c: Array in cuts.get(j, []):
 			var ns: Array = []
@@ -105,6 +111,15 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 			fall = mid - cen
 		var out := (fall - ae * fall.dot(ae)).normalized()
 		var o3 := W(out.x, 0, out.y)
+		# how far along the foot the soffit's inner edge begins and ends for every metre it goes in: as much as that at a right angle, less at an octagon's corner,
+		# and at a corner that points inward it is the longer one of the two
+		var turn := func(i: int, e: Vector2) -> float:
+			var n := (foot[i] + foot[(i + 1) % m] - top[i] - top[(i + 1) % m]) * 0.5
+			var u := (foot[(i + 1) % m] - foot[i]).normalized()
+			n = (n - u * n.dot(u)).normalized()
+			return 0.0 if absf(e.dot(n)) < 0.05 or n.length() < 0.5 else (1.0 - out.dot(n)) / e.dot(n)
+		var t0: float = turn.call((j + m - 1) % m, -ae)
+		var t1: float = turn.call((j + 1) % m, ae)
 		var sg := -1.0 if u3.cross(o3).y < 0.0 else 1.0      # (its slates look up whichever way round the outline goes)
 		for q: Array in spans:
 			var s0: float = q[0]
@@ -133,7 +148,7 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 				var v := float(r) / (nv - 1)
 				var row := PackedVector3Array()
 				for c in ss.size():
-					row.append((at.call(ss[c], v) as Vector3) + Vector3(0, bump[c], 0))
+					row.append((at.call(plumb.call(ss[c], v, s0, s1), v) as Vector3) + Vector3(0, bump[c], 0))
 				rows.append(row)
 			k.sheet(key, rows, false, sg, false, true)
 			# the fascia: black, a gilt line on it, and what is under the eave
@@ -162,8 +177,13 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 				var sy: float = (o["soffit"] as Array)[0]
 				var si: float = (o["soffit"] as Array)[1]      # how far behind the foot's line the wall stands
 				var inn := PackedVector3Array()
+				var f0 := t0 * si
+				var f1 := L - t1 * si
+				if f0 > f1:
+					f0 = L * t0 / (t0 + t1)
+					f1 = f0
 				for s: float in cs:
-					var f := clampf(s, si, L - si) if L > si * 2.0 else L * 0.5
+					var f := f0 if s < 0.01 else (f1 if s > L - 0.01 else clampf(s, maxf(f0, 0.0), minf(f1, L)))
 					var b := b0.lerp(b1, f / L) - out * si
 					inn.append(W(b.x, sy, b.y))
 				k.sheet(under, [e_bot, inn], false, sg, false)
@@ -182,7 +202,7 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 					var rp := PackedVector3Array()
 					var lo := PackedVector3Array()
 					for r in nv:
-						var p: Vector3 = at.call(w[0], float(r) / (nv - 1))
+						var p: Vector3 = at.call(plumb.call(w[0], float(r) / (nv - 1), s0, s1), float(r) / (nv - 1))
 						rp.append(p + Vector3(0, 0.05, 0))
 						lo.append(p + Vector3(0, -0.30, 0))
 					k.sheet(under, [rp, lo], false, 1.0, true)
@@ -236,7 +256,7 @@ static func bell(k: Kit) -> String:
 		p.tube("n.iron", PackedVector3Array([W(0, 0.16, 0), W(0, -0.10, 0)]), 0.012, 4)
 		p.push(p.at(W(0, -0.44, 0)))
 		p.lathe("n.gilt", PackedVector2Array([V(0.17, 0.0), V(0.155, 0.06), V(0.125, 0.14), V(0.115, 0.24), V(0.09, 0.31), V(0.03, 0.34), V(0.0, 0.345)]), 12)
-		p.lathe("n.iron", PackedVector2Array([V(0.0, 0.05), V(0.165, 0.004)]), 12)
+		p.lathe("n.iron", PackedVector2Array([V(0.0, 0.05), V(0.165, 0.004)]), 12)      # (its inside, from below)
 		p.tube("n.iron", PackedVector3Array([W(0, 0.05, 0), W(0, -0.20, 0)]), 0.008, 4)
 		p.bx("n.gilt", -0.075, -0.40, -0.004, 0.075, -0.20, 0.004, 0.0, "")
 		p.pop()
@@ -328,8 +348,8 @@ static func slit(k: Kit, hue: String, w: float, h: float, lit := true) -> String
 	var hw := w * 0.5
 	var out := 0.34
 	var up := 0.18
-	O.slab(p, "n.bas.b", PackedVector2Array([V(-hw - out, 0), V(-hw, 0), V(-hw, h), V(hw, h), V(hw, 0), V(hw + out, 0), V(hw + up, h + 0.26), V(-hw - up, h + 0.26)]), -0.02, 0.10, {"bot": false})
-	for s: float in [-1.0, 1.0]:
+	O.slab(p, "n.bas.b", PackedVector2Array([V(-hw - out, 0), V(-hw - 0.004, 0), V(-hw - 0.004, h + 0.004), V(hw + 0.004, h + 0.004), V(hw + 0.004, 0), V(hw + out, 0), V(hw + up, h + 0.26), V(-hw - up, h + 0.26)]), -0.02, 0.10, {"bot": false})
+	for s: float in [-1.0, 1.0]:      # (the lacquer in the storey's colour lies four millimetres before the stone)
 		p.bx("l." + hue if hue != "black" else "n.lac", minf(s * hw, s * (hw + 0.07)), 0.0, 0.0, maxf(s * hw, s * (hw + 0.07)), h + 0.07, 0.135, 0.0, "nb")
 	p.bx("l." + hue if hue != "black" else "n.lac", -hw, h, 0.0, hw, h + 0.07, 0.135, 0.0, "new")
 	if lit:

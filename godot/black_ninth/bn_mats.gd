@@ -59,6 +59,7 @@ const SPEC := {
 	# metal
 	"n.gilt": {"lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.85, "tint": "d8b48a", "gain": 0.86, "sat": 0.72, "rough_mul": 0.8, "rough_add": 0.17, "nscale": 0.30, "macro_k": 0.45},      # shrine gilt, and nobody has polished it
 	"n.gilt2": {"both": true, "lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.85, "tint": "d8b48a", "gain": 0.86, "sat": 0.72, "rough_mul": 0.8, "rough_add": 0.17, "nscale": 0.30, "macro_k": 0.45},
+	"n.coin": {"lib": "metal.gilt.leaf", "tile": 0.6, "metal": 0.35, "tint": "f0cf72", "gain": 1.15, "sat": 0.95, "rough_mul": 0.6, "rough_add": 0.17, "nscale": 0.20, "macro_k": 0.2},      # money: that has been handled, and is yellow
 	"n.giltb": {"lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.5, "tint": "ecc898", "gain": 1.05, "sat": 0.72, "rough_mul": 0.7, "rough_add": 0.18, "nscale": 0.25, "macro_k": 0.25},      # a line of it, that has to be found in the dark
 	"n.iron": {"lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.75, "tint": "b4aeb0", "gain": 0.9, "nscale": 0.7, "macro_k": 0.3, "rough_add": 0.02},
 	"n.iron2": {"both": true, "lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.75, "tint": "b4aeb0", "gain": 0.9, "nscale": 0.7, "macro_k": 0.3, "rough_add": 0.02},
@@ -110,7 +111,6 @@ const SPEC := {
 	"f.white": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.marble.black", "tile": 2.6, "slab": Vector2(1.2, 1.2), "rough_mul": 0.35, "vary": 0.05, "sat": 0.25, "calm": 0.6, "joint": 0.006, "joint_metal": 0.0, "joint_col": Vector3(0.35, 0.35, 0.36)},
 	# lamps
 	"g.oil": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.56, 0.22), "energy": 3.2, "tile": 0.6, "flick": 1.0, "lit": 1.0},
-	"g.ember": {"s": "sn_glow", "lib": "ground.cinder", "glow": Vector3(1.0, 0.20, 0.04), "energy": 2.6, "tile": 0.5, "flick": 1.6, "rim": 0.9, "lit": 1.0},
 }
 
 ## what the Sanctum calls these, in this house's stuff (its parts are drawn with them)
@@ -199,19 +199,21 @@ static func materials(m: RefCounted) -> void:
 	# out of doors: grey, lichened, cracked, its beds broad and few. (The flow-banded one, a band to every hand's breadth, made timber of a cliff)
 	m.call("add", "n.rock", rock(m, "rock.granite.tor", {"tile": 3.8, "tint": Vector3(0.50, 0.49, 0.49), "sat": 0.55, "beds": 0.75, "wet": 0.6, "rime": 0.30}))
 	m.call("add", "n.rockd", rock(m, "rock.wet.dark", {"tile": 3.2, "tint": Vector3(1.9, 1.75, 1.7), "sat": 0.45, "beds": 0.35, "wet": 0.75, "rime": 0.0, "rough_mul": 0.8}))      # a wet cave
-	m.call("add", "n.path", rock(m, "rock.hewn.drillmarked", {"tile": 1.7, "tint": Vector3(0.50, 0.47, 0.44), "wet": 0.1, "worn": 1.0, "rime": 0.0, "course": Vector2(22.0 / 135.0, -34.0)}))      # cut out of it, and trodden
+	m.call("add", "n.path", rock(m, "rock.hewn.drillmarked", {"tile": 1.7, "tint": Vector3(0.50, 0.47, 0.44), "nscale": 0.5, "wet": 0.1, "worn": 1.0, "rime": 0.0, "course": Vector2(22.0 / 135.0, -34.0)}))      # cut out of it, and trodden
 	for q: String in SCULPT:
 		m.call("add", q, sculpt(m, SCULPT[q]))
 	var fl := ShaderMaterial.new()
-	fl.shader = load("res://krator/fx/torch_flame.gdshader")
-	fl.set_shader_parameter("emission_strength", 0.8)
-	fl.set_shader_parameter("sway_amount", 0.10)
+	fl.shader = load("res://black_ninth/shaders/bn_flame.gdshader")
 	m.call("add", "flame", {"mat": fl, "cast": false, "lit": 1.0, "gi": Color(0.1, 0.05, 0.02), "emit": Color(1.0, 0.5, 0.2), "e": 0.8})
 	var fb: ShaderMaterial = fl.duplicate()      # a brazier's: broad flames, so less of it and redder, or it is a crown of white paper
-	fb.set_shader_parameter("emission_strength", 0.52)
-	fb.set_shader_parameter("sway_amount", 0.16)
-	fb.set_shader_parameter("color_core", Vector3(1.0, 0.70, 0.26))
-	fb.set_shader_parameter("color_mid", Vector3(1.0, 0.34, 0.035))
+	fb.set_shader_parameter("wild", 1.0)
+	fb.set_shader_parameter("speed", 0.8)
+	fb.set_shader_parameter("core", Vector3(2.0, 0.98, 0.20))
+	fb.set_shader_parameter("mid", Vector3(0.68, 0.125, 0.003))
+	fb.set_shader_parameter("edge", Vector3(0.20, 0.014, 0.0))
+	var em := ShaderMaterial.new()      # (what lies under them: coals, with a crust, and the fire in the cracks)
+	em.shader = load("res://black_ninth/shaders/bn_ember.gdshader")
+	m.call("add", "g.ember", {"mat": em, "lit": 1.0, "gi": m.call("avg", "ground.cinder"), "emit": Color(1.0, 0.20, 0.04), "e": 1.56})
 	m.call("add", "flame.b", {"mat": fb, "cast": false, "lit": 1.0, "gi": Color(0.1, 0.05, 0.02), "emit": Color(1.0, 0.45, 0.15), "e": 0.6})
 
 
@@ -275,6 +277,9 @@ static func rock(m: RefCounted, lib: String, o: Dictionary) -> Dictionary:
 ## what the carved figures are made of (bn_sculpt.gd): a stuff, what shows where it is rubbed, what lies in the folds. `tile` is in a person's measure: a figure
 ## seven times as large has a texture seven times as large
 const SCULPT := {
+	"s.pale": {"lib": "wood.carved", "tile": 0.10, "tint": Vector3(0.62, 0.50, 0.36), "sat": 0.25, "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.16, "nscale": 0.35, "spec": 0.25, "edge": Vector3(0.78, 0.66, 0.50), "edge_k": 0.35, "edge_rough": 0.7, "hollow": Vector3(0.10, 0.07, 0.045), "hollow_k": 0.7},
+	"s.lacq": {"lib": "wood.lacquer.black", "tile": 0.3, "tint": Vector3(0.022, 0.020, 0.022), "sat": 0.0, "gain": 2.0, "rough_mul": 0.4, "rough_add": 0.10, "nscale": 0.08, "spec": 0.6, "edge": Vector3(0.05, 0.045, 0.05), "edge_k": 0.4, "edge_rough": 0.2},
+	"s.oxl": {"lib": "wood.lacquer.crimson", "tile": 0.3, "tint": Vector3(0.62, 0.42, 0.42), "gain": 1.0, "rough_mul": 0.5, "rough_add": 0.12, "nscale": 0.10, "spec": 0.5, "edge": Vector3(0.34, 0.06, 0.05), "edge_k": 0.3, "edge_rough": 0.25, "hollow": Vector3(0.03, 0.005, 0.005), "hollow_k": 0.7},
 	"s.violet": {"lib": "leather.cuir_bouilli", "tile": 0.24, "tint": Vector3(0.115, 0.034, 0.190), "sat": 0.0, "gain": 2.2, "rough_mul": 0.42, "rough_add": 0.10, "nscale": 0.10, "spec": 0.55, "edge": Vector3(0.20, 0.10, 0.26), "edge_k": 0.35, "edge_rough": 0.22, "hollow": Vector3(0.006, 0.002, 0.012), "hollow_k": 0.85},
 	"s.robe": {"lib": "leather.cuir_bouilli", "tile": 0.22, "tint": Vector3(0.026, 0.020, 0.024), "sat": 0.0, "gain": 2.0, "rough_mul": 0.45, "rough_add": 0.14, "nscale": 0.12, "edge": Vector3(0.62, 0.40, 0.14), "edge_k": 0.75, "edge_metal": 0.5, "edge_rough": 0.38, "hollow": Vector3(0.003, 0.002, 0.003), "hollow_k": 0.8},
 	"s.gilt": {"lib": "metal.gilt.leaf", "tile": 0.10, "tint": Vector3(0.95, 0.66, 0.28), "sat": 0.5, "gain": 1.5, "metal": 0.5, "rough_mul": 0.7, "rough_add": 0.12, "nscale": 0.2, "edge": Vector3(1.0, 0.76, 0.40), "edge_k": 0.5, "edge_metal": 0.5, "edge_rough": 0.25, "hollow": Vector3(0.030, 0.014, 0.006), "hollow_k": 0.95},

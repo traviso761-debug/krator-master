@@ -202,7 +202,15 @@ static func _bed(z: Node3D, k: Kit) -> void:
 		rows.append(row)
 	var L := _at(_len() - 1.0).origin
 	Crag._grid(k, "rock.deep", rows, Vector3.RIGHT, Vector3.ZERO,
-		[[W(L.x, 1.7, L.z), W(1.75, 1.9, 1.55)], [W(16.6, 1.3, 0.0), W(1.2, 1.35, 1.1)], [W(16.8, 3.1, -2.97), W(1.5, 0.45, 0.48)]])
+		[[W(L.x, 1.85, L.z), W(1.75, 1.75, 1.55)], [W(16.6, 1.36, 0.0), W(1.2, 1.29, 1.1)], [W(16.8, 3.1, -2.97), W(1.5, 0.45, 0.48)]])
+	# (and under the floor before both ways in another one: where the rock is cut away the floor must not go with it, and for a while it did)
+	k.flat("rock.deep", PackedVector2Array([V(-16.2, 4.9), V(-12.8, 4.9), V(-12.8, 8.4), V(-16.2, 8.4)]), -0.012)
+	k.flat("rock.deep", PackedVector2Array([V(15.0, -1.3), V(16.4, -1.3), V(16.4, 1.3), V(15.0, 1.3)]), -0.006)
+	# the way to the Dip is kerbed with dressed stone where it goes through the rock
+	for s: float in [-1.0, 1.0]:
+		k.bx("n.stone", 15.2, -0.05, minf(s * 1.02, s * 1.30), 16.4, 0.50, maxf(s * 1.02, s * 1.30), 0.04, "b")
+		k.sol_box(15.5, 0.0, minf(s * 1.02, s * 1.9), 17.4, 3.2, maxf(s * 1.02, s * 1.9))
+		k.sol_box(15.2, 0.0, minf(s * 1.02, s * 1.30), 15.5, 0.5, maxf(s * 1.02, s * 1.30))
 	# what holds one up, and in
 	var S := 52
 	for j in S:
@@ -268,7 +276,17 @@ static func _spikes(k: Kit) -> void:
 		if absf(wrapf(a - deg_to_rad(153.5), -PI, PI)) < 0.24 or absf(wrapf(a, -PI, PI)) < 0.30 or absf(wrapf(a - deg_to_rad(114.0), -PI, PI)) < 0.12:
 			continue
 		var s := rng.randf_range(0.30, 0.62)
-		k.put("spike%d" % (j % 3), Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3(1, 0, 0), PI) * Basis.from_scale(Vector3(s, s, s)), pol(a, rng.randf_range(15.6, 16.3), -0.05)))
+		var T := Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3(1, 0, 0), PI) * Basis.from_scale(Vector3(s, s, s)), pol(a, rng.randf_range(15.6, 16.3), -0.05))
+		k.put("spike%d" % (j % 3), T)
+		k.push(T)
+		var h: float = [2.6, 1.7, 3.6][j % 3]
+		var body := PackedVector3Array()
+		for y: float in [0.0, 0.45, 0.9]:
+			var r := (0.30 - 0.03 * (j % 3)) * pow(1.0 - y, 0.8)
+			for q: Vector2 in [V(r, 0), V(0, r), V(-r, 0), V(0, -r)]:
+				body.append(W(-0.42 * h * y * y + q.x, -h * y, q.y))
+		k.sol_hull(body)
+		k.pop()
 
 
 # ------------------------------------------------------------------ the ninth vat, from the inside
@@ -292,12 +310,12 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 			k.pop()
 	for y: float in [12.4, 15.0, 17.6, 20.2, 22.8, 25.4, 28.0, 29.6]:
 		k.lathe("n.iron", PackedVector2Array([V(VAT_R - 0.02, y - 0.055), V(VAT_R - 0.035, y - 0.05), V(VAT_R - 0.035, y + 0.05), V(VAT_R - 0.02, y + 0.055)]), 48, 0.0, TAU, true)
-	k.lathe("n.beam", PackedVector2Array([V(0.0, VAT_TOP - 1.0), V(0.20, VAT_TOP - 1.0), V(0.31, VAT_TOP - 1.1), V(0.31, VAT_TOP - 1.1), V(0.31, DOWN - 0.1)]), 18)
+	k.lathe("n.beam", PackedVector2Array([V(0.31, DOWN - 0.1), V(0.31, VAT_TOP - 1.1), V(0.31, VAT_TOP - 1.1), V(0.20, VAT_TOP - 1.0), V(0.0, VAT_TOP - 1.0)]), 18)
 	k.sol_cyl(W(0, DOWN, 0), 0.33, VAT_TOP - DOWN - 1.0)
 	var ring := PackedVector2Array()
 	for j in 32:
 		ring.append(V(cos(TAU * j / 32.0), sin(TAU * j / 32.0)) * (VAT_R + 0.02))
-	k.flat("n.flag", ring, DOWN)
+	k.flat("n.flag", ring, DOWN + 0.004)
 	k.sol_floor(ring, DOWN, 0.5)
 	k.helix("n.plank", Vector2.ZERO, 0.30, VAT_R - 0.02, DOWN, th0, dth, rise, STEPS, {"thick": 0.055, "nose": "n.pale", "per": 1})      # (one ramp to a step: it is so tight that a hull over four of them bulges by a hand)
 	# at its head a landing, as wide as the way out, and a rail between that and the hole
@@ -439,11 +457,11 @@ static func _quiet(z: Node3D, k: Kit) -> void:
 		for j in 6:
 			var u0 := 0.90 + 0.262 * j
 			k.bx("n.tar", minf(g * u0, g * (u0 + 0.254)), -0.4, -0.05 + 0.006 * (j % 2), maxf(g * u0, g * (u0 + 0.254)), 4.3, 0.05, 0.006)
-		k.bx("n.beam", minf(g * 0.88, g * 1.04), -0.1, -0.11, maxf(g * 0.88, g * 1.04), 2.86, 0.42, 0.012)
-		k.sol_box(g * 0.92, -0.2, -0.08, g * 2.5, 3.6, 0.40)
+		k.bx("n.beam", minf(g * 0.88, g * 1.04), -0.1, -0.11, maxf(g * 0.88, g * 1.04), 2.86, 0.74, 0.012)      # (as far back as the staves: a hand's breadth between them and the planks was open)
+		k.sol_box(minf(g * 0.92, g * 2.5), -0.2, -0.08, maxf(g * 0.92, g * 2.5), 3.6, 0.74)
 	for j in 7:
 		k.bx("n.tar", -0.90 + 0.2572 * j, 2.74, -0.05 + 0.006 * (j % 2), -0.90 + 0.2572 * j + 0.250, 4.3, 0.05, 0.006)
-	k.bx("n.beam", -1.16, 2.70, -0.13, 1.16, 2.90, 0.42, 0.012)
+	k.bx("n.beam", -1.16, 2.70, -0.13, 1.16, 2.90, 0.56, 0.012)
 	k.pop()
 	# low steps, and the carpets that lie over them one upon another
 	var N := 60
@@ -642,7 +660,7 @@ static func _still(z: Node3D, k: Kit) -> void:
 	var a := W(18.0, 0, -4.6)
 	var b := W(26.6, 5.2, 4.6)
 	var at := {"at": V(22.3, 0)}
-	k.wall("n.lime", V(18.0, -4.6), V(18.0, 4.6), 1.05, 0.0, 5.2, [{"s": 4.6, "w": 1.4, "h": 2.3}, {"s": 1.6, "w": 0.62, "h": 0.62, "y": 2.79}], at)
+	k.wall("n.lime", V(18.0, -4.6), V(18.0, 4.6), 1.05, 0.0, 5.2, [{"s": 4.6, "w": 1.4, "h": 2.3}, {"s": 1.6, "w": 0.62, "h": 0.62, "y": 2.79}], at.merged({"back": true, "backkey": "n.tar"}))      # (through the hole the horn comes by one sees it from the cave)
 	k.wall("n.lime", V(26.6, -4.6), V(26.6, 4.6), 0.4, 0.0, 5.2, [], at)
 	k.wall("n.lime", V(18.0, -4.6), V(26.6, -4.6), 0.4, 0.0, 5.2, [], at)
 	k.wall("n.lime", V(18.0, 4.6), V(26.6, 4.6), 0.4, 0.0, 5.2, [], at)
@@ -654,9 +672,9 @@ static func _still(z: Node3D, k: Kit) -> void:
 		var x := 19.4 + 1.6 * j
 		k.bx("n.beam", x - 0.11, 4.92, a.z, x + 0.11, 5.2, b.z, 0.02, "tsn")
 	# the way in, from the rim: dressed stone let into the rock, and a sill
-	k.wall("n.stone", V(16.35, -1.75), V(16.35, 1.75), 0.62, -0.05, 3.2, [{"s": 1.75, "w": 1.4, "h": 2.3}], {"at": V(0, 0)})
+	k.wall("n.stone", V(16.35, -1.75), V(16.35, 1.75), 0.62, -0.05, 3.2, [{"s": 1.75, "w": 1.392, "h": 2.296}], {"at": V(0, 0)})      # (into the lime by two centimetres, and four millimetres before it)
 	k.bx("n.stone", 16.1, 2.30, -1.05, 16.4, 2.62, 1.05, 0.03)
-	k.flat("n.flag", PackedVector2Array([V(16.2, -0.7), V(18.02, -0.7), V(18.02, 0.7), V(16.2, 0.7)]), 0.004)
+	k.flat("n.flag", PackedVector2Array([V(16.2, -0.7), V(18.02, -0.7), V(18.02, 0.7), V(16.2, 0.7)]), 0.008)
 	P.gates(z, "StillDoor", Transform3D(Basis(Vector3.UP, -PI * 0.5), W(17.15, 0, 0)), 1.4, 2.3, {"one": true, "hue": "none", "near": 1.7})
 	# the trough, and what falls into it
 	var tr := Kit.new()
@@ -857,10 +875,12 @@ static func _deck(z: Node3D, k: Kit) -> void:
 	for a: float in [-0.72, 0.72]:
 		for b: float in [-0.95, 0.95]:
 			k.tube("n.iron", PackedVector3Array([W(a, 0.0, b * 1.12), W(a, DECK - 0.08, b)]), 0.042, 9, true)
-			k.lathe_at("n.iron", V(a, b * 1.12), PackedVector2Array([V(0.0, 0.05), V(0.10, 0.045), V(0.13, 0.0)]), 12)
+			k.lathe_at("n.iron", V(a, b * 1.12), PackedVector2Array([V(0.13, 0.0), V(0.10, 0.045), V(0.0, 0.05)]), 12)
 	for b: float in [-1.0, 1.0]:      # (one stay a side, all leaning the same way: two of them crossed would be a sign)
 		k.tube("n.iron", PackedVector3Array([W(-0.72, 0.5, b * 1.10), W(0.72, DECK - 0.7, b * 0.97)]), 0.020, 7, true)
+		P.pole(k, W(-0.72, 0.5, b * 1.10), W(-0.065, 2.1, b * 1.041), 0.03)      # (as high as one's head)
 	k.tube("n.iron", PackedVector3Array([W(0.72, 0.5, -1.06), W(0.72, 3.2, 1.0)]), 0.020, 7, true)
+	P.pole(k, W(0.72, 0.5, -1.06), W(0.72, 2.1, 0.161), 0.03)
 	# rails at its ends; toward the ring there is one bar
 	for b: float in [-1.0, 1.0]:
 		k.tube("n.iron", Kit.bend(PackedVector3Array([W(-0.76, DECK, b), W(-0.76, DECK + 1.02, b), W(0.76, DECK + 1.02, b), W(0.76, DECK, b)]), 0.12), 0.019, 8, true)
@@ -882,6 +902,7 @@ static func _deck(z: Node3D, k: Kit) -> void:
 	# the ladder, on the side of the wall; a cloth over its top rung
 	for b: float in [-0.23, 0.23]:
 		k.tube("n.pale", PackedVector3Array([W(1.32, 0.0, b), W(0.88, DECK + 0.95, b)]), 0.028, 8, true)
+		P.pole(k, W(1.32, 0.0, b), W(1.157, 2.1, b), 0.03)
 	for j in 17:
 		var y := 0.28 + 0.29 * j
 		var xx := lerpf(1.32, 0.88, y / (DECK + 0.95))

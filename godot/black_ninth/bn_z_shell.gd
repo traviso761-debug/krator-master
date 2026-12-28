@@ -49,6 +49,9 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 	return BnPlan.rect(x0, z0, x1, z1)
 
 
+const HORNS := {"lift": 1.35, "push": 0.90, "reach": 3.0}      # of the tower's roofs (Roof.skirt)
+
+
 static func half(n: int) -> float:
 	return 14.3 if n == 1 else float(BnPlan.STOREYS[n][2])
 
@@ -68,8 +71,11 @@ static func build(z: Node3D) -> void:
 	_openings(z, k)
 	# (and the gorge as one sees it from the tower, while the gorge itself is away)
 	(z.get_meta("blinds") as Dictionary)["gorge"] = [Land.patch(z, "GorgeFar", -24.0, 129.0, 60.0, 268.5, 1.5, func(x: float, zz: float) -> bool: return Land.in_gorge(x, zz) or Land.in_gorge(x - 1.6, zz) or Land.in_gorge(x, zz - 1.6), 0.0)]
+	# (and the hill as it would be without the cleft, while that is away: the cells that are left out of its sheet for it, and no others)
+	(z.get_meta("blinds") as Dictionary)["course"] = [Land.patch(z, "Blind_course", 28.2, -28.4, 46.2, 45.4, 1.8, func(x: float, zz: float) -> bool: return x > 31.4 and x < 44.6 and zz > -25.0 and zz < 45.0, 0.0)]
 	_temple(z, k)
 	_crag(k)
+	_shoulder(k)
 	_gate(z, k)
 	_low(k)
 	_up(z, k)
@@ -124,12 +130,18 @@ static func _tower(z: Node3D, k: Kit) -> void:
 		elif n == 9:
 			cut[1] = [{"s": _along(1, h, 2.65), "w": 2.2, "h": 2.5, "y": 59.45, "deep": 0.05, "nosill": true}]
 			cut[2] = [{"s": _along(2, h, 3.85), "w": 0.5, "h": 1.1, "y": 59.6, "deep": 0.05, "nosill": true}]
+		for q: Array in cut.values():      # (three millimetres wider all round than the storey's own opening behind it, and its sill as much lower: the storey's is the one to be seen)
+			for op: Dictionary in q:
+				op["w"] = float(op["w"]) + 0.006
+				op["h"] = float(op["h"]) + 0.007
+				op["y"] = float(op["y"]) - 0.004
 		for j in 4:
 			if n == 4 and j == 0:      # (the outside stair: the garden's own, bn_z_s4.gd; here only the strips above and below it)
 				k.quad("n.wall", W(-h, y0, h), W(h, y0, h), W(h, 26.5, h), W(-h, 26.5, h), Vector3.BACK)
 				continue
 			var q := _side(j, h)
-			k.wall("n.wall", q[0], q[1], 0.35, y0, sy + 0.25, cut.get(j, []), {"at": q[2], "solid": false, "revkey": "n.lac"})
+			# (over the outside stair there is no roof to hide where the next wall begins: it goes down to the ledge)
+			k.wall("n.wall", q[0], q[1], 0.35, 33.45 if n == 5 and j == 0 else y0, sy + 0.25, cut.get(j, []), {"at": q[2], "solid": false, "revkey": "n.lac"})
 		# the band under the eave, and the roof
 		var eo := {"at": Roof.OUTSIDE, "closed": true, "boss": 2.6, "gap": 4.0, "far": 230.0, "twig": "n.twig", "tip": "n.giltb"}
 		var s: float = r[3]
@@ -145,10 +157,20 @@ static func _tower(z: Node3D, k: Kit) -> void:
 			O.eave(k, Roof.sq(h, h), sy - s, s, eo)
 		var top := half(n + 1) if n < 9 else 7.3
 		var ro := {"soffit": [sy, r[2]], "raf": n > 1}
+		if n > 1:      # (its corners sweep up and out like horns: from the road it is by them that one counts nine roofs, and not one block)
+			ro.merge(HORNS)
 		if n == 4:
 			ro["cut"] = {0: [[-11.4, 7.8]]}
 		elif n == 5 or n == 6:
 			ro["cut"] = {1: [[-HONOUR - 1.45, -HONOUR + 1.45]]}
+			# (and under the door of honour, where there is no roof, the head of the wall is slated: one looked down between two storeys)
+			var hx := half(n + 1)
+			var hy := float(r[0]) - 0.7
+			k.flat("n.slate", rect(hx - 0.05, HONOUR - 1.5, h, HONOUR + 1.5), sy + 0.25)
+			k.quad("n.wall", W(hx, sy + 0.2, HONOUR + 1.5), W(hx, sy + 0.2, HONOUR - 1.5), W(hx, minf(hy, 45.5), HONOUR - 1.5), W(hx, minf(hy, 45.5), HONOUR + 1.5), Vector3.RIGHT)
+			if hy > 45.5:
+				for e: float in [-1.0, 1.0]:
+					k.quad("n.wall", W(hx, 45.5, HONOUR + maxf(e * 0.85, e * 1.5)), W(hx, 45.5, HONOUR + minf(e * 0.85, e * 1.5)), W(hx, hy, HONOUR + minf(e * 0.85, e * 1.5)), W(hx, hy, HONOUR + maxf(e * 0.85, e * 1.5)), Vector3.RIGHT)
 		elif n == 1:
 			ro["skip"] = [0]
 		Roof.skirt(k, Roof.sq(top, top), r[0], Roof.sq(h + float(r[2]), h + float(r[2])), r[1], ro)
@@ -173,20 +195,32 @@ static func _tower(z: Node3D, k: Kit) -> void:
 		# a red lantern at each corner, a hand in from the bell
 		if n > 1:
 			var e := h + float(r[2]) - 0.75
+			var up := float(HORNS["lift"]) * 0.86 - 0.12      # (from the soffit, which rises toward the corner)
 			for q: Vector2 in [V(-e, e), V(e, e), V(e, -e), V(-e, -e)]:
-				k.put(O.lantern(k, 0.55, 0.26, 0.62), k.at(W(q.x, float(r[1]) + 0.12, q.y)))
+				k.put(O.lantern(k, 0.43 + up, 0.26, 0.62), k.at(W(q.x, float(r[1]) + up, q.y)))
 	# the ledge behind the outside stair's head
-	k.flat("n.slate", rect(-12.8, 12.2, 12.8, 12.84), 33.5)
+	k.flat("n.slate", rect(-12.8, 12.2, 12.8, 12.8), 33.5)
 
 
 ## the terrace on the ninth roof and the pavilion's roof over the crown (bn_z_s9.gd draws the pavilion as one sees it from inside)
 static func _crown(k: Kit) -> void:
 	var y := 64.92
-	k.flat("n.flag", Roof.sq(7.34, 7.34), y)
+	# (as far as the pavilion and no farther: under that is the eye in the Abbot's ceiling, and one is to see the table through it)
+	var eye := Roof.ngon(8, 3.42, 22.5)
+	var edge := PackedVector2Array()
+	for p: Vector2 in eye:
+		edge.append(p * 7.34 / maxf(absf(p.x), absf(p.y)))
+	for j in 8:
+		var i := (j + 1) % 8
+		var poly := PackedVector2Array([eye[j], eye[i], edge[i]])
+		if (absf(edge[i].x) > absf(edge[i].y)) != (absf(edge[j].x) > absf(edge[j].y)):
+			poly.append(V(signf(edge[i].x), signf(edge[i].y)) * 7.34)
+		poly.append(edge[j])
+		k.flat("n.flag", poly, y)
 	Roof.parapet(k, Roof.sq(7.34, 7.34), y - 0.12, 0.26, {"closed": true, "at": Roof.OUTSIDE, "s": 0.55, "merlons": false, "boss": 0.0})
 	for q: Vector2 in [V(-6.7, 6.7), V(6.7, 6.7), V(6.7, -6.7), V(-6.7, -6.7)]:
 		k.put(Roof.banner(k, 1.9), k.at(W(q.x, y, q.y)))
-	k.taper("n.lac", Roof.ngon(8, 3.5, 22.5), 65.0, Roof.ngon(8, 3.36, 22.5), 65.12)
+	k.taper("n.lac", Roof.ngon(8, 3.56, 22.5), 64.84, Roof.ngon(8, 3.425, 22.5), 64.996, {"top": false})      # (round the pavilion's floor and not over it: its lid lay twelve centimetres above those boards, and right across the eye)
 	Roof.skirt(k, Roof.ngon(8, 0.38, 22.5), 71.25, Roof.ngon(8, 4.75, 22.5), 68.76, {"lift": 0.42, "push": 0.18, "reach": 0.8, "hollow": 1.5, "roll": 0.42, "soffit": [68.95, 1.45], "raf": false, "bells": true, "edge": 0.11})
 	k.put(Roof.spire(k, 10.0), k.at(W(0, 71.1, 0)))
 
@@ -242,6 +276,19 @@ static func _openings(z: Node3D, k: Kit) -> void:
 	O.frame(k, 0.5, 1.1, {"hue": "none", "out": 0.22, "hood": true, "cloth": false})
 	k.pop()
 	leaf.call("white", 0.5, 1.1, _on(2, half(9), 3.85, 59.6), "s9")
+	# and what carries the ninth roof's pavilion, its floor and its arches: they belong to the black room, and without it the roof would hang in the air
+	var q9 := Kit.new()
+	var side := 2.0 * 3.1 * sin(PI / 8.0)
+	q9.flat("n.flag", Roof.ngon(8, 3.42, 22.5), 65.08)
+	for j in 8:
+		var a := TAU * j / 8.0
+		q9.push(Transform3D(Basis(Vector3.UP, PI * 1.5 - a), W(cos(a), 0, sin(a)) * 3.1 * cos(PI / 8.0) + W(0, 65.0, 0)))
+		O.cusped(q9, "n.lac", side - 0.30, 3.52, {"spring": 2.65, "foils": 7, "depth": 0.16, "t": 0.12, "line": "n.gilt"})
+		q9.bx("n.lac", -side * 0.5, 3.52, -0.14, side * 0.5, 3.92, 0.06, 0.010, "")
+		q9.bx("n.lac", -side * 0.5 + 0.1, 0.90, -0.03, side * 0.5 - 0.1, 0.96, 0.03, 0.0, "ew")
+		q9.pop()
+		q9.lathe_at("n.lac", V(cos(a + PI / 8.0), sin(a + PI / 8.0)) * 3.08, PackedVector2Array([V(0.17, 65.0), V(0.14, 68.6)]), 10)
+	(bl["s9"] as Array).append(z.call("mover", "Blind_s9_crown", q9, Transform3D.IDENTITY))
 	z.set_meta("blinds", bl)
 	# the net: from two poles out of the fifth storey's wall, and whose hats are in it
 	var x0 := half(5) + 0.05
@@ -273,10 +320,12 @@ static func _temple(z: Node3D, k: Kit) -> void:
 	var z0 := -pod
 	var z1 := BnPlan.Z_FRONT
 	# the podium: black limewash over rubble on a foot of dressed stone that leans; a band of a thousand small niches; crimson windows in it, few of them lit
-	for q: Array in [[V(pod, z1), V(pod, z0), V(1e3, 0), z1 - z0, 1], [V(pod, z0), V(-pod, z0), V(0, -1e3), 2.0 * pod, 2], [V(-pod, z0), V(-pod, z1), V(-1e3, 0), z1 - z0, 3]]:
+	# (and two ways through it that other zones make: [how far along, how wide, how high] the course's last door, and the Mouth)
+	for q: Array in [[V(pod, z1), V(pod, z0), V(1e3, 0), z1 - z0, 1, [z1 + 19.0, 1.56, 2.38]], [V(pod, z0), V(-pod, z0), V(0, -1e3), 2.0 * pod, 2, [pod, 9.3, 7.15]], [V(-pod, z0), V(-pod, z1), V(-1e3, 0), z1 - z0, 3, []]]:
 		var a: Vector2 = q[0]
 		var b: Vector2 = q[1]
-		k.wall("n.wall", a, b, 0.4, -1.2, 8.5, [], {"at": q[2], "solid": false})
+		var hole: Array = q[5]
+		k.wall("n.wall", a, b, 0.4, -1.2, 8.5, [] if hole.is_empty() else [{"s": hole[0], "w": hole[1], "h": float(hole[2]) + 0.004, "y": -0.004, "nosill": true}], {"at": q[2], "solid": false})
 		var d := (b - a).normalized()
 		var n := V(-d.y, d.x)
 		if n.dot((q[2] as Vector2) - a) < 0.0:
@@ -285,14 +334,17 @@ static func _temple(z: Node3D, k: Kit) -> void:
 		k.push(Transform3D(Basis(W(d.x, 0, d.y), Vector3.UP, W(n.x, 0, n.y)), W(a.x, 0, a.y)))      # its own axes: x along it, +z outward
 		k.quad("n.stone", W(-0.5, -6.0, 0.62), W(L + 0.5, -6.0, 0.62), W(L, -0.9, 0.06), W(0, -0.9, 0.06), W(0, 0.11, 1).normalized())
 		k.bx("n.cut", -0.10, -0.95, 0.0, L + 0.10, -0.72, 0.16, 0.0, "nb")
-		k.quad("n.nich", W(0, 3.0, 0.05), W(L, 3.0, 0.05), W(L, 4.2, 0.05), W(0, 4.2, 0.05), Vector3.BACK)
-		k.bx("n.giltb", 0.0, 2.93, 0.0, L, 3.0, 0.10, 0.0, "nbew")
-		k.bx("n.giltb", 0.0, 4.2, 0.0, L, 4.27, 0.10, 0.0, "nbew")
+		var high := not hole.is_empty() and float(hole[2]) > 2.9
+		for r: Array in ([[0.0, float(hole[0]) - float(hole[1]) * 0.5], [float(hole[0]) + float(hole[1]) * 0.5, L]] if high else [[0.0, L]]):
+			k.quad("n.nich", W(r[0], 3.0, 0.05), W(r[1], 3.0, 0.05), W(r[1], 4.2, 0.05), W(r[0], 4.2, 0.05), Vector3.BACK)
+			k.bx("n.giltb", r[0], 2.93, 0.0, r[1], 3.0, 0.10, 0.0, "nb")
+			k.bx("n.giltb", r[0], 4.2, 0.0, r[1], 4.27, 0.10, 0.0, "nb")
 		var c := int(L / 4.3)
 		for i in c:
 			var lit := P.h1(i, 40 + int(q[4])) > 0.45
-			k.put(Roof.slit(k, "crimson", 0.95, 1.6, lit), k.at(W(L * (i + 0.5) / c, 4.85, 0.0)))
-			if i % 2 == 0:      # (buttresses, that lean on it)
+			if not high or absf(L * (i + 0.5) / c - float(hole[0])) > float(hole[1]) * 0.5 + 0.8:
+				k.put(Roof.slit(k, "crimson", 0.95, 1.6, lit), k.at(W(L * (i + 0.5) / c, 4.85, 0.0)))
+			if i % 2 == 0 and not (high and absf(L * float(i) / c - float(hole[0])) < float(hole[1]) * 0.5 + 0.7):      # (buttresses, that lean on it)
 				var x := L * float(i) / c + 0.01
 				if i > 0:
 					k.bx("n.stone", x - 0.55, -6.0, 0.0, x + 0.55, 2.9, 0.42, 0.03, "nb")
@@ -300,7 +352,7 @@ static func _temple(z: Node3D, k: Kit) -> void:
 		k.pop()
 	Roof.parapet(k, PackedVector2Array([V(9.0, z1), V(pod, z1), V(pod, z0), V(-pod, z0), V(-pod, z1), V(-9.0, z1)]), 8.5, 0.75, {"at": V(9.5, 1e4), "s": 1.05, "gap": 3.6, "far": 150.0})
 	# its flat roof, round the tower
-	for q: PackedVector2Array in [rect(-pod, z0, pod, -14.0), rect(-pod, -14.0, -14.0, z1), rect(14.0, -14.0, pod, z1), rect(-14.0, 13.9, 14.0, 31.0)]:
+	for q: PackedVector2Array in [rect(-pod, z0, pod, -14.0), rect(-pod, -14.0, -14.0, z1), rect(14.0, -14.0, pod, z1)]:      # (not over the nave: that stands higher and has a roof of its own)
 		k.flat("n.flag", q, 8.5)
 	k.sol_floor(rect(-pod, z0, pod, -13.6), 8.5, 0.4)
 	# four small towers at its corners, about the great one
@@ -345,9 +397,13 @@ static func _front(z: Node3D, k: Kit) -> void:
 	var ah := 13.5
 	for s: float in [-1.0, 1.0]:
 		k.quad("n.stone", W(s * aw * 0.5 if s > 0.0 else -w, 0, 0), W(w if s > 0.0 else -aw * 0.5, 0, 0), W(w if s > 0.0 else -aw * 0.5, y1, 0), W(s * aw * 0.5 if s > 0.0 else -w, y1, 0), Vector3.BACK)
-		k.quad("n.stone", W(s * w, 0, 0), W(s * w, 0, -7.6), W(s * w, y1, -7.6), W(s * w, y1, 0), W(s, 0, 0))
+		# (its sides: a hand's breadth before the wings, and all of it only over their roofs: under them it went right across the room where the shoes are)
+		k.quad("n.stone", W(s * w, 0, 0), W(s * w, 0, -0.41), W(s * w, 8.45, -0.41), W(s * w, 8.45, 0), W(s, 0, 0))
+		k.quad("n.stone", W(s * w, 8.45, 0), W(s * w, 8.45, -7.6), W(s * w, y1, -7.6), W(s * w, y1, 0), W(s, 0, 0))
+		k.quad("n.stone", W(s * (w - 0.01), 8.45, 0), W(s * (w - 0.01), 8.45, -7.6), W(s * (w - 0.01), y1, -7.6), W(s * (w - 0.01), y1, 0), W(-s, 0, 0))
 		# (as one sees it from inside the porch)
 		k.quad("n.stone", W(s * 6.4, 0, -0.42), W(s * aw * 0.5, 0, -0.42), W(s * aw * 0.5, y1, -0.42), W(s * 6.4, y1, -0.42), Vector3.FORWARD)
+		k.quad("n.lac", W(s * aw * 0.5, 0, -0.42), W(s * aw * 0.5, 0, 0), W(s * aw * 0.5, 8.0, 0), W(s * aw * 0.5, 8.0, -0.42), W(-s, 0, 0))      # (its jamb, up to where the arch springs)
 		k.sol_box(minf(s * aw * 0.5, s * w), 0.0, -0.45, maxf(s * aw * 0.5, s * w), 6.0, 0.25)
 	k.quad("n.stone", W(-aw * 0.5, ah, 0), W(aw * 0.5, ah, 0), W(aw * 0.5, y1, 0), W(-aw * 0.5, y1, 0), Vector3.BACK)
 	O.cusped(k, "n.rose", aw, ah, {"spring": 8.0, "rise": 4.9, "foils": 11, "depth": 0.42, "t": 0.42, "line": "n.gilt", "lw": 0.045, "back": true, "side": "n.lac"})
@@ -372,6 +428,7 @@ static func _front(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.bx("n.cut", minf(s * 7.85, s * (w + 0.12)), 0.0, 0.0, maxf(s * 7.85, s * (w + 0.12)), y1, 0.30, 0.03, "nb")
 		k.bx("n.bas.b", minf(s * 5.55, s * (w + 0.30)), 0.0, 0.0, maxf(s * 5.55, s * (w + 0.30)), 0.9, 0.42, 0.04, "nb")
+		k.sol_box(minf(s * 5.55, s * (w + 0.30)), 0.0, 0.0, maxf(s * 5.55, s * (w + 0.30)), 0.9, 0.42)
 		for j in 5:      # (its small niches, one over another, and somebody has put a light in most)
 			k.push(k.at(W(s * 8.44, 1.7 + 2.55 * j, 0.30)))
 			O.niche(k, 0.56, 1.25, 0.26, {"back": "l.crimson", "side": "n.lac", "steps": 3, "rise": 0.36})
@@ -431,7 +488,7 @@ static func _wound(r: float, y0: float, y1: float, turns: float) -> PackedVector
 # ------------------------------------------------------------------ the rock behind it
 static func _crag(k: Kit) -> void:
 	# from the temple's flat roof up to where the land's own mesh begins (bn_land.gd), and round the end of the gullet
-	var path := PackedVector2Array([V(-25.6, -25.6), V(-16.2, -25.35), V(-15.2, -24.05), V(-9.4, -24.05), V(-8.4, -25.35), V(25.6, -25.6)])
+	var path := PackedVector2Array([V(-25.6, -25.6), V(-16.2, -25.35), V(-15.2, -24.05), V(-13.76, -24.05), V(-11.04, -24.05), V(-9.4, -24.05), V(-8.2, -25.2), V(-7.0, -24.75), V(7.0, -24.75), V(8.4, -25.5), V(25.6, -25.6)])      # (over the Mouth it stands farther out: the cave's own rock looked through it)
 	var line := PackedVector2Array()
 	var nrm := PackedVector2Array()
 	for j in path.size() - 1:
@@ -458,8 +515,9 @@ static func _crag(k: Kit) -> void:
 			var q := W(p.x, y, p.y)
 			var t := float(r) / nr
 			var d := Crag.out(q, {"amp": 1.15, "size": 4.5, "seed": 7}) * smoothstep(0.0, 0.12, t) * (1.0 - smoothstep(0.86, 1.0, t))
-			d = minf(d, 0.75) if p.x > -10.0 and p.x < -6.0 else d      # (not into the bridge)
-			d -= 1.75 * smoothstep(0.80, 1.0, t) * (1.0 if p.x < -16.5 or p.x > -8.0 else 1.25)      # its head falls back to the land behind it
+			var off := maxf(maxf(absf(p.x + 10.4) - 4.6, 14.2 - y), y - 18.6)      # (not into the bridge, nor out past the posts of the door at its end)
+			d = minf(d, lerpf(0.16, 1.4, smoothstep(0.0, 1.3, off)))
+			d -= (1.75 * (1.0 if p.x < -16.5 or p.x > -8.0 else 1.25) + (maxf(p.y + 25.6, 0.0) if p.x > -8.0 else 0.0)) * smoothstep(0.80, 1.0, t)      # its head falls back to the land behind it
 			row.append(q + W(nrm[c].x, 0, nrm[c].y) * d)
 		rows.append(row)
 	# (left out: where the gullet's door is)
@@ -470,7 +528,36 @@ static func _crag(k: Kit) -> void:
 	k.put(Crag.boulder(k, 1.9, 7, "n.rock"), k.at(W(-16.4, 17.0, -26.8), 0.2))
 	for s: float in [-1.0, 1.0]:
 		k.bx("n.lac", -12.4 + s * 1.36 - 0.13, 14.9, -24.35, -12.4 + s * 1.36 + 0.13, 18.1, -23.75, 0.02, "")
-	k.bx("n.lac", -13.95, 18.0, -24.35, -10.85, 18.28, -23.65, 0.02, "")
+	k.bx("n.lac", -13.95, 17.96, -24.35, -10.85, 18.42, -23.65, 0.02, "")
+	# (upright, from the bridge's edge up: one climbed it, and stood on the hill behind)
+	for q: Array in [[-17.4, 14.0, -13.76], [-11.04, 14.0, -5.8], [-13.76, 18.0, -11.04]]:
+		k.sol_box(q[0], q[1], -25.7, q[2], 21.8, -24.1)
+
+
+## east of the terrace: the shoulder of the hill, five metres of it cut upright and the rest as it was. The gallery of the cleft runs inside its first corner
+static func _shoulder(k: Kit) -> void:
+	# the land's own sheet ends in a corner behind it, at (31.8, 38.2): where on that edge the rock goes back to, from any place on its face
+	var edge := func(x: float, zz: float) -> Array:
+		var u := 31.8 - x
+		var v := maxf(zz - 38.2, 0.0)
+		var t := smoothstep(-0.8, 0.8, v - u)
+		var e := V(31.8 - (u - v), 38.2) if u > v else V(31.8, 38.2 + v - u * (1.0 - smoothstep(41.6, 44.4, zz)))
+		return [e, V(t, t - 1.0).normalized()]
+	var brow := func(p: Vector3) -> Array:
+		var e: Array = edge.call(p.x, p.z)
+		var r: Array = []
+		for j in 3:
+			var q: Vector2 = e[0] + (e[1] as Vector2) * float([-0.15, 0.4, 0.9][j])
+			r.append(W(q.x, Land.ground(q.x, q.y) + float([0.20, 0.12, -0.5][j]), q.y))
+		return r
+	var head := func(p: Vector2) -> float:
+		var e: Vector2 = edge.call(p.x, p.y)[0]
+		return clampf(Land.ground(e.x, e.y) - 0.7, 1.9, 5.2 + 0.5 * sin(p.x * 1.3 + p.y * 0.9))
+	Crag.wall(k, "n.rock", Crag.rounded(PackedVector2Array([V(24.7, 37.8), V(26.2, 38.3), V(27.9, 38.5), V(28.0, 40.55), V(30.7, 40.9), V(31.0, 46.0)]), 0.7), -0.5, 5.5,
+		{"at": V(27.0, 43.5), "step": 0.55, "amp": 0.8, "size": 4.2, "strata": 1.25, "seed": 53, "foot": 0.5, "ledges": [1.7, 3.6], "head": head, "brow": brow})
+	# (and the other end, over the edge there: a rail, and under it the wall the terrace stands on)
+	k.quad("n.wall", W(-25.4, -13.0, 38.35), W(-31.5, -13.0, 38.35), W(-31.5, 0.0, 38.35), W(-25.4, 0.0, 38.35), Vector3.FORWARD)
+	O.rail(k, V(-31.35, 38.52), V(-25.55, 38.52), 0.0, {"bay": 2.0, "fill": "x.step"})
 
 
 # ------------------------------------------------------------------ the gate, from the stair
@@ -480,10 +567,11 @@ static func _gate(z: Node3D, k: Kit) -> void:
 	var zg := BnPlan.Z_GATE
 	k.push(k.at(W(0, y0, zg)))      # its own axes: y 0 the sill, +z toward whoever comes
 	# the middle: the opening, stepped back in five orders, the turned wheel over it
-	k.wall("n.wall", V(-6.6, 0), V(6.6, 0), 0.9, -4.0, 9.6, [{"s": 6.6, "w": 3.6, "h": 5.2, "y": 0.0, "nosill": true}], {"at": V(0, 9), "revkey": "n.lac"})
+	k.wall("n.wall", V(-6.6, 0), V(6.6, 0), 0.9, -4.0, 9.6, [{"s": 6.6, "w": 3.606, "h": 5.207, "y": -0.004, "nosill": true}], {"at": V(0, 9), "revkey": "n.lac"})
 	O.frame(k, 3.6, 5.2, {"hue": "crimson", "out": 0.95, "hood": true, "cloth": true})
 	for s: float in [-1.0, 1.0]:
 		k.bx("n.bas.b", minf(s * 2.75, s * 6.6), -0.05, 0.0, maxf(s * 2.75, s * 6.6), 0.62, 0.30, 0.04, "nb")
+		k.sol_box(minf(s * 2.75, s * 6.6), -0.05, 0.0, maxf(s * 2.75, s * 6.6), 0.62, 0.32)
 	k.push(k.at(W(0, 7.72, 0.10)))
 	O.wheel(k, 1.18, {"thick": 0.16, "seg": 48, "beads": 24, "rim": "n.iron", "spoke": "n.iron", "iron": "n.gilt"})
 	k.pop()
@@ -514,6 +602,12 @@ static func _gate(z: Node3D, k: Kit) -> void:
 	# the roof between them, low: what one is to see from the road is the tower
 	O.eave(k, PackedVector2Array([V(-6.6, 0.0), V(6.6, 0.0)]), 8.75, 0.95, {"at": V(0, 9), "boss": 1.9, "gap": 2.6, "far": 190.0})
 	Roof.hip(k, V(0, -5.6), V(8.4, 7.1), 9.85, 4.2, 11.9, {"soffit": [10.0, 1.5], "lift": 0.7, "fin": 0.8})
+	# on the court's side a strip of wall stands between the low eave and this roof, with the lamps of whoever sits up there (from the court one looked past the soffit into the roof itself)
+	k.quad("n.wall", W(6.96, 8.2, -11.35), W(-6.96, 8.2, -11.35), W(-6.96, 10.08, -11.35), W(6.96, 10.08, -11.35), Vector3.FORWARD)
+	for s: float in [-1.0, 1.0]:
+		k.quad("n.wall", W(s * 6.96, 8.2, -11.35), W(s * 6.96, 8.2, -5.0), W(s * 6.96, 10.08, -5.0), W(s * 6.96, 10.08, -11.35), W(s, 0, 0))
+	for j in 5:
+		k.put(Roof.slit(k, "crimson", 0.50, 0.62, j != 3), k.at(W(-5.2 + 2.6 * j, 8.98, -11.352), PI))
 	# two iron faces on the towers, that hold a lamp in their teeth
 	for s: float in [-1.0, 1.0]:
 		k.put(Masks.mask(k, m, "unblinking" if s < 0.0 else "master", 0.78, {"iron": true, "lod": 3, "far": 200.0}), Transform3D(Basis(Vector3.RIGHT, -0.047), W(s * 9.8, 5.15, 1.42)))

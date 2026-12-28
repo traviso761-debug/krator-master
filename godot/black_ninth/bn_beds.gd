@@ -401,7 +401,7 @@ static func pallet(k: Kit, kind := 0, key := "c.wool", under := "n.felt") -> Str
 			var t := r / 18.0
 			var row := PackedVector3Array()
 			for c in 21:
-				var u := c / 20.0 * 2.0 - 1.0
+				var u := 1.0 - c / 20.0 * 2.0      # (from the one side to the other, so that it is the upper side that is drawn)
 				var x := lerpf(-0.46 if kind == 3 else 0.02, 0.90, t)
 				var body := 0.17 * exp(-pow(u / 0.42, 2.0)) * (0.72 + 0.28 * sin(t * 3.2 + 0.4)) if kind == 3 else 0.055 * absf(sin(u * 3.1 + t * 5.0)) + 0.10 * exp(-pow((t - 0.10) / 0.16, 2.0)) * (0.6 + 0.4 * sin(u * 5.0))
 				var over := maxf(0.0, absf(u) * 0.47 - 0.36)
@@ -474,7 +474,7 @@ static func basket(k: Kit, r := 0.26, h := 0.30, fill := "") -> String:
 		var t := float(j) / n
 		var rr := r * lerpf(0.72, 1.0, sin(t * PI * 0.5))
 		p.lathe("n.reed", PackedVector2Array([V(rr - 0.004, h * t), V(rr + 0.008, h * t + 0.006), V(rr + 0.008, h * t + 0.016), V(rr - 0.004, h * t + 0.022)]), 26)
-	p.lathe("n.reed", PackedVector2Array([V(r * 0.99, h * 0.99), V(r * 0.70, 0.01), V(0.0, 0.01)]), 22, 0.0, TAU, true)
+	p.lathe("n.reed", PackedVector2Array([V(r * 0.99, h * 0.99), V(r * 0.70, 0.01), V(0.0, 0.01)]), 22)
 	p.lathe("n.rope", PackedVector2Array([V(r - 0.012, h - 0.006), V(r + 0.014, h - 0.002), V(r + 0.014, h + 0.016), V(r - 0.012, h + 0.020), V(r - 0.018, h)]), 26)
 	if fill != "":
 		var rows: Array = []
@@ -549,7 +549,7 @@ static func sack(k: Kit, kind := 0, key := "c.sack") -> String:
 			var fold := 0.014 * sin(5.0 * a + 4.0 * t + kind) * e
 			row.append(W(t * L + 0.015 * sin(a * 2.0 + kind), maxf(0.0, hh * (1.0 + q.y) + fold * maxf(0.0, q.y) - 0.012 * (1.0 - absf(q.y))), q.x * (hw + fold)))
 		rows.append(row)
-	p.sheet(key, rows, true, 1.0)
+	p.sheet(key, rows, true, -1.0)
 	for s: float in [-1.0, 1.0]:      # its ears, and the string round each
 		p.push(p.at(W(L * 0.955, 0.05, s * 0.165)))
 		p.ball(key, W(0.045, 0.004, s * 0.030), 0.040, 7, 0.75)

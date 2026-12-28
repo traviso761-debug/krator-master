@@ -1353,7 +1353,8 @@ func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
 	yaw = (frames.get(zone, Transform3D.IDENTITY) as Transform3D).basis.get_euler().y + deg_to_rad(lyaw)
 	pitch = 0.0
 	cam.global_position = g + Vector3(0, 1.62, 0)
-	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
+	var at := _zone_at(g + Vector3(0, 1.0, 0))
+	_enter(at if at != "" else zone, true)      # (a cell or a niche beside its room lies in none of the plan's rooms: then it is the zone one was put into, or one wakes in the dark)
 
 
 ## what is said. What the key's own act says stays until one has done with it; what happens by itself passes

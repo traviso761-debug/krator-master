@@ -51,7 +51,7 @@ static func build(z: Node3D, k: Kit) -> void:
 
 static func _ground(k: Kit) -> void:
 	k.flat("yd.low", rect(-40.0, -0.36, 40.0, 34.0), 0.0)
-	k.flat("yd.low", rect(-2.75, 34.0, 2.75, 46.0), 0.0)
+	k.flat("yd.low", rect(-2.6, 34.0, 2.6, 46.0), 0.0)
 	k.sol_floor(rect(-40.3, -0.4, 40.3, 34.1), 0.0, 0.6)
 	k.sol_floor(rect(-2.9, 34.0, 2.9, 46.2), 0.0, 0.6)
 	for q: Array in [[-39.7, 34.0, -30.0, 34.0, 0.0, -1.0, 1.9, 0.62, 3], [-40.0, 26.6, -40.0, 34.0, 1.0, 0.0, 1.5, 0.50, 5], [-40.0, 0.0, -29.0, 0.0, 0.0, 1.0, 1.7, 0.60, 7], [-28.0, 0.0, -20.2, 0.0, 0.0, 1.0, 1.0, 0.34, 9],
@@ -95,6 +95,7 @@ static func _wall(z: Node3D, k: Kit, m: RefCounted) -> void:
 		k.pop()
 		for e: float in [-1.0, 1.0]:      # stones against the wheels of carts
 			k.taper("n.bas.b", rect(gate + e * 2.12 - 0.20, 0.10, gate + e * 2.12 + 0.20, 0.50), 0.0, rect(gate + e * 2.12 - 0.12, 0.10, gate + e * 2.12 + 0.12, 0.34), 0.62)
+			k.sol_box(gate + e * 2.12 - 0.20, 0.0, 0.0, gate + e * 2.12 + 0.20, 0.62, 0.48)
 		Roof.parapet(k, PackedVector2Array([V(-40.0, 0.0), V(-4.25, 0.0)]) if s < 0.0 else PackedVector2Array([V(4.25, 0.0), V(40.0, 0.0)]), 7.0, 1.0, {"at": V(0, 60), "s": 0.76, "boss": 2.2, "gap": 2.6, "far": 120.0})
 		k.sol_box(minf(s * 4.2, s * 40.2), 6.6, -0.50, maxf(s * 4.2, s * 40.2), 9.0, 0.16)
 		k.flat("n.flag", rect(minf(s * 28.0, s * 40.0), -2.9, maxf(s * 28.0, s * 40.0), -0.40), 6.975)
@@ -217,6 +218,9 @@ static func _beasts(z: Node3D, k: Kit) -> void:
 	k.tube("n.rope", PackedVector3Array([W(0.115, 1.76, 1.32), W(0.115, -2.55, 1.30)]), 0.014, 5)
 	k.tube("n.rope", PackedVector3Array([W(-0.115, 1.76, 1.32), W(-0.10, -0.20, 1.33), W(-0.35, -3.35, 0.35), W(-0.36, -3.42, 0.10)]), 0.014, 5)
 	k.put(C.hay(k), k.at(W(0.115, -2.98, 1.30), 0.5))
+	k.push(k.at(W(0.115, -2.98, 1.30), 0.5))
+	k.sol_box(-0.48, 0.0, -0.24, 0.48, 0.40, 0.24)      # (it hangs where one's forehead is)
+	k.pop()
 	k.pop()
 	# the trough, its rail, what is thrown down for them
 	k.push(k.at(W(-9.6, 0, 1.25)))
@@ -232,6 +236,8 @@ static func _beasts(z: Node3D, k: Kit) -> void:
 		k.put(P.rope(k, 0.18), k.at(W(q[0], 1.02, q[1] + 0.045)))
 	for q: Array in [[4.0, 0.62, 0.1, 0.0], [4.9, 0.66, -0.2, 0.0], [4.45, 0.62, 0.15, 0.36], [5.9, 0.90, 1.3, 0.0]]:
 		k.put(C.hay(k), k.at(W(q[0], q[3], q[1]), q[2]))
+	k.sol_box(3.52, 0.0, 0.10, 6.16, 0.40, 1.36)
+	k.sol_box(3.95, 0.40, 0.36, 4.95, 0.75, 0.88)
 	C.heap(k, "n.straw", W(3.2, 0.0, 1.3), 1.1, 0.7, 0.16, 5)
 	k.put(C.lant(k, 0.24), k.at(W(1.95, 3.55, 0.50)))
 	k.put(C.lant(k, 0.24, "p.oil"), k.at(W(-10.0, 3.45, 0.90)))
@@ -356,8 +362,9 @@ static func _yard(z: Node3D, k: Kit) -> void:
 	k.put(C.stool(k), k.at(W(-9.9, 0, 32.0), 0.5))
 	k.put(C.kiln(k, 2.7), k.at(W(KILN.x, 0, KILN.y), 0.5))
 	# juniper for it, cut and tied; the stump it is cut on
-	for q: Array in [[-13.1, 12.9, 0.3, 0.0], [-13.4, 13.5, 0.1, 0.0], [-13.2, 13.2, 0.25, 0.34]]:
+	for q: Array in [[-13.38, 13.10, 1.66, 0.0], [-12.90, 13.22, 1.48, 0.0], [-13.13, 13.14, 1.62, 0.34]]:      # (lengthwise: the riders go by to their horses)
 		k.put(twigs(k), k.at(W(q[0], q[3], q[1]), q[2]))
+	k.sol_box(-13.60, 0.0, 12.44, -12.66, 0.66, 13.88)
 	k.lathe_at("n.pale", V(-13.0, 14.8), PackedVector2Array([V(0.31, 0.0), V(0.27, 0.12), V(0.26, 0.44), V(0.0, 0.45)]), 13)
 	k.sol_cyl(W(-13.0, 0, 14.8), 0.28, 0.45)
 	# twelve stones with a ring, for twelve who ride on the ninth evening

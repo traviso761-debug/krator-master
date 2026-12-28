@@ -204,7 +204,7 @@ static func _stair(k: Kit) -> void:
 				var b := lerpf(-3.66, x1, (q + 1.0 + (0.5 * (h1(j * 60 + i * 4 + q, 2) - 0.5) if q < n - 1 else 0.0)) / n)
 				var up := 0.012 * (h1(j * 60 + i * 4 + q, 3) - 0.6)
 				var out := 0.030 * (h1(j * 60 + i * 4 + q, 4) - 0.5)
-				k.bx("n.path", a + 0.006, y - 0.62, zz - Land.RUN - 0.06, b - 0.006, y + up, zz + out, 0.022, "bn")
+				k.bx("n.path", a + 0.006, y - 0.62, maxf(FORE[3] - 0.002, zz - Land.RUN - 0.06), b - 0.006, y + up, zz + out, 0.022, "bn")      # (the last one ends where the forecourt begins)
 				a = b
 		var h := 15.0 * Land.RISE
 		var d := 15 * Land.RUN
@@ -222,7 +222,7 @@ static func _stair(k: Kit) -> void:
 				var b := lerpf(-3.66, x2, (q + 1.0 + (0.55 * (h1(j * 9 + r * 4 + q, 5) - 0.5) if q < 3 else 0.0)) / 4.0)
 				var c := z0 - Land.LAND * 0.5 * r - (0.16 * (h1(j + q, 6) - 0.5) if r == 1 else 0.0)
 				var e := z0 - Land.LAND * 0.5 * (r + 1) - (0.16 * (h1(j + q, 6) - 0.5) if r == 0 else 0.10)
-				k.bx("n.flag", a + 0.008, y1 - 0.5, e + 0.012, b - 0.008, y1 + 0.007 * (h1(j * 9 + r * 4 + q, 7) - 0.7), c, 0.018, "b")
+				k.bx("n.flag", a + 0.008, y1 - 0.5, e + 0.012, b - 0.008, y1 + 0.004 + 0.005 * h1(j * 9 + r * 4 + q, 7), c, 0.018, "b")
 				a = b
 		k.sol_box(-3.7, y1 - 0.7, z0 - Land.LAND - 0.05, x2 + 0.1, y1, z0 + 0.02)
 
@@ -354,7 +354,7 @@ static func _eight(z: Node3D, k: Kit) -> void:
 		k.put(S.giant(k, KIND[j]), xf)
 		# what he stands on: courses of cut stone down into the hill, and the ledge people leave things on
 		k.taper("n.cut", BnPlan.rect(-13.2, zc - 4.20, -3.52, zc + 4.24), y - 4.4, BnPlan.rect(-13.2, zc - 4.12, -3.64, zc + 4.16), y - 0.42, {})
-		k.bx("n.stone", -13.2, y - 0.52, zc - 4.22, -3.50, y - 0.34, zc + 4.26, 0.03, "b")
+		k.bx("n.stone", -13.2, y - 0.52, zc - 4.22, -3.50, y - 0.34, zc + 4.26, 0.03, "bw")
 		k.sol_box(-13.2, y - 4.4, zc - 4.20, -3.60, y + 1.13, zc + 4.24)
 		# where the next flight comes up level with his plinth somebody has piled stones on the corner: past them it is two metres down on the other side
 		_cairn(k, W(-3.93, y + 1.13, zc - 3.86), 0.66, 10, 200 + 7 * j)
@@ -516,7 +516,7 @@ static func _ninth(z: Node3D, k: Kit) -> void:
 	var x1 := -4.08
 	# the plinth, and the stone at its edge that two feet are worn into
 	k.taper("n.cut", BnPlan.rect(x0, 133.34, x1 + 0.10, 140.66), -12.4, BnPlan.rect(x0, 133.42, x1, 140.58), TOP - 0.14, {})
-	k.bx("n.stone", x0, TOP - 0.16, 133.36, x1 + 0.06, TOP - 0.02, 140.64, 0.03, "b")
+	k.bx("n.stone", x0 - 0.004, TOP - 0.16, 133.36, x1 + 0.06, TOP - 0.02, 140.64, 0.03, "b")
 	k.sol_box(x0, -12.6, 133.36, x1 + 0.05, TOP, 140.64)
 	var slab := BnPlan.rect(-5.35, 136.30, x1 + 0.03, 137.70)
 	k.flat("n.path", BnPlan.rect(x0 + 0.03, 133.40, -5.35, 140.60), TOP)
@@ -595,7 +595,7 @@ static func _ninth(z: Node3D, k: Kit) -> void:
 		k.bx("n.iron", -0.49, y - 0.045, -0.02, 0.47, y + 0.045, 0.022, 0.006, "n")
 		for x: float in [-0.36, -0.12, 0.12, 0.36]:
 			k.ball("n.iron", W(x, y, 0.024), 0.022, 6, 0.8)
-	k.bx("n.blk", -0.98, -0.12, -0.2, 0.98, 0.0, 0.42, 0.03, "b")
+	k.bx("n.blk", -0.98, -0.12, -0.2, 0.98, 0.012, 0.42, 0.03, "b")
 	k.sol_box(-1.1, -0.2, -1.4, 1.1, 2.7, 0.03)
 	k.pop()
 	var dp := L(W(-13.46, -10.85, 132.33))
@@ -625,7 +625,8 @@ static func _stand(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ the forecourt
 static func _forecourt(z: Node3D, k: Kit) -> void:
-	k.flat("f.yard", PackedVector2Array([V(FORE[0], FORE[1]), V(FORE[2], FORE[1]), V(FORE[2], FORE[3]), V(FORE[0], FORE[3])]), -12.0)
+	k.flat("f.yard", PackedVector2Array([V(FORE[0], FORE[1]), V(FORE[2], FORE[1]), V(FORE[2], FORE[3]), V(FORE[0], FORE[3])]), -12.0018)
+	k.quad("n.path", W(FORE[0], -12.9, FORE[3]), W(FORE[2], -12.9, FORE[3]), W(FORE[2], -12.0018, FORE[3]), W(FORE[0], -12.0018, FORE[3]), Vector3.BACK)      # (its riser: from the last steps one looks between two stones, under it)
 	k.sol_floor(BnPlan.rect(FORE[0], FORE[1] - 1.0, FORE[2] + 0.6, FORE[3]), -12.0, 0.8)
 	# its edge toward the stair
 	for q: Array in [[-3.98, -3.60], [2.20, FORE[2]]]:
@@ -836,6 +837,7 @@ static func _road(z: Node3D, k: Kit) -> void:
 		k.sol_cyl(W(p.x, y, p.z), 0.16, 3.2)
 		k.tube("n.ropek", _ring(W(p.x, gy + 2.82, p.z), 0.135, 5), 0.018, 4)
 		_cairn(k, W(p.x, y, p.z) + r * 1.15 * s, 1.15, 17, 80 + int(s))
+		k.sol_cyl(W(p.x, y, p.z) + r * 1.15 * s, 0.56, 1.3)
 		k.push(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y) + 0.35 * s) * Basis(Vector3.RIGHT, 0.10), W(p.x, y + 1.36, p.z) + r * 1.15 * s))
 		k.put(S.part(k, "skull", {"bone": "s.bone", "horn": "s.horn"}), k.at(Vector3.ZERO))
 		k.pop()
@@ -856,6 +858,7 @@ static func _road(z: Node3D, k: Kit) -> void:
 		var p := _on_road(q, -lerpf(3.0, 4.4, smoothstep(219.0, 236.0, q)))
 		k.put(_calm(k, _darchor(k)), k.at(p, yaw + 0.35 * h1(int(q), 95)))
 		k.sol_cyl(p, 0.09, 3.0)
+		k.sol_cyl(p, 0.36, 0.30)
 		for i in 5:
 			k.put(_rough(k, i), Transform3D(Basis(Vector3.UP, i * 1.3).scaled(Vector3.ONE * 0.55), p + W(cos(i * 1.257) * 0.26, 0.05, sin(i * 1.257) * 0.26)))
 	# the word, on a stone that leans where the stair begins, on the left, and looks down the road at whoever is coming
@@ -874,6 +877,7 @@ static func _road(z: Node3D, k: Kit) -> void:
 	cp.y = Land.ground(cp.x, cp.z, true)
 	_cairn(k, cp, 1.45, 34, 99)
 	k.sol_cyl(cp, 0.72, 1.6)
+	k.sol_box(-16.0, -12.5, 129.0, -13.92, -8.5, 142.6)      # (the foot of the rock, west of the last landing)
 	var sk := Kit.new()
 	sk.put(_rough(sk, 2), Transform3D(Basis(Vector3.UP, 0.7).scaled(W(0.42, 0.55, 0.30)), Vector3.ZERO))
 	var mine: Node3D = z.call("mover", "MyStone", sk, Transform3D(Basis.IDENTITY, L(cp + W(-0.05, 1.56, 0.04))))

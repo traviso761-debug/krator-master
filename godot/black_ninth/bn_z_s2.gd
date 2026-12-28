@@ -191,7 +191,7 @@ static func _ceiling(k: Kit) -> void:
 			k.panel("k.saffron", W(-s * float(a[0]), y0, zz), W(s * float(a[0]), y0, zz), W(s * float(a[0]), y1, zz), W(-s * float(a[0]), y1, zz), W(0, 0, -s))
 		k.band("n.mgilt" if j != 1 else "n.lac", rect(-float(a[0]), a[1], a[0], a[2]), rect(-float(b[0]), b[1], b[0], b[2]), y1, false)
 		var e := PackedVector2Array([V(-float(a[0]), a[1]), V(-float(a[0]), a[2]), V(float(a[0]), a[2]), V(a[0], a[1])])
-		k.sweep("n.giltb", e, PackedVector2Array([V(-0.045, 0.0), V(-0.045, 0.055), V(0.0, 0.075), V(0.03, 0.055), V(0.03, -0.03), V(0.0, -0.04)]), y0, {"closed": true})
+		k.sweep("n.giltb", e, PackedVector2Array([V(0.0, -0.04), V(0.03, -0.03), V(0.03, 0.055), V(0.0, 0.075), V(-0.045, 0.055), V(-0.045, 0.0), V(0.0, -0.04)]), y0, {"closed": true})
 	var last: Array = steps[3]
 	k.flat("n.lac", rect(-float(last[0]), last[1], last[0], last[2]), float(last[3]) + 0.001, false)
 	for zz: float in [-4.4, -1.3, 1.8]:
@@ -300,7 +300,7 @@ static func _stacks(k: Kit, xf: Transform3D, L: float, seed: int, cut: Array = [
 			var a := c
 			while c < n and (at.call(c, r - 1) or at.call(c, r)):
 				c += 1
-			k.bx("n.lac", w * a, y0 + h * r - 0.011, 0.0, w * c, y0 + h * r + 0.011, D - 0.006, 0.0, "nb" if r > 7 else "n")
+			k.bx("n.lac", w * a, y0 + h * r - 0.011, 0.0, w * c, y0 + h * r + 0.011, D - 0.006, 0.0, "nt" if r > 6 else ("nb" if r < 3 else "n"))      # (over one's head one sees them from below)
 	for c in n:
 		for r in rows:
 			if not bool(has[c][r]):
@@ -354,6 +354,8 @@ static func _shelves(k: Kit) -> void:
 	_stacks(k, Transform3D(Basis(Vector3.UP, PI * 0.5), W(-HALF, 0, HALF - 0.42)), HALF - 0.42 - NICHE, 3, [[HALF - 0.42 - c2 - 0.50, HALF - 0.42 - c2 + 0.50, 0.0, 2.15]], {"ladder": 6.6})
 	# the pillar's block, its two sides
 	_stacks(k, Transform3D(Basis.IDENTITY, W(-HALF + 0.42, 0, NICHE)), HALF - 0.42 + NICHE + 0.42, 17)
+	k.quad("n.lac", W(NICHE + 0.445, 0.0, NICHE - 0.004), W(NICHE - 0.02, 0.0, NICHE - 0.004), W(NICHE - 0.02, H, NICHE - 0.004), W(NICHE + 0.445, H, NICHE - 0.004), Vector3.FORWARD)
+	k.quad("n.lac", W(NICHE - 0.02, 0.0, NICHE + 0.004), W(NICHE + 0.445, 0.0, NICHE + 0.004), W(NICHE + 0.445, H, NICHE + 0.004), W(NICHE - 0.02, H, NICHE + 0.004), Vector3.BACK)      # (its last board stands out past the corner: this is its back)
 	# north
 	_stacks(k, Transform3D(Basis.IDENTITY, W(DOOR + 0.98, 0, -HALF)), 7.0, 29, [], {"ladder": 4.1})
 	_stacks(k, Transform3D(Basis.IDENTITY, W(3.3, 0, -HALF)), HALF - 3.3 - 0.42, 31)
@@ -374,7 +376,8 @@ static func _entry(z: Node3D, k: Kit) -> void:
 	k.flat("f.boardk", rect(-7.25, -11.6, -5.55, -10.6), 0.0)
 	k.sol_floor(rect(-8.8, -14.0, -5.4, -11.5), 0.0, 0.4)      # (as far as the boards go and no farther: one slab under all of it stood in the hollow pillar, at the height of a head)
 	k.sol_floor(rect(-7.35, -11.6, -5.4, -10.5), 0.0, 0.4)
-	k.wall("n.wall", V(-8.55, -13.1), V(-5.6, -13.1), 0.72, 0.0, y1 + 0.1, [{"s": 0.75, "w": 1.6, "h": 2.6, "nosill": true}], o)
+	k.wall("n.wall", V(-8.75, -13.1), V(-5.6, -13.1), 0.72, 0.0, y1 + 0.1, [{"s": 0.95, "w": 1.6, "h": 2.6, "nosill": true}], o)      # (begun where the lobby begins, its opening ran out over its end, and had no west jamb)
+	k.quad("n.wall", W(-8.60, 0.0, -13.1), W(-8.55, 0.0, -13.1), W(-8.55, y1 + 0.1, -13.1), W(-8.60, y1 + 0.1, -13.1), Vector3.FORWARD)
 	k.wall("n.wall", V(-8.55, -13.1), V(-8.55, -11.6), 0.3, 0.0, y1 + 0.1, [], o)
 	k.wall("n.wall", V(-5.6, -13.1), V(-5.6, -11.6), 0.3, 0.0, y1 + 0.1, [], o)
 	k.wall("n.wall", V(-8.55, -11.6), V(-5.6, -11.6), 0.02, 0.0, y1 + 0.1, [{"s": 2.15, "w": 1.6, "h": 2.6, "nosill": true}], o)
@@ -795,6 +798,7 @@ static func _smoke(z: Node3D, k: Kit) -> void:
 						row.append(W(u * 0.28, -0.42 * e / 6.0, 0.020 * sin(e * 0.8 + v) * (e / 6.0) + 0.03 * (u * u - 0.1) * (e / 6.0) * (1.0 if v % 2 == 0 else -1.0)))
 					rows.append(row)
 				O.cloth(p, key, rows)
+				O.cloth(p, key, rows.map(func(q: PackedVector3Array) -> PackedVector3Array: q.reverse(); return q))      # (he uses both sides)
 				for s: float in [-0.09, 0.09]:
 					p.bx("n.pale", s - 0.006, -0.03, -0.008, s + 0.006, 0.035, 0.008, 0.0)
 			k.put(nm, Transform3D(Basis(Vector3.UP, 0.25 * (P.h1(j * 3, r) - 0.5)).scaled(W(w / 0.28, h / 0.42, 1.0)), W(lerpf(x0, x1, t), 2.41 - 0.09 * sin(PI * t), zz)))
@@ -973,6 +977,7 @@ static func _stair(z: Node3D, k: Kit) -> void:
 	k.push(k.at(W(SX, 0, TOP - 0.02), PI))
 	k.wall("n.tar", V(-0.9, 0), V(0.9, 0), 0.05, 0.0, H, [{"s": 0.9, "w": 0.95, "h": 2.1, "nosill": true}], {"at": V(0, 3), "revkey": "n.tar", "back": true, "backkey": "n.tar"})
 	k.pop()
+	k.quad("n.tar", W(x0, 0.0, TOP - 0.02), W(x0, 0.0, TOP + 0.03), W(x0, H, TOP + 0.03), W(x0, H, TOP - 0.02), Vector3.LEFT)
 	var cu := k.part("curtain2", 0.0)
 	var cr: Array = []
 	for r in 9:
@@ -1088,9 +1093,15 @@ static func _light(z: Node3D) -> void:
 	# over the book-wheel
 	z.call("spot", W(0.0, 4.55, 5.0), WHEEL + W(0, 0.3, -0.5), Color(1.0, 0.82, 0.58), 5.2, 6.0, 24.0, {"shadow": true, "att": 0.5, "fog": 0.25, "spec": 0.3, "edge": 0.6})
 	# a lamp on a bracket half way down each long wall of books, so that black has an edge
-	for q: Array in [[-HALF + 0.75, 2.55, 2.6], [-HALF + 0.75, 2.55, -2.9], [-1.4, 2.55, -HALF + 0.75]]:
-		z.call("omni", W(q[0], q[1], q[2]), WARM, 2.1, 7.5, {"shadow": false, "spec": 0.2, "fog": 0.15, "att": 0.75})
+	for q: Array in [[-HALF + 0.75, 2.55, 2.6, true], [-HALF + 0.75, 2.55, -2.9, true], [-1.4, 2.55, -HALF + 0.75, false]]:
+		z.call("omni", W(q[0], q[1], q[2]), WARM, 2.1, 7.5, {"shadow": q[3], "spec": 0.2, "fog": 0.15, "att": 0.75, "casts": Kit.STANDS})
 	var k: Kit = z.get("k")
+	# (what the first two may not shine through: behind the long wall the house has its own stair. A board inside the wall, that only their shadows see)
+	var bd := k.part("blind2", 0.0)
+	var pn: float = Way.door(2)["c"]
+	for q: Array in [[-7.4, 0.0, pn - 0.55, 7.0], [pn + 0.55, 0.0, HALF, 7.0], [pn - 0.55, 2.16, pn + 0.55, 7.0]]:
+		bd.bx("n.tar", -HALF - 0.20, q[1], q[0], -HALF - 0.14, q[3], q[2], 0.0)
+	k.put(k.stands("blind2"), Transform3D.IDENTITY)
 	for q: Array in [[W(-HALF + 0.42, 2.36, 2.6), PI * 0.5], [W(-HALF + 0.42, 2.36, -2.9), PI * 0.5], [W(-1.4, 2.36, -HALF + 0.42), 0.0]]:
 		k.push(k.at(q[0], q[1]))
 		k.bx("n.iron", -0.05, -0.16, 0.0, 0.05, 0.08, 0.014, 0.004, "n")
@@ -1113,6 +1124,7 @@ static func _light(z: Node3D) -> void:
 			q.bx("n.tar", -0.47, 0.0, -0.02, 0.47, 2.088, 0.0, 0.0, "n")
 			return
 		q.bx("n.lac", -0.47, 0.0, -0.02, 0.47, 0.30, 0.10, 0.006, "n")      # (the shelf's own face: five holes of books, on a door)
+		q.quad("n.tar", W(-0.45, 0.30, -0.012), W(0.45, 0.30, -0.012), W(0.45, 2.088, -0.012), W(-0.45, 2.088, -0.012), Vector3.BACK)
 		for s: float in [-1.0, 1.0]:
 			q.bx("n.lac", s * 0.455 - 0.015, 0.30, -0.02, s * 0.455 + 0.015, 2.088, 0.10, 0.0, "nb")
 		for r in 6:

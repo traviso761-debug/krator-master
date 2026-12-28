@@ -158,7 +158,7 @@ static func _walls(z: Node3D, k: Kit) -> void:
 		return {"s": s, "w": PW + 0.1, "h": PH + 0.1, "deep": 0.36, "shut": not open}
 	k.wall("n.white", V(-R, -R), V(-R, R), 0.38, 0.0, H, [op.call(2.9, true), op.call(6.8), op.call(10.7)], o)
 	k.wall("n.white", V(R, -R), V(R, R), 0.38, 0.0, H, [op.call(2.9), op.call(6.8), op.call(10.7)], o)
-	k.wall("n.white", V(-R, R), V(R, R), 0.38, 0.0, H, [op.call(3.5), op.call(7.7), op.call(11.9), {"s": 14.72, "w": 0.96, "h": 2.16, "deep": 0.38}], o)
+	k.wall("n.white", V(-R, R), V(R, R), 0.38, 0.0, H, [op.call(3.5), op.call(7.7), op.call(11.9), {"s": 14.72, "w": 0.96, "h": 2.16, "deep": 0.38, "nosill": true}], o)
 	k.wall("n.white", V(-R, -R), V(R, -R), 0.38, 0.0, H, [op.call(3.1), op.call(12.3)], o)
 	var at: Array = []
 	for j in 3:
@@ -175,9 +175,9 @@ static func _walls(z: Node3D, k: Kit) -> void:
 			_paper(k, "p.panel", -0.5, 2.2, 0.5, PH)
 			k.sol_box(-1.6, 0.0, -0.36, -0.5, PH, 0.05)
 			k.sol_box(0.5, 0.0, -0.36, 1.6, PH, 0.05)
-			k.bx("n.white", -0.5, 2.2, -0.34, 0.5, 2.24, 0.0, 0.0, "s")
+			k.bx("n.white", -0.5, 2.2, -0.365, 0.5, 2.24, 0.0, 0.0, "s")
 			for s: float in [-1.0, 1.0]:
-				k.bx("n.white", minf(s * 0.5, s * 0.54), 0.0, -0.36, maxf(s * 0.5, s * 0.54), 2.24, 0.0, 0.0, "")
+				k.bx("n.white", minf(s * 0.5, s * 0.54), 0.0, -0.36, maxf(s * 0.5, s * 0.54), 2.24, 0.004, 0.0, "")
 		else:
 			_paper(k, "p.panel", -1.5, 0.0, 1.5, PH)
 		k.put(_battens(k, j == 0), Transform3D.IDENTITY)
@@ -434,7 +434,7 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	var x0 := -9.7
 	var x1 := -8.1
-	k.flat("f.boardk", rect(x0 - 0.1, -5.5, x1 + 0.4, -3.85), 0.0)
+	k.flat("f.boardk", rect(x0 - 0.1, -5.5, x1 + 0.04, -3.85), 0.004)
 	k.sol_floor(rect(x0 - 0.2, -5.6, x1 + 0.45, -3.8), 0.0, 0.4)
 	k.push(Transform3D(Basis(Vector3.UP, PI), W((x0 + x1) * 0.5, 0.0, -3.9)))
 	k.stair("n.lac", 0.0, 0.0, 0.0, x1 - x0, 5.5 / 34.0, 0.272, 34)
@@ -444,6 +444,8 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	k.wall("n.tar", V(x0, -5.4), V(x0, 5.8), 0.3, 0.0, 7.7, [], {"at": V(-8.9, 0)})
 	k.wall("n.tar", V(x1, -5.4), V(x1, 5.8), 0.02, 0.0, 7.7, [{"s": 0.6, "w": 1.0, "h": 2.2}], {"at": V(-8.9, 0)})
 	k.wall("n.tar", V(x0, -5.4), V(x1, -5.4), 0.3, 0.0, 7.7, [], {"at": V(-8.9, 0)})
+	k.bx("n.tar", x0 - 0.05, 5.5, 5.64, -9.17, 7.7, 5.80, 0.0, "stb")      # (at the stair's head, beside the cupboard's door)
+	k.sol_box(x0 - 0.1, 5.5, 5.62, -9.18, 7.7, 5.82)
 	k.flat("n.tar", rect(x0 - 0.05, -5.45, x1 + 0.05, 5.85), 7.68, false)
 	# nine cords over nine small wheels, and a board to hang them on
 	k.bx("n.beam", x0 + 0.08, 2.18, -5.40, x1 - 0.08, 2.34, -5.22, 0.008, "n")

@@ -62,7 +62,7 @@ static func furnish(z: Node3D, p_words: GDScript = Lore, p_wares: GDScript = Goo
 	var zid := str(z.get("id"))
 	for q: Dictionary in (p_words.call("of", zid) as Array):
 		var o := {"kind": q["kind"], "id": q["id"], "name": q["name"], "reach": float(q.get("reach", 3.0)), "sub": str(q.get("sub", "")), "note": q}
-		for s: String in ["wide", "until", "view", "toward"] + SHAPE:
+		for s: String in ["wide", "until", "view", "toward", "first"] + SHAPE:
 			if q.has(s):
 				o[s] = q[s]
 		if q.has("till"):      # (a note that is true only until something has happened)

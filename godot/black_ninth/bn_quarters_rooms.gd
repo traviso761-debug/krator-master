@@ -280,6 +280,7 @@ static func lobby(z: Node3D, k: Kit, _m: Object, host: Node, notch: PackedVector
 	for s: float in [-1.0, 1.0]:
 		k.wall("comb.wall", V(X1 + 0.4, D + s * 0.8), V(10.65, D + s * 0.8), 0.3, -F, 2.6, [], {"at": V(10.0, D)})
 	k.flat("n.plank", rect(X1 + 0.38, D - 0.8, 10.65, D + 0.8), 2.6, false)
+	k.quad("n.tar", W(10.646, 2.27, D - 0.82), W(10.646, 2.27, D + 0.82), W(10.646, 2.62, D + 0.82), W(10.646, 2.62, D - 0.82), Vector3.LEFT)      # (the court's lintel is a foot lower: over it one saw the back of its wall)
 	k.flat("f.board", rect(X0, Z0, X1, Z1), 0.0)
 	k.sol_floor(rect(X0 - 0.2, Z0 - 0.3, X1 + 0.3, Z1 + 0.3), 0.0)
 	var at := {"at": V(7.6, -27), "revkey": "n.cut"}

@@ -132,8 +132,8 @@ static func _floor(_z: Node3D, k: Kit) -> void:
 		k.flat("f.temple", rect(q[0], q[1], q[2], q[3]), 0.0)
 	for q: Array in [[Vector3(t.position.x, 0, t.position.y), Vector3(t.end.x, 0, t.position.y), Vector3.BACK], [Vector3(t.position.x, 0, t.end.y), Vector3(t.end.x, 0, t.end.y), Vector3.FORWARD],
 			[Vector3(t.position.x, 0, t.position.y), Vector3(t.position.x, 0, t.end.y), Vector3.RIGHT], [Vector3(t.end.x, 0, t.position.y), Vector3(t.end.x, 0, t.end.y), Vector3.LEFT]]:
-		var a: Vector3 = q[0]
-		var b: Vector3 = q[1]
+		var a: Vector3 = (q[0] as Vector3) - (q[2] as Vector3) * 0.003      # (the undercroft lines the same shaft from below)
+		var b: Vector3 = (q[1] as Vector3) - (q[2] as Vector3) * 0.003
 		k.quad("n.dry", a - Vector3(0, 1.5, 0), b - Vector3(0, 1.5, 0), b, a, q[2])
 	# the carpet: the only soft thing on the way to him, and it takes the shadows
 	var c := rect(-3.95, 10.4, 3.95, 29.0)
@@ -219,7 +219,7 @@ static func _ceilings(z: Node3D, k: Kit) -> void:
 		O.beam(k, Vector2(s * PI_, -PI_), Vector2(s * PI_, PI_), LOW + 0.02, 1.15, 0.9, {"bay": 3.7})
 		k.flat("n.coff", rect(minf(s * PI_, s * H), -PI_, maxf(s * PI_, s * H), PI_), LOW, false)
 		k.flat("n.coff", rect(-PI_, minf(s * PI_, s * H), PI_, maxf(s * PI_, s * H)), LOW, false)
-	O.ceiling(k, [["sq", 7.35, LOW], ["oct", 6.1, LOW + 0.55], ["star", 4.55, LOW + 1.10], ["circ", 3.9, LOW + 1.65], ["circ", 2.3, LOW + 2.20]], "k.temple", {"axle": 0.6, "hub": 0.5, "lip_h": 0.12})
+	O.ceiling(k, [["sq", 7.35, LOW], ["oct", 6.1, LOW + 0.55], ["star", 4.0, LOW + 1.10], ["circ", 3.9, LOW + 1.65], ["circ", 2.3, LOW + 2.20]], "k.temple", {"axle": 0.6, "hub": 0.5, "lip_h": 0.12})
 	z.get("cast_only").append([Transform3D(Basis.IDENTITY, Vector3(0, LOW + 2.9, 9.0)), Vector3(28.0, 0.3, 46.0)])
 
 
@@ -489,7 +489,7 @@ static func _corners(z: Node3D, k: Kit) -> void:
 	k.pop()
 	k.pop()
 	k.pop()
-	k.put(P.stool(k), k.at(Vector3(9.35, 0, 20.75), 0.35))
+	k.put(P.stool(k, 0.26), k.at(Vector3(9.35, 0, 20.75), 0.35))
 	z.call("use", Vector3(10.35, 1.5, 19.75), "Sit down on the throne", func(_c: Dictionary) -> bool:
 		if bool(host.call("lean", z.transform * Vector3(10.9, 2.95, 20.2), z.transform * Vector3(0, 2.4, 19.0))):
 			host.call("set_flag", "sat.throne")
@@ -501,6 +501,12 @@ static func _corners(z: Node3D, k: Kit) -> void:
 	for j in 2:
 		k.put(P.horn(k), k.at(Vector3(-11.3, 0, 17.3 + 1.0 * j), PI * 0.5 - 0.08 + 0.16 * j))
 		k.put(P.seat(k), k.at(Vector3(-11.75, 0, 17.3 + 1.0 * j), PI * 0.5))
+		k.push(k.at(Vector3(-11.3, 0, 17.3 + 1.0 * j), PI * 0.5 - 0.08 + 0.16 * j))
+		k.sol_box(-0.20, 0.0, 0.05, 0.20, 0.95, 3.48)
+		k.pop()
+	k.push(k.at(Vector3(-10.9, 0, 21.6), PI * 0.5 - 0.35))
+	k.sol_box(-1.06, 0.0, -0.46, 1.06, 2.6, 0.46)
+	k.pop()
 	z.call("use", Vector3(-10.2, 1.45, 21.35), "Beat the drum", func(_c: Dictionary) -> bool:
 		host.call("sound", "drum", z.transform * Vector3(-10.9, 1.4, 21.6), 1.0)
 		host.call("toast", "Once", "It goes out through the door and across the hollow, and comes back from the far wall as if it had been somebody else. In the kitchen they put down the ladle.", 7.0)
@@ -529,22 +535,25 @@ static func _porch(z: Node3D, k: Kit) -> void:
 	var y := 12.0
 	var at := Vector2(0, 35)
 	k.sol_floor(rect(-6.4, SOUTH + 0.7, 6.4, 38.3), 0.0, 0.6)
-	k.flat("f.nflag", rect(-6.4, SOUTH + 0.7, 6.4, 38.3), 0.0)
+	k.flat("f.nflag", rect(-6.4, SOUTH + 0.8, 6.4, 38.3), 0.0)
 	k.band("n.giltb", rect(-4.6, 32.6, 4.6, 37.4), rect(-4.55, 32.65, 4.55, 37.35), 0.006)
 	# the wall one goes through
-	k.wall("n.stone", Vector2(-6, 31.8), Vector2(6, 31.8), 0.72, 0.0, 6.6, [{"s": 6.0, "w": 4.4, "h": 7.2, "deep": 0.72}], {"at": at, "revkey": "n.lac"})
+	k.wall("n.stone", Vector2(-6, 31.8), Vector2(6, 31.8), 0.68, 0.0, 6.6, [{"s": 6.0, "w": 4.4, "h": 7.2, "deep": 0.68}], {"at": at, "revkey": "n.lac"})
 	k.push(k.at(Vector3(0, 0, 31.8)))
 	k.quad("n.stone", Vector3(-6, 6.6, 0), Vector3(-2.2, 6.6, 0), Vector3(-2.2, 7.3, 0), Vector3(-6, 7.3, 0), Vector3.BACK)
 	k.quad("n.stone", Vector3(2.2, 6.6, 0), Vector3(6, 6.6, 0), Vector3(6, 7.3, 0), Vector3(2.2, 7.3, 0), Vector3.BACK)
 	k.quad("n.stone", Vector3(-6, 7.2, 0), Vector3(6, 7.2, 0), Vector3(6, y, 0), Vector3(-6, y, 0), Vector3.BACK)
+	for s: float in [-1.0, 1.0]:      # (what the wall above is thick: the last hand of the jambs, and the lintel's underside)
+		k.quad("n.lac", Vector3(s * 2.2, 6.6, 0), Vector3(s * 2.2, 6.6, -0.72), Vector3(s * 2.2, 7.2, -0.72), Vector3(s * 2.2, 7.2, 0), Vector3(-s, 0, 0))
+	k.quad("n.lac", Vector3(-2.2, 7.2, 0), Vector3(2.2, 7.2, 0), Vector3(2.2, 7.2, -0.72), Vector3(-2.2, 7.2, -0.72), Vector3.DOWN)
 	O.frame(k, 4.4, 7.2, {"hue": "crimson", "out": 0.62, "hood": false})
 	k.pop()
 	# its two sides, each with a deep seat for whoever waits; on the left the shoes
 	for s: float in [-1.0, 1.0]:
 		var ops: Array = [{"s": 2.6, "w": 3.0, "h": 4.6, "y": 0.62, "head": "step", "n": 5, "rise": 1.3, "fill": "n.zel", "fill_d": 0.9, "shut": true, "metres": true}] if s > 0.0 else [{"s": 2.6, "w": 1.2, "h": 2.4, "deep": 0.7}]
-		k.wall("n.stone", Vector2(s * 6, 31.8), Vector2(s * 6, 38), 0.9, 0.0, 7.0, ops, {"at": at, "orders": 1, "od": 0.14, "os": 0.16, "revkey": "n.lac"})
+		k.wall("n.stone", Vector2(s * 6, 31.8), Vector2(s * 6, 38), 0.9, 0.0, 7.56, ops, {"at": at, "orders": 1, "od": 0.14, "os": 0.16, "revkey": "n.lac"})
 	k.push(k.at(Vector3(-6, 0, 34.4), PI * 0.5))
-	O.frame(k, 1.2, 2.4, {"hue": "crimson", "out": 0.34})
+	O.frame(k, 1.2, 2.4, {"hue": "crimson", "out": 0.34, "thru": 0.15})
 	k.pop()
 	O.eave(k, PackedVector2Array([Vector2(-6, 38), Vector2(-6, 31.8), Vector2(6, 31.8), Vector2(6, 38)]), 7.55, 0.8, {"at": at, "deep": 0.34})
 	k.push(k.at(Vector3(0, 8.3, 37.9)))
@@ -567,7 +576,7 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	var c := Vector2(-10.5, 34.3)
 	k.sol_floor(rect(-13.8, 31.8, -6.3, 36.8), 0.0, 0.5)
-	k.flat("f.board", rect(-13.6, 32.0, -6.3, 36.6), 0.0)
+	k.flat("f.board", rect(-13.6, 32.0, -6.4, 36.6), 0.0)
 	var o := {"at": c, "revkey": "n.lac"}
 	k.wall("n.wash", Vector2(-7.4, 32.0), Vector2(-7.4, 36.6), 0.72, 0.0, 3.4, [{"s": 2.4, "w": 1.2, "h": 2.4, "deep": 0.72}], o)
 	k.wall("n.wash", Vector2(-13.6, 36.6), Vector2(-7.4, 36.6), 0.8, 0.0, 3.4, [], o)
@@ -672,6 +681,8 @@ static func _do(z: Node3D, k: Kit) -> void:
 	var n: Node3D = z.call("mover", "LastLamp", fl, Transform3D(Basis.IDENTITY, Vector3(10.35, 0.44, 16.6)))
 	n.visible = false
 	k.bx("n.lac", 10.20, 0.0, 16.45, 10.50, 0.36, 16.75, 0.01)
+	k.sol_box(10.20, 0.0, 16.45, 10.50, 0.45, 16.75)
+	k.sol_box(-1.5, 1.95, -3.2, 1.5, 2.95, -1.2)      # (his lap and the open hand are at the height of a head)
 	z.call("use", Vector3(10.35, 0.46, 16.6), "Light the one that is out", func(_c: Dictionary) -> bool:
 		n.visible = true
 		host.call("set_flag", "lamp.1008")

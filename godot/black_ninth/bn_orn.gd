@@ -215,6 +215,22 @@ static func eave(k: Kit, path: PackedVector2Array, y: float, s: float, o := {}) 
 				k.put(boss(k, 0.17, o.get("far", 40.0)), Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)).scaled(Vector3.ONE * s), Vector3(p.x, y + 0.26 * s, p.y)))
 
 
+## the end board of an eave that stops in the open: at `p` (the band's foot, on the wall's line), looking along `n`; `out` is where the band looks. As large as
+## the band's own cut, and a finger thick
+static func eave_end(k: Kit, p: Vector3, n: Vector3, s: float, out := Vector3.BACK, deep := 0.46) -> void:
+	var o := PackedVector2Array([Vector2(-0.02, 0.0), Vector2(0.080, 0.0), Vector2(0.080, 0.47), Vector2(0.090, 0.52), Vector2(0.090, 0.68), Vector2(0.21, 0.70), Vector2(0.21, 0.86), Vector2(deep + 0.03, 0.88), Vector2(deep + 0.03, 1.004), Vector2(-0.02, 1.004)])
+	var right := Vector3.UP.cross(n)      # (x to the right of whoever looks at it, y up, z toward them)
+	var q := PackedVector2Array()
+	var way := 1.0 if right.dot(out) > 0.0 else -1.0
+	for c: Vector2 in o:
+		q.append(Vector2(c.x * way, c.y) * s)
+	if way < 0.0:
+		q.reverse()
+	k.push(Transform3D(Basis(right, Vector3.UP, n), p))
+	slab(k, "n.lac", q, -0.004, 0.022)
+	k.pop()
+
+
 ## a gilt boss with the turned wheel on it, on what faces +z (part)
 static func boss(k: Kit, r := 0.17, far := 40.0) -> String:
 	var nm := "boss_%d" % roundi(r * 1000.0)
@@ -242,8 +258,14 @@ static func frame(k: Kit, w: float, h: float, o := {}) -> void:
 	var out: float = o.get("out", 0.46)
 	var up := out * 0.62
 	k.push(k.at(Vector3(0, y0, 0)))
-	var o0 := PackedVector2Array([Vector2(-hw - out, 0), Vector2(-hw, 0), Vector2(-hw, h), Vector2(hw, h), Vector2(hw, 0), Vector2(hw + out, 0), Vector2(hw + up, h + 0.34), Vector2(-hw - up, h + 0.34)])
+	var c := hw - 0.003      # (three millimetres into the opening: flush with the wall's own reveal, or with the gilt line, the two flickered through one another)
+	var o0 := PackedVector2Array([Vector2(-hw - out, 0), Vector2(-c, 0), Vector2(-c, h - 0.003), Vector2(c, h - 0.003), Vector2(c, 0), Vector2(hw + out, 0), Vector2(hw + up, h + 0.34), Vector2(-hw - up, h + 0.34)])
 	slab(k, "n.lac", o0, -0.02, 0.085, {"bot": false})
+	var thru: float = o.get("thru", 0.0)
+	if thru > 0.0:      # (where the wall's own opening steps inward behind it: from inside one looked out past its last step, behind the frame, which has no back)
+		for s: float in [-1.0, 1.0]:
+			k.quad("n.lac", Vector3(s * c, 0, -0.018), Vector3(s * c, 0, -thru), Vector3(s * c, h - 0.003, -thru), Vector3(s * c, h - 0.003, -0.018), Vector3(-s, 0, 0))
+		k.quad("n.lac", Vector3(-c, h - 0.003, -0.018), Vector3(c, h - 0.003, -0.018), Vector3(c, h - 0.003, -thru), Vector3(-c, h - 0.003, -thru), Vector3.DOWN)
 	var lines := [["n.giltb", 0.0, 0.05, 0.13], ["l." + hue if hue != "none" else "n.ox", 0.05, 0.13, 0.115], ["n.giltb", 0.17, 0.195, 0.10]]
 	for q: Array in lines:      # stepped lines round the opening, the nearest to it the proudest
 		var a: float = q[1]
@@ -368,6 +390,11 @@ static func ceiling(k: Kit, steps: Array, cove: String, o := {}) -> void:
 			var next: float = float(steps[j + 1][1]) if j < n - 1 else float(o.get("hub", 0.42))
 			var w := minf(wash, (float(steps[j][1]) + c - next) * 0.62)
 			var far := _grow(out, -w)
+			if j < n - 1:      # (never in over the edge of the next step: a star's points come out much farther than its hollows)
+				var nx := ring(steps[j + 1][0], steps[j + 1][1], float(steps[j + 1][1]) * hz)
+				for q in 16:
+					var r := out[q].length()
+					far[q] = out[q] * (clampf(r - w, minf(nx[q].length() + 0.02, r), r) / r)
 			for q in 16:
 				var a := out[q]
 				var b := out[(q + 1) % 16]
@@ -405,8 +432,8 @@ static func ceiling(k: Kit, steps: Array, cove: String, o := {}) -> void:
 		elif o.has("open"):      # no hub: the last step runs round a hole, and what stands in it is somebody else's floor (S7's: the white room's disc)
 			var q: Vector2 = o["open"]      # (its radius, how far up its side goes)
 			k.band(o.get("top", sof[j % sof.size()]), out, ring("circ", q.x), y, false)
-			k.lathe("n.lac", PackedVector2Array([Vector2(q.x, y + q.y), Vector2(q.x, y)]), 72, 0.0, TAU, true)
-			k.lathe(rib, PackedVector2Array([Vector2(q.x + 0.07, y + 0.002), Vector2(q.x + 0.05, y - 0.035), Vector2(q.x + 0.004, y - 0.030), Vector2(q.x - 0.002, y + 0.004)]), 72)
+			k.lathe("n.lac", PackedVector2Array([Vector2(q.x, y), Vector2(q.x, y + q.y)]), 72, 0.0, TAU, true)
+			k.lathe(rib, PackedVector2Array([Vector2(q.x - 0.002, y + 0.004), Vector2(q.x + 0.004, y - 0.030), Vector2(q.x + 0.05, y - 0.035), Vector2(q.x + 0.07, y + 0.002)]), 72)
 		else:
 			var hub: float = o.get("hub", 0.42)
 			k.flat(o.get("top", sof[j % sof.size()]), out, y, false)
@@ -443,7 +470,7 @@ static func coffer(k: Kit, x0: float, z0: float, x1: float, z1: float, y: float,
 		var rb := PackedVector2Array([b.position, Vector2(b.end.x, b.position.y), b.end, Vector2(b.position.x, b.end.y)])
 		k.band(sof[j % sof.size()], ra, rb, yb, false)
 		var lip := PackedVector2Array([Vector2(p.x, p.y), Vector2(p.x, e.y), e, Vector2(e.x, p.y)])
-		k.sweep(str(o.get("lip", "n.giltb")), lip, PackedVector2Array([Vector2(-0.045, 0.0), Vector2(-0.045, 0.055), Vector2(0.0, 0.075), Vector2(0.03, 0.055), Vector2(0.03, -0.03), Vector2(0.0, -0.04)]), ya, {"closed": true})
+		k.sweep(str(o.get("lip", "n.giltb")), lip, PackedVector2Array([Vector2(0.0, -0.04), Vector2(0.03, -0.03), Vector2(0.03, 0.055), Vector2(0.0, 0.075), Vector2(-0.045, 0.055), Vector2(-0.045, 0.0), Vector2(0.0, -0.04)]), ya, {"closed": true})
 		a = b
 		ya = yb
 	k.flat(str(o.get("field", "n.lac")), PackedVector2Array([a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]), ya + 0.001, false)
@@ -927,11 +954,12 @@ static func niche(k: Kit, w: float, h: float, d: float, o := {}) -> void:
 	var hw := w * 0.5
 	var back: String = o.get("back", "n.ox")
 	var side: String = o.get("side", "n.lac")
+	var c := hw - 0.003      # (its lining stands three millimetres inside the hole it is put in: that has a lining of its own)
 	k.quad(back, Vector3(-hw, 0, -d), Vector3(hw, 0, -d), Vector3(hw, h, -d), Vector3(-hw, h, -d), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
-		k.quad(side, Vector3(s * hw, 0, 0), Vector3(s * hw, 0, -d), Vector3(s * hw, h, -d), Vector3(s * hw, h, 0), Vector3(-s, 0, 0))
-	k.quad(side, Vector3(-hw, h, 0), Vector3(hw, h, 0), Vector3(hw, h, -d), Vector3(-hw, h, -d), Vector3.DOWN)
-	k.quad(o.get("floor", "n.bas"), Vector3(-hw, 0, 0), Vector3(hw, 0, 0), Vector3(hw, 0, -d), Vector3(-hw, 0, -d), Vector3.UP)
+		k.quad(side, Vector3(s * c, 0, 0), Vector3(s * c, 0, -d), Vector3(s * c, h, -d), Vector3(s * c, h, 0), Vector3(-s, 0, 0))
+	k.quad(side, Vector3(-hw, h - 0.003, 0), Vector3(hw, h - 0.003, 0), Vector3(hw, h - 0.003, -d), Vector3(-hw, h - 0.003, -d), Vector3.DOWN)
+	k.quad(o.get("floor", "n.bas"), Vector3(-hw, 0.004, 0), Vector3(hw, 0.004, 0), Vector3(hw, 0.004, -d), Vector3(-hw, 0.004, -d), Vector3.UP)
 	var n: int = o.get("steps", 4)
 	var rise: float = o.get("rise", w * 0.34)
 	for j in n:      # the stepped head: each block a little nearer the middle, set back a little from the one before
@@ -940,7 +968,7 @@ static func niche(k: Kit, w: float, h: float, d: float, o := {}) -> void:
 		var y1 := h - rise * (1.0 - float(j + 1) / n)
 		var x := hw * (1.0 - 0.86 * f)
 		for s: float in [-1.0, 1.0]:
-			k.bx(side, minf(s * hw, s * x), y, -d * 0.55 + 0.02 * j, maxf(s * hw, s * x), y1 + 0.001, 0.0, 0.006, "n" if j == 0 else "nb")
+			k.bx(side, minf(s * hw, s * x), y, -d * 0.55 + 0.02 * j, maxf(s * hw, s * x), y1 + 0.001, 0.0, 0.006, "n")      # (each with its underside: who stands in the niche looks up at them)
 			k.bx("n.giltb", minf(s * x, s * (x + 0.022)), y, -0.02, maxf(s * x, s * (x + 0.022)), y1, 0.012, 0.0, "n")
 			var x0 := hw * (1.0 - 0.86 * float(j) / (n + 1.0)) if j > 0 else hw
 			k.bx("n.giltb", minf(s * x, s * x0), y - 0.022, -0.02, maxf(s * x, s * x0), y, 0.012, 0.0, "n")
@@ -1170,6 +1198,15 @@ static func leg(k: Kit, hw: float, h: float, o := {}) -> void:
 
 
 ## how a sample of all of it looks: the turntable's (sanctum/tools/see_part.gd --of=...:board)
+static func flames(k: Kit) -> void:
+	k.bx("n.lac", -1.4, -0.06, -0.6, 2.6, 0.0, 0.6, 0.01)
+	k.bx("n.ox", -1.4, 0.0, -0.62, 2.6, 2.2, -0.58, 0.01)
+	for j in 5:
+		light_butter(k, Vector3(-1.0 + 0.16 * j, 0.0, 0.1 * (j % 2)))
+	brazier(k, Vector3(0.45, 0, 0), 0.42, 0.85, false)
+	k.put(flame(k, 0.34, 1.0, "flame.b"), k.at(Vector3(1.75, 0.0, 0.0)))
+
+
 static func board(k: Kit) -> void:
 	k.push(k.at(Vector3(-4.2, 0, 0)))
 	k.put(column(k, 6.4, 0.34), Transform3D.IDENTITY)

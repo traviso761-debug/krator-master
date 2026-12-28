@@ -15,6 +15,7 @@ const PEOPLE := 1 << 19
 const STANDS := 1 << 17                      # (Kit.STANDS: what casts a shadow in the dojo)
 const BODY_M := 30.0                         # nearer than this somebody is a dressed figure, if there is one of his kind to spare
 const BODY_FAR_M := 17.0                     # and past this he is one mesh
+const CLOTH := 3            # so many of the nearest have clothes that hang (one costs from 2.4 ms, a Shadow dressed as a pilgrim, to 7.3, the Abbot, on a 2.3 GHz core)
 const BODIES_MAX := 78
 const BODY_SHADES := 10
 const STAY := {"EAT": 18.0, "RATION": 4.0, "WASH": 8.0, "DRESS": 9.0, "GIVE": 3.0, "FETCH": 2.6, "DELIVER": 2.0, "RANSOM": 34.0}      # minutes a thing takes that is done once
@@ -1575,6 +1576,8 @@ func _configure_pool() -> void:
 	crowd.set("carry_props", true)
 	crowd.set("far_mesh_dist", BODY_FAR_M)
 	crowd.set("cull_dist", BODY_M * 2.0)
+	crowd.set("cloth_max", CLOTH)
+	crowd.set("near_ik_max", 10)
 	while _grow():
 		pass
 

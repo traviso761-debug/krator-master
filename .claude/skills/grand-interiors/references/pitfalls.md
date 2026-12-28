@@ -140,6 +140,10 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | A colossus is crude, though every part of it is modelled | it was cut for being seen from two metres and is seen from forty | cut it again for the distance: few large planes, one deep shadow under the brow and one under the hood, the smallest thing on it no smaller than two pixels from where one stands |
 | One storey twenty-two times | a shaft is built by a loop | once in every rank two storeys are thrown into one, on each face a storey higher than on the last: an event that climbs. And the dress goes from public at the foot to sealed at the top |
 | One draws a pool's bed and it cannot be seen | the shared fountain lays its own sheet of water over it | look what a shared rig draws before writing the second one: here it had everything one needed, switched off |
+| A strip of nothing over a doorway, beside it or at its foot | the kit's openings have habits (`Kit.wall`): one higher than its wall gets no lintel; `"deep"` is cut off at the wall's thickness without a word; an opening that begins past its wall's end loses that jamb; a stepped head has a plain box for a body; `"round"` is an oculus, no arch; a sill lies at exactly the height one says, in the plane of the floor that was there already | ask each new doorway for its floor, both jambs and its lintel, from both sides (`peep.py`, below), and lay by hand what the kit leaves out |
+| Bells, hoods, basins, a boat, a brazier's coals: inside out | the profile of the lathe ran the wrong way | an outside runs from its foot up to the middle of its top; an inside from its rim down to the middle; an underside from the middle out and down to the rim. A script that lists every profile that falls finds them all in a second |
+| A ceiling's gilt lip, a table's edge: there and never seen | a closed sweep whose profile runs outward: for a closed path `out` is inward | the same, and `--part=unseen` |
+| Fire is parchment, coals are polished agate | all the colours of the flame lie about 1, and the tone curve makes them one | what is hot ten times as strong as its edge, and only its small heart hot; coals a dark crust with thin cracks |
 
 ## Things drawn many times, and things drawn by others
 
@@ -230,6 +234,14 @@ finds mean and how to mend them; the picture finders are for looking at one.
 - **Name the shapes before naming the culprit.** Those marks had been explained twice: as somebody's shadow, then as the net of light off the pool, cast at the wrong size. It was at the wrong size, and was mended, and the
   picture did not change by a hair. (It could not: that lamp was out, and always had been; light.md, "The net of light". The hair was the hint.) What found the lamp was asking what the shapes WERE. Two rails and three bars with a stepped end are not a balustrade but a window: so the light stood behind that wall, and lower. Then
   a line drawn from there to the ceiling said what it had to go through. And lay the picture after a cure over the one before it: a cure that changes nothing has cured something else.
+- **Draw together what the game draws together, and stand where the eye stands.** A zone that decides by the visitor's own place which neighbours it shows (`"shut"`, a list of its own) was asked with nobody there, and
+  reported seven hundred holes in one passage that had none. The other way round, zone by zone everything had passed that only two together get wrong: one zone's outer wall drawn right across another's doorway, a
+  terrace's floor through the opening in the ceiling under it, a gate whose leaves belonged to the zone that is not drawn from the far side. A wall is a line from above, so no flood sees it: `across()` in
+  `krator/look_audit.gd` asks what one passes through sideways between two cells (`its_across` in a house's walk test).
+- **"Joined" is no proof of a way.** A house's own stair, hidden in its walls, was joined to every storey from the first day, by the stairs of the guests: a slab in its shaft, a missing sill and a post in each of its doorways went
+  unseen until the test asked for a *short* way between two stops (`_house()` in `tests/black_ninth_walk_test.gd`).
+- **What a room is, in letters.** `sanctum/tools/peep.py <dump> <zones> "eye at fov"` prints a view out of the dumped triangles, a letter a stuff, with a mark before every face whose back one sees; `floor.py` a map of what one meets looking
+  straight down or up. No lane, some seconds, two or three zones at once, and it does not matter how dark the room is: a hole a metre wide at each of a cavern's two doors had been in every picture of it.
 - **A camera in a solid sees floating slabs.** Before believing a picture that shows the impossible, ask what stands where the camera does
   (`sanctum/tools/near.py`, nearest face first).
 
@@ -385,6 +397,8 @@ lay in one plane: a jamb that ran a hand into the next room's jamb, two sills on
 front wall and hid the steps of its great window from inside. The rule that prevents it is one line for each doorway in the plan: *here one
 room's stone ends and the other's begins*, and both rooms take their numbers from it.
 
+The pairs come from the Sanctum's plan; another house hands its own over: `--doors --plan=<its plan.gd>`. (The tool ends with 0 whatever it finds. Read the file, and look at its hour before believing it.)
+
 Traps in the tool, already dealt with: headless Godot forgets a MultiMesh's transforms (the kit keeps them as metadata when headless); hidden
 zones must be dumped too; meshes that only cast shadows do not count; the hidden backs of things hung on a wall are noise, so do not draw them.
 
@@ -449,6 +463,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | Things that were certainly put there are nowhere to be seen, or go out as one walks up to them | a repeated part (one `MultiMesh`) with a viewing distance: the engine measures to the middle of the whole group and hides all of it. Seventeen palms on two walks 150 m above one another, the loose leaves of a hundred and seventy hedges and most of the heads on the front were never drawn, in no draft, and nobody missed them | groups by where they stand, half a viewing distance wide, the group's own reach added to its distance, and the distance multiplied by the size a piece is set up at (`herd`, `_seen_from` in `sn_kit.gd`). Then count: for every copy, is it drawn for somebody three metres off? (`_drawn` in `tests/sanctum_walk_test.gd`) |
 | A cell of 60,000 triangles asks for eight million | its neighbour is the great hall, and it is built and drawn behind a door that is shut. No engine culls that: it is in the camera's cone | ask the door. A zone behind a lock says so (`z.set_meta("shut", func() -> bool: ...)`), and while it answers yes nothing of its neighbours is drawn. A lock, a visor, a lift's cab are each a place where the building may be swapped behind one's back: plan one before every heavy hall |
 | A doorway across the court is a pale empty rectangle | the room behind it is not drawn from that far off, and it took its door leaves with it | each such room says what its doorway looks like from afar (`blind(k)` in its script: the door, shut), and that stands there exactly while the room is away. A finder that shows every room never sees this: shoot across the court from every level |
+| Seven robes in one room cost thirty milliseconds | every figure within the hero's distance has its cloth simulated, 2 to 7 ms each | a cap by number (`cloth_max` in `krator/sim_crowd.gd`): the three nearest, chosen anew by distance every frame. The first three of the list are not the nearest three |
 
 ### Shadows that are drawn again in every frame
 

@@ -160,17 +160,24 @@ static func lowtable(k: Kit, w: float, d := 0.34, h := 0.34, key := "n.lac") -> 
 	return nm
 
 
-## a stool of black wood, one leg mended with cord (part)
-static func stool(k: Kit) -> String:
-	if not k.has_part("stool"):
-		var p := k.part("stool", 0.0)
-		p.bx("n.tar", -0.19, 0.225, -0.13, 0.19, 0.26, 0.13, 0.012)
+## a stool of black wood, one leg mended with cord (part; h: its seat. A man at a table sits 0.43 high, and the residents' plan counts on it: whoever sat on the low
+## ones, 0.26, hung seventeen centimetres over them)
+static func stool(k: Kit, h := 0.43) -> String:
+	var nm := "stoolb%d" % roundi(h * 100.0)
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		var t := h / 0.26
+		p.bx("n.tar", -0.19, h - 0.035, -0.13, 0.19, h, 0.13, 0.012)
 		for x: float in [-1.0, 1.0]:
 			for z: float in [-1.0, 1.0]:
-				p.tube("n.tar", PackedVector3Array([W(x * 0.13, 0.235, z * 0.085), W(x * 0.175, 0.0, z * 0.115)]), 0.017, 7, true)
-		p.tube("n.rope", _wind(W(-0.148, 0.15, 0.098), W(-0.162, 0.07, 0.108), 0.021, 6), 0.005, 5)
-		p.tube("n.tar", PackedVector3Array([W(-0.152, 0.10, 0.10), W(0.152, 0.10, -0.10)]), 0.010, 6, true)
-	return "stool"
+				p.tube("n.tar", PackedVector3Array([W(x * 0.13, h - 0.025, z * 0.085), W(x * 0.175, 0.0, z * 0.115)]), 0.017, 7, true)
+		p.tube("n.rope", _wind(W(-0.148, 0.15 * t, 0.098), W(-0.162, 0.15 * t - 0.08, 0.108), 0.021, 6), 0.005, 5)
+		p.tube("n.tar", PackedVector3Array([W(-0.152, 0.10 * t, 0.10), W(0.152, 0.10 * t, -0.10)]), 0.010, 6, true)
+		if h > 0.35:
+			for x: float in [-1.0, 1.0]:
+				p.tube("n.tar", PackedVector3Array([W(x * 0.158, 0.13, -0.103), W(x * 0.158, 0.13, 0.103)]), 0.009, 6, true)
+		p.sol_box(-0.19, 0.0, -0.13, 0.19, h, 0.13)
+	return nm
 
 
 static func _wind(a: Vector3, b: Vector3, r: float, turns: int) -> PackedVector3Array:
@@ -376,7 +383,7 @@ static func chest(k: Kit, w := 0.9, d := 0.5, h := 0.5, key := "n.lacr") -> Stri
 
 
 ## a heap of coins that has been let fall: so wide, so high (part)
-static func coins(k: Kit, r := 0.30, h := 0.07, key := "n.gilt") -> String:
+static func coins(k: Kit, r := 0.30, h := 0.07, key := "n.coin") -> String:
 	var nm := "coins_%d_%d" % [roundi(r * 100), roundi(h * 100)]
 	if not k.has_part(nm):
 		var p := k.part(nm, 26.0)
@@ -497,6 +504,18 @@ static func boxed(xf: Transform3D, b: AABB) -> Array:
 	return [q.position.x, q.position.y, q.position.z, q.end.x, q.end.y, q.end.z]
 
 
+## a body for a pole that leans: from a to b, r round it
+static func pole(k: Kit, a: Vector3, b: Vector3, r: float) -> void:
+	var u := (b - a).normalized()
+	var s := (u.cross(Vector3.UP) if absf(u.y) < 0.95 else u.cross(Vector3.RIGHT)).normalized()
+	var t := u.cross(s)
+	var h := PackedVector3Array()
+	for p: Vector3 in [a, b]:
+		for q: Vector2 in [Vector2(r, r), Vector2(-r, r), Vector2(-r, -r), Vector2(r, -r)]:
+			h.append(p + s * q.x + t * q.y)
+	k.sol_hull(h)
+
+
 ## A PANEL THAT TURNS, a wall on both sides: xf stands on its foot, x along the wall. face: Callable(kit, side) draws each side of it on the plane z 0
 ## looking to +z (side 0 the room's, 1 the other). It turns a quarter for whoever pushes it, away from him, by [E] from either side, and shuts itself. Its pin is a
 ## hand's breadth from one edge (o.hinge -1 the left as the room sees it, 1 the right): about its middle it would leave two gaps, and nobody goes through either
@@ -510,7 +529,7 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		k.pop()
 		k.pop()
 	for x: float in [-1.0, 1.0]:
-		k.bx("n.tar", x * w * 0.5 - 0.02, 0.0, -t * 0.5, x * w * 0.5 + 0.02, h, t * 0.5, 0.0, "tb")
+		k.bx("n.tar", x * w * 0.5 - 0.02, 0.0, 0.003 - t * 0.5, x * w * 0.5 + 0.02, h, t * 0.5 - 0.003, 0.0, "tb")
 	k.sol_box(-w * 0.5, 0.0, -t * 0.5, w * 0.5, h, t * 0.5)
 	var n: Node3D = z.call("mover", name, k, xf, true)
 	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h, "dir": 1.0, "when": o.get("when", Callable()), "uses": []}

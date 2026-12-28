@@ -147,11 +147,11 @@ static func _floor(z: Node3D, k: Kit) -> void:
 	O.rail(k, V(4.90, 5.5), V(4.90, 6.94), 0.0, {"bay": 1.44, "no_last": true})
 	O.rail(k, V(6.30, 6.94), V(6.30, 5.5), 0.0, {"bay": 1.44, "no_first": true})
 	for s: float in [-1.0, 1.0]:
-		k.push(Transform3D(Basis(Vector3.RIGHT, -0.16), W(5.6 + 0.27 * s, -1.6, 6.32)))
+		k.push(Transform3D(Basis(Vector3.RIGHT, -0.16), W(5.6 + 0.27 * s, -1.6, 6.25)))
 		k.lathe("n.pale", PackedVector2Array([V(0.0, 0.0), V(0.030, 0.0), V(0.028, 2.72), V(0.0, 2.75)]), 9)
 		k.pop()
 	for j in 5:
-		k.push(Transform3D(Basis(Vector3.RIGHT, -0.16), W(5.6, -1.6, 6.32)))
+		k.push(Transform3D(Basis(Vector3.RIGHT, -0.16), W(5.6, -1.6, 6.25)))
 		k.tube("n.pale", PackedVector3Array([W(-0.29, 0.30 + 0.32 * j, 0), W(0.29, 0.30 + 0.32 * j, 0)]), 0.017, 7, true)
 		k.pop()
 	var host: Node = z.get("host")
@@ -164,6 +164,7 @@ static func _floor(z: Node3D, k: Kit) -> void:
 	z.call("use", W(5.6, 0.10, 6.05), "Climb down", func(_c: Dictionary) -> bool:
 		down.call(W(5.6, 0.02, 4.95))
 		return true, {"kind": "use", "reach": 1.9, "name": "The hatch", "sub": "A ladder. It is dark down there, and somebody is breathing", "box": [HATCH[0], -0.25, HATCH[1], HATCH[2], 0.06, HATCH[3]]})
+	k.sol_box(4.98, 0.0, 7.50, 6.22, 1.22, 7.84)
 	k.push(k.at(W(5.6, 0.0, 7.55), PI))
 	k.push(Transform3D(Basis(Vector3.RIGHT, -0.18), Vector3.ZERO))
 	k.bx("n.lac", -0.62, 0.0, -0.05, 0.62, 1.24, 0.0, 0.008)
@@ -192,7 +193,9 @@ static func _walls(z: Node3D, k: Kit) -> void:
 		if j == 1:
 			cut = [[-1.4 - 1.25, -1.4 + 1.25]]
 		if j == 3:
-			cut = [[1.4 - 0.98, 1.4 + 0.98]]
+			cut = [[1.4 - 0.98, 1.4 + 0.98], [-5.75, -4.25]]
+			k.bx("n.bas", -5.75, 0.0, -HALF, -4.25, 0.22, -HALF + 0.09, 0.012, "nb")      # (under the window, as high as its sill)
+			k.bx("n.lac", -5.75, 0.22, -HALF, -4.25, 0.87, -HALF + 0.045, 0.004, "nb")
 		_dado(k, cut)
 		O.eave(k, PackedVector2Array([V(-HALF, -HALF), V(HALF, -HALF)]), H - 1.02, 0.98, {"at": Vector2.ZERO, "boss": 1.6, "board": "n.lac"})
 		k.pop()
@@ -273,8 +276,8 @@ static func _over(k: Kit) -> void:
 		O.beam(k, V(x, -HALF), V(x, HALF), H - 0.012, 0.52, 0.50, {"hue": "violet", "bay": 2.05})
 	# the well one goes up by: its sides
 	for s: float in [-1.0, 1.0]:
-		k.quad("n.lac", W(s * 0.9, H, -7.5), W(s * 0.9, H, -2.9), W(s * 0.9, 7.5, -2.9), W(s * 0.9, 7.5, -7.5), W(-s, 0, 0))
-	k.quad("n.lac", W(-0.9, H, -7.5), W(0.9, H, -7.5), W(0.9, 7.5, -7.5), W(-0.9, 7.5, -7.5), Vector3.BACK)
+		k.quad("n.lac", W(s * 0.903, H, -7.503), W(s * 0.903, H, -2.9), W(s * 0.903, 7.5, -2.9), W(s * 0.903, 7.5, -7.503), W(-s, 0, 0))
+	k.quad("n.lac", W(-0.9, H, -7.503), W(0.9, H, -7.503), W(0.9, 7.5, -7.503), W(-0.9, 7.5, -7.503), Vector3.BACK)
 	k.quad("n.lac", W(-0.9, H, -2.9), W(0.9, H, -2.9), W(0.9, 7.5, -2.9), W(-0.9, 7.5, -2.9), Vector3.FORWARD)
 	# the wheel in steps, and no hub: the white room's floor stands in it
 	k.push(k.at(W(MID.x, 0, MID.y)))
@@ -380,12 +383,12 @@ static func _honour(z: Node3D, k: Kit) -> void:
 	# the way through the wall: white, all of it, and a floor like a mirror
 	var d := 3.1
 	for s: float in [-1.0, 1.0]:
-		k.quad("n.white", W(s * 0.85, 0, -0.49), W(s * 0.85, 0, -d), W(s * 0.85, 2.9, -d), W(s * 0.85, 2.9, -0.49), W(-s, 0, 0))
+		k.quad("n.white", W(s * 0.85, 0, -0.498), W(s * 0.85, 0, -d), W(s * 0.85, 2.9, -d), W(s * 0.85, 2.9, -0.498), W(-s, 0, 0))
 		k.sol_box(minf(s * 0.85, s * 1.2), 0.0, -d, maxf(s * 0.85, s * 1.2), 2.9, -0.45)
-	k.quad("n.white", W(-0.85, 2.9, -0.49), W(0.85, 2.9, -0.49), W(0.85, 2.9, -d), W(-0.85, 2.9, -d), Vector3.DOWN)
-	k.flat("f.white", PackedVector2Array([V(-0.85, -d), V(0.85, -d), V(0.85, 0.02), V(-0.85, 0.02)]), 0.0)
+	k.quad("n.white", W(-0.85, 2.9, -0.498), W(0.85, 2.9, -0.498), W(0.85, 2.9, -d), W(-0.85, 2.9, -d), Vector3.DOWN)
+	k.flat("f.white", PackedVector2Array([V(-0.85, -d), V(0.85, -d), V(0.85, 0.02), V(-0.85, 0.02)]), 0.004)
 	k.sol_floor(PackedVector2Array([V(-0.95, -d + 0.02), V(0.95, -d + 0.02), V(0.95, 0.1), V(-0.95, 0.1)]), 0.0, 0.5)
-	k.quad("n.bas", W(-0.85, -0.5, -d), W(0.85, -0.5, -d), W(0.85, 0, -d), W(-0.85, 0, -d), Vector3.FORWARD)
+	k.quad("n.bas", W(-0.85, -0.5, -d + 0.004), W(0.85, -0.5, -d + 0.004), W(0.85, 0, -d + 0.004), W(-0.85, 0, -d + 0.004), Vector3.FORWARD)
 	k.tube("n.gilt", PackedVector3Array([W(-0.83, 2.78, -2.42), W(0.83, 2.78, -2.42)]), 0.014, 8)
 	for s: float in [-1.0, 1.0]:
 		k.put(P.width(k, "white7", "h.white7", 0.96, 2.72, 3.0), k.at(W(s * 0.42, 2.78, -2.42 + 0.04 * s)))
@@ -462,7 +465,7 @@ static func _arms(z: Node3D, k: Kit) -> void:
 		Arms.rack(k, q[1], list, {} if n == 8 else {"n": 6, "gap": 0.30})
 		k.pop()
 	z.call("spot", W(-0.6, 4.6, 5.3), W(-0.6, 0.95, HALF), Color(1.0, 0.82, 0.60), 4.6, 6.5, 40.0, {"shadow": false, "att": 0.45, "fog": 0.0, "spec": 0.35, "edge": 0.5})
-	z.call("omni", W(0, 3.2, 4.2), Color(1.0, 0.82, 0.62), 0.32, 9.0, {"shadow": false, "att": 0.5, "fog": 0.0, "spec": 0.0})
+	z.call("omni", W(0, 3.2, 4.2), Color(1.0, 0.82, 0.62), 0.32, 7.5, {"shadow": false, "att": 0.5, "fog": 0.0, "spec": 0.0})
 
 
 # ------------------------------------------------------------------ behind it
@@ -483,11 +486,11 @@ static func _stand(k: Kit, kind: int) -> String:
 				var a := lerpf(-0.75, 0.75, j / 6.0)
 				p.tube("n.twigk", PackedVector3Array([W(0.10 * sin(a), 1.93, -0.02), W(0.36 * sin(a), 1.93 + 0.36 * cos(a), -0.02)]), PackedFloat32Array([0.013, 0.004]), 6, true)
 		1:      # a basket with a pair of yak's horns
-			p.lathe_at("n.reed", Vector2.ZERO, PackedVector2Array([V(0.0, 1.88), V(0.10, 1.87), V(0.17, 1.80), V(0.19, 1.68), V(0.17, 1.50), V(0.15, 1.50), V(0.17, 1.68), V(0.15, 1.79), V(0.0, 1.85)]), 18)
+			p.lathe_at("n.reed", Vector2.ZERO, PackedVector2Array([V(0.0, 1.85), V(0.15, 1.79), V(0.17, 1.68), V(0.15, 1.50), V(0.17, 1.50), V(0.19, 1.68), V(0.17, 1.80), V(0.10, 1.87), V(0.0, 1.88)]), 18)
 			for s: float in [-1.0, 1.0]:
 				Masks.horn(p, "n.lac", [W(s * 0.12, 1.80, 0), W(s * 0.34, 1.84, 0), W(s * 0.48, 2.02, 0), W(s * 0.42, 2.28, 0)], 0.050, 0.006)
 		_:      # a colander, and nine spoons
-			p.lathe_at("n.iron2", Vector2.ZERO, PackedVector2Array([V(0.0, 1.84), V(0.12, 1.82), V(0.19, 1.72), V(0.21, 1.56), V(0.235, 1.555), V(0.235, 1.545), V(0.20, 1.545), V(0.18, 1.70), V(0.11, 1.80), V(0.0, 1.82)]), 20)
+			p.lathe_at("n.iron2", Vector2.ZERO, PackedVector2Array([V(0.0, 1.82), V(0.11, 1.80), V(0.18, 1.70), V(0.20, 1.545), V(0.235, 1.545), V(0.235, 1.555), V(0.21, 1.56), V(0.19, 1.72), V(0.12, 1.82), V(0.0, 1.84)]), 20)
 			for j in 9:
 				var a := lerpf(-1.25, 1.25, j / 8.0)
 				var d := W(sin(a), cos(a), 0)
@@ -573,7 +576,8 @@ static func _trumpets(z: Node3D, k: Kit) -> void:
 		k.lathe("n.brz", PackedVector2Array([V(0.030, 0.0), V(0.045, 0.10), V(0.09, 0.20), V(0.19 - 0.03 * j, 0.28), V(0.18 - 0.03 * j, 0.285), V(0.08, 0.20), V(0.028, 0.02)]), 22)
 		k.pop()
 	k.put(P.stool(k), k.at(W(-2.7, 0, -3.28), 0.12))
-	k.push(k.at(W(-2.7, 0.26, -3.28)))
+	k.sol_cyl(W(-3.34, 0.0, -3.82), 0.17, 0.95)      # (the book on its stand)
+	k.push(k.at(W(-2.7, 0.43, -3.28)))
 	P.cushion(k, 0.34, 0.06, "c.violet", "n.gilt")
 	k.pop()
 	k.sb("n.tar", -2.46, 0.0, -3.70, -2.06, 0.50, -3.36, 0.010, "b")
@@ -604,7 +608,7 @@ static func _stair(z: Node3D, k: Kit) -> void:
 	var r := 7.5 / 46.0
 	var white := func(w: float, run: float, n: int) -> void:
 		for j in n:
-			k.quad("n.white", W(-w, r * j + 0.02, -run * j + 0.0015), W(w, r * j + 0.02, -run * j + 0.0015), W(w, r * (j + 1) - 0.035, -run * j + 0.0015), W(-w, r * (j + 1) - 0.035, -run * j + 0.0015), Vector3.BACK)
+			k.quad("n.white", W(-w, r * j + 0.02, -run * j + 0.004), W(w, r * j + 0.02, -run * j + 0.004), W(w, r * (j + 1) - 0.035, -run * j + 0.004), W(-w, r * (j + 1) - 0.035, -run * j + 0.004), Vector3.BACK)
 	# five steps along the west wall and a corner: the long flight has the whole of the north wall, and its foot would stand in the west one
 	var y0 := r * 5
 	k.push(k.at(W(-7.6, 0, -5.75)))
@@ -625,7 +629,7 @@ static func _stair(z: Node3D, k: Kit) -> void:
 	k.sb("n.lac", x1, y - 0.22, -8.2, 0.9, y, -7.0, 0.008, "t")
 	k.flat("f.boardk", rect(x1, -8.2, 0.9, -7.0), y + 0.002)
 	k.push(Transform3D(Basis(Vector3.UP, PI), W(0, y, -7.0)))
-	k.stair("n.lac", 0.0, 0.0, 0.0, 1.8, r, 0.241, 17)
+	k.stair("n.lac", 0.0, 0.0, 0.0, 1.8, r, 0.241, 17, {"open": true})      # (it has an underside: one stands below it, looking up)
 	white.call(0.78, 0.241, 17)
 	k.pop()
 	# what carries it: strings, two posts under the landing

@@ -513,7 +513,7 @@ static func _side(z: Node3D, k: Kit, _m: Object, host: Node, side: int, ends: Ar
 		var q := way()
 		rim(k, q)
 		hole(k, q, -0.15, -2.90, "comb.in", false, 0.0)
-		k.flat("f.boardk", rect(-HF - 0.02, -2.90, HF + 0.02, 0.0), 0.0)
+		k.flat("f.boardk", rect(-HF - 0.02, -2.90, HF + 0.02, 0.0), 0.003)
 		k.sol_floor(rect(-HF - 0.4, -2.92, HF + 0.4, 0.05), 0.0)
 		for s: float in [-1.0, 1.0]:
 			k.sol_box(minf(s * HF, s * 1.8), 0.0, -2.9, maxf(s * HF, s * 1.8), 1.10, 0.0)
@@ -865,6 +865,8 @@ static func _chant(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	for q: Array in [[-12.1, -11.0], [-9.9, -11.0]]:
 		k.wall("chant.wall", V(HX + 0.7, q[0]), V(10.65, q[0]), 0.3, -F, 3.2, [], {"at": V(9.0, q[1])})
 	k.flat("n.plank", rect(HX + 0.68, -12.1, 10.65, -9.9), 3.2, false)
+	k.quad("n.lac", W(10.645, 2.89, -12.1), W(10.645, 2.89, -9.9), W(10.645, 3.21, -9.9), W(10.645, 3.21, -12.1), Vector3.LEFT)      # (over the door: one saw past the end of the ceiling to the back of the court's wall)
+	k.flat("n.lac", rect(10.645, -12.1, 11.0, -9.9), 2.894, false)
 	k.flat("f.boardk", rect(-HX, HZ, HX, 0.0), 0.0)
 	k.sol_floor(rect(-HX - 0.3, HZ - 0.3, HX + 0.3, 0.3), 0.0)
 	var at := {"at": V(0, -11), "revkey": "n.cut"}

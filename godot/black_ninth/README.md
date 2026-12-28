@@ -2,7 +2,7 @@
 
 The Black Ninth's monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, across two
 courts, into a temple whose idol has its back to the door, and up a tower of nine storeys to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the
-house stands on. 20 zones, 71 rooms, twelve traps, about 150 people who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
+house stands on. 19 zones (the outside among them), 71 rooms, twelve traps, 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
 made and what is still open; the skill `.claude/skills/grand-interiors` is the method.
 
 **In one sentence:** a prism run backwards: eight colours go in at the gate, and black comes out at the top.
@@ -56,6 +56,39 @@ wants to be spoilt reads `PLAN.md`, sections 1 to 3 and 9.
 | `views.json` | 108 standard views, for `../sanctum/tools/views.py` |
 | `tools/` | `audit_plan.gd` (the plan), `draw_house.py` (the drawings in `docs/`), `make_masks.py`, `make_sculpts.py`, `make_script.py`, `make_table.py` (the Sultanate in relief), `make_coats.py` (the Abbot's floor), `make_hands.py`, `make_ghost.py`, `take_abbot.py` (his mask, from the tailor's file), `settle.py` (loose things laid down), `ask_land.gd` |
 
+## Who lives there
+
+118 residents with a bed each and 33 visitors, on the town modules (`krator/sim/town/`), from the weekday *Manḍē* on:
+
+| Day | What a visitor can see |
+|---|---|
+| *Manḍē* | 18:05 the smugglers' mules on the road, 19:37 in the lower court, gone again after two in the morning |
+| *Ṭyūsḍē* | 04:38 the great raid comes home and is weighed in; feast at noon; the fence from half past eight in the evening |
+| *Vensḍē* | dyeing day; 21:00 the small raid goes out on foot, by the cliff |
+| *Tarsḍē* | 05:00 the small raid is back; 14:00 the course, before the whole house; at night two spies go up by the stair in the wall |
+| *Firaiḍē* | 08:00 to 17:40 the market of other people's things; a caravan master buys his brother back |
+| *Sa'arḍē* | before dawn two scouts leave as pilgrims; 07:00 to 18:00 the toll party is at the bar; silence |
+| *Sanḍē* | 19:30 the Turning, the Abbot masked before his idol; 22:00 the great raid rides out |
+
+What is carried is carried by somebody, in something with a volume and a weight, and the chest's money adds up. The residents take the stair inside the walls; a raid that is out leaves its nets, pegs
+and arms racks empty. They can be spoken to; there is no trade window. A full crowd costs about a quarter of a millisecond a frame on one core; robes are simulated for the three nearest only
+(`CLOTH` in `bn_sim_layer.gd`).
+
+## Their outfits
+
+Eleven dresses from raw wool to the Shadow Abbot's, on sheet cloth (`krator/character/kchar_cape.gd`, `kchar_skirt.gd`); what each rank wears is in `PLAN.md` section 6, the tiers are `bf11_*` and
+`boss_shadow_abbot_bf11` in `data/characters/outlaw_bands.json`. **Their 204 pieces are git-ignored like every garment's and are in no bundle: a checkout makes them once, in about three minutes.** Without them these
+figures fail to build.
+
+```
+cd godot/tools/godot_native_garments
+python black_ninth_native.py                                                       # the garments, and four things carried in the hand
+python patch_native_overlay.py out/z_outlaw_w9_black_ninth_manifest.json           # into the characters' tables; also what skin each covers
+python outlaw_signature_clips.py                                                   # the Abbot's own movements, which the line before drops
+```
+
+Another checkout on the same disk can give them instead: `python godot/tools/link_pieces.py --from <checkout>`.
+
 ## Tests
 
 ```
@@ -65,6 +98,8 @@ $L --script res://tests/black_ninth_walk_test.gd -- --part=reach                
 $L --script res://tests/black_ninth_walk_test.gd -- --part=things                        # everything has a shape and words, each drawer holds what it says
 $L --script res://tests/black_ninth_walk_test.gd -- --part=walk [--from=s2 --to=s6]      # a visitor walks the whole way with real keys, through every trap
 $L --script res://tests/black_ninth_walk_test.gd -- --part=doors                         # through every secret door, from both sides
+$L --script res://tests/black_ninth_walk_test.gd -- --part=house                         # the house's own stair inside the walls, and that each stretch of it is short
+$L --script res://tests/black_ninth_walk_test.gd -- --part=eyes --zones=s5,s6,s7 --in=s6   # look, lamps and unseen in one load: a room with everything that is drawn beside it
 $L --script res://tests/black_ninth_walk_test.gd -- --part=settle --zones=s4             # where the loose things would come to lie (then tools/settle.py <log>)
 $L --script res://tests/black_ninth_walk_test.gd -- --part=look|lamps|unseen|names       # as for the Sanctum (sanctum/README.md)
 $L --script res://tests/black_ninth_sound_test.gd                                        # every sound asked for exists, and is one
@@ -73,7 +108,8 @@ $L --script res://tests/sim/town_audit.gd -- --town=black_ninth --days=2 --no-cr
 $L --script res://tests/character/urchin_head_test.gd                                    # the Guest's face, as the characters wear it
 ```
 
-`--zones=a,b` after the `--` loads only those: a test of two or three zones takes half a minute.
+`--zones=a,b` after the `--` loads only those: a test of two or three zones takes half a minute. `--to=x` stops where stretch x begins. A flood of part of the house reports the doors into what is not
+loaded as edges; and the four cells on the lowest giant's footing, which one can jump to and from.
 
 ## Switches
 
@@ -81,3 +117,10 @@ $L --script res://tests/character/urchin_head_test.gd                           
 Guest's own head on those who wear it; `sn_shafts` leaves out the spokes of light in the temple's air.
 
 A picture batch is the Sanctum's, with `do` words of its own: `day=186` (the sim goes to that day), `mask_on`, and the deep's `low`, `go=`, `hold=`, `lamp=`, `room=`, `time=`, `set`.
+
+## What is not proven
+
+- Every picture was made by a software renderer. **No frame has been timed on a real card**; what it draws is in `NOTES.md` section 2.
+- The sounds are made and measured by a machine; nobody has listened to them.
+- The outfits need the pieces above; they were made and looked at in this checkout only.
+- The house is its own scene. It is not mounted in the open world yet, though it stands on its place on the map.

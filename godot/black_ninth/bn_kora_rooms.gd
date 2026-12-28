@@ -32,7 +32,7 @@ static func _room(z: Node3D, k: Kit, xf: Transform3D, wall: String, floor_: Stri
 	var sq := PackedVector2Array([V(-HW, -HW), V(HW, -HW), V(HW, HW), V(-HW, HW)])
 	k.sol_floor(PackedVector2Array([V(-HW - 0.4, -HW - 0.8), V(HW + 0.4, -HW - 0.8), V(HW + 0.4, HW + 0.4), V(-HW - 0.4, HW + 0.4)]), 0.0, 0.5)
 	k.flat(floor_, sq, 0.0)
-	k.flat(floor_, PackedVector2Array([V(-0.68, -HW - 0.80), V(0.68, -HW - 0.80), V(0.68, -HW), V(-0.68, -HW)]), 0.0)
+	k.flat(floor_, PackedVector2Array([V(-0.68, -HW - 0.74), V(0.68, -HW - 0.74), V(0.68, -HW), V(-0.68, -HW)]), 0.0)      # (the kora's own floor comes 86 cm in through the wall)
 	k.wall(wall, V(-HW, -HW), V(HW, -HW), 0.8, 0.0, H, [{"s": HW, "w": 1.3, "h": 2.4}], {"at": V(0, 0), "revkey": "n.lac"})
 	for q: Array in [[V(HW, -HW), V(HW, HW)], [V(HW, HW), V(-HW, HW)], [V(-HW, HW), V(-HW, -HW)]]:
 		k.wall(wall, q[0], q[1], 0.5, 0.0, H, [], {"at": V(0, 0)})
@@ -265,7 +265,7 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 	for q: Array in [[-0.05, 0.03, 0.055], [0.05, 0.03, 0.055], [0.0, -0.08, 0.075]]:
 		k.bx("n.beam", float(q[0]) - float(q[2]) * 0.5, float(q[1]) - 0.008, 0.099, float(q[0]) + float(q[2]) * 0.5, float(q[1]) + 0.008, 0.1025, 0.0, "n")
 	k.pop()
-	_blank(k, "n.pale", 1.25, Transform3D(Basis(Vector3.UP, PI + 0.3) * Basis(Vector3.RIGHT, -1.15), W(0.62, 0.87, 0.10)))
+	_blank(k, "s.pale", 1.25, Transform3D(Basis(Vector3.UP, PI + 0.3) * Basis(Vector3.RIGHT, -1.15), W(0.62, 0.87, 0.10)))
 	_blank(k, "s.porc", 1.25, Transform3D(Basis(Vector3.UP, PI - 0.2) * Basis(Vector3.RIGHT, -1.05), W(0.22, 0.87, 0.06)))
 	k.put(Masks.mask(k, m, "master", 0.17, {"lod": 2}), Transform3D(Basis(Vector3.UP, PI + 0.05) * Basis(Vector3.RIGHT, -0.62), W(-0.42, 1.05, 0.10)))      # finished, on its stand, and being looked at
 	k.lathe_at("n.beam", V(-0.42, 0.13), PackedVector2Array([V(0.085, 0.82), V(0.085, 0.84), V(0.018, 0.86), V(0.016, 1.05)]), 12)
@@ -321,7 +321,7 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 				var name: String = (Masks.NINE as Array)[(r * 3 + j) % 8]
 				k.put(Masks.mask(k, m, name, 0.155, {"lod": 3}), tip * Transform3D(Basis.IDENTITY, W(0, 0, 0.05)))
 			else:
-				_blank(k, ["n.pale", "s.porc", "n.lac", "n.ox", "s.porc"][int(q * 5.0)], 1.05 + 0.35 * P.h1(i, 80), tip)
+				_blank(k, ["s.pale", "s.porc", "s.lacq", "s.oxl", "s.porc"][int(q * 5.0)], 1.05 + 0.35 * P.h1(i, 80), tip)
 	k.pop()
 	# the east wall: eight pots of colour and one of black; hair, in hanks; horns, in a basket
 	k.push(k.at(W(HW, 0, 0.2), -PI * 0.5))
@@ -342,7 +342,7 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 		k.put(_hank(k, j % 4), k.at(W(-2.05 + 0.33 * j, 2.42, 0.06), 0.0))
 	k.tube("n.beam", PackedVector3Array([W(-2.25, 2.44, 0.06), W(2.25, 2.44, 0.06)]), 0.02, 8, true)
 	for j in 6:
-		_blank(k, ["s.porc", "n.pale"][j % 2], 1.2, Transform3D(Basis(Vector3.UP, 0.2 * (P.h1(j, 81) - 0.5)) * Basis(Vector3.RIGHT, -0.18), W(-1.7 + 0.66 * j, 1.74, 0.13)))
+		_blank(k, ["s.porc", "s.pale"][j % 2], 1.2, Transform3D(Basis(Vector3.UP, 0.2 * (P.h1(j, 81) - 0.5)) * Basis(Vector3.RIGHT, -0.08), W(-1.7 + 0.66 * j, 1.677, 0.024)))
 	k.pop()
 	# horns in a basket, tusks in another
 	for q: Array in [[W(2.75, 0, -1.25), 0], [W(2.80, 0, -0.45), 1]]:

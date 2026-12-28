@@ -25,23 +25,30 @@ const JOINTS := [
 	["court", "under", 13.0, [Vector3(17, -10.4, 84), Vector3(-17, -10.4, 84)]],
 	["temple", "court", 13.0, [Vector3(0, 1.6, 38)]],
 	["temple", "shell", 13.0, [Vector3(0, 1.6, 38)]],
+	["temple", "mouth", 22.0, [Vector3(0, 1.6, -14)]],      # (past the idol's side and through both doors behind it: the ninth face over its water)
+	["mouth", "temple", 9.0, [Vector3(0, 1.6, -27), Vector3(0, 1.6, -34), Vector3(0, 1.6, -41)]],      # (and back, to the idol's back)
 	["mouth", "shell", 14.0, [Vector3(-10, 16.6, -20)]],
 	["mouth", "s2", 14.0, [Vector3(-10, 16.6, -20)]],
 	["s2", "shell", 8.0, [Vector3(-7.8, 16.6, -13.4)]],
 	["s4", "shell", 9.0, [Vector3(-9, 28.1, 14.4), Vector3(-1, 31.0, 14.4), Vector3(6, 35.1, 14.4)]],
 	["s4", "court", 9.0, [Vector3(-9, 28.1, 15.4), Vector3(-1, 31.0, 15.4), Vector3(6, 35.1, 15.4)]],
-	["s4", "s5", 9.0, [Vector3(-1, 31.0, 14.4), Vector3(6, 35.1, 14.4)]],
+	["s4", "s5", 9.0, [Vector3(-1, 31.0, 14.4), Vector3(6, 35.1, 14.4), Vector3(10.9, 35.1, -10.9)]],      # (the last: where the house's own stair comes into the next lane)
 	["s5", "shell", 5.0, [Vector3(5.5, 35.1, 12.8)]],
 	["s5", "court", 5.0, [Vector3(5.5, 35.1, 12.8)]],
-	["s5", "s4", 9.0, [Vector3(5.5, 35.1, 12.8)]],
+	["s5", "s4", 9.0, [Vector3(5.5, 35.1, 12.8), Vector3(10.9, 35.1, -10.9)]],
+	["s2", "kora", 4.2, [Vector3(-11.6, 16.6, -9.9)]],      # the head of the hollow pillar
+	["kora", "s2", 6.0, [Vector3(-11.6, 16.6, -9.9)]],
 	["s9", "court", 9.0, [Vector3(0, 66.6, 0)]],
 	["course", "kora", 14.0, [Vector3(25.6, 1.6, -19)]],
+	["kora", "course", 5.0, [Vector3(25.6, 1.6, -19)]],      # (its leaves are the kora's own, and shut till one is nearer than this)
 	["course", "dojo", 16.0, [Vector3(38, -2.9, 45)]],
 	["dojo", "court", 13.0, [Vector3(28, -3.4, 77.8)]],
 	["dojo", "course", 16.0, [Vector3(38, -2.9, 45)]],
 	["quarters", "court", 13.0, [Vector3(-28, -3.4, 71), Vector3(-28, -3.4, 53)]],
 	["under", "court", 13.0, [Vector3(17, -10.4, 82), Vector3(-17, -10.4, 82)]],
-	["under", "deep", 9.0, [Vector3(-37.5, -10.4, 23)]]]
+	["under", "deep", 9.0, [Vector3(-37.5, -10.4, 23)]],
+	["under", "quarters", 6.0, [Vector3(-39, -3.2, 34.4)]],      # (the vats' gallery, and the Comb's last door)
+	["quarters", "under", 6.0, [Vector3(-39, -3.2, 34.4)]]]
 
 
 ## the joint of two zones, or nothing (then `sees` says it)
@@ -126,7 +133,7 @@ static func frames() -> Dictionary:
 const ZONES := {
 	"gorge": {"title": "The Eight Who Lean", "sub": "Whoever cut them cut the faces last. Somebody else took them off.", "grammar": "rock", "hue": "eight", "hour": 17.7, "exp": 1.0, "fog": 2.2, "sky": true, "sees": ["shell", "court"], "lux": 400, "rev": [0.6, 0.10], "bounces": 20},
 	"court": {"title": "The Lower Court", "sub": "Everything that was somebody else's comes in here", "grammar": "yard", "hue": "crimson", "hour": 18.2, "exp": 1.0, "fog": 1.8, "sky": true, "sees": ["shell", "gorge", "temple"], "lux": 60, "rev": [0.4, 0.05], "bounces": 22},
-	"temple": {"title": "The Temple of the Turned Wheel", "sub": "He has his back to you. It is not personal.", "grammar": "temple", "hue": "crimson", "hour": 19.0, "exp": 1.0, "amb": 0.04, "ambc": Color(0.42, 0.50, 0.72), "fog": 3.5, "fogc": Color(0.62, 0.58, 0.68), "sees": ["court", "kora", "shell"], "lux": 30, "rev": [0.85, 0.34], "bounces": 24},
+	"temple": {"title": "The Temple of the Turned Wheel", "sub": "He has his back to you. It is not personal.", "grammar": "temple", "hue": "crimson", "hour": 19.0, "exp": 1.0, "amb": 0.04, "ambc": Color(0.42, 0.50, 0.72), "fog": 3.5, "fogc": Color(0.62, 0.58, 0.68), "sees": ["court", "kora", "shell"], "lux": 30, "rev": [0.85, 0.34], "bounces": 22},
 	"kora": {"title": "The Kora of Masks", "sub": "The left hand to the wall. The left.", "grammar": "temple", "hue": "eight", "hour": 19.3, "exp": 1.0, "eye": 1.3, "amb": 0.05, "ambc": Color(0.42, 0.50, 0.72), "fog": 4.5, "sees": ["temple", "mouth"], "lux": 25, "rev": [0.6, 0.24], "bounces": 16},
 	"mouth": {"title": "The Mouth", "sub": "The ninth one is a door", "grammar": "rock", "hue": "crimson", "hour": 19.6, "exp": 1.0, "amb": 0.03, "ambc": Color(0.42, 0.50, 0.72), "fog": 7.0, "sees": ["kora", "s2", "shell"], "lux": 15, "rev": [0.95, 0.46], "bounces": 22},
 	"under": {"title": "The Charity", "sub": "Nobody in it has ever been sold", "grammar": "works", "hue": "none", "hour": 20.0, "exp": 1.0, "fog": 8.0, "sees": ["kora", "deep"], "lux": 10, "rev": [0.9, 0.44], "bounces": 18},

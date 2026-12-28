@@ -73,4 +73,27 @@ the key from the deed beside it at the one place where the deed is the end of th
 **Sculpture without a sculptor.** Faces are height fields painted in numpy, figures are distance fields meshed in numpy, stones are balls cut by planes. Cloth is none of these: thin things are sheets of the
 kit. Masonry of rounded discs reads as stacked shells; a slab must have split along its bed.
 
+**A looking test must draw together what the game draws together, and stand where it looks.** Two of the zones decide by the visitor's own place which neighbours they show. Asked with nobody there, the
+test reported seven hundred holes in one passage that had none; and with each zone alone it passed what only two together get wrong: the shell's black podium drawn right across the course's last door, its
+front wall across the shoe room, the temple's floor across the opening in the Abbot's ceiling, a gate whose two leaves belonged to the zone that is not drawn from the other side. A wall is a line from above, so no
+flood sees it either: `krator/look_audit.gd` now asks as well what one goes *through sideways* (`across`, on in this house's walk test, off in the Sanctum's).
+
+**"Joined" is no proof of a way.** The stair inside the walls was joined to everything from the first day, by the guests' stairs: ledges of its hulls, a slab in the pillar, a missing sill and a post in every one of
+its own seven doorways went unseen until the test asked for a *short* way between two stops (`--part=house`).
+
+**A picture does not show what is inside out.** The palate of the Mouth and its tongue were turned the wrong way through every picture: what lay behind was dark red, too. So were the gilt lip of every coffer, the
+edge of the Abbot's table, the insides of bells and hoods, a boat, the coals of a brazier. Three rules found them faster than eyes: an inside runs from its rim down to the middle, an underside from the middle out and
+down to the rim, an outside from its foot up to the top; a script that reads the profiles lists every one that falls. What a room is, in letters, out of its triangles (`../sanctum/tools/peep.py`: a view; `floor.py`: a map of what one
+would step on) showed in a minute a metre-wide hole at each of the cavern's two doors, which no picture had, because it is dark there.
+
+**The kit's openings have habits.** One that is higher than its wall gets no lintel; one with a stepped head has a plain box for a body; a frame over a wall that steps back is hollow behind; a sill is laid at exactly the height
+one says, in the plane of the floor that was there already; a reveal ends where the wall does, whatever depth one asks for.
+
+**A cure lands beside something.** Every round of cures made two or three new faults, most of them a face a millimetre from another. The same tools, the same evening. And a checker that ends with code 0 has not said that it
+found nothing, nor is yesterday's list today's: look into the file, and at its hour.
+
+**Fire needs range.** A flame whose colours are all about 1 comes out of the tone curve as parchment. What is hot must be ten times as strong as its edge, and only its small heart hot; coals are a dark crust with thin cracks.
+
+**Few robes need cloth.** Every figure within seven metres had its robe simulated, two to seven milliseconds each. Three are enough, the nearest three: the first rule that was tried kept the first three in the list, and its own test said so.
+
 **What is lit, alone and symmetrical is read as a sign.** Look at every such thing with the eyes of somebody who has not been told.

@@ -102,10 +102,10 @@ static func _rock() -> Dictionary:
 static func _cave(z: Node3D, k: Kit) -> void:
 	var o := _rock()
 	var at := {"at": V(0, -8.0), "step": 0.5, "high": 4.2, "lean": 0.03,
-		"holes": [[W(0, 1.9, -16.0), W(1.95, 2.3, 2.2)], [W(0, 5.9, -16.0), W(2.7, 1.6, 2.2)]]}      # (where its throat goes through, and the room behind its eyes)
+		"holes": [[W(0, 1.9, -16.0), W(1.95, 2.3, 2.2)], [W(0, 5.9, -16.0), W(3.05, 1.6, 2.2)]]}      # (where its throat goes through, and the room behind its eyes, as far as its boards)
 	Crag.wall(k, "n.rockd", Crag.rounded(PackedVector2Array([V(6.2, 0.1), V(10.0, 0.0), V(10.0, -16.6), V(-10.0, -16.6), V(-10.0, 0.0), V(-6.2, 0.1)]), 3.2), -2.7, 14.6, o.merged(at))
 	# over and beside the way in
-	Crag.wall(k, "n.rockd", PackedVector2Array([V(-8.4, 0.2), V(8.4, 0.2)]), 6.6, 14.8, o.merged({"at": V(0, -8.0), "step": 0.5, "body": false, "ledges": []}, true))
+	Crag.wall(k, "n.rockd", PackedVector2Array([V(-8.4, 0.2), V(8.4, 0.2)]), 7.22, 14.8, o.merged({"at": V(0, -8.0), "step": 0.5, "body": false, "ledges": []}, true))
 	Crag.vault(k, "n.rockd", -10.4, -17.0, 10.4, 0.9, 15.2, {"amp": 2.6, "size": 5.0, "seed": 9, "strata": 0.0, "brim": 4.0, "drop": 4.6})
 	k.sol_box(-10.5, 11.0, 0.2, 10.5, 15.0, 1.2)
 	k.flat("n.rockd", rect(-10.6, -17.2, 10.6, 0.6), -2.62)
@@ -114,9 +114,10 @@ static func _cave(z: Node3D, k: Kit) -> void:
 	P.clears(z, "water.mouth", Vector3(0.018, 0.060, 0.052))
 	# the way in: from the kora's own wall to the rock, a frame of black stone, and the lintel's teeth are the kora's
 	for s: float in [-1.0, 1.0]:
-		k.sb("n.blk", minf(s * 4.5, s * 6.4), -0.6, -0.55, maxf(s * 4.5, s * 6.4), 7.0, 1.46, 0.03, "b")
+		k.sb("n.blk", minf(s * 4.5, s * 6.8), -0.6, -0.55, maxf(s * 4.5, s * 6.8), 7.0, 1.46, 0.03, "b")
 		k.bx("n.giltb", minf(s * 4.49, s * 4.52), 0.0, -0.34, maxf(s * 4.49, s * 4.52), 7.0, -0.28, 0.0, "tb")
 	k.bx("n.blk", -6.4, 7.0, -0.55, 6.4, 8.3, 1.46, 0.03, "")
+	k.bx("n.blk", -6.4, 7.0, -1.66, 6.4, 7.46, -0.50, 0.03, "s")      # (a brow of the same stone, which the rock over it stands on: hanging free, the rock showed the kora its back)
 	k.bx("n.blk", -6.7, 8.3, -0.75, 6.7, 8.62, 1.46, 0.03, "")
 	k.flat("f.temple", rect(-4.52, -1.45, 4.52, 1.46), 0.0)
 	k.sb("n.bas", -5.0, -2.5, -1.55, 5.0, -0.004, 0.0, 0.03, "b")
@@ -327,7 +328,7 @@ static func _face(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:      # what holds it to the rock: raking struts, and planks between them
 		for q: Array in [[W(3.45, 1.2, -15.2), W(3.9, -1.0, -17.2)], [W(3.5, 5.2, -15.0), W(3.8, 2.2, -17.2)], [W(3.0, 8.6, -15.2), W(3.4, 5.6, -17.2)]]:
 			k.tube("n.beam", PackedVector3Array([(q[0] as Vector3) * W(s, 1, 1), (q[1] as Vector3) * W(s, 1, 1)]), 0.13, 8, true)
-		k.wall("n.tar", V(minf(s * 2.75, s * 4.2), -15.55), V(maxf(s * 2.75, s * 4.2), -15.55), 0.06, -0.4, 9.0, [], {"at": V(0, -18.0), "solid": false})
+		k.wall("n.tar", V(minf(s * 2.75, s * 4.2), -15.55), V(maxf(s * 2.75, s * 4.2), -15.55), 0.06, -0.4, 9.0, [], {"at": V(0, -18.0), "solid": false, "back": true})
 	# one cannot walk into it
 	k.sol_box(-4.9, -2.6, -16.6, -2.1, 10.0, -13.2)
 	k.sol_box(2.1, -2.6, -16.6, 4.9, 10.0, -13.2)
@@ -364,7 +365,7 @@ static func _tongue(k: Kit) -> void:
 			var y := lerpf(_tongue_y(zz), ramp, smoothstep(0.55, 0.95, absf(u))) - 0.035 * exp(-pow(u * 7.0, 2.0)) - 0.24 * pow(absf(u), 5.0) + 0.012 * sin(u * 9.0) * sin(zz * 5.0)
 			row.append(W(u * w, y, zz))
 		rows.append(row)
-	k.sheet("n.tongue", rows, false, 1.0)
+	k.sheet("n.tongue", rows, false, -1.0)      # (rows go south, columns east: looked at from above it was its lower side, and nobody saw it)
 	var under: Array = []
 	for q: int in rows.size():
 		var row: PackedVector3Array = rows[q]
@@ -374,7 +375,7 @@ static func _tongue(k: Kit) -> void:
 				var t := c / 8.0
 				u.append(W(lerpf(row[0].x, row[20].x, t), lerpf(row[0].y, row[20].y, t) - 0.32 * sin(PI * t), row[0].z))
 			under.append(u)
-	k.sheet("n.tongue", under, false, -1.0)
+	k.sheet("n.tongue", under, false, 1.0)
 	for q: Array in [[-18.6, -13.05, 0.60], [-13.05, -12.0, 0.455], [-12.0, -10.95, 0.31], [-10.95, -9.9, 0.165], [-9.9, -8.75, 0.02]]:
 		var hw := 1.22 if float(q[1]) > -12.9 else 0.95
 		k.sol_box(-hw, -0.4, q[0], hw, float(q[2]) - 0.02, q[1])
@@ -389,7 +390,7 @@ static func _palate(k: Kit) -> void:
 	var rows: Array = []
 	for r in 31:
 		var t := r / 30.0
-		var zz := lerpf(-13.55, -18.75, t)
+		var zz := lerpf(-13.55, -18.605, t)      # (to the wall's own face and no farther: what stood out of it was seen from outside)
 		var w := lerpf(1.75, 1.42, smoothstep(0.0, 0.5, t))
 		var h := lerpf(3.05, 2.76, t) - 0.10 * absf(sin(t * PI * 9.0)) * (1.0 - t)
 		var row := PackedVector3Array()
@@ -399,8 +400,26 @@ static func _palate(k: Kit) -> void:
 			var si := pow(maxf(0.0, sin(a)), 0.55)
 			row.append(W(-co * w, 0.52 + h * si, zz))
 		rows.append(row)
-	k.sheet("n.gum", rows, false, 1.0)
+	k.sheet("n.gum", rows, false, -1.0)      # (seen from below: rows go north, columns over from the west)
+	var last: PackedVector3Array = rows[30]      # the corners of the door in the rock, over and beside its arch
+	for c in 28:
+		if absf(last[c + 1].x - last[c].x) > 0.002:
+			k.quad("n.gum", last[c], last[c + 1], W(last[c + 1].x, 3.36, last[c + 1].z), W(last[c].x, 3.36, last[c].z), Vector3.FORWARD)
 	k.flat("n.gum", rect(-1.75, -18.7, 1.75, -13.4), 0.50)
+	# its lower lip's inner side, down into the water, and the insides of its cheeks, from the teeth round to the first arch: beside the tongue one had looked past it all into nothing
+	k.quad("n.gum", W(-1.75, -0.6, -13.4), W(1.75, -0.6, -13.4), W(1.75, 0.50, -13.4), W(-1.75, 0.50, -13.4), Vector3.BACK)
+	for s: float in [-1.0, 1.0]:
+		var cheek: Array = []
+		for r in 14:
+			var y := lerpf(-0.6, 3.40, r / 13.0)
+			var si := pow(clampf((y - 0.52) / 3.05, 0.0, 1.0), 1.0 / 0.55)
+			var x := 1.75 * pow(sqrt(1.0 - si * si), 0.62)
+			var row := PackedVector3Array()
+			for c in 8:
+				var t := c / 7.0
+				row.append(W(s * lerpf(x, 2.95, t), y, lerpf(-13.40 if y < 0.5 else -13.55, -13.68, t) - 0.42 * sin(PI * t) * (0.85 + 0.15 * sin(y * 7.0))))
+			cheek.append(row)
+		k.sheet("n.gum", cheek, false, s)
 	k.sol_box(-3.0, -0.4, -18.6, -1.40, 3.4, -14.2)
 	k.sol_box(1.40, -0.4, -18.6, 3.0, 3.4, -14.2)
 
@@ -476,6 +495,21 @@ static func _skin(k: Kit, line: Array, w: float, side: Vector3) -> void:
 	k.sheet("n.gum", rows, false, 1.0 if N.y < 0.0 else -1.0)
 
 
+## the wall round the first ring of such a skin, looking out toward -z: over its arch and beside it, as wide as `half` to both sides and as high as `top`
+static func _collar(k: Kit, key: String, xf: Transform3D, w: float, h: float, half: float, top: float) -> void:
+	k.push(xf)
+	var r := w * 0.5
+	for side: Vector3 in [Vector3.FORWARD, Vector3.BACK]:      # (and from within the tube, past its first ring)
+		var d := 0.0 if side.z < 0.0 else 0.003
+		for j in 12:
+			var a := PI - PI * j / 12.0
+			var b := PI - PI * (j + 1) / 12.0
+			k.quad(key, W(cos(a) * r, h - r + sin(a) * r, d), W(cos(b) * r, h - r + sin(b) * r, d), W(cos(b) * r, top, d), W(cos(a) * r, top, d), side)
+		for s: float in [-1.0, 1.0]:
+			k.quad(key, W(s * r, -0.1, d), W(s * half, -0.1, d), W(s * half, top, d), W(s * r, top, d), side)
+	k.pop()
+
+
 ## a runner of felt on a stair, in the frame of Kit.stair (up toward -z)
 static func _runner(k: Kit, x0: float, y0: float, z0: float, w: float, rise: float, run: float, n: int) -> void:
 	var rows: Array = []
@@ -506,10 +540,10 @@ static func _throat(z: Node3D, k: Kit) -> void:
 	k.stair("n.bas", 0.0, 0.0, 0.0, 2.8, 4.9 / 30.0, 0.30, 30)
 	_runner(k, 0.0, 0.0, 0.0, 1.5, 4.9 / 30.0, 0.30, 30)
 	k.pop()
-	k.sol_floor(rect(-13.7, -21.4, -11.1, -18.5), 5.5, 0.4)
-	k.flat("n.bas", rect(-13.7, -21.4, -11.1, -18.5), 5.5)
+	k.sol_floor(rect(-13.7, -21.4, -11.1, -18.3), 5.5, 0.4)
+	k.flat("n.bas", rect(-13.7, -21.4, -11.1, -18.33), 5.5)      # (as far as the first riser of the gullet: there was a slit a hand wide before it)
 	k.flat("c.tongue", rect(-13.15, -20.75, -11.1, -19.25), 5.513)
-	k.flat("c.tongue", rect(-13.15, -20.75, -11.65, -18.5), 5.514)
+	k.flat("c.tongue", rect(-13.15, -20.75, -11.65, -18.36), 5.514)
 	k.flat("c.tongue", rect(-2.35, -20.75, 0.75, -19.25), 0.613)
 	k.flat("c.tongue", rect(-0.75, -19.25, 0.75, -18.4), 0.614)
 	var line: Array = []
@@ -524,27 +558,36 @@ static func _throat(z: Node3D, k: Kit) -> void:
 		var q := s - 0.5 if s < -20.0 else s
 		k.sol_box(-13.9 if s < -20.0 else -10.95, 0.0, q, -1.45, 10.0, q + 0.5)      # (the south one ends where the gullet begins)
 	# the end of it: a landing in the rock, where it turns
-	k.wall("n.gum", V(-13.6, -21.4), V(-13.6, -18.6), 0.5, 5.0, 9.2, [], {"at": V(-12, -20)})
-	k.wall("n.gum", V(-13.6, -21.4), V(-11.0, -21.4), 0.5, 5.0, 9.2, [], {"at": V(-12, -20)})
+	k.wall("n.gum", V(-13.604, -21.5), V(-13.604, -18.6), 0.5, 5.0, 9.2, [], {"at": V(-12, -20)})
+	k.wall("n.gum", V(-13.7, -21.404), V(-11.0, -21.404), 0.5, 5.0, 9.2, [], {"at": V(-12, -20)})
 	k.flat("n.gum", rect(-13.7, -21.5, -11.0, -18.5), 9.2, false)
-	k.quad("n.gum", W(-11.2, 8.6, -21.4), W(-11.2, 8.6, -18.6), W(-11.2, 9.25, -18.6), W(-11.2, 9.25, -21.4), Vector3.LEFT)
+	_collar(k, "n.gum", k.at(W(-11.195, 5.5, c), PI * 0.5), 2.77, 3.63, 1.42, 3.76)
+	k.sol_cyl(W(-11.2, 5.5, -18.68), 0.17, 2.2)      # (the last rib's leg)
+	# where a tube of skin begins, the wall round its arch: at the gullet's foot, and behind the face; and the fauces, two pillars of gum in the way out over the tongue
+	_collar(k, "n.gum", k.at(W(-12.4, 5.5, -18.755)), 2.37, 3.135, 1.22, 3.72)
+	_collar(k, "n.dry", k.at(W(-1.995, 0.6, c), -PI * 0.5), 2.77, 3.685, 1.42, 3.76)
+	k.put(_rib(k, 2.62, 2.66), k.at(W(0, 0.6, -18.62)))
 	# behind the face it is high: the rock is left as it was found, and rungs go up to the eyes
-	k.wall("n.dry", V(1.7, -21.4), V(1.7, -18.6), 0.5, 0.0, 10.2, [], {"at": V(0, -20)})
-	k.wall("n.dry", V(-2.05, -21.4), V(1.7, -21.4), 0.5, 0.0, 10.2, [], {"at": V(0, -20)})
-	k.wall("n.dry", V(-2.05, -18.6), V(1.7, -18.6), 0.4, 0.0, 10.2, [{"s": 2.05, "w": 2.8, "h": 2.7, "y": 0.6, "deep": 0.4}, {"s": 2.05, "w": 1.1, "h": 2.1, "y": 4.42, "deep": 0.4}], {"at": V(0, -20), "revkey": "n.tar"})
+	k.wall("n.dry", V(1.7, -21.5), V(1.7, -18.6), 0.5, 0.0, 10.2, [], {"at": V(0, -20)})
+	k.wall("n.dry", V(-2.05, -21.404), V(1.8, -21.404), 0.5, 0.0, 10.2, [], {"at": V(0, -20)})
+	k.wall("n.dry", V(-2.05, -18.596), V(1.7, -18.596), 0.4, 0.0, 10.2, [{"s": 2.05, "w": 2.8, "h": 2.7, "y": 0.6, "deep": 0.4}, {"s": 2.05, "w": 1.1, "h": 2.104, "y": 4.416, "deep": 0.4, "nosill": true}], {"at": V(0, -20), "revkey": "n.tar", "back": true, "backkey": "n.dry"})
 	k.wall("n.dry", V(-2.05, -21.4), V(-2.05, -18.6), 0.4, 4.2, 10.2, [], {"at": V(0, -20)})
+	for s: float in [-1.0, 1.0]:      # (its two ends: from the loft, which is wider, one looked into it)
+		var e := 1.70 if s > 0.0 else -2.05
+		k.quad("n.dry", W(e, 4.3, -18.6), W(e, 4.3, -18.19), W(e, 10.2, -18.19), W(e, 10.2, -18.6), W(s, 0, 0))
 	k.flat("n.dry", rect(-2.2, -21.5, 1.8, -18.5), 10.2, false)
 	var foot := W(1.30, 0.6, -20.6)
 	var top := W(0.0, 4.44, -17.3)
 	for j in 14:
 		k.tube("n.iron", PackedVector3Array([W(1.71, 1.0 + 0.30 * j, -20.85), W(1.52, 0.99 + 0.30 * j, -20.85), W(1.52, 0.99 + 0.30 * j, -20.35), W(1.71, 1.0 + 0.30 * j, -20.35)]), 0.014, 6)
-	k.bx("n.plank", -1.95, 4.32, -21.3, 1.65, 4.42, -18.7, 0.0, "")      # a loft over the landing; the rungs come up through its corner
+	k.bx("n.plank", -1.95, 4.32, -21.3, 1.65, 4.42, -18.62, 0.0, "")      # a loft over the landing; the rungs come up through its corner
 	k.sol_floor(rect(-1.95, -21.3, 1.65, -18.7), 4.42, 0.1)
 	k.bx("n.tar", 0.98, 4.42, -21.2, 1.62, 4.46, -20.1, 0.0, "b")
 	# inside the head: planks between two beams, the back of the carving, and two holes with the red light in them
 	k.bx("n.plank", -2.7, 4.32, -18.62, 2.7, 4.42, -14.35, 0.0, "")
 	k.sol_floor(rect(-2.7, -18.65, 2.7, -14.35), 4.42, 0.1)
 	O.rail(k, V(-2.6, -14.45), V(2.6, -14.45), 4.42, {"fill": "x.bars", "h": 1.0})
+	k.bx("n.plank", -2.7, 4.22, -14.37, 2.7, 4.29, -13.28, 0.004, "")      # (boards laid on beyond the rail: over it one looked down on the roof of the mouth)
 	# ... and the thirty-first lantern, which hangs in the skull: it is what the eyes have in them at night
 	var inner := O.lantern(k, 2.05, 0.24, 0.55, "p.lant")
 	k.put(inner, k.at(W(0.0, 9.35, -15.0)))
@@ -556,6 +599,25 @@ static func _throat(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.sol_box(minf(s * 2.6, s * 3.0), 4.4, -18.6, maxf(s * 2.6, s * 3.0), 7.0, -14.3)
 		k.bx("n.beam", s * 2.62 - 0.08, 4.42, -18.6, s * 2.62 + 0.08, 4.62, -14.4, 0.006, "")
+		# the sides of the head: boards somebody put up, no two of a height, with the red water's light in the cracks between them
+		for j in 21:
+			var zz := -18.58 + 0.207 * j
+			var up := 9.22 - 0.34 * P.h1(j, 830 + int(s)) - (0.5 if j in [6, 15] else 0.0)
+			k.bx("n.plank", s * 2.74 - 0.018 + 0.010 * (P.h1(j, 832) - 0.5), 4.36, zz, s * 2.74 + 0.018, up, zz + 0.199 - 0.012 * P.h1(j, 834), 0.004, "b")
+		k.quad("gd.crimson", W(s * 2.80, 4.36, -18.6), W(s * 2.80, 4.36, -14.3), W(s * 2.80, 9.3, -14.3), W(s * 2.80, 9.3, -18.6), W(-s, 0, 0))      # (that light: out there is only the back of a cave)
+		for y: float in [5.35, 7.05, 8.55]:
+			k.bx("n.beam", minf(s * 2.66, s * 2.72), y - 0.06, -18.6, maxf(s * 2.66, s * 2.72), y + 0.06, -14.3, 0.006, "")
+		for j in 6:      # ... and between those and the wall one came through
+			var xa := lerpf(1.60 if s > 0.0 else 1.95, 2.78, j / 6.0)
+			var xb := lerpf(1.60 if s > 0.0 else 1.95, 2.78, (j + 1) / 6.0) - 0.006
+			k.bx("n.plank", minf(s * xa, s * xb), 4.36, -18.60 - 0.010 * P.h1(j, 836 + int(s)), maxf(s * xa, s * xb), 9.30 - 0.20 * P.h1(j, 838 + int(s)), -18.565, 0.004, "b")
+	# a lid of boards over the back of it, as low as its brow: over them there is only rock, seen from behind
+	for j in 11:
+		var y := 7.42 + 0.014 * P.h1(j, 840)
+		k.bx("n.plank", -2.72 + 0.4945 * j, y, -18.60, -2.72 + 0.4945 * j + 0.487, y + 0.035, -14.80 - 0.16 * P.h1(j, 841), 0.004, "t")
+	k.flat("n.tar", rect(-2.74, -18.6, 2.74, -14.98), 7.472, false)
+	for zz: float in [-18.40, -16.65, -15.02]:
+		k.bx("n.beam", -2.72, 7.27, zz - 0.06, 2.72, 7.425, zz + 0.06, 0.008, "ew")
 	z.call("use", foot + W(0.20, 1.0, 0.0), "Climb up behind the eyes", func(_c: Dictionary) -> bool:
 		host.call("haul_in", z.get("id"), [foot, W(1.25, 2.2, -20.6), W(1.2, 4.6, -20.6), W(0.6, 4.46, -19.6), top], 4.2, {"look": W(-1.99, 6.05, -12.0)})
 		host.call("sound", "ladder", z.transform * foot, 0.7)
@@ -611,7 +673,7 @@ static func _gullet(z: Node3D, k: Kit) -> void:
 		k.pop()
 	# the wall it comes out through, and its door
 	k.wall("n.blk", V(-13.6, 1.0), V(-11.2, 1.0), 0.45, 15.0, 19.0, [{"s": 1.2, "w": 1.8, "h": 2.6, "y": 15.0, "deep": 0.45, "nosill": true}], {"at": V(-12.4, 5.0), "revkey": "n.lac"})
-	k.wall("n.gum", V(-13.6, 0.55), V(-11.2, 0.55), 0.02, 15.0, 19.0, [{"s": 1.2, "w": 1.8, "h": 2.6, "y": 15.0, "nosill": true}], {"at": V(-12.4, -5.0)})
+	k.wall("n.gum", V(-13.6, 0.55), V(-11.2, 0.55), 0.02, 15.0, 19.0, [{"s": 1.2, "w": 1.808, "h": 2.604, "y": 15.0, "nosill": true}], {"at": V(-12.4, -5.0)})
 	k.push(k.at(W(x, 15.0, 1.0)))
 	O.frame(k, 1.8, 2.6, {"hue": "crimson", "out": 0.40})
 	k.pop()
@@ -655,7 +717,7 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 	k.sol_floor(rect(-13.6, 1.0, -6.6, 3.6), 15.0, 0.25)
 	k.sol_floor(rect(-9.0, 3.5, -6.6, 12.0), 15.0, 0.25)
 	k.flat("f.board", rect(-13.6, 1.0, -6.6, 3.6), 15.0)
-	k.flat("f.board", rect(-9.0, 3.6, -6.6, 11.8), 15.0)
+	k.flat("f.board", rect(-9.0, 3.6, -6.6, 11.602), 15.0)
 	k.flat("n.beam", L, 14.80, false)
 	# what it stands on: four beams, and struts down to the wall-heads of the kora
 	for q: Array in [[-13.6, 1.50, -6.5, 1.50], [-13.6, 3.55, -8.9, 3.55]]:

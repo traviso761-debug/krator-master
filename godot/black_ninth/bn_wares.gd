@@ -347,10 +347,10 @@ static func draw(id: String, k: Kit) -> void:
 			k.lathe("n.gilt", PackedVector2Array([V(0, 0), V(0.019, 0), V(0.021, 0.004), V(0.017, 0.030), V(0.009, 0.036), V(0.012, 0.042), V(0.008, 0.050), V(0, 0.051)]), 16)
 		"handwheel":
 			k.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(0, 0.034, 0)))
-			k.lathe("n.pale", PackedVector2Array([V(0, 0.10), V(0.008, 0.10), V(0.009, 0.0), V(0, 0.0)]), 10)
-			k.lathe("n.mantra", PackedVector2Array([V(0.033, -0.004), V(0.033, -0.062)]), 20)
-			k.lathe("n.gilt2", PackedVector2Array([V(0.0, 0.002), V(0.036, 0.002), V(0.036, -0.006), V(0.033, -0.006)]), 20)
-			k.lathe("n.gilt2", PackedVector2Array([V(0.033, -0.060), V(0.036, -0.060), V(0.036, -0.068), V(0.010, -0.078), V(0, -0.090)]), 20)
+			k.lathe("n.pale", PackedVector2Array([V(0, 0.0), V(0.009, 0.0), V(0.008, 0.10), V(0, 0.10)]), 10)
+			k.lathe("n.mantra", PackedVector2Array([V(0.033, -0.062), V(0.033, -0.004)]), 20)
+			k.lathe("n.gilt2", PackedVector2Array([V(0.033, -0.006), V(0.036, -0.006), V(0.036, 0.002), V(0.0, 0.002)]), 20)
+			k.lathe("n.gilt2", PackedVector2Array([V(0, -0.090), V(0.010, -0.078), V(0.036, -0.068), V(0.036, -0.060), V(0.033, -0.060)]), 20)
 			k.pop()
 		"quill":
 			var p := PackedVector3Array()

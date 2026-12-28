@@ -62,7 +62,7 @@ const NOTES := [
 		"text": "*No. 319.* The ninth lamp. There is nothing in front of it; I have put my hand there. The arrows are ours, a hundred and four of them, and every one is beside him.\n\nHe sweeps from the left to the right. In the morning the floor there is clean."},
 	{"kind": "look", "id": "weight", "name": "The weight", "say": "Look at the weight", "sub": "It goes down as fast as a day does", "p": Vector3(-5.9, 1.2, -31.4), "toward": Vector3(-6.75, 1.4, -32.5), "reach": 2.2, "box": [-7.5, 0.0, -32.95, -5.95, 3.5, -32.1],
 		"text": "*No. 323.* What drives them. It is half a pair of millstones from the Shelf; the miller has the other half.\n\nIt is wound at four in the morning by whoever was last the evening before. There is always somebody who was last. That is how it was arranged."},
-	{"kind": "look", "id": "posts", "name": "The striking posts", "say": "Look at the posts", "sub": "Three arms and a leg", "p": Vector3(5.6, 1.4, -10.6), "toward": Vector3(6.25, 1.2, -9.2), "reach": 2.2, "first": 0.12, "box": [5.9, 0.0, -9.55, 6.75, 1.78, -8.85],
+	{"kind": "look", "id": "posts", "name": "The striking posts", "say": "Look at the posts", "sub": "Three arms and a leg", "p": Vector3(5.6, 1.4, -10.6), "toward": Vector3(6.25, 1.2, -9.2), "reach": 2.2, "first": 0.36, "box": [5.9, 0.0, -9.55, 6.75, 1.78, -8.85],
 		"text": "*No. 324 to 331.* Eight posts, and they strike back; that is what the arms are for. Whoever is hit has hit too hard.\n\nThe ninth is next door. Something happened to his elbow."},
 	{"kind": "look", "id": "roof", "name": "The storm", "say": "Look up", "sub": "It has been about to break for a long time", "p": Vector3(0.0, 1.7, -17.0), "toward": Vector3(0.0, 9.6, -17.02), "reach": 2.4, "view": true, "box": [-6.3, 8.5, -23.3, 6.3, 10.2, -10.7],
 		"text": "The painter was told to stop one stroke before the lightning. He asked where it would have struck.\n\nOne notices that nobody trains here in the middle."},
@@ -397,7 +397,7 @@ static func _floor(k: Kit) -> void:
 	k.flat("f.boardk", rect(-1.2, -36.8, 1.2, NORTH), 0.0)
 	k.flat("f.boardk", rect(-10.1, COURT_Z - 1.3, -8.0, COURT_Z + 1.3), 0.0)
 	k.flat("f.boardk", rect(8.0, ARMS_Z - 0.8, 9.4, ARMS_Z + 0.8), 0.0)
-	k.flat("f.boardk", rect(8.0, BONES_Z - 0.65, 9.4, BONES_Z + 0.65), 0.0)
+	k.flat("f.boardk", rect(8.0, BONES_Z - 0.65, 9.4, BONES_Z + 0.65), 0.0)      # (over it the wall's own sill, and the bonesetter's boards)
 	k.sol_floor(rect(-10.1, -36.8, 9.4, 0.0), 0.0, 0.5)
 	var f := rect(FELT[0], FELT[1], FELT[2], FELT[3])
 	k.flat("d.felt", f, 0.022)
@@ -427,14 +427,15 @@ static func _walls(z: Node3D, k: Kit) -> void:
 	k.walls("n.ganch", ring, 1.0, 7.40, TOP, {}, {"at": at, "solid": false})
 	# the way out to the course, and the way in from the court
 	for s: float in [-1.0, 1.0]:
-		k.quad("n.wash", W(s * 1.2, 0, NORTH), W(s * 1.2, 0, -36.8), W(s * 1.2, 3.0, -36.8), W(s * 1.2, 3.0, NORTH), W(-s, 0, 0))
+		k.quad("n.wash", W(s * 1.2, 0, NORTH - 1.0), W(s * 1.2, 0, -36.8), W(s * 1.2, 3.0, -36.8), W(s * 1.2, 3.0, NORTH - 1.0), W(-s, 0, 0))
 		k.sol_box(minf(s * 1.2, s * 2.0), 0.0, -36.8, maxf(s * 1.2, s * 2.0), 3.0, NORTH - 1.0)
-		k.quad("n.wash", W(-8, -0.5, COURT_Z + s * 1.3), W(-11, -0.5, COURT_Z + s * 1.3), W(-11, 3.4, COURT_Z + s * 1.3), W(-8, 3.4, COURT_Z + s * 1.3), W(0, 0, -s))
+		k.quad("n.wash", W(-9, -0.5, COURT_Z + s * 1.3), W(-10.652, -0.5, COURT_Z + s * 1.3), W(-10.652, 3.4, COURT_Z + s * 1.3), W(-9, 3.4, COURT_Z + s * 1.3), W(0, 0, -s))
 		k.sol_box(-11.0, -0.5, minf(COURT_Z + s * 1.3, COURT_Z + s * 2.0), -9.0, 3.4, maxf(COURT_Z + s * 1.3, COURT_Z + s * 2.0))
-	k.quad("n.lac", W(-1.2, 3.0, NORTH), W(1.2, 3.0, NORTH), W(1.2, 3.0, -36.8), W(-1.2, 3.0, -36.8), Vector3.DOWN)
-	k.quad("n.lac", W(-8, 3.4, COURT_Z - 1.3), W(-11, 3.4, COURT_Z - 1.3), W(-11, 3.4, COURT_Z + 1.3), W(-8, 3.4, COURT_Z + 1.3), Vector3.DOWN)
+	k.quad("n.lac", W(-1.2, 3.0, NORTH - 1.0), W(1.2, 3.0, NORTH - 1.0), W(1.2, 3.0, -36.8), W(-1.2, 3.0, -36.8), Vector3.DOWN)
+	k.quad("n.lac", W(-9, 3.4, COURT_Z - 1.3), W(-11, 3.4, COURT_Z - 1.3), W(-11, 3.4, COURT_Z + 1.3), W(-9, 3.4, COURT_Z + 1.3), Vector3.DOWN)
+	k.quad("n.lac", W(-10.99, 2.9, COURT_Z + 1.3), W(-10.99, 2.9, COURT_Z - 1.3), W(-10.99, 3.4, COURT_Z - 1.3), W(-10.99, 3.4, COURT_Z + 1.3), Vector3.RIGHT)      # (over the court's leaves, which are half a metre lower than this: the wall there has no back)
 	k.push(k.at(W(-8, 0, COURT_Z), PI * 0.5))
-	O.frame(k, 2.6, 3.4, {"hue": "violet"})
+	O.frame(k, 2.6, 3.4, {"hue": "violet", "thru": 0.11})
 	k.pop()
 	P.gates(z, "Court", Transform3D(Basis(Vector3.UP, PI * 0.5), W(-8.62, 0, COURT_Z)), 2.6, 3.4, {"hue": "violet", "near": 2.4})
 	k.push(k.at(W(0, 0, NORTH)))
@@ -447,7 +448,8 @@ static func _walls(z: Node3D, k: Kit) -> void:
 		k.pop()
 		P.gates(z, q[3], Transform3D(Basis(Vector3.UP, -PI * 0.5), W(8.70, 0, q[0])), q[1], q[2], {"hue": "violet", "near": 2.0, "one": q[3] == "Bones"})
 		for s: float in [-1.0, 1.0]:
-			k.quad("n.wash", W(8, 0, float(q[0]) + s * float(q[1]) * 0.5), W(9.4, 0, float(q[0]) + s * float(q[1]) * 0.5), W(9.4, q[2], float(q[0]) + s * float(q[1]) * 0.5), W(8, q[2], float(q[0]) + s * float(q[1]) * 0.5), W(0, 0, -s))
+			var e := float(q[0]) + s * (float(q[1]) * 0.5 - 0.003)      # (three millimetres in front of the wall's own black reveal)
+			k.quad("n.wash", W(8.02, 0, e), W(9.38, 0, e), W(9.38, q[2], e), W(8.02, q[2], e), W(0, 0, -s))
 
 
 static func _roof(k: Kit) -> void:
@@ -456,7 +458,7 @@ static func _roof(k: Kit) -> void:
 	for q: PackedVector2Array in [rect(-8, NORTH, 8, WHEEL.y - 6.35), rect(-8, WHEEL.y + 6.35, 8, 0), rect(-8, WHEEL.y - 6.35, -6.35, WHEEL.y + 6.35), rect(6.35, WHEEL.y - 6.35, 8, WHEEL.y + 6.35)]:
 		k.flat("d.storm", q, TOP, false)
 	k.push(k.at(W(WHEEL.x, 0, WHEEL.y)))
-	O.ceiling(k, [["sq", 6.35, TOP], ["star", 5.1, 8.95], ["oct", 4.0, 9.4], ["star", 2.8, 9.8], ["circ", 1.9, 10.2]], "k.violet", {"soffits": ["d.storm", "n.lac"], "hz": 1.0, "axle": 1.4})
+	O.ceiling(k, [["sq", 6.35, TOP], ["star", 4.25, 8.95], ["oct", 3.9, 9.4], ["star", 2.55, 9.8], ["circ", 1.9, 10.2]], "k.violet", {"soffits": ["d.storm", "n.lac"], "hz": 1.0, "axle": 1.4})
 	k.pop()
 	for z: float in BEAMS:
 		O.beam(k, V(-8, z), V(8, z), 8.0, 0.6, 0.5, {"hue": "violet", "bay": 2.6})
@@ -771,6 +773,7 @@ static func _north(z: Node3D, k: Kit) -> void:
 	k.pop()
 	k.tube("n.rope", PackedVector3Array([W(0.02, 2.72, 0.145), W(0.02, 1.30, 0.145)]), 0.017, 6)
 	k.push(k.at(W(0.02, 0.62, 0.145)))
+	k.sol_cyl(W(0, 0, 0), 0.23, 0.56)
 	k.lathe("n.stone", PackedVector2Array([V(0.0, 0.0), V(0.20, 0.0), V(0.235, 0.05), V(0.22, 0.44), V(0.16, 0.54), V(0.0, 0.56)]), 14)
 	k.lathe("n.iron", PackedVector2Array([V(0.236, 0.12), V(0.244, 0.13), V(0.240, 0.20), V(0.232, 0.21)]), 14)
 	k.tube("n.iron", PackedVector3Array([W(0, 0.54, 0), W(0, 0.68, 0)]), 0.018, 6)
@@ -798,7 +801,7 @@ static func _north(z: Node3D, k: Kit) -> void:
 		g.push(Transform3D(Basis(Vector3.BACK, TAU * j / 8.0), Vector3.ZERO))
 		g.bx("n.iron", 0.05, -0.016, -0.014, 0.43, 0.016, 0.014, 0.003)
 		g.pop()
-	g.lathe_z("n.iron", W(0, 0, 0.05), 0.075, 0.10, 16)
+	g.lathe_z("n.iron", W(0, 0, -0.05), 0.075, 0.10, 16)
 	var wheel: Node3D = z.call("mover", "ClockWheel", g, Transform3D(Basis.IDENTITY, W(-6.75 + 0.0, 2.72, -32.30)))
 	z.call("tick", func(_dt: float) -> void:
 		var t: float = (z.get_meta("greet") as Dictionary)["t"]
@@ -1034,8 +1037,8 @@ static func _sand(z: Node3D, k: Kit) -> void:
 	for q: Array in [[-0.40, -1.02, -0.37, 1.02], [0.37, -1.02, 0.40, 1.02], [-0.37, -1.02, 0.37, -0.99], [-0.37, 0.99, 0.37, 1.02]]:
 		k.bx("n.iron", q[0], 0.55, q[1], q[2], 0.74, q[3], 0.004)
 	k.bx("n.iron", -0.33, 0.13, -0.62, 0.33, 0.16, 0.62, 0.004)
-	k.lathe_at("g.ember", V(0.0, 0.0), PackedVector2Array([V(0.0, 0.215), V(0.16, 0.20), V(0.28, 0.165)]), 14)
-	k.lathe_at("g.ember", V(0.02, -0.38), PackedVector2Array([V(0.0, 0.20), V(0.14, 0.19), V(0.23, 0.165)]), 12)
+	k.lathe_at("g.ember", V(0.0, 0.0), PackedVector2Array([V(0.28, 0.165), V(0.16, 0.20), V(0.0, 0.215)]), 14)
+	k.lathe_at("g.ember", V(0.02, -0.38), PackedVector2Array([V(0.23, 0.165), V(0.14, 0.19), V(0.0, 0.20)]), 12)
 	var rows: Array = []
 	for r in 33:
 		var row := PackedVector3Array()

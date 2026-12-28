@@ -818,11 +818,11 @@ static func _six(z: Node3D, k: Kit, host: Node) -> void:
 		var q: Vector2 = at[j]
 		k.push(k.at(W(q.x, 0, q.y), 0.05 * (h1(j, 61) - 0.5)))
 		k.put(_bale(k, 0), k.at(W(0, 0, -0.10), 0.04 * (h1(j, 62) - 0.5)))
-		k.put(Beds.sack(k, 1, "c.sack"), k.at(W(0.0, 0.512 + 0.115, -0.12), 0.10 * (h1(j, 63) - 0.5)))
+		k.put(Beds.sack(k, 1, "c.sack"), k.at(W(0.0, 0.504, -0.12), 0.10 * (h1(j, 63) - 0.5)))
 		k.put(Beds.keg(k, 0.16, 0.36, "n.plank", "n.brz"), k.at(W(0.24, 0, 0.56), 6.0 * h1(j, 64)))
 		for i in 6:
 			k.put(_brick(k), k.at(W(-0.21 + 0.004 * (i % 2), 0.053 * (i / 2), 0.475 + 0.142 * (i % 2)), 0.03 * (h1(j * 6 + i, 65) - 0.5)))
-		top = 0.512 + 0.238
+		top = 0.504 + 0.296
 		k.put(P.bowl(k, "n.white", 0.052), k.at(W(0.02, top, -0.12)))
 		k.sol_box(-0.46, 0.0, -0.59, 0.46, top, 0.74)
 		k.pop()
@@ -844,7 +844,7 @@ static func _six(z: Node3D, k: Kit, host: Node) -> void:
 	pot.tube("n.white", Kit.bend(PackedVector3Array([W(-0.066, 0.112, 0), W(-0.135, 0.122, 0), W(-0.138, 0.046, 0), W(-0.078, 0.040, 0)]), 0.03, 4), 0.008, 7)
 	var spot := func(i: int) -> Vector3:      # (on a heap it stands beside the cup)
 		var q: Vector2 = at[i]
-		return W(q.x, 0.0, q.y) if i == 5 else W(q.x + 0.16, top - 0.012, q.y - 0.10)
+		return W(q.x, 0.0, q.y) if i == 5 else W(q.x + 0.15, top - 0.026, q.y - 0.11)
 	var n: Node3D = z.call("mover", "Pot", pot, k.at(spot.call(5), 0.5))
 	var st := {"at": 5, "t": 1.0, "from": spot.call(5)}
 	var said := ["It looks well there. It would look as well on any of the others.", "There, too.", "This is the best of the heaps now, by one pot.", "He will see it from the gate.",
@@ -1061,7 +1061,7 @@ static func _left_over(k: Kit, _m: Object) -> void:
 		k.bx("n.beam", 0.53, -0.080, -0.035, 0.605, 0.080, 0.035, 0.004, "tb")
 		k.bx("n.iron", 0.603, -0.081, -0.036, 0.618, 0.081, 0.036, 0.0, "tb")
 		k.pop()
-	k.lathe_z("n.beam", W(0, 0, 0.10), 0.095, 0.20, 16, true)
+	k.lathe_z("n.beam", W(0, 0, -0.10), 0.095, 0.20, 16, true)
 	k.pop()
 	k.pop()
 	k.sol_box(26.3, 0.0, 81.2, 27.5, 1.25, 82.0)
@@ -1157,7 +1157,7 @@ static func _hearth(z: Node3D, k: Kit, host: Node, c: Vector2) -> void:
 	k.push(k.at(W(0, 2.22, 0)))
 	k.lathe("bell.old", PackedVector2Array([V(1.300, 0.0), V(1.312, 0.05), V(1.290, 0.12), V(1.225, 0.24), V(1.160, 0.42), V(1.120, 0.60), V(1.092, 0.62), V(1.092, 0.66), V(1.118, 0.68), V(1.080, 1.02), V(1.050, 1.32), V(1.028, 1.34), V(1.028, 1.38), V(1.045, 1.40), V(1.000, 1.66), V(0.900, 1.86), V(0.700, 2.00), V(0.420, 2.08), V(0.30, 2.09), V(0.30, 2.09)]), 64)
 	k.lathe("wall.soot", PackedVector2Array([V(1.220, 0.0), V(1.215, 0.12), V(1.120, 0.40), V(1.050, 0.75), V(0.980, 1.35), V(0.900, 1.72), V(0.640, 1.90), V(0.30, 1.96)]), 48, 0.0, TAU, true)
-	k.lathe("bell.old", PackedVector2Array([V(1.220, 0.0), V(1.300, 0.0)]), 64, 0.0, TAU, true)
+	k.lathe("bell.old", PackedVector2Array([V(1.220, 0.0), V(1.300, 0.0)]), 64)
 	for j in 32:
 		var a := TAU * j / 32.0
 		k.put(O.boss(k, 0.040), Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, -0.10), W(sin(a) * 1.066, 1.16, cos(a) * 1.066)))
@@ -1226,7 +1226,7 @@ static func _hearth(z: Node3D, k: Kit, host: Node, c: Vector2) -> void:
 		plan.append(V(lerpf(-0.94, 0.94, t), -float(pear.call(t)) - 0.03))
 	bd.prism("n.beam", plan, 0.0, 0.05, {"bot": true})
 	bd.bx("n.iron", -0.90, 0.05, -0.06, 0.4, 0.062, 0.06, 0.003, "b")
-	bd.lathe_at("n.iron", V(-0.25, 0.0), PackedVector2Array([V(0.0, 0.10), V(0.13, 0.10), V(0.13, 0.055)]), 12)
+	bd.lathe_at("n.iron", V(-0.25, 0.0), PackedVector2Array([V(0.13, 0.055), V(0.13, 0.10), V(0.13, 0.10), V(0.0, 0.10)]), 12)
 	k.push(k.at(b))
 	k.prism("n.beam", plan, 0.67, 0.72, {"bot": true})
 	k.pop()

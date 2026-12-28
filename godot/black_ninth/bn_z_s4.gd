@@ -253,7 +253,8 @@ static func _pool(k: Kit, s: float) -> void:
 		p.reverse()
 	var i := Kit.inset(p, 0.17)
 	k.prism("n.bas", Kit.inset(p, 0.025), 0.0, 0.40, {"top": false})
-	k.prism("n.bas", p, 0.40, 0.46, {"top": false, "bot": true})
+	k.prism("n.bas", p, 0.40, 0.46, {"top": false})
+	k.band("n.bas", p, Kit.inset(p, 0.025), 0.40, false)
 	k.band("n.bas.b", p, i, 0.46)
 	for j in p.size():
 		var a := i[j]
@@ -627,7 +628,7 @@ static func _pots(z: Node3D, k: Kit) -> void:
 				6: k.put(Herbs.clump(k, "lf.lace", 0.52, 0.72, 8, 1), k.at(W(0, y, -0.20)))
 				7: k.put(Herbs.stalk(k, "lf.hemlock", 0.72, 1.02, 2), k.at(W(0, y, -0.20), 0.6))
 		else:
-			k.lathe_at("n.dung", V(0, -0.20), PackedVector2Array([V(0.105, 0.0015), V(0.125, 0.0025), V(0.145, 0.0015)]), 26)
+			k.lathe_at("n.dung", V(0, -0.20), PackedVector2Array([V(0.145, 0.0015), V(0.125, 0.0025), V(0.105, 0.0015)]), 26)
 		k.put(P.tag(k), k.at(W(0.30, 0.10, 0.155), 0.0))
 		k.pop()
 	# the water for them: a crock, a dipper, a stool on which whoever talks to them sits
@@ -681,9 +682,10 @@ static func _tea(z: Node3D, k: Kit) -> void:
 		O.valance(k, "c.green", -6.93, -5.57, 2.73, 0.24, s * 2.25)
 	for x: float in [-9.58, -7.0, -5.50]:
 		k.bx("n.lac", x - 0.05, 2.76, z0 - 0.10, x + 0.05, 2.86, z1 + 0.10, 0.010, "")
-	k.flat("n.reed", rect(x0, z0 - 0.05, x1 + 0.05, z1 + 0.05), 2.875, false)
+	k.flat("n.reed", rect(x0, z0 - 0.05, x1 + 0.105, z1 + 0.05), 2.875, false)
 	O.eave(k, PackedVector2Array([V(x0, z0 - 0.02), V(x1 + 0.10, z0 - 0.02), V(x1 + 0.10, z1 + 0.02), V(x0, z1 + 0.02)]), 2.87, 0.56, {"at": V(-7.5, -12.0), "boss": 0.0, "deep": 0.62, "twig": "n.twigk", "tip": "n.giltb"})
 	k.flat("n.slate", rect(x0, z0 - 0.4, x1 + 0.48, z1 + 0.4), 3.432)
+	k.flat("n.slate", rect(x0, z0 - 0.4, x1 + 0.48, z1 + 0.4), 3.4285, false)
 	for j in 14:      # the moss on its roof, and what has sown itself there
 		k.put(Herbs.clump(k, ["lf.frond", "lf.ivy", "lf.lace"][j % 3], 0.6, 0.42, 7, j % 3), k.at(W(lerpf(x0 + 0.4, x1 + 0.2, h1(j, 41)), 3.43, lerpf(z0 - 0.2, z1 + 0.2, h1(j, 42))), j * 1.2))
 	for j in 7:
@@ -1013,8 +1015,9 @@ static func outside(k: Kit, tread := "n.worn4") -> void:
 	k.wall("n.wall", V(-FACE, FACE), V(FACE, FACE), 0.35, 0.0, 7.0, [{"s": FACE + DOORX, "w": 1.30, "h": 2.40, "nosill": true}], {"at": V(0, 30), "revkey": "n.lac"})
 	for q: Array in [[-5.35, 2.55], [-1.52, 4.75], [2.55, 6.55]]:
 		k.push(k.at(W(q[0], float(q[1]) - 0.95, FACE)))
-		O.window(k, 0.72, 1.10, {"hue": "green", "hood": true, "y": 0.0, "back": 0.0, "paper": "p.green", "lattice": "x.step"})
+		O.window(k, 0.72, 1.10, {"hue": "green", "hood": true, "y": 0.0, "back": -0.012, "paper": "p.green", "lattice": "x.step"})
 		k.pop()
+		k.sol_box(float(q[0]) - 0.80, float(q[1]) + 0.47, FACE, float(q[0]) + 0.80, float(q[1]) + 1.0, FACE + 0.48)      # (the hood is at the height of a head)
 	# the deck, on the roof of the storey below
 	k.bx("n.lac", -11.35, -0.30, FACE - 0.05, FX, -0.012, z1 + 0.10, 0.012, "tn")
 	k.flat("f.boardk", rect(-11.35, FACE - 0.05, FX + 0.02, z1 + 0.10), 0.0)
@@ -1032,7 +1035,7 @@ static func outside(k: Kit, tread := "n.worn4") -> void:
 	k.stair(tread, 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
 	k.pop()
 	k.bx("n.lac", TOPX, 6.70, 12.30, 7.70, 7.0 - 0.006, z1 + 0.10, 0.010, "tn")
-	k.flat("f.boardk", rect(TOPX - 0.02, 12.28, 7.70, z1 + 0.10), 7.0)
+	k.flat("f.boardk", rect(TOPX - 0.02, 12.28, 7.70, z1 + 0.10), 7.004)
 	k.sol_box(TOPX, 6.7, 12.2, 7.70, 7.0, z1 + 0.10)
 	for s: float in [-1.0, 1.0]:      # (on both sides of the next storey's door its wall, which the shell draws)
 		k.sol_box(UPDOOR + minf(s * 0.66, s * 2.4), 7.0, 11.9, UPDOOR + maxf(s * 0.66, s * 2.4), 9.6, 12.30)
@@ -1094,11 +1097,11 @@ static func _out(z: Node3D, k: Kit) -> void:
 	var z1: float = SZ[1]
 	# the passage through the wall, and its door
 	for s: float in [-1.0, 1.0]:
-		k.quad("n.tar", W(DOORX + s * 0.65, 0, HALF - 0.02), W(DOORX + s * 0.65, 0, FACE), W(DOORX + s * 0.65, 2.4, FACE), W(DOORX + s * 0.65, 2.4, HALF - 0.02), W(-s, 0, 0))
+		k.quad("n.tar", W(DOORX + s * 0.653, 0, HALF - 0.02), W(DOORX + s * 0.653, 0, FACE), W(DOORX + s * 0.653, 2.41, FACE), W(DOORX + s * 0.653, 2.41, HALF - 0.02), W(-s, 0, 0))      # (3 mm behind the reveals of the two walls it goes through)
 		k.sol_box(DOORX + minf(s * 0.65, s * 1.0), 0.0, HALF, DOORX + maxf(s * 0.65, s * 1.0), 2.4, FACE)
 		for zz: float in [10.75, 11.80]:
 			k.bx("n.beam", DOORX + minf(s * 0.65, s * 0.57), 0.0, zz - 0.06, DOORX + maxf(s * 0.65, s * 0.57), 2.4, zz + 0.06, 0.008, "tb")
-	k.quad("n.tar", W(DOORX - 0.65, 2.4, HALF - 0.02), W(DOORX + 0.65, 2.4, HALF - 0.02), W(DOORX + 0.65, 2.4, FACE), W(DOORX - 0.65, 2.4, FACE), Vector3.DOWN)
+	k.quad("n.tar", W(DOORX - 0.66, 2.403, HALF - 0.02), W(DOORX + 0.66, 2.403, HALF - 0.02), W(DOORX + 0.66, 2.403, FACE), W(DOORX - 0.66, 2.403, FACE), Vector3.DOWN)
 	for zz: float in [10.75, 11.80]:
 		k.bx("n.beam", DOORX - 0.65, 2.28, zz - 0.06, DOORX + 0.65, 2.4, zz + 0.06, 0.008, "tew")
 	k.flat("f.boardk", rect(DOORX - 0.66, HALF - 0.03, DOORX + 0.66, FACE + 0.02), 0.003)
@@ -1181,7 +1184,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# what the green steps of the ceiling let down, on the tops of everything
 	z.call("area", W(0, 6.30, 0), Vector3.DOWN, 5.4, 5.4, Color(0.60, 1.0, 0.50), 0.10, 9.0, {"shadow": true, "spec": 0.0, "fog": 0.0, "att": 0.4})
 	# the passage, and out of doors
-	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.9, 3.4, {"shadow": false, "spec": 0.12, "fog": 0.15, "att": 1.0})
+	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.95, 3.05, {"shadow": false, "spec": 0.12, "fog": 0.15, "att": 1.0})
 	for q: Array in [[-9.85, 2.10], [-5.6, 4.55], [-1.52, 6.65], [5.95, 8.95]]:
 		z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": false, "spec": 0.15, "fog": 0.10, "att": 0.9})
 	z.call("bounce", W(0, 3.1, 0), W(20.4, 7.0, 20.4), {"energy": 1.0, "prop": 0.7, "without": ["flame", "p.oil"]})

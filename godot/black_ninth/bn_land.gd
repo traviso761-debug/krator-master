@@ -134,6 +134,9 @@ static func ground(x: float, z: float, under := false) -> float:
 	var rib := _box(x, z, [38.6, 10.0, 11.0, 36.5])
 	if rib < 14.0:
 		y = maxf(y, lerpf(y, 10.6 + 1.7 * noise("rib", 27, 8.0, 3, true).get_noise_2d(x, z) + 0.045 * (30.0 - z), 1.0 - smoothstep(-1.0, 9.0, rib + 3.0 * noise("rough", 21, 23.0, 5, true).get_noise_2d(z, x))))
+	# (toward the dojo it was quarried down, till that house's eave went over it)
+	if z > 36.5 and z < 60.0 and x > 25.0 and x < 64.0:
+		y = minf(y, lerpf(14.0, lerpf(5.6, 1.6, smoothstep(45.0, 50.0, x)), smoothstep(36.5, 42.4, z)))
 	# the shoulder the stair goes up by, and the ridge the road comes over
 	if z > 126.0 and z < 300.0:
 		var sx := stair_x(z)
@@ -273,7 +276,7 @@ static func _mesh(st: Array, name: String, key: String, z: Node3D) -> MeshInstan
 
 
 ## what the house's own builders draw instead (x0, z0, x1, z1): the courts, the houses, the temple with its terrace, the cleft of the course
-const HOLES := [[-53.4, 83.0, 53.4, 129.6], [-59.4, 58.2, -30.6, 83.5], [-46.6, 32.6, -30.6, 58.6], [-30.8, 37.6, 30.8, 83.5], [30.4, 44.6, 56.4, 81.6], [-25.2, -25.2, 25.2, 38.2], [31.4, -25.0, 44.6, 45.0], [-15.4, -26.6, -4.6, -13.0]]
+const HOLES := [[-53.4, 83.0, 53.4, 129.6], [-59.4, 58.2, -30.6, 83.5], [-46.6, 32.6, -30.6, 58.6], [-30.8, 37.6, 30.8, 83.5], [30.4, 44.6, 56.4, 81.6], [-25.2, -26.0, 25.2, 38.2], [31.4, -25.0, 44.6, 45.0], [-15.4, -26.6, -4.6, -13.0], [30.7, 37.6, 31.5, 45.2]]      # (the last: one row of the sheet between the upper court and the cleft, a fin eleven metres high)
 
 
 static func hole(x: float, z: float) -> bool:

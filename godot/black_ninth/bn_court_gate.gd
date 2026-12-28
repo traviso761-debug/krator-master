@@ -57,6 +57,12 @@ static func build(z: Node3D, k: Kit) -> void:
 static func _way(z: Node3D, k: Kit, m: RefCounted) -> void:
 	# west: open to the wheel over five metres; east: the clerk's window, his door, the board
 	k.wall("n.wash", V(-2.6, 34.9), V(-2.6, 45.1), 0.8, 0.0, H, [{"s": 5.1, "w": 5.0, "h": 5.4, "nosill": true}], {"at": V(0, 40), "revkey": "n.bas.b", "back": true, "backkey": "n.wash"})
+	if not k.has_part("blindclerk"):      # (what stands inside this wall for the two lamps on its two sides, so that neither lights the other's room: not to be seen)
+		var bl := k.part("blindclerk", 0.0)
+		for q: Array in [[34.06, 0.0, 39.38, H], [39.38, 2.32, 40.62, H], [40.62, 0.0, 41.83, H], [41.83, 0.0, 43.37, 1.04], [41.83, 2.18, 43.37, H], [43.37, 0.0, 45.94, H]]:
+			bl.bx("n.tar", 2.9, q[1], q[0], 3.1, q[3], q[2], 0.0, "")
+	k.stands("blindclerk")
+	k.put("blindclerk", Transform3D.IDENTITY)
 	k.wall("n.wash", V(2.6, 34.9), V(2.6, 45.1), 0.8, 0.0, H, [{"s": 5.1, "w": 1.2, "h": 2.3, "nosill": true}, {"s": 7.7, "w": 1.5, "h": 1.10, "y": 1.06}], {"at": V(0, 40), "revkey": "n.bas.b", "back": true, "backkey": "n.wash"})
 	k.wall("n.wash", V(-2.6, 45.1), V(2.6, 45.1), 0.01, 0.0, H, [{"s": 2.6, "w": 3.6, "h": 5.2, "nosill": true}], {"at": V(0, 40), "revkey": "n.bas.b", "solid": false})
 	k.sol_box(-2.7, 0.0, 45.1, -1.8, H, 45.9)
@@ -243,6 +249,7 @@ static func _wheel_room(z: Node3D, k: Kit, m: RefCounted) -> void:
 	O.butter_rows(k, 6.4, 2, 24)
 	k.pop()
 	k.put(B.low(k, "p.oil", 0.62, 0.125), k.at(W(-4.05, 0, 36.0), 0.3))      # (and one at its foot, for the letters)
+	k.sol_cyl(W(-4.05, 0, 36.0), 0.15, 0.66)
 	# T1: over the place where one stands to turn it the way one turns a wheel, a square in the boards that is blacker than the boards
 	k.bx("n.iron", UNDER.x - 0.36, H - 0.10, UNDER.y - 0.36, UNDER.x + 0.36, H - 0.03, UNDER.y - 0.28, 0.0, "")
 	k.bx("n.iron", UNDER.x - 0.36, H - 0.10, UNDER.y + 0.28, UNDER.x + 0.36, H - 0.03, UNDER.y + 0.36, 0.0, "")
@@ -435,6 +442,7 @@ static func _clerk(z: Node3D, k: Kit, m: RefCounted) -> void:
 	k.sb("n.lac", 3.42, 0.0, 41.42, 4.24, 1.02, 41.50, 0.01, "tb")
 	k.sb("n.lac", 3.42, 0.0, 43.70, 4.24, 1.02, 43.78, 0.01, "tb")
 	k.bx("n.plank", 3.40, 1.02, 41.36, 4.28, 1.066, 43.84, 0.012, "")
+	k.sol_box(3.42, 0.90, 41.42, 4.28, 1.12, 43.78)
 	k.push(k.at(W(3.86, 1.066, 42.30), PI * 0.5))
 	R.open_book(k, 0.62, 0.42, "leaf.ctout", "leaf.ctback", "n.hide", 0.045)
 	k.pop()
@@ -613,8 +621,8 @@ static func _glove(k: Kit) -> String:
 static func lamps(z: Node3D) -> void:
 	var own := func(l: Light3D) -> void:
 		l.set_meta("indoors", true)
-	own.call(z.call("omni", W(0.5, 3.41, 37.12), OIL, 2.5, 7.0, {"att": 1.0, "spec": 0.12, "fog": 0.5, "far": 45.0}))      # the lantern before the inner leaves and the board
+	own.call(z.call("omni", W(0.5, 3.41, 37.12), OIL, 2.5, 7.0, {"att": 1.0, "spec": 0.12, "fog": 0.5, "far": 45.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))      # the lantern before the inner leaves and the board
 	own.call(z.call("omni", W(3.24, 1.94, 42.6), OIL, 5.2, 15.0, {"att": 1.0, "shadow": true, "cube": true, "size": 0.04, "spec": 0.25, "fog": 0.8, "far": 45.0}))      # in the clerk's window: its bars lie across the way
-	own.call(z.call("omni", W(7.0, 2.15, 39.9), OIL, 4.2, 9.5, {"att": 1.0, "spec": 0.15, "fog": 0.12, "far": 40.0}))
+	own.call(z.call("omni", W(7.0, 2.15, 39.9), OIL, 4.2, 9.5, {"att": 1.0, "spec": 0.15, "fog": 0.12, "far": 40.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
 	own.call(z.call("omni", W(-9.75, 2.15, 40.0), OIL, 5.0, 10.5, {"att": 1.0, "shadow": true, "cube": true, "size": 0.12, "spec": 0.4, "fog": 0.6, "far": 45.0}))      # behind the wheel
 	own.call(z.call("omni", W(-4.05, 0.62, 36.0), OIL, 2.6, 7.5, {"att": 1.0, "spec": 0.2, "fog": 0.2, "far": 45.0}))      # at its foot: the letters

@@ -19,6 +19,7 @@ const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const Relics := preload("res://black_ninth/bn_relics.gd")
 const Crag := preload("res://black_ninth/bn_crag.gd")
+const Land := preload("res://black_ninth/bn_land.gd")
 const A := preload("res://black_ninth/bn_arms.gd")
 const Rooms := preload("res://black_ninth/bn_dojo_rooms.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
@@ -205,13 +206,12 @@ static func materials(m: Object) -> void:
 	m.call("add", "s.log", {"lib": "wood.timber", "tile": 1.7, "tint": "5e554d", "gain": 0.8, "sat": 0.6, "nscale": 0.5, "calm": 0.4, "macro_k": 0.6, "spec": 0.3})
 	m.call("add", "s.path", BnMats.rock(m, "rock.basalt.polygonal", {"tile": 2.3, "tint": Vector3(0.62, 0.60, 0.62), "nscale": 0.7, "wet": 0.35, "worn": 0.25, "rime": 0.10, "rough_mul": 0.9}))
 	var fl := ShaderMaterial.new()      # (what runs along a trough of oil: low, red, quick)
-	fl.shader = load("res://krator/fx/torch_flame.gdshader")
-	fl.set_shader_parameter("emission_strength", 0.9)
-	fl.set_shader_parameter("speed", 4.6)
-	fl.set_shader_parameter("sway_amount", 0.20)
-	fl.set_shader_parameter("color_core", Vector3(1.0, 0.36, 0.055))
-	fl.set_shader_parameter("color_mid", Vector3(0.85, 0.10, 0.008))
-	fl.set_shader_parameter("color_outer", Vector3(0.30, 0.015, 0.002))
+	fl.shader = load("res://black_ninth/shaders/bn_flame.gdshader")
+	fl.set_shader_parameter("wild", 0.85)
+	fl.set_shader_parameter("speed", 1.5)
+	fl.set_shader_parameter("core", Vector3(1.7, 0.66, 0.09))
+	fl.set_shader_parameter("mid", Vector3(0.66, 0.10, 0.002))
+	fl.set_shader_parameter("edge", Vector3(0.22, 0.012, 0.0))
 	m.call("add", "s.flame", {"mat": fl, "cast": false, "lit": 1.0, "gi": Color(0.1, 0.05, 0.02), "emit": Color(1.0, 0.42, 0.13), "e": 0.5})
 	for j in 4:
 		BnMats.page(m, "crs%d" % j, V(2.1, 0.80), [8, 9, 7, 8][j], 11.0 + 9.0 * j, {"on": "bone"})
@@ -260,13 +260,26 @@ static func _quiet(z: Node3D) -> void:
 # ------------------------------------------------------------------ the rock
 static func _cleft(z: Node3D, k: Kit) -> void:
 	var o := {"step": 0.62, "amp": 1.0, "size": 5.0, "strata": 1.25, "seed": 41, "body": false}
+	# over its head the rock goes back to the hill the cleft is in (bn_land.gd, whose sheet ends in three straight lines round it), and down under that sheet's edge
+	var brow := func(east_west: bool, at: Array) -> Callable:
+		return func(p: Vector3) -> Array:
+			var r: Array = []
+			for j in 3:
+				var q := W(at[j], 0, p.z) if east_west else W(p.x, 0, at[j])
+				q.y = Land.ground(q.x + 38.0, q.z + 44.0) + 5.0 + float([0.20, 0.12, -0.5][j])
+				r.append(q)
+			return r
 	# the east wall, all the way; it comes in overhead, till there is a strip of sky
-	Crag.wall(k, "s.rock", PackedVector2Array([V(6.5, 0.4), V(6.2, -7.0), V(5.8, -13.0), V(6.7, -21.0), V(5.7, -29.0), V(6.5, -37.0), V(6.0, -45.0), V(6.7, -53.0), V(6.3, -61.0), V(6.9, -69.5)]), PIT, RIM, o.merged({"at": V(0, -34), "lean": 0.085, "foot": 0.8, "ledges": [-1.5, 6.5, 11.0]}, true))
+	var east := Crag.wall(k, "s.rock", PackedVector2Array([V(6.5, 0.4), V(6.2, -7.0), V(5.8, -13.0), V(6.7, -21.0), V(5.7, -29.0), V(6.5, -37.0), V(6.0, -45.0), V(6.7, -53.0), V(6.3, -61.0), V(6.9, -69.5)]), PIT, RIM, o.merged({"at": V(0, -34), "lean": 0.085, "foot": 0.8, "ledges": [-1.5, 6.5, 11.0], "brow": brow.call(true, [6.25, 6.9, 7.8])}, true))
 	# the west: below the gallery, and above its roof
-	Crag.wall(k, "s.rock", PackedVector2Array([V(-5.9, -6.6), V(-6.3, -13.0), V(-5.7, -22.0), V(-6.5, -31.0), V(-5.9, -39.0), V(-6.6, -47.0), V(-6.1, -59.0)]), PIT, 4.78, o.merged({"at": V(0, -34), "seed": 97, "lean": 0.0, "foot": 0.8, "amp": 0.8, "ledges": [-1.5]}, true))
-	Crag.wall(k, "s.rock", PackedVector2Array([V(-6.9, -6.0), V(-6.7, -14.0), V(-7.0, -24.0), V(-6.6, -36.0), V(-7.0, -48.0), V(-6.7, -60.0), V(-7.1, -69.5)]), 8.55, RIM, o.merged({"at": V(0, -34), "seed": 23, "lean": 0.26, "amp": 1.1, "ledges": [11.0]}, true))
+	var west := Crag.wall(k, "s.rock", PackedVector2Array([V(-5.9, -6.6), V(-6.3, -13.0), V(-5.7, -22.0), V(-6.5, -31.0), V(-5.9, -39.0), V(-6.6, -47.0), V(-6.1, -59.0)]), PIT, 4.78, o.merged({"at": V(0, -34), "seed": 97, "lean": 0.0, "foot": 0.8, "amp": 0.8, "ledges": [-1.5], "lid": 0.8}, true))
+	Crag.wall(k, "s.rock", PackedVector2Array([V(-6.9, -6.0), V(-6.7, -14.0), V(-7.0, -24.0), V(-6.6, -36.0), V(-7.0, -48.0), V(-6.7, -60.0), V(-7.1, -69.5)]), 8.55, RIM, o.merged({"at": V(0, -34), "seed": 23, "lean": 0.26, "amp": 1.1, "foot": -0.9, "ledges": [11.0], "brow": brow.call(true, [-6.05, -6.7, -7.6])}, true))
 	# the north end
-	Crag.wall(k, "s.rock", PackedVector2Array([V(7.6, -68.4), V(3.0, -69.0), V(-2.0, -68.5), V(-7.6, -69.0)]), 4.9, RIM, o.merged({"at": V(0, -34), "seed": 61, "lean": 0.10, "amp": 1.2, "foot": 0.5}, true))
+	var north := Crag.wall(k, "s.rock", PackedVector2Array([V(7.6, -68.4), V(3.0, -69.0), V(-2.0, -68.5), V(-7.6, -69.0)]), 4.9, RIM, o.merged({"at": V(0, -34), "seed": 61, "lean": 0.10, "amp": 1.2, "foot": 0.5, "brow": brow.call(false, [-68.65, -69.3, -70.2])}, true))
+	# what one can lay a hand on, and only that: as high as a man over the way that goes by beside it (the rock comes a metre and more out of the line it was laid along)
+	Crag.lining(k, east, V(-1, 0), func(p: Vector3) -> Vector2: return V(way_y(p.z) - 0.4, way_y(p.z) + 2.2))
+	Crag.lining(k, west, V(1, 0), func(p: Vector3) -> Vector2: return V(way_y(p.z) - 0.4, minf(way_y(p.z) + 2.2, 4.70)))
+	Crag.lining(k, north, V(0, 1), func(_p: Vector3) -> Vector2: return V(4.8, 7.2))
 	# (seen from outside there is nothing behind them yet: they throw their shadow with boxes)
 	var cast: Array = z.get("cast_only")
 	cast.append([Transform3D(Basis.IDENTITY, W(8.6, 4.6, -34.0)), W(3.0, 22.0, 72.0)])
@@ -359,7 +372,7 @@ static func _begin(z: Node3D, k: Kit) -> void:
 	var y := 0.5
 	k.flat("f.yard", rect(-5.0, -7.0, 6.6, S0), y)
 	k.sol_floor(rect(-5.0, -7.0, 6.6, S0), y, 0.6)
-	Crag.wall(k, "s.rock", PackedVector2Array([V(-6.6, -6.95), V(-2.0, -7.02), V(2.0, -6.98), V(6.9, -7.0)]), PIT, y - 0.07, {"at": V(0, -34), "step": 0.55, "amp": 0.6, "size": 3.0, "seed": 7, "body": false, "foot": 0.6})
+	Crag.wall(k, "s.rock", PackedVector2Array([V(-6.6, -6.95), V(-2.0, -7.02), V(2.0, -6.98), V(6.9, -7.0)]), PIT, y - 0.07, {"at": V(0, -34), "step": 0.55, "amp": 0.6, "size": 3.0, "seed": 7, "body": false, "foot": 0.6, "lid": true})
 	k.bx("n.bas", -5.0, y - 0.16, -7.10, 6.4, y + 0.012, -6.72, 0.02, "s")
 	# the house's own wall, with the door out of the hall
 	k.wall("n.wall", V(6.6, S0), V(-5.0, S0), 0.3, y, 13.0, [{"s": 5.6, "w": 2.4, "h": 3.0, "y": y, "deep": 0.02}], {"at": V(0, -5), "revkey": "n.lac", "sillkey": "f.yard"})
@@ -425,7 +438,7 @@ static func _glass(z: Node3D, k: Kit, at: Vector3) -> void:
 	k.bx("n.bas", -0.30, 0.0, -0.17, 0.30, 0.09, 0.17, 0.014)
 	for s: float in [-1.0, 1.0]:
 		k.tube("n.iron", Kit.bend(PackedVector3Array([W(s * 0.24, 0.06, 0), W(s * 0.27, 0.70, 0), W(s * 0.27, 1.06, 0)]), 0.10, 4), 0.017, 8, true)
-		k.lathe_z("n.giltb", W(s * 0.27, 1.06, 0.020), 0.034, 0.040, 12, true)
+		k.lathe_z("n.giltb", W(s * 0.27, 1.06, -0.020), 0.034, 0.040, 12, true)
 	k.sol_box(-0.32, 0.0, -0.20, 0.32, 1.5, 0.20)
 	k.pop()
 	var bulb := PackedVector2Array([V(0.012, 0.0), V(0.016, 0.022), V(0.060, 0.070), V(0.112, 0.130), V(0.134, 0.205), V(0.126, 0.280), V(0.090, 0.330)])
@@ -486,23 +499,24 @@ static func _ledges(k: Kit) -> void:
 			x1 = 6.9
 		k.flat("s.path", rect(x0 - 0.05, zs - 0.62, x1 + 0.05, zs + 0.0), y0)
 		k.stair("n.bas", (x0 + x1) * 0.5, y0, zs - 0.45, x1 - x0, 0.14, 0.28, 4)
-		k.flat("s.path", rect(x0 - 0.05, ze, x1 + 0.05, zs - 1.55), y1)
+		k.flat("s.path", rect(x0 - 0.05, ze, x1 + 0.05, zs - 1.576), y1)
 		for c in 4 if not dam else 9:      # frost: in the corners and under the steps, where nobody treads
 			var u := (c + 0.5) / (4.0 if not dam else 9.0)
 			var x := lerpf(x0 + 0.15, x1 - 0.15, u) + 0.3 * (P.h1(c, 340 + j) - 0.5)
 			if absf(x - a) < 0.75 and absf(x - b) < 0.75 or P.h1(c, 344 + j) < 0.40:
 				continue
 			_drift(k, W(x, y1, lerpf(ze + 0.22, zs - 1.72, P.h1(c, 341 + j))), 0.16 + 0.34 * P.h1(c, 342 + j), 0.014 + 0.018 * P.h1(c, 343 + j), "s.rime")
-		k.bx("n.rub", x0 - 0.02, y0 - 0.3, ze, x1 + 0.02, y1 - 0.005, zs - 1.50, 0.02, "tbs")
+		k.bx("n.rub", x0 - 0.02, y0 - 0.3, ze, x1 + 0.02, y1 - 0.005, zs - 1.50, 0.02, "ts")
 		k.sol_box(x0, y0 - 3.0, ze, x1, y1, zs - 1.57)
 		k.sol_box(x0, y0 - 3.0, zs - 1.57, x1, y0, zs)
-		var o := {"step": 0.55, "amp": 0.55, "size": 2.6, "seed": 200 + j * 11, "body": false, "foot": 1.0, "strata": 0.9}
-		Crag.wall(k, "s.rock", PackedVector2Array([V(x0 - 0.5, zs - 0.12), V((x0 + x1) * 0.5, zs - 0.05), V(x1 + 0.5, zs - 0.12)]), PIT, y0 - 0.02, o.merged({"at": V(0, 60)}, true))
-		Crag.wall(k, "s.rock", PackedVector2Array([V(x0 - 0.5, ze + 0.12), V((x0 + x1) * 0.5, ze + 0.05), V(x1 + 0.5, ze + 0.12)]), PIT, y1 - 0.02, o.merged({"at": V(0, -160), "seed": 201 + j * 11}, true))
-		if not dam:
-			for s: float in [-1.0, 1.0]:
-				var x := x0 if s < 0.0 else x1
-				Crag.wall(k, "s.rock", PackedVector2Array([V(x - s * 0.10, zs + 0.35), V(x - s * 0.02, (zs + ze) * 0.5), V(x - s * 0.10, ze - 0.35)]), PIT, y0 - 0.02, o.merged({"at": V(s * 60.0, -34.0), "seed": 207 + j * 11 + int(s)}, true))
+		var o := {"step": 0.55, "amp": 0.55, "size": 2.6, "seed": 200 + j * 11, "body": false, "foot": 1.0, "strata": 0.9, "lid": true}
+		if dam:
+			Crag.wall(k, "s.rock", PackedVector2Array([V(x0 - 0.5, zs - 0.12), V((x0 + x1) * 0.5, zs - 0.05), V(x1 + 0.5, zs - 0.12)]), PIT, y0 - 0.02, o.merged({"at": V(0, 60)}, true))
+			Crag.wall(k, "s.rock", PackedVector2Array([V(x0 - 0.5, ze + 0.12), V((x0 + x1) * 0.5, ze + 0.05), V(x1 + 0.5, ze + 0.12)]), PIT, y1 - 0.02, o.merged({"at": V(0, -160), "seed": 201 + j * 11}, true))
+		else:      # (one skin all round it: four faces that only met at their ends were open at every corner)
+			var xm := (x0 + x1) * 0.5
+			var round_ := Crag.rounded(PackedVector2Array([V(xm, zs - 0.06), V(x1 - 0.02, zs - 0.06), V(x1 - 0.02, ze + 0.02), V(x0 + 0.02, ze + 0.02), V(x0 + 0.02, zs - 0.06), V(xm, zs - 0.06)]), 0.40)
+			Crag.wall(k, "s.rock", round_, PIT, y1 - 0.02, o.merged({"outside": true, "step": 0.45, "head": func(p: Vector2) -> float: return lerpf(y1, y0, smoothstep(ze + 0.2, ze + 0.8, p.y)) - 0.02}, true))
 		icicles(k, W(x0, y0 - 0.05, zs + 0.16), W(x1, y0 - 0.05, zs + 0.16), 9 if not dam else 24, 0.8, 80 + j)
 
 
@@ -628,8 +642,8 @@ static func _blink(z: Node3D, k: Kit) -> void:
 		lids.append(z.call("mover", "Lid%s" % ("U" if s > 0.0 else "L"), l, Transform3D(Basis(Vector3.RIGHT, 0.42).scaled(Vector3.ONE * EYE_K), EYE)))
 	for s: float in [-1.0, 1.0]:      # what it hangs in
 		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), EYE + W(s * 0.92 * EYE_K, 0, 0)))
-		k.lathe_z("n.iron", W(0, 0, 0.05), 0.12, 0.10, 16, true)
-		k.lathe_z("n.giltb", W(0, 0, 0.066), 0.055, 0.132, 12, true)
+		k.lathe_z("n.iron", W(0, 0, -0.05), 0.12, 0.10, 16, true)
+		k.lathe_z("n.giltb", W(0, 0, -0.066), 0.055, 0.132, 12, true)
 		k.pop()
 		k.tube("n.iron", Kit.bend(PackedVector3Array([EYE + W(s * 0.95 * EYE_K, 0, 0), EYE + W(s * 0.95 * EYE_K, 1.45, -0.05), EYE + W(s * 0.36, 1.85, -0.05), EYE + W(s * 0.36, 2.5, -0.05)]), 0.25, 5), 0.036, 7)
 	# the organ that the thorns come out of, on the east wall
@@ -696,7 +710,7 @@ static func _pages(z: Node3D, k: Kit) -> void:
 		var d := 5.0 / PAGES * 0.5 - 0.02
 		q.bx("s.log", -hw, -0.026, -d, hw, 0.026, d, 0.010)
 		for s: float in [-1.0, 1.0]:
-			q.panel("leaf.crs%d" % ((j * 2 + int(s > 0.0)) % 4), W(-hw + 0.05, 0.0275 * s, (d - 0.03) * s), W(hw - 0.05, 0.0275 * s, (d - 0.03) * s), W(hw - 0.05, 0.0275 * s, -(d - 0.03) * s), W(-hw + 0.05, 0.0275 * s, -(d - 0.03) * s), W(0, s, 0))
+			q.panel("leaf.crs%d" % ((j * 2 + int(s > 0.0)) % 4), W(-hw + 0.05, 0.031 * s, (d - 0.03) * s), W(hw - 0.05, 0.031 * s, (d - 0.03) * s), W(hw - 0.05, 0.031 * s, -(d - 0.03) * s), W(-hw + 0.05, 0.031 * s, -(d - 0.03) * s), W(0, s, 0))
 			q.bx("n.giltb", -hw, 0.026 * s - 0.003, s * d - 0.012, hw, 0.026 * s + 0.003, s * d + 0.0, 0.0)
 			q.tube("n.iron", PackedVector3Array([W(s * hw, 0, 0), W(s * (hw + 0.12), 0, 0)]), 0.022, 8, true)
 		leaves.append(z.call("mover", "Page%d" % j, q, k.at(W(cx, y - 0.028, page_z(j)))))
@@ -813,6 +827,7 @@ static func _kettles(z: Node3D, k: Kit) -> void:
 	for zz: float in [-29.62, -34.38]:
 		for s: float in [-1.0, 1.0]:
 			k.tube("s.log", PackedVector3Array([W(cx + s * 3.25, y - 0.55, zz), W(cx + s * 0.16, top + 0.14, zz)]), [0.105, 0.085], 8, true)
+			P.pole(k, W(cx + s * 3.25, y - 0.55, zz), W(cx + s * 0.16, top + 0.14, zz), 0.08)
 		k.tube("n.rope", PackedVector3Array([W(cx - 0.18, top + 0.05, zz - 0.10), W(cx + 0.18, top + 0.18, zz + 0.10), W(cx - 0.16, top + 0.20, zz + 0.08), W(cx + 0.18, top + 0.02, zz - 0.08)]), 0.022, 5)
 		trunk(k, zz, y - 0.62, 0.13, -6.5, 6.4, int(-zz))
 	k.tube("s.log", PackedVector3Array([W(cx, top + 0.10, -29.2), W(cx, top + 0.06, -32.0), W(cx, top + 0.10, -34.8)]), 0.115, 9, true)
@@ -1060,7 +1075,7 @@ static func _storm(z: Node3D, k: Kit) -> void:
 			p.append(c + V(cos(a), sin(a) * s) * (STORM_R - 0.10))
 		return p
 	for s: float in [1.0, -1.0]:
-		Crag.wall(k, "s.rock", half.call(s), PIT, y - 0.02, {"at": c + V(0, s * 90.0), "step": 0.5, "amp": 0.45, "size": 2.4, "seed": 301 + int(s), "foot": 1.1, "body": false, "strata": 0.9})
+		Crag.wall(k, "s.rock", half.call(s), PIT, y - 0.02, {"at": c + V(0, s * 90.0), "step": 0.5, "amp": 0.45, "size": 2.4, "seed": 301 + int(s), "foot": 1.1, "body": false, "strata": 0.9, "lid": true})
 	var disc := PackedVector2Array()
 	for j in 40:
 		disc.append(c + Vector2.from_angle(TAU * j / 40.0) * (STORM_R + 0.06))
@@ -1166,6 +1181,7 @@ static func _kindness(z: Node3D, k: Kit) -> void:
 	k.taper("n.lac", ring, h + 0.02, rect(x0 - 0.70, z0 - 0.70, x1 + 0.70, z1 + 0.70), h + 0.13, {})
 	var cz := (z0 + z1) * 0.5
 	k.taper("n.slate", rect(x0 - 0.70, z0 - 0.70, x1 + 0.70, z1 + 0.70), h + 0.13, rect(-0.75, cz - 0.10, 0.75, cz + 0.10), h + 1.42, {})
+	k.taper("n.snow", rect(x0 - 0.42, z0 - 0.42, x1 + 0.42, z1 + 0.42), h + 0.27, rect(x0 - 0.40, z0 - 0.40, x1 + 0.40, z1 + 0.40), h + 0.36, {"top": false})
 	k.taper("n.snow", rect(x0 - 0.40, z0 - 0.40, x1 + 0.40, z1 + 0.40), h + 0.36, rect(-0.80, cz - 0.15, 0.80, cz + 0.15), h + 1.50, {})
 	k.flat("n.wash", rect(x0 + 0.05, z0 + 0.05, x1 - 0.05, z1 - 0.05), h - 0.02, false)
 	for s: float in [-1.0, 1.0]:
@@ -1207,10 +1223,10 @@ static func _bell(z: Node3D, k: Kit) -> void:
 	k.stair("n.bas", 0.0, YS[6], -56.25, 2.7, 0.1425, 0.28, 8)
 	k.flat("f.yard", rect(-6.9, -69.2, 7.2, -58.49), y)
 	k.sol_floor(rect(-6.9, -69.2, 7.2, -58.49), y, 0.6)
-	var o := {"step": 0.55, "amp": 0.6, "size": 3.0, "seed": 401, "body": false, "foot": 0.8, "strata": 0.9}
+	var o := {"step": 0.55, "amp": 0.6, "size": 3.0, "seed": 401, "body": false, "foot": 0.8, "strata": 0.9, "lid": true}
 	Crag.wall(k, "s.rock", PackedVector2Array([V(-6.9, -58.45), V(-3.0, -58.52), V(3.0, -58.50), V(7.2, -58.45)]), PIT, y - 0.03, o.merged({"at": V(0, 60)}, true))
 	for s: float in [-1.0, 1.0]:
-		Crag.wall(k, "s.rock", PackedVector2Array([V(s * 1.32, -56.1), V(s * 1.42, -57.4), V(s * 1.34, -58.6)]), PIT, 3.90, o.merged({"at": V(s * 60.0, -57.0), "seed": 407 + int(s)}, true))
+		Crag.wall(k, "s.rock", PackedVector2Array([V(s * 1.32, -56.1), V(s * 1.42, -57.4), V(s * 1.34, -58.6)]), PIT, 3.90, o.merged({"at": V(s * 60.0, -57.0), "seed": 407 + int(s), "lid": 0.30}, true))
 		k.bx("n.bas", minf(s * 1.35, s * 6.9), y - 0.17, -58.80, maxf(s * 1.35, s * 6.9), y + 0.02, -58.42, 0.02)
 		# a rope on iron pins along the edge
 		for j in 4:
@@ -1242,7 +1258,7 @@ static func _bell(z: Node3D, k: Kit) -> void:
 	var q := Kit.new()
 	q.push(q.at(W(0, -1.62, 0)))
 	q.lathe("n.brz", PackedVector2Array([V(0.600, 0.0), V(0.610, 0.035), V(0.585, 0.09), V(0.540, 0.20), V(0.510, 0.38), V(0.490, 0.39), V(0.490, 0.42), V(0.505, 0.43), V(0.470, 0.66), V(0.440, 0.90), V(0.448, 0.91), V(0.448, 0.94), V(0.426, 0.95), V(0.365, 1.08), V(0.235, 1.17), V(0.0, 1.19)]), 44)
-	q.lathe("n.brz", PackedVector2Array([V(0.0, 1.08), V(0.23, 1.08), V(0.34, 1.00), V(0.40, 0.86), V(0.46, 0.38), V(0.51, 0.10), V(0.600, 0.0)]), 44, 0.0, TAU, true)
+	q.lathe("n.brz", PackedVector2Array([V(0.0, 1.08), V(0.23, 1.08), V(0.34, 1.00), V(0.40, 0.86), V(0.46, 0.38), V(0.51, 0.10), V(0.600, 0.0)]), 44)
 	for j in 24:
 		var a := TAU * j / 24.0
 		q.put(O.boss(q, 0.034), q.at(W(sin(a) * 0.450, 0.79, cos(a) * 0.450), a))
@@ -1287,6 +1303,7 @@ static func _bell(z: Node3D, k: Kit) -> void:
 	k.bx("n.giltb", -1.24, 0.755, 0.031, 1.24, 0.765, 0.036)
 	k.bx("n.giltb", -1.24, 2.235, 0.031, 1.24, 2.245, 0.036)
 	k.taper("n.slate", rect(-1.62, -0.30, 1.62, 0.36), 2.40, rect(-1.45, -0.03, 1.45, 0.03), 2.66, {})
+	k.flat("n.slate", rect(-1.62, -0.30, 1.62, 0.36), 2.401, false)
 	k.bx("n.lac", -1.60, 2.34, -0.28, 1.60, 2.41, 0.34, 0.01)
 	k.push(Transform3D(Basis(Vector3.BACK, 0.62), W(-1.12, 2.115, 0.036)))      # the first of them signs with a broom
 	k.bx("n.gilt", -0.0055, -0.02, 0.0, 0.0055, 0.125, 0.006)
@@ -1399,12 +1416,13 @@ static func _gallery(z: Node3D, k: Kit) -> void:
 	var x0 := -9.4
 	var x1 := -6.6
 	var top := 8.36
-	k.flat("f.board", rect(x0, -58.0, x1, -4.0), y)
+	k.flat("f.board", rect(x0, -58.0, x1, -4.0), y + 0.004)      # (over the terrace's flags, where the two meet)
 	k.sol_floor(rect(x0 - 0.2, -58.2, x1, -4.0), y, 0.4)
 	# back, ends, ceiling
 	k.wall("n.rub", V(x0, -4.0), V(x0, -58.0), 0.4, y, top, [], {"at": V(-7, -30)})
 	k.wall("n.rub", V(x1, -4.0), V(x0, -4.0), 0.4, y, top, [], {"at": V(-8, -20)})
 	k.wall("n.rub", V(-6.7, -6.2), V(-6.7, -4.0), 0.3, y, top, [], {"at": V(-8, -5)})
+	k.quad("n.rub", W(-6.7, 7.4, -7.40), W(-6.7, 7.4, -6.20), W(-6.7, top, -6.20), W(-6.7, top, -7.40), Vector3.LEFT)      # (over the way in from the stair)
 	k.wall("n.rub", V(x0, -58.0), V(-6.3, -58.0), 0.3, y, top, [{"s": 1.4, "w": 1.2, "h": 2.3, "y": y}], {"at": V(-8, -20), "revkey": "n.lac", "sillkey": "f.board"})
 	k.quad("n.tar", W(x0, top, -4.0), W(-6.15, top, -4.0), W(-6.15, top, -58.0), W(x0, top, -58.0), Vector3.DOWN)
 	k.bx("n.slate", -7.1, top + 0.005, -58.3, -6.05, top + 0.13, -7.9, 0.015)
@@ -1540,9 +1558,9 @@ static func _windlass(z: Node3D, k: Kit, y: float) -> void:
 		k.sb("n.tar", c.x - 0.34, y, c.z + s * 0.62 - 0.06, c.x + 0.34, y + 0.10, c.z + s * 0.62 + 0.06, 0.01)
 		for t: float in [-1.0, 1.0]:
 			k.tube("n.tar", PackedVector3Array([W(c.x + t * 0.28, y + 0.08, c.z + s * 0.62), W(c.x, y + 0.86, c.z + s * 0.62)]), 0.045, 7, true)
-	k.sol_box(c.x - 0.36, y, c.z - 0.70, c.x + 0.36, y + 0.95, c.z + 0.70)
+	k.sol_box(c.x - 0.36, y, c.z - 0.82, c.x + 0.36, y + 0.95, c.z + 0.82)
 	k.push(k.at(W(c.x, y + 0.80, c.z)))
-	k.lathe_z("s.log", W(0, 0, 0.80), 0.105, 1.60, 14, true)
+	k.lathe_z("s.log", W(0, 0, -0.80), 0.105, 1.60, 14, true)
 	for j in 13:
 		var pts := PackedVector3Array()
 		for a in 15:
@@ -1558,7 +1576,7 @@ static func _windlass(z: Node3D, k: Kit, y: float) -> void:
 	k.tube("s.log", PackedVector3Array([W(-7.05, y + 0.02, c.z), W(-6.45, y + 1.9, c.z), W(-5.15, y + 3.05, c.z)]), [0.10, 0.09, 0.07], 10, true)
 	k.tube("n.rope", PackedVector3Array([W(-7.15, 8.0, c.z), W(-5.2, y + 3.0, c.z)]), 0.014, 5)
 	k.push(k.at(W(-5.12, y + 2.94, c.z)))
-	k.lathe_z("n.iron", W(0, 0, 0.03), 0.085, 0.06, 18, true)
+	k.lathe_z("n.iron", W(0, 0, -0.03), 0.085, 0.06, 18, true)
 	k.pop()
 	k.tube("n.rope", PackedVector3Array([W(c.x + 0.09, y + 0.91, c.z), W(-6.35, y + 2.15, c.z), W(-5.18, y + 3.03, c.z), W(-5.05, y + 2.98, c.z), W(-5.02, y + 2.86, c.z), W(-5.02, y + 0.30, c.z)]), 0.018, 6)
 	k.push(k.at(W(-5.02, y + 0.30, c.z)))      # the hook: its point has been turned in, for manners
@@ -1599,7 +1617,8 @@ static func _lobby(z: Node3D, k: Kit) -> void:
 	var at := {"at": V(-9.6, -63.0), "revkey": "n.lac", "sillkey": "f.nflag"}
 	k.flat("f.nflag", rect(-12.4, -64.2, -7.2, -61.8), y)
 	k.sol_floor(rect(-13.8, -64.2, -6.2, -57.9), y, 0.5)
-	k.wall("n.wash", V(-12.4, -61.8), V(-12.4, -64.2), 1.4, y, y + h, [{"s": 1.2, "w": 1.4, "h": 2.3, "y": y}], at)
+	k.wall("n.wash", V(-12.4, -61.8), V(-12.4, -64.2), 1.4, y, y + h, [{"s": 1.2, "w": 1.4, "h": 2.3, "y": y, "deep": 0.602, "nosill": true}], at)
+	k.flat("f.nflag", rect(-13.002, -63.7, -12.38, -62.3), y + 0.004)
 	k.wall("n.wash", V(-12.4, -64.2), V(-7.2, -64.2), 0.3, y, y + h, [], at)
 	k.wall("n.wash", V(-7.2, -64.2), V(-7.2, -61.8), 0.05, y, y + h, [{"s": 1.2, "w": 1.4, "h": 2.3, "y": y, "deep": 0.004}], at)
 	k.wall("n.wash", V(-7.2, -61.8), V(-12.4, -61.8), 0.1, y, y + h, [{"s": 0.8, "w": 1.2, "h": 2.3, "y": y}], at)
@@ -1633,7 +1652,7 @@ static func _lobby(z: Node3D, k: Kit) -> void:
 	O.hanging(k, z.get("mats"), "h.bone", 0.92, 1.62, {"p": W(-9.74, y + 2.34, -61.86), "yaw": PI, "mat": {"seed": 47.0}})
 	var l := Relics.arm_lamp(k, W(-11.6, y + 2.0, -64.18), 0.32)
 	z.set_meta("lobby_lamp", l)
-	P.gates(z, "Winners", k.at(W(-13.05, y, -63.0), PI * 0.5), 1.4, 2.3, {"hue": "none", "near": 2.2})
+	# (the door itself is the kora's, bn_z_kora.gd: from there it is seen when nothing of this is drawn)
 
 
 # ------------------------------------------------------------------ what happens to one

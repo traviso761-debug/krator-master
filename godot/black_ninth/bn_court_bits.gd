@@ -204,8 +204,8 @@ static func niches(k: Kit, x0: float, x1: float, y: float, seed := 0, share := 0
 		if lit:
 			k.put(cup(k), k.at(W(x, y + 0.15, 0.19)))
 			k.put(O.flame(k, 0.024, 0.085), k.at(W(x, y + 0.235, 0.19)))
-	k.bx("n.bas.b", x0, y - 0.10, 0.0, x1, y, 0.37, 0.012, "nbew")
-	k.bx("n.bas.b", x0, y + 0.92, 0.0, x1, y + 1.02, 0.39, 0.012, "nbew")
+	k.bx("n.bas.b", x0, y - 0.10, 0.0, x1, y, 0.37, 0.012, "new")      # (their undersides are what one sees of them from the yard)
+	k.bx("n.bas.b", x0, y + 0.92, 0.0, x1, y + 1.02, 0.39, 0.012, "new")
 	k.bx("n.giltb", x0, y + 0.95, 0.38, x1, y + 0.985, 0.397, 0.0, "nbew")
 
 
@@ -346,6 +346,11 @@ static func front(k: Kit, x0: float, x1: float, y1: float, ops: Array, o := {}) 
 		at = maxf(at, c.y)
 
 
+## the body of a battered pilaster on a wall's face: hw wide each way and d deep at its foot, hw1 and d1 at the height h
+static func pier_body(k: Kit, x: float, hw: float, d: float, hw1: float, d1: float, h: float) -> void:
+	k.sol_hull(PackedVector3Array([W(x - hw, 0, 0), W(x + hw, 0, 0), W(x - hw, 0, d), W(x + hw, 0, d), W(x - hw1, h, 0), W(x + hw1, h, 0), W(x - hw1, h, d1), W(x + hw1, h, d1)]))
+
+
 ## a post of a gallery: a leg on a stone, a drawn bow over it to carry the beam (part; h to the beam's underside)
 static func post(k: Kit, h: float, span := 1.7) -> String:
 	var nm := "ct_post_%d_%d" % [roundi(h * 100.0), roundi(span * 100.0)]
@@ -372,7 +377,7 @@ static func lean_to(k: Kit, x0: float, x1: float, yw: float, ye: float, d: float
 		var x := lerpf(x0 + 0.07, x1 - 0.07, float(j) / n)
 		k.bx("n.lac", x - 0.055, -0.20, 0.0, x + 0.055, -0.05, L + 0.10, 0.008, "nt")
 		k.bx("n.giltb", x - 0.036, -0.185, L + 0.10, x + 0.036, -0.065, L + 0.108, 0.0, "n")
-	k.bx("n.slate", x0 - 0.10, 0.0, -0.05, x1 + 0.10, 0.055, L + 0.16, 0.012, "nb")
+	k.bx("n.slate", x0 - 0.10, 0.0, -0.05, x1 + 0.10, 0.055, L + 0.16, 0.012, "n")
 	if o.get("snow", true):
 		var seed: int = o.get("seed", 3)
 		var m := maxi(6, int((x1 - x0) / 0.45))
@@ -579,7 +584,7 @@ static func larch(k: Kit, h: float, seed := 0) -> String:
 		p.tube("ct.bark", PackedVector3Array([W(0, 0.16, 0), W(cos(a) * 0.30, 0.05, sin(a) * 0.30), W(cos(a) * 0.62, -0.05, sin(a) * 0.62)]), PackedFloat32Array([0.10, 0.07, 0.03]), 5)
 	var whorls := 24
 	for i in whorls:
-		var t := lerpf(0.17, 0.97, pow(i / float(whorls - 1), 0.94))
+		var t := lerpf(maxf(0.17, 2.4 / h), 0.97, pow(i / float(whorls - 1), 0.94))      # (its lowest boughs over the heads of those who walk under it)
 		var base: Vector3 = axis.call(t)
 		var R := (0.27 * h * pow(1.0 - t, 0.80) + 0.22) * (0.80 + 0.35 * h1(i, seed + 3))
 		var m := 4 + int(h1(i, seed + 4) * 2.4)
@@ -662,7 +667,8 @@ static func cart(k: Kit) -> String:
 		p.bx("n.plank", -0.55, 0.80, -1.02, 0.55, 1.12, -0.98, 0.005, "b")
 		p.tube("n.iron", PackedVector3Array([W(-0.78, 0.62, 0.10), W(0.78, 0.62, 0.10)]), 0.028, 6, true)
 		p.bx("n.plank", -0.50, 0.62, 0.04, 0.50, 0.72, 0.16, 0.005, "")
-		p.sol_box(-0.72, 0.0, -1.05, 0.72, 1.12, 1.05)
+		p.sol_box(-0.80, 0.0, -1.05, 0.80, 1.12, 1.05)
+		p.sol_box(-0.47, 0.0, -2.72, 0.47, 0.88, -1.05)      # (nobody stands between the shafts)
 	return "ct_cart"
 
 
@@ -757,6 +763,7 @@ static func stool(k: Kit, h := 0.45) -> String:
 				p.tube("n.tar", PackedVector3Array([W(-a, y, s * b), W(a, y, s * b)]), 0.010, 6, true)
 			p.tube("n.tar", PackedVector3Array([W(0, y, -b), W(0, y, b)]), 0.010, 6, true)
 			p.lathe_at("n.rope", V(-a, b), PackedVector2Array([V(0.018, y - 0.035), V(0.024, y - 0.02), V(0.024, y + 0.02), V(0.018, y + 0.035)]), 7)
+		p.sol_cyl(W(0, 0, 0), 0.17, minf(h, 0.44))      # (a high one is a clerk's: his knees are where the rest of it is)
 	return nm
 
 

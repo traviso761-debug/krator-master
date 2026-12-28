@@ -86,7 +86,7 @@ const NOTES := [
 		"text": "Thirty-one. There were thirty-two.\n\nOne of ours went to be under-cook in the Vizier's kitchen, for a fortnight. That was three years ago. He has been made pastry-cook, and nobody likes to ask for it back."},
 	{"kind": "look", "id": "moustaches", "name": "Moustaches, by rank", "say": "Look at the moustaches", "sub": "Yak, waxed", "p": Vector3(0.72, 1.95, -8.4), "toward": Vector3(0.72, 2.05, -9.1), "reach": 1.4, "box": [-0.30, 1.45, -9.2, 1.74, 2.62, -9.08],
 		"text": "A sergeant's turns down, a captain's turns up, a colonel's does both. A general has none. Nobody can say why, but a man was once found out by it."},
-	{"kind": "look", "id": "gaits", "name": "Eight ways of walking", "say": "Look at the floor", "sub": "They are let into it in bone", "p": Vector3(4.9, 0.6, 6.9), "toward": Vector3(4.7, 0.0, 6.2), "reach": 1.7, "first": 0.7, "view": true, "box": [4.0, 0.0, -8.4, 5.6, 0.01, 8.2],
+	{"kind": "look", "id": "gaits", "name": "Eight ways of walking", "say": "Look at the floor", "sub": "They are let into it in bone", "p": Vector3(4.9, 0.6, 6.9), "toward": Vector3(4.7, 0.0, 6.2), "reach": 1.7, "view": true, "box": [4.0, 0.0, -8.4, 5.6, 0.01, 8.2],
 		"text": "Anybody can put a coat on. It is the feet people know one by.\n\nA lord; a lady; a clerk; a soldier on leave; a porter; a pilgrim; a man with a bad conscience. The eighth is a man with a good one. It takes the longest to learn."},
 	{"kind": "look", "id": "dust5", "name": "Footprints", "say": "Look at the footprints", "sub": "In the dust, not in the floor", "p": Vector3(5.95, 0.4, 4.95), "toward": Vector3(6.05, 0.0, 4.75), "reach": 1.5, "view": true, "box": [5.3, 0.0, 4.2, 6.42, 0.01, 6.3],
 		"text": "Somebody goes up to the first glass, and nobody comes back from it.\n\nThe old man with the broom sweeps round them. I have never known him leave dust anywhere else."},
@@ -268,11 +268,11 @@ static func _ceiling(k: Kit) -> void:
 static func _entry(z: Node3D, k: Kit) -> void:
 	# out of the night, through three metres of wall
 	for s: float in [-1.0, 1.0]:
-		k.quad("n.tar", W(IN + s * 0.65, 0, ZH - 0.02), W(IN + s * 0.65, 0, OUT), W(IN + s * 0.65, 2.4, OUT), W(IN + s * 0.65, 2.4, ZH - 0.02), W(-s, 0, 0))
+		k.quad("n.tar", W(IN + s * 0.653, 0, ZH - 0.02), W(IN + s * 0.653, 0, OUT), W(IN + s * 0.653, 2.41, OUT), W(IN + s * 0.653, 2.41, ZH - 0.02), W(-s, 0, 0))      # (3 mm behind the reveals of the two walls it goes through)
 		k.sol_box(IN + minf(s * 0.65, s * 1.0), 0.0, ZH, IN + maxf(s * 0.65, s * 1.0), 2.4, OUT)
 		for zz: float in [10.30, 11.35]:
 			k.bx("n.beam", IN + minf(s * 0.65, s * 0.58), 0.0, zz - 0.06, IN + maxf(s * 0.65, s * 0.58), 2.4, zz + 0.06, 0.008, "tb")
-	k.quad("n.tar", W(IN - 0.65, 2.4, ZH - 0.02), W(IN + 0.65, 2.4, ZH - 0.02), W(IN + 0.65, 2.4, OUT), W(IN - 0.65, 2.4, OUT), Vector3.DOWN)
+	k.quad("n.tar", W(IN - 0.66, 2.403, ZH - 0.02), W(IN + 0.66, 2.403, ZH - 0.02), W(IN + 0.66, 2.403, OUT), W(IN - 0.66, 2.403, OUT), Vector3.DOWN)
 	k.flat("f.boardk", rect(IN - 0.66, ZH - 0.03, IN + 0.66, OUT + 0.02), 0.003)
 	k.sol_floor(rect(IN - 0.8, ZH - 0.05, IN + 0.8, OUT + 0.05), 0.0, 0.4)
 	k.push(k.at(W(IN, 0, OUT)))
@@ -847,7 +847,7 @@ static func _north(k: Kit) -> void:
 		k.put(_beard(k, ["c.fur", "w.fox", "c.fur", "w.grizzle"][j % 4], snappedf(l, 0.01), j), k.at(W(x, 2.735, 0.075), 0.10 * (h1(j, 55) - 0.5)))
 	# the noses, in a tray lined with felt; one place is empty
 	k.bx("n.lac", -0.27, 0.862, 0.09, 1.71, 0.885, 0.42, 0.004, "b")
-	k.quad("c.turquoise", W(-0.24, 0.886, 0.40), W(1.68, 0.886, 0.40), W(1.68, 0.886, 0.11), W(-0.24, 0.886, 0.11), Vector3.UP)
+	k.quad("c.turquoise", W(-0.24, 0.890, 0.40), W(1.68, 0.890, 0.40), W(1.68, 0.890, 0.11), W(-0.24, 0.890, 0.11), Vector3.UP)
 	for e: Array in [[-0.27, 0.40, 1.71, 0.42], [-0.27, 0.09, 1.71, 0.11], [-0.27, 0.09, -0.245, 0.42], [1.685, 0.09, 1.71, 0.42]]:
 		k.bx("n.lac", e[0], 0.88, e[1], e[2], 0.905, e[3], 0.003, "b")
 	for r in 4:
@@ -1048,10 +1048,11 @@ static func _behind(z: Node3D, k: Kit, st: Dictionary) -> void:
 	# the edge of the floor above, round the hole one goes up through
 	k.quad("n.lac", W(X2, H, -1.20), W(X3, H, -1.20), W(X3, 5.5, -1.20), W(X2, 5.5, -1.20), Vector3.FORWARD)
 	k.quad("n.lac", W(X2, H, HEADZ), W(X3, H, HEADZ), W(X3, 5.48, HEADZ), W(X2, 5.48, HEADZ), Vector3.BACK)
-	k.quad("n.lac", W(X2, H - 0.1, HEADZ), W(X2, H - 0.1, -1.20), W(X2, 5.5, -1.20), W(X2, 5.5, HEADZ), Vector3.RIGHT)
+	k.quad("n.lac", W(X2 + 0.003, H - 0.1, HEADZ), W(X2 + 0.003, H - 0.1, -1.20), W(X2 + 0.003, 5.5, -1.20), W(X2 + 0.003, 5.5, HEADZ), Vector3.RIGHT)
 	# the boxes behind the three windows: a wall between them and the stair, and one between each
 	var bx := 7.14
 	k.wall("n.tar", V(bx, 3.62), V(bx, -0.62), 0.05, 0.0, 2.44, [], {"at": V(6.9, 1.0), "back": true, "backkey": "n.tar", "solid": true})
+	k.quad("n.tar", W(bx + 0.02, 0, 3.62), W(bx + 0.05, 0, 3.62), W(bx + 0.05, 2.44, 3.62), W(bx + 0.02, 2.44, 3.62), Vector3.BACK)      # (its end)
 	k.wall("n.plank", V(bx + 0.02, 3.62), V(bx + 0.02, LANDZ - 0.02), 0.03, 2.40, H + 0.05, [], {"at": V(8.0, 1.0)})
 	k.wall("n.plank", V(X2 - 0.004, 5.4), V(X2 - 0.004, -1.6), 0.02, 2.40, H + 0.05, [], {"at": V(8.0, 1.0)})
 	k.flat("n.tar", rect(X1 + 0.05, -0.62, bx + 0.02, 3.62), 2.42, false)

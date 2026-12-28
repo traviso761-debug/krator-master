@@ -93,7 +93,10 @@ static func _even(path: PackedVector2Array, step: float) -> PackedVector2Array:
 
 ## o (besides out's own): at (Vector2: the side it is seen from), step (metres between its points), lean (how far each metre of height comes toward one; below
 ## nothing: away), holes [[middle Vector3, half sizes Vector3], ..] (nothing is drawn there), body (a collider, on unless false), high (how far up the collider goes),
-## foot (how much farther out it stands at its foot, a scree of it, over the first 1.5 m)
+## foot (how much farther out it stands at its foot, a scree of it, over the first 1.5 m), lid (its top is closed back to the path, .25 m or as many as it says:
+## for a face that stands under the edge of a floor and out from it, or whoever stands at the edge looks down behind it), head (Callable(Vector2 of the path) -> y:
+## its top is not the same height everywhere), outside (the path is closed, a rock that stands by itself, seen from all round), brow (Callable(Vector3 of its head)
+## -> Array of Vector3, always as many: over its head it goes on to these, back to the land it is cut into and down under that land's edge)
 static func wall(k: Kit, key: String, path: PackedVector2Array, y0: float, y1: float, o := {}) -> Array:
 	var step: float = o.get("step", 0.5)
 	var line := _even(path, step)
@@ -108,22 +111,38 @@ static func wall(k: Kit, key: String, path: PackedVector2Array, y0: float, y1: f
 			if y + d > y0 and y + d < y1:
 				ys.append(y + d)
 	ys.sort()
+	var mid := Vector2.ZERO
+	for p: Vector2 in line:
+		mid += p / m
 	var ns := PackedVector2Array()
 	for c in m:
 		var u := (line[mini(c + 1, m - 1)] - line[maxi(c - 1, 0)]).normalized()
 		var n := Vector2(-u.y, u.x)
-		if n.dot(at - line[c]) < 0.0:
+		if n.dot(line[c] - mid if bool(o.get("outside", false)) else at - line[c]) < 0.0:
 			n = -n
 		ns.append(n)
+	var head: Variant = o.get("head")
 	var rows: Array = []
 	for r in ys.size():
 		var row := PackedVector3Array()
 		for c in m:
-			var p := Vector3(line[c].x, ys[r], line[c].y)
-			var d := out(p, o) + float(o.get("lean", 0.0)) * (ys[r] - y0) + float(o.get("foot", 0.0)) * pow(1.0 - clampf((ys[r] - y0) / 1.5, 0.0, 1.0), 2.0)
+			var y := ys[r]
+			if head != null:
+				y = y0 + (y - y0) * (float((head as Callable).call(line[c])) - y0) / (y1 - y0)
+			var p := Vector3(line[c].x, y, line[c].y)
+			var d := out(p, o) + float(o.get("lean", 0.0)) * (y - y0) + float(o.get("foot", 0.0)) * pow(1.0 - clampf((y - y0) / 1.5, 0.0, 1.0), 2.0)
 			row.append(p + Vector3(ns[c].x, 0, ns[c].y) * d)
 		rows.append(row)
-	_grid(k, key, rows, Vector3(ns[m >> 1].x, 0, ns[m >> 1].y), rows[ys.size() >> 1][m >> 1], o.get("holes", []))
+	var over: Array = _brow(rows[rows.size() - 1], o) if o.has("brow") else []
+	_grid(k, key, rows + over, Vector3(ns[m >> 1].x, 0, ns[m >> 1].y), rows[ys.size() >> 1][m >> 1], o.get("holes", []))
+	var lid: Variant = o.get("lid", false)
+	if lid is float or bool(lid):
+		var w: float = lid if lid is float else 0.25
+		var back := PackedVector3Array()
+		var edge: PackedVector3Array = rows[rows.size() - 1]
+		for c in m:
+			back.append(Vector3(line[c].x - ns[c].x * w, edge[c].y, line[c].y - ns[c].y * w))
+		_grid(k, key, [back, edge], Vector3.UP, Vector3.ZERO, [])
 	if bool(o.get("body", true)):
 		var top: float = o.get("high", 3.2)
 		var c := 0
@@ -153,6 +172,53 @@ static func wall(k: Kit, key: String, path: PackedVector2Array, y0: float, y1: f
 				k.sol_hull(pts)
 			c = e
 	return rows
+
+
+## over the head of a wall, back to the land: two rows of rock that rise to it, and then the places `brow` names
+static func _brow(head: PackedVector3Array, o: Dictionary) -> Array:
+	var lines: Array = []
+	for p: Vector3 in head:
+		var to: Array = (o["brow"] as Callable).call(p)
+		var line: Array = []
+		for t: float in [0.30, 0.65]:
+			var q := p.lerp(to[0], t)
+			line.append(q + Vector3(0, 0.35 * sin(PI * t) + 0.5 * (out(q, o) / maxf(0.1, o.get("amp", 0.9)) - 0.4), 0))
+		line.append_array(to)
+		lines.append(line)
+	var rows: Array = []
+	for r in (lines[0] as Array).size():
+		var row := PackedVector3Array()
+		for line: Array in lines:
+			row.append(line[r])
+		rows.append(row)
+	return rows
+
+
+## A BODY FOR ROCK THAT IS DRAWN ALREADY (rows as wall() gives them back), where one walks beside it at different heights: for every two or three of its columns a hull
+## as far out as the rock comes between the heights `band` gives for that place (Callable(Vector3) -> Vector2; Vector2.ZERO: none), and two metres back. toward: the side
+## one is on
+static func lining(k: Kit, rows: Array, toward: Vector2, band: Callable) -> void:
+	var m := (rows[0] as PackedVector3Array).size()
+	var c := 0
+	while c < m - 1:
+		var e := mini(c + 2, m - 1)
+		var y: Vector2 = band.call((rows[0] as PackedVector3Array)[(c + e) >> 1])
+		var pts := PackedVector3Array()
+		for q in range(c, e + 1):
+			var far := -1e9
+			var at := Vector2.ZERO
+			for row: PackedVector3Array in rows:
+				var p := row[q]
+				if p.y > y.x - 0.35 and p.y < y.y + 0.35 and Vector2(p.x, p.z).dot(toward) > far:
+					far = Vector2(p.x, p.z).dot(toward)
+					at = Vector2(p.x, p.z)
+			if far > -1e8 and y != Vector2.ZERO:
+				for b: Vector2 in [at - toward * 0.05, at - toward * 2.0]:
+					pts.append(Vector3(b.x, y.x, b.y))
+					pts.append(Vector3(b.x, y.y, b.y))
+		if pts.size() >= 8:
+			k.sol_hull(pts)
+		c = e
 
 
 ## a roof: over a rectangle, y at its highest; it hangs down by its own roughness and comes down round its edges over the last `brim` metres by `drop`
@@ -218,7 +284,7 @@ static func _grid(k: Kit, key: String, rows: Array, toward: Vector3, _p: Vector3
 				b.i.append_array(PackedInt32Array([i0, i0 + m, i0 + 1, i0 + 1, i0 + m, i0 + m + 1]))
 
 
-## a stone, about r across, lying (part)
+## a stone, about r across, lying (part). One that comes up to a man's hip has a body: the hull of the twenty points of it that stand out farthest
 static func boulder(k: Kit, r: float, seed := 1, key := "n.rockd", flat := 0.84) -> String:
 	var nm := "boulder_%d_%d_%d_%s" % [roundi(r * 100.0), seed, roundi(flat * 100.0), key]
 	if not k.has_part(nm):
@@ -248,6 +314,21 @@ static func boulder(k: Kit, r: float, seed := 1, key := "n.rockd", flat := 0.84)
 				row.append(q + Vector3(0, r * flat * 0.50, 0))
 			rows.append(row)
 		p.sheet(key, rows, true, -1.0)
+		if r > 0.5:
+			var body := PackedVector3Array()
+			for i in 20:
+				var y := 1.0 - 2.0 * (i + 0.5) / 20.0
+				var d := Vector3(sqrt(1.0 - y * y) * cos(2.39996 * i), y, sqrt(1.0 - y * y) * sin(2.39996 * i))
+				var best := Vector3.ZERO
+				var far := -1e9
+				for row: PackedVector3Array in rows:
+					for q: Vector3 in row:
+						if q.dot(d) > far:
+							far = q.dot(d)
+							best = q
+				if not body.has(best):
+					body.append(best)
+			p.sol_hull(body)
 	return nm
 
 

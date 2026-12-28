@@ -191,7 +191,7 @@ static func bell(k: Kit) -> void:
 	k.push(k.at(W(0, 1.02, 0)))
 	var pr := PackedVector2Array([V(0.470, 0.0), V(0.476, 0.03), V(0.455, 0.075), V(0.425, 0.16), V(0.400, 0.30), V(0.385, 0.31), V(0.385, 0.33), V(0.396, 0.34), V(0.372, 0.52), V(0.345, 0.72), V(0.350, 0.73), V(0.350, 0.75), V(0.335, 0.76), V(0.290, 0.86), V(0.190, 0.925), V(0.0, 0.94)])
 	k.lathe("n.brz", pr, 40)
-	k.lathe("n.brz", PackedVector2Array([V(0.0, 0.86), V(0.18, 0.86), V(0.27, 0.80), V(0.31, 0.68), V(0.36, 0.30), V(0.40, 0.08), V(0.470, 0.0)]), 40, 0.0, TAU, true)
+	k.lathe("n.brz", PackedVector2Array([V(0.0, 0.86), V(0.18, 0.86), V(0.27, 0.80), V(0.31, 0.68), V(0.36, 0.30), V(0.40, 0.08), V(0.470, 0.0)]), 40)
 	for j in 24:      # a line of the Decree round it in bosses
 		var a := TAU * j / 24.0
 		k.put(O.boss(k, 0.028), k.at(W(sin(a) * 0.350, 0.62, cos(a) * 0.350), a))
@@ -294,7 +294,7 @@ static func camel_bells(k: Kit) -> void:
 		k.tube("n.hide", PackedVector3Array([W(x, -0.03, 0.0), W(x, -l, 0.0)]), 0.006, 4)
 		k.push(k.at(W(x, -l - r * 2.5, 0.0)))
 		k.lathe(["n.brz", "n.iron2", "n.gilt2"][j % 3], PackedVector2Array([V(r, 0.0), V(r * 0.96, r * 0.4), V(r * 0.74, r * 1.6), V(r * 0.45, r * 2.3), V(0.0, r * 2.5)]), 14)
-		k.lathe("n.iron", PackedVector2Array([V(0.0, r * 2.2), V(r * 0.7, r * 1.5), V(r, 0.0)]), 12, 0.0, TAU, true)
+		k.lathe("n.iron", PackedVector2Array([V(0.0, r * 2.2), V(r * 0.7, r * 1.5), V(r, 0.0)]), 12)
 		k.tube("n.iron", PackedVector3Array([W(0, r * 1.8, 0), W(0, -r * 0.25, 0)]), 0.004, 4)
 		k.ball("n.iron", W(0, -r * 0.25, 0), 0.010, 6)
 		if j % 4 == 1:
@@ -565,7 +565,7 @@ static func open_book(k: Kit, w: float, h: float, left: String, right: String, c
 ## a lectern of black lacquer, its desk sloped to whoever stands at +z: the top's middle at y 1.08
 static func lectern(k: Kit, w := 0.62, d := 0.46) -> Transform3D:
 	k.sb("n.bas", -0.26, 0.0, -0.22, 0.26, 0.08, 0.22, 0.012)
-	k.lathe("n.lac", PackedVector2Array([V(0.15, 0.08), V(0.15, 0.12), V(0.06, 0.18), V(0.05, 0.42), V(0.085, 0.50), V(0.05, 0.58), V(0.055, 0.86), V(0.12, 0.96), V(0.14, 1.0)]), 16)
+	k.lathe("n.lac", PackedVector2Array([V(0.15, 0.08), V(0.15, 0.12), V(0.06, 0.18), V(0.05, 0.42), V(0.085, 0.50), V(0.05, 0.58), V(0.055, 0.86), V(0.12, 0.96), V(0.14, 1.0), V(0.0, 1.0)]), 16)
 	for q: Array in [[0.125, 0.016], [0.50, 0.050]]:
 		k.lathe("n.giltb", PackedVector2Array([V(0.05, float(q[0]) - 0.012), V(0.088 if float(q[0]) > 0.2 else 0.152, float(q[0])), V(0.05, float(q[0]) + 0.012)]), 16)
 	var t := Transform3D(Basis(Vector3.RIGHT, 0.36), W(0, 1.06, 0.0))

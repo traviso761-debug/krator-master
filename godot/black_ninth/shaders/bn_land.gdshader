@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back, diffuse_burley;
+render_mode cull_disabled, diffuse_burley;
 // THE LAND ROUND THE HOUSE: the hill near by and the walls of the hollow kilometres off, one shader laid on by the world's own axes. Dry grass, broken
 // stone and rock by the slope and by what the builder wrote into the corners (COLOR: r gravel, g snow, b how much grows there, a how open it lies), each
 // at two scales; the small one is gone at a distance. When the sun stands behind the rim, as seen from the house, the engine's sun is put out

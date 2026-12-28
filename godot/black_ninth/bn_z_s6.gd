@@ -71,7 +71,7 @@ const NOTES := [
 		"text": "Twelve men. They come home by the ropes, and climb up there, and nobody sees them again until they are wanted.\n\nOne ought to hear breathing. One does, after a time: all of it together, as if there were only one of them."},
 	{"kind": "look", "id": "nets6b", "name": "Under the ceiling", "say": "Look up", "sub": "Somebody turns over", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "after": "guest.gone", "box": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4],
 		"text": "They are breathing each for himself. The third has thrown off his blanket. The ninth has said a name, twice, and it was a woman's.\n\nI have been eleven years in this house, and never knew that one of them snored."},
-	{"kind": "look", "id": "thread6", "name": "A black thread", "say": "Look at the thread", "sub": "It goes from his toe through the floor", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.4, "first": 1.2, "view": true, "till": "guest.gone", "box": [-5.45, 0.03, 0.05, -5.35, 2.9, 0.15],
+	{"kind": "look", "id": "thread6", "name": "A black thread", "say": "Look at the thread", "sub": "It goes from his toe through the floor", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.4, "first": 0.3, "view": true, "till": "guest.gone", "box": [-5.45, 0.03, 0.05, -5.35, 2.9, 0.15],
 		"text": "There is one on every great toe in the house. When I came I was told that it was for waking us.\n\nIt is always taut. It has never once been pulled from this end."},
 	{"kind": "look", "id": "thread6b", "name": "A black thread", "say": "Look at the thread", "sub": "It hangs", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.9, "view": true, "after": "guest.gone", "box": [-5.6, 0.03, -0.10, -5.2, 2.9, 0.3],
 		"text": "It has come up through the floor by itself, all of it, and there is nothing at the end."},
@@ -186,14 +186,14 @@ static func _shell(k: Kit) -> void:
 	for q: PackedVector2Array in [rect(-HALF - 0.05, -HALF - 0.05, HOLE[0], HALF + 0.05), rect(HOLE[2], -HALF - 0.05, HALF + 0.05, HALF + 0.05), rect(HOLE[0], -HALF - 0.05, HOLE[2], HOLE[1]), rect(HOLE[0], HOLE[3], HOLE[2], HALF + 0.05)]:
 		k.flat("f.worn6", q, 0.0)
 		k.sol_floor(q, 0.0, 0.45)
-	for q: Array in [[HOLE[0], HOLE[3], HOLE[2], HOLE[3], W(0, 0, -1)], [HOLE[0], HOLE[1], HOLE[0], HOLE[3], W(1, 0, 0)], [HOLE[2], HOLE[1], HOLE[2], HOLE[3], W(-1, 0, 0)]]:
+	for q: Array in [[HOLE[0], HOLE[3] + 0.003, HOLE[2], HOLE[3] + 0.003, W(0, 0, -1)], [HOLE[0] - 0.003, HOLE[1], HOLE[0] - 0.003, HOLE[3], W(1, 0, 0)]]:      # (its fourth side is the lacquered block below)
 		k.quad("n.tar", W(q[0], -0.62, q[1]), W(q[2], -0.62, q[3]), W(q[2], 0.0, q[3]), W(q[0], 0.0, q[1]), q[4])
 	# a kerb and a rail round the well: on its west and south sides, and the wall is the east one
 	k.bx("n.lac", HOLE[0] - 0.08, 0.0, HOLE[1], HOLE[0], 0.07, HOLE[3] + 0.08, 0.008, "b")
 	k.bx("n.lac", HOLE[0] - 0.08, 0.0, HOLE[3], HOLE[2] + 0.02, 0.07, HOLE[3] + 0.08, 0.008, "b")
 	O.rail(k, V(HOLE[0] - 0.04, HOLE[1] + 0.05), V(HOLE[0] - 0.04, HOLE[3] + 0.04), 0.0, {"bay": 1.6})
 	O.rail(k, V(HOLE[0] - 0.04, HOLE[3] + 0.04), V(HOLE[2] + 0.22, HOLE[3] + 0.04), 0.0, {"bay": 1.8, "no_first": true})
-	k.sb("n.lac", HOLE[2], -0.62, HOLE[1], HALF, 0.07, HOLE[3], 0.008, "bes")
+	k.sb("n.lac", HOLE[2] + 0.003, -0.62, HOLE[1], HALF, 0.07, HOLE[3], 0.008, "bes")
 	var o := {"at": V(0, 0), "revkey": "n.lac"}
 	var ops: Array = []
 	for x: float in SLITS:
@@ -207,7 +207,7 @@ static func _shell(k: Kit) -> void:
 
 ## four slits through three metres of wall, that climb as they go out: only a high moon gets in
 static func _slits(z: Node3D, k: Kit) -> void:
-	var a := -HALF - 0.10
+	var a := -HALF - 0.122      # (where the lining of the opening ends)
 	var b := -FACE
 	for x: float in SLITS:
 		var hw := SW * 0.5
@@ -386,6 +386,7 @@ static func _middle(k: Kit) -> void:
 	k.band("n.giltb", rect(-0.57, -7.25, 0.57, 7.15), rect(-0.55, -7.23, 0.55, 7.13), y + 0.0118)
 	for q: Array in [[-0.98, -7.02], [0.98, -7.02], [-0.98, 6.75], [0.98, 6.75]]:
 		k.put(_low(k), k.at(W(q[0], y, q[1])))
+		k.sol_cyl(W(q[0], y, q[1]), 0.15, 0.43)
 
 
 ## a paper lamp on the floor (part)
@@ -427,6 +428,7 @@ static func _places(z: Node3D, k: Kit) -> void:
 			k.tube("n.lac", PackedVector3Array([W(x, 0.700, 0.02), W(x, 0.706, zf + 0.075), W(x, 0.728, zf + 0.085)]), 0.010, 6, true)
 		k.put(Arms.sword(k), Transform3D(Basis(Vector3.BACK, PI if i % 3 == 0 else 0.0), W(0.0, 0.742, zf)))
 		k.bx("n.lac", -0.34, 0.40, 0.05, 0.34, 0.422, zf + 0.25, 0.005, "n")
+		k.sol_box(-0.50, 0.0, 0.0, 0.50, 1.20, zf + 0.25)
 		k.put(_folded(k, i % 3), k.at(W(-0.03 + 0.06 * h1(i, 4), 0.422, zf + 0.125), 0.10 * (h1(i, 6) - 0.5)))
 		k.push(k.at(W(0, 1.110, zf + 0.075), 0.0))
 		_thing(k, q[3])
@@ -486,8 +488,8 @@ static func _thing(k: Kit, what: String) -> void:
 				var r := sqrt(1.0 - y * y)
 				k.ball("n.lac", W(cos(a) * r * 0.0375, 0.036 + y * 0.0355, sin(a) * r * 0.0375), 0.0034, 5)
 		"tooth":
-			k.lathe_at("c.black", V(0, 0), PackedVector2Array([V(0.0, 0.010), V(0.040, 0.006), V(0.052, 0.003), V(0.054, 0.0)]), 16)
-			k.lathe_at("n.tooth", V(0, 0), PackedVector2Array([V(0.0, 0.034), V(0.0075, 0.031), V(0.0092, 0.022), V(0.0070, 0.012), V(0.004, 0.008)]), 10)
+			k.lathe_at("c.black", V(0, 0), PackedVector2Array([V(0.054, 0.0), V(0.052, 0.003), V(0.040, 0.006), V(0.0, 0.010)]), 16)
+			k.lathe_at("n.tooth", V(0, 0), PackedVector2Array([V(0.004, 0.008), V(0.0070, 0.012), V(0.0092, 0.022), V(0.0075, 0.031), V(0.0, 0.034)]), 10)
 		"camel":
 			k.push(k.at(W(0, 0, 0), PI * 0.5 - 0.3).scaled_local(Vector3.ONE * 0.72))
 			R.toy_camel(k)
@@ -520,7 +522,7 @@ static func _thing(k: Kit, what: String) -> void:
 			k.pop()
 		"bell":
 			k.push(Transform3D(Basis(Vector3.BACK, 0.0), W(0, 0.0, 0)))
-			k.lathe_at("n.brz", V(0, 0), PackedVector2Array([V(0.0, 0.070), V(0.012, 0.068), V(0.026, 0.052), V(0.034, 0.018), V(0.042, 0.0)]), 18)
+			k.lathe_at("n.brz", V(0, 0), PackedVector2Array([V(0.042, 0.0), V(0.034, 0.018), V(0.026, 0.052), V(0.012, 0.068), V(0.0, 0.070)]), 18)
 			k.tube("n.hide", PackedVector3Array([W(-0.012, 0.066, 0), W(-0.016, 0.092, 0), W(0.016, 0.092, 0), W(0.012, 0.066, 0)]), 0.004, 5)
 			k.pop()
 
@@ -562,6 +564,7 @@ static func _head(z: Node3D, k: Kit) -> void:
 		k.bx("n.lac", -0.62, 0.14 + 0.22 * r, 0.06, 0.62, 0.165 + 0.22 * r, 0.36, 0.005, "n")
 	for s: float in [-1.0, 1.0]:
 		k.bx("n.lac", s * 0.62 - 0.02, 0.0, 0.06, s * 0.62 + 0.02, 0.66, 0.37, 0.006, "n")
+	k.sol_box(-0.64, 0.0, 0.0, 0.64, 0.66, 0.37)
 	for i in 13:
 		var r := i / 6
 		var c := i % 6
@@ -629,7 +632,7 @@ static func _nets(z: Node3D, k: Kit) -> void:
 		nets.append([n, n.transform, i])
 		for s: float in [-1.0, 1.0]:
 			var hk := Transform3D(g.basis, W(g.origin.x, NET, g.origin.z)) * W(s * 2.05, 0, 0)
-			k.lathe_at("n.iron", V(hk.x, hk.z), PackedVector2Array([V(0.0, LOW + 0.05), V(0.030, LOW + 0.05), V(0.030, LOW + 0.012), V(0.012, NET + 0.010), V(0.0, NET + 0.004)]), 10)
+			k.lathe_at("n.iron", V(hk.x, hk.z), PackedVector2Array([V(0.0, NET + 0.004), V(0.012, NET + 0.010), V(0.030, LOW + 0.012), V(0.030, LOW + 0.05), V(0.0, LOW + 0.05)]), 10)
 			k.tube("n.iron", PackedVector3Array([W(hk.x - 0.022, NET + 0.02, hk.z), W(hk.x - 0.018, NET - 0.022, hk.z), W(hk.x + 0.018, NET - 0.022, hk.z), W(hk.x + 0.022, NET + 0.02, hk.z)]), 0.006, 6)
 			k.bx("n.lac", hk.x - 0.10, LOW + 0.02, hk.z - 0.10, hk.x + 0.10, H, hk.z + 0.10, 0.008, "t")
 		var toe := g * (_leg(side) * TOE)
@@ -899,7 +902,7 @@ static func _ladder(z: Node3D, k: Kit) -> void:
 	var q := Kit.new()
 	var L := 4.92 / cos(TILT)
 	for s: float in [-1.0, 1.0]:
-		q.lathe_at("n.pale", V(s * 0.27, 0.0), PackedVector2Array([V(0.0, L), V(0.028, L), V(0.031, 0.02), V(0.024, 0.0), V(0.0, 0.0)]), 9)
+		q.lathe_at("n.pale", V(s * 0.27, 0.0), PackedVector2Array([V(0.0, 0.0), V(0.024, 0.0), V(0.031, 0.02), V(0.028, L), V(0.0, L)]), 9)
 	for j in 15:
 		q.tube("n.pale", PackedVector3Array([W(-0.29, 0.30 + 0.32 * j, 0), W(0.29, 0.30 + 0.32 * j, 0)]), 0.017, 7, true)
 	var down := Transform3D(Basis(Vector3.RIGHT, -TILT), W(5.6, 0.01, FOOTZ))
@@ -995,9 +998,11 @@ static func _light(z: Node3D, k: Kit) -> void:
 	k.put(O.hexlamp(k, 1.95, 0.12, 0.23, "p.oil"), k.at(W(-7.95, LOW + 0.02, 7.95)))
 	z.call("omni", W(-7.95, 2.62, 7.95), FIRE, 0.80, 4.2, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.95})
 	k.put(_low(k), k.at(W(6.75, 0.0, 8.15), 0.3))
+	k.sol_cyl(W(6.75, 0.0, 8.15), 0.16, 0.43)
 	z.call("omni", W(6.75, 0.42, 8.05), FIRE, 0.95, 4.6, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.9})
 	# the east side, where their things are
 	k.put(_low(k), k.at(W(8.30, 0.0, 3.55), 0.2))
+	k.sol_cyl(W(8.30, 0.0, 3.55), 0.16, 0.43)
 	z.call("omni", W(8.18, 0.42, 3.55), FIRE, 0.60, 3.0, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.95})
 	z.call("bounce", W(0, 2.55, 0), W(18.0, 5.9, 18.0), {"energy": 1.0, "without": ["flame", "p.oil"]})
 	z.call("probe", W(0, 2.5, 0), W(17.6, 5.2, 17.6), {"off": W(-0.6, -0.9, -1.0), "interior": true})
