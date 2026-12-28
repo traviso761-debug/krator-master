@@ -226,7 +226,11 @@ static func _onto_seat(a: Animation, sk: Skeleton3D, of: PackedStringArray, work
 	var bent := []
 	for g in legs:
 		_knees(g)
-		bent.append(range(n).map(func(k: int) -> Array: return _bent(g, k, -ups[k], g.ankle[k])))
+		var to_foot := []
+		for k in n:
+			g.bend_to(k, -ups[k], g.ankle[k])
+			to_foot.append([g.bent[0], g.bent[1]])
+		bent.append(to_foot)
 	if not works:
 		_rest(a, sk, ups, legs, bent)
 	for i in legs.size():
