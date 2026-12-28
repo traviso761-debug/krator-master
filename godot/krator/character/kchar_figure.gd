@@ -1813,6 +1813,12 @@ func hold(want: Dictionary) -> void:
 			_apply_edible_step(side, 0)
 			if side == "L" and props.get(id, {}).has("string"):
 				_make_bow(holder, props[id])
+	# (over the clip's own pose: the last step has bent him over it as he carries himself, and he was bent as far again, his shoulders by 34 degrees)
+	if _in_clip() and not (lying or _lie != null or _in_a_fall()):
+		_unturn(0.0)
+		_unshift()
+		_advance(0.0)
+		skeleton.set_bone_pose_position(_hips, _hips_clip())
 	_after_clip(-1.0)
 
 
@@ -3715,8 +3721,9 @@ func _clear_trunk(Y: Vector3, P: Vector3, gl: Transform3D, S: Vector3, l1: float
 			most *= smoothstep(-0.01, 0.02, float(_arm_at(arm, P, wrist)[1]) - float(_arm_at(arm, P + way * most, wrist)[1]))
 		var need := deep - CLEAR_LEFT
 		if need > 0.0:
+			# (with the right one in deeper it comes back to where they are in alike: left where a swing had it, it stood off by how it came there)
 			var Wr := hr + way * minf(_clear, most)
-			need = maxf(0.0, deep - maxf(CLEAR_LEFT, _arm_in(cuts, Sr, Wr, r1, r2, Er - Sr, ru, ra, rb)))
+			need = deep - maxf(CLEAR_LEFT, _arm_in(cuts, Sr, Wr, r1, r2, Er - Sr, ru, ra, rb))
 		if at_once:
 			_clear = clampf(_clear + need, 0.0, most)
 		else:
@@ -10930,6 +10937,7 @@ func _links_ease(had: Array, most: float, far: float) -> bool:
 # Fast C++ skeletal animation + distance-tiered garment/prop IK for ambient crowd NPCs.
 func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 	_talk_jaw(dt)          # shut again once the talk is over (a talking figure is stepped by _process)
+	_bf_last = -1.0        # (no arm is kept off the body in this step: hold() went on from where it had kept one the last time something was put in a hand)
 	if near_ik:
 		_capes_sway(dt)
 	else:

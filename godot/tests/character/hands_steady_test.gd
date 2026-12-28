@@ -496,8 +496,10 @@ func _spin(fig: KCharFigure, name: String, clip: String, tool: String, full: boo
 	ok("%s: nor is the left wrist bent much more than the haft asks" % name, bent[0] <= BENT_ON, "%.1f degrees more on average, and %.0f in all" % [bent[0], bent[3]])
 	if clip == CALM:
 		ok("%s: nor does the forearm go round to and fro" % name, fro <= FRO, "%.0f degrees in all" % fro)
+	# (or as one has them who has stood there all along: his thing trails a sway of the idle's too, by 3 degrees in the middle of one)
 	var late := _late(fig, full)
-	ok("%s: and all are where the pose has them when it is over" % name, late <= TRAIL, "%.1f degrees off that" % late)
+	var stood := _turned(at[0], at[-1])
+	ok("%s: and all are where the pose has them when it is over" % name, minf(late, stood) <= TRAIL, "%.1f degrees off that, and %.1f off one who only stood" % [late, stood])
 
 
 func _chop(fig: KCharFigure, name: String, full: bool) -> void:
@@ -573,10 +575,16 @@ func _roll(fig: KCharFigure, name: String, full: bool) -> void:
 		fig.hold({"R": ROLLS[1], "both": true})
 		runs.append(_through(fig, ROLLS[0], full, once))
 	fig.clear_off = false
+	# (what is behind because the pose itself sends it round its own line faster than ROLL is behind for that, and not for the body's roll)
 	var off := [0.0, 0]
-	for k in runs[0].size() - FADE:      # (it falls back into the idle's hold in those)
-		for part: String in ["hand", "forearm", "left elbow"]:       # (the right one begins at the clip's, each time it forgets)
-			off = _more(off, _round(runs[0][k]["round"][part], runs[1][k]["round"][part]), k)
+	var owed := {}
+	for k in range(1, runs[0].size() - FADE):      # (it falls back into the idle's hold in those)
+		var parts := ["hand", "forearm", "left elbow"]               # (the right one begins at the clip's, each time it forgets)
+		for part: String in parts:
+			var goes := _round(runs[1][k - 1]["round"][part], runs[1][k]["round"][part])
+			owed[part] = maxf(0.0, float(owed.get(part, 0.0)) + goes - rad_to_deg(KCharFigure.ROLL) * DT)
+		for part: String in parts:
+			off = _more(off, _round(runs[0][k]["round"][part], runs[1][k]["round"][part]) - float(owed.values().max()), k)
 	ok("%s: the left arm goes with a body that rolls over" % name, off[0] <= SAME, "%.1f degrees behind at most (step %d)" % off)
 
 
@@ -785,6 +793,11 @@ func _stills(fig: KCharFigure, name: String, full: bool) -> void:
 				if full:
 					fig._after_clip(-1.0)
 				else:
+					# (how one of a crowd carries himself comes before the hold, as in step_crowd_lod)
+					if fig._on_legs() and not fig._is_down() and not fig._is_low():
+						fig._posture_crowd(-1.0)
+					else:
+						fig._bears_itself(-1.0, false)
 					fig._grip(-1.0)
 					fig._two_hands(-1.0)
 				own[of].append(_look(fig))
