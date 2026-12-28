@@ -1234,7 +1234,7 @@ func river_widths() -> void:
 ## ground; 13 s of Xanadu's load): on a hit the chunks it reaches are marked stale and the rocks' hulls made, as the carve does
 func carve_rivers() -> void:
 	var hit: bool = KBuildCache.memo_state(self, "xa_rivers", [idx_dir, KBuildCache.dir_stat(idx_dir)], _carve_rivers_now, _cache_skip(),
-		CACHE_SKIP_PREFIX, ["stats"])
+		CACHE_SKIP_PREFIX, ["stats"], ["res://krator/xa_region_ground.gd"])
 	stats["river_cache"] = "hit" if hit else ("built" if KBuildCache.enabled() else "off")
 	if hit and riv_on:
 		_invalidate_box_all(riv_box.position.x, riv_box.position.y, riv_box.end.x, riv_box.end.y)

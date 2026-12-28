@@ -1337,10 +1337,11 @@ func cache_begin(name: String, parts: Array = []) -> void:
 		return
 	var t0 := Time.get_ticks_msec()
 	var per := {}
-	var st := KBuildCache.state_hash(self, _cache_skip(), CACHE_SKIP_PREFIX, 3, per)
+	var scripts := {}
+	var st := KBuildCache.state_hash(self, _cache_skip(), CACHE_SKIP_PREFIX, 3, per, scripts)
 	var p2: Array = parts.duplicate()
 	p2.append_array([st, KBuildCache.dir_stat(idx_dir), idx_dir])
-	chunk_cache_key = KBuildCache.key(p2)
+	chunk_cache_key = KBuildCache.key(p2, scripts.keys())
 	chunk_cache = KBuildCache.root().path_join("%s-ground/%s" % [name, chunk_cache_key])
 	DirAccess.make_dir_recursive_absolute(chunk_cache)
 	var stamp := FileAccess.open(chunk_cache.path_join("used"), FileAccess.WRITE)

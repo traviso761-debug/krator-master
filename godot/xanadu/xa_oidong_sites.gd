@@ -280,8 +280,9 @@ func place(p_region: RefCounted) -> void:
 	_repo = ProjectSettings.globalize_path("res://..").simplify_path().trim_suffix("/")
 	var t0 := Time.get_ticks_msec()
 	if KBuildCache.enabled():
-		_ck = KBuildCache.key(["xa_oidong_sites", KBuildCache.state_hash(region, region.call("_cache_skip"), region.call("_cache_skip_prefix")),
-			KBuildCache.dir_stat("res://data/xanadu-sphere"), KBuildCache.args()])
+		var scripts := {"res://xanadu/xa_oidong_sites.gd": true}
+		_ck = KBuildCache.key(["xa_oidong_sites", KBuildCache.state_hash(region, region.call("_cache_skip"), region.call("_cache_skip_prefix"), 3, null, scripts),
+			KBuildCache.dir_stat("res://data/xanadu-sphere"), KBuildCache.args()], scripts.keys())
 		var r := KBuildCache.load_entry("xa_oidong_sites", _ck)
 		if r != null and r.has_meta("d"):
 			_cached = r.get_meta("d")
