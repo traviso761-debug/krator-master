@@ -14,6 +14,7 @@ extends RefCounted
 const KWorkers := preload("res://krator/kworkers.gd")
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
 const XsLakeTownsMount := preload("res://xsphere/xs_lake_towns_mount.gd")
+const KLetGo := preload("res://krator/klet_go.gd")
 const PlacedErehwonSim := preload("res://xanadu/xa_placed_erehwon_sim.gd")
 const SIM_ON_WORKER := ["climate", "nav", "lots", "gathering", "depots", "containers_open", "containers", "keeps", "people_open", "people", "posts", "stocks", "accounts", "ledger", "clock", "supply", "warm"]
 
@@ -25,9 +26,11 @@ const KEEP_BIN := 4.0
 const LOT_PAD := 2.4
 const WAY_PAD := 1.2
 const WARM_K := 1.8
+const CELL_M := 32.0
 
 var region: RefCounted = null
 var holder: Node3D = null
+var _going: Node = null           # the last city dropped, while it is still being freed (KLetGo)
 var laid: Dictionary = {}
 var ground_meta: Dictionary = {}
 var origin_sc := Vector2.ZERO
@@ -280,12 +283,15 @@ func update(cam_global: Vector3) -> void:
 			KWorkers.join(_task)
 			_task = -1
 			_job = {}
-		node.queue_free()
+		stats["let_go"] = {}
+		_going = KLetGo.start(node, stats["let_go"])
 		node = null
 		town = null
 		stats["dropped"] += 1
 		_sim_awake(false)
 		return
+	if is_instance_valid(_going):
+		return                       # the one before it is still being let go: not two cities at once
 	if _task < 0 and not _sim_steps.is_empty():
 		_run_sim_steps(1)
 	if _task >= 0:
@@ -322,6 +328,8 @@ func mount_now() -> void:
 	if node != null:
 		_sim_now()
 		return
+	if is_instance_valid(_going):
+		_going.call("step", -1.0)
 	if _task >= 0:
 		KWorkers.join(_task)
 		_task = -1
@@ -370,7 +378,18 @@ func _build_worker(J: Dictionary) -> void:
 		var q: Array = []
 		XsLakeTownsMount._strip(J["node"] as Node, q)
 		J["q"] = q
+	else:
+		_in_cells(J["node"] as Node3D)   # (_strip has made the cells of a staged one)
 	J["town"] = T
+
+
+## the walls', rooms' and furniture's shapes in one body a CELL_M cell (xa_shape_body.gd split), not one body the city wide:
+## each is let go in its own time when the city is dropped (krator/klet_go.gd)
+static func _in_cells(nd: Node3D) -> void:
+	for b: Node in nd.find_children("*", "StaticBody3D", true, false):
+		if b.has_method("split"):
+			for c: Node in b.call("split", CELL_M):
+				b.add_child(c)
 
 
 func _finish() -> void:
@@ -448,14 +467,15 @@ func _stage_step(budget_ms: float) -> void:
 	_mounted(done["node"] as Node3D, done["job"])
 
 
-## the city dropped before it was all in: the parts not yet added freed with it
+## the city dropped before it was all in: the parts not yet added freed here, those that are in over frames, as a whole one's
 func _stage_cancel() -> void:
 	var q: Array = _stage["q"]
 	for k in range(int(_stage["i"]), q.size()):
 		var c: Node = (q[k] as Array)[1]
 		if is_instance_valid(c) and c.get_parent() == null:
 			c.free()
-	(_stage["node"] as Node).queue_free()
+	stats["let_go"] = {}
+	_going = KLetGo.start(_stage["node"] as Node, stats["let_go"])
 	_stage = {}
 
 
