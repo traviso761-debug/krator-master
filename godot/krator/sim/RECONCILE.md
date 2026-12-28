@@ -1498,8 +1498,8 @@ faults kept them off the screen. No lamp was made stronger. Full test 40 / 0 (on
 **Battered Port on the registry (2026-12-27, `claude/town-audit-adapters-c95cc8`).** Its works ran one invented rate each and
 took no inputs for most goods. They run the registry's recipes through KTownLines now: 27 kinds of lot, none refused by the
 exiles' gate (`bp_sim_layer.gd` `LINES`).
-- **Six new recipes, all estimates, for the owner to confirm:** the sweet potato field, kelp, nickel ore, nickel, nickel steel
-  and potash from kelp. The mapping of works to lines is ours too: sake, lime, brick and alkali are made and have no buyer.
+- **Six new recipes, estimates the owner accepted (2026-12-27):** the sweet potato field, kelp, nickel ore, nickel, nickel steel
+  and potash from kelp. The mapping of works to lines is ours, not yet put to the owner: sake, lime, brick and alkali are made and have no buyer.
 - **The mine was three hours' walk from the houses 51 m off, so nobody worked it.** Ways were joined only within 8.5 m, and
   the kiln row stops 16 m short of the next street. A dead end now joins the next street within 35 m of clear ground
   (`_join_dead_ends`), and an ore track runs from the outer ring past the mine to the kiln row (`RIM_TRACKS`). **The track is

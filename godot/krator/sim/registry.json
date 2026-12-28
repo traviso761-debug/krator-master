@@ -9757,7 +9757,7 @@
    "outdoor": true,
    "machine": 0.7,
    "basis": "estimate",
-   "note": "as potato_field, any root crop (Battered Port, 2026-12-27)"
+   "note": "as potato_field, any root crop (Battered Port, 2026-12-27; accepted by the owner the same day)"
   },
   {
    "id": "kelp",
@@ -9781,7 +9781,7 @@
    "outdoor": true,
    "machine": 0.2,
    "basis": "estimate",
-   "note": "wrack and kelp raked up and dried, as fodder cut (Battered Port, 2026-12-27)"
+   "note": "wrack and kelp raked up and dried, as fodder cut (Battered Port, 2026-12-27; accepted by the owner the same day)"
   },
   {
    "id": "nickel_ore",
@@ -9805,7 +9805,7 @@
    "outdoor": false,
    "machine": 0.5,
    "basis": "estimate",
-   "note": "as copper_ore (Battered Port, 2026-12-27)"
+   "note": "as copper_ore (Battered Port, 2026-12-27; accepted by the owner the same day)"
   },
   {
    "id": "nickel",
@@ -9832,7 +9832,7 @@
    "outdoor": false,
    "machine": 0.4,
    "basis": "estimate",
-   "note": "as copper (Battered Port, 2026-12-27)"
+   "note": "as copper (Battered Port, 2026-12-27; accepted by the owner the same day)"
   },
   {
    "id": "nickel_steel",
@@ -9860,7 +9860,7 @@
    "outdoor": false,
    "machine": 0.5,
    "basis": "estimate",
-   "note": "as steel, with a twentieth of nickel: rustproof (Battered Port, 2026-12-27)"
+   "note": "as steel, with a twentieth of nickel: rustproof (Battered Port, 2026-12-27; accepted by the owner the same day)"
   },
   {
    "id": "kelp_potash",
@@ -9888,7 +9888,7 @@
    "outdoor": false,
    "machine": 0.1,
    "basis": "estimate",
-   "note": "potash leached from kelp ash in place of wood ash (Battered Port, 2026-12-27)"
+   "note": "potash leached from kelp ash in place of wood ash (Battered Port, 2026-12-27; accepted by the owner the same day)"
   }
  ],
  "polities": [
