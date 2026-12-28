@@ -51,6 +51,9 @@ const SLOT_DEBUG_HEX := {
 
 static var _cache := {}                  # piece path -> Array of built meshes (LRU capped at CACHE_MAX; see _build)
 static var _lite_cache := {}             # piece path -> lightweight zero-blendshape built meshes for crowd_lite NPCs
+static var lite_builds := 0              # crowd pieces read and built so far (a test: none left to build after KratorSimCrowd.prewarm)
+static var _lite_mx := Mutex.new()       # the crowd's cache is filled by a worker too. Held to look and to store, never while a piece is
+                                         # built: a worker's render calls wait for the main thread, which must not wait for the worker here
 static var _prop_cache := {}             # prop glb path -> off-tree Node3D template for instant duplicate()
 static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
 static var _body_meta_cache := {}        # dir|body -> parsed JSON metadata dict
@@ -290,8 +293,11 @@ static func _gsh(path: String) -> Dictionary:
 # that hide it, ground: the skin's lowest vertices or null }
 static func _build(glb: String, lite: bool = false) -> Array:
 	if lite:
-		if _lite_cache.has(glb):
-			return _lite_cache[glb]
+		_lite_mx.lock()
+		var have: Variant = _lite_cache.get(glb)
+		_lite_mx.unlock()
+		if have != null:
+			return have
 	elif _cache.has(glb):
 		var hit: Array = _cache[glb]
 		_cache.erase(glb)
@@ -556,7 +562,13 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
 	if lite:
-		_lite_cache[glb] = built
+		# (two threads may have built it at once: the first one stored is everybody's)
+		_lite_mx.lock()
+		lite_builds += 1
+		if not _lite_cache.has(glb):
+			_lite_cache[glb] = built
+		built = _lite_cache[glb]
+		_lite_mx.unlock()
 		return built
 	while _cache.size() >= CACHE_MAX:
 		var evicted := false
@@ -813,8 +825,8 @@ func apply(rec: Dictionary) -> void:
 		var w_it = KChar.item(rec, kit, sl_k)
 		if w_it != null:
 			worn_ids[w_it["id"]] = w_it["slot"]
-	for i in items.size():
-		if worn_ids.get(items[i]["id"]) == items[i]["slot"]:
+	for id_w in worn_ids:
+		for i in KChar.items_at(kit, id_w, str(worn_ids[id_w])):
 			worn[i] = true
 	for m in KChar.mods(rec, kit):            # a mod that replaces part of the body covers its skin too
 		var mi := items.find(m)
@@ -4058,8 +4070,8 @@ func _cloth_of(part: Dictionary) -> Dictionary:
 	if _cloth.has(part["key"]):
 		return _cloth[part["key"]]
 	var it = null
-	for x in kit["items"]:
-		if "pieces/%s.glb" % part["key"] == x["glb"] and x.has("cloth"):
+	for x in KChar.items_drawn_by(kit, "pieces/%s.glb" % part["key"]):
+		if x.has("cloth"):
 			it = x
 	if it == null:
 		return {}
@@ -5092,10 +5104,9 @@ func _item_of(part: Dictionary) -> Dictionary:
 	var g_key := "pieces/%s.glb" % part["key"]
 	if _item_by_glb.has(g_key):
 		return _item_by_glb[g_key]
-	for x in kit["items"]:
-		if g_key == x["glb"]:
-			_item_by_glb[g_key] = x
-			return x
+	for x in KChar.items_drawn_by(kit, g_key):
+		_item_by_glb[g_key] = x
+		return x
 	return {}
 
 

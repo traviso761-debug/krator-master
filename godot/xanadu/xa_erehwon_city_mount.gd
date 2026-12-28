@@ -521,13 +521,15 @@ func _start_sim() -> void:
 		_sim_new = null
 		_tell_floors())
 	_job = {"sim": true, "t0": Time.get_ticks_msec()}
-	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker), false, "erehwon city people"), "erehwon city people")
+	_task = KWorkers.track(WorkerThreadPool.add_task(_sim_worker.bind(_sim_new, on_worker, cr != null), false, "erehwon city people"), "erehwon city people")
 
 
-## the setup's plain data: no node is made and nothing here is in the tree
-func _sim_worker(sm: Node3D, steps: Array) -> void:
+## the setup's plain data, and the clothes its people will wear: no node is made and nothing here is in the tree
+func _sim_worker(sm: Node3D, steps: Array, dressed: bool) -> void:
 	for st: Array in steps:
 		sm.call("run_step", st)
+	if dressed:
+		KratorSimCrowd.prewarm(PlacedErehwonSim.pool_specs())
 
 
 func _run_sim_steps(n: int) -> void:
@@ -553,10 +555,10 @@ const FLOORS := ["PlinthColliders", "GardenColliders"]
 func _tell_floors() -> void:
 	if sim == null or node == null:
 		return
-	var out: Array[RID] = []
+	var out := {}
 	for b: Node in node.find_children("*", "CollisionObject3D", true, false):
 		if not FLOORS.has(str(b.name)):
-			out.append((b as CollisionObject3D).get_rid())
+			out[(b as CollisionObject3D).get_rid()] = true
 	sim.set("not_floor", out)
 
 

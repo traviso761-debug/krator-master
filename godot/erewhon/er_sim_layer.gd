@@ -2009,9 +2009,7 @@ func _setup_watercraft() -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------- Embodied Crowd
-func _configure_pool() -> void:
-	if crowd == null:
-		return
+static func pool_specs() -> Array[Dictionary]:
 	var specs: Array[Dictionary] = []
 	var sd := 9100
 	for i in range(60):
@@ -2026,6 +2024,13 @@ func _configure_pool() -> void:
 			"group": "town",
 			"schedules": {"day": [KratorSimCrowdScript._wp(Vector3(0, -514, 0), 5.0)]},
 		})
+	return specs
+
+
+func _configure_pool() -> void:
+	if crowd == null:
+		return
+	var specs := pool_specs()
 	crowd.set("spawn_specs", specs)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)

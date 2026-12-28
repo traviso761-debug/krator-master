@@ -49,6 +49,7 @@ const TALK_STEP_CLIPS := [
 static var _peoples_by_id: Dictionary = {}
 static var _activities_table: Dictionary = {}
 static var _body_templates: Dictionary = {} # body_id -> Dictionary
+static var _shared_mx := Mutex.new()       # the three above, filled by a worker too (prewarm). Never held while a body is read
 
 var mode := "skywatch"                      # "skywatch" | "oidong"
 var external_sim_driven: bool = false
@@ -1179,11 +1180,18 @@ static func _resolve_anim(fig: Variant, clip_name: String) -> String:
 # Fast Cached KCharFigure Spawner (Zero-Lag Shared Kit + AnimationLibrary)
 # ---------------------------------------------------------------------------
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const KCharNativeKits = preload("res://krator/character/kchar_native_kits.gd")
 const KCharFar = preload("res://krator/character/kchar_far.gd")
 const KCharMid = preload("res://krator/character/kchar_mid.gd")
 
 static func _ensure_peoples() -> void:
+	_shared_mx.lock()
+	_read_peoples()
+	_shared_mx.unlock()
+
+
+static func _read_peoples() -> void:
 	if _activities_table.is_empty():
 		var apath := CHAR_DIR + "/activities.json"
 		if FileAccess.file_exists(apath):
@@ -1203,9 +1211,63 @@ static func _ensure_peoples() -> void:
 
 
 static func _get_body_template(body_id: String) -> Dictionary:
-	if _body_templates.has(body_id):
-		return _body_templates[body_id]
+	_shared_mx.lock()
+	var have: Variant = _body_templates.get(body_id)
+	_shared_mx.unlock()
+	if have != null:
+		return have
+	var tpl := _read_body_template(body_id)
+	KChar.items_in(tpl["kit"], "hair")       # (its wardrobe's index, made before anyone shares it)
+	_shared_mx.lock()
+	if not _body_templates.has(body_id):
+		_body_templates[body_id] = tpl
+	tpl = _body_templates[body_id]
+	_shared_mx.unlock()
+	return tpl
 
+
+## what the people of `specs` will need, read and built ahead: each body, and every piece they wear (KCharFigure's crowd cache).
+## For a worker, before the crowd is added: the pieces of Erehwon City's sixty held the main thread 2.6 s and their two bodies 5 s
+## (2026-12-28). A piece not made here is made when its figure is, as before. Headless makes nothing (the dummy renderer takes no
+## lock: krator/kworkers.gd), unless `force` (a test, with nothing else running)
+static func prewarm(specs: Array, force := false) -> void:
+	if not has_character_pieces() or (DisplayServer.get_name() == "headless" and not force):
+		return
+	_ensure_peoples()
+	var done := {}
+	for i in specs.size():
+		if KWorkers.hurried() and not force:
+			return
+		var spec: Dictionary = specs[i]
+		if spec.has("hero_glb") or str(spec.get("tier", "")) == "phil":
+			continue
+		var kit: Dictionary = _get_body_template(_body_of(spec, i))["kit"]
+		for part: Dictionary in KChar.parts(_record_of(spec, i, kit), kit):
+			var glb := "%s/pieces/%s.glb" % [CHAR_DIR, part["key"]]
+			if not done.has(glb) and not (KWorkers.hurried() and not force):
+				done[glb] = true
+				KCharFigure._build(glb, true)
+
+
+## the body and the record of spec number `n` of a crowd, as _instantiate_npc dresses it
+static func _body_of(spec: Dictionary, n: int) -> String:
+	return resolve_tier_body(String(spec.get("people", "jimjam")), String(spec.get("tier", "")), String(spec.get("body", BODIES[n % 2])))
+
+
+static func _record_of(spec: Dictionary, n: int, kit: Dictionary) -> Dictionary:
+	var sd := int(spec.get("seed", 100 + n * 37))
+	var people_id := String(spec.get("people", "jimjam"))
+	var rec: Dictionary
+	# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
+	if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
+		rec = build_child_record(sd, kit, people_id, float(spec["age"]))
+	else:
+		rec = build_cultural_record(sd, kit, people_id, String(spec.get("tier", "")), spec.get("region", null))
+	_prune_unbaked_pieces(kit, CHAR_DIR, rec)
+	return rec
+
+
+static func _read_body_template(body_id: String) -> Dictionary:
 	var skel: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("%s/%s/skeleton.json" % [CHAR_DIR, body_id]))
 	var kit: Dictionary = KCharNativeKits.merge_kit(CHAR_DIR, body_id, JSON.parse_string(FileAccess.get_file_as_string("%s/%s/kit.json" % [CHAR_DIR, body_id])))
 	var bone_set := {}
@@ -1300,7 +1362,6 @@ static func _get_body_template(body_id: String) -> Dictionary:
 		"posture_clips": posture_clips_map,
 		"morph0": morph0,
 	}
-	_body_templates[body_id] = tpl
 	return tpl
 
 
@@ -1400,8 +1461,8 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 			var want = outfit.get(slot)
 			var valid := false
 			if want != null:
-				for it in kit["items"]:
-					if it["id"] == want and it["slot"] == slot and KChar.fits(it, rec, kit):
+				for it in KChar.items_of(kit, want, slot):
+					if KChar.fits(it, rec, kit):
 						valid = true
 						break
 			rec["armour"][slot] = want if valid else null
@@ -1420,8 +1481,8 @@ static func build_cultural_record(seed_val: int, kit: Dictionary, people_id: Str
 					var valid_hairs: Array = []
 					for st_id_v: Variant in (st_list as Array):
 						var st_id := String(st_id_v)
-						for it_h in kit["items"]:
-							if it_h["id"] == st_id and it_h["slot"] == "hair" and KChar.fits(it_h, rec, kit):
+						for it_h in KChar.items_of(kit, st_id, "hair"):
+							if KChar.fits(it_h, rec, kit):
 								valid_hairs.append(st_id)
 								break
 					if not valid_hairs.is_empty():
@@ -1654,9 +1715,7 @@ func _spawn_next_batch(max_count: int) -> void:
 		spawned += 1
 
 
-static func _prune_unbaked_pieces(kfig: KCharFigure, rec: Dictionary) -> void:
-	var kit: Dictionary = kfig.kit
-	var base_dir: String = kfig.dir
+static func _prune_unbaked_pieces(kit: Dictionary, base_dir: String, rec: Dictionary) -> void:
 	for sl: String in KChar.SLOTS:
 		var it: Variant = KChar.item(rec, kit, sl)
 		if it is Dictionary:
@@ -1685,7 +1744,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 	var sd := int(spec.get("seed", 100 + npcs.size() * 37))
 	var people_id := String(spec.get("people", "jimjam"))
 	var tier_id := String(spec.get("tier", ""))
-	var body_id := resolve_tier_body(people_id, tier_id, String(spec.get("body", BODIES[npcs.size() % 2])))
+	var body_id := _body_of(spec, npcs.size())
 
 	var holder := Node3D.new()
 	holder.name = String(spec.get("id", "NPC_%02d" % npcs.size())).validate_node_name()
@@ -1705,12 +1764,7 @@ func _instantiate_npc(spec: Dictionary) -> Dictionary:
 		var kfig := create_cached_figure(body_id)
 		holder.add_child(kfig)
 		kfig.set_process(false)
-		# a spec with an age under grown (KChar.ADULT) is a child of its people (KChar.child, CHILDREN.md); its tier is ignored
-		if spec.get("age") != null and float(spec["age"]) < KChar.ADULT:
-			rec = build_child_record(sd, kfig.kit, people_id, float(spec["age"]))
-		else:
-			rec = build_cultural_record(sd, kfig.kit, people_id, tier_id, spec.get("region", null))
-		_prune_unbaked_pieces(kfig, rec)
+		rec = _record_of(spec, npcs.size(), kfig.kit)
 		kfig.apply(rec)
 		kfig.set_process(false)
 		fig = kfig

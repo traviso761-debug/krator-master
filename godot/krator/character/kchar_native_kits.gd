@@ -5,9 +5,17 @@ extends RefCounted
 static var _nat_kit_cache: Dictionary = {}
 static var _nat_peoples_cache: Dictionary = {}
 static var _nat_props_cache: Dictionary = {}
+static var _mx := Mutex.new()              # (a crowd's body may be read on a worker: KratorSimCrowd.prewarm)
 
 
 static func _load_cached_json_dict(path: String, cache: Dictionary) -> Dictionary:
+	_mx.lock()
+	var out := _read_json_dict(path, cache)
+	_mx.unlock()
+	return out
+
+
+static func _read_json_dict(path: String, cache: Dictionary) -> Dictionary:
 	if cache.has(path):
 		return cache[path] as Dictionary
 	if not FileAccess.file_exists(path):
