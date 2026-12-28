@@ -453,7 +453,7 @@ static func _table(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "harem.lodge.bell", "p": TABLE + Vector3(0.62, 0.9, -0.14), "kind": "use", "reach": 2.0})
 	z.use(TABLE + Vector3(0.62, 0.9, -0.14), "Ring", func() -> bool:
 		if z.host != null:
-			z.host.sound("bell_small", TABLE + Vector3(0.62, 0.9, -0.14), 0.8)
+			z.host.sound("bell_small", z.to_global(TABLE + Vector3(0.62, 0.9, -0.14)), 0.8)
 		return true, {"reach": 1.6})
 
 

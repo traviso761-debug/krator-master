@@ -528,7 +528,7 @@ static func _wheel(z: Node3D, k: Cd, P: Dictionary) -> void:
 		if int(st["played"]) < 3 and t > there + 0.7 + 1.55 * int(st["played"]):
 			st["played"] = int(st["played"]) + 1
 			if z.host != null:
-				z.host.sound("dulcimer", Vector3(MID, 1.8, 30.4), 0.8)
+				z.host.sound("dulcimer", z.to_global(Vector3(MID, 1.8, 30.4)), 0.8)
 		if t > over_ + 6.6:
 			st["t"] = -1.0
 			for q: Array in flats:
@@ -540,7 +540,7 @@ static func _wheel(z: Node3D, k: Cd, P: Dictionary) -> void:
 		st["roll"] = 0.0
 		st["played"] = 0
 		if z.host != null:
-			z.host.sound("brass_turn", c, 0.9)
+			z.host.sound("brass_turn", z.to_global(c), 0.9)
 		return true, {"reach": 2.4, "sub": "and stand on the stone"})
 	z.set_meta("vision", st)      # (the drawings and the pictures can start it)
 	z.thing({"id": "harem.vision.crank", "p": c, "kind": "use", "reach": 3.0})

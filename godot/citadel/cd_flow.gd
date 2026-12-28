@@ -14,6 +14,21 @@ var n := PackedVector3Array()
 var u := PackedVector2Array()
 var c := PackedColorArray()
 var i := PackedInt32Array()
+## what is heard of it (cd_audio.gd): [what it sounds like, where it lands, how loud that is a metre off, in decibels]
+var heard: Array = []
+var _hush := false
+
+
+func _tell(kind: String, p: Vector3, spl: float) -> void:
+	if _hush:
+		return
+	for q: Array in heard:      # (threads that fall side by side are one sound)
+		if (q[1] as Vector3).distance_to(p) < 1.6:
+			q[2] = 10.0 * log(pow(10.0, float(q[2]) * 0.1) + pow(10.0, spl * 0.1)) / log(10.0)
+			if kind != "rill":
+				q[0] = kind
+			return
+	heard.append([kind, p, spl])
 
 
 ## rings round a path, one to each equal piece of time: how thick at each, how white at each (0..1), how dense; how long a drop is on the way
@@ -52,6 +67,9 @@ func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5,
 		rad.append(lerpf(r0, r1, s * s))
 		air.append(clampf(white + s * 0.85, 0.0, 1.0))
 	_tube(pts, rad, air, thick, sides, p.x * 0.37 + p.z * 0.61 + w.x * 0.29 + w.z * 0.43, t1)
+	if not _hush:      # (as much as comes down, times how far it falls)
+		var fell := maxf(0.05, p.y + w.y * w.y / (2.0 * G) - y1)
+		_tell("rill", pts[seg], 49.0 + 10.0 * log(maxf(0.02, r0 * r0 * maxf(0.4, w.length()) / 2.94e-4 * fell / 0.5)) / log(10.0))
 	return pts[seg]
 
 
@@ -80,6 +98,7 @@ func plume(p: Vector3, h: float, r := 0.35, r0 := 0.05) -> void:
 		rb.append(r * lerpf(0.30, 1.25, sqrt(s)))
 		bi.append(1.0)
 	_tube(b, rb, bi, 0.42, 11, 0.3, up_to(h) / G)
+	_tell("jet", p, 62.0 + 10.0 * log(maxf(0.05, h * 0.5)) / log(10.0) + 20.0 * log(r / 0.16) / log(10.0))
 
 
 ## a jet as one sees it: a thin core that whitens as it climbs, and at every height threads that have lost their way and fall back round it, down to y1
@@ -98,16 +117,22 @@ func jet(p: Vector3, h: float, y1: float, o := {}) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(h * 100.0) + m
 	m = int(m * 1.5)
+	_tell("jet", Vector3(p.x, y1, p.z), 62.0 + 10.0 * log(maxf(0.05, h * 0.5)) / log(10.0) + 20.0 * log(r / 0.16) / log(10.0))
+	var was := _hush
+	_hush = true
 	for j in m:
 		var th := TAU * j * 0.381966
 		var s := sqrt((j + 0.5) / m)
 		var from := p + Vector3(cos(th) * r * 0.5, h * lerpf(0.52, 0.99, s), sin(th) * r * 0.5)
 		var w := Vector3(cos(th), 0.0, sin(th)) * rng.randf_range(0.35, 1.0) * float(o.get("wide", 1.0)) + Vector3(0, rng.randf_range(0.4, 1.9), 0)
 		arc(from, w, y1, 0.05, rng.randf_range(0.10, 0.24) * (0.6 + 0.04 * h), 6, 12, rng.randf_range(0.30, 0.62), 0.75)      # (a veil of drops, not a string)
+	_hush = was
 
 
 ## a small jet that opens like a tulip: n threads of water, h high, that come down in a ring `wide` across. For rows of them
 func tulip(p: Vector3, h: float, y1: float, n := 8, wide := 0.5) -> void:
+	_tell("jet", Vector3(p.x, y1, p.z), 53.0 + 10.0 * log(maxf(0.05, h / 0.6)) / log(10.0))
+	_hush = true
 	var up := sqrt(2.0 * G * h)
 	var t := up / G + sqrt(2.0 * maxf(0.01, p.y + h - y1) / G)
 	for j in n:
@@ -115,6 +140,7 @@ func tulip(p: Vector3, h: float, y1: float, n := 8, wide := 0.5) -> void:
 		var s := wide * 0.5 / t
 		arc(p + Vector3(cos(a), 0, sin(a)) * 0.02, Vector3(cos(a) * s, up * (0.95 + 0.05 * sin(j * 2.6)), sin(a) * s), y1, 0.005, 0.011, 4, 14)
 	arc(p, Vector3(0.02, up * 1.10, 0.01), y1, 0.007, 0.014, 5, 12)
+	_hush = false
 
 
 ## a sheet that leaves the edge (points in order) at w and falls to y1. thin: how much one sees through it
@@ -139,6 +165,10 @@ func sheet(edge: PackedVector3Array, w: Vector3, y1: float, o := {}) -> void:
 			n.append(nn if nn.dot(Vector3(w.x, 0.0, w.z)) >= 0.0 else -nn)
 			u.append(Vector2(L * float(o.get("grain", 0.8)), s))
 			c.append(Color(minf(1.0, t1 * 0.25), lerpf(float(o.get("air", 0.15)), 0.95, s * s), dense, 1.0))
+	if m > 1:
+		var high := maxf(0.05, edge[m / 2].y - y1)
+		var land := edge[m / 2] + Vector3(w.x, 0, w.z) * sqrt(2.0 * high / G)
+		_tell("fall" if high > 2.4 else "sheet", Vector3(land.x, y1, land.z), 58.0 + 10.0 * log(maxf(0.05, L * dense * 0.5 * high)) / log(10.0) + (11.0 if high > 8.0 else 0.0))
 	for q in m - 1:
 		for j in seg:
 			var a := base + q * (seg + 1) + j
@@ -176,6 +206,7 @@ func build(z: Node3D, nm: String, o := {}) -> MeshInstance3D:
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mi.layers = z.call("layers")
 	mi.visibility_range_end = o.get("far", 260.0)
+	mi.set_meta("heard", heard)
 	(o.get("on", z) as Node3D).add_child(mi)
 	return mi
 
@@ -273,6 +304,16 @@ static func ribbon(k: Cd, key: String, line: PackedVector2Array, w: float, y: Va
 		var cw: bool = (b.v[base + 1] - b.v[base]).cross(b.v[base + 2] - b.v[base]).dot(b.n[base]) < 0.0
 		b.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
 		L += one
+	if key.get_slice(".", 1) in ["run", "rill", "brook", "maze", "chute", "trough", "strand"] and key.begins_with("wa."):
+		var P := PackedVector3Array()
+		for j in m + (1 if closed else 0):
+			P.append(k.xf * Vector3(line[j % m].x, float(y[j % m]) if y is PackedFloat32Array or y is Array else float(y), line[j % m].y))
+		k.streams.append([P, w])
+	elif Cd.TREAD.has(key.get_slice(".", 0)) and w > 0.5:
+		for j in m - (0 if closed else 1):
+			var d := (line[(j + 1) % m] - line[j]).normalized()
+			var s := Vector2(-d.y, d.x) * w * 0.5
+			k.tread(Cd.TREAD[key.get_slice(".", 0)], PackedVector2Array([line[j] + s, line[j] - s, line[(j + 1) % m] - s, line[(j + 1) % m] + s]), float(y[j]) if y is PackedFloat32Array or y is Array else float(y))
 
 
 static func _mitre(a: Vector2, b: Vector2, c2: Vector2) -> Vector2:

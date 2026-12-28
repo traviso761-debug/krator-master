@@ -375,7 +375,7 @@ static func _model(z: Node3D, k: Cd) -> void:
 			return false
 		st["t"] = 0.0
 		if z.host != null:
-			z.host.sound("brass_turn", Vector3(X1, 1.22, 2.42), 0.8)
+			z.host.sound("brass_turn", z.to_global(Vector3(X1, 1.22, 2.42)), 0.8)
 		return true, {"reach": 2.2, "sub": "it runs once round, and is right again"})
 	z.thing({"id": "harem.princes.sky", "p": C, "kind": "look", "reach": 5.0})
 	z.thing({"id": "harem.princes.giant", "p": B, "kind": "look", "reach": 3.0})

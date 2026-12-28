@@ -167,6 +167,8 @@ static func _pipes(z: Node3D) -> void:
 			for s: float in [-1.0, 1.0]:
 				k.tube("wo.#e6dcc2", PackedVector3Array([Vector3(x + 0.033, 0.930, back + 0.193), Vector3(x + 0.033 + s * 0.012, 0.922, back + 0.198), Vector3(x + 0.033 + s * 0.017, 0.908, back + 0.198)]), 0.0014, 4)
 	z.thing({"id": "under.pipes", "p": Vector3(-37.0, 1.2, back + 0.2), "kind": "look"})
+	z.hears("rill", Vector3(-37.0, 1.5, back + 0.2), 37.0, {"here": true, "pitch": 0.86})
+	z.hears("mill", Vector3(-20.4, 2.0, -12.9), 62.0, {"here": true, "tread": true})      # (the wheel two men walk in, when the chair goes up or down)
 
 
 ## TWENTY BELLS. The Long Passage overhead is laid in twenty bays, and every bay's floor rests on an iron pin that comes through the vault; whoever steps on it

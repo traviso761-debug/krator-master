@@ -127,6 +127,8 @@ static func _gate(z: Node3D) -> void:
 				k.lathe_at("bron", at, PackedVector2Array([v2(0.136, 1.38 + 0.034 * q), v2(0.146, 1.385 + 0.034 * q), v2(0.146, 1.397 + 0.034 * q), v2(0.136, 1.402 + 0.034 * q)]), 18)
 			k.sol_cyl(Vector3(at.x, 0.0, at.y), 0.16, 3.0)
 	z.thing({"id": "tower.pipes", "p": Vector3(4.1, 1.5, 4.9), "kind": "look"})
+	for q: Array in [["rill", -4.2, -3.5, 40.0, 1.1], ["rill", 4.2, 4.9, 41.0, 0.9], ["sheet", 4.2, -5.6, 42.0, 0.62], ["pot", -4.2, 6.9, 38.0, 0.9]]:      # (all that runs, falls or boils in the house goes past here)
+		z.hears(q[0], Vector3(q[1], 1.7, q[2]), q[3], {"here": true, "pitch": q[4]})
 	_bier(z, k)
 	# light: that one line. What else there is comes in from the stairs
 	z.area(Vector3(0.0, 2.8, 8.42), Vector3(0, 0, -1), 0.10, 5.5, DAY, 7.5, 19.0, {"role": "day", "spec": 1.3, "fog": 1.4, "att": 1.1, "name": "Joint"})
@@ -467,6 +469,7 @@ static func _pipes(z: Node3D, k: Cd) -> void:
 	k.shadeless("organbreath")
 	z.set_meta("pipes", n)
 	z.thing({"id": "tower.pipes.organ", "p": Vector3(-7.9, 12.2, 0.0), "kind": "look", "reach": 3.4})
+	z.hears("pipes", Vector3(-8.2, 12.6, 0.0), 66.0, {"here": true, "breath": true})      # (when the tank goes over they all breathe out together)
 	z.thing({"id": "tower.stone", "p": Vector3(-1.5, 12.6, 5.6), "kind": "look", "reach": 3.4})
 
 
@@ -513,6 +516,7 @@ static func _tank(z: Node3D, k: Cd) -> void:
 	for i in 9:      # (marks, on a strip of bronze behind it)
 		k.tube("bron", PackedVector3Array([Vector3(g.x * 0.93, y0 + 0.36 + 0.26 * i, g.y * 0.93), Vector3(g.x * 0.93 - g.y * 0.05, y0 + 0.36 + 0.26 * i, g.y * 0.93 + g.x * 0.05)]), 0.004, 5)
 	z.thing({"id": "tower.tank", "p": Vector3(g.x, F1 + 1.7, g.y), "kind": "look", "reach": 3.2})
+	z.hears("rill", Vector3(0.0, F1 + 1.6, 0.0), 47.0, {"here": true, "pitch": 0.8})
 	var st := {"t": 0.0, "was": 0.0}
 	var m := z.mats.call("mat", "breath") as ShaderMaterial
 	z.tick(func(dt: float) -> void:

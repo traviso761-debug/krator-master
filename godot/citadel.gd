@@ -27,6 +27,7 @@ const SimLayer := preload("res://citadel/cd_sim_layer.gd")
 const People := preload("res://citadel/cd_people.gd")
 const Specks := preload("res://citadel/cd_specks.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
+const Audio := preload("res://citadel/cd_audio.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -100,6 +101,7 @@ func _ready() -> void:
 	_setup_standard_hud(_pois())
 	_setup_hands()
 	_build_sim()
+	_setup_sound()
 	var first := _start()
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
@@ -483,7 +485,7 @@ func _setup_environment() -> void:
 	env.ssao_light_affect = 0.1
 	env.ssr_enabled = KFxSwitch.on("ssr")
 	env.ssr_max_steps = 96
-	env.ssr_fade_in = 0.1
+	env.ssr_fade_in = 0.0      # (else the probe's bright ceiling shines out from under whatever stands on a polished floor)
 	env.ssr_fade_out = 2.0
 	env.ssr_depth_tolerance = 0.4
 	env.glow_enabled = KFxSwitch.on("glow")
@@ -931,6 +933,15 @@ func _live(dt: float) -> void:
 ## where the walker's feet are (the eye less a person's height, when one flies)
 func eye_feet() -> Vector3:
 	return here(walker.global_position) if walk_mode else eye_at() - Vector3(0, 1.62, 0)
+
+
+## what is heard here (citadel/cd_audio.gd): asked for by the builders, the doors and the hand by a word and a place; the rest it finds in the zones and among the people
+func _setup_sound() -> void:
+	if not KFxSwitch.on("cd_sound"):
+		return
+	audio = Audio.new()
+	add_child(audio)
+	audio.call("setup", self, "--sound" in OS.get_cmdline_user_args())
 
 
 func sound(what: String, at: Vector3, k: float) -> void:

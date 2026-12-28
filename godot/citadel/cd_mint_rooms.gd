@@ -128,6 +128,8 @@ static func _furnace(z: Node3D, k: Cd, c: Vector2, lit: bool) -> void:
 		z.omni(Vector3(c.x, 1.74, c.y), FIRE, 6.0, 15.0, {"flick": 0.8, "gi": 1.4, "fog": 1.0, "shadow": true, "cube": true, "size": 0.05, "att": 1.0, "name": "Fire"})
 		z.omni(Vector3(c.x, 0.55, c.y + 1.35), FIRE, 0.8, 4.5, {"flick": 0.8, "gi": 0.6, "fog": 0.3, "name": "Stoke"})
 	z.thing({"id": "press.furnace.%d" % (1 if lit else 2), "p": Vector3(c.x, 1.2, c.y + 0.9), "kind": "look", "reach": 3.0})
+	if lit:
+		z.hears("fire", Vector3(c.x, 0.7, c.y + 0.5), 56.0, {"here": true, "pitch": 0.58})
 
 
 ## a fire's card (cd_fire.gdshader turns it to whoever looks): its foot is v 0

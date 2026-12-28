@@ -845,7 +845,7 @@ func step(dt: float) -> void:
 		if to != float(d["to"]):
 			d["to"] = to
 			if away < 26.0:
-				host.call("sound", "door", d["mid"], 0.42 if to > 0.5 else 0.30)
+				host.call("sound", "door" if to > 0.5 else "shut", host.call("there", d["mid"]), 0.42 if to > 0.5 else 0.30)
 		var e: float = d["e"]
 		if e != to:
 			news = news or e == 0.0

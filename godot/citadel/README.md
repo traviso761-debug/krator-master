@@ -54,6 +54,7 @@ A set that is only a pointer shows as white squares (a leaf) or as one plain col
 | walls, stairs, anything with a back | `tools/look_round.gd` for the zone and whatever one sees from it |
 | the lowest floors, the outer wall | `tools/make_mount.py --check`, the mount test |
 | who works where and when (`cd_sim_plan.gd`) | the week's test, the town audit |
+| water, a fire, a wheel, a bell, a room's size | the sound's test; `tools/listen.gd` records what one hears at a place (`-- <folder> --sound --no-gi <name>=<zone>:<x>,<y>,<z>[:<hour>[:<day>]]`: see its head) |
 | the figures (`tools/make_folk.py`) | `tools/folk.gd` draws them on a sheet: full figure, face, back, feet |
 
 ## Tests
@@ -63,6 +64,7 @@ L="python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --pa
 $L -s res://tests/citadel_plan_test.gd                                                             # the plan, the water and the Song as data
 $L -s res://tests/citadel_walk_test.gd -- --no-gi --no-people                                      # a visitor's body in every room, at every thing, along every edge: two minutes, 8 GB
 $L -s res://tests/citadel_doors_test.gd -- --no-gi --no-people                                     # every doorway has its door, it opens wide enough and shuts tight: two minutes
+$L -s res://tests/citadel_sound_test.gd -- --no-gi --sound                                         # every sound is played by something, comes by the doors, and each room has its echo: two minutes
 $L -s res://tests/citadel_words_test.gd                                                            # every thing has words, and what they name is there
 $L -s res://tests/citadel_hand_test.gd -- --no-gi --zones=court,tower,under,vizier,street          # E, Alt, Ctrl, the bag, a purchase, the two endings
 $L -s res://tests/citadel_ways_test.gd -- --no-gi --no-people                                      # the household's ways against the real floors

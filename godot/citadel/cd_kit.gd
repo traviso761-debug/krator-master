@@ -18,6 +18,32 @@ func piece(nm: String, far := 0.0) -> Cd:
 	return parts[nm]
 
 
+# ------------------------------------------------------------------ for the ear (cd_audio.gd)
+var streams: Array = []            # water that runs in a channel: [its line, how wide]
+var treads: Array = []             # whatever lies flat and is no stone: [what one treads on there, its outline, its height]. Both in the zone's own metres
+const TREAD := {"oak": "wood", "wal": "wood", "mapl": "wood", "spru": "wood", "maho": "wood", "cedar": "wood", "plank": "wood", "floorw": "wood", "scrub": "wood", "woodw": "wood", "wood": "wood",
+	"beam": "wood", "wd": "wood", "bamb": "wood", "smok": "wood", "tarr": "wood", "rg": "soft", "kl": "soft", "ft": "soft", "felt": "soft", "hay": "soft", "straw": "soft", "reedm": "soft",
+	"tabi": "soft", "plait": "soft", "hide": "soft", "rp": "soft", "wo": "soft", "grav": "gravel", "surk": "gravel", "pb": "gravel", "track": "gravel", "trod": "gravel", "soil": "gravel", "clay": "gravel",
+	"lawn": "grass", "turf": "grass", "moss": "grass", "velm": "grass", "litt": "grass", "leaf": "grass", "needl": "grass", "clover": "grass", "wa": "water"}
+
+
+func flat(key: String, poly: PackedVector2Array, y: float, up := true, uo := Vector2.ZERO) -> void:
+	super(key, poly, y, up, uo)
+	if up and TREAD.has(key.get_slice(".", 0)):
+		tread(TREAD[key.get_slice(".", 0)], poly, y)
+
+
+func tread(what: String, poly: PackedVector2Array, y: float) -> void:
+	var p := PackedVector2Array()
+	var r := Rect2()
+	for i in poly.size():
+		var w := xf * Vector3(poly[i].x, y, poly[i].y)
+		r = Rect2(w.x, w.z, 0, 0) if i == 0 else r.expand(Vector2(w.x, w.z))
+		p.append(Vector2(w.x, w.z))
+	if r.size.x > 0.35 and r.size.y > 0.35:
+		treads.append([what, p, (xf * Vector3(poly[0].x, y, poly[0].y)).y])
+
+
 # ------------------------------------------------------------------ lines
 const CLOSED := ["circle", "oct", "foil", "almond", "star", "chak"]
 const RISE := {"round": 1.0, "persian": 0.95, "ogee": 1.3, "horse": 1.32, "step": 0.9, "cusp": 1.02, "flat": 0.0, "trap": 0.0}

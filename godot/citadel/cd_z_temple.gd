@@ -774,6 +774,7 @@ static func _works(z: Node3D, k: Cd) -> void:
 	stone.tube("iron", PackedVector3Array([Vector3(0, 0.0, 0), Vector3(0, 0.42, 0)]), 0.05, 10, true)
 	stone.bx("iron", -0.30, 0.28, -0.045, 0.30, 0.345, 0.045, 0.01)
 	var runner: Node3D = z.mover("Runner", stone, Transform3D(Basis.IDENTITY, Vector3(-6.4, 0.965, 20.9)))
+	z.hears("mill", Vector3(-6.4, 1.0, 20.9), 52.0, {"here": true, "pitch": 1.42})
 	# --- butter: three churns in a row, their staffs going up and down on one crank
 	var staffs: Array = []
 	for j in 3:
@@ -998,6 +999,7 @@ static func _race(z: Node3D, k: Cd) -> void:
 		if j == 1:      # (the upper one's own axle; the lower's is the shaft itself)
 			q.tube("bron", PackedVector3Array([Vector3(0, 0, -1.9), Vector3(0, 0, 1.9)]), 0.115, 14, true)
 		nodes.append(z.mover("WaterWheel%d" % j, q, Transform3D(Basis.IDENTITY, Vector3(WHEELS[j][0], WHEELS[j][1], 26.9))))
+		z.hears("mill", Vector3(WHEELS[j][0], WHEELS[j][1], 26.9), 58.0, {"here": true, "pitch": 0.94 + 0.10 * j})
 	z.tick(func(_dt: float) -> void:
 		var a := float((z.get_meta("shaft", {"a": 0.0}) as Dictionary)["a"])
 		(nodes[0] as Node3D).rotation.z = a

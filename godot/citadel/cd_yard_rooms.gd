@@ -351,6 +351,8 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "laundry.mangle", "p": Vector3(-13.0, 1.3, -36.8), "kind": "use", "reach": 2.2})
 	z.thing({"id": "laundry.sheet", "p": Vector3(-16.8, 1.3, -28.4), "kind": "look", "reach": 2.4})
 	z.thing({"id": "laundry.coppers", "p": Vector3(-27.4, 1.3, -32.6), "kind": "look", "reach": 2.6})
+	z.hears("pot", Vector3(-27.5, 1.2, -34.6), 54.0, {"here": true, "pitch": 0.72})
+	z.hears("pot", Vector3(-27.5, 1.2, -31.2), 52.0, {"here": true, "pitch": 0.80})
 
 
 # ------------------------------------------------------------------ the street indoors

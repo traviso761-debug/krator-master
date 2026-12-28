@@ -442,6 +442,7 @@ static func _boat(z: Node3D) -> void:
 	p.parts.clear()
 	p.puts.clear()
 	var b: Node3D = z.mover("Boat", p, Transform3D(Basis.IDENTITY, MOOR))
+	z.hears("lap", MOOR + Vector3(0.7, 0.0, 0.4), 43.0)
 	z.set_meta("boat", b)
 	z.set_meta("boat_kit", p)
 	var at := pr + Vector3(0.36, 0.66, 0)

@@ -110,6 +110,7 @@ func step() -> bool:
 	_by_the_sky()
 	_setup_hands()
 	_build_sim()
+	_setup_sound()
 	walker.collision_mask &= ~People.SOLID      # (`_near_it` has it so where it is wanted)
 	stands = true
 	active = "walls" if zones.has("walls") else str(zones.keys()[0])
@@ -157,6 +158,8 @@ func _process(dt: float) -> void:
 		_moved()
 	var d := off(eye_at())
 	_near_it(d < NIGH)
+	if audio != null:
+		audio.call("hush", d > AWAY)
 	if d > AWAY:
 		_far(dt)
 		return

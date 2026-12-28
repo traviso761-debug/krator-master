@@ -9,6 +9,7 @@ extends "res://sanctum/sn_zone.gd"
 const CdPlan := preload("res://citadel/cd_plan.gd")
 const CdKit := preload("res://citadel/cd_kit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
+const Plants := preload("res://citadel/cd_plants.gd")
 const FAR := 150.0
 const FOLK := 1 << 19               # the layer of people and of whatever moves between zones: every lamp lights it
 
@@ -51,7 +52,7 @@ func bounce(c: Vector3, s: Vector3, o := {}) -> void:
 ## the zone's garden: z.grow().put("cherry", at), .bed([...], poly, y) ...
 func grow() -> RefCounted:
 	if plants == null:
-		plants = preload("res://citadel/cd_plants.gd").new(hash(id))
+		plants = Plants.new(hash(id))
 	return plants
 
 
@@ -68,6 +69,7 @@ func finish(static_root: Node3D) -> void:
 		_meet()
 	if k != null:
 		_sills()
+		_heed()
 	super(static_root)
 	if plants != null:
 		var got: Dictionary = plants.build(self, layers(), body, float(get_meta("plants_far", 1.0)), float(get_meta("plants_off", 0.0)))
@@ -114,6 +116,85 @@ func finish(static_root: Node3D) -> void:
 			g["rooms"] = h
 	if KFxSwitch.on("cd_still"):
 		stats["still"] = _still_twins()
+
+
+## WHAT THERE IS TO HEAR IN IT (cd_audio.gd), kept from the kits before they are put away: the water that runs, what one treads on where it is no stone, the trees a bird may sit in.
+## Whatever else sounds for ever at one place says so with `hears`: "fire", a hearth's middle, how loud it is a metre off
+func hears(kind: String, p: Vector3, spl: float, o := {}) -> void:
+	var l: Array = get_meta("hums", [])
+	l.append([kind, p if k == null or o.has("here") else k.xf * p, spl, o])
+	set_meta("hums", l)
+
+
+func _heed() -> void:
+	var st: Array = []
+	var tr: Array = []
+	for q: CdKit in kits():
+		st.append_array(q.streams)
+		tr.append_array(q.treads)
+		for nm: String in q.puts:
+			if nm.begins_with("rug_"):      # (cd_parts.gd `rug`: its name says how large it is)
+				var l := nm.split("_")
+				var half := Vector2(float(l[-2]), float(l[-1])) * 0.005
+				for t: Transform3D in (q.puts[nm] as Array):
+					var c := PackedVector2Array()
+					for e: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+						var w := t * Vector3(e.x * half.x, 0.02, e.y * half.y)
+						c.append(Vector2(w.x, w.z))
+					tr.append(["soft", c, t.origin.y + 0.02])
+	set_meta("streams", st)
+	set_meta("treads", tr)
+	_embers()
+	if plants != null:
+		var on := PackedVector3Array()
+		for key: String in plants.at:
+			if Plants.TREES.has(key):
+				for t: Transform3D in (plants.at[key] as Array):
+					on.append(t.origin + Vector3(0, clampf(6.0 * t.basis.y.length(), 1.6, 12.0), 0))
+		if not on.is_empty():
+			set_meta("perches", on)
+
+
+## wherever embers lie a fire is heard, and the louder the more of them there are. (A lamp's red glass is no ember)
+func _embers() -> void:
+	var found: Array = []      # [middle, m2]
+	for q: CdKit in kits():
+		for key: String in ["g.ember", "g.coal"]:
+			if q.bufs.has(key):
+				_glow_of(q.bufs[key], [Transform3D.IDENTITY], found)
+		for nm: String in q.puts:
+			if q.parts.has(nm) and not nm.begins_with("glass") and not nm.begins_with("star") and not nm.contains("lamp"):
+				for key: String in ["g.ember", "g.coal"]:
+					if (q.parts[nm] as RefCounted).get("bufs").has(key):
+						_glow_of((q.parts[nm] as RefCounted).get("bufs")[key], q.puts[nm], found)
+	for q: Dictionary in props:
+		if str(q["key"]).get_slice("_", 2) in ["hearth", "fire", "forge", "bread"]:
+			found.append([(q["p"] as Vector3) + Vector3(0, 0.4, 0), 0.16])
+	for q: Array in found:
+		if float(q[1]) > 0.022:
+			hears("fire", q[0], clampf(47.0 + 9.0 * log(float(q[1]) / 0.3) / log(10.0), 37.0, 54.0), {"here": true, "pitch": clampf(1.1 - 0.1 * log(float(q[1]) / 0.05), 0.75, 1.15)})
+
+
+static func _glow_of(b: RefCounted, where: Array, found: Array) -> void:
+	var v: PackedVector3Array = b.get("v")
+	var i: PackedInt32Array = b.get("i")
+	var mine: Array = []
+	for t in range(0, i.size(), 3):
+		var a := v[i[t]]
+		var n := (v[i[t + 1]] - a).cross(v[i[t + 2]] - a).length() * 0.5
+		var c := (a + v[i[t + 1]] + v[i[t + 2]]) / 3.0
+		var got := false
+		for q: Array in mine:
+			if (q[0] as Vector3).distance_squared_to(c) < 1.7:
+				q[1] = float(q[1]) + n
+				got = true
+				break
+		if not got:
+			mine.append([c, n])
+	for t: Transform3D in where:
+		var s := t.basis.get_scale().x
+		for q: Array in mine:
+			found.append([t * (q[0] as Vector3), float(q[1]) * s * s])
 
 
 ## A LAMP KEEPS ITS SHADOW FROM FRAME TO FRAME for as long as nothing stirs in its light; and to the renderer a stuff whose shader moves its threads by the clock stirs always. One

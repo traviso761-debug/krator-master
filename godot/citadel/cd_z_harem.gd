@@ -516,7 +516,7 @@ static func _samyu(z: Node3D, k: Cd) -> void:
 	z.spot(c + Vector3(-0.6, H_LAMP - 0.4, 0.0), c + Vector3(0, 0.6, 0), Color(1.0, 0.88, 0.70), 2.0, 8.0, 15.0, {"shadow": true, "edge": 1.4, "gi": 0.4, "fog": 0.9, "spec": 0.8})
 	z.thing({"id": "harem.school.samyu", "p": c + Vector3(-0.1, 0.72, 0.0), "kind": "use", "reach": 2.4, "act": func() -> void:
 		if z.host != null:
-			z.host.sound("dulcimer", c + Vector3(0, 0.7, 0), 0.8)})
+			z.host.sound("dulcimer", z.to_global(c + Vector3(0, 0.7, 0)), 0.8)})
 
 
 ## a silk of two metres laid over the stand's rails: down in front of it, and down behind
@@ -685,7 +685,7 @@ static func _ten(z: Node3D, k: Cd) -> void:
 		if i % 2:
 			z.use(Vector3(x, 0.7, w), "Try the strings", func() -> bool:
 				if z.host != null:
-					z.host.sound("dulcimer", Vector3(x, 0.7, w), 0.8)
+					z.host.sound("dulcimer", z.to_global(Vector3(x, 0.7, w)), 0.8)
 				return true, {"reach": 1.9, "sub": "somebody is always listening"})
 	# her mistress teaches from the end. On the bench behind her stands the one that nobody plays, under its sheet
 	k.sb("cu.#1d1b19", 14.40, 0.40, 10.76, 15.60, 0.465, 11.28, 0.006, "")

@@ -16,6 +16,7 @@ const CdWares := preload("res://citadel/cd_wares.gd")
 const CdText := preload("res://citadel/cd_wares_text.gd")
 const CdTalk := preload("res://citadel/cd_talk.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
+const Audio := preload("res://citadel/cd_audio.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
 const TradeWindow := preload("res://krator/items/trade_window.gd")
 const TEA := "street.counter.4"        # where something can really be bought: by the brick, out of the sim's own shop
@@ -151,9 +152,14 @@ static func _works(z: Node3D, t: Dictionary, e: Array) -> void:
 			return
 	var does: Callable = act if act is Callable else Callable()
 	var q := {"zone": str(z.get("id")), "id": str(t["id"]), "name": e[0], "text": e[2], "dark": CdWords.more(e).get("dark", "")}
+	var noise: Array = []      # (what it sounds like: cd_audio.gd)
+	for n: String in [str(t["id"]).trim_prefix(str(z.get("id")) + "."), str(t["id"])]:
+		noise = Audio.HAND.get("%s/%s" % [z.get("id"), n], noise)
 	z.call("use", t["p"], str(e[1]), func(_c: Variant = null) -> bool:
 		var h := _touch(z)
 		h.set("spoke", false)
+		if not noise.is_empty():
+			h.call("_sound", noise[0], z.to_global(t["p"]), noise[1])
 		if does.is_valid():
 			if does.get_argument_count() > 0:
 				does.call({})

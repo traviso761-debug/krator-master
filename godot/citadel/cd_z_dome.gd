@@ -150,6 +150,7 @@ static func _floor(z: Node3D) -> void:
 	k.pop()
 	z.thing({"id": "dome.dulcimer", "p": Vector3(-0.3, -0.6, 0.0), "kind": "use", "reach": 3.4})
 	z.thing({"id": "dome.rings", "p": Vector3(5.6, -1.0, 2.4), "kind": "look", "reach": 2.6})
+	z.hears("lap", Vector3(6.6, -1.25, 2.8), 33.0, {"pitch": 0.9})
 
 
 # ------------------------------------------------------------------ the eight piers, and the arches they carry

@@ -354,6 +354,6 @@ static func _dice(z: Node3D, k: Cd) -> void:
 		st["seen"] = sum
 		st["t"] = 0.0
 		if z.host != null:
-			z.host.sound("dice", TABLE + Vector3(0, 0.5, 0), 1.0)
+			z.host.sound("dice", z.to_global(TABLE + Vector3(0, 0.5, 0)), 1.0)
 		return true, {"reach": 2.2, "sub": "somebody has to"})
 	z.thing({"id": "harem.court.dice", "p": TABLE + Vector3(0, 0.6, 0), "kind": "use", "reach": 2.6})

@@ -403,7 +403,7 @@ static func _tent(z: Node3D) -> void:
 	z.use(HEN + Vector3(1.02, 1.6, -0.22), "Turn the lens", func() -> bool:
 		t.call("push", 1.0)
 		if z.host != null:
-			z.host.sound("brass_turn", HEN + Vector3(0, 3.0, 0), 0.6)
+			z.host.sound("brass_turn", z.to_global(HEN + Vector3(0, 3.0, 0)), 0.6)
 		return true, {"reach": 2.6, "sub": "in the turret on the roof"})
 	z.thing({"id": "harem.valide.table", "p": HEN + Vector3(0, 0.8, 0), "kind": "look", "reach": 3.4})
 	z.thing({"id": "harem.valide.tent", "p": HEN + Vector3(0, 3.6, -3.0), "kind": "look", "reach": 9.0})

@@ -537,6 +537,8 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/bad_points.gd` | points of a mesh without a normal or a tangent, or with both along one line: a pixel that comes out of them has no colour, and the glow makes a white ball of it |
 | `cd_doors.gd`, `tools/make_lacquer.py` | a door in every doorway that has a frame for one: 102, seven of them nobody sees. Each wears on this side the colour of the room behind it, painted with a plant or inlaid; they open by `[E]`, by walking at them, and before whoever lives here, stand open by day where many go, and what lies behind a shut one is not drawn (off with `--fx-off=cd_doors`) |
 | `cd_alph.gd`, `tools/make_mural.py` with `mural_*.py`, `shaders/cd_alph*.gdshader`, `cd_dusk.gdshader` | the painted river of the Long Passage: what stands where along it, as data; the 71 figures it is made of, drawn by code into one sheet; the wall, the figures and the tiles that darken by lot |
+| `cd_audio.gd`, `tools/make_sound.py` with `snd_*.py`, `data/sound/` | what one hears (below, "The sound"): 183 short sounds made by code, none recorded, and the part that says which of them reach one's ear, from where and through what (off with `--fx-off=cd_sound`) |
+| `tools/listen.gd`, `tools/snd_see.py` | stands somewhere at an hour and records what the building plays there; draws a sound as a picture |
 | `cd_specks.gd` | the last net for such pixels: a compute pass before the glow that gives a pixel without a colour the mean of its neighbours. They also come out of sound meshes, where MSAA works out a sliver seen edge on beyond its own edge (off with `--fx-off=cd_specks`) |
 | `tools/hidden.py` | where the ground between the houses lies over a floor (`cd_ground.gd LOW` lets it down there) |
 | `tools/poke.py` | what one zone draws inside the rooms of another: a vault that comes up through the floor over it is not seen while one looks at its own zone alone |
@@ -549,6 +551,24 @@ Order: data and audits; kit; two zones end to end (the brightest, the Hall, and 
 `--fx-off=cd_used`). A lamp's shadows are kept as long as nothing in its light stirs, and a cloth in a draught stirs all day: so whatever a shader moves throws its shadow by a twin that hangs still
 (`_still_twins`; `cd_still`). A polished floor is laid in slabs, each out of another place in the block, turned, not quite level, with dust in the joints (`cd_rooms.gd sawn`,
 `shaders/cd_slabs.gdshader`; `cd_slabs`).
+
+### The sound (2026-12-28; *proposed*)
+
+Nothing here is recorded. `tools/make_sound.py` makes each sound from noise, tones and struck bars; `cd_audio.gd` decides sixty times in ten seconds what one hears. Its rules:
+
+- **What runs, falls, burns or turns is heard from where it stands.** The water says so itself when it is drawn (`cd_flow.gd _tell`, `cd_zone.gd hears`), a fire by the size of its embers, a tree or a
+  flower bed by the birds in it, a floor by what one treads on. So a new fountain sounds without anyone writing it down, and a fountain that does not stand is silent.
+- **A sound comes by the way a person would.** From room to room it loses by its distance, by the size and hardness of every room it crosses, and by every shut leaf (`_walk`); in the court it
+  loses by distance alone; over a garden wall or up from below an edge, by the wall (`_between`). What is behind a door is heard at the door, and dully. The kitchen's din comes up the hoist.
+- **A room answers as its size and its stuffs make it** (`_echo`, Sabine's sum over the plan's own rooms): the Hall of the Decree 5.4 seconds, the Dome 8.4, the felt tent half a second.
+- **People are heard at their work**: hammer, press, broom, chopping, dough, pen, beaten rugs, the pupils of the music school one after the other, the monks at five in the morning and again at dusk; a
+  crowd is a murmur as loud as it has talkers. One's own feet and theirs sound on stone, wood, carpet, gravel, grass or in water.
+- **The hours are struck by whoever strikes them**: the gate's horns at six and eighteen, the Talar's gong at noon, the company's drum every other hour, the bell of the yard for a load, two small
+  bells late at night that answer each other over a court (`HOURS`). The usher knocks three times between two petitions (`WHILES`).
+- **The music is the Song.** Every line of the Decree has a phrase, one note to a syllable, by its own metre, in one of five tunings; the dulcimer goes through it line by line in the evening, and stops
+  where one is not listening. The birds sing by the hour, each where it would live. At night the temple's bellows breathe, as its note says.
+
+All of it was checked by measuring and by looking at its spectra, not by ear: how it sounds is for the owner to judge.
 
 ## 11. Open to the owner
 

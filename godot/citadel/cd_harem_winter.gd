@@ -614,7 +614,7 @@ static func _drops(z: Node3D, k: Cd, m: Cd) -> void:
 			t = 0.0
 		var hit := 4.5 + fall
 		if float(st["t"]) < hit and t >= hit and z.host != null:
-			z.host.sound("drip", Vector3(top.x, 0.1, top.z), 0.8)
+			z.host.sound("drip", z.to_global(Vector3(top.x, 0.1, top.z)), 0.8)
 		st["t"] = t
 		if t < 4.5:      # (it gathers, it goes, it is a ring)
 			var g := smoothstep(0.0, 1.0, t / 4.5)

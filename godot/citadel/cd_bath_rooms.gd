@@ -847,6 +847,7 @@ static func _pool(z: Node3D) -> void:
 		z.lamp_under(l, WET, FAR_BIT)
 	z.thing({"id": "bath.pool.water", "p": Vector3(7.0, 0.2, -12.2), "kind": "look", "reach": 3.4})
 	z.thing({"id": "bath.pool.edge", "p": Vector3(4.2, 0.1, -11.5), "kind": "look", "reach": 2.2})
+	z.hears("lap", Vector3(4.6, 0.0, -11.8), 38.0)
 	z.thing({"id": "bath.pool.crane", "p": Vector3(14.6, 1.4, -15.9), "kind": "use"})
 	z.thing({"id": "bath.pool.stones", "p": Vector3(15.4, 0.8, -15.9), "kind": "look", "reach": 2.4})
 	z.thing({"id": "bath.pool.glass", "p": Vector3(15.8, 1.9, -19.4), "kind": "read"})
