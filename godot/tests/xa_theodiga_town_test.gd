@@ -337,6 +337,51 @@ func _initialize() -> void:
 	ok("every house has its joined far one, one surface a design", far_n + int(by_design.get(null, 0)) == lots.size() and int(by_design.get(null, 0)) <= 5
 		and by_design.keys().all(func(k: Variant) -> bool: return k == null or by_design[k] == 0) and tri_bad == 0 and T.far_meshes.size() > 50,
 		"%d of %d houses (%d of designs with nothing over 6 m), %d designs; %d far batches for %d, %d tris, made in %d ms" % [far_n, lots.size(), int(by_design.get(null, 0)), T.far_meshes.size(), S["far_batches"], S["far_for"], S["far_tris"], S["ms_far_merge"]])
+	# their LODs a colour at a time (XaTown._colour_lods): at every step each colour still shows its area (white boards over a
+	# black backing); the engine's own over the whole mesh lose fronts
+	var lost := [0, 0]
+	var lost_ex := ""
+	var no_lod := 0
+	var lod_tris := [0, 0, 0]   # the designs' whole; at 0.25 m; at 1 m
+	var t_lod := 0
+	for pid: String in T.far_meshes:
+		var ja := (T.far_meshes[pid] as ArrayMesh).surface_get_arrays(0)
+		var jv: PackedVector3Array = ja[Mesh.ARRAY_VERTEX]
+		var jc: PackedColorArray = ja[Mesh.ARRAY_COLOR]
+		var jall: PackedInt32Array = ja[Mesh.ARRAY_INDEX]
+		var had := {}
+		var parts: Dictionary = XaTown._by_colour(jc, jall)
+		for k: int in parts:
+			had[k] = XaTown._shown(jv, parts[k])
+		var lose := func(ix: PackedInt32Array, e: float) -> int:
+			var now: Dictionary = XaTown._by_colour(jc, ix)
+			var n := 0
+			for k: int in had:
+				n += 0 if XaTown._kept(had[k], XaTown._shown(jv, now.get(k, PackedInt32Array())), e) else 1
+			return n
+		var tl := Time.get_ticks_msec()
+		var L2: Dictionary = XaTown._colour_lods(jv, ja[Mesh.ARRAY_NORMAL], jc, jall)
+		t_lod += Time.get_ticks_msec() - tl
+		no_lod += 1 if L2.is_empty() else 0
+		var at := [jall.size(), jall.size()]
+		for e: float in L2:
+			var nl: int = lose.call(L2[e], e)
+			lost[0] += nl
+			if nl > 0:
+				lost_ex = "%s at %.2f" % [pid, e]
+			for q in 2:
+				if e <= [0.25, 1.0][q]:
+					at[q] = (L2[e] as PackedInt32Array).size()
+		lod_tris[0] += jall.size() / 3
+		lod_tris[1] += at[0] / 3
+		lod_tris[2] += at[1] / 3
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, ja)
+		im.generate_lods(25.0, 60.0, [])
+		lost[1] += lose.call(im.get_surface_lod_indices(0, 0), im.get_surface_lod_size(0, 0)) if im.get_surface_lod_count(0) > 0 else 0
+	ok("  no far step loses a colour's front", lost[0] == 0 and no_lod <= 3 and lod_tris[2] * 2 < lod_tris[0],
+		"%d lost %s; %d designs with no step; %d tris, %d at 0.25 m, %d at 1 m; made in %d ms" % [lost[0], lost_ex, no_lod, lod_tris[0], lod_tris[1], lod_tris[2], t_lod])
+	ok("    negative: the whole mesh simplified at once does at its first step", lost[1] > 50, "%d colours in %d designs" % [lost[1], T.far_meshes.size()])
 	ok("  the far batches are a tenth of the pieces' or fewer", int(S["far_batches"]) * 10 <= int(S["far_for"]), "%d for %d" % [S["far_batches"], S["far_for"]])
 	ok("from afar every chunk is drawn joined, come back the near ones by their pieces", fs1[1] == T.far_chunks.size() and fs1[2] == 0 and fs2[0] > 0 and fs2[1] > 0 and fs2[2] == 0, "%s far, %s back" % [str(fs1), str(fs2)])
 	# the panes joined a chunk (XaTown._far_glass): as many triangles as the houses' own, each inside its chunk's houses, on a

@@ -369,6 +369,133 @@ static func _far_material() -> ShaderMaterial:
 	return m
 
 
+## THE FAR HOUSES' LODS, A COLOUR AT A TIME (2026-12-27): many a front is white boards over a black backing, each board a piece
+## of its own, and the engine's simplifier over the whole joined mesh dropped every board narrower than its error: upper storeys
+## turned black or brown at the first coarser step. That step also came late (some 0.9 m of error, for the whole house has to
+## give up a third of itself at once). Here the triangles of each colour are simplified by themselves and may not lose the
+## area they show (KEEP of it, each way they mostly face); boards that cannot be simplified so lose their thin edges alone. A
+## step of the house is every colour at its coarsest within that error. --no-colour-lods: the whole at once, as before (A/B)
+const FAR_LOD_M: Array[float] = [0.12, 0.25, 0.5, 1.0, 2.0, 4.0]   # the steps' errors
+const FAR_KEEP := 0.8
+
+
+## the area some triangles show from each of the six ways
+static func _shown(V: PackedVector3Array, ix: PackedInt32Array) -> PackedFloat32Array:
+	var p := Vector3.ZERO
+	var m := Vector3.ZERO
+	for t in range(0, ix.size() - 2, 3):
+		var a := V[ix[t]]
+		var c := (V[ix[t + 1]] - a).cross(V[ix[t + 2]] - a)
+		p += c.max(Vector3.ZERO)
+		m -= c.min(Vector3.ZERO)
+	return PackedFloat32Array([p.x * 0.5, p.y * 0.5, p.z * 0.5, m.x * 0.5, m.y * 0.5, m.z * 0.5])
+
+
+## has a colour kept the area it had, each way it mostly faces, at a step of error e (drawn where e is a pixel or so: what
+## showed under nine of those may go)
+static func _kept(was: PackedFloat32Array, now: PackedFloat32Array, e: float) -> bool:
+	var most := 0.0
+	for w: float in was:
+		most = maxf(most, w)
+	for d in 6:
+		if was[d] >= maxf(maxf(1.0, 9.0 * e * e), most * 0.25) and now[d] < was[d] * FAR_KEEP:
+			return false
+	return true
+
+
+## the triangles less those thinner than `thin`
+static func _no_slivers(V: PackedVector3Array, ix: PackedInt32Array, thin: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t in range(0, ix.size() - 2, 3):
+		var a := V[ix[t]]
+		var b := V[ix[t + 1]]
+		var c := V[ix[t + 2]]
+		var side := sqrt(maxf(a.distance_squared_to(b), maxf(b.distance_squared_to(c), c.distance_squared_to(a))))
+		if (b - a).cross(c - a).length() >= thin * side:
+			out.append(ix[t])
+			out.append(ix[t + 1])
+			out.append(ix[t + 2])
+	return out
+
+
+## a joined mesh's triangles by their colour (to a sixteenth, as the eye has it)
+static func _by_colour(C: PackedColorArray, I: PackedInt32Array) -> Dictionary:
+	var lists := {}
+	var key := {}   # a colour -> its key: the colours are few, the triangles many
+	for t in range(0, I.size() - 2, 3):
+		var c0 := C[I[t]]
+		if not key.has(c0):
+			var c := c0.linear_to_srgb()
+			key[c0] = (clampi(int(c.r * 15.99), 0, 15) << 8) | (clampi(int(c.g * 15.99), 0, 15) << 4) | clampi(int(c.b * 15.99), 0, 15)
+		var k: int = key[c0]
+		if not lists.has(k):
+			lists[k] = []
+		var l: Array = lists[k]
+		l.append(I[t])
+		l.append(I[t + 1])
+		l.append(I[t + 2])
+	for k: int in lists:
+		lists[k] = PackedInt32Array(lists[k])
+	return lists
+
+
+static func _colour_lods(V: PackedVector3Array, N: PackedVector3Array, C: PackedColorArray, I: PackedInt32Array) -> Dictionary:
+	var parts := _by_colour(C, I)
+	var steps: Array = []   # a colour's triangles at each error of FAR_LOD_M
+	for k: int in parts:
+		var ix: PackedInt32Array = parts[k]
+		var was := _shown(V, ix)
+		var to := {}
+		var back := PackedInt32Array()
+		var pv := PackedVector3Array()
+		var pn := PackedVector3Array()
+		var pi := PackedInt32Array()
+		for i: int in ix:
+			if not to.has(i):
+				to[i] = pv.size()
+				back.append(i)
+				pv.append(V[i])
+				pn.append(N[i])
+			pi.append(to[i])
+		var arrs := []
+		arrs.resize(Mesh.ARRAY_MAX)
+		arrs[Mesh.ARRAY_VERTEX] = pv
+		arrs[Mesh.ARRAY_NORMAL] = pn
+		arrs[Mesh.ARRAY_INDEX] = pi
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs)
+		im.generate_lods(25.0, 60.0, [])
+		var lods: Array = []   # [error, indices, the area shown]
+		for l in im.get_surface_lod_count(0):
+			var li := im.get_surface_lod_indices(0, l)
+			for i in li.size():
+				li[i] = back[li[i]]
+			lods.append([im.get_surface_lod_size(0, l), li, _shown(V, li)])
+		var mine: Array = []
+		var pick := ix
+		for e: float in FAR_LOD_M:
+			for lo: Array in lods:
+				if float(lo[0]) <= e and (lo[1] as PackedInt32Array).size() < pick.size() and _kept(was, lo[2], e):
+					pick = lo[1]
+			var thin := _no_slivers(V, pick, e * 0.5)
+			if thin.size() < pick.size() and _kept(was, _shown(V, thin), e):
+				pick = thin
+			if _kept(was, PackedFloat32Array([0, 0, 0, 0, 0, 0]), e):
+				pick = PackedInt32Array()
+			mine.append(pick)
+		steps.append(mine)
+	var out := {}
+	var last := I.size()
+	for q in FAR_LOD_M.size():
+		var all := PackedInt32Array()
+		for mine: Array in steps:
+			all.append_array(mine[q])
+		if all.size() >= 3 and all.size() <= int(last * 0.85):
+			out[FAR_LOD_M[q]] = all
+			last = all.size()
+	return out
+
+
 ## the surfaces given (a design's), joined: null where none has arrays
 static func _join(surfs: Array, mat: Material) -> ArrayMesh:
 	var V := PackedVector3Array()
@@ -408,10 +535,15 @@ static func _join(surfs: Array, mat: Material) -> ArrayMesh:
 	arrs[Mesh.ARRAY_NORMAL] = N
 	arrs[Mesh.ARRAY_COLOR] = C
 	arrs[Mesh.ARRAY_INDEX] = I
-	var im := ImporterMesh.new()
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs, [], {}, mat)
-	im.generate_lods(25.0, 60.0, [])
-	var out := im.get_mesh()
+	var out := ArrayMesh.new()
+	if OS.get_cmdline_user_args().has("--no-colour-lods"):
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs, [], {}, mat)
+		im.generate_lods(25.0, 60.0, [])
+		out = im.get_mesh()
+	else:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs, [], _colour_lods(V, N, C, I))
+		out.surface_set_material(0, mat)
 	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs) * 2)
 	return out
 

@@ -344,7 +344,9 @@ func _ablate_start() -> void:
 	# what limits the frame (2026-12-26): scale:<k> the 3D drawn at k of its size, the mesh LODs held as they were, so the
 	# pixels alone fall; lodpx:<px> coarser meshes, so the triangles alone fall; atlas:<px> the sun's shadow map that size;
 	# sunshadows no shadow from any directional light, set after the scene's own frame (sun_shadow is set back by it);
-	# unshaded every surface without light
+	# unshaded every surface without light. What the sun's shadows cost: shdist:<m> their reach, shblend:0 no blending between
+	# the splits, shfilter:<0-5> the filter, splits2 two splits, noshadowin:<path>[+<path>] everything under those paths casting
+	# none. lodin:<px>:<path>[+<path>] coarser meshes under those paths alone (<path>/<start>* as for hide). --ablate-shots: a picture of each step as it is first measured (step-<n>-<key>.png)
 	var abl_keys := OS.get_cmdline_user_args().has("--ablate=keys")
 	if abl_keys:
 		cands = []
@@ -437,6 +439,25 @@ func _setting(k: String, on: bool) -> void:
 				_dark = true
 				if not RenderingServer.frame_pre_draw.is_connected(_no_sunshadows):
 					RenderingServer.frame_pre_draw.connect(_no_sunshadows)
+		"splits2":
+			if sun: sun.directional_shadow_mode = abl_saved if on else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		_ when k.begins_with("shdist:"):
+			if sun: sun.directional_shadow_max_distance = abl_saved if on else float(k.substr(7))
+		_ when k.begins_with("shblend:"):
+			if sun: sun.directional_shadow_blend_splits = abl_saved if on else k.substr(8) == "1"
+		_ when k.begins_with("shfilter:"):
+			if on or abl_wait == 0:
+				RenderingServer.directional_soft_shadow_filter_set_quality(abl_saved if on else int(k.substr(9)))
+		_ when k.begins_with("lodin:"):
+			if on or abl_wait == 0:
+				for nv: Array in (abl_saved as Array):
+					if is_instance_valid(nv[0]):
+						(nv[0] as GeometryInstance3D).lod_bias = nv[1] * (1.0 if on else vp.mesh_lod_threshold / float(k.get_slice(":", 1)))
+		_ when k.begins_with("noshadowin:"):
+			if on or abl_wait == 0:
+				for nv: Array in (abl_saved as Array):
+					if is_instance_valid(nv[0]):
+						(nv[0] as GeometryInstance3D).cast_shadow = nv[1] if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		"unshaded":
 			vp.debug_draw = abl_saved if on else Viewport.DEBUG_DRAW_UNSHADED
 		_ when k.begins_with("scale:"):
@@ -634,8 +655,8 @@ var _dark := false
 
 func _no_sunshadows() -> void:
 	if _dark:
-		for l: Node in root.find_children("*", "DirectionalLight3D", true, false):
-			(l as DirectionalLight3D).shadow_enabled = false
+		for lv: Array in (abl_saved as Array):
+			(lv[0] as DirectionalLight3D).shadow_enabled = false
 
 
 func _setting_get(k: String) -> Variant:
@@ -649,6 +670,34 @@ func _setting_get(k: String) -> Variant:
 		"glow": return env.glow_enabled if env else false
 		"msaa", "msaa2": return root.get_viewport().msaa_3d
 		"sunshadows": return root.find_children("*", "DirectionalLight3D", true, false).map(func(l: DirectionalLight3D) -> Array: return [l, l.shadow_enabled])
+		"splits2": return _sun().directional_shadow_mode
+		_ when k.begins_with("shdist:"): return _sun().directional_shadow_max_distance
+		_ when k.begins_with("shblend:"): return _sun().directional_shadow_blend_splits
+		_ when k.begins_with("shfilter:"): return int(KratorLook.TIERS["high"]["shadow_filter"])
+		_ when k.begins_with("lodin:"):
+			var ls: Array = []
+			for np: String in k.get_slice(":", 2).split("+", false):
+				var star := np.ends_with("*")
+				var up: Node = (scene.get("anchor") as Node3D).get_node_or_null(np.get_base_dir() if star else np)
+				if up == null:
+					push_error("--ablate-keys: no such node %s" % np)
+					continue
+				var st := np.get_file().trim_suffix("*")
+				for g: Node in up.get_children() if star else [up] + up.find_children("*", "GeometryInstance3D", true, false):
+					if g is GeometryInstance3D and (not star or str(g.name).begins_with(st.trim_prefix("!")) != st.begins_with("!")):
+						ls.append([g, (g as GeometryInstance3D).lod_bias])
+			return ls
+		_ when k.begins_with("noshadowin:"):
+			var cs: Array = []
+			for np: String in k.substr(11).split("+", false):
+				var up: Node = (scene.get("anchor") as Node3D).get_node_or_null(np)
+				if up == null:
+					push_error("--ablate-keys: no such node %s" % np)
+					continue
+				for g: Node in [up] + up.find_children("*", "GeometryInstance3D", true, false):
+					if g is GeometryInstance3D and (g as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+						cs.append([g, (g as GeometryInstance3D).cast_shadow])
+			return cs
 		"unshaded": return root.get_viewport().debug_draw
 		_ when k.begins_with("scale:") or k.begins_with("lodpx:"):
 			return [root.get_viewport().scaling_3d_scale, root.get_viewport().mesh_lod_threshold]
@@ -712,6 +761,10 @@ func _ablate_step() -> bool:
 	var prims: float = abl_prims[abl_prims.size() / 2]
 	abl_res.append({"group": e[0], "render_cpu_ms": snappedf(cpu, 0.01), "gpu_ms": snappedf(gpu, 0.01), "prims": int(prims), "frame_ms": snappedf(ms, 0.01), "slow": slow})
 	print("    %-60s render cpu %6.2f ms  gpu %6.2f ms  frame %6.2f ms  prims %8d  slow %3d" % [str(e[0]).left(60), cpu, gpu, ms, int(prims), slow])
+	if OS.get_cmdline_user_args().has("--ablate-shots") and not abl_res.slice(0, -1).any(func(x: Dictionary) -> bool: return x["group"] == e[0]):
+		var shot: Image = root.get_viewport().get_texture().get_image()
+		if shot != null:
+			shot.save_png(out_dir.path_join("step-%02d-%s.png" % [abl_i, str(e[0]).get_slice("/", 0).validate_filename()]))
 	if e[1] is String:
 		_setting(e[1], true)
 	elif e[1] != null:
