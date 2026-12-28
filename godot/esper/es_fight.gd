@@ -31,6 +31,7 @@ const TIMEOUT_S := 150.0         # a fight nobody wins in this long is called as
 static var CLOCK_CAP: float = KGamePace.game_min_per_s() * 60.0
 static var FORM_CAP: float = KGamePace.game_min_per_s() * 60.0
 const SETTLE_S := 2.6            # seconds after it is decided before it is wound up: the last to fall is let fall
+const LET_GO_M := 1.6            # one who breaks and runs is let go once this far off (KCombatAI's rule for a foe it chose itself)
 const FORM_MIN := 7.0            # sim minutes after the raiders reach their target that the lancers have to come up
 
 # what each side fights with and how well (the autopilot's stats); a raider's are scaled by his band's strength
@@ -50,6 +51,7 @@ var pinned := {}                 # crowd slot -> actor id: the sim must not hand
 var bodies := {}                 # actor id -> KFightBody
 var lying := {}                  # actor id -> crowd slot: who fell, left lying until the raid is gone (a raider) or the all-clear (a lancer)
 var log: Array = []              # what was said of it, newest last
+var sent := {}                   # KCombatAI -> the KCombatAI this fight sent it at (_orders), while that order is this fight's
 var enlisted_raiders := 0
 var enlisted_lancers := 0
 var fought := 0                  # fights brought to an end, since the start
@@ -117,6 +119,8 @@ func step(dt: float) -> void:
 	if _scan <= 0.0:
 		_scan = 0.4
 		_enlist_drawn()
+		if active:
+			_orders(true)
 	if not active:
 		if enlisted_raiders > 0 and enlisted_lancers > 0:
 			active = true
@@ -128,6 +132,7 @@ func step(dt: float) -> void:
 			# one side never came where it could be seen: there is no fight to see, and the roll stands
 			sim.call("fight_abort")
 			return
+	_let_go()
 	combat.call("step", dt)
 	if not active:
 		return
@@ -258,8 +263,9 @@ func _enlist_drawn() -> void:
 
 
 ## each goes for the nearest of the other side still standing (the lines form up thirty metres apart: farther than an
-## autopilot notices of itself)
-func _orders() -> void:
+## autopilot notices of itself). `idle`: only the town's and the band's own who have nobody to fight, sent at the next (one who
+## ran and has his heart back stands twenty metres off, where nobody would notice him); the player's party is the player's
+func _orders(idle: bool = false) -> void:
 	var ours: Array = combat.call("standing", "party")
 	var theirs: Array = combat.call("standing", "foe")
 	for pair: Array in [[ours, theirs], [theirs, ours]]:
@@ -268,15 +274,39 @@ func _orders() -> void:
 			var ai := (combat.call("fighter", m) as Dictionary)["ai"] as KCombatAI
 			if ai.ordered != null and not ai.ordered.out:
 				continue
+			if idle and (ai.target != null or _runs(ai) or not m is KFightBody):
+				continue
 			var best: Node3D = null
 			var best_d := 1e9
 			for o_v: Variant in pair[1] as Array:
+				if _runs(((combat.call("fighter", o_v) as Dictionary)["ai"]) as KCombatAI):
+					continue
 				var d := (m.position - (o_v as Node3D).position).length()
 				if d < best_d:
 					best_d = d
 					best = o_v
 			if best != null:
 				combat.call("order_attack", [m], best)
+				sent[ai] = ai.ordered
+
+
+## running for it (the one the player walks by hand goes where the player takes him, his heart lost or not)
+func _runs(ai: KCombatAI) -> bool:
+	return not ai.manual and ai.brain != null and ai.brain.stats != null and ai.brain.stats.routed
+
+
+## one who breaks and runs is let go: whoever this fight sent at him gives it up once he is out of reach, and looks round for
+## the next (both run at one speed: he would never be caught, and a fight all but over ran on across the fields to its time
+## limit). An order the player gave stands
+func _let_go() -> void:
+	for ai_v: Variant in sent.keys():
+		var ai := ai_v as KCombatAI
+		var foe := sent[ai_v] as KCombatAI
+		if ai.out or foe.out or ai.ordered != foe:
+			sent.erase(ai_v)
+		elif _runs(foe) and Vector2(ai.pos().x - foe.pos().x, ai.pos().z - foe.pos().z).length() > LET_GO_M:
+			ai.no_orders()
+			sent.erase(ai_v)
 
 
 ## given up before its end (es_sim_layer.fight_abort): everyone is let go at once and the clock with them, nobody left lying
@@ -349,6 +379,7 @@ func _finish(ours: int, theirs: int, given_up: bool = false) -> void:
 
 
 func _close() -> void:
+	sent.clear()
 	if combat != null:
 		combat_closing.emit(combat)
 		combat.queue_free()
