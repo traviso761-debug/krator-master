@@ -1680,6 +1680,26 @@ func tick_frame(dt: float, day: float, hour: float, viewer_pos: Vector3) -> void
 
 
 # ================================================================================================================ poses
+## the great wheels of the gate (cd_z_gate.gd `_wheel`): whoever has a spot there with the movement "push" goes round with it, sunwise, a hand on the rail, as fast as it goes at the
+## clock's own pace. The rail has two free holds, opposite one another: one waits until one of them comes by, walks whole turns, and is back where one came in when one has to go
+const ROUNDS := {"gate.wheel.w": Vector3(-17.25, -1.5, -0.75), "gate.wheel.e": Vector3(17.25, -1.5, -0.75)}
+const ROUND_MIN := 46.0 / 3.0             # game minutes to a turn
+const ROUND_R := 3.43                     # so far from the axle one walks
+
+
+## how far round one is: [radians since one took hold, radians until one lets go], or nothing
+func _round(c: Dictionary) -> Array:
+	if not ROUNDS.has(str(c["place"])) or str(c["how"]) != "push" or clock_min < float(c["t1"]):
+		return []
+	var d: Vector3 = (c["spot"] as Vector3) - (ROUNDS[str(c["place"])] as Vector3)
+	var hold_ := 0.0 if d.z > 0.0 else PI
+	var at0 := fposmod((atan2(d.z, d.x) - hold_) / TAU, 1.0) * ROUND_MIN      # (when a hold is at one's spot)
+	var from := at0 + ROUND_MIN * ceilf((float(c["t1"]) + 0.2 - at0) / ROUND_MIN)
+	var n := floorf((float(c["task_end"]) - 0.5 - from) / ROUND_MIN)
+	var t := clock_min - from
+	return [TAU * t / ROUND_MIN, TAU * (n - t / ROUND_MIN)] if t >= 0.0 and t < n * ROUND_MIN else []
+
+
 ## where a person's task has them now. Nobody draws this: it is what the mover is asked for
 func _want(c: Dictionary) -> Dictionary:
 	if c.has("rides"):      # (the Sultan in his chair, and the four under it)
@@ -1691,6 +1711,13 @@ func _want(c: Dictionary) -> Dictionary:
 		var w := _on_way(c, maxf(0.0, clock_min - float(c["t0"])) * float(c["speed"]))
 		return _makes_way(c, w)
 	c["node"] = int(c.get("goal", c["node"]))
+	var go := _round(c)
+	if not go.is_empty():
+		var o: Vector3 = ROUNDS[str(c["place"])]
+		var d: Vector3 = (c["spot"] as Vector3) - o
+		var a := atan2(d.z, d.x) + float(go[0])
+		var r := lerpf(Vector2(d.x, d.z).length(), ROUND_R, smoothstep(0.0, 0.35, float(go[0])) * smoothstep(0.0, 0.35, float(go[1])))
+		return {"at": Vector3(o.x + cos(a) * r, (c["spot"] as Vector3).y, o.z + sin(a) * r), "yaw": -a, "moving": false, "hid": false}
 	return _makes_way(c, {"at": c["spot"], "yaw": float(c["spot_yaw"]), "moving": false, "hid": str(c["place"]) == TOWN or (str(c["place"]) == "bed" and bool(((c["bed"] as Dictionary).get("o", {}) as Dictionary).get("shut", false)))})
 
 
@@ -1793,6 +1820,11 @@ func figure(c: Dictionary) -> Dictionary:
 			how = L[int(clock_min / 5.0) % L.size()]
 		else:
 			how = L[int(_h(int(c["i"]), int(clock_min / (5.0 + 5.0 * _h(int(c["i"]), 19))), 20) * L.size()) % L.size()]
+	if how == "push":
+		var go := _round(c)
+		if not go.is_empty():
+			return {"hid": bool(c.get("hid", false)), "at": q, "yaw": float(c["ry"]), "how": how, "went": float(go[0]) * ROUND_R, "kind": "at", "h": 0.0}
+		how = "wait"
 	if kind == "wheel" and chair != null and not bool(chair.call("hoist_moves")):      # (they stand in it, and wait)
 		how = "wait"
 	return {"hid": bool(c.get("hid", false)), "at": c["seat"] if kind != "at" else q, "yaw": float(c["spot_yaw"]), "how": how, "went": -1.0, "kind": kind, "h": float(c.get("top", 0.0))}

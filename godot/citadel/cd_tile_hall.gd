@@ -274,7 +274,7 @@ static func _bowls(z: Node3D, k: Cd, S: Array) -> void:
 		day.ball("lq.br", v3(q.x, 0.013, q.y), 0.0085, 8, 0.8)
 	var eve := Cd.new()
 	_boat(eve)
-	Parts.oil_cup(eve, v3(0, 0.030, 0), 0.62, "g.oil", "bron")
+	Parts.oil_cup(eve, v3(0, 0.052, 0), 0.92, "g.oil", "bron")
 	var sets: Array = []
 	for q: Array in [["TeaBowl", day], ["TeaLamp", eve]]:
 		var one: Node3D = z.mover(q[0], q[1], Transform3D.IDENTITY, false)
@@ -301,8 +301,8 @@ static func _bowls(z: Node3D, k: Cd, S: Array) -> void:
 		one.visible = false
 		sets.append(got)
 	var glow: Array = []
-	for j in 4:
-		glow.append(z.omni(v3(-9.0, 0.25, -2.0), Color(1.0, 0.70, 0.40), 0.55, 3.4, {"role": "eve", "by": 0.0, "spec": 0.6, "nogi": true, "fog": 0.0, "size": 0.02}))
+	for j in 6:
+		glow.append(z.omni(v3(-9.0, 0.25, -2.0), Color(1.0, 0.72, 0.44), 1.05, 3.8, {"role": "eve", "by": 0.0, "spec": 0.25, "nogi": true, "fog": 0.0, "size": 0.02}))
 	var whole: float = S[-2][2]
 	var span := whole + 1.0
 	var at := PackedVector2Array()      # (its middle every 5 cm)
@@ -341,8 +341,8 @@ static func _bowls(z: Node3D, k: Cd, S: Array) -> void:
 			var xf := Transform3D(B, v3(p.x + w.x, y, p.y + w.y))
 			for n: MultiMeshInstance3D in sets[night]:
 				n.multimesh.set_instance_transform(i, xf)
-			if night == 1 and i % 7 == 3 and i / 7 < glow.size():
-				(glow[i / 7] as Node3D).position = xf.origin + v3(0, 0.16, 0))
+			if night == 1 and i % 4 == 1 and i / 4 < glow.size():
+				(glow[i / 4] as Node3D).position = xf.origin + v3(0, 0.24, 0))
 	z.thing({"id": "waiting.tea", "p": v3(-4.3, 0.05, -2.0), "kind": "use", "reach": 2.6})
 
 
@@ -363,7 +363,7 @@ static func _places(z: Node3D, k: Cd, r: Dictionary) -> void:
 	for q: Array in data()["seats"]:
 		var sells := str(q[0]) == "sells"
 		var key: String = (["kl.brown", "kl.hen"] if sells else ["rp.#5a2018", "kl.hen", "rp.#3d2430"])[n % (2 if sells else 3)]
-		k.put(Parts.cushion(k, key, 0.62, 0.56, 0.10, "rp.cr"), Transform3D(Basis(Vector3.UP, atan2(float(q[3]), float(q[4])) + 0.12 * sin(n * 2.3)), v3(q[1], WOOL, q[2])))
+		k.put(Parts.cushion(k, key, 0.62, 0.56, 0.10, "wo.#451814"), Transform3D(Basis(Vector3.UP, atan2(float(q[3]), float(q[4])) + 0.12 * sin(n * 2.3)), v3(q[1], WOOL, q[2])))
 		n += 1
 
 

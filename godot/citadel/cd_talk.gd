@@ -447,6 +447,24 @@ const SAY := {
 		["@talar.usher", "“The one before me turned round once,” {he} says. “It was a goat.”"],
 		["", "“I have never seen the stairs,” {he} says. “I am told that they are very fine.”"],
 	],
+	"porter.hall": [
+		["", "“Whoever comes brings something,” {he} says. “We take it up. What comes down again is the cloth.”"],
+		["", "“Thirty-six,” {he} says. “One of them is higher than the others. I have told them which. They say it is a different one.”"],
+		["", "“One says good morning to all of them,” {he} says, and nods at the people on the wall. “But she is the only one who looks.”"],
+		["+EAT", "“Eggs,” {he} says. “Everybody brings eggs. I should like to know what they think that he does with them.”"],
+	],
+	"woman.stair": [
+		["@talar.bundle", "“He was sent for,” she says. “It would not take long, they told us. That was before the new moon.”"],
+		["@talar.bundle", "“I sit on what we have,” she says. “Then I know where it is.”"],
+		["@talar.bundle", "“When it rains there is room up there under the roof,” she says. “The usher does not see us. He does it very well.”"],
+		["@talar.bundle", "“I have said that one does not wave at people one does not know,” she says. “And what do I hear? But we do know her. She is there every day.”"],
+	],
+	"child.stair": [
+		["@talar.wave", "“She never blinks,” {he} says. “I have tried it. I got as far as forty.”"],
+		["@talar.little", "“We are going home tomorrow,” {he} says. {He} says it like a word in another language."],
+		["@talar.little", "“There is a dog on the wall round there,” {he} says. “They forgot it. I have given it a name.” I ask which. {He} thinks about it for some time. “It is not for the list,” {he} says."],
+		["@court.hop", "“They have let me play,” {he} says. “I am the one who counts.”"],
+	],
 	"guard.porch": [
 		["@talar.guard", "“Nobody has ever run up them,” {he} says of the stairs. “Down, yes.”"],
 		["@talar.guard", "“The water comes out from under the door,” {he} says, “and we see to it that nothing goes in by the same way.”"],
@@ -734,6 +752,13 @@ const SAY := {
 		["!Market", "“They are cheaper here than in the house,” {he} says. “It is the same onions.”"],
 		["", "“My aunt wants a pound of the black tea and to be told that it is dear,” {he} says."],
 		["", "“I have it from the one with the opals,” {he} says, “that nobody has bought one since the spring. He sounded glad.”"],
+	],
+	"pilgrim": [
+		["@gate.wheel.w", "“Take hold,” {he} says, and goes on walking. “It is not heavy. It only looks as if it were.”"],
+		["@gate.wheel.e", "“This one goes harder,” {he} says. “One gets used to it. You have to put your shoulder down.”"],
+		["+EAT", "“It goes round without us,” {he} says, and nods towards the towers. “There is a river under it. We know that.”"],
+		["h15-17", "“Thirty today,” {he} says. “My mother did forty. She had better shoes.”"],
+		["", "“I have no business here,” {he} says. “I come for the wheels, and then I go home and cook.”"],
 	],
 	"gazer": [
 		["@gate.view", "“There,” {he} says, and points. “No, left of the smoke. The blue door. We have left the washing out.”"],

@@ -2380,6 +2380,71 @@ def yard():
     print('fl_yard', W, os.path.getsize(p) // 1024, 'KB')
 
 
+def sheet():
+    """the pale window at the garden end of the Long Passage: alabaster in one piece, 2.9 by 4.2 metres, with the daylight behind it. In bands like the inside of a shell, honey and milk, and on it, soft, the shadow of
+    the almond tree that stands before it in the garden: sharp where a twig touches the stone, and hardly there where it is a metre off"""
+    from PIL import ImageFilter
+    rng = np.random.default_rng(1907)
+    H, W = 2100, 1450
+    px = W / 2.9
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    x, y = xx / px, yy / px
+    wob = .30 * soft(H, W, 520, rng, 4) + .075 * soft(H, W, 90, rng, 3)
+    r = np.hypot((x - 2.15) * 1.05, (y - 3.55) * .80) + wob
+    band = .5 + .5 * np.sin(r * 9.5 + 1.2 * np.sin(r * 3.1))
+    fine = .5 + .5 * np.sin(r * 61 + 3 * soft(H, W, 200, rng))
+    cloud = np.clip(.5 + .5 * soft(H, W, 260, rng, 4) + .10 * soft(H, W, 12, rng, 2), 0, 1)
+    t = np.clip(.20 + .40 * band ** .6 + .10 * fine + .50 * cloud, 0, 1)[..., None]
+    milk, honey, amber = rgb('fff4dc'), rgb('f1cd8c'), rgb('b9763a')
+    a = np.where(t > .45, honey + (milk - honey) * np.clip((t - .45) / .45, 0, 1) ** .8, amber + (honey - amber) * np.clip(t / .45, 0, 1) ** 1.1)
+    vein = np.abs(soft(H, W, 330, rng, 5) + .35 * soft(H, W, 60, rng, 3))
+    a *= (1 - .20 * np.clip(1 - vein / .016, 0, 1) * np.clip(soft(H, W, 240, rng) + .1, 0, 1))[..., None]
+    # the sky behind it: more from above and from the middle
+    a *= (.74 + .30 * np.clip(1 - np.hypot((x - 1.45) / 2.1, (y - 1.3) / 3.4), 0, 1))[..., None]
+    # the tree: three layers, each with its own softness
+    shade = np.ones((H, W), np.float32)
+    for layer, (blur, dark, n, wide) in enumerate(((26, .26, 2, 1.5), (11, .40, 2, 1.0), (4, .56, 1, .85))):
+        im = Image.new('L', (W, H), 0)
+        d = ImageDraw.Draw(im)
+        twigs = []
+
+        def bough(px_, py_, ang, rad, l, deep):
+            m = max(5, int(l / 40))
+            for q in range(m):
+                ang += rng.normal(0, .11) + .018 * (1 if deep == 0 else 0)
+                x1, y1 = px_ + math.cos(ang) * l / m, py_ + math.sin(ang) * l / m
+                w = max(2.2, rad * (1 - .82 * q / m))
+                d.line((px_, py_, x1, y1), fill=255, width=int(w * 2))
+                d.ellipse((x1 - w, y1 - w, x1 + w, y1 + w), fill=255)
+                if deep > 0 or q > m // 3:
+                    twigs.append((px_, py_, x1, y1))
+                px_, py_ = x1, y1
+                if q > m // 5 and deep < 2 and rng.random() < (.46 if deep == 0 else .30):
+                    bough(px_, py_, ang + (1 if rng.random() < .5 else -1) * rng.uniform(.45, .95), w * .62, l * rng.uniform(.30, .55), deep + 1)
+        for k in range(n):
+            bough(-40 if layer != 1 else W * (.12 + .5 * k), H * (.93 - .34 * k - .07 * layer) if layer != 1 else H + 60, -.70 - .12 * k + .16 * layer - (.45 if layer == 1 else 0), 26 * wide / (1 + .5 * k), W * (1.05 - .12 * k), 0)
+        for _ in range(int(150 / wide)):
+            x0, y0, x1, y1 = twigs[int(rng.integers(len(twigs)))]
+            u = rng.random()
+            cx, cy = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+            an = math.atan2(y1 - y0, x1 - x0) + (1 if rng.random() < .5 else -1) * rng.uniform(.3, 1.2)
+            l, w = rng.uniform(34, 62) * wide, rng.uniform(7, 11) * wide
+            pts = []
+            for q in range(17):
+                v = q / 16
+                e = math.sin(math.pi * v) ** .8 * w
+                pts.append((cx + math.cos(an) * l * v - math.sin(an) * e, cy + math.sin(an) * l * v + math.cos(an) * e))
+            for q in range(16, -1, -1):
+                v = q / 16
+                e = -math.sin(math.pi * v) ** .8 * w
+                pts.append((cx + math.cos(an) * l * v - math.sin(an) * e, cy + math.sin(an) * l * v + math.cos(an) * e))
+            d.polygon(pts, fill=255)
+        m = np.asarray(im.filter(ImageFilter.GaussianBlur(blur)), np.float32) / 255
+        shade *= 1 - dark * m
+    a = a * (np.array([1, 1, 1], np.float32) * shade[..., None] + np.array([.02, .05, .11], np.float32) * (1 - shade[..., None]))
+    save('gl_sheet', a, 91)
+
+
 MAKE = {
     'fl_yard': yard,
     'pi_pips': pips, 'pi_vale': vale, 'pi_hop': hop, 'pi_kids': kids, 'sg_lines': written, 'sg_cry': cry, 'pi_leaf': leaves,
@@ -2391,7 +2456,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_notes': pasted, 'gl_halves': halves, 'gl_fives': fives, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
+    'gl_sheet': sheet, 'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_notes': pasted, 'gl_halves': halves, 'gl_fives': fives, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

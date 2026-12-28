@@ -281,8 +281,9 @@ func _process(_d: float) -> bool:
 		var house: GDScript = load("res://citadel/cd_z_sultan.gd")
 		var e := str(Words.entry("sultan", "sultan.cups"))
 		ok("he owes as many cups as the text counts", [] if int(house.get("cups")) == 455 and e.to_lower().contains("four hundred and fifty-five") else ["%d cups stand there; the text says: %s" % [house.get("cups"), e.left(200)]])
-	for q: Array in [["walls", "fore.boats", "cd_fore.gd", "boats", 38, "thirty-eight", "as many boats hang in the porch as the text counts"],
+	for q: Array in [["walls", "fore.boats", "cd_lake_porch.gd", "boats", 38, "thirty-eight", "as many boats lie on the water over the porch as the text counts"],
 			["gate", "cords", "cd_gate_names.gd", "knots", 117, "a hundred and seventeen", "the brown cord has as many knots as the text counts"],
+			["talar", "turned", "cd_evening.gd", "people", 87, "of the eighty-seven", "as many people wait on the wall as the text counts"],
 			["waiting", "cocoons", "cd_mulberry.gd", "lamps", 72, "there are seventy-two.", "there are as many cocoons in the tree as the text counts"],
 			["sultan", "mirrors", "cd_sultan_ante.gd", "mirrors", 1625, "one thousand six hundred and twenty-five", "there are as many mirrors over the antechamber as the text counts"],
 			["envoys", "horns", "cd_envoys_pass.gd", "count", 381, "three hundred and eighty-one", "as many horns come out of the envoys wall as the text counts"],

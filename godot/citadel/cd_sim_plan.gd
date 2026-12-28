@@ -334,7 +334,7 @@ const PEOPLE := [
 		"*": "6 EAT; 8 DUTY court.stones; 12.10 PACK court.stones; 12.40 DUTY court.stones; 16.50 HOME; 18.40 EAT; 20.50 SLEEP",
 		"6": "8 EAT; 10.10 FREE court.trees+court.arcade.e+court.iwan.w; 13 PACK court.trees+court.arcade.e+court.arcade.w; 13.40 FREE court.arcade.w+court.fountain; 15.40 HOME; 18 EAT; 21 SLEEP"}],
 	["visitor", "from the town", 12, "", "towns", "town", "town", 0.0, {
-		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll+court.iwan.w+court.iwan.e+gate.wheel.w; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+court.fountain+court.trees+court.arcade.e+gate.wheel.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
+		"*": "8 EAT; 9.40 FREE gate.wheel.w+court.fountain+court.stroll+court.iwan.w+court.iwan.e+gate.wheel.w; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+talar.steps+gate.wheel.w+court.trees+gate.wheel.e+talar.steps+gate.wheel.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
 	["child.town", "from the town", 3, "", "child", "town", "town", 0.0, {
 		"*": "8 EAT; 9.40 FREE court.hop; 11.20 FREE court.fountain+court.stroll; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.hop; 14.50 FREE court.fountain+court.stroll+court.trees; 16.20 HOME; 18.30 EAT; 20 SLEEP"}],
 	# (they have been sent for, and wait their way from the room with the sundial to the one where the light goes over the wall: the waiting wing's own people, PLAN.md section 7)
@@ -352,12 +352,22 @@ const PEOPLE := [
 		"*": "7 EAT; 8.50 FREE divan.readers; 12.10 PACK court.trees+divan.bench; 13 FREE divan.readers; 16.10 HOME; 18.30 EAT; 21.30 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["usher.talar", "the usher of the great porch", 1, "", "usher", "town", "town", 0.0, {
 		"*": "6.40 EAT; 8.20 WORK talar.usher; 12.10 EAT ushers; 12.50 WORK talar.usher; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	["porter.hall", "a porter of the great stairs", 2, "", "stable", "town", "town", 0.4, {
+		"*": "6 EAT; 7.30 WORK talar.bundles; 12.10 EAT ushers; 12.50 WORK talar.bundles; 16.40 HOME; 18.20 EAT; 20.50 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	# (he has been sent for, and they are waiting for him: on the bundle, all day)
+	["woman.stair", "who is waiting by the stairs", 1, "f", "countrywoman", "town", "town", 0.0, {
+		"*": "6.30 EAT; 7.50 DUTY talar.bundle; 12.10 PACK talar.bundle; 12.50 DUTY talar.bundle; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	["child.stair", "who is waiting with her", 1, "", "child", "town", "town", 0.0, {
+		"*": "6.30 EAT; 7.50 DUTY talar.little; 9.10 FREE talar.wave; 9.50 DUTY talar.little; 10.40 FREE court.hop; 12 PACK talar.little; 12.50 DUTY talar.little; 14 FREE talar.wave; 14.50 DUTY talar.little; 15.20 FREE court.hop; 16.20 DUTY talar.little; 17 HOME; 18.40 EAT; 20 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 20 SLEEP"}],
 	["guard.porch", "of the guard, before the hall's door", 2, "", "guard", "town", "town", 0.0, {
 		"*": "6.10 EAT; 8 WORK talar.guard; 12 EAT company; 12.40 WORK talar.guard; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["buyer", "with business in Counting Street", 7, "", "towns", "town", "town", 0.0, {
 		"*": "8 EAT; 9.50 DUTY street.counters.front+street.talk+street.benches*30; 12 PACK street.benches; 12.40 DUTY street.counters.front+street.orchard+street.talk*30; 15.50 HOME; 18.30 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["gazer", "who has come up for the view", 5, "", "towns", "town", "town", 0.0, {
 		"*": "8.10 EAT; 9.30 DUTY gate.wheel.w; 10 DUTY gate.view+gate.sofa.w+gate.kiosk.w*35; 12.10 PACK gate.sofa.w+gate.sofa.e; 12.50 DUTY gate.view+gate.sofa.e+gate.kiosk.e*35; 16.10 DUTY gate.wheel.e; 16.50 HOME; 18.40 EAT; 21.20 SLEEP"}],
+	# (every day but one, all day: the drums turn without them)
+	["pilgrim", "who comes up every day to turn the wheels", 4, "", "towns", "town", "town", 0.5, {
+		"*": "6.40 EAT; 8.40 DUTY gate.wheel.w+gate.wheel.e*50; 11.50 PACK gate.sofa.w+gate.sofa.e; 12.30 DUTY gate.wheel.w+gate.wheel.e*50; 16.40 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["weeder", "who comes up by the day to weed the Bowl", 3, "f", "gardener", "town", "town", 0.6, {
 		"*": "5.20 EAT; 7.10 WORK bowl.work; 11.50 PACK bowl.benches; 12.30 WORK bowl.work; 15.50 HOME; 18 EAT; 20.40 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["namekeeper", "who keeps the book of names", 1, "", "clerk", "town", "town", 0.0, {

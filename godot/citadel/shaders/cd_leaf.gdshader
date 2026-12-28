@@ -13,7 +13,7 @@ uniform float back = 0.5;
 uniform float cut = 0.36;
 uniform float up = 0.0;
 uniform vec4 pick = vec4(-1.0);      // the cells it may take, if not any
-varying float own;
+varying flat float own;      // (flat: on its way over the card it picks up the last digit, and the hash below makes another flower of that at every point of the picture)
 
 float h1(float n) { return fract(sin(mod(n, 4096.0) * 12.9898 + 4.1) * 43758.5453); }
 

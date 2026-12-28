@@ -14,7 +14,7 @@ const FOLK := 1 << 19                    # the people's layer (cd_zone.gd): ever
 const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave", "hark", "rub"]
 const LAP := {"sitdrink": "sup", "sittalk": "gab", "clap": "clapon", "doze": "nod", "write": "scribe", "read": "study"}      # what one does on a chair, done on the floor
 const ON_FLOOR := ["cross", "chant", "nod", "sup", "gab", "clapon", "horn", "scribe", "study"]
-const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora"]
+const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora", "push"]
 const UNDER := {"litter": 1.0, "litter2": 1.0, "yoke": 1.0, "yoke2": 1.0, "kneel": 0.0, "kneel2": 0.0}      # who has the pole on his shoulder, or a hand on it
 const GIVES_S := 0.9
 

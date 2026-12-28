@@ -37,7 +37,7 @@ const YARDS := {"court": [0.10, 170.0], "cups": [0.16, 60.0], "harem": [0.14, 55
 const FLOOR := {"forest": "grass", "rills": "gravel", "bowl": "gravel", "land": "grass", "wheel.blue": "soft", "waiting.felt": "soft", "waiting.tile": "soft", "sultan.ante": "soft", "yard.house": "wood", "harem.school": "wood", "wheel.violet": "wood",
 	"envoys.school": "wood", "guard.hay": "soft", "guard.barrack": "wood", "under.men": "wood", "under.women": "wood"}
 const STRIDE := 0.71
-const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora"]
+const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora", "push"]
 const TALKS := {"sittalk": 1.0, "talk": 1.0, "tell": 1.0, "orate": 1.4, "sitdrink": 0.5, "bow": 0.5, "folded": 0.10, "behind": 0.10, "cross": 0.12, "chant": 0.0, "clap": 0.0, "sleep": 0.0, "pray": 0.0}
 const STILL := 0.07                  # (whoever only sits or stands there coughs, and shifts a foot: a hall full of them is not silent)
 ## where one sings in a circle (figure's "chant"): the first five lines, on one note, by as many as are at it

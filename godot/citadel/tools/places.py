@@ -578,8 +578,9 @@ Z['gate'] = {
     'names.night': seat(7.0, 11.70, 0, -1, 'doze', .46),
     'names.front': at(3.0, 5.9, 4.6, 5.9, 'tell|give|wait') + at(2.55, 7.0, 4.6, 6.2, 'folded') + at(2.4, 8.2, 3.4, 6, 'wait') + at(2.45, 9.4, 3, 7, 'folded'),
     'watch': seat(-9.0, 10.9, 1, 0, 'sit|sitdrink') + at(-7.0, 6.0, -7.3, 4.8, 'crank') + at(-6.9, 11.0, -7.6, 12.4, 'mend') + at(-8.0, 7.2, -9, 8.8, 'folded'),
-    'wheel.w': at(-14.4, -2.0, -17.2, -.9, 'crank') + at(-20.2, 1.8, -17.2, -.9, 'behind') + at(-16.6, 2.9, -17.2, -.9, 'folded') + pair(-13.0, 3.6, .3, 1),
-    'wheel.e': at(14.4, .3, 17.2, -.9, 'crank') + at(20.2, -3.6, 17.2, -.9, 'folded') + at(17.8, 2.9, 17.2, -.9, 'behind') + pair(13.0, -5.4, .2, 1),
+    # (the first two go round with it: cd_sim_layer.gd `ROUNDS`)
+    'wheel.w': at(-13.5, 1.55, -17.2, -.8, 'push') + at(-13.62, -3.23, -17.2, -.8, 'push') + at(-21.4, 2.9, -17.2, -.9, 'behind') + at(-16.2, 4.6, -17.2, -.9, 'folded') + pair(-12.4, 4.6, .3, 1),
+    'wheel.e': at(13.5, 1.55, 17.2, -.8, 'push') + at(13.62, -3.23, 17.2, -.8, 'push') + at(21.2, -4.7, 17.2, -.9, 'folded') + at(18.4, 4.6, 17.2, -.9, 'behind') + pair(13.0, -5.4, .2, 1),
     'sofa.w': seats(6, -26.0, -11.7, -13.4, -11.7, 0, -1, 'sit|sittalk'),
     'sofa.e': seats(6, 13.4, -11.7, 26.0, -11.7, 0, -1, 'sittalk|sit'),
     'kiosk.w': seats(2, -27.2, -24.05, -26.0, -24.05, 0, 1, 'sit|sittalk'),
@@ -601,6 +602,15 @@ Z['talar'] = {
     'usher': at(-3.7, -4.75, 0, -4.9, 'folded|behind|stand'),
     'guard': at(-2.7, 3.9, 0, 0, 'spear') + at(2.7, 3.9, 0, 0, 'spear') + at(-5.7, -5.2, 0, -8, 'spear') + at(5.7, -5.2, 0, -8, 'spear'),
     'sweep': at(12.2, -2.2, 9, -2, 'sweep') + at(-18.0, 1.6, -21, 1, 'sweep'),
+    # on the great stairs, where one waits for whoever has gone in: always along a step, never across it
+    'steps': at(-12.3, -14.83, -11.2, -14.83, 'talk|folded|tell', -4.5) + at(-11.2, -14.83, -12.3, -14.83, 'tell|talk|folded', -4.5) + at(-5.4, -10.83, -4, -10.9, 'folded|behind', -2.5) + at(11.9, -12.83, 13.0, -12.83, 'folded|talk', -3.5)
+        + at(13.0, -12.83, 11.9, -12.83, 'talk|tell|folded', -3.5) + at(5.5, -8.83, 7, -8.8, 'behind|wait', -1.5) + at(-12.6, -8.17, -11, -8.2, 'wait|folded', -1.1667),
+    # the porters: at the foot, and above by the parapet
+    'bundles': at(-13.95, -19.66, -14.1, -18.7, 'mend|folded', -6.0) + at(-17.3, -4.45, -17.3, -5.3, 'mend'),
+    # she who waits, on what they have; and the child
+    'bundle': seat(-15.95, -19.30, .10, -1, 'sit|sit2|sit', -5.575),
+    'little': seat(-16.72, -19.42, .5, -.85, 'cross', -5.99),
+    'wave': at(-8.15, 2.7, -8.0, 5.3, 'wave|behind|wave'),
 }
 
 # ------------------------------------------------------------------------------------------------- the upper garden, the tower, the Sunless Sea, the caves of ice, the passages

@@ -713,7 +713,12 @@ static func _gone(ops: Array, L: float) -> Array:
 
 static func _behind(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Rooms.dress(z, "waiting.back", PLAIN)
+	# (the hollow of the Tile Room's spring is deeper than the wall is thick: its back stands out into the corridor, and the beams end before it)
+	var pier := PackedVector2Array([v2(-0.62, -3.75), v2(0.0, -3.30), v2(0.0, -0.70), v2(-0.62, -0.25)])
+	var st := PLAIN.duplicate()
+	st["ceil"] = (PLAIN["ceil"] as Dictionary).duplicate()
+	st["ceil"]["wells"] = [pier]
+	var r := Rooms.dress(z, "waiting.back", st)
 	# (behind which room one is, in the dark and with a tray: the lime of the wall's lower half says it)
 	for q: Array in HALVES:
 		for e in 2:
@@ -724,8 +729,7 @@ static func _behind(z: Node3D) -> void:
 				var ops: Array = r["walls"][3 if e == 0 else 1]["ops"]
 				for run: Vector2 in Cd._sub([Vector2(minf(a, b), maxf(a, b))], _gone(ops, L)):
 					k.quad(q[2], Vector3(run.x, 0.12, 0.004), Vector3(run.y, 0.12, 0.004), Vector3(run.y, 1.15, 0.004), Vector3(run.x, 1.15, 0.004), Vector3.BACK))
-	# (the hollow of the Tile Room's spring is deeper than the wall is thick: its back stands out into the corridor, limed like the rest)
-	var pier := PackedVector2Array([v2(-0.62, -3.75), v2(0.0, -3.30), v2(0.0, -0.70), v2(-0.62, -0.25)])
+	# (that back, limed like the rest)
 	for q: Array in [[0.0, 0.12, "cu.#4a4640", 0.012], [0.12, 1.15, "lime", 0.0], [1.15, 1.21, "pt.ox", 0.004], [1.21, 3.6, "lime", 0.0]]:
 		var l := Cd.inset(pier, -float(q[3]))      # (three of its sides: the fourth would stand in the hollow, before its tiles)
 		for i in 3:

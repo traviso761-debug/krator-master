@@ -7,7 +7,7 @@ extends RefCounted
 const BARE := {
 	"court": "stone blank hop tree.# portal.# iwan.# bluewall.# company.wall company.roof keeper.sea keeper.quiet keeper.eye keeper.shaft",
 	"gate": "beast.# lake tongue face sleeper throat kiosk.# walk.#",
-	"talar": "tree.# stair makers.# nine eight ceiling lip",
+	"talar": "tree.# stair makers.# nine eight ceiling lip wall",
 	"decree": "reign.# floor steps train screens back net @Draw@a@finger@along@the@threads",
 	"waiting": "leaves shadow juice shoot panes tiles spoons carpet",
 	"feast": "floor horns tracks green feathers",
@@ -39,7 +39,7 @@ const BARE := {
 	"chasm": "light fall her her2 lamphouse bridge cave behind soup",
 	"bowl": "year tree gate hand.back steps",
 	"street": "cords thisyear orchard.gate baths.cats baths.towels seals.paths orchard.tree orchard.flowers",
-	"walls": "fore.grille fore.fall fore.spring fore.boats fore.dry",
+	"walls": "fore.grille fore.fall fore.spring fore.shells fore.boats fore.dry",
 	"land": "steps gate.#",
 	"shells": "mint.measures harem.front.pans mint.front seals.front viz.front viz.garden.plan envoys.front guard.front guard.arms.front guard.hay.outside guard.keep guard.beds harem.front.circle harem.front.bays harem.front.leaf harem.front.forgotten harem.front.behind harem.front.council",
 }
@@ -61,6 +61,8 @@ const H := {
 	"talar": {
 		"col.#": {"like": "part col_", "r": 4.0},
 		"wheel.#": {"like": "talarwheel", "r": 3.4},
+		"turned": {"box": [-8.32, 1.43, 5.30, -7.66, 2.27, 5.42]},
+		"bundles": {"box": [-18.30, 0.0, -5.58, -16.10, 0.68, -5.02]},
 	},
 	"decree": {
 		"tails": {"like": "horsehair", "r": 4.0},
@@ -256,6 +258,7 @@ const H := {
 		"tea": {"box": [11.44, -32.73, -46.00, 12.94, -32.60, -45.10]},
 	},
 	"walls": {
+		"fore.depth": {"box": [2.52, -29.28, -27.78, 2.72, -24.46, -27.60]},
 		"fore.drum.w": {"r": 0.8},
 	},
 	"shells": {

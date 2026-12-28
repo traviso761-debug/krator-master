@@ -45,10 +45,11 @@ void fragment() {
 	c = mix(c, gold * mix(1.0, 0.62, tarn), au);
 	c = mix(c, silver * mix(vec3(1.0), vec3(0.42, 0.36, 0.28), tarn), ag);
 	// as cd_alph.gdshader has it
-	float flake = 0.50 * n2(q * 2.1 + 60.0) + 0.32 * n2(q * 8.0 + 8.0) + 0.18 * n2(q * 33.0 + 2.0);
-	flake = max(flake, 0.90 - 0.62 * length((at.xy - vec2(-26.62, 2.86)) * vec2(1.0, 1.25)) - 0.30 * n2(q * 9.0 + 3.0) - 0.10 * n2(q * 30.0) - (at.z > mid ? 0.0 : 9.0));      // (over a certain house by the harbour steps: spine/town)
-	float hold = 0.742 + 0.040 * smoothstep(0.55, 0.85, t);
-	float gone = smoothstep(hold, hold + 0.020, flake) * 0.85;
+	float flake = 0.60 * n2(q * 1.45 + 60.0) + 0.28 * n2(q * 5.1 + 8.0) + 0.12 * n2(q * 17.0 + 2.0);
+	flake = max(flake, 0.90 - 0.62 * length((at.xy - vec2(-26.62, 2.86)) * vec2(1.0, 1.25)) - 0.30 * n2(q * 6.0 + 3.0) - 0.10 * n2(q * 17.0) - (at.z > mid ? 0.0 : 9.0));      // (over a certain house by the harbour steps: spine/town)
+	float hold = 0.754 + 0.044 * smoothstep(0.55, 0.85, t);
+	float fine = 0.0035 + fwidth(flake) * 0.7;
+	float gone = smoothstep(hold - 0.016 - fine, hold - 0.012 + fine, flake) * mix(1.0, 0.90, smoothstep(hold, hold + 0.02, flake));      // (as far as the white edge goes)
 	float worn = smoothstep(rub.y + 0.28, rub.y - 0.10, at.y) * (0.20 + 0.80 * n2(q * vec2(1.3, 3.0) + 33.0)) * 0.30;
 	worn *= smoothstep(0.30, 0.62, n2(q * vec2(30.0, 44.0)) + worn);
 	ALBEDO = c * mix(0.80, 1.10, lap);

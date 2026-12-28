@@ -7,7 +7,7 @@ uniform float halo = 0.0;
 uniform float soot = 0.86;
 uniform float rise = 1.55;       // how high it has got
 uniform float wide = 0.17;       // half its width up there
-varying float own;
+varying flat float own;
 float h1(float n) { return fract(sin(mod(n, 4096.0) * 12.9898 + 4.1) * 43758.5453); }
 vec2 h2(vec2 q) { q = mod(q, 4096.0); vec3 a = fract(vec3(q.xyx) * vec3(0.1031, 0.1030, 0.0973)); a += dot(a, a.yzx + 33.33); return fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0; }
 float gn(vec2 q) {

@@ -285,15 +285,18 @@ void fragment() {
 		metal = leaf * 0.88;
 	}
 	// it is old: the lime comes through in flakes, and along a sleeve's height it is thin; and at the dark end lamps have smoked under it since there were lamps
-	float flake = 0.50 * n2(q * 2.1 + 60.0) + 0.32 * n2(q * 8.0 + 8.0) + 0.18 * n2(q * 33.0 + 2.0);
-	flake = max(flake, 0.90 - 0.62 * length((vec2(x, y) - vec2(-26.62, 2.86)) * vec2(1.0, 1.25)) - 0.30 * n2(q * 9.0 + 3.0) - 0.10 * n2(q * 30.0) - (at.z > mid && mode == 0 ? 0.0 : 9.0));      // (over a certain house by the harbour steps: spine/town)
-	float hold = 0.742 + 0.040 * smoothstep(0.55, 0.85, t) + (mode == 1 ? 0.045 : 0.0);
-	float gone = smoothstep(hold, hold + 0.020, flake) * 0.85;
+	float flake = 0.60 * n2(q * 1.45 + 60.0) + 0.28 * n2(q * 5.1 + 8.0) + 0.12 * n2(q * 17.0 + 2.0);
+	flake = max(flake, 0.90 - 0.62 * length((vec2(x, y) - vec2(-26.62, 2.86)) * vec2(1.0, 1.25)) - 0.30 * n2(q * 6.0 + 3.0) - 0.10 * n2(q * 17.0) - (at.z > mid && mode == 0 ? 0.0 : 9.0));      // (over a certain house by the harbour steps: spine/town)
+	float hold = 0.754 + 0.044 * smoothstep(0.55, 0.85, t) + (mode == 1 ? 0.050 : 0.0);
+	float brim = 0.0035 + fwidth(flake) * 0.7;
+	float gone = smoothstep(hold - brim, hold + brim, flake) * 0.90;
+	float rim = smoothstep(hold - 0.016 - brim, hold - 0.008, flake) * (1.0 - smoothstep(hold - brim, hold + brim, flake)) * (1.0 - smoothstep(0.45, 0.80, t));      // (its broken edge is white)
 	float worn = mode == 0 ? smoothstep(rub.y + 0.28, rub.y - 0.10, y) * (0.20 + 0.80 * n2(q * vec2(1.3, 3.0) + 33.0)) * 0.30 : 0.0;
 	worn *= smoothstep(0.30, 0.62, n2(q * vec2(30.0, 44.0)) + worn);
 	float bare = clamp(gone + worn, 0.0, 1.0);
 	c = mix(c, lime * mix(vec3(1.0), vec3(0.16, 0.10, 0.085), smoothstep(0.40, 0.95, t)) * mix(0.80, 1.08, n2(q * 3.0)), bare);
-	metal *= 1.0 - bare;
+	c = mix(c, vec3(0.70, 0.66, 0.56), rim * 0.75);
+	metal *= (1.0 - bare) * (1.0 - rim);
 	c *= mix(0.80, 1.10, lap);
 	ALBEDO = c;
 	METALLIC = metal;

@@ -93,6 +93,16 @@ static func _where(x: float, at: String, more: float, s: float, north: bool) -> 
 	return more
 
 
+## how far x is past the nearest rib of the vault (they stand as cd_z_spine.gd has them)
+static func _past_rib(x: float) -> float:
+	if absf(x) < 19.5:
+		var a := absf(x)
+		var n := clampf(roundf((a - 2.5) / 4.125), 0.0, 4.0)
+		return (a - 2.5 - 4.125 * n) * signf(x)
+	var from := -61.0 if x < 0.0 else 20.2
+	return x - from - 4.08 * clampf(roundf((x - from) / 4.08), 0.0, 10.0)
+
+
 ## everything on one wall: [figure, along, up, size, with the river or against it], those farthest off first
 static func wall(north: bool) -> Array:
 	if _walls.has(north):
@@ -141,6 +151,11 @@ static func wall(north: bool) -> Array:
 		if over < 2.26 and r.randf() < 0.55:
 			L.append([LOW[r.randi() % LOW.size()], x + r.randf_range(-0.2, 0.2), r.randf_range(over + 0.05, over + 0.30), r.randf_range(0.42, 0.70), 1.0 if r.randf() < 0.5 else -1.0])
 		x += r.randf_range(0.20, 0.52)
+	for q: Array in L:      # (no tree stands so that the foot of a rib sits on its top)
+		if str(q[0]).begins_with("cypress") or str(q[0]) in ["plane", "great"]:
+			var d := _past_rib(float(q[1]))
+			if absf(d) < 0.44:
+				q[1] = float(q[1]) - d + (0.46 if d >= 0.0 else -0.46)
 	L.sort_custom(func(a: Array, b: Array) -> bool: return float(a[2]) > float(b[2]))
 	_walls[north] = L
 	return L

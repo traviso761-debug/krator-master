@@ -848,7 +848,7 @@ def poses(t):
             A, T, _ = frames(t.c, movement(t.c, src), 'once' not in more, (sec, sec + .11))
             if hang is CHAIR:
                 A, T = seated(t, A, T)
-            how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn')), None)
+            how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn', 'rail')), None)
             if how:
                 A, T = arms(t, A, T, how)
             t.b.moments.append((A[0], T[0]))
@@ -2069,8 +2069,8 @@ MOVES = {
     'paint': ('plaster_paint_frieze', 10, STAND), 'sight': ('hold_astrolabe_sight', 10, STAND), 'peer': ('peer_eyepiece', 10, STAND),
     'draw': ('well_draw_water', 12, BEND), 'eat': ('ual_consume', 12, STAND),
     'doze': ('sit', 10, CHAIR, (0, 5.5), 'doze'), 'nod': ('sit_crosslegged', 8, LAP, 'doze'), 'hark': ('sit', 10, CHAIR, (0, 2.2), 'hark'),
-    'hop': ('ual_jump', 15, STAND, 'jump'), 'cheer': ('cheer', 12, STAND),
-    'round': ('cham_precession', 18, STAND), 'whirl': ('cham_eruption_whirl', 18, STAND), 'reel': ('dance_joyful', 18, STAND), 'dance': ('dance', 18, STAND), 'vow': ('cham_vow_bow', 15, STAND),
+    'hop': ('ual_jump', 15, STAND, 'jump'), 'cheer': ('cheer', 12, STAND), 'wave': ('wave', 12, STAND),
+    'push': ('walk_formal', 20, WALK, 'rail'), 'round': ('cham_precession', 18, STAND), 'whirl': ('cham_eruption_whirl', 18, STAND), 'reel': ('dance_joyful', 18, STAND), 'dance': ('dance', 18, STAND), 'vow': ('cham_vow_bow', 15, STAND),
     'applaud': ('applaud_stand', 15, STAND), 'horn': ('sit_crosslegged', 8, LAP, 'horn'),
     'bear': ('idle', 10, STAND, 'as:ual_carry:still'), 'sup': ('sit_crosslegged', 10, LAP, 'as:sit_drink'), 'gab': ('sit_crosslegged', 10, LAP, 'as:ual_sit_talk'), 'clapon': ('sit_crosslegged', 15, LAP, 'as:clap_sit'),
     'rub': ('weave', 15, CHAIR), 'scribe': ('sit_crosslegged', 12, LAP, 'as:write'), 'study': ('sit_crosslegged', 8, LAP, 'as:read'),
@@ -2079,7 +2079,7 @@ MOVES = {
 # how the hands are while one does it (HOLDS); where nothing is said they are at rest
 HOLDING = {'wait': 'clasp', 'stroll': 'clasp', 'spear': 'right', 'lamp': 'right', 'stir': 'right', 'write': 'right', 'sitdrink': 'right', 'water': 'right', 'sight': 'right', 'paint': 'right', 'kora': 'right',
            'basket': 'right', 'plant': 'right', 'eat': 'right', 'peer': 'right', 'beat': 'right', 'strike': 'right', 'sweep': 'both', 'crank': 'both', 'draw': 'both', 'litter': 'right', 'yoke': 'right', 'litter2': 'clasp', 'yoke2': 'clasp', 'kneel': 'right', 'kneel2': 'clasp', 'sack': 'both', 'mend': 'both', 'give': 'both',
-           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat', 'clapon': 'flat', 'applaud': 'flat', 'sup': 'right', 'scribe': 'right', 'rub': 'both'}
+           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat', 'clapon': 'flat', 'applaud': 'flat', 'sup': 'right', 'scribe': 'right', 'rub': 'both', 'push': 'right'}
 
 
 WALKS = ('walk_formal', 'ual_carry', 'walk_sack', 'walk_head_basket', 'walk_yoke')
@@ -2178,15 +2178,28 @@ LIPS = np.array([0, .042, .098])      # from the joint the head turns on to the 
 
 def arms(t, A, T, how):
     """the arms of a movement laid as people of a house carry them: 'hang' at the sides, 'clasp' one hand over the other before the girdle, 'behind' the back,
-    'horn' both of them under the end of a pipe that is at the lips.
+    'horn' both of them under the end of a pipe that is at the lips, 'rail' the right one on a bar that goes along beside one a little above the hip, and one leans on it (the other as the clip has it).
     Elbow and wrist are found from where the hand is to be, in every row; the trunk keeps what the clip has"""
     b, A, T = t.b, A.copy(), T.copy()
     out = lambda a, y: float(t.h.r(np.array([a]), np.array([y]), t.hung)[0] + t.ease(np.array([y]))[0] + t.flare(np.array([y]))[0])
     mid = lambda y: float(t.h.z(np.array([y]))[0])
+    if how == 'rail':      # (the weight goes into it: forward from the waist, and the head up again)
+        for joint, down, kids in (('Spine', .17, None), ('Neck', -.13, ('Neck', 'Head'))):
+            p = A[:, JX[joint]] @ b.j(joint) + T[:, JX[joint]]
+            R = turn3([1, 0, 0], np.array([down]))[0]
+            for i, q in enumerate(JOINTS):
+                if q in kids if kids else q.startswith(('Spine', 'Neck', 'Head')) or q.endswith(('Shoulder', 'Arm', 'ForeArm', 'Hand')):
+                    A[:, i] = R @ A[:, i]
+                    T[:, i] = (T[:, i] - p) @ R.T + p
     for S, m in (('Left', 1.0), ('Right', -1.0)):
+        if how == 'rail' and m > 0:
+            continue
         sh, el, wr = b.j(S + 'Arm'), b.j(S + 'ForeArm'), b.j(S + 'Hand')
         l1, l2 = np.linalg.norm(el - sh), np.linalg.norm(wr - el)
-        if how == 'hang':
+        if how == 'rail':
+            on, y = 'Hips', 1.125
+            w, z, x, pole = [m * .335, y, .215], [m * .70, -.34, .62], [m * .10, -.92, -.38], [m * .60, -.55, -.60]
+        elif how == 'hang':
             on, L = 'Spine', (l1 + l2) * .975
             y = sh[1] - L * .97
             for _ in range(4):
@@ -2505,7 +2518,7 @@ def move(t, g, name, step=1):
         A, T = dozing(t, A, T)
     if 'hark' in more:
         A, T = harking(t, A, T)
-    how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn')), None)
+    how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn', 'rail')), None)
     if how:
         A, T = arms(t, A, T, how)
     if 'pole' in more:      # (a number: so high over the floor it lies, and he is down on his knees to it)

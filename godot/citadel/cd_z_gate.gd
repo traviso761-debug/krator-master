@@ -16,6 +16,7 @@ const Court := preload("res://citadel/cd_z_court.gd")
 const Talar := preload("res://citadel/cd_z_talar.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 const Names := preload("res://citadel/cd_gate_names.gd")
+const Flow := preload("res://citadel/cd_flow.gd")
 const DAY := Color(0.80, 0.90, 1.0)
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve", "by": 0.45}
@@ -27,6 +28,7 @@ const HALF := 9.9                # half the front's breadth, between the towers
 const TOP := 23.2                # the towers' heads
 const SLOT := [1.15, 3.2, 14.4]  # a slot's breadth, its sill, its height
 const DRUM := [2.55, 1.55, 13.6] # a wheel: its radius, its foot, its height
+const PIT := 1.46                # ... and how wide the hole is in the floor that its shaft comes out of
 const PLAIN := {"head": "flat", "orders": [[0.13, -0.03, "oak.d"]], "rev": "oak.d", "sill": "old.d"}      # the door of a room that is worked in
 const SHIFT := 0.375             # the slots stand in the middle of the towers' fronts, the wheels so much nearer the gate
 const LEAN := 0.040
@@ -401,7 +403,7 @@ static func _tower(z: Node3D, k: Cd, e: float) -> void:
 		if float(q[1]) > 0.0:
 			k.band(q[2], Cd.ring(72, minf(float(q[0]), 6.7), c), Cd.ring(72, q[1], c), 0.0)
 		else:
-			k.flat(q[2], Cd.ring(72, q[0], c), 0.0)
+			k.band(q[2], Cd.ring(72, q[0], c), Cd.ring(72, PIT, c), 0.0)      # (and inside that the grating: `_wheel`)
 	var round_ := Cd.ring(48, 4.2, c)
 	round_.append(round_[0])
 	Parts.trodden(k, round_, 1.15, 0.002)
@@ -547,6 +549,8 @@ static func _procession(z: Node3D, k: Cd, r: Dictionary, warm: bool) -> void:
 						who = rng.randi() % 36
 					last.pop_front()
 					last.append(who)
+					if (y0 > 19.6 - high - WINDS * 1.02) if warm else (y0 < WALK + WINDS * 0.27):      # (the last of them are only drawn: up here a whole row, over there the few by the door)
+						who += 100
 					var lift := 0.045 * high      # (their line runs through the field, not along its foot)
 					k.piece_of("walk.in" if warm else "walk.out", fr * Vector3(x - wide * 0.5, y0 - lift, 0.006), fr * Vector3(x + wide * 0.5, y1 - lift, 0.006), fr * Vector3(x + wide * 0.5, y1 - lift + high, 0.006), fr * Vector3(x - wide * 0.5, y0 - lift + high, 0.006), Rect2(who * 2.0 + 0.5, 0.0, 1.0, 1.0))
 			gone += float(L["L"])
@@ -613,12 +617,38 @@ static func _wheel(z: Node3D, k: Cd, e: float) -> void:
 	var R: float = DRUM[0]
 	var y0: float = DRUM[1]
 	var H: float = DRUM[2]
-	# what stands still: the stone socket, the water that turns it heard under a grating, the bearing overhead
-	k.lathe_at("cu.sl", c, PackedVector2Array([v2(1.45, 0.0), v2(1.45, 0.30), v2(1.2, 0.42), v2(0.95, 0.46), v2(0.85, 1.05), v2(0.40, 1.12), v2(0.0, 1.12)]), 40)
-	k.lathe_at("brass", c, PackedVector2Array([v2(1.98, 0.004), v2(1.98, 0.05), v2(1.50, 0.05)]), 40)
-	for j in 40:
-		var a := TAU * j / 40.0
-		k.tube("brass", PackedVector3Array([Vector3(c.x + cos(a) * 1.48, 0.03, c.y + sin(a) * 1.48), Vector3(c.x + cos(a) * 1.96, 0.03, c.y + sin(a) * 1.96)]), 0.016, 4)
+	# what stands still: the shaft comes up through the floor out of the race that drives it. One sees the water run round under a grating; over it four irons hold a brass cup full of
+	# black grease, and in that it turns
+	var pit: float = PIT
+	k.lathe_at("basp", c, PackedVector2Array([v2(pit, 0.0), v2(pit, -0.62), v2(0.0, -0.62)]), 56)
+	Flow.ribbon(k, "wa.chute", Cd.ring(48, pit * 0.60, c), pit * 0.84, -0.40, {"closed": true})
+	k.lathe_at("brass", c, PackedVector2Array([v2(pit + 0.16, 0.002), v2(pit + 0.155, 0.030), v2(pit + 0.010, 0.036), v2(pit - 0.02, 0.030), v2(pit - 0.02, -0.03)]), 56)
+	k.lathe_at("brass", c, PackedVector2Array([v2(0.70, 0.0), v2(0.70, 0.030), v2(0.64, 0.030), v2(0.64, 0.0)]), 40)
+	for j in 48:
+		var a := TAU * j / 48.0
+		var d := v2(cos(a), sin(a))
+		k.push(Transform3D(Basis(Vector3.UP, -a), Vector3(c.x, 0.0, c.y)))
+		k.bx("brass", 0.67, -0.012, -0.008, pit - 0.005, 0.028, 0.008, 0.003, "b")
+		k.pop()
+	for j in 4:
+		k.push(Transform3D(Basis(Vector3.UP, TAU * (j + 0.5) / 4.0), Vector3(c.x, 0.0, c.y)))
+		k.bx("iron", 0.34, -0.16, -0.055, pit + 0.10, 0.045, 0.055, 0.012, "")
+		for s: float in [-0.028, 0.028]:
+			k.ball("iron", Vector3(pit + 0.05, 0.045, s), 0.016, 8)
+		k.pop()
+	k.lathe_at("brass", c, PackedVector2Array([v2(0.40, 0.045), v2(0.47, 0.050), v2(0.47, 0.085), v2(0.385, 0.110), v2(0.360, 0.165), v2(0.375, 0.290), v2(0.420, 0.345), v2(0.428, 0.366), v2(0.415, 0.380), v2(0.385, 0.372), v2(0.345, 0.310)]), 40)
+	k.lathe_at("tarr", c, PackedVector2Array([v2(0.375, 0.345), v2(0.340, 0.366), v2(0.285, 0.352), v2(0.240, 0.374), v2(0.200, 0.440), v2(0.186, 0.452)]), 40)
+	# the pot it comes out of, and the wood one puts it on with
+	var by := Vector3(c.x + e * 1.32, 0.0, c.y + 1.48)
+	k.lathe_at("iron", v2(by.x, by.z), PackedVector2Array([v2(0.09, 0.0), v2(0.135, 0.03), v2(0.150, 0.11), v2(0.128, 0.175), v2(0.140, 0.190), v2(0.118, 0.186), v2(0.120, 0.120)]), 24)
+	k.lathe_at("tarr", v2(by.x, by.z), PackedVector2Array([v2(0.126, 0.135), v2(0.07, 0.146), v2(0.0, 0.140)]), 20)
+	k.push(Transform3D(Basis(Vector3(0.3, 0.0, 1.0).normalized(), 0.62), by + Vector3(0.02, 0.12, 0.0)))
+	k.bx("oak.d", -0.016, 0.0, -0.007, 0.016, 0.42, 0.007, 0.005)
+	k.pop()
+	if warm:
+		z.omni(Vector3(c.x, -0.22, c.y), Color(0.62, 0.90, 0.82), 0.55, 3.4, {"nogi": true, "spec": 0.2, "role": "day", "size": 0.3})
+	else:
+		z.omni(Vector3(c.x, -0.22, c.y), Color(0.56, 0.78, 0.98), 0.55, 3.4, {"nogi": true, "spec": 0.2, "role": "day", "size": 0.3})
 	k.tube("iron", PackedVector3Array([Vector3(c.x, y0 + H + 1.6, c.y), Vector3(c.x, 20.4, c.y)]), 0.12, 12)
 	k.lathe_at("brass", c, PackedVector2Array([v2(0.0, 19.2), v2(0.42, 19.2), v2(0.46, 19.5), v2(0.30, 20.0), v2(0.55, 20.4)]), 24)
 	k.sol_cyl(Vector3(c.x, 0, c.y), 1.45, 1.1)
@@ -628,7 +658,20 @@ static func _wheel(z: Node3D, k: Cd, e: float) -> void:
 	q.lathe("wd.#3a1a14" if warm else "wd.#1b2440", PackedVector2Array([v2(0.0, y0), v2(R - 0.06, y0)]), 72)
 	q.lathe(skin, PackedVector2Array([v2(R - 0.06, y0), v2(R + 0.06, y0 + 0.10), v2(R + 0.06, y0 + 0.40), v2(R, y0 + 0.46), v2(R, y0 + H - 0.46), v2(R + 0.06, y0 + H - 0.40), v2(R + 0.06, y0 + H - 0.10), v2(R - 0.06, y0 + H)]), 72)
 	q.lathe(rep, PackedVector2Array([v2(R - 0.06, y0 + H), v2(R - 0.5, y0 + H + 0.35), v2(1.2, y0 + H + 0.75), v2(0.3, y0 + H + 1.5), v2(0.12, y0 + H + 1.7)]), 72)
-	q.tube("iron", PackedVector3Array([Vector3(0, 1.0, 0), Vector3(0, y0 + 0.1, 0)]), 0.12, 12)
+	var eight := func(r: float) -> PackedVector2Array: return Cd.ring(8, r, Vector2.ZERO, PI / 8.0)
+	q.loft("iron", [[eight.call(0.185), -0.55], [eight.call(0.185), 0.62], [eight.call(0.150), 0.70], [eight.call(0.150), y0 - 0.44], [eight.call(0.235), y0 - 0.30], [eight.call(0.235), y0 - 0.17]], false)
+	q.lathe("bron", PackedVector2Array([v2(0.0, y0 - 0.225), v2(0.50, y0 - 0.225), v2(0.52, y0 - 0.205), v2(0.52, y0 - 0.170), v2(0.0, y0 - 0.170)]), 40)
+	for j in 8:      # (what the drum stands on: eight beams out of one iron shoe, and a hoop)
+		q.push(Transform3D(Basis(Vector3.UP, TAU * j / 8.0), Vector3.ZERO))
+		q.bx("wd.#3a1a14" if warm else "wd.#1b2440", 0.20, y0 - 0.170, -0.085, R - 0.10, y0 + 0.01, 0.085, 0.014, "t")
+		q.bx("iron", 0.24, y0 - 0.182, -0.060, 0.62, y0 - 0.168, 0.060, 0.004)
+		for s: float in [0.34, 0.54]:
+			q.ball("iron", Vector3(s, y0 - 0.184, 0.0), 0.020, 8)
+		q.pop()
+	var hoop := PackedVector3Array()
+	for j in 49:
+		hoop.append(Vector3(cos(TAU * j / 48.0) * (R - 0.32), y0 - 0.182, sin(TAU * j / 48.0) * (R - 0.32)))
+	q.tube("iron", hoop, 0.020, 6)
 	var ids := ["xanadu", "decree", "alph", "circle", "miles"] if warm else ["vision", "loud", "revive", "damsel", "paradise"]
 	for j in 5:      # five lines of the Song, each between two rings of lotus leaves, and over it beaten scrolls
 		var y := y0 + 0.50 + 2.52 * j

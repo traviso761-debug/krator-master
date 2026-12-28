@@ -57,6 +57,42 @@ static func stool(k: Cd) -> String:
 	return "stool3"
 
 
+## a bale: a chest's worth of things in a cloth sewn shut, corded twice across and once along. Broad w, deep d, high h, and it gives a little where one sits on it
+static func bale(k: Cd, key: String, w: float, d: float, h: float) -> String:
+	var nm := "bale_%s_%d_%d_%d" % [key.replace(".", "_").replace("#", ""), roundi(w * 100), roundi(d * 100), roundi(h * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	var prof := [[0.0, 0.84], [0.03, 0.93], [0.16, 1.02], [0.45, 1.05], [0.74, 1.01], [0.91, 0.91], [0.985, 0.74], [1.0, 0.44], [0.985, 0.0]]
+	var at := func(a: float, y: float, wide: float, off: float) -> Vector3:
+		var c := cos(a)
+		var s := sin(a)
+		var e := pow(pow(absf(c), 5.0) + pow(absf(s), 5.0), -0.2)
+		var gives := 1.0 + 0.030 * sin(a * 3.0 + y * 9.0) + 0.018 * sin(a * 7.0 + y * 4.0)
+		var low := 0.022 * smoothstep(0.8, 1.0, y) * sin(a * 2.0 + 0.8)
+		return Vector3(c * e * w * 0.5 * wide * gives + c * off, (y - low) * h + (off if y > 0.95 else 0.0), s * e * d * 0.5 * wide * gives + s * off)
+	var rows: Array = []
+	for q: Array in prof:
+		var row := PackedVector3Array()
+		for i in 41:
+			row.append(at.call(TAU * i / 40.0, q[0], q[1], 0.0))
+		rows.append(row)
+	p.sheet(key, rows, true, -1.0)
+	for q: Array in [[0.0, 0.26], [0.0, -0.24], [PI * 0.5, 0.0]]:      # (the cords)
+		var line := PackedVector3Array()
+		for half in 2:
+			for j in prof.size():
+				var g: Array = prof[j if half == 0 else prof.size() - 1 - j]
+				if half == 1 and j == 0:
+					continue
+				var a := PI * 0.5 + PI * half + (0.0 if q[0] < 0.1 else PI * 0.5)
+				var c: Vector3 = at.call(a, g[0], g[1], 0.004)
+				line.append(c + (Vector3(w * float(q[1]) * (0.94 + 0.05 * float(g[1])), 0, 0) if q[0] < 0.1 else Vector3.ZERO))
+		p.tube("rope", line, 0.0065, 6)
+	p.settle()
+	return nm
+
+
 ## all that one has with one, in a cloth with its corners knotted over it
 static func bundle(k: Cd, key: String) -> String:
 	var nm := "bundle_" + key.replace(".", "_").replace("#", "")

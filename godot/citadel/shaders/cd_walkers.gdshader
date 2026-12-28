@@ -29,10 +29,12 @@ void vertex() { at = VERTEX; }
 
 void fragment() {
 	float id = floor(UV.x * 0.5);
+	float bare = step(99.5, id);                    // whoever is not in yet: an outline, and the lime within it
 	vec2 p = vec2(UV.x - id * 2.0 - 0.5, UV.y);
 	vec2 q = vec2(at.x + at.z, at.y);
 	const float FEET = 0.955;                       // (they stand so far down their field; under it is the line, and what grows along it)
 	vec2 g = vec2(p.x, p.y / FEET);
+	id -= 100.0 * bare;
 	vec2 uv = (vec2(mod(id, grid.x), floor(id / grid.x + 0.001)) + clamp(g, vec2(0.004), vec2(0.996))) / grid;
 	vec3 f = texture(form, uv).rgb;
 	float body = smoothstep(0.02, 0.09, f.b) * step(g.y, 1.0);
@@ -44,6 +46,9 @@ void fragment() {
 	float thick = clamp(0.98 - 0.90 * sqrt(clamp(lum * 1.7, 0.0, 1.0)), 0.16, 0.95);      // (a white apron is hardly painted at all)
 	thick = max(thick, line);
 	float a = body * mix(0.62, 1.0, thick);
+	float rim = smoothstep(0.015, 0.05, f.b) * (1.0 - smoothstep(0.07, 0.16, f.b)) * step(g.y, 1.0);
+	a = mix(a, max(rim * 0.92, line * body * 0.50), bare);
+	thick = mix(thick, 0.9, bare);
 	// the line they walk on, drawn with a loaded brush; and a stalk here and there beside it
 	float wob = 0.0022 * sin(q.x * 9.0) + 0.0014 * sin(q.x * 23.0 + 2.0);
 	float d = abs((p.y - 0.972 - wob) * field.y);

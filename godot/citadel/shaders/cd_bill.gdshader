@@ -6,7 +6,7 @@ uniform vec3 paper : source_color = vec3(0.80, 0.755, 0.655);
 uniform vec3 ink : source_color = vec3(0.115, 0.095, 0.08);
 uniform vec3 red : source_color = vec3(0.42, 0.10, 0.075);
 uniform float wind = 1.0;
-varying float id;
+varying flat float id;
 
 float h1(vec2 q0) { vec3 q = fract(vec3(q0.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void vertex() {

@@ -11,6 +11,9 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Alph := preload("res://citadel/cd_alph.gd")
 ## the lime of the doorways: how far along, and the colour
 const TONE := [[0.0, "c0b498"], [0.16, "a3a694"], [0.33, "82888c"], [0.50, "665a70"], [0.65, "4c3a54"], [0.80, "34263a"], [0.92, "221826"], [1.0, "171118"]]
+## what a doorway is lined with has the colour of whatever lies behind it, as in the waiting wing's back corridor: nobody has to open one to know
+const BEHIND := {"waiting.glass": "lw.#94743a", "waiting.back": "lw.#4c3531", "waiting.ledge": "lw.#443640", "decree.dock": "lw.#35506e", "decree.gongs": "lw.#5a4a2c", "feast.servery": "lw.#3c6550", "feast.balcony": "lw.#43201f",
+	"divan.ante": "lw.#2e5443", "wheel.gold": "leafg.v", "cups.court": "lw.#94595a"}
 const RIB := [[0.0, "5f2220"], [0.30, "5c2030"], [0.50, "432050"], [0.65, "35204e"], [0.80, "231430"], [1.0, "120b16"]]      # the ribs of the vault, and the walls at the ends
 const Y := 4.2            # where the vault springs
 const A := 2.4            # half its width
@@ -104,7 +107,7 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 	var at := {}
 	for l: Dictionary in r["links"]:
 		var x := clampf((l["p"] as Vector2).x, x0, x1)
-		at[str(l["to"])] = {"head": "persian", "orders": [[0.198, 0.05, tone(x, 0.62)]], "rev": tone(x, 0.86), "sill": tone(x, 0.62)}
+		at[str(l["to"])] = {"head": "persian", "orders": [[0.198, 0.05, tone(x, 0.62)]], "rev": BEHIND.get(str(l["to"]), tone(x, 0.86)), "sill": tone(x, 0.62)}
 	if at.has("divan.lattice"):      # (one that is not there)
 		at["divan.lattice"] = {"head": "flat", "orders": [], "rev": tone(-56.0, 0.9), "deep": 0.42, "sill": tone(-56.0, 0.62)}
 	if at.has("chasm.hill"):
@@ -182,7 +185,7 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		var ops := Rooms.doors(r, P[e], P[(e + 1) % 4], st)
 		var x := P[1].x if e == 1 else P[0].x
 		if e == 3 and which == 0:
-			ops.append({"s": 2.4, "y": 1.52, "w": 2.7, "h": 4.0, "head": "persian", "orders": [[0.03, -0.015, "leafg.t"], [0.22, 0.10, tone(x, 0.80)]], "rev": tone(x), "deep": 0.42, "fill": "gl.alab", "fill_d": 0.30, "sill": tone(x, 0.8), "window": true, "lamp": [Color(1.0, 0.93, 0.82), 0.80, 26.0, 0.8]})
+			ops.append({"s": 2.4, "y": 1.52, "w": 2.7, "h": 4.0, "head": "persian", "orders": [[0.03, -0.015, "leafg.t"], [0.22, 0.10, tone(x, 0.80)]], "rev": tone(x), "deep": 0.42, "fill": "gl.sheet", "fill_d": 0.30, "sill": tone(x, 0.8), "window": true, "lamp": [Color(1.0, 0.93, 0.82), 0.80, 26.0, 0.8]})
 		var fr := Cd.wall_frame(P[e], P[(e + 1) % 4], r["c"], 0.0)
 		k.push(fr)
 		var out := PackedVector2Array([v2(0, LIP)])

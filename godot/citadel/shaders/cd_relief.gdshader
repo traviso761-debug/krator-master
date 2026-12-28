@@ -22,6 +22,7 @@ uniform float lucky = 18.0;                       // the one everybody touches i
 uniform vec2 lucky_at = vec2(0.36, 0.62);         // ... and where
 uniform float crop = 0.28;
 uniform float keeps = 0.585;                      // the more, the more of the paint is left
+uniform vec3 hand = vec3(0.0, 0.0, 0.0);              // from what height to what height everybody who goes by has a hand or a shoulder on it, and how much of the paint that has cost
 uniform float bare = -1.0;                        // this field was dressed off after it was painted: fresh stone, and paint only close round what was left standing
 varying vec3 at;
 varying vec3 along;
@@ -114,6 +115,10 @@ void fragment() {
 	float proud = body * smoothstep(0.62, 0.90, h) * (1.0 - hollow);
 	c = mix(c, stone * 1.22, proud * 0.50);
 	float rubbed = id == lucky ? smoothstep(0.085, 0.035, distance(m, lucky_at)) * body : 0.0;
+	float by = hand.z * smoothstep(hand.x - 0.10, hand.x + 0.07, at.y) * smoothstep(hand.y + 0.11, hand.y - 0.08, at.y) * mix(0.55, 1.0, smoothstep(0.30, 0.62, n2(q * vec2(1.1, 0.5) + 51.0)));
+	by *= smoothstep(0.10, 0.42, by * 0.55 + 0.45 * patch + 0.35 * body * h);
+	c = mix(c, stone * vec3(1.02, 0.96, 0.90), by * band * mix(0.55, 1.0, body) * (1.0 - 0.6 * hollow));
+	rubbed = max(rubbed, by * body * smoothstep(0.25, 0.75, h) * 0.85);
 	c = mix(c, stone * vec3(0.80, 0.72, 0.66), rubbed);
 	ALBEDO = c;
 	ROUGHNESS = mix(mix(0.86, 0.62, proud), 0.26, rubbed);
