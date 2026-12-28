@@ -1,0 +1,289 @@
+extends RefCounted
+## THE STUFFS OF THE HOUSE OF THE NINTH SPOKE (black_ninth/PLAN.md, section 2): the Sanctum's table of materials (sanctum/sn_mats.gd) with this house's
+## own keys put in, and with some of the Sanctum's keys said again in black, so that its benches, desks and lamps (sn_parts.gd) stand here in basalt, smoked
+## wood and dirty gilt. A builder names what it draws with; the kit asks the table.
+##   n.*  what the house is made of      c.<hue>  cloth      l.<hue>  lacquer      t.<hue>  tile      p.<hue>  paper with a lamp behind it
+##   g.<hue>  a cove's light             h.*  what hangs     x.*  openwork         and "flame"
+## The eight hues are bn_plan.gd's HUES. Colour is in the stuff; only coves and paper glow in one.
+
+const BnPlan := preload("res://black_ninth/bn_plan.gd")
+const S := "res://black_ninth/shaders/"
+const PAT := "../patterns/"
+
+const SPEC := {
+	# masonry, black in five ways
+	"n.wall": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "4c4642", "sat": 0.35, "nscale": 0.95, "macro_k": 0.8, "rough_add": 0.08, "spec": 0.35},      # soot and limewash over rubble: the battered walls
+	"n.wash": {"lib": "plaster.limewash.red", "tile": 2.6, "tint": "8a6a64", "gain": 0.7, "sat": 0.30, "nscale": 0.5, "macro_k": 0.7, "rough_add": 0.05, "spec": 0.35},      # the inner walls: red once, smoked since
+	"n.ox": {"lib": "plaster.limewash.red", "tile": 2.2, "tint": "d8a898", "gain": 0.62, "nscale": 0.5, "macro_k": 0.5, "spec": 0.35},      # oxblood, where it is kept fresh: reveals, the backs of niches
+	"n.stone": {"lib": "stone.fortress.block", "tile": 2.4, "tint": "d0cac4", "nscale": 0.8, "macro_k": 0.5, "rough_add": 0.02},
+	"n.cut": {"lib": "stone.cut", "tile": 2.2, "tint": "4e4a49", "nscale": 0.7, "macro_k": 0.6},
+	"n.bas": {"lib": "stone.basalt.polished", "tile": 2.2, "turn_k": 0.7, "tint": "d2cbc6", "rough_mul": 0.85, "macro_k": 0.35, "nscale": 0.25},      # dressed members
+	"n.bas.b": {"lib": "stone.basalt.polished", "tile": 2.2, "turn_k": 0.7, "tint": "f0e6de", "gain": 1.5, "rough_mul": 0.8, "macro_k": 0.35, "nscale": 0.25},      # ... and paler, for an edge against black
+	"n.blk": {"lib": "stone.marble.black", "tile": 2.6, "turn_k": 0.8, "rough_mul": 0.45, "macro_k": 0.2, "nscale": 0.12, "rough_min": 0.10},
+	"n.flag": {"lib": "stone.flag.basalt", "tile": 2.4, "tint": "c8beb4", "nscale": 0.8, "macro_k": 0.5},
+	"n.rub": {"lib": "rock.basalt.frostshatter", "tile": 1.8, "tint": "a8a4a2", "sat": 0.4, "nscale": 1.2, "macro_k": 0.6},
+	"n.dry": {"lib": "stone.corbel.slab", "tile": 2.0, "tint": "8e8883", "sat": 0.4, "nscale": 1.0, "macro_k": 0.6},
+	"n.nich": {"lib": "stone.ancestor.niches", "tile": 1.7, "tint": "8a827c", "sat": 0.4, "nscale": 1.2, "macro_k": 0.3},      # bands of small niches
+	"n.yes": {"lib": "stone.stucco.yeseria", "tile": 1.1, "tint": "3e3836", "sat": 0.0, "gain": 1.1, "nscale": 1.2, "macro_k": 0.3, "rough_add": -0.06},      # the carved dado
+	"n.ganch": {"lib": "plaster.ganch.carved", "tile": 1.4, "tint": "34302f", "sat": 0.0, "nscale": 1.2, "macro_k": 0.3, "rough_add": -0.1},
+	"n.blade": {"lib": "stone.jali.blade", "tile": 0.9, "tint": "b0a8a4", "sat": 0.4, "nscale": 1.1},
+	"n.rose": {"lib": PAT + "xanadu/temple-tile-prismatic", "tile": 1.6, "tint": "2e2a2a", "gain": 1.1, "rough_mul": 0.55, "nscale": 0.9, "macro_k": 0.3},      # the Decree's own tile, fired black
+	"n.ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "tint": "b8aca0", "sat": 0.45, "nscale": 0.7, "macro_k": 0.4},
+	"n.white": {"lib": "stone.alabaster", "tile": 2.4, "tint": "ece8de", "calm": 0.45, "rough_mul": 0.8, "macro_k": 0.15, "nscale": 0.15},
+	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "nscale": 0.5, "macro_k": 0.25, "spec": 0.3},      # the white storey's walls
+	"n.twig": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "6a3a30", "gain": 1.0, "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},      # the band of twigs under an eave, dyed oxblood
+	"n.twigk": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "3a3331", "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},
+	"n.oss": {"lib": "bone.ossuary", "tile": 1.5, "tint": "c8b8a0", "sat": 0.7, "nscale": 1.2, "macro_k": 0.3},
+	"n.bone": {"both": true, "lib": "bone.skull", "tile": 1.0, "tint": "efe2c8", "sat": 0.8, "nscale": 0.4, "macro_k": 0.2, "rough_mul": 0.8},
+	"n.tooth": {"both": true, "lib": "bone.skull", "tile": 1.4, "tint": "fff4dc", "gain": 1.05, "sat": 0.7, "calm": 0.55, "nscale": 0.2, "macro_k": 0.1, "rough_mul": 0.5},
+	"n.slate": {"lib": "roof.scale.slate", "tile": 1.7, "tint": "a49c9c", "sat": 0.35, "nscale": 1.1, "macro_k": 0.4},
+	"n.snow": {"lib": "ground.snow.drift", "tile": 2.6, "tint": "e8ecf4", "nscale": 0.5, "macro_k": 0.2, "spec": 0.3},
+	"n.cinder": {"lib": "ground.cinder", "tile": 1.8, "tint": "b0a8a4", "nscale": 1.0, "macro_k": 0.5},
+	"n.earth": {"lib": "ground.fellfield.fines", "tile": 2.6, "tint": "9a8c80", "nscale": 1.0, "macro_k": 0.6},
+	"n.dung": {"lib": "earth.dung.stack", "tile": 1.2, "nscale": 1.1},
+	# wood and lacquer
+	"n.lac": {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "ffffff", "gain": 1.1, "rough_mul": 0.62, "nscale": 0.25, "macro_k": 0.2, "rough_min": 0.14},
+	"n.lac2": {"both": true, "lib": "wood.lacquer.black", "tile": 1.6, "tint": "ffffff", "gain": 1.1, "rough_mul": 0.62, "nscale": 0.25, "macro_k": 0.2, "rough_min": 0.14},
+	"n.lacr": {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "d8c0b8", "gain": 0.8, "rough_mul": 0.7, "nscale": 0.3, "macro_k": 0.3},
+	"n.beam": {"lib": "wood.beam", "tile": 1.4, "tint": "8a7466", "gain": 0.62, "nscale": 0.8, "macro_k": 0.3},
+	"n.plank": {"lib": "wood.plank.smoked", "tile": 1.6, "tint": "a08c7c", "gain": 0.75, "nscale": 0.8, "macro_k": 0.3},
+	"n.pale": {"lib": "wood.timber", "tile": 1.6, "tint": "d8c4a8", "gain": 1.1, "nscale": 0.6, "macro_k": 0.3},      # new wood: a ladder, a rack, the floor's repairs
+	"n.stud": {"lib": "wood.gate.studded", "tile": 1.7, "tint": "7a6a62", "sat": 0.5, "nscale": 1.0, "macro_k": 0.3},
+	"n.tar": {"lib": "wood.tarred", "tile": 1.6, "tint": "9a8a80", "sat": 0.6, "nscale": 1.0},
+	"n.reed": {"both": true, "lib": "fibre.reedmat", "tile": 0.55, "tint": "c4b48a", "sat": 0.7, "nscale": 0.9, "macro_k": 0.25, "spec": 0.2},
+	"n.straw": {"lib": "straw.bedding", "tile": 1.1, "tint": "c8bca0", "sat": 0.8, "nscale": 1.1, "spec": 0.2},
+	"n.rope": {"lib": "fibre.rope", "tile": 0.30, "tint": "c4ac88", "sat": 0.8, "nscale": 1.2, "spec": 0.2},
+	"n.ropek": {"lib": "fibre.rope", "tile": 0.30, "tint": "3c3431", "sat": 0.3, "nscale": 1.2, "spec": 0.2},
+	# metal
+	"n.gilt": {"lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.85, "tint": "d8b48a", "gain": 0.86, "sat": 0.72, "rough_mul": 0.8, "rough_add": 0.17, "nscale": 0.30, "macro_k": 0.45},      # shrine gilt, and nobody has polished it
+	"n.gilt2": {"both": true, "lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.85, "tint": "d8b48a", "gain": 0.86, "sat": 0.72, "rough_mul": 0.8, "rough_add": 0.17, "nscale": 0.30, "macro_k": 0.45},
+	"n.giltb": {"lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.5, "tint": "ecc898", "gain": 1.05, "sat": 0.72, "rough_mul": 0.7, "rough_add": 0.18, "nscale": 0.25, "macro_k": 0.25},      # a line of it, that has to be found in the dark
+	"n.iron": {"lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.75, "tint": "b4aeb0", "gain": 0.9, "nscale": 0.7, "macro_k": 0.3, "rough_add": 0.02},
+	"n.iron2": {"both": true, "lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.75, "tint": "b4aeb0", "gain": 0.9, "nscale": 0.7, "macro_k": 0.3, "rough_add": 0.02},
+	"n.plate": {"lib": "metal.iron", "tile": 1.6, "metal": 0.7, "tint": "9a9496", "nscale": 0.9, "macro_k": 0.3},
+	"n.blade2": {"both": true, "lib": "metal.damascus.forged", "tile": 0.35, "metal": 0.9, "tint": "aab0ba", "gain": 0.9, "nscale": 0.15, "rough_mul": 0.7, "rough_add": 0.06},
+	"n.brz": {"both": true, "lib": "metal.bronze.cast", "tile": 1.2, "metal": 0.7, "tint": "a88a5e", "gain": 0.8, "nscale": 0.4, "rough_mul": 0.8, "rough_add": 0.1, "macro_k": 0.4},      # old bronze: bells, bowls, burners
+	"n.mantra": {"lib": "metal.copper.mantra", "tile": 0.9, "metal": 0.7, "tint": "b89070", "sat": 0.6, "gain": 0.7, "nscale": 0.8},      # a drum's letters
+	"n.wheel": {"lib": PAT + "order/prayer-wheel", "tile": 1.6, "metal": 0.7, "tint": "c8b090", "gain": 0.8, "nscale": 0.8},
+	# cloth and skin
+	"c.black": {"both": true, "lib": "cloth.tent.black", "tile": 0.9, "tint": "8a8286", "gain": 0.9, "sat": 0.3, "nscale": 0.8, "rough_add": 0.1, "spec": 0.16, "macro_k": 0.2},
+	"c.silk": {"both": true, "lib": "cloth.silk.slub", "tile": 0.7, "tint": "24202a", "gain": 1.0, "nscale": 0.5, "rough_mul": 0.8, "spec": 0.4, "macro_k": 0.2},
+	"c.wool": {"both": true, "lib": "cloth.wool.fulled", "tile": 0.8, "tint": "b8ac98", "nscale": 0.7, "rough_add": 0.15, "spec": 0.12},      # undyed
+	"c.fur": {"both": true, "lib": "fur.yak", "tile": 0.7, "tint": "3c302a", "nscale": 1.3, "rough_add": 0.1, "spec": 0.2, "macro_k": 0.3},
+	"c.khal": {"both": true, "lib": PAT + "xanadu/khalat-wheel-brocade", "tile": 1.0, "tint": "a89888", "sat": 0.7, "gain": 0.7, "nscale": 0.6, "rough_add": 0.1, "spec": 0.25},
+	"c.horn": {"both": true, "lib": PAT + "xanadu/two-horns-brocade", "tile": 1.1, "tint": "c0b0a4", "sat": 0.85, "gain": 0.8, "nscale": 0.6, "spec": 0.2},
+	"c.diap": {"both": true, "lib": PAT + "xanadu/column-diaper", "tile": 0.9, "tint": "c4a8a0", "gain": 0.55, "nscale": 0.6, "spec": 0.25},
+	"c.stripe": {"both": true, "lib": PAT + "xanadu/cholet-pangden-stripe", "tile": 1.0, "tint": "c8b8b0", "sat": 0.8, "gain": 0.7, "nscale": 0.7, "spec": 0.18},
+	"c.mosa": {"both": true, "lib": PAT + "xanadu/xanadu-mosaic-brocade", "tile": 1.0, "tint": "b0a49c", "sat": 0.75, "gain": 0.7, "nscale": 0.6, "spec": 0.22},
+	"c.rug": {"lib": PAT + "order/rug", "tile": 2.4, "tint": "b8a49c", "sat": 0.8, "gain": 0.72, "nscale": 0.7, "spec": 0.14},
+	"c.rugt": {"lib": "cloth.rug.temple", "tile": 1.7, "tint": "b0a09c", "sat": 0.8, "gain": 0.7, "nscale": 0.7, "spec": 0.14},
+	"c.saf": {"lib": "cloth.rug.saf", "tile": 1.7, "tint": "a09488", "sat": 0.6, "gain": 0.6, "nscale": 0.7, "spec": 0.14},
+	"c.sack": {"both": true, "lib": "cloth.canvas", "tile": 0.8, "tint": "b0a088", "nscale": 1.0, "spec": 0.14},
+	"n.hide": {"both": true, "lib": "leather.cuir_bouilli", "tile": 0.9, "tint": "5a4030", "gain": 1.2, "nscale": 0.8, "rough_mul": 0.9, "spec": 0.35},
+	"n.wax": {"both": true, "lib": "wax.tallow", "tile": 0.6, "tint": "f0e2c4", "nscale": 0.4, "rough_mul": 0.7},
+	"n.felt": {"lib": "cloth.felt.boiled", "tile": 1.0, "tint": "6a645e", "nscale": 0.8, "spec": 0.12},
+	# pictures and patterned stuffs of the Sultanate's
+	"n.mgilt": {"lib": PAT + "xanadu/mughal-gilt-ceiling", "tile": 1.6, "tint": "d8c0a0", "sat": 0.75, "gain": 0.75, "metal": 0.25, "rough_mul": 0.8, "nscale": 0.8, "macro_k": 0.3},
+	"n.night": {"lib": "ceiling.night.stars", "tile": 2.4, "tint": "b0b4c8", "gain": 0.7, "nscale": 0.4},
+	"n.coff": {"lib": PAT + "xanadu/coffer-ceiling", "tile": 1.2, "tint": "b0a49c", "sat": 0.7, "gain": 0.6, "nscale": 0.8},
+	"n.zel": {"lib": PAT + "xanadu/zellige-star", "tile": 1.0, "tint": "b8b4b0", "sat": 0.75, "gain": 0.6, "rough_mul": 0.7, "nscale": 0.5},
+	"n.kashi": {"lib": "tile.kashi.teal_relief", "tile": 1.0, "tint": "b8b8b4", "gain": 0.8, "rough_mul": 0.6, "nscale": 0.8},
+	"n.muq": {"lib": "tile.muqarnas.turquoise", "tile": 1.4, "tint": "b0b0b0", "gain": 0.75, "rough_mul": 0.7, "nscale": 0.7},
+	"n.pietra": {"lib": "stone.pietra-dura", "tile": 0.8, "tint": "5c5450", "gain": 0.9, "sat": 0.9, "nscale": 0.3, "rough_mul": 0.7},
+	"n.mural": {"lib": PAT + "order/mural-cataclysm", "tile": 5.6, "tint": "a89890", "sat": 0.7, "gain": 0.6, "nscale": 0.4},
+	"n.mthang": {"lib": "wall.mural.temple", "tile": 2.2, "tint": "988880", "sat": 0.6, "gain": 0.45, "nscale": 0.5, "macro_k": 0.8},
+	"n.mdream": {"lib": "wall.mural.dream", "tile": 2.2, "tint": "9898a0", "sat": 0.6, "gain": 0.45, "nscale": 0.5, "macro_k": 0.8},
+	# floors
+	"f.temple": {"s": "sn_floor", "lib": "stone.marble.black", "lib2": "stone.onyx", "tile": 2.6, "slab": Vector2(1.6, 1.6), "rough_mul": 0.30, "vary": 0.35, "joint": 0.010, "joint_col": Vector3(0.10, 0.065, 0.02)},
+	"f.rose": {"s": "sn_floor", "lib": PAT + "xanadu/temple-tile-prismatic", "tile": 1.6, "slab": Vector2(1.6, 1.6), "tint": "302b2b", "rough_mul": 0.4, "vary": 0.2, "joint": 0.008, "joint_metal": 0.0, "joint_col": Vector3(0.01, 0.01, 0.01)},
+	"f.nflag": {"s": "sn_floor", "lib": "stone.flag.basalt", "lib2": "stone.basalt.polished", "tile": 2.4, "slab": Vector2(1.6, 1.1), "tint": "b8aea6", "rough_mul": 0.85, "vary": 0.30, "joint": 0.022, "joint_metal": 0.0, "joint_col": Vector3(0.012, 0.011, 0.010)},
+	"f.yard": {"s": "sn_floor", "lib": "stone.flag.basalt", "lib2": "stone.basalt.polished", "tile": 2.4, "slab": Vector2(1.5, 1.0), "tint": "a89e96", "rough_mul": 1.0, "vary": 0.28, "joint": 0.03, "joint_metal": 0.0, "joint_col": Vector3(0.016, 0.014, 0.012), "pools": 0.16},
+	"f.board": {"s": "sn_floor", "lib": "wood.timber", "tile": 1.5, "slab": Vector2(0.26, 3.4), "grain": 1.0, "tint": "6a5444", "gain": 0.8, "rough_mul": 0.62, "rough_add": 0.04, "vary": 0.30, "joint": 0.007, "joint_metal": 0.0, "joint_col": Vector3(0.004, 0.003, 0.003)},
+	"f.boardk": {"s": "sn_floor", "lib": "wood.timber", "tile": 1.5, "slab": Vector2(0.24, 4.2), "grain": 1.0, "tint": "2c2624", "gain": 0.8, "rough_mul": 0.32, "rough_add": 0.02, "vary": 0.30, "joint": 0.006, "joint_metal": 0.0, "joint_col": Vector3(0.002, 0.002, 0.002)},      # black boards somebody has polished for a hundred years
+	"f.white": {"s": "sn_floor", "lib": "stone.marble.calacatta", "lib2": "stone.marble.black", "tile": 2.6, "slab": Vector2(1.2, 1.2), "rough_mul": 0.35, "vary": 0.05, "sat": 0.25, "calm": 0.6, "joint": 0.006, "joint_metal": 0.0, "joint_col": Vector3(0.35, 0.35, 0.36)},
+	# lamps
+	"g.oil": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.56, 0.22), "energy": 3.2, "tile": 0.6, "flick": 1.0, "lit": 1.0},
+	"g.ember": {"s": "sn_glow", "lib": "ground.cinder", "glow": Vector3(1.0, 0.20, 0.04), "energy": 2.6, "tile": 0.5, "flick": 1.6, "rim": 0.9, "lit": 1.0},
+}
+
+## what the Sanctum calls these, in this house's stuff (its parts are drawn with them)
+const SAID_AGAIN := {
+	"ash": "n.bas", "ashd": "n.stone", "cream": "n.cut", "cal": "n.bas.b", "brz": "n.iron", "brz.l": "n.iron", "brzd": "n.iron2", "brzb": "n.iron", "brass": "n.gilt", "brass.s": "n.giltb", "brass.l": "n.giltb", "brass.r": "n.gilt",
+	"wood": "n.plank", "woods": "n.beam", "velv": "c.black", "dam": "c.khal", "gilt": "n.gilt", "felt": "n.felt"}
+
+
+## the keys a builder needs loaded, all of them: one house, one table
+static func keys() -> Array:
+	var out: Array = SPEC.keys()
+	out.append_array(["blk", "blk.h", "obs", "gilt.t", "parch", "page.b", "page.c", "page.n", "page.h", "page.d", "page.f", "page.l", "page.y", "page.a", "page.s", "musl", "bark", "g.warm", "g.lamp", "g.dim", "g.bowl", "g.cloth"])
+	return out
+
+
+static func hue(h: String) -> Vector3:
+	var c := Color.html((BnPlan.HUES[h] as Array)[0] if BnPlan.HUES.has(h) else "1c1a1c").srgb_to_linear()
+	return Vector3(c.r, c.g, c.b)
+
+
+static func lamp(h: String) -> Color:
+	return (BnPlan.HUES[h] as Array)[1] if BnPlan.HUES.has(h) else Color(1.0, 0.62, 0.32)
+
+
+static func materials(m: RefCounted) -> void:
+	if (m.get("added") as Dictionary).has("n.wall"):
+		return
+	Engine.set_meta("bn_mats", m)      # (for the turntable, whose parts are not told their table)
+	for k: String in SPEC:
+		m.call("add", k, SPEC[k])
+	for k: String in SAID_AGAIN:
+		var s: Dictionary = (SPEC[SAID_AGAIN[k]] as Dictionary).duplicate()
+		if k.ends_with(".l"):
+			s["cast"] = false
+		m.call("add", k, s)
+	for h: String in BnPlan.EIGHT:
+		var hex: String = BnPlan.HUES[h][0]
+		m.call("add", "c." + h, {"both": true, "lib": "cloth.velvet", "tile": 1.1, "tint": hex, "gain": 1.5, "sat": 0.0, "rough_add": 0.12, "nscale": 0.6, "spec": 0.16, "macro_k": 0.2})
+		m.call("add", "l." + h, {"lib": "leather.cuir_bouilli", "tile": 1.3, "tint": hex, "gain": 1.35, "sat": 0.0, "rough_mul": 0.45, "rough_add": 0.02, "nscale": 0.10, "macro_k": 0.45, "spec": 0.55, "rough_min": 0.16})
+		m.call("add", "t." + h, {"lib": PAT + "xanadu/temple-tile-prismatic", "tile": 1.2, "tint": hex, "gain": 1.25, "rough_mul": 0.5, "nscale": 0.8, "macro_k": 0.3})
+		var g := lamp(h)
+		var gv := Vector3(g.r, g.g, g.b)
+		m.call("add", "g." + h, {"s": "sn_glow", "lib": "stone.alabaster", "glow": gv, "energy": 1.5 if h != "white" else 2.4, "tile": 0.9, "rim": 0.8, "lit": 1.0})
+		m.call("add", "gd." + h, {"s": "sn_glow", "lib": "stone.alabaster", "glow": gv, "energy": 0.38, "tile": 0.9, "rim": 0.8, "lit": 1.0})      # ... seen, and lighting nothing
+		m.call("add", "p." + h, paper(m, gv, 0.85 if h != "white" else 1.2, gv * 0.30 + Vector3(0.02, 0.02, 0.02), {}))
+	# paper
+	m.call("add", "p.lant", paper(m, Vector3(1.0, 0.085, 0.022), 0.95, Vector3(0.42, 0.030, 0.014), {"ribs": 0.075, "low": 0.42}))      # red lanterns
+	m.call("add", "p.oil", paper(m, Vector3(1.0, 0.55, 0.20), 0.85, Vector3(0.50, 0.36, 0.20), {"ribs": 0.075, "low": 0.45}))
+	m.call("add", "p.bone", paper(m, Vector3(1.0, 0.80, 0.56), 0.75, Vector3(0.62, 0.55, 0.44), {"lattice": 0.28}))
+	m.call("add", "p.dark", paper(m, Vector3(0.35, 0.42, 0.62), 0.05, Vector3(0.20, 0.17, 0.13), {"lattice": 0.28}))      # a pane with the night behind it
+	# openwork
+	for q: Array in [["x.star", "n.lac", 0, 0.30, 0.015], ["x.starg", "n.giltb", 0, 0.26, 0.011], ["x.step", "n.lac", 1, 0.62, 0.012], ["x.stepg", "n.giltb", 1, 0.62, 0.010], ["x.bars", "n.iron", 2, 0.16, 0.011], ["x.moon", "n.lac", 3, 0.42, 0.016],
+			["x.net", "n.rope", 4, 0.16, 0.007], ["x.stone", "n.bas", 0, 0.42, 0.028], ["x.white", "n.white", 0, 0.34, 0.020]]:
+		m.call("add", q[0], lattice(m, q[1], q[2], q[3], q[4]))
+	# hangings: black with the Song in oxide, red with the Song in black, and the eight
+	var song := sheet("song")
+	m.call("add", "h.red", hang(m, "cloth.silk.slub", Vector3(0.42, 0.022, 0.012), {"strip": 0.0, "ink": Vector3(0.006, 0.005, 0.006), "song": song, "back": 0.25}))
+	m.call("add", "h.black", hang(m, "cloth.silk.slub", Vector3(0.022, 0.019, 0.022), {"strip": 0.0, "ink": Vector3(0.60, 0.40, 0.14), "ink_metal": 0.75, "song": song}))
+	m.call("add", "h.bone", hang(m, "cloth.cotton.muslin", Vector3(0.50, 0.44, 0.34), {"strip": 0.0, "ink": Vector3(0.008, 0.007, 0.008), "song": song, "back": 0.3}))
+	m.call("add", "h.veil", hang(m, "cloth.silk.shot", Vector3(0.018, 0.013, 0.026), {"edge_w": 0.0, "sway": 0.16, "gusts": 1.0, "sheen": 2.4, "size": Vector2(6, 6)}))
+	m.call("add", "h.flag", hang(m, "cloth.cotton.muslin", Vector3(0.030, 0.027, 0.030), {"edge_w": 0.0, "sway": 0.06, "gusts": 0.8, "size": Vector2(0.5, 0.4), "back": 0.35}))
+	for h: String in BnPlan.EIGHT:
+		m.call("add", "h." + h, hang(m, "cloth.silk.slub", hue(h) * 1.1, {"edge_w": 0.0, "sway": 0.05, "back": 0.25}))
+	for q: Array in [["h.khal", "khalat-wheel-brocade", Vector2(1.0, 4.0), 0.45, 0.6], ["h.poet", "portrait-sultan-poet", Vector2(1, 1), 0.7, 0.8], ["h.pens", "portrait-sultan-pensive", Vector2(1, 1), 0.7, 0.8], ["h.staff", "portrait-sultan-staff", Vector2(1, 1), 0.7, 0.8],
+			["h.triu", "portrait-sultan-triumphant", Vector2(1, 1), 0.7, 0.8], ["h.sitar", "portrait-sultan-sitar", Vector2(1, 1), 0.7, 0.8], ["h.dome", "tapestry-pleasure-dome", Vector2(1, 1), 0.6, 0.7], ["h.ice", "tapestry-caves-of-ice", Vector2(1, 1), 0.7, 0.8]]:
+		var tx: Texture2D = m.call("tex", PAT + "xanadu/" + q[1], "albedo")
+		m.call("add", q[0], hang(m, "cloth.canvas", Vector3(0.4, 0.4, 0.4), {"fig": tx, "figs": q[2], "fig_sat": q[4], "edge_w": 0.0, "sway": 0.02, "dark": q[3]}))
+	# the tabs a column is dressed in, and the coves of the ceilings
+	for h: String in BnPlan.EIGHT + ["black", "ox"]:
+		var hv := Vector3(0.020, 0.018, 0.020) if h == "black" else (Vector3(0.13, 0.012, 0.010) if h == "ox" else hue(h))
+		m.call("add", "tab." + h, hang(m, "cloth.silk.slub", hv, {"size": Vector2(0.30, 0.46), "edge_w": 0.016, "hem_all": true, "sway": 0.003, "sheen": 1.0, "back": 0.02, "edge": Vector3(0.42, 0.26, 0.085)}))
+		m.call("add", "col." + h, hang(m, "cloth.silk.slub", hv * 0.9, {"size": Vector2(2.6, 0.72), "edge_w": 0.030, "hem_all": true, "sway": 0.004, "sheen": 1.0, "back": 0.02, "edge": Vector3(0.42, 0.26, 0.085)}))
+	m.call("add", "tab.khal", hang(m, "cloth.silk.slub", Vector3(0.05, 0.05, 0.05), {"size": Vector2(0.30, 0.46), "edge_w": 0.016, "hem_all": true, "sway": 0.003, "fig": m.call("tex", PAT + "xanadu/khalat-wheel-brocade", "albedo"), "figs": Vector2(0.45, 0.7), "fig_sat": 0.6, "fig_k": 0.75, "back": 0.02, "edge": Vector3(0.42, 0.26, 0.085)}))
+	for h: String in BnPlan.EIGHT:
+		var g := lamp(h)
+		var c := ShaderMaterial.new()
+		c.shader = load(S + "bn_cove.gdshader")
+		c.set_shader_parameter("alb", m.call("tex", "wall.rubble.limewash", "albedo"))
+		c.set_shader_parameter("paint", hue(h) * 0.5 + Vector3(0.01, 0.01, 0.01))
+		c.set_shader_parameter("glow", Vector3(g.r, g.g, g.b))
+		c.set_shader_parameter("energy", 0.80 if h != "white" else 1.3)
+		m.call("add", "k." + h, {"mat": c, "lit": 1.0, "gi": Color(0.05, 0.05, 0.05), "emit": g, "e": 0.55})
+	# rock
+	m.call("add", "n.rock", rock(m, "rock.basalt.flowbanded", {"tile": 3.4, "tint": Vector3(0.95, 0.88, 0.82), "wet": 0.35, "rime": 0.55}))      # out of doors
+	m.call("add", "n.rockd", rock(m, "rock.basalt.flowbanded", {"tile": 3.0, "tint": Vector3(0.75, 0.70, 0.68), "wet": 0.9, "rime": 0.0, "rough_mul": 0.8}))      # a wet cave
+	m.call("add", "n.path", rock(m, "rock.basalt.flowbanded", {"tile": 2.4, "tint": Vector3(1.1, 1.0, 0.92), "wet": 0.1, "worn": 1.0, "rime": 0.0}))
+	var fl := ShaderMaterial.new()
+	fl.shader = load("res://krator/fx/torch_flame.gdshader")
+	fl.set_shader_parameter("emission_strength", 0.8)
+	fl.set_shader_parameter("sway_amount", 0.10)
+	m.call("add", "flame", {"mat": fl, "cast": false, "lit": 1.0, "gi": Color(0.1, 0.05, 0.02), "emit": Color(1.0, 0.5, 0.2), "e": 0.8})
+
+
+static func paper(m: RefCounted, glow: Vector3, e: float, skin: Vector3, o: Dictionary) -> Dictionary:
+	var s := ShaderMaterial.new()
+	s.shader = load(S + "bn_paper.gdshader")
+	s.set_shader_parameter("alb", m.call("tex", "paper.parchment", "albedo"))
+	s.set_shader_parameter("glow", glow)
+	s.set_shader_parameter("energy", e)
+	s.set_shader_parameter("skin", skin)
+	for q: String in o:
+		s.set_shader_parameter(q, o[q])
+	return {"mat": s, "cast": false, "lit": 1.0, "gi": Color(skin.x, skin.y, skin.z), "emit": Color(glow.x, glow.y, glow.z), "e": e * 0.5}
+
+
+static func lattice(m: RefCounted, of: String, kind: int, cell: float, bar: float) -> Dictionary:
+	var sp: Dictionary = SPEC[of]
+	var s := ShaderMaterial.new()
+	s.shader = load(S + "bn_lattice.gdshader")
+	s.set_shader_parameter("alb", m.call("tex", sp["lib"], "albedo"))
+	s.set_shader_parameter("rgh", m.call("tex", sp["lib"], "roughness"))
+	var c := Color.html(sp.get("tint", "ffffff")).srgb_to_linear()
+	s.set_shader_parameter("tint", Vector3(c.r, c.g, c.b) * float(sp.get("gain", 1.0)))
+	s.set_shader_parameter("kind", kind)
+	s.set_shader_parameter("cell", cell)
+	s.set_shader_parameter("bar", bar)
+	s.set_shader_parameter("metal", sp.get("metal", 0.0))
+	s.set_shader_parameter("rough_mul", sp.get("rough_mul", 1.0))
+	s.set_shader_parameter("rough_add", sp.get("rough_add", 0.0))
+	return {"mat": s, "gi": Color(0.02, 0.02, 0.02)}
+
+
+static func hang(m: RefCounted, lib: String, tint: Vector3, o: Dictionary) -> Dictionary:
+	var s := ShaderMaterial.new()
+	s.shader = load(S + "bn_hang.gdshader")
+	s.set_shader_parameter("alb", m.call("tex", lib, "albedo"))
+	s.set_shader_parameter("nrm", m.call("tex", lib, "normal"))
+	s.set_shader_parameter("tint", tint)
+	for q: String in o:
+		if q == "dark":
+			s.set_shader_parameter("tint", tint * float(o[q]))
+			s.set_shader_parameter("fig_k", 1.0)
+		else:
+			s.set_shader_parameter(q, o[q])
+	return {"mat": s, "gi": Color(minf(tint.x, 0.6), minf(tint.y, 0.6), minf(tint.z, 0.6))}
+
+
+static func rock(m: RefCounted, lib: String, o: Dictionary) -> Dictionary:
+	var s := ShaderMaterial.new()
+	s.shader = load(S + "bn_rock.gdshader")
+	for q: Array in [["alb", "albedo"], ["nrm", "normal"], ["rgh", "roughness"]]:
+		s.set_shader_parameter(q[0], m.call("tex", lib, q[1]))
+	s.set_shader_parameter("alb2", m.call("tex", "ground.snow.drift", "albedo"))
+	for q: String in o:
+		s.set_shader_parameter(q, o[q])
+	var a: Color = m.call("avg", lib)
+	var t: Vector3 = o.get("tint", Vector3.ONE)
+	return {"mat": s, "gi": Color(a.r * t.x, a.g * t.y, a.b * t.z)}
+
+
+## the same material with something else about it, under a name of its own (a hanging of another size, a paper with a sign on it)
+static func variant(m: RefCounted, key: String, name: String, o: Dictionary) -> String:
+	if not (m.get("added") as Dictionary).has(name):
+		var sp: Dictionary = ((m.get("added") as Dictionary)[key] as Dictionary).duplicate()
+		var s := (sp["mat"] as ShaderMaterial).duplicate() as ShaderMaterial
+		for q: String in o:
+			s.set_shader_parameter(q, o[q])
+		sp["mat"] = s
+		m.call("add", name, sp)
+	return name
+
+
+static var _sheets := {}
+static var _at := {}
+## one of the baked sheets of writing (tools/make_script.py)
+static func sheet(name: String) -> Texture2D:
+	if not _sheets.has(name):
+		var im := Image.load_from_file(ProjectSettings.globalize_path("res://black_ninth/tex/%s.png" % name))
+		if im == null:
+			push_error("bn_mats: no sheet " + name)
+			im = Image.create(8, 8, false, Image.FORMAT_L8)
+		im.convert(Image.FORMAT_L8)
+		im.generate_mipmaps()
+		_sheets[name] = ImageTexture.create_from_image(im)
+	return _sheets[name]
+
+
+## where a sign stands on signs.png
+static func sign_at(name: String) -> Vector4:
+	if _at.is_empty():
+		_at = JSON.parse_string(FileAccess.get_file_as_string("res://black_ninth/tex/signs.json"))
+	var q: Array = _at.get(name, [0, 0, 0, 0])
+	return Vector4(q[0], q[1], q[2], q[3])
