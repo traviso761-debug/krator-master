@@ -285,11 +285,7 @@ func update(cam_global: Vector3) -> void:
 
 
 func _make_city() -> KratorMultikitCity:
-	var c := XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), _all_proto_lots)
-	# Lāitwāl spans ~2 km; raising chunk_m from 96 -> 320 cuts overview MultiMesh draw calls ~5-8x
-	# strictly on Lāitwāl's own city instance without touching any other town.
-	c.chunk_m = 320.0
-	return c
+	return XsLakeTownBuild.new_city(XsLakeTownBuild.kit_dir(), _all_proto_lots)
 
 
 func mount_now() -> void:
@@ -321,7 +317,10 @@ func _build_worker(J: Dictionary) -> void:
 		return
 	if _city == null:
 		_city = _make_city()
+	var prev_chunk := _city.chunk_m
+	_city.chunk_m = 320.0
 	T.build(J["node"] as Node3D, _city, _height_fn())
+	_city.chunk_m = prev_chunk
 	J["town"] = T
 
 
