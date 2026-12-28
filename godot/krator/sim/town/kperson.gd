@@ -50,7 +50,8 @@ static func _bell(s: RefCounted) -> float:
 	return (float(s.next()) + float(s.next()) + float(s.next())) / 3.0
 
 
-## `parents`: [father's record, mother's], where a child's name takes them. `culture`: whose names, where it is not the people's own
+## `parents`: the records of the grown who head his house (the first man and the first woman of them: a child's name may take theirs).
+## `culture`: whose names, where it is not the people's own. A citizen with a "name" already (a town's own hero) keeps it
 static func of(town: String, c: Dictionary, parents: Array = [], culture := "") -> Dictionary:
 	var key := key_of(town, c)
 	if _book.has(key):
@@ -66,8 +67,12 @@ static func of(town: String, c: Dictionary, parents: Array = [], culture := "") 
 	var seed_n := int(KRand.hash_ints(KRand.child(WORLD, "look"), [key.hash()])) & 0x7FFFFFFF
 
 	var kin := {}
-	if parents.size() == 2 and not (parents[0] as Dictionary).is_empty() and not (parents[1] as Dictionary).is_empty():
-		kin = KSimNames.make_household_kin(parents[0], parents[1])
+	if not parents.is_empty():
+		var heads := {"m": {}, "f": {}}
+		for q: Dictionary in parents:
+			if heads.has(q["sex"]) and (heads[q["sex"]] as Dictionary).is_empty():
+				heads[q["sex"]] = q
+		kin = KSimNames.make_household_kin(heads["m"], heads["f"])
 	var nm: Dictionary = KSimNames.draw_person(town, str(c.get("born", c["id"])), culture if culture != "" else str(c.get("people", "")), sex, "common", kin, WORLD)
 
 	var temper := {}
@@ -81,7 +86,7 @@ static func of(town: String, c: Dictionary, parents: Array = [], culture := "") 
 	var habits: Array = (KParams.value("needs.traits") as Dictionary).keys()
 	var habit := str(habits[int(float(s.next()) * habits.size()) % habits.size()]) if float(s.next()) < 0.34 else ""
 
-	var rec := {"id": key, "town": town, "name": str(nm.get("typed", nm.get("name", c["id"]))), "given": str(nm.get("given", "")), "gloss": str(nm.get("gloss", "")),
+	var rec := {"id": key, "town": town, "name": str(c["name"]) if str(c.get("name", "")) != "" else str(nm.get("typed", nm.get("name", c["id"]))), "given": str(nm.get("given", "")), "gloss": str(nm.get("gloss", "")),
 		"culture": str(nm.get("culture", "")), "sex": sex, "years": years, "stage": stage, "people": str(c.get("people", "")), "tier": tier, "body": body,
 		"tall": tall, "stature_m": 0.0 if stage == "child" else snappedf(float(STATURE.get(sex, 0.0)) * tall, 0.01), "seed": seed_n,
 		"temper": temper, "traits": [words[0][1], words[1][1]], "habit": habit}

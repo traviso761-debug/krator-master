@@ -2302,7 +2302,6 @@ func person(ci: int) -> Dictionary:
 	if str(c["age"]) == "child":
 		for id: String in (_hh(c)["members"] as Array).slice(0, 2):
 			parents.append(person(int(id.get_slice(".", 2))))
-	parents.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["sex"]) == "m" and str(b["sex"]) != "m")
 	return KPerson.of("erehwon", c, parents)
 
 

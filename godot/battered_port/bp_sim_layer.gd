@@ -28,6 +28,7 @@ extends Node3D
 ## `raid` a landing, the heroes "rigo" (the Ring's captain) and "kamal" (the turncoat censor-officer).
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KPerson := preload("res://krator/sim/town/kperson.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const EsDead := preload("res://esper/es_dead.gd")
 const BpFight := preload("res://battered_port/bp_fight.gd")
@@ -116,9 +117,7 @@ const ROLE_DRESS := {"bp_rigger": ["battered_isle", "bp_kettle_hoist_rigger"], "
 	"bp_envoy": ["yonni", "sun_sabre_scabbard_envoy"], "bp_carter": ["battered_isle", "bp_kettle_hoist_rigger"],
 	"bp_terrace": ["battered_isle", "bp_unmasked_rim_citizen"], "household": ["battered_isle", "bp_unmasked_rim_citizen"]}
 const BOARDER_DRESS := [["eternian", "canal_gendarme"], ["eternian", "farport_guard"], ["eternian", "aux_arquebus_lancer"], ["eternian", "censor"]]
-const GIVEN := {"exile": ["Sã-mò", "Kõ-lèn", "Mè-dò", "Hà-tõ", "Lò-sèu", "Dà-wen", "Pò-kì", "Nã-hè", "Tè-rõ", "Bè-sà", "Wò-lan", "Hè-mì", "Sèu-dà", "Kà-nò", "Tõ-hà", "Mì-sèu"],
-	"creole": ["Kik-a", "Tamo", "Ruè", "Qbo", "Hanu", "Sel-i", "Pio", "Mak-ta", "Ulè", "Fen", "Daro", "Kèo"],
-	"truce": ["Sfīra", "Kandē", "Lonī", "BornÄ", "IshÄ", "Tarē", "Varī", "MekÄ"]}
+const CREOLE := ["Kik-a", "Tamo", "Ruè", "Qbo", "Hanu", "Sel-i", "Pio", "Mak-ta", "Ulè", "Fen", "Daro", "Kèo"]      # (the Farport creole's given names; the exiles' are the State's, the envoys' the Yonni's: person())
 const SURNAMES := ["of the Bare Lintel", "Salt-Scar", "of the Nine Hulls", "Wash-Face", "of the Tuff Spring", "Crucible", "Hoist-Line", "of the Wrack Terrace",
 	"Dark-Water", "Open-Letter", "Driftwood", "Kettle-Born"]
 
@@ -1192,17 +1191,12 @@ func _new_citizen(ci: int, home: String, hh: Dictionary, age: String, cohort: St
 		"age": age, "cohort": cohort, "people": people, "tier": "", "body": "mpfb_male" if _h(ci, 9) < 0.5 else "mpfb_female", "role": "household",
 		"group": "town", "work": "", "shift": "day", "needs": {"eat": 0.6 + 0.4 * _h(ci, 21), "drink": 0.7 + 0.3 * _h(ci, 22), "sleep": 0.6, "social": 0.5 + 0.5 * _h(ci, 23), "rest": 0.7},
 		"nt": 0.0, "act": "IDLE", "place": home, "spot": p["door"], "pos": p["door"], "path": [], "ts": PackedFloat32Array(), "ys": [], "ptiers": [],
-		"t0": 0.0, "t1": 0.0, "task_end": 0.0, "name": _given_name(ci, cohort) + " " + str(hh["surname"]), "seed": ci, "heat": 0.0, "exposure": "home",
+		"t0": 0.0, "t1": 0.0, "task_end": 0.0, "born": "%s/%d" % [home, bed_i], "seed": ci, "heat": 0.0, "exposure": "home",
 		"load": {}, "disposition": 50.0}
 	(p["residents"] as Array).append(c["id"])
 	if bed_i >= beds.size():
 		metrics["homeless"] += 1
 	return c
-
-
-func _given_name(ci: int, cohort: String) -> String:
-	var list: Array = GIVEN.get(cohort, GIVEN["exile"])
-	return str(list[int(_h(ci, 17) * list.size()) % list.size()])
 
 
 ## the guard post nearest the guard's door (one on its own tier first: a climb counts 300 m against the other); of
@@ -4158,9 +4152,10 @@ func get_citizen_status_data(ci: int) -> Dictionary:
 	for g: String in (c["load"] as Dictionary):
 		load_s += "%s%.0f %s" % [", " if load_s != "" else "", float((c["load"] as Dictionary)[g]), g.replace("_", " ")]
 	var role_w: String = str(ROLE_WORDS.get(str(c["role"]), str((roles.get(str(c["role"]), {}) as Dictionary).get("name", str(c["role"]).capitalize()))))
+	var pr := person(ci)
 	return {
-		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "SIM CITIZEN", "name": str(c["name"]),
-		"subtitle": "%s · %s · %s" % [role_w, {"exile": "Unpainted exile", "creole": "Farport creole", "truce": "Truce envoy"}.get(str(c["cohort"]), ""), str(c["age"])],
+		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "SIM CITIZEN", "name": str(pr["name"]), "person": pr,
+		"subtitle": "%s · %s · %s" % [role_w, {"exile": "Unpainted exile", "creole": "Farport creole", "truce": "Truce envoy"}.get(str(c["cohort"]), ""), KPerson.line(pr)],
 		"activity_code": ("WALK -> " + str(c["act"])) if moving else str(c["act"]),
 		"activity_text": ("Walking to %s (%s)" % [pname, str(c["act"]).to_lower().replace("_", " ")]) if moving else ("%s at %s" % [str(c["act"]).capitalize().replace("_", " "), pname])
 			+ ((" · carrying " + load_s) if load_s != "" else ""),
@@ -4686,7 +4681,7 @@ func _news_label(holder: String) -> String:
 		return "a hand off a ship in the Kettle"
 	if holder.begins_with("c:"):
 		var ci: int = int(holder.substr(2))
-		return str((citizens[ci] as Dictionary)["name"]) if ci >= 0 and ci < citizens.size() else "someone"
+		return str(person(ci)["name"]) if ci >= 0 and ci < citizens.size() else "someone"
 	if holder.begins_with("notice:"):
 		return "the notice at the quay"
 	if holder == "player":
@@ -4926,13 +4921,13 @@ func player_take(st_idx: int, viewer: Vector3) -> Dictionary:
 	for w_v: Variant in wits:
 		var wc2: Dictionary = citizens[int(w_v)]
 		if str(wc2["role"]) == "guard" and str(wc2["act"]) == "WORK":
-			out["line"] = "%s of the Ring's guard saw you take the %s." % [str(wc2["name"]), label]
+			out["line"] = "%s of the Ring's guard saw you take the %s." % [str(person(int(wc2["idx"]))["name"]), label]
 			out["guard"] = int(wc2["idx"])
 			_law_try_arrest(wc2, law.arrest_odds((citizen_pos(wc2)["pos"] as Vector2).distance_to(Vector2(viewer.x, viewer.z))))
 			return out
 	var gr := _law_nearest_guard(at, float((law.cfg["arrest"] as Dictionary)["reach"]))
 	if int(gr[0]) < 0:
-		out["line"] = "%s saw you take the %s. The Ring thinks the less of you (%d)." % [str((citizens[int(wits[0])] as Dictionary)["name"]), label, int(roundf(float(res["standing"])))]
+		out["line"] = "%s saw you take the %s. The Ring thinks the less of you (%d)." % [str(person(int(wits[0]))["name"]), label, int(roundf(float(res["standing"])))]
 		return out
 	var gc: Dictionary = citizens[int(gr[0])]
 	gc["law_case"] = true
@@ -4940,7 +4935,7 @@ func player_take(st_idx: int, viewer: Vector3) -> Dictionary:
 	law_cases.append({"guard": int(gr[0]), "pid": pid, "at": at, "odds": law.arrest_odds(float(gr[1])), "t0": clock_min})
 	out["alarm"] = true
 	out["guard"] = int(gr[0])
-	out["line"] = "%s shouts for the guard: %s is coming (%d m off)." % [str((citizens[int(wits[0])] as Dictionary)["name"]), str(gc["name"]), int(float(gr[1]))]
+	out["line"] = "%s shouts for the guard: %s is coming (%d m off)." % [str(person(int(wits[0]))["name"]), str(person(int(gc["idx"]))["name"]), int(float(gr[1]))]
 	return out
 
 
@@ -4968,15 +4963,15 @@ func _law_try_arrest(gc: Dictionary, odds: float) -> bool:
 	if not bool(res["arrested"]):
 		law.add_standing(LAW_FACTION, -float(KCrime.COST["escape"]))
 		law_wanted = true
-		law_said.emit("You slip the guard", "%s could not hold you. You are wanted by the Ring." % str(gc["name"]))
+		law_said.emit("You slip the guard", "%s could not hold you. You are wanted by the Ring." % str(person(int(gc["idx"]))["name"]))
 		return false
 	law_returned = _law_give_back(law_stolen)
 	law_stolen.clear()
 	law_wanted = false
 	player_held_until = clock_min + float(res["days"]) * 1440.0
 	metrics["law_arrests"] = int(metrics.get("law_arrests", 0)) + 1
-	_news_event("player_arrest", {"name": str(gc["name"]), "topic": "player:theft"}, "l:arrest:%d" % int(clock_min * 10.0), [int(gc["idx"])])
-	law_said.emit("Arrested", "%s takes you to the guard post. What you took goes back (%d measures)." % [str(gc["name"]), int(roundf(law_returned))])
+	_news_event("player_arrest", {"name": str(person(int(gc["idx"]))["name"]), "topic": "player:theft"}, "l:arrest:%d" % int(clock_min * 10.0), [int(gc["idx"])])
+	law_said.emit("Arrested", "%s takes you to the guard post. What you took goes back (%d measures)." % [str(person(int(gc["idx"]))["name"]), int(roundf(law_returned))])
 	return true
 
 
@@ -5007,7 +5002,7 @@ func _law_step(viewer: Vector3) -> void:
 			gc.erase("law_case")
 			law.add_standing(LAW_FACTION, -float(KCrime.COST["escape"]))
 			law_wanted = true
-			law_said.emit("Wanted", "%s found the thief gone. You are wanted by the Ring." % str(gc["name"]))
+			law_said.emit("Wanted", "%s found the thief gone. You are wanted by the Ring." % str(person(int(gc["idx"]))["name"]))
 	law_cases = keep
 	if law_wanted and law_cases.is_empty() and clock_min >= _law_next_look:
 		_law_next_look = clock_min + 0.5
@@ -5150,7 +5145,7 @@ func do_talk_action(ci: int, id: String) -> Dictionary:
 	_news_ready()
 	if unrest == null:
 		_tick_unrest(0.0, int(clock_min / 60.0))
-	var who: String = str(c["name"])
+	var who: String = str(person(ci)["name"])
 	var disp: float = float(c.get("disposition", 50.0))
 	match id:
 		"stir":
@@ -5260,6 +5255,37 @@ func _drover_actors() -> Array:
 	return out
 
 
+## WHO A CITIZEN IS: name, body, temper and skills (krator/sim/town/kperson.gd), the same each time
+func person(ci: int) -> Dictionary:
+	var c: Dictionary = citizens[ci]
+	var parents: Array = []
+	if str(c["age"]) == "child":
+		for id: String in (_hh(c)["members"] as Array):
+			var q := _cit(id)
+			if str(q["age"]) != "child" and parents.size() < 2:
+				parents.append(person(int(q["idx"])))
+	var facts := c.duplicate()
+	var dress: Array = ROLE_DRESS.get(str(c["role"]), ROLE_DRESS["household"])
+	facts["people"] = dress[0]
+	facts["tier"] = dress[1]
+	var r := KPerson.of("battered_port", facts, parents, {"exile": "eternian", "truce": "yonni"}.get(str(c["cohort"]), "eternian"))
+	if not r.has("cohort"):
+		r["cohort"] = c["cohort"]
+		if str(c.get("name", "")) == "" and str(c["cohort"]) != "truce":
+			if str(c["cohort"]) == "creole":
+				r["given"] = str(CREOLE[int(r["seed"]) % CREOLE.size()])
+			r["name"] = "%s %s" % [r["given"], str(_hh(c)["surname"])]
+	return r
+
+
+## what a figure is dressed by: a citizen, or one of the State's boarders, the same man for as long as the raid lasts
+func _look_of(id: String) -> Dictionary:
+	if id.begins_with("bp.cit."):
+		return KPerson.look(person(int(id.get_slice(".", 2))))
+	var bd: Array = BOARDER_DRESS[absi(id.hash()) % BOARDER_DRESS.size()]
+	return KPerson.look(KPerson.of("battered_port", {"id": id, "age": "adult", "people": bd[0], "tier": bd[1], "body": "mpfb_male"}))
+
+
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 	if crowd == null:
 		return
@@ -5291,6 +5317,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		metrics["outdoor"] = outdoor
 		for g: String in cands.keys():
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var held := _slot_to_cit
 		_slot_to_cit = {}
 		var used := {}
 		if fight != null:
@@ -5298,16 +5325,9 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			for ps: Variant in pins:
 				_slot_to_cit[int(ps)] = str(pins[ps])
 				used[str(pins[ps])] = true
-		for i in range(npcs.size()):
-			if _slot_to_cit.has(i):
-				continue
-			var lst: Array = cands.get(str(_pool_groups.get(i, "town")), [])
-			while not lst.is_empty():
-				var pick: Array = lst.pop_front()
-				if not used.has(pick[1]):
-					used[pick[1]] = true
-					_slot_to_cit[i] = str(pick[1])
-					break
+		for g: String in cands.keys():
+			var free: Array = range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "town")) == g and not _slot_to_cit.has(i))
+			_slot_to_cit.merge(crowd.call("deal", held, (cands[g] as Array).filter(func(q: Array) -> bool: return not used.has(q[1])), free))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 	var extras := {}
@@ -5362,7 +5382,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		e["world_pos"] = at3
 		e["yaw"] = yaw
 		e["moving"] = moving
-	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+	crowd.call("step_external_pool", dt, viewer, crowd.call("stand_for", _slot_to_cit, _look_of))
 
 
 func format_sim_hud() -> String:

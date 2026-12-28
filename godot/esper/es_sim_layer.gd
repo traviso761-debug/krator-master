@@ -26,6 +26,7 @@ extends Node3D
 ## is a shop the player trades at (krator/items/ktrade.gd, the trade screen: its keepers' Trade).
 
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
+const KPerson := preload("res://krator/sim/town/kperson.gd")
 const EsperClimate := preload("res://esper/es_climate.gd")
 const EsperInteriors := preload("res://esper/es_interiors.gd")
 const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
@@ -700,7 +701,7 @@ func _populate() -> void:
 		if n <= 0 or (p["beds"] as Array).is_empty():
 			continue
 		var hh: Dictionary = {"id": "hh.%d" % households.size(), "home": id, "members": [], "pantry": {"bread": 6.0, "dates": 6.0, "water": 20.0},
-			"purse0": 30.0 + 50.0 * _h(ci, 7), "surname": ["al-Qass", "Bin Ruh", "Getmas", "al-Bīr", "Wardi", "Saqqa", "Holdan", "al-Nakhl"][households.size() % 8]}
+			"purse0": 30.0 + 50.0 * _h(ci, 7)}
 		households.append(hh)
 		_open_purse(hh)
 		for k in range(n):
@@ -1011,22 +1012,12 @@ func _new_citizen(ci: int, home: String, hh: Dictionary, k: int, age: String, pp
 		"age": age, "people": ppl[0], "tier": ppl[1], "body": "mpfb_male" if _h(ci, 9) < 0.5 else "mpfb_female", "role": "household",
 		"group": "town", "work": "", "shift": "early" if _h(ci, 5) < 0.6 else "late", "needs": {"eat": 0.7, "drink": 0.7, "sleep": 0.6, "social": 0.6, "rest": 0.7},
 		"act": "IDLE", "place": home, "spot": p["door"], "pos": p["door"], "path": [], "t0": 0.0, "t1": 0.0, "task_end": 0.0,
-		"name": _given_name(ci, ppl[0], age) + " " + str(hh["surname"]), "seed": ci, "heat": 0.0, "exposure": "home", "bag": {}}
+		"born": "%s/%d" % [home, bed_i], "seed": ci, "heat": 0.0, "exposure": "home", "bag": {}}
 	c["carry_kg"] = float(CARRY_KG.get(age, 20.0))
 	(p["residents"] as Array).append(c["id"])
 	if bed_i >= beds.size():
 		metrics["homeless"] += 1
 	return c
-
-
-## a given name for the status window (a short stand-in list per people; the names pipeline, tools/names, can replace it)
-const GIVEN := {"dasri": ["Qadir", "Haleh", "Ruwa", "Saif", "Nura", "Tamim", "Ilham", "Bashir", "Yusra", "Dhaki", "Ghayth", "Salwa", "Faruq", "Amal", "Rashad", "Zaynab"],
-	"izani": ["Marcan", "Tullo", "Severa", "Quintil", "Aurel", "Livara", "Cassio", "Domna", "Faustin", "Juna", "Petro", "Varra", "Cirro", "Emilla", "Gallo", "Ostra"]}
-
-
-func _given_name(ci: int, people: String, age: String) -> String:
-	var list: Array = GIVEN.get(people, GIVEN["dasri"])
-	return str(list[int(_h(ci, 17) * list.size()) % list.size()])
 
 
 func _guard_post(i: int) -> String:
@@ -1936,7 +1927,7 @@ func _open_accounts() -> void:
 
 func _open_purse(hh: Dictionary) -> void:
 	kmoney.call("account", {"id": "hh:" + str(hh["id"]), "owner": str(hh["id"]), "kind": "household", "currency": CURRENCY,
-		"settlement": "esper", "name": "the house of %s" % str(hh["surname"])})
+		"settlement": "esper", "name": "house %s" % str(hh["home"])})
 
 
 func _bal(acct: String) -> float:
@@ -3417,12 +3408,13 @@ func get_citizen_status_data(ci: int) -> Dictionary:
 	var e: String = str(c.get("exposure", "home"))
 	if _felt.is_empty():
 		_refresh_felt()
+	var pr := person(ci)
 	return {
-		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "SIM CITIZEN", "name": str(c["name"]),
-		"subtitle": "%s · %s (%s) · %s" % [str(c["role"]).capitalize(), str(c["people"]).capitalize(), str(c["tier"]).replace("_", " "), str(c["age"])],
+		"kind": "npc", "citizen_idx": ci, "id": str(c["id"]), "badge": "SIM CITIZEN", "name": str(pr["name"]), "person": pr,
+		"subtitle": "%s · %s (%s) · %s" % [str(c["role"]).capitalize(), str(c["people"]).capitalize(), str(c["tier"]).replace("_", " "), KPerson.line(pr)],
 		"activity_code": ("WALK -> " + str(c["act"])) if moving else str(c["act"]),
 		"activity_text": ("Walking to %s (%s)" % [pname, str(c["act"]).to_lower().replace("_", " ")]) if moving else ("%s at %s" % [str(c["act"]).capitalize().replace("_", " "), pname]),
-		"household_summary": "%s · %d in the house · purse %.1f" % [str(hh["surname"]), (hh["members"] as Array).size(), _bal("hh:" + str(hh["id"]))],
+		"household_summary": "%s%d in the house · purse %.1f" % [(str(hh["surname"]) + " · ") if hh.has("surname") else "", (hh["members"] as Array).size(), _bal("hh:" + str(hh["id"]))],
 		"social_ties": [],
 		"combat_summary": "", "combat_bars": [], "limbs": [],
 		"need_bars": [
@@ -3897,6 +3889,31 @@ func _drover_actors() -> Array:
 	return out
 
 
+## WHO A CITIZEN IS: name, body, temper and skills (krator/sim/town/kperson.gd), the same each time
+func person(ci: int) -> Dictionary:
+	var c: Dictionary = citizens[ci]
+	var parents: Array = []
+	if str(c["age"]) == "child":
+		for id: String in (_hh(c)["members"] as Array):
+			var q := _cit(id)
+			if str(q["age"]) != "child" and parents.size() < 2:
+				parents.append(person(int(id.get_slice(".", 2))))
+	return KPerson.of("esper", c, parents)
+
+
+## what a figure is dressed by: a citizen, or one of a caravan, an escort or the band, who is the same man as long as it is the same trip
+func _look_of(id: String) -> Dictionary:
+	if id.begins_with("es.cit."):
+		return KPerson.look(person(int(id.get_slice(".", 2))))
+	var h := _h(absi(id.hash()) % 100003, 9)
+	var c := {"id": id, "age": "adult", "people": "dasri", "tier": "dune_raider", "body": "mpfb_male" if h < 0.75 else "mpfb_female"}
+	if id.contains(".drover."):
+		c.merge({"people": "catch_twins_caravaneers", "tier": ["jabal_camel_drover", "iziz_tube_packmaster", "catch_outrider"][int(h * 997.0) % 3], "body": "mpfb_male"}, true)
+	elif id.contains(".escort."):
+		c.merge({"people": "izani", "tier": "legionary", "body": "mpfb_male"}, true)
+	return KPerson.look(KPerson.of("esper", c))
+
+
 func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 	var u0 := Time.get_ticks_usec()
 	_update_camels()
@@ -3928,6 +3945,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		var keep := {}
 		for g: String in cands.keys():
 			(cands[g] as Array).sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+		var held := _slot_to_cit
 		_slot_to_cit = {}
 		var used := {}
 		# (who is in a fight, or lies where one left him, keeps his slot)
@@ -3936,17 +3954,10 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 			for ps: Variant in pins:
 				_slot_to_cit[int(ps)] = str(pins[ps])
 				used[str(pins[ps])] = true
-		for i in range(npcs.size()):
-			if _slot_to_cit.has(i):
-				continue
-			var grp: String = str(_pool_groups.get(i, "town"))
-			var lst: Array = cands[grp]
-			while not lst.is_empty():
-				var pick: Array = lst.pop_front()
-				if not used.has(pick[1]):
-					used[pick[1]] = true
-					_slot_to_cit[i] = str(pick[1])
-					break
+		# (and everyone else his figure while he is near: KratorSimCrowd.deal)
+		for g: String in cands.keys():
+			var free: Array = range(npcs.size()).filter(func(i: int) -> bool: return str(_pool_groups.get(i, "town")) == g and not _slot_to_cit.has(i))
+			_slot_to_cit.merge(crowd.call("deal", held, (cands[g] as Array).filter(func(q: Array) -> bool: return not used.has(q[1])), free))
 		metrics["rigged"] = _slot_to_cit.size()
 		metrics["embodied_hidden"] = maxi(0, outdoor - _slot_to_cit.size())
 	var drovers := {}
@@ -4039,7 +4050,7 @@ func _update_embodiment(viewer: Vector3, dt: float, reassign: bool) -> void:
 		e["yaw"] = yaw
 		e["moving"] = moving
 	var u2 := Time.get_ticks_usec()
-	crowd.call("step_external_pool", dt, viewer, _slot_to_cit)
+	crowd.call("step_external_pool", dt, viewer, crowd.call("stand_for", _slot_to_cit, _look_of))
 	metrics["us_pool"] = lerpf(float(metrics.get("us_pool", 0.0)), float(Time.get_ticks_usec() - u2), 0.05)
 
 
