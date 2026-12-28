@@ -60,8 +60,10 @@ const neg=(r,m)=>ok(!r.ok,'negative: '+m+' ('+r.detail+')');
 {
  const THREE=require(path.join(ROOT,'kits','ancients','three.min.js'));
  const packJson=JSON.parse(read('biomes/outlands/tex/pack.json'));
+ // the families station 1's page packs (build.py FAM1); the rest of tex/ is the later stations' (stations/<name>/station.json "families")
+ const fam1=JSON.parse('['+read('biomes/outlands/build.py').match(/^FAM1=\[(.*)\]/m)[1].replace(/'/g,'"')+']');
  const packFams={};
- for(const k of Object.keys(packJson.families)){
+ for(const k of fam1){
   const e=packJson.families[k];
   packFams[k]=Object.assign({},e,{map:'tex/'+(e.files&&e.files.map?e.files.map:k+'.albedo.webp')});
  }

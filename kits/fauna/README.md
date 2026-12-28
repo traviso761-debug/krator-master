@@ -28,6 +28,7 @@ herds: the steppe bison, the staghorn beetle, the ash runner and the millipede's
 | `pets` | dog, cat (baked Meshy models only) |
 | `xeno` | the native hexapods of the late biome plans, vertebrate-grade, not insects (2026-11-11, `biomes/siphon-pits`): the Woolly Ghaunt-Ox (a draught and riding hexapod), the Flenser-Hound (an ambush predator with scythe-arms), the Basalt Pipe-Borer (a burrower); drawn by the `wild` file's `faWdHex`, so a bundle that takes `xeno` takes `wild` and `hyperjungle` too |
 | `outlands` | the Coyote Men's birds (2026-11-16): ostrich (two procedural plumages on the `desert` file's ratite helpers, plus a baked model; saddle, pack and bridle anchors on every variant), runner bird and golden bird (baked models only). The three models were made on **Tripo** (`rig/tripo_gen.py`; "Tripo" below) |
+| `outlands-natives` | the Outlands' eight native hexapods on `faWdHex` (2026-11-11, folded 2026-12-28; plain grazer, nursery-tender, fog-drinker, rock-grazer, pan-digger, steppe burrower, outland stalker, carrion hexapod), for biomes/outlandgate's lands; takes `wild` too. Godot draws its own (`godot/outlands_region/ol_fauna.gd`) |
 
 ```
 cd kits/fauna && python3 build.py                   # dist/fauna.html (the sheet) and dist/krator-fauna.js (the bundle alone)
