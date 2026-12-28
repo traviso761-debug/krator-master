@@ -310,6 +310,37 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
+## Open after the walking, carrying and sitting work *(2026-12-28, `claude/focused-goodall-hhf334`, not merged; the owner: later)*
+
+- **Merge `main` into `claude/focused-goodall-hhf334`.** On 2026-12-28 `main` (5a7cde38f) was 358 commits ahead and the
+  branch 85. Five files clash: `core/materials/PROMPTS-NEEDED.md`, and in `godot/krator/` `character/kchar_figure.gd`,
+  `kproc_mesh.gd`, `player_avatar.gd` and `sim_crowd.gd`. Both sides match the walk to the ground: `main` by a clip's
+  `root_speed` (`kchar_locomotion.gd`) with feet placed on stairs and slopes (`kchar_foot_ik.gd`), the branch by measuring
+  the foot on the floor (`kchar_stride.gd`). Settle which one sets a walk's rate, so that nothing corrects it twice; then
+  run `godot/tests/character/` and the towns' tests. The longer it waits, the more will clash.
+- **The tunics of people who sit, close to the camera**: the front flips between lying on the lap and hanging down with its
+  lining out and holes in it. Seen in Girder on somebody on a bench, in `xan_m_town_tunic`; older than the branch's merges.
+  It is the full step's cloth (`KCharFigure._cloth_step`), drawn only nearer than 6.5 to 10.5 m, by town, and on whoever
+  talks to the player. In `ual_sit` the hem ends up folded over, 7 cm above the belt on a man and 27 cm on a woman
+  (`xan_f_town_tunic`). `godot/tests/character/coat_hang_test.gd` watches who sits only from 11 m on, so it misses this: add
+  that case first.
+- **Skywatch has no seats.** About one in eight of those awake and in one place sits on nothing (566 of 4,737, looked at
+  eight times on day 44: `write` 192, `read` 170, `sit_drink` 118, `weave` 67; 19 more sit on the floor, which is fine).
+  `_clip_for_citizen_activity` (`godot/skywatch/sw_sim_layer.gd`) asks for these clips, and nothing tells the town where its
+  drawn chairs, stools, benches and divans are. Register them in `godot/krator/kseats.gd` as Girder and Mav's Refuge do
+  (`gi_interiors.gd`, `mr_interiors.gd`; `sw_beds.gd` does it for beds); who finds no seat does the same standing. A loom
+  is not a seat (`NOT_SEAT`). Done when `godot/tests/town_seats_test.gd` covers Skywatch and frames have been looked at.
+- **To look at on a machine with all the data and a GPU**: Skywatch's forecourt (the carts' textures and the town's building
+  kit were missing in the cloud session), and what the new grass there costs a frame.
+- **Two tests that fail with and without this work**: `esper_test`, 83 people cold at once on the cold night, where fewer
+  than a tenth of the 755 citizens are allowed; `pinnacle_rock_test`, a flying mount climbs only 0.6 m under the player
+  (host mode).
+- **Smaller, seen on the way.** Skywatch: people who stand closer than 30 cm, mostly on `sw_forecourt_plaza` (232 pairs at a
+  time, counted before the carts' change); a shopper holds a token prop, not what was bought; walkers in the outer lanes
+  jump 0.76 to 1.2 m where their route doubles back; a caravan that stays at the dock has its last wagons across the way in.
+  Clips: `ual_repair` slides a foot 13 to 14 cm and `idle` 9 to 10 cm; harvesters hover about 10 cm; a knee comes through
+  the long cham robe.
+
 ## Open after the 2026-12-17 sweep
 
 - **Dinosaurs into the game** (`tools/dino_trial/TRIAL.md`): `kits/fauna` variants (raptor as `riding-raptor` or Dalab's
