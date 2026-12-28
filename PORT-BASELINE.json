@@ -133,8 +133,8 @@
    "sha256": "3478fa5bb742d836110ed54aab0b4ffa49c0fa6b2a4b36d312584f38b88513bf"
   },
   "biomes/catch/dist/catch-oasis.html": {
-   "bytes": 11028945,
-   "sha256": "5dc7d39d696d557fc65d8a2e25165c77734aeedf6b62978dd59b644db225165c"
+   "bytes": 11032684,
+   "sha256": "2a7c077263629c6e934311d73115c3784cd233407a1fa2bde406edfee999387c"
   },
   "biomes/catch/dist/catch.html": {
    "bytes": 3650783,
@@ -820,9 +820,49 @@
    "bytes": 4689771,
    "sha256": "f79ca98c69d3cdc35cb64fe402b7f10ae85df2ddc2a139620e1c74b068e91db8"
   },
+  "biomes/outlandgate/dist/outlandgate-mouth.html": {
+   "bytes": 6326811,
+   "sha256": "30d719a04a51230c0bcf8c7755291ebe028af94738b060023cd9bc7fa5c392f5"
+  },
+  "biomes/outlandgate/dist/outlandgate-seeps.html": {
+   "bytes": 7248816,
+   "sha256": "997b8cd27321173054e7706ce87fe8d2fc4866708e322a30d2cc8cb426e57d64"
+  },
+  "biomes/outlandgate/dist/outlandgate-tarn.html": {
+   "bytes": 6248336,
+   "sha256": "1ea8d5aa56872fbc2fdb41ced023496e84eb831f66bf2d7dfae4237cc37e9399"
+  },
+  "biomes/outlandgate/dist/outlandgate.html": {
+   "bytes": 6136687,
+   "sha256": "ee7ab81bef99c933cce442269c9792ab664140278adeea72f40057ef6a0ea0b4"
+  },
+  "biomes/outlands/dist/outlands-gems.html": {
+   "bytes": 2101876,
+   "sha256": "650117f6cf9bfb76c895c28a4eac30d7258c72b33d94f9cbbdf5739205627412"
+  },
+  "biomes/outlands/dist/outlands-house.html": {
+   "bytes": 2375536,
+   "sha256": "da029c91bc1a0e79591f1b0ba235869ac1723d7e152ce499d6cbae36e88b15c9"
+  },
+  "biomes/outlands/dist/outlands-mires.html": {
+   "bytes": 2171256,
+   "sha256": "a7a1ab20a9e9444e2af4da11071bd8113935b68d4a0b7acba44f03b76a8be13d"
+  },
+  "biomes/outlands/dist/outlands-nursery.html": {
+   "bytes": 1999464,
+   "sha256": "8a0ac5a8124134fc2c3acd2d1ccca1a4c06797b4c89bbadde561949283cea6b3"
+  },
+  "biomes/outlands/dist/outlands-plains.html": {
+   "bytes": 2020377,
+   "sha256": "d3dcb593266714cda53477a362121230c840b982e1da53d2bc25a3f2591c8e3a"
+  },
+  "biomes/outlands/dist/outlands-river.html": {
+   "bytes": 2038818,
+   "sha256": "2a7c44ac4dc18c2fa0a777e9b79600b419d4361edddcbb993d8f4a68358ee644"
+  },
   "biomes/outlands/dist/outlands.html": {
-   "bytes": 2057002,
-   "sha256": "7fed6d347dacd424301ded6005d6c43744d065d8ec198a5d4fc686b7efdb5cda"
+   "bytes": 2057940,
+   "sha256": "f2f77e9acc78c0f28fae3ef3769c9875c1aade944881cb22dd5b799527aa9230"
   },
   "biomes/paintedhighlands/dist/paintedhighlands-bloom.html": {
    "bytes": 5608784,
@@ -1688,6 +1728,10 @@
    "bytes": 2084958,
    "sha256": "0e86f78c861a01a51cdf616441207718c3b0d6f12a7faf8692e657652d4f435b"
   },
+  "kits/eternian/dist/eternian-bandits.html": {
+   "bytes": 2880200,
+   "sha256": "1af38cf96d340de755472cb7c56783a55dc1471efd93df1241132dee184c28a0"
+  },
   "kits/eternian/dist/eternian-chapters.html": {
    "bytes": 2883682,
    "sha256": "2d59f19bd0547d6f69409c4d84b211aa95fb900757f6549f293a9da84eab36c3"
@@ -1705,8 +1749,8 @@
    "sha256": "06fe5772c09c32989fd545e7146dccc39527cb718c640bb320dad6451e477130"
   },
   "kits/fauna/dist/fauna.html": {
-   "bytes": 1267460,
-   "sha256": "152b999e06054f19e5c6dff3d0181bf2d79cc60f0d7a11b73d60771239ad60e8"
+   "bytes": 1653297,
+   "sha256": "68ed61077e9db4f71737758cdac33a8a1a415cf044acceeaa2ff1857612913a4"
   },
   "kits/forbidden-city/dist/forbidden-city.html": {
    "bytes": 3475850,
@@ -2077,8 +2121,8 @@
    "sha256": "6b2582d4c0558c63625ce20142b73ffb3b168ff2108b11922e8eb1f4c57e5f50"
   },
   "kits/tents/dist/tents.html": {
-   "bytes": 3457016,
-   "sha256": "57cb07b38042c2f466681c316a88232c14317e445b39feeae8ee6efec508bdf2"
+   "bytes": 3472692,
+   "sha256": "1a389c753e5b5fb13dc62fb429389752e7cad2381439a2a3dbbafdd726858495"
   },
   "kits/timpar-kuran/dist/timpar-kuran.html": {
    "bytes": 1603360,
@@ -2132,9 +2176,13 @@
    "bytes": 1692828,
    "sha256": "10699e1880115ac5075abdd3a429baebd6ec10662c587352d560f963e77a8820"
   },
+  "kits/yonni/dist/yonni-bandits.html": {
+   "bytes": 1730635,
+   "sha256": "d7894510e1be0f3e50c678693115fd3fc6066f50ef3226fe4f20345c3a8b0194"
+  },
   "kits/yonni/dist/yonni.html": {
-   "bytes": 1500440,
-   "sha256": "d575a0150a31525997389a76b25670d59d84c5a2123b3f9be72dd6326f19faad"
+   "bytes": 1502613,
+   "sha256": "6384ed883e5fcd572f0d5c6cc810ad3de676ea0e08050e597487ab27c8c4d11e"
   },
   "kits/yuni/dist/yuni-chapters.html": {
    "bytes": 1020390,
@@ -2173,12 +2221,12 @@
    "sha256": "ef979e934a75a2cb8a032a1a2185f0e909423b2efa0cf535328d28f75e10693f"
   },
   "openworld/isle-demo/dist/isle-demo.artifact.html": {
-   "bytes": 10541967,
-   "sha256": "ba3349f5ea1172393148fc555cac94514342f7924a267566341477abacdb3aa8"
+   "bytes": 10794405,
+   "sha256": "064dbce25eddb279dc3f09911fc9dd07ddcecde7c14d6f1157aa896aa08fad88"
   },
   "openworld/isle-demo/dist/isle-demo.html": {
-   "bytes": 10542225,
-   "sha256": "dd63d1ba3887755b924e0fb02720e81458158d1984b71a201eb53a8d37bfaa0f"
+   "bytes": 10794663,
+   "sha256": "85ff2cb4e83c0bb9aa1b9055b6ef23e8bafc62d1f9472205fd6da693782c68d7"
   },
   "openworld/iziz-cluster/dist/iziz-cluster.html": {
    "bytes": 7130761,

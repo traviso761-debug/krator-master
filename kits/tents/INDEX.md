@@ -21,11 +21,11 @@ From `core/host/` (shared; see `core/README.md`): `90-host-camera.js`, `91-host-
 |---|---|---|
 | `00-head.html` | 1 |  |
 | `26k-kit.js` | 4 |  |
-| `33-tn-table.js` | 8 |  |
-| `41-tn-dress.js` | 22 |  |
+| `33-tn-table.js` | 9 |  |
+| `41-tn-dress.js` | 24 |  |
 | `42-tn-parts.js` | 9 |  |
 | `44-tn-forms.js` | 24 |  |
-| `46-tn-roles.js` | 7 |  |
+| `46-tn-roles.js` | 8 |  |
 | `47-tn-defs.js` | 7 |  |
 | `52-tn-camps.js` | 4 |  |
 | `88-tn-emblem.js` | 2 |  |

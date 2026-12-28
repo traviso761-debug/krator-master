@@ -38,7 +38,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/89-rows.js` | 3.0 | [G shader] | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |  |
 | `src/90y-yn-terrain.js` | 7.2 | [draw] | 12 | 0 | 0 | 0 | 0 | 2 | 7 | 0 | 0 | 0 | 0 | split: data candidate that also draws |
 | `src/91f2-yn-texguard.js` | 1.4 | [G data] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | no three.js, no geometry, no DOM |
-| `src/99-ms-audit.js` | 9.4 | [draw] | 8 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 0 | 0 |  |
+| `src/99-ms-audit.js` | 9.7 | [draw] | 8 | 0 | 0 | 0 | 0 | 0 | 1 | 2 | 0 | 0 | 0 |  |
 
 ## Notes
 

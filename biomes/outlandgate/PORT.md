@@ -6,7 +6,7 @@ Tags: `[G data]` engine-neutral, port or export · `[G shader]` rewrite once as 
 
 | | [G data] | [G shader] | [G native] | [web] | [draw] |
 |---|---|---|---|---|---|
-| KB | 37 (37%) | 0 (0%) | 1 (1%) | 42 (42%) | 20 (20%) |
+| KB | 33 (33%) | 0 (0%) | 1 (1%) | 46 (46%) | 20 (20%) |
 
 Columns: matching lines per API family. `canvas` is canvas 2D (texture painters), `DOM` and `events` and `loop` are the browser, `shader` is GLSL and shader hooks, `inst` is InstancedMesh, `ray` is Raycaster, `geom` is geometry-kit calls (BOX, F.box, kdef, *Geometry). `store` and `net` should stay 0.
 
@@ -21,7 +21,7 @@ Columns: matching lines per API family. `canvas` is canvas 2D (texture painters)
 | `src/84-host-ground.js` | 5.3 | [web] | 5 | 1 | 0 | 0 | 2 | 1 | 5 | 0 | 0 | 0 | 0 |  |
 | `src/85-host-far.js` | 2.7 | [web] | 2 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/86-host-gate.js` | 6.7 | [draw] | 4 | 0 | 0 | 0 | 0 | 14 | 0 | 3 | 0 | 0 | 0 |  |
-| `src/87-host-hazards.js` | 3.6 | [web] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | host: the hazard records (KHAZ data, Godot reads them from the tags export) and the page's flood clock |
+| `src/87-host-hazards.js` | 3.7 | [web] | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | host: the hazard records (KHAZ data, Godot reads them from the tags export) and the page's flood clock |
 | `src/87b-host-fauna.js` | 4.3 | [web] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | host: the fauna land planned and registered (FAUNALANDS: records), then drawn and ticked through kits/fauna |
 | `src/89-host-sky.js` | 1.2 | [G native] | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |  |
 | `src/89z-host-atmos.js` | 3.8 | [web] | 4 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | host: core/atmos bound for this stage |

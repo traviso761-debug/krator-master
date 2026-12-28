@@ -4,7 +4,7 @@
 
 Docs: `API.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/yonni.html`
+Built output (never open it; edit `src/` and rebuild): `dist/yonni-bandits.html`, `dist/yonni.html`
 
 Build: `cd kits/yonni && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -51,4 +51,4 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 | `89-rows.js` | 3 |  |
 | `90y-yn-terrain.js` | 7 |  |
 | `91f2-yn-texguard.js` | 1 |  |
-| `99-ms-audit.js` | 9 |  |
+| `99-ms-audit.js` | 10 |  |

@@ -746,8 +746,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 5. **The Stalker Range has no kit of its own**, so its row comes from the scale model's notes alone and needs an eye most.
 6. **The ramp at the Rift's east wall.** The honest cure bakes Greater Xanadu's two western edge tiles again, and other sessions build on
    them. The hand-off asks for the owner's word first.
-7. **The backdrop mountains of Oidong's and High Rift's stations** (asked 2026-12-28). Their look builds ten ranges of its own
-   (`ErodedAlpineRange_<n>`, `oidong_highrift/oh_region_look.gd`), nine of them 125 to 241 m over the ground, for a scene that has no land behind it. In the
-   open world they stand in the valley beside the drawn mountains; by Oidong's meadow one closes off half the view. `xanadu/xa_oh_sites.gd` keeps
-   them on purpose; the Bowl's stations leave theirs out (`SwMountainRelief.near_only`). If they go: skip them and their colliders there, then make
-   `godot/data/xanadu-sphere/solids.json` again (`godot/tools/stand_pieces.gd`, then `openworld/xanadu-sphere/tools/stand_solids.py`): the new ground is held out of their feet.
+7. **Decided, 2026-12-28: "take those ten backdrop mountains out of the open world".** The look of Oidong's and High Rift's stations builds
+   ranges of its own (`ErodedAlpineRange_<n>`, `oidong_highrift/oh_region_look.gd`) for a scene that has no land behind it. In the open world nine of them, 125 to
+   241 m over the ground, stood in the valley beside the drawn mountains; `xanadu/xa_oh_sites.gd` leaves them out there, and the headwall's waterfall with its mountain
+   (`--station-ranges` brings them back). The tenth of that list is the Coulee's own lava lobe, 340 m long and 42 m high: no backdrop, and it stands. The
+   stations' own pages keep theirs.

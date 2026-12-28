@@ -6,7 +6,7 @@ The Eternian kit (catalog culture eternian): the Eternal State of the north-west
 
 Docs: `API.md`, `KNOWN_ISSUES.md`, `PLAN.md`, `PORT.md`, `README.md`
 
-Built output (never open it; edit `src/` and rebuild): `dist/eternian-chapters.html`, `dist/eternian-modular.html`, `dist/eternian.html`
+Built output (never open it; edit `src/` and rebuild): `dist/eternian-bandits.html`, `dist/eternian-chapters.html`, `dist/eternian-modular.html`, `dist/eternian.html`
 
 Build: `cd kits/eternian && python3 build.py`. Fragments are concatenated in filename order.
 Fragments marked **big** are over 30 KB: find the section below and read only that range.
@@ -21,9 +21,9 @@ Fragments marked **big** are over 30 KB: find the section below and read only th
 | `38-et-alt.js` | 2 |  |
 | `40-et-kit.js` | 10 |  |
 | `41-et-profile.js` | 15 |  |
-| `42-et-head.js` | 16 |  |
+| `42-et-head.js` | 18 |  |
 | `42b-et-head-cast.js` | 246 **big** |  |
-| `43-et-statue.js` | 5 |  |
+| `43-et-statue.js` | 6 |  |
 | `43b-et-statue-cast.js` | 569 **big** |  |
 | `44-et-roof.js` | 11 |  |
 | `45-et-samples.js` | 7 |  |

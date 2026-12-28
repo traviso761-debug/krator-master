@@ -4,7 +4,7 @@
 
 The Fauna kit: one kit for every animal (KratorFauna), data first: tags by biome and climate, diet, activity and temperament; traits (edible, milkable, tameable, rideable, draught, eggs), yields and life on every animal; drawn as parts that idle, graze, walk, fly and swim by gait. 51 species gathered from every biome kit and settlement (farm stock, mounts, desert, bay, abyss and hyperjungle fauna, giant flyers and crawlers, Voth's beasts) and drawn for the cultures (the Scyvoi's bison, the Ash Nomads' staghorn beetle and ash runner, the Beast Rider tribes' missing mounts: riding tiger, riding raptor, threehorn, hardshell, jungle mammoth), each listing the builds that draw it; a verified sheet with a check that every Beast Rider tribe has its mount.
 
-Docs: `API.md`, `BIOME-FAUNA-PLAN.md`, `KNOWN_ISSUES.md`, `PLAN-MESHY.md`, `PORT.md`, `README.md`
+Docs: `API.md`, `BIOME-FAUNA-PLAN.md`, `HANDOFF.md`, `KNOWN_ISSUES.md`, `PLAN-MESHY.md`, `PORT.md`, `README.md`, `SKILL-LESSONS.md`
 
 Built output (never open it; edit `src/` and rebuild): `dist/fauna.html`
 
@@ -17,27 +17,28 @@ Read by `build.py` in its own order (`SOURCES`), and loaded by path by other bui
 
 | File | KB | Sections (line) |
 |---|---|---|
-| `fauna-core.js` | 16 |  |
+| `fauna-core.js` | 28 |  |
 | `fauna-lands-host.js` | 2 |  |
 | `fauna-lands.js` | 14 |  |
-| `krator-fauna-abyss.js` | 52 **big** | the salt-lake flamingo (114); the frilled lizard (202); the marsh emu (273); the pack lizard (358); the riding lizard (419); the dromedary (484) |
-| `krator-fauna-ash.js` | 11 |  |
-| `krator-fauna-bay.js` | 63 **big** |  |
+| `krator-fauna-abyss.js` | 59 **big** | the salt-lake flamingo (125); the frilled lizard (214); the marsh emu (311); the pack lizard (417); the riding lizard (504); the dromedary (598) |
+| `krator-fauna-ash.js` | 12 |  |
+| `krator-fauna-bay.js` | 65 **big** |  |
 | `krator-fauna-crawlers.js` | 20 |  |
-| `krator-fauna-desert.js` | 50 **big** |  |
-| `krator-fauna-farm.js` | 80 **big** |  |
+| `krator-fauna-desert.js` | 54 **big** |  |
+| `krator-fauna-farm.js` | 91 **big** |  |
 | `krator-fauna-flyers.js` | 41 **big** | QUETZALCOATLUS: span 12 m (73); GIANT BAT: span 9 m (169); GIANT ARCHAEOPTERYX: span 7 m (294); GIANT DRAGONFLY: 6 m body, 4 wings (390) |
-| `krator-fauna-hyperjungle.js` | 117 **big** |  |
-| `krator-fauna-livestock.js` | 10 |  |
+| `krator-fauna-hyperjungle.js` | 122 **big** |  |
+| `krator-fauna-livestock.js` | 11 |  |
 | `krator-fauna-loom.js` | 6 |  |
-| `krator-fauna-mounts.js` | 8 |  |
-| `krator-fauna-outlands.js` | 15 |  |
-| `krator-fauna-pets.js` | 4 |  |
-| `krator-fauna-riders.js` | 42 **big** | the riding tiger (Tiger) (52); the riding raptor (Raptor) (121); the threehorn (Threehorn) (203); the hardshell (Hardshell) (267); the jungle mammoth (Mammoth) (333) |
-| `krator-fauna-ringsea.js` | 12 |  |
-| `krator-fauna-runtime.js` | 38 **big** |  |
-| `krator-fauna-voth.js` | 65 **big** | the seagull (84-fauna.js 62-73) (54); the cliff racer (84-fauna.js 75-88) (110); the silt strider (79c-strider-model.js 37-182, 4 (181); the arena tiger (78j-life-arena.js 187-223, 533- (276); the pit lizard (78j-life-arena.js 187-223, 533-5 (412); the giant beetle (65k-granary-mills-ranch.js 435 (476); the staghorn beetle (first drawn here, 2026-10-0 (559) |
-| `krator-fauna-wild.js` | 215 **big** |  |
+| `krator-fauna-mounts.js` | 10 |  |
+| `krator-fauna-outlands-natives.js` | 13 |  |
+| `krator-fauna-outlands.js` | 21 |  |
+| `krator-fauna-pets.js` | 12 |  |
+| `krator-fauna-riders.js` | 55 **big** | the riding tiger (Tiger) (52); the riding raptor (Raptor) (197); the threehorn (Threehorn) (346); the hardshell (Hardshell) (441); the jungle mammoth (Mammoth) (534) |
+| `krator-fauna-ringsea.js` | 14 |  |
+| `krator-fauna-runtime.js` | 45 **big** |  |
+| `krator-fauna-voth.js` | 69 **big** | the seagull (84-fauna.js 62-73) (54); the cliff racer (84-fauna.js 75-88) (114); the silt strider (79c-strider-model.js 37-182, 4 (186); the arena tiger (78j-life-arena.js 187-223, 533- (283); the pit lizard (78j-life-arena.js 187-223, 533-5 (445); the giant beetle (65k-granary-mills-ranch.js 435 (543); the staghorn beetle (first drawn here, 2026-10-0 (628) |
+| `krator-fauna-wild.js` | 295 **big** |  |
 | `krator-fauna-xeno.js` | 9 |  |
 
 ## src/
