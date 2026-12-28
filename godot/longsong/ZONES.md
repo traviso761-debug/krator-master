@@ -23,6 +23,15 @@ Nobody explains any of them. Whoever builds one end keeps to these facts, and le
 10. **Dreams.** The fee for a book is last night's dream (`catalogue`). One night, eight years ago, two hundred and eleven people paid with the same one.
 11. **Nine abbots** in eight hundred years. The present one is the ninth. Nobody finds the arithmetic remarkable.
 12. **The clapper, the bell, the lid.** Everything the house does together begins with one small sound that somebody makes by hand.
+13. **The right sole.** At the Round's shoe hatch the left sole always goes first (the outer foot going round walks a metre more each time). One pair on the shelf is worn through on the **right**; its ticket has a day on it and no name.
+    By the outer wall there is a second, fainter track, with the heels at the other end (`round`). By the bed in the Abbot's rooms stand sandals whose right sole is worn through (`abbot`). Nobody ever says it.
+14. **Wet to the knee.** Five of the cloaks at the Round's cloak hatch come back wet to the knee every fourth morning. It has not rained for nine days (`round`). Among the keepers' hooks five are empty, and the steps by the cistern are
+    wet (`keepers`).
+15. **What nobody counts.** *There are four things in this house that nobody counts. This is one*, says the lamp hatch of the butter lamps that are lit for somebody (`round`). Three other rooms may each have one more and say it in the
+    same words: second helpings (`kitchen`), questions (`testimony`), and one that whoever builds `silence` finds.
+16. **The other gloves.** Thirty-one right-hand gloves hang on a string at the Round's last hatch; *the other ones* are kept in a press in the Assembly.
+17. **A page turned.** Two windows of the Round have a light behind them and no door that anybody has been shown. At the one somebody turns a page; at the other, after a while, the same page is turned back.
+18. **One key too many.** 108 keys, 107 locks (`round`). Whoever has a lock without a key keeps quiet about it.
 
 ---------------------------------------------------------------------------------------------------------------------------------
 

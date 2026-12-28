@@ -725,16 +725,17 @@ static func desk_lamp(k: Kit) -> String:
 
 ## a glass on a bracket (part), on what faces +z
 static func sconce(k: Kit, key := "g.oil") -> String:
-	if k.has_part("sconce"):
-		return "sconce"
-	var p := k.part("sconce", 70.0)
+	var nm := "sconce" if key == "g.oil" else "sconce_" + key
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 70.0)
 	p.lathe_z("m.brassl", Vector3(0, 0, 0), 0.075, 0.018, 16)
 	p.tube("m.brassl", Kit.bend(PackedVector3Array([Vector3(0, 0, 0.01), Vector3(0, -0.05, 0.10), Vector3(0, 0.03, 0.17)]), 0.05, 4), 0.010, 7)
 	p.push(k.at(Vector3(0, 0.03, 0.17)))
 	p.lathe("m.brassl", PackedVector2Array([V(0.0, -0.01), V(0.044, 0.0), V(0.056, 0.02), V(0.050, 0.026)]), 14)
 	p.lathe(key, PackedVector2Array([V(0.042, 0.022), V(0.056, 0.085), V(0.046, 0.155), V(0.030, 0.20)]), 14)
 	p.pop()
-	return "sconce"
+	return nm
 
 
 ## a bowl of coals on three legs, lit: r across. The lamp is the builder's
@@ -1325,7 +1326,11 @@ static func prayer_wheels(z: Variant, k: Kit, name: String, xs: Array, o := {}) 
 				spin[j] = maxf(0.0, spin[j] - dt * (0.16 + 0.10 * spin[j]))
 				turn[j] = fposmod(turn[j] + spin[j] * dt, TAU)
 				place.call(j))
-	z.set_meta("wheels." + name, func(j: int, w := 5.0) -> void: spin[j] = maxf(spin[j], w))
+	z.set_meta("wheels_" + name, func(j: int, w := 5.0) -> void: spin[j] = maxf(spin[j], w))
+	var by: Dictionary = z.get_meta("lines", {})      # (what is drawn round when one looks at it: the wheel as it stands at that moment)
+	for j in xs.size():
+		by["%s#%d" % [name, j]] = func() -> Array: return mms.map(func(mm: MultiMesh) -> Array: return [mm.mesh, z.global_transform * mm.get_instance_transform(j)])
+	z.set_meta("lines", by)
 	for j in xs.size():
 		if o.get("use", true):
 			z.use((xs[j] as Transform3D) * Vector3(0, y + 0.42, DRUM), o.get("prompt", "turn the wheel"), func(_c: Dictionary) -> bool:
@@ -1334,7 +1339,7 @@ static func prayer_wheels(z: Variant, k: Kit, name: String, xs: Array, o := {}) 
 				var f: Callable = o.get("then", Callable())
 				if f.is_valid():
 					f.call(j)
-				return true, {"reach": 1.7, "id": "%s#%d" % [name, j], "name": "a prayer wheel", "boxes": [AABB((xs[j] as Transform3D).origin + Vector3(-DRUM, y, -DRUM), Vector3(DRUM * 2.0, 0.86, DRUM * 2.0))]})
+				return true, {"reach": 1.7, "id": "%s#%d" % [name, j], "name": "a prayer wheel", "boxes": [[xs[j].origin.x - DRUM, y, xs[j].origin.z - DRUM, xs[j].origin.x + DRUM, y + 0.86, xs[j].origin.z + DRUM]]})
 
 
 static func drum(q: Kit, r := DRUM, h := 0.834, key := "m.wheel") -> void:

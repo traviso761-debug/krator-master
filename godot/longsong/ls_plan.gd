@@ -137,7 +137,7 @@ const ZONES := {
 	"testimony": {"title": "The Hall of Testimony", "sub": "Seen, said, inferred", "grammar": "cell", "hue": "none", "hour": 10.8, "exp": 1.0, "eye": 1.25, "fog": 4.0, "sees": ["hall"], "lux": 20, "rev": [0.45, 0.08], "bounces": 12},
 	"welcome": {"title": "The Hall of Welcome", "sub": "Everything here was given. Not everything was wanted.", "grammar": "house", "hue": "saffron", "hour": 11.2, "exp": 1.0, "fog": 1.8, "sky": true, "sees": ["hall"], "lux": 600, "rev": [0.45, 0.12], "bounces": 18},
 	"round": {"title": "The Round", "sub": "With the right hand to the wheels", "grammar": "street", "hue": "none", "hour": 11.4, "exp": 1.0, "fog": 2.6, "sees": ["hall", "assembly", "table", "garden", "cells", "school", "restore", "catalogue", "red"], "lux": 250, "rev": [0.6, 0.20], "bounces": 18},
-	"assembly": {"title": "The Upper Glass", "sub": "Five grams a second", "grammar": "great", "hue": "none", "hour": 12.0, "exp": 1.0, "eye": 1.2, "fog": 5.0, "sky": true, "sees": ["round"], "lux": 60, "rev": [0.95, 0.40], "bounces": 20},
+	"assembly": {"title": "The Upper Glass", "sub": "Five grams a second", "grammar": "great", "hue": "none", "hour": 12.0, "exp": 1.0, "eye": 1.2, "fog": 5.0, "pane": true, "sees": ["round", "neck"], "lux": 60, "rev": [0.95, 0.40], "bounces": 20},
 	"garden": {"title": "The Garden of Days", "sub": "It is two hundred millimetres deep and eight hundred years long", "grammar": "court", "hue": "none", "hour": 15.6, "exp": 1.0, "fog": 0.6, "sky": true, "sees": ["round", "dojo"], "lux": 15000, "rev": [0.2, 0.04], "bounces": 10},
 	"table": {"title": "The Refectory", "sub": "Three hundred and twenty bowls, and one voice", "grammar": "great", "hue": "saffron", "hour": 12.6, "exp": 1.0, "fog": 3.0, "sees": ["round", "kitchen"], "lux": 350, "rev": [0.75, 0.24], "bounces": 18},
 	"kitchen": {"title": "The Eight Fires", "sub": "The cooks say theirs came first", "grammar": "works", "hue": "none", "hour": 11.0, "exp": 1.0, "fog": 6.0, "sees": ["table", "run"], "lux": 120, "rev": [0.55, 0.16], "bounces": 18},
@@ -226,7 +226,7 @@ static func rooms() -> Array:
 	add.call("deb.gallery", "debate", "The Gallery of the Undecided", 1, 5.4, 34.0, rect(-16, -12, 16, 12), {"open": true, "density": 8.0})
 	add.call("rea.cloaks", "readers", "Cloaks and Slips", 1, 0.0, 4.2, rect(6, -20.6, 18.8, -14), {"density": 10.0})
 	add.call("rea.hall", "readers", "The Reading Room", 1, 0.0, 7.8, rect(-16, -12, 16, 12), {"density": 8.0})
-	add.call("rea.answers", "readers", "The Answers", 1, 0.0, 5.0, rect(-32, -10, -18, 10), {"density": 20.0})
+	add.call("rea.answers", "readers", "The Answers", 1, 0.0, 8.2, rect(-32, -10, -18, 10), {"density": 20.0})
 	# ---- east: to give
 	add.call("wel.lobby", "welcome", "The Bowing Step", 1, 0.0, 3.6, rect(-16.8, 6, -15, 10), {"density": 20.0})
 	add.call("wel.hall", "welcome", "The Hall of Welcome", 1, 0.0, 8.2, rect(-14, -12, 14, 12), {"density": 8.0})
@@ -248,6 +248,7 @@ static func rooms() -> Array:
 	# ---- the wheel. 3. the Assembly
 	add.call("ass.hall", "assembly", "The Upper Glass", 1, 0.0, 26.0, ngon(48, R_HALL), {"density": 1.4, "deep": 1.6})
 	add.call("ass.gallery", "assembly", "The Upper Round", 3, Y_GAL - Y_WHEEL, 5.4, ring(R_IN, R_OUT), {"density": 12.0, "deep": 0.6})
+	add.call("ass.attic", "assembly", "Behind the Vault", 5, 14.9, 4.0, ring(18.9, 24.3), {"density": 60.0, "deep": 0.3})
 	add.call("ass.crown", "assembly", "The Crown", 5, 26.6, 4.0, ring(3.4, 5.6), {"density": 20.0, "deep": 0.3})
 	# ---- 4. the Round, in four parts: the north for anybody, the sides for the house, the south for monks
 	add.call("rou.n", "round", "The Round, North", 1, 0.0, 8.0, arc(R_IN, R_OUT, -67.4, 67.4), {"density": 10.0, "deep": 0.6})
@@ -447,7 +448,8 @@ const LINKS := [
 	{"a": "rou.s", "b": "rou.sw", "kind": "door", "at": [-22.6, 40, 102.1], "w": 1.1, "h": 2.3},
 	{"a": "rou.se", "b": "ass.gallery", "kind": "door", "at": [22.6, 49, 102.1], "w": 1.1, "h": 2.3},
 	{"a": "rou.sw", "b": "ass.gallery", "kind": "door", "at": [-22.6, 49, 102.1], "w": 1.1, "h": 2.3},
-	{"a": "ass.gallery", "b": "ass.crown", "kind": "stair", "at": [0, 66.6, 97.5], "y2": 49.0, "w": 0.95, "h": 2.2, "gate": "the crown's stair"},
+	{"a": "ass.gallery", "b": "ass.attic", "kind": "stair", "at": [2.97, 49, 114.86], "y2": 54.9, "w": 1.1, "h": 2.4, "gate": "the crown's stair"},
+	{"a": "ass.attic", "b": "ass.crown", "kind": "stair", "at": [0, 54.9, 111.5], "y2": 66.6, "w": 0.95, "h": 2.2, "span": 16.0},
 	{"a": "ass.gallery", "b": "fro.roof", "kind": "door", "at": [0, 49, 66.9], "w": 2.0, "h": 2.8},
 	{"a": "nec.top", "b": "ass.hall", "kind": "trap", "at": [0, 40, 89.1], "w": 1.2, "h": 2.2, "gate": "the trap in the floor"},
 	{"a": "rou.n", "b": "tab.way", "kind": "open", "at": [17.4, 40, 74.6], "w": 3.0, "h": 4.2},

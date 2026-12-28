@@ -18,7 +18,18 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | strokes to a day; days to a line; years to a pier; piers | 5; 91; 100; 8 (room for three years more) |
 | prints in the sand of the eighth niche | 9, coming this way |
 | wheels in the Round; doors | 108; 8 |
-| cushions in the Assembly | 740 |
+| places in the Assembly; how they are made up | 740; 700 cushions on the floor (24 saffron in the first row for novices, 52 undyed in the two outer rows beside the great door for guests, the others maroon) and 40 elders on the bench round the wall |
+| voice jars in the Assembly's walls | 740 in twenty niches of 37; one is stopped with wax |
+| banners in the Assembly | 24 hooks: 19 banners, 4 ghosts on the plaster, 1 hook never used (by the great door) |
+| gilt bricks in the lantern | 797, one a year, drawn by lot, a dead person's name on the back |
+| tea and tsampa at an Opening | about 260 kg, 111 kg, in four coppers |
+| stones of the well-head that go down | 16 |
+| rounds to a pebble bowl; how far that is; who does it daily | 108; fourteen kilometres; four elders |
+| hatches in the Round | 16: 13 open, 2 windows with a light behind them, 1 barred on this side |
+| lamps lit; how often | 1,090; twice a day, three times with the Dark |
+| letter holes; towels; pairs of glasses | 54; 19; 40 (the last has one glass) |
+| keys; locks | 108; 107 |
+| right-hand gloves on a string; cloaks wet to the knee | 31; 5 |
 | the Refectory's bowls to a sitting; sittings | 320; 3 |
 | drawers in the Catalogue | about forty thousand |
 | Brother Silence's vow; his portions | 61 years; 8 |
@@ -72,3 +83,28 @@ night until two it opens everything between the wheel and the crown. `felt` is o
   and all the way down the shaft the daylight goes out and comes back (`longsong.gd`, `_tick_wink`; lamps made with `z.star(...)`).
 - **The sand slows as it falls** (`ls_thread.gdshader`): a blurred thread at the top, grains at the second stack, snow at the fourth, and in
   the cavern a pillar that hardly moves.
+
+## 5. The Assembly (`ls_z_assembly.gd`)
+
+- **A closed cone with one hole.** A brick drum 34 m across under a terracotta cone; all its day comes down round the Upper Glass, which hangs in the hole like the works of a lantern, and out of the well-head in the floor's middle the sand
+  goes on down. Twenty-four piers, twenty walls between them set with voice jars, four doors.
+- **The Halving.** One window in the drum, over the great door (the Eye), lets the noon sun through a slot: its disc crosses a brass line in the floor, and where it crosses is the date. On the first day it falls into the well. Strokes for
+  the year run along the line; south of the well are the short days, north the long. One gong, struck by whoever stands there when it happens.
+- **The well-head's lid**: eight bronze leaves on one spring; the lever at the south-west shuts it, and down the whole shaft the day goes out (the wink). *Nine rooms go dark.*
+- **The trap**: sixteen of the stones round the well sink one after another and are the last flight of the Neck's way up. From above only the innermost ring can ask for it; from below there is a ring on a chain; by itself it goes
+  down at 22:36 for whoever carries the day.
+- **The Upper Round** (ring 3), a gallery behind twenty-four arches: long horns on the rail, the works that turn the noon line's shutter, benches, doors to the Garden of Held Water (west), the Chronicle (south), the hall's roof (north).
+  An ear against the wall at the east hears whoever whispers at the west.
+- **Behind the vault** (ring 5): a flight in the thickness of the wall, the floor between the two shells, a timber stair over the vault's back, the crown. The lens of the lantern seen from above; the tray one pours the day into; a slate; the
+  turner's coffer. On the outside of the crown's wall, in the mortar, four hands, one of them small.
+- For the Opening and the Closing every pier has its lamp (`"office"`).
+
+## 6. The Round (`ls_z_round.gd`)
+
+- **A street that comes back to where it began**, 148 m, always walked with the right hand to the wheels: on the inner side 108 prayer wheels on a granite step, over each a sign, over the signs one line of writing broken by nothing but the
+  doors; on the outer side, under a dado of the Order's mosaic whose wheels roll the other way, the house's small trades in sixteen hatches. Eight wells of daylight, one at every door. At dusk two lamps at each door.
+- Hatches by azimuth: 15 lamps, 30 inks, 60 letters, 75 a window, 105 wash, 120 shoes, 150 eyes, 165 barred, 195 wax, 210 returns, 240 keys, 255 cloaks, 285 buns, 300 a window, 330 hats, 345 gloves.
+- Niches: 22.5 the week on seven boards with a ring on today's; 157.5 two bowls of pebbles for whoever counts rounds; 202.5 the plan of the old house, cut from memory by the eleven who had seen it; 337.5 a spout for whoever has just come up.
+- **Two pairs of ropes** across the way: the first (67.5 and 292.5) asks ring 2, the second (112.5 and 247.5) ring 3. The noon line comes over the south floor to the Red Door, where noon stands for about three weeks either side of midwinter.
+- The eighty-first wheel is always turning. Walking round the wrong way for some seconds sets the flag `widdershins`.
+- Two spiral stairs (118 west and east of south) up to the Upper Round.

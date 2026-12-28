@@ -154,6 +154,7 @@ func at_hour(day: float, h: float) -> void:
 		match str(q[2]):
 			"night": k = 1.0 - smoothstep(0.15, 0.75, day)
 			"dusk": k = 1.0 - smoothstep(0.55, 1.0, day)
+			"office": k = (1.0 - smoothstep(0.15, 0.75, day)) * maxf(smoothstep(4.3, 4.7, h) - smoothstep(6.9, 7.3, h), smoothstep(16.3, 16.8, h) - smoothstep(20.2, 20.6, h))      # (for the Opening and the Closing)
 			"sleep": k = (1.0 - smoothstep(0.15, 0.75, day)) * (1.0 if h < 20.0 or h >= 23.9 else 0.0)
 		k = lerpf(float(q[3]), 1.0, k)
 		if absf(k - float(q[4])) < 0.012 and k > 0.004 and k < 0.995:

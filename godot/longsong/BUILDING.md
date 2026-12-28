@@ -162,6 +162,17 @@ List the signatures when you begin, with the comments over them:
 - A wall that has no back lets the sun through: `"back": true` on walls beyond which there is sky, and `z.cast_only.append([transform, size])` for a roof or a hill.
 - Night: the room should be beautiful, not grey: pools of lamplight with dark between them. In the Dark all lamps are lit and one sees why they are there.
 
+**Learned in the Assembly and the Round.**
+- By lamplight the house's reds go to blood (`m.terra`, `m.redd`, `m.brickr`, `m.bricks`). A room that lives by lamps takes paler, less saturated variants of them (`ro.clay` in `ls_z_round.gd`: `LsMats.variant(m, "m.terra", "ro.clay", {...})`).
+- A room of dark red and amber only is monotonous however good its shapes are: give it one cool or pale thing that runs through it (the Round's blue and white mosaic; the Assembly's thread of light).
+- On a curved wall a `P.strip` or a moulding stands at least 2 cm proud: the wall is flat pieces, and lime shows through a thinner strip as pale slits.
+- `z.lit(lamp, "office", 0.0)` burns for the Opening and the Closing only; `"night"`, `"dusk"`, `"day"`, `"sleep"` as before. `P.sconce(k, key)` makes one part for every key, so half of a room's lamps can hang on a glow of their own.
+- **A small door under an arch**: a body is 0.72 m wide and 1.74 m high, and the arch comes in over its shoulders. Under 1.1 m of width and 2.7 m of height nobody gets through. A flight between two walls or two rails needs 1.25 m.
+- **Two arches with a passage between them** are joined by one lofted sheet from inside the one to inside the other (`_arch` and `k.sheet` in `ls_z_round.gd`), never by flat walls and a ceiling: those leave slits at both ends.
+- What moves is not found by an outline's box: give `const LINES := {"id": ["NameOfTheMover"]}`.
+- What lies about must lie: `laid.gd` prints for every `LIES` row the height it should have been given:
+  `python3 tools/harness.py lock --desc "<who>: laid" --lane auto --stall 5 -- godot --headless --path godot --script res://longsong/tools/laid.gd -- --zones=<a,b> --no-gi | grep LAID`
+
 ## 10. How to work
 
 1. Say in five lines what the room is: image, light, section, what one does, what does not add up. Then the floor, walls and ceiling; `once.sh`; pictures with `--no-gi`. Judge the shape before anything is put in it.
