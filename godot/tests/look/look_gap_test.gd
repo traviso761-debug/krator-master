@@ -85,6 +85,23 @@ func _initialize() -> void:
 		and is_equal_approx(DynRes.decide(2.0, 15.0, 16.7), 1.0) and is_equal_approx(DynRes.decide(0.77, 5.0, 33.3, 0.6, 0.77), 0.77),
 		"it clamps: never under the floor, never over the tier's scale (low: 0.77)")
 	ok(is_equal_approx(DynRes.decide(0.8, 0.0, 16.7), 0.8) and is_equal_approx(DynRes.decide(0.8, 20.0, 0.0), 0.8) and is_equal_approx(DynRes.decide(0.8, NAN, 16.7), 0.8), "no measurement or no budget: the scale is left alone")
+	ok(DynRes.full(0.5, 30) and DynRes.full(1.6, 10) and DynRes.full(1.6, 3), "a window is judged at sixty frames a second, at six and at two")
+	ok(not DynRes.full(0.5, 3) and not DynRes.full(0.2, 30) and not DynRes.full(5.0, 0), "  negative: not on three frames of half a second, nor with nothing measured")
+	var d: Node = DynRes.new()                 # Erehwon City, 2026-12-28: 147 ms at 0.77, the card full; 25 ms and less under it
+	d.call("configure", 16.7, 0.6, 0.77)
+	d.set("scale", 0.77)
+	var climbs := 0
+	var seen_s: Array = []
+	for w in range(100):
+		var was: float = d.get("scale")
+		d.set("scale", d.call("judge", 147.0 if was > 0.74 else 12.0, 0.5))
+		climbs += int(was <= 0.74 and float(d.get("scale")) > 0.74)
+		seen_s.append(snappedf(float(d.get("scale")), 0.01))
+	ok(climbs == 0 and float(d.get("scale")) > 0.68, "a scale that filled the card is not climbed back to within the minute (%s)" % str(seen_s.slice(0, 5)))
+	for w in range(60):
+		d.set("scale", d.call("judge", 12.0, 0.5))
+	ok(is_equal_approx(float(d.get("scale")), 0.77), "  negative: after it, it is tried again (%.2f)" % float(d.get("scale")))
+	d.free()
 	var real := func(c: float, a: float, b: float, l: float, h: float) -> float: return DynRes.decide(c, a, b, l, h)
 	var good := contract(real, 0.6, 1.0, 16.7)
 	var good_low := contract(real, 0.6, 0.77, 33.3)

@@ -8,6 +8,11 @@
 # Hysteresis: the scale falls when the window's mean is over the budget and rises only when it is under `UP_AT` of it.
 # One step up at the floor (0.60 to 0.65) costs 17 % more pixels, which from under 80 % lands under 94 %: it does not
 # fall straight back. A window is half a second, so the render buffers are remade twice a second at most.
+# A slow frame rate is judged too: a window goes on until it has MIN_SAMPLES frames, or for SLOW_S with SLOW_SAMPLES of them (until
+# 2026-12-28 a half second with fewer than eight was thrown away, so under 16 frames a second the scale never moved: Erehwon City
+# stood at 6.5 fps and 147 ms with the scale at 0.77, where 0.60 gives 30 ms).
+# A card that is out of memory looks like that: a step up of the scale, and the frame takes several times the budget. A fall from
+# over CLIFF_AT of the budget keeps the scale under the one that did it for CLIFF_S, or it would climb straight back.
 # Where the GPU time is not measured (headless, the compatibility renderer: it reads 0) the scale is left alone.
 # Not judged on a GPU: the steps, the window and the upscaler under a scale below 1 (the high tier's is bilinear).
 class_name KratorDynRes
@@ -19,6 +24,10 @@ const DOWN_AT := 1.0       # fall when it is over this share
 const HARD_AT := 1.25      # two steps at once past this share
 const WINDOW_S := 0.5
 const MIN_SAMPLES := 8
+const SLOW_S := 1.5
+const SLOW_SAMPLES := 3
+const CLIFF_AT := 2.5
+const CLIFF_S := 60.0
 
 var budget_ms := 0.0       # 0: off
 var lo := 0.6
@@ -30,6 +39,8 @@ var last_ms := 0.0         # the last window's mean GPU time
 var _sum := 0.0
 var _n := 0
 var _t := 0.0
+var _top := INF            # the scale not to be passed while _top_s lasts (CLIFF_AT)
+var _top_s := 0.0
 var _measuring := false
 
 
@@ -50,6 +61,22 @@ static func decide(cur: float, avg_ms: float, budget_ms_: float, lo_ := 0.6, hi_
 	return clampf(s, a, b)
 
 
+# whether a window of t seconds and n measured frames is long enough to be judged
+static func full(t: float, n: int) -> bool:
+	return (t >= WINDOW_S and n >= MIN_SAMPLES) or (t >= SLOW_S and n >= SLOW_SAMPLES)
+
+
+# one window judged: the next scale, with the cliff kept in mind. (Pure but for _top, _top_s: a test calls it with made-up times)
+func judge(avg_ms: float, t: float) -> float:
+	_top_s = maxf(0.0, _top_s - t)
+	if _top_s <= 0.0:
+		_top = INF
+	if budget_ms > 0.0 and avg_ms > budget_ms * CLIFF_AT:
+		_top = maxf(lo, scale - STEP)
+		_top_s = CLIFF_S
+	return minf(decide(scale, avg_ms, budget_ms, lo, hi), maxf(lo, _top))
+
+
 # budget 0 switches it off and puts the viewport's scale at hi
 func configure(p_budget_ms: float, p_lo: float, p_hi: float) -> void:
 	budget_ms = maxf(0.0, p_budget_ms)
@@ -59,6 +86,8 @@ func configure(p_budget_ms: float, p_lo: float, p_hi: float) -> void:
 	_sum = 0.0
 	_n = 0
 	_t = 0.0
+	_top = INF
+	_top_s = 0.0
 	if is_inside_tree():
 		_measure(budget_ms > 0.0)
 		_write()
@@ -99,15 +128,14 @@ func _process(dt: float) -> void:
 		_sum += ms
 		_n += 1
 	_t += dt
-	if _t < WINDOW_S:
+	if not full(_t, _n):
 		return
-	if _n >= MIN_SAMPLES:
-		last_ms = _sum / float(_n)
-		var nxt := decide(scale, last_ms, budget_ms, lo, hi)
-		if not is_equal_approx(nxt, scale):
-			scale = nxt
-			changes += 1
-			_write()
+	last_ms = _sum / float(_n)
+	var nxt := judge(last_ms, _t)
+	if not is_equal_approx(nxt, scale):
+		scale = nxt
+		changes += 1
+		_write()
 	_sum = 0.0
 	_n = 0
 	_t = 0.0
