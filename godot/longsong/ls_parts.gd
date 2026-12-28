@@ -360,6 +360,18 @@ static func hourglass(k: Kit, h: float, r: float, o := {}) -> void:
 		k.lathe_at(fk, c, PackedVector2Array([V(pr, e), V(pr * 1.7, e + H * 0.03), V(pr, e + H * 0.06), V(pr * 0.8, e + H * 0.30), V(pr * 0.8, e + H * 0.46), V(pr * 1.8, e + H * 0.5), V(pr * 0.8, e + H * 0.54), V(pr * 0.8, e + H * 0.70), V(pr, e + H * 0.94), V(pr * 1.7, e + H * 0.97), V(pr, e + H)]), 9)
 
 
+## THE DAY, FALLING, between two heights of a zone, over the point c (shaders/ls_thread.gdshader): the same sand in whatever room draws a piece of it
+static func thread(z: Variant, c: Vector2, y0: float, y1: float, nm := "Thread") -> Node3D:
+	var k := Kit.new()
+	k.quad("m.thread", Vector3(-0.75, y0, 0), Vector3(0.75, y0, 0), Vector3(0.75, y1, 0), Vector3(-0.75, y1, 0), Vector3.BACK)
+	var n: Node3D = z.mover(nm, k, Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
+	for q: Node in n.get_children():
+		if q is GeometryInstance3D:
+			(q as GeometryInstance3D).extra_cull_margin = 1.0      # (it turns to whoever looks)
+			(q as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return n
+
+
 ## what the house buries people in and marks places by: an hourglass of stone, solid (part): h high
 static func stone_glass(k: Kit, h: float, key := "m.white", line := "m.gilt") -> String:
 	var nm := "sglass_%d_%s" % [roundi(h * 100.0), key]

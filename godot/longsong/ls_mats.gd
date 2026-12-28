@@ -54,7 +54,7 @@ const SPEC := {
 	"m.pale": {"lib": "wood.softwood", "tile": 1.6, "tint": "f4e6d2", "gain": 0.95, "nscale": 0.4, "macro_k": 0.3},      # new wood
 	"m.plank": {"lib": "wood.plank.smoked", "tile": 1.7, "tint": "f0dcc4", "gain": 1.25, "nscale": 0.7, "macro_k": 0.35, "rough_mul": 0.85},
 	"m.maho": {"lib": "wood.mahogany", "tile": 1.6, "tint": "f0c8a8", "gain": 2.4, "sat": 0.55, "nscale": 0.25, "macro_k": 0.25, "rough_mul": 0.8, "rough_add": 0.1},      # tables, desks, drawers
-	"m.lacr": {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "ffd8c8", "gain": 1.75, "sat": 0.92, "rough_mul": 0.7, "rough_add": 0.04, "nscale": 0.25, "macro_k": 0.3},
+	"m.lacr": {"lib": "wood.lacquer.crimson", "tile": 1.6, "tint": "f8d0ba", "gain": 1.45, "sat": 0.88, "rough_mul": 0.7, "rough_add": 0.04, "nscale": 0.25, "macro_k": 0.3},
 	"m.lack": {"lib": "wood.lacquer.black", "tile": 1.6, "tint": "ffffff", "gain": 1.6, "rough_mul": 0.7, "nscale": 0.2, "macro_k": 0.2, "rough_min": 0.16},
 	"m.carv": {"lib": "wood.carved", "tile": 1.3, "tint": "f0dac2", "gain": 0.75, "sat": 0.75, "nscale": 1.1, "macro_k": 0.3},
 	"m.kund": {"lib": "wood.kundal.abysslac", "tile": 1.8, "tint": "ffeede", "gain": 1.4, "nscale": 0.8, "macro_k": 0.25},      # panels of red, green and gold lotus: a ceiling where something is honoured
@@ -174,8 +174,8 @@ const NETS := {
 ## the hill: key -> [set, what ls_rock.gdshader takes]
 const ROCKS := {
 	"m.rock": ["rock.granite.tor.b", {"tile": 3.6, "tint": Vector3(0.80, 0.78, 0.80), "sat": 0.45, "beds": 0.45, "wet": 0.3, "vein_k": 0.6}],
-	"m.rockd": ["rock.gneiss.banded", {"tile": 4.2, "tint": Vector3(0.62, 0.60, 0.64), "sat": 0.45, "beds": 0.55, "wet": 0.55, "vein_k": 0.8, "rough_mul": 0.9}],      # the cavern
-	"m.rockf": ["rock.cut.polished", {"tile": 3.4, "tint": Vector3(0.40, 0.42, 0.48), "sat": 0.35, "beds": 0.3, "wet": 0.15, "vein_k": 0.5, "rough_mul": 0.6, "worn": 0.7}],      # its floor
+	"m.rockd": ["rock.gneiss.banded", {"tile": 4.2, "tint": Vector3(0.62, 0.60, 0.64), "sat": 0.45, "beds": 0.75, "wet": 0.55, "vein_k": 0.7, "rough_mul": 0.9}],      # the cavern
+	"m.rockf": ["stone.basalt.polished", {"tile": 2.6, "tint": Vector3(1.05, 1.0, 0.98), "sat": 0.6, "beds": 0.3, "wet": 0.10, "vein_k": 0.35, "rough_mul": 0.75, "rough_add": 0.10, "worn": 0.7}],      # its floor
 	"m.rocks": ["rock.granite.tor", {"tile": 3.0, "tint": Vector3(0.95, 0.96, 1.0), "sat": 0.5, "beds": 0.3, "wet": 0.1}],      # standing stones in a garden
 }
 
@@ -346,7 +346,7 @@ static func shaft(m: RefCounted, name: String, h: float, r: float, at := 0.0, o 
 	s.set_shader_parameter("rgh", m.call("tex", "wood.lacquer.crimson", "roughness"))
 	s.set_shader_parameter("pic", m.call("tex", PAT + "order/column-paint", "albedo"))
 	s.set_shader_parameter("wood", m.call("tex", "wood.timber", "albedo"))
-	s.set_shader_parameter("tint", V3("ffd8c8") * 1.9)
+	s.set_shader_parameter("tint", V3("f6cdb6") * 1.45)      # (cinnabar that has been waxed for eight hundred years, and not new paint)
 	s.set_shader_parameter("r0", r)
 	var n := maxf(2.0, 2.0 * roundf(TAU * r / 0.52 * 0.5))      # (a petal is as wide as a hand is long, whatever the shaft)
 	s.set_shader_parameter("rounds", n)

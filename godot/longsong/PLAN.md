@@ -98,8 +98,8 @@ Each threshold is a person, a door and a small rite; none is a wall with a sign.
 - **By deeds**: sign the Register; testify truthfully; hold a proposition in the Debate Court; carry a message; be asked.
 - **By the broom.** It stands in a cupboard by the Lower Gate. *Nobody is to hinder whoever is sweeping* is the only rule of the
   house that nobody remembers making (Lu-Tze's joke; `LORE.md` 6.24 has their report on the Two Snouts).
-- **By the day.** At the twenty-third hour whoever has a jar of the day on their back is let through every door from the wheel to
-  the crown. It is the one way to see the whole section in one walk, and it weighs eighteen kilograms.
+- **By the day.** At the twenty-third hour whoever has a pack of the day on their back is let through every door from the wheel to
+  the crown. It is the one way to see the whole section in one walk, and it weighs twenty-four kilograms.
 
 Backstage there are the servants' stair (kitchen, tithe barn, laundry, linen room, Red pantry: the broom's own country), the sand
 hoist, the Abbot's private stair, and the operatives' stair from the radio room down to the laundry, which opens only from the
@@ -125,6 +125,8 @@ inside: loops, so that nothing is walked back through twice.
 6. **The White Stair** rises out of the hall's floor between the last two bundles, 9 m, narrowing a little as it goes, and at its
    head, in the dark, is a bright upright line that turns out to be falling.
 7. **The Assembly.** Where the axis of the whole house, 290 m long, stands on end.
+
+What the rooms hold as built, and the numbers every note must agree on, are in `NOTES.md`.
 
 **Columns, from here on.** No clear span between columns in a public room under 6 m, none in a great room under 9 m; the audit checks it.
 

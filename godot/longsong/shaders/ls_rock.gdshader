@@ -15,7 +15,7 @@ uniform float worn = 0.0;
 uniform float sat = 1.0;
 uniform float beds = 0.0;                // how much one bed of it differs from the next: broad, and never level for long
 uniform vec3 vein = vec3(0.60, 0.56, 0.50);
-uniform float vein_k = 0.0;              // quartz: thin bright lines that wander
+uniform float vein_k = 0.0;              // quartz, in sheets
 varying vec3 wp;
 varying vec3 wn;
 
@@ -55,10 +55,16 @@ void fragment() {
 	}
 	vec3 c = a * tint;
 	float ro = r * rough_mul + rough_add;
-	if (vein_k > 0.0) {
-		float v = abs(vn(wp * vec3(0.23, 0.31, 0.23) + 2.0 * vn(wp * 0.4)) - 0.5);
-		float k = (1.0 - smoothstep(0.004, 0.016, v)) * smoothstep(0.35, 0.7, vn(wp * 0.7 + 31.0));
-		c = mix(c, vein, k * vein_k);
+	if (vein_k > 0.0) {                    // quartz: it fills cracks, and cracks are sheets; two sets of them, and most of either is empty
+		float w1 = dot(wp, vec3(0.42, 0.86, 0.28)) + 2.6 * vn(wp * 0.13) + 0.34 * vn(wp * 0.9) + 0.05 * vn(wp * 5.0);
+		float w2 = dot(wp, vec3(-0.71, 0.33, 0.62)) + 2.2 * vn(wp * 0.11 + 40.0) + 0.30 * vn(wp * 1.1 + 9.0);
+		float d1 = abs(fract(w1 / 5.3) - 0.5) * 5.3;
+		float d2 = abs(fract(w2 / 8.9) - 0.5) * 8.9;
+		float t1 = 0.045 * smoothstep(0.45, 0.80, vn(wp * vec3(0.31, 0.45, 0.31) + 31.0)) * (0.5 + vn(wp * 2.3));
+		float t2 = 0.022 * smoothstep(0.50, 0.85, vn(wp * vec3(0.37, 0.29, 0.37) + 77.0)) * (0.5 + vn(wp * 3.1));
+		float px = max(length(fwidth(wp)), 0.0005);
+		float k = max(clamp((t1 - d1) / px + 0.5, 0.0, 1.0) * step(0.004, t1), clamp((t2 - d2) / px + 0.5, 0.0, 1.0) * step(0.004, t2));
+		c = mix(c, vein * tint, k * vein_k);
 		ro = mix(ro, 0.35, k * vein_k);
 	}
 	float s = smoothstep(0.56, 0.80, vn(vec3(wp.x * 0.9, wp.y * 0.09, wp.z * 0.9) + 3.0)) * (1.0 - smoothstep(0.2, 0.7, abs(n0.y)));

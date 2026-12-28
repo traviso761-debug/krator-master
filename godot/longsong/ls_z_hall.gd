@@ -446,7 +446,11 @@ static func _under(k: Kit, m: RefCounted, z: Variant) -> void:
 		for x: float in [-3.25, 3.25]:
 			k.put(nm, k.at(Vector3(x, 0.004, q[0])))
 			k.sol_cyl(Vector3(x, 0, q[0]), 0.33, maxf(h, 0.5))
-	k.sol_box(-4.5, 0.0, 4.0, 4.5, 2.2, 7.4)      # (too low for anybody from here on)
+	var low := PackedVector3Array()      # (too low for anybody from here on. It has the slope of the flight over it: as a box it stood out through the steps, and nobody could go up)
+	for x: float in [-4.5, 4.5]:
+		for q: Vector2 in [Vector2(4.0, 0.0), Vector2(4.0, 0.25), Vector2(6.6, 1.55), Vector2(7.4, 1.75), Vector2(7.4, 0.0)]:
+			low.append(Vector3(x, q.y, q.x))
+	k.sol_hull(low)
 	# its door, small, in the east side
 	var x0 := half(DOOR.x)
 	for q: float in [DOOR.x, DOOR.y]:
@@ -465,9 +469,12 @@ static func _under(k: Kit, m: RefCounted, z: Variant) -> void:
 	k.bx("m.timb", -1.9, 1.62, Z - 0.035, 2.6, 1.70, Z, 0.006, "s")
 	for q: Array in [[-0.6, 9.0, "c.grey"], [0.25, 8.75, "c.dark"], [-1.35, 8.8, "c.grey"]]:
 		k.put(P.basket(k, 0.24, 0.34), k.at(Vector3(q[0], 0, q[1])))
+		k.sol_cyl(Vector3(q[0], 0, q[1]), 0.24, 0.5)
 	k.put(P.stool(k), k.at(Vector3(1.6, 0, 9.6)))
+	k.sol_cyl(Vector3(1.6, 0, 9.6), 0.2, 0.46)
 	k.put(P.jar(k, 0.17, 0.40), k.at(Vector3(-4.05, 0, 12.8)))
 	k.put(P.jar(k, 0.14, 0.34), k.at(Vector3(-4.1, 0, 13.3)))
+	k.sol_box(-4.4, 0.0, 12.55, -3.85, 0.5, 13.5)
 	k.push(k.at(Vector3(1.95, 0.0, 10.3), 0.5))
 	k.put(P.cushion(k, "c.maro"), k.at(Vector3.ZERO))
 	k.pop()

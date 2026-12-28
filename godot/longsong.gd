@@ -198,6 +198,31 @@ func _ask_the_sun() -> void:
 	sun_col = Color(1.0, 0.60, 0.32).lerp(Color(1.0, 0.89, 0.73), smoothstep(2.0, 30.0, sun_alt))
 
 
+## THE WINK. No bell may ring in the Lower Glass. At each of the five bells whoever has the watch at the hole in the roof claps its lid to, for a breath: and all the way down
+## the shaft, where the only daylight there is falls with the sand, everybody knows what hour it is
+const BELLS := [5.0, 12.0, 16.0, 19.0, 23.0]
+var wink := 99.0                       # seconds since the lid went to
+var _wink_h := -1.0
+func _tick_wink(dt: float) -> void:
+	if _wink_h >= 0.0 and sim_hour > _wink_h and sim_hour - _wink_h < 0.4:
+		for b: float in BELLS:
+			if _wink_h < b and sim_hour >= b:
+				wink = 0.0
+	_wink_h = sim_hour
+	if wink > 3.0:
+		return
+	wink += dt
+	var k := clampf(1.0 - smoothstep(0.0, 0.16, wink) + smoothstep(1.35, 1.75, wink), 0.0, 1.0)
+	if wink > 3.0:
+		k = 1.0
+	for id: String in zones:
+		if (zones[id] as Node3D).visible:
+			zones[id].call("wink", k)
+	var m := mats.call("mat", "m.thread") as ShaderMaterial
+	if m != null:
+		m.set_shader_parameter("wink", k)
+
+
 ## the Dark: from ten to ten until ten to twelve, on the mornings when the giant stands before the sun
 func in_the_dark() -> bool:
 	return hidden > 0.6 and sun_alt > 0.0
@@ -410,6 +435,7 @@ func _physics_process(dt: float) -> void:
 
 func _process(dt: float) -> void:
 	_tick_clock(dt)
+	_tick_wink(dt)
 	_tick_sleep(dt)
 	_near_t -= dt
 	if active != "" and (_near_t <= 0.0 or not _batch_jobs.is_empty()):

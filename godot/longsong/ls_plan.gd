@@ -151,7 +151,7 @@ const ZONES := {
 	"deep": {"title": "The Order's Own, and the Strange", "sub": "The clock here is slow, and exact", "grammar": "archive", "hue": "none", "hour": 16.6, "exp": 1.0, "eye": 1.3, "fog": 5.0, "sees": ["neck", "stacks", "keepers"], "lux": 10, "rev": [0.4, 0.08], "bounces": 16},
 	"neck": {"title": "The Neck", "sub": "Those going down do not meet those coming up", "grammar": "way", "hue": "none", "hour": 17.0, "exp": 1.0, "eye": 1.3, "fog": 6.0, "sees": ["stacks", "deep", "keepers", "glass", "assembly"], "lux": 10, "rev": [0.8, 0.36], "bounces": 18},
 	"keepers": {"title": "The Keepers' Round", "sub": "Leave your watch. It will be looked after.", "grammar": "treasury", "hue": "none", "hour": 18.0, "exp": 1.0, "eye": 1.3, "fog": 6.0, "sees": ["neck", "deep"], "lux": 10, "rev": [0.6, 0.20], "bounces": 18},
-	"glass": {"title": "The Lower Glass", "sub": "It arrives on time. The time is not ours.", "grammar": "great", "hue": "blue", "hour": 19.0, "exp": 1.0, "eye": 1.35, "fog": 7.0, "sees": ["neck"], "lux": 6, "rev": [0.98, 0.42], "bounces": 22},
+	"glass": {"title": "The Lower Glass", "sub": "It arrives on time. The time is not ours.", "grammar": "great", "hue": "blue", "hour": 19.0, "exp": 1.0, "eye": 1.35, "fog": 4.0, "sees": ["neck"], "lux": 6, "rev": [0.98, 0.42], "bounces": 22},
 	"red": {"title": "The Red Door", "sub": "Say one thing you have been wrong about", "grammar": "treasury", "hue": "red", "hour": 17.4, "exp": 1.0, "eye": 1.2, "fog": 4.0, "sees": ["round", "chronicle"], "lux": 25, "rev": [0.55, 0.20], "bounces": 18},
 	"chronicle": {"title": "The Chronicle", "sub": "Today is on the table. It is still wet.", "grammar": "great", "hue": "red", "hour": 16.8, "exp": 1.0, "fog": 2.4, "sees": ["red", "assembly"], "lux": 200, "rev": [0.55, 0.16], "bounces": 18},
 	"silence": {"title": "Brother Silence", "sub": "Sixty-one years under a vow. Eight portions.", "grammar": "works", "hue": "none", "hour": 21.4, "exp": 1.0, "eye": 1.2, "fog": 3.4, "sees": ["red"], "lux": 40, "rev": [0.3, 0.06], "bounces": 16},
@@ -353,7 +353,7 @@ static func rooms() -> Array:
 	add.call("nec.b", "neck", "The Neck, Third Turn", 4, -17.8, 8.8, ring(R_ST0, R_ST1), {"density": 60.0, "deep": 0.3})
 	add.call("nec.c", "neck", "The Neck, Fifth Turn", 5, -26.8, 8.8, ring(R_ST0, R_ST1), {"density": 60.0, "deep": 0.3})
 	add.call("nec.d", "neck", "The Neck, below the Stacks", 5, -44.8, 17.8, ring(R_ST0, R_ST1), {"density": 60.0, "deep": 0.3})
-	add.call("nec.e", "neck", "The Long Stair", 5, -59.0, 14.0, ring(R_ST0, R_ST1), {"density": 60.0, "deep": 0.3})
+	add.call("nec.e", "neck", "The Long Stair", 5, -60.0, 15.0, ring(R_ST0, R_ST1), {"density": 60.0, "deep": 0.3})
 	# ---- the Keepers' Round: again a wheel of eight
 	add.call("kee.gate", "keepers", "The Warden's Gate", 5, 9.0, 5.4, ring(R_SK0, 11.0), {"density": 20.0, "deep": 0.6})
 	add.call("kee.round", "keepers", "The Keepers' Round", 5, 0.0, 5.0, ring(R_SK0, 9.0), {"density": 20.0, "deep": 0.5})
@@ -362,7 +362,7 @@ static func rooms() -> Array:
 			["kee.sealed", "The Sealed Library", 5.4], ["kee.cistern", "The Cistern", 6.0], ["kee.quiet", "The Quiet Cells", 4.0]][k]
 		add.call(q[0], "keepers", q[1], 5, 0.0, q[2], arc(10.2, 22.0, 45.0 * k - 19.0, 45.0 * k + 19.0), {"density": 25.0, "deep": 0.6})
 	# ---- the lower glass
-	add.call("gla.cavern", "glass", "The Lower Glass", 5, 0.0, 34.0, ngon(48, R_CAV), {"density": 200.0, "deep": 0.5})
+	add.call("gla.cavern", "glass", "The Lower Glass", 5, 0.0, 33.0, ngon(48, R_CAV), {"density": 200.0, "deep": 0.5})
 	for k in 8:
 		var a := 45.0 * k
 		add.call("gla.n%d" % k, "glass", str(EIGHT[k][2]), 5, 0.0, 14.0, slant(pol(27.4, a), pol(35.4, a), 4.0), {"density": 200.0, "deep": 0.4, "state": "open" if k == 0 else "sealed"})
@@ -553,7 +553,7 @@ const LINKS := [
 	{"a": "nec.d", "b": "kee.gate", "kind": "door", "at": [0, -5, 87.15], "w": 1.5, "h": 2.5, "gate": "the Warden's Gate"},
 	{"a": "nec.d", "b": "kee.round", "kind": "door", "at": [0, -14, 96.85], "w": 1.5, "h": 2.5},
 	{"a": "nec.d", "b": "nec.e", "kind": "stair", "at": [0, -14, 90.0], "w": 1.5, "h": 2.5},
-	{"a": "nec.e", "b": "gla.cavern", "kind": "stair", "at": [0, -28, 90.0], "w": 1.5, "h": 2.5},
+	{"a": "nec.e", "b": "gla.cavern", "kind": "stair", "at": [0, -29, 90.0], "w": 1.5, "h": 2.5},
 	{"a": "kee.round", "b": "kee.weigh", "kind": "open", "at": [0, -14, 82.4], "w": 2.2, "h": 3.0},
 	{"a": "kee.round", "b": "kee.table", "kind": "open", "at": [6.79, -14, 85.21], "w": 1.8, "h": 2.6},
 	{"a": "kee.round", "b": "kee.open", "kind": "door", "at": [9.6, -14, 92], "w": 2.0, "h": 2.8},
@@ -563,7 +563,7 @@ const LINKS := [
 	{"a": "kee.round", "b": "kee.cistern", "kind": "open", "at": [-9.6, -14, 92], "w": 1.8, "h": 2.6},
 	{"a": "kee.round", "b": "kee.quiet", "kind": "door", "at": [-6.79, -14, 85.21], "w": 1.1, "h": 2.2},
 	{"a": "gla.cavern", "b": "gla.n0", "kind": "open", "at": [0, -62, 65.3], "w": 5.0, "h": 9.0},
-	{"a": "gla.cavern", "b": "ass.crown", "kind": "lift", "at": [3.0, -62, 88.0], "w": 1.0, "h": 2.2},
+	{"a": "gla.cavern", "b": "ass.crown", "kind": "lift", "at": [9.2, -62, 69.8], "w": 1.0, "h": 2.2},
 	# the undercroft
 	{"a": "fro.foot", "b": "tit.scales", "kind": "door", "at": [71, 0, 9], "w": 3.6, "h": 4.2},
 	{"a": "tit.scales", "b": "tit.barn", "kind": "open", "at": [62.8, 0, 20], "w": 4.0, "h": 4.6, "gate": "the scales"},

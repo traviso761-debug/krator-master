@@ -12,6 +12,7 @@ uniform float top = 62.0;                  // where it leaves the glass
 uniform float floor_y = 40.0;              // from here down it slows
 uniform float deep = 9.4;                  // metres in which it slows by e
 uniform float grain = 0.0022;
+uniform float wink = 1.0;                  // (the lid at the top goes to for a breath, at every bell)
 instance uniform float dim = 1.0;
 varying vec3 wp;
 varying vec2 right2;
@@ -83,7 +84,7 @@ void fragment() {
 	float line = clamp(0.0036 / w, 0.0, 1.0) * exp(-across * across / max(R * R, w * w * 0.7)) * 0.75 * (1.0 - smoothstep(0.0, 30.0, floor_y - y));
 	float al = 1.0 - clear * (1.0 - haze * 0.5) * (1.0 - line);
 	tone = got > 0.001 ? tone / got : 1.0;
-	ALBEDO = sand * lit * dim * mix(tone, 0.9, clamp((haze + line) / max(al, 0.001), 0.0, 1.0));
+	ALBEDO = sand * lit * wink * dim * mix(tone, 0.9, clamp((haze + line) / max(al, 0.001), 0.0, 1.0));
 	ALPHA = clamp(al, 0.0, 1.0) * clamp(dim, 0.0, 1.0);
 	FOG = vec4(0.0);
 }

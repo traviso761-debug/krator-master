@@ -131,6 +131,19 @@ func lit(l: Light3D, when: String, least := 0.0) -> Light3D:
 	return l
 
 
+## a lamp that is what comes down the shaft: it goes out for a breath at every bell (longsong.gd, the wink)
+func star(l: Light3D, least := 0.0) -> Light3D:
+	l.set_meta("star", least)
+	return lit(l, "day", least)
+
+
+func wink(k: float) -> void:
+	for q: Array in hours:
+		if is_instance_valid(q[0]) and (q[0] as Light3D).has_meta("star"):
+			(q[0] as Light3D).light_energy = float(q[1]) * maxf(float(q[4]), 0.0) * k
+	_tick_beams()
+
+
 ## day: how much light the sky has (0 at night, and very little in the Dark); h: the clock
 func at_hour(day: float, h: float) -> void:
 	for q: Array in hours:
