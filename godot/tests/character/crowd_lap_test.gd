@@ -173,7 +173,8 @@ static func drawn(fig: KCharFigure, meshes: Array) -> PackedVector3Array:
 	return tri
 
 
-## the share of a figure's thighs, from the front round to the outside (as it stands), that has one of the triangles before it
+## the share of a figure's thighs, from the front round to the outside (as it stands), that has one of the triangles before it. Of a thigh
+## that lies level: from its top round to the side away from the other one (that of a crossed leg is rolled out: its own outside is on the ground)
 static func covered(fig: KCharFigure, tri: PackedVector3Array) -> float:
 	var sk := fig.skeleton
 	var hit := 0
@@ -184,11 +185,18 @@ static func covered(fig: KCharFigure, tri: PackedVector3Array) -> float:
 		var hip := sk.get_bone_global_pose(ul)
 		var knee := sk.get_bone_global_pose(sk.find_bone(side + "Leg")).origin
 		var turn := hip.basis.orthonormalized() * sk.get_bone_global_rest(ul).basis.orthonormalized().inverse()
+		var fore := turn * Vector3(0, 0, 1)
+		var beside := turn * Vector3(out, 0, 0)
+		var goes := (knee - hip.origin).normalized()
+		if absf(goes.y) < 0.7:
+			var other := sk.get_bone_global_pose(sk.find_bone(("Right" if side == "Left" else "Left") + "UpLeg")).origin
+			fore = Vector3.UP.slide(goes).normalized()
+			beside = (hip.origin - other).slide(goes).slide(fore).normalized()
 		for k in 6:
-			for d: Vector3 in [Vector3(0, 0, 1), Vector3(0.7 * out, 0, 0.7), Vector3(out, 0, 0)]:
+			for d: Vector3 in [fore, 0.7 * (beside + fore), beside]:
 				n += 1
 				for t in range(0, tri.size(), 3):
-					if Geometry3D.ray_intersects_triangle(hip.origin.lerp(knee, 0.12 + 0.12 * k), turn * d, tri[t], tri[t + 1], tri[t + 2]) != null:
+					if Geometry3D.ray_intersects_triangle(hip.origin.lerp(knee, 0.12 + 0.12 * k), d, tri[t], tri[t + 1], tri[t + 2]) != null:
 						hit += 1
 						break
 	return float(hit) / n

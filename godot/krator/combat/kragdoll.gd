@@ -67,6 +67,7 @@ var _still := 0.0
 var _bed: Dictionary = {}          # point -> the ground's height under it as it came to rest
 var _lie: KCharLie = null            # how it lies where it came to rest, and how much of that is done
 var _lie_k := 0.0
+var _own: Dictionary = {}           # and each joint's turn before that was put on it (pose() leaves a hand or a foot as it is: it added up)
 var _b0: Dictionary = {}           # bone -> its global basis (world) at the start
 var _v0: Dictionary = {}           # limb bone -> its starting direction (world)
 var _f0: Dictionary = {}           # "hips" / "chest" -> the starting frame's inverse x the bone's basis
@@ -347,6 +348,9 @@ func _hinge(h: Array, hold: float) -> void:
 func pose() -> void:
 	if skel == null or not is_instance_valid(skel):
 		return
+	for b: int in _own:
+		skel.set_bone_pose_rotation(b, _own[b])
+	_own.clear()
 	# (how each has turned since the start: what is between two of them goes with both, the head and the limbs first with what they hang
 	# from, or they would be wrung by whatever the trunk has rolled, and from there to their point)
 	var hips := (_frame("Hips", at) * (_f0["hips"] as Basis) * (_b0["Hips"] as Basis).inverse()).orthonormalized()
@@ -404,6 +408,8 @@ func pose() -> void:
 		var to := flat.normalized() * sqrt(1.0 - rise * rise) + Vector3.UP * rise
 		_turn(e[0], Basis(Quaternion(way, to.normalized())) * X.basis.orthonormalized() * (_b0[e[0]] as Basis).inverse())
 	if _lie != null:
+		for b: int in _lie.turn:
+			_own[b] = skel.get_bone_pose_rotation(b)
 		_lie.put(fig, _lie_k)
 
 

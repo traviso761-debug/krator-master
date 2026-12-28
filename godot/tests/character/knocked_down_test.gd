@@ -168,7 +168,8 @@ func _watch(r: Dictionary) -> void:
 		var off := _shapes_off(fig)
 		_most(r, "clothes", 0.0 if is_nan(off) else off)
 		r["at"] = rd.pos.duplicate()
-	if rd != null and rd.settled:
+	# (who stays down goes limp once at rest, the head and the hands let down on the ground: KRagdoll.go_limp. From then on nothing of it moves)
+	if rd != null and rd.settled and fig.lying:
 		if not r.has("lay"):
 			r["lay"] = now
 			r["still"] = 0.0

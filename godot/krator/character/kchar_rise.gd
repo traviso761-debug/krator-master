@@ -9,6 +9,10 @@ extends RefCounted
 ##   the hands    go with their joints, and are lifted where that leads through the ground
 ##   the elbows   round the line from shoulder to hand, however suddenly the pose has them on its other side
 ##
+## One who was thrown (`loose`: krator/combat/kragdoll.gd) lies with every limb anywhere, and is taken onto the back the clip begins on:
+## the trunk over about its length, across a shoulder, each part of an arm or a leg by how far round and how steep it lies, and
+## nothing lower than it lay or is to be.
+##
 ## Until the clip begins it is `held` as it lay, wherever its host stands its node.
 
 const CHEST_DOWN := {"ual_get_up": 0.5}  # a get-up begins on the back; one who lies on the face joins it from here on
@@ -18,6 +22,13 @@ const FLIP := 0.35                       # radians an elbow goes round in a step
 const LEGS := [["LeftUpLeg", "LeftLeg", "LeftFoot"], ["RightUpLeg", "RightLeg", "RightFoot"]]
 const ARMS := [["LeftArm", "LeftForeArm", "LeftHand"], ["RightArm", "RightForeArm", "RightHand"]]
 
+# what one thrown loose may roll over, and what hangs on that, joint by joint
+const ROLLS := [["Head"], ["LeftArm", "LeftForeArm", "LeftHand", "LeftHandMiddle1"], ["RightArm", "RightForeArm", "RightHand", "RightHandMiddle1"],
+	["LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase"], ["RightUpLeg", "RightLeg", "RightFoot", "RightToeBase"]]
+const ROLL_H := 0.07                     # a joint rolled over is this high (metres, on a body of a man's size)
+const ROLL_S := 0.35                     # seconds that takes
+
+var loose := false
 var left := 1.0                          # how much of the way from there is left, evenly
 var held := true                         # its clip has not begun
 var face_down := false
@@ -35,7 +46,13 @@ var _knees := []                         # ... each knee as it lay (_bend) and t
 var _elbows := []                        # ... each elbow as it was in the last step (_bend) and how far it is off the pose's
 
 
-func _init(fig: KCharFigure) -> void:
+var _by := {}                            # one thrown loose: bone -> [its turn, its way] from the clip's pose to how it lay,
+var _lay := {}                           # ... its joints as they lay (_joints),
+var _go := {}                            # ... and the way each part of its arms and legs goes from there: [level, about, up, rest]
+
+
+func _init(fig: KCharFigure, thrown := false) -> void:
+	loose = thrown
 	var sk := fig.skeleton
 	for b in sk.get_bone_count():
 		_at.append(sk.get_bone_pose_position(b))
@@ -67,6 +84,8 @@ func hold(fig: KCharFigure) -> void:
 	for b in _at.size():
 		sk.set_bone_pose_rotation(b, _turned[b])
 		sk.set_bone_pose_position(b, _at[b])
+	if loose and _lay.is_empty():
+		_lay = _joints(fig)
 
 
 ## its clip begins. (Held at once: drawn before the next step, it would stand for a frame)
@@ -78,17 +97,19 @@ func begin(fig: KCharFigure) -> void:
 
 ## the seconds into this clip at which it joins it
 func joins(clip: String) -> float:
-	return CHEST_DOWN.get(clip, 0.0) if face_down else 0.0
+	return CHEST_DOWN.get(clip, 0.0) if face_down and not loose else 0.0
 
 
 ## a step on, over the pose its clip has now. false: it is there
 func step(fig: KCharFigure, dt: float) -> bool:
 	var sk := fig.skeleton
 	var had := left
-	left -= maxf(dt, 0.0) / UP_S
+	left -= maxf(dt, 0.0) / (ROLL_S if loose else UP_S)
 	# (a player its host has stopped writes no pose to add this to: as that one stands it is left)
 	if left <= 0.0 or _at.size() != sk.get_bone_count() or not fig._in_clip():
 		return false
+	if loose:
+		return true                      # (that comes last in the step: roll)
 	if _clip != fig._clip:
 		_from_there(fig)
 	var k := smoothstep(0.0, 1.0, left)
@@ -196,6 +217,100 @@ func _arm(fig: KCharFigure, i: int, stays: float) -> void:
 	if absf(off) > 1e-3:
 		fig._turn(top, Quaternion(ax, off))
 		sk.set_bone_pose_rotation(hand, (fig._gp(sk.get_bone_parent(hand)).basis.get_rotation_quaternion().inverse() * q).normalized())
+
+
+# how high each joint of ROLLS is over the ground, its turn, and which way the next one is
+func _joints(fig: KCharFigure) -> Dictionary:
+	var out := {}
+	for l: Array in ROLLS:
+		for i in l.size():
+			var at := fig._gp(fig.skeleton.find_bone(l[i]))
+			out[l[i]] = [at.origin.y - _floor(fig, at.origin), at.basis.get_rotation_quaternion(), Vector3.ZERO]
+			if i < l.size() - 1:
+				out[l[i]][2] = (fig._gp(fig.skeleton.find_bone(l[i + 1])).origin - at.origin).normalized()
+	return out
+
+
+func _roll_from_there(fig: KCharFigure, to: Dictionary) -> void:
+	var sk := fig.skeleton
+	_clip = fig._clip
+	_by.clear()
+	_go.clear()
+	for b in (fig.skel["joints"] as Array).size():     # (the clothes' strings are their own step's)
+		var turn := (_turned[b] * sk.get_bone_pose_rotation(b).inverse()).normalized()
+		var off := _at[b] - sk.get_bone_pose_position(b)
+		if turn.get_angle() > 0.001 or off.length() > 0.0001:
+			_by[b] = [turn if turn.w >= 0.0 else -turn, off]
+	for l: Array in ROLLS:
+		var about := 0.0
+		for i in l.size() - 1:
+			var a: Vector3 = to[l[i]][2]
+			var b: Vector3 = _lay[l[i]][2]
+			var flat_a := Vector3(a.x, 0.0, a.z)
+			var flat_b := Vector3(b.x, 0.0, b.z)
+			if minf(flat_a.length(), flat_b.length()) > 0.4:
+				# (an arm by its side, not past its head, if that is no great way about; the forearm along with the arm)
+				var by := atan2(b.x, b.z) - atan2(a.x, a.z)
+				if i > 0:
+					about += wrapf(by - about, -PI, PI)
+				else:
+					about = by if absf(by) < 3.7 else wrapf(by, -PI, PI)
+			var turn := Quaternion(Vector3.UP, about)
+			var level := (flat_a if flat_a.length() > flat_b.length() else turn.inverse() * flat_b).normalized()
+			var up := atan2(b.y, b.dot(turn * level)) - atan2(a.y, a.dot(level))
+			var rest := Quaternion(level.cross(Vector3.UP), up).inverse() * turn.inverse() * (_lay[l[i]][1] as Quaternion) * (to[l[i]][1] as Quaternion).inverse()
+			_go[l[i]] = [level, about, up, rest if rest.w >= 0.0 else -rest]
+
+
+## one thrown loose, on the pose the step has given the joints
+func roll(fig: KCharFigure) -> void:
+	if held or not loose:
+		return
+	var k := smoothstep(0.0, 1.0, left)      # so much of the way from how it lay is left
+	var sk := fig.skeleton
+	var to := _joints(fig)
+	if _clip != fig._clip:
+		_roll_from_there(fig, to)
+	for b: int in _by:
+		var turn: Quaternion = _by[b][0]
+		var part := Quaternion.IDENTITY.slerp(turn, k)
+		if b == fig._hips and turn.z * turn.z + turn.w * turn.w > 0.01:
+			# (over about its length, as it lies, and tilted besides: the one turn that does both would take it over head first)
+			var over := Quaternion(0.0, 0.0, turn.z, turn.w).normalized()
+			part = Quaternion.IDENTITY.slerp(turn * over.inverse(), k) * Quaternion(Vector3.BACK, 2.0 * atan2(turn.z, turn.w) * k)
+		sk.set_bone_pose_rotation(b, (part * sk.get_bone_pose_rotation(b)).normalized())
+		var p := sk.get_bone_pose_position(b)
+		sk.set_bone_pose_position(b, p + (_by[b][1] as Vector3) * k)
+		if b != fig._hips:
+			fig._shifted.append([b, p, sk.get_bone_pose_position(b)])
+	# (from its front onto its back it goes over a shoulder, not through the ground)
+	var low := {}                        # how low each joint may be
+	for n: String in to:
+		low[n] = minf(ROLL_H, minf(_lay[n][0], to[n][0]))
+	var up := 0.0
+	for l: Array in ROLLS:
+		var root := fig._gp(sk.find_bone(l[0])).origin
+		up = maxf(up, _floor(fig, root) + float(low[l[0]]) - root.y)
+	sk.set_bone_pose_position(fig._hips, sk.get_bone_pose_position(fig._hips) + Vector3(0.0, up, 0.0))
+	for l: Array in ROLLS:
+		for i in l.size() - 1:
+			var b := sk.find_bone(l[i])
+			var way: Array = _go[l[i]]
+			var about := Quaternion(Vector3.UP, float(way[1]) * k)
+			var level: Vector3 = way[0]
+			var turn := about * Quaternion(level.cross(Vector3.UP), float(way[2]) * k) * Quaternion.IDENTITY.slerp(way[3], k) * (to[l[i]][1] as Quaternion)
+			var from := fig._gp(sk.get_bone_parent(b)).basis.get_rotation_quaternion().inverse()
+			sk.set_bone_pose_rotation(b, (from * turn).normalized())
+			var at := fig._gp(b).origin
+			var end := fig._gp(sk.find_bone(l[i + 1])).origin
+			var goes := end - at
+			var rise := _floor(fig, end) + float(low[l[i + 1]]) - at.y
+			if goes.y < rise:
+				rise = clampf(rise / goes.length(), -1.0, 1.0)
+				goes = goes.normalized()
+				var flat := (Vector3(goes.x, 0.0, goes.z) + about * level * (rise - goes.y)).normalized()
+				turn = Quaternion(goes, flat * sqrt(1.0 - rise * rise) + Vector3.UP * rise) * turn
+				sk.set_bone_pose_rotation(b, (from * turn).normalized())
 
 
 ## the height of the ground there, in the skeleton's space

@@ -2684,7 +2684,7 @@ func _rise(f: Dictionary) -> void:
 	var fig := m.get("fig") as KCharFigure
 	var br := f["brain"] as KCombatBrain
 	var was := fig.skeleton.global_transform
-	fig.gets_up()
+	fig.gets_up(true)
 	_put(f, (m.call("feet") as Vector3) - fig.hips_off(br.resolve_clip("ual_get_up")).rotated(Vector3.UP, m.rotation.y), m.rotation.y)
 	fig.stay_put(was)
 	(ragdolls[m] as KRagdoll).stop()

@@ -2013,9 +2013,9 @@ const KCharRise := preload("res://krator/character/kchar_rise.gd")
 var _rise: KCharRise = null
 
 
-## the next clip begins from the pose it lies in, wherever its host stands its node until then
-func gets_up() -> void:
-	_rise = KCharRise.new(self)
+## the next clip begins from the pose it lies in, wherever its host stands its node until then. `thrown`: it was thrown loose, and lies anyhow
+func gets_up(thrown := false) -> void:
+	_rise = KCharRise.new(self, thrown)
 	_droop = 0.0                         # (its head lay)
 	_sits = null
 	_goes = {}
@@ -2766,7 +2766,7 @@ func _after_clip(dt: float) -> void:
 	_arms2(dt)
 	# (the limbs of one who lies are where they lie: a robot's broad chest put its arms in the ground, and one thrown with
 	# its legs across each other had them part in the first step of its get-up)
-	var down := smoothstep(0.0, 1.0, _rise.left) if _rise != null else (_let if _lie != null and _lie.lies else 0.0)
+	var down := (0.0 if _rise.loose and not _rise.held else smoothstep(0.0, 1.0, _rise.left)) if _rise != null else (_let if _lie != null and _lie.lies else 0.0)
 	var as_it_lies := {}
 	if down > 0.0:
 		for n: String in BF_TURNS:
@@ -2794,6 +2794,8 @@ func _after_clip(dt: float) -> void:
 	_hands_on(dt)
 	if dt > 0.0:
 		_nh_t += dt
+	if _rise != null:
+		_rise.roll(self)
 	_go_along(dt)
 
 
@@ -6405,7 +6407,7 @@ func _cloth_step(dt: float) -> void:
 	# to the next as a sitter went down)
 	var lap_w: float = _lap.get("w", 0.0)
 	var lap_seat := seated
-	if lap_w > 0.0 and not seated.is_empty():
+	if lap_w > 0.0 and seated.has("bench_y"):          # (one who sits on the ground by its clip has no bench: its cloth lies there)
 		lap_seat = seated.duplicate()
 		lap_seat["lap"] = lap_w
 		lap_seat["bench_y"] = lerpf(float(seated["floor_y"]), minf(float(seated["bench_y"]), maxf(float(_lap["low"]), float(seated["floor_y"]))), smoothstep(0.0, 0.9, lap_w))
@@ -8719,8 +8721,12 @@ func play(clip: String, from := 0.0, fade := PLAY_FADE) -> void:
 	_at_end = false
 	out_cold = false
 	if player.has_animation(clip):
-		# (also from the pose it has got to as it gets up: struck down again)
-		if not _rise.held if _rise != null else (lying or _lie != null and _lie.lies and _let > 0.0):
+		# (also from the pose it has got to as it gets up: struck down again. Not for the clip it is up and away in: a host may ask for
+		# that in every frame)
+		if _rise != null:
+			if not _rise.held and (_clip != clip or not player.is_playing()):
+				gets_up(_rise.loose)
+		elif lying or _lie != null and _lie.lies and _let > 0.0:
 			gets_up()
 		if _rise != null:
 			_rise.begin(self)
@@ -9840,12 +9846,14 @@ func _chains_lap(J: PackedVector3Array, hT: Transform3D, dt: float, sits: bool, 
 	var hip := hT.origin
 	var legs := PackedVector3Array([J[0] - hip, J[1] - hip, J[2] - hip, J[4] - hip, J[5] - hip, J[6] - hip])
 	# the ground, for one who sits on it: what reaches it lies out on it
-	var on_it := _sits != null and _sits.goes_down
+	var on_it := _sits != null and _sits.goes_down or _down > 0.0
 	var floor_y := -skeleton.position.y / size
 	legs.append(Vector3(0.0, floor_y - hip.y, 0.0) if on_it else Vector3.ZERO)
 	# on the way down there it curls out before it is at the ground, and lies close once down (let first come to the ground,
 	# a hem had to go off sideways at once: it went 8 cm through it)
-	var soon := 1.0 - smoothstep(0.7, 1.0, _sits.k) if on_it and _sits.clip == _clip else 0.0
+	var soon := 0.0
+	if on_it and (_sits.clip == _clip if _sits != null else _on_floor(_clip)):
+		soon = 1.0 - smoothstep(0.7, 1.0, _sits.k if _sits != null else _down)
 	if sits and lies and not _cloth_busy and _chain_applied.distance_to(_lap_air) < CHAIN_AIR_EPS:
 		var moved := false
 		for i in 7:
@@ -10015,6 +10023,8 @@ func step_crowd_lod(dt: float, near_ik: bool = true) -> void:
 			_to_face()
 			_stand_up()
 		_hands_on(dt)                      # (nothing unless a host laid the hands on a load)
+	if _rise != null:
+		_rise.roll(self)
 	_crowd_cloth(dt, near_ik)
 	if near_ik:
 		if not _hangs.is_empty():
