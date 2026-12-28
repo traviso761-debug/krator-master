@@ -7,6 +7,9 @@ programming knowledge is needed. The first time takes about 15 minutes, most of 
 You do three things once: **install Python**, **download Krator**, and **start it**. After that, starting it again
 takes one double-click (Windows and Mac) or one command (Linux).
 
+**Good to know:** these are the original browser worlds. Krator itself is now being made in the Godot game engine, so the
+worlds here no longer get new work. They stay available to explore and compare.
+
 **Jump to your computer:** [Windows](#windows) · [Mac](#mac) · [Linux](#linux) · then
 [open Krator in Chrome](#open-krator-in-chrome).
 

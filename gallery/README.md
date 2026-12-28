@@ -1,5 +1,10 @@
 # gallery/
 
+> **Do not update or republish the gallery** (owner, 2026-12-07): Godot is the canonical version of Krator, and its own Gallery
+> opens with `godot --path godot`. The publishing steps below are kept as a record. The local copy that `host/` builds and
+> serves on port 8001 is separate: the owner keeps it running as a reference while
+> the port goes on (2026-12-24).
+
 The shareable gallery of every built world, in twenty-two parts (below); it starts at https://claude.ai/artifact/UhTfQ2kioZEbrzZR1agHv9
 
 Eight parts are shared as anyone-with-the-link (the first four world parts, Krator Biomes A–C to K–O, Krator Objects); the other
