@@ -377,6 +377,7 @@ static func _far_material() -> ShaderMaterial:
 ## step of the house is every colour at its coarsest within that error. --no-colour-lods: the whole at once, as before (A/B)
 const FAR_LOD_M: Array[float] = [0.12, 0.25, 0.5, 1.0, 2.0, 4.0]   # the steps' errors
 const FAR_KEEP := 0.8
+const FAR_LOD_BIAS := 0.5   # a step is taken at 2 px of error for the screen's 1 (the stills agree; at 3 px the window trim goes)
 
 
 ## the area some triangles show from each of the six ways
@@ -719,6 +720,7 @@ func _merge_far(inst_parent: Node) -> void:
 			fn.name = ("Far_%s_c%d_%d" % [pid, ck.x, ck.y]).validate_node_name()
 			fn.multimesh = mm
 			fn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # (the boxes cast: _fit_boxes)
+			fn.lod_bias = 1.0 if OS.get_cmdline_user_args().has("--no-colour-lods") else FAR_LOD_BIAS
 			fn.visible = false
 			inst_parent.add_child(fn)
 			far.append(fn)
