@@ -55,6 +55,14 @@
 - **Carts through buildings**: a route through a midpoint crosses buildings (Longsong, still open). Route on the open
   ground's graph.
 - **Caravans over their camels**: load to `cap_kg` and `cap_m3` and land only what the serai's containers take.
+- **All the idle carts sent for one load** (Skywatch, 2026-12-27): two trips in three found nothing, and 19 carts stood at
+  one dock. What a cart is on its way to fetch is spoken for, and so is the room where it brings it, the shelves that other
+  goods on their way will take included.
+- **Goods carted to and fro**: two stores that are each a source for the other's want pass a load between them all day.
+  Leave what is gathered for a caravan in town, or for the porters.
+- **Bays without an end**: a row of bays ran on through the river, and the porters after it. Give each depot a number of
+  bays, all on dry, level ground and clear of the next, and send a cart only where one is free at both ends.
+- **A caravan that trades in parts** lands only what it came to sell, never what it bought at the part before.
 
 ## 5. Money
 - **A float treasury**: Longsong's treasury was a float outside any books. Put every coin on KMoney accounts and pay

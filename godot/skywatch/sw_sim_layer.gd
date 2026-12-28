@@ -194,6 +194,14 @@ const VEH_EDGE_M := 7.0                     # over this much of a way's ends it 
 const VEH_SIDE_M := 2.4                     # two vehicles this far apart side by side are clear of each other (passing, or in bays)
 const WAGON_GAP_M := 8.4                    # a caravan's wagons, one behind another
 const CART_GAP_MIN := 0.15                  # two carts leave a depot no nearer together than this (a dozen metres of road)
+# How many carts there are bays for at a depot, every one on dry, level ground and clear of the next (tests/skywatch_carts_test.gd). A cart is sent only
+# where one is free. (A row of bays had no end: the eighth cart at the mesa's dock stood in the river, the twelfth on its other bank.)
+const CART_BAYS := {"sw_serai_cart_yard": 21, "sw_caravanserai": 7, "sw_mesa_cliff_vault": 5, "sw_customs_warehouse": 8, "sw_town_granary": 8,
+	"sw_east_granary": 8, "sw_nw_cedar_camp": 3, "sw_town_windmill": 3}
+const CART_BAYS_ELSEWHERE := 4              # at the roadside by any other door
+const BAY_APART_M := 4.5                    # two bays nearer together than this are the same ground (neighbours in a street share its side)
+const WATERGATE_WEST := Vector3(-42.5, 1.7, 143.5)     # where the water gates' guards stand
+const WATERGATE_EAST := Vector3(39.5, 2.8, 161.5)
 const CARAVAN_TURN_WAIT_MIN := 1.0          # come to a stand, a caravan's wagons are turned about where they stand, the last first:
 const CARAVAN_TURN_EACH_MIN := 0.9          # ... one after another,
 const CARAVAN_TURN_MIN := 0.6               # ... each in this long (it leaves the way it came, its last wagon leading)
@@ -365,6 +373,7 @@ var nav_nodes: Dictionary = {}       # node_id -> {id, pos: Vector3, road: bool,
 var _route_cache: Dictionary = {}    # "src|dst|road" -> Array[String]
 var _haul_wants: Dictionary = {}     # "dst|good" -> {dst, good, qty, src}: what a place lacks, for a cart or a porter to carry
 var _cart_reach_cache: Dictionary = {}
+var _haul_from: Dictionary = {}      # good -> the stores and the works that make it, as far as a cart reaches them
 
 var citizens: Array[Dictionary] = []
 var households: Array[Dictionary] = []
@@ -373,6 +382,7 @@ var tools: Array[Dictionary] = []      # each tool of each citizen's kit: {id, k
 var caravans: Array[Dictionary] = []
 var _cart_last_out: Dictionary = {}        # place id -> the minute a cart last left it (the next leaves CART_GAP_MIN after)
 var _bay_node_cache: Dictionary = {}
+var _bay_spots: Dictionary = {}            # place id -> where its bays are, in order
 var storage_containers: Array[Dictionary] = []
 var moot_slabs: Array[Dictionary] = []
 var moot_active: bool = false
@@ -901,10 +911,12 @@ func _build_nav_graph() -> void:
 	_add_nav_node("tw_well_e", Vector3(92.0, 2.8, 268.0), false, true)
 	_link_nav("tw_r276_x96", "tw_well_e", false, true)
 
-	_add_nav_node("wg_west_in", Vector3(-41.5, 1.8, 120.0), false, true)
-	_link_nav("tw_r175_x-56", "wg_west_in", false, true)
-	_add_nav_node("wg_east_in", Vector3(41.5, 1.8, 144.0), false, true)
-	_link_nav("tw_r175_x58", "wg_east_in", false, true)
+	# the two water gates are manned from the town's bank, inside the walls. (Their nodes lay in midstream, on the river's bed, and the way there went
+	# through the town wall)
+	_add_nav_node("wg_west_in", WATERGATE_WEST, false, true)
+	_link_nav("tw_r175_x-34", "wg_west_in", false, true)
+	_add_nav_node("wg_east_in", WATERGATE_EAST, false, true)
+	_link_nav("tw_r175_x34", "wg_east_in", false, true)
 
 	# NW Forest Gate (`(-72, 168)`) -> Woodcutters' Camp, NW Windmill (around outside of NW Bastion!), *Silent Cairn Meadow* (`Mೌna-Santhai`) & Northern Frontier Trail!
 	_add_nav_node("gate_nw_out", Vector3(-72.0, 2.75, 160.5), true, true)
@@ -1833,8 +1845,8 @@ func _register_all_places() -> void:
 		["sw_town_caravan_gate", "South Royal Highway Gate", Vector3(0.0, y0, 336.0), Vector3(3.5, y0, 329.5), "tw_m_328", 0, 9],
 		["sw_wall_gate_west", "West Goldroot Farm Gate", Vector3(-108.0, y0, 276.0), Vector3(-101.5, y0, 273.0), "tw_r276_x-96", 0, 7],
 		["sw_wall_gate_east", "East Orchard Gate", Vector3(108.0, y0, 276.0), Vector3(101.5, y0, 273.0), "tw_r276_x96", 0, 7],
-		["sw_watergate_west", "West Emerald-Stream Water-Gate", Vector3(-48.0, 1.8, 120.0), Vector3(-41.5, 1.8, 120.0), "wg_west_in", 0, 4],
-		["sw_watergate_east", "East Emerald-Stream Water-Gate", Vector3(48.0, 1.8, 144.0), Vector3(41.5, 1.8, 144.0), "wg_east_in", 0, 4],
+		["sw_watergate_west", "West Emerald-Stream Water-Gate", Vector3(-48.0, 1.8, 120.0), WATERGATE_WEST, "wg_west_in", 0, 4],
+		["sw_watergate_east", "East Emerald-Stream Water-Gate", Vector3(48.0, 1.8, 144.0), WATERGATE_EAST, "wg_east_in", 0, 4],
 		["sw_highway_watchtower", "Royal Pass Convoy Watchtower", Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 15.0, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), Vector3(SkywatchTerrainFlora.highway_center_x(474.0) - 7.5, SkywatchTerrainFlora.highway_elevation(474.0), 474.0), "hwy_z474", 0, 5],
 	]
 	for fp_v: Variant in fort_posts:
@@ -2706,14 +2718,14 @@ func _cart_drop_all(ct: Dictionary, now_min: float) -> void:
 		var placed_q: float = _add_clamped_stock(dst_id_c, "stock", g_d, q_d)
 		if placed_q < q_d:
 			var rem_o: float = q_d - placed_q
-			# what the place had no room for stays on the cart, which takes it on to a store with room
+			# what the place had no room for stays on the cart, which takes it on to a store with room, or back to where it was loaded
 			var fb_to: String = ""
 			var fb_room: float = 0.25
-			for fb_wh: String in ["sw_town_granary", "sw_east_granary", "sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", str(ct.get("src_id", ""))]:
-				if not places.has(fb_wh):
+			for fb_wh: String in ["sw_town_granary", "sw_east_granary", "sw_customs_warehouse", "sw_caravanserai", "sw_mesa_cliff_vault", str(ct.get("loaded_at", ""))]:
+				if not places.has(fb_wh) or (fb_to != "" and fb_wh == str(ct.get("loaded_at", ""))):
 					continue
-				var r_fb: float = _cart_room_for(fb_wh, g_d)
-				if fb_wh != dst_id_c and r_fb > fb_room:
+				var r_fb: float = _cart_room_for(fb_wh, g_d, ct)
+				if fb_wh != dst_id_c and r_fb > fb_room and _bay_free(ct, fb_wh) >= 0:
 					fb_to = fb_wh
 					fb_room = r_fb
 			if fb_to != "":
@@ -4818,6 +4830,7 @@ func _return_in_transit_goods_conservatively() -> void:
 		ct["qty"] = 0.0
 		ct["good"] = ""
 		ct["reserved"] = 0.0
+		ct["claim_q"] = 0.0
 		if str(ct["state"]) == "unloading":
 			ct["state"] = "idle"
 	for c: Dictionary in citizens:
@@ -4904,8 +4917,8 @@ func jump_to_clock(day_val: float, hour_val: float) -> void:
 	# every cart at its own depot, in a bay of its own; then half of them are about their work, part way along
 	_cart_last_out.clear()
 	for ct_h: Dictionary in carts:
-		ct_h.erase("bay")
-		ct_h.erase("bay_pid")
+		_leave_bay(ct_h)
+		_leave_bay(ct_h, "next_")
 	for ct_h2: Dictionary in carts:
 		var wait_pid: String = _cart_wait_place(ct_h2)
 		ct_h2["state"] = "idle"
@@ -6255,7 +6268,7 @@ func _plan_hauls() -> void:
 			var key_c: String = "%s|%s" % [str(ct["dst_id"]), str(ct["good"])]
 			if _haul_wants.has(key_c):
 				var w_c: Dictionary = _haul_wants[key_c] as Dictionary
-				w_c["qty"] = float(w_c["qty"]) - maxf(float(ct["qty"]), float(ct.get("want_q", 0.0)))
+				w_c["qty"] = float(w_c["qty"]) - _cart_brings(ct)
 	for c: Dictionary in citizens:
 		var pg: String = str(c.get("porter_cargo_good", ""))
 		if pg != "":
@@ -6268,13 +6281,65 @@ func _plan_hauls() -> void:
 			_haul_wants.erase(k_v)
 
 
-## a place's room for a good less what carts are already bringing it
-func _cart_room_for(pid: String, good_id: String) -> float:
+## what a cart brings to where it is bound: its load, or what it is on its way to fetch
+static func _cart_brings(ct: Dictionary) -> float:
+	return float(ct.get("claim_q", 0.0)) if str(ct["state"]) == "to_pickup" else float(ct["qty"])
+
+
+## a place's room for a good once what other carts than this one are bringing there is put away
+func _cart_room_for(pid: String, good_id: String, ct: Dictionary) -> float:
 	var r: float = get_place_remaining_units_for_good(pid, good_id)
-	for ct: Dictionary in carts:
-		if str(ct["dst_id"]) == pid and str(ct["good"]) == good_id and str(ct["state"]) in ["to_pickup", "to_dropoff"]:
-			r -= maxf(float(ct["qty"]), float(ct.get("want_q", 0.0)))
+	for o: Dictionary in carts:
+		if str(o["dst_id"]) == pid and str(o["state"]) in ["to_pickup", "to_dropoff", "unloading"] and not is_same(o, ct):
+			if str(o["good"]) == good_id:
+				r -= _cart_brings(o)
+			elif r > 0.0 and _has_hold(pid, "stock"):
+				r -= _shelf_for_another(pid, str(o["good"]), _cart_brings(o), good_id)
 	return r
+
+
+## the room for a good on the empty shelves that a load of another good will take. (A stall keeps rice or potatoes on the same shelf: each was sent for
+## as if the other were not coming, and the second to come was turned away.)
+func _shelf_for_another(pid: String, other: String, qty: float, good_id: String) -> float:
+	var fill: Array = _place_hold(pid, "stock")["fill"]
+	var secs: Array = ((places[pid] as Dictionary)["sections"] as Dictionary)["stock"]
+	var left: float = qty
+	var lost: float = 0.0
+	for i: int in range(secs.size()):
+		if str(fill[i][0]) == other:
+			left -= _sec_cap_units(secs[i], other) - float(fill[i][1])
+	for i: int in range(secs.size()):
+		if left > 0.01 and str(fill[i][0]) == "" and (secs[i]["accepts"] as Array).has(other):
+			left -= _sec_cap_units(secs[i], other)
+			if (secs[i]["accepts"] as Array).has(good_id):
+				lost += _sec_cap_units(secs[i], good_id)
+	return lost
+
+
+## what of a good lies at a place and no other cart than this one is on its way to fetch. (All the idle carts were sent for the same load: two in three
+## came for nothing.)
+func _haul_unclaimed(pid: String, good_id: String, ct: Dictionary) -> float:
+	var q: float = float(((places[pid] as Dictionary)["stock"] as Dictionary).get(good_id, 0.0))
+	for o: Dictionary in carts:
+		if str(o["src_id"]) == pid and str(o["good"]) == good_id and str(o["state"]) == "to_pickup" and not is_same(o, ct):
+			q -= float(o.get("claim_q", 0.0))
+	return q
+
+
+## what a cart may be sent to a place for: of what nobody else is coming for, all but what is gathered there for somebody: for a caravan in town that
+## buys it at this depot, or for the porters, who carry it up from the dock to the mesa's halls. (Carts took it away again as fast as others brought it:
+## the town's almanacs went to and fro between the dock and the caravanserai the whole day.)
+func _haul_avail(pid: String, good_id: String, ct: Dictionary) -> float:
+	var q: float = _haul_unclaimed(pid, good_id, ct)
+	for cv: Dictionary in caravans:
+		if q > 0.0 and str(cv["depot_id"]) == pid and str(cv["state"]) in ["inbound", "trading"] and _caravan_export_goods(str(cv["convoy_kind"])).has(good_id):
+			q -= DEPOT_EXPORT_TARGET
+			break
+	if q > 0.0 and pid == DOCK:
+		for w: Dictionary in _haul_wants.values():
+			if str(w["good"]) == good_id and str(w["dst"]) != DOCK and not _cart_reaches(str(w["dst"])):
+				q -= float(w["qty"])
+	return q
 
 
 ## the store a good is kept in (where a depot that is no store sends what was landed at it)
@@ -6300,28 +6365,27 @@ func _cart_reaches(pid: String) -> bool:
 	return ok
 
 
-## where a want is filled from: a store, or the works that make the good, nearest the place that wants it
-func _haul_source(w: Dictionary, need_cart: bool) -> String:
+## where a cart fills a want from: a store, or the works that make the good, nearest the place that wants it
+func _haul_source(w: Dictionary, ct: Dictionary) -> String:
 	var g: String = str(w["good"])
 	var dst: String = str(w["dst"])
 	if str(w.get("src", "")) != "":
 		return str(w["src"])
+	if not _haul_from.has(g):
+		var from: Array[String] = []
+		for id: String in place_ids:
+			var pl: Dictionary = places[id] as Dictionary
+			var is_src: bool = bool(pl["store"]) or (((pl["recipe"] as Dictionary).get("out", {}) as Dictionary).has(g))
+			# what is at the mesa dock is there for the porters to carry up; carts take only its exports away
+			if is_src and _cart_reaches(id) and (id != DOCK or g in ["almanacs", "brass_optics"]):
+				from.append(id)
+		_haul_from[g] = from
 	var dpos: Vector3 = (places[dst] as Dictionary)["door"] as Vector3
 	var best: String = ""
 	var best_d: float = 1e12
-	for pid: String in place_ids:
-		if pid == dst:
-			continue
+	for pid: String in _haul_from[g]:
 		var p: Dictionary = places[pid] as Dictionary
-		var is_src: bool = bool(p["store"]) or (((p["recipe"] as Dictionary).get("out", {}) as Dictionary).has(g))
-		if not is_src:
-			continue
-		# what is at the mesa dock is there for the porters to carry up; carts take only its exports away
-		if need_cart and pid == DOCK and g not in ["almanacs", "brass_optics"]:
-			continue
-		if float((p["stock"] as Dictionary).get(g, 0.0)) < 1.0:
-			continue
-		if need_cart and not _cart_reaches(pid):
+		if pid == dst or float((p["stock"] as Dictionary).get(g, 0.0)) < 1.0 or _haul_avail(pid, g, ct) < 1.0:
 			continue
 		var d: float = dpos.distance_to(p["door"] as Vector3)
 		if d < best_d:
@@ -6337,11 +6401,12 @@ func _take_haul_job(ct: Dictionary) -> Dictionary:
 		var dst: String = str(w["dst"])
 		if not _cart_reaches(dst):
 			continue
-		var src: String = _haul_source(w, true)
+		var src: String = _haul_source(w, ct)
 		if src == "" or src == dst or not _cart_reaches(src):
 			continue
-		var q: float = minf(float(w["qty"]), _cart_load_max(ct, str(w["good"])))
-		if q < 0.5:
+		var q: float = minf(minf(float(w["qty"]), _cart_load_max(ct, str(w["good"]))),
+			minf(_haul_avail(src, str(w["good"]), ct), _cart_room_for(dst, str(w["good"]), ct)))
+		if q < 0.5 or not _cart_has_bays(ct, src, dst):
 			continue
 		w["qty"] = float(w["qty"]) - q
 		if float(w["qty"]) < 0.5:
@@ -6751,13 +6816,14 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 			var sstk: Dictionary = sp["stock"] as Dictionary
 			var g_k: String = str(ct["good"])
 			var max_u: float = _cart_load_max(ct, g_k)
-			var room_dst: float = get_place_remaining_units_for_good(str(ct["dst_id"]), g_k)
-			var take_q: float = minf(max_u, minf(float(sstk.get(g_k, 0.0)), room_dst))
+			var take_q: float = minf(max_u, minf(_haul_unclaimed(str(ct["src_id"]), g_k, ct), _cart_room_for(str(ct["dst_id"]), g_k, ct)))
 			if float(ct.get("want_q", 0.0)) > 0.0:
 				take_q = minf(take_q, float(ct["want_q"]))
+			ct["claim_q"] = 0.0
 			if take_q >= 0.25:
 				sstk[g_k] = float(sstk.get(g_k, 0.0)) - take_q
 				ct["qty"] = take_q
+				ct["loaded_at"] = str(ct["src_id"])
 				ct["place_id"] = str(ct["src_id"])
 				_route_cart(ct, str(ct["dst_id"]), now_min)
 				ct["state"] = "to_dropoff"
@@ -6767,6 +6833,7 @@ func _tick_carts_and_caravans(now_min: float) -> void:
 				ct["place_id"] = str(ct["src_id"])
 				ct["state"] = "idle"
 				ct["travel_end_min"] = now_min + 3.0
+				_leave_bay(ct, "next_")
 		elif st_c == "to_dropoff":
 			if str(ct["dst_id"]) == DOCK and float(ct["qty"]) > 0.25:
 				# at the porters' dock a cart stands while they carry its load in (its drover does it if no one comes)
@@ -7106,9 +7173,10 @@ func _execute_caravan_exchange(cv: Dictionary) -> void:
 	if ckind == "royal_subsidy":
 		# the week's supplies, landed in parts through its stay
 		var parts_left: float = float(maxi(1, int(cv.get("exch_left", 0)) + 1))
+		# (not what it has bought here: it landed that again at the next part of its trade)
 		var held_g: Dictionary = {}
 		for sec: Dictionary in _cv_load(cv):
-			if str(sec["good"]) != "":
+			if str(sec["good"]) != "" and not (CARAVAN_TRADE[ckind]["out"] as Array).has(str(sec["good"])):
 				held_g[str(sec["good"])] = true
 		for g_r: Variant in held_g.keys():
 			_unload_caravan(cv, dep, str(g_r), _cv_held(cv, str(g_r)) / parts_left)
@@ -7183,9 +7251,9 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 		if k_s in ["field", "orchard", "forestry"]:
 			var stk: Dictionary = p["stock"] as Dictionary
 			for gk: String in ALL_GOODS:
-				if float(stk.get(gk, 0.0)) >= 4.0:
+				if float(stk.get(gk, 0.0)) >= 4.0 and _haul_avail(pid, gk, ct) >= 4.0:
 					var cand_dst: String = "sw_mesa_cliff_vault" if gk == "charcoal_fuel" else ("sw_east_granary" if float((p["pos"] as Vector3).x) > 105.0 else "sw_town_granary")
-					if _cart_room_for(cand_dst, gk) >= 2.0:
+					if _cart_room_for(cand_dst, gk, ct) >= 2.0 and _cart_has_bays(ct, pid, cand_dst):
 						best_src = pid
 						best_good = gk
 						best_dst = cand_dst
@@ -7230,7 +7298,7 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 			var d_c: String = str(pick_r[1])
 			var g_c: String = str(pick_r[2])
 			var s_av: float = float(((places[s_c] as Dictionary)["stock"] as Dictionary).get(g_c, 0.0))
-			if s_av >= 2.0 and _cart_room_for(d_c, g_c) >= 1.5:
+			if s_av >= 2.0 and _haul_avail(s_c, g_c, ct) >= 2.0 and _cart_room_for(d_c, g_c, ct) >= 1.5 and _cart_has_bays(ct, s_c, d_c):
 				best_src = s_c
 				best_dst = d_c
 				best_good = g_c
@@ -7239,7 +7307,7 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 	if best_src == "":
 		# nothing to haul: beast carts wait at the Caravanserai Cart Yard; handcarts wait near their home warehouse
 		var wait_id: String = _cart_wait_place(ct)
-		if wait_id != "" and places.has(wait_id) and str(ct.get("place_id", "")) != wait_id and not immediate_midroute:
+		if wait_id != "" and places.has(wait_id) and str(ct.get("place_id", "")) != wait_id and not immediate_midroute and _bay_free(ct, wait_id) >= 0:
 			ct["good"] = ""
 			ct["qty"] = 0.0
 			_route_cart(ct, wait_id, now_min)
@@ -7249,20 +7317,21 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 		ct["travel_end_min"] = now_min + 6.0
 		return
 
+	# what it is sent for is spoken for from now on, at both ends
+	var take0: float = minf(_cart_load_max(ct, best_good), minf(_haul_avail(best_src, best_good, ct), _cart_room_for(best_dst, best_good, ct)))
+	if float(ct.get("want_q", 0.0)) > 0.0:
+		take0 = minf(take0, float(ct["want_q"]))
+	ct["claim_q"] = 0.0
 	ct["src_id"] = best_src
 	ct["dst_id"] = best_dst
 	ct["good"] = best_good
 	var cur_pl: String = str(ct["place_id"])
 	if cur_pl == best_src:
 		var src_stk: Dictionary = (places[best_src] as Dictionary)["stock"] as Dictionary
-		var max_u0: float = _cart_load_max(ct, best_good)
-		var room_d0: float = get_place_remaining_units_for_good(best_dst, best_good)
-		var take0: float = minf(max_u0, minf(float(src_stk.get(best_good, 0.0)), room_d0))
-		if float(ct.get("want_q", 0.0)) > 0.0:
-			take0 = minf(take0, float(ct["want_q"]))
 		if take0 >= 0.25:
 			src_stk[best_good] = float(src_stk.get(best_good, 0.0)) - take0
 			ct["qty"] = take0
+			ct["loaded_at"] = best_src
 			_route_cart(ct, best_dst, now_min)
 			ct["state"] = "to_dropoff"
 		else:
@@ -7273,7 +7342,9 @@ func _dispatch_idle_cart(ct: Dictionary, now_min: float, immediate_midroute: boo
 			return
 	else:
 		ct["qty"] = 0.0
+		ct["claim_q"] = take0
 		_route_cart(ct, best_src, now_min)
+		_take_bay(ct, best_dst, _bay_free(ct, best_dst), "next_")
 		ct["state"] = "to_pickup"
 
 	if immediate_midroute and float(ct["path_total_m"]) > 10.0:
@@ -7313,7 +7384,8 @@ func _route_vehicle(v: Dictionary, src_place: String, dst_place: String, now_min
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Bays and lanes. A cart stands in a bay of its own at a depot (the lowest free, kept until it leaves) and drives from
+# Bays and lanes. A cart stands in a bay of its own at a depot (the lowest free, kept until it leaves; the one it brings
+# its load to is kept for it from when it sets out to fetch the load: _dispatch_idle_cart) and drives from
 # its bay to the road, along the road, and into its bay at the other end: where it is drawn is always a point of a way
 # it is driving, or the bay it stopped in. (Before, a way ended at the depot's road node and the cart was then drawn
 # in a bay up to 45 m off, some of them inside buildings; and a cart waiting for work was drawn creeping along the
@@ -7326,18 +7398,67 @@ func _cart_wait_place(ct: Dictionary) -> String:
 	return "sw_serai_cart_yard"
 
 
+func _bay_count(pid: String) -> int:
+	return int(CART_BAYS.get(pid, CART_BAYS_ELSEWHERE))
+
+
+## the lowest bay of a depot that is free for this cart, or -1: one that no other cart has, or is to have when it has fetched its load, there or at
+## another depot on the same ground
+func _bay_free(ct: Dictionary, pid: String) -> int:
+	if not _bay_spots.has(pid):
+		var spots := PackedVector2Array()
+		for k: int in range(_bay_count(pid)):
+			var at: Vector3 = _depot_dock_slot(pid, k)["pos"]
+			spots.append(Vector2(at.x, at.z))
+		_bay_spots[pid] = spots
+	var taken := PackedVector2Array()
+	for o: Dictionary in carts:
+		if not is_same(o, ct):
+			for which: String in ["", "next_"]:
+				if o.has(which + "bay"):
+					taken.append(o[which + "bay_at"])
+	var bays: PackedVector2Array = _bay_spots[pid]
+	for i: int in range(bays.size()):
+		var free: bool = true
+		for t: Vector2 in taken:
+			if t.distance_to(bays[i]) < BAY_APART_M:
+				free = false
+				break
+		if free:
+			return i
+	return -1
+
+
+## a cart has this bay from now on: the one it stands in or drives to, or ("next_") the one it goes to from there
+func _take_bay(ct: Dictionary, pid: String, i: int, which: String = "") -> void:
+	if i < 0:
+		return
+	var at: Vector3 = _depot_dock_slot(pid, i)["pos"]
+	ct[which + "bay_pid"] = pid
+	ct[which + "bay"] = i
+	ct[which + "bay_at"] = Vector2(at.x, at.z)
+
+
+func _leave_bay(ct: Dictionary, which: String = "") -> void:
+	for k: String in ["bay", "bay_pid", "bay_at"]:
+		ct.erase(which + k)
+
+
+## whether a cart can stand where it is to load and where it is to bring it
+func _cart_has_bays(ct: Dictionary, src: String, dst: String) -> bool:
+	return (str(ct.get("bay_pid", "")) == src or _bay_free(ct, src) >= 0) and _bay_free(ct, dst) >= 0
+
+
 func _cart_bay(ct: Dictionary, pid: String) -> int:
 	if str(ct.get("bay_pid", "")) == pid and ct.has("bay"):
 		return int(ct["bay"])
-	var used: Dictionary = {}
-	for o: Dictionary in carts:
-		if o != ct and str(o.get("bay_pid", "")) == pid and o.has("bay"):
-			used[int(o["bay"])] = true
-	var i: int = 0
-	while used.has(i):
-		i += 1
-	ct["bay_pid"] = pid
-	ct["bay"] = i
+	var i: int = int(ct["next_bay"]) if str(ct.get("next_bay_pid", "")) == pid and ct.has("next_bay") else _bay_free(ct, pid)
+	if i < 0:
+		# (nobody is sent where there is none)
+		metrics["carts_without_bay"] = int(metrics.get("carts_without_bay", 0)) + 1
+		i = _bay_count(pid) - 1
+	_leave_bay(ct, "next_")
+	_take_bay(ct, pid, i)
 	return i
 
 
@@ -7479,8 +7600,7 @@ func _route_cart(ct: Dictionary, dst_pid: String, now_min: float) -> void:
 	for p_o: Variant in out_way:
 		pts.append(p_o as Vector3)
 	var a_node: String = _bay_road_node(from_pid, from_bay)
-	ct.erase("bay")
-	ct.erase("bay_pid")
+	_leave_bay(ct)
 	var bay: int = _cart_bay(ct, dst_pid)
 	var slot: Dictionary = _depot_dock_slot(dst_pid, bay)
 	for nid: String in find_nav_route(a_node, _bay_road_node(dst_pid, bay), true):
@@ -7685,11 +7805,9 @@ func _depot_dock_slot(pid: String, slot_idx: int) -> Dictionary:
 	var p: Vector3
 	var yaw: float = 0.0
 	if pid == DOCK:
-		# the freight apron: two columns either side of an aisle, facing the dock (the caravan's lane is west of them)
-		if slot_idx < 5:
-			p = Vector3(-22.0 if slot_idx % 2 == 0 else -12.4, 4.52, 86.0 + float(int(slot_idx / 2)) * 6.5)
-		else:
-			p = Vector3(-22.0, 4.52, 86.0 + float(slot_idx - 2) * 6.5)
+		# the freight apron: two columns either side of an aisle, facing the dock (the caravan's lane is west of them), the east one clear of the foot of
+		# the stair. Five carts have room: beyond them are the way in, the trees on the bank and the river
+		p = Vector3(-22.0 if slot_idx % 2 == 0 else -13.3, 4.52, 86.0 + float(int(slot_idx / 2)) * 6.5)
 		yaw = PI
 	elif pid == "sw_caravanserai":
 		# on the ring road north of where the caravans stand (the serai's own walls are west of x = 88)
