@@ -4,6 +4,7 @@ extends RefCounted
 ## is at one of them. The officers have never been told which. The Library: two storeys of cedar, two wheels of books that turn when they are leant on, and on the
 ## ceiling the whole Song in one line, wound inward until it breaks off, where the light comes in. Axes: the zone's own (-43, 4.5, 193): x east, z south.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -105,6 +106,8 @@ static func _divan(z: Node3D) -> void:
 	k.prism("blk", Cd.ring(48, 1.98), 0.0, 0.40)
 	k.band("gilt", Cd.ring(48, 1.99), Cd.ring(48, 1.90), 0.405)
 	k.put(Craft.realm(k, 1.88), Transform3D(Basis.IDENTITY, Vector3(0, 0.40, 0)))
+	k.put(Cats.cat(k, "round", 4), Transform3D(Basis(Vector3.UP, 0.7), Vector3(0.04, 0.405, -1.24)))      # (on the lake)
+	z.thing({"id": "divan.cat", "p": Vector3(c.x + 0.04, 0.5, c.y - 1.24), "kind": "look", "reach": 3.4})
 	k.sol_cyl(Vector3.ZERO, 1.98, 0.62)
 	# what lies on it: papers, ink, a cup of oil before each, books
 	z.mats.call("like", "council.0", "page.a", {"size": Vector2(0.20, 0.30), "fresh": 40.0})
@@ -340,7 +343,7 @@ static func _ante(z: Node3D) -> void:
 	var pane := Cd.rect2(9.6, -18.5, 13.2, -5.5)
 	var r := Rooms.dress(z, "divan.ante", {
 		"floor": {"key": "wal", "border": [[0.32, "beam.k"], [0.03, "brass"]]},
-		"bands": [[0.0, 0.2, "basp"], [0.2, 1.1, "marq"], [1.1, 1.15, "gilt.2"], [1.15, 4.7, "da.#c48a22"], [4.7, 4.74, "gilt.2"], [4.74, 5.4, "ink.r"], [5.4, 99.0, "ta.#7c2618"]],
+		"bands": [[0.0, 0.2, "basp"], [0.2, 1.1, "marq"], [1.1, 1.15, "gilt.2"], [1.15, 4.7, "da.#7b6a47"], [4.7, 4.74, "gilt.2"], [4.74, 5.4, "ink.r"], [5.4, 99.0, "ta.#7c2618"]],
 		"frieze": {"ids": ["savage"], "y": 4.80, "h": 0.55, "key": "ink.r"},
 		"door": {"o": {"orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "lq.bk"], [0.05, 0.05, "gilt"]], "rev": "wal"}},
 		"wall": [], "corn": {"mould": "wal", "h": 0.24, "d": 0.16}, "ceil": {"k": "none"}}, {"bare": [1]})
@@ -354,7 +357,7 @@ static func _ante(z: Node3D) -> void:
 		k.plate(key, Cd.rect2(-1.8, -1.625, 1.8, 1.625), 0.0, {"pic": true})
 		k.pop()
 		k.bx("gilt", 9.6, 5.94, z0 - 0.05, 13.2, 6.03, z0 + 0.05, 0.0, "tew")
-	z.area(Vector3(11.4, 5.85, -12.0), Vector3(0, -1, 0), 3.2, 12.0, Color(1.0, 0.86, 0.62), 1.15, 11.0, {"role": "day", "gi": 1.6, "fog": 0.7, "spec": 0.5})
+	z.area(Vector3(11.4, 5.85, -12.0), Vector3(0, -1, 0), 3.2, 12.0, Color(1.0, 0.90, 0.72), 0.55, 11.0, {"role": "day", "gi": 1.6, "fog": 0.7, "spec": 0.12})
 	Rooms.flat_hole(z.sh, "shade", Cd.inset(r["poly"], -0.6), PackedVector2Array(), 6.3, true)
 	# the counting frame, six metres of it, and what is needed to work it
 	Sets.on(z, r, 1, func(_L: float) -> void:
@@ -546,6 +549,8 @@ static func _library(z: Node3D) -> void:
 	k.band("gilt", Cd.ring(48, 1.64), Cd.ring(48, 1.56), 0.787)
 	k.sol_cyl(Vector3.ZERO, 1.62, 0.79)
 	_great_book(k)
+	k.put(Cats.cat(k, "half", 2), Transform3D(Basis(Vector3.UP, 2.2), Vector3(0.34, 0.866, 0.22)))      # (on the page that is wanted, in the one piece of sun)
+	z.thing({"id": "divan.cat.book", "p": Vector3(c.x + 0.34, 0.95, c.y + 0.22), "kind": "look", "reach": 2.6})
 	k.pop()
 	Sets.round_seats(z, r, 0.0, 0.0, 2.25, 6, ["vt.nv", "vt.cr", "da.go"], 0.5, 0.66)
 	# the two wheels: what is so, and what is said. The same shelves, and the same backs to the books: only the lacquer tells which is which, to whoever has been told

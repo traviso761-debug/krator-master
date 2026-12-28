@@ -172,7 +172,7 @@ static func _gold(z: Node3D) -> void:
 static func _saffron(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.saffron", {
-		"floor": {"key": "plank", "border": [[0.32, "maho"], [0.04, "brass"]]},
+		"floor": {"key": "floorw", "border": [[0.32, "maho"], [0.04, "brass"]]},
 		"bands": [[0.0, 0.2, "maho"], [0.2, 2.5, "oak"], [2.5, 2.6, "gilt"], [2.6, 4.6, SAFFRON], [4.6, 5.3, "ink.k"], [5.3, 99.0, SAFFRON]],
 		"frieze": {"ids": ["ancestral"], "y": 4.63, "h": 0.64, "key": "ink.k"},
 		"wall": [], "corn": {"steps": ["wd.#27505a", "lq.cr"], "n": 3, "dx": 0.13, "dy": 0.14, "gold": "gilt"},

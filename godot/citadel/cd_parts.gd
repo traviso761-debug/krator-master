@@ -20,7 +20,61 @@ static func turn(p: Cd, key: String, prof: Array, seg := 20, at := Vector3.ZERO)
 	p.pop()
 
 
+## a blanket folded up, w broad and d deep, as it is laid at the foot of a bed: one sees its folds in front, and that it is soft
+static func folded(k: Cd, key: String, w := 0.66, d := 0.40, layers := 4, thick := 0.027) -> String:
+	var nm := "folded_%s_%d_%d_%d" % [key, roundi(w * 100), roundi(d * 100), layers]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 50.0)
+	var line: Array = []      # its section, from the lowest layer's back to the topmost one's: x out of the fold, y up
+	for i in layers:
+		var s := 1.0 if i % 2 == 0 else -1.0
+		var y := thick * (i + 0.5)
+		var e := d * 0.5 - 0.004 * ((i * 7) % 3)
+		for q in 5:
+			line.append(Vector2(s * lerpf(-e, e, q / 4.0), y))
+		if i < layers - 1:
+			for q in range(1, 5):
+				var a := PI * q / 5.0
+				line.append(Vector2(s * (e + sin(a) * thick * 0.62), y + thick * 0.5 * (1.0 - cos(a))))
+	var rows: Array = []
+	for i in line.size():
+		var row := PackedVector3Array()
+		for j in 13:
+			var u := j / 12.0
+			var pt: Vector2 = line[i]
+			var soft := pow(absf(u * 2.0 - 1.0), 5.0)
+			var y := pt.y * (1.0 - 0.10 * soft) + 0.0035 * sin(u * 9.0 + pt.x * 6.0) * pt.y / (thick * layers)
+			row.append(Vector3((u - 0.5) * w, y, pt.x + 0.006 * sin(u * 7.0 + i * 0.4)))
+		rows.append(row)
+	p.sheet(key, rows, false, 1.0, true)
+	for s: float in [-1.0, 1.0]:      # (its sides: the layers' edges)
+		for i in layers:
+			p.bx(key, minf(s * w * 0.499, s * w * 0.46), thick * i + 0.003, -d * 0.48, maxf(s * w * 0.499, s * w * 0.46), thick * (i + 1) - 0.004, d * 0.48, 0.008)
+	return nm
+
+
 # ------------------------------------------------------------------ cloth
+## a wall lined with cloth in knife pleats, from x0 to x1 and y0 to y1 in the wall's own frame: each comes out `deep` over its width and goes straight back under the next
+static func pleats(k: Cd, key: String, x0: float, x1: float, y0: float, y1: float, pitch := 0.14, deep := 0.046) -> void:
+	var n := maxi(1, roundi((x1 - x0) / pitch))
+	var p := (x1 - x0) / n
+	var g := RandomNumberGenerator.new()
+	g.seed = hash([key, snappedf(x0, 0.01), n])
+	var edge := x0
+	for i in n:
+		var to := x0 + p * (i + 1) + (g.randf_range(-0.09, 0.09) * p if i < n - 1 else 0.0)
+		var d := deep * g.randf_range(0.80, 1.12)
+		var low := PackedVector3Array()
+		var high := PackedVector3Array()
+		for q: Array in [[0.0, 0.010], [0.30, 0.42 * d], [0.68, 0.84 * d], [1.0, d]]:      # (it is not flat: it is drawn over the one beneath)
+			low.append(Vector3(lerpf(edge, to, q[0]), y0, float(q[1]) * 1.06 + 0.002))
+			high.append(Vector3(lerpf(edge, to, q[0]), y1, q[1]))
+		k.sheet(key, [low, high], false, 1.0)
+		k.sheet(key, [PackedVector3Array([low[3], Vector3(to - 0.004, y0, 0.008)]), PackedVector3Array([high[3], Vector3(to - 0.004, y1, 0.008)])], false, 1.0)
+		edge = to
+
+
 ## a cloth w by h, its head at y = 0 and its foot at -h, nx by ny; `f` (u 0..1, v 0..1) -> the point of it. UV: its picture (or metres)
 static func cloth(p: Cd, key: String, w: float, h: float, nx: int, ny: int, f: Callable, metres := false, both := false) -> void:
 	var P: Array = []

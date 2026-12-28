@@ -83,9 +83,10 @@ func _physics_process(_dt: float) -> bool:
 			beds.append({"zone": id, "p": v3(t * (q[0] as Vector3)), "feet": v3(t.basis * (q[1] as Vector3)), "o": q[2]})
 		for q: Dictionary in z.get("props"):
 			props.append({"zone": id, "key": q["key"], "p": v3(t * (q["p"] as Vector3)), "yaw": snappedf(rad_to_deg(float(q["ry"]) + t.basis.get_euler().y), 0.1)})
+	var leaves: Node = host.get("doors")
 	for n: Node in host.find_children("*", "CollisionShape3D", true, false):
 		var c: CollisionShape3D = n
-		if c.disabled or c.shape == null:
+		if c.disabled or c.shape == null or leaves != null and leaves.is_ancestor_of(c) and c.get_parent() is AnimatableBody3D:      # (a door that is shut gives way to whoever lives here)
 			continue
 		var pts := PackedVector3Array()
 		if c.shape is BoxShape3D:

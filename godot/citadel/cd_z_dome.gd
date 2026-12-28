@@ -7,6 +7,7 @@ extends RefCounted
 ## rivers of Paradise: water, milk, honey and wine.
 ## Axes: the zone's own, turned: x to the door (south-east), z to the dais (south-west), so the great arch is at -z; the floor at 0.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -773,6 +774,9 @@ static func _river(z: Node3D, q: Vector2, still: String, falls: String, id: Stri
 		k.put(Parts.hanging(k, hue, 0.62, 5.6, "gilt"), Transform3D(Basis.IDENTITY, Vector3(3.08 * s, 2.3, 0.02)))
 	z.omni((k.xf as Transform3D) * Vector3(0, 4.4, 2.2), WARM, 1.5, 9.0, {"role": "eve", "by": 0.45, "gi": 1.0, "fog": 0.4, "spec": 1.2, "name": "River_" + id})
 	z.thing({"id": "dome.river." + id, "p": (k.xf as Transform3D) * Vector3(0, 0.7, 2.4), "kind": "use", "reach": 2.6})
+	if id == "milk":
+		k.put(Cats.cat(k, "sits", 1), Transform3D(Basis(Vector3.UP, PI + 0.24), Vector3(1.15, 0.0, 3.02)))
+		z.thing({"id": "dome.cat", "p": (k.xf as Transform3D) * Vector3(1.15, 0.25, 3.02), "kind": "look", "reach": 2.4})
 	k.pop()
 
 
@@ -967,7 +971,7 @@ static func _lattice(z: Node3D) -> void:
 		"at": {"dome.hall": {"orders": [[0.05, -0.05, "gilt"], [0.28, 0.05, "basp"], [0.04, 0.06, "gilt"]], "rev": NIGHT, "deep": 0.95}, "harem.golden": {"orders": [[0.05, -0.05, "gilt"], [0.28, 0.05, "basp"], [0.04, 0.06, "gilt"]], "rev": "ta.go", "deep": 0.6}},
 		"cut": ["harem.golden"], "wall": [],
 		"corn": {"honey": ["basp", "gilt.2"], "edge": "gilt", "tiers": 2, "wide": 0.40, "hi": 0.28, "out": 0.20},
-		"ceil": {"k": "tent", "keys": ["sk.#2b2723", "sk.#38332d"], "sag": 0.35}}, {"win": {1: win}})
+		"ceil": {"k": "tent", "keys": ["sk.#2b2723", "sk.#38332d"], "h": 0.72, "sag": 0.30}}, {"win": {1: win}})      # (its crown stays under the lid and in the reach of the room's own light)
 	Rooms.shade_top(z, r["poly"], 6.8)
 	Sets.carpet(z, r, "rg.still", 3.6, 5.4, 0.2, -6.0, 0.0)
 	Sets.carpet(z, r, "rg.still", 3.6, 5.4, 0.2, 6.0, 0.0)
@@ -982,7 +986,7 @@ static func _lattice(z: Node3D) -> void:
 	Sets.hung(z, r, "glass", 0.0, 6.0, 5.6, 2.1, 3.2, 10.0, {"glow": "g.oil", "role": {}, "shadow": true, "col": Color(1.0, 0.78, 0.50)})
 	for s: float in [-9.6, -2.9, 2.9, 9.6]:
 		Sets.arm(z, r, 3, s, 2.05, 0.85, 6.0, {"role": {}, "col": Color(1.0, 0.76, 0.46)})
-	z.probe(Rooms.p3(r, 0, 3.0, 0), Vector3(7.4, 6.2, 24.2), {"box": true, "interior": true, "off": Vector3(-1.0, -0.8, 0)})
+	z.probe(Rooms.p3(r, 0, 3.4, 0), Vector3(7.4, 7.0, 24.2), {"box": true, "interior": true, "off": Vector3(-1.0, -0.8, 0)})
 	z.thing({"id": "dome.behind", "p": Rooms.p3(r, 2.4, 1.6, -6.0), "kind": "look"})
 	# in the corner somebody has turned back the silk, so that one sees from the cushions what is under it
 	Sets.on(z, r, 1, func(L: float) -> void: House.behind(k, 0.012 - L * 0.5, 1.0, 0.932, "da.#4d443a"))

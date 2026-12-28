@@ -36,6 +36,7 @@ static func build(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ the confectioner's
 const MID := Vector2(-11.0, 12.6)
+const VIOLET := "lw.#5d5169"      # (what they use for the violets. Beside white, sugar is not white)
 const SCALE := 1.0 / 55.0
 const BOARD := 0.94
 const SHOWN := ["talar", "decree", "waiting", "feast", "spine", "wheel", "sultan", "divan", "cups", "upper", "tower"]
@@ -43,7 +44,7 @@ const SHOWN := ["talar", "decree", "waiting", "feast", "spine", "wheel", "sultan
 
 static func _sweet(z: Node3D) -> void:
 	var k: Cd = z.k
-	Old.room(z, "kitchen.sweet", {"xs": [-19.0, -13.6667, -8.3333, -3.0], "zs": [6.2, 10.4667, 14.7333, 19.0], "y": 2.9, "rise": Vector2(1.45, 1.35), "wall": {"old": 2.0, "e": 0.55, "reach": 5.0, "seed": 303}, "vault": {"n": 10},
+	Old.room(z, "kitchen.sweet", {"xs": [-19.0, -13.6667, -8.3333, -3.0], "zs": [6.2, 10.4667, 14.7333, 19.0], "y": 2.9, "rise": Vector2(1.45, 1.35), "wall": {"old": 2.0, "lime": VIOLET, "e": 0.55, "reach": 5.0, "seed": 303}, "vault": {"n": 10, "key": VIOLET},
 		"more": {0: [Old.lamp(-6.4).merged({"x": -6.4})], 2: [Old.lamp(6.0).merged({"x": 6.0})]}})
 	z.bounce(Vector3(-11.0, 2.9, 12.6), Vector3(16.6, 6.4, 13.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.probe(Vector3(-11.0, 2.8, 12.6), Vector3(16.0, 6.2, 12.8), {"box": true, "interior": true, "off": Vector3(2.4, -0.8, 2.0), "ambc": Color(0.74, 0.66, 0.58), "ambe": 0.06})
@@ -195,7 +196,7 @@ static func _pulled(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ the scullery
 static func _wash(z: Node3D) -> void:
 	var k: Cd = z.k
-	var WALLS := {"old": 2.0, "keys": ["kit.w"], "lime": "lime.w", "e": 0.8, "reach": 6.5, "lamps": {}, "seed": 909}
+	var WALLS := {"old": 0.88, "keys": ["kit.w"], "lime": "shards", "e": 0.8, "reach": 6.5, "lamps": {}, "seed": 909}
 	Old.room(z, "kitchen.wash", {"xs": [-1.8, 5.1333, 12.0667, 19.0], "zs": [6.2, 12.6, 19.0], "y": 2.9, "rise": Vector2(1.45, 1.45), "wall": WALLS, "floor": "flag.w", "col": "kit.w", "vault": {"n": 12}, "skip": ["street.smoke"],
 		"more": {
 			1: [{"x": 8.6 - 12.6, "y": 0.60, "w": 1.5, "h": 2.2, "head": "flat", "orders": [[0.18, -0.05, "old.d"]], "rev": "old.d", "deep": 2.35, "sill": "old.p", "open": true},
@@ -208,6 +209,7 @@ static func _wash(z: Node3D) -> void:
 	z.probe(Vector3(8.6, 2.8, 12.6), Vector3(20.8, 6.2, 12.8), {"box": true, "interior": true, "off": Vector3(0.4, -0.4, 3.0), "ambc": Color(0.70, 0.71, 0.70), "ambe": 0.12})
 	for q: Array in [[8.6, 1.7, 1.4, 2.0, 1.7], [12.0, 2.15, 1.0, 1.5, 1.1], [16.0, 1.5, 2.2, 2.4, 2.1]]:
 		z.area(Vector3(18.92, q[1], q[0]), Vector3(-1, -0.12, 0).normalized(), q[2], q[3], COOL, q[4], 24.0, {"role": "day", "spec": 0.16, "fog": 0.4})
+	z.omni(Vector3(8.0, 4.3, 12.6), COOL, 1.5, 15.0, {"role": "day", "spec": 0.0, "fog": 0.0, "att": 0.6})      # (what the pale vaults give back: without it the towers are lit from the floor only)
 	z.glass_sun("Wash0", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.5, 16.0)), 2.3, 2.5, "gl_open", 70.0, Vector3(-1.8, 0.0, 6.2), Vector3(19.0, 5.6, 19.0), {"k": 0.0008, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 8.0, "sat": 1.0})
 	z.glass_sun("Wash1", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.7, 8.6)), 1.5, 2.2, "gl_open", 70.0, Vector3(-1.8, 0.0, 6.2), Vector3(19.0, 5.6, 19.0), {"k": 0.0008, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 8.0, "sat": 1.0})
 	for q: Array in [[1.6, 9.4], [8.6, 15.8]]:
@@ -306,7 +308,7 @@ static func _sinks(z: Node3D, k: Cd) -> void:
 			for j in int((L - 0.16) / 0.178):
 				if (j * 7 + i * 13) % 29 == 5:
 					continue
-				k.put(_onedge(k), Transform3D(Basis(Vector3.UP, 0.52 + 0.03 * sin(j * 3.1)), Vector3(0.17 + 0.178 * j, y + 0.014, 0.27)))
+				k.put(_onedge(k), Transform3D(Basis(Vector3.UP, 1.36 + 0.05 * sin(j * 3.1 + i)), Vector3(0.17 + 0.178 * j, y + 0.014, 0.27)))
 		k.bx("wal.o", 0.0, 0.72, 0.015, L, 2.34, 0.045, 0.004, "n")
 		for x: float in [0.0, L * 0.5, L]:
 			k.bx("wal.o", x - 0.025, 0.70, 0.02, x + 0.025, 2.36, 0.46, 0.006)
@@ -316,6 +318,7 @@ static func _sinks(z: Node3D, k: Cd) -> void:
 			k.bx("old.d", x - 0.14, 0.0, 0.06, x + 0.14, 0.582, 0.54, 0.02, "tb")
 		k.sol_box(0.0, 0.0, 0.0, L, 2.3, 0.62)
 		k.pop()
+	z.thing({"id": "kitchen.shards", "p": Vector3(8.9, 1.75, 18.96), "kind": "look", "reach": 3.4})
 	z.thing({"id": "kitchen.sinks", "p": Vector3(-1.0, 1.0, 12.6), "kind": "use", "reach": 3.0})
 	# half way through it a small shelf, and what has been left on it, from up there and from down here
 	k.bx("wal.p", 19.92, 1.40, 9.10, 20.34, 1.424, 9.352, 0.004, "s")

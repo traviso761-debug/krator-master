@@ -8,6 +8,7 @@ extends RefCounted
 ## The confectioner's, the scullery and the larders are in cd_kitchen_rooms.gd.
 
 const Cd := preload("res://citadel/cd_kit.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -402,6 +403,8 @@ static func _brook(z: Node3D) -> void:
 	rng.seed = 23
 	for j in 23:
 		k.put("trout", Transform3D(Basis(Vector3.UP, PI * 0.5 + rng.randf_range(-0.12, 0.12)).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3)), Vector3(lerpf(T0 + 0.6, T1 - 0.5, (j + rng.randf_range(0.1, 0.9)) / 23.0), TOP - 0.112, AXIS + rng.randf_range(-0.11, 0.11))))
+	k.put(Cats.cat(k, "sits", 3), Transform3D(Basis(Vector3.UP, PI + 0.3), Vector3(T1 - 0.62, TOP, AXIS + CW + 0.22)))      # (everything comes past here in the end)
+	z.thing({"id": "kitchen.cat", "p": Vector3(T1 - 0.62, TOP + 0.2, AXIS + CW + 0.22), "kind": "look", "reach": 2.4})
 	# the block at its head, the spout, and the sixth fire
 	k.push(Transform3D(Basis.IDENTITY, Vector3(T0 - 0.66, 0, AXIS)))
 	k.taper("kit", Cd.rect2(-0.72, -0.86, 0.66, 0.86), 0.0, Cd.rect2(-0.62, -0.72, 0.60, 0.72), 1.12, {"top": false})

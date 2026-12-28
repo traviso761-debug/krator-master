@@ -676,6 +676,8 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 				k.flat(str(c["board"]), q, y, false)
 		"tent":
 			k.tent(c["keys"], top, y, m, c.get("h", 1.6), c.get("sag", 0.35), c.get("split", 2), c.get("ring", 0.25))
+			var R := float(c.get("ring", 0.25))      # (and a boss under the ring they are gathered in)
+			k.lathe_at(str(c.get("rim", "gilt")), m, PackedVector2Array([Vector2(0.0, y + float(c.get("h", 1.6)) - 0.20), Vector2(0.030, y + float(c.get("h", 1.6)) - 0.17), Vector2(0.045, y + float(c.get("h", 1.6)) - 0.11), Vector2(R * 0.72, y + float(c.get("h", 1.6)) - 0.075), Vector2(R + 0.05, y + float(c.get("h", 1.6)) - 0.045), Vector2(R + 0.05, y + float(c.get("h", 1.6)) + 0.02), Vector2(0.0, y + float(c.get("h", 1.6)) + 0.03)]), 24)
 			k.sweep(str(c.get("rim", "gilt")), top, PackedVector2Array([Vector2(0, -0.10), Vector2(0.05, -0.08), Vector2(0.05, 0.02)]), y, {"closed": true})
 			shade_top(z, r["poly"], r["y"] + r["h"] + 0.4)
 			return

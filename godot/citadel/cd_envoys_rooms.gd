@@ -746,12 +746,23 @@ static func _fern(k: Cd, p: Vector2, h: float, rng: RandomNumberGenerator) -> vo
 # ------------------------------------------------------------------ Voth: a violet dark, and a bowl of gold
 static func voth(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Rooms.dress(z, "envoys.voth", {"floor": {"key": "obs", "border": [[0.4, "porph"]]}, "bands": [[0.0, 0.50, "porph", 0.03], [0.50, 4.30, "ta.#5a3376"], [4.30, 4.36, "gbeat", 0.012], [4.36, 99.0, "br.purp"]],
+	var r := Rooms.dress(z, "envoys.voth", {"floor": {"key": "obs", "border": [[0.4, "porph"]]}, "bands": [[0.0, 1.04, "porph", 0.03], [1.04, 1.10, "gbeat", 0.034], [1.10, 4.30, "ta.#2c1733"], [4.30, 4.36, "gbeat", 0.066], [4.36, 99.0, "br.purp"]],
 		"door": {"g": {"head": "flat", "orders": [[0.20, -0.05, "porph"]], "rev": "porph"}}, "ceil": {"k": "flat", "key": "ta.#2c1240"}})
+	# (he has had the walls lined with silk from home, from the porphyry to the brocade, in pleats a hand wide: he says that at Voth one does not look at a wall)
+	for j in 4:
+		var w: Dictionary = r["walls"][j]
+		Sets.on(z, r, j, func(L: float) -> void:
+			var x := -L * 0.5
+			for run: Vector2 in Rooms.clear_of(L, w["ops"], 1.10, 4.30, 0.10):
+				Parts.pleats(k, "sk.#38203f", x + run.x, x + run.y, 1.10, 4.30)
+			for op: Dictionary in w["ops"]:      # and over his door as well
+				var up := float(op.get("y", 0.0)) + float(op["h"]) + 0.32
+				if up < 4.0:
+					Parts.pleats(k, "sk.#38203f", x + float(op["s"]) - Rooms.half(op) - 0.10, x + float(op["s"]) + Rooms.half(op) + 0.10, up, 4.30))
 	Sets.on(z, r, 2, func(_L: float) -> void:
 		# a dish as wide as two men are long, beaten out of one sheet. One lamp stands before it, and it lights the room
 		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 2.55, 0.34)))
-		k.lathe("goldm", PackedVector2Array([v2(1.86, 0.0), v2(1.70, -0.10), v2(1.40, -0.19), v2(1.0, -0.26), v2(0.5, -0.30), v2(0.0, -0.31)]), 72, 0.0, TAU, true)
+		k.lathe("goldm", PackedVector2Array([v2(1.86, 0.0), v2(1.70, -0.10), v2(1.40, -0.19), v2(1.0, -0.26), v2(0.5, -0.30), v2(0.0, -0.31)]), 72)
 		k.lathe("gbeat", PackedVector2Array([v2(1.86, 0.0), v2(1.89, 0.012), v2(1.905, 0.0), v2(1.89, -0.02), v2(1.72, -0.13)]), 72)
 		k.pop()
 		for i in 3:
@@ -770,9 +781,9 @@ static func voth(z: Node3D) -> void:
 		for q: Array in [[-1.0, -0.30], [1.0, -0.30], [-1.0, 0.30], [1.0, 0.30]]:
 			k.bx("lq.bk", q[0] - 0.05, 0.0, float(q[1]) - 0.05, q[0] + 0.05, 0.26, float(q[1]) + 0.05, 0.006, "b")
 		k.bx("lq.bk", -1.15, 0.36, -0.45, 1.15, 0.78, -0.39, 0.010)
-		k.bx("sk.#4b2560", -1.10, 0.36, -0.38, 1.10, 0.50, 0.40, 0.04, "b")
+		k.bx("vt.#3f2549", -1.10, 0.36, -0.38, 1.10, 0.50, 0.40, 0.04, "b")
 		for e: float in [-1.0, 1.0]:
-			k.put(Parts.bolster(k, "sk.#331845", 0.11, 0.66, "gbeat"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(e * 0.96, 0.50, 0.0)))
+			k.put(Parts.bolster(k, "sk.#8a5a1e", 0.11, 0.66, "gbeat"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(e * 0.96, 0.50, 0.0)))
 		k.put(Parts.pillow(k, "vt.#2a1838", 0.56, 0.30, 0.08), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(s * 0.70, 0.495, 0.0)))
 		z.bed(Vector3(0, 0.50, 0), Vector3(-s, 0, 0))
 		k.sol_box(-1.15, 0, -0.45, 1.15, 0.6, 0.42)

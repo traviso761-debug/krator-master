@@ -1,5 +1,5 @@
 extends Node
-## THE CITADEL'S PEOPLE (2026-12-26): the household by name, with its guests and those who come up from the town for the day (273), each with a bed, a table, a post and a week. What they do and when is
+## THE CITADEL'S PEOPLE (2026-12-26): the household by name, with its guests and those who come up from the town for the day (300), each with a bed, a table, a post and a week. What they do and when is
 ## cd_sim_plan.gd's (the household's book); where they stand, sit and lie and how one gets there is data/walk.json's; what they look like is cd_folk.gd's; the rules
 ## are those of the other settlements (krator/sim/town, KMover, KMoney). The model is sanctum/sn_sim_layer.gd; the difference is the week: here Vensḍē is not Tarsḍē.
 ##
@@ -1386,7 +1386,7 @@ func _payday() -> void:
 	for p: String in _purses():
 		var n := 0
 		for c: Dictionary in citizens:
-			if "purse:" + str(c["mess"]) == p and str(c["line"]) not in ["sultan", "petitioner", "stonesitter", "stander", "visitor", "child.town", "merchant", "envoy.iron", "envoy.yuni", "historian", "guest.dalab", "guest.voth"]:
+			if "purse:" + str(c["mess"]) == p and str(c["line"]) not in ["sultan", "petitioner", "stonesitter", "stander", "visitor", "caller", "buyer", "gazer", "child.town", "merchant", "envoy.iron", "envoy.yuni", "historian", "guest.dalab", "guest.voth"]:
 				n += 1
 		metrics["paid"] = float(metrics["paid"]) + _pay(TREASURY, p, n * WAGE * 6.0, "the week")
 

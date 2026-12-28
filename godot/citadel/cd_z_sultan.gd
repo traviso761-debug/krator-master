@@ -99,7 +99,7 @@ static func _ring(z: Node3D) -> void:
 	# at the corners, slim shafts of painted wood with rings of gilt
 	for j in 8:
 		var p := poly[j] * 0.978
-		k.put(k.column("flute", h, 0.10, {"key": "wd.#8c3227", "gold": "gilt.2", "base": "basp", "name": "ring"}), Transform3D(Basis.IDENTITY, Vector3(p.x, 0, p.y)))
+		k.put(k.column("flute", h, 0.10, {"key": "wd.#5a2a20", "gold": "gilt.2", "base": "basp", "name": "ring"}), Transform3D(Basis.IDENTITY, Vector3(p.x, 0, p.y)))
 	Rooms.shade_top(z, poly, h + 0.5)
 	for a: float in [0.0, 0.25, 0.5, 0.75]:
 		var c := Vector3(cos(a * TAU) * 10.8, 2.6, sin(a * TAU) * 10.8)
@@ -135,12 +135,12 @@ static func _sky_sign(k: Cd, j: int) -> void:
 static func _ante(z: Node3D) -> void:
 	var k: Cd = z.k
 	var glass := func(x: float, art: String) -> Dictionary:
-		return {"x": x, "y": 1.25, "w": 1.5, "h": 2.7, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "gn.oc"], [0.04, 0.04, "gilt"]], "rev": "ta.oc", "fill": art, "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.2, 9.0, 0.6]}
+		return {"x": x, "y": 1.25, "w": 1.5, "h": 2.7, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "gg.#17404f"], [0.04, 0.04, "gilt"]], "rev": "leafg.v", "fill": art, "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.2, 9.0, 0.6]}
 	var r := Rooms.dress(z, "sultan.ante", {
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "blk"], [0.2, 0.95, "maho"], [0.95, 1.02, "gilt"], [1.02, 4.2, "da.#7d4c17"], [4.2, 4.26, "gilt"], [4.26, 4.92, "ink.k"], [4.92, 99.0, "ta.ma"]],
+		"bands": [[0.0, 0.2, "blk"], [0.2, 0.95, "maho"], [0.95, 1.02, "gilt"], [1.02, 4.2, "da.#1d5168"], [4.2, 4.26, "gilt"], [4.26, 4.92, "ink.k"], [4.92, 99.0, "ta.ma"]],
 		"frieze": {"ids": ["paradise"], "y": 4.29, "h": 0.60, "key": "ink.k"},
-		"door": {"h": {"orders": [[0.07, -0.05, "gilt"], [0.20, 0.05, "gn.ma"], [0.05, 0.05, "gilt"]], "rev": "ta.ma"}},
+		"door": {"h": {"orders": [[0.07, -0.05, "gilt"], [0.20, 0.05, "gn.ma"], [0.05, 0.05, "gilt"]], "rev": "ta.#4a1613"}},
 		"wall": [], "corn": {"honey": ["lq.cr", "gilt"], "edge": "gilt", "tiers": 2, "wide": 0.36, "hi": 0.24, "out": 0.17},
 		"ceil": {"k": "coffer", "keys": ["muraD", "gilt", "lq.cr", "gilt"], "cell": 1.5, "deep": 0.30}},
 		{"win": {0: [glass.call(-8.4, "gl.flame"), glass.call(-4.2, "gl.cool"), glass.call(0.0, "gl.river"), glass.call(4.2, "gl.warm"), glass.call(8.4, "gl.tree")]}})
@@ -170,8 +170,8 @@ static func _stair(z: Node3D) -> void:
 	var k: Cd = z.k
 	var well := Cd.rect2(20.25, -20.35, 22.0, -13.2)
 	var r := Rooms.dress(z, "sultan.stair", {
-		"floor": {"key": "plank", "border": [[0.30, "maho"], [0.04, "brass"]], "wells": [well]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 2.4, "oak"], [2.4, 2.5, "gilt"], [2.5, 99.0, "lw.#b99a4c"]],
+		"floor": {"key": "floorw", "border": [[0.30, "maho"], [0.04, "brass"]], "wells": [well]},
+		"bands": [[0.0, 0.2, "maho"], [0.2, 1.36, "wd.#27505a"], [1.36, 1.44, "gilt.2"], [1.44, 99.0, "lw.#b99a4c"]],
 		"wall": [{"what": "hang", "key": "tp.ice", "w": 2.7, "h": 1.8, "y": 2.65, "gap": 0.6}],
 		"corn": {"steps": ["wd.#27505a", "lq.cr"], "n": 3, "dx": 0.12, "dy": 0.12, "gold": "gilt"},
 		"ceil": {"k": "beams", "beam": "wd.#27505a", "bracket": "lq.cr", "gap": 1.1, "board": "gceil"}},
@@ -759,7 +759,7 @@ static func _bed(z: Node3D) -> void:
 		"bands": [[0.0, 0.2, "blk"], [0.2, 1.3, "laz"], [1.3, 1.36, "silv"], [1.36, 4.9, "da.nv"], [4.9, 4.96, "silv"], [4.96, 5.7, "ink.b"], [5.7, 99.0, "ta.#12162a"]],
 		"frieze": {"ids": ["paradise"], "y": 5.0, "h": 0.66, "key": "ink.b", "gold": "silv"},
 		"door": {"h": {"orders": [[0.07, -0.05, "silv"], [0.20, 0.05, "gn.nv"], [0.05, 0.05, "silv"]], "rev": "ta.#1a2c66"}},
-		"at": {"sultan.plain": {"orders": [], "rev": "pt.wh", "head": "flat"}},
+		"at": {"sultan.plain": {"orders": [], "rev": "lw.#d6cfbf", "head": "flat"}},
 		"wall": [{"what": "niche", "w": 0.8, "h": 1.7, "y": 1.6, "head": "cusp", "gap": 1.3, "orders": [[0.05, -0.03, "silv"]], "niche": {"back": "nstar", "deep": 0.12, "floor": "blk"}}],
 		"corn": {"mould": "silv", "h": 0.24, "d": 0.16},
 		"ceil": {"k": "dome", "r": 3.9, "soffit": "ta.nv", "ring": ["ta.nv", "ta.bl"], "edge": "silv", "tiers": 2, "hi": 0.26, "out": 0.18, "keys": ["vt.nv"], "gores": 24, "h": 3.4, "rib": "silv", "rw": 0.02, "eye": "silv", "eye_r": 0.22}},
@@ -1211,9 +1211,9 @@ static func k_turn(at: Transform3D, a: float) -> Transform3D:
 static func _plain(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "sultan.plain", {
-		"floor": {"key": "plank"}, "bands": [[0.0, 99.0, "pt.wh"]], "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.0, "w": 0.14, "h": 0.16, "board": "plank"},
-		"door": {"h": {"orders": [], "rev": "pt.wh", "head": "flat"}, "s": {"orders": [], "rev": "pt.wh", "head": "flat"}}},
-		{"win": {2: [{"x": 0.3, "y": 0.95, "w": 1.1, "h": 1.35, "head": "flat", "orders": [], "deep": 0.6, "rev": "pt.wh", "open": true, "lamp": [DAY, 1.5, 7.0, 0.8]}]}})
+		"floor": {"key": "scrub"}, "bands": [[0.0, 99.0, "lw.#d6cfbf"]], "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.0, "w": 0.14, "h": 0.16, "board": "wd.#8d8168"},
+		"door": {"h": {"orders": [], "rev": "lw.#d6cfbf", "head": "flat"}, "s": {"orders": [], "rev": "lw.#d6cfbf", "head": "flat"}}},
+		{"win": {2: [{"x": 0.3, "y": 0.95, "w": 1.1, "h": 1.35, "head": "flat", "orders": [], "deep": 0.6, "rev": "lw.#d6cfbf", "open": true, "lamp": [DAY, 1.5, 7.0, 0.8]}]}})
 	var c := Rooms.p3(r, 0.3, 0, 3.3)
 	for s: float in [-1.0, 1.0]:      # a casement of plain deal, open
 		k.push(Transform3D(Basis(Vector3.UP, s * 1.9), Vector3(c.x + s * 0.55, 0.95, c.z + 0.32)))
@@ -1261,12 +1261,12 @@ static func _plain(z: Node3D) -> void:
 static func _linen(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "sultan.linen", {
-		"floor": {"key": "plank"}, "bands": [[0.0, 0.9, "pt.oc"], [0.9, 0.95, "beam"], [0.95, 99.0, "pt.wh"]], "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.2, "w": 0.16, "h": 0.18, "board": "plank"},
-		"door": {"h": {"orders": [], "rev": "pt.wh", "head": "flat"}, "s": {"orders": [], "rev": "pt.wh", "head": "flat"}}},
-		{"win": {1: [{"x": 0.0, "y": 1.2, "w": 0.8, "h": 1.2, "head": "flat", "orders": [], "deep": 0.6, "rev": "pt.wh", "fill": "thin", "fill_d": 0.4, "pic": false, "lamp": [DAY, 1.2, 6.0, 0.5]}]}})
+		"floor": {"key": "scrub"}, "bands": [[0.0, 0.14, "beam"], [0.14, 99.0, "cdr"]], "wall": [], "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "beam", "gap": 1.2, "w": 0.16, "h": 0.18, "board": "cdr"},
+		"door": {"h": {"orders": [], "rev": "cdr", "head": "flat"}, "s": {"orders": [], "rev": "cdr", "head": "flat"}}},
+		{"win": {1: [{"x": 0.0, "y": 1.2, "w": 0.8, "h": 1.2, "head": "flat", "orders": [], "deep": 0.6, "rev": "cdr", "fill": "thin", "fill_d": 0.4, "pic": false, "lamp": [DAY, 1.2, 6.0, 0.5]}]}})
 	# two presses with an arm's length between them, and a sheet hung there to air: behind it is the door to the plain room, which nobody mentions
-	Sets.shelves(z, r, 2, 0.35, 1.09, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "plank"})
-	Sets.shelves(z, r, 2, 2.11, 4.1, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "plank"})
+	Sets.shelves(z, r, 2, 0.35, 1.09, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "cdr"})
+	Sets.shelves(z, r, 2, 2.11, 4.1, 2.3, ["cloth"], {"n": 5, "d": 0.55, "wood": "cdr"})
 	Sets.on(z, r, 2, func(_L: float) -> void: _sheet(z, 1.60))
 	Rooms.furnish(z, r, [["xanadu_common_table", 1.6, 0.2, 0.0], ["xanadu_common_stool", 0.2, 0.6, 0.0], ["xanadu_common_creel", 3.6, 1.6, 0.0], ["xanadu_bath_copper_tub", -3.0, -1.6, 90.0]])
 	Sets.arm(z, r, 3, 0.0, 1.9, 0.6, 5.0, {"role": {}})
@@ -1279,7 +1279,7 @@ static func _sheet(z: Node3D, s: float) -> void:
 	var both: Array[Node3D] = []
 	for open: bool in [false, true]:
 		var m := Cd.new()
-		m.put(Parts.curtain(m, "tow.3", 1.02, 2.12, open), Transform3D.IDENTITY)
+		m.put(Parts.curtain(m, "ln.#8f8064", 1.02, 2.12, open), Transform3D.IDENTITY)
 		var node: Node3D = z.mover("Sheet%d" % int(open), m, on)
 		node.visible = not open
 		both.append(node)

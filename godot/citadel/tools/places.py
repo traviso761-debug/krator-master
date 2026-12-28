@@ -130,7 +130,9 @@ Z['decree'] = {
     'places.e': seats(13, 7.75, 3.0, 7.75, -11.75, -1, 0, 'cross|chant'),
     'walk': pair(-12.4, -9.0, .3, 1) + pair(12.4, 1.2, 1, .2) + at(-13.6, 8.6, -16, 8.6, 'behind') + at(13.6, -11.6, 16, -11.6, 'behind') + at(2.6, -14.0, 0, -8, 'wait') + at(-13.2, 16.2, -16, 16.2, 'folded'),
     'dust': row(2, -14.9, -16.0, -14.9, 9.4, -1, 0, 'paint') + row(2, 14.9, -8.0, 14.9, 11.0, 1, 0, 'paint') + at(.9, -6.0, 0, -6, 'mend') + at(-.9, -11.0, 0, -11, 'mend'),
-    'gal.w': row(6, -13.0, -15.0, -13.0, 15.0, 1, 0, 'behind|folded|wait', 9.0),
+    # (behind the western screens, on their cushions: the Valide at the tray with the beans in it, who keeps the bank, and whoever of the household has come along)
+    'gal.bank': [q for x, z, tx, tz in ((-13.05, -9.27, -13.10, -8.75), (-13.05, -8.06, -13.10, -8.75), (-13.05, -10.47, -12, -10.2), (-13.05, -6.96, -12, -7.2)) for q in seat(x, z, tx - x, tz - z, 'cross', 9.15)] + at(-14.3, -9.6, -13, -9.0, 'behind'),
+    'gal.w': [q for x, z, tx, tz in ((-13.05, -.59, -12, -.4), (-13.05, .64, -12, .5), (-13.05, 8.15, -13.10, 8.85), (-13.05, 9.35, -13.10, 8.85), (-13.05, 1.81, -12, 1.5), (-13.05, -1.78, -12, -1.5)) for q in seat(x, z, tx - x, tz - z, 'cross', 9.15)] + at(-13.0, 4.4, -12, 4.4, 'peer|folded', 9.0) + at(-13.0, 5.4, -12, 5.2, 'folded|peer', 9.0),
     'gal.e': row(6, 13.0, -10.0, 13.0, 17.0, -1, 0, 'folded|wait|behind', 9.0),
     'bearers': at(-1.95, 25.6, 0, 20, 'behind') + at(1.95, 25.6, 0, 20, 'behind') + seat(-4.5, 28.6, 1, 0, 'sit') + seat(4.5, 25.4, -1, 0, 'sittalk'),
     'robing': at(-11.4, 29.15, -11.4, 30, 'paint') + at(-13.0, 25.7, -13, 24.4, 'mend'),
@@ -146,6 +148,7 @@ Z['feast'] = {
     'sun': seat(-2.0, 16.0, 0, -1, 'cross'),
     'high': seats(4, -4.85, 16.0, -8.65, 16.0, 0, -1, 'cross') + seats(4, .65, 16.0, 4.6, 16.0, 0, -1, 'cross'),
     'serve': at(-10.2, -11.6, -8, -9, 'wait') + at(5.9, -11.6, 4, -9, 'wait') + at(-5.4, 11.6, -4, 14, 'wait') + at(1.4, 11.6, 0, 14, 'wait') + at(12.0, -11.4, 13, -11.4, 'mend') + at(-10.6, 11.2, -8, 14, 'wait') + at(-5.9, 2.4, -7.2, 1, 'wait') + at(1.9, 2.4, 3.3, 1, 'wait'),
+    'rub': at(-18.2, -4.0, -19, -4.0, 'mend') + at(14.2, 6.4, 15, 6.4, 'mend') + at(-5.6, 9.4, -8, 7, 'sweep') + at(2.4, -9.6, 4, -12, 'sweep'),
     'staffs': at(-3.6, -18.2, -2, -10, 'stand') + at(-.6, -18.2, -2, -10, 'stand'),
     'guards': at(-10.9, 14.9, -2, 0, 'spear') + at(6.9, 14.9, -2, 0, 'spear'),
     'music': ring(6, -2.0, -17.4, 1.5, 'cross|clap', 30, seat=True, h=6.42),
@@ -175,6 +178,7 @@ Z['divan'] = {
 # ------------------------------------------------------------------------------------------------- the Wheel House
 Z['wheel'] = {
     'hub': ring(5, 0, 0, 5.35, 'behind|folded|wait', 18) + at(-6.4, -1.0, 0, 0, 'folded') + at(6.4, 1.0, 0, 0, 'behind'),
+    'hub.wipe': at(7.25, 2.62, 8, 2.62, 'paint') + at(-2.62, -7.25, -2.62, -8, 'paint') + at(-4.1, 4.1, -5.6, 2.4, 'sweep'),
     'gold.take': at(0, -20.4, 0, -14, 'stand') + at(-1.3, -20.9, 0, -14, 'wait') + at(1.3, -20.9, 0, -14, 'behind') + at(-2.4, -20.2, 0, -14, 'behind') + at(2.7, -20.2, 0, -14, 'behind'),
     'gold.give': at(0, -16.6, 0, -20, 'give|wait') + at(-1.2, -15.6, 0, -20, 'wait') + at(1.2, -15.6, 0, -20, 'wait') + at(-2.4, -15.0, 0, -20, 'wait') + at(-.4, -14.4, 0, -20, 'wait') + at(.9, -13.6, 0, -20, 'folded'),
     'gold': at(-4.6, -17.1, -4.6, -19.4, 'behind') + at(4.4, -17.9, 4.4, -19.4, 'folded') + at(4.0, -12.4, 4.4, -10.8, 'peer'),
@@ -186,6 +190,7 @@ Z['wheel'] = {
     'dreams': about((0, 15.75), [(2.19, 16.59), (-2.19, 16.59), (-2.19, 14.91), (2.19, 14.91)], 'cross', .17),
     'dreams.desk': seat(4.45, 19.45, .87, .50, 'write'),
     'strings': about((-15.2, 15.0), [(-16.7, 12.65), (-14.2, 12.45), (-18.1, 14.8), (-12.5, 14.4), (-17.4, 17.2), (-12.9, 16.9), (-15.1, 18.15)], 'clap|cross|chant'),
+    'strings.tune': at(-18.4, 20.8, -18.4, 22, 'mend') + at(-10.2, 20.2, -9.5, 21.4, 'mend') + at(-12.1, 20.8, -12.1, 22, 'mend'),
     'physic': seat(-11.1, -4.85, 0, -1, 'write|count') + at(-15.3, -5.7, -15.3, -7, 'mend') + at(-19.92, 1.6, -22, 1.6, 'peer') + at(-19.92, -2.2, -22, -2.2, 'mend'),
     'robes': at(-13.0, -20.85, -13, -22, 'paint') + at(-13.1, -13.4, -13.1, -12.2, 'mend') + at(-19.6, -10.2, -21, -10.2, 'paint'),
 }
@@ -518,7 +523,8 @@ for _n, _h in enumerate(HOUSES):
 # ------------------------------------------------------------------------------------------------- the Street of the Ministries, its gardens
 Z['street'] = {
     'counters': [q for x in _shop.values() for q in at(x - .25, -9.1, x - .25, -12, 'count|wait|write', 0.02)],
-    'counters.front': [q for x in (14.6, 8.2, 27.4, -8.2, 21.0, -14.6, -21.0, -27.4) for q in at(x + .2, -11.55, x, -9.4, 'wait|give|folded')],
+    # (nobody is ever at the third, the one for coin: cd_words_state.gd says so)
+    'counters.front': [q for x in (14.6, 8.2, 27.4, -8.2, 21.0, -21.0, -27.4) for q in at(x + .2, -11.55, x, -9.4, 'wait|give|folded')],
     'benches': [q for x in (-25.3, -10.0, 1.0, 12.0, 23.0) for q in seats(2, x - .55, -19.55, x + .55, -19.55, 0, 1, 'sit|sittalk')],
     'talk': pair(-6.4, -15.2, 1, .2) + pair(18.0, -16.4, .4, 1) + pair(33.6, -13.6, 1, -.3) + at(-24.8, -14.2, -23.6, -14.6, 'behind') + at(-1.6, -12.8, 0, -10, 'wait'),
     'sweep': at(5.0, -17.4, 8, -16, 'sweep') + at(-17.6, -13.2, -14, -13, 'sweep'),

@@ -13,6 +13,7 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Kitchen := preload("res://citadel/cd_z_kitchen.gd")
 const Backs := preload("res://citadel/cd_kitchen_rooms.gd")
+const House := preload("res://citadel/cd_house.gd")
 const XC := -2.0          # the hall's middle
 const COLS := [-14.2, -7.4, -0.6, 6.2, 13.0]
 const ROWS := [-10.5, 6.5]
@@ -504,10 +505,12 @@ static func open_side(k: Cd) -> void:
 # ------------------------------------------------------------------ the servery
 ## The other side of a feast. Sixteen small fires under sixteen lids, all along the wall that the hall is behind: the room has hardly any other light.
 ## Two hollows in the flags, from the stairs to the one door and from the other door to the hoist; they do not cross anywhere.
-const PLAIN := {"floor": {"key": "flag"}, "bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 99.0, "kit.w"]], "at": {
-	"spine.east": {"orders": [[0.30, -0.06, "old.d"], [0.14, 0.04, "old.d"]], "rev": "kit.w"},
+## (whoever has carried a tray through a red hall sees green spots on anything white, and pours beside the cup. On a green wall there are none)
+const GREEN := "lw.#3a6863"
+const PLAIN := {"floor": {"key": "flag"}, "bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 1.46, "ta.#173f3d"], [1.46, 1.52, "ta.#0f2524", 0.012], [1.52, 99.0, GREEN]], "at": {
+	"spine.east": {"orders": [[0.30, -0.06, "old.d"], [0.14, 0.04, "old.d"]], "rev": GREEN},
 	"feast.hall": {"orders": [[0.24, -0.06, "old.d"], [0.12, 0.05, "old.d"]], "rev": "old.d"},
-	"decree.hall": {"orders": [[0.22, -0.05, "old.d"]], "rev": "kit.w"}}}
+	"decree.hall": {"orders": [[0.22, -0.05, "old.d"]], "rev": GREEN}}}
 const LID := Vector3(-9.0, 0.96, 20.87)      # the first of the sixteen
 const APART := 0.95
 static func _servery(z: Node3D) -> void:
@@ -518,7 +521,7 @@ static func _servery(z: Node3D) -> void:
 	var shaft := Cd.rect2(11.2, 25.2, 12.8, 26.8)
 	Rooms.floor_(z, r, {"key": "flag", "wells": [hole, shaft]})
 	Rooms.walls(z, r, PLAIN)
-	Rooms.ceiling(z, r, r["poly"], 5.0, {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "smok.w"})
+	Rooms.ceiling(z, r, r["poly"], 5.0, {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "wd.#8d8168"})
 	Sets.flight(z, Vector3(-2.0, 0.0, 26.0), v2(-1, 0), 1.8, 0.8537, 1.4634, {"key": "old.h", "wall": "kit.w"})
 	Sets.well_rail(z, hole, 0.0)
 	Parts.trodden(k, [v2(-1.75, 26.05), v2(-0.75, 25.75), v2(-0.45, 24.95), v2(-1.6, 24.35), v2(-4.6, 24.15), v2(-7.9, 23.95), v2(-10.0, 22.95), v2(-10.85, 21.7), v2(-11.0, 20.2)], 0.86)
@@ -531,8 +534,10 @@ static func _servery(z: Node3D) -> void:
 	z.prop("xanadu_common_tea_copper", Vector3(-17.4, 0, 30.0), PI * 0.5)
 	z.prop("xanadu_common_tea_copper", Vector3(-17.4, 0, 28.0), PI * 0.5)
 	_gong(k)
-	z.prop("xanadu_common_workbench", Vector3(-9.6, 0, 28.6), 0.0)
-	z.prop("xanadu_common_workbench", Vector3(5.6, 0, 27.8), 0.0)
+	_bench(k, Vector3(-9.6, 0.0, 28.6))
+	_bench(k, Vector3(5.6, 0.0, 27.8))
+	k.put(House.book(k, "feastcount", 0.20, 0.29, Vector2(0.012, 0.020), ["page.l", "page.y"], "le.#4a2a1a"), Transform3D(Basis(Vector3.UP, 0.18), Vector3(5.52, 0.915, 27.86)))
+	z.thing({"id": "feast.green", "p": Vector3(-5.6, 1.9, 20.45), "kind": "look", "reach": 3.2})
 	z.prop("xanadu_common_robe_rack", Vector3(14.2, 0, 22.0), -PI * 0.5)
 	for x: float in [-13.2, -3.4, 5.4, 13.4]:
 		Sets.hung(z, {"c": v2(0, 0), "y": 0.0}, "glass", x, 27.9 if absf(x) < 8.0 else 23.6, 5.0, 1.9, 1.7, 10.5, {"key": "iron", "s": 0.8, "col": TALLOW, "role": {}, "shadow": absf(x + 3.4) < 0.1})
@@ -662,6 +667,25 @@ static func _napkins(k: Cd) -> String:
 			var d := 0.004 * sin(i * 2.7)
 			p.sb("mu.#c9bfa6", -0.20 + d, 0.0125 * i, -0.15 - d, 0.20 + d, 0.0125 * i + 0.0118, 0.15 - d, 0.0055)
 	return nm
+
+
+## a table to work at, of two broad boards on trestles: 0.909 high
+static func _bench(k: Cd, at: Vector3) -> void:
+	var nm := "feastbench"
+	if not k.has_part(nm):
+		var p := k.piece(nm, 40.0)
+		for e in 2:
+			p.bx("oak", -0.95, 0.853, -0.36 + 0.362 * e, 0.95, 0.909, -0.004 + 0.362 * e, 0.007)
+		for s: float in [-1.0, 1.0]:
+			p.bx("oak.d", s * 0.66 - 0.045, 0.783, -0.33, s * 0.66 + 0.045, 0.853, 0.33, 0.006)
+			for t: float in [-1.0, 1.0]:
+				var foot := Vector3(s * 0.66, 0.0, t * 0.30)
+				var head := Vector3(s * 0.66, 0.80, t * 0.17)
+				p.tube("oak.d", PackedVector3Array([foot, head]), 0.036, 4, true)
+			p.bx("oak.d", s * 0.66 - 0.018, 0.27, -0.25, s * 0.66 + 0.018, 0.33, 0.25, 0.004)
+		p.bx("oak.d", -0.66, 0.285, -0.030, 0.66, 0.350, 0.030, 0.005)
+	k.put(nm, Transform3D(Basis.IDENTITY, at))
+	k.sol_box(at.x - 0.95, 0.0, at.z - 0.36, at.x + 0.95, 0.909, at.z + 0.36)
 
 
 ## one long table in the middle: what goes in lies on it in the order in which it goes in

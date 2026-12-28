@@ -13,6 +13,7 @@ uniform vec3 plaster = vec3(0.78, 0.70, 0.56);
 uniform float straps = 0.66;                   // how much of the paint has never been on them
 uniform float nscale = 1.1;
 uniform float gild = 0.0;                      // the straps in gold leaf instead (the upper walls of that hall)
+uniform float beaten = 0.0;                    // sheet metal beaten into the same carved board: `tint` is the metal
 uniform float day = 0.0;
 uniform float start = -22.0;
 uniform float length_ = 44.0;
@@ -52,6 +53,15 @@ void fragment() {
 	METALLIC = 0.80 * leafed;
 	ROUGHNESS = mix(mix(0.80, 0.70, m.g), 0.42, leafed);
 	SPECULAR = 0.3;
+	if (beaten > 0.5) {
+		float high = clamp(1.0 - m.r + 0.4 * m.g, 0.0, 1.0);
+		c = tint * mix(0.34, 1.0, high) * mix(1.0, l, 0.30) * mix(0.84, 1.10, cloud);
+		c = mix(c, vec3(0.045, 0.030, 0.018), (1.0 - high) * 0.62);      // (where no cloth gets to it is brown)
+		ALBEDO = c;
+		METALLIC = mix(0.50, 1.0, high);
+		ROUGHNESS = mix(0.66, 0.27 + 0.16 * cloud, high);
+		SPECULAR = 0.5;
+	}
 	NORMAL_MAP = texture(nrm, uv).xyz;
 	NORMAL_MAP_DEPTH = nscale;
 }

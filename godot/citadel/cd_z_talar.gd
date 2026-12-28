@@ -5,6 +5,7 @@ extends RefCounted
 ## carved chutes, behind each fall eight small lamps in niches. The stairs go down either side of it, thirty-six risers, a maker to each.
 ## Axes: the world's, the zone's middle at (0, 4.5, 102): the court is to the north (-z), the Hall to the south.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
@@ -337,7 +338,7 @@ static func _ring3(r: float, y: float, n: int) -> PackedVector3Array:
 
 
 ## a line of the Song round a drum, as often as it goes
-static func _letters(p: Cd, id: String, r: float, y: float, h: float) -> void:
+static func _letters(p: Cd, id: String, r: float, y: float, h: float, key := "ink.k") -> void:
 	var one := p.song_long(id, h) + h * 0.7
 	var times := maxi(1, floori(TAU * r / one))
 	var full := TAU * r / times
@@ -355,7 +356,7 @@ static func _letters(p: Cd, id: String, r: float, y: float, h: float) -> void:
 			if u1 > 1.0:      # (past the line's end: the sheet's bare edge)
 				x0 = 1.02
 				x1 = 1.02 + (u1 - u0) * float(cut["w"])
-			p.piece_of("ink.k", P.call(a0, y), P.call(a1, y), P.call(a1, y + h), P.call(a0, y + h), Rect2(x0, cut["y"], x1 - x0, cut["h"]))
+			p.piece_of(key, P.call(a0, y), P.call(a1, y), P.call(a1, y + h), P.call(a0, y + h), Rect2(x0, cut["y"], x1 - x0, cut["h"]))
 
 
 ## the stone seat along the wall, felt on it here and there
@@ -542,6 +543,8 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 				var pz := (za + zb) * 0.5 - (0.0 if j < 3 else 0.2)
 				var px := (x0 + x1) * 0.5
 				k.put(Parts.jar(k, 0.62, "gz.tq", "bron"), Transform3D(Basis.IDENTITY, Vector3(px, y1, pz)))
+				if s < 0.0 and q[2] and j == 1:      # (from two in the afternoon it has the sun)
+					k.put(Cats.cat(k, "long", 0), Transform3D(Basis(Vector3.UP, 2.9), Vector3(px + 0.10, y1 + 0.002, pz + 0.95)))
 				z.grow().put(pots[(j + (2 if q[2] else 0)) % 4], Vector3(px, y1 + 0.58, pz), INF, 0.42 if (j + (2 if q[2] else 0)) % 2 == 0 else 1.5)
 	_block(k)
 
@@ -725,7 +728,7 @@ static func _things(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "talar.ceiling", "p": Vector3(-8.25, 2.6, -2.2), "kind": "look", "reach": 2.2})
 	# the usher's place: a desk one sits at on the floor, a carpet, the book of who may go in
 	k.put(Parts.rug(k, z.mats.call("pic", "rg.andes", 2.0, 3.0), 2.0, 3.0), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-10.2, 0.0, 1.9)))
-	z.prop("xanadu_court_desk", Vector3(-10.2, 0.02, 1.9), 180.0)
+	z.prop("xanadu_court_desk", Vector3(-10.2, 0.02, 1.9), PI, 1.0, {"lacquer": "wal", "jade": "serp"})
 	z.thing({"id": "talar.book", "p": Vector3(-10.2, 0.8, 1.5), "kind": "read", "reach": 1.9})
 	# where the litter rests: a low bench of stone, long enough for its poles
 	for zz: float in [0.75, 3.15]:

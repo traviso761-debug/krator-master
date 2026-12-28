@@ -162,7 +162,7 @@ const HOLDS := {
 	"gate": [
 		{"at": [-5.7, 11.5], "name": "the watch's chest", "says": "Dice, which are forbidden, and the order that forbids them. The order is nearly through at the folds. It has been consulted a good deal more often than the dice.",
 			"with": [["bone_die", 3], ["paper", 1]]},
-		{"at": [5.75, 11.9], "name": "what was left at the lodge", "says": "Things left behind, with the day on each. The spectacles have been here for nineteen years. Whoever it was must have gone home by the sound of the water.",
+		{"p": [5.46, 1.0, 6.575], "yaw": 90.0, "is": "casket", "o": {"w": 0.31, "d": 0.24, "h": 0.20, "of": "oak", "trim": "brass"}, "name": "what was left at the lodge", "says": "Things left behind, with the day on each. The spectacles have been here for nineteen years. Whoever it was must have gone home by the sound of the water.",
 			"with": [["spectacles", 1], ["glove", 1], ["child_shoe", 1], ["key", 2]]},
 	],
 	"guard": [

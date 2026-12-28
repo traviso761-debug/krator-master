@@ -3,6 +3,7 @@ extends SceneTree
 ##   python3 tools/harness.py lock --lane auto --stall 60 --desc "roll-call" -- godot --headless --path godot -s res://citadel/tools/rollcall.gd -- --day=0 --hour=10.5
 ## [--from=<hours before it at which the clock is set, .75>] [--who=<line, or part of an id>: those only, and all they do for --hours=24] [--at=<part of a place>: who is there, hour by hour]
 ## [--faults: sleepers out of their beds, whoever waits for a place, whoever is late to an affair]
+## [--rooms: every room of the house by the hours of that day, how many are in it: which rooms does nobody ever go into?]
 const Layer := preload("res://citadel/cd_sim_layer.gd")
 const Book := preload("res://citadel/cd_sim_plan.gd")
 var opt := {}
@@ -30,6 +31,8 @@ func _process(_dt: float) -> bool:
 		_place(s)
 	elif opt.has("faults"):
 		_faults(s)
+	elif opt.has("rooms"):
+		_rooms(s)
 	else:
 		_call(s)
 	quit()
@@ -69,6 +72,32 @@ func _follow(s: Node) -> void:
 				was[c["id"]] = st
 				print("  %s  %-16s %s   (%.0f m, %d in the bag)" % [clock(now), str(c["id"]).trim_prefix("cd."), st, float(c["path_m"]) if now < float(c["t1"]) else 0.0, (c["bag"] as Dictionary).size()])
 		s.call("step_minutes", 1.0)
+
+
+## one line a room, one column an hour: who stands, sits or works in it then (nobody who is only going through)
+func _rooms(s: Node) -> void:
+	var at := {}
+	var day := floorf(float(s.get("clock_min")) / 1440.0)
+	s.call("step_minutes", maxf(0.0, day * 1440.0 + 390.0 - float(s.get("clock_min"))))
+	var hours: Array = []
+	for j in 17:
+		hours.append(6.5 + j)
+		for c: Dictionary in s.get("citizens"):
+			if float(s.get("clock_min")) < float(c["t1"]) or bool((s.call("figure", c) as Dictionary)["hid"]):
+				continue
+			var id := str((s.get("rooms") as Array)[(s.get("node_room") as PackedInt32Array)[int(c["node"])]])
+			var row: Array = at.get_or_add(id, [])
+			while row.size() <= j:
+				row.append(0)
+			row[j] += 1
+		s.call("step_minutes", 60.0)
+	print("ROOMS %s   %s" % [Book.DAYS[posmod(int(day), 7)], "".join(PackedStringArray(hours.map(func(h: float) -> String: return "%5.1f" % h)))])
+	for id: String in s.get("rooms"):
+		var row: Array = at.get(id, [])
+		var t := ""
+		for j in hours.size():
+			t += "%5s" % (str(row[j]) if j < row.size() and int(row[j]) > 0 else ".")
+		print("  %-20s %s" % [id, t])
 
 
 func _place(s: Node) -> void:

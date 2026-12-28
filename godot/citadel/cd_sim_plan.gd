@@ -71,7 +71,7 @@ const PEOPLE := [
 		"5": "6 WORK vizier.study; 7.20 EAT @vizier.table; 8.20 WORK vizier.divan; 12.20 EAT @vizier.table; 13.10 REST; 25.50 SLEEP",
 		"6": "7 EAT @vizier.table; 14.20 EAT @vizier.table; 15.20 REST vizier.study; 18.30 EAT @vizier.table; 19.20 WORK vizier.study; 22 SLEEP"}],
 	["ledger", "a clerk of the Ledger Hall", 7, "", "clerk", "vizier.clerks", "vizier", 0.2, {
-		"*": "6.10 EAT; 7.20 WORK vizier.ledgers.desks; 11.50 EAT; 13 WORK vizier.ledgers.desks; 17.10 FREE vizier.court+vizier.clerks+street.smoke+chasm.benches+chasm.bridge; 18.50 EAT; 19.50 FREE vizier.clerks.table+vizier.clerks; 21.30 SLEEP",
+		"*": "6.10 EAT; 7.20 WORK vizier.ledgers.desks; 11.50 EAT; 13 WORK vizier.ledgers.desks; 17.10 FREE vizier.court+vizier.clerks+street.smoke+chasm.benches+chasm.bridge+chasm.lover+chasm.behind+chasm.floor; 18.50 EAT; 19.50 FREE vizier.clerks.table+vizier.clerks; 21.30 SLEEP",
 		"5": "6.10 EAT; 7.20 WORK vizier.ledgers.desks; 11.50 EAT; 13 FREE vizier.clerks+vizier.court+vizier.clerks.table; 25.50 SLEEP",
 		"6": "9 EAT; 10 FREE vizier.court+chasm.benches+bowl.benches+street.orchard; 13 EAT; 14 FREE chasm.benches+vizier.clerks+street.benches; 18.50 EAT; 19.50 FREE vizier.clerks.table; 21.30 SLEEP"}],
 	["secretary", "of the Grand Vizier's own table", 2, "", "clerk", "vizier.clerks", "vizier", 0.2, {
@@ -203,7 +203,7 @@ const PEOPLE := [
 	["headgardener", "the head gardener", 1, "", "gardener", "under.men", "hall", 0.4, {
 		"*": "5.20 EAT; 6.30 WORK upper.work; 9.30 WORK upper.walk; 11.50 EAT; 13 WORK upper.work; 16 FREE upper.walk; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP",
 		"0": "5.20 EAT; 7 WORK night.work; 12 PACK night.nooks; 12.50 WORK night.work; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP", "2": "5.20 EAT; 6.30 WORK rills.scour; 12 PACK rills.benches; 12.50 WORK rills.work; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP",
-		"3": "5.20 EAT; 7 WORK bowl.work; 12 PACK bowl.benches; 12.50 WORK bowl.work; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP", "6": "7 EAT; 9.10 FREE night.walk+rills.walk; 13 PACK night.nooks; 13.40 FREE rills.walk; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP"}],
+		"3": "5.20 EAT; 7 WORK bowl.work+bowl.book*110; 12 PACK bowl.benches; 12.50 WORK bowl.work+bowl.book*110; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP", "6": "7 EAT; 9.10 FREE night.walk+rills.walk; 13 PACK night.nooks; 13.40 FREE rills.walk; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP"}],
 	["gardener.upper", "a gardener of the Upper Garden", 1, "", "gardener", "under.men", "hall", 0.6, {
 		"*": "5.20 EAT; 6.20 WORK upper.work; 11.50 EAT; 13 WORK upper.work+upper.sweep*80; 16.20 FREE ~men; 18.30 EAT; 19.20 FREE ~men; 20.50 SLEEP", "6": "7 EAT; 8 FREE upper.walk+under.men.game; 12 EAT; 13 FREE ~men; 18.30 EAT; 19.20 FREE ~men; 21 SLEEP"}],
 	["usher.hour", "the keeper of the hours", 1, "", "usher", "under.men", "hall", 0.1, {
@@ -228,10 +228,10 @@ const PEOPLE := [
 		"5": "5.20 PACK; 6.20 WORK waiting.silver; 9 WORK decree.dust+spine.mend*70; 11.40 EAT; 12.50 WORK spine.mend+decree.robing+waiting.silver*60; 16 WORK waiting.silver; 17.40 EAT; 18.40 FREE ~women; 20.50 SLEEP",
 		"6": "7 PACK; 8 FREE ~women; 11.40 EAT; 13 FREE ~out; 16.20 WORK waiting.silver; 18 EAT ushers; 18.50 FREE ~women; 20.50 SLEEP"}],
 	["maid.wheel", "a maid of the eight rooms", 4, "f", "maid", "under.women", "hall", 0.4, {
-		"*": "5.20 PACK; 6.40 WORK wheel.robes+wheel.gold+wheel.maps+wheel.opal*50; 11.30 EAT; 12.40 WORK wheel.tea.make+wheel.robes+cups.given*50; 16 FREE cups.court+spine.talk; 17.20 EAT; 18.50 FREE ~women; 20.50 SLEEP",
+		"*": "5.20 PACK; 6.40 WORK wheel.robes+wheel.hub.wipe+wheel.gold+wheel.maps+wheel.opal*50; 11.30 EAT; 12.40 WORK wheel.tea.make+wheel.robes+cups.given*50; 16 FREE cups.court+spine.talk; 17.20 EAT; 18.50 FREE ~women; 20.50 SLEEP",
 		"6": "7 PACK; 8 FREE ~women; 11.40 EAT; 13 FREE ~out; 17.20 EAT; 18.50 FREE ~women; 20.50 SLEEP"}],
 	["server", "who serves at the tables", 4, "f", "maid", "under.women", "hall", 0.5, {
-		"*": "6 PACK; 7.20 WORK feast.servery; 11 EAT; 12 WORK feast.servery+spine.mend*70; 15.40 FREE spine.talk+cups.court; 17.10 EAT; 18.40 FREE ~women; 21 SLEEP",
+		"*": "6 PACK; 7.20 WORK feast.servery+feast.rub*70; 11 EAT; 12 WORK feast.servery+spine.mend+feast.rub*70; 15.40 FREE spine.talk+cups.court; 17.10 EAT; 18.40 FREE ~women; 21 SLEEP",
 		"3": "6 PACK; 8.20 WORK feast.servery; 12 EAT; 13 WORK feast.servery; 16.50 EAT; 22.20 SLEEP", "5": "7 PACK; 8 FREE ~women; 11.20 EAT; 14.20 WORK dome.servery; 17.40 EAT dome@dome.servery; 26 SLEEP",
 		"6": "9.30 PACK; 10.10 FREE ~women; 12.20 EAT; 13 FREE ~out; 17.10 EAT; 18.40 FREE ~women; 21 SLEEP"}],
 	["cook.f", "a cook", 3, "f", "cook", "under.women", "kitchen", 0.6, {
@@ -287,7 +287,7 @@ const PEOPLE := [
 	["gatekeeper", "a keeper of the Gate of Loads", 2, "", "guard", "yard.families", "house", 0.2, {
 		"*": "4.50 EAT; 5.40 WORK yard.gate; 11.40 EAT; 12.30 WORK yard.gate; 17.30 FREE ~yard; 18.30 EAT; 19.20 FREE ~yard; 20.40 SLEEP"}],
 	["gardener.kitchen", "of the kitchen garden", 2, "", "gardener", "yard.families", "house", 0.6, {
-		"*": "5.20 EAT; 6.50 WORK street.orchard.work+street.week*80; 11.40 PACK street.orchard; 12.20 WORK street.week+street.orchard.work*80; 15.40 FREE street.orchard+street.benches; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP", "6": "7 EAT; 8 FREE ~yard; 12 EAT; 13 FREE ~yard; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP"}],
+		"*": "5.20 EAT; 6.50 WORK street.orchard.work+street.week+street.tower*80; 11.40 PACK street.orchard; 12.20 WORK street.week+street.orchard.work*80; 15.40 FREE street.orchard+street.benches; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP", "6": "7 EAT; 8 FREE ~yard; 12 EAT; 13 FREE ~yard; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP"}],
 	["gardener.vizier", "the Grand Vizier's gardener", 1, "", "gardener", "yard.families", "house", 0.5, {
 		"*": "5.30 EAT; 7 WORK shells.garden.work; 11.50 PACK shells.garden.house; 12.40 WORK shells.garden.work; 16 FREE street.smoke+yard.bench; 18.20 EAT; 19.10 FREE ~yard; 20.50 SLEEP", "6": "7 EAT; 8 FREE ~yard; 12 EAT; 13 FREE ~yard; 18.20 EAT; 19.10 FREE ~yard; 20.40 SLEEP"}],
 	["child.lamp", "who carries the lamp in the orchard", 1, "", "child", "yard.families", "house", 0.1, {
@@ -336,6 +336,17 @@ const PEOPLE := [
 		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll+court.iwan.w+court.iwan.e; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+court.fountain+court.trees+court.arcade.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
 	["child.town", "from the town", 3, "", "child", "town", "town", 0.0, {
 		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.fountain+court.stroll+court.trees; 16.20 HOME; 18.30 EAT; 20 SLEEP"}],
+	# (they have been sent for, and wait their way from the room with the sundial to the one where the light goes over the wall: the waiting wing's own people, PLAN.md section 7)
+	["caller", "who has been sent for", 11, "", "caller", "town", "town", 0.0, {
+		"*": "7 EAT; 9.10 DUTY waiting.loggia+waiting.felt+waiting.tile*50; 12.10 PACK waiting.tile+waiting.felt; 12.50 DUTY waiting.tile+waiting.cabinet+waiting.glass*65; 16.10 HOME; 18.30 EAT; 21.20 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
+	["buyer", "with business in Counting Street", 7, "", "towns", "town", "town", 0.0, {
+		"*": "8 EAT; 9.50 DUTY street.counters.front+street.talk+street.benches*30; 12 PACK street.benches; 12.40 DUTY street.counters.front+street.orchard+street.talk*30; 15.50 HOME; 18.30 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
+	["gazer", "who has come up for the view", 5, "", "towns", "town", "town", 0.0, {
+		"*": "8.10 EAT; 10 DUTY gate.view+gate.sofa.w+gate.kiosk.w*35; 12.10 PACK gate.sofa.w+gate.sofa.e; 12.50 DUTY gate.view+gate.sofa.e+gate.kiosk.e*35; 16.50 HOME; 18.40 EAT; 21.20 SLEEP"}],
+	["weeder", "who comes up by the day to weed the Bowl", 3, "f", "gardener", "town", "town", 0.6, {
+		"*": "5.20 EAT; 7.10 WORK bowl.work; 11.50 PACK bowl.benches; 12.30 WORK bowl.work; 15.50 HOME; 18 EAT; 20.40 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+	["tuner", "who keeps the house's instruments in tune", 1, "", "towns", "town", "town", 0.1, {
+		"*": "7 EAT; 8.50 WORK wheel.strings.tune; 12.10 EAT ushers; 12.50 WORK wheel.strings.tune; 15.40 HOME; 18.30 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	# ------------------------------------------------ those who sleep for the house (their beds are the couches in the Room of Dreams; the sixth is nobody's)
 	["dreamer", "of the Azure Dream, who sleeps here for the house", 4, "", "dreamer", "wheel.blue", "hall", 0.25, {
 		"*": "6.30 WORK wheel.dreams; 7.40 EAT; 8.40 FREE upper.walk+cups.court*60; 12.10 EAT; 13.10 SLEEP; 15.40 WORK wheel.dreams; 16.40 FREE upper.walk; 18.30 EAT; 19.30 WORK wheel.dreams; 20.30 SLEEP"}],
@@ -353,7 +364,9 @@ const COMPANY := {"id": "company", "says": "of the gate company", "look": "guard
 const AFFAIRS := [
 	[0, 9.8333, 13.0, "The Petitions, in the Hall of the Decree", {"sultan": "DUTY decree.throne", "litterman": "WORK decree.bearers", "vizier": "DUTY decree.beside", "chamberlain": "DUTY decree.beside", "petitioner": "DUTY decree.places.w", "petitioner:0": "DUTY decree.stone",
 		"secretary": "DUTY decree.desks", "usher.m": "DUTY decree.staffs", "usher.f:0": "DUTY decree.staffs", "guard.a": "DUTY decree.guards", "usher.hour": "WORK decree.gong", "merchant": "DUTY decree.places.e", "historian": "DUTY decree.places.e", "envoy.yuni": "DUTY decree.places.e",
-		"guest.voth": "DUTY decree.places.e", "stonesitter": "DUTY decree.places.w", "physician:0": "DUTY decree.walk"}],
+		"guest.voth": "DUTY decree.places.e", "stonesitter": "DUTY decree.places.w", "physician:0": "DUTY decree.walk",
+		"valide": "DUTY decree.gal.bank", "consort.first": "DUTY decree.gal.bank", "consort.second": "DUTY decree.gal.bank", "lodge:0": "DUTY decree.gal.bank", "maid.night": "DUTY decree.gal.bank", "damsel:0": "DUTY decree.gal.w", "damsel:1": "DUTY decree.gal.w", "damsel:2": "DUTY decree.gal.w",
+		"damsel:3": "DUTY decree.gal.w", "damsel:4": "DUTY decree.gal.w", "damsel:5": "DUTY decree.gal.w"}],
 	[1, 9.8333, 13.0, "The Divan sits", {"sultan": "DUTY divan.lattice", "litterman": "WORK divan.ante", "vizier": "DUTY divan.seat", "treasurer": "DUTY divan.council", "sealkeeper": "DUTY divan.council", "captain": "DUTY divan.council", "chamberlain": "DUTY divan.council",
 		"physician:0": "DUTY divan.council", "secretary": "DUTY divan.minutes", "sealclerk": "DUTY divan.minutes", "usher.m:0": "DUTY divan.staffs", "usher.m:1": "DUTY divan.staffs", "messenger": "DUTY divan.ante"}],
 	[1, 6.6667, 11.8333, "The great wash", {"laundress": "WORK yard.laundry.tubs+yard.laundry.coppers+yard.laundry.table*60", "dyer": "WORK yard.laundry.blue"}],
@@ -367,7 +380,7 @@ const AFFAIRS := [
 		"petclerk": "EAT feast@feast.tables", "merchant": "EAT feast@feast.tables", "physician": "EAT feast@feast.tables", "server": "WORK feast.serve", "traybearer:0": "WORK feast.line", "traybearer:1": "WORK feast.line", "usher.m:0": "DUTY feast.staffs", "usher.m:1": "DUTY feast.staffs",
 		"guard.b:0": "DUTY feast.guards", "guard.b:1": "DUTY feast.guards", "mistress": "WORK feast.music", "damsel:0": "WORK feast.music", "damsel:1": "WORK feast.music", "damsel:2": "WORK feast.music", "damsel:3": "WORK feast.music", "damsel:4": "WORK feast.music"}],
 	[4, 6.8333, 8.1667, "The muster", {"stable": "WORK guard.drill", "guard.d": "WORK guard.drill", "armourer": "DUTY guard.butts"}],
-	[4, 8.0, 12.0, "Market at the Gate of Loads", {"merchant": "WORK yard.balance", "laundress:0": "FREE yard.market", "child.lamp": "FREE yard.market", "confectioner:0": "FREE yard.market", "scullion.f:0": "FREE yard.market", "maid.wheel:0": "FREE yard.market"}],
+	[4, 8.0, 12.0, "Market at the Gate of Loads", {"merchant": "WORK yard.balance", "laundress:0": "FREE yard.market", "child.lamp": "FREE yard.market", "confectioner:0": "FREE yard.market", "scullion.f:0": "FREE yard.market", "maid.wheel:0": "FREE yard.market", "buyer:0": "FREE yard.market", "buyer:1": "FREE yard.market", "buyer:2": "FREE yard.market", "buyer:3": "FREE yard.market"}],
 	[4, 13.0, 17.0, "The reading of the ledger", {"vizier": "WORK vizier.ledgers.aloud", "secretary": "DUTY vizier.ledgers.below"}],
 	[4, 15.0, 17.0, "Pay is called out at the counting hall", {"treasurer": "WORK mint.hall.pay", "counter:0": "WORK mint.hall.counter", "captain": "DUTY mint.hall.payees", "gatekeeper:0": "DUTY mint.hall.payees", "storekeeper": "DUTY mint.hall.payees", "waterkeeper": "DUTY mint.hall.payees", "gardener.kitchen:0": "DUTY mint.hall.payees",
 		"petclerk:0": "DUTY mint.hall.payees"}],

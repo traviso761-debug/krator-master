@@ -7,6 +7,7 @@ extends RefCounted
 ## peppers. One light: the noon through whatever is hanging. Axes: (100, -1.2, 80): x east, z south; the street at 0, the gardens at 0.3, the walk at 0.9, the
 ## lane at 1.2.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
@@ -725,7 +726,7 @@ static func _bath_walk(z: Node3D, k: Cd) -> void:
 	# the cats
 	for i in 13:
 		var w := 24.6 + 2.7 * i + rng.randf_range(-0.9, 0.9)
-		k.put(_cat(k, i % 6), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.85, 1.12)), Vector3(38.0 + rng.randf_range(-0.42, 0.42), 0.906, w)))
+		k.put(Cats.cat(k, ["round", "long", "half", "paws", "round", "long", "half", "round", "long", "sits", "half", "round", "long"][i], [0, 4, 1, 3, 5, 2, 0, 4, 1, 0, 3, 2, 5][i]), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.85, 1.12)), Vector3(38.0 + rng.randf_range(-0.42, 0.42), 0.906, w)))
 	# the drinking fountain, two seats, the clogs one goes in with
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(a + 0.02, 0.9, 33.9)))
 	k.bx("trav", -1.15, -0.2, 0.0, 1.15, 2.6, 0.22, 0.03, "b")
@@ -784,45 +785,7 @@ static func _towel(k: Cd, j: int) -> String:
 
 ## a cat, asleep: 34 cm of it
 static func _cat(k: Cd, j: int) -> String:
-	var nm := "cat_%d" % j
-	if k.has_part(nm):
-		return nm
-	var coat: String = ["vt.#8a5c36", "vt.bk", "vt.#c9bfac", "vt.#5a5853", "vt.#9c8764", "vt.#46331f"][j]
-	var p := k.piece(nm, 60.0)
-	if j % 3 != 2:      # rolled up
-		var body := PackedVector3Array()
-		var r: Array = []
-		for i in 12:
-			var t := i / 11.0
-			var a := 0.5 + 4.4 * t
-			body.append(Vector3(cos(a) * 0.105, 0.062 + 0.012 * sin(PI * t), sin(a) * 0.105))
-			r.append(0.045 + 0.042 * sin(PI * clampf(t * 1.15, 0.0, 1.0)))
-		p.tube(coat, body, r, 12, true)
-		p.ball(coat, Vector3(0, 0.055, 0), 0.075, 10, 0.9)
-		var tail := PackedVector3Array()
-		for i in 9:
-			var a := 4.7 + 2.3 * i / 8.0
-			tail.append(Vector3(cos(a) * lerpf(0.13, 0.165, i / 8.0), 0.028, sin(a) * lerpf(0.13, 0.165, i / 8.0)))
-		p.tube(coat, tail, [0.026, 0.025, 0.024, 0.023, 0.022, 0.021, 0.019, 0.016, 0.009], 8, true)
-		_cathead(p, coat, Vector3(cos(0.35) * 0.115, 0.082, sin(0.35) * 0.115), 1.9)
-	else:      # on its side, as long as it goes
-		p.tube(coat, PackedVector3Array([Vector3(-0.17, 0.055, 0), Vector3(-0.10, 0.068, 0.01), Vector3(0.0, 0.070, 0.0), Vector3(0.11, 0.062, 0.0), Vector3(0.17, 0.052, 0.0)]), [0.045, 0.066, 0.070, 0.058, 0.040], 12, true)
-		for q: Array in [[-0.12, 0.10], [-0.08, 0.13], [0.11, 0.14], [0.14, 0.11]]:
-			p.tube(coat, PackedVector3Array([Vector3(q[0], 0.035, 0.03), Vector3(float(q[0]) * 1.15, 0.022, float(q[1]) + 0.06)]), [0.024, 0.016], 7, true)
-		p.tube(coat, PackedVector3Array([Vector3(-0.19, 0.03, 0), Vector3(-0.27, 0.02, 0.05), Vector3(-0.35, 0.02, 0.03), Vector3(-0.40, 0.02, -0.03)]), [0.022, 0.020, 0.018, 0.009], 7, true)
-		_cathead(p, coat, Vector3(0.225, 0.052, 0.01), 0.3)
-	return nm
-
-
-static func _cathead(p: Cd, coat: String, at: Vector3, turn: float) -> void:
-	p.push(Transform3D(Basis(Vector3.UP, turn), at))
-	p.ball(coat, Vector3.ZERO, 0.047, 12, 0.88)
-	p.ball("vt.cm", Vector3(0, -0.014, 0.034), 0.022, 8, 0.8)
-	for s: float in [-1.0, 1.0]:
-		p.push(Transform3D(Basis(Vector3.BACK, -s * 0.28), Vector3(s * 0.026, 0.030, 0.002)))
-		p.lathe(coat, PackedVector2Array([v2(0.018, 0.0), v2(0.010, 0.020), v2(0.0, 0.036)]), 5)
-		p.pop()
-	p.pop()
+	return Cats.cat(k, ["round", "half", "long"][j % 3], j)
 
 
 # ------------------------------------------------------------------ Smoke Lane

@@ -202,6 +202,7 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   **Biwēr** after its cry (*Biwer! Biwer!*) *(p)*. The towers' two round lights go slowly over the lake, so that the boats know where they are *(p)*. No two towers beside each other wear the same figure in their brick *(p)*.
 - **The porch on the way up.** Halfway up the forebuilding one comes out of the stair behind the waterfall, into a rose room under a blue vault with gold stars, a dado of turquoise tile and
   the whole lake in its arches. What is worn at the belt is left here on a rail, against half a bone tag *(p)*.
+  Under the vault hang thirty-eight small boats, of reeds, of tin, one of half a nut, and all of them sail inward: whoever has come over the lake in bad weather and got out at the right end of it hangs one up *(p)*.
 - **The Court of the Thousand.** *Five miles meandering with a mazy motion.* A court of red sandstone whose queue is a river: a thousand numbered stones along two stepped channels; from the loggia above one sees the figure whole. One queues against the stream *(p)*.
 - **The rooms round the court.** *In a corridor nobody has a face.* The **petition clerks** sit behind a long white wall with eight mouths in it at eight heights: whoever has something to ask says it into the one that fits, and at the other end of the pipe somebody writes it down who
   has not seen who it was *(p)*. Round each mouth breath, foreheads and hands have darkened the lime, and in the floor before it two feet have left their hollow; before the lowest it is knees. The highest is for one who came mounted, and has never been used *(p)*. The mistress of
@@ -210,8 +211,11 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   fire on going on watch has polished a ring into the floor *(p)*. The **Keeper of Waters** has papered her walls with what the sea writes: a float in the shaft in her floor holds a pen, and twice a day, at the same two hours, the line rises by a hand. The giant has not moved since the
   world was made, and tides are made by something that moves *(p)*. There is one stretch of nine days on which it did not breathe; she does not speak of it, it is on her wall *(p)*. The court's **two iwans** are one room in two lights: the west one is by night at every hour, the east one by day *(p)*. Under the paving
   is the **lung**: three black bellows with a stone on each, which give the fountain its breath.
-- **The stairs and the chadar.** Water comes down between you and those coming away. Thirty-six risers, a maker to each *(p)*.
-- **The Talar.** Eighteen thin columns, each from another village *(p)*, under a ceiling of small mirrors that catches the water's light. The first cup at its spring is free *(p)*.
+- **The stairs and the chadar.** Water comes down between you and those coming away. Thirty-six risers, a maker to each *(p)*: and there they are, cut into the walls on either hand and
+  painted, a figure to every second tread, going up with whoever goes up. There is no Sultan among them. The one on the eighteenth step carries nothing, and his cap shines, since everybody touches it in passing *(p)*. On the stairs' **outer walls** is the day on which Samyu was made Sultan,
+  in registers that climb with the strides, as at Persepolis: at the top a chair that nobody sits in yet, and coming up to it eight companies, an usher to each, with an ox, sheep, a yak with books, something with a great many feet. To the west there was a ninth, last and lowest. It has been dressed off flat with a claw chisel;
+  in a low sun one still sees who stood there; and whoever did it forgot the dog *(p)*. To the east there are only eight, and a door where the stone would have had room for a ninth: that side was cut later, when it was known how many there had been *(p)*.
+- **The Talar.** Eighteen thin columns, each from another village *(p)*, under a ceiling of small mirrors, some thousands, a finger long, each set a little askew, that catches the water's light. One column is an old wall made to go round. The first cup at its spring is free *(p)*.
 - **The Hall of the Decree.** *A stately pleasure-dome decree.* **A hall strung like a loom.** Its one motif is line, and the only red in it is thread; every other colour is an hour's (section 2a). In the black floor seventy-two white strings run from the throne to the door, as many as a dulcimer has
   *(p)*, and part round the one place without a line: where somebody stands. In the aisles, behind arches with a cypress and an almond tree painted on their reveals, the threads of seventeen reigns hang from the beam. One petition is heard in a week. Whoever is heard holds up one end of a red thread and the Sultan
   has the other for as long as it takes; granted, it is strung from top to bottom; refused, it is cut over the raised hand and hangs. So one sees from across the hall who gave: under the height of a raised hand the wall is red or it is black *(p)*. After every fifty-second thread there is a gap, so the
@@ -367,6 +371,7 @@ What there is of it to be seen (`cd_house.gd`, `cd_decree_house.gd`, `cd_dome_se
 | Where | What | Note |
 |---|---|---|
 | The Talar, by the usher's desk | The stone the oath was sworn on: nine rounds in a ring, eight with their signs, the ninth taken out with a chisel and since then rubbed as smooth as a cup | `talar/oath`, `talar/ninth` |
+| The great stairs, outside | The day of the first Sultan, in nine companies and in eight | `talar/nine eight` |
 | The Hall of the Decree | Eight standards in a stone with nine holes, the middle one stopped with lead; a folding chair for the king of Gihon, whom the usher calls three times every Manḍē; the six kings' armour against gold leaf; the ninth reign's last book, with a page for the wedding day; a tag of horn at the head of every reign | `decree/tails ninth chair kings kings.last record reign.tag.*` |
 | The Dome | One white stone in the black ring before the great couch; behind the lattice a corner of silk pinned back, and under it the old blue wall with its carnations | `dome/stone old` |
 | The Dome's servery | **Never done over**, since nobody had thought of the servants: the old blue all the way round. A tree of tongues that sweats when there is poison. The other end of the four springs: four ropes, and at the wine two buckets | `dome/servery tongues buckets` |
@@ -386,11 +391,15 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 |---|---|
 | Hall of the Decree | One day, from the door to the throne. The vault goes from rose and gold through a white noon, turquoise and lapis into night, and every bay under it is in the pigment of its hour: violet, ochre, green, blue, night; glazed stars and crosses below, carved plaster with gilt straps above, and on the reveals of the great arches a cypress with an almond tree in flower round it. No red anywhere but in the thread: it is taken
 | Its gallery | Peacock lime, a red runner |
+| The waiting wing's back corridor | Its lower wall has the colour of whatever room lies behind it: tent red, tile blue, the cabinet's green, the glass room's ochre. Whoever goes through a hidden door knows where they will come out |
+| Its silver room | Wine-red velvet, and on it 1,212 spoons, each on its own two pins and turned a hair further than the last |
+| Its stair to the ledge | Mulberry lime, a dark ceiling with stars |
 | The Long Passage | The whole day, along 120 metres: gold leaf and turquoise at the spring, malachite meadows, a madder dusk over the forest, plum and black at the sea; the river in it silver leaf, blue as long as there is a sky for it (`cd_alph.gd`, `tools/make_mural.py`) |
-| The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them |
+| The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them. Voth's ambassador has had his walls lined with silk from home, dark plum, in knife pleats, over a dado of stone |
 | The Divan | Black and green under gilt; the light is one shaft that comes down by the eye of the dome on to the stone model of the country, and a brighter patch in it that a mirror carries over the hills from morning to evening *(p)* |
 | The Library | Plum walls, a painted cedar ceiling in red and gold, two orders of peacock posts one over the other, a dome with the Song in it in blue. The books lie, as they did in Persia, the title on the edge of the leaves; the monasteries' long ones between them, each in its silk with a tongue hanging out to say which it is |
 | The Hall of the Two Horns | Red stone and gold leaf over black: coffers with the stepped cross in them, five cloths from five valleys, and by day only what comes in by honey-coloured glass |
+| Its servery | Deep green, for the servers' sake: whoever comes out of a red room sees green spots on everything white |
 | The Wheel House | Eight rooms in the colours of eight Orders round a hall of mirror mosaic, every piece of glass leaning its own way. Behind each of its doors, but in the black pool only, stands the room's colour; over each wall lies the lime of the room behind it |
 | Its Room of Gifts | Leaf gold on red bole, rubbed off as high as a shoulder reaches; in niches of crimson velvet one gift each |
 | Its Tea Room | Malachite, dark green lime, old leaf gold for a sky, and one vine out of one tub over all of it |
@@ -400,6 +409,7 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Its Physicians' Room | White, all of it: marble, lime, linen, silver. The only colour is what one takes, in 144 bowls on a stair, laid out as a person is, the head's at the top; and over the drawers a picture of somebody cut open like a house (`tools/make_body.py`) |
 | Its Room of Robes | Crimson, by the metre: an arcade of presses, robes of state in it all alike, and between them doors that are all looking-glass |
 | The Sultan's bath | The inside of a wave: one skin of glazed scales goes from the floor over the ceiling into the crown, black and violet at its foot, white at its head, with every colour of a deep place between them; one in thirty has copper in it and is dull until one moves. Glass stars in the white, a warm pool in green stone, a chair on a crane |
+| The Sultan's antechamber | Peacock damask under a ceiling of red and gold; the room at the stair's head saffron over a peacock dado; his linen in a press of red cedar as large as a room |
 | The Dome's servery | Blue, with red carnations and gold hearts, over a tiled dado and under a ceiling of painted cedar; two windows in coloured panes: how the whole Dome was before the mourning. The ware on the racks is black or white |
 | The household's music school | Gold: the inside of an instrument, flamed maple and straight spruce that have gone the colour of honey, a strip of inlay down the seam and round both roses; bags of silk on the ribs |
 | The larders | Ochre jars in ochre sand before blue lime |
@@ -407,17 +417,29 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | His dice room | No colour on the walls, which are painted in greys as rooms that are not there; the floor antique red and black |
 | The Bathhouse | A room, a colour: honey (undressing, under a sky of linen dipped in indigo, a line darker than the last), bottle glass in green lime (hot), carmine (the Jar), lapis (cold), jade (tea) |
 | The Court of Cups | Rose lime over patterned tile, blind windows in black; the floor is water that has run out from under the stair of bowls, scales in blue and green river pebbles and a thin line of white marble round each ripple |
+| Its valets' room | Half yellow and half blue, a line of brass between: on the one side sleep the four who carry him, on the other the two who dress him |
+| Its room of given chairs | Red lime, white marble, and from the milking stool in the middle a woven runner to each of the sixteen chairs |
 | The Household | The consorts: a red that is nearly black, and a pale turquoise; the princes: blue lime |
 | The Chancellery | The hall of ribbons; the map room, painted by the height of the land |
 | The Treasury | Its accounts, painted on the wall as a range of hills, a hill a year, each with a pattern of its own, under a sky nobody had ordered |
 | The Vizier | Blue in two rooms, saffron in one; everywhere else no colour and no gold |
 | The servants' hall | Every trade limes its own pillar (the lime weak, as it is where one rubs against it). The same colour is what the trade wears |
 | The kitchens | Blue lime up to the line where the soot begins, since flies will not sit on blue; five fires, each in the tiles that were left over somewhere upstairs, each under a black hood that gathers what the Chasm is to draw out |
+| The scullery | Every plate that ever broke in this house, set into the wall by whoever broke it, next to the last one (`shaders/cd_shards.gdshader`) |
+| The confectioner's room | Violet lime, and dark: beside white, sugar is not white |
 | The palace, outside | Madder hall, white wings, two amber blocks, and a blue rear over the Upper Garden |
 | The quarters | Household rose, Embassy yellow, Guard brown-red, Bath turquoise, Treasury green, Chancellery cinnabar, Vizier cobalt under white |
 | The great court | A net of pale marble stars and dark crosses in red sandstone, and the ivory wheel with its turquoise water let into it; eight silks on eight poles, an Order, a colour; a blue wall at the back, and arcades in turquoise and blue tile |
 | The water tower | The room of the pipes is red: 256 of them in black lead with gilt lips, on four columns of green stone; the basin over it is one turquoise shell with nothing in it but water, the white lip that water leaves, and one gilt line of the Song, twice round and once more under it |
-| The gate | Blue and turquoise tile between brick towers, red sandstone before it, a rose porch under a blue vault |
+| The gate | Blue and turquoise tile between brick towers, red sandstone before it, a rose porch under a blue vault. In its two towers the people of the great stairs walk on, one behind the other, up all four walls: on the way in out of oxblood into gold, on the way out from pale blue down into night, round a wheel of beaten gold and one of beaten silver |
+| The gate's ward rooms | The watch: sea-green lime gone brown with smoke over fitted stone. The room of names: every book bound alike, and the leather blackens as it ages, so that the walls go from red to black |
+| The gate company | Night-blue lime with their cry in chalk on it, once by everybody who ever joined |
+| The Keeper of Waters | Her walls written over by the sea's own pens, a line a day, in ink that is blue when it is new and brown or black when it is old |
+| The great stairs | Risers in every tile the house has; beside them red sandstone, and in it the makers on what is left of a blue ground, every coat in its own colour where the rain does not get to |
+| The court's two iwans | One room twice: silver stars on dark blue, and the same in clay and bronze with the sun out |
+| The household's winter garden | The underside of a leaf in milky glass: gold round the stalk, green over the water, amber, and wine red at the rim; the walls plum with the bronze stalks of the other leaves; white flowers along the one consort's way, red along the other's; in the evening six cups of oil on the pads |
+| Under the palace | Old stone to the height of a raised arm and lime over it, polished where hands go along; on the Under-Way's walls ten thousand hands, blown on in whatever earth that year had to spare |
+| Its two dormitories | The men's: box-beds black with smoke, and to each a curtain that its owner brought from home. The women's: one quilt over forty beds |
 | The Upper Garden | Round the foot of each of the sixteen cypresses, the flower that Sultan was fond of; yellow pots along the water |
 | The Street | Each of its eight counters in its own lime; apricot orchard walls; a meadow under the orange trees |
 | The Garden of the Rills | Old red walls, blue inside their niches, yellow pots; the wistaria ring goes from white in the south to dark in the north, and in each corner outside it stands quinoa in the colour it has not got |
@@ -442,11 +464,11 @@ with the room.
 
 ## 8. The people and their week
 
-**273 are drawn and simulated by name**, standing for a household of some 500 and those who come to it: 208 have a bed of their own here, the others come up from the town, 26 of them to stand on the numbered stones of the great court from eight till five, one behind the other along the water, and fifteen to look at the fountain. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.
+**300 are drawn and simulated by name**, standing for a household of some 500 and those who come to it: 208 have a bed of their own here, the others come up from the town, 26 of them to stand on the numbered stones of the great court from eight till five, one behind the other along the water, fifteen to look at the fountain and five to look back at the town from the gate; seven have business in Counting Street, three weed the Bowl; and eleven have been sent for *(p)*. They wait their way through the waiting wing, from the loggia with the sundial in the morning to the Glass Room in the afternoon, in a coat that belongs to a neighbour, and at four they are told tomorrow *(p)*. They live on `KMover`, `KMoney` and the town modules (`godot/krator/sim/town/`): they own, carry, cook, eat, are paid and are late. The week is data (`cd_sim_plan.gd`): a line for each office, a day's book for each line, and the affairs that break into it.
 
 | Day | The state | The house |
 |---|---|---|
-| Manḍē | **the Petitions** in the Hall of the Decree, ten till one: one is heard a week, everything is granted | the threads are dusted, the hinges oiled |
+| Manḍē | **the Petitions** in the Hall of the Decree, ten till one: one is heard a week, everything is granted | the threads are dusted, the hinges oiled; the Valide, the consorts and six of the damsels sit behind the hall's western screens with the beans |
 | Ṭyūsḍē | **the Divan** sits, ten till one; the Sultan behind the lattice | the great wash, from before seven till noon |
 | Vensḍē | **the Waters**: every channel scoured, and no fountain plays till noon | the bath: men nine to half past eleven, women two to half past four. In the evening the Sultan shells beans at his mother's |
 | Tarsḍē | **the Envoys** bring their gifts, eleven till half past twelve; dinner in the Hall of the Two Horns, six till nine | |
@@ -460,7 +482,9 @@ Every day: the first in the kitchens at five; the Morning Dark in its season; no
 
 **What moves.** Grain, roots, greens, tea, wood and dishes, each a mass with a density, in the containers that are drawn: from the Gate of Loads by cart to the granary, by hand to the larder, cooked where there is a cook, carried up on trays, eaten at a place that is recorded. Nothing is made without its maker or taken from afar; what goes off goes off. Wages, fees and the tea counter's till are accounts that close.
 
-**How they talk.** `[E]` before somebody stops them; they turn and say one line that fits their office, the hour, the affair, the place and what the visitor has done (`cd_talk.gd`: some 440 lines, none twice before all have been said) *(p)*. They talk plainly; the epigrams are the Valuer's.
+**How they talk.** `[E]` before somebody stops them; they turn and say one line that fits their office, the hour, the affair, the place and what the visitor has done (`cd_talk.gd`: some 500 lines, none twice before all have been said) *(p)*. They talk plainly; the epigrams are the Valuer's.
+
+**How they are.** Thin and stout, tall and short, by lot; a trade wears one colour in several washings, so that no two at one bench are alike. Whoever serves at a table goes out with a full tray and comes back with the plates. Whoever has waited too long, on a bench outside an office, on the cushions of the room of tile, by the furnace, nods off, and comes up with a start.
 
 **How they are proved.**
 
@@ -468,7 +492,7 @@ Every day: the first in the kitchens at five; the Morning Dark in its season; no
 godot ... -s res://tests/citadel_ways_test.gd                               # every place, seat and bed can be walked to on the ways of data/walk.json
 godot ... -s res://tests/citadel_sim_test.gd [-- --paper]                   # the week on paper, then lived for seven days
 godot ... --script res://tests/sim/town_audit.gd -- --town=citadel --days=7 --no-crowd --zones=none       # the shared rules: 25 of 25
-godot ... -s res://citadel/tools/rollcall.gd -- --day=3 --hour=10.9         # who is where; --who=<office>, --at=<place>, --faults
+godot ... -s res://citadel/tools/rollcall.gd -- --day=3 --hour=10.9         # who is where; --who=<office>, --at=<place>, --faults, --rooms (which rooms are empty, hour by hour)
 ```
 
 **He is carried.** The Sultan does not walk from one part of his house to another. Four men carry him in an open chair on two poles, each pole on the outer shoulder of one man before and one behind (`cd_regalia.gd chair`; the great litter stands in his antechamber and is not used). Between his rooms and the ground a platform goes down with all five of them, let down by the wheel under the house (`under.winch`): the great wheel turns, the chains run, the stone in the shaft rises while it sinks, and the gates above and below open when it stands. A week has twenty-four rides, nearly four kilometres. Whoever comes towards him or has work to do beside his way goes to the side and bows: he has never seen anybody in this house walk towards him, and says so if he is spoken to *(p)*.
@@ -521,7 +545,9 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `cd_plants.gd`, `cd_flow.gd` | planting by `KLPlantLib`; the drawn water |
 | `cd_z_*.gd` | one builder a zone; the eight rooms round the Still Water have a file each, `cd_wheel_*.gd` |
 | `cd_life.gd`, `tools/make_wings.py` | what lives in the grounds: carp, butterflies where they have flowers, swallows, the two storks of the Keeper's day book; a swarm is one MultiMesh, and its going about is in its shader (off with `--fx-off=cd_life`) |
+| `cd_cats.gd`, `tools/make_cat.py`, `shaders/cd_cat.gdshader` | the cats: the fauna's own one (`kits/fauna/models/cat.json`) given bones, and bent once and for all into what a cat does in a palace (rolled up, half rolled up, stretched on its side, on its paws, sitting); six coats out of its one picture, shut eyes for whoever sleeps, and those breathe |
 | `cd_sim_plan.gd`, `cd_sim_layer.gd` | the week as data; the household that lives it (no picture needed: tests run it bare) |
+| `cd_relief.gd`, `tools/relief.gd`, `tools/make_relief.py`, `shaders/cd_relief.gdshader` | the stairs' carvings: the residents themselves, measured from the side (how far each point lies from the eye), with the beasts of `kits/fauna/models`, pressed flat as a mason does it (the outline deep, the folds shallow), and drawn as painted stone that the rain has been at |
 | `cd_folk.gd`, `cd_folk_looks.gd`, `cd_people.gd`, `cd_talk.gd` | the figures, who wears what, the household drawn as the sim has it, what they say. `data/folk/` is made by `tools/make_folk.py` and `tools/folk_hands.py` from the bodies of `core/charactermodels` (read only), posed in `shaders/cd_folk.gdshader`; looked at with `tools/folk.gd` |
 | `cd_sim_chair.gd`, `data/chair.json`, `tools/chair_ways.gd` | the Sultan carried; the ways of his chair; how they are found, after `data/walk.json` and whenever a floor, a door or a piece of furniture on them has changed |
 | `data/walk.json` | the ways, places, seats and beds: `tools/walk_raw.gd` floods the real floors, `tools/places.py` names the places, `tools/make_walk.py` joins them; `tools/drawn.gd`, `tools/tops.py` and `tools/map.py` draw it from above |

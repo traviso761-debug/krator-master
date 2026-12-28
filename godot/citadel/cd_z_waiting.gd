@@ -6,11 +6,13 @@ extends RefCounted
 ## cards. The Glass Room: cream plaster, and the afternoon going over it in colours. Behind them a plain corridor with a red line, from which it is all worked.
 ## Axes: the zone's own (-41, 4.5, 136): x east, z south, floors at 0.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
+const Holds := preload("res://citadel/cd_holds.gd")
 const WARM := Color(1.0, 0.78, 0.52)
 const DAY := Color(1.0, 0.97, 0.90)
 const BUFF := "ta.#a98c62"      # the loggia's plaster: the colour of the hills behind the town, so that what the sun writes on it can be read
@@ -801,10 +803,29 @@ static func _glass(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ behind it all
 const PLAIN := {"floor": {"key": "cu.#6b655c"}, "bands": [[0.0, 0.12, "cu.#4a4640"], [0.12, 1.15, "lime"], [1.15, 1.21, "pt.ox"], [1.21, 99.0, "lime"]], "door": {"s": {"orders": [[0.09, -0.03, "beam.k"]], "rev": "beam.k"}, "secret": {"rev": "beam.k"}, "h": {"rev": "beam.k"}},
-	"ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "plank"}}
+	"ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "wd.#8d8168"}}
+const HALVES := [[-24.98, -9.4, "lw.#6e2f28"], [-9.4, 5.6, "lw.#264a70"], [5.6, 16.6, "lw.#2c5a42"], [16.6, 25.98, "lw.#8a6a38"]]      # from where to where: the tent, the tiles, the cabinet, the glass
+static func _gone(ops: Array, L: float) -> Array:
+	var out: Array = []
+	for op: Dictionary in ops:
+		if float(op.get("y", 0.0)) < 1.1:
+			out.append(Vector2(float(op["s"]) - L * 0.5 - Rooms.half(op) - 0.10, float(op["s"]) - L * 0.5 + Rooms.half(op) + 0.10))
+	return out
+
+
 static func _behind(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "waiting.back", PLAIN)
+	# (behind which room one is, in the dark and with a tray: the lime of the wall's lower half says it)
+	for q: Array in HALVES:
+		for e in 2:
+			Sets.on(z, r, 3 if e == 0 else 1, func(L: float) -> void:
+				var way := -1.0 if e == 0 else 1.0      # (the west wall is read from the south to the north)
+				var a: float = way * (float(q[0]) - 0.5)
+				var b: float = way * (float(q[1]) - 0.5)
+				var ops: Array = r["walls"][3 if e == 0 else 1]["ops"]
+				for run: Vector2 in Cd._sub([Vector2(minf(a, b), maxf(a, b))], _gone(ops, L)):
+					k.quad(q[2], Vector3(run.x, 0.12, 0.004), Vector3(run.y, 0.12, 0.004), Vector3(run.y, 1.15, 0.004), Vector3(run.x, 1.15, 0.004), Vector3.BACK))
 	# (the hollow of the Tile Room's spring is deeper than the wall is thick: its back stands out into the corridor, limed like the rest)
 	var pier := PackedVector2Array([v2(-0.62, -3.75), v2(0.0, -3.30), v2(0.0, -0.70), v2(-0.62, -0.25)])
 	for q: Array in [[0.0, 0.12, "cu.#4a4640", 0.012], [0.12, 1.15, "lime", 0.0], [1.15, 1.21, "pt.ox", 0.004], [1.21, 3.6, "lime", 0.0]]:
@@ -868,27 +889,89 @@ static func _behind(z: Node3D) -> void:
 	z.prop("xanadu_common_tool_rack", Rooms.p3(s, 8.1, 0, -1.2), -PI * 0.5)
 	z.probe(Rooms.p3(s, 0, 2.5, 0), Vector3(17.2, 5.6, 12.0), {"box": true, "interior": true})
 	# the silver room: it is counted every night, and is never the same
-	var v := Rooms.dress(z, "waiting.silver", PLAIN)
-	Sets.shelves(z, v, 0, -8.2, 8.2, 2.9, ["plate", "plate", "jars", "plate"], {"n": 5, "wood": "wal"})
-	Sets.shelves(z, v, 2, -8.2, 8.2, 2.9, ["plate", "jars", "plate"], {"n": 5, "wood": "wal"})
-	z.prop("xanadu_court_table", Rooms.p3(v, -2.4, 0, 0), 0.0)
-	z.prop("xanadu_court_table", Rooms.p3(v, 2.4, 0, 0), 0.0)
+	_silver(z, k)
+
+
+## Twelve hundred and twelve spoons, on two walls: each lies on two pins of its own, a hair further turned than its neighbour, so that any gap shows from the door. The thirteenth
+## that the book has since last year has no place there, and lies on the table
+const SPOONS := [101, 6]      # to a wall: so many in a row, so many rows
+static func _silver(z: Node3D, k: Cd) -> void:
+	var v := Rooms.dress(z, "waiting.silver", {"floor": {"key": "floorw"}, "bands": [[0.0, 0.14, "wal"], [0.14, 3.62, "lw.#5a2622"], [3.62, 3.70, "wal", 0.04], [3.70, 99.0, "lw.#cdbb98"]], "door": PLAIN["door"], "ceil": PLAIN["ceil"]})
+	_spoon(k)
+	for e in 2:
+		Sets.on(z, v, 0 if e == 0 else 2, func(_L: float) -> void:
+			# below, drawers; over them the cloth, wine red, in a frame of walnut, and the spoons on it
+			for q in 10:
+				k.put(Holds.shut(k, "drawers", {"w": 1.62, "d": 0.50, "h": 0.94, "of": "wal", "trim": "silv", "cols": 2, "rows": 4}), Transform3D(Basis.IDENTITY, Vector3(-7.425 + 1.65 * q, 0.0, 0.26)))
+			k.sol_box(-8.26, 0.0, 0.0, 8.26, 0.94, 0.52)
+			k.bx("vt.#40101a", -8.24, 1.06, 0.0, 8.24, 3.50, 0.022, 0.0, "n")
+			for y: float in [1.02, 3.50]:
+				k.bx("wal", -8.30, y, 0.0, 8.30, y + 0.06, 0.055, 0.008, "n")
+			for x: float in [-8.30, 8.24]:
+				k.bx("wal", x, 1.02, 0.0, x + 0.06, 3.56, 0.055, 0.008, "n")
+			for row in SPOONS[1]:
+				for q in SPOONS[0]:
+					var a := 0.92 * sin(q * 0.187 + row * 0.62 + (0.0 if e == 0 else 2.1)) * cos(row * 0.23 + 0.2)
+					var at := Vector3(-8.08 + 16.16 * q / (SPOONS[0] - 1), 1.265 + 0.405 * row, 0.040)
+					k.put("spoon", Transform3D(Basis(Vector3.BACK, a).scaled(Vector3.ONE * 1.42), at)))
+	# what is larger than a spoon
+	Sets.shelves(z, v, 3, -5.7, -1.0, 2.9, ["plate", "jars", "plate"], {"n": 5, "wood": "wal"})
+	Sets.shelves(z, v, 3, 1.2, 5.7, 2.9, ["plate", "plate", "jars"], {"n": 5, "wood": "wal"})
+	# the one too many, on a cloth of its own
+	var o := Rooms.p3(v, -2.0, 0.817, 0.0)      # (on the western table)
+	k.push(Transform3D(Basis(Vector3.UP, 0.3), o))
+	k.put(Parts.rug(k, "vt.#40101a", 0.42, 0.42), Transform3D(Basis.IDENTITY, Vector3(0, 0.002, 0)))
+	k.put("spoon", Transform3D((Basis(Vector3.RIGHT, -PI * 0.5) * Basis(Vector3.BACK, 0.5)).scaled(Vector3.ONE * 1.42), Vector3(0, 0.026, 0)))
+	k.pop()
+	z.thing({"id": "waiting.spoon", "p": o, "kind": "look", "reach": 2.2})
+	z.thing({"id": "waiting.spoons", "p": Rooms.p3(v, -1.5, 2.2, -5.7), "kind": "look", "reach": 4.0})
+	for x: float in [-2.4, 2.4]:
+		z.prop("xanadu_court_table", Rooms.p3(v, x, 0, 0), 0.0, 1.0, {"lacquer": "wal"})
+	for e in 2:      # a long lamp behind the cornice over either wall: it is by the shine that one counts them
+		var side := -1.0 if e == 0 else 1.0
+		z.area(Rooms.p3(v, 0.0, 3.95, side * 5.05), Vector3(0.0, -0.80, side * 0.60), 15.6, 0.22, Color(1.0, 0.90, 0.74), 5.0, 5.0, {"gi": 1.6, "spec": 1.0, "fog": 0.0})
 	for j in 6:
 		z.prop("xanadu_common_stool", Rooms.p3(v, -3.4 + 1.36 * j, 0, 1.1 if j % 2 == 0 else -1.1), 0.7 * j)
 	z.prop("xanadu_court_strongbox", Rooms.p3(v, 7.7, 0, -2.6), -PI * 0.5)
 	z.prop("xanadu_court_strongbox", Rooms.p3(v, 7.7, 0, 0.0), -PI * 0.5)
 	z.prop("xanadu_court_ledger_chest", Rooms.p3(v, 7.7, 0, 2.6), -PI * 0.5)
-	Sets.hung(z, v, "glass", -2.4, 0.0, 5.0, 2.6, 1.7, 8.0, {"role": {}, "key": "iron", "shadow": true})
-	Sets.hung(z, v, "glass", 2.6, 0.0, 5.0, 2.6, 1.5, 8.0, {"role": {}, "key": "iron"})
+	for q: Array in [[-5.2, 1.5], [0.0, 2.6], [5.2, 1.5]]:
+		Sets.hung(z, v, "wheel", q[0], 0.0, 5.0, 2.0, q[1], 9.5, {"role": {}, "key": "silv", "r": 0.62, "n": 8, "shadow": q[0] == 0.0})
 	z.probe(Rooms.p3(v, 0, 2.5, 0), Vector3(17.2, 5.6, 12.0), {"box": true, "interior": true})
 	z.thing({"id": "waiting.silver", "p": Rooms.p3(v, 7.4, 0.9, 2.6), "kind": "read"})
+
+
+## a table spoon: its bowl's middle in the origin, its handle up, and its hollow to +z
+static func _spoon(k: Cd) -> void:
+	if k.has_part("spoon"):
+		return
+	var p := k.piece("spoon", 26.0)
+	var rows: Array = []
+	for i in 6:      # the bowl
+		var t := i / 5.0
+		var row := PackedVector3Array()
+		for j in 13:
+			var a := TAU * j / 12.0
+			row.append(Vector3(cos(a) * 0.0215 * t, sin(a) * 0.0290 * t * (1.0 - 0.10 * sin(a)), 0.0085 * (t * t - 1.0)))
+		rows.append(row)
+	p.sheet("silv", rows, true, 1.0, true)
+	var back: Array = []
+	for i in 7:      # the handle, broadest at its end
+		var t := i / 6.0
+		var w := lerpf(0.0042, 0.0030, t) + 0.0062 * smoothstep(0.62, 0.92, t) * (1.0 - 0.7 * smoothstep(0.94, 1.0, t))
+		var y := 0.027 + 0.112 * t
+		var zz := 0.0 + 0.010 * sin(PI * t) - 0.004 * t
+		back.append(PackedVector3Array([Vector3(-w, y, zz), Vector3(-w * 0.4, y, zz + 0.0022), Vector3(w * 0.4, y, zz + 0.0022), Vector3(w, y, zz)]))
+	p.sheet("silv", back, false, 1.0, true)
+	for q: Vector2 in [Vector2(-0.013, 0.036), Vector2(0.013, 0.036)]:      # the two pins it hangs on by the shoulders of its bowl
+		p.tube("brass", PackedVector3Array([Vector3(q.x, q.y, -0.018), Vector3(q.x, q.y, 0.006)]), 0.0016, 5, true)
 
 
 ## the way up to the hall's west gallery: a stair about a well, twelve metres of white and one long lamp
 static func _ledge(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "waiting.ledge", {"floor": {"key": "cal", "border": [[0.4, "porph"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "porph"], [0.2, 1.5, "gn.cm"], [1.5, 1.6, "gilt.2"], [1.6, 9.6, "lime"], [9.6, 10.6, "gn.cm"], [10.6, 99.0, "ta.#2a2034"]],
+		"bands": [[0.0, 0.2, "porph"], [0.2, 1.5, "gg.#5a2439"], [1.5, 1.6, "gilt.2"], [1.6, 9.6, "lw.#6b3046"], [9.6, 10.6, "gg.#5a2439"], [10.6, 99.0, "ta.#2a2034"]],
 		"wall": [], "corn": {"steps": ["ta.#2a2034", "ta.#20182a"], "n": 3, "dx": 0.18, "dy": 0.2, "gold": "gilt"},
 		"ceil": {"k": "flat", "key": "nstar", "border": [[0.3, "gilt"]]}})
 	# three flights round the room to a landing at nine metres, by the gallery's door (22.7, 17.36). Each flight ends exactly at the edge of its landing

@@ -276,13 +276,44 @@ static func _cups(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ the valets
+const YOLK := "lw.#ab8b49"
+const NIGHT := "lw.#3f619c"
 static func _valets(z: Node3D) -> void:
 	var k: Cd = z.k
 	var head := v2(-13.0, 10.0)
 	var hole := Sets.well(head, v2(0, -1), 1.4, 7.0, 12.0, 2.5)
 	var st: Dictionary = (Waiting.PLAIN as Dictionary).duplicate(true)
-	st["floor"] = {"key": "plank", "wells": [hole]}
-	var r := Rooms.dress(z, "cups.valets", st, {"win": {2: [{"x": -2.6, "y": 1.5, "w": 1.3, "h": 1.7, "head": "trap", "orders": [[0.17, -0.02, "pt.bk"]], "rev": "pt.wh", "fill": "gl.frost", "fill_d": 0.4, "lamp": [DAY, 1.4, 8.0, 0.6]}, {"x": 2.6, "y": 1.5, "w": 1.3, "h": 1.7, "head": "trap", "orders": [[0.17, -0.02, "pt.bk"]], "rev": "pt.wh", "fill": "gl.frost", "fill_d": 0.4, "lamp": [DAY, 1.4, 8.0, 0.6]}]}})
+	st["floor"] = {"key": "scrub", "wells": [hole]}
+	st["bands"] = [[0.0, 0.12, "beam"], [0.12, 99.0, YOLK]]
+	st["ceil"] = {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "wd.#8f7434"}
+	var r := Rooms.dress(z, "cups.valets", st, {"win": {2: [{"x": -2.6, "y": 1.5, "w": 1.3, "h": 1.7, "head": "trap", "orders": [[0.17, -0.02, "pt.bk"]], "rev": "pt.wh", "fill": "gl.frost", "fill_d": 0.4, "lamp": [DAY, 3.0, 15.0, 0.6]}, {"x": 2.6, "y": 1.5, "w": 1.3, "h": 1.7, "head": "trap", "orders": [[0.17, -0.02, "pt.bk"]], "rev": "pt.wh", "fill": "gl.frost", "fill_d": 0.4, "lamp": [DAY, 3.0, 15.0, 0.6]}]}})
+	# a line of brass down the middle of the floor, up either end and over: on this side sleep the four who carry him, and on that the two who dress him
+	var mid: float = (r["c"] as Vector2).x
+	var box := Rect2(r["poly"][0], Vector2.ZERO)
+	for q: Vector2 in r["poly"]:
+		box = box.expand(q)
+	for j in 4:
+		var L: Dictionary = r["walls"][j]
+		var half: float = float(L["L"]) * 0.5
+		if j == 1:
+			continue
+		var x0 := 0.0 if j == 3 else (0.0 if j == 0 else half)      # (from its left end: the north wall runs from west to east, the south wall back)
+		var x1: float = float(L["L"]) if j == 3 else x0 + half
+		var holes: Array = []
+		for op: Dictionary in L["ops"]:
+			var c := float(op["s"])
+			var g := Rooms.half(op) - 0.02
+			if c + g > x0 and c - g < x1:
+				holes.append(Cd.moved(Cd.grow(Cd.outline(str(op["head"]), float(op["w"]), float(op["h"]), int(op.get("n", 1))), g - float(op["w"]) * 0.5, false), v2(c, float(op.get("y", 0.0)))))
+		k.push(L["fr"])
+		k.skin(NIGHT, x0, x1, 0.12, 5.0, holes, 0.005)
+		if j != 3:
+			k.bx("brass", half - 0.022, 0.12, 0.0, half + 0.022, 5.0, 0.012, 0.0, "n")
+		k.pop()
+	k.flat("wd.#33508a", Cd.rect2(box.position.x, box.position.y, mid, box.end.y), 4.994, false)
+	k.bx("brass", mid - 0.022, 0.0, box.position.y, mid + 0.022, 0.004, box.end.y, 0.0, "b")
+	k.bx("brass", mid - 0.022, 4.985, box.position.y, mid + 0.022, 5.0, box.end.y, 0.0, "t")
+	z.thing({"id": "cups.halves", "p": Vector3(mid, 1.7, box.position.y + 0.05), "kind": "look", "reach": 3.4})
 	# down to the servants' hall
 	Sets.flight(z, Vector3(head.x, 0.0, head.y), v2(0, -1), 1.4, 7.0, 12.0, {"key": "cu.gy", "wall": "pt.wh", "head": 2.5, "hung": true, "rail": "brass", "sides": [-1.0]})
 	k.flat("cu.gy", Cd.rect2(-13.7, -3.02, -12.3, -1.99), -7.0)      # (the last metre of it, to the hall's own wall)
@@ -317,8 +348,8 @@ static func _valets(z: Node3D) -> void:
 			k.bx("pt." + str(["go", "sf", "gr", "tq", "bl", "vi", "wh", "cr", "ma"][j]), x - 0.10, 2.62, 0.045, x + 0.10, 2.76, 0.056, 0.0, "n")
 			k.tube("iron", PackedVector3Array([Vector3(x, 2.78, 0.03), Vector3(x, 2.92, 0.05), Vector3(x + 0.02, 2.98, 0.12), Vector3(x + 0.03, 2.92, 0.17)]), 0.006, 5)
 			k.lathe_at("brass", v2(x + 0.03, 0.17), PackedVector2Array([v2(0.0, 2.92), v2(0.025, 2.91), v2(0.04, 2.85), v2(0.055, 2.82), v2(0.0, 2.825)]), 14))
-	Sets.hung(z, r, "glass", 0.6, -3.6, 4.7, 1.9, 1.3, 8.0, {"shadow": true, "role": {}})
-	Sets.hung(z, r, "glass", -1.4, 5.4, 4.7, 1.9, 1.1, 8.0, {"role": {}})
+	Sets.hung(z, r, "glass", 0.6, -3.6, 4.7, 1.9, 2.2, 11.0, {"shadow": true, "role": {}})
+	Sets.hung(z, r, "glass", -3.2, 4.6, 4.7, 1.9, 2.4, 11.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 2.4, 0), Vector3(14.2, 5.2, 18.8), {"box": true, "interior": true, "off": Vector3(1.0, -0.6, 0)})
 	z.thing({"id": "cups.bells", "p": Vector3(-2.2, 2.0, 5.8), "kind": "look"})
 	z.thing({"id": "cups.boots", "p": Rooms.p3(r, 0.6, 0.95, -4.6), "kind": "look"})
@@ -356,14 +387,15 @@ const CHAIRS := ["voth_court_sun_throne", "iziz_vassal_governor_throne", "br_cou
 	"ria_sovereign_throne", "vrivolci_hero_council_throne", "pirates_ruephus_catamaran_throne", "ext_porcelain_rib_throne", "dv_throne_mepe", "fellgang_court_horned_seat", "coyote_court_runnerbird_throne_bench", "guari_court_bench_throne", "hykkousoi_court_nacre_throne",
 	"yuni_court_hyperboloid_throne", "yonni_court_twin_throne", "islander_buffalo_horn_chief_stool"]
 
+const RUNNERS := ["kl.brown", "ab.blue", "rd.madder", "kl.hen", "ab.green", "kl.sadu", "rd.plum", "ab.red", "kl.awayo", "rd.sea", "kl.cold", "ab.gold"]
 static func _given(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.rec(z, "cups.given")
 	var m: Vector2 = r["c"]
 	var pane := Cd.ring(8, 1.7, m, PI / 8)
 	r = Rooms.dress(z, "cups.given", {
-		"floor": {"key": "blk", "border": [[0.35, "cu.sl"]]},
-		"bands": [[0.0, 0.25, "blk"], [0.25, 99.0, "ta.ma"]], "wall_h": 5.0,
+		"floor": {"key": "laid.cal", "border": [[0.55, "porph"], [0.03, "brass"]]},
+		"bands": [[0.0, 0.25, "porph"], [0.25, 99.0, "ta.ma"]], "wall_h": 5.0,
 		"door": {"h": {"orders": [[0.08, -0.05, "gilt"], [0.20, 0.05, "ta.bk"]], "rev": "ta.ma"}}, "wall": [], "ceil": {"k": "none"}})
 	Rooms.flat_hole(k, "ta.ma", r["poly"], pane, 5.0, false)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(m.x, 0, m.y)))
@@ -377,7 +409,7 @@ static func _given(z: Node3D) -> void:
 	k.sweep("gilt", Cd.ring(8, 1.7, Vector2.ZERO, PI / 8), PackedVector2Array([v2(0.09, 0.0), v2(0.09, -0.07), v2(0.0, -0.10), v2(-0.05, 0.0)]), 5.0, {"closed": true, "flip": true})
 	k.pop()
 	Rooms.shade_top(z, r["poly"], 6.6)
-	z.spot(Vector3(m.x, 6.2, m.y), Vector3(m.x, 0.0, m.y), DAY, 13.0, 11.0, 47.0, {"role": "day", "shadow": true, "size": 0.9, "att": 0.6, "edge": 1.4, "fog": 0.9, "spec": 0.5, "name": "Stool", "gi": 2.2})
+	z.spot(Vector3(m.x, 6.2, m.y), Vector3(m.x, 0.0, m.y), DAY, 1.9, 11.0, 49.0, {"role": "day", "shadow": true, "size": 0.9, "att": 0.6, "edge": 1.4, "fog": 0.7, "spec": 0.0, "name": "Stool", "gi": 5.0})
 	z.omni(Vector3(m.x, 4.6, m.y), WARM, 0.8, 12.0, {"role": "eve", "by": 0.0, "gi": 1.4})
 	# in council, on the spokes of a red wheel, about a milking stool
 	var n := CHAIRS.size()
@@ -389,7 +421,8 @@ static func _given(z: Node3D) -> void:
 		if p.distance_to(v2(7.0, 2.6)) < 2.3:
 			continue
 		k.push(Transform3D(Basis(Vector3.UP, atan2(d.x, d.y)), Vector3(m.x, 0, m.y)))
-		k.flat("rp.cr", Cd.rect2(-0.20, 1.25, 0.20, e - 0.8), 0.008)
+		var far := e - 0.86
+		k.put(Parts.rug(k, RUNNERS[j % RUNNERS.size()], 0.58, far - 2.12, "wo.#1c1512", "wo.#8f8468"), Transform3D(Basis.IDENTITY, Vector3(0.0, 0.0, (far + 2.12) * 0.5)))
 		k.bx("blk", -0.95, 0.0, e - 0.85, 0.95, 0.14, e + 0.85, 0.01, "b")
 		k.bx("brass", -0.16, 0.03, e - 0.862, 0.16, 0.11, e - 0.848, 0.0, "s")
 		k.sol_box(-0.95, 0.0, e - 0.85, 0.95, 1.1, e + 0.85)
@@ -404,7 +437,8 @@ static func _given(z: Node3D) -> void:
 			z.prop(CHAIRS[j], Vector3(p.x, 0.14, p.y), atan2(-d.x, -d.y), s)
 			z.thing({"id": "cups.chair." + CHAIRS[j], "p": Vector3(p.x, 1.0, p.y), "kind": "look", "reach": 2.2})
 	k.push(Transform3D(Basis(Vector3.UP, 0.4), Vector3(m.x, 0, m.y)))
-	k.lathe("rp.cr", PackedVector2Array([v2(1.3, 0.0), v2(1.3, 0.012), v2(0.0, 0.012)]), 40)
+	k.lathe("porph", PackedVector2Array([v2(1.62, 0.0), v2(1.62, 0.003), v2(1.58, 0.003)]), 56)
+	k.lathe("felt.b", PackedVector2Array([v2(0.62, 0.0), v2(0.62, 0.010), v2(0.61, 0.014), v2(0.0, 0.014)]), 32)
 	k.lathe("beam", PackedVector2Array([v2(0.0, 0.33), v2(0.13, 0.33), v2(0.15, 0.35), v2(0.15, 0.37), v2(0.12, 0.375), v2(0.0, 0.362)]), 20)
 	for j in 3:
 		var a := TAU * j / 3.0

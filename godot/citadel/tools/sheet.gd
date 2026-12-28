@@ -6,7 +6,8 @@ const Kit := preload("res://citadel/cd_kit.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear"]
+const Cats := preload("res://citadel/cd_cats.gd")
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -160,6 +161,32 @@ func _makers(k: Kit) -> void:      # a flight's wall, laid level with the eye
 func _makernear(k: Kit) -> void:
 	_makers(k)
 	_look(Vector3(0.6, 2.3, 2.6), Vector3(-0.2, 2.25, 0))
+
+
+func _cats(k: Kit) -> void:
+	k.bx("cu.gy", -4.0, -0.1, -3.0, 4.0, 0.0, 3.0, 0.0)
+	for i in 6:
+		for j in 5:
+			var q: String = ["round", "half", "long", "paws", "sits"][j]
+			k.put(Cats.cat(k, q, i), Transform3D(Basis(Vector3.UP, -0.5 + 0.35 * sin(i * 2.0 + j)), Vector3(-1.65 + 0.66 * i, 0.0, 0.95 - 0.62 * j)))
+	_look(Vector3(0, 1.9, 3.6), Vector3(0, 0.05, -0.35))
+
+
+func _catnear(k: Kit) -> void:
+	k.bx("cu.gy", -4.0, -0.1, -3.0, 4.0, 0.0, 3.0, 0.0)
+	k.put(Cats.cat(k, "round", 0), Transform3D(Basis(Vector3.UP, 2.4), Vector3(-0.50, 0.0, 0.05)))
+	k.put(Cats.cat(k, "sits", 3), Transform3D(Basis(Vector3.UP, 0.35), Vector3(-0.08, 0.0, -0.18)))
+	k.put(Cats.cat(k, "half", 4), Transform3D(Basis(Vector3.UP, 1.9), Vector3(0.42, 0.0, 0.06)))
+	k.put(Cats.cat(k, "paws", 5), Transform3D(Basis(Vector3.UP, 0.9), Vector3(0.10, 0.0, 0.32)))
+	_look(Vector3(0.1, 0.62, 1.45), Vector3(0.0, 0.13, 0.0))
+
+
+func _shards(k: Kit) -> void:
+	k.skin("shards", -9.0, 9.0, 0.0, 4.2, [], 0.0)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0)))
+	k.flat("flag.w", Kit.rect2(-9, 0, 9, 5), 0.0)
+	k.pop()
+	_look(Vector3(-1.4, 1.65, 3.4), Vector3(0.4, 1.65, 0))
 
 
 func _doors1(k: Kit) -> void:

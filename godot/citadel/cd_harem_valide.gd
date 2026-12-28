@@ -6,6 +6,7 @@ extends RefCounted
 ## her lies the citadel, alive, thrown there by a mirror and a lens in the turret on the roof (cd_obscura.gd). *In a vision once I saw.*
 ## Her night room is in cd_harem_night.gd.
 const Cd := preload("res://citadel/cd_kit.gd")
+const Cats := preload("res://citadel/cd_cats.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
@@ -152,6 +153,8 @@ static func _salon(z: Node3D) -> void:
 	# along the sides, where one waits
 	for q: Array in [[1, -1.7, 5.4], [3, -4.6, 0.5]]:
 		Sets.seat(z, r, q[0], q[1], q[2], {"d": 0.86, "h": 0.40, "base": "lq.#06262e", "bed": "vt.#0d3f49", "cushions": ["vt.#0b2f38", "da.#5f4d2f", "vt.#0a2830", "vt.#0b2f38", "da.#5f4d2f"], "roll": "bron"})
+	Sets.on(z, r, 1, func(_L: float) -> void:
+		k.put(Cats.cat(k, "round", 2), Transform3D(Basis(Vector3.UP, 1.1), Vector3(4.6, 0.41, 0.52))))
 	for q: Array in [[-10.0, 14.6], [8.0, 14.6], [-10.0, 29.6], [8.0, 29.6]]:
 		Sets.stand(z, r, float(q[0]) + 1.0, float(q[1]) - 22.3, 1.9, 1.5, 7.5, {"glow": "g.amber", "role": {"role": "eve", "by": 0.12}})
 	for q: Array in [[-3.6, 14.35, 0], [1.6, 14.35, 1]]:      # what he has dropped

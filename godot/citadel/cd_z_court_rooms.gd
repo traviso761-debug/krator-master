@@ -22,7 +22,7 @@ const TALLOW := Color(1.0, 0.87, 0.68)
 const FIRE := Color(1.0, 0.77, 0.52)
 const EVE := {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.4, "flick": 0.12, "spec": 0.2}
 const LIME := "lime.w"
-const YELLOW := "lw.#b0955f"             # the petition clerks' lime: one is to see from across the court which door it is
+const YELLOW := "lw.#a69365"             # the petition clerks' lime: one is to see from across the court which door it is
 const OAK := "oak"
 const DARK := "oak.d"
 const FRAME := {"head": "flat", "orders": [[0.13, -0.03, "oak.d"]], "rev": "lime.w", "sill": "old.d"}
@@ -352,9 +352,9 @@ static func _company(z: Node3D) -> void:
 	var C := RING
 	var win: Array = []
 	for j in 5:
-		win.append({"x": -10.4 + 5.2 * j, "y": 2.6, "w": 0.9, "h": 1.4, "head": "trap", "orders": [[0.12, -0.02, DARK]], "rev": "wax.w", "deep": 0.42, "fill": "ja.k", "fill_d": 0.36, "lamp": [DAY, 6.2, 12.0, 0.5]})
+		win.append({"x": -10.4 + 5.2 * j, "y": 2.6, "w": 0.9, "h": 1.4, "head": "trap", "orders": [[0.12, -0.02, DARK]], "rev": "ta.#16283f", "deep": 0.42, "fill": "ja.k", "fill_d": 0.36, "lamp": [DAY, 6.2, 12.0, 0.5]})
 	var hole := Cd.rect2(C.x - 0.62, C.y - 0.62, C.x + 0.62, C.y + 0.62)
-	var r := Rooms.dress(z, "court.company", {"bands": [[0.0, 0.16, "old.d", 0.02], [0.16, 1.46, "lw.#6e4334"], [1.46, 1.52, "pt.bk", 0.012], [1.52, 9.0, "wax.w"]], "door": {"o": FRAME.merged({"rev": "wax.w"}, true)},
+	var r := Rooms.dress(z, "court.company", {"bands": [[0.0, 0.16, "cu.sl", 0.02], [0.16, 9.0, "cry"]], "door": {"o": FRAME.merged({"rev": "ta.#16283f"}, true)},
 		"wall_h": 4.6, "ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.75, "board": "smok.w", "h": 0.30, "w": 0.24, "wells": [hole]}}, {"win": {1: win}})
 	k.sol_floor(r["poly"], 0.0)
 	# up to the wall: whoever goes on watch goes by this door, and is not seen again for four hours
@@ -411,6 +411,7 @@ static func _company(z: Node3D) -> void:
 	_mess(z, k, r)
 	z.bounce(Vector3(63.5, 2.3, -28.0), Vector3(9.7, 5.1, 28.6), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.probe(Vector3(63.5, 2.3, -28.0), Vector3(9.4, 5.0, 28.4), {"box": true, "interior": true, "ambc": Color(0.60, 0.58, 0.56), "ambe": 0.23, "off": Vector3(-2.0, -0.4, -5.0)})
+	z.thing({"id": "court.company.wall", "p": Vector3(59.08, 1.7, -22.0), "kind": "look", "reach": 3.2})
 	z.thing({"id": "court.company.cloaks", "p": Vector3(C.x - AWAY, 1.2, C.y), "kind": "look", "reach": 4.0})
 	z.thing({"id": "court.company.ring", "p": Vector3(C.x, 0.05, C.y + 2.95), "kind": "look", "reach": 2.4})
 
@@ -478,7 +479,7 @@ static func _cloak(k: Cd, j: int) -> String:
 
 ## where they sleep: a shelf of clay along the wall with the fire's flue in it, eight mats, and over each a peg
 ## a blanket a head, from home: no two of them come from one village
-const WOOL := [["wo.#8a2417", "wo.#6d1a12"], ["wo.#16506a", "wo.#103c52"], ["wo.#b0762a", "wo.#8f5c1f"], ["wo.#2f5a34", "wo.#234628"], ["wo.#6a2348", "wo.#521a38"], ["wo.#a5511f", "wo.#833e17"], ["wo.#1f6f6a", "wo.#175552"], ["wo.#5b5146", "wo.#4a4138"]]
+const WOOL := ["kl.brown", "ab.blue", "kl.hen", "rd.madder", "kl.sadu", "ab.red", "kl.awayo", "rd.sea"]
 static func _shelf(z: Node3D, k: Cd, r: Dictionary) -> void:
 	var c: Vector2 = r["c"]
 	var y := 0.52
@@ -492,16 +493,12 @@ static func _shelf(z: Node3D, k: Cd, r: Dictionary) -> void:
 		var w := -24.45 + 1.38 * j
 		var at := Transform3D(Basis(Vector3.UP, 0.015 * sin(j * 2.0)), Vector3(c.x + 3.40, y, w))
 		k.put(Bath.pad(k, "wo.#857d6e", 1.92, 0.80, 0.07), at)
-		var own: Array = WOOL[j]
 		k.put(Parts.pillow(k, "mu.#a89f8c", 0.50, 0.30, 0.09), at * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.76, 0.068, 0.0)))
 		z.bed(at * Vector3(0.0, 0.072, 0.0), Vector3.LEFT)
 		if j % 3 != 2:      # a blanket folded in four, or as it was thrown off
-			k.push(at * Transform3D(Basis.IDENTITY, Vector3(-0.72, 0.06, 0)))
-			for i in 3:
-				k.bx(str(own[i % 2]), -0.20 + 0.004 * i, 0.034 * i, -0.33, 0.20 - 0.003 * i, 0.034 * (i + 1) - 0.002, 0.33, 0.012)
-			k.pop()
+			k.put(Parts.folded(k, WOOL[j]), at * Transform3D(Basis(Vector3.UP, -PI * 0.5 + 0.12 * sin(j * 3.0)), Vector3(-0.72, 0.066, 0)))
 		else:
-			k.put(_thrown(k, str(own[0])), at * Transform3D(Basis.IDENTITY, Vector3(-0.35, 0.058, 0)))
+			k.put(_thrown(k, WOOL[j]), at * Transform3D(Basis.IDENTITY, Vector3(-0.35, 0.058, 0)))
 		k.push(at * Transform3D(Basis.IDENTITY, Vector3(0.76, 0.06, 0)))      # what one lays one's neck on
 		k.loft(OAK, [[Cd.rect2(-0.065, -0.14, 0.065, 0.14), 0.0], [Cd.rect2(-0.048, -0.12, 0.048, 0.12), 0.06], [Cd.rect2(-0.055, -0.15, 0.055, 0.15), 0.105]], false, {"top": true})
 		k.pop()
@@ -584,12 +581,12 @@ static func _keeper(z: Node3D) -> void:
 	var c := SHAFT
 	var frame := {"head": "persian", "orders": [[0.10, -0.02, DARK]], "rev": LIME, "deep": 0.42, "fill": "ja.w", "fill_d": 0.36, "y": 1.7, "w": 1.2, "h": 2.1, "lamp": [DAY, 3.4, 11.0, 0.5]}
 	var r := Rooms.dress(z, "court.keeper", {"bands": [[0.0, 0.10, "old.d", 0.02], [0.10, 0.78, "oak.d", 0.012], [0.78, 0.82, DARK, 0.03], [0.82, 4.50, "tide"], [4.50, 9.0, LIME]], "door": {"w": FRAME},
-		"wall_h": 4.6, "ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.45, "board": LIME, "h": 0.24, "w": 0.17}},
+		"wall_h": 4.6, "ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.45, "board": "wd.#1f4d59", "h": 0.24, "w": 0.17}},
 		{"win": {3: [frame.merged({"x": -2.6}), frame.merged({"x": 2.6})]}})
 	# the floor, and the shaft in the middle of it: the light in the room comes up out of it
 	var hole := Cd.ring(48, 1.72, c)
 	for q: PackedVector2Array in Rooms.cut(r["poly"], [hole]):
-		k.flat("scrub", q, 0.0)
+		k.flat("floorw", q, 0.0)
 	for q: PackedVector2Array in Rooms.cut(Cd.rect2(c.x - 4.6, c.y - 5.1, c.x + 4.6, c.y + 5.1), [Cd.ring(12, 1.72, c)]):
 		k.sol_floor(q, 0.0)
 	k.lathe_at("old.d", c, PackedVector2Array([v2(2.02, 0.0), v2(2.0, 0.035), v2(1.76, 0.035), v2(1.70, 0.015), v2(1.70, -0.5)]), 48)
