@@ -18,6 +18,7 @@ const ARM := -0.03               # ... and a hand's
 const ALIKE := 0.03              # a joint is where it is on the full step's figure at every other range, the arms aside
 const STEP := 0.09               # metres a joint may go in a thirtieth of a second as one sits down ...
 const DIP := -0.06               # ... and a leg into the ground on the way
+const UP := KratorSimCrowd.DOWN_S + 0.2      # seconds: up from the ground, or down on it
 const WALKS := 0.22              # ... as one walks up and off (a walker's own foot goes 0.18)
 const CLOTH := -0.04             # a garment may be in the ground (what is sat on)
 const COVER := 0.8               # of the thighs, front and outside, under a garment that covers them
@@ -168,7 +169,7 @@ func _sits_everywhere() -> void:
 ## one sits down, talks, rests again and gets up: at the light step and the full one
 func _down_and_up() -> void:
 	for range_: String in ["near", "light"]:
-		_run(RANGES[range_], "idle", 1.0, false)
+		_run(RANGES[range_], "idle", UP, false)
 		var most := []
 		var dip := []
 		var was := []
@@ -254,7 +255,7 @@ func _on_a_slope() -> void:
 				if e.get("age") == null:
 					_rests("%s, %s, %s, on a slope" % [_who(e), clip, range_], _over(e), (e["fig"] as KCharFigure).size)
 			# up again: as straight as before
-			_run(RANGES[range_], "idle", 1.0, false)
+			_run(RANGES[range_], "idle", UP, false)
 			var lean := 0.0
 			for e: Dictionary in crowd.get("npcs"):
 				lean = maxf(lean, rad_to_deg((e["fig"] as KCharFigure).skeleton.global_basis.y.normalized().angle_to(Vector3.UP)))
@@ -271,12 +272,12 @@ func _beside_the_ground() -> void:
 		for e: Dictionary in crowd.get("npcs"):
 			least = minf(least, _over(e)["seat"].x / (e["fig"] as KCharFigure).size)
 		ok("%s: one whose clip is a bench's, not on the ground, keeps its height" % range_, least > 0.15, "the lowest %.0f mm up" % (least * 1000.0))
-		_run(RANGES[range_], "idle", 1.0, false, 0.05)
+		_run(RANGES[range_], "idle", UP, false, 0.05)
 		var free := []
 		for e: Dictionary in crowd.get("npcs"):
 			free.append([_joints_of(e, []), _over(e)])
-		_run(RANGES[range_], "sit_crosslegged", 1.0)
-		_run(RANGES[range_], "idle", 1.0, false, 0.05)
+		_run(RANGES[range_], "sit_crosslegged", UP)
+		_run(RANGES[range_], "idle", UP, false, 0.05)
 		var off := 0.0
 		var i := 0
 		for e: Dictionary in crowd.get("npcs"):
@@ -317,7 +318,7 @@ func _garments() -> void:
 				worn.append(mi)
 		for clip: String in CLIPS:
 			for range_: String in ["near", "light"]:
-				_run(RANGES[range_], "idle", 1.0, false)
+				_run(RANGES[range_], "idle", UP, false)
 				var down := _hem_goes(fig, range_, clip, 60, worn)
 				var tri := Lap.drawn(fig, worn)
 				var low := INF

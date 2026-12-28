@@ -325,7 +325,8 @@ func _ground_cluster_checks(flora: Node3D, region: RefCounted, pools: Dictionary
 			continue
 		for pt: Dictionary in protos[pkey2]["parts"]:
 			var sm := pt.get("material") as ShaderMaterial
-			if sm != null and sm.shader in [KratorBiome.FOLIAGE, KratorBiome.BARK]:
+			# (with --soils they are grown again and drawn by their own shader, which reads a corner's colour as linear and has no such switch)
+			if sm != null and sm.shader in [KratorBiome.FOLIAGE, KratorBiome.BARK, preload("res://xanadu/xa_undergrowth.gd").SHADER]:
 				seen += 1
 				if sm.get_shader_parameter("srgb_vcol") == true:
 					dark.append(pkey2)
