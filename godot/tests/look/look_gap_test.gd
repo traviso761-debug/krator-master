@@ -144,6 +144,25 @@ func _initialize() -> void:
 	var re := KratorLook.load_settings(CFG)
 	ok(str(re["aa_mode"]) == "fsr2" and str(re["vsync"]) == "on" and sp["vsync"] == true and str(sp["aa_mode"]) == "fsr2" and root.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2 and root.msaa_3d == Viewport.MSAA_DISABLED,
 		"Apply saves the change and writes it to the viewport (FSR 2, MSAA off)")
+
+	# 5b. a host with its own way of drawing (Xanadu's high tier: FSR 2 at 77 %, xanadu/xa_look.gd): what "auto" stands for there
+	var XL: GDScript = load("res://xanadu/xa_look.gd")
+	var xs: Dictionary = XL.for_region("")
+	var none := PackedStringArray()
+	var high := KratorLook.tier("high")
+	ok(XL.use_fsr2(xs, high, none) and not XL.use_fsr2(xs, high, PackedStringArray(["--aa-mode=taa"])), "Xanadu's high tier is FSR 2's, not under --aa-mode=")
+	for pick: Dictionary in [{"aa_mode": "taa"}, {"aa_mode": "msaa"}, {"scale": 0.9}]:
+		ok(not XL.use_fsr2(xs, KratorLook.apply_settings(KratorLook.tier("high"), pick), none), "a saved choice keeps it off (%s)" % str(pick))
+	ok(XL.use_fsr2(xs, KratorLook.apply_settings(KratorLook.tier("high"), {"dyn_res": "off", "vsync": "on"}), none), "negative: a setting that is neither edges nor scale does not")
+	var hosted := KratorLook.tier("high")
+	hosted["host_auto"] = {"aa_mode": "fsr2", "scale": 0.77}
+	menu.bind(hosted)
+	menu._show(KratorLook.SETTINGS_DEFAULT)
+	menu.apply_now()
+	ok(root.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2 and is_equal_approx(root.scaling_3d_scale, 0.77), "the menu's auto is the host's own there (%.2f)" % root.scaling_3d_scale)
+	menu.opt_aa.select(SettingsMenu.AA_ITEMS.find("msaa"))
+	menu.apply_now()
+	ok(root.scaling_3d_mode != Viewport.SCALING_3D_MODE_FSR2 and is_equal_approx(root.scaling_3d_scale, 1.0) and root.msaa_3d == Viewport.MSAA_4X, "msaa chosen there: MSAA, at the tier's scale")
 	menu.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CFG))
 

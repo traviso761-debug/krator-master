@@ -298,6 +298,8 @@ func apply_now() -> Dictionary:
 		for k: String in ["aa_mode", "dyn_res", "sdfgi", "sdfgi_discrete", "auto_exposure", "scale"]:   # "auto" is the tier's own again
 			if not locked.has("sdfgi" if k == "sdfgi_discrete" else k):
 				live[k] = tier_now[k]
+		if str(settings["aa_mode"]) == "auto" and float(settings["scale"]) <= 0.0:
+			live.merge(live.get("host_auto", {}), true)   # (or the host's own, where neither is chosen: xanadu/xa_look.gd's FSR 2)
 		KratorLookS.apply_settings(live, settings, locked)
 		if bool(live.get("sdfgi_discrete", false)) and KratorLookS.discrete_gi_adapter():
 			live["sdfgi"] = true

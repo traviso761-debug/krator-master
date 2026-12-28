@@ -288,6 +288,7 @@ func _setup_life() -> void:
 		var t0 := Time.get_ticks_msec()
 		flora = XaFlora.new()
 		flora.name = "XanaduFlora"
+		flora.set("plant_lod_bias", XaLook.plant_lod_bias(look_region, float(look.get("lod_px", 1.0))))
 		anchor.add_child(flora)
 		metrics["flora_loaded"] = bool(flora.call("setup", self, region, cam))
 		# the Rift's own plants, as its stations' builder made them, lent to the open country's placer (the stations are placed

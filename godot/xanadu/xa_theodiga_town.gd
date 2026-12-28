@@ -82,7 +82,61 @@ class TownGround:
 		ccell = float(M["cell"])
 		cx0 = float(M["cx"]) - float(M["ghalf"])
 		cz0 = float(M["cz"]) - float(M["ghalf"])
+		# the walker's ground at the walls (lay_town.js town-cut-col.bin): the town's ground body's heights, then the 4 m cells' ceiling
+		var C: Variant = M.get("col", null)
+		if C is Dictionary and FileAccess.file_exists(dir.path_join(str((C as Dictionary)["file"]))):
+			var b := FileAccess.get_file_as_bytes(dir.path_join(str((C as Dictionary)["file"]))).to_float32_array()
+			if b.size() == 2 * n * n:
+				col_body = b.slice(0, n * n)
+				col_low = b.slice(n * n)
+				col_nolow = float((C as Dictionary)["nolow"]) * 0.5
 		return true
+
+	## THE WALKER'S GROUND AT THE WALLS (the owner, 2026-12-21: the stairs between the terraces "are unwalkable"): the open world's
+	## walker stands on 4 m cells (krator/eh_region_ground.gd COL_CELL), so the cell spanning a wall's foot and its top stood as a
+	## slope up to 4 m out over the street and over the flights' feet. The town carries its own body on the cut grid (col_body:
+	## the cut ground near the benches, sunk elsewhere; build_ground_body) and the 4 m cells are held under it (col_low_at, the
+	## ceiling a 4 m node takes: the least of the town's ground about it, less 0.3; INF where the town's body does not cover it)
+	var col_body := PackedFloat32Array()
+	var col_low := PackedFloat32Array()
+	var col_nolow := 5.0e8
+
+	## the ceiling at (x, z) (the dam frame, y over the foot) for a 4 m node of the open world's walker ground; INF where none.
+	## Pure (the region's collision worker calls it)
+	func col_low_at(x: float, z: float) -> float:
+		if col_low.is_empty():
+			return INF
+		var fx := (x - cx0) / ccell
+		var fz := (z - cz0) / ccell
+		var ix := int(floor(fx))
+		var iz := int(floor(fz))
+		if ix < 0 or iz < 0 or ix >= cn - 1 or iz >= cn - 1:
+			return INF
+		var k := iz * cn + ix
+		var a := col_low[k]
+		var b := col_low[k + 1]
+		var c := col_low[k + cn]
+		var d := col_low[k + cn + 1]
+		if a > col_nolow or b > col_nolow or c > col_nolow or d > col_nolow:
+			return INF
+		var tx := fx - ix
+		var tz := fz - iz
+		return lerpf(lerpf(a, b, tx), lerpf(c, d, tx), tz)
+
+	## the town's ground body's height at (x, z) (the dam frame, y over the foot); NAN off its grid or where it is sunk
+	func col_body_at(x: float, z: float) -> float:
+		if col_body.is_empty():
+			return NAN
+		var fx := (x - cx0) / ccell
+		var fz := (z - cz0) / ccell
+		var ix := int(floor(fx))
+		var iz := int(floor(fz))
+		if ix < 0 or iz < 0 or ix >= cn - 1 or iz >= cn - 1:
+			return NAN
+		var k := iz * cn + ix
+		var tx := fx - ix
+		var tz := fz - iz
+		return lerpf(lerpf(col_body[k], col_body[k + 1], tx), lerpf(col_body[k + cn], col_body[k + cn + 1], tx), tz)
 
 	## a wider bake read past this one's edge (the villages': the province's ground at 8 m, godot/tools/theodiga_town_ground.gd
 	## --out province-ground; settlements/theodiga/world/lay_villages.js reads the two the same way)
@@ -184,6 +238,686 @@ func build_buildings(town_root: Node3D) -> void:
 	data_dir = saved_dir
 
 
+## THE FAR HOUSES (2026-12-24): facing the terraces the buildings were 15 of the frame's 35 ms and 11.7 M of its 23.2 M
+## primitives, every surface at full detail and casting at any distance. As the open world's shared city has them
+## (xsphere/xs_lake_town_build.gd set_shared_city): mesh LODs, and past 150 m boxes for the sun's shadow (_fit_boxes). The
+## chunks are es_town's own cells, so its split (_cull_ready) leaves them, and the stand-ins' lists of casters, whole.
+## --no-mesh-lods, --no-shadow-stand-ins: as before (A/B)
+func _tune_city(c: KratorMultikitCity) -> void:
+	c.mesh_lods = true
+	if not OS.get_cmdline_user_args().has("--no-shadow-stand-ins"):
+		c.chunk_m = CHUNK_M
+		c.shadow_near_m = 150.0
+
+
+## the stand-ins are kept out of es_town's pass (a box stands at its house's middle, so by its cells they would be split and the
+## boxes the switch holds freed). The surfaces es_town makes shadowless (under SHADOW_MIN_M) are off the stand-ins' lists: a
+## chunk come near again would have set them casting
+func _cull_ready(inst_parent: Node) -> void:
+	if city_root == null or not city_root.has_meta("shadow_chunks"):
+		super._cull_ready(inst_parent)
+		return
+	var boxes: Array = ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array).map(func(r: Dictionary) -> Node: return r["proxy"])
+	for b: Node in boxes:
+		inst_parent.remove_child(b)
+	super._cull_ready(inst_parent)
+	_fit_boxes()
+	for b: Node in boxes:
+		inst_parent.add_child(b)
+	var n := 0
+	var lost := 0
+	for rec_v: Variant in ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array):
+		var rec: Dictionary = rec_v
+		for m_v: GeometryInstance3D in (rec["casters"] as Array):
+			lost += 1 if m_v.is_queued_for_deletion() else 0
+		rec["casters"] = (rec["casters"] as Array).filter(func(m: GeometryInstance3D) -> bool:
+			return not m.is_queued_for_deletion() and m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		n += (rec["casters"] as Array).size()
+	stats["shadow_chunks"] = ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array).size()
+	stats["shadow_casters"] = n
+	stats["shadow_casters_split"] = lost   # (0: the chunks are the pass's own cells)
+	if not OS.get_cmdline_user_args().has("--no-far-merge"):
+		_merge_far(inst_parent)
+
+
+## THE FAR HOUSES MERGED (2026-12-24): 420 houses of 97 designs were some 6,500 opaque batches, a surface a chunk, and the
+## calls were most of what the buildings still cost facing the terraces. Each design's opaque surfaces that es_town draws at
+## any distance (the ones under 6 m have gone by 260 m) are joined into one mesh, each surface's colour (its map's mean x its
+## tint) in the vertices, on the library's own shader so sun, snow and weather fall on it as on the pieces. A chunk past
+## FAR_M draws its designs by these. Its glass and lit panes are joined too, a mesh a chunk for each of the packs' own
+## kinds of pane (_far_glass), so the windows are as they were, night and day. A mural keeps its own.
+## The pieces es_town ends at 90 and 260 m are hidden with a chunk wholly past that, so the engine need not range each
+## (some 300 draws of 2,800 fewer facing the terraces, the same pictures, and no frame time that could be measured, 2026-12-26:
+## the frame waits on the GPU, not on its calls)
+## The rooms' side of a cut surface (THE INDOOR LAYERS) stays in: it holds parts of the fronts, and leaving it out tore holes in
+## them for no speed that could be measured (2026-12-25).
+## --no-far-merge: every surface at any distance, as before; --no-far-glass: the panes and small pieces so (A/B)
+const FAR_M := 260.0
+const FAR_HYST_M := 16.0
+const FAR_SIZE_M := 6.0   # es_town's _cull_ready: a surface under this ends at 260 m
+const SMALL_END_M := 280.0   # its longest range (260) and margin (20)
+var far_chunks: Array = []   # [{c: the chunk's middle, near, fine: the nodes the far ones stand for, far: [node], small: the ranged nodes, small_m: hidden past this, small_on}]
+var far_meshes := {}   # proto id -> its joined ArrayMesh
+
+
+static func _far_joins(surf: Dictionary) -> bool:
+	if bool(surf.get("glass", false)) or bool(surf.get("emissive", false)) or str(surf.get("fam", "")).contains("xatM_"):
+		return false
+	var m: Material = surf.get("material")
+	if m is ShaderMaterial:
+		var sh := (m as ShaderMaterial).shader
+		return (sh == KratorKmat.LIB or sh == KratorKmat.LIB_TWOSIDED) and (m as ShaderMaterial).get_shader_parameter("unlit") != true
+	return m is BaseMaterial3D and (m as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and not (m as BaseMaterial3D).emission_enabled
+
+
+static var _means := {}   # texture -> its mean colour, linear
+
+
+static func _tex_mean(t: Texture2D) -> Color:
+	if t == null:
+		return Color.WHITE
+	if _means.has(t):
+		return _means[t]
+	var out := Color.WHITE
+	var im := t.get_image()
+	if im != null and not im.is_empty():
+		im = im.duplicate()
+		if im.is_compressed():
+			im.decompress()
+		im.convert(Image.FORMAT_RGBA8)
+		im.clear_mipmaps()
+		var s := Vector3.ZERO
+		var n := 0
+		for y in range(0, im.get_height(), maxi(1, im.get_height() / 48)):
+			for x in range(0, im.get_width(), maxi(1, im.get_width() / 48)):
+				var c := im.get_pixel(x, y).srgb_to_linear()
+				s += Vector3(c.r, c.g, c.b)
+				n += 1
+		out = Color(s.x / n, s.y / n, s.z / n)
+	_means[t] = out
+	return out
+
+
+## a surface's colour (linear) and whether its vertices tint it
+static func _far_colour(m: Material) -> Array:
+	if m is ShaderMaterial:
+		var sm := m as ShaderMaterial
+		var c := Color.WHITE
+		if sm.get_shader_parameter("has_albedo") != false:
+			c = _tex_mean(sm.get_shader_parameter("albedo_tex") as Texture2D)
+		var k: Variant = sm.get_shader_parameter("colour")
+		if k is Vector3:
+			c = Color(c.r * (k as Vector3).x, c.g * (k as Vector3).y, c.b * (k as Vector3).z)
+		elif k is Color:
+			c = Color(c.r * (k as Color).r, c.g * (k as Color).g, c.b * (k as Color).b)
+		return [c, sm.get_shader_parameter("tint") != false]
+	var st := m as BaseMaterial3D
+	var a := st.albedo_color.srgb_to_linear()
+	return [a * _tex_mean(st.albedo_texture), st.vertex_color_use_as_albedo]
+
+
+static func _far_material() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = KratorKmat.LIB_TWOSIDED
+	m.set_shader_parameter("has_albedo", false)
+	m.set_shader_parameter("has_normal", false)
+	m.set_shader_parameter("has_rough", false)
+	m.set_shader_parameter("tint", true)
+	m.set_shader_parameter("roughness_k", 0.85)
+	m.set_shader_parameter("specular_k", 0.35)
+	m.set_shader_parameter("weather_k", Vector4(0.9, 0.8, 0.3, 0.5))
+	return m
+
+
+## THE FAR HOUSES' LODS, A COLOUR AT A TIME (2026-12-27): many a front is white boards over a black backing, each board a piece
+## of its own, and the engine's simplifier over the whole joined mesh dropped every board narrower than its error: upper storeys
+## turned black or brown at the first coarser step. That step also came late (some 0.9 m of error, for the whole house has to
+## give up a third of itself at once). Here the triangles of each colour are simplified by themselves and may not lose the
+## area they show (KEEP of it, each way they mostly face); boards that cannot be simplified so lose their thin edges alone. A
+## step of the house is every colour at its coarsest within that error. --no-colour-lods: the whole at once, as before (A/B)
+const FAR_LOD_M: Array[float] = [0.12, 0.25, 0.5, 1.0, 2.0, 4.0]   # the steps' errors
+const FAR_KEEP := 0.8
+# timed 3 runs each against --no-colour-lods (noon, theodiga / theodiga-walls): 14% / 12% fewer triangles, GPU 25.1 against 25.7 ms and
+# 27.2 against 27.9 ms on average, inside the 4-7 ms the runs drift: no gain shown
+const FAR_LOD_BIAS := 0.5   # a step is taken at 2 px of error for the screen's 1 (the stills agree; at 3 px the window trim goes)
+
+
+## the area some triangles show from each of the six ways
+static func _shown(V: PackedVector3Array, ix: PackedInt32Array) -> PackedFloat32Array:
+	var p := Vector3.ZERO
+	var m := Vector3.ZERO
+	for t in range(0, ix.size() - 2, 3):
+		var a := V[ix[t]]
+		var c := (V[ix[t + 1]] - a).cross(V[ix[t + 2]] - a)
+		p += c.max(Vector3.ZERO)
+		m -= c.min(Vector3.ZERO)
+	return PackedFloat32Array([p.x * 0.5, p.y * 0.5, p.z * 0.5, m.x * 0.5, m.y * 0.5, m.z * 0.5])
+
+
+## has a colour kept the area it had, each way it mostly faces, at a step of error e (drawn where e is a pixel or so: what
+## showed under nine of those may go)
+static func _kept(was: PackedFloat32Array, now: PackedFloat32Array, e: float) -> bool:
+	var most := 0.0
+	for w: float in was:
+		most = maxf(most, w)
+	for d in 6:
+		if was[d] >= maxf(maxf(1.0, 9.0 * e * e), most * 0.25) and now[d] < was[d] * FAR_KEEP:
+			return false
+	return true
+
+
+## the triangles less those thinner than `thin`
+static func _no_slivers(V: PackedVector3Array, ix: PackedInt32Array, thin: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t in range(0, ix.size() - 2, 3):
+		var a := V[ix[t]]
+		var b := V[ix[t + 1]]
+		var c := V[ix[t + 2]]
+		var side := sqrt(maxf(a.distance_squared_to(b), maxf(b.distance_squared_to(c), c.distance_squared_to(a))))
+		if (b - a).cross(c - a).length() >= thin * side:
+			out.append(ix[t])
+			out.append(ix[t + 1])
+			out.append(ix[t + 2])
+	return out
+
+
+## a joined mesh's triangles by their colour (to a sixteenth, as the eye has it)
+static func _by_colour(C: PackedColorArray, I: PackedInt32Array) -> Dictionary:
+	var lists := {}
+	var key := {}   # a colour -> its key: the colours are few, the triangles many
+	for t in range(0, I.size() - 2, 3):
+		var c0 := C[I[t]]
+		if not key.has(c0):
+			var c := c0.linear_to_srgb()
+			key[c0] = (clampi(int(c.r * 15.99), 0, 15) << 8) | (clampi(int(c.g * 15.99), 0, 15) << 4) | clampi(int(c.b * 15.99), 0, 15)
+		var k: int = key[c0]
+		if not lists.has(k):
+			lists[k] = []
+		var l: Array = lists[k]
+		l.append(I[t])
+		l.append(I[t + 1])
+		l.append(I[t + 2])
+	for k: int in lists:
+		lists[k] = PackedInt32Array(lists[k])
+	return lists
+
+
+static func _colour_lods(V: PackedVector3Array, N: PackedVector3Array, C: PackedColorArray, I: PackedInt32Array) -> Dictionary:
+	var parts := _by_colour(C, I)
+	var steps: Array = []   # a colour's triangles at each error of FAR_LOD_M
+	for k: int in parts:
+		var ix: PackedInt32Array = parts[k]
+		var was := _shown(V, ix)
+		var to := {}
+		var back := PackedInt32Array()
+		var pv := PackedVector3Array()
+		var pn := PackedVector3Array()
+		var pi := PackedInt32Array()
+		for i: int in ix:
+			if not to.has(i):
+				to[i] = pv.size()
+				back.append(i)
+				pv.append(V[i])
+				pn.append(N[i])
+			pi.append(to[i])
+		var arrs := []
+		arrs.resize(Mesh.ARRAY_MAX)
+		arrs[Mesh.ARRAY_VERTEX] = pv
+		arrs[Mesh.ARRAY_NORMAL] = pn
+		arrs[Mesh.ARRAY_INDEX] = pi
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs)
+		im.generate_lods(25.0, 60.0, [])
+		var lods: Array = []   # [error, indices, the area shown]
+		for l in im.get_surface_lod_count(0):
+			var li := im.get_surface_lod_indices(0, l)
+			for i in li.size():
+				li[i] = back[li[i]]
+			lods.append([im.get_surface_lod_size(0, l), li, _shown(V, li)])
+		var mine: Array = []
+		var pick := ix
+		for e: float in FAR_LOD_M:
+			for lo: Array in lods:
+				if float(lo[0]) <= e and (lo[1] as PackedInt32Array).size() < pick.size() and _kept(was, lo[2], e):
+					pick = lo[1]
+			var thin := _no_slivers(V, pick, e * 0.5)
+			if thin.size() < pick.size() and _kept(was, _shown(V, thin), e):
+				pick = thin
+			if _kept(was, PackedFloat32Array([0, 0, 0, 0, 0, 0]), e):
+				pick = PackedInt32Array()
+			mine.append(pick)
+		steps.append(mine)
+	var out := {}
+	var last := I.size()
+	for q in FAR_LOD_M.size():
+		var all := PackedInt32Array()
+		for mine: Array in steps:
+			all.append_array(mine[q])
+		if all.size() >= 3 and all.size() <= int(last * 0.85):
+			out[FAR_LOD_M[q]] = all
+			last = all.size()
+	return out
+
+
+## the surfaces given (a design's), joined: null where none has arrays
+static func _join(surfs: Array, mat: Material) -> ArrayMesh:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	for s_v: Variant in surfs:
+		var s: Dictionary = s_v
+		var a: Array = s.get("arrays", [])
+		var base := V.size()
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		V.append_array(vs)
+		N.append_array(a[Mesh.ARRAY_NORMAL])
+		var kc := _far_colour(s["material"])
+		var k: Color = kc[0]
+		k.a = 1.0
+		var cs := PackedColorArray()
+		cs.resize(vs.size())
+		cs.fill(k)
+		if bool(kc[1]) and a[Mesh.ARRAY_COLOR] is PackedColorArray:
+			var src: PackedColorArray = a[Mesh.ARRAY_COLOR]
+			for i in vs.size():
+				cs[i] = k * src[i]
+		C.append_array(cs)
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			var ix: PackedInt32Array = (a[Mesh.ARRAY_INDEX] as PackedInt32Array).duplicate()
+			for i in ix.size():
+				ix[i] += base
+			I.append_array(ix)
+		else:
+			I.append_array(PackedInt32Array(range(base, V.size())))
+	if I.is_empty():
+		return null
+	var arrs := []
+	arrs.resize(Mesh.ARRAY_MAX)
+	arrs[Mesh.ARRAY_VERTEX] = V
+	arrs[Mesh.ARRAY_NORMAL] = N
+	arrs[Mesh.ARRAY_COLOR] = C
+	arrs[Mesh.ARRAY_INDEX] = I
+	var out := ArrayMesh.new()
+	if OS.get_cmdline_user_args().has("--no-colour-lods"):
+		var im := ImporterMesh.new()
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrs, [], {}, mat)
+		im.generate_lods(25.0, 60.0, [])
+		out = im.get_mesh()
+	else:
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs, [], _colour_lods(V, N, C, I))
+		out.surface_set_material(0, mat)
+	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs) * 2)
+	return out
+
+
+## what a pane's material draws, as a key: the packs carry copies of one glass
+static func _pane_key(m: Material) -> String:
+	var out := PackedStringArray([m.get_class()])
+	for p: Dictionary in m.get_property_list():
+		if (int(p["usage"]) & PROPERTY_USAGE_STORAGE) != 0 and not (str(p["name"]) in ["resource_name", "resource_path", "resource_scene_unique_id", "resource_local_to_scene", "script"]) \
+				and not str(p["name"]).begins_with("metadata/"):
+			out.append("%s=%s" % [p["name"], var_to_str(m.get(p["name"])) if not (m.get(p["name"]) is Object) else str(m.get(p["name"]))])
+	return "|".join(out)
+
+
+## a chunk's panes of one material, each house's laid where it stands, round the chunk's middle. items: [[arrays, Transform3D]]
+static func _far_glass(items: Array, mid: Vector3, mat: Material) -> ArrayMesh:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	for it: Array in items:
+		var a: Array = it[0]
+		var xf: Transform3D = it[1]
+		var base := V.size()
+		var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		V.append_array(Transform3D(xf.basis, xf.origin - mid) * vs)
+		var nb := xf.basis.inverse().transposed()
+		for n: Vector3 in (a[Mesh.ARRAY_NORMAL] as PackedVector3Array):
+			N.append((nb * n).normalized())
+		if a[Mesh.ARRAY_COLOR] is PackedColorArray and (a[Mesh.ARRAY_COLOR] as PackedColorArray).size() == vs.size():
+			C.append_array(a[Mesh.ARRAY_COLOR])
+		else:
+			var white := PackedColorArray()
+			white.resize(vs.size())
+			white.fill(Color.WHITE)
+			C.append_array(white)
+		if a[Mesh.ARRAY_INDEX] is PackedInt32Array and not (a[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
+			for i: int in (a[Mesh.ARRAY_INDEX] as PackedInt32Array):
+				I.append(i + base)
+		else:
+			I.append_array(PackedInt32Array(range(base, V.size())))
+	var arrs := []
+	arrs.resize(Mesh.ARRAY_MAX)
+	arrs[Mesh.ARRAY_VERTEX] = V
+	arrs[Mesh.ARRAY_NORMAL] = N
+	arrs[Mesh.ARRAY_COLOR] = C
+	arrs[Mesh.ARRAY_INDEX] = I
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrs)
+	out.surface_set_material(0, mat)
+	KratorCook.upload_throttle(KratorCook.mesh_bytes(arrs))
+	return out
+
+
+func _merge_far(inst_parent: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	var glass_on := not OS.get_cmdline_user_args().has("--no-far-glass")
+	var panes := {}   # proto id -> [{arrays, material}]: its glass and lit panes drawn at any distance
+	var pane_as := {}   # a pane's material -> the one drawn for all its like
+	var pane_like := {}   # _pane_key -> that one
+	var pane_mesh := {}   # their meshes -> true
+	var mat := _far_material()
+	var joined := {}   # a surface's mesh -> true: the far meshes stand for it
+	var tris := 0
+	for pid: String in roof_boxes:   # (every design the lots lay)
+		var take: Array = []
+		for s_v: Variant in ((city.protos[pid] as Dictionary)["surfaces"] as Array):
+			var s: Dictionary = s_v
+			if not _far_joins(s):
+				continue
+			for mk: String in ["_sm_", "_sm_in", "_sm_ex"]:
+				var sm: ArrayMesh = s.get(mk, null)
+				if sm == null:
+					continue
+				# (measured as es_town's pass measures it: a cut surface's two parts each by its own size)
+				var sz := sm.get_aabb().get_longest_axis_size()
+				if sz < FAR_SIZE_M:
+					continue
+				var part: Array = s.get("arrays", []) if mk == "_sm_" else ((s.get("indoor", {}) as Dictionary).get(mk.substr(4), []) as Array)
+				if part.is_empty() or not (part[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+					continue   # (cannot be joined: it stays drawn)
+				joined[sm] = true
+				take.append({"arrays": part, "material": s["material"]})
+		var jm := _join(take, mat)
+		if jm != null:
+			far_meshes[pid] = jm
+			for s_v: Variant in ((city.protos[pid] as Dictionary)["surfaces"] as Array) if glass_on else []:
+				var s: Dictionary = s_v
+				var gm: ArrayMesh = s.get("_sm_", null)
+				var ga: Variant = s.get("arrays", null)
+				if gm == null or not (bool(s.get("glass", false)) or bool(s.get("emissive", false))) or not (s.get("material") is BaseMaterial3D) \
+						or (s["material"] as BaseMaterial3D).albedo_texture != null or gm.get_aabb().get_longest_axis_size() < FAR_SIZE_M \
+						or not (ga is Array) or (ga as Array).is_empty() or not ((ga as Array)[Mesh.ARRAY_NORMAL] is PackedVector3Array):
+					continue
+				pane_mesh[gm] = true
+				if not pane_as.has(s["material"]):
+					var pk := _pane_key(s["material"])
+					if not pane_like.has(pk):
+						pane_like[pk] = s["material"]
+					pane_as[s["material"]] = pane_like[pk]
+				if not panes.has(pid):
+					panes[pid] = []
+				(panes[pid] as Array).append(s)
+			for t_v: Variant in take:
+				var ta: Array = (t_v as Dictionary)["arrays"]
+				tris += (ta[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 if ta[Mesh.ARRAY_INDEX] is PackedInt32Array else 0
+	# the chunks: the nodes the far meshes stand for, and the far ones
+	var by := {}   # cell -> {fine, lots: {pid: [Transform3D]}, sum, n}
+	for L_v: Variant in _plan_lots():
+		var L: Dictionary = L_v
+		var pid := str(L.get("kit", default_kit)) + ":" + str(L["key"]) + "#" + str(int(L.get("v", 0)))
+		if not far_meshes.has(pid):
+			continue
+		var xf := KratorMultikitCity._lot_transform(L)
+		var ck := Vector2i(floori(xf.origin.x / CHUNK_M), floori(xf.origin.z / CHUNK_M))
+		if not by.has(ck):
+			by[ck] = {"fine": [], "small": [], "lots": {}, "sum": Vector3.ZERO, "n": 0}
+		var B: Dictionary = by[ck]
+		if not (B["lots"] as Dictionary).has(pid):
+			B["lots"][pid] = []
+		(B["lots"][pid] as Array).append(xf)
+		B["sum"] = (B["sum"] as Vector3) + xf.origin
+		B["n"] = int(B["n"]) + 1
+	var n_fine := 0
+	var n_panes := 0
+	var n_small := 0
+	for ch: Node in inst_parent.get_children():
+		var mmi := ch as MultiMeshInstance3D
+		if mmi == null or mmi.is_queued_for_deletion() or mmi.multimesh == null or mmi.multimesh.instance_count == 0:
+			continue
+		var small := glass_on and mmi.visibility_range_end > 0.0 and mmi.visibility_range_end + mmi.visibility_range_end_margin <= SMALL_END_M
+		var pane := pane_mesh.has(mmi.multimesh.mesh)
+		if not small and (mmi.material_override != null or not (pane or joined.has(mmi.multimesh.mesh))):
+			continue
+		# its chunk is in its name (build_plan's "_c<i>_<j>"): headless a MultiMesh gives no transforms back
+		var nc := str(mmi.name).rsplit("_c", true, 1)
+		var ij := nc[1].split("_") if nc.size() == 2 else PackedStringArray()
+		if ij.size() != 2 or not ij[0].is_valid_int() or not ij[1].is_valid_int():
+			continue
+		var ck := Vector2i(ij[0].to_int(), ij[1].to_int())
+		if not by.has(ck):
+			continue
+		(by[ck]["small" if small else "fine"] as Array).append(mmi)
+		if small:
+			n_small += 1
+		elif pane:
+			n_panes += 1
+		else:
+			n_fine += 1
+	var n_far := 0
+	var n_glass := 0
+	for ck: Vector2i in by:
+		var B: Dictionary = by[ck]
+		var far: Array = []
+		var mid := (B["sum"] as Vector3) / float(B["n"])
+		var reach := 0.0   # the chunk's houses out from its middle
+		var by_mat := {}   # a pane material -> [[arrays, Transform3D]]
+		for pid: String in (B["lots"] as Dictionary):
+			var xfs: Array = B["lots"][pid]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = far_meshes[pid]
+			mm.instance_count = xfs.size()
+			for i in xfs.size():
+				mm.set_instance_transform(i, xfs[i])
+				reach = maxf(reach, (xfs[i] as Transform3D).origin.distance_to(mid) + (far_meshes[pid] as ArrayMesh).get_aabb().size.length())
+				for s: Dictionary in (panes.get(pid, []) as Array):
+					var one: Material = pane_as[s["material"]]
+					if not by_mat.has(one):
+						by_mat[one] = []
+					(by_mat[one] as Array).append([s["arrays"], xfs[i]])
+			var fn := MultiMeshInstance3D.new()
+			fn.name = ("Far_%s_c%d_%d" % [pid, ck.x, ck.y]).validate_node_name()
+			fn.multimesh = mm
+			fn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # (the boxes cast: _fit_boxes)
+			fn.lod_bias = 1.0 if OS.get_cmdline_user_args().has("--no-colour-lods") else FAR_LOD_BIAS
+			fn.visible = false
+			inst_parent.add_child(fn)
+			far.append(fn)
+			n_far += 1
+		for gmat: Material in by_mat:
+			var gn := MeshInstance3D.new()
+			gn.name = "Far_glass%d_c%d_%d" % [n_glass, ck.x, ck.y]
+			gn.mesh = _far_glass(by_mat[gmat], mid, gmat)
+			gn.position = mid
+			gn.layers = KratorMultikitCity.KitLighting.BOTH_LAYERS   # (as the panes: the rooms' lamps light them)
+			gn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			gn.visible = false
+			inst_parent.add_child(gn)
+			far.append(gn)
+			n_glass += 1
+		far_chunks.append({"c": mid, "near": true, "fine": B["fine"], "far": far, "small": B["small"], "small_m": SMALL_END_M + reach, "small_on": true})
+	stats["far_batches"] = n_far
+	stats["far_for"] = n_fine
+	stats["far_glass"] = n_glass
+	stats["far_glass_mats"] = [pane_like.size(), pane_as.size()]
+	stats["far_glass_for"] = n_panes
+	stats["far_small"] = n_small
+	stats["far_tris"] = tris
+	stats["ms_far_merge"] = Time.get_ticks_msec() - t0
+
+
+## each chunk by its pieces near the eye and by its joined houses past FAR_M (xa_theodiga_mount.gd, four times a second).
+## Returns the chunks now drawn joined
+func update_far(cam_global: Vector3) -> int:
+	var n := 0
+	if city_root == null or not city_root.is_inside_tree():
+		return n
+	for F_v: Variant in far_chunks:
+		var F: Dictionary = F_v
+		var near := bool(F["near"])
+		var d := (city_root.global_transform * (F["c"] as Vector3)).distance_to(cam_global)
+		var want := d < FAR_M + (FAR_HYST_M if near else -FAR_HYST_M)
+		if want != near:
+			F["near"] = want
+			for m: Node3D in (F["fine"] as Array):
+				m.visible = want
+			for m: Node3D in (F["far"] as Array):
+				m.visible = not want
+		var son := bool(F["small_on"])
+		var swant := d < float(F["small_m"]) + (FAR_HYST_M if son else 0.0)
+		if swant != son:
+			F["small_on"] = swant
+			for m: Node3D in (F["small"] as Array):
+				m.visible = swant
+		n += 0 if want else 1
+	return n
+
+
+## THE BOXES UNDER THE ROOFS: the kit city's stand-in is one box a building, 0.72 of its bounds' height, and a rooftop room or
+## a porch puts that box through the main roof, which then lies in its own stand-in's shadow (the white blocks' roofs went
+## blue-grey, 2026-12-24). Here each piece has the boxes of its own roofs: its top seen from above on BOX_GRID x BOX_GRID
+## cells, each cell brought down to its lowest neighbour (so no box stands past a wall), BOX_UNDER below the roof, cells of
+## one height joined into rectangles. All of a chunk's boxes are still one draw
+const BOX_GRID := 16
+const BOX_STEP := 0.5
+const BOX_UNDER := 0.3
+var roof_boxes := {}   # proto id -> [Transform3D of the unit box, in the piece's frame]
+
+
+func _fit_boxes() -> void:
+	var t0 := Time.get_ticks_msec()
+	var per := {}
+	for L_v: Variant in _plan_lots():
+		var L: Dictionary = L_v
+		var pid := str(L.get("kit", default_kit)) + ":" + str(L["key"]) + "#" + str(int(L.get("v", 0)))
+		if not city.protos.has(pid):
+			continue
+		if not roof_boxes.has(pid):
+			roof_boxes[pid] = _boxes_of(city.protos[pid])
+		var nm := "ShadowStandIn_c%d_%d" % [floori(float(L.get("x", 0.0)) / CHUNK_M), floori(float(L.get("z", 0.0)) / CHUNK_M)]
+		if not per.has(nm):
+			per[nm] = []
+		var lx := KratorMultikitCity._lot_transform(L)
+		for b: Transform3D in roof_boxes[pid]:
+			(per[nm] as Array).append(lx * b)
+	var n := 0
+	for rec_v: Variant in ((city_root.get_meta("shadow_chunks") as Dictionary)["chunks"] as Array):
+		var px: MultiMeshInstance3D = (rec_v as Dictionary)["proxy"]
+		var xfs: Array = per.get(str(px.name), [])
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = px.multimesh.mesh
+		mm.instance_count = xfs.size()
+		for i in xfs.size():
+			mm.set_instance_transform(i, xfs[i])
+		px.multimesh = mm
+		n += xfs.size()
+	stats["shadow_boxes"] = n
+	stats["ms_shadow_boxes"] = Time.get_ticks_msec() - t0
+
+
+## a piece's top seen from above: {x0, z0, y0, cx, cz, h: the highest up-facing surface over each cell's middle (-INF: none)}
+static func roof_grid(P: Dictionary) -> Dictionary:
+	var sets: Array = []   # [vertices, indices] a structural surface
+	var bb := AABB()
+	for s_v: Variant in (P["surfaces"] as Array):
+		var s: Dictionary = s_v
+		if bool(s.get("non_structural", false)) or bool(s.get("glass", false)):
+			continue
+		var arrs: Array = [s.get("arrays", [])]
+		if (arrs[0] as Array).is_empty() and s.has("indoor"):
+			arrs = [(s["indoor"] as Dictionary).get("in", []), (s["indoor"] as Dictionary).get("ex", [])]
+		for a_v: Variant in arrs:
+			var a: Array = a_v
+			if a.is_empty() or (a[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty():
+				continue
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] is PackedInt32Array else PackedInt32Array(range(vs.size()))
+			for v: Vector3 in vs:
+				bb = AABB(v, Vector3.ZERO) if sets.is_empty() and bb == AABB() else bb.expand(v)
+			sets.append([vs, ix])
+	var h := PackedFloat32Array()
+	h.resize(BOX_GRID * BOX_GRID)
+	h.fill(-INF)
+	var G := {"x0": bb.position.x, "z0": bb.position.z, "y0": bb.position.y, "cx": bb.size.x / BOX_GRID, "cz": bb.size.z / BOX_GRID, "h": h}
+	if bb.size.x < 0.5 or bb.size.y < 0.5 or bb.size.z < 0.5:
+		return G
+	var cx: float = G["cx"]
+	var cz: float = G["cz"]
+	for st: Array in sets:
+		var vs: PackedVector3Array = st[0]
+		var ix: PackedInt32Array = st[1]
+		for t in range(0, ix.size() - 2, 3):
+			var a := vs[ix[t]]
+			var b := vs[ix[t + 1]]
+			var c := vs[ix[t + 2]]
+			var ax := (a.x - bb.position.x) / cx - 0.5   # in cells, a cell's middle at a whole number
+			var az := (a.z - bb.position.z) / cz - 0.5
+			var bx := (b.x - bb.position.x) / cx - 0.5
+			var bz := (b.z - bb.position.z) / cz - 0.5
+			var ex := (c.x - bb.position.x) / cx - 0.5
+			var ez := (c.z - bb.position.z) / cz - 0.5
+			var i0 := ceili(minf(ax, minf(bx, ex)))
+			var i1 := floori(maxf(ax, maxf(bx, ex)))
+			var j0 := ceili(minf(az, minf(bz, ez)))
+			var j1 := floori(maxf(az, maxf(bz, ez)))
+			if i1 < i0 or j1 < j0:
+				continue
+			var den := (bz - ez) * (ax - ex) + (ex - bx) * (az - ez)
+			if absf(den) < 1e-6:
+				continue   # on edge: a wall
+			for j in range(maxi(j0, 0), mini(j1, BOX_GRID - 1) + 1):
+				for i in range(maxi(i0, 0), mini(i1, BOX_GRID - 1) + 1):
+					var u := ((bz - ez) * (i - ex) + (ex - bx) * (j - ez)) / den
+					var v := ((ez - az) * (i - ex) + (ax - ex) * (j - ez)) / den
+					if u >= -1e-4 and v >= -1e-4 and u + v <= 1.0001:
+						var k := j * BOX_GRID + i
+						h[k] = maxf(h[k], u * a.y + v * b.y + (1.0 - u - v) * c.y)
+	G["h"] = h
+	return G
+
+
+static func _boxes_of(P: Dictionary) -> Array:
+	var G := roof_grid(P)
+	var h: PackedFloat32Array = G["h"]
+	var y0: float = G["y0"]
+	var lv := PackedInt32Array()   # each cell's box height in BOX_STEPs, 0: none
+	lv.resize(h.size())
+	for j in range(1, BOX_GRID - 1):
+		for i in range(1, BOX_GRID - 1):
+			var k := j * BOX_GRID + i
+			var lo := minf(h[k], minf(minf(h[k - 1], h[k + 1]), minf(h[k - BOX_GRID], h[k + BOX_GRID])))
+			if lo > -INF:
+				lv[k] = maxi(0, floori((lo - BOX_UNDER - y0) / BOX_STEP))
+	var out: Array = []
+	for j in range(1, BOX_GRID - 1):
+		for i in range(1, BOX_GRID - 1):
+			var l := lv[j * BOX_GRID + i]
+			if l < 2:   # (under 1 m: paving, steps)
+				continue
+			var i1 := i
+			while lv[j * BOX_GRID + i1 + 1] == l:
+				i1 += 1
+			var j1 := j
+			var whole := true
+			while whole:
+				for q in range(i, i1 + 1):
+					if lv[(j1 + 1) * BOX_GRID + q] != l:
+						whole = false
+						break
+				if whole:
+					j1 += 1
+			for r in range(j, j1 + 1):
+				for q in range(i, i1 + 1):
+					lv[r * BOX_GRID + q] = 0
+			var sz := Vector3((i1 - i + 1) * float(G["cx"]), l * BOX_STEP, (j1 - j + 1) * float(G["cz"]))
+			out.append(Transform3D(Basis.from_scale(sz), Vector3(float(G["x0"]) + i * float(G["cx"]) + sz.x * 0.5, y0 + sz.y * 0.5, float(G["z0"]) + j * float(G["cz"]) + sz.z * 0.5)))
+	return out
+
+
 func build_colliders(parent: Node3D) -> void:
 	var body: StaticBody3D = XaShapeBody.new()
 	body.name = "TownCollision"
@@ -267,9 +1001,220 @@ const BUTTRESS_EVERY := 9.0     # metres of wall between counterforts
 const BUTTRESS_W := 1.1          # along the wall
 const BUTTRESS_OUT := 0.8        # out from the face at its foot (a house's back stands BACK_GAP 1.6 m from it)
 const SHELF_W := 3.5             # a ledge narrower than this is paved (the region's 4 m cells cannot draw it as ground)
+const FLIGHT_LAND := 1.8         # a landing's length along the wall at each flight's head
+const RAMP_PIECE := 4           # steps a piece of a flight's ramp body (it follows the bench's curve piece by piece)
+const TOP_WALK := 1.8           # the walk behind a flight window's top coping (lay_town.js TOP_WALK cuts the ground level there)
+const LAND_PROUD := 0.1         # a landing's slab over its flight's top step (the flight's ramp runs on to meet it flush)
+const FLIGHT_IN := 0.6           # the lower flight's foot this far back into the lane, so the lane walks straight onto it
+
+
+## where each stair lane crosses a bench, and how its flights run (the owner, 2026-12-21: "the streets and staircases that go
+## between terrace levels ... are unwalkable"): the lower flight's foot is in the lane at the wall's foot, not half a flight
+## away behind a house; it climbs along the face in one direction (dir: +1 along the bench's points, -1 back, whichever the
+## bench has room for), a landing at its head reaching back over the coping onto the ledge, and the upper course's flight runs
+## on from the landing the same way, a landing at its head too. [{i: the bench point, s: its arc length, dir, lo, hi: the arc
+## span the flights and landings take, way}] for bench B; ways: the town's ways
+static func flight_plan(B: Dictionary, ways: Array) -> Array:
+	var P: Array = B["pts"]
+	var hw0 := float(B["w"]) * 0.5
+	var ap0 := float(B.get("apron", 0.0))
+	var S: Array = [0.0]
+	for i in range(1, P.size()):
+		S.append(float(S[i - 1]) + Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1]))))
+	var total := float(S[S.size() - 1])
+	var out: Array = []
+	for w_v: Variant in ways:
+		if str((w_v as Dictionary).get("cls", "")) != "stair":
+			continue
+		var best := -1
+		var bd := 3.0
+		for i in range(P.size()):
+			var qq := Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1]))
+			for s_v: Variant in ((w_v as Dictionary)["pts"] as Array):
+				var d := qq.distance_to(Vector2(float((s_v as Array)[0]), float((s_v as Array)[1])))
+				if d < bd:
+					bd = d
+					best = i
+		# the bake's crossing for this lane (hill_town.js `flights`: the point whose wall foot is in the lane) over the nearest
+		var baked := {}
+		for f_v: Variant in (B.get("flights", []) as Array):
+			if str((f_v as Dictionary).get("way", "")) == str((w_v as Dictionary).get("name", "")):
+				baked = f_v
+		if not baked.is_empty():
+			best = int(baked.get("i", best))
+		if best <= 0 or best >= P.size() - 1:
+			continue
+		var CQ := _courses(P[best], hw0, ap0)
+		var run := 0.0
+		for K_v: Variant in CQ:
+			var rise := float((K_v as Array)[2]) - float((K_v as Array)[1])
+			if rise >= 0.6:
+				run += ceilf(rise / FLIGHT_RISE) * FLIGHT_TREAD + FLIGHT_LAND
+		var s0 := float(S[best])
+		var dir := 1.0 if s0 + run + 3.0 < total else -1.0
+		# the bake's own (hill_town.js `flights`: it held the wall straight behind the houses over this run in this direction)
+		if not baked.is_empty():
+			dir = float(baked.get("dir", dir))
+		var a := s0 - FLIGHT_IN * dir
+		var b := s0 + run * dir
+		out.append({"i": best, "s": s0, "dir": dir, "lo": minf(a, b), "hi": maxf(a, b), "way": str((w_v as Dictionary).get("name", ""))})
+	return out
+
+
+## the walk along a top, paved (lay_town.js TOP_WALK): over the flights' window (the points held to the crossing's top) from the
+## coping back WALK_PAVE m, on the town's 1 m ground a walker stands on. The open world draws its ground on coarser cells, which
+## slope from a wall's foot to its top and lie under the walk there: unpaved, a ditch ran between the coping and the next
+## street with the walker in the air over it (the owner's shots, 2026-12-23). Returns the quads laid
+const WALK_PAVE := 4.2
+const WALK_LIFT := 0.06
+
+static func _top_walk(st: SurfaceTool, P: Array, SA: Array, i0: int, hw0: float, ap0: float, bat: float, wt: float, G: RefCounted) -> int:
+	var top := float((P[i0] as Array)[5])
+	var span := _top_span(P, i0)
+	var lo := span.x
+	var hi := span.y
+	var L := float(SA[hi]) - float(SA[lo])
+	var ns := maxi(1, ceili(L))
+	var nd := ceili(WALK_PAVE)
+	var prev: Array = []
+	var n := 0
+	for i in range(ns + 1):
+		var s := float(SA[lo]) + L * i / ns
+		var F := _bench_at(P, SA, s, 1.0)
+		var cop := _cop_at(P, SA, s, hw0, ap0, bat, wt) - 0.1
+		var row: Array = []
+		for j in range(nd + 1):
+			var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * (cop + WALK_PAVE * j / nd)
+			var y := float(G.call("col_body_at", v.x, v.y))
+			row.append(Vector3(v.x, (top if is_nan(y) else maxf(y, top)) + WALK_LIFT, v.y))
+		if not prev.is_empty():
+			for j in range(nd):
+				for t: Array in [[prev[j], row[j], row[j + 1]], [prev[j], row[j + 1], prev[j + 1]]]:
+					var c: Vector3 = ((t[1] as Vector3) - (t[0] as Vector3)).cross((t[2] as Vector3) - (t[0] as Vector3))
+					if c.y > 0.0:   # (front faces wind clockwise)
+						t = [t[0], t[2], t[1]]
+						c = -c
+					for v3: Vector3 in t:
+						st.set_normal(-c.normalized())
+						st.set_uv(Vector2(v3.x, v3.z))
+						st.add_vertex(v3)
+				n += 1
+		prev = row
+	return n
+
+
+## THE GROUND AS THE OPEN WORLD DRAWS IT AT THE WALLS (krator/kground_fine.gd, set by xa_theodiga_mount.gd): the cut grid, NAN where
+## the town's body does not stand (there the region's ground is not surely the town's), and
+##   - no node within FACE_R of a course's foot over that foot: the grid's step from foot to top then falls inside the wall, not
+##     out through its face, whichever way the region's vertices fall on it (they are turned to the dam's frame);
+##   - sunk WALK_SINK under the paved walks along the tops (_top_walk), so no grass comes up between the flags
+const FACE_R := 1.3
+const WALK_SINK := 0.3
+
+static func draw_ground(G: TownGround, L: Dictionary) -> PackedFloat32Array:
+	var A := G.cut.duplicate()
+	var n := G.cn
+	for k in range(A.size()):
+		if G.col_body[k] < G.cut[k] - 1.0:   # (sunk: not the town's)
+			A[k] = NAN
+	for b_v: Variant in (L.get("benches", []) as Array):
+		var B: Dictionary = b_v
+		var P: Array = B["pts"]
+		var hw0 := float(B["w"]) * 0.5
+		var ap0 := float(B.get("apron", 0.0))
+		var wt := float(B["wall_t"])
+		var bat := float(B["batter"])
+		var SA: Array = [0.0]
+		for i in range(1, P.size()):
+			var a := Vector2(float(P[i - 1][0]), float(P[i - 1][1]))
+			var c := Vector2(float(P[i][0]), float(P[i][1]))
+			SA.append(float(SA[i - 1]) + a.distance_to(c))
+			var na := Vector2(float(P[i - 1][3]), float(P[i - 1][4]))
+			var nc := Vector2(float(P[i][3]), float(P[i][4]))
+			var CA := _courses(P[i - 1], hw0, ap0)
+			var CC := _courses(P[i], hw0, ap0)
+			var m := maxi(1, ceili(a.distance_to(c) / 0.5))
+			for k in range(mini(CA.size(), CC.size())):
+				for t in range(m + 1):
+					var u := float(t) / m
+					var foot := lerpf(float(CA[k][1]), float(CC[k][1]), u)
+					if lerpf(float(CA[k][2]), float(CC[k][2]), u) - foot < 0.35:
+						continue
+					var p := a.lerp(c, u) - na.lerp(nc, u) * lerpf(float(CA[k][0]), float(CC[k][0]), u) - Vector2(G.cx0, G.cz0)
+					for j in range(maxi(0, ceili((p.y - FACE_R) / G.ccell)), mini(n - 1, floori((p.y + FACE_R) / G.ccell)) + 1):
+						for ii in range(maxi(0, ceili((p.x - FACE_R) / G.ccell)), mini(n - 1, floori((p.x + FACE_R) / G.ccell)) + 1):
+							if A[j * n + ii] > foot and Vector2(ii, j).distance_to(p / G.ccell) * G.ccell <= FACE_R:
+								A[j * n + ii] = foot
+		for f_v: Variant in flight_plan(B, L.get("ways", []) as Array):
+			var win := _top_span(P, int((f_v as Dictionary)["i"]))
+			var s := float(SA[win.x]) + 1.0
+			while s < float(SA[win.y]) - 1.0:
+				var Fr := _bench_at(P, SA, s, 1.0)
+				var cop := _cop_at(P, SA, s, hw0, ap0, bat, wt)
+				var d := 0.0
+				while d <= WALK_PAVE - 1.0:
+					var q := ((Fr[0] as Vector2) - (Fr[1] as Vector2) * (cop + d) - Vector2(G.cx0, G.cz0)) / G.ccell
+					var k := roundi(q.y) * n + roundi(q.x)
+					if q.x > 0.0 and q.y > 0.0 and q.x < n - 1 and q.y < n - 1:
+						A[k] = minf(A[k], G.cut[k] - WALK_SINK) if not is_nan(A[k]) else NAN
+					d += 0.5
+				s += 0.5
+	return A
+
+
+## the paved walks along the tops as ways ({w, pts [[x, z]]}, the town's frame): what xa_theodiga_mount.gd paving keeps the
+## open world's grass and plants off
+static func top_walk_ways(L: Dictionary) -> Array:
+	var out: Array = []
+	for b_v: Variant in (L.get("benches", []) as Array):
+		var B: Dictionary = b_v
+		var P: Array = B["pts"]
+		var SA: Array = [0.0]
+		for i in range(1, P.size()):
+			SA.append(float(SA[i - 1]) + Vector2(float(P[i][0]), float(P[i][1])).distance_to(Vector2(float(P[i - 1][0]), float(P[i - 1][1]))))
+		var seen := {}
+		for f_v: Variant in flight_plan(B, L.get("ways", []) as Array):
+			var span := _top_span(P, int((f_v as Dictionary)["i"]))
+			if seen.has(span):
+				continue
+			seen[span] = true
+			var pts: Array = []
+			var s := float(SA[span.x])
+			while s <= float(SA[span.y]):
+				var F := _bench_at(P, SA, s, 1.0)
+				var cop := _cop_at(P, SA, s, float(B["w"]) * 0.5, float(B.get("apron", 0.0)), float(B["batter"]), float(B["wall_t"]))
+				var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * (cop + WALK_PAVE * 0.5)
+				pts.append([v.x, v.y])
+				s += 2.0
+			out.append({"w": WALK_PAVE, "pts": pts})
+	return out
+
+
+## the points about i0 held to its top (lay_town.js: a flight's window), first and last
+static func _top_span(P: Array, i0: int) -> Vector2i:
+	var top := float((P[i0] as Array)[5])
+	var lo := i0
+	var hi := i0
+	while lo > 0 and absf(float((P[lo - 1] as Array)[5]) - top) < 1e-6:
+		lo -= 1
+	while hi < P.size() - 1 and absf(float((P[hi + 1] as Array)[5]) - top) < 1e-6:
+		hi += 1
+	return Vector2i(lo, hi)
 
 
 ## a point's courses: [foot (m from the street's line), base, top] for each, lower first (one where the wall is not stepped)
+## the top coping's back from the bench's line s m along it (lerped between its points)
+static func _cop_at(P: Array, SA: Array, s: float, hw0: float, ap0: float, bat: float, wt: float) -> float:
+	var cop := func(q: Array) -> float:
+		var K: Array = _courses(q, hw0, ap0).back()
+		return float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt
+	var i := 1
+	while i < SA.size() - 1 and float(SA[i]) < s:
+		i += 1
+	var u := clampf((s - float(SA[i - 1])) / maxf(0.001, float(SA[i]) - float(SA[i - 1])), 0.0, 1.0)
+	return lerpf(float(cop.call(P[i - 1])), float(cop.call(P[i])), u)
+
+
 static func _courses(q: Array, hw0: float, ap0: float) -> Array:
 	var deck := float(q[2])
 	var top := float(q[5])
@@ -292,6 +1237,10 @@ func build_walls(parent: Node3D) -> void:
 	st_cap.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_pier := SurfaceTool.new()
 	st_pier.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_walk := SurfaceTool.new()
+	st_walk.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var walk_quads := 0
+	var walked := {}   # the current bench's spans already paved
 	var body := StaticBody3D.new()
 	body.name = "BenchWallsBody"
 	var n_seg := 0
@@ -301,12 +1250,14 @@ func build_walls(parent: Node3D) -> void:
 	var stepped := 0
 	var piers := 0
 	var shelves := 0
-	# the stair lanes' points, to find where each crosses a bench
-	var stairs: Array = []
+	var flights := 0
+	var ramp_pieces := 0
+	var landings := 0
+	flight_routes.clear()
+	var lane_pts := {}
 	for w_v: Variant in (laid.get("ways", []) as Array):
 		if str((w_v as Dictionary).get("cls", "")) == "stair":
-			stairs.append((w_v as Dictionary)["pts"])
-	var flights := 0
+			lane_pts[str((w_v as Dictionary).get("name", ""))] = (w_v as Dictionary)["pts"]
 	for b_v: Variant in benches:
 		var B: Dictionary = b_v
 		var P: Array = B["pts"]
@@ -314,30 +1265,11 @@ func build_walls(parent: Node3D) -> void:
 		var ap0 := float(B.get("apron", 0.0))
 		var wt := float(B["wall_t"])
 		var bat := float(B["batter"])
-		# the flights' crossings first: no counterfort within a flight's run of one
-		var cross: Array = []
-		for S_v: Variant in stairs:
-			var S: Array = S_v
-			var best := -1
-			var bd := 3.0
-			for i in range(P.size()):
-				var qq := Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1]))
-				for s_v: Variant in S:
-					var d := qq.distance_to(Vector2(float((s_v as Array)[0]), float((s_v as Array)[1])))
-					if d < bd:
-						bd = d
-						best = i
-			if best > 0 and best < P.size() - 1:
-				cross.append(best)
+		# the flights' crossings first: no counterfort on a flight's or a landing's span
+		var plan := flight_plan(B, laid.get("ways", []) as Array)
+		walked.clear()
 		var arc := 0.0
 		var next_pier := BUTTRESS_EVERY * 0.5
-		var cross_s: Array = []
-		var acc := 0.0
-		for i in range(P.size()):
-			if i > 0:
-				acc += Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1])))
-			if cross.has(i):
-				cross_s.append([acc, float((P[i] as Array)[5]) - float((P[i] as Array)[2])])
 		for i in range(1, P.size()):
 			var qa: Array = P[i - 1]
 			var qb: Array = P[i]
@@ -403,7 +1335,15 @@ func build_walls(parent: Node3D) -> void:
 					XsLakePlinths._quad(st, A_f, A_u, A_k, A_g, Vector3(a.x - c.x, 0.0, a.y - c.y))
 				if i == P.size() - 1:
 					XsLakePlinths._quad(st, C_f, C_g, C_k, C_u, Vector3(c.x - a.x, 0.0, c.y - a.y))
-				XsLakePlinths._add_convex_collider(body, kka, kkc, uc, ua, ga, gc, fc, fa, (ta + tc) * 0.5, minf(da, dc) - 0.3)
+				# its body's top follows the wall's from end to end (one level top at the ends' mean stood over a landing's slab where
+				# the wall rises along the bench: a lip at the coping a walker could not pass)
+				var wsh := ConvexPolygonShape3D.new()
+				var wb := minf(da, dc) - 0.3
+				wsh.points = PackedVector3Array([Vector3(kka.x, ta, kka.y), Vector3(ua.x, ta, ua.y), Vector3(kkc.x, tc, kkc.y), Vector3(uc.x, tc, uc.y),
+					Vector3(ga.x, wb, ga.y), Vector3(fa.x, wb, fa.y), Vector3(gc.x, wb, gc.y), Vector3(fc.x, wb, fc.y)])
+				var wcs := CollisionShape3D.new()
+				wcs.shape = wsh
+				body.add_child(wcs)
 				n_seg += 1
 				tallest = maxf(tallest, maxf(ta - da, tc - dc))
 				course_max = maxf(course_max, maxf(ta - da, tc - dc))
@@ -417,14 +1357,20 @@ func build_walls(parent: Node3D) -> void:
 						var s2 := a - na * float((CA[1] as Array)[0])
 						var s3 := c - nc * float((CC[1] as Array)[0])
 						XsLakePlinths._quad(st_cap, Vector3(s0.x, ta + 0.08, s0.y), Vector3(s1.x, tc + 0.08, s1.y), Vector3(s3.x, tc + 0.08, s3.y), Vector3(s2.x, ta + 0.08, s2.y), Vector3.UP)
+						# its body: the open world's 4 m cells cannot hold a ledge this narrow, so a walker stands on the shelf
+						var shs := ConvexPolygonShape3D.new()
+						shs.points = PackedVector3Array([Vector3(s0.x, ta + 0.08, s0.y), Vector3(s1.x, tc + 0.08, s1.y), Vector3(s3.x, tc + 0.08, s3.y), Vector3(s2.x, ta + 0.08, s2.y),
+							Vector3(s0.x, ta - 0.4, s0.y), Vector3(s1.x, tc - 0.4, s1.y), Vector3(s3.x, tc - 0.4, s3.y), Vector3(s2.x, ta - 0.4, s2.y)])
+						var shc := CollisionShape3D.new()
+						shc.shape = shs
+						body.add_child(shc)
 						shelves += 1
 			# the counterforts: one every BUTTRESS_EVERY m along the bench, on each course's face, none on a flight's run
 			while next_pier <= arc + seg_len:
 				var u := (next_pier - arc) / maxf(seg_len, 0.01)
 				var on_flight := false
-				for cs_v: Variant in cross_s:
-					var run := ceilf(float((cs_v as Array)[1]) / FLIGHT_RISE) * FLIGHT_TREAD
-					if absf(next_pier - float((cs_v as Array)[0])) < run * 0.5 + 2.5:
+				for fp_v: Variant in plan:
+					if next_pier > float((fp_v as Dictionary)["lo"]) - 2.5 and next_pier < float((fp_v as Dictionary)["hi"]) + 2.5:
 						on_flight = true
 				next_pier += BUTTRESS_EVERY
 				if on_flight:
@@ -441,32 +1387,99 @@ func build_walls(parent: Node3D) -> void:
 					piers += _pier(st_pier, body, p, nd, tg, foot, base, top, bat)
 			arc += seg_len
 			wall_m += seg_len
-		# the flights: where a stair lane's line comes within 3 m of the bench's line, a flight along each course's face, the upper
-		# turning back over the ledge (a switchback)
-		for best: int in cross:
+		# the flights (flight_plan): from the lane at the wall's foot along each course's face in one direction, a landing at each
+		# head reaching back over the coping (onto the ledge, or past the top onto the ground), the next flight on from the landing
+		# the bench's line by arc length (the wall is drawn along it, its points' normals lerped): the flights follow it, so where
+		# the bench curves the face never stands in a flight's way
+		var SA: Array = [0.0]
+		for ii in range(1, P.size()):
+			SA.append(float(SA[ii - 1]) + Vector2(float((P[ii] as Array)[0]), float((P[ii] as Array)[1])).distance_to(Vector2(float((P[ii - 1] as Array)[0]), float((P[ii - 1] as Array)[1]))))
+		for fp_v: Variant in plan:
+			var fp: Dictionary = fp_v
+			var best := int(fp["i"])
 			var q: Array = P[best]
 			var p := Vector2(float(q[0]), float(q[1]))
 			var nd := Vector2(float(q[3]), float(q[4]))
-			var tg := (Vector2(float((P[best + 1] as Array)[0]), float((P[best + 1] as Array)[1])) - Vector2(float((P[best - 1] as Array)[0]), float((P[best - 1] as Array)[1]))).normalized()
+			var dirf := float(fp["dir"])
+			var s0 := float(SA[best])
+			# fr(u): [the bench's point, its downhill normal, the way the flights climb] u m along the bench from the crossing
+			var fr := func(u: float) -> Array: return _bench_at(P, SA, s0 + u * dirf, dirf)
+			var at := func(u: float, d: float, y: float) -> Vector3:
+				var F: Array = fr.call(u)
+				var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * d
+				return Vector3(v.x, y, v.y)
+			var tg: Vector2 = (fr.call(0.0) as Array)[2]
 			var CQ := _courses(q, hw0, ap0)
-			var run0 := ceilf((float((CQ[0] as Array)[2]) - float((CQ[0] as Array)[1])) / FLIGHT_RISE) * FLIGHT_TREAD
-			var start := -run0 * 0.5
-			var dir := 1.0
+			var start := -FLIGHT_IN
+			# the walk a body takes up it (tests/xa_theodiga_town_test.gd walks it): from the street in the lane, down the lane
+			# between the houses to the wall's foot, then each flight's foot and head and its landing
+			var route: Array = []
+			var lane: Array = lane_pts.get(str(fp["way"]), [])
+			var lane_on: Array = []
+			var f0 := float((CQ[0] as Array)[0])
+			for l_v: Variant in lane:
+				var lp := Vector2(float((l_v as Array)[0]), float((l_v as Array)[1]))
+				var t := (lp - p).dot(-nd)
+				if t > -1.0 and t < f0 - 1.5 and absf((lp - p).dot(tg)) < f0 + 4.0:
+					lane_on.append(Vector3(lp.x, t, lp.y))
+			lane_on.sort_custom(func(u: Vector3, v: Vector3) -> bool: return u.y < v.y)
+			for l_v: Variant in lane_on:
+				route.append(Vector3((l_v as Vector3).x, float(q[2]), (l_v as Vector3).z))
+			if route.is_empty():
+				route.append(Vector3(p.x, float(q[2]), p.y))
+			var foot_i := -1
+			var top_cop := NAN
+			var top_y := 0.0
 			for k in range(CQ.size()):
 				var K: Array = CQ[k]
 				var rise := float(K[2]) - float(K[1])
 				if rise < 0.6:
 					continue
 				var run := ceilf(rise / FLIGHT_RISE) * FLIGHT_TREAD
-				_flight(st, body, p, nd, tg * dir, float(K[0]), float(K[1]), rise, bat, start)
+				var foot := float(K[0])
+				top_cop = foot + rise * bat + wt
+				top_y = float(K[2])
+				ramp_pieces += _flight(st, body, fr, foot, float(K[1]), rise, bat, start)
 				flights += 1
-				# the next flight starts where this one landed, climbing back the other way
-				start = -(start + run)
-				dir = -dir
+				var dm := foot - FLIGHT_W * 0.5
+				if k == 0:   # onto the lower flight from the lane, along the wall (not over its side)
+					foot_i = route.size()
+					route.append(at.call(start - 1.2, dm, float(K[1])))
+				route.append(at.call(start + 0.3, dm, float(K[1])))
+				route.append(at.call(start + run - 0.3, dm, float(K[2])))
+				# straight on off the flight's head onto the landing before turning in over the coping (turned at the head, a body
+				# still a step under the top walks into the wall's face)
+				route.append(at.call(start + run + 0.6, dm, float(K[2])))
+				# the landing: from the flight's outer edge back over the coping, onto the ledge to the next course's foot (or 1.5 m
+				# onto the ground past the top), FLIGHT_LAND along the wall from the flight's head
+				var back := foot + rise * bat + wt + (maxf(0.3, float((CQ[k + 1] as Array)[0]) - (foot + rise * bat + wt)) if k + 1 < CQ.size() else 1.5)
+				var l0 := start + run - 0.2
+				var l1 := start + run + FLIGHT_LAND
+				_landing(st_cap, body, fr, foot - FLIGHT_W, back, l0, l1, float(K[2]), start + run + _head_run(rise))
+				landings += 1
+				route.append(at.call(l1 - 0.6, (foot + back) * 0.5 if k + 1 < CQ.size() else back - 0.6, float(K[2])))
+				start = l1
+			# off the top landing back along the walk behind the top coping (lay_town.js TOP_WALK: the ground cut level there over
+			# the flights' window) to the crossing, where the stair lane goes on up the hill
+			# (waypoints every 3 m along the bench: one straight leg back cut the curve's chord over the coping onto the ledge)
+			if not is_nan(top_cop):
+				var u_back := start - 0.6
+				# (each waypoint behind the coping where it stands there: the verge, so the coping, varies along the window)
+				while u_back > 0.0:
+					route.append(at.call(u_back, _cop_at(P, SA, s0 + u_back * dirf, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
+					u_back -= 3.0
+				route.append(at.call(0.0, _cop_at(P, SA, s0, hw0, ap0, bat, wt) + TOP_WALK * 0.5, top_y))
+				# (one walk a stretch of the top: the flights share it since the tops run on between them)
+				var span := _top_span(P, best)
+				if not walked.has(span):
+					walked[span] = true
+					walk_quads += _top_walk(st_walk, P, SA, best, hw0, ap0, bat, wt, ground)
+			flight_routes.append({"route": route, "foot": foot_i, "way": fp["way"], "bench": str(B.get("row", ""))})
 	if n_seg == 0:
 		body.free()
 		return
-	for m_v: Variant in [[st, "terrace_stone", "BenchWalls"], [st_cap, "flagstone", "BenchWallCopings"], [st_pier, "rubble_limewash", "BenchWallPiers"]]:
+	for m_v: Variant in [[st, "terrace_stone", "BenchWalls"], [st_cap, "flagstone", "BenchWallCopings"], [st_pier, "rubble_limewash", "BenchWallPiers"],
+			[st_walk, "flagstone", "BenchTopWalks"]]:
 		var m: Array = m_v
 		var mi := MeshInstance3D.new()
 		mi.name = str(m[2])
@@ -482,6 +1495,9 @@ func build_walls(parent: Node3D) -> void:
 	stats["bench_wall_piers"] = piers
 	stats["bench_wall_shelves"] = shelves
 	stats["bench_flights"] = flights
+	stats["bench_flight_pieces"] = ramp_pieces
+	stats["bench_landings"] = landings
+	stats["bench_walk_quads"] = walk_quads
 
 
 ## a counterfort against a course's face at p (the bench's line), its foot `foot` m back along -nd: BUTTRESS_W along the wall,
@@ -518,40 +1534,103 @@ static func _pier(st: SurfaceTool, body: StaticBody3D, p: Vector2, nd: Vector2, 
 
 ## a flight against a course's face: its inner edge at the face's foot `foot` m back from p along -nd, from `start` m along tg,
 ## rising `rise` from `base` (rise 0.18, tread 0.28, FLIGHT_W wide), its steps reaching back to the battered face; a ramp its body
-static func _flight(st: SurfaceTool, body: StaticBody3D, p: Vector2, nd: Vector2, tg: Vector2, foot: float, base: float, rise: float, bat: float, start: float) -> void:
+static func _flight(st: SurfaceTool, body: StaticBody3D, fr: Callable, foot: float, base: float, rise: float, bat: float, start: float) -> int:
 	var nstep := int(ceilf(rise / FLIGHT_RISE))
 	var run := nstep * FLIGHT_TREAD
-	var o := p - nd * (foot - FLIGHT_W * 0.5) + tg * start
-	var t3 := Vector3(tg.x, 0.0, tg.y)
-	var n3 := Vector3(nd.x, 0.0, nd.y)
+	var d_out := foot - FLIGHT_W   # the flight's outer edge, m from the street's line
+	var P := func(u: float, d: float, y: float) -> Vector3:
+		var F: Array = fr.call(u)
+		var v: Vector2 = (F[0] as Vector2) - (F[1] as Vector2) * d
+		return Vector3(v.x, y, v.y)
+	var yb := base - 0.2
 	for k in range(nstep):
 		var y1 := base + (k + 1) * rise / nstep
-		var s0 := o + tg * (k * FLIGHT_TREAD)
-		var s1 := s0 + tg * FLIGHT_TREAD
-		var hwv := nd * (FLIGHT_W * 0.5)
-		var back := nd * (FLIGHT_W * 0.5 + (y1 - base) * bat)   # to the battered face at the step's height
-		var c0 := s0 - back
-		var c1 := s1 - back
-		var c2 := s1 + hwv
-		var c3 := s0 + hwv
-		var yb := base - 0.2
-		XsLakePlinths._quad(st, Vector3(c0.x, y1, c0.y), Vector3(c1.x, y1, c1.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), Vector3.UP)
-		XsLakePlinths._quad(st, Vector3(c0.x, yb, c0.y), Vector3(c3.x, yb, c3.y), Vector3(c3.x, y1, c3.y), Vector3(c0.x, y1, c0.y), -t3)
-		XsLakePlinths._quad(st, Vector3(c3.x, yb, c3.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c3.x, y1, c3.y), n3)
+		var u0 := start + k * FLIGHT_TREAD
+		var u1 := u0 + FLIGHT_TREAD
+		var F0: Array = fr.call(u0)
+		var t3 := Vector3((F0[2] as Vector2).x, 0.0, (F0[2] as Vector2).y)
+		var n3 := Vector3((F0[1] as Vector2).x, 0.0, (F0[1] as Vector2).y)
+		var d_in := foot + (y1 - base) * bat   # to the battered face at the step's height
+		var c0: Vector3 = P.call(u0, d_in, y1)
+		var c1: Vector3 = P.call(u1, d_in, y1)
+		var c2: Vector3 = P.call(u1, d_out, y1)
+		var c3: Vector3 = P.call(u0, d_out, y1)
+		XsLakePlinths._quad(st, c0, c1, c2, c3, Vector3.UP)
+		XsLakePlinths._quad(st, Vector3(c0.x, yb, c0.z), Vector3(c3.x, yb, c3.z), c3, c0, -t3)
+		XsLakePlinths._quad(st, Vector3(c3.x, yb, c3.z), Vector3(c2.x, yb, c2.z), c2, c3, n3)
 		if k == nstep - 1:
-			XsLakePlinths._quad(st, Vector3(c1.x, yb, c1.y), Vector3(c2.x, yb, c2.y), Vector3(c2.x, y1, c2.y), Vector3(c1.x, y1, c1.y), t3)
-	# the flight's body: a ramp over its nosings (a walker climbs it at 33 degrees)
-	var e0 := o - nd * (FLIGHT_W * 0.5)
-	var e3 := o + nd * (FLIGHT_W * 0.5)
-	var e1 := e0 + tg * run
-	var e2 := e3 + tg * run
-	var pts := PackedVector3Array([Vector3(e0.x, base, e0.y), Vector3(e3.x, base, e3.y), Vector3(e1.x, base + rise, e1.y), Vector3(e2.x, base + rise, e2.y),
-		Vector3(e0.x, base - 0.2, e0.y), Vector3(e3.x, base - 0.2, e3.y), Vector3(e1.x, base - 0.2, e1.y), Vector3(e2.x, base - 0.2, e2.y)])
-	var sh := ConvexPolygonShape3D.new()
-	sh.points = pts
-	var cs := CollisionShape3D.new()
-	cs.shape = sh
-	body.add_child(cs)
+			XsLakePlinths._quad(st, Vector3(c1.x, yb, c1.z), Vector3(c2.x, yb, c2.z), c2, c1, t3)
+	# the flight's body: a ramp over its nosings (a walker climbs it at 33 degrees) in pieces of RAMP_PIECE steps along the bench's
+	# curve, each a convex hull, their tops meeting edge to edge; its inner edge following the battered face back as it rises, as
+	# the steps do, so its head meets the coping with no gap to fall into
+	var k0 := 0
+	var pieces := 0
+	while k0 < nstep:
+		var k1 := mini(k0 + RAMP_PIECE, nstep)
+		var ua := start + k0 * FLIGHT_TREAD
+		var ub := start + k1 * FLIGHT_TREAD
+		var ya := base + rise * float(k0) / nstep
+		var yt := base + rise * float(k1) / nstep
+		if k1 == nstep:   # the head runs on at the flight's pitch up to the landing's slab (LAND_PROUD over the top), flush with it
+			ub += _head_run(rise)
+			yt += LAND_PROUD
+		var pts := PackedVector3Array([P.call(ua, foot + (ya - base) * bat, ya), P.call(ua, d_out, ya), P.call(ub, foot + (yt - base) * bat, yt), P.call(ub, d_out, yt),
+			P.call(ua, foot + (ya - base) * bat, yb), P.call(ua, d_out, yb), P.call(ub, foot + (yt - base) * bat, yb), P.call(ub, d_out, yb)])
+		var sh := ConvexPolygonShape3D.new()
+		sh.points = pts
+		var cs := CollisionShape3D.new()
+		cs.shape = sh
+		body.add_child(cs)
+		k0 = k1
+		pieces += 1
+	return pieces
+
+
+## how far past its top step a flight's ramp runs on, at its pitch, to rise LAND_PROUD onto the landing's slab: flush there, so a
+## walker's foot meets no lip (a 4 cm one, met by the capsule's round on a 33 degree ramp, touches at 58 degrees: a wall, and
+## move_and_slide's floor_block_on_wall stopped every walker at the first flight's head)
+static func _head_run(rise: float) -> float:
+	var nstep := ceilf(rise / FLIGHT_RISE)
+	return LAND_PROUD * FLIGHT_TREAD * nstep / rise
+
+
+## the bench's line at arc length s (clamped to its ends): [point, its downhill normal (the points' lerped, as the wall draws them),
+## the bench's direction times dir]
+static func _bench_at(P: Array, S: Array, s: float, dir: float) -> Array:
+	var n := P.size()
+	var i := 0
+	while i < n - 2 and float(S[i + 1]) < s:
+		i += 1
+	var qa: Array = P[i]
+	var qc: Array = P[i + 1]
+	var u := clampf((s - float(S[i])) / maxf(float(S[i + 1]) - float(S[i]), 0.001), -0.5, 1.5)
+	var a := Vector2(float(qa[0]), float(qa[1]))
+	var c := Vector2(float(qc[0]), float(qc[1]))
+	var na := Vector2(float(qa[3]), float(qa[4]))
+	var nc := Vector2(float(qc[3]), float(qc[4]))
+	return [a.lerp(c, u), na.lerp(nc, clampf(u, 0.0, 1.0)).normalized(), (c - a).normalized() * dir]
+
+
+## a landing at a flight's head: flagstone at y from `near` to `far` m back from p along -nd (the flight's outer edge to the ledge
+## or the ground past the coping), from a to b m along tg; a slab its body (from body_a along tg, when given)
+static func _landing(st: SurfaceTool, body: StaticBody3D, fr: Callable, near: float, far: float, a: float, b: float, y: float, body_a: float = NAN) -> void:
+	var P := func(u: float, d: float) -> Vector2:
+		var F: Array = fr.call(u)
+		return (F[0] as Vector2) - (F[1] as Vector2) * d
+	var c0: Vector2 = P.call(a, near)
+	var c1: Vector2 = P.call(b, near)
+	var c2: Vector2 = P.call(b, far)
+	var c3: Vector2 = P.call(a, far)
+	var nm: Vector2 = (fr.call((a + b) * 0.5) as Array)[1]
+	var t := y + LAND_PROUD
+	XsLakePlinths._quad(st, Vector3(c0.x, t, c0.y), Vector3(c1.x, t, c1.y), Vector3(c2.x, t, c2.y), Vector3(c3.x, t, c3.y), Vector3.UP)
+	XsLakePlinths._quad(st, Vector3(c0.x, y - 0.4, c0.y), Vector3(c1.x, y - 0.4, c1.y), Vector3(c1.x, t, c1.y), Vector3(c0.x, t, c0.y), Vector3(nm.x, 0.0, nm.y))
+	# its body from body_a (where the flight's ramp, run on, reaches the slab's top) at the slab's top, flush with the ramp: no lip
+	# to stop a walker (the slab drawn from a over the top steps' nosings, LAND_PROUD proud)
+	var ba := a if is_nan(body_a) else body_a
+	var d0: Vector2 = P.call(ba, near)
+	var d3: Vector2 = P.call(ba, far)
+	XsLakePlinths._add_convex_collider(body, d3, c2, c1, d0, d3, c2, c1, d0, t, y - 0.4)
 
 
 ## the walls' planting (the owner, 2026-12-20: "plant the ledges"): shrubs along every ledge between two courses (the sward's own
@@ -563,25 +1642,35 @@ const SHRUB_STEP := 2.4          # metres along a ledge a shrub's chance
 const SHRUB_P := 0.62
 const VINE_STEP := 1.5           # metres along a coping a creeper's chance
 const VINE_P := 0.6
-const PLANT_RANGE := 420.0
+const PLANT_RANGE := 900.0       # from a chunk's middle
+## The plants lie in CHUNK_M chunks (one batch a shape and one creeper mesh for the whole town were drawn from everywhere, and
+## again into every shadow cascade: 5.1 M of the terraces view's 14 M triangles, 2026-12-25), and a chunk casts shadows only
+## with the eye within PLANT_SHADOW_M of it (update_plants). --plant-shadows: always (A/B)
+const PLANT_SHADOW_M := 100.0
+const PLANT_SHADOW_HYST_M := 10.0
+var plant_chunks: Array = []     # [{ck: the cell, y: a plant's height in it, nodes, cast}]
 var ledge_shrubs: Array[Transform3D] = []
+var flight_routes: Array = []    # build_walls: [{route: [Vector3], foot: the route's index onto the lower flight, way, bench}] the walk up each crossing's flights
 
 
 func build_planting(parent: Node3D) -> void:
 	var benches: Array = laid.get("benches", [])
 	if benches.is_empty():
 		return
-	var stairs: Array = []
-	for w_v: Variant in (laid.get("ways", []) as Array):
-		if str((w_v as Dictionary).get("cls", "")) == "stair":
-			stairs.append((w_v as Dictionary)["pts"])
-	var per: Array = []
-	for q in range(XaBushes.SHAPES.size()):
-		per.append([[], []])
-	var sv := SurfaceTool.new()
-	sv.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cells := {}   # Vector2i -> {per: a shape's [transforms, colours], sv: the creepers' SurfaceTool, vines, y}
+	var cell_at := func(p: Vector2, y: float) -> Dictionary:
+		var ck := Vector2i(floori(p.x / CHUNK_M), floori(p.y / CHUNK_M))
+		if not cells.has(ck):
+			var per: Array = []
+			for q in range(XaBushes.SHAPES.size()):
+				per.append([[], []])
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			cells[ck] = {"per": per, "sv": st, "vines": 0, "y": y}
+		return cells[ck]
 	var vines := 0
 	ledge_shrubs.clear()
+	plant_chunks.clear()
 	for bi in range(benches.size()):
 		var B: Dictionary = benches[bi]
 		var P: Array = B["pts"]
@@ -594,19 +1683,9 @@ func build_planting(parent: Node3D) -> void:
 		for i in range(1, P.size()):
 			S.append(float(S[i - 1]) + Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1])).distance_to(Vector2(float((P[i - 1] as Array)[0]), float((P[i - 1] as Array)[1]))))
 		var keep_off: Array = []
-		for W_v: Variant in stairs:
-			var best := -1
-			var bd := 3.0
-			for i in range(P.size()):
-				var qq := Vector2(float((P[i] as Array)[0]), float((P[i] as Array)[1]))
-				for s_v: Variant in (W_v as Array):
-					var d := qq.distance_to(Vector2(float((s_v as Array)[0]), float((s_v as Array)[1])))
-					if d < bd:
-						bd = d
-						best = i
-			if best > 0 and best < P.size() - 1:
-				var h := float((P[best] as Array)[5]) - float((P[best] as Array)[2])
-				keep_off.append([float(S[best]), ceilf(h / FLIGHT_RISE) * FLIGHT_TREAD * 0.5 + 3.0])
+		for fp_v: Variant in flight_plan(B, laid.get("ways", []) as Array):
+			var fp: Dictionary = fp_v
+			keep_off.append([(float(fp["lo"]) + float(fp["hi"])) * 0.5, (float(fp["hi"]) - float(fp["lo"])) * 0.5 + 3.0])
 		var total := float(S[S.size() - 1])
 		# a point at arc length s: [position, outward normal, its courses]
 		var at := func(s: float) -> Array:
@@ -662,6 +1741,7 @@ func build_planting(parent: Node3D) -> void:
 			var hgt := (0.9 + 0.8 * XaBushes.hsh(float(bi * 4099 + k), 59.0)) * sh.y
 			var basis := Basis(Vector3.UP, XaBushes.hsh(float(bi * 4099 + k), 61.0) * TAU).scaled(Vector3(r * sh.x, hgt, r * sh.x * 0.9))
 			var tf := Transform3D(basis, Vector3(pos2.x, float(lo[2]) - 0.15, pos2.y))
+			var per: Array = (cell_at.call(pos2, float(lo[2])) as Dictionary)["per"]
 			(per[shape][0] as Array).append(tf)
 			(per[shape][1] as Array).append(XaBushes.bush_colour(XaBushes.hsh(float(bi * 4099 + k), 67.0), XaBushes.hsh(float(bi * 4099 + k), 71.0)) * XaBushes.LIFT)
 			ledge_shrubs.append(tf)
@@ -686,33 +1766,64 @@ func build_planting(parent: Node3D) -> void:
 				var vlen := minf(h - 0.4, (2.5 + 6.0 * pow(XaBushes.hsh(float(bi * 4099 + k), 103.0 + ci * 7.0), 1.4)) * minf(1.0, h / 6.0))
 				var wid := 1.3 + 1.5 * XaBushes.hsh(float(bi * 4099 + k), 107.0 + ci * 7.0)
 				var col := XaBushes.bush_colour(XaBushes.hsh(float(bi * 4099 + k), 109.0 + ci * 7.0), XaBushes.hsh(float(bi * 4099 + k), 113.0 + ci * 7.0)) * XaBushes.LIFT * 1.35
-				vines += _creeper(sv, A[0] as Vector2, A[1] as Vector2, tg, float(K[0]), float(K[1]), float(K[2]), bat, vlen, wid, col, bi * 4099 + k + ci * 31)
-	for q in range(XaBushes.SHAPES.size()):
-		var tl: Array = per[q][0]
-		if tl.is_empty():
-			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = XaBushes._bush_mesh(q)
-		mm.instance_count = tl.size()
-		for m in range(tl.size()):
-			mm.set_instance_transform(m, tl[m])
-			mm.set_instance_color(m, (per[q][1] as Array)[m])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "LedgeShrubs%d" % q
-		mmi.multimesh = mm
-		mmi.visibility_range_end = PLANT_RANGE
-		parent.add_child(mmi)
-	if vines > 0:
-		var mi := MeshInstance3D.new()
-		mi.name = "WallCreepers"
-		mi.mesh = sv.commit()
-		mi.material_override = XaBushes._leaf_mat()
-		mi.visibility_range_end = PLANT_RANGE
-		parent.add_child(mi)
+				var cel: Dictionary = cell_at.call(A[0] as Vector2, float(K[2]))
+				cel["vines"] = int(cel["vines"]) + _creeper(cel["sv"], A[0] as Vector2, A[1] as Vector2, tg, float(K[0]), float(K[1]), float(K[2]), bat, vlen, wid, col, bi * 4099 + k + ci * 31)
+	for ck: Vector2i in cells:
+		var cel: Dictionary = cells[ck]
+		var nodes: Array = []
+		for q in range(XaBushes.SHAPES.size()):
+			var tl: Array = cel["per"][q][0]
+			if tl.is_empty():
+				continue
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.use_colors = true
+			mm.mesh = XaBushes._bush_mesh(q)
+			mm.instance_count = tl.size()
+			for m in range(tl.size()):
+				mm.set_instance_transform(m, tl[m])
+				mm.set_instance_color(m, (cel["per"][q][1] as Array)[m])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "LedgeShrubs%d_c%d_%d" % [q, ck.x, ck.y]
+			mmi.multimesh = mm
+			nodes.append(mmi)
+		if int(cel["vines"]) > 0:
+			var mi := MeshInstance3D.new()
+			mi.name = "WallCreepers_c%d_%d" % [ck.x, ck.y]
+			mi.mesh = (cel["sv"] as SurfaceTool).commit()
+			mi.material_override = XaBushes._leaf_mat()
+			nodes.append(mi)
+			vines += int(cel["vines"])
+		for n: GeometryInstance3D in nodes:
+			n.visibility_range_end = PLANT_RANGE
+			parent.add_child(n)
+		if not nodes.is_empty():
+			plant_chunks.append({"ck": ck, "y": float(cel["y"]), "nodes": nodes, "cast": true})
+	stats["plant_chunks"] = plant_chunks.size()
 	stats["ledge_shrubs"] = ledge_shrubs.size()
 	stats["wall_creepers"] = vines
+
+
+## the plants' shadows near the eye alone (xa_theodiga_mount.gd, four times a second). Returns the chunks casting
+func update_plants(cam_global: Vector3) -> int:
+	var n := 0
+	var always := OS.get_cmdline_user_args().has("--plant-shadows")
+	for F_v: Variant in plant_chunks:
+		var F: Dictionary = F_v
+		var g0: GeometryInstance3D = (F["nodes"] as Array)[0]
+		if not is_instance_valid(g0) or not g0.is_inside_tree():
+			continue
+		var c := (g0.get_parent() as Node3D).to_local(cam_global)
+		var ck: Vector2i = F["ck"]
+		var d := Vector3(maxf(absf(c.x - (ck.x + 0.5) * CHUNK_M) - CHUNK_M * 0.5, 0.0), c.y - float(F["y"]), maxf(absf(c.z - (ck.y + 0.5) * CHUNK_M) - CHUNK_M * 0.5, 0.0)).length()
+		var cast := bool(F["cast"])
+		var want := always or d < PLANT_SHADOW_M + (PLANT_SHADOW_HYST_M if cast else -PLANT_SHADOW_HYST_M)
+		if want != cast:
+			F["cast"] = want
+			for m: GeometryInstance3D in (F["nodes"] as Array):
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if want else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n += 1 if want else 0
+	return n
 
 
 ## a creeper over a course's coping at p (the bench's line): a curtain wid m wide hanging vlen m down the face from the coping, its
@@ -818,15 +1929,112 @@ func _gy(x: float, z: float) -> float:
 
 func build_streets_bridged(parent: Node3D) -> void:
 	_over_on = true
-	if (laid.get("bridges", []) as Array).is_empty():
-		build_streets(parent)
-		_over_on = false
-		return
 	var whole: Array = laid["ways"]
-	laid["ways"] = XaBridges.split_ways(whole)
+	var cut := stair_pieces(whole)
+	laid["ways"] = cut if (laid.get("bridges", []) as Array).is_empty() else XaBridges.split_ways(cut)
 	build_streets(parent)
 	laid["ways"] = whole
 	_over_on = false
+
+
+## a lane's strip, its round cap in, ends this far short of a wall's foot, under the flight's first steps: the town's 1 m ground climbs to the wall's
+## top in the cell at the foot, and a strip reaching into it turned its end up the face
+const STAIR_SHORT := 1.5
+
+## the ways as drawn: a stair lane is cut where it crosses a bench's wall (from STAIR_SHORT before the wall's foot to the back of its top course),
+## so its strip stops at the wall's foot and goes on from the flights' head, not up the face (build_walls draws the
+## flights there). Other ways as they are
+func stair_pieces(ways: Array) -> Array:
+	# each segment of a bench's line: [its ends, their outward normals, from, to (m back along -nd)] (by its points alone, 4 to 4.5 m
+	# apart, a lane's point between two of them passed, and a scrap of the lane stood up the wall's face: the shots, 2026-12-23)
+	var bands: Array = []
+	for b_v: Variant in (laid.get("benches", []) as Array):
+		var B: Dictionary = b_v
+		var P: Array = B["pts"]
+		var hw0 := float(B["w"]) * 0.5
+		var ap0 := float(B.get("apron", 0.0))
+		var bat := float(B["batter"])
+		var wt := float(B["wall_t"])
+		var ends: Array = []
+		for q_v: Variant in P:
+			var CQ := _courses(q_v, hw0, ap0)
+			var K: Array = CQ[CQ.size() - 1]
+			ends.append(Vector2(float((CQ[0] as Array)[0]) - STAIR_SHORT, float(K[0]) + (float(K[2]) - float(K[1])) * bat + wt + 0.6))
+		for i in range(1, P.size()):
+			var qa: Array = P[i - 1]
+			var qb: Array = P[i]
+			bands.append([Vector2(float(qa[0]), float(qa[1])), Vector2(float(qb[0]), float(qb[1])), Vector2(float(qa[3]), float(qa[4])), Vector2(float(qb[3]), float(qb[4])),
+				minf((ends[i - 1] as Vector2).x, (ends[i] as Vector2).x), maxf((ends[i - 1] as Vector2).y, (ends[i] as Vector2).y)])
+	var g := {}
+	for i in range(bands.size()):
+		var c: Vector2 = bands[i][0]
+		var key := Vector2i(floori(c.x / 8.0), floori(c.y / 8.0))
+		if not g.has(key):
+			g[key] = []
+		(g[key] as Array).append(i)
+	var out: Array = []
+	for w_v: Variant in ways:
+		var w: Dictionary = w_v
+		if str(w.get("cls", "")) != "stair":
+			out.append(w)
+			continue
+		var cap := float(w.get("w", 5.0)) * 0.5   # (a free end's round cap reaches this far on: es_town.gd _strip)
+		var piece: Array = []
+		var n := 0
+		for p_v: Variant in (w["pts"] as Array):
+			var pp := Vector2(float((p_v as Array)[0]), float((p_v as Array)[1]))
+			var inside := false
+			var key := Vector2i(floori(pp.x / 8.0), floori(pp.y / 8.0))
+			for dx in range(-5, 6):
+				for dz in range(-5, 6):
+					for i_v: Variant in (g.get(key + Vector2i(dx, dz), []) as Array):
+						var bd: Array = bands[int(i_v)]
+						var ab := (bd[1] as Vector2) - (bd[0] as Vector2)
+						var u := (pp - (bd[0] as Vector2)).dot(ab) / maxf(ab.length_squared(), 0.001)
+						if u < -0.25 or u > 1.25:   # (a little past its ends: a bend opens a wedge behind it)
+							continue
+						var back := -(pp - (bd[0] as Vector2) - ab * u).dot((bd[2] as Vector2).lerp(bd[3], clampf(u, 0.0, 1.0)))
+						if back > float(bd[4]) - cap and back < float(bd[5]) + cap:
+							inside = true
+			if inside:
+				if piece.size() >= 2:
+					var w2 := w.duplicate()
+					w2["pts"] = piece
+					w2["name"] = "%s (%d)" % [str(w.get("name", "")), n]
+					out.append(w2)
+					n += 1
+				piece = []
+			else:
+				piece.append(p_v)
+		if piece.size() >= 2:
+			var w3 := w.duplicate()
+			w3["pts"] = piece
+			w3["name"] = "%s (%d)" % [str(w.get("name", "")), n]
+			out.append(w3)
+	return out
+
+
+## the town's own ground body (TownGround.col_body, lay_town.js town-cut-col.bin): the cut ground at 1 m where the benches are, so
+## a walker stands on the streets to the walls' feet and on the ledges (the open world's 4 m cells are held under it there:
+## xa_theodiga_mount.gd, TownGround.col_low_at); sunk out of the way elsewhere. One HeightMapShape3D
+func build_ground_body(parent: Node3D) -> void:
+	var G := ground as TownGround
+	if G == null or G.col_body.is_empty():
+		return
+	var hm := HeightMapShape3D.new()
+	hm.map_width = G.cn
+	hm.map_depth = G.cn
+	hm.map_data = G.col_body
+	var cs := CollisionShape3D.new()
+	cs.shape = hm
+	cs.position = Vector3(G.cx0 + (G.cn - 1) * G.ccell * 0.5, 0.0, G.cz0 + (G.cn - 1) * G.ccell * 0.5)
+	if not is_equal_approx(G.ccell, 1.0):
+		cs.scale = Vector3(G.ccell, 1.0, G.ccell)
+	var b := StaticBody3D.new()
+	b.name = "TownGroundBody"
+	b.add_child(cs)
+	parent.add_child(b)
+	stats["ground_body_nodes"] = G.cn * G.cn
 
 
 ## the town under `parent` (a node in the dam frame): its buildings, their colliders, its interiors, its fields, its streets
@@ -834,7 +2042,7 @@ func build(parent: Node3D) -> void:
 	for s_v: Variant in [["buildings", func(): build_buildings(parent)], ["colliders", func(): build_colliders(parent)],
 			["furniture", func(): build_furniture(parent)], ["plinths", func(): build_plinths(parent)],
 			["walls", func(): build_walls(parent)], ["planting", func(): build_planting(parent)], ["water", func(): build_water(parent)], ["fields", func(): build_fields(parent)],
-			["bridges", func(): build_bridges(parent)], ["streets", func(): build_streets_bridged(parent)]]:
+			["bridges", func(): build_bridges(parent)], ["streets", func(): build_streets_bridged(parent)], ["ground_body", func(): build_ground_body(parent)]]:
 		var t0 := Time.get_ticks_msec()
 		((s_v as Array)[1] as Callable).call()
 		stats["ms_" + str((s_v as Array)[0])] = Time.get_ticks_msec() - t0

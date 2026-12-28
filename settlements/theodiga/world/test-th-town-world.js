@@ -105,12 +105,13 @@ const CHECKS = {
       if (hit) { n++; if (!first) first = L.id + ' on ' + b.row; break; } } }
     return [n === 0, n + ' in a bench wall' + (first ? ' (' + first + ')' : '')]; },
   /* the benches' cut ground (town-cut.bin), what Godot draws the town on and cuts the region's ground with: the bake's ground
-     (within 2 cm) at every sampled node more than 6 m past a bench's verge (APRON) from its line, and at least a metre under it on each bench's uphill
+     (within 2 cm) at every sampled node more than 6 m past a bench's verge (APRON) from its line (and past the walk along a top, lay_town.js TOP_WALK), and at least a metre under it on each bench's uphill
      half (the cut is there) */
   'the cut ground is the bake\'s but for the benches, cut on each': X => { const M = X.bench_cut; if (!M || !X.cutGrid) return [false, 'no cut ground'];
-    const n = M.n, g = X.cutGrid, x0 = M.cx - M.ghalf, z0 = M.cz - M.ghalf, pts = (X.benches || []).flatMap(b => b.pts), R = 6 + Math.max(0, ...(X.benches || []).map(b => b.apron || 0), ...pts.map(q => q.length > 8 && q[8] > 0 ? q[8] + (q[5] - q[7]) / 8 + 1 : q.length > 6 ? q[6] + (q[5] - q[2]) / 8 + 1 : 0));
-    const bins = new Map(); for (const q of pts) { const k = Math.floor(q[0] / 16) + ',' + Math.floor(q[1] / 16); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(q); }
-    const near = (x, z) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of bins.get((Math.floor(x / 16) + a) + ',' + (Math.floor(z / 16) + c)) || []) if (Math.hypot(q[0] - x, q[1] - z) < R) return true; return false; };
+    const n = M.n, g = X.cutGrid, x0 = M.cx - M.ghalf, z0 = M.cz - M.ghalf, pts = (X.benches || []).flatMap(b => b.pts), R = 6 + (M.top_walk ? M.top_walk.w + 2 : 0) + Math.max(0, ...(X.benches || []).map(b => b.apron || 0), ...pts.map(q => q.length > 8 && q[8] > 0 ? q[8] + (q[5] - q[7]) / 8 + 1 : q.length > 6 ? q[6] + (q[5] - q[2]) / 8 + 1 : 0));
+    const BIN = Math.ceil(R);   /* (the bins as wide as R: at 16 m a node 35 m from the nearest point read as far) */
+    const bins = new Map(); for (const q of pts) { const k = Math.floor(q[0] / BIN) + ',' + Math.floor(q[1] / BIN); if (!bins.has(k)) bins.set(k, []); bins.get(k).push(q); }
+    const near = (x, z) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of bins.get((Math.floor(x / BIN) + a) + ',' + (Math.floor(z / BIN) + c)) || []) if (Math.hypot(q[0] - x, q[1] - z) < R) return true; return false; };
     let far = 0, off = 0, worst = 0;
     for (let j = 3; j < n; j += 17) for (let i = 5; i < n; i += 17) { const x = x0 + i * M.cell, z = z0 + j * M.cell; if (near(x, z)) continue; const h = H(x, z); if (!isFinite(h)) continue;
       far++; const e = Math.abs(g[j * n + i] - h); worst = Math.max(worst, e); if (e > .02) off++; }
@@ -140,7 +141,14 @@ CHECKS['every terrace street has buildings on it'] = X => { const used = new Set
   for (const L of X.lots) { if (L.terrace) used.add(String(L.terrace).split('.')[0]); if (L.row && L.row !== 'strip') used.add(L.row); }
   const rows = X.ways.filter(w => w.row).map(w => w.row), empty = rows.filter(r => !used.has(r));
   return [rows.length > 5 && empty.length === 0, rows.length + ' terrace streets, ' + (empty.length ? 'empty: ' + empty.join(' ') : 'none empty')]; };
+/* (2026-12-23: between the flights the top fell 4 to 5 m under the next street, a bank of bare rock over the wall) */
+CHECKS['the walls carried up to the next street where it runs just behind'] = X => { let low = 0, n = 0;
+  for (const b of X.benches) for (const q of b.pts) { const back = q[8] > 0 ? q[8] + (q[5] - q[7]) * b.batter + b.wall_t : b.w / 2 + (q[6] || 0) + (q[5] - q[2]) * b.batter + b.wall_t, x = q[0] - q[3] * back, z = q[1] - q[4] * back;
+    let up = null, bd = b.w / 2 + 7; for (const c of X.benches) if (c !== b) for (const p of c.pts) if (p[2] > q[2] + 5 && p[2] < q[2] + 25) { const d = Math.hypot(p[0] - x, p[1] - z); if (d < bd) { bd = d; up = p[2]; } }
+    if (up != null) { n++; if (q[5] < up - 1.2) low++; } }
+  return [n > 700 && low === 0, low + ' of ' + n + ' low']; };
 const NEG = {
+  'the walls carried up to the next street where it runs just behind': X => { X.benches[3].pts[40][5] -= 4.5; },
   'every terrace street has buildings on it': X => { const w = X.ways.find(w => w.row), b = X.benches.find(b => b.row === w.row);
     X.ways.push(Object.assign({}, w, {row: 't99_0', pts: w.pts.map(p => [p[0] + 60, p[1] + 47, p[2]])})); X.benches.push(Object.assign({}, b, {row: 't99_0'})); },
   'the houses are about 70% scrap, 20% Qiblai, 10% classic Xanadu by lot count': X => { for (const L of X.lots) if (L.kit === 'qiblai' && L.kind === 'house') L.kit = 'xanadu-scrap'; },

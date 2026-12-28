@@ -123,9 +123,9 @@ static func graph(ways: Array, snap := SNAP_M) -> Dictionary:
 			var nb: int = node_of.call(pts[-1])
 			pts[0] = (nodes[na] as Dictionary)["p"]
 			pts[-1] = (nodes[nb] as Dictionary)["p"]
-			# a piece from a junction back to itself, no longer than the junction is wide (two ways running into one another cut each
-			# other many times a metre or two apart): it has no strip to draw, and as an arm it had its junction left unpatched
-			if na == nb and _len(pts) < 2.0 * MERGE_M:
+			# (a way that runs on a step past the way it meets is cut there twice, where it crosses and where its end is moved
+			# to: the stub between is a loop on one junction, no strip, and its missing mouth left the junction unpaved)
+			if na == nb and _len(pts) < 2.0 * maxf(snap, float(W.get("w", 5.0))):
 				continue
 			var e := edges.size()
 			edges.append({"a": na, "b": nb, "pts": pts, "w": float(W.get("w", 5.0)), "cls": str(W.get("cls", "side")), "way": i, "len": _len(pts)})

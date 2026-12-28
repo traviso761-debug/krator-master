@@ -2070,7 +2070,28 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 	if geomorph:
 		arr[Mesh.ARRAY_CUSTOM3] = MO
 	arr[Mesh.ARRAY_INDEX] = I
+	var fine: Array = fine_grounds
+	if lv < FINE_LVS and not fine.is_empty():
+		# (this function's own hold on the arrays let go, so the split writes them in place)
+		V = PackedVector3Array(); N = PackedVector3Array(); C = PackedColorArray(); UV = PackedVector2Array(); UV2 = PackedVector2Array()
+		LC = PackedByteArray(); BD = PackedFloat32Array(); TR = PackedFloat32Array(); MO = PackedFloat32Array(); I = PackedInt32Array()
+		KGroundFine.refine(arr, fine, F, CN, cell, x0, z0, drop_l, level_drop(lv + 1), lv + 1 < FINE_LVS, drop)
 	return arr
+
+
+## A TOWN'S FINE GROUND in the two nearest levels' chunks (krator/kground_fine.gd: a 4 m cell sloped from a retaining wall's foot
+## to its top through its face): its records, assigned whole; the chunks they reach are rebuilt. None set, nothing changes
+const KGroundFine := preload("res://krator/kground_fine.gd")
+const FINE_LVS := 2
+var fine_grounds: Array = []
+
+
+func set_fine_grounds(recs: Array) -> void:
+	var was := fine_grounds
+	fine_grounds = recs
+	for r_v: Variant in was + recs:
+		var b: Rect2 = (r_v as Dictionary)["box"]
+		_invalidate_box(b.position.x, b.position.y, b.end.x, b.end.y)
 
 
 ## every wanted chunk built (the loading screen and the tests wait on it)
@@ -2097,13 +2118,34 @@ func _col_heights(c: Vector2) -> void:
 	var a := PackedFloat32Array()
 	a.resize(COL_N * COL_N)
 	var lt := {}
+	var lows: Array = col_lows
 	for j in range(COL_N):
 		var z := c.y - half + j * COL_CELL
 		for i in range(COL_N):
-			a[j * COL_N + i] = level_h(c.x - half + i * COL_CELL, z, 0, lt) / COL_CELL
+			var x := c.x - half + i * COL_CELL
+			var h := level_h(x, z, 0, lt)
+			for L_v: Variant in lows:
+				var L: Dictionary = L_v
+				if (L["box"] as Rect2).has_point(Vector2(x, z)):
+					var q: Vector3 = (L["inv"] as Transform3D) * Vector3(x, 0.0, z)
+					h = minf(h, float((L["at"] as Callable).call(q.x, q.z)) + float(L["dy"]))
+			a[j * COL_N + i] = h / COL_CELL
 	_col_mutex.lock()
 	_col_result = {"c": c, "a": a, "q": _col_quarters(a)}
 	_col_mutex.unlock()
+
+
+## A CEILING ON THE 4 M CELLS where a town carries its own finer ground body (xanadu/xa_theodiga_mount.gd: Theodiga's benches,
+## whose walls a 4 m cell spanning foot and top turned into a slope out over the street): each record {box: Rect2 (this ground's
+## frame), inv: Transform3D (this frame to the town's), at: Callable(x, z) the ceiling in the town's frame (INF: none; pure, the
+## worker calls it), dy: the town's frame's height here}. A node in a box is held at or under its ceiling. Assigned whole;
+## set_col_lows remakes the window
+var col_lows: Array = []
+
+
+func set_col_lows(recs: Array) -> void:
+	col_lows = recs
+	_col_centre = Vector2(INF, INF)
 
 
 ## the window's heights as four quarter maps (COL_Q square, sharing their middle row and column), [heights, offset from
