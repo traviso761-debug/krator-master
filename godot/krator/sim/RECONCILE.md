@@ -1527,17 +1527,19 @@ KTownLines (`lt_sim_layer.gd` `LINES`): the dark beds `fungus_bed` (1.43 kg a ha
 2.0; PLAN.md 1.2 has its ore as copper and rare earths). No new recipe. A hand's efficiency, the blight and a strike scale the
 line's rate as before. The cistern keeps its own 15 kg: water is `gathered`, drawn and not made.
 - **The lamps count.** When the fans' man has no wax the hold is unlit, and the registry's penalty falls on the beds and the vein.
-- **The gap station orders 275 kg of ore a day** (the page's 48 lots). With no order all the train carried off read as demand:
-  in twelve days the vein ran up to 11.9 t, and the bins filled.
+- **The gap station orders a tonne of ore a day** (the owner, 2026-12-27: "Bigger ore order"; the page's 48 lots, 275 kg, were a
+  fifth of the 24 miners' hours). With no order all the train carried off read as demand: the vein ran up until ore filled the
+  bins. The hold keeps 1200 kg cut and waiting (`STOCK_POLICY`), a train's load and a third.
 - **The Line's purse is made up to 4000 chits as the train comes in**, as a ship's is, and it takes no more than it can pay for. It had
   run dry and gone on taking ore for nothing.
 - **The loj's allowance.** The chest pays at the market what a house's purse is short of. A house of one wage and five mouths earns 2
   chits a day and eats 5: two of them missed meals from day 11, the first audit to run past day 10 (nothing here caused it).
-- Four days 25 / 0 with the recipes alone, walking 10.6%, as before the change. Twenty days on the finished code 25 / 0: walking 10.8%, nobody
+- Four days 25 / 0 with the recipes alone, walking 10.6%, as before the change. Twelve days with the tonne's order 25 / 0: walking
+  11.0%, nobody hungry, the vein at 0.95 of full rate, 12.8 t cut and 12.2 t gone. Twenty days at the page's order 25 / 0: walking 10.8%, nobody
   hungry, 300 kg of ore and 200 of mash a day, the allowance 146 chits in all, the chest 2000 to 1737. `ktown_registry_test` 46 / 0;
   `loj_twenny_test`, `loj_twenny_unrest_test` and `loj_twenny_sim_audit_test` pass.
-- **Left open.** At the shared rate the order needs about a fifth of the 24 miners' hours; the governor slows the vein rather
-  than send them elsewhere. Fewer miners or a larger order is the owner's to say.
+- **Left open.** The ore pays more than the hold spends: the chest went from 2000 to 6300 chits in twelve days, and nothing
+  draws on it yet.
 
 ## 6. Keeping it from drifting again
 

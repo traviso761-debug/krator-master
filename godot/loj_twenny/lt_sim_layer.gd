@@ -89,9 +89,12 @@ const TRAIN_WANTS := {"grain": 4.0, "wax": 4.0, "plate": 4.0}       # days of us
 const G2_STOCK := {"grain": 900.0, "wax": 400.0, "plate": 200.0}
 ## what the gap station eats of the hold's mash a day (the JS: G2.eats 120 servings against the hold's 332, a share of 0.36):
 ## the governor counts it as the trade's demand, so the beds run for it
-## and its standing order for ore (the JS: 48 lots a day at the vein's .35 lot an hour, 2 kg here): the train takes no more, so
-## the vein cuts to the order (with no bound every kilo sent read as demand, and the vein ran up until ore filled the bins)
-const G2_EATS := {"fungus": 55.0, "ore": 275.0}
+## and its standing order for ore: the train takes no more, so the vein cuts to the order (with no bound every kilo sent read
+## as demand, and the vein ran up until ore filled the bins). A tonne a day, most of what the three turns cut at the registry's
+## rate (the owner, 2026-12-27: "Bigger ore order"; the page's 48 lots are 275 kg, a fifth of their hours)
+const G2_EATS := {"fungus": 55.0, "ore": 1000.0}
+## the ore the hold means to have cut and waiting: a train's load (870 kg) and a third, not three days of the order
+const STOCK_POLICY := {"ore": {"target": 1200.0}}
 ## the Line's purse, made up from the Union's stores down the bore each time the train comes in (off the map, as a ship's)
 const LINE_PURSE := 4000.0
 const KRADZ_RUN := {"hour": 10.0, "dwell": 60.0, "cap_kg": 60.0, "cap_m3": 0.2, "target": 40.0}
@@ -714,7 +717,7 @@ func _short(g: String, q: float) -> void:
 
 func _seed_stocks() -> void:
 	var seedq := {"lt.stores": {"fungus": 420.0, "grain": 140.0, "wax": 40.0, "plate": 20.0, "ice": 30.0},
-		"lt.market": {"fungus": 140.0, "grain": 45.0}, "lt.stop": {"ore": 300.0}, "lt.vein": {"ore": 200.0},
+		"lt.market": {"fungus": 140.0, "grain": 45.0}, "lt.stop": {"ore": 600.0}, "lt.vein": {"ore": 300.0},
 		"lt.cistern": {"water": 450.0}, "lt.fan-house": {"wax": 15.0}, "lt.shop": {"plate": 10.0}, "lt.shaftfoot": {"ice": 20.0},
 		"lt.beds-a": {"fungus": 60.0}, "lt.beds-b": {"fungus": 60.0}, "lt.beds-c": {"fungus": 60.0}}
 	for pid: String in seedq.keys():
@@ -1676,7 +1679,7 @@ func _govern_hour() -> void:
 	for ct_v: Variant in carts:
 		for g2: String in ((ct_v as Dictionary)["load"] as Dictionary).keys():
 			pos[g2] = float(pos.get(g2, 0.0)) + float((ct_v as Dictionary)["load"][g2])
-	gov_k = governor.call("look", clock_min, books, recipes, {}, func(g: Variant) -> float: return float(pos.get(g, 0.0)), {},
+	gov_k = governor.call("look", clock_min, books, recipes, {}, func(g: Variant) -> float: return float(pos.get(g, 0.0)), STOCK_POLICY,
 		func(g: Variant) -> float: return float(G2_EATS.get(str(g), 0.0)))
 
 
