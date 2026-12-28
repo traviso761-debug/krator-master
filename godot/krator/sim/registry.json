@@ -4823,6 +4823,30 @@
    "note": "retted fibre"
   },
   {
+   "id": "coir",
+   "in": {},
+   "out": {
+    "coir": 1.0
+   },
+   "min": 60.0,
+   "hold_h": 0.0,
+   "trade": "harvesting",
+   "act": "WORK",
+   "tech": "agriculture_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "field"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": true,
+   "machine": 0.5,
+   "basis": "estimate",
+   "note": "coconut husk retted, beaten and cleaned, as hemp_field (Kautoa and Valapo, 2026-12-27; for the owner to accept)"
+  },
+  {
    "id": "cane_field",
    "in": {},
    "out": {
@@ -5013,6 +5037,30 @@
    "machine": 0.1,
    "basis": "-/E",
    "note": "dried bean"
+  },
+  {
+   "id": "kava_field",
+   "in": {},
+   "out": {
+    "kava": 1.0
+   },
+   "min": 120.0,
+   "hold_h": 0.0,
+   "trade": "harvesting",
+   "act": "WORK",
+   "tech": "agriculture_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "field"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": true,
+   "machine": 0.1,
+   "basis": "estimate",
+   "note": "dried root, as coffee_field (Kautoa and Valapo, 2026-12-27; for the owner to accept)"
   },
   {
    "id": "spice_field",
@@ -7024,6 +7072,32 @@
    "machine": 0.7,
    "basis": "E/E",
    "note": "18.6 h a kg from wool by spindle, 10.2 by wheel"
+  },
+  {
+   "id": "mats",
+   "in": {
+    "coir": 1.1
+   },
+   "out": {
+    "mats": 1.0
+   },
+   "min": 300.0,
+   "hold_h": 0.0,
+   "trade": "tailoring",
+   "act": "WORK",
+   "tech": "textiles_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "loom"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.7,
+   "basis": "estimate",
+   "note": "plaited matting: a 2 kg sleeping mat is ten hours (Kautoa and Valapo, 2026-12-27; for the owner to accept)"
   },
   {
    "id": "silk_cloth",

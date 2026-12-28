@@ -1541,6 +1541,41 @@ line's rate as before. The cistern keeps its own 15 kg: water is `gathered`, dra
 - **Left open.** The ore pays more than the hold spends: the chest went from 2000 to 6300 chits in twelve days, and nothing
   draws on it yet.
 
+### Kautoa and Valapo on the registry (2026-12-28)
+
+`isles/is_sim_layer.gd`, one file for both towns. No works states a rate any more: each kind lists its `lines` and
+KTownLines runs them.
+
+- **What each works makes now.** Bakehouses grind rice to flour and bake it (the windmill's flour goes to them); smiths
+  take iron, charcoal and timber; potters clay and fuelwood; tanners bark and hides, a month in the pit; salt pans the sea,
+  three days drying; pens cut fodder and fatten beasts, and the butchers slaughter them (meat, hides, tallow, bone). Before, a
+  pen made meat and hides from water, and the butchers only sold.
+- **Fields.** Every crop has its registry recipe. A crop with no rule used to become rice without a word: Valapo's sugar cane,
+  coffee, cotton and sweet potato fields (17 of its 25) were all "rice". They grow their own crops now, a crop with no recipe is
+  an error, and Valapo buys its rice from Kautoa.
+- **The hills.** The trades no townsman walks to (wood, charcoal, clay, bark, herds; in Valapo bog iron, kava and coir too)
+  are kept in the farms' books, by hands and the same recipes (`HILLS`). Two wood carts, two droves to the butchers' doors (they
+  take the bones and tallow back) and a cart straight to the quay with what is grown for the ships bring it in. Kautoa's quarry
+  stands beyond anyone's walk and has no hands: its clay comes this way.
+- **Porters** take a food shop's load before any other; a works sends for its stuff at half its keep.
+- **Cacao** leaves Kautoa as pods: fermenting beans is Xanadu's craft (the registry's region rule).
+- **Estimates for the owner to accept:** `coir` (a kilo an hour, as hemp), `kava_field` (two hours a kilo dried, as coffee),
+  `mats` (five hours a kilo from 1.1 of coir). Coconut and banana use `orchard`, cloves `spice_field`.
+- **The outlying food shops (an old fault, mended here).** About a third of Kautoa's stood past every porter's beat and ran bare
+  while the stores were full: over twelve days 95 people were short of a meal. Two farm carts (`STALL_CARTS`) now sell at the shops' own
+  doors, the emptiest first. They judge by the shelf alone: counting the loads posted for a shop, which no porter ever took, left
+  six stalls bare for good.
+- **The dole.** All of 846 doles in six days went to houses without a coin, mostly 12 to 18 people with few earners. They were sent to a shop
+  first and only then to the dole; now they go straight there (`_penniless`). About 100 of 654 houses live on it: for the owner.
+- **Fruit and bones.** A shop keeps 80 kg of bananas and 120 of coconuts (`SHELF`), not 240 of each: 17 t of bananas had piled up. Two
+  herds, turn about, clear the butchers of bones and tallow, and the quays keep no bones.
+- **Idle:** potters, smiths and weavers work at about 3% of their pace. No household buys or wears out pots, mats or tools,
+  so the ships and farms are the only buyers.
+
+**Checked on the final code (2026-12-28).** Twelve-day `town_audit`: Kautoa 25 passed, 0 failed (14.2% walking, limit 15%; 43 hungry
+over the run, 268,161 meals, 2,933 doles); Valapo 25 passed, 0 failed (11.3% walking, 0 hungry, 828 doles). Island audit 23/0 in both
+towns, drawn-town test 19/0 in both, `kautoa_hooks_test` 25/0, `ktown_registry_test` 49/0. All headless: no new GPU shots.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

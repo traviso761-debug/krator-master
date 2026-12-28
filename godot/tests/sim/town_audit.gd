@@ -165,7 +165,10 @@ func _run() -> void:
 	var day0 := int(floor(t_start / 1440.0))
 	var c9_tally := {}
 	var c9_roles := {}
+	var t_day := Time.get_ticks_msec()
 	for k: int in range(days * 1440):
+		if k > 0 and k % 720 == 0:          # (a long town's audit is alive: the lane's watchdog kills a silent one)
+			print("  .. %.1f of %d days, %.0f s" % [float(k) / 1440.0, days, float(Time.get_ticks_msec() - t_day) / 1000.0])
 		ad.call("step", 1.0)
 		var t: float = float(ad.call("now"))
 		var day: int = int(floor(t / 1440.0))

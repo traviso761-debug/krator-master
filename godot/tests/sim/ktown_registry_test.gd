@@ -75,9 +75,45 @@ func _loj_twenny(reg: RefCounted) -> void:
 	ok("loj twenny (neg): with no techs its vein is refused", not (bare["refused"] as Array).is_empty())
 
 
+## Kautoa and Valapo (isles/is_sim_layer.gd): every works', field's and hill trade's lines pass the polity's gate
+func _kautoa(reg: RefCounted) -> void:
+	var ks: Dictionary = (load("res://isles/is_sim_layer.gd") as GDScript).get_script_constant_map()
+	var at := {"region": ks["POLITY"], "techs": reg.call("techs", ks["POLITY"])}
+	var specs := {}
+	for kind: String in ks["KIND_ROLE"]:
+		if (ks["KIND_ROLE"][kind] as Dictionary).has("lines"):
+			specs[kind] = ks["KIND_ROLE"][kind]["lines"]
+		if (ks["KIND_ROLE"][kind] as Dictionary).has("recipe"):
+			specs[kind + " (a rate of its own)"] = [["none", 1, "field", "hand"]]
+	for key: String in ks["CROPS"]:
+		specs[key] = [[ks["CROPS"][key][0], ks["FIELD_POSTS"], "field", "hand"] + (ks["CROPS"][key] as Array).slice(1)]
+	for t: String in ks["HILLS"]:
+		specs["hills " + t] = ks["HILLS"][t]
+		specs["food " + t] = ks["PARTNER_FOOD"][t]
+	var bad: Array = []
+	var a_hand := {}
+	for name: String in specs:
+		var got: Dictionary = KTownLines.place(reg, at, specs[name], ks["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (ks["KG_M3"] as Dictionary).has(g) or not (ks["PRICE"] as Dictionary).has(g) or not (ks["GOODS"] as Array).has(g):
+					bad.append("%s: %s" % [name, g])
+			for i: String in KTownWork.pick_inputs(ln["rc"]["in"], {}):
+				if not (ks["KG_M3"] as Dictionary).has(i):
+					bad.append("%s takes %s" % [name, i])
+	ok("kautoa: its works', fields' and hills' lines pass its gate, their goods priced and weighed", bad.is_empty(), str(bad))
+	ok("kautoa: a hand grows 1.25 kg of rice and catches 2 of fish an hour, as anywhere", near(float(a_hand.get("rice", 0.0)), 1.25)
+		and near(float(a_hand.get("fish", 0.0)), 2.0), str(a_hand))
+	var cacao: Dictionary = KTownLines.place(reg, at, [["cacao", 2, "cacao_press", "hand"]], ks["NAMES"])
+	ok("kautoa (neg): it cannot ferment cacao, Xanadu's craft", not (cacao["refused"] as Array).is_empty())
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
+	_kautoa(reg)
 	_battered_port(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
