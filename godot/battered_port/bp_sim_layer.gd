@@ -646,6 +646,33 @@ func find_route(a: Vector2, b: Vector2, ta: String = "rim", tb: String = "rim", 
 	return out
 
 
+## game minutes a walk between two places takes (es_dead.gd plans a funeral by it), door to door along the walker's own
+## route: the stair at its slower pace, and for a hoist half a cycle's wait (the mean) and the ride. An estimate: no
+## seat is booked. Cached by the pair, and worked out again if either door has moved (a landing's target, a body)
+var _walk_cache := {}                # "<a>><b>" -> [door a, door b, minutes]
+func _walk_min(a: String, b: String) -> float:
+	if not places.has(a) or not places.has(b) or a == b:
+		return 0.0
+	var pa: Dictionary = places[a]
+	var pb: Dictionary = places[b]
+	var key := a + ">" + b
+	var hit: Array = _walk_cache.get(key, [])
+	if not hit.is_empty() and hit[0] == pa["door"] and hit[1] == pb["door"]:
+		return float(hit[2])
+	var r := find_route(pa["door"], pb["door"], str(pa["tier"]), str(pb["tier"]), float(pa["y"]), float(pb["y"]))
+	var pts: Array = r["pts"]
+	var kinds: Array = r["kinds"]
+	var t := 0.0
+	for i in range(1, pts.size()):
+		var kind: String = str(kinds[i])
+		if kind.begins_with("hoist:"):
+			t += HOIST_CYCLE * 0.5 + HOIST_RIDE
+		else:
+			t += (pts[i - 1] as Vector2).distance_to(pts[i]) / (WALK_M_MIN * (STAIR_SLOW if kind == "stair" else 1.0))
+	_walk_cache[key] = [pa["door"], pb["door"], t]
+	return t
+
+
 var _mids := {}
 const ROUTE_TOL := 0.35            # a corner dropped from a route if the straight line passes within this of it
 
