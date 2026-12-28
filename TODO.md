@@ -324,14 +324,8 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - `openworld/east-abyss` reads stale after merges touching core/world: its `build-inputs.json` carries a local edit no branch
   commits. Leave it out of rebuild lists.
 
-## Open after the walking, carrying and sitting work *(2026-12-28, `claude/focused-goodall-hhf334`, not merged; the owner: later)*
+## Open after the walking, carrying and sitting work *(2026-12-28, from `claude/focused-goodall-hhf334`, folded the same day; the owner: later)*
 
-- **Merge `main` into `claude/focused-goodall-hhf334`.** On 2026-12-28 `main` (5a7cde38f) was 358 commits ahead and the
-  branch 85. Five files clash: `core/materials/PROMPTS-NEEDED.md`, and in `godot/krator/` `character/kchar_figure.gd`,
-  `kproc_mesh.gd`, `player_avatar.gd` and `sim_crowd.gd`. Both sides match the walk to the ground: `main` by a clip's
-  `root_speed` (`kchar_locomotion.gd`) with feet placed on stairs and slopes (`kchar_foot_ik.gd`), the branch by measuring
-  the foot on the floor (`kchar_stride.gd`). Settle which one sets a walk's rate, so that nothing corrects it twice; then
-  run `godot/tests/character/` and the towns' tests. The longer it waits, the more will clash.
 - **The tunics of people who sit, close to the camera**: the front flips between lying on the lap and hanging down with its
   lining out and holes in it. Seen in Girder on somebody on a bench, in `xan_m_town_tunic`; older than the branch's merges.
   It is the full step's cloth (`KCharFigure._cloth_step`), drawn only nearer than 6.5 to 10.5 m, by town, and on whoever
@@ -352,8 +346,7 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Smaller, seen on the way.** Skywatch: people who stand closer than 30 cm, mostly on `sw_forecourt_plaza` (232 pairs at a
   time, counted before the carts' change); a shopper holds a token prop, not what was bought; walkers in the outer lanes
   jump 0.76 to 1.2 m where their route doubles back; a caravan that stays at the dock has its last wagons across the way in.
-  Clips: `ual_repair` slides a foot 13 to 14 cm and `idle` 9 to 10 cm; harvesters hover about 10 cm; a knee comes through
-  the long cham robe.
+  Clips: `ual_repair` slides a foot 13 to 14 cm and `idle` 9 to 10 cm; a knee comes through the long cham robe.
 
 ## Open after the 2026-12-17 sweep
 
@@ -492,7 +485,7 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **Three pages carry the old village rooms**: Longsong, oidong-highrift, xanadu-oidong-highrift.
 - **Runtime loaders without mipmaps**: fauna, characters, building kits and town LODs were left out on purpose; check graphics memory before adding any.
 
-## Open after the crowd-figures rounds *(2026-12-27, `claude/wizardly-pascal-qv1kw9`; seen while fixing how towns' people sit, stand, walk and climb)*
+## Open after the crowd-figures rounds *(2026-12-27, from `claude/wizardly-pascal-qv1kw9`, folded 2026-12-28; seen while fixing how towns' people sit, stand, walk and climb)*
 
 **Skyroost** (`godot/skyroost/sk_town.gd`; test `godot/tests/skyroost_test.gd`). The owner asked for these on the list, 2026-12-27:
 - **Walkers inside one another.** People who set off together for the same place walk the same line at the same pace: two pairs of
@@ -510,10 +503,7 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
   caravans appear and vanish in view at the north port.
 - The rails run across the terrace bridges; the residence cots overlap the loft stair; the tavern's bridge passage is about 40 cm wide.
 
-**Not checked for want of files:** the footing on Battered Port's docks (`town_footing_test`, `landing_walk_test`: 14 checks) needs
-the git-ignored kit pack; run both where it is.
-
-## Open after the isles' children *(2026-12-27, `claude/gallant-edison-maoqja`; the owner: leave these as todos)*
+## Open after the isles' children *(2026-12-27, from `claude/gallant-edison-maoqja`, folded 2026-12-28; the owner: leave these as todos)*
 
 - **Draw the other towns' children as children**: Loj Twenny leaves its out; Esper, the Battered Port and Skywatch have
   grown figures stand for theirs, and so have the nomads' bands (`krator/bands/band_people.gd`); Skyroost, Erewhon, Darling and
@@ -525,7 +515,7 @@ the git-ignored kit pack; run both where it is.
 - **Look at the isles' children in a full checkout**: with the real house models, the grown Islanders' own clothes and a real
   GPU, and run `kchar_test.gd` and the drawn half of `seats_test.gd`; the cloud container had not the files for these.
 
-## Open after the roll-up of the seated, sleeve, clip and sipping branches *(2026-12-27, `claude/awesome-planck-yo0y5p`)*
+## Open after the roll-up of the seated, sleeve, clip and sipping branches *(2026-12-27, from `claude/awesome-planck-yo0y5p`, folded 2026-12-28)*
 
 - **`activities.json` names a clip `look` that no body has**: in ALARM, and in KEEP for `monk_crimson` and `monk_beacon`. The
   crowd plays the row's other clips there. Make the clip (a lookout's slow scan) or name one that is there.
