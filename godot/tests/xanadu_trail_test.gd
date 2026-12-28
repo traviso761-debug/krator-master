@@ -16,7 +16,11 @@ extends SceneTree
 ##   - the drawn chunks have those benches (negative: the ground without them), and no river's bed is moved (negative: the bench would fill it);
 ##   - a deck runs from bank to bank (negative: 10 m shorter at each end, its ends hang), level or in one arch (negative: over the bed's
 ##     shallow edges it would have to rise at both ends to clear them as it does the middle), and its boards join where the way turns
-##     (negative: cut square, they leave a notch) and come down to the path at both ends (negative: a point further on they stand over it).
+##     (negative: cut square, they leave a notch) and come down to the path at both ends (negative: a point further on they stand over it);
+##   - a bridge is solid: the game's own walker, W held down, goes over each at a walk and back at a run and keeps to its boards (negative:
+##     without its body he falls into the river), and on and off them with no step to climb (negative: without the ramps at its ends he sticks or
+##     hops), nor at a ramp's side as he comes to the path across it (negative: were it a block as high as the boards, there is one); F over a
+##     bridge puts him on its boards, not under them, and its body has the corners it is drawn with.
 ## Run it with --soils too: there the tread winds, and the benches and the decks lie on it.
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -30,6 +34,9 @@ var scene: Node3D = null
 var fails := 0
 var passes := 0
 var frame := 0
+var walking := false
+var over: Array[Dictionary] = []      # the bridges (_long): their way and three points of the trail more at either end, and which two are the boards' ends
+var feet := {"low": INF, "high": -INF, "stuck": [], "slow": 0.0, "hop": 0.0, "fall": INF, "bare": 0, "across": [], "block": 0, "f_over": 0.0, "f_was": INF, "f_under": 0, "beds": 0}
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -177,9 +184,31 @@ func _process(_dt: float) -> bool:
 	ok("  negative: 40 m off it the ground is open (%d kept out)" % off_n, off_n == 0)
 	fl.free()
 	_long(region)
-	print("%d passed, %d failed" % [passes, fails])
-	quit(1 if fails > 0 else 0)
-	return true
+	scene.set_physics_process(false)      # (the walks step it)
+	walking = true
+	return false
+
+
+## the bridges on foot, one in two physics frames: the world's origin and the ground under his feet go there, then the walker. The walks are stepped
+## here, as fast as they will go: a body that stands still needs no step of its own
+func _physics_process(_dt: float) -> bool:
+	if not walking:
+		return false
+	if over.is_empty():
+		_crossed()
+		print("%d passed, %d failed" % [passes, fails])
+		quit(1 if fails > 0 else 0)
+		return true
+	var b := over[0]
+	var way: PackedVector2Array = b["way"]
+	if not b.has("there"):
+		b["there"] = true
+		(scene.get("region") as RefCounted).call("rebase_to", way[way.size() / 2].x, way[way.size() / 2].y)
+		_ground_under(way)
+		return false
+	over.pop_front()
+	_cross(b)
+	return false
 
 
 ## the scene's ground without the long trails' benches: a region of its own that shares all else with it. (They are not taken out of the scene's
@@ -242,6 +271,8 @@ func _long(region: RefCounted) -> void:
 				high = maxf(high, maxf(up[k], up[k + 1]))
 			elif a >= 0:      # a deck from point a to point k
 				decks += 1
+				var lo := maxi(a - 3, 0)      # (a point every 5 m or so)
+				over.append({"way": PackedVector2Array(Array(P.slice(lo, k + 4)).map(func(p: Vector3) -> Vector2: return Vector2(p.x, p.z))), "from": a - lo, "to": k - lo})
 				loose += int(up[a] > end_) + int(up[k] > end_)
 				short_ += int(up[mini(a + 2, k)] > end_) + int(up[maxi(k - 2, a)] > end_)
 				carried += k - a + 1
@@ -336,6 +367,198 @@ func _long(region: RefCounted) -> void:
 				side[int(by != Vector2.ZERO)] = maxf(side[int(by != Vector2.ZERO)], absf(m.distance_to(c) - half))
 	ok("the boards follow the tread: at their %d corners its middle is half their width away, within %.2f m" % [corners, side[0]], corners > 100 and side[0] < 0.25)
 	ok("  negative: laid a metre aside they would be %.2f m off it" % side[1], side[1] > 0.7)
+
+
+## the ground the walker stands on, as the region lays it (its posts 4 m apart: krator/eh_region_ground.gd _col_heights), round a way and no further: all
+## of his window, 1 km across, is a minute's work and more on one core
+func _ground_under(way: PackedVector2Array) -> void:
+	var region: RefCounted = scene.get("region")
+	var cell: float = XaRegion.COL_CELL
+	var box := Rect2(way[0], Vector2.ZERO)
+	for p in way:
+		box = box.expand(p)
+	var a := Vector2i((box.grow(16.0).position / cell).floor())
+	var b := Vector2i((box.grow(16.0).end / cell).ceil())
+	var d := PackedFloat32Array()
+	var lt := {}
+	for j in range(a.y, b.y + 1):
+		for i in range(a.x, b.x + 1):
+			d.append(float(region.call("level_h", i * cell, j * cell, 0, lt)) / cell)
+	var hm := HeightMapShape3D.new()
+	hm.map_width = b.x - a.x + 1
+	hm.map_depth = b.y - a.y + 1
+	hm.map_data = d
+	var cs := CollisionShape3D.new()
+	cs.shape = hm
+	cs.scale = Vector3.ONE * cell
+	cs.position = Vector3(a.x + b.x, 0.0, a.y + b.y) * 0.5 * cell
+	var body := StaticBody3D.new()
+	body.add_child(cs)
+	(region.get("_col_body") as StaticBody3D).get_parent().add_child(body)
+
+
+func _key(code: Key, down: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.pressed = down
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+## the walker along a way of the scene, W held down (and Shift), a step of the game's own at a time: how far under and over the boards his feet
+## came between their ends (two places), the most he rose in one step, how long he took for the way's length, and where he stuck ("" where he
+## got to its end)
+func _walk(way: PackedVector2Array, ends: Array[Vector2], run: bool) -> Dictionary:
+	var o: Vector2 = (scene.get("region") as RefCounted).get("origin")
+	var w: CharacterBody3D = scene.get("walker")
+	var long := 0.0
+	for k in way.size() - 1:
+		long += way[k].distance_to(way[k + 1])
+	var due := long / (6.0 * (1.85 if run else 1.0)) * 60.0
+	scene.set("walk_mode", true)
+	scene.call("_place_walker", way[0].x - o.x, way[0].y - o.y)
+	for i in 30:      # (set down, he falls the last half metre)
+		scene.call("_physics_process", 1.0 / 60.0)
+	_key(KEY_W, true)
+	_key(KEY_SHIFT, run)
+	var out := {"low": INF, "high": -INF, "hop": 0.0, "stuck": ""}
+	var k := 1
+	var steps := 0
+	while k < way.size() and steps < due * 2.0 + 60.0:
+		var at := Vector2(w.global_position.x, w.global_position.z) + o
+		if at.distance_to(way[k]) < 0.7:
+			k += 1
+			continue
+		scene.set("yaw", atan2(at.x - way[k].x, at.y - way[k].y))
+		var y := w.global_position.y
+		scene.call("_physics_process", 1.0 / 60.0)
+		steps += 1
+		out["hop"] = maxf(out["hop"], w.global_position.y - y)
+		at = Vector2(w.global_position.x, w.global_position.z) + o
+		var top: float = scene.call("deck_at", at.x, at.y)
+		if top > -INF and minf(at.distance_to(ends[0]), at.distance_to(ends[1])) > 1.5:
+			out["low"] = minf(out["low"], w.global_position.y - top)
+			out["high"] = maxf(out["high"], w.global_position.y - maxf(top, scene.call("height_at", at.x - o.x, at.y - o.y)))
+		if k < way.size() and steps >= due * 2.0 + 60.0:
+			out["stuck"] = "%s, %.1f m from an end" % [at, minf(at.distance_to(ends[0]), at.distance_to(ends[1]))]
+	_key(KEY_W, false)
+	_key(KEY_SHIFT, false)
+	out["slow"] = steps / due
+	return out
+
+
+## F with the eye at a place of the scene, and the walker once he stands
+func _drop(at: Vector3) -> float:
+	var region: RefCounted = scene.get("region")
+	scene.set("walk_mode", false)
+	(scene.get("cam") as Camera3D).global_position = region.call("scene_to_local", at)
+	var ev := InputEventKey.new()
+	ev.keycode = KEY_F
+	ev.pressed = true
+	scene.call("_unhandled_input", ev)
+	for k in 90:
+		scene.call("_physics_process", 1.0 / 60.0)
+	return (scene.get("walker") as CharacterBody3D).global_position.y
+
+
+## one bridge: there at a walk, back at a run, once more without its body, and F over it and under it
+func _cross(b: Dictionary) -> void:
+	var region: RefCounted = scene.get("region")
+	var way: PackedVector2Array = b["way"]
+	var back := way.duplicate()
+	back.reverse()
+	var ends: Array[Vector2] = [way[b["from"]], way[b["to"]]]
+	for run: bool in [false, true]:
+		var r := _walk(back if run else way, ends, run)
+		feet["low"] = minf(feet["low"], r["low"])
+		feet["high"] = maxf(feet["high"], r["high"])
+		feet["slow"] = maxf(feet["slow"], r["slow"])
+		feet["hop"] = maxf(feet["hop"], r["hop"])
+		if r["stuck"] != "":
+			(feet["stuck"] as Array).append(r["stuck"])
+	# the highest of its boards
+	var top := -INF
+	var ground := 0.0
+	var at := Vector2.ZERO
+	for k in range(int(b["from"]), int(b["to"]) + 1):
+		var t: float = scene.call("deck_at", way[k].x, way[k].y)
+		var g: float = region.call("height_at", way[k].x, way[k].y)
+		if t - g > top - ground:
+			top = t
+			ground = g
+			at = way[k]
+	feet["f_over"] = maxf(feet["f_over"], absf(_drop(Vector3(at.x, top + 20.0, at.y)) - top))
+	feet["f_was"] = minf(feet["f_was"], top - ground)
+	if top - ground > 3.2:
+		feet["beds"] += 1
+		feet["f_under"] += int(_drop(Vector3(at.x, ground + 1.6, at.y)) < top - 1.8)
+	var body: StaticBody3D = null
+	for n: StaticBody3D in (scene.get("town_root") as Node3D).find_children("TrailBridge*", "StaticBody3D", false, false):
+		if body == null or Vector2(n.position.x, n.position.z).distance_to(at) < Vector2(body.position.x, body.position.z).distance_to(at):
+			body = n
+	var ramps := body.find_children("Ramp*", "CollisionShape3D", false, false)
+	for cs: CollisionShape3D in ramps:
+		cs.disabled = true
+	for there: PackedVector2Array in [way, back]:
+		var q := _walk(there, ends, false)
+		feet["bare"] += int(q["stuck"] != "" or q["hop"] > 0.3)
+	for cs: CollisionShape3D in ramps:
+		cs.disabled = false
+	# across the path, a metre before the boards
+	for e in 2:
+		var on := (way[int(b["from"]) - 1] - ends[0] if e == 0 else way[int(b["to"]) + 1] - ends[1]).normalized()
+		var side := on.orthogonal() * 3.4
+		var across := PackedVector2Array([ends[e] + on + side, ends[e] + on, ends[e] + on - side])
+		var q := _walk(across, ends, false)
+		if q["stuck"] != "" or q["hop"] > 0.12:
+			(feet["across"] as Array).append([(ends[e] + on).round(), q["stuck"], q["hop"]])
+		var cs: CollisionShape3D = ramps[e]
+		var was := cs.shape
+		var c := (was as ConvexPolygonShape3D).points
+		var out := (c[4] + c[5] - c[2] - c[3]) * 0.5
+		var block := ConvexPolygonShape3D.new()
+		for p: Vector3 in [c[0], c[1], c[0] + out, c[1] + out]:
+			block.points += PackedVector3Array([p, p + Vector3.DOWN])
+		cs.shape = block
+		q = _walk(across, ends, false)
+		cs.shape = was
+		feet["block"] += int(q["stuck"] != "" or q["hop"] > 0.12)
+	body.collision_layer = 0
+	var r := _walk(way, ends, false)
+	body.collision_layer = 1
+	scene.set("walk_mode", false)      # (between the bridges the scene makes no window of its own)
+	feet["fall"] = minf(feet["fall"], -float(r["low"]))
+	print("  bridge at %s: %d m of boards, %.1f m up, %d ramps" % [at.round(), int(ends[0].distance_to(ends[1])), top - ground, ramps.size()])
+
+
+func _crossed() -> void:
+	ok("the walker goes over every bridge, there at a walk and back at a run (stuck: %s): %.2f m under its boards at most and %.2f over them, in %.2f of the time" % [
+		feet["stuck"], -float(feet["low"]), feet["high"], feet["slow"]], (feet["stuck"] as Array).is_empty() and feet["low"] > -0.1 and feet["high"] < 0.3 and feet["slow"] < 1.15)
+	ok("  negative: without its body he falls %.1f m or more" % feet["fall"], feet["fall"] > 0.8)
+	ok("  and on and off its boards with no step to climb: he rises %.2f m at most in one of his" % feet["hop"], feet["hop"] < 0.12)
+	ok("  negative: without the ramps he sticks or hops at %d of their ends" % feet["bare"], feet["bare"] > 0)
+	ok("  nor at the ramps' sides, as he comes to the path across them (where: %s)" % [feet["across"]], (feet["across"] as Array).is_empty())
+	ok("  negative: were they blocks as high as the boards, there is one at %d of their ends" % feet["block"], feet["block"] > 0)
+	ok("  F over one puts him on its boards, within %.2f m, and under one on the river's bed (%d of %d)" % [feet["f_over"], feet["f_under"], feet["beds"]],
+		feet["f_over"] < 0.1 and feet["f_under"] == feet["beds"])
+	ok("  negative: on the ground, where F was, he would stand %.1f m under them or more" % feet["f_was"], feet["f_was"] > 0.8)
+	# as solid as they are drawn: each corner of the boards and the posts is one of their bodies'
+	var V: PackedVector3Array = ((scene.find_child("TrailBridges", true, false) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var held := PackedVector3Array()
+	var bodies := (scene.get("town_root") as Node3D).find_children("TrailBridge*", "StaticBody3D", false, false)
+	for n: StaticBody3D in bodies:
+		for cs: CollisionShape3D in n.find_children("*", "CollisionShape3D", true, false):
+			for p in (cs.shape as ConvexPolygonShape3D).points:
+				held.append(p + n.position)
+	var bare := [0, 0]      # the drawn corners that no body has, and were the bodies half a metre lower
+	for v in V:
+		for which in 2:
+			var near := INF
+			for p in held:
+				near = minf(near, p.distance_squared_to(v - Vector3(0.0, 0.5 * which, 0.0)))
+			bare[which] += int(near > 0.0004)
+	ok("  their %d bodies are as they are drawn: %d of %d corners have none" % [bodies.size(), bare[0], V.size()], bodies.size() >= 5 and bare[0] == 0)
+	ok("  negative: half a metre off, %d have none" % bare[1], bare[1] > V.size() / 2)
 
 
 ## the drawn chunks at the four places where the benches moved the ground most: their posts lie on height_at's ground
