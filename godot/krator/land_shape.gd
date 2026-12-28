@@ -643,10 +643,19 @@ func _gullies(x: float, z: float, gx: float, gz: float, macro: float, most: int)
 		var z0 := (int(iz) * 19349663) & 0xFFFFFFFF
 		var z1 := (z0 + 19349663) & 0xFFFFFFFF
 		var d := fx * ax + fz * az
-		var t0 := TAU * (BiomeLie._hf(x0 ^ z0) + d)
-		var t1 := TAU * (BiomeLie._hf(x1 ^ z0) + d - ax)
-		var t2 := TAU * (BiomeLie._hf(x0 ^ z1) + d - az)
-		var t3 := TAU * (BiomeLie._hf(x1 ^ z1) + d - ax - az)
+		# (BiomeLie._hf written out, bit for bit: up to twelve calls a place)
+		var h0 := x0 ^ z0
+		var h1 := x1 ^ z0
+		var h2 := x0 ^ z1
+		var h3 := x1 ^ z1
+		h0 = ((h0 ^ (h0 >> 13)) * 1274126177) & 0xFFFFFFFF
+		h1 = ((h1 ^ (h1 >> 13)) * 1274126177) & 0xFFFFFFFF
+		h2 = ((h2 ^ (h2 >> 13)) * 1274126177) & 0xFFFFFFFF
+		h3 = ((h3 ^ (h3 >> 13)) * 1274126177) & 0xFFFFFFFF
+		var t0 := TAU * (float((h0 ^ (h0 >> 16)) & 16777215) / 16777215.0 + d)
+		var t1 := TAU * (float((h1 ^ (h1 >> 16)) & 16777215) / 16777215.0 + d - ax)
+		var t2 := TAU * (float((h2 ^ (h2 >> 16)) & 16777215) / 16777215.0 + d - az)
+		var t3 := TAU * (float((h3 ^ (h3 >> 16)) & 16777215) / 16777215.0 + d - ax - az)
 		var w0 := (1.0 - u) * (1.0 - v)
 		var w1 := u * (1.0 - v)
 		var w2 := (1.0 - u) * v
@@ -666,6 +675,17 @@ func _gullies(x: float, z: float, gx: float, gz: float, macro: float, most: int)
 	return Vector2(out, cav)
 
 
+# the humps at a place, s the bake's slope there: round on top, with a crease between two
+func _hump(x: float, z: float, s: float, swell: float, lv: int) -> float:
+	if lv >= 2 or swell <= 0.0:
+		return 0.0
+	var flat := 1.0 - smoothstep(0.42, 0.95, s)
+	if flat <= 0.0:
+		return 0.0
+	var m := _mid.get_noise_2d(x, z)
+	return (1.9 * sqrt(m * m + 0.004) - 0.62 + 0.62 * _fine.get_noise_2d(x, z)) * swell * flat
+
+
 # all of them at a place but the knolls: gx, gz the bake's slope there; the rest off the posts (PV). y: how deep in a gully it lies, z: the humps
 # apart, the one of them that is low
 func _lay(x: float, z: float, gx: float, gz: float, swell: float, gully: float, wash: float, macro: float, lv: int) -> Vector3:
@@ -676,10 +696,7 @@ func _lay(x: float, z: float, gx: float, gz: float, swell: float, gully: float, 
 	var flat := 1.0 - smoothstep(0.42, 0.95, s)
 	if swell > 0.0 and flat > 0.0:
 		out += 2.3 * _wide.get_noise_2d(x, z) * swell * flat
-		if lv < 2:
-			# (round on top, with a crease between two)
-			var m := _mid.get_noise_2d(x, z)
-			hump = (1.9 * sqrt(m * m + 0.004) - 0.62 + 0.62 * _fine.get_noise_2d(x, z)) * swell * flat
+		hump = _hump(x, z, s, swell, lv)
 	if gully > 0.0 and s > 0.07:
 		var g := _gullies(x, z, gx, gz, macro, 2 if lv == 2 else 3)
 		out += g.x * gully * smoothstep(0.07, 0.40, s)
@@ -708,12 +725,22 @@ static func _by_lakes(s: float, x: float, z: float, h: float, L: PackedFloat32Ar
 	return s
 
 
+# whether a lake leaves nothing of any shape at a place h high (_by_lakes with SHORE_LOW): in its water, or half a metre over it. Asked first: the
+# far rings are fitted to the true shoreline (krator/eh_region_ground.gd _fit_wet) by tens of thousands of heights a tile, most of them such
+static func _in_water(x: float, z: float, h: float, L: PackedFloat32Array) -> bool:
+	for q in range(0, L.size(), 5):
+		var up := h - L[q + 4]
+		if up <= SHORE_LOW.x and up >= -DEEP_M.x and maxf(maxf(L[q] - x, x - L[q + 2]), maxf(L[q + 1] - z, z - L[q + 3])) <= LAKE.x:
+			return true
+	return false
+
+
 ## what the shapes add to the bake's height h at a place of the scene, on a ring of the ground
 func at(gr: RefCounted, x: float, z: float, h: float, lv: int) -> float:
 	if lv > LV_MAX:
 		return 0.0
 	var b := _block(gr, floori(x / BLOCK), floori(z / BLOCK))
-	if b.none:
+	if b.none or (not b.l.is_empty() and _in_water(x, z, h, b.l)):
 		return 0.0
 	var v := _both(b, x, z, lv)
 	return _sum(v.x, v.y, x, z, h, b.l, b.w)
@@ -724,7 +751,7 @@ func low_at(gr: RefCounted, x: float, z: float, h: float, lv: int) -> float:
 	if lv > LV_MAX:
 		return 0.0
 	var b := _block(gr, floori(x / BLOCK), floori(z / BLOCK))
-	return 0.0 if b.none else _sum(0.0, _both(b, x, z, lv).y, x, z, h, b.l, b.w)
+	return 0.0 if b.none or (not b.l.is_empty() and _in_water(x, z, h, b.l)) else _sum(0.0, _both(b, x, z, lv).y, x, z, h, b.l, b.w)
 
 
 # the high shapes and the low ones at a place, but for the waters
@@ -754,14 +781,21 @@ func _both(b: Block, x: float, z: float, lv: int) -> Vector2:
 	gx -= int(gx)
 	gz -= int(gz)
 	var g := (b.g[gk] * (1.0 - gx) + b.g[gk + 1] * gx) * (1.0 - gz) + (b.g[gk + NG] * (1.0 - gx) + b.g[gk + NG + 1] * gx) * gz
-	var v := _lay(x, z, g.x, g.y, P[o + 1] * w0 + P[o + PV + 1] * w1 + P[o2 + 1] * w2 + P[o2 + PV + 1] * w3, P[o + 2] * w0 + P[o + PV + 2] * w1 + P[o2 + 2] * w2 + P[o2 + PV + 2] * w3,
+	var held := free <= 0.0              # (near what stands: the low ones alone, and nothing of the high ones worked out)
+	var swell := P[o + 1] * w0 + P[o + PV + 1] * w1 + P[o2 + 1] * w2 + P[o2 + PV + 1] * w3
+	var v := Vector3(0.0, 0.0, _hump(x, z, sqrt(g.x * g.x + g.y * g.y), swell, lv)) if held else _lay(x, z, g.x, g.y, swell,
+		P[o + 2] * w0 + P[o + PV + 2] * w1 + P[o2 + 2] * w2 + P[o2 + PV + 2] * w3,
 		P[o + 3] * w0 + P[o + PV + 3] * w1 + P[o2 + 3] * w2 + P[o2 + PV + 3] * w3, P[o + 4] * w0 + P[o + PV + 4] * w1 + P[o2 + 4] * w2 + P[o2 + PV + 4] * w3, lv)
 	var K := b.k
 	var top := Vector2.ZERO
 	var sum := Vector2.ZERO
 	for q in range(0, K.size(), KV):
-		var one := _knoll(K, q, x, z)
+		if absf(x - K[q]) > K[q + 7] or absf(z - K[q + 1]) > K[q + 7]:      # (out of its reach: most are)
+			continue
 		var s := int(K[q + 8]) & 1
+		if held and s == 0:
+			continue
+		var one := _knoll(K, q, x, z)
 		top[s] = maxf(top[s], one)
 		sum[s] += one
 	top = 0.75 * top + 0.25 * sum        # (the highest whole and a quarter of the rest, in whatever order they come)
@@ -898,6 +932,7 @@ func over(gr: RefCounted, H: PackedFloat32Array, n: int, cell: float, x0: float,
 						var a := (j * n + i) * 4 + s
 						T[a] = maxf(T[a], v)
 						T[a + 1] += v
+	var dry := L.is_empty() and Wt.is_empty()
 	for j in n:
 		var z := z0 + j * cell
 		var pz := z / POST - pj0
@@ -930,15 +965,25 @@ func over(gr: RefCounted, H: PackedFloat32Array, n: int, cell: float, x0: float,
 			var u1 := gx * (1.0 - gz)
 			var u2 := (1.0 - gx) * gz
 			var u3 := gx * gz
-			var v := _lay(x, z, GX[k] * u0 + GX[k + 1] * u1 + GX[k + gw] * u2 + GX[k + gw + 1] * u3, GZ[k] * u0 + GZ[k + 1] * u1 + GZ[k + gw] * u2 + GZ[k + gw + 1] * u3,
-				P[o + 1] * w0 + P[o + PV + 1] * w1 + P[o2 + 1] * w2 + P[o2 + PV + 1] * w3, P[o + 2] * w0 + P[o + PV + 2] * w1 + P[o2 + 2] * w2 + P[o2 + PV + 2] * w3,
+			var sx := GX[k] * u0 + GX[k + 1] * u1 + GX[k + gw] * u2 + GX[k + gw + 1] * u3
+			var sz := GZ[k] * u0 + GZ[k + 1] * u1 + GZ[k + gw] * u2 + GZ[k + gw + 1] * u3
+			var swell := P[o + 1] * w0 + P[o + PV + 1] * w1 + P[o2 + 1] * w2 + P[o2 + PV + 1] * w3
+			if free <= 0.0:                   # (the low ones alone, as _both; through a Vector3's 32 bits, as _lay hands them on)
+				var lows := Vector3(0.0, 0.0, _hump(x, z, sqrt(sx * sx + sz * sz), swell, lv)).z * HELD
+				if not T.is_empty():
+					lows += 0.75 * T[a * 4 + 2] + 0.25 * T[a * 4 + 3]
+				lows = lows * low + (0.0 if S.is_empty() else S[a])
+				H[a] += lows if dry else _sum(0.0, lows, x, z, H[a], L, Wt)
+				continue
+			var v := _lay(x, z, sx, sz, swell, P[o + 2] * w0 + P[o + PV + 2] * w1 + P[o2 + 2] * w2 + P[o2 + PV + 2] * w3,
 				P[o + 3] * w0 + P[o + PV + 3] * w1 + P[o2 + 3] * w2 + P[o2 + PV + 3] * w3, P[o + 4] * w0 + P[o + PV + 4] * w1 + P[o2 + 4] * w2 + P[o2 + PV + 4] * w3, lv)
 			var big := v.x
 			var small := v.z * lerpf(HELD, 1.0, free)
 			if not T.is_empty():
 				big += 0.75 * T[a * 4] + 0.25 * T[a * 4 + 1]
 				small += 0.75 * T[a * 4 + 2] + 0.25 * T[a * 4 + 3]
-			H[a] += _sum(big * free, small * low + (0.0 if S.is_empty() else S[a]), x, z, H[a], L, Wt)
+			small = small * low + (0.0 if S.is_empty() else S[a])
+			H[a] += big * free + small if dry else _sum(big * free, small, x, z, H[a], L, Wt)
 			if not W.is_empty():
 				W[a * 2] = free * minf(P[o + 2] * w0 + P[o + PV + 2] * w1 + P[o2 + 2] * w2 + P[o2 + PV + 2] * w3, 1.0)
 				W[a * 2 + 1] = free * v.y

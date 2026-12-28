@@ -440,7 +440,11 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   a stride across; swells, knolls, spurs, gullies and dry washes lie between, and were missing. They are worked out when asked for and added to the bake's own height before
   anything reads it, so the drawn chunks (to 4 km), the feet, the collision and all that grows have one ground. How much of each a biome has is its `"land"` row. What stands
   keeps its ground to the millimetre: no high shape within 40 m of a town, station, trail, cut or river, and only low humps, a metre at most, across a
-  station's square (`--no-station-humps`). By and large 1.8 m, 11 m at most. It costs a worker 40 to 70 thousandths of a second a tile, the card nothing.
+  station's square (`--no-station-humps`). By and large 1.8 m, 11 m at most. The card pays nothing for them.
+  The workers that lay the tiles do (2026-12-28, the whole world at the Rift, headless on a 2.1 GHz Xeon, the mean of nine tiles with the shapes and without): 39 ms a tile
+  against 15 in the nearest ring, 127 against 36 in the next, 270 to 510 against 117 to 250 in the far ones, which carry few shapes themselves but are fitted to the
+  true shoreline by tens of thousands of single heights. So a first start at a place is longer; a window keeps the tiles on disk (`krator/kbuild_cache.gd`) and the
+  next start there reads them. Where nothing can lie (a lake and half a metre over it, the high shapes beside what stands) nothing is worked out.
 - **Standing rock** (`godot/krator/rocks/krock_crag.gd`; `--no-crags`): the slice's scans, in the biome's own rock, let into the steep sides of knolls and here and there
   beside a trail, with what broke off them at the foot. `"crags"` in the biome's `"land"` says how many. The scans were taken from in front; the two thirds of a
   piece they do not show are made by `godot/tools/hero_ground/bake_crags.py`: a rounded back, split by joints, behind a broken edge (`crags.bin`; with
