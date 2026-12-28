@@ -87,13 +87,11 @@ func _setup_hud() -> void:
 	host.set_chrome(not _cli_hide_ui)
 
 
-## the highway's end at the post, facing the ruin, at half past ten: the Giant hides the sun here every day about 9:30, Esper's
-## opening hour (krator/sky_model.gd eclipse), and the scene opened in the dark
+## the highway's end at the post, facing the ruin, once the sun is out (esper.gd _open_past_eclipse)
 func _apply_initial_view() -> void:
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2(410.0, -118.0)
 		if _cli_yaw == INF:
 			_cli_yaw = deg_to_rad(90.0)
-	if _cli_hour < 0.0:
-		_cli_hour = 10.5
+	_open_past_eclipse()
 	super._apply_initial_view()
