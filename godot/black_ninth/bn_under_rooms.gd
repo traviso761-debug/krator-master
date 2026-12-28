@@ -442,7 +442,7 @@ static func _rich(_z: Node3D, k: Kit, _m: Object) -> void:
 		P.cushion(k, 0.56, 0.15, ["c.khal", "c.rugn", "c.rug", "c.khal", "c.rugt"][q] if q != 2 else "c.black", "n.gilt")
 		k.pop()
 		k.pop()
-	k.sol_box(-2.45, 0.30, -4.55, 0.85, 0.90, -4.12)      # (cushions, against a wall)
+	k.sol_box(-2.45, 0.30, -4.55, 0.85, 0.90, -4.18)      # (cushions, against a wall; whoever lies here lies before them)
 	# wine, a tray, a brazier
 	for q in 6:
 		k.put(Beds.jar(k, 0.10 + 0.02 * (q % 2), 0.36, "n.cut" if q % 3 else "n.bas.b", 1), k.at(W(1.42 + 0.27 * (q % 4), 0.0, -4.30 + 0.27 * (q / 4))))

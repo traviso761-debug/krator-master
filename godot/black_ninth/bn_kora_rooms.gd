@@ -250,6 +250,10 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 	var m: RefCounted = z.get("mats")
 	var host: Node = z.get("host")
 	_room(z, k, xf, "n.chalk", "f.board")
+	_dado(k)
+	k.push(k.at(W(-HW, 0, 0), PI * 0.5))      # (the wall on his left hand)
+	_wipes(k, -3.30, -0.05, 0.90, 2.45, 7)
+	k.pop()
 	# the bench: a slab of poplar as thick as a hand, forty years of knife-marks and lacquer
 	k.push(k.at(W(0, 0, 0.75)))
 	k.bx("n.pale", -1.5, 0.72, -0.40, 1.5, 0.82, 0.44, 0.012)
@@ -302,7 +306,7 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 	var lamp := P.hanglamp(k, 0.20, 2.65)
 	k.shadeless(lamp)
 	k.put(lamp, k.at(W(-0.1, 1.86, 0.62)))
-	z.call("omni", xf * W(-0.1, 1.80, 0.62), WARM, 3.4, 8.5, {"shadow": true, "cube": true, "att": 1.0, "fog": 0.55, "spec": 0.7, "bias": 0.03, "name": "Bench"})
+	z.call("omni", xf * W(-0.1, 1.80, 0.62), WARM, 3.4, 8.5, {"shadow": true, "cube": true, "att": 1.0, "fog": 0.35, "spec": 0.2, "bias": 0.03, "name": "Bench"})
 	# the wall behind him
 	k.push(k.at(W(0, 0, HW), PI))
 	for r in 4:
@@ -315,13 +319,13 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 			i += 1
 			if x > 3.2 or (r == 1 and j == 6):
 				continue
-			var tip := Transform3D(Basis(Vector3.UP, (P.h1(i, 78) - 0.5) * 0.3) * Basis(Vector3.RIGHT, 0.10), W(x, y, 0.09))
+			var tip := Transform3D(Basis(Vector3.UP, (P.h1(i, 78) - 0.5) * 0.3) * Basis(Vector3.RIGHT, 0.10), W(x, y + 0.02, 0.10))
 			var q := P.h1(i, 79)
 			if (r * 11 + j) % 5 == 2:
 				var name: String = (Masks.NINE as Array)[(r * 3 + j) % 8]
-				k.put(Masks.mask(k, m, name, 0.155, {"lod": 3}), tip * Transform3D(Basis.IDENTITY, W(0, 0, 0.05)))
+				k.put(Masks.mask(k, m, name, 0.215, {"lod": 2}), tip * Transform3D(Basis.IDENTITY, W(0, 0, 0.06)))
 			else:
-				_blank(k, ["s.pale", "s.porc", "s.lacq", "s.oxl", "s.porc"][int(q * 5.0)], 1.05 + 0.35 * P.h1(i, 80), tip)
+				_blank(k, ["s.pale", "s.porc", "s.lacq", "s.oxl", "s.porc"][int(q * 5.0)], 1.45 + 0.35 * P.h1(i, 80), tip)      # (as large as a face is)
 	k.pop()
 	# the east wall: eight pots of colour and one of black; hair, in hanks; horns, in a basket
 	k.push(k.at(W(HW, 0, 0.2), -PI * 0.5))
@@ -342,7 +346,7 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 		k.put(_hank(k, j % 4), k.at(W(-2.05 + 0.33 * j, 2.42, 0.06), 0.0))
 	k.tube("n.beam", PackedVector3Array([W(-2.25, 2.44, 0.06), W(2.25, 2.44, 0.06)]), 0.02, 8, true)
 	for j in 6:
-		_blank(k, ["s.porc", "s.pale"][j % 2], 1.2, Transform3D(Basis(Vector3.UP, 0.2 * (P.h1(j, 81) - 0.5)) * Basis(Vector3.RIGHT, -0.08), W(-1.7 + 0.66 * j, 1.677, 0.024)))
+		_blank(k, ["s.porc", "s.pale"][j % 2], 1.6, Transform3D(Basis(Vector3.UP, 0.2 * (P.h1(j, 81) - 0.5)) * Basis(Vector3.RIGHT, -0.08), W(-1.7 + 0.66 * j, 1.719, 0.028)))
 	k.pop()
 	# horns in a basket, tusks in another
 	for q: Array in [[W(2.75, 0, -1.25), 0], [W(2.80, 0, -0.45), 1]]:
@@ -396,16 +400,18 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 	var at := xf * Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.25) * Basis(Vector3.RIGHT, -0.12), W(-2.55, 1.24, -0.9))
 	var node: Node3D = z.call("mover", "Trying", worn, at)
 	z.call("use", at.origin, "Try it on", func(_c: Dictionary) -> bool:
-		node.visible = false
-		host.call("wear_mask", true)
+		host.call("wear_mask", true, "plain")
 		host.call("set_flag", "face.worn")
 		host.call("toast", "It has been worn before", "It smells of lacquer, and of somebody else's breath. One sees about half. What one sees of that is very sharp.\n\nIn the black glass stands a person who knows the way about.", 9.0)
 		return true, {"reach": 2.0, "name": "A plain black mask", "sub": "It has nobody's number", "until": func() -> bool: return bool(host.call("has", "mask")), "box": [at.origin.x - 0.2, at.origin.y - 0.24, at.origin.z - 0.2, at.origin.x + 0.2, at.origin.y + 0.24, at.origin.z + 0.2]})
 	z.call("use", at.origin + W(0, -0.10, 0), "Hang the mask back", func(_c: Dictionary) -> bool:
-		node.visible = true
 		host.call("wear_mask", false)
 		host.call("toast", "It is a face again", "The room is larger than it was. You had got used to it quicker than you would have thought.", 6.0)
-		return true, {"reach": 2.0, "name": "An empty stand", "sub": "", "until": func() -> bool: return not bool(host.call("has", "mask"))})
+		return true, {"reach": 2.0, "name": "An empty stand", "sub": "", "until": func() -> bool: return str(host.call("flag", "mask.whose", "")) != "plain"})
+	z.call("tick", func(_dt: float) -> void:
+		var there := str(host.call("flag", "mask.whose", "")) != "plain"
+		if node.visible != there:
+			node.visible = there)
 
 
 ## a run of lacquer down the side of its pot
@@ -422,6 +428,53 @@ static func _run(j: int) -> Array:
 			row.append(W(cos(b) * rad, y, sin(b) * rad))
 		out.append(row)
 	return out
+
+
+## boards round the foot of his room, as high as a bench
+static func _dado(k: Kit) -> void:
+	const T := 0.76
+	for q: Array in [[W(0, 0, HW), PI, -HW, HW], [W(HW, 0, 0), -PI * 0.5, -HW, HW], [W(-HW, 0, 0), PI * 0.5, -HW, HW], [W(0, 0, -HW), 0.0, -HW, -0.80], [W(0, 0, -HW), 0.0, 0.80, HW]]:
+		k.push(k.at(q[0], q[1]))
+		var n := maxi(1, roundi((float(q[3]) - float(q[2])) / 0.29))
+		var w := (float(q[3]) - float(q[2])) / n
+		k.quad("n.lac", W(q[2], 0.0, 0.004), W(q[3], 0.0, 0.004), W(q[3], T, 0.004), W(q[2], T, 0.004), Vector3.BACK)
+		for j in n:
+			var x := float(q[2]) + w * j
+			k.bx("n.tar", x + 0.003, 0.0, 0.004, x + w - 0.003, T, 0.024 + 0.003 * P.h1(j, 86), 0.004, "nb")
+		k.bx("n.beam", q[2], T, 0.0, q[3], T + 0.05, 0.05, 0.008, "n")
+		k.pop()
+
+
+## WHERE HE WIPES HIS BRUSHES: strokes on the wall's face (z 0), each with a place of its own, thickest at the height of a hand; and every seventh is black
+static func _wipes(k: Kit, x0: float, x1: float, y0: float, y1: float, seed: int) -> void:
+	var nx := int((x1 - x0) / 0.165)
+	var ny := int((y1 - y0) / 0.31)
+	for j in nx:
+		for r in ny:
+			var i := seed * 1009 + j * 37 + r * 613
+			var u := (j + 0.5) / nx - 0.42
+			var v := (r + 0.5) / ny - 0.40
+			if P.h1(i, 90) > 1.12 - 2.6 * u * u - 2.2 * v * v:
+				continue
+			var key: String = "n.lac" if P.h1(i, 92) < 0.15 else "l." + str(HUES[(j / 2 + r * 3 + int(P.h1(i, 91) * 2.4)) % 8])
+			var c := W(x0 + (j + 0.5 + 0.22 * (P.h1(i, 93) - 0.5)) * 0.165, y0 + (r + 0.5 + 0.16 * (P.h1(i, 94) - 0.5)) * 0.31, 0.002)
+			var tilt := 0.30 * (P.h1(i, 95) - 0.5) + 0.16
+			var d := W(sin(tilt), -cos(tilt), 0)
+			var s := W(cos(tilt), sin(tilt), 0)
+			var L := lerpf(0.13, 0.25, P.h1(i, 96))
+			var w := lerpf(0.040, 0.082, P.h1(i, 97))
+			for h in 5:      # five locks of hair to the brush, and each runs dry at a place of its own
+				var l1 := L * lerpf(0.55, 1.0, P.h1(i * 5 + h, 98))
+				var hw := w * 0.1 * lerpf(0.72, 1.06, P.h1(i * 5 + h, 99))
+				var a := PackedVector3Array()
+				var b := PackedVector3Array()
+				for g in 6:
+					var t := g / 5.0
+					var p := c + d * (t * l1 - L * 0.5 + 0.012 * P.h1(i * 5 + h, 100)) + s * ((h - 2) * w * 0.2 + 0.010 * sin(t * 2.6 + i))
+					var ww := hw * (1.0 - 0.85 * smoothstep(0.55, 1.0, t)) * (0.55 + 0.45 * smoothstep(0.0, 0.08, t))
+					a.append(p - s * ww)
+					b.append(p + s * ww)
+				k.strip(key, a, b, Vector3.BACK)
 
 
 ## a face that is nobody's yet, in the stuff it is being made of

@@ -78,7 +78,7 @@ Everything that is said down there comes up with it. He says that a man who mean
 		"text": "One in each corner, from the floor to the ceiling, and at the height of my chest a stop with a leather on it.\n\nThe leather is worn. Somebody has cut a small notch beside it, and the word for *sitting*."},
 	{"kind": "look", "id": "pallet", "name": "A novice's pallet", "say": "Look at the pallet", "sub": "Straw, and a coat for a blanket", "p": Vector3(4.55, 0.6, -5.2), "reach": 1.7, "box": [4.35, 0.0, -6.8, 5.35, 0.30, -4.9],
 		"text": "It is the one he was given on his first night in his own Order, when he was nine. He took it with him when they put him out. It was the only thing they did not ask to have back.\n\nThere is a brick under one end, for his back."},
-	{"kind": "look", "id": "mask", "name": "A mask on its stand", "say": "Look at the mask", "sub": "Black, broken once, and mended with gilt", "p": Vector3(3.55, 1.25, -5.9), "toward": Vector3(3.2, 1.25, -6.6), "reach": 1.7, "till": "mask", "box": [2.9, 0.95, -6.75, 3.5, 1.65, -6.3],
+	{"kind": "look", "id": "mask", "name": "A mask on its stand", "say": "Look at the mask", "sub": "Black, broken once, and mended with gilt", "p": Vector3(3.55, 1.25, -5.9), "toward": Vector3(3.2, 1.25, -6.6), "reach": 1.7, "till": "mask.his", "box": [2.9, 0.95, -6.75, 3.5, 1.65, -6.3],
 		"text": "There is no number.\n\nI asked him in my second winter whose it was, and he went on sweeping. In my third I asked him whether it should be in the book. He said that he left that to me. So I know, and he knows that I know, and it is the one false entry I have ever made: I have it down as *lost*."},
 	{"kind": "look", "id": "broom9", "name": "A broom", "say": "Look at the broom", "sub": "It leans where the mask can see it", "p": Vector3(3.75, 1.0, -6.0), "reach": 1.5, "box": [3.48, 0.0, -6.75, 3.80, 1.65, -6.4],
 		"text": "The ninth. He sharpens the ends, for the corners.\n\nSix days he is nobody, and on the seventh he is everybody's. I have asked him which is the disguise."},
@@ -1135,18 +1135,19 @@ static func _cell(z: Node3D, k: Kit) -> void:
 	hd.put(Abbot.mask(hd), Transform3D.IDENTITY)
 	var mask: Node3D = z.call("mover", "Mask", hd, k.at(st, 0.28) * Transform3D(Basis(Vector3.RIGHT, -0.05), W(0, 1.165, -0.004)))
 	z.call("tick", func(_dt: float) -> void:
-		var on: bool = host.call("has", "mask")
+		var on := str(host.call("flag", "mask.whose", "")) == "his"
 		if mask.visible == on:
 			mask.visible = not on)
 	k.put(P.broom(k), Transform3D(Basis(Vector3.BACK, 0.15) * Basis(Vector3.RIGHT, -0.13), W(3.72, 0.0, -6.62)))
 	z.call("use", st + W(0.05, 1.22, 0.24), "Put on the mask", func(_c: Dictionary) -> bool:
+		var had: bool = host.call("has", "mask")      # (the plain one, from the bench: one cannot wear two)
 		host.call("wear_mask", true)
-		host.call("toast", "The Shadow Abbot", "It is lighter than it looks. There is nothing written on the inside.\n\nIn the next room eight people stand up.", 7.0)
-		return true, {"kind": "use", "reach": 1.6, "until": func() -> bool: return host.call("has", "mask"), "box": [2.95, 1.10, -6.72, 3.48, 1.66, -6.20]})
+		host.call("toast", "The Shadow Abbot", ("One has to take the plain one off first, and there is nowhere to put it. A hand takes it. When one looks round there is only the broom.\n\n" if had else "") + "It is lighter than it looks. There is nothing written on the inside.\n\nIn the next room eight people stand up.", 9.5 if had else 7.0)
+		return true, {"kind": "use", "reach": 1.6, "until": func() -> bool: return str(host.call("flag", "mask.whose", "")) == "his", "box": [2.95, 1.10, -6.72, 3.48, 1.66, -6.20]})
 	z.call("use", st + W(0.05, 0.95, 0.24), "Hang up the mask", func(_c: Dictionary) -> bool:
 		host.call("wear_mask", false)
 		host.call("toast", "Nobody in particular", "In the next room eight people sit down again.", 4.0)
-		return true, {"kind": "use", "reach": 1.6, "name": "A bare stand", "sub": "It is waiting", "until": func() -> bool: return not bool(host.call("has", "mask")), "box": [2.95, 0.0, -6.72, 3.48, 1.50, -6.25]})
+		return true, {"kind": "use", "reach": 1.6, "name": "A bare stand", "sub": "It is waiting", "until": func() -> bool: return str(host.call("flag", "mask.whose", "")) != "his", "box": [2.95, 0.0, -6.72, 3.48, 1.50, -6.25]})
 	# pegs: a turban's length of cloth, a cord
 	k.bx("n.beam", x1 - 0.03, 1.52, -4.75, x1, 1.60, -3.75, 0.004, "e")
 	for j in 4:

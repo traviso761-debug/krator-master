@@ -31,6 +31,8 @@ const WARM := Color(1.0, 0.76, 0.48)
 const MASKS := [["e", 19.75, "unblinking"], ["e", 8.75, "reader"], ["e", -2.25, "creditor"], ["n", 10.6, "host"], ["n", -10.6, "flatterer"], ["w", -4.4, "sleeper"], ["w", 6.6, "master"], ["w", 17.6, "nurse"]]
 
 const NOTES := [
+	{"kind": "look", "id": "brushes", "name": "The wall on his left", "say": "Look at the wall", "sub": "It is where he wipes his brushes", "p": Vector3(-20.6, 1.65, 34.7), "toward": Vector3(-22.3, 1.65, 34.7), "reach": 1.9, "view": true, "box": [-22.42, 0.88, 33.0, -22.3, 2.5, 36.5],
+		"text": "*No. 91. A wall.* Eight colours, from the day he came, which was to have been for a winter.\n\nI counted nine. He says that there are eight, and that the other one is only where he was tired."},
 	{"kind": "look", "id": "unblinking", "name": "The Unblinking", "say": "Look at the mask", "sub": "Three eyes and no lids", "p": Vector3(21.9, 1.9, 19.75), "reach": 2.8, "box": [21.9, 1.22, 18.15, 24.2, 4.95, 21.35],
 		"text": "*No. 101.* The Unblinking. For the Order of the Flashing Eye, who see everything and report it upstairs.\n\nThe three eyes are glass. There is a fourth behind the left one, and it belongs to whoever has the watch."},
 	{"kind": "look", "id": "reader", "name": "The Reader", "say": "Look at the mask", "sub": "The mouth is sewn", "p": Vector3(21.9, 1.9, 8.75), "reach": 2.8, "box": [21.9, 1.22, 7.15, 24.2, 4.95, 10.35],
@@ -379,7 +381,7 @@ static func _mask(z: Node3D, k: Kit, xf: Transform3D, name: String) -> void:
 	k.lathe_at("n.iron", Vector2(0, -1.10), PackedVector2Array([Vector2(0.10, 0.92), Vector2(0.10, 0.94), Vector2(0.034, 0.98), Vector2(0.030, 1.06)]), 14)
 	k.put(k.stands(Masks.mask(k, m, name, 0.62)), Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(0, 2.52, -0.72)))
 	k.pop()
-	z.call("omni", xf * Vector3(0, 1.30, -0.10), WARM, 4.6, 8.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.45, "spec": 0.7, "bias": 0.03, "blur": 1.4, "name": "L_" + name, "casts": Kit.STANDS, "far": 40.0})
+	z.call("omni", xf * Vector3(0, 1.30, -0.10), WARM, 4.6, 8.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.45, "spec": 0.3, "bias": 0.03, "blur": 1.4, "name": "L_" + name, "casts": Kit.STANDS, "far": 40.0})
 
 
 # ------------------------------------------------------------------ taken
@@ -446,7 +448,7 @@ static func _taken(z: Node3D, k: Kit) -> void:
 
 ## a small lamp's light
 static func _glim(z: Node3D, p: Vector3, e: float) -> void:
-	z.call("omni", p, WARM, e * 2.0, 6.4, {"fog": 0.30, "spec": 0.6, "att": 1.2, "far": 34.0})
+	z.call("omni", p, WARM, e * 2.0, 6.4, {"fog": 0.30, "spec": 0.25, "att": 1.2, "far": 34.0})
 
 
 # ------------------------------------------------------------------ paid
@@ -574,7 +576,7 @@ static func _alms(z: Node3D, k: Kit) -> void:
 	k.pop()
 	O.light_butter(k, Vector3(-13.05, 0.0, -10.75), 0.0, 1.3)
 	O.light_butter(k, Vector3(-13.05, 0.0, -9.05), 0.0, 1.3)
-	z.call("omni", Vector3(-13.75, 0.80, -9.9), WARM, 1.7, 4.2, {"fog": 0.3, "spec": 0.5, "shadow": true, "casts": Kit.STANDS})
+	z.call("omni", Vector3(-13.75, 0.80, -9.9), WARM, 1.7, 4.2, {"fog": 0.3, "spec": 0.28, "shadow": true, "casts": Kit.STANDS})
 	# the back of it is a face, and the face is a door
 	var st := {"free": false}
 	var face := func(q: Kit, side: int) -> void:
@@ -756,6 +758,12 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", Vector3(-19.0, 6.6, -18.9), Vector3(-22.3, 3.2, -18.9), Color(1.0, 0.82, 0.60), 5.0, 7.5, 34.0, {"att": 0.7, "fog": 0.7, "spec": 0.5, "shadow": true})
 	z.call("omni", Vector3(-21.3, 0.9, -18.9), WARM, 1.1, 5.0, {"fog": 0.4, "spec": 0.4})
 	z.call("omni", Vector3(18.9, 0.7, -19.6), WARM, 0.8, 4.0, {"fog": 0.4, "spec": 0.4})
+	# at the foot of the longest darks of the outer wall somebody has put a lamp on the floor: black needs an edge to stand on
+	var k: Kit = z.get("k")
+	for q: Array in [["e", 23.05], ["e", -7.6], ["w", 21.4], ["w", -8.4]]:
+		var at := wall_at(q[0], q[1])
+		O.light_butter(k, at * Vector3(0, 0.0, 0.42), float(q[1]), 1.5)
+		z.call("omni", at * Vector3(0, 0.34, 0.50), WARM, 0.95, 4.4, {"fog": 0.12, "spec": 0.0, "att": 0.9, "far": 30.0})
 	# the portrait opposite the door
 	z.call("spot", Vector3(20.2, 5.6, 25.25), Vector3(22.35, 3.0, 25.25), Color(1.0, 0.80, 0.56), 3.2, 6.0, 34.0, {"att": 0.7, "fog": 0.3, "spec": 0.4})
 	# what comes in from the water: red (as long as nobody has built the water)

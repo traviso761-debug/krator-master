@@ -770,6 +770,12 @@ static func _block(k: Kit) -> void:
 				q2.append(W(u * 2.0 * w + 0.010 * sin(t * 8.0), -0.48 * t + 0.010, 0.014 * sin(t * 6.0 + u * 2.0) + 0.006 * cos(u * 6.0)))
 			r2.append(q2)
 		O.cloth(p, "n.tongue", r2)
+		var r3: Array = []      # (and its other side)
+		for q3: PackedVector3Array in r2:
+			var q4 := q3.duplicate()
+			q4.reverse()
+			r3.append(q4)
+		O.cloth(p, "n.tongue", r3)
 	if not k.has_part("chilli9"):
 		var p := k.part("chilli9", 0.0)
 		p.tube("n.rope", PackedVector3Array([W(0, 0.02, 0), W(0.004, -0.40, 0), W(0, -0.78, 0)]), 0.004, 5)

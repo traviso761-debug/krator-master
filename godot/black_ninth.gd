@@ -499,8 +499,11 @@ func do_mask_on() -> void:
 	wear_mask(true)
 
 
-func wear_mask(on: bool) -> void:
+## whose: "his", from the stand at the top, or "plain", from the Maskmaker's bench. There are two, and one has one face: the other hangs where it hangs
+func wear_mask(on: bool, whose := "his") -> void:
 	flags["mask"] = on
+	flags["mask.whose"] = whose if on else ""
+	flags["mask.his"] = on and whose == "his"
 	if on:
 		flags["mask.once"] = true
 	_mask_t = 2.6 if on else 0.0

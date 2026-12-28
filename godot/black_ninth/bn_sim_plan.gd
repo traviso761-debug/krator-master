@@ -617,6 +617,8 @@ func was_gallery() -> void:
 func _under() -> void:
 	way("under", 0.0, [["us.d", 17.0, 82.8], ["us.a", 17.0, 79.0], ["us.b", 16.2, 73.6], ["us.c", 15.9, 66.0], ["us.n", 16.0, 61.3], ["ch.0", 16.0, 57.6], ["ch.1", 16.0, 52.6], ["ch.2", 16.0, 47.2], ["ch.3", 16.0, 42.0], ["ch.4", 16.0, 36.4], ["ch.5", 16.0, 30.8], ["ch.6", 16.0, 25.4], ["uw.e", 16.0, 20.4], ["uw.3", 11.4, 20.3], ["uw.2", 1.5, 20.3], ["uw.1", -5.9, 20.1], ["ln.e", -9.0, 19.8], ["ln.w", -25.9, 19.8], ["va.e", -29.0, 19.6]], 0.6)
 	link("lo.ne", "us.d")
+	way("under", 0.0, [["ch.h1", 18.35, 53.95], ["ch.h2", 21.00, 53.20]], 0.2)      # (round the end of the host's table)
+	link("ch.0", "ch.h1")
 	way("under", 0.0, [["uf.d", -17.0, 82.8], ["uf.a", -17.0, 79.2], ["uf.b", -13.0, 77.0], ["uf.c", -11.4, 71.6]], 0.7)
 	way("under", 0.0, [["uf.e", -21.4, 75.6], ["uf.f", -22.7, 72.6], ["uf.g", -23.6, 66.6]], 0.7)
 	link("lo.n1", "uf.d")
@@ -688,6 +690,8 @@ func _under() -> void:
 			o["node"] = "ch.i%d" % int(m["cell"])
 		if mid == "cell.brother":
 			o["h"] = 0.0
+		if mid == "host":
+			o["node"] = "ch.0"
 		spt(pid, "u." + mid, m["p"], myaw(m.get("yaw", 0.0)), str(m["do"]), o)
 	for j in 6:      # at the water's edge with a yoke
 		spt("cistern", "dip%d" % j, V3(-3.0 + 2.6 * j, 0, 19.6), PI, "dip", {"node": "uw.1" if j < 1 else ("uw.2" if j < 4 else "uw.3")})
@@ -700,7 +704,7 @@ func _under() -> void:
 	for j in 3:
 		var x: float = [19.18, 19.25, 21.05][j]
 		var z: float = [55.90, 54.30, 54.90][j]
-		spt("charity", "ch.table%d" % j, V3(x, 0, z), PI * 0.5 if j < 2 else -PI * 0.5, "table", {"pose": "sit", "h": 0.43, "node": "ch.0", "from": V3([18.72, 18.70, 21.62][j], 0, z)})
+		spt("charity", "ch.table%d" % j, V3(x, 0, z), PI * 0.5 if j < 2 else -PI * 0.5, "table", {"pose": "sit", "h": 0.43, "node": "ch.0" if j < 2 else "ch.h2", "from": V3([18.72, 18.70, 21.62][j], 0, z)})
 	var CB := {0: V3(0, 0, 0), 2: V3(-0.2, 0.18, -4.14), 4: V3(-0.2, 0.18, -4.14), 6: V3(-1.52, 0.18, -4.15), 3: V3(2.18, 0.18, -2.7), 7: V3(2.2, 0.18, -2.9), 8: V3(-1.35, 0.18, -4.14)}
 	var CZ := [[-1, 27.6], [1, 30.4], [-1, 33.2], [1, 36.0], [-1, 38.8], [1, 41.6], [-1, 44.4], [1, 47.2], [-1, 50.0]]
 	for j: int in [2, 3, 4, 6, 7, 8]:
@@ -708,7 +712,7 @@ func _under() -> void:
 		var f := Transform3D(Basis(Vector3.UP, -PI * 0.5 * s), V3(17.8 if s > 0 else 14.2, 0, CZ[j][1]))
 		var along: bool = j in [2, 4, 6, 8]
 		bed("charity", "cell%d" % j, f * (CB[j] as Vector3), (0.0 if along else PI * 0.5) + PI * 0.5 - PI * 0.5 * s, "us", "ch.i%d" % j)
-	bed("charity", "cell5", V3(21.9, 0.42, 40.7), PI * 0.5 + PI, "us", "ch.i5")
+	bed("charity", "cell5", V3(21.78, 0.42, 40.7), PI * 0.5 + PI, "us", "ch.i5")
 	for r: Dictionary in Under.stores():
 		if str(r.get("room", "und.store")) == "und.store" and DENSITY.has(str(r["good"])):
 			box("store", str(r["in"]), int(r["n"]), float(r["cap_kg"]), float(r["cap_m3"]), str(r["good"]))

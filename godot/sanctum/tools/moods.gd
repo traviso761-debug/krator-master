@@ -12,7 +12,7 @@ extends SceneTree
 ## A line of "set" is [who, what, value]. Who: a part of a node's name; "@x,y,z" the lamps within a metre of that place, in the zone's own axes; "mat:l." every
 ## material of the table whose name begins so (a parameter of its shader: ["mat:l.", "sp:back", 0.9]); "gi" the
 ## bounced light; "env" the picture's own settings (what the room's air sets is set again in every frame). What: a property, or "sp:<name>" a parameter of its shader. "*0.4" is four tenths of what it was at first; every mood starts from the
-## first state. "eye" is the zone's own (how far the eye opens). "rest" is the frames before each picture: at 40 the first state comes back to a quarter of a
+## first state. "eye" is the zone's own (how far the eye opens); "air": {"fog": 2.4, "gif": 0.12, …} any other word of its air in the plan, for this mood. "rest" is the frames before each picture: at 40 the first state comes back to a quarter of a
 ## step in 255, at 12 a picture still wears the eye and the fog of the one before it. Writes <out>/<mood>_<view>.png.
 ##
 ## The second mood to try is always the one with every fill lamp out: it shows what the room's one light is worth, and what drowns it.
@@ -96,7 +96,9 @@ func _put(q: Object, what: String, v: Variant) -> void:
 
 
 func _apply(m: Dictionary) -> bool:
-	zone.set("spec", (zone.get("spec") as Dictionary).merged({"eye": float(m.get("eye", was["eye"]))}, true))      # (the plan itself is a constant)
+	if not was.has("spec"):
+		was["spec"] = (zone.get("spec") as Dictionary).duplicate()
+	zone.set("spec", (was["spec"] as Dictionary).merged({"eye": float(m.get("eye", was["eye"]))}, true).merged(m.get("air", {}), true))      # (the plan itself is a constant)
 	for k: Variant in was:
 		if k is Array:      # back to what it was first
 			_put(instance_from_id(k[0]), k[1], was[k])

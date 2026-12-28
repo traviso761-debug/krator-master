@@ -234,7 +234,7 @@ static func marks() -> Array:
 	out.append({"id": "board", "do": "write", "p": W(-40.6, 0.0, 33.0), "yaw": 180.0, "who": "dyer", "when": "vensde 15"})
 	out.append({"id": "lane", "do": "carry", "p": W(-26.0, 0.0, 20.6), "yaw": -90.0, "who": "novice", "path": [W(-26.0, 0, 20.65), W(-9.0, 0, 20.65), W(-9.0, 0, 20.3), W(-26.0, 0, 20.3)], "what": "bucket", "hours": [6.0, 18.0]})
 	out.append({"id": "quay", "do": "sweep", "p": W(2.0, 0.0, 20.2), "yaw": 90.0, "who": "old man", "path": [W(-5.9, 0, 20.0), W(1.5, 0, 20.4), W(11.5, 0, 20.2)], "hours": [4.5, 5.5]})
-	for q: Array in [["locksmith", 3, W(-0.6, 0.0, -3.42), 180.0, "file"], ["chess.a", 2, W(-1.35, 0.0, -2.55), 90.0, "think"], ["chess.b", 4, W(1.35, 0.0, -2.55), -90.0, "think"], ["taxman", 6, W(1.38, 0.0, -2.9), 90.0, "count"], ["brother", 5, W(-0.9, 0.42, -4.1), 0.0, "recline"], ["surveyor", 7, W(-0.7, 0.0, -2.35), 0.0, "model"]]:
+	for q: Array in [["locksmith", 3, W(-0.6, 0.0, -3.42), 180.0, "file"], ["chess.a", 2, W(-1.35, 0.0, -2.55), 90.0, "think"], ["chess.b", 4, W(1.35, 0.0, -2.55), -90.0, "think"], ["taxman", 6, W(1.38, 0.0, -2.9), 90.0, "count"], ["brother", 5, W(-0.9, 0.42, -3.98), 0.0, "recline"], ["surveyor", 7, W(-0.7, 0.0, -2.35), 0.0, "model"]]:
 		var f: Transform3D = Rooms.frame(q[1])
 		var p: Vector3 = f * (q[2] as Vector3)
 		var to: Vector3 = f.basis * (Basis(Vector3.UP, deg_to_rad(q[3])) * Vector3.FORWARD)

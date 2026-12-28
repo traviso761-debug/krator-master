@@ -357,7 +357,7 @@ static func _petition(z: Node3D, k: Kit) -> void:
 		return true, {"kind": "use", "reach": 2.0, "id": "ask", "toward": W(0, 2.6, VZ), "box": [-0.85, 0.0, 1.6, 0.85, 0.52, 3.2]})
 	# black banners with the Song on them, between the beams, on the two side walls
 	var m: RefCounted = z.get("mats")
-	for q: Array in [[W(-HALF + 0.02, 5.55, 3.9), PI * 0.5], [W(-HALF + 0.02, 5.55, -1.1), PI * 0.5], [W(HALF - 0.02, 5.55, 3.9), -PI * 0.5], [W(HALF - 0.02, 5.55, -1.1), -PI * 0.5], [W(-6.4, 5.55, HALF - 0.02), PI], [W(6.35, 5.55, HALF - 0.02), PI]]:
+	for q: Array in [[W(-HALF + 0.085, 5.55, 3.9), PI * 0.5], [W(-HALF + 0.085, 5.55, -1.1), PI * 0.5], [W(HALF - 0.085, 5.55, 3.9), -PI * 0.5], [W(HALF - 0.085, 5.55, -1.1), -PI * 0.5], [W(-6.4, 5.55, HALF - 0.085), PI], [W(6.35, 5.55, HALF - 0.085), PI]]:
 		O.hanging(k, m, "h.black", 0.95, 4.0, {"p": q[0], "yaw": q[1]})
 
 
