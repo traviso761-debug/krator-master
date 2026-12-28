@@ -6,7 +6,8 @@ extends SceneTree
 ## Checks, each with a negative:
 ##   - the expansion is merged and every one of its tiles streams (negative: a tile 48 km past the box is not baked)
 ##   - the ground is one ground across the seams with Greater Xanadu's own tiles (each step across a seam no more than the
-##     ground's own step beside it, plus 1 m) (negative: two points 2 km apart across the same seam differ more)
+##     ground's own step beside it, plus 1 m) (negative: two points 2 km apart across the same seam differ more); with --soils, no
+##     edge on one with the land's shapes on it either (seam_edges.gd)
 ##   - the Bowl is a basin: its floor at Mantis's green pocket and Solta under the SE outer wall's crest by a kilometre and more
 ##     (drawn) (negative: the wall's own crest is not under itself)
 ##   - one level a lake: the touching rows of each water share one level, and every row stands over its bed at its centre
@@ -104,6 +105,8 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	var n_seam := {"gx": 0, "new": 0}
 	var neg_gap := 0.0
 	var least: Array[float] = []          # how far one side must stand off, up or down, to be caught there
+	var seams: Array = []
+	region.call("laying_out", true)       # (the bake's own ground: the land's shapes bank as steeply as this rule's bends anywhere)
 	for t: Vector2i in se_set.keys():
 		for nb: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
 			var o := t + nb
@@ -121,6 +124,7 @@ func _audit(region: RefCounted, bs: Node) -> void:
 				else:
 					sx = float(t.x) * tsz + u
 					sz = float(t.y + maxi(nb.y, 0)) * tsz
+				seams.append([sx, sz, d])
 				var st: Array[float] = []            # from 72 m this side to 72 m beyond: nine steps of 16 m, the fifth across the seam
 				for i: int in 9:
 					var s0 := float(i) * 16.0 - 72.0
@@ -144,6 +148,12 @@ func _audit(region: RefCounted, bs: Node) -> void:
 	least.sort()
 	ok("  negative: with one side of every seam 4 m higher or lower, 19 of 20 are caught", least[int(0.95 * least.size())] < 4.0,
 		"%d of %d; 19 of 20 from %.1f m on" % [least.bsearch(4.0), least.size(), least[int(0.95 * least.size())]])
+	region.call("laying_out", false)
+	if region.get("land_shape") != null:
+		var e: Dictionary = preload("res://tests/seam_edges.gd").look(seams, func(x: float, z: float) -> float: return _h_sphere(region, x, z))
+		ok("nor is there an edge on a seam with the land's shapes on it", int(e["n"]) > 0 and float(e["worst"]) <= 0.0, "%d places, the worst %.2f m (%s)" % [e["n"], e["worst"], e["at"]])
+		var some: float = (e["least"] as Array)[int(0.95 * int(e["n"]))]
+		ok("  negative: with one side of every seam a metre higher or lower, 19 of 20 are caught", some < 1.0, "19 of 20 from %.2f m on" % some)
 
 	# 3. the Bowl is a basin under its walls
 	var pins: Dictionary = se.get("pins", {})

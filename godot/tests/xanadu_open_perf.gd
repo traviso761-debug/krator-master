@@ -15,6 +15,9 @@ extends SceneTree
 ## (inside the render server or driver: no script time, the plants' own work 3-6 us a frame). So after each jump to a new stop
 ## the gate waits JUMP_SETTLE_S seconds after everything has settled before it measures (--jump-settle=<s> to change it, 0
 ## to see the stall). The hours at one stop are not jumps. The plants' main-thread work is still held to FLORA_US_MAX.
+## THE PLANTS' LIBRARY FIRST (2026-12-28): a tree stands only once the plants' library is read, and after an update it is built and the trees'
+## far stand-ins are painted, some minutes. The 90 s a stop waits for its rings do not count while it is read, and a stop measured with no
+## library fails: before, both were timed without a tree and passed the easier for it. (--lib-wait=<s>: the longest wait)
 
 const GATE_FPS := 50.0
 const WARM := 120
@@ -22,6 +25,9 @@ const MEASURE := 360
 const JUMP_SETTLE_S := 20.0        # seconds after a jump to a new stop, once settled, before the warm-up (see above)
 var jump_settle_s := JUMP_SETTLE_S
 var jump_until := 0                # msec: the settle's end, after a jump
+var lib_wait_s := 1800.0           # the longest a stop waits for the plants' library
+var lib_t0 := 0                    # msec: the wait's start
+var lib_told := 0                  # msec: when it last said so
 
 var scene: Node3D = null
 var region: RefCounted = null
@@ -110,6 +116,8 @@ func _initialize() -> void:
 			out_dir = a.get_slice("=", 1)
 	if out_dir == "":
 		out_dir = ProjectSettings.globalize_path("res://../shots/xanadu-open")
+	elif out_dir.is_relative_path():
+		out_dir = ProjectSettings.globalize_path("res://..").path_join(out_dir).simplify_path()      # (from the repo's root, wherever the engine stands)
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	print("renderer: %s / %s" % [RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()])
 	# --vsync: as the game ships (the project's vsync on); the hitch hunt (2026-12-04) found the spikes of an uncapped run
@@ -255,6 +263,8 @@ func _process(_dt: float) -> bool:
 				hours = Array(a.get_slice("=", 1).split(",")).map(func(h: String) -> float: return float(h))
 			elif a.begins_with("--jump-settle="):
 				jump_settle_s = float(a.get_slice("=", 1))
+			elif a.begins_with("--lib-wait="):
+				lib_wait_s = float(a.get_slice("=", 1))
 		scene.set("clock_rate", 0.0)
 		job = -1
 		_next()
@@ -262,6 +272,12 @@ func _process(_dt: float) -> bool:
 	# the rings round the stop build over frames (never one long stall: the OS ghosts a window that stops answering)
 	if settling:
 		settle_frames += 1
+		if _lib_reading() and Time.get_ticks_msec() - lib_t0 < int(lib_wait_s * 1000.0):
+			settle_t0 = Time.get_ticks_msec()
+			if settle_t0 - lib_told > 30000:
+				lib_told = settle_t0
+				print("  waiting for the plants' library: %d s" % ((settle_t0 - lib_t0) / 1000))
+			return false
 		if (settle_frames > 5 and bool(region.call("is_settled")) and _life_settled()) or Time.get_ticks_msec() - settle_t0 > 90000:
 			settling = false
 			var st0: Array = stops[job / hours.size()]
@@ -777,6 +793,8 @@ func _next() -> void:
 	settling = true
 	settle_frames = 0
 	settle_t0 = Time.get_ticks_msec()
+	lib_t0 = settle_t0
+	lib_told = settle_t0
 	var o: Vector2 = region.get("origin")
 	scene.set("walk_mode", false)
 	scene.call("_look_from", Vector3(eye.x - o.x, eye.y, eye.z - o.y), Vector3(at.x - o.x, at.y, at.z - o.y))
@@ -876,6 +894,12 @@ func _towns_pending() -> int:
 	return n
 
 
+## the plants' library is still being read, or Oidong's and the High Rift's part of it
+func _lib_reading() -> bool:
+	var fl: Object = scene.get("flora")
+	return fl != null and (bool(fl.call("loading")) or int(fl.get("_oh_task")) != -1)
+
+
 func _life_settled() -> bool:
 	var fl: Object = scene.get("flora")
 	if fl != null and bool(fl.call("stale")):
@@ -930,7 +954,11 @@ func _finish_job() -> void:
 	var flora_ok := flora_us_max <= FLORA_US_MAX
 	if not flora_ok:
 		print("FLORA %s %.2f h: the plants' main-thread work reached %d us in a frame (at most %d)" % [str(st[0]), hr, flora_us_max, FLORA_US_MAX])
-	var good := fps >= GATE_FPS and drawn >= int(MEASURE * 0.95) and flora_ok
+	var fl_o: Object = scene.get("flora")
+	var lib_there := fl_o == null or bool(fl_o.get("lib_ok"))
+	if not lib_there:
+		print("PLANTS %s %.2f h: the plants' library was not read: this figure leaves the trees out" % [str(st[0]), hr])
+	var good := fps >= GATE_FPS and drawn >= int(MEASURE * 0.95) and flora_ok and lib_there
 	if not good:
 		fails += 1
 	var rs: Dictionary = region.get("stats")

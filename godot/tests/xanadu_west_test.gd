@@ -7,7 +7,7 @@ extends SceneTree
 ## Checks, each with a negative:
 ##   - the expansion is merged, the SE expansion is still there, and every west tile streams its 16 m ground
 ##   - the ground is one ground across the seams with the tiles that were there (Greater Xanadu's, the SE expansion's) and
-##     between the new tiles
+##     between the new tiles; with --soils, no edge on one with the land's shapes on it either (seam_edges.gd)
 ##   - the Rift's floor lies under its rims
 ##   - one level a lake, every lake row over its bed
 ##   - every station is placed (28), none missing, each built something, and what each built stands by its ground
@@ -108,6 +108,8 @@ func _audit(region: RefCounted, ws: Node) -> void:
 	var worst_at := {"fixed": "", "new": ""}
 	var n_seam := {"fixed": 0, "new": 0}
 	var neg_gap := 0.0
+	var seams: Array = []
+	region.call("laying_out", true)          # (the bake's own ground: the land's shapes bank as steeply as this rule's steps anywhere)
 	for t: Vector2i in mine.keys():
 		for nb: Vector2i in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
 			var o := t + nb
@@ -125,6 +127,7 @@ func _audit(region: RefCounted, ws: Node) -> void:
 				else:
 					sx = float(t.x) * tsz + u
 					sz = float(t.y + maxi(nb.y, 0)) * tsz
+				seams.append([sx, sz, d])
 				var a := _h_sphere(region, sx - d.x * 8.0, sz - d.y * 8.0)
 				var b := _h_sphere(region, sx + d.x * 8.0, sz + d.y * 8.0)
 				var a2 := _h_sphere(region, sx - d.x * 24.0, sz - d.y * 24.0)
@@ -141,6 +144,12 @@ func _audit(region: RefCounted, ws: Node) -> void:
 	ok("the ground is one ground across the seams between the expansion's own tiles", int(n_seam["new"]) > 0 and float(worst["new"]) <= 0.0,
 		"%d samples, worst excess %.2f m (%s)" % [n_seam["new"], worst["new"], worst_at["new"]])
 	ok("  negative: points 2 km apart across the seams do differ", neg_gap > 5.0, "%.0f m" % neg_gap)
+	region.call("laying_out", false)
+	if region.get("land_shape") != null:
+		var e: Dictionary = preload("res://tests/seam_edges.gd").look(seams, func(x: float, z: float) -> float: return _h_sphere(region, x, z))
+		ok("nor is there an edge on a seam with the land's shapes on it", int(e["n"]) > 0 and float(e["worst"]) <= 0.0, "%d places, the worst %.2f m (%s)" % [e["n"], e["worst"], e["at"]])
+		var some: float = (e["least"] as Array)[int(0.95 * int(e["n"]))]
+		ok("  negative: with one side of every seam a metre higher or lower, 19 of 20 are caught", some < 1.0, "19 of 20 from %.2f m on" % some)
 
 	# 3. the Rift's floor under its rims
 	var pins: Dictionary = we.get("pins", {})

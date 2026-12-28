@@ -136,7 +136,12 @@ var _col_centre := Vector2(INF, INF)
 var _col_task := -1
 var _col_result := {}
 var _col_mutex := Mutex.new()
-var _last_water := Vector2(INF, INF)
+var _last_water := Vector2(INF, INF):      # where the waters were last seen to; INF: not all of them are laid. Whoever sets it so has them looked up again
+	set(v):
+		_last_water = v
+		_water_due = []
+var _water_due: Array = []           # [lakes' rows, streams' rows] still to be laid, the next at the end (_waters_due)
+var _water_at := Vector2(INF, INF)   # where the eye was when they were looked up
 var water_nearest := not OS.get_cmdline_user_args().has("--water-in-order")      # the nearest waters are laid first (_update_water)
 var ready_once := false              # every wanted chunk of the first update is in the tree
 
@@ -1411,7 +1416,7 @@ const CACHE_KEEP := 3                 # the newest states' folders kept (a start
 const CACHE_SKIP := ["chunks", "_results", "_rmutex", "_tasks", "_queue", "_queue_wide", "_tasks_wide", "_want", "_fallback",
 	"fallback_on", "_rings", "_last_cam", "_tiles", "_tmutex", "_sites_mutex", "root", "water_node", "_lake_nodes",
 	"_stream_nodes", "ready_once", "stats", "mat_ground", "lakes", "chunk_cache", "chunk_cache_stats", "chunk_cache_key",
-	"_last_water", "water_nearest", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
+	"_last_water", "_water_due", "_water_at", "water_nearest", "far_img", "_shore_lakes", "_shore_n", "cache_verify",   # (the shore band: an index of region_lakes, built when first asked)
 	"_hole_mats", "_hole_sync_on"]   # (the skylight holes' per-chunk materials and their sync: the chunks' materials, never their arrays)
 const CACHE_SKIP_PREFIX := ["_col", "_rock_col"]
 var chunk_cache := ""                 # the open entry's folder (cache_begin), "" when closed
@@ -2534,72 +2539,31 @@ func _update_water(cam: Vector3) -> void:
 	var cp := Vector2(cam.x, cam.z)
 	if water_node == null or cp.distance_to(_last_water) < 400.0:
 		return
-	_last_water = cp
+	# LOOKED UP ONCE, where the eye has come to, and worked off in the frames after (2026-12-28). Looked up again in each of them, Xanadu's 3,854 rows
+	# took 10 ms of every one (on a slow machine), for some 960 frames after a start or a jump
+	if _water_due.is_empty() or cp.distance_to(_water_at) >= 400.0:
+		_water_due = _waters_due(cp)
+		_water_at = cp
+		stats["water_lookups"] = int(stats.get("water_lookups", 0)) + 1
+	var due := _water_due
+	_last_water = cp                          # (this empties _water_due)
 	# a few lagunas and streams a frame (a stream is its points' heights and a ribbon: built all at once on a jump they held
-	# the frame for 100 ms); while any are left the scan runs again next frame
-	# NEAREST FIRST (2026-12-26): in the lists' own order the lake one had just been set down beside could be the thousandth to come, an empty bed
-	# for some four seconds (--water-in-order: as it was)
-	var budget_l := 4
-	var budget_s := 2
-	var more := false
-	var keep := {}
-	var due := PackedVector2Array()                 # what is not laid yet: how far off, its number in the list
-	for li in range(region_lakes.size()):
-		var L: Dictionary = region_lakes[li]
-		var off: float
-		if bool(L.get("model_lake", false)):
-			# a model lake's row (2 km deep, up to 100 km long): from its box, out to the far rings
-			off = _box_off(L["box"], cp)
-			if off > MODEL_LAKE_R:
-				continue
-		else:
-			off = Vector2(float(L["x"]), float(L["z"])).distance_to(cp)
-			if off > LAKE_R:
-				continue
-		var id := str(L["id"])
-		keep[id] = true
-		if _lake_nodes.has(id):
+	# the frame for 100 ms)
+	var due_l: Array = due[0]
+	var due_s: Array = due[1]
+	for k in mini(4, due_l.size()):
+		var L2: Dictionary = due_l.pop_back()
+		if _lake_nodes.has(str(L2["id"])):        # (two rows of one name: the first is the lake, as before)
 			continue
-		# a laguna inside a settlement's own bake is the site's to draw (its own lagunas, in its own frame); a model lake (the
-		# Xanadu sphere's caldera lake, whose towns' stations do not carry it) is always the region's
-		if not bool(L.get("own", false)) and not bool(L.get("model_lake", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
-			continue
-		due.append(Vector2(_lake_rank(L, off, cp), li))
-	if water_nearest:
-		due.sort()
-	for d: Vector2 in due:
-		if budget_l <= 0:
-			more = true
-			break
-		budget_l -= 1
-		var L2: Dictionary = region_lakes[int(d.y)]
 		var before := water_node.get_child_count()
 		_lake(water_node, L2)
 		if water_node.get_child_count() > before:
 			_lake_nodes[str(L2["id"])] = water_node.get_child(water_node.get_child_count() - 1)
-	for id2_v: Variant in _lake_nodes.keys():
-		if not keep.has(id2_v):
-			(_lake_nodes[id2_v] as Node).queue_free()
-			_lake_nodes.erase(id2_v)
-	var keep_s := {}
-	var due_s := PackedVector2Array()
-	for si in range(region_streams.size()):
-		var S0: Dictionary = region_streams[si]
-		var off_s := _box_off(S0["box"], cp)
-		if off_s > STREAM_R:
-			continue
-		keep_s[str(S0["id"])] = true
-		if not _stream_nodes.has(str(S0["id"])):
-			due_s.append(Vector2(off_s, si))
-	if water_nearest:
-		due_s.sort()
-	for ds: Vector2 in due_s:
-		if budget_s <= 0:
-			more = true
-			break
-		budget_s -= 1
-		var S: Dictionary = region_streams[int(ds.y)]
+	for k2 in mini(2, due_s.size()):
+		var S: Dictionary = due_s.pop_back()
 		var sid := str(S["id"])
+		if _stream_nodes.has(sid):
+			continue
 		# its runs: stopped at a settlement's own bake and under a lake's water (stream_runs)
 		var runs := stream_runs(S)
 		var holder := Node3D.new()
@@ -2639,11 +2603,61 @@ func _update_water(cam: Vector3) -> void:
 			_ribbon(holder, sid, run_ln, float(S["w"]), 0.24, Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), S)
 		_stream_extras(holder, S)
 		_stream_nodes[sid] = holder
+	stats["lakes_drawn"] = _lake_nodes.size()
+	stats["streams_drawn"] = _stream_nodes.size()
+	if not due_l.is_empty() or not due_s.is_empty():
+		_last_water = Vector2(INF, INF)
+		_water_due = due
+
+
+## the lakes and the streams within reach of the eye that are not laid yet, [lakes' rows, streams' rows], and those out of reach taken away. The one
+## to lay first is at the end of each. NEAREST FIRST (2026-12-26): in the lists' own order the lake one had just been set down beside could be the
+## thousandth to come, an empty bed for some four seconds (--water-in-order: as it was)
+func _waters_due(cp: Vector2) -> Array:
+	var keep := {}
+	var due := PackedVector2Array()                 # what is not laid yet: how far off, its number in the list
+	for li in range(region_lakes.size()):
+		var L: Dictionary = region_lakes[li]
+		var off: float
+		if bool(L.get("model_lake", false)):
+			# a model lake's row (2 km deep, up to 100 km long): from its box, out to the far rings
+			off = _box_off(L["box"], cp)
+			if off > MODEL_LAKE_R:
+				continue
+		else:
+			off = Vector2(float(L["x"]), float(L["z"])).distance_to(cp)
+			if off > LAKE_R:
+				continue
+		var id := str(L["id"])
+		keep[id] = true
+		if _lake_nodes.has(id):
+			continue
+		# a laguna inside a settlement's own bake is the site's to draw (its own lagunas, in its own frame); a model lake (the
+		# Xanadu sphere's caldera lake, whose towns' stations do not carry it) is always the region's
+		if not bool(L.get("own", false)) and not bool(L.get("model_lake", false)) and not _site_at(float(L["x"]), float(L["z"])).is_empty():
+			continue
+		due.append(Vector2(_lake_rank(L, off, cp), li))
+	for id2_v: Variant in _lake_nodes.keys():
+		if not keep.has(id2_v):
+			(_lake_nodes[id2_v] as Node).queue_free()
+			_lake_nodes.erase(id2_v)
+	var keep_s := {}
+	var due_s := PackedVector2Array()
+	for si in range(region_streams.size()):
+		var S0: Dictionary = region_streams[si]
+		var off_s := _box_off(S0["box"], cp)
+		if off_s > STREAM_R:
+			continue
+		keep_s[str(S0["id"])] = true
+		if not _stream_nodes.has(str(S0["id"])):
+			due_s.append(Vector2(off_s, si))
 	for sid2_v: Variant in _stream_nodes.keys():
 		if not keep_s.has(sid2_v):
 			(_stream_nodes[sid2_v] as Node).queue_free()
 			_stream_nodes.erase(sid2_v)
-	stats["lakes_drawn"] = _lake_nodes.size()
-	stats["streams_drawn"] = _stream_nodes.size()
-	if more:
-		_last_water = Vector2(INF, INF)
+	if water_nearest:
+		due.sort()
+		due_s.sort()
+	due.reverse()
+	due_s.reverse()
+	return [Array(due).map(func(d: Vector2) -> Dictionary: return region_lakes[int(d.y)]), Array(due_s).map(func(d: Vector2) -> Dictionary: return region_streams[int(d.y)])]

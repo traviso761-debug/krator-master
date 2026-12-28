@@ -103,6 +103,8 @@ func _audit(fl: Node) -> void:
 	var lake: Vector2 = S[XaGH.STATIONS.find("prismbasin")]
 	# 8 km west of the Grove: the picks round it (900 m) and the lattice round it (the placer's radius) both clear of the edge
 	var outp := grove + Vector2(-8000.0, 0.0)
+	# (and where things do grow outside it: on Xanadu's plain. 8 km west is the Godthrone, 1,200 to 2,700 m up, bare by the land's rules: --soils)
+	var plain := grove + Vector2(0.0, 8000.0)
 	ok("  negative: 8 km west of the Grove reads outside, over 2 km from the edge", XaGH.weight(outp.x, outp.y) == 0.0 and XaGH.d_at(outp.x, outp.y) > 2000.0,
 		"d %.0f" % XaGH.d_at(outp.x, outp.y))
 
@@ -175,8 +177,8 @@ func _audit(fl: Node) -> void:
 	print("  picked: ", ", ".join(line))
 	ok("every species the caldera's placer grows is picked in it (the boil cup is the station's, at its pools)", never.is_empty(), "never: " + ", ".join(never))
 	var out_c := {}
-	var r_out: Array = _picks(fl, region, outp, 900.0, 1200, 9801, out_c)
-	ok("  negative: 8 km outside none is picked", int(r_out[1]) == 0 and int(r_out[0]) > 0, "%d of %d picks" % [int(r_out[1]), int(r_out[0])])
+	var r_out: Array = _picks(fl, region, plain, 900.0, 1200, 9801, out_c)
+	ok("  negative: 8 km outside none is picked", XaGH.weight(plain.x, plain.y) == 0.0 and int(r_out[1]) == 0 and int(r_out[0]) > 0, "%d of %d picks" % [int(r_out[1]), int(r_out[0])])
 
 	# 5. the lattice actually drawn
 	var drawn_miss := []
@@ -196,7 +198,7 @@ func _audit(fl: Node) -> void:
 		if n_tr == 0 or n_fl == 0:
 			drawn_miss.append(s)
 	ok("the drawn lattice at the Hot Lake and the Grove holds the caldera's trees and floor", drawn_miss.is_empty(), ", ".join(drawn_miss))
-	var po: Vector2 = region.call("sphere_to_scene", outp.x, outp.y)
+	var po: Vector2 = region.call("sphere_to_scene", plain.x, plain.y)
 	var Ro: Dictionary = fl.call("_compute_staged_lattice", po)
 	ok("  negative: a lattice 8 km outside holds none", (Ro.get("gh", {}) as Dictionary).is_empty(), str(Ro.get("gh", {})).left(120))
 

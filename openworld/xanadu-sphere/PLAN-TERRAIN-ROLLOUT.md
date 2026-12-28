@@ -166,6 +166,10 @@ It passes if the rules' ground is within a millisecond of today's at every view.
 first, then take the slabs off the jointed rocks past 100 m. (With `--views=places` or `--views=borders` in place of `--frames=200` it takes
 the pictures of the places and the borders instead, before and after, into `shots/xanadu-terrain-look`.)
 
+That times the ground's shader alone. **The whole look on foot** (the land's shape, stones, crags, turf, shrubs and daylight that `--soils` has
+brought since) is timed by the open world's own gate, once with `--soils` and once without: `godot/tests/xanadu_open_perf.md`, "The new ground
+on foot", has the two commands. It passes if both stops hold 50 frames a second. If only one of these timings is run, it should be this one.
+
 **T2. Plants and stones: done 2026-12-24, on with `--soils`** (`--no-rules-plants` leaves them as they were). `krator/biome_lie.gd` reads
 the rules on the processor, by the same map, noises and limits as the ground's shader, so a blade stands where the ground is painted green.
 On Xanadu's hillside the two agree square by square (56% of the ground against 55%, together 0.94). What asks it:
@@ -538,7 +542,7 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   the picture moved. `tests/xanadu_shade_sheet_test.gd -- --drawn` (9). In the shade's own soft edge (some 380 m deep for a range 3 km off) such things still stand sunlit.
 - **The nearest water comes first** (2026-12-26, `krator/eh_region_ground.gd` `_update_water`, `krator/xa_region_ground.gd` `_lake_rank`; `--water-in-order`): after a jump the
   lakes are laid four a frame, and they came in the list's order, so the one beside the walker could be the thousandth and lie dry for some four seconds. Now the
-  nearest come first; the rows of a sheet that draw nothing come last. `tests/xanadu_water_first_test.gd` (10).
+  nearest come first; the rows of a sheet that draw nothing come last. `tests/xanadu_water_first_test.gd` (14).
 - **The turf** (2026-12-26, `godot/shaders/near/near_lie`, `near_grass`, `near_shade`; `--old-meadow`): beside the hero slice the path held up and the meadow was an even green carpet.
   Turf that has grown over its own old tussocks lies in hummocks now, with wide lanes between them (`"lumps"` in a soil's `near`), each blade takes the light of the side of the
   hummock it stands on, and the field falls apart into straw and green, a few steps across and wandering (`"mottle"`). A soil's own tussocks are bells: as half balls they stood
@@ -649,9 +653,9 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_near_ground_test.gd` (38 checks on the real land, with their negatives; never headless, it reads the maps back off the card): it
   stands on the land the chunks draw to 3 mm, the grass that stands is the grass that is painted, nothing of it lies in a yard, the ground one
   walks over stays as it lay, a snow drift has a thickness and no stones on it, and the plants ask the same ground.
-- `godot/tests/xanadu_near_holds_test.gd` (headless, 24 checks, with their negatives): who grows the grass at one's feet: the meadow's sward on a town's
+- `godot/tests/xanadu_near_holds_test.gd` (headless, 29 checks, with their negatives): who grows the grass at one's feet: the meadow's sward on a town's
   lawn and a camp's floor, the near ground everywhere else and in a station's square; nothing of it comes up through a deck or in a pool.
-- `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 33 checks, with their negatives): nothing that stands moves by a millimetre, the
+- `godot/tests/xanadu_land_shape_test.gd -- --xanadu` (headless, 35 checks, with their negatives): nothing that stands moves by a millimetre, the
   trails, shores and rivers keep their level, a border does not step, and the chunks, the collision and `height_at` agree.
 - `godot/tests/xanadu_ways_test.gd -- --soils` (headless, 20 checks): the trails as the near ground and the plants read them.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
@@ -663,6 +667,13 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_land_green_test.gd` (headless, 32 checks; 25 with `--no-land-green`): a leaf's green goes toward its land's, and no other colour; no crown burns out
   or washes out.
 - `godot/tests/lplant/flower_plants_test.gd` (headless, 11 checks): the flowers as plants.
+- The tests of a region run with `--soils` too: `xanadu_west_test` (63 checks so, 61 without), `xanadu_bowl_se_test` (27 and 25), `xanadu_opal_test`
+  and `xanadu_godshearth_test` (18 each). The first two's rule
+  for the tiles' seams, heights 16 m apart, is the bake's, and is asked with the land's shapes off; with them on, `godot/tests/seam_edges.gd` looks
+  for an edge on the line itself, half a metre at a time.
+- `godot/tests/xanadu_station_rock_test.gd` (headless, 14 checks, with their negatives): each plain boulder a station lays has a scan of its size
+  in its place, in the ground; nothing else of the station's is taken.
+- `godot/tests/xanadu_undergrowth_test.gd` (headless, 19 checks): the low plants, near and far, and the Rift's crown barrel among them.
 - `godot/tests/xanadu_field_stones_test.gd` (headless, 14 checks on the real land, with their negatives): the field stones lie where the soil is
   stony, seated, in their biome's colours, and none on a steep slope, in water or in a yard.
 - **The river tests do not all pass on the land of the cloud checkout this was written in** (baked there, 2026-12-24), and the natural land leaves
@@ -693,3 +704,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 5. **The Stalker Range has no kit of its own**, so its row comes from the scale model's notes alone and needs an eye most.
 6. **The ramp at the Rift's east wall.** The honest cure bakes Greater Xanadu's two western edge tiles again, and other sessions build on
    them. The hand-off asks for the owner's word first.
+7. **The backdrop mountains of Oidong's and High Rift's stations** (asked 2026-12-28). Their look builds ten ranges of its own
+   (`ErodedAlpineRange_<n>`, `oidong_highrift/oh_region_look.gd`), nine of them 125 to 241 m over the ground, for a scene that has no land behind it. In the
+   open world they stand in the valley beside the drawn mountains; by Oidong's meadow one closes off half the view. `xanadu/xa_oh_sites.gd` keeps
+   them on purpose; the Bowl's stations leave theirs out (`SwMountainRelief.near_only`). If they go: skip them and their colliders there, then make
+   `godot/data/xanadu-sphere/solids.json` again (`godot/tools/stand_pieces.gd`, then `openworld/xanadu-sphere/tools/stand_solids.py`): the new ground is held out of their feet.

@@ -93,6 +93,7 @@ func _initialize() -> void:
 	var tail := R.laid.slice(N + 1)
 	ok("the rows that draw nothing come last", tail.size() == 9 and tail.all(func(i: String) -> bool: return i.begins_with("xd.lake.7.")), ", ".join(tail))
 	ok("the nearest stream first", R.laid_s[0] == "s.59" and R.laid_s[59] == "s.0", "%s, %s" % [R.laid_s[0], R.laid_s[59]])
+	ok("looked up once, not in every frame", int(R.stats["water_lookups"]) == 1, "%d times in %d rounds" % [R.stats["water_lookups"], n])
 	# (what the check would say of the lists' own order)
 	var O := Reg.new()
 	O.water_nearest = false
@@ -104,6 +105,29 @@ func _initialize() -> void:
 	ok("nothing more within 400 m", R.laid.size() == before)
 	R._update_water(Vector3(HERE.x + 200000.0, 0.0, HERE.y))
 	ok("all of it goes when one is far away", R._lake_nodes.is_empty() and R._stream_nodes.is_empty())
+	# while they are being laid: a lake that is new is seen at once by whoever says so, and one who has gone on has them looked up from where he is
+	var W := Reg.new()
+	W.water_node = Node3D.new()
+	root.add_child(W.water_node)
+	_lakes(W)
+	for k in 5:
+		W._update_water(Vector3(HERE.x, 0.0, HERE.y))
+	W.region_lakes.append({"id": "new", "x": HERE.x + 1.0, "z": HERE.y})
+	W._update_water(Vector3(HERE.x, 0.0, HERE.y))
+	ok("a new lake no one has told of waits", not W.laid.has("new") and int(W.stats["water_lookups"]) == 1)
+	W._last_water = Vector2(INF, INF)
+	W._update_water(Vector3(HERE.x, 0.0, HERE.y))
+	ok("told of, it is the next to be laid", W.laid.find("new") == 24 and int(W.stats["water_lookups"]) == 2, "place %d" % W.laid.find("new"))
+	var there := HERE + Vector2(-6000.0, 5000.0)
+	var near_id := ""
+	var near_m := INF
+	for L: Dictionary in W.region_lakes:
+		var far := Vector2(float(L["x"]), float(L["z"])).distance_to(there)
+		if not L.has("box") and not W.laid.has(str(L["id"])) and far < near_m:
+			near_m = far
+			near_id = str(L["id"])
+	W._update_water(Vector3(there.x, 0.0, there.y))
+	ok("400 m on, the nearest there comes first", W.laid.slice(28, 30).has(near_id) and int(W.stats["water_lookups"]) == 3, "%s, %.0f m off: %s" % [near_id, near_m, ", ".join(W.laid.slice(28))])
 	print("%d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
 
