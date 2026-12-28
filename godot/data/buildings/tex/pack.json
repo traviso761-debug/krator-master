@@ -18269,6 +18269,213 @@
     "industry-transport"
    ]
   },
+  "yuni.accent_fire.7900ad23": {
+   "files": {
+    "map": "m7900ad23.albedo.jpg",
+    "roughnessMap": "m7900ad23.orm.jpg",
+    "normalMap": "m7900ad23.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.accent_night.b24e3ba9": {
+   "files": {
+    "map": "mb24e3ba9.albedo.jpg",
+    "roughnessMap": "mb24e3ba9.orm.jpg",
+    "normalMap": "mb24e3ba9.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.accent_orchard.af9a0f9b": {
+   "files": {
+    "map": "maf9a0f9b.albedo.jpg",
+    "roughnessMap": "maf9a0f9b.orm.jpg",
+    "normalMap": "maf9a0f9b.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.accent_sea.c21a2877": {
+   "files": {
+    "map": "mc21a2877.albedo.jpg",
+    "roughnessMap": "mc21a2877.orm.jpg",
+    "normalMap": "mc21a2877.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.accent_sugar.3b35fb0d": {
+   "files": {
+    "map": "m3b35fb0d.albedo.jpg",
+    "roughnessMap": "m3b35fb0d.orm.jpg",
+    "normalMap": "m3b35fb0d.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.ametal.cb19e02f": {
+   "files": {
+    "map": "mcb19e02f.albedo.jpg",
+    "roughnessMap": "mcb19e02f.orm.jpg",
+    "normalMap": "mcb19e02f.normal.jpg"
+   },
+   "lib": "metal.ancient",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.5,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-vault"
+   ]
+  },
+  "yuni.ashlar.da900f4d": {
+   "files": {
+    "map": "mda900f4d.albedo.jpg",
+    "roughnessMap": "mda900f4d.orm.jpg",
+    "normalMap": "mda900f4d.normal.jpg"
+   },
+   "lib": "stone.sandstone.ashlar",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault"
+   ]
+  },
+  "yuni.awhite.456924d1": {
+   "files": {
+    "map": "m456924d1.albedo.jpg",
+    "roughnessMap": "m456924d1.orm.jpg",
+    "normalMap": "m456924d1.normal.jpg"
+   },
+   "lib": "metal.ancient.white",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.25,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.baize.ee579d8d": {
+   "files": {
+    "map": "mee579d8d.albedo.jpg",
+    "roughnessMap": "mee579d8d.orm.jpg",
+    "normalMap": "mee579d8d.normal.jpg"
+   },
+   "lib": "cloth.felt",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies"
+   ]
+  },
   "yuni.band.46ab7d15": {
    "files": {
     "map": "m46ab7d15.albedo.jpg",
@@ -18291,7 +18498,132 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-works"
+   ]
+  },
+  "yuni.basalt.c9de7396": {
+   "files": {
+    "map": "mc9de7396.albedo.jpg",
+    "roughnessMap": "mc9de7396.orm.jpg",
+    "normalMap": "mc9de7396.normal.jpg"
+   },
+   "lib": "rock.basalt.vesicular",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus"
+   ]
+  },
+  "yuni.blast.7ebfe340": {
+   "files": {
+    "map": "m7ebfe340.albedo.jpg",
+    "roughnessMap": "m7ebfe340.orm.jpg",
+    "normalMap": "m7ebfe340.normal.jpg"
+   },
+   "lib": "metal.door.blast",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.55,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault"
+   ]
+  },
+  "yuni.boards.b3609c90": {
+   "files": {
+    "map": "mb3609c90.albedo.jpg",
+    "roughnessMap": "mb3609c90.orm.jpg",
+    "normalMap": "mb3609c90.normal.jpg"
+   },
+   "lib": "wood.old_wooden_floor_02",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.bone.b3f38cf5": {
+   "files": {
+    "map": "mb3f38cf5.albedo.jpg",
+    "roughnessMap": "mb3f38cf5.orm.jpg",
+    "normalMap": "mb3f38cf5.normal.jpg"
+   },
+   "lib": "organic.bone",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-rangers",
+    "yuni-vault"
+   ]
+  },
+  "yuni.brass.78e07594": {
+   "files": {
+    "map": "m78e07594.albedo.jpg",
+    "roughnessMap": "m78e07594.orm.jpg",
+    "normalMap": "m78e07594.normal.jpg"
+   },
+   "lib": "metal.brass.burnished",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.9,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.brick.157c7fb1": {
@@ -18313,7 +18645,9 @@
    },
    "native": true,
    "packs": [
-    "industry-furnaces"
+    "industry-furnaces",
+    "yuni-campus",
+    "yuni-works"
    ]
   },
   "yuni.bronze.4f9e1fa8": {
@@ -18339,7 +18673,108 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault"
+   ]
+  },
+  "yuni.burlap.20c645d1": {
+   "files": {
+    "map": "m20c645d1.albedo.jpg",
+    "roughnessMap": "m20c645d1.orm.jpg",
+    "normalMap": "m20c645d1.normal.jpg"
+   },
+   "lib": "cloth.weave.burlap",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-rangers"
+   ]
+  },
+  "yuni.cable.b8b289ec": {
+   "files": {
+    "map": "mb8b289ec.albedo.jpg",
+    "roughnessMap": "mb8b289ec.orm.jpg",
+    "normalMap": "mb8b289ec.normal.jpg"
+   },
+   "lib": "cyber.cable.bundle",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.05,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-vault"
+   ]
+  },
+  "yuni.canvas.471c4f8c": {
+   "files": {
+    "map": "m471c4f8c.albedo.jpg",
+    "roughnessMap": "m471c4f8c.orm.jpg",
+    "normalMap": "m471c4f8c.normal.jpg"
+   },
+   "lib": "cloth.canvas",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers"
+   ]
+  },
+  "yuni.ceramicw.a8223304": {
+   "files": {
+    "map": "ma8223304.albedo.jpg",
+    "roughnessMap": "ma8223304.orm.jpg",
+    "normalMap": "ma8223304.normal.jpg"
+   },
+   "lib": "cyber.ceramic.surgical",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.cloth.f9f284e5": {
@@ -18364,7 +18799,179 @@
     "civic-trade",
     "industry-furnaces",
     "industry-transport",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.concrete.d3b20fdb": {
+   "files": {
+    "map": "md3b20fdb.albedo.jpg",
+    "roughnessMap": "md3b20fdb.orm.jpg",
+    "normalMap": "md3b20fdb.normal.jpg"
+   },
+   "lib": "concrete.ancient",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.concrete_b.fa050295": {
+   "files": {
+    "map": "mfa050295.albedo.jpg",
+    "roughnessMap": "mfa050295.orm.jpg",
+    "normalMap": "mfa050295.normal.jpg"
+   },
+   "lib": "concrete.ancient.b",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.copper.aeb0ce3f": {
+   "files": {
+    "map": "maeb0ce3f.albedo.jpg",
+    "roughnessMap": "maeb0ce3f.orm.jpg",
+    "normalMap": "maeb0ce3f.normal.jpg"
+   },
+   "lib": "metal.copper.weathered.streaked",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.85,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.cut.264750dd": {
+   "files": {
+    "map": "m264750dd.albedo.jpg",
+    "roughnessMap": "m264750dd.orm.jpg",
+    "normalMap": "m264750dd.normal.jpg"
+   },
+   "lib": "stone.cut",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.deck.6326bf70": {
+   "files": {
+    "map": "m6326bf70.albedo.jpg",
+    "roughnessMap": "m6326bf70.orm.jpg",
+    "normalMap": "m6326bf70.normal.jpg"
+   },
+   "lib": "metal.deck.hangar",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.5,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault"
+   ]
+  },
+  "yuni.dirt.6ffe53bd": {
+   "files": {
+    "map": "m6ffe53bd.albedo.jpg",
+    "roughnessMap": "m6ffe53bd.orm.jpg",
+    "normalMap": "m6ffe53bd.normal.jpg"
+   },
+   "lib": "ground.dirt",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.dsteel.b36b6e33": {
+   "files": {
+    "map": "mb36b6e33.albedo.jpg",
+    "roughnessMap": "mb36b6e33.orm.jpg",
+    "normalMap": "mb36b6e33.normal.jpg"
+   },
+   "lib": "metal.titanium",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.8,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.earth.3e913a18": {
@@ -18390,7 +18997,34 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-works"
+   ]
+  },
+  "yuni.enamel.dd9172c2": {
+   "files": {
+    "map": "mdd9172c2.albedo.jpg",
+    "roughnessMap": "mdd9172c2.orm.jpg",
+    "normalMap": "mdd9172c2.normal.jpg"
+   },
+   "lib": "metal.enamel.scoured",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.1,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault"
    ]
   },
   "yuni.fabric.837eef76": {
@@ -18415,7 +19049,13 @@
     "civic-trade",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.felt.fdae33a2": {
@@ -18439,7 +19079,35 @@
    "packs": [
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault"
+   ]
+  },
+  "yuni.flag.857c8104": {
+   "files": {
+    "map": "m857c8104.albedo.jpg",
+    "roughnessMap": "m857c8104.orm.jpg",
+    "normalMap": "m857c8104.normal.jpg"
+   },
+   "lib": "paving.flagstone",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus"
    ]
   },
   "yuni.floor.0cb480dc": {
@@ -18465,7 +19133,35 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.gilt.925e077b": {
+   "files": {
+    "map": "m925e077b.albedo.jpg",
+    "roughnessMap": "m925e077b.orm.jpg",
+    "normalMap": "m925e077b.normal.jpg"
+   },
+   "lib": "metal.gilt.leaf",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.9,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus"
    ]
   },
   "yuni.glaze.29316c09": {
@@ -18493,6 +19189,168 @@
     "trades-yuni-yeti"
    ]
   },
+  "yuni.glaze.2d708066": {
+   "files": {
+    "map": "m2d708066.albedo.jpg",
+    "roughnessMap": "m2d708066.orm.jpg",
+    "normalMap": "m2d708066.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.glazed_fire.bfee99ef": {
+   "files": {
+    "map": "mbfee99ef.albedo.jpg",
+    "roughnessMap": "mbfee99ef.orm.jpg",
+    "normalMap": "mbfee99ef.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies"
+   ]
+  },
+  "yuni.glazed_sea.d185b328": {
+   "files": {
+    "map": "md185b328.albedo.jpg",
+    "roughnessMap": "md185b328.orm.jpg",
+    "normalMap": "md185b328.normal.jpg"
+   },
+   "lib": "ceramic.glaze",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.grate.5869d182": {
+   "files": {
+    "map": "m5869d182.albedo.jpg",
+    "roughnessMap": "m5869d182.orm.jpg",
+    "normalMap": "m5869d182.normal.jpg"
+   },
+   "lib": "metal.stylized.grate.mesh",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.7,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.gravel.7a9b77ad": {
+   "files": {
+    "map": "m7a9b77ad.albedo.jpg",
+    "roughnessMap": "m7a9b77ad.orm.jpg",
+    "normalMap": "m7a9b77ad.normal.jpg"
+   },
+   "lib": "ground.gravel042",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-works"
+   ]
+  },
+  "yuni.hazard.1cc213ab": {
+   "files": {
+    "map": "m1cc213ab.albedo.jpg",
+    "roughnessMap": "m1cc213ab.orm.jpg",
+    "normalMap": "m1cc213ab.normal.jpg"
+   },
+   "lib": "cyber.stripe.hazard",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.05,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.hextile.38cc29be": {
+   "files": {
+    "map": "m38cc29be.albedo.jpg",
+    "roughnessMap": "m38cc29be.orm.jpg",
+    "normalMap": "m38cc29be.normal.jpg"
+   },
+   "lib": "tile.hex.ceramic",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault"
+   ]
+  },
   "yuni.hide.bc3a3dab": {
    "files": {
     "map": "mbc3a3dab.albedo.jpg",
@@ -18515,7 +19373,38 @@
     "civic-trade",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.iron.ffa91182": {
+   "files": {
+    "map": "mffa91182.albedo.jpg",
+    "roughnessMap": "mffa91182.orm.jpg",
+    "normalMap": "mffa91182.normal.jpg"
+   },
+   "lib": "metal.iron",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.75,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.lamp.4f9e1fa8": {
@@ -18541,7 +19430,84 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.leather.491e9c7d": {
+   "files": {
+    "map": "m491e9c7d.albedo.jpg",
+    "roughnessMap": "m491e9c7d.orm.jpg",
+    "normalMap": "m491e9c7d.normal.jpg"
+   },
+   "lib": "leather.polished",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-rangers",
+    "yuni-vault"
+   ]
+  },
+  "yuni.limewhite.9644549a": {
+   "files": {
+    "map": "m9644549a.albedo.jpg",
+    "roughnessMap": "m9644549a.orm.jpg",
+    "normalMap": "m9644549a.normal.jpg"
+   },
+   "lib": "plaster.white_stucco_02",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault"
+   ]
+  },
+  "yuni.lining.452bca1b": {
+   "files": {
+    "map": "m452bca1b.albedo.jpg",
+    "roughnessMap": "m452bca1b.orm.jpg",
+    "normalMap": "m452bca1b.normal.jpg"
+   },
+   "lib": "concrete.lining.segment.bolted",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault"
    ]
   },
   "yuni.liquid.e12f0226": {
@@ -18565,7 +19531,56 @@
    "packs": [
     "industry-furnaces",
     "industry-transport",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-works"
+   ]
+  },
+  "yuni.mahogany.e822ac17": {
+   "files": {
+    "map": "me822ac17.albedo.jpg",
+    "roughnessMap": "me822ac17.orm.jpg",
+    "normalMap": "me822ac17.normal.jpg"
+   },
+   "lib": "wood.mahogany",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-vault"
+   ]
+  },
+  "yuni.marble.0013289a": {
+   "files": {
+    "map": "m0013289a.albedo.jpg",
+    "roughnessMap": "m0013289a.orm.jpg",
+    "normalMap": "m0013289a.normal.jpg"
+   },
+   "lib": "stone.marble.ashlar",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies"
    ]
   },
   "yuni.mat.c6b1e591": {
@@ -18613,7 +19628,13 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.mosaic.c38f689d": {
@@ -18636,6 +19657,168 @@
    "native": true,
    "packs": [
     "trades-yuni-yeti"
+   ]
+  },
+  "yuni.mosaicfloor.9dff728a": {
+   "files": {
+    "map": "m9dff728a.albedo.jpg",
+    "roughnessMap": "m9dff728a.orm.jpg",
+    "normalMap": "m9dff728a.normal.jpg"
+   },
+   "lib": "paving.old_mosaic_floor",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.mudbrick.fc6dd766": {
+   "files": {
+    "map": "mfc6dd766.albedo.jpg",
+    "roughnessMap": "mfc6dd766.orm.jpg",
+    "normalMap": "mfc6dd766.normal.jpg"
+   },
+   "lib": "brick.mud.coursed",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-works"
+   ]
+  },
+  "yuni.oak.26b6df27": {
+   "files": {
+    "map": "m26b6df27.albedo.jpg",
+    "roughnessMap": "m26b6df27.orm.jpg",
+    "normalMap": "m26b6df27.normal.jpg"
+   },
+   "lib": "wood.timber",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.ochre.959ec4b6": {
+   "files": {
+    "map": "m959ec4b6.albedo.jpg",
+    "roughnessMap": "m959ec4b6.orm.jpg",
+    "normalMap": "m959ec4b6.normal.jpg"
+   },
+   "lib": "plaster.ochre",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies"
+   ]
+  },
+  "yuni.oilskin.d7c3fd53": {
+   "files": {
+    "map": "md7c3fd53.albedo.jpg",
+    "roughnessMap": "md7c3fd53.orm.jpg",
+    "normalMap": "md7c3fd53.normal.jpg"
+   },
+   "lib": "cloth.canvas.oiled",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus"
+   ]
+  },
+  "yuni.painted.b963eefb": {
+   "files": {
+    "map": "mb963eefb.albedo.jpg",
+    "roughnessMap": "mb963eefb.orm.jpg",
+    "normalMap": "mb963eefb.normal.jpg"
+   },
+   "lib": "metal.painted.chipped",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.2,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.paintwood.bd1c5970": {
+   "files": {
+    "map": "mbd1c5970.albedo.jpg",
+    "roughnessMap": "mbd1c5970.orm.jpg",
+    "normalMap": "mbd1c5970.normal.jpg"
+   },
+   "lib": "wood.painted",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies"
    ]
   },
   "yuni.palm.69f8b920": {
@@ -18707,7 +19890,38 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.plastic.612b4caf": {
+   "files": {
+    "map": "m612b4caf.albedo.jpg",
+    "roughnessMap": "m612b4caf.orm.jpg",
+    "normalMap": "m612b4caf.normal.jpg"
+   },
+   "lib": "plastic.moulded",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.plinth.74e62733": {
@@ -18733,7 +19947,11 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-works"
    ]
   },
   "yuni.pot.042e1fa5": {
@@ -18755,7 +19973,174 @@
    },
    "native": true,
    "packs": [
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-works"
+   ]
+  },
+  "yuni.render.da28c926": {
+   "files": {
+    "map": "mda28c926.albedo.jpg",
+    "roughnessMap": "mda28c926.orm.jpg",
+    "normalMap": "mda28c926.normal.jpg"
+   },
+   "lib": "stone.rendered",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-works"
+   ]
+  },
+  "yuni.render_fire.319d676a": {
+   "files": {
+    "map": "m319d676a.albedo.jpg",
+    "roughnessMap": "m319d676a.orm.jpg",
+    "normalMap": "m319d676a.normal.jpg"
+   },
+   "lib": "stone.rendered",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.render_night.7ac63238": {
+   "files": {
+    "map": "m7ac63238.albedo.jpg",
+    "roughnessMap": "m7ac63238.orm.jpg",
+    "normalMap": "m7ac63238.normal.jpg"
+   },
+   "lib": "stone.rendered",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.render_orchard.38d5822c": {
+   "files": {
+    "map": "m38d5822c.albedo.jpg",
+    "roughnessMap": "m38d5822c.orm.jpg",
+    "normalMap": "m38d5822c.normal.jpg"
+   },
+   "lib": "stone.rendered",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.render_sea.57a570b3": {
+   "files": {
+    "map": "m57a570b3.albedo.jpg",
+    "roughnessMap": "m57a570b3.orm.jpg",
+    "normalMap": "m57a570b3.normal.jpg"
+   },
+   "lib": "stone.rendered",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.render_sugar.08a22e06": {
+   "files": {
+    "map": "m08a22e06.albedo.jpg",
+    "roughnessMap": "m08a22e06.orm.jpg",
+    "normalMap": "m08a22e06.normal.jpg"
+   },
+   "lib": "stone.rendered",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.rock.2e3c12fd": {
+   "files": {
+    "map": "m2e3c12fd.albedo.jpg",
+    "roughnessMap": "m2e3c12fd.orm.jpg",
+    "normalMap": "m2e3c12fd.normal.jpg"
+   },
+   "lib": "rock.sandstone",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.rock.f299aebf": {
@@ -18803,7 +20188,153 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.rope.b23cfccd": {
+   "files": {
+    "map": "mb23cfccd.albedo.jpg",
+    "roughnessMap": "mb23cfccd.orm.jpg",
+    "normalMap": "mb23cfccd.normal.jpg"
+   },
+   "lib": "fibre.rope.twist",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault"
+   ]
+  },
+  "yuni.rubber.81c33b56": {
+   "files": {
+    "map": "m81c33b56.albedo.jpg",
+    "roughnessMap": "m81c33b56.orm.jpg",
+    "normalMap": "m81c33b56.normal.jpg"
+   },
+   "lib": "rubber.tyre",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus"
+   ]
+  },
+  "yuni.rust.85921753": {
+   "files": {
+    "map": "m85921753.albedo.jpg",
+    "roughnessMap": "m85921753.orm.jpg",
+    "normalMap": "m85921753.normal.jpg"
+   },
+   "lib": "metal.rust.plate",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.45,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.slab.0864530d": {
+   "files": {
+    "map": "m0864530d.albedo.jpg",
+    "roughnessMap": "m0864530d.orm.jpg",
+    "normalMap": "m0864530d.normal.jpg"
+   },
+   "lib": "concrete.slab",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.spalled.005d6b8f": {
+   "files": {
+    "map": "m005d6b8f.albedo.jpg",
+    "roughnessMap": "m005d6b8f.orm.jpg",
+    "normalMap": "m005d6b8f.normal.jpg"
+   },
+   "lib": "concrete.lining.spalled",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-vault"
+   ]
+  },
+  "yuni.steel.ed8c0703": {
+   "files": {
+    "map": "med8c0703.albedo.jpg",
+    "roughnessMap": "med8c0703.orm.jpg",
+    "normalMap": "med8c0703.normal.jpg"
+   },
+   "lib": "metal.steel.brushed",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.85,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.stone.eee74da3": {
@@ -18826,7 +20357,82 @@
    "native": true,
    "packs": [
     "industry-furnaces",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-works"
+   ]
+  },
+  "yuni.stripe.6f75389d": {
+   "files": {
+    "map": "m6f75389d.albedo.jpg",
+    "roughnessMap": "m6f75389d.orm.jpg",
+    "normalMap": "m6f75389d.normal.jpg"
+   },
+   "lib": "cloth.canvas.striped",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.terracotta.4dd2f436": {
+   "files": {
+    "map": "m4dd2f436.albedo.jpg",
+    "roughnessMap": "m4dd2f436.orm.jpg",
+    "normalMap": "m4dd2f436.normal.jpg"
+   },
+   "lib": "ceramic.terracotta",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus"
+   ]
+  },
+  "yuni.terrazzo.782d7503": {
+   "files": {
+    "map": "m782d7503.albedo.jpg",
+    "roughnessMap": "m782d7503.orm.jpg",
+    "normalMap": "m782d7503.normal.jpg"
+   },
+   "lib": "paving.marble_mosaic_tiles",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.thatch.90e6fcdf": {
@@ -18874,7 +20480,266 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
+   ]
+  },
+  "yuni.tin.5dd90e88": {
+   "files": {
+    "map": "m5dd90e88.albedo.jpg",
+    "roughnessMap": "m5dd90e88.orm.jpg",
+    "normalMap": "m5dd90e88.normal.jpg"
+   },
+   "lib": "metal.tin.patchwork",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.6,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies"
+   ]
+  },
+  "yuni.tren2_fire.5c2c0d25": {
+   "files": {
+    "map": "m5c2c0d25.albedo.jpg",
+    "roughnessMap": "m5c2c0d25.orm.jpg",
+    "normalMap": "m5c2c0d25.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren2_night.b745eff0": {
+   "files": {
+    "map": "mb745eff0.albedo.jpg",
+    "roughnessMap": "mb745eff0.orm.jpg",
+    "normalMap": "mb745eff0.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren2_orchard.f3c8ff60": {
+   "files": {
+    "map": "mf3c8ff60.albedo.jpg",
+    "roughnessMap": "mf3c8ff60.orm.jpg",
+    "normalMap": "mf3c8ff60.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren2_sea.895b442a": {
+   "files": {
+    "map": "m895b442a.albedo.jpg",
+    "roughnessMap": "m895b442a.orm.jpg",
+    "normalMap": "m895b442a.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren2_sugar.b8d2f0a2": {
+   "files": {
+    "map": "mb8d2f0a2.albedo.jpg",
+    "roughnessMap": "mb8d2f0a2.orm.jpg",
+    "normalMap": "mb8d2f0a2.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren_fire.652478d3": {
+   "files": {
+    "map": "m652478d3.albedo.jpg",
+    "roughnessMap": "m652478d3.orm.jpg",
+    "normalMap": "m652478d3.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren_night.3c6c3430": {
+   "files": {
+    "map": "m3c6c3430.albedo.jpg",
+    "roughnessMap": "m3c6c3430.orm.jpg",
+    "normalMap": "m3c6c3430.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren_orchard.2ba2e212": {
+   "files": {
+    "map": "m2ba2e212.albedo.jpg",
+    "roughnessMap": "m2ba2e212.orm.jpg",
+    "normalMap": "m2ba2e212.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren_sea.1d3389bb": {
+   "files": {
+    "map": "m1d3389bb.albedo.jpg",
+    "roughnessMap": "m1d3389bb.orm.jpg",
+    "normalMap": "m1d3389bb.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
+   ]
+  },
+  "yuni.tren_sugar.825ff1ab": {
+   "files": {
+    "map": "m825ff1ab.albedo.jpg",
+    "roughnessMap": "m825ff1ab.orm.jpg",
+    "normalMap": "m825ff1ab.normal.jpg"
+   },
+   "lib": "mosaic.trencadis",
+   "scale": [
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "normalScale": 1.0,
+   "size": 512,
+   "tint": {
+    "mean": 0.5
+   },
+   "native": true,
+   "packs": [
+    "yuni-campus",
+    "yuni-flamboyant"
    ]
   },
   "yuni.trim.a3f9da25": {
@@ -18900,7 +20765,12 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.wall.4bed182c": {
@@ -18925,7 +20795,11 @@
     "civic-trade",
     "industry-furnaces",
     "industry-transport",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-works"
    ]
   },
   "yuni.wall_in.4292b19f": {
@@ -18951,7 +20825,13 @@
     "industry-furnaces",
     "industry-transport",
     "penal-cableway",
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-archies",
+    "yuni-campus",
+    "yuni-flamboyant",
+    "yuni-rangers",
+    "yuni-vault",
+    "yuni-works"
    ]
   },
   "yuni.white.571efed4": {
@@ -18973,7 +20853,10 @@
    },
    "native": true,
    "packs": [
-    "trades-yuni-yeti"
+    "trades-yuni-yeti",
+    "yuni-campus",
+    "yuni-rangers",
+    "yuni-works"
    ]
   },
   "zeijani.band.cd01bc35": {
