@@ -377,6 +377,8 @@ static func _far_material() -> ShaderMaterial:
 ## step of the house is every colour at its coarsest within that error. --no-colour-lods: the whole at once, as before (A/B)
 const FAR_LOD_M: Array[float] = [0.12, 0.25, 0.5, 1.0, 2.0, 4.0]   # the steps' errors
 const FAR_KEEP := 0.8
+# timed 3 runs each against --no-colour-lods (noon, theodiga / theodiga-walls): 14% / 12% fewer triangles, GPU 25.1 against 25.7 ms and
+# 27.2 against 27.9 ms on average, inside the 4-7 ms the runs drift: no gain shown
 const FAR_LOD_BIAS := 0.5   # a step is taken at 2 px of error for the screen's 1 (the stills agree; at 3 px the window trim goes)
 
 
