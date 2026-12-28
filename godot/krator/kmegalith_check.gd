@@ -19,8 +19,8 @@ var _open := false
 
 
 func tri(key: String, a: Vector3, b: Vector3, c: Vector3, n: Vector3, uva := Vector2.ZERO, uvb := Vector2.ZERO, uvc := Vector2.ZERO,
-		na := Vector3.ZERO, nb := Vector3.ZERO, nc := Vector3.ZERO) -> void:
-	super.tri(key, a, b, c, n, uva, uvb, uvc, na, nb, nc)
+		na := Vector3.ZERO, nb := Vector3.ZERO, nc := Vector3.ZERO, u2a := Vector2.ZERO, u2b := Vector2.ZERO, u2c := Vector2.ZERO) -> void:
+	super.tri(key, a, b, c, n, uva, uvb, uvc, na, nb, nc, u2a, u2b, u2c)
 	if not _open:
 		pieces.append({"key": key, "v": []})
 	var t := xf()
