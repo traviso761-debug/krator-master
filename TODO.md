@@ -173,6 +173,10 @@ people with no hinterland** — should Jabal have one, or does it eat Xanadu's b
 
 ## With the next sim work *(the owner, 2026-12-24)*
 
+- **BF-16 (the Fourth Dynasty) and BF-17 (the Halved): their outlaw templates** (2026-12-14; folded 2026-12-28 from the dam-basin
+  exiles' branch, whose camps, kit pieces and tents are in): add the `SIM.OUTLAW_TEMPLATES` rows given in
+  `core/camp/outlaws/PLAN-DAM-BASIN-EXILES.md` section 5 to `core/simulation/77-sim-6-outlaws.js` and raise `test-outlaws.js`'s
+  template count. Their buildings (`kits/eternian/extra/bandits`, `kits/yonni/extra/bandits`) are not in Godot's kit packs yet.
 - **A worker whose work is a clip that plays once does it once, then stands until the next task.** (Until 2026-12-28 they
   walked on the spot after it; the crowd puts whoever stands back to `idle` now, in the towns' pool too.) The five towns
   that say what somebody is at (`e["doing"]`: Battered Port, Erewhon, Esper, the isles, Loj Twenny) play such a clip again

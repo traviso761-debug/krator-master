@@ -53,7 +53,12 @@ except Exception:
     pass
 
 KIT_ID = 'yonni'
-OUT = os.path.join(DIST, KIT_ID + '.html')
+# THE DAM-BASIN EXILES (core/camp/outlaws/PLAN-DAM-BASIN-EXILES.md, BF-17; 2026-12-14): python3 build.py --bandits writes
+# dist/yonni-bandits.html: the kit with core/space, core/camp (its numbered fragments, the shared outlaw HQ 52 among them) and
+# BF-17's record (core/camp/outlaws/59b), the Halved's pieces (extra/bandits/74) and the page's rows (extra/bandits/89, in place
+# of src/89-rows.js). Its manifest is build-manifest-bandits.json; the sheet is unchanged.
+BANDITS = '--bandits' in sys.argv
+OUT = os.path.join(DIST, KIT_ID + ('-bandits.html' if BANDITS else '.html'))
 TEX_DIR = os.path.join(HERE, 'tex')
 OWN_FURN = os.path.join(HERE, 'yonni_furniture.js')
 CORE_DIRS = [os.path.join(ROOT, 'core', *d.split('/')) for d in (
@@ -162,6 +167,15 @@ def sources():
     paths.update(RESOURCES)
     if os.path.isdir(SRC):
         paths.update({f: os.path.join(SRC, f) for f in os.listdir(SRC) if f[0].isdigit()})
+    if BANDITS:   # build.py --bandits: core/space, core/camp and BF-17's record, the Halved's pieces, the page's rows
+        camp = os.path.join(ROOT, 'core', 'camp')
+        extra = {'20-core-space.js': os.path.join(ROOT, 'core', 'space', '20-core-space.js'),
+                 '59b-camp-halved.js': os.path.join(camp, 'outlaws', '59b-camp-halved.js')}
+        extra.update({f: os.path.join(camp, f) for f in os.listdir(camp) if re.match(r'\d\d-camp-.*\.js$', f)})
+        paths.update(extra); core.update(extra)
+        bd = os.path.join(HERE, 'extra', 'bandits')
+        paths.update({f: os.path.join(bd, f) for f in os.listdir(bd) if f[0].isdigit() and f.endswith('.js')})
+        paths.pop('89-rows.js', None)
     return paths, core
 
 
@@ -231,7 +245,7 @@ def main():
         html = _mp.write_sidecar(SIDE, html, os.path.dirname(OUT), KIT_ID + '.tex.js', prune=False)
     with open(OUT, 'w', encoding='utf-8', newline='\n') as fh:
         fh.write(html)
-    with open(os.path.join(HERE, 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
+    with open(os.path.join(HERE, 'build-manifest-bandits.json' if BANDITS else 'build-manifest.json'), 'w', encoding='utf-8', newline='\n') as fh:
         json.dump({f: hashlib.sha1(bodies[f].encode('utf-8')).hexdigest()[:12] for f in files}, fh, indent=1, sort_keys=True)
         fh.write('\n')
     body = html.rsplit('<script>', 1)[1].rsplit('</script>', 1)[0]

@@ -78,6 +78,24 @@ ASSERT_JS = r"""()=>{
 }"""
 
 
+# build.py --bandits (dist/yonni-bandits.html): BF-17 the Halved (extra/bandits/74). The sheet's own checks that need the whole
+# kit (every def placed, the Voth trades, the mines' sources, the livestock's life records) are left to dist/yonni.html; every
+# khv_ def placed, and the HQ drawn from the record: KCAMP.halved.hq() whole at every stage, and each of its slots' pieces drawn
+# inside khv_monomer (core/camp/outlaws/PLAN-DAM-BASIN-EXILES.md X2)
+BANDITS = any(os.path.basename(x).startswith('yonni-bandits') for x in sys.argv[1:])
+BANDIT_SKIP = {'kit-coverage', 'voth-trades', 'mine-sources', 'life-records'}
+BANDITS_JS = r"""()=>{const A=window._api,R=[],H=KCAMP.halved;
+ const miss=A.kitCoverage().filter(k=>/^khv_/.test(k));
+ R.push({name:'kit-coverage',ok:!miss.length,detail:miss.length?'not placed: '+miss.join(', '):'every khv_ def placed (the bandits page lays out only those; the sheet is dist/yonni.html)'});
+ const bad=['established','foothold','surge','queened','anointed','shattered'].map(st=>[st,H.hq({id:'khv-hq',world:0,stage:st})]).filter(x=>x[1].faults.length);
+ R.push({name:'hq-record',ok:!bad.length,detail:bad.length?bad.map(x=>x[0]+': '+x[1].faults.join('; ')).join(' | '):'KCAMP.halved.hq whole at all six stages'});
+ const hq=A.REG.find(r=>r.key==='khv_monomer'),rec=H.hq({id:'khv-hq',world:0,stage:'established'});
+ const want=[...new Set(rec.slots.filter(s=>s.fill&&s.fill.fill==='piece').map(s=>s.fill.key))];
+ const inside=new Set(A.REG.filter(r=>hq&&r.parent===hq).map(r=>r.key)),lack=want.filter(k=>!inside.has(k));
+ R.push({name:'hq-drawn-from-record',ok:!!hq&&!lack.length,detail:!hq?'no khv_monomer':lack.length?'slot pieces not drawn in the HQ: '+lack.join(', '):want.length+' slot pieces drawn where the record lays them: '+want.join(', ')});
+ return R;}"""
+
+
 async def run(a):
     os.makedirs(a.out, exist_ok=True)
     bad = False
@@ -103,7 +121,10 @@ async def run(a):
         for x in errs[:8]:
             print('pageerror:', x)
         if a.assert_:
-            for r in await pg.evaluate(ASSERT_JS):
+            res = await pg.evaluate(ASSERT_JS)
+            if BANDITS:   # build.py --bandits: the Halved's pieces and their HQ from the record
+                res = [r for r in res if r['name'] not in BANDIT_SKIP] + await pg.evaluate(BANDITS_JS)
+            for r in res:
                 print(('PASS ' if r['ok'] else 'FAIL ') + r['name'] + ' - ' + r['detail'][:700])
                 bad |= not r['ok']
         if a.cut:
