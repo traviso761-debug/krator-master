@@ -342,7 +342,7 @@ func _ablate_start() -> void:
 	# --ablate=keys: the steps of --ablate-keys alone, each with a baseline beside it; a key named again is measured again
 	# (hide:<path>[+<path>] the nodes at those paths under the anchor hidden, noshadow:<path>[+...] casting no shadow)
 	# what limits the frame (2026-12-26): scale:<k> the 3D drawn at k of its size, the mesh LODs held as they were, so the
-	# pixels alone fall; up:<bilinear|fsr1|fsr2>:<k> the same through that upscaler (fsr2 without MSAA: it smooths over frames itself); lodpx:<px> coarser meshes, so the triangles alone fall; atlas:<px> the sun's shadow map that size;
+	# pixels alone fall; up:<bilinear|fsr1|fsr2>:<k> the same through that upscaler (<k> of the window; fsr2 without MSAA: it smooths over frames itself, the others with 2x); lodpx:<px> coarser meshes, so the triangles alone fall; atlas:<px> the sun's shadow map that size;
 	# sunshadows no shadow from any directional light, set after the scene's own frame (sun_shadow is set back by it);
 	# unshaded every surface without light. What the sun's shadows cost: shdist:<m> their reach, shblend:0 no blending between
 	# the splits, shfilter:<0-5> the filter, splits2 two splits, noshadowin:<path>[+<path>] everything under those paths casting
@@ -467,9 +467,9 @@ func _setting(k: String, on: bool) -> void:
 			var um := k.get_slice(":", 1)
 			var uk := float(k.get_slice(":", 2))
 			vp.scaling_3d_mode = abl_saved[2] if on else {"fsr1": Viewport.SCALING_3D_MODE_FSR, "fsr2": Viewport.SCALING_3D_MODE_FSR2, "bilinear": Viewport.SCALING_3D_MODE_BILINEAR}[um]
-			vp.msaa_3d = abl_saved[3] if on or um != "fsr2" else Viewport.MSAA_DISABLED
-			vp.scaling_3d_scale = abl_saved[0] * (1.0 if on else uk)
-			vp.mesh_lod_threshold = abl_saved[1] * (1.0 if on else uk)
+			vp.msaa_3d = abl_saved[3] if on else (Viewport.MSAA_DISABLED if um == "fsr2" else Viewport.MSAA_2X)
+			vp.scaling_3d_scale = abl_saved[0] if on else uk   # of the window, whatever the look draws at
+			vp.mesh_lod_threshold = abl_saved[1] * (1.0 if on else uk / float(abl_saved[0]))
 		_ when k.begins_with("lodpx:"):
 			vp.mesh_lod_threshold = abl_saved[1] if on else float(k.substr(6))
 		_ when k.begins_with("atlas:"):

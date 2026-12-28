@@ -42,6 +42,10 @@ const SPHERE := {
 	# the wild plants' own mesh LOD threshold (xa_flora.gd _tile_pool), a coarser step than the land's and the towns' lod_px
 	# (the owner, 2026-12-28; about 1.1 ms at Theodiga); --plant-lod-px=<px> sets it, 0 the tier's lod_px as before
 	"plant_lod_px": 4.0,
+	# the high tier's 3D view drawn at this share of the window and rebuilt by FSR 2 from several frames, without MSAA (the
+	# owner, 2026-12-28; 2.4 to 5.7 ms of GPU, 1600x900). 1.0, or --aa=none, draws it whole with MSAA as before; any of --aa=,
+	# --scale=, --fsr1, --msaa= (KratorLook) wins
+	"fsr2_scale": 0.77,
 	"ssao_radius": 2.0, "ssao_intensity": 1.4, "ssao_light_affect": 0.22,
 	"glow_intensity": 0.55, "glow_bloom": 0.10, "glow_strength": 1.05, "glow_threshold": 0.85,
 	"agx_contrast": 1.08, "tonemap_white": 6.0,
@@ -76,6 +80,14 @@ static func plant_lod_bias(id: String, lod_px: float) -> float:
 		if a.begins_with("--plant-lod-px="):
 			px = float(a.get_slice("=", 1))
 	return lod_px / maxf(px, lod_px) if lod_px > 0.0 else 1.0
+
+
+## whether FSR 2 draws this look: the high tier alone, unless the command line chose its own scale or edges
+static func use_fsr2(s: Dictionary, look: Dictionary, args: PackedStringArray) -> bool:
+	for a: String in args:
+		if a == "--fsr1" or a.begins_with("--aa=") or a.begins_with("--scale=") or a.begins_with("--msaa="):
+			return false
+	return str(look.get("tier", "")) == "high" and float(s["fsr2_scale"]) < 1.0
 
 
 ## the per-channel curve: each channel's foot lifted to `lift`, its head to `gain`, a gentle S between
@@ -164,11 +176,18 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 		msaa_set = msaa_set or a.begins_with("--msaa=")
 	if not msaa_set:
 		look["msaa"] = mini(int(look.get("msaa", 4)), 2)
+	var fsr2 := use_fsr2(spec, look, OS.get_cmdline_user_args())
+	if fsr2:
+		look["aa"] = "fsr2"
+		look["scale"] = float(spec["fsr2_scale"])
+		look["msaa"] = 0
 	var env: Environment = sky.get("env")
 	var sun: DirectionalLight3D = sky.get("sun")
 	if env != null and sun != null:
 		KratorLookS.apply(look, env, sun, vp)
 		KratorLookS.apply_sky(look, sky)
+		if fsr2 and vp != null:   # the threshold counts drawn pixels: held at lod_px of the window's, so the meshes step where they did
+			vp.mesh_lod_threshold = float(look["lod_px"]) * float(look["scale"])
 	if env != null:
 		env.fog_aerial_perspective = float(spec["aerial"])
 		env.fog_sun_scatter = float(spec["fog_sun_scatter"])
