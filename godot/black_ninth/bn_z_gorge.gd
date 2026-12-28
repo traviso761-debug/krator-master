@@ -57,7 +57,7 @@ const NOTES := [
 	{"kind": "look", "id": "yaks", "name": "Two yaks", "say": "Look at the skulls", "sub": "On either side of the road", "at": [Vector3(34.6, -11.9, 128.9), Vector3(38.2, -11.9, 125.0)], "reach": 2.6,
 		"each": [[33.05, -13.0, 130.5, 34.65, -11.1, 131.85], [38.75, -13.0, 124.1, 40.35, -11.1, 125.5]],
 		"text": "*No. 543. Two yaks.* They were called Dust and Other Dust. They carried for the house for eleven years, and nobody could think how else to keep them on."},
-	{"kind": "look", "id": "word", "name": "A word on a stone", "say": "Read the stone", "sub": "One word, cut deep and gilt again every year", "p": Vector3(-2.9, -20.6, 84.4), "toward": Vector3(-3.6, -20.55, 84.4), "reach": 2.8, "box": [-3.75, -21.3, 83.35, -3.35, -19.8, 85.45],
+	{"kind": "look", "id": "word", "name": "A word on a stone", "say": "Read the stone", "sub": "One word, cut deep and gilt again every year", "p": Vector3(-2.7, -20.6, 89.2), "toward": Vector3(-4.45, -21.3, 87.65), "reach": 2.9, "box": [-5.8, -22.8, 86.3, -3.5, -20.6, 88.4],
 		"text": "*No. 559. A word.* It is *lepht,* left, and it is the only instruction that anybody is given here. One may as well begin. One puts that hand to the rock and keeps it there: up the stair, through the gate, round the house.\n\nWhatever goes wrong here goes wrong to the right."},
 	{"kind": "look", "id": "g0", "name": "The first of the eight", "say": "Look up", "sub": "Three eyes. They are open", "p": Vector3(-1.6, -17.9, 78.85), "toward": Vector3(-4.4, -3.4, 78.85), "reach": 2.5, "view": true,
 		"text": "*No. 545. The Flashing Eye,* who are scouts. Whoever cut the eight cut this one with his eyes closed, and for three hundred years it was thought a good joke.\n\nThe house has taken off his face and given him three that do not close."},
@@ -148,6 +148,7 @@ static func materials(m: RefCounted) -> void:
 			["hl.salt", "saltbush", 1.0, 3, 0.0, "6c7468", 0.5, 0.6], ["hl.thorn", "tumble", 1.0, 3, 0.0, "6a6052", 0.4, 0.6], ["hl.pine", "krummholz", 1.0, 2, 0.0, "7c8478", 0.3, 0.7], ["hl.yak", "beard", 2.0, 3, 0.0, "100e10", 0.3, 0.0]]:
 		m.call("add", row[0], Herbs.leaf(m, row, {"sway": 0.05 if float(row[2]) < 1.5 else 0.09}))
 	BnMats.variant(m, "n.rock", "n.rockr", {"rime": 0.20, "rime_from": Vector2(0.70, 0.98), "wet": 0.1})      # (what lies about: the wind keeps it bare)
+	BnMats.variant(m, "n.rock", "n.rockw", {"rime": 0.16, "rime_from": Vector2(0.80, 1.02), "wet": 0.0, "tile": 1.3, "beds": 0.9})      # (what somebody has piled)
 
 
 static func build(z: Node3D) -> void:
@@ -653,25 +654,25 @@ static func _forecourt(z: Node3D, k: Kit) -> void:
 
 
 # ------------------------------------------------------------------ what keeps one on the way
-## a rough stone (part): its middle the origin, a metre long along z, 0.36 high, 0.6 wide
+## a rough stone (part): its middle the origin, a metre long along z, 0.36 high, 0.6 wide. A slab that split along its bed and broke off anyhow at its ends
 static func _rough(k: Kit, v: int) -> String:
 	var nm := "rough_%d" % v
 	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)
-		var f := Crag.field(200 + v, 0.5)
-		var rows: Array = []
-		for i in 8:
-			var a := PI * i / 7.0
-			var row := PackedVector3Array()
-			for j in 13:
-				var b := TAU * (j % 12) / 12.0 + 0.26
+		var n := 7 + v % 3
+		var rings: Array = []
+		# (at each height the outline is another one: that is what leans its broken faces this way and that)
+		for q: Array in [[-0.18, 0.84, 1], [-0.125, 1.0, 2], [0.115 - 0.02 * (v % 2), 0.94, 3], [0.18, 0.80, 4]]:
+			var ring := PackedVector2Array()
+			for j in n:
+				var b := TAU * (j + 0.50 * (h1(j, v + 40) - 0.5)) / n + 0.3 * v
 				var c := V(cos(b), sin(b))
-				c /= pow(pow(absf(c.x), 5.0) + pow(absf(c.y), 5.0), 0.2)
-				var s := pow(sin(a), 0.42) if i > 0 and i < 7 else 0.0
-				var q := W(c.x * 0.30 * s, -signf(cos(a)) * pow(absf(cos(a)), 0.5) * 0.18, c.y * 0.50 * s)
-				row.append(q * (0.90 + 0.22 * f.get_noise_3dv(q * 1.6 + W(v * 3.0, 0, 0))))
-			rows.append(row)
-		p.sheet("n.dry", rows, true, -1.0)
+				c /= pow(pow(absf(c.x), 3.4) + pow(absf(c.y), 3.4), 1.0 / 3.4)
+				var far := 0.84 + 0.20 * h1(j, v + 60) + 0.07 * (h1(j, v * 9 + int(q[2])) - 0.5)
+				ring.append(V(c.x * 0.31, c.y * 0.51) * far * float(q[1]))
+			rings.append([ring, q[0]])
+		for j in 3:
+			p.taper("n.rockw", rings[j][0], rings[j][1], rings[j + 1][0], rings[j + 1][1], {"top": j == 2, "bot": j == 0})
 	return nm
 
 
@@ -706,6 +707,58 @@ static func _wall(k: Kit, pts: PackedVector3Array, n: int, seed: int, solid := t
 		keep_in(k, pts)
 
 
+## (for the turntable: a piece of wall, a cairn, and the six stones they are made of)
+static func stones(k: Kit) -> void:
+	_wall(k, PackedVector3Array([W(-2.6, 0, -0.8), W(1.4, 0, -0.8)]), 3, 300, false)
+	_cairn(k, W(0.6, 0.0, 0.9), 1.45, 34, 99)
+	for v in 6:
+		k.put(_rough(k, v), Transform3D(Basis(Vector3.UP, 0.5 * v), W(-2.6 + 0.45 * v, 0.17, 0.55 + 0.62 * (v % 2))))
+
+
+## what is left of a dry wall: blocks of every size, two abreast and leaning on one another, here a yard high and there a course, and the rest of them in the grass
+static func _ruin(k: Kit, pts: PackedVector3Array, hi: float, seed: int) -> void:
+	var tot := 0.0
+	for j in range(1, pts.size()):
+		tot += pts[j].distance_to(pts[j - 1])
+	var on := func(d: float) -> Array:      # [where, which way it runs]
+		var j := 1
+		while j < pts.size() - 1 and d > pts[j].distance_to(pts[j - 1]):
+			d -= pts[j].distance_to(pts[j - 1])
+			j += 1
+		var u := pts[j] - pts[j - 1]
+		return [pts[j - 1] + u.normalized() * minf(d, u.length()), V(u.x, u.z).normalized()]
+	var lay := func(p: Vector2, y: float, yaw: float, size: Vector3, i: int, tip: float) -> void:
+		var v := int(h1(i, seed + 40) * 4.0)
+		var b := Basis(Vector3.UP, yaw) * Basis(W(h1(i, seed + 41) - 0.5, 0.0, h1(i, seed + 42) - 0.5).normalized(), tip)
+		k.put(Crag.boulder(k, 0.32, 20 + v, "n.rockr", 0.90), Transform3D(b * Basis.from_scale(size / 0.60), W(p.x, y, p.y)))
+	var i := 0
+	var f := Crag.field(seed, 5.0)
+	for side: float in [-1.0, 1.0]:
+		var at := 0.0
+		while at < tot:
+			var q: Array = on.call(at)
+			var p: Vector3 = q[0]
+			var u: Vector2 = q[1]
+			var out := V(-u.y, u.x) * side
+			var ln := 0.30 + 0.42 * h1(i, seed + 1)
+			var h := hi * clampf(0.52 + 1.3 * f.get_noise_2d(at * 1.7, side * 0.4), 0.0, 1.0)      # (how much of it still stands here)
+			var y := Land.ground(p.x, p.z, true) - 0.06
+			var top := y
+			while top < y + h - 0.08:
+				var th := 0.17 + 0.13 * h1(i, seed + 2)
+				var off := out * (0.17 + 0.07 * (h1(i, seed + 3) - 0.5) - 0.05 * (top - y)) + u * 0.12 * (h1(i, seed + 4) - 0.5)
+				lay.call(V(p.x, p.z) + off, top + th * 0.5, atan2(u.x, u.y) + 0.5 * (h1(i, seed + 5) - 0.5), W(0.30 + 0.12 * h1(i, seed + 6), th * 1.12, ln * 1.10), i, 0.16 * h1(i, seed + 7))
+				top += th
+				i += 1
+			if h1(i, seed + 8) < 0.50:      # (and one that has rolled off)
+				var d := 0.45 + 1.15 * pow(h1(i, seed + 9), 1.6)
+				var g := V(p.x, p.z) + out * d + u * 0.4 * (h1(i, seed + 10) - 0.5)
+				var r := 0.16 + 0.24 * h1(i, seed + 11)
+				lay.call(g, Land.ground(g.x, g.y, true) + r * 0.22, TAU * h1(i, seed + 12), W(r * 1.5, r, r * 1.8), i + 900, 0.7 * h1(i, seed + 13))
+			i += 1
+			at += ln * 0.94
+
+
 static func keep_in(k: Kit, pts: PackedVector3Array, h := 3.0, t := 0.28) -> void:
 	for j in range(1, pts.size()):
 		var a := pts[j - 1]
@@ -734,7 +787,7 @@ static func _parapet(k: Kit) -> void:
 			var y := floor_of(j - 1)
 			_wall(k, PackedVector3Array([W(x, y, zf), W(maxf(x, x0) + 0.05, y, zf + 0.5), W(maxf(x, x0) + 0.05, y, zf + Land.LAND - 0.5), W(x0, y, zf + Land.LAND)]), 3, 340 + j)
 	# (at their left there is the stone they stand on; the last gap is under the lowest)
-	keep_in(k, PackedVector3Array([W(-3.9, -34.0, 212.8), W(-4.2, -34.0, 217.5)]))
+	keep_in(k, PackedVector3Array([W(-3.9, -34.0, 212.8), W(-3.95, -34.0, 216.9)]))
 
 
 # ------------------------------------------------------------------ the road
@@ -759,10 +812,10 @@ static func _road(z: Node3D, k: Kit) -> void:
 	keep_in(k, lf, 3.2, 0.2)
 	keep_in(k, PackedVector3Array([lf[-1], rt[-1]]), 3.2, 0.3)
 	# a wall that was once along the right of it, and what is left of it farther up
-	_wall(k, rt.slice(0, 4), 2, 360, false)
-	_wall(k, rt.slice(6, 9), 1, 366, false)
-	_wall(k, rt.slice(11, 13), 1, 369, false)
-	_wall(k, lf.slice(4, 6), 1, 372, false)
+	_ruin(k, rt.slice(0, 5), 1.05, 360)
+	_ruin(k, rt.slice(6, 10), 0.62, 366)
+	_ruin(k, rt.slice(11, 14), 0.48, 369)
+	_ruin(k, lf.slice(4, 7), 0.55, 372)
 	for j in rt.size():
 		for s in 2:
 			var a: Vector3 = (rt if s == 0 else lf)[j]
@@ -805,13 +858,17 @@ static func _road(z: Node3D, k: Kit) -> void:
 		k.sol_cyl(p, 0.09, 3.0)
 		for i in 5:
 			k.put(_rough(k, i), Transform3D(Basis(Vector3.UP, i * 1.3).scaled(Vector3.ONE * 0.55), p + W(cos(i * 1.257) * 0.26, 0.05, sin(i * 1.257) * 0.26)))
-	# the word, on a stone set in the wall at the foot of the stair
-	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), W(-3.50, -33.05, 214.4)))
-	k.bx("n.blk", -1.15, -1.0, -0.5, 1.15, 0.92, 0.10, 0.06, "nb")
-	k.panel(BnMats.sign(z.get("mats"), "lepht", V(1.84, 1.10), "stone"), W(-0.92, -0.30, 0.104), W(0.92, -0.30, 0.104), W(0.92, 0.80, 0.104), W(-0.92, 0.80, 0.104), Vector3.BACK)
+	# the word, on a stone that leans where the stair begins, on the left, and looks down the road at whoever is coming
+	k.push(Transform3D(Basis(Vector3.UP, 0.72) * Basis(Vector3.RIGHT, -0.11), W(-4.55, -34.0, 217.55)))
+	k.bx("n.blk", -1.06, -0.55, -0.40, 1.06, 1.10, 0.0, 0.055, "b")
+	k.panel(BnMats.sign(z.get("mats"), "lepht", V(1.96, 0.62), "stone"), W(-0.98, 0.32, 0.004), W(0.98, 0.32, 0.004), W(0.98, 0.94, 0.004), W(-0.98, 0.94, 0.004), Vector3.BACK)
+	k.sol_box(-1.06, -0.6, -0.40, 1.06, 1.10, 0.02)
+	for q: Array in [[-1.22, 0.10, 0.10, 0.62, 0.4], [-1.05, 0.02, 0.48, 0.44, 1.7], [1.10, 0.08, 0.10, 0.50, 0.9], [-0.35, 0.02, 0.42, 0.52, 1.5], [0.42, 0.01, 0.44, 0.60, 1.62], [0.95, -0.02, 0.56, 0.36, 0.2]]:
+		k.put(_rough(k, int(absf(float(q[0])) * 7.0) % 6), Transform3D(Basis(Vector3.UP, q[4]).scaled(Vector3.ONE * float(q[3])), W(q[0], q[1], q[2])))
 	k.pop()
-	k.sol_box(-4.2, -34.2, 213.2, -3.38, -32.1, 215.6)
-	O.light_butter(k, W(-3.46, -34.0, 213.0), 0.0, 1.4)
+	for q: Array in [[-4.42, 218.10, 1.5], [-3.82, 217.55, 1.3], [-3.70, 217.38, 1.1]]:
+		O.light_butter(k, W(q[0], -33.90, q[1]), 0.0, q[2])
+	z.call("omni", L(W(-3.55, -33.05, 218.75)), Color(1.0, 0.74, 0.44), 1.7, 4.4, {"spec": 0.35, "fog": 0.3, "att": 1.1})
 	# the cairn at its foot, on the right; and the stone one adds to it
 	var cp := W(2.35, -34.0, 220.3)
 	cp.y = Land.ground(cp.x, cp.z, true)
@@ -852,13 +909,24 @@ static func _hank(k: Kit, v: int) -> String:
 
 ## a heap of flat stones (h high, about n of them) with its middle at p
 static func _cairn(k: Kit, p: Vector3, h: float, n: int, seed: int) -> void:
-	for j in n:
-		var t := float(j) / n
-		var y := h * (1.0 - pow(1.0 - t, 1.5))
-		var r := lerpf(0.52, 0.03, pow(t, 0.75)) * (h / 1.3)
-		var a := j * 2.39996 + seed
-		var s := lerpf(0.62, 0.26, t) * (0.8 + 0.4 * h1(j, seed))
-		k.put(_rough(k, (j + seed) % 6), Transform3D(Basis(Vector3.UP, a + 1.2) * Basis(Vector3.BACK, 0.22 * (h1(j, seed + 1) - 0.5)).scaled(W(s, s * 0.8, s * 0.8)), p + W(cos(a) * r, y - 0.04, sin(a) * r)))
+	# course upon course, each a little smaller than the one it lies on and turned against it; at last one that stands by itself
+	var y := -0.05
+	var c := 0
+	var left := n * 2
+	while left > 1 and y < h * 0.9:
+		var t := clampf(y / h, 0.0, 1.0)
+		var s := lerpf(0.62, 0.34, t) * lerpf(0.75, 1.0, h / 1.45)
+		var r := 0.36 * pow(1.0 - t, 0.85) * h / 1.45
+		var m := 1 if r < 0.075 else maxi(2, roundi(TAU * (r + 0.10 * s) / (0.60 * s)))
+		for q in m:
+			var a := TAU * (q + 0.5 * (c % 2) + 0.25 * (h1(c * 9 + q, seed) - 0.5)) / m + seed
+			var at := W(sin(a), 0, cos(a)) * (r if m > 1 else 0.02)
+			var e := s * lerpf(0.88, 1.14, h1(c * 9 + q, seed + 2))
+			k.put(_rough(k, (c * 5 + q * 2 + seed) % 6), Transform3D(Basis(Vector3.UP, a + 0.35 * (h1(c * 7 + q, seed + 3) - 0.5)) * Basis(Vector3.RIGHT, 0.10 * (h1(c * 7 + q, seed + 4) - 0.4)).scaled(W(e, s * 0.86, e * 0.9)), p + at + W(0, y + 0.155 * s + 0.012 * h1(c + q, seed + 5), 0)))
+			left -= 1
+		y += 0.29 * s
+		c += 1
+	k.put(_rough(k, seed % 6), Transform3D(Basis(Vector3.UP, 1.1 * seed) * Basis(Vector3.RIGHT, 1.42).scaled(W(0.22, 0.26, 0.24) * h / 1.45), p + W(0.01, y + 0.10 * h / 1.45, 0)))
 
 
 ## a pole and the long narrow flag along it (part)

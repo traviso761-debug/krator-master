@@ -103,6 +103,7 @@ const LIES := [
 	["dice", -9.72, 1.262, 4.75, 15.0, "No. 9,220. Pledged to pay for a loss at dice", 1],
 	["glass", 2.509, 0.420, -3.049, 0.0, "Somebody was sitting here", 1],
 	["tally", 3.409, 0.960, -7.171, 25.0, "It is nobody's. It has been offered to nine people", 1],
+	["quill", 3.491, 0.959, -7.079, 80.0, "It weighs nothing. He has tried it on all three balances", 1],
 ]
 const HOLDS := [
 	{"is": "coffer", "id": "s3.eight", "p": Vector3(6.9, 0.0, 9.55), "yaw": 180.0, "name": "A chest with eight locks", "sub": "All of them are open", "says": "It took four men to get it in. It came from a man who trusted nobody, and he was quite right.", "w": 1.1, "d": 0.6, "h": 0.62, "n": 1, "of": "n.iron", "trim": "n.gilt",

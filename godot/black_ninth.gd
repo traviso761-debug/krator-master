@@ -299,6 +299,8 @@ func haul(path: PackedVector3Array, secs: float, o := {}) -> void:
 	var L := PackedFloat32Array([0.0])
 	for j in range(1, path.size()):
 		L.append(L[j - 1] + path[j].distance_to(path[j - 1]))
+	if touch != null and not bool(touch.get("acting")):      # (something else takes hold of one: nobody goes on reading. What one's own hand has set going may still be saying why)
+		(touch.get("rd") as Object).call("close")
 	haul_now = {"path": path, "L": L, "secs": maxf(secs, 0.05), "t": 0.0, "half": false}.merged(o, true)
 	walker.velocity = Vector3.ZERO
 

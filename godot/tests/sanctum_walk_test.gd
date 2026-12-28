@@ -48,6 +48,7 @@ var its_reach: Dictionary = REACH
 var its_out: Array = OUT                      # (the zones from which one sees the house from outside)
 var its_skin: Array = SKIN
 var its_loose: Array = []                     # (zones that have no rooms: what is drawn there stands beside none)
+var its_patience := 40                        # (steps for which one waits before a thing until it is offered)
 var least := {"gaze": 250, "words": 5000, "shapes": 200, "pieces": 12, "chests": 6, "lies": 15, "parts": 15}      # (a test that has found next to nothing has not looked)
 
 var host: Node3D = null
@@ -1496,6 +1497,17 @@ func _face(p: Vector3, level := true) -> void:
 		host.set("pitch", clampf(atan2(d.y - 1.62, maxf(Vector2(d.x, d.z).length(), 0.05)), -1.2, 1.2))
 
 
+## the key belongs to what is open (the line at the foot of the screen says so): one shuts that first, as anybody would. True: it has been pressed for that
+func _shut_first() -> bool:
+	var t: Object = host.get("touch")
+	if t == null or not t.has_method("_over") or not bool(t.call("_over")) or int(run.get("shut", 0)) > 20:
+		return false
+	run["shut"] = int(run.get("shut", 0)) + 1
+	run["look"] = 0
+	_tap(KEY_E)
+	return true
+
+
 ## one step's worth: true when the way is done
 func _walk(dt: float) -> bool:
 	if at >= steps.size() or (to != "" and str(steps[at][0]) == "name" and str(steps[at][1]) == to):
@@ -1639,14 +1651,32 @@ func _press(s: Array, dt: float) -> bool:
 	var d := Vector2(p.x - b.global_position.x, p.z - b.global_position.z).length()
 	if not run.has("there") and str(s[2]) not in ["Up", "Down"]:
 		if (run["way"] as PackedVector3Array).is_empty():
+			var where := ""
 			for f: RefCounted in [a] + fine:      # (a room behind a hidden door is on the fine grid only)
-				var i: int = f.call("near", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.9, 1.9, 0.45 if f == a else 0.30)
-				if i >= 0:
-					run["way"] = f.call("path", b.global_position, (f.get("pos") as PackedVector3Array)[i])
+				var here: Array = []
+				for i: int in (f.call("around", p - Vector3(0, 1.1, 0), float(u["reach"]) * 0.9, 1.9) as PackedInt32Array):
+					var c: Vector3 = (f.get("pos") as PackedVector3Array)[i]
+					var e := Vector2(c.x - p.x, c.z - p.z).length()
+					if e >= (0.45 if f == a else 0.30):
+						here.append([e, c])
+				here.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+				var no: Array = []      # (the nearest place may be the top of the thing itself, which nobody walks to: then the next one that is not of the same piece)
+				for q: Array in here:
+					var c: Vector3 = q[1]
+					if no.size() > 11:
+						break
+					if no.any(func(v: Vector3) -> bool: return absf(v.y - c.y) < 0.03 and Vector2(v.x - c.x, v.z - c.z).length() < 0.8):
+						continue
+					run["way"] = f.call("path", b.global_position, c)
+					if not (run["way"] as PackedVector3Array).is_empty():
+						break
+					no.append(c)
+				if not here.is_empty():
+					where = ", to be done from %s, and one stands by %s" % [l(here[0][1]), l((f.get("pos") as PackedVector3Array)[maxi(0, int(f.call("near", b.global_position, 2.0, 1.2)))])]
 				if not (run["way"] as PackedVector3Array).is_empty():
 					break
 			if (run["way"] as PackedVector3Array).is_empty():
-				ok("%s: a way to \"%s\"" % [zone, s[2]], false, "from %s to %s" % [l(b.global_position), l(p)])
+				ok("%s: a way to \"%s\"" % [zone, s[2]], false, "from %s to %s%s" % [l(b.global_position), l(p), where])
 				_next()
 				return false
 		if d > float(u["reach"]) * 0.55 or absf(p.y - b.global_position.y) > 2.4:
@@ -1664,10 +1694,15 @@ func _press(s: Array, dt: float) -> bool:
 		return false
 	var got: Dictionary = (host.get("picker") as RefCounted).get("last")
 	if str(got.get("prompt", "")) != str(s[2]):
-		if int(run["look"]) > 40:
-			ok("%s: \"%s\"" % [zone, s[2]], false, "at %s one is offered \"%s\"" % [l(b.global_position), str(got.get("prompt", ""))])
+		if int(run["look"]) > its_patience:
+			var t: Object = host.get("touch")
+			var seen: bool = t == null or not t.has_method("_sees") or bool(t.call("_sees", (host.get("cam") as Node3D).global_position, p, float(u.get("wide", 1.0))))
+			ok("%s: \"%s\"" % [zone, s[2]], false, "at %s one is offered \"%s\"; the thing is %s, %.2f m off with a reach of %.2f, and %s from there" % [l(b.global_position), str(got.get("prompt", "")),
+				"gone for now" if u.has("until") and bool((u["until"] as Callable).call()) else "there", d, float(u["reach"]), "seen" if seen else "not seen"])
 			host.set("pitch", 0.0)
 			_next()
+		return false
+	if _shut_first():
 		return false
 	_tap(KEY_E)
 	host.set("pitch", 0.0)

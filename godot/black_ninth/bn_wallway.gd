@@ -183,7 +183,7 @@ static func panel(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 static func _walls(k: Kit, n: int, b: Array, L: float, top: float) -> void:
 	var y1 := top + HEAD + 0.1
 	# the stone the wind is behind; the back of the corner
-	k.wall("n.rub", V(HW, 0.0), V(HW, -L), 0.35, -0.2, y1, [], {"at": V(0, -L * 0.5)})
+	_along(k, "n.rub", HW, 0.35, 0.0, L, b, [], {"at": V(0, -L * 0.5)})
 	k.wall("n.rub", V(-HW, 0.0), V(HW, 0.0), 0.35, -0.2, HEAD + 0.1 if n > 2 else HEAD + 0.1, [], {"at": V(0, -1.0)})
 	# boards toward the room: from where the last lane came in
 	var ops: Array = []
@@ -201,12 +201,34 @@ static func _walls(k: Kit, n: int, b: Array, L: float, top: float) -> void:
 	if n == 2:      # it begins at the pillar's head: bn_z_kora.gd's upper door, which has its frame there
 		var c := axes(2).affine_inverse() * W(-11.6, 0, BnPlan.HOLLOW.y)
 		ops.append({"s": -c.z - from, "w": 1.10, "h": 2.20, "y": 0.0, "nosill": true})
-	k.wall("n.tar", V(-HW, -from), V(-HW, -L), 0.12, -0.2, y1, ops, {"at": V(0, -L * 0.5), "revkey": "n.tar"})
+	_along(k, "n.tar", -HW, 0.12, from, L, b, ops, {"at": V(0, -L * 0.5), "revkey": "n.tar"})
 	# over one's head: boards, a hand above the tallest hood
 	for i in b.size() - 1:
 		var p: Vector2 = b[i]
 		var q: Vector2 = b[i + 1]
 		k.quad("n.tar", W(HW, p.y + HEAD, -p.x), W(-HW, p.y + HEAD, -p.x), W(-HW, q.y + HEAD, -q.x), W(HW, q.y + HEAD, -q.x), Vector3.DOWN)
+
+
+## one of its two walls, in lengths of two metres, each as high as the stair is there and no higher: over it lies the next storey, with doors and windows of its own
+static func _along(k: Kit, key: String, x: float, t: float, from: float, L: float, b: Array, ops: Array, o: Dictionary) -> void:
+	var u := from
+	while u < L - 0.01:
+		var v := u + 1.9
+		for q: Dictionary in ops:      # (never through a door)
+			var m: float = from + float(q["s"])
+			if absf(v - m) < float(q["w"]) * 0.5 + 0.25:
+				v = m + float(q["w"]) * 0.5 + 0.25
+		if L - v < 0.7:
+			v = L
+		var mine: Array = []
+		var y := maxf(floor_at(b, u), floor_at(b, v)) + HEAD + 0.1
+		for q: Dictionary in ops:
+			var m: float = from + float(q["s"])
+			if m > u and m < v:
+				mine.append(q.merged({"s": m - u}, true))
+				y = maxf(y, float(q["y"]) + float(q["h"]) + 0.2)
+		k.wall(key, V(x, -u), V(x, -v), t, -0.2, y, mine, o)
+		u = v
 
 
 static func _floors(k: Kit, n: int, b: Array) -> void:

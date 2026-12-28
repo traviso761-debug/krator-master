@@ -5,16 +5,17 @@ extends RefCounted
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const DIR := "res://black_ninth/tex/sculpt/"
+const HEAD := "res://black_ninth/tex/abbot/"      # (what tools/take_abbot.py took off the Shadow Abbot; with the tailor's own atlas, and a tangent to each corner)
 
 static var _read := {}
 
 
-## {shell: [positions, normals, uv, corners]}
+## {shell: [positions, normals, uv, corners, and tangents if it has any]}
 static func shells(name: String) -> Dictionary:
 	if _read.has(name):
 		return _read[name]
 	var out := {}
-	var f := FileAccess.get_file_as_bytes(DIR + name + ".bin.gz")
+	var f := FileAccess.get_file_as_bytes((HEAD if name == "head" else DIR) + name + ".bin.gz")
 	if f.is_empty():
 		push_error("bn_sculpt: no figure " + name)
 		return out
@@ -35,6 +36,9 @@ static func shells(name: String) -> Dictionary:
 		var i := b.slice(at, at + m * 12).to_int32_array()
 		at += m * 12
 		out[s[0]] = [v, nn, u, i]
+		if s.size() > 3:
+			out[s[0]].append(b.slice(at, at + n * 16).to_float32_array())
+			at += n * 16
 	_read[name] = out
 	return out
 
@@ -62,8 +66,17 @@ static func lay(p: Kit, name: String, keys: Dictionary, xf := Transform3D.IDENTI
 		bf.n.append_array(Transform3D(flat, Vector3.ZERO) * (q[1] as PackedVector3Array) if turned else q[1])
 		bf.u.append_array(q[2])
 		var t := PackedFloat32Array()
-		t.resize((q[0] as PackedVector3Array).size() * 4)
-		t.fill(0.5)
+		if q.size() > 4:
+			t = (q[4] as PackedFloat32Array).duplicate()
+			if turned:
+				for j in (t.size() >> 2):
+					var g := flat * Vector3(t[j * 4], t[j * 4 + 1], t[j * 4 + 2])
+					t[j * 4] = g.x
+					t[j * 4 + 1] = g.y
+					t[j * 4 + 2] = g.z
+		else:
+			t.resize((q[0] as PackedVector3Array).size() * 4)
+			t.fill(0.5)
 		bf.t.append_array(t)
 		if base == 0:
 			bf.i.append_array(q[3])

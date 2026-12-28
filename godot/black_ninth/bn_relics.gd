@@ -364,9 +364,9 @@ static func toy_camel(k: Kit) -> void:
 	k.bx("n.pale", -0.055, 0.045, -0.13, 0.055, 0.062, 0.13, 0.004)
 	for sx: float in [-1.0, 1.0]:
 		for z: float in [-0.095, 0.095]:
-			k.push(k.at(W(sx * 0.066, 0.034, z), PI * 0.5))
+			k.push(k.at(W(sx * 0.066, 0.034, z), PI * 0.5 * sx))      # (each with its painted side out)
 			k.lathe_z("l.crimson", W(0, 0, 0), 0.034, 0.014, 14)
-			k.lathe_z("n.pale", W(0, 0, sx * 0.008), 0.010, 0.004, 8)
+			k.lathe_z("n.pale", W(0, 0, 0.008), 0.010, 0.004, 8)
 			k.pop()
 			k.tube("n.pale", PackedVector3Array([W(sx * 0.026, 0.062, z * 0.80), W(sx * 0.030, 0.115, z * 0.74), W(sx * 0.026, 0.175, z * 0.66)]), PackedFloat32Array([0.009, 0.008, 0.013]), 7)
 	k.push(Transform3D(Basis.IDENTITY.scaled(W(0.72, 0.76, 1.5)), W(0, 0.200, 0)))

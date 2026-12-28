@@ -57,6 +57,8 @@ const NOTES := [
 		"text": "From here one hears everything and can see eight pairs of hands.\n\nNobody has ever lowered his voice for a man with a dustpan."},
 	{"kind": "look", "id": "worn", "name": "The edge of the table", "say": "Look at the lacquer", "sub": "Rubbed through, where somebody leans", "p": Vector3(-0.55, 0.95, 0.35), "toward": Vector3(-0.55, 0.80, 0.72), "reach": 1.6, "box": [-0.80, 0.78, 0.58, -0.30, 0.84, 0.86],
 		"text": "White on the outside, then violet, blue, turquoise, green, gold, saffron, crimson. Eight coats, each let dry for a month. In the pot the last one was black, and so it is, until somebody has leaned on it for a few years.\n\nThey have a sermon on this that takes four hours. I like the table better."},
+	{"kind": "look", "id": "floor", "name": "The floor", "say": "Look at the floor", "sub": "It is black where nobody goes", "p": Vector3(-4.75, 0.9, 4.45), "toward": Vector3(-4.55, 0.0, 4.75), "reach": 1.7, "plate": [-5.35, 0.012, 4.25, -3.85, 5.25],
+		"text": "It was laid in the year he came: eight coats, and the black. Nobody has touched it since.\n\nSomebody goes from the pallet to the table, nine times round it, to the window, and then to the stool by the door. Nobody has ever gone to the chair. It has been there for anybody to read for eleven years, and eight people walk on it every *Sanḍē*."},
 	{"kind": "read", "id": "week", "name": "Seven boards", "say": "Read the week", "sub": "A bone counter to a man, a black one to a horse", "p": Vector3(0.0, 1.5, 6.0), "toward": Vector3(0, 1.5, 6.9), "reach": 2.2, "box": [-4.7, 0.55, 6.72, 4.7, 2.75, 6.9], "title": "The week", "hand": true,
 		"pages": ["**Sanḍē.** The Turning, at the going down of the light. He sits, they look at him. Two hours after: *the great one* goes out. Twelve by the gate with their beasts, six by the ropes.\n\n**Manḍē.** The tea people, after dark, with mules. They may stay in the garden until late. They are to be counted when they leave.",
 			"**Ṭyūsḍē.** The great one comes home before it is light. It is weighed in the lower court, then written down, and only then may anybody be pleased. Meat at noon. At night the man who buys.\n\n**Vensḍē.** Dyeing. Nobody is to wear anything he likes. After dark *the small one*, eight, on foot, by the rock.",
@@ -120,8 +122,24 @@ const LIES := [
 
 static func materials(m: Object) -> void:
 	Abbot.materials(m)
-	BnMats.variant(m, "n.white", "n.relief", {"tile": 0.8, "calm": 0.8, "nscale": 0.06, "sat": 0.10, "macro_k": 0.0, "tint": "f4f0e8", "rough_mul": 1.0, "rough_add": 0.1})
-	BnMats.variant(m, "f.boardk", "f.black9", {"slab": Vector2(0.30, 4.6), "tint": "1c1a1c", "rough_mul": 0.26})
+	BnMats.variant(m, "n.white", "n.relief", {"tile": 0.8, "calm": 0.8, "nscale": 0.06, "sat": 0.10, "macro_k": 0.0, "tint": "c9c1b2", "rough_mul": 1.0, "rough_add": 0.1})
+	_coats(m)
+
+
+## the floor: black over eight coats of colour, and walked through where he goes (tools/make_coats.py, shaders/bn_coats.gdshader)
+static func _coats(m: Object) -> void:
+	var s := ShaderMaterial.new()
+	s.shader = load("res://black_ninth/shaders/bn_coats.gdshader")
+	for q: Array in [["lac", "wood.lacquer.black", "albedo"], ["lac_r", "wood.lacquer.black", "roughness"], ["wood", "wood.timber", "albedo"], ["wood_n", "wood.timber", "normal"]]:
+		s.set_shader_parameter(q[0], m.call("tex", q[1], q[2]))
+	var b := FileAccess.get_file_as_bytes("res://black_ninth/tex/coats9.wear")
+	var hd := b.slice(0, 8).to_float32_array()
+	s.set_shader_parameter("wear", ImageTexture.create_from_image(Image.create_from_data(int(hd[0]), int(hd[1]), false, Image.FORMAT_RH, b.slice(8))))
+	var c := PackedVector3Array()
+	for j in 8:
+		c.append(BnMats.hue(EIGHT[7 - j]) * 0.72)      # (trodden dirt)
+	s.set_shader_parameter("coat", c)
+	m.call("add", "f.black9", {"mat": s, "gi": Color(0.05, 0.045, 0.045)})
 
 
 static func W(x: float, y: float, z: float) -> Vector3:
@@ -266,7 +284,7 @@ static func _gap(z: Node3D, k: Kit, xf: Transform3D, x0: float, x1: float) -> vo
 	var a := xf * W((x0 + x1) * 0.5, 0.03, 0.128)
 	var up := (xf.basis * W(0, 1.0, -0.10)).normalized()
 	var along_x := absf(xf.basis.x.x) > 0.5
-	z.call("area", a, up, x1 - x0 if along_x else 0.09, 0.09 if along_x else x1 - x0, Color(0.93, 0.96, 1.0), 6.0, 5.4, {"spec": 0.5, "fog": 0.35, "att": 1.0})
+	z.call("area", a, up, x1 - x0 if along_x else 0.09, 0.09 if along_x else x1 - x0, Color(0.93, 0.96, 1.0), 8.0, 5.4, {"spec": 0.5, "fog": 0.35, "att": 1.0})
 
 
 static func _panels(k: Kit, xf: Transform3D, L: float, cut: Array) -> void:
@@ -449,6 +467,10 @@ static func _table(z: Node3D, k: Kit) -> void:
 	var m: RefCounted = z.get("mats")
 	R.open_book(k, 0.52, 0.35, BnMats.page(m, "left_l", V(0.26, 0.35), 15, 71, {}), BnMats.page(m, "left_r", V(0.26, 0.35), 9, 72, {}))
 	k.pop()
+	# a brass arm at its side, and a flame in a cup on the end of it
+	k.tube("n.brz", PackedVector3Array([W(0.36, 0.98, -0.12), W(0.42, 1.12, -0.14), W(0.36, 1.33, -0.16), W(0.22, 1.40, -0.16), W(0.16, 1.385, -0.16)]), 0.008, 7, true)
+	k.lathe_at("n.brz", V(0.16, -0.16), PackedVector2Array([V(0.0, 1.375), V(0.030, 1.378), V(0.040, 1.402), V(0.036, 1.404), V(0.026, 1.386), V(0.0, 1.384)]), 14)
+	k.put(O.flame(k, 0.022, 0.060, "flame"), k.at(W(0.16, 1.398, -0.16)))
 	k.pop()
 	var host: Node = z.get("host")
 	z.call("use", at * W(0, 1.18, 0.10), "Read the last page", func(_c: Dictionary) -> bool:
@@ -573,7 +595,7 @@ static func _pins(z: Node3D, g: Dictionary, d: Dictionary) -> void:
 		host.call("set_flag", "pin.out")
 		host.call("sound", "coin", z.transform * c, 0.2)
 		host.call("toast", "The under-cook at Gihon", "It comes out of the land with a small sound.\n\nThree hundred kilometres from here a man stops with a spoon in his hand, and thinks of his mother.", 7.0)
-		return true, {"kind": "use", "reach": 2.6, "until": func() -> bool: return bool(host.call("has", "pin.out")) or bool(host.call("has", "guest.gone")), "box": [c.x - 0.05, c.y - 0.15, c.z - 0.05, c.x + 0.05, c.y + 0.03, c.z + 0.05]})
+		return true, {"kind": "use", "reach": 2.6, "first": 1.2, "until": func() -> bool: return bool(host.call("has", "pin.out")) or bool(host.call("has", "guest.gone")), "box": [c.x - 0.05, c.y - 0.15, c.z - 0.05, c.x + 0.05, c.y + 0.03, c.z + 0.05]})
 
 
 ## what one points with: a black reed, and at its end a hand of bone with one finger out; and the riders, black for the house and bone for everybody else
@@ -605,7 +627,7 @@ static func _council(z: Node3D, k: Kit) -> void:
 		var x := -1.65 + 1.10 * (j % 4)
 		var at := k.at(W(x + 0.10 * sin(j * 3.3), 0, TABLE.y + s * (TW * 0.5 + RIM + 0.42 + 0.10 * absf(sin(j * 1.7)))), 0.35 * sin(j * 2.2))
 		if j == 4:      # (one has been pushed out of the way of the chair)
-			at = k.at(W(-3.42, 0, 1.95), 0.9)
+			at = k.at(W(-3.02, 0, 1.75), 0.9)
 		k.put(P.stool(k), at)
 		var c := at.origin
 		k.sol_box(c.x - 0.2, 0.0, c.z - 0.2, c.x + 0.2, 0.40, c.z + 0.2)
@@ -651,7 +673,7 @@ static func _chair(k: Kit) -> void:
 	# his coat over it, and his other turban on the knob
 	k.put(P.cloak(k, 1, "c.black"), Transform3D(Basis(Vector3.UP, PI).scaled(W(1.12, 1.0, 1.0)), W(0, 1.80, -0.53)))
 	k.lathe_at("n.lac", V(0.0, -0.445), PackedVector2Array([V(0.03, 1.84), V(0.03, 1.94), V(0.05, 1.97), V(0.0, 2.02)]), 10)
-	k.put(Abbot.turban(k), Transform3D(Basis(Vector3.UP, 0.12).scaled(W(1.12, 1.28, 1.12)), W(0, 1.72, -0.445)))
+	k.put(Abbot.turban(k, false, false), Transform3D(Basis(Vector3.UP, 0.12), W(0, 1.545, -0.445)))
 
 
 # ------------------------------------------------------------------ the seven boards
@@ -974,7 +996,7 @@ static func _bed(z: Node3D, k: Kit) -> void:
 			host.call("toast", "It has stopped", "The bed sinks a finger's breadth. Somewhere in the wall a weight thinks better of it, and the ceiling goes back up.\n\nOne is told never to sit down on one's host's bed. It is good advice nearly everywhere.", 9.0)
 			host.call("haul_in", "s9", [seat, seat + W(0, 0.004, 0)], 4.0, {"then": func() -> void:
 				host.call("haul_in", "s9", [seat, W(BED.x + 1.3, 0.02, -3.35)], 1.1)})})
-		return true, {"kind": "use", "reach": 2.8, "id": "sit", "until": func() -> bool: return int(st["go"]) != 1, "box": [-4.2, 0.0, -6.8, -1.1, 0.85, -4.1]})
+		return true, {"kind": "use", "reach": 2.8, "first": 2.5, "id": "sit", "until": func() -> bool: return int(st["go"]) != 1, "box": [-4.2, 0.0, -6.8, -1.1, 0.85, -4.1]})
 
 
 static func _state_bed(k: Kit) -> void:
@@ -1096,13 +1118,13 @@ static func _cell(z: Node3D, k: Kit) -> void:
 	k.bx("n.lac", -0.24, 0.0, -0.17, 0.24, 0.05, 0.17, 0.010, "b")
 	k.lathe("n.lac", PackedVector2Array([V(0.06, 0.05), V(0.030, 0.10), V(0.022, 0.55), V(0.034, 0.60), V(0.022, 0.65), V(0.020, 1.05), V(0.036, 1.10), V(0.0, 1.13)]), 14)
 	k.bx("n.lac", -0.20, 0.795, -0.13, 0.20, 0.815, 0.13, 0.006)
+	# (a head of black wood with nothing on it: what the mask hangs on, and all there is when somebody has it on)
+	k.lathe("n.lac", PackedVector2Array([V(0.0, 1.12), V(0.034, 1.12), V(0.036, 1.17), V(0.062, 1.20), V(0.080, 1.26), V(0.086, 1.33), V(0.076, 1.40), V(0.048, 1.45), V(0.0, 1.465)]), 24)
 	k.pop()
 	k.sol_box(2.95, 0.0, -6.72, 3.45, 1.2, -6.32)
 	var hd := Kit.new()
-	hd.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.15), Vector3.ZERO))
-	Abbot.mask_on(hd, m, 1)
-	hd.pop()
-	var mask: Node3D = z.call("mover", "Mask", hd, k.at(st + W(0, 1.10, 0.0), 0.28))
+	hd.put(Abbot.mask(hd), Transform3D.IDENTITY)
+	var mask: Node3D = z.call("mover", "Mask", hd, k.at(st, 0.28) * Transform3D(Basis(Vector3.RIGHT, -0.05), W(0, 1.165, -0.004)))
 	z.call("tick", func(_dt: float) -> void:
 		var on: bool = host.call("has", "mask")
 		if mask.visible == on:
@@ -1111,11 +1133,11 @@ static func _cell(z: Node3D, k: Kit) -> void:
 	z.call("use", st + W(0.05, 1.22, 0.24), "Put on the mask", func(_c: Dictionary) -> bool:
 		host.call("wear_mask", true)
 		host.call("toast", "The Shadow Abbot", "It is lighter than it looks. There is nothing written on the inside.\n\nIn the next room eight people stand up.", 7.0)
-		return true, {"kind": "use", "reach": 1.6, "until": func() -> bool: return host.call("has", "mask"), "box": [2.95, 1.0, -6.72, 3.48, 1.62, -6.25]})
+		return true, {"kind": "use", "reach": 1.6, "until": func() -> bool: return host.call("has", "mask"), "box": [2.95, 1.10, -6.72, 3.48, 1.66, -6.20]})
 	z.call("use", st + W(0.05, 0.95, 0.24), "Hang up the mask", func(_c: Dictionary) -> bool:
 		host.call("wear_mask", false)
 		host.call("toast", "Nobody in particular", "In the next room eight people sit down again.", 4.0)
-		return true, {"kind": "use", "reach": 1.6, "name": "A bare stand", "sub": "It is waiting", "until": func() -> bool: return not bool(host.call("has", "mask")), "box": [2.95, 0.0, -6.72, 3.48, 1.15, -6.25]})
+		return true, {"kind": "use", "reach": 1.6, "name": "A bare stand", "sub": "It is waiting", "until": func() -> bool: return not bool(host.call("has", "mask")), "box": [2.95, 0.0, -6.72, 3.48, 1.50, -6.25]})
 	# pegs: a turban's length of cloth, a cord
 	k.bx("n.beam", x1 - 0.03, 1.52, -4.75, x1, 1.60, -3.75, 0.004, "e")
 	for j in 4:
@@ -1317,7 +1339,6 @@ static func _bands() -> Texture2D:
 static func _shade(k: Kit) -> String:
 	if not k.has_part("shade9"):
 		var p := k.part("shade9", 0.0)
-		k.shadeless("shade9")
 		p.lathe("n.lac", PackedVector2Array([V(0.62, -0.10), V(0.62, -0.085), V(0.40, 0.03), V(0.14, 0.11), V(0.05, 0.15), V(0.05, 0.22), V(0.0, 0.24)]), 32)
 		p.lathe("n.gilt", PackedVector2Array([V(0.0, 0.09), V(0.12, 0.085), V(0.38, 0.012), V(0.615, -0.10)]), 32)
 		p.lathe("g.oil", PackedVector2Array([V(0.0, -0.075), V(0.055, -0.070), V(0.075, -0.04), V(0.060, 0.02), V(0.0, 0.03)]), 16)
@@ -1333,8 +1354,13 @@ static func _shade(k: Kit) -> String:
 static func _light(z: Node3D, k: Kit) -> void:
 	# one lamp over the country
 	k.put(_shade(k), k.at(W(TABLE.x, 2.62, TABLE.y)))
-	z.call("spot", W(TABLE.x, 2.50, TABLE.y), W(TABLE.x, 0.0, TABLE.y + 0.0001), Color(1.0, 0.86, 0.66), 2.6, 5.0, 64.0, {"shadow": true, "att": 0.45, "fog": 0.18, "spec": 0.25, "edge": 0.45, "size": 0.03, "bias": 0.015, "nbias": 0.5})
-	z.call("area", W(TABLE.x, 1.16, TABLE.y), Vector3.UP, TL - 0.6, TW - 0.6, Color(1.0, 0.85, 0.66), 0.34, 9.0, {"spec": 0.0, "fog": 0.0})
+	z.call("spot", W(TABLE.x, 2.50, TABLE.y), W(TABLE.x, 0.0, TABLE.y + 0.0001), Color(1.0, 0.86, 0.66), 0.55, 5.0, 64.0, {"shadow": true, "att": 0.45, "fog": 0.18, "spec": 0.25, "edge": 0.45, "size": 0.03, "bias": 0.015, "nbias": 0.5})
+	# the reader's lamp on the book's stand at the table's head: low, along the whole country, so that every mountain in it has its shadow
+	z.call("spot", W(-3.40, 1.47, 0.96), W(1.4, 0.78, 3.2), Color(1.0, 0.78, 0.50), 2.6, 7.5, 46.0, {"shadow": true, "att": 0.35, "fog": 0.06, "spec": 0.2, "edge": 0.6, "size": 0.02, "bias": 0.012, "nbias": 0.4})
+	# ... and what gets out level under its hood: the floor, the great chair's shadow on the wall by the door, and the walls up to where the hood stops it. (A black room is
+	# seen by its floor and by a line of light at the height of a man's hat)
+	z.call("omni", W(TABLE.x, 2.44, TABLE.y), Color(1.0, 0.86, 0.66), 3.0, 14.0, {"shadow": true, "cube": true, "att": 0.9, "fog": 0.14, "spec": 0.30, "size": 0.04})
+	z.call("area", W(TABLE.x, 1.16, TABLE.y), Vector3.UP, TL - 0.6, TW - 0.6, Color(1.0, 0.85, 0.66), 0.80, 9.0, {"spec": 0.0, "fog": 0.0})
 	# the sleeping lamps of the state bed, low, so that the ceiling can come down over them
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", W(BED.x + s * 2.0, 1.02, BED.y - 0.62), FIRE, 2.8, 6.0, {"shadow": s > 0.0, "fog": 0.2, "spec": 0.0, "att": 0.9})
@@ -1370,14 +1396,25 @@ static func last_page(host: Node) -> Array:
 		if n > 0 and not full in ["bn_strip", "bn_cord", "bn_bowl"]:
 			got.append("*%s* %s" % [["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n] if n < 10 else str(n), str((items[id] as Dictionary).get("n", id))])
 	var out: Array = []
-	out.append("**Come in by the gate, on the evening of the day:** one pilgrim, uninitiated, polite. A strip of yak hair, a cord of eight threads, a bowl.\n\nHe was met at the gate, at the wheels, at the edge of the practice floor, and once at the bottom of the house, by an old man with a broom, and did not ask him anything. Nobody does.")
+	# (she does not say he, and does not say she: she has not been told)
+	out.append("**Come in by the gate, on the evening of the day:** one pilgrim, uninitiated, polite. A strip of yak hair, a cord of eight threads, a bowl.\n\nWas met at the gate, at the wheels, at the edge of the practice floor, and once at the bottom of the house, by an old man with a broom, and did not ask him anything. Nobody does.")
 	var s := ""
-	for q: Array in [["fell.soot", "Turned the wheel to the right, for a blessing."], ["fell.cushion", "Knelt on the cushion."], ["alms.given", "Gave to the bowl."], ["fell.stones", "Trod where others had trodden."], ["fell.stair", "Showed his feet."], ["fell.balance", "Was heavier than he had said."], ["fell.tea", "Drank what he was given."], ["fell.mirror", "Took a looking-glass for a door, and the other way about."], ["fell.song", "Walked on the carpet that was laid for him."], ["fell.floor", "Bowed to the Abbot. The Abbot was a stick."],
+	for q: Array in [["fell.soot", "Turned the wheel to the right, for a blessing."], ["fell.cushion", "Knelt on the cushion."], ["alms.given", "Gave to the bowl."], ["fell.stones", "Trod where others had trodden."], ["fell.stair", "Took the stair by its middle, like a guest."],
+			["fell.balance", "Weighed more than was said."], ["fell.tea", "Drank what was poured."], ["fell.mirror", "Took a looking-glass for a door, and the other way about."], ["fell.song", "Walked on the carpet that was laid for guests."], ["fell.floor", "Bowed to the Abbot. The Abbot was a stick."],
 			["fell.honour", "Accepted the honour."], ["fell.lid", "Opened a man's chest, standing up."], ["deep.eyes", "Looked the Guest in the eyes, as one should."]]:
 		if had.call(q[0]):
 			s += "- " + str(q[1]) + "\n"
-	out.append("**Manners:**\n\n" + (s if s != "" else "- None. I have never been able to write that before.\n") + ("\nSat down on the state bed without being asked. That makes three.\n" if had.call("sat.bed") else "") + ("\nPut on the mask. It was seen to fit.\n" if had.call("mask.once") or had.call("mask") else "")
-		+ ("\nPut a stone on the heap at the bend, for whoever comes after him. It is the only one this year.\n" if had.call("stone.put") else "") + ("\nStood where the ninth stood. The eight lamps went out for him. Nobody here saw it, everybody says.\n" if had.call("stood.all") else ""))
+	out.append("**Manners:**\n\n" + (s if s != "" else "- None. I have never been able to write that before.\n") + ("\nSat down on the state bed without being asked. That makes three.\n" if had.call("sat.bed") else "") + ("\nPut on the mask. It was seen to fit.\n" if had.call("mask.once") or had.call("mask") else ""))
+	# what nobody had laid out for one
+	var d := ""
+	for q: Array in [["stone.put", "Put a stone on the heap at the bend, for whoever comes next. It is the only one this year."], ["stood.all", "Stood where the ninth stood. The eight lamps went out. Nobody here saw it, everybody says."], ["swept", "Swept some of the yard, nine strokes at a time, from the left."],
+			["broom.mended", "Put a new bundle on the broom, wound to the left. He has shown it to me twice."], ["ninth.lit", "Lit the ninth lantern. It burned to nine. I have not entered the oil."], ["shelf.slept", "Slept over the mules, under the eighteen metres. It has been pulled straight again."], ["comb.slept", "Lay down in the hole that is kept made up, and was tied in."], ["dojo.thrown", "Was thrown. Got up."],
+			["course.done", "Rang the bell at the end of the Kindnesses. One hears it in this room."], ["let.go", "Let a flag go. There was a name on it."], ["as.other", "Went up from the fifth storey as somebody else. He has a bad eye and sells tin spoons."], ["hands.black", "Has black hands. It will be spring before that is over."],
+			["crawl.out", "Has been out by the way that is not shown to anybody, on hands and knees, and came round and knocked at the front."]]:
+		if had.call(q[0]):
+			d += "- " + str(q[1]) + "\n"
+	if d != "":
+		out.append("**And without anybody's having laid it out:**\n\n" + d)
 	var lines := "**Taken out, in the coat, in the sleeves and in the hat:**\n\n"
 	if got.is_empty():
 		lines += "Nothing at all. I have been through the coat twice."

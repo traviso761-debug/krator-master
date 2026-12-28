@@ -405,6 +405,7 @@ static func _glasses(z: Node3D, k: Kit, st: Dictionary) -> void:
 	k.put(P.stool(k), k.at(W(6.88, 0.0, float(GZ[3]) + 0.05), 0.7))
 	# ... and four that go round, with a pane on the one side and nothing at all on the other
 	var turn: Array = []
+	var swings := func() -> bool: return float(st["busy"]) >= 0.0      # (nobody can push a glass that is still going round)
 	for i: int in TURNS:
 		var q := Kit.new()
 		for s: float in [-1.0, 1.0]:
@@ -420,17 +421,14 @@ static func _glasses(z: Node3D, k: Kit, st: Dictionary) -> void:
 		n.add_child(mi)
 		turn.append({"node": n, "xf": fx, "i": i})
 		z.call("use", W(X1 - 0.10, 1.55, GZ[i]), "Straighten your hat", func(_c: Dictionary) -> bool:
-			if float(st["busy"]) >= 0.0:
-				return true
 			if bool(host.call("paid", "turquoise")):
 				host.call("toast", "The glass", "It is quite straight, and so is the glass.", 4.0)
 				return true
 			_round(z, st, i, false)
-			return true, {"kind": "use", "reach": 1.6})
+			return true, {"kind": "use", "reach": 1.6, "until": swings})
 		z.call("use", W(X2 + 0.02, 1.30, GZ[i]), "Push the glass", func(_c: Dictionary) -> bool:
-			if float(st["busy"]) < 0.0:
-				_round(z, st, i, true)
-			return true, {"kind": "use", "reach": 1.5, "name": "The back of a glass", "sub": "One sees the whole room through it"})
+			_round(z, st, i, true)
+			return true, {"kind": "use", "reach": 1.5, "name": "The back of a glass", "sub": "One sees the whole room through it", "until": swings})
 	z.call("tick", func(dt: float) -> void:
 		var lp: Vector3 = z.transform.affine_inverse() * (host.call("eye_feet") as Vector3)
 		for w: Dictionary in win:

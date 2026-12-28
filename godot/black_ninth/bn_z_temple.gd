@@ -77,6 +77,7 @@ const LIES := [
 	["lamp", -1.250, 1.000, -11.200, 0.0, "It is one of the counted ones"],
 	["candle", -8.350, 0.420, 35.900, 60.0, "On the bench where one sits to take them off", 2],
 	["shoe", -12.700, 0.000, 35.700, 150.0, "It has no place on the rack"],
+	["quill", 0.460, 1.000, -11.120, 75.0, "Somebody has offered it. It had not been asked for", 1],
 ]
 
 const HOLDS := [
@@ -432,6 +433,8 @@ static func _trap(z: Node3D) -> void:
 		if float(st["open"]) != was:
 			lid.transform = hinge * Transform3D(Basis(Vector3.RIGHT, 1.52 * float(st["open"])), Vector3.ZERO))
 	var fall := func() -> void:
+		if not (host.get("zones") as Dictionary).has("under"):      # (this hall by itself: there is nothing under it to fall into)
+			return
 		st["to"] = 1.0
 		st["t"] = 5.0
 		host.call("set_flag", "fell.cushion")
@@ -443,7 +446,7 @@ static func _trap(z: Node3D) -> void:
 				host.call("toast", "The Charity", "It is black, and it is not deep. A square of red light lies on the water where one came from, and then it gets narrower.\n\n*Everybody kneels where the cushion is,* says a tag on the lowest rung. *I have asked them to use a plainer one.*", 12.0)})})
 	z.call("use", Vector3(0, 0.62, 8.9), "Kneel on the cushion", func(_c: Dictionary) -> bool:
 		host.call("haul", PackedVector3Array([Vector3((host.get("walker") as Node3D).global_position), Vector3(0, 0.5, 8.05)]), 0.9, {"look": Vector3(0, 7.0, -3.0), "then": func() -> void: fall.call()})
-		return true, {"reach": 1.9})
+		return true, {"reach": 1.9, "first": 0.9})
 	z.call("snare", Vector3(0, 0.6, 8.0), Vector3(0.34, 0.45, 0.34), fall, {"again": true})
 
 

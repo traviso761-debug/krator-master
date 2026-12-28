@@ -513,7 +513,8 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		k.bx("n.tar", x * w * 0.5 - 0.02, 0.0, -t * 0.5, x * w * 0.5 + 0.02, h, t * 0.5, 0.0, "tb")
 	k.sol_box(-w * 0.5, 0.0, -t * 0.5, w * 0.5, h, t * 0.5)
 	var n: Node3D = z.call("mover", name, k, xf, true)
-	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h, "dir": 1.0}
+	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h, "dir": 1.0, "when": o.get("when", Callable()), "uses": []}
+	z.set_meta("pivots", (z.get_meta("pivots", []) as Array) + [d])      # (the walk test sends a body through each of them)
 	var pin := W((w * 0.5 - 0.045) * float(o.get("hinge", -1.0)), 0, 0)
 	var host: Node = z.get("host")
 	z.call("tick", func(dt: float) -> void:
@@ -538,8 +539,8 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		d["open"] = now
 		var b := Basis(Vector3.UP, -signf(pin.x) * float(d["dir"]) * PI * 0.5 * smoothstep(0.0, 1.0, now) * float(o.get("turn", 0.97)))
 		n.transform = xf * Transform3D(b, pin - b * pin))
-	for s: float in [-1.0, 1.0]:
-		z.call("use", xf * W(0, minf(1.25, h * 0.6), s * (t * 0.5 + 0.05)), str(o.get("prompt", "Push the panel")) if s > 0.0 else str(o.get("back", "Push the panel")), func(_c: Dictionary) -> bool:
+	for s: float in [-1.0, 1.0]:      # (the other side's first, then the room's)
+		(d["uses"] as Array).append(z.call("use", xf * W(0, minf(1.25, h * 0.6), s * (t * 0.5 + 0.05)), str(o.get("prompt", "Push the panel")) if s > 0.0 else str(o.get("back", "Push the panel")), func(_c: Dictionary) -> bool:
 			if (o.get("when", Callable()) as Callable).is_valid() and not bool((o["when"] as Callable).call()):
 				host.call("toast", o.get("no", ["The panel", "It does not move."])[0], o.get("no", ["", "It does not move."])[1], 4.0)
 				if o.has("tried"):
@@ -550,7 +551,7 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 			d["held"] = 6.0
 			if o.has("then"):
 				(o["then"] as Callable).call()
-			return true, {"kind": "use", "reach": 1.9, "wide": 0.06, "name": o.get("name", "A panel that gives"), "sub": str(o.get("sub", "")) if s > 0.0 else "", "hidden": s > 0.0 and o.get("hidden", true)})      # (wide: the other side's prompt is not offered through the leaf)
+			return true, {"kind": "use", "reach": 1.9, "wide": 0.06, "name": o.get("name", "A panel that gives"), "sub": str(o.get("sub", "")) if s > 0.0 else "", "hidden": s > 0.0 and o.get("hidden", true)}))      # (wide: the other side's prompt is not offered through the leaf)
 	return d
 
 

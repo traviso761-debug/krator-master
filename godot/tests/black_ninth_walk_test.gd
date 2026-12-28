@@ -10,6 +10,8 @@ const Words := preload("res://black_ninth/bn_words.gd")
 var Touch: GDScript = load("res://sanctum/sn_touch.gd")
 
 var some: PackedStringArray = []
+var stretches: Array = []      # (the ways of the walk: [name, the zones it needs, its steps, where it begins])
+var faults := -1               # (how many there were when this stretch began)
 var all_rooms: Array = []      # (`_reach` asks only after the rooms of zones that are there; an edge may lie beside one that is not)
 
 
@@ -23,7 +25,8 @@ func _init() -> void:
 	its_plan = Nine
 	its_views = "res://black_ninth/views.json"
 	its_goods = Wares
-	its_reach = {"gorge": [60.0, 6.0, 30.0], "court": [6.0, 3.0, 8.0], "shell": [900.0, 900.0, 900.0], "mouth": [6.0, 4.0, 4.0], "deep": [6.0, 14.0, 6.0], "course": [6.0, 12.0, 8.0], "s9": [4.0, 3.0, 9.0], "s4": [4.0, 3.0, 4.0], "s5": [4.0, 3.0, 4.0]}
+	its_patience = 160
+	its_reach = {"gorge": [60.0, 6.0, 30.0], "court": [6.0, 3.0, 8.0], "shell": [900.0, 900.0, 900.0], "mouth": [6.0, 4.0, 4.0], "deep": [6.0, 14.0, 6.0], "course": [6.0, 12.0, 8.0], "under": [5.2, 2.0, 1.2], "s9": [4.0, 3.0, 9.0], "s4": [4.0, 3.0, 4.0], "s5": [4.0, 3.0, 4.0]}
 	its_out = ["gorge", "court", "shell"]
 	its_skin = []
 	its_loose = ["shell"]
@@ -304,20 +307,317 @@ func _physics_process(dt: float) -> bool:
 	return super._physics_process(dt)
 
 
-## (its steps are played by the same player as the visitor's way)
+## [E] in front of it, from either side, and then straight through: the leaf (0.16 m thick, hung on its edge) has to be out of the way of a body 0.72 m wide.
+## Its steps are played by the same player as the visitor's way
 func _doors() -> void:
 	steps = []
 	at = 0
 	var zones: Dictionary = host.get("zones")
+	var n := 0
 	for id: String in zones:
-		for d: Dictionary in (zones[id].get("doors") as Array):
-			if not d.has("pivot"):
+		for d: Dictionary in ((zones[id] as Node).get_meta("pivots", []) as Array):
+			n += 1
+			var nm := "%s, %s" % [id, d["name"]]
+			var xf: Transform3D = (zones[id] as Node3D).transform * (d["xf"] as Transform3D)
+			var side := [_beside(xf, -1.0, float(d["w"])), _beside(xf, 1.0, float(d["w"]))]      # (as its two uses: the wall's side, the room's)
+			if side[0] == Vector3.INF or side[1] == Vector3.INF:
+				ok("%s: there is a floor on both sides of it" % nm, false, "none on the %s" % ("room's" if side[0] != Vector3.INF else "wall's"))
 				continue
-			steps.append(["name", "%s %s" % [id, d.get("name", "")]])
-	print("  doors: %d" % steps.size())
+			steps.append(["name", nm])
+			for j: int in [1, 0]:
+				var u: Dictionary = (d["uses"] as Array)[j]
+				var to_: Vector3 = side[1 - j]
+				var s := 2.0 * j - 1.0
+				steps.append(["do", func() -> void:
+					_put(id, side[j], xf.origin)])
+				steps.append(["until", "%s has shut itself" % nm, func() -> bool: return float(d["open"]) == 0.0, 12.0])
+				steps.append(["press", id, str(u["prompt"]), _nth(id, u)])
+				steps.append(["do", func() -> void:
+					if float(d["held"]) < 1.0:      # (it is locked, and has said so: held open here for the sake of its leaf)
+						if verbose:
+							print("       (%s is locked)" % nm)
+						d["dir"] = s
+						d["held"] = 6.0])
+				var l := (zones[id] as Node3D).transform.affine_inverse()
+				for q: Vector3 in [xf * Vector3(0, 0, 0.75 * s), xf * Vector3(0, 0, -0.75 * s), to_]:
+					steps.append(["line", id, l * q])
+				steps.append(["ok", "%s: through it from the %s" % [nm, "room" if j == 1 else "wall"], func() -> bool: return (xf.affine_inverse() * (host.get("walker") as Node3D).global_position).z * s < -0.35])
+	print("  secret doors: %d" % n)
+	ok("there are secret doors", n > 0)
+
+
+## where one stands on that side of a door (s 1: where its +z is): the walked cell nearest to its middle from which it can fall shut and is still within reach
+func _beside(xf: Transform3D, s: float, w := 0.95) -> Vector3:
+	var best := Vector3.INF
+	var bd := 9.0
+	for i: int in (a.call("around", xf * Vector3(0, 0, 0.7 * s), 2.0, 0.9) as PackedInt32Array):
+		var p: Vector3 = (a.get("pos") as PackedVector3Array)[i]
+		var q := xf.affine_inverse() * p
+		var far := Vector2(q.x, q.z).length()
+		if q.z * s < 0.40 or far > 2.0 or (absf(q.x) < w * 0.5 + 0.60 and absf(q.z) < 1.40):      # (whoever stands in it or just before it keeps it open: P.pivot)
+			continue
+		var e := absf(q.x) + 0.5 * absf(far - 1.45)
+		if e < bd:
+			bd = e
+			best = p
+	return best
+
+
+func _put(id: String, p: Vector3, look: Vector3) -> void:
+	host.call("stand", id, ((host.get("zones") as Dictionary)[id] as Node3D).transform.affine_inverse() * p, 0.0)
+	_face(look)
+
+
+## the how-manieth of its zone's uses with these words it is
+func _nth(id: String, u: Dictionary) -> int:
+	var n := 0
+	for v: Dictionary in (((host.get("zones") as Dictionary)[id]).get("uses") as Array):
+		if is_same(v, u):
+			return n
+		n += int(str(v["prompt"]) == str(u["prompt"]))
+	return -1
 
 
 # ------------------------------------------------------------------ the visitor's way
+## three steps that the Sanctum's visitor does not know, who is never taken hold of:
+##   ["press", zone, prompt, n]                       the key from where one stands
+##   ["into", what it is, zone, where to, secs]       one walks that way, and before one is there something has hold of one
+##   ["landed", what it is, zone, where, flag, secs, how near (1.0)]      it has let go, one stands where it meant to set one down, and the house knows of it
+## (one fault makes no others: after the second in a stretch one goes on with the next, and begins there as if one had come so far)
+func _walk(dt: float) -> bool:
+	if part == "walk" and at < steps.size() and str(steps[at][0]) == "name" and not run.has("t"):
+		if faults >= 0 and failed > faults:
+			_as_if(str(steps[at][1]))
+		faults = failed
+	elif part == "walk" and faults >= 0 and failed > faults + 1 and at < steps.size():      # (after the last stretch there is no next: the run ends)
+		while at < steps.size() and str(steps[at][0]) != "name":
+			at += 1
+		_key(KEY_W, false)
+		_key(KEY_SHIFT, false)
+		run = {}
+		print("       (the rest of this stretch is left out)")
+		return false
+	if at >= steps.size() or not str(steps[at][0]) in ["press", "into", "landed"]:
+		return super._walk(dt)
+	var s: Array = steps[at]
+	var b := host.get("walker") as CharacterBody3D
+	var held := not (host.get("haul_now") as Dictionary).is_empty()
+	if not run.has("t"):
+		run = {"t": 0.0, "way": PackedVector3Array(), "i": 0, "best": INF, "still": 0.0, "said": false, "calm": 0.0}
+	run["t"] = float(run["t"]) + dt
+	match str(s[0]):
+		"press":
+			run["there"] = true
+			_press(s, dt)
+		"into":
+			if held:
+				ok(s[1], true)
+				_next()
+			elif float(run["t"]) > float(s[4]):
+				ok(s[1], false, "nothing has happened in %.0f s; at %s" % [float(s[4]), l(b.global_position)])
+				_next()
+			elif not run.has("there"):
+				if (run["way"] as PackedVector3Array).is_empty():
+					var way: PackedVector3Array = a.call("path", b.global_position, w(s[2], s[3]))      # (as far as there is a floor, and one step more)
+					way.append(w(s[2], s[3]))
+					run["way"] = way
+				if _toward(run["way"], dt, "to %s" % l(w(s[2], s[3]))):
+					run["there"] = true
+					_key(KEY_W, false)
+					_key(KEY_SHIFT, false)
+		"landed":
+			var p := w(s[2], s[3])
+			var d := Vector2(p.x - b.global_position.x, p.z - b.global_position.z).length()
+			var well: bool = not held and d < float(s[6] if s.size() > 6 else 1.0) and absf(p.y - b.global_position.y) < 0.75 and (str(s[4]) == "" or bool(host.call("has", s[4]))) and (host.get("_sleep") as Dictionary).is_empty()
+			run["calm"] = float(run["calm"]) + dt if well else 0.0
+			if float(run["calm"]) > 0.4:
+				ok(s[1], true)
+				_next()
+			elif float(run["t"]) > float(s[5]):
+				ok(s[1], false, "after %.0f s: %s, at %s, %.2f m from %s%s" % [float(s[5]), "still held" if held else "let go", l(b.global_position), d, l(p),
+					"" if str(s[4]) == "" or bool(host.call("has", s[4])) else ", and \"%s\" is not known" % s[4]])
+				_next()
+	return false
+
+
+## from the road to the roof, and down again by the way of those who live there. Every trap is met by whoever knows nothing yet, and then its storey is paid,
+## and the same place is a floor, a stair, a door. A stretch is walked when all its zones are there; `--from=` begins at one of them
 func _route() -> void:
 	steps = []
 	at = 0
+	var zones: Dictionary = host.get("zones")
+	var has := func(f: String) -> Callable: return func() -> bool: return bool(host.call("has", f))
+	var paid := func(h: String) -> Callable: return func() -> bool: return bool(host.call("paid", h))
+	var S2: Dictionary = (load("res://black_ninth/bn_z_s2.gd") as Script).get_script_constant_map()
+	var bal := func(k: String) -> Variant: return (zones["s3"] as Node).get_meta("balance")[k]
+	var ways: Array = []      # [name, the zones it needs, its steps, where it begins: [zone, place, yaw] or [zone]]
+	# ---- up the gorge, past the eight, to the ninth's place
+	var road: Array = [["use", "gorge", "Put a stone on it", 0], ["ok", "one's stone lies on the others", has.call("stone.put")]]
+	for j in 8:
+		road.append(["use", "gorge", "Touch the hem", j])
+	road += [["ok", "one has touched all eight", func() -> bool: return (Nine.EIGHT as Array).all(func(h: String) -> bool: return bool(host.call("has", "hem." + h)))],
+		["use", "gorge", "Climb up on it", 0], ["landed", "one stands where the ninth stood, and the lamps go out", "gorge", W(-4.6, 1.15, 7.0), "stood.all", 9.0],
+		["line", "gorge", W(-3.1, 0.0, 7.0)], ["use", "gorge", "Try the small door", 0]]
+	ways.append(["road", ["gorge"], road, ["gorge"]])
+	# ---- the gate: a wheel, turned as one turns a wheel (T1), and the other way
+	ways.append(["gate", ["gorge", "court"], [["go", "court", W(0, 0.05, 43.6)], ["use", "court", "Pull the bell", 0],
+		["use", "court", "Turn the wheel", 0], ["ok", "T1: the soot is on him", has.call("fell.soot")],
+		["use", "court", "Turn the wheel the other way", 0], ["ok", "the house knows that he knows", has.call("wheel.left")],
+		["until", "an eye opens behind the small window", func() -> bool: return ((zones["court"] as Node).find_child("ct_peep*", true, false) as Node3D).position.x > -4.5, 6.0]], ["gorge", W(0, 0.05, 6.0), 0.0]])
+	# ---- the lower court, the ronin's row, the mules, and up the stair
+	ways.append(["yard", ["court"], [["go", "court", W(0, 0.05, 31.0)], ["use", "court", "Blow the horn", 0],
+		["use", "court", "Light the ninth", 0], ["ok", "it takes", has.call("ninth.lit")], ["use", "court", "Put juniper on", 0],
+		["use", "court", "Step on the scale", 0], ["wait", 5.0], ["ok", "one is weighed", has.call("weighed")],
+		["use", "court", "Lean on the mule", 0], ["use", "court", "Wash your hands", 0], ["ok", "one's hands are clean", func() -> bool: return not bool(host.call("has", "hands.soot"))],
+		["use", "court", "Scratch a stroke", 0], ["use", "court", "Sit down at the head", 0], ["wait", 1.5],
+		["use", "court", "Draw the bolt", 0], ["wait", 0.6], ["go", "court", W(-49.25, 0.05, 30.0)], ["go", "court", W(-49.25, 0.05, 27.4)],
+		["use", "court", "Lie down among them", 0], ["until", "five hours are gone", func() -> bool: return bool(host.call("has", "shelf.slept")) and (host.get("_sleep") as Dictionary).is_empty(), 6.0],
+		["use", "court", "Sweep a little", 0]], ["court"]])
+	# ---- the hall, and the cushion (T2)
+	var temple: Array = [["use", "temple", "Take off your shoes", 0], ["use", "temple", "Beat the drum", 0], ["use", "temple", "Light the one that is out", 0],
+		["use", "temple", "Lay a coin in the hand", 0], ["use", "temple", "Kneel on the cushion", 0]]
+	if zones.has("under"):
+		temple.append(["landed", "T2: the floor lets go, and one lies in the Charity's water", "under", W(4.6, 0.02, 10.4), "fell.cushion", 12.0])
+	ways.append(["temple", ["temple"], temple, ["temple"]])
+	# ---- out of the water: the cells, the store, and up into the yard again
+	ways.append(["charity", ["under", "court"], [["use", "under", "Open the cell", 0], ["wait", 1.2], ["go", "court", W(17.0, 0.05, 3.0)]], ["under"]])
+	# ---- round the wheel's back with the left hand to the wall: eight faces, a bowl (T3), a small face that is a door
+	var kora: Array = []
+	for j in 8:
+		kora.append(["use", "kora", "Turn the wheels", j])
+	kora += [["use", "kora", "Put something in the bowl", 0], ["until", "T3: the bars are down behind him", func() -> bool: return float((zones["kora"] as Node).get_meta("grille")["d"]) > 0.99, 4.0],
+		["use", "kora", "Push the small face", 0], ["use", "kora", "Take a coin out of the bowl", 0], ["ok", "he has taken from the poor", has.call("alms.taken")],
+		["use", "kora", "Push the small face", 0], ["line", "kora", W(-11.25, 0.05, -9.9)], ["ok", "one is inside the wall", func() -> bool: return (host.get("walker") as Node3D).global_position.x > -12.5],
+		["wait", 8.0], ["use", "kora", "Push the panel", 0], ["line", "kora", W(-13.8, 0.05, -9.9)],
+		["until", "somebody with a broom lets the bars up", func() -> bool: return float((zones["kora"] as Node).get_meta("grille")["d"]) < 0.01, 60.0],
+		["go", "kora", W(-16.8, 0.05, -9.9)], ["use", "kora", "Try it on", 0]]
+	ways.append(["kora", ["kora"], kora, ["kora"]])
+	# ---- the Mouth: where others have trodden (T4), a thread, the tongue, behind the eyes, the gullet, the bridge
+	ways.append(["mouth", ["mouth"], [["go", "mouth", W(0.0, 0.05, -0.9)], ["into", "T4: a worn stone sinks", "mouth", W(0.0, 0.0, -4.7), 9.0],
+		["landed", "a boat-hook, and one stands on the edge", "mouth", W(1.4, 0.05, -0.7), "fell.stones", 9.0],
+		["use", "mouth", "Pay the storey its thread", 0], ["ok", "crimson is paid", paid.call("crimson")],
+		["use", "mouth", "Climb up behind the eyes", 0], ["landed", "one is behind the eyes", "mouth", W(0.0, 4.44, -17.3), "", 9.0],
+		["use", "mouth", "Climb down", 0], ["landed", "and down again", "mouth", W(0.9, 0.6, -20.1), "", 9.0],
+		["go", "mouth", W(-10.4, 15.05, 2.4)]], ["mouth"]])
+	# ---- S2: the paper stair (T5)
+	ways.append(["s2", ["s2"], [["use", "s2", "Turn the book-wheel", 0], ["use", "s2", "Press the seal", 0],
+		["into", "T5: the stair lets go of him", "s2", W(9.15, 6.05, -5.6), 30.0], ["landed", "six boots, and he lies at its foot", "s2", W(float(S2["SX"]) - 0.3, 0.05, float(S2["SZ"]) + 1.0), "fell.stair", 6.0],
+		["use", "s2", "Pay the storey its thread", 0], ["ok", "saffron is paid", paid.call("saffron")],
+		["go", "s2", W(9.15, 6.05, -5.9)], ["ok", "a stair is a stair", func() -> bool: return (host.get("walker") as Node3D).global_position.y > 20.5]], ["s2"]])
+	# ---- S3: the balance knows what is stolen (T6)
+	ways.append(["s3", ["s3"], [["do", func() -> void: host.call("give", "bell", 2)], ["use", "s3", "Let a coin go", 0],
+		["use", "s3", "Step into the pan", 0], ["landed", "T6: up a little, and tipped out, and a sixth the lighter", "s3", W(3.42, 0.03, 2.05), "fell.balance", 9.0],
+		["ok", "one has a tally for it", func() -> bool: return int(host.call("carries", "tally")) > 0],
+		["until", "the pan is down again, and level", func() -> bool: return float(bal.call("h")) == 0.0 and absf(float(bal.call("tip"))) < 0.02 and not bool(bal.call("ride")), 9.0],
+		["use", "s3", "Pay the storey its thread", 0], ["ok", "gold is paid", paid.call("gold")]], ["s3"]])
+	ways.append(["balance", ["s3", "s4"], [["use", "s3", "Step into the pan", 0], ["landed", "up, for what one weighs", "s4", W(5.75, 0.05, 0.0), "rode.balance", 14.0]], ["s3", W(4.6, 0.05, 3.0), 30.0]])
+	# ---- S4: tea (T7), and the stair out of doors
+	var s4: Array = [["use", "s4", "Take the cup", 0], ["use", "s4", "Drink it", 0], ["until", "T7: it was polite", func() -> bool: return bool(host.call("has", "fell.tea")) and (host.get("_sleep") as Dictionary).is_empty(), 6.0]]
+	if zones.has("under"):
+		s4 += [["ok", "one wakes in a cell", func() -> bool: return str(host.get("active")) == "under"], ["use", "under", "Push the door", 0], ["wait", 1.2], ["use", "under", "Take your bag", 0],
+			["go", "under", W(16.0, 0.05, 59.0)]]
+	s4 += [["do", func() -> void: _begin(["s4"])], ["until", "there is another cup", func() -> bool: return not (Touch.call("_gone", _find("s4", "Take the cup")) as bool), 60.0],
+		["use", "s4", "Take the cup", 0], ["use", "s4", "Pour it into the pot", 0], ["ok", "well brought up", has.call("tea.poured")],
+		["use", "s4", "Pay the storey its thread", 0], ["ok", "green is paid", paid.call("green")], ["use", "s4", "Open the tap", 0], ["use", "s4", "Touch the leaves", 0],
+		["use", "s4", "Let one go", 0], ["ok", "one flag has gone", has.call("let.go")]]
+	ways.append(["s4", ["s4"], s4, ["s4"]])
+	# ---- S5: a hat that is not straight (T8)
+	ways.append(["s5", ["s5"], ([["go", "s5", W(5.3, 0.05, 8.45)]] if zones.has("s4") else []) + [["use", "s5", "Let the last row down", 0],
+		["use", "s5", "Straighten your hat", 3], ["landed", "T8: the glass goes round, and one with it", "s5", W(7.4, 0.05, -1.57), "fell.mirror", 5.0],
+		["use", "s5", "Put him on", 0], ["ok", "one is somebody else", has.call("as.other")],
+		["use", "s5", "Push the glass", 1], ["landed", "somebody comes out of the glass", "s5", W(5.5, 0.05, -1.57), "", 5.0],
+		["use", "s5", "Pay the storey its thread", 0], ["ok", "turquoise is paid", paid.call("turquoise")],
+		["use", "s5", "Straighten your hat", 4], ["wait", 2.0], ["ok", "a glass is a glass", func() -> bool: return (host.get("walker") as Node3D).global_position.x < 6.4],
+		["use", "s5", "Push the first glass", 0], ["wait", 0.5], ["go", "s5", W(7.6, 0.05, 2.4)], ["ok", "one is behind the glasses, by the first of them", func() -> bool: return (host.get("walker") as Node3D).global_position.x > 6.9]], ["s5"]])
+	# ---- S6: the floor sings (T9)
+	ways.append(["s6", ["s6", "s7"], ([["go", "s6", W(7.75, 0.05, -7.45)]] if zones.has("s5") else []) + [["into", "T9: six notes, and there is not a sound", "s6", W(-6.0, 0.05, 3.0), 40.0],
+		["landed", "one is at the head of the stair again", "s6", W(7.70, 0.05, -7.30), "fell.song", 14.0],
+		["use", "s6", "Put on the felt soles", 0], ["ok", "on felt", has.call("felt.on")], ["use", "s6", "Pay the storey its thread", 0], ["ok", "blue is paid", paid.call("blue")],
+		["use", "s6", "Take hold of the thread", 0], ["ok", "somebody has pulled back", has.call("touched.thread")],
+		["use", "s6", "Let go of the cord", 0], ["ok", "the ladder is down", has.call("ladder.down")], ["wait", 3.0],
+		["use", "s6", "Climb the ladder", 0], ["landed", "up through the hatch", "s7", W(5.6, 0.05, 4.85), "", 14.0]], ["s6"]])
+	# ---- S7: the door of honour (T10)
+	ways.append(["s7", ["s6", "s7"], [["use", "s7", "Kneel and ask", 0], ["use", "s7", "Hold a hand before the lamp", 0], ["go", "s7", W(8.9, 0.05, 1.4)],
+		["into", "T10: the door of honour opens on the air", "s7", W(12.3, 0.0, 1.4), 9.0], ["landed", "a net, with eleven hats in it", "s6", W(4.6, 0.08, 1.4), "fell.honour", 9.0],
+		["use", "s6", "Climb the ladder", 0], ["landed", "up the ladder once more", "s7", W(5.6, 0.05, 4.85), "", 14.0],
+		["use", "s7", "Pay the storey its thread", 0], ["ok", "violet is paid", paid.call("violet")], ["wait", 3.2],
+		["line", "s7", W(7.4, 0.05, 1.4)], ["line", "s7", W(12.3, 0.0, 1.4)], ["ok", "there is a board, and one stands on it", func() -> bool: return absf((host.get("walker") as Node3D).global_position.y - 45.5) < 0.15],
+		["line", "s7", W(7.4, 0.05, 1.4)]], ["s7"]])
+	# ---- S8: nine of him (T11)
+	ways.append(["s8", ["s7", "s8"], [["go", "s8", W(0.0, 0.05, -2.1)], ["go", "s8", W(0.0, 0.05, 3.1)], ["press", "s8", "Bow to him", 4],
+		["landed", "T11: he bows, and the floor turns over", "s7", W(0.0, 0.08, 2.5), "fell.floor", 8.0], ["wait", 7.0], ["line", "s7", W(1.7, 0.05, 2.5)],
+		["go", "s8", W(0.0, 0.05, -2.1)], ["use", "s8", "Pay the storey its thread", 0], ["ok", "white is paid", paid.call("white")],
+		["use", "s8", "Wash your hands", 0], ["ok", "one's hands are black", has.call("hands.black")],
+		["go", "s8", W(0.0, 0.05, 3.1)], ["press", "s8", "Bow to him", 4], ["wait", 3.0], ["ok", "the floor is a floor", func() -> bool: return absf((host.get("walker") as Node3D).global_position.y - 53.0) < 0.15],
+		["use", "s8", "Slide a hand along the paper", 0], ["go", "s8", W(-8.9, 0.05, -4.2)]], ["s7", W(-4.0, 0.05, -5.0), 0.0]])
+	# ---- S9: through the cupboard. The table, the great bed (T12), the small one, the mask, the morning
+	ways.append(["s9", ["s9"], ([["go", "s9", W(-8.35, 0.05, 7.2)]] if zones.has("s8") else []) + [["use", "s9", "Open the cupboard", 0], ["go", "s9", W(-5.4, 0.05, 6.0)],
+		["use", "s9", "Take out a pin", 0], ["use", "s9", "Open the shutters", 0], ["use", "s9", "Lift the lid", 0],
+		["until", "T12: it stops a hand above one's nose, and thinks better of it", has.call("fell.lid"), 45.0],
+		["until", "the ceiling is a ceiling again", func() -> bool: return int((zones["s9"] as Node).get_meta("lid")["go"]) == 0 and (host.get("haul_now") as Dictionary).is_empty(), 20.0],
+		["use", "s9", "Lift the lid", 0], ["use", "s9", "Sit down on the bed", 0], ["landed", "one has sat down on one's host's bed", "s9", W(-1.35, 0.02, -3.35), "sat.bed", 12.0],
+		["go", "s9", W(3.4, 0.05, -4.2)], ["use", "s9", "Put on the mask", 0], ["ok", "one wears it", has.call("mask")],
+		["use", "s9", "Climb the ladder", 0], ["landed", "one is on the roof", "s9", W(1.75, 6.54, -1.75), "", 9.0],
+		["use", "s9", "Turn the prism", 0], ["use", "s9", "Take down the prism", 0], ["ok", "one has the prism", func() -> bool: return int(host.call("carries", "prism")) > 0],
+		["use", "s9", "Go down again", 0], ["landed", "in the cell once more", "s9", W(3.17, 0.03, -3.67), "", 9.0], ["use", "s9", "Hang up the mask", 0]], ["s8", W(-8.9, 0.05, -4.2), 180.0] if zones.has("s8") else ["s9"]])
+	# ---- down as those go who live here: in the wall, in the pillar, to the cistern
+	ways.append(["down", ["s9", "s8", "s7", "s6", "s5", "s4", "s3", "s2", "kora", "under"], [["use", "s9", "Push the wall", 0], ["go", "under", W(-7.6, 0.05, -6.85)],
+		["ok", "nobody who lives here uses the stairs", func() -> bool: return (host.get("walker") as Node3D).global_position.y < -11.5],
+		["use", "under", "Push the panel", 0], ["go", "under", W(-5.6, 0.05, -6.85)]], ["s9", W(5.4, 0.05, -1.0), -90.0]])
+	# ---- the ninth vat, the Quiet, the Guest; and the prism where it belongs
+	ways.append(["deep", ["under", "deep"], [["use", "deep", "Climb the ladder", 0], ["until", "one stands by the ring", func() -> bool: return (host.get("haul_now") as Dictionary).is_empty() and (host.get("walker") as Node3D).global_position.y > -39.0, 8.0],
+		["until", "the empty socket comes round", func() -> bool: return _empty_at_low(), 90.0], ["press", "deep", "Set the prism in the ninth", 0],
+		["until", "somebody has left a door open", has.call("guest.gone"), 5.0], ["wait", 6.0], ["use", "deep", "Climb down", 0],
+		["until", "one stands on the rock again", func() -> bool: return (host.get("haul_now") as Dictionary).is_empty() and (host.get("walker") as Node3D).global_position.y < -40.5, 8.0]], ["under", W(4.7, 0.02, 11.2), 90.0]])
+	# ---- and out by the Abbot's leave
+	ways.append(["leave", ["under", "gorge"], [["use", "under", "Crawl out", 0], ["landed", "behind the ninth, where one stood on the first evening", "gorge", W(-12.4, 0.1, 2.45), "crawl.out", 8.0]], ["under", W(0.0, 0.05, 20.6), 90.0]])
+	var names: Array = []
+	var last := -1
+	for i in ways.size():
+		var q: Array = ways[i]
+		if (q[1] as Array).all(func(id: String) -> bool: return zones.has(id)):
+			names.append(q[0])
+			steps.append(["name", q[0]])
+			if last >= 0 and last < i - 1:      # (what lies between the two is not built: one stands where this one begins)
+				steps.append(["do", _as_if.bind(str(q[0]))])
+			last = i
+			steps.append_array(q[2])
+	print("  the way: %d steps in %d stretches (%s)" % [steps.size(), names.size(), ", ".join(PackedStringArray(names))])
+	var begin := from if from != "" else str(names[0] if not names.is_empty() else "")
+	for i in steps.size():
+		if steps[i][0] == "name" and steps[i][1] == begin:
+			at = i
+	if begin == "" or not names.has(begin):
+		ok("there is a stretch called \"%s\"" % begin, false)
+		return
+	stretches = ways
+	_as_if(begin)
+
+
+## what one has done by the time a stretch begins; and one stands at its beginning
+func _as_if(name: String) -> void:
+	var by := {"s2": ["crimson"], "s3": ["saffron"], "balance": ["gold"], "s4": ["gold"], "s5": ["green"], "s6": ["turquoise"], "s7": ["blue"], "s8": ["violet"], "s9": ["white"]}
+	for q: Array in stretches:
+		for h: String in by.get(q[0], []):
+			host.call("set_flag", "paid." + h)
+		if q[0] == "s7":
+			host.call("set_flag", "ladder.down")
+		if q[0] == "deep":
+			host.call("give", "prism", 1 - mini(1, int(host.call("carries", "prism"))))
+		if q[0] == name:
+			_begin(q[3])
+			break
+
+
+## [zone] (where the zone says that one comes in), or [zone, place in its axes, yaw]
+func _begin(q: Array) -> void:
+	var st: Array = ((host.get("zones") as Dictionary)[q[0]] as Node).get_meta("start") if q.size() < 3 else [q[1], q[2]]
+	host.call("stand", q[0], st[0], st[1])
+
+
+func _empty_at_low() -> bool:
+	for n: Node in ((host.get("zones") as Dictionary)["deep"] as Node).find_children("*", "Node3D", true, false):
+		if n.has_method("at_low"):
+			var q: Array = n.call("at_low")
+			return int(q[0]) == 8 and absf(float(q[1])) < 0.12
+	return false

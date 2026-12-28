@@ -19,6 +19,7 @@ uniform float rough_add = 0.0;
 uniform vec4 soot = vec4(0.0);
 uniform float worn = 0.0;                // trodden: paler and smoother on what looks up
 uniform float sat = 1.0;
+uniform vec2 course = vec2(0.0);         // steps and courses cut out of it: how high each is, and where the lowest begins (each is another piece of the rock)
 uniform float beds = 0.0;                // how much one bed of it differs from the next: broad, and never level for long
 varying vec3 wp;
 varying vec3 wn;
@@ -42,6 +43,10 @@ void fragment() {
 	vec3 b = pow(abs(n0), vec3(5.0));
 	b /= b.x + b.y + b.z;
 	vec3 q = wp + vec3(0.0, 0.35 * sin(wp.x * 0.21 + wp.z * 0.17), 0.0);
+	if (course.x > 0.0) {
+		float c0 = floor((wp.y - course.y) / course.x - 0.10);
+		q += vec3(h1(vec3(c0, 3.0, 1.0)), h1(vec3(c0, 5.0, 2.0)), h1(vec3(c0, 7.0, 4.0))) * tile;
+	}
 	float big = vn(wp * 0.11);
 	float mid = vn(wp * 0.53 + 7.0);
 	vec3 a = mix(tri(alb, q, b, tile), tri(alb, q.zyx * 0.37 + 11.3, b.zyx, tile), smoothstep(0.35, 0.65, mid));

@@ -782,6 +782,8 @@ static func flags(k: Kit, a: Vector3, b: Vector3, sag: float, o := {}) -> void:
 	k.tube("n.ropek", pts, 0.008, 4)
 	for j in n:
 		var key: String = keys[j % keys.size()]
+		if key == "h.flag":      # (on a line they are printed: the Song, backwards)
+			key = "h.pray"
 		var nm := "flag_%s_%d" % [key, roundi(w * 100.0)]
 		if not k.has_part(nm):
 			var p := k.part(nm, 90.0)

@@ -173,6 +173,7 @@ static func materials(m: RefCounted) -> void:
 	m.call("add", "h.bone", hang(m, "cloth.cotton.muslin", Vector3(0.50, 0.44, 0.34), {"strip": 0.0, "ink": Vector3(0.008, 0.007, 0.008), "song": song, "back": 0.3}))
 	m.call("add", "h.veil", hang(m, "cloth.silk.shot", Vector3(0.018, 0.013, 0.026), {"edge_w": 0.0, "sway": 0.16, "gusts": 1.0, "sheen": 2.4, "size": Vector2(6, 6)}))
 	m.call("add", "h.flag", hang(m, "cloth.cotton.muslin", Vector3(0.030, 0.027, 0.030), {"edge_w": 0.0, "sway": 0.06, "gusts": 0.8, "size": Vector2(0.5, 0.4), "back": 0.35}))
+	m.call("add", "h.pray", hang(m, "cloth.cotton.muslin", Vector3(0.017, 0.015, 0.018), {"edge_w": 0.0, "sway": 0.06, "gusts": 0.8, "size": Vector2(0.46, 0.40), "tile": 0.5, "back": 0.30, "strip": 0.0, "cols": 4.0, "ink": Vector3(0.26, 0.21, 0.14), "song": song}))
 	for h: String in BnPlan.EIGHT:
 		m.call("add", "h." + h, hang(m, "cloth.silk.slub", hue(h) * 1.1, {"edge_w": 0.0, "sway": 0.05, "back": 0.25}))
 	for q: Array in [["h.khal", "khalat-wheel-brocade", Vector2(1.0, 4.0), 0.45, 0.6], ["h.poet", "portrait-sultan-poet", Vector2(1, 1), 0.7, 0.8], ["h.pens", "portrait-sultan-pensive", Vector2(1, 1), 0.7, 0.8], ["h.staff", "portrait-sultan-staff", Vector2(1, 1), 0.7, 0.8],
@@ -198,7 +199,7 @@ static func materials(m: RefCounted) -> void:
 	# out of doors: grey, lichened, cracked, its beds broad and few. (The flow-banded one, a band to every hand's breadth, made timber of a cliff)
 	m.call("add", "n.rock", rock(m, "rock.granite.tor", {"tile": 3.8, "tint": Vector3(0.50, 0.49, 0.49), "sat": 0.55, "beds": 0.75, "wet": 0.6, "rime": 0.30}))
 	m.call("add", "n.rockd", rock(m, "rock.wet.dark", {"tile": 3.2, "tint": Vector3(1.9, 1.75, 1.7), "sat": 0.45, "beds": 0.35, "wet": 0.75, "rime": 0.0, "rough_mul": 0.8}))      # a wet cave
-	m.call("add", "n.path", rock(m, "rock.hewn.drillmarked", {"tile": 1.7, "tint": Vector3(0.50, 0.47, 0.44), "wet": 0.1, "worn": 1.0, "rime": 0.0}))      # cut out of it, and trodden
+	m.call("add", "n.path", rock(m, "rock.hewn.drillmarked", {"tile": 1.7, "tint": Vector3(0.50, 0.47, 0.44), "wet": 0.1, "worn": 1.0, "rime": 0.0, "course": Vector2(22.0 / 135.0, -34.0)}))      # cut out of it, and trodden
 	for q: String in SCULPT:
 		m.call("add", q, sculpt(m, SCULPT[q]))
 	var fl := ShaderMaterial.new()

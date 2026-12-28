@@ -54,6 +54,7 @@ const LIES := [
 	["cure", 3.550, 0.850, -7.220, 0.0, "The label says *Regret*", 1],
 	["bane", 5.750, 0.850, -7.240, 0.0, "The label says *Appetite*", 1],
 	["unworn", -8.350, 0.000, -4.100, 25.0, "Swept into the corner with the dust", 1],
+	["quill", 1.350, 0.000, -1.700, 35.0, "This floor is swept nine times a day", 1],
 ]
 
 
@@ -279,10 +280,10 @@ static func _nine(z: Node3D, k: Kit) -> void:
 		k.pop()
 		var h := Kit.new()
 		h.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * BIG), Vector3.ZERO))
-		h.put(Abbot.turban(h, ".w" if clean else ".wd"), Transform3D(Basis.IDENTITY.scaled(W(1.0, 1.22, 1.0)), W(0, -0.045, 0)))
+		h.put(Abbot.turban(h, ".w" if clean else ".wd"), Transform3D.IDENTITY)
 		if not clean:
 			h.put(Abbot.crest(h), Transform3D.IDENTITY)
-		Abbot.mask_on(h, m)
+		Abbot.mask_on(h, ".w" if clean else ".wd")
 		h.pop()
 		var xf := at * Transform3D(Basis.IDENTITY, W(0, FOOT, 0) + Abbot.NECK * BIG)
 		var node: Node3D = z.call("mover", "Head%d" % j, h, xf)
@@ -291,7 +292,7 @@ static func _nine(z: Node3D, k: Kit) -> void:
 		z.call("use", at * W(0, 1.45, 0.62), "Bow to him", func(_c: Dictionary) -> bool:
 			host.call("bow")
 			host.call("toast", "One of nine", say, 4.5)
-			return true, {"kind": "use", "reach": 2.3, "id": "abbot%d" % j, "name": "An Abbot", "box": P.boxed(at, AABB(W(-0.62, 0.0, -0.58), W(1.24, 2.0, 1.16)))})
+			return true, {"kind": "use", "reach": 2.8 if j == 4 else 2.3, "id": "abbot%d" % j, "name": "An Abbot", "box": P.boxed(at, AABB(W(-0.62, 0.0, -0.58), W(1.24, 2.0, 1.16)))})
 	z.set_meta("heads", heads)
 	# they look at whoever is there; but nobody has ever seen one of them move
 	z.call("tick", func(dt: float) -> void:

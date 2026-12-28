@@ -141,7 +141,7 @@ const ZONES := {
 	"s6": {"title": "The Sleepers", "sub": "Blue. There is nobody here.", "grammar": "storey", "hue": "blue", "hour": 2.0, "exp": 1.0, "amb": 0.045, "ambc": Color(0.42, 0.50, 0.72), "eye": 1.25, "fog": 5.0, "sees": ["s5", "s7", "shell"], "lux": 6, "rev": [0.55, 0.24], "bounces": 13},
 	"s7": {"title": "The Veil", "sub": "Violet. He will hear you. He will not answer.", "grammar": "storey", "hue": "violet", "hour": 3.4, "exp": 1.0, "amb": 0.045, "ambc": Color(0.42, 0.50, 0.72), "fog": 5.0, "sky": true, "shine": false, "sees": ["s6", "s8", "shell"], "lux": 25, "rev": [0.6, 0.24], "bounces": 14},
 	"s8": {"title": "The Nine Abbots", "sub": "White. One of them is the Abbot.", "grammar": "storey", "hue": "white", "hour": 4.6, "exp": 0.44, "amb": 0.26, "ambc": Color(1.0, 0.99, 0.965), "fog": 0.0, "gif": 0.0, "sees": ["s7", "s9"], "lux": 900, "rev": [0.5, 0.30], "bounces": 12},
-	"s9": {"title": "The Shadow Abbot's Chambers", "sub": "No colour. Nobody has climbed to this door by the stairs before.", "grammar": "storey", "hue": "black", "hour": 5.6, "exp": 1.0, "fog": 4.0, "sees": ["s8", "shell"], "lux": 12, "rev": [0.35, 0.10], "bounces": 14},
+	"s9": {"title": "The Shadow Abbot's Chambers", "sub": "No colour. Nobody has climbed to this door by the stairs before.", "grammar": "storey", "hue": "black", "hour": 5.6, "exp": 1.0, "amber": 0.30, "fog": 4.0, "sees": ["s8", "shell"], "lux": 12, "rev": [0.35, 0.10], "bounces": 14},
 	"shell": {"title": "The House of the Ninth Spoke", "sub": "", "grammar": "outside", "hue": "black", "hour": 17.7, "exp": 1.0, "fog": 1.2, "sky": true, "sees": [], "lux": 100, "rev": [0.1, 0.02], "bounces": 20},
 }
 
@@ -240,7 +240,8 @@ static func rooms() -> Array:
 	add.call("mou.bridge", "mouth", "The Bridge Over the Roof", 15.0, 40.0, PackedVector2Array([Vector2(-13.6, 1.0), Vector2(-6.6, 1.0), Vector2(-6.6, 11.6), Vector2(-9.0, 11.6), Vector2(-9.0, 3.6), Vector2(-13.6, 3.6)]), {"density": 80.0, "open": true})
 	# ---- under it all
 	add.call("und.water", "under", "The Black Water", 0.0, 10.6, rect(-6.6, -12, 13.4, 22), {"density": 80.0, "low": 3.0, "deep": 0.6})
-	add.call("und.charity", "under", "The Charity", 0.0, 3.2, rect(14.6, 24.0, 17.4, 60.6), {"density": 8.0, "deep": [0.3, 5.0, 0.3, 5.0]})
+	add.call("und.charity", "under", "The Charity", 0.0, 3.2, rect(14.6, 19.0, 17.4, 60.6), {"density": 8.0, "deep": [0.3, 5.0, 0.3, 5.0]})
+	add.call("und.panel", "under", "Behind the Course of Stone", 0.0, 2.5, rect(-10.75, -7.6, -7.8, -6.1), {"density": 4.0})
 	add.call("und.store", "under", "The Sixth", 0.0, 5.6, rect(6, 62, 28, 82), {"density": 7.0})
 	add.call("und.forge", "under", "The Forge", 0.0, 5.6, rect(-28, 62, -6, 82), {"density": 7.0})
 	add.call("und.vats", "under", "The Ninth Vat", 0.0, 9.4, rect(-47, 12, -28, 34), {"density": 14.0})
@@ -253,6 +254,7 @@ static func rooms() -> Array:
 	# ---- where they sleep and eat (the wing's own axes: z 0 is its south end, x 0 its middle)
 	add.call("qua.chant", "quarters", "The Hall of Sitting Scripts", 0.3, 8.6, rect(-7, -22, 7, 0), {"density": 9.0})
 	add.call("qua.comb", "quarters", "The Comb", 0.3, 8.6, rect(-3.0, -47.4, 3.0, -23.4), {"density": 9.0, "deep": [0.5, 2.6, 0.5, 2.6]})
+	add.call("qua.lobby", "quarters", "The Nine Pegs", 0.3, 3.6, rect(5.9, -30.4, 9.3, -23.45), {"density": 6.0})
 	add.call("qua.kitchen", "quarters", "The Kitchen", 0.3, 4.4, rect(-19, -11.4, -8.4, 0), {"density": 5.0})
 	add.call("qua.wash", "quarters", "The Trough", 0.3, 3.4, rect(-19, -22, -8.4, -12.6), {"density": 8.0})
 	# ---- a. the dojo (z 0 is its south wall)
@@ -316,7 +318,8 @@ const LINKS := [
 	{"a": "cou.up", "b": "cou.steps", "kind": "open", "w": 14.0, "h": 20.0},
 	{"a": "cou.up", "b": "doj.hall", "kind": "door", "w": 2.6, "h": 3.4},
 	{"a": "cou.up", "b": "qua.chant", "kind": "door", "w": 2.2, "h": 3.2},
-	{"a": "cou.up", "b": "qua.comb", "kind": "door", "w": 1.6, "h": 2.6},
+	{"a": "cou.up", "b": "qua.lobby", "kind": "door", "w": 1.6, "h": 2.6},
+	{"a": "qua.lobby", "b": "qua.comb", "kind": "open", "w": 1.9, "h": 2.6},
 	{"a": "cou.steps", "b": "tem.porch", "kind": "open", "w": 9.0, "h": 10.0},
 	{"a": "tem.porch", "b": "tem.shoes", "kind": "door", "w": 1.2, "h": 2.4},
 	{"a": "tem.porch", "b": "tem.hall", "kind": "door", "w": 4.4, "h": 7.2},
@@ -336,7 +339,8 @@ const LINKS := [
 	{"a": "mou.bridge", "b": "s2.room", "kind": "door", "w": 1.6, "h": 2.6},
 	{"a": "und.water", "b": "und.charity", "kind": "door", "w": 1.4, "h": 2.3},
 	{"a": "und.water", "b": "und.lane", "kind": "door", "w": 1.4, "h": 2.3},
-	{"a": "und.water", "b": "pil.shaft", "kind": "door", "w": 0.95, "h": 2.1, "who": "house"},
+	{"a": "und.water", "b": "und.panel", "kind": "door", "w": 0.95, "h": 2.1},
+	{"a": "und.panel", "b": "pil.shaft", "kind": "door", "w": 0.95, "h": 2.1, "who": "house"},
 	{"a": "und.lane", "b": "und.vats", "kind": "door", "w": 1.6, "h": 2.4},
 	{"a": "und.vats", "b": "dee.vat", "kind": "open", "w": 1.2, "h": 2.2},      # (the ninth vat)
 	{"a": "dee.vat", "b": "dee.quiet", "kind": "open", "w": 1.6, "h": 2.6},
@@ -492,4 +496,8 @@ static func dump() -> Dictionary:
 		for p: Vector2 in world_poly(r, fr):
 			wp.append([snappedf(p.x, 0.01), snappedf(p.y, 0.01)])
 		rs.append({"id": r["id"], "zone": r["zone"], "name": r["name"], "state": r["state"], "y": (fr[r["zone"]] as Transform3D).origin.y + float(r["y"]), "h": r["h"], "low": r.get("low", 0.0), "open": r.get("open", false), "poly": wp, "area": snappedf(area(r["poly"]), 0.1)})
-	return {"rooms": rs, "links": LINKS, "zones": ZONES, "storeys": STOREYS}
+	var fo := {}      # (as the Sanctum's own dump has it: where a zone's origin is, and which way its x and its z go)
+	for id: String in fr:
+		var f: Transform3D = fr[id]
+		fo[id] = [[snappedf(f.origin.x, 0.001), snappedf(f.origin.y, 0.001), snappedf(f.origin.z, 0.001)], [snappedf(f.basis.x.x, 0.0001), snappedf(f.basis.x.z, 0.0001), snappedf(f.basis.z.x, 0.0001), snappedf(f.basis.z.z, 0.0001)]]
+	return {"rooms": rs, "links": LINKS, "zones": ZONES, "storeys": STOREYS, "frames": fo}

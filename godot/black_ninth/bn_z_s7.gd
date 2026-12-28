@@ -79,6 +79,7 @@ const LIES := [
 	["salt", 5.750, 0.000, -7.900, 10.0, "", 1],
 	["apricots", 0.350, 0.340, -0.950, 0.0, "Somebody has brought them a present", 1],
 	["unworn", 6.000, 0.000, 1.100, 60.0, "Somebody stood here, and turned it over, and dropped it", 1],
+	["quill", -2.090, 0.499, -3.500, 100.0, "It keeps the next place", 1],
 ]
 const HOLDS := [
 	{"is": "coffer", "id": "s7.campaign", "p": Vector3(7.35, 0.0, -6.55), "yaw": -90.0, "name": "A campaign chest", "sub": "It has been in the rain with her", "says": "Everything in it is folded as if for tomorrow.", "w": 0.95, "d": 0.5, "h": 0.5, "n": 3,
@@ -503,7 +504,7 @@ static func _behind(z: Node3D, k: Kit) -> void:
 		k.put(_stand(k, j), at)
 		k.put(Abbot.robes(k, true), at * Transform3D(Basis.IDENTITY.scaled(W(1.12, 1.0, 0.9)), W(0, 0.44, 0)))
 		if j == 0:
-			k.put(Abbot.turban(k, true), at * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.1), W(0, 0.44, 0) + Abbot.NECK + W(0, 0.32, 0)))
+			k.put(Abbot.turban(k, true), at * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.1), W(0, 0.44, 0) + Abbot.NECK + W(0, 0.10, 0)))
 		k.sol_box(x - 0.62, 0.0, -5.25, x + 0.62, 1.8, -4.55)
 		# its lamp, in a box with one side: its mark in chalk
 		if not k.has_part("footlight"):
@@ -601,34 +602,63 @@ static func _trumpets(z: Node3D, k: Kit) -> void:
 # ------------------------------------------------------------------ up, into the white
 static func _stair(z: Node3D, k: Kit) -> void:
 	var r := 7.5 / 46.0
-	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(-8.1, 0, -7.6)))
-	k.stair("n.lac", 0.0, 0.0, 0.0, 1.2, r, 0.248, 29)
-	for j in 29:
-		k.quad("n.white", W(-0.50, r * j + 0.02, -0.248 * j + 0.0015), W(0.50, r * j + 0.02, -0.248 * j + 0.0015), W(0.50, r * (j + 1) - 0.035, -0.248 * j + 0.0015), W(-0.50, r * (j + 1) - 0.035, -0.248 * j + 0.0015), Vector3.BACK)
+	var white := func(w: float, run: float, n: int) -> void:
+		for j in n:
+			k.quad("n.white", W(-w, r * j + 0.02, -run * j + 0.0015), W(w, r * j + 0.02, -run * j + 0.0015), W(w, r * (j + 1) - 0.035, -run * j + 0.0015), W(-w, r * (j + 1) - 0.035, -run * j + 0.0015), Vector3.BACK)
+	# five steps along the west wall and a corner: the long flight has the whole of the north wall, and its foot would stand in the west one
+	var y0 := r * 5
+	k.push(k.at(W(-7.6, 0, -5.75)))
+	k.stair("n.lac", 0.0, 0.0, 0.0, 1.2, r, 0.25, 5)
+	white.call(0.50, 0.25, 5)
 	k.pop()
+	k.sb("n.lac", -8.2, 0.0, -8.2, -7.0, y0, -7.0, 0.0, "btwnse")
+	k.flat("f.boardk", rect(-8.2, -8.2, -7.0, -7.0), y0 + 0.002)
+	k.quad("n.lac", W(-7.0, 0, -7.0), W(-7.0, 0, -5.75), W(-7.0, 0.02, -5.75), W(-7.0, 0.02, -7.0), Vector3.RIGHT)
+	var x1 := -0.91
+	var t := (x1 + 7.0) / 24.0
+	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(-7.0, y0, -7.6)))
+	k.stair("n.lac", 0.0, 0.0, 0.0, 1.2, r, t, 24)
+	white.call(0.50, t, 24)
+	k.pop()
+	k.sb("n.lac", -7.0, 0.0, -8.2, x1, y0, -7.0, 0.0, "btwn")
 	var y := r * 29
-	var x1 := -8.1 + 0.248 * 29
 	k.sb("n.lac", x1, y - 0.22, -8.2, 0.9, y, -7.0, 0.008, "t")
 	k.flat("f.boardk", rect(x1, -8.2, 0.9, -7.0), y + 0.002)
 	k.push(Transform3D(Basis(Vector3.UP, PI), W(0, y, -7.0)))
-	k.stair("n.lac", 0.0, 0.0, 0.0, 1.8, r, 0.241, 17, {"to_edge": true})
-	for j in 17:
-		k.quad("n.white", W(-0.78, r * j + 0.02, -0.241 * j + 0.0015), W(0.78, r * j + 0.02, -0.241 * j + 0.0015), W(0.78, r * (j + 1) - 0.035, -0.241 * j + 0.0015), W(-0.78, r * (j + 1) - 0.035, -0.241 * j + 0.0015), Vector3.BACK)
+	k.stair("n.lac", 0.0, 0.0, 0.0, 1.8, r, 0.241, 17)
+	white.call(0.78, 0.241, 17)
 	k.pop()
-	# what carries it: strings, two posts under the landing, brackets out of the wall
+	# what carries it: strings, two posts under the landing
 	for s: float in [-1.0, 1.0]:
 		k.push(Transform3D(Basis(Vector3.RIGHT, -atan2(r * 17, 0.241 * 17)), W(s * 0.86, y - 0.24, -7.05)))
 		k.bx("n.beam", -0.05, -0.12, 0.0, 0.05, 0.14, sqrt(pow(r * 17, 2.0) + pow(0.241 * 17, 2.0)) - 0.06, 0.008)
 		k.pop()
 		k.sb("n.beam", s * 0.82 - 0.08, 0.0, -7.14, s * 0.82 + 0.08, y - 0.22, -6.98, 0.012, "tb")
-	k.push(Transform3D(Basis(Vector3.BACK, atan2(r, 0.248)), W(-8.1, -0.18, -7.02)))
-	k.bx("n.beam", 0.25, -0.10, -0.05, 0.248 * 29 / cos(atan2(r, 0.248)) - 0.1, 0.12, 0.02, 0.008)
+	var up := atan2(r, t)
+	k.push(Transform3D(Basis(Vector3.BACK, up), W(-7.0, y0 - 0.06, -7.0)))
+	k.bx("n.beam", 0.02, -0.10, -0.03, (x1 + 7.0) / cos(up) - 0.04, 0.10, 0.028, 0.008)
+	k.bx("n.giltb", 0.02, 0.055, 0.0, (x1 + 7.0) / cos(up) - 0.04, 0.070, 0.032, 0.0, "n")
 	k.pop()
-	for j in 4:
-		var x := -6.6 + 1.5 * j
-		var yy := r * ((x + 8.1) / 0.248) - 0.12
-		k.bx("n.beam", x - 0.06, yy - 0.22, -8.2, x + 0.06, yy, -7.04, 0.008)
-	O.slope(k, W(-7.75, r * 1.4, -6.96), W(-0.98, y, -6.96), {"bay": 1.35, "h": 0.98})
+	# and under it, as under any stair in a house that has things to put away, cupboards: a door to every three steps
+	for j in 7:
+		var a := -7.0 + t * 3.0 * j + 0.05
+		var b := a + t * 3.0 - 0.05
+		var top := y0 + r / t * (a + 7.0) - 0.24
+		var cuts: Array = [0.09, top] if top < 1.7 else [0.09, 1.02, top] if top < 2.6 else [0.09, 1.02, 1.95, top]
+		for i in cuts.size() - 1:
+			var lo: float = cuts[i] + 0.012
+			var hi: float = cuts[i + 1] - 0.012
+			k.bx("n.beam", a, lo, -7.01, b, hi, -6.984, 0.006, "n")
+			for e: Array in [[a + 0.035, lo + 0.035, b - 0.035, lo + 0.043], [a + 0.035, hi - 0.043, b - 0.035, hi - 0.035], [a + 0.035, lo + 0.035, a + 0.043, hi - 0.035], [b - 0.043, lo + 0.035, b - 0.035, hi - 0.035]]:
+				k.bx("n.giltb", e[0], e[1], -6.99, e[2], e[3], -6.981, 0.0, "n")
+			var at := W(b - 0.10 if (i + j) % 2 == 0 else a + 0.10, (lo + hi) * 0.5, -6.984)
+			k.lathe_z("n.iron2", at, 0.028, 0.008, 12)
+			var ring := PackedVector3Array()
+			for c in 13:
+				ring.append(at + W(0.024 * sin(TAU * c / 12.0), -0.022 - 0.024 * cos(TAU * c / 12.0), 0.014))
+			k.tube("n.iron2", ring, 0.0032, 5)
+	O.slope(k, W(-6.96, r * 0.5, -5.70), W(-6.96, y0 + r * 0.4, -6.96), {"bay": 1.35, "h": 0.98, "no_last": true})
+	O.slope(k, W(-6.96, y0 + r * 0.4, -6.96), W(-0.98, y, -6.96), {"bay": 1.35, "h": 0.98})
 	for s: float in [-1.0, 1.0]:
 		O.slope(k, W(s * 0.93, y, -6.95), W(s * 0.93, 7.5 - r, -3.05), {"bay": 1.3, "h": 0.94, "no_first": s < 0.0, "no_last": true})
 	O.rail(k, V(0.93, -8.15), V(0.93, -6.95), y, {"bay": 1.2, "no_first": true, "no_last": true})

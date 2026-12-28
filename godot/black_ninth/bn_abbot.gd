@@ -1,13 +1,14 @@
 extends RefCounted
 ## THE SHADOW ABBOT'S CLOTHES WITH NOBODY IN THEM: the nine who sit in the white room (two laths, a sack and a cord), and what hangs by his bed. Monk's robes, two of
 ## them, one over the other; a stole; over the shoulders and round the neck light armour, black plates laced with black silk; a broad wound turban with a veil down its
-## back; the mask (bn_masks.gd, "abbot": broken once, and mended with gilt so that one should see it). The living one's are godot/tools/godot_native_garments/
-## black_ninth_native.py, boss_shadow_abbot_bf11: the same clothes in thinner cloth.
+## back; the mask, broken once, and mended with gilt so that one should see it. The living one's are godot/tools/godot_native_garments/
+## black_ninth_native.py, boss_shadow_abbot_bf11: the same clothes in thinner cloth; and what is on the head IS his: the mask, the nine turns, the ninth spoke
+## (tools/take_abbot.py takes them off him).
 ## All of it stands on y 0 and looks to +z. Parts of the kit; "dusty" is the same with a year on it.
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
-const Masks := preload("res://black_ninth/bn_masks.gd")
+const S := preload("res://black_ninth/bn_sculpt.gd")
 
 const SHOULDER := 0.795        # where the lath goes across
 const NECK := Vector3(0.0, 0.90, 0.0)
@@ -21,7 +22,51 @@ static func W(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x, y, z)
 
 
+static var _atlas := {}
+
+
+## the tailor's atlas: a colour, n normal, o occlusion, roughness, metal
+static func _tex(f: String) -> Texture2D:
+	if not _atlas.has(f):
+		var im := Image.load_from_file(ProjectSettings.globalize_path("res://black_ninth/tex/abbot/%s.jpg" % f))
+		im.generate_mipmaps(f == "n")
+		_atlas[f] = ImageTexture.create_from_image(im)
+	return _atlas[f]
+
+
+## what is on his head: "ab.lac" the mask (lacquer over lacquer), "ab.wool" the rest; k: how many times brighter than it is (see below)
+static func _worn_stuff(m: Object, key: String, k: float, dust: float, lac: bool) -> void:
+	if (m.get("added") as Dictionary).has(key):
+		BnMats.again(m, key)
+		return
+	var s := StandardMaterial3D.new()
+	s.albedo_texture = _tex("a")
+	s.albedo_color = Color(k + dust * 0.6, k + dust * 0.56, k + dust * 0.5)
+	s.normal_enabled = true
+	s.normal_texture = _tex("n")
+	s.normal_scale = 0.92
+	s.roughness_texture = _tex("o")
+	s.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	s.roughness = 1.0
+	s.metallic = 1.0
+	s.metallic_texture = _tex("o")
+	s.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
+	s.ao_enabled = true
+	s.ao_texture = _tex("o")
+	s.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	s.ao_light_affect = 0.4
+	s.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if lac:
+		s.clearcoat_enabled = true
+		s.clearcoat = 0.8 - dust * 2.0
+		s.clearcoat_roughness = 0.12 + dust * 2.0
+	m.call("add", key, {"mat": s, "gi": Color(0.03, 0.03, 0.035)})
+
+
 static func materials(m: Object) -> void:
+	for q: Array in [["", 1.0, 0.0], [".dust", 1.3, 0.12], [".w", 2.6, 0.0], [".wd", 2.8, 0.14]]:
+		_worn_stuff(m, "ab.lac" + str(q[0]), q[1], q[2], true)
+		_worn_stuff(m, "ab.wool" + str(q[0]), float(q[1]) * 1.2, q[2], false)
 	# cloth that drinks the light: black against white paper, and still with folds in it
 	# (".w", ".wd": the same in a white room, where the eye is stopped down and black cloth would be a hole in the picture)
 	for q: Array in [["", 0.0, 1.0], [".dust", 0.10, 1.35], [".w", 0.0, 3.6], [".wd", 0.13, 3.9]]:
@@ -76,6 +121,7 @@ static func robes(k: Kit, dusty: Variant = false) -> String:
 			row.append(W(signf(s) * pow(absf(s), e) * (float(q[1]) + f + kn), y + 0.006 * low * sin(17.0 * a), signf(co) * pow(absf(co), e) * (float(q[2]) + f + kn * 0.8) + float(q[3])))
 		rows.append(row)
 	p.sheet(robe, rows, true, 1.0, true)
+	var skin: Array = [rows]      # (what the plates lie on)
 	# the over-robe, wrapped left over right: its edge runs from the neck down to the lap and round
 	for q: Array in [[1.0, 0.0, silk], [-1.0, -0.006, robe]]:
 		var s: float = q[0]
@@ -124,6 +170,7 @@ static func robes(k: Kit, dusty: Variant = false) -> String:
 				row.append(v)
 			tube.append(row)
 		p.sheet(robe, tube, true, -s, true)
+		skin.append(tube)
 		# the cuff's band, a finger wide
 		var cuff := PackedVector3Array()
 		for v: Vector3 in tube[m - 1]:
@@ -143,12 +190,66 @@ static func robes(k: Kit, dusty: Variant = false) -> String:
 		for i in at.size():
 			line.append(at[i] + side[i] * s * 0.90 + bel[i].normalized() * 0.006)
 		p.tube("n.iron2", line, 0.0032, 4)
-	_plates(p, dusty)
+	_plates(p, skin)
 	return nm
 
 
-## the light armour: a collar of three rows round the neck, and on either shoulder a wing of five; plates as long as a finger, black, laced
-static func _plates(p: Kit, _dusty: Variant) -> void:
+## Where the shoulders' plates lie: on the robe and the sleeve as they were really laid, in seven lanes from the collar over the end of the lath and down the arm.
+## [side][lane][row] = [head of the plate, foot of it, which way is out]
+static var _wings: Array = []
+
+
+static func _lanes(skin: Array) -> Array:
+	var all: Array = []
+	for s: float in [-1.0, 1.0]:
+		var c := W(s * 0.285, 0.650, -0.005)
+		var f := PackedVector3Array()
+		for g: Array in skin:
+			for i in g.size() - 1:
+				var a: PackedVector3Array = g[i]
+				var b: PackedVector3Array = g[i + 1]
+				for j in a.size() - 1:
+					if a[j].x * s > 0.13 and a[j].y > 0.36:
+						f.append_array([a[j], a[j + 1], b[j + 1], a[j], b[j + 1], b[j]])
+		var side: Array = []
+		for j in 7:
+			var fi := (j - 3) / 3.0 * 1.02
+			var line := PackedVector3Array()
+			for i in 34:
+				var th := deg_to_rad(lerpf(118.0, -40.0, i / 33.0))
+				var d := W(s * cos(th) * cos(fi), sin(th) * cos(fi), sin(fi))
+				var far := 0.0
+				for q in range(0, f.size(), 3):
+					var hit: Variant = Geometry3D.ray_intersects_triangle(c, d, f[q], f[q + 1], f[q + 2])
+					if hit != null:
+						far = maxf(far, c.distance_to(hit))
+				if far > 0.0:
+					line.append(c + d * far)
+			# (feet of cloth between the folds are bridged: a plate is stiff)
+			for _n in 3:
+				var m := line.duplicate()
+				for i in range(1, line.size() - 1):
+					var mid := (line[i - 1] + line[i + 1]) * 0.5
+					if mid.distance_to(c) > line[i].distance_to(c):
+						m[i] = mid
+				line = m
+			var lane: Array = []
+			var at := PackedVector3Array([line[0]])
+			for i in range(1, line.size()):
+				var a := line[i - 1]
+				while a.distance_to(line[i]) + 0.0 >= 0.050 - (at[at.size() - 1].distance_to(a)) and at.size() < 8:
+					var need := 0.050 - at[at.size() - 1].distance_to(a)
+					a = a.move_toward(line[i], maxf(need, 0.0005))
+					at.append(a)
+			for i in at.size() - 1:
+				lane.append([at[i], at[i + 1], (((at[i] + at[i + 1]) * 0.5) - c).normalized()])
+			side.append(lane)
+		all.append(side)
+	return all
+
+
+## the light armour: a collar of three rows round the neck, and on either shoulder a wing of six; plates as long as a finger, black, laced
+static func _plates(p: Kit, skin: Array) -> void:
 	var one := func(at: Vector3, x: Vector3, y: Vector3, w: float, h: float) -> void:
 		var nn := x.cross(y).normalized()
 		p.push(Transform3D(Basis(x.normalized(), y.normalized(), nn), at))
@@ -167,82 +268,64 @@ static func _plates(p: Kit, _dusty: Variant) -> void:
 			var down := (W(sin(a), 0, cos(a)) * (0.95 + 0.1 * r) + W(0, -0.85, 0)).normalized()
 			one.call(at + down.cross(x).normalized() * -0.006, x, -down, 0.036, 0.062)
 	# the shoulders
-	for s: float in [-1.0, 1.0]:
-		for r in 5:
-			var n := 7
-			for c in n:
-				var u := (c + 0.5) / n * 2.0 - 1.0
-				var t := r / 4.0
-				# down over the lath's end, standing off from the sleeve
-				var x0 := s * (0.300 + 0.150 * sin(minf(1.0, t * 1.15 + 0.12) * PI * 0.5) + 0.010)
-				var y0 := 0.838 - 0.215 * t * t - 0.055 * t - 0.012 * u * u
-				var at := W(x0, y0, u * (0.128 + 0.018 * t) - 0.008)
-				var dn := W(s * cos(minf(1.0, t * 1.15 + 0.12) * PI * 0.5) * 0.9, -0.35 - 0.85 * t, 0).normalized()
-				one.call(at, W(0, 0, -s), -dn, 0.044, 0.066)
-		p.tube("n.iron2", PackedVector3Array([W(s * 0.462, 0.545, -0.155), W(s * 0.472, 0.538, 0.0), W(s * 0.462, 0.545, 0.142)]), 0.007, 6)
+	if _wings.is_empty():
+		_wings = _lanes(skin)
+	for side: Array in _wings:
+		var hem := PackedVector3Array()
+		for j in side.size():
+			var lane: Array = side[j]
+			for r in lane.size():
+				var q: Array = lane[r]
+				var a: Vector3 = q[0]
+				var b: Vector3 = q[1]
+				var l: Array = side[maxi(j - 1, 0)]
+				var h: Array = side[mini(j + 1, side.size() - 1)]
+				if r >= l.size() or r >= h.size():
+					continue
+				var x: Vector3 = ((h[r][0] as Vector3) - (l[r][0] as Vector3)).normalized()
+				var nn := x.cross(a - b).normalized()
+				if nn.dot(q[2]) < 0.0:
+					nn = -nn
+					x = -x
+				# (shingles: the foot of each lies over the head of the next)
+				var head := a + nn * 0.007
+				var dn := (b + nn * 0.016 - head).normalized()
+				one.call(head, (x - dn * x.dot(dn)).normalized(), -dn, clampf((h[r][0] as Vector3).distance_to(l[r][0]) / (2.0 if j > 0 and j < side.size() - 1 else 1.0) - 0.004, 0.028, 0.050), 0.064)
+				if r == lane.size() - 1:
+					hem.append(b + nn * 0.021)
+		if hem.size() > 2:
+			p.tube("n.iron2", hem, 0.0055, 6)
 
 
-## THE HEAD (part; its pivot, the top of the neck, at the origin): the turban and its veil. The mask is put on by `mask_on`
-static func turban(k: Kit, dusty: Variant = false) -> String:
+## THE HEAD (part; its pivot, the foot of the neck, at the origin): the hood, nine turns of black over it, the iron pin run through them, and a veil down the back.
+## The mask is put on by `mask_on`. All of it in his own measure times HEAD, for the robes are cut for somebody larger than he is; hood: false when it hangs on a knob (the nine turns and the pin only)
+const HEAD := 1.16
+static func turban(k: Kit, dusty: Variant = false, hood := true) -> String:
 	var d := _worn(dusty)
-	var nm := "ab_turban" + d
+	var nm := "ab_turban" + d + ("" if hood else "_off")
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 0.0)
-	var silk := "ab.silk" + d
-	var robe := "ab.robe" + d
-	# what the mask is tied to: a block, wound in black
-	p.lathe(robe, PackedVector2Array([V(0.0, -0.05), V(0.085, -0.045), V(0.100, 0.02), V(0.112, 0.10), V(0.112, 0.17), V(0.10, 0.22)]), 24)
-	# eleven turns, no two lying alike: broad and flat, wider than the shoulders of the mask
-	for j in 11:
-		var t := j / 10.0
-		var y := 0.176 + 0.150 * t
-		var R := 0.128 + 0.070 * sin(pow(t, 0.8) * PI * 0.80 + 0.35)
-		var tilt := 0.30 * sin(j * 2.39 + 0.6) * (1.0 - 0.4 * t)
-		var az := j * 2.39
-		var pts := PackedVector3Array()
-		var rad := PackedFloat32Array()
-		for c in 41:
-			var a := TAU * c / 40.0
-			var x := sin(a) * R * 1.06
-			var zz := cos(a) * R * 0.98 - 0.004
-			pts.append(W(x, y + tilt * 0.34 * (cos(a - az)) * R * 1.4 + 0.006 * sin(a * 5.0 + j), zz))
-			rad.append((0.030 + 0.007 * sin(a * 3.0 + j * 1.7) + 0.002 * sin(a * 23.0 + j)) * (1.0 - 0.15 * t))
-		p.tube(silk, pts, rad, 9)
-	# across the front, the two ends that hold it, crossed; and a crown of cloth drawn through the middle
-	for s: float in [-1.0, 1.0]:
-		var pts := PackedVector3Array()
-		var rad := PackedFloat32Array()
-		for c in 13:
-			var t := c / 12.0
-			var a := lerpf(-1.25, 1.25, t) * s
-			var R := 0.205 + 0.016 * sin(t * PI)
-			pts.append(W(sin(a) * R, 0.172 + 0.145 * t, cos(a) * R * 0.95))
-			rad.append(0.022 + 0.010 * sin(t * PI))
-		p.tube(silk, pts, rad, 8)
-	p.lathe(robe, PackedVector2Array([V(0.165, 0.318), V(0.135, 0.352), V(0.085, 0.372), V(0.035, 0.384), V(0.0, 0.388)]), 30)
-	# the wheel, no larger than a coin, where the ends cross: iron
-	p.push(Transform3D(Basis(Vector3.RIGHT, -0.10), W(0, 0.248, 0.232)))
-	p.lathe_z("n.iron2", Vector3.ZERO, 0.026, 0.010, 20)
-	for j in 8:
-		var a := TAU * j / 8.0
-		p.bx("n.blade2", cos(a) * 0.012 - 0.0014, sin(a) * 0.012 - 0.0014, 0.0045, cos(a) * 0.020 + 0.0014, sin(a) * 0.020 + 0.0014, 0.0075)
-	p.bx("n.blade2", -0.0022, -0.050, 0.005, 0.0022, 0.030, 0.009)
-	p.pop()
+	var what := {"wrap": "ab.wool" + d, "pin": "ab.wool" + d}
+	if hood:
+		what["cowl"] = "ab.wool" + d
+	S.lay(p, "head", what, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * HEAD), Vector3.ZERO))
+	if not hood:
+		return nm
 	# the veil: from under the turban down the back and over the shoulder's plates, yak hair and silk
 	var rows: Array = []
 	for r in 15:
 		var t := r / 14.0
-		var y := 0.215 - 0.72 * t
+		var y := 0.262 - 0.765 * t
 		var row := PackedVector3Array()
 		for c in 33:
 			var u := c / 32.0 * 2.0 - 1.0
-			var a := PI + u * lerpf(1.60, 1.30, t)
-			var R := lerpf(0.150, 0.265, smoothstep(0.10, 0.55, t)) + 0.05 * smoothstep(0.55, 1.0, t)
+			var a := PI + u * lerpf(1.42, 1.30, t)
+			var R := lerpf(0.128, 0.265, smoothstep(0.06, 0.58, t)) + 0.05 * smoothstep(0.55, 1.0, t)
 			var f := 0.017 * smoothstep(0.05, 0.5, t) * sin(u * 21.0 + 1.4 * sin(u * 5.0) + t * 1.2)
-			row.append(W(sin(a) * (R * 1.10 + f), y - 0.10 * t * (1.0 - absf(u)), cos(a) * (R * 0.92 + f) - 0.010))
+			row.append(W(sin(a) * (R * 1.06 + f), y - 0.10 * t * (1.0 - absf(u)), cos(a) * (R * 1.0 + f) - 0.016))
 		rows.append(row)
-	p.sheet(silk, rows, false, 1.0, true)
+	p.sheet("ab.silk" + d, rows, false, 1.0, true)
 	return nm
 
 
@@ -253,13 +336,13 @@ static func crest(k: Kit) -> String:
 		for j in 9:
 			var a := lerpf(-0.62, 0.62, j / 8.0)
 			var l := 0.36 - 0.17 * absf(a) + (0.05 if j == 4 else 0.0)
-			var foot := W(0.020 * a, 0.300, 0.215)
+			var foot := W(0.020 * a, 0.425, 0.190)
 			p.tube("n.twigk", PackedVector3Array([foot, foot + W(sin(a) * l * 0.5, cos(a) * l * 0.55, -0.02), foot + W(sin(a) * l, cos(a) * l, -0.075)]), PackedFloat32Array([0.0062, 0.0050, 0.0018]), 6, true)
 			for e in 3:      # (what is left of the brush)
 				var b := a + 0.16 * (e - 1)
 				var t := foot + W(sin(a) * l * 0.86, cos(a) * l * 0.86, -0.058)
 				p.tube("n.twigk", PackedVector3Array([t, t + W(sin(b) * 0.075, cos(b) * 0.075, -0.02)]), PackedFloat32Array([0.0024, 0.0008]), 4)
-		p.push(Transform3D(Basis(Vector3.RIGHT, -0.12), W(0, 0.300, 0.236)))
+		p.push(Transform3D(Basis(Vector3.RIGHT, -0.12), W(0, 0.425, 0.211)))
 		p.lathe_z("n.gilt", Vector3.ZERO, 0.046, 0.012, 24)
 		p.lathe_z("n.lac", W(0, 0, 0.010), 0.034, 0.005, 24)
 		for j in 8:
@@ -271,9 +354,14 @@ static func crest(k: Kit) -> String:
 	return "ab_crest"
 
 
-## the mask on the turban's block: s its half width
-static func mask_on(k: Kit, m: RefCounted, lod := 2) -> void:
-	k.put(Masks.mask(k, m, "abbot", 0.162, {"lod": lod}), Transform3D(Basis(Vector3.RIGHT, 0.04), W(0, 0.040, 0.118)))
+## the mask (part): in his own measure, the foot of his neck at the origin; d: as `_worn` has it
+static func mask(k: Kit, d := "") -> String:
+	return S.part(k, "head", {"mask": "ab.lac" + d}, 0.0, "_mask" + d)
+
+
+## the mask on the turban's block
+static func mask_on(k: Kit, d := "") -> void:
+	k.put(mask(k, d), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * HEAD), Vector3.ZERO))
 
 
 ## what holds one of the nine together, for whoever goes behind it: a lath up, a lath across, a sack, a cord (part)
@@ -290,5 +378,5 @@ static func sample(k: Kit, dusty: Variant = false) -> void:
 	k.put(robes(k, dusty), Transform3D.IDENTITY)
 	k.push(Transform3D(Basis.IDENTITY, NECK))
 	k.put(turban(k, dusty), Transform3D.IDENTITY)
-	mask_on(k, Engine.get_meta("bn_mats"))
+	mask_on(k, _worn(dusty))
 	k.pop()

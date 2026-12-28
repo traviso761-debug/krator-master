@@ -108,6 +108,7 @@ const LIES := [
 	["incense", -0.62, 0.862, 9.30, 0.0, "To keep off the flies", 1],
 	["candle", 0.42, 0.862, 9.34, 0.0, "", 1],
 	["twigs", -9.42, 0.0, 8.35, 65.0, "By the wall, tied up. Somebody comes for them", 1],
+	["quill", 0.060, 0.862, 9.260, 20.0, "For pricking the pods. It does not take the poison", 1],
 ]
 
 const HOLDS := [

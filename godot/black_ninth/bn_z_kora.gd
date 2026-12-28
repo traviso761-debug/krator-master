@@ -121,6 +121,7 @@ const LIES := [
 	["candle", 22.835, 0.920, 9.520, 40.0, "Left under the Reader", 2],
 	["incense", -22.835, 0.920, 18.590, 80.0, "Left under the Nurse", 5],
 	["caltrop", -22.530, 0.920, 1.100, 0.0, "One bead is loose", 1],
+	["quill", -18.420, 0.820, 33.620, 15.0, "What he sews them with", 1],
 ]
 
 

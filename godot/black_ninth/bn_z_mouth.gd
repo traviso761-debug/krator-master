@@ -58,6 +58,7 @@ const LIES := [
 	["incense", 5.721, 0.650, -1.019, 0.0, "On the rack of lamps", 4],
 	["lamp", -6.132, 0.650, -1.067, 0.0, "It is the thousand and eighth", 1],
 	["handwheel", -9.900, 15.000, 2.000, 40.0, "Dropped, and not looked for", 1],
+	["quill", 1.900, 0.000, -0.700, 110.0, "The water has put it here", 1],
 ]
 
 
@@ -80,7 +81,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(1.2, 0.1, 0.4), 0.0])
-	z.set_meta("airs", [{"box": AABB(Vector3(-14.4, 13.6, 0.55), Vector3(9.4, 16.0, 13.0)), "sky": true, "fog": 1.0, "exp": 1.0, "amb": 0.09}])      # (the bridge is out of doors)
+	z.set_meta("airs", [{"box": AABB(Vector3(-14.4, 13.6, 0.55), Vector3(9.4, 16.0, 13.0)), "sky": true, "fog": 1.0, "exp": 1.7, "ambe": 2.4}])      # (the bridge is out of doors, and by now it is night there)
 	_cave(z, k)
 	_shore(z, k)
 	_stones(z, k)
@@ -521,7 +522,7 @@ static func _throat(z: Node3D, k: Kit) -> void:
 		k.put(_rib(k, 2.66, 3.62), k.at(W(x, 0.6 + 4.9 * clampf((-2.2 - x) / 9.0, 0.0, 1.0), c), PI * 0.5))
 	for s: float in [-21.4, -18.6]:
 		var q := s - 0.5 if s < -20.0 else s
-		k.sol_box(-13.9, 0.0, q, -1.45, 10.0, q + 0.5)
+		k.sol_box(-13.9 if s < -20.0 else -10.95, 0.0, q, -1.45, 10.0, q + 0.5)      # (the south one ends where the gullet begins)
 	# the end of it: a landing in the rock, where it turns
 	k.wall("n.gum", V(-13.6, -21.4), V(-13.6, -18.6), 0.5, 5.0, 9.2, [], {"at": V(-12, -20)})
 	k.wall("n.gum", V(-13.6, -21.4), V(-11.0, -21.4), 0.5, 5.0, 9.2, [], {"at": V(-12, -20)})
@@ -623,6 +624,27 @@ static func _gullet(z: Node3D, k: Kit) -> void:
 
 
 # ------------------------------------------------------------------ over the roof
+## a crust on a rail's hand and a drift along its foot; s: on which side of the line from a to b the deck is
+static func _snowed(k: Kit, a: Vector2, b: Vector2, s: float) -> void:
+	var L := a.distance_to(b)
+	var u := (b - a) / L
+	k.push(Transform3D(Basis(Vector3.UP, atan2(-u.y, u.x)), W(a.x, 15.0, a.y)))
+	var n := int(ceilf(L / 0.30))
+	var foot := PackedVector2Array([V(L, 0.0), V(0.0, 0.0)])
+	for j in n + 1:
+		var x := L * j / n
+		var h := 0.010 + 0.024 * P.h1(j, int(a.x * 31.0) + int(b.y * 17.0))
+		foot.append(V(x, s * (0.10 + 0.30 * pow(P.h1(j, int(a.y * 13.0) + 5), 2.0))))
+		if j < n:
+			var h2 := 0.010 + 0.024 * P.h1(j + 1, int(a.x * 31.0) + int(b.y * 17.0))
+			var x2 := L * (j + 1) / n
+			k.quad("n.snow", W(x, 1.03 + h, 0.040), W(x2, 1.03 + h2, 0.040), W(x2, 1.03 + h2, -0.040), W(x, 1.03 + h, -0.040), Vector3.UP)
+			for t: float in [-1.0, 1.0]:
+				k.quad("n.snow", W(x, 1.02, t * 0.050), W(x2, 1.02, t * 0.050), W(x2, 1.03 + h2, t * 0.040), W(x, 1.03 + h, t * 0.040), W(0, 0.3, t))
+	k.flat("n.snow", foot, 0.007)
+	k.pop()
+
+
 static func _bridge(z: Node3D, k: Kit) -> void:
 	var L := PackedVector2Array([V(-13.6, 1.45), V(-6.6, 1.45), V(-6.6, 11.6), V(-9.0, 11.6), V(-9.0, 3.6), V(-13.6, 3.6)])
 	k.sol_floor(rect(-13.6, 1.0, -6.6, 3.6), 15.0, 0.25)
@@ -644,7 +666,17 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 	O.rail(k, V(-6.65, 1.5), V(-6.65, 11.7), 15.0, {"fill": "x.step"})
 	O.rail(k, V(-10.9, 1.48), V(-6.65, 1.48), 15.0, {"fill": "x.step", "no_last": true})
 	k.put(O.stonelamp(k, "p.lant"), k.at(W(-7.15, 15.0, 2.0)))
-	z.call("omni", W(-7.4, 16.35, 2.3), Color(1.0, 0.30, 0.16), 1.6, 6.5, {"fog": 0.4, "spec": 0.5, "shadow": true})
+	k.sol_cyl(W(-7.15, 15.0, 2.0), 0.24, 2.1)
+	z.call("omni", W(-7.4, 16.35, 2.3), Color(1.0, 0.34, 0.18), 2.4, 7.5, {"fog": 0.4, "spec": 0.4, "shadow": true, "att": 1.1})
+	k.put(O.stonelamp(k, "p.lant"), k.at(W(-8.58, 15.0, 10.7)))      # (and another by the tower's door: one sees where one is going)
+	k.sol_cyl(W(-8.58, 15.0, 10.7), 0.22, 2.1)
+	z.call("omni", W(-8.3, 16.35, 10.4), Color(1.0, 0.42, 0.22), 2.0, 6.5, {"fog": 0.3, "spec": 0.4, "att": 1.1})
+	O.light_butter(k, W(-10.80, 16.12, 1.32), 0.0, 1.2)
+	k.bx("n.lac", -10.93, 16.06, 1.18, -10.67, 16.12, 1.46, 0.006, "n")
+	z.call("omni", W(-11.1, 16.55, 1.95), Color(1.0, 0.72, 0.42), 1.1, 4.2, {"fog": 0.2, "spec": 0.3, "att": 1.0})
+	# nobody sweeps it: what the wind has left on the rails and at their feet is the only light thing up here
+	for e: Array in [[V(-13.5, 3.55), V(-9.0, 3.55), -1.0], [V(-13.5, 1.5), V(-13.5, 3.55), 1.0], [V(-9.0, 3.6), V(-9.0, 11.7), -1.0], [V(-6.65, 1.5), V(-6.65, 11.7), 1.0], [V(-10.9, 1.48), V(-6.65, 1.48), 1.0]]:
+		_snowed(k, e[0], e[1], e[2])
 	for q: Array in [[W(-6.65, 16.0, 11.5), W(-13.4, 18.2, 1.3)], [W(-9.0, 16.0, 11.5), W(-13.6, 17.4, 1.4)], [W(-6.6, 20.5, 11.9), W(-6.65, 16.2, 1.5)]]:
 		O.flags(k, q[0], q[1], 0.75, {"gap": 0.40, "w": 0.30, "h": 0.42})
 
@@ -670,7 +702,7 @@ static func _light(z: Node3D) -> void:
 		var t: float = c["t"]
 		th.light_energy = e0 * (0.72 + 0.34 * (smoothstep(0.0, 0.42, t) - smoothstep(0.52, 1.0, t))))
 	z.call("omni", W(-0.2, 6.9, -19.6), WARM, 1.5, 6.0, {"shadow": true, "fog": 0.3, "spec": 0.4})
-	z.call("omni", W(2.15, 5.05, -16.35), WARM, 1.6, 5.6, {"shadow": true, "fog": 0.25, "spec": 0.2, "att": 1.1})      # (whoever watches there has a lamp by him; it is what one sees move behind the eyes)
+	z.call("omni", W(2.10, 5.16, -16.35), Color(1.0, 0.76, 0.48), 3.4, 7.5, {"shadow": true, "fog": 0.25, "spec": 0.2, "att": 1.1})      # (whoever watches there has a lamp by him; it is what one sees move behind the eyes)
 	z.call("omni", W(-12.3, 7.7, -20.0), WARM, 1.2, 5.0, {"shadow": true, "fog": 0.3, "spec": 0.5})
 	z.call("omni", W(-6.6, 4.9, -20.0), WARM, 1.4, 5.5, {"shadow": true, "fog": 0.3, "spec": 0.5})
 	z.call("bounce", W(0, 6.4, -8.0), W(21.6, 18.4, 18.4), {"energy": 1.0, "prop": 0.65, "without": ["flame", "flame.b"]})

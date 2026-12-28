@@ -92,6 +92,7 @@ const LIES := [
 	["pass", 2.603, 0.860, -10.069, -8.0, "Drying", 1],
 	["dice", 9.120, 0.440, -3.420, 0.0, "Two sixes. Nobody has dared to pick them up", 1],
 	["apricots", 9.720, 0.000, -2.350, 0.0, "", 1],
+	["quill", 2.330, 0.860, -10.080, 5.0, "It holds the pass down while that dries", 1],
 ]
 const HOLDS := [
 	{"is": "case", "id": "s2.seals", "p": Vector3(2.35, 0.0, -10.25), "yaw": 0.0, "name": "A case of seals", "sub": "Arranged by how much trouble they are", "says": "Every one of them is better cut than the one it was cut from.", "w": 1.5, "d": 0.5, "h": 0.86, "n": 6, "of": "n.lac", "trim": "n.giltb",

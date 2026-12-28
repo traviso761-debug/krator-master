@@ -340,10 +340,11 @@ func offers(c: Dictionary) -> Array:
 			if u.has("toward") and off > PROSPECT:
 				continue
 			var kind := Things.kind_of(u)
-			# what one looks straight at goes before what only lies nearer, and of two of them the smaller: the cup, and not the bench it stands on
+			# what one looks straight at goes before what only lies nearer, and of two of them the smaller: the cup, and not the bench it stands on.
+			# (`first`: by so many metres a use goes before what stands about it: one needle among forty, the only way out of a trap)
 			var gaze := clampf(1.0 - off / 0.12, 0.0, 1.0)
 			var small := clampf(1.0 - box_of(z, u).size.length() / 3.0, 0.0, 1.0)
-			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0))) + 0.7 * off - (0.5 + 1.1 * small) * gaze, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
+			out.append(KInteract.cand(kind, KInteract.score(f.x, f.y, 1.15, float(BIAS.get(kind, 0.0)) - float(u.get("first", 0.0))) + 0.7 * off - (0.5 + 1.1 * small) * gaze, str(u["prompt"]), str(u["sub"]), u["act"], {"u": u, "hl": hl_id(z, u)}))
 	var folk: Node = host.get("folk")
 	if folk != null and out.is_empty():
 		var who: Dictionary = folk.call("facing", eye, c["ray_dir"])
