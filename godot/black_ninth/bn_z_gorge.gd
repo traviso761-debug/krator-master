@@ -238,9 +238,10 @@ static func _face(z: float) -> Array:
 	var H := maxf(by - sy, 0.4)
 	var e := 1.0 - s
 	var top := func(x: float) -> float: return Land.ground(x, z) + 0.05
+	var back := minf(bx - 7.6, lerpf(-16.8, bx - 7.6, smoothstep(142.0, 147.0, z)))      # (as far as the land is cut away, or the sky stands in a slit behind the niche)
 	return [[f + 0.9 * e, sy - 2.4, 0.3], [f, sy - 0.4, 0.7], [f - 0.8 * e, sy + 0.16 * H, 1.0], [f - 1.1 * e, sy + 0.40 * H, 1.0], [f - 0.5 * e, sy + 0.60 * H, 1.0], [lerpf(f, bx, 0.12), sy + 0.80 * H, 0.8],
 		[lerpf(f, bx, 0.50), sy + 0.925 * H, 0.55], [lerpf(f, bx, 0.90), sy + 0.955 * H, 0.8], [bx + 0.35, by - 0.030 * H, 1.0], [bx + 0.05, by - 0.15, 0.5], [bx - 1.0, float(top.call(bx - 1.0)) + 0.05, 0.12],
-		[bx - 3.0, float(top.call(bx - 3.0)) + 0.03, 0.0], [bx - 5.2, float(top.call(bx - 5.2)), 0.0], [bx - 7.6, float(top.call(bx - 7.6)) - 0.35, 0.0]]
+		[bx - 3.0, float(top.call(bx - 3.0)) + 0.03, 0.0], [bx - 5.2, float(top.call(bx - 5.2)), 0.0], [back, float(top.call(back)) - 0.35, 0.0]]
 
 
 static func _cliff(k: Kit) -> void:

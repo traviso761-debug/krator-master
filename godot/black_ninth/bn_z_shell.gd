@@ -806,6 +806,11 @@ static func _light(z: Node3D, k: Kit) -> void:
 	z.call("omni", W(0.0, BnPlan.Y_LOW + 7.2, 132.2), Color(1.0, 0.70, 0.40), 1.5, 5.5, {"fog": 0.2, "spec": 0.5})
 	# the front's own fires
 	for s: float in [-1.0, 1.0]:
-		z.call("omni", W(s * 6.75, 1.95, 40.3), Color(1.0, 0.62, 0.32), 3.4, 13.0, {"fog": 0.35, "spec": 0.4, "att": 1.0, "shadow": true})
+		var l: Light3D = z.call("omni", W(s * 6.75, 1.95, 40.3), Color(1.0, 0.62, 0.32), 3.4, 13.0, {"fog": 0.35, "spec": 0.4, "att": 1.0, "shadow": true})
+		# (and into the porch, each on the wall across from it and up into the honeycomb: the porch is the temple's)
+		var hall: Variant = ((z.get("host") as Node).get("zones") as Dictionary).get("temple")
+		if hall is Node3D:
+			l.light_cull_mask |= int((hall as Node3D).call("layers"))
+			l.shadow_caster_mask |= int((hall as Node3D).call("layers"))
 	# the porch's lanterns shine out on its floor and up its frame
 	z.call("omni", W(0.0, 9.4, 39.6), Color(1.0, 0.22, 0.12), 1.6, 9.5, {"fog": 0.4, "spec": 0.3, "att": 0.9})

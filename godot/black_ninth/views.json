@@ -18,7 +18,7 @@
  {"name": "17_upper_court", "build": "court,shell,temple", "zone": "court", "eye": [-1.2, -3.38, 82.5], "at": [0, 1, 38], "fov": 66, "hour": 18.2, "do": ["day=182"]},
  {"name": "18_tower_from_below", "build": "court,shell,temple", "zone": "court", "eye": [-14, -3.2, 80], "at": [0, 26, 0], "fov": 70, "hour": 18.3, "do": ["day=182"]},
  {"name": "19_upper_court_looking_back", "build": "court,shell,temple", "zone": "court", "eye": [-2.6, -3.38, 82.7], "at": [1, -10.8, 124], "fov": 62, "hour": 18.2, "do": ["day=182"]},
- {"name": "20_porch", "build": "court,shell,temple", "zone": "temple", "eye": [3.6, 1.65, 37.4], "at": [-1.4, 3.4, 30], "fov": 78, "hour": 18.6},
+ {"name": "20_porch", "build": "court,shell,temple", "zone": "court", "eye": [3.0, -1.71, 45.2], "at": [-0.8, 4.6, 32], "fov": 78, "hour": 18.3},
  {"name": "21_porch_looking_out", "build": "court,shell,temple", "zone": "temple", "eye": [0.6, 1.65, 33.4], "at": [0.2, 2.4, 60], "fov": 74, "hour": 18.2},
  {"name": "22_shoes", "build": "court,shell,temple", "zone": "temple", "eye": [-8, 1.6, 35.9], "at": [-12.5, 1.2, 33], "fov": 78, "hour": 18.6},
  {"name": "23_hall", "build": "temple,kora,mouth", "zone": "temple", "eye": [0, 1.65, 29.2], "at": [0, 4.9, -6], "fov": 66, "hour": 19.0},

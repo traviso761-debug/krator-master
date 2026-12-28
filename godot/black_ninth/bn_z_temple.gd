@@ -105,7 +105,7 @@ static func circle(r: float, n := 48, c := Vector2.ZERO) -> PackedVector2Array:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, 35.4), 0.0])
-	z.set_meta("airs", [{"box": AABB(Vector3(-9.0, -1.0, 29.6), Vector3(18.0, 16.0, 12.0)), "sky": true, "pane": true}])      # (from the porch one sees out)
+	z.set_meta("airs", [{"box": AABB(Vector3(-9.0, -1.0, 29.6), Vector3(18.0, 16.0, 12.0)), "sky": true, "fog": 1.8, "ambe": 0.8}])      # (the porch stands open: out there it is as light as it is from the yard, and in here as dark)
 	_floor(z, k)
 	_walls(z, k)
 	_ceilings(z, k)
@@ -614,7 +614,7 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 		k.bx("n.tar", x - 0.03, 0.0, 35.8, x + 0.03, 0.36, 36.15, 0.006)
 	k.put(P.broom(k), Transform3D(Basis(Vector3.RIGHT, 0.10) * Basis(Vector3.BACK, 0.05), Vector3(-7.62, 0.0, 36.32)))
 	k.put(O.hexlamp(k, 0.5, 0.17, 0.32), k.at(Vector3(-10.4, 3.2, 34.6)))
-	z.call("omni", Vector3(-10.4, 2.05, 34.6), Color(1.0, 0.70, 0.38), 1.15, 5.5, {"shadow": true, "fog": 0.3, "gi": 0.8})
+	z.call("omni", Vector3(-10.4, 2.05, 34.6), Color(1.0, 0.70, 0.38), 2.0, 7.0, {"shadow": true, "fog": 0.2, "gi": 0.8, "att": 1.15, "spec": 0.15})
 	P.gates(z, "ShoeDoor", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-6.78, 0, 34.4)), 1.2, 2.4, {"one": true, "near": 1.9})
 	var mine := Kit.new()
 	mine.put(P.pair(mine, 1), Transform3D.IDENTITY)

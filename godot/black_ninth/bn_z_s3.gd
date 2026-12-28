@@ -836,7 +836,7 @@ static func _purse(z: Node3D, k: Kit) -> void:
 			return true
 		host.call("set_flag", "veil.hand")
 		host.call("toast", "The Purse", "Somebody takes the edge of it out of your fingers from the other side, and puts it back where it was. Not roughly.\n\nThe hand with the coin has not moved. So there are two of them in there; or there is one, and he has three hands.", 9.0)
-		return true, {"kind": "use", "reach": 1.5, "id": "veil.hand", "sub": "Two widths of silk that do not quite meet", "name": "The Purse", "box": [-5.54, 0.44, 8.14, -3.65, 2.90, 8.32]})
+		return true, {"kind": "use", "reach": 1.5, "first": 0.5, "id": "veil.hand", "sub": "Two widths of silk that do not quite meet", "name": "The Purse", "box": [-5.54, 0.44, 8.14, -3.65, 2.90, 8.32]})
 
 
 # ------------------------------------------------------------------ the strongroom

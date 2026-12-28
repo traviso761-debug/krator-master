@@ -108,8 +108,18 @@ void fragment() {
 		vec3 b;
 		// (its beds are never level for long: laid straight, a hillside of them was a sheet of corrugated iron)
 		float fold = 26.0 * (vn(wp.xz / 173.0 + 5.0) - 0.5) + 9.0 * (vn(wp.xz / 47.0 + 1.0) - 0.5) + 3.0 * (vn(wp.xz / 14.0) - 0.5);
-		rock(rock_a, rock_n, wp + vec3(0.0, fold + 0.10 * wp.x, 0.0), n, wide * 1.9, 0.40, c, b);
+		// (nor do they go on in step: a wall three kilometres long shows one sheet twenty times side by side, and was a cloth with a wave printed on it)
+		vec2 shift = vec2(vn(wp.xz / 270.0 + 11.0), vn(wp.zx / 330.0 + 4.0)) - 0.5;
+		rock(rock_a, rock_n, wp + vec3(105.0 * shift.x, fold + 0.10 * wp.x + 46.0 * shift.y, 105.0 * shift.y), n, wide * 1.9, 0.40, c, b);
 		c = mix(vec3(dot(c, vec3(0.333))), c, 0.6) * 0.75 + 0.022;
+		if (close < 1.0) {
+			vec3 c2;
+			vec3 b2;
+			rock(near_a, near_n, wp + vec3(0.0, 0.5 * fold, 0.0), n, 71.0, 0.55, c2, b2);
+			float other = (1.0 - close) * mix(0.35, 0.95, smoothstep(0.35, 0.68, vn(wp.xz / 215.0 + 9.0) * 0.65 + vn(vec2(wp.y / 60.0, dot(wp.xz, vec2(0.0021)))) * 0.35));
+			c = mix(c, vec3(dot(c2, vec3(0.333))) * vec3(0.62, 0.59, 0.57) * mix(0.70, 1.25, far_big), other);
+			b = mix(b, b2, other);
+		}
 		vec3 c1 = c;
 		vec3 b1 = b;
 		if (close > 0.0) {
