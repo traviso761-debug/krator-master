@@ -280,13 +280,13 @@ static func _put(G: Object, name_: String, p: Vector2, dir: Vector2, sc: Vector3
 	var gates: Dictionary = ctx["gates"]
 	var size := _size(ctx, name_)
 	var r := 0.5 * Vector2(size.x * sc.x, size.z * sc.z).length()
-	if bool(gates["keep"]) and Scatter.kept_out(p.x, p.y, r, ctx):
+	var g0: float = G.call("height_at", p.x, p.y)
+	if bool(gates["keep"]) and Scatter.kept_out(p.x, p.y, r, ctx, cls, g0):
 		return
 	if bool(gates["trail"]) and (G.has_method("trail_near") or ctx["trail_near"] is Callable):
 		var tn: Vector2 = G.call("trail_near", p.x, p.y) if G.has_method("trail_near") else (ctx["trail_near"] as Callable).call(p.x, p.y)
 		if tn.x < Scatter.TRAIL_PAD + r or Scatter.on_way(G, p.x, p.y, r):
 			return
-	var g0: float = G.call("height_at", p.x, p.y)
 	if bool(gates["water"]):
 		var L: Dictionary = G.call("lake_at", p.x, p.y)
 		if (not L.is_empty() and float(L["level"]) - g0 > -0.05) or float(G.call("wet_at", p.x, p.y)) > 0.55:

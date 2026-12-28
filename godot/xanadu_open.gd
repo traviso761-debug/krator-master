@@ -849,14 +849,14 @@ func _setup_world() -> void:
 	# THE ROCKS (krator/rocks/krock_stream.gd; the rock placement research, phase D): the owner's rock packs placed by the ground's
 	# own roles (talus under what the ground draws as rock, riverbed bars, cold-flat erratics, tors and outcrops on crests), on
 	# the drawn world's slope shift, planned on a worker round the eye. Kept out of every station's box (its own builder places
-	# its rock: rule 8), the towns' own ground and footprints, and off the trails. --no-rocks
+	# its rock: rule 8) but for the land's loose stones, the towns' own ground and footprints, and off the trails. --no-rocks
 	if drawn and not OS.get_cmdline_user_args().has("--no-rocks"):
-		var kept := rock_keep_outs()
+		var kept := near_keep_outs()
 		rocks = KRockStream.new()
 		rocks.name = "Rocks"
 		anchor.add_child(rocks)
-		rocks.call("setup", region, {"seed": 0x524F434B, "slope_shift": 0.15, "keep_rects": kept["keep_rects"], "keep_discs": kept["keep_discs"], "cuts": kept.get("cuts", []), "lie": biome_lie()})
-		metrics["rocks"] = {"keep_rects": (kept["keep_rects"] as Array).size(), "station_rects": kept["station_rects"], "keep_discs": (kept["keep_discs"] as Array).size(), "town_cuts": (kept.get("cuts", []) as Array).size()}
+		rocks.call("setup", region, kept.merged({"seed": 0x524F434B, "slope_shift": 0.15, "lie": biome_lie()}))
+		metrics["rocks"] = {"keep_rects": (kept["keep_rects"] as Array).size(), "station_rects": kept["station_rects"], "open_stations": (kept.get("squares", []) as Array).size(), "keep_discs": (kept["keep_discs"] as Array).size(), "town_cuts": (kept.get("cuts", []) as Array).size()}
 		# THE WEST EXPANSION'S OWN ROCKS (xanadu/xa_west_rocks.gd; PLAN-WEST-EXPANSION.md): the rock stream above places the
 		# licensed packs and is idle without them; the west regions scatter rocks made here, by region and slope, seated on the
 		# drawn ground, out of the same keep-outs. --no-west-rocks
@@ -1373,24 +1373,15 @@ func keep_outs() -> Dictionary:
 
 
 ## the same for the ground at one's feet, which runs through a station's square and up to a town's own ground, and keeps off only what lies flat there
-## (krator/near_ground.gd open_ground)
+## (krator/near_ground.gd open_ground), and for the strewn rocks, of which only the loose stones lie in a station's square (its builder places its rock)
 func near_keep_outs() -> Dictionary:
-	return _open_outs("res://data/xanadu-sphere/solids.json")
-
-
-## and for the strewn rocks, which keep out of a station's square (its builder places its rock) and off a town's own ground
-func rock_keep_outs() -> Dictionary:
-	return _open_outs("")
-
-
-func _open_outs(solids: String) -> Dictionary:
 	var ko := keep_outs()
 	if not drawn:
 		return ko
 	var rects: Array = ko["keep_rects"]
 	var stations := rects.slice(rects.size() - int(ko["station_rects"]))
 	ko["keep_rects"] = rects.slice(0, (region.get("sites") as Array).size())
-	return NearGround.open_ground(ko, stations, solids, region.get("off"), region.get("town_cuts"))
+	return NearGround.open_ground(ko, stations, "res://data/xanadu-sphere/solids.json", region.get("off"), region.get("town_cuts"))
 
 
 ## THE BIOMES' RULES FOR WHAT GROWS AND LIES (krator/biome_lie.gd): where they draw the ground (--soils) the sward, the bushes, the trees
@@ -1411,7 +1402,7 @@ func lay_near_ground() -> void:
 	near_ground.name = "NearGround"
 	add_child(near_ground)
 	var ko := near_keep_outs()
-	metrics["near_open_stations"] = [int(ko.get("open", 0)), int(ko.get("station_rects", 0))]
+	metrics["near_open_stations"] = [(ko.get("squares", []) as Array).size(), int(ko.get("station_rects", 0))]
 	metrics["near_town_cuts"] = [(ko.get("cuts", []) as Array).size(), (ko["keep_rects"] as Array).size(), (ko["keep_discs"] as Array).size()]
 	if not near_ground.setup(region, ko):
 		near_ground.queue_free()

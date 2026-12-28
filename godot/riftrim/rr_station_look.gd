@@ -352,6 +352,16 @@ static func extra_station_pois(station_id: String, sampler: RefCounted) -> Array
 # 2. DRESS EXPORTED BUCKETS & ITEMS ONTO 1K PBR + RIM-SPECIFIC PALETTES
 # ==============================================================================
 
+## THE BLACK RIM'S ROCK WAS BLACKER THAN COAL (2026-12-27): its quartzite's picture reflects 2.5 %, the tors' and dams' own greys tint it again, and at
+## a gain of .85 they gave back .3 % of the light: holes in a sunlit slope. At 12 they give back some 4 %, a black rock's. And a gain is no amount
+## of fading (mountain_volcano_glacier/mvg_region_look.gd _make_pbr_bark): the iris lichen's .45 greyed its violet and rust. --old-station-stone: as before
+static var _own_colour := not OS.get_cmdline_user_args().has("--old-station-stone")
+
+func _black_rock(sm: ShaderMaterial) -> void:
+	if _own_colour:
+		sm.set_shader_parameter("desat_gain", 12.0)
+
+
 func _bind_rim_bark(sm: ShaderMaterial, slot: String, lib_dir: String) -> void:
 	if slot == "" or sm.shader != KratorBiome.BARK:
 		return
@@ -385,7 +395,7 @@ func _bind_rim_bark(sm: ShaderMaterial, slot: String, lib_dir: String) -> void:
 			folder = "ground.quartzite.black"; desat = 0.85; r_lift = 0.08; irid = true
 			ir_a = Vector3(0.94, 0.90, 1.12); ir_b = Vector3(1.18, 0.88, 1.28)
 		"iris_rock":
-			folder = "rock.lichen.iris"; desat = 0.45; r_lift = 0.12; irid = true
+			folder = "rock.lichen.iris"; desat = 0.0 if _own_colour else 0.45; r_lift = 0.12; irid = true
 			ir_a = Vector3(0.92, 0.86, 1.18); ir_b = Vector3(1.28, 0.84, 1.36)
 		"geyserite":
 			folder = "stone.geyserite"; desat = 1.10; r_lift = 0.10
@@ -907,6 +917,7 @@ func _build_and_dress_water(rim: String, station_id: String, world_root: Node3D,
 		if m_sdam != null:
 			var sd_mat := ShaderMaterial.new(); sd_mat.shader = KratorBiome.BARK; sd_mat.set_shader_parameter("srgb_vcol", false)
 			_bind_rim_bark(sd_mat, "black_quartz", lib_dir)
+			_black_rock(sd_mat)
 			var mi_sd := MeshInstance3D.new(); mi_sd.name = "SouthTarnMoraineDams"; mi_sd.mesh = m_sdam; mi_sd.material_override = sd_mat
 			_rr_root.add_child(mi_sd)
 
@@ -1358,6 +1369,7 @@ func _build_rim_landforms_and_atmosphere(rim: String, station_id: String, sample
 		# 1. Planar 58° Glazed Pseudotachylite Fault-Mirror Slabs + Black Felsenmeer Boulders Crusted in Iridescent Iris Lichen!
 		var black_mat := ShaderMaterial.new(); black_mat.shader = KratorBiome.BARK; black_mat.set_shader_parameter("srgb_vcol", false)
 		_bind_rim_bark(black_mat, "black_quartz", lib_dir)
+		_black_rock(black_mat)
 		var iris_mat := ShaderMaterial.new(); iris_mat.shader = KratorBiome.BARK; iris_mat.set_shader_parameter("srgb_vcol", false)
 		_bind_rim_bark(iris_mat, "iris_rock", lib_dir)
 		var snowblood_mat := ShaderMaterial.new(); snowblood_mat.shader = KratorBiome.BARK; snowblood_mat.set_shader_parameter("srgb_vcol", false)

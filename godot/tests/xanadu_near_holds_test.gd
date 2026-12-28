@@ -2,7 +2,8 @@ extends SceneTree
 ## WHO GROWS THE GRASS AT ONE'S FEET, AND WHERE THE GROUND THERE IS HELD LEVEL (krator/near_ground.gd open_ground, grass_share; krator/biome_testbed_grass.gd
 ## near_by). On a town's lawn the near ground stands back, and the meadow's sward has to stand there up to one's feet; past it the near ground's own grass
 ## stands and the sward leaves its near ring out; between the two the one gives way to the other. A station's square is open country but for what lies flat
-## in it (a floor, a pool), a town's is past its own ground (its lots, ways and fields), for the strewn rocks too. Each with its negative.
+## in it (a floor, a pool), a town's is past its own ground (its lots, ways and fields), for the strewn rocks too: in a station's square the land's loose
+## stones lie, and none of its standing rock. Each with its negative.
 ##   python tools/harness.py lock --lane auto -- <godot> --headless --path godot --script res://tests/xanadu_near_holds_test.gd
 ## Needs godot/data/xanadu-drawn (openworld/xanadu-sphere/tools/bake_drawn_ground.py).
 
@@ -12,6 +13,7 @@ const BiomeLie := preload("res://krator/biome_lie.gd")
 const Sward := preload("res://krator/biome_testbed_grass.gd")
 const XsLakeMount := preload("res://xsphere/xs_lake_mount.gd")
 const Scatter := preload("res://krator/rocks/krock_scatter.gd")
+const Cat := preload("res://krator/rocks/krock_catalog.gd")
 const HILL := Vector2(-238929.0, -61045.0)      # a meadow on Xanadu's own hillside, the drawn world's metres
 
 var fails := 0
@@ -40,6 +42,7 @@ func _initialize() -> void:
 	at = (at / 16.0).floor() * 16.0
 	_sward(region, off, at)
 	_stations(region, off, at)
+	_stones(region, off)
 	_towns(region, at)
 	anchor.free()
 	print("near holds: %d passed, %d failed" % [passes, fails])
@@ -134,7 +137,7 @@ func _stations(region: RefCounted, off: Vector2, at: Vector2) -> void:
 		"floors": [[deck.x + off.x, deck.y + off.y, deck.z + off.x, deck.w + off.y]]}))
 	f.close()
 	var ko := NearGround.open_ground({"keep_rects": [], "keep_discs": []}, [a, b], path, off)
-	ok("a station that was looked at is open, one that was not is held whole", int(ko["open"]) == 1 and ko["keep_rects"] == [b], str(ko["keep_rects"]))
+	ok("a station that was looked at is open, one that was not is held whole", ko["squares"] == [a] and ko["keep_rects"] == [b], str(ko["keep_rects"]))
 	var near := NearGround.new()
 	near.hold(region, ko)
 	var share := func(p: Vector2) -> float: return near.grass_share(roundi(p.x / 4.0), roundi(p.y / 4.0), 1)[0]
@@ -163,6 +166,53 @@ func _stations(region: RefCounted, off: Vector2, at: Vector2) -> void:
 	ok("in the bulk as one by one", _bulk(near, deck))
 	near.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+# the land's loose stones in a real station: the High Rift's crystal gjar, 640 m a side, some 290 floors and blocks and a pool in it
+func _stones(region: RefCounted, off: Vector2) -> void:
+	var solids := "res://data/xanadu-sphere/solids.json"
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(solids))
+	var l: Array = (d["looks"] as Array).filter(func(q: Array) -> bool: return str(q[4]).ends_with("OH_highrift_gjar"))[0]
+	var sq := Rect2(float(l[0]) - off.x, float(l[1]) - off.y, float(l[2]) - float(l[0]), float(l[3]) - float(l[1]))
+	var ko := NearGround.open_ground({"keep_rects": [], "keep_discs": []}, [sq], solids, off)
+	var opt := {"slope_shift": 0.15, "lie": BiomeLie.make(off), "own": Cat.own(), "packs": false}
+	var ctx := Scatter.make_ctx(7, ko.merged(opt))
+	var things: Array = []
+	for k: String in ["floors", "solids"]:
+		for b: Array in d[k]:
+			var q := Rect2(float(b[0]) - off.x, float(b[1]) - off.y, float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+			if q.intersects(sq):
+				things.append(q)
+	# [the stones in its square, those of them on a thing of its own]
+	var lie := func(c: Dictionary) -> Array:
+		var n := [0, 0]
+		for j in range(floori(sq.position.y / 64.0), floori(sq.end.y / 64.0) + 1):
+			for i in range(floori(sq.position.x / 64.0), floori(sq.end.x / 64.0) + 1):
+				for r: Dictionary in Scatter.plan_cell(region, "near", i, j, c):
+					var o := (r["xf"] as Transform3D).origin
+					if sq.has_point(Vector2(o.x, o.z)):
+						n[0] += 1
+						n[1] += int(things.any(func(q: Rect2) -> bool: return q.grow(0.7 * float(r["r"])).has_point(Vector2(o.x, o.z))))
+		return n
+	var now: Array = lie.call(ctx)
+	var blind: Array = lie.call(Scatter.make_ctx(7, ko.merged({"floors": {}}, true).merged(opt)))
+	var shut: Array = lie.call(Scatter.make_ctx(7, {"keep_rects": [sq]}.merged(opt)))
+	ok("the land's loose stones lie in a station's square, and none on its floors and blocks", int(now[0]) > 300 and int(now[1]) == 0, "%d stones, %d of them on one of its %d things" % [now[0], now[1], things.size()])
+	ok("  negative: not told of them, some lie on them", int(blind[1]) > 5, "%d of %d" % [blind[1], blind[0]])
+	ok("  negative: kept out of the square, there is not one", int(shut[0]) == 0)
+	var spot := Vector2.INF
+	for k in 400:
+		var p := sq.position + Vector2((k % 20) + 0.5, (k / 20) + 0.5) * sq.size / 20.0
+		if not Scatter.kept_out(p.x, p.y, 1.0, ctx, "field"):
+			spot = p
+			break
+	ok("nor any of the land's standing rock, which is its builder's to place", spot != Vector2.INF and not Scatter.kept_out(spot.x, spot.y, 1.0, ctx, "lone")
+		and ["crag", "ledge", "outcrop", "talus", ""].all(func(c: String) -> bool: return Scatter.kept_out(spot.x, spot.y, 1.0, ctx, c)))
+	var pool: Array = (ko["waters"] as Array).filter(func(w: Array) -> bool: return sq.intersects(w[0] as Rect2))[0]
+	var free := ctx.duplicate()
+	free["floors"] = {}
+	var mid := (pool[0] as Rect2).intersection(sq).get_center()
+	ok("none in its pool, and on the ground over it they may lie", Scatter.kept_out(mid.x, mid.y, 0.5, free, "field", float(pool[1]) - 0.4) and not Scatter.kept_out(mid.x, mid.y, 0.5, free, "field", float(pool[1]) + 0.4))
 
 
 # a village of one house in a square 800 m a side, as krator/xa_region_ground.gd town_cuts has it, and a circle round it; and a circle where no town is

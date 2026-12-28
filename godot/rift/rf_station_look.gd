@@ -25,6 +25,11 @@ const SamplerScript := preload("res://krator/biome_testbed_sampler.gd")
 const AlgalBrineShader := preload("res://shaders/rf_algal_brine.gdshader")
 const KRand := preload("res://tests/rand/krand.gd")
 
+## THE RIFT'S ROCK WAS A BLACK HOLE (2026-12-27). The library's rock035 is a near-black basalt (its picture reflects 1.2 % on average) and the
+## crags', boulders' and hosts' own grey tints it a second time: at a gain of .85 the two came to .3 %, a tenth of coal, and a crag beside
+## the path stood in full daylight as a hole in the picture. At 22 they come to some 7 %, a dark basalt's. --old-station-stone: as before
+static var _rock_gain := 0.85 if OS.get_cmdline_user_args().has("--old-station-stone") else 22.0
+
 var _tex_cache := {}
 var _flora_ready := false
 var _flora_protos := {}
@@ -458,7 +463,7 @@ func _bind_rift_pbr(sm: ShaderMaterial, slot: String, lib_dir: String, is_cloud:
 		"silver_wood":
 			folder = "wood.silver"; norm_ext = "png"; desat = 1.05; n_scale = 1.18; r_lift = 0.18
 		"rift_rock":
-			folder = "rock.rock035"; desat = 0.85; n_scale = 1.25; r_lift = 0.16
+			folder = "rock.rock035"; desat = _rock_gain; n_scale = 1.25; r_lift = 0.16
 		"chalice_org":
 			folder = "organic.chalicecap"; desat = 1.20; n_scale = 1.16; r_lift = 0.08
 			irid = not is_cloud

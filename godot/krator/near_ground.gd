@@ -172,14 +172,15 @@ var _feet_was := Vector2.INF
 ## sheet, and a village in a square kilometre of it). keep: what is held whole (setup's opts) but for the stations, whose squares are `squares`, and
 ## the towns with a ground of their own, `cuts` (the region's town_cuts). Those stations that tools/stand_pieces.gd has looked at come back with what lies
 ## flat in them and their pools (solids.json: "looks", "floors", "waters", in drawn metres, off less than the scene's); any other is held whole. A circle
-## round a town's middle goes when the town's own ground is there or beside it. --held-squares: all of them whole
+## round a town's middle goes when the town's own ground is there or beside it. The open squares come back as well (`squares`), and what lies and stands
+## in them by squares of FLOOR_BIN metres (`floors`): the strewn rocks read them too. --held-squares: all of them whole
 static func open_ground(keep: Dictionary, squares: Array, solids: String, off: Vector2, cuts: Array = []) -> Dictionary:
 	var out := keep.duplicate()
 	var rects: Array = (keep.get("keep_rects", []) as Array).duplicate()
 	var whole := OS.get_cmdline_user_args().has("--held-squares")
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(solids)) if FileAccess.file_exists(solids) else null
 	var looks: Array = (d as Dictionary).get("looks", []) if d is Dictionary and not whole else []
-	var open := 0
+	var open: Array[Rect2] = []
 	var own: Array = []
 	for c: Dictionary in cuts:
 		if whole or not c.has("mask"):
@@ -197,16 +198,19 @@ static func open_ground(keep: Dictionary, squares: Array, solids: String, off: V
 		for l: Array in looks:
 			known = known or q.has_point(Vector2(0.5 * (float(l[0]) + float(l[2])), 0.5 * (float(l[1]) + float(l[3]))) - off)
 		if known:
-			open += 1
+			open.append(q)
 		else:
 			rects.append(q)
 	out["keep_rects"] = rects
-	out["open"] = open
-	if open > 0:
-		var floors: Array = []
+	out["squares"] = open
+	if not open.is_empty():
+		var floors := {}
 		for k: String in ["floors", "solids"]:
 			for b: Array in (d as Dictionary).get(k, []):
-				floors.append(Vector4(float(b[0]) - off.x, float(b[1]) - off.y, float(b[2]) - off.x, float(b[3]) - off.y))
+				var v := Vector4(float(b[0]) - off.x, float(b[1]) - off.y, float(b[2]) - off.x, float(b[3]) - off.y)
+				for j in range(floori((v.y - 4.0) / FLOOR_BIN), floori((v.w + 4.0) / FLOOR_BIN) + 1):
+					for i in range(floori((v.x - 4.0) / FLOOR_BIN), floori((v.z + 4.0) / FLOOR_BIN) + 1):
+						(floors.get_or_add(Vector2i(i, j), []) as Array).append(v)
 		var waters: Array = []
 		for w: Array in (d as Dictionary).get("waters", []):
 			waters.append([Rect2(float(w[0]) - off.x, float(w[1]) - off.y, float(w[2]) - float(w[0]), float(w[3]) - float(w[1])), float(w[4])])
@@ -281,11 +285,7 @@ func hold(ground: RefCounted, opts: Dictionary) -> void:
 	_keep_discs = opts.get("keep_discs", [])
 	_waters = opts.get("waters", [])
 	_cuts = opts.get("cuts", [])
-	_floors = {}
-	for b: Vector4 in opts.get("floors", []):
-		for j in range(floori((b.y - 4.0) / FLOOR_BIN), floori((b.w + 4.0) / FLOOR_BIN) + 1):
-			for i in range(floori((b.x - 4.0) / FLOOR_BIN), floori((b.z + 4.0) / FLOOR_BIN) + 1):
-				(_floors.get_or_add(Vector2i(i, j), []) as Array).append(b)
+	_floors = opts.get("floors", {})
 
 
 ## another layer's material that stands its plants on this ground (krator/wildflowers): the maps now, and every frame what the grass is told

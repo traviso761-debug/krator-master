@@ -236,7 +236,7 @@ func lay_near_ground() -> void:
 	# (it runs through a station's square and keeps off only what lies flat in it: krator/near_ground.gd open_ground)
 	var stations: Array = sites.call("keep_rects", 12.0) if sites != null else []
 	var ko := NearGround.open_ground({"keep_rects": rects, "keep_discs": discs}, stations, "res://data/se-basins/solids.json", region.get("off"))
-	metrics["near_open_stations"] = [int(ko["open"]), stations.size()]
+	metrics["near_open_stations"] = [(ko["squares"] as Array).size(), stations.size()]
 	if not near_ground.setup(region, ko):
 		near_ground.queue_free()
 		near_ground = null

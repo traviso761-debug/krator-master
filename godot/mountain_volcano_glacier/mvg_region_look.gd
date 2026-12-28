@@ -267,12 +267,19 @@ static func extra_station_pois(biome_id: String, station_id: String, sampler: Re
 # 2. 1K PBR DRESSING OF EXPORTED BUCKETS & ITEMS
 # ==============================================================================
 
+## A STONE KEEPS ITS OWN COLOUR (2026-12-27). shaders/bark.gdshader's `desat_gain` is no amount of fading: over 0 it turns the picture grey
+## and multiplies it by that number. The small numbers here (.08 for malachite, azurite, sulphur and the thermal mats, .10 for the snow
+## algae, .20 for the snow) were meant as "take a little of the colour out", and drew the green and blue ribs, the yellow and orange
+## aprons and the snow in near-black grey, down to half a per cent of the light. A picture asked for under .5 is drawn in its own
+## colours. --old-station-stone: as before
+static var _own_colour := not OS.get_cmdline_user_args().has("--old-station-stone")
+
 func _make_pbr_bark(lib_dir: String, folder: String, desat := 0.85, r_lift := 0.12, n_scale := 1.24,
 		irid := false, ir_a := Vector3.ONE, ir_b := Vector3.ONE) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	sm.shader = KratorBiome.BARK
 	sm.set_shader_parameter("srgb_vcol", false)
-	sm.set_shader_parameter("desat_gain", desat)
+	sm.set_shader_parameter("desat_gain", 0.0 if _own_colour and desat < 0.5 else desat)
 	sm.set_shader_parameter("dream_k", 0.0)
 	if irid:
 		sm.set_shader_parameter("mode", 1)

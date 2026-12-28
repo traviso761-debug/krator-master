@@ -611,7 +611,11 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
   its own ground, some 60 m round its lots, ways and fields, by the weight its cut has in the land (88 to 96 % of the lake villages' squares are open); and wherever it is held off, the meadow's near grass stands up to one's
   feet as it did. Theodiga and Strongbow have no such cut, so 1,380 m round each stays the meadow's. **After changing a station, run the two tools again**, or it stands on
   yesterday's floors. A station they have not looked at is held whole. The strewn rocks, crags
-  and ledges go by a town's own ground too (`rock_keep_outs`, from 140 m off its lots): the country round Lake Erehwon had none in those squares. A station's square they still leave to its builder.
+  and ledges go by a town's own ground too (from 140 m off its lots): the country round Lake Erehwon had none in those squares. In a station's square the land's loose stones lie as they
+  do round it, off its floors, blocks and pools (`krock_scatter.gd` `LOOSE`; 2,918 of them in the High Rift's gjar, and 86 more would have lain on something); its standing rock is its builder's.
+- **The stations' own stone has its colour** (2026-12-27, `--old-station-stone`). The Rift's crags and Copper Glacier's and Firebliss's ore ribs stood in full daylight as black holes, at 0.3 to 0.5 % of
+  the light. The bark shader's `desat_gain` is a gain on a picture turned grey, and their builders wrote it as an amount to take out: .08 on malachite, azurite, sulphur and the thermal mats, .85 on
+  a basalt whose picture reflects 1.2 %. Under .5 a picture keeps its own colours now (`mvg_region_look.gd` `_make_pbr_bark`), and the Rift's basalt has a gain that brings it to a basalt's 7 %.
 - **God's Hearth's pipes** (2026-12-26, `godot/shaders/hearth_fan_fold.gdshader`): the fans on their heads were peppered with black. A colour is worked out a little past its triangle's edge where a
   rib is thinner than a pixel, and ran under nothing; it is held to its own range now.
 

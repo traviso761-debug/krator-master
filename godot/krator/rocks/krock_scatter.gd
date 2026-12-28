@@ -18,7 +18,8 @@ extends RefCounted
 ## Never on a face, in a keep-out (station boxes: their own builders place their rock, rule 8; town cuts and footprints), on a
 ## trail's tread, or under water (but the riverbed's shallows). A town whose own ground is known (`cuts`: krator/xa_region_ground.gd
 ## town_cuts) keeps them off by its weight there, and not by the square it is written in, which is 4 to 6 km wide round a lake
-## village. Seated by the ruins rule: every low support point at or under the ground, then sunk by the class's burial.
+## village. A station whose floors, blocks and pools are known (`squares`: krator/near_ground.gd open_ground) has the land's loose stones
+## in its square too (LOOSE), off all of those: the rock it is made of stays its builder's. Seated by the ruins rule: every low support point at or under the ground, then sunk by the class's burial.
 
 const KRand := preload("res://tests/rand/krand.gd")
 const Cat := preload("res://krator/rocks/krock_catalog.gd")
@@ -32,6 +33,8 @@ const TALUS_REACH := 40.0
 const NORMAL_E := 2.0
 const TRAIL_PAD := 3.0
 const FIELD_UP := 0.77          # (40 degrees: a loose stone rolls off anything steeper)
+const LOOSE: Array[String] = ["field", "lone"]     # what lies loose on the land. (The licensed packs' loose classes keep out of a station's square)
+const FLOOR_BIN := 32.0         # (krator/near_ground.gd open_ground's)
 const TOWN_W := 0.5             # the weight of a town's own ground from which none lies there: some 140 m from its lots, ways and fields
 
 
@@ -49,6 +52,9 @@ static func make_ctx(world_seed: int, opts := {}) -> Dictionary:
 		"keep_rects": opts.get("keep_rects", []),
 		"keep_discs": opts.get("keep_discs", []),
 		"cuts": opts.get("cuts", []),
+		"squares": opts.get("squares", []),
+		"floors": opts.get("floors", {}),
+		"waters": opts.get("waters", []),
 		"gates": {"face": true, "keep": true, "water": true, "trail": true}.merged(opts.get("gates", {}), true),
 		"dens_k": float(opts.get("dens_k", 1.0)),
 		"own": bool(opts.get("own", false)),    # the repo's own stones are measured (krock_catalog own): the class "field" is laid, by the rules
@@ -77,7 +83,8 @@ static func on_way(G: Object, x: float, z: float, r: float) -> bool:
 	return ways != null and absf(float((ways as RefCounted).call("near", x, z, 1.1 + r))) < 1.1 + r
 
 
-static func kept_out(x: float, z: float, r: float, ctx: Dictionary) -> bool:
+## y: the ground's height there, which a pool is told by
+static func kept_out(x: float, z: float, r: float, ctx: Dictionary, cls := "", y := INF) -> bool:
 	for b: Rect2 in ctx["keep_rects"]:
 		if b.grow(r).has_point(Vector2(x, z)):
 			return true
@@ -87,6 +94,17 @@ static func kept_out(x: float, z: float, r: float, ctx: Dictionary) -> bool:
 	for c: Dictionary in ctx["cuts"]:
 		if (c["box"] as Rect2).has_point(Vector2(x, z)) and XsLakeMount.cut_w(c, x, z) > TOWN_W:
 			return true
+	for q: Rect2 in ctx["squares"]:
+		if q.grow(r).has_point(Vector2(x, z)):
+			if cls not in LOOSE:
+				return true
+			for b: Vector4 in (ctx["floors"] as Dictionary).get(Vector2i(floori(x / FLOOR_BIN), floori(z / FLOOR_BIN)), []):
+				if x > b.x - r and x < b.z + r and z > b.y - r and z < b.w + r:
+					return true
+			for w: Array in ctx["waters"]:
+				if y < float(w[1]) + 0.05 and (w[0] as Rect2).grow(r).has_point(Vector2(x, z)):
+					return true
+			break
 	return false
 
 
@@ -215,7 +233,7 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 		return {}
 	var rr: Array = C["r"]
 	var r_guess := float(rr[1])
-	if bool(gates["keep"]) and kept_out(x, z, r_guess, ctx):
+	if bool(gates["keep"]) and kept_out(x, z, r_guess, ctx, cls, gh):
 		return {}
 	if bool(gates["trail"]) and (G.has_method("trail_near") or ctx["trail_near"] is Callable):
 		var tn: Vector2 = G.call("trail_near", x, z) if G.has_method("trail_near") else (ctx["trail_near"] as Callable).call(x, z)
@@ -346,7 +364,7 @@ static func _try(G: Object, cls: String, C: Dictionary, x: float, z: float, h: i
 		set_id = key.get_slice("/", 0)
 		var m: Dictionary = (D["meta"] as Dictionary)[key]
 		meta = {"r": m["r"], "h": m["h"], "sup": Form.sup_of(D, key, mir)}
-	if bool(gates["keep"]) and kept_out(x, z, target_r, ctx):
+	if bool(gates["keep"]) and kept_out(x, z, target_r, ctx, cls, gh):
 		return {}
 	# the transform: scale (bounded, non-uniform within the set's anisotropy), lean to the ground, yaw by class, tilt, burial
 	var mr := maxf(float(meta["r"]), 0.05)
