@@ -558,9 +558,15 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			if sf.get("region") != null:
 				ground = H.get("ground")
 		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
-			"whole": whole, "cover": H.get("cover", []), "cover_items": H.get("cover_items", {}), "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
+			"whole": whole, "cover_n": (H.get("cover", []) as Array).size(), "cover_by": {}, "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
+	for b0: Dictionary in built:
+		if (b0["regions"] as Array).has(true):
+			var cb := _cover_by(H)
+			for b1: Dictionary in built:
+				b1["cover_by"] = cb
+			break
 	if lite:
 		# (two threads may have built it at once: the first one stored is everybody's)
 		_lite_mx.lock()
@@ -582,6 +588,52 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			break
 	_cache[glb] = built
 	return built
+
+
+# the skin regions each item covers, by the item's id: the bin lists for each of some 2,900 regions every item that could cover
+# it, 4.4 million entries a body. Turned round here, with the mesh (a crowd's on a worker: KratorSimCrowd.prewarm): done at the
+# first figure dressed it held the game 1.5 s a body (2026-12-28). An index the bin gives no id for stays an index into kit.items
+# (merge_native_overlay.py; refresh_base_cover.py writes the ids)
+static func _cover_by(H: Dictionary) -> Dictionary:
+	var cover: Array = H.get("cover", [])
+	var ids: Dictionary = H.get("cover_items", {})
+	var slot := {}                         # the bin's index -> its place in lists
+	var keys := []
+	var lists: Array[PackedInt32Array] = []
+	var by_key := {}
+	for ck: Variant in ids:
+		var id := str(ids[ck])
+		if not by_key.has(id):
+			by_key[id] = keys.size()
+			keys.append(id)
+			lists.append(PackedInt32Array())
+		slot[int(ck)] = by_key[id]
+	for r in cover.size():
+		for i: int in (cover[r] as Array):
+			var at: int = slot.get(i, -1)
+			if at < 0:
+				at = keys.size()
+				slot[i] = at
+				keys.append(i)
+				lists.append(PackedInt32Array())
+			lists[at].append(r)
+	var out := {}
+	for k in keys.size():
+		out[keys[k]] = lists[k]
+	if ids.is_empty() and not cover.is_empty():
+		out["by_index"] = true
+	return out
+
+
+# the regions covered by item number `wi` of the kit. Of items sharing an id (a set's pieces) the last stands for it
+func _covered(cover_by: Dictionary, wi: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var id := str((kit["items"][wi] as Dictionary).get("id", ""))
+	if cover_by.has(id) and KChar.last_at(kit, id) == wi:
+		out.append_array(cover_by[id])
+	if cover_by.has(wi):
+		out.append_array(cover_by[wi])
+	return out
 
 
 # the skin's regions as one surface: each region's arrays and shapes appended, its indices moved past the vertices
@@ -956,38 +1008,17 @@ func apply(rec: Dictionary) -> void:
 				nm.normal_texture = det_tex[1]
 				nm.uv1_scale = Vector3(float(det["repeat"]), float(det["repeat"]), 1.0)
 			if b["regions"][s]:
-				var nreg: int = maxi(1, b["cover"].size())
+				var nreg: int = maxi(1, int(b["cover_n"]))
 				var hide := Image.create(nreg, 1, false, Image.FORMAT_R8)
-				# the regions each item covers, turned round once for the mesh (it is shared by every figure): a figure
-				# then asks only for the few items it wears, not every region's list of the thousands that could cover it
-				# cover's indices are kit.items' when the bin was built (merge_native_overlay.py); a bin that names their
-				# ids (cover_items: refresh_base_cover.py) is read by id, so a kit that moved since cannot hide the wrong skin
-				if not b.has("cover_by_item"):
-					var remap := {}
-					var c_ids: Dictionary = b.get("cover_items", {})
-					if not c_ids.is_empty():
-						var at := {}
-						for k in items.size():
-							at[str(items[k].get("id", ""))] = k
-						for ck_s in c_ids:
-							remap[int(ck_s)] = int(at.get(str(c_ids[ck_s]), -1))
-					elif not b["cover"].is_empty():
-						# by index only: right only while the kit has not moved since the bin was built (the Bus Wizard's hands)
-						push_warning("KCharFigure: the skin cover names items by index, not id; if skin shows through or vanishes, run godot/tools/godot_native_garments/refresh_base_cover.py")
-					var by_item := {}
-					for r in b["cover"].size():
-						for i in b["cover"][r]:
-							var ck := int(remap.get(int(i), int(i)))
-							if ck < 0:
-								continue
-							if not by_item.has(ck):
-								by_item[ck] = []
-							(by_item[ck] as Array).append(r)
-					b["cover_by_item"] = by_item
-				var cover_by: Dictionary = b["cover_by_item"]
+				# the regions each worn item covers (_cover_by: by its id, made with the mesh and shared by every figure)
+				var cover_by: Dictionary = b["cover_by"]
+				if cover_by.has("by_index"):
+					# by index only: right only while the kit has not moved since the bin was built (the Bus Wizard's hands)
+					push_warning("KCharFigure: the skin cover names items by index, not id; if skin shows through or vanishes, run godot/tools/godot_native_garments/refresh_base_cover.py")
+					cover_by.erase("by_index")
 				for wi in worn:
-					for r in (cover_by.get(int(wi), []) as Array):
-						hide.set_pixel(int(r), 0, Color(1, 0, 0))
+					for r in _covered(cover_by, int(wi)):
+						hide.set_pixel(r, 0, Color(1, 0, 0))
 				m = _skin_mat(m as BaseMaterial3D, hide)
 				if not det_tex.is_empty():
 					var dsm := m as ShaderMaterial
@@ -1012,8 +1043,8 @@ func apply(rec: Dictionary) -> void:
 					edge = Image.create(nreg, 1, false, Image.FORMAT_R8)
 					for wi in worn:
 						if not furred.has(int(wi)):
-							for r in (cover_by.get(int(wi), []) as Array):
-								edge.set_pixel(int(r), 0, Color(1, 0, 0))
+							for r in _covered(cover_by, int(wi)):
+								edge.set_pixel(r, 0, Color(1, 0, 0))
 				_coat(m, b, mi, rec, gain, hide, edge)
 			if part["role"] == "armour" or part["role"] == "mod":
 				var legs: bool = part["slot"] == "legs"

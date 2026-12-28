@@ -59,10 +59,11 @@ static func key(glb: String) -> String:
 static func _index(kit: Dictionary) -> Dictionary:
 	var items: Array = kit["items"]
 	if int(kit.get("_item_ix_n", -1)) != items.size():
-		var ix := {"id": {}, "slot": {}, "glb": {}, "at": {}}
+		var ix := {"id": {}, "slot": {}, "glb": {}, "at": {}, "last": {}}
 		for i in items.size():
 			var it: Dictionary = items[i]
 			var id_slot := str(it["id"]) + "|" + str(it["slot"])
+			(ix["last"] as Dictionary)[str(it["id"])] = i
 			for kv: Array in [["id", id_slot, it], ["slot", str(it["slot"]), it], ["glb", str(it.get("glb", "")), it], ["at", id_slot, i]]:
 				var by: Dictionary = ix[kv[0]]
 				if not by.has(kv[1]):
@@ -89,6 +90,11 @@ static func items_drawn_by(kit: Dictionary, glb: String) -> Array:
 
 static func items_at(kit: Dictionary, id: Variant, slot: String) -> Array:
 	return (_index(kit)["at"] as Dictionary).get(str(id) + "|" + slot, [])
+
+
+## where the last item of an id stands in kit.items, whatever its slot (-1: none)
+static func last_at(kit: Dictionary, id: String) -> int:
+	return (_index(kit)["last"] as Dictionary).get(id, -1)
 
 
 static func item(rec: Dictionary, kit: Dictionary, slot: String) -> Variant:
