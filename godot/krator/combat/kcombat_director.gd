@@ -1,6 +1,11 @@
 # KCombatDirector: Squad Attack Slot Manager (default 2, configurable 1..3 per defender with priority wait queue),
 # Paired Exchange Coordinator (reaction lead_s, contact hit_t, spacing glide to dist_m, 100 ms grapple align),
 # and RTWP Tactical Pause controller.
+#
+# It has no _process: whoever holds the fight ticks it, once for each step of its own world. So a fight goes on as fast as
+# what is round it, stops when that is paused and speeds up with its clock. (It had one, and ran beside every holder's own
+# tick: fights went at double speed, and on through a pause. set_process(false) before add_child does not last: Godot turns
+# a script's _process on as its node becomes ready.)
 class_name KCombatDirector
 extends Node
 
@@ -40,10 +45,6 @@ func _init(p_links: KCombatLinks = null) -> void:
 	links = p_links if p_links != null else KCombatLinks.new()
 	default_attack_slots = clampi(int(links.rules.get("default_attack_slots", 2)), 1, 3)
 	rng.seed = 0x4B524154
-
-
-func _process(dt: float) -> void:
-	tick(dt)
 
 
 # ---- Fighter Registration & RTWP Tactical Pause ----
@@ -279,6 +280,10 @@ func begin_exchange(attacker: KCombatBrain, defender: KCombatBrain, link_or_key:
 		base_dist *= attacker.stats.lunge_multiplier()
 	# (a rider in the saddle, or the beast under her, keeps a foe on foot its girth further off: KCombatAI.girth_of)
 	base_dist += KCombatAI.girth_of(attacker.actor_3d) + KCombatAI.girth_of(defender.actor_3d)
+	# (and an animal or a machine is struck from outside its own bulk)
+	if attacker.actor_3d != null:
+		var from := attacker.actor_3d.global_position if attacker.actor_3d.is_inside_tree() else attacker.actor_3d.position
+		base_dist += KCombatAI.bulk_of(defender.actor_3d, from)
 
 	_exchange_seq += 1
 	var ex := {

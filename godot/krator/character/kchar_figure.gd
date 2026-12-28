@@ -7360,7 +7360,8 @@ func _jaw() -> void:
 	skeleton.set_bone_pose_position(j, morph["t"][j] + pv - q * pv)
 
 
-func play(clip: String) -> void:
+## `from`: seconds into the clip it is begun at
+func play(clip: String, from: float = 0.0) -> void:
 	# a clip asked for by name is played as authored: a mover's speed match and blend (loco_set, loco_match) are
 	# set again after it, by the mover
 	_loco = {}
@@ -7406,10 +7407,14 @@ func play(clip: String) -> void:
 		anim.loop_mode = mode
 	if _ease_s <= 0.0 or goes_on:
 		player.play(clip, _fade)
+		if from > 0.0:
+			player.seek(from)
 	else:
 		ease_from_here(maxf(_ease_s - _ease_t, POSTURE_FADE))
 		player.stop(true)
 		player.play(clip)
+		if from > 0.0:
+			player.seek(from)
 		settle()
 
 

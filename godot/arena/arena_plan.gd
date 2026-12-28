@@ -87,20 +87,22 @@ const STR := {"armed": 1.0, "netter": 1.1, "champion": 1.35, "unarmed": 0.42, "t
 const KINDS := {
 	"armed": {"tier": "span_bone_myrmillo"}, "netter": {"tier": "arena_retiarius_netter"},
 	"champion": {"tier": "arena_champion"}, "pitfighter": {"tier": "drum_cauldron_pitfighter"},
-	"unarmed": {"tier": "solstice_altar_captive"},
+	"unarmed": {"tier": "solstice_altar_captive", "bare": true},      # (no blade: his people's drawn arms are left off)
 	"tiger": {"fauna": "br_arena_tiger"}, "lizard": {"fauna": "dalab-lizard"}, "beetle": {"fauna": "br_staghorn_beetle"},
 }
 const FIGHTER_PEOPLE := "captives_and_arena"
-## the eight cards (Voth's roster: one even duel, the rest mismatches; w weights the draw); `stage` names the set
+## the eight cards (Voth's roster: one even duel, the rest mismatches; w weights the draw); `stage` names the set.
+## `edge` evens the engine's fight out to the odds roll_winner means: over 1, side b is that much more skilled and that much less
+## harmed by a blow; under 1, side a by its inverse (tests/arena/bout_odds_test.gd measures it: retune when the fight engine changes)
 const CARDS := [
 	{"key": "duel", "w": 3, "note": "matched pair, blade against blade", "a": ["armed"], "b": ["armed"], "stage": "clear"},
-	{"key": "two_on_one", "w": 4, "note": "two pitfighters against a champion", "a": ["armed", "armed"], "b": ["champion"], "stage": "barricades"},
-	{"key": "three_two", "w": 2, "note": "three on two, one of the two unarmed", "a": ["armed", "netter", "armed"], "b": ["champion", "unarmed"], "stage": "barricades"},
-	{"key": "noxii", "w": 3, "note": "a condemned man, no blade, against a tiger", "a": ["unarmed"], "b": ["tiger"], "stage": "posts"},
-	{"key": "hunt", "w": 3, "note": "two netters against a pit lizard", "a": ["netter", "netter"], "b": ["lizard"], "stage": "hunt"},
-	{"key": "shell", "w": 2, "note": "one blade against a shell beetle", "a": ["armed"], "b": ["beetle"], "stage": "hunt"},
-	{"key": "swarm", "w": 2, "note": "one man, two beasts", "a": ["champion"], "b": ["beetle", "lizard"], "stage": "hunt"},
-	{"key": "mixed", "w": 2, "note": "an armed man and a condemned one against a tiger", "a": ["armed", "unarmed"], "b": ["tiger"], "stage": "posts"},
+	{"key": "two_on_one", "w": 4, "note": "two pitfighters against a champion", "a": ["armed", "armed"], "b": ["champion"], "stage": "barricades", "edge": 1.65},
+	{"key": "three_two", "w": 2, "note": "three on two, one of the two unarmed", "a": ["armed", "netter", "armed"], "b": ["champion", "unarmed"], "stage": "barricades", "edge": 1.43},
+	{"key": "noxii", "w": 3, "note": "a condemned man, no blade, against a tiger", "a": ["unarmed"], "b": ["tiger"], "stage": "posts", "edge": 1.05},
+	{"key": "hunt", "w": 3, "note": "two netters against a pit lizard", "a": ["netter", "netter"], "b": ["lizard"], "stage": "hunt", "edge": 2.8},
+	{"key": "shell", "w": 2, "note": "one blade against a shell beetle", "a": ["armed"], "b": ["beetle"], "stage": "hunt", "edge": 1.28},
+	{"key": "swarm", "w": 2, "note": "one man, two beasts", "a": ["champion"], "b": ["beetle", "lizard"], "stage": "hunt", "edge": 0.91},
+	{"key": "mixed", "w": 2, "note": "an armed man and a condemned one against a tiger", "a": ["armed", "unarmed"], "b": ["tiger"], "stage": "posts", "edge": 1.85},
 ]
 ## the stage sets: [pack, node, half-size across, half-size deep] (the pack a props glb under res://data/props, the node
 ## its root by name; sizes measured off the glbs). A set's pieces are spread over the stage ring by `stage_spots`

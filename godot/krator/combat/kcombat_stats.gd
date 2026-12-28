@@ -72,6 +72,7 @@ var martial_arts := 15.0
 var dodge := 15.0
 var toughness := 15.0
 var strength := 15.0
+var harm_k := 1.0                 # the share of a blow's harm it takes (a pit's favourite less: thunderdome_arena.gd)
 var dexterity := 15.0
 var ranged := 15.0
 # a personal energy shield (an artifact: krator/combat/kcombat_arms.gd): it takes physical and energy harm before the body;
@@ -500,7 +501,7 @@ func apply_limb_damage(limb: String, raw_dmg: float, dmg_type: String = "blunt",
 	# (armour-piercing strips `armor_pen` of the plate: a hardened core through what turns a ball)
 	var armor_mit := clampf(float(st.get(mit_key, 0.0)) * mit_share * (1.0 - clampf(armor_pen, 0.0, 1.0)), 0.0, 0.90)
 	var toughness_mit := clampf(toughness * 0.003, 0.0, 0.30)
-	var final_dmg := maxf(0.0, raw_dmg * (1.0 - armor_mit) * (1.0 - toughness_mit))
+	var final_dmg := maxf(0.0, raw_dmg * (1.0 - armor_mit) * (1.0 - toughness_mit)) * harm_k
 
 	var was_crippled := bool(st["crippled"])
 	var was_severed := bool(st["severed"])

@@ -854,6 +854,8 @@ func _gladiator(kind: String, tier: String, at: Vector3, seed_v: int) -> Node3D:
 		return null
 	var fig := KratorSimCrowd.create_cached_figure("mpfb_male" if seed_v % 5 != 0 else "mpfb_female")
 	var rec := KratorSimCrowd.build_cultural_record(seed_v, fig.kit, Plan.FIGHTER_PEOPLE, tier)
+	if bool((Plan.KINDS.get(kind, {}) as Dictionary).get("bare", false)):
+		rec["hold"] = {}
 	if not rec.is_empty():
 		fig.apply(rec)
 		if rec.get("hold") is Dictionary and fig.has_method("hold"):
@@ -882,6 +884,7 @@ func _start_fight() -> void:
 	combat.name = "Bout%d" % plan.n_bouts
 	add_child(combat)
 	combat.call("setup", null, false)
+	combat.call("keep_in", Vector3.ZERO, Plan.PIT_R - 0.3)      # (the wall, less the tyres on its face)
 	var sides := {"party": 0, "foe": 0}
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
@@ -889,6 +892,9 @@ func _start_fight() -> void:
 			combat.call("add_creature", node, f["side"])
 		else:
 			combat.call("add_body", node, f["side"], 1.0, _skills(String(f["kind"])))
+		var edge := float(plan.card.get("edge", 1.0))
+		if f["side"] == ("foe" if edge > 1.0 else "party"):
+			_give_edge((combat.call("fighter", node) as Dictionary).get("stats"), maxf(edge, 1.0 / edge))
 		sides[f["side"]] = int(sides[f["side"]]) + 1
 	if int(sides["party"]) == 0 or int(sides["foe"]) == 0:
 		plan.external_fights = false
@@ -905,6 +911,16 @@ func _on_fight_over(w: String) -> void:
 
 func _on_fighter_down(_m: Node3D, _by: Node3D, _z: String) -> void:
 	plan.fighter_down()
+
+
+## a card's underdog made a match (its `edge`, Plan.CARDS): more skilled by as much, and a blow does it so much less harm
+static func _give_edge(st: KCombatStats, k: float) -> void:
+	if st == null or k <= 1.0:
+		return
+	for s: String in ["martial_arts", "melee_attack", "melee_defense", "dodge", "toughness", "strength", "dexterity"]:
+		st.set(s, maxf(float(st.get(s)), minf(float(st.get(s)) * k, 95.0)))
+	st.harm_k = 1.0 / k
+	st.recalculate_derived(true)
 
 
 static func _skills(kind: String) -> Dictionary:
@@ -1008,6 +1024,8 @@ func _step_drags() -> void:
 
 ## after the bout: the ones still standing turn to the box and salute, then walk back out through their own gate
 func _walk_out() -> void:
+	if combat != null:
+		combat.call("keep_in", Vector3.ZERO, INF)                      # (the gates are open)
 	for f: Dictionary in fighters:
 		var node: Node3D = f["node"] if is_instance_valid(f["node"]) else null
 		if not is_instance_valid(node):
@@ -1062,6 +1080,9 @@ func _process(dt: float) -> void:
 			var fo: Variant = f["node"]
 			if is_instance_valid(fo) and not bool(f.get("down", false)):
 				(fo as Node3D).call("step", step)
+		# (after a bout called a draw both sides are still in their guard, and it is their brains that pose them)
+		if combat != null:
+			(combat.get("director") as KCombatDirector).tick(step)
 	var t_b := Time.get_ticks_usec()
 	_step_drags()
 	for r: Node in portcullis:

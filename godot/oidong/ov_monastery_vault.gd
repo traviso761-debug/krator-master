@@ -116,10 +116,7 @@ func build(p_monastery_node: Node3D) -> Dictionary:
 
 	combat_links = KCombatLinks.new()
 	combat_director = KCombatDirector.new(combat_links)
-	combat_director.name = "VaultCombatDirector"
-	# update() ticks it while the procrastinator is breached, so its own _process stays off: switched off once it is ready, as
-	# Godot switches a script's _process on when its node gets ready, whatever was set before
-	combat_director.ready.connect(combat_director.set_process.bind(false), CONNECT_ONE_SHOT)
+	combat_director.name = "VaultCombatDirector"  # ticked in update() once the procrastinator is breached
 	root.add_child(combat_director)
 
 	stats["field_tris_cleared"] = _clear_opaque_seal_fields()
@@ -325,7 +322,6 @@ func _apply_temporal_freeze_status(ent: Dictionary, frozen: bool) -> void:
 	var brain := ent.get("combat_brain") as KCombatBrain
 	if brain != null:
 		brain.hitstop_remaining = 999999.0 if frozen else 0.0
-		brain.set_process(not frozen)
 
 	var fig: KCharFigure = ent.get("fig") as KCharFigure
 	if fig != null:
