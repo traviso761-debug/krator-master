@@ -215,6 +215,9 @@ static func materials(m: RefCounted) -> void:
 	var em := ShaderMaterial.new()      # (what lies under them: coals, with a crust, and the fire in the cracks)
 	em.shader = load("res://black_ninth/shaders/bn_ember.gdshader")
 	m.call("add", "g.ember", {"mat": em, "lit": 1.0, "gi": m.call("avg", "ground.cinder"), "emit": Color(1.0, 0.20, 0.04), "e": 1.56})
+	var cl := ShaderMaterial.new()
+	cl.shader = load("res://black_ninth/shaders/bn_clear.gdshader")
+	m.call("add", "clear", {"mat": cl, "cast": false, "lit": 1.0, "gi": Color(0.02, 0.02, 0.02)})
 	m.call("add", "flame.b", {"mat": fb, "cast": false, "lit": 1.0, "gi": Color(0.1, 0.05, 0.02), "emit": Color(1.0, 0.45, 0.15), "e": 0.6})
 
 

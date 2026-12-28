@@ -1008,6 +1008,7 @@ static func _voices(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(X1, 0, 7.55)))
 	k.bx("n.lac", -0.92, 1.08, 0.0, 0.92, 2.12, 0.045, 0.010, "n")
+	k.sol_box(-0.90, 1.10, 0.0, 0.90, 2.10, 0.20)
 	for e: Array in [[-0.88, 1.12, 0.88, 1.132], [-0.88, 2.068, 0.88, 2.08], [-0.88, 1.12, -0.868, 2.08], [0.868, 1.12, 0.88, 2.08]]:
 		k.bx("n.giltb", e[0], e[1], 0.045, e[2], e[3], 0.050, 0.0, "n")
 	for j in 8:
@@ -1155,6 +1156,10 @@ static func _light(z: Node3D, k: Kit) -> void:
 	for q: Array in [[1.50, 1.02], [-0.90, -1.02], [-3.40, 1.02], [-3.95, -1.10], [-3.70, 4.40], [-3.70, -4.40]]:
 		k.put(_low(k), k.at(W(q[0], 0.0, q[1]), h1(int(float(q[0]) * 10.0), 81)))
 		z.call("omni", W(q[0], 0.36, q[1]), FIRE, 1.05, 3.8, {"shadow": false, "spec": 0.15, "fog": 0.10, "att": 0.9})
+	# one more by the way in, at the foot of the voices' wall: or the first thing one sees of the house's faces is the back of nothing
+	k.put(_low(k), k.at(W(6.10, 0.0, 8.52), 0.4))
+	k.sol_cyl(W(6.10, 0.0, 8.52), 0.11, 0.27)
+	z.call("omni", W(6.04, 0.40, 8.48), FIRE, 1.35, 5.2, {"shadow": false, "spec": 0.06, "fog": 0.08, "att": 0.8, "name": "WayIn"})
 	# the face at the end of it, from below
 	z.call("spot", W(-8.55, 0.60, 0.0), W(-9.70, 2.05, 0.0), Color(1.0, 0.84, 0.62), 4.2, 4.2, 48.0, {"shadow": true, "spec": 0.25, "fog": 0.10, "att": 0.8, "edge": 0.6})
 	# those who stand alone: four lamps with hoods

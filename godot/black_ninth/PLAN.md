@@ -129,7 +129,7 @@ the next colour, so the way on is always lit in the colour one has not seen yet.
 | S5 | Turquoise, the Iridescent | disguises, faces, papers | the Tongue and spies | a looking-glass that is a door; seven are not | vanity: one looks at oneself and the wall turns round |
 | S6 | Blue, the Azure Dream | the Shadows' sleep | twelve elite | a ladder let down from the ceiling | the middle of the floor sings; the sleepers wake |
 | S7 | Violet, the Violet Storm | audience, armoury | the Hand and the lieutenants | behind the veil | the gilt door of honour opens on the air |
-| S8 | White, the White Lily | the last test | nine figures and a sweeper | behind the only seat with no dust on it | one bows to an Abbot, and the floor turns |
+| S8 | White, the White Lily | the last test | nine figures and a sweeper | behind the only seat with no dust on it, by a stair with a landing half way up | one bows to an Abbot, and the floor turns: whoever has the watch sits on that landing, looks through two holes in the carving, and has a handle |
 | S9 | none | the week is decided here | the Abbot | a ladder behind the bed | the chest at the foot of the great bed: the ceiling comes down |
 
 ## 6. Rank is counted in dyes

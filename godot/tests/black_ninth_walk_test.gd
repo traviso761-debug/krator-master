@@ -675,7 +675,8 @@ func _route() -> void:
 		["go", "s8", W(0.0, 0.05, -2.1)], ["use", "s8", "Pay the storey its thread", 0], ["ok", "white is paid", paid.call("white")],
 		["use", "s8", "Wash your hands", 0], ["ok", "one's hands are black", has.call("hands.black")],
 		["go", "s8", W(0.0, 0.05, 3.1)], ["press", "s8", "Bow to him", 4], ["wait", 3.0], ["ok", "the floor is a floor", func() -> bool: return absf((host.get("walker") as Node3D).global_position.y - 53.0) < 0.15],
-		["use", "s8", "Slide a hand along the paper", 0], ["go", "s8", W(-8.9, 0.05, -4.2)]], ["s7", W(-4.0, 0.05, -5.0), 0.0]])
+		["use", "s8", "Slide a hand along the paper", 0], ["go", "s8", W(-8.9, 0.05, -4.2)],
+		["go", "s8", W(-8.9, 2.72, 0.45)], ["use", "s8", "Pull the handle", 0], ["use", "s8", "Put your eyes to the holes", 0]], ["s7", W(-4.0, 0.05, -5.0), 0.0]])
 	# ---- S9: through the cupboard. The table, the great bed (T12), the small one, the mask, the morning
 	ways.append(["s9", ["s9"], ([["go", "s9", W(-8.35, 0.05, 7.2)]] if zones.has("s8") else []) + [["use", "s9", "Open the cupboard", 0], ["go", "s9", W(-5.4, 0.05, 6.0)],
 		["use", "s9", "Take out a pin", 0], ["use", "s9", "Open the shutters", 0], ["use", "s9", "Lift the lid", 0],

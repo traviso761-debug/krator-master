@@ -15,7 +15,7 @@ const Masks := preload("res://black_ninth/bn_masks.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Things := preload("res://sanctum/sn_things.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
-const KEYS := ["p.white", "flame", "water", "c.white"]
+const KEYS := ["p.white", "flame", "water", "c.white", "clear", "g.white"]
 
 const R := 7.7
 const H := 4.9
@@ -28,6 +28,11 @@ const PH := 3.52
 const SEATS := [[-5.85, -4.8, 0.5], [-5.85, -0.9, 0.5], [-5.85, 3.0, 0.5], [-4.2, 5.85, 1.0], [0.0, 5.85, 1.0], [4.2, 5.85, 1.0], [5.85, 3.0, -0.5], [5.85, -0.9, -0.5], [5.85, -4.8, -0.5]]
 const BIG := 1.30                            # a man, and nearly a third
 const FOOT := 0.40                           # where he sits
+const RISE := 5.5 / 33.0                     # the stair behind the ninth: sixteen steps, a landing, seventeen
+const RUN := 0.262
+const F0 := -3.998                           # its foot, and where the second flight begins (z)
+const F1 := F0 + RUN * 16.0 + 0.70
+const MIDDLE := RISE * 16.0                  # the landing: as high as the carving in the white room's wall
 
 const NOTES := [
 	{"kind": "look", "id": "nine", "name": "Nine of them", "say": "Look at them", "sub": "They were looking first", "p": Vector3(0.0, 1.2, -2.5), "toward": Vector3(0, 1.3, 5.8), "reach": 2.4, "view": true, "box": [-0.9, 0.0, 5.1, 0.9, 2.2, 6.6],
@@ -44,6 +49,8 @@ const NOTES := [
 		"text": "Eight spokes, and one can see that nothing has been left out by mistake.\n\n*Eight lights make white and eight dyes make black. He has been in both rooms, and says that one can be blind in either.*"},
 	{"kind": "look", "id": "cords", "name": "Nine cords", "say": "Look at the cords", "sub": "Each with a wooden handle, worn", "p": Vector3(-8.9, 2.0, -5.2), "reach": 1.7, "box": [-9.4, 1.62, -5.42, -8.35, 2.62, -5.05],
 		"text": "Eight are worn by one hand and the ninth is not worn at all.\n\nThe undyed fight over who may do the heads. One must not laugh, because it comes up through the seats."},
+	{"kind": "look", "id": "crust", "name": "A crust", "say": "Look under the glass", "sub": "There was a loaf round it once", "p": Vector3(-8.45, MIDDLE + 1.20, 0.06), "reach": 1.6, "box": [-8.31, MIDDLE + 1.11, -0.03, -8.105, MIDDLE + 1.35, 0.19],
+		"text": "It has no number. I asked for one, and he said that it had not been taken from anybody.\n\n*Somebody had asked the nine of them which one had not eaten, and had not waited for an answer. It lay on the lap of the ninth.*"},
 ]
 const HINTS := {
 	"Bow to him": {"sub": "It is the least one can do", "name": "An Abbot"},
@@ -53,7 +60,7 @@ const HINTS := {
 const LIES := [
 	["cure", 3.550, 0.850, -7.220, 0.0, "The label says *Regret*", 1],
 	["bane", 5.750, 0.850, -7.240, 0.0, "The label says *Appetite*", 1],
-	["unworn", -8.350, 0.000, -4.100, 25.0, "Swept into the corner with the dust", 1],
+	["unworn", -8.350, 0.000, -4.200, 25.0, "Swept into the corner with the dust", 1],
 	["quill", 1.350, 0.000, -1.700, 35.0, "This floor is swept nine times a day", 1],
 ]
 
@@ -364,6 +371,12 @@ static func _disc(z: Node3D, k: Kit) -> void:
 		if V(p.x, p.z).distance_to(DISC) < DR - 0.25 and absf(p.y) < 0.6:
 			turn.call())
 	z.set_meta("turn", turn)
+	z.set_meta("spin", func() -> bool:      # (the floor by itself, for whoever has the handle)
+		if float(st["t"]) > 0.0:
+			return false
+		st["t"] = 8.0
+		host.call("sound", "slab", z.transform * home.origin, 0.8)
+		return true)
 	P.hook(z, k, W(1.72, 1.12, -R + 0.01), 0.0, "white", "The last but one. Under the floor a pin goes home. The floor is a floor.")
 
 
@@ -436,9 +449,22 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	var x1 := -8.1
 	k.flat("f.boardk", rect(x0 - 0.1, -5.5, x1 + 0.04, -3.85), 0.004)
 	k.sol_floor(rect(x0 - 0.2, -5.6, x1 + 0.45, -3.8), 0.0, 0.4)
-	k.push(Transform3D(Basis(Vector3.UP, PI), W((x0 + x1) * 0.5, 0.0, -3.9)))
-	k.stair("n.lac", 0.0, 0.0, 0.0, x1 - x0, 5.5 / 34.0, 0.272, 34)
-	k.pop()
+	for q: Array in [[0.0, F0, 16], [MIDDLE, F1, 17]]:
+		k.push(Transform3D(Basis(Vector3.UP, PI), W((x0 + x1) * 0.5, q[0], q[1])))
+		k.stair("n.beam", 0.0, 0.0, 0.0, x1 - x0, RISE, RUN, q[2])      # (not lacquer: it would show the white room, which is a finger's breadth away, along the edge of every tread)
+		k.pop()
+	k.flat("f.boardk", rect(x0, F0 + RUN * 15.0 + 0.02, x1, F1), MIDDLE + 0.004)
+	k.sol_floor(rect(x0 - 0.1, F0 + RUN * 16.0 - 0.1, x1 + 0.1, F1 + 0.05), MIDDLE, 0.3)
+	_watch(z, k, x1)
+	# a rope for the hand along the outer wall
+	for q: Array in [[0.0, F0, 16], [MIDDLE, F1, 17]]:
+		var line := PackedVector3Array()
+		var n: int = q[2]
+		for j in 5:
+			var t := j / 4.0
+			line.append(W(x0 + 0.055, float(q[0]) + RISE * (0.5 + (n - 1) * t) + 0.92 - 0.05 * sin(TAU * 2.0 * t) * sin(TAU * 2.0 * t), float(q[1]) + RUN * (0.5 + (n - 1) * t)))
+			k.bx("n.iron", x0 - 0.01, line[j].y - 0.016, line[j].z - 0.016, x0 + 0.075, line[j].y + 0.016, line[j].z + 0.016, 0.004, "w")
+		k.tube("n.ropek", line, 0.012, 6, true)
 	k.sol_floor(rect(x0, 5.33, x1, 6.0), 5.5, 0.4)
 	k.flat("f.boardk", rect(x0, 5.34, x1, 5.82), 5.5)
 	k.wall("n.tar", V(x0, -5.4), V(x0, 5.8), 0.3, 0.0, 7.7, [], {"at": V(-8.9, 0)})
@@ -468,6 +494,87 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	k.bx("n.beam", x1 - 0.26, 1.24, -5.28, x1, 1.30, -4.98, 0.006)
 	z.call("omni", W(-8.6, 1.95, -4.75), Color(1.0, 0.78, 0.52), 1.9, 5.0, {"shadow": true, "fog": 0.0, "spec": 0.4, "att": 1.0})
 	z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 1.5, 5.5, {"fog": 0.0, "spec": 0.4, "att": 1.1})
+
+
+# ------------------------------------------------------------------ half way up it: where somebody waits for a bow, with a handle; and what is kept here
+static func _watch(z: Node3D, k: Kit, x1: float) -> void:
+	var host: Node = z.get("host")
+	var y := MIDDLE + 1.50
+	var zp := 0.47      # the holes
+	var zh := 0.76      # the handle
+	k.push(k.at(W(x1 - 0.001, y, zp), -PI * 0.5))
+	O.slab(k, "n.lac", PackedVector2Array([V(-0.15, -0.12), V(0.15, -0.12), V(0.15, 0.10), V(-0.15, 0.10)]), 0.0, 0.028)
+	for s: float in [-1.0, 1.0]:
+		k.lathe_z("n.iron", W(s * 0.042, 0, 0.029), 0.021, 0.012, 14)
+		k.lathe_z("g.white", W(s * 0.042, 0, 0.0365), 0.012, 0.006, 12)
+	k.bx("n.hide", -0.13, 0.055, 0.027, 0.13, 0.085, 0.052, 0.008, "n")
+	k.pop()
+	k.push(k.at(Vector3.ZERO, PI * 0.5))      # (and in the white room: two points in the carving, which nobody has ever found by looking)
+	for s: float in [-1.0, 1.0]:
+		k.lathe_z("n.tar", W(-zp + s * 0.042, y, -R + 0.031), 0.011, 0.002, 10)
+	k.pop()
+	var eye := W(-R + 0.10, y, zp)
+	var at := W(0.9, 0.0, 1.1)
+	z.call("lean", W(x1 - 0.05, y, zp), eye, at, "Put your eyes to the holes", "The leather is worn, and warm", "Through the carving", "All nine from above, and the line in the floor, as round as a plate.\n\n*Whoever has the watch waits here for a bow. It never takes long. In my first winter one old woman looked at all nine, and did not, and the watch had no idea what to do.*",
+		{"reach": 1.6, "name": "Two holes", "box": [x1 - 0.07, y - 0.13, zp - 0.17, x1 + 0.01, y + 0.12, zp + 0.17]})
+	# the handle: a rod that comes out of the landing, and a bar on it
+	k.push(k.at(W(x1 - 0.075, MIDDLE, zh)))
+	k.lathe("n.brz", PackedVector2Array([V(0.036, 0.004), V(0.036, 0.010), V(0.018, 0.022), V(0.013, 0.022)]), 16)
+	k.tube("n.iron2", PackedVector3Array([W(0, 0.0, 0), W(0, 0.30, 0)]), 0.0075, 7)
+	for h: float in [0.42, 0.84]:
+		k.bx("n.iron", -0.016, h - 0.012, -0.016, 0.075, h + 0.012, 0.016, 0.003, "e")
+	k.pop()
+	var q := Kit.new()
+	q.tube("n.iron", PackedVector3Array([W(0, 0.03, 0), W(0, 1.02, 0)]), 0.011, 8, true)
+	q.tube("n.pale", PackedVector3Array([W(0, 1.03, -0.085), W(0, 1.036, -0.03), W(0, 1.036, 0.03), W(0, 1.03, 0.085)]), PackedFloat32Array([0.017, 0.014, 0.014, 0.017]), 9, true)
+	var home := k.at(W(x1 - 0.075, MIDDLE, zh))
+	var rod: Node3D = z.call("mover", "FloorPull", q, home)
+	var st := {"t": 0.0, "to": 0.10}
+	z.call("tick", func(dt: float) -> void:
+		var t: float = st["t"]
+		if t > 0.0:
+			t = maxf(0.0, t - dt)
+			st["t"] = t
+			rod.transform = home.translated(W(0, float(st["to"]) * smoothstep(1.4, 1.1, t) * smoothstep(0.0, 0.6, t), 0)))
+	z.call("use", W(x1 - 0.10, MIDDLE + 1.03, zh), "Pull the handle", func(_c: Dictionary) -> bool:
+		var fixed := bool(host.call("paid", "white"))
+		st["t"] = 1.4
+		st["to"] = 0.02 if fixed else 0.10
+		host.call("sound", "latch" if fixed else "chain", z.transform * W(x1, MIDDLE + 1.0, zh), 0.5)
+		if fixed:
+			host.call("toast", "The handle", "It comes up by a finger's breadth and stops. Somebody has paid, and there is a pin in it.", 5.0)
+		elif bool(host.call("someone_near", z.global_transform * Transform3D(Basis.IDENTITY, W(DISC.x, 0.0, DISC.y)), DR, DR)):
+			host.call("toast", "The handle", "It does not come. Somebody is standing on it who has not bowed.", 5.0)
+		elif not bool((z.get_meta("spin") as Callable).call()):
+			host.call("toast", "The handle", "One lets it come round first.", 3.0)
+		elif bool(host.call("lean", z.transform * eye, z.transform * at)):
+			host.call("toast", "Through the carving", "The middle of the white floor turns over like a page, and there is a wheel on the back of it. Then it lies there again as if nothing had been asked of it.", 9.0)
+		return true, {"kind": "use", "reach": 1.6, "name": "A handle", "sub": "Worn, and it goes down through the floor", "box": [x1 - 0.18, MIDDLE - 0.01, zh - 0.12, x1 - 0.005, MIDDLE + 1.08, zh + 0.12]})
+	# a bracket, a lamp, and under a glass what is left of a loaf
+	k.push(k.at(W(x1 - 0.001, MIDDLE + 1.12, 0.03), -PI * 0.5))
+	k.bx("n.lac", -0.19, -0.026, 0.0, 0.19, 0.0, 0.20, 0.004, "n")
+	k.bx("n.giltb", -0.19, -0.018, 0.20, 0.19, -0.010, 0.2025, 0.0, "n")
+	for s: float in [-0.12, 0.12]:
+		O.slab(k, "n.beam", PackedVector2Array([V(s - 0.014, -0.15), V(s + 0.014, -0.15), V(s + 0.014, -0.026), V(s - 0.014, -0.026)]), 0.0, 0.05)
+		k.bx("n.beam", s - 0.013, -0.060, 0.05, s + 0.013, -0.026, 0.15, 0.006, "nt")
+	O.light_butter(k, W(-0.12, 0.0, 0.10), 0.0, 1.0)
+	k.push(k.at(W(0.055, 0.0, 0.105)))
+	k.bx("c.white", -0.088, 0.0, -0.085, 0.088, 0.006, 0.085, 0.002, "b")
+	k.push(k.at(W(0.012, 0.007, 0.004), 0.9))
+	var loaf := PackedVector2Array([V(0.0, 0.0), V(0.052, 0.004), V(0.061, 0.018), V(0.047, 0.036), V(0.0, 0.045)])
+	k.lathe("c.sack", loaf, 12, 0.5, 3.6)
+	for e: Array in [[0.5, 1.0], [3.6, -1.0]]:
+		var cut := PackedVector3Array()
+		for c: Vector2 in loaf:
+			cut.append(W(c.x * cos(float(e[0])), c.y, c.x * sin(float(e[0]))))
+		k.face("n.pale", cut, W(sin(float(e[0])), 0.0, -cos(float(e[0]))) * float(e[1]))
+	k.pop()
+	k.lathe("clear", PackedVector2Array([V(0.080, 0.016), V(0.080, 0.105), V(0.077, 0.128), V(0.068, 0.149), V(0.052, 0.165), V(0.030, 0.175), V(0.0, 0.178)]), 32)
+	k.ball("n.gilt2", W(0, 0.187, 0), 0.009, 10)
+	k.lathe("n.gilt2", PackedVector2Array([V(0.076, 0.007), V(0.087, 0.007), V(0.087, 0.012), V(0.082, 0.018), V(0.078, 0.018)]), 32)
+	k.pop()
+	k.pop()
+	z.call("omni", W(x1 - 0.32, MIDDLE + 1.46, -0.05), Color(1.0, 0.78, 0.52), 1.15, 3.4, {"shadow": true, "fog": 0.0, "spec": 0.1, "att": 1.0})
 
 
 # ------------------------------------------------------------------ light: from everywhere, so that there is no shadow
