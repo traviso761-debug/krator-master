@@ -622,6 +622,10 @@ area you are about to change.
   figure. Within 0.2 mm on 28 clip/body cases is what a faithful port gives; anything larger is a real difference.
 - **A variable name already used earlier in a GDScript function** (`tr`, `ru`) is a parse error that makes the whole
   class unresolvable ("Could not resolve class"), so every script using it fails: load the script alone to see why.
+- **Never write to a clip that figures share** (2026-12-24). A crowd's figures of one body share an `AnimationLibrary`, and any
+  write to an `Animation` in it, `loop_mode` set to what it already was included, has the `AnimationPlayer` of every one of them go
+  through all its clips again on its next step: 48 ms for forty people with 525 clips, at each start of a clip. Compare first
+  (`KCharFigure.play` does); `crowd_activity_test.gd` listens for the library's `animation_changed`.
 
 ## 11. Publishing the pages
 

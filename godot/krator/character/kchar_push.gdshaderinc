@@ -81,8 +81,9 @@ void kc_push(inout vec3 kv, vec3 kn, float ry, float rr) {
 			vec3 abn = ab / max(length(ab), 1e-5);
 			vec3 cup = vec3(0.0, 1.0, 0.0) - abn * abn.y;
 			cup = dot(cup, cup) > 0.01 ? normalize(cup) : vec3(0.0, 1.0, 0.0);
-			// a leg raised past level keeps its capsule in a stride too (the hull leaves such a leg out: _leg_caps)
-			float craise = i < 6 ? smoothstep(0.85, 1.25, 1.0 + abn.y) : 0.0;
+			// a leg raised past level keeps its capsule in a stride too (the hull leaves such a leg out: _leg_caps). A foot goes by
+			// its shin (tl): toes up as the heel comes down are no high kick, and the foot pressed the hem before it to the floor
+			float craise = i < 6 ? smoothstep(0.85, 1.25, 1.0 + (i < 4 ? abn : normalize(kcB[tl].xyz - kcA[tl].xyz)).y) : 0.0;
 			if (i >= 2 && i < 4) {
 				lift = max(lift, smoothstep(0.3, 0.6, 1.0 + ab.y / max(length(ab), 1e-5)));
 			}

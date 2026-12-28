@@ -2108,6 +2108,7 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 		if si2 >= npcs_arr.size():
 			continue
 		var e: Dictionary = npcs_arr[si2]
+		e.erase("seat_h")
 		if si2 < named_cap:
 			var nd2: Dictionary = _slot_bindings[si2]
 			var npos: Vector3 = nd2["pos"] as Vector3
@@ -2135,6 +2136,7 @@ func _update_crowd_embodiment(dt: float, viewer_pos: Vector3, reassign: bool) ->
 			e["move_clip"] = ("walk_carry" if (si2 % 2 == 0) else "walk_sack") if is_haul else "walk"
 			if not is_p and seat_clip != "":
 				e["idle_clip"] = seat_clip
+				e["seat_h"] = seats_reg.call("height", seats_reg.call("seat_of", cid_emb))
 				if wpos_s.distance_to(viewer_pos) < 26.0:
 					_sync_worker_prop(e, {})
 			else:
