@@ -2,6 +2,7 @@ extends RefCounted
 ## Full Canonical Kirstabal (`sl758m2396`) mounted in the 1:20 drawn Xanadu Sphere open world (`res://xanadu_open.tscn --drawn`).
 ## Mirrors `xa_gihon_mount.gd`.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaKirstabalTown := preload("res://xanadu/xa_kirstabal_town.gd")
 const RideCarsScript := preload("res://krator/ride_cars.gd")
 
@@ -388,7 +389,7 @@ func update(cam_global: Vector3) -> void:
 	var d := distance_to(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			KWorkers.join(_task)
 			_task = -1
 			_job = {}
 		node.queue_free()
@@ -417,7 +418,7 @@ func mount_now() -> void:
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:

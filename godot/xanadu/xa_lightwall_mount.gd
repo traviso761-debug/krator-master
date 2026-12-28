@@ -8,6 +8,7 @@ extends RefCounted
 ##   - Keeps `XaFlora` / `MeadowSward` off all lots, streets, wall bands, agricultural fields, and cove water;
 ##   - Builds on a serialized `WorkerThreadPool` task within `mount_r` (`6,500 m`), drops cleanly past `drop_r` (`11,500 m`).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaLightwallTown := preload("res://xanadu/xa_lightwall_town.gd")
 const XsLakeTownBuild := preload("res://xsphere/xs_lake_town_build.gd")
 
@@ -256,7 +257,7 @@ func update(cam_global: Vector3) -> void:
 	var d := _centre_global().distance_to(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			KWorkers.join(_task)
 			_task = -1
 			_job = {}
 		node.queue_free()
@@ -295,7 +296,7 @@ func mount_now() -> void:
 	if holder == null or laid.is_empty():
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 	if node != null:

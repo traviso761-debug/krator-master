@@ -125,7 +125,7 @@ static func meshes(b: Dictionary, prefix := "", skip := 0) -> Array[ArrayMesh]:
 				flat.append(float(L[j]["edge"]))
 				flat.append(part(b, "%s%dl%d" % [prefix, i, j]))
 			raw[i]["lods"] = flat, S.size())
-	WorkerThreadPool.wait_for_group_task_completion(task)
+	preload("res://krator/kworkers.gd").join_group(task)
 	var out: Array[ArrayMesh] = []
 	for d in raw:
 		var m := ArrayMesh.new()
@@ -138,7 +138,7 @@ static func images(paths: Array, role: String) -> Array[Image]:
 	var out: Array[Image] = []
 	out.resize(paths.size())
 	var task := WorkerThreadPool.add_group_task(func(i: int) -> void: out[i] = KratorCook.image_file(paths[i], role, true), paths.size())
-	WorkerThreadPool.wait_for_group_task_completion(task)
+	preload("res://krator/kworkers.gd").join_group(task)
 	return out
 
 
@@ -524,7 +524,7 @@ func _window(b: Dictionary, k: String) -> Dictionary:
 		q.load_webp_from_buffer(part(b, "%s_%s" % [k, names[i]]))
 		q.convert(Image.FORMAT_R8)
 		L[i] = q, names.size())
-	WorkerThreadPool.wait_for_group_task_completion(task)
+	preload("res://krator/kworkers.gd").join_group(task)
 	var cover := Texture2DArray.new()
 	cover.create_from_images(L)
 	return {"x0": float(w["x0"]), "z0": float(w["z0"]), "step": float(w["step"]), "nx": nx, "nz": nz, "y0": float(w["y0"]), "scale": 1.0 / float(w["per_metre"]),

@@ -10,6 +10,7 @@ extends RefCounted
 ##   - Warms kit GLBs ahead (`WARM_K * mount_r`), builds `ThalabaTown` on a `WorkerThreadPool` task within
 ##     `mount_r` (`6,000 m`), and drops cleanly past `drop_r` (`10,667 m`).
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaThalabaTown := preload("res://xanadu/xa_thalaba_town.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 
@@ -359,7 +360,7 @@ func mount_now() -> void:
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:

@@ -104,5 +104,5 @@ func shade_at(p: Vector3, to: Vector3) -> float:
 
 func _exit_tree() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 	RenderingServer.global_shader_parameter_set("k_hz_on", 0.0)

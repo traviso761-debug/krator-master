@@ -5,6 +5,7 @@ extends RefCounted
 ## half-turn, heights the page's over the lake's level); the ground is a Callable on that frame: the scene's own grid, or the
 ## open world's ground carried into the town's frame.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
 const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
@@ -125,7 +126,7 @@ static func prewarm_busy() -> bool:
 static func prewarm_wait() -> void:
 	if _prewarm_task < 0 or OS.get_thread_caller_id() != OS.get_main_thread_id():
 		return
-	WorkerThreadPool.wait_for_task_completion(_prewarm_task)
+	KWorkers.join(_prewarm_task)
 	_prewarm_task = -1
 	prewarm_stats["ms"] = Time.get_ticks_msec() - _prewarm_t0
 

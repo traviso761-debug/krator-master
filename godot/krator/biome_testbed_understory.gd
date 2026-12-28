@@ -112,7 +112,7 @@ func set_understory_visible(v: bool) -> void:
 
 func bind(smp: RefCounted, c: Camera3D) -> void:
 	if _under_task_id >= 0:
-		WorkerThreadPool.wait_for_task_completion(_under_task_id)
+		preload("res://krator/kworkers.gd").join(_under_task_id)
 		_under_task_id = -1
 	_under_pending.clear()
 	_ensure_prototypes()
@@ -545,7 +545,7 @@ func _rebuild_tree_cohorts(center_pos: Vector3) -> void:
 
 func rebuild_understory_now(cam_pos: Vector3) -> void:
 	if _under_task_id >= 0:
-		WorkerThreadPool.wait_for_task_completion(_under_task_id)
+		preload("res://krator/kworkers.gd").join(_under_task_id)
 		_under_task_id = -1
 	_under_pending.clear()
 	_last_under_cam = cam_pos

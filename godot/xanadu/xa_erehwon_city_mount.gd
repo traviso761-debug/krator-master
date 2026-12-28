@@ -9,6 +9,7 @@ extends RefCounted
 ##     `flora.trail_bins` (`keep_plants`);
 ##   - Warms kit GLBs ahead and builds `ErehwonCity` on a serialized `WorkerThreadPool` task.
 
+const KWorkers := preload("res://krator/kworkers.gd")
 const XaErehwonCityTown := preload("res://xanadu/xa_erehwon_city_town.gd")
 
 const LAID_PATH := "res://data/erehwon-city/town-laid.json"
@@ -255,7 +256,7 @@ func update(cam_global: Vector3) -> void:
 	var d := distance_to(cam_global)
 	if node != null and d > drop_r:
 		if _task >= 0:
-			WorkerThreadPool.wait_for_task_completion(_task)
+			KWorkers.join(_task)
 			_task = -1
 			_job = {}
 		node.queue_free()
@@ -284,7 +285,7 @@ func mount_now() -> void:
 	if holder == null or laid.is_empty() or node != null:
 		return
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		KWorkers.join(_task)
 		_task = -1
 		_finish()
 		if node != null:

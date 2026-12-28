@@ -2263,6 +2263,9 @@ func is_settled() -> bool:
 const COL_N := 257                   # 4 m cells: +-512 m round the walker
 const COL_CELL := 4.0
 const COL_MOVE := 160.0
+const KWorkers := preload("res://krator/kworkers.gd")
+var _col_gen := 0                    # the ask for a window that counts: a worker's heights for an earlier one are dropped
+var _col_let_go: Array[int] = []     # the tasks collide_now went ahead of, joined once they have ended
 
 
 func _update_collision(cam: Vector3) -> void:
@@ -2270,20 +2273,24 @@ func _update_collision(cam: Vector3) -> void:
 	if _col_task >= 0 or _col_next != null or c.distance_to(_col_centre) < COL_MOVE:
 		return
 	_col_centre = c
-	_col_task = WorkerThreadPool.add_task(_col_heights.bind(c), false, "eh ground collision")
+	_col_task = KWorkers.track(WorkerThreadPool.add_task(_col_heights.bind(c, _col_gen), false, "eh ground collision"), "eh ground collision")
 
 
-func _col_heights(c: Vector2) -> void:
+## the heights of the window round c, for ask g: the work stops, and what is made is dropped, once collide_now has asked anew
+func _col_heights(c: Vector2, g: int) -> void:
 	var half := (COL_N - 1) * 0.5 * COL_CELL
 	var a := PackedFloat32Array()
 	a.resize(COL_N * COL_N)
 	var lt := {}
 	for j in range(COL_N):
+		if g != _col_gen:
+			return
 		var z := c.y - half + j * COL_CELL
 		for i in range(COL_N):
 			a[j * COL_N + i] = level_h(c.x - half + i * COL_CELL, z, 0, lt) / COL_CELL
 	_col_mutex.lock()
-	_col_result = {"c": c, "a": a, "q": _col_quarters(a)}
+	if g == _col_gen:
+		_col_result = {"c": c, "a": a, "q": _col_quarters(a)}
 	_col_mutex.unlock()
 
 
@@ -2313,6 +2320,10 @@ var _col_frame_max := 0.0
 
 
 func _poll_collision() -> void:
+	for k in range(_col_let_go.size() - 1, -1, -1):
+		if WorkerThreadPool.is_task_completed(_col_let_go[k]):
+			KWorkers.join(_col_let_go[k], "eh ground collision")
+			_col_let_go.remove_at(k)
 	if _col_next != null:
 		_col_stage_step()
 		return
@@ -2324,7 +2335,7 @@ func _poll_collision() -> void:
 	_col_mutex.unlock()
 	if r.is_empty():
 		return
-	WorkerThreadPool.wait_for_task_completion(_col_task)
+	KWorkers.join(_col_task, "eh ground collision")
 	_col_task = -1
 	var t0 := Time.get_ticks_usec()
 	_col_frame_max = 0.0
@@ -2488,14 +2499,20 @@ func _collision_extras_pending() -> bool:
 
 
 ## the walker's ground at once (the scene's first frame, a jump): made on the main thread, swapped in this frame (what
-## the region adds comes over the next frames)
+## the region adds comes over the next frames).
+## A WINDOW STILL ON ITS WORKER IS LET GO, NOT WAITED FOR (2026-12-27): its task is a low-priority one, and the pool runs only
+## three in ten of its threads' worth of those at once (one on four cores). With those places held by workers that wait on the
+## main thread's answer (the plants' library, a town's build: kworkers.gd), a plain wait here never ended, and the game stood
+## still at the jump for good. A join would end, but only once the library or the town is whole, and what it waits for is
+## thrown away here anyway (tests/ground_jump_test.gd)
 func collide_now(at: Vector3) -> void:
+	_col_mutex.lock()
+	_col_gen += 1
+	_col_result = {}
+	_col_mutex.unlock()
 	if _col_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_col_task)
+		_col_let_go.append(_col_task)
 		_col_task = -1
-		_col_mutex.lock()
-		_col_result = {}
-		_col_mutex.unlock()
 	if _col_next != null:
 		_col_next.get_parent().remove_child(_col_next)
 		_col_next.free()
@@ -2503,7 +2520,7 @@ func collide_now(at: Vector3) -> void:
 		_col_parts = []
 	var c := Vector2(round(at.x / 64.0) * 64.0, round(at.z / 64.0) * 64.0)
 	_col_centre = c
-	_col_heights(c)
+	_col_heights(c, _col_gen)
 	_col_mutex.lock()
 	var r := _col_result
 	_col_result = {}

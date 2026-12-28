@@ -2187,7 +2187,6 @@ static func _unit_mesh(src: ArrayMesh, mat: Material) -> ArrayMesh:
 ## within COL_MOVE of its centre). --no-rock-collision: none
 const ROCK_COL_R := 260.0
 var rock_col_budget_ms := 3.0       # a frame's time adding the rocks' shapes (the test raises it for its negative)
-const KWorkers := preload("res://krator/kworkers.gd")
 var _rock_col_gen := 0
 var _rock_col_body: StaticBody3D = null
 var _rock_col_tasks: Array = []
