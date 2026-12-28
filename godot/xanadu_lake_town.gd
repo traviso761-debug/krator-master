@@ -514,6 +514,8 @@ func _plan_town_lots() -> Array:
 		var y := _foot_y(x, z, ry, dm.x, dm.z)
 		if key in ["xa_harbour_quay", "xa_quay", "xa_ghat"]:
 			y = maxf(height_at(x, z + 4.0) - 0.1, LAKE_LVL + 2.2)
+		if key == "xa_quay":
+			y = LAKE_LVL          # its origin is its waterline (xanadu/xa_shore.gd)
 		if not force and y < LAKE_LVL + 0.5:
 			return false
 		lots.append({

@@ -7,22 +7,24 @@ extends RefCounted
 ##     so a crowd pays for each piece once), the eyes, brows, lashes and teeth left out
 ##   - the skin's regions hidden under the clothes (kchar_skin.gdshader's hide_tex by CUSTOM0.x) dropped, so no skin shows
 ##     through a decimated robe
+##   - what a loose top hangs over drawn in a little under it, and the skin under a skirt (_hems), or the two cut through
+##     each other, a few hundred triangles each
 ##   - each vertex coloured from its surface's texture at its UV (a 48 px copy, so a stripe reads and a weave does not
 ##     sparkle) times the surface's tint, in linear light
-##   - a coat's skirts bound to the legs (_with_legs), so it takes none of the cloth's own joints, and what the coat covers
-##     drawn in under it (UNDER)
 ##   - one surface, one material (vertex colour), one Skin whose binds are the bones the kept vertices use
 ## It follows the clips as the full figure does; it does not take the cloth chains' solve, the garments' push off the body,
-## fur shells or the gaze: the things that do not read at its distance. krator/sim_crowd.gd swaps it in past `far_mesh_dist`.
+## fur shells or the gaze: the things that do not read at its distance. A chain's bones ride the hips and legs its garment is
+## weighed to (_cloth_rides). krator/sim_crowd.gd swaps it in past `far_mesh_dist`.
 const TARGET := 0.10           # of the body's triangles kept (the LOD nearest this; never under MIN_TRIS)
 const TARGET_WORN := 0.24      # of a worn piece's (a skirt, a headdress, a basket: thin cloth and small shapes fall apart sooner than the body does)
 const MIN_TRIS := 320
 const TEX_PX := 48
-const BOW := 0.35              # metres (_topology)
-const UNDER := 0.03            # metres trousers are drawn in under a coat, from its hem up (kc_push's kcS); the skin in them twice that
+const CLOTH_LEAD := 3.0        # the power a cloth bone's shares of its joints are raised to: the heaviest leads (_cloth_rides)
+const BOW := 0.35              # metres (_cut)
+const UNDER_IN := 0.08         # how far what hangs under a loose garment is drawn in, in lengths of the thigh (_hems, build)
 
 static var _topo := {}         # "mesh rid|surface" -> the decimated, compacted arrays
-static var _hang := {}         # mesh rid -> its cloth's joints (_hangs)
+static var _cuts := {}         # the same key of a grown mesh -> the triangles its far mesh keeps, for its children
 static var _tex := {}          # texture rid -> its small linear Image
 static var _mat: StandardMaterial3D = null
 static var _skins := {}        # a skin's binds as text -> the one Skin every far mesh with those binds takes (a shared skeleton then feeds them all from one upload)
@@ -41,9 +43,8 @@ static func material() -> StandardMaterial3D:
 
 
 ## the decimated topology of one surface: {v, n, uv, bones (4 a vertex), weights, c0 (CUSTOM0.x a vertex, or empty), idx}.
-## `bow`: heights between which the decimation is shown the piece bowed forward (a coat's skirts, the hips to the ankles):
-## it keeps no more of a straight robe than a waist and a hem, and that does not bend over a lap
-static func _topology(mesh: Mesh, s: int, target: float = TARGET, bow := Vector2.ZERO) -> Dictionary:
+## grown: the mesh a crowd child's was baked from, whose triangles it keeps (kchar_mid.gd mesh_for). bow: _cut's
+static func _topology(mesh: Mesh, s: int, target: float = TARGET, grown: Mesh = null, bow := Vector2.ZERO) -> Dictionary:
 	var key := "%d|%d|%d" % [mesh.get_rid().get_id(), s, int(target * 100.0)]
 	if _topo.has(key):
 		return _topo[key]
@@ -54,38 +55,15 @@ static func _topology(mesh: Mesh, s: int, target: float = TARGET, bow := Vector2
 	if nv == 0 or a[Mesh.ARRAY_BONES] == null:
 		_topo[key] = out
 		return out
-	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-	if idx.is_empty():
-		idx.resize(nv)
-		for i in nv:
-			idx[i] = i
-	var tris_in := idx.size() / 3
-	# the LODs, on the positions, normals and skin alone
-	var im := ImporterMesh.new()
-	var plain := []
-	plain.resize(Mesh.ARRAY_MAX)
-	plain[Mesh.ARRAY_VERTEX] = verts
-	if bow.x > bow.y:
-		var bowed := verts.duplicate()
-		for i in nv:
-			bowed[i].z += BOW * sin(PI * clampf((bow.x - verts[i].y) / (bow.x - bow.y), 0.0, 1.0))
-		plain[Mesh.ARRAY_VERTEX] = bowed
-	plain[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]
-	plain[Mesh.ARRAY_INDEX] = idx
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, plain)
-	im.generate_lods(60.0, 60.0, [])
-	var want := maxi(MIN_TRIS, int(float(tris_in) * target))
-	var pick := idx
-	# the LOD nearest the target, and never under two thirds of it: a piece cut past its target is the one that falls apart
-	for l in im.get_surface_lod_count(0):
-		var li := im.get_surface_lod_indices(0, l)
-		var lt := li.size() / 3
-		if lt >= pick.size() / 3:
-			continue
-		if lt >= want or (lt * 3 >= want * 2 and pick.size() / 3 > want * 2):
-			pick = li
-		if lt <= want:
-			break
+	var tris_in: int = (a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else verts).size() / 3
+	var pick: PackedInt32Array
+	if grown == null:
+		pick = _cut(a, target, bow)
+	else:
+		var gk := "%d|%d|%d" % [grown.get_rid().get_id(), s, int(target * 100.0)]
+		if not _cuts.has(gk):
+			_cuts[gk] = _cut(grown.surface_get_arrays(s), target, bow)
+		pick = _cuts[gk]
 	# compact: only the vertices the kept triangles use
 	var remap := PackedInt32Array()
 	remap.resize(nv)
@@ -162,82 +140,45 @@ static func _topology(mesh: Mesh, s: int, target: float = TARGET, bow := Vector2
 	return out
 
 
-## a coat's skirts, a robe, a cape: what hangs on cloth joints, given to the legs as trousers are: from the hip joints down the
-## thighs and the shins, the two sides mixed across the middle. Left to the hips alone it was a stiff tube that stood out
-## behind whoever sat, and a walker's knees came through its front
-const LEGS := ["LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"]
-const LAP_TOP := Vector2(-0.05, 0.12)       # metres below the hip joints between which the cloth goes over to the thighs
-const LAP_KNEE := Vector2(-0.05, 0.10)      # below the knees, to the shins
-const LAP_SIDE := 1.3                       # times a hip joint's distance from the middle: past it all one leg's
-
-
-## a piece's cloth joints: the bind of each -> the bind of the joint it hangs from (what hangs from the head stays with it)
-static func _hangs(skin: Skin, skeleton: Skeleton3D, base_n: int, up: PackedInt32Array) -> Dictionary:
-	var k_of := {}
-	for k in skin.get_bind_count():
-		k_of[skin.get_bind_bone(k)] = k
-	var out := {}
-	for b: int in k_of:
-		if b >= base_n and b < up.size() and k_of.has(up[b]) and skeleton.get_bone_name(up[b]) != "Head":
-			out[k_of[b]] = int(k_of[up[b]])
-	return out
-
-
-## `T`'s weights on the joints of `hangs` over to the legs, whose joints are at `at` (LEGS) and are -1 to -4 in T's bones
-static func _with_legs(T: Dictionary, hangs: Dictionary, at: PackedVector3Array) -> void:
-	var v: PackedVector3Array = T["v"]
-	var b: PackedInt32Array = T["bones"]
-	var w: PackedFloat32Array = T["weights"]
-	var mid := (at[0] + at[1]) * 0.5
-	var out := (at[0] - at[1]) * 0.5                 # from the middle to the left hip joint
-	var wide := out.length() * LAP_SIDE
-	out = out.normalized()
-	var knee_y := (at[2].y + at[3].y) * 0.5
-	for j in v.size():
-		var o := j * 4
-		var hung := 0.0          # its weight on the cloth's joints, and which of its four they are
-		var on := 0
-		for q in 4:
-			if w[o + q] > 0.0 and hangs.has(b[o + q]):
-				hung += w[o + q]
-				on |= 1 << q
-				b[o + q] = hangs[b[o + q]]
-		var down := mid.y - v[j].y
-		if hung <= 0.0 or down <= LAP_TOP.x:
+## the triangles (indices of the surface's own vertices) a surface's far mesh keeps. bow: heights between which the decimation is
+## shown the piece bowed forward (a coat's skirts, the hips to the ankles): of a straight robe it keeps no more than a waist and a
+## hem, a quarter of a metre without a row of vertices, and that does not bend over a lap
+static func _cut(a: Array, target: float, bow := Vector2.ZERO) -> PackedInt32Array:
+	var verts: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nv := verts.size()
+	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if idx.is_empty():
+		idx.resize(nv)
+		for i in nv:
+			idx[i] = i
+	var tris_in := idx.size() / 3
+	# the LODs, on the positions, normals and skin alone
+	var im := ImporterMesh.new()
+	var plain := []
+	plain.resize(Mesh.ARRAY_MAX)
+	plain[Mesh.ARRAY_VERTEX] = verts
+	if bow.x > bow.y:
+		var bowed := verts.duplicate()
+		for i in nv:
+			bowed[i].z += BOW * sin(PI * clampf((bow.x - verts[i].y) / (bow.x - bow.y), 0.0, 1.0))
+		plain[Mesh.ARRAY_VERTEX] = bowed
+	plain[Mesh.ARRAY_NORMAL] = a[Mesh.ARRAY_NORMAL]
+	plain[Mesh.ARRAY_INDEX] = idx
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, plain)
+	im.generate_lods(60.0, 60.0, [])
+	var want := maxi(MIN_TRIS, int(float(tris_in) * target))
+	var pick := idx
+	# the LOD nearest the target, and never under two thirds of it: a piece cut past its target is the one that falls apart
+	for l in im.get_surface_lod_count(0):
+		var li := im.get_surface_lod_indices(0, l)
+		var lt := li.size() / 3
+		if lt >= pick.size() / 3:
 			continue
-		var thigh := smoothstep(LAP_TOP.x, LAP_TOP.y, down)
-		var shin := smoothstep(LAP_KNEE.x, LAP_KNEE.y, knee_y - v[j].y)
-		var left := smoothstep(-wide, wide, (v[j] - mid).dot(out))
-		var legs := [left * (1.0 - shin), (1.0 - left) * (1.0 - shin), left * shin, (1.0 - left) * shin]
-		if hung * thigh > 0.99:
-			for e in 4:
-				b[o + e] = -1 - e
-				w[o + e] = legs[e]
-			continue
-		# between: the four heaviest of both
-		var got := {}
-		for q in 4:
-			if w[o + q] > 0.0:
-				got[b[o + q]] = float(got.get(b[o + q], 0.0)) + w[o + q] * (1.0 - thigh if on & (1 << q) else 1.0)
-		for e in 4:
-			got[-1 - e] = hung * thigh * legs[e]
-		var ks := got.keys()
-		ks.sort_custom(func(m: int, n: int) -> bool: return got[m] > got[n])
-		ks.resize(mini(4, ks.size()))
-		var tot := 0.0
-		for k: int in ks:
-			tot += got[k]
-		for q in 4:
-			b[o + q] = ks[q] if q < ks.size() else 0
-			w[o + q] = float(got[ks[q]]) / tot if q < ks.size() else 0.0
-	T["bones"] = b
-	T["weights"] = w
-
-
-## whether the near figure's shader draws a garment in under a coat (kc_push's kcS)
-static func _drawn_in(m: ShaderMaterial) -> bool:
-	var v: Variant = m.get_shader_parameter("kcS")
-	return v != null and float(v) > 0.0
+		if lt >= want or (lt * 3 >= want * 2 and pick.size() / 3 > want * 2):
+			pick = li
+		if lt <= want:
+			break
+	return pick
 
 
 ## a texture's small copy in linear light (null for none)
@@ -259,6 +200,117 @@ static func _small(tex: Texture2D) -> Image:
 		img = null
 	_tex[k] = img
 	return img
+
+
+## what each bone of a figure's cloth chains rides when nothing solves them: {bone: {joint: share}}, the joints its garment is
+## weighed to over that stretch (the kit's bw: the hips, the thighs, under the knee the shins), not the one the chain hangs from.
+## A skirt then lies on a seated lap and goes with the legs of a walk; hung from the hips or the spine it came down behind a
+## sitter and left the thighs bare, and a walker's legs came through it. The shares are sharpened: as the kit has them a raised
+## thigh still came through, and on the heaviest joint alone the two halves of a hem tore apart (crossed legs made a star of it)
+static func _cloth_rides(fig: Node) -> Dictionary:
+	var skeleton: Skeleton3D = fig.get("skeleton")
+	var out := {}
+	for c: Dictionary in (fig.get("_cloth") as Dictionary).values():
+		for ch: Dictionary in c["chains"]:
+			if ch.get("bw") == null:
+				continue
+			var at: Array[Dictionary] = []        # the shares at each of the chain's points
+			for nws: Array in ch["bw"]:
+				var w := {}
+				var sum := 0.0
+				for nw: Array in nws:
+					var j := skeleton.find_bone(String(nw[0]))
+					if j >= 0 and float(nw[1]) > 0.0:
+						w[j] = pow(float(nw[1]), CLOTH_LEAD)
+						sum += float(w[j])
+				for j: int in w:
+					w[j] = float(w[j]) / sum
+				at.append(w)
+			for k in (ch["bones"] as Array).size():
+				var ride := {}
+				for w: Dictionary in [at[k], at[k + 1]]:
+					for j: int in w:
+						ride[j] = float(ride.get(j, 0.0)) + 0.5 * float(w[j])
+				if not ride.is_empty():
+					out[ch["bones"][k]] = ride
+	return out
+
+
+## a surface's weights with every cloth bone's handed to the joints it rides, the four heaviest kept. Once for a garment: T is
+## its topology, which every figure that wears it draws from, and so its binds are its own skin's (k_of_bone: bone -> bind)
+static func _cloth_on_joints(T: Dictionary, k_of_bone: Dictionary, rides: Dictionary) -> void:
+	T["ridden"] = true
+	var ride_of := {}                 # a cloth bone's bind -> {a joint's bind: share}
+	for b: int in rides:
+		if not k_of_bone.has(b):
+			continue
+		var ride := {}
+		for j: int in rides[b]:
+			if k_of_bone.has(j):
+				ride[k_of_bone[j]] = rides[b][j]
+		if not ride.is_empty():
+			ride_of[k_of_bone[b]] = ride
+	if ride_of.is_empty():
+		return
+	var tb: PackedInt32Array = T["bones"]
+	var tw: PackedFloat32Array = T["weights"]
+	for j in tb.size() / 4:
+		var w := {}
+		var cloth := false
+		for q in 4:
+			var k := tb[j * 4 + q]
+			var wgt := tw[j * 4 + q]
+			if wgt <= 0.0:
+				continue
+			if not ride_of.has(k):
+				w[k] = float(w.get(k, 0.0)) + wgt
+				continue
+			cloth = true
+			for i: int in ride_of[k]:
+				w[i] = float(w.get(i, 0.0)) + wgt * float(ride_of[k][i])
+		if not cloth:
+			continue
+		while w.size() > 4:
+			var least := -1
+			for i: int in w:
+				if least < 0 or float(w[i]) < float(w[least]):
+					least = i
+			w.erase(least)
+		var sum := 0.0
+		for i: int in w:
+			sum += float(w[i])
+		for q in 4:
+			var i: int = w.keys()[q] if q < w.size() else 0
+			tb[j * 4 + q] = i
+			tw[j * 4 + q] = float(w[i]) / sum if q < w.size() else 0.0
+	T["bones"] = tb
+	T["weights"] = tw
+
+
+## how far down a figure's loose clothes hang, as heights at rest in the space of its meshes: {hip, knee, legs: a loose top's hem,
+## over what the legs wear, skin: that or a skirt's, over the skin}; the knee at most, INF where nothing hangs. Near by the
+## shader holds a loose garment off what is under it (kchar_push: kcP, kcS). The far mesh has no shader, and a third of a man's
+## trousers showed through his coat, and of a woman's thighs through her skirt; so `build` draws in what is under one, as far
+## down as it hangs. The skin goes with the trousers, or they would sink into it where they leave it bare
+static func _hems(fig: Node) -> Dictionary:
+	var skeleton: Skeleton3D = fig.get("skeleton")
+	var y := PackedFloat32Array()
+	for j: String in ["LeftUpLeg", "LeftLeg", "LeftFoot"]:
+		var b := skeleton.find_bone(j)
+		y.append(skeleton.get_bone_global_rest(b).origin.y)
+		if int(fig.get("crowd_year")) > 0:            # a crowd child's meshes are baked at a child's joints
+			y[-1] += ((fig.get("morph") as Dictionary)["d"][b] as Vector3).y
+	var out := {"hip": y[0], "knee": y[1], "legs": INF, "skin": INF}
+	var top: Variant = KChar.item(fig.get("record"), fig.get("kit"), "torso")
+	if top != null and top.get("loose", false) and top.get("tucks", false):        # one that closes round the waist, not an open cloak
+		out["legs"] = maxf(y[1], y[0] - float(top.get("hem", 0.0)) * (y[0] - y[2]))        # the kit's hem: of the hip-to-ankle length
+		out["skin"] = out["legs"]
+	for mi: MeshInstance3D in (fig.get("_live") as Dictionary).values():
+		var part: Dictionary = mi.get_meta("part") if mi != null and mi.has_meta("part") else {}
+		if part.get("slot") == "legs" and part.get("role") == "armour" and mi.mesh != null and fig.call("_is_loose", part):
+			var full: Mesh = mi.get_meta("mid_full") if mi.has_meta("mid_full") else mi.mesh
+			out["skin"] = minf(out["skin"], maxf(y[1], full.get_aabb().position.y))
+	return out
 
 
 ## the far mesh of a dressed figure (after `apply`), parented to its skeleton, hidden; null when it has nothing to draw
@@ -288,23 +340,16 @@ static func build(fig: Node) -> MeshInstance3D:
 				break
 			t = skeleton.get_bone_parent(t)
 		up[bi] = t if t >= 0 else bi
-	# the legs' joints, and where they are in the pose the garments are made in
-	var binds: Dictionary = fig.get("_binds")
-	var leg_b := PackedInt32Array()
-	var leg_at := PackedVector3Array()
-	for nm: String in LEGS:
-		var lb := skeleton.find_bone(nm)
-		if binds.has(lb):
-			leg_b.append(lb)
-			leg_at.append((binds[lb] as Transform3D).affine_inverse().origin)
-	var leg_mid := (leg_at[0].x + leg_at[1].x) * 0.5 if leg_at.size() == 4 else 0.0
-	var leg_reach := absf(leg_at[0].x - leg_mid) * 3.0 if leg_at.size() == 4 else 0.0
-	var bow := Vector2(leg_at[0].y, 2.0 * leg_at[2].y - leg_at[0].y) if leg_at.size() == 4 else Vector2.ZERO      # (the ankles: a shin is a thigh long)
-	# the hem of a coat worn over trousers (INF: none such): it lies closer on them, decimated, than they on the leg
-	var hem := INF
-	for pm: ShaderMaterial in fig.get("_push_mats"):
-		if leg_at.size() == 4 and _drawn_in(pm):
-			hem = minf(hem, maxf(leg_at[2].y, bow.x - float(pm.get_shader_parameter("kcSH")) * (bow.x - bow.y)))
+	var rides := {}
+	var rides_read := false
+	var hems := _hems(fig)
+	var hip: float = hems["hip"]
+	var thigh := hip - float(hems["knee"])
+	var hung := {}                    # the bones of its cloth chains
+	for c: Dictionary in (fig.get("_cloth") as Dictionary).values():
+		for ch: Dictionary in c["chains"]:
+			for b: int in ch["bones"]:
+				hung[b] = true
 	for id: String in live:
 		var mi := live[id] as MeshInstance3D
 		if mi == null or not mi.visible or mi.mesh == null or mi.skin == null:
@@ -314,14 +359,17 @@ static func build(fig: Node) -> MeshInstance3D:
 			continue
 		# the full mesh, though the figure may be wearing its middle one (kchar_mid.gd) just now
 		var full: Mesh = mi.get_meta("mid_full") if mi.has_meta("mid_full") else mi.mesh
-		# the piece's binds onto the merged skin
-		var k_of_bone := {}
+		var grown := KCharFigure.grown_mesh(mi, full)
+		# (what hangs on cloth joints is cut to bend, from the hips to the ankles: a shin is a thigh long. A child's mesh takes its
+		# triangles from the grown one, and so that one's heights)
+		var hangs := false
 		for k0 in mi.skin.get_bind_count():
-			k_of_bone[mi.skin.get_bind_bone(k0)] = k0
-		var rid := full.get_rid().get_id()
-		if not _hang.has(rid):
-			_hang[rid] = _hangs(mi.skin, skeleton, base_n, up) if leg_at.size() == 4 else {}
-		var hangs: Dictionary = _hang[rid]
+			hangs = hangs or hung.has(mi.skin.get_bind_bone(k0))
+		var bow := Vector2.ZERO
+		if hangs:
+			var up_leg := hip if grown == null else skeleton.get_bone_global_rest(skeleton.find_bone("LeftUpLeg")).origin.y
+			var knee := hip - thigh if grown == null else skeleton.get_bone_global_rest(skeleton.find_bone("LeftLeg")).origin.y
+			bow = Vector2(up_leg, 2.0 * knee - up_leg)
 		for s in full.get_surface_count():
 			var mat := mi.get_surface_override_material(s)
 			if mat == null:
@@ -329,9 +377,6 @@ static func build(fig: Node) -> MeshInstance3D:
 			var albedo := Color.WHITE
 			var tex: Texture2D = null
 			var hide: Image = null
-			var under := 0.0           # drawn in under a coat (metres), up to `high` and `wide` of the middle
-			var high := 100.0
-			var wide := 100.0
 			var alpha_cut := 0.0
 			if mat is ShaderMaterial:
 				var sm := mat as ShaderMaterial
@@ -346,37 +391,34 @@ static func build(fig: Node) -> MeshInstance3D:
 				var ph: Variant = sm.get_shader_parameter("hide_tex")
 				if ph is Texture2D:
 					hide = (ph as Texture2D).get_image()
-				if hem != INF and _drawn_in(sm):
-					under = UNDER
-				elif hem != INF and hide != null:
-					under = 2.0 * UNDER
-					high = bow.x + 0.1                # (the hips and the thighs, not the trunk nor the hands beside them)
-					wide = leg_reach
 				var pc: Variant = sm.get_shader_parameter("alpha_cut")
 				if pc != null:
 					alpha_cut = float(pc)
 			elif mat is BaseMaterial3D:
 				albedo = (mat as BaseMaterial3D).albedo_color
 				tex = (mat as BaseMaterial3D).albedo_texture
-			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN, bow if not hangs.is_empty() else Vector2.ZERO)
+			var T := _topology(full, s, TARGET if hide != null else TARGET_WORN, grown, bow)
 			if T.is_empty():
 				continue
-			if not hangs.is_empty() and not T.has("legs"):
-				T["legs"] = true
-				_with_legs(T, hangs, leg_at)
+			# the surface's binds onto the merged skin
+			var k_of_bone := {}
+			for k0 in mi.skin.get_bind_count():
+				k_of_bone[mi.skin.get_bind_bone(k0)] = k0
+			if not T.has("ridden"):
+				if not rides_read:
+					rides = _cloth_rides(fig)
+					rides_read = true
+				_cloth_on_joints(T, k_of_bone, rides)
+				T["hangs"] = hangs
 			var tv: PackedVector3Array = T["v"]
 			var tn: PackedVector3Array = T["n"]
+			var skin_part: bool = part.get("role") in ["base", "mod"]
+			var hem: float = hems["skin"] if skin_part else hems["legs"] if part.get("slot") == "legs" else INF
 			var tu: PackedVector2Array = T["uv"]
 			var tb: PackedInt32Array = T["bones"]
 			var tw: PackedFloat32Array = T["weights"]
 			var tc: PackedFloat32Array = T["c0"]
 			var ti: PackedInt32Array = T["idx"]
-			if under > 0.0:
-				tv = tv.duplicate()
-				for j in tv.size():
-					var y := tv[j].y
-					if y > hem - 0.02 and y < high + 0.1 and absf(tv[j].x - leg_mid) < wide:
-						tv[j] -= tn[j] * (under * smoothstep(hem - 0.02, hem + 0.1, y) * (1.0 - smoothstep(high, high + 0.1, y)))
 			stats["tris_in"] += int(T["tris_in"])
 			var img := _small(tex)
 			var lin := albedo.srgb_to_linear()
@@ -400,7 +442,12 @@ static func build(fig: Node) -> MeshInstance3D:
 					var reg := int(tc[j] + 0.5)
 					if reg >= 0 and reg < hide.get_width() and hide.get_pixel(reg, 0).r > 0.5:
 						dead[j] = 1
-				V.append(tv[j])
+				var at := tv[j]
+				# drawn in under what hangs over it, fading out at its hem and over the waist; not the hands, which hang beside it
+				if at.y > hem and not (skin_part and absf(at.x) > 0.65 * thigh):
+					at -= tn[j] * UNDER_IN * thigh * smoothstep(hem, hem + 0.2 * thigh, at.y) \
+						* (1.0 - smoothstep(hip + 0.25 * thigh, hip + 0.5 * thigh, at.y))
+				V.append(at)
 				Nn.append(tn[j])
 				C.append(col)
 				for q in 4:
@@ -411,8 +458,8 @@ static func build(fig: Node) -> MeshInstance3D:
 						W.append(0.0)
 						continue
 					if not bmap.has(k):
-						var bone := mi.skin.get_bind_bone(k) if k >= 0 else leg_b[-1 - k]
-						var pose: Transform3D = mi.skin.get_bind_pose(k) if k >= 0 else binds[bone]
+						var bone := mi.skin.get_bind_bone(k)
+						var pose := mi.skin.get_bind_pose(k)
 						if bone >= 0 and bone < nb and up[bone] != bone and k_of_bone.has(up[bone]):
 							bone = up[bone]
 							pose = mi.skin.get_bind_pose(int(k_of_bone[bone]))

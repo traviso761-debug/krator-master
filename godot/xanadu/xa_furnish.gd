@@ -957,7 +957,9 @@ static func plan_lot(L: Dictionary) -> Dictionary:
 	var v := int(L.get("v", 0))
 	var base_key := key.get_slice("~", 0) if "~" in key else key
 	var rkey := key if ROOMS.has(key) else (base_key if ROOMS.has(base_key) else "")
-	if EXACT.has(key):
+	if L.get("exact_room") is Dictionary:
+		_exact_into(res, L, L["exact_room"])   # a town's own for this one lot (Erehwon's palace gate, its passage kept clear)
+	elif EXACT.has(key):
 		_exact_into(res, L, EXACT[key])
 	elif XaRooms.walkable(key, v) or key in XaRooms.OWN_WALLS:
 		# (the Pleasure Domes draw their own walls: not walkable from the set item's rectangles, but its rooms furnish)

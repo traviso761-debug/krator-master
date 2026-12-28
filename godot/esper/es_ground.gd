@@ -104,6 +104,11 @@ var bed_gz := PackedFloat32Array()
 var bed_wet := PackedByteArray()
 ## the ribbons wear KWaterBake's clear look (the bed seen through them, caustics) where a region sets it
 var water_clear := false
+## a town's word on a triangle of the near ring it has cut out of the mesh (its middle -> true: Battered Port's sea vault)
+var cut_out := Callable()
+## the streams as they are laid, for whoever sets this to [] before they are: [[vertices, indices], ...] (a sim that keeps its
+## people out of them: krator/sim/town/ktown_footing.gd)
+var laid_down: Variant = null
 
 
 func load_data() -> bool:
@@ -206,6 +211,9 @@ func _grid(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z:
 ## the footprint sagging below the pad, and the town's lowest-ground seat with it), and past it the ground is only cut,
 ## falling to the pad on a bank of `bank` metres a metre (1: one in one) out to where the bank meets the ground.
 ##   pads: [{x, z, ry, w, d, y, bank?}] (y the level; w and d the footprint, along the lot's local x and z)
+## A pad with "cut" only lowers what stands over it and fills nothing (a landing on a shore, whose front is over the water),
+## and may say how far past the footprint it is level ("rim", a cell's diagonal if not) and where it starts to fall, to
+## the lot's front ("fall": [v, metres a metre]: a stair's slope under the stair).
 ## Returns the number of grid nodes moved (stats["pad_nodes"]).
 func level_pads(pads: Array) -> int:
 	var moved := 0
@@ -216,8 +224,11 @@ func level_pads(pads: Array) -> int:
 		var c := cos(float(P.get("ry", 0.0)))
 		var sn := sin(float(P.get("ry", 0.0)))
 		# grown by a cell's diagonal: a turned lot's corner cell has nodes up to that far off its box in its own frame
-		var hw := float(P["w"]) * 0.5 + c_near * 1.415
-		var hd := float(P["d"]) * 0.5 + c_near * 1.415
+		var rim := float(P.get("rim", c_near * 1.415))
+		var hw := float(P["w"]) * 0.5 + rim
+		var hd := float(P["d"]) * 0.5 + rim
+		var cut := bool(P.get("cut", false))
+		var fall: Array = P.get("fall", [0.0, 0.0])
 		var y := float(P["y"])
 		var bank := float(P.get("bank", 1.0))
 		# the bank reaches as far as the ground needs, 24 m at most
@@ -235,12 +246,12 @@ func level_pads(pads: Array) -> int:
 				var v := gx * sn + gz * c
 				var out := maxf(maxf(absf(u) - hw, absf(v) - hd), 0.0)
 				var k := j * n_near + i
-				if out <= 0.0:
+				if out <= 0.0 and not cut:
 					if absf(near[k] - y) > 0.001:
 						near[k] = y
 						moved += 1
 					continue
-				var cap := y + out * bank
+				var cap := y + out * bank - maxf(v - float(fall[0]), 0.0) * float(fall[1])
 				if near[k] > cap + 0.001:
 					near[k] = cap
 					moved += 1
@@ -579,6 +590,52 @@ func _as_drawn(line: Array) -> Array:
 		var far := maxf(absf(float(p[0])), absf(float(p[1]))) - h_near
 		out.append([float(p[0]), float(p[1]), float(p[2]) + MID_DROP * clampf(0.5 + far / 100.0, 0.0, 1.0)])
 	return out
+## the height of the ground as it is DRAWN: on the triangle its ring's mesh has at the point (_chunk_mesh), where height_at is
+## the bilinear surface between the same nodes, up to 0.8 m off it on a cliff's cell. NAN where a town cut the triangle away
+func drawn_at(x: float, z: float) -> float:
+	if not beds.is_empty():
+		var b := _bed_at(x, z)
+		if b > -INF:
+			return b
+	if absf(x) <= h_near and absf(z) <= h_near:
+		return _triangle(near, n_near, c_near, h_near, x, z, cut_out)
+	if absf(x) <= h_mid and absf(z) <= h_mid:
+		return _triangle(mid, n_mid, c_mid, h_mid, x, z, Callable()) - 0.3     # (_build_ring: a coarser ring lies a little lower)
+	return _wide_at(x, z)
+
+
+## whether a quad is split along its flatter diagonal (ground.json mesh.diagonal "adaptive": _chunk_mesh)
+func _adaptive() -> bool:
+	return str((meta.get("mesh", {}) as Dictionary).get("diagonal", "")) == "adaptive"
+
+
+func _triangle(a: PackedFloat32Array, n: int, cell: float, half: float, x: float, z: float, cut: Callable) -> float:
+	var i: int = clampi(floori((x + half) / cell), 0, n - 2)
+	var j: int = clampi(floori((z + half) / cell), 0, n - 2)
+	var tx: float = (x + half) / cell - i
+	var tz: float = (z + half) / cell - j
+	var a0: float = a[j * n + i]
+	var b0: float = a[j * n + i + 1]
+	var c0: float = a[(j + 1) * n + i]
+	var d0: float = a[(j + 1) * n + i + 1]
+	var y: float
+	var mid3: Vector3                   # the triangle's middle: across and down the cell in thirds, and its height
+	if _adaptive() and absf(b0 - c0) > absf(a0 - d0):
+		if tx >= tz:
+			y = a0 + (b0 - a0) * tx + (d0 - b0) * tz
+			mid3 = Vector3(2.0, (a0 + b0 + d0) / 3.0, 1.0)
+		else:
+			y = a0 + (d0 - c0) * tx + (c0 - a0) * tz
+			mid3 = Vector3(1.0, (a0 + c0 + d0) / 3.0, 2.0)
+	elif tx + tz <= 1.0:
+		y = a0 + (b0 - a0) * tx + (c0 - a0) * tz
+		mid3 = Vector3(1.0, (a0 + b0 + c0) / 3.0, 1.0)
+	else:
+		y = d0 + (c0 - d0) * (1.0 - tx) + (b0 - d0) * (1.0 - tz)
+		mid3 = Vector3(2.0, (b0 + c0 + d0) / 3.0, 2.0)
+	if cut.is_valid() and bool(cut.call(Vector3(-half + (i + mid3.x / 3.0) * cell, mid3.y, -half + (j + mid3.z / 3.0) * cell))):
+		return NAN
+	return y
 
 
 func _wide_at(x: float, z: float) -> float:
@@ -796,7 +853,7 @@ func _chunk_mesh(sampler: Callable, i0: int, j0: int, i1: int, j1: int, cell: fl
 	# the climate pass's channels, when the site bakes them: UV (rain / 4080 mm, (temperature + 40) / 63.75), UV2 (lithology);
 	# (-1, -1) past the baked rings (the shader reads the far land's climate off its height)
 	var has_clim: bool = not near_clim.is_empty() or not mid_clim.is_empty() or not wide_clim.is_empty()
-	var adaptive: bool = str((meta.get("mesh", {}) as Dictionary).get("diagonal", "")) == "adaptive"
+	var adaptive: bool = _adaptive()
 	var UV := PackedVector2Array()
 	var UV2 := PackedVector2Array()
 	var LC := PackedByteArray()
@@ -1464,6 +1521,8 @@ func _ribbon(parent: Node3D, name: String, line: Array, width: float, lift: floa
 			var a0: int = r2 * stride + k2
 			var b0: int = a0 + stride
 			I.append_array([a0, b0, a0 + 1, a0 + 1, b0, b0 + 1])
+	if laid_down != null:
+		(laid_down as Array).append([V, I])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V
@@ -1578,8 +1637,9 @@ func build(terrain_root: Node3D, water_root: Node3D) -> void:
 			# a line that carries its own bed (`bed_y`: the valley's rivers, whose bake makes the bed fall all the way and holds
 			# it level to a fall's rim) is drawn on it; any other on the ground under each point
 			line.append([float(p[0]), float(p[1]), float(p[2]) if bool(S.get("bed_y", false)) else height_at(float(p[0]), float(p[1]))])
-		# a stream's own lift (a river in a channel cut for it: the valley's, bake_valley.py); a hand's breadth otherwise
-		_ribbon(water_root, str(S.get("id", "Stream")), line, float(S.get("w", 2.0)), float(S.get("lift", 0.14)), Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07))
+		# a stream's own lift (a river in a channel cut for it: the valley's, bake_valley.py); a hand's breadth otherwise. "calm":
+		# a narrow one on a laid floor (Erehwon's rill), which the ground under that floor must not whiten
+		_ribbon(water_root, str(S.get("id", "Stream")), line, float(S.get("w", 2.0)), float(S.get("lift", 0.14)), Color(0.10, 0.20, 0.20), Color(0.02, 0.06, 0.07), {"calm": bool(S.get("calm", false))})
 	# the water in its own bed (channels.json): at its level, cut off by its banks; the river thins out where the mid ring ends, the
 	# leat comes out of the river's water and thins out at the tanks
 	if not beds.is_empty():

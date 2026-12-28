@@ -8,6 +8,7 @@ const ErewhonInteriors := preload("res://erewhon/er_interiors.gd")
 const ErewhonSim := preload("res://erewhon/er_sim_layer.gd")
 const ErewhonHost := preload("res://erewhon/er_host.gd")
 const ErewhonTown := preload("res://erewhon/er_town.gd")
+const KKitSolids := preload("res://krator/kit_solids.gd")
 
 var works: RefCounted = null
 var works_root: Node3D = null
@@ -27,6 +28,26 @@ func _site_data_dir() -> String:
 
 func _site_laid_file() -> String:
 	return "erewhon-laid.json"
+
+
+## the floor at a point: the town's own where it stands over the ground (the golden way and its terrace, the rill's bridges
+## and walks: er_town.gd deck_at), the ground elsewhere
+func height_at(x: float, z: float) -> float:
+	if town != null and town.has_method("deck_at"):
+		var y: float = town.call("deck_at", x, z)
+		if not is_nan(y):
+			return y
+	return super.height_at(x, z)
+
+
+## under those floors there are others (the golden way's court under its balcony), so what lifts a walker or a camera out of
+## the ground goes by the ground alone
+func _min_walker_y(x: float, z: float) -> float:
+	return super.height_at(x, z) - 2.0
+
+
+func _min_fly_y(x: float, z: float) -> float:
+	return super.height_at(x, z) + 0.8
 
 
 func site_title() -> String:
@@ -56,12 +77,20 @@ func _make_town() -> RefCounted:
 	t.default_kit = "xanadu"
 	t.preload_camel_protos = false
 	t.kit_order = ["xanadu", "xanadu-citadel"]
+	t.laid_down = []                    # (the sim stands its people on the streets as they are drawn)
 	return t
 
 
+func _make_ground() -> RefCounted:
+	var g := super._make_ground()
+	g.set("laid_down", [])              # (and out of the rill)
+	return g
+
+
 ## the open-sided kit pieces whose ground is levelled under them (EsperGround.level_pads): a pavilion on columns shows
-## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17)
-const OPEN_LOT_KEYS := ["xa_teahouse"]
+## the uphill half of its floor buried where the town digs it into a slope (the teahouses, 2026-12-17), and so does a walled
+## forecourt (the governor's house, 2026-12-26: its paving lay up to 2.5 m under the hill)
+const OPEN_LOT_KEYS := ["xa_teahouse", "xa_governor"]
 
 
 ## the lots seated as the town will seat them (its own _plan_lots on the ground as loaded), a pad under each open one at
@@ -80,6 +109,7 @@ func _ground_pads() -> Array:
 		if str(L.get("key", "")) in OPEN_LOT_KEYS:
 			pads.append({"x": float(L["x"]), "z": float(L["z"]), "ry": float(L.get("ry", 0.0)),
 				"w": float(L["w"]), "d": float(L["d"]), "y": float(L["y"]) + 0.05})
+	pads.append_array(t.call("shore_cuts"))
 	return pads
 
 
@@ -149,12 +179,29 @@ func _setup_desert() -> void:
 	metrics["desert_ms"] = 0
 
 
+## the talk window over the crowd. Esper's heroes and their raid are not Erehwon's
+func _setup_talk() -> void:
+	if crowd == null or sim == null:
+		return
+	talk = KratorNpcTalk.new()
+	talk.name = "Talk"
+	add_child(talk)
+	talk.call("setup", crowd, cam, null)
+	talk.set("sim_layer", sim)
+
+
 func _setup_hud() -> void:
 	host = ErewhonHost.new()
 	host.name = "ErewhonHost"
 	add_child(host)
 	host.setup(self)
 	host.set_chrome(not _cli_hide_ui)
+
+
+func _place_walker(x: float, z: float) -> void:
+	super._place_walker(x, z)
+	if town != null and is_inside_tree():
+		KKitSolids.set_down(walker, town.call("_plan_lots"), town.get("LANDINGS"), x, z)
 
 
 func _apply_initial_view() -> void:

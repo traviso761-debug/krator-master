@@ -402,7 +402,6 @@ func _in_a_town(who: String, body: String) -> void:
 	fig.apply(rec)
 	for near: bool in [true, false]:
 		var by := func(dt: float) -> void:
-			KCharFigure.crowd_rounds += 1              # (as a crowd's step does: no waiting for its turn within one frame)
 			fig.step_crowd_lod(dt, near)
 		var got := _in_all(fig, by, [0.4])
 		ok("%s in a crowd%s sits on the ground too" % [who, "" if near else ", further off,"], got[0].is_empty(), _said_of(got))
@@ -460,7 +459,7 @@ func _places() -> Array:
 		for clip: String in r["clips"]:
 			roost[clip] = true
 	out.append(["Skyroost's work and council", roost.keys()])
-	out.append(["the cages", [Captives.SIT_CLIP]])
+	out.append(["the cages", [Captives.FLOOR_CLIP]])
 	var idles: Array = (load("res://krator/player_avatar.gd") as GDScript).get_script_constant_map()["ALLOWED_IDLE_CLIPS"]
 	out.append(["the player standing about", idles.map(func(c: Dictionary) -> String: return c["id"])])
 	var rigs: Dictionary = (load("res://krator/hero_station_rig.gd") as GDScript).get_script_constant_map()["STATION_SPECS"]

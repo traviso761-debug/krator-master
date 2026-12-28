@@ -8,6 +8,7 @@ extends "res://esper/es_town.gd"
 
 const GROUND := "res://data/theodiga/town-ground"
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
+const XaShore := preload("res://xanadu/xa_shore.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
 const XsLakePlinths := preload("res://xsphere/xs_lake_plinths.gd")
@@ -192,6 +193,9 @@ func build_colliders(parent: Node3D) -> void:
 	var hollow_n := 0
 	for L_v: Variant in _plan_lots():
 		var L: Dictionary = L_v
+		if XaShore.is_quay(L):
+			n += XaShore.add_quay_colliders(L, body)
+			continue
 		var nr := XaRooms.add_colliders(L, body)
 		if nr > 0:
 			n += nr
@@ -206,6 +210,7 @@ func build_colliders(parent: Node3D) -> void:
 		n += 1
 	stats["colliders"] = n
 	stats["hollow_lots"] = hollow_n
+	stats["quay_landings"] = XaShore.build_landings(parent, _plan_lots(), Callable(ground, "height_at"))
 
 
 func build_furniture(parent: Node3D) -> void:
@@ -854,6 +859,7 @@ func _plan_lots() -> Array:
 			var L: Dictionary = L_v
 			if by_id.has(str(L.get("id", ""))):
 				L["y"] = by_id[str(L["id"])]
+		XaShore.seat_quays(out, Callable(ground, "height_at"))
 	return out
 
 

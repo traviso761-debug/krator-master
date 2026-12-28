@@ -11,6 +11,7 @@ extends RefCounted
 ##   var rd := KRagdoll.new(); rd.start(fig, push, ground_y)     push: m/s at the chest (the feet get less)
 ##   rd.step(dt) every frame until rd.settled; rd.rest_xz(), rd.face_up()
 ##   rd.pose()                                                   the bones put on it: after all else that moves the figure's node
+##   rd.go_limp(dt)                                              the same, for one who stays down: its skin comes down on the ground
 ##   rd.shove(push)                                              thrown again while it is loose
 ##   rd.stop()                                                   the clips have the skeleton again
 
@@ -44,6 +45,10 @@ const GRAVITY := 9.8
 const ITER := 10
 const STEP := 1.0 / 60.0           # seconds
 const WRING := 12.0                # radians a second: a limb turns about its own length no faster
+const LIMP_S := 0.3
+const GONE := 0.05                 # metres the ground changes by under one at rest for it to be loose again
+
+const KCharLie := preload("res://krator/character/kchar_lie.gd")
 
 var fig: KCharFigure = null
 var skel: Skeleton3D = null
@@ -59,6 +64,9 @@ var sticks: Array = []             # [a, b, rest, kind (0 equal, 1 at least)]
 var t := 0.0
 var settled := false
 var _still := 0.0
+var _bed: Dictionary = {}          # point -> the ground's height under it as it came to rest
+var _lie: KCharLie = null            # how it lies where it came to rest, and how much of that is done
+var _lie_k := 0.0
 var _b0: Dictionary = {}           # bone -> its global basis (world) at the start
 var _v0: Dictionary = {}           # limb bone -> its starting direction (world)
 var _f0: Dictionary = {}           # "hips" / "chest" -> the starting frame's inverse x the bone's basis
@@ -133,6 +141,7 @@ func start(p_fig: KCharFigure, push: Vector3, p_ground: Callable = Callable()) -
 		var down := (skel.get_bone_global_rest(int(_ids[h[1]])).origin - up.origin).normalized()
 		# (a shin swings back, a forearm ahead)
 		_h0[h[0]] = up.basis.orthonormalized().inverse() * down.cross(Vector3(0.0, 0.0, -signf((h[4] as Vector3).z))).normalized()
+	fig.lying = false
 	shove(push)
 	return true
 
@@ -183,6 +192,18 @@ func _ground_y(p: Vector3) -> float:
 func step(dt: float) -> void:
 	if skel == null or not is_instance_valid(skel):
 		return
+	if settled:                            # (it sleeps: stepped on, it crept half a metre in ten seconds)
+		if not _bed_gone():
+			return
+		settled = false
+		_still = 0.0
+		t = 0.0
+		prev = pos.duplicate()
+	if _lie != null:                       # (loose again: what it lay on went from under it, or it was thrown anew)
+		fig.lying = false
+		_lie_k = maxf(0.0, _lie_k - dt / LIMP_S)
+		if _lie_k == 0.0:
+			_lie = null
 	_due += clampf(dt, 0.0, 0.1)
 	_since += dt
 	while _due >= STEP:
@@ -191,6 +212,16 @@ func step(dt: float) -> void:
 		_tick()
 	for p: String in POINTS:
 		at[p] = (_was[p] as Vector3).lerp(pos[p], _due / STEP)
+		if settled:
+			_bed[p] = _ground_y(pos[p] as Vector3)
+
+
+## what it came to rest on went from under it (a ruin's floor), or came up
+func _bed_gone() -> bool:
+	for p: String in POINTS:
+		if absf(_ground_y(pos[p] as Vector3) - float(_bed[p])) > GONE:
+			return true
+	return false
 
 
 ## to where it comes to rest, at once
@@ -372,6 +403,24 @@ func pose() -> void:
 		var rise := clampf((low - X.origin.y) / far, -1.0, 1.0)
 		var to := flat.normalized() * sqrt(1.0 - rise * rise) + Vector3.UP * rise
 		_turn(e[0], Basis(Quaternion(way, to.normalized())) * X.basis.orthonormalized() * (_b0[e[0]] as Basis).inverse())
+	if _lie != null:
+		_lie.put(fig, _lie_k)
+
+
+## pose() for one at rest, and there to stay: its points are round and a body is not, so that its head and its hands were left up to
+## 29 cm over the ground and its feet 14 cm in it. It goes limp, and its skin comes down on the ground (KCharLie)
+func go_limp(dt: float) -> void:
+	if fig == null or skel == null or not is_instance_valid(skel):
+		return
+	if settled:
+		if _lie == null:
+			pose()
+			_lie = KCharLie.new()
+			_lie.rest_as(fig, _ground_y)
+			_lie_k = 0.0
+		_lie_k = minf(1.0, _lie_k + dt / LIMP_S)
+	pose()
+	fig.lying = settled and _lie_k == 1.0
 
 
 ## a bone turned by `turn` from the way it was at the start
@@ -409,5 +458,7 @@ func lying_yaw() -> float:
 ## the skeleton is left as it lies. Its limbs are as long as they were (only their turns were taken), so a clip can take it from there;
 ## Skeleton3D.reset_bone_poses would give everybody the neutral body's arms and legs, and no clip gives them back
 func stop() -> void:
+	if fig != null and is_instance_valid(fig):
+		fig.lying = false
 	fig = null
 	skel = null

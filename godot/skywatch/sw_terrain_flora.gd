@@ -146,6 +146,34 @@ static func river_center_z(x: float) -> float:
 	return 126.0 + sin(x * 0.015) * 16.0 + cos(x * 0.007) * 7.0
 
 
+## the northern frontier trail as it goes from the north-west gate: over the stream by a bridge, and west of the outcrop at (-112, 50)
+const N_TRAIL: Array[Vector2] = [Vector2(-72.0, 142.0), Vector2(-93.0, 141.5), Vector2(-93.0, 92.5), Vector2(-105.0, 83.5), Vector2(-132.0, 56.0), Vector2(-136.0, 44.0)]
+const N_BRIDGE_X := -93.0
+const N_BRIDGE_HALF_M := 4.2                # (half the deck, its parapets with it: two wagons pass, each with one who walks by it)
+const N_BRIDGE_Y := 3.2                     # its deck's top, level from z 104 to 130, and a ramp at each end:
+const N_BRIDGE_Z: Array[float] = [97.0, 104.0, 130.0, 137.0]
+
+
+## how much of the ground at (x, z) is the trail's worn track (0..1)
+static func trail_mask_at(x: float, z: float) -> float:
+	if x < -146.0 or x > -64.0 or z < 34.0 or z > 152.0:
+		return 0.0
+	var p := Vector2(x, z)
+	var d: float = 99.0
+	for i: int in N_TRAIL.size() - 1:
+		d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, N_TRAIL[i], N_TRAIL[i + 1])))
+	return 1.0 - smoothstep(2.0, 8.4, d)            # (a soft edge: the ground is coloured every 4 m, and a hard one comes out as teeth)
+
+
+## the top of the trail's bridge at (x, z); far below everything where it is not. `ends`: the ground at its two ends
+static func trail_bridge_y(x: float, z: float, ends: Vector2) -> float:
+	if absf(x - N_BRIDGE_X) > N_BRIDGE_HALF_M or z < N_BRIDGE_Z[0] or z > N_BRIDGE_Z[3]:
+		return -1.0e6
+	if z < N_BRIDGE_Z[1]:
+		return remap(z, N_BRIDGE_Z[0], N_BRIDGE_Z[1], ends.x, N_BRIDGE_Y)
+	return minf(N_BRIDGE_Y, remap(z, N_BRIDGE_Z[2], N_BRIDGE_Z[3], N_BRIDGE_Y, ends.y))
+
+
 static func river_water_y(x: float) -> float:
 	return 0.75 if x <= 174.0 else lerpf(0.75, -14.15, clampf((x - 174.0) / 14.0, 0.0, 1.0))
 
@@ -542,7 +570,8 @@ func _build_near_and_far_terrain(terrain_root: Node3D, mat_lib: RefCounted) -> v
 			var y: float = raw_height_at(x, z)
 			_near_h[vi] = y
 			pos[vi] = Vector3(x, y, z)
-			var rmask: float = road_mask_at(x, z)
+			# (the trail is no road to road_mask_at: the scattered trees are drawn by lot, and all would move)
+			var rmask: float = maxf(road_mask_at(x, z), trail_mask_at(x, z) * 0.8 if y > 1.6 else 0.0)
 			var fmask: float = field_mask_at(x, z)
 			var wet: float = clampf(1.0 - absf(y - 0.8) / 2.2, 0.0, 1.0) if Vector2(x, z).length() < 210.0 else 0.0
 			col[vi] = Color(rmask, wet, fmask, 1.0)
@@ -1118,7 +1147,7 @@ class SkywatchGrassSampler extends RefCounted:
 
 	func _is_excluded_zone(wx: float, wz: float, gh: float) -> bool:
 		# Exclude roads, irrigated crop beds, walled town streets/courts, paved Forecourt/Terraces, South Kraal yard & indoor Mesa halls!
-		if SelfTerrain.road_mask_at(wx, wz) > 0.14 or SelfTerrain.field_mask_at(wx, wz) > 0.16:
+		if SelfTerrain.road_mask_at(wx, wz) > 0.14 or SelfTerrain.trail_mask_at(wx, wz) > 0.5 or SelfTerrain.field_mask_at(wx, wz) > 0.16:
 			return true
 		# Walled Karavan-Peṭ interior (`x = -110..+110, z = 166..336`)
 		if absf(wx) < 110.5 and wz > 166.0 and wz < 336.5:
@@ -1387,7 +1416,7 @@ func _build_lush_flora_and_grass(flora_root: Node3D, repo_root: String) -> void:
 	# 2. Formal Mesa-Crown Cloister Highland Cypresses & Accented Cloister Blossom Trees — ALL with solid 3D trunks!
 	var terrace_spots: Array = [
 		Vector3(-35.2, 4.5, 85.5), Vector3(35.0, 4.5, 85.5),
-		Vector3(-34.0, 4.5, 102.0), Vector3(26.0, 4.5, 99.0),
+		Vector3(-34.0, 4.5, 102.0), Vector3(26.0, 4.5, 104.5),      # (clear of where the carts turn into the forecourt)
 		Vector3(-20.0, MESA_TOP_Y, 42.0), Vector3(18.0, MESA_TOP_Y, 42.0),
 		Vector3(-52.0, MESA_TOP_Y, 24.0), Vector3(52.0, MESA_TOP_Y, 24.0),
 		Vector3(-53.0, MESA_TOP_Y, -10.0), Vector3(53.0, MESA_TOP_Y, -10.0),
@@ -1565,7 +1594,18 @@ static func _append_coupled_inst(buf: PackedFloat32Array, up_n: Vector3, yaw: fl
 	]))
 
 
-static func _spawn_coupled_single(parent: Node3D, node_name: String, mesh: ArrayMesh, mat: Material, buf: PackedFloat32Array, count: int, r_end: float, cast_sh: bool = false) -> void:
+## a scatter's instances without those on the northern trail, or so near that a wagon would brush them
+static func _off_the_trail(all: PackedFloat32Array) -> PackedFloat32Array:
+	var buf := PackedFloat32Array()
+	for i: int in range(0, all.size(), 16):
+		if trail_mask_at(all[i + 3], all[i + 11]) < 0.1:
+			buf.append_array(all.slice(i, i + 16))
+	return buf
+
+
+static func _spawn_coupled_single(parent: Node3D, node_name: String, mesh: ArrayMesh, mat: Material, all: PackedFloat32Array, count: int, r_end: float, cast_sh: bool = false) -> void:
+	var buf := _off_the_trail(all)
+	count = buf.size() / 16
 	if mesh == null or count <= 0:
 		return
 	var mm := MultiMesh.new()

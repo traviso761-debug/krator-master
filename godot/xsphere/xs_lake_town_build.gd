@@ -11,7 +11,9 @@ const XaPbrMaterials := preload("res://xanadu/xa_pbr_materials.gd")
 const XaRooms := preload("res://xanadu/xa_rooms.gd")
 const XaFurnish := preload("res://xanadu/xa_furnish.gd")
 const XaShapeBody := preload("res://xanadu/xa_shape_body.gd")
+const XaGovernorCourt := preload("res://xanadu/xa_governor_court.gd")
 const EsTown := preload("res://esper/es_town.gd")
+const XaShore := preload("res://xanadu/xa_shore.gd")
 
 const LAKE_LVL := -520.0
 const KIT_DIR := "res://data/erewhon/kits"
@@ -173,6 +175,13 @@ static func new_city(kdir: String, lots: Array) -> KratorMultikitCity:
 static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCity, height: Callable, ways: Array = []) -> Dictionary:
 	var st := {}
 	var tb := Time.get_ticks_msec()
+	# the quays to their berths on this ground, before anything is drawn or laid round them (a variant the pack lacks is drawn as
+	# the first: its colliders and landing are the first's too)
+	for L_v: Variant in lots:
+		var Lq: Dictionary = L_v
+		if XaShore.is_quay(Lq) and not city.protos.has(_proto_key(Lq)):
+			Lq["v"] = 0
+	st["quay_slides"] = XaShore.seat_quays(lots, height)
 	var city_root := city.build_plan({"lots": lots}, {})
 	city_root.name = "Buildings"
 	parent.add_child(city_root)
@@ -307,6 +316,20 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 				body.add_child(gd_cs)
 				nb += 1
 			continue
+		if XaShore.is_quay(L):
+			nb += XaShore.add_quay_colliders(L, body)
+			continue
+		if str(L.get("key", "")) == "xa_governor":
+			# the house and its office solid, the forecourt before them walked
+			for part: Array in XaGovernorCourt.boxes():
+				var gc_cs := CollisionShape3D.new()
+				var gc_bs := BoxShape3D.new()
+				gc_bs.size = part[1] as Vector3
+				gc_cs.shape = gc_bs
+				gc_cs.transform = Transform3D(basis, pos0 + Vector3(0.0, float(L["y"]), 0.0) + basis * (part[0] as Vector3))
+				body.add_child(gc_cs)
+				nb += 1
+			continue
 		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue
 		var nr := XaRooms.add_colliders(L, body)
@@ -361,6 +384,7 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	st["terrace_stairs"] = int(pl.get("stairs", 0))
 	st["plinth_max_drop"] = snappedf(float(pl["max_drop"]), 0.1)
 	ms["plinths"] = Time.get_ticks_msec() - tb
+	st["quay_landings"] = XaShore.build_landings(parent, lots, height)
 	st["build_ms"] = ms
 	return st
 

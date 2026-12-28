@@ -8,6 +8,8 @@ extends RefCounted
 ##   teak beds, `takht` divans with silk bolsters, `almirah` wardrobes, banded-brick Tudor hearths, 5-wick brass `diya` lamps,
 ##   and suspended gilt-bronze chandeliers!
 
+const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
+
 var mat_lib: RefCounted = null
 
 
@@ -579,11 +581,11 @@ func build_charpoy_bunk(parent: Node3D, pos: Vector3, yaw_r: float, quilt_lo: St
 		_box(bk, Vector3(sx3, 1.84, (g0 + g_end) * 0.5), Vector3(0.05, 0.05, g_end - g0), "timber_dark")
 		_box(bk, Vector3(sx3, 1.665, g_end), Vector3(0.05, 0.40, 0.05), "timber_teak")
 	# the ladder: a stile from the floor to the upper frame, its rungs running from the stile into the foot post
-	var st_x: float = -0.12
-	var lz: float = hl - 0.035
+	var st_x: float = SkywatchBeds.LADDER["x0"]
+	var lz: float = SkywatchBeds.LADDER["z"]
 	_box(bk, Vector3(st_x, 0.95, lz), Vector3(0.05, 1.90, 0.05), "timber_teak")
-	for ry: float in [0.62, 0.92, 1.22, 1.70]:
-		_box(bk, Vector3((st_x + px) * 0.5, ry, lz), Vector3(px - st_x, 0.04, 0.045), "timber_teak")
+	for ry: float in (SkywatchBeds.LADDER["rungs"] as Array) + [SkywatchBeds.LADDER["last"]]:
+		_box(bk, Vector3((st_x + px) * 0.5, ry, lz), Vector3(px - st_x, SkywatchBeds.LADDER["thick"], 0.045), "timber_teak")
 	return bk
 
 

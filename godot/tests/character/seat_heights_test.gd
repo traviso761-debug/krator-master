@@ -192,17 +192,14 @@ func _hangs(fig: KCharFigure, straight := false) -> Array:
 				continue
 			var bones: Array = ch["bones"]
 			var keep := bones.map(func(b: int) -> Quaternion: return sk.get_bone_pose_rotation(b))
-			var turns: Variant = ch["turns"].duplicate() if ch.has("turns") else null
-			if straight:
-				fig._chain_rest(ch)
+			if straight:                          # (as it was cut, from the joint it is bound to)
+				for k in bones.size():
+					sk.set_bone_pose_rotation(bones[k], ch["q0"] if k == 0 else Quaternion())
 			var strip := bones.map(func(b: int) -> Vector3: return sk.get_bone_global_pose(b).origin)
 			strip.append(sk.get_bone_global_pose(bones[-1]) * ((ch["p"][-1] as Vector3) - (ch["p"][-2] as Vector3)))
 			if straight:
 				for k in bones.size():
 					sk.set_bone_pose_rotation(bones[k], keep[k])
-				if turns != null:
-					ch["turns"] = turns
-					ch["bent"] = true
 			if out.is_empty():
 				out = [0.0, 0.0]
 			out[1] = maxf(out[1], (hip.distance_to(flat.call(strip[-1])) - knee) * 100.0)
@@ -234,7 +231,6 @@ func _in_a_crowd(who: String, body: String) -> void:
 			fig.seat_h = NAN if go[1] == 0 else go[1] * 0.01
 			fig.play(go[0])
 			for i in 40:
-				KCharFigure.crowd_rounds += 1          # (as a crowd's step does: no waiting for its turn within one frame)
 				fig.step_crowd_lod(FRAME, near)
 			if go[1] == 0:
 				continue

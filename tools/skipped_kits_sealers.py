@@ -193,6 +193,9 @@ def _seal_jimjam(spec):
             '78-jj-trades.js', '84-jj-furniture.js'
         )
     ]
+    # (Godot's alone: doorways through the caravanserai's porch, whose cells behind the court stairs had no way in)
+    ordered.insert(1 + next(i for i, p in enumerate(ordered) if p.endswith('72-jj-hospitality.js')),
+                   os.path.join(ROOT, 'settlements', 'jimjam', 'godot', '72p-jj-serai-porch.js'))
     sources = [rel(p) for p in ordered]
     trades = load_skipped_trades_map(spec)
 
@@ -241,7 +244,7 @@ def _seal_jimjam(spec):
         '    return { id: R.id, at: R.at, hinge: R.hinge, p0: R.p0, yaw: R.yaw, sign: R.sign, w: R.w, h: R.h, t: R.t, kind: R.kind || "swing", pair: !!R.pair, style: R.style || null, locked: false };' + NL +
         '  }) : [];' + NL +
         '  if (typeof KDOOR !== "undefined" && KDOOR && KDOOR.clear) KDOOR.clear();' + NL +
-        '  G.userData = { key: key, v: v | 0, w: +(D.w || 8), d: +(D.d || 8), h: +(D.h || 8), doors: doors };' + NL +
+        '  G.userData = { key: key, v: v | 0, w: +(D.w || 8), d: +(D.d || 8), h: +(D.h || 8), doors: doors, marks: D.marks };' + NL +
         '  return G;' + NL +
         '}' + NL +
         'function _jjBind(K) { return (typeof jjBindLibrary === "function") ? jjBindLibrary() : null; }' + NL +

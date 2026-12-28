@@ -56,7 +56,16 @@ static func merge_peoples_map(data_dir: String, peoples_by_id: Dictionary) -> vo
 		return
 	for p in parsed.get("peoples", []):
 		if p is Dictionary and p.has("id"):
-			peoples_by_id[String(p["id"])] = p
+			peoples_by_id[String(p["id"])] = _with_children(p, peoples_by_id.get(String(p["id"])))
+
+
+## a native people in the place of its first record keeps that record's children (their clothes are nowhere else)
+static func _with_children(p: Dictionary, was: Variant) -> Dictionary:
+	if p.has("children") or not was is Dictionary or not (was as Dictionary).has("children"):
+		return p
+	var out := p.duplicate()
+	out["children"] = was["children"]
+	return out
 
 
 static func load_merged_peoples_array(data_dir: String) -> Array:
@@ -76,7 +85,7 @@ static func load_merged_peoples_array(data_dir: String) -> Array:
 			if p is Dictionary and p.has("id"):
 				var pid := String(p["id"])
 				if by_id.has(pid):
-					out[int(by_id[pid])] = p
+					out[int(by_id[pid])] = _with_children(p, out[int(by_id[pid])])
 				else:
 					by_id[pid] = out.size()
 					out.append(p)

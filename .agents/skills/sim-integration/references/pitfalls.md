@@ -33,6 +33,61 @@
   - the ring of hand-over spots round a door overflowed at 64. Use rings: an arc of 8 at 1.3 m, 0.56 rad apart, then
     rings 1.1 m apart with 8 x (ring + 1) slots, up to 600;
   - name the stacked pairs in the audit (`_who_stacked`) so the cause is visible.
+- **A spot to wait in is looked for where things are drawn, not on their paths** (Skywatch's porters, 2026-12-25): a cart
+  is shoved aside where two meet and stands metres off its `path_pts`, and a walk of 20 seconds falls between two looks
+  two minutes apart. The first spot that looked clear had carts through it 16 times a day. Note each journey when its
+  `travel_start_min` changes, and each vehicle as it is drawn every 0.1 min (3 ms a look with `citizens` swapped for an
+  empty array meanwhile).
+- **A ring of people is open on the side they come in by**, and every walk that starts or ends there takes the same
+  points (`_dock_via`): a task within the place, a route over the walk graph (it starts at the place's door, not where
+  one sat), and the walk of the second of a pair to a load. That one was a straight line, through the dock's wall.
+- **A walker's own side of the way ends with the walk**: people keep up to 0.6 m to a side of it so that they do not
+  go in file. Dropped at once, it makes everyone hop as they arrive: it fades over the first and last 3 m
+  (`WALK_EDGE_M`).
+- **Who rests on the ground sits on it**: with a ground clip and `on_ground` in the pool's entry (the character skill's
+  pitfalls). Skywatch's porters sat at a chair's height, in the foot of a stair.
+- **A walk graph knows a stair by its two ends** (Skywatch, 2026-12-25): the straight line between them is in the
+  steps, beside a stair that winds, or through a rail. The builder notes each stair and bridge as it builds it
+  (`walkways`); `skywatch/sw_ways.gd` lays their lines into the graph's edges once, and says what is under one who
+  walks there (`climbs`: the character skill's pitfalls). A walk up a winding stair is longer for it.
+- **Look at every way of the graph in the lanes people walk in**, not along its line only: the floor and a body's room
+  at every 25 cm, in the middle and 60 cm to either side. 15 of the 20 ways on Skywatch's mesa went through steps, a
+  wall or over a hole, and some 500 walks a day waded up to 1.65 m deep through the Orrery's steps (`_crown` in
+  `tests/skywatch_stairs_test.gd`).
+- **A place's spots are not its door** (Skywatch, 2026-12-26): a walk that ended at the place's node and then went
+  straight to the bed took people through walls and up through the air to a bunk or an upper floor (a leg of 362 of the
+  15,522 walks of a day). `skywatch/sw_inside.gd` holds the ways indoors: nodes by storey, joined by the stairs that
+  are drawn, laid into the same graph and marked `inside`, so that nobody outside is led through a house. A walk ends
+  beside the bed; one who gets up sets off from there (`out_of`).
+- **The bed is taken at setting off, not on arrival** (`_take_bed`): the way there depends on which one it is. It stays
+  taken while its owner is on the way, or a second one is sent to it. Look at every bed's side too: six cells of the
+  caravanserai were bricked shut by its own court stairs; a bed without a way is given out last.
+- **Doors for a town's people**: a kit's doors (`KratorKitDoors`) open for the player only. `krator/kit_door_people.gd`
+  opens them for whoever walks: the host gives it, ten times a second, where each drawn person is and where its path will
+  have it 2 m on (`_open_doors` in `sw_sim_layer.gd`). Take the point from the path, not from the way one faces: a corner
+  just before a door hides it. It touches only doors it opened itself; tell it (`let_go`) when the host moves them all.
+- **A ladder is legs of the walk too**: `skywatch/sw_ladder.gd` puts two after a walk to an upper bunk (up the rungs, over
+  the foot of the bed), and first in one from there. A leg with `ladder` has its own time (`long`) and gives place, heading
+  and step; the figure gets `climbs = {"rungs", "q", ...}` (`kchar_climb.gd` sets the feet) and `hands_on`. The ladder's
+  measures stand once, in `sw_beds.gd`, for the builder and the climber.
+- **A guard post by water**: the walk graph's node stood on the stream's bed, 3 m down. Put posts on ground a ray has
+  found dry, and check the way there for walls (`skywatch_indoor_walks_test.gd` lets no place off).
+- **A kit's fault that only the town meets**: the Jimjam caravanserai's court stairs brick up the cells behind them.
+  `settlements/jimjam/godot/72p-jj-serai-porch.js` cuts its porch piers for the Godot kit alone (no page changes) and marks
+  the piece (`marks` in the kit's `.glb.json`), so routes are laid through only when the model has the doorways.
+  The `.glb` is git-ignored: rebuild with `python3 tools/kit_pack.py --export-glb jimjam`.
+- **Standing people must not be placed anew** (Skywatch, 2026-12-26): one who stands sways round its `spot` and a pair
+  has two spots of its own (`dyad`), and each change of those set people over at once: 121 jumps of up to 3 m in 36
+  minutes, and 12 m where two came back to a place and their last talk there was still on record. Now the one walks up to the other
+  (`from`, `t0`, `t1`), who is left stands on where it is (`_centre_for` moves the spot, not the person), a walk ends
+  where the sway begins (`stands_from`), and setting off ends the pair. Look a second apart in a test, not a minute:
+  the audit's minute hides all but the longest.
+- **Lanes are for streets**: indoors 60 cm to a side is in the wall or off the stair, so they are nought there.
+- **Lanes meet at the corners** (`SkywatchWays.sides`): put out to the side of each leg by itself, a walker hops at
+  every corner.
+- **Who walks and is drawn is placed every frame** (`_walk_drawn`), the others ten times a second. A test that gives
+  `_evaluate_all_poses` a time of its own sets `sim_minute` to it too: else its walkers are drawn where the town's
+  clock has them.
 
 ## 3. Containers
 - **Unit caps never checked**: Longsong's depots counted units against a cap nobody tested (refectory 712 of 600). A
@@ -132,6 +187,19 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **A seed for each body.** It decides the clip, its timing, the hair and the colouring. Take it from the list's own length: `sd += 37`
   inside the lambda that made Esper's and Battered Port's specs added to the lambda's copy of `sd`, so a whole town had one seed and
   stretched in step.
+- **Turn them to what they do it at** (2026-12-25, `krator/sim/town/ktown_facing.gd`): a heading drawn from the person's seed has a seller
+  with their back to the stall. A new kind of place needs its line in `FACING` (what there is to look at, in the lot's frame, by the lot's key
+  or the place's kind), or people look to its middle; the way itself is worked out once, in `_assign` (`c["face"]`). Whom they are with comes
+  first in what is done together (talk, play, rest, meals), and at a market the buyer for the seller and the seller for the buyer. In the loop,
+  a standing body goes to `facing.stand`, and `facing.turn` is called before `step_external_pool`: do not write `e["yaw"]` for it, or it jumps
+  round, and never comes round to a player who talks to it.
+- **A spot for each** (2026-12-25, `krator/sim/town/ktown_places.gd`): `spots[seed % 6]` had up to 769 of Erewhon's people on six points of its square.
+  Claim one in `_assign`, and send nobody to a place without room. Lay the spots by hand round what is drawn there: those of the work first, then
+  rounds of three to five, who face one another by themselves. Check each in the scene (`tests/erewhon_test.gd`): a ray finds the floor, a body
+  touches nothing, the player gets there on foot. A piece's foot is not its deck (the harbour quay's lies 0.28 m under it, the small quay's 1.15 m
+  over): measure the drawn mesh.
+- **Needs that fall in step** send the whole town to one place in one hour and leave it empty the next: start each person's at a number of their own,
+  and let nobody miss company in their sleep.
 
 ## 9. Loj Twenny (2026-12-13)
 - **Meters too slow for C9**: C9 counts a meal as `needs.eat` rising more than 0.2 in a minute, so the meter must climb
@@ -162,3 +230,49 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **A test that returns early from `_process` loops**: an error before `quit()` ends `_process` and the next frame runs it
   again, forever (loj_twenny_unrest_test, 50 minutes of errors). Guard with a frame counter so the body runs once. Config
   dicts from a `const` are read-only: `duplicate(true)` before editing one in a test.
+- **Overlaps cured by moving the vehicle**: Skywatch's headway pass threw any cart that came within 6 m of another to a free
+  spot, every frame: 1,150 jumps in 50 minutes, up to 24 m, and it hid the layout faults under it (a caravan parked across
+  the freight apron's only way in, two shops' bays on one spot, bays running down a hill). A vehicle's place is a pure
+  function of its way and the time; traffic only makes it wait (its times are put later by what it waits). Judge nearness by
+  the vehicles' shapes (their middle lines, the beast included), not by their centres: a point rule stopped carts a third of the time.
+- **Carts that wait need rules for crossings**: with only "stop before what is near", carts that turn stop each other inside
+  a crossing and a caravan's gap fills with carts that block it. Nobody enters a crossing that another crosses the other way
+  or turns on, a caravan's road ahead counts as taken, a yard with one way in takes one vehicle at a time, and who is bound
+  for it waits before the last crossing, not on it. Of two rules that let one go first, both must name the same one.
+- **"The same task goes on" is not "it stands where it stood"**: a porter that had stood by the one it carried with took up
+  the same work alone, and was back on its own spot 11 m off at once. Compare the place with the spot and walk if they differ.
+- **Vehicles that turn on the spot**: Skywatch's carts and wagons followed their way's points and took each new heading at
+  once, or eased it while they stood: 1,161 turns in a test's morning and afternoon, up to 180 degrees. Heading is not a thing to ease: build
+  the whole way as a line that can be driven (`godot/skywatch/sw_tracks.gd`: arc, straight, arc out of and into a bay, rounded
+  corners, a reverse at half pace where there is no room to turn) with position and heading per metre, and read the pose off it.
+  Test heading change against metres driven. Turning takes room, so the layout has to give it: an aisle between bays, bays
+  off the crossings, a cap on each closed-in yard.
+- **A long row of bays runs off its road**: bays numbered on without end put carts beyond the last road node, and the way to
+  them went straight through a rock arch, houses and a canal with no bridge. Check every leg of a way that is far longer than the road's
+  node spacing, and every pose against the solid bodies and the tree trunks (trees have no collision body here).
+- **A road in the way-finding graph is not a road on the ground**: Skywatch's north trail was three nodes with straight lines between
+  them, so caravans drove 2 m deep through a stream and into the foot of a hill; and carts keeping 1.35 m to the right of the
+  nodes' line went through a gate pier. Sweep the whole way of every vehicle, in its own lane and with the people who walk
+  beside it, as a box against the solid bodies and the water, then lay the road (and its bridge) where the way is. Keep the clearing for a new road
+  out of the mask that scattered trees are drawn against by lot, or every tree on the map moves. When a lane shifts, look at the
+  waiting too: parked carts 10 cm short of the clearance the rules ask for stopped every wagon that passed.
+
+## 10. What people stand on (Battered Port, Erewhon; 2026-12-25)
+- **`height_at` is the bare ground**, and decks, plinths and streets lie over it; past a shore it is the bed. Seated by it, 3771 of
+  the 6784 standing places of a day in Battered Port and 720 of 1869 in Erewhon were off by more than a hand's width, up to the
+  chest and the waist. Take the height from `krator/sim/town/ktown_footing.gd` and set `exact_y`: within 48 m the crowd puts its own
+  height under anybody without it. The check is `tests/character/town_footing_test.gd -- <town>`.
+- **First ask whether the height is wrong or the place.** Erewhon's waterside places had their spots and their doors 2 m past the
+  front of their lots, in the lake, where no height is right. `footing.stands(q)` tells. The nearest good place to a point in the
+  water may be a moored boat: put a landing's people in a row on its deck.
+- **Look at the town as it opens, too.** `--shot-batch` holds the clock there, and in Erewhon everybody then stands at a door. The
+  first check looked only at people who had arrived somewhere: it passed, and the pictures still showed people in the lake.
+- **A place that cannot be used must not use up the search.** With bad spots counted as tries, the 443 people at a market ran past
+  its end and took its first spot together: count the pairs on one spot before and after (C11).
+- **Headless, a MultiMesh keeps no instances.** Read the kit pieces from `town.city.protos["<kit>:<key>#<v>"].surfaces[i].arrays`,
+  one for each lot of `_plan_lots()`. The mesh of a MeshInstance3D can be read back.
+- **A face over the head is not always a wall's.** Eaves and awnings are one sheet, and some pieces have no back. Whether a point is
+  in the stone is the winding number of the piece's triangles (the test), or the count of faces along a few level lines
+  (`Solid.holds`).
+- **A lake lies under every deck, a basin's water does not**: the kit's quays and villas carry basins of their own, metres over the
+  sea.

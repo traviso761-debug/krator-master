@@ -40,6 +40,15 @@ const BUNK_X0 := 1.6            # the first bunk centre either side of the middl
 const LOW_SPOT := 0.50          # a sleeper's height above the deck on the lower bunk and the upper
 const HIGH_SPOT := 1.58
 const HEAD_SHIFT := 0.15
+# the ladder at a bunk's foot, in the bunk's own frame (its head at -z, y from the deck): a stile and the foot post (x0, x1),
+# and the rungs between them; the last rung is what one holds on to over the upper bed's frame
+const LADDER := {"x0": -0.12, "x1": 0.415, "z": 0.965, "rungs": [0.62, 0.92, 1.22], "last": 1.70, "thick": 0.04}
+
+
+## how many treads its stair has
+static func treads(kind: String) -> int:
+	var L: Dictionary = LOFTS[kind]
+	return roundi((float(L["top"]) - float(L["floor"])) / 0.18)
 
 
 ## the bunks of a loft: [x, z, yaw] in the hall's frame (yaw 0: head toward -Z)

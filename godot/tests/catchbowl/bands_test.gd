@@ -20,9 +20,10 @@ class StubHost:
 	var minute := 0.0
 	var sky_node: Node = null
 	var grass: Node3D = null
+	var falls := Vector2.ZERO        # a hillside: its rise a metre, east and south
 
 	func height_at(x: float, z: float) -> float:
-		return 200.0 + 8.0 * sin(x * 0.0011) + 6.0 * cos(z * 0.0009)
+		return 200.0 + 8.0 * sin(x * 0.0011) + 6.0 * cos(z * 0.0009) + falls.x * x + falls.y * z
 
 
 class StubGrass:
@@ -181,10 +182,48 @@ func _run() -> void:
 		if bool((a_v as Dictionary).get("ride", false)):
 			riders += 1
 	ok("the march's people: %d (3 leading the files, %d riding, the herders behind)" % [acts2.size(), riders], riders == int((b["herd"] as Dictionary)["riding"]) and acts2.size() == riders + 7)
+	_sitting(b, tm)
 	_living(bands[0])
 	ok("no English Label3D in the bands", _count_class(B, "Label3D") == 0)
 	print("bands_test: %d passed, %d failed" % [passes, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## those of a camp who sit by their tents by day sit on the ground there, along its slope: near by, and on their far meshes
+func _sitting(b: Dictionary, t: float) -> void:
+	var P: Node3D = B.get("people")
+	if P.get("crowd") == null:
+		print("SKIP  the people who sit (no character pieces)")
+		return
+	var GroundSit: GDScript = load("res://tests/character/ground_sit_test.gd")
+	var crowd: Node3D = P.get("crowd")
+	crowd.call("flush_spawns")
+	crowd.call("build_far_meshes")
+	var s: Dictionary = B.call("op_at", b, t)
+	var acts: Array = P.call("actors", b, s, B.call("tent_progress", b, s))
+	var sit: Array = acts.filter(func(a: Dictionary) -> bool: return a.has("clip") and String(a["clip"]).contains("sit"))
+	for fall: Vector2 in [Vector2.ZERO, Vector2(0.15, -0.1)]:
+		host.falls = fall
+		P.set("_ups", {})                # (in the game the ground stays as it is)
+		var on := Vector3(-fall.x, 1.0, -fall.y).normalized()
+		for far: float in [3.0, 30.0, 60.0]:
+			var worst := Vector2.ZERO
+			var n := 0
+			for a: Dictionary in sit.slice(0, 6):
+				var p: Vector2 = a["pos"]
+				var from := Vector3(p.x + far, float(host.call("height_at", p.x, p.y)) + 1.6, p.y)
+				for k in 20:
+					P.call("step", 1.0 / 30.0, from, b, s, {})
+				for i: int in P.get("_slots"):
+					if P.get("_slots")[i] == a["id"]:
+						var e: Dictionary = (crowd.get("npcs") as Array)[i]
+						n += 1
+						var at: Vector2 = GroundSit.seat_of(e)
+						worst = Vector2(maxf(worst.x, at.x), maxf(worst.y, at.y + rad_to_deg((e.get("ground_up", Vector3.UP) as Vector3).angle_to(on))))
+			ok("%d of the camp's people who sit, %.0f m off, on ground of %.0f degrees: on it and along it" % [n, far, rad_to_deg(on.angle_to(Vector3.UP))], n >= 4 and worst.x < 0.25 and worst.y < 1.0,
+				"the highest hips %.0f cm over it, %.1f degrees off it" % [worst.x * 100.0, worst.y])
+	host.falls = Vector2.ZERO
+	P.set("_ups", {})
 
 
 ## stage B3: the pasture eaten down and grown back, the herd at the grazing front, the water rounds, the fuel beats

@@ -180,7 +180,7 @@ func _run() -> void:
 	# (the decimation keeps rows of it to bend at)
 	var gap := 0.0
 	for T: Dictionary in KCharFar._topo.values():
-		if T.has("legs"):
+		if T.has("ridden") and T.get("hangs", false):
 			var ys := []
 			for p: Vector3 in T["v"]:
 				ys.append(p.y)
@@ -251,15 +251,15 @@ func _run() -> void:
 	var moved := 0
 	var astray := 0
 	var deepest := 0.0
+	var in_at_most := 0.0
 	for e_v: Variant in npcs:
 		var fig: Node = (e_v as Dictionary)["fig"]
-		var was := []
-		for pm: ShaderMaterial in fig.get("_push_mats"):
-			was.append(pm.get_shader_parameter("kcS"))
-			pm.set_shader_parameter("kcS", 0.0)
+		var rec: Dictionary = fig.get("record")
+		var bare := rec.duplicate(true)
+		(bare["armour"] as Dictionary).erase("torso")       # (KCharFar._hems: nothing hangs over the rest that it knows of)
+		fig.set("record", bare)
 		var plain := KCharFar.build(fig)
-		for k in was.size():
-			(fig.get("_push_mats")[k] as ShaderMaterial).set_shader_parameter("kcS", was[k])
+		fig.set("record", rec)
 		var a: PackedVector3Array = plain.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var b: PackedVector3Array = ((e_v as Dictionary)["far_mesh"] as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		plain.free()
@@ -271,10 +271,11 @@ func _run() -> void:
 		for j in (a.size() if a.size() == b.size() else 0):
 			var d := a[j].distance_to(b[j])
 			deepest = maxf(deepest, d)
-			moved += 1 if d > KCharFar.UNDER * 0.5 else 0
+			moved += 1 if d > KCharFar.UNDER_IN * (hip_y - knee_y) * 0.5 else 0
+			in_at_most = maxf(in_at_most, KCharFar.UNDER_IN * (hip_y - knee_y))
 			astray += 1 if d > 0.0001 and (a[j].y < knee_y - 0.05 or a[j].y > hip_y + 0.25 or absf(a[j].x) > hand_x * 0.8) else 0
 	ok("trousers and skin are drawn in where a coat covers them (%d vertices, %.3f m at most), not below the knee, on the trunk or the hands (%d)" % [moved, deepest, astray],
-		moved > 200 and deepest < 2.01 * KCharFar.UNDER and astray == 0)
+		moved > 200 and deepest < 1.01 * in_at_most and astray == 0)
 	# a clip pack (tools/make_mpfb.py clip-pack; data/characters/<body>/clip-packs/): its clips are in the body's library
 	var pl: AnimationPlayer = fig0.get("player")
 	var dw: Animation = pl.get_animation("draw_water") if pl.has_animation("draw_water") else null

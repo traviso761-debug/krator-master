@@ -337,6 +337,17 @@ area you are about to change.
   body weights) tilts with the clip's lean: a back panel sank into the buttocks, a cloak's front stood out like a shelf.
   Below the hips: placed by the hips, heading only. Above them, loose cloth: its fitted shape from its top point,
   heading only; stiff mantles that lie on the body keep following it.
+- **A long garment on one who sits on the ground is laid, not hung** (`KCharSit.lay`, Godot): the hips tip back there,
+  and strands aimed with them all go forward and down through the floor; let fall onto it they sagged and trembled. Take
+  a strand's bearing from `p`, its own shape: `rest` is bent for the posture that plays. The cloth past a joint is stiff
+  on it: joints set closer together do not shorten it. A hand on a lap goes up by the cloth that is laid under it.
+- **Cloth that swings flies up as its wearer sits down**: the coats' tails stood over the heads. One who sits on the
+  ground has them laid from the first moment, by the crowd's step (`_chains_lap`), in the full step too. Let first come
+  to the ground, a hem has to go off sideways at once and went 8 cm through it: on the way down it curls out a quarter
+  round before it is there. A cape or a kilt that is a sheet (`kchar_cape.gd`, `kchar_skirt.gd`) knows no floor and
+  goes through it: nobody who sits so wears one yet.
+- **The trouser squeeze pulls a flap to the legs** (`kc_push`: a legs garment under a loose top), so a back flap laid out
+  behind came out as spikes: leave it where it is sat on.
 - **A pauldron (an arc round the arm) on the wrong side of one arm** → a frame chosen from the arm's direction is not
   mirror-symmetric; centre the arc on the side facing up.
 - **Painted round things in a stretched cell** (buttons in a 3 x 7 cm cell) come out oval: draw them round in metres.
@@ -447,6 +458,101 @@ area you are about to change.
   fixed angle, cut at the waist. Squash the hand's elevation from the shoulder toward a level plane instead.
 - **Godot's `play()` of the clip already playing does not restart it**: a test that plays a one-shot twice samples
   the idle the second time. Seek to 0.
+- **The step a one-shot ends in is a step like any other**: the figure went back to its loop and skipped the passes, so
+  for one frame the clip's bare pose showed (the head flicked 10 cm forward and back, a hand left its axe by half a
+  metre), and a fall held at its end dropped its posture in that frame. Gate a pass on "a clip holds the body"
+  (`KCharFigure._in_clip`), never on `player.is_playing()`: a finished or paused player still writes its pose at every
+  `advance`, and only `stop()` ends that (a pass that turns a joint would then add up). Lay one down who has fallen
+  already with `stay_at_end()`. `godot/tests/character/clip_end_test.gd` steps every one-shot through its end.
+- **The posture is for a body that carries itself**: kept on one who lies where a fall ended, it held the head 10 to 18 cm
+  off the ground (face down, the man's chest with it). `_let_go` takes it off as the trunk goes down and gives it back as
+  the body gets up. A cure for a jump has to end in the right pose, not only get there smoothly: compare the last frame
+  with the one from before the fix, from the side at ground level (from above the lift did not show).
+- **One who falls lies where the clip's actor lay, not on the ground**: the falls end a hand's breadth over it or in it
+  (`knock_down` 9 to 12 cm over, `dead` 8 to 19, a fighter's fall with the arms 33 cm up and the legs 14 cm in; along a
+  slope of 20 degrees 40 cm both ways), another way on each body. `kchar_lie.gd` lets the joints give until the *skin*
+  touches (not the colliders: they are round where a back is flat, and lie up to 7 cm deeper). For a host: keep one down
+  with `fig.looping` = the fall and its `loop_mode` LOOP_NONE; give a sloping ground in `fig.ground`; step it until
+  `fig.lying` (or `is_falling()` is over), then it may be left. One thrown loose: `KRagdoll.go_limp(dt)` in every step
+  once it has `settled`. One posed by hand: `KCharLie.settle(fig, ground)`; one lifted off its slope: `KCharLie.upright`;
+  one bound or sat up: `fig.picked_up()`.
+- **One who lies gets up through `fig.gets_up()`** (`kchar_rise.gd`), its node stood over its hips with `lying_yaw()`: a
+  get-up clip begins on its actor's back, and AnimationPlayer's own blend leads every joint through the *rest pose* (one
+  lying on the face went feet first half a metre into the ground; one thrown swung half round). Take the difference of
+  two far poses once and fade it: slerped afresh in every step, a turn near half a circle goes now round one way, now
+  round the other. Turn a knee or an elbow by its angle round the line from hip to foot, shoulder to hand.
+- **`seek()` right after `play()` poses the body at once, for a frame**: begin part-way into a clip with
+  `play_section(clip, from, -1.0, 0.0)`.
+- **A joint its clip has no track for stays as the passes left it** (75 of the 539 clips lack some: a fighter's fall the
+  shoulders, `walk_head_basket` the head, most `kk_*` half the spine): a pass that turns it turned it on again in every
+  step, so heads spun and the arms of one thrown stood straight up. `_unturn` puts it back first; a new pass that turns a
+  joint not in `LOOSE` adds it there, and one that moves a joint files it in `_shifted`.
+- **Never read a joint's scale back to write it again**: a rounding error a step grew into a head 18 m off (`KRagdoll`,
+  a body left lying in a ruin). Keep the size it began with.
+- **A seated clip sits on its actor's seat, and its name does not say on what**: `sit_floor` is a *chair's* (on the
+  ground the seat hangs 40 cm up), `sit_crosslegged` is the ground's (the knees 7 cm in it), `ual_sit` a stool's, up on
+  its toes and looking up; and a tall or a short build is 10 to 15 cm off again. One sat down on a thing goes through
+  `fig.sits_on(clip, high, back, room)` (`kchar_sit.gd`), which brings the seat, legs, feet and hands onto what is there.
+  Measure the skin against the thing itself (`tests/captive_seat_test.gd`) before believing a clip's name.
+- **One of a crowd who sits on the ground needs its host to say so** (Godot, `KratorSimCrowd`'s pool): `on_ground` true
+  in its entry beside a sitting `idle_clip` (`sit_crosslegged`; in `ual_sit_talk` the legs are then crossed too), and
+  on a slope `ground_up`, the ground's way up there. Without it they sit as on a chair: Skyroost's supper and the
+  nomads' camps hung 36 to 47 cm in the air. The figure's own call is `fig.sit_down(clip, seconds)`. A town's test
+  takes the height as it is drawn, far mesh or not, from `seat_of(entry)` in `tests/character/ground_sit_test.gd`.
+- **A cross-fade takes each joint the short way between two clips**, not the body: between standing and sitting on the
+  ground a foot went 20 cm through it and joints 80 cm in a step. No clip goes down or gets up, so the pose it was in
+  goes over into the clip's (`_go_from`, `_go_over`): hips and feet straight there, the legs bent between, all of it
+  along the way and the turn its node makes meanwhile. Straight in the world, one who turned as it sat had a knee swing
+  round.
+- **Put the next clip on before the node is moved and turned**: what goes over from the old pose starts from where that
+  was. A town turns a walker at once; turned first, one who got up spun a quarter round, sitting, in one step.
+- **On a stair the walk goes by the treads, not by the clock** (Godot, `kchar_climb.gd`): a walk is made for the level,
+  and on Skywatch's stairs the feet were up to half a metre in the stone before them or hung over the steps behind. The
+  host says each frame what is under one who walks there, `fig.climbs` (in a crowd's pool the entry's `climbs`, with
+  `exact_y` and a `world_pos` on the line through the middles of the treads): a stair's numbers or a slope's, no rays.
+  The clip is then as far on as its walker is, one tread a step, and a foot stays on its tread until it leaves it. The
+  light step does it, so it holds at every range. One who stops there to talk, or goes across, has both feet on one
+  tread.
+- **One whose feet go by where it is has to be there in that very frame, and to have steps of its own**: a town that
+  works out its people ten times a second moves a walker by hops of 12 cm, and the feet hop with it; a far figure that
+  shares its pose (`_far_pose`) has another's steps.
+- **What a ray meets on a stair may not be what is drawn**: Skywatch's flights are boxes to the eye and one smooth ramp
+  to a body, half a tread off. And a landing may reach out over the stair's last tread (by 30 and 54 cm on two of
+  them, until each flight was ended at its landing's edge): a foot in the middle of that tread was in the landing. Measure heel, ball and tip against the drawn boxes,
+  from end to end: `tests/skywatch_stairs_test.gd` has the town's builder draw each flight once more for them.
+- **Small treads are taken two at a time** (`climbs["two"]`; lofts and house stairs, and since 2026-12-27 the town's
+  own, all 16 to 22 cm high and 26 to 34 deep): one tread a step is a patter. The foot then has to clear the edge of the tread between, right before its
+  toes: it lifts twice as fast (`LIFTS_TWO`), and going up it is set down 5 cm nearer the edge (`BACK`), or its heel's
+  swing is in the riser; going down that would put its ball over the edge of an open house stair, but on treads that lie
+  over each other (`climbs["heels"]`) the heel needs it there too.
+- **A person's feet are placed by the floor they stand on, not by the town's bare ground** (`KCharFigure.foot_ik`, sim_crowd.gd
+  `_foot_ground_of`): paving lies a hand over the ground, and near the viewer everybody on it stood 5 cm in the stone.
+- **Two hands on one load want one turn of the trunk** (`_hands_lean`): turned for the hand that was worse off, then
+  for the other, the trunk of one behind a crate ended up bent to a side, and a hand up to 34 cm off its hold. It takes
+  the least turn that brings both within reach.
+- **A clip's pelvis may be turned 40 degrees from its chest and its knees** (`sit_crosslegged`): what is narrow and hangs
+  before or behind (an apron, a cloak) goes with the chest, what goes all round with the pelvis.
+- **What no clip moves (a second pair of arms, a beast's legs) has no pose of the clip's to turn from**: a pass that
+  moves it gives it a pose of its own, after the pass that sets it (`bring_own`).
+- **A clip's frame put on the bones by hand is the bare clip**: no pass has run (the posture, the hips of its build, the
+  arms out of the trunk, the cloth, the eyes), and what is aimed on top of it goes where that pose leads. A captive out
+  cold had the head bent over the back, or in the trunk, and the coat hung straight as on one who stands. One held still
+  is stepped as any other: `fig.hold_out_cold(clip, at)`, then `_process` each frame. Its head is let down from the
+  *chest* (55 degrees from its rest there puts the chin on it on every build), not aimed at the world's down. The next
+  `play()` is its coming to; posed anew at that moment, its coat flew up.
+- **`Skeleton3D.reset_bone_poses()` gives a figure the plain body's joints**: what its build moves (its height, a child's
+  years) is in the bones' *poses*, not in their rests. One tied up, carried or let go had the knees up to 13 cm off, and
+  kept them so until it was next dressed. `fig.rest_joints()`; or keep the places and put them back (`KRagdoll.stop`).
+- **NOTIFICATION_TRANSFORM_CHANGED comes later in the frame**: what a node carries along by it is not there yet when the
+  next line reads its bones. A raider put down (`KFightBody`, its figure on a holder of its own) lay near where he had
+  first fallen, 2.7 m under the ground. `set_notify_local_transform(true)`: that one is told at once.
+- **A player that is only sought never leaves a fade**: after `play(clip, 0.25)`, `seek()` moves the new clip and not the
+  fade, so the clip before shows at full weight until the new one ends (the Character Lab stood in its first clip
+  whatever was chosen). `player.stop()` first.
+- **An easing kept by the clip's own time takes a change of clip for time gone by** (`_body_fix`: every kept turn let go
+  in one step, a foot jumped 9 cm at the end of a climb): `play()` sets its clock to the new clip's position.
+- **Judge a jump by the steps before it, not by a distance alone**: a hand at the end of a swing goes 5 cm a step quite
+  smoothly. Compare a joint's step with its longest of the three before.
 - **Two `@src` clips side by side swapped places** when each was inserted by counting the clips built so far; give
   every clip a place (its source's index in the build order) and sort once.
 
@@ -741,9 +847,15 @@ section with the same number; section 13 is new. Entries already in this file ar
   to the limb; the limb's top when it points along it): `kchar_skirt.gd` `step()`.
 - **The full chain step costs ~10 ms per robe per frame in GDScript** (`_cloth_step`, even with cloth off: rigid hang, collide,
   layer; `_layered` 4 ms, `_collide` 2 ms) → never call it for crowd figures. Crowd tiers: capes lean in the shader from the
-  figure's own air (`KCharCape.sway`: one transform, two uniforms); chains turn at their top joint by the lean plus a closed-form
-  clear of raised legs, theta = atan2(ko, kd) + asin(r / rho) (`KCharFigure._chains_sway`, `_chain_leg_points`): 0.06 ms per robe
-  running, 0 standing (30 Hz cap, settled-air skip).
+  figure's own air (`KCharCape.sway`: one transform, two uniforms); chains are hung in closed form on the pose the clip has just
+  left, from the hips, or along the lap of one who sits or kneels (`KCharFigure._crowd_cloth`, `_chains_hang`, `_chains_lap`;
+  `godot/tests/character/CAPES.md`): 0.03-0.04 ms a step at the near pose, past it 0.01 standing and 0.03 walking.
+- **A crowd figure's coat hangs swept back with the legs bare in front, its trousers pinch to spikes at the shins** → a chain
+  left on the spine rides the clip's lean (about 17 degrees), and the push shader's leg capsules stay where the last full step
+  left them. A tier that moves the legs hangs the chains from the hips and sets the capsules too (`_caps_set`).
+- **Measure cloth cover as it is drawn** → the push shader moves the cloth after the skinning, so a ray test on the posed
+  vertices alone reads losses that are not there (a walker's kilt: 83 % posed, 96 % drawn). Put `kc_push` in the probe, or read
+  a frame.
 - **Leg-clearing measured against the skeleton's global REST throws robes off standing figures** → REST has the legs apart, so a
   standing figure's knees read as inside the robe. Gate leg-clearing by how far the thigh or shin is raised from hanging.
 - **Simulate a garment without touching its skin or material** → CPU particles write two small RGBF textures (displacement,

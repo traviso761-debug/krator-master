@@ -8,6 +8,7 @@ extends RefCounted
 ## 6. Smooth Ramp-Collided Spiral Stairways, Clean Carved Waterfall Spillways & 7 Aligned Helical Observation-Minarets.
 
 const SkywatchInteriors := preload("res://skywatch/sw_interiors.gd")
+const SkywatchTerrainFlora := preload("res://skywatch/sw_terrain_flora.gd")
 const SkywatchBeds := preload("res://skywatch/sw_beds.gd")
 const KratorVehiclesLoaderScript := preload("res://krator/vehicles_loader.gd")
 const KratorHeroStationRigScript := preload("res://krator/hero_station_rig.gd")
@@ -27,6 +28,13 @@ var _catalog_loader: RefCounted = null
 
 # Exact walkable waypoints exposed for the automated CharacterBody3D Walk Audit!
 var walk_audit_waypoints: Dictionary = {}
+
+# The stairs and bridges as they stand, for the town's people to go by (sw_ways.gd): {pts: the middle of each
+# from its foot up, in the town's own space, width, treads: how many are drawn on it, their tops at half a tread's height (0: it
+# is smooth)}
+var walkways: Array[Dictionary] = []
+
+const LAMPS_APART := 4.6         # metres between the lanterns by a long flight of steps
 
 var stats: Dictionary = {
 	"wings_and_halls": 0,
@@ -131,6 +139,31 @@ func _build_forecourt_and_bridge(root: Node3D, people_root: Node3D, placards_roo
 		_spawn_lantern(br_node, Vector3(-4.8, 5.7, zp), false)
 		_spawn_lantern(br_node, Vector3(4.8, 5.7, zp), false)
 
+	# 1b. The northern trail's bridge over the same stream, north-west of the cedar camp (SkywatchTerrainFlora.N_TRAIL)
+	var tb_node := Node3D.new()
+	tb_node.name = "NorthTrailBridge"
+	tb_node.position = Vector3(SkywatchTerrainFlora.N_BRIDGE_X, 0.0, 0.0)
+	root.add_child(tb_node)
+	var tz: Array[float] = SkywatchTerrainFlora.N_BRIDGE_Z
+	var ty: float = SkywatchTerrainFlora.N_BRIDGE_Y
+	var tw: float = SkywatchTerrainFlora.N_BRIDGE_HALF_M * 2.0
+	var t_mid: float = (tz[1] + tz[2]) * 0.5
+	var t_len: float = tz[2] - tz[1]
+	_add_box(tb_node, Vector3(0.0, ty - 0.3, t_mid), Vector3(tw, 0.6, t_len), "floor_flagstone", true)
+	for t_end: Array in [[tz[0], tz[1]], [tz[3], tz[2]]]:
+		var foot := Vector3(0.0, terrain.height_at(SkywatchTerrainFlora.N_BRIDGE_X, t_end[0]), t_end[0])
+		var head := Vector3(0.0, ty, t_end[1])
+		_add_walk_ramp(tb_node, foot, head, tw, "floor_flagstone")
+		for t_side: float in [-1.0, 1.0]:
+			var out := Vector3(t_side * (tw * 0.5 - 0.25), 0.85, 0.0)
+			_add_walk_ramp(tb_node, foot + out, head + out, 0.5, "marble")
+			_add_walk_ramp(tb_node, foot + out - Vector3(0.0, 0.42, 0.0), head + out - Vector3(0.0, 0.42, 0.0), 0.5, "marble")
+			_spawn_lantern(tb_node, head + out, false)
+	for t_side: float in [-1.0, 1.0]:
+		_add_box(tb_node, Vector3(t_side * (tw * 0.5 - 0.25), ty + 0.35, t_mid), Vector3(0.5, 1.0, t_len), "marble", true)
+		for zp: float in [-9.5, 0.0, 9.5]:
+			_add_box(tb_node, Vector3(t_side * 2.9, 0.6, t_mid + zp), Vector3(1.6, 4.2, 2.4), "band_brick", true)
+
 	# 2. Triumphal Priory Threshold Gate at z = +103.5 m (wide 9.6 m walkable central arch at the foot of the Mesa!)
 	var gate := Node3D.new()
 	gate.name = "PrioryThresholdGate"
@@ -162,7 +195,7 @@ func _build_forecourt_and_bridge(root: Node3D, people_root: Node3D, placards_roo
 
 	for pi: int in range(6):
 		var pang: float = TAU * float(pi) / 6.0 + 0.35
-		var ppos := Vector3(cos(pang) * 6.4, 4.62, 91.0 + sin(pang) * 6.4)
+		var ppos := Vector3(cos(pang) * 5.6, 4.62, 91.0 + sin(pang) * 5.6)      # (between the bowl and the carts' way)
 		_spawn_priest_figure(people_root, ppos, atan2(-cos(pang), -sin(pang)), ["robe_crimson", "robe_saffron", "robe_indigo"][pi % 3], pi % 2 == 0)
 
 	walk_audit_waypoints["forecourt"] = Vector3(9.0, 4.6, 91.0)
@@ -285,7 +318,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.build_teak_almirah(bgrp, Vector3(-29.1, 4.54, 65.8), PI * 0.5)
 
 	# --- 3. Internal Rock-Cut Porter Ramp-Stair (`x = -20.0, z = 44.0 -> 20.90, y = +4.52 -> +16.52 m`, flush with Vault slab!) ---
-	_build_straight_stair_flight(bgrp, Vector3(-20.0, 4.52, 44.0), Vector3(-20.0, 16.52, 20.90), 4.4, 34)
+	_build_straight_stair_flight(bgrp, Vector3(-20.0, 4.52, 44.0), Vector3(-20.0, 16.52, 20.90), 4.4, 68)
 	_add_box(bgrp, Vector3(-22.85, 14.0, 32.4), Vector3(0.85, 19.6, 24.4), "band_brick", true)
 	_add_box(bgrp, Vector3(-17.15, 14.0, 32.4), Vector3(0.85, 19.6, 24.4), "band_brick", true)
 	_add_walk_ramp(bgrp, Vector3(-20.0, 11.20, 44.0), Vector3(-20.0, 23.20, 20.90), 5.8, "rubble", true)
@@ -350,7 +383,7 @@ func _build_mesa_basement_undercroft(root: Node3D, _people_root: Node3D, placard
 	interiors.build_brass_chandelier(bgrp, Vector3(18.0, 23.45, 5.0), 3.6, 0.80, interior_lights, 1.75, false)
 
 	# --- 5. East Mesa Cloister Stairwell (`x = +26.0, z = +21.0 -> +39.42, y = +16.52 -> +28.02 m`, flush with Mesa landing!) ---
-	_build_straight_stair_flight(bgrp, Vector3(26.0, 16.52, 21.0), Vector3(26.0, 28.02, 39.42), 3.3, 28)
+	_build_straight_stair_flight(bgrp, Vector3(26.0, 16.52, 21.0), Vector3(26.0, 28.02, 39.42), 3.3, 64)
 	_add_box(bgrp, Vector3(26.0, 27.80, 40.3), Vector3(4.6, 0.44, 1.8), "floor_flagstone", true)
 	# Retaining shaft walls (`x = 23.80`, `x = 28.20`, flush with `y = 28.00 m` Mesa rim + side parapets stopping north of Torana!)
 	_add_box(bgrp, Vector3(23.80, 21.80, 29.8), Vector3(0.50, 12.4, 19.8), "band_brick", true)
@@ -540,12 +573,12 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	var hs_grp := Node3D.new()
 	hs_grp.name = "HillsideTerraceStairs"
 	root.add_child(hs_grp)
-	# 1. Lower East Stair (`~30.2 deg`): Forecourt `(-8.3, 4.52, 87.8)` -> Terrace I Landing `(-8.3, 11.52, 75.8)`
-	_build_straight_stair_flight(hs_grp, Vector3(-8.3, 4.52, 87.8), Vector3(-8.3, y1, 75.8), 2.8, 22)
-	# 2. Middle West Stair (`~29.5 deg`): Terrace I `(-31.1, 11.52, 78.8)` -> Terrace II Sundial Courtyard `(-31.1, 19.12, 65.4)`
-	_build_straight_stair_flight(hs_grp, Vector3(-31.1, y1, 78.8), Vector3(-31.1, y2, 65.4), 2.6, 22)
-	# 3. Upper East Stair (`~30.0 deg`): Terrace II `(-8.9, 19.12, 65.6)` -> Mesa Crown Plaza `(-8.9, 28.03, 50.2)` + flush Mesa landing!
-	_build_straight_stair_flight(hs_grp, Vector3(-8.9, y2, 65.6), Vector3(-8.9, 28.03, 50.2), 2.8, 25)
+	# 1. Lower East Stair (`~30.2 deg`): Forecourt `(-8.3, 4.52, 87.8)` -> Terrace I Landing `(-8.3, 11.52, 75.95)`
+	_build_straight_stair_flight(hs_grp, Vector3(-8.3, 4.52, 87.8), Vector3(-8.3, y1, 75.95), 2.8, 40)
+	# 2. Middle West Stair (`~29.5 deg`): Terrace I `(-31.1, 11.52, 78.8)` -> Terrace II Sundial Courtyard `(-31.1, 19.12, 65.6)`
+	_build_straight_stair_flight(hs_grp, Vector3(-31.1, y1, 78.8), Vector3(-31.1, y2, 65.6), 2.6, 44)
+	# 3. Upper East Stair (`~30.0 deg`): Terrace II `(-8.9, 19.12, 65.6)` -> Mesa Crown Plaza `(-8.9, 28.03, 50.55)` + flush Mesa landing!
+	_build_straight_stair_flight(hs_grp, Vector3(-8.9, y2, 65.6), Vector3(-8.9, 28.03, 50.55), 2.8, 50)
 	_add_box(hs_grp, Vector3(-8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
 
 	walk_audit_waypoints["hillside_terrace_1"] = Vector3(-20.5, y1 + 0.16, 69.5)
@@ -672,9 +705,9 @@ func _build_hillside_live_work_terraces(root: Node3D, _people_root: Node3D, plac
 	var ehs_grp := Node3D.new()
 	ehs_grp.name = "EastHillsideTerraceStairs"
 	root.add_child(ehs_grp)
-	_build_straight_stair_flight(ehs_grp, Vector3(8.3, 4.52, 87.8), Vector3(8.3, y1, 75.8), 2.8, 22)
-	_build_straight_stair_flight(ehs_grp, Vector3(31.1, y1, 78.8), Vector3(31.1, y2, 65.4), 2.6, 22)
-	_build_straight_stair_flight(ehs_grp, Vector3(8.9, y2, 65.6), Vector3(8.9, 28.03, 50.2), 2.8, 25)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.3, 4.52, 87.8), Vector3(8.3, y1, 75.95), 2.8, 40)
+	_build_straight_stair_flight(ehs_grp, Vector3(31.1, y1, 78.8), Vector3(31.1, y2, 65.6), 2.6, 44)
+	_build_straight_stair_flight(ehs_grp, Vector3(8.9, y2, 65.6), Vector3(8.9, 28.03, 50.55), 2.8, 50)
 	_add_box(ehs_grp, Vector3(8.9, 27.81, 48.8), Vector3(4.2, 0.44, 3.6), "floor_flagstone", true)
 
 	walk_audit_waypoints["east_terrace_1"] = Vector3(20.5, y1 + 0.16, 69.5)
@@ -797,7 +830,7 @@ func _build_sleeping_loft(parent: Node3D, kind: String, quilt_lo: String, quilt_
 	var sw: float = ix - sx0
 	var scx: float = (sx0 + ix) * 0.5
 	var rise: float = top - fl
-	var n_st: int = int(roundf(rise / 0.18))
+	var n_st: int = SkywatchBeds.treads(kind)
 	for i: int in range(n_st):
 		var t_i: float = (float(i) + 0.5) / float(n_st)
 		var ty: float = fl + rise * float(i + 1) / float(n_st) - 0.03
@@ -2169,15 +2202,15 @@ func _build_continuous_spire_stairways(root: Node3D) -> void:
 	st_grp.name = "SpirePilgrimStairways"
 	root.add_child(st_grp)
 
-	# Flight 1 (Rock-Cut South Mesa Canyon Stair): Forecourt `(0, 4.55, 84.5)` -> South Mesa Rim `(0, 28.03, 50.5)` (`34.6°` bedrock cleft!)
-	_build_straight_stair_flight(st_grp, Vector3(0.0, 4.55, 84.5), Vector3(0.0, 28.03, 50.5), 6.2, 44)
+	# Flight 1 (Rock-Cut South Mesa Canyon Stair): Forecourt `(0, 4.55, 84.5)` -> South Mesa Rim `(0, 28.04, 50.6)` (`34.6°` bedrock cleft!)
+	_build_straight_stair_flight(st_grp, Vector3(0.0, 4.55, 84.5), Vector3(0.0, 28.04, 50.6), 6.2, 132)
 	_add_box(st_grp, Vector3(0.0, 27.82, 48.8), Vector3(7.2, 0.44, 3.6), "floor_flagstone", true)
 
 	# Four Short Temple Plinth Flights (`y = +28.02 -> +31.25 m`) from the Mesa Cloister Court onto the Central Orrery Plinth (`S, N, E, W`)!
-	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, 28.2), Vector3(0.0, 31.25, 22.4), 6.0, 9)
-	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, -28.2), Vector3(0.0, 31.25, -22.4), 6.0, 9)
-	_build_straight_stair_flight(st_grp, Vector3(28.2, 28.02, 0.0), Vector3(22.4, 31.25, 0.0), 6.0, 9)
-	_build_straight_stair_flight(st_grp, Vector3(-28.2, 28.02, 0.0), Vector3(-22.4, 31.25, 0.0), 6.0, 9)
+	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, 28.2), Vector3(0.0, 31.25, 22.95), 6.0, 18)
+	_build_straight_stair_flight(st_grp, Vector3(0.0, 28.02, -28.2), Vector3(0.0, 31.25, -22.95), 6.0, 18)
+	_build_straight_stair_flight(st_grp, Vector3(28.2, 28.02, 0.0), Vector3(22.95, 31.25, 0.0), 6.0, 18)
+	_build_straight_stair_flight(st_grp, Vector3(-28.2, 28.02, 0.0), Vector3(-22.95, 31.25, 0.0), 6.0, 18)
 
 	# Flight 2 (Lower Tower Masonry Wall-Stair): Orrery Plinth `(-4/56*TAU, y=31.245, R=23.00)` -> Meridian Gallery `(-25..-28/56*TAU, y=53.000, R=20.60)`!
 	_build_helical_cliff_stair_smooth(st_grp, 31.245, 53.000, 20.60, 20.60, -4, -25, -28, 46, 3.20, 23.00, 20.60)
@@ -2186,18 +2219,34 @@ func _build_continuous_spire_stairways(root: Node3D) -> void:
 	_build_helical_cliff_stair_smooth(st_grp, 53.000, 77.125, 15.16, 14.72, 25, 2, -2, 50, 3.12, 20.60, 14.72)
 
 
+func _note_walkway(parent: Node3D, pts: PackedVector3Array, width: float, treads: int = 0) -> void:
+	var to_town := Transform3D()
+	var n: Node = parent
+	while n is Node3D:                   # (nothing is in the tree yet)
+		to_town = (n as Node3D).transform * to_town
+		n = n.get_parent()
+	walkways.append({"pts": to_town * pts, "width": width, "treads": treads})
+
+
+## p1: at the edge of the landing, or it reaches over the last treads. An even count, for the town's people take these two at a
+## time (sw_ways.gd); a step 16 to 18 cm high
 func _build_straight_stair_flight(parent: Node3D, p0: Vector3, p1: Vector3, width: float, steps: int) -> void:
+	_note_walkway(parent, PackedVector3Array([p0, p1]), width, steps)
 	var horiz := Vector3(p1.x - p0.x, 0.0, p1.z - p0.z)
 	var yaw_f: float = atan2(horiz.x, horiz.z)
 	var step_d: float = horiz.length() / float(steps)
+	var lamp_every: int = maxi(1, roundi(LAMPS_APART / step_d))
 
 	# Visual carved marble steps (non-colliding so discrete step corners NEVER snag the walker!)
 	for i: int in range(steps):
 		var t: float = (float(i) + 0.5) / float(steps)
 		var sp: Vector3 = p0.lerp(p1, t)
-		var tread := _add_box(parent, Vector3(sp.x, sp.y - 0.18, sp.z), Vector3(width, 0.36, step_d + 0.18), "marble_warm", false)
+		var tread := _add_box(parent, Vector3(sp.x, sp.y - 0.03, sp.z), Vector3(width, 0.06, step_d + 0.18), "marble_warm", false)
 		tread.rotation.y = yaw_f
-		if i % 7 == 0 and steps > 12:
+		# (its riser stands back under it, of a darker stone: from below, where no tread shows, the steps can still be told apart)
+		var riser := _add_box(parent, Vector3(sp.x, sp.y - 0.21, sp.z) + horiz.normalized() * 0.02, Vector3(width, 0.30, step_d + 0.14), "floor_flagstone", false)
+		riser.rotation.y = yaw_f
+		if i % lamp_every == 0 and horiz.length() > 2.0 * LAMPS_APART:
 			var side := Vector3(cos(yaw_f), 0.0, -sin(yaw_f)) * (width * 0.5 + 0.32)
 			_spawn_lantern(parent, sp + side + Vector3(0.0, 0.25, 0.0), true)
 			_spawn_lantern(parent, sp - side + Vector3(0.0, 0.25, 0.0), false)
@@ -2270,6 +2319,7 @@ func _build_helical_cliff_stair_smooth(
 	var st_ramp := SurfaceTool.new()
 	st_ramp.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var ramp_thick: float = 0.42
+	var way := PackedVector3Array()
 	for i: int in range(steps):
 		var t0: float = float(i) / float(steps)
 		var t1: float = float(i + 1) / float(steps)
@@ -2334,6 +2384,9 @@ func _build_helical_cliff_stair_smooth(
 		var p_a := Vector3(sin(ang0) * r_mid0, sy0, cos(ang0) * r_mid0)
 		var p_b := Vector3(sin(ang1) * r_mid1, sy1, cos(ang1) * r_mid1)
 		_add_walk_ramp(parent, p_a, p_b, width, "floor_flagstone", false)
+		if i == 0:
+			way.append(p_a)
+		way.append(p_b)
 
 		var ang_m: float = (ang0 + ang1) * 0.5
 		var dir_m := Vector3(sin(ang_m), 0.0, cos(ang_m))
@@ -2356,6 +2409,7 @@ func _build_helical_cliff_stair_smooth(
 	ramp_mi.mesh = st_ramp.commit()
 	ramp_mi.material_override = mat_lib.get_mat("floor_flagstone")
 	parent.add_child(ramp_mi)
+	_note_walkway(parent, way, width)
 
 
 # ---------------------------------------------------------------------------
@@ -2513,6 +2567,7 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 	st_trim.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_deck := SurfaceTool.new()
 	st_deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var way := PackedVector3Array([Vector3(0.0, y_a, -0.5 * horiz_len)])
 
 	for i: int in range(segs):
 		var u0: float = float(i) / float(segs)
@@ -2535,6 +2590,7 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 
 		# Smooth continuous physics ramp collider along walkway
 		_add_walk_ramp(bgrp, Vector3(0.0, yd0, z0), Vector3(0.0, yd1, z1), 3.8, "floor_flagstone", false)
+		way.append(Vector3(0.0, yd1, z1))
 
 		# Pitched seamless marble balustrades + brass coping following the deck slope
 		var dz: float = z1 - z0
@@ -2554,6 +2610,7 @@ func _build_flying_skybridge(parent: Node3D, id_s: String, name_s: String, p_fro
 			_spawn_lantern(bgrp, Vector3(1.78, ym + 1.04, zm), i == 21)
 
 	var mi_deck := MeshInstance3D.new()
+	_note_walkway(bgrp, way, 3.5)         # (between its balustrades)
 	mi_deck.name = "SkybridgeDeck"
 	mi_deck.mesh = st_deck.commit()
 	mi_deck.material_override = mat_lib.get_mat("floor_flagstone")

@@ -47,18 +47,22 @@ func take(p_holder: Node3D, p_fig: KCharFigure, p_who: String, p_ground: Callabl
 	pid = p_who
 	name = ("Fight_" + p_who).validate_node_name()
 	ground_y = p_ground
+	if fig != null:
+		fig.ground = ground_under
 	var at := holder.global_position if holder.is_inside_tree() else holder.position
 	position = at
 	yaw = holder.rotation.y
 	rotation = Vector3(0.0, yaw, 0.0)
-	# (whatever moves this node moves the figure's holder with it, the same frame: a body laid, carried or held by
-	# krator/party/kcaptives.gd is posed through this node, and its bones read back at once)
+	# (whatever moves this node moves the figure's holder with it, at once: a body laid, carried or held by
+	# krator/party/kcaptives.gd is posed through this node, and its bones read back in the same call. The engine tells of
+	# this node's own move at once, of one it makes with its parent only later in the frame)
 	set_notify_transform(true)
+	set_notify_local_transform(true)
 	return self
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_TRANSFORM_CHANGED:
+	if what == NOTIFICATION_TRANSFORM_CHANGED or (what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED and is_inside_tree()):
 		sync_holder()
 
 
@@ -96,6 +100,12 @@ func give_back() -> void:
 
 func feet() -> Vector3:
 	return global_position if is_inside_tree() else position
+
+
+## the ground under a point of the world, for its figure to lie on (KCharFigure.ground)
+func ground_under(p: Vector3) -> float:
+	var o := global_position - position
+	return (float(ground_y.call(p.x - o.x, p.z - o.z)) if ground_y.is_valid() else position.y) + o.y
 
 
 func go_to(points: Array, _then: Dictionary = {}) -> void:

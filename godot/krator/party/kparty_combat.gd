@@ -25,7 +25,8 @@ const PlayerAvatar := preload("res://krator/player_avatar.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const Lab := preload("res://character_lab.gd")      # its combat clips: the grounded knock-down, the spear's guard and thrusts
 
-const FALL_S := 1.7              # seconds a fall is played before the body is left as it lies
+const FALL_S := 1.7              # seconds a fall is played at least before the body is left as it lies ...
+const FALL_MAX_S := 5.0          # ... and at most: it is left once it has come to rest (KCharFigure.is_falling)
 # how one put out of the fight goes down: the grounded knock-down, or CMU's falls (clip pack cmu-moves). (KayKit's deaths end propped on the elbows, the head 0.55 m up: not these)
 const DEATH_CLIPS := ["knock_down", "cmu_fall_face_cut", "cmu_rug_pull_fall_cut"]
 const STEP_IN := 0.9             # how much farther than a strike's own reach a blow by hand may start: she steps in
@@ -59,7 +60,6 @@ const FALL_M := 1.2                # a drop deeper than this under the feet is a
 var known: Dictionary = {"party": {}, "foe": {}}     # side -> {record id: true}: the hazards each side has seen or felt
 var ragdolls: Dictionary = {}      # member -> KRagdoll: thrown loose, tumbling until it comes to rest
 const RAGDOLL_MPS := 3.0           # a knock-down harder than this (m/s at the chest) sends the body sprawling loose
-const RISE_S := 0.35               # come to rest, it goes from the way it lies into its get-up in this long
 const CLOTH_S := 1.5               # and what one who stays down wears falls for this long yet
 var _clock := 0.0
 
@@ -1790,11 +1790,15 @@ func unboard(m: Node3D) -> bool:
 		f.erase("aboard")
 		if fallen:
 			m.rotation = Vector3(0.0, m.rotation.y, 0.0)
-			# (it lies where it was laid; its fall clip, played once)
+			# (it lies where it was laid, as at its fall clip's end, at once: nothing steps it from here on)
 			var fg := m.get("fig") as KCharFigure
 			if fg != null and fg.player.has_animation("knock_down"):
+				if m is KFightBody:
+					(m as KFightBody).sync_holder()
 				fg.play("knock_down")
-				fg.player.get_animation("knock_down").loop_mode = Animation.LOOP_NONE
+				fg.player.play("knock_down", 0.0)
+				fg.stay_at_end()
+				fg._process(0.02)
 	var cf: Dictionary = by_member.get(c, {})
 	if not cf.is_empty():
 		_power(cf)
@@ -2412,10 +2416,14 @@ func step(dt: float) -> void:
 		elif not ai3.out and st3.knocked_out():
 			_down(f3, {}, "", "ko")              # (the pain, or too little blood: it passes out)
 		elif ai3.out:
-			if float(f3["down_t"]) > 0.0 and (f3["brain"] as KCombatBrain).state != KCombatBrain.State.DOWNED:
-				_pin_down(f3)
+			if float(f3["down_t"]) > 0.0 and (f3["brain"] as KCombatBrain).state != KCombatBrain.State.DOWNED and not f3.has("aboard"):
+				_pin_down(f3)                    # (not one slumped in a seat: it was laid flat there)
 			elif float(f3["down_t"]) > 0.0:
 				f3["down_t"] = float(f3["down_t"]) - dt
+				f3["fall_t"] = float(f3.get("fall_t", 0.0)) + dt
+				var fig3 := (f3["member"] as Node3D).get("fig") as KCharFigure
+				if float(f3["down_t"]) <= 0.0 and float(f3["fall_t"]) < FALL_MAX_S and fig3 != null and fig3.is_falling() and not ragdolls.has(f3["member"]):
+					f3["down_t"] = dt
 				if float(f3["down_t"]) <= 0.0:
 					director.unregister_fighter(f3["brain"] as KCombatBrain)    # it lies as it fell
 			if String(f3.get("ko", "")) != "":
@@ -2669,23 +2677,25 @@ func _lay(f: Dictionary) -> void:
 	rd.pose()
 
 
-## and gets up from there, wherever it may have been dragged since: its brain has the figure again, and the node goes where the get-up
-## has its hips over these
+## and gets up from how it lies there, wherever it may have been dragged since: its brain has the figure again, and the node goes where the
+## get-up has its hips over these (its fall, stopped as it was thrown, goes on no more)
 func _rise(f: Dictionary) -> void:
 	var m := f["member"] as Node3D
 	var fig := m.get("fig") as KCharFigure
 	var br := f["brain"] as KCombatBrain
 	var was := fig.skeleton.global_transform
+	fig.gets_up()
 	_put(f, (m.call("feet") as Vector3) - fig.hips_off(br.resolve_clip("ual_get_up")).rotated(Vector3.UP, m.rotation.y), m.rotation.y)
 	fig.stay_put(was)
-	fig.ease_from_here(RISE_S)
 	(ragdolls[m] as KRagdoll).stop()
 	ragdolls.erase(m)
+	fig.stay_at_end()
 	f.erase("loose")
 	br.drive_figure = true
 
 
-## the bones of the ones thrown loose, once everything that moves a node has: they are where their ragdoll is, in the world
+## the bones of the ones thrown loose, once everything that moves a node has: they are where their ragdoll is, in the world. One who stays
+## down goes limp there
 func _pose_ragdolls(dt: float) -> void:
 	for m_v: Variant in ragdolls:
 		var f: Dictionary = by_member.get(m_v, {}) if is_instance_valid(m_v) else {}
@@ -2696,11 +2706,14 @@ func _pose_ragdolls(dt: float) -> void:
 		f["lain"] = lain + dt if rd.settled else 0.0
 		if lain > CLOTH_S and ruins.is_empty():
 			continue
-		var still := lain > 0.0 and ruins.is_empty()
+		var still := lain > KRagdoll.LIMP_S and ruins.is_empty()
 		if not still:
 			if (m_v as Node3D).has_method("sync_holder"):
 				(m_v as Node3D).call("sync_holder")
-			rd.pose()
+			if (f["ai"] as KCombatAI).out:
+				rd.go_limp(dt)
+			else:
+				rd.pose()
 		((m_v as Node3D).get("fig") as KCharFigure).step_loose(clampf(dt, 0.0, 0.05), still)
 
 
@@ -2885,11 +2898,10 @@ func _wake(f: Dictionary) -> void:
 	var fig := m.get("fig") as KCharFigure
 	if fig != null:
 		fig.looping = br.idle_clip
-	# (straight into the get-up from where it lies: no second fall)
-	br.enter_downed(fig._clip if fig != null else "", "ual_get_up", 0.3, 0.9)
+	# (straight into the get-up from where it lies: the fall played over, for a frame, stood it up)
+	br.active_attack_link = {}
+	br._set_state(KCombatBrain.State.DOWNED, 0.9)
 	br._downed_phase = 1
-	br.state_time = 0.0
-	br.state_duration = 0.9
 	br.play_resolved_clip("ual_get_up")
 	st.stamina = maxf(st.stamina, 0.5 * st.max_stamina)
 	st.poise = maxf(st.poise, 0.5 * st.max_poise)
@@ -3201,9 +3213,8 @@ func _pin_down(f: Dictionary) -> void:
 	br.active_attack_link = {}
 	br.enter_downed("knock_down", "ual_get_up", 1e9, 0.65)
 	var fig := (f["member"] as Node3D).get("fig") as KCharFigure
-	if fig != null and fig._clip != "" and fig.player.has_animation(fig._clip):
-		fig.looping = fig._clip
-		fig.player.seek(fig.player.get_animation(fig._clip).length, true)
+	if fig != null:
+		fig.stay_at_end()
 
 
 ## a fighter is out of it: it falls and lies, and what was aimed at it is called off
@@ -3225,6 +3236,7 @@ func _down(f: Dictionary, by: Dictionary, zone: String, how: String = "dead") ->
 	f["ko_t"] = 0.0
 	f["dead"] = how != "ko"
 	f["down_t"] = FALL_S
+	f["fall_t"] = 0.0
 	if f.has("aboard"):
 		# (killed or knocked out in the seat: it slumps where it sits; its walker stands dead until another takes it off
 		# and sits there: unboard, then board)
