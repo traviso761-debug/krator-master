@@ -671,6 +671,15 @@ const SAY := {
 		["", "“My wife wrote it,” {he} says, and turns the paper round. “She says that I am not to read it out. I am to hold it up.”"],
 		["", "“Is it true that he says yes to everybody?” {he} asks. “Then one ought to think it over first.”"],
 	],
+	"sitter": [
+		["@vizier.divan", "“He is a great man,” {he} says. “He never stops writing. I have watched him for two years, and he has not turned a page.”"],
+		["@vizier.divan", "“I am next but four,” {he} says. “I have been next but four since the pears.”"],
+		["", "“It is about a wall,” {he} says. “It has fallen down by now.”"],
+		["", "“It is the benches,” {he} says. “One gets used to them. My grandson says that I have grown shorter.”"],
+		["", "“One ties a knot at the new month,” {he} says. “I have brought a cord of my own. Theirs are too short.”"],
+		["+EAT", "“Egg?” {he} asks. “One brings enough for two. One never knows.”"],
+		["+WAY", "“I have to be there at half past eight,” {he} says. “Otherwise there will be somebody in my place, with fewer knots.”"],
+	],
 	"stonesitter": [
 		["", "“The stone was my grandfather's,” {he} says. “He bought it for the view. Then they planted the tree.”"],
 		["", "“I come every day,” {he} says. “It is paid for.”"],

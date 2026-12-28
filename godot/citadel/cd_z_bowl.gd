@@ -565,8 +565,8 @@ static func _eye(z: Node3D, k: Cd) -> void:
 	k.sheet("sint", rows, true, -1.0)
 	z.grow().put("willow.g", Vector3(0, -6.62, 0), 0.9, 0.64)
 	k.sol_cyl(Vector3(0, -6.7, 0), 0.42, 6.0)
-	Garden.steam(z, Vector3(0, -6.7, 0), 2.7, {"n": 34, "size": 3.4, "up": 0.40, "a": 0.105, "life": 10.0})
-	Garden.steam(z, Vector3(0, -6.8, 0), 3.0, {"n": 26, "size": 1.8, "up": 0.22, "a": 0.13, "life": 7.0})
+	Garden.steam(z, Vector3(0, -6.7, 0), 2.7, {"n": 34, "size": 3.4, "up": 0.40, "a": 0.105, "life": 10.0, "level": -6.90})
+	Garden.steam(z, Vector3(0, -6.8, 0), 3.0, {"n": 26, "size": 1.8, "up": 0.22, "a": 0.13, "life": 7.0, "level": -6.90})
 	for j in 3:
 		k.flat("mist.%d" % (j + 1), Cd.ring(40, 6.35), -6.78 + 0.34 * j)
 	z.omni(Vector3(1.9, -6.2, 0.6), Color(1.0, 0.84, 0.62), 2.4, 9.0, Garden.EVE)

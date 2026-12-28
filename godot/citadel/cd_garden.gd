@@ -665,6 +665,13 @@ static func steam(z: Node3D, p: Vector3, wide: float, o := {}) -> GPUParticles3D
 	mm.disable_receive_shadows = true
 	mm.albedo_texture = _puff()
 	quad.material = mm
+	if o.has("level"):      # (over water, and how high that lies)
+		var w := ShaderMaterial.new()
+		w.shader = load("res://citadel/shaders/cd_puff.gdshader")
+		w.set_shader_parameter("puff", _puff())
+		w.set_shader_parameter("under", p.y - float(o["level"]))
+		w.set_shader_parameter("soft", minf(0.9, size * 0.30))
+		quad.material = w
 	g.draw_pass_1 = quad
 	z.add_child(g)
 	return g

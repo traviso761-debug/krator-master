@@ -1277,6 +1277,42 @@ def notes():
     save('pi_notes', c, 86)
 
 
+def pasted():
+    """window panes with paper money pasted over them, as the day comes through: where two lie over one another it is darker, and where three do it is a deep colour"""
+    src = np.asarray(Image.open(os.path.join(OUT, 'pi_notes.jpg')).convert('RGB'), float) / 255.0
+    W, H = 1024, 1536                                      # 1.2 by 1.8 metres
+    per = W / 1.2
+    tone = [(0.74, 0.88, 1.08), (1.15, 0.66, 0.50), (0.86, 0.64, 1.04), (1.05, 0.76, 0.82)]
+    big = [0.66, 0.84, 1.04, 1.40]
+    rng = np.random.default_rng(1742)
+    c = np.ones((H, W, 3)) * np.array([1.0, 0.95, 0.84])
+    over = np.zeros((H, W))
+    nh, nw = src.shape[0] / 4, src.shape[1] / 8
+    for coat in range(3):
+        gx, gy = (5, 4, 6)[coat], (4, 3, 4)[coat]
+        for j in range(gy):
+            for i in range(gx):
+                k = rng.choice(4, p=[0.30, 0.34, 0.22, 0.14])
+                q = rng.integers(8)
+                t = src[int(k * nh) + 4:int((k + 1) * nh) - 4, int(q * nw) + 4:int((q + 1) * nw) - 4]
+                w, h = int(0.15 * per * big[k] * 1.42), int(0.30 * per * big[k] * 1.42)
+                im = Image.fromarray((np.clip(t * np.array(tone[k]), 0, 1) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS)
+                al = Image.new('L', (w, h), 255)
+                ImageDraw.Draw(al).rectangle((0, 0, w - 1, h - 1), outline=214, width=3)
+                turn = rng.normal(0, 7) + (90 if rng.random() < 0.18 else 0)
+                im = im.rotate(turn, Image.BICUBIC, expand=True, fillcolor=(255, 255, 255))
+                al = al.rotate(turn, Image.BICUBIC, expand=True)
+                a = np.asarray(al, float) / 255.0
+                m = np.clip(np.asarray(im, float) / 255.0, 0.02, 1.0) ** 0.86 * 0.90
+                x0 = int((i + rng.uniform(0.0, 0.9)) * W / gx) - im.size[0] // 2
+                y0 = int((j + rng.uniform(0.0, 0.9)) * H / gy) - im.size[1] // 2
+                ix = np.ix_((np.arange(im.size[1]) + y0) % H, (np.arange(im.size[0]) + x0) % W)
+                c[ix] *= 1 - a[..., None] * (1 - m)
+                over[ix] += a > 0.5
+    c *= 1.0 + 0.05 * soft(H, W, 220, rng)[..., None]
+    save('gl_notes', np.clip(c, 0, 1) ** 0.92 * 255, 88)
+
+
 def thrown():
     """a laundry's wall, 10 m by 5 (it repeats sideways): white lime, and on it the blue that was left in the tub at the end of a week, thrown at it by the bucket. Each throw is a
     thin coat with a dark rim, tongues where it burst, drops flung further, and what ran down; where they lie over one another the blue is deeper"""
@@ -2320,7 +2356,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
+    'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_notes': pasted, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

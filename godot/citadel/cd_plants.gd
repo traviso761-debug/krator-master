@@ -67,7 +67,7 @@ const CARDS := {
 	# (from far off, and not all of it glad to be here)
 	"claw": ["card.flower.claw", 3, "tuft", 0.58, 0.52, 3, {}], "hand": ["card.flower.hand", 1, "tuft", 0.60, 0.54, 2, {}], "spiral": ["card.spiral", 3, "mat", 0.50, 0.50, 1, {"sway": 0.0}],
 	"aloe": ["card.flower.staraloe", 3, "tuft", 1.05, 0.74, 3, {"cells": [0, 1, 2, 4]}], "cushion": ["card.cushion.anemone", 3, "tuft", 0.34, 0.46, 3, {}], "pasque": ["card.pasque", 3, "tuft", 0.38, 0.38, 3, {}],
-	"cornlily": ["card.cornlily", 3, "tuft", 1.00, 0.66, 3, {}], "cobra": ["card.pitcher.cobra", 3, "tuft", 0.95, 0.52, 3, {}], "pitcher": ["card.pitcher.lace", 3, "tuft", 0.72, 0.60, 3, {}],
+	"cornlily": ["card.cornlily", 3, "tuft", 1.00, 0.66, 3, {}], "cornlily.d": ["card.cornlily", 3, "tuft", 1.00, 0.66, 3, {"tint": Vector3(0.62, 0.56, 0.54)}], "treelily.d": ["card.treelily", 3, "tuft", 0.85, 0.80, 3, {"tint": Vector3(0.66, 0.60, 0.58)}], "cobra": ["card.pitcher.cobra", 3, "tuft", 0.95, 0.52, 3, {}], "pitcher": ["card.pitcher.lace", 3, "tuft", 0.72, 0.60, 3, {}],
 	"photon": ["card.leaf.photonic", 1, "mat", 0.70, 0.70, 3, {}], "bromel": ["card.bromeliad", 1, "mat", 0.75, 0.75, 2, {}], "wine": ["card.wineweed", 3, "tuft", 0.95, 0.80, 3, {}],
 	"lobel": ["card.lobelarch", 3, "tuft", 1.05, 0.90, 3, {}], "peyote": ["card.peyote", 1, "mat", 0.44, 0.44, 1, {"sway": 0.0}], "lure": ["card.lure.flower", 3, "hang", 0.44, 0.40, 1, {}],
 	"orchid": ["card.orchid.dendrobium", 3, "tuft", 0.56, 0.46, 3, {}], "puya": ["card.puya", 3, "tuft", 1.80, 1.30, 3, {"cells": [6, 7, 8]}], "mistcup": ["card.mistcup", 3, "mat", 0.60, 0.60, 2, {}],

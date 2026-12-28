@@ -11,6 +11,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.96, 0.88)
+const NORTH := Color(0.86, 0.93, 1.0)
 const EVE := {"role": "eve", "by": 0.12}
 const DARK := "cu.#3b3630"
 const RED := "lw.#5d2f28"
@@ -22,6 +23,8 @@ const PX := 9.35            # the press: its screw stands here
 const PZ := 19.9
 const POLE := 4.86          # so high hang the poles
 const BLOCKS := 16
+const LIGHT := Rect2(1.20, 19.40, 4.90, 4.90)      # over the lines the roof is open, and a lid stands over the opening on posts: it keeps the rain out, and lets the wet out (cd_shell_temple.gd `_lid`)
+const UNDER := 7.34         # its underside
 const LONG := 2.16          # a block of the Song, and how wide
 const WIDE := 0.236
 ## what is hung up today: [the pole's x, the dye, from z, to z, how long at the most]
@@ -35,15 +38,19 @@ static func v2(x: float, y: float) -> Vector2:
 static func draw(z: Node3D, k: Cd) -> void:
 	var poly := Cd.rect2(-14.0, Z0, 14.0, Z1)
 	var r := {"id": "temple.mill", "poly": poly, "y": 0.0, "h": H, "c": v2(0, (Z0 + Z1) * 0.5), "b": Rect2(-14, Z0, 28, Z1 - Z0), "links": (Rooms.rec(z, "temple.mill") as Dictionary)["links"], "name": "the works"}
-	var glass := func(x: float) -> Dictionary: return {"x": x, "y": 2.1, "w": 0.95, "h": 1.7, "head": "persian", "n": 8, "orders": [[0.16, 0.05, "cu.sl"]], "rev": "pt.wh", "deep": 0.55, "sill": "cu.sl", "open": true}
+	var glass := func(x: float) -> Dictionary: return {"x": x, "y": 1.9, "w": 1.15, "h": 2.1, "head": "persian", "n": 8, "orders": [[0.16, 0.05, "cu.sl"]], "rev": "pt.wh", "deep": 0.55, "sill": "cu.sl", "open": true, "lamp": [NORTH, 0.75 if x > 0.0 else 0.70, 8.0, 0.6]}
 	r["walls"] = Rooms.walls(z, r, {"bands": [[0.0, 0.12, DARK, 0.03], [0.12, 1.08, RED], [1.08, 1.13, "pt.#1f1914"], [1.13, 99.0, "wipes"]], "wall": [], "door": {"w": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}, "g": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}}},
-		{"win": {3: [glass.call(0.0)], 0: [glass.call(-8.4), glass.call(8.4)]},
+		{"win": {3: [glass.call(0.0)], 0: [glass.call(-8.4), glass.call(8.4), glass.call(12.2)]},
 		"more": {0: [{"x": 0.0, "y": SHAFT - 0.42, "w": 0.84, "h": 0.84, "head": "circle", "n": 28, "orders": [[0.07, -0.04, "brass"]], "rev": "cu.sl", "deep": 0.66, "sill": ""}],
 			2: [{"x": 0.0, "y": SHAFT - 0.42, "w": 0.84, "h": 0.84, "head": "circle", "n": 28, "orders": [[0.07, -0.04, "brass"]], "rev": "cu.sl", "deep": 0.7, "sill": ""},
 				{"x": 3.35, "y": 0.95, "w": 3.6, "h": 4.1, "head": "round", "n": 16, "orders": [[0.26, 0.06, "cu.cm"]], "rev": "cu.cm", "deep": 0.7, "sill": "cu.sl"},
 				{"x": -3.35, "y": 0.95, "w": 3.6, "h": 4.1, "head": "round", "n": 16, "orders": [[0.26, 0.06, "cu.cm"]], "rev": "cu.cm", "deep": 0.7, "sill": "cu.sl"}]}})
-	Rooms.ceiling(z, r, poly, H, {"k": "beams", "beam": "beam.k", "board": "smok.w", "bracket": "beam.k", "gold": "beam.k", "gap": 1.75, "h": 0.30, "w": 0.22})
-	Rooms.shade_top(z, poly, H + 0.4)
+	var well := Cd.rect2(LIGHT.position.x, LIGHT.position.y, LIGHT.end.x, LIGHT.end.y)
+	Rooms.ceiling(z, r, poly, H, {"k": "beams", "beam": "beam.k", "board": "smok.w", "bracket": "beam.k", "gold": "beam.k", "gap": 1.75, "h": 0.30, "w": 0.22, "open": [well]})
+	for q: PackedVector2Array in Rooms.cut(Cd.inset(poly, -0.52), [well]):
+		(z.sh as Cd).flat("shade", q, H + 0.4, true)
+	k.prism("lw.#d6cfc0", well, H, 6.52, {"top": false, "bot": false, "in": true})
+	z.area(Vector3(LIGHT.get_center().x, UNDER - 0.10, LIGHT.get_center().y), Vector3(0.12, -1, 0.05), LIGHT.size.x - 1.5, LIGHT.size.y - 1.5, NORTH, 0.42, 9.0, {"role": "day", "gi": 1.4, "spec": 0.1, "shadow": true})
 	# the floor, and the tail water in its channel under a grating
 	for q: PackedVector2Array in Rooms.cut(poly, [Cd.rect2(-0.5, Z0 - 0.1, 0.5, Z1 + 0.1)]):
 		k.flat("flag.q", q, 0.0)
@@ -447,8 +454,10 @@ static func block(z: Node3D, k: Cd, j: int) -> String:
 	if k.has_part(nm):
 		return nm
 	var t := pow(j / float(BLOCKS - 1), 0.8)
-	var ground := Color("6e553e").lerp(Color("3a2a20"), minf(1.0, t * 1.6)) if j > 0 else Color("4a372a")
-	z.mats.call("like", "bl.%d" % j, "flag.c", {"lib": "wood.timber", "tint": ground.to_html(false), "metres": true, "size": Vector2(WIDE, LONG), "edge": Vector4(0.014, 0.022, 0.013, 0.020), "pitch": 0.0392, "high": 0.0265, "alike": 3.0, "tile": 1.3,
+	var ground := (Color("5b4b3d").lerp(Color("b59c7d"), pow(t, 1.1)) if j > 0 else Color("4d4034")).srgb_to_linear()      # (black pear wood that comes back, the more of it is worn away)
+	var a: Color = z.mats.call("avg", "wood.timber")
+	var by := 1.0 / maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722)
+	z.mats.call("like", "bl.%d" % j, "flag.c", {"lib": "wood.timber", "tint": Vector3(ground.r, ground.g, ground.b) * by, "gi": ground, "metres": true, "size": Vector2(WIDE, LONG), "edge": Vector4(0.014, 0.022, 0.013, 0.020), "pitch": 0.0392, "high": 0.0265, "alike": 3.0, "tile": 1.3,
 		"ink_k": 1.0 - smoothstep(0.05, 0.92, t), "spec": 0.42 if j < 2 else 0.30, "rough": 0.34 if j == 0 else lerpf(0.72, 0.36, t)})
 	var p := k.piece(nm, 60.0)
 	var h := WIDE * 0.5

@@ -327,7 +327,7 @@ static func wet(z: Node3D) -> void:
 	k.sol_box(o[0].x, 0.2, o[0].y, o[1].x, 1.0, o[2].y)      # (nobody is to go in: it is reserved)
 	k.flat("wa.foe", b, 0.09, true)
 	for q: Vector2 in [v2(-15.6, 14.4), v2(-12.4, 16.6)]:
-		Garden.steam(z, Vector3(q.x, 0.3, q.y), 4.0, {"n": 16, "size": 2.4, "up": 0.28, "a": 0.10, "life": 7.0, "col": Color(0.86, 1.0, 0.92), "far": 30.0})
+		Garden.steam(z, Vector3(q.x, 0.3, q.y), 4.0, {"n": 16, "size": 2.4, "up": 0.28, "a": 0.10, "life": 7.0, "col": Color(0.86, 1.0, 0.92), "far": 30.0, "level": 0.09})
 	for q: Array in [[-8.6, 9.0, 1.0], [-17.4, 9.0, 1.0]]:
 		k.put(Parts.glass_lamp(k, 2.6, 0.9, "g.oil", "brass"), Transform3D(Basis.IDENTITY, Vector3(q[0], 4.85, float(q[1]) + 0.9)))
 		z.omni(Vector3(q[0], 2.1, float(q[1]) + 0.9), WARM, 1.5, 8.5, {"gi": 1.4, "fog": 0.2, "role": "eve", "by": 0.7})

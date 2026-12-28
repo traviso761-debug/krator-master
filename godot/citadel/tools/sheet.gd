@@ -8,7 +8,9 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Cats := preload("res://citadel/cd_cats.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside"]
+const Beast := preload("res://citadel/cd_beast.gd")
+const Stable := preload("res://citadel/cd_guard_stable.gd")
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -438,3 +440,39 @@ func _fruit(k: Kit) -> void:
 	k.put(Parts.dish(k, "fruit", 0.24), Transform3D(Basis.IDENTITY, Vector3(0.55, 0.0, 0.62)))
 	k.put(Parts.dish(k, "fruit", 0.25), Transform3D(Basis.IDENTITY, Vector3(1.10, 0.0, 0.62)))
 	_look(Vector3(0.0, 1.15, 2.05), Vector3(0.0, 0.10, 0.0))
+
+
+## the stable's beasts, as cd_guard_stable.gd puts them together
+func _beast(k: Kit) -> void:
+	_one_beast(k, false, "pach.#8a7360", Transform3D(Basis(Vector3.UP, 0.75), Vector3(-1.9, 0, 0)), false)
+	_one_beast(k, false, "pach.#7d6a58", Transform3D(Basis(Vector3.UP, 2.0), Vector3(2.4, 0, -0.6)), true)
+	var s := 0.5
+	k.push(Transform3D(Basis(Vector3.UP, 0.3).scaled(Vector3.ONE * s), Vector3(0.6, 0, 2.3)))
+	Stable._natural(k, 41, 0.0)
+	Stable._body(k, "glyp", "pach.#a98a6c", false, "")
+	k.push(Transform3D(Basis.from_scale(Vector3.ONE * 1.12), Vector3(0, Stable.RIM + 0.14, Stable.R.z - 0.04)))
+	Beast.head(k, "pach.#a98a6c", "rope", false, true)
+	k.pop()
+	k.pop()
+	_look(Vector3(0.2, 1.7, 7.0), Vector3(0.2, 0.9, 0.0))
+
+
+func _one_beast(k: Kit, asleep: bool, skin: String, fr: Transform3D, wash: bool) -> void:
+	k.push(fr)
+	if wash:
+		Stable._washing(null, Kit.new(), k)
+	else:
+		Stable._natural(k, 903, 0.35)
+	Stable._body(k, "glyp", skin, asleep, "", "pach.w" if wash else "")
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, Stable.RIM + 0.10, Stable.R.z - 0.02)))
+	Beast.head(k, skin, "le.#5f381c", asleep)
+	k.pop()
+	k.pop()
+
+
+func _beastnear(k: Kit) -> void:
+	for q: Array in [[-0.95, 0.60, false], [0.10, 1.45, false], [1.10, 0.35, true]]:
+		k.push(Transform3D(Basis(Vector3.UP, q[1]), Vector3(q[0], 0.62, 0.0)))
+		Beast.head(k, "pach.#8a7360", "le.#5f381c", q[2])
+		k.pop()
+	_look(Vector3(0.1, 0.80, 2.5), Vector3(0.1, 0.60, 0.0))

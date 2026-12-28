@@ -6,7 +6,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float mean_l = 0.6;
-uniform vec3 tint = vec3(0.60, 0.54, 0.43);
+uniform vec3 tint = vec3(0.64, 0.605, 0.525);
 uniform vec3 press = vec3(9.35, 1.75, 19.0);
 uniform float wide = 3.9;
 uniform float low = 1.12;

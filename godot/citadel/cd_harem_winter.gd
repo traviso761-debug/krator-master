@@ -171,7 +171,7 @@ static func build(z: Node3D) -> void:
 		z.glass_sun("Slant%d" % int(-float(q[0])), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.55, Z0)), 1.5, 6.0, "gl_open", q[1], Vector3(X0, 0, Z0), Vector3(X1, 9.0, Z1), {"k": 0.0, "mean": Color(1.0, 0.93, 0.80), "back_r": 9.0, "sat": 1.0})
 	z.spot(Vector3(-9.9, 6.2, Z0 + 0.4), Vector3(-7.4, 0.0, -34.6), Color(1.0, 0.94, 0.82), 3.2, 17.0, 8.0, {"role": "day", "fog": 5.0, "edge": 1.4, "spec": 0.0, "gi": 0.3})
 	for q: Array in [[Vector3(-11.6, 0.4, -38.6), 2.4], [Vector3(-5.8, 0.4, -33.6), 2.4]]:
-		Garden.steam(z, q[0], q[1], {"n": 14, "size": 3.4, "up": 0.10, "a": 0.045, "col": Color(0.86, 0.95, 0.93), "life": 11.0, "far": 40.0})
+		Garden.steam(z, q[0], q[1], {"n": 14, "size": 3.4, "up": 0.10, "a": 0.045, "col": Color(0.86, 0.95, 0.93), "life": 11.0, "far": 40.0, "level": LEVEL})
 	z.thing({"id": "harem.winter.leaf", "p": Vector3(C.x, 8.0, C.y), "kind": "look", "reach": 11.0})
 	z.thing({"id": "harem.winter.ways", "p": Vector3(-0.3, 0.45, -27.9), "kind": "look", "reach": 2.2})
 	z.thing({"id": "harem.winter.reeds", "p": Vector3(-1.2, 1.6, -26.1), "kind": "look", "reach": 2.6})
@@ -782,6 +782,17 @@ static func _corner(z: Node3D, k: Cd) -> void:
 	k.pop()
 	k.pop()
 	z.thing({"id": "harem.winter.hair", "p": Vector3(-7.95, 1.5, Z1 - 0.1), "kind": "look", "reach": 1.8})
+	# ... and oil among the leaves, on iron stakes, so that what grows has the light behind it
+	var stake := "win_stake"
+	var p := k.piece(stake)
+	p.tube("iron", PackedVector3Array([Vector3(0, 0, 0), Vector3(0.012, 0.42, 0.0), Vector3(0, 0.90, 0)]), 0.0075, 6)
+	p.lathe("iron", PackedVector2Array([v2(0.0, 0.885), v2(0.060, 0.895), v2(0.072, 0.912), v2(0.066, 0.914), v2(0.0, 0.906)]), 16)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.906, 0)))
+	p.put_flat(_light(k), Transform3D.IDENTITY, k)
+	p.pop()
+	for q: Array in [[-17.3, -42.9], [-9.4, -45.0], [-1.1, -42.7], [1.6, -36.2], [-1.2, -30.3], [-17.6, -30.9], [-19.9, -37.4]]:
+		k.put(stake, Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 0.0, q[1])))
+		z.omni(Vector3(q[0], 1.36, q[1]), WARM, 2.3, 9.0, EVE.merged({"gi": 1.3, "fog": 0.5, "by": 0.0, "spec": 0.1}, true))
 	# a lamp at each of the two doors, low, for whoever comes late
 	for x: float in [-7.75, -0.35]:
 		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(x, 2.05 if x > -5.0 else 2.15, Z1)))
@@ -853,7 +864,20 @@ static func _grow(z: Node3D, k: Cd) -> void:
 			var p := v2(lerpf(X0, X1, i / 61.0), lerpf(Z0, Z1, j / 51.0))
 			row.append(Vector3(p.x, -0.028 + float(bank.call(p.x, p.y)) if p.distance_to(C) > WALK - 0.15 else -0.9, p.y))
 		rows.append(row)
-	k.sheet("soil.k", rows, false, -1.0)
+	for j in 51:      # (not under the water: what is seen in that is the room once more, and it is drawn there)
+		var i := 0
+		while i < 61:
+			var e := i
+			while e < 61:
+				var dry := true
+				for q: Vector3 in [rows[j][e], rows[j][e + 1], rows[j + 1][e], rows[j + 1][e + 1]]:
+					dry = dry and v2(q.x, q.z).distance_to(C) > POOL + 0.35
+				if not dry:
+					break
+				e += 1
+			if e > i:
+				k.sheet("soil.k", [(rows[j] as PackedVector3Array).slice(i, e + 1), (rows[j + 1] as PackedVector3Array).slice(i, e + 1)], false, -1.0)
+			i = e + 1
 	k.push(Transform3D.IDENTITY)
 	var x := X0 + 0.4
 	while x < X1 - 0.2:      # the ground is not seen
@@ -877,9 +901,9 @@ static func _grow(z: Node3D, k: Cd) -> void:
 				elif far < 0.75 or near_win:
 					g.put(["sprig.d", "sprig.d", "fern.d"][rng.randi() % 3], Vector3(p.x, y, p.y), INF, rng.randf_range(0.55, 0.85))
 				elif far > 2.1 and pick < 0.26:      # (at the back they stand as high as a child)
-					g.put(["paddle.d", "paddle.d", "lobelia", "treelily"][rng.randi() % 4], Vector3(p.x, y, p.y), INF, rng.randf_range(0.60, 0.95))
+					g.put(["paddle.d", "paddle.d", "lobelia", "treelily.d"][rng.randi() % 4], Vector3(p.x, y, p.y), INF, rng.randf_range(0.60, 0.95))
 				elif far > 1.2 and pick < 0.42:
-					g.put(["fern.d", "cornlily", "ferng.d"][rng.randi() % 3], Vector3(p.x, y, p.y), INF, rng.randf_range(1.05, 1.45))
+					g.put(["fern.d", "cornlily.d", "ferng.d"][rng.randi() % 3], Vector3(p.x, y, p.y), INF, rng.randf_range(1.05, 1.45))
 				elif pick < 0.10:
 					g.put("blood", Vector3(p.x, y, p.y), INF, rng.randf_range(0.75, 1.10))
 				elif pick < 0.50:

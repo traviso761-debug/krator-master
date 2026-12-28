@@ -23,6 +23,7 @@ uniform float rough_min = 0.2;
 uniform float spec = 0.35;
 uniform vec3 smoke = vec3(0.0);                // lamps burn under it: from this height (the zone's metres) it is brown, from that it is black; how much
 uniform float arm = 0.0;                       // ... and somebody scrubs it as high as they reach: so far apart are the places they stood in (metres)
+uniform vec3 rub = vec3(0.0);                  // large animals lean on it and scrape along: from this height to that one, and how much of the paint is gone
 uniform float hand = 0.0;                      // so high (metres) people go along it with a hand: there it is darker, and smooth
 varying float side;
 varying float tall;
@@ -69,6 +70,14 @@ void fragment() {
 		c *= mix(vec3(1.0), vec3(0.42, 0.285, 0.175), smoothstep(0.0, 0.55, s));
 		c = mix(c, vec3(0.0110, 0.0088, 0.0068) * (0.75 + 0.5 * l), smoothstep(0.28, 1.0, s));
 		r = mix(r, 0.60, s);
+	}
+	if (rub.z > 0.0) {
+		float b = smoothstep(rub.x - 0.10, rub.x + 0.30, tall + slow * 0.22) * (1.0 - smoothstep(rub.y - 0.45, rub.y + 0.08, tall + slow * 0.30));
+		float line = dot(textureLod(alb, vec2(uv.x * 0.11 + 0.2, uv.y * 1.7), 0.5).rgb, L) / mean_l * 0.6 + dot(textureLod(alb, vec2(uv.x * 0.31, uv.y * 4.1 + 0.4), 0.5).rgb, L) / mean_l * 0.4;
+		float gone = smoothstep(1.18, 0.74, line - slow * 0.25 + 0.50 * (1.0 - b)) * smoothstep(0.02, 0.35, b);
+		c = mix(c, below * clamp(0.55 + 0.45 * l, 0.4, 1.3) * (0.80 + 0.40 * line * 0.5), gone * rub.z);
+		c *= 1.0 - 0.22 * b * rub.z;
+		r = mix(r, 0.46, b * 0.7 * rub.z);
 	}
 	if (hand > 0.0) {
 		float d = (-UV.y - hand - 0.045 * sin(UV.x * 0.9 + 1.0) - slow * 0.07) / 0.060;

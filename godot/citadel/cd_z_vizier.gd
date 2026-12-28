@@ -15,10 +15,10 @@ const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Homes := preload("res://citadel/cd_yard_rooms.gd")
 const Seals := preload("res://citadel/cd_z_seals.gd")
 const Bath := preload("res://citadel/cd_bath_rooms.gd")
-const Bathing := preload("res://citadel/cd_z_bath.gd")
 const Stores := preload("res://citadel/cd_under_stores.gd")
 const Kitchen := preload("res://citadel/cd_z_kitchen.gd")
 const Ledgers := preload("res://citadel/cd_vizier_ledgers.gd")
+const Seven := preload("res://citadel/cd_vizier_seven.gd")
 const TALLOW := Color(1.0, 0.87, 0.68)
 const DAY := Color(0.97, 0.965, 1.0)
 const RED := Color(1.0, 0.25, 0.185)
@@ -28,7 +28,6 @@ const OAK := "oak"
 const DARK := "oak.d"
 const PEN := "pt.#1f1914"
 const MADDER := "pt.#5a1a17"
-const OWED := "lw.#643433"             # the small audience, as far as the paper: the red in which it is written what is owed
 const PAPER := "pp.#b9ab8c"
 const LINEN := "mu.#a89f8b"
 const EYE := Vector2(-16.9, -29.0)       # the nail
@@ -326,74 +325,18 @@ static func _thread(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ the small audience
 static func _divan(z: Node3D) -> void:
 	var k: Cd = z.k
-	var r := Rooms.dress(z, "vizier.divan", {"floor": {"key": "cu.sl"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, LIME]], "each": [{LIME: OWED}, {}, {}, {}], "door": {"o": FRAME},
-		"ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.8, "board": OAK, "h": 0.34, "w": 0.22}})
-	var x0 := -17.5
-	var x1 := -7.2
-	# the paper and its frame
-	k.quad("screen", Vector3(x1, 0.34, SCREEN), Vector3(x0, 0.34, SCREEN), Vector3(x0, 5.10, SCREEN), Vector3(x1, 5.10, SCREEN), Vector3(0, 0, -1))
-	z.sh.quad("shade", Vector3(-18.0, 0.0, SCREEN - 0.09), Vector3(-6.0, 0.0, SCREEN - 0.09), Vector3(-6.0, 6.0, SCREEN - 0.09), Vector3(-18.0, 6.0, SCREEN - 0.09), Vector3(0, 0, 1))
-	k.bx(DARK, -18.0, 0.0, SCREEN - 0.09, x1, 0.34, SCREEN + 0.05, 0.006)
-	k.bx(LIME, -18.0, 5.10, SCREEN - 0.09, -6.0, 6.0, SCREEN + 0.05, 0.0)
-	k.bx(LIME, -18.0, 0.34, SCREEN - 0.09, x0, 5.10, SCREEN + 0.05, 0.0)
-	k.bx(DARK, x1, 0.0, SCREEN - 0.10, x1 + 0.10, 5.10, SCREEN + 0.06, 0.006)
-	for i in 17:
-		var x := x0 + (x1 - x0) * i / 16.0
-		var w := 0.030 if i % 4 == 0 else 0.010
-		k.bx(DARK, x - w, 0.34, SCREEN - (0.075 if i % 4 == 0 else 0.032), x + w, 5.10, SCREEN - 0.006, 0.0)
-	for i in range(1, 12):
-		var y := 0.34 + 4.76 * i / 12.0
-		var w := 0.024 if i % 4 == 0 else 0.009
-		k.bx(DARK, x0, y - w, SCREEN - (0.070 if i % 4 == 0 else 0.028), x1, y + w, SCREEN - 0.008, 0.0)
-	k.sol_box(-18.0, 0.0, SCREEN - 0.10, x1 + 0.10, 6.0, SCREEN + 0.06)
-	k.put(Bathing._curtain(k, 1.08, 2.50, true), Transform3D(Basis(Vector3.UP, PI), Vector3(-6.55, 0, SCREEN)))
-	k.bx(LIME, -7.1, 2.52, SCREEN - 0.09, -6.0, 5.10, SCREEN + 0.05, 0.0)
-	for q: Array in [[-18.0, 5.10, -6.0, 6.0], [-18.0, 0.34, x0, 5.10], [-7.1, 2.52, -6.0, 5.10]]:
-		k.quad(OWED, Vector3(q[2], q[1], SCREEN - 0.094), Vector3(q[0], q[1], SCREEN - 0.094), Vector3(q[0], q[3], SCREEN - 0.094), Vector3(q[2], q[3], SCREEN - 0.094), Vector3(0, 0, -1))
-	# the room is red up to here; a few strokes went on behind the paper, and then the painter saw what stands there
-	for j: int in [1, 3]:
-		Sets.on(z, r, j, func(L: float) -> void:
-			var s := 1.0 if j == 1 else -1.0      # (the way to the screen, along the wall)
-			var from := -s * L * 0.5
-			var end := from + s * (SCREEN + 21.6)
-			k.skin(OWED, minf(from, end), maxf(from, end), 0.14, 6.0, [], 0.004)
-			var h := 0.14
-			var n := 0
-			while h < 5.99:      # (strokes of a broad brush, each ending where the arm ended, and ragged where it ran dry)
-				var h1 := minf(h + 0.075 + 0.085 * fposmod(n * 0.7549 + 0.3 * j, 1.0), 6.0)
-				var out := 0.05 + 0.75 * pow(fposmod(n * 0.6180 + 0.21 * j, 1.0), 2.6) * (1.0 if h < 4.4 else 0.4)
-				var up := 0.10 * out * sin(n * 1.7)
-				var pl := PackedVector2Array([v2(end, h)])
-				for i in 7:
-					var t := i / 6.0
-					pl.append(v2(end + s * (out * (1.0 - 0.10 * pow(absf(t - 0.5) * 2.0, 2.0)) + 0.030 * sin(i * 4.1 + n * 2.3) * (0.4 + out)), clampf(lerpf(h, h1, t) + up, 0.14, 6.0)))
-				pl.append(v2(end, h1))
-				k.plate(OWED, pl, 0.004 + 0.0003 * (n % 3))
-				h = h1
-				n += 1
-		)
-	z.thing({"id": "viz.divan.walls", "p": Vector3(-17.7, 1.6, SCREEN + 0.4), "kind": "look", "reach": 3.0})
+	var r := Rooms.dress(z, "vizier.divan", {"floor": {"key": "cu.sl"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, LIME]], "each": [{LIME: Seven.ink(0)}, {}, {}, {}], "door": {"o": FRAME},
+		"ceil": {"k": "flat", "key": LIME}})
+	Seven.draw(z, r)
 	# what one sees of the Vizier
-	z.spot(LAMP, Vector3(LAMP.x, 2.75, SCREEN), Color(1.0, 0.82, 0.55), 3.2, 9.5, 61.0, {"shadow": true, "att": 0.0, "edge": 0.35, "size": 0.012, "fog": 0.0, "nogi": true, "spec": 0.2, "name": "Lamp"})
-	z.area(Vector3(-12.35, 2.7, SCREEN - 0.16), Vector3(0, 0, -1), 10.0, 4.6, Color(1.0, 0.85, 0.62), 0.14, 12.0, {"gi": 1.2, "fog": 0.5})
+	z.spot(LAMP, Vector3(LAMP.x + 0.35, 2.20, SCREEN), Color(1.0, 0.82, 0.55), 3.2, 9.5, 51.0, {"shadow": true, "att": 0.0, "edge": 1.6, "size": 0.022, "fog": 0.0, "nogi": true, "spec": 0.2, "name": "Lamp"})
+	z.area(Vector3(Seven.CX, 2.1, SCREEN - 0.16), Vector3(0, 0, -1), 7.2, 3.3, Color(1.0, 0.85, 0.62), 0.42, 15.0, {"gi": 1.3, "fog": 0.7, "spec": 0.0, "shadow": true})
 	_doll(z, k)
-	# before it: a line one stays behind, a slot for paper, benches for those who come after
-	k.flat("mb.#4a1613", Cd.rect2(-17.4, -13.09, -6.6, -13.05), 0.003, true)
+	# before it: a line one stays behind, and a slot for paper
+	k.flat("mb.#5c1a16", Cd.rect2(Seven.CX - Seven.wide(4), -13.09, Seven.CX + Seven.wide(4), -13.045), 0.0085, true)
 	k.bx("iron", -12.75, 0.12, SCREEN - 0.125, -12.05, 0.27, SCREEN - 0.085, 0.004)
 	k.bx("void", -12.66, 0.185, SCREEN - 0.130, -12.14, 0.205, SCREEN - 0.120, 0.0)
-	for s: float in [-1.0, 1.0]:
-		var x := -12.0 + s * 5.55
-		k.sb(DARK, x - 0.24, 0.38, -20.4, x + 0.24, 0.44, -15.0, 0.008)
-		for i in 5:
-			k.bx(DARK, x - 0.18, 0.0, -20.2 + 1.25 * i, x + 0.18, 0.38, -20.11 + 1.25 * i, 0.0)
-	k.bx(DARK, -17.22, 0.58, -14.52, -16.58, 0.62, -13.88, 0.006)
-	for q: Array in [[-17.17, -14.47], [-16.68, -14.47], [-17.17, -13.98], [-16.68, -13.98]]:
-		k.bx(DARK, q[0], 0.0, q[1], float(q[0]) + 0.05, 0.58, float(q[1]) + 0.05, 0.0)
-	k.sol_box(-17.22, 0.0, -14.52, -16.58, 0.62, -13.88)
-	k.put(Bath.stem(k, 0.42), Transform3D(Basis.IDENTITY, Vector3(-16.95, 0.62, -14.28)))
-	k.lathe_at("bron", v2(-16.76, -14.04), PackedVector2Array([v2(0.085, 0.62), v2(0.088, 0.635), v2(0.074, 0.675), v2(0.040, 0.715), v2(0.016, 0.725), v2(0.014, 0.745), v2(0.0, 0.75)]), 18)
-	z.omni(Vector3(-16.7, 1.16, -14.2), TALLOW, 0.34, 4.0, {"gi": 0.6, "fog": 0.3, "flick": 0.3})
-	z.probe(Vector3(-12.0, 3.0, -16.0), Vector3(12.2, 6.2, 11.4), {"interior": true, "box": true, "off": Vector3(0.4, -1.2, -1.4)})
+	z.probe(Vector3(-12.0, 2.2, -16.05), Vector3(8.6, 4.7, 11.2), {"interior": true, "box": true, "off": Vector3(0.0, -0.8, 1.2)})
 	z.probe(Vector3(-12.0, 3.0, -7.9), Vector3(12.2, 6.2, 5.0), {"interior": true, "box": true, "off": Vector3(2.4, -1.0, 0.4)})
 	z.thing({"id": "viz.divan.shadow", "p": Vector3(-12.4, 2.4, SCREEN - 0.2), "kind": "look", "reach": 7.0})
 	z.thing({"id": "viz.divan.line_red", "p": Vector3(-12.0, 0.1, -13.06), "kind": "look", "reach": 2.0})

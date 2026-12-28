@@ -13,6 +13,8 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Fuel := preload("res://citadel/cd_yard_fuel.gd")
 const Homes := preload("res://citadel/cd_yard_rooms.gd")
+const Beast := preload("res://citadel/cd_beast.gd")
+const FOOT := "cu.#59534a"
 const WARM := Color(1.0, 0.80, 0.54)
 const DAY := Color(0.92, 0.96, 1.0)
 const EVE := {"role": "eve", "by": 0.0}
@@ -26,6 +28,7 @@ const SOUTH := 11.8
 const RUN := 12.95                                   # the runnel's middle
 const R := Vector3(1.20, 1.36, 1.52)                 # a beast's shell: half its width, its height over the rim, half its length
 const RIM := 0.70                                    # and how high it is carried
+const WASHED := Vector3(1.4, 0.0, 9.72)              # where one of them stands to be scrubbed
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -52,6 +55,9 @@ static func _house(z: Node3D) -> void:
 	var k: Cd = z.k
 	var P := Cd.rect2(X0, 0.0, X1, D)
 	var mid := (X0 + X1) * 0.5
+	# the blue, and what twenty tons of horn have made of it as far up as their backs
+	for q: Array in [["stall.d", "5a718a", 0.45, 1.70, 0.90], ["stall.u", "7893b2", 0.45, 1.95, 0.75], ["stall.p", "86a0bb", 0.55, 1.95, 0.95], ["stall.w", "7890aa", 0.35, 1.60, 0.85]]:
+		z.mats.call("like", q[0], "pq.#" + str(q[1]), {"rub": Vector3(q[2], q[3], q[4]), "below": Vector3(0.300, 0.235, 0.165), "flake": 0.13, "tile": 3.6})
 	var op := func(x: float, lit: float) -> Dictionary:
 		return {"x": x, "y": 5.15, "w": 1.7, "h": 1.5, "head": "trap", "orders": [[0.14, -0.03, "pt.bk"]], "rev": "pt.wh", "deep": 0.62, "open": true, "sill": "cu.sl", "lamp": [DAY, lit, 13.0, 0.6]}
 	var north: Array = []
@@ -61,7 +67,7 @@ static func _house(z: Node3D) -> void:
 	for i in range(1, 8):
 		south.append(op.call(-(bay(i) - mid), 1.1))
 	var r := Rooms.dress(z, "guard.stable", {
-		"bands": [[0.0, 0.30, "cu.bk", 0.03], [0.30, 1.35, "pq.#5a718a"], [1.35, 1.41, "beam", 0.03], [1.41, 99.0, "pq.#7893b2"]],
+		"bands": [[0.0, 0.30, FOOT, 0.03], [0.30, 1.35, "stall.d"], [1.35, 1.41, "beam", 0.03], [1.41, 99.0, "stall.u"]],
 		"door": {"o": {"w": 4.0, "h": 5.0, "head": "round", "n": 12, "orders": [[0.30, -0.05, "cu.gy"]], "rev": "cu.gy"}},
 		"at": {"guard.hay": {"w": 3.2, "h": 4.15, "head": "round", "n": 12, "orders": [[0.26, -0.04, "cu.gy"]], "rev": "cu.gy"}}}, {"win": {0: north, 2: south}})
 	z.thing({"id": "guard.stable.walls", "p": Vector3(bay(2), 2.5, 0.1), "kind": "look", "reach": 5.0})
@@ -96,11 +102,11 @@ static func _house(z: Node3D) -> void:
 	for w: float in [NORTH, SOUTH]:
 		k.bx("beam", X0 - 0.1, 7.08, w - 0.19, X1 + 0.1, 7.50, w + 0.19, 0.03)
 		for x: float in [X0, X1]:
-			k.bx("cal", x - 0.05 if x < 0.0 else x - 0.34, 6.62, w - 0.26, x + 0.34 if x < 0.0 else x + 0.05, 7.08, w + 0.26, 0.03)
+			k.bx("cu.#8f8678", x - 0.05 if x < 0.0 else x - 0.34, 6.62, w - 0.26, x + 0.34 if x < 0.0 else x + 0.05, 7.08, w + 0.26, 0.03)
 	for i in 28:
 		var x := X0 + 38.0 * (i + 0.5) / 28.0
 		k.bx("beam", x - 0.11, 7.50, -0.05, x + 0.11, 7.78, D + 0.05, 0.02)
-	k.flat("plank", P, 7.78, false)
+	k.flat("smok.w", P, 7.78, false)
 	Rooms.shade_top(z, P, 8.3)
 	# between two stalls a wall one can lean on
 	for i in range(1, 7):
@@ -109,17 +115,28 @@ static func _house(z: Node3D) -> void:
 			var b := NORTH - 0.34 if w == 0 else D
 			var x := X0 + BAY * i
 			for q: Array in ([[a, b]] if w == 0 else [[a, RUN - 0.38], [RUN + 0.38, b]]):
-				k.bx("pq.#7890aa", x - 0.13, 0.0, q[0], x + 0.13, 1.36, q[1], 0.0, "tb")
-				k.sweep("cal", PackedVector2Array([v2(x, q[0]), v2(x, q[1])]), PackedVector2Array([v2(0.16, 0.0), v2(0.17, 0.06), v2(0.12, 0.13), v2(0.0, 0.155), v2(-0.12, 0.13), v2(-0.17, 0.06), v2(-0.16, 0.0)]), 1.35, {"caps": true})
+				k.bx("stall.w", x - 0.13, 0.0, q[0], x + 0.13, 1.36, q[1], 0.0, "tb")
+				var n := maxi(1, roundi((float(q[1]) - float(q[0])) / 2.1))      # (elm on top of it, three fingers thick, for they gnaw)
+				for t in n:
+					var e0 := lerpf(q[0], q[1], float(t) / n)
+					var e1 := lerpf(q[0], q[1], float(t + 1) / n)
+					k.bx("oak", x - 0.175 - 0.004 * (t % 2), 1.355, e0 + 0.002, x + 0.175 + 0.003 * ((t + i) % 2), 1.430 + 0.005 * ((t + i) % 3), e1 - 0.002, 0.020)
 				k.sol_box(x - 0.15, 0.0, q[0], x + 0.15, 1.5, q[1])
 	# the bars: two poles, in iron hooks. Those of the stall whose tenant is out lie on the floor
 	for i in range(1, 8):
-		_bars(k, bay(i), SOUTH - 0.42, true)
-	for i: int in [3, 4, 5, 7]:
+		_bars(k, bay(i), SOUTH - 0.42, i != 2)
+	for i: int in [3, 4, 7]:
 		_bars(k, bay(i), NORTH + 0.42, i != 3)
+	# the calf has a board, for one can hardly step over it with a bucket; and beside the board a gap that is wide enough for a groom, and not for a calf
+	var x5 := bay(5)
+	for j in 2:
+		k.bx("scrub.d", x5 - BAY * 0.5 + 0.30, 0.015 + 0.255 * j, NORTH + 0.38, x5 + BAY * 0.5 - 1.50, 0.255 + 0.255 * j, NORTH + 0.43, 0.012)
+	for x: float in [x5 - BAY * 0.5 + 0.46, x5 - 0.2, x5 + BAY * 0.5 - 1.54]:
+		k.bx("beam", x - 0.05, 0.0, NORTH + 0.43, x + 0.05, 0.60, NORTH + 0.52, 0.01, "b")
+	k.sol_box(x5 - BAY * 0.5 + 0.30, 0.0, NORTH + 0.36, x5 + BAY * 0.5 - 1.49, 0.56, NORTH + 0.52)
 	# lamps of horn, and what the beasts make of the light by day
 	for i in 5:
-		Sets.hung(z, r, "glass", -14.0 + 7.0 * i, 0.0, 7.08, 2.75, 1.5, 10.0, {"s": 1.25, "glow": "g.amber", "key": "iron", "gi": 1.2, "fog": 0.8})
+		Sets.hung(z, r, "horn", -14.0 + 7.0 * i, 0.0, 7.08, 3.05, 1.7, 10.0, {"gi": 1.2, "fog": 0.8})
 	for x: float in [-13.0, 1.0, 12.5]:
 		z.probe(Vector3(x, 3.6, 9.0), Vector3(14.0 if x > -2.0 else 16.2, 8.4, 18.4), {"interior": true, "box": true})
 	z.dust(Vector3(-2.0, 3.0, 9.0), Vector3(34.0, 5.0, 12.0), 260, Color(1.0, 0.92, 0.74), 0.010)
@@ -139,27 +156,34 @@ static func _pier(k: Cd) -> String:
 	var sq := func(w: float) -> PackedVector2Array:
 		var c := w * 0.80
 		return PackedVector2Array([v2(-c, -w), v2(c, -w), v2(w, -c), v2(w, c), v2(c, w), v2(-c, w), v2(-w, c), v2(-w, -c)])
-	p.taper("cu.bk", sq.call(0.42), 0.0, sq.call(0.40), 0.34, {"top": true})
-	p.taper("pq.#86a0bb", sq.call(0.355), 0.34, sq.call(0.285), 6.25, {})
-	p.taper("cal", sq.call(0.30), 6.25, sq.call(0.40), 6.46, {"top": true, "bot": true})
+	p.taper(FOOT, sq.call(0.42), 0.0, sq.call(0.40), 0.34, {"top": true})
+	p.taper("stall.p", sq.call(0.355), 0.34, sq.call(0.285), 6.25, {})
+	p.taper("cu.#8f8678", sq.call(0.30), 6.25, sq.call(0.40), 6.46, {"top": true, "bot": true})
 	for q: Array in [[0.72, 6.46, 6.62], [1.02, 6.62, 6.80], [1.34, 6.80, 7.08]]:      # the corbels under the plate
 		p.bx("beam", -float(q[0]), q[1], -0.17, q[0], q[2], 0.17, 0.05)
 	return nm
 
 
+## two bars: the lower one under their chins, the upper one over their heads, so that they are looked at, and look, between the two
+const LOW_HIGH := [0.46, 1.42]
+
+
 static func _bars(k: Cd, x: float, w: float, up: bool) -> void:
 	var a := BAY * 0.5 - 0.36
 	for s: float in [-1.0, 1.0]:
-		for y: float in [0.66, 1.16]:
+		for y: float in LOW_HIGH:
 			k.tube("iron", PackedVector3Array([Vector3(x + s * (a + 0.03), y - 0.02, w + (0.10 if w > 9.0 else -0.10)), Vector3(x + s * (a - 0.02), y - 0.09, w), Vector3(x + s * (a - 0.02), y - 0.06, w + (-0.09 if w > 9.0 else 0.09)), Vector3(x + s * (a - 0.02), y + 0.05, w + (-0.10 if w > 9.0 else 0.10))]), 0.016, 6, true)
 	for j in 2:
-		var y := 0.66 + 0.50 * j
+		var y: float = LOW_HIGH[j]
+		var bent := 0.045 * sin(x * 3.1 + j * 2.0)      # (ash, split, not sawn; thinner in the middle, where chins and teeth have been at it)
 		if up:
-			k.tube("beam", PackedVector3Array([Vector3(x - a - 0.10, y, w), Vector3(x, y - 0.012, w), Vector3(x + a + 0.10, y, w)]), 0.055, 10, true)
+			k.tube("beam", PackedVector3Array([Vector3(x - a - 0.10, y, w), Vector3(x - a * 0.46, y + bent * 0.6, w)]), [0.040, 0.038], 9, true)
+			k.tube("scrub", PackedVector3Array([Vector3(x - a * 0.46, y + bent * 0.6, w), Vector3(x - a * 0.2, y + bent * 0.8 - 0.006, w), Vector3(x + a * 0.05, y + bent - 0.012, w), Vector3(x + a * 0.3, y + bent * 0.8 - 0.004, w), Vector3(x + a * 0.5, y + bent * 0.6, w)]), [0.0375, 0.031, 0.027, 0.032, 0.0375], 9)
+			k.tube("beam", PackedVector3Array([Vector3(x + a * 0.5, y + bent * 0.6, w), Vector3(x + a + 0.10, y, w)]), [0.038, 0.040], 9, true)
 		else:
-			k.tube("beam", PackedVector3Array([Vector3(x - a + 0.10, 0.056, w - 0.42 - 0.22 * j), Vector3(x + a - 0.15, 0.056, w - 0.55 + 0.05 * j)]), 0.055, 10, true)
+			k.tube("beam", PackedVector3Array([Vector3(x - a + 0.10, 0.042, w - 0.42 - 0.22 * j), Vector3(x + a - 0.15, 0.042, w - 0.55 + 0.05 * j)]), 0.040, 9, true)
 	if up:
-		k.sol_box(x - a, 0.5, w - 0.06, x + a, 1.24, w + 0.06)
+		k.sol_box(x - a, 0.4, w - 0.06, x + a, 1.50, w + 0.06)
 
 
 # ------------------------------------------------------------------ the beasts
@@ -232,7 +256,8 @@ static func _scutes(w: Cd, key: Callable, s := 1.0) -> void:
 
 
 ## what carries it: legs, belly, tail, the fringe of bosses round the rim. down: it is lying
-static func _body(w: Cd, trim: String, skin: String, down: bool, bow: String) -> void:
+static func _body(w: Cd, trim: String, skin: String, down: bool, bow: String, washed := "") -> void:
+	var from := w.buf(skin).u.size()
 	for i in 44:
 		var b := TAU * (i + 0.5) / 44.0
 		w.ball(trim, _at(0.0, b, 0.012) + Vector3(0, -0.01, 0), 0.098, 8, 0.86)
@@ -243,20 +268,15 @@ static func _body(w: Cd, trim: String, skin: String, down: bool, bow: String) ->
 	w.push(Transform3D(Basis.from_scale(Vector3(R.x * 0.86, 0.34 if not down else 0.55, R.z * 0.90)), Vector3(0, RIM, 0)))
 	w.lathe(skin, PackedVector2Array([v2(0.0, -1.0), v2(0.40, -0.92), v2(0.72, -0.69), v2(0.94, -0.34), v2(1.0, 0.0)]), 26)
 	w.pop()
+	Beast.plain(w, skin, from, 0.62)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
-			var c := Vector3(sx * 0.66, 0, sz * 0.86)
-			if down:
-				c = Vector3(sx * 0.80, -0.0, sz * 1.10 + 0.14)
-				w.push(Transform3D(Basis.from_scale(Vector3(1.0, 0.62, 1.55)), c))
-				w.ball(skin, Vector3(0, 0.22, 0), 0.24, 14, 1.0)
-				w.pop()
+			if down:      # (folded under it: what shows is an elbow and a row of hoofs)
+				w.push(Transform3D(Basis(Vector3.UP, sx * 0.30) * Basis(Vector3.RIGHT, 1.12).scaled_local(Vector3(1.0, 0.86, 1.0)), Vector3(sx * 0.80, 0.30, sz * 1.10 - 0.42)))
 			else:
-				Parts.turn(w, skin, [[0.0, 0.0], [0.255, 0.0], [0.275, 0.07], [0.215, 0.22], [0.225, 0.44], [0.31, 0.80]], 16, c)
-			for t in 3:
-				w.push(Transform3D(Basis.from_scale(Vector3(0.80, 0.70, 1.15)), c + Vector3((t - 1) * 0.145, 0.06, 0.24 if not down else 0.40)))
-				w.ball("cal.o", Vector3.ZERO, 0.085, 9)
-				w.pop()
+				w.push(Transform3D(Basis(Vector3.UP, sx * (0.16 if sz > 0.0 else 0.26)), Vector3(sx * 0.66, 0, sz * 0.86)))
+			Beast.lay(w, "fore" if sz > 0.0 else "hind", washed if washed != "" and sx > 0.0 else skin)
+			w.pop()
 	# the tail, in rings, and a ribbon round it: they will tie one to anything
 	for j in 8:
 		var t := j / 7.0
@@ -278,66 +298,6 @@ static func _body(w: Cd, trim: String, skin: String, down: bool, bow: String) ->
 				loop.append(q + Vector3(s * 0.17 * sin(t * PI), 0.19 + 0.085 * sin(t * TAU) * 0.8 + 0.04 * sin(t * PI), 0.0))
 			w.tube(bow, loop, [0.012, 0.020, 0.026, 0.030, 0.031, 0.031, 0.030, 0.027, 0.022, 0.017, 0.012], 6, true)
 			w.tube(bow, PackedVector3Array([q + Vector3(0, 0.19, 0.01), q + Vector3(s * 0.10, 0.06, 0.05), q + Vector3(s * 0.16, -0.10, 0.03)]), [0.014, 0.022, 0.024], 6, true)
-
-
-## the head, from the neck (the origin) forward along +z; asleep or not
-static func _head(w: Cd, skin: String, trim: String, collar: String, asleep: bool) -> void:
-	w.push(Transform3D(Basis(Vector3.RIGHT, 0.0 if asleep else 0.26), Vector3.ZERO))      # (it carries it low)
-	var dark := skin if skin.begins_with("hide.#5") else "hide.#4a3d33"
-	var rows: Array = []
-	for j in 12:
-		var t := j / 11.0
-		var hw: float = [0.31, 0.335, 0.350, 0.352, 0.338, 0.310, 0.278, 0.255, 0.243, 0.232, 0.205, 0.0][j]
-		var hh: float = [0.33, 0.375, 0.400, 0.405, 0.395, 0.372, 0.345, 0.320, 0.298, 0.272, 0.232, 0.0][j]
-		var row := PackedVector3Array()
-		for i in 29:
-			var b := TAU * i / 28.0
-			var low := maxf(0.0, -sin(b))
-			var cheek := 0.055 * exp(-pow((t - 0.40) / 0.16, 2.0) - pow((absf(wrapf(b - PI * 0.5, -PI, PI)) - 1.95) / 0.42, 2.0))      # the cheekbones come down over the jaw
-			var fold := 0.010 * sin(t * 46.0) * (1.0 - smoothstep(0.10, 0.34, t))
-			var q := pow(absf(cos(b)), 0.86) * signf(cos(b))
-			row.append(Vector3(q * (hw * (1.0 - 0.30 * low * low) + cheek + fold), sin(b) * (hh * (1.0 + 0.06 * low) + fold) - 0.05 * t, [0.0, 0.07, 0.15, 0.24, 0.34, 0.45, 0.56, 0.66, 0.74, 0.80, 0.832, 0.835][j] - 0.12))
-		rows.append(row)
-	w.sheet(skin, rows, true, 1.0)
-	for s: float in [-1.0, 1.0]:
-		var e := Vector3(s * 0.300, 0.075, 0.335)
-		w.ball(dark, e + Vector3(-s * 0.018, 0.0, 0.0), 0.046, 12, 0.8)      # a small eye, sunk, under a heavy lid
-		if not asleep:
-			w.ball("obs", e + Vector3(s * 0.010, -0.004, 0.010), 0.0235, 12)
-		var lid := PackedVector3Array()
-		for i in 9:
-			var a := lerpf(-1.25, 1.05, i / 8.0)
-			lid.append(e + Vector3(s * (0.012 + 0.012 * cos(a)), 0.034 * cos(a) + (0.004 if not asleep else -0.020), 0.056 * sin(a)))
-		w.tube(skin, lid, [0.008, 0.015, 0.019, 0.021, 0.021, 0.020, 0.017, 0.012, 0.006], 8)
-		w.push(Transform3D(Basis(Vector3.BACK, -s * 0.95) * Basis(Vector3.RIGHT, -0.75), Vector3(s * 0.285, 0.225, 0.02)))      # an ear, small and laid back
-		w.lathe(skin, PackedVector2Array([v2(0.022, -0.03), v2(0.042, 0.03), v2(0.040, 0.085), v2(0.016, 0.128), v2(0.0, 0.132)]), 10)
-		w.pop()
-		w.push(Transform3D(Basis(Vector3.BACK, s * 0.35).scaled_local(Vector3(0.024, 0.044, 0.018)), Vector3(s * 0.082, 0.030, 0.706)))      # a nostril
-		w.ball("hide.#17120f", Vector3.ZERO, 1.0, 10)
-		w.pop()
-		var lip := PackedVector3Array()      # where the mouth is shut: low, level, and it says nothing
-		for i in 9:
-			var t := i / 8.0
-			lip.append(Vector3(s * lerpf(0.0, 0.232, pow(t, 0.62)), -0.232 - 0.028 * t * t, 0.700 - 0.34 * t * t))
-		w.tube(dark, lip, 0.0055, 5)
-	for lv in 6:      # its cap of plates
-		var n: int = [4, 5, 4, 5, 4, 3][lv]
-		for i in n:
-			var u := (i - (n - 1) * 0.5) * 0.112
-			var t := (0.02 + 0.098 * lv + 0.12) / 0.955
-			var hh := lerpf(0.36, 0.33, clampf(t * 1.2, 0.0, 1.0)) if lv > 0 else 0.350
-			w.push(Transform3D(Basis(Vector3.BACK, -u * 2.0) * Basis(Vector3.RIGHT, 0.06 * lv), Vector3(u, hh * sqrt(maxf(0.1, 1.0 - pow(u / 0.36, 2.0))) - 0.035 * t + 0.020, -0.05 + 0.098 * lv)))
-			w.lathe(trim, PackedVector2Array([v2(0.064, -0.022), v2(0.061, 0.010), v2(0.046, 0.017), v2(0.020, 0.024), v2(0.0, 0.026)]), 7)
-			w.pop()
-	if collar != "":
-		var ring := PackedVector3Array()
-		for i in 33:
-			ring.append(Vector3(cos(TAU * i / 32.0) * 0.375, sin(TAU * i / 32.0) * 0.405 - 0.02, -0.03))
-		w.tube(collar, ring, 0.026, 8)
-		for i in 5:
-			var a := PI * 1.5 + (i - 2) * 0.26
-			w.ball("brass", Vector3(cos(a) * 0.395, sin(a) * 0.430 - 0.02, -0.01), 0.030, 10)
-	w.pop()
 
 
 ## a shell as it grows: plates of horn, every one a rosette, and moss on the north side of whoever has been standing about for long
@@ -394,14 +354,18 @@ static func _pine(k: Cd, rng: RandomNumberGenerator, h: float) -> void:
 static func _beasts(z: Node3D) -> void:
 	var k: Cd = z.k
 	var list: Array = []      # [body, head, phase, does it drink, asleep]
-	var skins: Array = ["hide", "hide.#7d6a58", "hide.#93795f"]
+	var skins: Array = ["pach.#8a7360", "pach.#7d6a58", "pach.#93795f"]
 	for i in range(1, 8):
 		var asleep := i == 3
-		var at := Vector3(bay(i) + 0.22 * sin(i * 2.7), -0.40 if asleep else 0.0, 15.42)
-		var fr := Transform3D(Basis(Vector3.UP, PI + 0.10 * sin(i * 1.9)), at)
+		var out := i == 2      # (it is Tuesday's, and Tuesday's is whichever they have got to)
+		var at := WASHED if out else Vector3(bay(i) + 0.22 * sin(i * 2.7), -0.40 if asleep else 0.0, 15.42)
+		var fr := Transform3D(Basis(Vector3.UP, PI * 0.5 - 0.05 if out else PI + 0.10 * sin(i * 1.9)), at)
 		var w := Cd.new()
-		_natural(w, 900 + i, [0.0, 0.18, 0.55, 0.30, 0.10, 0.42, 0.22, 0.06][i])
-		_body(w, "glyp", skins[i % 3], asleep, "")
+		if out:
+			_washing(z, k, w)
+		else:
+			_natural(w, 900 + i, [0.0, 0.18, 0.55, 0.30, 0.10, 0.42, 0.22, 0.06][i])
+		_body(w, "glyp", skins[i % 3], asleep, "", "pach.w" if out else "")
 		if i == 6:      # the Vizier's garden gate has been along it
 			for s: Array in [[0.0, 0.0075, 1.0], [0.030, 0.0045, 0.8], [-0.024, 0.0035, 0.55]]:
 				var line := PackedVector3Array()
@@ -413,13 +377,16 @@ static func _beasts(z: Node3D) -> void:
 				w.tube("horn", line, float(s[1]), 5, true)
 		var body: Node3D = z.mover("Dome%d" % i, w, fr)
 		var h := Cd.new()
-		_head(h, skins[i % 3], "glyp", "leath", asleep)
+		Beast.head(h, skins[i % 3], "le.#5f381c", asleep)
 		var neck := Vector3(0, RIM + 0.10, R.z - 0.02)
 		var head: Node3D = z.mover("Head%d" % i, h, fr * Transform3D(Basis.IDENTITY, neck))
-		list.append([body, head, i * 1.37, not asleep, asleep, fr, neck])
-		k.sol_box(at.x - R.x, 0.0, at.z - R.z, at.x + R.x, 2.0, at.z + R.z)
+		list.append([body, head, i * 1.37, not asleep and not out, asleep, fr, neck])
+		if out:
+			k.sol_box(at.x - R.z - 0.5, 0.0, at.z - R.x, at.x + R.z + 0.5, 2.0, at.z + R.x)
+		else:
+			k.sol_box(at.x - R.x, 0.0, at.z - R.z, at.x + R.x, 2.0, at.z + R.z)
 		k.put(_straw(k, i % 3), Transform3D(Basis(Vector3.UP, i * 1.3), Vector3(bay(i), 0.004, 15.7)))
-		z.thing({"id": "guard.stable.dome%d" % i, "p": Vector3(at.x, 1.7, at.z - 0.7), "kind": "look", "reach": 5.0})
+		z.thing({"id": "guard.stable.dome%d" % i, "p": Vector3(at.x, 1.7, at.z) + (Vector3(0.7, 0, 0) if out else Vector3(0, 0, -0.7)), "kind": "look", "reach": 5.0})
 	# and the oldest: bigger, with a garden on it, which nobody brushes off any more
 	var at4 := Vector3(bay(4) + 0.1, 0.0, 2.62)
 	var big := Transform3D(Basis(Vector3.UP, -0.10).scaled(Vector3(1.12, 1.15, 1.10)), at4)
@@ -428,7 +395,7 @@ static func _beasts(z: Node3D) -> void:
 	rng.seed = 77
 	_shell(m, 40, 12, 0.0, func(_i: int, _j: int) -> String: return "glyp")
 	_scutes(m, func(_b: float, a: float) -> String: return "moss" if rng.randf() < 0.75 * smoothstep(0.7, 1.35, a) else "glyp", 1.06)
-	_body(m, "glyp", "hide.#6f6254", false, "")
+	_body(m, "glyp", "pach.#6f6254", false, "")
 	for i in 34:
 		var fr := _on(rng.randf_range(0.95, 1.5), rng.randf() * TAU, 0.0)
 		m.push(fr * Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
@@ -442,7 +409,7 @@ static func _beasts(z: Node3D) -> void:
 	_pine(m, rng, 0.19)
 	m.pop()
 	var mh := Cd.new()
-	_head(mh, "hide.#6f6254", "glyp", "", false)
+	Beast.head(mh, "pach.#6f6254", "", false)
 	list.append([z.mover("Mountain", m, big), z.mover("MountainHead", mh, big * Transform3D(Basis.IDENTITY, Vector3(0, RIM + 0.06, R.z - 0.02))), 4.0, false, false, big, Vector3(0, RIM + 0.06, R.z - 0.02)])
 	k.sol_box(at4.x - 1.35, 0.0, at4.z - 1.7, at4.x + 1.35, 2.2, at4.z + 1.7)
 	k.put(_straw(k, 0), Transform3D(Basis(Vector3.UP, 0.4), Vector3(bay(4), 0.004, 2.7)))
@@ -467,27 +434,62 @@ static func _beasts(z: Node3D) -> void:
 			(q[1] as Node3D).transform = fr * Transform3D(Basis(Vector3.UP, look) * Basis(Vector3.RIGHT, nod), (q[6] as Vector3) + Vector3(0, 0.008 * br, 0)))
 
 
-## a bed of straw, 4.4 by 4.6, thicker where nobody lies
+## one of them in the lane, half washed: as far as they have come its plates are brown and shine, and beyond that they are the colour of the road
+static func _washing(_z: Node3D, k: Cd, w: Cd) -> void:
+	var wet := func(b: float, a: float) -> bool:      # (they do the one side first, from the top)
+		return cos(b) > -0.10 + 0.16 * sin(a * 7.0) + 0.10 * sin(a * 17.0 + 1.0) - 0.55 * smoothstep(0.9, 1.5, a)
+	_shell(w, 40, 12, 0.0, func(i: int, j: int) -> String: return "glyp.w" if wet.call(TAU * (i + 0.5) / 40.0, (j + 0.5) / 12.0 * PI * 0.5) else "glyp")
+	_scutes(w, func(b: float, a: float) -> String: return "glyp.w" if wet.call(b, a) else "glyp")
+	Beast.lather(w, func(u: float, v: float) -> Transform3D:
+		var q := _on(lerpf(1.34, 0.06, v), lerpf(-1.30, 1.62, u), 0.026)
+		return Transform3D(Basis(q.basis.x, q.basis.z, -q.basis.y), q.origin), 96, 64, 31, 0.50, 0.075, Vector2(0.085, 0.21), -0.004)
+	# the ground is wet as far as the runnel
+	_z.mats.call("like", "spilt.stable", "spilt", {"at": Vector4(WASHED.x - 0.1, WASHED.z + 0.25, 2.55, 1.75)})
+	k.flat("spilt.stable", Cd.rect2(WASHED.x - 4.1, NORTH + 0.02, WASHED.x + 4.0, SOUTH - 0.01), 0.004, true)
+	for q: Array in [[-0.4, 1.22, 3.2, 1.0, 7], [0.9, -1.52, 2.4, 1.1, 8]]:
+		Beast.lather(k, func(u: float, v: float) -> Transform3D: return Transform3D(Basis.IDENTITY, WASHED + Vector3(float(q[0]) + (u - 0.5) * float(q[2]), 0.004, float(q[1]) + (v - 0.5) * float(q[3]))), 60, 32, int(q[4]), 0.44, 0.030, Vector2(0.11, 0.17), -0.002)
+	for q: Array in [[1.95, -1.55], [-2.05, 0.95]]:
+		k.put(Shed.bucket(k, "copp"), Transform3D(Basis(Vector3.UP, float(q[0])), WASHED + Vector3(q[0], 0.004, q[1])))
+		k.sol_cyl(WASHED + Vector3(q[0], 0.0, q[1]), 0.18, 0.4)
+	k.push(Transform3D(Basis(Vector3.UP, 0.05), WASHED + Vector3(-1.05, 0.0, -1.58)))      # to stand on
+	for s: float in [-1.0, 1.0]:
+		k.bx("scrub.d", s * 0.52 - 0.025, 0.0, -0.15, s * 0.52 + 0.025, 0.40, 0.15, 0.006, "b")
+	k.bx("scrub.d", -0.66, 0.40, -0.16, 0.66, 0.44, 0.16, 0.006)
+	k.sol_box(-0.66, 0.0, -0.16, 0.66, 0.44, 0.16)
+	k.pop()
+
+
+## a bed of straw, 4.0 by 3.6, lain flat in the middle
 static func _straw(k: Cd, j: int) -> String:
 	var nm := "straw_bed_%d" % j
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 0.0)
-	var n := 40
+	const N := 60
+	var far := func(a: float) -> float: return 1.0 + 0.11 * sin(a * 2.0 + j * 1.7) + 0.075 * sin(a * 3.0 + j * 2.9) + 0.035 * sin(a * 7.0 + j) + 0.02 * sin(a * 13.0 + j * 5.0)
+	var high := func(a: float, t: float) -> float:      # (lain flat in the middle, pushed up round it)
+		return (0.055 + 0.105 * exp(-pow((t - 0.72) / 0.20, 2.0)) * (0.75 + 0.45 * sin(a * 3.0 + j * 1.3) + 0.25 * sin(a * 8.0 - j)) + 0.018 * sin(a * 17.0 + t * 23.0)) * sqrt(maxf(0.0, 1.0 - pow(t, 6.0)))
 	var rows: Array = []
-	for i in 9:
-		var t := i / 8.0
+	for i in 14:
+		var t := i / 13.0
 		var row := PackedVector3Array()
-		for q in n + 1:
-			var a := TAU * (q % n) / n
-			var e := 1.0 + 0.07 * sin(a * 5.0 + j) + 0.05 * sin(a * 11.0 + j * 2.0) + 0.03 * sin(a * 23.0)
-			row.append(Vector3(cos(a) * 2.15 * t * e, (0.075 + 0.05 * sin(a * 3.0 + j + t * 5.0)) * pow(maxf(0.0, 1.0 - pow(t, 5.0)), 0.5) * lerpf(0.4, 1.0, t), sin(a) * 1.95 * t * e))
+		for q in N + 1:
+			var a := TAU * (q % N) / N
+			var e: float = far.call(a)
+			row.append(Vector3(cos(a) * 1.98 * t * e, float(high.call(a, t)), sin(a) * 1.80 * t * e))
 		rows.append(row)
+	var hay := p.buf("hay")
+	var first := hay.v.size()
 	p.sheet("hay", rows, true, 1.0)
-	for i in 46:
-		var a := i * 2.399
-		var d := 2.1 * sqrt((i + 0.5) / 46.0) + 0.12
-		p.put_flat(_wisp(k, i % 3), Transform3D(Basis(Vector3.UP, i * 1.9), Vector3(cos(a) * d, 0.05 * (1.0 - d / 2.6), sin(a) * d * 0.92)), k)
+	for i in range(first, hay.v.size()):      # (as it was shaken out, and not in rings)
+		hay.u[i] = v2(hay.v[i].x, hay.v[i].z).rotated(0.7 + j * 1.1)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 410 + j
+	for i in 290:      # and it does not end anywhere: it becomes less
+		var a := rng.randf() * TAU
+		var t := sqrt(rng.randf()) * 0.98 if i < 150 else 0.93 + 0.13 * -log(maxf(0.02, rng.randf())) * (0.55 + 0.45 * sin(a * 3.0 + j * 2.0) * sin(a * 5.0 + 1.0))
+		var e: float = far.call(a)
+		p.put_flat(_wisp(k, i % 3), Transform3D(Basis(Vector3.UP, i * 1.9) * Basis(Vector3.RIGHT, 0.10 * sin(i * 2.3)), Vector3(cos(a) * 1.98 * t * e, float(high.call(a, minf(t, 0.985))) if t < 1.0 else 0.0, sin(a) * 1.80 * t * e)), k)
 	return nm
 
 
@@ -526,13 +528,13 @@ static func _nursery(z: Node3D) -> void:
 	var w := Cd.new()
 	w.push(Transform3D(Basis.from_scale(Vector3.ONE * s), Vector3.ZERO))
 	_natural(w, 41, 0.0)
-	_body(w, "glyp", "hide.#a98a6c", false, "")
+	_body(w, "glyp", "pach.#a98a6c", false, "")
 	w.pop()
 	var fr := Transform3D(Basis(Vector3.UP, 0.42), c)
 	var body: Node3D = z.mover("Calf", w, fr)
 	var h := Cd.new()
 	h.push(Transform3D(Basis.from_scale(Vector3.ONE * s * 1.12), Vector3.ZERO))
-	_head(h, "hide.#a98a6c", "glyp", "rope", false)
+	Beast.head(h, "pach.#a98a6c", "rope", false, true)
 	h.pop()
 	var neck := Vector3(0, RIM + 0.14, R.z - 0.04) * s
 	var head: Node3D = z.mover("CalfHead", h, fr * Transform3D(Basis.IDENTITY, neck))
@@ -546,10 +548,7 @@ static func _nursery(z: Node3D) -> void:
 		body.transform = f2 * Transform3D(Basis.from_scale(Vector3(1.0, 1.0 + 0.014 * sin(now * 1.7), 1.0)), Vector3.ZERO)
 		head.transform = f2 * Transform3D(Basis(Vector3.UP, 0.30 * sin(now * 0.61)) * Basis(Vector3.RIGHT, 0.10 * sin(now * 0.97)), neck))
 	k.put(_straw(k, 1), Transform3D(Basis(Vector3.UP, 2.1).scaled(Vector3(0.86, 1.0, 0.86)), Vector3(bay(5) - 0.2, 0.004, 2.9)))
-	for s2: float in [-1.0, 1.0]:
-		k.sb("plank", c.x + 1.55 + s2 * 0.62 - 0.03, 0.0, c.z - 0.75, c.x + 1.55 + s2 * 0.62 + 0.03, 0.42, c.z - 0.45, 0.004)
-	k.sb("plank", c.x + 0.72, 0.42, c.z - 0.76, c.x + 2.38, 0.46, c.z - 0.44, 0.005)
-	k.put(Shed.basket(k, "melon", 0.20), Transform3D(Basis.IDENTITY, Vector3(c.x + 0.75, 0.01, c.z + 1.55)))
+	k.put(Shed.basket(k, "root", 0.20), Transform3D(Basis.IDENTITY, Vector3(c.x + 0.75, 0.01, c.z + 1.55)))
 	k.put(Shed.bucket(k, "copp"), Transform3D(Basis.IDENTITY, Vector3(c.x + 1.3, 0, c.z + 1.4)))
 	z.thing({"id": "guard.stable.calf", "p": c + Vector3(0, 0.9, 0.3), "kind": "look", "reach": 4.0})
 	z.use(c + Vector3(0.75, 0.3, 1.55), "Give it a piece of melon", func() -> bool:
@@ -581,6 +580,10 @@ static func _store(z: Node3D) -> void:
 	k.sheet("hay", heap, false, -1.0)
 	for i in 60:
 		k.put(_wisp(k, i % 3), Transform3D(Basis(Vector3(sin(i * 1.3), 0.4, cos(i * 2.1)).normalized(), i * 1.1), Vector3(a + 0.3 + 4.6 * fposmod(i * 0.618, 1.0), 3.40 - 0.10 * (i % 2), 5.2 + 0.5 * fposmod(i * 0.37, 1.0))))
+	for i in 110:      # and what hangs over the edge
+		k.put(_wisp(k, i % 3), Transform3D(Basis(Vector3.UP, i * 2.4) * Basis(Vector3.RIGHT, 1.25 + 0.3 * sin(i * 1.7)), Vector3(a + 0.1 + (b - a) * fposmod(i * 0.618, 1.0), 3.34 - 0.20 * pow(fposmod(i * 0.41, 1.0), 1.5), NORTH - 0.51 + 0.03 * sin(i * 3.0))))
+	for q: Array in [[a + 0.2, 1.0], [b, -1.0]]:      # its posts take hold of the beam
+		k.tube("beam", PackedVector3Array([Vector3(q[0], 2.05, NORTH - 0.50), Vector3(float(q[0]) + 0.80 * float(q[1]), 2.88, NORTH - 0.50)]), 0.050, 6)
 	k.put(Craft.ladder(k, 3.9), Transform3D(Basis(Vector3.UP, 0.0), Vector3(b - 0.75, 0.0, NORTH + 0.42)))
 	for q: Array in [[-1.36, 0.36, 0.1, 0], [-1.13, 0.31, -0.25, 2], [-0.17, 0.34, 0.3, 1], [0.10, 0.40, 1.1, 3]]:      # and four pairs of shoes
 		k.put(Homes._shoes(k, q[3]), Transform3D(Basis(Vector3.UP, q[2]), Vector3(b + float(q[0]), 0.004, NORTH + float(q[1]))))

@@ -87,7 +87,7 @@ static func _lines(k: Cd, gone: Array, fr: Array) -> void:
 		var way := (b - a)
 		if way.length_squared() < 1e-9:
 			return false
-		var s := way.normalized().cross(N) * wide * 0.5
+		var s := way.normalized().cross(N) * wide * (1.15 if j == 5 else 0.5)      # (what lies on the floor is seen aslant: broader, or it is a hair)
 		var up := N * (0.0022 if j == 4 or j == 5 or (a.y + b.y) * 0.5 > FOOT else 0.0182)      # (and over the slate at its foot)
 		k.quad(INK if j < 5 else LET, a - s + up, b - s + up, b + s + up, a + s + up, N)
 		return true

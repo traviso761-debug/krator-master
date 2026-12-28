@@ -538,6 +538,40 @@ static func bowl_lamp(k: Cd, r := 0.20, drop := 2.0, stone := "al.o", chain := "
 	return nm
 
 
+## a lantern of horn in a frame of iron, for wherever there is straw: six panes, a hood with holes in it, its middle at -drop
+static func horn_lamp(k: Cd, s := 1.0, drop := 2.0) -> String:
+	var nm := "hornlamp_%d_%d" % [int(s * 100), int(drop * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var fe := "iron"
+	var y0 := -drop - 0.19 * s
+	var y1 := -drop + 0.13 * s
+	var r0 := 0.118 * s
+	var r1 := 0.142 * s
+	for i in 6:
+		var a := TAU * i / 6.0
+		var b := TAU * (i + 1) / 6.0
+		var p0 := Vector3(cos(a), 0, sin(a))
+		var p1 := Vector3(cos(b), 0, sin(b))
+		var out := (p0 + p1).normalized()
+		p.quad("horn.p", p0 * r0 + Vector3(0, y0, 0), p1 * r0 + Vector3(0, y0, 0), p1 * r1 + Vector3(0, y1, 0), p0 * r1 + Vector3(0, y1, 0), out)
+		p.tube(fe, PackedVector3Array([p0 * r0 * 1.03 + Vector3(0, y0 - 0.012, 0), p0 * r1 * 1.03 + Vector3(0, y1 + 0.006, 0)]), 0.0065 * s, 5, true)
+		p.tube(fe, PackedVector3Array([(p0 * r0).lerp(p0 * r1, 0.52) * 1.02 + Vector3(0, lerpf(y0, y1, 0.52), 0), (p1 * r0).lerp(p1 * r1, 0.52) * 1.02 + Vector3(0, lerpf(y0, y1, 0.52), 0)]), 0.0036 * s, 4)
+	turn(p, fe, [[0.0, y0 - 0.016], [r0 * 1.10, y0 - 0.016], [r0 * 1.10, y0 + 0.004], [r0 * 0.90, y0 + 0.008]], 6)
+	turn(p, fe, [[r1 * 0.9, y1 - 0.004], [r1 * 1.24, y1 - 0.002], [r1 * 1.22, y1 + 0.012], [r1 * 0.72, y1 + 0.062 * s], [r1 * 0.44, y1 + 0.084 * s], [r1 * 0.44, y1 + 0.125 * s], [r1 * 0.60, y1 + 0.130 * s], [r1 * 0.30, y1 + 0.165 * s], [0.0, y1 + 0.172 * s]], 18)
+	for i in 9:
+		var a := TAU * (i + 0.5) / 9.0
+		p.ball("void", Vector3(cos(a) * r1 * 0.965, y1 + 0.038 * s, sin(a) * r1 * 0.965), 0.0085 * s, 6)
+	var ring := PackedVector3Array()
+	for i in 13:
+		ring.append(Vector3(cos(TAU * i / 12.0) * 0.026 * s, y1 + 0.196 * s + sin(TAU * i / 12.0) * 0.026 * s, 0))
+	p.tube(fe, ring, 0.0042 * s, 5)
+	p.tube(fe, PackedVector3Array([Vector3(0, y1 + 0.222 * s, 0), Vector3.ZERO]), 0.0045, 5)
+	return nm
+
+
 ## a calabash with holes burnt through its skin, hung by its neck from y = 0, its belly's middle at -drop
 static func gourd_lamp(k: Cd, s := 1.0, drop := 2.0) -> String:
 	var nm := "gourdlamp_%d_%d" % [int(s * 100), int(drop * 100)]

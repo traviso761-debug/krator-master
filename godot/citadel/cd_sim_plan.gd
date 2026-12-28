@@ -75,7 +75,7 @@ const PEOPLE := [
 		"5": "6.10 EAT; 7.20 WORK vizier.ledgers.desks; 11.50 EAT; 13 FREE vizier.clerks+vizier.court+vizier.clerks.table; 25.50 SLEEP",
 		"6": "9 EAT; 10 FREE vizier.court+chasm.benches+bowl.benches+street.orchard; 13 EAT; 14 FREE chasm.benches+vizier.clerks+street.benches; 18.50 EAT; 19.50 FREE vizier.clerks.table; 21.30 SLEEP"}],
 	["secretary", "of the Grand Vizier's own table", 2, "", "clerk", "vizier.clerks", "vizier", 0.2, {
-		"*": "5.50 EAT; 6.50 WORK vizier.study.stand; 8 WORK vizier.ante+vizier.divan*90; 12.30 EAT; 13.30 WORK vizier.ante; 17.10 FREE vizier.court+vizier.clerks; 18.50 EAT; 19.40 WORK vizier.study.stand; 21 FREE vizier.clerks.table; 21.50 SLEEP",
+		"*": "5.50 EAT; 6.50 WORK vizier.study.stand; 8 WORK vizier.ante+vizier.divan.stand*90; 12.30 EAT; 13.30 WORK vizier.ante; 17.10 FREE vizier.court+vizier.clerks; 18.50 EAT; 19.40 WORK vizier.study.stand; 21 FREE vizier.clerks.table; 21.50 SLEEP",
 		"5": "5.50 EAT; 6.50 WORK vizier.study.stand; 8 WORK vizier.ante; 12.30 EAT; 13.30 FREE vizier.court+vizier.clerks; 25.50 SLEEP",
 		"6": "8.30 EAT; 9.30 FREE vizier.court; 13 EAT; 14 FREE chasm.benches+vizier.court; 18.50 EAT; 19.40 FREE vizier.clerks.table; 21.30 SLEEP"}],
 	["sealclerk", "a clerk of the Chancellery", 2, "", "clerk", "vizier.clerks", "vizier", 0.2, {
@@ -88,7 +88,7 @@ const PEOPLE := [
 
 	# ------------------------------------------------ the officers of state and their houses
 	["treasurer", "the Treasurer", 1, "", "officer", "mint.office", "mint", 0.2, {
-		"*": "6.30 EAT; 7.20 WORK mint.office.desk; 9.40 WORK mint.hall.counter; 12.20 EAT; 13.10 WORK mint.strong+mint.press.table*60; 16.40 FREE street.orchard+street.benches; 18.50 EAT; 19.40 WORK mint.office.desk; 21.20 SLEEP",
+		"*": "6.30 EAT; 7.20 WORK mint.office.desk; 9.40 WORK mint.hall.counter; 12.20 EAT; 13.10 WORK mint.office.desk; 15.10 WORK mint.strong+mint.press.table*60; 16.40 FREE street.orchard+street.benches; 18.50 EAT; 19.40 WORK mint.office.desk; 21.20 SLEEP",
 		"5": "6.30 EAT; 7.20 WORK mint.office.desk; 9.40 WORK mint.hall.counter; 12.20 EAT; 13.10 REST; 25.40 SLEEP", "6": "7.10 EAT; 14.40 EAT; 15.30 REST; 18.50 EAT; 19.40 FREE mint.office; 21 SLEEP"}],
 	["sealkeeper", "the Keeper of the Seals", 1, "", "officer", "seals.wax", "seals", 0.2, {
 		"*": "6.30 EAT; 7.20 WORK seals.hall.book; 12.20 EAT; 13.10 WORK seals.maps.table; 16.30 FREE street.orchard; 17.50 WORK seals.hall.wax; 18.50 EAT; 19.40 FREE seals.maps.stools; 21.20 SLEEP",
@@ -340,6 +340,9 @@ const PEOPLE := [
 	# (they have been sent for, and wait their way from the room with the sundial to the one where the light goes over the wall: the waiting wing's own people, PLAN.md section 7)
 	["caller", "who has been sent for", 11, "", "caller", "town", "town", 0.0, {
 		"*": "7 EAT; 9.10 DUTY waiting.loggia+waiting.felt+waiting.tile*50; 12.10 PACK waiting.tile+waiting.felt; 12.50 DUTY waiting.tile+waiting.cabinet+waiting.glass*65; 16.10 HOME; 18.30 EAT; 21.20 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
+	# (the Grand Vizier's own: they wait on seven pairs of benches, the longer the lower; and on the last of them, before the paper with his shadow on it, sits he)
+	["sitter", "who is waiting for the Grand Vizier", 14, "", "petitioner", "town", "town", 0.0, {
+		"*": "6.40 EAT; 8.30 DUTY vizier.divan; 12.10 PACK vizier.divan; 12.50 DUTY vizier.divan; 16.30 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["usher.talar", "the usher of the great porch", 1, "", "usher", "town", "town", 0.0, {
 		"*": "6.40 EAT; 8.20 WORK talar.usher; 12.10 EAT ushers; 12.50 WORK talar.usher; 17 HOME; 18.40 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["guard.porch", "of the guard, before the hall's door", 2, "", "guard", "town", "town", 0.0, {
@@ -428,7 +431,7 @@ const CARRIED := [["home", "throne"], ["home", "lattice"], ["home", "garden"], [
 const WAITS := {"decree.throne": "decree.bearers", "divan.lattice": "divan.ante", "bath.pool": "bath.cold", "bath.rest": "bath.dress", "harem": "harem.lodge", "wheel.gold.take": "wheel.maps", "feast.sun": "feast.balcony", "dome.couch": "dome.rotunda", "temple.core": "temple.kora", "night.kiosk": "night.walk", "upper.walk": "upper.chair", "": "sultan.ante"}
 
 ## whose the first spots of a place are
-const KEPT := {"sultan.levee": {0: "sultan"}, "sultan.dice": {0: "sultan"}, "wheel.gold.take": {0: "sultan", 1: "vizier"}, "vizier.study": {0: "vizier"}, "mint.hall.pay": {0: "treasurer"}, "decree.stone": {0: "petitioner"}, "decree.beside": {0: "vizier"}}
+const KEPT := {"sultan.levee": {0: "sultan"}, "sultan.dice": {0: "sultan"}, "wheel.gold.take": {0: "sultan", 1: "vizier"}, "vizier.study": {0: "vizier"}, "vizier.divan": {0: "vizier"}, "mint.hall.pay": {0: "treasurer"}, "decree.stone": {0: "petitioner"}, "decree.beside": {0: "vizier"}}
 
 # ------------------------------------------------------------------------------------------------ goods, and what holds them
 const GOODS := ["grain", "roots", "greens", "tea", "wood", "dish"]

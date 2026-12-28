@@ -933,7 +933,7 @@ static func _bath(z: Node3D) -> void:
 	f.build(z, "Fills")
 	Flow.foam(z, c + Vector3(-1.56, 0.405, 0.0), 0.34)
 	for q: Vector2 in [v2(-0.7, 0.5), v2(0.8, -0.3)]:
-		Garden.steam(z, c + Vector3(q.x, 0.75, q.y), 1.1, {"n": 12, "size": 2.1, "up": 0.24, "a": 0.070, "life": 8.0, "far": 34.0})
+		Garden.steam(z, c + Vector3(q.x, 0.75, q.y), 1.1, {"n": 12, "size": 2.1, "up": 0.24, "a": 0.070, "life": 8.0, "far": 34.0, "level": c.y + 0.40})
 	# somebody has been at the roses, and the water has carried them to one side
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 417

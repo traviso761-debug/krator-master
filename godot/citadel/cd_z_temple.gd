@@ -3,7 +3,7 @@ extends RefCounted
 ## the north door with lowered eyes, turns right and walks round three times, with the sun, the wheel on one's left hand. So all there is to see in that corridor
 ## lies on its floor: the whole Song, in brass let into black stone, in three lines, one to a round. The walls are smoke-brown and shine at the height of a
 ## shoulder; the light comes in no higher than the knee and runs along the letters. Whoever has walked the three rounds has read it all, or could have.
-## Then comes the middle. It is a white well with a hundred and eight lamps in one line, three times round; and they have been painting it for three hundred years:
+## Then comes the middle. It is a white well with a hundred and eight lamps in one line, three times round; and they have been painting it for a hundred and ninety years:
 ## white below, tobacco above that, and from there up black, and the dome is a night. In it turns one wheel nine metres high, black bronze and gold, that has not stood
 ## still since it was hung; and out of the lantern on it the Song goes round the black walls in light.
 ## It turns with the sun, so its letters pass one end first *(p)*. Behind it stand the two water wheels that turn it, the room they work for the rest of their time
@@ -20,6 +20,7 @@ const Homes := preload("res://citadel/cd_yard_rooms.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const House := preload("res://citadel/cd_house.gd")
 const Works := preload("res://citadel/cd_temple_works.gd")      # what the wheels do besides
+const Cells := preload("res://citadel/cd_temple_cells.gd")
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.96, 0.88)
 const EVE := {"role": "eve", "by": 0.0}
@@ -944,14 +945,7 @@ static func _trough(k: Cd, line: PackedVector2Array, y: float, w: float) -> void
 
 
 # ------------------------------------------------------------------ the monks' yard
-const CELLS := [[-36.0, 8.0, -31.6, 12.5, 1], [-36.0, 13.0, -31.6, 17.5, 1], [-36.0, 18.4, -31.6, 22.9, 1], [-36.0, 23.4, -31.6, 28.0, 1],
-	[-24.4, 8.0, -20.0, 12.2, 3], [-24.4, 12.7, -20.0, 16.7, 3], [-24.4, 19.3, -20.0, 23.3, 3], [-24.4, 23.8, -20.0, 28.0, 3]]      # x0, z0, x1, z1, the side its door is on
-const CEIL := 3.1
-
-
-## the eight Orders have not agreed on a colour, and up to as high as the abbot reaches each cell has its own: blue (the Azure Dream), crimson (the Flashing Eye), white (the White Lily),
-## saffron (the History Monks), gold (the Beacon), green (the Viridian Thought), violet (the Violet Storm), turquoise (the Iridescent)
-const OF_ORDER := ["lw.#566476", "lw.#6b4743", "lw.#cfc8b8", "lw.#a08e66", "lw.#a09a74", "lw.#5d695c", "lw.#5d5667", "lw.#5a7877"]
+const CELLS := Cells.CELLS
 
 
 static func _cells(z: Node3D, k: Cd) -> void:
@@ -959,7 +953,7 @@ static func _cells(z: Node3D, k: Cd) -> void:
 	const X1 := -24.9
 	var g: RefCounted = z.grow()
 	for j in CELLS.size():
-		_cell(z, k, j)
+		Cells.draw(z, k, j)
 	# the walls between them, as they are seen from the yard: whitewash over adobe, bare earth at the foot where the rain jumps
 	var bands: Array = [[0.0, 0.42, "ad.#6b4a34", 0.02], [0.42, 3.75, "pt.wh"]]
 	for e in 2:
@@ -1031,168 +1025,3 @@ static func _cells(z: Node3D, k: Cd) -> void:
 	z.probe(Vector3(-28.0, 2.6, 18.0), Vector3(6.4, 5.4, 20.2), {"box": true, "interior": false})
 	z.thing({"id": "temple.cells", "p": Vector3(X0 + 0.05, 1.7, 15.4), "kind": "look", "reach": 3.0})
 	z.thing({"id": "temple.yard", "p": Vector3(-28.0, 1.2, 14.6), "kind": "look", "reach": 2.6})
-
-
-## one cell: whitewash, a bed, a lamp, a shelf, and one thing that is its owner's
-static func _cell(z: Node3D, k: Cd, j: int) -> void:
-	var c: Array = CELLS[j]
-	var x0: float = c[0]
-	var z0: float = c[1]
-	var x1: float = c[2]
-	var z1: float = c[3]
-	var west := int(c[4]) == 1
-	var m := v2((x0 + x1) * 0.5, (z0 + z1) * 0.5)
-	var poly := Cd.rect2(x0, z0, x1, z1)
-	for e in 4:
-		var a := poly[e]
-		var b := poly[(e + 1) % 4]
-		var ops: Array = []
-		if e == int(c[4]):
-			var fr := Cd.wall_frame(a, b, m, 0.0)
-			var s := (fr.affine_inverse() * Vector3(x1 if west else x0, 0, m.y)).x
-			# (the window is on the same hand of the door as it is outside: seen from in here, the other)
-			ops.append({"s": s, "w": 0.95, "h": 2.15, "head": "trap", "orders": [], "rev": "pt.wh", "deep": 0.25})
-			ops.append({"s": s - (1.45 if west else -1.45), "y": 1.15, "w": 0.62, "h": 0.74, "head": "trap", "orders": [], "rev": "pt.wh", "deep": 0.25, "sill": "pt.wh"})
-		k.wall2(a, b, m, 0.0, CEIL, ops, [[0.0, 0.10, DARK, 0.015], [0.10, 2.28, OF_ORDER[j]], [2.28, 2.30, "pt.#1f1914"], [2.30, CEIL, "pt.wh"]], {"t": 0.3})
-	k.flat("cu.#5c5449", poly, 0.0)
-	Rooms.ceiling(z, {"poly": poly, "y": 0.0, "h": CEIL, "c": m, "b": Rect2(x0, z0, x1 - x0, z1 - z0), "id": "", "links": []}, poly, CEIL, {"k": "beams", "beam": "beam.k", "board": "smok.w", "bracket": "beam.k", "gold": "beam.k", "gap": 0.9, "h": 0.16, "w": 0.13})
-	Rooms.shade_top(z, poly, CEIL + 0.3)
-	var back := x0 if west else x1      # the wall across from the door
-	var way := 1.0 if west else -1.0    # into the room from it
-	var bed := PALE.duplicate()
-	bed["cloth"] = ROBE
-	z.prop("xanadu_common_bed", Vector3(back + way * 0.72, 0.0, z0 + 1.25), 0.0, 1.0, bed)
-	k.put(Parts.stand_lamp(k, 0.5, "g.oil", "iron"), Transform3D(Basis.IDENTITY, Vector3(back + way * 0.35, 0.0, z0 + 2.7)))
-	z.omni(Vector3(back + way * 0.6, 1.2, z0 + 2.7), WARM, 0.62, 4.4, {"nogi": true, "fog": 0.3})
-	var dx := x1 if west else x0
-	if j != 7:      # (his is folded in the chest)
-		k.put(Parts.drapes(k, ROBE, 0.95, 2.05, {"tie": 1.1, "full": 0.34, "tail": ""}), Transform3D(Basis(Vector3.UP, PI * 0.5 * way), Vector3(dx + way * 0.10, 0.0, m.y)))
-	z.area(Vector3(dx - way * 0.02, 1.3, m.y), Vector3(-way, -0.1, 0), 0.9, 2.0, DAY, 0.55, 5.0, {"role": "day", "nogi": true})
-	z.probe(Vector3(m.x, 1.6, m.y), Vector3(x1 - x0, CEIL + 0.2, z1 - z0), {"interior": true, "box": true, "ambc": Color(0.95, 0.86, 0.74), "ambe": 0.24, "off": Vector3.ZERO})
-	var at := func(u: float, y: float, w: float) -> Vector3: return Vector3(back + way * u, y, z0 + w)      # u: from the back wall into the room
-	var face := PI * 0.5 * way
-	match j:
-		0:      # a cage, whose door has been open for six years. It comes back to sleep *(p)*
-			z.prop("xanadu_court_birdcage", at.call(0.6, 0.0, 3.8), face, 1.0, PALE)
-			k.put(Shed.basket(k, "sd.#a98a55", 0.13), Transform3D(Basis.IDENTITY, at.call(1.15, 0.0, 3.55)))
-		1:      # a drum, and marks on the wall where he has been asked to stop
-			z.prop("xanadu_common_hour_drum", at.call(1.2, 0.0, 3.5), face + 0.3, 1.0, PALE)
-			z.prop("xanadu_common_stool", at.call(2.4, 0.0, 3.3), 0.4, 1.0, PALE)
-			var coal := RandomNumberGenerator.new()
-			coal.seed = 44
-			for row in 4:
-				for f in 7:
-					if row == 3 and f > 3:
-						break
-					for s in (4 if row < 3 or f < 3 else 2):      # (in fours. The last four has two, so far)
-						var w := 2.72 + 0.215 * f + 0.034 * s + coal.randf_range(-0.004, 0.004)
-						var y := 1.92 - 0.17 * row + coal.randf_range(-0.008, 0.008)
-						var h := coal.randf_range(0.075, 0.105)
-						var lean := coal.randf_range(-0.012, 0.020)
-						k.quad("pt.#1b1714", at.call(0.0035, y, w), at.call(0.0035, y, w + 0.0075), at.call(0.0035, y + h, w + 0.0075 + lean), at.call(0.0035, y + h, w + lean), Vector3(way, 0, 0))
-		2:      # clay figures the length of a thumb, stamped one a day
-			var fig := _figure(k)
-			var rng := RandomNumberGenerator.new()
-			rng.seed = 5
-			for s in 6:
-				var y := 0.55 + 0.38 * s
-				k.bx("wood", x0 + 0.02, y - 0.03, z0 + 2.95, x0 + 0.30, y, z1 - 0.10, 0.0)
-				for q in 26:
-					for d in 2:
-						if s == 5 and q > 14:      # (the last shelf is not full yet)
-							continue
-						k.put(fig, Transform3D(Basis(Vector3.UP, face + rng.randf_range(-0.2, 0.2)).scaled(Vector3.ONE * rng.randf_range(0.9, 1.15)), Vector3(x0 + 0.09 + 0.12 * d, y, z0 + 3.02 + q * 0.055)))
-			z.prop("xanadu_common_table", at.call(1.7, 0.0, 3.9), 0.0, 1.0, PALE)
-			for q in 9:
-				k.put(fig, Transform3D(Basis(Vector3.UP, q * 1.3), at.call(1.3 + 0.12 * (q % 5), 0.80, 3.8 + 0.12 * (q / 5))))
-		3:      # books, on every flat thing including the floor
-			k.put(Craft.bookcase(k, 1.5, 2.2, 5, 31, {"wood": "wood", "keys": ["le.#3f2313", "le.#22180f", "le.#54331c", "le.#5e4a33", "le.#2b1a15", "le.#6b5638", "le.#33261a"]}), Transform3D(Basis(Vector3.UP, face), at.call(0.02, 0.0, 3.7)))
-			var rng := RandomNumberGenerator.new()
-			rng.seed = 9
-			for q: Array in [[1.5, 4.0, 9], [1.9, 3.6, 6], [2.2, 4.1, 12], [2.6, 3.5, 4], [1.6, 0.7, 7], [3.2, 4.1, 5]]:
-				for s in int(q[2]):
-					var o: Vector3 = at.call(q[0], 0.045 * s, q[1])
-					k.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)), o))
-					k.bx(["le.#3f2313", "le.#22180f", "wo.#6a5a45", "le.#54331c", "wo.#451a15", "wo.#8b7c63"][rng.randi() % 6], -0.15, 0.0, -0.10, 0.15, 0.042, 0.10, 0.004)
-					k.bx("page.a", -0.145, 0.006, -0.103, 0.145, 0.036, 0.09, 0.0, "tb")
-					k.pop()
-		4:      # a telescope, pointed at the wall by day so that nobody bumps it
-			z.prop("jimjam_court_telescope", at.call(1.3, 0.0, 3.3), 0.9, 1.0, PALE)
-			z.prop("xanadu_common_desk", at.call(2.9, 0.0, 3.6), 0.0, 1.0, PALE)
-		5:      # a garden in a tray
-			k.push(Transform3D(Basis.IDENTITY, at.call(1.0, 0.0, 3.2)))
-			k.sb("wood", -0.75, 0.44, -0.55, 0.75, 0.58, 0.55, 0.01, "b")
-			for sx: float in [-0.65, 0.65]:
-				for sz: float in [-0.45, 0.45]:
-					k.bx("wood", sx - 0.04, 0.0, sz - 0.04, sx + 0.04, 0.44, sz + 0.04, 0.0, "tb")
-			var hill: Array = []
-			for a in 9:
-				var row := PackedVector3Array()
-				for b in 13:
-					var x := -0.72 + 1.44 * b / 12.0
-					var y := -0.52 + 1.04 * a / 8.0
-					row.append(Vector3(x, 0.565 + 0.10 * exp(-pow((x - 0.3) / 0.25, 2.0) - pow((y + 0.1) / 0.25, 2.0)) + 0.06 * exp(-pow((x + 0.4) / 0.2, 2.0) - pow(y / 0.3, 2.0)), y))
-				hill.append(row)
-			k.sheet("velm", hill, false, -1.0)
-			# a lake; a tree of moss on the hill; a path from the lake up to a wall, no longer than a hand, with a gate in it
-			k.lathe_at("river", v2(-0.36, 0.33), PackedVector2Array([v2(0.150, 0.566), v2(0.146, 0.577), v2(0.128, 0.579), v2(0.122, 0.570)]), 26)
-			k.flat("wa.still", Cd.ring(26, 0.127, v2(-0.36, 0.33)), 0.5735, true)
-			k.tube("bark.c", PackedVector3Array([Vector3(0.30, 0.655, -0.06), Vector3(0.315, 0.700, -0.055), Vector3(0.300, 0.752, -0.070), Vector3(0.325, 0.800, -0.065)]), [0.011, 0.008, 0.006, 0.004], 7)
-			for q: Array in [[0.33, 0.812, -0.065, 0.048], [0.272, 0.770, -0.080, 0.036], [0.362, 0.768, -0.040, 0.033], [0.305, 0.788, -0.020, 0.030]]:
-				k.ball("moss", Vector3(q[0], q[1], q[2]), q[3], 12, 0.62)
-			var trail := PackedVector3Array()
-			var wide := PackedVector3Array()
-			for i in 13:
-				var t := i / 12.0
-				var x := lerpf(-0.18, 0.56, t) + 0.05 * sin(t * 6.0)
-				var w := lerpf(0.36, 0.22, t) + 0.07 * sin(t * 4.4)
-				trail.append(Vector3(x, 0.568 + 0.004, w - 0.016))
-				wide.append(Vector3(x, 0.568 + 0.004, w + 0.016))
-			k.rule("sand", trail, wide, 1.0)
-			for q: Array in [[0.02, 0.198], [0.262, 0.46]]:      # (on either hand of the gate)
-				k.bx("pt.wh", 0.590, 0.560, q[0], 0.606, 0.622, q[1], 0.001, "b")
-				k.bx("cu.bk", 0.586, 0.622, q[0], 0.610, 0.628, q[1], 0.001)
-			for w: float in [0.198, 0.262]:
-				k.bx("wal", 0.588, 0.560, w - 0.004, 0.608, 0.652, w + 0.004, 0.0, "b")
-			k.bx("wal", 0.586, 0.650, 0.186, 0.610, 0.658, 0.274, 0.001)
-			k.push(Transform3D(Basis(Vector3.UP, 0.75), Vector3(0.598, 0.563, 0.203)))      # it stands open
-			k.bx("wd.#7d2a1e", -0.0025, 0.0, 0.0, 0.0025, 0.080, 0.052, 0.0)
-			k.pop()
-			k.lathe_at("brass", v2(0.735, 0.30), PackedVector2Array([v2(0.0100, 0.580), v2(0.0096, 0.584), v2(0.0082, 0.598), v2(0.0056, 0.6040), v2(0.0, 0.6055)]), 14)      # his watering can
-			for q: Array in [[0.05, 0.57, 0.2, 0.16, 0], [-0.1, 0.57, 0.3, 0.10, 2], [0.45, 0.60, -0.25, 0.13, 1]]:
-				k.put(Garden.boulder(k, q[4]), Transform3D(Basis(Vector3.UP, 1.0).scaled(Vector3.ONE * float(q[3])), Vector3(q[0], q[1], q[2])))
-			k.pop()
-			k.put(Parts.ewer(k, 0.24, "bron"), Transform3D(Basis.IDENTITY, at.call(2.1, 0.0, 3.5)))
-		6:      # boots with nails in them, a rope, a picture of the mountain he fell off
-			k.put(Sets.boots(k, "le.#3a2a1c"), Transform3D(Basis(Vector3.UP, face + 0.15), at.call(0.38, 0.0, 3.02)))
-			var other := Transform3D(Basis(Vector3.UP, face - 0.5) * Basis(Vector3.RIGHT, -PI * 0.5), at.call(0.52, 0.10, 3.62))      # (the older pair lie on their backs, and show what is under them)
-			k.put(Sets.boots(k, "le.#54402a"), other)
-			for s: float in [-1.0, 1.0]:
-				for i in 11:
-					var a := TAU * i / 11.0
-					k.ball("fe", other * Vector3(s * 0.075 + cos(a) * 0.036, -0.002, -0.002 + sin(a) * 0.125), 0.0052, 6)
-			var coil := PackedVector3Array()
-			for q in 97:
-				var a := TAU * q / 16.0
-				coil.append((at.call(0.10 + 0.012 * sin(q * 0.4), 1.7, 3.4) as Vector3) + Vector3(0, cos(a) * (0.26 + 0.008 * sin(q)), sin(a) * 0.17))
-			k.tube("rope", coil, 0.012, 6)
-			k.push(Transform3D(Basis(Vector3.UP, face), at.call(0.012, 1.35, 1.25)))
-			k.bx("wood", -0.62, -0.02, 0.0, 0.62, 0.86, 0.03, 0.0, "n")
-			k.panel(z.mats.call("pic", "pi.peak", 1.16, 0.80, {}), Vector3(-0.58, 0.02, 0.034), Vector3(0.58, 0.02, 0.034), Vector3(0.58, 0.82, 0.034), Vector3(-0.58, 0.82, 0.034), Vector3.BACK)
-			k.pop()
-		7:      # packed. He has been about to leave for eleven years *(p)*
-			z.prop("xanadu_common_chest", at.call(1.1, 0.0, 3.4), face, 1.0, PALE)
-			z.prop("xanadu_common_chest", at.call(2.5, 0.0, 3.7), face + PI * 0.5, 1.0, PALE)
-			z.prop("xanadu_court_strongbox", at.call(3.3, 0.0, 0.9), face + PI, 1.0, PALE)
-	z.thing({"id": "temple.cell.%d" % (j + 1), "p": at.call(1.6, 1.0, 3.2), "kind": "look", "reach": 2.8})
-
-
-## a figure of clay as long as a thumb
-static func _figure(k: Cd) -> String:
-	var nm := "clay_figure"
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm, 14.0)
-	k.shadeless(nm)
-	Parts.turn(p, "terr", [[0.022, 0.0], [0.024, 0.010], [0.015, 0.030], [0.017, 0.044], [0.007, 0.054], [0.011, 0.066], [0.008, 0.078], [0.0, 0.086]], 7)
-	return nm

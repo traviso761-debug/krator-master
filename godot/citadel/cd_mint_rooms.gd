@@ -400,18 +400,30 @@ static func _work(z: Node3D, k: Cd, r: Dictionary) -> void:
 # ------------------------------------------------------------------ the Treasurer's room
 const PAPER := "pi.money"
 
+## one papered room without a corner to it overhead: the walls lean in above the windows, and go on as the ceiling
+const COVE := [3.95, 1.05, 2.45]            # where the walls begin to lean over; how much higher the middle is; how far in from the wall it is level
+const PEEP := Vector2(0.17, 0.34)           # the corner of the pane by the desk that has been torn out, from the middle of the sill
+
 static func office(z: Node3D) -> void:
 	var k: Cd = z.k
-	var pane := {"head": "trap", "orders": [[0.13, -0.04, "wal.o"]], "rev": PAPER, "deep": 0.5, "open": true, "sill": "wal.o"}
+	var pane := {"head": "trap", "orders": [[0.13, -0.04, "wal.o"]], "rev": "pi.money.0", "deep": 0.5, "open": true, "sill": "wal.o"}
 	var win := {}
 	for q: Array in [[3, [4.2, 0.4, -3.4]], [1, [-4.2, -0.4, 3.4]], [0, [-6.6, -2.2, 2.2, 6.6]]]:
 		var l: Array = []
 		for x: float in q[1]:
-			l.append(pane.merged({"x": x, "y": 2.1, "w": 1.1, "h": 1.7, "lamp": [DAY, 1.6, 11.0, 0.5]}))
+			l.append(pane.merged({"x": x, "y": 2.1, "w": 1.1, "h": 1.7, "lamp": [Color(1.0, 0.92, 0.87), 4.6 if int(q[0]) == 0 else 3.8, 12.0, 0.5]}))
 		win[int(q[0])] = l
-	var r := Rooms.dress(z, "mint.office", {"floor": {"key": "scrub", "border": [[0.35, "oak"]]}, "bands": [[0.0, 0.16, "oak", 0.025], [0.16, 99.0, PAPER]],
-		"door": {"o": {"head": "trap", "orders": [[0.22, -0.05, STONE]], "rev": STONE, "sill": STONE}},
-		"ceil": {"k": "beams", "beam": "oak", "bracket": "oak", "gold": "oak", "gap": 1.5, "board": "pi.money.d", "h": 0.30, "w": 0.22}}, {"win": win})
+	var r := Rooms.dress(z, "mint.office", {"wall_h": float(COVE[0]), "floor": {"key": "floorw.l", "border": [[0.35, "oak"]]}, "bands": [[0.0, 0.16, "oak", 0.025], [0.16, 99.0, "notes"]],
+		"door": {"o": {"head": "trap", "orders": [[0.22, -0.05, STONE]], "rev": STONE, "sill": STONE}}}, {"win": win})
+	_cove(z, k, r)
+	for q: Array in [[3, [4.2, 0.4, -3.4]], [1, [-4.2, -0.4, 3.4]], [0, [-6.6, -2.2, 2.2, 6.6]]]:
+		Sets.on(z, r, int(q[0]), func(_L: float) -> void:
+			for j in (q[1] as Array).size():
+				_pane(k, float(q[1][j]), int(q[0]) * 5 + j, int(q[0]) == 3 and j == 1))
+	# the north sun brings two of them down on to the floor
+	for x: float in [-8.8, -4.4]:
+		z.glass_sun("Issue%d" % int(-x), Transform3D(Basis.IDENTITY, Vector3(x, 2.95, -20.0)), 1.1, 1.7, "gl_notes", 2.6, Vector3(-20.0, 0, -20.0), Vector3(-2.0, 5.0, -7.4), {"k": 0.0, "mean": Color(0.90, 0.46, 0.40), "back_r": 7.0, "spec": 0.0})
+	_pink(z, k)
 	_box_bed(z, k)
 	_shelves(z, k, r)
 	# a stone nobody could carry off, which is why it was money
@@ -428,24 +440,14 @@ static func office(z: Node3D) -> void:
 	for q: Array in [[-17.4, -11.5, 0.1], [-9.7, -11.3, 0.4], [-11.4, -10.45, 0.2]]:
 		_bundle(k, Vector3(q[0], 0.0, q[1]), q[2], 0.46)
 	_armchair(k, Transform3D(Basis(Vector3.UP, 2.15), Vector3(-12.75, 0.0, -12.9)))
-	# what is left of it: a corner stacked to the windows' sills and beyond
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
-	for i in 5:
-		for j in 2 if i > 2 else 3:
-			for h in [6, 5, 5, 3, 1][i] - j:
-				k.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.06, 0.06)), Vector3(-2.36 - 0.50 * i, 0.426 * h, -19.70 + 0.42 * j)))
-				_block(k, 0.46, i + j + h)
-				k.pop()
 	for i in 7:      # ... and a wall of it along the west, which nobody has found another use for
 		for h in [2, 2, 3, 2, 3, 2, 1][i]:
 			k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 + rng.randf_range(-0.05, 0.05)), Vector3(-19.74, 0.426 * h, -12.85 + 0.49 * i)))
 			_block(k, 0.46, i * 3 + h)
 			k.pop()
 	k.sol_box(-20.0, 0.0, -13.1, -19.5, 0.9, -9.7)
-	k.sol_box(-3.6, 0.0, -20.0, -2.0, 2.2, -18.9)
-	k.sol_box(-4.7, 0.0, -20.0, -3.6, 0.9, -18.9)
-	k.put(Street._cat(k, 1), Transform3D(Basis(Vector3.UP, 2.6), Vector3(-3.86, 1.286, -19.66)))
 	k.put(Parts.rug(k, "kl.brown", 2.6, 3.4, "wo.#3b352f", ""), Transform3D(Basis.IDENTITY, Vector3(-11.0, 0.006, -12.0)))
 	k.put(Parts.tray_table(k, 0.42, 0.44, "bron"), Transform3D(Basis.IDENTITY, Vector3(-11.0, 0.012, -11.8)))
 	k.put(Parts.cup(k, "dish", 0.07), Transform3D(Basis.IDENTITY, Vector3(-11.15, 0.47, -11.75)))
@@ -457,7 +459,12 @@ static func office(z: Node3D) -> void:
 				var y := 0.62 + 3.9 * fposmod(i * 0.7549 + 0.31 * j, 1.0)
 				if y > 1.75 and y < 4.25 and [0, 1, 3].has(j) and _by_window(j, x):
 					continue
-				k.put(_loose(k, i * 7 + j), Transform3D(Basis(Vector3.BACK, 0.10 * sin(i * 3.7)), Vector3(x, y, 0.0))))
+				var sort := clampi(floori((y - 0.2 + 1.1 * sin(i * 5.1 + j)) / 1.9), 0, 3)
+				k.put(_loose(k, sort + 4 * (i % 5)), Transform3D(Basis(Vector3.BACK, 0.10 * sin(i * 3.7)).scaled(Vector3.ONE * float([0.70, 0.86, 1.04, 1.36][sort])), Vector3(x, y, 0.0))))
+	for i in 26:      # and from the ceiling: these are the large ones
+		var a := i * 2.399 + 0.4
+		var d := sqrt((i + 0.5) / 26.0)
+		k.put(_loose(k, (3 if i % 4 else 2) + 4 * (i % 5)), Transform3D(Basis(Vector3.UP, i * 1.9) * Basis(Vector3.RIGHT, 1.05 + 0.4 * sin(i * 2.7)).scaled(Vector3.ONE * 1.36), Vector3(-11.0 + 6.3 * cos(a) * d, float(COVE[0]) + float(COVE[1]) - 0.004, -13.7 + 3.6 * sin(a) * d)))
 	for i in 34:
 		var a := i * 2.399
 		var d := sqrt((i + 0.5) / 34.0)
@@ -478,11 +485,111 @@ static func office(z: Node3D) -> void:
 	k.pop()
 	z.omni(at + Vector3(0, -0.1, 0), TALLOW, 2.0, 9.5, {"gi": 1.0, "fog": 0.4, "role": "eve", "by": 0.0, "flick": 0.15, "spec": 0.2})
 	z.probe(Vector3(-11.0, 2.4, -13.7), Vector3(18.2, 5.2, 12.8), {"interior": true, "box": true})
+	z.thing({"id": "office.panes", "p": Vector3(-19.9, 2.6, -13.3), "kind": "look", "reach": 3.4})
+	z.thing({"id": "office.wall", "p": Vector3(-7.7, 1.2, -14.6), "kind": "look", "reach": 2.8})
 	z.thing({"id": "office.notes", "p": Vector3(-19.7, 1.7, -9.0), "kind": "look", "reach": 4.0})
 	z.thing({"id": "office.stone", "p": Vector3(-2.6, 1.3, -12.2), "kind": "look", "reach": 3.0})
 	z.thing({"id": "office.seat", "p": Vector3(-12.7, 0.5, -12.6), "kind": "sit", "reach": 2.2})
 	z.thing({"id": "office.note", "p": Vector3(-9.5, 0.1, -13.4), "kind": "take", "reach": 2.0})
 	z.thing({"id": "office.lamp", "p": at, "kind": "look", "reach": 5.0})
+
+
+## what leans in over the windows, and closes: four sides that turn over, each from its own wall to the middle of the room, papered on as the walls are (u along the wall, v on from the floor)
+static func _cove(z: Node3D, k: Cd, r: Dictionary) -> void:
+	var P: PackedVector2Array = r["poly"]
+	var b := Rect2(P[0], Vector2.ZERO)
+	for p in P:
+		b = b.expand(p)
+	var c := b.get_center()
+	var far := minf(b.size.x, b.size.y) * 0.5
+	for j in 4:
+		var fr := Cd.wall_frame(P[j], P[(j + 1) % 4], c, 0.0)
+		var L := P[j].distance_to(P[(j + 1) % 4])
+		var rows: Array = []
+		var up := PackedFloat32Array()
+		var was := v2(0.0, COVE[0])
+		var way := float(COVE[0])
+		for i in 20:
+			var a := minf(i / 15.0, 1.0) * PI * 0.5
+			var q := v2(float(COVE[2]) * (1.0 - cos(a)), float(COVE[0]) + float(COVE[1]) * sin(a))
+			if i > 15:
+				q.x = lerpf(COVE[2], far, (i - 15) / 4.0)
+			way += q.distance_to(was)
+			was = q
+			var row := PackedVector3Array()
+			for e in 19:
+				row.append(Vector3(lerpf(q.x, L - q.x, e / 18.0), q.y, q.x))
+			rows.append(row)
+			up.append(way)
+		var buf := k.buf("notes")
+		var from := buf.v.size()
+		k.push(fr)
+		k.sheet("notes", rows, false, 1.0)
+		k.pop()
+		var home := (k.xf * fr).affine_inverse()
+		var o := fr.origin.dot(fr.basis.x)
+		for i in range(from, buf.v.size()):
+			var p: Vector3 = home * buf.v[i]
+			# (how far up the paper: along the cove by its angle, over the level part by the way in)
+			var a := acos(clampf(1.0 - p.z / float(COVE[2]), 0.0, 1.0)) / (PI * 0.5) * 15.0
+			var s: float = lerpf(up[floori(a)], up[mini(floori(a) + 1, 15)], a - floorf(a)) if p.z < float(COVE[2]) - 1e-3 else up[15] + p.z - float(COVE[2])
+			buf.u[i] = v2(o + p.x, -s)
+	Rooms.shade_top(z, P, float(COVE[0]) + float(COVE[1]) + 0.4)
+
+
+## a window with the same paper over its panes: bars, and behind them what the day comes through. In the one by the desk a corner has been torn out
+static func _pane(k: Cd, x: float, nr: int, torn: bool) -> void:
+	k.push(Transform3D(Basis.IDENTITY, Vector3(x, 2.1, -0.27)))
+	var o := Cd.outline("trap", 1.1, 1.7, 2)
+	var holes: Array = []
+	if torn:
+		holes.append(PackedVector2Array([v2(PEEP.x - 0.155, PEEP.y - 0.115), v2(PEEP.x + 0.150, PEEP.y - 0.115), v2(PEEP.x + 0.152, PEEP.y + 0.10), v2(PEEP.x + 0.095, PEEP.y + 0.075), v2(PEEP.x + 0.04, PEEP.y + 0.012), v2(PEEP.x - 0.03, PEEP.y - 0.010), v2(PEEP.x - 0.10, PEEP.y - 0.065)]))
+	for q: PackedVector2Array in Rooms.cut(o, holes):
+		k.plate("gl.notes", q, 0.0, {"uo": v2(0.37 * nr, 0.61 * nr)})
+	for i in 2:
+		k.bx("wal.o", -0.55 / 3.0 + 1.1 / 3.0 * i - 0.014, 0.0, 0.004, -0.55 / 3.0 + 1.1 / 3.0 * i + 0.014, 1.70, 0.034, 0.004, "tbn")
+	for y: float in [0.43, 0.86, 1.29]:
+		k.bx("wal.o", -0.55, y - 0.014, 0.002, 0.55, y + 0.014, 0.030, 0.004, "ewn")
+	k.pop()
+
+
+## the last issue, which was never given out: a wall of it, bent like a river, from the north wall into the room, and lower the further it comes
+static func _pink(z: Node3D, k: Cd) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 909
+	var line := PackedVector2Array()
+	for i in 121:
+		var t := i / 120.0
+		line.append(v2(-5.1 - 2.6 * sin(t * PI * 0.92) + 1.15 * sin(t * PI * 2.0) * (1.0 - 0.3 * t), lerpf(-19.72, -10.75, t)))
+	var at := 0.24
+	var way := 0.0
+	var n := 0
+	for i in range(1, line.size()):
+		var d := line[i].distance_to(line[i - 1])
+		while way + d >= at:
+			var p := line[i - 1].lerp(line[i], (at - way) / d)
+			var a := (line[i] - line[i - 1]).angle()
+			var high: int = [5, 5, 4, 4, 4, 4, 3, 4, 4, 3, 3, 4, 3, 3, 3, 2, 3, 2, 2, 1, 1, 1, 1, 1][mini(n, 23)]
+			for h in high:
+				if h > 0 and h == high - 1 and n % 5 == 3:
+					continue
+				var off := 0.235 if h % 2 else 0.0      # (laid as one lays bricks)
+				var q := p + v2(cos(a), sin(a)) * off
+				k.push(Transform3D(Basis(Vector3.UP, -a + rng.randf_range(-0.05, 0.05)), Vector3(q.x + rng.randf_range(-0.02, 0.02), 0.426 * h, q.y)))
+				_block(k, 0.46, 3 if rng.randf() < 0.5 else 7)
+				k.pop()
+			k.push(Transform3D(Basis(Vector3.UP, -a), Vector3(p.x, 0, p.y)))
+			k.sol_box(-0.25, 0.0, -0.21, 0.25, 0.426 * high, 0.21)
+			k.pop()
+			at += 0.485
+			n += 1
+		way += d
+	for q: Array in [[-6.9, -9.95, 0.5, 3], [-5.0, -10.3, 1.2, 7], [-8.35, -11.7, 2.2, 3]]:      # (and some that have come down)
+		k.push(Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], 0.0, q[1])))
+		_block(k, 0.46, q[3])
+		k.pop()
+		k.sol_cyl(Vector3(q[0], 0.0, q[1]), 0.24, 0.42)
+	k.put(Street._cat(k, 1), Transform3D(Basis(Vector3.UP, 1.9), Vector3(-7.52, 0.426 * 3.0 + 0.008, -14.9)))
 
 
 ## whether something at x (from the middle of wall j) hangs before a window
@@ -545,9 +652,9 @@ static func _box_bed(z: Node3D, k: Cd) -> void:
 	k.sol_box(-W - 0.05, 0.0, 0.0, W + 0.05, Y0, D + 0.03)
 	k.sol_box(-W - 0.05, 0.0, 0.0, W + 0.05, H, D - 0.2)
 	# within
-	k.quad(PAPER, Vector3(-W, Y0 - 0.06, 0.012), Vector3(W, Y0 - 0.06, 0.012), Vector3(W, H, 0.012), Vector3(-W, H, 0.012), Vector3.BACK)
+	k.quad("notes", Vector3(-W, Y0 - 0.06, 0.012), Vector3(W, Y0 - 0.06, 0.012), Vector3(W, H, 0.012), Vector3(-W, H, 0.012), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
-		k.quad(PAPER, Vector3(s * (W - 0.004), Y0 - 0.06, 0.0), Vector3(s * (W - 0.004), Y0 - 0.06, D), Vector3(s * (W - 0.004), H, D), Vector3(s * (W - 0.004), H, 0.0), Vector3(-s, 0, 0))
+		k.quad("notes", Vector3(s * (W - 0.004), Y0 - 0.06, 0.0), Vector3(s * (W - 0.004), Y0 - 0.06, D), Vector3(s * (W - 0.004), H, D), Vector3(s * (W - 0.004), H, 0.0), Vector3(-s, 0, 0))
 	k.quad("oak", Vector3(-W, H - 0.02, 0.0), Vector3(W, H - 0.02, 0.0), Vector3(W, H - 0.02, D), Vector3(-W, H - 0.02, D), Vector3.DOWN)
 	k.quad("oak", Vector3(-W, H, D - 0.02), Vector3(W, H, D - 0.02), Vector3(W, Y1, D - 0.02), Vector3(-W, Y1, D - 0.02), Vector3.FORWARD)
 	k.quad("oak", Vector3(-W, Y0 - 0.06, 0.0), Vector3(W, Y0 - 0.06, 0.0), Vector3(W, Y0 - 0.06, D), Vector3(-W, Y0 - 0.06, D), Vector3.UP)
@@ -593,7 +700,7 @@ const PINCH := [[-0.5, 0.0], [-0.34, 0.06], [-0.14, 0.84], [0.0, 1.0], [0.14, 0.
 
 static func _note(k: Cd, w: float, i := 0, j := 0, h := 0.0, dip := 0.0) -> void:
 	h = h if h > 0.0 else w * 0.5
-	var b := k.buf(PAPER)
+	var b := k.buf(PAPER + ".%d" % posmod(j, 4))
 	var N := (k.xf.basis * Vector3.UP).normalized()
 	var T := (k.xf.basis * Vector3.FORWARD).normalized()
 	var line: Array = PINCH if dip > 0.0 else [[-0.5, 0.0], [0.5, 0.0]]
@@ -621,7 +728,7 @@ static func _loose(k: Cd, j: int) -> String:
 	var u0 := 0.15 * posmod(j * 3, 8)
 	var v0 := 0.30 * posmod(j, 4)
 	for side: float in [1.0, -1.0]:
-		var key := PAPER if side > 0.0 else "page.n"
+		var key := PAPER + ".%d" % posmod(j, 4) if side > 0.0 else "pp.#8d7a57"
 		var b := p.buf(key)
 		var base := b.v.size()
 		var at := Vector3(0, 0, 0.002 * side + 0.004)

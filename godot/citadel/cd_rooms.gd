@@ -707,7 +707,7 @@ static func ceiling(z: Node3D, r: Dictionary, top: PackedVector2Array, y: float,
 							k.bx(key, a - bw * 0.5, y - bh, maxf(m.y + w4.x, b.position.y), a + bw * 0.5, y + 0.01, minf(m.y + w4.y, b.end.y), 0.0, "tns")
 						else:
 							k.bx(key, maxf(m.x + w4.x, b.position.x), y - bh, a - bw * 0.5, minf(m.x + w4.y, b.end.x), y + 0.01, a + bw * 0.5, 0.0, "tew")
-			for q: PackedVector2Array in cut(top, c.get("wells", [])):
+			for q: PackedVector2Array in cut(top, (c.get("wells", []) as Array) + (c.get("open", []) as Array)):      # ("open": there are beams there, and no boards)
 				k.flat(str(c["board"]), q, y, false)
 		"tent":
 			k.tent(c["keys"], top, y, m, c.get("h", 1.6), c.get("sag", 0.35), c.get("split", 2), c.get("ring", 0.25))

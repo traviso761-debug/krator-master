@@ -389,7 +389,7 @@ Z['guard'] = {
     'drum': at(-2.3, -8.1, -2.3, -6.5, 'beat'),
     'bench': seats(3, 2.6, -14.15, 4.3, -14.15, 0, 1, 'sit|sittalk') + seats(2, 15.0, -14.15, 16.2, -14.15, 0, 1, 'sittalk'),
     'gates': at(8.5, -14.9, 9, -8, 'spear') + at(-24.6, -11.0, -28, -9.2, 'spear') + at(-24.6, -7.4, -28, -9.2, 'spear') + at(20.2, -5.4, 14, -8, 'spear'),
-    'stable': at(-15.2, 11.95, -17.6, 14, 'mend') + at(-5.0, 11.95, -7, 14, 'beat') + at(5.9, 11.95, 4.0, 14, 'mend') + at(-4.3, 3.6, -2.6, 2.6, 'beat') + at(5.6, 3.3, 3.4, 2.7, 'mend') + at(-12.0, 8.8, -4, 8.8, 'sweep') + at(-18.4, 1.75, -18.4, .4, 'draw') + at(11.0, 2.4, 13, 1.6, 'mend'),
+    'stable': at(-15.2, 11.95, -17.6, 14, 'mend') + at(1.95, 7.96, 1.85, 9, 'paint') + at(-0.74, 9.80, 0.6, 9.7, 'paint') + at(4.55, 9.1, 3.8, 9.7, 'mend') + at(5.1, 3.9, 3.7, 3.6, 'mend') + at(-12.0, 8.8, -4, 8.8, 'sweep') + at(-18.4, 1.75, -18.4, .4, 'draw') + at(11.0, 2.4, 13, 1.6, 'mend'),
     'hay': at(-19.8, -11.6, -20.6, -12.6, 'mend') + at(-14.6, -3.0, -16, -3.6, 'folded'),
 }
 
@@ -424,13 +424,22 @@ Z['seals'] = {
 
 # ------------------------------------------------------------------------------------------------- the Grand Vizier's house
 _dx, _dz = (6.3, 9.5, 12.7, 15.9), (-1.4, 2.1, 5.5)
+_v7w = lambda j: 5.80 * .936 ** j                         # (cd_vizier_seven.gd: half as wide, where it begins, its bench)
+_v7z = lambda j: -21.6 + 11.1 * (1 - .88 ** j) / (1 - .88 ** 7)
+_v7 = []
+for _j in (4, 3, 2, 1, 0):                                # (the last bench first: whoever has the first place sits nearest the paper)
+    for _s in (1, -1):
+        _a, _b = _v7z(_j) + (1.05 if _j == 0 and _s < 0 else .12), _v7z(_j + 1) - .06
+        _n = int((_b - _a) / .56)
+        _v7 += [seat(-12 + _s * (_v7w(_j) - .2 * .93 ** _j - .02), _a + (_b - _a) * (_i + .5) / _n, -_s * .55, 1, 'sit|sittalk|sit|doze' if _j < 3 else 'sit|sittalk') for _i in range(_n - 1, -1, -1)]
 Z['vizier'] = {
     'ledgers.desks': [q for z in _dz for x in _dx for q in seat(x + .72, z, -1, 0, 'write|count|read')],
     'ledgers.aloud': at(-4.05, 3.15, 6, 3.1, 'orate', 1.78),
     'ledgers.seat': seat(-13.45, 3.2, 1, 0, 'sit|read', 2.39),
     'ledgers.below': at(.4, .2, -3, 2.8, 'wait|folded') + at(.6, 6.2, -3, 3.4, 'folded') + at(1.8, 3.2, -3, 3.1, 'behind') + at(-6.8, 7.6, -6.8, 8.8, 'mend') + at(3.2, 7.4, 3.2, 8.8, 'mend') + at(17.6, -3.0, 17.6, -4.2, 'folded'),
     'ante': seats(2, -12.3, -34.35, -10.4, -34.35, 0, 1, 'sit|sittalk|doze') + seats(2, -9.8, -23.65, -8.0, -23.65, 0, -1, 'sittalk|sit|doze') + at(-8.2, -31.0, -6.6, -32, 'behind') + at(-14.0, -24.7, -14.0, -26, 'folded') + at(-15.8, -30.8, -17.4, -30.8, 'wait'),
-    'divan': seats(3, -17.55, -19.6, -17.55, -16.0, 1, 0, 'sit|sittalk') + seats(3, -6.45, -19.6, -6.45, -16.0, -1, 0, 'sittalk|sit') + at(-12, -18.2, -12, -11, 'behind') + at(-14.6, -13.6, -12, -11, 'folded'),
+    'divan': [q for s in _v7 for q in s] + at(-12.1, -13.32, -12.2, -10.4, 'tell|folded'),
+    'divan.stand': at(-8.3, -13.5, -11, -13.6, 'folded|behind'),
     'court': seats(2, 6.1, -12.95, 7.0, -12.95, 0, -1, 'sit|sittalk') + seats(2, -3.4, -18.2, -3.4, -17.0, 1, 0, 'sittalk|sit') + at(1.2, -26.2, 2.4, -22, 'behind') + pair(6.6, -28.6, .2, 1) + at(-1.4, -14.2, 2, -18, 'sweep') + at(5.6, -24.4, 2.4, -22, 'water'),
     'study': seat(15.4, -15.0, -1, 0, 'write|read|sit'),
     'study.stand': at(12.9, -14.2, 15, -15, 'folded|wait') + at(12.8, -16.4, 15, -15, 'wait') + at(14.2, -19.2, 14.2, -20.8, 'mend'),

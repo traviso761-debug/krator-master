@@ -232,24 +232,26 @@ static func _pipe(k: Cd) -> void:
 static func _works(z: Node3D) -> void:
 	var win := {"head": "persian", "n": 8, "orders": [[0.20, -0.03, "pt.bk"], [0.06, 0.07, "gilt"]], "rev": "pt.wh", "deep": 0.36, "fill": "", "glow": "", "shut": false, "brow": "ma"}
 	var ops := {0: [], 2: [], 3: []}
-	for x: float in [-8.4, 8.4]:
-		(ops[0] as Array).append(Shell.window(x, 2.1 - FOOT, 0.95, 1.7, win))
+	for x: float in [-8.4, 8.4, 12.2]:
+		(ops[0] as Array).append(Shell.window(x, 1.9 - FOOT, 1.15, 2.1, win))
 	(ops[0] as Array).append({"x": 0.0, "y": Temple.SHAFT - 0.42 - FOOT, "w": 0.84, "h": 0.84, "head": "circle", "n": 28, "bare": true})
 	(ops[0] as Array).append({"x": -7.4, "y": 5.0 - 0.2 - FOOT, "w": 0.4, "h": 0.4, "head": "circle", "n": 16, "orders": [[0.06, 0.03, "brass"]], "rev": "", "deep": 0.0, "sill": ""})
-	(ops[3] as Array).append(Shell.window(0.1, 2.1 - FOOT, 0.95, 1.7, win))
+	(ops[3] as Array).append(Shell.window(0.1, 1.9 - FOOT, 1.15, 2.1, win))
 	for s: float in [-1.0, 1.0]:      # (where the two arches look out at the wheels the frames have the say)
 		(ops[2] as Array).append({"x": s * 3.35, "y": 0.90 - FOOT, "w": 3.7, "h": 4.25, "head": "flat", "bare": true})
 	# the way in from the wood, up the ramp (the house counts as open to the sky, so that nobody else cuts it)
 	ops[1] = [{"x": 21.7 - 24.0, "y": -FOOT, "w": 2.0, "h": 3.0, "head": "trap", "door": true, "shut": false, "orders": [[0.22, -0.03, "pt.bk"]], "rev": "pt.wh", "deep": 0.45, "sill": "cu.sl"}]
+	var L: Rect2 = Temple.Works.LIGHT
 	for e: int in ops:
 		for op: Dictionary in ops[e]:
 			for q: String in ["glow", "fill"]:
 				if op.get(q, "x") == "":
 					op.erase(q)
-	Shell.block(z, out_(Cd.rect2(-15.0, 17.5, 15.0, 25.9)), AT.y + FOOT, AT.y + 6.6, HOUSE, ops, {"reach": 2.0, "gold": ""})
+	Shell.block(z, out_(Cd.rect2(-15.0, 17.5, 15.0, 25.9)), AT.y + FOOT, AT.y + 6.6, HOUSE, ops, {"reach": 2.0, "gold": "", "hole": out_(Cd.rect2(L.position.x, L.position.y, L.end.x, L.end.y))})
 	# on its roof: what has been printed hangs out to dry, a pigeon loft nobody admits to
 	var k: Cd = z.k
 	k.push(Transform3D(Basis.IDENTITY, AT))
+	_lid(k, L)
 	for x: float in [-13.2, -9.4, 9.4, 13.2]:
 		k.tube("wood", PackedVector3Array([Vector3(x, 6.0, 21.8), Vector3(x, 9.2, 21.8)]), 0.05, 7)
 	for s: float in [-1.0, 1.0]:
@@ -263,6 +265,36 @@ static func _works(z: Node3D) -> void:
 			k.plate("blk", Cd.outline("round", 0.16, 0.22, 6), 0.0)
 			k.pop()
 	k.pop()
+
+
+## the lid over the opening above the lines: a kerb, eight posts, boards aslant between them, and on top what a roof has here
+static func _lid(k: Cd, L: Rect2) -> void:
+	const UP := 6.52
+	var U: float = Temple.Works.UNDER
+	var o := Cd.rect2(L.position.x, L.position.y, L.end.x, L.end.y)
+	k.prism("pt.wh", Cd.inset(o, -0.24), 5.9, UP, {"top": false, "bot": false})
+	k.band("cu.sl", Cd.inset(o, -0.30), Cd.inset(o, 0.02), UP + 0.05)
+	k.prism("cu.sl", Cd.inset(o, -0.30), UP - 0.03, UP + 0.05, {"top": false})
+	k.band("cu.sl", Cd.inset(o, -0.30), Cd.inset(o, -0.23), UP - 0.03, false)
+	k.prism("cu.sl", Cd.inset(o, 0.02), UP - 0.03, UP + 0.05, {"top": false, "bot": false, "in": true})
+	var c := L.get_center()
+	for e in 4:
+		var along := e % 2 == 0
+		var w := (L.size.x if along else L.size.y) * 0.5 + 0.12
+		var d := (L.size.y if along else L.size.x) * 0.5 + 0.12
+		k.push(Transform3D(Basis(Vector3.UP, e * PI * 0.5), Vector3(c.x, 0, c.y)))
+		for x: float in [-w, 0.0]:
+			k.bx("beam.k", x - 0.075, UP + 0.05, -d - 0.075, x + 0.075, U, -d + 0.075, 0.01, "tb")
+		for j in 4:
+			for s: float in [-0.5, 0.5]:
+				k.push(Transform3D(Basis(Vector3.RIGHT, 0.62), Vector3(s * w, UP + 0.16 + 0.19 * j, -d)))
+				k.bx("smok.w", -w * 0.5 + 0.075, -0.011, -0.095, w * 0.5 - 0.075, 0.011, 0.095, 0.0)
+				k.pop()
+		k.pop()
+	k.prism("smok.w", Cd.inset(o, -0.62), U, U + 0.07, {"top": false, "bot": true})
+	k.prism("pt.#7a3a30", Cd.inset(o, -0.56), U + 0.07, U + 0.26, {"bot": false, "top": false})
+	k.prism("cu.bk", Cd.inset(o, -0.64), U + 0.26, U + 0.34, {})
+	k.sol_box(L.position.x - 0.3, 5.9, L.position.y - 0.3, L.end.x + 0.3, U + 0.3, L.end.y + 0.3)
 
 
 static func _cells(z: Node3D) -> void:
@@ -279,9 +311,8 @@ static func _cells(z: Node3D) -> void:
 		var c: Array = Temple.CELLS[j]
 		var x := (float(c[0]) + float(c[2])) * 0.5
 		var zz := (float(c[1]) + float(c[3])) * 0.5
-		k.bx("terr", x - 0.16, 3.30, zz + 1.0, x + 0.16, 3.85, zz + 1.32, 0.02, "b")
-		if j % 3 != 1:
-			k.bx("mu.ma", x - 0.9, 3.30, zz - 1.1, x + 0.9, 3.38, zz + 0.3, 0.02, "b")
+		k.bx("terr", x - 0.16, 3.30, zz + 1.0, x + 0.16, 4.05, zz + 1.32, 0.02, "b")
+	Temple.Cells.backs(k, 3.30)
 	k.pop()
 
 
