@@ -142,13 +142,13 @@ func _checks() -> void:
 			off += int(absf(n.lod_bias - want) > 1e-6)
 	ok("every plant tile takes the look's coarser LODs (bias %.2f, %d off)" % [want, off], want < 1.0 and off == 0)
 	# the high tier's 3D view through FSR 2 (2026-12-28)
-	var sp := LK.for_region("")
+	var lsp := LK.for_region("")
 	var hi := {"tier": "high"}
-	ok("the high tier draws through FSR 2 at %.2f" % float(sp["fsr2_scale"]), LK.use_fsr2(sp, hi, PackedStringArray(["--look=high"])))
-	ok("  not the low tier, nor under --aa=, --scale=, --fsr1 or --msaa=", not LK.use_fsr2(sp, {"tier": "low"}, PackedStringArray()) and not LK.use_fsr2(sp, hi, PackedStringArray(["--aa=none"])) and not LK.use_fsr2(sp, hi, PackedStringArray(["--scale=1"])) and not LK.use_fsr2(sp, hi, PackedStringArray(["--fsr1"])) and not LK.use_fsr2(sp, hi, PackedStringArray(["--msaa=2"])))
+	ok("the high tier draws through FSR 2 at %.2f" % float(lsp["fsr2_scale"]), LK.use_fsr2(lsp, hi, PackedStringArray(["--look=high"])))
+	ok("  not the low tier, nor under --aa=, --scale=, --fsr1 or --msaa=", not LK.use_fsr2(lsp, {"tier": "low"}, PackedStringArray()) and not LK.use_fsr2(lsp, hi, PackedStringArray(["--aa=none"])) and not LK.use_fsr2(lsp, hi, PackedStringArray(["--scale=1"])) and not LK.use_fsr2(lsp, hi, PackedStringArray(["--fsr1"])) and not LK.use_fsr2(lsp, hi, PackedStringArray(["--msaa=2"])))
 	var vw := (scene as Node).get_viewport()
-	if LK.use_fsr2(sp, scene.get("look"), OS.get_cmdline_user_args()):
-		ok("  the viewport took it: FSR 2, its scale, no MSAA, the meshes' LODs held", vw.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2 and is_equal_approx(vw.scaling_3d_scale, float(sp["fsr2_scale"])) and vw.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(vw.mesh_lod_threshold, float((scene.get("look") as Dictionary)["lod_px"]) * float(sp["fsr2_scale"])))
+	if LK.use_fsr2(lsp, scene.get("look"), OS.get_cmdline_user_args()):
+		ok("  the viewport took it: FSR 2, its scale, no MSAA, the meshes' LODs held", vw.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2 and is_equal_approx(vw.scaling_3d_scale, float(lsp["fsr2_scale"])) and vw.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(vw.mesh_lod_threshold, float((scene.get("look") as Dictionary)["lod_px"]) * float(lsp["fsr2_scale"])))
 	ok("  a tier already at 8 px is left alone; 2 px goes to 4", LK.plant_lod_bias("", 8.0) == 1.0 and LK.plant_lod_bias("", 2.0) == 0.5)
 	# the start (Erehwon's seat): the city's core (ev_flora CITY_R) is the city's own, its ring takes gardens and the country
 	var city_r := 1350.0
