@@ -29,6 +29,7 @@ const LandShape := preload("res://krator/land_shape.gd")
 const HorizonSheet := preload("res://krator/khorizon_sheet.gd")
 const LandWays := preload("res://krator/land_ways.gd")
 const TrailBench := preload("res://krator/trail_bench.gd")
+const TrailBridges := preload("res://xanadu/xa_trail_bridges.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const XaFlora := preload("res://xanadu/xa_flora.gd")
@@ -899,7 +900,6 @@ const TRAIL_HALF := 1.4                # metres: half the trail's tread (a footp
 const TRAIL_LIFT := 0.25               # over the ground (the sampler is bicubic, the drawn triangles linear: 16 m apart)
 const BRIDGE_GAP := 1.0                # the ground this far under the profile: a bridge's span (the bake cut the river under it)
 const BRIDGE_END := 0.3                # and its deck goes on, over the bed's shallow edges, to where the ground lies no further under it than this
-const BRIDGE_POST := 6.0               # metres between a bridge's posts
 const BRIDGE_LONG := 120.0             # metres: a longer run that hangs is no crossing, and the tread keeps to the ground. (None does since the trails are
                                        # graded on the land as the cuts leave it: _bench_trails)
 
@@ -1031,8 +1031,8 @@ func _bench_trails() -> void:
 
 
 ## the drawn world's trails (index.json "trails", graded on their benches: _bench_trails): a tread of packed earth on the bench (with --soils worn into
-## the ground itself: krator/land_ways.gd), and where the ground falls away under the profile (a river's channel) a plank deck on posts down to the
-## ground, each bridge a body as solid as it is drawn. Under the anchor, in the scene frame
+## the ground itself: krator/land_ways.gd), and where the ground falls away under the profile (a river's channel) a plank bridge on posts down to the
+## ground, as solid as it is drawn (xanadu/xa_trail_bridges.gd). Under the anchor, in the scene frame
 func _build_trails() -> void:
 	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
 	if trails.is_empty():
@@ -1040,13 +1040,12 @@ func _build_trails() -> void:
 	var ways: RefCounted = region.get("land_ways")
 	var tread := SurfaceTool.new()
 	tread.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var deck := SurfaceTool.new()
-	deck.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tread.set_smooth_group(0xFFFFFFFF)            # flat: each face its own normal
-	deck.set_smooth_group(0xFFFFFFFF)
+	var bridges := TrailBridges.new()
 	var n_pts := 0
 	var n_span := 0
 	var n_post := 0
+	var n_board := 0
 	# the rivers' lines in 16 m bins, a deck within about 40 m of one (it spans only a channel: on a dry slope, or beside a
 	# river, the tread keeps to the ground). As carve_rivers has cut them, not the index's: they meander off those, the Ḍhom
 	# Ḍrāi by 69 m where the first trail crosses it, and that trail went over its bed on nothing
@@ -1082,86 +1081,53 @@ func _build_trails() -> void:
 		var decked := _decks_of(P, near_river)
 		# half the width to one hand at each point, along the bisector where the way turns: cut square to each stretch, the boards of the
 		# bridge at Qiblai left a notch 0.8 m wide in its edge, where the city's spur meets the trail at 34 degrees
-		var hand := PackedVector3Array()
-		for k in range(P.size()):
-			var u := P[k] - P[maxi(k - 1, 0)]
-			var v := P[mini(k + 1, P.size() - 1)] - P[k]
-			var nu := Vector3(-u.z, 0.0, u.x).normalized()
-			var nv := Vector3(-v.z, 0.0, v.x).normalized()
-			var m := (nu + nv).normalized()
-			hand.append(m * TRAIL_HALF / maxf(maxf(m.dot(nu), m.dot(nv)), 0.5))
+		var hand := TrailBridges.hands(P, TRAIL_HALF)
 		# and how high a deck's boards lie at each: at its two ends they come down to the path, or one stepped up half a metre onto them
 		var top := PackedFloat32Array()
 		for k in range(P.size()):
 			var here := k < decked.size() and decked[k] == 1
 			var last := k > 0 and decked[k - 1] == 1
 			top.append(P[k].y + TRAIL_LIFT if here == last else float(region.call("height_at", P[k].x, P[k].z)) + (TRAIL_LIFT if ways == null else 0.03))
-		var since_post := BRIDGE_POST
-		var was_span := false
-		var body: StaticBody3D = null      # the bridge being laid
+		var first := 0      # the point where the bridge being laid begins
 		for k in range(P.size() - 1):
 			var a := P[k]
 			var b := P[k + 1]
-			var d := Vector3(b.x - a.x, 0.0, b.z - a.z)
-			if d.length() < 1e-3:
-				continue
-			var ha := hand[k]
-			var hb := hand[k + 1]
-			var span := decked[k] == 1
-			var up := Vector3(0.0, TRAIL_LIFT, 0.0)
-			if span:
-				if not was_span:
-					n_span += 1
-					body = StaticBody3D.new()
-					body.name = "TrailBridge%d" % n_span
-					body.position = a
-					town_root.add_child(body)
-					_ramp(body, Vector3(a.x, top[k], a.z), ha, P[k - 1] - a if k > 0 else a - b)
-				if k + 1 == decked.size() or decked[k + 1] == 0:
-					_ramp(body, Vector3(b.x, top[k + 1], b.z), hb, P[k + 2] - b if k + 2 < P.size() else b - a)
-				var at := Vector3(a.x, top[k], a.z)
-				var bt := Vector3(b.x, top[k + 1], b.z)
-				var dn := Vector3(0.0, -TRAIL_LIFT - 0.35, 0.0)
-				_quad_up(deck, at - ha, at + ha, bt + hb, bt - hb)
-				_quad_side(deck, at - ha + dn, bt - hb + dn, bt - hb, at - ha)
-				_quad_side(deck, bt + hb + dn, at + ha + dn, at + ha, bt + hb)
-				_solid(body, [at - ha, at + ha, bt + hb, bt - hb, at - ha + dn, at + ha + dn, bt + hb + dn, bt - hb + dn])
-				_decks.append_array([at, bt])
-				if ways != null:
+			var some := Vector2(b.x - a.x, b.z - a.z).length() > 1e-3
+			if decked[k] == 1:
+				if k == 0 or decked[k - 1] == 0:
+					first = k
+				if some:
+					_decks.append_array([Vector3(a.x, top[k], a.z), Vector3(b.x, top[k + 1], b.z)])
+				if some and ways != null:
 					ways.call("bridge", Vector2(a.x, a.z), Vector2(b.x, b.z))
-				since_post = since_post + d.length() if was_span else BRIDGE_POST      # (none at its end, which lies on the bank)
-				if was_span and since_post >= BRIDGE_POST:
-					for sg: float in [-1.0, 1.0]:
-						var base := a + ha * sg * 0.85
-						var g: float = region.call("height_at", base.x, base.z)
-						_solid(body, _post(deck, Vector3(base.x, g - 0.5, base.z), at.y - 0.35))
-						n_post += 1
-					since_post = 0.0
-			elif ways == null:      # (worn into the ground itself: krator/land_ways.gd)
+				if k + 1 == decked.size() or decked[k + 1] == 0:      # its last stretch
+					var line := PackedVector3Array()
+					for j in range(first, k + 2):
+						line.append(Vector3(P[j].x, top[j], P[j].z))
+					n_span += 1
+					var bridge := bridges.lay(town_root, "TrailBridge%d" % n_span, line, hand.slice(first, k + 2), P[maxi(first - 1, 0)] - P[maxi(first, 1)],
+						P[mini(k + 2, P.size() - 1)] - P[mini(k + 1, P.size() - 2)], Callable(region, "height_at"))
+					n_board += int(bridge.get_meta("boards"))
+					n_post += int(bridge.get_meta("posts"))
+			elif ways == null and some:      # (worn into the ground itself: krator/land_ways.gd)
 				# on the drawn ground, which holds the bench within a metre (a 16 m cell on a 0.14 grade)
 				# each edge on the ground under it too: laid flat across, the 16 m triangles rose through its downhill edge
-				var q := [a - ha, a + ha, b + hb, b - hb]
+				var q := [a - hand[k], a + hand[k], b + hand[k + 1], b - hand[k + 1]]
 				for c in range(4):
 					var qc: Vector3 = q[c]
-					q[c] = Vector3(qc.x, float(region.call("height_at", qc.x, qc.z)), qc.z) + up
+					q[c] = Vector3(qc.x, float(region.call("height_at", qc.x, qc.z)) + TRAIL_LIFT, qc.z)
 				_quad_up(tread, q[0], q[1], q[2], q[3])
-			was_span = span
-	var mat_t := StandardMaterial3D.new()
-	mat_t.albedo_color = Color(0.30, 0.22, 0.14)      # linear: a packed red-brown earth (sRGB about 0.58, 0.51, 0.41)
-	mat_t.roughness = 0.95
-	var mat_d := StandardMaterial3D.new()
-	mat_d.albedo_color = Color(0.20, 0.13, 0.07)      # linear: weathered planks
-	mat_d.roughness = 0.85
-	mat_d.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for pair: Array in ([[tread, mat_t, "TrailTread"]] if ways == null else []) + [[deck, mat_d, "TrailBridges"]]:
-		var st: SurfaceTool = pair[0]
-		st.generate_normals()
+	if ways == null:
+		var mat_t := StandardMaterial3D.new()
+		mat_t.albedo_color = Color(0.30, 0.22, 0.14)      # linear: a packed red-brown earth (sRGB about 0.58, 0.51, 0.41)
+		mat_t.roughness = 0.95
+		tread.generate_normals()
 		var mi := MeshInstance3D.new()
-		mi.name = pair[2]
-		mi.mesh = st.commit()
-		mi.material_override = pair[1]
+		mi.name = "TrailTread"
+		mi.mesh = tread.commit()
+		mi.material_override = mat_t
 		town_root.add_child(mi)
-	metrics["trails"] = {"trails": trails.size(), "points": n_pts, "bridges": n_span, "posts": n_post}
+	metrics["trails"] = {"trails": trails.size(), "points": n_pts, "bridges": n_span, "boards": n_board, "posts": n_post}
 	if ways != null:
 		metrics["trails"]["worn"] = ways.get("stats")
 
@@ -1175,43 +1141,6 @@ func _quad_up(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -
 			st.add_vertex(p); st.add_vertex(q); st.add_vertex(r)
 	tri.call(a, b, c)
 	tri.call(a, c, d)
-
-
-## a side quad (the deck's material draws both faces)
-func _quad_side(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	st.add_vertex(a); st.add_vertex(b); st.add_vertex(c)
-	st.add_vertex(a); st.add_vertex(c); st.add_vertex(d)
-
-
-## a square post, 0.25 m, from FOOT up to TOP (the deck's material draws both faces). Returns its corners
-func _post(st: SurfaceTool, foot: Vector3, top: float) -> PackedVector3Array:
-	var h := 0.125
-	var c := [Vector3(-h, 0, -h), Vector3(h, 0, -h), Vector3(h, 0, h), Vector3(-h, 0, h)]
-	var out := PackedVector3Array()
-	for q in range(4):
-		var p0: Vector3 = foot + c[q]
-		var p1: Vector3 = foot + c[(q + 1) % 4]
-		_quad_side(st, p0, p1, Vector3(p1.x, top, p1.z), Vector3(p0.x, top, p0.z))
-		out.append_array([p0, Vector3(p0.x, top, p0.z)])
-	return out
-
-
-## the way up to a deck's end: solid from its boards down into the bank, 4 m out along the path and half a deck's width to either side of it. The
-## walker's ground (4 m cells) lies up to half a metre under the drawn one at a river's edge, and he stood before the boards as before a wall
-func _ramp(body: StaticBody3D, end: Vector3, hand: Vector3, out: Vector3) -> void:
-	var low := end + Vector3.DOWN
-	var foot := low + Vector3(out.x, 0.0, out.z).normalized() * 4.0
-	_solid(body, [end - hand, end + hand, low - hand * 2.0, low + hand * 2.0, foot - hand * 2.0, foot + hand * 2.0], "Ramp")
-
-
-## one solid piece of a body: what these corners (in the body's parent's frame) hold between them
-func _solid(body: StaticBody3D, corners: PackedVector3Array, what := "Piece") -> void:
-	var sh := ConvexPolygonShape3D.new()
-	sh.points = PackedVector3Array(Array(corners).map(func(p: Vector3) -> Vector3: return p - body.position))
-	var cs := CollisionShape3D.new()
-	cs.shape = sh
-	cs.name = what
-	body.add_child(cs, true)
 
 
 ## the town table, its seats carried into the scene frame

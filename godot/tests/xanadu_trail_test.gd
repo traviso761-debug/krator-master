@@ -15,12 +15,13 @@ extends SceneTree
 ##     taken away, which the scene lays once every cut is made);
 ##   - the drawn chunks have those benches (negative: the ground without them), and no river's bed is moved (negative: the bench would fill it);
 ##   - a deck runs from bank to bank (negative: 10 m shorter at each end, its ends hang), level or in one arch (negative: over the bed's
-##     shallow edges it would have to rise at both ends to clear them as it does the middle), and its boards join where the way turns
-##     (negative: cut square, they leave a notch) and come down to the path at both ends (negative: a point further on they stand over it);
+##     shallow edges it would have to rise at both ends to clear them as it does the middle), and its boards lie side by side, also where the
+##     way turns (negative: cut square, they leave a notch), and come down to the path at both ends (negative: a point further on they stand
+##     over it). How the timber is laid: tests/xa_trail_bridges_test.gd, in seconds;
 ##   - a bridge is solid: the game's own walker, W held down, goes over each at a walk and back at a run and keeps to its boards (negative:
 ##     without its body he falls into the river), and on and off them with no step to climb (negative: without the ramps at its ends he sticks or
 ##     hops), nor at a ramp's side as he comes to the path across it (negative: were it a block as high as the boards, there is one); F over a
-##     bridge puts him on its boards, not under them, and its body has the corners it is drawn with.
+##     bridge puts him on its boards, not under them, and its body is as it is drawn.
 ## Run it with --soils too: there the tread winds, and the benches and the decks lie on it.
 
 const XaRegion := preload("res://krator/xa_region_ground.gd")
@@ -28,6 +29,7 @@ const XaFlora := preload("res://xanadu/xa_flora.gd")
 const XaSampler := preload("res://xanadu/xa_sampler.gd")
 const XaBushes := preload("res://xanadu/xa_bushes.gd")
 const TrailBench := preload("res://krator/trail_bench.gd")
+const Bridge := preload("res://tests/xa_trail_bridges_test.gd")      # (its measures of a bridge)
 const LAKE_Y := -520.0
 
 var scene: Node3D = null
@@ -333,36 +335,49 @@ func _long(region: RefCounted) -> void:
 	ok("  negative: 10 m shorter at each end, %d ends hang" % short_, short_ > 0)
 	ok("  level or in one arch: none sags more than %.2f m between two humps, or is steeper than %.2f" % [dip, steep], dip < 0.3 and steep < TrailBench.CAP + 0.01)
 	ok("  negative: to clear all of the bed as they do its middle they would rise %.2f m more" % edge, edge > 0.5)
-	# the boards themselves: each begins where the last one ends, two corners to a point of the trail
-	var A: Array = ((scene.find_child("TrailBridges", true, false) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
-	var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
-	var N: PackedVector3Array = A[Mesh.ARRAY_NORMAL]
-	var apart := {}
-	for i in V.size():
-		if N[i].y > 0.9:
-			apart[Vector3i((V[i] * 100.0).round())] = true
-	ok("  their boards join: %d corners at the %d points of the trails they carry" % [apart.size(), carried], apart.size() == 2 * carried)
+	# the boards themselves (xanadu/xa_trail_bridges.gd), one after the other from end to end of a bridge
+	var boards: Array[PackedVector3Array] = []      # the four corners round the top of each, in the scene's frame
+	var spans := 0
+	var gap := Vector2(INF, -INF)
+	var wide := Vector2(INF, -INF)
+	var bodies := (scene.get("town_root") as Node3D).find_children("TrailBridge*", "StaticBody3D", false, false)
+	for n: StaticBody3D in bodies:
+		var own := Bridge.timbers(n, "Boards")
+		var g := Bridge.gaps(own)
+		var w := Bridge.widths(own)
+		gap = Vector2(minf(gap.x, g.x), maxf(gap.y, g.y))
+		wide = Vector2(minf(wide.x, w.x), maxf(wide.y, w.y))
+		spans += n.find_children("Boards*", "MeshInstance3D", false, false).size()
+		for b in own:
+			boards.append(PackedVector3Array([n.position + b[0], n.position + b[1], n.position + b[2], n.position + b[3]]))
+	ok("  their %d boards, %.0f to %.0f cm wide, lie side by side over all %d points of the trails they carry, %.1f to %.1f cm between two" % [boards.size(), wide.x * 100.0,
+		wide.y * 100.0, carried, gap.x * 100.0, gap.y * 100.0], bodies.size() == decks and spans == carried - decks and gap.x > 0.014 and gap.y < 0.026 and wide.x > 0.15 and wide.y < 0.34)
 	ok("  negative: cut square to each stretch they would leave a notch %.2f m wide" % notch, notch > 0.1)
 	# they come down to the path at both ends (it is drawn TRAIL_LIFT over the ground where it is not worn into it)
 	var step := [0.0, 0.0]      # there, and at the points next to them
+	var begin := 0.0            # and how far the middle of the first board, or the last, lies from the point where they begin and end
 	for which in 2:
 		for q: Vector2 in ends if which == 0 else next:
-			var y: float = ground.call(q) + (float(cs["TRAIL_LIFT"]) if ways == null else 0.0)
-			for i in V.size():
-				if N[i].y > 0.9 and Vector2(V[i].x, V[i].z).distance_to(q) < 1.2 * half:
-					step[which] = maxf(step[which], absf(V[i].y - y))
-	ok("  and come down to the path at both ends of a bridge, within %.2f m" % step[0], step[0] < 0.1)
+			var on := Vector3.INF
+			for b in boards:
+				var mid := (b[0] + b[1] + b[2] + b[3]) * 0.25
+				if Vector2(mid.x, mid.z).distance_squared_to(q) < Vector2(on.x, on.z).distance_squared_to(q):
+					on = mid
+			step[which] = maxf(step[which], absf(on.y - ground.call(q) - (float(cs["TRAIL_LIFT"]) if ways == null else 0.0)))
+			if which == 0:
+				begin = maxf(begin, Vector2(on.x, on.z).distance_to(q))
+	ok("  and come down to the path at both ends of a bridge, within %.2f m" % step[0], step[0] < 0.1 and begin < 0.2)
 	ok("  negative: at the next point of the trail they stand up to %.2f m over the ground" % step[1], step[1] > 0.5)
 	if ways == null:
 		return
 	# and both their edges lie half a deck's width from the middle of the tread
 	var corners := 0
 	var side := [0.0, 0.0]      # as they lie, and were they laid a metre aside
-	for i in V.size():
-		if N[i].y > 0.9:
+	for b in boards:
+		for p in b:
 			corners += 1
 			for by: Vector2 in [Vector2.ZERO, Vector2(1.0, 0.0), Vector2(0.0, 1.0)]:
-				var c := Vector2(V[i].x, V[i].z) + by
+				var c := Vector2(p.x, p.z) + by
 				var m: Vector2 = ways.call("on", c.x, c.y)
 				side[int(by != Vector2.ZERO)] = maxf(side[int(by != Vector2.ZERO)], absf(m.distance_to(c) - half))
 	ok("the boards follow the tread: at their %d corners its middle is half their width away, within %.2f m" % [corners, side[0]], corners > 100 and side[0] < 0.25)
@@ -542,23 +557,15 @@ func _crossed() -> void:
 	ok("  F over one puts him on its boards, within %.2f m, and under one on the river's bed (%d of %d)" % [feet["f_over"], feet["f_under"], feet["beds"]],
 		feet["f_over"] < 0.1 and feet["f_under"] == feet["beds"])
 	ok("  negative: on the ground, where F was, he would stand %.1f m under them or more" % feet["f_was"], feet["f_was"] > 0.8)
-	# as solid as they are drawn: each corner of the boards and the posts is one of their bodies'
-	var V: PackedVector3Array = ((scene.find_child("TrailBridges", true, false) as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var held := PackedVector3Array()
+	# as solid as they are drawn
 	var bodies := (scene.get("town_root") as Node3D).find_children("TrailBridge*", "StaticBody3D", false, false)
+	var is_ := Vector3(-INF, INF, -INF)
 	for n: StaticBody3D in bodies:
-		for cs: CollisionShape3D in n.find_children("*", "CollisionShape3D", true, false):
-			for p in (cs.shape as ConvexPolygonShape3D).points:
-				held.append(p + n.position)
-	var bare := [0, 0]      # the drawn corners that no body has, and were the bodies half a metre lower
-	for v in V:
-		for which in 2:
-			var near := INF
-			for p in held:
-				near = minf(near, p.distance_squared_to(v - Vector3(0.0, 0.5 * which, 0.0)))
-			bare[which] += int(near > 0.0004)
-	ok("  their %d bodies are as they are drawn: %d of %d corners have none" % [bodies.size(), bare[0], V.size()], bodies.size() >= 5 and bare[0] == 0)
-	ok("  negative: half a metre off, %d have none" % bare[1], bare[1] > V.size() / 2)
+		var one := Bridge.as_drawn(n)
+		is_ = Vector3(maxf(is_.x, one.x), minf(is_.y, one.y), maxf(is_.z, one.z))
+	ok("  their %d bodies are as they are drawn: no corner of the timber lies more than %.1f cm out of them, nor one of theirs more than %.0f cm from it" % [
+		bodies.size(), maxf(is_.x, 0.0) * 100.0, is_.z * 100.0], bodies.size() >= 5 and is_.x < 0.01 and is_.z < 0.12)
+	ok("  negative: half a metre higher one lies %.2f m out, or more" % is_.y, is_.y > 0.4)
 
 
 ## the drawn chunks at the four places where the benches moved the ground most: their posts lie on height_at's ground

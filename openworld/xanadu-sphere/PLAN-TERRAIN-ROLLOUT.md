@@ -401,11 +401,17 @@ land's index has them (`trails`: Erehwon to Theodiga to Qiblai, and Abora's).
 - **A bridge is a crossing, and runs from bank to bank** (`xanadu_open.gd` `_decks_of`): a stretch of up to 120 m that hangs over its ground and comes near a river gets its
   deck whole: five on the two long trails, none more than 4 m up. Its boards run straight from the top of one bank to the top of the other, or in one low arch where the
   banks are too low for it to clear the channel's floor, and out over the shallow edges to where the ground meets them, and there they come down to the path. They are cut
-  on the angle where the way turns. They are solid (2026-12-28): a body for each bridge, with the corners it is drawn with, so one walks over it, and F or the map sets one
+  on the angle where the way turns. They are solid (2026-12-28): a body for each bridge, made with its timber, so one walks over it, and F or the map sets one
   down on its boards, not in the river under them. At each end an unseen ramp goes down into the bank: the walker's ground (4 m cells) lies up to half a metre under the drawn
   one there, and without it he stood before the longest bridge as before a wall. Asked of each few metres by itself, eight ends stood in mid-air, and boards hung in pieces up
   to 189 m over the dam's gorge. The decks lie on the tread, wherever it winds. The river is the one the game has cut (`region_streams`), which meanders off the index's line:
   the Ḍhom Ḍrāi by 69 m where the first trail crosses it.
+- **A bridge is laid of boards** (2026-12-28; `godot/xanadu/xa_trail_bridges.gd`; before, one brown strip), in the timber of the provinces' village bridges: a board every 26 cm or so
+  (657 on the five), 16 to 31 cm wide, 2 cm between them and their ends sawn by hand, each one of the 13 boards in the picture `wood.weathered_brown_planks`; two beams of
+  `wood.timber` under them, a sill on either bank, and posts in pairs under a cap. Where the way bends twice within 0.7 m, as Qiblai's spur does, the boards turn over the stretches
+  round it too: between the two bends alone they were three wedges, 10 cm wide at one end and 38 at the other. **A gap fades with its distance**: a board's side is lit as its top is at
+  the upper edge and dark 8 mm down, and one sees the less far down it the further off it is. Lit as sides are, the gaps were black against the sun and broke up into dashes that ran
+  about as one walked, from 5 m on. From 45 m on a stretch is one slab with the boards painted on, as bright as the boards to 4 in 100.
 - **The long trails lie on the land as the game leaves it** (2026-12-27). They were laid and benched on the baked land, and what cuts that land when the world loads (the lake
   villages' floors, the dam's gorge, the rivers' banks) had left them hanging: the first more than a metre for 3.9 km, up to 224 m, the second for 5.6 km, up to 198 m. The cuts
   are as deep as they are meant to be, and reach no further: a village's floor is whole within 30 m of its lots and gone 250 m from them; its box, 4 to 5 km across, is only its
@@ -662,7 +668,8 @@ slice". Sixteen places shot on foot beside the slice said: the ground at one's f
 - `godot/tests/xanadu_trail_test.gd -- --drawn --no-flora --no-grass --no-life` (headless, 40 checks; 42 with `--soils`): the trails lie on their ground from end to end
   but at their bridges, level across the tread, in the chunks too, no river's bed has moved, and a deck runs level or in one arch from bank to bank.
   The game's own walker goes over every bridge, there and back.
-  `godot/tests/trail_bench_test.gd` (20, a second) asks the same of a land made up for it.
+  `godot/tests/trail_bench_test.gd` (20, a second) asks the same of a land made up for it, and `godot/tests/xa_trail_bridges_test.gd` (22, a second) lays a bridge over a river made up for
+  it: board by board over every joint and bend, on posts that stand in the bed, solid as it is drawn.
 - `godot/tests/xanadu_crags_test.gd` (headless, 36 checks): the crags stand in the ground, off the trails, out of the yards and the water,
   in their biome's rock.
 - `godot/tests/xanadu_light_test.gd -- --soils` (headless, 18 checks; 11 with `--look=low`, 2 with `--old-light`): the day's light, and that the
