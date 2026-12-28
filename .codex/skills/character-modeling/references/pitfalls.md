@@ -768,6 +768,11 @@ section with the same number; section 13 is new. Entries already in this file ar
 - **Somebody went down three times too fast** → Godot shortens a cross-fade that interrupts another (it takes what was left of the first),
   so a fade is as long as asked only from a clip that is fully in. Give `KCharFigure.play` the share of it he has (`play(clip, over,
   share)`) where the length matters: a squat, sitting down. (2026-12-27)
+- **People lay down, knelt or sat on the air once they had paid** → a `loop: false` clip goes back to `looping`, the last loop of that
+  *figure*, and a pool's figure last drew somebody else (a sleeper, a weaver). A town asks for one `give` for the whole of an errand, so he
+  stays in what follows it: one in five of all who did a thing once at Skywatch. `KratorSimCrowd.change_clip` goes back only to standing
+  about or a talk (`GOES_ON_WITH`), sits after `ual_sit_down`, and stands after anything else. A host that wants another end sets
+  `looping` itself, each frame (`seat_person`). Look at a town after the gesture is over, not while it plays. (2026-12-28)
 - **A clip made from a walk is taken for a walk** → it inherited the source's `derive`, and whoever stood in it (`stand_walk_pack`) counted
   as on his way: he stopped and set off without a step. A standing form has no `derive`; test `KCharStride.goes()` of each made clip.
 - **Two parts that both move a figure must hand it over at rest** → a seat put people into it from the frame in which the town's place for

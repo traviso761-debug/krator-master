@@ -684,8 +684,13 @@ static func change_clip(e: Dictionary, clip: String, appears := false) -> bool:
 			var bends := KCharLaden.bends(res) or KCharLaden.bends(fig._clip)
 			fig.play(res, 0.0 if appears else clampf(absf(fig.hips_in(res) - fig.hips_now()) / (BENDS if bends else RISES), KCharFigure.POSTURE_FADE, RISES_IN),
 				fig.in_clip() if bends else 1.0)
-			if fig.looping != res and _legs_of(e).goes(fig.looping):      # (and what he does once does not end in the walk he came in)
-				fig.looping = "idle"
+			# what he goes on in after a thing done once: sat down he sits, and else he stands about or talks as before. It is not the walk he came in,
+			# nor the bed, the seat or the anvil he was at before, or somebody else was whose figure this is now. (In a seat it is seat_person's to say)
+			if fig.looping != res and not e.has("seat"):
+				if res == KSeats.DOWN_CLIP:
+					fig.looping = "ual_sit"
+				elif not (fig.looping.begins_with("idle") or fig.looping in GOES_ON_WITH):
+					fig.looping = "idle"
 		else:
 			fig.play(res)
 		e.erase("way")
@@ -1432,6 +1437,7 @@ const KCharPosture = preload("res://krator/character/kchar_posture.gd")
 const KCharStride = preload("res://krator/character/kchar_stride.gd")
 const KCharTurn = preload("res://krator/character/kchar_turn.gd")
 const KCharLoad = preload("res://krator/character/kchar_load.gd")
+const KSeats = preload("res://krator/kseats.gd")
 const GOES_AT := 1.4                        # metres a second: how fast somebody is taken to go until he has been seen to
 const BRISK := 1.5                          # past this it is the clock that is hurried on,
 const RACES := 8.0                          # and no clip plays faster than so many times its pace
@@ -1442,6 +1448,7 @@ const RESTS := 0.3                          # seconds in one place after which s
 const SIT_FROM_M := 0.5                     # as near to the spot in front of a seat as a figure that has walked up to it was last drawn;
 const COMES_S := 4.0                        # seconds it has to come to stand there, its back to the seat: after that it sits down as it is,
 const STANDS_BY := "ual_talk"               # (and what it stands there in: KSeats.DOWN_CLIP begins with the feet where they are in this one)
+const GOES_ON_WITH := ["ual_talk", "talk_open", "argue", "ual_arms_folded", "stretch"]   # (and every idle) what he goes back to after a thing done once
 const SIT_TURN_S := 0.35                    # and is turned round in so many as it does
 
 static func _ensure_peoples() -> void:

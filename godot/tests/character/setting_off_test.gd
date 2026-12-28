@@ -247,6 +247,22 @@ func _does_it_once(who: String, g: String) -> void:
 		seen["there"] = seen["there"] and fig._clip == "idle"
 		_smooth("%s of a town who comes to do something once (%s) stands there after it" % [who, clip], seen, COMES)
 		crowd.queue_free()
+	# nor anything else that he was at before, or that somebody else was at whose figure this was till now. (Shoppers paid and then knelt down to pray,
+	# sat on the air or worked a loom that was not there; a guard lay down at his post.) If he stood about or talked he goes on with that
+	for r: Array in [["hands something over after a bed", "sleep", "give", "idle"], ["hands something over after a seat", "ual_sit", "give", "idle"],
+			["hands something over after prayers", "kneel_pray", "give", "idle"], ["hands something over after an anvil", "hammer_anvil", "give", "idle"],
+			["drinks after setting a load down", "ual_carry", "drink", "idle"], ["agrees in a talk", "talk_open", "agree", "talk_open"], ["nods while waiting", "idle_5", "nod", "idle_5"],
+			["gets up from a seat", "ual_sit", "ual_sit_up", "idle"], ["sits down", "idle", "ual_sit_down", "ual_sit"]]:
+		var crowd := _pool(g)
+		var e: Dictionary = crowd.npcs[0]
+		var fig: KCharFigure = e["fig"]
+		e["world_pos"] = Vector3.ZERO
+		for clip: String in [r[1], r[2]]:
+			e["idle_clip"] = clip
+			for i in int(((1.0 if clip == r[1] else fig.player.get_animation(clip).length / float(e.get("cadence_jitter", 1.0))) + 0.6) / DT):
+				crowd.step_external_pool(DT, Vector3(12.0, 0.0, 0.0), {0: "one"})
+		ok("%s who %s %s then" % [who, r[0], {"idle": "stands there", "ual_sit": "sits"}.get(r[3], "goes on with it")], fig._clip == r[3], "in %s, the hips %.2f m up" % [fig._clip, fig.hips_now()])
+		crowd.queue_free()
 
 
 # from so far off nobody sees what his feet do, and they are the clip's again; but not in the middle of a step

@@ -154,7 +154,7 @@ onto the rig by `make_pieces.write_anims` (bone directions matched, hips motion 
 Meshy's animation library (`meshy` ids, fetched on the scout donor's rig with `tools/meshy.py anims`, 3 credits each:
 `donors/anims/actions*.glb`) and Quaternius's Universal Animation Library 1 and 2 (`ual`, CC0:
 `donors/anims/UAL*.glb`, an Unreal-style skeleton mapped by `NAME_MAP`). `loop: false` clips play once and go back
-to the last loop. Loops play in place: their drift over a cycle is taken out and kept as `root_speed` (m/s, in
+to the last loop (in a Godot crowd only if that is standing about or a talk: `KratorSimCrowd.change_clip`). Loops play in place: their drift over a cycle is taken out and kept as `root_speed` (m/s, in
 `skeleton.json`'s clip list) for a game to move the character by; one-shots (rolls, knockdowns) keep their motion.
 Neither library has hoeing, hammering, a pickaxe or a straight thrust, so some clips are made (`derive` in
 `data/clips.json`, `make_pieces.derived_clips`, posed with `_Rig`: forward kinematics on the canonical skeleton, a
