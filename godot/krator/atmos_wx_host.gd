@@ -69,7 +69,7 @@ var _eye_p := Vector2.INF
 
 func setup(preset: Dictionary, input: Dictionary, wind_base: Array, p_sky: Node) -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 	_eye_memo = {}   # a memo holds one system's draws
 	_map_memo = {}
@@ -179,7 +179,7 @@ func _ride(tt: float) -> void:
 func redraw_now(x: float, z: float) -> void:
 	_res_off = frame_offset
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 	var M: Dictionary = P["map"]
 	var n := int(M["n"])

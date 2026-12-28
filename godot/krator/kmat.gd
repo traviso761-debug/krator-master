@@ -774,7 +774,7 @@ static func prefetch(jobs: Array) -> int:
 			_tex_shared[p + "|" + role] = t
 		_tex_mx.unlock()
 	var gid := WorkerThreadPool.add_group_task(one, todo.size(), -1, false, "krator maps")
-	WorkerThreadPool.wait_for_group_task_completion(gid)
+	preload("res://krator/kworkers.gd").join_group(gid)
 	return todo.size() + made
 
 

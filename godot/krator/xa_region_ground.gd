@@ -660,7 +660,7 @@ static func _bin_town_cuts(recs: Array) -> Dictionary:
 	return bins
 
 func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
-	if KRoadGrade.hits(road_grade, x0, z0, x1, z1):
+	if KRoadGrade.hits(road_grade, x0, z0, x1, z1) or KRoadGrade.hits(trail_bench, x0, z0, x1, z1):
 		return true
 	if twins != null:
 		var twb: Rect2 = twins.get("box")
@@ -723,8 +723,47 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 ## then the town cut), so a town's page ground lies over every one of them and eases into what they made at its rim
 func _carve_h(x: float, z: float, h: float, lv: int) -> float:
 	var g := _carve_h_towns(x, z, h, lv)
-	# the road grade (eh_region_ground.gd, krator/kroad_grade.gd) on the town's ground, last
-	return KRoadGrade.apply(road_grade, x, z, g) if not road_grade.is_empty() else g
+	# the road grade (eh_region_ground.gd, krator/kroad_grade.gd) on the town's ground
+	if not road_grade.is_empty():
+		g = KRoadGrade.apply(road_grade, x, z, g)
+	# and the long trails' benches on all of it, last
+	if lv <= TRAIL_LV and not trail_bench.is_empty():
+		var e := KRoadGrade.eval(trail_bench, x, z, g)
+		if e.x > 0.0:
+			g = lerpf(g, e.y, e.x * _off_bed(x, z))
+	return g
+
+
+## THE LONG TRAILS' BENCHES (krator/trail_bench.gd, xanadu_open.gd _bench_trails): the ledges the trails between the towns lie on, laid after every
+## cut: the bake, which benched the land for them until 2026-12-27, knows none of the cuts, and a trail hung up to 224 m over its ground where one
+## had taken it. A record like the road grade's, set once and whole: the chunk workers read it. {}: none
+const BENCH_BED := 6.0                # metres past a river's bed and lower banks (river_in_bed) over which a bench comes in: it moves no bed
+var trail_bench: Dictionary = {}
+
+
+func set_trail_bench(R: Dictionary) -> void:
+	var old: Dictionary = trail_bench
+	trail_bench = R
+	for B: Dictionary in [old, R]:
+		if not B.is_empty():
+			var bx: Rect2 = B["box"]
+			_invalidate_box(bx.position.x, bx.position.y, bx.end.x, bx.end.y)
+
+
+## how much of a bench a place takes: 0 on a river's bed and its lower banks, 1 from BENCH_BED metres past them (pure)
+func _off_bed(x: float, z: float) -> float:
+	var lst: Variant = riv_grid.get(floori(x / RIV_CELL) * 65536 + floori(z / RIV_CELL)) if riv_on else null
+	if lst == null:
+		return 1.0
+	var off_ := BENCH_BED
+	for si in (lst as PackedInt32Array):
+		var o := si * RIV_STRIDE
+		var a := Vector2(riv_seg[o], riv_seg[o + 1])
+		var d := Vector2(riv_seg[o + 2], riv_seg[o + 3]) - a
+		var q := Vector2(x, z) - a
+		q -= d * clampf(q.dot(d) / maxf(d.length_squared(), 1e-6), 0.0, 1.0)
+		off_ = minf(off_, q.length() - maxf(RIV_BED_KEEP, riv_seg[o + 7] + RIV_BED_KEEP - RIV_HALF))
+	return maxf(off_, 0.0) / BENCH_BED
 
 
 func _carve_h_towns(x: float, z: float, h: float, lv: int) -> float:
@@ -2367,7 +2406,6 @@ static func _unit_mesh(src: ArrayMesh, mat: Material) -> ArrayMesh:
 ## within COL_MOVE of its centre). --no-rock-collision: none
 const ROCK_COL_R := 260.0
 var rock_col_budget_ms := 3.0       # a frame's time adding the rocks' shapes (the test raises it for its negative)
-const KWorkers := preload("res://krator/kworkers.gd")
 var _rock_col_gen := 0
 var _rock_col_body: StaticBody3D = null
 var _rock_col_tasks: Array = []
@@ -2717,6 +2755,10 @@ func set_trail(pts: PackedVector2Array) -> void:
 				acc += trail_hc[q]
 			sm[k] = acc / (hi - lo + 1)
 		trail_hc = sm
+	# the last step onto the summit no steeper than the climb before it (the window has narrowed to nothing there: a short step rose at 0.38)
+	var e := pts.size() - 1
+	if e > 4:
+		trail_hc[e] = minf(trail_hc[e], trail_hc[e - 1] + maxf(trail_hc[e - 1] - trail_hc[e - 4], 0.0) / pts[e - 1].distance_to(pts[e - 4]) * pts[e].distance_to(pts[e - 1]))
 	trail_bins = {}
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)

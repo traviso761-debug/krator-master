@@ -150,7 +150,7 @@ func clear_all() -> void:
 
 func rebuild_now(cam_pos: Vector3) -> void:
 	if _task_id >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task_id)
+		preload("res://krator/kworkers.gd").join(_task_id)
 		_task_id = -1
 	_pending_res.clear()
 	_last_cam = cam_pos

@@ -28,7 +28,11 @@ lake_at and its water planes follow the drawn shore; the rivers as streams at th
 scale model (bake_corridor.RIVER_NUMBERS), never by their place in its list. The X1 lagunas and becks are left out: at 1:30 a
 laguna draws a metre across.
 THE TOWNS: each place's drawn point and the drawn ground there (index.json "towns"), so the open scene seats them on it.
-Not yet: the terraces' weight (the region's chunks carry no CUSTOM2), the trails (step 5).
+THE TRAILS run on lines of their own (openworld/xanadu-sphere/trails.json, tools/lay_trail_lines.py), clear of what the game cuts
+into this land later. The rim of Lake Erehwon is shaped round them: no valley is cut across one, no spur raised under it. And it
+is shaped, as it always was, round the corridor's own routes between the towns, which the trails ran on until 2026-12-27
+(index.json "routes"): every town and village was placed on what came of those. No bench is cut for a trail here: the game
+cuts the ledges, after all else it cuts (godot/krator/trail_bench.gd).
 """
 import json
 import math
@@ -1633,10 +1637,20 @@ def leave_steep(D, P, keep0=0.0, pinf=None, keepE=0.0):
     return P, wins
 
 
-def lay_trails(D, k):
-    """the corridor's trails (bake_corridor's routes, Erehwon to Theodiga to Qiblai, chosen there for the views at the same k
-    and in the same drawn frame) benched on this world's ground: each graded to the cap along its length (bake_corridor.bench)
-    and the ground cut and filled to it (carve_bench, after the terrace weights). Returns the index's records and the paths"""
+TRAIL_LINES = os.path.join(ROOT, 'openworld', 'xanadu-sphere', 'trails.json')
+
+
+def trail_lines(k):
+    """the lines the trails run on ({id: (n, 2) drawn metres}, lay_trail_lines.py), which are at one k; none at another"""
+    e = json.load(open(TRAIL_LINES, encoding='utf-8'))
+    return {t['id']: np.array(t['pts'], float) for t in e['trails']} if abs(float(e['k']) - k) < 1e-6 else {}
+
+
+def lay_trails(D, k, kept=None):
+    """the corridor's trails (bake_corridor's legs, Erehwon to Theodiga to Qiblai) on this world's ground, each graded to the cap
+    along its length (bake_corridor.bench). KEPT: the lines they run on (trail_lines). Without it they are routed here, on the
+    corridor's own routes (chosen for the views at the same k and in the same drawn frame), which know nothing of what the game
+    cuts into this land later: its towns, the dam, the rivers' banks. Returns the index's records and the paths"""
     p = os.path.join(BC.OUT, 'corridor.json')
     if not os.path.exists(p):
         print('  no corridor bake (%s): no trails' % p)
@@ -1646,20 +1660,23 @@ def lay_trails(D, k):
         print('  the corridor is baked at k %g, not %g: no trails' % (e['k'], k))
         return [], []
     recs, paths = [], []
-    AV = wall_cost(D)
-    gate = BC.theodiga_arrival(D.rivers)
+    AV = None if kept else wall_cost(D)
+    gate = None if kept else BC.theodiga_arrival(D.rivers)
     town = BC.theodiga_town(D.rivers)
     D.trail_skip = []
-    if gate is None:
+    if gate is None and not kept:
         print('  no Theodiga town record or no Ālph: the trails end at its seat', flush=True)
     shared = None           # the Erehwon leg's last ARRIVE_SHARE metres: (points, heights), the Qiblai leg starts on them
     for q, (leg, tr) in enumerate(zip(e['legs'], e['trails'])):
         if not tr:
             continue
-        P, wins = leave_wall(D, np.array(tr, float)[:, :2], AV)
-        for lo, hi in wins:
-            print("  trail %s-%s: %.0f-%.0f m re-routed off Lake Erehwon's wall" % (leg['from'], leg['to'], lo, hi), flush=True)
-        P = clear_rivers(D, P)
+        if kept:
+            P = resample(kept['xd.trail.%d' % q])
+        else:
+            P, wins = leave_wall(D, np.array(tr, float)[:, :2], AV)
+            for lo, hi in wins:
+                print("  trail %s-%s: %.0f-%.0f m re-routed off Lake Erehwon's wall" % (leg['from'], leg['to'], lo, hi), flush=True)
+            P = clear_rivers(D, P)
         keep0, pinf = 0.0, None
         if gate is not None and leg['to'] == 'Theodiga':
             A = None
@@ -1711,7 +1728,7 @@ def lay_trails(D, k):
         if it0.any() and it0[0]:
             keep0 = max(keep0, float(arc0[np.flatnonzero(~it0)[0]]) if (~it0).any() else float(arc0[-1]))
         pinf = town_pins if town is not None else pinf
-        P, swins = leave_steep(D, P, keep0, pinf, keepE)
+        P, swins = (P, []) if kept else leave_steep(D, P, keep0, pinf, keepE)
         for lo, hi in swins:
             print('  trail %s-%s: %.0f-%.0f m re-routed up the slope (its bench cut or filled over %.0f m, or crowded its own)' % (
                 leg['from'], leg['to'], lo, hi, STEEP_CUT), flush=True)
@@ -1739,6 +1756,52 @@ def lay_trails(D, k):
             print('    cut or fill over 6 m: %s' % '; '.join('%.0f-%.0f m (%.0f m at %.0f, %.0f)' % (
                 arc[g[0]], arc[g[-1]], cut[g][np.argmax(np.abs(cut[g]))], P[g[0], 0], P[g[0], 1]) for g in parts[:12]), flush=True)
     return recs, paths
+
+
+VILLAGES = os.path.join(ROOT, 'godot', 'data', 'theodiga', 'villages-laid.json')
+VILLAGE_LAND = os.path.join(ROOT, 'godot', 'data', 'theodiga', 'province-ground.json')
+OVER_LAID = 2.0         # metres the land may stand over what a lot was laid on
+
+
+def village_ledges(rivers, at):
+    """the ledges that lots of Theodiga's villages were laid on. The trails ran by some of them then (VILLAGE_LAND keeps their points,
+    with the ground those lots were seated on). Where the hillside (AT(s, t)) stands over that ground, the stretch of the trail by the
+    lot stays as a ledge, though no trail runs there: the dock village's fish racks stand on one, high over the gorge, and its road
+    ends on it. [(points, heights, whose)] for bake_corridor.carve_bench"""
+    fr = BC._dam_frame(rivers)
+    if fr is None or not (os.path.exists(VILLAGES) and os.path.exists(VILLAGE_LAND)):
+        return []
+    c, n, d, foot = fr
+    to = lambda q: c + np.multiply.outer(q[:, 0], n) + np.multiply.outer(q[:, 1], d)
+    trails = [np.array(t['pts'], float) for t in json.load(open(VILLAGE_LAND, encoding='utf-8'))['idx_trails']]
+    out = []
+    for L in json.load(open(VILLAGES, encoding='utf-8'))['lots']:
+        ca, sa, hw, hd = math.cos(L['ry']), math.sin(L['ry']), 0.5 * L['w'], 0.5 * L['d']
+        g = at(*to(np.array([(L['x'] + ca * x + sa * z, L['z'] - sa * x + ca * z) for x in (-hw, hw) for z in (-hd, hd)])).T) - foot
+        if g.max() < L['ground']['hi'] + OVER_LAID:
+            continue
+        for a in trails:
+            by = a[np.hypot(a[:, 0] - L['x'], a[:, 1] - L['z']) < BC.BENCH_W + BC.BENCH_EASE + math.hypot(hw, hd)]
+            if len(by):
+                out.append((to(by), foot + by[:, 2], '%s %s' % (L['village'], L['key'])))
+    return out
+
+
+LEDGE = 12.0            # metres the game cuts or fills a trail's ledge at the most (godot/krator/trail_bench.gd MOST)
+
+
+def ledges(trails, at, rivers):
+    """how many metres the ground (AT(s, t)) lies off the height of each point of the index's TRAILS, those by a river left out (a
+    bridge stands over it there): what the game will cut and fill for their ledges, before its own cuts"""
+    class R:
+        pass
+    R.rivers = rivers
+    out = [np.zeros(0)]
+    for tr in trails:
+        a = np.array(tr['pts'], float)
+        g = at(a[:, 0], a[:, 1])
+        out.append(np.abs(g - a[:, 2])[np.isfinite(g) & ~BC.river_near(R, a[:, :2])])
+    return np.concatenate(out)
 
 
 DRY_REACH = 1200.0      # drawn metres from a lake's water: the lift fades out by here
@@ -2021,14 +2084,20 @@ def _stage_far(k, box, db, W):
 
 
 def _stage_shores(D, k, W):
-    """stage 3: the trails benched, the rim's valleys, the shores graded (about 1.5 minutes). Returns D, the trails' records
-    and their paths"""
+    """stage 3: the rim's valleys, its spurs and the shores graded (about 1.5 minutes), all of which keep off the trails: off the
+    corridor's routes between the towns, and off the lines the trails run on where they have their own (trail_lines). The routes
+    still count then, for the towns stand on the land as it was shaped round them (2026-12-27: shaped round the lines alone, a
+    valley 250 m deep opened by Erehwon, and the ground went from under two thirds of her lots). They count without their benches,
+    which are cut only where the trails run on them (and under a lot that was laid on one: village_ledges). Returns D, the routes' records, and the paths: the routes', then the lines'"""
     BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)
     D.seats, D.seat_report = drawn_seats(D, W)       # the places spread round Lake Erehwon (their real points stay)
     print('  the drawn seats: %d places moved (%d onto the island), %d footprints still overlapping' % (
         len(D.seat_report.get('moves', {})), len(SEAT_ISLE), D.seat_report.get('overlaps', 0)), flush=True)
-    trails, paths = lay_trails(D, k)
-    if paths:
+    lines = trail_lines(k)
+    routes, paths = lay_trails(D, k)
+    if paths and lines:
+        paths = paths + lay_trails(D, k, lines)[1]
+    elif paths:
         H0 = D.H.copy()
         BC.carve_bench(D, paths, skip=getattr(D, 'trail_skip', None))
         # a bench's fill never dams a river: where it filled, the channel and its banks are cut again (the trail bridges
@@ -2054,9 +2123,14 @@ def _stage_shores(D, k, W):
     # the benches again: the passes after them cut down to the trail floor, a spur falling from the bench, and between a
     # bench's cells the floor's step stood the ground 3 to 4 m under the Erehwon-Theodiga trail for 900 m by Lake Erehwon
     # (bake_drawn_ground --check, the bench's p99 2.8 m, 2026-12-09); the channels are cut again below, after them
-    if paths:
+    # (the trails on lines of their own have no bench here, but what was laid on an old one keeps it)
+    again, skip = paths, getattr(D, 'trail_skip', None)
+    if lines:
+        again, skip = village_ledges(D.rivers, lambda s, t: BC.h_at(D, np.stack([s, t], 1))), None
+        print('  the old ledges kept: %s' % (', '.join(a[2] for a in again) or 'none'), flush=True)
+    if again:
         Hb = D.H.copy()
-        BC.carve_bench(D, paths, skip=getattr(D, 'trail_skip', None))
+        BC.carve_bench(D, again, skip=skip)
         print('  the benches again: %d cells moved, up to %.1f m' % (int((np.abs(D.H - Hb) > 0.01).sum()), float(np.abs(D.H - Hb).max())), flush=True)
         del Hb
     # the channels cut again, the channel only (river_d within a cell of the bed): the passes after _banks (the shores, the
@@ -2068,7 +2142,7 @@ def _stage_shores(D, k, W):
     print('  the channels cut again: %d cells lowered, up to %.1f m' % (int((D.H < H1 - 0.01).sum()), float((H1 - D.H).max())), flush=True)
     del H1, TF
     seats_dry(D)
-    return D, trails, paths
+    return D, routes, paths
 
 
 def seats_dry(D):
@@ -2138,9 +2212,10 @@ def terraces_only(k):
     if idx.get('stages', {}).get('drawn-shores') != ss.digest:
         print('--terraces: the bake on disk was not made from the cached shores stage: run the full bake')
         return 1
-    D, _trails, paths = ss.load()
+    D, _routes, paths = ss.load()
     BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)
-    TW = BC.terrace_weight(D, paths)
+    lines = trail_lines(k)
+    TW = BC.terrace_weight(D, lay_trails(D, k, lines)[1] if lines else paths)
     nc = int(round(TILE / CCELL)) + 1
     se_tiles = (idx.get('se_expansion') or {}).get('tiles', [])      # the SE expansion's tiles (bake_se_expansion.py): no terraces
     se_tiles = se_tiles + (idx.get('west_expansion') or {}).get('tiles', [])    # nor the west expansion's (bake_west_expansion.py)
@@ -2186,18 +2261,21 @@ def bake(k):
             D = sg.run(_stage_ground, k, box)
         print('  the drawn ground: %d x %d cells, %d wet (%.0f s)' % (D.S.shape[1], D.S.shape[0], int(D.wet.sum()), time.time() - t_start), flush=True)
         shores = ss.run(_stage_shores, D, k, W)
-    D, trails, paths = shores
+    D, routes, paths = shores
     far = sf.load()
     if far is None:
         far = sf.run(_stage_far, k, box, db, W)
     BC.BENCH_W = max(BC.BENCH_W, 0.75 * TCELL)     # the bench a cell and a half wide: at 16 m cells a 6 m one falls between samples
-    for r in trails:
-        print('  trail %s-%s: %s' % (r['from'], r['to'], r['walk']), flush=True)
-    TW = BC.terrace_weight(D, paths)        # on the ground as drawn: the villages sit in their valleys' mouths by now
-    if paths:
+    trails, lines = routes, trail_lines(k)
+    if paths and lines:
+        for r in routes:
+            print('  the corridor\'s route %s-%s: %s' % (r['from'], r['to'], r['walk']), flush=True)
+        trails, paths = lay_trails(D, k, lines)         # (on the land as it is now)
+    elif paths:
         _hb = [BC.bench(D, P)[1] for P, _h in paths]
         print('  the shores graded under the trails: the benches\' cut and fill after them p95 %.1f m' % np.percentile(np.abs(np.concatenate(_hb)), 95), flush=True)
-    print('  %d trails benched; terraces: %d cells weighted over 0.5 (%.0f s)' % (
+    TW = BC.terrace_weight(D, paths)        # on the ground as drawn: the villages sit in their valleys' mouths by now
+    print('  %d trails; terraces: %d cells weighted over 0.5 (%.0f s)' % (
         len(paths), int((TW > 0.5).sum()), time.time() - t_start), flush=True)
     H = D.H
     os.makedirs(os.path.join(OUT, 'tiles'), exist_ok=True)
@@ -2254,6 +2332,8 @@ def bake(k):
                       'i': [i0, i1], 'j': [j0, j1], 'list': done, 'terraces': True,
                       'terrace_rise': BC.TERR_RISE, 'terrace_riser': BC.TERR_RISER},
              'trails': trails,
+             # the corridor's routes, where the trails do not run on them: the natural land holds the ground there (bake_natural_land.py)
+             'routes': [] if trails is routes else [{'id': r['id'], 'pts': [p[:2] for p in r['pts']]} for r in routes],
              'wide': wide, 'litho_palette': XG.PALETTE, 'layers': XG.ST.LAYERS, 'seed': XG.SEED,
              'lakes': lakes, 'streams_lines': lines,
              'rivers': rivers, 'streams': {'km2': XG.GB.STREAM_KM2}, 'sites': [],
@@ -2589,9 +2669,9 @@ def check():
     n_rp, n_over = over_bed(0.0)
     ok('no ground stands over a river\'s bed (1 m)', n_rp > 0 and n_over == 0, '(%d river points on the tiles, %d over)' % (n_rp, n_over))
     ok('negative: the beds 3 m lower lie under the ground (the check catches it)', over_bed(3.0)[1] > n_rp // 4, '(%d over)' % over_bed(3.0)[1])
-    # 10. the trails: the corridor's routes benched on this ground, graded under the cap (over 20 m of trail), and the
-    # ground under each its profile (half a metre) off the rivers' bridges; the negatives, a 3 m zigzag put on a profile
-    # (over the cap) and the profile 3 m high (off the ground)
+    # 10. the trails: laid on this ground, graded under the cap (over 20 m of trail), and the ground under each near its profile
+    # (its bench, where one was cut) off the rivers' bridges; the negatives, a 3 m zigzag put on a profile (over the cap) and the
+    # line or the profile moved (off the ground)
     trs = idx.get('trails', [])
 
     def grade20(P, h):
@@ -2616,17 +2696,32 @@ def check():
     ok('the trails are laid (the corridor\'s two legs)', len(trs) == 2, '(%d)' % len(trs))
     ok('every trail is graded under the cap over 20 m', len(trs) > 0 and g_max <= BC.GRADE_CAP + 0.005, '(worst %.3f; the cap %.2f)' % (g_max, BC.GRADE_CAP))
     ok('negative: a 3 m zigzag on a profile passes the cap (the check catches it)', g_neg > BC.GRADE_CAP, '(%.2f)' % g_neg)
-    # a cell is 16 m: on a 0.14 grade the profile moves 2.2 m from one cell to the next, and the cells take the nearest point's
-    # (a switchback's two legs share some): the tread is drawn on the ground, which holds the bench within a metre
-    off = np.concatenate(offs) if offs else np.array([9.0])
-    p95, p99 = float(np.percentile(off, 95)), float(np.percentile(off, 99))
-    ok('the ground under each trail is its bench (p95 within 1 m, p99 within 1.6 m, off the bridges)', n_tp > 0 and p95 < 1.0 and p99 < 1.6,
-       '(%d points, p95 %.2f m, p99 %.2f m)' % (n_tp, p95, p99))
-    ok('negative: the profile 3 m high is off the ground (the check catches it)', off_neg > 2.0, '(%.2f m)' % off_neg)
-    # 10a2. the trails arrive at Theodiga's Gate Square (the owner, 2026-12-09): the Erehwon leg ends and the Qiblai leg starts
-    # on the outer kora's point by the square (bake_corridor.theodiga_arrival, from the town's record by landmark id), at its
-    # height, sharing their last ARRIVE_SHARE metres; the negatives, the Salvage Road's head and the old seat, are not it
-    gate = BC.theodiga_arrival(idx.get('rivers', []))
+    kept = trail_lines(idx['world']['k'])
+    if kept:
+        # on lines of their own no bench is cut for them here: the game cuts their ledges, none deeper than LEDGE
+        off = ledges(trs, tiles_at, idx['rivers'])
+        ok('each trail lies near the ground, no ledge deeper than the game cuts one (%.0f m, off the rivers)' % LEDGE, off.size > 0 and off.max() < LEDGE,
+           '(%d points, %.1f m at 95 of 100, %.1f at most; else tools/lay_trail_lines.py)' % (off.size, np.percentile(off, 95) if off.size else 0.0, off.max() if off.size else 0.0))
+        off = ledges([dict(tr, pts=[[p[0], p[1] + 400.0, p[2]] for p in tr['pts']]) for tr in trs], tiles_at, idx['rivers'])
+        ok('negative: 400 m beside its line it does not', off.size > 0 and off.max() > LEDGE, '(%.0f m)' % (off.max() if off.size else 0.0))
+        got = [village_ledges(idx['rivers'], lambda s, t, by=by: tiles_at(s + by, t)) for by in (0.0, 40.0)]
+        ok("no hillside stands in a lot of Theodiga's villages that was laid on a trail's ledge", not got[0], '(%s)' % (', '.join(a[2] for a in got[0]) or 'none'))
+        ok('negative: with the land 40 m aside one does', len(got[1]) > 0, '(%s)' % ', '.join(a[2] for a in got[1]))
+    else:
+        # a cell is 16 m: on a 0.14 grade the profile moves 2.2 m from one cell to the next, and the cells take the nearest point's
+        # (a switchback's two legs share some): the tread is drawn on the ground, which holds the bench within a metre
+        off = np.concatenate(offs) if offs else np.array([9.0])
+        p95, p99 = float(np.percentile(off, 95)), float(np.percentile(off, 99))
+        ok('the ground under each trail is its bench (p95 within 1 m, p99 within 1.6 m, off the bridges)', n_tp > 0 and p95 < 1.0 and p99 < 1.6,
+           '(%d points, p95 %.2f m, p99 %.2f m)' % (n_tp, p95, p99))
+        ok('negative: the profile 3 m high is off the ground (the check catches it)', off_neg > 2.0, '(%.2f m)' % off_neg)
+    # 10a2. the trails arrive in Theodiga (the owner, 2026-12-09: at Gate Square, the Silt Road's head where the square cannot be
+    # reached in grade, never the Salvage Road's): the Erehwon leg ends and the Qiblai leg starts at one point there
+    # (bake_corridor.theodiga_arrival, from the town's record by landmark id). The lines kept for them arrive at the Silt Road's
+    # head, up on the plateau: the square has lain 300 m under its rim since the town was laid again (2026-12-17). Routed here
+    # they arrive at the square, on the outer kora, sharing their last ARRIVE_SHARE metres
+    at = 'the Silt Road\'s head' if kept else 'Gate Square'
+    gate = BC.theodiga_arrival(idx.get('rivers', []), BC.ARRIVE_FALLBACK if kept else BC.ARRIVE_ID)
     ends = {}
     for tr in trs:
         a = np.array(tr['pts'], float)
@@ -2637,22 +2732,26 @@ def check():
             ends['out'] = a[0]
             ends['out_pts'] = a
     if gate is None or 'in' not in ends or 'out' not in ends:
-        ok("the trails arrive at Theodiga's Gate Square", False, '(gate %s, ends %s)' % (gate is not None, sorted(ends)))
+        ok("the trails arrive in Theodiga, at %s" % at, False, '(gate %s, ends %s)' % (gate is not None, sorted(ends)))
     else:
         g = np.array([gate['s'], gate['t'], gate['y']])
         di = [float(np.hypot(*(ends[k][:2] - g[:2]))) for k in ('in', 'out')]
         dy = [abs(float(ends[k][2] - g[2])) for k in ('in', 'out')]
-        ok("the trails arrive at Theodiga's Gate Square (%s, the outer kora; both legs' ends within 10 m and 1 m of its height)" % gate['id'],
-           max(di) < 10.0 and max(dy) < 1.0, '(%.1f, %.1f m off; %.1f, %.1f m in height; at %.1f m)' % (di[0], di[1], dy[0], dy[1], g[2]))
+        # (the lines kept end where the road of the village there comes up to them, 16 m from the head, and on this land: the game
+        # cuts the head up to 2 m into it, and grades the trails again after that)
+        rd, ry = (20.0, 3.0) if kept else (10.0, 1.0)
+        ok("the trails arrive in Theodiga, at %s (%s; both legs' ends within %.0f m and %.0f m of its height)" % (at, gate['id'], rd, ry),
+           max(di) < rd and max(dy) < ry, '(%.1f, %.1f m off; %.1f, %.1f m in height; at %.1f m)' % (di[0], di[1], dy[0], dy[1], g[2]))
         from scipy.spatial import cKDTree
-        tin = cKDTree(ends['in_pts'][:, :2])
-        Po = ends['out_pts']
-        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(Po[:, :2], axis=0).T))])
-        sh = arc <= BC.ARRIVE_SHARE - 20.0
-        dd, jx = tin.query(Po[sh, :2])
-        dh = np.abs(Po[sh, 2] - ends['in_pts'][jx, 2])
-        ok('the two legs share their last %.0f m up to the square (on one line within 6 m, one profile within 0.5 m)' % BC.ARRIVE_SHARE,
-           float(dd.max()) < 6.0 and float(dh.max()) < 0.5, '(%.1f m apart, %.2f m in height at most)' % (float(dd.max()), float(dh.max())))
+        if not kept:
+            tin = cKDTree(ends['in_pts'][:, :2])
+            Po = ends['out_pts']
+            arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(Po[:, :2], axis=0).T))])
+            sh = arc <= BC.ARRIVE_SHARE - 20.0
+            dd, jx = tin.query(Po[sh, :2])
+            dh = np.abs(Po[sh, 2] - ends['in_pts'][jx, 2])
+            ok('the two legs share their last %.0f m up to the square (on one line within 6 m, one profile within 0.5 m)' % BC.ARRIVE_SHARE,
+               float(dd.max()) < 6.0 and float(dh.max()) < 0.5, '(%.1f m apart, %.2f m in height at most)' % (float(dd.max()), float(dh.max())))
         T_ = json.load(open(BC.THEO_TOWN, encoding='utf-8'))
         salv = [l for l in T_.get('landmarks', []) if 'salvage' in str(l.get('id', '')).lower()]
         neg = BC.theodiga_arrival(idx.get('rivers', []), salv[0]['id']) if salv else None
@@ -2779,11 +2878,11 @@ def check():
     # 12b. no long stretch of steep shore (the owner, 2026-12-06: a lakeside hill may stand steep, a long stretch may not):
     # the longest stretch whose land within 300 m holds a face over SHORE_STEEP under SHORE_RUN and a quarter (the measure
     # is 8-connected edge cells, rough at a corner); the negative, the same lakes in walls 100 m tall from 60 m out
-    # the shore within 150 m of a trail (and 48 m of a river's line, below) is left out and reported: a trail's bench holds the ground
-    # under it (the Erehwon-Theodiga trail stood 170 m over Lake Erehwon's north-east shore, 70 m back, until leave_wall took it
-    # off the wall; a shore path between lake towns stays by the water)
+    # the shore within 150 m of a trail or a route (and 48 m of a river's line, below) is left out and reported: the shores keep off
+    # the ground by it (the Erehwon-Theodiga trail stood 170 m over Lake Erehwon's north-east shore, 70 m back, until leave_wall
+    # took it off the wall; a shore path between lake towns stays by the water)
     tm = np.zeros(M.shape, bool)
-    for tr in idx['trails']:
+    for tr in idx.get('routes', []) + idx['trails']:
         Pt = np.array(tr['pts'], float)
         a_, b_ = np.round((Pt[:, 0] - s0) / TCELL).astype(int), np.round((Pt[:, 1] - t0) / TCELL).astype(int)
         k_ = (a_ >= 0) & (a_ < M.shape[1]) & (b_ >= 0) & (b_ < M.shape[0])

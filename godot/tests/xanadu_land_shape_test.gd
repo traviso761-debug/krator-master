@@ -337,18 +337,32 @@ func _shores(g: RefCounted, sh: RefCounted, off: Vector2, say: bool) -> Vector2i
 	return out
 
 
+# how steep the baked land is about a place (sphere metres): the least and the most of the four posts round it, as its block reads them
+func _slope(b: RefCounted, q: Vector2) -> Vector2:
+	var S: PackedVector2Array = b.get("g")
+	var o := (floori(q.y / 16.0) - int(b.get("gj"))) * LandShape.NG + floori(q.x / 16.0) - int(b.get("gi"))
+	var out := Vector2(INF, 0.0)
+	for k: int in [o, o + 1, o + LandShape.NG, o + LandShape.NG + 1]:
+		out = Vector2(minf(out.x, S[k].length()), maxf(out.y, S[k].length()))
+	return out
+
+
 # A TRAIL keeps the bake's own level; the ground beside it stands over it, more on the one hand here and on the other there, and none of it is a wall
 func _ways(g: RefCounted, sh: RefCounted) -> void:
 	var ways: RefCounted = g.get("land_ways")
-	var L: PackedVector2Array = (ways.get("lines") as Array)[0]
+	var lines: Array = ways.get("lines")
+	var L: PackedVector2Array = lines[0]
 	var on := 0
 	var n := 0
-	var over := PackedFloat32Array()
+	var over := PackedFloat32Array()      # where the land is gentle: the shoulders are whole under a slope of 0.12, three quarters of them left at 0.20
+	var side_most := 0.0      # and where it is steep: gone over 0.36, the trail lies on a ledge there
+	var side_n := 0
 	var apart := 0
 	var both := 0
 	var steep := 0.0
 	var no_way := 0.0
 	for k in 5600:
+		L = lines[k % lines.size()]
 		var i := rng.randi() % (L.size() - 1)
 		var p := L[i].lerp(L[i + 1], rng.randf())
 		var d := (L[i + 1] - L[i]).normalized()
@@ -363,7 +377,12 @@ func _ways(g: RefCounted, sh: RefCounted) -> void:
 				var b: RefCounted = sh.call("_block", g, floori(q.x / LandShape.BLOCK), floori(q.y / LandShape.BLOCK))
 				var S: PackedFloat32Array = b.get("s")
 				hand[s] = float(sh.call("_mask_at", S, q.x - floorf(q.x / LandShape.BLOCK) * LandShape.BLOCK, q.y - floorf(q.y / LandShape.BLOCK) * LandShape.BLOCK)) if not S.is_empty() else 0.0
-				over.append(hand[s])
+				var slope := _slope(b, q + (sh.get("_off") as Vector2))
+				if slope.y < 0.20:
+					over.append(hand[s])
+				elif slope.x > 0.36:
+					side_n += 1
+					side_most = maxf(side_most, hand[s])
 				var q2 := q - side * (0.5 if s == 0 else -0.5)
 				steep = maxf(steep, absf(float(sh.call("at", g, q.x, q.y, 1.0e5, 0)) - float(sh.call("at", g, q2.x, q2.y, 1.0e5, 0))) / 0.5)
 		both += int(hand[0] > 0.0 and hand[1] > 0.0)
@@ -376,8 +395,9 @@ func _ways(g: RefCounted, sh: RefCounted) -> void:
 				no_way = maxf(no_way, absf(float(sh.call("_mask_at", S2, far.x - floorf(far.x / LandShape.BLOCK) * LandShape.BLOCK, far.y - floorf(far.y / LandShape.BLOCK) * LandShape.BLOCK))))
 	over.sort()
 	ok("a trail keeps its level", on == 0 and n > 1000, "%d of %d places on it moved" % [on, n])
-	ok("the ground eight metres beside it stands over it, now more and now less", over.size() > 900 and over[over.size() / 2] > 0.10 and over[-1] < 0.63 and over[over.size() * 9 / 10] > 1.6 * over[over.size() / 5],
-		"%.2f m by and large, a fifth under %.2f, a tenth over %.2f, %.2f at most" % [over[over.size() / 2], over[over.size() / 5], over[over.size() * 9 / 10], over[-1]] if over.size() > 0 else "")
+	ok("on gentle land the ground eight metres beside it stands over it, now more and now less", over.size() > 900 and over[over.size() / 2] > 0.10 and over[-1] < 0.63 and over[over.size() * 9 / 10] > 1.6 * over[over.size() / 5],
+		"%d places; %.2f m by and large, a fifth under %.2f, a tenth over %.2f, %.2f at most" % [over.size(), over[over.size() / 2], over[over.size() / 5], over[over.size() * 9 / 10], over[-1]] if over.size() > 0 else "")
+	ok("on a steep side it does not: the trail has its ledge there", side_n > 300 and side_most == 0.0, "%.2f m at most at %d places" % [side_most, side_n])
 	ok("and one hand's not as the other's", apart > both / 4 and both > 300, "%d of %d places differ by over 12 cm" % [apart, both])
 	ok("no wall by it, and none of it far from it", steep < 0.9 and no_way == 0.0, "%.2f the steepest" % steep)
 	g.set("land_ways", null)

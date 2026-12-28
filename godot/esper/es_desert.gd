@@ -296,7 +296,7 @@ func _vnoise(x: float, z: float, scale: float, salt: int) -> float:
 ## the same, at once on this thread (the tests and the first frame)
 func rebuild(p: Vector3) -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 	_last = p
 	_apply(_compute(p))

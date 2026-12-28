@@ -28,6 +28,8 @@ const BiomeLie := preload("res://krator/biome_lie.gd")
 const LandShape := preload("res://krator/land_shape.gd")
 const HorizonSheet := preload("res://krator/khorizon_sheet.gd")
 const LandWays := preload("res://krator/land_ways.gd")
+const TrailBench := preload("res://krator/trail_bench.gd")
+const TrailBridges := preload("res://xanadu/xa_trail_bridges.gd")
 const KBuildCacheEnv := preload("res://krator/kbuild_cache.gd")
 const XaLook := preload("res://xanadu/xa_look.gd")
 const ResGovernor := preload("res://krator/res_governor.gd")
@@ -815,6 +817,8 @@ func _setup_world() -> void:
 			qiblai_mount.call("connect_trail", region)
 			if region.get("land_ways") != null:
 				(region.get("land_ways") as RefCounted).call("add_late", region)
+		if not OS.get_cmdline_user_args().has("--no-trail-bench"):
+			_bench_trails()
 		_build_trails()
 	_wlap("trails")
 	if OS.get_cmdline_user_args().has("--mount-all-towns"):
@@ -944,14 +948,11 @@ func _setup_world() -> void:
 const TRAIL_HALF := 1.4                # metres: half the trail's tread (a footpath and a pack beast's width)
 const TRAIL_LIFT := 0.25               # over the ground (the sampler is bicubic, the drawn triangles linear: 16 m apart)
 const BRIDGE_GAP := 1.0                # the ground this far under the profile: a bridge's span (the bake cut the river under it)
-const BRIDGE_POST := 6.0               # metres between a bridge's posts
-const BRIDGE_LONG := 120.0             # metres: a longer run that hangs is no crossing. The land was cut from under the trail when the world loads (the dam's gorge
-                                       # and later cuts: 9.5 km of the two trails, up to 224 m under their profile), and the tread keeps to the ground
+const BRIDGE_END := 0.3                # and its deck goes on, over the bed's shallow edges, to where the ground lies no further under it than this
+const BRIDGE_LONG := 120.0             # metres: a longer run that hangs is no crossing, and the tread keeps to the ground. (None does since the trails are
+                                       # graded on the land as the cuts leave it: _bench_trails)
 
 
-## the drawn world's trails (index.json "trails": bake_drawn_ground.py lays the corridor's routes on its benches): a tread
-## of packed earth on the bench, and where the ground falls away under the profile (a river's channel) a plank deck on
-## posts down to the ground. Under the anchor, in the scene frame
 ## the ground's shader given the Twins' relief (es_ground.gdshader twr_*): the range's faces banded basalt where it stands
 func _bind_twins_shader(mat: ShaderMaterial) -> void:
 	if mat == null or twins_relief == null:
@@ -982,15 +983,14 @@ func _bind_twins_ice_shader(mat: ShaderMaterial) -> void:
 func _decks_of(P: PackedVector3Array, near_river: Callable) -> PackedByteArray:
 	var out := PackedByteArray()
 	out.resize(maxi(0, P.size() - 1))
-	var under := PackedByteArray()      # (1 where the ground lies too deep under this point)
-	under.resize(P.size())
-	for k in P.size():
-		under[k] = 1 if float(region.call("height_at", P[k].x, P[k].z)) < P[k].y - BRIDGE_GAP else 0
+	var up := PackedFloat32Array()      # (how far over its ground each point lies)
+	for p in P:
+		up.append(p.y - float(region.call("height_at", p.x, p.z)))
 	var from := -1
 	var wet := false
 	var long := 0.0
 	for k in out.size() + 1:
-		if k < out.size() and (under[k] == 1 or under[k + 1] == 1):
+		if k < out.size() and maxf(up[k], up[k + 1]) > BRIDGE_GAP:
 			if from < 0:
 				from = k
 				wet = false
@@ -999,51 +999,113 @@ func _decks_of(P: PackedVector3Array, near_river: Callable) -> PackedByteArray:
 			long += Vector2(P[k + 1].x - P[k].x, P[k + 1].z - P[k].z).length()
 		elif from >= 0:
 			if wet and long <= BRIDGE_LONG:
-				for j in range(from, k):
+				var to := k
+				for _more in 4:
+					from -= int(from > 0 and up[from] > BRIDGE_END)
+					to += int(to < out.size() and up[to] > BRIDGE_END)
+				for j in range(from, to):
 					out[j] = 1
 			from = -1
 	return out
 
 
+var _decks := PackedVector3Array()     # the trails' bridges: the middle of the boards at the two ends of each stretch, scene frame (_build_trails)
+
+
+## how high the boards of a trail's bridge lie over a place of the scene, -INF where there are none
+func deck_at(x: float, z: float) -> float:
+	var top := -INF
+	var off := TRAIL_HALF
+	for k in range(0, _decks.size(), 2):      # (the stretch it lies nearest to: at a joint two of them reach it)
+		var a := Vector2(_decks[k].x, _decks[k].z)
+		var b := Vector2(_decks[k + 1].x, _decks[k + 1].z)
+		var c := Geometry2D.get_closest_point_to_segment(Vector2(x, z), a, b)
+		if c.distance_to(Vector2(x, z)) <= off:
+			off = c.distance_to(Vector2(x, z))
+			top = lerpf(_decks[k].y, _decks[k + 1].y, a.distance_to(c) / a.distance_to(b))
+	return top
+
+
+## on foot where a trail's bridge is (F, the map, --walk): on its boards, not in the river below. Under them only where the eye is there itself and
+## one has room to stand
+func _place_walker(x: float, z: float) -> void:
+	super._place_walker(x, z)
+	if _decks.is_empty():
+		return
+	var feet := walker.global_position
+	var at: Vector3 = region.call("local_to_scene", feet)
+	var top := deck_at(at.x, at.z)
+	var eye := cam.global_position
+	var under := Vector2(eye.x - x, eye.z - z).length() < 1.0 and eye.y < top and eye.y > feet.y - 3.0 and top - feet.y > 2.4
+	if top > -INF and not under:
+		walker.global_position.y = top + 0.6
+
+
+## THE LONG TRAILS' BENCHES (krator/trail_bench.gd). The bake graded the trails between the towns on its own land, and the cuts laid since took that
+## ground away in places. With all of them laid the trails are graded again on what is there: their points take those heights (index.json's are the
+## bake's), and the ground takes their ledges, off the settlements' lots. Abora's trail has its own (krator/xa_region_ground.gd set_trail). Before
+## the treads and the decks, which are built on it. --no-trail-bench: the bake's heights and no ledges, over whatever the cuts left
+func _bench_trails() -> void:
+	var ways: RefCounted = region.get("land_ways")
+	var trails: Array = []
+	var lines: Array = []
+	for t: Dictionary in (region.get("idx") as Dictionary).get("trails", []):
+		if str(t.get("id", "")) == "xd.trail.abora":
+			continue
+		var P := PackedVector2Array()
+		for p: Array in t["pts"]:
+			var q: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
+			P.append(q if ways == null else ways.call("on", q.x, q.y))      # (worn into the ground, the tread winds)
+		trails.append(t)
+		lines.append(P)
+	if lines.is_empty():
+		return
+	var keep: Array = []
+	for G: Dictionary in settlement_grounds():
+		var xf: Transform3D = G["xf"]
+		for L: Dictionary in G["lots"]:
+			var c := xf * Vector3(float(L.get("x", 0.0)), 0.0, float(L.get("z", 0.0)))
+			var b := xf.basis * Basis(Vector3.UP, float(L.get("ry", 0.0)))
+			var ax := b.x * float(L.get("w", 8.0)) * 0.5
+			var az := b.z * float(L.get("d", 8.0)) * 0.5
+			keep.append({"c": Vector2(c.x, c.z), "ax": Vector2(ax.x, ax.z), "az": Vector2(az.x, az.z)})
+	var R := TrailBench.build(lines, Callable(region, "height_at"), {"bed": Callable(region, "river_in_bed"), "keep": keep,
+			"wet": func(x: float, z: float) -> bool: return not (region.call("lake_at", x, z) as Dictionary).is_empty()})
+	for q in trails.size():
+		var pts: Array = (trails[q] as Dictionary)["pts"]
+		for k in pts.size():
+			(pts[k] as Array)[2] = float((R["profiles"][q] as PackedFloat32Array)[k])
+	region.call("set_trail_bench", R)
+	metrics["trail_bench_segs"] = (R["segs"] as Array).size()
+
+
+## the drawn world's trails (index.json "trails", graded on their benches: _bench_trails): a tread of packed earth on the bench (with --soils worn into
+## the ground itself: krator/land_ways.gd), and where the ground falls away under the profile (a river's channel) a plank bridge on posts down to the
+## ground, as solid as it is drawn (xanadu/xa_trail_bridges.gd). Under the anchor, in the scene frame
 func _build_trails() -> void:
 	var trails: Array = (region.get("idx") as Dictionary).get("trails", [])
 	if trails.is_empty():
 		return
-	# the corridor's profiles are the bake's; where the run time raised the ground over them (the Theodiga lakes' fill of the
-	# basin between Erehwon and Theodiga: krator/xa_region_ground.gd theo_fill_h, up to 10 m over the trail at 1:20), the trail
-	# rides up with it: each point by what the ground there gained over the baked tiles. Where a cut lowered it, the profile
-	# stays (a deck spans it). Abora's trail is the run time's own (set_trail), laid on the ground as it stands
-	var ro: Vector2 = region.get("off")
-	var raised := 0
-	for tr_v: Variant in trails:
-		if str((tr_v as Dictionary).get("id", "")) == "xd.trail.abora":
-			continue
-		for p_v: Variant in ((tr_v as Dictionary)["pts"] as Array):
-			var p: Array = p_v
-			var s: Vector2 = region.call("sphere_to_scene", float(p[0]), float(p[1]))
-			var gain := float(region.call("level_h", s.x, s.y, 0)) - float(region.call("_region_h", s.x + ro.x, s.y + ro.y, 0, null))
-			if gain > 0.05:
-				p[2] = float(p[2]) + gain
-				raised += 1
-	metrics["trails_raised"] = raised
 	var ways: RefCounted = region.get("land_ways")
 	var tread := SurfaceTool.new()
 	tread.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var deck := SurfaceTool.new()
-	deck.begin(Mesh.PRIMITIVE_TRIANGLES)
 	tread.set_smooth_group(0xFFFFFFFF)            # flat: each face its own normal
-	deck.set_smooth_group(0xFFFFFFFF)
+	var bridges := TrailBridges.new()
 	var n_pts := 0
 	var n_span := 0
 	var n_post := 0
+	var n_board := 0
 	# the rivers' lines in 16 m bins, a deck within about 40 m of one (it spans only a channel: on a dry slope, or beside a
-	# river, the tread keeps to the ground)
+	# river, the tread keeps to the ground). As carve_rivers has cut them, not the index's: they meander off those, the Ḍhom
+	# Ḍrāi by 69 m where the first trail crosses it, and that trail went over its bed on nothing
 	var rbin := {}
-	for r_v: Variant in ((region.get("idx") as Dictionary).get("rivers", []) as Array):
+	for r_v: Variant in (region.get("region_streams") as Array):
+		if not str((r_v as Dictionary)["id"]).begins_with("xd.river."):
+			continue
 		var rp: Array = (r_v as Dictionary)["pts"]
 		for q in range(rp.size() - 1):
-			var p0: Vector2 = region.call("sphere_to_scene", float((rp[q] as Array)[0]), float((rp[q] as Array)[1]))
-			var p1: Vector2 = region.call("sphere_to_scene", float((rp[q + 1] as Array)[0]), float((rp[q + 1] as Array)[1]))
+			var p0 := Vector2(float((rp[q] as Array)[0]), float((rp[q] as Array)[1]))
+			var p1 := Vector2(float((rp[q + 1] as Array)[0]), float((rp[q + 1] as Array)[1]))
 			var nseg := maxi(1, int(p0.distance_to(p1) / 8.0))
 			for f in range(nseg + 1):
 				var pq := p0.lerp(p1, float(f) / nseg)
@@ -1066,58 +1128,55 @@ func _build_trails() -> void:
 			P.append(Vector3(s.x, float(p[2]), s.y))
 		n_pts += P.size()
 		var decked := _decks_of(P, near_river)
-		var since_post := BRIDGE_POST
-		var was_span := false
+		# half the width to one hand at each point, along the bisector where the way turns: cut square to each stretch, the boards of the
+		# bridge at Qiblai left a notch 0.8 m wide in its edge, where the city's spur meets the trail at 34 degrees
+		var hand := TrailBridges.hands(P, TRAIL_HALF)
+		# and how high a deck's boards lie at each: at its two ends they come down to the path, or one stepped up half a metre onto them
+		var top := PackedFloat32Array()
+		for k in range(P.size()):
+			var here := k < decked.size() and decked[k] == 1
+			var last := k > 0 and decked[k - 1] == 1
+			top.append(P[k].y + TRAIL_LIFT if here == last else float(region.call("height_at", P[k].x, P[k].z)) + (TRAIL_LIFT if ways == null else 0.03))
+		var first := 0      # the point where the bridge being laid begins
 		for k in range(P.size() - 1):
 			var a := P[k]
 			var b := P[k + 1]
-			var d := Vector3(b.x - a.x, 0.0, b.z - a.z)
-			if d.length() < 1e-3:
-				continue
-			var side := Vector3(-d.z, 0.0, d.x).normalized() * TRAIL_HALF
-			var span := decked[k] == 1
-			var up := Vector3(0.0, TRAIL_LIFT, 0.0)
-			if span:
-				n_span += 1 if not was_span else 0
-				_quad_up(deck, a - side + up, a + side + up, b + side + up, b - side + up)
-				var dn := Vector3(0.0, -0.35, 0.0)
-				_quad_side(deck, a - side + dn, b - side + dn, b - side + up, a - side + up)
-				_quad_side(deck, b + side + dn, a + side + dn, a + side + up, b + side + up)
-				if ways != null:
+			var some := Vector2(b.x - a.x, b.z - a.z).length() > 1e-3
+			if decked[k] == 1:
+				if k == 0 or decked[k - 1] == 0:
+					first = k
+				if some:
+					_decks.append_array([Vector3(a.x, top[k], a.z), Vector3(b.x, top[k + 1], b.z)])
+				if some and ways != null:
 					ways.call("bridge", Vector2(a.x, a.z), Vector2(b.x, b.z))
-				since_post += d.length()
-				if since_post >= BRIDGE_POST or not was_span:
-					for sg: float in [-1.0, 1.0]:
-						var base := a + side * sg * 0.85
-						var g: float = region.call("height_at", base.x, base.z)
-						_post(deck, Vector3(base.x, g - 0.5, base.z), a.y + TRAIL_LIFT - 0.35)
-						n_post += 1
-					since_post = 0.0
-			elif ways == null:      # (worn into the ground itself: krator/land_ways.gd)
+				if k + 1 == decked.size() or decked[k + 1] == 0:      # its last stretch
+					var line := PackedVector3Array()
+					for j in range(first, k + 2):
+						line.append(Vector3(P[j].x, top[j], P[j].z))
+					n_span += 1
+					var bridge := bridges.lay(town_root, "TrailBridge%d" % n_span, line, hand.slice(first, k + 2), P[maxi(first - 1, 0)] - P[maxi(first, 1)],
+						P[mini(k + 2, P.size() - 1)] - P[mini(k + 1, P.size() - 2)], Callable(region, "height_at"))
+					n_board += int(bridge.get_meta("boards"))
+					n_post += int(bridge.get_meta("posts"))
+			elif ways == null and some:      # (worn into the ground itself: krator/land_ways.gd)
 				# on the drawn ground, which holds the bench within a metre (a 16 m cell on a 0.14 grade)
 				# each edge on the ground under it too: laid flat across, the 16 m triangles rose through its downhill edge
-				var q := [a - side, a + side, b + side, b - side]
+				var q := [a - hand[k], a + hand[k], b + hand[k + 1], b - hand[k + 1]]
 				for c in range(4):
 					var qc: Vector3 = q[c]
-					q[c] = Vector3(qc.x, float(region.call("height_at", qc.x, qc.z)), qc.z) + up
+					q[c] = Vector3(qc.x, float(region.call("height_at", qc.x, qc.z)) + TRAIL_LIFT, qc.z)
 				_quad_up(tread, q[0], q[1], q[2], q[3])
-			was_span = span
-	var mat_t := StandardMaterial3D.new()
-	mat_t.albedo_color = Color(0.30, 0.22, 0.14)      # linear: a packed red-brown earth (sRGB about 0.58, 0.51, 0.41)
-	mat_t.roughness = 0.95
-	var mat_d := StandardMaterial3D.new()
-	mat_d.albedo_color = Color(0.20, 0.13, 0.07)      # linear: weathered planks
-	mat_d.roughness = 0.85
-	mat_d.cull_mode = BaseMaterial3D.CULL_DISABLED
-	for pair: Array in ([[tread, mat_t, "TrailTread"]] if ways == null else []) + [[deck, mat_d, "TrailBridges"]]:
-		var st: SurfaceTool = pair[0]
-		st.generate_normals()
+	if ways == null:
+		var mat_t := StandardMaterial3D.new()
+		mat_t.albedo_color = Color(0.30, 0.22, 0.14)      # linear: a packed red-brown earth (sRGB about 0.58, 0.51, 0.41)
+		mat_t.roughness = 0.95
+		tread.generate_normals()
 		var mi := MeshInstance3D.new()
-		mi.name = pair[2]
-		mi.mesh = st.commit()
-		mi.material_override = pair[1]
+		mi.name = "TrailTread"
+		mi.mesh = tread.commit()
+		mi.material_override = mat_t
 		town_root.add_child(mi)
-	metrics["trails"] = {"trails": trails.size(), "points": n_pts, "bridges": n_span, "posts": n_post}
+	metrics["trails"] = {"trails": trails.size(), "points": n_pts, "bridges": n_span, "boards": n_board, "posts": n_post}
 	if ways != null:
 		metrics["trails"]["worn"] = ways.get("stats")
 
@@ -1132,21 +1191,6 @@ func _quad_up(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -
 	tri.call(a, b, c)
 	tri.call(a, c, d)
 
-
-## a side quad (the deck's material draws both faces)
-func _quad_side(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
-	st.add_vertex(a); st.add_vertex(b); st.add_vertex(c)
-	st.add_vertex(a); st.add_vertex(c); st.add_vertex(d)
-
-
-## a square post, 0.25 m, from FOOT up to TOP (the deck's material draws both faces)
-func _post(st: SurfaceTool, foot: Vector3, top: float) -> void:
-	var h := 0.125
-	var c := [Vector3(-h, 0, -h), Vector3(h, 0, -h), Vector3(h, 0, h), Vector3(-h, 0, h)]
-	for q in range(4):
-		var p0: Vector3 = foot + c[q]
-		var p1: Vector3 = foot + c[(q + 1) % 4]
-		_quad_side(st, p0, p1, Vector3(p1.x, top, p1.z), Vector3(p0.x, top, p0.z))
 
 ## the town table, its seats carried into the scene frame
 func _load_towns() -> void:
@@ -2721,47 +2765,59 @@ func _active_city_roots() -> Array:
 func _register_town_grass_paving(smp: RefCounted) -> void:
 	if smp == null:
 		return
+	for G: Dictionary in settlement_grounds():
+		smp.call("register_settlement_paving", G["xf"], G["lots"] as Array, G["ways"] as Array, G.get("pin", Vector2.INF))
+	if twins_tubes_mount != null:
+		twins_tubes_mount.call("register_grass_keeps", smp)
+	smp.call("rebuild_town_cores")
+
+
+## every settlement on this land with the lots and the ways it was laid out by, as [{name, xf (its own frame to the scene's), lots, ways (a
+## point: [x, z]), pin (a scene point, where it has one)}], known once the mounts are set up, built or not: what the sward keeps off (above),
+## what a trail's bench leaves as it is (_bench_trails) and what a trail is laid round (tools/xanadu_trail_ground.gd)
+func settlement_grounds() -> Array:
+	var out: Array = []
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			var T: Dictionary = T_v
 			var t_d: Dictionary = T["town"]
-			smp.call("register_settlement_paving", T["xf"], t_d.get("lots", []) as Array, t_d.get("ways", []) as Array, T["pin"])
-	for m_s: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
-		if m_s != null:
-			var ld: Dictionary = (m_s as RefCounted).get("laid")
+			out.append({"name": str(T["key"]), "xf": T["xf"], "lots": t_d.get("lots", []), "ways": t_d.get("ways", []), "pin": T["pin"]})
+	for nm: String in ["erehwon", "caves_of_ice", "pher", "thalaba", "lightwall", "qiblai", "gihon", "kirstabal", "landing"]:
+		var m := get(nm + "_mount") as RefCounted
+		if m != null:
+			var ld: Dictionary = m.get("laid")
 			var all_l: Array = (ld.get("all_lots", ld.get("lots", [])) as Array).duplicate()
 			all_l.append_array(ld.get("garden_lots", []) as Array)
-			smp.call("register_settlement_paving", (m_s as RefCounted).get("xf"), all_l, ld.get("ways", []) as Array)
+			out.append({"name": nm, "xf": m.get("xf"), "lots": all_l, "ways": ld.get("ways", [])})
 	if south_sites_mount != null:
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			var S: Dictionary = S_v
 			var ld_s: Dictionary = S["laid"]
 			var all_ls: Array = (ld_s.get("lots", []) as Array).duplicate()
 			all_ls.append_array(ld_s.get("garden_lots", []) as Array)
-			smp.call("register_settlement_paving", S["xf"], all_ls, ld_s.get("ways", []) as Array, S["pin"])
+			out.append({"name": str(S["key"]), "xf": S["xf"], "lots": all_ls, "ways": ld_s.get("ways", []), "pin": S["pin"]})
 	if lower_villages_mount != null:
-		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
-			var LV_p: Dictionary = LV_v
-			var ld_lv: Dictionary = LV_p["doc"]
-			smp.call("register_settlement_paving", LV_p["xf"], ld_lv.get("lots", []) as Array, ld_lv.get("ways", []) as Array)
+		for V_v: Variant in (lower_villages_mount.get("villages") as Array):
+			var V: Dictionary = V_v
+			var ld_v: Dictionary = V["doc"]
+			out.append({"name": str(V["key"]), "xf": V["xf"], "lots": ld_v.get("lots", []), "ways": ld_v.get("ways", [])})
 	# Theodiga's town (xanadu/xa_theodiga_mount.gd paving: its lots, ways, benches' streets, leat and cistern)
 	var th_m := _theodiga_town_mount()
 	if th_m != null:
 		var P: Dictionary = th_m.call("paving")
 		if not P.is_empty():
-			smp.call("register_settlement_paving", P["xf"], P["lots"] as Array, P["ways"] as Array)
+			out.append({"name": "theodiga", "xf": P["xf"], "lots": P["lots"], "ways": P["ways"]})
 	# Misṭ-Gārḍan, its villages and its grange (xanadu/xa_viridian_mount.gd paving_sets)
 	if viridian_mount != null:
 		for VP_v: Variant in (viridian_mount.call("paving_sets") as Array):
 			var VP: Dictionary = VP_v
-			smp.call("register_settlement_paving", VP["xf"], VP["lots"] as Array, VP["ways"] as Array)
-	if twins_tubes_mount != null:
-		twins_tubes_mount.call("register_grass_keeps", smp)
+			out.append({"name": "viridian", "xf": VP["xf"], "lots": VP["lots"], "ways": VP["ways"]})
+	# Greater Xanadu's places built before (xanadu/xa_placed_sites_mount.gd paving_sets)
 	if placed_sites_mount != null:
 		for PP_v: Variant in (placed_sites_mount.call("paving_sets") as Array):
 			var PP: Dictionary = PP_v
-			smp.call("register_settlement_paving", PP["xf"], PP["lots"] as Array, PP["ways"] as Array, PP["pin"])
-	smp.call("rebuild_town_cores")
+			out.append({"name": "placed", "xf": PP["xf"], "lots": PP["lots"], "ways": PP["ways"], "pin": PP["pin"]})
+	return out
 
 
 ## Theodiga's town mount (xanadu/xa_dam.gd sets it on the dam's node), or null

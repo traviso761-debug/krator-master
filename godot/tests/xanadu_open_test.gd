@@ -287,7 +287,7 @@ func _drawn_trails() -> void:
 	offs.sort()
 	var p95: float = offs[int(offs.size() * 0.95)] if not offs.is_empty() else 99.0
 	var tread := scene.find_child("TrailTread", true, false) as MeshInstance3D
-	var decks := scene.find_child("TrailBridges", true, false) as MeshInstance3D
+	var decks := scene.find_child("TrailBridge1", true, false)
 	# (the corridor's two, and Abora's trail, laid at run time: xanadu_open.gd)
 	ok("the trails are drawn: a tread, and every bridge on posts", trails.size() >= 2 and tread != null and tread.mesh != null
 		and int(mt.get("posts", 0)) >= 2 * int(mt.get("bridges", 0)) and (int(mt.get("bridges", 0)) == 0 or decks != null), str(mt))

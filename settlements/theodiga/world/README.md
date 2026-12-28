@@ -79,6 +79,10 @@ kora's point nearest Gate Square's middle, and keep off the lots. Keep these sta
 
 After a re-lay, ask the sphere's terrain session (xs01) for a new drawn bake, so the trails meet the new gate.
 
+**Since 2026-12-27 the trails' lines are kept** (`openworld/xanadu-sphere/trails.json`) and do not follow the town by themselves. They meet
+at the Silt Road's head (`th.town.head.silt`), up on the plateau: Gate Square has lain 300 m under its rim since the town was laid again on
+2026-12-17. After a re-lay, lay their ends again: `openworld/xanadu-sphere/tools/lay_trail_lines.py`, its header.
+
 ## Not done yet
 
 - The crest terrace is cut (`xa_region_ground.gd` `set_theodiga_terrace`); Gate Square, the Warden's House and the hostels are

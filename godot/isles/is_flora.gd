@@ -96,7 +96,7 @@ func _process(_dt: float) -> void:
 ## for tests: wait for the worker and put everything in now
 func finish_now() -> void:
 	if _task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_task)
+		preload("res://krator/kworkers.gd").join(_task)
 		_task = -1
 		_place()
 		done = true

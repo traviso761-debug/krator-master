@@ -104,6 +104,9 @@ town table, `tests/xanadu_open_test.gd` and its perf probe.
   whose bench cuts or fills over 6 m or crowds its own switchback (within 40 m, over 3 m apart in height), and the benches
   are carved again after the last ground pass. The walks: Erehwon-Theodiga 18.9 km (52 min at 6 m/s), Theodiga-Qiblai
   22.4 km (62 min, winding 3.3: the crowding re-route wound 5.8 km of it). `--check`: all pass.
+  **Since 2026-12-27 the trails' lines are kept** in `trails.json` and arrive at the Silt Road's head: the town was laid again on
+  2026-12-17 and Gate Square lies 300 m under the plateau's rim. All of the above holds for a bake at another scale, which has
+  no lines (`../PLAN-TERRAIN-ROLLOUT.md`, T6).
 - **God's Hearth in the open world** (the owner, 2026-12-09: "gods hearth once we have xanadu rebaked"; on Opal Valley's
   pattern, `godot/BIOME_OPENWORLD_HANDOFF.md`): its mask baked by `bake_biome_mask.py` (`godshearth.{json,png}`, 1:20).
   - `godot/xanadu/xa_godshearth.gd`: the mask, a 400 m dithered border, and the soil's heat (the floor's fissures plus each
