@@ -17,6 +17,7 @@ const VERBS := {"Look": "look", "Lean": "look", "Watch": "look", "Listen": "look
 
 static var data := "res://sanctum/things.json"      # (another building sets its own before its zones are finished)
 static var keep := false               # (tools/outline_boxes.gd: the raw triangles stay with their zone)
+static var foliage := "l."             # what the keys of leaves begin with (another building's: its host says so)
 static var _all := {}
 static var _canon := {}               # zone -> {id: the first id of the same shape}
 
@@ -51,7 +52,7 @@ class Cut:
 
 ## stuffs that are no part of any thing's shape (a leaf is a picture on a card, and what would be outlined is the card)
 static func _air(key: String) -> bool:
-	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass" or key.begins_with("l.")
+	return key.begins_with("water") or key.begins_with("mist") or key.begins_with("shaft") or key == "glass" or key.begins_with(foliage)
 
 
 ## of several things of a room that are one and the same shape (a heap to look at, and to lay one's own on), the one the others go by
@@ -119,7 +120,7 @@ static func cut(z: Node3D) -> void:
 	var puts: Dictionary = k.get("puts")
 	for nm: String in puts:
 		var own := part_box(parts[nm])
-		var leaves: bool = (parts[nm].get("bufs") as Dictionary).keys().any(func(q: String) -> bool: return q.begins_with("l."))
+		var leaves: bool = (parts[nm].get("bufs") as Dictionary).keys().any(func(q: String) -> bool: return q.begins_with(foliage))
 		for t: Transform3D in puts[nm]:
 			var m := t * own
 			for e in bs.size():            # (a window of a shop, a drawer of a wall of them: what lies in a part is cut out of it)
@@ -172,9 +173,39 @@ static func part_box(p: RefCounted) -> AABB:
 	return b
 
 
+## what a builder draws with its own hands and no box can find (a creature, a curtain of threads, a cushion on a slab that nobody is to notice): the zone's meta
+## "lines", {id: Callable -> shapes, or [names of what moves or stands in the zone]}; the id without its number or its place
+static func more(z: Node3D, id: String) -> Callable:
+	var by: Dictionary = z.get_meta("lines", {})
+	var q: Variant = by.get(id, by.get(id.get_slice("#", 0).get_slice("@", 0)))
+	if q is Array:
+		return func() -> Array:
+			return standing(z).filter(func(t: Array) -> bool: return str(t[2]) in (q as Array)).map(func(t: Array) -> Variant: return t[1])
+	return q if q is Callable else Callable()
+
+
+## the triangles of something that moves which lie in a box (in its own axes), as a shape that goes with it
+static func piece_of(n: Node3D, b: AABB) -> Dictionary:
+	var v := PackedVector3Array()
+	for g: Node in n.find_children("*", "MeshInstance3D", true, false):
+		var m := (g as MeshInstance3D).mesh
+		var t := n.global_transform.affine_inverse() * (g as Node3D).global_transform
+		if m == null:
+			continue
+		var f := m.get_faces()
+		for j in range(0, f.size(), 3):
+			if b.has_point(t * f[j]) and b.has_point(t * f[j + 1]) and b.has_point(t * f[j + 2]):
+				for e in 3:
+					v.append(t * f[j + e])
+	return Highlight.cut_ready(v, PackedInt32Array(range(v.size())), n.global_transform)
+
+
 ## what KHighlight is to draw round
 static func shapes(z: Node3D, id: String, lift := Vector3.ZERO) -> Array:      # (lift: metres that what is cut out of the room is drawn before its place)
 	var out: Array = []
+	var own := more(z, id)
+	if own.is_valid():
+		return own.call()
 	var stands := z.global_transform.translated_local(lift)
 	var cuts: Dictionary = z.get("cuts")
 	id = canon(str(z.get("id")), id)

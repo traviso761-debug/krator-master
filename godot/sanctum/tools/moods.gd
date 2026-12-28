@@ -35,7 +35,7 @@ func _initialize() -> void:
 		_stop("no --job=<file.json> with \"moods\" in it")
 		return
 	DirAccess.make_dir_recursive_absolute(str(job["out"]))
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(preload("res://sanctum/tools/which.gd").scene()) as PackedScene).instantiate()
 	root.add_child(host)
 
 

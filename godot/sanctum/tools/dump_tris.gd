@@ -3,7 +3,9 @@ extends SceneTree
 ## [--zones=a,b]`. A zone writes <id>.bin (a surface's vertices, its UVs, its indices, the transforms it is drawn with in the zone's own
 ## axes) and <id>.json (a row a surface: its name, its stuff, whether it throws a shadow, and where its numbers lie); frames.json says where
 ## each zone stands, lamps.json what lamps it has and what stands in it only to throw a shadow (for folded.py).
+## `sides` in a row: 0 its stuff is drawn from the front only, 1 from both sides, 2 it is looked through (for peep.py and floor.py).
 ## coplanar.py says what is left out of the check; who.py names the faces behind a point of find_holes.gd's pictures.
+const Look := preload("res://krator/look_audit.gd")
 var host: Node = null
 var n := 0
 var out := ""
@@ -14,7 +16,7 @@ func _initialize() -> void:
 		if a.begins_with("--out="):
 			out = a.substr(6)
 	DirAccess.make_dir_recursive_absolute(out)
-	host = (load("res://sanctum.tscn") as PackedScene).instantiate()
+	host = (load(preload("res://sanctum/tools/which.gd").scene()) as PackedScene).instantiate()
 	root.add_child(host)
 
 
@@ -109,7 +111,8 @@ func _zone(id: String, z: Node3D) -> void:
 		for s in mesh.get_surface_count():
 			if mesh is ArrayMesh and (mesh as ArrayMesh).surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES:
 				continue
-			var m: Material = mesh.surface_get_material(s)
+			var own_m := (g as GeometryInstance3D).material_override
+			var m: Material = own_m if own_m != null else mesh.surface_get_material(s)
 			var a := mesh.surface_get_arrays(s)
 			var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 			var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
@@ -118,7 +121,7 @@ func _zone(id: String, z: Node3D) -> void:
 				uv.resize(v.size())
 			var row := {"name": String(g.name), "s": s, "mat": (m.resource_name if m != null else ""), "sh": ((m as ShaderMaterial).shader.resource_path.get_file() if m is ShaderMaterial and (m as ShaderMaterial).shader != null else ""),
 				"nv": v.size(), "ni": ix.size(), "nt": xfs.size(), "off": f.get_position(), "mid": m.get_instance_id() if m != null else 0,
-				"cast": (g as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF}
+				"cast": (g as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "sides": Look.sides(m)}
 			f.store_buffer(v.to_byte_array())
 			f.store_buffer(uv.to_byte_array())
 			f.store_buffer(ix.to_byte_array())
