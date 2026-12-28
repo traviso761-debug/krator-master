@@ -406,6 +406,7 @@ func paid(h: String) -> bool:
 
 
 # ------------------------------------------------------------------ the residents
+var stage: RefCounted                    # what the rooms show of who is out of them (bn_sim_stage.gd)
 func _build_sim() -> void:
 	if _cli_day >= 0.0:
 		sim_day = floorf(_cli_day)
@@ -426,6 +427,10 @@ func _build_sim() -> void:
 		folk = (load(DIR + "bn_folk.gd") as GDScript).new()
 		folk.call("setup", sim, self, mats, 0xFFFFF)
 		add_child(folk)
+	for id: String in zones:      # (what they keep their things in, and what is not there while they are out)
+		(zones[id] as Node3D).call("stores")
+	stage = (load(DIR + "bn_sim_stage.gd") as GDScript).new()
+	stage.call("setup", sim, self)
 	print("BLACK_NINTH %d residents in %d ms%s" % [(sim.get("citizens") as Array).size(), Time.get_ticks_msec() - t, "" if crowd != null else "; robed figures only"])
 
 
@@ -435,12 +440,29 @@ func _side_of(p: Vector3) -> String:
 
 func _tick_sim(dt: float) -> void:
 	if sim != null:
+		if _follow:
+			var t: float = sim.get("clock_min")
+			if t > sim_day * 1440.0 + sim_hour * 60.0:
+				sim_day = floorf(t / 1440.0)
+				sim_hour = fposmod(t / 60.0, 24.0)
 		super._tick_sim(dt)
+		if stage != null:
+			stage.call("tick", dt)
 		return
 	sim_hour += dt * KGamePace.game_min_per_s() / 60.0
 	if sim_hour >= 24.0:
 		sim_hour -= 24.0
 		sim_day += 1.0
+
+
+## (a picture's "do") which day it is, at the line's own hour; and from then on, when the line waits for somebody (its "until"), the clock goes on with them
+var _follow := false
+func do_day(d: float) -> void:
+	sim_day = d
+	_follow = true
+	if sim != null:
+		sim.call("jump_to", sim_day, sim_hour)
+		sim.call("_pose_pass", true)
 
 
 func _tick_goods(dt: float) -> void:

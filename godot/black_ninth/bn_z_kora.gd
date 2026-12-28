@@ -661,6 +661,7 @@ static func _pillar(z: Node3D, k: Kit) -> void:
 		for s: float in [-1.0, 1.0]:
 			k.sb("n.beam", minf(s * 0.47, s * 0.70), 0.0, d[2], maxf(s * 0.47, s * 0.70), 2.30, d[3], 0.012, "b")
 		k.bx("n.beam", -0.47, 2.095, d[2], 0.47, 2.30, float(d[3]) - 0.02, 0.010, "ew")
+		k.sb("n.beam", -0.47, -0.10, d[2], 0.47, 0.012, float(d[3]) - 0.01, 0.006, "bew")      # (and a sill, over the joint of two floors)
 		k.pop()
 	k.flat("n.dry", circle(r + 0.1, 24, c), -12.0)
 	k.sol_floor(circle(r + 0.1, 16, c), -12.0, 0.4)
@@ -671,7 +672,7 @@ static func _pillar(z: Node3D, k: Kit) -> void:
 	for f: Array in BnPlan.pillar():
 		var steps: int = f[4]
 		var rr := (float(f[1]) - float(f[0])) / steps
-		k.helix("n.cut", c, 0.34, r - 0.02, f[0], f[2], f[3], rr, steps, {"thick": 0.10, "nose": "n.pale"})      # (a strip of pale wood along each edge: whoever uses this carries no lamp)
+		k.helix("n.cut", c, 0.34, r - 0.02, f[0], f[2], f[3], rr, steps, {"thick": 0.10, "nose": "n.pale", "per": 1})      # (a strip of pale wood along each edge: whoever uses this carries no lamp)
 		k.helix_guard(c, 0.36, 1.0, f[0], f[2], f[3], rr, 4, steps)
 		var land := PackedVector2Array()
 		for j in 9:

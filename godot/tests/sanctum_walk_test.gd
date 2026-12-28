@@ -320,7 +320,7 @@ func _reach() -> void:
 	var off: Array = []
 	var taken := 0
 	for v: Dictionary in ((JSON.parse_string(FileAccess.get_file_as_string(its_views)) as Array) if FileAccess.file_exists(its_views) else []):
-		if v.has("free"):
+		if v.has("free") or not zones.has(v.get("zone", zones.keys()[0])):      # (with --zones: only those of the zones that are built)
 			continue
 		taken += 1
 		var e := Vector3(v["eye"][0], v["eye"][1], v["eye"][2])

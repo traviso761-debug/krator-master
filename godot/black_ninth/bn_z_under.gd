@@ -103,7 +103,7 @@ const NOTES := [
 		"text": "*No. 417. Lamps in the wall, nine, at the height of a shin.* Whoever walks here at night sees where he puts his feet. Nobody sees his face.\n\nThe ninth is across from what was my door. It is filled every evening. It has not been lit."},
 	{"kind": "read", "id": "first", "name": "No. 1, as it was", "say": "Read what is on the wall", "sub": "Somebody has scratched it with a spoon", "p": Vector3(10.9, 1.4, 49.0), "toward": Vector3(9.6, 1.5, 49.0), "reach": 1.9, "box": [9.58, 1.05, 48.35, 9.70, 1.95, 49.65], "title": "The first page",
 		"pages": ["*No. 1.* One bed.\n*No. 2.* One bowl.\n*No. 3.* One door.\n*No. 4.* One of me.\n\n*No. 5.* An old man who sweeps. He asked what I was doing. I said that I was keeping count. He came back with a book."],
-		"note": "It was my cell for nine days. They nailed the door open afterwards, so that nobody could say that I had been kept. I took the numbers with me and began again upstairs."},
+		"note": "It was my cell for nine days. They nailed the door open afterwards, so that nobody could say that I had been kept. I took the numbers with me and began again upstairs.\n\nThere is a lamp on the floor under it, every night. I do not light it."},
 	{"kind": "read", "id": "ransoms", "name": "The left hand page and the right", "say": "Read the ledger", "sub": "What came in, and who went out", "p": Vector3(19.35, 1.3, 53.3), "toward": Vector3(19.35, 1.1, 52.4), "reach": 1.8, "box": [18.95, 0.95, 52.1, 19.75, 1.34, 52.7], "title": "Went home",
 		"pages": ["*A dealer in geese.* Forty quds and a goose. Went home on the goose, or so he said.\n\n*Two sisters, of a caravan.* Nothing. Forgotten after nine months. Asked whether they had to.\n\n*A judge.* Paid for by the other side.",
 			"*A boy who had come to kill somebody.* Went upstairs.\n\n*The cook's cousin.* Paid for by the cook, in soup, over four years.\n\n*A judge.* The same one. His own side this time.\n\n*You.* It does not say yet."],
@@ -111,6 +111,9 @@ const NOTES := [
 	# the Sixth
 	{"kind": "look", "id": "scales", "name": "No. 430", "say": "Look at the scales", "sub": "One could weigh a mule on them", "p": Vector3(17.0, 1.4, 73.6), "toward": Vector3(17.0, 3.7, 71.6), "reach": 2.2, "view": true, "box": [14.8, 3.45, 71.4, 19.2, 3.95, 71.8], "tag": [20.238, 1.56, 71.62, -90.0],
 		"text": "*No. 430. The Sixth.* Of everything that comes over the pass, five parts go out again on *Firaiḍē* and one part stays. It is weighed here, on *Ṭyūsḍē*, at daybreak, in front of whoever brought it.\n\nThey never take more. It is a point of pride, and also of trade."},
+	{"kind": "look", "id": "heaps", "name": "No. 439", "say": "Look at the heaps", "sub": "Five, all alike, and a teapot", "at": [Vector3(17.0, 1.4, 79.7), Vector3(17.0, 1.4, 73.5)], "toward": Vector3(17.0, 0.4, 76.6), "reach": 2.0, "wide": 6.0,
+		"each": [[17.48, -0.01, 77.18, 18.52, 0.86, 78.65], [17.43, -0.01, 74.14, 18.47, 0.86, 75.62]],
+		"text": "*No. 439. Six heaps.* Whoever brings the goods makes the heaps, and then the Purse chooses hers. It is the fairest thing in this house, and nobody has ever complained of it.\n\nThis one has been at it for eleven days. There was a tea service in the load: six cups, and the pot."},
 	{"kind": "look", "id": "mule", "name": "No. 431", "say": "Read the tag", "sub": "It is on a saddle", "p": Vector3(23.6, 1.2, 77.9), "toward": Vector3(24.6, 0.7, 78.4), "reach": 1.8, "box": [24.2, 0.0, 78.0, 25.0, 1.0, 78.8], "tag": [24.372, 0.70, 78.24, -90.0],
 		"text": "*No. 431.* One mule is a sixth of six. They had one. It was explained to them that they owed five.\n\nThey left the saddle, as a beginning. The mule is upstairs in the loft, and is better treated than the novices, and has been told so."},
 	{"kind": "look", "id": "dark", "name": "No. 432", "say": "Read the tag", "sub": "There is no lamp in this bay", "p": Vector3(20.4, 1.4, 73.6), "toward": Vector3(21.5, 1.5, 73.4), "reach": 1.7, "box": [21.4, 1.36, 73.2, 21.56, 1.68, 73.6], "tag": [21.522, 1.56, 73.4, -90.0],
@@ -129,9 +132,11 @@ const NOTES := [
 	{"kind": "look", "id": "nails", "name": "No. 438", "say": "Look at the nails", "sub": "Square, black, as long as a hand", "p": Vector3(-7.7, 1.3, 71.0), "toward": Vector3(-6.4, 0.9, 71.0), "reach": 1.8, "box": [-6.85, 0.87, 68.2, -6.0, 0.95, 73.0], "tag": [-6.002, 1.30, 72.4, -90.0],
 		"text": "*No. 438. Nails, for the sword.* It hangs upstairs with eight through it and a hole for a ninth. Every smith has made one, on his last day, and every one of them has been a little too large.\n\nThe hole is measured every year. It is not the nails."},
 ]
+
 const HINTS := {}
 
 const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
+	"pot": ["Pot"],
 	"wheel": ["WaterWheel"], "push the wheel": ["WaterWheel"],
 	"square": ["CushionLid"],
 }
@@ -628,6 +633,9 @@ static func _cistern(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	z.call("omni", W(-6.08, 1.70, -4.2), WARM, 2.0, 8.5, {"fog": 0.3, "spec": 0.2, "att": 1.0, "shadow": true, "size": 0.02})
 	k.put(O.lantern(k, 0.10, 0.17, 0.36, "p.oil"), k.at(W(-4.05, 2.50, 9.25)))      # and one on eight metres of rope, which somebody comes and fills from the bowl
 	k.tube("n.ropek", PackedVector3Array([W(-4.05, 10.50, 9.25), W(-4.05, 2.49, 9.25)]), 0.010, 6)
+	# what the water throws back up into the vaults of the dark side: without it the arches end in nothing
+	z.call("omni", W(-2.6, 3.3, 15.2), Color(1.0, 0.80, 0.56), 0.95, 9.5, {"fog": 0.0, "spec": 0.0, "att": 0.7})
+	z.call("omni", W(-3.0, 3.3, 2.6), Color(1.0, 0.80, 0.56), 0.6, 8.5, {"fog": 0.0, "spec": 0.0, "att": 0.7})
 	z.call("omni", W(-4.05, 1.86, 9.25), WARM, 2.6, 9.0, {"fog": 0.3, "spec": 0.15, "att": 1.0, "shadow": true, "size": 0.02, "nogi": true})
 	z.call("probe", W(3.4, 4.2, 5.0), W(20.4, 13.0, 34.4), {"off": W(1.2, -2.0, 6.0), "k": 0.7})
 	z.call("dust", W(3.4, 3.0, 8.0), W(18.0, 5.0, 24.0), 160)

@@ -1,7 +1,8 @@
 extends RefCounted
 ## THE UNDERCROFT'S THREE OTHER ROOMS (bn_z_under.gd has the cistern, the lane, the vats, and all that is written down about any of them):
 ##   charity  a dark vault with nine rooms on it, each with its own lamp behind its own openwork: what light there is in the passage is what gets out of the cells
-##   store    the Sixth: what is laid aside of everything that comes over the pass, in what it came in, round a pair of scales one could weigh a mule on
+##   store    the Sixth: what is laid aside of everything that comes over the pass, in what it came in, round a pair of scales one could weigh a mule on; and before
+##            the scales a ring of chalk under one low lamp, in which somebody has been making six equal heaps for eleven days
 ##   forge    a stolen bell, mouth down, for a hood: the fire is under it, and it hums
 ## A cell is built in its own axes: x along the passage, z out to it, the wall's inner face at z 0.
 
@@ -576,7 +577,7 @@ static func _hills(x: float, zz: float) -> float:
 
 
 ## IX. the first room of whoever keeps the Left-hand Book: nobody has slept in it since, and its door is nailed open
-static func _first(_z: Node3D, k: Kit) -> void:
+static func _first(z: Node3D, k: Kit) -> void:
 	var x := Transform3D(Basis(Vector3.UP, -PI * 0.5), W(2.6 - 0.08, 0.0, -0.62))      # (it stands against the side wall, quite flat)
 	k.push(x)
 	_leaf(k)
@@ -589,6 +590,9 @@ static func _first(_z: Node3D, k: Kit) -> void:
 	_bowl(k, W(0.1, 0.0, -4.35))
 	k.panel("leaf.first", W(0.35, 1.05, -4.594), W(1.65, 1.05, -4.594), W(1.65, 1.95, -4.594), W(0.35, 1.95, -4.594), Vector3.BACK)
 	k.tube("n.iron", PackedVector3Array([W(1.0, 0.98, -4.56), W(1.05, 0.99, -4.45)]), 0.007, 5, true)      # what it was scratched with, on its peg
+	# somebody puts a lamp on the floor under it, every night. (From down there every scratch has its shadow)
+	O.light_butter(k, W(1.02, 0.0, -4.20), 0.4, 1.5)
+	z.call("omni", frame(8) * W(1.02, 0.34, -4.14), FIRE, 3.2, 6.5, {"fog": 0.35, "spec": 0.10, "shadow": true, "att": 0.95, "size": 0.012})
 
 
 ## the host's room: whoever is on duty makes tea in it, and the key is where it can be reached from outside
@@ -710,15 +714,16 @@ static func store(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 			var zz := Z0 + 0.72 + 1.43 * j
 			k.bx("n.tar", q[0], SPRING - 0.24, zz - 0.09, q[1], SPRING, zz + 0.09, 0.01, "tew")
 	_scale(z, k, host)
+	_six(z, k, host)
 	_goods(z, k, m)
 	# one lamp over the scales, and a poor one to each two bays
 	Beds.hood(k, k.at(W(17.0, 5.52, 72.9)), 0.55, 0.42)
-	z.call("spot", W(17.0, 4.70, 72.9), W(17.0, 0.0, 71.7), WARM, 13.0, 10.0, 62.0, {"shadow": true, "fog": 0.30, "spec": 0.12, "att": 0.9, "edge": 0.6})
+	z.call("spot", W(17.0, 4.70, 72.9), W(17.0, 0.0, 71.7), WARM, 6.0, 10.0, 62.0, {"shadow": true, "fog": 0.30, "spec": 0.12, "att": 0.9, "edge": 0.6})
 	for q: Array in [[9.7, 67.0], [9.7, 77.0], [24.3, 67.0], [24.3, 80.2]]:
 		k.put(O.lantern(k, 0.95, 0.17, 0.36, "p.oil"), k.at(W(q[0], SPRING - 0.1, q[1])))
-		z.call("omni", W(q[0], 2.72, q[1]), WARM, 3.8, 8.9, {"fog": 0.25, "spec": 0.10, "att": 1.0})
+		z.call("omni", W(q[0], 2.72, q[1]), WARM, 1.9, 8.9, {"fog": 0.25, "spec": 0.10, "att": 1.0})
 	k.put(O.lantern(k, 1.75, 0.20, 0.42, "p.oil"), k.at(W(17.0, SPRING + 1.40, 80.4)))      # and one inside the gate, for whoever comes in from the court with a load
-	z.call("omni", W(17.0, SPRING - 0.95, 80.4), WARM, 3.6, 11.0, {"fog": 0.25, "spec": 0.10, "att": 1.0})
+	z.call("omni", W(17.0, SPRING - 0.95, 80.4), WARM, 2.0, 11.0, {"fog": 0.25, "spec": 0.10, "att": 1.0})
 	z.call("probe", W(17.0, 2.8, 72.0), W(22.4, 5.8, 20.4), {"off": W(0, -0.6, 4.0), "k": 0.7})
 
 
@@ -786,6 +791,105 @@ static func _scale(z: Node3D, k: Kit, host: Node) -> void:
 		if absf(to - float(st["a"])) > 0.0002:
 			st["a"] = lerpf(float(st["a"]), to, 1.0 - exp(-dt * 2.2))
 			set_to.call(float(st["a"])))
+
+
+## THE SIX HEAPS. Whoever brings the goods makes them, and the house chooses. A ring of chalk in six parts, a lamp hung low over its middle, so that each heap throws
+## its shadow outward like a spoke; five are made, all alike to a hand's breadth, a cup on each. In the sixth part there are a cup and the pot.
+## (They stand square to the room and not to the ring, and the way from the gate to the scales goes through between them, over the sixth)
+const SIX := Vector2(17.0, 76.35)
+const SIX_R := 2.75
+static func _six(z: Node3D, k: Kit, host: Node) -> void:
+	var c := SIX
+	var pts := PackedVector2Array()
+	for j in 61:
+		pts.append(c + Vector2.from_angle(TAU * j / 60.0) * SIX_R)
+	for j in 60:
+		_chalk(k, pts[j], pts[j + 1], 0.034, 400 + j)
+	for j in 6:
+		var d := Vector2.from_angle(PI * (0.5 + j / 3.0))
+		_chalk(k, c + d * 0.34, c + d * (SIX_R - 0.03), 0.030, 500 + 40 * j)
+	for j in 14:
+		_chalk(k, c + Vector2.from_angle(TAU * j / 14.0) * 0.34, c + Vector2.from_angle(TAU * (j + 1) / 14.0) * 0.34, 0.028, 760 + j)
+	var at: Array = []      # the middles of its six parts, the sixth last: against the hand, from the one on the right as one comes in
+	for a: Vector2 in [V(1.0, 1.48), V(1.86, 0.0), V(0.95, -1.55), V(-1.86, 0.0), V(-1.0, 1.48), V(-1.38, -1.62)]:      # (who comes in with a load goes behind the near two: bn_sim_plan.gd, us.a)
+		at.append(c + a)
+	var top := 0.0
+	for j in 5:
+		var q: Vector2 = at[j]
+		k.push(k.at(W(q.x, 0, q.y), 0.05 * (h1(j, 61) - 0.5)))
+		k.put(_bale(k, 0), k.at(W(0, 0, -0.10), 0.04 * (h1(j, 62) - 0.5)))
+		k.put(Beds.sack(k, 1, "c.sack"), k.at(W(0.0, 0.512 + 0.115, -0.12), 0.10 * (h1(j, 63) - 0.5)))
+		k.put(Beds.keg(k, 0.16, 0.36, "n.plank", "n.brz"), k.at(W(0.24, 0, 0.56), 6.0 * h1(j, 64)))
+		for i in 6:
+			k.put(_brick(k), k.at(W(-0.21 + 0.004 * (i % 2), 0.053 * (i / 2), 0.475 + 0.142 * (i % 2)), 0.03 * (h1(j * 6 + i, 65) - 0.5)))
+		top = 0.512 + 0.238
+		k.put(P.bowl(k, "n.white", 0.052), k.at(W(0.02, top, -0.12)))
+		k.sol_box(-0.46, 0.0, -0.59, 0.46, top, 0.74)
+		k.pop()
+		for i in j + 1:      # (its number, in strokes, by the chalk)
+			var o := (q - c).normalized()
+			var t := Vector2(-o.y, o.x)
+			var s := c + o * (SIX_R - 0.17) + t * (0.07 * i - 0.035 * j)
+			_chalk(k, s, s + o * 0.12, 0.018, 900 + 10 * j + i)
+	# the sixth: a cup, a stroke for every day he has been at it, and the pot
+	k.put(P.bowl(k, "n.white", 0.052), k.at(W(15.95, 0.0, 74.62)))
+	for i in 11:
+		var s := Vector2(15.24 + 0.055 * i + 0.05 * (i / 5), 74.98)
+		_chalk(k, s, s + Vector2(0.008, 0.15), 0.014, 980 + i)
+	var pot := Kit.new()
+	pot.lathe("n.white", PackedVector2Array([V(0.0, 0.0), V(0.050, 0.0), V(0.052, 0.008), V(0.082, 0.040), V(0.090, 0.075), V(0.078, 0.112), V(0.046, 0.132), V(0.042, 0.138)]), 24)
+	pot.lathe("n.white", PackedVector2Array([V(0.050, 0.136), V(0.040, 0.148), V(0.014, 0.156), V(0.012, 0.164), V(0.018, 0.172), V(0.012, 0.182), V(0.0, 0.184)]), 18)
+	pot.lathe("l.blue", PackedVector2Array([V(0.0905, 0.066), V(0.0915, 0.075), V(0.0900, 0.084)]), 24)
+	pot.tube("n.white", Kit.bend(PackedVector3Array([W(0.074, 0.050, 0), W(0.120, 0.062, 0), W(0.132, 0.128, 0), W(0.158, 0.140, 0)]), 0.03, 4), 0.012, 8)
+	pot.tube("n.white", Kit.bend(PackedVector3Array([W(-0.066, 0.112, 0), W(-0.135, 0.122, 0), W(-0.138, 0.046, 0), W(-0.078, 0.040, 0)]), 0.03, 4), 0.008, 7)
+	var spot := func(i: int) -> Vector3:      # (on a heap it stands beside the cup)
+		var q: Vector2 = at[i]
+		return W(q.x, 0.0, q.y) if i == 5 else W(q.x + 0.16, top - 0.012, q.y - 0.10)
+	var n: Node3D = z.call("mover", "Pot", pot, k.at(spot.call(5), 0.5))
+	var st := {"at": 5, "t": 1.0, "from": spot.call(5)}
+	var said := ["It looks well there. It would look as well on any of the others.", "There, too.", "This is the best of the heaps now, by one pot.", "He will see it from the gate.",
+		"All five have had it now, and there is not a mark on any of them that it was ever there.", "It was easier to look at before."]
+	z.call("tick", func(dt: float) -> void:
+		if float(st["t"]) < 1.0:
+			st["t"] = minf(1.0, float(st["t"]) + dt / 0.8)
+			var t := smoothstep(0.0, 1.0, float(st["t"]))
+			n.position = (st["from"] as Vector3).lerp(spot.call(int(st["at"])), t) + W(0, 0.34 * sin(PI * t), 0))
+	for i in 6:
+		var p: Vector3 = spot.call(i)
+		z.call("use", W(p.x, 1.1, p.z), "Move the pot", func(_c: Dictionary) -> bool:
+			st["from"] = spot.call(i)
+			st["at"] = (i + 1) % 6
+			st["t"] = 0.0
+			host.call("set_flag", "pot.moved")
+			host.call("sound", "tick", z.transform * p, 0.7)
+			host.call("toast", "The pot", said[int(st["at"])], 5.0)
+			return true, {"kind": "use", "id": "pot#%d" % i, "reach": 1.9, "name": "The pot", "sub": "There are six cups", "until": func() -> bool: return int(st["at"]) != i or float(st["t"]) < 1.0,
+				"box": [p.x - 0.27, p.y - 0.03, p.z - 0.27, p.x + 0.27, p.y + 0.26, p.z + 0.27]})
+	Beds.hood(k, k.at(W(c.x, 5.60, c.y)), 3.14, 0.34)
+	z.call("omni", W(c.x, 2.04, c.y), Color(1.0, 0.82, 0.58), 5.6, 9.5, {"shadow": true, "cube": true, "fog": 0.35, "spec": 0.10, "att": 0.85, "size": 0.012, "name": "Six"})
+
+
+## one brick of tea, in its paper or out of it (part)
+static func _brick(k: Kit) -> String:
+	if not k.has_part("teabrick.one"):
+		k.part("teabrick.one", 0.0).bx("parch", -0.120, 0.0, -0.069, 0.120, 0.052, 0.069, 0.007)
+	return "teabrick.one"
+
+
+## a line of chalk on a stone floor, drawn by hand: a hand's breadth at a time, never of one width, and here and there not at all
+static func _chalk(k: Kit, a: Vector2, b: Vector2, w: float, seed: int) -> void:
+	var m := maxi(1, int(a.distance_to(b) / 0.13))
+	var t := (b - a).normalized()
+	var s := Vector2(-t.y, t.x)
+	for j in m:
+		var i := seed * 64 + j
+		if h1(i, 71) > 0.93:
+			continue
+		var p := a.lerp(b, float(j) / m - 0.01) + s * 0.007 * (h1(i, 72) - 0.5)
+		var q := a.lerp(b, float(j + 1) / m + 0.01) + s * 0.007 * (h1(i + 1, 72) - 0.5)
+		var u := w * lerpf(0.32, 0.60, h1(i, 73))
+		var v := w * lerpf(0.32, 0.60, h1(i + 1, 73))
+		k.flat("n.white", PackedVector2Array([p - s * u, q - s * v, q + s * v, p + s * u]), 0.006)
 
 
 static func _ring(r: float, c: Vector3) -> PackedVector3Array:

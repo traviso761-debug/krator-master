@@ -13,14 +13,12 @@ const A := preload("res://black_ninth/bn_arms.gd")
 const B := preload("res://black_ninth/bn_beds.gd")
 const C := preload("res://black_ninth/bn_court_bits.gd")
 const Low := preload("res://black_ninth/bn_court_low.gd")
-const Rooms := preload("res://black_ninth/bn_court_rooms.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 const GROUPS := ["snow", "mules", "loot", "cloth", "market", "muster", "clutter"]
 const SNOWMAN := Vector2(7.9, 11.9)
 ## the market: where a table stands, and which way its customers do (degrees: 0 they stand to the south of it, 90 to the east)
 const STALLS := [[-8.6, 19.4, 90.0], [-8.6, 23.4, 90.0], [-15.6, 31.0, 180.0], [-20.8, 31.0, 180.0], [8.6, 19.4, -90.0], [8.6, 23.4, -90.0], [8.6, 27.4, -90.0], [15.4, 31.2, 180.0], [-9.2, 7.4, 0.0]]
-const MULES := [[8.6, 4.4, 38.0], [10.7, 4.0, 24.0], [12.7, 4.6, 30.0], [21.6, 4.9, -62.0]]      # x, z, which way they look (degrees, 0 north)
 const HEAP := Vector2(20.4, 9.6)      # what came over the pass on Sanḍē's raid
 ## the light by which it is done: three of the court's lamps go where something is going on (a real card has no room for more of them), and what they
 ## come from is set down there with the rest. Where, how strong, how far
@@ -46,7 +44,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 
 static func wanted(wd: int, h: float) -> Array:
-	return [wd == 0 or wd == 1 and h < 15.0, wd == 0 and h >= 19.0, wd == 1 and h >= 4.5 and h < 12.0, wd == 2 and h >= 8.0 and h < 20.5, wd == 4 and h >= 8.0 and h < 18.0, wd == 6 and h >= 20.0 and h < 22.0, wd != 5]
+	return [wd == 0 or wd == 1 and h < 15.0, wd == 0 and h >= 19.5 or wd == 1 and h < 2.25, wd == 1 and h >= 4.5 and h < 12.0, wd == 2 and h >= 8.0 and h < 20.5, wd == 4 and h >= 8.0 and h < 18.0, wd == 6 and h >= 20.0 and h < 22.0, wd != 5]
 
 
 static func week(z: Node3D) -> Callable:
@@ -137,20 +135,15 @@ static func show_group(z: Node3D, made: Dictionary, name: String, on: bool) -> v
 static func _make(z: Node3D, name: String) -> Node3D:
 	var k := Kit.new()
 	C.light(k)
-	var at: Array = []
 	match name:
 		"snow": _snow(k)
-		"mules": at = _mules(k)
+		"mules": _mules(k)
 		"loot": _loot(k)
 		"cloth": _cloth(k)
 		"market": _market(k)
-		"muster": at = _muster(k)
+		"muster": _muster(k)
 		"clutter": _clutter(k)
 	var n: Node3D = z.call("mover", "wk_" + name, k, Transform3D(Basis.IDENTITY, W(SNOWMAN.x, 0.0, SNOWMAN.y)) if name == "snow" else Transform3D.IDENTITY, true)
-	if not at.is_empty():
-		for q: Dictionary in at:
-			q["under"] = n
-		Rooms.live(z, Rooms.beasts(z, at), 30.0)
 	return n
 
 
@@ -180,35 +173,11 @@ static func _snow(k: Kit) -> void:
 
 
 # ------------------------------------------------------------------ Manḍē, after seven: tea, powder and gunlocks, by weight
-static func _mules(k: Kit) -> Array:
-	# what is down already: bricks of tea sewn into hide, kegs one does not smoke beside, two long crates with nothing written on them
-	for q: Array in [[13.6, 1.5, 0.0, 0.1], [13.62, 2.15, 0.0, 0.0], [13.6, 1.8, 0.30, 0.06], [14.3, 1.45, 0.0, 1.5], [14.35, 2.15, 0.0, 1.65]]:
-		_pack(k, W(q[0], q[2], q[1]), q[3])
-	k.sol_box(13.15, 0, 1.0, 14.8, 0.6, 2.6)
-	for q: Array in [[19.45, 1.35], [19.95, 1.25], [19.62, 1.85], [20.15, 1.75]]:
-		k.put(B.keg(k, 0.20, 0.46), k.at(W(q[0], 0, q[1]), float(q[0])))
-	k.sol_box(19.2, 0, 1.0, 20.4, 0.5, 2.1)
-	for q: Array in [[12.4, 1.5, 0.0], [12.42, 1.55, 0.44]]:
-		k.put(B.crate(k, 1.25, 0.55, 0.42), k.at(W(q[0], q[2], q[1]), PI * 0.5 + 0.05))
-	k.sol_box(12.0, 0, 0.8, 12.8, 0.9, 2.2)
+## the beasts and their loads are the residents' (bn_sim_beasts.gd, bn_stores.gd); the yard lends them its light
+static func _mules(k: Kit) -> void:
 	k.put(P.rope(k, 0.18), k.at(W(11.6, 0.03, 2.6), 0.3))
 	for q: Array in [[14.0, 3.0], [19.6, 2.7], [9.7, 2.6]]:      # (lamps set on the ground: what hangs would be seen from the road)
 		k.put(B.low(k, "p.oil", 0.34, 0.105), k.at(W(q[0], 0, q[1]), 0.4))
-	var at: Array = []
-	for n in MULES.size():
-		var q: Array = MULES[n]
-		at.append({"name": "Smug%d" % n, "p": W(q[0], 0, q[1]), "yaw": PI - deg_to_rad(q[2]), "t": 2.3 * n, "clip": ["m2m/idle_stand", "", "m2m/eat", "m2m/idle_stand"][n], "tack": ["Slot_Tack_FellDrover"] if n != 1 else [], "speed": 0.9 + 0.05 * n})
-	return at
-
-
-static func _pack(k: Kit, p: Vector3, yaw: float) -> void:
-	if not k.has_part("wk_pack"):
-		var q := k.part("wk_pack", 0.0)
-		q.bx("n.hide", -0.33, 0.0, -0.26, 0.33, 0.29, 0.26, 0.045, "")
-		for x: float in [-0.17, 0.17]:
-			q.bx("n.ropek", x - 0.012, -0.004, -0.268, x + 0.012, 0.297, 0.268, 0.004, "")
-		q.bx("n.ropek", -0.338, 0.13, -0.268, 0.338, 0.153, 0.268, 0.004, "")
-	k.put("wk_pack", k.at(p, yaw))
 
 
 # ------------------------------------------------------------------ Ṭyūsḍē, before it is light: other people's things, on a cloth, waiting to be weighed
@@ -430,7 +399,7 @@ static func _scales(k: Kit) -> void:
 
 
 # ------------------------------------------------------------------ Sanḍē, two hours before they ride
-static func _muster(k: Kit) -> Array:
+static func _muster(k: Kit) -> void:      # (the horses are the residents': bn_sim_beasts.gd)
 	# along the south wall what each of them is given: a coil, two pots, a bag for what he finds. Twelve; and at the gate six coils, thinner, for those who do not ride
 	k.flat("c.black", rect(-31.6, 31.9, -13.6, 32.9), 0.016)
 	for q: Array in [[-18.9, 18.1], [-26.7, 18.1], [-21.55, 29.9]]:      # a lantern on a stake, so that nobody buckles himself to somebody else's horse
@@ -454,12 +423,6 @@ static func _muster(k: Kit) -> Array:
 	k.push(k.at(W(-34.6, 0, 33.6), PI))
 	A.rack(k, 2.5, [A.sabre(k, false, "crimson"), A.bow(k), A.sabre(k, false, "crimson"), A.bow(k), A.sabre(k, false, "crimson"), A.quiver(k), A.sabre(k, false, "crimson"), A.quiver(k)], {"n": 9, "solid": true})
 	k.pop()
-	var at: Array = []
-	for j in 12:
-		var r := j % 2
-		at.append({"who": "horse", "name": "Ride%d" % j, "p": W(-15.0 - 3.9 * floorf(j / 2.0) + 0.3 * (C.h1(j, 51) - 0.5), 0, 11.65 if r == 0 else 22.15), "yaw": (PI if r == 0 else 0.0) + 0.3 * (C.h1(j, 52) - 0.5), "t": 1.7 * j, "tack": ["Slot_Tack_Tempest"],
-			"clip": "" if j % 3 else "m2m/idle_stand", "speed": 0.9 + 0.3 * C.h1(j, 53)})
-	return at
 
 
 # ------------------------------------------------------------------ and what lies about on every day but one

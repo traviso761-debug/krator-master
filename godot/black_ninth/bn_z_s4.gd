@@ -1162,26 +1162,26 @@ static func _light(z: Node3D, k: Kit) -> void:
 	for q: Array in [[-3.45, 1.12, -4.95, 1.9, 4.6], [0.95, 1.05, -4.55, 1.7, 4.4], [3.60, 1.20, -4.95, 1.9, 4.8], [-1.45, 1.10, 4.72, 1.7, 4.6], [1.00, 1.16, 4.66, 1.7, 4.6], [2.75, 1.08, 4.70, 1.3, 4.0]]:
 		z.call("omni", W(q[0], q[1], q[2]), WARM, q[3], q[4], leafy)
 	# over the court where one arrives
-	z.call("omni", W(7.45, H - 3.05, -3.5), WARM, 2.3, 7.0, {"shadow": true, "spec": 0.4, "fog": 0.15, "att": 0.9})
+	z.call("omni", W(7.45, H - 3.05, -3.5), WARM, 2.3, 7.0, {"shadow": true, "spec": 0.12, "fog": 0.15, "att": 0.9})
 	z.call("spot", W(6.4, 5.4, 1.6), W(HALF, 2.4, 0.0), WARM, 3.2, 6.5, 30.0, {"shadow": false, "spec": 0.2, "fog": 0.05, "att": 0.6, "edge": 0.6})
 	# under the arbour, from three of the cups
 	for q: Array in [[-3.05, 2.42, -8.95], [0.15, 2.40, -6.55], [4.25, 2.42, -8.90], [7.35, 2.40, -7.05], [-7.05, 2.40, -6.65]]:
-		z.call("omni", W(q[0], q[1], q[2]), Color(0.86, 1.0, 0.44), 0.70, 3.6, {"shadow": false, "spec": 0.3, "fog": 0.10, "att": 1.0})
+		z.call("omni", W(q[0], q[1], q[2]), Color(0.86, 1.0, 0.44), 0.70, 3.6, {"shadow": false, "spec": 0.12, "fog": 0.10, "att": 1.0})
 	# the pavilion: a lamp by either wall, and the fire, which is what lights the Host from under his chin
-	z.call("omni", W(-9.05, 2.28, -1.55), WARM, 1.25, 4.4, {"shadow": true, "spec": 0.3, "fog": 0.12, "att": 1.0})
-	z.call("omni", W(-7.55, 2.28, 1.62), WARM, 1.25, 4.4, {"shadow": false, "spec": 0.3, "fog": 0.12, "att": 1.0})
-	z.call("omni", W(HEARTH.x + 0.30, 0.52, 0.42), FIRE, 1.5, 3.2, {"shadow": true, "spec": 0.4, "fog": 0.20, "att": 1.0})
+	z.call("omni", W(-9.05, 2.28, -1.55), WARM, 1.25, 4.4, {"shadow": true, "spec": 0.12, "fog": 0.12, "att": 1.0})
+	z.call("omni", W(-7.55, 2.28, 1.62), WARM, 1.25, 4.4, {"shadow": false, "spec": 0.12, "fog": 0.12, "att": 1.0})
+	z.call("omni", W(HEARTH.x + 0.30, 0.52, 0.42), FIRE, 1.5, 3.2, {"shadow": true, "spec": 0.12, "fog": 0.20, "att": 1.0})
 	# the workshop
-	z.call("omni", W(2.70, 0.42, 8.05), FIRE, 1.4, 3.6, {"shadow": false, "spec": 0.3, "fog": 0.12, "att": 1.0})
+	z.call("omni", W(2.70, 0.42, 8.05), FIRE, 1.4, 3.6, {"shadow": false, "spec": 0.12, "fog": 0.12, "att": 1.0})
 	k.put(O.hexlamp(k, 2.55, 0.20, 0.38, "p.oil"), k.at(W(-0.5, H - 0.9, 8.05)))
-	z.call("omni", W(-0.5, H - 3.75, 8.05), WARM, 2.4, 6.4, {"shadow": true, "spec": 0.35, "fog": 0.12, "att": 0.9})
+	z.call("omni", W(-0.5, H - 3.75, 8.05), WARM, 2.4, 6.4, {"shadow": true, "spec": 0.12, "fog": 0.12, "att": 0.9})
 	z.call("spot", W(-6.4, 2.9, 8.1), W(-6.4, 0.95, 9.08), Color(1.0, 0.86, 0.66), 3.6, 3.6, 24.0, {"shadow": true, "spec": 0.2, "fog": 0.05, "att": 0.8})
 	k.put(O.hexlamp(k, 2.0, 0.16, 0.30, "p.oil"), k.at(W(-7.4, H - 0.9, 6.0)))
-	z.call("omni", W(-7.4, H - 3.05, 6.0), WARM, 1.7, 5.6, {"shadow": false, "spec": 0.3, "fog": 0.12, "att": 0.95})
+	z.call("omni", W(-7.4, H - 3.05, 6.0), WARM, 1.7, 5.6, {"shadow": false, "spec": 0.12, "fog": 0.12, "att": 0.95})
 	# what the green steps of the ceiling let down, on the tops of everything
 	z.call("area", W(0, 6.30, 0), Vector3.DOWN, 5.4, 5.4, Color(0.60, 1.0, 0.50), 0.10, 9.0, {"shadow": true, "spec": 0.0, "fog": 0.0, "att": 0.4})
 	# the passage, and out of doors
-	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.9, 3.4, {"shadow": false, "spec": 0.3, "fog": 0.15, "att": 1.0})
+	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.9, 3.4, {"shadow": false, "spec": 0.12, "fog": 0.15, "att": 1.0})
 	for q: Array in [[-9.85, 2.10], [-5.6, 4.55], [-1.52, 6.65], [5.95, 8.95]]:
 		z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": false, "spec": 0.15, "fog": 0.10, "att": 0.9})
 	z.call("bounce", W(0, 3.1, 0), W(20.4, 7.0, 20.4), {"energy": 1.0, "prop": 0.7, "without": ["flame", "p.oil"]})

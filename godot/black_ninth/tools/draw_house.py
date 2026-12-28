@@ -23,7 +23,7 @@ from draw_plan import BLACK, CREAM, DIM, GOLD, font, scale_bar  # noqa: E402  (o
 # is cut (x, or y), how deep it looks, how bright; a later one lies over an earlier one
 T = 26.0        # pixels to a metre on the tower's sheet
 TOWER = [
-    ["shell", "long", 42.0, -46.0, -3.0, 77.0, 0.05, 30, 2.4],
+    ["shell", "long", 42.0, -46.0, -3.0, 82.0, 0.05, 30, 2.4],
     ["deep", "long", 17.6, -17.6, -42.6, -17.6, 0.05, 24, 2.2],
     ["under", "long", 22.3, -12.3, -12.7, -1.3, 2.45, 22, 3.0],
     ["temple", "long", 38.4, -15.4, -0.25, 14.0, 0.05, 24, 2.2],
@@ -36,7 +36,7 @@ TOWER = [
     ["s6", "long", 10.6, -10.6, 38.75, 45.2, 0.05, 16, 3.2],
     ["s7", "long", 10.1, -10.1, 45.25, 52.6, 0.05, 16, 1.7],
     ["s8", "long", 9.6, -9.6, 52.75, 58.2, 0.05, 16, 1.0],
-    ["s9", "long", 8.8, -8.8, 58.25, 70.4, 0.05, 16, 2.2],
+    ["s9", "long", 8.8, -8.8, 58.25, 71.3, 0.05, 16, 2.2],
 ]
 FLOORS = [      # (sheet's place, name, cuts: the last number is how much brighter)
     ["The Hall of the Turned Wheel, and the walk round it", [["temple", "plan", 38.6, -15.6, -15.6, 15.6, 2.3, 6, 2.4], ["kora", "plan", 36.8, -24.6, -24.6, 24.6, 2.2, 6, 2.4], ["mouth", "plan", -24.6, -46.8, -12.6, 12.6, 3.2, 6, 1.8]]],
@@ -141,14 +141,14 @@ def head(d, w, title, sub):
 
 def tower(plan, shots, out):
     from PIL import Image, ImageDraw
-    z0, z1, lo, hi = 42.0, -47.0, -44.0, 77.0
+    z0, z1, lo, hi = 42.0, -47.0, -44.0, 82.0
     im0, n = lay(shots, TOWER, T, z0, z1, lo, hi, True)
     if not n:
         return
     im = Image.new("RGB", (im0.width + 620, im0.height + 190), BLACK)
     im.paste(im0, (40, 130))
     d = ImageDraw.Draw(im)
-    what = [(70.4, "", "the spire"), (65.0, "", "The Morning"), (58.5, "IX", "The Shadow Abbot's Chambers"), (53.0, "VIII", "The Room Without a Shadow"), (45.5, "VII", "The Veil"), (39.0, "VI", "The Sleepers"), (33.5, "V", "The Wardrobe of Other People"),
+    what = [(72.5, "", "the spire"), (65.0, "", "The Morning"), (58.5, "IX", "The Shadow Abbot's Chambers"), (53.0, "VIII", "The Room Without a Shadow"), (45.5, "VII", "The Veil"), (39.0, "VI", "The Sleepers"), (33.5, "V", "The Wardrobe of Other People"),
             (26.5, "IV", "The Garden of Bad Herbs"), (21.0, "III", "The Counting House"), (15.0, "II", "The Library of Errors"), (0.0, "I", "The Hall of the Turned Wheel"), (-12.0, "", "The Black Water"), (-42.0, "", "The Guest")]
     for z, m in ((plan.get("zones", {}), None),):
         for y, num, nm in what:

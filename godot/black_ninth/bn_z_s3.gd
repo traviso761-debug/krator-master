@@ -778,6 +778,7 @@ static func _purse(z: Node3D, k: Kit) -> void:
 	k.flat("f.boardk", rect(x0 + 0.02, 8.12, x1 - 0.02, HALF), 0.4512)
 	for zz: Array in [[8.0, 0.15], [7.70, 0.0]]:
 		k.sb("n.lac", -5.4, 0.0, float(zz[0]) - 0.26, -3.8, 0.15 + float(zz[1]), float(zz[0]) + 0.12, 0.010, "b")
+	k.sol_hull(PackedVector3Array([W(-5.4, 0.0, 7.14), W(-3.8, 0.0, 7.14), W(-5.4, 0.45, 8.04), W(-3.8, 0.45, 8.04), W(-5.4, 0.45, 8.14), W(-3.8, 0.45, 8.14), W(-5.4, 0.0, 8.14), W(-3.8, 0.0, 8.14)]))      # (for the feet)
 	# four black posts, a stepped lintel, and between them a veil in two halves that do not quite meet
 	for x: float in [x0 + 0.08, -5.55, -3.65, x1 - 0.08]:
 		k.bx("n.lac", x - 0.07, 0.45, 8.12, x + 0.07, 2.86, 8.26, 0.012, "b")

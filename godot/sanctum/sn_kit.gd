@@ -973,7 +973,8 @@ func stair(key: String, x0: float, y0: float, z0: float, w: float, rise: float, 
 
 
 ## a winding stair about c (x, z): n wedge steps from the angle th0 (from +x toward +z), dth each, r0..r1 across; one part drawn n
-## times, a ramp for the feet every few steps. o: thick, nose
+## times, a ramp for the feet every few steps. o: thick, nose, per (the steps to a ramp, 5: a hull bends over them along a diagonal, so a tight
+## stair, r0 below about 1 m, wants 1: with r0 0.34 and five steps to a hull there was a ledge of 34 cm in the middle of the way)
 func helix(key: String, c: Vector2, r0: float, r1: float, y0: float, th0: float, dth: float, rise: float, n: int, o := {}) -> void:
 	var th: float = o.get("thick", 0.4)
 	var nm := "wedge_%s_%d_%d_%d_%d" % [key, int(r0 * 100), int(r1 * 100), int(dth * 1e5), int(rise * 1e4)]

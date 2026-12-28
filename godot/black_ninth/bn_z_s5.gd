@@ -86,7 +86,7 @@ const NOTES := [
 		"text": "Thirty-one. There were thirty-two.\n\nOne of ours went to be under-cook in the Vizier's kitchen, for a fortnight. That was three years ago. He has been made pastry-cook, and nobody likes to ask for it back."},
 	{"kind": "look", "id": "moustaches", "name": "Moustaches, by rank", "say": "Look at the moustaches", "sub": "Yak, waxed", "p": Vector3(0.72, 1.95, -8.4), "toward": Vector3(0.72, 2.05, -9.1), "reach": 1.4, "box": [-0.30, 1.45, -9.2, 1.74, 2.62, -9.08],
 		"text": "A sergeant's turns down, a captain's turns up, a colonel's does both. A general has none. Nobody can say why, but a man was once found out by it."},
-	{"kind": "look", "id": "gaits", "name": "Eight ways of walking", "say": "Look at the floor", "sub": "They are let into it in bone", "p": Vector3(4.9, 0.6, 6.9), "toward": Vector3(4.7, 0.0, 6.2), "reach": 2.2, "view": true, "box": [4.0, 0.0, -8.4, 5.6, 0.01, 8.2],
+	{"kind": "look", "id": "gaits", "name": "Eight ways of walking", "say": "Look at the floor", "sub": "They are let into it in bone", "p": Vector3(4.9, 0.6, 6.9), "toward": Vector3(4.7, 0.0, 6.2), "reach": 1.7, "first": 0.7, "view": true, "box": [4.0, 0.0, -8.4, 5.6, 0.01, 8.2],
 		"text": "Anybody can put a coat on. It is the feet people know one by.\n\nA lord; a lady; a clerk; a soldier on leave; a porter; a pilgrim; a man with a bad conscience. The eighth is a man with a good one. It takes the longest to learn."},
 	{"kind": "look", "id": "dust5", "name": "Footprints", "say": "Look at the footprints", "sub": "In the dust, not in the floor", "p": Vector3(5.95, 0.4, 4.95), "toward": Vector3(6.05, 0.0, 4.75), "reach": 1.5, "view": true, "box": [5.3, 0.0, 4.2, 6.42, 0.01, 6.3],
 		"text": "Somebody goes up to the first glass, and nobody comes back from it.\n\nThe old man with the broom sweeps round them. I have never known him leave dust anywhere else."},
@@ -401,7 +401,7 @@ static func _glasses(z: Node3D, k: Kit, st: Dictionary) -> void:
 			w["t"] = 0.0
 			host.call("sound", "tick", z.transform * W(X1, 1.5, GZ[i]), 0.6)
 			host.call("toast", said[i][0], said[i][1], 6.0)
-			return true, {"kind": "use", "reach": 1.6})
+			return true, {"kind": "use", "reach": 1.6, "wide": 0.06})      # (not through the glass from behind it, nor the other from in front)
 	k.put(P.stool(k), k.at(W(6.88, 0.0, float(GZ[3]) + 0.05), 0.7))
 	# ... and four that go round, with a pane on the one side and nothing at all on the other
 	var turn: Array = []
@@ -425,10 +425,10 @@ static func _glasses(z: Node3D, k: Kit, st: Dictionary) -> void:
 				host.call("toast", "The glass", "It is quite straight, and so is the glass.", 4.0)
 				return true
 			_round(z, st, i, false)
-			return true, {"kind": "use", "reach": 1.6, "until": swings})
+			return true, {"kind": "use", "reach": 1.6, "wide": 0.06, "until": swings})
 		z.call("use", W(X2 + 0.02, 1.30, GZ[i]), "Push the glass", func(_c: Dictionary) -> bool:
 			_round(z, st, i, true)
-			return true, {"kind": "use", "reach": 1.5, "name": "The back of a glass", "sub": "One sees the whole room through it", "until": swings})
+			return true, {"kind": "use", "reach": 1.5, "name": "The back of a glass", "sub": "One sees the whole room through it", "wide": 0.06, "until": swings})
 	z.call("tick", func(dt: float) -> void:
 		var lp: Vector3 = z.transform.affine_inverse() * (host.call("eye_feet") as Vector3)
 		for w: Dictionary in win:

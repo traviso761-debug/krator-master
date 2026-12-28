@@ -212,7 +212,7 @@ def dry(im, seed=9):
     return s
 
 
-SIGNS = {
+SIGNS = {      # (the script has no letter for f: Firaiḍē, as LORE.md spells it for us, is written with a ph)
     "nainth": "Balāk Nāinth", "widarshinj": "Widarśinj", "lepht": "Lephaṭ xanḍ ṭu de wīl", "shoes": "Śūj", "sixth": "De Sikasth", "charity": "Cerāṭī",
     "yard": "Yārḍ", "comb": "Qom", "storm": "Isaṭorm", "kindness": "Eiṭ Kāinḍnesāl", "library": "Buk rom", "counting": "Qāunṭĩ rom", "garden": "Gārḍan",
     "wardrobe": "Kaloḍ rom", "sleepers": "Isalīpāl", "veil": "Wel", "abbots": "Nāin Abaṭāl", "none": "Nobaḍī", "goat": "Goṭ", "tea": "Ṭī", "poison": "Poijan",

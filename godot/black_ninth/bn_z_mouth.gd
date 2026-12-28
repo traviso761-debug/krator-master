@@ -21,8 +21,8 @@ const LEVEL := -0.35                    # the water
 const S_ := 4.6                         # half the face's width, in metres
 const AT := Vector3(0, 4.62, -15.55)    # the middle of its plane
 const JAW := 0.26                       # how far it has been opened, in its own measure
-const RING := Vector3(0, 9.7, -7.4)     # the middle of the lanterns' hoop
-const RING_R := 5.7
+const RING := Vector3(0, 9.7, -6.45)    # the middle of the lanterns' hoop. (Its north end stays a hand clear of the forehead: at 5.7 m round (0, -7.4) four lanterns hung inside the head)
+const RING_R := 5.15
 ## the black of its mouth in the carving, row by row: [row, from column, to column]
 const GAPE := [[129, 57, 112], [130, 56, 112], [131, 56, 112], [132, 57, 111], [133, 57, 111], [134, 58, 110], [135, 58, 110], [136, 59, 110], [137, 59, 109], [138, 60, 109], [139, 60, 108], [140, 60, 108], [141, 61, 108], [142, 61, 107],
 	[143, 61, 107], [144, 62, 106], [145, 62, 106], [146, 63, 105], [147, 63, 104], [148, 64, 104], [149, 65, 103], [150, 65, 102], [151, 66, 102], [152, 66, 101], [153, 67, 101], [154, 69, 100], [155, 70, 99], [156, 72, 98], [157, 74, 96], [158, 78, 93]]
@@ -37,7 +37,7 @@ const NOTES := [
 		"text": "It has a bottom. There are shoes on it, one under every stone that gives way, and hats that took longer.
 
 It was never only water that they were afraid of. Now it is, and it comes to the waist."},
-	{"kind": "look", "id": "votives", "name": "Small faces", "say": "Look at the ledges", "sub": "Clay, each as big as a hand", "at": [Vector3(6.4, 1.3, -0.9), Vector3(-6.4, 1.3, -0.9)], "reach": 3.2, "each": [[7.0, 0.9, -5.0, 9.6, 3.4, -1.0], [-9.6, 0.9, -5.0, -7.0, 3.4, -1.0]],
+	{"kind": "look", "id": "votives", "name": "Small faces", "say": "Look at the ledges", "sub": "Clay, each as big as a hand", "at": [Vector3(6.4, 1.3, -0.9), Vector3(-6.4, 1.3, -0.9)], "reach": 3.2, "first": 0.5, "each": [[7.0, 0.9, -5.0, 9.6, 3.4, -1.0], [-9.6, 0.9, -5.0, -7.0, 3.4, -1.0]],
 		"text": "Everyone who has been taken up through it leaves his face here first. One presses it into the clay, and it is not a good likeness.\n\nThere are five hundred and some. I have never been asked to count these."},
 	{"kind": "look", "id": "teeth", "name": "One gold tooth", "say": "Look at the tooth", "sub": "The third from the middle", "p": Vector3(-0.5, 1.9, -10.0), "toward": Vector3(-1.22, 3.26, -11.2), "reach": 3.0, "box": [-1.52, 2.62, -12.4, -0.92, 3.92, -10.6],
 		"text": "*No. 13.* The gilding of the third tooth is from the ceiling of the Sultan's bath. He said that it had always bothered him, that they were all alike."},
@@ -545,6 +545,11 @@ static func _throat(z: Node3D, k: Kit) -> void:
 	k.bx("n.plank", -2.7, 4.32, -18.62, 2.7, 4.42, -14.35, 0.0, "")
 	k.sol_floor(rect(-2.7, -18.65, 2.7, -14.35), 4.42, 0.1)
 	O.rail(k, V(-2.6, -14.45), V(2.6, -14.45), 4.42, {"fill": "x.bars", "h": 1.0})
+	# ... and the thirty-first lantern, which hangs in the skull: it is what the eyes have in them at night
+	var inner := O.lantern(k, 2.05, 0.24, 0.55, "p.lant")
+	k.put(inner, k.at(W(0.0, 9.35, -15.0)))
+	k.shadeless(inner)
+	z.call("omni", W(0.0, 6.95, -15.15), RED, 1.5, 5.6, {"fog": 0.4, "spec": 0.12, "att": 0.9})
 	k.put(P.lowtable(k, 0.62, 0.34, 0.36, "n.lac"), k.at(W(2.20, 4.42, -16.35), PI * 0.5))
 	O.light_butter(k, W(2.20, 4.785, -16.35), 0.0, 1.5)
 	k.put(P.seat(k, "c.black"), k.at(W(1.55, 4.42, -16.35), PI * 0.5))

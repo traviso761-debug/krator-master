@@ -4,6 +4,7 @@ extends "res://tests/sanctum_walk_test.gd"
 ##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/black_ninth_walk_test.gd -- --part=names|things|reach|look|lamps|unseen|walk|doors
 ## `--zones=a,b`: only these are built (a half-built house may be asked about its finished half). `--part=doors`: a body goes through every secret door, and
 ## is not stopped by its leaf. The other options as there: `--in=`, `--rays=`, `--verbose`, `--sweep=`, `--prompts=`, `--from=`, `--to=`.
+const Way := preload("res://black_ninth/bn_wallway.gd")
 const Nine := preload("res://black_ninth/bn_plan.gd")
 const Wares := preload("res://black_ninth/bn_wares.gd")
 const Words := preload("res://black_ninth/bn_words.gd")
@@ -131,6 +132,8 @@ func _carried() -> Array:
 func _flood() -> void:
 	a = Audit.new()
 	a.call("setup", root.get_world_3d().direct_space_state, {"step": its_step})
+	for b: Node in root.find_children("Person*", "StaticBody3D", true, false):      # (the residents: they are not what the house is built of)
+		(a.get("skip") as Array).append((b as StaticBody3D).get_rid())
 	a.call("skip_moving", root, _stands)
 	var rooms: Array = host.get("rooms")
 	all_rooms = rooms
@@ -298,6 +301,13 @@ func _physics_process(dt: float) -> bool:
 		part = "settle!"
 		_settle()
 		return false
+	if part == "house" and frame == 3:
+		frame += 1
+		part = "house!"
+		_flood()
+		_house()
+		_end()
+		return false
 	if part == "doors" and frame == 3:
 		frame += 1
 		part = "doors!"
@@ -305,6 +315,82 @@ func _physics_process(dt: float) -> bool:
 		_doors()
 		return false
 	return super._physics_process(dt)
+
+
+## THE HOUSE'S OWN WAY: up the hollow pillar and through the walls, from the cistern to the black room, without one step on the visitors' stairs. (The flood says
+## that every one of its floors is reached; it does not say that they are one way: a landing cut off from the next flight is reached from the room beside it)
+func _house() -> void:
+	var zones: Dictionary = host.get("zones")
+	var stops: Array = []      # [what, where]: from the top down
+	if zones.has("s9"):
+		stops.append(["the black room's panel", w("s9", W(6.0, 0, -1.06))])
+	for n in range(8, 1, -1):
+		if not zones.has("s%d" % n):
+			stops.append([])
+			continue
+		var m: Array = Way.marks(n)
+		for j in range(m.size() - 1, -1, -1):
+			if j == 1 and n != 8:      # (the door's own place is on the way between two others)
+				continue
+			stops.append(["storey %d's lane, %s" % [n, "its foot" if j == 0 else "its head" if j == m.size() - 1 else "a landing"], w("s%d" % n, m[j])])
+	if zones.has("kora"):
+		var c := Nine.HOLLOW as Vector2
+		for q: Array in [["the pillar's head", 15.0, 0.55], ["the pillar, at the temple's floor", 0.0, 0.55], ["the pillar's foot", -12.0, 0.55]]:
+			var got := Vector3.INF
+			for t in 24:
+				var p := Vector3(c.x + 1.25 * cos(t * PI / 12.0), float(q[1]), c.y + 1.25 * sin(t * PI / 12.0))
+				if int(a.call("near", p, 0.35, 0.35)) >= 0:
+					got = p
+					break
+			ok("%s has a floor" % q[0], got != Vector3.INF, l(Vector3(c.x, q[1], c.y)))
+			if got != Vector3.INF:
+				stops.append([q[0], got])
+	if zones.has("under"):
+		stops.append(["behind the course of stone", Vector3(-9.0, -11.95, -6.85)])
+	var last: Array = []
+	for q: Array in stops:
+		if q.is_empty():
+			last = []
+			continue
+		if last.is_empty():
+			last = q
+			continue
+		var way: PackedVector3Array = a.call("path", last[1], q[1])
+		var why := ""
+		if way.is_empty():
+			var i: int = a.call("near", last[1], 2.0, 1.2)
+			var j: int = a.call("near", q[1], 2.0, 1.2)
+			why = "from %s to %s; %s" % [l(last[1]), l(q[1]), "nobody can stand at the first" if i < 0 else "nobody can stand at the second" if j < 0 else _cut(i, j)]
+		var long := 0.0
+		for m in way.size() - 1:
+			long += way[m].distance_to(way[m + 1])
+		var straight := (last[1] as Vector3).distance_to(q[1])
+		var short := long <= straight * 2.6 + 4.0      # (two pieces of the wall's stair that are cut in the middle are still joined: by the guests' rooms)
+		if not way.is_empty() and not short:
+			why = "by a way about, %.0f m where it is %.0f: %s" % [long, straight, "; ".join(Array(way).filter(func(p: Vector3) -> bool: return way.find(p) % maxi(1, way.size() / 9) == 0).map(func(p: Vector3) -> String: return l(p)))]
+		ok("the house's own way: %s to %s" % [last[0], q[0]], not way.is_empty() and short, why)
+		last = q
+
+
+## where two pieces of floor that ought to be one come nearest to each other
+func _cut(i: int, j: int) -> String:
+	var pos: PackedVector3Array = a.get("pos")
+	var star: AStar3D = a.get("star")
+	var one: Array = []
+	var two: Array = []
+	for k in pos.size():
+		if pos[k].distance_to(pos[i]) < 26.0 or pos[k].distance_to(pos[j]) < 26.0:
+			if not star.get_id_path(i, k).is_empty():
+				one.append(k)
+			elif not star.get_id_path(j, k).is_empty():
+				two.append(k)
+	var best := [INF, 0, 0]
+	for k: int in one:
+		for m: int in two:
+			var d := pos[k].distance_squared_to(pos[m])
+			if d < float(best[0]):
+				best = [d, k, m]
+	return "nothing near" if is_inf(best[0]) else "%d cells and %d cells, nearest %.2f m apart at %s and %s" % [one.size(), two.size(), sqrt(best[0]), l(pos[best[1]]), l(pos[best[2]])]
 
 
 ## [E] in front of it, from either side, and then straight through: the leaf (0.16 m thick, hung on its edge) has to be out of the way of a body 0.72 m wide.

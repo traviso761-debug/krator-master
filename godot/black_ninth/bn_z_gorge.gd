@@ -90,8 +90,8 @@ const NOTES := [
 const HINTS := {
 	"Put a stone on it": {"sub": "With the left hand", "name": "A cairn", "round": [0.75, 0.9, 0.5]},
 	"Touch the hem": {"sub": "Everybody has", "name": "The hem of a robe", "round": [0.55, 0.35, 0.45]},
-	"Climb up on it": {"sub": "There is nobody else on it", "name": "The ninth plinth", "box": [-11.2, 0.0, 3.4, -4.1, 1.13, 10.6]},
-	"Try the small door": {"sub": "It has no handle on this side", "name": "A small door", "box": [-13.75, 0.0, 1.8, -13.35, 2.15, 2.85]},
+	"Climb up on it": {"sub": "There is nobody else on it", "name": "The ninth plinth", "box": [-11.6, -0.6, 3.1, -3.9, 1.2, 10.9]},
+	"Try the small door": {"sub": "It has no handle on this side", "name": "A small door", "box": [-13.75, -0.08, 1.75, -13.30, 2.20, 2.90]},
 	"Go back the way you came": {"sub": "It is still possible", "name": "The road", "box": [34.4, -13.6, 125.9, 39.0, -10.2, 130.1]},
 }
 

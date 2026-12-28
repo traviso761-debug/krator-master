@@ -187,8 +187,8 @@ static func _crown(k: Kit) -> void:
 	for q: Vector2 in [V(-6.7, 6.7), V(6.7, 6.7), V(6.7, -6.7), V(-6.7, -6.7)]:
 		k.put(Roof.banner(k, 1.9), k.at(W(q.x, y, q.y)))
 	k.taper("n.lac", Roof.ngon(8, 3.5, 22.5), 65.0, Roof.ngon(8, 3.36, 22.5), 65.12)
-	Roof.skirt(k, Roof.ngon(8, 0.38, 22.5), 70.35, Roof.ngon(8, 4.75, 22.5), 67.86, {"lift": 0.42, "push": 0.18, "reach": 0.8, "hollow": 1.5, "roll": 0.42, "soffit": [68.05, 1.45], "raf": false, "bells": true, "edge": 0.11})
-	k.put(Roof.spire(k, 10.0), k.at(W(0, 70.2, 0)))
+	Roof.skirt(k, Roof.ngon(8, 0.38, 22.5), 71.25, Roof.ngon(8, 4.75, 22.5), 68.76, {"lift": 0.42, "push": 0.18, "reach": 0.8, "hollow": 1.5, "roll": 0.42, "soffit": [68.95, 1.45], "raf": false, "bells": true, "edge": 0.11})
+	k.put(Roof.spire(k, 10.0), k.at(W(0, 71.1, 0)))
 
 
 ## what stands in the real openings as seen from outside, and the blinds

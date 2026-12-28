@@ -60,18 +60,22 @@ static func _worn_stuff(m: Object, key: String, k: float, dust: float, lac: bool
 		s.clearcoat_enabled = true
 		s.clearcoat = 0.8 - dust * 2.0
 		s.clearcoat_roughness = 0.12 + dust * 2.0
+	if key.ends_with(".w") or key.ends_with(".wd"):
+		s.metallic_specular = 0.16
+		s.clearcoat = 0.30
 	m.call("add", key, {"mat": s, "gi": Color(0.03, 0.03, 0.035)})
 
 
 static func materials(m: Object) -> void:
-	for q: Array in [["", 1.0, 0.0], [".dust", 1.3, 0.12], [".w", 2.6, 0.0], [".wd", 2.8, 0.14]]:
+	# (in a white room lacquer is as white as what it mirrors: there it is painted no brighter, and shines less)
+	for q: Array in [["", 1.0, 0.0], [".dust", 1.3, 0.12], [".w", 0.9, 0.0], [".wd", 0.9, 0.05]]:
 		_worn_stuff(m, "ab.lac" + str(q[0]), q[1], q[2], true)
 		_worn_stuff(m, "ab.wool" + str(q[0]), float(q[1]) * 1.2, q[2], false)
 	# cloth that drinks the light: black against white paper, and still with folds in it
 	# (".w", ".wd": the same in a white room, where the eye is stopped down and black cloth would be a hole in the picture)
-	for q: Array in [["", 0.0, 1.0], [".dust", 0.10, 1.35], [".w", 0.0, 3.6], [".wd", 0.13, 3.9]]:
-		BnMats.variant(m, "s.black", "ab.robe" + str(q[0]), {"tint": Vector3(0.0125, 0.0115, 0.014) * float(q[2]), "edge": Vector3(0.034, 0.031, 0.038) * float(q[2]), "rime": q[1], "sheen": 0.22, "tile": 0.42})
-		BnMats.variant(m, "s.turban", "ab.silk" + str(q[0]), {"tint": Vector3(0.018, 0.015, 0.021) * float(q[2]), "edge": Vector3(0.060, 0.054, 0.068) * maxf(1.0, float(q[2]) * 0.6), "rime": float(q[1]) * 0.8, "sheen": 0.45, "tile": 0.36})
+	for q: Array in [["", 0.0, 1.0], [".dust", 0.10, 1.35], [".w", 0.0, 3.6], [".wd", 0.07, 3.8]]:
+		BnMats.variant(m, "s.black", "ab.robe" + str(q[0]), {"tint": Vector3(0.0125, 0.0115, 0.014) * float(q[2]), "edge": Vector3(0.034, 0.031, 0.038) * float(q[2]), "rime": q[1], "sheen": 0.22, "tile": 0.42, "fine_k": 0.10})
+		BnMats.variant(m, "s.turban", "ab.silk" + str(q[0]), {"tint": Vector3(0.018, 0.015, 0.021) * float(q[2]), "edge": Vector3(0.060, 0.054, 0.068) * maxf(1.0, float(q[2]) * 0.6), "rime": float(q[1]) * 0.8, "sheen": 0.45, "tile": 0.36, "fine_k": 0.10})
 
 
 ## a swept band of cloth: at[i] its middle, side[i] half its width as a vector, so many points across; it bellies by `sag` along up[i]
@@ -190,8 +194,40 @@ static func robes(k: Kit, dusty: Variant = false) -> String:
 		for i in at.size():
 			line.append(at[i] + side[i] * s * 0.90 + bel[i].normalized() * 0.006)
 		p.tube("n.iron2", line, 0.0032, 4)
+	_carve(p, [robe, silk], skin, 0)
 	_plates(p, skin)
 	return nm
+
+
+## The stuffs of the robes ask where a fold is high and where it is deep, as the sculptor's do (bn_sculpt.gdshader: UV.x how much of the sky is seen, UV.y a
+## hollow or an edge). A sheet's own coordinates are metres: they are written over here, out of the folds themselves.
+## `body`: which of the sheets sits on the ground with the sleeves before it (-1: none)
+static func _carve(p: Kit, keys: Array, sheets: Array, body := -1) -> void:
+	var said := {}
+	for at in sheets.size():
+		var g: Array = sheets[at]
+		for i in g.size():
+			var row: PackedVector3Array = g[i]
+			var n := row.size() - 1      # (the last is the first again)
+			var c := Vector3.ZERO
+			for j in n:
+				c += row[j] / n
+			for j in n + 1:
+				var d := row[j].distance_to(c)
+				for o: int in [-3, -2, 2, 3]:
+					d -= row[posmod(j + o, n)].distance_to(c) * 0.25
+				var v := row[j]
+				var sky := lerpf(0.42, 0.95, smoothstep(0.0, 0.30, v.y)) if at == body else 0.92
+				if at == body and v.z > 0.0:      # behind the sleeves, in the lap
+					sky *= lerpf(1.0, 0.45, smoothstep(0.24, 0.34, v.y) * smoothstep(0.78, 0.62, v.y) * smoothstep(0.42, 0.26, absf(v.x)))
+				said[v.snappedf(0.0001)] = Vector2(clampf(sky + d * 7.0, 0.12, 1.0), clampf(0.56 + d * 9.0, 0.0, 1.0))
+	for key: String in keys:
+		var b: Variant = p.buf(key)
+		var u: PackedVector2Array = b.u
+		var v: PackedVector3Array = b.v
+		for i in v.size():
+			u[i] = said.get(v[i].snappedf(0.0001), Vector2(0.9, 0.62))
+		b.u = u
 
 
 ## Where the shoulders' plates lie: on the robe and the sleeve as they were really laid, in seven lanes from the collar over the end of the lath and down the arm.
@@ -326,6 +362,7 @@ static func turban(k: Kit, dusty: Variant = false, hood := true) -> String:
 			row.append(W(sin(a) * (R * 1.06 + f), y - 0.10 * t * (1.0 - absf(u)), cos(a) * (R * 1.0 + f) - 0.016))
 		rows.append(row)
 	p.sheet("ab.silk" + d, rows, false, 1.0, true)
+	_carve(p, ["ab.silk" + d], [rows])
 	return nm
 
 

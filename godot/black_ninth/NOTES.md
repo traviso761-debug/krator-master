@@ -1,0 +1,76 @@
+# The House of the Ninth Spoke: the build log
+
+How it was made, in order, what each step taught, what was decided and why, and what is open. The method is the skill `.claude/skills/grand-interiors`; what the house is,
+is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../sanctum/NOTES.md`) is the first half of this one: what it had learned was not learned again.
+
+## 1. In order (2026-12-28, one session, one container: 4 cores, 16 GB, no GPU)
+
+| Hours in | What | What it taught |
+|---|---|---|
+| 0 to 0.4 | The owner's brief, five reference pictures, a pack of masks; the lore of the Decree, the eight Orders and bandit faction BF-11; the design in one sentence; the plan as data, audited | a heresy is a better plan than a style. Once "eight lights make white, eight dyes make black" stood, every storey had its colour, every trap its victim (the well-mannered) and the house its direction (against the hand) |
+| 0.4 to 1.4 | The Sanctum's host opened by seams for a second house; nine masks as height fields; the ornament kit; stuffs; the script; the sculptor; the first temple hall | a second building needs the first one's `const` to become a `var` in fourteen places, and nothing else |
+| 1.4 to 2.4 | The Kora, the Mouth, the white room, the stair inside the walls, a colour grade of the house's own | black, red and orange are the three things the tone curve cannot keep apart. A colour is chosen by what comes out at the end (section 5), not by its hex |
+| 2.4 to 5.5 | Storeys two to seven and nine; beside them, as jobs of their own, the deep with its Guest, the dojo and the course, the undercroft and the quarters, the courts, the residents, the outfits | eleven zones at once share two render lanes: whoever writes the next thing while the last one renders loses nothing |
+| 5.5 to 7.8 | The hill, the gorge of the eight, the tower from outside, seventy-two sounds, a walk test of the whole way | the first walk with real keys found nineteen faults, of which eighteen were one |
+| 7.8 to 8.8 | The two courts and their seven different days; a shape round everything one can touch | a thing made from memory hangs in the air: 164 loose things were laid down by a probe that lets them fall |
+| 8.8 to 10.9 | Undercroft and quarters joined on; every secret door walked through from both sides; the Abbot's mask taken from his tailor | two people had made his mask, and the tailor's was better |
+
+## 2. What it weighs
+
+(filled in at the end: section 6)
+
+## 3. Decisions, and why
+
+- **It is one walk, and its order is the creed.** One goes up through eight colours, each storey one dye, to a black room; the ninth storey's floor is worn through all eight of
+  them by the only person who walks there. Nobody is told; the last lamp shows it.
+- **Traps are set for good manners.** Turn the wheel the right way, kneel where a cushion is, give to the bowl, tread where others have trodden, drink what the host pours, straighten
+  your hat, bow to the master: each of these is what a well-brought-up pilgrim does. Whoever looks closely sees each one beforehand (a hinge, a seam, a clean stone), and whoever
+  has paid the storey its thread is let off. None of them kills: they drop, bruise, shame, and lock up.
+- **Nobody who lives here uses the stairs one climbs.** A hollow pillar and a stair in the thickness of the walls join every storey; the residents use only those, so that a sworn man
+  is upstairs before the visitor is, and one meets it as eyes behind a mask, a warm lamp behind a panel, and in the end as the quick way down.
+- **The old man with the broom is met five times before one knows.** At the gate, in the kora, at the dojo's edge, in the white room, in the deep; never named, never pointed at. The
+  broom leans by the mask's stand.
+- **What the house is for lies under it, and what would end it lies on top.** The prism that the thief of the Rainbow Temple keeps on the ninth storey fits the one empty socket of the
+  Ancients' ring in the cavern. The longest way in the house is the one between the two, and it is the reason to walk it twice.
+- **One voice.** All the notes are the inventory of a captive who writes everything down, numbered, dry, and does not say what she thinks except by what she leaves out.
+- **One hue to a zone, in the stuff and not in the lamps.** Light is fire and tallow; red paper is allowed; nothing glows but the coves of the ceilings, and, in the deep, the one
+  machine that nobody here built.
+- **Japan is a mood.** Many eaves over a file of stone lanterns, paper, black lacquer, a floor that sings, a moon gate. The bones are Tibetan (battered walls, the twig band
+  under each eave, trapezoid window frames, columns in scale-cut cloth), Mughal (cusped arches, pierced screens, roof kiosks), Persian (the porch, the honeycomb, the coffer) and
+  cholet (every ceiling a stepped wheel, each step lit from the last).
+- **The wheel keeps eight straight spokes that reach the rim, and a ninth that is a sword.** A turned wheel is one bent spoke away from something else. No hooked or broken spoke, no
+  nine-armed branch; and whatever stood lit, alone and symmetrical was looked at as a stranger would (one lantern's panes made a cross, and have plain paper now).
+- **Whole compound, own scene.** It stands on its real place on the map (px 1038, 1552: the sun, the Giant and the year are that place's), on a hill of its own as the owner asked. It is
+  not yet mounted in the open world.
+
+## 4. Proposed, not canon
+
+The heresy's arithmetic; the eight leaning giants and their toy towers; the names of the masks, storeys, days' business and offices; the captive's name for herself; the Guest as what the
+Black Ninth drinks, and the ninth dip; that the Shadow Abbot sweeps; every number in `PLAN.md`. The owner rules on them.
+
+## 5. What it taught
+
+**Colour.** AgX bends hues: orange goes to red in dim light, deep blue to violet, a strong glow to white. So the house has a grade of its own (`bn_grade.gd`) which pulls the band between
+red and orange back, and each zone says how much of it (`amber` in `bn_plan.gd`). Dyes are chosen by what comes out at the end: a script that puts a cloth's hex under a lamp through the
+curve and prints the result saved a picture each time. Gold needs a whiter lamp than anything else.
+
+**Black.** A black room is not a dark room. It wants an edge: a grazing light along the foot of its walls, a lamp's own hood with a line of brass, something pale for the lamp to land on. Black
+cloth beside a lamp is brown. A field that glows very faintly behind black things makes them readable where no lamp could.
+
+**A second building on one machinery.** Everything the Sanctum had as a constant and this house needed otherwise became a variable with a name beginning in `its_`; the Sanctum's own tests
+were run on every such seam. Two things had to be found out the hard way: a panel's texture coordinate carries a number of its own (four shaders showed blank signs), and a static function called by
+the parent is the parent's.
+
+**What moves in the wind costs its shadow.** A hanging that sways by the clock in its vertex shader and throws a shadow makes every shadowed lamp in reach draw its whole shadow anew in each
+frame. Nothing that sways throws a shadow here.
+
+**The walk test plays the game.** It turns the wheel wrong, kneels, drinks, bows, is dropped, and says where the body landed. What it found that no picture and no flood had:
+a key that only shut the caption one was reading; a door that stayed open because somebody stood in its frame; a trap that dropped one out of the world when the zone below was not loaded; a note that took
+the key from the deed beside it at the one place where the deed is the end of the story (the prism, at the ring).
+
+**Traps have to be fair to the test, too.** Each has a rule for when it lets one off, and every such rule is a branch that somebody has to walk.
+
+**Sculpture without a sculptor.** Faces are height fields painted in numpy, figures are distance fields meshed in numpy, stones are balls cut by planes. Cloth is none of these: thin things are sheets of the
+kit. Masonry of rounded discs reads as stacked shells; a slab must have split along its bed.
+
+**What is lit, alone and symmetrical is read as a sign.** Look at every such thing with the eyes of somebody who has not been told.

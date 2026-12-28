@@ -71,7 +71,7 @@ const NOTES := [
 		"text": "Twelve men. They come home by the ropes, and climb up there, and nobody sees them again until they are wanted.\n\nOne ought to hear breathing. One does, after a time: all of it together, as if there were only one of them."},
 	{"kind": "look", "id": "nets6b", "name": "Under the ceiling", "say": "Look up", "sub": "Somebody turns over", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "after": "guest.gone", "box": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4],
 		"text": "They are breathing each for himself. The third has thrown off his blanket. The ninth has said a name, twice, and it was a woman's.\n\nI have been eleven years in this house, and never knew that one of them snored."},
-	{"kind": "look", "id": "thread6", "name": "A black thread", "say": "Look at the thread", "sub": "It goes from his toe through the floor", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.9, "view": true, "till": "guest.gone", "box": [-5.45, 0.03, 0.05, -5.35, 2.9, 0.15],
+	{"kind": "look", "id": "thread6", "name": "A black thread", "say": "Look at the thread", "sub": "It goes from his toe through the floor", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.4, "first": 1.2, "view": true, "till": "guest.gone", "box": [-5.45, 0.03, 0.05, -5.35, 2.9, 0.15],
 		"text": "There is one on every great toe in the house. When I came I was told that it was for waking us.\n\nIt is always taut. It has never once been pulled from this end."},
 	{"kind": "look", "id": "thread6b", "name": "A black thread", "say": "Look at the thread", "sub": "It hangs", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.9, "view": true, "after": "guest.gone", "box": [-5.6, 0.03, -0.10, -5.2, 2.9, 0.3],
 		"text": "It has come up through the floor by itself, all of it, and there is nothing at the end."},
@@ -160,7 +160,7 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "c.blue", "c.quilt6", {"tile": 0.55, "tint": "2b4f9a", "gain": 1.35, "rough_add": 0.18, "spec": 0.10})
 	BnMats.variant(m, "c.rug", "c.rug6", {"tint": "3e62b4", "sat": 0.25, "gain": 1.25, "tile": 1.24})
 	m.call("add", "p.field6", BnMats.paper(m, Vector3(0.05, 0.17, 1.0), 0.17, Vector3(0.012, 0.030, 0.10), {}))
-	m.call("add", "g.sky6", {"s": "sn_glow", "glow": Vector3(0.10, 0.17, 0.42), "energy": 0.55, "rim": 0.0, "gi": Color(0.2, 0.3, 0.6), "emit": 0.0, "cast": false})
+	m.call("add", "g.sky6", {"s": "sn_glow", "glow": Vector3(0.10, 0.17, 0.42), "energy": 0.55, "rim": 0.0, "gi": Color(0.2, 0.3, 0.6), "emit": Color.BLACK, "e": 0.0, "cast": false})
 
 
 static func build(z: Node3D) -> void:

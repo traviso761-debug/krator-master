@@ -296,7 +296,7 @@ static func rooms() -> Array:
 	add.call("s9.bed", "s9", "The Great Bed", 0.0, 4.6, rect(-6.9, -6.9, 1.6, -2.2), {"density": 6.0, "deep": [1.4, 0.2, 0.2, 0.3]})
 	add.call("s9.cell", "s9", "The Room He Uses", 0.0, 2.6, rect(2.3, -6.9, 5.4, -2.2), {"density": 4.0, "deep": 0.2})
 	add.call("s9.ante", "s9", "The Broom Cupboard", 0.0, 2.8, rect(-9.2, 5.8, -7.5, 8.6), {"density": 4.0, "deep": 0.2, "state": "wall"})
-	add.call("s9.crown", "s9", "The Morning", CROWN - 58.5, 5.4, ngon(8, 3.1, 22.5), {"density": 20.0, "deep": 0.9})
+	add.call("s9.crown", "s9", "The Morning", CROWN - 58.5, 6.3, ngon(8, 3.1, 22.5), {"density": 20.0, "deep": 1.9})
 	return R
 
 

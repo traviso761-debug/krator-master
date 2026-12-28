@@ -22,6 +22,7 @@ uniform vec3 hollow = vec3(0.0);
 uniform float hollow_k = 0.6;
 uniform float rime = 0.0;                // out of doors: what lies on what looks up
 uniform float wet = 0.0;
+uniform float fine_k = 1.0;              // how much a fine grain breaks the borders of wear and dust up (stone: all of it; cloth close by: hardly)
 uniform float sheen = 0.0;               // cloth: a pale edge against the light
 varying vec3 op;
 varying vec3 on;
@@ -61,8 +62,8 @@ void fragment() {
 	a = mix(vec3(dot(a, vec3(0.299, 0.587, 0.114))), a, sat) * tint * mix(0.75, 1.25, big);
 	float ro = r * rough_mul + rough_add;
 	float me = metal;
-	float e = smoothstep(0.62, 0.92, UV.y + (fine - 0.5) * 0.35 + (big - 0.5) * 0.3) * edge_k;
-	a = mix(a, edge * mix(0.7, 1.2, fine), e);
+	float e = smoothstep(0.62, 0.92, UV.y + (fine - 0.5) * 0.35 * fine_k + (big - 0.5) * 0.3) * edge_k;
+	a = mix(a, edge * mix(0.95, mix(0.7, 1.2, fine), fine_k), e);
 	ro = mix(ro, edge_rough, e);
 	me = mix(me, edge_metal, e);
 	float h = clamp((1.0 - smoothstep(0.10, 0.48, UV.y)) * 0.7 + (1.0 - UV.x) * 0.75, 0.0, 1.0) * hollow_k;
@@ -75,7 +76,7 @@ void fragment() {
 		ro = mix(ro, 0.18, s);
 	}
 	if (rime > 0.0) {
-		float up = smoothstep(0.45, 0.80, wn.y + (fine - 0.5) * 0.35) * smoothstep(0.25, 0.7, UV.x) * rime;
+		float up = smoothstep(0.45, 0.80, wn.y + (fine - 0.5) * 0.35 * fine_k) * smoothstep(0.25, 0.7, UV.x) * rime;
 		a = mix(a, vec3(0.52, 0.56, 0.62), up);
 		ro = mix(ro, 0.8, up);
 		me *= 1.0 - up;

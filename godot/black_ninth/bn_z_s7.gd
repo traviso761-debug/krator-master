@@ -667,12 +667,14 @@ static func _stair(z: Node3D, k: Kit) -> void:
 # ------------------------------------------------------------------ light: two fires, and what comes through the silk
 static func _light(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
-		z.call("omni", W(s * 2.55, 1.42, -0.55), FIRE, 4.6, 11.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.30, "spec": 0.55})
+		z.call("omni", W(s * 2.55, 1.42, -0.55), FIRE, 4.6, 11.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.30, "spec": 0.12})
 	# white, from the room above, on the stair
 	z.call("area", W(0, 6.85, -5.2), Vector3.DOWN, 1.7, 4.4, Color(1.0, 0.98, 0.94), 0.55, 7.0, {"spec": 0.0, "fog": 0.2})
-	z.call("omni", W(-7.4, 2.7, -5.6), Color(1.0, 0.97, 0.92), 0.55, 3.6, {"fog": 0.1, "spec": 0.2, "att": 0.9})
+	# the white room above, coming down its own stair: the way on is the one thing back here that is lit from the top
+	z.call("spot", W(0.55, 7.25, -6.0), W(-4.6, 2.5, -7.55), Color(1.0, 0.98, 0.95), 8.0, 13.0, 33.0, {"shadow": true, "att": 0.4, "fog": 0.5, "spec": 0.15, "edge": 0.5, "bias": 0.02, "name": "FromAbove"})
+	z.call("omni", W(-7.4, 2.7, -5.6), Color(1.0, 0.97, 0.92), 0.85, 4.2, {"fog": 0.1, "spec": 0.05, "att": 0.9})
 	# the bait: the gilt door has a lamp of its own, and there is light behind it
-	z.call("spot", W(5.4, 5.6, DOOR), W(HALF, 1.7, DOOR), Color(1.0, 0.82, 0.56), 5.0, 6.4, 34.0, {"shadow": true, "att": 0.5, "fog": 0.15, "spec": 0.8, "edge": 0.6})
+	z.call("spot", W(5.4, 5.6, DOOR), W(HALF, 1.7, DOOR), Color(1.0, 0.82, 0.56), 5.0, 6.4, 34.0, {"shadow": true, "att": 0.5, "fog": 0.15, "spec": 0.0, "edge": 0.6})
 	z.call("omni", W(HALF + 1.7, 2.3, DOOR), Color(0.82, 0.90, 1.0), 1.5, 3.2, {"fog": 0.3, "spec": 0.2, "att": 0.9})
 	# from below, what little light the sleepers have
 	z.call("omni", W(5.6, -0.8, 6.2), Color(0.45, 0.60, 1.0), 0.7, 2.4, {"fog": 0.2, "spec": 0.1, "att": 1.0})

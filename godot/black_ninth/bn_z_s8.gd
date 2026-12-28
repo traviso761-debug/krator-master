@@ -196,7 +196,7 @@ static func _walls(z: Node3D, k: Kit) -> void:
 			for y: float in [0.3, 1.1, 1.9]:
 				q.bx("n.lac", -0.485, y - 0.05, 0.0, 0.485, y + 0.05, 0.03, 0.004, "n"), {"t": 0.06, "prompt": "Slide a hand along the paper", "back": "Push the paper", "name": "The paper behind the ninth", "sub": "There is no lamp behind this one's lower half", "hidden": true})
 	Way.panel(z, k, 8, func(q: Kit, side: int) -> void:
-		q.bx("n.white" if side == 0 else "n.tar", -0.47, 0.0, -0.02, 0.47, 2.088, 0.0, 0.0, "n"), {"prompt": "Push the wall", "deep": 1.5, "sub": "There is a hair's breadth of dark round it"})
+		q.bx("n.white" if side == 0 else "n.tar", -0.47, 0.0, -0.02, 0.47, 2.088, 0.0, 0.0, "n"), {"prompt": "Push the wall", "deep": 1.06, "sub": "There is a hair's breadth of dark round it"})
 	# and the house's stair up from there, inside the east wall, to the table at the top
 	Way.build(z, k, 8, Callable(), {"dress": [["shoes", 0.75, -1.0]], "lamps": [0.9, 10.6]})
 	# carved white under the ceiling, and a foot to the walls

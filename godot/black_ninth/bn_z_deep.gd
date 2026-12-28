@@ -59,7 +59,7 @@ const NOTES := [
 		"text": "*No. 2.* Its hand. It likes to have somewhere to put it. The old man sweeps round the fingers, and it lifts them for him one at a time.\n\nThe tea is changed every morning. It has never been drunk, and it has never been refused."},
 	{"kind": "look", "id": "ring", "name": "The ring", "say": "Look at the ring", "sub": "There is no name on it, no flower and no join", "at": [Vector3(8.0, 1.6, 11.0), Vector3(-9.5, 1.6, 9.0)], "toward": Vector3(4.5, 8.0, 3.0), "reach": 3.2, "view": true, "each": [[-8, 6.0, -8, 10, 10.4, 8], [-8, 6.0, -8, 10, 10.4, 8]],
 		"text": "*No. 3.* They did not make it, and they will tell you so, which is how one knows that it frightens them. It hangs from nothing.\n\nEight lights, and what stands in all eight of them at once is black. He fell down a well and saw this. Everything upstairs is a drawing of it."},
-	{"kind": "look", "id": "ninth", "name": "The ninth", "say": "Wait for the ninth", "sub": "Eight have a glass in them", "p": Vector3(10.2, 6.3, 4.1), "toward": Vector3(8.8, 6.1, 3.55), "reach": 2.4, "box": [8.0, 5.2, 2.6, 9.9, 6.9, 4.6], "till": "guest.gone",
+	{"kind": "look", "id": "ninth", "name": "The ninth", "say": "Wait for the ninth", "sub": "Eight have a glass in them", "p": Vector3(8.1, 1.45, 8.3), "toward": Vector3(8.8, 6.1, 3.55), "reach": 2.4, "box": [8.0, 5.2, 2.6, 9.9, 6.9, 4.6], "till": "guest.gone",
 		"text": "A three-sided hole, as wide as a hand is long, and lined with something like wax. It is very clean. Somebody dusts it.\n\nHe has what fits it. He keeps it at the other end of the house, as far from here as there is house, and looks at it in the mornings."},
 	{"kind": "look", "id": "pool", "name": "What runs uphill", "say": "Look down", "sub": "Eight shadows, one upon another", "at": [Vector3(-10.4, 1.0, 4.4), Vector3(10.6, 1.0, -3.6)], "toward": Vector3(0, -9.5, 0), "reach": 2.0, "view": true, "each": [[-2.4, -11.4, -2.4, 2.4, -7.5, 2.4], [-2.4, -11.4, -2.4, 2.4, -7.5, 2.4]], "till": "guest.gone",
 		"text": "*No. 15.* Where all eight of its shadows lie together the dark is thick enough to run, and it runs up. I was told that it can do so because it is not a liquid. I was told by somebody else that it is not a shadow either."},
@@ -1209,7 +1209,7 @@ static func _uses(z: Node3D, k: Kit, S: Dictionary) -> void:
 		ring.call("push", 60.0)
 		host.call("sound", "deep.push", z.to_global(at_ring), 1.0)
 		host.call("toast", "It gives", "The colours stand still on the wall. Behind the ring somebody has stopped smiling.", 8.0)
-		return true, {"reach": 1.9, "until": func() -> bool: return gone.call() or float(ring.get("want")) == 0.0 or host.call("carries", "prism") or _feet(z).y < 3.0})
+		return true, {"reach": 1.9, "first": 0.5, "until": func() -> bool: return gone.call() or float(ring.get("want")) == 0.0 or host.call("carries", "prism") or _feet(z).y < 3.0})
 	z.call("use", at_ring, "Set the prism in the ninth", func(_c: Dictionary) -> bool:
 		var n: Array = ring.call("at_low")
 		if int(n[0]) != 8 or absf(float(n[1])) > 0.20:
@@ -1220,7 +1220,7 @@ static func _uses(z: Node3D, k: Kit, S: Dictionary) -> void:
 		host.call("set_flag", "guest.gone")
 		S["gone"] = 0.0
 		host.call("sound", "deep.set", z.to_global(at_ring), 1.0)
-		return true, {"reach": 2.1, "until": func() -> bool: return gone.call() or not bool(host.call("carries", "prism")) or _feet(z).y < 3.0})
+		return true, {"reach": 2.1, "first": 0.5, "until": func() -> bool: return gone.call() or not bool(host.call("carries", "prism")) or _feet(z).y < 3.0})
 	z.call("tick", func(_dt: float) -> void:      # it knows what one has in one's bag. It brings the place for it, and holds it there
 		if host != null and not gone.call():
 			ring.call("bring", _feet(z).y > 3.0 and V(_feet(z).x, _feet(z).z).distance_to(V(dk.origin.x, dk.origin.z)) < 1.6 and bool(host.call("carries", "prism"))))

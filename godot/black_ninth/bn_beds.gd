@@ -44,7 +44,7 @@ static func materials(m: Object) -> void:
 	if (m.get("added") as Dictionary).has("p.shade"):
 		BnMats.again(m, "p.shade")
 	else:      # the inside of a shade, lit from under it
-		m.call("add", "p.shade", BnMats.paper(m, Vector3(1.0, 0.74, 0.42), 0.55, Vector3(0.62, 0.55, 0.44), {"flick": 1.0}))
+		m.call("add", "p.shade", BnMats.paper(m, Vector3(1.0, 0.62, 0.28), 0.34, Vector3(0.25, 0.19, 0.12), {"flick": 1.0}))
 	if (m.get("added") as Dictionary).has("dip.0"):
 		for j in DIPPED.size():
 			BnMats.again(m, "dip.%d" % j)
