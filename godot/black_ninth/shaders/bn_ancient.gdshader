@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // WHAT THE ANCIENTS MADE THINGS OF: bone white, without a joint, a little translucent. A light inside it is seen through it: round each of the ring's
-// sockets the stuff glows in the socket's colour.
+// sockets the stuff glows in the socket's colour. It was not made: it grew. From a metre away there are its lines of growth, as thick as a finger one
+// after another, a grain along it, a pit here and there, a hair's breadth of a crack; and round the outer side of the ring what forty years of hands have left.
 //   ring: `lamp` are the sockets' lamps in the ring's own axes (xyz) and how strong each is (w)
 uniform vec3 bone = vec3(0.60, 0.565, 0.50);
 uniform float rough = 0.34;
@@ -11,6 +12,10 @@ uniform int count = 0;
 uniform float deep = 0.42;            // how far light goes in it, metres
 uniform float self_ = 0.010;          // it is never quite dark
 uniform vec4 stain = vec4(0.0, -100.0, 0.0, 0.0);      // below y the black has touched it: over so many metres, so black
+uniform float turns = 0.0;            // above 0: it is the ring, and grew along its thread, so many lines once round; 0: it grew along y
+uniform float grown = 24.0;           // (then so many lines a metre)
+uniform float girth = 8.7;            // (the ring's own radius)
+uniform float hand = 0.0;             // how much its outer side has been pushed back by hand
 varying vec3 at;
 varying vec3 an;
 
@@ -22,6 +27,13 @@ float vn(vec3 p) {
 		mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
+vec3 bump(vec3 p, vec3 n, float h) {
+	vec3 dx = dFdx(p), dy = dFdy(p);
+	vec3 r1 = cross(dy, n), r2 = cross(n, dx);
+	float det = dot(dx, r1);
+	return normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
+}
+
 void vertex() {
 	at = VERTEX;
 	an = NORMAL;
@@ -31,6 +43,30 @@ void fragment() {
 	// (one sees into it: faint clouds, a hand deep)
 	float cl = vn(at * 1.7) * 0.6 + vn(at * 5.1 + 7.0) * 0.4;
 	vec3 c = bone * (0.90 + 0.16 * cl);
+	float far = max(length(dFdx(at)), length(dFdy(at)));      // (metres to a pixel: what is finer than a few of them is left out)
+	float ang = atan(-at.z, at.x);
+	float run = turns > 0.0 ? ang / 6.2831853 * turns : at.y * grown;
+	float g = run + vn(at * 1.9) * 2.6 + vn(at * 6.1 + 3.0) * 0.8;
+	float no = floor(g);
+	float own = h3(vec3(turns > 0.0 ? mod(no, turns) : no, 3.0, 7.0));
+	float fine = 1.0 - smoothstep(0.004, 0.018, far);
+	float ln = smoothstep(0.50, 1.0, 1.0 - abs(fract(g) - 0.5) * 2.0) * (0.18 + 0.82 * own * own) * fine;
+	float grain = vn(turns > 0.0 ? vec3((length(at.xz) - girth) * 64.0, at.y * 64.0, abs(ang) * girth * 2.6) : vec3(at.x * 64.0, at.z * 64.0, at.y * 2.6));
+	grain = mix(0.5, grain, 1.0 - smoothstep(0.003, 0.010, far));
+	vec3 q = floor(at * 14.0);
+	vec3 pc = (q + 0.2 + 0.6 * vec3(h3(q), h3(q + 17.0), h3(q + 41.0))) / 14.0;
+	float pr = 0.0035 + 0.0085 * h3(q + 71.0);
+	float pit = (1.0 - smoothstep(pr * 0.4, pr, distance(at, pc))) * step(0.5, h3(q + 5.0)) * fine;
+	float cr = (1.0 - smoothstep(0.0, 0.0035 + far * 1.2, abs(vn(at * 0.9 + 11.0) + 0.35 * vn(at * 3.3) - 0.72))) * smoothstep(0.50, 0.60, vn(at * 0.45 + 5.0)) * fine;
+	c = mix(c, c * vec3(1.04, 0.93, 0.74), 0.55 * smoothstep(0.35, 0.80, vn(at * 0.8 + 2.0)));
+	c *= (1.0 - 0.20 * ln) * (0.93 + 0.14 * grain) * (1.0 - 0.62 * pit) * (1.0 - 0.60 * cr);
+	float held = 0.0;
+	if (hand > 0.0) {
+		float o = dot(normalize(an), normalize(vec3(at.x, 0.0, at.z)));
+		held = hand * smoothstep(0.55, 1.0, o) * smoothstep(0.40, 0.74, vn(at * 2.6 + 9.0) * 0.7 + vn(at * 8.3) * 0.3 + 0.06);
+		c = mix(c, c * vec3(0.72, 0.54, 0.32), held * 0.8);      // (as old ivory goes, and not as wood does)
+	}
+	NORMAL = bump(VERTEX, NORMAL, -0.0016 * ln - 0.0032 * pit - 0.0014 * cr + 0.0007 * grain + 0.0020 * vn(at * 21.0) * fine + 0.010 * vn(at * 3.1));
 	vec3 in_ = vec3(0.0);
 	for (int j = 0; j < count; j++) {
 		vec3 d = lamp[j].xyz - at;
@@ -43,7 +79,7 @@ void fragment() {
 	}
 	float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.5);
 	ALBEDO = c;
-	ROUGHNESS = rough + 0.08 * cl;
+	ROUGHNESS = mix(rough + 0.08 * cl + 0.16 * ln + 0.10 * (grain - 0.5), 0.24, held * 0.7);
 	SPECULAR = 0.5;
 	EMISSION = in_ * (0.55 + 0.45 * f) + bone * self_ * (0.5 + f);
 }

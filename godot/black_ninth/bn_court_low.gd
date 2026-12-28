@@ -11,6 +11,7 @@ const C := preload("res://black_ninth/bn_court_bits.gd")
 const Roof := preload("res://black_ninth/bn_roof.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 const RED := Color(1.0, 0.30, 0.16)        # a red lantern's light
 const FIRE := Color(1.0, 0.62, 0.32)       # a fire's
@@ -105,6 +106,108 @@ static func _wall(z: Node3D, k: Kit, m: RefCounted) -> void:
 
 
 # ------------------------------------------------------------------ the stair
+const UP := 7.0 / 42.0
+const RUN := 0.265
+const Z0 := 13.2
+const HALF_WAY := 21
+const REST_Y := 3.5
+const REST := [6.165, 7.635]      # the landing, from its back to its front: a step and a half to stand on, and to think better of it
+
+
+## What is on the landing: on the right hand the sticks that people have come up on, against a bar (whoever goes on leaves his; nobody has explained the oar);
+## on the left a stool for the novice who takes them, and a board with a tag for each
+static func _rest(k: Kit) -> void:
+	k.bx("n.bas.b", -3.94, REST_Y - 0.03, REST[1] - 0.30, 3.94, REST_Y + 0.004, REST[1] - 0.22, 0.0, "b")      # (a dark line before the edge, for whoever comes down looking at the tower)
+	# the bar
+	for z: float in [REST[0] + 0.12, REST[1] - 0.14]:
+		k.tube("n.iron", PackedVector3Array([W(3.80, REST_Y, z), W(3.80, REST_Y + 0.98, z)]), 0.016, 7, true)
+		k.lathe_at("n.iron", V(3.80, z), PackedVector2Array([V(0.075, REST_Y), V(0.065, REST_Y + 0.012), V(0.0, REST_Y + 0.016)]), 12)
+	k.tube("n.iron", PackedVector3Array([W(3.80, REST_Y + 0.95, REST[0] + 0.06), W(3.80, REST_Y + 0.95, REST[1] - 0.08)]), 0.013, 7, true)
+	k.sol_box(3.42, REST_Y, REST[0] + 0.02, 4.0, REST_Y + 1.0, REST[1] - 0.06)
+	var hues := BnPlan.EIGHT
+	for j in 26:
+		var t := (j + 0.5) / 26.0
+		var z := lerpf(REST[0] + 0.15, REST[1] - 0.17, t)
+		var foot := W(3.47 + 0.05 * C.h1(j, 311), REST_Y, z + 0.03 * (C.h1(j, 312) - 0.5))
+		var on_bar := W(3.780, REST_Y + 0.95, z)
+		var d := (on_bar - foot).normalized()
+		var l := 1.42 + 0.42 * C.h1(j, 313)
+		var kind := [0, 1, 0, 3, 2, 0, 1, 4, 0, 2, 1, 0, 3, 0, 1, 5, 2, 0, 1, 0, 3, 2, 0, 1, 6, 0][j] as int
+		var key: String = ["n.pale", "n.reed", "n.lac", "n.plank", "n.iron2", "c.gold", "n.pale"][kind]
+		var pts := PackedVector3Array()
+		var rr: Array = []
+		var side := d.cross(Vector3.BACK).normalized()
+		if kind == 6:
+			l = 1.95
+		for i in 11:
+			var u := i / 10.0
+			var bent := (0.018 * sin(u * 9.0 + j) + 0.010 * sin(u * 21.0 + j * 2.0)) * (1.0 if kind in [0, 3] else 0.1) * minf(1.0, absf(u - 0.95 / l) * 6.0)      # (straight where it lies on the bar)
+			pts.append(foot + d * l * u + Vector3.BACK * bent + side * absf(bent) * 0.4)
+			rr.append([0.0125 + 0.0045 * u, 0.0115 + 0.0030 * float(i % 2), 0.0110, 0.0145 + 0.002 * sin(u * 14.0), 0.0095, 0.012 + 0.030 * sin(PI * clampf((u - 0.12) / 0.72, 0.0, 1.0)), 0.0155][kind])
+		k.tube(key, pts, rr, 7, true)
+		var top := foot + d * l
+		var B := Basis(side, d, side.cross(d))
+		match kind:
+			0:      # a crook, or a strip of somebody's colours
+				if j % 3 == 0:
+					var h := PackedVector3Array()
+					for i in 8:
+						var a := PI * i / 7.0
+						h.append(top + Vector3.BACK * 0.045 * (1.0 - cos(a)) + d * 0.060 * sin(a))
+					k.tube(key, h, 0.0150, 7, true)
+				else:
+					for q in 3:
+						k.tube("c." + hues[(j + q * 3) % 8], PackedVector3Array([top - d * (0.10 + 0.018 * q), top - d * (0.16 + 0.018 * q) + Vector3.BACK * (0.045 - 0.040 * q) - Vector3.UP * 0.06, top - d * 0.12 + Vector3.BACK * (0.055 - 0.045 * q) - Vector3.UP * (0.22 + 0.03 * q)]), [0.013, 0.010, 0.012], 5, true)
+			2:      # a ferrule, and a knob that has been turned rather often: it unscrews
+				k.tube("n.giltb", PackedVector3Array([top - d * 0.20, top - d * 0.185]), 0.0135, 9, true)
+				k.ball("n.giltb", top + d * 0.012, 0.021, 10)
+			4:      # a pilgrim's: six rings on an iron leaf
+				var leaf := PackedVector3Array()
+				for i in 17:
+					var a := TAU * i / 16.0
+					leaf.append(top + d * (0.085 - 0.085 * cos(a)) + Vector3.BACK * 0.060 * sin(a))
+				k.tube("n.iron2", leaf, 0.006, 6)
+				for q: float in [-1.0, 1.0]:
+					for i in 3:
+						var c := top + d * (0.055 + 0.028 * i) + Vector3.BACK * q * 0.056
+						var ring := PackedVector3Array()
+						for h in 11:
+							ring.append(c + side * 0.020 * cos(TAU * h / 10.0) - Vector3.UP * (0.018 - 0.020 * sin(TAU * h / 10.0)))
+						k.tube("n.iron2", ring, 0.0028, 5)
+			5:      # a parasol
+				k.tube("n.pale", PackedVector3Array([foot - d * 0.0, foot + d * l * 0.14]), 0.011, 7, true)
+				k.tube("n.lac", PackedVector3Array([top - d * 0.02, top + d * 0.10]), [0.010, 0.006], 7, true)
+			6:      # an oar
+				var bl := k.at(Vector3.ZERO)
+				k.push(Transform3D(B, top - d * 0.02))
+				k.bx("n.pale", -0.011, 0.0, -0.072, 0.011, 0.52, 0.072, 0.009)
+				k.bx("c.blue", -0.0118, 0.30, -0.0735, 0.0118, 0.37, 0.0735, 0.0)
+				k.pop()
+	# the novice's side
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), W(-3.997, REST_Y, (float(REST[0]) + float(REST[1])) * 0.5)))
+	k.bx("n.lac", -0.52, 0.14, 0.0, 0.52, 0.60, 0.028, 0.006, "n")
+	k.bx("n.giltb", -0.52, 0.575, 0.028, 0.52, 0.586, 0.0305, 0.0, "n")
+	for j in 29:
+		var p := W(-0.462 + 0.066 * (j % 15) + 0.033 * floorf(j / 15.0), 0.49 - 0.21 * floorf(j / 15.0), 0.028)
+		k.tube("n.iron", PackedVector3Array([p, p + W(0, 0.004, 0.022)]), 0.0025, 5, true)
+		if j in [3, 17, 18]:      # (three have been asked for again)
+			continue
+		k.push(k.at(p + W(0.0, -0.040, 0.013)))
+		k.push(Transform3D(Basis(Vector3.BACK, 0.10 * (C.h1(j, 317) - 0.5)), Vector3.ZERO))
+		k.bx("n.bone", -0.013, -0.034, -0.0015, 0.013, 0.034, 0.0015, 0.0)
+		for q in 1 + j % 4:
+			k.bx("n.lac", -0.008 + 0.005 * q, -0.020, 0.0015, -0.0065 + 0.005 * q, 0.014, 0.0019, 0.0, "n")
+		k.pop()
+		k.pop()
+	k.pop()
+	k.put(P.stool(k), k.at(W(-3.30, REST_Y, REST[0] + 0.38), 0.4))
+	k.push(k.at(W(-3.30, REST_Y + 0.43, REST[0] + 0.38), 0.55))
+	k.bx("c.sack", -0.15, 0.0, -0.15, 0.15, 0.022, 0.15, 0.008, "b")
+	k.pop()
+	k.put(P.bowl(k, "n.brz", 0.10), k.at(W(-3.72, REST_Y, REST[0] + 0.30)))
+	k.lathe_at("g.ember", V(-3.72, REST[0] + 0.30), PackedVector2Array([V(0.075, REST_Y + 0.055), V(0.05, REST_Y + 0.068), V(0.0, REST_Y + 0.072)]), 10)
+
+
 static func _wedge(k: Kit, s: float) -> String:      # what stays in the corner of a step when a thousand feet have gone up its middle
 	var nm := "ct_wedge%d" % int(s > 0.0)
 	if not k.has_part(nm):
@@ -124,11 +227,16 @@ static func _wedge(k: Kit, s: float) -> String:      # what stays in the corner 
 
 
 static func _stair(z: Node3D, k: Kit) -> void:
-	k.stair("n.bas", 0.0, 0.0, 13.2, 8.0, 7.0 / 42.0, 0.30, 42, {"nose": "n.bas.b"})
+	k.stair("n.bas", 0.0, 0.0, Z0, 8.0, UP, RUN, HALF_WAY, {"nose": "n.bas.b"})
+	k.stair("n.bas", 0.0, REST_Y, REST[0], 8.0, UP, RUN, 42 - HALF_WAY, {"nose": "n.bas.b"})
+	k.bx("n.bas", -4.0, 0.0, REST[0] - 0.05, 4.0, REST_Y, REST[1] - 0.031, 0.0, "bsn")
+	k.sol_box(-4.0, 0.0, REST[0] - 0.05, 4.0, REST_Y, REST[1] + 0.05)
+	_rest(k)
 	for j in 42:
+		var foot := Z0 - RUN * j if j < HALF_WAY else REST[0] - RUN * (j - HALF_WAY)
 		for s: float in [-1.0, 1.0]:
 			var a := C.h1(j, 70 + int(s))
-			k.put(_wedge(k, -s), Transform3D(Basis.IDENTITY.scaled(W(0.55 + 0.95 * a, 0.7 + 0.8 * C.h1(j, 73 + int(s)), 1.0)), W(s * 3.99, 7.0 / 42.0 * (j + 1), 13.2 - 0.30 * j - 0.29)))
+			k.put(_wedge(k, -s), Transform3D(Basis.IDENTITY.scaled(W(0.55 + 0.95 * a, 0.7 + 0.8 * C.h1(j, 73 + int(s)), 0.88)), W(s * 3.99, UP * (j + 1), foot - RUN + 0.01)))
 	for s: float in [-1.0, 1.0]:
 		var x0 := minf(s * 4.0, s * 4.95)
 		var x1 := maxf(s * 4.0, s * 4.95)

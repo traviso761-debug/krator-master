@@ -1017,8 +1017,13 @@ static func _state_bed(k: Kit) -> void:
 	for j in 6:      # ivory and crimson along its foot
 		var x := -1.55 + 3.10 * (j + 0.5) / 6.0
 		k.bx("l.crimson", x - 0.22, 0.17, 1.28, x + 0.22, 0.35, 1.284, 0.0, "")
-		k.lathe_z("n.bone", W(x, 0.26, 1.283), 0.055, 0.008, 18)
-		k.lathe_z("n.gilt2", W(x, 0.26, 1.290), 0.026, 0.010, 14)
+		var rose := PackedVector2Array()      # (a flower with eight leaves: as plain discs with a boss, six of them in a row were six eyes under the bed)
+		for i in 64:
+			var a := TAU * i / 64.0
+			var rr := 0.030 + 0.036 * pow(absf(cos(a * 4.0)), 0.6)
+			rose.append(V(x + cos(a) * rr, 0.26 + sin(a) * rr))
+		O.slab(k, "n.gilt2", rose, 1.283, 1.289)
+		k.lathe_z("l.crimson", W(x, 0.26, 1.288), 0.017, 0.006, 12)
 	k.bx("c.crimson", -1.50, 0.40, -1.34, 1.50, 0.58, 1.24, 0.07, "b")
 	# a cover thrown over the foot of it, heavy with gold
 	var rows: Array = []
@@ -1371,12 +1376,12 @@ static func _light(z: Node3D, k: Kit) -> void:
 	z.call("spot", W(-3.40, 1.47, 0.96), W(1.4, 0.78, 3.2), Color(1.0, 0.78, 0.50), 2.6, 7.5, 46.0, {"shadow": true, "att": 0.35, "fog": 0.06, "spec": 0.2, "edge": 0.6, "size": 0.02, "bias": 0.012, "nbias": 0.4})
 	# ... and what gets out level under its hood: the floor, the great chair's shadow on the wall by the door, and the walls up to where the hood stops it. (A black room is
 	# seen by its floor and by a line of light at the height of a man's hat)
-	z.call("omni", W(TABLE.x, 2.44, TABLE.y), Color(1.0, 0.86, 0.66), 3.0, 14.0, {"shadow": true, "cube": true, "att": 0.9, "fog": 0.14, "spec": 0.10, "size": 0.04})
+	z.call("omni", W(TABLE.x, 2.44, TABLE.y), Color(1.0, 0.86, 0.66), 3.0, 14.0, {"shadow": true, "cube": true, "att": 0.9, "fog": 0.14, "spec": 0.03, "size": 0.04})
 	z.call("area", W(TABLE.x, 1.16, TABLE.y), Vector3.UP, TL - 0.6, TW - 0.6, Color(1.0, 0.85, 0.66), 0.80, 9.0, {"spec": 0.0, "fog": 0.0})
 	# the sleeping lamps of the state bed, low, so that the ceiling can come down over them
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", W(BED.x + s * 2.0, 1.02, BED.y - 0.62), FIRE, 2.8, 6.0, {"shadow": s > 0.0, "fog": 0.2, "spec": 0.0, "att": 0.9})
-	z.call("spot", W(BED.x, 3.5, -2.35), W(BED.x, 0.6, BED.y), Color(1.0, 0.82, 0.58), 1.5, 7.0, 40.0, {"shadow": false, "fog": 0.0, "spec": 0.1, "att": 0.5, "edge": 0.7})
+	z.call("spot", W(BED.x, 3.5, -2.35), W(BED.x, 0.6, BED.y), Color(1.0, 0.82, 0.58), 1.5, 7.0, 40.0, {"shadow": false, "fog": 0.0, "spec": 0.0, "att": 0.5, "edge": 0.7})
 	# the sun, for whoever opens the shutter: low, from the true east, along the whole of the Sultanate
 	var sun: SpotLight3D = z.call("spot", W(HALF + 17.0, 4.35, TABLE.y - 2.2), W(-1.2, 0.86, TABLE.y + 0.25), Color(1.0, 0.62, 0.34), 1.9, 40.0, 7.5, {"shadow": true, "att": 0.0, "fog": 0.0, "spec": 0.4, "soft": 0.03})
 	z.call("lit", sun, "dawn", 0.0)
@@ -1421,7 +1426,7 @@ static func last_page(host: Node) -> Array:
 	var d := ""
 	for q: Array in [["stone.put", "Put a stone on the heap at the bend, for whoever comes next. It is the only one this year."], ["stood.all", "Stood where the ninth stood. The eight lamps went out. Nobody here saw it, everybody says."], ["swept", "Swept some of the yard, nine strokes at a time, from the left."],
 			["broom.mended", "Put a new bundle on the broom, wound to the left. He has shown it to me twice."], ["ninth.lit", "Lit the ninth lantern. It burned to nine. I have not entered the oil."], ["shelf.slept", "Slept over the mules, under the eighteen metres. It has been pulled straight again."], ["comb.slept", "Lay down in the hole that is kept made up, and was tied in."], ["dojo.thrown", "Was thrown. Got up."],
-			["course.done", "Rang the bell at the end of the Kindnesses. One hears it in this room."], ["let.go", "Let a flag go. There was a name on it."], ["pot.moved", "Moved a teapot from heap to heap, to be of help. The Purse chose the one that it was on."], ["as.other", "Went up from the fifth storey as somebody else. He has a bad eye and sells tin spoons."], ["hands.black", "Has black hands. It will be spring before that is over."],
+			["course.done", "Rang the bell at the end of the Kindnesses. One hears it in this room."], ["let.go", "Let a flag go. There was a name on it."], ["wheel.drawn", "Drew the wheel on the wall of the first cell, from memory, and had eight ninths of it right."], ["pot.moved", "Moved a teapot from heap to heap, to be of help. The Purse chose the one that it was on."], ["as.other", "Went up from the fifth storey as somebody else. He has a bad eye and sells tin spoons."], ["hands.black", "Has black hands. It will be spring before that is over."],
 			["crawl.out", "Has been out by the way that is not shown to anybody, on hands and knees, and came round and knocked at the front."]]:
 		if had.call(q[0]):
 			d += "- " + str(q[1]) + "\n"

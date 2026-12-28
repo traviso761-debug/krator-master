@@ -583,5 +583,5 @@ static func _light(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		z.call("area", W(s * (R - 0.05), 2.0, -0.9), W(-s, 0, 0), 11.0, 3.4, Color(1.0, 0.965, 0.90), 0.13, 9.0, {"spec": 0.0, "fog": 0.0})
 	z.call("area", W(0, 2.0, R - 0.05), W(0, 0, -1), 11.0, 3.4, Color(1.0, 0.965, 0.90), 0.13, 9.0, {"spec": 0.0, "fog": 0.0})
-	z.call("bounce", W(0, 2.5, 0), W(17.0, 6.0, 17.0), {"energy": 1.0, "prop": 0.8})
+	z.call("bounce", W(0.20, 2.5, 0), W(16.6, 6.0, 17.0), {"energy": 1.0, "prop": 0.8})      # (to the west no further than its own wall: forty centimetres of the box on the stair behind it, and every tread had a white end)
 	z.call("probe", W(0, 2.45, 0), W(15.8, 5.4, 15.8), {"off": W(0, -0.4, 0.4)})

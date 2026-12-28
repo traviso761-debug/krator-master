@@ -8,7 +8,8 @@ extends SceneTree
 ##
 ## views: a batch as for pictures ([{zone, eye, at, fov}, ...]). For each it prints the draw calls of what is seen and of the shadows, a frame,
 ## then the lamps whose shadows are drawn anew, the dearest first: draw calls a frame, how many things in its reach move by their own shader (or
-## are somebody's), and who they are. Only lamps with such a thing in reach are tried; `--every`: all of them, when the sum does not come out.
+## are somebody's, or lie elsewhere than a few frames ago: a wheel that turns, a balance that never quite stops), and who they are. Only lamps
+## with such a thing in reach are tried; `--every`: all of them, when the sum does not come out.
 var scene := "res://sanctum.tscn"
 var host: Node = null
 var views: Array = []
@@ -17,6 +18,7 @@ var n := 0
 var most := 12
 var lamps: Array = []      # [light, draw calls]
 var sway: Array = []       # [what moves, its box]
+var lay := {}              # where everything lay when the view had come to rest
 var every := false
 var j := 0
 var base := 0.0
@@ -86,7 +88,7 @@ func _find_movers() -> void:
 	for g: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
 		if g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF or not g.is_visible_in_tree():
 			continue
-		var hit := moves(g.material_override) or String(g.name).begins_with("Shade_") or g is GPUParticles3D or g is CPUParticles3D
+		var hit: bool = moves(g.material_override) or String(g.name).begins_with("Shade_") or g is GPUParticles3D or g is CPUParticles3D or (lay.has(g) and lay[g] != g.global_transform)
 		if not hit and g.material_override == null:
 			var me: Mesh = (g as MeshInstance3D).mesh if g is MeshInstance3D else ((g as MultiMeshInstance3D).multimesh.mesh if g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh != null else null)
 			if me != null:
@@ -119,6 +121,10 @@ func _process(_dt: float) -> bool:
 	if n == REST:
 		sum = 0.0
 		tot = 0
+		lay.clear()
+		for g: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
+			if g.is_visible_in_tree():
+				lay[g] = g.global_transform
 		return false
 	if j == 0 and lamps.is_empty() and n <= REST + LOOK:
 		sum += _calls(RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW)

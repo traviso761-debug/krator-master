@@ -30,6 +30,9 @@ varying flat float own;                 // which one of its kind it is, by where
 
 float h1(float n) { return fract(sin(n * 12.9898 + 4.1) * 43758.5453); }
 
+// (through a function, so that a hanging which casts a shadow does not have it drawn anew in every frame: bn_leaf.gdshader says why)
+float clock() { return TIME; }
+
 void vertex() {
 	float k = smoothstep(0.0, 1.0, UV.y);
 	k *= k;
@@ -37,7 +40,7 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	own = floor(h1(floor(w.x * 4.0) * 1.7 + floor(w.z * 4.0) * 3.1 + floor(w.y) * 0.7) * 7.999);
 	float ph = w.x * 0.9 + w.z * 1.3;
-	float t = TIME;
+	float t = clock();
 	float g = 1.0 + gusts * (0.6 + 0.6 * sin(t * 0.31 + ph * 0.2) * sin(t * 0.83 + 1.7));
 	float a = sin(t * 0.7 + ph + UV.y * 2.6) + 0.45 * sin(t * 1.43 + ph * 1.7 + UV.y * 5.1 + UV.x * 1.5) + 0.18 * sin(t * 2.9 + UV.y * 11.0 + UV.x * 5.0);
 	VERTEX += NORMAL * a * sway * k * g * stir;

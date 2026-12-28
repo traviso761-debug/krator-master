@@ -20,6 +20,7 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 const KEYS := ["flame", "water", "g.oil", "g.ember", "f.boardk", "f.board", "k.violet", "l.violet", "h.violet", "h.black", "h.bone", "h.raw", "tab.violet", "tab.black", "col.violet", "x.step", "p.oil", "c.violet"]
 
 # the hall
+const THROUGH := [Vector3(-11.0, 1.1, -2.2), Vector3(-8.2, 1.4, -2.2), Vector3(-1.0, 1.6, -35.0), Vector3(-1.0, 1.0, -34.2)]      # the two doors one looks in by: from the court, from the course
 const NORTH := -34.0
 const TOP := 8.5                     # the painted roof; the wheel goes up out of it
 const SCREEN := 5.9                  # how high the plaster is that takes the shadows
@@ -564,6 +565,8 @@ static func _greetings(z: Node3D, k: Kit) -> void:
 		_throws(n)
 		limbs.append([n, foot, piv, f])
 		(st["e"] as Array).append(0.0)
+	var drawn := PackedFloat32Array()
+	drawn.resize(8)
 	var pose := func(j: int, e: float) -> void:
 		var l: Array = limbs[j]
 		var f: Dictionary = l[3]
@@ -596,6 +599,7 @@ static func _greetings(z: Node3D, k: Kit) -> void:
 		st["t"] = float(st["t"]) + dt
 		st["all"] = float(st["all"]) + dt
 		var turning := false
+		var seen: bool = z.call("watched", THROUGH)      # (what strikes where nobody looks has three lamps' shadows drawn again in every frame)
 		for j in 8:
 			var t := fposmod(float(st["t"]) - 0.62 * j, 12.0)
 			if float(st["all"]) < 5.5:
@@ -616,8 +620,10 @@ static func _greetings(z: Node3D, k: Kit) -> void:
 				if was < 0.5 and e >= 0.5 and t < 0.2 and (float(st["all"]) > 5.5 or j == 0):
 					host.call("sound", "clack", z.transform * W(-HIDE_X, 1.0, field(j)), 0.35)
 				(st["e"] as Array)[j] = e
+			if seen and absf(e - drawn[j]) > 1e-4:
+				drawn[j] = e
 				pose.call(j, e)
-		if turning:
+		if turning and seen:
 			shaft.rotate_z(dt * 0.5))
 
 

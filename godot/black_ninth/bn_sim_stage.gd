@@ -1,13 +1,15 @@
 extends RefCounted
 ## WHAT THE HOUSE LOOKS LIKE WHILE SOMEBODY IS OUT OF IT. The rooms were built with everybody at home: twelve men in the nets of the sixth storey, all the hooks full,
 ## mules tied up in the yard at the hours of the week when there are some. Twice a second the sim is asked who is where, and what is not there is not shown:
-##   the nets       a net whose man is up, or over the pass, hangs empty (bn_z_s6.gd made man and net in one piece: the net is drawn again without him)
+##   the nets       a net whose man is up, or over the pass, hangs shut, with his blanket in it and his thread tied to it (bn_z_s6.gd made man and net in one piece:
+##                  the net is drawn again without him); with more than half of them out the house says so (flag "nets.empty")
 ##   the hooks      what the raids have taken with them, great and small (the dojo's movers ArmsGreat and ArmsSmall)
 ##   the board      sixty-four tags, white for in and black for out (the Comb's, bn_z_quarters.gd: meta "out")
 ## And who has been stood in the way of for a while says so (`asked`); and what the house has to know of is called out: the horn, the drum, the gate's bell, the gong.
 
 const Says := preload("res://black_ninth/bn_sim_says.gd")
 const Week := preload("res://black_ninth/bn_sim_week.gd")
+const S6 := preload("res://black_ninth/bn_z_s6.gd")
 
 var sim: Node
 var host: Node
@@ -107,16 +109,21 @@ func _nets(z: Node3D) -> void:
 	for c: Dictionary in sim.get("citizens"):
 		if str(c["role"]) == "shadow":
 			lies[int(c["k"])] = str(c["act"]) == "SLEEP" and not bool(c["away"]) and float(sim.get("clock_min")) >= float(c["t1"])
-	for q: Array in (z.get_meta("nets") as Dictionary)["nets"]:
+	var st: Dictionary = z.get_meta("nets")
+	var few := lies.values().count(false) > 6
+	if bool(host.call("has", "nets.empty")) != few:
+		host.call("set_flag", "nets.empty", few)
+	for q: Array in st["nets"]:
 		var i: int = q[2]
 		var there: bool = lies.get(i, true)
 		if _net.get(i, true) == there:
 			continue
 		_net[i] = there
+		(st["tie"] as Callable).call(i, there)
 		for c: Node in (q[0] as Node3D).find_children("P_*", "MultiMeshInstance3D", true, false):
 			var m := c as MultiMeshInstance3D
 			if not str(m.name).begins_with("P_sc_sleeper"):
-				m.visible = there
+				m.visible = there != str(m.name).begins_with("P_slack6")
 				continue
 			if not m.has_meta("full"):
 				m.set_meta("full", m.multimesh.mesh)
@@ -125,8 +132,7 @@ func _nets(z: Node3D) -> void:
 			m.visible = there or b != null
 			if there or b != null:
 				m.multimesh.mesh = m.get_meta("full") if there else b
-			# (with nobody in it, it closes; its two ends stay where the ropes have them)
-			m.transform = Transform3D.IDENTITY if there else Transform3D(Basis.from_scale(Vector3(1.0, 0.86, 0.26)), Vector3(0, 0.048, 0))
+			m.transform = Transform3D.IDENTITY if there else S6.shut()
 
 
 ## of a man in a net, the net

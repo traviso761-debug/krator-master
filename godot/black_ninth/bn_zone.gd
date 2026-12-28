@@ -100,6 +100,22 @@ func _tick_snares(_dt: float) -> void:
 		q["in"] = is_in
 
 
+## whether anybody can see what goes round in this zone: he stands in it, or one of these places (openings one sees it through, in the zone's own axes) is before his
+## eyes. A thing that moves where nobody looks is not free: every lamp whose light it stands in draws its whole shadow again, each frame (the great wheel alone had
+## the temple's columns, lions, cloaks and idol drawn 1,500 times over while one walked round the kora: sanctum/tools/shadow_cost.gd)
+func watched(through: Array, reach := 45.0) -> bool:
+	if host == null or str(host.get("active")) == id:
+		return true
+	var c := host.get("cam") as Camera3D
+	if c == null:
+		return true
+	for p: Vector3 in through:
+		var w := transform * p
+		if c.global_position.distance_squared_to(w) < reach * reach and c.is_position_in_frustum(w):
+			return true
+	return false
+
+
 ## (the Sanctum's stores and hangings are its own plan's: this house draws its stores where its rooms are drawn)
 func stores() -> void:
 	if ResourceLoader.exists("res://black_ninth/bn_stores.gd"):

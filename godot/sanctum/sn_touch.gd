@@ -65,12 +65,12 @@ static func furnish(z: Node3D, p_words: GDScript = Lore, p_wares: GDScript = Goo
 		for s: String in ["wide", "until", "view", "toward", "first"] + SHAPE:
 			if q.has(s):
 				o[s] = q[s]
-		if q.has("till"):      # (a note that is true only until something has happened)
-			var flag: String = q["till"]
-			o["until"] = func() -> bool: return bool((z.get("host") as Node).call("has", flag))
-		if q.has("after"):      # (... or only from then on)
-			var since: String = q["after"]
-			o["until"] = func() -> bool: return not bool((z.get("host") as Node).call("has", since))
+		if q.has("till") or q.has("after"):      # (a note that is true only until something has happened, or one of several; or only from then on; or between the two)
+			var till: Array = [] if not q.has("till") else (q["till"] if q["till"] is Array else [q["till"]])
+			var since: String = q.get("after", "")
+			o["until"] = func() -> bool:
+				var h: Node = z.get("host")
+				return till.any(func(f: String) -> bool: return bool(h.call("has", f))) or since != "" and not bool(h.call("has", since))
 		z.call("use", q["p"], str(q["say"]), func(_c: Dictionary) -> bool:
 			((z.get("host") as Node).get("touch") as Node).call("tell", q)
 			return true, o)

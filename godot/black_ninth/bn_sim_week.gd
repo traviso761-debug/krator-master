@@ -7,7 +7,7 @@ extends RefCounted
 ## of the week puts in place of the ordinary; whoever is out of the house on a raid is so by an event of five or fifty hours.
 ##
 ##   Manḍē     the raid is out. 19:30 the smugglers are in the lower court, their captain in the Kindnesses; gone by first light
-##   Ṭyūsḍē    04:30 the raid is home; weighed, carried down, the Sixth taken out of it; noon, the feast; 20:30 the fence
+##   Ṭyūsḍē    before one the six who went by the ropes are in their nets again; 04:30 the raid is home; weighed, carried down, the Sixth taken out of it; noon, the feast; 20:30 the fence
 ##   Vensḍē    dyeing. 21:00 the small raid, down the ropes
 ##   Tarsḍē    05:00 it is home. 14:00 the course, before the whole house; at night the two who were never here
 ##   Firaiḍē  the market of other people's things; a caravan master pays for his brother
@@ -19,6 +19,7 @@ const FILE := 0.023                      # hours between two who ride in a file:
 const ROAD := 1.42                       # hours from the lower court until one is out of sight on the road, at a beast's pace
 const GREAT_OUT := 22.0                  # Sanḍē
 const GREAT_HOME := 4.5                  # Ṭyūsḍē
+const ROPES_HOME := 0.8                  # Ṭyūsḍē: the six Shadows of it, who carry nothing and do not take the road
 const SMALL_OUT := 21.0                  # Vensḍē
 const SMALL_HOME := 5.0                  # Tarsḍē
 const TURN := [19.5, 20.6]               # Sanḍē, the Turning
@@ -31,6 +32,7 @@ const LED_NOVICE := [34, 35]
 const GREAT_SHADOWS := [0, 1, 2, 3, 4, 5]
 const SMALL_SHADOWS := [0, 1, 2, 3, 4, 5, 6, 7]
 const SCOUTS := [10, 11]
+const WATCH6 := [6, 8]                   # who is up at night in the sixth storey
 const TOLL := [12, 13, 14, 15, 16, 17]
 const NIGHT_RONIN := [18, 19, 20, 21]
 const MESS := ["bench*", "stove*", "mend0", "mend1", "about*"]      # (twelve at the table; the rest with the bowl on their knees, or out in the court)
@@ -356,14 +358,16 @@ static func _sworn(k: int, wd: int, D: int) -> Array:
 	return R
 
 
-## the twelve: six of them asleep whenever one comes
+## the twelve. At night whoever is in lies in his net, all but the seventh and the ninth man, who have the watch; by day every other one of them lies down again:
+## so that whenever one comes there is somebody under the ceiling
 static func _shadow(k: int, wd: int, D: int) -> Array:
 	var mine := "s6.%d" % ((k * 5 + D) % 12)
 	var next := "s6.%d" % ((k * 5 + 3 + D) % 12)
 	var j := k / 2
-	if k % 2 == 0:      # these sleep by day
+	if k % 2 == 0:
 		var out: String = ["d.bow1", "d.rope2", "steps1", "d.bow-1", "d.rope3", "steps-1"][j]
-		var R: Array = [[0.2, "WORK", [next, "s6.*"], {"round": 60.0}], [7.0, "EAT", [mine, "s6.*"]], [7.5, "SLEEP", "bed"], [15.6, "EAT", [next, "s6.*"]], [16.6, "TRAIN" if j != 2 and j != 5 else "WORK", out]]
+		var R: Array = [[0.2, "WORK", [next, "s6.*"], {"round": 60.0}], [7.0, "EAT", [mine, "s6.*"]], [7.5, "SLEEP", "bed"]] if k in WATCH6 else [[0.7, "SLEEP", "bed"], [5.2, "WORK", [next, "s6.*"], {"round": 60.0}], [7.0, "EAT", [mine, "s6.*"]], [9.5, "SLEEP", "bed"]]
+		R.append_array([[15.6, "EAT", [next, "s6.*"]], [16.6, "TRAIN" if j != 2 and j != 5 else "WORK", out]])
 		if j == 2 or j == 5:
 			R.append([23.4, "EAT", [mine, "s6.*"]])
 		else:
@@ -494,7 +498,7 @@ static func _raids(role: String, k: int, wd: int, D: int) -> Array:
 			rows.append_array([[48.0 + 6.6, "EAT", MESS if role == "ronin" else seat(k)], [48.0 + 7.1, "SLEEP", "bed"]])
 			E.append([20.7, 48.0 + 11.9, rows])
 	if wd == 6 and role == "shadow" and k in GREAT_SHADOWS:
-		E.append([21.4, 48.0 + 5.4, [[21.5, "WORK", "s6.*"], [GREAT_OUT, "ROPE", "gone", {"go": true, "raid": "great", "leave": true}], [48.0 + GREAT_HOME, "ROPE", "s6.*", {"go": true, "raid": "great", "come": true}]]])
+		E.append([21.4, 48.0 + 5.4, [[21.5, "WORK", "s6.*"], [GREAT_OUT, "ROPE", "gone", {"go": true, "raid": "great", "leave": true}], [48.0 + ROPES_HOME, "ROPE", "s6.*", {"go": true, "raid": "great", "come": true}], [48.0 + ROPES_HOME + 0.15, "SLEEP", "bed"]]])
 	# ---- the small one: eight, down the ropes, and up them again with what a man can carry
 	if wd == 2 and role == "shadow" and k in SMALL_SHADOWS:
 		var hurt: bool = k in (raid("small", week_of(D))["hurt"] as Array)

@@ -19,6 +19,11 @@ uniform vec4 lie = vec4(0.0);
 
 float h1(float n) { return fract(sin(n * 12.9898 + 4.1) * 43758.5453); }
 
+// (the clock, asked for through a function. The engine holds a lamp's shadow until something in its light changes, and takes a thing for changed in every frame as
+// soon as its shader reads TIME inside vertex() itself: every lamp in reach of one leaf then draws its whole shadow again, sixty times a second, and that of a room
+// next door as well. Asked for like this, the leaf moves and its shadow stays where it was: a centimetre, which nobody has ever seen)
+float clock() { return TIME; }
+
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (lie.w > 0.0) {
@@ -28,7 +33,8 @@ void vertex() {
 	}
 	float k = pin > 1.5 ? UV.y * UV.y : (pin > 0.5 ? (1.0 - UV.y) : 1.0);
 	float ph = w.x * 0.7 + w.z * 0.9 + w.y * 0.35;
-	VERTEX += vec3(sin(TIME * 0.8 + ph), 0.35 * sin(TIME * 1.3 + ph * 1.7), cos(TIME * 0.7 + ph * 1.3)) * sway * k;
+	float t = clock();
+	VERTEX += vec3(sin(t * 0.8 + ph), 0.35 * sin(t * 1.3 + ph * 1.7), cos(t * 0.7 + ph * 1.3)) * sway * k;
 }
 
 void fragment() {

@@ -39,6 +39,7 @@ const EYE := Vector3(-0.3, 4.42, -14.0)
 const EYE_K := 1.45                   # (modelled 0.80 across the half)
 const STORM := Vector3(0.0, 3.86, -53.9)
 const STORM_R := 2.28
+const THROUGH := [Vector3(0.0, 2.1, 1.0), Vector3(0.0, 1.0, 1.0), Vector3(-12.4, 6.6, -63.0), Vector3(-7.2, 6.6, -63.0)]      # the two doors one looks in by: from the dojo, from the kora
 const HOUSE := [-2.2, -62.0, 2.2, -58.95]      # the Kindness
 const BELL := Vector3(0.0, 5.0, -65.7)
 const RECORD := 13.0                 # seconds: the house's best. It is signed with a broom
@@ -864,9 +865,11 @@ static func _kettles(z: Node3D, k: Kit) -> void:
 		node.add_child(sm)
 	var host: Node = z.get("host")
 	z.call("tick", func(_dt: float) -> void:
+		var seen: bool = z.call("watched", THROUGH)      # (what swings where nobody looks has four lamps' shadows drawn again in every frame)
 		for j in 3:
 			var a := kettle(j, st["t"])
-			(nodes[j] as Node3D).rotation.z = a
+			if seen:
+				(nodes[j] as Node3D).rotation.z = a
 			var key := "k%d" % j
 			if (a > 0.0) != bool(st.get(key, false)):
 				st[key] = a > 0.0
@@ -1122,7 +1125,8 @@ static func _storm(z: Node3D, k: Kit) -> void:
 	var st := _st(z)
 	var host: Node = z.get("host")
 	z.call("tick", func(_dt: float) -> void:
-		node.rotation.y = fposmod(float(st["t"]) * ARM_W, TAU)
+		if z.call("watched", THROUGH):
+			node.rotation.y = fposmod(float(st["t"]) * ARM_W, TAU)
 		var q := int(float(st["t"]) * ARM_W / TAU)
 		if q != int(st.get("turns", -1)):
 			st["turns"] = q

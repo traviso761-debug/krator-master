@@ -142,7 +142,7 @@ static func sleeper(k: Kit, kind: int) -> String:
 			for i in 17:
 				e.append(on.call(lerpf(-1.18, 1.18, i / 16.0), s * 1.7))
 			p.tube("s.net", e, 0.011, 5)
-			p.tube("s.net", PackedVector3Array([on.call(s * 1.18, 0.0) + Vector3(0, 0.02, 0), Vector3(s * 1.36, 0.04, 0), Vector3(s * 1.62, 0.34, 0)]), PackedFloat32Array([0.030, 0.020, 0.014]), 6, true)
+			p.tube("s.net", PackedVector3Array([on.call(s * 1.18, 0.0) + Vector3(0, 0.02, 0), Vector3(s * 1.30, 0.394, 0), Vector3(s * 1.50, 0.598, 0)]), PackedFloat32Array([0.030, 0.021, 0.014]), 6, true)      # (gathered, and on to the hook in one line: it has a man's weight on it)
 	return "sc_" + nm
 
 

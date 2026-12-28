@@ -8,17 +8,20 @@ extends "res://sanctum/sn_folk.gd"
 ## WHERE somebody is comes from the sim, and nothing here moves anybody.
 ##
 ## THE LAMPS. A body that casts a shadow makes every shadowed lamp in reach draw its room again. So the figures cast none; the nearest dozen throw one that is a thing by
-## itself (the Sanctum's shade()), and in the dojo it is in Kit.STANDS too: there the lamps on the floor throw everybody on the wall, four metres high.
+## itself (the Sanctum's shade()), and in the dojo it is in Kit.STANDS too: there the lamps on the floor throw everybody on the wall, four metres high. In the tower
+## only those on one's own storey do: through a hatch one sees a lamp and a floor, and not whose shadow is on it.
 
 const Man := preload("res://black_ninth/bn_sim_person.gd")
 const Props := preload("res://black_ninth/bn_props.gd")
 const Beasts := preload("res://black_ninth/bn_sim_beasts.gd")
 const PEOPLE := 1 << 19
 const OPEN := ["", "court", "gorge", "shell", "kora", "mouth"]      # where there is sky over them
+const TOWER := ["s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]
 const OUT_M := 330.0
 const IN_M := 78.0
 const FINE_N := 26                     # so many of the nearest are drawn finely
 const SHADES := 12
+const SHADE_NEAR := 26.0      # whose shadow is drawn (the Sanctum: 45 m): nobody sees one at thirty, and the lamp it is thrown by draws all that is in its reach again for it
 const THINGS_M := 70.0
 const LIGHT_M := 330.0
 const LAMPS := 5
@@ -346,6 +349,10 @@ func add_lamp(at: Vector3, yaw: float) -> void:
 		_hung.append(at + Vector3(0, -0.22, 0))
 
 
+func same_floor(zone: String) -> bool:
+	return not zone in TOWER or zone == str(host.get("active"))
+
+
 # ------------------------------------------------------------------ every frame, after the sim's
 func draw(dt: float, eye: Vector3, _shows: Callable) -> void:
 	_frame += 1
@@ -412,7 +419,7 @@ func draw(dt: float, eye: Vector3, _shows: Callable) -> void:
 				mm.set_instance_transform(j, Transform3D(b, s["at"]))
 				mm.set_instance_custom_data(j, how)
 				mm.set_instance_color(j, s["tone"])
-				if d < SHADE_M and shades < SHADES:
+				if d < (SHADE_NEAR + 3.0 if _shades.has(c["id"]) else SHADE_NEAR) and shades < SHADES and same_floor(str(s["zone"])):
 					shades += 1
 					_shade(c["id"], kc, Transform3D(b * Basis.from_scale(SLIM), s["at"]), how)
 					var mi: VisualInstance3D = _shades[c["id"]][0]

@@ -87,6 +87,10 @@ const NOTES := [
 		"text": "*No. 420. The Charity.* It is what the house is known for abroad. Those who can pay go home when it has been paid, and those who cannot go home when it has been forgotten, which takes about a year.\n\nThey are fed. They are given a trade. Nobody in it has ever been sold, and nobody in it has ever been asked. Those are two sentences, and only the first is on the sign outside."},
 	{"kind": "look", "id": "bed", "name": "No. 421", "say": "Read the tag", "sub": "It is where one's bag would be", "p": Vector3(11.3, 1.3, 28.4), "toward": Vector3(9.7, 1.6, 28.8), "reach": 1.9, "box": [9.58, 1.42, 28.6, 9.82, 1.74, 29.0],
 		"text": "*No. 421.* It was got ready on the day you knocked. The blanket has been aired. You talk in your sleep, but not about anything.\n\nThe door is only shut. I should have said that first."},
+	{"kind": "look", "id": "wheels", "name": "No. 440", "say": "Look at the wall", "sub": "Everybody has drawn the same thing", "p": Vector3(11.7, 1.4, 27.1), "toward": Vector3(9.6, 1.25, 27.3), "reach": 2.3, "view": true,
+		"text": "*No. 440. Wheels, thirty-one, charcoal.* Whoever wakes in here draws it sooner or later, to see whether he still knows how it goes. They all do. They are all quite right.\n\nThe ninth spoke is always by the same hand. It is put in at night, when they are asleep again, and it is very straight."},
+	{"kind": "look", "id": "mywheel", "name": "No. 429", "say": "Look at your wheel", "sub": "Somebody has been at it", "after": "wheel.ninth", "p": Vector3(11.0, 1.4, 26.7), "toward": Vector3(9.61, 1.36, 26.62), "reach": 2.0, "first": 0.3, "view": true,
+		"text": "*No. 429. Wheel, one, charcoal.* Yours. It is rather good; most people forget the hub.\n\nThe ninth spoke is not yours. I only write down what there is."},
 	{"kind": "look", "id": "bags", "name": "No. 422", "say": "Look along the shelves", "sub": "Everybody's", "p": Vector3(20.8, 1.3, 29.6), "toward": Vector3(22.2, 1.0, 29.6), "reach": 1.9, "box": [21.85, 0.0, 27.9, 22.4, 1.95, 32.9],
 		"text": "*No. 422. Bags, twenty-three.* I write down what is in them when they come and again when they go. In eleven years the difference has been one comb.\n\nI know who has it. She looks very well."},
 	{"kind": "look", "id": "chess", "name": "No. 423", "say": "Look at the board", "sub": "There is a hole in the wall beside it, as large as a hand", "p": Vector3(12.6, 1.4, 34.9), "toward": Vector3(11.60, 0.5, 35.3), "reach": 1.6, "box": [11.23, 0.48, 34.95, 12.0, 0.62, 35.72],
@@ -139,6 +143,7 @@ const LINES := {      # what is outlined for these, by the names of what moves h
 	"pot": ["Pot"],
 	"wheel": ["WaterWheel"], "push the wheel": ["WaterWheel"],
 	"square": ["CushionLid"],
+	"mywheel": ["MyWheel"],
 }
 
 const LIES := [

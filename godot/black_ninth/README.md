@@ -63,7 +63,7 @@ wants to be spoilt reads `PLAN.md`, sections 1 to 3 and 9.
 | Day | What a visitor can see |
 |---|---|
 | *Manḍē* | 18:05 the smugglers' mules on the road, 19:37 in the lower court, gone again after two in the morning |
-| *Ṭyūsḍē* | 04:38 the great raid comes home and is weighed in; feast at noon; the fence from half past eight in the evening |
+| *Ṭyūsḍē* | before one the six Shadows of the great raid are back in their nets, by the ropes; 04:38 the raid itself comes home and is weighed in; feast at noon; the fence from half past eight in the evening |
 | *Vensḍē* | dyeing day; 21:00 the small raid goes out on foot, by the cliff |
 | *Tarsḍē* | 05:00 the small raid is back; 14:00 the course, before the whole house; at night two spies go up by the stair in the wall |
 | *Firaiḍē* | 08:00 to 17:40 the market of other people's things; a caravan master buys his brother back |

@@ -152,7 +152,8 @@ static func at_home(people: Array, out: Dictionary, t: float) -> Array:
 	for c: Dictionary in people:
 		var gone := false
 		var raid := ""
-		if bool(out["great"]) and (Week.rider_no(str(c["role"]), int(c["k"])) >= 0 or str(c["role"]) == "shadow" and int(c["k"]) in Week.GREAT_SHADOWS):
+		var ropes := str(c["role"]) == "shadow" and int(c["k"]) in Week.GREAT_SHADOWS and not (posmod(int(floorf(t / 1440.0)), 7) == 1 and fposmod(t / 60.0, 24.0) > Week.ROPES_HOME - 0.25)      # (they are in their nets long before the road is)
+		if bool(out["great"]) and (Week.rider_no(str(c["role"]), int(c["k"])) >= 0 or ropes):
 			raid = "great"
 		if bool(out["small"]) and str(c["role"]) == "shadow" and int(c["k"]) in Week.SMALL_SHADOWS:
 			raid = "small"

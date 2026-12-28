@@ -172,7 +172,7 @@ keeps its own feast on the night she shows the coal.
 |---|---|---|
 | *Sanḍē*, the Black Face | the house sleeps late; the wheel is oiled | 19:30 **the Turning**: everyone in the temple, the Abbot masked before the idol, the week's tallies drawn. 22:00 **the great raid** goes out: twelve riders by the gate, six Shadows by the ropes |
 | *Manḍē* | the undyed have the yard to themselves | 19:00 **smugglers** up the gorge with mules: tea, powder, gunlocks. S4 till late; gone before light |
-| *Ṭyūsḍē* | 04:30 **the great raid comes home**: loot weighed in the lower court, the Sixth taken, the hurt carried in; the feast at noon | the fence comes; dice in the ronin's yard |
+| *Ṭyūsḍē* | before 01:00 the six who went by the ropes are in their nets; 04:30 **the great raid comes home**: loot weighed in the lower court, the Sixth taken, the hurt carried in; the feast at noon | the fence comes; dice in the ronin's yard |
 | *Vensḍē* | **dyeing day**: the vats, and whoever has earned a dye | 21:00 **the small raid**: eight Shadows, on foot, by the cliff |
 | *Tarsḍē* | 05:00 the small raid comes home. 14:00 **the course**: every novice, the whole house on the galleries | **spies**: a veiled lady of the court, a clerk of the Mint, up by the wall-stair to S5 and S7 |
 | *Firaiḍē* | **the market of other people's things** in the lower court: fences, runaway miners, knife men, a tax farmer | a caravan master buys his brother back; the tally is honoured |
@@ -243,6 +243,11 @@ years and has not put it in: one of the old books says that it would hold the th
 mornings, and then he sweeps. **A visitor can take it down from the crown and carry it to the bottom.** Set in the ring it gives a ninth ray, white; the ring slows, stops, and
 turns the other way, with the hand; the thing looks at whoever did it, and is not there. A great many needles fall. (`guest.gone`: the horn runs clear; the water in the Mouth is
 water, the basin in the white room too; in the Comb somebody laughs in their sleep; the pins on the table are dust; "“Somebody has left a door open,” says the old man, and shuts it.")
+
+**One looks over the machine, not at it.** The platform at the ring stands so high that one's eyes are a hand above it: before that the machine hid what it is for. From there one sees that it was not made, it grew
+(lines, a grain, pits, a hair of a crack), that its outer side is brown with forty years of hands that have pushed it back, and over it two red points that look at one.
+
+**The last room has one white wall.** Behind nine coats, limed every spring, "so that they can be found": eight of them are holes in the light, the ninth has not been dipped yet. Its lamp is nine wicks in a gutter in the floor before it.
 
 **To look it in the eyes** is what a polite visitor does, and is its trap: one cannot move, it is nearer each time one blinks, and then it is an hour and a half later.
 

@@ -14,11 +14,12 @@ const Kit := preload("res://sanctum/sn_kit.gd")
 const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const Crag := preload("res://black_ninth/bn_crag.gd")
+const Beds := preload("res://black_ninth/bn_beds.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const Ancient := preload("res://black_ninth/bn_ancient.gd")
 const Urchin := preload("res://krator/creature/nightmare_urchin.gd")
-const KEYS := ["rock.deep", "stone.deep", "water.deep", "anc.horn", "anc.mouth", "void", "n.tar", "n.plank", "n.beam", "n.iron", "n.iron2", "n.rope", "n.ropek", "n.lime", "n.flag", "n.stone", "n.pale", "n.wax", "c.rug", "c.rugt", "c.rugn", "c.saf", "c.khal", "c.black", "c.wool", "obs", "flame", "g.ember", "g.oil"]
+const KEYS := ["rock.deep", "stone.deep", "lime.dip", "stain.dip", "stain.drip", "water.deep", "anc.horn", "anc.mouth", "void", "n.tar", "n.plank", "n.beam", "n.iron", "n.iron2", "n.rope", "n.ropek", "n.lime", "n.flag", "n.stone", "n.pale", "n.wax", "c.rug", "c.rugt", "c.rugn", "c.saf", "c.khal", "c.black", "c.wool", "obs", "flame", "g.ember", "g.oil"]
 
 const MID := Vector3(0, 4.0, 0)         # the middle of the Guest
 const BALL := 2.6
@@ -26,7 +27,8 @@ const RIM := 9.6                        # where the floor ends
 const WALL := 17.0
 const POOL := -11.4
 const LOW := 22.0                       # degrees: where the ring hangs low, and the iron platform under it
-const DECK := 4.72                      # its floor
+const DECK := 5.17                      # its floor: one looks over the ring where it is thin, and into what is behind it; and then the next socket comes by, and one does not
+const HANDS := 6.07                     # how high the ring goes by there
 const VAT := Vector2(-37.5, 23.0)
 const VAT_R := 2.3
 const VAT_TOP := 30.0
@@ -75,6 +77,8 @@ const NOTES := [
 		"text": "Everybody who sleeps in this house has one tied to a toe on the first night, so that the dream finds its way down. One is told that it is for the draught.\n\nThis one is mine. I know the knot. It has not moved for eleven years, and one gets used to it."},
 	{"kind": "look", "id": "quiet", "name": "The Quiet", "say": "Listen", "sub": "Forty-one carpets, from eleven caravans", "p": Vector3(-33.6, 9.6, 22.6), "toward": Vector3(-29.0, 8.6, 20.2), "reach": 2.0, "view": true,
 		"text": "*No. 408.* They are here so that one does not hear oneself coming. Each lamp is smaller than the one before it, and the ninth has never been lit.\n\nWhen I was first sent down I thought that it was a very long way. It is only the lamps."},
+	{"kind": "look", "id": "strokes", "name": "No. 17", "say": "Look at the strokes", "sub": "One down, one across", "p": Vector3(-36.42, 21.1, 24.04), "toward": Vector3(-35.9, 21.15, 24.65), "reach": 1.9, "box": [-37.6, 20.2, 23.1, -35.1, 22.2, 25.4],
+		"text": "Whoever goes down to be dipped makes a stroke here, and whoever comes up again puts one across it. Sixty-one have gone down. Three have nothing across them.\n\nThat leaves fifty-eight. I have counted the ones across four times. There are fifty-nine."},
 	{"kind": "look", "id": "vat", "name": "The ninth vat", "say": "Look up", "sub": "It is a long way for a vat", "p": Vector3(-36.4, 9.9, 22.6), "toward": Vector3(-37.5, 16.0, 23.0), "reach": 1.9, "view": true, "box": [-39.4, 12.0, 21.0, -35.6, 29.0, 25.0],
 		"text": "*No. 407.* Eight vats, and one more. The eight are full. This one has never had anything in it but a stair, and in all these years nobody has put a hand in to see."},
 	{"kind": "look", "id": "mouth", "name": "The horn", "say": "Look at the horn", "sub": "It came up by itself, the whole way", "p": Vector3(20.9, 1.3, -2.4), "toward": Vector3(19.85, 1.3, -3.0), "reach": 2.2, "box": [19.3, 0.0, -4.3, 20.4, 3.4, -1.8], "till": "guest.gone",
@@ -125,7 +129,7 @@ static func pol(a: float, r: float, y := 0.0) -> Vector3:
 static func materials(m: Object) -> void:
 	if not (m.get("added") as Dictionary).has("rock.deep"):      # a calm stone, so that what is thrown on it is seen: nothing in it but the marks of water
 		m.call("add", "rock.deep", BnMats.rock(m, "stone.chiselled", {"tile": 5.2, "tint": Vector3(0.30, 0.285, 0.275), "worn": 0.55, "wet": 0.95, "rime": 0.0, "rough_mul": 0.80, "nscale": 1.05}))
-		m.call("add", "stone.deep", BnMats.rock(m, "stone.chiselled", {"tile": 2.6, "tint": Vector3(0.66, 0.64, 0.60), "worn": 0.1, "wet": 0.0, "rime": 0.0, "rough_mul": 0.85, "nscale": 0.35}))
+		m.call("add", "stone.deep", BnMats.rock(m, "stone.chiselled", {"tile": 2.6, "tint": Vector3(0.54, 0.52, 0.48), "worn": 0.1, "wet": 0.0, "rime": 0.0, "rough_mul": 0.90, "nscale": 1.0}))
 	BnMats.variant(m, "water", "water.deep", {"drop": Vector4(0.0, 0.0, 7.0, 0.05), "deep": Vector3(0.0010, 0.0009, 0.0014), "ripple": 0.010, "scale": 0.6, "flow": 0.02, "rough": 0.02})
 	for q: Array in [["anc.horn", Vector4(-9.3, 1.5, 0.0, 1.0)], ["anc.mouth", Vector4(1.36, 0.45, 0.0, 1.0)]]:
 		if not (m.get("added") as Dictionary).has(q[0]):
@@ -133,6 +137,10 @@ static func materials(m: Object) -> void:
 			s.shader = load("res://black_ninth/shaders/bn_ancient.gdshader")
 			s.set_shader_parameter("stain", q[1])
 			m.call("add", q[0], {"mat": s, "gi": Color(0.55, 0.52, 0.46)})
+	# (the last room: three of its walls are as dark as forty years of it have made them. The fourth is limed every spring, so that the coats can be found)
+	BnMats.variant(m, "n.lime", "lime.dip", {"tint": "4e463f", "gain": 0.72, "macro_k": 0.55})
+	Beds.stain(m, "stain.dip", {"col": Vector3(0.0022, 0.0018, 0.0026), "r0": 0.42, "r1": 1.55, "k": 0.94, "rough": 0.10})
+	Beds.stain(m, "stain.drip", {"col": Vector3(0.0022, 0.0018, 0.0026), "r0": 0.0, "r1": 0.34, "k": 0.96, "rough": 0.08})
 	if not (m.get("added") as Dictionary).has("void"):
 		var s := ShaderMaterial.new()
 		s.shader = load("res://black_ninth/shaders/bn_void.gdshader")
@@ -337,6 +345,7 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 			k.tube("c.wool" if j == 8 else "c.black", Kit.bend(PackedVector3Array([W(u, 0.10 if j == 8 else end, -q * 0.6), W(u + 0.012 * sin(h * 2.0 + j), 0.62, -q), W(u, 0.955, -q * 0.8), W(u, 1.000, 0.0), W(u, 0.955, q * 0.8), W(u - 0.012 * sin(h + j), 0.55, q), W(u, 0.12 if j == 8 else end, q * 0.6)]), 0.05), 0.021, 6, true)
 	k.sol_box(0.0, -0.1, -0.05, VAT_R, 1.05, 0.05)
 	k.pop()
+	_strokes(k, th0, dth, rise)
 	for j in 40:      # what keeps one in
 		var a := TAU * (j + 0.5) / 40.0
 		var y0 := DOWN if absf(wrapf(a, -PI, PI)) > gap else DOWN + 2.6
@@ -381,6 +390,30 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	z.add_child(mi)
+
+
+## half way down the vat somebody has kept count, in chalk: a stroke for whoever goes down to be dipped, one across it when he comes up. Sixty-one strokes, the oldest
+## highest; three have nothing across them; and at the end of the row is one across that lies on none
+static func _strokes(k: Kit, th0: float, dth: float, rise: float) -> void:
+	var q := k.part("vatmarks", 40.0)
+	var stave := TAU / 48.0
+	for j in 62:
+		var row := j / 31
+		var i := j % 31
+		var a := (11.5 - i / 3) * stave - (i % 3 - 1) * 0.036
+		var r := VAT_R * cos(stave * 0.5) / cos(fposmod(a, stave) - stave * 0.5) - 0.004
+		var y: float = DOWN + rise * (a + TAU * 2.0 - th0) / dth + (1.44 if row == 0 else 1.17) + 0.03 * (P.h1(j, 91) - 0.5)
+		q.push(Kit.radial(a, y, 0.0))
+		var lean := 0.022 * (P.h1(j, 92) - 0.5)
+		var h := 0.062 + 0.018 * P.h1(j, 93)
+		if j < 61:
+			q.quad("n.lime", W(r, h, lean - 0.0055), W(r, h, lean + 0.0045), W(r, -h, -lean + 0.0030), W(r, -h, -lean - 0.0030), W(-1, 0, 0))
+		if not j in [17, 40, 58]:
+			var up := 0.016 * (P.h1(j, 94) - 0.5)
+			var w := 0.028 + 0.012 * P.h1(j, 95)
+			q.quad("n.lime", W(r - 0.0015, 0.0045 + up, -w), W(r - 0.0015, 0.0035 - up, w), W(r - 0.0015, -0.0030 - up, w), W(r - 0.0015, -0.0045 + up, -w), W(-1, 0, 0))
+		q.pop()
+	k.put("vatmarks", Transform3D.IDENTITY)
 
 
 # ------------------------------------------------------------------ the Quiet
@@ -662,7 +695,7 @@ static func _still(z: Node3D, k: Kit) -> void:
 	var a := W(18.0, 0, -4.6)
 	var b := W(26.6, 5.2, 4.6)
 	var at := {"at": V(22.3, 0)}
-	k.wall("n.lime", V(18.0, -4.6), V(18.0, 4.6), 1.05, 0.0, 5.2, [{"s": 4.6, "w": 1.4, "h": 2.3}, {"s": 1.6, "w": 0.62, "h": 0.62, "y": 2.79}], at.merged({"back": true, "backkey": "n.tar"}))      # (through the hole the horn comes by one sees it from the cave)
+	k.wall("lime.dip", V(18.0, -4.6), V(18.0, 4.6), 1.05, 0.0, 5.2, [{"s": 4.6, "w": 1.4, "h": 2.3}, {"s": 1.6, "w": 0.62, "h": 0.62, "y": 2.79}], at.merged({"back": true, "backkey": "n.tar"}))      # (through the hole the horn comes by one sees it from the cave)
 	k.wall("n.lime", V(26.6, -4.6), V(26.6, 4.6), 0.4, 0.0, 5.2, [], at)
 	if not k.has_part("blindstill"):      # (the ring's nine lamps know the Guest and the rocks, not this wall)
 		var bl := k.part("blindstill", 0.0)
@@ -670,12 +703,14 @@ static func _still(z: Node3D, k: Kit) -> void:
 			bl.bx("n.tar", 17.46, q[1], q[0], 17.52, q[3], q[2], 0.0)
 		k.stands("blindstill")
 		k.put("blindstill", Transform3D.IDENTITY)
-	k.wall("n.lime", V(18.0, -4.6), V(26.6, -4.6), 0.4, 0.0, 5.2, [], at)
-	k.wall("n.lime", V(18.0, 4.6), V(26.6, 4.6), 0.4, 0.0, 5.2, [], at)
+	k.wall("lime.dip", V(18.0, -4.6), V(26.6, -4.6), 0.4, 0.0, 5.2, [], at)
+	k.wall("lime.dip", V(18.0, 4.6), V(26.6, 4.6), 0.4, 0.0, 5.2, [], at)
 	var poly := PackedVector2Array([V(a.x, a.z), V(b.x, a.z), V(b.x, b.z), V(a.x, b.z)])
-	k.flat("n.flag", poly, 0.0)
+	k.flat("n.flag", PackedVector2Array([V(a.x, a.z), V(GUT[0], a.z), V(GUT[0], b.z), V(a.x, b.z)]), 0.0)
+	k.flat("n.flag", PackedVector2Array([V(GUT[1], a.z), V(b.x, a.z), V(b.x, b.z), V(GUT[1], b.z)]), 0.0)
+	_gutter(k, a.z, b.z)
 	k.sol_floor(PackedVector2Array([V(16.0, a.z), V(b.x, a.z), V(b.x, b.z), V(16.0, b.z)]), 0.0, 0.5)
-	k.flat("n.lime", poly, 5.2, false)
+	k.flat("lime.dip", poly, 5.2, false)
 	for j in 5:
 		var x := 19.4 + 1.6 * j
 		k.bx("n.beam", x - 0.11, 4.92, a.z, x + 0.11, 5.2, b.z, 0.02, "tsn")
@@ -692,6 +727,13 @@ static func _still(z: Node3D, k: Kit) -> void:
 		k.bx("n.stone", q[0], 0.30, q[1], q[2], 0.80, q[3], 0.02, "b")
 	k.pop()
 	k.sol_box(19.35, 0.0, -4.22, 20.35, 0.82, -1.88)
+	k.push(k.at(W(20.10, 0.0, -2.75), 0.6))      # (it is carried from here to the table, and to the wall)
+	k.flat("stain.dip", Beds.rect(-1.75, -1.75, 1.75, 1.75), 0.004)
+	k.pop()
+	for q: Array in [[21.35, -1.75, 0.55], [22.3, -1.55, 0.9], [23.6, -1.7, 0.5], [24.4, -2.1, 0.75], [24.1, 0.9, 0.6]]:
+		k.push(k.at(W(q[0], 0.0, q[1]), q[0] * 3.0).scaled_local(Vector3(q[2], 1.0, q[2])))
+		k.flat("stain.drip", Beds.rect(-0.42, -0.42, 0.42, 0.42), 0.004)
+		k.pop()
 	tr.quad("water.deep", W(-0.36, 0, 1.03), W(0.36, 0, 1.03), W(0.36, 0, -1.03), W(-0.36, 0, -1.03), Vector3.UP)
 	z.call("mover", "Trough", tr, k.at(W(19.85, 0.66, -3.05)))
 	# eight coats, and the ninth
@@ -702,6 +744,10 @@ static func _still(z: Node3D, k: Kit) -> void:
 		k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(26.50, 1.98, zc)))
 		_coat(k, "void" if j < 8 else "c.wool", j)
 		k.pop()
+		if j < 8:      # (and what has run out of it, on the floor)
+			k.push(k.at(W(26.32 + 0.05 * sin(j * 1.9), 0.0, zc + 0.05 * sin(j * 3.1)), j * 1.7))
+			k.flat("stain.drip", Beds.rect(-0.42, -0.42, 0.42, 0.42), 0.004)
+			k.pop()
 	# shelves of phials, empty and full
 	k.push(k.at(W(24.0, 0, -4.6)))
 	for y: float in [0.92, 1.42, 1.92]:
@@ -742,6 +788,27 @@ static func _still(z: Node3D, k: Kit) -> void:
 		k.lathe("n.iron", PackedVector2Array([V(0.160, 0.07), V(0.170, 0.07), V(0.175, 0.11), V(0.165, 0.11)]), 18)
 		k.lathe("water.deep" if j < 2 else "n.tar", PackedVector2Array([V(0.176, 0.27), V(0.0, 0.27)]), 18)
 		k.pop()
+
+
+## a gutter in the floor, a long step from the coats, with nine wicks in it and a grating over it: what light there is comes out of the ground, and goes to the one
+## white wall. Eight times it does not come back
+const GUT := [25.06, 25.30]
+
+
+static func _gutter(k: Kit, z0: float, z1: float) -> void:
+	var x0: float = GUT[0]
+	var x1: float = GUT[1]
+	k.quad("n.stone", W(x0, 0, z1), W(x0, 0, z0), W(x0, -0.26, z0), W(x0, -0.26, z1), Vector3.RIGHT)
+	k.quad("n.stone", W(x1, 0, z0), W(x1, 0, z1), W(x1, -0.26, z1), W(x1, -0.26, z0), Vector3.LEFT)
+	k.flat("n.tar", Beds.rect(x0, z0, x1, z1), -0.26)
+	for g: float in [x0 - 0.028, x1 - 0.004]:
+		k.bx("n.iron", g, -0.02, z0, g + 0.032, 0.007, z1, 0.0, "bsn")
+	var n := int((z1 - z0) / 0.092)
+	for j in n + 1:
+		var z := lerpf(z0 + 0.03, z1 - 0.03, float(j) / n)
+		k.bx("n.iron", x0, -0.022, z - 0.008, x1, 0.005, z + 0.008, 0.0, "we")
+	for j in 9:
+		O.light_butter(k, W((x0 + x1) * 0.5, -0.26, -3.84 + 0.96 * j), j * 1.3, 1.25)
 
 
 static func _phial(k: Kit, full: bool) -> String:
@@ -911,7 +978,7 @@ static func _deck(z: Node3D, k: Kit) -> void:
 	for b: float in [-0.23, 0.23]:
 		k.tube("n.pale", PackedVector3Array([W(1.32, 0.0, b), W(0.88, DECK + 0.95, b)]), 0.028, 8, true)
 		P.pole(k, W(1.32, 0.0, b), W(1.157, 2.1, b), 0.03)
-	for j in 17:
+	for j in 18:
 		var y := 0.28 + 0.29 * j
 		var xx := lerpf(1.32, 0.88, y / (DECK + 0.95))
 		k.tube("n.pale", PackedVector3Array([W(xx, y, -0.23), W(xx, y, 0.23)]), 0.016, 6)
@@ -995,8 +1062,8 @@ static func _about(z: Node3D, k: Kit) -> void:
 
 # ------------------------------------------------------------------ light
 static func _light(z: Node3D) -> void:
-	z.call("omni", W(22.6, 2.45, 0.9), WARM, 2.4, 8.0, {"shadow": true, "cube": true, "att": 0.9, "fog": 0.0, "spec": 0.4, "bias": 0.03})      # (under its bowl: from above, the bowl kept all of the floor and the coats in the dark)
-	z.call("omni", W(22.6, 3.45, 0.9), WARM, 0.8, 3.6, {"att": 0.8, "fog": 0.0, "spec": 0.0})      # (and what goes up from it, to the beams)
+	z.call("omni", W(22.6, 2.45, 0.9), WARM, 0.95, 8.0, {"shadow": true, "cube": true, "att": 0.9, "fog": 0.0, "spec": 0.4, "bias": 0.03})      # (under its bowl: from above, the bowl kept all of the floor and the coats in the dark)
+	z.call("omni", W(22.6, 3.45, 0.9), WARM, 0.4, 3.6, {"att": 0.8, "fog": 0.0, "spec": 0.0})      # (and what goes up from it, to the beams)
 	# (the ring's eight lamps see nothing but the Guest, the horn and the platform in their way: this keeps them out of the last room, but for its door)
 	for q: Array in [[-5.2, -0.75, 0.0, 5.4], [0.75, 5.2, 0.0, 5.4], [-0.75, 0.75, 2.3, 5.4]]:
 		var bx := BoxMesh.new()
@@ -1009,9 +1076,9 @@ static func _light(z: Node3D) -> void:
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		no.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		z.add_child(no)
-	z.call("omni", W(23.1, 1.1, -0.2), WARM, 0.7, 3.4, {"fog": 0.0, "spec": 0.4})
-	z.call("omni", W(25.5, 0.75, -0.6), WARM, 0.6, 3.2, {"fog": 0.0, "spec": 0.2})      # low by the coats: they are holes, and one sees a hole by what is round it
-	z.call("omni", W(20.95, 2.25, -2.0), WARM, 0.8, 3.2, {"fog": 0.0, "spec": 0.5})      # and by the horn's mouth
+	z.call("omni", W(23.1, 1.1, -0.2), WARM, 0.45, 3.4, {"fog": 0.0, "spec": 0.4})
+	z.call("area", W((float(GUT[0]) + float(GUT[1])) * 0.5, 0.012, 0.0), W(0.62, 1.0, 0.0), 8.6, 0.20, WARM, 5.2, 7.0, {"att": 1.0, "fog": 0.0, "spec": 0.0})      # the gutter: the coats are holes, and one sees a hole by what is round it
+	z.call("omni", W(20.95, 2.25, -2.0), WARM, 0.95, 3.4, {"fog": 0.0, "spec": 0.3})      # and by the horn's mouth
 	z.call("spot", W(17.6, 2.15, 0.0), W(13.0, 0.0, 0.3), WARM, 2.2, 7.5, 34.0, {"att": 0.9, "fog": 0.25, "spec": 0.4})      # what comes out of its door
 	z.call("omni", MID + W(0, -3.6, 0), Color(1.0, 0.06, 0.04), 0.35, 7.5, {"att": 1.0, "fog": 0.10, "spec": 0.2, "name": "Under"})
 	z.call("bounce", W(0, 4.0, 0), W(35.6, 33.4, 35.6), {"energy": 1.0, "prop": 0.7, "without": ["flame", "water.deep"]})
@@ -1233,7 +1300,7 @@ static func _uses(z: Node3D, k: Kit, S: Dictionary) -> void:
 			return true, {"reach": 3.0, "toward": MID, "view": true, "wide": 1.3, "box": [-2.4, 1.6, -2.4, 2.4, 6.4, 2.4], "until": func() -> bool: return gone.call() or float(S["eyes"]) >= 0.0})
 	# the ring
 	var dk := _deck_at()
-	var at_ring := dk * W(-0.75, DECK + 1.35, 0)
+	var at_ring := dk * W(-0.75, HANDS, 0)
 	z.call("use", at_ring, "Push it back", func(_c: Dictionary) -> bool:
 		ring.call("push", 60.0)
 		host.call("sound", "deep.push", z.to_global(at_ring), 1.0)

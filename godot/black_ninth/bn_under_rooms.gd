@@ -54,6 +54,13 @@ static func materials(m: Object) -> void:
 		var q: Array = WORK[j]
 		if not (m.get("added") as Dictionary).has("x.cell%d" % j):
 			m.call("add", "x.cell%d" % j, BnMats.lattice(m, q[0], q[1], q[2], q[3]))
+	if not (m.get("added") as Dictionary).has("wheels"):
+		var s := ShaderMaterial.new()
+		s.shader = load("res://black_ninth/shaders/bn_hand.gdshader")
+		s.set_shader_parameter("prints", BnMats.sheet("wheels"))
+		s.set_shader_parameter("cells", 8.0)
+		s.set_shader_parameter("k", 0.86)
+		m.call("add", "wheels", {"mat": s, "cast": false, "gi": Color(0, 0, 0)})
 	BnMats.variant(m, "n.earth", "lentil", {"tint": "8c5a32", "gain": 0.9, "rough_add": -0.1})
 	BnMats.variant(m, "n.lime", "salt", {"tint": "d6d0c6", "gain": 1.05})
 	BnMats.variant(m, "n.lime", "wash.cell", {"tint": "a89f8e", "gain": 0.85, "macro_k": 0.4})
@@ -226,7 +233,7 @@ static func _bowl(k: Kit, p: Vector3, r := 0.085, key := "n.bas.b") -> void:
 
 
 ## I. where one wakes after the tea
-static func _tea(z: Node3D, k: Kit, _host: Node) -> void:
+static func _tea(z: Node3D, k: Kit, host: Node) -> void:
 	k.put(Beds.pallet(k, 1, "c.wool"), k.at(W(-1.35, 0.0, -4.14)))
 	k.sol_box(-2.27, 0.0, -4.5, -0.43, 0.34, -3.78)
 	k.put(P.stool(k), k.at(W(0.35, 0.0, -4.2)))
@@ -242,6 +249,93 @@ static func _tea(z: Node3D, k: Kit, _host: Node) -> void:
 	k.put(P.tag(k), k.at(W(-1.2, 1.62, -4.50)))
 	var f := frame(0)
 	z.set_meta("cell", [f * W(-0.75, 0.02, -2.75), -90.0])
+	_wheels(z, k, host, f)
+
+
+## Whoever wakes in here draws the wheel on the wall sooner or later, to see whether he still knows how it goes: thirty-one of them, by six hands or so. And into
+## every one somebody has put a ninth spoke, plumb, by night. One may draw it too, and then go away for a while.
+const WHEELS := 31
+const MINE := Vector3(0.98, 1.36, 0.44)      # x and y on the back wall of one's own, and how large
+
+
+static func _wheels(z: Node3D, k: Kit, host: Node, f: Transform3D) -> void:
+	var placed: Array = [[0, -1.2, 1.62, 0.17], [0, MINE.x, MINE.y, MINE.z * 0.62]]      # [wall, along it, height, radius]: the peg with its tag; and one's own
+	var rows: Array = []
+	var ninth: Array = []
+	var i := 0
+	while rows.size() < WHEELS and i < 900:
+		i += 1
+		var wall: int = [0, 0, 0, 1, 1, 2][int(h1(i, 1) * 6.0)]      # (the back one, the one on the right, and the one by the pallet)
+		var along: float = [lerpf(-2.32, 2.32, h1(i, 2)), lerpf(-4.25, -0.9, h1(i, 2)), lerpf(-4.3, -2.3, h1(i, 2))][wall]
+		var y := 0.42 + 1.55 * (h1(i, 3) + h1(i, 4)) * 0.5 + (0.25 if wall == 0 and along > -0.3 else 0.0)      # (from a pallet one draws low)
+		var size := 0.20 + 0.34 * h1(i, 5) * h1(i, 6)
+		var free := true
+		for q: Array in placed:
+			if int(q[0]) == wall and V(float(q[1]) - along, float(q[2]) - y).length() < float(q[3]) + size * 0.47:
+				free = false
+				break
+		if not free:
+			continue
+		placed.append([wall, along, y, size * 0.47])
+		var g: Transform3D = f * _on_wall(wall, along, y, size)
+		var hand := int(h1(i, 7) * 6.0)
+		rows.append([g * Transform3D(Basis(Vector3.BACK, 0.22 * (h1(i, 8) - 0.5)), Vector3.ZERO), Color(0.030, 0.027, 0.025), Color((hand + 0.5) / 8.0, 0.15 + 0.75 * h1(i, 9), h1(i, 10), 1.0)])
+		ninth.append([g.translated_local(W(0, 0, 0.001 / size)), Color(0.0040, 0.0034, 0.0056), Color((6.5 if h1(i, 11) < 0.5 else 7.5) / 8.0, 1.0, h1(i, 12), 1.0)])
+	_drawn(z, "Wheels0", rows)
+	_drawn(z, "Ninths0", ninth)
+	var at: Transform3D = f * _on_wall(0, MINE.x, MINE.y, MINE.z)
+	var mine := _drawn(z, "MyWheel", [[at * Transform3D(Basis(Vector3.BACK, -0.05), Vector3.ZERO), Color(0.022, 0.020, 0.019), Color(0.5 / 8.0, 0.95, 0.37, 1.0)]])
+	var theirs := _drawn(z, "MyNinth", [[at.translated_local(W(0, 0, 0.001 / MINE.z)), Color(0.0040, 0.0034, 0.0056), Color(6.5 / 8.0, 1.0, 0.61, 1.0)]])
+	mine.visible = bool(host.call("has", "wheel.drawn"))
+	theirs.visible = bool(host.call("has", "wheel.ninth"))
+	k.tube("n.tar", PackedVector3Array([W(0.415, 0.449, -4.155), W(0.495, 0.449, -4.095)]), 0.0085, 6, true)
+	z.call("use", f * W(0.455, 0.50, -4.12), "Draw the wheel", func(_c: Dictionary) -> bool:
+		host.call("set_flag", "wheel.drawn")
+		host.call("set_flag", "wheel.at", float(host.get("sim_day")) * 24.0 + float(host.get("sim_hour")))
+		mine.visible = true
+		host.call("sound", "paper", at.origin if not z.is_inside_tree() else z.global_transform * at.origin, 0.7)
+		host.call("toast", "The wheel", "A rim, a hub, and four strokes through the middle, which makes eight. One has drawn it so often that the hand does it by itself.\n\nIt turns with the sun. One looks at the others, and adds a small arrow.", 7.0)
+		return true, {"kind": "use", "reach": 1.8, "name": "A piece of charcoal", "sub": "A great many people have held it", "until": func() -> bool: return bool(host.call("has", "wheel.drawn")), "box": P.boxed(f, AABB(W(0.40, 0.435, -4.18), W(0.115, 0.035, 0.11)))})
+	z.call("tick", func(_dt: float) -> void:      # (when one is well away from it, or has been for half an hour)
+		if theirs.visible or not mine.visible:
+			return
+		var eye: Vector3 = z.global_transform.affine_inverse() * (host.call("eye_feet") as Vector3)
+		var ago := float(host.get("sim_day")) * 24.0 + float(host.get("sim_hour")) - float(host.call("flag", "wheel.at", 0.0))
+		if eye.distance_to(f.origin) > 8.0 and ago > 0.15:
+			host.call("set_flag", "wheel.ninth")
+			theirs.visible = true)
+
+
+## a place on one of a cell's walls (0 the back, 1 the right, 2 the left), as large as s, looking into the room
+static func _on_wall(wall: int, along: float, y: float, s: float) -> Transform3D:
+	var g: Transform3D = [Transform3D(Basis.IDENTITY, W(along, y, -4.597)), Transform3D(Basis(Vector3.UP, -PI * 0.5), W(2.597, y, along)), Transform3D(Basis(Vector3.UP, PI * 0.5), W(-2.597, y, along))][wall]
+	return g * Transform3D(Basis.from_scale(Vector3.ONE * s), Vector3.ZERO)
+
+
+## what is drawn on a wall: one draw call. rows: [where, colour, which of the eight pictures and how black]
+static func _drawn(z: Node3D, name: String, rows: Array) -> MultiMeshInstance3D:
+	var mesh := QuadMesh.new()
+	mesh.size = V(1.0, 1.0)
+	mesh.material = (z.get("mats") as Object).call("mat", "wheels")
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = mesh
+	mm.instance_count = rows.size()
+	for j in rows.size():
+		mm.set_instance_transform(j, rows[j][0])
+		mm.set_instance_color(j, rows[j][1])
+		mm.set_instance_custom_data(j, rows[j][2])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = name
+	mi.multimesh = mm
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.visibility_range_end = 40.0
+	z.add_child(mi)
+	return mi
 
 
 ## II. the bags of everybody who has had tea here

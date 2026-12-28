@@ -341,6 +341,14 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 			(c as VisualInstance3D).layers |= Kit.STANDS
 	var st := {"a": 0.35, "v": 1.0, "to": 1.0, "t": 0.0}
 	z.set_meta("wheel", st)
+	var through: Array = []      # (what it and its nine shadows are seen through from elsewhere: the way out to the kora in the north, the great door, the two small ones)
+	for x: float in [-3.2, 0.0, 3.2]:
+		for y: float in [0.6, 3.4, 6.6]:
+			through.append(Vector3(x, y, -14.2))
+			through.append(Vector3(x * 0.65, y, 31.0))
+	for s: float in [-1.0, 1.0]:
+		for y: float in [0.5, 1.6, 2.6]:
+			through.append(Vector3(s * 13.8, y, 25.5))
 	var air := _spokes(z)
 	z.call("tick", func(dt: float) -> void:
 		if float(st["t"]) > 0.0:
@@ -349,6 +357,8 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 				st["to"] = 1.0
 				host.call("sound", "chain", z.transform * HUB, 0.8)
 		st["v"] = move_toward(float(st["v"]), float(st["to"]), dt * 0.5)
+		if float(st["v"]) == 0.0 or not bool(z.call("watched", through)):
+			return      # (it waits until somebody looks. Nobody has ever caught it at it)
 		st["a"] = fposmod(float(st["a"]) + dt * 0.105 * float(st["v"]), TAU)
 		n.transform = Transform3D(Basis(Vector3.BACK, float(st["a"])), HUB)
 		if air != null:

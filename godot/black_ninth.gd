@@ -494,6 +494,15 @@ func _on_batch_hook(j: Dictionary) -> void:
 		sky.hour = float(j["hour"])
 
 
+## (a picture's "do") the deep: which of the ring's sockets goes by the platform just now (8 the empty one, 8.5 between it and the next)
+func do_low(k := 8.0) -> void:
+	if zones.has("deep"):
+		var ring := ((zones["deep"] as Node3D).get_meta("deep") as Dictionary)["ring"] as Node3D
+		ring.set("turn", -TAU / 9.0 * k)
+		ring.set("speed", 0.0)      # (and there it stays: while a picture is made ready it would go on by half a socket)
+		ring.call("push", 1.0e6)
+
+
 ## (a picture's "do")
 func do_mask_on() -> void:
 	wear_mask(true)

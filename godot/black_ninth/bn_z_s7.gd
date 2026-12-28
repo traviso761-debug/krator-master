@@ -256,6 +256,9 @@ static func _shutters(z: Node3D, k: Kit, xf: Transform3D, w: float, h: float, le
 		q.pop()
 		var hx := xf * Transform3D(Basis.IDENTITY, W(s * (w * 0.5 - 0.01), 0, 0.03))
 		leaves.append([z.call("mover", "%s%s" % [nm, "L" if s < 0.0 else "R"], q, hx), hx, s])
+		for c: Node in (leaves[-1][0] as Node3D).get_children():      # (the wind never leaves them alone: with a shadow, five lamps would draw the storey again in every frame)
+			if c is GeometryInstance3D:
+				(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var st := {"t": lean * 7.0}
 	z.call("tick", func(dt: float) -> void:
 		st["t"] = float(st["t"]) + dt

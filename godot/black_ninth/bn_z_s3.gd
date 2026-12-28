@@ -1172,6 +1172,9 @@ static func _balance(z: Node3D, k: Kit) -> void:
 	k.pop()
 	var home := k.at(foot + W(0, 0.30, 0), 0.35)
 	var small: Node3D = z.call("mover", "SmallBalance", sb, home)
+	for c: Node in small.get_children():      # (half a metre of wire that never quite stops: its shadow would have the whole room's drawn again in every frame)
+		if c is GeometryInstance3D:
+			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var sw := {"a": 0.05, "t": 0.0}
 	z.call("tick", func(dt: float) -> void:
 		sw["t"] = float(sw["t"]) + dt

@@ -727,6 +727,8 @@ func _as_if(name: String) -> void:
 	for q: Array in stretches:
 		for h: String in by.get(q[0], []):
 			host.call("set_flag", "paid." + h)
+		if q[0] == "yard":
+			host.call("set_flag", "hands.soot")
 		if q[0] == "s7":
 			host.call("set_flag", "ladder.down")
 		if q[0] == "deep":

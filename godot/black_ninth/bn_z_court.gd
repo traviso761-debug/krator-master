@@ -40,7 +40,7 @@ const NOTES := [
 		"text": "*No. 485.* These are not dead. That would be another board.\n\nThey are out, that is all. The one on the left has been out for thirty-one years, and his soup is still counted."},
 	{"kind": "read", "id": "gatebook", "name": "The clerk's book", "say": "Read the clerk's book", "sub": "Who goes out on the left, who came back on the right", "p": Vector3(4.75, 1.4, 42.0), "toward": Vector3(3.86, 1.09, 42.3), "reach": 1.7, "box": [3.52, 1.05, 41.92, 4.20, 1.17, 42.68], "title": "Out, and back", "hand": true,
 		"note": "He writes with the right hand when he thinks that nobody is looking. I have not put that down anywhere.", "pages": ["*Sanḍē, 22.* Twelve and their mounts. Six, by the ropes, without. *Remark:* nobody saw the six.\n\n*Manḍē, 9.* One old man with a broom, to sweep before the gate.\n*Manḍē, 9 and a half.* The same, back.\n*Manḍē, 10.* The same, out. *Remark:* he was not out in between. I looked.",
-			"*Ṭyūsḍē, 4 and a half.* Twelve and their mounts, and nine mounts that were not theirs. Six, by the ropes. *Remark:* seven, by the ropes. I have written six, as I was told that it was six.\n\n*The same.* One rug merchant, carried. He asked for a receipt.",
+			"*Ṭyūsḍē, before 1.* Six, by the ropes. *Remark:* seven, by the ropes. I have written six, as I was told that it was six.\n*Ṭyūsḍē, 4 and a half.* Twelve and their mounts, and nine mounts that were not theirs.\n\n*The same.* One rug merchant, carried. He asked for a receipt.",
 			"*Whoever comes in as a guest* is written down on the left, because one supposes that he will go out.\n\nThere is a line here with one's own name on it. The ink is dry. On the right there is a small dot in pencil, where one would sign."]},
 	{"kind": "look", "id": "holes", "name": "No. 486", "say": "Look into the pigeonholes", "sub": "What is taken off people at the gate", "p": Vector3(8.4, 1.5, 40.6), "toward": Vector3(10.1, 1.0, 40.4), "reach": 2.2, "box": [9.95, 0.40, 38.4, 10.42, 1.94, 42.0], "tag": [9.96, 2.60, 41.90, -90.0],
 		"text": "*No. 486. What one cannot bring in.* Shoes that squeak. Wheels for the hand, if they turn the usual way. Bread from home. Letters to be sent on, which have not been. The face of a nurse, brought by a man who had heard about the house and wanted to please.\n\nIt is all given back when one leaves. I have asked to be shown an example."},
@@ -74,7 +74,9 @@ const NOTES := [
 	{"kind": "look", "id": "stones", "name": "No. 497", "say": "Look at the stone", "sub": "There are twelve, each with a ring", "p": Vector3(-18.9, 1.5, 11.5), "toward": Vector3(-18.9, 0.4, 9.6), "reach": 2.0, "box": [-19.25, 0.0, 9.2, -18.55, 0.95, 10.0], "tag": [-18.70, 0.66, 9.86, 0.0],
 		"text": "*No. 497. Stones for horses, twelve.* They ask for a horse that will stand. Any fool can get one that will go.\n\nThere are twelve, and it is a house that likes nine. I have asked. Twelve is what fits through the gate before somebody down there wakes up."},
 	{"kind": "look", "id": "stair", "name": "Forty-two steps", "say": "Look up the stair", "sub": "They are a little too high, all of them", "p": Vector3(0.0, 1.6, 17.0), "toward": Vector3(0.0, 4.2, 5.0), "reach": 2.0, "view": true, "box": [-4.0, 0.4, 0.4, 4.0, 7.2, 12.9],
-		"text": "Forty-two, and each of them two fingers higher than one's knee expects. By the thirtieth one is looking at one's feet, which is where they like a guest to look when he comes up into the light.\n\nThe two at the top are lions. They were told to look welcoming and have been doing their best."},
+		"text": "Forty-two, and each of them two fingers higher than one's knee expects. Half way there is a landing, for thinking better of it. By the thirty-fifth one is looking at one's feet, which is where they like a guest to look when he comes up into the light.\n\nThe two at the top are lions. They were told to look welcoming and have been doing their best."},
+	{"kind": "look", "id": "sticks", "name": "No. 518", "say": "Look at the sticks", "sub": "Whoever goes on leaves his here", "p": Vector3(2.7, 5.1, 6.9), "toward": Vector3(3.75, 4.6, 6.9), "reach": 1.9, "wide": 0.9, "box": [3.36, 3.52, 6.18, 4.25, 5.75, 7.62], "tag": [3.785, 4.44, 7.52, -90.0],
+		"text": "*No. 518. Sticks, twenty-four, a parasol and an oar.* It is put to one that a guest should come up by himself. The fifth from the left had a sword in it, and so had the tenth.\n\nThree have been asked for again. I have spoken to everybody in this house about the oar."},
 	{"kind": "look", "id": "carts", "name": "No. 498", "say": "Look at the carts", "sub": "There is no way up here for a cart", "p": Vector3(28.5, 1.5, 4.7), "toward": Vector3(30.6, 0.8, 3.0), "reach": 2.0, "box": [29.0, 0.0, 1.6, 32.2, 1.7, 4.4], "tag": [29.55, 0.92, 3.62, 20.0],
 		"text": "*No. 498. Carts, two.* They were taken apart at the foot of the stair, carried up on eight backs and put together again in the yard. Then somebody asked what for.\n\nThey are very good carts."},
 	# what they are owed
@@ -167,7 +169,7 @@ const HINTS := {
 ## [what, x, y, z, yaw, what is under its name, how many]
 const LIES := [
 	["quill", -15.32, 7.016, -21.42, 40.0, "Among eight others", 1],
-	["dice", -39.440, 0.460, 24.420, 20.0, "Somebody was winning", 1],
+	["dice", -39.440, 0.460, 24.220, 20.0, "Somebody was winning", 1],
 	["candle", 7.42, 0.0, 44.40, 70.0, "The clerk's, for the late book", 2],
 	["scarf", -45.12, 0.375, 22.45, 30.0, "It has been folded very small, and it is not his", 1],
 	["tea", 14.62, 0.0, 3.05, 20.0, "It has fallen off a bale. It says nothing on it", 1],

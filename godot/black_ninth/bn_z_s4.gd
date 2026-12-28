@@ -86,6 +86,8 @@ const NOTES := [
 		"text": "There were nine. This one turned out to be tea."},
 	{"kind": "look", "id": "flags", "name": "Black prayer flags", "say": "Look at the flags", "sub": "On the outside stair", "p": Vector3(-10.4, 1.7, 13.9), "toward": Vector3(-9.4, 2.4, 14.8), "reach": 2.6, "view": true, "box": [-11.3, 1.9, 14.4, -7.3, 2.75, 14.9],
 		"text": "Below, in the villages, one writes a prayer on a flag, and the wind says it over until the cloth is gone.\n\nHere one writes a name."},
+	{"kind": "look", "id": "prints", "name": "Two feet", "say": "Look at the snow", "sub": "Side by side, by the rail", "p": Vector3(6.42, 8.6, 13.25), "toward": Vector3(6.42, 7.06, 14.18), "reach": 1.5, "box": [6.20, 7.0, 13.95, 6.64, 7.12, 14.36],
+		"text": "Somebody has stood here, looking at the road, long enough to melt it to the boards. No step leads there, and none leads away.\n\nI asked the boy who sweeps this stair. He said that he sweeps this stair, and that he would have seen."},
 	{"kind": "look", "id": "ring", "name": "A ring in the wall", "say": "Look at the ring", "sub": "It is worn as thin as a finger", "p": Vector3(-10.3, 1.2, 13.4), "toward": Vector3(-11.1, 0.7, 13.0), "reach": 1.7, "box": [-11.25, 0.0, 12.78, -10.45, 1.05, 13.35],
 		"text": "For the ropes. Twenty-six metres, in the dark, in felt shoes. The herb monk says that in all these years they have never trodden on one of his pots."},
 ]
@@ -555,6 +557,8 @@ static func _case(z: Node3D, k: Kit) -> void:
 		yaw.append(PI + 0.4 * sin(j * 2.0))
 	var t := [0.0]
 	z.call("tick", func(dt: float) -> void:
+		if not bool(z.call("watched", [])):
+			return      # (they do not turn their heads after somebody who is on another storey)
 		t[0] = float(t[0]) + dt
 		var eye: Vector3 = z.transform.affine_inverse() * (host.call("eye_feet") as Vector3)
 		var near := absf(eye.x) < 12.0 and absf(eye.z) < 16.0 and eye.y > -1.0 and eye.y < 5.0
@@ -1085,10 +1089,75 @@ static func outside(k: Kit, tread := "n.worn4") -> void:
 		k.face("n.slate", PackedVector3Array([W(a - o, ty, back), W(a - o, ty, out + o), W(a - o * 0.2, ty + 0.62, back)]), W(-0.95, 0.3, 0).normalized())
 		k.face("n.slate", PackedVector3Array([W(b + o, ty, out + o), W(b + o, ty, back), W(b + o * 0.2, ty + 0.62, back)]), W(0.95, 0.3, 0).normalized())
 		k.put(O.hexlamp(k, 0.30, 0.15, 0.30, "p.oil"), k.at(W([-9.85, -5.6, -1.52, 5.95][j], y, 13.75)))
+	_snow(k)
 	# prayer flags, and one that is only waiting for a hand
 	O.flags(k, W(-11.2, 2.55, z1 + 0.30), W(-7.45, 2.60, z1 + 0.30), 0.22, {"gap": 0.40, "w": 0.32, "h": 0.30})
 	O.flags(k, W(-7.2, 4.75, z1 + 0.30), W(-3.6, 4.95, z1 + 0.30), 0.35, {"gap": 0.40, "w": 0.32, "h": 0.30})
 	O.flags(k, W(0.40, 9.2, z1 + 0.32), W(7.5, 9.2, z1 + 0.32), 0.55, {"gap": 0.46, "w": 0.36, "h": 0.32})
+
+
+## what the wind has left on the open side of every step, and against the rail of the upper landing: a lamp by night wants something pale to lie on, or a black stair
+## is a hole with a rail. In the drift up there are the prints of two feet, side by side, toes to the rail; and none that lead to them
+static func _snow(k: Kit) -> void:
+	var nm := "snow4"
+	if not k.has_part(nm):
+		var p := k.part(nm, 70.0)
+		var rows: Array = []
+		for r in 7:
+			var u := 1.0 - r / 6.0      # (1 where it ends, 0 at the rail)
+			var row := PackedVector3Array()
+			for c in 6:
+				var x: float = [0.0, 0.06, 0.20, 0.45, 0.75, 1.0][c]
+				var lip: float = [0.0, 0.70, 0.96, 1.0, 1.06, 1.14][c]
+				row.append(W(x, (0.060 * pow(1.0 - u, 1.7)) * lip * (1.0 + 0.16 * sin(x * 4.0 + r)) + (0.003 if r > 0 else -0.004), -u * (0.88 + 0.12 * sin(x * 5.0 + 0.6))))
+			rows.append(row)
+		p.sheet("n.snow", rows, false, -1.0)
+		k.shadeless(nm)
+	var rz: float = SZ[1] - 0.015
+	for f: Array in [[FX, 0.0, 0], [MIDX + LAND, 3.5, 21]]:
+		for j in 21:
+			var a := h1(j + int(f[2]), 401)
+			if a > 0.10:
+				k.put(nm, Transform3D(Basis.from_scale(W(RUN, 0.65 + 0.85 * a, 0.20 + 0.46 * h1(j + int(f[2]), 403))), W(float(f[0]) + RUN * j, float(f[1]) + RISE * (j + 1), rz)))
+	_drift(k, MIDX + 0.02, MIDX + LAND - 0.02, 3.5, rz, 0.46, 0.08, 2.0)
+	_drift(k, TOP_SNOW[0], TOP_SNOW[1], 7.004, rz, TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4])
+	for sx: float in [-1.0, 1.0]:      # (two soles: what is under the snow is the boards)
+		var q := PackedVector3Array()
+		for e: Array in [[0.0, 0.0], [0.030, 0.012], [0.040, 0.060], [0.030, 0.125], [0.044, 0.200], [0.040, 0.250], [0.014, 0.278], [-0.022, 0.268], [-0.040, 0.215], [-0.034, 0.125], [-0.036, 0.055], [-0.026, 0.012]]:
+			var x := 6.42 + sx * 0.105 + sx * float(e[0]) * 0.96
+			var z := -0.40 + float(e[1])
+			q.append(W(x, 7.004 + 0.005 + _lies(x, -z, TOP_SNOW[0], TOP_SNOW[1], TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4]), rz + z))
+		if sx < 0.0:
+			q.reverse()
+		k.face("n.tar", q, W(0, 0.96, -0.28).normalized())
+
+
+const TOP_SNOW := [4.98, 7.60, 0.84, 0.13, 5.0]      # the drift on the upper landing: from x, to x, how far it comes in, how high it lies at the rail, which one of its kind
+
+
+## how far in from the rail a drift comes at x, and how high it lies `d` metres in from it
+static func _edge(x: float, x0: float, x1: float, w: float, sd: float) -> float:
+	var t := (x - x0) / (x1 - x0)
+	return w * (0.56 + 0.22 * sin(x * 2.3 + sd) + 0.13 * sin(x * 5.9 + sd * 2.0) + 0.05 * sin(x * 14.0 + sd * 3.0)) * lerpf(0.25, 1.0, smoothstep(0.0, 0.22, t) * smoothstep(1.0, 0.86, t))
+
+
+static func _lies(x: float, d: float, x0: float, x1: float, w: float, h: float, sd: float) -> float:
+	var u := clampf(d / _edge(x, x0, x1, w, sd), 0.0, 1.0)
+	return h * pow(1.0 - u, 1.6) * (0.80 + 0.20 * sin(x * 3.1 + sd * 1.3)) * (_edge(x, x0, x1, w, sd) / w + 0.35) + 0.010 * sin(x * 11.0 + d * 9.0) * (1.0 - u) * u
+
+
+static func _drift(k: Kit, x0: float, x1: float, y: float, rz: float, w: float, h: float, sd: float) -> void:
+	var rows: Array = []
+	for r in 10:
+		var u := 1.0 - r / 9.0
+		var row := PackedVector3Array()
+		var n := maxi(8, int((x1 - x0) / 0.045))
+		for c in n + 1:
+			var x := lerpf(x0, x1, float(c) / n)
+			var d := u * _edge(x, x0, x1, w, sd)
+			row.append(W(x, y + (_lies(x, d, x0, x1, w, h, sd) + 0.002 if r > 0 else -0.006), rz - d))
+		rows.append(row)
+	k.sheet("n.snow", rows, false, -1.0)
 
 
 static func _out(z: Node3D, k: Kit) -> void:
