@@ -60,8 +60,10 @@ func _look(brains: Array, dt: float) -> void:
 		if fig == null or not fig.player.is_playing():
 			continue
 		var striking := br.state in [KCombatBrain.State.WINDUP, KCombatBrain.State.ACTIVE, KCombatBrain.State.RECOVERY]
+		# (whoever is on his legs goes at the rate his way over the ground asks for: kcombat_brain.gd legs_rate, KCharStride.step)
+		var rate := br.legs_rate if br.legs_rate > 0.0 and fig._clip in ["walk", "run"] else fig.player.speed_scale
 		_note(("feet:%d" if fig._clip in ["walk", "run"] else "clip:%d") % br.get_instance_id(), fig.player.current_animation_position, fig._clip, dt,
-			fig.player.speed_scale * fig.cadence * (br.stance_cadence_mult() if striking else 1.0))
+			rate * fig.cadence * (br.stance_cadence_mult() if striking else 1.0))
 
 
 # so many seconds of the game, frame after frame: `step` is what the keeper of a fight does with each
