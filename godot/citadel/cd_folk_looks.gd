@@ -23,13 +23,13 @@ const KINDS := {
 	"officer": {"b": "", "wear": "coat", "hat": "turban", "beard": 0.9, "old": 0.6, "dye": {"robe": ["damask 6a2432", "damask 245a4e", "damask 50346a", "damask a8742c"], "coat": ["cloudblue ffffff", "mosaic ffffff", "cloudgreen ffffff", "cloudgold ffffff", "velvet 3c2458", "reedplum ffffff"], "trim": ["ribbed c49a3c"],
 		"sash": ["silk c8641c", "silk 1f7a7a", "silk a8264a"], "fur": ["astrakhan 2a2522"], "hat": ["muslin e0d4b8", "muslin c98a2a", "muslin 8fbcae"], "band": ["felt c49a3c", "felt 7a1f2a", "felt 2f6a3c", "felt 23407a"]}},
 	"clerk": {"b": "", "wear": "robe", "hat": "cap", "beard": 0.35, "old": 0.25, "dye": {"robe": ["wool 2a4070", "wool 24545a", "wool 453054"], "trim": ["ribbed c89a3a"], "sash": ["reedmadder ffffff", "linen c9642a"], "hat": ["felt 1f1d20", "felt 7a1f1c"], "band": ["ribbed c89a3a"]}},
-	"usher": {"b": "", "wear": "vest", "hat": "cap", "beard": 0.3, "old": 0.3, "staff": true, "dye": {"robe": ["wool c9b07c"], "coat": ["wheels ffffff"], "trim": ["brocade b5822c"], "sash": ["silk 1f7a78"], "hat": ["felt 7a2a20"], "band": ["ribbed c49a3c"]}},
+	"usher": {"b": "", "wear": "vest", "hat": "cap", "beard": 0.3, "old": 0.3, "staff": true, "dye": {"robe": ["wool c9b07c"], "coat": ["wheels ffffff"], "trim": ["brocade b5822c"], "sash": ["silk 1f7a78", "silk 8a2a20", "silk 2f4a86"], "hat": ["felt 7a2a20"], "band": ["ribbed c49a3c"]}},
 	"valet": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.2, "dye": {"robe": ["wool 2a5a60"], "trim": ["ribbed c89a3a"], "sash": ["reedmadder ffffff"], "hat": ["felt 2a4a50"], "band": ["ribbed b8702c"], "trousers": ["wool 232a40"]}},
 	"bearer": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.3, "dye": {"robe": ["wool 6e2630", "wool 62222c"], "trim": ["ribbed d29a2c"], "sash": ["silk c49234"], "hat": ["felt 2a2024"], "band": ["ribbed d29a2c"], "trousers": ["wool 2a2024"]}},
 	"domeman": {"b": "", "wear": "chuba", "hat": "cap", "beard": 0.1, "dye": {"robe": ["wool 1f1d20"], "trim": ["ribbed cfc3ab"], "sash": ["silk cfc3ab"], "hat": ["felt 1f1d20"], "band": ["ribbed cfc3ab"], "trousers": ["wool 1f1d20"]}},
-	"cook": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.25, "old": 0.2, "dye": {"robe": ["wool b88c42", "linen c6a050", "wool aa803c"], "trim": ["ribbed 8a2f1c"], "under": ["linen a8501c"], "apron": ["linen e0d6bd", "linen d6c8a4", "linen 2f6a7a"],
-		"hat": ["linen efe6d2", "linen d8a23a"], "band": ["linen b8462a"], "sash": ["linen b8462a"]}},
-	"scullion": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.05, "size": 0.97, "dye": {"robe": ["linen b09250", "wool 9c7a40"], "trim": ["ribbed 7a4a20"], "apron": ["linen 7a4a2c", "leather 3a2c20"], "hat": ["linen c0703a"], "band": ["linen 7a4a20"], "sash": ["linen 7a4a2c"]}},
+	"cook": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.25, "old": 0.2, "dye": {"robe": ["wool b88c42", "linen d0b98a", "wool 94692f", "linen c6a050", "wool a3552c"], "trim": ["ribbed 8a2f1c"], "under": ["linen a8501c", "linen 5c6a3c", "linen cbb892"], "apron": ["linen e0d6bd", "linen 2f6a7a", "linen cdbb94", "linen 8a8f84"],
+		"hat": ["linen efe6d2", "linen d8a23a", "linen 9c3a24"], "band": ["linen b8462a", "linen 3d5a6a"], "sash": ["linen b8462a", "linen 5a3a24"]}},
+	"scullion": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.05, "size": 0.97, "dye": {"robe": ["linen b09250", "wool 7c5f34", "linen bfae88"], "trim": ["ribbed 7a4a20"], "apron": ["linen 7a4a2c", "leather 3a2c20"], "hat": ["linen c0703a", "linen b9a57e", "linen 5c6a4a"], "band": ["linen 7a4a20"], "sash": ["linen 7a4a2c"]}},
 	"maid": {"b": "f", "wear": "maid", "hat": "kerchief", "old": 0.2, "dye": {"robe": ["wool 6c3235", "wool 5c2a30", "wool 7a413c"], "trim": ["ribbed b08a45"], "apron": ["awayo ffffff", "kilim ffffff", "kilim d8d0c4"], "edge": ["wool 5a1f3a"], "sash": ["wool 1f6a70"],
 		"hat": ["linen e0d2b8", "linen 7a2c34", "linen b58c44", "linen 3a5478"], "band": ["linen 4a1c26"]}},
 	"laundress": {"b": "f", "wear": "work", "hat": "kerchief", "old": 0.2, "dye": {"robe": ["linen 3c6494", "linen 4a789c", "linen 33527e"], "trim": ["ribbed e0d6bd"], "apron": ["linen e4dac2", "linen cfc09a"], "hat": ["linen efe6d2", "linen 2f62a8"], "band": ["linen c9642a"], "sash": ["linen c9642a"]}},
@@ -121,7 +121,7 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	for s: String in K["dye"]:
 		var c: Array = (K["dye"] as Dictionary)[s]
 		# (a kind with its colours in order wears them in order: the four officers, the eight Orders, the two consorts)
-		var in_order := kind in ["officer", "monk", "consort", "prince"] and s in ["coat", "mantle", "robe"] and c.size() > 2
+		var in_order: bool = kind in ["officer", "monk", "consort", "prince"] and s in ["coat", "mantle", "robe"] and c.size() > 2 or kind in ["cook", "scullion", "maid", "laundress", "gardener", "waterman"] and c.size() > 1      # (nor are two neighbours at the same bench dressed alike)
 		dye[s] = _dye(c[n % c.size()] if in_order else _pick(c, same if s in ["robe", "trim"] else g.randf()), (g.randf() - 0.5) * 0.12)
 	# (a border is a shade of the coat it is on, not a line drawn round it; the linen has been washed with the rest)
 	for q: Array in [["trim", "robe", 0.45], ["band", "hat", 0.40], ["shirt", "robe", 0.40], ["sash", "robe", 0.18]]:
@@ -134,6 +134,8 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	dye["hair"] = [Color((OLD[int(g.randf() * 3.0) % 3] if not f else "4a4540") if grey else HAIR[int(g.randf() * 4.0) % 4]).srgb_to_linear(), "hair"]
 	o["dye"] = dye
 	o["old"] = grey
+	# (some are thin, some are not; and whoever stands at a kettle all day is less often thin)
+	o["girth"] = 1.0 if kind in ["sultan", "consort", "lady", "dreamer", "abbot"] else clampf(1.0 + (g.randf() + g.randf() - 1.0) * (0.13 if kind != "child" else 0.05) + (0.045 if kind in ["cook", "officer", "towns"] else 0.0), 0.92, 1.13)
 	if K.get("staff", false):
 		o["staff"] = true
 	return o

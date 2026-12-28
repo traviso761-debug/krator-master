@@ -2068,6 +2068,7 @@ MOVES = {
     'plant': ('ual_plant', 12, BEND), 'water': ('ual_water', 10, STAND), 'beat': ('beat_rug', 20, STAND), 'crank': ('crank_windlass', 15, STAND),
     'paint': ('plaster_paint_frieze', 10, STAND), 'sight': ('hold_astrolabe_sight', 10, STAND), 'peer': ('peer_eyepiece', 10, STAND),
     'draw': ('well_draw_water', 12, BEND), 'eat': ('ual_consume', 12, STAND),
+    'doze': ('sit', 10, CHAIR, (0, 5.5), 'doze'), 'nod': ('sit_crosslegged', 8, LAP, 'doze'),
 }
 
 # how the hands are while one does it (HOLDS); where nothing is said they are at rest
@@ -2352,6 +2353,23 @@ def mirrored(A, T):
     return A[:, j] * M[:, None] * M, T[:, j] * M
 
 
+def dozing(t, A, T):
+    """whoever has sat and waited too long: the head goes down on the chest, a little more with every breath, comes up with a start, and goes down again. Two rounds of the sitting to one nod"""
+    A, T = np.concatenate([A, A[1:]]), np.concatenate([T, T[1:]])
+    n = len(A)
+    s = np.linspace(0, 1, n)
+    sunk = np.where(s < .74, .30 + .70 * sm(.02, .72, s), np.where(s < .79, 1.0 - .82 * sm(.74, .79, s), .18 + .12 * sm(.80, 1.0, s)))
+    breath = np.sin(s * TAU * 4)
+    for joint, down, side in (('Neck', .34, .06), ('Head', .52, .13)):
+        p = A[:, JX[joint]] @ t.b.j(joint) + T[:, JX[joint]]
+        kids = [JX['Neck'], JX['Head']] if joint == 'Neck' else [JX['Head']]
+        R = turn3([0, 0, 1], -side * sunk) @ turn3([1, 0, 0], down * sunk + .012 * breath)
+        for i in kids:
+            A[:, i] = R @ A[:, i]
+            T[:, i] = np.einsum('rab,rb->ra', R, T[:, i] - p) + p
+    return A, T
+
+
 def move(t, g, name, step=1):
     """a movement of the table on this body: matrices, and the net's knots"""
     src, fps, hang, *more = MOVES[name]
@@ -2365,6 +2383,8 @@ def move(t, g, name, step=1):
     if hang is CHAIR:
         T = T - np.array([0, float(np.median(np.minimum(soles(t, A, T, 'Left'), soles(t, A, T, 'Right')))), 0])
         A, T = seated(t, A, T)
+    if 'doze' in more:
+        A, T = dozing(t, A, T)
     how = next((m for m in more if m in ('hang', 'clasp', 'behind')), None)
     if how:
         A, T = arms(t, A, T, how)

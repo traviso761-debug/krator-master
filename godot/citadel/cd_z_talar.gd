@@ -10,6 +10,7 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
+const Relief := preload("res://citadel/cd_relief.gd")
 const House := preload("res://citadel/cd_house.gd")
 
 const EDGE := -6.0             # the palace floor's edge over the court
@@ -478,9 +479,36 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 			else:
 				k.flat("cu.cm", Cd.rect2(c - SW, zz - g, c + SW, zz), y + 0.002)
 		k.bx("cu.cm", c - SW, -0.035, EDGE - 0.018, c + SW, 0.0, EDGE + 0.02, 0.007, "ewsb")
+		# before the lowest step a sill of dark stone, as deep as a stride, on which everybody looks up (the yard's paving ends there: cd_z_court.gd _holes)
+		k.flat("cu.sl", Cd.rect2(minf(s * 3.0, s * 14.8), EDGE - RUN - 0.60, maxf(s * 3.0, s * 14.8), EDGE - RUN), -DOWN)
+		k.flat("cu.cm", Cd.rect2(minf(s * 3.0, s * 14.8), EDGE - RUN - 0.60, maxf(s * 3.0, s * 14.8), EDGE - RUN - 0.54), -DOWN + 0.002)
 		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(c, 0.0, EDGE)))
 		k.sol_hull(PackedVector3Array([Vector3(-SW, 0, 0), Vector3(SW, 0, 0), Vector3(-SW, -0.5, 0), Vector3(SW, -0.5, 0), Vector3(-SW, -DOWN, RUN), Vector3(SW, -DOWN, RUN), Vector3(-SW, -DOWN - 0.5, RUN), Vector3(SW, -DOWN - 0.5, RUN)]))      # (a slab: the Lung is under it)
 		k.pop()
+	# in the walls on either hand, a figure to every second step, go up the people who made them
+	var tops := []
+	for j in 4:
+		tops.append([3.0 * j, 3.0 * (j + 1), 1.105 - 1.5 * j - 0.16])
+	for s: float in [-1.0, 1.0]:
+		for hand in 2:      # (first the one on the right of whoever goes up)
+			var x := s * SX + (-SW + 0.004 if hand == 0 else SW - 0.004)
+			Relief.climb(k, "makers", Vector3(x, 0.0, EDGE), Vector3.FORWARD, Vector3(1.0 if hand == 0 else -1.0, 0, 0), g, h, range(hand, 36, 2), tops)
+			if hand == 0:      # (the eighteenth step)
+				z.thing({"id": "talar.makers", "p": Vector3(x, -19.0 * h + 0.65, EDGE - 19.0 * g), "kind": "look", "reach": 2.6})
+	# on their outer sides the day of the first Sultan, in registers that climb with the strides: at the top a chair, under it eight companies, and to the west, last and lowest, a ninth that was dressed off again.
+	# (to the east there is a door in its place)
+	for s: float in [-1.0, 1.0]:
+		var x := s * 14.804
+		var last := EDGE - 0.38
+		Relief.register(k, "nine", Vector3(x, -0.55, last - 2.48), Vector3.BACK, Vector3(s, 0, 0), [9], 0.0, Relief.CROP)
+		Relief.register(k, "nine", Vector3(x, -2.05, last - 5.52), Vector3.BACK, Vector3(s, 0, 0), [1, 0], Relief.WIDE)
+		Relief.register(k, "nine", Vector3(x, -3.55, last - 8.42), Vector3.BACK, Vector3(s, 0, 0), [4, 3, 2], 2.83)
+		if s < 0.0:
+			Relief.register(k, "nine", Vector3(x, -5.05, last - 11.70), Vector3.BACK, Vector3(s, 0, 0), [8, 7, 6, 5], 2.98)
+			z.thing({"id": "talar.nine", "p": Vector3(x - 0.05, -4.30, last - 8.8), "kind": "look", "reach": 3.6})
+		else:
+			Relief.register(k, "nine", Vector3(x, -5.05, EDGE - 3.42 - 8.70), Vector3.BACK, Vector3(s, 0, 0), [7, 6, 5], 2.97)
+			z.thing({"id": "talar.eight", "p": Vector3(x + 0.05, -4.30, EDGE - 7.8), "kind": "look", "reach": 3.6})
 	# the walls beside them go down with the steps in four strides, a pot of flowers on every one
 	var pots := ["bush", "snow", "bush", "snow"]
 	for s: float in [-1.0, 1.0]:
@@ -488,7 +516,7 @@ static func _stairs(z: Node3D, k: Cd) -> void:
 			var x0 := minf(s * float(q[0]), s * float(q[1]))
 			var x1 := maxf(s * float(q[0]), s * float(q[1]))
 			for j in 4:
-				var y1 := 0.92 - 1.5 * j
+				var y1 := 1.105 - 1.5 * j      # (so high that the band of the makers goes through under the coping, cd_relief.gd)
 				var za := EDGE - 3.0 * j + (0.30 if j == 0 else 0.0)
 				var zb := EDGE - 3.0 * (j + 1) - (0.5 if j == 3 else 0.0)
 				var foot := -DOWN
@@ -614,6 +642,10 @@ static func _foot(z: Node3D, k: Cd) -> void:
 			ops.append({"x": s * (-23.1 + 4.35 * j + 5.0), "y": 1.05, "w": 1.25, "h": 2.15, "head": "trap", "shut": true, "deep": 0.40, "rev": "poly", "fill": "poly", "fill_d": 0.39, "pic": false, "orders": [[0.14, -0.05, "reda"]]})
 		Shell.wall(z, v2(minf(s * 14.8, s * END), EDGE - 0.27), v2(maxf(s * 14.8, s * END), EDGE - 0.27), v2(s * 30.0, -30.0), -DOWN, -0.02, st, _within(ops, (END - 14.8) * 0.5), {"ends": [false, false], "t": 0.8})
 		k.bx("reda", minf(s * 13.5, s * END), -0.14, EDGE - 0.12, maxf(s * 13.5, s * END), 0.004, EDGE + 0.45, 0.02, "bs")
+		# along its foot, where the yard's paving ends, the eaves drip into a gutter of stones out of the river
+		k.flat("river.d", Cd.rect2(minf(s * 14.8, s * END), EDGE - 0.60, maxf(s * 14.8, s * END), EDGE - 0.10), -DOWN - 0.018)
+		k.bx("cu.sl", minf(s * 14.8, s * END), -DOWN - 0.06, EDGE - 0.68, maxf(s * 14.8, s * END), -DOWN + 0.006, EDGE - 0.59, 0.004, "bewn")
+		k.sol_box(minf(s * 14.8, s * END), -DOWN - 0.5, EDGE - 0.68, maxf(s * 14.8, s * END), -DOWN, EDGE)
 		# the parapet
 		var y := EDGE + 0.12
 		k.parapet("cu.cm", "ja.w", PackedVector3Array([Vector3(s * 14.6, 0, y), Vector3(s * END, 0, y)]), 1.02, {"gold": "gilt", "bay": 1.9})

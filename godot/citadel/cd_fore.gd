@@ -272,7 +272,7 @@ static func _tip(z: Node3D, k: Cd) -> void:
 
 
 ## under it, where the road comes in: a vaulted porch with a spring in its back wall. The first cup is free
-const ROSE := "lw.#a8766a"      # the porch over its tiles: rose lime under a blue sky with gold in it
+const ROSE := "lw.#9a6d63"      # the porch over its tiles: rose lime under a blue sky with gold in it
 static func _porch(z: Node3D, k: Cd) -> void:
 	var a := 3.6
 	var zn := Z0 + 1.6
@@ -290,9 +290,19 @@ static func _porch(z: Node3D, k: Cd) -> void:
 		var fr := Cd.wall_frame(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH)
 		op["s"] = (fr.affine_inverse() * Vector3(s * a, BENCH, Z0 + 2.0)).x
 		k.wall2(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH, y1, [op], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, ROSE]], {"t": 0.8})
+	for s: float in [-1.0, 1.0]:      # under the vault three lines of the Song, those with the river in them, and over them the vault's foot
+		var fr := Cd.wall_frame(v2(s * a, zn), v2(s * a, zs), v2(0, -32), BENCH)
+		k.push(fr)
+		k.frieze("ink.n", ["alph", "caverns", "sea"], 0.0, zs - zn, 4.31, 0.34, 0.012, {"gold": "gilt"})
+		k.bx("gilt.2", 0.0, 4.275, 0.0, zs - zn, 4.305, 0.030, 0.006, "nbew")
+		k.bx("gilt.2", 0.0, 4.655, 0.0, zs - zn, 4.685, 0.030, 0.006, "nbew")
+		k.bx("cal", 0.0, 4.955, 0.0, zs - zn, 5.02, 0.255, 0.012, "new")
+		k.pop()
+		k.honey(["gn.wh", "gn.#2a6f78"], "gilt.2", PackedVector2Array([v2(s * a, zn), v2(s * a, zs)]), BENCH + 4.69, 2, 0.30, 0.133, 0.22, {"closed": false, "at": v2(0, -32)})
+	_fleet(z, k, a, y1, zn, zs)
 	var spring := {"s": a, "w": 3.0, "h": 4.3, "head": "persian", "n": 14, "orders": [[0.16, -0.04, "cal"], [0.09, 0.07, "gz.#1f5a57"], [0.03, 0.04, "brass"]], "rev": "kash", "deep": 0.9, "fill": "haft", "fill_d": 0.9, "shut": true, "pic": false}
 	k.wall2(v2(-a, zs), v2(a, zs), v2(0, -32), BENCH, y1, [spring], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, y1, ROSE]], {"t": 0.8})
-	k.wall2(v2(-a, zn), v2(a, zn), v2(0, -32), BENCH, y1, [{"s": a, "w": 4.6, "h": 4.9, "head": "flat", "n": 1, "rev": ROSE, "deep": 0.1}], [[BENCH, y1, ROSE]], {"solid": false})
+	k.wall2(v2(-a, zn), v2(a, zn), v2(0, -32), BENCH, BENCH + 8.40, [{"s": a, "w": 4.6, "h": 7.4, "head": "persian", "n": 16, "orders": [[0.15, -0.04, "cal"], [0.09, 0.07, "gz.#1f5a57"], [0.03, 0.04, "brass"]], "rev": "cu.cm", "deep": 1.15}], [[BENCH, BENCH + 1.3, "kash", 0.03], [BENCH + 1.3, BENCH + 1.42, "cal", 0.05], [BENCH + 1.42, BENCH + 8.40, ROSE]], {"solid": false})      # (what of it stands over the vault nobody sees)
 	k.barrel("nstar", "persian", a, y1, zn, zs, {})
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, zs)))
 	var lun := Cd._vault_line("persian", a, y1, 12)
@@ -342,6 +352,142 @@ static func _porch(z: Node3D, k: Cd) -> void:
 	k.sb("cu.sl", 3.10, BENCH, -33.7, 3.58, BENCH + 0.44, -29.4, 0.03, "b")
 	k.bx("wo.#7d7263", 3.13, BENCH + 0.44, -32.9, 3.55, BENCH + 0.475, -30.2, 0.012, "b")
 	z.thing({"id": "fore.blades", "p": Vector3(-2.9, BENCH + 0.9, -30.3), "kind": "open", "reach": 1.8})
+
+
+# ------------------------------------------------------------------ the boats under the vault
+## Whoever has come over the lake in bad weather, and got out at the right end of it, hangs a boat up here: thirty-eight, and all of them sail inward *(p)*
+const BOATS := 38
+static func _fleet(z: Node3D, k: Cd, a: float, y1: float, zn: float, zs: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7741
+	var line := Cd._vault_line("persian", a, y1, 14)
+	var lamp := Vector3(0, y1 + 0.75, -32.0)
+	var set_: Array[Vector3] = []
+	var guard := 0
+	while set_.size() < BOATS and guard < 6000:
+		guard += 1
+		var x := rng.randf_range(-2.75, 2.75)
+		var over := _roof(line, x)
+		var p := Vector3(x, rng.randf_range(BENCH + 3.75, minf(over - 0.75, BENCH + 7.0)), rng.randf_range(zn + 0.5, zs - 0.9))
+		if Vector2(p.x - lamp.x, p.z - lamp.z).length() < 1.25 and p.y > lamp.y - 0.9:
+			continue
+		if set_.all(func(q: Vector3) -> bool: return ((q - p) * Vector3(1.0, 1.15, 0.80)).length() > 0.98):
+			set_.append(p)
+	for i in set_.size():
+		var p := set_[i]
+		var what: int = 5 if i == 9 else (6 if i == 23 else [0, 1, 2, 0, 1, 3, 4, 1, 2, 0, 3][i % 11])
+		var size := rng.randf_range(1.15, 1.70) if what < 5 else 1.25
+		var b := Basis(Vector3.UP, rng.randf_range(-0.22, 0.22)) * Basis(Vector3.BACK, rng.randf_range(-0.07, 0.07)) * Basis(Vector3.RIGHT, rng.randf_range(-0.06, 0.06)) * Basis.from_scale(Vector3.ONE * size)
+		k.put(_boat(k, what), Transform3D(b, p))
+		var half: float = [0.27, 0.30, 0.25, 0.20, 0.33, 0.13, 0.045][what] * size
+		var ring := p + Vector3(0, 0.50 * size if what < 5 else 0.34, 0)
+		for e: float in [-1.0, 1.0]:
+			k.tube("rope", PackedVector3Array([p + b.orthonormalized() * Vector3(0, 0.055 * size, e * half * 0.86), ring]), 0.0016, 3)
+		k.tube("rope", PackedVector3Array([ring, Vector3(p.x, _roof(line, p.x), p.z)]), 0.0022, 3)
+	z.area(Vector3(0, BENCH + 0.35, -32.2), Vector3.UP, 5.0, 6.4, Color(1.0, 0.92, 0.80), 0.42, 8.5, {"nogi": true, "spec": 0.0, "role": "day"})      # (the day comes up to them off the paving)
+	z.thing({"id": "fore.boats", "p": Vector3(0.0, BENCH + 4.3, -33.9), "kind": "look", "reach": 4.4})
+
+
+static func _roof(line: PackedVector2Array, x: float) -> float:
+	for j in line.size() - 1:
+		var p := line[j]
+		var q := line[j + 1]
+		if minf(p.x, q.x) <= x and x <= maxf(p.x, q.x) and absf(q.x - p.x) > 1e-4:
+			return lerpf(p.y, q.y, (x - p.x) / (q.x - p.x))
+	return line[line.size() / 2].y
+
+
+## a hull half a metre long, bow to the south: L, B, H its length, breadth and height, up how much its ends rise, full how broad it stays towards them
+static func _hull(p: Cd, out: String, inn: String, L: float, B: float, H: float, up: float, full: float) -> void:
+	for side: float in [1.0, -1.0]:
+		var rows: Array = []
+		for j in 19:
+			var u := -1.0 + j / 9.0
+			var b := B * 0.5 * pow(maxf(0.0, 1.0 - pow(absf(u), full)), 0.62) * (1.0 if side > 0.0 else 0.86)
+			var y0 := up * 0.72 * pow(absf(u), 3.2) + (0.0 if side > 0.0 else 0.008)
+			var y1 := H + up * pow(absf(u), 2.6)
+			var row := PackedVector3Array()
+			for i in 11:
+				var v := -1.0 + i / 5.0
+				row.append(Vector3(signf(v) * b * pow(absf(v), 0.55), lerpf(y0, y1, pow(absf(v), 2.2)), u * L * 0.5))
+			rows.append(row)
+		p.sheet(out if side > 0.0 else inn, rows, false, side)
+
+
+static func _boat(k: Cd, what: int) -> String:
+	var nm := "votive_%d" % what
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 30.0)
+	match what:
+		0:      # of reeds, as they build them on the high lake: two bundles, bound, and both ends turned up
+			for q: Array in [[-0.038, 0.0, 0.036], [0.038, 0.0, 0.036], [0.0, 0.028, 0.030]]:
+				var pts := PackedVector3Array()
+				var rr := []
+				for j in 13:
+					var u := -1.0 + j / 6.0
+					pts.append(Vector3(float(q[0]) * (1.0 - pow(absf(u), 3.0)), 0.035 + float(q[1]) + 0.15 * pow(absf(u), 3.4), u * (0.27 - 0.03 * pow(absf(u), 6.0))))
+					rr.append(maxf(float(q[2]) * sqrt(maxf(0.0, 1.0 - pow(absf(u), 3.0))), 0.006))
+				p.tube("reedm", pts, rr, 8, true)
+			for j in 9:
+				var u := -0.8 + 0.2 * j
+				var ring := PackedVector3Array()
+				for i in 13:
+					var t := TAU * i / 12.0
+					ring.append(Vector3(cos(t) * 0.078 * sqrt(1.0 - 0.7 * u * u), 0.044 + 0.15 * pow(absf(u), 3.4) + sin(t) * 0.043 * sqrt(1.0 - 0.6 * u * u), u * 0.27))
+				p.tube("rope", ring, 0.0028, 4)
+			p.tube("oak.d", PackedVector3Array([Vector3(0.0, 0.06, 0.05), Vector3(0.0, 0.40, 0.05)]), 0.005, 5)
+			p.panel("reedm", Vector3(-0.10, 0.13, 0.058), Vector3(0.10, 0.13, 0.058), Vector3(0.085, 0.38, 0.058), Vector3(-0.085, 0.38, 0.058), Vector3(0, 0, 1))
+			p.panel("reedm", Vector3(0.10, 0.13, 0.056), Vector3(-0.10, 0.13, 0.056), Vector3(-0.085, 0.38, 0.056), Vector3(0.085, 0.38, 0.056), Vector3(0, 0, -1))
+		1, 4:      # a ferry with its sail set; and the long one, with a roof on it and a row of oars
+			_hull(p, "wd.#5a2f22" if what == 1 else "blkw", "oak" if what == 1 else "wd.#7a2a22", 0.60 if what == 1 else 0.66, 0.155 if what == 1 else 0.115, 0.075, 0.095, 2.8)
+			if what == 1:
+				p.tube("oak", PackedVector3Array([Vector3(0, 0.01, 0.03), Vector3(0, 0.47, 0.03)]), [0.0065, 0.004], 6)
+				p.tube("oak", PackedVector3Array([Vector3(-0.15, 0.40, 0.036), Vector3(0.15, 0.43, 0.036)]), 0.0035, 5)
+				var rows: Array = []
+				for i in 7:
+					var row := PackedVector3Array()
+					for j in 9:
+						var x := -0.145 + 0.29 * j / 8.0
+						row.append(Vector3(x * (1.0 - 0.08 * i / 6.0), lerpf(0.13, 0.41, i / 6.0) + 0.05 * x * i / 6.0, 0.040 + 0.055 * sin(PI * j / 8.0) * sin(PI * lerpf(0.10, 0.92, i / 6.0))))
+					rows.append(row)
+				p.sheet("ln.#c89a5a", rows, false, 1.0, true)
+			else:
+				p.bx("oak", -0.042, 0.115, -0.10, 0.042, 0.122, 0.12, 0.002)
+				for e: float in [-1.0, 1.0]:
+					for j in 3:
+						p.tube("oak", PackedVector3Array([Vector3(e * 0.038, 0.04, -0.09 + 0.10 * j), Vector3(e * 0.038, 0.116, -0.09 + 0.10 * j)]), 0.0028, 4)
+					for j in 7:
+						p.tube("wal.p", PackedVector3Array([Vector3(e * 0.03, 0.075, -0.20 + 0.066 * j), Vector3(e * 0.155, -0.012, -0.215 + 0.066 * j)]), 0.0024, 4)
+		2:      # a fisher's punt, with a pole
+			_hull(p, "wal.p", "wal.p", 0.50, 0.150, 0.050, 0.030, 7.0)
+			p.tube("oak.d", PackedVector3Array([Vector3(0.05, 0.055, 0.22), Vector3(-0.03, 0.075, -0.30)]), 0.0038, 5)
+			p.bx("oak.d", -0.066, 0.040, -0.09, 0.066, 0.048, -0.055, 0.001)
+			p.bx("oak.d", -0.066, 0.040, 0.075, 0.066, 0.048, 0.11, 0.001)
+		3:      # cut out of a tin, with the end of a candle in it
+			_hull(p, "tin", "copp", 0.40, 0.125, 0.052, 0.050, 2.2)
+			p.lathe("candle", PackedVector2Array([Vector2(0.0, 0.010), Vector2(0.013, 0.010), Vector2(0.013, 0.050), Vector2(0.0, 0.052)]), 8)
+		5:      # folded out of a form
+			for e: float in [-1.0, 1.0]:
+				p.panel("page.f", Vector3(e * 0.002, 0.0, e * 0.075), Vector3(e * 0.002, 0.0, -e * 0.075), Vector3(e * 0.046, 0.082, -e * 0.130), Vector3(e * 0.046, 0.082, e * 0.130), Vector3(e, -0.4, 0))
+				p.panel("page.f", Vector3(e * 0.0015, 0.0, -e * 0.075), Vector3(e * 0.0015, 0.0, e * 0.075), Vector3(e * 0.0455, 0.082, e * 0.130), Vector3(e * 0.0455, 0.082, -e * 0.130), Vector3(-e, 0.4, 0))
+				p.face("page.f", PackedVector3Array([Vector3(e * 0.001, 0.012, 0.060), Vector3(e * 0.001, 0.012, -0.060), Vector3(e * 0.001, 0.120, 0.0)]), Vector3(e, 0, 0))
+		_:      # half a nut, a thorn, and somebody's thumbnail of red silk
+			var bowl := PackedVector2Array()
+			for j in 7:
+				var t := j / 6.0
+				bowl.append(Vector2(0.022 * sin(t * PI * 0.5), 0.022 * (1.0 - cos(t * PI * 0.5))))
+			p.push(Transform3D(Basis.from_scale(Vector3(1.0, 1.0, 1.75)), Vector3.ZERO))
+			p.lathe("wal", bowl, 14)
+			bowl.reverse()
+			for j in bowl.size():
+				bowl[j] = bowl[j] * 0.90 + Vector2(0.0, 0.0022)
+			p.lathe("oak", bowl, 14, 0.0, TAU, true)
+			p.pop()
+			p.tube("oak.d", PackedVector3Array([Vector3(0, 0.003, 0), Vector3(0, 0.082, 0)]), 0.0010, 4)
+			p.face("sk.#a8241c", PackedVector3Array([Vector3(0.0, 0.022, 0.002), Vector3(0.030, 0.026, 0.006), Vector3(0.0, 0.078, 0.002)]), Vector3(0, 0, 1))
+			p.face("sk.#a8241c", PackedVector3Array([Vector3(0.0, 0.022, 0.001), Vector3(0.0, 0.078, 0.001), Vector3(0.030, 0.026, 0.005)]), Vector3(0, 0, -1))
+	return nm
 
 
 # ------------------------------------------------------------------ the river's leap

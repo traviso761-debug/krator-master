@@ -6,7 +6,7 @@ const Kit := preload("res://citadel/cd_kit.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear"]
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -139,6 +139,27 @@ func _doorway(k: Kit, l: Array, wall: String) -> void:
 	we.environment.ambient_light_energy = 0.30
 	sun.visible = false
 	cam.fov = 40
+
+
+const Relief := preload("res://citadel/cd_relief.gd")
+func _makers(k: Kit) -> void:      # a flight's wall, laid level with the eye
+	var ids := []
+	for i in 18:
+		ids.append(i * 2)
+	var ids2 := []
+	for i in 18:
+		ids2.append(i * 2 + 1)
+	var tops := []
+	for j in 4:
+		tops.append([3.0 * j, 3.0 * (j + 1), 1.105 - 1.5 * j - 0.16])
+	Relief.climb(k, "makers", Vector3(5.8, 4.6, 0.0), Vector3(-1, 0, 0), Vector3(0, 0, 1), 1.0 / 3.0, 1.0 / 6.0, ids, tops)
+	Relief.climb(k, "makers", Vector3(-6.4, 2.2, 0.02), Vector3(1, 0, 0), Vector3(0, 0, 1), 1.0 / 3.0, 1.0 / 6.0, ids2, tops)
+	_look(Vector3(0, 2.0, 9.6), Vector3(0, 2.0, 0))
+
+
+func _makernear(k: Kit) -> void:
+	_makers(k)
+	_look(Vector3(0.6, 2.3, 2.6), Vector3(-0.2, 2.25, 0))
 
 
 func _doors1(k: Kit) -> void:

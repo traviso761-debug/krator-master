@@ -234,7 +234,8 @@ func dress(i: int, look: Dictionary) -> void:
 		g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		n.add_child(g)
 		d[q] = g
-	n.scale = Vector3.ONE * float(look.get("size", 1.0))
+	var girth := float(look.get("girth", 1.0))
+	n.scale = Vector3(girth, 1.0, girth) * float(look.get("size", 1.0))
 	who[i] = d
 	_dye(i, look)
 

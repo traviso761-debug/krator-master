@@ -292,7 +292,7 @@ static func _rolled(k: Cd) -> String:
 				var a := TAU * 1.15 * j / 14.0
 				row.append(Vector3(s * (0.030 + cos(a) * w * (1.0 - 0.35 * j / 14.0)), 0.44 * t, sin(a) * w * (1.0 - 0.35 * j / 14.0) + 0.02 * sin(t * 3.0)))
 			rows.append(row)
-		p.sheet("ta.#5a1428", rows, false, -s, true)
+		p.sheet("ta.#3c1822", rows, false, -s, true)
 	return nm
 
 
@@ -400,7 +400,7 @@ static func _leaf(k: Cd) -> String:
 				row.append(Vector3(cos(a) * float(q[0]) * 1.7, float(q[1]) + (0.004 * sin(a * 9.0) * float(q[0]) if float(q[0]) < 0.45 else 0.0), sin(a) * float(q[0]) * 1.7))
 			rows.append(row)
 		if (side[0] as Array).size() == 3:      # (from without its rim is red, as the plant's is)
-			p.sheet("ta.#6e2236", rows, false, side[1])
+			p.sheet("ta.#43222a", rows, false, side[1])
 			continue
 		var b = p.buf("lilyleaf")
 		var at: int = b.v.size()
@@ -537,10 +537,10 @@ static func _light(k: Cd) -> String:
 static func _floats(z: Node3D, m: Cd) -> void:
 	var nm := "win_float"
 	var p := m.piece(nm)
-	Parts.oil_cup(p, Vector3(0.0, 0.105, 0.0), 1.0, "g.oil", "bron.m")
+	Parts.oil_cup(p, Vector3(0.0, 0.150, 0.0), 1.45, "g.oil", "bron.m")
 	for q: Array in [[-7.0, -40.3], [-11.9, -39.7], [-5.1, -38.6], [-12.7, -33.6], [-7.7, -31.6], [-11.0, -31.3]]:
 		m.put(nm, Transform3D(Basis.IDENTITY, Vector3(q[0], LEVEL + 0.008, q[1])))
-		var o: Light3D = z.omni(Vector3(q[0], LEVEL + 0.36, q[1]), WARM, 0.75, 5.5, EVE.merged({"gi": 1.5, "fog": 0.8, "by": 0.0, "size": 0.04}, true))
+		var o: Light3D = z.omni(Vector3(q[0], LEVEL + 0.36, q[1]), WARM, 1.25, 6.0, EVE.merged({"gi": 1.5, "fog": 0.8, "by": 0.0, "size": 0.04}, true))
 		z.lamp_under(o, LEVEL, FAR_BIT)
 
 

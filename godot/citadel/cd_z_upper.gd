@@ -302,7 +302,7 @@ static func _moss(z: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 616
 	for t in 3:
-		for key: String in ["moss.d", "moss.k", "moss.o"]:
+		for key: String in ["moss.d", "moss.o"]:      # (never darker than what they lie on: a dark one is a hole in the lawn)
 			var p := k.piece("moss%d%s" % [t, key.right(1)], 70.0)
 			var R: float = [0.42, 0.66, 0.95][t]
 			var H: float = [0.085, 0.115, 0.125][t]
@@ -333,7 +333,7 @@ static func _moss(z: Node3D) -> void:
 		if at.distance_to(v2(HOLE, ROW)) < 1.9 or at.distance_to(v2(HOLE + 0.35, ROW + 3.0)) < 2.6 or absf(at.y - ROW) < 0.7 and at.x > 53.0:
 			return
 		var u := rng.randf()
-		k.put("moss%d%s" % [rng.randi() % 3, "d" if u < 0.45 else ("k" if u < 0.78 else "o")], Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(at.x, BANK, at.y)))
+		k.put("moss%d%s" % [rng.randi() % 3, "d" if u < 0.55 else "o"], Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(at.x, BANK, at.y)))
 	for j in 16:      # round the feet of the trees, outside of where the needles lie
 		var h := tall(j)
 		for i in 7:

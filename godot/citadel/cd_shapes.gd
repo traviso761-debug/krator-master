@@ -7,7 +7,7 @@ extends RefCounted
 const BARE := {
 	"court": "stone blank tree.# portal.# iwan.# bluewall.#",
 	"gate": "beast.# lake tongue face sleeper throat kiosk.#",
-	"talar": "tree.# stair ceiling lip",
+	"talar": "tree.# stair makers.# nine eight ceiling lip",
 	"decree": "reign.# floor steps train screens back net @Draw@a@finger@along@the@threads",
 	"waiting": "panes tiles",
 	"feast": "floor horns tracks",
@@ -38,7 +38,7 @@ const BARE := {
 	"chasm": "light fall her her2 lamphouse bridge cave behind soup",
 	"bowl": "year tree gate hand.back steps",
 	"street": "cords thisyear orchard.gate baths.cats baths.towels seals.paths orchard.tree orchard.flowers",
-	"walls": "fore.grille fore.fall fore.spring",
+	"walls": "fore.grille fore.fall fore.spring fore.boats",
 	"shells": "mint.measures harem.front.pans mint.front seals.front viz.front viz.garden.plan envoys.front guard.front guard.arms.front guard.hay.outside guard.keep guard.beds harem.front.circle harem.front.bays harem.front.leaf harem.front.forgotten harem.front.behind harem.front.council",
 }
 

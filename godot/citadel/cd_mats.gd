@@ -98,7 +98,7 @@ const CD := {
 	"g.lees": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.36, 0.05), "energy": 0.20, "tile": 0.5, "flick": 1.0, "lit": 1.0},      # the oil under a flame
 	"net": {"lib": "plaster.white_stucco_02", "tile": 2.8, "tint": "fbf6ea", "macro_k": 0.25, "nscale": 0.18, "calm": 0.45, "rough_mul": 0.8, "spec": 0.4},           # the white of the vaults
 	"red": {"lib": "rock.sandstone.red", "tile": 2.6, "tint": "c39c8a", "macro_k": 0.8, "nscale": 0.6, "sat": 0.82, "spec": 0.22},
-	"reda": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "9b6453", "macro_k": 0.6, "sat": 0.50, "gain": 0.92, "spec": 0.20},                                               # red sandstone, coursed
+	"reda": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "96675b", "macro_k": 0.6, "sat": 0.50, "gain": 0.92, "spec": 0.20},                                               # red sandstone, coursed
 	"buff": {"lib": "stone.sandstone.ashlar", "tile": 2.4, "tint": "ecdcbc", "macro_k": 0.6, "sat": 0.8, "spec": 0.26},
 	"poly": {"lib": "rock.basalt.polygonal", "tile": 3.6, "tint": "f4e8d8", "gain": 1.5, "macro_k": 0.6, "nscale": 0.8, "sat": 0.6, "spec": 0.22},                                 # the platform: stones of many corners, fitted dry
 	"ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "macro_k": 0.35, "nscale": 0.5},
@@ -457,6 +457,8 @@ const CD := {
 	"smoky": {"lib": "stone.obsidian", "tile": 1.4, "calm": 0.5, "nscale": 0.02, "rough_mul": 0.12, "rough_min": 0.05, "spec": 0.62},      # the lamps' glass: nobody has yet got all the smoke out of it
 	"scrub": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "7b705e", "macro_k": 0.5, "nscale": 0.26, "calm": 0.22, "rough_add": 0.10, "spec": 0.22}, "scrub.d": {"lib": "wood.medieval_wood", "tile": 2.3, "sat": 0.12, "norm": true, "tint": "4a4136", "macro_k": 0.5, "nscale": 0.26, "calm": 0.22, "rough_add": 0.10, "spec": 0.22},      # boards that are scrubbed with sand on Ṭyūsḍē
 	"old.m": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "4b4b44", "macro_k": 0.6, "nscale": 0.16, "calm": 0.6, "rough_mul": 0.60, "rough_min": 0.34, "spec": 0.38},      # ... and along a passage
+	"makers": {"cs": "cd_relief", "lib": "stone.sandstone.ashlar", "art": "rl_makers", "tint": "764b41", "gi": Color(0.26, 0.13, 0.11)},      # the walls beside the great stairs (cd_relief.gd)
+	"nine": {"cs": "cd_relief", "lib": "stone.sandstone.ashlar", "art": "rl_nine", "tint": "764b41", "gi": Color(0.26, 0.13, 0.11), "grid": Vector2(2.0, 5.0), "field": Vector2(2.76, 1.0), "rise": 0.0, "paint": 0.86, "lucky": 8.0, "lucky_at": Vector2(1.225, 0.285), "bare": 8.0, "keeps": 0.60},      # ... and their outer sides
 	"old.h": {"lib": "stone.chiselled", "tile": 1.9, "sat": 0.0, "norm": true, "tint": "4c4c45", "macro_k": 0.6, "nscale": 0.35, "calm": 0.4, "rough_mul": 0.42, "rough_min": 0.24, "spec": 0.45},      # ... where hands go round a column
 	# the kitchens (cd_z_kitchen.gd): scrubbed white as high as the tallest scullion reaches, and black from there on
 	"egg": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.1, "norm": true, "nscale": 0.20, "flake": 0.03, "below": "7f9a90", "cloud": 0.15, "brush": 0.20, "pour": 0.08, "tint": "86c2b8", "spec": 0.22},      # the lime of the basin's shell: one skin, floated till it shone
@@ -1040,7 +1042,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("mean_l", maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 			if not s.has("pour"):
 				m.set_shader_parameter("pour", 0.0)
-		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco", "cd_flamed", "cd_alph", "cd_alphfig", "cd_tomes":
+		"cd_pierced", "cd_shroud", "cd_leafgold", "cd_salt", "cd_net", "cd_plank", "cd_boro", "cd_sugar", "cd_contour", "cd_layers", "cd_tide", "cd_dues", "cd_ganch", "cd_dip", "cd_skins", "cd_fresco", "cd_flamed", "cd_alph", "cd_alphfig", "cd_tomes", "cd_relief":
 			m.set_shader_parameter("alb", tex(lib, "albedo"))
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)
@@ -1097,6 +1099,9 @@ func mat(key: String) -> Material:
 		m.set_shader_parameter("dues", _dues())
 	if s["cs"] == "cd_ganch":
 		m.set_shader_parameter("pat", pic_)
+	if s["cs"] == "cd_relief":
+		m.set_shader_parameter("form", pic_)
+		m.set_shader_parameter("dye", art(str(s["art"]) + "_dye"))
 	if s["cs"] in ["cd_fresco", "cd_alphfig"]:
 		m.set_shader_parameter("pic", pic_)
 	for k: String in ["wash", "pay", "hours"]:      # (rows of colours)
