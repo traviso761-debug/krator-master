@@ -13,7 +13,7 @@ extends "res://sanctum.gd"
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const DIR := "res://black_ninth/"
-const ORDER_9 := ["gorge", "court", "temple", "kora", "mouth", "under", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "shell"]
+const ORDER_9 := ["gorge", "court", "temple", "kora", "mouth", "under", "deep", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "shell"]
 
 var haul_now := {}                     # what has hold of the visitor: {path, t, secs, L, then, look}
 var dark := 0.0                        # the eyes shut, 0..1 (a sleep, a fall)
@@ -40,6 +40,15 @@ func _init() -> void:
 	its_pressure = 1.085               # 3,110 m, in Krator's thicker air
 	sim_day = float(BnPlan.DAY)
 	sim_hour = BnPlan.HOUR
+
+
+## the Sanctum's air with this house's own grade over it: the one it brings turns every red to gold
+func _setup_environment() -> void:
+	super._setup_environment()
+	var env: Environment = sky.env
+	env.adjustment_saturation = 1.05
+	if KFxSwitch.on("sn_grade"):
+		env.adjustment_color_correction = (load(DIR + "bn_grade.gd") as Script).call("lut")
 
 
 ## (the stones a room names are read before it is built, by the engine's threads: which they are is read off its builder)

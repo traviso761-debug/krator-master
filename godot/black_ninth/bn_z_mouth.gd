@@ -348,7 +348,8 @@ static func _tongue(k: Kit) -> void:
 		var w := lerpf(0.92, 1.36, smoothstep(0.0, 0.55, t)) * sqrt(maxf(0.0, 1.0 - pow(clampf((zz + 10.0) / 1.59, 0.0, 1.0), 2.6)))
 		for c in 21:
 			var u := c / 10.0 - 1.0
-			var y := _tongue_y(zz) - 0.035 * exp(-pow(u * 7.0, 2.0)) - 0.26 * pow(absf(u), 5.0) + 0.012 * sin(u * 9.0) * sin(zz * 5.0)
+			var ramp := 0.60 - 0.60 * smoothstep(-13.9, -9.2, zz) - 0.30 * pow(clampf((zz + 9.35) / 0.95, 0.0, 1.0), 2.0)      # (its edges run smooth: only its middle is trodden into steps)
+			var y := lerpf(_tongue_y(zz), ramp, smoothstep(0.55, 0.95, absf(u))) - 0.035 * exp(-pow(u * 7.0, 2.0)) - 0.24 * pow(absf(u), 5.0) + 0.012 * sin(u * 9.0) * sin(zz * 5.0)
 			row.append(W(u * w, y, zz))
 		rows.append(row)
 	k.sheet("n.tongue", rows, false, 1.0)
@@ -632,10 +633,13 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 # ------------------------------------------------------------------ light
 static func _light(z: Node3D) -> void:
 	# the lanterns, all of them in one place, with shadows; and four low ones without, for the paper's own nearness
-	z.call("omni", RING + W(0, -1.0, 0.8), RED, 13.0, 20.0, {"shadow": true, "cube": true, "att": 0.72, "fog": 0.55, "spec": 0.35, "bias": 0.04, "name": "Ring"})
+	z.call("omni", RING + W(0, -1.0, 0.8), RED, 9.5, 20.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.55, "spec": 0.35, "bias": 0.04, "name": "Ring"})
 	for j in 4:
 		var a := TAU * j / 4.0
 		z.call("omni", RING + W(cos(a) * RING_R * 0.94, -1.35, sin(a) * RING_R * 0.94), RED, 1.6, 7.0, {"fog": 0.6, "spec": 0.5})
+	# and along the ledges a few small fires among the faces, yellow: without them it would all be one red
+	for q: Array in [[-9.0, 2.05, -3.6], [-8.9, 3.95, -9.2], [-8.8, 1.25, -11.6], [9.0, 1.25, -5.4], [8.9, 2.95, -9.8], [8.8, 4.9, -6.6]]:
+		z.call("omni", W(q[0], q[1], q[2]), Color(1.0, 0.66, 0.32), 1.3, 3.8, {"fog": 0.2, "spec": 0.4, "att": 1.0})
 	# white from below: the lamps on the shore look up at it across the water
 	z.call("spot", W(2.6, 0.35, -3.0), AT + W(-0.3, 0.9, 1.0), Color(1.0, 0.88, 0.74), 3.2, 20.0, 27.0, {"att": 0.6, "fog": 0.0, "spec": 0.35, "shadow": true, "bias": 0.03})
 	# and somebody has left a lamp on in its throat. It breathes

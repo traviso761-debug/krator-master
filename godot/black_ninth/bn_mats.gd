@@ -29,7 +29,8 @@ const SPEC := {
 	"n.blade": {"lib": "stone.jali.blade", "tile": 0.9, "tint": "b0a8a4", "sat": 0.4, "nscale": 1.1},
 	"n.rose": {"lib": PAT + "xanadu/temple-tile-prismatic", "tile": 1.6, "tint": "2e2a2a", "gain": 1.1, "rough_mul": 0.55, "nscale": 0.9, "macro_k": 0.3},      # the Decree's own tile, fired black
 	"n.ablaq": {"lib": "masonry.ablaq.basalt", "tile": 2.4, "tint": "b8aca0", "sat": 0.45, "nscale": 0.7, "macro_k": 0.4},
-	"n.white": {"lib": "stone.alabaster", "tile": 2.4, "tint": "ece8de", "calm": 0.45, "rough_mul": 0.8, "macro_k": 0.15, "nscale": 0.15},
+	"n.ganchw": {"lib": "plaster.ganch.carved", "tile": 1.4, "tint": "f0ece2", "sat": 0.0, "nscale": 1.1, "macro_k": 0.1, "gain": 1.1},
+	"n.white": {"lib": "stone.alabaster", "tile": 2.4, "tint": "eeece6", "sat": 0.22, "calm": 0.45, "rough_mul": 0.8, "macro_k": 0.15, "nscale": 0.15},
 	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "nscale": 0.5, "macro_k": 0.25, "spec": 0.3},      # the white storey's walls
 	"n.twig": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "6a3a30", "gain": 1.0, "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},      # the band of twigs under an eave, dyed oxblood
 	"n.twigk": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "3a3331", "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},
@@ -49,7 +50,7 @@ const SPEC := {
 	"n.plank": {"lib": "wood.plank.smoked", "tile": 1.6, "tint": "a08c7c", "gain": 0.75, "nscale": 0.8, "macro_k": 0.3},
 	"n.pale": {"lib": "wood.timber", "tile": 1.6, "tint": "d8c4a8", "gain": 1.1, "nscale": 0.6, "macro_k": 0.3},      # new wood: a ladder, a rack, the floor's repairs
 	"n.stud": {"lib": "wood.gate.studded", "tile": 1.7, "tint": "7a6a62", "sat": 0.5, "nscale": 1.0, "macro_k": 0.3},
-	"n.tar": {"lib": "wood.tarred", "tile": 1.6, "tint": "9a8a80", "sat": 0.6, "nscale": 1.0},
+	"n.tar": {"lib": "wood.tarred", "tile": 1.6, "tint": "948a84", "sat": 0.4, "nscale": 1.0},
 	"n.reed": {"both": true, "lib": "fibre.reedmat", "tile": 0.55, "tint": "c4b48a", "sat": 0.7, "nscale": 0.9, "macro_k": 0.25, "spec": 0.2},
 	"n.straw": {"lib": "straw.bedding", "tile": 1.1, "tint": "c8bca0", "sat": 0.8, "nscale": 1.1, "spec": 0.2},
 	"n.rope": {"lib": "fibre.rope", "tile": 0.30, "tint": "c4ac88", "sat": 0.8, "nscale": 1.2, "spec": 0.2},
@@ -87,8 +88,8 @@ const SPEC := {
 	"n.night": {"lib": "ceiling.night.stars", "tile": 2.4, "tint": "b0b4c8", "gain": 0.7, "nscale": 0.4},
 	"c.rugn": {"lib": "cloth.rug.temple", "tile": 2.3, "tint": "ff3a2c", "sat": 0.55, "gain": 1.0, "nscale": 0.7, "spec": 0.14, "macro_k": 0.7},
 	"c.tongue": {"both": true, "lib": "cloth.felt.boiled", "tile": 0.9, "tint": "8a1418", "gain": 1.25, "nscale": 0.8, "spec": 0.14, "macro_k": 0.3},      # felt from the first vat
-	"n.tongue": {"lib": "leather.cuir_bouilli", "tile": 1.1, "tint": "a8141a", "gain": 2.6, "nscale": 0.45, "rough_mul": 0.55, "rough_add": 0.08, "spec": 0.30, "macro_k": 0.3},      # and the same thing lacquered, where it is wet
-	"n.gum": {"lib": "leather.cuir_bouilli", "tile": 1.6, "tint": "861418", "gain": 2.6, "nscale": 0.7, "rough_mul": 0.8, "rough_add": 0.10, "spec": 0.22, "macro_k": 0.5},
+	"n.tongue": {"lib": "leather.cuir_bouilli", "tile": 1.1, "tint": "9c1218", "gain": 1.15, "nscale": 0.6, "rough_mul": 0.55, "rough_add": 0.08, "spec": 0.30, "macro_k": 0.3},      # and the same thing lacquered, where it is wet
+	"n.gum": {"lib": "leather.cuir_bouilli", "tile": 1.6, "tint": "7c1216", "gain": 1.6, "nscale": 0.8, "rough_mul": 0.8, "rough_add": 0.10, "spec": 0.22, "macro_k": 0.5},
 	"n.moss": {"lib": "ground.moss002", "tile": 0.9, "tint": "5e7a44", "gain": 0.8, "nscale": 1.0, "rough_add": 0.1, "spec": 0.16, "macro_k": 0.3},
 	"n.coff": {"lib": PAT + "xanadu/coffer-ceiling", "tile": 1.2, "tint": "b0a49c", "sat": 0.7, "gain": 0.6, "nscale": 0.8},
 	"n.zel": {"lib": PAT + "xanadu/zellige-star", "tile": 1.0, "tint": "b8b4b0", "sat": 0.75, "gain": 0.6, "rough_mul": 0.7, "nscale": 0.5},

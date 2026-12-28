@@ -831,22 +831,22 @@ static func rail(k: Kit, a: Vector2, b: Vector2, y: float, o := {}) -> void:
 	for j in n + 1:
 		if (j == 0 and o.get("no_first", false)) or (j == n and o.get("no_last", false)):
 			continue
-		k.put(_post(k, h, o.get("key", "n.lac")), k.at(Vector3(L * j / n, 0, 0)))
+		k.put(_post(k, h, o.get("key", "n.lac"), o.get("line", "n.giltb"), o.get("bud", "n.gilt")), k.at(Vector3(L * j / n, 0, 0)))
 	k.bx(o.get("key", "n.lac"), 0.0, h - 0.10, -0.045, L, h - 0.02, 0.045, 0.01)
-	k.bx("n.giltb", 0.0, h - 0.125, -0.02, L, h - 0.105, 0.02)
+	k.bx(o.get("line", "n.giltb"), 0.0, h - 0.125, -0.02, L, h - 0.105, 0.02)
 	k.bx(o.get("key", "n.lac"), 0.0, 0.10, -0.035, L, 0.17, 0.035, 0.006)
 	k.quad(o.get("fill", "x.step"), Vector3(0, 0.17, 0), Vector3(L, 0.17, 0), Vector3(L, h - 0.12, 0), Vector3(0, h - 0.12, 0), Vector3.BACK)
 	k.sol_box(0.0, 0.0, -0.06, L, h, 0.06)
 	k.pop()
 
 
-static func _post(k: Kit, h: float, key: String) -> String:
-	var nm := "post_%d_%s" % [roundi(h * 100.0), key]
+static func _post(k: Kit, h: float, key: String, line := "n.giltb", bud := "n.gilt") -> String:
+	var nm := "post_%d_%s%s" % [roundi(h * 100.0), key, bud if bud != "n.gilt" else ""]
 	if not k.has_part(nm):
 		var p := k.part(nm, 60.0)
 		p.bx(key, -0.075, 0.0, -0.075, 0.075, h + 0.06, 0.075, 0.012)
-		p.bx("n.giltb", -0.082, h - 0.02, -0.082, 0.082, h + 0.005, 0.082)
-		p.lathe("n.gilt", PackedVector2Array([Vector2(0.05, h + 0.06), Vector2(0.06, h + 0.08), Vector2(0.03, h + 0.10), Vector2(0.062, h + 0.145), Vector2(0.055, h + 0.19), Vector2(0.012, h + 0.235), Vector2(0.0, h + 0.26)]), 10)
+		p.bx(line, -0.082, h - 0.02, -0.082, 0.082, h + 0.005, 0.082)
+		p.lathe(bud, PackedVector2Array([Vector2(0.05, h + 0.06), Vector2(0.06, h + 0.08), Vector2(0.03, h + 0.10), Vector2(0.062, h + 0.145), Vector2(0.055, h + 0.19), Vector2(0.012, h + 0.235), Vector2(0.0, h + 0.26)]), 10)
 	return nm
 
 

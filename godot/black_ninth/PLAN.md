@@ -36,6 +36,10 @@ undyed wool; nobody looks at a man with a broom. One meets him at the gate, and 
 Rainbow Temple's own prism, stolen long ago. For a quarter of an hour each morning it lays all eight colours on a black wall, and he comes
 up and looks at what he could not give up. The prism runs forwards after all.
 
+**What is at the bottom** (the owner, 2026-12-28: a captive from another plane, the nightmare urchin, its power drawn off by an Ancient
+artifact). Straight under the prism, a hundred and ten metres down, eight coloured lights of the Ancients' hold a black thing with a grin, and
+what runs from it is the house's black. The wheel over the gate is a picture of that machine by a man who had fallen down a well. Section 10.
+
 ## 2. Style
 
 The bones are Persian, Mughal, Tibetan and cholet; Japan is a mood and a silhouette, never a name, a crest or a blade.
@@ -106,6 +110,7 @@ And off that way:
 | b | **The Eight Kindnesses** (the course) | a cleft in the rock, seventy metres long, roped, iced, spiked and dripping, with galleries of people looking down | fire below, a strip of sky above |
 | c | **The Comb** (quarters) | a nave of sleeping holes, three high, under painted beams and a line of red lamps | the lamps; tallow in the holes |
 | d | **The Charity and the Vats** (undercroft) | nine round vats in a black floor, eight discs of colour and one of nothing; robes hanging to dry above them, from white to black | the sky-hole over the vats; a square of red light on black water where the temple's floor opens |
+| e | **The Ninth Spoke** (the deep) | a pale Ancient ring in the dark, eight thin rays from it, and where they cross a black ball of thorns as wide as a house, that grins | the eight rays: under them the thing throws eight shadows of eight colours, and they turn, against the hand |
 
 The Abbot's way out is a rope down the hollow pillar to the cistern and a crawl to the ninth niche in the gorge. The walk ends where it began.
 
@@ -178,12 +183,16 @@ What comes in is a load in a drawn container with a weight, carried by somebody 
 
 ## 8. The building, in metres
 
-The origin is the tower's axis on the temple's floor; x east, y up, z south. The hollow opens to the south and the cliff is behind the house,
-to the north: at this latitude the sun stands in the north, so **the front has never been in the sun**, and the far wall of the hollow, which
-everyone looks at, is lit all day.
+The origin is the tower's axis on the temple's floor; x east, y up, z south. **The house stands on a hill of its own** in the middle of the hollow
+(the owner, 2026-12-28, "to give it some scenic prominence"): bare rock and dry grass, a hundred metres to every side, its foot at -36, so that from
+the road one sees all of it at once, wall over wall, and the tower against the sky. The gorge stair is a cleft in the hill's south flank. Behind the
+temple the hill has a crag, which the Mouth is in; it falls sheer to the north, where the raids go down on ropes. At this latitude the sun stands in the
+north: **the front has never been in the sun**, and the far wall of the hollow, which everyone looks at, is lit all day.
 
 | Level | y |
 |---|---|
+| what lies under it: the rim, the pool in the pit | -42, -54 |
+| the road, and the foot of the hill | -36 |
 | the foot of the gorge stair | -34 |
 | the gate, the lower court, the undercroft | -12 |
 | the upper court, the dojo, the quarters | -5 |
@@ -197,6 +206,44 @@ each storey is three metres thick, and holds a flight of the stair the house use
 
 ## 9. Zones
 
-A zone is one light and one bake (`sanctum/sn_zone.gd`), at most eighteen of them:
-`shell`, `gorge`, `court`, `temple`, `kora`, `mouth`, `under`, `quarters`, `dojo`, `course`, `s2` to `s9`.
+A zone is one light and one bake (`sanctum/sn_zone.gd`), nineteen of them:
+`shell`, `gorge`, `court`, `temple`, `kora`, `mouth`, `under`, `deep`, `quarters`, `dojo`, `course`, `s2` to `s9`.
 The rooms, their sizes and the ways between them are in `bn_plan.gd`, and `audit()` checks them.
+
+## 10. What lies under it (the owner, 2026-12-28)
+
+**The way down is the ninth vat.** Eight vats of colour stand round a ninth that looks full to the brim of black. It is empty: it is only dark in there,
+and a stair goes down the inside of it. Then **the Quiet**, a cave passage hung and laid with stolen carpets so that nothing echoes, each lamp smaller
+than the last; hundreds of fine black threads come down through its roof and run along it, taut, all one way. Now and then one of them trembles. Then
+**the cavern**, right under the temple's idol: a rim to walk on (left hand to the pit), a pit, and in the air over the pit the thing and the machine.
+
+**The Guest.** The house calls it that; the law says that a guest is not touched. It is *No. 1* in the Keeper's book: "*It was here before the house. There is no
+column for it.*" An urchin of black thorns six metres across with two pinpoints for eyes and a red grin from ear to ear; hair of shadow hangs from it into the
+pit, and thin arms, and one long hand lies on the rim where one walks. It cannot turn: its **face** moves, under the thorns, to whoever is there, and the thorns part
+for it. It is what sits on a sleeper's chest. It is not in pain and it is not dead (law 6); it is bored, and very fond of company.
+
+**The machine** is the Ancients', and the one thing in the house without an ornament: a seamless bone-white ring, eighteen metres across, that hangs in the air by nothing and
+turns against the hand once in three minutes. Nine sockets are in it. Eight hold a lens and throw a thin ray at the thing, one in each of the eight colours; where all
+eight shadows lie on one another, straight below, the dark is thick enough to run, and a horn of the same white stuff draws it up over the rim, the wrong way for a
+liquid. So: **eight lights make white, and what stands in the white is black.** The founder fell down a well and saw this. The heresy, the wheel turned
+against the hand, the sword through its hub, the temple's one lamp behind a wheel: all of it is a picture of a pump.
+
+**What the black is for.** Eight dyes make a good black. The ninth dip, in what comes up the horn, makes a coat that is not seen at night, and whoever wears it does not dream. That is
+how a Shadow is made. It does not wash off, and in time the wearer is hard to remember. The basin in the white room is full of it; the notes call it ink.
+
+**What it costs.** Everybody who sleeps in this house has a black thread tied to a toe on the first night, "so that the dream finds its way down". It goes through the floor and
+ends at the thing. Nobody here dreams. The Comb is very quiet. The Keeper has not dreamt for eleven years and one gets used to it.
+
+**The needles.** It sheds. Black thorns, a finger to an arm long, that never go blunt, and since the founder's day somebody has swept them up: the pins in the table that is the Sultanate,
+the beads of the caltrop rosary, the darts of the course, the Maskmaker's needles, the pin in every ninth turban. One meets the black needle in every zone before one meets
+what it comes from. (The old man with the broom goes down there too. One had wondered what there was to sweep.)
+
+**The ninth socket is empty.** What belonged in it was cut by the same hands as the prism of the Rainbow Temple, and is the prism of the Rainbow Temple. That is why he stole it. He has had it for two
+years and has not put it in: one of the old books says that it would hold the thing for ever, another that it would let it go, and both are in the Library of Errors. So he looks at it in the
+mornings, and then he sweeps. **A visitor can take it down from the crown and carry it to the bottom.** Set in the ring it gives a ninth ray, white; the ring slows, stops, and
+turns the other way, with the hand; the thing looks at whoever did it, and is not there. A great many needles fall. (`guest.gone`: the horn runs clear; the water in the Mouth is
+water, the basin in the white room too; in the Comb somebody laughs in their sleep; the pins on the table are dust; "“Somebody has left a door open,” says the old man, and shuts it.")
+
+**To look it in the eyes** is what a polite visitor does, and is its trap: one cannot move, it is nearer each time one blinks, and then it is an hour and a half later.
+
+**Who is there.** Two undyed, chosen because they snore, who hum all through their watch: whoever stops humming is asleep. They sit on stools with one leg.
