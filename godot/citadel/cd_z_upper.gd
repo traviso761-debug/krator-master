@@ -178,12 +178,9 @@ static func _bridge(z: Node3D) -> void:
 		Sets.flight(z, Vector3(9.0, Y, s * 2.10), v2(0, s), 2.6, Y, 1.92, {"key": "old.d"})
 	k.bx("old.d", X0, 0.80, -2.12, X1, Y, 2.12, 0.02)
 	k.sol_box(X0, 0.80, -2.12, X1, Y, 2.12)
-	for x: float in [X0, X1]:      # a rail of bronze on either hand
-		var pts := PackedVector3Array([Vector3(x, 0.92, -4.0), Vector3(x, Y + 0.90, -2.1), Vector3(x, Y + 0.90, 2.1), Vector3(x, 0.92, 4.0)])
-		k.tube("bron", Cd.bend(pts, 0.25, 4), 0.024, 9, true)
-		for q: Vector2 in [v2(-3.9, 0.0), v2(-2.1, Y), v2(-0.7, Y), v2(0.7, Y), v2(2.1, Y), v2(3.9, 0.0)]:
-			k.tube("bron", PackedVector3Array([Vector3(x, q.y, q.x), Vector3(x, q.y + 0.90 + (0.02 if absf(q.x) > 3.0 else 0.0), q.x)]), 0.013, 7)
-		k.sol_box(x - 0.03, 0.0, -3.9, x + 0.03, Y + 0.9, 3.9)
+	for x: float in [X0 + 0.09, X1 - 0.09]:      # a rail of pierced marble on either hand, white, so that the black water has something to show
+		k.parapet("cal.o", "ja.wh", PackedVector3Array([Vector3(x, 0.0, -4.02), Vector3(x, Y, -2.06), Vector3(x, Y, 2.06), Vector3(x, 0.0, 4.02)]), 0.88, {"bay": 1.05, "gold": "bron"})
+		k.sol_box(x - 0.08, 0.0, -4.05, x + 0.08, Y + 0.9, 4.05)
 	z.thing({"id": "upper.bridge", "p": Vector3(9.0, Y, 0.0), "kind": "look", "reach": 3.4})
 
 

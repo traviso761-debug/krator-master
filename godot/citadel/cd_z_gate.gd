@@ -15,7 +15,7 @@ const Shell := preload("res://citadel/cd_shell.gd")
 const Court := preload("res://citadel/cd_z_court.gd")
 const Talar := preload("res://citadel/cd_z_talar.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
-const House := preload("res://citadel/cd_house.gd")
+const Names := preload("res://citadel/cd_gate_names.gd")
 const DAY := Color(0.80, 0.90, 1.0)
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve", "by": 0.45}
@@ -55,7 +55,7 @@ static func build(z: Node3D) -> void:
 		_tower(z, k, e)
 		_wheel(z, k, e)
 	_watch(z, k)
-	_names(z, k)
+	Names.draw(z)
 	z.set_meta("start", [Vector3(0.0, 0.05, -34.0), 180.0])
 	z.set_meta("airs", [{"box": AABB(Vector3(-34, -2, -40), Vector3(68, 40, 29.2)), "out": true, "exp": 1.0, "fog": 0.4}])
 	z.bounce(Vector3(0, 10.4, 1.6), Vector3(50.0, 21.6, 24.6), {"sub": VoxelGI.SUBDIV_128, "interior": true, "energy": 1.0, "prop": 0.6})
@@ -169,6 +169,7 @@ static func _front(z: Node3D, k: Cd) -> void:
 	k.pop()
 	# the roof over the Throat, and the ward rooms' own outside: over the court's wall, and between it and the towers
 	k.flat("adobe", Cd.rect2(-HALF, -8.55, HALF, 13.5), 12.5)
+	Names.outside(k)
 	for s: float in [-1.0, 1.0]:
 		k.wall2(v2(s * HALF, 7.5), v2(s * HALF, 13.6), v2(s * 40.0, 10.0), 0.0, 12.52, [], [[0.0, 1.9, "poly"], [1.9, 12.52, "bk.net"]], {"solid": false})
 	k.wall2(v2(-HALF, 13.6), v2(HALF, 13.6), v2(0, 40), 8.0, 12.52, [], [[8.0, 12.52, "bk.net"]], {"solid": false})
@@ -329,8 +330,8 @@ static func _throat(z: Node3D, k: Cd) -> void:
 	# the light of the wheels: gold from the left hand, silver from the right
 	for s: float in [-1.0, 1.0]:
 		z.area(Vector3(s * 9.6, 2.5, -1.0), Vector3(-s, 0.05, 0), 2.6, 4.4, Color(1.0, 0.78, 0.44) if s < 0.0 else Color(0.72, 0.86, 1.0), 2.0, 12.0, {"role": "day", "shadow": true})
-	z.area(Vector3(0, 4.0, -10.4), Vector3(0, -0.1, 1), 4.6, 7.4, DAY, 0.9, 14.0, {"role": "day"})
-	z.area(Vector3(0, 4.0, 14.2), Vector3(0, -0.1, -1), 4.6, 7.4, DAY, 0.9, 14.0, {"role": "day"})
+	z.area(Vector3(0, 4.0, -10.4), Vector3(0, -0.1, 1), 4.6, 7.4, DAY, 0.9, 14.0, {"role": "day", "spec": 0.16})
+	z.area(Vector3(0, 4.0, 14.2), Vector3(0, -0.1, -1), 4.6, 7.4, DAY, 0.9, 14.0, {"role": "day", "spec": 0.16})
 	z.probe(Vector3(0, 5.0, 1.7), Vector3(8.4, 10.6, 25.0), {"box": true, "interior": true, "ambc": Color(0.9, 0.55, 0.42), "ambe": 0.07, "off": Vector3(0, -2.4, 0), "shadow": true})
 	Rooms.shade_top(z, r["poly"], 10.4)
 	z.thing({"id": "gate.throat", "p": Vector3(-3.6, 1.6, 4.4), "kind": "look", "reach": 2.6})
@@ -732,67 +733,3 @@ static func _watch(z: Node3D, k: Cd) -> void:
 	z.probe(Rooms.p3(r, 0, 1.9, 0), Vector3(4.6, 4.2, 10.0), {"box": true, "interior": true, "ambc": Color(0.90, 0.56, 0.36), "ambe": 0.18, "off": Vector3(0, -0.3, 1.4)})
 	z.thing({"id": "gate.windlass", "p": Rooms.p3(r, 0.0, 1.2, -2.7), "kind": "use"})
 	z.thing({"id": "gate.horns", "p": Rooms.p3(r, -1.7, 1.9, 0.8), "kind": "use"})
-
-
-## a wall of volumes from s0 to s1 along wall j, seven shelves of them, each a hand's breadth and the same height; t0, t1: how new they are at either end (0 the first there were, 1 this year's)
-static func _volumes(z: Node3D, k: Cd, r: Dictionary, j: int, s0: float, s1: float, t0: float, t1: float, seed_: int) -> void:
-	const H := 3.45
-	const D := 0.34
-	Sets.on(z, r, j, func(L: float) -> void:
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed_
-		var a := s0 - L * 0.5
-		var b := s1 - L * 0.5
-		var m := maxi(1, roundi((b - a) / 1.45))
-		for q in m + 1:
-			var x := a + (b - a) * q / m
-			k.bx("oak.d", x - 0.025, 0.0, 0.01, x + 0.025, H, D, 0.0, "b")
-		k.bx("oak.d", a - 0.03, H - 0.03, 0.0, b + 0.03, H + 0.03, D + 0.03, 0.0)
-		for i in 7:
-			var y := 0.09 + 0.475 * i
-			k.bx("oak.d", a, y - 0.030, 0.012, b, y, D - 0.004, 0.0)
-			for q in m:
-				var x := a + (b - a) * q / m + 0.030
-				var x1 := a + (b - a) * (q + 1) / m - 0.030
-				while x < x1 - 0.062:
-					var w := 0.08 if rng.randf() < 0.55 and x1 - x > 0.082 else 0.06
-					if rng.randf() > 0.985:      # (one is out: somebody has asked)
-						x += w
-						continue
-					var t := clampf(lerpf(t0, t1, (x + L * 0.5 - s0) / (s1 - s0)) + (3 - i) * 0.022, 0.0, 0.999)
-					var age := clampi(int(t * 8.0 + rng.randf_range(-0.55, 0.55)), 0, 7)
-					Craft._tome(k, "names.%d" % age, Vector3(x + w * 0.5, y, D * rng.randf_range(0.86, 0.94)), w - 0.002, 0.375, D * 0.82, 0.0, 3, rng.randi() % 128)
-					x += w
-		k.sol_box(a, 0.0, 0.0, b, H, D))
-
-
-# ------------------------------------------------------------------ the book of names
-static func _names(z: Node3D, k: Cd) -> void:
-	var hatch := {"x": 0.0, "y": 0.98, "w": 1.5, "h": 1.35, "head": "persian", "orders": [[0.05, -0.02, "gilt"], [0.14, 0.04, "maho"]], "rev": "maho", "deep": 0.60}
-	hatch["x"] = 8.0 - 5.90      # (the west wall's frame runs against z; its middle is at z 8)
-	var r := Rooms.dress(z, "gate.ward_e", {
-		"floor": {"key": "ende.d"}, "bands": [[0.0, 0.14, "cu.sl", 0.02], [0.14, 9.0, "ta.#1d4c52"]],
-		"wall_h": 3.7, "ceil": {"k": "beams", "beam": "beam", "bracket": "beam", "gold": "gilt", "gap": 1.2, "board": "wd.#23575c", "h": 0.24, "w": 0.18}, "door": {"o": PLAIN}}, {"more": {3: [hatch]}})
-	k.sol_floor(r["poly"], 0.0)
-	# the counter in the hatch, and the book on it, a metre broad: whoever goes in is in it
-	k.bx("maho", 4.05, 0.94, 5.05, 5.75, 1.00, 6.75, 0.015)
-	k.sb("maho", 5.2, 0.0, 5.05, 5.7, 0.95, 6.75, 0.02, "tb")
-	k.put(House.book(k, "names_open", 0.49, 0.64, Vector2(0.075, 0.030), ["page.b", "page.b"], "le.#8e2a1a"), Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.RIGHT, 0.12), Vector3(5.42, 1.045, 5.9)))
-	# every book there has been, all bound alike: the walls are made of them. The leather has gone from red to black, and it can be seen how long that takes
-	for q in 8:
-		var hex: String = ["1b1210", "261512", "371813", "4a1b14", "601f16", "782418", "922a1b", "a8321f"][q]
-		z.mats.call("like", "names.%d" % q, "tome", {"wash": [hex, hex, hex, hex, hex, hex, hex, hex], "gi": Color(hex).srgb_to_linear() * 0.8})
-	_volumes(z, k, r, 1, 0.12, 9.48, 0.62, 0.0, 21)
-	_volumes(z, k, r, 0, 0.12, 3.70, 0.95, 0.66, 22)
-	_volumes(z, k, r, 2, 0.46, 4.08, 0.0, 0.10, 23)
-	for run: Vector2 in Rooms.clear_of(float(r["walls"][3]["L"]), r["walls"][3]["ops"], 0.1, 3.4, 0.10):
-		if run.y - run.x > 0.7:
-			_volumes(z, k, r, 3, maxf(run.x, 0.46), minf(run.y, 9.14), 0.10 + 0.88 * run.x / 9.6, 0.10 + 0.88 * run.y / 9.6, int(run.x * 10.0))
-	k.put(Craft.ladder(k, 3.2, 0.26), Transform3D(Basis(Vector3.UP, -PI * 0.5), Rooms.p3(r, 1.05, 0.0, 2.6)))
-	Rooms.furnish(z, r, [["xanadu_common_stool", -0.9, -2.1, 40.0], ["xanadu_works_scribe_desk", 0.2, 2.2, 180.0], ["xanadu_common_stool", 0.2, 1.4, 0.0]], {"cloth": "wo.#7a5a24", "lacquer": "maho"})
-	Sets.carpet(z, r, "rg.andes", 2.0, 3.0, 0.0, -0.4)
-	Sets.hung(z, r, "glass", -0.2, 0.4, 3.7, 1.3, 2.0, 7.0, {"glow": "g.amber", "shadow": true})
-	Sets.hung(z, r, "glass", -1.1, -2.1, 3.7, 1.35, 1.3, 5.0, {"glow": "g.amber"})
-	z.probe(Rooms.p3(r, 0, 1.9, 0), Vector3(4.6, 4.2, 10.0), {"box": true, "interior": true, "ambc": Color(0.80, 0.74, 0.50), "ambe": 0.18, "off": Vector3(-0.8, -0.3, 0.6)})
-	z.thing({"id": "gate.names", "p": Vector3(5.5, 1.15, 5.9), "kind": "read", "reach": 2.4})
-	z.thing({"id": "gate.oldbooks", "p": Rooms.p3(r, 1.4, 1.6, -1.0), "kind": "read"})

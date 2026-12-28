@@ -12,6 +12,7 @@ const Plan := preload("res://citadel/cd_plan.gd")
 const Chasm := preload("res://citadel/cd_z_chasm.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 const Baths := preload("res://citadel/cd_shell_bath.gd")
+const Bay := preload("res://citadel/cd_bay.gd")
 
 const F := 4.5
 const PORCH := 15.9            # the porch's roof
@@ -443,8 +444,12 @@ static func _wheel(z: Node3D) -> void:
 	var k: Cd = z.k
 	var body := BLUE.duplicate(true)
 	body["bands"] = [[6.7, 6.86, "cu.bk", 0.05], [6.86, 7.02, "gilt", 0.03]]
-	Shell.block(z, Cd.rect2(-23.6, 169.4, 23.6, 216.4), F, 18.3, body, {}, {"from": {0: 11.0}, "brow": "wh", "t": 0.8,
+	# behind, on the axis, hangs the bay of the state bedchamber (cd_bay.gd); far to the right of it there is one small window with a frame of plain deal, open: that is the plain room's
+	var plain := {"x": 15.5, "y": 12.83 - F, "w": 1.14, "h": 1.39, "head": "flat", "orders": [[0.075, -0.02, "beam"]], "rev": "lw.#d6cfbf", "deep": 0.46}
+	Shell.block(z, Cd.rect2(-23.6, 169.4, 23.6, 216.4), F, 18.3, body, {2: [Bay.hole(F), plain]}, {"from": {0: 11.0}, "brow": "wh", "t": 0.8,
 		"hole": Cd.ring(16, 7.4, v2(0, 193.0), PI / 16)})
+	Bay.out(z)
+	_night_dome(z)
 	k.bx("pt.wh", 23.0, F, 190.9, 26.2, 8.7, 195.1, 0.0, "b")
 	k.bx("cu.bk", 23.0, 8.7, 190.7, 26.2, 8.86, 195.3, 0.0, "b")
 	# the great ribbed dome: turquoise, forty lobes, a band of letters under it as tall as a child
@@ -456,6 +461,32 @@ static func _wheel(z: Node3D) -> void:
 	Baths.low_dome(z, v2(-17.9, 209.2), 17.66, 2.95, 2.25, [[0.0, 1, 0.40], [0.47, 8, 0.15], [0.80, 16, 0.13], [1.12, 16, 0.11]], PI / 16.0)
 	for q: Array in [[-1, -1], [1, -1], [1, 1]]:
 		k.put(Parts.kiosk(k, 1.75, 3.0, 8, {"name": "wh", "col": "maho", "gold": "gilt", "face": "kash", "eave": "rf.tq", "soffit": "cedar", "dkey": "bk.l"}), Transform3D(Basis.IDENTITY, Vector3(q[0] * 19.0, 17.7, 193.0 + q[1] * 19.4)))
+
+
+## the state bedchamber's dome, before the great one: night blue between ribs of silver, and in it from outside, where they are only lenses of bottle glass, the stars that he had
+## learnt the names of as a boy (the same ones: cd_bay.gd stars)
+static func _night_dome(z: Node3D) -> void:
+	var k: Cd = z.k
+	const RR := 4.2
+	const HH := 3.72
+	var c := Vector3(0, 18.86, 210.5)
+	# (the room is higher than the roof about it: its own roof stands up out of that by a step)
+	var lid := Cd.rect2(-12.35, 205.65, 12.35, 215.30)
+	k.prism(str(BLUE["body"]), lid, 17.7, 18.50, {"bot": false, "topkey": "terrw"})
+	k.sweep("cu.bk", lid, PackedVector2Array([v2(0.0, -0.10), v2(0.07, -0.07), v2(0.07, 0.03), v2(-0.24, 0.03), v2(-0.24, 0.0)]), 18.50, {"closed": true, "at": v2(100.0, 210.0)})
+	k.sol_box(-12.35, 17.3, 205.65, 12.35, 18.50, 215.30)
+	k.lathe_at("haft", v2(c.x, c.z), PackedVector2Array([v2(RR + 0.10, 18.45), v2(RR + 0.10, 18.72)]), 48)
+	k.lathe_at("gz.wh", v2(c.x, c.z), PackedVector2Array([v2(RR + 0.11, 18.66), v2(RR + 0.22, 18.72), v2(RR + 0.22, 18.80), v2(RR - 0.05, 18.90)]), 48)
+	k.dome(["gz.#142a66"], c, Cd.dome_prof("", RR, HH, 14), 24, {"per": 3, "rib": "silv", "rw": 0.045, "proud": 0.7})
+	if not k.has_part("starlens"):
+		k.piece("starlens", 260.0).ball("ln.#dfe0d2", Vector3.ZERO, 1.0, 8, 0.55)
+	for s: Array in Bay.stars():
+		var a: float = s[0]
+		var t: float = s[1]
+		var n := Vector3(cos(a) * sin(t) / RR, cos(t) / HH, sin(a) * sin(t) / RR).normalized()
+		k.put("starlens", Transform3D(Basis(Quaternion(Vector3.UP, n)).scaled(Vector3.ONE * float(s[2]) * 2.1), c + Vector3(cos(a) * sin(t) * RR, cos(t) * HH, sin(a) * sin(t) * RR)))
+	k.put(Parts.finial(k, 1.7, "silv"), Transform3D(Basis.IDENTITY, c + Vector3(0, HH - 0.04, 0)))
+	k.sol_cyl(Vector3(c.x, 18.4, c.z), RR * 0.95, 2.6)
 
 
 # ------------------------------------------------------------------ the Divan and the Library

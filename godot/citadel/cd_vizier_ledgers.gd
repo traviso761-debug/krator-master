@@ -828,11 +828,11 @@ static func _clerks(z: Node3D) -> void:
 	var east: Array = []
 	var west: Array = []
 	for i in 6:      # (the east wall's x runs south from its middle, the west wall's north)
-		east.append(pane.merged({"x": float(beds[i]) - 22.7, "y": 2.35, "w": 0.95, "h": 1.15, "lamp": [DAY, 2.2, 10.0, 0.5]}))
+		east.append(pane.merged({"x": float(beds[i]) - 22.7, "y": 2.35, "w": 0.95, "h": 1.15, "lamp": [DAY, 3.8, 11.0, 0.5]}))
 		if i > 2:
-			west.append(pane.merged({"x": 22.7 - float(beds[i]), "y": 2.35, "w": 0.95, "h": 1.15, "lamp": [DAY, 2.2, 10.0, 0.5]}))
+			west.append(pane.merged({"x": 22.7 - float(beds[i]), "y": 2.35, "w": 0.95, "h": 1.15, "lamp": [DAY, 3.8, 11.0, 0.5]}))
 	var r := Rooms.dress(z, "vizier.clerks", {"floor": {"key": "scrub"}, "bands": [[0.0, 0.14, DARK], [0.14, 99.0, GREEN]], "door": {"o": FRAME},
-		"ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.85, "board": "lw.#cfcabb", "h": 0.30, "w": 0.20}},
+		"wall_h": FOLD, "ceil": {"k": "none"}},
 		{"win": {1: east, 3: west, 2: [pane.merged({"x": 2.6, "y": 1.35, "w": 1.1, "h": 1.7, "lamp": [DAY, 2.4, 11.0, 0.5]}), pane.merged({"x": -2.6, "y": 1.35, "w": 1.1, "h": 1.7, "lamp": [DAY, 2.4, 11.0, 0.5]})]}})
 	for j in 12:
 		var e := j < 6
@@ -844,20 +844,8 @@ static func _clerks(z: Node3D) -> void:
 			k.pop())
 		z.thing({"id": "viz.clerks.bed.%d" % (j + 1), "p": Vector3(17.4 if e else 10.0, 1.3, w), "kind": "look", "reach": 2.4})
 	var die := _long_table(z, k)
-	# the ceiling is ruled like a page: a column to every bed, its head over the sleeper's, a red line down the margin
-	for s: float in [-1.0, 1.0]:
-		for i in 15:
-			var x := 13.7 + s * (5.02 - 0.32 * i)
-			k.flat("pt.#6f8494" if i else "pt.#7c2f26", Cd.rect2(x - 0.006, 10.42, x + 0.006, 34.98), 3.997, false)
-		k.flat("pt.#7c2f26", Cd.rect2(13.7 + s * 5.075 - 0.007, 10.42, 13.7 + s * 5.075 + 0.007, 34.98), 3.997, false)
-		k.flat("pt.#7c2f26", Cd.rect2(13.7 + s * 0.05 - 0.009, 10.42, 13.7 + s * 0.05 + 0.009, 34.98), 3.996, false)
-	for i in 7:
-		var c := 10.90 + 3.70 * i
-		for d: float in [-0.028, 0.028]:
-			k.flat("pt.#7c2f26", Cd.rect2(8.42, c + d - 0.007, 18.98, c + d + 0.007), 3.995, false)
-		for d: float in [1.05, 2.55]:
-			if c + d < 34.9:
-				k.flat("pt.#7c2f26", Cd.rect2(8.42, c + d - 0.004, 18.98, c + d + 0.004), 3.995, false)
+	_open_book(z, k, beds)
+	_spoilt(z, k)
 	z.thing({"id": "viz.clerks.ceiling", "p": Vector3(13.7, 3.5, 22.0), "kind": "look", "reach": 5.0})
 	# the stove at the end, the basin, and what is drying
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(13.7, 0, 34.98)))
@@ -869,7 +857,7 @@ static func _clerks(z: Node3D) -> void:
 	k.bx("kit.w", -0.60, 0.0, 0.62, 0.60, 0.42, 1.10, 0.030, "n")      # (one can sit against it)
 	k.sol_box(-0.6, 0, 0.0, 0.6, 2.15, 0.62)
 	k.sol_box(-0.6, 0, 0.62, 0.6, 0.42, 1.10)
-	k.tube("fe", PackedVector3Array([Vector3(0, 2.15, 0.3), Vector3(0, 4.0, 0.3)]), 0.075, 12)
+	k.tube("fe", PackedVector3Array([Vector3(0, 2.15, 0.3), Vector3(0, FOLD - 0.05, 0.3)]), 0.075, 12)
 	k.put(Parts.soot(k), Transform3D(Basis.IDENTITY, Vector3(0, 0.96, 0.634)))
 	k.lathe_at("iron", v2(0.36, 0.86), PackedVector2Array([v2(0.0, 0.42), v2(0.12, 0.42), v2(0.14, 0.50), v2(0.10, 0.60), v2(0.03, 0.62), v2(0.02, 0.66), v2(0.0, 0.66)]), 16)
 	k.pop()
@@ -879,20 +867,183 @@ static func _clerks(z: Node3D) -> void:
 	k.sol_cyl(Vector3(9.55, 0, 33.9), 0.42, 0.86)
 	var cord := PackedVector3Array()
 	for i in 17:
-		cord.append(Vector3(8.44 + 10.52 * i / 16.0, 3.62 - 0.11 * (1.0 - pow(i / 8.0 - 1.0, 2.0)), 33.3))
+		cord.append(Vector3(10.98 + 5.44 * i / 16.0, 3.50 - 0.09 * (1.0 - pow(i / 8.0 - 1.0, 2.0)), 33.3))
 	k.tube("rope", cord, 0.006, 5)
 	for s: float in [-1.0, 1.0]:
-		k.tube("iron", PackedVector3Array([Vector3(13.7 + s * 5.30, 3.60, 33.3), Vector3(13.7 + s * 5.22, 3.60, 33.3), Vector3(13.7 + s * 5.20, 3.65, 33.3)]), 0.009, 6, true)
-	for i in 7:
-		var x := 10.7 + 1.0 * i
-		k.put(_shirt(k, i % 3), Transform3D(Basis(Vector3.UP, 0.12 * sin(i * 2.4)), Vector3(x, 3.62 - 0.11 * (1.0 - pow((x - 13.7) / 5.26, 2.0)), 33.3)))
-	z.probe(Vector3(13.7, 2.0, 16.5), Vector3(10.8, 4.2, 12.4), {"interior": true, "box": true, "off": Vector3(0.0, -0.2, -1.6)})
-	z.probe(Vector3(13.7, 2.0, 28.9), Vector3(10.8, 4.2, 12.4), {"interior": true, "box": true, "off": Vector3(-2.0, -0.2, 0.0)})
+		k.tube("iron", PackedVector3Array([Vector3(13.7 + s * 2.70, 3.56, 33.3), Vector3(13.7 + s * 2.72, 3.50, 33.3), Vector3(13.7 + s * 2.68, 3.48, 33.3)]), 0.009, 6, true)
+	for i in 6:
+		var x := 11.58 + 0.85 * i
+		k.put(_shirt(k, i % 3), Transform3D(Basis(Vector3.UP, 0.12 * sin(i * 2.4)), Vector3(x, 3.50 - 0.09 * (1.0 - pow((x - 13.7) / 2.72, 2.0)), 33.3)))
+	z.probe(Vector3(13.7, 2.3, 16.5), Vector3(10.8, 4.9, 12.4), {"interior": true, "box": true, "off": Vector3(0.0, -0.5, -1.6)})
+	z.probe(Vector3(13.7, 2.3, 28.9), Vector3(10.8, 4.9, 12.4), {"interior": true, "box": true, "off": Vector3(-2.0, -0.5, 0.0)})
 	z.thing({"id": "viz.clerks.dice", "p": Vector3(13.6, 0.85, 19.5), "kind": "take", "reach": 2.2, "nodes": [die]})
 	z.thing({"id": "viz.clerks.letters", "p": Vector3(13.7, 0.85, 26.1), "kind": "read", "reach": 2.2})
 	z.thing({"id": "viz.clerks.basin", "p": Vector3(9.55, 0.9, 33.9), "kind": "look", "reach": 2.2})
 	z.thing({"id": "viz.clerks.shirts", "p": Vector3(13.7, 2.4, 33.3), "kind": "look", "reach": 3.0})
 	z.thing({"id": "viz.clerks.stove", "p": Vector3(13.7, 0.5, 33.7), "kind": "sit", "reach": 2.0})
+
+
+const EAVE := 2.42          # so high are its side walls
+const FOLD := 4.60          # and so high its roof in the middle
+
+## THE ROOF OVER THE CLERKS IS AN OPEN LEDGER, laid face down on them, as one lays a book down to keep the place: two pages of ruled paper that lean together over the table, sewn in the
+## fold with cord as thick as a finger. Every window has a dormer cut through the page. Nothing is written on it but the rules, and up there nobody has ever found a mistake
+static func _open_book(z: Node3D, k: Cd, beds: Array) -> void:
+	const Z0 := 10.4
+	const Z1 := 35.0
+	const M := 13.7
+	const HW := 5.3
+	const DORM := 0.60          # half a dormer's width
+	const LID := 3.62           # its ceiling
+	const PAPER := "pp.#ddd5be"
+	var up := (FOLD - EAVE) / HW
+	var far := (LID - EAVE) / up          # so far in goes a dormer
+	var L := sqrt(HW * HW + pow(FOLD - EAVE, 2.0))
+	var dl := far * L / HW
+	for s: float in [-1.0, 1.0]:
+		var fr := Transform3D(Basis(Vector3(0, 0, s), Vector3(-s * HW, FOLD - EAVE, 0) / L, Vector3(0, 0, s).cross(Vector3(-s * HW, FOLD - EAVE, 0) / L)), Vector3(M + s * HW, EAVE, Z0 if s > 0.0 else Z1))      # x along the wall, y up the page, z into the room
+		var holes: Array = []
+		var at: Array = []
+		for i in beds.size():
+			if s > 0.0 or i > 2:
+				var w: float = beds[i]
+				var x := w - Z0 if s > 0.0 else Z1 - w
+				at.append(x)
+				holes.append(Cd.rect2(x - DORM, -0.1, x + DORM, dl))
+		k.push(fr)
+		for q: PackedVector2Array in Rooms.cut(Cd.rect2(0, 0, Z1 - Z0, L), holes):
+			k.plate(PAPER, q, 0.0)
+		# its rules: across the page a line to every hand's breadth, down it the columns
+		var free := func(x0: float, y0: float, x1: float, y1: float, key: String, h: float) -> void:
+			for q: PackedVector2Array in Rooms.cut(Cd.rect2(x0, y0, x1, y1), holes):
+				if q.size() > 2:
+					k.plate(key, q, h)
+		for i in range(2, 76):
+			var x := 0.32 * i + 0.14
+			if absf(fposmod(x - 0.0, 3.70)) > 0.04:
+				free.call(x - 0.0055, 0.44, x + 0.0055, L - 0.30, "pt.#6f8494", 0.003)
+		for y: float in [0.42, 0.445, L - 0.28]:
+			free.call(0.0, y - 0.006, Z1 - Z0, y + 0.006, "pt.#7c2f26", 0.004)
+		for y: float in [1.35, 1.62, 1.89, 3.10]:
+			free.call(0.62, y - 0.004, Z1 - Z0 - 0.3, y + 0.004, "pt.#7c2f26", 0.004)
+		for x: float in [0.60, 0.635]:
+			free.call(x - 0.007, 0.0, x + 0.007, L, "pt.#7c2f26", 0.0045)
+		k.pop()
+		# and where a page ends, on the wall, one sees that it is one of many, and under them the red board
+		var from := Z0
+		var ends: Array = []
+		for x: float in at:
+			ends.append(Z0 + x if s > 0.0 else Z1 - x)
+		ends.sort()
+		ends.append(Z1 + DORM + 0.16)
+		for w: float in ends:
+			var to := w - DORM - 0.16
+			if to - from > 0.2:
+				var wall := M + s * HW
+				k.bx("pack", minf(wall, wall - s * 0.115), EAVE - 0.150, from, maxf(wall, wall - s * 0.115), EAVE + 0.050, to, 0.0, "t")
+				k.bx("wo.#6b2a24", minf(wall, wall - s * 0.140), EAVE - 0.176, from, maxf(wall, wall - s * 0.140), EAVE - 0.150, to, 0.006)
+			from = w + DORM + 0.16
+		# the dormers: two cheeks and a lid
+		for x: float in at:
+			var w := Z0 + x if s > 0.0 else Z1 - x
+			var wall := M + s * HW
+			for e: float in [-1.0, 1.0]:
+				k.face(PAPER, PackedVector3Array([Vector3(wall, EAVE, w + e * DORM), Vector3(wall, LID, w + e * DORM), Vector3(wall - s * far, LID, w + e * DORM)]), Vector3(0, 0, -e))
+			k.flat(PAPER, Cd.rect2(minf(wall, wall - s * far), w - DORM, maxf(wall, wall - s * far), w + DORM), LID, false)
+	# the fold: the pages go in under a strip of red cloth, and through that the cord goes in and out
+	k.bx("wo.#6b2a24", M - 0.10, FOLD - 0.075, Z0, M + 0.10, FOLD - 0.055, Z1, 0.0, "ns")
+	var n := 15
+	for i in n:
+		var c := Z0 + (Z1 - Z0) * (i + 0.5) / n
+		var line := PackedVector3Array()
+		for q in 9:
+			var t := q / 8.0
+			line.append(Vector3(M + 0.012 * sin(i * 1.9), FOLD - 0.070 - 0.030 * sin(PI * t), c + lerpf(-0.44, 0.44, t)))
+		k.tube("rope", line, 0.017, 7, true)
+	# three trusses hold it: a beam from wall to wall, a post in the middle, two struts
+	for c: float in [14.60, 22.0, 29.40]:
+		k.bx(DARK, M - HW, EAVE, c - 0.11, M + HW, EAVE + 0.24, c + 0.11, 0.012, "ew")
+		k.bx(DARK, M - 0.10, EAVE + 0.24, c - 0.10, M + 0.10, FOLD - 0.08, c + 0.10, 0.010, "tb")
+		k.bx(DARK, M - 0.16, EAVE + 0.24, c - 0.13, M + 0.16, EAVE + 0.36, c + 0.13, 0.012, "b")
+		for s: float in [-1.0, 1.0]:
+			var a := Vector3(M + s * 0.08, EAVE + 0.44, c)
+			var b := Vector3(M + s * 2.30, FOLD - 2.30 * up - 0.10, c)
+			var d := (b - a).normalized()
+			k.push(Transform3D(Basis(d, Vector3.BACK.cross(d), Vector3.BACK), a))
+			k.bx(DARK, 0.0, -0.065, -0.065, a.distance_to(b), 0.065, 0.065, 0.006, "ew")
+			k.pop()
+			# (a wedge of oak where it sits in the wall)
+			k.bx("oak", M + s * HW - (0.16 if s > 0.0 else 0.0), EAVE - 0.16, c - 0.15, M + s * HW + (0.16 if s < 0.0 else 0.0), EAVE, c + 0.15, 0.010)
+	Rooms.shade_top(z, Cd.rect2(M - HW, Z0, M + HW, Z1), FOLD + 0.12)
+
+
+## what has been spoilt: every form with a blot on it, tied up by the month like the good ones. It stands between the table and the stove, and goes into the stove, the oldest first
+static func _spoilt(z: Node3D, k: Cd) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 29
+	k.push(Transform3D(Basis.IDENTITY, Vector3(13.7, 0.0, 29.6)))
+	for q: Array in [[-0.92, -0.62, 8], [-0.34, -0.66, 11], [0.28, -0.60, 7], [0.86, -0.64, 9], [-0.66, 0.02, 5], [0.0, 0.0, 12], [0.62, 0.05, 4], [-0.30, 0.68, 8], [0.38, 0.72, 3]]:
+		var y := 0.0
+		var many: int = q[2]
+		for b in many:
+			var j := rng.randi_range(0, 5)
+			k.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.10, 0.10) + (PI if rng.randf() < 0.5 else 0.0)), Vector3(float(q[0]) + rng.randf_range(-0.014, 0.014), y, float(q[1]) + rng.randf_range(-0.014, 0.014))))
+			k.put(_month(k, j), Transform3D.IDENTITY)
+			var h: float = MONTH[j]
+			if b == many - 1:
+				k.piece_of("page.f", Vector3(-0.18, h + 0.002, 0.2475), Vector3(0.18, h + 0.002, 0.2475), Vector3(0.18, h + 0.002, -0.2475), Vector3(-0.18, h + 0.002, -0.2475), Rect2(float(rng.randi_range(1, 60)), 0.0, 1.0, 1.0))
+				var blot := PackedVector2Array()
+				var o := v2(rng.randf_range(-0.10, 0.10), rng.randf_range(-0.06, 0.16))
+				var R := rng.randf_range(0.018, 0.040)
+				for i in 26:
+					blot.append(o + Vector2.from_angle(TAU * i / 26.0) * R * (1.0 + 0.12 * sin(i * 0.97 + b) + 0.07 * sin(i * 2.2)))
+				k.flat("pt.#14110f", blot, h + 0.0032, true)
+				for i in 3:
+					k.flat("pt.#14110f", Cd.ring(8, 0.0035 + 0.0015 * i, o + Vector2.from_angle(2.1 * i + b) * (R + 0.014 + 0.007 * i)), h + 0.0032, true)
+				for e in 2:
+					var w := v2(0.181, 0.006) if e == 0 else v2(0.006, 0.2485)
+					k.bx("wo.#7a2b24", -w.x, h, -w.y, w.x, h + 0.0042 + 0.0008 * e, w.y, 0.0, "b")
+				for s: float in [-1.0, 1.0]:
+					k.tube("wo.#7a2b24", PackedVector3Array([Vector3(0, h + 0.005, 0), Vector3(s * 0.022, h + 0.015, 0.012), Vector3(s * 0.036, h + 0.008, 0.022), Vector3(s * 0.014, h + 0.005, 0.010)]), 0.0024, 4)
+			k.pop()
+			y += h
+		k.sol_box(float(q[0]) - 0.19, 0.0, float(q[1]) - 0.26, float(q[0]) + 0.19, y, float(q[1]) + 0.26)
+	k.pop()
+	z.thing({"id": "viz.clerks.spoilt", "p": Vector3(13.7, 0.8, 29.6), "kind": "look", "reach": 2.4})
+
+
+const MONTH := [0.071, 0.054, 0.083, 0.062, 0.048, 0.076]      # so thick is a month
+
+## a month's spoilt forms, tied both ways: a pile that has been knocked even, and has not stayed so
+static func _month(k: Cd, j: int) -> String:
+	var nm := "vz_month_%d" % j
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 400 + j
+	var H: float = MONTH[j]
+	var y := 0.0
+	var side: String = ["pack", "pack.o", "pack", "pack", "pack.o", "pack"][j]
+	var n := 5
+	for i in n:
+		var h := H / n
+		var o := v2(rng.randf_range(-0.004, 0.004), rng.randf_range(-0.005, 0.005))
+		p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.016, 0.016)), Vector3(o.x, 0, o.y)))
+		p.bx(side, -0.178, y, -0.245, 0.178, y + h, 0.245, 0.0, "tb")
+		p.flat("pp.#c6bca2", Cd.rect2(-0.178, -0.245, 0.178, 0.245), y + h, true)
+		p.pop()
+		if i < n - 1:      # and a few that did not want to
+			for q in 2:
+				var a := rng.randf_range(-0.075, 0.075)
+				p.push(Transform3D(Basis(Vector3.UP, a), Vector3(rng.randf_range(-0.012, 0.012), y + h * rng.randf_range(0.2, 0.9), rng.randf_range(-0.012, 0.012))))
+				p.bx(["pp.#e0d8c4", "pp.#a4977b", "pp.#d3c8ae"][(i + q + j) % 3], -0.181, 0.0, -0.248, 0.181, 0.0011, 0.248, 0.0)
+				p.pop()
+		y += h
+	for e in 2:
+		var w := v2(0.1835, 0.006) if e == 0 else v2(0.006, 0.2505)
+		p.bx("wo.#7a2b24", -w.x, 0.0, -w.y, w.x, H + 0.0015, w.y, 0.0, "b")
+	return nm
 
 
 ## a clerk's shirt, hung on the line by its hem: its arms hang down, and the ink in them never comes out. The line is its origin
@@ -939,7 +1090,7 @@ static func _place(k: Cd, j: int) -> void:
 		p.bx(OAK, -0.47, 0.30, 2.045, 0.47, 0.48, 2.07, 0.004)
 		p.put_flat(Bath.pad(k, "mu.#a39b8b", 0.93, 1.92, 0.14), Transform3D(Basis.IDENTITY, Vector3(0, 0.30, 1.06)), k)
 		p.bx("mu.#b0a899", -0.480, 0.36, 0.62, 0.480, 0.452, 0.82, 0.020)
-		p.bx("wo.#524d45", -0.488, 0.34, 0.72, 0.488, 0.462, 2.028, 0.022)
+		p.bx("wo.#4a3130", -0.488, 0.34, 0.72, 0.488, 0.462, 2.028, 0.022)
 		p.put_flat(Bath.pad(k, "mu.#b0a899", 0.56, 0.32, 0.10), Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0, 0.43, 0.32)), k)
 		p.sol_box(-0.51, 0, 0.0, 0.51, 0.48, 2.08)
 		# and the chest at its foot, the shelf and the hook by its head
@@ -1023,7 +1174,7 @@ static func _long_table(z: Node3D, k: Cd) -> Node3D:
 	k.pop()
 	for w: float in [-5.2, 0.0, 5.2]:
 		k.put(Stores._lantern(k, "ln.#d8c49a"), Transform3D(Basis(Vector3.UP, w), Vector3(c.x, 2.36, c.y + w)))
-		k.tube("iron", PackedVector3Array([Vector3(c.x, 2.36, c.y + w), Vector3(c.x, 3.90, c.y + w)]), 0.006, 5)
+		k.tube("iron", PackedVector3Array([Vector3(c.x, 2.36, c.y + w), Vector3(c.x, FOLD - 0.07, c.y + w)]), 0.006, 5)
 		z.omni(Vector3(c.x, 2.10, c.y + w), TALLOW, 1.5, 7.5, {"role": "eve", "by": 0.0, "gi": 1.0, "fog": 0.4, "flick": 0.12, "spec": 0.2})
 	return die
 

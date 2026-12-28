@@ -291,10 +291,10 @@ func _lay_out() -> void:
 	for id: String in by:
 		var r: Dictionary = by[id]
 		var box := Rect2((r["poly"] as PackedVector2Array)[0], Vector2.ZERO)
-		for p: Vector2 in (r["poly"] as PackedVector2Array):
+		for p: Vector2 in Plan.corners(r):
 			box = box.expand(p)
 		var a: float = Plan.area(r["poly"])
-		_rooms.append({"id": id, "zone": str(r["zone"]), "poly": r["poly"], "box": box, "y": float(r["y"]) - float(r.get("deep", 0.0)), "h": float(r["h"]) + float(r.get("deep", 0.0)), "vol": a * float(r["h"])})
+		_rooms.append({"id": id, "zone": str(r["zone"]), "poly": r["poly"], "bays": r.get("bays", []), "box": box, "y": float(r["y"]) - float(r.get("deep", 0.0)), "h": float(r["h"]) + float(r.get("deep", 0.0)), "vol": a * float(r["h"])})
 	_rooms.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x["vol"] < y["vol"])
 	# a gallery is a piece of the hall it looks into; whatever has no roof is all one place
 	for id: String in by:
@@ -352,7 +352,7 @@ static func _echo(r: Dictionary) -> Dictionary:
 ## the smallest room that holds a point of the plan ("" : none, out of doors)
 func room_at(p: Vector3) -> Dictionary:
 	for r: Dictionary in _rooms:
-		if (r["box"] as Rect2).has_point(Vector2(p.x, p.z)) and p.y > float(r["y"]) - 0.6 and p.y < float(r["y"]) + float(r["h"]) + 0.6 and Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["poly"]):
+		if (r["box"] as Rect2).has_point(Vector2(p.x, p.z)) and p.y > float(r["y"]) - 0.6 and p.y < float(r["y"]) + float(r["h"]) + 0.6 and Plan.holds(r, Vector2(p.x, p.z)):
 			return r
 	return {}
 

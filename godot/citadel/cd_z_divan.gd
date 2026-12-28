@@ -503,6 +503,7 @@ static func _library(z: Node3D) -> void:
 		k.helix("wal", o, 0.07, 0.98, 0.0, a0, TAU / 16.0, GY / n, n, {"thick": 0.045})
 		k.tube("brass", PackedVector3Array([Vector3(o.x, 0, o.y), Vector3(o.x, GY + 1.05, o.y)]), 0.07, 14, true)
 		k.helix_guard(o, 0.96, 0.95, 0.0, a0, TAU / 16.0, GY / n, 1, n - 3, 1)
+		k.helix_rail("brass", o, 0.95, 0.0, a0, TAU / 16.0, GY / n, 0, n - 2, 0.94, 1, 0.016)
 	# ceiling: boards and gilt round it, and in the midst of it the Song, one line from end to end, winding in toward the light
 	var R := 7.35
 	Rooms.flat_hole(k, "gceil", r["top"], Cd.ring(72, R, c), 10.0, false)
@@ -551,6 +552,7 @@ static func _library(z: Node3D) -> void:
 	k.band("gilt", Cd.ring(48, 1.64), Cd.ring(48, 1.56), 0.787)
 	k.sol_cyl(Vector3.ZERO, 1.62, 0.79)
 	_great_book(k)
+	z.thing({"id": "divan.great", "p": Vector3(c.x - 0.34, 0.90, c.y + 0.02), "kind": "look", "reach": 2.6})
 	z.thing({"id": "divan.glasses", "p": Vector3(c.x - 0.11, 0.87, c.y + 0.55), "kind": "look", "reach": 2.4})
 	k.put(Cats.cat(k, "half", 0), Transform3D(Basis(Vector3.UP, 2.2), Vector3(0.27, 0.857, 0.0)))      # (on the lines that are wanted, over the picture, in the one piece of sun)
 	z.thing({"id": "divan.cat.book", "p": Vector3(c.x + 0.34, 0.95, c.y + 0.22), "kind": "look", "reach": 2.6})

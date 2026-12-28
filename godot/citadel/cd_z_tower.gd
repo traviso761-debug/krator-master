@@ -305,7 +305,7 @@ static func _steps(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ the Water Organ
 static func _pane(s: float) -> Dictionary:
-	return {"s": s, "y": F1 + float(PANE[0]), "w": PANE[1], "h": PANE[2], "head": "persian", "n": 9, "orders": [], "rev": LIME, "deep": 0.30, "fill": "thin", "fill_d": 0.295, "pic": false}
+	return {"s": s, "y": F1 + float(PANE[0]), "w": PANE[1], "h": PANE[2], "head": "persian", "n": 9, "orders": [], "rev": LIME, "deep": 0.30, "fill": "thin.s", "fill_d": 0.295, "pic": false}
 
 
 static func _organ(z: Node3D) -> void:

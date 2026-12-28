@@ -804,6 +804,19 @@ func helix_guard(c: Vector2, r: float, h: float, y0: float, th0: float, dth: flo
 	super(c, r, h, y0, th0, dth, rise, j0, j1, clampi(int(deg_to_rad(24.0) / absf(dth)), 1, per))
 
 
+## what one holds on to there: a rail that goes round with the stair, on a thin post at every `every`th tread (the guard above is only what stops one)
+func helix_rail(key: String, c: Vector2, r: float, y0: float, th0: float, dth: float, rise: float, j0: int, j1: int, h := 0.92, every := 1, thick := 0.017) -> void:
+	var line := PackedVector3Array()
+	for i in (j1 - j0) * 2 + 1:
+		var e := j0 + i * 0.5
+		var a := th0 + dth * (e + 0.5)
+		var top := Vector3(c.x + cos(a) * r, y0 + rise * (e + 1.0) + h, c.y + sin(a) * r)
+		line.append(top)
+		if i % (2 * every) == 0:
+			tube(key, PackedVector3Array([top - Vector3(0, h, 0), top]), thick * 0.5, 6)
+	tube(key, line, thick, 8, true)
+
+
 # ------------------------------------------------------------------ straps, nets, vaults
 ## a bar w wide and d proud along pts, `nrm` the way the surface it lies on faces at each point
 func strap(key: String, pts: PackedVector3Array, nrm: PackedVector3Array, w: float, d: float, sink := 0.01, crease := 0.7) -> void:

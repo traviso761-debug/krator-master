@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // BEWARE: whoever joins the gate company (cd_z_court_rooms.gd) takes a piece of chalk on the first night and writes on the wall what they are to cry from now on, as large as they like and
 // where there is room. Nobody has ever been told to, and nobody has ever washed it off: the oldest have sunk into the lime and are hardly there, and where people sit they have been
-// rubbed to a cloud. VERTEX is in the zone's axes; the word stands in the last eighth of its line in data/song.png.
+// rubbed away with sleeves. VERTEX is in the zone's axes; the word stands in data/art/sg_cry.png in twenty-four hands, four to a row (tools/make_fine.py cry()).
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D song : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -10,7 +10,6 @@ uniform float mean_l = 0.6;
 uniform vec3 tint = vec3(0.012, 0.028, 0.062);
 uniform vec3 chalk = vec3(0.62, 0.60, 0.54);
 uniform vec3 red = vec3(0.42, 0.075, 0.035);
-uniform vec4 word = vec4(0.8096, 0.7008, 0.0722, 0.0356);      // where it stands on the sheet
 uniform float from = 0.55;
 uniform float upto = 4.4;
 varying vec3 at;
@@ -34,17 +33,16 @@ vec2 hands(vec2 q, vec2 cell, float seed, float some, float px) {
 	if (who > some) { return vec2(0.0); }
 	vec2 m = (c - floor(c) - 0.5) * cell;
 	float big = mix(0.52, 0.86, h1(id + 3.1));
-	float a = (h1(id + 7.7) - 0.5) * 0.30;
+	float a = (h1(id + 7.7) - 0.5) * (h1(id + 9.3) < 0.14 ? 1.3 : 0.26);      // (most of them write level)
 	m -= (vec2(h1(id + 11.0), h1(id + 13.0)) - 0.5) * cell * (0.94 - big) * 0.8;
 	m = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * m;
-	m.x += m.y * (h1(id + 17.0) - 0.4) * 0.5;                     // (one leans on one's letters, another holds them back)
 	vec2 s = m / (cell * big) + 0.5;
 	if (s.x < 0.0 || s.x > 1.0 || s.y < 0.0 || s.y > 1.0) { return vec2(0.0); }
-	vec2 uv = word.xy + vec2(s.x, 1.0 - s.y) * word.zw;
-	float k = px / (cell.y * big) * word.w * 2664.0;               // (points of the sheet to a point of the picture)
+	float hand = floor(h1(id + 19.0) * 23.99);
+	vec2 uv = (vec2(mod(hand, 4.0), floor(hand / 4.0)) + vec2(s.x, 1.0 - s.y)) / vec2(4.0, 6.0);
+	float k = px / (cell.y * big) * 256.0;                         // (points of the sheet to a point of the picture)
 	float w = textureLod(song, uv, max(log2(max(k, 1e-3)), 0.0)).r;
-	float fat = mix(0.30, 0.60, h1(id + 19.0));
-	return vec2(smoothstep(fat - 0.10, fat + 0.14, w), who);
+	return vec2(smoothstep(0.30, 0.72, w), who);
 }
 
 void vertex() {
@@ -77,7 +75,9 @@ void fragment() {
 	bright = max(bright, b.x * mix(0.18, 0.86, fract(b.y * 53.0)));
 	bright = max(bright, a.x * mix(0.16, 0.70, fract(a.y * 29.0)));
 	is_red = step(0.93, fract(b.y * 97.0)) * b.x;
-	float smear = (0.10 + 0.16 * n2(q * vec2(5.0, 9.0) + 3.0)) * rub;
+	// what a sleeve or a shoulder leaves of it: streaks, lying the way it went
+	vec2 way = vec2(q.x + 0.22 * n2(q * 2.3 + 7.0), q.y + 0.10 * n2(q * vec2(1.3, 0.6)));
+	float smear = rub * (0.03 + 0.20 * smoothstep(0.42, 0.86, 0.62 * n2(way * vec2(2.2, 58.0)) + 0.38 * n2(way * vec2(6.0, 150.0) + 9.0)));
 	left_ = clamp(bright * grit * (1.0 - 0.82 * rub), 0.0, 1.0) * inside;
 	c = mix(c, mix(chalk, red, is_red), left_);
 	c = mix(c, chalk * 0.7, smear * inside + ages * 0.0);

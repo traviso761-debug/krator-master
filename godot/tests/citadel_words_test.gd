@@ -282,6 +282,7 @@ func _process(_d: float) -> bool:
 		var e := str(Words.entry("sultan", "sultan.cups"))
 		ok("he owes as many cups as the text counts", [] if int(house.get("cups")) == 455 and e.to_lower().contains("four hundred and fifty-five") else ["%d cups stand there; the text says: %s" % [house.get("cups"), e.left(200)]])
 	for q: Array in [["walls", "fore.boats", "cd_fore.gd", "boats", 38, "thirty-eight", "as many boats hang in the porch as the text counts"],
+			["gate", "cords", "cd_gate_names.gd", "knots", 117, "a hundred and seventeen", "the brown cord has as many knots as the text counts"],
 			["wheel", "opal", "cd_wheel_opal.gd", "stones", 1104, "eleven hundred and four", "there are as many niches for opals as the text counts"]]:
 		if ids.has(q[0]):
 			var n: int = (load("res://citadel/" + str(q[2])) as GDScript).get(str(q[3]))

@@ -28,6 +28,7 @@ const SAY := {
 		["@sultan.levee", "“Did I dine?” he asks. He is told that he did, and what it was. “That was good,” he says."],
 		["@harem.night", "“These are from the south wall,” he says, and makes room on the bench, and gives me a handful to do."],
 		["@upper", "“They are tired,” he says of the four men with him. “I tell them that I want to look at the pond.”"],
+		["@sultan.bay", "“Seventy-eight,” he says, and points down there with his chin. “I was going to do eighty.”"],
 		["@sultan.dice", "“Sit down at the small end,” he says. “One throws much better from there. I have had it tried.”"],
 		["@sultan.ring", "“When I was a boy I thought that it was the sky, and that the other one had been painted afterwards.”"],
 		["@night.kiosk", "“Listen,” he says. Water, and behind it more water. “That one is out by a little. I have never told them.”"],
@@ -742,6 +743,15 @@ const SAY := {
 		["", "“I run down, and I walk up,” {he} says. “I have been asked to do it the other way about.”"],
 		["", "“It is sealed, so I do not know what is in it,” {he} says. “It is about the drains.”"],
 	],
+	"namekeeper": [
+		["@gate.names", "“In or out?” {he} says, with the pen in the air. I say that I only want to look. {He} writes: in."],
+		["", "“A name is a line, a cart is a stick and a child is a knot,” {he} says. “One learns to see quickly which it is.”"],
+		["", "“They spell it out for me,” {he} says. “I write what I hear. When they come again I hear it better.”"],
+	],
+	"namekeeper.night": [
+		["h21-5", "“After ten nobody comes,” {he} says. “I write that down as well.”"],
+		["", "“The one who has the day has the better hand,” {he} says. “I have the better stories.”"],
+	],
 	"company": [
 		["@court.company", "“We are paid by the week, and we keep our own count,” {he} says, and shows me the notches. “It has agreed with theirs every time. We are waiting for the trick.”"],
 		["@walls", "“One sees the town from here, and the town sees one,” {he} says. “That is what they pay for.”"],
@@ -796,6 +806,8 @@ const ALL := [
 	["@steps h13-24", "“The third seat,” {he} says. “The first two are for people from out of town.”"],
 	["@steps", "“There were two of us who met here every morning for eleven years,” {he} says. “I go right, and she goes left. We have been married for nine of them.”"],
 	["@steps", "“If one of the mouths is dry, that is the fifth,” {he} says. “And if it is the fifth it is a pigeon.”"],
+	["@spine", "“They are painted for the room behind them,” {he} says of the doors. “So one knows where one is going. Where one has been one is expected to remember.”"],
+	["", "“You can tell by the door which of us it was,” {he} says. “I am the one who lets it go.”"],
 	["+CARRY", "“{What},” {he} says. “Mind your coat.”"],
 	["+WAY -+REST", "“I am wanted in {to},” {he} says, and goes round me on the right, as they all do."],
 	["+WAY -+REST", "“{To},” {he} says. “If you are going there too, go ahead of me. Then we can both say that we were not late.”"],

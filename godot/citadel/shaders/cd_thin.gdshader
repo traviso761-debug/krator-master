@@ -12,6 +12,9 @@ uniform vec3 body = vec3(0.60, 0.565, 0.49);
 uniform vec3 rust = vec3(0.16, 0.055, 0.018);      // its darkest lines ...
 uniform float dim = 0.62;                  // ... and how much less comes through where it is thick
 uniform float plain = 0.0;                 // 1: a slit, no stone in it
+uniform float behind = 0.0;                // a lattice stands before the window outside: how large one of its stars is (cd_jali.gdshader pat 0). Its shadow falls through the stone, soft
+
+float sq(vec2 p, float h) { vec2 d = abs(p) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
@@ -44,7 +47,15 @@ void fragment() {
 	float j = 1.0 - min(smoothstep(0.007, 0.007 + w.x + 0.002, e.x), smoothstep(0.007, 0.007 + w.y + 0.002, e.y));
 	j *= 1.0 - plain;
 	t = mix(t, vec3(1.0), plain);
-	EMISSION = t * day * energy * (1.0 - j);
+	float sh = 1.0;
+	if (behind > 0.0) {
+		vec2 g = (fract(UV / behind) - 0.5) * behind;
+		vec2 r = vec2(g.x + g.y, g.x - g.y) * 0.70711;
+		float b = abs(min(sq(g, behind * 0.354), sq(r, behind * 0.354)));
+		b = min(b, abs(length(g) - behind * 0.13));
+		sh = mix(0.34, 1.0, smoothstep(0.006, 0.085, b));
+	}
+	EMISSION = t * day * energy * (1.0 - j) * sh;
 	ALBEDO = mix(body * mix(1.0, 0.62, clamp(thick, 0.0, 1.0)), vec3(0.05), j) * (1.0 - 0.9 * plain);
 	ROUGHNESS = mix(0.22, 0.6, j);
 	SPECULAR = 0.4;

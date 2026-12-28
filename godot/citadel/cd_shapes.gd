@@ -5,7 +5,7 @@ extends RefCounted
 
 ## what has no shape one could draw a line round, a floor, a wall, a view, the light: it is marked where it is, and that is all
 const BARE := {
-	"court": "stone blank hop tree.# portal.# iwan.# bluewall.# company.wall",
+	"court": "stone blank hop tree.# portal.# iwan.# bluewall.# company.wall company.roof",
 	"gate": "beast.# lake tongue face sleeper throat kiosk.# walk.#",
 	"talar": "tree.# stair makers.# nine eight ceiling lip",
 	"decree": "reign.# floor steps train screens back net @Draw@a@finger@along@the@threads",

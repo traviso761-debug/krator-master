@@ -207,6 +207,7 @@ Z['sultan'] = {
     'robes': at(-20.9, -4.0, -22, -4, 'paint') + at(-16.75, -1.4, -17.6, -1.4, 'mend') + at(-14.75, -4.9, -13.6, -4.9, 'paint') + at(-15.8, 4.5, -15, 5.4, 'mend') + at(-18.9, 2.6, -17, 3.1, 'paint'),
     'levee': at(1.6, 14.4, 0, 20, 'stand') + at(.4, 14.2, 1.6, 14.4, 'mend') + at(2.9, 14.6, 1.6, 14.4, 'give|wait') + at(-2.6, 14.3, 1, 14.4, 'wait') + at(4.6, 14.9, 1.6, 14.4, 'folded') + at(-4.6, 14.2, 1, 14.4, 'behind'),
     'chair': seat(7.55, 19.15, -.9, -.4, 'sit', .86),
+    'bay': seat(1.80, 23.52, 1, .12, 'cross', .47),
     'bath': at(-14.4, 13.0, -18, 15, 'wait') + at(-15.4, 19.6, -18, 17, 'mend'),
     'plain': seat(16.65, 20.25, 1, -.2, 'sit|read'),
     'linen': at(18.9, 12.75, 19, 11.6, 'knead') + seat(17.8, 12.3, .5, -.8, 'weave') + at(15.4, 13.1, 15.4, 14.4, 'paint'),
@@ -544,7 +545,8 @@ Z['gate'] = {
     'throat': at(-3.05, -9.4, 0, -20, 'spear') + at(3.05, -9.4, 0, -20, 'spear') + at(-3.05, 11.2, 0, 20, 'spear') + at(3.05, 11.2, 0, 20, 'spear'),
     'terrace': at(-6.0, -24.9, 0, -38, 'spear') + at(6.0, -24.9, 0, -38, 'spear') + at(-4.9, -13.9, -3, -20, 'spear') + at(4.9, -13.9, 3, -20, 'spear'),
     'names': at(6.55, 5.95, 5.0, 5.95, 'write|wait'),
-    'names.desk': seat(7.5, 9.4, 0, 1, 'write|read'),
+    'names.desk': seat(7.0, 11.70, 0, -1, 'write', .46),
+    'names.night': seat(7.0, 11.70, 0, -1, 'doze', .46),
     'names.front': at(3.0, 5.9, 4.6, 5.9, 'tell|give|wait') + at(2.55, 7.0, 4.6, 6.2, 'folded') + at(2.4, 8.2, 3.4, 6, 'wait') + at(2.45, 9.4, 3, 7, 'folded'),
     'watch': seat(-9.0, 10.9, 1, 0, 'sit|sitdrink') + at(-7.0, 6.0, -7.3, 4.8, 'crank') + at(-6.9, 11.0, -7.6, 12.4, 'mend') + at(-8.0, 7.2, -9, 8.8, 'folded'),
     'wheel.w': at(-14.4, -2.0, -17.2, -.9, 'crank') + at(-20.2, 1.8, -17.2, -.9, 'behind') + at(-16.6, 2.9, -17.2, -.9, 'folded') + pair(-13.0, 3.6, .3, 1),
@@ -702,7 +704,7 @@ Z['walls'] = {
     'tower.loads': at(185.0, 248.4, 185, 270, 'behind|sight', _h(244)) + at(180.8, 245.8, 172, 262, 'spear|folded', _h(244)),
 }
 # the Grand Vizier's own garden, which is no room of the plan (cd_shell_vizier.gd): what lies in such a plot belongs to a room, for the ways
-PLOTS = [('chasm.hill', 98.0, 149.2, 144.0, 158.6)]
+PLOTS = [('chasm.hill', 98.0, 149.2, 144.0, 158.6), ('sultan.bed', -1.7, 214.9, 1.7, 217.6)]      # (and the bay of the state bedchamber: cd_bay.gd)
 Z['shells'] = {
     'garden.house': seat(141.75, 153.59, -1, 0.05, 'sit|read|sitdrink', None),
     'garden.work': at(103.2, 157.4, 104.6, 155.6, 'mend', 0.33) + at(115.2, 157.3, 115.9, 155.5, 'plant', 0.33) + at(130.4, 150.6, 131, 152.6, 'water', 0.33) + at(136.4, 157.3, 136.6, 154.6, 'plant', 0.33),

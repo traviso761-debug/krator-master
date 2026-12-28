@@ -122,6 +122,24 @@ static func corner(sx: float, sz: float) -> PackedVector2Array:
 	return out
 
 
+## whether a point of the plan is in a room, or in a bay of it that hangs outside its walls ("bays": more outlines)
+static func holds(r: Dictionary, p: Vector2) -> bool:
+	if Geometry2D.is_point_in_polygon(p, r["poly"]):
+		return true
+	for b: PackedVector2Array in r.get("bays", []):
+		if Geometry2D.is_point_in_polygon(p, b):
+			return true
+	return false
+
+
+## all the corners of a room, those of its bays too
+static func corners(r: Dictionary) -> PackedVector2Array:
+	var out := PackedVector2Array(r["poly"])
+	for b: PackedVector2Array in r.get("bays", []):
+		out.append_array(b)
+	return out
+
+
 static func _r(id: String, name: String, poly: PackedVector2Array, y: float, h: float, o := {}) -> Dictionary:
 	var d := {"id": id, "zone": id.get_slice(".", 0), "name": name, "poly": poly, "y": y, "h": h}
 	d.merge(o)
@@ -140,7 +158,7 @@ static func rooms() -> Array:
 		_r("gate.wheel_w", "the Wheel of Going In", rect(-24, -7.5, -10.5, 6), YC, 21.0, {"who": "g"}),
 		_r("gate.wheel_e", "the Wheel of Going Out", rect(10.5, -7.5, 24, 6), YC, 21.0, {"who": "g"}),
 		_r("gate.ward_w", "the Biwēr's watch room", rect(-9.4, 3.2, -5.2, 12.8), YC, 4.0, {"who": "o"}),
-		_r("gate.ward_e", "the book of names", rect(5.2, 3.2, 9.4, 12.8), YC, 4.0, {"who": "o"}),
+		_r("gate.ward_e", "the book of names", rect(5.2, 3.2, 9.4, 12.8), YC, 9.2, {"who": "o"}),
 		_r("court.yard", "the Court of the Thousand", PackedVector2Array([Vector2(-50, 14.4), Vector2(50, 14.4), Vector2(50, 95.4), Vector2(14.8, 95.4), Vector2(14.8, 83.4), Vector2(-14.8, 83.4), Vector2(-14.8, 95.4), Vector2(-50, 95.4)]), YC, 30.0, {"who": "g", "open": true}),
 		_r("court.arc_w", "the west arcade", rect(-58, 14.4, -51, 95.4), YC, 6.5, {"who": "g", "open": true}),
 		_r("court.arc_e", "the east arcade", rect(51, 14.4, 58, 95.4), YC, 6.5, {"who": "g", "open": true}),
@@ -197,7 +215,8 @@ static func rooms() -> Array:
 		_r("sultan.hoist", "the litter hoist", rect(-22, 171, -13.2, 183.8), YP + 7.4, 5.6, {"who": "h"}),
 		_r("sultan.dice", "the Room of the Pair of Dice", rect(13.2, 185, 22, 201), YP + 7.4, 5.6, {"who": "h"}),
 		_r("sultan.robes", "the wardrobe", rect(-22, 185, -13.2, 201), YP + 7.4, 5.6, {"who": "h"}),
-		_r("sultan.bed", "the state bedchamber", rect(-12, 206, 12, 215), YP + 7.4, 6.4, {"who": "h", "bed": 1}),
+		_r("sultan.bed", "the state bedchamber", rect(-12, 206, 12, 215), YP + 7.4, 6.4, {"who": "h", "bed": 1, "bays": [PackedVector2Array([Vector2(-1.7, 214.9), Vector2(1.7, 214.9), Vector2(1.7, 215.95), Vector2(2.4, 215.95), Vector2(1.94, 217.36), Vector2(0.74, 218.23),
+			Vector2(-0.74, 218.23), Vector2(-1.94, 217.36), Vector2(-2.4, 215.95), Vector2(-1.7, 215.95)])]}),      # (its window: cd_bay.gd)
 		_r("sultan.bath", "the Sultan's bath", rect(-22, 202.2, -13.2, 215), YP + 7.4, 5.6, {"who": "h"}),
 		_r("sultan.plain", "the plain room", rect(13.2, 208.4, 18.4, 215), YP + 7.4, 3.0, {"who": "h", "bed": 1}),
 		_r("sultan.linen", "the linen press", rect(13.2, 202.2, 22, 207.2), YP + 7.4, 3.0, {"who": "s"}),

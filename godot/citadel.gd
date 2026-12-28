@@ -139,7 +139,7 @@ func _reckon() -> void:
 	for r: Dictionary in rooms:
 		var lo := float(r["y"]) - float(r.get("deep", 0.0))
 		var b := AABB(Vector3((r["poly"][0] as Vector2).x, lo, (r["poly"][0] as Vector2).y), Vector3(0, float(r["h"]) + float(r.get("deep", 0.0)), 0))
-		for p: Vector2 in r["poly"]:
+		for p: Vector2 in Plan.corners(r):
 			b = b.expand(Vector3(p.x, lo, p.y))
 		boxes[r["zone"]] = (boxes[r["zone"]] as AABB).merge(b) if boxes.has(r["zone"]) else b
 	mats = Mats.new()
@@ -841,7 +841,7 @@ func _zone_at(p: Vector3) -> String:
 		if not zones.has(id):
 			continue
 		var y := float(r["y"])
-		if p.y < y - float(r.get("deep", 0.0)) - 1.0 or p.y > y + float(r["h"]) + 0.6 or not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), r["poly"]):
+		if p.y < y - float(r.get("deep", 0.0)) - 1.0 or p.y > y + float(r["h"]) + 0.6 or not Plan.holds(r, Vector2(p.x, p.z)):
 			continue
 		var v := Plan.area(r["poly"]) * float(r["h"])
 		if v < bv:

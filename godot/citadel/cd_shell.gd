@@ -35,6 +35,18 @@ static func course(k: Cd, key: String, L: float, ya: float, yb: float, holes: Ar
 		for h: PackedVector2Array in holes:
 			for pl: PackedVector2Array in Geometry2D.intersect_polyline_with_polygon(h + PackedVector2Array([h[0]]) if h[0].y > 0.01 else h, box):
 				k.rule(key, Cd.up3(pl, zz), Cd.up3(pl, -0.004), -1.0)
+		# (and its own under and upper edge: seen from the foot of the wall there would be a line of sky below it)
+		for e in 2:
+			var y := ya if e == 0 else yb
+			if y < 0.01:
+				continue
+			var cuts: Array = []
+			for h: PackedVector2Array in holes:
+				var x := Cd._across(h, y)
+				if x.y > x.x:
+					cuts.append(x)
+			for s: Vector2 in Cd._sub([v2(e0 * y, L - e1 * y)], cuts):
+				k.quad(key, Vector3(s.x, y, zz), Vector3(s.y, y, zz), Vector3(s.y, y, -0.004), Vector3(s.x, y, -0.004), Vector3.DOWN if e == 0 else Vector3.UP)
 
 
 ## one leaning wall from y0 to y1. ops: openings {x: from the wall's middle, y, w, h, head, orders, fill..., glow: what is behind the lattice, brow: a hue, door: true}.
@@ -93,10 +105,27 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1: 
 		_frieze(k, fz, L, top, H, e0, e1)
 	if o.get("solid", true):
 		var iv: Array = []
-		for op: Dictionary in ops:
-			if op.get("door", false):
-				iv.append(v2(float(op["s"]) - float(op["w"]) * 0.5, float(op["s"]) + float(op["w"]) * 0.5))
-				k.sol_box(float(op["s"]) - float(op["w"]) * 0.5, float(op.get("y", 0.0)) + float(op["h"]) * 0.9, -float(o.get("t", 0.5)), float(op["s"]) + float(op["w"]) * 0.5, H, 0.0)      # (over the door: from its own floor, not the wall's foot)
+		var ways := ops.filter(func(q: Dictionary) -> bool: return bool(q.get("door", false)))
+		for op: Dictionary in ways:
+			var x0 := float(op["s"]) - float(op["w"]) * 0.5
+			var x1 := float(op["s"]) + float(op["w"]) * 0.5
+			var lo := float(op.get("y", 0.0))
+			var hi := H      # (over the door: from its own floor, not the wall's foot, up to the next way through the same wall)
+			var under: Array = []
+			for q: Dictionary in ways:
+				var a0 := float(q["s"]) - float(q["w"]) * 0.5
+				var a1 := float(q["s"]) + float(q["w"]) * 0.5
+				if q == op or a1 <= x0 or a0 >= x1:
+					continue
+				if float(q.get("y", 0.0)) > lo + float(op["h"]) * 0.5:
+					hi = minf(hi, float(q["y"]))
+				else:
+					under.append(v2(a0, a1))
+			iv.append(v2(x0, x1))
+			k.sol_box(x0, lo + float(op["h"]) * 0.9, -float(o.get("t", 0.5)), x1, hi, 0.0)
+			if lo > 1.0:      # (a way high up: beside whatever goes through under it there is wall)
+				for s: Vector2 in Cd._sub([v2(x0, x1)], under):
+					k.sol_box(s.x, 0.0, -float(o.get("t", 0.5)), s.y, lo, 0.0)
 		for s: Vector2 in Cd._sub([v2(0.0, L)], iv):
 			k.sol_box(s.x, 0.0, -float(o.get("t", 0.5)), s.y, H, 0.0)
 	k.pop()
@@ -190,7 +219,7 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 			"orders": [[0.24 if not round_ else 0.10, -0.03, "pt.bk"], [0.06, 0.08, trim]]}
 		if fill.begins_with("gl."):
 			op["fill"] = fill + ".o"
-		elif fill == "thin":
+		elif fill == "thin" or fill == "thin.s":
 			op["fill"] = "thin.o"
 		elif fill.begins_with("ja."):
 			op["glow"] = "win"

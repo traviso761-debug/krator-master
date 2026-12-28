@@ -43,6 +43,19 @@ static func pane(x: float, y: float, deep: float) -> Dictionary:
 		"pic": false, "shut": true, "sill": "cu.sl"}
 
 
+## before each pane two lattices of glazed clay, a coarse one of turquoise and close behind it a fine one of cobalt. When the lamps are lit in there every star stands black in a
+## window of honey
+static func _lattice(k: Cd, w: Dictionary, ops: Array, d: float) -> void:
+	k.push(w["fr"])
+	for op: Dictionary in ops:
+		var l := Cd.line_of(op)
+		var c := k.xf * Vector3(float(op["s"]), float(op["y"]) + float(op["h"]) * 0.45, 0.0)      # (a star in the middle of every window)
+		var from := v2(0.26 - c.dot((k.xf.basis * Vector3.RIGHT).normalized()), 0.26 + c.y)
+		k.plate("ja.tq", l, -d, {"uo": from})
+		k.plate("ja.co", l, -d - 0.05, {"uo": from})
+	k.pop()
+
+
 static func slit(x: float, y: float) -> Dictionary:
 	return {"x": x, "y": y, "w": 0.46, "h": 1.59, "head": "flat", "orders": [[0.16, 0.06, "old.h"]], "rev": "old.d", "deep": 0.40, "shut": true, "sill": "old.h"}
 
@@ -113,6 +126,7 @@ static func _garden_side(z: Node3D, k: Cd) -> void:
 	for x: float in NWIN:
 		ops.append(pane(-x, 12.15 - SILL, 0.80))
 	var up := Shell.wall(z, v2(-W, N), v2(W, N), north, SILL, SHOULDER, BODY, ops, {"ends": [false, false]})
+	_lattice(k, up, ops, 0.40)
 	_putlogs(k, up, [6.55], 2.9, func(_x: float, _y: float) -> bool: return true)
 	_putlogs(k, w, [3.3, 5.1], 2.35, func(x: float, _y: float) -> bool: return absf(x - 1.7) > 3.3 and absf(x + 7.3) > 1.7)
 	_string(k, -W, N, W, N + 0.2, SHOULDER)
@@ -138,6 +152,7 @@ static func _flanks(z: Node3D, k: Cd) -> void:
 	for zz: float in WWIN:
 		ops.append(pane(zz - (N + S) * 0.5, 12.15 - SILL, 0.24))
 	var up := Shell.wall(z, v2(-W, N), v2(-W, S), v2(-60, MID), SILL, SHOULDER, BODY, ops, {"ends": [false, false]})
+	_lattice(k, up, ops, 0.09)
 	_putlogs(k, up, [6.55], 2.9, func(_x: float, _y: float) -> bool: return true)
 	_string(k, -W, N, -W + 0.2, S, SHOULDER)
 	# the right one: the stairs, lower by two storeys, and what carries the water over them
@@ -207,6 +222,7 @@ static func _town_side(z: Node3D, k: Cd) -> void:
 	for x: float in NWIN:
 		ops.append(pane(x, 12.15 - 10.6, 0.24))
 	var up := Shell.wall(z, v2(-W, S), v2(W, S), south, 10.6, SHOULDER, BODY, ops, {"ends": [false, false]})
+	_lattice(k, up, ops, 0.09)
 	_putlogs(k, up, [7.35], 2.9, func(_x: float, _y: float) -> bool: return true)
 	_string(k, -W, S - 0.2, W, S, SHOULDER)
 	k.bx("cu.sl", -R, SHOULDER + 0.12, S - 0.5, R, SHOULDER + 0.24, S + 0.10, 0.015, "ew")

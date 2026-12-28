@@ -14,6 +14,7 @@ const Sets := preload("res://citadel/cd_sets.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Abroad := preload("res://citadel/cd_envoys_rooms.gd")
+const Hearth := preload("res://citadel/cd_envoys_hearth.gd")
 
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.97, 0.92)
@@ -55,11 +56,13 @@ static func build(z: Node3D) -> void:
 	Abroad.god(z)
 	Abroad.voth(z)
 	_passage(z, k)
-	Abroad.pantry(z)
+	Hearth.draw(z)
 	z.bounce(Vector3(1.4, 4.0, 0.0), Vector3(45.6, 8.6, 18.4), {"interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(-1.5, 2.5, -14.7), Vector3(39.6, 5.6, 13.4), {"interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(-1.5, 2.5, 14.7), Vector3(39.6, 5.6, 13.4), {"interior": true, "energy": 1.0, "prop": 0.7})
-	z.bounce(Vector3(7.1, 2.5, -28.1), Vector3(22.4, 5.6, 12.4), {"interior": true, "energy": 1.0, "prop": 0.7})
+	# (the kitchen in two: its chimney goes up to the sky, the rest of it is low)
+	z.bounce(Vector3(2.30, 4.80, -28.1), Vector3(12.90, 10.2, 12.4), {"interior": true, "energy": 1.0, "prop": 0.7})
+	z.bounce(Vector3(13.55, 1.45, -28.1), Vector3(9.60, 3.5, 12.4), {"interior": true, "energy": 1.0, "prop": 0.7})
 	z.set_meta("airs", [
 		{"box": AABB(Vector3(-21.4, -0.5, -7.6), Vector3(39.8, 9.0, 15.2)), "exp": 0.94, "fog": 1.6},      # (pale stone with the sun on it: the eye closes a little)
 		{"box": AABB(Vector3(-21.4, -0.5, 8.0), Vector3(16.8, 6.0, 13.4)), "exp": 1.0, "fog": 5.0},

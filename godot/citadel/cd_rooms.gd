@@ -511,6 +511,41 @@ static func shape(kind: String, w: float, h: float, c: Vector2) -> PackedVector2
 	return Cd.rect2(c.x - w * 0.5, c.y - h * 0.5, c.x + w * 0.5, c.y + h * 0.5)
 
 
+## A WALL THAT GOES ROUND, seen from within: radius r about c, from s0 to s1 along the arc (s runs from the angle a0 on, to the right as one looks at it), y0 to y1; the holes are outlines in
+## (s, y). It is cut in upright strips, and its light goes round with it
+static func bent(k: Cd, key: String, c: Vector2, r: float, a0: float, s0: float, s1: float, y0: float, y1: float, holes: Array, step := 0.30) -> void:
+	var n := maxi(1, ceili((s1 - s0) / step))
+	var boxes: Array = []
+	for h: PackedVector2Array in holes:
+		var b := Rect2(h[0], Vector2.ZERO)
+		for p in h:
+			b = b.expand(p)
+		boxes.append(b)
+	for i in n:
+		var u0 := lerpf(s0, s1, float(i) / n)
+		var u1 := lerpf(s0, s1, float(i + 1) / n)
+		var strip := Rect2(u0, y0, u1 - u0, y1 - y0)
+		var mine: Array = []
+		for q in holes.size():
+			if (boxes[q] as Rect2).intersects(strip):
+				mine.append(holes[q])
+		var am := a0 + (u0 + u1) * 0.5 / r
+		for poly: PackedVector2Array in cut(Cd.rect2(u0, y0, u1, y1), mine):
+			var tri := Geometry2D.triangulate_polygon(poly)
+			for t in range(0, tri.size(), 3):
+				var pts := PackedVector3Array()
+				for e in 3:
+					var p := poly[tri[t + e]]
+					var a := a0 + p.x / r
+					pts.append(Vector3(c.x + cos(a) * r, p.y, c.y + sin(a) * r))
+				var bf = k.buf(key)
+				var from: int = bf.v.size()
+				k.face(key, pts, Vector3(-cos(am), 0.0, -sin(am)))
+				for e in range(from, bf.v.size()):
+					var w: Vector3 = k.xf.affine_inverse() * (bf.v[e] as Vector3)
+					bf.n[e] = (k.xf.basis * Vector3(c.x - w.x, 0.0, c.y - w.z)).normalized()
+
+
 ## a polygon less some holes, in pieces without holes in them
 static func cut(poly: PackedVector2Array, holes: Array) -> Array:
 	var out: Array = [poly]

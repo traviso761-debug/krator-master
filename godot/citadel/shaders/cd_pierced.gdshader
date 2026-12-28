@@ -9,6 +9,7 @@ uniform float mean_l = 0.4;
 uniform vec3 tint = vec3(0.60, 0.38, 0.14);
 uniform vec3 glow = vec3(1.0, 0.58, 0.24);
 uniform float energy = 2.6;
+uniform float metal = 1.0;            // (0: the skin of a gourd)
 uniform vec2 cells = vec2(20.0, 10.0);
 
 float star(vec2 p, float r) {      // < 0 inside: two squares, one turned
@@ -57,7 +58,7 @@ void fragment() {
 	float shut = 1.0 - clamp(open + edge, 0.0, 1.0);
 	ALBEDO = brass * shut + brass * edge * 0.8;
 	EMISSION = glow * energy * fl * (open * (0.035 + 0.22 * warm + 3.2 * hot) + edge * (0.10 + 0.5 * warm));
-	METALLIC = shut;
+	METALLIC = shut * metal;
 	ROUGHNESS = mix(0.36, 0.60, line);
 	NORMAL_MAP = texture(nrm, m).rgb;
 	NORMAL_MAP_DEPTH = 0.25;

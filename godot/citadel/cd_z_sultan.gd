@@ -14,6 +14,7 @@ const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Bath := preload("res://citadel/cd_z_bath.gd")
 const Physic := preload("res://citadel/cd_wheel_physic.gd")
+const Bay := preload("res://citadel/cd_bay.gd")
 const DAY := Color(1.0, 0.97, 0.91)
 const WARM := Color(1.0, 0.77, 0.49)
 # the ring's bays by the polygon's sides: east, south-east, south, south-west, west, north-west, north, north-east
@@ -35,6 +36,7 @@ static func build(z: Node3D) -> void:
 	_bath(z)
 	_plain(z)
 	_linen(z)
+	z.set_meta("airs", [{"box": AABB(Vector3(-2.4, -0.3, 22.9), Vector3(4.8, 4.7, 2.6)), "out": true, "exp": 1.05, "fog": 0.4}])      # (in the bay one is as good as outside)
 	z.bounce(Vector3(0.0, 2.9, 0.0), Vector3(45.0, 7.4, 45.0), {"sub": 2, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.set_meta("start", [Vector3(0.0, 0.05, -15.0), 180.0])
 
@@ -763,7 +765,7 @@ static func _bed(z: Node3D) -> void:
 		"wall": [{"what": "niche", "w": 0.8, "h": 1.7, "y": 1.6, "head": "cusp", "gap": 1.3, "orders": [[0.05, -0.03, "silv"]], "niche": {"back": "nstar", "deep": 0.12, "floor": "blk"}}],
 		"corn": {"mould": "silv", "h": 0.24, "d": 0.16},
 		"ceil": {"k": "dome", "r": 3.9, "soffit": "ta.nv", "ring": ["ta.nv", "ta.bl"], "edge": "silv", "tiers": 2, "hi": 0.26, "out": 0.18, "keys": ["vt.nv"], "gores": 24, "h": 3.4, "rib": "silv", "rw": 0.02, "eye": "silv", "eye_r": 0.22}},
-		{"win": {2: [{"x": -8.6, "y": 1.2, "w": 1.6, "h": 2.9, "head": "persian", "orders": [[0.05, -0.03, "silv"], [0.14, 0.05, "gn.nv"]], "rev": "ta.bl", "fill": "gl.cool", "fill_d": 0.36, "pic": true, "lamp": [Color(0.80, 0.90, 1.0), 0.8, 9.0, 0.6]}, {"x": 8.6, "y": 1.2, "w": 1.6, "h": 2.9, "head": "persian", "orders": [[0.05, -0.03, "silv"], [0.14, 0.05, "gn.nv"]], "rev": "ta.bl", "fill": "gl.river", "fill_d": 0.36, "pic": true, "lamp": [Color(0.80, 0.90, 1.0), 0.8, 9.0, 0.6]}]}})
+		{"more": {2: [Bay.arch()]}, "win": {2: [{"x": -8.6, "y": 1.2, "w": 1.6, "h": 2.9, "head": "persian", "orders": [[0.05, -0.03, "silv"], [0.14, 0.05, "gn.nv"]], "rev": "ta.bl", "fill": "gl.cool", "fill_d": 0.36, "pic": true, "lamp": [Color(0.80, 0.90, 1.0), 0.8, 9.0, 0.6]}, {"x": 8.6, "y": 1.2, "w": 1.6, "h": 2.9, "head": "persian", "orders": [[0.05, -0.03, "silv"], [0.14, 0.05, "gn.nv"]], "rev": "ta.bl", "fill": "gl.river", "fill_d": 0.36, "pic": true, "lamp": [Color(0.80, 0.90, 1.0), 0.8, 9.0, 0.6]}]}})
 	Sets.fill(z, r, ["lamp", "bloom:night", "books", "bird"], {"jar": "gz.nv", "trim": "silv", "s": 0.6})
 	# the floor: water, drawn in two stones, parting round the hull
 	_wake(k, Rooms.p3(r, 0, 0, 0))
@@ -776,18 +778,18 @@ static func _bed(z: Node3D) -> void:
 	var at: Vector3 = (k.xf as Transform3D) * Vector3(0, 2.30, 3.38)
 	k.pop()
 	z.omni(at, WARM, 1.7, 9.0, {"shadow": true, "gi": 1.4, "fog": 0.9, "name": "Prow"})
+	z.omni(Rooms.p3(r, 0.7, 2.7, 0.2), WARM, 0.62, 4.6, {"role": "eve", "by": 0.0, "gi": 0.6, "fog": 0.5, "spec": 0.0})      # (what the gauze holds of it)
+	Bay.into(z)
 	# the dome's stars: bits of glass let into it, one for each he had learnt the name of as a boy
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
 	var c := Rooms.p3(r, 0, 6.4 + 0.52, 0)
 	var star := _star(k)
-	for j in 210:
-		var a := rng.randf() * TAU
-		var t := acos(rng.randf_range(0.10, 0.985))
+	for s: Array in Bay.stars():
+		var a: float = s[0]
+		var t: float = s[1]
 		var prof := v2(sin(t) * 3.9, cos(t) * 3.4)
 		var n := Vector3(-cos(a) * sin(t) / 3.9, -cos(t) / 3.4, -sin(a) * sin(t) / 3.9).normalized()
 		var p := c + Vector3(cos(a) * prof.x, prof.y, sin(a) * prof.x) * 0.982
-		var size: float = [0.022, 0.028, 0.038, 0.062][rng.randi() % 4]
+		var size: float = s[2]
 		k.put(star, Transform3D(Basis.looking_at(-n, Vector3(0, 0, 1)) * Basis.from_scale(Vector3.ONE * size), p))
 	z.area(c + Vector3(0, 1.4, 0), Vector3(0, -1, 0), 5.0, 5.0, Color(0.62, 0.76, 1.0), 0.8, 11.0, {"role": "day", "gi": 1.2, "fog": 0.8, "spec": 0.10})
 	z.omni(c + Vector3(0, 0.2, 0), Color(0.40, 0.55, 1.0), 0.35, 6.0, {"gi": 0.8, "spec": 0.0, "fog": 0.0, "nogi": true})
@@ -815,23 +817,27 @@ static func _wake(k: Cd, c: Vector3) -> void:
 	var room := Rect2(-11.55, 13.42, 23.1, 8.16)
 	var g := 0.30
 	for j in 40:
-		var out := PackedVector3Array()
-		var ins := PackedVector3Array()
-		var n := 160
-		for q in n + 1:
-			var a := TAU * q / n
-			var wob := 0.045 * sin(a * 7.0 + j * 0.55) * minf(1.0, g * 0.5) + 0.09 * sin(a * 3.0 - j * 0.21) * minf(1.0, g * 0.25)
-			var e := pow(pow(absf(cos(a)), 2.3) + pow(absf(sin(a)), 2.3), -1.0 / 2.3)
-			var p := v2(c.x + cos(a) * (2.9 + g * 1.10 + wob) * e, c.z + sin(a) * (1.40 + g + wob) * e)
-			var way := v2(cos(a) * 1.45, sin(a) * 2.9).normalized() * 0.0125
-			if room.has_point(p):
-				out.append(Vector3(p.x + way.x, 0.0035, p.y + way.y))
-				ins.append(Vector3(p.x - way.x, 0.0035, p.y - way.y))
-			if (not room.has_point(p) or q == n) and out.size() > 0:
-				if out.size() > 1:
-					k.rule("cal", out, ins, 1.0)
-				out = PackedVector3Array()
-				ins = PackedVector3Array()
+		for part in 2:      # (round the hull as far as the room goes; and what goes on out by the arch, under the wall, to the water: cd_bay.gd)
+			var n := 160 if part == 0 else 96
+			var a0 := 0.0 if part == 0 else PI * 0.5 - 0.42
+			var a1 := TAU if part == 0 else PI * 0.5 + 0.42
+			var out := PackedVector3Array()
+			var ins := PackedVector3Array()
+			for q in n + 1:
+				var a := lerpf(a0, a1, float(q) / n)
+				var wob := 0.045 * sin(a * 7.0 + j * 0.55) * minf(1.0, g * 0.5) + 0.09 * sin(a * 3.0 - j * 0.21) * minf(1.0, g * 0.25)
+				var e := pow(pow(absf(cos(a)), 2.3) + pow(absf(sin(a)), 2.3), -1.0 / 2.3)
+				var p := v2(c.x + cos(a) * (2.9 + g * 1.10 + wob) * e, c.z + sin(a) * (1.40 + g + wob) * e)
+				var way := v2(cos(a) * 1.45, sin(a) * 2.9).normalized() * 0.0125
+				var on := room.has_point(p) if part == 0 else Bay.under(p, Bay.C - 193.0, 22.06)
+				if on:
+					out.append(Vector3(p.x + way.x, 0.0035, p.y + way.y))
+					ins.append(Vector3(p.x - way.x, 0.0035, p.y - way.y))
+				if (not on or q == n) and out.size() > 0:
+					if out.size() > 1:
+						k.rule("cal", out, ins, -1.0)
+					out = PackedVector3Array()
+					ins = PackedVector3Array()
 		g += 0.125 + 0.0042 * j
 
 

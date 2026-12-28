@@ -1931,6 +1931,95 @@ def written():
         print(nm, a.shape, os.path.getsize(p) // 1024, 'KB;', len(W), 'words')
 
 
+def thinned(b):
+    """a drawn line down to the one row of points in its middle (Zhang and Suen)"""
+    b = np.pad(b.astype(np.uint8), 1)
+    while True:
+        gone = 0
+        for step in (0, 1):
+            P = [np.roll(b, s, (0, 1)) for s in ((1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1))]      # north, then with the clock
+            n = sum(p.astype(int) for p in P)
+            turns = sum(((P[i] == 0) & (P[(i + 1) % 8] == 1)).astype(int) for i in range(8))
+            c = (P[0] * P[2] * P[4] == 0) & (P[2] * P[4] * P[6] == 0) if step == 0 else (P[0] * P[2] * P[6] == 0) & (P[0] * P[4] * P[6] == 0)
+            m = (b == 1) & (n >= 2) & (n <= 6) & (turns == 1) & c
+            b[m] = 0
+            gone += int(m.sum())
+        if not gone:
+            return b[1:-1, 1:-1].astype(bool)
+
+
+def cry():
+    """what the gate company cries, chalked up by twenty-four of them: one word, and no two write it alike (four to a row, six rows; shaders/cd_cry.gdshader). Every hand is the
+    middle line of the letters, taken apart into its signs, bent, leaned on and gone over again with a piece of chalk that has its own thickness and gets worn"""
+    from scipy import ndimage as nd
+    rng = np.random.default_rng(23)
+    im = np.asarray(Image.open(os.path.join(OUT, '..', 'song.png')).convert('L'), np.float32) / 255.0
+    H, W = im.shape
+    a = im[int(0.7008 * H) - 4:int((0.7008 + 0.0356) * H) + 4, int(0.8096 * W) - 4:int((0.8096 + 0.0722) * W) + 6]
+    a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize((a.shape[1] * 3, a.shape[0] * 3), Image.LANCZOS), np.float32) / 255.0
+    mid = thinned(a > 0.5)
+    lab, n = nd.label(nd.binary_dilation(mid, iterations=3), np.ones((3, 3)))
+    ys, xs = np.nonzero(mid)
+    who = lab[ys, xs]
+    keep = np.isin(who, [i for i in range(1, n + 1) if (who == i).sum() > 8])
+    ys, xs, who = ys[keep].astype(float), xs[keep].astype(float), who[keep]
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    X, Y = (xs - x0) / (y1 - y0), (ys - y0) / (y1 - y0) - 0.5                    # in heights of the letters
+    wide = (x1 - x0) / (y1 - y0)
+    print('cry: %d points in %d strokes, %.2f times as wide as high' % (len(X), len(set(who)), wide))
+    CW, CH, SS = 512, 256, 2
+    sheet = np.zeros((6 * CH, 4 * CW), np.uint8)
+    for h in range(24):
+        x, y = X.copy(), Y.copy()
+        for s in sorted(set(who)):                                                # every sign by itself: turned, moved, larger or smaller
+            m = who == s
+            cx, cy = x[m].mean(), y[m].mean()
+            t, k = rng.normal(0, .075), rng.uniform(.86, 1.16)
+            dx, dy = (x[m] - cx) * k, (y[m] - cy) * k * rng.uniform(.9, 1.12)
+            x[m] = cx + dx * math.cos(t) - dy * math.sin(t) + rng.normal(0, .035)
+            y[m] = cy + dx * math.sin(t) + dy * math.cos(t) + rng.normal(0, .035)
+        for f, amp in ((1.1, .055), (2.7, .026), (6.5, .008)):                    # the arm is not steady
+            p, q = rng.uniform(0, TAU, 2), rng.uniform(0, TAU, 2)
+            x, y = x + amp * np.sin(f * TAU * y + p[0] + 2.1 * x) , y + amp * np.sin(f * 2.3 * x + q[0] + 1.7 * y)
+        x = x + -y * rng.uniform(-.30, .42)                                       # it leans
+        y = y + (x - wide / 2) * rng.normal(0, .035)                              # and climbs, or sinks
+        x = (x - x.min()) / (x.max() - x.min())
+        k = min((CH * .84) / (y.max() - y.min()), CW * .93 / wide * rng.uniform(.92, 1.0))
+        px = CW * .035 + x * CW * .93
+        py = CH * .5 + (y - (y.max() + y.min()) / 2) * k
+        base = rng.choice([.022, .030, .038, .050, .064]) * CH
+        worn = rng.uniform(.15, .45)
+        ph = rng.uniform(0, TAU, 3)
+        r = base * (1 - worn * (.5 + .5 * np.sin(px * .031 + py * .017 + ph[0])) - .16 * np.sin(px * .11 - py * .07 + ph[1]))
+        L = [(px, py, r)]
+        if h % 8 == 3:                                                            # a stroke under it
+            t = np.linspace(0, 1, 900)
+            L.append((CW * (.06 + .88 * t), CH * (.955 + .012 * np.sin(5 * t + ph[2])), base * (.9 - .4 * t)))
+        if h == 13:                                                               # somebody has thought better of it
+            t = np.linspace(0, 1, 900)
+            L.append((CW * (.05 + .90 * t), CH * (.60 - .16 * t + .02 * np.sin(9 * t)), base * 1.1 * np.ones(900)))
+        if h == 20:                                                               # and somebody has drawn a line over it and two under it
+            t = np.linspace(0, 1, 900)
+            for at, tilt in ((.045, .03), (.925, -.015), (.970, .008)):
+                L.append((CW * (.05 + .90 * t), CH * (at + tilt * t + .006 * np.sin(6 * t + at * 40)), base * (.85 - .3 * t)))
+        px, py, r = (np.concatenate([q[i] for q in L]) for i in range(3))
+        B = np.ones((CH * SS, CW * SS), bool)
+        R = np.zeros((CH * SS, CW * SS), np.float32)
+        iy, ix = np.clip((py * SS).astype(int), 0, CH * SS - 1), np.clip((px * SS).astype(int), 0, CW * SS - 1)
+        B[iy, ix], R[iy, ix] = False, r * SS
+        d, (jy, jx) = nd.distance_transform_edt(B, return_indices=True)
+        rag = soft(CH * SS, CW * SS, 14, rng, 2) * 1.6 + soft(CH * SS, CW * SS, 5, rng, 1) * .9      # (chalk on lime has no edge)
+        ink = np.clip(R[jy, jx] - d + rag + .5, 0, 1)
+        m = np.asarray(Image.fromarray((ink * 255).astype(np.uint8)).resize((CW, CH), Image.LANCZOS))
+        m = m.copy()
+        m[:3], m[-3:], m[:, :3], m[:, -3:] = 0, 0, 0, 0
+        r0, c0 = divmod(h, 4)
+        sheet[r0 * CH:(r0 + 1) * CH, c0 * CW:(c0 + 1) * CW] = m
+    p = os.path.join(OUT, 'sg_cry.png')
+    Image.fromarray(sheet).save(p, optimize=True)
+    print('sg_cry', sheet.shape, os.path.getsize(p) // 1024, 'KB')
+
+
 GILT = (218, 165, 32)
 
 
@@ -2222,7 +2311,7 @@ def yard():
 
 MAKE = {
     'fl_yard': yard,
-    'pi_pips': pips, 'pi_vale': vale, 'pi_hop': hop, 'pi_kids': kids, 'sg_lines': written, 'pi_leaf': leaves,
+    'pi_pips': pips, 'pi_vale': vale, 'pi_hop': hop, 'pi_kids': kids, 'sg_lines': written, 'sg_cry': cry, 'pi_leaf': leaves,
     'pi_fallen': fallen,
     'rg_eye': rug_eye, 'rg_river': rug_river, 'rg_andes': rug_andes, 'rg_still': rug_still, 'bd_tent': band_tent,
     'gl_flame': lambda: window('gl_flame', [(WINE, 1.0), (RUBY, 1.4), (AMBER, 2.2), (HONEY, 2.6), (CLEAR, 1.1)], [(WINE, 2), (RUBY, 2), (AMBER, 1), ('3a0c14', 2)], 21),

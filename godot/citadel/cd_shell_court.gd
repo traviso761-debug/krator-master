@@ -5,6 +5,8 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
+const Rooms := preload("res://citadel/cd_rooms.gd")
+const Company := preload("res://citadel/cd_court_company.gd")
 
 const WARM := Color(1.0, 0.78, 0.50)
 const G := -1.45
@@ -30,7 +32,14 @@ static func _house(z: Node3D, e: float) -> void:
 	var st: Dictionary = HOUSE.duplicate(true)
 	if e > 0.0:
 		st["body"] = "oc.w"
-	Shell.block(z, Cd.rect2(a, 14.4, b, 52.3), G, 6.1, st, {}, {"skip": [inn, 2], "brow": "wh", "solid": true, "gold": ""})
+	var o := {"skip": [inn, 2], "brow": "wh", "solid": true, "gold": ""}
+	if e > 0.0:      # (over the gate company's fire it is open)
+		o["hole"] = Cd.ring(40, 1.45, v2(Company.RING.x, Company.RING.y + 60.0))
+	Shell.block(z, Cd.rect2(a, 14.4, b, 52.3), G, 6.1, st, {}, o)
+	if e > 0.0:
+		Company.out(z, k, 5.5)
+		for q: PackedVector2Array in Rooms.cut(Cd.rect2(a, 14.4, b, 52.3), [Cd.ring(12, 1.45, v2(Company.RING.x, Company.RING.y + 60.0))]):
+			k.sol_floor(q, 5.5, 0.4)
 	var ops: Array = []
 	for w: float in [-2.6, 1.6, 5.8, 10.0]:
 		if e < 0.0 and w < 2.0:      # (the Keeper's own two windows are there)

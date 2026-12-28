@@ -371,10 +371,11 @@ static func _school(z: Node3D) -> void:
 		z.glass_sun("Rose%d" % j, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, H + 0.02, c.y)), 3.0, 3.0, "gl_rosa", 62.0, Vector3(X0, 0, -12.0), Vector3(X1, H, 12.0), {"round": true, "k": 0.0018, "mean": Color(1.0, 0.90, 0.74), "back_r": 12.0})
 	z.probe(Vector3(15.0, 3.4, 0.0), Vector3(9.4, 7.4, 24.2), {"interior": true, "box": true, "off": Vector3(-0.8, -0.6, 1.6)})
 	# the maker's label, where one can read it through the southern rose from above, as on any other
-	k.flat("page.b", Cd.rect2(13.95, 6.35, 16.05, 7.65), 0.010, true)
+	z.mats.call("like", "page.label", "page.b", {"size": Vector2(2.10, 1.30), "edge": Vector4(0.10, 0.10, 0.10, 0.09), "pitch": 0.066, "high": 0.046, "ruled": 0.0, "written": 0.0, "kind": 0})
+	k.piece_of("page.label", Vector3(13.95, 0.010, 7.65), Vector3(16.05, 0.010, 7.65), Vector3(16.05, 0.010, 6.35), Vector3(13.95, 0.010, 6.35), Rect2(0, 0, 1, 1))
 	k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(15.0, 0.0145, 7.65)))
-	k.song("ink.w", "damsel", -0.94, 0.78, 0.24, 0.0, 1.88)
-	k.song("ink.w", "vision", -0.94, 0.40, 0.24, 0.0, 1.88)
+	k.song("ink.l", "damsel", -0.94, 0.78, 0.24, 0.0, 1.88)
+	k.song("ink.l", "vision", -0.94, 0.42, 0.24, 0.0, 1.88)
 	k.pop()
 	for i in 9:
 		k.flat("pt.#4a1d16", Cd.moved(Cd.ring(10, 0.014), v2(14.52 + 0.12 * i, 7.44)), 0.0135, true)

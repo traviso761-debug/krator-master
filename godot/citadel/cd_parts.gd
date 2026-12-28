@@ -514,6 +514,84 @@ static func stand_lamp(k: Cd, h := 1.5, glow := "g.oil", key := G) -> String:
 	return nm
 
 
+## a bowl cut out of alabaster, r across half of it, hung from y = 0 on three chains, its rim at -drop: one sees the flame through the stone
+static func bowl_lamp(k: Cd, r := 0.20, drop := 2.0, stone := "al.o", chain := "bron.m") -> String:
+	var nm := "bowl_%s_%s_%d_%d" % [stone, chain, int(r * 100), int(drop * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var y := -drop
+	turn(p, stone, [[0.0, y - r * 0.70], [r * 0.20, y - r * 0.69], [r * 0.46, y - r * 0.62], [r * 0.72, y - r * 0.45], [r * 0.90, y - r * 0.22], [r * 0.985, y - r * 0.04], [r * 0.985, y], [r * 0.90, y + 0.002], [r * 0.80, y - r * 0.18], [r * 0.40, y - r * 0.50], [0.0, y - r * 0.56]], 30)
+	turn(p, chain, [[r * 0.975, y - 0.016], [r * 1.03, y - 0.010], [r * 1.03, y + 0.008], [r * 0.985, y + 0.012]], 30)
+	turn(p, chain, [[0.0, y - r * 0.80], [r * 0.09, y - r * 0.76], [r * 0.05, y - r * 0.72], [r * 0.15, y - r * 0.685]], 14)
+	var hub := Vector3(0, minf(-0.06, y + r * 2.3), 0)
+	for j in 3:
+		var a := TAU * j / 3.0
+		var at := Vector3(cos(a) * r * 1.02, y, sin(a) * r * 1.02)
+		p.tube(chain, PackedVector3Array([at, hub]), 0.0036, 4)
+		p.ball(chain, at + Vector3(0, 0.004, 0), 0.011, 7)
+		p.ball(chain, at.lerp(hub, 0.42), 0.009, 6)
+	turn(p, "g.flame", [[0.0, y + 0.002], [0.0085, y + 0.018], [0.0075, y + 0.036], [0.0, y + 0.076]], 7)
+	turn(p, chain, [[0.0, hub.y - 0.026], [0.020, hub.y - 0.010], [0.020, hub.y + 0.008], [0.0, hub.y + 0.026]], 10)
+	p.tube(chain, PackedVector3Array([hub, Vector3.ZERO]), 0.005, 5)
+	return nm
+
+
+## a calabash with holes burnt through its skin, hung by its neck from y = 0, its belly's middle at -drop
+static func gourd_lamp(k: Cd, s := 1.0, drop := 2.0) -> String:
+	var nm := "gourdlamp_%d_%d" % [int(s * 100), int(drop * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var g := "pl.gourd"
+	var b := p.buf(g)
+	var at := b.u.size()
+	var rows := 20
+	var seg := 30
+	var prof: Array = []
+	for j in rows + 1:
+		var l := lerpf(-PI * 0.5 + 0.02, PI * 0.5 - 0.16, float(j) / rows)
+		var up := smoothstep(0.25, 1.30, l)
+		prof.append([(cos(l) * 0.125 * lerpf(1.0, 0.62, up) + 0.016 * up) * s, (sin(l) * lerpf(0.115, 0.185, up)) * s])
+	turn(p, g, prof, seg, Vector3(0, -drop, 0))
+	for i in range(at, b.u.size()):
+		var j := (i - at) % (rows + 1)
+		var q := (i - at) / (rows + 1)
+		b.u[i] = Vector2(float(q) / seg, lerpf(-PI * 0.5 + 0.02, PI * 0.5 - 0.16, float(j) / rows) / PI)
+	var neck := -drop + 0.182 * s
+	turn(p, "le.#4a2f18", [[0.034 * s, neck - 0.020 * s], [0.026 * s, neck + 0.030 * s], [0.017 * s, neck + 0.055 * s], [0.0, neck + 0.060 * s]], 14)
+	turn(p, "rope", [[0.030 * s, neck - 0.006 * s], [0.036 * s, neck], [0.030 * s, neck + 0.008 * s]], 14)
+	p.tube("rope", PackedVector3Array([Vector3(0, neck + 0.055 * s, 0), Vector3.ZERO]), 0.005, 5)
+	return nm
+
+
+## a hoop of copper with n small glasses of oil standing on it, hung from y = 0 on three rods, the hoop at -drop: what a workshop, a passage or a kitchen has
+static func hoop_lamp(k: Cd, r := 0.55, n := 7, drop := 2.0, key := "copp.w", glow := "g.oil") -> String:
+	var nm := "hoop_%d_%d_%d_%s_%s" % [int(r * 100), n, int(drop * 100), key, glow]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var y := -drop
+	turn(p, key, [[r - 0.003, y], [r + 0.003, y], [r + 0.003, y + 0.046], [r - 0.003, y + 0.046], [r - 0.003, y]], 40)
+	for yy: float in [y, y + 0.046]:
+		turn(p, key, [[r + 0.003, yy - 0.004], [r + 0.008, yy], [r + 0.003, yy + 0.004]], 40)
+	for j in n:
+		var a := TAU * (j + 0.5) / n
+		oil_cup(p, Vector3(cos(a) * (r + 0.046), y + 0.030, sin(a) * (r + 0.046)), 1.05, glow, key)
+	var hub := Vector3(0, minf(-0.08, y + r * 1.5), 0)
+	for j in 3:
+		var a := TAU * j / 3.0
+		var A := Vector3(cos(a) * r, y + 0.046, sin(a) * r)
+		p.tube(key, PackedVector3Array([A, hub]), 0.0045, 5)
+		p.ball(key, A.lerp(hub, 0.5), 0.012, 7)
+	turn(p, key, [[0.0, hub.y - 0.034], [0.026, hub.y - 0.012], [0.026, hub.y + 0.010], [0.012, hub.y + 0.030], [0.0, hub.y + 0.034]], 12)
+	p.tube(key, PackedVector3Array([hub, Vector3.ZERO]), 0.0065, 5)
+	return nm
+
+
 ## a globe of pierced brass, r from its middle to its side, hung from y = 0, its middle at -drop: a flame in it, and three rows of stars cut through the sheet
 static func star_lamp(k: Cd, r := 0.32, drop := 2.0, glow := "g.oil", key := "brass") -> String:
 	var hue := _hue(glow)

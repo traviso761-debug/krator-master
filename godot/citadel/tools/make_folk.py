@@ -2064,7 +2064,7 @@ MOVES = {
     'sit': ('sit', 10, CHAIR, (0, 5.5)), 'sit2': ('sit_f', 10, CHAIR, (0, 5.5)), 'sittalk': ('ual_sit_talk', 10, CHAIR), 'sitdrink': ('sit_drink', 10, CHAIR),
     'read': ('read', 8, CHAIR), 'write': ('write', 12, CHAIR), 'count': ('count_coins', 12, CHAIR), 'clap': ('clap_sit', 15, CHAIR), 'weave': ('weave', 15, CHAIR),
     'cross': ('sit_crosslegged', 8, LAP), 'chant': ('monk_chant_seated', 8, LAP), 'sleep': ('sleep', 8, None),
-    'sweep': ('sweep', 20, STAND), 'stir': ('cook_stir', 15, STAND), 'knead': ('knead_tandoor_slap', 15, STAND), 'mend': ('ual_repair', 12, BEND),
+    'sweep': ('sweep', 20, STAND), 'stir': ('cook_stir', 15, STAND), 'knead': ('knead_tandoor_slap', 15, STAND), 'mend': ('ual_repair', 12, BEND, (.75, 4.05)),
     'plant': ('ual_plant', 12, BEND), 'water': ('ual_water', 10, STAND), 'beat': ('beat_rug', 20, STAND), 'crank': ('crank_windlass', 15, STAND),
     'paint': ('plaster_paint_frieze', 10, STAND), 'sight': ('hold_astrolabe_sight', 10, STAND), 'peer': ('peer_eyepiece', 10, STAND),
     'draw': ('well_draw_water', 12, BEND), 'eat': ('ual_consume', 12, STAND),
@@ -2335,6 +2335,45 @@ def level(t, A, T):
     return A, T
 
 
+def least_turn(u, v):
+    """the least turn that takes the direction u to v, row by row"""
+    x, c = np.cross(u, v), (u * v).sum(1)
+    K = np.zeros((len(u), 3, 3))
+    K[:, 0, 1], K[:, 0, 2], K[:, 1, 0], K[:, 1, 2], K[:, 2, 0], K[:, 2, 1] = -x[:, 2], x[:, 1], x[:, 2], -x[:, 0], -x[:, 1], x[:, 0]
+    return np.eye(3) + K + K @ K / (1 + c)[:, None, None]
+
+
+def knelt(t, A, T):
+    """whoever is down on one knee: the shin of it lies on the ground, and the foot behind it lies on its instep with the sole up. (In the clips it was turned to the side and stood
+    on the tip of the boot, like a hoof.) On the way down and up again the foot goes over from the one to the other"""
+    A, T = A.copy(), T.copy()
+    for S in ('Left', 'Right'):
+        leg, foot, toes = JX[S + 'Leg'], JX[S + 'Foot'], JX[S + 'ToeBase']
+        kn = A[:, leg] @ t.b.j(S + 'Leg') + T[:, leg]
+        an = A[:, foot] @ t.b.j(S + 'Foot') + T[:, foot]
+        d = an - kn
+        l = np.linalg.norm(d, axis=1)
+        w = (1 - sm(.38, .62, np.abs(d[:, 1]) / l)) * (1 - sm(.05, .17, kn[:, 1] - kn[:, 1].min()))      # how far down he is
+        if kn[:, 1].min() > .2 or w.max() < .5:
+            continue
+        h = unit(d * [1, 0, 1])
+        rise = d[:, 1] * (1 - w) + .014 * w
+        to = h * np.sqrt(l * l - rise * rise)[:, None] + np.array([0, 1, 0]) * rise[:, None]
+        A[:, leg] = least_turn(unit(d), unit(to)) @ A[:, leg]
+        T[:, leg] = kn - np.einsum('rab,b->ra', A[:, leg], t.b.j(S + 'Leg'))
+        at = kn + to
+        for j, name, fall in ((foot, 'Foot', .37), (toes, 'ToeBase', .16)):
+            F = h * math.sqrt(1 - fall * fall) - np.array([0, fall, 0])
+            U = unit(np.array([0, -1.0, 0]) - F * (F @ np.array([0, -1.0, 0]))[:, None])
+            R = np.stack([np.cross(U, F), U, F], 2)
+            u, _, v = np.linalg.svd(A[:, j] * (1 - w)[:, None, None] + R * w[:, None, None])      # (between the two, and a turn again)
+            R = u @ v
+            R[np.linalg.det(R) < 0] *= -1
+            A[:, j], T[:, j] = R, at - np.einsum('rab,b->ra', R, t.b.j(S + name))
+            at = np.einsum('rab,b->ra', A[:, foot], t.b.j(S + 'ToeBase')) + T[:, foot]
+    return A, T
+
+
 def ground(t, A, T):
     """how high the lowest of a body is over the ground in every row: heel, ball and toe of either foot, a knee, a hand (the clips were made for legs of other lengths: whoever
     stood sank to the ankles)"""
@@ -2352,6 +2391,31 @@ def mirrored(A, T):
     j = [JX[n.replace('Left', 'R_').replace('Right', 'Left').replace('R_', 'Right')] for n in JOINTS]
     M = np.array([-1.0, 1, 1])
     return A[:, j] * M[:, None] * M, T[:, j] * M
+
+
+def necks(t, A, T, most=.70):
+    """nobody's head goes further from the line of his chest than `most` (radians; it is softly held from two thirds of that on), and the neck takes half of the way. The clips were
+    made on a body without a collar: a man who wrote had his chin on his breast bone, and behind him the end of his neck stood out of his shirt"""
+    A, T = A.copy(), T.copy()
+    c, n, h = JX['Spine2'], JX['Neck'], JX['Head']
+    pn = np.einsum('rab,b->ra', A[:, c], t.b.j('Neck')) + T[:, c]
+    R = np.einsum('rba,rbc->rac', A[:, c], A[:, h])                             # the head as the chest sees it
+    ang = np.arccos(np.clip((np.trace(R, axis1=1, axis2=2) - 1) * .5, -1, 1))
+    ax = np.stack([R[:, 2, 1] - R[:, 1, 2], R[:, 0, 2] - R[:, 2, 0], R[:, 1, 0] - R[:, 0, 1]], 1)
+    ax /= np.maximum(np.linalg.norm(ax, axis=1), 1e-9)[:, None]
+    a0 = most * .66
+    lim = np.where(ang < a0, ang, a0 + (most - a0) * np.tanh((ang - a0) / (most - a0)))
+    if ang.max() <= a0:
+        return A, T
+    print('      a neck held: %.2f -> %.2f' % (ang.max(), lim.max()), end='')
+    for f in np.where(ang > a0)[0]:
+        N, H = turn3(ax[f], np.array([lim[f] * .5, lim[f]]))
+        A[f, n] = A[f, c] @ N
+        T[f, n] = pn[f] - A[f, n] @ t.b.j('Neck')
+        ph = A[f, n] @ t.b.j('Head') + T[f, n]
+        A[f, h] = A[f, c] @ H
+        T[f, h] = ph - A[f, h] @ t.b.j('Head')
+    return A, T
 
 
 def dozing(t, A, T):
@@ -2379,8 +2443,12 @@ def move(t, g, name, step=1):
     A, T, went = frames(t.c, movement(t.c, src), loop, cut)
     if loop:
         A, T = closed(A, T)
+    if hang is not None:
+        A, T = necks(t, A, T)
     if any(hang is q for q in (STAND, WALK, BEND, CHAIR)):
         A, T = level(t, A, T)
+        if hang is BEND:
+            A, T = knelt(t, A, T)
     if hang is CHAIR:
         T = T - np.array([0, float(np.median(np.minimum(soles(t, A, T, 'Left'), soles(t, A, T, 'Right')))), 0])
         A, T = seated(t, A, T)

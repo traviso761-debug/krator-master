@@ -33,7 +33,7 @@ const FAM := {
 	"hide": {"lib": "hide.pachyderm", "tile": 0.9, "sat": 0.3, "norm": true, "macro_k": 0.4, "nscale": 1.0, "spec": 0.25},                                                        # a beast's skin
 	"lw": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.7, "norm": true, "nscale": 0.45, "flake": 0.25, "cloud": 0.55, "brush": 0.32, "spec": 0.22, "hand": 1.08},              # the same within doors, where no rain has drawn it out
 	"pt": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.42, "cloud": 0.62, "brush": 0.75, "spec": 0.30},              # lime paint
-	"pq": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.34, "cloud": 0.85, "brush": 0.36, "spec": 0.30},              # ... and lime laid on last summer: on a strong blue the rain's streaks looked like the grain of a cloth
+	"pq": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 2.6, "norm": true, "nscale": 0.55, "flake": 0.22, "cloud": 0.46, "brush": 0.30, "spec": 0.30},              # ... and lime laid on last summer: on a strong blue the rain's streaks looked like the grain of a cloth
 	"ta": {"cs": "cd_wall", "lib": "plaster.ochre", "tile": 3.4, "norm": true, "nscale": 0.14, "flake": 0.10, "cloud": 0.95, "brush": 0.85, "rough_mul": 0.36, "rough_add": 0.08, "rough_min": 0.14, "spec": 0.5},   # polished lime (tadelakt)
 	"tl": {"cs": "cd_pic", "art": "pi_tile", "size": Vector2(0.52, 0.52), "metres": true, "tess": 0.0, "age": 0.35, "rough": 0.20, "sat": 1.0},                    # glazed tile, a gilt seed in every star of it
 	"rm": {"lib": "earth.rammed", "tile": 3.0, "sat": 0.0, "norm": true, "macro_k": 0.65, "nscale": 0.9, "spec": 0.12},                                       # rammed earth, lift upon lift
@@ -95,6 +95,9 @@ const CD := {
 	"pl.violet": {"cs": "cd_pierced", "lib": "metal.brass.burnished", "glow": Vector3(0.5, 0.24, 1), "energy": 2.2, "lit": 1.0, "cast": false, "gi": Color(0.30, 0.20, 0.08), "emit": Color(0.5, 0.24, 1), "e": 0.35},
 	"gc.violet": {"cs": "cd_clear", "tint": Vector3(0.34, 0.1, 0.72), "warm": Vector3(0.09, 0.025, 0.24), "cast": false, "gi": Color(0, 0, 0)},
 	"candle": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.56, 0.20), "energy": 0.30, "tile": 0.4, "flick": 1.0, "lit": 1.0, "cast": false},      # beeswax, the flame in its top
+	"al.o": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.58, 0.25), "energy": 1.15, "tile": 0.42, "rim": 0.42, "flick": 0.35, "lit": 1.0, "eve": 0.06},      # a bowl of alabaster with a flame in it
+	"al.r": {"s": "sn_glow", "lib": "stone.onyx", "glow": Vector3(1.0, 0.40, 0.16), "energy": 1.25, "tile": 0.42, "rim": 0.42, "flick": 0.35, "lit": 1.0, "eve": 0.06},      # ... of the red kind
+	"pl.gourd": {"cs": "cd_pierced", "lib": "bark.birch", "tint": Vector3(0.150, 0.062, 0.020), "metal": 0.0, "cells": Vector2(14.0, 11.0), "glow": Vector3(1.0, 0.50, 0.16), "energy": 2.2, "lit": 1.0, "cast": false, "gi": Color(0.10, 0.05, 0.02), "emit": Color(1.0, 0.50, 0.16), "e": 0.30},      # a gourd with holes burnt in it
 	"g.lees": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.36, 0.05), "energy": 0.20, "tile": 0.5, "flick": 1.0, "lit": 1.0},      # the oil under a flame
 	"net": {"lib": "plaster.white_stucco_02", "tile": 2.8, "tint": "fbf6ea", "macro_k": 0.25, "nscale": 0.18, "calm": 0.45, "rough_mul": 0.8, "spec": 0.4},           # the white of the vaults
 	"red": {"lib": "rock.sandstone.red", "tile": 2.6, "tint": "c39c8a", "macro_k": 0.8, "nscale": 0.6, "sat": 0.82, "spec": 0.22},
@@ -409,6 +412,7 @@ const CD := {
 	"ink.w": {"cs": "cd_ink", "lib": "plaster.white_stucco_02", "tint": "f0e8d8", "letter": Vector3(0.02, 0.018, 0.022), "letter_metal": 0.0, "rough": 0.6, "gi": Color(0.5, 0.48, 0.43)},
 	"ink.v": {"cs": "cd_ink", "lib": "stone.travertine", "tint": "c9b99c", "letter": Vector3(0.030, 0.024, 0.019), "letter_metal": 0.0, "rough": 0.6, "gi": Color(0.38, 0.33, 0.26)},      # cut in travertine, and blackened
 	"ink.n": {"cs": "cd_ink", "lib": "ceramic.glaze", "tint": "1b3a7e", "letter": Vector3(0.70, 0.65, 0.54), "letter_metal": 0.0, "rough": 0.32, "gi": Color(0.10, 0.12, 0.22)},      # white on blue, cut out of tile
+	"ink.l": {"cs": "cd_inkbare", "lib": "paper.parchment", "tint": "c9bb9c", "letter": Vector3(0.026, 0.020, 0.016), "letter_metal": 0.0, "rough": 0.7, "rise": 0.0, "cast": false, "gi": Color(0.44, 0.39, 0.28)},      # written on whatever it lies on
 	"ink.p": {"cs": "cd_ink", "lib": "paper.parchment", "tint": "c9bb9c", "letter": Vector3(0.022, 0.017, 0.013), "letter_metal": 0.0, "rough": 0.7, "rise": 0.0, "gi": Color(0.44, 0.39, 0.28)},      # written on a skin
 	"ink.s": {"cs": "cd_ink", "lib": "stone.travertine", "tint": "e8dcc4", "letter": Vector3(0.03, 0.22, 0.22), "letter_metal": 0.0, "rough": 0.5, "gi": Color(0.4, 0.36, 0.3)},
 	# water, mirrors, screens
@@ -474,6 +478,7 @@ const CD := {
 	"egg": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.1, "norm": true, "nscale": 0.20, "flake": 0.03, "below": "7f9a90", "cloud": 0.15, "brush": 0.20, "pour": 0.08, "tint": "86c2b8", "spec": 0.22},      # the lime of the basin's shell: one skin, floated till it shone
 	"egg.l": {"cs": "cd_wall", "lib": "plaster.limewash.red", "tile": 3.1, "norm": true, "nscale": 0.20, "flake": 0.03, "below": "5f857e", "cloud": 0.18, "brush": 0.20, "pour": 0.10, "tint": "4f9c98", "spec": 0.22},      # ... as high as the water once stood
 	"thin": {"cs": "cd_thin", "share": 1.0, "lamp": Vector3(0.10, 0.14, 0.22), "energy": 0.20, "cast": true, "gi": Color(0.55, 0.50, 0.42)},      # stone sawn a finger thick, with the day behind it (the Water Tower)
+	"thin.s": {"cs": "cd_thin", "share": 1.0, "lamp": Vector3(0.10, 0.14, 0.22), "energy": 0.24, "behind": 0.52, "cast": true, "gi": Color(0.50, 0.45, 0.37)},      # ... with the shadow on it of the lattice that stands before it, outside
 	"thin.h": {"cs": "cd_thin", "share": 1.0, "lamp": Vector3(0.05, 0.07, 0.11), "energy": 0.30, "leaf": Vector2(0.75, 1.65), "honey": Vector3(0.66, 0.46, 0.245), "rust": Vector3(0.34, 0.20, 0.095), "dim": 0.40, "cast": true, "gi": Color(0.55, 0.42, 0.24)},      # ... the darker beds of it, in the Sultan's bath
 	"thin.o": {"cs": "cd_thin", "share": 0.0, "lamp": Vector3(0.95, 0.56, 0.25), "energy": 0.55, "cast": false, "gi": Color(0.45, 0.42, 0.36)},      # ... from without: by night the lamps are behind it
 	"slit": {"cs": "cd_thin", "share": 1.0, "plain": 1.0, "energy": 3.4, "cast": false, "gi": Color(0.6, 0.65, 0.7)},      # nothing but the day, between two doors
@@ -501,6 +506,7 @@ const CD := {
 	"kit.v": {"cs": "cd_wall", "lib": "brick.buff", "tile": 0.74, "norm": true, "nscale": 1.0, "tint": "5a5244", "spec": 0.14, "smoke": Vector3(-9.0, -8.0, 1.0), "gi": Color(0.016, 0.013, 0.011)},
 	"fire": {"cs": "cd_fire", "cast": false, "gi": Color(0, 0, 0)},
 	"ash": {"lib": "ash.hearth", "tile": 0.9, "sat": 0.4, "macro_k": 0.3, "nscale": 1.2, "spec": 0.1},
+	"tue": {"lib": "wood.tarred", "tile": 1.8, "sat": 0.50, "tint": "8a8078", "gain": 0.52, "nscale": 0.55, "rough_mul": 0.72, "macro_k": 0.6, "spec": 0.32},      # the boards of a chimney: two hundred years of smoke, and it shines
 	"burnt": {"lib": "wood.tarred", "tile": 0.8, "sat": 0.0, "norm": true, "tint": "1c1a18", "nscale": 1.6, "rough_add": 0.2, "spec": 0.25},
 	"bron.v": {"lib": "metal.bronze.verdigris", "tile": 0.7, "metal": 0.45, "sat": 0.75, "tint": "a8a08a", "gain": 0.52, "macro_k": 0.5, "nscale": 0.4, "rough_add": 0.10, "gi": Color(0.06, 0.07, 0.055)},      # old bronze that has lain on a road
 	"bron.m": {"lib": "metal.brass.burnished", "tile": 1.1, "metal": 1.0, "sat": 0.35, "tint": "b0895e", "gain": 0.85, "calm": 0.6, "rough_mul": 0.30, "rough_add": 0.05, "nscale": 0.03, "macro_k": 0.5, "gi": Color(0.26, 0.19, 0.11)},      # bronze rubbed until it shows a face
@@ -776,6 +782,8 @@ const CD := {
 	"ja.g": {"cs": "cd_jali", "lib": "metal.gilt.leaf", "tile": 1.6, "metal": 1.0, "rough": 0.34, "pat": 1, "tint": "ffe0a0", "gi": Color(0.3, 0.2, 0.06)},
 	"ja.k": {"cs": "cd_jali", "lib": "wood.timber", "tile": 1.6, "tint": "7b706a", "pat": 0, "cell": 0.16, "bar": 0.022, "gi": Color(0.045, 0.030, 0.020)},      # (dark walnut; it was the library's mahogany, which is crimson in the sun)
 	"ja.c": {"cs": "cd_jali", "lib": "stone.travertine", "tile": 1.6, "pat": 2, "cell": 0.42, "bar": 0.05, "gi": Color(0.35, 0.3, 0.25)},
+	"ja.tq": {"cs": "cd_jali", "lib": "ceramic.glaze", "tile": 1.6, "tint": "127f88", "pat": 0, "cell": 0.52, "bar": 0.062, "rough": 0.15, "gi": Color(0.03, 0.15, 0.17)},      # a panjara: a lattice of glazed clay before a window (the Water Tower's)
+	"ja.co": {"cs": "cd_jali", "lib": "ceramic.glaze", "tile": 1.6, "tint": "20408f", "pat": 0, "cell": 0.26, "bar": 0.022, "rough": 0.15, "gi": Color(0.02, 0.05, 0.20)},      # ... and a finer one behind it
 	"ja.wh": {"cs": "cd_jali", "lib": "stone.marble.calacatta", "tile": 1.6, "pat": 3, "cell": 0.5, "bar": 0.035, "gi": Color(0.4, 0.4, 0.4)},
 	# what is eaten
 	"food.egg": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "c4b090", "macro_k": 0.0, "nscale": 0.08, "rough_mul": 0.7, "spec": 0.35},
@@ -1066,7 +1074,7 @@ func mat(key: String) -> Material:
 			m.set_shader_parameter("nrm", tex(lib, "normal"))
 			var a := avg(lib)
 			m.set_shader_parameter("mean_l", maxf(0.005, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
-		"cd_ink":
+		"cd_ink", "cd_inkbare":
 			m.set_shader_parameter("ink", _song())
 			m.set_shader_parameter("ground", tex(lib, "albedo"))
 			var a := avg(lib)
@@ -1109,7 +1117,7 @@ func mat(key: String) -> Material:
 			if s["cs"] == "cd_skins":
 				m.set_shader_parameter("pat", tex("cloth.brocade.damask", "albedo"))
 			if s["cs"] in ["cd_tomes", "cd_cry"]:
-				m.set_shader_parameter("song", _song())
+				m.set_shader_parameter("song", art("sg_cry") if s["cs"] == "cd_cry" else _song())
 		"cd_cat":
 			m.set_shader_parameter("alb", pic_)
 			m.set_shader_parameter("mask", art("cat_mask"))
@@ -1180,7 +1188,7 @@ func mat(key: String) -> Material:
 				row.append(lin(hex))
 			m.set_shader_parameter(k, row)
 	for k: String in s:
-		if k in ["cs", "art", "lib", "libs", "lit", "cast", "gi", "emit", "e", "gain", "both", "share", "lamp", "norm", "wash", "pay", "hours"] or (k == "tint" and str(s["cs"]) == "cd_ink"):
+		if k in ["cs", "art", "lib", "libs", "lit", "cast", "gi", "emit", "e", "gain", "both", "share", "lamp", "norm", "wash", "pay", "hours"] or (k == "tint" and str(s["cs"]).begins_with("cd_ink")):
 			continue
 		m.set_shader_parameter(k, lin(s[k]) * float(s.get("gain", 1.0)) if s[k] is String else s[k])
 	if s["cs"] == "cd_slabs":

@@ -210,8 +210,8 @@ void fragment() {
 			vec3 under = mix(vec3(0.420, 0.330, 0.235), vec3(0.270, 0.155, 0.090), a2);      // (where it has come off: old lime, and the earth the house is made of)
 			// it breaks where it is thin, in flakes: the edge follows the lime's own grain, a paler coat shows along it, and in the hole lies rough earth with last year's paint in its hollows
 			float near = 1.0 - smoothstep(0.02, 0.11, far);
-			float loss = a1 * 0.62 + a2 * 0.38 + 0.10 * smoothstep(3.0, 0.5, tall) + near * (0.13 * (vn(at * vec2(4.6, 3.9)) - 0.5) + 0.09 * (vn(at * vec2(13.0, 11.0)) - 0.5) + 0.055 * (vn(at * vec2(37.0, 31.0)) - 0.5) + 0.10 * clamp(1.0 - l, -0.6, 0.6));
-			float wl = fwidth(loss) * 0.8 + mix(0.045, 0.004, near);
+			float loss = a1 * 0.62 + a2 * 0.38 + 0.10 * smoothstep(3.0, 0.5, tall) + 0.16 * (vn(at * vec2(3.1, 2.7)) - 0.5) + 0.13 * (vn(at * vec2(6.3, 5.3)) - 0.5) * (1.0 - smoothstep(0.12, 0.40, far)) + 0.09 * (vn(at * vec2(13.0, 11.0)) - 0.5) * (1.0 - smoothstep(0.05, 0.17, far)) + near * (0.055 * (vn(at * vec2(37.0, 31.0)) - 0.5) + 0.10 * clamp(1.0 - l, -0.6, 0.6));
+			float wl = fwidth(loss) * 0.7 + mix(0.010, 0.004, near);
 			float gone = smoothstep(0.715 - wl, 0.715 + wl, loss);
 			vec3 rough = texture(alb, uv.yx / 0.83 + 0.37).rgb;
 			float lr = dot(rough, vec3(0.2126, 0.7152, 0.0722)) / mean_l;

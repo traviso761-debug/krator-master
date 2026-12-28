@@ -1,7 +1,8 @@
 extends RefCounted
 ## THE ENVOYS' HOUSE from without: a house that takes nobody's side. Long lime walls on a stone foot, the same for all; no frieze, no emblem, no flag. Whose room is
 ## whose one can only tell from the wall-walk, by how each has asked to have its light: an iron pipe; seven clay pipes cut slantwise to the sun; a bare mast with one
-## yellow cloth; a pane of green glass in a roof of moss; a black drum shut with a lid of gold; bamboo, and steam coming out of it. Over the hall five squares,
+## yellow cloth; a pane of green glass in a roof of moss; a black drum shut with a lid of gold; bamboo, and steam coming out of it. Over
+## the kitchen, which belongs to all six, stands a chimney as large as the kitchen, under slates, with two wings that are shut when it snows. Over the hall five squares,
 ## each set crosswise on the last, and at the top nothing.
 ## Axes: the house's own (cd_z_envoys.gd), set down at AT.
 const Cd := preload("res://citadel/cd_kit.gd")
@@ -14,6 +15,7 @@ const Shell := preload("res://citadel/cd_shell.gd")
 const Roofs := preload("res://citadel/cd_roofs.gd")
 const Envoys := preload("res://citadel/cd_z_envoys.gd")
 const Abroad := preload("res://citadel/cd_envoys_rooms.gd")
+const Hearth := preload("res://citadel/cd_envoys_hearth.gd")
 
 const AT := Vector3(-181.0, 0.4, 145.0)
 const G := -0.3                          # the walls' foot, in the citadel's own height
@@ -75,11 +77,11 @@ static func _walls(z: Node3D, k: Cd) -> void:
 	for x: float in [6.6, 1.4, -4.2]:
 		ops.append(hole(x, 1.35, 1.2, 1.5, foot, {"head": "trap", "orders": [[0.17, -0.03, "pt.bk"]], "deep": 0.26}))
 	Shell.block(z, at(-4.7, -34.9, 18.9, -21.9), G, up(5.85), LIME, {0: ops, 1: [{"x": -0.4, "y": AT.y - G, "w": 1.4, "h": 2.4, "head": "flat", "door": true, "shut": false, "rev": "lime", "deep": 0.93, "sill": "cu.sl",
-		"orders": [[0.17, -0.03, "pt.bk"], [0.05, 0.03, TIMBER]]}]}, {"behind": false, "gold": "", "skip": [2]})
+		"orders": [[0.17, -0.03, "pt.bk"], [0.05, 0.03, TIMBER]]}]}, {"behind": false, "gold": "", "skip": [2], "hole": at(foot_(0), foot_(1), foot_(2), foot_(3))})
 	# the south range: water, moss, violet; one long window under its eave, and otherwise nothing
 	Shell.block(z, at(-21.9, 7.9, 18.9, 21.9), G, up(DECK + 0.6), LIME, {2: [hole(-11.5, 3.60, 5.4, 0.55, foot, {"fill": "gl.frost", "fill_d": 0.16, "deep": 0.3})]}, {"behind": false, "gold": "", "skip": [0], "bare": true})
 	Roofs.life(z, Rect2(AT.x - 20.6, AT.z - 6.6, 38.0, 13.2), up(8.3), 31, {"keep": [Rect2(AT.x - 8.6, AT.z - 6.6, 14.2, 13.2)], "fill": 0.40, "kinds": ["pots", "bed", "dry", "shade"]})
-	Roofs.life(z, Rect2(AT.x - 3.9, AT.z - 34.0, 21.6, 11.2), up(5.25), 33, {"keep": [Rect2(AT.x + 0.2, AT.z - 24.0, 3.0, 2.6)], "fill": 0.70, "kinds": ["line", "dry", "line", "pots", "bed", "catch"]})
+	Roofs.life(z, Rect2(AT.x - 3.9, AT.z - 34.0, 21.6, 11.2), up(5.25), 33, {"keep": [Rect2(AT.x + foot_(0) - 0.4, AT.z + foot_(1) - 0.4, foot_(2) - foot_(0) + 0.8, foot_(3) - foot_(1) + 0.8)], "fill": 0.70, "kinds": ["line", "dry", "line", "pots", "bed", "catch"]})
 
 
 # ------------------------------------------------------------------ over the hall
@@ -257,19 +259,75 @@ static func _south(z: Node3D, k: Cd) -> void:
 
 # ------------------------------------------------------------------ behind: the kitchen's door
 static func _yard(z: Node3D, k: Cd) -> void:
-	k.taper(YELLOW, Cd.rect2(0.75, -23.3, 2.25, -21.95), 5.2, Cd.rect2(0.95, -23.1, 2.05, -22.05), 8.5, {"top": false, "bot": false})
-	k.bx("cu.sl", 0.84, 8.5, -23.22, 2.16, 8.62, -21.93, 0.02)
-	k.sol_box(0.75, 5.2, -23.3, 2.25, 8.6, -21.95)
-	for x: float in [1.22, 1.78]:
-		k.lathe_at("terr", v2(x, -22.58), PackedVector2Array([v2(0.21, 8.62), v2(0.17, 9.20), v2(0.20, 9.27), v2(0.20, 9.34), v2(0.14, 9.34), v2(0.13, 8.9)]), 16)
+	_chimney(z, k)
 	# a bench, boots, a broom, a lamp
 	k.sb("cu.sl", 19.0, -0.9, -26.6, 19.5, 0.44, -24.6, 0.02)
 	for j in 3:
 		k.put(Sets.boots(k, ["br", "gy", "br"][j]), Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.2 * j), Vector3(19.25, -0.02, -29.35 - 0.52 * j)))
 	k.tube("wood", PackedVector3Array([Vector3(19.35, -0.05, -31.4), Vector3(19.02, 1.55, -31.3)]), 0.015, 6, true)
 	k.lathe_at("straw", v2(19.35, -31.4), PackedVector2Array([v2(0.16, -0.10), v2(0.05, 0.34), v2(0.0, 0.36)]), 12)
-	Garden.steam(z, AT + Vector3(1.5, 9.4, -22.6), 0.5, {"n": 22, "size": 2.6, "up": 1.1, "a": 0.13, "life": 7.0, "col": Color(0.78, 0.78, 0.80), "far": 300.0})
 	Garden.lamp(z, AT + Vector3(20.1, 0.0, -29.3), 1.3, "g.amber", "fe", 1.0, 8.0)
+
+
+const ROOF := 5.25                       # the kitchen's own, over the house's floor
+const OUT := 0.30                        # so much thicker than its boards is the chimney
+
+## where it comes out of the roof: x0, z0, x1, z1
+static func foot_(i: int) -> float:
+	var h: Vector2 = Hearth.wide(ROOF) + Vector2.ONE * OUT
+	return [Hearth.M.x - h.x, Hearth.M.y - h.y, Hearth.M.x + h.x, Hearth.M.y + h.y][i]
+
+
+## THE CHIMNEY OF THE SIX from without: four slopes of slate with lead over their edges, a collar of oak, and on the collar two wings of boards that stand open like the covers of a book. The
+## noon looks in between them
+static func _chimney(z: Node3D, k: Cd) -> void:
+	var top: float = Hearth.TOP
+	var R: float = Hearth.SKY + OUT
+	var hull := PackedVector3Array()
+	for j in 4:
+		var q: Array = Hearth.slope(j, OUT, ROOF - 0.10)
+		var W: float = q[1]
+		var L: float = q[2]
+		k.push(q[0])
+		k.plate("rf.sl", PackedVector2Array([v2(-W, 0.0), v2(W, 0.0), v2(q[3], L), v2(-float(q[3]), L)]), 0.0, {"back": true})
+		k.bx("lead.p", -W - 0.02, 0.0, -0.035, W + 0.02, 0.24, 0.0, 0.0, "stb")      # (a strip of lead where it meets the roof)
+		k.pop()
+	for a: float in [-1.0, 1.0]:
+		for b: float in [-1.0, 1.0]:
+			var lo := Vector3(foot_(2) if a > 0.0 else foot_(0), ROOF, foot_(3) if b > 0.0 else foot_(1))
+			var hi := Vector3(Hearth.M.x + a * R, top, Hearth.M.y + b * R)
+			k.tube("lead.p", PackedVector3Array([lo, hi]), 0.060, 7)
+			hull.append(lo)
+			hull.append(hi + Vector3(0, 0.4, 0))
+	k.sol_hull(hull)
+	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-4.1, -34.3, 18.3, -21.9), [Cd.rect2(foot_(0), foot_(1), foot_(2), foot_(3))]):
+		k.sol_floor(q, ROOF, 0.4)
+	# the collar, black within
+	k.push(Transform3D(Basis.IDENTITY, Vector3(Hearth.M.x, 0.0, Hearth.M.y)))
+	var s: float = Hearth.SKY
+	for i in 4:
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * i), Vector3.ZERO))
+		k.quad("tue", Vector3(-s, top - 0.02, -s), Vector3(s, top - 0.02, -s), Vector3(s, top + 0.42, -s), Vector3(-s, top + 0.42, -s), Vector3(0, 0, 1))
+		k.quad("smok.w", Vector3(-R - 0.05, top - 0.08, R + 0.05), Vector3(R + 0.05, top - 0.08, R + 0.05), Vector3(R + 0.05, top + 0.42, R + 0.05), Vector3(-R - 0.05, top + 0.42, R + 0.05), Vector3(0, 0, 1))
+		k.pop()
+	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-R - 0.05, -R - 0.05, R + 0.05, R + 0.05), [Cd.rect2(-s, -s, s, s)]):
+		k.flat("lead.p", q, top + 0.42, true)
+		k.flat("smok.w", q, top - 0.08, false)
+	# the wings: boards on two battens, an iron stay to each, and the rope that pulls it to
+	for e: float in [-1.0, 1.0]:
+		k.push(Transform3D(Basis(Vector3.BACK, -e * 0.62), Vector3(e * (s + 0.06), top + 0.43, 0.0)))
+		for i in 9:
+			var a := -s - 0.22 + (2.0 * s + 0.44) * i / 9.0
+			k.bx("smok.w", -0.018, 0.0, a + 0.004, 0.018, 1.62 - 0.02 * (i % 3), a + (2.0 * s + 0.44) / 9.0 - 0.004, 0.003)
+		for y: float in [0.30, 1.22]:
+			k.bx("beam.k", minf(e * 0.018, e * 0.075), y, -s - 0.16, maxf(e * 0.018, e * 0.075), y + 0.11, s + 0.16, 0.006)
+		k.pop()
+		var tip := Vector3(e * (s + 0.06), top + 0.43, 0.0) + Basis(Vector3.BACK, -e * 0.62) * Vector3(0, 1.10, 0)
+		for b: float in [-1.0, 1.0]:
+			k.tube("fe", PackedVector3Array([Vector3(e * (R - 0.02), top + 0.43, b * (s + 0.12)), tip + Vector3(0, 0, b * (s + 0.12))]), 0.013, 6)
+		k.tube("rope", PackedVector3Array([tip + Vector3(0, 0.36, 0.60), Vector3(e * 0.62, top + 0.2, 0.70)]), 0.008, 5)
+	k.pop()
+	Garden.steam(z, AT + Vector3(Hearth.M.x, top + 0.9, Hearth.M.y), 0.9, {"n": 26, "size": 3.2, "up": 1.1, "a": 0.12, "life": 8.0, "col": Color(0.70, 0.71, 0.75), "far": 300.0})
 
 
 # ------------------------------------------------------------------ the ground between the house and the garden

@@ -172,7 +172,7 @@ static func _hearth(z: Node3D, j: int) -> void:
 		3: _boiler(z, k)
 		4: _small(z, k)
 	k.pop()
-	z.omni(Vector3(18.0, 1.75 if j != 3 else 1.2, c), FIRE, [3.0, 2.8, 4.6, 2.6, 1.4][j], 15.0, {"shadow": j == 2, "spec": 0.12 if j != 3 else 0.0, "fog": 1.2, "flick": 0.45, "size": 0.25, "gi": 1.0})
+	z.omni(Vector3(18.0, 1.75 if j != 3 else 1.2, c), FIRE, [3.0, 2.8, 4.6, 2.6, 1.4][j], 15.0, {"shadow": j == 2, "spec": 0.12 if j != 2 and j != 3 else 0.0, "fog": 1.2, "flick": 0.45, "size": 0.25, "gi": 1.0})
 	z.thing({"id": "kitchen.fire.%d" % (j + 1), "p": Vector3(18.6, 1.3, c), "kind": "look", "reach": 3.6})
 
 
