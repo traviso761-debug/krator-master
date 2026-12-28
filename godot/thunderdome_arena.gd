@@ -1068,13 +1068,13 @@ static func _skills(kind: String) -> Dictionary:
 	match kind:
 		"champion":
 			# (two men at once are far more than twice one: it takes his blade, his harness and his nerve to hold them near the odds)
-			return {"melee_atk": 90.0, "melee_def": 84.0, "dodge": 55.0, "toughness": 90.0, "strength": 70.0, "dexterity": 90.0, "leadership": 80.0,
+			return {"melee_atk": 90.0, "melee_def": 84.0, "dodge": 55.0, "toughness": 94.0, "strength": 70.0, "dexterity": 90.0, "leadership": 80.0,
 				"armour": [0.46, 0.82, 0.39]}
 		"unarmed":
 			# (his fists go by martial_arts: left out it is 60, better than the armed man's blade)
 			return {"martial_arts": 40.0, "melee_atk": 28.0, "melee_def": 22.0, "dodge": 35.0, "toughness": 35.0, "strength": 45.0}
 		"netter":
-			return {"melee_atk": 58.0, "melee_def": 52.0, "dodge": 60.0, "toughness": 50.0, "strength": 55.0}
+			return {"melee_atk": 53.0, "melee_def": 52.0, "dodge": 60.0, "toughness": 46.0, "strength": 55.0}
 	return {"melee_atk": 56.0, "melee_def": 54.0, "dodge": 45.0, "toughness": 58.0, "strength": 60.0}
 
 
@@ -1085,13 +1085,14 @@ static func _beast(kind: String, against: int) -> Dictionary:
 	match kind:
 		"tiger":
 			if against < 2:
-				return {"skills": {"dodge": 35.0, "dexterity": 40.0}, "hit": 0.74, "give_s": 0.0}
-			return {"skills": {"toughness": 84.0}, "armour": [0.28, 0.25, 0.28], "hit": 1.25, "give_s": 0.0}
+				return {"skills": {"dodge": 35.0, "dexterity": 40.0}, "hit": 0.92, "give_s": 0.0}
+			return {"skills": {"toughness": 84.0}, "armour": [0.28, 0.25, 0.28], "hit": 1.52, "give_s": 0.0}
 		"lizard":
-			return {"skills": {"toughness": 90.0}, "armour": [0.30, 0.75, 0.12], "hit": 1.8}
+			# (the one let in on the champion comes with the beetle; the one two netters hunt is alone)
+			return {"skills": {"toughness": 90.0}, "armour": [0.30, 0.75, 0.12], "hit": 2.2 if against < 2 else 1.95}
 		"beetle":
 			# (both its blows go for the legs, where a man of the pit wears greaves)
-			return {"hit": 1.41}
+			return {"hit": 1.2}
 	return {}
 
 

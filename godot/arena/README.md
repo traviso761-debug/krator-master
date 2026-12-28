@@ -281,19 +281,22 @@ each lay on the sand, 6 to 7 m from the middle, and the fighters, the crews and 
 ## The pit holds its fighters
 
 A bout is fenced (`kparty_combat.gd` `fence`; `KArenaPlan.hold` and `edge_of`): nobody walks, runs or draws back past the pit wall (10.9 m
-from the middle, less half a man's breadth or half a beast's length) or into a piece of the set. When the bout is over the gates are open
-again. One who breaks runs to the wall. There, or after 8 s of running (two beasts can hem him in, so that he runs from each towards the
-other), a man who fights men gives up, stands by, and walks out with the rest; one who fights beasts stands again.
+from the middle, less half a man's breadth, or a beast's longest way from its middle: nose, tail or flank, for it turns about) or into a
+piece of the set. When the bout is over the gates are open again, and a beast goes through one by its width. One who breaks runs to the
+place at the wall that is furthest from those he fights, by a way that passes none of them. There, or after 6 s of running, a man who fights
+men gives up, stands by, and walks out with the rest; one who fights beasts turns at bay.
 On a clock much faster than the show's (`--pace`) those still on their road in when the gong goes are drawn into the pit.
 
-**Every bout comes to its end.** A man strikes the shell beetle from 1.5 m or nearer; it strikes him from 1.6 m or farther. So it gave
-ground as fast as he came on, and with few steps to the second neither ever struck. Now a fighter gives ground for a second in all between
-two of its blows (`krator/combat/kcombat_ai.gd` `GIVE_S`), then strikes from where it stands, drawing back for the blow by 0.8 m at the
-most (`kcombat_director.gd` `BACK_M`). That is the rule of every fight in the game. It tells where a man fights a beast, or two beasts whose
-reaches do not meet; men who fight men do as they did (Esper's raid, eight lancers against twelve, five times over: the same blow for blow).
+**Every bout comes to its end.** Where the one's reach begins only beyond the other's, the longer gave ground as fast as the shorter came
+on, and with few steps to the second neither ever struck. Now a fighter who has given ground for 0.6 s and got no further off by it (0.2 m)
+strikes from where it stands (`krator/combat/kcombat_ai.gd` `GIVE_S`, `GAIN_M`), drawing back for the blow by 0.8 m at the most
+(`kcombat_director.gd` `BACK_M`). That is the rule of every fight in the game. How near one comes is counted from the beast's skin on the
+side he comes from (`KCombatBestiary.BODY`), not from its middle.
 
-Fought out headless (2026-12-24; by men without their outfits, which are armour in a fight: "The odds"). The scene takes at most 0.05 s a
-frame, so a full house (77 to 80 ms a frame then: "Frame cost") makes 20 steps to the fight's second.
+Counted again on 28 December, on the fight as it is now ("The odds"): of 4,800 bouts, 600 of each card, none ran on past 75 s.
+
+The first count, fought out headless (2026-12-24; by men without their outfits, which are armour in a fight: "The odds"). The scene takes
+at most 0.05 s a frame, so a full house (77 to 80 ms a frame then: "Frame cost") makes 20 steps to the fight's second.
 
 | | before | now |
 |---|---|---|
@@ -321,27 +324,32 @@ the engine on the arena's own terms:
   netters' points and it hits harder. So does the beetle: both its blows go for the legs, and the armed man wears greaves. No one tiger fits
   both its cards, so there are two: an old slow one for the condemned man alone, and a killer, thick of hide, for two men. The condemned
   man's fists had more skill in them than the armed man's blade, and have less now.
-- **Neither tiger gives ground.** Its reach is the longer, and it would back off for its second (above) and turn to strike just as the man
-  came within his own, so the length of a step settled who struck first: the condemned man beat one that did in 56 bouts of 120 at 60 steps
-  and in 19 at 20.
+- **Neither tiger gives ground** (`give_s` 0). Its reach is the longer, and it would back off (above) and turn to strike just as the man
+  came within his own, so the length of a step settled who struck first.
+- **There are two lizards as well** (2026-12-28): the one let in on the champion beside the beetle hits a little harder than the one the
+  netters hunt.
 
 | card | the W gate should win, in 100 | it won before | it wins now | now at 60, 30, 20 steps |
 |---|---|---|---|---|
-| duel | 50 | 68 | 54 | 58, 57, 46 |
-| two against one | 65 | 100 | 66 | 66, 64, 68 |
-| three against two | 71 | 98 | 69 | 69, 69, 68 |
-| an unarmed man against the tiger | 9 | 20 | 9 | 11, 7, 11 |
-| two netters against the lizard | 73 | 100 | 71 | 72, 72, 68 |
-| one blade against the beetle | 36 | 100 | 40 | 42, 41, 35 |
-| one man against two beasts | 25 | 44 | 30 | 29, 30, 31 |
-| a blade and an unarmed man against the tiger | 41 | 100 | 43 | 42, 41, 46 |
+| duel | 50 | 68 | 52 | 56, 50, 50 |
+| two against one | 65 | 100 | 67 | 70, 64, 66 |
+| three against two | 71 | 98 | 74 | 70, 78, 74 |
+| an unarmed man against the tiger | 9 | 20 | 9 | 8, 12, 6 |
+| two netters against the lizard | 73 | 100 | 74 | 70, 72, 80 |
+| one blade against the beetle | 36 | 100 | 38 | 35, 40, 40 |
+| one man against two beasts | 25 | 44 | 30 | 32, 28, 30 |
+| a blade and an unarmed man against the tiger | 41 | 100 | 41 | 40, 38, 45 |
 
-The scene's own bouts, 160 of each card at each rate (8001 to 8480), fought on the code before this and on this; all but 7 of the 3,840
-are fought to an end now. So many are good to 5 in 100 either way, and 160 to 8. A change to how anyone fights moves them all:
-`arena_cards_test.gd` says when a card is far off, and `-- --bouts=200 --from=1001 --cards=hunt --fps=20` fights one as often as it takes to
-set a number by. Set it at 60 steps and at 20, by other bouts at each (one bout starts from the same dice at both), and by the scene's own, as
-that test does. An outfit is armour in a fight (`KCombatStats.configure_from_kchar`): on the code before, men without theirs beat the beetle
-in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1 of 480.
+"Before" is the arena as it was on 24 December. The last two columns are counted on the fight as it is since 28 December, when four
+sessions' work on it was joined: beasts as wide and as long as they are drawn, so that a man strikes from their flank and not from inside
+them; one rule for what holds a fight in; a fighter who gives ground only while it gets him somewhere. That took six of the eight cards
+off their odds (the beetle's the furthest: 14 in 100 for 36), and the numbers in `_skills` and `_beast` were set again. The table counts
+200 bouts of each card at each rate, others than those the numbers were set by: 200 are good to 7 in 100 either way, 600 to 4.
+
+A change to how anyone fights moves them all: `arena_cards_test.gd` says when a card is far off, and `-- --bouts=200 --from=1001 --cards=hunt
+--fps=20` fights one as often as it takes to set a number by. Set it at 60 steps and at 20, by other bouts at each (one bout starts from the
+same dice at both). An outfit is armour in a fight (`KCombatStats.configure_from_kchar`): on the code of 24 December men without theirs beat
+the beetle in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1 of 480.
 
 ## The winners walk out
 
