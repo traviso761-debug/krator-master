@@ -138,13 +138,14 @@ static func materials(m: Object) -> void:
 	Herbs.materials(m)
 	BnMats.variant(m, "f.nflag", "f.garden", {"pools": 0.34, "wet": 0.5, "rough_mul": 0.62, "tint": "9ea296", "joint_col": Vector3(0.010, 0.016, 0.008)})
 	BnMats.variant(m, "n.moss", "n.mossd", {"tint": "4c6638", "gain": 0.62})
+	BnMats.variant(m, "n.plank", "n.worn4", {"tint": "cdbca4", "gain": 1.25})      # treads out of doors, scrubbed by the weather
 	m.call("add", "lf.mim", Herbs.leaf(m, ["lf.mim", "fern.green", 1.0, 3, 0.60, "a8c890", 2.2, 0.8], {"lie": Vector4(0, 0, 0, 0), "sway": 0.008}))
 	m.call("add", "fl.leafy", Herbs.flesh({"skin": W(0.034, 0.072, 0.022), "vein": W(0.012, 0.026, 0.009), "gap": 0.02, "net": 0.8, "back": 0.5, "rough": 0.7}))
 
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
-	z.set_meta("start", [Vector3(5.75, 0.1, 0.0), -28.0])
+	z.set_meta("start", [Vector3(5.75, 0.1, 0.0), 86.0])
 	_shell(k)
 	_walls(z, k)
 	O.ceiling(k, [["sq", HALF + 0.03, H], ["sq", 7.2, 6.16], ["oct", 5.0, 6.34], ["circ", 2.9, 6.50]], "k.green", {"soffits": ["n.lac", "n.coff"], "hub": 0.5, "axle": 1.3, "wash": 0.5})
@@ -253,17 +254,10 @@ static func _pool(k: Kit, s: float) -> void:
 	k.prism("n.bas", Kit.inset(p, 0.025), 0.0, 0.40, {"top": false})
 	k.prism("n.bas", p, 0.40, 0.46, {"top": false, "bot": true})
 	k.band("n.bas.b", p, i, 0.46)
-	var c := V(0, s * 2.1)
 	for j in p.size():
 		var a := i[j]
 		var b := i[(j + 1) % i.size()]
-		var n := V(-(b - a).y, (b - a).x).normalized()
-		if n.dot(c - (a + b) * 0.5) < 0.0 and j != 9:
-			n = -n
-		if Kit.area2(p) > 0.0:
-			n = V(-(b - a).y, (b - a).x).normalized()
-		else:
-			n = V((b - a).y, -(b - a).x).normalized()
+		var n := V(-(b - a).y, (b - a).x).normalized() * (1.0 if Kit.area2(p) > 0.0 else -1.0)
 		k.quad("n.bas", W(a.x, 0.30, a.y), W(b.x, 0.30, b.y), W(b.x, 0.46, b.y), W(a.x, 0.46, a.y), W(n.x, 0, n.y))
 		var q := p[j]
 		var r := p[(j + 1) % p.size()]
@@ -464,7 +458,7 @@ static func _arrival(z: Node3D, k: Kit) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(HALF, 0, 0)))
 	var c := W(0, 2.62, 0.16)
 	k.push(k.at(c))
-	O.wheel(k, 1.52, {"rim": "n.pale", "spoke": "n.pale", "iron": "n.iron", "grip": "n.iron2", "thick": 0.050, "beads": false})
+	O.wheel(k, 1.52, {"rim": "n.lac", "spoke": "n.lac", "iron": "n.iron", "grip": "n.iron2", "thick": 0.050, "beads": false})
 	k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.tube("n.iron", PackedVector3Array([W(s * 1.1, 2.62, 0.0), W(s * 1.1, 2.62, 0.16)]), 0.02, 6)
@@ -1045,13 +1039,13 @@ static func _out(z: Node3D, k: Kit) -> void:
 	k.sol_box(-11.35, -0.4, FACE - 0.1, FX + 0.1, 0.0, z1 + 0.10)
 	var mid := (z0 + z1) * 0.5
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(FX, 0.0, mid)))
-	k.stair("n.plank", 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
+	k.stair("n.worn4", 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
 	k.pop()
 	k.bx("n.lac", MIDX, 3.20, z0 - 0.06, MIDX + LAND, 3.5 - 0.006, z1 + 0.10, 0.010, "t")
 	k.flat("f.boardk", rect(MIDX - 0.02, z0 - 0.06, MIDX + LAND + 0.02, z1 + 0.10), 3.5)
 	k.sol_box(MIDX, 3.2, z0 - 0.06, MIDX + LAND, 3.5, z1 + 0.10)
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(MIDX + LAND, 3.5, mid)))
-	k.stair("n.plank", 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
+	k.stair("n.worn4", 0.0, 0.0, 0.0, z1 - z0, RISE, RUN, 21, {"open": true, "nose": "n.iron"})
 	k.pop()
 	k.bx("n.lac", TOPX, 6.70, 12.30, 7.70, 7.0 - 0.006, z1 + 0.10, 0.010, "tn")
 	k.flat("f.boardk", rect(TOPX - 0.02, 12.28, 7.70, z1 + 0.10), 7.0)
@@ -1150,7 +1144,7 @@ static func _out(z: Node3D, k: Kit) -> void:
 
 # ------------------------------------------------------------------ the lamps
 static func _light(z: Node3D, k: Kit) -> void:
-	var leafy := {"shadow": false, "spec": 0.35, "fog": 0.16, "att": 0.9}
+	var leafy := {"shadow": false, "spec": 0.05, "fog": 0.16, "att": 0.9}
 	# in the leaves of the two beds
 	for q: Array in [[-3.45, 1.12, -4.95, 1.9, 4.6], [0.95, 1.05, -4.55, 1.7, 4.4], [3.60, 1.20, -4.95, 1.9, 4.8], [-1.45, 1.10, 4.72, 1.7, 4.6], [1.00, 1.16, 4.66, 1.7, 4.6], [2.75, 1.08, 4.70, 1.3, 4.0]]:
 		z.call("omni", W(q[0], q[1], q[2]), WARM, q[3], q[4], leafy)
@@ -1176,7 +1170,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# the passage, and out of doors
 	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.9, 3.4, {"shadow": false, "spec": 0.3, "fog": 0.15, "att": 1.0})
 	for q: Array in [[-9.85, 2.10], [-5.6, 4.55], [-1.52, 6.65], [5.95, 8.95]]:
-		z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 1.15, 4.6, {"shadow": false, "spec": 0.3, "fog": 0.10, "att": 1.0})
+		z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": false, "spec": 0.15, "fog": 0.10, "att": 0.9})
 	z.call("bounce", W(0, 3.1, 0), W(20.4, 7.0, 20.4), {"energy": 1.0, "prop": 0.7, "without": ["flame", "p.oil"]})
 	z.call("probe", W(0, 2.9, 0), W(19.6, 6.4, 19.6), {"off": W(6.9, -1.0, -5.0), "interior": true})
 	Way.build(z, k, 4, func(q: Kit, side: int) -> void:

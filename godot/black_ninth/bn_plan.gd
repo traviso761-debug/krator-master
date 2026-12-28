@@ -4,14 +4,15 @@ extends RefCounted
 ## and the drawings read them. The same shape as the Sanctum's plan (sanctum/sn_plan.gd), whose helpers it uses, so its host, tools and tests
 ## take either.
 ##   x east, y up, z south, metres; the origin is the tower's axis on the temple's floor. One comes from the south and walks north (-z).
-##   The site is 44 degrees SOUTH: the sun stands in the north at noon, behind the house: the front has never been in the sun.
+##   The sky puts the site at 60 degrees SOUTH (krator/sky_model.gd): the sun stands in the north at noon, behind the house: the front has never been in the sun.
 ##   The house stands on a hill of its own (the owner, 2026-12-28): its foot at Y_PLAIN, a cleft in its south flank for the stair, a crag behind the temple.
 ## Every name, count and rite is *proposed* until the owner rules.
 
 const Sn := preload("res://sanctum/sn_plan.gd")
 
 const SITE := Vector2(1038, 1552)
-const DAY := 231.0               # the middle of autumn: the larches in the court are gold. The first evening is a Manḍē: the smugglers' night
+const DAY := 182.0               # the autumn equinox (krator/sky_model.gd, at this place): the sun goes down at six in the west, and comes up at six in the saddle in the
+# east; the larches in the court are gold. The first evening is a Manḍē: the smugglers' night
 const HOUR := 17.7               # one comes at dusk, and a game day is 72 real minutes: forty minutes' walk is the night
 
 # the levels
@@ -46,8 +47,8 @@ const HOLLOW_R := 1.95
 
 ## the eight colours, in the order one meets them (srgb): the dye itself, and the light of a lamp behind paper of that colour
 const HUES := {
-	"crimson": ["8e1620", Color(1.0, 0.13, 0.08)], "saffron": ["d8961a", Color(1.0, 0.56, 0.12)], "gold": ["c9a136", Color(1.0, 0.70, 0.26)], "green": ["2f6b3c", Color(0.26, 0.86, 0.34)],
-	"turquoise": ["1f8f8c", Color(0.12, 0.84, 0.80)], "blue": ["22407f", Color(0.20, 0.38, 1.0)], "violet": ["55307f", Color(0.52, 0.22, 1.0)], "white": ["e8e4da", Color(1.0, 0.96, 0.88)]}
+	"crimson": ["8e1620", Color(1.0, 0.13, 0.08)], "saffron": ["d8961a", Color(1.0, 0.56, 0.12)], "gold": ["c9a136", Color(1.0, 0.70, 0.26)], "green": ["2f6b3c", Color(0.10, 0.62, 0.05)],
+	"turquoise": ["1f8f8c", Color(0.02, 0.56, 0.50)], "blue": ["22407f", Color(0.05, 0.17, 1.0)], "violet": ["55307f", Color(0.52, 0.22, 1.0)], "white": ["e8e4da", Color(1.0, 0.96, 0.88)]}
 const EIGHT := ["crimson", "saffron", "gold", "green", "turquoise", "blue", "violet", "white"]
 
 

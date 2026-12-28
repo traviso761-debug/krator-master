@@ -1364,8 +1364,8 @@ static func last_page(host: Node) -> Array:
 	var out: Array = []
 	out.append("**Come in by the gate, on the evening of the day:** one pilgrim, uninitiated, polite. A strip of yak hair, a cord of eight threads, a bowl.\n\nHe was met at the gate, at the wheels, at the edge of the practice floor, and once at the bottom of the house, by an old man with a broom, and did not ask him anything. Nobody does.")
 	var s := ""
-	for q: Array in [["fell.cushion", "Knelt on the cushion."], ["alms.given", "Gave to the bowl."], ["fell.stones", "Trod where others had trodden."], ["fell.stair", "Showed his feet."], ["fell.balance", "Was heavier than he had said."], ["fell.tea", "Drank what he was given."], ["fell.mirror", "Took a looking-glass for a door, and the other way about."], ["fell.floor", "Bowed to the Abbot. The Abbot was a stick."],
-			["fell.honour", "Accepted the honour."], ["fell.lid", "Opened a man's chest, standing up."], ["fell.eyes", "Looked the Guest in the eyes, as one should."]]:
+	for q: Array in [["fell.cushion", "Knelt on the cushion."], ["alms.given", "Gave to the bowl."], ["fell.stones", "Trod where others had trodden."], ["fell.stair", "Showed his feet."], ["fell.balance", "Was heavier than he had said."], ["fell.tea", "Drank what he was given."], ["fell.mirror", "Took a looking-glass for a door, and the other way about."], ["fell.song", "Walked on the carpet that was laid for him."], ["fell.floor", "Bowed to the Abbot. The Abbot was a stick."],
+			["fell.honour", "Accepted the honour."], ["fell.lid", "Opened a man's chest, standing up."], ["deep.eyes", "Looked the Guest in the eyes, as one should."]]:
 		if had.call(q[0]):
 			s += "- " + str(q[1]) + "\n"
 	out.append("**Manners:**\n\n" + (s if s != "" else "- None. I have never been able to write that before.\n") + ("\nSat down on the state bed without being asked. That makes three.\n" if had.call("sat.bed") else "") + ("\nPut on the mask. It was seen to fit.\n" if had.call("mask.once") or had.call("mask") else ""))

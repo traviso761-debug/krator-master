@@ -446,7 +446,7 @@ static func coffer(k: Kit, x0: float, z0: float, x1: float, z1: float, y: float,
 		k.sweep(str(o.get("lip", "n.giltb")), lip, PackedVector2Array([Vector2(-0.045, 0.0), Vector2(-0.045, 0.055), Vector2(0.0, 0.075), Vector2(0.03, 0.055), Vector2(0.03, -0.03), Vector2(0.0, -0.04)]), ya, {"closed": true})
 		a = b
 		ya = yb
-	k.flat("n.lac", PackedVector2Array([a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]), ya + 0.001, false)
+	k.flat(str(o.get("field", "n.lac")), PackedVector2Array([a.position, Vector2(a.end.x, a.position.y), a.end, Vector2(a.position.x, a.end.y)]), ya + 0.001, false)
 	var n: int = o.get("wheels", 0)
 	for j in n:
 		var t := (j + 0.5) / n

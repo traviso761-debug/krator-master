@@ -4,7 +4,8 @@ extends RefCounted
 ## nothing behind the wall is ever in the way). The nearer one goes, the smaller the piece, and the sharper. Off with --fx-off=bn_glass: they are black then.
 ##   hang(z, name, xf, panes, o) -> {mat, pane}
 ##     xf: the plane in the zone's axes (x along it, y up, z out of the glass, toward whoever looks); panes: Array[Rect2] in the plane (x, y from the foot, w, h)
-##     o: px (Vector2i, 1024 x 512), far (how deep the room is: 24), from (how far away it still works: 22), tint, bend, age
+##     o: px (Vector2i, 1024 x 512), far (how deep the room is: 24), from (how far away it still works: 22), tint, bend, age,
+##        also (render layers that it sees and the visitor does not)
 ##     pane.call(i) -> MeshInstance3D: the i-th pane, its foot's middle at the origin, looking to +z: to be hung in the zone, or on a leaf that turns
 ## An eye that sees itself in it sees nothing: whoever walks here has no body in the first person. The house says that they are hung crooked, for that very purpose
 
@@ -60,7 +61,7 @@ static func hang(z: Node3D, name: String, xf: Transform3D, panes: Array, o := {}
 	var cam := Camera3D.new()
 	cam.name = "Behind"
 	cam.environment = env
-	cam.cull_mask = int(z.call("layers")) | (1 << 19)
+	cam.cull_mask = int(z.call("layers")) | (1 << 19) | int(o.get("also", 0))
 	sv.add_child(cam)
 	z.add_child(sv)
 	mat.set_shader_parameter("seen", sv.get_texture())

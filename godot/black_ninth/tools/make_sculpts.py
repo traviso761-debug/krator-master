@@ -240,8 +240,10 @@ def mesh(fn, lo, hi, n, fine=None, ao=0.12):
 
 # ------------------------------------------------------------------ a body
 def hand(p, at, along, palm, curl=0.0, side=1.0, r=1.0, spread=0.12, thumb=0.6):
-    """a hand from the wrist `at`, its fingers along `along`, its palm turned to `palm`. curl 0 open .. 1 a fist. side 1: the thumb to the left of who looks
-    into the palm with the fingers up"""
+    """a hand from the wrist `at`, its fingers along `along`, its palm turned to `palm`. curl 0 open .. 1 a fist (or five of them: the thumb's, then the four
+    fingers' from the forefinger on). side 1: the thumb to the left of who looks into the palm with the fingers up"""
+    curls = [curl] * 5 if np.isscalar(curl) else list(curl)
+    curl = curls[0]
     y = unit(along)
     z = np.asarray(palm, F)
     z = unit(z - y * float(z @ y))
@@ -255,11 +257,12 @@ def hand(p, at, along, palm, curl=0.0, side=1.0, r=1.0, spread=0.12, thumb=0.6):
         a = (j - 1.5) * spread
         pt = V(x0 * (0.6 + 0.4 * r), 0.094, 0.0)
         pts = [pt]
-        th = 0.10 + curl * 0.55
+        cf = curls[j + 1]
+        th = 0.10 + cf * 0.55
         for s, f in enumerate((0.46, 0.30, 0.24)):
             pt = pt + l * f * V(np.sin(a) * np.cos(th), np.cos(a) * np.cos(th), np.sin(th))
             pts.append(pt)
-            th += 0.16 + curl * 1.25
+            th += 0.16 + cf * 1.25
         d = smin(d, chain(q, pts, [0.0098 * r, 0.0092 * r, 0.0084 * r, 0.0070 * r], 0.004), 0.008)
     t0 = V(-0.034, 0.022, 0.006)
     t1 = V(-0.034 - 0.036 * thumb, 0.056, 0.012 + 0.020 * curl)
@@ -730,6 +733,71 @@ def sleeper(kind):
     return {'body': (body, ((-0.84, -0.50, -0.30), (1.04, 0.14, 0.32)), 84)}
 
 
+def dangle():
+    """an arm that has slipped out of a hammock: over the rim at the origin, and down; +z is out into the room"""
+    def skin(p, fine=False):
+        d = limb(p, (0.0, -0.070, 0.052), (0.004, -0.235, 0.060), 0.0390, 0.0255)
+        return smin(d, hand(p, (0.004, -0.235, 0.060), (0.05, -1.0, 0.06), (-0.25, 0.0, -1.0), 0.22, 1.0, 0.98, 0.09), 0.012)
+
+    def sleeve(p, fine=False):
+        d = chain(p, [(0.02, 0.030, -0.230), (0.0, 0.050, -0.020), (0.0, 0.015, 0.040), (0.0, -0.105, 0.054)], [0.060, 0.056, 0.053, 0.047], 0.03)
+        w = p[:, 1] * 95 + 9 * p[:, 2] + 2.4 * np.sin(p[:, 0] * 30 + 1.0)      # (bands wound round it, as on the rest of him)
+        d = d + 0.0032 * np.sin(w) + 0.002 * np.sin(w * 0.37 + 2)
+        return np.maximum(d, -(p[:, 1] + 0.112 - 0.05 * p[:, 0]))
+
+    return {'skin': (skin, ((-0.075, -0.450, -0.010), (0.075, -0.060, 0.115)), 62), 'sleeve': (sleeve, ((-0.080, -0.125, -0.310), (0.100, 0.130, 0.130)), 50)}
+
+
+def shank():
+    """a leg that hangs out of a hammock from the knee, the toes down; the great toe, which has a thread on it, ends at TOE (bn_sculpt.gd)"""
+    an = V(0.0, -0.350, 0.062)
+    f = unit((0.0, -0.86, 0.51))           # (along the foot)
+    up = unit(np.cross(V(1, 0, 0), f))     # (out of its back, up and forward)
+    B = np.stack([V(1, 0, 0), up, f], 1).astype(F)
+    if float(up[2]) < 0:
+        B[:, 1] *= -1
+
+    def skin(p, fine=False):
+        q = (p - an) @ B                   # x across, y out of the instep, z toward the toes
+        q[:, 2] += 0.055
+        q[:, 1] += 0.075
+        d = ell(q, (0, 0.036, 0.034), (0.030, 0.036, 0.038))
+        d = smin(d, limb(q, (0.004, 0.048, 0.045), (0.004, 0.036, 0.165), 0.034, 0.029), 0.03)
+        d = smin(d, ell(q, (0.002, 0.024, 0.178), (0.045, 0.024, 0.046)), 0.025)
+        d = smin(d, limb(q, (0, 0.098, 0.050), (-0.006, 0.044, 0.165), 0.032, 0.021), 0.03)
+        for s in (-1, 1):
+            d = smin(d, ball(q, (s * 0.030, 0.088 + 0.004 * s, 0.052), 0.0125), 0.012)
+        for x, z0, z1, r in ((-0.029, 0.196, 0.249, 0.0142), (-0.006, 0.206, 0.243, 0.0094), (0.012, 0.202, 0.234, 0.0090), (0.028, 0.194, 0.222, 0.0085), (0.042, 0.184, 0.207, 0.0080)):
+            d = smin(d, chain(q, [(x, 0.026, z0), (x, 0.027, (z0 + z1) / 2), (x, 0.017, z1)], [r, r * 0.98, r * 0.92], 0.004), 0.006)
+        return smin(d, limb(p, an + V(0, 0.005, 0), (0.0, -0.190, 0.060), 0.034, 0.040), 0.03)
+
+    def sleeve(p, fine=False):
+        d = chain(p, [(-0.03, 0.020, -0.270), (0.0, 0.066, -0.020), (0.0, 0.022, 0.050), (0.0, -0.130, 0.060), (0.0, -0.265, 0.061)], [0.080, 0.076, 0.070, 0.062, 0.047], 0.04)
+        w = p[:, 1] * 80 + 10 * p[:, 2] + 2.0 * np.sin(p[:, 0] * 26 + 2.0)
+        d = d + 0.0036 * np.sin(w) + 0.0022 * np.sin(w * 0.41 + 1)
+        return np.maximum(d, -(p[:, 1] + 0.272 + 0.06 * p[:, 0]))
+
+    return {'skin': (skin, ((-0.080, -0.600, -0.050), (0.080, -0.180, 0.200)), 70), 'sleeve': (sleeve, ((-0.130, -0.290, -0.375), (0.110, 0.170, 0.150)), 54)}
+
+
+def hush():
+    """a right arm lifted, one finger before the lips: a man's who stands on y 0 at the origin and looks to +z (his lips at y 1.555, z .125)"""
+    wr = (-0.022, 1.432, 0.170)
+
+    def skin(p, fine=False):
+        d = limb(p, (-0.130, 1.285, 0.150), wr, 0.0385, 0.0262)
+        return smin(d, hand(p, wr, (0.16, 1.0, -0.10), (1.0, -0.10, 0.10), (0.75, 0.0, 0.92, 0.96, 1.0), 1.0, 0.98, 0.04), 0.012)
+
+    def sleeve(p, fine=False):
+        d = chain(p, [(-0.175, 1.385, -0.015), (-0.232, 1.170, 0.085), (-0.150, 1.262, 0.142), (-0.118, 1.300, 0.152)], [0.078, 0.066, 0.062, 0.072], 0.05)
+        w = p[:, 1] * 62 + 16 * p[:, 0] + 2.0 * np.sin(p[:, 2] * 24)
+        d = d + 0.0040 * np.sin(w) + 0.0024 * np.sin(w * 0.43 + 1)
+        cut = (p - V(-0.112, 1.306, 0.154)) @ unit((0.60, 0.80, 0.06))
+        return np.maximum(d, cut)
+
+    return {'skin': (skin, ((-0.200, 1.220, 0.080), (0.060, 1.660, 0.260)), 72), 'sleeve': (sleeve, ((-0.320, 1.080, -0.110), (-0.010, 1.480, 0.240)), 50)}
+
+
 # ------------------------------------------------------------------ a yak's skull
 def skull():
     """its face to +z and down, on a wall at z 0; the horns are 1.15 m across"""
@@ -827,7 +895,7 @@ def face():
 
 
 FIG = {'face': face, 'idol': idol, 'giant0': lambda: giant(0), 'giant1': lambda: giant(1), 'giant2': lambda: giant(2), 'sconce': sconce, 'lion': lion, 'stag': lambda: deer(True),
-       'hind': lambda: deer(False), 'sitter': sitter, 'sleeper0': lambda: sleeper(0), 'sleeper1': lambda: sleeper(1), 'skull': skull, 'damsel': damsel}
+       'hind': lambda: deer(False), 'sitter': sitter, 'sleeper0': lambda: sleeper(0), 'sleeper1': lambda: sleeper(1), 'dangle': dangle, 'shank': shank, 'hush': hush, 'skull': skull, 'damsel': damsel}
 
 TINT = {'skin': (0.42, 0.30, 0.52), 'robe': (0.30, 0.28, 0.30), 'gilt': (0.85, 0.65, 0.30), 'hair': (0.2, 0.2, 0.25), 'iron': (0.5, 0.5, 0.55), 'mirror': (0.1, 0.1, 0.1), 'rim': (0.9, 0.7, 0.3),
         'stone': (0.6, 0.58, 0.55), 'body': (0.5, 0.5, 0.5), 'mane': (0.4, 0.5, 0.45), 'net': (0.6, 0.5, 0.35), 'bone': (0.8, 0.76, 0.66), 'horn': (0.3, 0.27, 0.25), 'turban': (0.35, 0.3, 0.38), 'scar': (0.8, 0.7, 0.6)}

@@ -153,6 +153,12 @@ static func _floor(z: Node3D, k: Kit) -> void:
 		k.push(Transform3D(Basis(Vector3.RIGHT, -0.16), W(5.6, -1.6, 6.32)))
 		k.tube("n.pale", PackedVector3Array([W(-0.29, 0.30 + 0.32 * j, 0), W(0.29, 0.30 + 0.32 * j, 0)]), 0.017, 7, true)
 		k.pop()
+	var host: Node = z.get("host")
+	z.call("use", W(5.6, 0.10, 6.05), "Climb down", func(_c: Dictionary) -> bool:
+		host.call("set_flag", "ladder.down")
+		host.call("sound", "ladder", z.transform * W(5.6, 0.0, 6.0), 0.4)
+		host.call("haul_in", "s7", [W(5.6, 0.02, 4.95), W(5.6, 0.0, 6.28), W(5.6, -2.4, 6.72), W(5.6, -6.48, 7.62)], 6.2, {"look": W(5.6, -3.0, 5.2)})
+		return true, {"kind": "use", "reach": 1.9, "name": "The hatch", "sub": "A ladder. It is dark down there, and somebody is breathing", "box": [HATCH[0], -0.25, HATCH[1], HATCH[2], 0.06, HATCH[3]]})
 	k.push(k.at(W(5.6, 0.0, 7.55), PI))
 	k.push(Transform3D(Basis(Vector3.RIGHT, -0.18), Vector3.ZERO))
 	k.bx("n.lac", -0.62, 0.0, -0.05, 0.62, 1.24, 0.0, 0.008)
@@ -450,7 +456,8 @@ static func _arms(z: Node3D, k: Kit) -> void:
 				_: list.append(Arms.katar(k) if j % 2 == 0 else Arms.dagger(k))
 		Arms.rack(k, q[1], list, {} if n == 8 else {"n": 6, "gap": 0.30})
 		k.pop()
-	z.call("spot", W(-0.6, 5.2, 5.9), W(-0.6, 1.5, HALF), Color(1.0, 0.80, 0.56), 3.6, 5.5, 46.0, {"shadow": false, "att": 0.6, "fog": 0.0, "spec": 0.7, "edge": 0.6})
+	z.call("spot", W(-0.6, 4.6, 5.3), W(-0.6, 0.95, HALF), Color(1.0, 0.82, 0.60), 4.6, 6.5, 40.0, {"shadow": false, "att": 0.45, "fog": 0.0, "spec": 0.35, "edge": 0.5})
+	z.call("omni", W(0, 3.2, 4.2), Color(1.0, 0.82, 0.62), 0.32, 9.0, {"shadow": false, "att": 0.5, "fog": 0.0, "spec": 0.0})
 
 
 # ------------------------------------------------------------------ behind it
