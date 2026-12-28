@@ -494,6 +494,8 @@ static func _families(z: Node3D, k: Cd) -> void:
 		for i in 9:
 			var x := 0.9 + (L - 1.8) * i / 8.0
 			k.tube("iron", PackedVector3Array([Vector3(x, 1.76, 0.02), Vector3(x, 1.74, 0.10), Vector3(x, 1.79, 0.13)]), 0.010, 5, true)
+			if w < 27.0 and i in [2, 3, 5, 6]:      # (nothing hangs before the wall the children are allowed)
+				continue
 			if (i + int(w)) % 3 != 0:
 				k.put(Craft.robe(k, ["wo.#5e4430", "wo.#2c3a54", "wo.#77684f", "wo.#3a322b"][i % 4], "wo.#c9bb9d", 1.05), Transform3D(Basis(Vector3.UP, 0.1 * sin(i * 3.0)), Vector3(x, 1.76, 0.14)))
 			else:
@@ -523,6 +525,10 @@ static func _families(z: Node3D, k: Cd) -> void:
 	f.build(z, "Tap", {"rate": 1.2, "far": 30.0})
 	z.omni(Vector3(-20.0, 2.7, 10.9), WARM, 0.8, 4.0, {"nogi": true})
 	_notches(z, k)
+	k.push(Cd.wall_frame(v2(RIGHT, 26.0), v2(-11.0, 26.0), v2(-15, 27), 0.0))      # the wall they are allowed
+	preload("res://citadel/cd_traces.gd").kids(k, 1.15, 0.20, 0.0165)      # (before the grey lime, which stands out by a finger)
+	k.pop()
+	z.thing({"id": "families.chalk", "p": Vector3(-14.85, 0.85, 26.10), "kind": "look", "reach": 2.8})
 	for j in 6:
 		var w := 13.0 + 5.7 * j
 		z.omni(Vector3(-20.0, 3.3, w), WARM, 1.3, 7.0, NIGHT)

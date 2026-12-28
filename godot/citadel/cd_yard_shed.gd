@@ -84,11 +84,19 @@ static func basket(k: Cd, what: String, r := 0.25) -> String:
 	var p := k.piece(nm, 60.0)
 	var h := r * 0.95
 	p.lathe("reedm", PackedVector2Array([v2(0.0, 0.0), v2(r * 0.72, 0.0), v2(r * 0.86, h * 0.4), v2(r * 0.97, h * 0.9), v2(r * 1.03, h), v2(r * 0.95, h), v2(r * 0.88, h * 0.72)]), 18)
-	p.tube("straw", Cd.up3(Cd.ring(18, r * 1.0, Vector2.ZERO), h) , 0.014, 5)
+	var rim := Cd.lay3(Cd.ring(18, r * 1.0, Vector2.ZERO), h)
+	rim.append(rim[0])
+	p.tube("straw", rim, 0.014, 5)
 	var cloth := what.contains(".") or what == "linen"
 	var key := what if cloth else "food." + what
-	p.lathe(key, PackedVector2Array([v2(r * 0.93, h * 0.86), v2(r * 0.66, h * 1.16), v2(r * 0.30, h * 1.34), v2(0.0, h * 1.38)]), 14)
-	if not cloth:
+	var grown: bool = not cloth and Parts.FRUIT.has(what)
+	if grown:      # (on leaves; and each lies where it rolled to)
+		p.lathe("leafdark", PackedVector2Array([v2(r * 0.90, h * 0.74), v2(r * 0.60, h * 0.80), v2(0.0, h * 0.84)]), 14)
+		var small := what == "nut"
+		Parts.heaped(p, what, 46 if small else (15 if what in ["bread", "crust", "melon"] else 21), r * 1.80, h * 0.80, r * (0.105 if small else (0.24 if what in ["bread", "crust", "melon"] else 0.185)), hash(nm), 8 if small else 12)
+	else:
+		p.lathe(key, PackedVector2Array([v2(r * 0.93, h * 0.86), v2(r * 0.66, h * 1.16), v2(r * 0.30, h * 1.34), v2(0.0, h * 1.38)]), 14)
+	if not cloth and not grown:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(nm)
 		for i in 16:

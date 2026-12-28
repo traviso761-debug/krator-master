@@ -1,15 +1,15 @@
 extends RefCounted
 ## WHAT STANDS ON A FLOOR DARKENS IT. Lamps without a shadow light the floor under a table as if there were no table, and then the table, and whatever lies under it, seems to hang in
 ## the air. So wherever something solid stands on a floor one soft dark patch is laid round its foot, a finger over the boards: the zone's own bodies say where (they are what one bumps
-## into), so nobody has to think of it when a room is furnished. One MultiMesh a zone. People have theirs in cd_people.gd. Off with --fx-off=cd_contact
+## into), so nobody has to think of it when a room is furnished. One mesh a zone. People have theirs in cd_people.gd. Off with --fx-off=cd_contact
 
 const LOW := 0.12           # lower than this it is a carpet's edge
 const LIFT := 0.014         # over the floor: thin inlays lie up to a centimetre on it
 
 
-static func stuff() -> ShaderMaterial:
+static func stuff(laid := false) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = load("res://citadel/shaders/cd_contact.gdshader")
+	m.shader = load("res://citadel/shaders/cd_contact_laid.gdshader" if laid else "res://citadel/shaders/cd_contact.gdshader")
 	m.render_priority = -20      # (before glass, flames and water's foam)
 	return m
 
@@ -31,6 +31,76 @@ static func sheet(l: Array) -> MultiMesh:
 static func put(mm: MultiMesh, i: int, t: Transform3D, half: Vector2, reach: float, dark: float) -> void:
 	mm.set_instance_transform(i, Transform3D(t.basis * Basis.from_scale(Vector3(half.x + reach, 1.0, half.y + reach)), t.origin))
 	mm.set_instance_custom_data(i, Color(half.x, half.y, reach, dark))
+
+
+## the patches of a zone as one mesh. A patch ends where the thing does on which it lies: a wall beside a table darkens the table's top along it, and not the air beyond the table's edge.
+## laid: [Transform3D, half size, reach, how dark, the pieces it is cut into (in the zone's plan)]
+static func _mesh(laid: Array) -> ArrayMesh:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var u := PackedVector2Array()
+	var c := PackedFloat32Array()
+	var tris := PackedInt32Array()
+	for q: Array in laid:
+		var t: Transform3D = q[0]
+		var half: Vector2 = q[1]
+		for poly: PackedVector2Array in q[4]:
+			var base := v.size()
+			var cut := Geometry2D.triangulate_polygon(poly)
+			if cut.is_empty():
+				continue
+			for p: Vector2 in poly:
+				var w := Vector3(p.x, t.origin.y, p.y)
+				var o := (w - t.origin) * t.basis      # (into the patch's own axes)
+				v.append(w)
+				n.append(Vector3.UP)
+				u.append(Vector2(o.x, o.z))
+				c.append_array(PackedFloat32Array([half.x, half.y, q[2], q[3]]))
+			for i in range(0, cut.size(), 3):
+				var a := base + cut[i]
+				var b := base + cut[i + 1]
+				var e := base + cut[i + 2]
+				tris.append_array(PackedInt32Array([a, b, e] if (v[e] - v[a]).cross(v[b] - v[a]).y > 0.0 else [a, e, b]))
+	if tris.is_empty():
+		return null
+	var l: Array = []
+	l.resize(Mesh.ARRAY_MAX)
+	l[Mesh.ARRAY_VERTEX] = v
+	l[Mesh.ARRAY_NORMAL] = n
+	l[Mesh.ARRAY_TEX_UV] = u
+	l[Mesh.ARRAY_CUSTOM0] = c
+	l[Mesh.ARRAY_INDEX] = tris
+	var m := ArrayMesh.new()
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, l, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	return m
+
+
+## what of a patch (as an outline in the plan) lies on the level tops at the height y -> its pieces, none over another
+static func _on(patch: PackedVector2Array, y: float, all: Array, floors: Dictionary, me: int) -> Array:
+	var r := Rect2(patch[0], Vector2.ZERO)
+	for p: Vector2 in patch:
+		r = r.expand(p)
+	var seen := {}
+	var rest: Array = [patch]
+	var out: Array = []
+	for gx in range(int(floorf(r.position.x / 4.0)), int(floorf(r.end.x / 4.0)) + 1):
+		for gy in range(int(floorf(r.position.y / 4.0)), int(floorf(r.end.y / 4.0)) + 1):
+			for j: int in floors.get(Vector2i(gx, gy), []):
+				if j == me or seen.has(j) or absf(float(all[j][4]) - y) > 0.012:
+					continue
+				seen[j] = true
+				var left: Array = []
+				for q: PackedVector2Array in rest:
+					for a: PackedVector2Array in Geometry2D.intersect_polygons(q, all[j][5]):
+						if not Geometry2D.is_polygon_clockwise(a) and _area(a) > 0.0004:
+							out.append(a)
+					for a: PackedVector2Array in Geometry2D.clip_polygons(q, all[j][5]):
+						if not Geometry2D.is_polygon_clockwise(a) and _area(a) > 0.0004:
+							left.append(a)
+				rest = left
+				if rest.is_empty():
+					return out
+	return out
 
 
 ## a body seen from above: [its middle, yaw, half size, foot, head, the outline of its level top, if it is a slope, if it is round]
@@ -103,6 +173,10 @@ static func lay(z: Node3D) -> int:
 		if c is CollisionShape3D and not c.has_meta("stirs"):
 			var q := _seen(c)
 			if not q.is_empty():
+				if (q[5] as PackedVector2Array).size() > 2 and Geometry2D.is_polygon_clockwise(q[5]):
+					var o: PackedVector2Array = q[5]
+					o.reverse()
+					q[5] = o
 				all.append(q)
 	# the floors: whatever has a level top one could stand on, by squares of 4 m
 	var floors := {}
@@ -155,13 +229,24 @@ static func lay(z: Node3D) -> int:
 			if had.has(key):
 				continue
 			had[key] = true
-			laid.append([Transform3D(Basis(Vector3.UP, float(q[1])), Vector3((q[0] as Vector2).x, on, (q[0] as Vector2).y)), half, clampf(0.10 + 0.24 * tall, 0.15, 0.62), lerpf(0.42, 0.72, clampf(tall / 0.7, 0.0, 1.0)) * (-1.0 if q.size() > 7 and bool(q[7]) else 1.0)])
+			var p2: Array = [Transform3D(Basis(Vector3.UP, float(q[1])), Vector3((q[0] as Vector2).x, on, (q[0] as Vector2).y)), half, clampf(0.10 + 0.24 * tall, 0.15, 0.62), lerpf(0.42, 0.72, clampf(tall / 0.7, 0.0, 1.0)) * (-1.0 if q.size() > 7 and bool(q[7]) else 1.0)]
+			var out: Vector2 = half + Vector2.ONE * float(p2[2])
+			var patch := PackedVector2Array()
+			for e: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				patch.append((q[0] as Vector2) + (e * out).rotated(-float(q[1])))
+			if Geometry2D.is_polygon_clockwise(patch):
+				patch.reverse()
+			p2.append(_on(patch, y, all, floors, i))
+			laid.append(p2)
 	if laid.is_empty():
 		return 0
-	var mi := MultiMeshInstance3D.new()
+	var mi := MeshInstance3D.new()
 	mi.name = "Contact"
-	mi.multimesh = sheet(laid)
-	mi.material_override = stuff()
+	mi.mesh = _mesh(laid)
+	if mi.mesh == null:
+		mi.free()
+		return 0
+	mi.material_override = stuff(true)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mi.layers = z.call("layers")

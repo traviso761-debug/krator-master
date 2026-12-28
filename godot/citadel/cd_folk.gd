@@ -34,6 +34,8 @@ static func read() -> bool:
 		push_error("folk: no data")
 		return false
 	J = JSON.parse_string(f)
+	for q: String in ["moves", "bind"]:      # (a child, body "c", moves as the women do: tools/make_folk.py children)
+		J[q]["c"] = J[q]["f"]
 	_raw = FileAccess.get_file_as_bytes(DIR + "pieces.bin")
 	return true
 
@@ -70,7 +72,7 @@ func material(b: String) -> ShaderMaterial:
 		return _mat[b]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://citadel/shaders/cd_folk.gdshader")
-	m.set_shader_parameter("moves", _moves(b))
+	m.set_shader_parameter("moves", _moves(b) if b != "c" else material("f").get_shader_parameter("moves"))
 	m.set_shader_parameter("cloth", _picture("cloth", 512, true))
 	m.set_shader_parameter("weave", _picture("weave", 512, false))
 	m.set_shader_parameter("skins", _picture("skins", 512, true))
@@ -200,7 +202,7 @@ static func cut(b: String, names: Array, lod: int) -> ArrayMesh:
 ## (things in the hands have one cut only; the Sultan's borrowed pieces are the men's)
 static func _file(b: String, nm: String, lod: int) -> String:
 	var P: Dictionary = J["pieces"]
-	for q: String in ["%s/%s/%d" % [b, nm, lod], "%s/%s/0" % [b, nm], "m/%s/%d" % [nm, lod], "m/%s/0" % nm]:
+	for q: String in (["%s/%s/%d" % [b, nm, lod], "%s/%s/0" % [b, nm], "m/%s/%d" % [nm, lod], "m/%s/0" % nm] if b != "c" else ["c/%s/%d" % [nm, lod], "c/%s/0" % nm, "f/%s/%d" % [nm, lod], "f/%s/0" % nm]):
 		if P.has(q):
 			return q
 	return "%s/%s/%d" % [b, nm, lod]

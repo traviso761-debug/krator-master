@@ -6,8 +6,9 @@ const Kit := preload("res://citadel/cd_kit.gd")
 const Mats := preload("res://citadel/cd_mats.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
+const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Cats := preload("res://citadel/cd_cats.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards"]
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -405,3 +406,13 @@ func _bird(k: Kit) -> void:
 	k.put(Regalia.peacock(k), Transform3D(Basis(Vector3.UP, 1.0), Vector3(-0.8, 0.0, 0)))
 	k.put(Regalia.throne(k), Transform3D(Basis(Vector3.UP, -0.25), Vector3(2.2, 0.0, -1.6)))
 	_look(Vector3(0.7, 1.9, 4.0), Vector3(0.55, 0.95, 0))
+
+
+func _fruit(k: Kit) -> void:
+	k.bx("cu.gy", -4.0, -0.1, -3.0, 4.0, 0.0, 3.0, 0.0)
+	var l := ["pome", "plum", "onion", "root", "pear", "saff", "green", "orange", "nut", "bread", "crust"]
+	for i in l.size():
+		k.put(Shed.basket(k, l[i], 0.20), Transform3D(Basis(Vector3.UP, i * 1.3), Vector3(-1.10 + 0.50 * (i % 5) + (0.25 if i >= 10 else 0.0), 0.0, -0.55 + 0.55 * (i / 5))))
+	k.put(Parts.dish(k, "fruit", 0.24), Transform3D(Basis.IDENTITY, Vector3(0.55, 0.0, 0.62)))
+	k.put(Parts.dish(k, "fruit", 0.25), Transform3D(Basis.IDENTITY, Vector3(1.10, 0.0, 0.62)))
+	_look(Vector3(0.0, 1.15, 2.05), Vector3(0.0, 0.10, 0.0))

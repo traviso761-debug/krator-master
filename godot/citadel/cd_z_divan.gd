@@ -12,6 +12,7 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
 const Song := preload("res://citadel/cd_song.gd")
 const House := preload("res://citadel/cd_house.gd")
+const Traces := preload("res://citadel/cd_traces.gd")
 const DAY := Color(1.0, 0.96, 0.88)
 const WARM := Color(1.0, 0.77, 0.49)
 
@@ -158,8 +159,8 @@ static func _divan(z: Node3D) -> void:
 ## patch in it is brighter, the mirror's own, and goes on over the hills with the hour, a valley or so between one question and the next
 static func _shaft(z: Node3D, c: Vector2, y: float) -> void:
 	var up := Vector3(c.x, y + 9.0, c.y)
-	z.spot(up, Vector3(c.x, 0.5, c.y), DAY, 5.2, 27.0, 5.0, {"role": "day", "shadow": true, "att": 0.0, "edge": 5.0, "size": 0.04, "fog": 0.0, "spec": 0.5, "gi": 2.0, "name": "Shaft"})
-	var core: Light3D = z.spot(up, Vector3(c.x, 0.5, c.y), Color(1.0, 0.94, 0.80), 13.0, 27.0, 1.62, {"role": "day", "shadow": true, "att": 0.0, "edge": 3.0, "size": 0.02, "fog": 0.0, "spec": 0.5, "gi": 1.0, "name": "Mirror"})
+	z.spot(up, Vector3(c.x, 0.5, c.y), DAY, 2.9, 27.0, 5.0, {"role": "day", "shadow": true, "att": 0.0, "edge": 5.0, "size": 0.04, "fog": 0.0, "spec": 0.5, "gi": 3.6, "name": "Shaft"})
+	var core: Light3D = z.spot(up, Vector3(c.x, 0.5, c.y), Color(1.0, 0.94, 0.80), 6.5, 27.0, 1.62, {"role": "day", "shadow": true, "att": 0.0, "edge": 3.0, "size": 0.02, "fog": 0.0, "spec": 0.5, "gi": 2.0, "name": "Mirror"})
 	z.omni(Vector3(c.x, 1.45, c.y), DAY, 2.5, 13.0, {"role": "day", "gi": 2.2, "fog": 0.3, "spec": 0.0})
 	z.beam("Shaft", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, y + 0.9, c.y)), EYE * 2.1, EYE * 2.1, y + 0.4, 1.0, {"k": 0.045, "dust": 0.7})
 	(z.panes as Array).append({"p": z.transform * Vector3(c.x, y + 1.0, c.y), "n": Vector3.ZERO, "w": EYE * 2.0, "h": 0.0, "head": "eye", "fill": ""})
@@ -540,8 +541,9 @@ static func _library(z: Node3D) -> void:
 	Rooms.shade_top(z, r["poly"], 10.5)
 	(z.panes as Array).append({"p": z.transform * Vector3(c.x, 12.0, c.y), "n": Vector3.ZERO, "w": eye * 2.0, "h": 0.0, "head": "eye", "fill": ""})
 	z.beam("Reading", Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(c.x, 11.9, c.y)), eye * 1.75, eye * 1.75, 11.1, 1.0, {"k": 0.05, "dust": 0.6})
-	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 10.0, 16.0, 5.6, {"role": "day", "shadow": true, "att": 0.0, "edge": 6.0, "size": 0.05, "fog": 0.0, "spec": 0.6, "name": "Heliostat", "gi": 2.0})
-	z.omni(Vector3(c.x, 1.9, c.y), DAY, 2.9, 12.0, {"role": "day", "gi": 2.2, "fog": 0.4, "spec": 0.0})
+	z.spot(Vector3(c.x, 13.0, c.y), Vector3(c.x, 0.0, c.y), DAY, 1.0, 16.0, 5.6, {"role": "day", "shadow": true, "att": 0.0, "edge": 6.0, "size": 0.05, "fog": 0.0, "spec": 0.6, "name": "Heliostat", "gi": 19.0})
+	z.spot(Vector3(c.x, 0.98, c.y), Vector3(c.x, 6.0, c.y), DAY, 3.2, 13.0, 84.0, {"role": "day", "gi": 2.2, "fog": 0.4, "spec": 0.0, "edge": 0.6})      # (what the page gives back goes up from it: it must not shine on the page)
+	z.omni(Vector3(c.x, 4.4, c.y), DAY, 1.0, 13.0, {"role": "day", "nogi": true, "fog": 0.2, "spec": 0.0})
 	# the reading table under it, and the book that is open on it
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 	k.lathe("maho", PackedVector2Array([v2(0.0, 0.0), v2(0.95, 0.0), v2(0.92, 0.08), v2(0.40, 0.16), v2(0.30, 0.42), v2(0.55, 0.66), v2(1.62, 0.70), v2(1.66, 0.74), v2(1.62, 0.78)]), 48)
@@ -549,7 +551,8 @@ static func _library(z: Node3D) -> void:
 	k.band("gilt", Cd.ring(48, 1.64), Cd.ring(48, 1.56), 0.787)
 	k.sol_cyl(Vector3.ZERO, 1.62, 0.79)
 	_great_book(k)
-	k.put(Cats.cat(k, "half", 2), Transform3D(Basis(Vector3.UP, 2.2), Vector3(0.34, 0.866, 0.22)))      # (on the page that is wanted, in the one piece of sun)
+	z.thing({"id": "divan.glasses", "p": Vector3(c.x - 0.11, 0.87, c.y + 0.55), "kind": "look", "reach": 2.4})
+	k.put(Cats.cat(k, "half", 0), Transform3D(Basis(Vector3.UP, 2.2), Vector3(0.27, 0.857, 0.0)))      # (on the lines that are wanted, over the picture, in the one piece of sun)
 	z.thing({"id": "divan.cat.book", "p": Vector3(c.x + 0.34, 0.95, c.y + 0.22), "kind": "look", "reach": 2.6})
 	k.pop()
 	Sets.round_seats(z, r, 0.0, 0.0, 2.25, 6, ["vt.nv", "vt.cr", "da.go"], 0.5, 0.66)
@@ -646,22 +649,8 @@ static func _upstairs(z: Node3D, r: Dictionary) -> void:
 
 ## a book a metre and a quarter across, open; its foot on the table
 static func _great_book(k: Cd) -> void:
-	k.push(Transform3D(Basis(Vector3.UP, 0.0), Vector3(0, 0.79, 0.25)))
-	k.bx("vt.cr", -0.66, 0.0, -0.45, 0.66, 0.02, 0.45, 0.004)
-	for s: float in [-1.0, 1.0]:
-		var rows: Array = []
-		for j in 2:
-			var row := PackedVector3Array()
-			for i in 13:
-				var t := i / 12.0
-				row.append(Vector3(s * 0.62 * t, 0.025 + 0.085 * pow(sin(PI * minf(1.0, t * 0.9 + 0.12)), 0.8) * (1.0 - 0.55 * t), -0.42 + 0.84 * j))
-			rows.append(row)
-		k.sheet("mu.cm", rows, false, -s)
-		for i in 9:      # its lines
-			for q in 2:
-				var x0 := s * (0.10 + 0.24 * q)
-				var x1 := s * (0.10 + 0.24 * q + 0.19 * (0.6 + 0.4 * fposmod(sin(i * 12.9 + q * 78.2 + s) * 43758.5, 1.0)))
-				var y := 0.030 + 0.085 * pow(sin(PI * minf(1.0, (0.18 + 0.38 * q) * 0.9 + 0.12)), 0.8) * (1.0 - 0.55 * (0.18 + 0.38 * q))
-				k.flat("blk", Cd.rect2(minf(x0, x1), -0.34 + 0.075 * i, maxf(x0, x1), -0.322 + 0.075 * i), y + 0.004)
-	k.tube("sk.cr", PackedVector3Array([Vector3(0.02, 0.05, -0.40), Vector3(0.03, 0.06, 0.40), Vector3(0.05, 0.0, 0.52), Vector3(0.07, -0.10, 0.62)]), 0.005, 5)
+	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0.786, 0.25)))
+	k.put(House.book(k, "great_book", 0.62, 0.84, Vector2(0.060, 0.085), ["great.a", "great.b"], "vt.cr"), Transform3D.IDENTITY)
+	k.tube("sk.cr", PackedVector3Array([Vector3(0.008, 0.052, -0.42), Vector3(0.012, 0.056, 0.10), Vector3(0.02, 0.054, 0.415), Vector3(0.035, 0.040, 0.450), Vector3(0.05, 0.006, 0.52), Vector3(0.08, 0.004, 0.66)]), 0.005, 6)
+	k.put(Traces.spectacles(k), Transform3D(Basis(Vector3.UP, 0.34), Vector3(-0.115, 0.0600, 0.298)))
 	k.pop()

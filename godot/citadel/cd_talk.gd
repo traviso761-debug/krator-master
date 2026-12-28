@@ -727,6 +727,8 @@ const SAY := {
 		["", "“By the time I have done the last, the first has gone,” {he} says. “It is a living.”"],
 	],
 	"child.town": [
+		["@court.hop", "“Seven is water,” {he} says. “One may not breathe in seven.” {He} takes a breath to show me, and keeps it, and looks at me, and keeps it."],
+		["@court.hop", "“You can have a go,” {he} says. “But you have to take off the hat.”"],
 		["", "“We are playing,” {he} says. “Whoever moves is dead.” {He} looks at the people on the stones. “They are very good.”"],
 		["", "“There are a thousand,” {he} says. “I have counted them. One has no number.”"],
 	],

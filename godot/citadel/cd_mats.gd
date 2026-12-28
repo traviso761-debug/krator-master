@@ -504,6 +504,19 @@ const CD := {
 	"burnt": {"lib": "wood.tarred", "tile": 0.8, "sat": 0.0, "norm": true, "tint": "1c1a18", "nscale": 1.6, "rough_add": 0.2, "spec": 0.25},
 	"bron.v": {"lib": "metal.bronze.verdigris", "tile": 0.7, "metal": 0.45, "sat": 0.75, "tint": "a8a08a", "gain": 0.52, "macro_k": 0.5, "nscale": 0.4, "rough_add": 0.10, "gi": Color(0.06, 0.07, 0.055)},      # old bronze that has lain on a road
 	"bron.m": {"lib": "metal.brass.burnished", "tile": 1.1, "metal": 1.0, "sat": 0.35, "tint": "b0895e", "gain": 0.85, "calm": 0.6, "rough_mul": 0.30, "rough_add": 0.05, "nscale": 0.03, "macro_k": 0.5, "gi": Color(0.26, 0.19, 0.11)},      # bronze rubbed until it shows a face
+	"chalk.hop": {"cs": "cd_chalk", "art": "pi_hop", "cast": false, "gi": Color(0, 0, 0)}, "chalk.kids": {"cs": "cd_chalk", "art": "pi_kids", "cast": false, "gi": Color(0, 0, 0)},      # chalk, on whatever is behind it (cd_traces.gd)
+	# the house's papers, in its own letters (tools/make_fine.py sg_lines, pi_leaf): the same sheets as in the Sanctum, whose signs and numbers nobody can read here
+	"page.b": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "kind": 1, "size": Vector2(0.48, 0.629), "edge": Vector4(0.050, 0.046, 0.040, 0.052), "pitch": 0.0212, "high": 0.0150, "ruled": 1.0, "cast": false},
+	"page.c": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "kind": 1, "size": Vector2(0.48, 0.629), "edge": Vector4(0.040, 0.046, 0.050, 0.052), "pitch": 0.0212, "high": 0.0150, "ruled": 1.0, "written": 0.68, "fresh": 11.0, "cast": false},
+	"page.n": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "metres": true, "size": Vector2(0.143, 0.198), "edge": Vector4(0.014, 0.016, 0.012, 0.018), "pitch": 0.0092, "high": 0.0064},
+	"page.h": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "cast": false},
+	"page.d": {"cs": "cd_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "written": 0.7, "cast": false},
+	"page.f": {"cs": "cd_page", "lib": "paper.parchment", "tint": "f3ecda", "kind": 2, "size": Vector2(0.36, 0.495), "edge": Vector4(0.034, 0.036, 0.030, 0.030), "pitch": 0.0235, "high": 0.0155, "written": 0.45, "cast": false},
+	"page.l": {"cs": "cd_page", "lib": "paper.parchment", "tint": "f3ecda", "size": Vector2(0.30, 0.42), "edge": Vector4(0.040, 0.050, 0.036, 0.10), "pitch": 0.0215, "high": 0.0130, "written": 0.8, "cast": false},
+	"page.y": {"cs": "cd_page", "lib": "paper.parchment", "tint": "f3ecda", "size": Vector2(0.284, 0.184), "edge": Vector4(0.046, 0.062, 0.046, 0.062), "pitch": 0.060, "high": 0.040, "written": 1.0, "cast": false},
+	"page.a": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "size": Vector2(0.30, 0.305), "edge": Vector4(0.030, 0.034, 0.026, 0.040), "pitch": 0.0200, "high": 0.0130, "written": 0.35, "cast": false},
+	"page.s": {"cs": "cd_page", "lib": "paper.parchment", "tint": "efe6d2", "metres": true, "size": Vector2(0.11, 0.17), "edge": Vector4(0.010, 0.012, 0.008, 0.030), "pitch": 0.0098, "high": 0.0070, "written": 0.55},
+	"great.a": {"cs": "cd_pic", "art": "pi_leaf_a", "size": Vector2(0.62, 0.84), "age": 0.22, "rough": 0.58, "sat": 1.0, "cast": false}, "great.b": {"cs": "cd_pic", "art": "pi_leaf_b", "size": Vector2(0.62, 0.84), "age": 0.22, "rough": 0.58, "sat": 1.0, "cast": false},      # the great book in the library
 	"patina": {"cs": "cd_patina", "gi": Color(0.26, 0.19, 0.13)},      # the strip of copper over the hot pipe in the baths' lane
 	"copp.k": {"both": true, "lib": "metal.brass.burnished", "tile": 1.2, "metal": 1.0, "sat": 0.3, "tint": "c48a72", "gain": 0.78, "calm": 0.4, "rough_mul": 0.8, "rough_add": 0.12, "nscale": 0.14, "macro_k": 0.5, "gi": Color(0.20, 0.10, 0.07)},      # (pans that hang by the fire all day)
 	"sugar": {"cs": "cd_sugar", "lib": "stone.alabaster", "gi": Color(0.55, 0.40, 0.24)},
@@ -619,10 +632,10 @@ const CD := {
 	"cont.f": {"cs": "cd_contour", "lib": "stone.basalt.polished", "tile": 2.2, "tint": "34383b", "cloud": 0.3, "brush": 0.5, "nscale": 0.12, "metal": 1.0, "ink": "a8854e", "every": 0.036, "wide": 0.0070, "dark": 1.0, "rough": 0.42, "spec": 0.5, "gi": Color(0.045, 0.05, 0.055)},      # ... brass in slate
 	"cont.p": {"cs": "cd_contour", "lib": "paper.parchment", "tile": 0.9, "tint": "c2b596", "cloud": 0.3, "brush": 0.6, "nscale": 0.3, "every": 0.05, "wide": 0.0007, "grain": 3.4, "gone": 0.72, "dark": 0.80, "gi": Color(0.44, 0.39, 0.28)},      # ... ink on a sheet
 	"pack.o": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "93866c", "other": "695f4c", "board": 0.0035, "rough": 0.9, "gi": Color(0.25, 0.22, 0.16)},      # (... older: ledgers nobody has opened)
-	"pack.0": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "8f979c", "other": "4d6380", "board": 0.0030, "rough": 0.88, "gi": Color(0.24, 0.27, 0.31)},      # a pack of an earlier Sultan's notes from the side: the ink of their edges
-	"pack.1": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "9c9068", "other": "4f6a52", "board": 0.0030, "rough": 0.88, "gi": Color(0.31, 0.27, 0.15)},      # ...
-	"pack.2": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "86967f", "other": "3f6f64", "board": 0.0030, "rough": 0.88, "gi": Color(0.22, 0.29, 0.21)},      # ...
-	"pack.3": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "ad857a", "other": "8a4350", "board": 0.0030, "rough": 0.88, "gi": Color(0.37, 0.21, 0.18)},      # ...
+	"pack.0": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "7a7b76", "other": "34485f", "board": 0.0024, "rough": 0.90, "gi": Color(0.17, 0.18, 0.18)},      # a pack of an earlier Sultan's notes from the side: the ink of their edges
+	"pack.1": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "827656", "other": "4d5236", "board": 0.0024, "rough": 0.90, "gi": Color(0.20, 0.17, 0.10)},      # ...
+	"pack.2": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "727a66", "other": "345a50", "board": 0.0024, "rough": 0.90, "gi": Color(0.15, 0.18, 0.13)},      # ...
+	"pack.3": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "8a7265", "other": "77363f", "board": 0.0024, "rough": 0.90, "gi": Color(0.22, 0.15, 0.12)},      # ...
 	"pack": {"cs": "cd_layers", "lib": "paper.parchment", "tile": 0.5, "tint": "aea48c", "other": "8d8370", "board": 0.0035, "rough": 0.85, "gi": Color(0.36, 0.33, 0.25)},      # paper, seen from the side
 	"layers": {"cs": "cd_layers", "lib": "wood.timber", "tile": 0.8, "tint": "a2947b", "other": "4a3c2e", "stain": 0.60, "low": 0.95, "snow": 1.47, "wash": ["3b8a74", "5a9450", "a3ab45", "d8ab48", "c67433", "8a452c"], "gi": Color(0.27, 0.24, 0.12)},      # the valley, in boards
 	"g.melt": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.50, 0.10), "energy": 5.0, "tile": 0.3, "flick": 0.4, "lit": 1.0}, "g.cool": {"s": "sn_glow", "lib": "metal.gold", "glow": Vector3(1.0, 0.24, 0.03), "energy": 1.1, "tile": 0.4, "lit": 1.0},
@@ -687,12 +700,12 @@ const CD := {
 	"wa.fall": {"cs": "cd_water", "lib": "stone.marble.calacatta", "bed_size": Vector2(1.6, 1.6), "bed_tint": Vector3(0.55, 0.62, 0.62), "body": Vector3(0.02, 0.05, 0.05), "see": 0.5, "flow": Vector2(0.0, 2.2), "rip": 0.12, "scale": 3.0, "foam": 0.55, "cast": false, "gi": Color(0.3, 0.33, 0.33)},
 	"mi": {"cs": "cd_mirror", "gi": Color(0.45, 0.45, 0.45)},
 	# what else runs in the Dome: milk, honey, wine (*for he on honey-dew hath fed*), lying and falling
-	"li.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.62, 0.57, 0.49), "see": 0.0, "rip": 0.02, "scale": 1.2, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
-	"li.milk.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.66, 0.61, 0.53), "see": 0.0, "flow": Vector2(0.0, 1.3), "rip": 0.10, "scale": 3.0, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
+	"li.milk": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.66, 0.62, 0.55), "see": 0.0, "rip": 0.014, "scale": 1.2, "rough": 0.12, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
+	"li.milk.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.70, 0.665, 0.60), "see": 0.0, "flow": Vector2(0.0, 1.3), "rip": 0.020, "scale": 3.0, "rough": 0.24, "cast": false, "gi": Color(0.6, 0.56, 0.5)},
 	"li.honey": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.42, 0.17, 0.012), "see": 0.0, "rip": 0.012, "scale": 0.8, "cast": false, "gi": Color(0.4, 0.17, 0.02)},
-	"li.honey.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.52, 0.22, 0.016), "see": 0.0, "flow": Vector2(0.0, 0.16), "rip": 0.06, "scale": 2.0, "cast": false, "gi": Color(0.5, 0.21, 0.02)},
+	"li.honey.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.52, 0.22, 0.016), "see": 0.0, "flow": Vector2(0.0, 0.16), "rip": 0.014, "scale": 2.0, "cast": false, "gi": Color(0.5, 0.21, 0.02)},
 	"li.wine": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.085, 0.004, 0.012), "see": 0.0, "rip": 0.03, "scale": 1.2, "cast": false, "gi": Color(0.1, 0.01, 0.02)},
-	"li.wine.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.19, 0.008, 0.022), "see": 0.0, "flow": Vector2(0.0, 1.7), "rip": 0.11, "scale": 3.0, "cast": false, "gi": Color(0.2, 0.01, 0.03)},
+	"li.wine.f": {"cs": "cd_water", "lib": "stone.marble.calacatta", "body": Vector3(0.19, 0.008, 0.022), "see": 0.0, "flow": Vector2(0.0, 1.7), "rip": 0.035, "scale": 3.0, "cast": false, "gi": Color(0.2, 0.01, 0.03)},
 	# the Caves of Ice: a block as it is sawn, one with a lamp behind the pile, one low in the bowl; a pane one looks into; snow, straw
 	"ice": {"cs": "cd_ice", "libs": {"face": "ice.clear/albedo", "face_n": "ice.clear/normal"}, "energy": 0.10, "gi": Color(0.35, 0.52, 0.62)},
 	"ice.l": {"cs": "cd_ice", "libs": {"face": "ice.clear/albedo", "face_n": "ice.clear/normal"}, "energy": 1.7, "top_y": -2.4, "fade": 4.8, "gi": Color(0.35, 0.52, 0.62), "emit": Color(0.10, 0.46, 0.80), "e": 0.35},
@@ -776,6 +789,12 @@ const CD := {
 	"food.orange": {"lib": "ceramic.terracotta", "tile": 0.2, "sat": 0.0, "norm": true, "tint": "e2700c", "macro_k": 0.2, "nscale": 0.8, "rough_mul": 0.6, "spec": 0.5},
 	"food.pear": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "aab43a", "macro_k": 0.6, "nscale": 0.3, "rough_mul": 0.7, "spec": 0.4},
 	"grape": {"lib": "ceramic.glaze", "tile": 0.06, "sat": 0.0, "norm": true, "tint": "31284a", "macro_k": 0.5, "nscale": 0.1, "rough_add": 0.42, "spec": 0.30},      # (with the bloom on it)
+	"food.pome2": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "a04420", "macro_k": 0.9, "nscale": 0.3, "rough_mul": 0.6, "spec": 0.5},
+	"food.pome3": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "a08a38", "macro_k": 0.9, "nscale": 0.3, "rough_mul": 0.65, "spec": 0.45},
+	"food.pear2": {"lib": "ceramic.terracotta", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "a07a34", "macro_k": 0.8, "nscale": 0.4, "rough_mul": 0.75, "spec": 0.4},
+	"food.orange2": {"lib": "ceramic.terracotta", "tile": 0.2, "sat": 0.0, "norm": true, "tint": "cc8418", "macro_k": 0.4, "nscale": 0.8, "rough_mul": 0.6, "spec": 0.5},
+	"food.onion2": {"lib": "ceramic.terracotta", "tile": 0.3, "sat": 0.0, "norm": true, "tint": "7a4a22", "macro_k": 0.6, "nscale": 0.4, "rough_mul": 0.6, "spec": 0.30},
+	"food.plum2": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "4a1a34", "macro_k": 0.4, "nscale": 0.1, "rough_add": 0.30, "spec": 0.35},
 	"food.plum": {"lib": "ceramic.glaze", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "3a1244", "macro_k": 0.3, "nscale": 0.1, "rough_add": 0.25, "spec": 0.4},
 	"food.rose": {"lib": "plaster.white_stucco_02", "tile": 0.4, "sat": 0.0, "norm": true, "tint": "e88aa0", "macro_k": 0.0, "nscale": 0.4, "spec": 0.3},
 	"food.squash2": {"lib": "ceramic.terracotta", "tile": 0.5, "sat": 0.0, "norm": true, "tint": "a0672e", "macro_k": 0.9, "nscale": 0.5, "rough_mul": 0.8, "spec": 0.30},
@@ -1111,6 +1130,12 @@ func mat(key: String) -> Material:
 			var a := avg(lib)
 			m.set_shader_parameter("mean_c", Vector3(a.r, a.g, a.b))
 			m.set_shader_parameter("mean_l", (a.r + a.g + a.b) / 3.0)
+		"cd_chalk":
+			m.set_shader_parameter("pic", art(s["art"]))
+		"cd_page":
+			m.set_shader_parameter("alb", tex(s["lib"], "albedo"))
+			m.set_shader_parameter("lines_", art("sg_lines"))
+			m.set_shader_parameter("words", art("fl_words"))
 		"cd_flask", "cd_patina", "cd_phial", "cd_starcross", "cd_dusk", "cd_scale":
 			pass
 		"cd_mosque":

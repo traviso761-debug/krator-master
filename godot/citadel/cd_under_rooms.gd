@@ -17,7 +17,7 @@ const WOOD := "wal.p"
 const DARK := "wal.o"
 const BUNK := "wd.#5a4636"                 # the beds' boards: dark with hands and lamp smoke; the colour is in the curtains
 const AIR := {"interior": true, "box": true, "ambc": Color(0.70, 0.68, 0.64), "ambe": 0.26}
-const WOOL := ["wo.#9a2a1a", "wo.#1c5a78", "wo.#c08428", "wo.#2f6a40", "wo.#7a2a56", "wo.#b85a1e", "wo.#23757a", "wo.#8a6a3a"]      # the beds' curtains: everybody brings their own
+const WOOL := ["kl.awayo", "wo.#5c342b", "kl.sadu", "wo.#2f4a56", "br.pang", "wo.#6f5a34", "kl.brown", "kl.hen"]      # the beds' curtains: a blanket from home on eleven rings, or a plain one with a border sewn on
 const TRADES := ["lw.#384556", "lw.#5a3c35", "lw.#7e704e", "lw.#45544b", "lw.#654a49", "lw.#415559", "lw.#46424d", "lw.#665040"]      # each trade of the house limes a pillar: the laundry, the wardrobe, the kitchens, the gardens, the chambers, the baths, the lamps, the stables
 const COOL := Color(0.86, 0.92, 1.0)
 const EVE := {"role": {"role": "eve", "by": 0.0}}
@@ -458,18 +458,25 @@ static func _curtain(k: Cd, w: float, shut: bool, hue := 0) -> String:
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
-	var rows: Array = []
 	var x0 := -w * 0.5 + 0.02
-	var x1 := w * 0.5 - 0.02 if shut else -w * 0.5 + 0.40
-	var n := 13 if shut else 8
-	for i in 6:
-		var t := i / 5.0
-		var row := PackedVector3Array()
-		for u in n * 6 + 1:
-			var a := float(u) / (n * 6)
-			row.append(Vector3(lerpf(x0, x1, a) + 0.012 * sin(a * 17.0) * t, -0.93 * t, (0.022 if shut else 0.052) * sin(a * TAU * n + 0.6 * sin(a * 9.0)) * (0.55 + 0.45 * t)))
-		rows.append(row)
-	p.sheet(WOOL[hue], rows, false, -1.0, true)
+	var W := w - 0.04 if shut else 0.29 + 0.03 * (hue % 3)
+	var folds := 5.5 if shut else 3.5
+	var deep := 0.019 if shut else 0.042
+	var L := 0.905 + 0.012 * sin(hue * 2.0)
+	var f := func(u: float, v: float) -> Vector3:
+		var g := u + 0.050 * sin(u * 9.0 + hue * 1.7) + 0.022 * sin(u * 23.0 + hue)      # (no fold as wide as the next)
+		var full := 0.40 + 0.60 * smoothstep(0.0, 0.45, v)
+		var sag := (0.017 if shut else 0.006) * (0.5 - 0.5 * cos(u * 10.0 * TAU)) * (1.0 - smoothstep(0.0, 0.25, v))      # from ring to ring
+		var lean := 0.0 if shut else 0.055 * sin(PI * v) * u      # (pushed aside, it bellies)
+		return Vector3(x0 + W * u + lean + 0.010 * sin(g * folds * TAU * 2.0 + 0.6) * full, -0.014 - sag - (L + 0.010 * sin(u * 8.0 + hue * 2.0)) * v, deep * full * (sin(g * folds * TAU) + 0.30 * sin(g * folds * TAU * 0.5 + hue)))
+	Parts.cloth(p, WOOL[hue], w * 1.25, L, 44, 9, f, true, true)
+	if WOOL[hue].begins_with("wo."):      # a border from another blanket, along the hem
+		Parts.cloth(p, "br.pang", w * 1.25, 0.11, 44, 1, func(u: float, v: float) -> Vector3: return (f.call(u, lerpf(0.86, 0.985, v)) as Vector3) + Vector3(0, 0, 0.0035), true, true)
+	for i in 11:
+		var ring := PackedVector3Array()
+		for q in 11:
+			ring.append(Vector3(x0 + W * i / 10.0, -0.009 + 0.016 * cos(TAU * q / 10.0), 0.016 * sin(TAU * q / 10.0)))
+		p.tube("wd.#7a5c3a", ring, 0.0028, 5)
 	return nm
 
 

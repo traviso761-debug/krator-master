@@ -83,10 +83,12 @@ func _one(i: int) -> void:
 	match a[4]:
 		"face":
 			cam.fov = 17
-			cam.look_at_from_position(Vector3(0.55, 1.66, 1.35), Vector3(0, 1.60 if look["b"] != "f" else 1.47, 0.02))
+			cam.look_at_from_position(Vector3(0.55, 1.66, 1.35), Vector3(0, 1.60 if not look["b"] in ["f", "c"] else 1.47, 0.02))
+			if look["b"] == "c":
+				cam.look_at_from_position(Vector3(0.55, 1.60, 1.35) * float(look["size"]), Vector3(0, 1.51, 0.02) * float(look["size"]))
 		"bust":
 			cam.fov = 24
-			cam.look_at_from_position(Vector3(0.7, 1.55, 2.3), Vector3(0, 1.32 if look["b"] != "f" else 1.18, 0.02))
+			cam.look_at_from_position(Vector3(0.7, 1.55, 2.3), Vector3(0, 1.32 if not look["b"] in ["f", "c"] else 1.18, 0.02))
 		"legs":
 			cam.fov = 24
 			cam.look_at_from_position(Vector3(0.7, 0.9, 2.3), Vector3(0, 0.42, 0.02))
@@ -98,7 +100,7 @@ func _one(i: int) -> void:
 			cam.look_at_from_position(Vector3(-1.4, 1.35, -4.2), Vector3(0, 0.98 * low, 0))
 		"nape":
 			cam.fov = 19
-			cam.look_at_from_position(Vector3(-0.75, 1.72, -1.25), Vector3(0, 1.58 if look["b"] != "f" else 1.45, 0.0))
+			cam.look_at_from_position(Vector3(-0.75, 1.72, -1.25), Vector3(0, 1.58 if not look["b"] in ["f", "c"] else 1.45, 0.0))
 		"low":
 			cam.fov = 30
 			cam.look_at_from_position(Vector3(1.9, 1.9, 2.6), Vector3(0, 0.35, 0))

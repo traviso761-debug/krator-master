@@ -273,8 +273,9 @@ static func _throat(z: Node3D, k: Cd) -> void:
 	var hatch := {"x": 0.0, "y": 0.98, "w": 1.5, "h": 1.35, "head": "persian", "orders": [[0.05, -0.02, "gilt"], [0.16, 0.05, "lq.bk"]], "rev": "ta.ox", "deep": 0.62}
 	hatch["x"] = 5.90 - 1.70      # (the wall's middle is at z 1.7; the east wall's frame runs with z)
 	var arch := {"head": "persian", "n": 12, "orders": [[0.10, -0.05, "gilt"], [0.22, 0.05, "lq.bk"], [0.06, 0.07, "gilt"]], "rev": "ta.#2e0f0c"}      # (gold there was a pair of light boxes)
+	var ward := {"head": "persian", "orders": [[0.20, -0.03, "lq.bk"], [0.06, 0.06, "gilt"]], "rev": "ta.#2e0f0c"}      # (white there burnt out in the daylight from the court)
 	Rooms.walls(z, r, {"bands": [[0.0, 0.16, "blk", 0.03], [0.16, 1.18, "lq.bk"], [1.18, 1.24, "gilt", 0.03], [1.24, 11.0, "ta.#3d1410"]],
-		"at": {"gate.wheel_w": arch, "gate.wheel_e": arch, "gate.terrace": {"head": "persian", "n": 16, "orders": [[0.12, 0.06, "gilt"]], "rev": "ta.ox", "deep": 0.02}, "court.yard": {"head": "persian", "n": 16, "orders": [[0.12, 0.06, "gilt"]], "rev": "ta.ox", "deep": 0.62}}},
+		"at": {"gate.ward_w": ward, "gate.ward_e": ward, "gate.wheel_w": arch, "gate.wheel_e": arch, "gate.terrace": {"head": "persian", "n": 16, "orders": [[0.12, 0.06, "gilt"]], "rev": "ta.ox", "deep": 0.02}, "court.yard": {"head": "persian", "n": 16, "orders": [[0.12, 0.06, "gilt"]], "rev": "ta.ox", "deep": 0.62}}},
 		{"h": 10.2, "more": {1: [hatch]}})
 	# its floor: dark, and the tongue down the middle of it
 	var tongue := Cd.rect2(-1.55, FACE_Z, 1.55, 14.4)

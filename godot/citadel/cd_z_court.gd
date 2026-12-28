@@ -14,6 +14,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Water := preload("res://citadel/cd_water.gd")
 const Life := preload("res://citadel/cd_life.gd")
 const Inside = preload("res://citadel/cd_z_court_rooms.gd")
+const Traces := preload("res://citadel/cd_traces.gd")
 
 const T22 := 0.41421356
 const C22 := 0.92387953
@@ -213,6 +214,10 @@ static func _stones(z: Node3D, k: Cd) -> void:
 						n -= 1
 						break
 					_stone(k, m * a + t * (u0 + sg * at), -t * sg, n % 1000)
+					if Traces.KEPT.has(n):      # (somebody is coming back to it)
+						Traces.keeps(k, Traces.KEPT[n], m * a + t * (u0 + sg * at), -t * sg)
+						var on_ := m * a + t * (u0 + sg * at)
+						z.thing({"id": "court.kept", "p": Vector3(on_.x, 0.14, on_.y), "kind": "look", "reach": 2.0})
 					at += gap
 				at -= one
 				at = maxf(at, 0.0)
@@ -222,6 +227,7 @@ static func _stones(z: Node3D, k: Cd) -> void:
 	z.set_meta("stones", n)
 	z.thing({"id": "court.stone", "p": Vector3(-3.3, 0.1, 9.4), "kind": "look", "reach": 2.2})
 	z.thing({"id": "court.blank", "p": Vector3(4.91, 0.1, -8.25), "kind": "look", "reach": 2.0})
+	Traces.hop(z, k, "court.hop", v2(-26.4, 5.4), v2(0, 1))
 
 
 ## one stone at p, read by who walks along f

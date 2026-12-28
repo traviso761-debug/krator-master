@@ -587,23 +587,28 @@ static func _box_bed(z: Node3D, k: Cd) -> void:
 
 
 ## one note, the i-th by j-th of those on the walls, lying on the floor (or on anything level), its long side w along x
-static func _note(k: Cd, w: float, i := 0, j := 0) -> void:
-	var h := w * 0.5
+const BAND := "pp.#7a2f27"
+const PINCH := [[-0.5, 0.0], [-0.34, 0.06], [-0.14, 0.84], [0.0, 1.0], [0.14, 0.84], [0.34, 0.06], [0.5, 0.0]]      # along a pack of notes: how far its band has drawn it in
+
+
+static func _note(k: Cd, w: float, i := 0, j := 0, h := 0.0, dip := 0.0) -> void:
+	h = h if h > 0.0 else w * 0.5
 	var b := k.buf(PAPER)
-	var base := b.v.size()
 	var N := (k.xf.basis * Vector3.UP).normalized()
 	var T := (k.xf.basis * Vector3.FORWARD).normalized()
-	for q: Array in [[-0.5, 0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]]:
-		b.v.append(k.xf * Vector3(float(q[0]) * w, 0.0, float(q[1]) * h))
-		b.n.append(N)
-		b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
-		b.u.append(v2(0.15 * (i + 0.5 - float(q[1]) * 0.93), 0.30 * (j + 0.5 + float(q[0]) * 0.95)))
-	for tri: Array in [[0, 1, 2], [0, 2, 3]]:
-		var c := (b.v[base + int(tri[1])] - b.v[base + int(tri[0])]).cross(b.v[base + int(tri[2])] - b.v[base + int(tri[0])])
-		if c.dot(N) < 0.0:
-			b.i.append_array(PackedInt32Array([base + int(tri[0]), base + int(tri[1]), base + int(tri[2])]))
-		else:
-			b.i.append_array(PackedInt32Array([base + int(tri[0]), base + int(tri[2]), base + int(tri[1])]))
+	var line: Array = PINCH if dip > 0.0 else [[-0.5, 0.0], [0.5, 0.0]]
+	var base := b.v.size()
+	for q: Array in line:
+		for e: float in [0.5, -0.5]:
+			b.v.append(k.xf * Vector3(float(q[0]) * w, -dip * float(q[1]), e * h))
+			b.n.append(N)
+			b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
+			b.u.append(v2(0.15 * (i + 0.5 - e * 0.93), 0.30 * (j + 0.5 + float(q[0]) * 0.95)))
+	for l in line.size() - 1:
+		var o := base + l * 2
+		for tri: Array in [[o, o + 2, o + 3], [o, o + 3, o + 1]]:
+			var c := (b.v[int(tri[1])] - b.v[int(tri[0])]).cross(b.v[int(tri[2])] - b.v[int(tri[0])])
+			b.i.append_array(PackedInt32Array(tri if c.dot(N) < 0.0 else [tri[0], tri[2], tri[1]]))
 
 
 ## one that has let go of the wall from below, and hangs by its head: the wall is at z 0, it hangs from y 0 down
@@ -636,28 +641,41 @@ static func _loose(k: Cd, j: int) -> String:
 	return nm
 
 
-## a block of them, as high as a stool: packs of a hundred, two across and four high, each with its band round it; a province's worth, once
+## a block of them, as high as a stool: packs of a hundred, two long and three broad, one lying on the other, and each drawn in by the band round its middle; a province's worth, once.
+## Only what shows is drawn: the outer sides, the uppermost notes, and something dark in the gaps
 static func _block(k: Cd, s: float, j: int) -> void:
-	var nm := "moneyblock_%d_%d" % [int(s * 100), posmod(j, 6)]
+	var nm := "moneyblock_%d_%d" % [int(s * 100), posmod(j, 8)]
 	if not k.has_part(nm):
 		var p := k.piece(nm, 90.0)
 		var rng := RandomNumberGenerator.new()
-		rng.seed = 300 + posmod(j, 6)
-		var h := s * 0.92 / 5.0
-		for l in 5:
-			for w: float in [-0.5, 0.5]:
-				for e: float in ([-0.5, 0.5] if l % 2 else [0.0]):
-					# (longways and crossways by turns, as one lays bricks)
-					var a := s * (0.5 if l % 2 else 1.0) - 0.006
-					var b := s * 0.42 - 0.005
-					p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.030, 0.030)), Vector3(s * 0.5 * e + rng.randf_range(-0.004, 0.004), h * l, s * 0.42 * w + rng.randf_range(-0.004, 0.004))))
-					p.bx("pack.%d" % (posmod(j, 4) if l == 4 else rng.randi() % 4), -a * 0.5, 0.0, -b * 0.5, a * 0.5, h - 0.003, b * 0.5, 0.0, "b" if l > 0 else "")
-					if l == 4:
-						p.push(Transform3D(Basis.IDENTITY.scaled(Vector3(1.0, 1.0, b / (a * 0.5) * 0.97)), Vector3(0, h - 0.0022, 0)))
-						_note(p, a * 0.97, posmod(j * 3 + (1 if w > 0.0 else 0), 8), posmod(j, 4))
+		rng.seed = 300 + posmod(j, 8)
+		var high := s * 0.92
+		var n := roundi(high / 0.031)
+		var t := high / n
+		var L := s * 0.5 - 0.005
+		var W := s * 0.28 - 0.004
+		var dip := t * 0.30
+		p.bx("pp.#1d1712", -s * 0.5 + 0.024, 0.0, -s * 0.42 + 0.024, s * 0.5 - 0.024, high - t * 0.45, s * 0.42 - 0.024, 0.0, "tb")
+		for l in n:
+			for u: float in [-0.5, 0.5]:
+				for w: int in [-1, 0, 1]:
+					var sort := posmod(j, 4) if rng.randf() < 0.86 else rng.randi() % 4
+					var key := "pack.%d" % sort
+					p.push(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.022, 0.022)), Vector3(s * 0.5 * u + rng.randf_range(-0.004, 0.003) * signf(u), t * l, s * 0.28 * w + rng.randf_range(-0.004, 0.003) * w)))
+					if w != 0:
+						var z := W * 0.5 * w
+						for q in PINCH.size() - 1:
+							var a: Array = PINCH[q]
+							var b: Array = PINCH[q + 1]
+							p.quad(key, Vector3(L * float(a[0]), dip * 0.45 * float(a[1]), z), Vector3(L * float(b[0]), dip * 0.45 * float(b[1]), z), Vector3(L * float(b[0]), t - 0.0008 - dip * 0.55 * float(b[1]), z), Vector3(L * float(a[0]), t - 0.0008 - dip * 0.55 * float(a[1]), z), Vector3(0, 0, w))
+						p.quad(BAND, Vector3(-0.011, dip * 0.40, z + 0.0012 * w), Vector3(0.011, dip * 0.40, z + 0.0012 * w), Vector3(0.011, t - dip * 0.50, z + 0.0012 * w), Vector3(-0.011, t - dip * 0.50, z + 0.0012 * w), Vector3(0, 0, w))
+					var x := L * u
+					p.quad(key, Vector3(x, 0.0, -W * 0.5), Vector3(x, 0.0, W * 0.5), Vector3(x, t - 0.0008, W * 0.5), Vector3(x, t - 0.0008, -W * 0.5), Vector3(signf(u), 0, 0))
+					if l == n - 1:
+						p.push(Transform3D(Basis.IDENTITY, Vector3(0, t - 0.0004, 0)))
+						_note(p, L, posmod(j * 3 + w + 1, 8), posmod(j, 4), W, dip * 0.55)
 						p.pop()
-					var t := a * rng.randf_range(-0.10, 0.10)
-					p.bx("wo.#7c2a24", t - 0.016, -0.001, -b * 0.5 - 0.0012, t + 0.016, h - 0.0012, b * 0.5 + 0.0012, 0.0, "b")
+						p.quad(BAND, Vector3(-0.011, t - dip * 0.50, W * 0.5 + 0.0012), Vector3(0.011, t - dip * 0.50, W * 0.5 + 0.0012), Vector3(0.011, t - dip * 0.50, -W * 0.5 - 0.0012), Vector3(-0.011, t - dip * 0.50, -W * 0.5 - 0.0012), Vector3.UP)
 					p.pop()
 	k.put(nm, Transform3D.IDENTITY)
 

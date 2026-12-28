@@ -108,6 +108,12 @@ void fragment() {
 		float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
 		float is_hair = slot == 0 ? COLOR.r * (1.0 - smoothstep(0.05, 0.13, l)) : 1.0 - smoothstep(0.03, 0.08, l);
 		float is_skin = smoothstep(0.03, 0.10, l) * smoothstep(1.10, 1.45, c.r / max(c.b, 0.001)) * (1.0 - is_hair);
+		if (slot == 0) {      // (a child's lips and brows are as its skin is: tools/make_folk.py children)
+			float bare = clamp(1.0 - COLOR.b, 0.0, 1.0);
+			c = mix(c, vec3(tone.r, tone.g * 0.90, tone.b * 0.86) * pow(clamp(l / dot(tone, vec3(0.2126, 0.7152, 0.0722)), 0.05, 1.3), 0.42) * 0.92, bare);
+			is_skin = mix(is_skin, 1.0, bare);
+			is_hair *= 1.0 - bare;
+		}
 		c *= mix(vec3(1.0), dye.rgb / tone, is_skin);
 		// (strands, near to: along the head and a little down it)
 		float strand = mix(grain(vec2(atan(bound.x, bound.z) * 95.0 + bound.y * 22.0, bound.y * 26.0)), 0.5, smoothstep(0.7, 2.4, -VERTEX.z));

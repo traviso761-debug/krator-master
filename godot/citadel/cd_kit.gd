@@ -234,7 +234,14 @@ static func rect2(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Ar
 	return PackedVector2Array([Vector2(x0, z0), Vector2(x1, z0), Vector2(x1, z1), Vector2(x0, z1)])
 
 
-static func up3(p: PackedVector2Array, z: float) -> PackedVector3Array:
+static func lay3(p: PackedVector2Array, y: float) -> PackedVector3Array:      # (a plan's line, level, y high)
+	var o := PackedVector3Array()
+	for q in p:
+		o.append(Vector3(q.x, y, q.y))
+	return o
+
+
+static func up3(p: PackedVector2Array, z: float) -> PackedVector3Array:      # (a front's line, upright)
 	var o := PackedVector3Array()
 	for q in p:
 		o.append(Vector3(q.x, q.y, z))

@@ -2069,6 +2069,7 @@ MOVES = {
     'paint': ('plaster_paint_frieze', 10, STAND), 'sight': ('hold_astrolabe_sight', 10, STAND), 'peer': ('peer_eyepiece', 10, STAND),
     'draw': ('well_draw_water', 12, BEND), 'eat': ('ual_consume', 12, STAND),
     'doze': ('sit', 10, CHAIR, (0, 5.5), 'doze'), 'nod': ('sit_crosslegged', 8, LAP, 'doze'),
+    'hop': ('ual_jump', 15, STAND, 'jump'), 'cheer': ('cheer', 12, STAND),
 }
 
 # how the hands are while one does it (HOLDS); where nothing is said they are at rest
@@ -2394,7 +2395,7 @@ def move(t, g, name, step=1):
             T = T - np.array([0, float(np.median(ground(t, A, T))), 0])
         A, T, t.pole = pole(t, A, T, hang is WALK, low)
     if hang is not None and hang is not CHAIR and hang is not LAP:      # and set down on the ground, all of it alike
-        by = -float(np.median(ground(t, A, T)))
+        by = -float(np.percentile(ground(t, A, T), 8 if 'jump' in more else 50))      # (one who jumps is on it only now and then)
         T = T + np.array([0, by, 0])
         if 'pole' in more:
             t.pole = t.pole + by
@@ -3153,6 +3154,98 @@ def fuller(f, r):
     f.P[:, 2] = z + (f.P[:, 2] - z) * (1 + .05 * sm(.17, .11, y))
 
 
+def young(P, eyes_):
+    """a woman's piece as a child's: the head larger on its neck and the face low in it, short from the eyes to the chin, with round cheeks, hardly a nose, and eyes that are nearly
+    grown already; the chest flat. (Everything where it is bound: a head turns about its joint, whatever its size)"""
+    P = np.array(P, float)
+    x, y, z = P[:, 0].copy(), P[:, 1].copy(), P[:, 2].copy()
+    G = lambda t, m, s: np.exp(-((t - m) / s) ** 2)
+    EY = (eyes_[0][1] + eyes_[1][1]) / 2                             # the level of the eyes
+    up = sm(1.385, 1.445, y)                                        # how much a thing is of the head
+    front = sm(-.01, .035, z) * up
+    # the chest
+    k = 1 - .40 * sm(1.015, 1.075, y) * (1 - sm(1.22, 1.315, y)) * (1 - sm(.135, .185, abs(x)))
+    z = np.where(z > .015, .015 + (z - .015) * k, z)
+    # the throat
+    n = 1 - .13 * sm(1.315, 1.36, y) * (1 - sm(1.42, 1.455, y)) * (1 - sm(.09, .13, abs(x)))
+    x, z = x * n, -.004 + (z + .004) * n
+    # nose, cheeks, brow, jaw
+    z = z - .0085 * G(x, .5 * (eyes_[0][0] + eyes_[1][0]), .0125) * G(y, EY - .0385, .0135) * front
+    z = z + .0045 * (G(x, .041, .019) + G(x, -.041, .019)) * G(y, EY - .046, .020) * front
+    z = z + .0050 * G(y, EY + .050, .028) * G(x, 0, .055) * front
+    x = x * (1 + (.045 * G(y, EY - .050, .022) + .16 * G(y, EY - .096, .026)) * sm(-.03, .03, z) * up)
+    z = z - .0060 * G(y, EY - .112, .016) * G(x, 0, .030) * front
+    # the eyes: larger, each about its own middle
+    for (cx, cy, hw, hh) in eyes_:
+        d = np.exp(-(((x - cx) / .0205) ** 2 + ((y - cy) / .0170) ** 2)) * front * .20
+        x, y = cx + (x - cx) * (1 + d), cy + (y - cy) * (1 + d)
+    # from the eyes down it is shorter, from the eyes up higher; the brows are drawn together to a thin line
+    below = np.minimum(y - EY, 0)
+    above = np.maximum(y - EY, 0)
+    y = np.where(up > 0, y - up * below * .175 + up * above * .055, y)
+    y = y - .0032 * front * np.tanh((y - (EY + .0255)) / .006) * G(y, EY + .0255, .011)
+    # and the whole of it, about the neck
+    s = 1 + .19 * up
+    return np.stack([x * s, 1.398 + (y - 1.398) * s, -.004 + (z + .004) * s], 1)
+
+
+def children(J):
+    """what a child of the house is drawn with (body "c"), out of the women's pieces; written behind the others. Movements, net and joints are the women's"""
+    raw = open(os.path.join(OUT, 'pieces.bin'), 'rb').read()
+    I = J['pieces']
+    keep = {k: v for k, v in I.items() if not k.startswith('c/')}
+    end = max(v[0] + v[1] for v in keep.values())
+    data, at = [raw[:end]], end
+    mean = [[-.0378, 1.5420, .018, .010], [.0368, 1.5420, .018, .010]]
+    want = [k for k in keep if k.startswith('f/') and (k.split('/')[1] in tuple(COSTUMES['chuba']) + ('cap', 'kerchief', 'long') or k.startswith('f/head_f_'))]
+    for k in want:
+        q = keep[k]
+        b = bytearray(zlib.decompress(raw[q[0]:q[0] + q[1]]))
+        n = q[3]
+        P = np.frombuffer(bytes(b[:n * 12]), '<f4').reshape(-1, 3).astype(float)
+        N = unit(np.frombuffer(bytes(b[n * 12:n * 24]), '<f4').reshape(-1, 3).astype(float) + 1e-9)
+        nm = k.split('/')[1]
+        e = mean
+        if nm.startswith('head_'):
+            l = J['faces'][nm[5:-2]]
+            e = J['eyes']['f'][2 * l:2 * l + 2]
+        a = np.where(abs(N[:, 1:2]) < .9, [[0, 1.0, 0]], [[1.0, 0, 0]])
+        t1 = unit(np.cross(a, N))
+        t2 = np.cross(N, t1)
+        h = 4e-4
+        Q = young(P, e)
+        M = np.cross(young(P + h * t1, e) - young(P - h * t1, e), young(P + h * t2, e) - young(P - h * t2, e))
+        b[:n * 12] = (np.round(Q * 8192) / 8192).astype('<f4').tobytes()
+        b[n * 12:n * 24] = (np.round(unit(M + 1e-12) * 512) / 512).astype('<f4').tobytes()
+        if nm.startswith('head_') and k.endswith('/0'):      # nobody has painted their lips or drawn their brows: where to take the donor's back (COLOR.b, cd_folk.gdshader)
+            C = np.frombuffer(bytes(b[n * 40:n * 56]), '<f4').reshape(-1, 4).copy()
+            x, y, z = P.T
+            EY = (e[0][1] + e[1][1]) / 2
+            mx = (e[0][0] + e[1][0]) / 2
+            fr = sm(.020, .045, z)
+            lips = np.exp(-(((x - mx) / .026) ** 4 + ((y - (EY - .0715)) / .0125) ** 4)) * fr
+            brow = np.exp(-((y - (EY + .0245)) / .0095) ** 4) * sm(.060, .050, abs(x - mx)) * fr
+            C[:, 2] = 1 - np.clip(np.maximum(lips * .92, brow * .55), 0, 1)
+            b[n * 40:n * 56] = (np.round(C * 256) / 256).astype('<f4').tobytes()
+        z = zlib.compress(bytes(b), 9)
+        keep['c' + k[1:]] = [at, len(z)] + q[2:]
+        data.append(z)
+        at += len(z)
+    open(os.path.join(OUT, 'pieces.bin'), 'wb').write(b''.join(data))
+    J['pieces'] = keep
+    E_ = []
+    for l in range(len(J['eyes']['f']) // 2):
+        e = J['eyes']['f'][2 * l:2 * l + 2]
+        for c in e:
+            if c[:2] == [0, 0]:
+                E_.append(c)
+            else:
+                q = young([[c[0], c[1], .055]], e)[0]
+                E_.append([round(float(q[0]), 5), round(float(q[1]), 5), round(c[2] * 1.38, 5), round(c[3] * 1.38, 5)])
+    J['eyes']['c'] = E_
+    print('children:', len(want), 'pieces, +', (at - end) // 1024, 'KB')
+
+
 def main(a):
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, 'folk.json')
@@ -3166,6 +3259,7 @@ def main(a):
     if every or '--dress' in a:
         J['pieces'], J['faces'] = write_pieces()
     J['eyes'] = eyes(J['faces'])
+    children(J)
     J['joints'], J['slots'], J['wide'], J['net'] = JOINTS, slots(), WIDE, [Cage.K, Cage.R]
     J['bind'] = {b: [[round(float(x), 5) for x in body(b).b.j(n)] for n in JOINTS] for b in 'mfs'}
     J['costumes'], J['bare'], J['holding'] = COSTUMES, BARE, HOLDING

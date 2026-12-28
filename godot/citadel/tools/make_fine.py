@@ -1758,6 +1758,440 @@ def vale():
     save('pi_vale', smooth(a, 2) if False else a, 88)
 
 
+def chalk(name, W, H, px, strokes, seed):
+    """what children draw: strokes (points in metres from the lower left corner, breadth in metres, colour), each gone over twice with a hand that is not sure of itself; the
+    chalk stays only on what stands up in the ground, so a line is a row of crumbs. On black: how bright a point is, is how much chalk lies there"""
+    g = np.random.default_rng(seed)
+    w, h = int(W * px), int(H * px)
+    S = 2
+    grain = 0.5 + 0.30 * soft(h, w, 3, g) + 0.22 * soft(h, w, 8, g)
+    worn = 0.5 + 0.5 * soft(h, w, 90, g)                       # (where many feet or sleeves went over it)
+    out = np.zeros((h, w, 3), np.float32)
+    for pts, wide, col in strokes:
+        P = np.array(pts, float)
+        d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+        n = max(3, int(d[-1] / 0.012))
+        t = np.linspace(0, d[-1], n)
+        lay = np.zeros((h, w), np.float32)
+        for again in range(2):
+            x, y = np.interp(t, d, P[:, 0]), np.interp(t, d, P[:, 1])
+            for amp, wave in ((0.0060, 0.21), (0.0026, 0.07)):
+                x = x + amp * np.sin(TAU * t / wave + g.uniform(0, TAU)) * g.uniform(0.5, 1.2)
+                y = y + amp * np.sin(TAU * t / wave * 0.87 + g.uniform(0, TAU)) * g.uniform(0.5, 1.2)
+            x, y = x + g.normal(0, 0.0022), y + g.normal(0, 0.0022)
+            im = Image.new('L', (w * S, h * S), 0)
+            dr = ImageDraw.Draw(im)
+            q = [(a * px * S, (H - b) * px * S) for a, b in zip(x, y)]
+            z = wide * px * S * (1.0 if again == 0 else 0.62)
+            for i in range(n - 1):
+                f = 0.55 + 0.45 * math.sin(i * 0.11 + again * 2 + seed) ** 2
+                dr.line([q[i], q[i + 1]], fill=int(255 * f), width=max(2, int(z)))
+            lay = np.maximum(lay, np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255.0 * (1.0 if again == 0 else 0.8))
+        a = np.clip((lay * (0.80 + 0.45 * worn) - np.maximum(grain, 0.10) * 0.62) / 0.30, 0, 1)
+        a = np.maximum(a, 0.16 * lay)                          # (its dust)
+        out = out * (1 - a[..., None]) + a[..., None] * rgb(col)[None, None, :]
+    save(name, out, 90)
+
+
+def _round(cx, cy, r, ry=None, a0=0.0, a1=TAU, n=48, tilt=0.0):
+    a = np.linspace(a0, a1, n)
+    x, y = r * np.cos(a), (r if ry is None else ry) * np.sin(a)
+    return [(cx + p * math.cos(tilt) - q * math.sin(tilt), cy + p * math.sin(tilt) + q * math.cos(tilt)) for p, q in zip(x, y)]
+
+
+def hop():
+    """a hopping game, 1.5 m by 4.3: ten squares less one, and in each as many dots as its number"""
+    L, c, w = [], 'ece7da', 0.020
+    s, y, n = 0.44, 0.10, 0
+    for row in (1, 1, 2, 1, 2, 1):
+        for j in range(row):
+            x = 0.75 - s * row * 0.5 + s * j
+            n += 1
+            L.append(([(x, y), (x + s, y), (x + s, y + s), (x, y + s), (x, y)], w, c))
+            for i in range(n):
+                L.append((_round(x + s * (0.30 + 0.20 * (i % 3)), y + s * (0.28 + 0.21 * (i // 3)), 0.008, n=6), 0.018, c))
+        y += s + 0.004
+    L.append((_round(0.75, y, 0.46, 0.50, 0.0, math.pi, 30), w, 'c98a76'))
+    L.append(([(0.29, y), (1.21, y)], w, 'c98a76'))
+    for i in range(9):
+        L.append((_round(0.75 + 0.115 * (i % 3 - 1), y + 0.10 + 0.115 * (i // 3), 0.008, n=6), 0.018, 'c98a76'))
+    chalk('pi_hop', 1.5, 4.3, 240, L, 41)
+
+
+def kids():
+    """a passage in the street of the families, 5.2 m by 1.15, as high as they reach: the palace; the oldest of the pack beasts, ridden; a stork; a family by size, with its cat;
+    the giant in its ring over a boat; two hands"""
+    wh, re, bl, oc = 'e9e4d6', 'b8604c', '6f8fb4', 'c9a05a'
+    L = []
+    # the palace, with more flags than it has
+    L.append((_round(0.42, 0.46, 0.27, 0.30, 0.10, math.pi - 0.10, 40) + [(0.42 - 0.27, 0.46)], 0.012, wh))
+    L.append(([(0.42 - 0.03, 0.755), (0.42, 0.90), (0.42 + 0.03, 0.755)], 0.011, wh))
+    L += [([(0.10, 0.02), (0.10, 0.46), (0.75, 0.46), (0.75, 0.02)], 0.012, wh), (_round(0.42, 0.20, 0.085, 0.13, 0, math.pi, 20), 0.011, wh), ([(0.335, 0.02), (0.335, 0.20)], 0.011, wh), ([(0.505, 0.02), (0.505, 0.20)], 0.011, wh)]
+    for x, y in ((0.42, 0.90), (0.12, 0.48), (0.73, 0.48), (0.25, 0.70), (0.60, 0.69)):
+        L += [([(x, y), (x, y + 0.13)], 0.008, wh), ([(x, y + 0.13), (x + 0.085, y + 0.10), (x, y + 0.07)], 0.011, re)]
+    for j in range(4):
+        L.append(([(0.31 - 0.03 * j, 0.02 - 0.0 * j + 0.012 * (3 - j)), (0.53 + 0.03 * j, 0.012 * (3 - j) + 0.02)], 0.008, wh))
+    # the beast
+    bx, by = 1.52, 0.20
+    L.append((_round(bx, by, 0.40, 0.42, 0.0, math.pi, 44), 0.013, wh))
+    L.append(([(bx - 0.42, by), (bx + 0.42, by)], 0.012, wh))
+    for ring, m in ((0.32, 9), (0.215, 6), (0.10, 3)):
+        for i in range(m):
+            a = math.pi * (i + 0.5) / m
+            L.append((_round(bx + ring * math.cos(a), by + 0.035 + ring * math.sin(a) * 1.0, 0.037, n=14), 0.008, oc))
+    for x in (-0.30, -0.17, 0.16, 0.29):
+        L.append(([(bx + x, by), (bx + x - 0.01, 0.03), (bx + x + 0.075, 0.03), (bx + x + 0.07, by)], 0.011, wh))
+    L.append((_round(bx + 0.47, by + 0.07, 0.085, 0.07, -1.9, 2.4, 20), 0.012, wh))
+    L.append(([(bx - 0.41, by + 0.03), (bx - 0.55, by + 0.02), (bx - 0.64, by + 0.09)], 0.018, wh))
+    L += [([(bx - 0.03, by + 0.43), (bx - 0.03, by + 0.60)], 0.012, bl), (_round(bx - 0.03, by + 0.655, 0.05, n=18), 0.010, bl), ([(bx - 0.15, by + 0.66), (bx - 0.03, by + 0.53), (bx + 0.10, by + 0.68)], 0.010, bl), ([(bx - 0.10, by + 0.38), (bx - 0.03, by + 0.44), (bx + 0.05, by + 0.38)], 0.010, bl)]
+    # the stork
+    sx = 2.34
+    L += [(_round(sx, 0.52, 0.135, 0.075, tilt=0.25, n=26), 0.011, wh), ([(sx + 0.10, 0.57), (sx + 0.15, 0.72), (sx + 0.12, 0.84), (sx + 0.16, 0.88)], 0.011, wh), ([(sx + 0.16, 0.88), (sx + 0.34, 0.82), (sx + 0.16, 0.85)], 0.010, re), ([(sx - 0.02, 0.45), (sx - 0.01, 0.05), (sx + 0.05, 0.04)], 0.008, re), ([(sx + 0.05, 0.45), (sx + 0.13, 0.27), (sx + 0.03, 0.24)], 0.008, re), ([(sx - 0.13, 0.49), (sx - 0.22, 0.43), (sx - 0.12, 0.46)], 0.011, wh)]
+    # the family
+    x = 2.86
+    hands = []
+    for j, (tall, col) in enumerate(((0.62, wh), (0.55, re), (0.44, bl), (0.36, oc), (0.25, wh))):
+        r = 0.045 + 0.035 * tall
+        top = 0.03 + tall
+        L += [(_round(x, top - r, r, n=20), 0.010, col), ([(x, top - 2 * r), (x, 0.03 + tall * 0.42)], 0.011, col), ([(x - 0.055, 0.03), (x, 0.03 + tall * 0.42), (x + 0.055, 0.03)], 0.011, col)]
+        if j == 1:
+            L.append(([(x - 0.085, 0.10), (x, top - 2 * r), (x + 0.085, 0.10), (x - 0.085, 0.10)], 0.010, col))
+        if j == 0:
+            L += [(_round(x, top + 0.012, 0.098, 0.052, n=26), 0.011, col), ([(x - 0.085, top + 0.03), (x - 0.01, top - 0.035)], 0.009, col), ([(x - 0.035, top + 0.060), (x + 0.050, top - 0.030)], 0.009, col)]      # (his turban)
+        hands.append((x, 0.03 + tall * 0.66))
+        x += 0.205 - 0.022 * j
+    for a, b in zip(hands[:-1], hands[1:]):
+        L.append(([a, ((a[0] + b[0]) / 2, min(a[1], b[1]) - 0.05), b], 0.009, wh))
+    L += [(_round(x + 0.05, 0.115, 0.062, 0.085, n=24), 0.012, wh), (_round(x + 0.05, 0.235, 0.040, n=16), 0.011, wh), ([(x + 0.015, 0.262), (x + 0.022, 0.312), (x + 0.045, 0.278), (x + 0.066, 0.312), (x + 0.082, 0.258)], 0.009, wh), ([(x + 0.10, 0.05), (x + 0.20, 0.06), (x + 0.21, 0.17)], 0.011, wh)]
+    # the giant, and a boat under it
+    gx, gy = 4.20, 0.84
+    L += [(_round(gx, gy, 0.215, n=50), 0.013, oc), (_round(gx, gy, 0.40, 0.095, 2.16, TAU + 0.98, 60, 0.22), 0.013, wh)]
+    for q in (-0.10, 0.0, 0.10):
+        m = math.sqrt(0.215 ** 2 - q * q) * 0.94
+        L.append(([(gx - m, gy + q - 0.012), (gx, gy + q + 0.010), (gx + m, gy + q)], 0.010, oc))
+    L += [([(3.98, 0.23), (4.06, 0.12), (4.36, 0.12), (4.46, 0.24), (3.98, 0.23)], 0.012, wh), ([(4.20, 0.23), (4.20, 0.53)], 0.010, wh), ([(4.22, 0.51), (4.40, 0.28), (4.22, 0.28)], 0.012, re)]
+    L.append(([(3.80 + 0.05 * i, 0.075 + 0.028 * (i % 2)) for i in range(18)], 0.011, bl))
+    # a kite, and who has hold of it
+    kx, ky = 5.00, 0.93
+    L += [([(kx - 0.02, ky + 0.17), (kx + 0.11, ky + 0.02), (kx + 0.02, ky - 0.17), (kx - 0.11, ky - 0.02), (kx - 0.02, ky + 0.17), (kx + 0.02, ky - 0.17)], 0.011, re), ([(kx - 0.11, ky - 0.02), (kx + 0.11, ky + 0.02)], 0.010, re)]
+    L.append(([(kx + 0.02 + 0.030 * math.sin(i * 1.5), ky - 0.17 - 0.030 * i) for i in range(9)], 0.008, oc))
+    L.append(([(kx, ky), (kx - 0.10, ky - 0.36), (4.79, 0.27)], 0.006, wh))
+    L += [(_round(4.72, 0.335, 0.055, n=20), 0.010, bl), ([(4.72, 0.28), (4.72, 0.15)], 0.011, bl), ([(4.665, 0.03), (4.72, 0.15), (4.775, 0.03)], 0.011, bl), ([(4.79, 0.27), (4.72, 0.225), (4.655, 0.255)], 0.010, bl)]
+    chalk('pi_kids', 5.2, 1.15, 300, L, 87)
+
+
+def song_words():
+    """every word of the Song in its own letters (data/song.png), one height each: a list of pictures, 0..1, 133 high"""
+    import json
+    d = json.load(open(os.path.join(OUT, '..', 'song.json'), encoding='utf-8'))['lines']
+    im = np.asarray(Image.open(os.path.join(OUT, '..', 'song.png')).convert('L'), np.float32) / 255.0
+    H, W = im.shape
+    out = []
+    for v in d.values():
+        a = im[int(round(v['y'] * H)):int(round((v['y'] + v['h']) * H)), int(v['x'] * W):int((v['x'] + v['w']) * W)]
+        on = np.flatnonzero(a.max(0) > 0.25)
+        for r in np.split(on, np.flatnonzero(np.diff(on) > 42) + 1):      # (from syllable to syllable it is some 26, from word to word 50 and more)
+            if len(r) > 20:
+                out.append(a[:, r[0]:r[-1] + 1])
+    return out
+
+
+def written():
+    """how the scribes of the house write: thirty-two lines of words, each word beginning on a mark (128 marks to a line), so that a page may begin anywhere and leave off
+    behind a word (shaders/cd_page.gdshader). sg_words: for every mark the word's first mark and its last"""
+    rng = np.random.default_rng(417)
+    W = song_words()
+    R, C, N = 64, 32, 128
+    sheet = np.zeros((32 * R, N * C), np.float32)
+    ends = np.zeros((32, N, 3), np.uint8)
+    for row in range(32):
+        at = 0
+        while at < N:
+            left = N - at
+            pick = [w for w in W if math.ceil((w.shape[1] * R / 133.0 + 13) / C) <= left]
+            if not pick:
+                ends[row, at:, 0], ends[row, at:, 1] = at, N - 1
+                break
+            w = pick[rng.integers(len(pick))]
+            k = rng.uniform(0.95, 1.05)                    # (a hand is no machine)
+            ww, hh = max(2, int(w.shape[1] * R / 133.0 * k)), R
+            m = np.asarray(Image.fromarray((w * 255).astype(np.uint8)).resize((ww, hh), Image.LANCZOS), np.float32) / 255.0
+            m = np.roll(m, int(rng.integers(-1, 2)), 0)
+            n = max(1, math.ceil((ww + 13) / C))
+            if n > left:
+                ends[row, at:, 0], ends[row, at:, 1] = at, N - 1
+                break
+            x0 = at * C + 2
+            sheet[row * R:row * R + R, x0:x0 + ww] = np.maximum(sheet[row * R:row * R + R, x0:x0 + ww], m[:, :sheet.shape[1] - x0])
+            ends[row, at:at + n, 0], ends[row, at:at + n, 1] = at, at + n - 1
+            at += n
+    for nm, a in (('sg_lines', (np.clip(sheet, 0, 1) * 255).astype(np.uint8)), ('fl_words', ends)):
+        p = os.path.join(OUT, nm + '.png')
+        Image.fromarray(a).save(p, optimize=True)
+        print(nm, a.shape, os.path.getsize(p) // 1024, 'KB;', len(W), 'words')
+
+
+GILT = (218, 165, 32)
+
+
+def leaves():
+    """the great book in the library, open: two leaves of .62 by .84 m. Burnished paper with gold beaten into its margins; the lines stand in clouds that were left
+    in a ground of gold; on the left a heading in lapis, on the right a picture (the caves of ice, after the hanging in the house's own store)"""
+    from scipy.ndimage import gaussian_filter, distance_transform_edt, binary_dilation
+    PX = 2000
+    w, h = int(0.62 * PX), int(0.84 * PX)
+    W = song_words()
+    rng = np.random.default_rng(1212)
+    lib = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'core', 'materials', 'patterns', 'xanadu')
+
+    def paper(left):
+        g = np.ones((h, w, 3), np.float32) * np.array([226, 208, 170], np.float32)
+        g += soft(h, w, 260, rng)[..., None] * np.array([7, 8, 10], np.float32) + rng.normal(0, 2.0, (h, w, 1))
+        y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+        out = (x if left else w - x) / PX                      # metres from the outer edge
+        e = np.minimum(np.minimum(y, h - y) / PX, out)
+        g -= (np.exp(-e / 0.012) * 26)[..., None] * np.array([.8, 1.0, 1.3], np.float32)
+        inn = 0.62 - out
+        g *= (1 - 0.30 * np.exp(-inn / 0.018))[..., None]        # the gutter
+        thumb = np.exp(-(((out - 0.035) / 0.040) ** 2 + ((h - y) / PX - 0.090) ** 2 / 0.055 ** 2))
+        g -= (thumb * (24 + 8 * soft(h, w, 60, rng)))[..., None] * np.array([.8, 1.0, 1.25], np.float32)
+        return g
+
+    def line(words, high, room):
+        """words set side by side until the room is full, then spread to its width: a mask, 0..1"""
+        k = high / 133.0
+        best = None
+        for _ in range(60):
+            L, tot = [], 0
+            for _ in range(24):
+                q = W[rng.integers(len(W))]
+                ww = int(q.shape[1] * k)
+                if tot + ww + len(L) * 0.30 * high <= room:
+                    L.append(q)
+                    tot += ww
+            s = (room - tot) / max(1, len(L) - 1)
+            if len(L) > 1 and (best is None or abs(s - 0.38 * high) < abs(best[0] - 0.38 * high)):
+                best = (s, L, tot)
+        s, L, tot = best
+        m = np.zeros((high, room), np.float32)
+        x = 0.0
+        for q in L:
+            ww = int(q.shape[1] * k)
+            a = np.asarray(Image.fromarray((q * 255).astype(np.uint8)).resize((ww, high), Image.LANCZOS), np.float32) / 255.0
+            m[:, int(x):int(x) + ww] = np.maximum(m[:, int(x):int(x) + ww], a[:, :room - int(x)])
+            x += ww + s
+        return np.clip((m - 0.25) / 0.5, 0, 1)
+
+    def over(g, m, c):
+        m = m[..., None] if m.ndim == 2 else m
+        return g * (1 - m) + np.asarray(c, np.float32) * m
+
+    def flecks(g, keep, n):
+        im = Image.new('L', (w, h), 0)
+        d = ImageDraw.Draw(im)
+        for _ in range(n):
+            x, y, r = rng.uniform(0, w), rng.uniform(0, h), rng.uniform(1.0, 5.5) ** 1.15
+            a = rng.uniform(0, TAU)
+            d.polygon([(x + r * rng.uniform(.5, 1.2) * math.cos(a + TAU * j / 5), y + r * rng.uniform(.5, 1.2) * math.sin(a + TAU * j / 5)) for j in range(5)], fill=255)
+        m = np.asarray(im, np.float32) / 255.0 * keep
+        return over(g, m, GILT)
+
+    def rules(g, x0, y0, x1, y1):
+        """the frame round a page: from without a blue line, then gold between black hairs, green, gold"""
+        y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+        d = np.maximum(np.maximum(x0 - x, x - x1), np.maximum(y0 - y, y - y1)) + 0.5      # (nought on the frame's inner edge, growing outward)
+        for a, b, c in ((0, 5, GILT), (5, 7, (30, 22, 16)), (7, 12, (20, 98, 84)), (12, 14, (30, 22, 16)), (14, 27, GILT), (27, 29, (30, 22, 16)), (40, 45, (30, 58, 140))):
+            g = over(g, np.clip(d - a, 0, 1) * np.clip(b - d, 0, 1), c)
+        return g
+
+    def flower(d, x, y, r, c, heart):
+        for j in range(5):
+            a = TAU * j / 5 + x
+            d.ellipse([x + r * .62 * math.cos(a) - r * .46, y + r * .62 * math.sin(a) - r * .46, x + r * .62 * math.cos(a) + r * .46, y + r * .62 * math.sin(a) + r * .46], fill=c)
+        d.ellipse([x - r * .26, y - r * .26, x + r * .26, y + r * .26], fill=heart)
+
+    def scroll_(d, path, A, L, S):
+        """along a line of points: a stem of waves L long and A high; in every half wave a tendril that rolls up, with leaves on it and a flower at its heart"""
+        P_ = np.array(path, float)
+        t = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P_, axis=0).T))])
+        dirs = np.gradient(P_, axis=0)
+        dirs /= np.hypot(dirs[:, 0], dirs[:, 1])[:, None]
+        nrm_ = np.stack([-dirs[:, 1], dirs[:, 0]], 1)
+        pts = P_ + nrm_ * (A * np.sin(TAU * t / L))[:, None]
+        d.line([tuple(q * S) for q in pts], fill=255, width=3 * S, joint='curve')
+
+        def leaf(x, y, a, r):
+            c_, s_ = math.cos(a), math.sin(a)
+            q = [(0, 0), (.35, .26), (.7, .24), (1.0, 0), (.7, -.12), (.35, -.16)]
+            d.polygon([((x + (u * c_ - v * s_) * r) * S, (y + (u * s_ + v * c_) * r) * S) for u, v in q], fill=255)
+        n = int(t[-1] / (L / 2))
+        for i in range(n):
+            j = int(np.searchsorted(t, (i + .5) * L / 2))
+            if j >= len(P_):
+                break
+            sg = -1 if i % 2 == 0 else 1                         # (the hollow side of the wave)
+            c = P_[j] + nrm_[j] * sg * A * 0.30
+            R = min(A * 1.02, L * .24)
+            j0 = int(np.searchsorted(t, i * L / 2))
+            a0 = math.atan2(*(pts[min(j0, len(pts) - 1)] - c)[::-1])
+            turn = 1.0 if (dirs[j][0] * nrm_[j][1] - dirs[j][1] * nrm_[j][0]) * sg > 0 else -1.0
+            q = []
+            for m in range(60):
+                f = m / 59.0
+                r = np.hypot(*(pts[min(j0, len(pts) - 1)] - c)) * (1 - f) + R * .30 * f
+                r = min(r, R * (1.25 - .9 * f))
+                an = a0 + turn * f * TAU * 1.12
+                q.append((c[0] + r * math.cos(an), c[1] + r * math.sin(an)))
+                if m % 9 == 5 and m < 52:
+                    leaf(q[-1][0], q[-1][1], an + turn * .9, R * .42)
+            d.line([(x * S, y * S) for x, y in q], fill=255, width=2 * S + 1, joint='curve')
+            for p in range(7):
+                an = TAU * p / 7
+                x, y, r = c[0] + R * .20 * math.cos(an), c[1] + R * .20 * math.sin(an), R * .13
+                d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=255)
+            d.ellipse([(c[0] - R * .09) * S, (c[1] - R * .09) * S, (c[0] + R * .09) * S, (c[1] + R * .09) * S], fill=0)
+
+    def clouds(g, x0, y0, x1, y1, mask):
+        """gold between the lines, and round every word its cloud"""
+        m = mask[y0:y1, x0:x1]
+        dist = distance_transform_edt(m < 0.4)
+        wob = soft(y1 - y0, x1 - x0, 40, rng) * 5.0
+        lobes = gaussian_filter((dist < 15 + wob).astype(np.float32), 3.0)
+        gold = np.clip((0.5 - lobes) * 6 + 0.5, 0, 1)
+        edge = np.exp(-((lobes - 0.5) / 0.13) ** 2)
+        a = g[y0:y1, x0:x1]
+        a = over(a, gold, GILT)
+        # small flowers on the gold, wherever there is room for one
+        free = distance_transform_edt(lobes < 0.5)
+        im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+        d = ImageDraw.Draw(im)
+        taken = []
+        for _ in range(9000):
+            x, y = int(rng.integers(12, x1 - x0 - 12)), int(rng.integers(12, y1 - y0 - 12))
+            if free[y, x] > 15 and all((x - p) ** 2 + (y - q) ** 2 > 46 ** 2 for p, q in taken):
+                taken.append((x, y))
+                flower(d, x, y, 9.5, [(158, 34, 40), (34, 66, 148), (232, 222, 200), (24, 104, 96)][len(taken) % 4], (232, 222, 200) if len(taken) % 4 != 2 else (158, 34, 40))
+                a0 = rng.uniform(0, TAU)
+                for s in (-1, 1):
+                    q = (x + 17 * math.cos(a0 + s * .5), y + 17 * math.sin(a0 + s * .5))
+                    d.ellipse([q[0] - 4.5, q[1] - 4.5, q[0] + 4.5, q[1] + 4.5], fill=(36, 84, 52))
+        a = np.asarray(im, np.float32)
+        a = over(a, edge * 0.75, (60, 42, 22))
+        g[y0:y1, x0:x1] = a
+        return g
+
+    X0, X1 = int(0.090 * PX), int(0.550 * PX)                      # the frame, from the outer edge, on both leaves
+    Y0, Y1 = int(0.085 * PX), int(0.740 * PX)
+    for left in (True, False):
+        g = paper(left)
+        a, b = (X0, X1) if left else (w - X1, w - X0)
+        keep = np.ones((h, w), np.float32)
+        keep[Y0 - 50:Y1 + 50, a - 50:b + 50] = 0
+        # in the margins a scroll in thin gold: a stem that swings, and out of every swing a tendril that rolls itself up round a flower
+        S = 2
+        im = Image.new('L', (w * S, h * S), 0)
+        d = ImageDraw.Draw(im)
+        mid = 40 if left else w - 40
+        scroll_(d, [(mid, 30 + t * (h - 60)) for t in np.linspace(0, 1, 900)], 30, 236, S)
+        scroll_(d, [(110 + t * (w - 220), h - 74) for t in np.linspace(0, 1, 800)], 42, 260, S)
+        wash = np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255.0
+        g = over(g, wash * keep * 0.80, (178, 132, 52))
+        g = flecks(g, keep, 3000)
+        mask = np.zeros((h, w), np.float32)
+        red = np.zeros((h, w), np.float32)
+        P, Hh = 88, 116
+        if left:
+            top = Y0 + 236                                         # beneath the heading
+            col = (b - a - 34) // 2
+            n = (Y1 - top) // P
+            for r in range(n):
+                for c in (0, 1):
+                    x = a + 20 + c * (col + 34)
+                    y = top + r * P - 6
+                    m = line(W, Hh, col - 40)
+                    part = mask if (r * 2 + c) % 9 != 4 else red
+                    part[y:y + Hh, x:x + m.shape[1]] = np.maximum(part[y:y + Hh, x:x + m.shape[1]], m)
+            g = clouds(g, a, top, a + col, Y1, np.maximum(mask, red))
+            g = clouds(g, a + col + 34, top, b, Y1, np.maximum(mask, red))
+            # between the two halves of each verse a strip of lapis
+            g[top:Y1, a + col:a + col + 34] = (26, 48, 118)
+            g[top:Y1, a + col:a + col + 5] = GILT
+            g[top:Y1, a + col + 29:a + col + 34] = GILT
+            im = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8))
+            d = ImageDraw.Draw(im)
+            for r in range(n * 2):
+                flower(d, a + col + 17, top + 22 + r * P // 2, 7, (232, 222, 200) if r % 2 else (170, 40, 44), GILT)
+            # the heading: a field of lapis under a scroll, and in it a long shield of gold with one line
+            hh = 220
+            S = 2
+            band = Image.new('L', ((b - a) * S, hh * S), 0)
+            db = ImageDraw.Draw(band)
+            for y in (36, hh - 36):
+                scroll_(db, [(6 + t * (b - a - 12), y) for t in np.linspace(0, 1, 900)], 26, 150, S)
+            bm = np.asarray(band.resize((b - a, hh), Image.LANCZOS), np.float32) / 255.0
+            q = np.ones((hh, b - a, 3), np.float32) * np.array([24, 44, 116], np.float32) + soft(hh, b - a, 90, rng)[..., None] * 7
+            im.paste(Image.fromarray(np.clip(over(q, bm, GILT), 0, 255).astype(np.uint8)), (a, Y0))
+            d.line([(a, Y0 + hh), (b, Y0 + hh)], fill=GILT, width=9)
+            cx, cy, rw, rh = (a + b) // 2, Y0 + hh // 2, (b - a) // 2 - 58, 66
+            for out_, col_ in ((9, (232, 222, 200)), (5, (30, 22, 16)), (0, GILT)):      # (a shield with three lobes at either end)
+                d.rectangle([cx - rw + 40 - out_, cy - rh - out_, cx + rw - 40 + out_, cy + rh + out_], fill=col_)
+            for out_, col_ in ((9, (232, 222, 200)), (5, (30, 22, 16)), (0, GILT)):
+                for s in (-1, 1):
+                    for dx, dy, r_ in ((rw - 44, -34, 32), (rw - 44, 34, 32), (rw - 12, 0, 40)):
+                        d.ellipse([cx + s * dx - r_ - out_, cy + dy - r_ - out_, cx + s * dx + r_ + out_, cy + dy + r_ + out_], fill=col_)
+            d.rectangle([cx - rw + 40, cy - rh, cx + rw - 40, cy + rh], fill=GILT)
+            g = np.asarray(im, np.float32).copy()
+            m = line(W, 108, int(rw * 1.72))
+            y, x = cy - 42, cx - m.shape[1] // 2
+            halo = np.clip(gaussian_filter((binary_dilation(m > .4, iterations=4)).astype(np.float32), 1.2) * 1.4, 0, 1)
+            sl = (slice(y, y + m.shape[0]), slice(x, x + m.shape[1]))
+            g[sl] = over(over(g[sl], halo, (22, 34, 84)), m, (244, 236, 214))
+            # and over it a crest of fine strokes that runs out into the margin
+            yy = Y0 - 48
+            im = Image.fromarray(np.clip(g, 0, 255).astype(np.uint8))
+            d = ImageDraw.Draw(im)
+            for j in range(33):
+                x = a + 14 + j * (b - a - 28) / 32.0
+                hgt = 34 + 40 * (1 - abs(j - 16) / 16.0) ** 1.4 + (16 if j % 4 == 0 else 0)
+                d.line([(x, yy), (x, yy - hgt)], fill=(30, 58, 140), width=3)
+                if j % 4 == 0:
+                    flower(d, x, yy - hgt - 5, 6.5, (30, 58, 140), GILT)
+                else:
+                    d.ellipse([x - 3, yy - hgt * .6 - 3, x + 3, yy - hgt * .6 + 3], fill=(170, 40, 44) if j % 4 == 2 else GILT)
+            g = np.asarray(im, np.float32).copy()
+        else:
+            pic = Image.open(os.path.join(lib, 'tapestry-caves-of-ice', 'albedo.jpg')).convert('RGB')
+            pw, ph = pic.size
+            pic = pic.crop((int(pw * .046), int(ph * .068), int(pw * .954), int(ph * .932)))
+            pic = pic.filter(ImageFilter.MedianFilter(3)).resize((b - a, int((b - a) * pic.height / pic.width)), Image.LANCZOS)
+            y0 = Y0 + 5 * P + 22                                    # five lines, the picture, and what is left for lines
+            for r in range(5):
+                y = Y0 + r * P + 4
+                m = line(W, Hh, b - a - 44)
+                part = mask if r != 2 else red
+                part[y:y + Hh, a + 22:a + 22 + m.shape[1]] = np.maximum(part[y:y + Hh, a + 22:a + 22 + m.shape[1]], m)
+            y1 = y0 + pic.height
+            n = max(1, (Y1 - y1 - 24) // P)
+            Y2 = y1 + 24 + n * P + 10
+            for r in range(n):
+                y = y1 + 22 + r * P
+                m = line(W, Hh, b - a - 44)
+                mask[y:y + Hh, a + 22:a + 22 + m.shape[1]] = np.maximum(mask[y:y + Hh, a + 22:a + 22 + m.shape[1]], m)
+            g = clouds(g, a, Y0, b, y0 - 14, np.maximum(mask, red))
+            g = clouds(g, a, y1 + 14, b, Y2, mask)
+            a_ = np.asarray(pic, np.float32)
+            l = a_.mean(2, keepdims=True)
+            g[y0:y1, a:b] = np.clip((l + (a_ - l) * 1.18) * 1.06, 0, 255)
+            for q in (y0 - 14, y1):
+                g[q:q + 14, a:b] = GILT
+                g[q + 5:q + 9, a:b] = (30, 58, 140)
+            Yb = Y2
+        g = over(g, mask * 0.94, (28, 20, 16))
+        g = over(g, red * 0.94, (150, 30, 30))
+        g = rules(g, a, Y0, b, Y1 if left else Yb)
+        save('pi_leaf_a' if left else 'pi_leaf_b', g, 88)
+
+
 def yard():
     """the great court's paving, 3.2 m from star to star: red = the pale lines, green = the crosses between the stars, blue = small stones at the hearts. The ground is the
     stars themselves. (Distances, not drawings: an edge is a slope two dots wide, which the shader finds again.)"""
@@ -1788,7 +2222,7 @@ def yard():
 
 MAKE = {
     'fl_yard': yard,
-    'pi_pips': pips, 'pi_vale': vale,
+    'pi_pips': pips, 'pi_vale': vale, 'pi_hop': hop, 'pi_kids': kids, 'sg_lines': written, 'pi_leaf': leaves,
     'pi_fallen': fallen,
     'rg_eye': rug_eye, 'rg_river': rug_river, 'rg_andes': rug_andes, 'rg_still': rug_still, 'bd_tent': band_tent,
     'gl_flame': lambda: window('gl_flame', [(WINE, 1.0), (RUBY, 1.4), (AMBER, 2.2), (HONEY, 2.6), (CLEAR, 1.1)], [(WINE, 2), (RUBY, 2), (AMBER, 1), ('3a0c14', 2)], 21),

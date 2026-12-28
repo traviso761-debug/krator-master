@@ -334,6 +334,7 @@ Z['court'] = {
     'lung': at(-2.2, 33.75, -2.2, 32.6, 'crank') + at(5.6, 33.7, 5, 32.6, 'folded'),
     'guards': at(-5.4, -42.6, 0, -30, 'spear') + at(5.4, -42.6, 0, -30, 'spear') + at(-6.2, 21.2, 0, 0, 'spear') + at(6.2, 21.2, 0, 0, 'spear') + at(-50.2, -6.2, -40, 0, 'spear') + at(50.2, 6.2, 40, 0, 'spear'),
     'fountain': ring(7, 0, .2, 6.1, 'behind|folded|wait', 12),
+    'hop': at(-26.4, 7.35, -26.4, 9.2, 'hop') + at(-25.0, 6.1, -26.4, 7.4, 'cheer|wait|talk') + at(-27.95, 8.5, -26.4, 7.3, 'talk|cheer|wait'),
     'stroll': pair(-13.0, -26.4, 1, .4) + pair(14.6, 24.2, .4, 1) + pair(27.6, -13.4, 1, .1) + pair(-27.0, 12.4, .8, 1) + at(-9.2, -36.6, -9.4, -38.6, 'wait') + at(9.6, -36.6, 9.4, -38.6, 'folded') + at(0, -25.6, 0, -31, 'behind') + pair(38.4, -34.0, 1, -.4) + pair(-40.6, 33.0, .2, 1),
     'trees': ring(5, -28.6, -28.5, 5.02, 'sit|sittalk|sit|doze', 22, True, True) + ring(5, 28.6, -28.5, 5.02, 'sittalk|sit', 82, True, True) + _but(ring(5, -28.6, 26.2, 5.02, 'sit|sittalk', -22, True, True), 0, 4) + _but(ring(5, 28.6, 26.2, 5.02, 'sit|sittalk', 112, True, True), 2, 3),
     'garden': at(-22.0, -42.9, -22, -45, 'water') + at(30.4, -42.9, 30.4, -45, 'plant') + at(-36.0, -1.9, -36, -4, 'plant') + at(33.0, 5.0, 33, 3, 'water') + at(-41.6, 5.0, -41.6, 3, 'plant') + at(24.2, -34.6, 26.4, -31.4, 'plant'),

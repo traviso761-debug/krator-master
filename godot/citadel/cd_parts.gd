@@ -682,6 +682,69 @@ static func finial(k: Cd, h := 1.6, key := G, wheel := true) -> String:
 
 # ------------------------------------------------------------------ the table
 ## something to eat: what in pilaf, birds, fruit, sweets, bread, melon, soup, nuts: a dish of it r across at y = 0
+## what grows on trees and in beds, each in its own shape: the half outline of it (its breadth 1), from under it over its side to its stalk; and how it differs from its neighbour
+const FRUIT := {
+	"pome": [[0.0, -0.60], [0.20, -0.78], [0.50, -0.82], [0.85, -0.50], [1.0, 0.02], [0.93, 0.44], [0.66, 0.75], [0.38, 0.78], [0.15, 0.62], [0.0, 0.50]],
+	"orange": [[0.0, -0.93], [0.36, -0.90], [0.74, -0.64], [0.98, -0.16], [0.95, 0.30], [0.66, 0.70], [0.28, 0.88], [0.0, 0.87]],
+	"plum": [[0.0, -1.10], [0.40, -1.02], [0.80, -0.66], [0.99, -0.08], [0.92, 0.44], [0.62, 0.86], [0.26, 1.02], [0.10, 0.96], [0.0, 0.90]],
+	"onion": [[0.0, -0.74], [0.26, -0.74], [0.78, -0.50], [1.0, -0.06], [0.88, 0.34], [0.50, 0.66], [0.19, 0.92], [0.09, 1.26], [0.14, 1.46], [0.0, 1.42]],
+	"root": [[0.0, -1.70], [0.05, -1.25], [0.22, -0.90], [0.74, -0.52], [1.0, -0.02], [0.86, 0.44], [0.42, 0.68], [0.22, 0.74], [0.18, 0.98], [0.0, 1.0]],
+	"pear": [[0.0, -0.72], [0.34, -0.80], [0.82, -0.54], [1.0, -0.10], [0.88, 0.34], [0.58, 0.78], [0.42, 1.10], [0.20, 1.28], [0.0, 1.26]],
+	"saff": [[0.0, -1.24], [0.14, -1.12], [0.52, -0.84], [0.92, -0.32], [0.98, 0.16], [0.70, 0.70], [0.26, 1.02], [0.14, 1.18], [0.0, 1.22]],
+	"green": [[0.0, -1.08], [0.14, -1.0], [0.60, -0.76], [0.95, -0.26], [0.97, 0.20], [0.66, 0.70], [0.20, 0.98], [0.0, 1.04]],
+	"bread": [[0.0, -0.46], [0.66, -0.48], [0.95, -0.30], [1.0, -0.02], [0.84, 0.28], [0.46, 0.48], [0.0, 0.52]],
+	"crust": [[0.0, -0.46], [0.66, -0.48], [0.95, -0.30], [1.0, -0.02], [0.84, 0.30], [0.46, 0.52], [0.0, 0.56]],
+	"nut": [[0.0, -0.96], [0.62, -0.80], [0.98, -0.20], [0.95, 0.30], [0.54, 0.84], [0.10, 1.10], [0.0, 1.12]],
+	"melon": [[0.0, -0.90], [0.40, -0.86], [0.82, -0.52], [1.0, 0.0], [0.86, 0.48], [0.46, 0.84], [0.12, 0.88], [0.0, 0.84]]}
+const TONE := {"pome": ["", "2", "", "3", "2", ""], "plum": ["", "", "2"], "onion": ["", "2", ""], "pear": ["", "2"], "orange": ["", "2", ""]}
+
+
+## one of them, s its half breadth, its middle at c, turned as `lie` says; j says which of its kind (no two of a tree are of one colour)
+static func fruit(p: Cd, what: String, c: Vector3, s: float, j := 0, lie := Basis.IDENTITY, seg := 12) -> void:
+	var prof := PackedVector2Array()
+	var full: float = s * (1.0 + 0.06 * sin(j * 2.9))
+	var high: float = s * (1.0 + 0.08 * sin(j * 1.7 + 1.0))
+	for q: Array in FRUIT[what]:
+		prof.append(Vector2(float(q[0]) * full, float(q[1]) * high))
+	var tones: Array = TONE.get(what, [""])
+	p.push(Transform3D(lie * (Basis.from_scale(Vector3(1.28, 1.0, 0.84)) if what == "crust" else Basis.IDENTITY), c))
+	p.lathe("food." + what + str(tones[j % tones.size()]), prof, seg)
+	match what:
+		"pome", "plum", "pear":
+			var y0: float = prof[prof.size() - 1].y
+			p.tube("bark.c", PackedVector3Array([Vector3(0, y0 - s * 0.05, 0), Vector3(s * 0.05, y0 + s * 0.26, 0), Vector3(s * 0.17, y0 + s * 0.50, s * 0.04)]), [s * 0.040, s * 0.032, s * 0.052], 5, true)
+		"orange":
+			p.lathe("food.leaf", PackedVector2Array([Vector2(s * 0.17, high * 0.868), Vector2(s * 0.11, high * 0.915), Vector2(0.0, high * 0.905)]), 6)
+	p.pop()
+
+
+## n of them heaped: each comes to lie where it lies lowest, inside `wide` across and over the level y
+static func heaped(p: Cd, what: String, n: int, wide: float, y: float, s: float, seed_: int, seg := 12) -> void:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var squat: float = {"bread": 0.52, "crust": 0.54, "onion": 0.86}.get(what, 0.92)
+	var lain: Array = []
+	for i in n:
+		var r := s * g.randf_range(0.90, 1.10)
+		var best := Vector3(0, INF, 0)
+		for t in 70:
+			var a := g.randf() * TAU
+			var d := sqrt(g.randf()) * maxf(0.01, wide * 0.5 - r * 0.9)
+			var c := Vector3(cos(a) * d, y + r * squat, sin(a) * d)
+			for q: Array in lain:
+				var o: Vector3 = q[0]
+				var h := Vector2(c.x - o.x, c.z - o.z).length()
+				var R := (r + float(q[1])) * 0.94
+				if h < R:
+					c.y = maxf(c.y, o.y + squat * sqrt(R * R - h * h))
+			if c.y + d * 0.10 < best.y + Vector2(best.x, best.z).length() * 0.10:
+				best = c
+		lain.append([best, r])
+		var roll := g.randf_range(0.0, 1.0) if what not in ["bread", "crust"] else 0.12
+		var lie := Basis(Vector3(cos(i * 2.4), 0, sin(i * 2.4)), roll * (1.9 if what in ["root", "pear", "saff", "onion"] else 1.0)) * Basis(Vector3.UP, g.randf() * TAU)
+		fruit(p, what, best, r, i, lie, seg)
+
+
 static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 	var nm := "dish_%s_%s_%d" % [what, ware, int(r * 100)]
 	if k.has_part(nm):
@@ -733,9 +796,7 @@ static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 					var s := r * g.randf_range(0.17, 0.21)
 					var c := Vector3(cos(a) * r * float(lv[1]), 0.045 + s + r * float(lv[2]) * 1.5, sin(a) * r * float(lv[1]))
 					var kd: String = kinds[g.randi() % kinds.size()]
-					p.ball(kd, c, s, 9, 0.94 if kd != "food.pear" else 1.2)
-					if kd == "food.pome":
-						turn(p, kd, [[s * 0.16, s * 0.86], [s * 0.20, s * 1.0], [s * 0.30, s * 1.16]], 6, c)
+					fruit(p, kd.substr(5), c, s, j + int(float(lv[2]) * 40.0), Basis(Vector3(cos(a * 3.0), 0, sin(a * 3.0)), g.randf_range(0.0, 0.8)), 9)
 		"sweets":      # a tray of thin leaves and honey, cut into lozenges
 			p.lathe("food.crust", PackedVector2Array([Vector2(r * 0.70, 0.030), Vector2(r * 0.70, 0.046), Vector2(0.0, 0.046)]), 28)
 			for i in range(-7, 8):

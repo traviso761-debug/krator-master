@@ -734,20 +734,42 @@ static func _river(z: Node3D, q: Vector2, still: String, falls: String, id: Stri
 		k.loft("cal", [[Cd.ring(48, r * 0.16), -r * 0.62], [Cd.fluted(r * 0.55, 12, 0.03, 0.0, 4, true), -r * 0.42], [Cd.fluted(r * 0.92, 12, 0.05, 0.0, 4, true), -r * 0.12], [Cd.fluted(r, 12, 0.055, 0.0, 4, true), 0.0]])
 		k.band("gilt", Cd.fluted(r * 1.01, 12, 0.055, 0.0, 4, true), Cd.fluted(r * 0.93, 12, 0.055, 0.0, 4, true), 0.004)
 		k.flat(still, Cd.fluted(r * 0.94, 12, 0.055, 0.0, 4, true), -0.012)
-		var y1: float = (float(ys[j + 1]) if j < 4 else 0.52) - y
-		for i in 7:      # (a stream from the tip of every lobe on this side)
+		var y1: float = (float(ys[j + 1]) - 0.012 if j < 4 else 0.395) - y
+		for i in 7:      # (from the tip of every lobe on this side, and into the next bowl: not on its rim)
 			var an := PI * i / 6.0
-			var d2 := Vector3(cos(an), 0, sin(an))
-			var w := (0.016 + 0.007 * j) * (1.35 if i % 2 == 0 else 0.9)
-			var pts := PackedVector3Array([d2 * (r * 0.97) + Vector3(0, 0.012, 0), d2 * (r * 1.055) + Vector3(0, 0.0, 0), d2 * (r * 1.055 + 0.035) + Vector3(0, -0.07, 0)])
-			var g := sqrt(0.10 / maxf(0.2, -y1))
-			for f: float in [0.35, 0.7, 1.0]:
-				pts.append(d2 * (r * 1.055 + 0.035 + 0.35 * g * sqrt(f)) + Vector3(0, lerpf(-0.07, y1, f), 0))
-			k.tube(falls, pts, [w * 1.8, w * 1.6, w * 1.2, w, w * 0.9, w * 1.1], 7)
+			var g := 0.20 * sqrt(0.10 / maxf(0.2, -y1))
+			if id == "honey":      # comes broad over the lip, draws out as it falls, and lays itself in rings where it arrives
+				var d2 := Vector3(cos(an), 0, sin(an))
+				var w := (0.0115 + 0.0030 * j) * (1.2 if i % 2 == 0 else 0.9)
+				var pts := PackedVector3Array([d2 * (r * 0.95) + Vector3(0, 0.006, 0), d2 * (r * 1.045) + Vector3(0, 0.0, 0), d2 * (r * 1.045 + 0.022) + Vector3(0, -0.05, 0)])
+				var wide := [w * 3.0, w * 2.7, w * 2.1]
+				for f: float in [0.08, 0.2, 0.4, 0.7, 1.0]:
+					pts.append(d2 * (r * 1.045 + 0.022 + g * sqrt(f)) + Vector3(0, lerpf(-0.05, y1 + 0.03, f), 0))
+					wide.append(w * lerpf(1.7, 0.62, sqrt(f)))
+				k.tube(falls, pts, wide, 7)
+				var foot := d2 * (r * 1.045 + 0.022 + g) + Vector3(0, y1, 0)
+				var coil := PackedVector3Array()
+				for o in 25:
+					var u := o / 24.0
+					coil.append(foot + Vector3(cos(u * TAU * 2.6 + i), 0, sin(u * TAU * 2.6 + i)) * lerpf(w * 3.6, w * 0.6, u) + Vector3(0, w * 0.5 + u * 0.028, 0))
+				k.tube(falls, coil, w * 0.72, 5)
+				continue
+			for h in 3:      # threads: one from the tip, a thinner one from either side of it, smooth at first and then in beads
+				var an2: float = an + [0.0, -0.052, 0.047][h]
+				var d2 := Vector3(cos(an2), 0, sin(an2))
+				var w: float = (0.0066 + 0.0015 * j) * [1.25 if i % 2 == 0 else 0.95, 0.52, 0.44][h]
+				var lip := r * (1.045 if h == 0 else 1.030)
+				var pts := PackedVector3Array([d2 * (r * 0.95) + Vector3(0, 0.004, 0), d2 * lip + Vector3(0, -0.002, 0), d2 * (lip + 0.020) + Vector3(0, -0.045, 0)])
+				var wide := [w * 2.3, w * 1.9, w * 1.35]
+				for e in 9:
+					var f := (e + 1) / 9.0
+					pts.append(d2 * (lip + 0.020 + g * sqrt(f)) + Vector3(0, lerpf(-0.045, y1, f), 0))
+					wide.append(w * lerpf(1.2, 0.66, sqrt(f)) * (1.0 + 0.34 * f * sin(e * 2.4 + i * 1.7 + h * 2.1 + j)))
+				k.tube(falls, pts, wide, 6 if h == 0 else 4)
 		k.pop()
 	# the spring: a gilt mouth
 	k.put(k.wheel_part("gilt", 8, 0.25), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.42), Vector3(0, 6.1, -1.55)))
-	k.tube(falls, PackedVector3Array([Vector3(0, 6.05, -1.5), Vector3(0, 5.95, -1.25), Vector3(0, 5.5, -1.02), Vector3(0, 5.0, -0.96)]), [0.045, 0.05, 0.05, 0.07], 8)
+	k.tube(falls, PackedVector3Array([Vector3(0, 6.05, -1.5), Vector3(0, 6.0, -1.32), Vector3(0, 5.84, -1.14), Vector3(0, 5.5, -1.02), Vector3(0, 5.2, -0.97), Vector3(0, 4.985, -0.955)]), [0.034, 0.033, 0.030, 0.024, 0.020, 0.018] if id != "honey" else [0.042, 0.040, 0.036, 0.022, 0.015, 0.013], 9)
 	# the basin
 	var rim := PackedVector2Array()
 	var ins := PackedVector2Array()
@@ -775,7 +797,7 @@ static func _river(z: Node3D, q: Vector2, still: String, falls: String, id: Stri
 	z.omni((k.xf as Transform3D) * Vector3(0, 4.4, 2.2), WARM, 1.5, 9.0, {"role": "eve", "by": 0.45, "gi": 1.0, "fog": 0.4, "spec": 1.2, "name": "River_" + id})
 	z.thing({"id": "dome.river." + id, "p": (k.xf as Transform3D) * Vector3(0, 0.7, 2.4), "kind": "use", "reach": 2.6})
 	if id == "milk":
-		k.put(Cats.cat(k, "sits", 1), Transform3D(Basis(Vector3.UP, PI + 0.24), Vector3(1.15, 0.0, 3.02)))
+		k.put(Cats.cat(k, "sits", 1), Transform3D(Basis(Vector3.UP, PI + 1.42), Vector3(1.15, 0.0, 3.02)))
 		z.thing({"id": "dome.cat", "p": (k.xf as Transform3D) * Vector3(1.15, 0.25, 3.02), "kind": "look", "reach": 2.4})
 	k.pop()
 

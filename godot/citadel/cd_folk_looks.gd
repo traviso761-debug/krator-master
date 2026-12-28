@@ -107,11 +107,14 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	var b: String = K["b"]
 	if b == "":
 		b = sex if sex != "" else ("m" if g.randf() < 0.55 else "f")
-	var f := b == "f"
+	var boy := kind == "child" and b == "m"
+	if kind == "child":      # (children are drawn out of the women's pieces, boys and girls: cd_folk.gd body "c")
+		b = "c"
+	var f := b != "m" and b != "s"
 	var faces: Array = K.get("facef" if f else "face", ["f_scout", "f_bronze", "f_bone"] if f else ["bronze", "scout", "bone", "bronze", "scout"])
 	var o := {"kind": kind, "n": n, "b": b, "face": faces[n % faces.size()] if faces.size() < 4 else faces[(n * 2 + int(g.randf() * 2.0)) % faces.size()]}
 	o["wear"] = _pick(K.get("wearm", K["wear"]) if not f else K["wear"], g.randf())
-	o["hat"] = _pick(K.get("hat", ""), g.randf())
+	o["hat"] = _pick(K.get("hat", ""), g.randf()) if not boy else "cap"
 	var grey: bool = g.randf() < float(K.get("old", 0.0)) if age < 0.0 else age > 52.0
 	o["beard"] = ""
 	if not f and g.randf() < float(K.get("beard", 0.0)):

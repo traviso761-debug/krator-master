@@ -27,6 +27,10 @@ static func v2(x: float, y: float) -> Vector2:
 
 static func build(z: Node3D) -> void:
 	_hub(z)
+	(z.k as Cd).push(Transform3D(Basis.IDENTITY, Vector3(2.72, 0.0, -7.66)))
+	preload("res://citadel/cd_traces.gd").felts(z.k, -1.0)
+	(z.k as Cd).pop()
+	z.thing({"id": "wheel.felts", "p": Vector3(2.72, 0.12, -7.55), "kind": "look", "reach": 2.4})
 	_gold(z)
 	_saffron(z)
 	_green(z)

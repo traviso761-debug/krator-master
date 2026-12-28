@@ -242,6 +242,10 @@ static func _part(z: Node3D, rid: String, xs: Array, which: int) -> void:
 		z.thing({"id": "spine.river", "p": Vector3(-59.0, 2.0, ZC + A - 0.1), "kind": "look", "reach": 2.6})
 		z.thing({"id": "spine.tiles", "p": Vector3(-57.0, 0.81, ZC + A - 0.02), "kind": "look", "reach": 2.2})
 		z.thing({"id": "spine.town", "p": Vector3(-27.5, 2.3, ZC + A - 0.1), "kind": "look", "reach": 2.6})
+		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(-26.40, 0.0, ZC + A)))      # (under the piece of lime that is off)
+		preload("res://citadel/cd_traces.gd").mason(k, 2.70)
+		k.pop()
+		z.thing({"id": "spine.mason", "p": Vector3(-26.92, 0.34, ZC + A - 0.62), "kind": "look", "reach": 2.2})
 	if which == 1:
 		z.thing({"id": "spine.crossing", "p": Vector3(0.0, 0.4, ZC), "kind": "look"})
 		z.thing({"id": "spine.woman", "p": Vector3(13.15, 2.3, ZC + A - 0.1), "kind": "look", "reach": 2.6})

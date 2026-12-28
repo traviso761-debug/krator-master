@@ -62,7 +62,7 @@ static func _sweet(z: Node3D) -> void:
 	z.omni(Vector3(MID.x, 0.45, MID.y), Color(1.0, 0.74, 0.46), 1.1, 6.0, {"nogi": false, "spec": 0.2, "fog": 0.6})
 	_palace(z, k)
 	for q: Array in [[0.0, 0.0, 1.0], [-0.9, 0.0, 0.7], [0.9, 0.0, 0.7]]:      # (what it gives to the room)
-		z.omni(Vector3(MID.x + float(q[0]), BOARD + 0.85, MID.y), Color(1.0, 0.80, 0.56), 0.85 * float(q[2]), 9.0, {"nogi": q[0] != 0.0, "spec": 0.15, "fog": 0.5, "size": 0.4, "shadow": q[0] == 0.0})
+		z.omni(Vector3(MID.x + float(q[0]), BOARD + 0.85, MID.y), Color(1.0, 0.80, 0.56), 1.30 * float(q[2]), 9.0, {"nogi": q[0] != 0.0, "spec": 0.15, "fog": 0.5, "size": 0.4, "shadow": q[0] == 0.0})
 	z.thing({"id": "kitchen.sugar", "p": Vector3(MID.x, 1.2, MID.y), "kind": "look", "reach": 4.0})
 	z.thing({"id": "kitchen.sugar.room", "p": Vector3(MID.x + 0.62, 1.15, MID.y + 0.44), "kind": "look", "reach": 2.2})
 	# the cones: a hundred, on three steps along two walls

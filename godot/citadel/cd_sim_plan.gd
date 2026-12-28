@@ -335,7 +335,7 @@ const PEOPLE := [
 	["visitor", "from the town", 12, "", "towns", "town", "town", 0.0, {
 		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll+court.iwan.w+court.iwan.e+gate.wheel.w; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.stroll+court.fountain+court.trees+court.arcade.e+gate.wheel.e; 16.20 HOME; 18.30 EAT; 21.30 SLEEP"}],
 	["child.town", "from the town", 3, "", "child", "town", "town", 0.0, {
-		"*": "8 EAT; 9.40 FREE court.fountain+court.stroll; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.fountain+court.stroll+court.trees; 16.20 HOME; 18.30 EAT; 20 SLEEP"}],
+		"*": "8 EAT; 9.40 FREE court.hop; 11.20 FREE court.fountain+court.stroll; 12 PACK court.trees+court.arcade.e; 12.40 FREE court.hop; 14.50 FREE court.fountain+court.stroll+court.trees; 16.20 HOME; 18.30 EAT; 20 SLEEP"}],
 	# (they have been sent for, and wait their way from the room with the sundial to the one where the light goes over the wall: the waiting wing's own people, PLAN.md section 7)
 	["caller", "who has been sent for", 11, "", "caller", "town", "town", 0.0, {
 		"*": "7 EAT; 9.10 DUTY waiting.loggia+waiting.felt+waiting.tile*50; 12.10 PACK waiting.tile+waiting.felt; 12.50 DUTY waiting.tile+waiting.cabinet+waiting.glass*65; 16.10 HOME; 18.30 EAT; 21.20 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],

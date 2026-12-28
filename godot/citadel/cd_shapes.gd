@@ -5,14 +5,14 @@ extends RefCounted
 
 ## what has no shape one could draw a line round, a floor, a wall, a view, the light: it is marked where it is, and that is all
 const BARE := {
-	"court": "stone blank tree.# portal.# iwan.# bluewall.# company.wall",
+	"court": "stone blank hop tree.# portal.# iwan.# bluewall.# company.wall",
 	"gate": "beast.# lake tongue face sleeper throat kiosk.# walk.#",
 	"talar": "tree.# stair makers.# nine eight ceiling lip",
 	"decree": "reign.# floor steps train screens back net @Draw@a@finger@along@the@threads",
 	"waiting": "panes tiles spoons",
 	"feast": "floor horns tracks green",
 	"spine": "window crossing river tiles town woman sea dark",
-	"wheel": "water mirrors",
+	"wheel": "water mirrors body",
 	"sultan": "ring stars year",
 	"divan": "eye",
 	"cups": "halves",
@@ -32,7 +32,7 @@ const BARE := {
 	"seals": "wax.flood maps.lines maps.table maps.snow vault",
 	"vizier": "ante.hall ante.column court.garden court.places divan.shadow divan.line_red divan.walls clerks.ceiling table.cloth table.regrets table.windows bed.crack ledgers.line ledgers.empty ante.bench",
 	"bath": "stars leaves hours font jar pool.water pool.edge pool.windows jar.seat.# cold",
-	"yard": "laundry.walls gate curtain granary.dunes meadow.shells",
+	"yard": "laundry.walls families.chalk gate curtain granary.dunes meadow.shells",
 	"night": "pool belly sand tower measure walk @Lean@in@between",
 	"rills": "lamps tree tree2 fish",
 	"forest": "gate leat lie.2",

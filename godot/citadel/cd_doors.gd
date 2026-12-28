@@ -79,7 +79,7 @@ const FACE := {
 	"mint.count": ["stud", "wd.#2a463d", "iron"], "mint.office": ["stud", "wd.#2a463d", "bron"], "mint.press": ["clad", "fe.b", "iron"],
 	"seals.hall": ["stud", "wd.#743c2c", "bron"], "seals.maps": ["lac", "0f4c50", 0], "seals.wax": ["plank", "wd.#5d8078"],
 	"vizier.ante": ["tin", 5], "vizier.court": ["tin", 2], "vizier.divan": ["tin", 4], "vizier.study": ["tin", 0], "vizier.ledgers": ["tin", 3], "vizier.table": ["tin", 1], "vizier.bed": ["tin", 2],
-	"vizier.clerks": ["plank", "wd.#43536b"],
+	"vizier.clerks": ["plank", "wd.#40584d"],
 	"bath.dress": ["clad", "copp.k", "bron"], "bath.warm": ["clad", "copp.k", "bron"], "bath.hot": ["clad", "copp.k", "bron"], "bath.cold": ["clad", "tin", "bron"], "bath.pool": ["clad", "copp.k", "gilt.2"],
 	"gate.ward_e": ["stud", "wd.#4a2620", "iron"], "gate.ward_w": ["stud", "wd.#4a2620", "iron"],
 	"yard.yard": ["plank", "oak"], "yard.granary": ["plank", "wd.#7c5522"], "yard.laundry": ["plank", "wd.#4f6b84"], "yard.families": ["plank", "wd.#7d4a3a"],
@@ -766,10 +766,20 @@ func _hand(d: Dictionary) -> bool:
 	return true
 
 
+## for a picture: the door nearest to p (in the world) is propped open, or no longer
+func prop(p: Vector3, open := true) -> String:
+	var best: Dictionary = {}
+	for d in list:
+		if best.is_empty() or (d["mid"] as Vector3).distance_to(p) < (best["mid"] as Vector3).distance_to(p):
+			best = d
+	best["propped"] = open
+	return "%s, %.2f m from there" % [best["mid"], (best["mid"] as Vector3).distance_to(p)]
+
+
 ## how it stands when nobody is about
 func _by_itself(d: Dictionary) -> float:
 	var h: float = host.get("sim_hour")
-	return 1.0 if d["stay"] and d["whole"] and h >= DAY.x and h < DAY.y else 0.0
+	return 1.0 if d["stay"] and d["whole"] and h >= DAY.x and h < DAY.y or d.get("propped", false) else 0.0
 
 
 func _stand(d: Dictionary, e: float) -> void:
