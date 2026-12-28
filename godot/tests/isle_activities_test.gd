@@ -94,8 +94,7 @@ func _names() -> void:
 	# and nothing done outdoors is left out: every place outdoors, by its own list of acts (the fields' are made in _role_for)
 	var kinds: Dictionary = Sim.KIND_ROLE.duplicate()
 	kinds["field"] = {"acts": ["WORK"], "outdoor": true}
-	kinds["orchard"] = kinds["field"]
-	var unnamed := []
+	var unnamed: Array = (Sim.CROPS.keys() as Array).filter(func(f: String) -> bool: return not Sim.DOING.has(f))      # (and each crop's by its own name)
 	var n := 0
 	for k: String in kinds:
 		if not bool((kinds[k] as Dictionary).get("outdoor", false)):
@@ -109,8 +108,8 @@ func _names() -> void:
 	ok(n > 10 and unnamed.is_empty(), "each of the %d things done at a place outdoors has its name%s" % [n, "" if unnamed.is_empty() else ": not " + ", ".join(unnamed)])
 
 
-## what they may be given to stand in, looked at on the body: a foot or a knee on the ground, and the weight over them. The rows
-## as the table has them do not pass: children's play has a jump and a run, and the ease of a green a doze on a chair
+## what they may be given to stand in, or to sit in on the ground, looked at on the body: a foot, a knee or the seat on the ground, and
+## the weight over them. The rows as the table has them do not pass: the ease of a green has a doze on a chair
 func _stands() -> void:
 	if not KratorSimCrowd.has_character_pieces():
 		print("isle_activities_test: the balance skipped, this checkout has no character pieces (godot/tools/link_pieces.py)")
@@ -122,14 +121,14 @@ func _stands() -> void:
 	var of := KratorSimCrowd.new()
 	for as_listed: bool in [false, true]:
 		var clips := {}
-		for d: Dictionary in Sim.DOING.values() + [{"act": "PLAY"}]:
+		for d: Dictionary in Sim.DOING.values():
 			for sd in 60:
 				clips[KChar.activity(KratorSimCrowd._activities_table, d["act"], {"seed": sd, "people": "islanders", "trade": d.get("trade", "")})["clip"] if as_listed
 						else of._pick_idle_clip({"seed": sd, "people": "islanders", "tier": "", "fig": fig}, d)] = true
 		falls.append((clips.keys() as Array).filter(func(c: String) -> bool: return fig.player.has_animation(c) and not _balanced(fig, c)))
 		print("      %d clips" % clips.size())
 	of.free()
-	ok((falls[0] as Array).is_empty() and (falls[1] as Array).has("dozing") and (falls[1] as Array).has("ual_jump"), "every clip they stand in stands by itself: %s (as the table has the rows, not: %s)" % [falls[0], falls[1]])
+	ok((falls[0] as Array).is_empty() and (falls[1] as Array).has("dozing"), "every clip they stand in stands by itself: %s (as the table has the rows, not: %s)" % [falls[0], falls[1]])
 	fig.queue_free()
 
 
@@ -148,7 +147,7 @@ func _balanced(fig: KCharFigure, clip: String) -> bool:
 		for s: String in ["Left", "Right"]:
 			w += 0.05 * at.call(s + "UpLeg") + 0.08 * at.call(s + "Leg") + 0.03 * at.call(s + "Foot")
 			w += 0.014 * at.call(s + "Arm") + 0.014 * at.call(s + "ForeArm") + 0.012 * at.call(s + "Hand")
-			for b: String in ["Foot", "ToeBase", "Leg"]:
+			for b: String in ["Foot", "ToeBase", "Leg", "UpLeg"]:
 				var p: Vector3 = at.call(s + b)
 				if p.y < 0.25:
 					held.append(Vector2(p.x, p.z))

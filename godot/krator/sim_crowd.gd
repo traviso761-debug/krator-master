@@ -65,7 +65,7 @@ const STANCES := ["idle_5", "idle_8", "idle_10", "idle_13", "idle_14"]
 ## Clips that throw the arms up over the head: nobody does one with a load in the hand (a stretch, with a full sack at arm's length)
 const ARMS_UP := [
 	"stretch", "cheer", "cheer_hands_up", "cheer_rally", "cflit_semaphore_wave", "invoke_arms_raised", "voth_solstice_heart_offering",
-	"xp_rift_cast",
+	"xp_rift_cast", "islander_conch_pu_blast",
 ]
 
 # Shared per-body data cache so spawning 30+ KCharFigures parses kit.json & anims.glb only ONCE per sex!
