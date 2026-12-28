@@ -54,6 +54,16 @@ static func present(meta: Dictionary) -> bool:
 
 ## the case built and seated under `parent`; false if the case is not in the checkout
 func build(parent: Node3D, meta: Dictionary) -> bool:
+	if not build_shell(parent, meta):
+		return false
+	dress()
+	return true
+
+
+## the building alone, its rooms' light and its solids: safe on a worker while `parent` is outside the tree (the open world's
+## mount, xanadu/xa_longsong_mount.gd). `dress` then puts in its props, its Vault and its ramps: with `defer_figures` the
+## Vault's sealed ones wait for its `spawn_next` on the main thread, and it is a worker's too
+func build_shell(parent: Node3D, meta: Dictionary) -> bool:
 	M = meta
 	if not present(M):
 		return false
@@ -83,20 +93,28 @@ func build(parent: Node3D, meta: Dictionary) -> bool:
 	parent.add_child(node)
 	if not imeta.is_empty():
 		KInteriorsLight.setup_monastery(node, imeta)
-		KInteriorsLight.set_room_ambient(node, true)
+		# the rooms' light as emission, never set_room_ambient: where SDFGI is on (the high tier, a discrete card) the engine
+		# puts its own ambient in place of a surface's IRRADIANCE, and in a closed room that is near black
+		KInteriorsLight.set_room_ambient(node, false)
 	KratorWorldStream.collide_case(node)
 	_build_meadow_mask()
 	_setup_lamp_pool()
+	stats["ms"] = Time.get_ticks_msec() - t0
+	return true
+
+
+func dress(defer_figures := false) -> void:
+	var t0 := Time.get_ticks_msec()
 	props = MonasteryProps.new()
 	stats["props"] = props.call("build", node)
 	vault = MonasteryVault.new()
+	vault.set("defer_figures", defer_figures)
 	stats["vault"] = vault.call("build", node)
 	stats["ramps"] = MonasteryRamps.new().build(node)
 	var items := node.get_node_or_null("Items")
 	stats["items"] = items.get_child_count() if items != null else 0
 	stats["rooms"] = (imeta.get("rooms", []) as Array).size()
-	stats["ms"] = Time.get_ticks_msec() - t0
-	return true
+	stats["ms"] = int(stats["ms"]) + Time.get_ticks_msec() - t0
 
 
 ## the case's terrain grid (world.json terrain.grid: 2 m cells, row j column i from x0, z0), for `terrain_h`
@@ -730,7 +748,7 @@ func _update_lamp_pool(eye_world: Vector3, sun_up: float) -> void:
 			var rc: Dictionary = rc_v
 			chosen.append({
 				"pos": rc["reg_pos"], "color": rc["color"], "energy": float(rc["energy"]),
-				"range": float(rc["range"]), "shadow": bool(rc.get("shadow", false)),
+				"range": float(rc["range"]), "shadow": bool(rc.get("shadow", false)), "lamp": str(rc.get("kind", "")) == "lamp",
 			})
 	else:
 		var o_cand := []
@@ -765,7 +783,8 @@ func _update_lamp_pool(eye_world: Vector3, sun_up: float) -> void:
 			ol.omni_range = float(c["range"])
 			ol.omni_attenuation = 0.92 if in_vault else 1.55
 			ol.light_specular = 0.14 if in_vault else 0.03
-			ol.light_cull_mask = (KInteriorsLight.INDOOR_LAYER | 1) if in_vault else KInteriorsLight.INDOOR_LAYER
+			# a room's lamps light its people too (they are on layer 1); a window's fill, 15 m of it, would show on the walls outside
+			ol.light_cull_mask = (KInteriorsLight.INDOOR_LAYER | 1) if in_vault or bool(c.get("lamp", false)) else KInteriorsLight.INDOOR_LAYER
 			ol.shadow_enabled = bool(c.get("shadow", false))
 			ol.visible = true
 		else:

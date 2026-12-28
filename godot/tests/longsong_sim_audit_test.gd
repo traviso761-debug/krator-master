@@ -7,6 +7,7 @@ extends SceneTree
 ## The audit steps the people a sim minute at a time on the sky's clock (as oidong.gd does each frame) and only reads.
 
 const Econ := preload("res://oidong/ov_monastery_econ.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
 const TELEPORT_M := 72.0 + 31.0                        # C1: a minute's walk (it was 72 m; at the drawn pace 3.25) and some
 const WALK_SHARE_MAX := 0.15                           # C6b: the house's time on the way, at most
@@ -91,6 +92,7 @@ func _run() -> void:
 	var present: Array = []
 	var lived := 0
 	var walking := 0
+	var walk_day := {}      # day -> [minutes walked, minutes lived]
 	var walk_by := {}
 	var walk_role := {}
 	var lived_role := {}
@@ -129,6 +131,9 @@ func _run() -> void:
 			if md != "away":
 				present[i] = int(present[i]) + 1
 				lived += 1
+				if not walk_day.has(day):
+					walk_day[day] = [0, 0]
+				walk_day[day][1] = int(walk_day[day][1]) + 1
 				# (off the kora by the ring, the way in: a walk like any other)
 				if md == "kora" and p.has("kora_exit"):
 					md = "walk"
@@ -140,6 +145,7 @@ func _run() -> void:
 					run_len[i] = 0
 				if md == "walk":
 					walking += 1
+					walk_day[day][0] = int(walk_day[day][0]) + 1
 					walk_by[str(p.get("doing", "?"))] = int(walk_by.get(str(p.get("doing", "?")), 0)) + 1
 					var rk := "%s %s" % [str(p["base_role"]), str(p.get("doing", "?"))]
 					walk_role[rk] = int(walk_role.get(rk, 0)) + 1
@@ -205,7 +211,7 @@ func _run() -> void:
 				meals0[i2] = int(p2["meals"])
 				present[i2] = 0
 			for dep2: Variant in Econ.CREW:
-				if not staffed_day.has("%d|%s" % [day - 1, dep2]):
+				if not staffed_day.has("%d|%s" % [day - 1, dep2]) and _timetabled(str(dep2), day - 1):
 					_off("C7 work", "nobody worked at %s on day %d" % [dep2, day - 1])
 	if teleports > 0:
 		found["C1 teleport"]["n"] = teleports
@@ -233,6 +239,10 @@ func _run() -> void:
 			if a.size() >= 50:
 				bl += " %s %d/%d/%d" % [k, a.size(), a[a.size() / 2], a[int(a.size() * 0.9)]]
 		print(bl)
+	var wd := PackedStringArray()
+	for d_w: int in walk_day:
+		wd.append("day %d %.1f%%" % [d_w, 100.0 * float(walk_day[d_w][0]) / maxf(1.0, float(walk_day[d_w][1]))])
+	print("  walking by day: %s" % ", ".join(wd))
 	print("  walking: %.1f%% of the house's time on the way (%.2f m a game minute)" % [ws * 100.0, float(ms.get("WALK_M_MIN"))])
 	var wl: Array = []
 	for k: Variant in walk_by:
@@ -302,9 +312,19 @@ func _run() -> void:
 		n - int(mt["housed_out"]), int(mt["beds_total"]), int(mt["housed_out"]), int(mt["meals"]), int(mt["meals_short"]), int(mt["porter_trips"]),
 		float(mt["wages_paid_t"]), int(mt["paths"]), int(mt["path_fail"]), int(mt["skips"])])
 	print("  short meals by why: %s" % str(mt.get("short_at", {})))
+	print("  short meals by day: %s" % str(mt.get("short_day", {})))
+	var food := PackedStringArray()
+	for dep_f: String in (me.get("depots") as Dictionary):
+		var stk_f: Dictionary = ((me.get("depots") as Dictionary)[dep_f] as Dictionary)["stock"]
+		if float(stk_f.get("tsampa", 0.0)) + float(stk_f.get("butter_tea", 0.0)) > 0.5:
+			food.append("%s %.0f+%.0f" % [dep_f, float(stk_f.get("tsampa", 0.0)), float(stk_f.get("butter_tea", 0.0))])
+	print("  tsampa+butter tea by store at the end: %s" % ", ".join(food))
 	var emt: Dictionary = me.get("metrics")
 	print("  goods: %.0f meals served, %d caravan trades (%.0f kg unlanded), treasury %.2f T" % [float(emt["meals_served"]), int(emt["caravan_trades"]),
 		float(emt.get("caravan_unlanded_kg", 0.0)), float((me.get("money") as Dictionary)["treasury"])])
+	for ln: String in KTownLines.report(emt["line_diag"], me.get("works_short")):
+		print("  ", ln)
+	print("  refused by the gate: %s" % str(emt.get("gate_refused", [])))
 	var hold2: Dictionary = me.call("get_total_holdings")
 	var parts: Array = []
 	for g6: Variant in hold2:
@@ -374,16 +394,18 @@ func _goods_minute(day: int, hour: float, t: int) -> void:
 		var crew := {}
 		for dep: Variant in Econ.CREW:
 			var dd: Dictionary = deps[dep]
-			var outs: Array = (dd.get("harvest", {}) as Dictionary).keys()
-			for r: Variant in (dd.get("recipes", []) as Array):
-				outs.append_array(((r as Dictionary)["out"] as Dictionary).keys())
+			var outs: Array = []
+			for r: Variant in (dd.get("lines", []) as Array):
+				outs.append_array((((r as Dictionary)["rc"] as Dictionary)["out"] as Dictionary).keys())
 			for og: Variant in outs:
 				crew[og] = float(crew.get(og, 0.0)) + float(ms.call("staff_at", str(dep)))
 		for g2: Variant in crew:
-			var was_m := float(made_seen.get(g2, float(made[g2])))
-			if float(made[g2]) > was_m + 1e-9 and float(crew[g2]) <= 0.0:
+			# (less what came out of its hold: books dry and fruit dries with nobody by)
+			var worked := float(made[g2]) - float((me.get("metrics")["held_out"] as Dictionary).get(g2, 0.0))
+			var was_m := float(made_seen.get(g2, worked))
+			if worked > was_m + 1e-6 and float(crew[g2]) <= 0.0:
 				_off("I7 conjured", "%s made at day %d %02d:%02d with nobody at its works" % [g2, day, int(hour), t % 60])
-			made_seen[g2] = float(made[g2])
+			made_seen[g2] = worked
 
 
 ## C10: each seat has one sitter, each sitter's seat is its own (krator/kseats.gd audit), nobody eats standing where
@@ -426,6 +448,17 @@ func _cart_checks(t: int) -> void:
 		var r: Dictionary = mon.call("room_at", mon.call("to_world", pos + Vector3(0.0, 0.6, 0.0)), 0.0)
 		if not r.is_empty():
 			_off("C12 cart indoors", "cart %d (%s) in %s at (%.1f, %.1f, %.1f), minute %d" % [int(ct["idx"]), str(ct["state"]), str(r["id"]), pos.x, pos.y, pos.z, t])
+
+
+## anyone's timetable has this works' work on that day (on the feast nobody is sent to the fields)
+func _timetabled(dep: String, d: int) -> bool:
+	var staff: Dictionary = (ms.get_script() as Script).get_script_constant_map()["STAFF"]
+	var acts: Array = (staff[dep] as Array)[1]
+	for p: Dictionary in (ms.get("people") as Array):
+		for h in range(24):
+			if str(ms.call("_sched_act", p, d, h)) in acts:
+				return true
+	return false
 
 
 func _report() -> void:

@@ -105,6 +105,25 @@ static func niche_angle(k: int) -> float:
 	return (float(k) + 0.5) / 8.0 * TAU - PI * 0.5
 
 
+## the sealed ones still to be made (`defer_figures`: [seal, position, yaw]), one a call of `spawn_next` on the main thread:
+## rigged figures share caches with every crowd, so a build on a worker leaves them (xanadu/xa_longsong_mount.gd)
+var defer_figures := false
+var _due: Array = []
+
+
+func spawn_next() -> bool:
+	if _due.is_empty():
+		return false
+	var d: Array = _due.pop_front()
+	var ent := _spawn_hostile_extraplanar_npc(d[0], d[1], d[2])
+	if not ent.is_empty():
+		entities.append(ent)
+		stats["extraplanar"] = entities.size()
+		stats["hostile_npcs"] = entities.size()
+		_apply_temporal_freeze_status(ent, procrastinator_intact)
+	return not _due.is_empty()
+
+
 func build(p_monastery_node: Node3D) -> Dictionary:
 	monastery_node = p_monastery_node
 	if monastery_node == null:
@@ -560,7 +579,9 @@ func _build_seals() -> void:
 		var stand_y := HALL_C.y
 		if _place_seal_kit(k, E, seal_node):
 			stand_y = HALL_C.y + PEDESTAL_H
-		if has_chars and tier != "":
+		if has_chars and tier != "" and defer_figures:
+			_due.append([E, Vector3(ix, stand_y, iz), face_ry])
+		elif has_chars and tier != "":
 			var ent := _spawn_hostile_extraplanar_npc(E, Vector3(ix, stand_y, iz), face_ry)
 			if not ent.is_empty():
 				entities.append(ent)

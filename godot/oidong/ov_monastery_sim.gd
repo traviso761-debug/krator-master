@@ -12,8 +12,13 @@ extends Node3D
 ##   - A BERTH PER SLEEPER: every resident sleeps on a berth in its home (a bed, a cot, a mat, a place on a kang, a
 ##     bunk's tier); a home houses no more than its berths, and the rest live in the valley and come in by the Great
 ##     Gate each day (metrics housed_out).
-##   - NEEDS: hunger. A person eats at its meal hours (EAT) or when it has gone HUNGRY_H hours without, at the refectory
-##     (the Order feeds its own) or a tea house (the lay pay for it), drawing the meal from the serving store there.
+##   - NEEDS: hunger, on the shared meal policy "fed_time" (krator/sim/town/ktown_needs.gd, MEAL_POL). A person eats at its
+##     meal hours (EAT) or when it has gone the policy's hours without, at the refectory (the Order feeds its own), a
+##     hall's vats or a tea house (the lay pay for it), drawing the meal from the serving store there.
+##   - THE CHOICE: each minute a person's next goal is chosen on the shared chain (krator/sim/town/ktown_task.gd,
+##     TASK_ORDER): a meal held, a load under way, the night, the meal, the porters' and carters' work, the kora, the
+##     wheel, then the timetable. The kora round the rock, the prayer wheel, the halls' meals and the feast's timetable
+##     (the role's week) are Longsong's own rules on the same data.
 ##   - WORK: the econ's works run on the crews at work there (staff_at); cooks in the kitchens, porters carrying food and
 ##     lamp oil up to the halls on the rock by the walk graph, a carter with each cart. The lay are paid for the hours
 ##     they work (krator/sim/town/ktown_money.gd), from the Order's treasury into their purses (kmoney); the tea houses'
@@ -23,10 +28,15 @@ extends Node3D
 const KratorSimCrowdScript := preload("res://krator/sim_crowd.gd")
 const ValleyMonastery := preload("res://oidong/ov_monastery.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const KSeats := preload("res://krator/kseats.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
 const Ramps := preload("res://oidong/ov_monastery_ramps.gd")
+const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
+const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
+const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
 ## the acts sat for where a place's room has seats, and what each is sat for (krator/kseats.gd's purposes); sat for
 ## with no seat free, they are stood for (a diner waits for a place at the tables)
 const SIT_FOR := {"EAT": "eat", "MEAL": "eat", "TEA": "drink", "PRAY": "sit", "STUDY_IN": "sit", "READ_IN": "sit", "STUDY": "sit"}
@@ -44,18 +54,19 @@ const POOL_SIZE := 32
 static var WALK_M_MIN: float = KGamePace.town_m_per_min()
 const MAX_CATCHUP_MIN := 240        # more than this behind: a skip
 const PATHS_PER_TICK := 300         # walk-graph searches a minute (the rest set off a minute later)
-const HUNGRY_H := 6.5               # hours without a meal before a person goes to eat
-const MEAL_WAIT_H := 3              # hunger waits for a timetabled meal this close
-const MEAL_HOLD_MIN := 180          # a person set off to a meal keeps to it until fed, this long at most (at the drawn
-                                    # pace the refectory is half an hour from a far cell: the hour's end turned diners back
-                                    # unfed, and hunger sent them again)
-const MEAL_STAY_MIN := 25
+const MEAL_WAIT_H := 3              # hunger waits for a timetabled meal this close (the policy's meal_soon hook)
 const WARD_Y_MAX := 20.0            # below this the ward (the rock's top is y 40): the monastic there eat at the ward's mess
                                     # in the kitchens, not the refectory up the stairs (600-700 m by the drawn ways)
-const HUNGRY_FED_H := 14.0          # one whose timetable feeds it today (EAT, TEA) goes hungry only this long after a meal:
-                                    # the house eats at dawn and noon and keeps the fast after noon (40-ls-plan WEEK_SCHEDULES)
+## the house's meals on the shared policy (krator/sim/town/ktown_needs.gd "fed_time"; RECONCILE.md step 7b): a monk is
+## hungry 6.5 h after a meal, or 14 h when today's timetable feeds it (EAT, TEA: the house eats at dawn and noon and keeps
+## the fast after noon, 40-ls-plan WEEK_SCHEDULES); a timetabled meal within MEAL_WAIT_H is waited for (`_meal_soon`); a
+## try is not repeated within the hour. `hold_min`: one set off to a meal keeps to it until fed, this long at most (at
+## the drawn pace the refectory is half an hour from a far cell: the hour's end turned diners back unfed, and hunger sent
+## them again). A meal itself lasts KGamePace.act_min("EAT"), the one table's (decision 5)
+static var MEAL_POL: Dictionary = KTownNeeds.meal_policy("fed_time", {"hungry_min": 390.0, "fed_day_min": 840.0,
+	"retry_min": 60.0, "hold_min": 180.0})
 const TEA_MEAL_AFTER_H := 3.0       # at a tea house the lay eat if this long since their last meal
-const PORTER_KG := 25.0
+const PORTER_KG := 30.0             # (a hand's load, as Erewhon's and Esper's)
 const PORTER_MEAL_H := 5            # a porter eats at the kitchens when he loads there this long after his last meal
 const WAGE_T := 0.35                # a day's wage, Talents (Skywatch's)
 const WORK_DAY_H := 9.0
@@ -68,16 +79,30 @@ const WHEEL_R := 10.6
 
 const SLEEP_ACTS := ["SLEEP", "REST", "REST_W", "REST_C", "LODGE"]
 const WORK_ACTS := ["WORK", "FARM", "TRADE"]
+## what the house's guests come with, Talents. The house pays them nothing, and they do not stay: when a purse is down to a
+## day's meals its owner goes home and the next takes the berth with their own (2026-12-24: over six days the same
+## pilgrims and scholars ate their purses up and went hungry)
+const GUEST_PURSE := {"caravan": 4.0, "pilgrim": 1.5, "scholar": 1.0}
+const GUEST_LEAVES_AT := 0.35
 const MONASTIC := ["monk", "novice", "elder", "operative", "master", "keeper", "warden"]
 const WAGED := ["servant", "artisan", "trader"]
 ## the people's jobs, dealt to the servants in order (the rest keep their schedules)
-const JOBS := [["cook", 12], ["porter", 16], ["carter", 6]]
+# (thirty cooks and twenty-eight porters, 2026-12-24: on the registry a cook roasts and grinds 6.7 kg of tsampa an hour or
+# churns 20 of butter tea, and the house eats some 1100 and 1500 a day, most of it carried up to the halls; the twelve cooks
+# made it at ten times that)
+const JOBS := [["cook", 30], ["porter", 28], ["carter", 6]]
 ## what the porters keep stocked up on the rock: [the store in the ward, the hall's store, {good: the level kept, kg}]
 const HAULS := [["refectory", "refectory_hall", {"tsampa": 600.0, "butter_tea": 800.0}],
 	["assembly", "assembly_hall", {"lamp_oil": 30.0, "incense": 24.0}],
 	["refectory", "assembly_hall", {"tsampa": 250.0, "butter_tea": 330.0}],
-	["refectory", "debate_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
-	["refectory", "library_hall", {"tsampa": 150.0, "butter_tea": 200.0}],
+	["refectory", "debate_hall", {"tsampa": 90.0, "butter_tea": 120.0}],
+	["refectory", "debate_west", {"tsampa": 90.0, "butter_tea": 120.0}],
+	["refectory", "library_hall", {"tsampa": 60.0, "butter_tea": 80.0}],
+	["refectory", "library_west", {"tsampa": 80.0, "butter_tea": 107.0}],
+	["refectory", "library_front", {"tsampa": 30.0, "butter_tea": 40.0}],
+	["refectory", "library_rock_e", {"tsampa": 110.0, "butter_tea": 146.0}],
+	["refectory", "library_rock_n", {"tsampa": 80.0, "butter_tea": 107.0}],
+	["refectory", "library_rock_w", {"tsampa": 80.0, "butter_tea": 107.0}],
 	["refectory", "wheel_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
 	["refectory", "vault_hall", {"tsampa": 20.0, "butter_tea": 28.0}],
 	["refectory", "drill_hall", {"tsampa": 70.0, "butter_tea": 98.0}],
@@ -95,10 +120,16 @@ const HALL_MESS := {"PRAY": ["assembly", "assembly_hall"], "DEBATE": ["debate", 
 	"TURN_WHEEL": ["wheel", "wheel_hall"], "KEEP": ["vault", "vault_hall"], "DRILL": ["drill", "drill_hall"]}
 const HALL_STORE := {"refectory": "refectory_hall", "assembly": "assembly_hall", "debate": "debate_hall", "library": "library_hall",
 	"wheel": "wheel_hall", "vault": "vault_hall", "drill": "drill_hall", "gardens": "gardens_hall", "orchard": "orchard_hall"}
+## a hall whose desks (a court whose debaters) lie too far apart for one vat: a vat in each wing, a diner fed from the nearest (_hall_store)
+const WING_VATS := {"debate": ["debate_hall", "debate_west"], "library": ["library_hall", "library_west", "library_front", "library_rock_e", "library_rock_n", "library_rock_w"]}
 ## the econ's works and who counts as at work there: [the sim's place, the activities, the people's jobs]
 const STAFF := {"gardens": [["gardens"], ["FARM"]], "orchard": [["orchard"], ["FARM"]],
-	"printing_house": [["workshops"], ["WORK"], 0], "restoration_halls": [["workshops"], ["WORK"], 1],
-	"refectory": [["kitchens"], ["WORK"]], "assembly": [["assembly"], ["PRAY"]]}
+	"printing_house": [["printing-house"], ["WORK"]], "restoration_halls": [["restoration-halls"], ["WORK"]],
+	"refectory": [["kitchens"], ["WORK", "FARM"]], "assembly": [["assembly"], ["PRAY"]]}
+
+## the workshops' two crews, each at the benches of its own building: [the sim's place, its rooms (interiors.json ids begin so)].
+## An artisan works in one of them, by turn (idx). The workshops' other benches (the paper mill's, the dye house's) make nothing
+const WORKSHOPS := [["printing-house", ["ward.printing-house."]], ["restoration-halls", ["ward.smithy.", "ward.carpenters."]]]
 
 var monastery: RefCounted = null
 var econ: Node3D = null             # ov_monastery_econ.gd, driven on this clock (set by the host)
@@ -111,10 +142,16 @@ var people: Array = []    # Array[Dictionary]
 var beds: Array = []
 var festival := {"week": 7, "day": 6, "cycle": 1}
 
-var astar := AStar3D.new()
-var node_pos := PackedVector3Array()
-var _grid := {}           # Vector2i -> PackedInt32Array of node indices (8 m cells)
-var node_blocked := PackedByteArray()   # 1: an aisle node under a converted room's new piece (the exporter's blocked_nodes)
+## the walk graph (krator/sim/town/ktown_walk.gd: AStar3D, its 8 m grid; a node disabled is an aisle node under a
+## converted room's new piece, the exporter's blocked_nodes) and the places' spot shares, load and beds (ktown_places.gd)
+var walk = KTownWalk.new(8.0, true)
+var places_reg = KTownPlaces.new()
+var astar: AStar3D:
+	get: return walk.astar
+var node_pos: PackedVector3Array:
+	get: return walk.pos
+var node_blocked: PackedByteArray:
+	get: return walk.disabled
 var ward_nodes := PackedInt32Array()    # the lower ward's open ground (nodes tagged 'ward'): where a cart may go
 var cart_astar := AStar3D.new()         # the carts' graph: the ward's open ground and the steps between its terraces
 var place_node := {}      # place id -> node index
@@ -132,10 +169,8 @@ var _acc_embody := 0.0
 var carters: Array = []   # cart idx -> person idx
 var place_seats := {}     # place id -> KSeats: its room's seats and tables (the exporter's seats, the catalog's sizes)
 var seat_free := {}       # place id -> seats nobody has
-var _spot_next := {}      # place id -> the next standing spot dealt there (a place with no spots: round its centre)
-var _spot_held := {}      # place id -> PackedInt32Array: how many hold each of its spots
-var _spot_share := {}     # place id -> {spot * 64 + share: true}: the shares of its spots held
-var place_load := {}      # place id -> people whose goal it is now (a place takes no more than its cap while another has room)
+var place_load: Dictionary:     # place id -> people whose goal it is now (a place takes no more than its cap while another has room)
+	get: return places_reg.place_load
 
 var metrics := {
 	"loaded": false,
@@ -190,21 +225,21 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 			(places_by_act[act_k] as Array).append(pl)
 	_build_seats()
 	# the kitchens (the econ's refectory store in the ward): where the cooks work
-	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -7.5, "z": -62.0, "spots": [[30, -58, -7.5], [33, -56, -7.5], [36, -56, -7.5], [39, -56, -7.5], [42, -58, -7.5], [33, -66, -7.5], [39, -66, -7.5], [36, -60, -7.5], [33, -60, -7.5], [39, -60, -7.5], [36, -64, -7.5], [33, -63, -7.5], [39, -63, -7.5]]}
-	place_node["kitchens"] = nearest_node(Vector3(36.0, -7.5, -62.0))
+	# (on the ward's second terrace: at -7.5 they stood 3 to 6 m inside it, some of them in its bank)
+	places_by_id["kitchens"] = {"id": "kitchens", "x": 36.0, "y": -4.5, "z": -68.0, "spots": [[30, -66, -4.5], [33, -64, -4.5], [36, -64, -4.5], [39, -64, -4.5], [42, -66, -4.5], [33, -74, -4.5], [39, -74, -4.5], [36, -68, -4.5], [33, -68, -4.5], [39, -68, -4.5], [36, -72, -4.5], [33, -71, -4.5], [39, -71, -4.5]]}
+	place_node["kitchens"] = nearest_node(Vector3(36.0, -4.5, -68.0))
 	places_by_id["works-stall"] = {"id": "works-stall", "x": -136.0, "y": -7.5, "z": -126.0, "spots": [[-139, -123, -7.5], [-136, -122, -7.5], [-133, -123, -7.5], [-139, -129, -7.5], [-136, -130, -7.5], [-133, -129, -7.5], [-140, -126, -7.5], [-132, -126, -7.5]]}
 	place_node["works-stall"] = nearest_node(Vector3(-136.0, -7.5, -126.0))
+	_split_workshops()
 	for k in range(72):
 		var a := float(k) / 72.0 * TAU
 		_kora_nodes.append([a, nearest_node(_kora_at(a))])
 
 	# people, homes and berths: a home houses no more than its berths (the rest live in the valley)
-	var free_berths := {}
+	var bed_homes: Array = []
 	for bi in range(beds.size()):
-		var hm := str((beds[bi] as Array)[6]) if (beds[bi] as Array).size() > 6 else "cells"
-		if not free_berths.has(hm):
-			free_berths[hm] = []
-		(free_berths[hm] as Array).append(bi)
+		bed_homes.append(str((beds[bi] as Array)[6]) if (beds[bi] as Array).size() > 6 else "cells")
+	places_reg.beds_open(bed_homes)
 	var raw_people: Array = data.get("people", [])
 	var assigned := 0
 	var housed_out := 0
@@ -217,9 +252,8 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 		var home_id := str(rp.get("home", "cells"))
 		var bed_i := -1
 		if home_id != "away":
-			var fb: Array = free_berths.get(home_id, [])
-			if not fb.is_empty():
-				bed_i = int(fb.pop_front())
+			bed_i = places_reg.bed_take(home_id)
+			if bed_i >= 0:
 				assigned += 1
 			else:
 				home_id = "away"
@@ -262,17 +296,40 @@ func setup(p_monastery: RefCounted, p_people_root: Node3D, day: int = 0, hour: f
 	metrics["mat_sleepers"] = 0
 	metrics["housed_out"] = housed_out
 
-	if p_people_root != null:
-		crowd = KratorSimCrowdScript.new()
-		crowd.name = "MonasteryCrowd"
-		p_people_root.add_child(crowd)
-		_configure_pool()
+	setup_crowd(p_people_root)
 
 	now_min = day * 1440 + int(floor(fposmod(hour, 24.0) * 60.0))
 	for p_v: Variant in people:
 		(p_v as Dictionary)["fed_min"] = now_min - 60 - int((p_v as Dictionary)["idx"]) % 120
 	_snap_all()
 	return true
+
+
+## the drawn people, under `p_people_root` (none: a sim nobody sees). Apart from `setup`, which is plain data and may run on a
+## worker (xanadu/xa_longsong_mount.gd): these are rigged figures, the main thread's
+func setup_crowd(p_people_root: Node3D) -> void:
+	if p_people_root == null:
+		return
+	crowd = KratorSimCrowdScript.new()
+	crowd.name = "MonasteryCrowd"
+	p_people_root.add_child(crowd)
+	_configure_pool()
+
+
+## a load in someone's arms when the clock skips: set down where it was going, what that has no room for where it came from
+func _set_down(p: Dictionary) -> void:
+	var cg: Dictionary = p["cargo"]
+	var pt: Dictionary = p["port"]
+	if econ != null and not pt.is_empty():
+		for g: String in cg:
+			var left := float(cg[g])
+			for end: String in ["dst", "src"]:
+				left -= float(econ.call("put", str(pt[end]), g, left))
+			if left > 0.0:
+				var stk: Dictionary = ((econ.get("depots") as Dictionary)[str(pt["src"])] as Dictionary)["stock"]
+				stk[g] = float(stk.get(g, 0.0)) + left
+	p["port"] = {}
+	p["cargo"] = {}
 
 
 ## the econ this clock drives, and what it reads of the people
@@ -330,7 +387,7 @@ func bind_econ(p_econ: Node3D) -> void:
 			continue
 		var acc := "purse:" + str(p["id"])
 		km.call("account", {"id": acc, "owner": str(p["id"]), "kind": "household", "currency": "talent", "settlement": "longsong"})
-		var savings := {"trader": 3.0, "caravan": 4.0, "pilgrim": 1.5, "scholar": 1.0}.get(str(p["base_role"]), 0.6) as float
+		var savings := float(GUEST_PURSE.get(str(p["base_role"]), 3.0 if str(p["base_role"]) == "trader" else 0.6))
 		km.call("mint", acc, int(round(savings * 100.0)), "opening")
 		p["purse"] = acc
 
@@ -348,30 +405,15 @@ static func _group_for_role(base_role: String) -> String:
 # ---------------------------------------------------------------- the walk graph
 func _build_graph() -> void:
 	var nodes: Array = data.get("nodes", [])
-	node_pos.resize(nodes.size())
-	astar.reserve_space(nodes.size())
+	walk.astar.reserve_space(nodes.size())
 	for i in range(nodes.size()):
 		var n: Array = nodes[i]
-		var v := Vector3(float(n[1]), float(n[2]), float(n[3]))
-		node_pos[i] = v
-		astar.add_point(i, v)
-		var c := Vector2i(int(floor(v.x / 8.0)), int(floor(v.z / 8.0)))
-		# (a packed array is a value: append to it and store it back, or the grid holds empty cells and every node search
-		# falls through to node 0, which the old 72 m a minute hid)
-		var cell: PackedInt32Array = _grid.get(c, PackedInt32Array())
-		cell.append(i)
-		_grid[c] = cell
+		walk.add(Vector3(float(n[1]), float(n[2]), float(n[3])), str(n[4]) if n.size() > 4 else "")
 	for e_v: Variant in (data.get("edges", []) as Array):
 		var e: Array = e_v
-		var a := int(e[0])
-		var b := int(e[1])
-		if a != b and not astar.are_points_connected(a, b):
-			astar.connect_points(a, b, true)
-	node_blocked.resize(nodes.size())
-	node_blocked.fill(0)
+		walk.link(int(e[0]), int(e[1]), str(e[2]) if e.size() > 2 else "walk")
 	for bi_v: Variant in (data.get("blocked_nodes", []) as Array):
-		node_blocked[int(bi_v)] = 1
-		astar.set_point_disabled(int(bi_v), true)
+		walk.set_disabled(int(bi_v))
 	_add_ramps()
 
 
@@ -389,27 +431,20 @@ func _add_ramps() -> void:
 		for i in range(nodes.size()):
 			var v := node_pos[i]
 			if str((nodes[i] as Array)[4]) == "ward" and v.x > xa and v.x < xb and v.z > float(f["z0"]) - 0.3 and v.z < float(f["z2"]) and v.y < Ramps.deck_y(r, v.z) - 0.5:
-				node_blocked[i] = 1
-				astar.set_point_disabled(i, true)
+				walk.set_disabled(i)
 		var pts: Array = Ramps.points(r)
 		var prev := -1
 		for k in range(pts.size()):
-			var id := node_pos.size()
+			var id := -1
 			var v2: Vector3 = pts[k]
 			# (the foot and the cell above join the ward's cells; the rest are the ramp's own)
 			if k == 0 or k == pts.size() - 1:
 				id = _nearest_open_ward(v2)
 			else:
-				node_pos.append(v2)
-				node_blocked.append(0)
-				astar.add_point(id, v2)
+				id = walk.add(v2, "ramp")
 				ramp_nodes.append(id)
-				var c := Vector2i(int(floor(v2.x / 8.0)), int(floor(v2.z / 8.0)))
-				var cell: PackedInt32Array = _grid.get(c, PackedInt32Array())
-				cell.append(id)
-				_grid[c] = cell
 			if prev >= 0 and id >= 0 and prev != id:
-				astar.connect_points(prev, id, true)
+				walk.link(prev, id)
 			prev = id
 	metrics["ramp_nodes"] = ramp_nodes.size()
 
@@ -574,41 +609,46 @@ func _draw_conversions() -> void:
 	metrics["converted_drawn"] = n
 
 
+## the workshops' benches parted by the room they stand in (WORKSHOPS). Each was dealt the nearest free of all 600, so the
+## printers stood in the carpenters' shop, 56 m from the presses' paper
+func _split_workshops() -> void:
+	var all: Array = (places_by_id["workshops"] as Dictionary)["spots"]
+	for w: Array in WORKSHOPS:
+		var spots := []
+		var mid := Vector3.ZERO
+		for r_v: Variant in ((monastery.get("imeta") as Dictionary).get("rooms", []) as Array):
+			var r: Dictionary = r_v
+			if not (r.get("box") is Array) or not (w[1] as Array).any(func(s: String) -> bool: return str(r["id"]).begins_with(s)):
+				continue
+			var b: Array = r["box"]
+			for s: Array in all:
+				if float(s[0]) > float(b[0]) and float(s[0]) < float(b[3]) and float(s[1]) > float(b[2]) and float(s[1]) < float(b[5]) \
+						and float(s[2]) > float(b[1]) - 0.7 and float(s[2]) < float(b[4]):
+					spots.append(s)
+					mid += Vector3(float(s[0]), float(s[2]), float(s[1]))
+		if spots.is_empty():
+			push_warning("ov_monastery_sim: no bench in %s" % w[0])
+			spots = all
+			mid = Vector3(-147.7, -7.5, -138.0) * all.size()
+		mid /= spots.size()
+		places_by_id[w[0]] = {"id": w[0], "x": mid.x, "y": mid.y, "z": mid.z, "spots": spots}
+		place_node[w[0]] = nearest_node(mid)
+		metrics["benches_" + str(w[0])] = spots.size()
+
+
 ## the graph node nearest a point, a node on the same level (within 3 m) before any other
 func nearest_node(v: Vector3) -> int:
-	var c := Vector2i(int(floor(v.x / 8.0)), int(floor(v.z / 8.0)))
-	for r in [1, 3, 8, 20]:
-		var best := -1
-		var bd := INF
-		var best_any := -1
-		var bd_any := INF
-		for dx in range(-r, r + 1):
-			for dz in range(-r, r + 1):
-				var cell: Variant = _grid.get(c + Vector2i(dx, dz), null)
-				if cell == null:
-					continue
-				for ni: int in (cell as PackedInt32Array):
-					if node_blocked.size() > ni and node_blocked[ni] == 1:
-						continue
-					var w := node_pos[ni]
-					var d := Vector2(w.x - v.x, w.z - v.z).length_squared()
-					var dy := absf(w.y - v.y)
-					if dy <= 3.0 and d < bd:
-						bd = d
-						best = ni
-					var da := d + dy * dy * 9.0
-					if da < bd_any:
-						bd_any = da
-						best_any = ni
-		if best >= 0:
-			return best
-		if best_any >= 0 and r >= 8:
-			return best_any
-	return 0
+	return walk.nearest_level(v, 3.0)
 
 
-static func _kora_at(a: float) -> Vector3:
-	return Vector3(KORA_C.x + cos(a) * KORA_R.x, KORA_Y, KORA_C.y + sin(a) * KORA_R.y)
+## the kora's way at an angle, on the ground it goes over (it was one height all round: under the rises, over the dips)
+func _kora_at(a: float) -> Vector3:
+	var v := Vector3(KORA_C.x + cos(a) * KORA_R.x, KORA_Y, KORA_C.y + sin(a) * KORA_R.y)
+	var w: Vector3 = monastery.call("to_world", v)
+	var h := float(monastery.call("terrain_h", w.x, w.z))
+	if not is_nan(h):
+		v.y = h - float(monastery.get("y"))
+	return v
 
 
 func _kora_entry(seed: int) -> Array:
@@ -676,7 +716,7 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 	if act == "STUDY_CELL" and bool(p["has_bed"]):
 		return ["place", str(p["home"]), p["bed_pos"], int(p["bed_node"])]   # (his texts learnt in his cell, by his berth)
 	var pid := ""
-	if act == "WORK" and job == "cook":
+	if job == "cook" and act in WORK_ACTS:   # (the weeks his fellows farm too: the house eats every day)
 		pid = "kitchens"
 	elif act == "EAT":
 		pid = _mess_for(p)
@@ -684,10 +724,12 @@ func _goal_for(p: Dictionary, act: String) -> Array:
 		pid = _lay_mess(p)
 	else:
 		pid = _place_for(p, act)
+	if pid == "workshops":
+		pid = str(WORKSHOPS[idx % WORKSHOPS.size()][0])
 	return _place_goal(p, pid, act, "place")
 
 
-## the timetable has a meal within the next MEAL_WAIT_H hours (the night's fast runs past HUNGRY_H by the morning prayer:
+## the timetable has a meal within the next MEAL_WAIT_H hours (the night's fast runs past MEAL_POL.hungry_min by the morning prayer:
 ## the monks keep the assembly and eat at the meal after it, not walk out of prayer to the refectory)
 func _meal_soon(p: Dictionary) -> bool:
 	var day := int(floor(now_min / 1440.0))
@@ -725,24 +767,11 @@ func _lay_mess(p: Dictionary) -> String:
 		if not places_by_id.has(pl) or not _stall_has(pl):
 			continue
 		var q: Dictionary = places_by_id[pl]
-		var d := _walk_len(from, int(place_node.get(pl, -1)), at, Vector3(float(q["x"]), float(q["y"]), float(q["z"])))
+		var d: float = walk.walk_len(from, int(place_node.get(pl, -1)), at, Vector3(float(q["x"]), float(q["y"]), float(q["z"])))
 		if d < bd:
 			bd = d
 			best = pl
 	return best
-
-
-## the length of the walk between two walk-graph nodes (the crow's line if the graph has no way)
-func _walk_len(n0: int, n1: int, a: Vector3, b: Vector3) -> float:
-	if n0 < 0 or n1 < 0 or not astar.has_point(n0) or not astar.has_point(n1):
-		return a.distance_to(b)
-	var pts := astar.get_point_path(n0, n1)
-	if pts.is_empty():
-		return a.distance_to(b) * 4.0
-	var d := a.distance_to(pts[0]) + pts[pts.size() - 1].distance_to(b)
-	for i in range(1, pts.size()):
-		d += pts[i - 1].distance_to(pts[i])
-	return d
 
 
 func _stall_has(pl: String) -> bool:
@@ -752,10 +781,25 @@ func _stall_has(pl: String) -> bool:
 	return float(stk.get("tsampa", 0.0)) >= float(Econ.MEAL["tsampa"])
 
 
+## the store a diner in a hall is fed from: the hall's, or its nearest wing's (a floor counted three times its height)
+func _hall_store(p: Dictionary, hall: String) -> String:
+	var best := str(HALL_STORE[hall])
+	if not WING_VATS.has(hall):
+		return best
+	var bd := INF
+	for id: String in WING_VATS[hall]:
+		var d: Vector3 = (((econ.get("depots") as Dictionary)[id] as Dictionary)["pos"] as Vector3) - (p["page_pos"] as Vector3)
+		d.y *= 3.0
+		if d.length_squared() < bd:
+			bd = d.length_squared()
+			best = id
+	return best
+
+
 func _mess_for(p: Dictionary) -> String:
 	var hall := _day_hall(p)
 	if hall != "" and econ != null:
-		var stk: Dictionary = ((econ.get("depots") as Dictionary)[str(HALL_STORE[hall])] as Dictionary)["stock"]
+		var stk: Dictionary = ((econ.get("depots") as Dictionary)[_hall_store(p, hall)] as Dictionary)["stock"]
 		if float(stk.get("tsampa", 0.0)) >= float(Econ.MEAL["tsampa"]):
 			return hall
 	if (p["page_pos"] as Vector3).y < WARD_Y_MAX or _next_in_ward(p):
@@ -799,7 +843,7 @@ func _place_goal(p: Dictionary, pid: String, act: String, kind: String) -> Array
 	var S: RefCounted = place_seats.get(pid, null)
 	var purpose := str(SIT_FOR.get(act, ""))
 	if S != null and purpose != "":
-		var eaten := purpose == "eat" and now_min - int(p["fed_min"]) < FED_MIN and int(p["meal_until"]) <= now_min
+		var eaten := purpose == "eat" and KTownNeeds.since_fed(MEAL_POL, p, now_min) < FED_MIN and int(p["meal_until"]) <= now_min
 		if not eaten:
 			var sid := str(p["seat"]) if str(p["seat_pid"]) == pid else ""
 			if sid == "" and int(seat_free.get(pid, 0)) > 0:
@@ -824,59 +868,20 @@ func _my_spot(p: Dictionary, pid: String) -> int:
 		_leave_spot(p)
 		p["spot_pid"] = pid
 		var spots: Array = (places_by_id.get(pid, {}) as Dictionary).get("spots", [])
-		if spots.is_empty():
-			p["spot_i"] = int(_spot_next.get(pid, 0))
-			_spot_next[pid] = int(p["spot_i"]) + 1
-		else:
-			# the nearest spot held least, from where she is (her own floor first): the place's spots spread over its
-			# floors and wings, and at the drawn pace the far end of the library is half an hour on from the near one
-			if not _spot_held.has(pid):
-				var h := PackedInt32Array()
-				h.resize(spots.size())
-				_spot_held[pid] = h
-			var held: PackedInt32Array = _spot_held[pid]
-			var at: Vector3 = p.get("page_pos", Vector3.ZERO)
-			var low := 1 << 30
-			for k in range(held.size()):
-				low = mini(low, held[k])
-			var best := 0
-			var bd := INF
-			for k in range(spots.size()):
-				if held[k] != low:
-					continue
-				var s_a: Array = spots[k]
-				var dy := float(s_a[2]) - at.y
-				var d := Vector2(float(s_a[0]) - at.x, float(s_a[1]) - at.z).length_squared() + dy * dy * 9.0
-				if d < bd:
-					bd = d
-					best = k
-			held[best] += 1
-			_spot_held[pid] = held
-			# the first free share of that spot (a share past the first is stepped aside by _spot; one left by a
-			# leaver is taken again, never one still held)
-			var taken: Dictionary = _spot_share.get(pid, {})
-			var sh := 0
-			while taken.has(best * 64 + sh):
-				sh += 1
-			taken[best * 64 + sh] = true
-			_spot_share[pid] = taken
-			p["spot_k"] = best
-			p["spot_sh"] = sh
-			p["spot_i"] = best + sh * spots.size()
+		# the nearest spot held least, from where she is (her own floor first): the place's spots spread over its
+		# floors and wings, and at the drawn pace the far end of the library is half an hour on from the near one; the
+		# first free share of that spot (a share past the first is stepped aside by _spot)
+		var got: Array = places_reg.spot_claim(pid, spots, p.get("page_pos", Vector3.ZERO))
+		p["spot_i"] = int(got[2])
+		if int(got[0]) >= 0:
+			p["spot_k"] = int(got[0])
+			p["spot_sh"] = int(got[1])
 	return int(p["spot_i"])
 
 
 ## gives up the spot held at its place (gone elsewhere)
 func _leave_spot(p: Dictionary) -> void:
-	var pid := str(p.get("spot_pid", ""))
-	if pid != "" and _spot_held.has(pid) and int(p.get("spot_k", -1)) >= 0:
-		var held: PackedInt32Array = _spot_held[pid]
-		var k := int(p["spot_k"])
-		if k < held.size() and held[k] > 0:
-			held[k] -= 1
-			_spot_held[pid] = held
-		if _spot_share.has(pid):
-			(_spot_share[pid] as Dictionary).erase(k * 64 + int(p.get("spot_sh", 0)))
+	places_reg.spot_leave(str(p.get("spot_pid", "")), int(p.get("spot_k", -1)), int(p.get("spot_sh", 0)))
 	p["spot_k"] = -1
 	p["spot_pid"] = ""
 
@@ -969,26 +974,8 @@ func _place_for(p: Dictionary, act: String) -> String:
 	if crew_best != "":
 		return crew_best
 	# the nearest place with room, from where she is (at the drawn pace a hall across the house is an hour's walk: it was
-	# dealt in turn by her index, near or far); all full, the least full
-	var at: Vector3 = p.get("page_pos", Vector3.ZERO)
-	var best := ""
-	var best_d := INF
-	var full := ""
-	var full_r := INF
-	for c_v: Variant in cands:
-		var pl: Dictionary = c_v
-		var id := str(pl["id"])
-		var cap := maxf(1.0, float(pl.get("cap", 1)))
-		var r := float(place_load.get(id, 0)) / cap
-		if r < 1.0:
-			var d: float = Vector3(float(pl.get("x", 0.0)), float(pl.get("y", 0.0)), float(pl.get("z", 0.0))).distance_to(at)
-			if d < best_d:
-				best_d = d
-				best = id
-		elif r < full_r:
-			full_r = r
-			full = id
-	return best if best != "" else full
+	# dealt in turn by her index, near or far); all full, the least full (ktown_places.gd)
+	return places_reg.nearest_with_room(cands, p.get("page_pos", Vector3.ZERO))
 
 
 func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
@@ -1039,34 +1026,79 @@ func _set_goal(p: Dictionary, g: Array, doing: String) -> void:
 	_path_queue.append(int(p["idx"]))
 
 
-## a person's goal from its schedule, its needs and its job, now
+## the order Longsong's chain asks its steps in (KTownTask.ORDER with the house's own: a meal under way or on the way
+## holds before all; a porter's load or a carter's run under way is finished before the night or a meal; the porters'
+## and carters' work; the kora and the wheel; the rest of the timetable is the fallback)
+const TASK_ORDER := ["hold", "load", "night", "eat", "porter", "carter", "kora", "wheel"]
+var _task_chain: Dictionary = {}
+var _meal_hooks: Dictionary = {}
+
+
+## Longsong's chain of choice (KTownTask): each step a gate and the house's policy for it. Every policy sets its goal
+## itself (`_set_goal`: a place, a seat or spot, a berth, the ring) and answers KTownTask.done()
+func _build_task_chain() -> void:
+	_meal_hooks = {"meal_soon": _meal_soon, "fed_today": _fed_today}
+	_task_chain = KTownTask.chain({
+		# a meal under way holds; so does the way to one, until fed (or the policy's hold_min on). The lay's tea is their
+		# meal: a pilgrim far round the kora when it falls keeps on to the stall past the hour, not to bed unfed
+		"hold": KTownTask.step(_meal_held, func(_c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.done()),
+		# a porter or carter mid-load finishes it first
+		"load": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return bool(t["busy"]), _task_load),
+		# asleep or away: the timetable's berth (no hunger wakes a sleeper)
+		"night": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return not bool(t["awake"]), _task_timetable),
+		"eat": KTownTask.meal_step(MEAL_POL, _task_meal, _meal_hooks),
+		"porter": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return str(c["job"]) == "porter" and str(t["act"]) in WORK_ACTS, _task_load),
+		"carter": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool:
+				return str(c["job"]) == "carter" and str(t["act"]) in WORK_ACTS, _task_load),
+		"kora": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return str(t["act"]) == "KORA", _task_timetable),
+		"wheel": KTownTask.step(func(_c: Dictionary, t: Dictionary) -> bool: return str(t["act"]) == "TURN_WHEEL", _task_timetable),
+	}, TASK_ORDER, _task_timetable)
+
+
+## a person's goal from its schedule, its needs and its job, now (the chain: _build_task_chain)
 func _decide(p: Dictionary) -> void:
+	if _task_chain.is_empty():
+		_build_task_chain()
 	var act := str(p["activity"])
-	var lay := not (str(p["base_role"]) in MONASTIC)
-	# a meal under way holds; so does the way to one, until fed (or MEAL_HOLD_MIN on)
+	var ctx := {"now": float(now_min), "act": act, "lay": not (str(p["base_role"]) in MONASTIC),
+		"awake": not (act in SLEEP_ACTS) and act != "AWAY",
+		"busy": not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))}
+	KTownTask.choose(_task_chain, p, ctx)
+
+
+## a meal under way, or the walk to one not yet fed and not past the policy's hold
+func _meal_held(p: Dictionary, t: Dictionary) -> bool:
 	if int(p["meal_until"]) > now_min:
-		return
-	# (the lay's tea is their meal: a pilgrim far round the kora when it falls keeps on to the stall past the hour, not to bed unfed)
-	var meal_walk := str(p["doing"]) in ["EAT", "MEAL"] or lay and str(p["doing"]) == "TEA"
-	if meal_walk and int(p["fed_min"]) < int(p.get("meal_set", now_min)) and now_min - int(p.get("meal_set", now_min)) < MEAL_HOLD_MIN:
-		return
-	# hunger: a person awake who has gone HUNGRY_H hours without goes to eat (a porter or carter mid-load finishes first)
-	var awake := not (act in SLEEP_ACTS) and act != "AWAY"
-	var busy := not (p["port"] as Dictionary).is_empty() or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))
-	if awake and not busy and now_min - int(p["fed_min"]) >= int((HUNGRY_FED_H if _fed_today(p) else HUNGRY_H) * 60.0) and now_min - int(p["meal_try"]) >= 60 and not _meal_soon(p):
-		var mp := _lay_mess(p) if lay else _mess_for(p)
-		_set_goal(p, _place_goal(p, mp, "MEAL", "meal"), "MEAL")
-		return
-	var job := str(p["job"])
-	if job == "porter" and (act in WORK_ACTS or not (p["port"] as Dictionary).is_empty()):
+		return true
+	var meal_walk := str(p["doing"]) in ["EAT", "MEAL"] or bool(t["lay"]) and str(p["doing"]) == "TEA"
+	var set_at := int(p.get("meal_set", now_min))
+	return meal_walk and int(p["fed_min"]) < set_at and now_min - set_at < int(MEAL_POL["hold_min"])
+
+
+## the eat step's policy: to the nearest mess with food (the lay's tea house or stall, a monastic's hall, the ward's
+## mess or the refectory)
+func _task_meal(p: Dictionary, t: Dictionary) -> Dictionary:
+	var mp := _lay_mess(p) if bool(t["lay"]) else _mess_for(p)
+	_set_goal(p, _place_goal(p, mp, "MEAL", "meal"), "MEAL")
+	return KTownTask.done()
+
+
+## a porter's or carter's work (a load under way, or the next)
+func _task_load(p: Dictionary, _t: Dictionary) -> Dictionary:
+	if str(p["job"]) == "porter":
 		_porter_decide(p)
-		return
-	if job == "carter" and (act in WORK_ACTS or str(p["mode"]) == "ride" and _cart_busy(int(p["cart"]))):
+	else:
 		_carter_decide(p)
-		return
+	return KTownTask.done()
+
+
+## the timetable's act now: its place, berth, ring or wheel (the fallback)
+func _task_timetable(p: Dictionary, t: Dictionary) -> Dictionary:
 	if str(p["goal_kind"]) == "meal" and str(p["mode"]) == "at" and int(p["meal_until"]) <= now_min:
 		p["goal_key"] = ""
-	_set_goal(p, _goal_for(p, act), act)
+	_set_goal(p, _goal_for(p, str(t["act"])), str(t["act"]))
+	return KTownTask.done()
 
 
 # ---------------------------------------------------------------- the porters and carters
@@ -1078,39 +1110,31 @@ func _porter_decide(p: Dictionary) -> void:
 		_set_goal(p, _goal_for(p, "WORK"), "WORK")
 		return
 	# the haul most wanted: the hall store furthest under its level, less what porters already carry to it
-	var best: Array = []
-	var best_short := 5.0
 	var deps: Dictionary = econ.get("depots")
-	for h: Array in HAULS:
-		var hall_stk: Dictionary = (deps[h[1]] as Dictionary)["stock"]
-		for g: Variant in (h[2] as Dictionary):
-			var short := float(h[2][g]) - float(hall_stk.get(g, 0.0)) - _on_the_way(str(h[1]), str(g))
-			var src_has := float(((deps[h[0]] as Dictionary)["stock"] as Dictionary).get(g, 0.0))
-			if short > best_short and src_has >= 1.0:
-				best_short = short
-				best = [str(h[0]), str(h[1]), str(g)]
+	var best: Array = KTownCarry.neediest(HAULS, func(id: String) -> Dictionary: return (deps[id] as Dictionary)["stock"], _on_the_way)
 	if best.is_empty():
 		var sp: Array = _spot("kitchens", _my_spot(p, "kitchens"))
 		_set_goal(p, ["place", "kitchens", sp[0], int(sp[1])], "WORK")
 		return
-	p["port"] = {"state": "to_src", "src": best[0], "dst": best[1], "good": best[2], "kg": minf(PORTER_KG, best_short)}
+	p["port"] = {"state": "to_src", "src": best[0], "dst": best[1], "good": best[2], "kg": minf(PORTER_KG, float(best[3]))}
 	var bay: Vector3 = (deps[best[0]] as Dictionary)["bay"]
 	_set_goal(p, ["port", best[0], bay, nearest_node(bay)], "PORT")
 
 
 func _on_the_way(dst: String, g: String) -> float:
-	var n := 0.0
-	for p_v: Variant in people:
-		var pt: Dictionary = (p_v as Dictionary)["port"]
-		if not pt.is_empty() and str(pt["dst"]) == dst and str(pt["good"]) == g:
-			n += float(pt["kg"])
-	return n
+	return KTownCarry.coming_in(people, dst, g, func(p: Dictionary) -> String: return str((p["port"] as Dictionary).get("dst", "")),
+		func(p: Dictionary) -> Dictionary:
+			var pt: Dictionary = p["port"]
+			return {} if pt.is_empty() else {str(pt["good"]): float(pt["kg"])})
 
 
 func _hall_target(dst: String) -> Vector3:
 	# (a hall held in its drawn store furniture: at that store's room)
 	if econ != null and (econ.get("depots") as Dictionary).has(dst) and int(((econ.get("depots") as Dictionary)[dst] as Dictionary).get("drawn", 0)) > 0:
 		return ((econ.get("depots") as Dictionary)[dst] as Dictionary)["pos"]
+	for wing: Array in WING_VATS.values():
+		if dst in wing:
+			return ((econ.get("depots") as Dictionary)[dst] as Dictionary)["pos"]
 	for pl: String in HALL_STORE:
 		if str(HALL_STORE[pl]) == dst:
 			return node_pos[int(place_node[pl])]
@@ -1128,8 +1152,10 @@ func _port_arrive(p: Dictionary) -> void:
 		"to_src":
 			# (a porter loading at the kitchens takes his meal there, at the staff's mess: the hauls keep him from the tea
 			# house at noon and evening)
-			if str(pt["src"]) == "refectory" and now_min - int(p["fed_min"]) >= PORTER_MEAL_H * 60:
+			if str(pt["src"]) == "refectory" and KTownNeeds.since_fed(MEAL_POL, p, now_min) >= PORTER_MEAL_H * 60:
 				_eat(p, "refectory", false)
+				if int(p["meal_until"]) > now_min:
+					return   # (he eats it there, and loads when it is eaten: _at)
 			var got: float = float(econ.call("take", str(pt["src"]), g, float(pt["kg"])))
 			if got <= 1e-6:
 				p["port"] = {}
@@ -1239,16 +1265,14 @@ func _snap_all() -> void:
 	_last_day = day
 	_last_hour = hi
 	_path_queue.clear()
-	_spot_held.clear()
-	_spot_share.clear()
+	places_reg.spots_clear()
 	for p_s: Variant in people:
 		(p_s as Dictionary)["spot_pid"] = ""
 		(p_s as Dictionary)["spot_k"] = -1
 	place_load.clear()
 	for p_v: Variant in people:
 		var p: Dictionary = p_v
-		p["port"] = {}
-		p["cargo"] = {}
+		_set_down(p)
 		p["meal_until"] = -1
 		_free_seat(p)
 		p["load_pid"] = ""
@@ -1332,7 +1356,7 @@ func _paths() -> void:
 		var from := int(p["node"])
 		if from < 0:
 			from = nearest_node(p["page_pos"] as Vector3)
-		var ids := astar.get_id_path(from, int(p["goal_node"]))
+		var ids: PackedInt32Array = walk.route_ids(from, int(p["goal_node"]))
 		metrics["paths"] = int(metrics["paths"]) + 1
 		var pts := PackedVector3Array()
 		if ids.is_empty() and from != int(p["goal_node"]):
@@ -1341,7 +1365,10 @@ func _paths() -> void:
 			pts.append(node_pos[id])
 		pts.append(p["target_pos"] as Vector3)
 		p["path"] = pts
-		p["ids"] = ids
+		var ids64 := PackedInt64Array()
+		for k: int in ids:
+			ids64.append(k)
+		p["ids"] = ids64
 		p["pi"] = 0
 
 
@@ -1450,19 +1477,25 @@ func _ride_step(p: Dictionary) -> void:
 
 ## at its place: the meal, the tea house, the hours worked
 func _at(p: Dictionary) -> void:
+	# a porter's meal at the kitchens eaten: the load he came for
+	if str(p["goal_kind"]) == "port":
+		if econ != null and str((p["port"] as Dictionary).get("state", "")) == "to_src" and int(p["meal_until"]) <= now_min:
+			_port_arrive(p)
+		return
 	var pid := str(p["place_id"])
 	var doing := str(p["doing"])
+	var since := KTownNeeds.since_fed(MEAL_POL, p, now_min)
 	if now_min - int(p["meal_try"]) < 30:
 		pass
-	elif pid == "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+	elif pid == "refectory" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
 		# (at the tables: one waiting for a seat stands and waits)
 		if not place_seats.has(pid) or str(p["seat"]) != "":
 			_eat(p, "refectory_hall", false)
-	elif LAY_MESS.has(pid) and not (str(p["base_role"]) in MONASTIC) and (doing == "MEAL" or doing == "TEA" and now_min - int(p["fed_min"]) >= int(TEA_MEAL_AFTER_H * 60.0)):
+	elif LAY_MESS.has(pid) and not (str(p["base_role"]) in MONASTIC) and (doing == "MEAL" or doing == "TEA" and since >= TEA_MEAL_AFTER_H * 60.0):
 		_eat(p, str(LAY_MESS[pid]), true)   # (bought at the tea house or a stall)
-	elif HALL_STORE.has(pid) and pid != "refectory" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
-		_eat(p, str(HALL_STORE[pid]), false)   # (the hall's vats: eaten at his place in the hall)
-	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and now_min - int(p["fed_min"]) >= FED_MIN:
+	elif HALL_STORE.has(pid) and pid != "refectory" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
+		_eat(p, _hall_store(p, pid), false)   # (the hall's vats: eaten at his place in the hall)
+	elif pid == "kitchens" and (doing == "EAT" or doing == "MEAL") and since >= FED_MIN:
 		_eat(p, "refectory", false)   # (the ward's mess: the kitchens' own store)
 
 
@@ -1472,12 +1505,16 @@ func _short_at(why: String) -> void:
 	var sa: Dictionary = metrics.get("short_at", {})
 	sa[why] = int(sa.get(why, 0)) + 1
 	metrics["short_at"] = sa
+	var sd: Dictionary = metrics.get("short_day", {})
+	var dk := "%d %s" % [int(now_min) / 1440, why]
+	sd[dk] = int(sd.get(dk, 0)) + 1
+	metrics["short_day"] = sd
 
 
 func _eat(p: Dictionary, store: String, pays: bool) -> void:
-	p["meal_try"] = now_min
+	p[str(MEAL_POL["try_key"])] = now_min
 	if econ == null:
-		p["fed_min"] = now_min
+		KTownNeeds.fed(MEAL_POL, p, now_min)
 		return
 	var km: RefCounted = econ.get("kmoney")
 	var price := 0
@@ -1495,10 +1532,10 @@ func _eat(p: Dictionary, store: String, pays: bool) -> void:
 		return
 	if pays:
 		km.call("pay", str(p["purse"]), "till:longsong_tea", price, "a meal")
-	p["fed_min"] = now_min
+	KTownNeeds.fed(MEAL_POL, p, now_min)
 	p["meals"] = int(p["meals"]) + 1
 	metrics["meals"] = int(metrics["meals"]) + 1
-	p["meal_until"] = now_min + MEAL_STAY_MIN
+	p["meal_until"] = now_min + int(KGamePace.act_min("EAT"))   # (the one table's meal: RECONCILE.md decision 5)
 
 
 func _count_staff(p: Dictionary) -> void:
@@ -1509,8 +1546,6 @@ func _count_staff(p: Dictionary) -> void:
 	for dep: String in STAFF:
 		var s: Array = STAFF[dep]
 		if pid in (s[0] as Array) and doing in (s[1] as Array):
-			if s.size() > 2 and int(p["idx"]) % 2 != int(s[2]):
-				continue
 			_staff[dep] = int(_staff.get(dep, 0)) + 1
 
 
@@ -1540,6 +1575,12 @@ func _day_close() -> void:
 			var paid := int(km.call("pay", tre, str(p["purse"]), w, "wages"))
 			metrics["wages_paid_t"] = float(metrics["wages_paid_t"]) + float(paid) / 100.0
 		p["worked_h"] = 0.0
+		var gp: float = float(GUEST_PURSE.get(str(p["base_role"]), 0.0))
+		if gp > 0.0 and str(p["purse"]) != "":
+			var bal := int(km.call("balance", str(p["purse"])))
+			if bal < int(GUEST_LEAVES_AT * 100.0):
+				km.call("mint", str(p["purse"]), int(round(gp * 100.0)) - bal, "a new guest's purse")
+				metrics["guests_in"] = int(metrics.get("guests_in", 0)) + 1
 	var till := int(km.call("balance", "till:longsong_tea"))
 	if till > 0:
 		km.call("pay", "till:longsong_tea", tre, till, "takings")

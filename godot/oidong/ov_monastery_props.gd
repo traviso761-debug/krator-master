@@ -15,6 +15,7 @@ extends RefCounted
 const HeroStationRig := preload("res://krator/hero_station_rig.gd")
 const TrailsideSetpieces := preload("res://krator/trailside_setpieces.gd")
 const KitPiece := preload("res://oidong/ov_kit_piece.gd")
+const Econ := preload("res://oidong/ov_monastery_econ.gd")
 const ECON_GLB := "res://data/oidong/longsong_econ_kit.glb"
 const AFFAIRS_KIT := "res://data/oidong/longsong_affairs_kit.glb"
 ## [root, page position, yaw]: the econ kit at the sites ov_monastery_econ.gd books (its DEPOTS table)
@@ -77,7 +78,10 @@ func build(monastery_node: Node3D, height_fn: Callable = Callable()) -> Dictiona
 		if KitPiece.place(econ_holder, ECON_GLB, str(d[0]), d[1] as Vector3, float(d[2]), false, true, float(d[3]) if d.size() > 3 else 0.0) != null:
 			kit_n += 1
 	stats["econ_kit"] = kit_n
-	stats["hall_of_hours"] = _dress_hall_of_hours()
+	var pack := KitPiece.catalog_preload([Econ.TEA_VAT, Econ.MEAL_ARK, "jimjam_court_armillary", "yuni_order_globe_stand",
+		"yuni_court_arc_globe_chandelier"])
+	stats["hall_of_hours"] = _dress_hall_of_hours(pack)
+	stats["serving"] = _place_serving() if pack else 0
 
 	# 2. Trailside setpieces from xanadu_oidong_trailside_kit.glb (in page frame)
 	trailside = TrailsideSetpieces.new()
@@ -118,11 +122,37 @@ static func _set_visual_layers(n: Node, mask: int) -> void:
 		_set_visual_layers(ch, mask)
 
 
+## The halls' serving stands (Econ.SERVING): the butter-tea vat and the tsampa arks a monk is fed from, each row laid along
+## its wall from its middle, the arks' backs in line with the vat's
+func _place_serving() -> int:
+	var h := Node3D.new()
+	h.name = "ServingStands"
+	root.add_child(h)
+	var n := 0
+	for id: String in Econ.SERVING:
+		for r_v: Variant in (Econ.SERVING[id] as Array):
+			var r: Array = r_v
+			var B := Basis(Vector3.UP, float(r[1]))
+			var run := -0.1
+			for k: String in (r[2] as Array):
+				run += (1.16 if k == Econ.TEA_VAT else 0.8) + 0.1
+			var x := -run * 0.5
+			for k2: String in (r[2] as Array):
+				var vat := k2 == Econ.TEA_VAT
+				var w := 1.16 if vat else 0.8
+				var pc := KitPiece.place_catalog(h, k2, (r[0] as Vector3) + B * Vector3(x + w * 0.5, 0.0, 0.0 if vat else -0.33), float(r[1]), true, true)
+				x += w + 0.1
+				if pc != null:
+					pc.set_meta("serving", id)
+					n += 1
+	return n
+
+
 ## The Hall of Hours (lr.hours: a drum 7.2 m round, 8.6 m tall, centre (-71, 118), its door on the north) held only the
 ## clock station and the case's few pieces: the keepers' hour bell, a chrono-artisan's bench, an armillary and a globe
 ## stand round the north half, and a globe chandelier with its own light over the clocks so the drum's upper half is
 ## not a black void (an owner's note, 2026-12-03).
-func _dress_hall_of_hours() -> int:
+func _dress_hall_of_hours(pack: bool) -> int:
 	var h := Node3D.new()
 	h.name = "HallOfHoursDressing"
 	root.add_child(h)
@@ -136,7 +166,7 @@ func _dress_hall_of_hours() -> int:
 	var bench_p := Vector3(-65.0, 67.0, 118.0)
 	if KitPiece.place(h, ECON_GLB, "ChronoArtisanWorkbench", bench_p, face.call(bench_p), true) != null:
 		n += 1
-	if KitPiece.catalog_preload(["jimjam_court_armillary", "yuni_order_globe_stand", "yuni_court_arc_globe_chandelier"]):
+	if pack:
 		var arm_p := Vector3(-75.6, 67.0, 114.6)
 		if KitPiece.place_catalog(h, "jimjam_court_armillary", arm_p, face.call(arm_p), true) != null:
 			n += 1
