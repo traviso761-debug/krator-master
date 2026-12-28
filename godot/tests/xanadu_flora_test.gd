@@ -132,6 +132,16 @@ func _checks() -> void:
 	flora.call("settle")
 	ok("the library read on its worker (lib_ok, %d ms)" % int(flora.get("lib_ms")), bool(flora.get("lib_ok")))
 	_tile_checks(flora)
+	# the look's two savings (xa_look.gd, 2026-12-28): the splits not blended, the plants' LODs at plant_lod_px
+	ok("the sun's shadow splits are not blended", not ((scene.get("sky") as Node).get("sun") as DirectionalLight3D).directional_shadow_blend_splits)
+	var LK := preload("res://xanadu/xa_look.gd")
+	var want := LK.plant_lod_bias("", float((scene.get("look") as Dictionary).get("lod_px", 1.0)))
+	var off := 0
+	for tk: String in (flora.get("tile_pools") as Dictionary).keys():
+		for n: MultiMeshInstance3D in (flora.get("tile_pools") as Dictionary)[tk]:
+			off += int(absf(n.lod_bias - want) > 1e-6)
+	ok("every plant tile takes the look's coarser LODs (bias %.2f, %d off)" % [want, off], want < 1.0 and off == 0)
+	ok("  a tier already at 8 px is left alone; 2 px goes to 4", LK.plant_lod_bias("", 8.0) == 1.0 and LK.plant_lod_bias("", 2.0) == 0.5)
 	# the start (Erehwon's seat): the city's core (ev_flora CITY_R) is the city's own, its ring takes gardens and the country
 	var city_r := 1350.0
 	var near := 0

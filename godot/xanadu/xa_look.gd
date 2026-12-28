@@ -36,6 +36,12 @@ const SPHERE := {
 	# the sun's atlas: 4096 (2048 a cascade; the first, 19 m, still 1 cm a texel). The high tier's 8192 filled the meadow's
 	# leaf shadows past its frame (01-FLORA-AIR-PLAN.md P5, 2026-12-07); --atlas=<n> still sets it
 	"shadow_atlas": 4096,
+	# the sun's four splits meet at an edge, not blended (the owner, 2026-12-28; about 1.1 ms of GPU at Theodiga, noon);
+	# --shadow-blend blends them again
+	"shadow_blend": false,
+	# the wild plants' own mesh LOD threshold (xa_flora.gd _tile_pool), a coarser step than the land's and the towns' lod_px
+	# (the owner, 2026-12-28; about 1.1 ms at Theodiga); --plant-lod-px=<px> sets it, 0 the tier's lod_px as before
+	"plant_lod_px": 4.0,
 	"ssao_radius": 2.0, "ssao_intensity": 1.4, "ssao_light_affect": 0.22,
 	"glow_intensity": 0.55, "glow_bloom": 0.10, "glow_strength": 1.05, "glow_threshold": 0.85,
 	"agx_contrast": 1.08, "tonemap_white": 6.0,
@@ -61,6 +67,15 @@ static func for_region(id: String) -> Dictionary:
 	for k: String in o.keys():
 		s[k] = o[k]
 	return s
+
+
+## the wild plants' lod_bias on a tier whose meshes step at `lod_px`: plant_lod_px on screen, never finer than the tier's own
+static func plant_lod_bias(id: String, lod_px: float) -> float:
+	var px := float(for_region(id)["plant_lod_px"])
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--plant-lod-px="):
+			px = float(a.get_slice("=", 1))
+	return lod_px / maxf(px, lod_px) if lod_px > 0.0 else 1.0
 
 
 ## the per-channel curve: each channel's foot lifted to `lift`, its head to `gain`, a gentle S between
@@ -134,6 +149,7 @@ func setup(sky: Node, look: Dictionary, vp: Viewport, p_region_id := "", floor_y
 			shadow_set = shadow_set or a.begins_with("--shadow=")
 		if not shadow_set:
 			look["shadow_max"] = float(spec["shadow_max"])
+		look["shadow_blend"] = bool(spec["shadow_blend"]) or OS.get_cmdline_user_args().has("--shadow-blend")
 		var sp: Vector3 = spec["shadow_splits"]
 		look["shadow_splits"] = [sp.x, sp.y, sp.z]
 		var atlas_set := false

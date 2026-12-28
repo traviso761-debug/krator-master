@@ -3356,6 +3356,7 @@ func _cluster_species(x: float, z: float, y: float, u: float, u2: float) -> Stri
 ## --flora-untiled: the Vale's one MultiMesh a prototype, for an A/B in the perf gate
 var UNTILED := OS.get_cmdline_user_args().has("--flora-untiled")
 var tile_pools := {}                # "pkey" (near) or "pkey@q" (far, quadrant q) -> Array of MultiMeshInstance3D (one a part)
+var plant_lod_bias := 1.0           # the scene's (xa_look.gd plant_lod_bias), set before setup()
 var tile_boxes := {}                # the same keys -> AABB of its instances (padded by the prototype's height)
 
 
@@ -3389,6 +3390,7 @@ func _tile_pool(tkey: String, pkey: String) -> Array:
 			mmi.multimesh = mm
 			mmi.material_override = pt["material"]
 			mmi.cast_shadow = dr[1]
+			mmi.lod_bias = plant_lod_bias
 			add_child(mmi)
 			nodes.append(mmi)
 			pi += 1
