@@ -41,7 +41,7 @@ const COLUMNS := [
 	["talar", 0.41, {"bands": ["cedar.d", "maho", "cedar.d", "maho"], "key": "maho", "cells": ["maho", "cedar.d"], "base": "cu.bk"}],
 	["twist", 0.38, {"key": "maho", "base": "buff", "bell": "maho", "ropes": 4}],
 	["flute", 0.38, {"key": "amaz.d", "base": "cal", "bell": "cal"}],
-	["drum", 0.39, {"key": "poly", "bell": "red", "base": "poly"}],
+	["fitted", 0.40, {}],
 	["andes", 0.39, {"bands": ["ammo.d", "blk", "ammo.d"], "key": "blk", "bell": "ammo.d", "base": "blk"}],
 	["talar", 0.40, {"bands": ["haft", "kash", "haft", "kash"], "key": "bron", "cells": ["gz.#22355c", "gz.#1d4850", "cal"], "base": "cal"}],
 	["flute", 0.38, {"key": "laz.d", "base": "blk", "bell": "blk"}],
@@ -151,13 +151,111 @@ static func _columns(z: Node3D, k: Cd) -> void:
 		var o: Dictionary = (c[2] as Dictionary).duplicate()
 		o["cap"] = 0.66
 		o["name"] = "_v%d" % j
-		var nm := k.column(str(c[0]), COL, float(c[1]), o)
+		var nm := _fitted(k, COL, float(c[1])) if str(c[0]) == "fitted" else k.column(str(c[0]), COL, float(c[1]), o)
 		k.put(nm, Transform3D(Basis.IDENTITY, Vector3(at[j].x, 0.0, at[j].y)))
 		# a ring of black stone let into the floor round its foot
 		var r := float(c[1]) * 2.1 + 0.34
 		k.band("blk", Cd.rect2(at[j].x - r, at[j].y - r, at[j].x + r, at[j].y + r), Cd.rect2(at[j].x - r + 0.09, at[j].y - r + 0.09, at[j].x + r - 0.09, at[j].y + r - 0.09), 0.003)
 		k.bx("maho", at[j].x - 0.42, COL, at[j].y - 0.42, at[j].x + 0.42, 9.62, at[j].y + 0.42, 0.02, "t")
 		z.thing({"id": "talar.col.%d" % j, "p": Vector3(at[j].x, 1.5, at[j].y), "kind": "look", "reach": 1.9})
+
+
+## a round wall: courses of dark stones fitted dry, each cut to the one under it, so that none has only four corners; a hand thinner at the top than at the foot
+static func _fitted(k: Cd, h: float, r: float) -> String:
+	const NM := "col_fitted"
+	if k.has_part(NM):
+		return NM
+	var p := k.piece(NM)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1111
+	var top := h - 0.62
+	var at := func(y: float) -> float: return r * lerpf(1.10, 0.86, y / top)
+	# the courses: where each ends, and where its stones meet
+	var ys := [0.0]
+	while float(ys[-1]) < top - 0.95:
+		ys.append(float(ys[-1]) + rng.randf_range(0.50, 0.74) * lerpf(1.12, 0.86, float(ys[-1]) / top))
+	ys.append(top)
+	var joints: Array = []
+	var turn := 0.0
+	for j in ys.size() - 1:
+		var n := 4 if j % 3 else 5
+		turn += PI / n + rng.randf_range(-0.12, 0.12)
+		var one := PackedFloat32Array()
+		for i in n:
+			one.append(fposmod(turn + TAU * i / n + rng.randf_range(-0.16, 0.16), TAU))
+		one.sort()
+		joints.append(one)
+	# where one course lies on another the line goes up and down: at each joint below it takes a step, and at one place more
+	var steps: Array = [[]]
+	for j in range(1, ys.size() - 1):
+		var one: Array = []
+		var up := rng.randf() < 0.5
+		for a: float in joints[j - 1]:
+			one.append([a, rng.randf_range(0.02, 0.095) * (1.0 if up else -1.0)])
+			up = not up
+		one.append([fposmod(float(one[0][0]) + 0.62, TAU), rng.randf_range(-0.05, 0.05)])
+		one.sort_custom(func(q: Array, w: Array) -> bool: return float(q[0]) < float(w[0]))
+		steps.append(one)
+	steps.append([])
+	var line := func(j: int, a: float) -> float:
+		var one: Array = steps[j]
+		if one.is_empty():
+			return ys[j]
+		var b := fposmod(a, TAU)
+		var was: float = one[-1][1]
+		for q: Array in one:
+			var t := clampf((b - float(q[0])) / 0.045, 0.0, 1.0)
+			if t <= 0.0:
+				break
+			was = lerpf(was, float(q[1]), t)
+		return float(ys[j]) + was
+	for j in ys.size() - 1:
+		var one: PackedFloat32Array = joints[j]
+		for i in one.size():
+			var a0 := one[i]
+			var a1 := one[(i + 1) % one.size()] + (TAU if i == one.size() - 1 else 0.0)
+			var gap := 0.0035 / r
+			var cols := PackedFloat32Array([a0 + gap, a0 + gap + 0.016 / r, a0 + gap + 0.055 / r])
+			var m := maxi(3, ceili((a1 - a0 - 0.12 / r) / 0.11))
+			for q in range(1, m):
+				cols.append(lerpf(a0 + 0.06 / r, a1 - 0.06 / r, float(q) / m))
+			cols.append_array([a1 - gap - 0.055 / r, a1 - gap - 0.016 / r, a1 - gap])
+			for e in 2:      # (and where a line it touches takes a step)
+				for q: Array in steps[j + e]:
+					for d: float in [0.0, 0.045]:
+						var a := a0 + fposmod(float(q[0]) + d - a0, TAU)
+						if a > a0 + 0.07 / r and a < a1 - 0.07 / r:
+							cols.append(a)
+			cols.sort()
+			var belly := rng.randf_range(0.004, 0.013)
+			var rows: Array = []
+			for w in 7:
+				var row := PackedVector3Array()
+				for a in cols:
+					var lo: float = line.call(j, a)
+					var hi: float = line.call(j + 1, a)
+					lo += 0.0035
+					hi -= 0.0035
+					var y: float = [lo, lo + 0.016, lo + 0.055, (lo + hi) * 0.5, hi - 0.055, hi - 0.016, hi][w]
+					var off := minf(minf(y - lo, hi - y), minf(a - a0 - gap, a1 - gap - a) * r)
+					var d: float = at.call(y)
+					d += -0.021 * pow(1.0 - clampf(off / 0.05, 0.0, 1.0), 2.4) + belly * smoothstep(0.0, 0.22, off)
+					row.append(Vector3(cos(a) * d, y, sin(a) * d))
+				rows.append(row)
+			var key: String = ["cu.#57534c", "cu.#4b4a47", "cu.#645e52", "cu.#504c49"][rng.randi() % 4]
+			var bf := p.buf(key)
+			var n0 := bf.u.size()
+			p.sheet(key, rows, false, -1.0)
+			var u := bf.u
+			var off2 := Vector2(rng.randf() * 7.0, rng.randf() * 7.0)
+			for q in range(n0, u.size()):
+				u[q] += off2
+			bf.u = u
+	p.lathe("cu.#262422", PackedVector2Array([v2(r * 1.10 - 0.020, 0.0), v2(r * 0.86 - 0.020, top)]), 24)      # (what one sees in the joints)
+	# its head: three slabs of red stone, each a step wider
+	for q: Array in [[0.40, 0.0, 0.17], [0.52, 0.17, 0.36], [0.66, 0.36, 0.62]]:
+		p.prism("cu.#8a4636", Cd.cruci(q[0], q[0], 2, float(q[0]) * 0.17), top + float(q[1]), top + float(q[2]), {"bot": true})
+	return NM
 
 
 # ------------------------------------------------------------------ the Hall's wall, as the porch sees it
@@ -177,13 +275,13 @@ static func _back(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:      # the two piers, a prayer wheel as tall as a house in each
 		var a := minf(s * 12.0, s * 18.5)
 		var b := maxf(s * 12.0, s * 18.5)
-		_wall(k, a, b, PIER, [{"x": s * 15.25, "y": 0.62, "w": 3.1, "h": 6.6, "head": "persian", "n": 12, "deep": 1.7, "rev": "gz.tq", "sill": "blk", "shut": true, "orders": [[0.09, -0.06, "gilt"], [0.40, 0.10, "haft"], [0.07, 0.05, "gilt"]]}],
+		_wall(k, a, b, PIER, [{"x": s * 15.25, "y": 0.62, "w": 3.1, "h": 6.6, "head": "persian", "n": 12, "deep": 1.7, "rev": "leafg", "sill": "blk", "shut": true, "orders": [[0.09, -0.06, "gilt"], [0.40, 0.10, "haft"], [0.07, 0.05, "gilt"]]}],
 			[[0.0, 1.3, "poly", 0.05], [1.3, 1.42, "cu.bk", 0.09], [1.42, 8.9, "cv.cm"], [8.9, 8.98, "gilt", 0.03], [8.98, TOP, "cu.cm"]], {"solid": false})
 		# (the wall's foot stops at the niche's sides: what lies under its sill is one block)
 		k.bx("poly", s * 15.25 - 1.55, 0.0, PIER - 0.045, s * 15.25 + 1.55, 0.60, PIER + 0.3, 0.0, "bns")
 		k.sol_box(a, 0.0, PIER, b, TOP, BACK)
 		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(s * 15.25, 0.62, PIER + 1.70)))
-		k.panel("gz.nv", Vector3(-1.55, 0, 0), Vector3(1.55, 0, 0), Vector3(1.55, 6.6, 0), Vector3(-1.55, 6.6, 0), Vector3(0, 0, 1))
+		k.skin("leafg.v", -1.55, 1.55, 0.0, 6.6, [], 0.0)      # (gold behind it, in the shade, and nobody has touched that)
 		k.pop()
 		for e: float in [-1.0, 1.0]:      # the pier's sides, back to the wall
 			var x := s * 15.25 + e * 3.25
@@ -195,8 +293,8 @@ static func _back(z: Node3D, k: Cd) -> void:
 		var p := Cd.new()
 		Parts.drum_into(p, 1.08, 4.4, "copr", 48)
 		p.song("ink.k", "air", 0.0, 0.0, 0.01)      # (a stuff the drum needs read)
-		for j in 3:
-			_letters(p, ["air", "xanadu", "circle"][j], 1.085, 1.05 + 0.86 * j, 0.70)
+		for j in 7:
+			_letters(p, ["air", "xanadu", "circle", "loud", "air", "decree", "circle"][j], 1.085, 0.97 + 0.372 * j, 0.33)
 		for j in 8:      # the bars one pushes
 			var t := TAU * j / 8.0
 			p.tube("gilt.2", PackedVector3Array([Vector3(cos(t) * 1.06, 0.42, sin(t) * 1.06), Vector3(cos(t) * 1.34, 0.42, sin(t) * 1.34)]), 0.022, 8, true)
@@ -295,14 +393,19 @@ static func _ceiling(z: Node3D, k: Cd) -> void:
 				continue
 			var p := Cd.rect2(x0, y0, x1, y1)
 			if (x1 - x0) > 5.0 and (y1 - y0) > 3.0:
-				Rooms.ceiling(z, {"poly": p, "y": 0.0, "h": TOP}, p, TOP, {"k": "mirror", "key": "mi.h", "gold": "gilt", "cell": 1.5})
+				# a frame of painted cedar, a gilt rod, and in it the glass
+				var fr := Cd.inset(p, 0.44)
+				k.band("cedar", p, fr, TOP - 0.05, false)
+				for e: Array in [[x0 + 0.44, y0 + 0.44, x1 - 0.44, y0 + 0.47], [x0 + 0.44, y1 - 0.47, x1 - 0.44, y1 - 0.44], [x0 + 0.44, y0 + 0.44, x0 + 0.47, y1 - 0.44], [x1 - 0.47, y0 + 0.44, x1 - 0.44, y1 - 0.44]]:
+					k.bx("gilt", e[0], TOP - 0.085, e[1], e[2], TOP + 0.01, e[3], 0.010, "t")
+				k.flat("ai.t", fr, TOP, false)
 				var c := v2((x0 + x1) * 0.5, (y0 + y1) * 0.5)
 				var st := Rooms.shape("star", 2.6, 2.6, c)
 				k.prism("gilt", st, TOP - 0.10, TOP - 0.04, {"bot": true, "top": false})
 				k.flat("lq.nv", Cd.scaled(st, 0.80, c), TOP - 0.104, false)
 				k.put(k.wheel_part("gilt", 8, 0.05), Transform3D(Basis(Vector3.RIGHT, PI * 0.5).scaled(Vector3.ONE * 0.62), Vector3(c.x, TOP - 0.13, c.y)))
 			else:
-				k.flat("mi.h", p, TOP, false)
+				k.flat("ai.t", p, TOP, false)
 			k.flat("cau.sun", p, TOP - 0.17, false)
 
 
@@ -510,7 +613,7 @@ static func _foot(z: Node3D, k: Cd) -> void:
 		for j in 11:      # niches that narrow upward, as the Andes cut them
 			ops.append({"x": s * (-23.1 + 4.35 * j + 5.0), "y": 1.05, "w": 1.25, "h": 2.15, "head": "trap", "shut": true, "deep": 0.40, "rev": "poly", "fill": "poly", "fill_d": 0.39, "pic": false, "orders": [[0.14, -0.05, "reda"]]})
 		Shell.wall(z, v2(minf(s * 14.8, s * END), EDGE - 0.27), v2(maxf(s * 14.8, s * END), EDGE - 0.27), v2(s * 30.0, -30.0), -DOWN, -0.02, st, _within(ops, (END - 14.8) * 0.5), {"ends": [false, false], "t": 0.8})
-		k.bx("cu.bk", minf(s * 13.5, s * END), -0.14, EDGE - 0.12, maxf(s * 13.5, s * END), 0.004, EDGE + 0.45, 0.02, "bs")
+		k.bx("reda", minf(s * 13.5, s * END), -0.14, EDGE - 0.12, maxf(s * 13.5, s * END), 0.004, EDGE + 0.45, 0.02, "bs")
 		# the parapet
 		var y := EDGE + 0.12
 		k.parapet("cu.cm", "ja.w", PackedVector3Array([Vector3(s * 14.6, 0, y), Vector3(s * END, 0, y)]), 1.02, {"gold": "gilt", "bay": 1.9})

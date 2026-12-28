@@ -21,7 +21,8 @@ static func v2(x: float, y: float) -> Vector2:
 
 # ------------------------------------------------------------------ the stones
 ## a course is a row of blocks whose tops do not agree; the next one is cut to stand on whatever it finds. So most stones have a corner or two too many,
-## and those corners hold the wall together. o: keys, big (the lowest course's height), deep, ragged (its top breaks off: true), least
+## and those corners hold the wall together. o: keys, big (the lowest course's height), deep, ragged (its top breaks off: true), least, hand (it stands in a
+## passage: the course that hands go along is dark and smooth)
 static func lay(k: Cd, L: float, H: float, seed_: int, holes := [], o := {}) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
@@ -86,8 +87,12 @@ static func lay(k: Cd, L: float, H: float, seed_: int, holes := [], o := {}) -> 
 			top.append(tr)
 			if last and ragged and rng.randf() < 0.30:      # (here the wall has been taken down, or was never got up)
 				continue
+			var key := str(keys[rng.randi() % keys.size()])
+			var mid := (fa.y + fb.y + hl + hr) * 0.25
+			if o.get("hand", false) and mid > 0.80 and mid < 1.62 and rng.randf() < 0.8:
+				key = "old.m"
 			for q: PackedVector2Array in _round(p, holes):
-				_stone(k, keys[rng.randi() % keys.size()], q, deep, rng)
+				_stone(k, key, q, deep, rng)
 		if last:
 			break
 		dark = top
@@ -234,12 +239,18 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, c: Vector2, top: float, ops:
 	k.push(fr)
 	k.skin(lime, 0.0, L, 0.0 if old <= 0.0 else old * 0.45, top, holes)
 	if old > 0.0:
-		lay(k, L, old, int(o.get("seed", 1)), holes + o.get("own", []), o)
+		# (it leans back a little as it goes up, if one says so: lean, in metres a metre)
+		var lean: float = o.get("lean", 0.0)
+		k.push(Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 1, -lean), Vector3(0, 0, 1)), Vector3(0, 0, lean * old)))
+		lay(k, L, old, int(o.get("seed", 1)), holes + o.get("own", []), {"ragged": false}.merged(o, true))
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 14
 		for q: PackedVector2Array in o.get("own", []):      # (one with a name: the others have been cut to fit it)
 			k.plate("pt.#14110d", q, 0.003)
 			_stone(k, "old.p", q, 0.062, rng)
+		k.pop()
+		if o.get("ledge", true) and top > old + 0.25:
+			_ledge(k, lime, L, old, float(o.get("deep", 0.05)), holes, int(o.get("seed", 1)))
 	for op: Dictionary in ops:
 		if not op.get("mine", false):
 			k.opening(op)
@@ -256,6 +267,32 @@ static func wall(z: Node3D, a: Vector2, b: Vector2, c: Vector2, top: float, ops:
 	k.pop()
 	Rooms._shade(z, L, maxf(top, float(o.get("lid", 0.0))), fr, ops)
 	return fr
+
+
+## where the old wall leaves off, all along at one height, the lime begins, a hand's breadth farther back: on the stones' heads it has been drawn down in a slope,
+## by hand, so that nothing stays lying there
+static func _ledge(k: Cd, lime: String, L: float, y: float, deep: float, holes: Array, seed_: int) -> void:
+	var cut: Array = []
+	for h: PackedVector2Array in holes:
+		var b := Rect2(h[0], Vector2.ZERO)
+		for q in h:
+			b = b.expand(q)
+		if b.position.y < y and b.end.y > y:
+			var e: Vector2 = Cd._across(h, y)
+			cut.append(Vector2(e.x - 0.004, e.y + 0.004))
+	for run: Vector2 in Cd._sub([Vector2(0, L)], cut):
+		if run.y - run.x < 0.05:
+			continue
+		var n := maxi(1, ceili((run.y - run.x) / 0.34))
+		var rows: Array = []
+		for q: Array in [[-0.016, 1.04, 0.0], [0.016, 0.80, 0.5], [0.062, 0.32, 1.0], [0.112, 0.03, 1.0]]:
+			var row := PackedVector3Array()
+			for i in n + 1:
+				var x := lerpf(run.x, run.y, float(i) / n)
+				var w := 0.013 * sin(x * 3.1 + seed_) + 0.010 * sin(x * 7.7 + seed_ * 2.0)
+				row.append(Vector3(x, y + float(q[0]) + w * float(q[2]), deep * float(q[1])))
+			rows.append(row)
+		k.sheet(lime, rows, false, 1.0)
 
 
 ## a lamp's niche in the old wall: narrower above, one stone over it
@@ -383,6 +420,18 @@ static func column(k: Cd, h: float, key := "old.d", r := 0.46, paint := "") -> S
 	return nm
 
 
+## a floor of boards does not run up to a pillar's foot: four of them lie round it, and the others end there
+static func _kerb(k: Cd) -> String:
+	if k.has_part("oldkerb"):
+		return "oldkerb"
+	var p := k.piece("oldkerb", 40.0)
+	k.shadeless("oldkerb")
+	for s: float in [-1.0, 1.0]:
+		p.bx("scrub.d", -0.735, -0.01, minf(s * 0.605, s * 0.735), 0.735, 0.009, maxf(s * 0.605, s * 0.735), 0.003, "b")
+		p.bx("scrub.d", minf(s * 0.605, s * 0.735), -0.01, -0.602, maxf(s * 0.605, s * 0.735), 0.008, 0.602, 0.003, "b")
+	return "oldkerb"
+
+
 ## shallow vaults of brick over a grid of columns: xs, zs where its lines run (the first and last are the walls), as far apart as one likes. An arch carried
 ## along an arch: whatever the bays' widths, neighbours meet. y: where they spring; rise: how much an arch goes up over seven metres (a vault: twice that).
 ## o: key, rib, wide, n, hole (a Rect2 of the plan where something comes down through them and no brick is laid). (rise as a Vector2: so high exactly, along x and along z)
@@ -429,6 +478,19 @@ static func vaults(k: Cd, xs: Array, zs: Array, y: float, rise: Variant, o := {}
 						pts.append(Vector3(c, yy, t) if along_z else Vector3(t, yy, c))
 						nr.append(Vector3(0, -1, s).normalized() if along_z else Vector3(s, -1, 0).normalized())
 					k.strap(rib, pts, nr, wide, 0.13)
+					# and up from it to where the vault itself has got to over the rib's edge: without that one looks in between the two
+					for s: float in [-1.0, 1.0]:
+						var off := c + s * wide * 0.5
+						if off < float(across[0]) or off > float(across[across.size() - 1]):
+							continue
+						var hi := _up(across, off, rx if along_z else rz) + 0.02
+						var lo := PackedVector3Array()
+						var up := PackedVector3Array()
+						for q in pts:
+							var e := Vector3(off, q.y, q.z) if along_z else Vector3(q.x, q.y, off)
+							lo.append(e)
+							up.append(e + Vector3(0, hi, 0))
+						k.sheet(rib, [lo, up], false, -s if along_z else s)
 
 
 ## a bay of theirs with a hole g in it: four pieces round it, whose courses run on from one to the next
@@ -548,6 +610,8 @@ static func room(z: Node3D, rid: String, o: Dictionary) -> Dictionary:
 			for j in range(1, zs.size() - 1):
 				var hue := "" if limed.is_empty() else str(limed[((i - 1) * (zs.size() - 2) + j - 1) % limed.size()])
 				k.put(column(k, y, str(o.get("col", "old.d")), 0.46, hue), Transform3D(Basis.IDENTITY, Vector3(xs[i], 0, zs[j])))
+				if str(o.get("floor", "flag")).begins_with("scrub"):
+					k.put(_kerb(k), Transform3D(Basis.IDENTITY, Vector3(xs[i], 0, zs[j])))
 	vaults(k, xs, zs, y, h, o.get("vault", {}))
 	Rooms.shade_top(z, P, lid)
 	r["xs"] = xs

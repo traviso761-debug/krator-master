@@ -62,9 +62,9 @@ static func _hall(z: Node3D) -> void:
 		var a := Cd.moved(Cd.cruci(R, R, 2, R * 0.21), v2(XC, 0.0))
 		k.band("goldm", a, Cd.scaled(a, (R - 0.042) / R, v2(XC, 0.0)), 0.006, true)
 	var glass := func(x: float) -> Dictionary:
-		return {"x": x, "y": 0.75, "w": 2.3, "h": 5.4, "head": "step", "orders": jambs(0.9), "rev": "rosso", "fill": "gl.honey", "fill_d": 0.36, "lamp": [Color(1.0, 0.76, 0.46), 0.62, 13.0, 0.6]}
+		return {"x": x, "y": 0.75, "w": 2.3, "h": 5.4, "head": "step", "orders": jambs(0.9), "rev": "rosso", "fill": "gl.honey", "fill_d": 0.36, "lamp": [Color(1.0, 0.80, 0.54), 0.95, 13.0, 0.6]}
 	var rose := func(x: float) -> Dictionary:
-		return {"x": x, "y": 9.5, "w": 2.3, "h": 2.3, "head": "circle", "n": 10, "orders": [[0.16, -0.05, "rosso"], [0.024, 0.01, "gilt"]], "rev": "rosso", "fill": "gl.honey", "fill_d": 0.36, "lamp": [Color(1.0, 0.76, 0.46), 1.3, 12.0, 0.8]}
+		return {"x": x, "y": 9.5, "w": 2.3, "h": 2.3, "head": "circle", "n": 10, "orders": [[0.16, -0.05, "rosso"], [0.024, 0.01, "gilt"]], "rev": "rosso", "fill": "gl.honey", "fill_d": 0.36, "lamp": [Color(1.0, 0.80, 0.54), 1.9, 13.0, 0.8]}
 	# (east: the frame's x runs south; west: it runs north)
 	var win := {1: [glass.call(0.0), glass.call(14.6)]}
 	var more := {3: []}
@@ -91,6 +91,8 @@ static func _hall(z: Node3D) -> void:
 		xs.append(19.0)
 		Sets.arcade(k, xs, 9.4, TOP + 0.02, {"t": 0.9, "head": "step", "key": "rosso", "rev": "rosso", "edge": "gilt", "gap": 2.3})
 		k.pop()
+		for s: float in [-1.0, 1.0]:
+			k.put(corbel(k, 9.4, 0.60, 1.3), Transform3D(Basis.IDENTITY, Vector3(x, 0, s * 19.0)))
 	for x: float in [-11.0, 7.0]:      # (what goes on behind these two is nobody's business)
 		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(x, 0.0, 19.24)))
 		k.put(Parts.drapes(k, "vt.#3a1412", 1.60, 2.42, {"line": "vt.#3a1412", "tie": 1.05, "rod": "wal"}), Transform3D.IDENTITY)
@@ -224,16 +226,68 @@ static func _ceiling(z: Node3D) -> void:
 		k.band("ta.wh", Cd.inset(q, -0.22), q, y, true)
 		p = Cd.inset(q, -0.22)
 		y += 0.34
-	k.flat("goldm", p, y, false)
+	_coffers(k, p, y)
 	Rooms.shade_top(z, Cd.rect2(-19.0, -19.0, 15.0, 19.0), y + 0.6)
 	for zz: float in [-11.5, 0.0, 11.5]:
-		z.area(Vector3(XC, y - 0.1, zz), Vector3(0, -1, 0), 7.6, 9.0, Color(1.0, 0.86, 0.64), 1.25, 18.0, {"role": "eve", "by": 0.55, "gi": 1.5, "fog": 0.4, "spec": 0.4})
+		z.area(Vector3(XC, y - 0.52, zz), Vector3(0, -1, 0), 7.6, 9.0, Color(1.0, 0.86, 0.64), 1.25, 18.0, {"role": "eve", "by": 0.22, "gi": 1.5, "fog": 0.4, "spec": 0.4})
 	var r2 := {"poly": Cd.rect2(-19, -19, 15, 19), "y": 0.0, "h": TOP, "c": v2(XC, 0.0)}
 	for zz: float in [-3.6, 7.4]:
-		Sets.hung(z, r2, "wheel", 0.0, zz, 13.9, 5.6, 3.6, 16.0, {"r": 2.5, "n": 40, "shadow": true})
+		Sets.hung(z, r2, "wheel", 0.0, zz, 13.9, 5.6, 3.6, 16.0, {"r": 2.5, "n": 40, "shadow": true, "role": {"role": "eve", "by": 0.14}})
 	for j in 4:
 		for s in 2:
-			Sets.hung(z, r2, "glass", [-12.7, 12.7][s], [-10.8, -4.0, 2.8, 9.6][j], TOP, 7.2, 1.15 if (j + s) % 2 == 0 else 0.0, 10.0, {"s": 1.25, "glow": "g.oil", "key": "iron"})
+			Sets.hung(z, r2, "glass", [-12.7, 12.7][s], [-10.8, -4.0, 2.8, 9.6][j], TOP, 7.2, 1.15 if (j + s) % 2 == 0 else 0.0, 10.0, {"s": 1.25, "glow": "g.oil", "key": "iron", "role": {"role": "eve", "by": 0.14}})
+
+
+## and the top itself, nearly nine metres across: beams of cedar both ways, lacquered dark, and in every square between them two steps up to a leaf of gold with a
+## stepped cross let down out of it. No two crosses are turned alike, or so the joiner says
+static func _coffers(k: Cd, top: PackedVector2Array, y: float) -> void:
+	var b := Rect2(top[0], Vector2.ZERO)
+	for q in top:
+		b = b.expand(q)
+	var n := maxi(1, roundi(b.size.x / 1.45))
+	var m := maxi(1, roundi(b.size.y / 1.45))
+	var w := b.size.x / n
+	var d := b.size.y / m
+	var p := k.piece("feast_coffer")
+	var e := Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5)
+	var e1 := Cd.inset(e, 0.115)
+	p.band("oak.d", e, e1, -0.34, false)
+	p.sweep("oak.d", e1, PackedVector2Array([v2(0.0, -0.34), v2(0.0, -0.14)]), 0.0, {"closed": true})
+	p.sweep("gilt", e1, PackedVector2Array([v2(-0.004, -0.16), v2(0.022, -0.155), v2(0.030, -0.138), v2(0.022, -0.120), v2(0.0, -0.118)]), 0.0, {"closed": true})
+	for j in 2:
+		var a := Cd.inset(e1, 0.10 * j)
+		var c := Cd.inset(e1, 0.10 * (j + 1))
+		var y0: float = [-0.14, 0.0][j]
+		p.band([STEPS[1], STEPS[2]][j], a, c, y0, false)
+		p.sweep([STEPS[2], STEPS[3]][j], c, PackedVector2Array([v2(0.0, y0), v2(0.0, y0 + 0.14)]), 0.0, {"closed": true})
+	p.flat("goldm", Cd.inset(e1, 0.20), 0.14, false)
+	var R := minf(w, d) * 0.5 - 0.42
+	p.prism("rosso", Cd.cruci(R, R, 2, R * 0.24), 0.045, 0.139, {"bot": true, "top": false})
+	p.prism("goldm", Cd.cruci(R * 0.62, R * 0.62, 2, R * 0.62 * 0.24), 0.015, 0.045, {"bot": true, "top": false})
+	p.lathe("gilt", PackedVector2Array([v2(0.0, -0.075), v2(0.030, -0.055), v2(0.042, -0.025), v2(0.030, 0.005), v2(0.050, 0.016)]), 16)
+	for i in n:
+		for j in m:
+			k.put("feast_coffer", Transform3D(Basis.IDENTITY, Vector3(b.position.x + w * (i + 0.5), y, b.position.y + d * (j + 0.5))))
+
+
+## where the arches come to the end wall there is no room for a column: its head alone stands out of the wall, and goes away downwards in steps
+static func corbel(k: Cd, h: float, r: float, cap: float) -> String:
+	var nm := "corbel_%d_%d" % [int(h * 100), int(r * 1000)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 0.0)
+	var sec := func(q: float) -> PackedVector2Array: return Cd.cruci(q, q, 2, q * 0.20)
+	var y3 := h - cap * 1.05
+	var dy := (h - y3) / 5.0
+	for j in 5:
+		var g := lerpf(r * 0.80, cap, pow((j + 1.0) / 5.0, 1.15))
+		p.prism("gilt", sec.call(g - 0.02), y3 + dy * j - 0.001, y3 + dy * j + 0.020, {"bot": true})
+		p.prism("rosso", sec.call(g), y3 + dy * j + 0.018, y3 + dy * (j + 1), {"bot": true})
+	for j in 4:
+		var g: float = [0.46, 0.35, 0.235, 0.125][j]
+		p.prism("rosso", sec.call(g), y3 - 0.17 * (j + 1) + 0.018, y3 - 0.17 * j, {"bot": true})
+		p.prism("gilt", sec.call(g - 0.02), y3 - 0.17 * (j + 1), y3 - 0.17 * (j + 1) + 0.020, {"bot": true})
+	return nm
 
 
 static func _gallery(z: Node3D) -> void:
@@ -254,15 +308,15 @@ static func _gallery(z: Node3D) -> void:
 	Sets.flight(z, Vector3(-18.13, 6.4, -14.6), v2(0, 1), 1.7, 6.4, 11.0, {"key": "basp", "nose": "brass", "open": true, "soffit": "wal", "line": "wal", "rail": "brass", "sides": [-1.0]})
 	# the musicians' places and the two horns
 	z.prop("xanadu_court_dulcimer", Vector3(3.2, 6.4, -17.4), 0.3)
-	z.prop("xanadu_court_instrument_rack", Vector3(-9.6, 6.4, -18.5), 0.0)
+	z.prop("xanadu_court_instrument_rack", Vector3(-8.7, 6.4, -18.5), 0.0)
 	z.prop("xanadu_court_instrument_rack", Vector3(8.6, 6.4, -18.5), 0.0)
 	k.put(Parts.rug(k, "rp.#571513", 9.0, 2.2, "rp.#1c1411", "mu.oc"), Transform3D(Basis.IDENTITY, Vector3(-2.0, 6.402, -17.4)))
 	for q: Array in [[-13.0, 0], [-11.2, 1], [-7.0, 0], [-2.6, 1], [-0.9, 0], [6.4, 1], [10.4, 0], [12.2, 1]]:
 		k.put(Parts.cushion(k, SEATS[q[1]], 0.66, 0.66, 0.18), Transform3D(Basis(Vector3.UP, 0.2 * sin(float(q[0]))), Vector3(q[0], 6.42, -17.1)))
 	for s: float in [-1.0, 1.0]:
 		_horn(k, s)
-	z.omni(Vector3(-9.0, 9.0, -17.0), WARM, 1.2, 9.0, {"role": "eve", "by": 0.6, "gi": 1.2})
-	z.omni(Vector3(5.0, 9.0, -17.0), WARM, 1.2, 9.0, {"role": "eve", "by": 0.6, "gi": 1.2})
+	z.omni(Vector3(-9.0, 9.0, -17.0), WARM, 1.2, 9.0, {"role": "eve", "by": 0.2, "gi": 1.2})
+	z.omni(Vector3(5.0, 9.0, -17.0), WARM, 1.2, 9.0, {"role": "eve", "by": 0.2, "gi": 1.2})
 	for x: float in [-7.0, 3.0]:
 		k.put(Parts.glass_lamp(k, 1.4, 1.1, "g.oil", "iron"), Transform3D(Basis.IDENTITY, Vector3(x, 5.93, -17.0)))
 		z.omni(Vector3(x, 4.2, -17.0), WARM, 1.0, 7.5, {"gi": 1.3})
@@ -350,8 +404,8 @@ static func _high(z: Node3D) -> void:
 	_table(z, 13.8, 1.15, Transform3D(Basis.IDENTITY, Vector3(XC, 0.34, 14.85)), 16)
 	for x: float in [XC - 7.2, XC + 7.2]:
 		z.prop("xanadu_court_lamp_tree", Vector3(x, 0.34, 17.6), 0.0)
-		z.omni(Vector3(x, 2.3, 17.2), WARM, 1.5, 7.0, {"shadow": false, "gi": 1.2, "role": "eve", "by": 0.7})
-	z.omni(Vector3(XC, 1.55, 14.9), WARM, 1.7, 7.5, {"shadow": false, "gi": 1.2, "role": "eve", "by": 0.6})
+		z.omni(Vector3(x, 2.3, 17.2), WARM, 1.5, 7.0, {"shadow": false, "gi": 1.2, "role": "eve", "by": 0.25})
+	z.omni(Vector3(XC, 1.55, 14.9), WARM, 1.7, 7.5, {"shadow": false, "gi": 1.2, "role": "eve", "by": 0.25})
 	z.thing({"id": "feast.sun", "p": Vector3(XC, 2.6, 18.4), "kind": "look", "reach": 5.0})
 
 

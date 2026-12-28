@@ -299,25 +299,25 @@ static func _picture(z: Node3D, r: Dictionary) -> void:
 
 
 ## a folding screen between the beds and the rest: four leaves of white linen, gathered on rods, in frames of silver
-static func linen_screen(k: Cd) -> String:
-	if k.has_part("linenscreen"):
-		return "linenscreen"
-	var p := k.piece("linenscreen")
-	const W := 0.76
-	for i in 4:
+static func linen_screen(k: Cd, n := 4, W := 0.76, metal := "silv", linen := "ln.#efece2", full := 1.0) -> String:      # (full: how deep the linen lies in folds)
+	var nm := "linenscreen%d_%d_%s_%s" % [n, int(W * 100), metal, linen]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	for i in n:
 		var way := 0.34 if i % 2 == 0 else -0.34
-		var x0 := -2.0 * W * cos(0.34) + W * cos(0.34) * i
+		var x0 := (i - n * 0.5) * W * cos(0.34)
 		p.push(Transform3D(Basis(Vector3.UP, way), Vector3(x0, 0.0, -0.127 * (1.0 if i % 2 else -1.0))))
 		for x: float in [0.012, W - 0.012]:
-			p.tube("silv", PackedVector3Array([Vector3(x, 0.02, 0), Vector3(x, 1.80, 0)]), 0.0095, 8, true)
-			p.ball("silv", Vector3(x, 1.815, 0), 0.017, 10, 1.0)
-			p.ball("silv", Vector3(x, 0.016, 0), 0.016, 8, 1.0)
+			p.tube(metal, PackedVector3Array([Vector3(x, 0.02, 0), Vector3(x, 1.80, 0)]), 0.0095, 8, true)
+			p.ball(metal, Vector3(x, 1.815, 0), 0.017, 10, 1.0)
+			p.ball(metal, Vector3(x, 0.016, 0), 0.016, 8, 1.0)
 		for y: float in [0.24, 1.74]:
-			p.tube("silv", PackedVector3Array([Vector3(0.012, y, 0), Vector3(W - 0.012, y, 0)]), 0.0060, 8, true)
-		Parts.cloth(p, "ln.#efece2", W - 0.05, 1.50, 40, 5, func(u: float, v: float) -> Vector3:
-			return Vector3(0.025 + (W - 0.05) * u, 1.74 - 1.50 * v, (0.012 * sin(u * 34.0 + 0.6 * sin(v * 3.0 + i)) + 0.005 * sin(u * 83.0 + i)) * (0.70 + 0.30 * cos(v * PI * 2.0))), true, true)
+			p.tube(metal, PackedVector3Array([Vector3(0.012, y, 0), Vector3(W - 0.012, y, 0)]), 0.0060, 8, true)
+		Parts.cloth(p, linen, W - 0.05, 1.50, 40, 5, func(u: float, v: float) -> Vector3:
+			return Vector3(0.025 + (W - 0.05) * u, 1.74 - 1.50 * v, full * (0.012 * sin(u * (34.0 if full > 0.9 else 11.0) + 0.6 * sin(v * 3.0 + i)) + 0.005 * sin(u * (83.0 if full > 0.9 else 23.0) + i)) * (0.70 + 0.30 * cos(v * PI * 2.0))), true, true)
 		p.pop()
-	return "linenscreen"
+	return nm
 
 
 ## a rail over the beds with herbs hung on it by their feet

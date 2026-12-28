@@ -28,6 +28,7 @@ const People := preload("res://citadel/cd_people.gd")
 const Specks := preload("res://citadel/cd_specks.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
 const Audio := preload("res://citadel/cd_audio.gd")
+const Contact := preload("res://citadel/cd_contact.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
@@ -253,6 +254,8 @@ func _make_zone(z: Node3D) -> void:
 	z.call("finish", town_root)
 	_place_figures(z)
 	_place_props(z)
+	if KFxSwitch.on("cd_contact"):
+		z.set_meta("contact", Contact.lay(z))
 
 
 ## and has the light its lamps and windows throw back, baked or out of the store (it must be in the scene for that). Its name for the log

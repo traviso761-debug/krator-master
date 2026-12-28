@@ -6,6 +6,7 @@ extends "res://citadel/cd_folk.gd"
 const Looks := preload("res://citadel/cd_folk_looks.gd")
 const Cd := preload("res://citadel/cd_kit.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")
+const Contact := preload("res://citadel/cd_contact.gd")
 const BODIES := 10                       # so many of the nearest stop whoever walks into them
 const SOLID := 1 << 7                    # their layer: the visitor's feet know it and no ray of ours does
 const FEET := 16.0                       # so near the eye a foot is set by a ray and not by the plan
@@ -133,6 +134,43 @@ func live(dt: float, eye: Vector3) -> void:
 	_solids(near, eye, dt)
 	_snap = false
 	draw(dt, eye)
+	_feet(eye)
+
+
+## the floor is dark under whoever stands on it (cd_contact.gd)
+var _under: MultiMeshInstance3D = null
+const UNDERFOOT := 120
+
+
+func _feet(eye: Vector3) -> void:
+	if _under == null:
+		if not KFxSwitch.on("cd_contact"):
+			return
+		var l: Array = []
+		for j in UNDERFOOT:
+			l.append([Transform3D.IDENTITY, Vector2(0.10, 0.12), 0.34, 0.62])
+		_under = MultiMeshInstance3D.new()
+		_under.name = "Underfoot"
+		_under.multimesh = Contact.sheet(l)
+		_under.material_override = Contact.stuff()
+		_under.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_under.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		_under.layers = FOLK
+		_under.custom_aabb = AABB(Vector3(-600, -300, -600), Vector3(1400, 700, 1400))
+		add_child(_under)
+	var n := 0
+	for i in _s.size():
+		if n == UNDERFOOT:
+			break
+		var s: Dictionary = _s[i]
+		if not (who[i] as Dictionary)["seen"] or not s.has("p") or not (str(s["key"]).begins_with("at") or str(s["key"]).begins_with("way") or str(s["key"]).begins_with("carry")):
+			continue
+		var p: Vector3 = s["p"]
+		if p.distance_squared_to(eye) > 1300.0:
+			continue
+		_under.multimesh.set_instance_transform(n, Transform3D(Basis(Vector3.UP, float(s["yaw"])) * Basis.from_scale(Vector3(0.44, 1.0, 0.46)), p + Vector3(0, 0.018, 0)))
+		n += 1
+	_under.multimesh.visible_instance_count = n
 
 
 func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: PhysicsDirectSpaceState3D) -> void:

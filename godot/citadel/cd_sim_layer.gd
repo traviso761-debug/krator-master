@@ -1713,6 +1713,8 @@ func _gait(c: Dictionary) -> String:
 		return "tray" if g == "dish" else "basket" if g in ["greens", "tea"] else "sack"
 	if str(c["line"]) in ["sultan", "valide", "abbot", "vizier"]:
 		return "pace"
+	if str(c["act"]) == "WORK" and str(c.get("place", "")).get_slice(".", 1) in ["serve", "line"]:      # (nobody goes along a table empty-handed: full on the way out, and on the way back the plates)
+		return "tray"
 	return "stroll" if str(c["act"]) in ["FREE", "REST"] else "walk"
 
 

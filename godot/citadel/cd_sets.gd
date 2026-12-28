@@ -445,7 +445,7 @@ static func fill(z: Node3D, r: Dictionary, what: Array, o := {}) -> void:
 		if h > float(o.get("max", 3.4)):
 			return
 		var d: float = (u["niche"] as Dictionary).get("deep", 0.3)
-		var b: float = -d * 0.42
+		var b: float = -d * 0.42 if d > 0.2 else -(d + w * 0.20)      # (a niche that begins to be round close behind the wall: in the middle of its floor)
 		var it := str(what[j % what.size()])
 		if it.begins_with("bloom:"):
 			var hh := clampf(h * 0.30, 0.22, 0.55)
@@ -469,8 +469,8 @@ static func fill(z: Node3D, r: Dictionary, what: Array, o := {}) -> void:
 			"books":
 				var rng := RandomNumberGenerator.new()
 				rng.seed = hash([j, w])
-				k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -d + 0.02)))
-				_goods(k, "books", -w * 0.36, w * 0.36, 0.0, d * 0.92, minf(h * 0.5, 0.36), rng)
+				k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -d + 0.02 if d > 0.2 else -(d + w * 0.27))))
+				_goods(k, "books", -w * 0.36, w * 0.36, 0.0, d * 0.92 if d > 0.2 else w * 0.27, minf(h * 0.5, 0.36), rng)
 				k.pop()
 			"bowl":
 				k.put(Parts.dish(k, ["fruit", "nuts", "sweets", "birds"][j % 4], minf(w * 0.30, 0.22), "gz.wh"), Transform3D(Basis(Vector3.UP, j * 1.1), Vector3(0, 0, b)))

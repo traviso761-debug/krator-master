@@ -108,13 +108,24 @@ static func gourds(k: Cd, key: String, n := 7, wide := 0.8) -> String:
 	var p := k.piece(nm, 60.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(nm)
+	# each comes to lie where it lies lowest, on the floor or on those already there (squat ones: .68 as high as wide)
+	var lie: Array = []
 	for i in n:
 		var r := rng.randf_range(0.13, 0.20)
-		var a := TAU * i * 0.382 + 0.4
-		var low := i < int(n * 0.72)
-		var d := (0.25 + 0.75 * sqrt((i + 0.5) / (n * 0.72))) * (wide * 0.5 - 0.16) if low else 0.10
-		var y := r * 0.66 if low else 0.30 + r * 0.60
-		p.push(Transform3D(Basis(Vector3(cos(a), 0, sin(a)), rng.randf_range(-0.30, 0.30)) * Basis(Vector3.UP, rng.randf() * TAU), Vector3(cos(a) * d, y, sin(a) * d)))
+		var best := Vector3(0, INF, 0)
+		for t in 90:
+			var a := rng.randf() * TAU
+			var d := sqrt(rng.randf()) * maxf(0.02, wide * 0.5 - r)
+			var c := Vector3(cos(a) * d, r * 0.68, sin(a) * d)
+			for q: Array in lie:
+				var h := Vector2(c.x - (q[0] as Vector3).x, c.z - (q[0] as Vector3).z).length()
+				var R := (r + float(q[1])) * 0.965
+				if h < R:
+					c.y = maxf(c.y, (q[0] as Vector3).y + 0.68 * sqrt(R * R - h * h))
+			if c.y + d * 0.12 < best.y + Vector2(best.x, best.z).length() * 0.12:
+				best = c
+		lie.append([best, r])
+		p.push(Transform3D(Basis(Vector3(cos(i * 2.4), 0, sin(i * 2.4)), rng.randf_range(-0.16, 0.16)) * Basis(Vector3.UP, rng.randf() * TAU), best))
 		var rows: Array = []
 		for v in 10:
 			var t := lerpf(-PI * 0.5, PI * 0.5, v / 9.0)
@@ -124,7 +135,7 @@ static func gourds(k: Cd, key: String, n := 7, wide := 0.8) -> String:
 				var q := r * (1.0 - 0.11 * pow(absf(sin(b * 5.0)), 0.5) * cos(t)) * cos(t)
 				row.append(Vector3(cos(b) * q, r * 0.70 * sin(t) - r * 0.20 * exp(-pow(cos(t) / 0.34, 2.0)) * signf(t), sin(b) * q))
 			rows.append(row)
-		p.sheet(key, rows, false, -1.0)
+		p.sheet(key + "2" if key.begins_with("food.squash") and i % 5 in [1, 3] else key, rows, false, -1.0)      # (no two off one field are alike)
 		p.tube("reedm", PackedVector3Array([Vector3(0, r * 0.44, 0), Vector3(0.006, r * 0.66, 0.004), Vector3(0.022, r * 0.82, 0.010)]), [0.020, 0.013, 0.017], 7, true)
 		p.pop()
 	return nm
@@ -824,6 +835,7 @@ static func _eye(k: Cd, j: int) -> String:
 ## he blows the eyes of the baths, two hundred and forty of them, and every winter the frost has had a few
 static func _glass(z: Node3D, k: Cd, c: float) -> void:
 	# the furnace: a beehive of brick with a white-hot mouth
+	z.hears("fire", Vector3(-15.85, 0.9, c - 2.45), 55.0, {"pitch": 0.6})
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-15.85, 0.0, c - 2.85)))
 	k.lathe("bk.plain", PackedVector2Array([v2(1.02, 0.0), v2(1.04, 0.75), v2(0.92, 1.25), v2(0.62, 1.70), v2(0.34, 1.95), v2(0.28, 5.05)]), 32)
 	for y: float in [0.62, 1.18]:

@@ -422,7 +422,7 @@ static func realm(k: Cd, r: float) -> String:
 		var hills := pow(clampf(0.5 + 0.9 * nz.get_noise_2d(q.x, q.y), 0.0, 1.0), 1.7)
 		var south := clampf((q.y / r + 0.75) * 0.75, 0.10, 1.25)
 		var lake := smoothstep(0.30, 0.46, q.distance_to(v2(0.0, -0.66 * r)) / r)
-		return (0.02 + 0.30 * r * 0.55 * hills * south * smoothstep(0.03, 0.30, d / r)) * lake * (1.0 - smoothstep(0.93, 1.0, e)) + 0.004
+		return (0.02 + 0.30 * r * 0.98 * hills * south * smoothstep(0.03, 0.30, d / r)) * lake * (1.0 - smoothstep(0.93, 1.0, e)) + 0.004
 	var nr := 26
 	var na := 84
 	var H: Array = []
@@ -445,7 +445,7 @@ static func realm(k: Cd, r: float) -> String:
 				n = -n
 			n = n.normalized()
 			var steep := n.y < 0.72
-			var key := "laz" if m.y < 0.007 else ("cal" if m.y > 0.085 * r else ("gz.dg" if steep else ("gz.em" if m.y < 0.045 * r else "gz.go")))
+			var key := "laz" if m.y < 0.007 else ("cal" if m.y > 0.150 * r else ("serp" if steep else ("mala" if m.y < 0.050 * r else "trav")))
 			p.quad(key, a, b, c, d, n)
 	var line := PackedVector3Array()
 	for j in 40:
@@ -533,11 +533,81 @@ static func _books(p: Cd, x0: float, x1: float, y: float, d: float, room: float,
 		x += t
 
 
-## one bay of the library's walls: w wide, h high, n shelves; `kind`: which books
+## one book as a box whose faces the shader draws (shaders/cd_tomes.gdshader): c the middle of its foot's front edge, w along the shelf, h high, d deep, turned by yaw about its own
+## middle. kind: 0 lying with the leaves outward, 1 lying with the back outward, 2 in silk between two boards, 3 standing. top: is its upper face to be seen
+static func _tome(p: Cd, key: String, c: Vector3, w: float, h: float, d: float, yaw: float, kind: int, nr: int, top := true) -> void:
+	var u := clampi(roundi(w / 0.02), 1, 15) * 128 + nr % 128
+	var hh := clampi(roundi(h / (0.025 if kind == 3 else 0.01)), 1, 15)
+	var B := Basis(Vector3.UP, yaw)
+	var m := c + Vector3(0, 0, -d * 0.5)
+	var at := func(x: float, y: float, z: float) -> Vector3: return m + B * Vector3(x * w * 0.5, y * h, z * d * 0.5)
+	for f in 4:
+		if f == 1 and not top:
+			continue
+		var uv := Rect2(u + 0.001, (kind * 4 + mini(f, 2)) * 16 + hh + 0.001, 0.998, 0.998)
+		match f:
+			0: p.piece_of(key, at.call(-1.0, 0.0, 1.0), at.call(1.0, 0.0, 1.0), at.call(1.0, 1.0, 1.0), at.call(-1.0, 1.0, 1.0), uv)
+			1: p.piece_of(key, at.call(-1.0, 1.0, 1.0), at.call(1.0, 1.0, 1.0), at.call(1.0, 1.0, -1.0), at.call(-1.0, 1.0, -1.0), uv)
+			2: p.piece_of(key, at.call(1.0, 0.0, 1.0), at.call(1.0, 0.0, -1.0), at.call(1.0, 1.0, -1.0), at.call(1.0, 1.0, 1.0), uv)
+			3: p.piece_of(key, at.call(-1.0, 0.0, -1.0), at.call(-1.0, 0.0, 1.0), at.call(-1.0, 1.0, 1.0), at.call(-1.0, 1.0, -1.0), uv)
+
+
+## a shelf of them from x0 to x1: piles of lying ones, the monasteries' in their silks two and three together, a few standing, and here and there room for one that is being read
+static func _tomes(p: Cd, key: String, x0: float, x1: float, y: float, d: float, room: float, rng: RandomNumberGenerator, silk := 0.36) -> void:
+	var x := x0 + rng.randf_range(0.0, 0.03)
+	while x < x1 - 0.11:
+		var r := rng.randf()
+		if r < 0.07:
+			x += rng.randf_range(0.05, 0.16)
+		elif r < 0.07 + silk:
+			var w := rng.randf_range(0.115, 0.165)
+			for col in rng.randi_range(1, 3):
+				if x + w > x1:
+					break
+				var up := 0.0
+				var goal := room * rng.randf_range(0.45, 0.97)
+				while true:
+					var h := rng.randf_range(0.066, 0.112)
+					var last := up + h + 0.07 > goal
+					_tome(p, key, Vector3(x + w * 0.5 + rng.randf_range(-0.004, 0.004), y + up, d * rng.randf_range(0.80, 0.93)), w - 0.006, h - 0.003, d * 0.72, rng.randf_range(-0.03, 0.03), 2, rng.randi() % 128, last)
+					up += h
+					if last:
+						break
+				x += w
+			x += rng.randf_range(0.006, 0.03)
+		elif r < 0.90:
+			var w := rng.randf_range(0.155, 0.255)
+			if x + w > x1:
+				w = x1 - x
+			var up := 0.0
+			var goal := room * rng.randf_range(0.30, 0.94)
+			var back := rng.randf() < 0.24
+			while w > 0.10:
+				var h := rng.randf_range(0.026, 0.082)
+				var last := up + h + 0.03 > goal
+				var wi := w * rng.randf_range(0.80, 1.0)
+				_tome(p, key, Vector3(x + w * 0.5 + rng.randf_range(-0.012, 0.012), y + up, d * rng.randf_range(0.74, 0.90)), wi, h - 0.002, d * rng.randf_range(0.58, 0.68), rng.randf_range(-0.09, 0.09), 1 if back != (rng.randf() < 0.12) else 0, rng.randi() % 128, true)
+				up += h
+				if last:
+					break
+			x += w + rng.randf_range(0.004, 0.035)
+		else:
+			var hh := room * rng.randf_range(0.70, 0.95)
+			for q in rng.randi_range(2, 6):
+				var t := rng.randf_range(0.032, 0.066)
+				if x + t > x1:
+					break
+				_tome(p, key, Vector3(x + t * 0.5, y, d * rng.randf_range(0.82, 0.88)), t - 0.003, hh * rng.randf_range(0.90, 1.0), d * 0.62, 0.0, 3, rng.randi() % 128, true)
+				x += t
+			x += 0.02
+
+
+## one bay of the library's walls: w wide, h high, n shelves; "tome": the stuff of its books when they lie (and "silk", how many of them are the monasteries')
 static func bookcase(k: Cd, w: float, h: float, n: int, seed_: int, o := {}) -> String:
 	var wood: String = o.get("wood", "oak")
 	var d: float = o.get("d", 0.38)
-	var nm := "bookbay_%d_%d_%d_%d_%s" % [roundi(w * 100), roundi(h * 100), n, seed_, wood]
+	var tome: String = o.get("tome", "")
+	var nm := "bookbay_%d_%d_%d_%d_%s%s" % [roundi(w * 100), roundi(h * 100), n, seed_, wood, tome]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
@@ -548,7 +618,7 @@ static func bookcase(k: Cd, w: float, h: float, n: int, seed_: int, o := {}) -> 
 	p.bx(wood, -w * 0.5, 0.0, 0.0, w * 0.5, 0.10, d + 0.02, 0.0, "bn")
 	p.bx(wood, -w * 0.5, h - 0.06, 0.0, w * 0.5, h, d + 0.04, 0.0, "n")
 	p.bx("gilt", -w * 0.5, h - 0.075, d - 0.002, w * 0.5, h - 0.06, d + 0.03, 0.0, "n")
-	p.quad("lq.bk", Vector3(-w * 0.5, 0.1, 0.012), Vector3(w * 0.5, 0.1, 0.012), Vector3(w * 0.5, h, 0.012), Vector3(-w * 0.5, h, 0.012), Vector3(0, 0, 1))
+	p.quad("lq.bk" if tome == "" else "wal", Vector3(-w * 0.5, 0.1, 0.012), Vector3(w * 0.5, 0.1, 0.012), Vector3(w * 0.5, h, 0.012), Vector3(-w * 0.5, h, 0.012), Vector3(0, 0, 1))
 	var step := (h - 0.16) / n
 	for i in n:
 		var y := 0.10 + step * i
@@ -559,16 +629,24 @@ static func bookcase(k: Cd, w: float, h: float, n: int, seed_: int, o := {}) -> 
 			while x < w * 0.5 - 0.06:
 				for q in 3:
 					if 0.045 + 0.085 * q + 0.045 < step - 0.03 and rng.randf() < 0.9:
-						p.lathe_z("mu.cm", Vector3(x, y + 0.045 + 0.085 * q, d * 0.12), 0.041, d * 0.74, 10)
-						p.lathe_z("maho", Vector3(x, y + 0.045 + 0.085 * q, d * 0.05), 0.015, d * 0.90, 7)
+						if tome == "":
+							p.lathe_z("mu.cm", Vector3(x, y + 0.045 + 0.085 * q, d * 0.12), 0.041, d * 0.74, 10)
+							p.lathe_z("maho", Vector3(x, y + 0.045 + 0.085 * q, d * 0.05), 0.015, d * 0.90, 7)
+							continue
+						var ro := rng.randf_range(0.024, 0.040)      # (a roll: the paper brown at its ends, a stick of dark wood through it; one in three has a coat of silk)
+						var c := Vector3(x + rng.randf_range(-0.006, 0.006), y + ro + 0.083 * q, d * rng.randf_range(0.06, 0.16))
+						p.lathe_z(["pp.#7d6746", "pp.#8f7852", "pp.#6b573a", "le.#4a2a1c", "le.#5a3f28", "wo.#5d4c34"][rng.randi() % 6], c, ro, d * 0.74, 10)
+						p.lathe_z(["maho", "wal", "wal", "horn"][rng.randi() % 4], c - Vector3(0, 0, 0.02), 0.011, d * 0.86, 7)
 				x += 0.09
+		elif tome != "":
+			_tomes(p, tome, -w * 0.5 + 0.040, w * 0.5 - 0.040, y, d, step - 0.03, rng, o.get("silk", 0.36))
 		else:
 			_books(p, -w * 0.5 + 0.045, w * 0.5 - 0.045, y, d, step - 0.03, rng, o.get("keys", SPINES))
 	return nm
 
 
-## a wheel of books: an eight-sided press r to its faces' middle, h high, that turns on a pivot when it is pushed. `keys`: its bindings; hue: its lacquer
-static func book_wheel(k: Cd, r: float, h: float, hue: String, keys: Array, seed_ := 1) -> String:
+## a wheel of books: an eight-sided press r to its faces' middle, h high, that turns on a pivot when it is pushed. hue: its lacquer
+static func book_wheel(k: Cd, r: float, h: float, hue: String, seed_ := 1) -> String:
 	var nm := "bookwheel_%s_%d_%d" % [hue, roundi(r * 100), seed_]
 	if k.has_part(nm):
 		return nm
@@ -576,7 +654,7 @@ static func book_wheel(k: Cd, r: float, h: float, hue: String, keys: Array, seed
 	var wheel := k.wheel_part("gilt", 8)
 	var made: Array = []
 	for j in 8:
-		made.append(bookcase(k, w, h - 1.55, roundi((h - 1.55) / 0.41), seed_ * 10 + j, {"wood": "lq." + hue, "keys": keys, "d": 0.36, "scrolls": true}))
+		made.append(bookcase(k, w, h - 1.55, roundi((h - 1.55) / 0.41), seed_ * 10 + j, {"wood": "lq." + hue, "tome": "tome", "silk": 0.46, "d": 0.36, "scrolls": true}))
 	var p := k.piece(nm)
 	var ring := func(q: float) -> PackedVector2Array: return Cd.ring(8, q / cos(PI / 8.0), Vector2.ZERO, PI / 8.0)
 	p.prism("lq." + hue, ring.call(r), 0.34, 0.92, {"top": true, "bot": true})

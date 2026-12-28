@@ -630,7 +630,7 @@ static func _women(z: Node3D) -> void:
 	# where one goes on with it: the last square but one is turned back, and a basket stands on the floor
 	k.put(Shed.basket(k, "linen", 0.20), Transform3D(Basis.IDENTITY, Vector3(MIDX + 11.1, 0, MIDZ + 2.0)))
 	for j in 9:      # (what is next to go in: a sleeve, a hem, the seat of somebody's trousers)
-		k.push(Transform3D(Basis(Vector3.UP, 0.4 * sin(j * 2.3)), Vector3(MIDX + 11.0, 0.012 + 0.021 * j, MIDZ + 1.4)))
+		k.push(Transform3D(Basis(Vector3.UP, 0.4 * sin(j * 2.3)), Vector3(MIDX + 10.74, 0.012 + 0.021 * j, MIDZ + 1.78)))
 		k.bx(["wo.#1d2842", "wo.#3c4c6a", "wo.#2a3350", "wo.#6d7a8c", "wo.#1a2236"][j % 5], -0.17 + 0.012 * (j % 3), 0.0, -0.13, 0.17 - 0.010 * (j % 4), 0.020, 0.13, 0.008)
 		k.pop()
 	k.put(_form(k), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(MIDX + 11.5, 0, MIDZ)))
@@ -645,7 +645,7 @@ static func _women(z: Node3D) -> void:
 	_aprons(z, k)
 	z.thing({"id": "under.women.quilt", "p": Vector3(MIDX - 4.0, 0.6, MIDZ + QW), "kind": "look", "reach": 6.0})
 	z.thing({"id": "under.women.red", "p": Vector3(MIDX + 3.57, 0.6, MIDZ + 1.2), "kind": "look", "reach": 3.0})
-	z.thing({"id": "under.women.sewing", "p": Vector3(MIDX + 11.0, 0.4, MIDZ + 1.4), "kind": "look"})
+	z.thing({"id": "under.women.sewing", "p": Vector3(MIDX + 10.8, 0.3, MIDZ + 1.8), "kind": "look"})
 	for i in 4:
 		z.thing({"id": "under.women.bed.%d" % (i + 1), "p": Vector3(MIDX + (i * 5 - 7.5) * PITCH, 0.6, MIDZ + (2.4 if i % 2 == 0 else -2.4)), "kind": "sit", "reach": 1.8})
 

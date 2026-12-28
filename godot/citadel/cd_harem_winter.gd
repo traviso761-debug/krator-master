@@ -4,8 +4,10 @@ extends RefCounted
 ## middle, webs between the ribs. The builder of this room turned a leaf over and copied it in bronze, twenty-four metres by twenty; between the webs lies opal
 ## glass; and as a leaf has a stalk, the roof has one: it comes down through the middle of the room, thorns and all, and stands in the water. The lily itself lies
 ## on that water, so that one has the same leaf over one and before one, and whoever sits down at the table round the stalk is sitting at the bottom of the pond,
-## looking up. It is dark in here by day, warm, and it drips. One light: what comes through the leaf; at night two lamps on a white cloth.
-## The consorts, whose maids do not speak, have a door each, a way each round the water, a line of stones each, and one table *(p)*.
+## looking up. It is dim in here by day, warm, and it drips. One light: what comes through the leaf, gold about the stalk, green over most of the room and wine
+## red along the walls (shaders/cd_lily.gdshader); at night two lamps on a white cloth. Up the plum-coloured walls go the stalks of all the other leaves.
+## The consorts, whose maids do not speak, have a door each, a way each round the water, a line of stones each, and one table *(p)*. The lily opens white on its
+## first night and red on its second; so along the first one's way everything flowers white, and along the second one's red.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
@@ -29,7 +31,7 @@ const HUB := 0.78
 const MAIN := 14                        # ribs at the stalk; 28 after the first fork, 56 after the second
 const FORK := [3.4, 7.0]
 const WEBS := [1.45, 2.20, 2.95, 3.85, 4.80, 5.85, 7.0, 8.25, 9.6, 11.05, 12.6, 14.2]
-const WALL := "ta.#1a2723"
+const WALL := "ta.#3a2240"
 const STONE := "cu.#33322f"
 const FAR_BIT := 18                     # (the layer its image in the water is drawn in: the Envoys' table has it too, seventy metres off)
 const PALMS := [[-18.5, -43.5, 5.5, 13, 3.1], [-15.7, -44.4, 3.7, 10, 2.5], [0.6, -43.3, 5.3, 13, 3.0], [-2.4, -44.5, 3.4, 10, 2.4], [-19.0, -36.6, 4.9, 12, 3.0], [1.0, -36.0, 4.5, 12, 2.9], [-18.4, -29.2, 5.2, 13, 3.0], [-14.9, -27.9, 3.1, 9, 2.2]]
@@ -147,24 +149,31 @@ static func build(z: Node3D) -> void:
 	var k: Cd = z.k
 	var m: Cd = z.mirrored(LEVEL, FAR_BIT)      # what stands over the water is drawn in here, once the right way up and once the other
 	_walls(z, k, m)
-	leaf(m, "gl.opal", false)
+	leaf(m, "gl.lily", false)
 	ribs(m, "bron")
 	_stalk(z, k, m)
 	_water(z, k)
 	_table(z, k)
+	_floats(z, m)
 	_palms(z, k, m)
 	_drops(z, k, m)
 	_corner(z, k)
 	_grow(z, k)
 	z.probe(Vector3(-9.0, 4.6, C.y), Vector3(24.2, 11.0, 20.2), {"interior": true, "box": true, "off": Vector3(2.6, -2.6, 2.2)})
-	var l: Light3D = z.area(Vector3(-9.0, 9.0, C.y), Vector3.DOWN, 21.0, 16.0, DAY, 0.17, 14.0, {"role": "day", "gi": 1.5, "fog": 0.5, "spec": 0.25})
+	# the day in here has the colours of the panes it has come through
+	var l: Light3D = z.area(Vector3(-9.0, 9.0, C.y), Vector3.DOWN, 15.0, 12.0, Color(0.95, 1.0, 0.72), 0.34, 14.0, {"role": "day", "gi": 1.6, "fog": 0.5, "spec": 0.2})
 	z.lamp_under(l, LEVEL, FAR_BIT)
+	for q: Array in [[Vector3(X0 + 2.6, 7.7, C.y), 4.4, 19.0], [Vector3(X1 - 2.6, 7.7, C.y), 4.4, 19.0], [Vector3(-9.0, 8.1, Z0 + 2.4), 14.0, 4.0], [Vector3(-9.0, 8.1, Z1 - 2.4), 14.0, 4.0]]:
+		var o: Light3D = z.area(q[0], Vector3.DOWN, q[1], q[2], Color(1.0, 0.76, 0.80), 0.34, 10.5, {"role": "day", "gi": 1.1, "fog": 0.25, "spec": 0.1})
+		z.lamp_under(o, LEVEL, FAR_BIT)
 	z.area(Vector3(-9.0, 8.9, C.y), Vector3.DOWN, 20.0, 15.0, Color(0.50, 0.72, 0.86), 0.022, 13.0, EVE.merged({"gi": 1.0, "fog": 0.4, "spec": 0.1}))      # (and by night what the giant sends through it)
 	for q: Array in [[-13.9, 74.0], [-9.4, 80.0], [-4.9, 74.0]]:
-		z.glass_sun("Slant%d" % int(-float(q[0])), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.55, Z0)), 1.5, 6.0, "gl_open", q[1], Vector3(X0, 0, Z0), Vector3(X1, 9.0, Z1), {"k": 0.0011 if float(q[0]) == -9.4 else 0.0, "mean": Color(1.0, 0.93, 0.80), "back_r": 9.0, "sat": 1.0})
+		z.glass_sun("Slant%d" % int(-float(q[0])), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.55, Z0)), 1.5, 6.0, "gl_open", q[1], Vector3(X0, 0, Z0), Vector3(X1, 9.0, Z1), {"k": 0.0006 if float(q[0]) == -9.4 else 0.0, "mean": Color(1.0, 0.93, 0.80), "back_r": 9.0, "sat": 1.0})
 	for q: Array in [[Vector3(-11.6, 0.4, -38.6), 2.4], [Vector3(-5.8, 0.4, -33.6), 2.4]]:
 		Garden.steam(z, q[0], q[1], {"n": 14, "size": 3.4, "up": 0.10, "a": 0.045, "col": Color(0.86, 0.95, 0.93), "life": 11.0, "far": 40.0})
 	z.thing({"id": "harem.winter.leaf", "p": Vector3(C.x, 8.0, C.y), "kind": "look", "reach": 11.0})
+	z.thing({"id": "harem.winter.ways", "p": Vector3(-0.3, 0.45, -27.9), "kind": "look", "reach": 2.2})
+	z.thing({"id": "harem.winter.reeds", "p": Vector3(-1.2, 1.6, -26.1), "kind": "look", "reach": 2.6})
 
 
 static func _walls(z: Node3D, k: Cd, m: Cd) -> void:
@@ -231,9 +240,82 @@ static func _walls(z: Node3D, k: Cd, m: Cd) -> void:
 					k.bx("iron", lerpf(from, to, float(i) / n) - 0.02, 0.0, 0.0, lerpf(from, to, float(i) / n) + 0.02, 0.33, 0.17, 0.0)
 			from = g[1]
 		k.walls_solid(L, 0.0, 8.0, ops, 0.5)
+		_reeds(m, L, ops, func(s: float) -> float:
+			var w := fr * Vector3(s, 0.0, 0.0)
+			return roof(w.x, w.z), 611 + j)
 		k.pop()
 		m.pop()
 		Rooms._shade(z, L, 11.0, fr, ops)
+
+
+## one stands under one leaf, and it is not the only one on the pond: all round go up the stalks of the others, bronze, as thick as a wrist or a finger, past the
+## rim of this one and on to a water nobody in here sees. Here and there a leaf that has not come up yet, rolled; or a bud
+static func _reeds(k: Cd, L: float, ops: Array, top: Callable, seed_: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	for run: Vector2 in Rooms.clear_of(L, ops, 0.55, 6.6, 0.16):
+		var n := roundi((run.y - run.x - 0.2) / 0.46)
+		for i in n:
+			var x := lerpf(run.x + 0.1, run.y - 0.1, (i + 0.5 + rng.randf_range(-0.42, 0.42)) / n)
+			var what := 0 if rng.randf() < 0.80 else rng.randi_range(1, 2)
+			var full := float(top.call(x)) + 0.30
+			var h := full if what == 0 else lerpf(1.7, 6.4, pow(rng.randf(), 0.9))
+			var r := rng.randf_range(0.011, 0.030) if what == 0 else 0.012
+			var sway := rng.randf_range(0.05, 0.19) * (1.0 if rng.randf() < 0.5 else -1.0)
+			var ph := rng.randf_range(0.0, 2.4)
+			var pts := PackedVector3Array()
+			var rr := []
+			for j in 15:
+				var t := j / 14.0
+				pts.append(Vector3(clampf(x + sway * (sin(t * 4.2 + ph) - sin(ph)), run.x + 0.03, run.y - 0.03), lerpf(0.30, h, t), r + 0.008 + (0.05 * t * t * t if what > 0 else 0.0)))
+				rr.append(lerpf(r, r * 0.72, t))
+			k.tube("bron.v" if rng.randf() < 0.45 else "bron.m", pts, rr, 7)
+			if what == 1:      # a leaf that is still rolled up
+				k.put(_rolled(k), Transform3D(Basis(Vector3.BACK, rng.randf_range(-0.30, 0.30)) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.8, 1.15)), pts[14]))
+			elif what == 2:
+				k.put(_bud(k), Transform3D(Basis(Vector3.BACK, rng.randf_range(-0.35, 0.35)) * Basis.from_scale(Vector3.ONE * rng.randf_range(0.8, 1.1)), pts[14]))
+
+
+## ... rolled up yet: a spindle of two scrolls, red without
+static func _rolled(k: Cd) -> String:
+	var nm := "win_rolled"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	for s: float in [-1.0, 1.0]:
+		var rows: Array = []
+		for i in 11:
+			var t := i / 10.0
+			var w := 0.052 * sin(PI * pow(lerpf(0.05, 0.97, t), 0.75)) + 0.004
+			var row := PackedVector3Array()
+			for j in 15:
+				var a := TAU * 1.15 * j / 14.0
+				row.append(Vector3(s * (0.030 + cos(a) * w * (1.0 - 0.35 * j / 14.0)), 0.44 * t, sin(a) * w * (1.0 - 0.35 * j / 14.0) + 0.02 * sin(t * 3.0)))
+			rows.append(row)
+		p.sheet("ta.#5a1428", rows, false, -s, true)
+	return nm
+
+
+## ... and a bud, its four outer leaves just parted
+static func _bud(k: Cd) -> String:
+	var nm := "win_bud"
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	p.lathe("ta.#d8c4bc", PackedVector2Array([v2(0.0, 0.0), v2(0.045, 0.03), v2(0.066, 0.10), v2(0.060, 0.18), v2(0.030, 0.26), v2(0.0, 0.30)]), 16)
+	for j in 4:
+		var a := TAU * j / 4.0 + 0.4
+		var rows: Array = []
+		for i in 7:
+			var t := i / 6.0
+			var out := 0.050 + 0.030 * sin(t * PI * 0.8) + 0.024 * t * t
+			var w := 0.052 * sin(PI * lerpf(0.10, 1.0, t)) + 0.001
+			var row := PackedVector3Array()
+			for u: float in [-1.0, 0.0, 1.0]:
+				row.append(Vector3(cos(a) * (out - 0.016 * absf(u)) - sin(a) * w * u, 0.24 * t - 0.01, sin(a) * (out - 0.016 * absf(u)) + cos(a) * w * u))
+			rows.append(row)
+		p.sheet("bron.v", rows, false, 1.0, true)
+	return nm
 
 
 ## the stalk: a pipe of bronze with thorns on it, and the ring where the ribs come together
@@ -269,7 +351,7 @@ static func _water(z: Node3D, k: Cd) -> void:
 	var hole := Cd.ring(96, POOL, C)
 	var ground: Array = Rooms.cut(P, [hole])
 	for piece: PackedVector2Array in ground:
-		k.flat("soil", piece, -0.03)
+		k.flat("soil.k", piece, -0.03)
 		k.sol_floor(piece, 0.0)
 	k.sol_cyl(Vector3(C.x, BED - 0.6, C.y), POOL + 0.2, 0.6)
 	k.flat("wa.lily", hole, LEVEL, true)
@@ -296,8 +378,8 @@ static func _water(z: Node3D, k: Cd) -> void:
 	# the lily, and what it is all about: under every leaf is a roof like this one
 	for q: Array in [[-11.9, -39.7, 1.35, 0.3], [-13.2, -37.9, 1.05, 1.9], [-10.0, -41.1, 0.95, 2.6], [-7.0, -40.3, 1.40, 4.0], [-5.1, -38.6, 1.10, 5.2], [-12.7, -33.6, 1.30, 0.9], [-11.0, -31.3, 1.10, 3.3], [-7.7, -31.6, 1.35, 2.2], [-5.3, -33.4, 1.20, 5.9], [-8.9, -39.0, 0.62, 1.1], [-13.9, -33.9 + 1.6, 0.55, 0.0]]:
 		k.put(_leaf(k), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * float(q[2])), Vector3(q[0], LEVEL + 0.006, q[1])))
-	for q: Array in [[-9.7, -38.0, 1.0, 0.0], [-6.0, -35.0 - 1.8, 0.8, 1.2], [-10.7, -33.0, 0.55, 2.0]]:
-		k.put(_flower(k, float(q[2]) > 0.6), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * float(q[2])), Vector3(q[0], LEVEL, q[1])))
+	for q: Array in [[-9.7, -38.0, 1.0, 0.0, 1], [-6.0, -36.8, 0.95, 1.2, 2], [-10.7, -33.0, 0.55, 2.0, 0], [-13.6, -36.2, 0.90, 0.7, 2], [-6.6, -39.0, 0.60, 2.9, 0]]:
+		k.put(_flower(k, int(q[4])), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * float(q[2])), Vector3(q[0], LEVEL, q[1])))
 	z.thing({"id": "harem.winter.lily", "p": Vector3(-9.7, 0.15, -38.0), "kind": "look", "reach": 3.2})
 	z.thing({"id": "harem.winter.water", "p": Vector3(-11.0, 0.0, -36.9), "kind": "look", "reach": 2.4})
 
@@ -317,6 +399,9 @@ static func _leaf(k: Cd) -> String:
 				var a := TAU * j / N
 				row.append(Vector3(cos(a) * float(q[0]) * 1.7, float(q[1]) + (0.004 * sin(a * 9.0) * float(q[0]) if float(q[0]) < 0.45 else 0.0), sin(a) * float(q[0]) * 1.7))
 			rows.append(row)
+		if (side[0] as Array).size() == 3:      # (from without its rim is red, as the plant's is)
+			p.sheet("ta.#6e2236", rows, false, side[1])
+			continue
 		var b = p.buf("lilyleaf")
 		var at: int = b.v.size()
 		p.sheet("lilyleaf", rows, false, side[1])
@@ -327,13 +412,15 @@ static func _leaf(k: Cd) -> String:
 	return nm
 
 
-## the flower of it: open for two nights. Half a metre wide; or still shut
-static func _flower(k: Cd, open: bool) -> String:
-	var nm := "win_flower_%d" % int(open)
+## the flower of it, half a metre wide: open for two nights, white on the first (1), red on the second (2); or still shut (0)
+static func _flower(k: Cd, night: int) -> String:
+	var open := night > 0
+	var hues: Array = ["sk.#cbb2ae", "sk.#efe4da", "sk.#f3ebdf", "sk.#e6bcc0"] if night < 2 else ["sk.#5a0f24", "sk.#8c1a34", "sk.#ab2c46", "sk.#c4566a"]
+	var nm := "win_flower_%d" % night
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
-	for q: Array in ([[9, 0.27, 0.10, 0.075, "pt.#b9a7a0"], [9, 0.25, 0.42, 0.075, "pt.#e4dcd0"], [8, 0.21, 0.80, 0.066, "pt.#e9e2d6"], [7, 0.15, 1.12, 0.052, "pt.#ddc6c4"]] if open else [[6, 0.22, 1.36, 0.075, "pt.#6d5a52"], [6, 0.21, 1.42, 0.07, "pt.#d9cfc2"]]):
+	for q: Array in ([[9, 0.27, 0.10, 0.075, hues[0]], [9, 0.25, 0.42, 0.075, hues[1]], [8, 0.21, 0.80, 0.066, hues[2]], [7, 0.15, 1.12, 0.052, hues[3]]] if open else [[6, 0.22, 1.36, 0.075, "pt.#6d5a52"], [6, 0.21, 1.42, 0.07, "pt.#d9cfc2"]]):
 		var n: int = q[0]
 		for j in n:
 			var a := TAU * (j + float(q[2])) / n
@@ -444,6 +531,17 @@ static func _light(k: Cd) -> String:
 	p.lathe("ln.#ffb765", PackedVector2Array([v2(0.0, 0.136), v2(0.011, 0.150), v2(0.009, 0.175), v2(0.0, 0.200)]), 10)
 	p.lathe("glass", PackedVector2Array([v2(0.024, 0.132), v2(0.036, 0.165), v2(0.030, 0.215), v2(0.020, 0.262), v2(0.019, 0.310)]), 20)
 	return nm
+
+
+## towards evening somebody wades in and sets a cup of oil on every leaf that will bear one, and lights it; there are six
+static func _floats(z: Node3D, m: Cd) -> void:
+	var nm := "win_float"
+	var p := m.piece(nm)
+	Parts.oil_cup(p, Vector3(0.0, 0.105, 0.0), 1.0, "g.oil", "bron.m")
+	for q: Array in [[-7.0, -40.3], [-11.9, -39.7], [-5.1, -38.6], [-12.7, -33.6], [-7.7, -31.6], [-11.0, -31.3]]:
+		m.put(nm, Transform3D(Basis.IDENTITY, Vector3(q[0], LEVEL + 0.008, q[1])))
+		var o: Light3D = z.omni(Vector3(q[0], LEVEL + 0.36, q[1]), WARM, 0.75, 5.5, EVE.merged({"gi": 1.5, "fog": 0.8, "by": 0.0, "size": 0.04}, true))
+		z.lamp_under(o, LEVEL, FAR_BIT)
 
 
 # ------------------------------------------------------------------ what stands round it
@@ -731,9 +829,24 @@ static func _grow(z: Node3D, k: Cd) -> void:
 				var far: float = p.distance_to(C) - WALK
 				var near_win := p.y > -28.0 and p.x > -11.4
 				var pick := rng.randf()
-				if far < 0.75 or near_win:
+				# along the first one's way everything flowers white, along the other's red
+				var by := [99.0, 99.0]
+				for l in 2:
+					for q: Vector2 in walks[l]:
+						by[l] = minf(by[l], q.distance_to(p))
+				if minf(by[0], by[1]) < 1.75 and pick < 0.72:
+					var first: bool = by[0] < by[1]
+					var pot: Array = ["orchid", "spike", "spike", "orchid"] if first else ["firelily", "trumpet", "spider", "firelily"]
+					g.put(pot[rng.randi() % 4], Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.70, 1.0))
+				elif far < 0.75 or near_win:
 					g.put(["sprig.d", "sprig.d", "fern.d"][rng.randi() % 3], Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.55, 0.85))
-				elif pick < 0.44:
+				elif pick < 0.10:
+					g.put("blood", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.75, 1.10))
+				elif pick < 0.17:
+					g.put("iris", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.85, 1.20))
+				elif pick < 0.20:
+					g.put("snail", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.70, 1.0))
+				elif pick < 0.50:
 					g.put("fern.d", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.80, 1.25))
 				elif pick < 0.62:
 					g.put("pleat.d", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.70, 1.0))
@@ -744,6 +857,11 @@ static func _grow(z: Node3D, k: Cd) -> void:
 			w += 0.52
 		x += 0.52
 	k.pop()
+	# on the palms sit others, that have never needed the ground
+	for q: Array in PALMS:
+		for i in 4:
+			var a := i * 2.4 + float(q[0])
+			g.put("orchid", Vector3(float(q[0]) + cos(a) * 0.12, 1.15 + 0.52 * i, float(q[1]) + sin(a) * 0.12), a, 0.62)
 	# the big leaves stand by themselves, where one has to go round them
 	for q: Array in [[-17.4, -39.6, 1.10], [-0.6, -39.7, 1.05], [-17.7, -31.0, 1.0], [-0.2, -33.6, 0.95], [-10.6, -45.0, 0.95], [-4.4, -45.0, 0.9], [-20.0, -45.0, 1.2], [2.0, -45.0, 1.15], [-19.9, -27.3, 1.1], [2.1, -28.6, 0.8]]:
 		g.put("paddle.d", Vector3(q[0], -0.03, q[1]), INF, q[2])

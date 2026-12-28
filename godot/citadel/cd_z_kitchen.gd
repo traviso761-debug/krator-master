@@ -31,7 +31,7 @@ const WELL := Rect2(-16.2, -19.0, 7.7, 2.4)
 const COOL := Color(0.86, 0.92, 1.0)
 const FIRE := Color(1.0, 0.56, 0.24)
 const EVE := {"role": {"role": "eve", "by": 0.0}}
-const WALL := {"old": 3.1, "keys": ["kit"], "lime": "kit.l", "big": 0.92, "ragged": false, "e": 1.3, "reach": 8.0}
+const WALL := {"old": 3.1, "keys": ["kit"], "lime": "kit.l", "big": 0.92, "ragged": false, "ledge": false, "e": 1.3, "reach": 8.0}
 
 
 static func v2(x: float, y: float) -> Vector2:
@@ -63,9 +63,11 @@ static func _great(z: Node3D) -> void:
 	z.bounce(Vector3(0, 3.0, -7.0), Vector3(38.8, 6.8, 24.8), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.7})
 	z.probe(Vector3(0, 2.9, -7.0), Vector3(38.2, 6.4, 24.2), {"box": true, "interior": true, "off": Vector3(1.0, -0.6, 2.4), "ambc": Color(0.70, 0.67, 0.62), "ambe": 0.23})
 	for w: float in HEARTHS:
-		z.area(Vector3(18.9, 2.9, w), Vector3(-1, -0.06, 0).normalized(), 2.9, 3.4, COOL, 2.5, 46.0, {"role": "day", "spec": 0.16, "fog": 1.2, "att": 0.95})
+		z.area(Vector3(17.3, 1.72, w), Vector3(-1, 0.05, 0).normalized(), 2.9, 1.6, COOL, 0.6, 46.0, {"role": "day", "spec": 0.0, "fog": 1.2, "att": 0.95})
+	# (all five of them together throw the shadows: of the cooks, of the tables and of what lies under them)
+	z.area(Vector3(17.2, 1.95, HEARTHS[2]), Vector3(-1, -0.02, 0).normalized(), 14.5, 1.5, COOL, 3.2, 40.0, {"role": "day", "spec": 0.0, "fog": 0.4, "att": 0.95, "shadow": true, "size": 0.5, "name": "Morning"})
 	for j in 5:      # (the morning comes in over the fires)
-		z.glass_sun("Hearth%d" % j, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 3.0, HEARTHS[j])), 3.0, 4.0, "gl_open", 70.0, Vector3(-19.0, 0.0, -19.0), Vector3(19.0, 5.8, 5.0), {"k": 0.0009, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 9.0, "sat": 1.0})
+		z.glass_sun("Hearth%d" % j, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.72, HEARTHS[j])), 3.0, 1.76, "gl_open", 70.0, Vector3(-19.0, 0.0, -19.0), Vector3(19.0, 5.8, 5.0), {"k": 0.0009, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 9.0, "sat": 1.0})
 	for q: Array in [[-7.6, -12.0], [0.0, -2.8], [-7.6, -2.8], [7.6, -12.0]]:
 		k.put(Old.hoop(k, 1.9, 0.46), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 6.10, q[1])))
 		z.omni(Vector3(q[0], 3.9, q[1]), Old.WARM, 1.9, 11.0, {"spec": 0.4, "fog": 0.8, "flick": 0.15, "size": 0.2}.merged(EVE))
@@ -144,6 +146,8 @@ static func _hearth(z: Node3D, j: int) -> void:
 			k.pop()
 			k.lathe_z("endg", at - Vector3(0, 0, 0.012), a, 0.012, 9)
 	# the bed: ash, embers, three logs and a half
+	if j != 4:
+		z.hears("pot", Vector3(0, 1.4, 0.1), 50.0, {"pitch": [1.0, 0.86, 1.12, 0.94][j % 4]})
 	k.lathe_at("ash", v2(0.0, -0.10), PackedVector2Array([v2(1.35 * minf(big, 1.05), 0.802), v2(1.0 * minf(big, 1.0), 0.85), v2(0.5, 0.875), v2(0.0, 0.88)]), 22)
 	var q := RandomNumberGenerator.new()
 	q.seed = 9 + j
@@ -159,14 +163,107 @@ static func _hearth(z: Node3D, j: int) -> void:
 			k.tube("burnt", PackedVector3Array([Vector3(0, 0.95 + 0.045 * i, -0.10) - d * L, Vector3(0, 0.97 + 0.05 * i, -0.10), Vector3(0, 0.91 + 0.05 * i, -0.10) + d * L]), [0.052, 0.066, 0.048], 8, true)
 		for i in 3:
 			k.put(flames(k, 1.55 * big * (1.0 - 0.18 * i), 1.45 * big * (1.0 - 0.14 * i)), Transform3D(Basis.IDENTITY, Vector3([0.0, -0.34, 0.30][i] * big, 0.86, -0.10 + [0.0, 0.16, -0.18][i])))
+	_hood(k, j)
 	match j:
 		0: _three(z, k)
 		1: _spit(z, k)
+		2: _basket(k)
 		3: _boiler(z, k)
 		4: _small(z, k)
 	k.pop()
-	z.omni(Vector3(18.0, 1.75, c), FIRE, [3.0, 2.8, 4.6, 2.6, 1.4][j], 15.0, {"shadow": j == 2, "spec": 0.12, "fog": 1.2, "flick": 0.45, "size": 0.25, "gi": 1.0})
+	z.omni(Vector3(18.0, 1.75 if j != 3 else 1.2, c), FIRE, [3.0, 2.8, 4.6, 2.6, 1.4][j], 15.0, {"shadow": j == 2, "spec": 0.12 if j != 3 else 0.0, "fog": 1.2, "flick": 0.45, "size": 0.25, "gi": 1.0})
 	z.thing({"id": "kitchen.fire.%d" % (j + 1), "p": Vector3(18.6, 1.3, c), "kind": "look", "reach": 3.6})
+
+
+## What takes the smoke. The arch behind the fire is open and the Chasm draws: but only what is led to it. So a hood of brick and lime stands out over every fire on a
+## beam and four brackets, open to the arch behind; the day comes in below it and the smoke goes out above. Like everything over the line it is black, and has a shine
+const HOOD := [[2.86, 1.95, 1.46], [3.10, 1.93, 1.42], [3.35, 1.85, 1.32], [3.60, 1.73, 1.17], [3.85, 1.57, 1.00], [4.10, 1.38, 0.83], [4.40, 1.13, 0.67], [4.70, 0.92, 0.55], [5.00, 0.76, 0.48], [5.30, 0.67, 0.44], [5.70, 0.62, 0.42]]
+
+
+static func _hood(k: Cd, j: int) -> void:
+	for s: float in [-1.0, 1.0]:
+		for q: Array in [[1.98, 2.20, 0.42], [2.20, 2.42, 0.86], [2.42, 2.62, 1.30]]:
+			k.bx("old.h", s * 1.97 - 0.14, q[0], -0.02, s * 1.97 + 0.14, q[1], q[2], 0.018, "n")
+		k.bx("oak.d", s * 1.97 - 0.11, 2.62, -0.02, s * 1.97 + 0.11, 2.87, 1.34, 0.010, "n")
+	k.bx("oak.d", -2.20, 2.60, 1.30, 2.20, 2.88, 1.56, 0.014)
+	# the tiles it is called by, once more, in one row over the beam
+	k.bx(TILES[j], -1.99, 2.87, 1.30, 1.99, 3.07, 1.49, 0.006, "bn")
+	for side: float in [1.0, -1.0]:
+		var rows: Array = []
+		for q: Array in HOOD:
+			var w: float = float(q[1]) - (0.0 if side > 0.0 else 0.07)
+			var d: float = float(q[2]) - (0.0 if side > 0.0 else 0.07)
+			var c := minf(0.22, d * 0.45)
+			var row := PackedVector3Array([Vector3(-w, q[0], -0.02), Vector3(-w, q[0], (d - c) * 0.5), Vector3(-w, q[0], d - c)])
+			for i in range(1, 5):
+				var a := PI * 0.5 * i / 5.0
+				row.append(Vector3(-w + c - c * cos(a), q[0], d - c + c * sin(a)))
+			for i in 7:
+				row.append(Vector3(lerpf(-w + c, w - c, i / 6.0), q[0], d))
+			for i in range(1, 5):
+				var a := PI * 0.5 * i / 5.0
+				row.append(Vector3(w - c + c * sin(a), q[0], d - c + c * cos(a)))
+			row.append_array(PackedVector3Array([Vector3(w, q[0], d - c), Vector3(w, q[0], (d - c) * 0.5), Vector3(w, q[0], -0.02)]))
+			rows.append(row)
+		k.sheet("kit.h" if side > 0.0 else "kit.v", rows, false, side, true)
+	# its lip, seen from below
+	k.band("kit.v", Cd.rect2(-1.99, -0.02, 1.99, 1.49), Cd.rect2(-1.87, -0.03, 1.87, 1.38), 2.865, false)
+	# what hangs from the beam, by who works there
+	k.tube("iron", PackedVector3Array([Vector3(-1.72, 2.66, 1.61), Vector3(1.72, 2.66, 1.61)]), 0.011, 6, true)
+	for x: float in [-1.70, -0.57, 0.57, 1.70]:
+		k.tube("iron", PackedVector3Array([Vector3(x, 2.70, 1.55), Vector3(x, 2.70, 1.61), Vector3(x, 2.64, 1.61)]), 0.009, 5, true)
+	for i in 7:
+		if (i * 3 + j) % 5 == 4:
+			continue
+		var x := -1.50 + 0.50 * i + 0.07 * sin(i * 5.0 + j)
+		k.put(_tool(k, (i + j * 2) % 5), Transform3D(Basis(Vector3.UP, 0.25 * sin(i * 2.3 + j)) * Basis(Vector3(0, 0, 1), 0.03 * sin(i * 3.1 + j)), Vector3(x, 2.65, 1.61)))
+
+
+## a skimmer, a ladle, a fork for joints, a scoop, tongs: they hang by a hook, their business end down
+static func _tool(k: Cd, j: int) -> String:
+	var nm := "hearth_tool_%d" % j
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 26.0)
+	var L: float = [0.52, 0.46, 0.58, 0.40, 0.48][j]
+	p.tube("iron", PackedVector3Array([Vector3(0, 0.018, 0.0), Vector3(0, 0.022, 0.013), Vector3(0, 0.0, 0.020), Vector3(0, -0.04, 0.010), Vector3(0, -L, 0.004)]), [0.005, 0.005, 0.006, 0.0065, 0.007], 6, true)
+	match j:
+		0:
+			p.push(Transform3D(Basis.IDENTITY, Vector3(0, -L - 0.075, 0.0)))
+			p.lathe_z("copp.k", Vector3(0, 0, 0.012), 0.080, 0.008, 18)
+			for i in 9:
+				p.lathe_z("void", Vector3(cos(i * 2.4) * 0.020 * sqrt(i + 0.3), sin(i * 2.4) * 0.020 * sqrt(i + 0.3), 0.0135), 0.0052, 0.001, 6)
+			p.pop()
+		1:
+			p.push(Transform3D(Basis(Vector3(1, 0, 0), 1.25), Vector3(0, -L - 0.035, 0.03)))
+			p.lathe("tin", PackedVector2Array([v2(0.0, -0.045), v2(0.034, -0.038), v2(0.055, -0.014), v2(0.060, 0.010), v2(0.055, 0.010), v2(0.044, -0.014), v2(0.0, -0.032)]), 16)
+			p.pop()
+		2:
+			for s: float in [-1.0, 1.0]:
+				p.tube("iron", PackedVector3Array([Vector3(0, -L + 0.01, 0.004), Vector3(s * 0.026, -L - 0.02, 0.004), Vector3(s * 0.026, -L - 0.13, 0.010)]), [0.006, 0.006, 0.002], 6, true)
+		3:
+			p.taper("tin", Cd.rect2(-0.050, -0.006, 0.050, 0.030), -L - 0.13, Cd.rect2(-0.036, -0.006, 0.036, 0.010), -L, {"bot": true})
+		_:
+			for s: float in [-1.0, 1.0]:
+				p.tube("iron", PackedVector3Array([Vector3(0, -0.10, 0.006), Vector3(s * 0.030, -0.20, 0.006), Vector3(s * 0.022, -L - 0.04, 0.006)]), 0.0055, 6, true)
+	return nm
+
+
+## the third fire is the one the others are lit from: it burns in a basket of iron bars as long as a man, on two dogs with their heads turned away
+static func _basket(k: Cd) -> void:
+	for y: float in [0.98, 1.22, 1.46]:
+		k.tube("iron", PackedVector3Array([Vector3(-1.12, y, 0.30), Vector3(-1.02, y, 0.46), Vector3(-0.60, y, 0.60), Vector3(0.0, y, 0.65), Vector3(0.60, y, 0.60), Vector3(1.02, y, 0.46), Vector3(1.12, y, 0.30)]), 0.016, 6, true)
+	for i in 11:
+		var u := -1.0 + 0.2 * i
+		var zz := 0.65 - 0.19 * pow(absf(u), 2.4)
+		k.tube("iron", PackedVector3Array([Vector3(u * 1.02, 0.80, zz - 0.03), Vector3(u * 1.02, 1.50 + 0.05 * (i % 2), zz + 0.012)]), 0.012, 6, true)
+	for s: float in [-1.0, 1.0]:      # the dogs: a foot, a neck and a ring
+		k.tube("iron", PackedVector3Array([Vector3(s * 1.22, 0.80, 0.78), Vector3(s * 1.18, 0.98, 0.70), Vector3(s * 1.18, 1.62, 0.66), Vector3(s * 1.26, 1.80, 0.72)]), [0.040, 0.032, 0.028, 0.022], 9, true)
+		k.tube("iron", PackedVector3Array([Vector3(s * 1.18, 0.92, 0.68), Vector3(s * 1.12, 0.90, -0.60)]), 0.026, 7, true)
+		var r := PackedVector3Array()
+		for i in 19:
+			r.append(Vector3(s * (1.33 + 0.075 * cos(TAU * i / 18.0)), 1.80 + 0.075 * sin(TAU * i / 18.0), 0.735))
+		k.tube("brass", r, 0.013, 7)
 
 
 ## a cauldron on a hook
@@ -222,9 +319,15 @@ static func _spit(z: Node3D, k: Cd) -> void:
 
 
 static func _boiler(z: Node3D, k: Cd) -> void:
-	for j in 3:
+	for j in 3:      # on three stones, with an iron ring laid over them
 		var a := TAU * j / 3.0 + 0.5
-		k.tube("iron", PackedVector3Array([Vector3(cos(a) * 0.62, 0.80, -0.10 + sin(a) * 0.62), Vector3(cos(a) * 0.46, 1.42, -0.10 + sin(a) * 0.46)]), 0.028, 7)
+		k.push(Transform3D(Basis(Vector3.UP, -a + 0.2 * j), Vector3(cos(a) * 0.60, 0.80, -0.10 + sin(a) * 0.60)))
+		k.taper("old.d", Cd.rect2(-0.19, -0.17, 0.19, 0.17), 0.0, Cd.rect2(-0.15, -0.14, 0.13, 0.13), 0.625, {})
+		k.pop()
+	var ring := PackedVector3Array()
+	for i in 25:
+		ring.append(Vector3(cos(TAU * i / 24.0) * 0.52, 1.435, -0.10 + sin(TAU * i / 24.0) * 0.52))
+	k.tube("iron", ring, 0.020, 7)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, 1.38, -0.10)))
 	k.lathe("copp.k", PackedVector2Array([v2(0.0, 0.0), v2(0.40, 0.02), v2(0.60, 0.16), v2(0.68, 0.42), v2(0.66, 0.74), v2(0.52, 0.98), v2(0.36, 1.08), v2(0.34, 1.14), v2(0.38, 1.16), v2(0.36, 1.19), v2(0.20, 1.29), v2(0.05, 1.33), v2(0.04, 1.40), v2(0.0, 1.42)]), 56)
 	k.tube("brass", PackedVector3Array([Vector3(0, 0.14, 0.52), Vector3(0, 0.12, 0.86), Vector3(0, 0.05, 0.88)]), 0.022, 9, true)
@@ -281,6 +384,7 @@ static func _brook(z: Node3D) -> void:
 			var q: String = ["#food.squash", "plum", "#food.squashg", "pome", "pear", "#food.squashb", "orange", "green"][(j + (3 if s > 0.0 else 0)) % 8]
 			if q.begins_with("#"):
 				k.put(Shed.gourds(k, q.substr(1), 8, 1.05), Transform3D(Basis(Vector3.UP, j * 1.7 + s), Vector3(x, 0.0, AXIS + s)))
+				k.sol_cyl(Vector3(x, 0.0, AXIS + s), 0.44, 0.3)
 			else:
 				for e: float in [-0.44, 0.44]:
 					k.put(Shed.basket(k, q, 0.30), Transform3D(Basis(Vector3.UP, j + e), Vector3(x + e, 0.0, AXIS + s)))
@@ -362,7 +466,7 @@ static func _brook(z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, Vector3(T1 + 0.72, 0, AXIS)))
 	for q: Array in [[-0.62, -0.80, 0.62, -0.66], [-0.62, 0.66, 0.62, 0.80], [-0.62, -0.66, -0.48, 0.66], [0.48, -0.66, 0.62, 0.66]]:
 		k.bx("old.d", q[0], 0.0, q[1], q[2], 0.46, q[3], 0.015, "b")
-	k.quad("wa.basin", Vector3(-0.5, 0.36, -0.68), Vector3(0.5, 0.36, -0.68), Vector3(0.5, 0.36, 0.68), Vector3(-0.5, 0.36, 0.68), Vector3.UP)
+	k.quad("wa.tank", Vector3(-0.5, 0.36, -0.68), Vector3(0.5, 0.36, -0.68), Vector3(0.5, 0.36, 0.68), Vector3(-0.5, 0.36, 0.68), Vector3.UP)
 	k.sol_box(-0.62, 0.0, -0.8, 0.62, 0.46, 0.8)
 	k.pop()
 	var f := Flow.new()
@@ -463,6 +567,7 @@ static func _board(z: Node3D) -> void:
 		for j in 3:
 			var in_: String = "food." + ["squash", "squashb", "squashg"][(j + int(q[0] > 0.0)) % 3]
 			k.put(Shed.gourds(k, in_, 7, 0.95), Transform3D(Basis(Vector3.UP, j * 2.0), Vector3(-1.3 + 1.3 * j, 0.0, 0.0)))
+			k.sol_cyl(Vector3(-1.3 + 1.3 * j, 0.0, 0.0), 0.40, 0.3)
 		for j in 3:
 			k.put(platter(k, ["sd.#b3a37e", "food.crust", "food.leaf"][j], 0.30), Transform3D(Basis.IDENTITY, Vector3(-1.7 + 0.82 * j, 0.84, 0.14 * (j % 2))))
 		k.put(Shed.basket(k, ["leaf", "onion"][int(q[0] > 0.0)], 0.26), Transform3D(Basis.IDENTITY, Vector3(1.6, 0.84, 0.0)))

@@ -189,10 +189,10 @@ static func _nave(z: Node3D, k: Cd) -> void:
 			var at := B * 0.5 + flip * (zz - mid)
 			var line: Array = [[0.030, -0.03, "net"], [0.36, 0.12, "net"], [0.030, 0.05, "net"]]
 			var lo := {"s": at, "w": 6.2, "h": 7.85, "head": "persian", "n": 12, "deep": 2.5, "rev": paint, "sill": "", "orders": line}
-			var hi := {"s": at, "y": 10.0, "w": 5.2, "h": 3.95, "head": "persian", "n": 10, "deep": 2.5, "rev": paint, "shut": true, "orders": [[0.20, -0.05, "net"], [0.03, 0.05, "net"]]}
+			var hi := {"s": at, "y": 10.0, "w": 5.2, "h": 3.45, "head": "persian", "n": 10, "deep": 2.5, "rev": paint, "shut": true, "orders": [[0.20, -0.05, "net"], [0.03, 0.05, "net"]]}
 			if j == 4:      # (and a box over it)
 				lo.merge({"w": 3.3, "h": 6.2, "n": 10}, true)
-				hi.merge({"w": 3.3, "h": 3.7}, true)
+				hi.merge({"w": 3.3, "h": 3.3}, true)
 			k.wall2(v2(s * NAVE, za), v2(s * NAVE, za + B), Vector2.ZERO, 0.0, FACE, [lo, hi], _bands(z, j), {"t": 2.5})
 			k.on_wall(v2(s * NAVE, za), v2(s * NAVE, za + B), Vector2.ZERO)
 			_border(k, lo, str(EDGE[j]), 0.05, 0.37, -0.087, 1.12)
@@ -497,7 +497,8 @@ static func _galleries(z: Node3D, k: Cd) -> void:
 		Rooms.ceiling(z, r, fl, GAL + 5.0, {"k": "beams", "beam": "beam.k", "board": "wd.#743523", "gold": "iron", "bracket": "beam.k", "gap": 1.1, "w": 0.18, "h": 0.24})
 		for e: float in [-1.0, 1.0]:      # the galleries' two ends
 			k.wall2(v2(s * AISLE, e * 22.0), v2(s * WALL, e * 22.0), v2(s * 14.0, 0), GAL, GAL + 5.0, [], [[GAL, GAL + 0.16, "wal"], [GAL + 0.16, GAL + 5.0, NIGHT]])
-		k.put(Parts.rug(k, "br.wheel", 1.10, 30.0, "vt.cr", "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(s * 14.5, GAL + 0.003, 0.0)))
+		for j in 7:      # seven runners, one laid a little over the other
+			k.put(Parts.rug(k, ["kl.awayo", "kl.sadu"][j % 2], 1.10, 4.70, "wo.#3a1d18", "mu.cm"), Transform3D(Basis(Vector3.UP, 0.010 * sin(j * 4.1 + s)) * Basis(Vector3.RIGHT, 0.0021), Vector3(s * 14.5 + 0.02 * sin(j * 2.7), GAL + 0.008, -13.5 + 4.5 * j)))
 		# the ladies' places at the screens. There is no lamp up here: it was asked for once
 		for j in 4:
 			var mid := Z0 + B * (j + 0.5)

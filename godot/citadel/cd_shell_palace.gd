@@ -11,6 +11,7 @@ const Talar := preload("res://citadel/cd_z_talar.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Chasm := preload("res://citadel/cd_z_chasm.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
+const Baths := preload("res://citadel/cd_shell_bath.gd")
 
 const F := 4.5
 const PORCH := 15.9            # the porch's roof
@@ -451,7 +452,9 @@ static func _wheel(z: Node3D) -> void:
 	k.prism("cu.gy", Cd.ring(8, 11.2, c, PI / 8), 17.7, 18.9, {"in": Cd.ring(16, 7.4, c, PI / 16)})
 	Shell.cupola(z, c, 18.7, {"r": 8.3, "drum": 6.0, "n": 16, "win": [1.05, 2.0, 1.75], "glass": ["gl.warm", "gl.cool"], "dkey": "haft", "jamb": "gz.wh", "line": ["miracle"], "line_h": 1.15, "ink": "ink.b", "eave": "gz.wh",
 		"dome": ["onion", 8.9, 12.0], "rows": 26, "keys": ["gz.tq"], "gores": 40, "lobe": 0.13, "per": 5, "fin": 3.4, "a0": PI / 16.0})
-	for q: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:      # a kiosk on each corner, to sit in when there is wind
+	# a kiosk on each corner but one, to sit in when there is wind; on the fourth stands the crown of the Sultan's bath, white, with glass in it (cd_z_sultan.gd _wave)
+	Baths.low_dome(z, v2(-17.9, 209.2), 17.66, 2.95, 2.25, [[0.0, 1, 0.40], [0.47, 8, 0.15], [0.80, 16, 0.13], [1.12, 16, 0.11]], PI / 16.0)
+	for q: Array in [[-1, -1], [1, -1], [1, 1]]:
 		k.put(Parts.kiosk(k, 1.75, 3.0, 8, {"name": "wh", "col": "maho", "gold": "gilt", "face": "kash", "eave": "rf.tq", "soffit": "cedar", "dkey": "bk.l"}), Transform3D(Basis.IDENTITY, Vector3(q[0] * 19.0, 17.7, 193.0 + q[1] * 19.4)))
 
 

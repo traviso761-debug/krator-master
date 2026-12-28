@@ -80,9 +80,9 @@ static func _ground(z: Node3D) -> void:
 	for q: Array in [[-END, -2.4], [2.4, 6.6], [11.4, END]]:
 		k.flat("pb.vine", Cd.rect2(q[0], -5.20, q[1], -5.20 + EDGE), 0.0, true, v2(0.0, 5.20))
 	k.flat("pb.vine", Cd.rect2(-END, N + 0.04 - EDGE, END, N + 0.04), 0.0, true, v2(0.0, EDGE - N - 0.04))
-	k.flat("trod", Cd.rect2(-END, -5.20 + EDGE, END, N + 0.04 - EDGE), 0.0)
+	k.flat("trod.p", Cd.rect2(-END, -5.20 + EDGE, END, N + 0.04 - EDGE), 0.0)
 	for q: Array in [[-2.4, 2.4], [6.6, 11.4]]:
-		k.flat("trod", Cd.rect2(q[0], -5.20, q[1], -5.20 + EDGE), 0.0)
+		k.flat("trod.p", Cd.rect2(q[0], -5.20, q[1], -5.20 + EDGE), 0.0)
 	k.sol_floor(Cd.rect2(-END, -7.0, END, N + 0.1), 0.0, 0.5)
 	# the court before the gate
 	k.flat("flag", Cd.rect2(WEST, S - 0.1, EAST, 6.6), 0.0)
@@ -455,9 +455,29 @@ static func _blue(z: Node3D) -> void:
 	for q: Array in [[-END + 0.2, -2.6], [2.6, 6.4], [11.6, END - 0.2]]:
 		G.bed(BLUE_BACK, Cd.rect2(q[0], -6.70, q[1], -5.95), 0.02, 0.29, {"drift": 2.2, "s": 1.0})
 		G.bed(BLUE_FRONT, Cd.rect2(q[0], -5.98, q[1], -5.44), 0.02, 0.23, {"drift": 1.7, "s": 0.72})
+	# what they have let fall. The wind comes along the wall, and leaves most of it in the lee of the kerb and at the water's foot
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1729
+	for j in 4:
+		var p := k.piece("letfall%d" % j, 13.0)
+		var l := [0.026, 0.020, 0.032, 0.023][j] as float
+		var rows: Array = []
+		for i in 4:
+			var v := i / 3.0
+			var w := l * 0.40 * sin(PI * lerpf(0.16, 0.88, v))
+			rows.append(PackedVector3Array([Vector3(-w, 0.005 + 0.010 * absf(v - 0.45), l * (v - 0.5)), Vector3(0, 0.002 + 0.008 * absf(v - 0.45), l * (v - 0.5)), Vector3(w, 0.004 + 0.004 * (j % 2) + 0.010 * absf(v - 0.45), l * (v - 0.5))]))
+		p.sheet(["mu.#4a63b4", "mu.#7f92cf", "mu.#5b4a9c", "mu.#d9dbe6"][j], rows, false, -1.0, true)
+	var x := -END + 1.0
+	while x < END - 1.0:
+		x += rng.randf_range(0.03, 0.34)
+		if rng.randf() < 0.16:      # (a drift of them)
+			for i in rng.randi_range(5, 14):
+				k.put("letfall%d" % (rng.randi() % 4), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(x + rng.randfn(0.0, 0.22), 0.0, -5.16 + absf(rng.randfn(0.0, 0.10)))))
+		var zz := lerpf(-5.12, N, pow(rng.randf(), 1.7)) if rng.randf() < 0.8 else N - absf(rng.randfn(0.0, 0.12))
+		k.put("letfall%d" % (rng.randi() % 4), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), Vector3(x, 0.0, zz)))
 	# the dose, on a pin before every plant: so many beads, so many drops. The last has one, and it is red
 	for j in 29:
-		var x := lerpf(-END + 2.0, END - 2.0, j / 28.0)
+		x = lerpf(-END + 2.0, END - 2.0, j / 28.0)
 		if absf(x) < 2.8 or x > 6.2 and x < 11.8:
 			continue
 		var n := 1 + (j * 5) % 7 if j < 28 else 1
@@ -479,6 +499,12 @@ static func _pears(z: Node3D) -> void:
 			p.tube("bark", PackedVector3Array([Vector3(0, -0.05, 0), Vector3(0.01, 0.55, 0), Vector3(-0.01, 1.3, 0), Vector3(0, 2.62, 0)]), [0.055, 0.045, 0.028, 0.010], 8)
 		else:
 			p.tube("bark", Cd.bend(PackedVector3Array([Vector3(0, y - 0.03, 0), Vector3(x, y + 0.02, 0), Vector3(x, 2.58 - 0.04 * absf(x), 0)]), 0.16, 5), [0.030, 0.028, 0.026, 0.024, 0.022, 0.020, 0.018, 0.010], 7)
+	for x: float in [-1.4, -0.7, 0.0, 0.7, 1.4]:      # (spurs, by turns to either side, each with its bend: what the leaves sit on)
+		for q in 15:
+			var y := 0.80 + 0.122 * q
+			var e := 1.0 if q % 2 else -1.0
+			var s := sin(q * 5.3 + x * 9.0)
+			p.tube("bark", PackedVector3Array([Vector3(x, y, 0.004), Vector3(x + e * (0.045 + 0.012 * s), y + 0.020, 0.030 + 0.012 * s), Vector3(x + e * (0.085 + 0.030 * s), y + 0.058, 0.048 - 0.014 * s)]), [0.0062, 0.0046, 0.0028], 5)
 	for y: float in [0.62, 1.30, 1.98, 2.60]:      # (the wires they are tied to)
 		p.tube("iron", PackedVector3Array([Vector3(-1.98, y, -0.03), Vector3(1.98, y, -0.03)]), 0.0028, 4)
 	p.bx("wal.o", -1.99, 0.0, -0.05, -1.93, 2.70, 0.01, 0.006, "b")
@@ -491,7 +517,7 @@ static func _pears(z: Node3D) -> void:
 		var fr := Transform3D(Basis.IDENTITY, Vector3(x, 0.02, -6.72))
 		k.put("palmette", fr)
 		for a: float in [-1.4, -0.7, 0.0, 0.7, 1.4]:
-			G.climb(fr, PackedVector2Array([v2(a, 0.72), v2(a + 0.02, 1.6), v2(a, 2.56)]), 0.30, "boon.wh" if (j + int(a * 10.0)) % 4 == 0 else "sprig", {"green": "sprig", "gap": 0.105, "deep": 0.13, "share": 0.09, "s": 0.50})
+			G.climb(fr, PackedVector2Array([v2(a, 0.72), v2(a + 0.02, 1.6), v2(a, 2.56)]), 0.30, "sprig.d" if (j + int(a * 10.0)) % 3 == 0 else "sprig", {"green": "sprig", "gap": 0.105, "deep": 0.13, "share": 0.09, "s": 0.50})
 		for i in 5:      # small, hard, green
 			var s := sin(j * 7.0 + i * 3.7)
 			k.push(Transform3D(Basis.IDENTITY, fr.origin + Vector3([-1.4, -0.7, 0.0, 0.7, 1.4][i] + 0.07 * s, 1.35 + 0.8 * absf(s), 0.12)))

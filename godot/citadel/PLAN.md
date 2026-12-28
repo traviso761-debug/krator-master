@@ -236,7 +236,7 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   (*the milk of Paradise*): grey plaster and four hundred and fifty-five white cups turned down in niches that shrink as if the room ran on twice as far; one stands the right way up. He plays there with ambassadors, always loses, and the loser drinks the milk *(p)*. The only
   colour is the red of what is owed, on the cords behind his seat. The **wardrobe**: a coat for every day of the year but one, 363 of them hung in the order of the days, raw silk at midsummer, once more through the walnut for every shorter day, and with more gold; between the last of autumn and the first of
   spring an empty press with a lamp in it *(p)*. The **plain room**: whitewash, a cot, a window on the kitchen garden, on no plan. He sleeps there *(p)*.
-- **The Divan**: eight seats under a low black-and-green dome, and four lattices with a lamp behind each, so that nobody knows behind which they are being listened to. The one who really listens is the Valide *(p)*. **The Library**: two storeys of oak, a desk lit by a mirror.
+- **The Divan**: eight seats under a low black-and-green dome, and four lattices with a lamp behind each, so that nobody knows behind which they are being listened to. The one who really listens is the Valide *(p)*. **The Library**: two storeys of books on two orders of posts, a desk lit by a mirror.
 - **The Hall of the Two Horns** (feasts of state): the ceiling is a stepped mountain seen from within, turned over, hollow and lit, above a black floor; at its end hangs the sun, eclipsed. On the high plain they build stairs up to the sun; here somebody turned one over so
   that it may come down *(p)*. Each niche keeps the cup a treaty was drunk from.
 - **The Cups' court**, and the room of what was given.
@@ -388,7 +388,9 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Its gallery | Peacock lime, a red runner |
 | The Long Passage | The whole day, along 120 metres: gold leaf and turquoise at the spring, malachite meadows, a madder dusk over the forest, plum and black at the sea; the river in it silver leaf, blue as long as there is a sky for it (`cd_alph.gd`, `tools/make_mural.py`) |
 | The Envoys' hall | Two lengths of silk by each door, from whoever lives behind it; a dark blue ceiling; stone flags with lapis and green stone between them |
-| The Library | Plum walls, a painted cedar ceiling in red and gold, peacock posts, books in dyed leather, a dome with the Song in it in blue |
+| The Divan | Black and green under gilt; the light is one shaft that comes down by the eye of the dome on to the stone model of the country, and a brighter patch in it that a mirror carries over the hills from morning to evening *(p)* |
+| The Library | Plum walls, a painted cedar ceiling in red and gold, two orders of peacock posts one over the other, a dome with the Song in it in blue. The books lie, as they did in Persia, the title on the edge of the leaves; the monasteries' long ones between them, each in its silk with a tongue hanging out to say which it is |
+| The Hall of the Two Horns | Red stone and gold leaf over black: coffers with the stepped cross in them, five cloths from five valleys, and by day only what comes in by honey-coloured glass |
 | The Wheel House | Eight rooms in the colours of eight Orders round a hall of mirror mosaic, every piece of glass leaning its own way. Behind each of its doors, but in the black pool only, stands the room's colour; over each wall lies the lime of the room behind it |
 | Its Room of Gifts | Leaf gold on red bole, rubbed off as high as a shoulder reaches; in niches of crimson velvet one gift each |
 | Its Tea Room | Malachite, dark green lime, old leaf gold for a sky, and one vine out of one tub over all of it |
@@ -397,7 +399,7 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | Its Room of Strings and Swords | An instrument case: stamped gilt leather below, presses lined with plum velvet; above, plaster from plum into indigo, cut through in the shapes of flasks and lutes, with old gold leaf behind them and a small lamp below each, out of sight |
 | Its Physicians' Room | White, all of it: marble, lime, linen, silver. The only colour is what one takes, in 144 bowls on a stair, laid out as a person is, the head's at the top; and over the drawers a picture of somebody cut open like a house (`tools/make_body.py`) |
 | Its Room of Robes | Crimson, by the metre: an arcade of presses, robes of state in it all alike, and between them doors that are all looking-glass |
-| The Sultan's bath | Teal, patterned tile, star lamps |
+| The Sultan's bath | The inside of a wave: one skin of glazed scales goes from the floor over the ceiling into the crown, black and violet at its foot, white at its head, with every colour of a deep place between them; one in thirty has copper in it and is dull until one moves. Glass stars in the white, a warm pool in green stone, a chair on a crane |
 | The Dome's servery | Blue, with red carnations and gold hearts, over a tiled dado and under a ceiling of painted cedar; two windows in coloured panes: how the whole Dome was before the mourning. The ware on the racks is black or white |
 | The household's music school | Gold: the inside of an instrument, flamed maple and straight spruce that have gone the colour of honey, a strip of inlay down the seam and round both roses; bags of silk on the ribs |
 | The larders | Ochre jars in ochre sand before blue lime |
@@ -410,11 +412,11 @@ Each place has one bold colour that belongs to it, and its neighbour another. Al
 | The Treasury | Its accounts, painted on the wall as a range of hills, a hill a year, each with a pattern of its own, under a sky nobody had ordered |
 | The Vizier | Blue in two rooms, saffron in one; everywhere else no colour and no gold |
 | The servants' hall | Every trade limes its own pillar (the lime weak, as it is where one rubs against it). The same colour is what the trade wears |
-| The kitchens | Blue lime up to the line where the soot begins, since flies will not sit on blue; five fires, each in the tiles that were left over somewhere upstairs |
+| The kitchens | Blue lime up to the line where the soot begins, since flies will not sit on blue; five fires, each in the tiles that were left over somewhere upstairs, each under a black hood that gathers what the Chasm is to draw out |
 | The palace, outside | Madder hall, white wings, two amber blocks, and a blue rear over the Upper Garden |
 | The quarters | Household rose, Embassy yellow, Guard brown-red, Bath turquoise, Treasury green, Chancellery cinnabar, Vizier cobalt under white |
 | The great court | A net of pale marble stars and dark crosses in red sandstone, and the ivory wheel with its turquoise water let into it; eight silks on eight poles, an Order, a colour; a blue wall at the back, and arcades in turquoise and blue tile |
-| The water tower | The room of the pipes is red: 256 of them in black lead with gilt lips, on four columns of green stone; the basin over it is one turquoise shell with nothing in it but water |
+| The water tower | The room of the pipes is red: 256 of them in black lead with gilt lips, on four columns of green stone; the basin over it is one turquoise shell with nothing in it but water, the white lip that water leaves, and one gilt line of the Song, twice round and once more under it |
 | The gate | Blue and turquoise tile between brick towers, red sandstone before it, a rose porch under a blue vault |
 | The Upper Garden | Round the foot of each of the sixteen cypresses, the flower that Sultan was fond of; yellow pots along the water |
 | The Street | Each of its eight counters in its own lime; apricot orchard walls; a meadow under the orange trees |
@@ -547,10 +549,12 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 
 Order: data and audits; kit; two zones end to end (the brightest, the Hall, and the darkest, the Sunless Sea); the rest by the way in; people; tests and drawings; a fresh critic; the second draft.
 
-**Three things that work in every room, each with its switch.** The flames' light is drawn two fifths of the way to white, as an eye does it that has been indoors a while (`cd_zone.gd used_to`;
+**Four things that work in every room, each with its switch.** The flames' light is drawn two fifths of the way to white, as an eye does it that has been indoors a while (`cd_zone.gd used_to`;
 `--fx-off=cd_used`). A lamp's shadows are kept as long as nothing in its light stirs, and a cloth in a draught stirs all day: so whatever a shader moves throws its shadow by a twin that hangs still
 (`_still_twins`; `cd_still`). A polished floor is laid in slabs, each out of another place in the block, turned, not quite level, with dust in the joints (`cd_rooms.gd sawn`,
-`shaders/cd_slabs.gdshader`; `cd_slabs`).
+`shaders/cd_slabs.gdshader`; `cd_slabs`). And whatever stands, stands on its own shadow: most lamps throw none (a shadow costs a drawing of the room), so a chair or a basket under them seems to float; `cd_contact.gd`
+reads every solid body of a zone and lays a soft dark patch round its foot, on the floor it stands on, and under everybody near by as they go (`cd_people.gd _feet`; `cd_contact`). A thing without a body gets none: give
+it one.
 
 ### The sound (2026-12-28; *proposed*)
 

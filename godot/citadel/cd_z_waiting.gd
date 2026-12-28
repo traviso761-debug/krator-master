@@ -598,7 +598,7 @@ static func _tile(z: Node3D) -> void:
 		k.band("haft", a, b, y)
 		k.band("brass", b, Cd.inset(b, 0.025), y)
 		var c := Cd.inset(b, 0.025)
-		k.flat("cal", c, y)
+		k.flat(Rooms.sawn(z, "cal"), c, y)
 		k.quad("cal", Vector3(-16.8, y - 0.16, -2.0 + s * 0.22), Vector3(-1.8, y - 0.16, -2.0 + s * 0.22), Vector3(-1.8, y, -2.0 + s * 0.22), Vector3(-16.8, y, -2.0 + s * 0.22), Vector3(0, 0, -s))
 	k.sol_floor(r["poly"], y - 0.02)
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 0, -2.0)))      # (its water runs to -z of its own frame: west)
@@ -609,7 +609,7 @@ static func _tile(z: Node3D) -> void:
 		"bands": [[0.0, 0.16, "basp"], [0.16, 2.46, "zel.b"], [2.46, 2.56, "cal", 0.03], [2.56, 5.5, "kash"], [5.5, 5.58, "cal", 0.03], [5.58, 6.5, "ink.b"], [6.5, 6.58, "cal", 0.03], [6.58, 99.0, "bann"]],
 		"frieze": {"ids": ["sea", "caverns"], "y": 5.60, "h": 0.88, "key": "ink.b"},
 		"door": {"g": {"orders": [[0.09, -0.05, "cal"], [0.26, 0.06, "haft"], [0.05, 0.05, "cal"]], "rev": "zel.b"}, "secret": {"rev": "beam.k"}},
-		"wall": [{"what": "niche", "w": 1.15, "h": 2.3, "y": 2.90, "head": "persian", "gap": 0.8, "orders": [[0.08, -0.03, "cal"], [0.12, 0.04, "gz.nv"], [0.03, 0.04, "gilt"]], "niche": {"back": "gz.wh", "hood": ["gz.wh", "gz.tq"], "edge": "gilt", "deep": 0.34, "tiers": 4, "cells": 5, "floor": "cal"}}],
+		"wall": [{"what": "niche", "w": 1.15, "h": 2.3, "y": 2.90, "head": "persian", "gap": 0.8, "orders": [[0.08, -0.03, "cal"], [0.12, 0.04, "gz.nv"], [0.03, 0.04, "gilt"]], "niche": {"back": "gz.wh", "hood": ["gz.wh", "gz.tq"], "edge": "gilt", "deep": 0.13, "tiers": 4, "cells": 5, "floor": "cal"}}],
 		"corn": {"honey": ["gz.#123b41", "gz.#182650", "gz.#123b41"], "edge": "gilt", "tiers": 3, "wide": 0.5, "hi": 0.34, "out": 0.22},
 		"ceil": {"k": "dome", "r": 4.7, "soffit": "tl.nv", "keys": ["tl.nv"], "gores": 16, "lobe": 0.04, "ring": ["gz.#123b41", "gz.#182650"], "tiers": 4, "out": 0.20, "hi": 0.36, "drum": 1.5, "dkey": "gz.nv", "glass": "gl.river", "panes": 16, "h": 4.3, "rib": "gilt", "rw": 0.05, "eye": "gilt", "eye_r": 0.45}}
 	var spring := {"x": -0.1, "y": 0.32, "w": 2.7, "h": 4.9, "head": "persian", "orders": [[0.09, -0.05, "cal"], [0.32, 0.05, "haft"], [0.05, 0.06, "cal"], [0.16, 0.04, "gz.nv"], [0.03, 0.05, "gilt"]],
@@ -617,7 +617,7 @@ static func _tile(z: Node3D) -> void:
 	r["walls"] = Rooms.walls(z, r, st, {"more": {1: [spring]}})
 	Sets.niches(z, r, func(j: int, op: Dictionary) -> void:      # a white jar in each, and nothing in it
 		if float(op["w"]) < 2.0:
-			k.put(Parts.jar(k, 0.92 if j % 2 == 0 else 0.78, "gz.wh" if j % 2 == 0 else "gz.nv", "gz.nv" if j % 2 == 0 else "gz.wh"), Transform3D(Basis(Vector3.UP, j * 1.3), Vector3(0, 0, -0.15))))
+			k.put(Parts.jar(k, 0.92 if j % 2 == 0 else 0.78, "gz.wh" if j % 2 == 0 else "gz.nv", "gz.nv" if j % 2 == 0 else "gz.wh"), Transform3D(Basis(Vector3.UP, j * 1.3), Vector3(0, 0, -0.38))))
 	var top := Rooms.cornice(k, r["poly"], 8.0, st["corn"])
 	Rooms.ceiling(z, r, top, 8.0, st["ceil"])
 	# where the water comes from: a slab of carved scales it runs down
@@ -653,8 +653,8 @@ static func _tile(z: Node3D) -> void:
 		Sets.round_seats(z, r, x, zz, 1.15, 4, ["vt.nv", "rp.#5a2018", "vt.nv", "rp.#8a6a3c"], 0.78 + j * 0.2)
 	Sets.tray(z, r, -1.4, -4.6, ["sweets", "fruit", "nuts"], {"key": "brass"})
 	Sets.tray(z, r, 1.2, 4.9, ["melon", "sweets"], {"key": "brass"})
-	for q: Array in [[-6.5, -5.9], [6.3, -5.9], [-6.5, 5.9], [6.3, 5.9]]:      # four small trees with red fruit
-		Sets.pot(z, r, "arbutus", q[0], q[1], 0.85, "gz.nv", "gz.wh", 0.17)
+	for q: Array in [[-6.5, -5.9], [6.3, -5.9], [-6.5, 5.9], [6.3, 5.9]]:      # four pots of fire lilies
+		Sets.pot(z, r, "firelily", q[0], q[1], 0.62, "gz.nv", "gz.wh", 1.15)
 	z.probe(Vector3(-9.3, 5.0, -1.9), Vector3(15.2, 13.0, 14.0), {"box": true, "interior": true, "off": Vector3(0, -2.6, 2.0)})
 	z.thing({"id": "waiting.salsabil", "p": Vector3(-2.4, 1.2, -2.0), "kind": "look"})
 	z.thing({"id": "waiting.tiles", "p": Vector3(-9.3, 1.6, -8.5), "kind": "look"})
@@ -765,11 +765,11 @@ static func _glass(z: Node3D) -> void:
 		"floor": {"key": "trav.f", "border": [[0.30, "basp"], [0.03, "brass"]]},
 		"bands": [[0.0, 0.16, "basp"], [0.16, 0.74, "wal"], [0.74, 0.80, "gilt.2"], [0.80, 4.75, "gn.cm"], [4.75, 4.86, "wal", 0.05], [4.86, 5.75, "ta.cm"], [5.75, 5.86, "wal", 0.05], [5.86, 99.0, "ta.cm"]],
 		"door": {"g": {"orders": [[0.10, -0.05, "wal"], [0.05, 0.05, "gilt.2"], [0.12, 0.06, "wal"]], "rev": "gn.cm"}, "secret": {"rev": "wal"}},
-		"wall": [{"what": "niche", "w": 1.05, "h": 3.0, "y": 0.95, "head": "persian", "gap": 0.55, "orders": [[0.10, -0.02, "ta.cm"], [0.03, 0.04, "gilt.2"]], "niche": {"back": "ta.cm", "hood": ["gn.cm", "ta.cm"], "edge": "gilt.2", "deep": 0.32, "tiers": 4, "cells": 5, "floor": "trav"}}],
+		"wall": [{"what": "niche", "w": 1.05, "h": 3.0, "y": 0.95, "head": "persian", "gap": 0.55, "orders": [[0.10, -0.02, "ta.cm"], [0.03, 0.04, "gilt.2"]], "niche": {"back": "ta.cm", "hood": ["gn.cm", "ta.cm"], "edge": "gilt.2", "deep": 0.13, "tiers": 4, "cells": 5, "floor": "trav"}}],
 		"corn": {"honey": ["ta.cm", "gn.cm", "ta.cm"], "edge": "gilt.2", "tiers": 3, "wide": 0.42, "hi": 0.30, "out": 0.20},
 		"ceil": {"k": "coffer", "keys": ["wal", "beam.k", "wal", "gilt.2"], "cell": 1.16, "deep": 0.40}}, {"win": win})
 	Sets.niches(z, r, func(j: int, _op: Dictionary) -> void:
-		k.put(Parts.jar(k, [1.05, 0.8, 0.95][j % 3], "gz.cm", "gz.cm"), Transform3D(Basis(Vector3.UP, j * 1.1), Vector3(0, 0, -0.14))))
+		k.put(Parts.jar(k, [1.05, 0.8, 0.95][j % 3], "gz.cm", "gz.cm"), Transform3D(Basis(Vector3.UP, j * 1.1), Vector3(0, 0, -0.33))))
 	# the sun, piece by piece: through the garden's arches by the two tall windows, and over the loggia's roof by the three small ones
 	var lo := Vector3(-16.8, 0.0, 17.2)
 	var hi := Vector3(-4.6, 7.6, 26.0)

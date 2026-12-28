@@ -89,7 +89,7 @@ static func _long(z: Node3D) -> void:
 	k.sol_box(X0 - 1.4, -0.4, MID - W - 0.8, X0 + LONG + 0.4, 0.0, MID + W + 0.4)
 	var P: PackedVector2Array = r["poly"]
 	var style := {"door": {"s": Old.door({"h": 2.4})}}
-	var look := {"e": 1.75, "reach": 10.5, "old": 2.3}
+	var look := {"e": 1.75, "reach": 10.5, "old": 2.3, "lean": 0.036, "hand": true, "deep": 0.060}
 	for j in 4:
 		var a := P[j]
 		var b := P[(j + 1) % 4]

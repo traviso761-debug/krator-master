@@ -385,7 +385,7 @@ static func _walls(z: Node3D) -> void:
 		"frieze": {"ids": ["honey", "paradise", "decree", "damsel"], "y": 9.68, "h": 1.22, "key": "ink.k"},
 		"at": {"dome.servery": {"head": "persian", "orders": [[0.08, -0.05, "gilt"], [0.22, 0.05, "blk"]], "rev": "blk"},
 			"dome.lattice": {"orders": [[0.08, -0.05, "gilt"], [0.26, 0.05, "blk"], [0.07, 0.06, "gilt"]], "rev": "blk", "deep": 0.9}},
-		"wall": [{"what": "niche", "w": 1.7, "h": 4.6, "y": 1.5, "head": "persian", "gap": 1.5, "orders": [[0.09, -0.05, "gilt"], [0.22, 0.05, "blk"], [0.05, 0.05, "gilt"]], "rev": "blk", "niche": {"back": "blk", "hood": ["blk", "cal", "blk", "gilt"], "edge": "gilt", "deep": 0.40, "floor": "cal"}},
+		"wall": [{"what": "niche", "w": 1.7, "h": 4.6, "y": 1.5, "head": "persian", "gap": 1.5, "orders": [[0.09, -0.05, "gilt"], [0.22, 0.05, "blk"], [0.05, 0.05, "gilt"]], "rev": "blk", "niche": {"back": "blk", "hood": ["blk", "cal", "blk", "gilt"], "edge": "gilt", "deep": 0.16, "floor": "cal"}},
 			{"what": "panel", "w": 1.5, "h": 7.2, "y": 1.2, "head": "persian", "gap": 1.5, "key": "", "frame": "blk", "fw": 0.10, "fd": 0.03}],
 		"wall2": [{"what": "blind", "w": 1.7, "h": 5.0, "y": 12.0, "head": "persian", "gap": 1.5, "orders": [[0.07, -0.04, "gilt"], [0.18, 0.05, "blk"]], "rev": "cal", "fill": "mi.h", "fill_d": 0.24}]}
 	var arch := {"x": 0.0, "y": 0.0, "w": ARCH.x, "h": ARCH.y, "head": "persian", "n": 14, "orders": [[0.09, -0.05, "gilt"]], "rev": "cal", "deep": 1.6, "sill": "blk", "open": true}
@@ -410,7 +410,7 @@ static func _walls(z: Node3D) -> void:
 	var op := _orders(L * 0.5)
 	var units: Array = []
 	for x: float in [-9.4, 9.4]:
-		units.append({"s": L * 0.5 + x, "y": 1.5, "w": 1.7, "h": 4.6, "head": "persian", "orders": [[0.09, -0.05, "gilt"], [0.22, 0.05, "blk"], [0.05, 0.05, "gilt"]], "rev": "blk", "niche": {"back": "blk", "hood": ["blk", "cal", "blk", "gilt"], "edge": "gilt", "deep": 0.40, "floor": "cal"}})
+		units.append({"s": L * 0.5 + x, "y": 1.5, "w": 1.7, "h": 4.6, "head": "persian", "orders": [[0.09, -0.05, "gilt"], [0.22, 0.05, "blk"], [0.05, 0.05, "gilt"]], "rev": "blk", "niche": {"back": "blk", "hood": ["blk", "cal", "blk", "gilt"], "edge": "gilt", "deep": 0.16, "floor": "cal"}})
 	for x: float in [-15.6, -11.2, 11.2, 15.6]:
 		units.append({"s": L * 0.5 + x, "y": 12.0, "w": 1.7, "h": 5.0, "head": "persian", "orders": [[0.07, -0.04, "gilt"], [0.18, 0.05, "blk"]], "rev": "cal", "fill": "mi.h", "fill_d": 0.24, "deep": 0.24})
 	var ops: Array = [op]
@@ -428,8 +428,8 @@ static func _walls(z: Node3D) -> void:
 	recs.append({"a": a, "b": b, "L": L, "fr": Cd.wall_frame(a, b, r["c"], 0.0), "ops": units.slice(0, 2), "h": HC})
 	Sets.niches(z, {"id": r["id"], "poly": r["poly"], "y": 0.0, "h": HC, "c": r["c"], "walls": recs}, func(j: int, _u: Dictionary) -> void:
 		if j % 2 == 0:
-			k.put(Parts.jar(k, 0.95, "gz.wh", "gilt"), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.12)))
-			z.grow().put("cherry", (k.xf as Transform3D) * Vector3(0, 0.86, -0.12), j * 1.7, 0.21)
+			k.put(Parts.jar(k, 0.95, "gz.wh", "gilt"), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.34)))
+			z.grow().put("cherry", (k.xf as Transform3D) * Vector3(0, 0.86, -0.34), j * 1.7, 0.21)
 		else:
 			k.put(_egg_cluster(k, 5, 0.36, 1.9), Transform3D(Basis.IDENTITY, Vector3(0, 3.7, 0.0)))
 			z.omni((k.xf as Transform3D) * Vector3(0, 1.9, 0.5), PALE, 0.8, 4.5, {"gi": 1.0, "fog": 0.4, "role": "eve", "by": 0.6}))

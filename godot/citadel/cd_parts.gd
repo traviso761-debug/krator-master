@@ -123,7 +123,10 @@ static func rug(k: Cd, key: String, w: float, l: float, edge := "rp.cr", fringe 
 	var a := w * 0.5
 	var b := l * 0.5
 	var y := 0.016
-	p.panel(key, Vector3(-a, y, b), Vector3(a, y, b), Vector3(a, y, -b), Vector3(-a, y, -b), Vector3.UP)
+	if key.get_slice(".", 0) in ["kl", "br", "ab", "rd", "wo", "felt"]:      # (woven by the metre: it goes on as it was begun, however long the piece)
+		p.flat(key, Cd.rect2(-a, -b, a, b), y)
+	else:
+		p.panel(key, Vector3(-a, y, b), Vector3(a, y, b), Vector3(a, y, -b), Vector3(-a, y, -b), Vector3.UP)
 	p.bx(edge, -a, 0.0, -b, a, y - 0.0005, b, 0.0, "tb")
 	if key.begins_with("rp."):      # (a plain one has its border woven in: a stripe and a line)
 		for q: Array in [[0.0, 0.055, edge], [0.105, 0.150, edge], [0.175, 0.190, fringe if fringe != "" else edge]]:
@@ -224,7 +227,7 @@ static func pillow(k: Cd, key: String, w := 0.58, d := 0.36, h := 0.10, dent := 
 	var p := k.piece(nm, 60.0)
 	var rows: Array = []
 	var ex := 0.42 if dent > 0.0 else 0.20      # (how square its corners are)
-	for q: Array in [[0.80, 0.0], [0.955, 0.14], [1.0, 0.40], [0.975, 0.66], [0.90, 0.86], [0.76, 0.96], [0.58, 1.0], [0.40, 1.0], [0.22, 1.0], [0.08, 1.0]]:
+	for q: Array in [[0.80, 0.0], [0.955, 0.14], [1.0, 0.40], [0.975, 0.66], [0.90, 0.86], [0.76, 0.96], [0.58, 1.0], [0.40, 1.0], [0.22, 1.0], [0.08, 1.0], [0.0, 1.0]]:      # (the last ring is a line: so it closes, however deep the hollow)
 		var row := PackedVector3Array()
 		var in_ := (1.0 - float(q[0])) * minf(w, d) * 0.5
 		for j in 41:
@@ -241,10 +244,6 @@ static func pillow(k: Cd, key: String, w := 0.58, d := 0.36, h := 0.10, dent := 
 		rows.append(row)
 	p.sheet(key, rows, true, -1.0)
 	p.lie_flat(key)
-	var top := PackedVector2Array()
-	for q: Vector3 in (rows[-1] as PackedVector3Array).slice(0, 40):
-		top.append(Vector2(q.x, q.z))
-	p.flat(key, top, (rows[-1] as PackedVector3Array)[0].y, true)
 	return nm
 
 

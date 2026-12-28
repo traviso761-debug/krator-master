@@ -271,7 +271,7 @@ static func border(k: Cd, op: Dictionary, key: String, g0: float, g1: float, z: 
 
 ## A DADO OF TILE IS A CARPET ON A WALL (2026-12-27; it had run on behind every door like paper): each free stretch of it has a border of its own all round, whole tiles, and
 ## corners. In the wall's frame; ops: what is cut into the wall (the border stops at its outermost moulding); y0, y1 the dado's foot and head
-const FRAMES := {"haft": "bo.turq", "kash": "bo.blue", "zell": "bo.blue", "mtur": "bo.blue", "lot.b": "bo.white", "zel.t": "bo.white"}
+const FRAMES := {"haft": "bo.turq", "kash": "bo.blue", "zell": "bo.blue", "mtur": "bo.blue", "lot.b": "bo.white", "zel.t": "bo.white", "zel.b": "bo.blue"}
 static func framed(k: Cd, L: float, y0: float, y1: float, ops: Array, key: String, z := 0.0, w := 0.16) -> void:
 	if not KFxSwitch.on("cd_framed"):
 		return

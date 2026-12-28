@@ -665,6 +665,26 @@ static func _basin(z: Node3D) -> void:
 		var y := lerpf(F2, end - 0.05, i / 39.0)
 		wire.append(Vector3(0.0, y, egg(y) - 0.004))
 	k.tube("bron", wire, 0.0075, 5)
+	# over the doors, twice round: the shadow of the dome of pleasure floated midway on the waves. In the water it stands on its head, and is no harder to read
+	var hi := 0.46
+	var R0 := egg(DOOR + 0.06) - 0.012
+	var lean := (egg(DOOR + 0.06) - egg(DOOR + 0.06 + hi)) / hi
+	var ids := ["shadow", "midway", "shadow", "midway"]
+	var long := 0.0
+	for id: String in ids:
+		long += Cd.song_long(id, hi)
+	k.song_along("ink.e", ids, hi, func(s: float) -> Array:
+		var a := s / R0
+		return [Vector3(cos(a) * R0, DOOR + 0.06, sin(a) * R0), Vector3(-cos(a) * lean, 1.0, -sin(a) * lean)],
+		func(s: float) -> Vector3: return Vector3(-cos(s / R0), -lean, -sin(s / R0)), 0.3, (TAU * R0 - long) / ids.size(), 0.10)
+	for y: float in [DOOR + 0.045, DOOR + 0.075 + hi]:      # (a wire of bronze over it and under)
+		var hoop := PackedVector3Array()
+		for i in 97:
+			var a := TAU * i / 96.0
+			hoop.append(Vector3(cos(a) * (egg(y) - 0.006), y, sin(a) * (egg(y) - 0.006)))
+		k.tube("bron", hoop, 0.009, 5)
+	# how high the water stands: it has left a white lip there
+	k.lathe("sint", PackedVector2Array([v2(LIP + 0.056, LEVEL - 0.012), v2(LIP + 0.030, LEVEL + 0.012), v2(LIP + 0.026, LEVEL + 0.030), v2(LIP + 0.044, LEVEL + 0.055), v2(LIP + 0.040, LEVEL + 0.085), v2(LIP + 0.058, LEVEL + 0.110)]), 72, 0.0, TAU, true)
 	# the ledge: dark, thin, and nothing under it to be seen
 	var seg := 72
 	for i in seg:

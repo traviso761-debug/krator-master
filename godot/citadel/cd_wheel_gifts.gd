@@ -22,7 +22,7 @@ static func build(z: Node3D) -> void:
 		"floor": {"key": "blk", "border": [[0.30, "mb.go"], [0.04, "brass"]]},
 		"bands": [[0.0, 0.20, "blk"], [0.20, 0.26, "gilt", 0.02], [0.26, 99.0, "leafg.w"]],
 		"door": {"g": {"orders": [[0.07, -0.05, "gilt"], [0.24, 0.05, "mi.g"], [0.06, 0.06, "gilt"]], "rev": "ta.go"}, "h": {"orders": [[0.07, -0.05, "gilt"], [0.24, 0.05, "mi.g"], [0.06, 0.06, "gilt"]], "rev": "ta.cr"}},
-		"wall": [{"what": "niche", "w": 1.05, "h": 2.6, "y": 1.35, "head": "ogee", "gap": 0.55, "orders": [[0.05, -0.03, "gilt"], [0.09, 0.05, "lq.cr"]], "niche": {"back": "vt.cr", "hood": ["gilt", "lq.cr"], "edge": "gilt", "deep": 0.42, "tiers": 4, "cells": 5, "floor": "blk"}}],
+		"wall": [{"what": "niche", "w": 1.05, "h": 2.6, "y": 1.35, "head": "ogee", "gap": 0.55, "orders": [[0.05, -0.03, "gilt"], [0.09, 0.05, "lq.cr"]], "niche": {"back": "vt.cr", "hood": ["gilt", "lq.cr"], "edge": "gilt", "deep": 0.14, "tiers": 4, "cells": 5, "floor": "blk"}}],
 		"corn": {"steps": ["lq.cr", "lq.ox"], "n": 3, "dx": 0.15, "dy": 0.16, "gold": "gilt"},
 		"ceil": {"k": "coffer", "keys": ["lq.cr", "gilt", "mi.g", "gilt"], "cell": 1.5, "deep": 0.36}})
 	_niches(z, r)
@@ -95,7 +95,10 @@ static func build(z: Node3D) -> void:
 
 ## one gift to a niche, and none like the next
 static func _niches(z: Node3D, r: Dictionary) -> void:
-	Sets.niches(z, r, func(j: int, u: Dictionary) -> void: _gift(z.k, j, float(u["w"])))
+	Sets.niches(z, r, func(j: int, u: Dictionary) -> void:
+		z.k.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.18)))
+		_gift(z.k, j, float(u["w"]))
+		z.k.pop())
 
 
 static func _gift(k: Cd, j: int, w: float) -> void:

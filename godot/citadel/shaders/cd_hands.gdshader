@@ -18,8 +18,10 @@ uniform vec2 from = vec2(119.0, -1.0);     // UV.x to metres from the kitchens' 
 varying vec2 at;
 
 const vec3 L = vec3(0.2126, 0.7152, 0.0722);
-// soot; the red earth of the fuel court; the yellow of the river bank; lime; burnt bone; the dyers' iron grey
-const vec3 PIG[6] = {vec3(0.020, 0.0175, 0.0165), vec3(0.158, 0.043, 0.022), vec3(0.265, 0.140, 0.044), vec3(0.60, 0.555, 0.465), vec3(0.062, 0.036, 0.024), vec3(0.090, 0.096, 0.104)};
+// soot; the red earth of the fuel court; the yellow of the river bank; lime; what is left in the dyers' madder vat; and in the blue one
+const vec3 PIG[6] = {vec3(0.024, 0.021, 0.020), vec3(0.185, 0.044, 0.020), vec3(0.330, 0.170, 0.040), vec3(0.62, 0.575, 0.49), vec3(0.170, 0.022, 0.034), vec3(0.022, 0.058, 0.165)};
+// ... and how much of the wall each of them has had, one after the other
+const float HAD[6] = {0.12, 0.46, 0.66, 0.78, 0.89, 1.0};
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float n2(vec2 p) { vec2 i = floor(p); vec2 f = p - i; f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
@@ -74,13 +76,22 @@ void fragment() {
 		mat2 T = mat2(vec2(cos(t), sin(t)), vec2(-sin(t), cos(t)));
 		vec2 hp = T * (p - vec2(0.0, 0.085)) + vec2(0.0, 0.085);
 		float d = hand(hp, n, T * M * gx, T * M * gy);
-		float reach = 0.040 + 0.034 * h1(key + 17.0);
-		float blow = smoothstep(reach, -0.004, d + (n2(at * 31.0 + key) - 0.5) * 0.022);      // (the breath thins outward, in drops)
-		blow *= mix(1.0, smoothstep(0.30, 0.62, fine + 0.55 * blow), 0.75);
+		// blown in puffs, and nobody's breath goes round a hand evenly: some fingers have had more of it than others. Down the arm it gives out
+		vec2 dir = normalize(hp - vec2(0.0, 0.065) + vec2(1e-4));
+		float puff = n2(dir * 1.9 + key * 0.37 + 20.0);
+		float reach = (0.018 + 0.074 * puff) * (0.75 + 0.5 * h1(key + 17.0));
+		float blow = smoothstep(reach, -0.004, d + (n2(at * 31.0 + key) - 0.5) * 0.026);      // (the breath thins outward, in drops)
+		blow *= mix(0.62, 1.0, puff) * smoothstep(-0.040, 0.026, hp.y + 0.022 * (n2(at * 42.0 + key) - 0.5));
+		blow *= mix(1.0, smoothstep(0.30, 0.62, fine + 0.55 * blow), 0.85);
 		float free = clamp(0.5 - d / max(px, 0.0009), 0.0, 1.0);
-		float hue = h1(key + 21.0) * 0.55 + 0.45 * n2(vec2(w.x * 0.055 + 3.0, 1.0 + side));      // (whole stretches of the wall are of one year's earth)
-		int j = hue < 0.33 ? 0 : (hue < 0.50 ? 1 : (hue < 0.62 ? 2 : (hue < 0.72 ? 4 : (hue < 0.80 ? 5 : 3))));
-		float full = (0.50 + 0.45 * h1(key + 25.0)) * mix(0.62, 1.0, fk / 6.0) * (0.75 + 0.4 * l * 0.6);
+		// whole stretches of the wall are of one year's colour: what there was to be had
+		float year = clamp(0.5 + 1.9 * (n2(vec2(w.x * 0.062 + 3.0 + fk * 5.3, 1.0 + side + fk * 2.0)) - 0.5), 0.0, 0.9999);
+		float hue = fract(year + 0.26 * (h1(key + 21.0) - 0.5) + 1.0);
+		int j = 5;
+		for (int i = 4; i >= 0; i--) {
+			j = hue < HAD[i] ? i : j;
+		}
+		float full = (0.62 + 0.38 * h1(key + 25.0)) * mix(0.62, 1.0, fk / 6.0) * (0.75 + 0.4 * l * 0.6);
 		c = mix(c, PIG[j] * mix(0.8, 1.2, slow) * mix(1.0, l, 0.4), clamp(blow * full, 0.0, 0.96) * (1.0 - free));
 	}
 	for (int k = 0; k < 8; k++) {      // whoever came last
@@ -93,7 +104,8 @@ void fragment() {
 		vec2 hp = T * (p - vec2(0.0, 0.085)) + vec2(0.0, 0.085);
 		float d = hand(hp, mine[k].w, T * gx, T * gy);
 		float come = smoothstep(0.0, 1.7, mine[k].z);
-		float blow = smoothstep(0.066 * come + 0.001, -0.004, d + (n2(at * 31.0 + 3.0) - 0.5) * 0.022);
+		float blow = smoothstep((0.030 + 0.056 * n2(normalize(hp - vec2(0.0, 0.065) + vec2(1e-4)) * 1.9 + mine[k].x)) * come + 0.001, -0.004, d + (n2(at * 31.0 + 3.0) - 0.5) * 0.026);
+		blow *= smoothstep(-0.040, 0.026, hp.y + 0.022 * (n2(at * 42.0) - 0.5));
 		blow *= mix(1.0, smoothstep(0.30, 0.62, fine + 0.55 * blow), 0.6);
 		float free = clamp(0.5 - d / max(px, 0.0009), 0.0, 1.0);
 		float m = clamp(blow * 0.95, 0.0, 1.0) * (1.0 - free) * come;

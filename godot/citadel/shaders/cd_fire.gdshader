@@ -1,9 +1,10 @@
 shader_type spatial;
-render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabled, fog_disabled;
+render_mode blend_premul_alpha, depth_draw_never, cull_disabled, unshaded, shadows_disabled, fog_disabled;
 // A COOKING FIRE, on a card that turns to whoever looks (about the upright only). The flames are cut out of one field that is pulled upwards; the higher, the more it
 // is torn. It is palest where it is thickest, near its foot. UV: x across, y up from the foot, both 0..1.
 uniform float hot = 2.6;
 uniform float wild = 1.0;
+uniform float veil = 0.62;
 varying float own;
 
 float h1(float n) { return fract(sin(mod(n, 4096.0) * 12.9898 + 4.1) * 43758.5453); }
@@ -37,6 +38,7 @@ void fragment() {
 	float core = smoothstep(0.08, 0.72, f);
 	vec3 c = mix(vec3(1.0, 0.145, 0.014), vec3(1.0, 0.46, 0.085), core);
 	c = mix(c, vec3(1.0, 0.76, 0.36), smoothstep(0.50, 1.0, f) * (1.0 - 0.7 * y));
-	ALBEDO = c * hot * (0.45 + 0.85 * core);
-	ALPHA = edge * smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.82, y) * smoothstep(1.0, 0.86, abs(UV.x - 0.5) * 2.0);
+	float m = edge * smoothstep(0.0, 0.05, y) * smoothstep(1.0, 0.82, y) * smoothstep(1.0, 0.86, abs(UV.x - 0.5) * 2.0);
+	ALBEDO = c * hot * (0.45 + 0.85 * core) * m;
+	ALPHA = m * veil;      // (light alone is lost before a bright sky: it hides part of what is behind it)
 }

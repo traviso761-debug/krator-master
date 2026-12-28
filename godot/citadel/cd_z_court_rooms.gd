@@ -710,7 +710,8 @@ static func _iwan(z: Node3D, e: float) -> void:
 	var k: Cd = z.k
 	var night := e < 0.0
 	var metal := "silv" if night else "bron"
-	var wall := "tl.nv" if night else "lw.#b07d50"
+	# (by night the tiles are the other way about: the stars nearly black, and on them silver, one flower in three bright)
+	var wall: String = z.mats.call("like", "iwan.night", "sx.#1c3a7a", {"white": Vector3(0.016, 0.026, 0.085), "pen": Vector3(0.34, 0.38, 0.46), "gold": Vector3(0.62, 0.65, 0.70)}) if night else "lw.#b07d50"
 	var above := "ta.#16307c.m" if night else "lw.#b99558"
 	var cells: Array = ["tl.bl", "gn.nv"] if night else ["gn.go", "gn.wh"]
 	var jamb := {"head": "persian", "orders": [[0.07, -0.05, metal], [0.36, 0.04, "mbro" if night else "kash"], [0.05, 0.06, metal]], "rev": "cu.#30343b" if night else "cu.#8c8371"}
@@ -719,7 +720,7 @@ static func _iwan(z: Node3D, e: float) -> void:
 		"bands": [[0.0, 0.2, "noir" if night else "cu.#4a4336", 0.03], [0.2, 1.7, "zel.b" if night else "kash"], [1.7, 1.76, metal, 0.03], [1.76, 7.4, wall], [7.4, 7.44, metal, 0.03], [7.44, 9.0, above]],
 		"frieze": {"ids": ["midway", "mingled"] if night else ["miles", "mazy"], "y": 7.55, "h": 0.72, "key": "ink.o" if night else "ink.s", "gold": metal},
 		"at": {"court.arc_w": jamb, "court.arc_e": jamb, "night.garden": jamb.merged({"deep": 0.9}), "street.count": jamb.merged({"deep": 0.9})},
-		"wall": [{"what": "niche", "w": 1.3, "h": 2.7, "y": 2.3, "head": "persian", "gap": 1.1, "orders": [[0.04, -0.03, metal], [0.11, 0.04, "cu.#30343b" if night else "cu.#5b5140"]], "niche": {"back": "pi.deep" if night else "pi.dawn", "hood": cells, "edge": metal, "deep": 0.55, "tiers": 4, "cells": 5, "floor": "noir" if night else "cu.cm"}}],
+		"wall": [{"what": "niche", "w": 1.3, "h": 2.7, "y": 2.3, "head": "persian", "gap": 1.1, "orders": [[0.04, -0.03, metal], [0.11, 0.04, "cu.#30343b" if night else "cu.#5b5140"]], "niche": {"back": "pi.deep" if night else "pi.dawn", "hood": cells, "edge": metal, "deep": 0.13, "tiers": 4, "cells": 5, "floor": "noir" if night else "cu.cm"}, "rev": "gz.nv" if night else "gn.go"}],
 		"wall_h": 8.5, "ceil": {"k": "dome", "r": 3.8, "soffit": above, "ring": cells, "tiers": 4, "hi": 1.3, "out": 0.2, "drum": 0.6, "dkey": above, "h": 2.9, "cells_dome": cells, "dtiers": 9, "dcells": 24, "edge": metal}})
 	k.sol_floor(r["poly"], 0.0)
 	# the gardens lie a foot higher: a step across the arch, and its sill. (On the street's side the way bends in here: the arch out stands four metres south of the one in,
@@ -736,9 +737,9 @@ static func _iwan(z: Node3D, e: float) -> void:
 	k.sol_hull(ramp)
 	Sets.niches(z, r, func(j: int, _op: Dictionary) -> void:
 		if j % 2 == 0:
-			k.put(Parts.jar(k, 1.15, "gz.#141c2c" if night else "terr", metal), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.28)))
+			k.put(Parts.jar(k, 1.15, "gz.#141c2c" if night else "terr", metal), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.42)))
 		else:
-			k.put(Bath.stem(k, 1.25), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.28))))
+			k.put(Bath.stem(k, 1.25), Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.40))))
 	for j: int in [0, 2]:      # who waits for a friend waits here
 		Sets.seat(z, r, j, -4.0, 4.0, {"base": "cu.#262a32" if night else "cu.#5b5140", "bed": "vt.nv" if night else "vt.#8a2a14", "cushions": ["br.opal", "ab.blue", "da.vi", "rd.sea"] if night else ["br.suns", "ab.gold", "rd.madder", "br.horn"], "d": 0.9})
 		Sets.tray(z, r, 0.0, -5.2 if j == 0 else 5.2, ["nuts", "fruit"] if j == 0 else ["bread", "nuts"], {"r": 0.36, "h": 0.40, "key": "tin" if night else "bron", "ewer": true})
