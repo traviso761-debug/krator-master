@@ -4,7 +4,7 @@ extends Node3D
 ## (biomes/oidong/PLAN-STATIONS.md: the valley's headwall, the passes, the Cold Hearths, the Lotus Mirror; biomes/highrift/PLAN.md
 ## section 6: the Caldron, the Mirror, the Dorsal Wedge, the Coulee, the Singing Gjar) are each built by the stations' OWN builder,
 ## called in place (godot/CLAUDE.md rule 8): godot/oidong_highrift/oh_region_look.gd apply_station, the call the biome testbed
-## makes, here on the drawn ground. Its crags and ranges, the 300 m headwall cataract, Longsong's Rock's buttresses, the Cold
+## makes, here on the drawn ground. Its crags, Longsong's Rock's buttresses, the Cold
 ## Hearths' spring, the tors and mani walls, the sinter staircase, the fault mirror, the coulee's lobes and aufeis, the Singing
 ## Gjar's chasm, the shrines, the stations' own trees in their five stages (oh_flora.gd) and their animals (oh_serene_fauna.gd,
 ## xanadu/xa_fauna.gd), stepped by the station's own _process.
@@ -24,6 +24,10 @@ extends Node3D
 ##     pool, Lake Verdigris's shore): there the page's core ground is laid in and its water drawn (FIT, _fit, _draw_water)
 ##   - the station's sky: oh_region_look.gd tunes its host's sky (get_parent().get("sky")); this node offers none, so one station
 ##     does not re-fog the whole world
+##   - the ranges behind a station (the owner, 2026-12-28: "take those ten backdrop mountains out of the open world"): a page has no
+##     land past its box and puts a mountain there; here the drawn ground is the mountains, and a range stood on it as a second one,
+##     125 to 241 m high beside a meadow. Nine of them, and the headwall cataract with the range it came down; the tenth piece that builder
+##     makes is the Coulee's own lava lobe (42 m), and stays. `--station-ranges` brings them back
 ## No lighter copy is written. The station's shared assets (its flora prototypes and 1K materials, the mountain shader) are built
 ## by the first station and handed to the others, as God's Hearth's are.
 ## Between the stations the placer (xa_flora.gd) still plants the Xanadu library's species: OhFlora's species in the valleys at
@@ -73,6 +77,7 @@ class RegionSampler extends "res://krator/biome_testbed_sampler.gd":
 
 var region: RefCounted = null
 var looks := {}                        # "biome/station" -> its OhRegionLook
+var ranges_out := 0                    # the stations' own mountains that were left out
 var records: Array = []                # [G data] {biome, station, at: [x, y, z] (scene frame, the pin on the ground), off, dy, stats}
 var placed := {}                       # WANT kind -> count
 var notes: Array = []
@@ -159,6 +164,7 @@ func place(p_region: RefCounted, only: Array = []) -> void:
 			var look: Node3D = OhRegionLook.new()
 			look.name = ("OH_%s_%s" % [biome, sid]).validate_node_name()
 			look.position = Vector3(sc.x - c.x, -dy, sc.y - c.y)
+			look.set("no_ranges", not OS.get_cmdline_user_args().has("--station-ranges"))
 			add_child(look)
 			var smp := RegionSampler.new()
 			smp.region = region
@@ -205,6 +211,7 @@ func _build_look(look: Node3D, key: String, biome: String, sid: String, smp: Reg
 		_first = look
 	rec["stats"] = stats
 	placed["landmarks"] += int(stats.get("landmarks_built", 0))
+	ranges_out += int(stats.get("ranges_out", 0))
 	placed["shrines"] += int(stats.get("shrines_placed", 0))
 	placed["trees"] += int(stats.get("trees_placed", 0))
 	placed["understory"] += int(stats.get("understory_placed", 0))

@@ -62,6 +62,22 @@ func _process(_d: float) -> bool:
 	ok("every station staged its landmarks or shrines (none bare: %s)" % str(thin), thin.is_empty() and recs.size() == 9)
 	ok("  negative: their animals were placed too (%d), so a bare station would show" % int(P["fauna"]), int(P["fauna"]) > 0)
 
+	# the drawn ground is the mountains: a station brings none of its own, and no fall hangs where its cliff was left out
+	if not OS.get_cmdline_user_args().has("--station-ranges"):
+		var own: Array = []
+		for n_v: Node in oh.find_children("ErodedAlpineRange_*", "MeshInstance3D", true, false):
+			own.append(str(n_v.name))
+		ok("the stations' nine mountains are left out (%d), the Coulee's lava lobe stands (%s)" % [int(oh.get("ranges_out")), str(own)],
+			int(oh.get("ranges_out")) == 9 and own == ["ErodedAlpineRange_250"])
+		ok("  and the headwall cataract went with its cliff", oh.find_children("OidongEasternHeadwallCataract*", "", true, false).is_empty())
+		var lk: Node3D = (oh.get("looks") as Dictionary)["highrift/wedge"]
+		lk.set("no_ranges", false)
+		var rng_n: Node = lk.call("_place_oh_range", lk, lk.get_meta("sampler"), 275.0, 505.0, 680.0, 280.0, 182.0, "highrift_alpine", 240)
+		ok("  negative: with the switch the same call builds one", rng_n != null and rng_n.name == "ErodedAlpineRange_240")
+		if rng_n != null:
+			rng_n.free()
+		lk.set("no_ranges", true)
+
 	# the pieces stand on the drawn ground. Every piece the station seats goes through its sampler (terrain_h, at the page's
 	# metres); carried through the station node's transform it must be the region's ground under it. (The planted instances
 	# themselves cannot be read headless: the dummy renderer keeps no MultiMesh transforms. The GPU shots show them.)

@@ -216,6 +216,8 @@ func apply_station(biome_id: String, station_id: String, world_root: Node3D, sam
 		_stage_oidong_station(station_id, sampler, stats)
 	elif biome_id == "highrift":
 		_stage_highrift_station(station_id, sampler, stats)
+	stats["ranges_out"] = ranges_out
+	stats["landmarks_built"] = maxi(0, int(stats["landmarks_built"]) - ranges_out)
 
 	_populate_oh_flora(biome_id, station_id, sampler, stats)
 	if _cam != null and world_root.get_node_or_null("Terrain") != null and biome_id == "oidong" and OS.get_environment("KRATOR_OIDONG_WILDFLOWERS").strip_edges() != "0":
@@ -539,6 +541,12 @@ func _place_crag(
 	return mi
 
 
+## A host whose own land is the mountains (the open world, xanadu/xa_oh_sites.gd): the ranges are left out, and the fall that comes down one of
+## them. ranges_out says how many were
+var no_ranges := false
+var ranges_out := 0
+
+
 func _place_oh_range(
 	parent: Node3D,
 	sampler: RefCounted,
@@ -555,8 +563,12 @@ func _place_oh_range(
 	notch_u: float = -1.0,
 	notch_width_u: float = 0.11,
 	notch_cut_frac: float = 0.14,
-	has_snow: bool = true
+	has_snow: bool = true,
+	own: bool = false          # the station's own landform (the Coulee's lava lobe), no backdrop: it stands everywhere
 ) -> MeshInstance3D:
+	if no_ranges and not own:
+		ranges_out += 1
+		return null
 	var gy := SwMountainRelief.min_range_footprint_y(sampler, toe_wx, toe_wz, span_x, depth_z, yaw)
 	var mi := MeshInstance3D.new()
 	mi.name = "ErodedAlpineRange_%d" % seed_i
@@ -700,7 +712,8 @@ func _stage_oidong_station(station_id: String, sampler: RefCounted, stats: Dicti
 			# 300 m Eastern Headwall Cataract recessed inside and draped directly down the bowed Glaciated Tibetan-Granite Gorge Amphitheatre!
 			var foot_y := maxf(1928.06, maxf(float(sampler.call("water_h", 1924.0, 145.0)), float(sampler.call("terrain_h", 1924.0, 145.0))))
 			var v_rng := _place_oh_range(_oh_root, sampler, 1995.0, 146.0, 580.0, 270.0, 185.0, "oidong_alpine", 111, -PI * 0.5, 3.4, 58.0, 0.50, 0.10, 0.45, true)
-			SwMountainRelief.attach_gorge_waterfall_to_range(_oh_root, v_rng, 0.50, foot_y, 16.0, 28.0, 32.0, "OidongEasternHeadwallCataract")
+			if v_rng != null:
+				SwMountainRelief.attach_gorge_waterfall_to_range(_oh_root, v_rng, 0.50, foot_y, 16.0, 28.0, 32.0, "OidongEasternHeadwallCataract")
 			stats["landmarks_built"] = int(stats["landmarks_built"]) + 3
 
 			if _fauna.call("place_chorten_shrine", _oh_root, sampler, 1876.0, 108.0, 4, 9.0, 0.84, -0.45) != null:
@@ -940,7 +953,7 @@ func _stage_highrift_station(station_id: String, sampler: RefCounted, stats: Dic
 
 		"coulee":
 			# Fire-and-Ice Blocky Andesite Coulee Bench + Soaring Glaciated Snow-Couloir High-Rift Cordillera behind it + Aufeis & Geyser Cone!
-			_place_oh_range(_oh_root, sampler, -285.0, 138.0, 340.0, 145.0, 42.0, "coulee_andesite_mtn", 250, -0.68, 4.6, 22.0, -1.0, 0.1, 0.4, false)
+			_place_oh_range(_oh_root, sampler, -285.0, 138.0, 340.0, 145.0, 42.0, "coulee_andesite_mtn", 250, -0.68, 4.6, 22.0, -1.0, 0.1, 0.4, false, true)
 			_place_oh_range(_oh_root, sampler, -185.0, 18.0, 820.0, 320.0, 215.0, "highrift_alpine", 254, -0.70, 3.8, 64.0, -1.0, 0.1, 0.4, true)
 			_build_aufeis_shelves(-332.0, 234.0, 11, 44.0, sampler)
 			_build_sinter_spring_disc(_oh_root, sampler, -288.0, 196.0, 8.5, 3, stats)
