@@ -188,7 +188,7 @@ static func vault(z: Node3D, k: Kit, xf: Transform3D) -> void:
 	k.put("pagelamp", k.at(W(0.02, 1.43, -0.02)))
 	k.put(O.flame(k, 0.030, 0.075), k.at(W(0.02, 1.43, -0.02)))
 	k.pop()
-	z.call("omni", xf * W(0.02, 1.47, 0.53), WARM, 3.2, 8.5, {"shadow": true, "cube": true, "att": 1.15, "fog": 0.5, "spec": 0.6, "bias": 0.03, "name": "Page"})
+	z.call("omni", xf * W(0.02, 1.47, 0.53), WARM, 3.2, 8.5, {"shadow": true, "cube": true, "att": 1.15, "fog": 0.4, "spec": 0.12, "bias": 0.03, "name": "Page"})
 	k.put(P.stool(k), k.at(W(0, 0, 1.45)))
 	# a ladder on a rail, left where the last pledge went up
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5) * Basis(Vector3.RIGHT, -0.20), W(2.45, 0.0, 1.5)))
@@ -390,7 +390,7 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 		k.pop()
 		O.light_butter(k, W(s * 0.66, 1.33, 0.17))
 	k.pop()
-	z.call("omni", xf * W(-HW + 0.42, 1.52, -0.9), WARM, 0.7, 3.4, {"fog": 0.3, "spec": 0.7})
+	z.call("omni", xf * W(-HW + 0.42, 1.52, -0.9), WARM, 0.7, 3.4, {"fog": 0.3, "spec": 0.15})
 	k.push(k.at(W(-2.55, 0, -0.9), PI * 0.5))
 	k.lathe("n.beam", PackedVector2Array([V(0.17, 0.0), V(0.17, 0.03), V(0.03, 0.06), V(0.022, 1.02), V(0.05, 1.05), V(0.0, 1.07)]), 14)
 	k.sol_cyl(W(0, 0, 0), 0.16, 1.1)

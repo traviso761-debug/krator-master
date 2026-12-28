@@ -46,7 +46,7 @@ const NOTES := [
 	{"kind": "look", "id": "wheel", "name": "No. 401", "say": "Look at the wheel", "sub": "It has eight spokes, and it is for water", "at": [Vector3(4.9, 1.3, 9.9), Vector3(6.1, 0.2, -8.3)], "toward": Vector3(5.9, 1.0, -10.3), "reach": 2.4, "view": true,
 		"text": "*No. 401. A wheel.* It lifted water, once, for somebody's barley. Half of it is under.\n\nIn the water it is the right way up. I have pointed this out, and was thanked."},
 	{"kind": "look", "id": "nine", "name": "No. 402", "say": "Look at the columns", "sub": "No two of them have met before", "at": [Vector3(3.4, 1.3, 19.5), Vector3(8.0, 0.1, -1.6)], "toward": Vector3(3.4, 2.4, 13.5), "reach": 2.2, "view": true, "each": [[2.9, -1.0, 13.0, 3.9, 4.6, 14.0], [7.9, -1.0, -4.0, 8.9, 4.6, -3.0]],
-		"text": "*No. 402. Nine columns, from nine buildings.* A mosque, a well house, a monastery, a bath, a palace, a customs house, two that did not say, and one that was put in upside down to see what would happen.\n\nNothing has happened. It is eleven years that I have been looking at it."},
+		"text": "*No. 402. Nine columns, from nine buildings.* A temple, a well house, a monastery, a bath, a palace, a customs house, two that did not say, and one that was put in upside down to see what would happen.\n\nNothing has happened. It is eleven years that I have been looking at it."},
 	{"kind": "look", "id": "square", "name": "No. 403", "say": "Look up", "sub": "There is a square in the vault, and a thin red line round it", "at": [Vector3(4.5, 1.3, 10.9), Vector3(0.4, -0.2, 8.5)], "toward": Vector3(0.0, 9.5, 8.0), "reach": 2.0, "view": true, "tag": [6.148, 1.56, 11.50, -90.0],
 		"text": "*No. 403.* It opens on average twice a week, and always on somebody with manners.\n\nThe plank is mine. I asked for it after the third."},
 	{"kind": "look", "id": "shoes9", "name": "No. 418", "say": "Look at the shoes", "sub": "Eight left ones", "p": Vector3(0.0, 1.2, 20.9), "toward": Vector3(0.0, 0.1, 21.8), "reach": 1.8, "box": [-1.2, 0.0, 21.6, 1.3, 0.32, 22.0], "tag": [1.12, 0.24, 21.998, 180.0],
@@ -113,7 +113,7 @@ const NOTES := [
 		"text": "*No. 430. The Sixth.* Of everything that comes over the pass, five parts go out again on *Firaiḍē* and one part stays. It is weighed here, on *Ṭyūsḍē*, at daybreak, in front of whoever brought it.\n\nThey never take more. It is a point of pride, and also of trade."},
 	{"kind": "look", "id": "heaps", "name": "No. 439", "say": "Look at the heaps", "sub": "Five, all alike, and a teapot", "at": [Vector3(17.0, 1.4, 79.7), Vector3(17.0, 1.4, 73.5)], "toward": Vector3(17.0, 0.4, 76.6), "reach": 2.0, "wide": 6.0,
 		"each": [[17.48, -0.01, 77.18, 18.52, 0.86, 78.65], [17.43, -0.01, 74.14, 18.47, 0.86, 75.62]],
-		"text": "*No. 439. Six heaps.* Whoever brings the goods makes the heaps, and then the Purse chooses hers. It is the fairest thing in this house, and nobody has ever complained of it.\n\nThis one has been at it for eleven days. There was a tea service in the load: six cups, and the pot."},
+		"text": "*No. 439. Six heaps.* Whoever brings the goods makes the heaps, and then the Purse chooses his. It is the fairest thing in this house, and nobody has ever complained of it.\n\nThis one has been at it for eleven days. There was a tea service in the load: six cups, and the pot."},
 	{"kind": "look", "id": "mule", "name": "No. 431", "say": "Read the tag", "sub": "It is on a saddle", "p": Vector3(23.6, 1.2, 77.9), "toward": Vector3(24.6, 0.7, 78.4), "reach": 1.8, "box": [24.2, 0.0, 78.0, 25.0, 1.0, 78.8], "tag": [24.372, 0.70, 78.24, -90.0],
 		"text": "*No. 431.* One mule is a sixth of six. They had one. It was explained to them that they owed five.\n\nThey left the saddle, as a beginning. The mule is upstairs in the loft, and is better treated than the novices, and has been told so."},
 	{"kind": "look", "id": "dark", "name": "No. 432", "say": "Read the tag", "sub": "There is no lamp in this bay", "p": Vector3(20.4, 1.4, 73.6), "toward": Vector3(21.5, 1.5, 73.4), "reach": 1.7, "box": [21.4, 1.36, 73.2, 21.56, 1.68, 73.6], "tag": [21.522, 1.56, 73.4, -90.0],
@@ -501,6 +501,13 @@ static func _cistern(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	k.wall("n.stone", V(X0, Z0), V(X0, Z1), 1.2, BED, 10.6, [{"s": 19.7 - Z0, "w": 1.4, "h": 2.3, "y": 0.0}, {"s": -6.85 - Z0, "w": 0.97, "h": 2.11, "y": 0.0}], {"at": V(3, 5), "revkey": "n.cut", "sillkey": "n.flag"})
 	k.wall("n.stone", V(X1, Z0), V(X1, Z1), 1.2, BED, 10.6, [{"s": 20.4 - Z0, "w": 1.4, "h": 2.3, "y": 0.0}], {"at": V(3, 5), "revkey": "n.cut", "sillkey": "n.flag"})
 	k.wall("n.stone", V(X0, Z1), V(X1, Z1), 1.2, BED, 10.6, [{"s": -3.0 - X0, "w": 0.95, "h": 1.12, "y": 0.0, "shut": true}], {"at": V(3, 5), "revkey": "n.cut", "sillkey": "n.flag"})
+	if not k.has_part("blindquay"):      # (the quay's fire throws the shadows of the columns and of nothing else: a board inside each of the two walls beside it, or it lights the cells behind them)
+		var bl := k.part("blindquay", 0.0)
+		bl.bx("n.tar", X0 - 0.6, BED, Z1 + 1.05, X1 + 0.6, 10.4, Z1 + 1.11, 0.0)
+		for q: Array in [[X1 + 0.6, 4.0, 19.68, BED], [X1 + 0.6, 19.68, 21.12, 2.33], [X1 + 0.6, 21.12, Z1 + 1.05, BED]]:
+			bl.bx("n.tar", float(q[0]) - 0.03, q[3], q[1], float(q[0]) + 0.03, 10.4, q[2], 0.0)
+		k.stands("blindquay")
+		k.put("blindquay", Transform3D.IDENTITY)
 	k.wall("n.stone", V(X0, Z0), V(X1, Z0), 1.2, BED, 10.6, [{"s": 5.9 - X0, "w": 6.4, "h": 5.6, "y": BED, "head": "lancet", "rise": 2.8, "n": 24, "even": true, "shut": true, "deep": 0.62, "fill": "lime.old", "fill_d": 0.60, "metres": true, "nosill": true}], {"at": V(3, 5), "revkey": "n.cut", "orders": 1, "od": 0.16, "os": 0.18})
 	for q: Array in [[0.02, 0.05], [0.42, 0.03], [0.86, 0.025]]:      # where the water has stood
 		var y: float = WATER + 0.12 + float(q[0])

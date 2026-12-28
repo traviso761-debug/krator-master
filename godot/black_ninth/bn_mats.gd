@@ -59,7 +59,8 @@ const SPEC := {
 	# metal
 	"n.gilt": {"lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.85, "tint": "d8b48a", "gain": 0.86, "sat": 0.72, "rough_mul": 0.8, "rough_add": 0.17, "nscale": 0.30, "macro_k": 0.45},      # shrine gilt, and nobody has polished it
 	"n.gilt2": {"both": true, "lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.85, "tint": "d8b48a", "gain": 0.86, "sat": 0.72, "rough_mul": 0.8, "rough_add": 0.17, "nscale": 0.30, "macro_k": 0.45},
-	"n.coin": {"lib": "metal.gilt.leaf", "tile": 0.6, "metal": 0.35, "tint": "f0cf72", "gain": 1.15, "sat": 0.95, "rough_mul": 0.6, "rough_add": 0.17, "nscale": 0.20, "macro_k": 0.2},      # money: that has been handled, and is yellow
+	"n.hoard": {"lib": "../../../godot/black_ninth/tex/coins", "tile": 0.42, "metal": 0.40, "gain": 0.92, "sat": 0.95, "rough_mul": 0.9, "nscale": 1.0, "macro_k": 0.25},      # a heap of money from above (tools/make_coins.py)
+	"n.coin": {"lib": "metal.gilt.leaf", "tile": 0.6, "metal": 0.40, "tint": "fbffdc", "gain": 1.15, "sat": 0.95, "calm": 0.8, "rough_mul": 0.6, "rough_add": 0.17, "nscale": 0.20, "macro_k": 0.2},      # money: that has been handled, and is yellow
 	"n.giltb": {"lib": "metal.gilt.leaf", "tile": 1.3, "metal": 0.5, "tint": "ecc898", "gain": 1.05, "sat": 0.72, "rough_mul": 0.7, "rough_add": 0.18, "nscale": 0.25, "macro_k": 0.25},      # a line of it, that has to be found in the dark
 	"n.iron": {"lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.75, "tint": "b4aeb0", "gain": 0.9, "nscale": 0.7, "macro_k": 0.3, "rough_add": 0.02},
 	"n.iron2": {"both": true, "lib": "metal.iron.pitted", "tile": 1.0, "metal": 0.75, "tint": "b4aeb0", "gain": 0.9, "nscale": 0.7, "macro_k": 0.3, "rough_add": 0.02},

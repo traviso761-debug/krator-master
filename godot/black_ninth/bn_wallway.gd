@@ -192,7 +192,7 @@ static func panel(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 	k.flat("f.boardk", PackedVector2Array([V(-DW * 0.5, -deep - 0.06), V(DW * 0.5, -deep - 0.06), V(DW * 0.5, 0.0), V(-DW * 0.5, 0.0)]), 0.004)
 	k.sol_box(-DW * 0.5 - 0.3, -0.4, -deep - 0.2, DW * 0.5 + 0.3, 0.0, 0.05)
 	k.pop()
-	var w := {"t": 0.10, "prompt": "Push the wall", "back": "Push the panel", "name": "A panel that gives", "hidden": true}
+	var w := {"t": 0.10, "prompt": "Push the wall", "back": "Push the panel", "name": "A panel that gives", "hidden": true, "stands": true}
 	w.merge(o, true)
 	P.pivot(z, "Panel%d" % n, g * Transform3D(Basis.IDENTITY, W(0, 0.004, -0.055)), DW - 0.01, DH - 0.012, face, w)
 

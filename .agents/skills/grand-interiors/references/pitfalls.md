@@ -18,6 +18,7 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Pale cloth is grey | library scans of cloth are mid-grey | a gain of 1.3 to 2 on that material |
 | A room "asleep" is still lit | the bake was made with its lamps on | fade `VoxelGI.data.energy` and the fog's share with the lamps |
 | Four renderer errors a frame | moving pieces set to `GI_MODE_DYNAMIC` beside a turned VoxelGI box | `GI_MODE_DISABLED` on whatever moves |
+| A dark room lit from nowhere, and no lamp without a shadow near it | a lamp whose shadow knows only what is marked shines through the wall; or a lamp stands inside a rock or a pier | a marked board in the wall (light.md); `tools/lamps_in.py` shoots two hundred rays from every lamp and lists those that meet the backs of faces |
 | Small rooms full of brown or white milk | the fog takes too much of the bounce | `gif` 0.08 to 0.12 there (light.md, air) |
 | A dark room looks misty only in some pictures | the picture before it was of a bright one, and the fog remembers | start the fog afresh after a jump |
 | Rugs and velvet shine like a wet mirror | cloth left at the default specular | specular about 0.14 on every cloth |

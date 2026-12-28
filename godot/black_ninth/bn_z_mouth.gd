@@ -32,7 +32,7 @@ const NOTES := [
 	{"kind": "look", "id": "face", "name": "The ninth face", "say": "Look at the face", "sub": "It was here first", "p": Vector3(0.0, 1.4, -0.9), "toward": Vector3(0, 5.6, -13), "reach": 3.0, "box": [-4.9, -0.3, -15.4, 4.9, 10.4, -10.0], "view": true,
 		"text": "*No. 1.* Eight of them hang in the passage. This is the ninth. The others are for the Orders, and this one is what they are laughing at.\n\nIt was in the cave when he found the cave. Only the mouth was shut."},
 	{"kind": "look", "id": "stones", "name": "The stones", "say": "Look at the stones", "sub": "Two ways of getting your feet wet", "p": Vector3(0.9, 1.0, -1.1), "toward": Vector3(0.4, -0.2, -3.4), "reach": 2.6, "box": [-0.8, -0.4, -3.2, 0.8, 0.02, -2.2],
-		"text": "*No. 12.* Nine good stones, hollowed by a great many feet, straight to the door. Along the side some others, green, which nobody seems to use.\n\nOne follows those who went before. That is what they are for."},
+		"text": "*No. 3.* Nine good stones, hollowed by a great many feet, straight to the door. Along the side some others, green, which nobody seems to use.\n\nOne follows those who went before. That is what they are for."},
 	{"kind": "look", "id": "clear", "name": "The water", "say": "Look into the water", "sub": "One can see into it", "p": Vector3(1.6, 1.0, -0.9), "toward": Vector3(2.6, -1.0, -3.6), "reach": 2.4, "box": [1.2, -0.5, -4.4, 4.2, -0.3, -1.8], "view": true, "after": "guest.gone",
 		"text": "It has a bottom. There are shoes on it, one under every stone that gives way, and hats that took longer.
 
@@ -40,7 +40,7 @@ It was never only water that they were afraid of. Now it is, and it comes to the
 	{"kind": "look", "id": "votives", "name": "Small faces", "say": "Look at the ledges", "sub": "Clay, each as big as a hand", "at": [Vector3(6.4, 1.3, -0.9), Vector3(-6.4, 1.3, -0.9)], "reach": 3.2, "first": 0.5, "each": [[7.0, 0.9, -5.0, 9.6, 3.4, -1.0], [-9.6, 0.9, -5.0, -7.0, 3.4, -1.0]],
 		"text": "Everyone who has been taken up through it leaves his face here first. One presses it into the clay, and it is not a good likeness.\n\nThere are five hundred and some. I have never been asked to count these."},
 	{"kind": "look", "id": "teeth", "name": "One gold tooth", "say": "Look at the tooth", "sub": "The third from the middle", "p": Vector3(-0.5, 1.9, -10.0), "toward": Vector3(-1.22, 3.26, -11.2), "reach": 3.0, "box": [-1.52, 2.62, -12.4, -0.92, 3.92, -10.6],
-		"text": "*No. 13.* The gilding of the third tooth is from the ceiling of the Sultan's bath. He said that it had always bothered him, that they were all alike."},
+		"text": "*No. 4.* The gilding of the third tooth is from the ceiling of the Sultan's bath. He said that it had always bothered him, that they were all alike."},
 	{"kind": "look", "id": "tongue", "name": "The tongue", "say": "Look at the tongue", "sub": "It goes on for longer than one would think", "p": Vector3(0.0, 1.2, -16.4), "reach": 2.4, "box": [-1.10, -0.45, -18.5, 1.10, 1.15, -10.5],
 		"text": "Felt, dyed in the first vat, forty metres in one piece. It goes all the way up and is nailed at the top with eight nails.\n\n*They wanted to know whether one is swallowed or whether one speaks. He said that it depends on which way one is walking.*"},
 	{"kind": "look", "id": "roofs", "name": "Over the roofs", "say": "Look down", "sub": "The third watch has just gone round", "p": Vector3(-12.9, 16.1, 2.7), "toward": Vector3(-20.0, 8.0, 16.0), "reach": 2.2, "view": true, "box": [-13.8, 15.0, 3.4, -9.2, 16.1, 3.8],
@@ -302,7 +302,7 @@ static func _face(z: Node3D, k: Kit) -> void:
 					b.i.append_array(PackedInt32Array([i0, i0 + 1, i0 + n, i0 + 1, i0 + n + 1, i0 + n]))
 				else:
 					b.i.append_array(PackedInt32Array([i0, i0 + n, i0 + 1, i0 + 1, i0 + n, i0 + n + 1]))
-	# the thickness of its teeth, and of the lids round its pupils
+	# the thickness of its lips, and of the lids round its pupils
 	for q: int in skip:
 		var r := q / 1000
 		var c := q % 1000
@@ -315,7 +315,7 @@ static func _face(z: Node3D, k: Kit) -> void:
 			var N: Vector3 = mid - (a + d) * 0.5
 			N.z = 0.0
 			var deep := Vector3(0, 0, -0.18 if r > 100 else -0.12)
-			k.quad("n.tooth" if r > 100 else "n.tar", a, d, d + deep, a + deep, N.normalized())
+			k.quad("n.gum" if r > 100 else "n.tar", a, d, d + deep, a + deep, N.normalized())
 	k.pop()
 	# horns, tusks and ears, and what it leans on
 	if not k.has_part("mouth_trim"):
@@ -337,6 +337,50 @@ static func _face(z: Node3D, k: Kit) -> void:
 		k.sol_hull(PackedVector3Array([W(s * 1.25, -0.4, -12.6), W(s * 1.25, -0.4, -13.8), W(s * 2.2, -0.4, -12.6), W(s * 2.2, -0.4, -13.8), W(s * 1.8, 3.6, -12.6), W(s * 1.8, 3.6, -13.8), W(s * 2.4, 3.6, -12.6), W(s * 2.4, 3.6, -13.8)]))
 	_tongue(k)
 	_palate(k)
+	_teeth(k)
+
+
+## its upper teeth from behind, and the gum they stand in. In front they are carved out of the face; whoever stood on the tongue saw the edge of a plank, and over it into the hollow of the mask
+static func _teeth(k: Kit) -> void:
+	const GAPS := [-1.60, -1.27, -0.90, -0.45, 0.0, 0.45, 0.90, 1.27, 1.60]
+	var gum: Array = []
+	for r in 11:
+		var v := r / 9.0
+		var row := PackedVector3Array()
+		for c in 81:
+			var x := lerpf(-1.60, 1.60, c / 80.0)
+			var co := pow(absf(x) / 1.75, 1.0 / 0.62)
+			var top := 0.54 + 3.05 * pow(maxf(0.0, 1.0 - co * co), 0.275)
+			var arch := 0.0      # (over the middle of a tooth the gum stands higher)
+			for j in 8:
+				if x >= GAPS[j] and x <= GAPS[j + 1]:
+					arch = sin(PI * (x - float(GAPS[j])) / (float(GAPS[j + 1]) - float(GAPS[j])))
+			var low := minf(top - 0.02, 2.565 + 0.075 * arch)
+			if r == 10:      # (and in under the lip)
+				row.append(W(x, 2.505, -13.44 - 0.0135 * x * x))
+			else:
+				row.append(W(x, lerpf(top, low, v), -13.555 - 0.0135 * x * x - 0.150 * sin(PI * minf(1.0, pow(v, 0.7)) * 0.80) * (0.80 + 0.20 * arch)))
+		gum.append(row)
+	k.sheet("n.gum", gum, false, 1.0)
+	for j in 8:
+		var x0: float = GAPS[j]
+		var x1: float = GAPS[j + 1]
+		var c := W((x0 + x1) * 0.5, 0.0, -13.560 - 0.0135 * pow((x0 + x1) * 0.5, 2.0))
+		var hw := (x1 - x0) * 0.5 - 0.012
+		var rows: Array = []
+		for r in 12:
+			var v := r / 11.0
+			var y := lerpf(2.72, 2.425 + 0.012 * absf(j - 3.5), v)
+			var a := hw * (0.93 + 0.07 * sin(PI * v)) * (1.0 if v < 0.70 else sqrt(maxf(0.0, 1.0 - pow((v - 0.70) / 0.305, 2.4))))
+			var d := lerpf(0.105, 0.030, pow(v, 0.8)) + 0.020 * exp(-pow((v - 0.30) / 0.16, 2.0))
+			if v > 0.92:
+				d *= 0.6
+			var row := PackedVector3Array()
+			for q in 19:
+				var t := TAU * q / 18.0
+				row.append(c + W(a * signf(cos(t)) * pow(absf(cos(t)), 0.7), y, d * signf(sin(t)) * pow(absf(sin(t)), 0.8)))
+			rows.append(row)
+		k.sheet("n.gilt2" if j == 2 else "n.tooth", rows, true, 1.0)
 
 
 ## where the tongue's upper side is, along its middle: four steps in it
@@ -446,7 +490,7 @@ static func _ring(z: Node3D, k: Kit) -> void:
 		var nm := O.lantern(k, q[2], 0.27, 0.62, "p.lant")
 		k.put(nm, k.at(W(q[0], 11.4, q[1])))
 		k.shadeless(nm)
-		z.call("omni", W(q[0], 11.4 - float(q[2]) - 0.35, q[1]), RED, 0.9, 6.0, {"fog": 0.5, "spec": 0.4})
+		z.call("omni", W(q[0], 11.4 - float(q[2]) - 0.35, q[1]), RED, 0.9, 6.0, {"fog": 0.5, "spec": 0.08})
 
 
 # ------------------------------------------------------------------ the throat
@@ -751,15 +795,15 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 # ------------------------------------------------------------------ light
 static func _light(z: Node3D) -> void:
 	# the lanterns, all of them in one place, with shadows; and four low ones without, for the paper's own nearness
-	z.call("omni", RING + W(0, -1.0, 0.8), RED, 9.5, 20.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.55, "spec": 0.35, "bias": 0.04, "name": "Ring"})
+	z.call("omni", RING + W(0, -1.0, 0.8), RED, 9.5, 20.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.55, "spec": 0.16, "bias": 0.04, "name": "Ring"})
 	for j in 4:
 		var a := TAU * j / 4.0
-		z.call("omni", RING + W(cos(a) * RING_R * 0.94, -1.35, sin(a) * RING_R * 0.94), RED, 1.6, 7.0, {"fog": 0.6, "spec": 0.5})
+		z.call("omni", RING + W(cos(a) * RING_R * 0.94, -1.35, sin(a) * RING_R * 0.94), RED, 1.6, 7.0, {"fog": 0.6, "spec": 0.06})
 	# and along the ledges a few small fires among the faces, yellow: without them it would all be one red
 	for q: Array in [[-9.0, 2.05, -3.6], [-8.9, 3.95, -9.2], [-8.8, 1.25, -11.6], [9.0, 1.25, -5.4], [8.9, 2.95, -9.8], [8.8, 4.9, -6.6]]:
 		z.call("omni", W(q[0], q[1], q[2]), Color(1.0, 0.66, 0.32), 1.3, 3.8, {"fog": 0.2, "spec": 0.4, "att": 1.0})
 	# white from below: the lamps on the shore look up at it across the water
-	z.call("spot", W(2.6, 0.35, -3.0), AT + W(-0.3, 0.9, 1.0), Color(1.0, 0.88, 0.74), 3.2, 20.0, 27.0, {"att": 0.6, "fog": 0.0, "spec": 0.35, "shadow": true, "bias": 0.03})
+	z.call("spot", W(2.6, 0.35, -3.0), AT + W(-0.3, 0.9, 1.0), Color(1.0, 0.88, 0.74), 3.2, 20.0, 27.0, {"att": 0.6, "fog": 0.0, "spec": 0.10, "shadow": true, "bias": 0.03})
 	# and somebody has left a lamp on in its throat. It breathes
 	var th: Light3D = z.call("omni", W(0.1, 2.05, -19.4), Color(1.0, 0.33, 0.10), 6.0, 15.0, {"shadow": true, "cube": true, "att": 0.80, "fog": 0.9, "spec": 0.6, "bias": 0.03, "name": "Throat"})
 	var e0 := th.light_energy

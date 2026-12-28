@@ -49,6 +49,7 @@ var its_out: Array = OUT                      # (the zones from which one sees t
 var its_skin: Array = SKIN
 var its_loose: Array = []                     # (zones that have no rooms: what is drawn there stands beside none)
 var its_patience := 40                        # (steps for which one waits before a thing until it is offered)
+var its_casts := 0                            # (the layer of what some lamps' shadows know, and nothing else: those lamps are asked too, for the walls are not on it)
 var its_across := false                       # (the looking test asks as well what one goes through sideways: a wall drawn over a doorway)
 var least := {"gaze": 250, "words": 5000, "shapes": 200, "pieces": 12, "chests": 6, "lies": 15, "parts": 15}      # (a test that has found next to nothing has not looked)
 
@@ -925,6 +926,12 @@ func _lamps(share: float) -> void:
 	var n := 0
 	var asked := {}
 	var stand := {}
+	var few: RefCounted = null
+	var some_know := 0
+	if its_casts != 0:
+		few = Look.new()
+		for id: String in zones:
+			few.add(id, zones[id], func(q: Node) -> bool: return (q as VisualInstance3D).layers & its_casts != 0 and not str((zones[id] as Node).get_path_to(q)).contains("Blind_"))
 	for at: String in by:
 		var zn: String = by[at][0]
 		if not zones.has(zn) or not look_in.is_empty() and not look_in.has(zn):
@@ -939,7 +946,8 @@ func _lamps(share: float) -> void:
 		var list: Array = []
 		for l: Light3D in (zones[zn].get("lamps") as Array):
 			var e := l.light_energy * l.light_color.srgb_to_linear().get_luminance()
-			if l.shadow_enabled or not l.visible or e <= 0.0 or not (l is OmniLight3D or l is SpotLight3D):
+			var half := l.shadow_enabled and its_casts != 0 and l.shadow_caster_mask == its_casts
+			if (l.shadow_enabled and not half) or not l.visible or e <= 0.0 or not (l is OmniLight3D or l is SpotLight3D):
 				continue
 			if l.has_meta("stands"):
 				stand[l.get_meta("stands")] = true
@@ -951,6 +959,9 @@ func _lamps(share: float) -> void:
 			var q := {"p": l.global_position, "r": r, "e": e, "att": (l as SpotLight3D).spot_attenuation if spot else (l as OmniLight3D).omni_attenuation}
 			if spot:
 				q.merge({"d": -l.global_basis.z, "ang": deg_to_rad((l as SpotLight3D).spot_angle), "edge": (l as SpotLight3D).spot_angle_attenuation})
+			if half:
+				q["by"] = few
+				some_know += 0 if asked.has(l) else 1
 			own.append(l)
 			list.append(q)
 			asked[l] = true
@@ -988,7 +999,7 @@ func _lamps(share: float) -> void:
 			bad.append([mean, "%s: %s at (%.2f, %.2f, %.2f), e %.2f, reach %.1f: %.4f on the average, %.3f at (%.2f, %.2f, %.2f)" % [at, (own[j] as Node).name, a3.x, a3.y, a3.z,
 				(own[j] as Light3D).light_energy, list[j]["r"], mean, o["most"], b3.x, b3.y, b3.z]])
 	bad.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
-	print("  %.1f million rays for %d lamps without a shadow in %.1f s" % [n / 1e6, asked.size(), (Time.get_ticks_msec() - t) / 1000.0])
+	print("  %.1f million rays for %d lamps without a shadow%s in %.1f s" % [n / 1e6, asked.size() - some_know, " and %d whose shadow knows only some things" % some_know if some_know > 0 else "", (Time.get_ticks_msec() - t) / 1000.0])
 	print("       not asked, they stand for a whole surface: %s" % ", ".join(stand.keys()))
 	ok("no lamp lights a room through its wall", bad.is_empty(), _list(bad.map(func(q: Array) -> String: return q[1]), 200))
 

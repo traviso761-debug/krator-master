@@ -159,7 +159,7 @@ static func build(z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, W(0, 12, -130)))
 	_ground(z)
 	_stair(k)
-	_cliff(k)
+	cliff(k)
 	_eight(z, k)
 	_offerings(k)
 	_ninth(z, k)
@@ -244,14 +244,15 @@ static func _face(z: float) -> Array:
 		[bx - 3.0, float(top.call(bx - 3.0)) + 0.03, 0.0], [bx - 5.2, float(top.call(bx - 5.2)), 0.0], [back, float(top.call(back)) - 0.35, 0.0]]
 
 
-static func _cliff(k: Kit) -> void:
-	var cuts := [3, 5, 9, 8, 7, 6, 6, 3, 2, 2, 3, 3, 3]
+## (far: the same rock with a quarter of its corners and nothing solid in it, for the tower, which looks down on it while the gorge itself is away)
+static func cliff(k: Kit, far := false) -> void:
+	var cuts := [2, 3, 5, 4, 4, 3, 3, 2, 1, 1, 2, 2, 1] if far else [3, 5, 9, 8, 7, 6, 6, 3, 2, 2, 3, 3, 3]
 	var o := {"amp": 1.7, "size": 6.0, "seed": 9, "strata": 1.9}
 	var cols: Array = []
 	var nr := 1
 	for c: int in cuts:
 		nr += c
-	var nz := 190
+	var nz := 95 if far else 190
 	for c in nz + 1:
 		var zz := lerpf(130.6, 233.0, float(c) / nz)
 		var q := _face(zz)
@@ -280,6 +281,8 @@ static func _cliff(k: Kit) -> void:
 			row.append(col[r])
 		rows.append(row)
 	Crag._grid(k, "n.rock", rows, Vector3.RIGHT, Vector3.ZERO, [])
+	if far:
+		return
 	# what keeps one out of the rock (its foot; the rest is over one's head)
 	var a := 131.0
 	while a < 222.0:
@@ -428,7 +431,7 @@ static func _eight(z: Node3D, k: Kit) -> void:
 			if first and n == 8:
 				more += "\n\nThat is all eight. There is one place left."
 			host.call("toast", HEM[jj][0], str(HEM[jj][1]) + more, 8.0)
-			return true, {"kind": "use", "id": "hem%d" % j, "reach": 2.7, "toward": hp})
+			return true, {"kind": "use", "id": "hem%d" % j, "reach": 2.7, "toward": hp, "box": [hp.x - 0.55, hp.y - 0.42, hp.z - 0.56, hp.x + 0.55, hp.y + 0.42, hp.z + 0.20]})
 	# the white one's dressing: linen round the bolt in its cheek, and two ends of it hanging down
 	var G7 := Transform3D(_seat(7).basis.orthonormalized(), _seat(7).origin)
 	k.push(G7 * Transform3D(Basis.IDENTITY, W(-0.150, 1.585, 0.322) * GS))

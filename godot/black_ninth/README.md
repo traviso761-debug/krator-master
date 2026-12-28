@@ -2,7 +2,7 @@
 
 The Black Ninth's monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, across two
 courts, into a temple whose idol has its back to the door, and up a tower of nine storeys to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the
-house stands on. 19 zones (the outside among them), 71 rooms, twelve traps, 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
+house stands on. 19 zones (the outside among them), 71 rooms, twelve traps, 247 things to do, 418 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
 made and what is still open; the skill `.claude/skills/grand-interiors` is the method.
 
 **In one sentence:** a prism run backwards: eight colours go in at the gate, and black comes out at the top.
@@ -44,7 +44,7 @@ wants to be spoilt reads `PLAN.md`, sections 1 to 3 and 9.
 |---|---|
 | `../black_ninth.gd`, `.tscn` | the host, on `../sanctum.gd`: the clock, the week, falling and being carried, what one owes, the neighbours one sees |
 | `bn_plan.gd` | the plan as data: zones, frames, rooms, ways, storeys, colours, where two zones see each other, and its own audit |
-| `bn_mats.gd`, `shaders/` | the stuffs: 300 names on the material library; the signs and the Song in Xanadui (`tools/make_script.py`) |
+| `bn_mats.gd`, `shaders/` | the stuffs: some 640 names on the material library and on what the tools below make; the signs and the Song in Xanadui (`tools/make_script.py`) |
 | `bn_orn.gd`, `bn_props.gd`, `bn_relics.gd`, `bn_arms.gd`, `bn_beds.gd` | the house's joinery, furniture, stolen goods, weapons, beds |
 | `bn_masks.gd`, `bn_sculpt.gd`, `bn_abbot.gd`, `bn_people.gd`, `bn_herbs.gd`, `bn_crag.gd`, `bn_roof.gd`, `bn_shadows.gd` | the nine faces; the carved figures; the Abbot's clothes with nobody in them; two hundred coats; bad herbs; rock; roofs; shadow play |
 | `bn_z_<zone>.gd` and `bn_court_*`, `bn_kora_rooms`, `bn_dojo_rooms`, `bn_under_rooms`, `bn_quarters_rooms` | the zones |
@@ -54,7 +54,7 @@ wants to be spoilt reads `PLAN.md`, sections 1 to 3 and 9.
 | `bn_sim_*.gd`, `bn_folk.gd` | the residents, their week, the raids, the visitors, their loads |
 | `bn_audio.gd`, `bn_grade.gd` | the sound, made at start-up; the colour table |
 | `views.json` | 108 standard views, for `../sanctum/tools/views.py` |
-| `tools/` | `audit_plan.gd` (the plan), `draw_house.py` (the drawings in `docs/`), `make_masks.py`, `make_sculpts.py`, `make_script.py`, `make_table.py` (the Sultanate in relief), `make_coats.py` (the Abbot's floor), `make_hands.py`, `make_ghost.py`, `take_abbot.py` (his mask, from the tailor's file), `settle.py` (loose things laid down), `ask_land.gd` |
+| `tools/` | `audit_plan.gd` (the plan), `draw_house.py` (the drawings in `docs/`), `make_masks.py`, `make_sculpts.py`, `make_script.py`, `make_table.py` (the Sultanate in relief), `make_coins.py` (a heap of money), `make_coats.py` (the Abbot's floor), `make_hands.py`, `make_ghost.py`, `take_abbot.py` (his mask, from the tailor's file), `settle.py` (loose things laid down), `ask_land.gd` |
 
 ## Who lives there
 

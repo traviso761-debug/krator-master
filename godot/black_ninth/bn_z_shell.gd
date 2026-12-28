@@ -70,7 +70,11 @@ static func build(z: Node3D) -> void:
 	_crown(k)
 	_openings(z, k)
 	# (and the gorge as one sees it from the tower, while the gorge itself is away)
-	(z.get_meta("blinds") as Dictionary)["gorge"] = [Land.patch(z, "GorgeFar", -24.0, 129.0, 60.0, 268.5, 1.5, func(x: float, zz: float) -> bool: return Land.in_gorge(x, zz) or Land.in_gorge(x - 1.6, zz) or Land.in_gorge(x, zz - 1.6), 0.0)]
+	# (its floor, and over that its cliff: as one more sheet of land the brow of it was a row of planks set on end)
+	var qg := Kit.new()
+	(load("res://black_ninth/bn_z_gorge.gd") as Script).call("cliff", qg, true)
+	(z.get_meta("blinds") as Dictionary)["gorge"] = [z.call("mover", "Blind_gorge", qg, Transform3D.IDENTITY),
+		Land.patch(z, "Blind_gorge_floor", -18.0, 129.0, 60.0, 268.5, 1.5, func(x: float, zz: float) -> bool: return Land.in_gorge(x, zz) or Land.in_gorge(x - 1.6, zz) or Land.in_gorge(x + 1.6, zz) or Land.in_gorge(x, zz - 1.6) or Land.in_gorge(x, zz + 1.6), 0.0, true)]
 	# (and the hill as it would be without the cleft, while that is away: the cells that are left out of its sheet for it, and no others)
 	(z.get_meta("blinds") as Dictionary)["course"] = [Land.patch(z, "Blind_course", 28.2, -28.4, 46.2, 45.4, 1.8, func(x: float, zz: float) -> bool: return x > 31.4 and x < 44.6 and zz > -25.0 and zz < 45.0, 0.0)]
 	_temple(z, k)

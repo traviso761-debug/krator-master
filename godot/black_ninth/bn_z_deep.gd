@@ -51,10 +51,10 @@ const DREAMS := [
 const NOTES := [
 	{"kind": "look", "id": "guest", "name": "No. 1", "say": "Say good evening", "sub": "It was here before the house", "at": [Vector3(-12.2, 1.4, 5.7), Vector3(-1.5, 1.4, 12.6), Vector3(12.0, 1.4, -5.5), Vector3(0.5, 1.4, -12.6), Vector3(-12.4, 1.4, -4.2)], "toward": Vector3(0, 4.0, 0), "reach": 4.2, "view": true, "till": "guest.gone",
 		"each": [[-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6]],
-		"text": "*No. 1.* It was here before the house. There is no column for it, so I have put it under furniture.\n\nIt cannot turn round. It does not need to. It is not tied, and it is not in pain; I asked. It is bored, and very fond of company."},
+		"text": "*No. 1.* It was here before the house, and it has a book of its own; I had given its number to three other things before anybody mentioned it. There is no column for it. I have put it under furniture.\n\nIt cannot turn round. It does not need to. It is not tied, and it is not in pain; I asked. It is bored, and very fond of company."},
 	{"kind": "look", "id": "left", "name": "No. 1", "say": "Look down", "sub": "One can see the bottom", "at": [Vector3(-11.4, 1.0, 5.3), Vector3(0.5, 1.0, 11.8), Vector3(11.4, 1.0, -5.0)], "toward": Vector3(0, -8.0, 0), "reach": 3.4, "view": true, "after": "guest.gone",
 		"each": [[-6, -11.5, -6, 6, -11.2, 6], [-6, -11.5, -6, 6, -11.2, 6], [-6, -11.5, -6, 6, -11.2, 6]],
-		"text": "It is water. There are a great many pins in it.\n\n*No. 1* has been struck out in the book. It does not say by whom. It is my hand."},
+		"text": "It is water. There are a great many pins in it, and they are going, like sugar.\n\n*No. 1* has been struck out in the book. It does not say by whom. It is my hand."},
 	{"kind": "look", "id": "hand", "name": "Its hand", "say": "Look at the hand", "sub": "Somebody has brought it tea", "p": Vector3(2.7, 0.9, 13.9), "toward": Vector3(4.4, 0.6, 12.0), "reach": 2.8, "box": [2.2, 0.0, 10.2, 6.6, 1.5, 13.6], "till": "guest.gone",
 		"text": "*No. 2.* Its hand. It likes to have somewhere to put it. The old man sweeps round the fingers, and it lifts them for him one at a time.\n\nThe tea is changed every morning. It has never been drunk, and it has never been refused."},
 	{"kind": "look", "id": "ring", "name": "The ring", "say": "Look at the ring", "sub": "There is no name on it, no flower and no join", "at": [Vector3(8.0, 1.6, 11.0), Vector3(-9.5, 1.6, 9.0)], "toward": Vector3(4.5, 8.0, 3.0), "reach": 3.2, "view": true, "each": [[-8, 6.0, -8, 10, 10.4, 8], [-8, 6.0, -8, 10, 10.4, 8]],
@@ -63,15 +63,17 @@ const NOTES := [
 		"text": "A three-sided hole, as wide as a hand is long, and lined with something like wax. It is very clean. Somebody dusts it.\n\nHe has what fits it. He keeps it at the other end of the house, as far from here as there is house, and looks at it in the mornings."},
 	{"kind": "look", "id": "pool", "name": "What runs uphill", "say": "Look down", "sub": "Eight shadows, one upon another", "at": [Vector3(-10.4, 1.0, 4.4), Vector3(10.6, 1.0, -3.6)], "toward": Vector3(0, -9.5, 0), "reach": 2.0, "view": true, "each": [[-2.4, -11.4, -2.4, 2.4, -7.5, 2.4], [-2.4, -11.4, -2.4, 2.4, -7.5, 2.4]], "till": "guest.gone",
 		"text": "*No. 15.* Where all eight of its shadows lie together the dark is thick enough to run, and it runs up. I was told that it can do so because it is not a liquid. I was told by somebody else that it is not a shadow either."},
-	{"kind": "look", "id": "pins", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It sheds", "p": Vector3(-6.4, 0.5, 14.0), "toward": Vector3(-6.7, 0.2, 14.9), "reach": 2.2, "box": [-7.7, 0.0, 14.1, -5.7, 1.6, 15.6],
+	{"kind": "look", "id": "pins", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It sheds", "p": Vector3(-6.4, 0.5, 14.0), "toward": Vector3(-6.7, 0.2, 14.9), "reach": 2.2, "box": [-7.7, 0.0, 14.1, -5.7, 0.42, 15.6], "till": "guest.gone",
 		"text": "*No. 4.* He is down here too, with the same broom. One had wondered what there was to sweep.\n\nThey do not go blunt. One has met them upstairs: in the table that is the Sultanate, in the beads, in a turban or two. Nobody has asked me to count these, and I have been careful not to."},
-	{"kind": "look", "id": "stools", "name": "Two stools", "say": "Look at the stools", "sub": "They have one leg each", "p": Vector3(-10.9, 0.6, 10.4), "toward": Vector3(-11.4, 0.4, 11.0), "reach": 2.0, "box": [-12.3, 0.0, 10.4, -10.6, 0.7, 11.9],
+	{"kind": "look", "id": "pins2", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It has stopped", "p": Vector3(-6.4, 0.5, 14.0), "toward": Vector3(-6.7, 0.2, 14.9), "reach": 2.2, "box": [-7.7, 0.0, 14.1, -5.7, 0.42, 15.6], "after": "guest.gone",
+		"text": "They still look like needles. If one takes hold of one there is a black line on one's fingers, and that is all.\n\nHe has left the broom leaning here. I do not think that he has ever put it down before without knowing where."},
+	{"kind": "look", "id": "stools", "name": "Two stools", "say": "Look at the stools", "sub": "They have one leg each", "p": Vector3(-10.9, 0.6, 10.4), "toward": Vector3(-11.4, 0.4, 11.0), "reach": 2.0, "box": [-12.45, 0.004, 10.40, -10.5, 0.42, 11.75],
 		"text": "*No. 14.* Whoever sits on one is awake. They are chosen because they snore: a man who snores hums all through his watch, and as long as there are two of them humming nobody is asleep.\n\nIf it stops you should go upstairs. You need not run. It would be rude."},
-	{"kind": "look", "id": "rope", "name": "The end of a rope", "say": "Look at the rope", "sub": "It stops a hand above the floor", "p": Vector3(-9.9, 1.2, -10.6), "toward": Vector3(-9.9, 1.4, -9.9), "reach": 2.2, "box": [-10.3, 0.0, -10.3, -9.5, 2.6, -9.5],
+	{"kind": "look", "id": "rope", "name": "The end of a rope", "say": "Look at the rope", "sub": "It stops a hand above the floor", "p": Vector3(-9.9, 1.2, -10.6), "toward": Vector3(-9.9, 1.4, -9.9), "reach": 2.2, "box": [-10.3, 0.03, -10.3, -9.5, 2.6, -9.5],
 		"text": "It comes down out of the dark, from the pillar behind the temple, and nobody has written down how long it is.\n\nThere is the mark of a shoe on the wall, higher than one would think. He says that he takes the stairs."},
-	{"kind": "look", "id": "threads", "name": "The threads", "say": "Look at the threads", "sub": "All one way", "p": Vector3(-26.6, 6.1, 17.9), "toward": Vector3(-27.9, 6.3, 17.4), "reach": 2.4, "box": [-28.9, 5.4, 16.6, -26.7, 7.6, 18.3],
+	{"kind": "look", "id": "threads", "name": "The threads", "say": "Look at the threads", "sub": "All one way", "p": Vector3(-26.6, 6.1, 17.9), "toward": Vector3(-27.9, 6.3, 17.4), "reach": 2.4, "view": true,
 		"text": "Everybody who sleeps in this house has one tied to a toe on the first night, so that the dream finds its way down. One is told that it is for the draught.\n\nThis one is mine. I know the knot. It has not moved for eleven years, and one gets used to it."},
-	{"kind": "look", "id": "quiet", "name": "The Quiet", "say": "Listen", "sub": "Forty-one carpets, from eleven caravans", "p": Vector3(-33.6, 9.6, 22.6), "toward": Vector3(-29.0, 8.6, 20.2), "reach": 2.0, "view": true, "box": [-31.5, 7.4, 19.6, -28.0, 10.6, 22.0],
+	{"kind": "look", "id": "quiet", "name": "The Quiet", "say": "Listen", "sub": "Forty-one carpets, from eleven caravans", "p": Vector3(-33.6, 9.6, 22.6), "toward": Vector3(-29.0, 8.6, 20.2), "reach": 2.0, "view": true,
 		"text": "*No. 408.* They are here so that one does not hear oneself coming. Each lamp is smaller than the one before it, and the ninth has never been lit.\n\nWhen I was first sent down I thought that it was a very long way. It is only the lamps."},
 	{"kind": "look", "id": "vat", "name": "The ninth vat", "say": "Look up", "sub": "It is a long way for a vat", "p": Vector3(-36.4, 9.9, 22.6), "toward": Vector3(-37.5, 16.0, 23.0), "reach": 1.9, "view": true, "box": [-39.4, 12.0, 21.0, -35.6, 29.0, 25.0],
 		"text": "*No. 407.* Eight vats, and one more. The eight are full. This one has never had anything in it but a stair, and in all these years nobody has put a hand in to see."},
@@ -662,6 +664,12 @@ static func _still(z: Node3D, k: Kit) -> void:
 	var at := {"at": V(22.3, 0)}
 	k.wall("n.lime", V(18.0, -4.6), V(18.0, 4.6), 1.05, 0.0, 5.2, [{"s": 4.6, "w": 1.4, "h": 2.3}, {"s": 1.6, "w": 0.62, "h": 0.62, "y": 2.79}], at.merged({"back": true, "backkey": "n.tar"}))      # (through the hole the horn comes by one sees it from the cave)
 	k.wall("n.lime", V(26.6, -4.6), V(26.6, 4.6), 0.4, 0.0, 5.2, [], at)
+	if not k.has_part("blindstill"):      # (the ring's nine lamps know the Guest and the rocks, not this wall)
+		var bl := k.part("blindstill", 0.0)
+		for q: Array in [[-5.6, 2.74, -3.33, 3.44], [-5.6, -0.5, -0.73, 2.74], [-2.67, 2.74, 5.6, 5.4], [-0.73, 2.33, 5.6, 2.74], [0.73, -0.5, 5.6, 2.33], [-5.6, 3.44, -2.67, 5.4]]:      # [z, y, z, y]: round the door, and round the hole over the trough
+			bl.bx("n.tar", 17.46, q[1], q[0], 17.52, q[3], q[2], 0.0)
+		k.stands("blindstill")
+		k.put("blindstill", Transform3D.IDENTITY)
 	k.wall("n.lime", V(18.0, -4.6), V(26.6, -4.6), 0.4, 0.0, 5.2, [], at)
 	k.wall("n.lime", V(18.0, 4.6), V(26.6, 4.6), 0.4, 0.0, 5.2, [], at)
 	var poly := PackedVector2Array([V(a.x, a.z), V(b.x, a.z), V(b.x, b.z), V(a.x, b.z)])

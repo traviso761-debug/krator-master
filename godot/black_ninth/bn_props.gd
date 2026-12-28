@@ -384,14 +384,29 @@ static func chest(k: Kit, w := 0.9, d := 0.5, h := 0.5, key := "n.lacr") -> Stri
 
 ## a heap of coins that has been let fall: so wide, so high (part)
 static func coins(k: Kit, r := 0.30, h := 0.07, key := "n.coin") -> String:
-	var nm := "coins_%d_%d" % [roundi(r * 100), roundi(h * 100)]
+	var nm := "coins_%d_%d%s" % [roundi(r * 100), roundi(h * 100), "" if key == "n.coin" else "_" + key.replace(".", "")]
 	if not k.has_part(nm):
 		var p := k.part(nm, 26.0)
-		p.lathe(key, PackedVector2Array([V(r * 0.96, 0.0), V(r * 0.70, h * 0.42), V(r * 0.35, h * 0.82), V(0, h * 0.92)]), 17)
-		for j in int(90.0 * clampf(r / 0.3, 0.4, 1.6)):
+		# the mound: its skin is a picture of coins (gilt leaf on a mound is sand from four metres), and it did not fall in a ring
+		var rows: Array = []
+		for q: Array in [[0.0, 0.94], [0.22, 0.86], [0.46, 0.70], [0.68, 0.50], [0.84, 0.29], [0.94, 0.10]]:
+			var row := PackedVector3Array()
+			for c in 25:
+				var a := TAU * c / 24.0
+				var out_ := 1.0 + (0.07 * sin(a * 3.0 + r * 40.0) + 0.045 * sin(a * 5.0 + 1.3)) * float(q[1])
+				row.append(W(cos(a) * r * float(q[1]) * out_, h * float(q[0]), sin(a) * r * float(q[1]) * out_))
+			rows.append(row)
+		var tip_ := PackedVector3Array()
+		for c in 25:
+			tip_.append(W(cos(TAU * c / 24.0) * 0.001, h * 0.955, sin(TAU * c / 24.0) * 0.001))
+		rows.append(tip_)
+		var skin := "n.hoard" if key == "n.coin" else key
+		p.sheet(skin, rows, true, -1.0)
+		from_above(p, skin, rows.size() * 25)
+		for j in int(100.0 * clampf(pow(r / 0.3, 1.4), 0.36, 2.6)):
 			var a := j * 2.39996
-			var t := sqrt(h1(j, 7))
-			var y := h * 0.92 * (1.0 - t * t) + 0.002
+			var t := sqrt(h1(j, 7)) * 1.06 if h1(j, 9) > 0.30 else 0.90 + 0.20 * h1(j, 7)      # (a third of them where the mound ends: it has no edge)
+			var y := h * 0.92 * maxf(0.0, 1.0 - t * t) + 0.002
 			var tip := Basis(Vector3(cos(a * 1.7), 0, sin(a * 1.7)), 0.5 * h1(j, 8) + 0.35 * t)
 			p.push(Transform3D(tip, W(cos(a) * t * r, y, sin(a) * t * r)))
 			p.lathe(key, PackedVector2Array([V(0.0175, 0), V(0.0175, 0.003), V(0.0, 0.0034)]), 8)
@@ -546,6 +561,10 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		k.bx("n.tar", x * w * 0.5 - 0.02, 0.0, 0.003 - t * 0.5, x * w * 0.5 + 0.02, h, t * 0.5 - 0.003, 0.0, "tb")
 	k.sol_box(-w * 0.5, 0.0, -t * 0.5, w * 0.5, h, t * 0.5)
 	var n: Node3D = z.call("mover", name, k, xf, true)
+	if bool(o.get("stands", false)):      # (there is a lamp before it whose shadow knows only what stands: without this it lights the passage behind)
+		for c: Node in n.get_children():
+			if c is VisualInstance3D:
+				(c as VisualInstance3D).layers |= Kit.STANDS
 	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h, "dir": 1.0, "when": o.get("when", Callable()), "uses": []}
 	z.set_meta("pivots", (z.get_meta("pivots", []) as Array) + [d])      # (the walk test sends a body through each of them)
 	var pin := W((w * 0.5 - 0.045) * float(o.get("hinge", -1.0)), 0, 0)

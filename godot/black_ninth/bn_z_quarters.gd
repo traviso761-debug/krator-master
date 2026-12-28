@@ -71,7 +71,7 @@ const NOTES := [
 		"text": "*No. 451. What they came with, sixty-four.* One may keep one thing, if it is of no use. A bell, a shoe, a key to something that has been burnt down.\n\nThey do not talk about them. If a thing is taken down for one night, to be cleaned, its owner cannot find his own hole in the dark."},
 	{"kind": "look", "id": "threads", "name": "No. 452", "say": "Look at the threads", "sub": "One from every sill, and through the floor", "p": Vector3(2.0, 1.4, -33.3), "toward": Vector3(2.95, 1.0, -32.73), "reach": 1.6, "view": true, "box": [2.88, 0.3, -33.4, 2.98, 1.4, -32.1], "tag": [2.997, 1.36, -33.42, -90.0],
 		"text": "*No. 452. Thread, black, sixty-four lengths.* It is tied to the great toe when he lies down. The novices are told that it is so that they do not roll out.\n\nI measured one. I had let out four hundred paces of it when something at the other end asked for it back."},
-	{"kind": "look", "id": "felt", "name": "No. 466", "say": "Look at the felt", "sub": "It is worn through in one place", "p": Vector3(0.45, 1.5, -25.9), "toward": Vector3(-0.34, 0.30, -25.02), "reach": 1.7, "box": [-0.54, 0.30, -25.32, -0.14, 0.325, -24.72],
+	{"kind": "look", "id": "felt", "name": "No. 466", "say": "Look at the felt", "sub": "It is worn through in one place", "p": Vector3(0.45, 1.5, -25.9), "toward": Vector3(-0.34, 0.30, -25.02), "reach": 1.7, "plate": [-0.54, 0.318, -25.32, -0.14, -24.72],
 		"text": "*No. 466.* Felt, nine lengths, so that nobody hears who goes out. It is turned every spring.\n\nIt wears through in one place, before the bricks. I sat up a winter to see who it is. Nobody stops there. Some of them walk a little round it."},
 	{"kind": "look", "id": "ninthlamp", "name": "No. 453", "say": "Look up", "sub": "The last of nine lamps", "p": Vector3(0.0, 1.8, -25.9), "toward": Vector3(0.0, 6.0, -24.73), "reach": 1.7, "view": true,
 		"text": "*No. 453. The ninth lamp.* It is lit when somebody in here dreams.\n\nIt has oil in it. I trim the wick on *Sa'arḍē*. In eleven years I have not had to do it twice."},
@@ -79,7 +79,7 @@ const NOTES := [
 		"text": "*No. 454. Two stools.* For the two who snore. Whoever snores keeps the watch, since he would be the one to keep everybody awake; and if he goes to sleep at it, he falls over, and is awake.\n\nIt is thought very humane. I have heard them fall every night for eleven years."},
 	{"kind": "look", "id": "ladder", "name": "No. 455", "say": "Read the tag", "sub": "It is on a ladder with wheels", "p": Vector3(1.45, 1.6, -28.0), "toward": Vector3(2.1, 1.7, -28.55), "reach": 1.6, "box": [2.0, 1.45, -28.68, 2.25, 1.95, -28.35], "tag": [2.112, 1.80, -28.52, -90.0],
 		"text": "*No. 455. Two ladders.* Nobody who lives here uses the ladder. They go up by the edges, in the dark, in their socks.\n\nIt is oiled every week. It is for the cook."},
-	{"kind": "look", "id": "shoes", "name": "No. 456", "say": "Look at the shoes", "sub": "Eight pairs to a hole, all with their toes to the wall", "p": Vector3(-2.0, 1.1, -38.6), "toward": Vector3(-2.95, 0.7, -38.07), "reach": 1.7, "box": [-3.05, 0.3, -39.35, -2.85, 1.25, -36.8],
+	{"kind": "look", "id": "shoes", "name": "No. 456", "say": "Look at the shoes", "sub": "Eight pairs to a bay, all with their toes to the wall", "p": Vector3(-2.0, 1.1, -38.6), "toward": Vector3(-2.95, 0.7, -38.07), "reach": 1.7, "box": [-3.05, 0.3, -39.35, -2.85, 1.25, -36.8],
 		"text": "*No. 456. Shoes, sixty-four pairs.* Toes to the wall, so that one cannot get into them in a hurry.\n\nThere is one pair that turns round. I have put it back fourteen times. I do not mind. But I should like to know whose they are, since everybody else has his on."},
 	{"kind": "look", "id": "tallow", "name": "No. 457", "say": "Read the tag", "sub": "It has been singed at one corner", "p": Vector3(-2.1, 1.7, -30.4), "toward": Vector3(-2.95, 2.0, -30.4), "reach": 1.6, "box": [-3.0, 1.85, -30.6, -2.88, 2.35, -30.2], "tag": [-2.997, 2.20, -30.42, 90.0],
 		"text": "*No. 457. Tallow, a hand to a man a week.* It is enough to read by if one does not read much.\n\nThe caps are of felt, so that one cannot see in. It has not occurred to anybody that one can see him on the inside of it, as large as a horse, reading a letter."},
@@ -105,9 +105,9 @@ const NOTES := [
 		"text": "*No. 464. Barley, fourteen sacks.* It has been paid for.\n\nI put it down because it is the only thing in the house of which one can say that. The man who sells it to them has asked them more than once whether they would not rather rob him. It would look better."},
 	{"kind": "look", "id": "knives", "name": "No. 465", "say": "Look at the knives", "sub": "Eight, and a pale place", "p": Vector3(-11.1, 1.75, -9.75), "toward": Vector3(-11.1, 2.0, -11.36), "reach": 1.8, "view": true, "box": [-12.96, 1.70, -11.4, -10.84, 2.35, -11.3],
 		"text": "*No. 465. Knives, eight.* The ninth is lent. The cook will not say to whom, or for what, but it always comes back clean, and with something for her: a comb, a packet of sugar.\n\nOnce it was a lemon. Nobody up here had seen one. We passed it round."},
-	{"kind": "look", "id": "flour", "name": "No. 473", "say": "Look at the wall", "sub": "It is black, and somebody has drawn on it with flour", "p": Vector3(-13.6, 1.7, -1.42), "toward": Vector3(-13.6, 2.6, -0.02), "reach": 2.0, "view": true, "box": [-14.5, 1.75, -0.05, -12.6, 3.8, 0.0],
+	{"kind": "look", "id": "flour", "name": "No. 473", "say": "Look at the wall", "sub": "It is black, and somebody has drawn on it with flour", "p": Vector3(-13.6, 1.7, -1.42), "toward": Vector3(-13.6, 2.6, -0.02), "reach": 2.0, "view": true, "box": [-14.5, 1.75, -0.09, -12.6, 3.8, -0.0075],
 		"text": "*No. 473. A wall, black.* Nobody painted it. At the turn of the year they draw on it with flour: a scorpion, so that nobody chokes, and a jar, so that there will be something in it.\n\nThe wheel they draw as they were taught to draw it when they were five. In the morning somebody has always put in the ninth."},
-	{"kind": "look", "id": "leaf", "name": "No. 474", "say": "Look at the leaf", "sub": "It came down from upstairs, tied with a green thread", "p": Vector3(-13.65, 1.6, -3.35), "toward": Vector3(-13.6, 1.2, -2.45), "reach": 1.6, "box": [-14.03, 1.13, -2.62, -13.18, 1.30, -2.18],
+	{"kind": "look", "id": "leaf", "name": "No. 474", "say": "Look at the leaf", "sub": "It came down from upstairs, tied with a green thread", "p": Vector3(-13.65, 1.6, -3.35), "toward": Vector3(-13.6, 1.2, -2.45), "reach": 1.6, "box": [-14.03, 1.13, -2.62, -13.245, 1.30, -2.18],
 		"text": "*No. 474. A leaf.* Everybody asks, and the cook says that it is sorrel.\n\nIt is sorrel. I have been told a great many things in this house in eleven years, and I put it down because it was so."},
 	# the wash house
 	{"kind": "look", "id": "bath", "name": "No. 475", "say": "Look at what is on the lid", "sub": "It has been folded by somebody who was taught how", "p": Vector3(-13.0, 1.6, -18.55), "toward": Vector3(-11.8, 0.95, -18.15), "reach": 1.7, "box": [-12.05, 1.12, -18.36, -11.55, 1.50, -17.98],
@@ -118,7 +118,7 @@ const NOTES := [
 		"text": "*No. 467. One wash.* It is the same water. It goes in at the first and comes out at the last, and what comes off the one goes to the next.\n\nThe new ones wash first, while it is clean. One moves down a place with every dye. There are those who say that they have never been so warm."},
 	{"kind": "look", "id": "towels", "name": "No. 468", "say": "Look at the towels", "sub": "Eight black, one white", "p": Vector3(-12.6, 1.5, -13.75), "toward": Vector3(-11.2, 1.45, -12.75), "reach": 2.0, "box": [-15.5, 1.0, -12.85, -10.7, 1.78, -12.6],
 		"text": "*No. 468. Towels, nine.* The black ones do not show it. That is what they are for.\n\nThe white one is for guests. It is hung there clean every morning. They like to see how one leaves it."},
-	{"kind": "look", "id": "mirror", "name": "No. 469", "say": "Read the tag", "sub": "By the thing on the pin", "p": Vector3(-9.35, 1.7, -16.6), "toward": Vector3(-8.45, 1.9, -16.55), "reach": 1.6, "box": [-8.46, 1.65, -16.7, -8.38, 2.1, -16.4], "tag": [-8.402, 1.99, -16.55, -90.0],
+	{"kind": "look", "id": "mirror", "name": "No. 469", "say": "Read the tag", "sub": "By the thing on the pin", "p": Vector3(-9.35, 1.7, -16.6), "toward": Vector3(-8.45, 1.9, -16.55), "reach": 1.6, "box": [-8.46, 1.65, -16.7, -8.4075, 2.1, -16.4], "tag": [-8.402, 1.99, -16.55, -90.0],
 		"text": "*No. 469. A mirror.* They may turn it round on the day of the ninth dye, and look once, and turn it back.\n\nI asked one of them what he had seen. He said that it was a very good likeness of the wall."},
 	{"kind": "look", "id": "hair", "name": "No. 470", "say": "Look in the basket", "sub": "It is what they have taken off", "p": Vector3(-9.45, 1.2, -17.3), "toward": Vector3(-8.75, 0.6, -17.22), "reach": 1.6, "box": [-9.0, 0.3, -17.5, -8.44, 0.75, -16.95],
 		"text": "*No. 470. Hair, by the basket.* It goes upstairs, to the fifth, and comes back down as somebody.\n\nI have seen a tax collector go out of the gate in the beard of the boy who does the lamps. The boy was very proud."},
@@ -130,9 +130,11 @@ const NOTES := [
 
 const HINTS := {}
 
-const LINES := {      # what is outlined for this, by the name of what hangs here
+const LINES := {      # what is outlined for these, by the names of what hangs here (no box finds it)
 	"touch the thread": ["ThreadOne"],
 	"ninthlamp": ["NinthDark"],
+	"mirror": ["Mirror"],
+	"turn it round": ["Mirror"],
 }
 
 const LIES := [
@@ -882,6 +884,15 @@ static func _chant(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	k.wall("chant.wall", V(-HX, 0), V(-HX, HZ), 0.7, 0.0, HTOP, [{"s": 5.2, "w": 1.4, "h": 2.3, "nosill": true}], at)
 	k.wall("chant.wall", V(-HX, HZ), V(HX, HZ), 0.7, 0.0, HTOP, [{"s": HX, "w": 1.6, "h": 2.6, "nosill": true}], at)
 	k.wall("chant.wall", V(-HX, 0), V(HX, 0), 0.7, 0.0, HTOP, [], at)
+	# (the five lamps' shadows know only the cloaks and who sits in them: boards inside the walls, or they light the Comb, the nine pegs and the wash house too)
+	if not k.has_part("blindchant"):
+		var bl := k.part("blindchant", 0.0)
+		for q: Array in [[HX + 0.35, HZ - 0.40, -12.13, -0.2], [HX + 0.35, -12.13, -9.87, 3.23], [HX + 0.35, -9.87, 0.4, -0.2], [-HX - 0.35, HZ - 0.40, -5.93, -0.2], [-HX - 0.35, -5.93, -4.47, 2.33], [-HX - 0.35, -4.47, 0.4, -0.2]]:
+			bl.bx("n.tar", float(q[0]) - 0.04, q[3], q[1], float(q[0]) + 0.04, HTOP - 0.05, q[2], 0.0)
+		for q: Array in [[-HX - 0.35, -0.83, -0.2], [-0.83, 0.83, 2.63], [0.83, HX + 0.35, -0.2]]:
+			bl.bx("n.tar", q[0], q[2], HZ - 0.40, q[1], HTOP - 0.05, HZ - 0.32, 0.0)
+		k.stands("blindchant")
+		k.put("blindchant", Transform3D.IDENTITY)
 	k.flat("f.boardk", rect(-0.8, CZ1 - 0.02, 0.8, HZ + 0.02), 0.0)      # (to the Comb)
 	k.sol_floor(rect(-1.0, CZ1 - 0.1, 1.0, HZ + 0.1), 0.0)
 	k.flat("f.boardk", rect(-8.42, -5.9, -HX + 0.02, -4.5), 0.0)          # (to the kitchen)

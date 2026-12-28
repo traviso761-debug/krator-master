@@ -27,6 +27,7 @@ func _init() -> void:
 	its_views = "res://black_ninth/views.json"
 	its_goods = Wares
 	its_across = true
+	its_casts = 1 << 17      # (Kit.STANDS)
 	its_patience = 160
 	its_reach = {"gorge": [60.0, 6.0, 30.0], "court": [6.0, 3.0, 8.0], "shell": [900.0, 900.0, 900.0], "mouth": [6.0, 4.0, 4.0], "deep": [6.0, 14.0, 6.0], "course": [6.0, 12.0, 8.0], "under": [5.2, 2.0, 1.2], "s9": [4.0, 3.0, 9.0], "s4": [4.0, 3.0, 4.0], "s5": [4.0, 3.0, 4.0]}
 	its_out = ["gorge", "court", "shell"]

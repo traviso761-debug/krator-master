@@ -167,6 +167,8 @@ A well 210 m deep and 50 m wide sees the noon sun for some minutes a year. The S
   from 45 m up, pale blue, its cone no wider than the square (36 degrees; `att` 0, strength 1.1): floor, tables, hoods and trees have it, the storeys do not. At twice that the shaft began to go again.
 - **... and it needs shadows, or everything on the floor hovers.** The darkening in corners (SSAO) does nothing for feet. But a shadow map that wide is drawn anew whenever anybody takes a step, with every storey of the
   well in it. So only what stands about on the floor is in it: `k.put(k.stands("table"), ...)` puts a part in a render layer of its own (people are in all of them), and the lamp has `"casts": Kit.STANDS`, `"soft": 0.12`.
+  **Such a lamp goes through every wall that is not on that layer**, into the next room of its own zone: put a hidden board, itself on the layer, into the wall (two centimetres inside its faces and openings), and set `its_casts` in the
+  house's walk test, which then asks these lamps too (`--part=lamps`).
   Shadows lie under tables and stools, lean away from the middle at people's feet, and a tree has a shade with holes in it.
 - **Somebody will stand in it.** What is a beam from without is milk from within, and the stone one stands on is burnt white: at the clock in the middle of the square one saw neither the storeys nor the lotus. A real eye stops
   down there. So: a box of air round the foot of the shaft (zone meta `airs`: `eye` 0.54 for 1.1, `fog` 1.3 for 3.6), and a column that keeps 0.4 of itself for an eye inside it (`inside` in `sn_fall.gdshader`). From
@@ -236,7 +238,9 @@ The first draft gave a zone one air, and every small room in it turned to brown 
 the **share of the bounce that the fog takes** (`volumetric_fog_gi_inject`, 0.6 by default): a lit small room fills its own air with light.
 
 - A room's own values lie over its zone's: `z.set_meta("airs", [{"box": AABB, "fog", "gif", "exp", "ambe"}])`. The host eases between them.
-- `gif` 0.6 in a hall with one great shaft, 0.2 in a lit room, 0.08 to 0.12 in a small one. Density 3 to 6 indoors in every case.
+- `gif` 0.6 in a hall with one great shaft, 0.2 in a lit room, 0.08 to 0.12 in a small one. Density 3 to 6 indoors in every case. **It stands at 0.6 wherever nobody writes it down**: the second house ran
+  eighteen of its nineteen zones so, brown, with this list read. Give every zone's row in the plan a `gif` on the day it is written. When a hall still glows brown with it low, the haze comes from its lamps' own `fog` share
+  (1.0 for a lamp that names none) and from light drawn into the air: `tools/moods.gd` tries the lot in one load (a mood's `"air"` takes the zone's own keys, `{"gif": 0.1, "fog": 2.2}`).
 - A shaft is seen by its lamp's own `fog` energy, not by the room's density. Raise the one, never the other.
 - The fog keeps 92% of itself from frame to frame. After a lift, a capsule or a camera put elsewhere, start it afresh as a running mean
   (`sanctum.gd`, `_tick_fog`), or the new room is seen through the last one's air. This also spoils pictures taken in a batch.

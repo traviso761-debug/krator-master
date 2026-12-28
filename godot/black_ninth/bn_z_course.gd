@@ -1858,6 +1858,8 @@ static func _light(z: Node3D) -> void:
 	var lamps: Array = []
 	for q: Array in [[-10.0, 13.0, true], [-17.5, 11.0, false], [-25.0, 13.0, true], [-32.5, 11.0, false], [-47.5, 13.0, true], [-54.0, 9.0, false]]:
 		var x := 1.3 * sin(float(q[0]) * 0.31) + 0.6 * sin(float(q[0]) * 0.83 + 1.0)
+		if float(q[0]) == -54.0:      # (it stood inside the rock the Storm's post stands on, and lit the bell's room through it)
+			x = 3.8
 		lamps.append([z.call("omni", W(x, PIT + 2.1, q[0]), fire_col, q[1], 17.0, {"shadow": q[2], "att": 0.85, "spec": 0.35, "fog": 0.9, "size": 0.35, "name": "Pit%d" % lamps.size()}), q[1], P.h1(lamps.size(), 501) * 20.0])
 	# the strip of sky: the edge that everything black has up here
 	z.call("area", W(-0.6, 14.4, -33.0), W(0.30, -1.0, 0.0), 2.4, 52.0, Color(0.46, 0.62, 1.0), 0.75, 24.0, {"att": 0.6, "spec": 0.3, "fog": 0.3, "name": "Strip"})

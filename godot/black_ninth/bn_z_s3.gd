@@ -81,7 +81,7 @@ const NOTES := [
 	{"kind": "read", "id": "owed", "name": "A ledger on a chain", "say": "Read what is owed", "sub": "For anybody who is waiting", "p": Vector3(-7.35, 1.3, -4.35), "toward": Vector3(-7.35, 1.1, -3.7), "reach": 1.8, "box": [-7.72, 0.98, -3.98, -6.98, 1.30, -3.42], "title": "Owed to us",
 		"pages": ["*The Vizier's brother.* Quds, 11,000. He says that it is his brother's.\n\n*The Vizier.* Quds, 11,000. He says that it is his brother's.\n\n*The Abbot of the White Lily at Reed Lake.* One cure.\n\n*A dealer in geese.* He knows.",
 			"*The Mint at Gihon.* A quantity of gold, weight disputed.\n\n*Captain of the Third Gate, Strongbow.* Silence, two years, paid in advance and not kept.\n\n*The Sultan.* One elephant. He has not been told."], "note": "It is on a chain so that people will think that it is worth something to them. It is a copy."},
-	{"kind": "look", "id": "keys", "name": "Keys", "say": "Look at the keys", "sub": "Two hundred and three", "p": Vector3(9.0, 1.4, 3.4), "toward": Vector3(10.2, 1.5, 3.4), "reach": 1.9, "box": [10.0, 1.1, 2.9, 10.2, 2.05, 3.9],
+	{"kind": "look", "id": "keys", "name": "Keys", "say": "Look at the keys", "sub": "One hundred and sixteen", "p": Vector3(9.0, 1.4, 3.4), "toward": Vector3(10.2, 1.5, 3.4), "reach": 1.9, "box": [10.0, 1.1, 2.9, 10.2, 2.05, 3.9],
 		"text": "People leave us the key and keep the house. It is only fair, since they still have to live there.\n\nNine of them are for doors that we have here. The man who hung them up has forgotten which, and he was the last who would have said."},
 ]
 const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
@@ -89,7 +89,7 @@ const LINES := {      # what is outlined for these, by the names of what moves h
 }
 
 const HINTS := {
-	"Let a coin go": {"sub": "One qud, round and round", "name": "A brass funnel", "round": [0.66, 1.25, 0.30]},
+	"Let a coin go": {"sub": "One qud, round and round", "name": "A brass funnel", "box": [-9.47, -0.05, -9.47, -8.03, 1.36, -8.03]},
 	"Step into the pan": {"name": "The great balance", "sub": "It is the only way up for guests", "round": [0.98, 1.2, 0.3]},
 	"Set the pans swinging": {"name": "A small balance", "sub": "For small people"},
 }
@@ -403,6 +403,21 @@ static func _booths(z: Node3D, k: Kit) -> void:
 		var x := -7.65 + 3.06 * j
 		k.sb("n.lac", x - 0.03, 0.0, -HALF, x + 0.03, 1.10, -7.22, 0.008, "b")
 		_bars(k, V(x, -HALF + 0.1), V(x, -7.2), TALL)
+	# the last of them is the first thing one sees up here, from two metres: three fields, a gilt bead, a rail polished by everybody who has waited, and what one is told while one does
+	k.push(k.at(W(7.68, 0, -HALF), PI * 0.5))      # (its own x runs to the north wall: 0 at the wall, -2.98 at the front)
+	k.bx("n.bas", -2.98, 0.0, 0.0, -0.02, 0.14, 0.035, 0.010, "nb")
+	k.bx("n.lac", -2.98, 1.02, 0.0, -0.02, 1.10, 0.050, 0.012, "n")
+	k.bx("n.giltb", -2.98, 0.985, 0.0, -0.02, 1.003, 0.030, 0.0, "n")
+	for c in 3:
+		var x0 := -2.92 + 0.975 * c
+		k.bx("n.lac", x0, 0.21, 0.0, x0 + 0.90, 0.93, 0.020, 0.014, "n")
+		for q: Array in [[x0 + 0.075, 0.275, x0 + 0.825, 0.283], [x0 + 0.075, 0.857, x0 + 0.825, 0.865], [x0 + 0.075, 0.283, x0 + 0.083, 0.857], [x0 + 0.817, 0.283, x0 + 0.825, 0.857]]:
+			k.bx("n.giltb", q[0], q[1], 0.018, q[2], q[3], 0.026, 0.0, "n")
+	var up_ := Basis(Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0))      # (a page is laid flat, its foot to -z: this hangs it on a wall)
+	_paper(k, m, "wait3a", 0.30, 0.42, Transform3D(Basis(Vector3.BACK, 0.03) * up_, W(-2.42, 0.59, 0.024)), 9, 0.31)
+	_paper(k, m, "wait3b", 0.26, 0.36, Transform3D(Basis(Vector3.BACK, -0.05) * up_, W(-2.10, 0.55, 0.026)), 7, 0.57)
+	_paper(k, m, "wait3c", 0.30, 0.42, Transform3D(Basis(Vector3.BACK, -0.02) * up_, W(-0.53, 0.58, 0.024)), 10, 0.83)
+	k.pop()
 	for j in 5:
 		var cx := -6.12 + 3.06 * j
 		_bars(k, V(cx - 1.53, -7.2), V(cx + 1.53, -7.2), TALL, {"hatch": [[1.53 - 0.36, 1.53 + 0.36, 0.98, 1.42]]})

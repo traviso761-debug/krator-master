@@ -168,6 +168,8 @@ static func bluff(x: float, z: float) -> float:
 	var top := brow_y(clampf(z, 140.0, 219.0)) + 1.6 * noise("rib", 27, 8.0, 3, true).get_noise_2d(x, z) - 0.10 * maxf(0.0, -12.0 - x)
 	# (behind the gatehouse it comes down to the wall as a slope: cut off upright there it stood over the lower court like a curtain)
 	top -= 17.0 * (1.0 - smoothstep(131.0, 157.0, z + 6.0 * noise("rough", 21, 23.0, 5, true).get_noise_2d(x * 1.3, z))) * smoothstep(-15.5, -24.0, x)
+	# (and back from its brow it is worn: one flat top with one slope at its end was a box from the courts)
+	top -= 6.5 * smoothstep(5.2, 13.0, brow_x(z) - x) * smoothstep(-0.35, 0.75, noise("worn", 33, 19.0, 3, true).get_noise_2d(x, z * 0.8))
 	top -= 12.5 * (1.0 - smoothstep(130.2, 135.4, z + 0.8 * noise("browy", 32, 12.0, 3).get_noise_1d(x * 3.0)))
 	var w := smoothstep(-58.0, -26.0, x + 7.0 * noise("rough", 21, 23.0, 5, true).get_noise_2d(x, z)) * (1.0 - smoothstep(214.0, 231.0, z + 3.0 * noise("lobes", 23, 90.0, 2).get_noise_2d(x * 3.0, z))) * smoothstep(127.6, 133.0, z)
 	return lerpf(PLAIN - 4.0, top, w) if x < brow_x(z) + 0.4 else -99.0

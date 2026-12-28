@@ -69,7 +69,7 @@ const NOTES := [
 		"text": "It reaches everything in the room but the door.\n\nThe ring has not been locked since my second winter. I put my foot in it when there are visitors. They have come a long way."},
 	{"kind": "read", "id": "today", "name": "The Left-hand Book", "say": "Read today", "sub": "Open, and the pen is still wet", "p": Vector3(-7.45, 1.4, 7.55), "toward": Vector3(-8.1, 1.45, 8.1), "reach": 1.9, "box": [-8.80, 1.22, 7.50, -7.50, 1.82, 8.72], "title": "The Left-hand Book, day 231", "hand": true,
 		"pages": ["**In, before light**\n\nNos. 9,902 to 9,911. *Histories, ten.* Off the Erewhon cart. The driver was given tea and his Sixth back.\n\nNo. 9,912. *Hat.* From the net.\n\n**In, forenoon**\n\nNo. 9,913. *Reading glass.* It was mine. I had forgotten that it was. I have entered it all the same.",
-			"**In, evening**\n\n*Pilgrim, one.* No number yet.\n\nTurned the wheel the usual way and was sooted. Or did not, and was not; I shall ask. Has a cord with him. He was sold it at the gate by a man who has never been seen to sell anything.\n\nIs reading this."],
+			"**In, evening**\n\n*Pilgrim, one.* No number yet.\n\nTurned the wheel the usual way and was sooted. Or did not, and was not; I shall ask. Has a cord. It was bought at the gate, of a man who has never been seen to sell anything.\n\nIs reading this."],
 		"note": "It is called that because it is written with the left hand. The right-hand one is in Erewhon, and says that nothing has been stolen."},
 	{"kind": "look", "id": "stair", "name": "A stair of paper", "say": "Look at the stair", "sub": "Every step is a lantern", "p": Vector3(8.6, 1.3, 7.5), "toward": Vector3(9.15, 1.0, 5.6), "reach": 2.2, "view": true, "box": [8.25, 0.0, 2.0, 10.05, 2.3, 6.25],
 		"text": "One sees feet from in there, and not whose they are. The two of them say that it is very restful.\n\nThere is a pole to every step, with a boot on the end of it. They have never touched anybody who kept close to the wall. They say that there was nobody there."},
@@ -97,7 +97,7 @@ const LIES := [
 const HOLDS := [
 	{"is": "case", "id": "s2.seals", "p": Vector3(2.35, 0.0, -10.25), "yaw": 0.0, "name": "A case of seals", "sub": "Arranged by how much trouble they are", "says": "Every one of them is better cut than the one it was cut from.", "w": 1.5, "d": 0.5, "h": 0.86, "n": 6, "of": "n.lac", "trim": "n.giltb",
 		"in": [{"name": "Guilds", "sub": "Boxwood. Forty of them, and a mouse", "with": ["dumpling"]}, {"name": "Strongbow", "says": "The Kahn's, his wardens', and one that says only *late*.", "with": ["tally"]}, {"name": "The Mint", "sub": "It is locked, and the key is in it", "with": ["die", ["qud", 9]]}, {"name": "The Palace", "says": "A felt bed with a hollow in it, the size of an egg.", "with": ["pass"]}, {"name": "Orders, eight", "sub": "Seven, and a hollow. The Shadows took the white one down to Reed Lake and somebody was cured", "with": ["leaf"]}, {"name": "Ours", "sub": "There is nothing in it. We do not sign", "with": []}]},
-	{"is": "coffer", "id": "s2.keeper", "p": Vector3(-10.0, 0.5, 9.85), "yaw": 135.0, "name": "The Keeper's box", "sub": "It holds what a man of nineteen had in his pockets", "says": "Everything in it has its own number, in a very small hand.", "w": 0.6, "d": 0.36, "h": 0.32, "n": 1,
+	{"is": "coffer", "id": "s2.keeper", "p": Vector3(-10.0, 0.5, 9.85), "yaw": 135.0, "name": "The Keeper's box", "sub": "It holds what a novice of nineteen had in her pockets", "says": "Everything in it has its own number, in a very small hand.", "w": 0.6, "d": 0.36, "h": 0.32, "n": 1,
 		"in": [{"name": "Inside", "with": ["camel", "candle", ["apricots", 1]]}]},
 ]
 
@@ -1115,7 +1115,7 @@ static func _light(z: Node3D) -> void:
 			var at := W(x + signf(x) * 0.64, 0.0, cz + 0.10)
 			k.bx("n.bas.b", at.x - 0.085, 0.0, at.z - 0.085, at.x + 0.085, 0.20, at.z + 0.085, 0.014, "b")
 			O.light_butter(k, at + W(0, 0.20, 0), 0.0, 1.6)
-			z.call("omni", at + W(signf(x) * 0.12, 0.52, 0.0), WARM, 0.75, 3.4, {"shadow": false, "spec": 0.45, "fog": 0.10, "att": 0.9})
+			z.call("omni", at + W(signf(x) * 0.12, 0.52, 0.0), WARM, 0.75, 3.4, {"shadow": false, "spec": 0.12, "fog": 0.10, "att": 0.9})
 	z.call("omni", W(6.9, 1.5, -6.4), WARM, 0.7, 4.6, {"shadow": false, "spec": 0.0, "fog": 0.0, "att": 0.7})
 	z.call("bounce", W(0, 2.9, 0), W(22.4, 6.6, 22.4), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
 	z.call("probe", W(0, 2.7, 0), W(21.6, 5.6, 21.6), {"off": W(0, -0.9, 0.0), "interior": true})

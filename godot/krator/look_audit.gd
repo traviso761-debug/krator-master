@@ -199,7 +199,7 @@ func across(ids: Array, from: PackedVector3Array, to: PackedVector3Array) -> Arr
 ## LIGHT THAT COMES THROUGH A WALL. A lamp without a shadow lights whatever is in its reach, the room next door too, and there a wall stands in a
 ## warm light that nobody can explain. Looks round from `eyes` as look() does, and asks of every face it meets what each lamp gives it, by the engine's
 ## own rule, and whether something stands between the two. lamps: [{p, r (its reach), att, e (how strong), and of a spot d (which way), ang
-## (radians), edge}]. Returns for each lamp {free, lost (the light that came straight and the light that came through something, over all the faces
+## (radians), edge; by: another of these, that holds only what this lamp's shadow knows}]. Returns for each lamp {free, lost (the light that came straight and the light that came through something, over all the faces
 ## asked), n (how many it reached through something), most, p, eye (where that is worst)}: a lamp that has next to no `free` here belongs to
 ## another room
 func shines(ids: Array, eyes: PackedVector3Array, each: int, lamps: Array, salt := 0) -> Array:
@@ -461,6 +461,8 @@ func _lit(i: int) -> void:
 				if there.is_empty() or float(there[0]) > v.length() - SHADE:
 					o[0] += k
 					continue
+				if l.has("by") and (l["by"] as RefCounted).stops(p + n * 0.02, v):      # (its shadow knows of what stands there)
+					continue
 				o[1] += k
 				o[2] += 1
 				if k > float(o[3]):
@@ -474,6 +476,19 @@ func _lit(i: int) -> void:
 	_lock.lock()
 	_got[i] = out
 	_lock.unlock()
+
+
+## whether something that was added here stands between p and p + v
+func stops(p: Vector3, v: Vector3) -> bool:
+	var d := v.normalized()
+	for id: String in _g:
+		var tm: TriangleMesh = _g[id]["tm"]
+		if tm == null:
+			continue
+		var hit := tm.intersect_ray(p, d)
+		if not hit.is_empty() and ((hit["position"] as Vector3) - p).dot(d) < v.length() - 0.05:
+			return true
+	return false
 
 
 func _ask(what: Callable, ids: Array, eyes: PackedVector3Array) -> Array:

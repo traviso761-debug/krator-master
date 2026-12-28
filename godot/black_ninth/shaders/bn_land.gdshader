@@ -132,7 +132,12 @@ void fragment() {
 		bump += b1 * wr;
 	}
 	// old snow in what is shaded, and high up
-	float sn = smoothstep(0.42, 0.62, COLOR.g + (big - 0.5) * 0.7) * smoothstep(0.62, 0.30, steep + (h21(floor(wp.xz * 0.7)) - 0.5) * 0.04);
+	// (on what is steep it only lies where a bed of the rock stands out: without that it ran down the walls like icing)
+	float lv = wp.y + 17.0 * vn(wp.xz / 190.0) + 0.04 * (wp.x - wp.z);
+	float fine = smoothstep(7.0, 2.5, fwidth(wp.y));
+	float bed = mix(vn(vec2(lv / 19.0, (wp.x + wp.z) / 260.0)), vn(vec2(lv / 6.5, (wp.x + wp.z) / 120.0)), 0.5 * fine);
+	float hold = mix(1.0, smoothstep(0.50, 0.66, bed), smoothstep(0.14, 0.30, steep)) * smoothstep(0.70, 0.46, steep + (h21(floor(wp.xz * 0.7)) - 0.5) * 0.04);
+	float sn = smoothstep(0.42, 0.62, COLOR.g + (big - 0.5) * 0.7) * hold;
 	if (sn > 0.0) {
 		col = mix(col, texture(snow_a, mix(uw * 1.3, us * 0.5, close)).rgb * vec3(0.90, 0.93, 1.0), sn);
 		bump *= 1.0 - 0.75 * sn;

@@ -76,7 +76,7 @@ const NOTES := [
 	{"kind": "look", "id": "thread6b", "name": "A black thread", "say": "Look at the thread", "sub": "It hangs", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.9, "view": true, "after": "guest.gone", "box": [-5.6, 0.03, -0.10, -5.2, 2.9, 0.3],
 		"text": "It has come up through the floor by itself, all of it, and there is nothing at the end."},
 	{"kind": "look", "id": "hole6", "name": "A hole with a brass ring", "say": "Look at the ring in the floor", "sub": "As wide as a thumb", "p": Vector3(1.8, 0.5, -8.0), "toward": Vector3(1.8, 0.0, -4.70), "reach": 3.4, "view": true, "box": [1.70, 0.0, -4.80, 1.90, 0.06, -4.60],
-		"text": "Twelve in this room; sixty in the Comb; and one beside my own bed.\n\nIf one lays one's ear to it one hears nothing. It is a very particular nothing, and it stops when one breathes in."},
+		"text": "Twelve in this room; sixty-four in the Comb; and one beside my own bed.\n\nIf one lays one's ear to it one hears nothing. It is a very particular nothing, and it stops when one breathes in."},
 	{"kind": "look", "id": "moon6", "name": "Four slits", "say": "Look at the slits in the wall", "sub": "Three metres deep", "p": Vector3(-3.6, 1.7, -7.95), "toward": Vector3(-1.8, 2.4, -8.7), "reach": 2.4, "view": true, "box": [-1.98, 0.9, -8.8, -1.62, 3.9, -8.6],
 		"text": "By where it lies on the floor they know the hour without opening their eyes.\n\nWhen there is no moon there is no hour, and they get up when they like."},
 	{"kind": "look", "id": "sleeper6", "name": "The Sleeper", "say": "Look at the face", "sub": "One of the eight. Its eyes are shut", "p": Vector3(0.0, 1.8, 7.85), "toward": Vector3(0.0, 2.1, 9.4), "reach": 2.2, "view": true, "box": [-1.0, 1.0, 8.75, 1.0, 3.2, 9.7],

@@ -14,6 +14,10 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 | 5.5 to 7.8 | The hill, the gorge of the eight, the tower from outside, seventy-two sounds, a walk test of the whole way | the first walk with real keys found nineteen faults, of which eighteen were one |
 | 7.8 to 8.8 | The two courts and their seven different days; a shape round everything one can touch | a thing made from memory hangs in the air: 164 loose things were laid down by a probe that lets them fall |
 | 8.8 to 10.9 | Undercroft and quarters joined on; every secret door walked through from both sides; the Abbot's mask taken from his tailor | two people had made his mask, and the tailor's was better |
+| 10.9 to 14.5 | The outfits come home (fourteen hours of another worker's, beside all this); the looking tests group by group, four rounds of cures; the Sanctum proved unharmed | a shared test run in passing (the Sanctum's own walk) failed, and it was the test's better choice of a place to stand that had found two deeds on one heap, twelve hundredths apart. Compare with a copy of the project as it was, and swap the files one at a time |
+| 14.5 to 17.5 | The hundred and eight standard views, and what each showed: the stairs that read as quilts, the valley put out by an open porch, a hill like a curtain; a second layer for the kitchen, the wash house and the maskmaker | a list of rooms "built" is not a list of rooms looked at |
+| 17.5 to 17.8 | For the first time the whole house in one flood and one walk | six floods of its parts had skipped every cell that lies beside a passage (they are in no room's outline) and one mask that was two: see section 5 |
+| 17.8 to 18.8 | The rest of the views, room by room; the notes in a row; the air of fifteen rooms; lamps asked whether they pass through walls | a question that no test had put yet found four lit rooms with no lamp in them |
 
 ## 2. What it weighs
 
@@ -21,26 +25,26 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 
 | Zone | Triangles | Placed parts | Lamps | with a shadow | Solid bodies | Deeds | To read or look at | Hold something | To take |
 |---|---|---|---|---|---|---|---|---|---|
-| the road and the gorge | 1,384,785 | 3,438 | 19 | 8 | 247 | 12 | 20 | 1 | 7 |
-| gate and two courts | 1,009,764 | 8,958 | 48 | 10 | 450 | 14 | 57 | 5 | 11 |
-| temple | 1,613,319 | 4,826 | 31 | 4 | 97 | 8 | 16 | 1 | 5 |
-| kora, vault, bench, pillar | 2,282,562 | 6,944 | 68 | 20 | 439 | 14 | 30 | 5 | 7 |
-| the Mouth | 457,255 | 894 | 31 | 15 | 117 | 4 | 8 | 0 | 4 |
-| undercroft | 834,607 | 4,038 | 62 | 22 | 431 | 37 | 47 | 5 | 7 |
-| the deep | 530,478 | 3,700 | 34 | 10 | 392 | 16 | 23 | 1 | 6 |
-| quarters | 912,154 | 2,086 | 33 | 13 | 130 | 22 | 34 | 4 | 8 |
-| dojo | 857,652 | 2,334 | 48 | 19 | 122 | 18 | 15 | 4 | 4 |
-| the course | 368,154 | 1,729 | 28 | 13 | 293 | 4 | 18 | 2 | 7 |
+| the road and the gorge | 1,384,935 | 3,438 | 19 | 8 | 247 | 12 | 20 | 1 | 7 |
+| gate and two courts | 1,009,966 | 8,958 | 48 | 10 | 450 | 14 | 57 | 5 | 11 |
+| temple | 1,615,657 | 4,827 | 32 | 4 | 97 | 8 | 16 | 1 | 5 |
+| kora, vault, bench, pillar | 2,309,932 | 6,952 | 72 | 20 | 439 | 14 | 31 | 5 | 7 |
+| the Mouth | 462,023 | 895 | 31 | 15 | 117 | 4 | 8 | 0 | 4 |
+| undercroft | 836,714 | 4,039 | 62 | 22 | 431 | 37 | 47 | 5 | 7 |
+| the deep | 530,550 | 3,701 | 34 | 10 | 392 | 16 | 24 | 1 | 6 |
+| quarters | 1,002,825 | 2,982 | 34 | 13 | 136 | 23 | 38 | 4 | 8 |
+| dojo | 857,901 | 2,335 | 48 | 19 | 122 | 18 | 15 | 4 | 4 |
+| the course | 368,084 | 1,729 | 28 | 13 | 293 | 4 | 18 | 2 | 7 |
 | II, the Library of Errors | 437,078 | 1,647 | 25 | 11 | 131 | 8 | 13 | 7 | 9 |
-| III, the Counting House | 482,307 | 2,169 | 12 | 5 | 139 | 8 | 19 | 2 | 10 |
+| III, the Counting House | 491,683 | 2,172 | 12 | 5 | 139 | 8 | 19 | 2 | 10 |
 | IV, the Garden | 389,847 | 2,718 | 33 | 6 | 130 | 12 | 21 | 2 | 7 |
 | V, the Wardrobe | 1,063,295 | 1,933 | 45 | 12 | 110 | 22 | 26 | 2 | 15 |
 | VI, the Sleepers | 941,012 | 1,434 | 29 | 7 | 73 | 8 | 24 | 4 | 4 |
-| VII, the Veil | 382,478 | 1,166 | 20 | 9 | 114 | 8 | 11 | 1 | 6 |
+| VII, the Veil | 382,664 | 1,166 | 20 | 9 | 114 | 8 | 11 | 1 | 6 |
 | VIII, the Nine Abbots | 527,162 | 160 | 8 | 1 | 63 | 16 | 9 | 0 | 4 |
 | IX, the black room | 304,698 | 484 | 21 | 8 | 137 | 15 | 21 | 0 | 8 |
-| the outside: tower, roofs, walls, hill | 2,038,978 | 21,835 | 6 | 3 | 40 | 0 | 0 | 0 | 0 |
-| **all** | 16,817,585 | 72,493 | 601 | 196 | 3,655 | 246 | 412 | 46 | 129 |
+| the outside: tower, roofs, walls, hill | 2,045,622 | 21,837 | 6 | 3 | 40 | 0 | 0 | 0 | 0 |
+| **all** | 16,961,648 | 73,407 | 607 | 196 | 3,661 | 247 | 418 | 46 | 129 |
 
 **Shown at once:** the zone one is in and what can be seen from there (`sees` and `JOINTS` in `bn_plan.gd`): two to five of nineteen, and behind a shut door none. The temple is always drawn from the
 upper court, for its doors stand open.
@@ -128,4 +132,37 @@ found nothing, nor is yesterday's list today's: look into the file, and at its h
 
 **Few robes need cloth.** Every figure within seven metres had its robe simulated, two to seven milliseconds each. Three are enough, the nearest three: the first rule that was tried kept the first three in the list, and its own test said so.
 
+**Test the whole of it at least once.** Nineteen zones headless take 2.2 GB and fifty seconds to flood, two minutes to walk; that had been thought too much, and so parts were tested for sixteen hours. The first
+time all of it ran it found a sleeper in his own cushions and a way to supper that led through a table (both in places that a run of parts leaves out, because they lie beside a room and not in one), and that the Maskmaker's
+plain mask and the Abbot's were one flag: whoever had tried on the first on the ground floor found the stand at the top bare. No part of a house can show that.
+
+**A way round something is drawn on a map, not in the head.** The way round that table was first laid by the drawing, straight into two baskets and a stove. `flood_map.gd` prints the floor in letters in ten seconds.
+
+**Whoever steps into the open goes on having the air of a room.** The porch's air was written as that of a room with a window (`pane`), and the whole valley before it went black. And a hill whose height jumps by twenty metres from one
+square of its grid to the next stands over the wall like a curtain: it needs a slope, or a face of its own.
+
+**One sheet of rock, twenty times side by side, is a printed cloth.** Shift it by a slow noise and mix it with a second at another scale. And heaps that are laid in rings round their middle draw the scan out into ribs: lay it from above.
+
+**The air glows by itself, and in brown.** The engine lets the fog glow with a room's bounced light, at more than half its strength if nobody says otherwise. The skill's own list says .1 for a small room and .2 for a lit one; it had been
+read, and not done: eighteen of nineteen zones ran at .6 until the temple's hall was looked at with nothing else in mind.
+
+**Two people made his mask, and the shared stool was too low.** Whatever several hands use must have one maker and one measure: the seat at 43 cm, the mask the tailor's, the colour of an Order out of one table.
+
 **What is lit, alone and symmetrical is read as a sign.** Look at every such thing with the eyes of somebody who has not been told.
+
+**Read all the words in one sitting.** Room by room every note was right. All thirty thousand words in a row (a script writes them out in walking order) contradicted each other a dozen times: twenty-seven sleepers and sixty-four,
+a captive woman with a man's pockets, one inventory number on three things, one broom a year or two. A visitor reads them in that order.
+
+**A lamp whose shadow knows only some things shines through everything else.** Lamps that throw one figure on a wall draw only what is marked (`casts`), and the walls are not. Four rooms were lit through their walls: the porch by the
+great fire of the temple, the armoury by the dojo's floor lamps, the first cells by the quay's fire, the Comb by the chant hall's. A marked board inside such a wall stops them, and the lamp test asks this now (`its_casts`). One
+lamp stood in the middle of a rock: `../sanctum/tools/lamps_in.py` shoots two hundred rays from each and counts how many meet the back of something.
+
+**What is carved from the front is a plank from behind.** The Mouth's teeth are a relief; whoever stands on its tongue looked at an edge eighteen centimetres deep. They have backs now, and gums.
+
+**A heap is made of its things.** Gilt leaf on a mound is sand from four metres off. What says money is the edge of each coin, its own slope and the dark between: a picture of fourteen hundred of them, thrown by a seed
+(`tools/make_coins.py`), and real ones strewn where the mound ends.
+
+**Land is not cliff, and snow is not height.** Heights on a grid make a cliff a row of planks set on end; it needs a sheet that stands (`bn_crag.gd`). And snow laid by height and slope alone ran down the walls of the hollow like icing: on
+steep rock it lies along the beds.
+
+**A view is drawn with all it looks into.** Two of the standard views showed a black door because the room behind it had not been asked for. A fault of the picture, looked for in the house.

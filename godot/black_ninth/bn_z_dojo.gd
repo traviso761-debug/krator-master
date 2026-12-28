@@ -414,6 +414,13 @@ static func _walls(z: Node3D, k: Kit) -> void:
 	k.wall("d.screen", V(-8, 0), V(-8, NORTH), 1.0, 0.0, SCREEN, [{"s": -COURT_Z, "w": 2.6, "h": 3.4}], {"at": at, "orders": 1, "od": 0.10, "os": 0.12, "revkey": "n.lac", "sillkey": "f.boardk"})
 	k.wall("d.screen", V(8, NORTH), V(8, 0), 1.4, 0.0, SCREEN, [{"s": BONES_Z - NORTH, "w": 1.3, "h": 2.3}, {"s": ARMS_Z - NORTH, "w": 1.6, "h": 2.6}], {"at": at, "revkey": "n.lac", "sillkey": "f.boardk"})
 	k.wall("d.screen", V(8, 0), V(-8, 0), 1.0, 0.0, SCREEN, [], {"at": at})
+	if not k.has_part("blindsides"):      # (the floor lamps' shadows know only who fights: without boards inside the two walls they light the armoury and the bonesetter's as well)
+		var bl := k.part("blindsides", 0.0)
+		for q: Array in [[-8.55, NORTH - 0.9, COURT_Z - 1.45, 0.0], [-8.55, COURT_Z - 1.45, COURT_Z + 1.45, 3.56], [-8.55, COURT_Z + 1.45, 0.9, 0.0],
+				[8.55, NORTH - 0.9, BONES_Z - 0.68, 0.0], [8.55, BONES_Z - 0.68, BONES_Z + 0.68, 2.34], [8.55, BONES_Z + 0.68, ARMS_Z - 0.83, 0.0], [8.55, ARMS_Z - 0.83, ARMS_Z + 0.83, 2.64], [8.55, ARMS_Z + 0.83, 0.9, 0.0]]:
+			bl.bx("n.tar", float(q[0]) - 0.05, float(q[3]) if float(q[3]) > 0.0 else -0.3, q[1], float(q[0]) + 0.05, SCREEN - 0.1, q[2], 0.0)
+		k.stands("blindsides")
+		k.put("blindsides", Transform3D.IDENTITY)
 	k.wall("d.smoked", V(-8, NORTH), V(8, NORTH), 1.0, 0.0, SCREEN, [{"s": 8.0, "w": 2.4, "h": 3.0}, {"s": 8.0, "w": 5.8, "h": 1.72, "y": 4.10, "shut": true, "deep": 0.7}], {"at": at, "revkey": "n.lac", "sillkey": "f.boardk"})
 	# a skirting of black stone, a string-course, the band under the roof
 	for q: Array in [[V(-8, 0), V(-8, COURT_Z + 1.42)], [V(-8, COURT_Z - 1.42), V(-8, NORTH)], [V(-8, NORTH), V(-1.2, NORTH)], [V(1.2, NORTH), V(8, NORTH)], [V(8, NORTH), V(8, BONES_Z - 0.65)], [V(8, BONES_Z + 0.65), V(8, ARMS_Z - 0.8)], [V(8, ARMS_Z + 0.8), V(8, 0)], [V(8, 0), V(-8, 0)]]:
