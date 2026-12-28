@@ -1350,6 +1350,7 @@ static func _drift(k: Kit, c: Vector3, r: float, h: float, key := "n.snow") -> v
 			row.append(c + W(cos(th) * e * t, h * pow(cos(t * PI * 0.5), 1.5) * (1.0 + 0.12 * sin(th * 2.0 + c.z)) - 0.006 * t, sin(th) * e * t * 0.82))
 		rows.append(row)
 	k.sheet(key, rows, true, 1.0)
+	P.from_above(k, key, 6 * 25)
 
 
 static func _disc(r: float, sy := 1.0) -> PackedVector2Array:

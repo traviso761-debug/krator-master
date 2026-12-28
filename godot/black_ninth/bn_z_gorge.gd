@@ -145,8 +145,8 @@ static func materials(m: RefCounted) -> void:
 	Land.materials(m)
 	# what grows in the cold and the dry: the library's cards in their own colours, and hanks of black hair
 	for row: Array in [["hl.ichu", "ichu", 1.0, 3, 0.0, "7c7258", 0.7, 0.7], ["hl.gold", "grass.dry", 1.0, 3, 0.0, "786a50", 0.7, 0.75], ["hl.feather", "stipa", 1.0, 3, 0.0, "7e745e", 0.7, 0.6],
-			["hl.salt", "saltbush", 1.0, 3, 0.0, "6c7468", 0.5, 0.6], ["hl.thorn", "tumble", 1.0, 3, 0.0, "6a6052", 0.4, 0.6], ["hl.pine", "krummholz", 1.0, 2, 0.0, "7c8478", 0.3, 0.7], ["hl.yak", "beard", 2.0, 3, 0.0, "100e10", 0.3, 0.0]]:
-		m.call("add", row[0], Herbs.leaf(m, row, {"sway": 0.05 if float(row[2]) < 1.5 else 0.09}))
+			["hl.salt", "saltbush", 1.0, 3, 0.0, "6c7468", 0.5, 0.6], ["hl.thorn", "tumble", 1.0, 3, 0.0, "6a6052", 0.4, 0.6], ["hl.pine", "krummholz", 0.0, 1, 0.0, "7c8478", 0.3, 0.7], ["hl.yak", "beard", 2.0, 3, 0.0, "100e10", 0.3, 0.0]]:
+		m.call("add", row[0], Herbs.leaf(m, row, {"sway": 0.012 if row[0] == "hl.pine" else (0.05 if float(row[2]) < 1.5 else 0.09)}))
 	BnMats.variant(m, "n.rock", "n.rockr", {"rime": 0.20, "rime_from": Vector2(0.70, 0.98), "wet": 0.1})      # (what lies about: the wind keeps it bare)
 	BnMats.variant(m, "n.rock", "n.rockw", {"rime": 0.16, "rime_from": Vector2(0.80, 1.02), "wet": 0.0, "tile": 1.3, "beds": 0.9})      # (what somebody has piled)
 
@@ -871,7 +871,7 @@ static func _road(z: Node3D, k: Kit) -> void:
 	k.pop()
 	for q: Array in [[-4.42, 218.10, 1.5], [-3.82, 217.55, 1.3], [-3.70, 217.38, 1.1]]:
 		O.light_butter(k, W(q[0], -33.90, q[1]), 0.0, q[2])
-	z.call("omni", L(W(-3.55, -33.05, 218.75)), Color(1.0, 0.74, 0.44), 1.7, 4.4, {"spec": 0.35, "fog": 0.3, "att": 1.1})
+	z.call("omni", L(W(-3.55, -33.05, 218.75)), Color(1.0, 0.74, 0.44), 1.7, 4.4, {"spec": 0.0, "fog": 0.3, "att": 1.1})      # (without a glint: it stood in the middle of the word)
 	# the cairn at its foot, on the right; and the stone one adds to it
 	var cp := W(2.35, -34.0, 220.3)
 	cp.y = Land.ground(cp.x, cp.z, true)
@@ -956,6 +956,42 @@ static func _calm(k: Kit, name: String) -> String:
 
 
 # ------------------------------------------------------------------ what grows
+## one of the six old pines on the library's sheet, whole, as the wind has laid it (part; it leans to +x; 3.2 m over all): the same picture three times, a fan about its foot
+# (where each stands on the sheet, in its pixels, and the slanting cut between it and its neighbour: x = c + slope * y)
+const PINES := [[14, 42, 557, 304], [511, 75, 1010, 318], [17, 328, 593, 614], [543, 375, 1010, 643], [14, 669, 573, 916], [555, 707, 1010, 975]]
+const PINECUT := [[689.1, -0.85], [962.9, -0.76], [993.1, -0.53]]
+
+
+static func pines(k: Kit) -> void:      # (for the turntable)
+	for v in 6:
+		k.put(_pine(k, v), k.at(W(3.8 * (v % 3) - 3.8, 0.0, 2.6 * (v / 3) - 1.3)))
+
+
+static func _pine(k: Kit, v: int) -> String:
+	var nm := "pine_%d" % v
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var q: Array = PINES[v]
+	var s := 3.2 / float(q[2] - q[0])
+	var foot := float(q[0]) + 0.17 * float(q[2] - q[0])
+	var c: Array = PINECUT[v / 2]
+	var on := func(x: float, y: float) -> Vector2:      # (its picture cut to four corners: the left ones of a cut are its neighbour's right ones)
+		var at: float = float(c[0]) + float(c[1]) * y
+		return V(maxf(x, at) if v % 2 else minf(x, at), y)
+	var four: Array = [on.call(q[0], q[3]), on.call(q[2], q[3]), on.call(q[2], q[1]), on.call(q[0], q[1])]
+	for j in 3:
+		var d := Basis(Vector3.UP, [0.0, 0.42, -0.36][j]) * Vector3.RIGHT
+		var g: float = [1.0, 0.86, 0.90][j]
+		var r: Array = four.map(func(t: Vector2) -> Vector3: return d * (t.x - foot) * s * g + W(0, (float(q[3]) - t.y) * s * g, 0))
+		p.panel("hl.pine", r[0], r[1], r[2], r[3], W(-d.z * 0.5, 0.8, d.x * 0.5).normalized())
+		var u: PackedVector2Array = p.buf("hl.pine").u
+		for e in 4:
+			u[u.size() - 4 + e] = (four[e] as Vector2) / 1024.0
+		p.buf("hl.pine").u = u
+	return nm
+
+
 static func _grow(k: Kit) -> void:
 	var f := Land.noise("grow", 77, 13.0, 3)
 	var g := RandomNumberGenerator.new()
@@ -1003,4 +1039,4 @@ static func _grow(k: Kit) -> void:
 	for q: Array in [[205.0, 1.9], [193.0, 1.5], [181.5, 2.1], [168.0, 1.6], [158.0, 1.9], [147.5, 1.4]]:
 		var zz: float = q[0]
 		var x := Land.brow_x(zz) - 1.1
-		k.put(_calm(k, Herbs.clump(k, "hl.pine", 2.4, 1.5, 6, int(zz) % 3, 0.5)), Transform3D(Basis(Vector3.UP, zz).scaled(Vector3.ONE * float(q[1])), W(x, Land.ground(x, zz) - 0.12, zz)))
+		k.put(_calm(k, _pine(k, int(zz) % 6)), Transform3D(Basis(Vector3.UP, 0.5 * (h1(int(zz), 8) - 0.5)).scaled(Vector3.ONE * float(q[1])), W(x, Land.ground(x, zz) - 0.10, zz)))

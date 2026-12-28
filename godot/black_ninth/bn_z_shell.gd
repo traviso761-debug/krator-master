@@ -80,6 +80,7 @@ static func build(z: Node3D) -> void:
 	_low(k)
 	_up(z, k)
 	_flags(k)
+	_birds(z)
 	_light(z, k)
 	for q: Array in Roof.PAPERS:
 		(z.get("host").get("by_sun") as Array).append([q[0], "energy", q[1], q[2]])
@@ -753,6 +754,48 @@ static func _flags(k: Kit) -> void:
 		var a: Vector3 = q[0]
 		var b: Vector3 = q[1]
 		O.flags(k, a, b, a.distance_to(b) * 0.055, far)
+
+
+## fourteen choughs round the tower from first light until the lanterns are lit: nothing else up there moves of its own will (one mesh; its shader flies them)
+const CHOUGHS := 14
+static func _birds(z: Node3D) -> void:
+	var out := PackedVector2Array([V(0.0, 0.21), V(-0.045, 0.06), V(0.045, 0.06), V(-0.030, -0.09), V(0.030, -0.09), V(-0.070, -0.21), V(0.070, -0.21),
+		V(-0.21, 0.135), V(-0.20, -0.015), V(-0.41, 0.020), V(-0.36, -0.045), V(0.21, 0.135), V(0.20, -0.015), V(0.41, 0.020), V(0.36, -0.045)])
+	var tri := [0, 2, 1, 1, 2, 4, 1, 4, 3, 3, 4, 6, 3, 6, 5, 1, 3, 8, 1, 8, 7, 7, 8, 10, 7, 10, 9, 2, 11, 12, 2, 12, 4, 11, 13, 14, 11, 14, 12]
+	var v := PackedVector3Array()
+	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
+	var ix := PackedInt32Array()
+	for j in CHOUGHS:
+		var a := TAU * j / CHOUGHS
+		for q: Vector2 in out:
+			v.append(W(cos(a) * 24.0 + q.x, 48.0 + 1.4 * (j % 5), sin(a) * 24.0 + q.y))
+			uv.append(q)
+			uv2.append(V(j, 0.0))
+		for i: int in tri:
+			ix.append(j * out.size() + i)
+	var up := PackedVector3Array()
+	up.resize(v.size())
+	up.fill(Vector3.UP)
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = up
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_INDEX] = ix
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var s := ShaderMaterial.new()
+	s.shader = load("res://black_ninth/shaders/bn_chough.gdshader")
+	var n := MeshInstance3D.new()
+	n.name = "Choughs"
+	n.mesh = am
+	n.material_override = s
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.custom_aabb = AABB(W(-38, 28, -38), W(76, 46, 76))
+	z.add_child(n)
+	z.set_meta("week", func(_d: int, h: float) -> void: n.visible = h > 6.1 and h < 18.6)
 
 
 static func _light(z: Node3D, k: Kit) -> void:

@@ -504,6 +504,20 @@ static func boxed(xf: Transform3D, b: AABB) -> Array:
 	return [q.position.x, q.position.y, q.position.z, q.end.x, q.end.y, q.end.z]
 
 
+## what lies in rings round a middle has its scan drawn out into ribs, for one ring is longer than the next: the last n corners of a stuff get theirs from straight above
+static func from_above(k: Kit, key: String, n: int) -> void:
+	var b: Variant = k.buf(key)
+	for i in range(b.v.size() - n, b.v.size()):
+		var p: Vector3 = b.v[i]
+		var u: Vector3 = b.n[i]
+		var t := (Vector3.RIGHT - u * u.x).normalized()
+		b.u[i] = Vector2(p.x, p.z)
+		b.t[i * 4] = t.x
+		b.t[i * 4 + 1] = t.y
+		b.t[i * 4 + 2] = t.z
+		b.t[i * 4 + 3] = 1.0
+
+
 ## a body for a pole that leans: from a to b, r round it
 static func pole(k: Kit, a: Vector3, b: Vector3, r: float) -> void:
 	var u := (b - a).normalized()

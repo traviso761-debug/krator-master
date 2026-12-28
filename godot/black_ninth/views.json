@@ -13,7 +13,7 @@
  {"name": "12_owed_common_room", "build": "court,shell,temple", "zone": "court", "eye": [-47.9, -10.38, 88], "at": [-50.4, -10.65, 104], "fov": 72, "hour": 18.2, "do": ["day=182"]},
  {"name": "13_stable", "build": "court,shell,temple", "zone": "court", "eye": [46.6, -10.38, 88.2], "at": [46.0, -10.8, 106], "fov": 66, "hour": 18.2, "do": ["day=182"]},
  {"name": "14_lower_court_muster", "build": "court,shell,temple", "zone": "court", "eye": [-7.4, -10.38, 110.4], "at": [-21, -11, 99.5], "fov": 68, "hour": 21.0, "do": ["day=188"]},
- {"name": "15_lower_court_dyeing_day", "build": "court,shell,temple", "zone": "court", "eye": [-12.5, -10.38, 103.6], "at": [-27, -10.3, 97.4], "fov": 66, "hour": 18.6, "do": ["day=184"]},
+ {"name": "15_lower_court_dyeing_day", "build": "court,shell,temple", "zone": "court", "eye": [-12.5, -10.38, 103.6], "at": [-27, -10.3, 97.4], "fov": 66, "hour": 13.4, "do": ["day=184"]},
  {"name": "16_lower_court_market", "build": "court,shell,temple", "zone": "court", "eye": [-1.6, -10.2, 112.6], "at": [-9.6, -11.2, 103.0], "fov": 62, "hour": 11.2, "do": ["day=186"]},
  {"name": "17_upper_court", "build": "court,shell,temple", "zone": "court", "eye": [-1.2, -3.38, 82.5], "at": [0, 1, 38], "fov": 66, "hour": 18.2, "do": ["day=182"]},
  {"name": "18_tower_from_below", "build": "court,shell,temple", "zone": "court", "eye": [-14, -3.2, 80], "at": [0, 26, 0], "fov": 70, "hour": 18.3, "do": ["day=182"]},

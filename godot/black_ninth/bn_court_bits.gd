@@ -76,6 +76,8 @@ static func materials(m: RefCounted) -> void:
 	m.call("add", "lf.larch", Herbs.leaf(m, ["lf.larch", "spruce", 2.0, 3, 0.94, "ffffff", 1.5, 1.0], {"dye": W(5.6, 2.75, 0.30), "cut": 0.30}))
 	((m.get("added") as Dictionary)["lf.larch"] as Dictionary)["gi"] = Color(0.30, 0.17, 0.03)
 	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"heap": [[36.4, 17.0, 3.0, 0.62], [37.6, 11.0, 2.0, 0.50], [22.0, 5.0, 1.8, 0.36], [36.8, 24.5, 1.8, 0.45]], "bits_c": W(0.42, 0.31, 0.15), "bits_tile": 1.2})
+	_yard(m, "yd.mul", [[46.6, 1.9, 46.6, 31.0, 1.5], [41.0, 17.0, 48.4, 17.0, 1.4], [46.6, 14.8, 51.3, 14.8, 0.9]], [], "straw.bedding", {"lane": Vector4.ZERO, "flag": 0.66, "powder": 0.0, "pools": 0.06, "wet": 0.12, "bits_c": W(0.42, 0.31, 0.15), "bits_tile": 1.2,
+		"heap": [[43.0, 6.4, 3.4, 0.62], [43.0, 12.6, 3.4, 0.62], [43.0, 21.4, 3.4, 0.62], [43.0, 27.6, 3.4, 0.62], [50.6, 17.0, 2.0, 0.70], [47.4, 29.6, 2.6, 0.55]]})
 	_yard(m, "yd.up", WAYS_UP, SNOW_UP, "ground.needles", {"heap": [[LARCH[0].x, LARCH[0].y, 3.4, 0.45], [LARCH[1].x, LARCH[1].y, 4.2, 0.62], [LARCH[1].x + 3.0, LARCH[1].y + 3.6, 3.0, 0.42]], "bits_c": W(0.62, 0.33, 0.055), "bits_tile": 1.1,
 		"dressed": 1.0, "lane": Vector4.ZERO, "slab": V(1.7, 1.1), "arc": SWEPT, "arc_to": SWEPT_TO, "ring": Vector4(WHEEL.x, WHEEL.y, WHEEL_R + 0.55, 1.0), "powder": 0.28, "pools": 0.34})
 
@@ -246,6 +248,7 @@ static func heap(k: Kit, key: String, c: Vector3, rx: float, rz: float, h: float
 			row.append(c + W(cos(a) * rx * g * t, h * (cos(t * PI) * 0.5 + 0.5) * (1.0 + 0.12 * sin(a * 3.0 + seed) * t) - 0.03 * t, sin(a) * rz * g * t))
 		rows.append(row)
 	k.sheet(key, rows, true, 1.0)
+	P.from_above(k, key, 6 * 17)
 
 
 # ------------------------------------------------------------------ cloth

@@ -416,7 +416,7 @@ static func _post(k: Kit, z: Node3D) -> void:
 		host.call("set_flag", "found_petition", true)
 		var f: Array = Petitions.FORMS[int(host.call("flag", "petition", 9))]
 		host.call("toast", "It is on the top", "Number %s: the form %s, in my own hand. It got here before I did. The seal has not been broken. None of them has been." % [Petitions.TALLY, f[2]], 13.0)
-		return true, {"sub": "Four thousand of the State's letters, as they fell", "reach": 3.0})
+		return true, {"sub": "Four thousand of the State's letters, as they fell", "reach": 3.0, "first": 0.3})      # (one heap, two deeds: from in front of either that one is offered)
 
 
 # ------------------------------------------------------------------ the proxy's room

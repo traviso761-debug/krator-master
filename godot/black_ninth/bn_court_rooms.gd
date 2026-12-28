@@ -449,7 +449,7 @@ static func _paymaster(z: Node3D, k: Kit, m: RefCounted) -> void:
 # ------------------------------------------------------------------ THE MULES
 static func _mules(z: Node3D, k: Kit, m: RefCounted) -> void:
 	var h := 3.4
-	k.flat("f.yard", rect(40.0, 2.0, 52.0, 32.0), 0.0)
+	k.flat("yd.mul", rect(40.0, 2.0, 52.0, 32.0), 0.0)      # (the yard goes on under the roof: rough flags, and straw trodden into them. Polished ones made a ballroom of it)
 	k.sol_floor(rect(39.9, 1.6, 52.4, 32.4), 0.0, 0.6)
 	k.wall("n.wash", V(52.0, 2.0), V(52.0, 32.0), 0.4, 0.0, LOFT + 2.9, [], {"at": V(48, 17)})
 	k.wall("n.wash", V(41.2, 2.0), V(52.0, 2.0), 0.3, 0.0, LOFT + 2.9, [], {"at": V(48, 17)})
@@ -561,6 +561,7 @@ static func _stall(z: Node3D, k: Kit, n: int) -> void:
 	for s: float in [-1.3, 1.3]:
 		k.bx("n.beam", 41.2, 0.0, c + s - 0.05, 41.66, 0.62, c + s + 0.05, 0.0, "wtb")
 	k.sol_box(41.2, 0.0, c - 1.45, 41.80, 1.06, c + 1.45)
+	k.flat("n.tar", rect(41.2, c - 1.42, 41.74, c + 1.42), 0.972)      # (under the hay)
 	C.heap(k, "ct.straw", W(41.47, 0.98, c), 0.26, 1.30, 0.12 if HOME[n] else 0.05, 40 + n)
 	k.bx("n.tar", 41.201, 2.6, c - 0.26, 41.215, 3.18, c + 0.26, 0.0, "w")
 	C.heap(k, "ct.straw", W(43.2, 0.0, c), 1.30, 1.36, 0.075, 50 + n)

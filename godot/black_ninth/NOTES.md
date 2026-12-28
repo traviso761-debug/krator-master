@@ -17,7 +17,39 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 
 ## 2. What it weighs
 
-(filled in at the end: section 6)
+`../sanctum/tools/weigh.gd` counts it; every zone built at once, as nobody ever sees it.
+
+| Zone | Triangles | Placed parts | Lamps | with a shadow | Solid bodies | Deeds | To read or look at | Hold something | To take |
+|---|---|---|---|---|---|---|---|---|---|
+| the road and the gorge | 1,384,785 | 3,438 | 19 | 8 | 247 | 12 | 20 | 1 | 7 |
+| gate and two courts | 1,009,764 | 8,958 | 48 | 10 | 450 | 14 | 57 | 5 | 11 |
+| temple | 1,613,319 | 4,826 | 31 | 4 | 97 | 8 | 16 | 1 | 5 |
+| kora, vault, bench, pillar | 2,282,562 | 6,944 | 68 | 20 | 439 | 14 | 30 | 5 | 7 |
+| the Mouth | 457,255 | 894 | 31 | 15 | 117 | 4 | 8 | 0 | 4 |
+| undercroft | 834,607 | 4,038 | 62 | 22 | 431 | 37 | 47 | 5 | 7 |
+| the deep | 530,478 | 3,700 | 34 | 10 | 392 | 16 | 23 | 1 | 6 |
+| quarters | 912,154 | 2,086 | 33 | 13 | 130 | 22 | 34 | 4 | 8 |
+| dojo | 857,652 | 2,334 | 48 | 19 | 122 | 18 | 15 | 4 | 4 |
+| the course | 368,154 | 1,729 | 28 | 13 | 293 | 4 | 18 | 2 | 7 |
+| II, the Library of Errors | 437,078 | 1,647 | 25 | 11 | 131 | 8 | 13 | 7 | 9 |
+| III, the Counting House | 482,307 | 2,169 | 12 | 5 | 139 | 8 | 19 | 2 | 10 |
+| IV, the Garden | 389,847 | 2,718 | 33 | 6 | 130 | 12 | 21 | 2 | 7 |
+| V, the Wardrobe | 1,063,295 | 1,933 | 45 | 12 | 110 | 22 | 26 | 2 | 15 |
+| VI, the Sleepers | 941,012 | 1,434 | 29 | 7 | 73 | 8 | 24 | 4 | 4 |
+| VII, the Veil | 382,478 | 1,166 | 20 | 9 | 114 | 8 | 11 | 1 | 6 |
+| VIII, the Nine Abbots | 527,162 | 160 | 8 | 1 | 63 | 16 | 9 | 0 | 4 |
+| IX, the black room | 304,698 | 484 | 21 | 8 | 137 | 15 | 21 | 0 | 8 |
+| the outside: tower, roofs, walls, hill | 2,038,978 | 21,835 | 6 | 3 | 40 | 0 | 0 | 0 | 0 |
+| **all** | 16,817,585 | 72,493 | 601 | 196 | 3,655 | 246 | 412 | 46 | 129 |
+
+**Shown at once:** the zone one is in and what can be seen from there (`sees` and `JOINTS` in `bn_plan.gd`): two to five of nineteen, and behind a shut door none. The temple is always drawn from the
+upper court, for its doors stand open.
+
+**Time to build:** 21 s for all nineteen on four cores, headless; a zone's light bake 1 to 5 s, once. With pictures, four cores and no graphics card, a minute and a half for three zones.
+
+**The residents:** 118 and up to 33 visitors: .09 to .28 ms a frame headless, 2.8 at the worst (when somebody dresses). A robe in cloth costs 2.4 to 7.3 ms on this machine, so three have it.
+
+(Draw calls and triangles for each zone's heaviest view: to come with the last round of pictures.)
 
 ## 3. Decisions, and why
 
