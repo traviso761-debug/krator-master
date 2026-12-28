@@ -1018,6 +1018,19 @@ static func flags(k: Kit, a: Vector3, b: Vector3, sag: float, o := {}) -> void:
 
 
 # ------------------------------------------------------------------ to sit on, to write at
+## the turn (`k.at(p, yaw)`) that makes a thing's front (+z) look toward an azimuth: degrees from north, eastward. 0: north, -z; 90: east, +x; 180: south
+static func face(az: float) -> float:
+	return PI - deg_to_rad(az)
+
+
+## one seat at each of a place's spots (`places()` of a builder: [x, y, z, azimuth]), and something solid under it. nm: a part's name; r: how broad it is solid, h: how high
+static func seats(k: Kit, nm: String, at: Array, r := 0.17, h := 0.45) -> void:
+	for q: Array in at:
+		k.put(nm, k.at(Vector3(q[0], q[1], q[2]), face(q[3])))
+		if h > 0.30:
+			k.sol_cyl(Vector3(q[0], q[1], q[2]), r, h)
+
+
 ## a cushion (part): square, or round and high (what one sits on for an hour)
 static func cushion(k: Kit, key := "c.maro", round := false) -> String:
 	var nm := "cush_%s_%d" % [key, int(round)]

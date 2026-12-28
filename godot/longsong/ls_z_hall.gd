@@ -38,9 +38,9 @@ const NOTES := [
 		"title": "The roof was never told", "text": "Forty capitals, holding up the roof, on nothing. Where the saw went through somebody has gilded the cut.\n\nThe Order did the sums afterwards. They were correct."},
 	{"kind": "look", "id": "tie", "name": "A rope of brass", "say": "Look at the rope", "sub": "Seven turns, and no knot", "p": Vector3(-6.5, 1.7, -9.0), "reach": 2.9, "toward": Vector3(-6.5, 3.8, -9.0), "box": [-7.45, 3.3, -9.95, -5.55, 4.35, -8.05],
 		"title": "Seven turns", "text": "Five pillars lean on one another, and this keeps them from discussing it.\n\nIt has no knot. Whoever tied it took the end away with them."},
-	{"kind": "look", "id": "worn", "name": "Where the paint has gone", "say": "Put a hand where it is worn", "sub": "It fits", "p": Vector3(5.62, 1.15, -8.6), "reach": 1.9,
+	{"kind": "look", "id": "worn", "name": "Where the paint has gone", "say": "Put a hand where it is worn", "sub": "It fits", "p": Vector3(5.62, 1.15, -8.6), "reach": 1.9, "like": "forty_shaft", "seek": Vector3(5.56, 7.32, -8.52), "r": 0.3,
 		"title": "Worn", "text": "The paint is gone at the height of a hand. Lower down it is gone again, at the height of a smaller one."},
-	{"kind": "look", "id": "copy", "name": "A shaft with all its paint", "say": "Look at the paint", "sub": "There is a great deal of it", "p": Vector3(20.25, 1.2, -8.4), "reach": 2.0, "toward": Vector3(20.1, 1.6, -8.6),
+	{"kind": "look", "id": "copy", "name": "A shaft with all its paint", "say": "Look at the paint", "sub": "There is a great deal of it", "p": Vector3(20.25, 1.2, -8.4), "reach": 2.0, "toward": Vector3(20.1, 1.6, -8.6), "like": "forty_copy", "seek": Vector3(20.25, 7.32, -8.25), "r": 0.3,
 		"title": "Hardly touched", "text": "This one has kept its paint. Everybody leans on the others.\n\nNobody has been told not to lean on this one."},
 	{"kind": "look", "id": "kept", "name": "Four pillars", "say": "Look at the pillars", "sub": "They are holding up the stair", "p": Vector3(3.25, 1.3, 12.0), "reach": 3.4, "first": true, "toward": Vector3(2.6, 1.6, 12.0),
 		"title": "The other four", "text": "Nobody ever moved these. The stair needed something to stand on.\n\nSo four of the forty out there are copies. The house has been asked which. It said yes.", "deed": "found"},
@@ -69,7 +69,7 @@ const HOLDS := [
 	{"is": "press", "id": "hal.brooms", "p": Vector3(-3.4, 0.0, 14.55), "yaw": 180.0, "w": 1.1, "d": 0.42, "h": 1.7, "name": "The sweepers' cupboard", "sub": "Under forty people's feet, most of the day", "says": "Lamp oil, wax, soap. A list of who swept last, going back further than the cupboard does.",
 		"in": [{"name": "Behind the doors", "sub": "It is counted by nobody", "with": [["soap", 2], ["lamp", 1], ["butter", 1]]}]},
 ]
-const LIES := [["broom", 4.02, 0.02, 13.1, 90.0, "Nobody is to hinder whoever is sweeping", 1]]
+const LIES := [["broom", 4.02, 0.0, 13.1, 90.0, "Nobody is to hinder whoever is sweeping", 1]]
 
 const HINTS := {
 	"Sweep": {"kind": "use", "id": "sweep", "name": "The hall's floor", "sub": "There is a hall's worth of it"},
@@ -117,7 +117,7 @@ static func build(z: Node3D) -> void:
 	_forty(k, m, z)
 	_felt(k, z)
 	_waiting(k, z)
-	z.snare(Vector3(WHEEL.x, 0.0, WHEEL.y), 2.3, func() -> void: z.host.call("toast", "You are standing on it", "Nobody says anything. Several people have stopped talking.", 6.0))
+	z.snare(Vector3(WHEEL.x, 0.0, WHEEL.y), 2.3, func() -> void: z.host.call("toast", "One is standing on it", "Nobody says anything. Several people have stopped talking.", 6.0))
 
 
 static func R(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Array:
@@ -652,8 +652,8 @@ static func _felt(k: Kit, z: Variant) -> void:
 		return true, {"when": func() -> bool: return not bool(host.call("has", "felt")), "reach": 1.9})
 	# the broom: the whole of this floor, by whoever has one
 	z.use(Vector3(-3.4, 0.0, -10.6), "Sweep", func(_c: Dictionary) -> bool:
-		host.call("pass_time", 0.75, "Swept", "Nobody thanked you. Somebody at the side door has unhooked the rope.", func() -> void: host.call("set_flag", "swept"))
-		return true, {"when": func() -> bool: return bool(host.call("carries", "ls_broom")) and not bool(host.call("has", "swept")), "reach": 4.2, "toward": Vector3(-3.4, 0.0, -10.6)})
+		host.call("pass_time", 0.75, "Swept", "Nobody said thank you. Somebody at the side door has unhooked the rope.", func() -> void: host.call("set_flag", "swept"))
+		return true, {"when": func() -> bool: return bool(host.call("carries", "broom")) and not bool(host.call("has", "swept")), "reach": 4.2, "toward": Vector3(-3.4, 0.0, -10.6)})
 
 
 ## what people put down here while they wait: benches in the bays, and at the door what they have come with

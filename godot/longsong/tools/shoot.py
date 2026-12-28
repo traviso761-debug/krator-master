@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PICTURES OF LONGSONG WHILE A ROOM IS BEING BUILT (no GPU needed: about half a minute a picture on lavapipe).
 
-    python3 godot/longsong/tools/shoot.py <out dir>/<set> <zones built, comma> [--size=960x540] [--no-gi] [--rebake] [--wait=n] [--real] < views.txt
+    python3 godot/longsong/tools/shoot.py <out dir>/<set> <zones built, comma> [--size=960x540] [--no-gi] [--rebake] [--wait=n] [--rest=n] [--lane=rtx|arc] [--try=zone=res://...] [--real] < views.txt
 
 views, one a line:  name | zone | eye x y z | at x y z | fov | hour | day | {json}
 Eye and at are in the zone's own axes; the last four may be left out. The json is any key of a batch job (sanctum.gd _on_batch_hook: do, use, run, me ...).
@@ -37,7 +37,7 @@ soft = 'real' not in opt
 env = dict(os.environ, **({'VK_ICD_FILENAMES': '/opt/lavapipe/lvp_icd.json', 'KRATOR_VRAM': 'none'} if soft else {}))
 cmd = ['python3', 'tools/harness.py', 'lock', '--desc', f'longsong: pictures {name}', '--priority', '--lane', opt.get('lane') or 'rtx', '--stall', '12', '--',
        *(['xvfb-run', '-a', '-s', '-screen 0 1920x1200x24'] if soft else []), 'godot', '--rendering-driver', 'vulkan', '--audio-driver', 'Dummy', '--path', 'godot', '--resolution', opt.get('size') or '960x540',
-       'res://longsong.tscn', '--', f'--zones={build}', f'--shot-batch={b}', '--no-crowd'] + [q for q in ['--no-gi', '--rebake'] if q[2:] in opt]
+       'res://longsong.tscn', '--', f'--zones={build}', f'--shot-batch={b}', '--no-crowd'] + [q for q in ['--no-gi', '--rebake'] if q[2:] in opt] + ([f"--try={opt['try']}"] if opt.get('try') else [])
 t0 = time.time()
 log = f'{out}/_log.txt'
 with open(log, 'w', encoding='utf-8') as f:

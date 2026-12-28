@@ -37,19 +37,19 @@ const YEARS := 797.0
 const NOTES := [
 	{"kind": "look", "id": "up", "name": "The sand", "say": "Look up along the sand", "sub": "There is a star at the top", "p": Vector3(0.0, 22.3, 1.7), "reach": 2.4, "toward": Vector3(0.0, 27.0, 0.0),
 		"title": "The other end", "text": "It is not a star. It is the hole in the roof of the house, a hundred metres up, and that is the day coming down.\n\nThe last forty metres take a grain forty minutes."},
-	{"kind": "look", "id": "one", "name": "The first niche", "say": "Look into the niche", "sub": "Something is in the middle of a step", "p": Vector3(16.3, 1.5, -16.3), "reach": 4.0, "toward": Vector3(18.5, 3.2, -18.5), "wide": 2.0,
+	{"kind": "look", "id": "one", "name": "The first niche", "say": "Look into the niche", "sub": "Something is in the middle of a step", "p": Vector3(16.3, 1.5, -16.3), "reach": 4.0, "toward": Vector3(18.5, 3.2, -18.5), "wide": 2.0, "like": "net", "seek": Vector3(18.76, 7.0, -18.76), "r": 1.0,
 		"title": "The Hungry Hour", "text": "A tall shape of many arms, in the middle of a step. The step began four hundred years ago.\n\nIts nearest hand is an arm's length from the net. It has not been said whose arm."},
-	{"kind": "look", "id": "two", "name": "The second niche", "say": "Look into the niche", "sub": "A bell, not hanging straight", "p": Vector3(23.0, 1.5, 0.0), "reach": 4.0, "toward": Vector3(26.0, 3.0, 0.0), "wide": 2.0,
+	{"kind": "look", "id": "two", "name": "The second niche", "say": "Look into the niche", "sub": "A bell, not hanging straight", "p": Vector3(23.0, 1.5, 0.0), "reach": 4.0, "toward": Vector3(26.0, 3.0, 0.0), "wide": 2.0, "like": "net", "seek": Vector3(26.53, 7.0, 0.0), "r": 1.0,
 		"title": "The Bell That Rings Backward", "text": "It has just been struck. The stroke is still round it, like the rings in a pond.\n\nIt is cracked. The crack is shorter than it was."},
-	{"kind": "look", "id": "three", "name": "The third niche", "say": "Look into the niche", "sub": "Black, and pointed", "p": Vector3(16.3, 1.5, 16.3), "reach": 4.0, "toward": Vector3(18.5, 3.0, 18.5), "wide": 2.0,
+	{"kind": "look", "id": "three", "name": "The third niche", "say": "Look into the niche", "sub": "Black, and pointed", "p": Vector3(16.3, 1.5, 16.3), "reach": 4.0, "toward": Vector3(18.5, 3.0, 18.5), "wide": 2.0, "like": "net", "seek": Vector3(18.76, 7.0, 18.76), "r": 1.0,
 		"title": "The Unfinished Fire", "text": "Every tongue of it is still, and as black as glass. There are pages going up in it. They are not burning yet, or not any more.\n\nThe ash is the colour of old paper."},
-	{"kind": "look", "id": "six", "name": "The niche behind blue glass", "say": "Look, for one breath", "sub": "It is long enough", "p": Vector3(0.0, 1.5, 23.0), "reach": 4.0, "toward": Vector3(0.0, 4.0, 26.0), "wide": 2.0,
+	{"kind": "look", "id": "six", "name": "The niche behind blue glass", "say": "Look, for one breath", "sub": "It is long enough", "p": Vector3(0.0, 1.5, 23.0), "reach": 4.0, "toward": Vector3(0.0, 4.0, 26.0), "wide": 2.0, "like": "net", "seek": Vector3(0.0, 7.0, 26.53), "r": 1.0,
 		"title": "The Second Sun", "text": "A small sun, in the middle of losing its temper. It came here from the old house, the year the old house burned.\n\nOne breath. The next person is waiting."},
-	{"kind": "look", "id": "four", "name": "The niche with a lamp in it", "say": "Look into the niche", "sub": "Something has come to the lamp", "p": Vector3(-16.3, 1.5, 16.3), "reach": 4.0, "toward": Vector3(-18.5, 3.0, 18.5), "wide": 2.0,
+	{"kind": "look", "id": "four", "name": "The niche with a lamp in it", "say": "Look into the niche", "sub": "Something has come to the lamp", "p": Vector3(-16.3, 1.5, 16.3), "reach": 4.0, "toward": Vector3(-18.5, 3.0, 18.5), "wide": 2.0, "like": "net", "seek": Vector3(-18.76, 7.0, 18.76), "r": 1.0,
 		"title": "The Moth of Many Eyes", "text": "A moth as wide as a cart is long, over a lamp. It was the lamp it came for. Nobody has gone in to put it out.\n\nPilgrims who have dreamed of it describe it accurately."},
-	{"kind": "look", "id": "seven", "name": "The seventh niche", "say": "Look into the niche", "sub": "A door, and no wall", "p": Vector3(-16.3, 1.5, -16.3), "reach": 4.0, "toward": Vector3(-18.5, 2.4, -18.5), "wide": 2.0,
+	{"kind": "look", "id": "seven", "name": "The seventh niche", "say": "Look into the niche", "sub": "A door, and no wall", "p": Vector3(-16.3, 1.5, -16.3), "reach": 4.0, "toward": Vector3(-18.5, 2.4, -18.5), "wide": 2.0, "like": "net", "seek": Vector3(-18.76, 7.0, -18.76), "r": 1.0,
 		"title": "It is not named in here", "text": "A door with no wall, open by a finger's width. It has been leaned on from the other side for so long that it has bent.\n\nThe strips are linen. There is a new one at every bell."},
-	{"kind": "look", "id": "eight", "name": "The eighth niche", "say": "Look at the sand", "sub": "The net has been drawn back, and tied", "p": Vector3(0.0, 0.6, -26.2), "reach": 3.4, "toward": Vector3(0.0, 0.1, -28.6), "wide": 1.4,
+	{"kind": "look", "id": "eight", "name": "The eighth niche", "say": "Look at the sand", "sub": "The net has been drawn back, and tied", "p": Vector3(0.0, 0.6, -26.2), "reach": 3.4, "toward": Vector3(0.0, 0.1, -28.6), "wide": 1.4, "plate": [-3.5, 0.12, -35.0, 3.5, -27.4],
 		"title": "Left blank", "text": "Nothing. A floor of sand, a hand deep. Nobody has ever carried any in.\n\nThere are prints in it. They begin in the middle, and they come this way."},
 	{"kind": "look", "id": "dark", "name": "The dark side of the wheel", "say": "Look at the signs", "sub": "They go out", "p": Vector3(0.0, 1.5, -9.0), "reach": 2.6, "toward": Vector3(0.0, 4.0, -7.2), "wide": 1.2,
 		"title": "Facing north", "text": "One after another, as they come round to this side, the signs go out. Nobody puts them out.\n\nOn the other side they come on again."},
@@ -57,18 +57,18 @@ const NOTES := [
 		"title": "Three to a bell", "text": "At every bell three keepers push. The sand would turn it without them.\n\nNobody has proposed to find out."},
 	{"kind": "look", "id": "wall", "name": "The wall", "say": "Look at the wall closely", "sub": "It is not courses", "p": Vector3(-9.9, 1.5, -23.6), "reach": 3.0, "toward": Vector3(-10.0, 1.6, -24.0), "wide": 1.0,
 		"title": "Strokes", "text": "One to a bell and five to a day; ninety-one days to a line; to a pier, a hundred years.\n\nThis is the eighth pier."},
-	{"kind": "look", "id": "lines", "name": "Two lines of sand", "say": "Look at the sand", "sub": "One goes out, the other comes back", "p": Vector3(0.3, 0.2, -17.0), "reach": 2.2, "toward": Vector3(0.3, 0.0, -17.0),
+	{"kind": "look", "id": "lines", "name": "Two lines of sand", "say": "Look at the sand", "sub": "One goes out, the other comes back", "p": Vector3(0.3, 0.2, -17.0), "reach": 2.2, "toward": Vector3(0.3, 0.0, -17.0), "plate": [-0.42, 0.02, -23.5, 0.42, -10.6],
 		"title": "Out and back", "text": "Eight go out from under the wheel, one to each niche, and eight come back.\n\nSeven come back full."},
 	{"kind": "look", "id": "packs", "name": "The packs", "say": "Look at the packs", "sub": "Eighteen", "p": Vector3(9.35, 1.3, -22.6), "reach": 3.0, "toward": Vector3(9.8, 1.4, -23.7), "wide": 1.0,
 		"title": "The day, by weight", "text": "Eighteen packs of twenty-four kilograms: that is what fell since yesterday. Tonight it goes up again, on somebody's back.\n\nThe last pack is never quite full."},
-	{"kind": "look", "id": "last", "name": "The end of the wall", "say": "Look at the last line", "sub": "It was begun this morning", "p": Vector3(-9.35, 13.4, -22.6), "reach": 2.4, "toward": Vector3(-9.8, 13.9, -23.7), "wide": 1.0,
+	{"kind": "look", "id": "last", "name": "The end of the wall", "say": "Look at the last line", "sub": "It was begun this morning", "p": Vector3(-9.35, 13.4, -22.6), "reach": 2.4, "toward": Vector3(-9.8, 13.9, -23.7), "wide": 1.0, "view": 30.0,
 		"title": "Room", "text": "There is room for three more years.\n\nSomebody has been up here with a rule, and has measured the ceiling."},
 ]
 const RIDES := [["up the ladder at the wall", Vector3(-8.15, 0.05, -19.68), Vector3(-9.53, 12.36, -23.0)]]      # (where one is carried: for the walk test)
 const HINTS := {
 	"Climb the ladder": {"kind": "use", "id": "ladder", "name": "A ladder on wheels", "sub": "It is braked with a wedge"},
 	"Climb down": {"kind": "use", "id": "down", "name": "The ladder", "sub": "Backwards is best"},
-	"Set your foot in the first print": {"kind": "use", "id": "print", "name": "A print", "sub": "There are nine"},
+	"Set a foot in the first print": {"kind": "use", "id": "print", "name": "A print", "sub": "There are nine"},
 	"Look through the eyepiece": {"kind": "use", "id": "gauge", "name": "A brass telescope on a pillar", "sub": "It looks at one thing"},
 }
 
@@ -973,7 +973,7 @@ static func _blank(k: Kit, z: Variant) -> void:
 	k.sol_box(-4.0, -0.4, -9.4, 4.0, 0.16, -3.1)
 	k.sol_box(-4.0, 0.0, -9.6, 4.0, 4.0, -9.3)
 	z.dust(Vector3(0, 3.4, -R - 4.6), Vector3(3.2, 6.0, 5.6), 260, Color(1.0, 0.96, 0.88), 0.010)
-	z.use(Vector3(0, 0.8, -R - 5.4), "Set your foot in the first print", func() -> void: z.host.call("toast", "It fits", "It would fit most people.", 7.0), {"sub": "There are nine", "reach": 2.0, "toward": Vector3(0, 0.1, -R - 5.5)})
+	z.use(Vector3(0, 0.8, -R - 5.4), "Set a foot in the first print", func() -> void: z.host.call("toast", "It fits", "It would fit most people.", 7.0), {"sub": "There are nine", "reach": 2.0, "toward": Vector3(0, 0.1, -R - 5.5), "plate": [-0.34, 0.13, -R - 5.85, 0.34, -R - 5.15]})
 
 
 # ------------------------------------------------------------------ what the keepers keep here

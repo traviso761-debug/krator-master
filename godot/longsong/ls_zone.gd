@@ -164,8 +164,14 @@ func at_hour(day: float, h: float) -> void:
 	_tick_beams()
 
 
-## as the Sanctum's, and `when`: a use that is there only while this is so
+## as the Sanctum's, and `when`: a use that is there only while this is so. (act takes the interaction's Dictionary and says whether it did anything; one that
+## takes nothing and says nothing will do)
 func use(p: Vector3, prompt: String, act: Callable, o := {}) -> Dictionary:
+	if act.get_argument_count() == 0:
+		var bare := act
+		act = func(_c: Dictionary) -> bool:
+			bare.call()
+			return true
 	if o.has("when"):
 		var w: Callable = o["when"]
 		var u: Callable = o.get("until", Callable())

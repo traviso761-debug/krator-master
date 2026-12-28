@@ -39,6 +39,9 @@ var its_scene := "res://sanctum.tscn"
 var its_plan: GDScript = Plan
 var its_sim_plan: GDScript = SimPlan
 var its_step := 0.5                           # (the flood's cells)
+var its_say := 24                      # letters said at least of what can be carried
+var its_longest := 0.6                 # metres: the longest of them
+var its_laid := "cup"                  # the one that is laid down and taken up again
 var its_not_said := "you|your|yours|player|click|quest|inventory|npc|spawn|level up|save game"
 var its_views := "res://sanctum/views.json"
 var its_notes: Dictionary = Lore.NOTES
@@ -665,7 +668,7 @@ func _things(ends := true) -> void:
 	for it: String in items:
 		var m := _model(it)
 		var b := KItemThumbs.bounds(m)
-		if str(items[it]["say"]).length() < 24 or b.size.length() < 0.02 or b.size[b.size.max_axis_index()] > 0.6 or absf(b.position.y) > 0.002:
+		if str(items[it]["say"]).length() < its_say or b.size.length() < 0.02 or b.size[b.size.max_axis_index()] > its_longest or absf(b.position.y) > 0.002:
 			bad.append("%s: says %d letters, is %s, its foot at %.4f" % [it, str(items[it]["say"]).length(), b.size, b.position.y])
 		m.free()
 	ok("everything that can be carried (%d) is drawn, stands on its own foot and has something said about it" % items.size(), bad.is_empty(), _list(bad))
@@ -741,11 +744,11 @@ func _things(ends := true) -> void:
 				bad.append("%s %s" % [id, u["name"]])
 			inv.call("remove", u["item"], int(u["n"]))
 	ok("what lies about (%d) can be taken, and is gone from where it lay" % n, bad.is_empty() and n > int(least["lies"]), _list(bad))
-	inv.call("add", _pre() + "cup", 1)
-	inv.call("remove", _pre() + "cup", 1)
-	var before := _laid("cup").size()
-	ok("a cup laid down is on the floor before one's feet, and can be taken again", bool(touch.call("put_down", _pre() + "cup", 1)) and _laid("cup").size() == before + 1
-		and absf(((_laid("cup")[-1][0] as Node3D).transform * (_laid("cup")[-1][1]["on"] as Vector3)).y - (host.call("eye_feet") as Vector3).y) < 0.4)
+	inv.call("add", _pre() + its_laid, 1)
+	inv.call("remove", _pre() + its_laid, 1)
+	var before := _laid(its_laid).size()
+	ok("a cup laid down is on the floor before one's feet, and can be taken again", bool(touch.call("put_down", _pre() + its_laid, 1)) and _laid(its_laid).size() == before + 1
+		and absf(((_laid(its_laid)[-1][0] as Node3D).transform * (_laid(its_laid)[-1][1]["on"] as Vector3)).y - (host.call("eye_feet") as Vector3).y) < 0.4)
 	_own_things()
 	# --- the keys themselves, as a hand presses them
 	if ends:

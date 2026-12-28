@@ -43,6 +43,9 @@ func _init() -> void:
 	for id: String in WALK:
 		if ResourceLoader.exists(DIR + "ls_z_%s.gd" % id):
 			its_builders[id] = DIR + "ls_z_%s.gd" % id
+	for q: String in OS.get_cmdline_user_args():      # (--try=<zone>=<script>: a room that is not in the house yet, in that zone's place)
+		if q.begins_with("--try=") and not its_builders.has(q.get_slice("=", 1)):
+			its_builders[q.get_slice("=", 1)] = q.get_slice("=", 2)
 	its_order = WALK
 	its_layer = _shared_layers()
 	its_zone = load(DIR + "ls_zone.gd")
@@ -475,7 +478,7 @@ const DEEDS := {
 func may(ring: int) -> bool:
 	if ring <= 1 or has("anywhere") or not walk_mode:
 		return true
-	if ring <= 4 and carries("ls_broom"):
+	if ring <= 4 and carries("broom"):
 		return true
 	if carrying_day():
 		return true

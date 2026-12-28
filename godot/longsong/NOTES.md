@@ -34,7 +34,7 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | 4 | `wrong`, `letter` | the Red Door; the letter that is for whoever finds it (LS-055) |
 | 5 | `vouched` | the weigh-house, or a keeper at the Warden's Gate |
 
-`ls_broom` in the bag opens rings 2 to 4 for as long as one carries it. `pan` is the pack of the day on one's back: from half past ten at
+A broom in the bag (`carries("broom")`) opens rings 2 to 4 for as long as one carries it. `pan` is the pack of the day on one's back: from half past ten at
 night until two it opens everything between the wheel and the crown. `felt` is on when one wears the hall's overshoes.
 
 ## 3. The Hall of Forty (`ls_z_hall.gd`)

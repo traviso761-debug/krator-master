@@ -25,6 +25,9 @@ func _init() -> void:
 	its_skin = []
 	its_loose = []
 	its_step = 0.25
+	its_say = 11                         # ("Still warm.")
+	its_longest = 1.6                    # (a broom)
+	its_laid = "bowl"
 	its_not_said = "player|click|quest|inventory|npc|spawn|level up|save game|the screen"
 	least = {"gaze": 200, "words": 5000, "shapes": 200, "pieces": -1, "chests": 0, "lies": 15, "parts": 10}
 
@@ -204,8 +207,35 @@ func _people() -> void:
 	super._people()
 
 
+## the rings (longsong.gd, `may`): what lets one in, how far, and that it lets one in no longer when it is gone
 func _own_things() -> void:
-	pass
+	var flags: Dictionary = (host.get("flags") as Dictionary).duplicate()
+	var hour := float(host.get("sim_hour"))
+	var walked := bool(host.get("walk_mode"))
+	host.set("walk_mode", true)
+	host.set("sim_hour", 14.0)
+	while bool(host.call("carries", "broom")):
+		host.call("hand_over", "broom")
+	host.set("flags", {})
+	ok("a stranger is let into the ward and the first ring and no farther", _rings() == [true, true, false, false, false, false], str(_rings()))
+	ok("a broom can be taken up", bool(host.call("give", "broom")) and bool(host.call("carries", "broom")))
+	ok("nobody hinders whoever is sweeping, but at the innermost", _rings() == [true, true, true, true, true, false], str(_rings()))
+	host.call("hand_over", "broom")
+	ok("the broom put away, one is a stranger again", _rings() == [true, true, false, false, false, false], str(_rings()))
+	for q: Array in [["ate", 2], ["answered", 2], ["swept", 2], ["novice", 3], ["carried", 3], ["found", 3], ["wrong", 4], ["letter", 4], ["vouched", 5]]:
+		host.set("flags", {q[0]: true})
+		ok("the deed %s opens as far as ring %d" % q, _rings().count(true) == int(q[1]) + 1, str(_rings()))
+	host.set("flags", {"pan": true})
+	ok("a pack of the day is no pass by day", _rings().count(true) == 2, str(_rings()))
+	host.set("sim_hour", 23.2)
+	ok("and at eleven at night it is one everywhere", _rings().count(true) == 6, str(_rings()))
+	host.set("flags", flags)
+	host.set("sim_hour", hour)
+	host.set("walk_mode", walked)
+
+
+func _rings() -> Array:
+	return range(6).map(func(r: int) -> bool: return bool(host.call("may", r)))
 
 
 ## (rooms of zones that are not there are not asked after)
