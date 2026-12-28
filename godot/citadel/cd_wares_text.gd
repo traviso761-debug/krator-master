@@ -134,7 +134,7 @@ static func items() -> Dictionary:
 ## [column, row from the top], and then "in": one after another. "words": what is said and what is in it come from the zone's own table (kind "open")
 const HOLDS := {
 	"court": [
-		{"at": [-67.45, 19.6], "name": "the Keeper's chest", "says": "Phials, corked and waxed, with a year on each: the water as it came in at the tower, on the first day of it. She held up two of them for me, side by side, and waited. I said the left one. She wrote it down.",
+		{"at": [-66.92, 20.19], "name": "the Keeper's chest", "says": "Phials, corked and waxed, with a year on each: the water as it came in at the tower, on the first day of it. She held up two of them for me, side by side, and waited. I said the left one. She wrote it down.",
 			"with": [["phial", 5], ["linen", 1]]},
 	],
 	"cups": [

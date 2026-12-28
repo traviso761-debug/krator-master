@@ -35,7 +35,7 @@ static func build(z: Node3D) -> void:
 	_afloat(z)
 	_keeper(z, w)
 	_mouth(z)
-	_adit(z)
+	_adit(z, w)
 	_cave(z)
 	z.set_meta("start", [Vector3(-16.8, 0.05, 28.2), -60.0])
 
@@ -651,7 +651,7 @@ static func _pin3(k: Cd, at: Vector3) -> void:
 
 
 # ------------------------------------------------------------------ the way down to it
-static func _adit(z: Node3D) -> void:
+static func _adit(z: Node3D, w: Cd) -> void:
 	var k: Cd = z.k
 	var x0 := -59.6
 	var x1 := -19.0
@@ -704,48 +704,63 @@ static func _adit(z: Node3D) -> void:
 	# the shaft and its stair
 	var s := v2(-63.5, c)
 	z.set_meta("shaft", [s, 7.0])
-	shaft(k, s, 7.0)
-	for h: float in [1.9, 5.4]:
-		z.omni(Vector3(s.x - 2.2, h, s.y), WARM, 0.8, 6.0, {"gi": 1.0})
-		k.put(Parts.stand_lamp(k, 0.34, "g.oil", "brz"), Transform3D(Basis.IDENTITY, Vector3(s.x - 2.30, h - 0.42, s.y)))
-		k.bx("cu.cm", s.x - 2.6, h - 0.50, s.y - 0.16, s.x - 2.16, h - 0.42, s.y + 0.16, 0.01)
+	shaft(w, s, 7.0, "")
+	k.flat("wa.well", Cd.ring(40, 1.19, s), WATER, true)
+	for q: Array in SHAFT_LAMPS:
+		z.lamp_under(z.omni(Vector3(s.x + cos(q[0]) * 2.36, float(q[1]) + 0.45, s.y + sin(q[0]) * 2.36), WARM, 0.9, 6.0, {"gi": 1.0, "name": "Shaft%d" % roundi(float(q[1]) * 10.0)}), WATER, FAR_BIT)
+	# what comes down of the day: through the eye in the Keeper's roof, and past the edge of her floor
+	z.lamp_under(z.area(Vector3(s.x, 6.55, s.y), Vector3.DOWN, 1.8, 1.8, COLD.lerp(Color.WHITE, 0.6), 3.0, 10.5, {"role": "day", "shadow": true, "gi": 1.0, "fog": 0.9, "spec": 0.0, "name": "ShaftDay"}), WATER, FAR_BIT)
+	z.lamp_under(z.omni(Vector3(s.x + cos(-1.6) * 1.7, 6.35, s.y + sin(-1.6) * 1.7), COLD.lerp(Color.WHITE, 0.7), 1.5, 4.2, {"role": "day", "gi": 0.5, "fog": 0.0, "spec": 0.0, "name": "ShaftRim"}), WATER, FAR_BIT)
+	z.probe(Vector3(s.x, 3.0, s.y), Vector3(5.4, 8.4, 5.4), {"interior": true, "ambc": Color(0.5, 0.6, 0.62), "ambe": 0.05, "off": Vector3(0, -2.2, 0)})
 
 
-## a round shaft in the rock, `top` high, and the stair that winds up in it round s (the Keeper's house is over it: cd_z_court_rooms.gd draws it too, for whoever looks down)
-static func shaft(k: Cd, s: Vector2, top: float) -> void:
+## a round shaft in the rock, `top` high. The stair goes up along its wall, every step with one end in the rock; the middle is left open from top to bottom, and at the bottom of it, a man's
+## height under the floor, is the sea. The last metre of the wall is limed, and one sees it as a bright bow in the black water. (The Keeper's house is over it: cd_court_keeper.gd draws the shaft
+## too, for whoever looks down while the sea is not drawn.) `water`: its stuff, "" = none
+const SHAFT_R := 2.6                     # the rock
+const SHAFT_EYE := 1.42                  # the inner ends of its steps
+const SHAFT_FROM := -0.30                # the first step, just beside the door
+const SHAFT_TURN := -TAU / 28.0
+const SHAFT_STEPS := 42
+const SHAFT_LAMPS := [[PI * 0.52, 1.45], [-1.05, 2.35], [PI * 1.12, 3.55]]      # (the angle, the height)
+static func shaft(k: Cd, s: Vector2, top: float, water: String) -> void:
 	var seg := 16
 	for j in seg:
 		var a0 := TAU * j / seg - PI / seg
 		var a1 := a0 + TAU / seg
-		var p0 := v2(cos(a0), sin(a0)) * 2.6 + s
-		var p1 := v2(cos(a1), sin(a1)) * 2.6 + s
+		var p0 := v2(cos(a0), sin(a0)) * SHAFT_R + s
+		var p1 := v2(cos(a1), sin(a1)) * SHAFT_R + s
 		var L := k.on_wall(p0, p1, s, 0.0)
 		var holes: Array = []
 		if j == 0:
 			holes.append(Cd.moved(Cd.outline("persian", 0.98, 2.2, 8), v2(L * 0.5, 0)))
-		k.skin("tuffa", 0.0, L, 0.0, top, holes, 0.0)
+		k.skin("tuffa", 0.0, L, 0.0, top - 0.95, holes, 0.0)
+		k.skin("lime.w", 0.0, L, top - 0.95, top, [], 0.0)
+		k.bx("lime.w", -0.01, top - 1.0, 0.0, L + 0.01, top - 0.94, 0.03, 0.0, "nwe")
 		k.walls_solid(L, 0.0, top, [] if j > 0 else [{"s": L * 0.5, "w": 0.98, "h": 2.2, "head": "persian"}], 0.3)
 		k.pop()
-	k.flat("wetr", Cd.ring(seg, 2.6 / cos(PI / seg), s, -PI / seg), 0.0)
+	# the floor round the well, its kerb, and the black water
+	var all := Cd.ring(seg, SHAFT_R / cos(PI / seg), s, -PI / seg)
+	for q: PackedVector2Array in Rooms.cut(all, [Cd.ring(32, 1.20, s)]):
+		k.flat("wetr", q, 0.0)
 	k.sol_floor(Cd.ring(seg, 3.0, s), 0.0)
-	var turn := -TAU / 22.0
-	var steps := 42
-	k.helix("wetr", s, 0.20, 1.55, 0.0, 0.35, turn, top / steps, steps, {"thick": 0.24, "per": 3})
-	k.helix_head("wetr", s, 0.20, 1.70, top, 0.35 + turn * steps, turn * 2.6, {"thick": 0.18})
-	var e := Vector2.from_angle(0.35 + turn * (steps + 2.6))      # (across its end a rail, to where the one round the hole begins)
-	k.handrail("iron", PackedVector3Array([Vector3(s.x + e.x * 0.22, top, s.y + e.y * 0.22), Vector3(s.x + e.x * 1.86, top, s.y + e.y * 1.86)]), 0.55, 0.016)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(s.x, 0, s.y)))
-	k.lathe("old.d", PackedVector2Array([v2(0.21, 0.0), v2(0.21, top + 1.0), v2(0.26, top + 1.04), v2(0.0, top + 1.2)]), 20)
-	k.sol_cyl(Vector3.ZERO, 0.21, top + 1.0)
+	k.lathe("old.d", PackedVector2Array([v2(1.38, 0.0), v2(1.37, 0.40), v2(1.33, 0.44), v2(1.20, 0.44), v2(1.17, 0.40), v2(1.17, WATER - 0.02)]), 40)
+	k.sol_cyl(Vector3.ZERO, 1.38, 0.95)
 	k.pop()
-	k.helix_guard(s, 1.55, 1.0, 0.0, 0.35, turn, top / steps, 3, steps - 1)
-	var rail := PackedVector3Array()
-	for j in steps * 2 - 4:
-		var th := 0.35 + turn * j * 0.5
-		rail.append(Vector3(s.x + cos(th) * 1.50, top / steps * (j * 0.5 + 0.5) + 0.92, s.y + sin(th) * 1.50))
-		if j % 4 == 0:
-			k.tube("brz", PackedVector3Array([rail[-1] - Vector3(0, 0.92, 0), rail[-1]]), 0.013, 6)
-	k.tube("rope", rail, 0.019, 8)
+	if water != "":
+		k.flat(water, Cd.ring(40, 1.19, s), WATER, true)
+	# the stair
+	var rise := top / SHAFT_STEPS
+	k.helix("wetr", s, SHAFT_EYE, SHAFT_R + 0.06, 0.0, SHAFT_FROM, SHAFT_TURN, rise, SHAFT_STEPS, {"thick": 0.17, "per": 3})
+	k.helix_guard(s, SHAFT_EYE + 0.04, 1.0, 0.0, SHAFT_FROM, SHAFT_TURN, rise, 0, SHAFT_STEPS, 1)
+	k.helix_rail("iron", s, SHAFT_EYE + 0.04, 0.0, SHAFT_FROM, SHAFT_TURN, rise, 0, SHAFT_STEPS - 1, 0.92, 2, 0.017)
+	# lamps where the stair does not pass over them: beside the door, and twice on the way
+	for q: Array in SHAFT_LAMPS:
+		k.push(Cd.facing_in(q[0], q[1], SHAFT_R, s))
+		k.bx("cu.cm", -0.16, -0.08, 0.0, 0.16, 0.0, 0.30, 0.01)
+		k.put(Parts.stand_lamp(k, 0.34, "g.oil", "brz"), Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.17)))
+		k.pop()
 
 
 # ------------------------------------------------------------------ the caverns

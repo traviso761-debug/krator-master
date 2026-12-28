@@ -145,10 +145,10 @@ const PEOPLE := [
 		"*": "8.10 EAT; 9.10 FREE harem.first+harem.court.dice+harem.winter; 12.40 EAT; 13.40 FREE harem.first; 16 FREE harem.court.dice+harem.winter+night.nooks; 18.40 EAT; 19.40 FREE harem.first; 21.50 SLEEP",
 		"5": "8.10 EAT; 9.10 FREE harem.first+harem.winter; 12.40 EAT; 13.40 REST; 24.20 SLEEP"}],
 	["consort.second", "the second consort", 1, "f", "consort", "harem.second", "harem", 0.0, {
-		"*": "8.10 EAT; 9.10 FREE harem.second+harem.winter+harem.vision; 12.40 EAT; 13.40 FREE harem.second; 15.50 FREE harem.school.music+harem.court.dice+night.swing; 18.40 EAT; 19.40 FREE harem.second; 21.50 SLEEP",
+		"*": "8.10 EAT; 9.10 FREE harem.second+harem.winter+harem.vision; 12.40 EAT; 13.40 FREE harem.winter.chairs; 15.10 FREE harem.second; 15.50 FREE harem.school.music+harem.court.dice+night.swing; 18.40 EAT; 19.40 FREE harem.second; 21.50 SLEEP",
 		"5": "8.10 EAT; 9.10 FREE harem.second+harem.winter; 12.40 EAT; 13.40 REST; 24.20 SLEEP"}],
 	["prince", "one of the three princes", 3, "m", "prince", "harem.princes", "harem", 0.1, {
-		"*": "7 EAT; 8 WORK harem.princes.desks; 11.30 FREE harem.princes+harem.vision; 12.40 EAT; 13.40 FREE night.nooks+night.walk+harem.princes+harem.court; 18 EAT; 19 FREE harem.princes; 20.40 SLEEP",
+		"*": "7 EAT; 8 WORK harem.princes.desks; 11.30 FREE harem.princes+harem.vision; 12.40 EAT; 13.30 WORK harem.princes.drill; 15.20 FREE night.nooks+night.walk+harem.court; 18 EAT; 19 FREE harem.princes; 20.40 SLEEP",
 		"5": "7 EAT; 8 WORK harem.princes.desks; 11.30 FREE harem.princes; 12.40 EAT; 13.40 REST; 23.50 SLEEP",
 		"6": "8 EAT; 9 FREE harem.princes+harem.winter; 13.50 EAT; 14.50 FREE night.nooks+night.walk+harem.princes; 18 EAT; 19 FREE harem.princes; 20.40 SLEEP"}],
 	["lodge", "a chamberlain of the lodge", 2, "f", "lady", "harem.lodge", "harem", 0.2, {
@@ -168,13 +168,14 @@ const PEOPLE := [
 	["headcook", "the head cook", 1, "", "cook", "under.men", "kitchen", 0.5, {
 		"*": "5.10 WORK kitchen.fires; 8.30 EAT; 9.10 WORK kitchen.table+kitchen.sweet+kitchen.small*50; 13.20 EAT; 14 REST under.men.stove; 16.20 WORK kitchen.fires+kitchen.table*70; 20 EAT; 21.20 SLEEP"}],
 	["cook.early", "a cook, of the early fires", 3, "", "cook", "under.men", "kitchen", 0.6, {
-		"*": "5 WORK kitchen.fires; 8.20 EAT; 9 WORK kitchen.table; 13 EAT; 14.10 FREE ~men; 18.20 EAT hall; 19.10 FREE ~men; 20.20 SLEEP"}],
+		"*": "5 WORK kitchen.fires; 8.20 EAT; 9 WORK kitchen.fires+kitchen.table*60; 13 EAT; 14.10 FREE ~men; 18.20 EAT hall; 19.10 FREE ~men; 20.20 SLEEP"}],
 	["cook.late", "a cook, of the evening fires", 2, "", "cook", "under.men", "kitchen", 0.6, {
-		"*": "7.40 EAT hall; 9 WORK kitchen.table; 13.10 EAT; 13.50 WORK kitchen.oven+kitchen.small*80; 16.40 WORK kitchen.fires; 20.10 EAT; 21.40 SLEEP"}],
+		"*": "7.40 EAT hall; 9 WORK kitchen.table+kitchen.fires*50; 13.10 EAT; 13.50 WORK kitchen.oven+kitchen.fires*60+kitchen.small*80; 16.40 WORK kitchen.fires; 20.10 EAT; 21.40 SLEEP"}],
 	["scullion.m", "a scullion", 3, "m", "scullion", "under.men", "kitchen", 0.7, {
-		"*": "5.20 WORK kitchen.oven+kitchen.pans*60; 8.40 EAT; 9.20 WORK kitchen.wash+kitchen.small*90; 13.40 EAT; 14.40 FREE ~men; 17.20 WORK kitchen.pans+kitchen.wash*80; 20.40 EAT; 21.50 SLEEP"}],
+		"*": "5.20 WORK kitchen.oven+kitchen.pans*60; 8.40 EAT; 9.20 WORK kitchen.spit*95+kitchen.wash+kitchen.small*90; 13.10 EAT; 13.50 WORK kitchen.wash; 15.30 FREE ~men; 17.20 WORK kitchen.spit*95+kitchen.pans+kitchen.wash*80; 20.40 EAT; 21.50 SLEEP"}],
 	["traybearer", "a bearer of trays", 6, "", "bearer", "under.men", "hall", 0.8, {
-		"*": "5.50 WORK kitchen.trays; 8.50 EAT; 9.50 FREE under.men.wash+under.hall.stand; 10.50 WORK kitchen.trays; 13.50 EAT; 14.40 FREE ~men; 16.50 WORK kitchen.trays; 20 EAT; 21.20 SLEEP"}],
+		"*": "5.50 WORK kitchen.trays; 8.50 EAT; 9.50 FREE under.men.wash+under.hall.stand; 10.50 WORK kitchen.trays; 13.50 EAT; 14.40 FREE ~men; 16.50 WORK kitchen.trays; 20 EAT; 21.20 SLEEP",
+		"3": "5.50 WORK kitchen.trays; 8.50 EAT; 9.50 FREE under.men.wash+under.hall.stand; 10.50 WORK kitchen.trays; 13.50 EAT; 14.40 FREE ~men; 16.10 WORK feast.line+feast.hoist*30+kitchen.trays*50; 20 EAT; 21.20 SLEEP"}],
 	["storekeeper", "the keeper of the larders", 1, "", "clerk", "under.men", "kitchen", 0.3, {
 		"*": "5.50 EAT hall; 6.40 WORK kitchen.store; 11.30 EAT; 12.10 WORK kitchen.store; 17 FREE ~men; 18.30 EAT hall; 19.20 FREE ~men; 21 SLEEP"}],
 	["taster", "who eats first", 1, "m", "clerk", "town", "town", 0.1, {
@@ -232,7 +233,7 @@ const PEOPLE := [
 		"6": "7 PACK; 8 FREE ~women; 11.40 EAT; 13 FREE ~out; 17.20 EAT; 18.50 FREE ~women; 20.50 SLEEP"}],
 	["server", "who serves at the tables", 4, "f", "maid", "under.women", "hall", 0.5, {
 		"*": "6 PACK; 7.20 WORK feast.servery+feast.rub*70; 11 EAT; 12 WORK feast.servery+spine.mend+feast.rub*70; 15.40 FREE spine.talk+cups.court; 17.10 EAT; 18.40 FREE ~women; 21 SLEEP",
-		"3": "6 PACK; 8.20 WORK feast.servery; 12 EAT; 13 WORK feast.servery; 16.50 EAT; 22.20 SLEEP", "5": "7 PACK; 8 FREE ~women; 11.20 EAT; 14.20 WORK dome.servery; 17.40 EAT dome@dome.servery; 26 SLEEP",
+		"3": "6 PACK; 8.20 WORK feast.servery; 12 EAT; 13 WORK feast.servery; 15.20 EAT; 16.10 WORK feast.servery+feast.line*50; 22.20 SLEEP", "5": "7 PACK; 8 FREE ~women; 11.20 EAT; 14.20 WORK dome.servery; 17.40 EAT dome@dome.servery; 26 SLEEP",
 		"6": "9.30 PACK; 10.10 FREE ~women; 12.20 EAT; 13 FREE ~out; 17.10 EAT; 18.40 FREE ~women; 21 SLEEP"}],
 	["cook.f", "a cook", 3, "f", "cook", "under.women", "kitchen", 0.6, {
 		"*": "5.40 WORK kitchen.small+kitchen.table*90; 9 EAT; 9.40 WORK kitchen.small+kitchen.table*70; 13.10 EAT; 14 FREE kitchen.stand+spine.talk; 15.40 WORK kitchen.small; 17.40 EAT; 19 FREE ~women; 20.40 SLEEP"}],
@@ -306,13 +307,13 @@ const PEOPLE := [
 	["envoy.iron", "of the Iron Republic's embassy", 2, "", "envoy.iron", "envoys.iron", "envoys", 0.0, {
 		"*": "7 EAT; 8.10 WORK envoys.iron; 10.30 FREE waiting.felt+rills.walk; 12.30 EAT; 13.40 FREE rills.benches+envoys.porch+night.walk; 17 REST envoys.iron; 18.40 EAT; 19.40 FREE envoys.hall+envoys.porch; 22 SLEEP", "5": "7.30 EAT; 8.40 WORK envoys.iron; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
 	["envoy.yuni", "of the Emir of Yuni's embassy", 2, "", "envoy.yuni", "envoys.school", "envoys", 0.0, {
-		"*": "7.40 EAT; 8.40 FREE envoys.school+envoys.porch; 10.30 FREE waiting.glass+waiting.cabinet; 12.30 EAT; 13.40 FREE rills.walk+envoys.hall+rills.benches; 17 FREE envoys.porch; 18.40 EAT; 19.40 FREE envoys.hall+envoys.school; 22 SLEEP", "5": "7.30 EAT; 8.40 FREE envoys.school; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
+		"*": "7.40 EAT; 8.40 FREE envoys.school+envoys.porch; 10.30 FREE waiting.glass+waiting.cabinet; 12.30 EAT; 13.40 REST; 15.40 FREE rills.walk+envoys.school+rills.benches; 17 FREE envoys.porch; 18.40 EAT; 19.40 FREE envoys.hall+envoys.school; 22 SLEEP", "5": "7.30 EAT; 8.40 FREE envoys.school; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
 	["historian", "a monk of the Historians, from Longsong", 1, "", "historian", "envoys.monk", "envoys", 0.0, {
 		"*": "5 WORK envoys.monk; 6.50 EAT; 8.20 FREE divan.readers; 12.40 EAT; 14 FREE temple.door+forest.walk+rills.walk; 17 REST envoys.monk; 18.40 EAT; 19.40 REST envoys.monk; 21 SLEEP", "5": "5 WORK envoys.monk; 6.50 EAT; 8.20 FREE divan.readers; 12.40 EAT; 14 REST; 25.20 SLEEP"}],
 	["guest.dalab", "from Dalab, who sleeps by day", 2, "", "envoy", "envoys.god", "envoys", 0.0, {
 		"*": "6.40 EAT; 7.30 SLEEP; 15.30 FREE envoys.god+envoys.porch; 18.40 EAT; 19.40 FREE envoys.hall+rills.walk; 22 FREE night.walk+night.nooks+rills.walk; 25.30 FREE forest.lie+envoys.porch+rills.benches; 29 FREE envoys.porch", "5": "6.40 EAT; 7.30 SLEEP; 15.30 FREE envoys.porch; 16.50 EAT; 25.20 FREE envoys.porch+rills.benches; 29 FREE envoys.porch"}],
 	["guest.voth", "from Voth, about a matter of spoons", 2, "", "envoy", "envoys.voth", "envoys", 0.0, {
-		"*": "7.20 EAT; 8.30 FREE envoys.voth; 10.20 FREE waiting.tile+waiting.cabinet; 12.30 EAT; 13.40 FREE rills.benches+envoys.hall; 15.40 FREE night.walk+court.iwan.w; 18.40 EAT; 19.40 FREE envoys.voth+envoys.hall; 22 SLEEP", "5": "7.30 EAT; 8.40 FREE envoys.voth; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
+		"*": "7.20 EAT; 8.30 FREE envoys.voth; 10.20 FREE waiting.tile+waiting.cabinet; 12.30 EAT; 13.40 FREE envoys.voth; 14.50 FREE rills.benches+envoys.hall; 15.40 FREE night.walk+court.iwan.w; 18.40 EAT; 19.40 FREE envoys.voth+envoys.hall; 22 SLEEP", "5": "7.30 EAT; 8.40 FREE envoys.voth; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
 	["housefolk", "of the Envoys' house", 4, "", "maid", "envoys.back", "envoys", 0.4, {
 		"*": "5.10 EAT; 5.50 WORK envoys.sand+envoys.pantry+envoys.pot*60; 11.30 EAT; 12.20 WORK envoys.horns+envoys.pantry+envoys.hall*60; 16 FREE envoys.porch+rills.benches; 18 EAT; 18.40 WORK envoys.horns+envoys.pantry; 20.40 SLEEP"}],
 
@@ -386,7 +387,7 @@ const AFFAIRS := [
 	[3, 17.8333, 21.0, "Dinner in the Hall of the Two Horns", {"sultan": "EAT feast@feast.sun", "litterman": "WORK feast.balcony", "vizier": "EAT feast@feast.high", "treasurer": "EAT feast@feast.high", "sealkeeper": "EAT feast@feast.high", "chamberlain": "EAT feast@feast.high", "envoy.iron": "EAT feast@feast.high",
 		"envoy.yuni": "EAT feast@feast.high", "historian": "EAT feast@feast.tables", "guest.voth": "EAT feast@feast.tables", "guest.dalab": "EAT feast@feast.tables", "ledger": "EAT feast@feast.tables", "secretary": "EAT feast@feast.tables", "sealclerk": "EAT feast@feast.tables", "librarian": "EAT feast@feast.tables",
 		"petclerk": "EAT feast@feast.tables", "merchant": "EAT feast@feast.tables", "physician": "EAT feast@feast.tables", "server": "WORK feast.serve", "traybearer:0": "WORK feast.line", "traybearer:1": "WORK feast.line", "usher.m:0": "DUTY feast.staffs", "usher.m:1": "DUTY feast.staffs",
-		"guard.b:0": "DUTY feast.guards", "guard.b:1": "DUTY feast.guards", "mistress": "WORK feast.music", "damsel:0": "WORK feast.music", "damsel:1": "WORK feast.music", "damsel:2": "WORK feast.music", "damsel:3": "WORK feast.music", "damsel:4": "WORK feast.music"}],
+		"guard.b:0": "DUTY feast.guards", "guard.b:1": "DUTY feast.guards", "mistress": "WORK feast.music", "damsel:0": "WORK feast.music", "damsel:1": "WORK feast.music", "damsel:2": "WORK feast.music", "damsel": "WORK feast.dance", "monk:0": "WORK feast.blow", "monk:1": "WORK feast.blow"}],
 	[4, 6.8333, 8.1667, "The muster", {"stable": "WORK guard.drill", "guard.d": "WORK guard.drill", "armourer": "DUTY guard.butts"}],
 	[4, 8.0, 12.0, "Market at the Gate of Loads", {"merchant": "WORK yard.balance", "laundress:0": "FREE yard.market", "child.lamp": "FREE yard.market", "confectioner:0": "FREE yard.market", "scullion.f:0": "FREE yard.market", "maid.wheel:0": "FREE yard.market", "buyer:0": "FREE yard.market", "buyer:1": "FREE yard.market", "buyer:2": "FREE yard.market", "buyer:3": "FREE yard.market"}],
 	[4, 13.0, 17.0, "The reading of the ledger", {"vizier": "WORK vizier.ledgers.aloud", "secretary": "DUTY vizier.ledgers.below"}],

@@ -5,12 +5,12 @@ extends RefCounted
 
 ## what has no shape one could draw a line round, a floor, a wall, a view, the light: it is marked where it is, and that is all
 const BARE := {
-	"court": "stone blank hop tree.# portal.# iwan.# bluewall.# company.wall company.roof",
+	"court": "stone blank hop tree.# portal.# iwan.# bluewall.# company.wall company.roof keeper.sea keeper.quiet keeper.eye keeper.shaft",
 	"gate": "beast.# lake tongue face sleeper throat kiosk.# walk.#",
 	"talar": "tree.# stair makers.# nine eight ceiling lip",
 	"decree": "reign.# floor steps train screens back net @Draw@a@finger@along@the@threads",
 	"waiting": "panes tiles spoons",
-	"feast": "floor horns tracks green",
+	"feast": "floor horns tracks green feathers",
 	"spine": "window crossing river tiles town woman sea dark",
 	"wheel": "water mirrors body",
 	"sultan": "ring stars year",
@@ -25,8 +25,8 @@ const BARE := {
 	"ice": "stair eclipse",
 	"harem": "court.white lodge.track golden.worn school.holes school.posts valide.ring valide.tent night.floor night.line first.room second.room vision.walls vision.arches winter.water winter.drops winter.leaf winter.ways winter.reeds",
 	"sea": "fall staff line queen columns lamps",
-	"temple": "cells wipes shaft floor eyes yard drums",
-	"envoys": "front.god front.school front.voth front.wet opening ancestors lines back.ceiling school.paint school.wall school.coins wet.pool wet.bed god.pane",
+	"temple": "cells wipes blocks shaft floor eyes yard drums",
+	"envoys": "front.god front.school front.voth front.wet opening ancestors lines back.ceiling school.paint school.wall school.ceiling voth.ring school.coins wet.pool wet.bed god.pane",
 	"guard": "stable.walls ring grass arms.missing",
 	"mint": "board thread counter pay strong.vault strong.end press.strips office.notes",
 	"seals": "wax.flood maps.lines maps.table maps.snow vault",
@@ -159,7 +159,7 @@ const H := {
 		"voth.sun": {"box": [11.1, 0.5, 20.2, 15.1, 4.6, 20.98]},
 		"swords": {"like": "part sword", "r": 3.0},
 		"slippers": {"like": "part env_slippers", "r": 2.4},
-		"horns": {"like": "part env_lily", "r": 6.0},
+		"horns": {"like": "part env_horn_", "r": 7.0},
 	},
 	"guard": {
 		"tails": {"like": "horsehair", "r": 4.0},

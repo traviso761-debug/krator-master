@@ -23,6 +23,9 @@ uniform vec3 tint = vec3(0.86, 0.80, 0.65);
 uniform vec3 rubric = vec3(0.30, 0.030, 0.022);
 uniform float tile = 0.9;
 uniform float spec = 0.18;
+uniform float rough = 0.86;
+uniform float ink_k = 1.0;                                 // how much of it is left (cd_temple_works.gd: a block that has printed for twelve years)
+uniform float alike = 0.0;                                 // not 0: every sheet has the same text, printed as they are from one block
 varying flat float who;
 
 float h3(float a, float b, float c) {
@@ -86,7 +89,7 @@ void fragment() {
 	vec2 gx = dFdx(UV) * k;
 	vec2 gy = dFdy(UV) * k;
 	float a_px = max(max(length(vec2(gx.x, gy.x)), length(vec2(gx.y, gy.y))), 1e-6);      // metres to a pixel, the longer way
-	float seed = pid * 7.0 + who;
+	float seed = alike > 0.0 ? alike : pid * 7.0 + who;
 	float w = size.x - edge.x - edge.z;
 	float x = p.x - edge.x;
 	float y = p.y - edge.y;
@@ -157,12 +160,12 @@ void fragment() {
 	vec2 on = p + vec2(h3(seed, 1.0, 1.0), h3(seed, 2.0, 1.0)) * tile;
 	vec3 sheet = texture(alb, on / tile).rgb * tint;
 	bool new_ = kind != 1 || ln >= last - fresh;
-	ink = clamp(ink * mix(1.55, 1.12, clamp(high / a_px / 14.0, 0.0, 1.0)), 0.0, 1.0);      // (a broad pen: from a step away the strokes are thinner than a point of the picture)
+	ink = clamp(ink * mix(1.55, 1.12, clamp(high / a_px / 14.0, 0.0, 1.0)), 0.0, 1.0) * ink_k;      // (a broad pen: from a step away the strokes are thinner than a point of the picture)
 	vec3 c = mix(sheet, mix(new_ ? vec3(0.012, 0.010, 0.010) : vec3(0.046, 0.029, 0.018), rubric, red), ink * (new_ ? 0.94 : 0.88));
 	c = mix(c, vec3(0.016), clamp(set, 0.0, 1.0) * 0.85);
 	c = mix(c, vec3(0.055, 0.045, 0.035), line * 0.7);
 	c = mix(c, rubric, clamp(seal, 0.0, 1.0) * 0.85);
 	ALBEDO = c;
-	ROUGHNESS = 0.86;
+	ROUGHNESS = rough;
 	SPECULAR = spec;
 }

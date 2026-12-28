@@ -147,6 +147,17 @@ func put(key: String, p: Vector3, yaw := INF, s := 1.0) -> void:
 		body.append([p, 0.16 + 0.22 * size, 2.6])
 
 
+## a plant in a narrow strip before a wall: pressed flat against it to a share `flat` of its breadth, and it leans away from it (`off`: the wall's outward side, in the plan)
+## by `lean` metres for each metre of its height
+func pressed(key: String, p: Vector3, off: Vector2, s := 1.0, flat := 0.24, lean := 0.10) -> void:
+	put(key, p, INF, s)
+	var l: Array = at[key]
+	var t: Transform3D = l[-1]
+	var n := Vector3(off.x, 0.0, off.y).normalized()
+	var press := Basis(Vector3.RIGHT - n * n.x * (1.0 - flat), Vector3.UP + n * lean, Vector3.BACK - n * n.z * (1.0 - flat))
+	l[-1] = Transform3D(press * t.basis, t.origin)
+
+
 ## what climbs along a line on a wall: `green` leaves with blossoms of `key` among them, wide metres broad, thickest in the middle of its way. fr: the wall's frame
 ## (its z out of the wall), line: in the wall's own x and y
 func climb(fr: Transform3D, line: PackedVector2Array, wide: float, key: String, o := {}) -> void:
@@ -667,6 +678,8 @@ func build(parent: Node3D, layers: int, solid: CollisionObject3D = null, far := 
 						n.add_to_group("no_twin")      # (cd_twin.gd: too small to be seen in the water)
 					if part[1] != null:
 						n.material_override = part[1]
+					if DisplayServer.get_name() == "headless":
+						n.set_meta("stand", L)      # (without a picture a MultiMesh forgets where its plants stand: tools/leaves_in.gd)
 					n.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 					n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if part[2] else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					var fx := far if CARDS.has(key) else 1.0      # (a flower bed seen from a window needs it, a tree does not)

@@ -16,6 +16,8 @@ const Roofs := preload("res://citadel/cd_roofs.gd")
 const Envoys := preload("res://citadel/cd_z_envoys.gd")
 const Abroad := preload("res://citadel/cd_envoys_rooms.gd")
 const Hearth := preload("res://citadel/cd_envoys_hearth.gd")
+const Clay := preload("res://citadel/cd_envoys_clay.gd")
+const Voth := preload("res://citadel/cd_envoys_voth.gd")
 
 const AT := Vector3(-181.0, 0.4, 145.0)
 const G := -0.3                          # the walls' foot, in the citadel's own height
@@ -146,7 +148,7 @@ static func _porch(z: Node3D, k: Cd) -> void:
 # ------------------------------------------------------------------ the north range's roof
 static func _north(z: Node3D, k: Cd) -> void:
 	var holes: Array = []
-	for q: Array in Abroad.COINS:
+	for q: Array in Clay.COINS:
 		holes.append(Cd.ring(20, float(q[2]) + 0.02, v2(q[0], q[1])))
 	for q: PackedVector2Array in Rooms.cut(Cd.rect2(-21.3, -21.3, 18.3, -7.6), holes):
 		k.flat("clay", q, DECK, true)
@@ -160,8 +162,17 @@ static func _north(z: Node3D, k: Cd) -> void:
 	for q: Array in [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]:
 		k.bx("fe", x + float(q[0]) - 0.025, DECK + 4.1, -20.28 + float(q[1]) - 0.025, x + float(q[0]) + 0.025, DECK + 4.42, -20.28 + float(q[1]) + 0.025, 0.0)
 	k.taper("fe", Cd.rect2(x - 0.48, -20.76, x + 0.48, -19.80), DECK + 4.42, Cd.rect2(x - 0.05, -20.33, x + 0.05, -20.23), DECK + 4.72, {})
+	# over the way to the kitchen a slit of glass, as long as it is, tilted to the light
+	for q: Array in [[6.52, 6.60, 0.10], [7.06, 7.14, 0.42]]:
+		k.sb("cu.sl", q[0], DECK, -20.98, q[1], DECK + float(q[2]), -8.42, 0.012)
+	for zz: float in [-20.98, -8.50]:
+		k.prism("cu.sl", PackedVector2Array([v2(6.60, zz), v2(7.06, zz), v2(7.06, zz + 0.08), v2(6.60, zz + 0.08)]), DECK, DECK + 0.12)
+	k.quad("gl.frost.o", Vector3(6.58, DECK + 0.11, -20.94), Vector3(6.58, DECK + 0.11, -8.46), Vector3(7.08, DECK + 0.43, -8.46), Vector3(7.08, DECK + 0.43, -20.94), Vector3(-0.54, 0.84, 0.0))
+	for i in 14:
+		var w := lerpf(-20.94, -8.46, i / 13.0)
+		k.tube("fe.w", PackedVector3Array([Vector3(6.57, DECK + 0.115, w), Vector3(7.09, DECK + 0.445, w)]), 0.014, 5)
 	# Yuni: seven pipes of clay, their mouths to the noon
-	for q: Array in Abroad.COINS:
+	for q: Array in Clay.COINS:
 		k.push(Transform3D(Basis.IDENTITY, Vector3(q[0], DECK - 0.02, q[1])))
 		k.put(_cowl(k, q[2]), Transform3D.IDENTITY)
 		k.sol_cyl(Vector3.ZERO, float(q[2]) + 0.14, 1.2)
@@ -234,10 +245,15 @@ static func _south(z: Node3D, k: Cd) -> void:
 		var p := P + v2(cos(a), sin(a) * 1.35) * d
 		if p.x > -3.3 and p.x < 6.6 and p.y > 8.6 and p.y < 21.0:
 			g.put(["fern", "mondo", "fern", "tussock"][i % 4], AT + Vector3(p.x, DECK + 0.10, p.y), INF, 0.45 + 0.05 * (i % 5))
-	# Voth: a drum, black, and a lid on it
-	k.push(Transform3D(Basis.IDENTITY, Vector3(13.1, DECK, 14.6)))
-	k.lathe("basp", PackedVector2Array([v2(3.10, 0.0), v2(3.10, 0.16), v2(2.86, 0.22), v2(2.86, 1.02), v2(2.96, 1.10), v2(2.96, 1.16), v2(0.0, 1.16)]), 72)
-	k.lathe("gbeat", PackedVector2Array([v2(2.62, 1.16), v2(2.66, 1.20), v2(2.58, 1.25), v2(1.7, 1.36), v2(0.8, 1.42), v2(0.0, 1.44)]), 72)
+	# Voth: a drum, black, a ring of glass round its top, and a lid of gilt that lets in no more than that
+	k.push(Transform3D(Basis.IDENTITY, Vector3(Voth.M.x, DECK, Voth.M.y)))
+	k.lathe("basp", PackedVector2Array([v2(3.10, 0.0), v2(3.10, 0.16), v2(2.86, 0.22), v2(2.86, 0.30), v2(2.74, 0.30)]), 72)
+	k.lathe("gl.frost.o", PackedVector2Array([v2(2.76, 0.30), v2(2.76, 0.96)]), 72)
+	for i in 24:
+		var a := TAU * (i + 0.5) / 24.0
+		k.tube("fe.w", PackedVector3Array([Vector3(cos(a) * 2.78, 0.28, sin(a) * 2.78), Vector3(cos(a) * 2.78, 0.98, sin(a) * 2.78)]), 0.018, 5)
+	k.lathe("basp", PackedVector2Array([v2(2.74, 0.96), v2(2.90, 0.96), v2(2.98, 1.02), v2(2.98, 1.10), v2(2.80, 1.14)]), 72)
+	k.lathe("gbeat", PackedVector2Array([v2(2.82, 1.13), v2(2.80, 1.18), v2(2.1, 1.30), v2(1.2, 1.40), v2(0.0, 1.44)]), 72)
 	k.sol_cyl(Vector3.ZERO, 2.9, 1.2)
 	k.pop()
 	# the Lizardmen: slats of bamboo, and the bath's breath between them

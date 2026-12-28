@@ -16,8 +16,8 @@ const Kitchen := preload("res://citadel/cd_z_kitchen.gd")
 const Old := preload("res://citadel/cd_old.gd")
 const Arms := preload("res://citadel/cd_guard_arms.gd")
 const Small := preload("res://citadel/cd_vizier_ledgers.gd")      # (its candles, ink-pots and chairs)
-const Sea := preload("res://citadel/cd_z_sea.gd")
 const Company := preload("res://citadel/cd_court_company.gd")
+const Keeper := preload("res://citadel/cd_court_keeper.gd")
 const DAY := Color(0.97, 0.965, 1.0)
 const TALLOW := Color(1.0, 0.87, 0.68)
 const FIRE := Color(1.0, 0.77, 0.52)
@@ -38,7 +38,6 @@ const EAR := 1.18
 const RING := Vector2(63.4, -28.0)
 const AWAY := 2.05
 # the Keeper's shaft, and what the sea has written over it (cd_tide.gdshader has the same numbers)
-const SHAFT := Vector2(-63.5, 18.4)
 const BEAT := 0.060
 
 
@@ -49,7 +48,7 @@ static func v2(x: float, y: float) -> Vector2:
 static func build(z: Node3D) -> void:
 	_clerks(z)
 	Company.draw(z)
-	_keeper(z)
+	Keeper.draw(z)
 	_iwan(z, -1.0)
 	_iwan(z, 1.0)
 	_lung(z)
@@ -345,139 +344,6 @@ static func _sorter(z: Node3D, k: Cd) -> void:
 			z.host.sound("wood_creak", z.to_global(c), -4.0)
 		return true, {"reach": 2.2, "sub": "It decides which ministry a petition goes to."})
 	z.thing({"id": "court.sorter", "p": c + Vector3(0.0, 0.5, 0.0), "kind": "look", "reach": 2.8})
-
-
-# ------------------------------------------------------------------ the Keeper of Waters
-## how deep the sea breathes at an hour (counted from the first), -1 to 1: the line on her walls (cd_tide.gdshader)
-static func tide(hours: float) -> float:
-	var t := hours / 12.0
-	return (sin(TAU * fposmod(t, 1.0)) + 0.42 * sin(TAU * fposmod(t * 1.0345 + 0.19, 1.0)) + 0.20 * sin(TAU * fposmod(t * 0.5 + 0.06, 1.0))) / 1.62
-
-
-static func _keeper(z: Node3D) -> void:
-	var k: Cd = z.k
-	var c := SHAFT
-	var frame := {"head": "persian", "orders": [[0.10, -0.02, DARK]], "rev": LIME, "deep": 0.42, "fill": "ja.w", "fill_d": 0.36, "y": 1.7, "w": 1.2, "h": 2.1, "lamp": [DAY, 3.4, 11.0, 0.5]}
-	var r := Rooms.dress(z, "court.keeper", {"bands": [[0.0, 0.10, "old.d", 0.02], [0.10, 0.78, "oak.d", 0.012], [0.78, 0.82, DARK, 0.03], [0.82, 4.50, "tide"], [4.50, 9.0, LIME]], "door": {"w": FRAME},
-		"wall_h": 4.6, "ceil": {"k": "beams", "beam": DARK, "bracket": DARK, "gold": DARK, "gap": 1.45, "board": "wd.#1f4d59", "h": 0.24, "w": 0.17}},
-		{"win": {3: [frame.merged({"x": -2.6}), frame.merged({"x": 2.6})]}})
-	# the floor, and the shaft in the middle of it: the light in the room comes up out of it
-	var hole := Cd.ring(48, 1.72, c)
-	for q: PackedVector2Array in Rooms.cut(r["poly"], [hole]):
-		k.flat("floorw", q, 0.0)
-	for q: PackedVector2Array in Rooms.cut(Cd.rect2(c.x - 4.6, c.y - 5.1, c.x + 4.6, c.y + 5.1), [Cd.ring(12, 1.72, c)]):
-		k.sol_floor(q, 0.0)
-	k.lathe_at("old.d", c, PackedVector2Array([v2(2.02, 0.0), v2(2.0, 0.035), v2(1.76, 0.035), v2(1.70, 0.015), v2(1.70, -0.5)]), 48)
-	var rail := PackedVector3Array()
-	for j in 45:      # (the stair comes up on the south-east, and there it is open)
-		var th := 1.35 + (TAU - 1.15) * j / 44.0
-		rail.append(Vector3(c.x + cos(th) * 1.86, 0.95, c.y + sin(th) * 1.86))
-		if j % 4 == 0:
-			k.tube("iron", PackedVector3Array([rail[-1] - Vector3(0, 0.92, 0), rail[-1]]), 0.012, 6)
-			if j < 44:
-				var t2 := 1.35 + (TAU - 1.15) * (j + 2) / 44.0
-				k.sol_cyl(Vector3(c.x + cos(t2) * 1.86, 0.0, c.y + sin(t2) * 1.86), 0.27, 1.0)
-	k.tube(OAK, rail, 0.022, 8, true)
-	var down: Cd = z.stand_in("sea")
-	down.push(Transform3D(Basis.IDENTITY, Vector3(0, -7.0, 0)))
-	Sea.shaft(down, c, 7.0)
-	down.pop()
-	down.cols.clear()
-	z.omni(Vector3(c.x + 1.9, -5.6, c.y), Color(0.52, 0.80, 0.88), 3.4, 9.0, {"gi": 0.8, "flick": 0.10, "spec": 0.3})
-	z.spot(Vector3(c.x + 0.7, -4.6, c.y - 0.6), Vector3(c.x, 4.6, c.y), Color(0.56, 0.84, 0.92), 7.0, 11.5, 30.0, {"fog": 0.6, "gi": 1.2, "flick": 0.16, "edge": 0.7, "spec": 0.2})
-	_valves(z, k, r)
-	_pen(z, k)
-	# how she lives
-	Rooms.furnish(z, r, [["xanadu_common_bed", -3.75, 3.7, 0.0], ["xanadu_common_robe_rack", 4.0, 3.2, -90.0], ["xanadu_common_chest", -3.95, 1.2, 90.0]], PALE)
-	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(c.x + 1.55, 0, c.y + 4.45)))      # her desk stands to the wall, and she sits with her back to the shaft
-	k.put(_desk(k), Transform3D.IDENTITY)
-	k.put(Small.pot(k, false), Transform3D(Basis.IDENTITY, Vector3(0.40, 0.752, 0.02)))
-	k.put(Small.candle(k), Transform3D(Basis.IDENTITY, Vector3(-0.46, 0.752, -0.10)))
-	k.push(Transform3D(Basis(Vector3.UP, 0.1), Vector3(0.02, 0.754, 0.06)))
-	for i in 3:
-		k.bx("pp.#a99c7e", -0.20 + 0.01 * i, 0.002 * i, -0.13, 0.19 + 0.01 * i, 0.002 * i + 0.0018, 0.12, 0.0, "b")
-	k.pop()
-	k.put(Small.chair(k), Transform3D(Basis(Vector3.UP, PI + 0.2), Vector3(0.0, 0, 0.78)))
-	k.pop()
-	z.omni(Vector3(c.x + 1.9, 1.35, c.y + 4.2), TALLOW, 0.9, 5.0, EVE)
-	k.put(Stores._lantern(k, "ln.#d8c49a"), Transform3D(Basis.IDENTITY, Vector3(c.x - 2.7, 2.55, c.y - 2.9)))
-	k.tube("iron", PackedVector3Array([Vector3(c.x - 2.7, 2.55, c.y - 2.9), Vector3(c.x - 2.7, 4.36, c.y - 2.9)]), 0.005, 5)
-	z.omni(Vector3(c.x - 2.7, 2.25, c.y - 2.9), TALLOW, 1.1, 7.0, EVE)
-	# she is as far as that with the pasting: a ladder, a pot of paste, a brush
-	k.put(Small.ladder(k, 3.2, 0.75), Transform3D(Basis(Vector3.UP, PI), Vector3(-62.55, 0, 23.38 - 0.78)))
-	k.put(Shed.bucket(k, "stave"), Transform3D(Basis.IDENTITY, Vector3(-63.25, 0, 23.0)))
-	k.lathe_at("pt.#b3ab97", v2(-63.25, 23.0), PackedVector2Array([v2(0.162, 0.243), v2(0.10, 0.246), v2(0.0, 0.244)]), 14)
-	k.tube(OAK, PackedVector3Array([Vector3(-63.3, 0.10, 23.0), Vector3(-63.12, 0.52, 23.10)]), 0.010, 6, true)
-	z.bounce(Vector3(c.x, 2.3, c.y), Vector3(9.6, 5.0, 10.6), {"sub": 1, "interior": true, "energy": 0.9, "prop": 0.7})
-	z.probe(Vector3(c.x, 2.3, c.y), Vector3(9.4, 5.0, 10.4), {"box": true, "interior": true, "ambc": Color(0.55, 0.66, 0.70), "ambe": 0.12, "off": Vector3(2.6, 0.0, -2.4)})
-	z.thing({"id": "court.keeper.sea", "p": Vector3(-59.2, 1.8, 21.4), "kind": "read", "reach": 4.0})
-	z.thing({"id": "court.keeper.quiet", "p": Vector3(-64.4, 1.525, 23.3), "kind": "read", "reach": 2.4})
-	z.thing({"id": "court.keeper.shaft", "p": Vector3(c.x - 1.2, 0.0, c.y - 0.9), "kind": "look", "reach": 3.2})
-	z.thing({"id": "court.waterbook", "p": Vector3(c.x + 1.55, 0.85, c.y + 4.4), "kind": "read", "reach": 2.2})
-
-
-## the eight wheels, all alike, each its number in nails; beside each a glass shows how much it lets run
-static func _valves(z: Node3D, k: Cd, r: Dictionary) -> void:
-	Sets.on(z, r, 0, func(L: float) -> void:
-		k.tube("pipe", PackedVector3Array([Vector3(-L * 0.5 + 0.1, 0.42, 0.20), Vector3(L * 0.5 - 0.1, 0.42, 0.20)]), 0.115, 18, true)
-		for j in 8:
-			var x := -3.64 + 1.04 * j
-			k.tube("bron", PackedVector3Array([Vector3(x - 0.10, 0.42, 0.20), Vector3(x + 0.10, 0.42, 0.20)]), 0.132, 18, true)
-			k.tube("pipe", PackedVector3Array([Vector3(x, 0.42, 0.20), Vector3(x, 4.40, 0.20)]), 0.050, 14)
-			k.tube("bron", PackedVector3Array([Vector3(x, 1.10, 0.20), Vector3(x, 1.32, 0.20)]), 0.088, 16, true)
-			k.tube("bron", PackedVector3Array([Vector3(x, 1.21, 0.20), Vector3(x, 1.21, 0.42)]), 0.020, 8)
-			k.put(k.wheel_part("bron", 6, 0.10), Transform3D(Basis(Vector3(0, 0, 1), j * 0.41).scaled(Vector3.ONE * 0.22), Vector3(x, 1.21, 0.40)))
-			var full := 0.10 + 0.80 * fposmod(j * 0.377 + 0.2, 1.0)
-			k.tube("glass", PackedVector3Array([Vector3(x + 0.30, 1.0, 0.16), Vector3(x + 0.30, 2.0, 0.16)]), 0.026, 12, true)
-			k.tube("cu.#1c2a30", PackedVector3Array([Vector3(x + 0.30, 1.005, 0.16), Vector3(x + 0.30, 1.0 + 0.95 * full, 0.16)]), 0.019, 10, true)
-			for y: float in [0.98, 2.0]:
-				k.tube("bron", PackedVector3Array([Vector3(x + 0.30, y - 0.02, 0.16), Vector3(x + 0.30, y + 0.04, 0.16)]), 0.034, 12, true)
-				k.tube("bron", PackedVector3Array([Vector3(x + 0.30, y + 0.01, 0.16), Vector3(x + 0.03, y + 0.01, 0.19)]), 0.009, 6)
-			k.bx("bron.d", x - 0.085, 2.22, 0.245, x + 0.085, 2.36, 0.256, 0.003)
-			for i in j + 1:
-				k.lathe_z("tin", Vector3(x - 0.051 + 0.034 * (i % 4), 2.31 - 0.040 * (i / 4), 0.255), 0.0085, 0.005, 8)
-			k.tube("iron", PackedVector3Array([Vector3(x, 2.29, 0.20), Vector3(x, 2.29, 0.25)]), 0.02, 6)
-		k.sol_box(-L * 0.5, 0.0, 0.0, L * 0.5, 2.4, 0.45))
-	z.thing({"id": "court.valves", "p": Rooms.p3(r, 0.0, 1.3, -4.4), "kind": "use", "reach": 2.6})
-
-
-## the pen: a wire over two wheels to a float on the sea, a drum of paper that a clock turns round
-static func _pen(z: Node3D, k: Cd) -> void:
-	var c := SHAFT
-	var at := Vector3(c.x - 2.36, 0, c.y)
-	k.push(Transform3D(Basis.IDENTITY, at))
-	k.bx("old.d", -0.24, 0.0, -0.24, 0.24, 0.80, 0.24, 0.012, "b")
-	k.bx("bron.d", -0.20, 0.80, -0.20, 0.20, 0.93, 0.20, 0.008, "b")
-	k.lathe("bron", PackedVector2Array([v2(0.155, 0.93), v2(0.155, 0.945), v2(0.142, 0.948)]), 32)
-	k.lathe("tide", PackedVector2Array([v2(0.140, 0.945), v2(0.140, 1.165)]), 32)
-	k.lathe("bron", PackedVector2Array([v2(0.142, 1.162), v2(0.155, 1.165), v2(0.155, 1.180), v2(0.02, 1.184), v2(0.012, 1.24), v2(0.0, 1.245)]), 32)
-	for s: float in [-0.13, 0.13]:      # the two rods the pen runs on
-		k.tube("tin", PackedVector3Array([Vector3(0.215, 0.90, s), Vector3(0.215, 1.62, s)]), 0.005, 7)
-	k.bx("bron", 0.195, 1.60, -0.15, 0.235, 1.63, 0.15, 0.003)
-	k.pop()
-	k.sol_box(at.x - 0.26, 0.0, at.z - 0.26, at.x + 0.26, 1.2, at.z + 0.26)
-	# the wire: up from the pen, over two wheels under the beam, and down the shaft between the stair and the rock
-	var over := 3.86
-	var a := at.x + 0.215
-	var b := c.x - 1.635
-	k.bx(DARK, a - 0.20, over + 0.10, c.y - 0.035, b + 0.20, over + 0.19, c.y + 0.035, 0.004)
-	for x: float in [a - 0.12, b + 0.12]:
-		k.tube("iron", PackedVector3Array([Vector3(x, over + 0.19, c.y), Vector3(x, 4.40, c.y)]), 0.010, 6)
-	for x: float in [a + 0.06, b - 0.06]:
-		k.put(k.wheel_part("bron", 5, 0.10), Transform3D(Basis.IDENTITY.scaled(Vector3(0.06, 0.06, 0.06)), Vector3(x, over, c.y)))
-		k.tube("iron", PackedVector3Array([Vector3(x, over, c.y - 0.02), Vector3(x, over, c.y + 0.02), Vector3(x, over + 0.11, c.y + 0.02)]), 0.004, 5)
-	k.tube("iron", PackedVector3Array([Vector3(a + 0.06, over + 0.062, c.y), Vector3(b - 0.06, over + 0.062, c.y)]), 0.0022, 4)
-	k.tube("iron", PackedVector3Array([Vector3(b, over, c.y), Vector3(b, -6.9, c.y)]), 0.0022, 4)
-	var pen := Cd.new()
-	pen.bx("bron", -0.018, -0.022, -0.145, 0.018, 0.022, 0.145, 0.003)
-	pen.bx("bron.d", -0.020, 0.022, -0.03, 0.020, 0.075, 0.03, 0.003)      # (a weight on it, or the sea would not be able to lower it)
-	pen.tube("pt.#a99f8c", PackedVector3Array([Vector3(0.0, 0.0, 0.0), Vector3(-0.045, 0.012, 0.0), Vector3(-0.0725, 0.0, 0.0)]), PackedFloat32Array([0.006, 0.004, 0.0012]), 7, true)
-	pen.tube("iron", PackedVector3Array([Vector3(0, 0.075, 0), Vector3(0, 2.80, 0)]), 0.0022, 4)
-	var node: Node3D = z.mover("Pen", pen, Transform3D(Basis.IDENTITY, Vector3(a, 1.055, c.y)))
-	z.tick(func(_dt: float) -> void:
-		if z.host != null:
-			node.position.y = 1.055 + 0.075 * tide(float(z.host.sim_day) * 24.0 + float(z.host.sim_hour)))
-	z.thing({"id": "court.keeper.pen", "p": Vector3(at.x + 0.1, 1.1, at.z), "kind": "look", "reach": 2.4})
 
 
 # ------------------------------------------------------------------ the two iwans

@@ -311,7 +311,7 @@ func _person(i: int, q: Dictionary, bed: Dictionary) -> Dictionary:
 	var line := str(q["line"])
 	var k := int(q["k"])
 	var key := "%s:%d" % [line, k]
-	var age := "child" if str(q["look"]) == "child" else "adult"
+	var age := "child" if str(q["look"]) in ["child", "prince"] else "adult"
 	var sx := str(q["sex"])
 	if sx == "":      # (the lofts are the men's and the women's)
 		sx = "m" if str(q["bed"]) == "under.men" else "f" if str(q["bed"]) == "under.women" or _h(i, 5) < 0.5 else "m"
@@ -913,7 +913,7 @@ func _sit_on(c: Dictionary) -> void:
 static func _at_table(s: Dictionary) -> String:
 	if str(s["kind"]) == "at":
 		return "eat"
-	return "cross" if str(s["kind"]) == "lie" or float(s["h"]) < 0.34 else "sitdrink|sitdrink|sittalk|sit"
+	return "cross" if str(s["kind"]) == "lie" else "sup|gab|sup|cross" if float(s["h"]) < 0.34 else "sitdrink|sitdrink|sittalk|sit"
 
 
 # ================================================================================================================ the day begins
@@ -1789,7 +1789,10 @@ func figure(c: Dictionary) -> Dictionary:
 	var how := str(c["how"])
 	if how.contains("|"):
 		var L := how.split("|")
-		how = L[int(_h(int(c["i"]), int(clock_min / (5.0 + 5.0 * _h(int(c["i"]), 19))), 20) * L.size()) % L.size()]
+		if str(c["place"]) == "feast.dance":      # (all of them the same step)
+			how = L[int(clock_min / 5.0) % L.size()]
+		else:
+			how = L[int(_h(int(c["i"]), int(clock_min / (5.0 + 5.0 * _h(int(c["i"]), 19))), 20) * L.size()) % L.size()]
 	if kind == "wheel" and chair != null and not bool(chair.call("hoist_moves")):      # (they stand in it, and wait)
 		how = "wait"
 	return {"hid": bool(c.get("hid", false)), "at": c["seat"] if kind != "at" else q, "yaw": float(c["spot_yaw"]), "how": how, "went": -1.0, "kind": kind, "h": float(c.get("top", 0.0))}

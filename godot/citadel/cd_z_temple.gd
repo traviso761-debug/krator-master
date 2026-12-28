@@ -19,6 +19,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Homes := preload("res://citadel/cd_yard_rooms.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const House := preload("res://citadel/cd_house.gd")
+const Works := preload("res://citadel/cd_temple_works.gd")      # what the wheels do besides
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.96, 0.88)
 const EVE := {"role": "eve", "by": 0.0}
@@ -74,7 +75,7 @@ static func build(z: Node3D) -> void:
 	_altar(z, k)
 	_kora(z, k)
 	_drums(z, k)
-	_works(z, k)
+	Works.draw(z, k)
 	_race(z, k)
 	_shaft(z, k)
 	_cells(z, k)
@@ -700,188 +701,6 @@ static func _shaft(z: Node3D, k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ what the wheels do besides
-static func _sack(k: Cd, key := "mu.cm") -> String:
-	var nm := "sack_" + key
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm, 60.0)
-	var rows: Array = []
-	for t in 15:
-		var s := t / 14.0
-		var r := lerpf(0.25 * (0.84 + 0.30 * sin(PI * pow(minf(s / 0.80, 1.0), 0.8))), 0.052 + 0.085 * smoothstep(0.86, 1.0, s), smoothstep(0.62, 0.86, s))
-		var row := PackedVector3Array()
-		for c in 19:
-			var a := TAU * c / 18.0
-			var frill := 1.0 + 0.22 * cos(a * 6.0) * smoothstep(0.70, 1.0, s)
-			row.append(Vector3(cos(a) * r * frill * lerpf(1.15, 1.0, s) * (1.0 + 0.03 * cos(a * 5.0 + s * 3.0)), 0.74 * s, sin(a) * r * frill * lerpf(0.88, 1.0, s) * (1.0 + 0.04 * sin(a * 4.0))))
-		rows.append(row)
-	p.sheet(key, rows, true, -1.0, true)
-	var neck := PackedVector3Array()
-	for c in 13:
-		neck.append(Vector3(cos(TAU * c / 12.0) * 0.062, 0.636, sin(TAU * c / 12.0) * 0.058))
-	p.tube("rope", neck, 0.009, 5)
-	p.sol_box(-0.27, 0.0, -0.21, 0.27, 0.72, 0.21)
-	return nm
-
-
-static func _works(z: Node3D, k: Cd) -> void:
-	const Z0 := 18.4
-	const Z1 := 25.2
-	const H := 5.6
-	var poly := Cd.rect2(-14.0, Z0, 14.0, Z1)
-	var r := {"id": "temple.mill", "poly": poly, "y": 0.0, "h": H, "c": v2(0, (Z0 + Z1) * 0.5), "b": Rect2(-14, Z0, 28, Z1 - Z0), "links": (Rooms.rec(z, "temple.mill") as Dictionary)["links"], "name": "the works"}
-	var glass := func(x: float) -> Dictionary: return {"x": x, "y": 2.1, "w": 0.95, "h": 1.7, "head": "persian", "n": 8, "orders": [[0.16, 0.05, "cu.sl"]], "rev": "pt.wh", "deep": 0.55, "sill": "cu.sl", "open": true}
-	r["walls"] = Rooms.walls(z, r, {"bands": [[0.0, 1.15, DARK, 0.03], [1.15, 99.0, "wipes"]], "wall": [], "door": {"w": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}, "g": {"orders": [[0.13, 0.06, "cu.cm"]], "rev": "cu.cm"}}},
-		{"win": {3: [glass.call(0.0)], 0: [glass.call(-8.4), glass.call(8.4)]},
-		"more": {0: [{"x": 0.0, "y": SHAFT - 0.42, "w": 0.84, "h": 0.84, "head": "circle", "n": 28, "orders": [[0.07, -0.04, "brass"]], "rev": "cu.sl", "deep": 0.66, "sill": ""}],
-			2: [{"x": 0.0, "y": SHAFT - 0.42, "w": 0.84, "h": 0.84, "head": "circle", "n": 28, "orders": [[0.07, -0.04, "brass"]], "rev": "cu.sl", "deep": 0.7, "sill": ""},
-				{"x": 3.35, "y": 0.95, "w": 3.6, "h": 4.1, "head": "round", "n": 16, "orders": [[0.26, 0.06, "cu.cm"]], "rev": "cu.cm", "deep": 0.7, "sill": "cu.sl"},
-				{"x": -3.35, "y": 0.95, "w": 3.6, "h": 4.1, "head": "round", "n": 16, "orders": [[0.26, 0.06, "cu.cm"]], "rev": "cu.cm", "deep": 0.7, "sill": "cu.sl"}]}})
-	Rooms.ceiling(z, r, poly, H, {"k": "beams", "beam": "beam.k", "board": "smok.w", "bracket": "beam.k", "gold": "beam.k", "gap": 1.75, "h": 0.30, "w": 0.22})
-	Rooms.shade_top(z, poly, H + 0.4)
-	# the floor, and the tail water in its channel under a grating
-	for q: PackedVector2Array in Rooms.cut(poly, [Cd.rect2(-0.5, Z0 - 0.1, 0.5, Z1 + 0.1)]):
-		k.flat("cu.gy", q, 0.0)
-	for s: float in [-1.0, 1.0]:
-		k.quad("cu.sl", Vector3(s * 0.5, -0.45, Z0), Vector3(s * 0.5, -0.45, Z1), Vector3(s * 0.5, 0.0, Z1), Vector3(s * 0.5, 0.0, Z0), Vector3(-s, 0, 0))
-	Flow.ribbon(k, "wa.rill", PackedVector2Array([v2(0, Z1 + 0.8), v2(0, Z0 - 1.1)]), 1.0, -0.13)
-	for q in 46:
-		k.bx("iron", -0.52, -0.035, Z0 + 0.11 + q * 0.146, 0.52, 0.0, Z0 + 0.15 + q * 0.146, 0.0, "bew")
-	k.sol_floor(poly, 0.0)
-	z.area(Vector3(3.35, 2.9, Z1 + 0.5), Vector3(0, -0.1, -1), 3.4, 3.6, DAY, 0.85, 9.0, {"role": "day", "gi": 1.2})
-	z.area(Vector3(-3.35, 2.9, Z1 + 0.5), Vector3(0, -0.1, -1), 3.4, 3.6, DAY, 0.85, 9.0, {"role": "day", "gi": 1.2})
-	z.area(Vector3(-13.8, 2.9, r["c"].y), Vector3(1, -0.2, 0), 0.9, 1.6, DAY, 1.6, 7.0, {"role": "day", "gi": 1.2})
-	for x: float in [-9.6, 9.0]:
-		Sets.hung(z, r, "glass", x, -0.6, H - 0.3, 1.9, 0.8, 7.0, {"glow": "g.oil", "key": "iron", "role": {"role": "eve", "by": 0.45}})
-	z.probe(Vector3(0, 2.8, r["c"].y), Vector3(28.0, 5.8, 7.0), {"box": true, "interior": true, "off": Vector3(-3.0, 0.4, -1.0)})
-	# --- barley: two stones, a hopper over them, a chest that fills
-	k.push(Transform3D(Basis.IDENTITY, Vector3(-6.4, 0, 20.9)))
-	k.sb("poly", -1.35, 0.0, -1.35, 1.35, 0.62, 1.35, 0.02, "b")
-	k.sb("poly", -1.05, 0.0, 1.35, 0.15, 0.31, 1.80, 0.02, "bn")
-	k.lathe("cu.cm", PackedVector2Array([v2(1.02, 0.62), v2(1.05, 0.66), v2(1.05, 0.92), v2(0.99, 0.96)]), 48)
-	k.lathe("wood", PackedVector2Array([v2(1.12, 0.62), v2(1.12, 0.90)]), 24)
-	k.lathe("wood", PackedVector2Array([v2(1.12, 0.90), v2(1.06, 0.90)]), 24)
-	k.sol_cyl(Vector3(0, 0.6, 0), 1.12, 0.75)
-	for a: float in [0.6, 2.2, 3.9, 5.4]:
-		k.tube("wood", PackedVector3Array([Vector3(cos(a) * 1.0, 0.9, sin(a) * 1.0), Vector3(cos(a) * 0.72, 1.62, sin(a) * 0.72)]), 0.034, 7)
-	k.taper("wal.p", Cd.rect2(-0.16, -0.16, 0.16, 0.16), 1.32, Cd.rect2(-0.62, -0.62, 0.62, 0.62), 1.98, {"top": false, "bot": false})
-	k.taper("wal.p", Cd.rect2(-0.13, -0.13, 0.13, 0.13), 1.34, Cd.rect2(-0.59, -0.59, 0.59, 0.59), 1.98, {"top": false, "bot": false, "in": true})
-	k.band("wal.p", Cd.rect2(-0.62, -0.62, 0.62, 0.62), Cd.rect2(-0.59, -0.59, 0.59, 0.59), 1.98)
-	k.flat("food.white", Cd.rect2(-0.49, -0.49, 0.49, 0.49), 1.84)
-	k.tube("mu.cm", PackedVector3Array([Vector3(1.0, 0.84, 0.35), Vector3(1.30, 0.74, 0.5), Vector3(1.52, 0.50, 0.62), Vector3(1.60, 0.42, 0.66)]), [0.13, 0.12, 0.10, 0.10], 9)
-	k.sb("wal.p", 1.42, 0.0, 0.2, 2.30, 0.46, 1.12, 0.012, "bt")
-	k.flat("food.white", Cd.rect2(1.45, 0.23, 2.27, 1.09), 0.40)
-	k.pop()
-	var stone := Cd.new()
-	stone.lathe("cu.gy", PackedVector2Array([v2(0.98, 0.0), v2(1.0, 0.04), v2(1.0, 0.26), v2(0.96, 0.30), v2(0.26, 0.33), v2(0.22, 0.30), v2(0.22, 0.1)]), 48)
-	stone.tube("iron", PackedVector3Array([Vector3(0, 0.0, 0), Vector3(0, 0.42, 0)]), 0.05, 10, true)
-	stone.bx("iron", -0.30, 0.28, -0.045, 0.30, 0.345, 0.045, 0.01)
-	var runner: Node3D = z.mover("Runner", stone, Transform3D(Basis.IDENTITY, Vector3(-6.4, 0.965, 20.9)))
-	z.hears("mill", Vector3(-6.4, 1.0, 20.9), 52.0, {"here": true, "pitch": 1.42})
-	# --- butter: three churns in a row, their staffs going up and down on one crank
-	var staffs: Array = []
-	for j in 3:
-		var c := Vector3(-11.9, 0, 19.7 + 1.05 * j)
-		k.push(Transform3D(Basis.IDENTITY, c))
-		k.lathe("wal.p", PackedVector2Array([v2(0.26, 0.0), v2(0.27, 0.02), v2(0.21, 1.05), v2(0.235, 1.09), v2(0.19, 1.10), v2(0.05, 1.10)]), 20)
-		for y: float in [0.10, 0.42, 0.74, 1.0]:
-			var rr := 0.27 - 0.06 * y
-			k.lathe("brass", PackedVector2Array([v2(rr, y - 0.022), v2(rr + 0.014, y - 0.018), v2(rr + 0.014, y + 0.018), v2(rr, y + 0.022)]), 24)
-		k.sol_cyl(Vector3.ZERO, 0.28, 1.1)
-		k.pop()
-		var s := Cd.new()
-		s.tube("wood", PackedVector3Array([Vector3(0, -0.5, 0), Vector3(0, 1.25, 0)]), 0.028, 8, true)
-		s.tube("wood", PackedVector3Array([Vector3(-0.17, 1.14, 0), Vector3(0.17, 1.14, 0)]), 0.022, 7, true)
-		staffs.append(z.mover("Churn%d" % j, s, Transform3D(Basis.IDENTITY, c + Vector3(0, 1.3, 0))))
-	k.bx("wood", -12.05, 3.0, 18.45, -11.75, 3.2, 22.6, 0.01)
-	for j in 3:
-		k.put(Parts.jar(k, 0.42, "terr", "terr"), Transform3D(Basis.IDENTITY, Vector3(-13.4, 0.0, 19.4 + 0.62 * j)))
-	z.prop("xanadu_common_table", Vector3(-13.3, 0.0, 22.6), PI * 0.5, 1.0, PALE)
-	k.put(Shed.basket(k, "bread", 0.22), Transform3D(Basis.IDENTITY, Vector3(-13.2, 0.80, 22.3)))
-	# --- flags: the press, the blocks, and what it has printed today hung up to dry
-	z.prop("xanadu_common_press", Vector3(8.6, 0.0, 20.0), 0.0, 1.0, PALE)
-	z.thing({"id": "temple.wipes", "p": Vector3(9.9, 1.8, 18.45), "kind": "look", "reach": 3.0})
-	z.prop("xanadu_common_tablet_rack", Vector3(11.6, 0.0, 18.8), 0.0, 1.0, PALE)
-	z.prop("xanadu_common_tablet_rack", Vector3(12.9, 0.0, 18.8), 0.0, 1.0, PALE)
-	z.prop("xanadu_common_workbench", Vector3(5.9, 0.0, 18.95), 0.0, 1.0, PALE)
-	for j in 5:
-		Garden.flags(k, Vector3(3.2, 3.95, 19.2 + 1.15 * j), Vector3(13.7, 4.05, 19.0 + 1.15 * j), 0.16, 0.37)
-	for j in 8:
-		k.bx(["mu.cm", "mu.#c9bda3", "mu.#b7a98c"][j % 3], 9.9 + 0.36 * (j % 4), 0.78 + 0.05 * (j / 4), 19.75, 10.22 + 0.36 * (j % 4), 0.82 + 0.05 * (j / 4), 20.2, 0.004)
-	z.prop("xanadu_common_table", Vector3(10.6, 0.0, 19.98), 0.0, 1.0, PALE)
-	# --- breath: two bellows as long as a bed. By day they blow the smith's fire of whoever asks; by night the upper wheel fills them, and four mouths sing
-	var lungs: Array = []
-	for j in 2:
-		var b := Cd.new()
-		_bellows(b)
-		lungs.append(z.mover("Bellows%d" % j, b, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(11.4, 0.42, 22.0 + 1.5 * j))))
-		k.sb("wood", 10.05, 0.0, 21.62 + 1.5 * j, 12.8, 0.42, 21.78 + 1.5 * j, 0.01, "b")
-		k.sb("wood", 10.05, 0.0, 22.22 + 1.5 * j, 12.8, 0.42, 22.38 + 1.5 * j, 0.01, "b")
-	k.tube("copp.o", Cd.bend(PackedVector3Array([Vector3(9.9, 0.50, 22.0), Vector3(9.3, 0.50, 22.0), Vector3(9.3, 0.50, 23.5), Vector3(9.9, 0.50, 23.5)]), 0.2, 6), 0.075, 12)
-	k.tube("copp.o", Cd.bend(PackedVector3Array([Vector3(9.3, 0.50, 22.75), Vector3(7.4, 0.50, 22.75), Vector3(7.4, 5.0, 22.75), Vector3(7.4, 5.0, 18.3)]), 0.35, 8), 0.12, 16)
-	for y: float in [1.2, 2.6, 4.0]:
-		k.lathe_at("brass", v2(7.4, 22.75), PackedVector2Array([v2(0.12, y), v2(0.155, y + 0.01), v2(0.155, y + 0.07), v2(0.12, y + 0.08)]), 18)
-	k.sol_cyl(Vector3(7.4, 0, 22.75), 0.16, 3.0)
-	# --- the store: what is in the sacks is what there is
-	for q: Array in [[-9.1, 24.5, 0.1], [-9.75, 24.55, -0.2], [-10.4, 24.5, 0.3], [-11.05, 24.6, 0.0], [-9.4, 23.95, 0.5], [-10.1, 23.95, 0.1], [-10.8, 23.9, -0.3], [-9.1, 24.0, 0.2]]:
-		k.put(_sack(k), Transform3D(Basis(Vector3.UP, float(q[2])), Vector3(q[0], 0.0, q[1])))
-	for q: Array in [[-9.5, 24.5, 1.4], [-10.2, 24.52, 1.7]]:
-		k.put(_sack(k), Transform3D(Basis(Vector3.UP, float(q[2])) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(q[0], 0.92, q[1] - 0.3)))
-	z.prop("xanadu_works_weigh_scale", Vector3(-12.6, 0.0, 24.6), PI, 1.0, PALE)
-	z.prop("xanadu_common_stool", Vector3(-4.4, 0.0, 20.2), 0.4, 1.0, PALE)
-	z.prop("xanadu_common_stool", Vector3(7.0, 0.0, 20.4), 1.1, 1.0, PALE)
-	k.put(Parts.jar(k, 0.7, "terr", "terr"), Transform3D(Basis.IDENTITY, Vector3(13.4, 0.0, 21.0)))
-	# belts from the shaft to what they drive
-	for q: Array in [[19.9, 0.62, Vector3(-6.4, 2.6, 19.9), 0.30, "Runner"], [21.2, 0.50, Vector3(-11.9, 3.1, 21.2), 0.22, ""], [22.5, 0.50, Vector3(8.7, 1.9, 22.5), 0.26, ""]]:
-		var to: Vector3 = q[2]
-		var c := Vector3(0, SHAFT, q[0])
-		var d := (to - c).normalized()
-		var nn := Vector3(-d.y, d.x, 0.0)
-		for s: float in [-1.0, 1.0]:
-			var p0 := c + nn * s * float(q[1])
-			var p1 := to + nn * s * float(q[3])
-			for e: float in [-1.0, 1.0]:
-				k.quad("strapl", p0 - Vector3(0, 0, 0.055), p0 + Vector3(0, 0, 0.055), p1 + Vector3(0, 0, 0.055), p1 - Vector3(0, 0, 0.055), nn * e)
-		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), to))
-		k.lathe("wal.p", PackedVector2Array([v2(0.0, -0.12), v2(float(q[3]) - 0.01, -0.12), v2(float(q[3]) - 0.01, 0.12), v2(0.0, 0.12)]), 24)
-		k.pop()
-	k.tube("iron", PackedVector3Array([Vector3(-6.4, 1.9, 20.9), Vector3(-6.4, 2.6, 20.9), Vector3(-6.4, 2.75, 20.9)]), 0.05, 10, true)
-	k.tube("iron", PackedVector3Array([Vector3(-6.4, 2.6, 19.7), Vector3(-6.4, 2.6, 21.1)]), 0.045, 10, true)
-	for q: Array in [[-6.4, 2.6, 19.75], [-11.9, 3.1, 21.0], [8.7, 1.9, 22.3], [8.7, 1.9, 22.75]]:
-		k.tube("wood", PackedVector3Array([Vector3(q[0], float(q[1]) - 0.05, q[2]), Vector3(q[0], H, q[2])]), 0.05, 8)
-	var ph: Dictionary = {}
-	z.tick(func(_dt: float) -> void:
-		if ph.is_empty():
-			ph.merge(z.get_meta("shaft", {"a": 0.0}))
-		var a := float((z.get_meta("shaft", {"a": 0.0}) as Dictionary)["a"])
-		runner.rotation.y = -a * 2.0
-		for j in 3:
-			(staffs[j] as Node3D).position.y = 1.3 + 0.24 * sin(a * 2.2 + TAU * j / 3.0)
-		for j in 2:
-			(lungs[j] as Node3D).scale.y = 0.72 + 0.28 * sin(a * 0.8 + PI * j))
-	z.thing({"id": "temple.stones", "p": Vector3(-6.4, 1.2, 22.4), "kind": "look", "reach": 2.4})
-	z.thing({"id": "temple.press", "p": Vector3(8.6, 1.0, 20.9), "kind": "use", "reach": 2.2})
-	z.thing({"id": "temple.bellows", "p": Vector3(10.4, 1.0, 22.8), "kind": "look", "reach": 2.4})
-	z.thing({"id": "temple.churns", "p": Vector3(-11.4, 1.0, 20.7), "kind": "look", "reach": 2.0})
-
-
-## a bellows 2.5 long, 1 wide, its nose at -z, breathing up to 0.9 high (whoever draws it squeezes it in y)
-static func _bellows(b: Cd) -> void:
-	var out := PackedVector2Array([v2(-0.10, -1.25), v2(0.10, -1.25), v2(0.42, -0.75), v2(0.50, 0.35), v2(0.40, 1.05), v2(0.20, 1.25), v2(-0.20, 1.25), v2(-0.40, 1.05), v2(-0.50, 0.35), v2(-0.42, -0.75)])
-	b.prism("wal.p", out, 0.0, 0.05)
-	var n := 9
-	for j in n:      # the folds: leather, in and out
-		var y0 := 0.05 + 0.80 * j / n
-		var y1 := 0.05 + 0.80 * (j + 1) / n
-		var g0 := Cd.inset(out, 0.02 if j % 2 == 0 else 0.13)
-		var g1 := Cd.inset(out, 0.13 if j % 2 == 0 else 0.02)
-		b.taper("le.#4a3018", g0, y0, g1, y1, {"top": false, "bot": false})
-	b.prism("wal.p", out, 0.85, 0.90)
-	for x: float in [-0.22, 0.22]:
-		b.bx("brass", x - 0.03, 0.90, -0.9, x + 0.03, 0.915, 1.1, 0.0, "b")
-	b.lathe_at("brass", v2(0, 0.4), PackedVector2Array([v2(0.16, 0.90), v2(0.16, 0.925), v2(0.02, 0.93), v2(0.02, 1.02), v2(0.0, 1.03)]), 20)
-
-
 # ------------------------------------------------------------------ the two wheels
 ## one of them, its axle along z, its middle at the origin: forty buckets, two rims, sixteen arms
 static func _water_wheel(q: Cd, w: float) -> void:

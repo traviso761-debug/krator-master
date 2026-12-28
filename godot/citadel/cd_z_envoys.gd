@@ -15,6 +15,9 @@ const Regalia := preload("res://citadel/cd_regalia.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Abroad := preload("res://citadel/cd_envoys_rooms.gd")
 const Hearth := preload("res://citadel/cd_envoys_hearth.gd")
+const Pass := preload("res://citadel/cd_envoys_pass.gd")
+const Clay := preload("res://citadel/cd_envoys_clay.gd")
+const Voth := preload("res://citadel/cd_envoys_voth.gd")
 
 const WARM := Color(1.0, 0.78, 0.50)
 const DAY := Color(1.0, 0.97, 0.92)
@@ -25,7 +28,7 @@ const LEVEL := 0.745                     # the water in it
 const RING_Y := 3.18
 const FAR_BIT := 18                      # (the layer its mirror image is drawn in: the bath's pool has it too, a hundred metres off)
 const ROOM := ["iron", "school", "monk", "god", "voth", "wet"]
-const STONE := ["fe", "ad.#a8845c", "pt.wh", "ghat", "porph", "serp"]
+const STONE := ["fe", "ad.#9c8566", "pt.wh", "ghat", "porph", "serp"]
 const SILL := ["fe", "ad.#96744f", "blkw", "ghat.d", "porph", "serp"]      # (what one steps over: until 2026-12-26 there was nothing there, and one looked past the curtain's hem into the ground)
 const DOOR := [[-13.0, -7.0], [2.0, -7.0], [13.0, -7.0], [2.0, 7.0], [13.0, 7.0], [-13.0, 7.0]]
 const SILK := ["da.#94231a", "br.opal", "da.#d08d16", "da.#1c5234", "br.purp", "da.#137f88"]      # what each has sent for the walls: madder, waxed blue with the valley's gums on it, saffron, a green, murex and gold, and the colour of deep water
@@ -50,12 +53,12 @@ static func build(z: Node3D) -> void:
 	_hall(z, k)
 	z.outside(func(o: Cd) -> void: _porch(z, o), true)
 	Abroad.iron(z)
-	Abroad.school(z)
+	Clay.draw(z)
 	Abroad.monk(z)
 	Abroad.wet(z)
 	Abroad.god(z)
-	Abroad.voth(z)
-	_passage(z, k)
+	Voth.draw(z)
+	Pass.draw(z, STONE)
 	Hearth.draw(z)
 	z.bounce(Vector3(1.4, 4.0, 0.0), Vector3(45.6, 8.6, 18.4), {"interior": true, "energy": 1.0, "prop": 0.7})
 	z.bounce(Vector3(-1.5, 2.5, -14.7), Vector3(39.6, 5.6, 13.4), {"interior": true, "energy": 1.0, "prop": 0.7})
@@ -516,77 +519,3 @@ static func open_side(k: Cd) -> void:
 		k.sol_cyl(Vector3(24.05, 0, q), 0.30, 6.2)
 	k.bx(TIMBER, 23.80, 6.42, -9.3, 24.30, 6.76, 9.3, 0.014)
 	k.bx("trav", 23.84, 6.76, -9.3, 24.26, 7.02, 9.3, 0.0)
-
-
-# ------------------------------------------------------------------ behind it
-const THROAT := "lw.#573632"
-
-
-## a horn to listen at: as thick as a thumb where it leaves the wall, and it opens like a flower
-static func _lily(k: Cd) -> String:
-	if k.has_part("env_lily"):
-		return "env_lily"
-	var p := k.piece("env_lily")
-	var rows: Array = []
-	for i in 19:
-		var t := i / 18.0
-		var row := PackedVector3Array()
-		for j in 65:
-			var a := TAU * j / 64.0
-			var lobe := cos(8.0 * a) * pow(t, 10.0)
-			var R := (0.019 + 0.034 * t + 0.128 * pow(t, 4.0)) * (1.0 + 0.075 * lobe)
-			row.append(Vector3(cos(a) * R, sin(a) * R, 0.40 * (1.0 - pow(1.0 - t, 1.7)) - 0.030 * smoothstep(0.86, 1.0, t) - 0.010 * pow(t, 11.0) * (1.0 + cos(8.0 * a))))
-		rows.append(row)
-	p.sheet("brass", rows, true, 1.0, true)
-	p.tube("bron.m", rows[18], 0.0032, 6)
-	for q: Array in [[5, 0.0022], [9, 0.0026], [13, 0.0026]]:      # (where the smith has put one piece into the next)
-		p.tube("bron.m", rows[q[0]], q[1], 5)
-	p.face("void", Cd.up3(Cd.ring(16, 0.0195), 0.004), Vector3.BACK)
-	p.lathe_z("brass", Vector3(0, 0, 0.012), 0.050, 0.016, 24)
-	return "env_lily"
-
-
-static func _stool(k: Cd) -> String:
-	if k.has_part("env_stool"):
-		return "env_stool"
-	var p := k.piece("env_stool", 40.0)
-	p.lathe("floorw", PackedVector2Array([v2(0.0, 0.40), v2(0.165, 0.40), v2(0.172, 0.41), v2(0.172, 0.436), v2(0.160, 0.446), v2(0.10, 0.440), v2(0.0, 0.434)]), 20)
-	for j in 3:
-		var d := Vector3(cos(TAU * j / 3.0), 0.0, sin(TAU * j / 3.0))
-		p.tube("floorw", PackedVector3Array([d * 0.19, d * 0.105 + Vector3(0, 0.405, 0)]), [0.014, 0.018], 7, true)
-	p.sol_cyl(Vector3.ZERO, 0.17, 0.44)
-	return "env_stool"
-
-
-static func _passage(z: Node3D, k: Cd) -> void:
-	var r := Rooms.dress(z, "envoys.pass", {"floor": {"key": "brk"}, "bands": [[0.0, 0.16, "smok.w", 0.02], [0.16, 99.0, THROAT]], "ceil": {"k": "flat", "key": THROAT},
-		"door": {"s": {"head": "flat", "orders": [[0.09, -0.02, WOOD]], "rev": THROAT}}})
-	# along the other wall six horns, and each comes out of another guest's room. It is no secret; one of the guests reads aloud in the evenings, for the passage
-	Sets.on(z, r, 1, func(_L: float) -> void:
-		for j in 6:
-			var x := -4.6 + 1.84 * j
-			k.push(Transform3D(Basis.IDENTITY, Vector3(x, 1.20, 0.0)))
-			k.plate(STONE[j], Cd.ring(48, 0.31), 0.012)
-			k.rule(STONE[j], Cd.up3(Cd.ring(48, 0.31), 0.0), Cd.up3(Cd.ring(48, 0.31), 0.012), 1.0, true)
-			k.mould("brass", Cd.ring(48, 0.31), Cd.prof_rope(0.016, 0.022), true)
-			k.put(_lily(k), Transform3D(Basis(Vector3.BACK, 0.4 * j), Vector3.ZERO))
-			k.pop()
-			k.put(_stool(k), Transform3D(Basis(Vector3.UP, 1.3 * j), Vector3(x - 0.16, 0.0, 0.52)))
-			z.thing({"id": "envoys.horn.%d" % (j + 1), "p": (k.xf as Transform3D) * Vector3(x, 1.20, 0.36), "kind": "use", "reach": 1.7}))
-	z.thing({"id": "envoys.horns", "p": Vector3(8.8, 1.85, -14.7), "kind": "look", "reach": 3.2})
-	Sets.on(z, r, 3, func(_L: float) -> void:      # a bell for each room, and under it a piece of that room's stone
-		k.bx(WOOD, -2.6, 1.95, 0.0, 2.6, 2.07, 0.03, 0.004)
-		for j in 6:
-			var x := -2.2 + 0.88 * j
-			k.tube("iron", PackedVector3Array([Vector3(x, 2.01, 0.03), Vector3(x, 2.05, 0.10), Vector3(x + 0.06, 1.99, 0.13), Vector3(x + 0.10, 1.90, 0.12)]), 0.007, 6)
-			if j in [1, 4]:      # (the two that are used)
-				k.ball("mu.cm", Vector3(x + 0.10, 1.785, 0.12), 0.024, 9, 1.2)
-			k.bx("page.a", x + 0.13, 1.70, 0.115, x + 0.165, 1.79, 0.117, 0.0)
-			k.tube("rope", PackedVector3Array([Vector3(x + 0.10, 1.90, 0.12), Vector3(x + 0.147, 1.79, 0.116)]), 0.0012, 3)
-			k.lathe_at("brass", v2(x + 0.10, 0.12), PackedVector2Array([v2(0.0, 1.83), v2(0.058, 1.80), v2(0.062, 1.80), v2(0.045, 1.85), v2(0.03, 1.90), v2(0.0, 1.91)]), 14)
-			k.bx(STONE[j], x - 0.05, 1.50, 0.0, x + 0.15, 1.64, 0.022, 0.006, "n"))
-	for zz: float in [-18.4, -14.7, -11.0]:
-		z.omni(Vector3(7.7, 2.5, zz), Color(1.0, 0.86, 0.66), 1.0, 6.0, {"gi": 1.0, "fog": 0.2, "spec": 0.7})
-		k.put(Parts.glass_lamp(k, 0.35, 0.7, "g.oil", "iron"), Transform3D(Basis.IDENTITY, Vector3(7.7, 3.0, zz)))
-	z.probe(Vector3(7.7, 1.5, -14.7), Vector3(2.4, 3.2, 12.8), {"interior": true, "box": true})
-	z.thing({"id": "envoys.bells", "p": Vector3(6.8, 1.8, -14.7), "kind": "read", "reach": 2.6})

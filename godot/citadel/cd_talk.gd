@@ -282,6 +282,7 @@ const SAY := {
 	"damsel": [
 		["!Feast", "“Through this one sees mostly hats,” she whispers."],
 		["@harem.school.music", "“She says that I play as if I were being paid,” she says. “I am being paid.”"],
+		["@feast.dance", "She goes on turning. “After it,” she says as she comes round, and as she comes round again: “After it.”"],
 		["@harem.school.dance", "“It is forty lines, and there is a step to each. My feet know thirty-one.”"],
 		["@bath", "“My fingers go soft,” she says, “and tomorrow it will hurt to play. I come all the same.”"],
 		["", "“In two years I go home with a dulcimer and a hundred and twenty pieces, and open a school. There are four already in our street.”"],
@@ -482,6 +483,7 @@ const SAY := {
 	"server": [
 		["!Feast", "“You go round and round,” {he} says. “After the third ring you serve the same man twice, and he never says a word.”"],
 		["@feast.servery", "“In by the one door, and out by the other,” {he} says. “I met the fish once.”"],
+		["@feast.serve", "“Sixty-four cups,” {he} says without moving {his} lips, “and all of them talk with their hands.”"],
 		["@feast", "“From the left,” {he} says, “and one does not look at their hands.”"],
 		["", "“I can carry nine plates,” {he} says. “It is no use to me anywhere else.”"],
 	],
@@ -565,6 +567,7 @@ const SAY := {
 		["", "“You value things,” he says. “What do you do with one that people have only heard of?” I say that we wait until somebody brings it in."],
 	],
 	"monk": [
+		["@feast.blow", "“They send for us because of the bellows,” {he} says. “Whoever has trodden those for ten years knows how to do two things at once with {his} breath.” {He} rubs {his} lips. “It is only one note.”"],
 		["!Song", "{He} goes on singing, and moves over with {his} knees to make room for me."],
 		["@temple.mill", "“The water turns it, so we pray while we are asleep,” {he} says. “The abbot says that it counts. I give it a push by hand now and then.”"],
 		["@temple.altar", "“A hundred and eight,” {he} says. “When I have filled the last the first has gone out.”"],

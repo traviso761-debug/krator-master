@@ -67,7 +67,7 @@ void fragment() {
 		float e = 0.80 + 0.045 * abs(sin(a * 7.0)) + 0.03 * sin(a * 3.0 + 1.0);
 		ALBEDO = tint.rgb * col * energy * tint.a * smoothstep(e, e - 0.05, r);
 	} else if (kind == 3) {
-		ALBEDO = tint.rgb * col * energy * tint.a * smoothstep(0.80, 0.62, r);
+		ALBEDO = tint.rgb * col * energy * tint.a * (1.0 - smoothstep(0.70 - pen, 0.70 + pen, r));
 	} else {
 	float e = mix(0.52, 0.96, pow(abs(cos(a * 4.0)), 3.0));
 	ALBEDO = tint.rgb * col * energy * tint.a * (1.0 - smoothstep(e - pen, e + pen, r)) * (0.75 + 0.35 * smoothstep(0.5, 0.0, r));

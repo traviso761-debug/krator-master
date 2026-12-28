@@ -7,6 +7,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Company := preload("res://citadel/cd_court_company.gd")
+const Keeper := preload("res://citadel/cd_court_keeper.gd")
 
 const WARM := Color(1.0, 0.78, 0.50)
 const G := -1.45
@@ -42,13 +43,19 @@ static func _house(z: Node3D, e: float) -> void:
 			k.sol_floor(q, 5.5, 0.4)
 	var ops: Array = []
 	for w: float in [-2.6, 1.6, 5.8, 10.0]:
-		if e < 0.0 and w < 2.0:      # (the Keeper's own two windows are there)
+		if e < 0.0 and w < 2.0:      # (behind that the Keeper's round room lies, and has none)
 			continue
 		ops.append(Shell.window(w * (1.0 if e < 0.0 else -1.0), 3.0, 1.0, 1.6, {"brow": "wh"}))
-	Shell.block(z, Cd.rect2(a, 67.7, b, 95.6), G, 6.1, st, {out: ops}, {"skip": [inn, 0], "brow": "wh", "solid": true, "gold": "gilt"})
+	Shell.block(z, Cd.rect2(a, 67.7, b, 95.6), G, 6.1, st, {out: ops}, {"skip": [inn, 0], "brow": "wh", "solid": true, "gold": "gilt"}.merged({"hole": Cd.ring(40, 1.32, v2(Keeper.C.x, Keeper.C.y + 60.0))} if e < 0.0 else {}))
+	if e < 0.0:
+		Keeper.out(z, k, 5.5)
+		for q: PackedVector2Array in Rooms.cut(Cd.rect2(a, 67.7, b, 95.6), [Cd.ring(12, 1.32, v2(Keeper.C.x, Keeper.C.y + 60.0))]):
+			k.sol_floor(q, 5.5, 0.4)
 	# steps up from one roof to the other, lines to dry petitions on
 	for q: Array in [[24.0, 38.0], [70.6, 82.0]]:
 		for x: float in [61.4, 63.6, 65.8]:
+			if e < 0.0 and x == 63.6 and float(q[0]) > 60.0:      # (there the Keeper's room has its eye)
+				continue
 			k.tube("mu.oc", PackedVector3Array([Vector3(e * x, 7.2, q[0]), Vector3(e * x, 7.05, (float(q[0]) + float(q[1])) * 0.5), Vector3(e * x, 7.2, q[1])]), 0.012, 4)
 			for s: float in [q[0], q[1]]:
 				k.tube("beam", PackedVector3Array([Vector3(e * x, 5.4, s), Vector3(e * x, 7.3, s)]), 0.045, 6)

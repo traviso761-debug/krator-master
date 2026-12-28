@@ -71,7 +71,7 @@ const KINDS := {
 	"lady": {"b": "f", "wear": ["gown", "robe", "vest"], "hat": ["veil", "cap", ""], "old": 0.25, "dye": {"robe": ["cloudgreen ffffff", "damask 4a8c78", "reedplum ffffff", "silk c49a48", "cloudblue ffffff", "damask 6a4076"], "coat": ["velvet 5a2852", "velvet 245448", "velvet 7a3c24"], "trim": ["brocade c49a3c", "ribbed e0c890"], "sash": ["silk e0b040", "silk a8264a"],
 		"hat": ["velvet 6a2460", "velvet 8a3a1c"], "band": ["ribbed d8b050"], "veil": ["muslin e8d8b8", "muslin d89aa0"]}},
 	"musician": {"b": "", "wear": "gown", "wearm": "robe", "hat": ["", "cap"], "old": 0.1, "beard": 0.2, "dye": {"robe": ["reedplum ffffff", "cloudgold ffffff", "reedsea ffffff", "reedmadder ffffff"], "trim": ["ribbed d8c070"], "sash": ["silk e0b040"], "hat": ["velvet 3a1f4a"], "band": ["ribbed d8c070"]}},
-	"prince": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "face": ["bronze", "scout"], "size": [0.93, 0.87, 0.80], "dye": {"robe": ["cloudblue ffffff", "cloudgreen ffffff", "reedplum ffffff"], "trim": ["brocade c49a3c"], "sash": ["silk d8a030"], "hat": ["velvet 5a1f3a"], "band": ["brocade d8a030"]}},
+	"prince": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "size": [0.82, 0.74, 0.64], "dye": {"robe": ["cloudblue ffffff", "cloudgreen ffffff", "reedplum ffffff"], "trim": ["brocade c49a3c"], "sash": ["silk d8a030"], "hat": ["velvet 5a1f3a"], "band": ["brocade d8a030"]}},
 	"litterman": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "size": 1.04, "dye": {"robe": ["wool 1c1b22"], "trim": ["ribbed b5822c"], "sash": ["silk a3231a"], "hat": ["felt 1c1b22"], "band": ["ribbed b5822c"], "trousers": ["wool 2a2624"]}},
 	"bather": {"b": "", "wear": "bath", "hat": "", "beard": 0.4, "old": 0.3, "dye": {"robe": ["linen d8cdb4", "linen c98a3a", "linen 2f7f86", "linen a83a3a"], "trim": ["ribbed 74301f", "ribbed 23408a", "ribbed c89a3a"], "mantle": ["linen d8cdb4"], "boots": ["wood 5a4028"]}},
 	"child": {"b": "", "wear": "chuba", "hat": ["cap", ""], "beard": 0.0, "size": [0.66, 0.72, 0.60, 0.78], "dye": {"robe": EARTHS, "trim": ["ribbed c08a3a", "ribbed a8264a"], "sash": ["reedmadder ffffff", "wool 2c5a62"], "hat": ["felt 8a3a20", "felt 2f4f8a"], "band": ["ribbed c08a3a"]}},
@@ -81,7 +81,7 @@ const SKIN := ["bf9470", "a87c58", "946a48", "7c5636"]
 const HAIR := ["110e0c", "1d1713", "2d231b", "17120f"]
 const OLD := ["8a847c", "6a645d", "a9a39a"]
 ## what a movement puts into one's hands
-const HELD := {"spear": "spear", "sweep": "broom", "stir": "ladle", "lamp": "lamp", "water": "jug", "read": "book", "write": "pen", "sitdrink": "cup", "tray": "tray", "sack": "sack", "basket": "basket", "kora": "wheel", "give": "scroll", "beat": "beater", "sight": "astrolabe", "paint": "brush"}
+const HELD := {"spear": "spear", "sweep": "broom", "stir": "ladle", "lamp": "lamp", "water": "jug", "read": "book", "write": "pen", "sitdrink": "cup", "tray": "tray", "bear": "tray", "sup": "cup", "sack": "sack", "basket": "basket", "kora": "wheel", "give": "scroll", "beat": "beater", "strike": "ash", "sight": "astrolabe", "paint": "brush"}
 
 
 static func _pick(v: Variant, r: float) -> Variant:
@@ -107,8 +107,8 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	var b: String = K["b"]
 	if b == "":
 		b = sex if sex != "" else ("m" if g.randf() < 0.55 else "f")
-	var boy := kind == "child" and b == "m"
-	if kind == "child":      # (children are drawn out of the women's pieces, boys and girls: cd_folk.gd body "c")
+	var boy := kind in ["child", "prince"] and b == "m"
+	if kind in ["child", "prince"]:      # (children are drawn out of the women's pieces, boys and girls: cd_folk.gd body "c")
 		b = "c"
 	var f := b != "m" and b != "s"
 	var faces: Array = K.get("facef" if f else "face", ["f_scout", "f_bronze", "f_bone"] if f else ["bronze", "scout", "bone", "bronze", "scout"])
@@ -142,7 +142,7 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	o["dye"] = dye
 	o["old"] = grey
 	# (some are thin, some are not; and whoever stands at a kettle all day is less often thin)
-	o["girth"] = 1.0 if kind in ["sultan", "consort", "lady", "dreamer", "abbot"] else clampf(1.0 + (g.randf() + g.randf() - 1.0) * (0.13 if kind != "child" else 0.05) + (0.045 if kind in ["cook", "officer", "towns"] else 0.0), 0.92, 1.13)
+	o["girth"] = 1.0 if kind in ["sultan", "consort", "lady", "dreamer", "abbot"] else clampf(1.0 + (g.randf() + g.randf() - 1.0) * (0.13 if kind not in ["child", "prince"] else 0.05) + (0.045 if kind in ["cook", "officer", "towns"] else 0.0), 0.92, 1.13)
 	if K.get("staff", false):
 		o["staff"] = true
 	return o

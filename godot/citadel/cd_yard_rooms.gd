@@ -196,20 +196,6 @@ static func _maize(z: Node3D, k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ the laundry
-static func foam(k: Cd, c: Vector3, a: float, b: float, h: float, sd: float, key := "suds") -> void:
-	var rows: Array = []
-	for j in 13:
-		var t := j / 12.0
-		var row := PackedVector3Array()
-		for i in 37:
-			var g := TAU * i / 36.0
-			var q := pow(cos(t * PI * 0.5), 0.55)
-			var bump := 1.0 + 0.13 * sin(g * 3.0 + sd + t * 2.0) + 0.09 * sin(g * 5.0 - sd * 2.0 + t * 7.0) + 0.05 * absf(sin(g * 8.0 + t * 11.0 + sd))
-			row.append(c + Vector3(cos(g) * a * q * bump, h * sin(t * PI * 0.5) * (1.0 + 0.10 * sin(g * 2.0 + sd) + 0.05 * sin(g * 7.0 + t * 6.0)) if j < 12 else h, sin(g) * b * q * bump))
-		rows.append(row)
-	k.sheet(key, rows, true, -1.0)
-
-
 static func tub(k: Cd, r: float, h: float) -> String:
 	var nm := "tub_%d_%d" % [int(r * 100), int(h * 100)]
 	if k.has_part(nm):
@@ -258,7 +244,7 @@ static func _laundry(z: Node3D, k: Cd) -> void:
 		var c := Vector3(-23.6 + 4.1 * (j % 3), 0.0, -35.6 + 4.5 * (j / 3))
 		k.put(tub(k, 1.05, 0.86), Transform3D(Basis(Vector3.UP, turn[j]), c))
 		k.sol_cyl(c, 1.08, 1.0)
-		foam(k, c + Vector3(0.2 * cos(turn[j]), 0.665, 0.2 * sin(turn[j])), 0.66, 0.58, 0.11 + 0.03 * (j % 3), turn[j])
+		Flow.suds(k, c + Vector3(0.2 * cos(turn[j]), 0.665, 0.2 * sin(turn[j])), 0.66, 0.58, 0.11 + 0.03 * (j % 3), turn[j])
 		for i in 3:
 			var a: float = turn[j] * 2.0 + i * 2.1
 			var key: String = ["mu.wh", "mu.cm", "mu.wh", "mu.#26334c", "mu.wh", "mu.cm", "mu.wh"][(j * 2 + i) % 7]

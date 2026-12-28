@@ -513,7 +513,11 @@ static func _bamboos(z: Node3D, k: Cd) -> void:
 		var p := v2(lerpf(-20.0, 21.0, fposmod(i * 0.6180, 1.0)), lerpf(-39.0, -32.6, fposmod(i * 0.4142, 1.0)))
 		if absf(p.y + 35.8 + 0.8 * sin(p.x * 0.35)) < 1.35:
 			continue
-		g.put("bamb", AT + Vector3(p.x, land(p.x, p.y) - 0.06, p.y), INF, rng.randf_range(0.75, 1.25))
+		var s := rng.randf_range(0.75, 1.25)
+		if p.y < -36.4 and p.x > -23.0 and p.x < 21.0:      # (over against it stand the envoys' own walls)
+			g.pressed("bamb", AT + Vector3(p.x, land(p.x, p.y) - 0.06, p.y + 0.25), Vector2(0, 1), s, 0.42, 0.12)
+			continue
+		g.put("bamb", AT + Vector3(p.x, land(p.x, p.y) - 0.06, p.y), INF, s)
 	g.body.resize(solid)
 
 

@@ -32,6 +32,10 @@ const HUB := 4.44
 const HOME := 59.47                # degrees south
 const INK := "pt.#e8e0cc"
 const SLATE := "cu.#45443f"
+const FLOOR := "cu.#a0978a"          # below it is the other way round: the stone is pale, and the lines are let into it in blue
+const LET := "cu.#24375e"
+const WOOL := "wo.#cfc5b2"
+const HEMS := ["wo.#7a2b22", "wo.#a8752a", "wo.#2f5b48"]      # (so that nobody sleeps in the wrong bed)
 const SKY := "lw.#263650"            # overhead, as the sky is before it is dark
 const WALL := "lw.#3c5272"          # a deep blue lime, and what is drawn on it is white
 const BEDS := [-8.0, 0.0, 8.0]
@@ -66,24 +70,16 @@ static func edge(h: float, q: float) -> Array:
 	return [which, L + w * best]
 
 
-const FACES := [Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, -1, 0)]
+const FACES := [Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, -1, 0), Vector3(0, 1, 0)]
 
 
 ## the twenty-four lines. `gone[j]`: what of wall j is door or window, seen from the front; `fr[j]`: that wall's frame
 static func _lines(k: Cd, gone: Array, fr: Array) -> void:
 	const M := 320
-	const FOOT := 0.18
+	const FOOT := 0.16
 	var stroke := func(j: int, a: Vector3, b: Vector3, wide: float) -> bool:
-		if j > 4:
-			return false
 		var N: Vector3 = FACES[j]
 		if j < 4:
-			if maxf(a.y, b.y) < FOOT:
-				return false
-			if a.y < FOOT:
-				a = a.lerp(b, (FOOT - a.y) / (b.y - a.y))
-			elif b.y < FOOT:
-				b = b.lerp(a, (FOOT - b.y) / (a.y - b.y))
 			var m := (fr[j] as Transform3D).affine_inverse() * ((a + b) * 0.5)
 			for q: PackedVector2Array in gone[j]:
 				if Geometry2D.is_point_in_polygon(v2(m.x, m.y), q):
@@ -92,8 +88,8 @@ static func _lines(k: Cd, gone: Array, fr: Array) -> void:
 		if way.length_squared() < 1e-9:
 			return false
 		var s := way.normalized().cross(N) * wide * 0.5
-		var up := N * 0.0022
-		k.quad(INK, a - s + up, b - s + up, b + s + up, a + s + up, N)
+		var up := N * (0.0022 if j == 4 or j == 5 or (a.y + b.y) * 0.5 > FOOT else 0.0182)      # (and over the slate at its foot)
+		k.quad(INK if j < 5 else LET, a - s + up, b - s + up, b + s + up, a + s + up, N)
 		return true
 	for h in 24:
 		var wide := 0.0270 if h % 6 == 0 else 0.0175
@@ -154,7 +150,7 @@ static func build(z: Node3D) -> void:
 	var r := Rooms.rec(z, "harem.princes")
 	var P: PackedVector2Array = r["poly"]
 	k.sol_floor(P, 0.0)
-	k.flat(SLATE, P, 0.0, true)
+	k.flat(Rooms.sawn(z, FLOOR), P, 0.0, true)
 	k.flat(SKY, P, HIGH, false)
 	Rooms.shade_top(z, P, HIGH + 0.25)
 	var st := {"door": {"h": {"head": "flat", "orders": [[0.085, -0.022, "wal"]], "rev": WALL, "sill": SLATE}}}
@@ -214,17 +210,17 @@ static func build(z: Node3D) -> void:
 ## in the floor, in brass: the way of the lamp, and under each ball a circle of its own size
 static func _plan(k: Cd) -> void:
 	var c := v2(C.x, C.z)
-	k.band("brass", Cd.ring(144, LAMP + 0.012, c), Cd.ring(144, LAMP - 0.012, c), 0.003, true)
+	k.band("brass", Cd.ring(144, LAMP + 0.012, c), Cd.ring(144, LAMP - 0.012, c), 0.0045, true)
 	var g := sun(NEW) * FAR
-	k.band("brass", Cd.ring(72, BALL + 0.006, c + v2(g.x, g.z)), Cd.ring(72, BALL - 0.006, c + v2(g.x, g.z)), 0.003, true)
-	k.flat("brass", Cd.ring(32, WORLD, c), 0.003)
+	k.band("brass", Cd.ring(72, BALL + 0.006, c + v2(g.x, g.z)), Cd.ring(72, BALL - 0.006, c + v2(g.x, g.z)), 0.0045, true)
+	k.flat("brass", Cd.ring(32, WORLD, c), 0.0045)
 	for h in 24:
 		var d := sun(h)
 		var u := v2(d.x, d.z)
 		var s := v2(-d.z, d.x)
 		var l := 0.26 if h % 6 == 0 else 0.11
 		var w := 0.007 if h % 6 == 0 else 0.004
-		k.flat("brass", PackedVector2Array([c + u * (LAMP - 0.012) - s * w, c + u * (LAMP - 0.012) + s * w, c + u * (LAMP - l) + s * w, c + u * (LAMP - l) - s * w]), 0.003)
+		k.flat("brass", PackedVector2Array([c + u * (LAMP - 0.012) - s * w, c + u * (LAMP - 0.012) + s * w, c + u * (LAMP - l) + s * w, c + u * (LAMP - l) - s * w]), 0.0045)
 
 
 ## the model: a box under the ceiling with a clockwork in it, an iron that comes down and does not turn, and one that does
@@ -396,6 +392,7 @@ static func _place(z: Node3D, k: Cd, i: int) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(X0, 0.0, c)))      # (+z into the room, x to the north)
 	k.put(_bed(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.03)))
 	z.bed(Vector3(0, 0.47, 1.12), Vector3.BACK)
+	_quilt(k, i)
 	k.put(_chest(k), Transform3D(Basis.IDENTITY, Vector3(0, 0, 2.42)))
 	k.put(Parts.rug(k, "rp.#6e2a20", 0.78, 1.75, "rp.#a58a5c", ""), Transform3D(Basis.IDENTITY, Vector3(-0.98, 0.0, 1.12)))
 	# a board over the head, two pegs, and what hangs on them
@@ -421,6 +418,62 @@ static func _place(z: Node3D, k: Cd, i: int) -> void:
 	z.thing({"id": "harem.princes.shelf.%d" % (i + 1), "p": Vector3(X0 + 0.15, 1.6, c), "kind": "look", "reach": 2.2})
 
 
+## how high a quilt lies: s across the bed (a length along the wool, so that beyond its edge it hangs), t from the wall
+static func _wool(i: int, s: float, t: float) -> Vector3:
+	var a := absf(s)
+	var x := minf(a, 0.485)
+	var y := 0.500 + 0.007 * sin(t * 6.1 + i * 2.0) * cos(s * 5.0 + i) + 0.004 * sin(s * 17.0 + t * 9.0) - 0.030 * smoothstep(0.40, 0.485, a)
+	if a > 0.485:
+		var l := a - 0.485
+		x += 0.052 * smoothstep(0.0, 0.05, l) + 0.012 * sin(t * 15.0 + i * 3.0 + signf(s)) * smoothstep(0.03, 0.20, l)
+		y -= l * 0.97
+	return Vector3(x * signf(s), y, t)
+
+
+## each of the three has the same white wool on his bed and a hem of his own; and the lines go on over it, sewn in blue
+static func _quilt(k: Cd, i: int) -> void:
+	const WIDE := 0.70
+	const A := 0.545
+	const B := 2.005
+	for q: Array in [[-WIDE + 0.055, WIDE - 0.055, A, B - 0.055, WOOL, 40, 34], [-WIDE, -WIDE + 0.055, A, B, HEMS[i], 2, 34], [WIDE - 0.055, WIDE, A, B, HEMS[i], 2, 34], [-WIDE + 0.055, WIDE - 0.055, B - 0.055, B, HEMS[i], 40, 2]]:
+		var rows: Array = []
+		for j in int(q[6]) + 1:
+			var row := PackedVector3Array()
+			for g in int(q[5]) + 1:
+				row.append(_wool(i, lerpf(q[0], q[1], g / float(q[5])), lerpf(q[2], q[3], j / float(q[6]))))
+			rows.append(row)
+		k.sheet(q[4], rows, false, -1.0, true)
+	var n := sun(NEW) * FAR
+	for h in 24:
+		var L := C + sun(h) * LAMP
+		var to := C + n - L
+		var al := asin(BALL / to.length())
+		to = to.normalized()
+		var e := to.cross(Vector3.UP).normalized()
+		var wide := 0.0230 if h % 6 == 0 else 0.0150
+		var was := Vector3.INF
+		for g in 961:
+			var a := TAU * g / 960.0
+			var w := to * cos(al) + (e * cos(a) + Vector3.UP * sin(a)) * sin(al)
+			var now := Vector3.INF
+			if w.y < -1e-4:
+				var p := L + w * ((0.500 - L.y) / w.y)
+				var s := float(BEDS[i]) - p.z      # (the bed lies with its head to the west: across it is north)
+				var t := p.x - X0 - 0.03
+				if absf(s) < 0.47 and t > 0.80 and t < B - 0.06:
+					now = _wool(i, s, t) + Vector3.UP * 0.0032
+			if now.is_finite() and was.is_finite() and now.distance_to(was) < 0.25:
+				var m := maxi(1, int(now.distance_to(was) / 0.04))
+				for c in m:
+					var u := was.lerp(now, c / float(m))
+					var v := was.lerp(now, (c + 1.0) / m)
+					u.y = _wool(i, u.x, u.z).y + 0.0032
+					v.y = _wool(i, v.x, v.z).y + 0.0032
+					var o := (v - u).normalized().cross(Vector3.UP) * wide * 0.5
+					k.quad(LET.replace("cu.", "wo."), u - o, v - o, v + o, u + o, Vector3.UP)
+			was = now
+
+
 static func _bed(k: Cd) -> String:
 	var nm := "pr_bed"
 	if k.has_part(nm):
@@ -437,7 +490,6 @@ static func _bed(k: Cd) -> String:
 		p.bx("wal", -0.476, float(q[3]) - 0.045, q[0], 0.476, q[3], q[1], 0.004, "ew")
 	p.bx("bu.cm", -0.48, 0.30, 0.05, 0.48, 0.335, 2.02, 0.0, "")
 	p.put(Parts.cushion(p, "mu.cm", 0.95, 1.94, 0.13, "mu.cm"), Transform3D(Basis.IDENTITY, Vector3(0, 0.335, 1.035)))
-	p.put(Parts.cushion(p, "wo.#8f6430", 0.985, 1.40, 0.052, "wo.#8f6430"), Transform3D(Basis.IDENTITY, Vector3(0, 0.452, 1.300)))
 	p.put(Parts.cushion(p, "mu.wh", 0.990, 0.24, 0.058, "mu.wh"), Transform3D(Basis.IDENTITY, Vector3(0, 0.453, 0.640)))
 	p.put(Parts.pillow(p, "mu.wh", 0.64, 0.38, 0.12), Transform3D(Basis(Vector3.RIGHT, -0.07), Vector3(0, 0.450, 0.29)))
 	p.settle()
@@ -647,7 +699,8 @@ static func _north(z: Node3D, k: Cd) -> void:
 		k.tube("rope", l, 0.0105, 6, true)
 	k.pop()
 	k.sol_cyl(P, 0.16, 1.75)
-	k.flat("plait", Cd.moved(Cd.ring(40, 1.25), v2(P.x, P.z)), 0.006)
+	k.flat("reedm", Cd.moved(Cd.ring(40, 1.25), v2(P.x, P.z)), 0.008)
+	k.band("wo.#5a2a20", Cd.moved(Cd.ring(40, 1.29), v2(P.x, P.z)), Cd.moved(Cd.ring(40, 1.24), v2(P.x, P.z)), 0.010, true)
 	z.thing({"id": "harem.princes.post", "p": P + Vector3(0, 1.1, 0), "kind": "look", "reach": 2.2})
 	z.thing({"id": "harem.princes.swords", "p": Vector3(-14.6, 1.4, Z0 + 0.1), "kind": "take", "reach": 2.2, "nodes": [down]})
 

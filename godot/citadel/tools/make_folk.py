@@ -848,7 +848,7 @@ def poses(t):
             A, T, _ = frames(t.c, movement(t.c, src), 'once' not in more, (sec, sec + .11))
             if hang is CHAIR:
                 A, T = seated(t, A, T)
-            how = next((m for m in more if m in ('hang', 'clasp', 'behind')), None)
+            how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn')), None)
             if how:
                 A, T = arms(t, A, T, how)
             t.b.moments.append((A[0], T[0]))
@@ -2065,17 +2065,20 @@ MOVES = {
     'read': ('read', 8, CHAIR), 'write': ('write', 12, CHAIR), 'count': ('count_coins', 12, CHAIR), 'clap': ('clap_sit', 15, CHAIR), 'weave': ('weave', 15, CHAIR),
     'cross': ('sit_crosslegged', 8, LAP), 'chant': ('monk_chant_seated', 8, LAP), 'sleep': ('sleep', 8, None),
     'sweep': ('sweep', 20, STAND), 'stir': ('cook_stir', 15, STAND), 'knead': ('knead_tandoor_slap', 15, STAND), 'mend': ('ual_repair', 12, BEND, (.75, 4.05)),
-    'plant': ('ual_plant', 12, BEND), 'water': ('ual_water', 10, STAND), 'beat': ('beat_rug', 20, STAND), 'crank': ('crank_windlass', 15, STAND),
+    'plant': ('ual_plant', 12, BEND), 'water': ('ual_water', 10, STAND), 'beat': ('beat_rug', 20, STAND), 'strike': ('ual_sword_combo', 20, STAND), 'crank': ('crank_windlass', 15, STAND),
     'paint': ('plaster_paint_frieze', 10, STAND), 'sight': ('hold_astrolabe_sight', 10, STAND), 'peer': ('peer_eyepiece', 10, STAND),
     'draw': ('well_draw_water', 12, BEND), 'eat': ('ual_consume', 12, STAND),
-    'doze': ('sit', 10, CHAIR, (0, 5.5), 'doze'), 'nod': ('sit_crosslegged', 8, LAP, 'doze'),
+    'doze': ('sit', 10, CHAIR, (0, 5.5), 'doze'), 'nod': ('sit_crosslegged', 8, LAP, 'doze'), 'hark': ('sit', 10, CHAIR, (0, 2.2), 'hark'),
     'hop': ('ual_jump', 15, STAND, 'jump'), 'cheer': ('cheer', 12, STAND),
+    'round': ('cham_precession', 18, STAND), 'whirl': ('cham_eruption_whirl', 18, STAND), 'reel': ('dance_joyful', 18, STAND), 'dance': ('dance', 18, STAND), 'vow': ('cham_vow_bow', 15, STAND),
+    'applaud': ('applaud_stand', 15, STAND), 'horn': ('sit_crosslegged', 8, LAP, 'horn'),
+    'bear': ('idle', 10, STAND, 'as:ual_carry:still'), 'sup': ('sit_crosslegged', 10, LAP, 'as:sit_drink'), 'gab': ('sit_crosslegged', 10, LAP, 'as:ual_sit_talk'), 'clapon': ('sit_crosslegged', 15, LAP, 'as:clap_sit'),
 }
 
 # how the hands are while one does it (HOLDS); where nothing is said they are at rest
 HOLDING = {'wait': 'clasp', 'stroll': 'clasp', 'spear': 'right', 'lamp': 'right', 'stir': 'right', 'write': 'right', 'sitdrink': 'right', 'water': 'right', 'sight': 'right', 'paint': 'right', 'kora': 'right',
-           'basket': 'right', 'plant': 'right', 'eat': 'right', 'peer': 'right', 'beat': 'right', 'sweep': 'both', 'crank': 'both', 'draw': 'both', 'litter': 'right', 'yoke': 'right', 'litter2': 'clasp', 'yoke2': 'clasp', 'kneel': 'right', 'kneel2': 'clasp', 'sack': 'both', 'mend': 'both', 'give': 'both',
-           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat'}
+           'basket': 'right', 'plant': 'right', 'eat': 'right', 'peer': 'right', 'beat': 'right', 'strike': 'right', 'sweep': 'both', 'crank': 'both', 'draw': 'both', 'litter': 'right', 'yoke': 'right', 'litter2': 'clasp', 'yoke2': 'clasp', 'kneel': 'right', 'kneel2': 'clasp', 'sack': 'both', 'mend': 'both', 'give': 'both',
+           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat', 'clapon': 'flat', 'applaud': 'flat', 'sup': 'right'}
 
 
 WALKS = ('walk_formal', 'ual_carry', 'walk_sack', 'walk_head_basket', 'walk_yoke')
@@ -2150,8 +2153,31 @@ def turn3(ax, a):
     return np.eye(3) + s * K + c * (K @ K)
 
 
+def lent(t, A, T, name, still=None):
+    """the head and the arms of another clip on this one's chest: who sits on the floor drinks, talks and claps as others do on a chair; who stands and waits holds a tray as
+    others carry it. As many rows as the other has (still: its first one all the time)"""
+    B, U, _ = frames(t.c, movement(t.c, name), True, None)
+    B, U = closed(B, U)
+    if still:
+        B, U = np.repeat(B[:1], len(A), 0), np.repeat(U[:1], len(A), 0)
+    n, m = len(B), len(A) - 1
+    i = np.round(np.linspace(0, m * max(1, round((n - 1) / m)), n)).astype(int) % m      # (whole rounds of this one to a round of the other)
+    A, T = A[i].copy(), T[i].copy()
+    c = JX['Spine2']
+    J = [k for k, q in enumerate(JOINTS) if q.endswith(('Shoulder', 'Arm', 'ForeArm', 'Hand')) or q in ('Neck', 'Head') and not still]
+    inv = np.swapaxes(B[:, c], 1, 2)
+    for j in J:
+        T[:, j] = np.einsum('kab,kb->ka', A[:, c] @ inv, U[:, j] - U[:, c]) + T[:, c]
+        A[:, j] = A[:, c] @ inv @ B[:, j]
+    return A, T
+
+
+LIPS = np.array([0, .042, .098])      # from the joint the head turns on to the lips
+
+
 def arms(t, A, T, how):
-    """the arms of a movement laid as people of a house carry them: 'hang' at the sides, 'clasp' one hand over the other before the girdle, 'behind' the back.
+    """the arms of a movement laid as people of a house carry them: 'hang' at the sides, 'clasp' one hand over the other before the girdle, 'behind' the back,
+    'horn' both of them under the end of a pipe that is at the lips.
     Elbow and wrist are found from where the hand is to be, in every row; the trunk keeps what the clip has"""
     b, A, T = t.b, A.copy(), T.copy()
     out = lambda a, y: float(t.h.r(np.array([a]), np.array([y]), t.hung)[0] + t.ease(np.array([y]))[0] + t.flare(np.array([y]))[0])
@@ -2171,6 +2197,10 @@ def arms(t, A, T, how):
             y = t.belt + .075
             f = mid(y) + out(0, y)
             w, z, x, pole = [m * .088, y + (.010 if m < 0 else 0), f + (.040 if m < 0 else .012)], [-m, -.10, .10 if m < 0 else .02], [0, -.12, -1], [m * .85, -.50, -.30]
+        elif how == 'horn':
+            on = 'Head'
+            q = b.j('Head') + LIPS
+            w, z, x, pole = [m * .052, q[1] - .050, q[2] + (.115 if m < 0 else .205)], [-m, .45, .20], [-m * .25, 1, 0], [m * .75, -.85, -.10]
         else:
             on = 'Spine1'
             y = t.belt - .015
@@ -2435,6 +2465,21 @@ def dozing(t, A, T):
     return A, T
 
 
+def harking(t, A, T):
+    """whoever has an ear at a wall: the head laid over to it, to the left, and a little down, and the eyes at nothing. Now and then it comes a finger's breadth closer"""
+    A, T = np.concatenate([A, A[1:], A[1:], A[1:]]), np.concatenate([T, T[1:], T[1:], T[1:]])
+    s = np.linspace(0, 1, len(A))
+    near = .82 + .18 * (sm(.22, .30, s) - sm(.70, .82, s)) + .015 * np.sin(s * TAU * 4)
+    for joint, down, side, turn in (('Neck', .02, .19, .0), ('Head', .02, .21, -.08)):
+        p = A[:, JX[joint]] @ t.b.j(joint) + T[:, JX[joint]]
+        kids = [JX['Neck'], JX['Head']] if joint == 'Neck' else [JX['Head']]
+        R = turn3([0, 0, 1], -side * near) @ turn3([1, 0, 0], down * near) @ turn3([0, 1, 0], turn * near)
+        for i in kids:
+            A[:, i] = R @ A[:, i]
+            T[:, i] = np.einsum('rab,rb->ra', R, T[:, i] - p) + p
+    return A, T
+
+
 def move(t, g, name, step=1):
     """a movement of the table on this body: matrices, and the net's knots"""
     src, fps, hang, *more = MOVES[name]
@@ -2443,6 +2488,9 @@ def move(t, g, name, step=1):
     A, T, went = frames(t.c, movement(t.c, src), loop, cut)
     if loop:
         A, T = closed(A, T)
+    of = next((m for m in more if isinstance(m, str) and m.startswith('as:')), None)
+    if of:
+        A, T = lent(t, A, T, *of.split(':')[1:])
     if hang is not None:
         A, T = necks(t, A, T)
     if any(hang is q for q in (STAND, WALK, BEND, CHAIR)):
@@ -2454,7 +2502,9 @@ def move(t, g, name, step=1):
         A, T = seated(t, A, T)
     if 'doze' in more:
         A, T = dozing(t, A, T)
-    how = next((m for m in more if m in ('hang', 'clasp', 'behind')), None)
+    if 'hark' in more:
+        A, T = harking(t, A, T)
+    how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn')), None)
     if how:
         A, T = arms(t, A, T, how)
     if 'pole' in more:      # (a number: so high over the floor it lies, and he is down on his knees to it)
@@ -2737,12 +2787,25 @@ def _scroll(g):
 def _beater(g):
     p, G = g.palm('Right')
     d, z = G[:, 1], G[:, 2]
-    g.rod('straw', p - d * .10, p + d * .36, .010, .009, 6)
-    for r in (.105, .068):
-        a = np.arange(17) * TAU / 16
-        P = np.array([p + d * (.36 + r) + d * math.cos(q) * r + z * math.sin(q) * r * .85 for q in a])
-        for i in range(0, 16, 2):
-            g.rod('straw', P[i], P[i + 2], .007, .007, 5)
+    g.rod('straw', p - d * .10, p + d * .37, .010, .009, 6)
+    for r in (.118, .100):      # (cane, bent into three loops, and a second one beside it)
+        P = []
+        for i in range(31):
+            q = i * TAU / 30
+            R = r * (.70 + .30 * math.cos(3 * q))
+            P.append(p + d * (.37 + .118 * .40 - math.cos(q) * R) + z * math.sin(q) * R)
+        for i in range(30):
+            g.rod('straw', P[i], P[i + 1], .0055, .0055, 5)
+    return g.bound({'RightHand': 1})
+
+
+def _ash(g):
+    """a sword for somebody who is still learning: ash, and it has a cross and an edge, and neither is sharp"""
+    p, G = g.palm('Right')
+    d, x = G[:, 1], G[:, 0]
+    g.rod('sash', p - d * .080, p + d * .060, .0125, .0125, 8)
+    g.rod('wood', p + d * .066 - x * .075, p + d * .066 + x * .075, .0110, .0110, 7)
+    g.lathe('wood', [(0, .066), (.022, .070), (.021, .48), (.018, .66), (.009, .725), (0, .735)], 8, p, d, .40)
     return g.bound({'RightHand': 1})
 
 
@@ -2774,7 +2837,7 @@ THINGS = {
     'spear': (_spear, 'spear', 1.0), 'staff': (lambda g: _spear(g, True), 'spear', 1.0), 'broom': (_broom, 'sweep', .4), 'ladle': (_ladle, 'stir', .5),
     'lamp': (_lamp, 'lamp', .5), 'jug': (_jug, 'water', 1.9), 'book': (_book, 'read', 1.0), 'pen': (_pen, 'write', .5), 'cup': (_cup, 'sitdrink', 1.0),
     'tray': (_tray, 'tray', .5), 'sack': (_sack, 'sack', .3), 'basket': (_basket, 'basket', .3), 'wheel': (_wheel, 'kora', .5), 'scroll': (_scroll, 'give', 1.6),
-    'beater': (_beater, 'beat', .1), 'astrolabe': (_astrolabe, 'sight', 1.0), 'brush': (_brush, 'paint', 1.0),
+    'beater': (_beater, 'beat', .1), 'ash': (_ash, 'strike', .1), 'astrolabe': (_astrolabe, 'sight', 1.0), 'brush': (_brush, 'paint', 1.0),
 }
 
 

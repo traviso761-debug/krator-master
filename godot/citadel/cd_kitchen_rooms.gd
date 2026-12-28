@@ -18,6 +18,7 @@ const Old := preload("res://citadel/cd_old.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Way := preload("res://citadel/cd_z_way.gd")
 const Stores := preload("res://citadel/cd_under_stores.gd")
+const Scullery := preload("res://citadel/cd_scullery.gd")
 
 const COOL := Color(0.86, 0.92, 1.0)
 const EVE := {"role": {"role": "eve", "by": 0.0}}
@@ -30,7 +31,7 @@ static func v2(x: float, y: float) -> Vector2:
 
 static func build(z: Node3D) -> void:
 	_sweet(z)
-	_wash(z)
+	Scullery.draw(z)
 	_larder(z)
 
 
@@ -194,166 +195,6 @@ static func _pulled(z: Node3D, k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ the scullery
-static func _wash(z: Node3D) -> void:
-	var k: Cd = z.k
-	var WALLS := {"old": 0.88, "keys": ["kit.w"], "lime": "shards", "e": 0.8, "reach": 6.5, "lamps": {}, "seed": 909}
-	Old.room(z, "kitchen.wash", {"xs": [-1.8, 5.1333, 12.0667, 19.0], "zs": [6.2, 12.6, 19.0], "y": 2.9, "rise": Vector2(1.45, 1.45), "wall": WALLS, "floor": "flag.w", "col": "kit.w", "vault": {"n": 12}, "skip": ["street.smoke"],
-		"more": {
-			1: [{"x": 8.6 - 12.6, "y": 0.60, "w": 1.5, "h": 2.2, "head": "flat", "orders": [[0.18, -0.05, "old.d"]], "rev": "old.d", "deep": 2.35, "sill": "old.p", "open": true},
-				{"x": 12.0 - 12.6, "y": 1.30, "w": 1.1, "h": 1.7, "head": "trap", "orders": [[0.18, -0.05, "old.d"]], "rev": "old.d", "deep": 2.35, "sill": "old.p", "open": true},
-				{"x": 16.0 - 12.6, "y": 0.14, "door": true, "w": 2.4, "h": 2.6, "head": "round", "n": 14, "orders": [[0.22, -0.06, "old.d"]], "rev": "old.d", "deep": 2.35, "sill": "old.d", "shut": false, "open": true}],
-			3: [Old.lamp(3.6).merged({"x": 3.6})]}})
-	k.sol_box(18.0, -0.2, 14.8, 21.4, 0.14, 17.2)
-	k.bx("old.d", 18.55, 0.0, 14.75, 19.02, 0.14, 17.25, 0.02, "be")
-	z.bounce(Vector3(8.6, 2.9, 12.6), Vector3(21.4, 6.4, 13.4), {"sub": 1, "interior": true, "energy": 1.0, "prop": 0.8})
-	z.probe(Vector3(8.6, 2.8, 12.6), Vector3(20.8, 6.2, 12.8), {"box": true, "interior": true, "off": Vector3(0.4, -0.4, 3.0), "ambc": Color(0.70, 0.71, 0.70), "ambe": 0.12})
-	for q: Array in [[8.6, 1.7, 1.4, 2.0, 1.7], [12.0, 2.15, 1.0, 1.5, 1.1], [16.0, 1.5, 2.2, 2.4, 2.1]]:
-		z.area(Vector3(18.92, q[1], q[0]), Vector3(-1, -0.12, 0).normalized(), q[2], q[3], COOL, q[4], 24.0, {"role": "day", "spec": 0.16, "fog": 0.4})
-	z.omni(Vector3(8.0, 4.3, 12.6), COOL, 1.5, 15.0, {"role": "day", "spec": 0.0, "fog": 0.0, "att": 0.6})      # (what the pale vaults give back: without it the towers are lit from the floor only)
-	z.glass_sun("Wash0", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.5, 16.0)), 2.3, 2.5, "gl_open", 70.0, Vector3(-1.8, 0.0, 6.2), Vector3(19.0, 5.6, 19.0), {"k": 0.0008, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 8.0, "sat": 1.0})
-	z.glass_sun("Wash1", Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(21.3, 1.7, 8.6)), 1.5, 2.2, "gl_open", 70.0, Vector3(-1.8, 0.0, 6.2), Vector3(19.0, 5.6, 19.0), {"k": 0.0008, "mean": Color(1.0, 0.86, 0.68), "back": 0.4, "back_r": 8.0, "sat": 1.0})
-	for q: Array in [[1.6, 9.4], [8.6, 15.8]]:
-		k.put(Old.hoop(k, 2.0, 0.40), Transform3D(Basis(Vector3.UP, float(q[0])), Vector3(q[0], 5.72, q[1])))
-		z.omni(Vector3(q[0], 3.5, q[1]), Old.WARM, 1.6, 10.0, {"spec": 0.4, "fog": 0.6, "flick": 0.15, "size": 0.2}.merged(EVE))
-	_city(z, k)
-	_sinks(z, k)
-
-
-## plates by the stack: five sizes of them, thirty to seventy to a tower, streets between
-static func _stack(k: Cd, r: float, n: int) -> String:
-	var nm := "plates_%d_%d" % [int(r * 1000), n]
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm, 60.0)
-	# plate on plate, none quite over the one below; every so often somebody has put down a pile of a smaller kind
-	var rng := RandomNumberGenerator.new()
-	rng.seed = n * 7 + int(r * 1000)
-	var y := 0.0
-	var c := v2(0, 0)
-	var q := r
-	for j in n:
-		if j > 0 and rng.randf() < 0.05:
-			q = maxf(0.115, q * rng.randf_range(0.80, 0.93))
-		c = c * 0.86 + v2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * 0.0045
-		var last := j == n - 1
-		var up := rng.randf_range(0.0185, 0.0215)
-		var prof := PackedVector2Array([v2(q * 0.72, y - 0.001), v2(q * 0.74, y + 0.004), v2(q, y + 0.0135), v2(q, y + 0.0185), v2(q * 0.93, y + 0.0165), v2(q * 0.72, y + (0.0095 if last else up + 0.004))])
-		if last:
-			prof.append(v2(0.0, y + 0.0080))
-		p.lathe_at(PLATE, c, prof, 18)
-		y += up
-	return nm
-
-
-static func _city(z: Node3D, k: Cd) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4000
-	var heights := [20, 28, 38, 46, 56, 66]
-	for q: Array in [[0.2, 7.6, 11, 4], [0.2, 13.5, 11, 4], [11.4, 9.7, 8, 3]]:      # (its corner, how many streets each way)
-		var x0: float = q[0]
-		var z0: float = q[1]
-		var nx: int = q[2]
-		var nz: int = q[3]
-		var W := 0.52 * nx + 0.28
-		var D := 0.52 * nz + 0.28
-		k.bx("wal.o", x0, 0.30, z0, x0 + W, 0.38, z0 + D, 0.015)
-		k.bx("old.d", x0 + 0.10, 0.0, z0 + 0.10, x0 + W - 0.10, 0.302, z0 + D - 0.10, 0.02, "tb")
-		k.sol_box(x0, 0.0, z0, x0 + W, 0.38, z0 + D)
-		k.sol_box(x0 + 0.2, 0.3, z0 + 0.2, x0 + W - 0.2, 1.2, z0 + D - 0.2)
-		for i in nx:
-			for j in nz:
-				var street := i == nx / 2 or (nz > 3 and j == 1 and i > nx / 2)
-				if street:
-					continue
-				var far := absf(i - nx / 2.0) / nx + absf(j - nz / 2.0) / nz      # (highest in the middle, as in a town)
-				var h: int = heights[clampi(int(6.2 - 7.0 * far + rng.randf_range(-1.6, 1.6)), 0, 5)]
-				var r: float = [0.205, 0.180, 0.155, 0.205][rng.randi() % 4]
-				var at := Vector3(x0 + 0.40 + 0.52 * i + rng.randf_range(-0.02, 0.02), 0.381, z0 + 0.40 + 0.52 * j + rng.randf_range(-0.02, 0.02))
-				k.put(_stack(k, r, h), Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.008, 0.008)), at))
-	z.thing({"id": "kitchen.plates", "p": Vector3(3.2, 1.2, 9.7), "kind": "look", "reach": 5.0})
-
-
-static func _sinks(z: Node3D, k: Cd) -> void:
-	# three basins along the west wall, lined with lead: hot, warm, and as it comes
-	for j in 3:
-		var c := 8.4 + 4.2 * j
-		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-1.8, 0, c)))      # (x along the wall, +z into the room)
-		k.bx("old.d", -1.55, 0.0, 0.0, 1.55, 0.62, 1.10, 0.02, "tbn")
-		for e: Array in [[-1.55, 0.0, 1.55, 0.12], [-1.55, 0.98, 1.55, 1.10], [-1.55, 0.12, -1.42, 0.98], [1.42, 0.12, 1.55, 0.98]]:
-			k.bx("rf.pb", e[0], 0.62, e[1], e[2], 0.90, e[3], 0.008, "b")
-		k.quad(["wa.trough", "wa.trough", "wa.basin"][j], Vector3(-1.42, 0.78, 0.12), Vector3(1.42, 0.78, 0.12), Vector3(1.42, 0.78, 0.98), Vector3(-1.42, 0.78, 0.98), Vector3.UP)
-		k.sol_box(-1.55, 0.0, 0.0, 1.55, 0.9, 1.10)
-		k.tube("rf.pb", PackedVector3Array([Vector3(0, 2.6, 0.06), Vector3(0, 1.30, 0.06)]), 0.030, 9)
-		k.tube("bron", Cd.bend(PackedVector3Array([Vector3(0, 1.32, 0.04), Vector3(0, 1.32, 0.34), Vector3(0, 1.20, 0.36)]), 0.05, 4), 0.022, 9, true)
-		k.tube("bron", PackedVector3Array([Vector3(-0.08, 1.40, 0.16), Vector3(0.08, 1.40, 0.16)]), 0.011, 7, true)
-		k.tube("wa.strand", PackedVector3Array([Vector3(0, 1.20, 0.36), Vector3(0, 0.78, 0.38)]), 0.010, 7)
-		if j < 2:
-			Garden.steam(z, k.xf * Vector3(0, 0.80, 0.55), 1.0, {"n": 22, "size": 0.8, "up": 0.30, "a": 0.09 - 0.03 * j, "life": 4.0})
-		for i in 9:      # (what is in it)
-			k.push(Transform3D(Basis(Vector3(0, 0, 1), 1.18), Vector3(-1.0 + 0.10 * i, 0.74, 0.55)))
-			k.lathe(PLATE, PackedVector2Array([v2(0.0, 0.0), v2(0.10, 0.0), v2(0.18, 0.014), v2(0.178, 0.018), v2(0.10, 0.006), v2(0.0, 0.006)]), 16)
-			k.pop()
-		k.pop()
-	# racks on the south wall: four hundred on their edges, and under them it drips
-	for q: Array in [[0.4, 7.2], [10.6, 16.6]]:
-		var a: float = q[0]
-		var b: float = q[1]
-		k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(b, 0, 19.0)))
-		var L := b - a
-		for i in 3:
-			var y := 0.98 + 0.52 * i
-			k.tube("wal.o", PackedVector3Array([Vector3(0, y, 0.14), Vector3(L, y, 0.14)]), 0.018, 7, true)
-			k.tube("wal.o", PackedVector3Array([Vector3(0, y, 0.40), Vector3(L, y, 0.40)]), 0.018, 7, true)
-			k.tube("wal.o", PackedVector3Array([Vector3(0, y + 0.24, 0.09), Vector3(L, y + 0.24, 0.09)]), 0.012, 6, true)
-			for j in int((L - 0.16) / 0.178):
-				if (j * 7 + i * 13) % 29 == 5:
-					continue
-				k.put(_onedge(k), Transform3D(Basis(Vector3.UP, 1.36 + 0.05 * sin(j * 3.1 + i)), Vector3(0.17 + 0.178 * j, y + 0.014, 0.27)))
-		k.bx("wal.o", 0.0, 0.72, 0.015, L, 2.34, 0.045, 0.004, "n")
-		for x: float in [0.0, L * 0.5, L]:
-			k.bx("wal.o", x - 0.025, 0.70, 0.02, x + 0.025, 2.36, 0.46, 0.006)
-		k.bx("rf.pb", 0.0, 0.58, 0.02, L, 0.62, 0.62, 0.006)
-		k.bx("rf.pb", 0.0, 0.62, 0.59, L, 0.68, 0.62, 0.004, "b")
-		for x: float in [0.4, L - 0.4]:
-			k.bx("old.d", x - 0.14, 0.0, 0.06, x + 0.14, 0.582, 0.54, 0.02, "tb")
-		k.sol_box(0.0, 0.0, 0.0, L, 2.3, 0.62)
-		k.pop()
-	z.thing({"id": "kitchen.shards", "p": Vector3(8.9, 1.75, 18.96), "kind": "look", "reach": 3.4})
-	z.thing({"id": "kitchen.sinks", "p": Vector3(-1.0, 1.0, 12.6), "kind": "use", "reach": 3.0})
-	# half way through it a small shelf, and what has been left on it, from up there and from down here
-	k.bx("wal.p", 19.92, 1.40, 9.10, 20.34, 1.424, 9.352, 0.004, "s")
-	for x: float in [20.00, 20.26]:
-		k.prism("wal.p", Cd.rect2(x - 0.010, 9.16, x + 0.010, 9.352), 1.31, 1.40, {})
-	k.lathe_at("gz.#2f7f86", v2(20.02, 9.21), PackedVector2Array([v2(0.0, 1.425), v2(0.030, 1.425), v2(0.052, 1.436), v2(0.050, 1.438), v2(0.028, 1.429), v2(0.0, 1.429)]), 16)
-	k.push(Transform3D(Basis(Vector3.UP, 0.4), Vector3(20.02, 1.429, 9.21)))
-	k.bx("food.white", -0.013, 0.0, -0.010, 0.013, 0.019, 0.010, 0.003)
-	k.pop()
-	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5 + 0.22) * Basis(Vector3.RIGHT, -0.20), Vector3(20.24, 1.426, 9.225)))      # (x across the sheet, y up it; it leans against the jamb and looks into the room)
-	k.quad("paper", Vector3(-0.085, 0.120, 0.0), Vector3(0.085, 0.120, 0.0), Vector3(0.085, 0.0, 0.0), Vector3(-0.085, 0.0, 0.0), Vector3(0, 0, 1))
-	k.quad("paper", Vector3(0.085, 0.120, -0.0008), Vector3(-0.085, 0.120, -0.0008), Vector3(-0.085, 0.0, -0.0008), Vector3(0.085, 0.0, -0.0008), Vector3(0, 0, -1))
-	for line: Array in [      # a duck on a pond, as somebody drew it who has seen one from below
-			[[-0.052, 0.052], [-0.040, 0.040], [-0.012, 0.034], [0.018, 0.036], [0.034, 0.048], [0.034, 0.062], [0.024, 0.072], [0.026, 0.084], [0.036, 0.091], [0.046, 0.086], [0.047, 0.079], [0.061, 0.076], [0.046, 0.073], [0.041, 0.068]],
-			[[0.024, 0.072], [0.004, 0.066], [-0.022, 0.066], [-0.044, 0.060], [-0.060, 0.068], [-0.052, 0.052]], [[-0.026, 0.056], [-0.006, 0.050], [0.012, 0.056]],
-			[[-0.074, 0.030], [-0.056, 0.027], [-0.036, 0.031], [-0.014, 0.027], [0.010, 0.030], [0.034, 0.026], [0.066, 0.031]], [[-0.050, 0.016], [-0.020, 0.013], [0.016, 0.017], [0.050, 0.013]], [[0.0375, 0.0835], [0.0385, 0.0825]]]:
-		var pts := PackedVector3Array()
-		for q: Array in line:
-			pts.append(Vector3(q[0], q[1], 0.0008))
-		k.tube("ink.k", pts, 0.0011, 4)
-	k.pop()
-	z.thing({"id": "kitchen.hatch", "p": Vector3(19.0, 1.4, 8.6), "kind": "look", "reach": 3.0})
-	z.thing({"id": "kitchen.racks", "p": Vector3(3.8, 1.6, 18.7), "kind": "look", "reach": 3.0})
-
-
-static func _onedge(k: Cd) -> String:
-	var nm := "plateonedge"
-	if not k.has_part(nm):
-		var p := k.piece(nm, 24.0)
-		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5 - 0.20), Vector3(0, 0.190, -0.02)))      # (its face to the room, leaning back)
-		p.lathe(PLATE, PackedVector2Array([v2(0.0, 0.0), v2(0.11, 0.0), v2(0.196, 0.018), v2(0.193, 0.023), v2(0.122, 0.010), v2(0.110, 0.007), v2(0.0, 0.007)]), 24)
-		p.pop()
-	return nm
-
-
 # ------------------------------------------------------------------ the larders
 static func _larder(z: Node3D) -> void:
 	var k: Cd = z.k

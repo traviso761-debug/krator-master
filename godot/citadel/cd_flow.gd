@@ -211,6 +211,21 @@ func build(z: Node3D, nm: String, o := {}) -> MeshInstance3D:
 	return mi
 
 
+## a heap of lather on whatever carries it: c its foot, a and b its half breadths, h its height
+static func suds(k: Cd, c: Vector3, a: float, b: float, h: float, sd: float, key := "suds") -> void:
+	var rows: Array = []
+	for j in 13:
+		var t := j / 12.0
+		var row := PackedVector3Array()
+		for i in 37:
+			var g := TAU * i / 36.0
+			var q := pow(cos(t * PI * 0.5), 0.55)
+			var bump := 1.0 + 0.13 * sin(g * 3.0 + sd + t * 2.0) + 0.09 * sin(g * 5.0 - sd * 2.0 + t * 7.0) + 0.05 * absf(sin(g * 8.0 + t * 11.0 + sd))
+			row.append(c + Vector3(cos(g) * a * q * bump, h * sin(t * PI * 0.5) * (1.0 + 0.10 * sin(g * 2.0 + sd) + 0.05 * sin(g * 7.0 + t * 6.0)) if j < 12 else h, sin(g) * b * q * bump))
+		rows.append(row)
+	k.sheet(key, rows, true, -1.0)
+
+
 ## the white water where something falls: a disc on the pool at p
 static func foam(z: Node3D, p: Vector3, r: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

@@ -152,7 +152,7 @@ static func _roof(z: Node3D, k: Cd) -> void:
 	# no sun but by the hole
 	for q: PackedVector2Array in Rooms.cut(Cd.rect2(58.4, -42.6, 68.6, -13.4), [Cd.ring(24, COVER + 0.03, C)]):
 		(z.sh as Cd).flat("shade", q, 7.30, true)
-	z.area(Vector3(C.x, RIM - 0.08, C.y), Vector3.DOWN, 1.9, 1.9, DAY, 19.0, 12.5, {"role": "day", "shadow": true, "gi": 0.9, "fog": 1.0, "spec": 0.0, "name": "Eye"})
+	z.area(Vector3(C.x, RIM - 0.08, C.y), Vector3.DOWN, 1.78, 1.78, DAY, 21.0, 12.5, {"role": "day", "shadow": true, "gi": 0.9, "fog": 1.0, "spec": 0.0, "name": "Eye"})
 	z.spot(Vector3(C.x, RIM + 0.5, C.y), Vector3(C.x + 0.5, 0.0, C.y + 0.6), DAY, 3.4, 13.0, 9.5, {"role": "day", "shadow": true, "gi": 0.4, "fog": 6.0, "edge": 1.6, "spec": 0.0, "name": "Smoke"})
 	Garden.steam(z, Vector3(C.x, 1.7, C.y), 0.22, {"n": 26, "size": 1.5, "up": 1.05, "life": 6.4, "a": 0.085, "col": Color(0.52, 0.53, 0.57), "far": 40.0})
 

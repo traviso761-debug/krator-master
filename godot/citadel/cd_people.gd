@@ -11,7 +11,9 @@ const BODIES := 10                       # so many of the nearest stop whoever w
 const SOLID := 1 << 7                    # their layer: the visitor's feet know it and no ray of ours does
 const FEET := 16.0                       # so near the eye a foot is set by a ray and not by the plan
 const FOLK := 1 << 19                    # the people's layer (cd_zone.gd): every lamp finds it
-const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave"]
+const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave", "hark"]
+const LAP := {"sitdrink": "sup", "sittalk": "gab", "clap": "clapon", "doze": "nod"}      # what one does on a chair, done on the floor
+const ON_FLOOR := ["cross", "chant", "nod", "sup", "gab", "clapon", "horn"]
 const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora"]
 const UNDER := {"litter": 1.0, "litter2": 1.0, "yoke": 1.0, "yoke2": 1.0, "kneel": 0.0, "kneel2": 0.0}      # who has the pole on his shoulder, or a hand on it
 const GIVES_S := 0.9
@@ -97,8 +99,10 @@ func still() -> void:
 	_snap = true
 
 
+var _beat := 0.0                       # what those who dance together go by
 func live(dt: float, eye: Vector3) -> void:
 	_n += 1
+	_beat += dt * 0.9
 	drawn = 0
 	var zones: Dictionary = host.get("zones")
 	var near: Array = []
@@ -195,7 +199,7 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 		var to: Vector3 = (turned[i][0] as Vector3) - at
 		yaw = atan2(to.x, to.z)
 	if kind == "seat" and h < 0.34 and how in CHAIR:      # (too low for a chair: one folds one's legs)
-		how = "cross"
+		how = LAP.get(how, "cross")
 	var B: String = (d["look"] as Dictionary)["b"]
 	if not (J["moves"][B] as Dictionary).has(how):
 		how = "sit" if how in CHAIR else "walk" if how in ON_FOOT else "stand"
@@ -272,6 +276,8 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 		o["went"] = float(f["went"]) + 0.37 * i
 	if fresh:
 		o["now"] = true
+	if str(c["place"]) == "feast.dance" and kind == "at" and how in ["round", "whirl", "vow"]:      # (they have all learnt it from the same woman)
+		o["at"] = fposmod(_beat, float(m["secs"]))
 	if kind == "lie":
 		o["under"] = bool(((c["bed"] as Dictionary).get("o", {}) as Dictionary).get("quilt", false))
 	put(i, p, float(s["yaw"]), how, o)
@@ -396,7 +402,7 @@ func head(i: int) -> Vector3:
 	var y := 1.55
 	if key.ends_with("sleep"):
 		y = 0.2
-	elif key.ends_with("cross") or key.ends_with("chant"):
+	elif ON_FLOOR.any(func(q: String) -> bool: return key.ends_with(q)):
 		y = 0.85
 	elif key.begins_with("seat"):
 		y = 1.2

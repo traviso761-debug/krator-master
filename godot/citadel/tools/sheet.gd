@@ -8,7 +8,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Cats := preload("res://citadel/cd_cats.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit"]
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -253,6 +253,28 @@ func _lamps(k: Kit, near := false) -> void:
 	else:
 		_look(Vector3(0.3, 1.9, 6.6), Vector3(0.3, 2.35, 0))
 		cam.fov = 72
+
+
+## the feathers of the Hall of the Two Horns, by lamplight: from before them, and by one who goes along them
+func _plume(k: Kit, side := false) -> void:
+	_lamps(k, false)
+	k.wall2(Vector2(-9, -1.4), Vector2(9, -1.4), Vector2(0, 5), 0.0, 8.0, [], [[0.0, 1.03, "basp"], [1.03, 7.40, "plume"], [7.40, 8.0, "andf"]])
+	for x: float in [-7.0, 0.0, 7.0]:
+		var o := OmniLight3D.new()
+		o.position = Vector3(x, 5.0, 3.4)
+		o.light_color = Color(1.0, 0.86, 0.69)
+		o.light_energy = 3.0
+		o.omni_range = 12.0
+		holder.add_child(o)
+	cam.fov = 66
+	if side:
+		_look(Vector3(-7.6, 1.7, 0.4), Vector3(0.0, 3.0, -1.4))
+	else:
+		_look(Vector3(-3.0, 1.7, 7.6), Vector3(0.0, 3.6, -1.4))
+
+
+func _plumeside(k: Kit) -> void:
+	_plume(k, true)
 
 
 func _lampnear(k: Kit) -> void:

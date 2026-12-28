@@ -573,7 +573,7 @@ static func _birches(z: Node3D, k: Cd) -> void:
 	Ground.sheet(k, Vector3.ZERO, "grav", X0 + 0.02, 161.4, 137.6, Z1 - 0.02, 0.035)
 	var y := func(x: float, w: float) -> float: return Ground.inner(x, w).x - 0.07
 	for q: Array in [[129.7, 163.0, 0.92], [131.9, 162.4, 1.05], [134.4, 163.5, 0.98], [130.6, 165.6, 1.08], [133.3, 165.9, 0.86], [135.7, 166.4, 1.02], [129.5, 168.3, 1.0], [132.2, 168.6, 1.1], [134.8, 169.2, 0.94], [130.7, 170.9, 0.9],
-			[133.6, 171.3, 1.04]]:
+			[133.5, 170.9, 0.66]]:
 		g.put("birch", Vector3(q[0], float(y.call(q[0], q[1])) - 0.04, q[1]), INF, q[2])
 		for j in 3:      # what stands round a birch's foot
 			var a := rng.randf() * TAU

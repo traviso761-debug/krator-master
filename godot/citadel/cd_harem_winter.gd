@@ -168,7 +168,8 @@ static func build(z: Node3D) -> void:
 		z.lamp_under(o, LEVEL, FAR_BIT)
 	z.area(Vector3(-9.0, 8.9, C.y), Vector3.DOWN, 20.0, 15.0, Color(0.50, 0.72, 0.86), 0.022, 13.0, EVE.merged({"gi": 1.0, "fog": 0.4, "spec": 0.1}))      # (and by night what the giant sends through it)
 	for q: Array in [[-13.9, 74.0], [-9.4, 80.0], [-4.9, 74.0]]:
-		z.glass_sun("Slant%d" % int(-float(q[0])), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.55, Z0)), 1.5, 6.0, "gl_open", q[1], Vector3(X0, 0, Z0), Vector3(X1, 9.0, Z1), {"k": 0.0006 if float(q[0]) == -9.4 else 0.0, "mean": Color(1.0, 0.93, 0.80), "back_r": 9.0, "sat": 1.0})
+		z.glass_sun("Slant%d" % int(-float(q[0])), Transform3D(Basis.IDENTITY, Vector3(q[0], 3.55, Z0)), 1.5, 6.0, "gl_open", q[1], Vector3(X0, 0, Z0), Vector3(X1, 9.0, Z1), {"k": 0.0, "mean": Color(1.0, 0.93, 0.80), "back_r": 9.0, "sat": 1.0})
+	z.spot(Vector3(-9.9, 6.2, Z0 + 0.4), Vector3(-7.4, 0.0, -34.6), Color(1.0, 0.94, 0.82), 3.2, 17.0, 8.0, {"role": "day", "fog": 5.0, "edge": 1.4, "spec": 0.0, "gi": 0.3})
 	for q: Array in [[Vector3(-11.6, 0.4, -38.6), 2.4], [Vector3(-5.8, 0.4, -33.6), 2.4]]:
 		Garden.steam(z, q[0], q[1], {"n": 14, "size": 3.4, "up": 0.10, "a": 0.045, "col": Color(0.86, 0.95, 0.93), "life": 11.0, "far": 40.0})
 	z.thing({"id": "harem.winter.leaf", "p": Vector3(C.x, 8.0, C.y), "kind": "look", "reach": 11.0})
@@ -327,21 +328,32 @@ static func _stalk(z: Node3D, k: Cd, m: Cd) -> void:
 		var t := j / 24.0
 		var y := lerpf(-0.3, top - 0.30, t)
 		line.append(Vector3(C.x + 0.10 * sin(t * PI) * sin(t * 4.4), y, C.y + 0.08 * sin(t * PI) * cos(t * 3.7)))
-		rr.append(0.062 + 0.022 * exp(-t * 14.0) + 0.05 * pow(t, 6.0))
-	m.tube("bron", line, rr, 16)
+		rr.append(0.100 + 0.085 * exp(-t * 15.0) + 0.095 * pow(t, 5.0))
+	m.tube("bron.v", line, rr, 22)
+	for j in 9:      # at its foot it holds on to the stone
+		var a := TAU * j / 9.0 + 0.23 * sin(j * 5.0)
+		var far := 0.52 + 0.30 * absf(sin(j * 2.3))
+		var l := PackedVector3Array()
+		var w := PackedFloat32Array()
+		for i in 9:
+			var t := i / 8.0
+			var b := a + 0.34 * sin(t * 2.6 + j)
+			l.append(Vector3(C.x + cos(b) * lerpf(0.09, far, t), 0.30 * pow(1.0 - t, 2.4) + 0.010, C.y + sin(b) * lerpf(0.09, far, t)))
+			w.append(lerpf(0.060, 0.007, pow(t, 0.7)))
+		k.tube("bron.v", l, w, 9, true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 512
-	for j in 92:
-		var t := lerpf(0.12, 0.985, pow((j + rng.randf()) / 92.0, 0.8))
+	for j in 190:
+		var t := lerpf(0.03, 0.985, pow((j + rng.randf()) / 190.0, 0.8))
 		var i := clampi(int(t * 24.0), 0, 23)
 		var p := line[i].lerp(line[i + 1], t * 24.0 - i)
 		var a := j * 2.39996
 		var d := Vector3(cos(a), -0.30, sin(a)).normalized()
 		var r := lerpf(rr[i], rr[i + 1], 0.5)
-		var l := rng.randf_range(0.045, 0.085)
-		m.tube("bron", PackedVector3Array([p + d * r * 0.8, p + d * (r + l * 0.4) , p + d * (r + l) + Vector3(0, 0.014, 0)]), [0.012, 0.006, 0.0008], 5)
+		var l := rng.randf_range(0.050, 0.115)
+		m.tube("bron", PackedVector3Array([p + d * r * 0.8, p + d * (r + l * 0.4) , p + d * (r + l) + Vector3(0, 0.014, 0)]), [0.017, 0.008, 0.0010], 6)
 	m.lathe_at("bron", C, PackedVector2Array([v2(0.10, top - 0.62), v2(0.17, top - 0.52), v2(0.30, top - 0.46), v2(HUB - 0.12, top - 0.50), v2(HUB + 0.02, top - 0.46), v2(HUB + 0.05, top - 0.30), v2(HUB + 0.02, top + 0.01)]), 56)
-	k.sol_cyl(Vector3(C.x, 0.0, C.y), 0.12, 9.0)
+	k.sol_cyl(Vector3(C.x, 0.0, C.y), 0.17, 9.0)
 	z.thing({"id": "harem.winter.stalk", "p": Vector3(C.x, 1.35, C.y), "kind": "look", "reach": 2.0})
 
 
@@ -446,13 +458,19 @@ static func _flower(k: Cd, night: int) -> String:
 
 # ------------------------------------------------------------------ the table
 static func _table(z: Node3D, k: Cd) -> void:
-	# a white cloth down to the floor, round the stalk
-	k.put(Shed.shroud(k, "win_cloth", [[0.762, 0.075, 0.075, 2.0], [0.760, 0.52, 0.52, 2.0], [0.735, 0.555, 0.555, 2.0], [0.0, 0.66, 0.66, 2.0]], {"key": "sheet.a", "seed": 90, "n": 34, "tag": false}), Transform3D(Basis.IDENTITY, Vector3(C.x, 0.0, C.y)))
+	# the table grows on the stalk as a leaf does, on three arms; and over it a white cloth
+	for j in 3:
+		var a := TAU * j / 3.0 + 0.5
+		var d := Vector3(cos(a), 0.0, sin(a))
+		k.tube("bron.v", Cd.bend(PackedVector3Array([Vector3(C.x, 0.24, C.y) + d * 0.08, Vector3(C.x, 0.50, C.y) + d * 0.40, Vector3(C.x, 0.735, C.y) + d * 0.47]), 0.16, 5), 0.021, 8, true)
+	k.put(Shed.shroud(k, "win_cloth", [[0.762, 0.13, 0.13, 2.0], [0.760, 0.52, 0.52, 2.0], [0.735, 0.555, 0.555, 2.0], [0.47, 0.595, 0.595, 2.0]], {"key": "sheet.a", "seed": 90, "n": 34, "tag": false}), Transform3D(Basis.IDENTITY, Vector3(C.x, 0.0, C.y)))
 	k.sol_cyl(Vector3(C.x, 0.0, C.y), 0.56, 0.77)
-	k.lathe_at("bron", C, PackedVector2Array([v2(0.112, 0.758), v2(0.112, 0.775), v2(0.075, 0.79)]), 24)
+	k.lathe_at("bron", C, PackedVector2Array([v2(0.172, 0.758), v2(0.172, 0.776), v2(0.112, 0.795)]), 24)
 	for s: float in [-1.0, 1.0]:
-		k.put(_chair(k), Transform3D(Basis(Vector3.UP, -s * PI * 0.5 + 0.07 * s), Vector3(C.x + s * 0.98, 0.0, C.y + 0.03 * s)))
-		k.sol_box(C.x + s * 1.02 - 0.24, 0.0, C.y - 0.25, C.x + s * 1.02 + 0.24, 0.95, C.y + 0.25)
+		var away := s > 0.0      # (somebody has got up from the eastern one, and did not put it back)
+		var at := Vector3(C.x + s * (1.40 if away else 0.98), 0.0, C.y + (0.24 if away else -0.03))
+		k.put(_chair(k), Transform3D(Basis(Vector3.UP, -s * PI * 0.5 + (0.52 if away else -0.07)), at))
+		k.sol_box(at.x - 0.24, 0.0, at.z - 0.25, at.x + 0.24, 0.95, at.z + 0.25)
 		k.put(_cup(k), Transform3D(Basis(Vector3.UP, s * 0.8), Vector3(C.x + s * 0.33, 0.764, C.y + 0.14 * s)))
 		k.put(_light(k), Transform3D(Basis.IDENTITY, Vector3(C.x + s * 0.06, 0.764, C.y + s * 0.36)))
 		var o: Light3D = z.omni(Vector3(C.x + s * 0.06, 1.05, C.y + s * 0.36), WARM, 1.55, 11.0, EVE.merged({"gi": 1.4, "fog": 0.6, "shadow": s > 0.0, "size": 0.03}))
@@ -463,7 +481,7 @@ static func _table(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "harem.winter.table", "p": Vector3(C.x, 0.8, C.y), "kind": "look", "reach": 2.2})
 	z.thing({"id": "harem.winter.note", "p": Vector3(C.x - 0.30, 0.80, C.y - 0.22), "kind": "read", "reach": 1.6})
 	for s: float in [-1.0, 1.0]:
-		z.thing({"id": "harem.winter.chair.%s" % ("east" if s > 0.0 else "west"), "p": Vector3(C.x + s * 1.05, 0.5, C.y), "kind": "sit", "reach": 1.6})
+		z.thing({"id": "harem.winter.chair.%s" % ("east" if s > 0.0 else "west"), "p": Vector3(C.x + 1.40, 0.5, C.y + 0.24) if s > 0.0 else Vector3(C.x - 1.05, 0.5, C.y), "kind": "sit", "reach": 1.6})
 
 
 ## a chair of bent black wood; whoever sits on it looks to +z
@@ -819,6 +837,23 @@ static func _grow(z: Node3D, k: Cd) -> void:
 				if q.distance_to(p) < 0.80 + by:
 					return false
 		return true
+	# the ground is heaped up behind the ways, as one does it under glass: so whatever stands at the back is seen over what stands in front
+	var bank := func(x: float, w: float) -> float:
+		var p := v2(x, w)
+		var by := minf(p.distance_to(C) - WALK, minf(maxf(maxf(-16.0 - x, x + 12.6), -28.1 - w), 9.0))
+		for l: PackedVector2Array in walks:
+			for q in l:
+				by = minf(by, q.distance_to(p) - 0.90)
+		var wall := minf(minf(x - X0, X1 - x), minf(w - Z0, Z1 - w))
+		return 0.46 * smoothstep(0.05, 2.0, by) * smoothstep(0.22, 1.0, wall) * (0.8 + 0.35 * sin(x * 1.9 + w * 0.7) * sin(w * 1.6))
+	var rows: Array = []
+	for j in 52:
+		var row := PackedVector3Array()
+		for i in 62:
+			var p := v2(lerpf(X0, X1, i / 61.0), lerpf(Z0, Z1, j / 51.0))
+			row.append(Vector3(p.x, -0.028 + float(bank.call(p.x, p.y)) if p.distance_to(C) > WALK - 0.15 else -0.9, p.y))
+		rows.append(row)
+	k.sheet("soil.k", rows, false, -1.0)
 	k.push(Transform3D.IDENTITY)
 	var x := X0 + 0.4
 	while x < X1 - 0.2:      # the ground is not seen
@@ -827,6 +862,7 @@ static func _grow(z: Node3D, k: Cd) -> void:
 			var p := v2(x + rng.randf_range(-0.2, 0.2), w + rng.randf_range(-0.2, 0.2))
 			if free.call(p.x, p.y, 0.12):
 				var far: float = p.distance_to(C) - WALK
+				var y: float = -0.03 + float(bank.call(p.x, p.y))
 				var near_win := p.y > -28.0 and p.x > -11.4
 				var pick := rng.randf()
 				# along the first one's way everything flowers white, along the other's red
@@ -837,23 +873,23 @@ static func _grow(z: Node3D, k: Cd) -> void:
 				if minf(by[0], by[1]) < 1.75 and pick < 0.72:
 					var first: bool = by[0] < by[1]
 					var pot: Array = ["orchid", "spike", "spike", "orchid"] if first else ["firelily", "trumpet", "spider", "firelily"]
-					g.put(pot[rng.randi() % 4], Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.70, 1.0))
+					g.put(pot[rng.randi() % 4], Vector3(p.x, y, p.y), INF, rng.randf_range(0.80, 1.2))
 				elif far < 0.75 or near_win:
-					g.put(["sprig.d", "sprig.d", "fern.d"][rng.randi() % 3], Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.55, 0.85))
+					g.put(["sprig.d", "sprig.d", "fern.d"][rng.randi() % 3], Vector3(p.x, y, p.y), INF, rng.randf_range(0.55, 0.85))
+				elif far > 2.1 and pick < 0.26:      # (at the back they stand as high as a child)
+					g.put(["paddle.d", "paddle.d", "lobelia", "treelily"][rng.randi() % 4], Vector3(p.x, y, p.y), INF, rng.randf_range(0.60, 0.95))
+				elif far > 1.2 and pick < 0.42:
+					g.put(["fern.d", "cornlily", "ferng.d"][rng.randi() % 3], Vector3(p.x, y, p.y), INF, rng.randf_range(1.05, 1.45))
 				elif pick < 0.10:
-					g.put("blood", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.75, 1.10))
-				elif pick < 0.17:
-					g.put("iris", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.85, 1.20))
-				elif pick < 0.20:
-					g.put("snail", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.70, 1.0))
+					g.put("blood", Vector3(p.x, y, p.y), INF, rng.randf_range(0.75, 1.10))
 				elif pick < 0.50:
-					g.put("fern.d", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.80, 1.25))
+					g.put("fern.d", Vector3(p.x, y, p.y), INF, rng.randf_range(0.80, 1.25))
 				elif pick < 0.62:
-					g.put("pleat.d", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.70, 1.0))
+					g.put("pleat.d", Vector3(p.x, y, p.y), INF, rng.randf_range(0.70, 1.0))
 				elif pick < 0.90:
-					g.put("ferng.d", Vector3(p.x, -0.03, p.y), INF, rng.randf_range(0.80, 1.15))
+					g.put("ferng.d", Vector3(p.x, y, p.y), INF, rng.randf_range(0.80, 1.15))
 				else:
-					g.put("sprig.d", Vector3(p.x, -0.03, p.y), INF, 0.9)
+					g.put("sprig.d", Vector3(p.x, y, p.y), INF, 0.9)
 			w += 0.52
 		x += 0.52
 	k.pop()
@@ -864,4 +900,4 @@ static func _grow(z: Node3D, k: Cd) -> void:
 			g.put("orchid", Vector3(float(q[0]) + cos(a) * 0.12, 1.15 + 0.52 * i, float(q[1]) + sin(a) * 0.12), a, 0.62)
 	# the big leaves stand by themselves, where one has to go round them
 	for q: Array in [[-17.4, -39.6, 1.10], [-0.6, -39.7, 1.05], [-17.7, -31.0, 1.0], [-0.2, -33.6, 0.95], [-10.6, -45.0, 0.95], [-4.4, -45.0, 0.9], [-20.0, -45.0, 1.2], [2.0, -45.0, 1.15], [-19.9, -27.3, 1.1], [2.1, -28.6, 0.8]]:
-		g.put("paddle.d", Vector3(q[0], -0.03, q[1]), INF, q[2])
+		g.put("paddle.d", Vector3(q[0], -0.03 + float(bank.call(q[0], q[1])), q[1]), INF, q[2])
