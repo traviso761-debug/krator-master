@@ -241,8 +241,9 @@ class Drawn:
                         sl = (slice(max(j - 1, 0), j + 2), slice(max(i - 1, 0), i + 2))
                         self.H[sl] = np.minimum(self.H[sl], hb - 0.6)
             keep = inside | np.roll(inside, 1) | np.roll(inside, -1)
-            out.append({'name': r['name'], 'pts': [[round(float(d[0, i]), 1), round(float(d[1, i]), 1), round(float(bd[i]), 2)]
-                                                   for i in np.nonzero(keep)[0]]})
+            out.append({'name': r['name'], 'model_id': r['id'],
+                        'pts': [[round(float(d[0, i]), 1), round(float(d[1, i]), 1), round(float(bd[i]), 2)]
+                                for i in np.nonzero(keep)[0]]})
         self.cascades = casc
         return out
 
@@ -424,6 +425,38 @@ def bench(D, P, cap=GRADE_CAP * 0.95, step=5.0, pin=None):
     return prof, g - prof
 
 
+# THE RIVERS' NUMBERS. The drawn world's index (bake_drawn_ground) calls its rivers 'xd.river.<number>', and the game goes by
+# those numbers: the dam, Oidong's Great Cataract, the lake cities' mounts, the towns' layouts, the committed exports. They are
+# the first drawn bakes', which numbered their 23 rivers by place (the X1 boxes in turn, each in the scale model's order). By
+# place, a river that comes in moves every one after it (scale model edit 51's three moved 10 to 22 up by three), so each of
+# the 23 keeps its number here, by its id in the scale model (tools/scale-model/model/data/rivers.json). The name, spelled as
+# there, is what bake_drawn_ground --check knows it by. A river a new script goes by gets a row of its own; a number is never
+# given to another river
+ALPH = 'r070'
+RIVER_NUMBERS = (
+    (0, ALPH, 'Ālph'), (1, 'r272', 'Qol Sitrīm'), (2, 'r442', 'Solt Sitrīm'), (3, 'r488', 'Sakāi Drāi'),
+    (4, 'r492', 'Bhon Drāi'), (5, 'r613', 'Girīn Drāi'), (6, 'r616', 'Dhom Drāi'), (7, 'r753', 'Barāit Drāi'),
+    (8, 'r754', 'Neet Gill'), (9, 'r_pher_swit', 'Swīt Sitrīm'), (10, 'r469', 'Sanõ Drāi'), (11, 'r585', 'Sekrid Drāi'),
+    (12, 'r640', 'Wĩd Drāi'), (13, 'r683', 'Āis Drāi'), (14, 'r713', 'Āirã Drāi'), (15, 'r770', 'Kilīā Drāi'),
+    (16, 'r_xanadu_low_cataracts', 'Nahr ash-Shalālāt'), (17, 'r107', 'Keb Riwā'), (18, 'r682', 'Sitār Drāi'),
+    (19, 'r786', 'Jed Drāi'), (20, 'r836', 'Red Drāi'), (21, 'r837', 'Keb Drāi'), (22, 'r_gh_spillway', 'Āirã Sitrīm'))
+
+
+def river_numbers(rivers):
+    """each of the bake's rivers' number: RIVER_NUMBERS' own, the others after the highest of those in the order of their model
+    ids (as text: a few of the model's are numbers)"""
+    of = {m: q for q, m, _name in RIVER_NUMBERS}
+    first = max(of.values()) + 1
+    rest = sorted((r['model_id'] for r in rivers if r['model_id'] not in of), key=str)
+    of.update((m, first + q) for q, m in enumerate(rest))
+    return [of[r['model_id']] for r in rivers]
+
+
+def _alph(rivers):
+    """the Ālph among an index's rivers (by its number) or the bake's own records (by its model id), or None"""
+    return next((r for r in rivers if r.get('id') == 'xd.river.0' or r.get('model_id') == ALPH), None)
+
+
 # THE TRAILS ARRIVE AT THEODIGA'S GATE SQUARE (the owner, 2026-12-09, through the coordinator): both legs come up from the
 # lake's side to the outer kora's nearest point to Gate Square, sharing the last ARRIVE_SHARE metres, within the grade. The
 # town is laid again whenever its ground changes, so the square is read by its landmark id from the town's own record
@@ -459,12 +492,10 @@ def _dam_frame(rivers):
     c = _gd_const('xanadu/xa_dam.gd', 'AXIS_SPHERE')
     foot = (_gd_const('krator/xa_region_ground.gd', 'THEO_LEVEL') + _gd_const('xanadu/xa_dam.gd', 'PAGE_OVER')
             - _gd_const('krator/xa_region_ground.gd', 'DAM_SILL'))
-    rv = [r for r in rivers if r.get('id') == 'xd.river.0']
-    if not rv and rivers and all('id' not in r for r in rivers):
-        rv = [rivers[0]]
-    if not rv:
+    rv = _alph(rivers)
+    if rv is None:
         return None
-    R = np.array(rv[0]['pts'], float)[:, :2]
+    R = np.array(rv['pts'], float)[:, :2]
     k = int(np.argmin(np.hypot(*(R - c).T)))
     d = R[min(k + 3, len(R) - 1)] - R[max(k - 3, 0)]
     d = d / np.hypot(*d)
@@ -541,14 +572,10 @@ def theodiga_arrival(rivers, which=ARRIVE_ID):
     c = _gd_const('xanadu/xa_dam.gd', 'AXIS_SPHERE')
     foot = (_gd_const('krator/xa_region_ground.gd', 'THEO_LEVEL') + _gd_const('xanadu/xa_dam.gd', 'PAGE_OVER')
             - _gd_const('krator/xa_region_ground.gd', 'DAM_SILL'))
-    # the index names its rivers by place (bake_drawn_ground writes 'xd.river.%d' in the bake's order); the bake's own records
-    # carry no id, and its first is the Ālph
-    rv = [r for r in rivers if r.get('id') == 'xd.river.0']
-    if not rv and rivers and all('id' not in r for r in rivers):
-        rv = [rivers[0]]
-    if not rv:
+    rv = _alph(rivers)
+    if rv is None:
         return None
-    R = np.array(rv[0]['pts'], float)[:, :2]
+    R = np.array(rv['pts'], float)[:, :2]
     k = int(np.argmin(np.hypot(*(R - c).T)))
     d = R[min(k + 3, len(R) - 1)] - R[max(k - 3, 0)]
     d = d / np.hypot(*d)
