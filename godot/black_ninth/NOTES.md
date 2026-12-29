@@ -255,3 +255,37 @@ The three of them had been set out by a man who was looking at the plan. Now the
 which has become the best thing about the evening.
 
 **One list for all the pictures.** Nine shells that wait for one lock are served in no order at all. One text file, read anew for every job, can be put in another order while it runs; the most telling picture is always the next one.
+
+## 6. The critique, and the second draft
+
+A fresh agent got the brief of `critique.md`, 109 pictures and seven with people in them, and the plan to be opened last. Two hours later there were sixty findings with the pixel where each could be seen, fourteen on the
+drawings, a mark for every zone, and five things not to be touched. What became of each stands in [DELTA.md](DELTA.md). The sixty were given out by place, not by kind, to five workers at once (ground floor and top; outside; lower
+tower and school; upper tower; below), layout first, then light, then dressing; each finding was looked at in its own picture before it was believed, and each cure laid beside the picture the critic had seen (`pair.py`).
+
+**The maker knows what it is; so he cannot see it.** Of the ten findings that broke the place not one was on the maker's own list. Six of them were the things the whole walk turns on: the god, the lift, the ninth vat, the lord in his chair, the
+crystal, the crown. He had looked at each of them a dozen times and had seen what he meant.
+
+**Of thirty "lights without a lamp" most were honest, and only their lamp was out of the picture.** `whose_light.py` names, for a pixel, the lamps that light it and by how much. An honest light whose cause nobody can see is a fault all the same: show the
+lamp or drop the light. What was left were cold pools beside warm lamps: lamps that hang a hand's breadth from a wall burn out the little cubes in which the engine keeps a room's bounced light, and a burnt cube is ice-blue
+(`Light.clear_of` keeps lamps that near out of the bake, and the room gets its bounce from the others).
+
+**The haze was our own.** For a day the air of the temple was thinned, setting by setting, and stayed milk. It was a light drawn into the air by hand, the wheel's spokes as beams of dust: a third of it is left. Trying one room in several lights in one load
+(`moods.gd`) found it in ten minutes: switch off what one does not suspect.
+
+**When the haze went, there was a piece of evening sky under the god's elbows.** From the hall's far end one looks through two doors into a zone that was drawn only from twenty metres off. The haze had hidden that, too. A cure uncovers.
+
+**A shadow is five to twenty times larger than the thing that throws it close to a lamp.** The wheel's spokes, 5 cm wide, gave bars of a metre. What one sees throws no shadow now, and a double that nobody sees, with spokes a third as wide, does.
+
+**The burnt points on a polished floor are the lamps themselves.** `mirrored.py` takes a pixel, turns the ray at the floor and names the lamp it meets. Lower that one's shine, not the floor's.
+
+**A face of glass, made of the lamps before it.** The god had an egg for a head. A mirror that bulges shows everything in front of it, small: two trees of lamps and a crescent of seventeen on his table are his eyes and his grin, from where one first sees him; from the
+table one is in there oneself. The mirrors had to be told that lamps belong in them (they lie on a layer of their own), and that somebody stands before them: a visitor of this house had thrown no shadow and had no image for the whole of the first draft.
+
+**The same mirror on its back is water.** The first try was cut by its corners, two triangles that end where the camera's sides cut them. It is cut as a polygon now.
+
+**A map as smooth as its heights is whipped cream.** The Sultanate on the Abbot's table had come from the scale model, and at one metre it was icing. Ridges and rain were cut into it, and it was laid in four sands: white, yellow, ash and coal.
+
+**Things in a drawing are stone or air, and somebody has to say which.** Walls here have one face, the one that looks into the room, so a cut through the house was lines on black, and nobody could tell night from masonry. `solid.py` asks each line of the cut which side its air is on,
+votes along rows and columns, and takes the plan's rooms for the rest. It found, in passing, a crawl that opens into the void behind the walls.
+
+**The visitor who looks at a leaf that stands open sees both of its sides,** and the key took the word that belongs to the other one. A use can say which way it faces now (`front`).

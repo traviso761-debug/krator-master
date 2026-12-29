@@ -39,6 +39,9 @@ uniform int pooled = 0;
 uniform vec4 walls = vec4(0.0);         // the yard's box: half its width, its north wall and its south wall (z), 1: is there one
 uniform vec4 tops = vec4(8.0, 8.0, 8.0, 0.030);      // how high: north, south, the two sides; and how black
 uniform vec4 west = vec4(0.0);          // what stands on its west side, if that is no black wall: its colour as lit, 1: is there something
+uniform vec4 pane[16];                  // what is lit in that wall: its middle (z), half its width, from and to (y)
+uniform vec3 pane_c[16];
+uniform int panes = 0;
 uniform vec4 tower = vec4(0.0);         // behind the north wall: its z, half its width, its height
 uniform vec4 cloth[16];                 // wet cloth on its lines: from x, to x, z
 uniform vec3 cloth_c[16];
@@ -132,6 +135,13 @@ vec4 over(vec2 p, vec3 r) {
 		c *= lum;
 		if (west.w > 0.5 && tx < tz && r.x < 0.0) {
 			c = west.rgb * mix(1.0, 0.35, smoothstep(3.0, 9.0, y));
+		}
+		if (panes > 0 && tx < tz && r.x < 0.0) {
+			float zz = p.y + r.z * best;
+			for (int i = 0; i < panes; i++) {
+				vec2 q = vec2(abs(zz - pane[i].x) - pane[i].y, abs(y - 0.5 * (pane[i].z + pane[i].w)) - 0.5 * (pane[i].w - pane[i].z));
+				c = mix(c, pane_c[i], smoothstep(0.05, -0.05, max(q.x, q.y)));
+			}
 		}
 		o = mix(o, vec4(c, 1.0), a);
 	}

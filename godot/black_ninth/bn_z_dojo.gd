@@ -335,6 +335,7 @@ static func _mean(m: Object, lib: String) -> float:
 
 
 static func materials(m: Object) -> void:
+	BnMats.variant(m, "c.violet", "c.violets", {"tint": "4a3a9c", "gain": 4.4, "rough_add": 0.0, "spec": 0.3})      # silk, behind the sword: what the hall ends in is brighter than the wall round it
 	BnMats.variant(m, "f.boardk", "f.board2", {"tint": "54463a", "rough_mul": 0.55, "rough_add": 0.08})      # the same boards in a room where one goes in socks: walked, not polished
 	var plaster := [["alb", "plaster", "albedo"], ["nrm", "plaster", "normal"], ["soot", "wall.limewash.scorched", "albedo"]]
 	_own(m, "d.screen", SCREEN_CODE, plaster, {"mean_l": _mean(m, "plaster")}, Color(0.40, 0.33, 0.26))
@@ -713,7 +714,7 @@ static func _north(z: Node3D, k: Kit) -> void:
 			var x := lerpf(-2.86, 2.86, c / 100.0)
 			row.append(W(x, lerpf(y1 - 0.05, y0 + 0.03, t), bk + 0.075 + (0.026 + 0.018 * t) * sin(x * 13.0 + 0.9 * sin(x * 2.3) + 0.5 * t) + 0.014 * sin(x * 29.0 + 1.0)))
 		rows.append(row)
-	k.sheet("c.violet", rows, false, -1.0)
+	k.sheet("c.violets", rows, false, -1.0)
 	k.tube("n.giltb", PackedVector3Array([W(-2.9, y1 - 0.045, bk + 0.085), W(2.9, y1 - 0.045, bk + 0.085)]), 0.016, 8)
 	for s: float in [-1.0, 1.0]:
 		k.bx("n.giltb", minf(s * 2.885, s * 2.900), y0 + 0.02, NORTH - 0.020, maxf(s * 2.885, s * 2.900), y1, NORTH - 0.004, 0.0, "tbn")
@@ -1117,7 +1118,7 @@ static func _light(z: Node3D) -> void:
 	z.call("area", W(7.7, 2.6, -17.0), W(-1, 0, 0), 28.0, 4.0, wall, 0.45, 17.0, {"spec": 0.0, "fog": 0.0, "name": "EastWall"})
 	# the north: the flames along the sill, which light the sword from below and the cloth behind it
 	for x: float in [-1.75, 0.0, 1.75]:
-		z.call("omni", W(x, 4.36, NORTH + 0.10), Color(1.0, 0.76, 0.50), 1.35, 4.6, {"spec": 0.25, "fog": 0.1, "shadow": true, "size": 0.12, "bias": 0.02, "nogi": x != 0.0, "name": "Sill%d" % int(x * 4.0 + 8.0)})
+		z.call("omni", W(x, 4.36, NORTH + 0.10), Color(1.0, 0.76, 0.50), 1.9, 4.6, {"spec": 0.08, "fog": 0.1, "shadow": true, "size": 0.12, "bias": 0.02, "nogi": x != 0.0, "name": "Sill%d" % int(x * 4.0 + 8.0)})
 	z.call("omni", W(WHEEL.x, 8.4, WHEEL.y), BnMats.lamp("violet"), 0.9, 9.0, {"spec": 0.0, "fog": 0.0})
 	z.call("bounce", W(0.0, 5.0, -17.0), W(17.0, 11.5, 36.0), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
 	z.call("probe", W(0.0, 5.2, -17.0), W(16.2, 10.6, 34.4), {"off": W(0, -3.4, 0), "far": 60.0})

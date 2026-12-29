@@ -40,7 +40,7 @@ const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "g.crimson", "p.oil", "p.
 	"dye.crimson", "dye.saffron", "dye.gold", "dye.green", "dye.turquoise", "dye.blue", "dye.violet", "dye.white", "run.crimson", "run.saffron", "run.gold", "run.green", "run.turquoise", "run.blue", "run.violet", "run.white",
 	"run.0", "run.1", "run.2", "run.3", "run.4", "run.5", "run.6", "run.7", "dip.0", "dip.1", "dip.2", "dip.3", "dip.4", "dip.5", "dip.6", "dip.7", "dip.8", "dip.9",
 	"stain.crimson", "stain.saffron", "stain.gold", "stain.green", "stain.turquoise", "stain.blue", "stain.violet", "stain.white", "stain.black", "l.crimson", "l.gold",
-	"x.cell0", "x.cell1", "x.cell2", "x.cell3", "x.cell4", "x.cell5", "x.cell6", "x.cell7", "x.cell8", "lentil", "salt", "wash.cell", "scratch.first", "wall.soot", "pier.black", "bell.old", "clay.map", "leaf.first", "leaf.ran_l", "leaf.ran_r", "leaf.sur0", "leaf.sur1", "leaf.sur2", "leaf.dye_l", "leaf.dye_r"]
+	"x.cell0", "x.cell1", "x.cell2", "x.cell3", "x.cell4", "x.cell5", "x.cell6", "x.cell7", "x.cell8", "lentil", "salt", "wash.cell", "scratch.first", "wall.soot", "pier.black", "bell.old", "clay.map", "clay.dark", "leaf.first", "leaf.ran_l", "leaf.ran_r", "leaf.sur0", "leaf.sur1", "leaf.sur2", "leaf.dye_l", "leaf.dye_r"]
 
 const NOTES := [
 	# the cistern
@@ -140,6 +140,8 @@ const NOTES := [
 		"text": "*No. 437. Caltrops.* He makes them out of horseshoes. He thinks that is funny.\n\nWhichever way one lets it fall it has a point up. They have a sermon about it."},
 	{"kind": "look", "id": "nails", "name": "No. 438", "say": "Look at the nails", "sub": "Square, black, as long as a hand", "p": Vector3(-7.7, 1.3, 71.0), "toward": Vector3(-6.4, 0.9, 71.0), "reach": 1.8, "box": [-6.85, 0.87, 68.2, -6.0, 0.95, 73.0], "tag": [-6.002, 1.30, 72.4, -90.0],
 		"text": "*No. 438. Nails, for the sword.* It hangs upstairs with eight through it and a hole for a ninth. Every smith has made one, on his last day, and every one of them has been a little too large.\n\nThe hole is measured every year. It is not the nails."},
+	{"kind": "look", "id": "cracked", "name": "Eight of them", "say": "Look at the bells", "sub": "They stand on their lips, and there is room for one more", "p": Vector3(-26.68, 1.3, 77.9), "toward": Vector3(-27.5, 0.4, 78.3), "reach": 2.0, "box": [-27.92, 0.10, 75.36, -27.20, 0.74, 80.70],
+		"text": "He has the hood over his head all day, and when the hammer is good it rings. So he has wanted to make one.\n\nEach of these has a crack, each in another place, and he can tell you what it was that he had done. He has asked me not to give them numbers until there is one that somebody could ring."},
 ]
 
 const HINTS := {}

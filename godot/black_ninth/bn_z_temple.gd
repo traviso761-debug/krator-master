@@ -186,6 +186,10 @@ static func _walls(z: Node3D, k: Kit) -> void:
 	k.push(k.at(Vector3(0, 0, -H - 0.42)))
 	O.cusped(k, "n.ganch", 7.0, 7.0, {"spring": 3.9, "foils": 11, "back": true, "t": 0.2})
 	k.pop()
+	# (from the yard one looks in at the great door, past the idol and through this: the walk behind it is not drawn from out there, and a wall stands in for it)
+	var away := Kit.new()
+	away.quad("n.wash", Vector3(-3.7, -0.05, -H - 1.56), Vector3(3.7, -0.05, -H - 1.56), Vector3(3.7, 7.3, -H - 1.56), Vector3(-3.7, 7.3, -H - 1.56), Vector3.BACK)
+	z.set_meta("blinds", {"kora": [z.call("mover", "Blind_kora", away, Transform3D.IDENTITY)]})
 	# a foot, a carved dado and a line along all of it; a band of twigs under the ceiling
 	for s: float in [-1.0, 1.0]:
 		for q: Array in [[12.4, 15.9], [23.7, 24.1], [26.9, SOUTH]]:

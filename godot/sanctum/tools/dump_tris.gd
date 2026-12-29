@@ -82,7 +82,7 @@ func _lamps(z: Node3D) -> Dictionary:
 		var l := g as Light3D
 		if l is DirectionalLight3D:
 			continue
-		var r := {"name": String(l.name), "xf": _twelve(inv * l.global_transform), "e": l.light_energy, "shadow": l.shadow_enabled, "size": l.light_size,
+		var r := {"name": String(l.name), "xf": _twelve(inv * l.global_transform), "e": l.light_energy, "spec": l.light_specular, "shadow": l.shadow_enabled, "size": l.light_size,
 			"bias": l.shadow_bias, "nbias": l.shadow_normal_bias, "mask": l.light_cull_mask}
 		if l is OmniLight3D:
 			r.merge({"kind": "omni", "reach": (l as OmniLight3D).omni_range, "att": (l as OmniLight3D).omni_attenuation, "cube": (l as OmniLight3D).omni_shadow_mode == OmniLight3D.SHADOW_CUBE})

@@ -134,7 +134,7 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	k.flat("f.board2", rect(AX0, -16.0, AX1, 0.0), 0.0)
 	k.sol_floor(rect(AX0, -16.0, AX1, 0.0), 0.0, 0.5)
 	# they go along the wall, and stop, and come back behind the bench; in the corners one could write
-	Tread.way(k, PackedVector2Array([V(9.4, -14.95), V(11.2, -14.6), V(14.0, -13.6), V(14.15, -9.0), V(14.05, -4.2), V(13.9, -1.0)]), 0.0, 1.15)
+	Tread.way(k, PackedVector2Array([V(9.56, -14.93), V(11.2, -14.6), V(14.0, -13.6), V(14.15, -9.0), V(14.05, -4.2), V(13.9, -1.0)]), 0.0, 1.15)
 	Tread.way(k, PackedVector2Array([V(10.9, -14.4), V(11.25, -11.0), V(11.2, -6.0), V(11.5, -2.6), V(13.6, -1.6)]), 0.0, 0.95)
 	for q: Array in [[AX1 - 0.06, -15.94, -1.1, 1.5], [AX1 - 0.06, -0.06, -1.2, -1.3], [AX0 + 0.06, -0.06, 1.4, -1.6]]:
 		Tread.corner(k, V(q[0], q[1]), q[2], q[3], 0.0)

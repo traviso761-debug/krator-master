@@ -1035,9 +1035,9 @@ static func _place(z: Node3D, k: Kit) -> void:
 	# a ring of gilt in the floor under each pan, and a line of it from the gate to the one that waits
 	for s: float in [-1.0, 1.0]:
 		k.push(k.at(W(s * PANX, 0, 0)))
-		k.lathe("n.giltb", PackedVector2Array([V(PR + 0.16, 0.0), V(PR + 0.16, 0.004), V(PR + 0.10, 0.0045), V(PR + 0.10, 0.0)]), 48)
+		k.lathe("n.giltb", PackedVector2Array([V(PR + 0.16, 0.0), V(PR + 0.16, 0.0065), V(PR + 0.10, 0.007), V(PR + 0.10, 0.0)]), 48)
 		k.pop()
-	k.bx("n.giltb", PANX - 0.02, 0.0, 1.56, PANX + 0.02, 0.004, z1, 0.0, "b")
+	k.bx("n.giltb", PANX - 0.02, 0.0, 1.56, PANX + 0.02, 0.0065, z1, 0.0, "b")
 	# ... and a step before it: one gets up into it as one gets up on a mule
 	k.push(k.at(W(PANX, 0, 1.345)))
 	k.sb("n.lac", -0.55, 0.02, -0.175, 0.55, 0.12, 0.175, 0.012, "b")

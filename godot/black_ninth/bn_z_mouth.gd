@@ -187,6 +187,7 @@ static func _water(z: Node3D) -> void:
 	mat.set_shader_parameter("stone", at)
 	mat.set_shader_parameter("stones", n)
 	mat.set_shader_parameter("deep", Vector3(0.0035, 0.0030, 0.0032))
+	mat.set_shader_parameter("least", 0.14)      # (what it gives back straight down: a little more than water does, so that the grin is there from the first stone as well)
 	P.clears(z, "", Vector3(0.018, 0.060, 0.052), 6.0, mat)
 	var pane: MeshInstance3D = (out["pane"] as Callable).call(0)
 	pane.transform = Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), W(0, LEVEL, -0.2))
@@ -364,8 +365,9 @@ static func _face(z: Node3D, k: Kit) -> void:
 			k.tube("n.beam", PackedVector3Array([(q[0] as Vector3) * W(s, 1, 1), (q[1] as Vector3) * W(s, 1, 1)]), 0.13, 8, true)
 		k.wall("n.tar", V(minf(s * 2.75, s * 4.2), -15.55), V(maxf(s * 2.75, s * 4.2), -15.55), 0.06, -0.4, 9.0, [], {"at": V(0, -18.0), "solid": false, "back": true})
 	# one cannot walk into it
-	k.sol_box(-4.9, -2.6, -16.6, -2.1, 10.0, -13.2)
-	k.sol_box(2.1, -2.6, -16.6, 4.9, 10.0, -13.2)
+	for s: float in [-1.0, 1.0]:      # (his cheeks. Behind the eyes there is a floor at 4.42, and two who lean on it: up there the stone begins beside them, not under their feet)
+		k.sol_box(minf(s * 2.1, s * 4.9), -2.6, -16.6, maxf(s * 2.1, s * 4.9), 4.22, -13.2)
+		k.sol_box(minf(s * 2.78, s * 4.9), 4.22, -16.6, maxf(s * 2.78, s * 4.9), 10.0, -13.2)
 	k.sol_box(-3.6, 3.62, -14.4, 3.6, 4.30, -12.4)
 	for s: float in [-1.0, 1.0]:
 		k.sol_hull(PackedVector3Array([W(s * 1.25, -0.4, -12.6), W(s * 1.25, -0.4, -13.8), W(s * 2.2, -0.4, -12.6), W(s * 2.2, -0.4, -13.8), W(s * 1.8, 3.6, -12.6), W(s * 1.8, 3.6, -13.8), W(s * 2.4, 3.6, -12.6), W(s * 2.4, 3.6, -13.8)]))

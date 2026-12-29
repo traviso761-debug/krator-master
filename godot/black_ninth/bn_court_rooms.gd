@@ -932,7 +932,7 @@ static func lamps(z: Node3D) -> void:
 	own.call(z.call("omni", W(TABLE.x, 2.50, TABLE.y - 0.1), OIL, 5.4, 13.0, {"att": 1.0, "shadow": true, "cube": true, "size": 0.06, "spec": 0.3, "fog": 0.35, "far": 48.0}))
 	own.call(z.call("omni", W(-51.35, 0.62, 17.0), Color(1.0, 0.62, 0.32), 1.7, 6.0, {"att": 1.0, "spec": 0.15, "fog": 0.1, "far": 40.0}))
 	for q: Vector2 in HUNG:
-		own.call(z.call("omni", W(q.x, RH - 0.92, q.y), OIL, 4.4, 9.5, {"att": 1.0, "spec": 0.2, "fog": 0.3, "far": 44.0}))
+		own.call(z.call("omni", W(q.x, RH - 0.92, q.y), OIL, 4.4, 9.5, {"att": 1.0, "spec": 0.0, "fog": 0.3, "far": 44.0}))      # (no gloss: without a shadow each of them was mirrored, through the wall, in the undersides of the windows over the gallery outside)
 	own.call(z.call("omni", W(46.65, 2.55, 17.6), OIL, 5.0, 14.0, {"att": 1.0, "shadow": true, "cube": true, "size": 0.08, "spec": 0.25, "fog": 0.7, "far": 48.0}))
 	# (these two throw one shadow each, that of the floor between them, which nobody sees: `blindloft`. Without it the stable's lamp lit the loft and the loft's the stable)
 	own.call(z.call("omni", W(45.09, 2.06, 8.75), OIL, 3.4, 10.0, {"att": 1.0, "spec": 0.30, "fog": 0.5, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))

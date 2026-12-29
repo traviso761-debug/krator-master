@@ -1496,7 +1496,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	z.call("spot", W(6.4, 5.4, 1.6), W(HALF, 2.4, 0.0), WARM, 3.2, 6.5, 30.0, {"shadow": false, "spec": 0.2, "fog": 0.05, "att": 0.6, "edge": 0.6})
 	# under the arbour, from three of the cups
 	for q: Array in [[-3.05, 2.42, -8.95], [0.15, 2.40, -6.55], [4.25, 2.42, -8.90], [7.35, 2.40, -7.05], [-7.05, 2.40, -6.65]]:
-		z.call("omni", W(q[0], q[1], q[2]), Color(1.0, 0.92, 0.56), 0.75, 3.6, {"shadow": false, "spec": 0.12, "fog": 0.10, "att": 1.0})
+		z.call("omni", W(q[0], q[1], q[2]), Color(1.0, 0.92, 0.56), 1.05, 4.2, {"shadow": false, "spec": 0.10, "fog": 0.10, "att": 1.0})
 	# the pavilion: a lamp by either wall, and the fire, which is what lights the Host from under his chin; and one behind him, for the wall he is seen against
 	z.call("omni", W(-9.05, 2.50, -1.55), WARM, 1.25, 4.4, {"shadow": true, "spec": 0.12, "fog": 0.12, "att": 1.0})
 	z.call("omni", W(-7.55, 2.50, 1.62), WARM, 1.25, 4.4, {"shadow": false, "spec": 0.12, "fog": 0.12, "att": 1.0})

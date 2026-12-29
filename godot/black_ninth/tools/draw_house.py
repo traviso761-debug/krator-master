@@ -9,8 +9,9 @@ the pieces laid together at one scale: the tower from the pit under it to the mo
     $G --script res://sanctum/tools/dump_tris.gd ...                                                         # the triangles, for the stone (see dump_tris.gd)
     python3 godot/black_ninth/tools/draw_house.py sheets /tmp/plan.json /tmp/cuts /tmp/sheets [/tmp/triangles]
 
-North is to the right on every sheet: one walks from the left to the right. What a wall is made of is black in the pictures, because nothing is drawn there; with a dump of
-the house's triangles it is laid in grey, with an edge (sanctum/tools/solid.py finds what of a cut is stone), and the hill has its height lines. Needs Pillow and numpy."""
+North is to the right on every sheet but the one of the stair: one walks from the left to the right. What a wall is made of is black in the pictures, because nothing is
+drawn there; with a dump of the house's triangles it is laid in grey, with an edge (sanctum/tools/solid.py finds what of a cut is stone), and the hill has its height lines.
+Needs Pillow and numpy."""
 import json
 import os
 import sys
@@ -22,11 +23,13 @@ from draw_plan import BLACK, CREAM, DIM, GOLD, font, scale_bar  # noqa: E402  (o
 import solid  # noqa: E402
 
 TRIS = None        # the folder with the house's triangles, if there is one
+ROOMS = None       # and the plan's rooms: what is neither a room nor open to the sky is drawn as fill
 ALL = ["shell", "court", "gorge", "temple", "kora", "mouth", "under", "deep", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]
 STONE, EDGE = (56, 54, 57), (142, 134, 120)
 
 # A CUT: zone, "long" (seen from the east) or "plan" (from above), world z from .. to (south to north), then the heights (long) or west .. east (plan), where it
-# is cut (x, or y), how deep it looks, how bright; a later one lies over an earlier one
+# is cut (x, or y), how deep it looks, how bright, and what else the scene is to be told; a later one lies over an earlier one. "cross" is seen from the south: x from .. to,
+# the heights, and the z where it is cut
 T = 26.0        # pixels to a metre on the tower's sheet
 TOWER = [
     ["shell", "long", 42.0, -46.0, -3.0, 82.0, 0.05, 30, 2.4],
@@ -42,7 +45,8 @@ TOWER = [
     ["s6", "long", 10.6, -10.6, 38.75, 45.2, 0.05, 16, 3.2],
     ["s7", "long", 10.1, -10.1, 45.25, 52.6, 0.05, 16, 1.7],
     ["s8", "long", 9.6, -9.6, 52.75, 58.2, 0.05, 16, 1.0],
-    ["s9", "long", 8.8, -8.8, 58.25, 71.3, 0.05, 16, 2.2],
+    ["s9", "long", 11.0, -8.8, 58.25, 71.3, 3.3, 16, 2.4],          # (through the cell, where the ladder is)
+    ["deep", "long", 25.6, 20.4, -33.3, -12.2, -37.5, 4, 2.6],      # (the ninth vat: it stands thirty-seven metres behind the picture)
 ]
 FLOORS = [      # (sheet's place, name, cuts: the last number is how much brighter)
     ["The Hall of the Turned Wheel, and the walk round it", [["temple", "plan", 38.6, -15.6, -15.6, 15.6, 2.3, 6, 2.4], ["kora", "plan", 36.8, -24.6, -24.6, 24.6, 2.2, 6, 2.4], ["mouth", "plan", -24.6, -46.8, -12.6, 12.6, 3.2, 6, 1.8]]],
@@ -74,7 +78,32 @@ YARDS = [
     ["kora", "plan", 36.8, -24.6, -24.6, 24.6, 2.2, 6, 2.4],
     ["mouth", "plan", -24.6, -46.8, -12.6, 12.6, 3.2, 6, 1.8],
 ]
-SHEETS = {"tower": TOWER, "way": WAY, "yards": YARDS, "floors": [c for _n, q in FLOORS for c in q]}
+# the house's own stair, storey by storey: [storey, its lane cut along the middle, whether it climbs to the left in the drawing]
+LANES = [
+    [2, ["s2", "long", 11.9, -13.6, 14.8, 21.4, -12.1, 2, 3.4], True],
+    [3, ["s3", "cross", -13.1, 11.4, 20.8, 27.0, 11.6, 2, 3.4], False],
+    [4, ["s4", "long", 12.6, -10.9, 26.3, 34.0, 11.1, 2, 3.4], False],
+    [5, ["s5", "cross", -10.4, 12.1, 33.3, 39.5, -10.6, 2, 3.4], True],
+    [6, ["s6", "long", 9.9, -11.6, 38.8, 46.0, -10.1, 2, 4.4], True],
+    [7, ["s7", "cross", -11.1, 9.4, 45.3, 53.5, 9.6, 2, 3.4], False],
+    [8, ["s8", "long", 10.6, -8.5, 52.8, 61.4, 8.95, 2, 2.4], False],
+]
+PILLAR = [["kora", "long", -7.5, -12.3, -12.3, 18.4, -9.9, 3, 3.4]]
+# from above, by daylight: the hollow in four pieces
+HOLLOW = [["shell", "plan", a, b, c, d, 96.0, 165, 1.0, {"hour": 13.4}] for a, b in ((262.0, 43.0), (43.0, -176.0)) for c, d in ((-186.0, 0.0), (0.0, 186.0))]
+SHEETS = {"tower": TOWER, "way": WAY, "yards": YARDS, "floors": [c for _n, q in FLOORS for c in q], "stair": [q[1] for q in LANES] + PILLAR, "hollow": HOLLOW}
+
+# WHAT CLIMBS: the zone in whose drawings it is seen, and its way from the foot up (world x, z); one point alone is a ladder, a rope or a balance. Gold is how a guest goes,
+# red is how the house does
+UP = [
+    ["court", [[0, 97.2], [0, 85.4]]], ["court", [[0, 48], [0, 39.2]]], ["course", [[34.7, 37.5], [34.7, 41.9], [33.6, 41.9], [33.6, 37.8]]], ["course", [[38, -12.2], [38, -14.6]]],
+    ["mouth", [[-1.6, -45.4], [-12.4, -45.4], [-12.4, -25.9]]], ["under", [[-46.25, 17.8], [-46.25, 31.4]]], ["under", [[10.2, 16.4], [10.2, 18.7]]],
+    ["s2", [[9.15, 6.2], [9.15, -5.7]]], ["s3", [[9.15, -3.1]]], ["s4", [[-7.8, 13.66], [4.7, 13.66]]], ["s5", [[7.6, 3.75], [7.6, -6.1]]], ["s6", [[5.6, 6.2]]],
+    ["s7", [[-7.6, -5.75], [-7.6, -7.6], [0, -7.6], [0, -2.9]]], ["s8", [[-8.9, -4.0], [-8.9, 4.9]]], ["s9", [[2.92, -2.92]]],
+]
+OWN = [["kora", [[-9.9, -9.9]]], ["under", [[-9.9, -9.9]]], ["s2", [[-12.1, -1.0], [-11.85, 10.0]]], ["s3", [[-0.7, 11.6], [9.5, 11.35]]], ["s4", [[11.1, 3.8], [10.85, -9.0]]], ["s5", [[1.5, -10.6], [-8.5, -10.35]]],
+       ["s6", [[-10.1, -3.6], [-9.85, 8.0]]], ["s7", [[-7.2, 9.6], [7.5, 9.35]]], ["s8", [[9.2, 8.7], [8.6, -0.9]]]]
+RED = (214, 74, 58)
 GROUPS = [["temple", "kora", "mouth"], ["under", "deep"], ["shell", "court", "gorge"], ["s2", "s3", "s4"], ["s5", "s6", "s7"], ["s8", "s9"], ["quarters"], ["dojo", "course"]]
 
 
@@ -83,7 +112,7 @@ def name(c):
 
 
 def size(c):
-    return max((c[2] - c[3]) * 9 / 16, c[5] - c[4]) * 1.02
+    return max(abs(c[2] - c[3]) * 9 / 16, c[5] - c[4]) * 1.02
 
 
 def cuts(plan, out, which):
@@ -96,9 +125,10 @@ def cuts(plan, out, which):
             seen.add(name(c))
             o = plan["frames"][c[0]][0]
             z, m = (c[2] + c[3]) / 2, (c[4] + c[5]) / 2
-            at = [c[6], m, z] if c[1] == "long" else [m, c[6], z]
+            at = {"long": [c[6], m, z], "plan": [m, c[6], z], "cross": [z, m, c[6]]}[c[1]]
             j = {"zone": c[0], "cut": c[1], "c": [round(at[i] - o[i], 3) for i in range(3)], "size": round(size(c), 3), "deep": c[7], "bright": c[8], "eye": at, "at": [at[0], at[1], at[2] - 1], "wait": 20, "hide_ui": True,
                  "out": "%s/%s.png" % (out, name(c))}
+            j.update(c[9] if len(c) > 9 else {})
             g = next(",".join(g) for g in GROUPS if c[0] in g)
             by.setdefault(g, []).append(j)
     for g, js in by.items():
@@ -115,9 +145,9 @@ def piece(shots, c, s):
         return None
     im = Image.open(p).convert("RGB")
     k = im.height / size(c)
-    w, h = (c[2] - c[3]) * k, (c[5] - c[4]) * k
+    w, h = abs(c[2] - c[3]) * k, (c[5] - c[4]) * k
     im = im.crop((int(im.width / 2 - w / 2), int(im.height / 2 - h / 2), int(im.width / 2 + w / 2), int(im.height / 2 + h / 2)))
-    return im.resize((max(1, round((c[2] - c[3]) * s)), max(1, round((c[5] - c[4]) * s))), Image.LANCZOS)
+    return im.resize((max(1, round(abs(c[2] - c[3]) * s)), max(1, round((c[5] - c[4]) * s))), Image.LANCZOS)
 
 
 def stone(im, cs, s, z0, z1, lo, hi, up):
@@ -125,13 +155,13 @@ def stone(im, cs, s, z0, z1, lo, hi, up):
     from PIL import Image, ImageFilter
     if TRIS is None:
         return im
-    how = "long" if up else "plan"
+    how = cs[0][1]
     all_ = [z for z in ALL if os.path.exists("%s/%s.json" % (TRIS, z))]
     m = None
     done = {}
     for c in cs:
         if c[6] not in done:
-            done[c[6]] = solid.solid(TRIS, all_, how, c[6], z0, z1, lo, hi, s)
+            done[c[6]] = solid.solid(TRIS, all_, how, c[6], z0, z1, lo, hi, s, rooms=ROOMS)
         q = done[c[6]]
         if m is None:
             m = np.zeros_like(q) if not up else q.copy()
@@ -159,6 +189,77 @@ def stone(im, cs, s, z0, z1, lo, hi, up):
     e = e[:, :, None] * np.clip(near * 5, 0, 1)[:, :, None]
     a = a * (1 - 0.8 * e) + 0.8 * e * np.maximum(a, np.array(EDGE, float))
     return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
+def arrows(im, zones, s, a0, lo, x=0, y=0):
+    """what climbs, on a plan whose left end is z = a0 and whose upper edge is x = lo; the arrow's head is at the top of the stair"""
+    from PIL import ImageDraw
+    d = ImageDraw.Draw(im)
+    for table, col in ((OWN, RED), (UP, GOLD)):
+        for zone, pts in table:
+            if zone not in zones:
+                continue
+            p = [(x + (a0 - q[1]) * s, y + (q[0] - lo) * s) for q in pts]
+            if len(p) == 1:
+                r = 0.62 * s
+                d.ellipse([p[0][0] - r, p[0][1] - r, p[0][0] + r, p[0][1] + r], outline=col, width=2)
+                d.ellipse([p[0][0] - 2, p[0][1] - 2, p[0][0] + 2, p[0][1] + 2], fill=col)
+                continue
+            d.line(p, fill=col, width=2, joint="curve")
+            a, b = np.array(p[-2]), np.array(p[-1])
+            u = (b - a) / max(np.hypot(*(b - a)), 1e-6)
+            v = np.array([-u[1], u[0]])
+            k = max(5.0, 0.55 * s)
+            d.polygon([tuple(b + u * 2), tuple(b - u * k + v * k * 0.55), tuple(b - u * k - v * k * 0.55)], fill=col)
+            d.ellipse([p[0][0] - 3, p[0][1] - 3, p[0][0] + 3, p[0][1] + 3], fill=col)
+
+
+def heights(im, y, step=2.0, only=None, col=(104, 94, 76), bold=(150, 134, 104), named=True):
+    """the ground's height lines on a plan (y: solid.land), every fifth one heavier and with its height beside it; `only`: where they may be drawn"""
+    from PIL import Image, ImageDraw
+    a = np.asarray(im).astype(float)
+    q = np.floor(np.where(np.isnan(y), -1e4, y) / step)
+    e = np.zeros(y.shape, bool)
+    e[:, 1:] |= q[:, 1:] != q[:, :-1]
+    e[1:, :] |= q[1:, :] != q[:-1, :]
+    n = np.isnan(y)
+    for ax, k in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        e &= ~np.roll(n, k, ax)
+    e &= ~n
+    if only is not None:
+        e &= only
+    top = np.maximum(q, np.maximum(np.roll(q, 1, 0), np.roll(q, 1, 1)))
+    five = e & (top % 5 == 0)
+    for m, c in ((e & ~five, col), (five, bold)):
+        a[m] = np.maximum(a[m] * 0.4, np.array(c, float))
+    im = Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    if named:
+        d = ImageDraw.Draw(im)
+        said = []
+        for r, c in zip(*np.nonzero(five)):
+            if (r * 7 + c * 13) % 97 or r < 14 or c < 20 or r > y.shape[0] - 14 or c > y.shape[1] - 20:
+                continue
+            if any(abs(r - r1) + abs(c - c1) < (330 if t1 == top[r, c] else 90) for r1, c1, t1 in said):
+                continue
+            said.append((r, c, top[r, c]))
+            t = "%d" % round(top[r, c] * step)
+            b = d.textbbox((c, r), t, font=font(13), anchor="mm")
+            d.rectangle([b[0] - 2, b[1] - 1, b[2] + 2, b[3] + 1], fill=tuple(int(v) for v in np.asarray(im)[max(r - 9, 0), c]))
+            d.text((c, r), t, font=font(13), fill=bold, anchor="mm")
+    return im
+
+
+def rows(d, names, y, colour=CREAM):
+    """names under a drawing, each at its own place, in as many lines as it takes for none to lie over another"""
+    ends = []
+    for X, nm in names:
+        w = d.textlength(nm, font=font(16))
+        k = next((i for i, e in enumerate(ends) if e < X - w / 2 - 8), len(ends))
+        if k == len(ends):
+            ends.append(0)
+        ends[k] = X + w / 2
+        d.line([(X, y), (X, y + 10 + 20 * k)], fill=GOLD, width=2)
+        d.text((X, y + 12 + 20 * k), nm, font=font(16), fill=colour, anchor="ma")
 
 
 def lay(shots, cs, s, z0, z1, lo, hi, up):
@@ -205,8 +306,16 @@ def tower(plan, shots, out):
             d.text((X + 70, Y), num, font=font(22, bold=True), fill=GOLD, anchor="lm")
             d.text((X + 130, Y), nm, font=font(23), fill=CREAM, anchor="lm")
             d.text((X + 130, Y + 24), "%+.1f m" % y, font=font(16), fill=DIM, anchor="lm")
+    # what stands behind the picture: the ninth vat with the stair in it, and the passage from its foot to the cavern
+    px = lambda z, y: (40 + (42.0 - z) * T, 130 + (hi - y) * T)      # noqa: E731
+    a, b = px(20.6, -32.2), px(17.4, -41.0)
+    for k in range(9):
+        u, v = k / 9, (k + 0.55) / 9
+        d.line([(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u), (a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v)], fill=GOLD, width=2)
+    d.text(px(25.9, -22.0), "the ninth vat,\nand the stair in it", font=font(18, italic=True), fill=CREAM, anchor="rm", align="right")
+    d.text((a[0] - 14, a[1] + 60), "the Quiet", font=font(18, italic=True), fill=CREAM, anchor="rm")
     scale_bar(d, 48, im.height - 44, T, 20)
-    d.text((im.width - 48, im.height - 40), "cut from south to north through the axis; seen from the east", font=font(17, italic=True), fill=DIM, anchor="ra")
+    d.text((im.width - 48, im.height - 40), "cut from south to north through the axis, the ninth storey through the old man's cell; seen from the east", font=font(17, italic=True), fill=DIM, anchor="ra")
     head(d, im.width, "The tower, from the Guest to the morning", "what the hall stands on, what stands on the hall, and the stone between them")
     im.save("%s/01_tower.jpg" % out, quality=90)
     print("01_tower.jpg: %d of %d cuts" % (n, len(TOWER)))
@@ -218,13 +327,10 @@ def way(plan, shots, out):
     im0, n = lay(shots, WAY, s, 262.0, -47.0, -42.0, 40.0, True)
     if not n:
         return
-    im = Image.new("RGB", (im0.width + 96, im0.height + 200), BLACK)
+    im = Image.new("RGB", (im0.width + 96, im0.height + 216), BLACK)
     im.paste(im0, (48, 130))
     d = ImageDraw.Draw(im)
-    for z, nm in ((256, "the bar"), (215, "the first of the eight"), (150, "the eighth"), (136, "the ninth plinth"), (124, "the Gate of Left Hands"), (101, "the lower court"), (66, "the upper court"), (43, "the steps"), (12, "the hall"), (-19, "the walk"), (-36, "the Mouth")):
-        X = 48 + (262.0 - z) * s
-        d.line([(X, 130 + im0.height + 4), (X, 130 + im0.height + 14)], fill=GOLD, width=2)
-        d.text((X, 130 + im0.height + 18), nm, font=font(16), fill=CREAM, anchor="ma")
+    rows(d, [(48 + (262.0 - z) * s, nm) for z, nm in ((256, "the bar"), (215, "the first of the eight"), (150, "the eighth"), (136, "the ninth plinth"), (124, "the Gate of Left Hands"), (101, "the lower court"), (66, "the upper court"), (43, "the steps"), (12, "the hall"), (-19, "the walk"), (-36, "the Mouth"))], 130 + im0.height + 4)
     scale_bar(d, 48, im.height - 34, s, 50)
     head(d, im.width, "The way in", "from the last bend of the road to the giant that is sitting at the back of the house")
     im.save("%s/02_way_in.jpg" % out, quality=90)
@@ -244,6 +350,7 @@ def floors(_plan, shots, out):
     im = Image.new("RGB", (W, H), BLACK)
     d = ImageDraw.Draw(im)
     im.paste(g, ((W - g.width) // 2, 140))
+    arrows(im, ["kora", "mouth"], big, 38.7, -24.8, (W - g.width) // 2, 140)
     d.text((W // 2, 140 + g.height + 10), "I  " + FLOORS[0][0], font=font(22), fill=CREAM, anchor="ma")
     for i, (nm, cs) in enumerate(FLOORS[1:]):
         c = cs[0]
@@ -252,9 +359,10 @@ def floors(_plan, shots, out):
         x = 48 + (i % 4) * (cell + 18) + (cell - q.width) // 2
         y = 140 + g.height + 60 + (i // 4) * (cell + 46)
         im.paste(q, (x, y + (cell - q.height) // 2))
+        arrows(im, [c[0]], s, c[2], c[4], x, y + (cell - q.height) // 2)
         d.text((48 + (i % 4) * (cell + 18) + cell // 2, y + cell + 6), nm, font=font(22), fill=CREAM, anchor="ma")
     scale_bar(d, 48, H - 42, s, 10)
-    d.text((W - 48, H - 38), "north is to the right; each floor cut at the height of one's eyes", font=font(17, italic=True), fill=DIM, anchor="ra")
+    d.text((W - 48, H - 38), "north is to the right; each floor cut at the height of one's eyes. An arrow climbs, a ring is a ladder, a rope or a balance: gold for guests, red for the house", font=font(17, italic=True), fill=DIM, anchor="ra")
     head(d, W, "Nine floors", "each a little smaller than the one it stands on")
     im.save("%s/03_floors.jpg" % out, quality=90)
     print("03_floors.jpg: %d cuts" % n)
@@ -263,17 +371,109 @@ def floors(_plan, shots, out):
 def yards(_plan, shots, out):
     from PIL import Image, ImageDraw
     s = 9.0
-    a, n = lay(shots, YARDS[1:], s, 131.0, -47.0, -61.0, 57.0, False)
-    b, m = lay(shots, YARDS[:1], s, 131.0, -47.0, -50.0, 31.0, False)
+    Z0, Z1, X0, X1 = 146.0, -62.0, -76.0, 70.0
+    a, n = lay(shots, YARDS[1:], s, Z0, Z1, X0, X1, False)
+    b, m = lay(shots, YARDS[:1], s, Z0, Z1, -50.0, 31.0, False)
+    if not n + m:
+        return
+    if TRIS:
+        a = heights(a, solid.land(TRIS, "shell", Z0, Z1, X0, X1, s), only=np.asarray(a).max(2) < 40)
     im = Image.new("RGB", (a.width + 96, a.height + b.height + 260), BLACK)
     d = ImageDraw.Draw(im)
     im.paste(a, (48, 130))
     im.paste(b, (48, 130 + a.height + 50))
+    arrows(im, ["court", "course", "mouth", "kora"], s, Z0, X0, 48, 130)
+    arrows(im, ["under"], s, Z0, -50.0, 48, 130 + a.height + 50)
     d.text((52, 130 + a.height + 20), "and under it all, twelve metres down", font=font(20, italic=True), fill=DIM)
     scale_bar(d, 48, im.height - 42, s, 20)
+    d.text((im.width - 48, im.height - 38), "north is to the right; height lines every two metres, counted from the temple's floor", font=font(17, italic=True), fill=DIM, anchor="ra")
     head(d, im.width, "The house on its hill", "the gate, the two courts, the dojo and the course on one's right, the sleepers on one's left, the hall with the walk round it, and the Mouth")
     im.save("%s/04_yards.jpg" % out, quality=90)
     print("04_yards.jpg: %d cuts" % (n + m))
+
+
+def stair(plan, shots, out):
+    """the stair in the walls, unrolled: the four sides of the tower one after another, and what a guest has to do meanwhile"""
+    from PIL import Image, ImageDraw
+    s = 14.0
+    lo, hi = -12.6, 66.0
+    X = 7.4                      # (metres from the left)
+    got = []
+    for n, c, left in LANES:
+        q = piece(shots, c, s)
+        if q is None:
+            continue
+        q = stone(q, [c], s, c[2], c[3], c[4], c[5], True)
+        got.append([n, c, q.transpose(Image.FLIP_LEFT_RIGHT) if left else q, X])
+        X += abs(c[2] - c[3]) - 1.3
+    if not got:
+        return
+    im = Image.new("RGB", (round((X + 3.0) * s) + 96, round((hi - lo) * s) + 210), BLACK)
+    d = ImageDraw.Draw(im)
+    for c in PILLAR:
+        q = piece(shots, c, s)
+        if q is not None:
+            im.paste(stone(q, [c], s, c[2], c[3], c[4], c[5], True), (48 + round(0.6 * s), 130 + round((hi - c[5]) * s)))
+    names = {2: "II   the Library of Errors", 3: "III   the Counting House", 4: "IV   the Garden of Bad Herbs", 5: "V   the Wardrobe", 6: "VI   the Sleepers", 7: "VII   the Veil", 8: "VIII   the White Room"}
+    for n, c, q, x in got:
+        im.paste(q, (48 + round(x * s), 130 + round((hi - c[5]) * s)))
+        d.text((48 + (x + 1.6) * s, 130 + (hi - c[4]) * s + 8), names[n], font=font(18), fill=CREAM)
+        d.text((48 + (x + 1.6) * s, 130 + (hi - c[4]) * s + 31), "%s wall" % {"W": "west", "S": "south", "E": "east", "N": "north"}["WSENWSE"[n - 2]], font=font(15, italic=True), fill=DIM)
+    d.text((48 + 3.0 * s, 130 + (hi + 12.3) * s + 8), "the hollow pillar", font=font(18), fill=CREAM, anchor="ma")
+    d.text((48 + 3.0 * s, 130 + (hi + 12.3) * s + 31), "from the black water", font=font(15, italic=True), fill=DIM, anchor="ma")
+    # and the other way up
+    y = 130 + 34.0 * s
+    x = 48 + (X - 58.0) * s
+    d.text((x, y), "Meanwhile, a guest", font=font(24), fill=CREAM)
+    for i, (a, b) in enumerate((("to the second storey", "walks up a tongue, and down a throat that climbs"), ("to the third", "takes a stair of paper, which folds"), ("to the fourth", "is weighed"),
+                                ("to the fifth", "goes outside, in the snow"), ("to the sixth", "straightens a hat before the wrong glass"), ("to the seventh", "climbs the sleepers' rope"),
+                                ("to the eighth", "has taken the door of honour, or the stair beside it"), ("to the ninth", "finds that one of the nine turns round"), ("to the morning", "goes through an old man's cell"))):
+        d.text((x, y + 44 + i * 29), a, font=font(18), fill=GOLD)
+        d.text((x + 13.5 * s, y + 44 + i * 29), b, font=font(18, italic=True), fill=CREAM)
+    scale_bar(d, 48, im.height - 40, s, 10)
+    d.text((im.width - 48, im.height - 36), "the tower's four walls laid out one after another; every storey has a panel that nobody has been told of", font=font(17, italic=True), fill=DIM, anchor="ra")
+    head(d, im.width, "Nobody who lives here uses the stairs", "a metre and a third of the wall is a stair of its own, from the cistern to the back of the lord's chair")
+    im.save("%s/05_the_stair_in_the_wall.jpg" % out, quality=90)
+    print("05_the_stair_in_the_wall.jpg: %d of %d cuts" % (len(got), len(LANES)))
+
+
+def hollow(_plan, shots, out):
+    """the Dry Hollow from above"""
+    from PIL import Image, ImageDraw
+    s = 4.5
+    Z0, Z1, X0, X1 = 262.0, -176.0, -186.0, 186.0
+    im0, n = lay(shots, HOLLOW, s, Z0, Z1, X0, X1, False) if all(piece(shots, c, s) for c in HOLLOW) else (None, 0)
+    if TRIS is None and not n:
+        return
+    y = solid.land(TRIS, "shell", Z0, Z1, X0, X1, s) if TRIS else None
+    if not n:
+        # (no picture yet: the ground alone, lit from the notch in the east)
+        g = np.where(np.isnan(y), np.nanmin(y), y)
+        gx, gy = np.gradient(g, axis=1) * s, np.gradient(g, axis=0) * s
+        l = (0.62 * gy + 0.35 * gx + 0.6) / np.sqrt(1 + gx * gx + gy * gy)
+        im0 = Image.fromarray((np.clip(l, 0.05, 1)[:, :, None] * np.array([118, 104, 88])).astype(np.uint8))
+    if y is not None:
+        im0 = heights(im0, y, col=(176, 156, 120), bold=(226, 204, 158))
+    im = Image.new("RGB", (im0.width + 96, im0.height + 210), BLACK)
+    im.paste(im0, (48, 130))
+    d = ImageDraw.Draw(im)
+    for x, z, nm, a in ((34, 252, "the last bend", "ls"), (-26, 178, "the eight who lean", "ms"), (-22, 134, "the ninth plinth", "ms"), (52, 101, "the lower court", "ls"), (44, 62, "the dojo", "ls"), (50, 10, "the Eight Kindnesses", "ls"),
+                        (-66, 62, "the kitchen's yard", "rs"), (-62, 40, "the sleepers", "rs"), (0, -52, "the Mouth, in its crag", "ls")):
+        d.text((48 + (Z0 - z) * s, 130 + (x - X0) * s), nm, font=font(18, italic=True), fill=CREAM, anchor=a, stroke_width=2, stroke_fill=BLACK)
+    # what hangs over it, and where the sun comes from
+    c = np.array([48 + (Z0 + 128) * s, 130 + (150 - X0) * s])
+    for az, nm, col in ((0.0, "north", DIM), (32.6, "the planet, always", GOLD), (83.5, "the sun, half an hour a day", GOLD)):
+        u = np.array([np.cos(np.radians(az)), np.sin(np.radians(az))])
+        e = c + u * 74
+        d.line([tuple(c), tuple(e)], fill=col, width=2)
+        v = np.array([-u[1], u[0]])
+        d.polygon([tuple(e + u * 9), tuple(e + v * 5), tuple(e - v * 5)], fill=col)
+        d.text(tuple(e + u * 14 + np.array([4, 0])), nm, font=font(16), fill=col, anchor="lm" if az < 60 else "la", stroke_width=2, stroke_fill=BLACK)
+    scale_bar(d, 48, im.height - 42, s, 50)
+    d.text((im.width - 48, im.height - 38), "north is to the right; height lines every two metres, counted from the temple's floor", font=font(17, italic=True), fill=DIM, anchor="ra")
+    head(d, im.width, "The Dry Hollow", "one road in; a hill in the middle, with a house on it that the sun finds for half an hour a day")
+    im.save("%s/06_the_hollow.jpg" % out, quality=90)
+    print("06_the_hollow.jpg: %d of %d cuts" % (n, len(HOLLOW)))
 
 
 if __name__ == "__main__":
@@ -283,6 +483,7 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     with open(sys.argv[2], encoding="utf-8") as fh:
         P = json.load(fh)
+    ROOMS = P["rooms"]
     if sys.argv[1] == "cuts":
         cuts(P, sys.argv[3], sys.argv[4].split(",") if len(sys.argv) > 4 else list(SHEETS))
     else:
@@ -291,3 +492,5 @@ if __name__ == "__main__":
         way(P, sys.argv[3], sys.argv[4])
         floors(P, sys.argv[3], sys.argv[4])
         yards(P, sys.argv[3], sys.argv[4])
+        stair(P, sys.argv[3], sys.argv[4])
+        hollow(P, sys.argv[3], sys.argv[4])

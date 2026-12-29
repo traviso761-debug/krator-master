@@ -76,8 +76,28 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "n.blk", "ct.pool", {"rough_mul": 0.0, "rough_add": 0.04, "nscale": 0.0, "tint": W(0.010, 0.013, 0.017), "spec": 0.6})
 	m.call("add", "lf.larch", Herbs.leaf(m, ["lf.larch", "spruce", 2.0, 3, 0.94, "ffffff", 1.5, 1.0], {"dye": W(5.6, 2.75, 0.30), "cut": 0.30}))
 	((m.get("added") as Dictionary)["lf.larch"] as Dictionary)["gi"] = Color(0.30, 0.17, 0.03)
-	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"pool": [[-22.4, 25.3, 3.2, 1.35], [-28.6, 17.2, 2.7, 0.95], [-17.2, 17.0, 1.7, 0.8]], "walls": Vector4(40.0, 0.0, 34.0, 1.0), "tops": Vector4(9.0, 9.6, 9.6, 0.030), "tower": Vector4(-74.0, 12.0, 78.0, 0.0),
+	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"pool": [[-22.4, 25.3, 3.2, 1.35], [-30.7, 19.2, 3.0, 1.0], [-17.2, 17.0, 1.7, 0.8]], "walls": Vector4(40.0, 0.0, 34.0, 1.0), "tops": Vector4(9.0, 9.6, 9.6, 0.030), "tower": Vector4(-74.0, 12.0, 78.0, 0.0),
 		"heap": [[36.4, 17.0, 3.0, 0.62], [37.6, 11.0, 2.0, 0.50], [22.0, 5.0, 1.8, 0.36], [36.8, 24.5, 1.8, 0.45]], "bits_c": W(0.27, 0.205, 0.105), "bits_tile": 1.2})
+	# what is lit in the west front, for the water before it: the eight paper windows, the red ones over the roof that are not dark, four lanterns and the door (bn_court_low.gd _owed)
+	var pane := PackedVector4Array()
+	var glow := PackedVector3Array()
+	for j: int in [-4, -3, -2, -1, 1, 2, 3, 4]:
+		pane.append(Vector4(17.72 - 3.3333 * j, 0.45, 1.10, 2.10))
+		glow.append(W(0.62, 0.40, 0.19))
+		if h1(j + 9, 11) > 0.62:
+			pane.append(Vector4(17.0 - 3.3333 * j + 1.6667 * signf(j), 0.31, 4.95, 6.10))
+			glow.append(W(0.75, 0.045, 0.03))
+	for q: Array in [[7.0, 0.27, 2.0, 2.66], [27.0, 0.27, 2.0, 2.66], [15.25, 0.18, 2.2, 2.74], [18.75, 0.18, 2.2, 2.74], [17.0, 0.86, 0.0, 2.55]]:
+		if pane.size() < 16:
+			pane.append(Vector4(q[0], q[1], q[2], q[3]))
+			glow.append(W(0.95, 0.06, 0.035) if float(q[1]) < 0.5 else W(0.085, 0.010, 0.008))
+	var low: ShaderMaterial = m.call("mat", "yd.low")
+	low.set_shader_parameter("panes", pane.size())
+	while pane.size() < 16:
+		pane.append(Vector4.ZERO)
+		glow.append(Vector3.ZERO)
+	low.set_shader_parameter("pane", pane)
+	low.set_shader_parameter("pane_c", glow)
 	_yard(m, "yd.mul", [[46.6, 1.9, 46.6, 31.0, 1.5], [41.0, 17.0, 48.4, 17.0, 1.4], [46.6, 14.8, 51.3, 14.8, 0.9]], [], "straw.bedding", {"lane": Vector4.ZERO, "flag": 0.66, "powder": 0.0, "pools": 0.10, "wet": 0.22, "bits_c": W(0.21, 0.160, 0.085), "bits_tile": 1.2,
 		"heap": [[43.0, 6.4, 3.4, 0.62], [43.0, 12.6, 3.4, 0.62], [43.0, 21.4, 3.4, 0.62], [43.0, 27.6, 3.4, 0.62], [50.6, 17.0, 2.0, 0.70], [47.4, 29.6, 2.6, 0.55]]})
 	_yard(m, "yd.up", WAYS_UP, SNOW_UP, "ground.needles", {"heap": [[LARCH[0].x, LARCH[0].y, 3.4, 0.45], [LARCH[1].x, LARCH[1].y, 4.2, 0.62], [LARCH[1].x + 3.0, LARCH[1].y + 3.6, 3.0, 0.42]], "bits_c": W(0.62, 0.33, 0.055), "bits_tile": 1.1,

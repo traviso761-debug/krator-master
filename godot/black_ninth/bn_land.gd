@@ -277,21 +277,24 @@ static func air(m: Object, look: Dictionary, over: float, to_sun: Vector3, sun_c
 	var zen: Array = look["zen"]
 	var c := Color(lerpf(zen[0], hor[0], 0.41), lerpf(zen[1], hor[1], 0.41), lerpf(zen[2], hor[2], 0.41)).srgb_to_linear()
 	var l := c.get_luminance()
-	c = c.lerp(Color(l, l, l), 0.45 * over).lerp(Color(0.80 * l, 0.98 * l, 1.30 * l), 0.5 * (1.0 - over)) * AIR[0] + shine * float(AIR[1])
+	# (by night it is thin and clear, and the walls of the hollow stand in the planet's light, bed over bed; the haze of the day laid over them made paper of them)
+	var night := smoothstep(18.5, 20.6, hour) if hour > 12.0 else smoothstep(6.0, 4.6, hour)
+	c = c.lerp(Color(l, l, l), 0.45 * over).lerp(Color(0.80 * l, 0.98 * l, 1.30 * l), 0.5 * (1.0 - over)) * AIR[0] + shine * float(AIR[1]) * lerpf(1.0, 0.6, night)
 	var by_sun := over > 0.02
 	var g := (sun_c if by_sun else shine) * float(AIR[2] if by_sun else AIR[3])
 	for id: String in ["land", "land.far"]:
 		var s: ShaderMaterial = m.call("mat", id)
 		s.set_shader_parameter("haze_col", Vector3(c.r, c.g, c.b))
+		s.set_shader_parameter("haze", Vector4(0.00003, 0.0009 * lerpf(1.0, 0.36, night), 95.0, PLAIN))
 		s.set_shader_parameter("mist", Vector2(0.0008 + 0.0092 * clampf(still, 0.0, 1.0), 7.0))
 		s.set_shader_parameter("glow_dir", to_sun if by_sun else to_planet)
 		s.set_shader_parameter("glow_col", Vector3(g.r, g.g, g.b))
 	for id: String in ["yd.low", "yd.up", "gg.yard"]:      # (what the puddles mirror is as bright as the day)
 		if (m.get("added") as Dictionary).has(id):
-			(m.call("mat", id) as ShaderMaterial).set_shader_parameter("lum", c.get_luminance() * 2.0)
+			(m.call("mat", id) as ShaderMaterial).set_shader_parameter("lum", c.get_luminance() * 1.6)
 
 
-const AIR := [0.80, 0.085, 0.055, 0.06]      # how much of the sky's colour, of the planet's light; and toward the sun, toward the planet
+const AIR := [1.0, 0.085, 0.055, 0.06]      # how much of the sky's colour, of the planet's light; and toward the sun, toward the planet
 
 
 static func _mesh(st: Array, name: String, key: String, z: Node3D) -> MeshInstance3D:

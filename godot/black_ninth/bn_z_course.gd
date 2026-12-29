@@ -218,6 +218,7 @@ static func materials(m: Object) -> void:
 	fr.shader = load("res://black_ninth/shaders/bn_blot.gdshader")
 	for q: Array in [["col", Vector3(0.33, 0.36, 0.40)], ["k", 0.60], ["rough", 0.95], ["spec", 0.15], ["edge", 0.66], ["wob", 1.50], ["grain", 4.6]]:
 		fr.set_shader_parameter(q[0], q[1])
+	fr.render_priority = 1      # (over what is wet, under what is snow: the three of them lie a millimetre apart)
 	m.call("add", "s.frost", {"mat": fr, "gi": Color(0.2, 0.2, 0.2), "cast": false})
 	var wt := ShaderMaterial.new()      # (and where it is open: rings, from what drips off the fall)
 	wt.shader = load("res://sanctum/shaders/sn_water.gdshader")
@@ -404,6 +405,17 @@ static func face(k: Kit, s: float, y: float, zz: float, r: float) -> Vector2:
 		for b: float in [-r, 0.0, r]:
 			var x := rock_x(k, s, y + a, zz + b)
 			o = Vector2(minf(o.x, x), maxf(o.y, x))
+	return o
+
+
+## a jar's side through these points, without a corner in it: n pieces between each two
+static func _belly(p: PackedVector2Array, n: int) -> PackedVector2Array:
+	var o := PackedVector2Array([p[0]])
+	for j in p.size() - 1:
+		var a := p[maxi(j - 1, 0)]
+		var d := p[mini(j + 2, p.size() - 1)]
+		for c in range(1, n + 1):
+			o.append(p[j].cubic_interpolate(p[j + 1], a, d, c / float(n)))
 	return o
 
 
@@ -633,8 +645,9 @@ static func _ledges(k: Kit) -> void:
 			var x := lerpf(x0 + 0.15, x1 - 0.15, u) + 0.3 * (P.h1(c, 340 + j) - 0.5)
 			if absf(x - a) < 0.75 and absf(x - b) < 0.75 or P.h1(c, 344 + j) < 0.30:
 				continue
-			var zc := lerpf(ze + 0.34, zs - 1.576 - 0.34, P.h1(c, 341 + j))
-			var rr := minf(zc - ze, zs - 1.576 - zc) - 0.02
+			var zb := ze + (0.16 if j == 5 else 0.0)      # (the last of them ends at the sill of the storm)
+			var zc := lerpf(zb + 0.34, zs - 1.576 - 0.34, P.h1(c, 341 + j))
+			var rr := minf(zc - zb, zs - 1.576 - zc) - 0.02
 			var sx := lerpf(1.3, 2.4, P.h1(c, 342 + j))
 			if x - rr * sx > x0 and x + rr * sx < x1:
 				Tread.blot(k, V(x, zc), rr, y1 + 0.002 + 0.0007 * c, "s.frost", sx)
@@ -917,7 +930,7 @@ static func _fire_road(z: Node3D, k: Kit) -> void:
 	k.put(_collar(k, 1), Transform3D(Basis(Vector3.UP, -PI * 0.5) * Basis.from_scale(W(2.75, 0.62, 0.75)), W(fx.x, YS[3] - 0.068, -28.75)))
 	k.sol_cyl(W(3.35, YS[3], -28.75), 0.40, 1.5)
 	k.push(k.at(W(3.35, YS[3] + 0.014, -28.75)))
-	k.lathe("n.tar", PackedVector2Array([V(0.0, 0.0), V(0.20, 0.0), V(0.38, 0.35), V(0.42, 0.75), V(0.33, 1.15), V(0.17, 1.38), V(0.17, 1.38), V(0.22, 1.46), V(0.21, 1.50), V(0.15, 1.48)]), 22)
+	k.lathe("n.tar", PackedVector2Array([V(0.0, 0.0), V(0.20, 0.0)]) + _belly(PackedVector2Array([V(0.20, 0.0), V(0.37, 0.35), V(0.42, 0.75), V(0.34, 1.13), V(0.17, 1.38)]), 5) + PackedVector2Array([V(0.17, 1.38), V(0.22, 1.46), V(0.21, 1.50), V(0.15, 1.48)]), 36)
 	k.pop()
 	k.tube("n.brz", Kit.bend(PackedVector3Array([W(3.24, y + 0.90, -28.44), W(3.20, y + 0.88, -28.22), W(3.06, y + 0.22, -28.18), W(2.50, y + 0.06, -28.12)]), 0.10, 5), 0.045, 9)
 	var jets: Array = []

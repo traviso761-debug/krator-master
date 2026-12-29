@@ -252,7 +252,7 @@ static func _paler(c: Color, k: float) -> Color:
 
 
 ## what is drawn beside the zone one is in: those it sees, and those that can be seen from a door or a window only while one is near it (BnPlan.JOINTS); and in the
-## openings of a storey that is not drawn, what they look like from outside (meta `blinds` of the shell)
+## openings of a storey that is not drawn, what they look like from outside (a zone's meta `blinds`: {the zone that is away: [nodes]})
 var _near_t := 0.0
 func _show_neighbours(_y: float) -> void:
 	var own: Node3D = zones[active]
@@ -276,9 +276,10 @@ func _show_neighbours(_y: float) -> void:
 			if on:
 				_sort = SORT_AFTER
 				_lit_t = 0.0
-	if zones.has("shell") and (zones["shell"] as Node3D).visible:
-		var sh: Node3D = zones["shell"]
-		var bl: Dictionary = sh.get_meta("blinds", {})
+	for w: String in zones:
+		if not (zones[w] as Node3D).visible or not (zones[w] as Node3D).has_meta("blinds"):
+			continue
+		var bl: Dictionary = (zones[w] as Node3D).get_meta("blinds")
 		for o: String in bl:
 			var away := not (zones.has(o) and (zones[o] as Node3D).visible)
 			for n: Node3D in bl[o]:

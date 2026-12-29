@@ -158,6 +158,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 static func materials(m: Object) -> void:
 	BnMats.variant(m, "c.rug", "c.rug2", {"tint": Vector3(0.52, 0.30, 0.10)})
 	BnMats.variant(m, "p.gold", "p.gold2", {"energy": 0.80, "low": 0.5, "flick": 1.4})
+	BnMats.variant(m, "p.gold", "p.gold3", {"glow": Vector3(1.0, 0.47, 0.050), "skin": Vector3(0.34, 0.18, 0.03), "energy": 0.62, "low": 0.5, "flick": 1.4})      # the risers: the colour of the storey they go up to
 	BnMats.variant(m, "p.gold", "p.gold2s", {"energy": 0.10, "skin": Vector3(0.05, 0.03, 0.01)})      # somebody's shadow on it
 	BnMats.variant(m, "c.saf", "c.saf2", {"tint": "d6a052", "sat": 0.45, "gain": 0.62})      # a rug of eight prayer niches, one behind the other
 	BnMats.variant(m, "c.saffron", "c.saffl", {"tint": "d49a52", "gain": 1.25})              # their cloths: one that has hung in the sun, one that has hung in the smoke, and one with nothing in it
@@ -541,7 +542,7 @@ static func _entry(z: Node3D, k: Kit) -> void:
 	var o := {"at": V(-7.4, -12.35), "revkey": "n.tar"}
 	k.flat("f.boardk", rect(-8.65, -13.85, -6.95, -13.0), 0.0)
 	k.flat("f.boardk", rect(-8.65, -13.1, -5.5, -11.55), 0.0005)
-	k.flat("f.boardk", rect(-7.25, -11.6, -5.55, -10.6), 0.0)
+	k.flat("f.boardk", rect(-7.25, -11.6, -5.55, -HALF - 0.05), 0.0)      # (to where the room's own floor begins)
 	k.sol_floor(rect(-8.8, -14.0, -5.4, -11.5), 0.0, 0.4)      # (as far as the boards go and no farther: one slab under all of it stood in the hollow pillar, at the height of a head)
 	k.sol_floor(rect(-7.35, -11.6, -5.4, -10.5), 0.0, 0.4)
 	k.wall("n.wall", V(-8.75, -13.1), V(-5.6, -13.1), 0.72, 0.0, y1 + 0.1, [{"s": 0.95, "w": 1.6, "h": 2.6, "nosill": true}], o)      # (begun where the lobby begins, its opening ran out over its end, and had no west jamb)
@@ -1270,7 +1271,7 @@ static func _stair(z: Node3D, k: Kit) -> void:
 	for j in 37:      # a lit riser to each step, in a black frame
 		var y := RISE * j
 		var zz := _step_z(j) + 0.004
-		k.quad("p.gold2", W(x0 + 0.06, y + 0.014, zz), W(x1 - 0.06, y + 0.014, zz), W(x1 - 0.06, y + RISE - 0.038, zz), W(x0 + 0.06, y + RISE - 0.038, zz), Vector3.BACK)
+		k.quad("p.gold3", W(x0 + 0.06, y + 0.014, zz), W(x1 - 0.06, y + 0.014, zz), W(x1 - 0.06, y + RISE - 0.038, zz), W(x0 + 0.06, y + RISE - 0.038, zz), Vector3.BACK)
 		for e in 5:
 			var x := lerpf(x0 + 0.06, x1 - 0.06, (e + 1) / 6.0)
 			k.quad("n.lac", W(x - 0.006, y + 0.012, zz + 0.003), W(x + 0.006, y + 0.012, zz + 0.003), W(x + 0.006, y + RISE - 0.036, zz + 0.003), W(x - 0.006, y + RISE - 0.036, zz + 0.003), Vector3.BACK)

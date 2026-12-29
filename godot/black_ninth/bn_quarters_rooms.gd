@@ -44,7 +44,7 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "n.earth", "clay.soot", {"tint": "3a302a", "gain": 0.6})
 	BnMats.variant(m, "n.brz", "copper", {"tint": "d07a4c", "gain": 1.15})
 	BnMats.page(m, "roll", V(0.34, 0.50), 17, 431.0)
-	BnMats.variant(m, "n.lime", "comb.smoke", {"tint": "2d2622", "gain": 0.62, "macro_k": 0.8, "nscale": 0.9, "rough_mul": 0.72, "spec": 0.32})      # (the kitchen's: soot, and butter over it)
+	BnMats.variant(m, "n.lime", "comb.smoke", {"tint": "3c342e", "gain": 0.85, "macro_k": 0.8, "nscale": 0.9, "rough_mul": 0.72, "spec": 0.32})      # (the kitchen's: soot, and butter over it)
 	BnMats.variant(m, "n.lime", "ash", {"tint": "8d877f", "gain": 0.72, "macro_k": 0.2, "nscale": 1.2})
 	Beds.stain(m, "ashen", {"col": Vector3(0.135, 0.126, 0.117), "r0": 0.0, "r1": 0.95, "k": 0.62, "rough": 0.96})      # (what lies about before a fire; and where they walk)
 	Beds.stain(m, "trod", {"col": Vector3(0.050, 0.042, 0.034), "r0": 0.0, "r1": 0.95, "k": 0.50, "rough": 0.94})
@@ -398,10 +398,12 @@ static func kitchen(z: Node3D, k: Kit, _m: Object, host: Node) -> void:
 	k.put(O.lantern(k, 0.95, 0.17, 0.36, "p.oil"), k.at(W(-17.7, H - 0.02, -7.0)))
 	k.put(O.lantern(k, 1.35, 0.16, 0.34, "p.oil"), k.at(W(-10.3, H - 0.02, -2.4)))
 	k.put(O.lantern(k, 1.05, 0.16, 0.34, "p.oil"), k.at(W(-15.16, H - 0.02, -9.9)))
+	k.put(O.lantern(k, 1.25, 0.16, 0.34, "p.oil"), k.at(W(-17.55, H - 0.02, -2.65)))      # (by the yard door: one sees what one is carrying in)
 	k.pop()
 	z.call("omni", Q(-17.7, 2.72, -7.0), WARM, 2.1, 7.5, {"att": 1.0, "fog": 0.3, "spec": 0.15})
 	z.call("omni", Q(-10.3, 2.26, -2.4), WARM, 2.7, 10.5, {"att": 1.0, "fog": 0.3, "spec": 0.12, "shadow": true, "size": 0.02})
 	z.call("omni", Q(-15.16, 2.58, -9.9), WARM, 2.4, 8.5, {"att": 1.0, "fog": 0.3, "spec": 0.12, "shadow": true, "size": 0.02})
+	z.call("omni", Q(-17.55, 2.36, -2.65), WARM, 1.7, 6.5, {"att": 1.0, "fog": 0.3, "spec": 0.12, "nogi": true, "name": "YardDoor"})
 	z.call("probe", Q(-13.7, 2.1, -5.7), W(11.0, 4.7, 11.8), {"off": W(1.8, 0.1, 2.6), "k": 0.6})
 
 

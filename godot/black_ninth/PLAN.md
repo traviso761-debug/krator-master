@@ -90,9 +90,9 @@ light in a row (`docs/00_route.jpg`, drawn from the data):
 |---|---|---|---|
 | I | **The Eight Who Lean** (gorge) | eight giants cut under an overhang, leaning out over the stair, their faces chiselled off and iron masks bolted on; each holds a small tower with a lamp in it | the last of the day on the far wall, and eight lamps, one of each colour; the ninth niche is empty |
 | II | **The Court** | the tower from below: nine black eaves over an avenue of stone lanterns, and in its walls eight bands of slit windows, crimson at the foot, white near the top, the last storey dark | red paper lamps in blue dusk |
-| III | **The Temple of the Turned Wheel** | a giant on a lotus, dark violet, **with his back to the door** | one lamp behind a five-metre wheel that turns against the hand: nine spokes of shadow go round the whole hall |
+| III | **The Temple of the Turned Wheel** | a giant on a lotus, dark violet, **with his back to the door**; whoever has walked round him finds that his face is a looking-glass, in which the lamps on his table make two eyes and a grin, and from near by oneself | one lamp behind a five-metre wheel that turns against the hand: nine spokes of shadow go round the whole hall |
 | IV | **The Kora of Masks** | eight oni in eight niches, and between them what was stolen, bought and made | each mask by its own lamp; dark between |
-| V | **The Mouth** | a white grinning mask nine metres high over black water under a ring of red paper lanterns; the tongue is the stair | the lanterns, and their twins in the water |
+| V | **The Mouth** | a white grinning mask nine metres high over black water under a ring of red paper lanterns; the tongue is the stair, and behind the eyes there is room for two who watch | the lanterns, and their twins in the water |
 | VI | **S2, Saffron: the Library of Errors** | a black room walled with stolen books, and forgers at one long table | one low lamp the length of the table |
 | VII | **S3, Gold: the Counting House** | a gilt ceiling a hand above the lamps, black bars, a balance as tall as the room | everything is lit by the gold overhead; people are cut-outs |
 | VIII | **S4, Green: the Garden of Bad Herbs** | a glasshouse of poisons with a tea pavilion in it | lamps inside the foliage |
@@ -100,7 +100,8 @@ light in a row (`docs/00_route.jpg`, drawn from the data):
 | X | **S6, Blue: the Sleepers** | an empty black floor; the men are asleep in the ceiling | the moon through four slits |
 | XI | **S7, Violet: the Veil** | a black veil six metres high that moves, and three voices in front of it | two braziers, blown about by open shutters |
 | XII | **S8, White: the Nine Abbots** | a white room, no shadow in it, and nine identical black figures seated in rows | light from everywhere |
-| XIII | **S9, Black: the Shadow Abbot's chambers** | a table that is the Sultanate in relief, black pins in it; a narrow bed; a mask on its stand and a broom | one lamp; then the dawn, and eight colours |
+| XIII | **S9, Black: the Shadow Abbot's chambers** | a table that is the Sultanate in sand, white, yellow, ash and coal, with a red thread from each of eight towns to this house; before it a silk, and on the silk the shadow of a lord who does not turn round; in the walls every panel is cut down at a slant through the black, through eight coats of colour, to the wood | one lamp, and a small one at the feet of each of the eight who sit there; then the dawn, and eight colours |
+| XIV | **The Morning** (the crown) | a crystal as long as a child, hung level, that throws eight colours on a black board; the banded planet; and a way out over the tiles on planks, to the only place from which one sees the whole house | the sun, for half an hour |
 
 And off that way:
 
@@ -130,7 +131,7 @@ the next colour, so the way on is always lit in the colour one has not seen yet.
 | S6 | Blue, the Azure Dream | the Shadows' sleep | twelve elite | a ladder let down from the ceiling | the middle of the floor sings; the sleepers wake |
 | S7 | Violet, the Violet Storm | audience, armoury | the Hand and the lieutenants | behind the veil | the gilt door of honour opens on the air |
 | S8 | White, the White Lily | the last test | nine figures and a sweeper | behind the only seat with no dust on it, by a stair with a landing half way up | one bows to an Abbot, and the floor turns: whoever has the watch sits on that landing, looks through two holes in the carving, and has a handle |
-| S9 | none | the week is decided here | the Abbot | a ladder behind the bed | the chest at the foot of the great bed: the ceiling comes down |
+| S9 | none | the week is decided here | the Abbot | a ladder in the old man's cell | the chest at the foot of the great bed: the ceiling comes down |
 
 ## 6. Rank is counted in dyes
 
@@ -178,6 +179,10 @@ keeps its own feast on the night she shows the coal.
 | *Firaiḍē* | **the market of other people's things** in the lower court: fences, runaway miners, knife men, a tax farmer | a caravan master buys his brother back; the tally is honoured |
 | *Sa'arḍē* | 05:30 scouts leave dressed as pilgrims (home on *Tarsḍē*); 07:00 **the toll party** rides to the road, home at 18:00 | silence; the ropes are checked |
 
+The old man's day goes across it, the same on six of the seven: the wheel in the upper court at first light (it can be seen for a wheel only from the planks on the roof,
+where he sleeps), the kitchen's step, the lower court, the walk of masks, the larch at noon, the ninth niche at four, the white room at nine. At ten in the evening there is
+a lord behind the silk for an hour, and until then a coat on a lath.
+
 What comes in is a load in a drawn container with a weight, carried by somebody to a store that has room for it, and written in the book
 (`krator/sim/town/`, the Skywatch rules).
 
@@ -198,7 +203,7 @@ north: **the front has never been in the sun**, and the far wall of the hollow, 
 | the upper court, the dojo, the quarters | -5 |
 | S1, the temple | 0 |
 | S2 to S9 | 15, 21, 26.5, 33.5, 39, 45.5, 53, 58.5 |
-| the prism room | 65 |
+| the prism room, and the planks out over the ninth roof | 65 |
 | the finial | about 80 |
 
 The tower is 27.6 m across at S2 and 20 at S9. It stands on the north half of the temple's hall, on four piers; the north-west one is hollow. One wall in
@@ -274,3 +279,10 @@ A house is believed for what nobody points at. None of these is on the way, none
 | the kora, by its east door | forty letters nailed up across from the things they ask for, thirty-nine of them sealed or signed | the fortieth asks for nothing but whether the camel has straw |
 | the kora, at the corner by the Mouth | a toy camel on a plinth of black stone, and straw under its wheels | it has. The straw is not in the book |
 | the kora, on the west wall | nine widths off one bolt, from undyed to black | it can be washed out up to the third |
+| the kora, all along the inner wall | 689 jars with lids; every ninth place as one walks is open and has none | everybody who was ever dipped has a jar. The ninth is whoever left. Before six of the places a lamp is kept, before one a cup |
+| the crown, on the last rail | eighty-six cuts, in eights | as many as there are open places in the wall of jars |
+| the upper court, from the end of the planks | a ring swept round the great wheel in the paving, every morning, by one man | from the court it is an old man with a broom |
+| the black room, round every panel | a cut at a slant, with a kitchen knife, down through nine coats to the wood | somebody had been told that it was black all the way through |
+| the black room, at the foot of the table | eight small lamps in eight niches, one at the feet of each guest; the ninth, before the great seat, has never been lit | who lies looks one in the eyes, and cannot keep his toes still |
+| behind the Mouth's eyes | two places to lean, one before each; from the one on the right one looks through two doors at the front of the god | neither of them has ever looked away |
+| the crown, on the black board | eight bands of colour at sunrise, and above the crimson a hand's breadth where there is nothing | hold a hand there |

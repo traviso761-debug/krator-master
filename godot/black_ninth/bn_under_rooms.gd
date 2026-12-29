@@ -75,6 +75,7 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "n.felt", "felt.two", {"both": true})
 	BnMats.variant(m, "n.brz", "bell.old", {"tint": "9a7a52", "gain": 0.8, "rough_add": 0.10})
 	BnMats.variant(m, "n.earth", "clay.map", {"tint": "9c8f7a", "gain": 1.0})
+	BnMats.variant(m, "n.earth", "clay.dark", {"tint": "4a3c34", "gain": 0.8})      # (where the bronze has been)
 	if not (m.get("added") as Dictionary).has("scratch.first"):
 		var s := ShaderMaterial.new()
 		s.shader = load("res://black_ninth/shaders/bn_scratch.gdshader")
@@ -888,6 +889,10 @@ static func store(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	for q: Array in [[9.7, 67.0], [9.7, 77.0], [24.3, 67.0], [24.3, 80.2]]:
 		k.put(O.lantern(k, 0.95, 0.17, 0.36, "p.oil"), k.at(W(q[0], SPRING - 0.1, q[1])))
 		z.call("omni", W(q[0], 2.72, q[1]), WARM, 1.9, 8.9, {"fog": 0.25, "spec": 0.10, "att": 1.0})
+	k.tube("n.iron", PackedVector3Array([W(17.5, 2.62, 62.0), W(17.5, 2.66, 62.26), W(17.5, 2.58, 62.48)]), 0.012, 6, true)      # (and beside the way in from the Charity what they have there)
+	k.put(_saucer(k), k.at(W(17.5, 2.58, 62.48)))
+	k.put(O.flame(k, 0.020, 0.062), k.at(W(17.5, 2.58 - 0.375, 62.48)))
+	z.call("omni", W(17.5, 2.28, 62.58), WARM, 1.7, 8.0, {"fog": 0.25, "spec": 0.10, "att": 1.0, "nogi": true})
 	k.put(O.lantern(k, 1.75, 0.20, 0.42, "p.oil"), k.at(W(17.0, SPRING + 1.40, 80.4)))      # and one inside the gate, for whoever comes in from the court with a load
 	z.call("lights_too", z.call("omni", W(17.0, SPRING - 0.95, 80.4), WARM, 2.0, 11.0, {"fog": 0.25, "spec": 0.10, "att": 1.0, "shadow": true}), ["court"])      # (the great door's leaves are the court's)
 	z.call("probe", W(17.0, 2.8, 72.0), W(22.4, 5.8, 20.4), {"off": W(0, -0.6, 4.0), "k": 0.7})
@@ -1330,6 +1335,7 @@ static func forge(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 		if absf(x - c.x) > 3.8:
 			k.bx("n.tar", x - 0.09, H - 0.24, Z0, x + 0.09, H, Z1, 0.012, "tns")
 	_by_the_door(z, k, W(c.x - S, 0.0, c.y + S + 0.19))
+	_casting(z, k, host)
 	_hearth(z, k, host, c)
 	_benches(z, k, m, host, c)
 	z.call("probe", W(c.x, 2.8, 72.0), W(22.4, 5.8, 20.4), {"off": W(0, -0.8, 4.5), "k": 0.7})
@@ -1353,6 +1359,133 @@ static func _by_the_door(z: Node3D, k: Kit, p: Vector3) -> void:
 	k.sol_box(-0.36, 0.0, 0.0, 0.42, 0.98, 0.56)
 	k.pop()
 	z.call("omni", p + W(0.05, 2.24, 0.46), WARM, 1.15, 4.8, {"fog": 0.2, "spec": 0.12, "att": 1.0, "nogi": true})
+
+
+## THE DARK END, behind the third arch: where he casts. He has the hood over his head all day, and when the hammer is good it rings; so he has wanted to make one.
+## Eight stand along the wall on two beams, each with its crack in another place and its number before it in chalk, and there is room for one more. That one is still in its clay
+const PIT := Vector2(-24.95, 78.5)
+static func _casting(z: Node3D, k: Kit, host: Node) -> void:
+	k.push(k.at(W(PIT.x, 0.0, PIT.y)))
+	for j in 18:      # a ring of stones, no higher than one steps over, and sand in it
+		k.push(Kit.radial(TAU * j / 18.0, 0.0, 1.03))
+		k.bx("n.cut", -0.115, 0.0, -0.156, 0.115 + 0.02 * h1(j, 131), 0.112 + 0.022 * h1(j, 132), 0.156, 0.014, "b")
+		k.pop()
+	k.lathe("n.earth", PackedVector2Array([V(1.10, 0.030), V(0.90, 0.075), V(0.62, 0.105), V(0.0, 0.105)]), 28)
+	var cope := PackedVector2Array([V(0.600, 0.09), V(0.615, 0.17), V(0.575, 0.34), V(0.535, 0.62), V(0.505, 0.90), V(0.455, 1.14), V(0.330, 1.30), V(0.150, 1.36), V(0.125, 1.46), V(0.165, 1.56), V(0.148, 1.565), V(0.085, 1.45), V(0.0, 1.44)])
+	k.lathe("clay.map", cope, 30)
+	for q: Array in [[0.25, 0.601], [0.62, 0.541], [1.00, 0.490]]:      # hoops, and five straps under them
+		var ring := PackedVector3Array()
+		for i in 31:
+			ring.append(W(cos(TAU * i / 30.0) * float(q[1]), q[0], sin(TAU * i / 30.0) * float(q[1])))
+		k.tube("n.iron", ring, 0.012, 5)
+	for s in 5:
+		var a := TAU * s / 5.0 + 0.3
+		var strap := PackedVector3Array()
+		for i in range(1, 7):
+			strap.append(W(cos(a) * (cope[i].x + 0.005), cope[i].y, sin(a) * (cope[i].x + 0.005)))
+		k.tube("n.iron", strap, 0.010, 4, true)
+	k.sol_cyl(W(0, 0, 0), 1.14, 0.12)
+	k.sol_cyl(W(0, 0, 0), 0.60, 1.50)
+	# three poles, a wheel, and the chain that it was to have been drawn out by
+	for s in 3:      # (none of them between the mould and the arch one sees it through)
+		var a := PI / 6.0 + TAU * s / 3.0
+		k.tube("n.tar", PackedVector3Array([W(cos(a) * 1.50, 0.0, sin(a) * 1.50), W(-cos(a) * 0.12, 4.20, -sin(a) * 0.12)]), [0.075, 0.055], 7, true)
+		k.sol_cyl(W(cos(a) * 1.46, 0, sin(a) * 1.46), 0.10, 2.2)
+	for i in 5:
+		var lash := PackedVector3Array()
+		for q in 13:
+			lash.append(W(cos(TAU * q / 12.0) * 0.135, 3.86 + 0.026 * i, sin(TAU * q / 12.0) * 0.135))
+		k.tube("n.rope", lash, 0.014, 5)
+	k.tube("n.iron", PackedVector3Array([W(0, 3.90, 0), W(0, 3.66, 0)]), 0.014, 6)
+	k.lathe_z("n.iron2", W(0.0, 3.60, -0.035), 0.105, 0.07, 20, true)
+	_chain(k, W(-0.105, 3.60, 0), W(0.0, 2.30, 0), 0.020)
+	for s: float in [-1.0, 1.0]:
+		_chain(k, W(0.0, 2.30, 0), W(s * 0.31, 1.305, 0), 0.014)
+	var a0 := PI / 6.0      # (and the other end made fast to the pole by the wall)
+	var hold := W(lerpf(cos(a0) * 1.50, -cos(a0) * 0.12, 0.30), 1.26, lerpf(sin(a0) * 1.50, -sin(a0) * 0.12, 0.30)) + W(cos(a0), 0, sin(a0)) * 0.07
+	_chain(k, W(0.105, 3.60, 0), hold, 0.016)
+	k.pop()
+	# the eight
+	for x: float in [-27.78, -27.32]:
+		k.bx("n.tar", x - 0.07, 0.0, 75.30, x + 0.07, 0.12, 81.30, 0.012, "b")
+	k.sol_box(-27.90, 0.0, 75.28, -27.24, 0.72, 81.32)
+	for j in 8:
+		var zz := 75.72 + 0.66 * j
+		var s := 0.90 + 0.22 * h1(j, 134)
+		k.put(_cracked(k, j % 2), Transform3D(Basis(Vector3.UP, 1.5 * (h1(j, 133) - 0.5)).scaled(Vector3.ONE * s), W(-27.55, 0.12, zz)))
+		for i in j + 1:
+			var zi := zz + 0.052 * (i - j * 0.5)
+			_chalk(k, V(-27.17, zi), V(-27.03, zi + 0.006), 0.016, 1400 + 10 * j + i)
+	Beds.hood(k, k.at(W(-24.2, 5.36, 79.8)), 1.6, 0.30)
+	z.call("spot", W(-24.2, 3.52, 79.8), W(-26.7, 0.4, 78.1), WARM, 5.6, 7.0, 62.0, {"fog": 0.25, "spec": 0.15, "att": 0.9, "edge": 0.6, "shadow": true})
+	z.call("omni", W(-24.2, 3.30, 79.8), WARM, 1.5, 6.0, {"fog": 0.1, "spec": 0.05, "att": 1.0, "nogi": true})      # (what the hood lets by to the sides)
+	# in the corner what the other eight were taken out of
+	for j in 13:
+		var a := TAU * h1(j, 141)
+		var r := 0.62 * sqrt(h1(j, 142))
+		var lay := Basis(Vector3.UP, TAU * h1(j, 143)) * Basis(Vector3.BACK, PI * 0.5 + 0.5 * (h1(j, 144) - 0.5))      # (hollow side down, more or less)
+		k.put(_shard(k, j % 3), Transform3D(lay, W(-23.55 + cos(a) * r, 0.02 + 0.30 * (1.0 - r / 0.62) + 0.04 * h1(j, 145), 81.10 + sin(a) * r * 0.8)))
+	k.sol_cyl(W(-23.55, 0.0, 81.15), 0.72, 0.42)
+	var st := {"n": 0}
+	z.call("use", W(PIT.x, 1.05, PIT.y), "Knock on it", func(_c: Dictionary) -> bool:
+		st["n"] = int(st["n"]) + 1
+		host.call("sound", "slab", z.transform * W(PIT.x, 1.0, PIT.y), 0.5)
+		host.call("toast", "The ninth", "It was poured in the spring of the year in which I came, and has been cold since the summer of it. One need only take the clay off. He walks round it. *He says it is still too warm,* says the striker." if int(st["n"]) == 1
+			else "Something in it answers, very low. It may have been the chain.", 8.0)
+		return true, {"kind": "use", "id": "mould", "reach": 1.9, "name": "The ninth", "sub": "It is still in its clay", "box": [PIT.x - 0.66, 0.12, PIT.y - 0.66, PIT.x + 0.66, 1.60, PIT.y + 0.66]})
+
+
+## a piece of a mould (part): burnt clay, a hand thick, its hollow toward -x, its middle at the origin
+static func _shard(k: Kit, kind: int) -> String:
+	var nm := "shard%d" % kind
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var h: float = [0.46, 0.34, 0.40][kind]
+	var w: float = [0.62, 0.86, 0.48][kind]      # (half of how much of the round it is)
+	p.push(Transform3D(Basis.IDENTITY, W(-0.50, -h * 0.5, 0)))
+	p.lathe("clay.map", PackedVector2Array([V(0.565, 0.0), V(0.548, h * 0.45), V(0.505, h)]), 12, -w, w)
+	p.lathe("clay.dark", PackedVector2Array([V(0.505, 0.0), V(0.490, h * 0.5), V(0.450, h)]), 12, -w, w, true)
+	for e: Array in [[0.0, 0.565, 0.505, -1.0], [h, 0.505, 0.450, 1.0]]:      # its broken edges
+		for i in 12:
+			var a := lerpf(-w, w, i / 12.0)
+			var b := lerpf(-w, w, (i + 1) / 12.0)
+			p.face("clay.map", PackedVector3Array([W(cos(a) * e[1], e[0], sin(a) * e[1]), W(cos(b) * e[1], e[0], sin(b) * e[1]), W(cos(b) * e[2], e[0], sin(b) * e[2]), W(cos(a) * e[2], e[0], sin(a) * e[2])]), W(0, e[3], 0))
+	for s: float in [-1.0, 1.0]:
+		p.face("clay.map", PackedVector3Array([W(cos(w) * 0.505, 0.0, s * sin(w) * 0.505), W(cos(w) * 0.565, 0.0, s * sin(w) * 0.565), W(cos(w) * 0.505, h, s * sin(w) * 0.505), W(cos(w) * 0.450, h, s * sin(w) * 0.450)]), W(-sin(w), 0, s * cos(w)))
+	p.pop()
+	return nm
+
+
+## a bell that has a crack in it (part), half a metre high, on its lip, the crack toward +x; two of them
+static func _cracked(k: Kit, kind: int) -> String:
+	var nm := "cracked%d" % kind
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var prof := PackedVector2Array([V(0.255, 0.0), V(0.276, 0.004), V(0.283, 0.018), V(0.252, 0.075), V(0.218, 0.165), V(0.200, 0.290), V(0.183, 0.385), V(0.122, 0.440), V(0.0, 0.452)])
+	p.lathe("bell.old", prof, 28)
+	for q: Array in [[0.092, 0.2480], [0.108, 0.2420], [0.330, 0.1950], [0.346, 0.1920]]:
+		var ring := PackedVector3Array()
+		for i in 25:
+			ring.append(W(cos(TAU * i / 24.0) * float(q[1]), q[0], sin(TAU * i / 24.0) * float(q[1])))
+		p.tube("bell.old", ring, 0.0045, 4)
+	for s: float in [-1.0, 1.0]:      # its crown: two ears
+		p.tube("bell.old", Kit.bend(PackedVector3Array([W(0.0, 0.440, s * 0.085), W(0.0, 0.555, s * 0.072), W(0.0, 0.555, s * 0.012), W(0.0, 0.446, s * 0.012)]), 0.026, 5), 0.013, 7)
+	var way: Array = [[0.000, 0.00], [0.070, 0.07], [0.125, -0.02], [0.200, 0.08], [0.270, 0.03], [0.335, 0.10], [0.395, 0.06]] if kind == 0 else [[0.000, 0.00], [0.055, -0.08], [0.110, 0.01], [0.165, -0.05], [0.225, 0.05]]
+	var pts := PackedVector3Array()
+	var wide: Array = []
+	for i in way.size():
+		var y := float(way[i][0])
+		var r := 0.283
+		for e in range(2, prof.size()):
+			if y <= prof[e].y or e == prof.size() - 1:
+				r = lerpf(prof[e - 1].x, prof[e].x, clampf((y - prof[e - 1].y) / maxf(prof[e].y - prof[e - 1].y, 0.001), 0.0, 1.0))
+				break
+		pts.append(W(cos(float(way[i][1])) * r, y, sin(float(way[i][1])) * r))
+		wide.append(lerpf(0.0065, 0.0015, float(i) / (way.size() - 1)))
+	p.tube("obs", pts, wide, 4, true)
+	return nm
 
 
 static func _hearth(z: Node3D, k: Kit, host: Node, c: Vector2) -> void:

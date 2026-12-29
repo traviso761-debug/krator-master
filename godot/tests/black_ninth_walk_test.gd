@@ -794,6 +794,7 @@ func _route() -> void:
 		["landed", "a boat-hook, and one stands on the edge", "mouth", W(1.4, 0.05, -0.7), "fell.stones", 9.0],
 		["use", "mouth", "Pay the storey its thread", 0], ["ok", "crimson is paid", paid.call("crimson")],
 		["use", "mouth", "Climb up behind the eyes", 0], ["landed", "one is behind the eyes", "mouth", W(0.0, 4.44, -17.3), "", 9.0],
+		["use", "mouth", "Look out through the eye", 0], ["use", "mouth", "Say good evening", 0], ["use", "mouth", "Look out through the other eye", 0],
 		["use", "mouth", "Climb down", 0], ["landed", "and down again", "mouth", W(0.9, 0.6, -20.1), "", 9.0],
 		["go", "mouth", W(-10.4, 15.05, 2.4)]], ["mouth"]])
 	# ---- S2: the paper stair (T5)
@@ -856,6 +857,7 @@ func _route() -> void:
 		["use", "s9", "Lift the lid", 0], ["use", "s9", "Sit down on the bed", 0], ["landed", "one has sat down on one's host's bed", "s9", W(-1.35, 0.02, -3.35), "sat.bed", 12.0],
 		["go", "s9", W(3.4, 0.05, -4.2)], ["use", "s9", "Put on the mask", 0], ["ok", "one wears it", has.call("mask")],
 		["use", "s9", "Climb the ladder", 0], ["landed", "one is on the roof", "s9", W(1.75, 6.54, -1.75), "", 9.0],
+		["go", "s9", W(0.0, 6.55, 10.2)], ["ok", "one stands beyond the ninth eave", func() -> bool: return (host.get("walker") as Node3D).global_position.z > 9.9 and (host.get("walker") as Node3D).global_position.y > 64.5],
 		["use", "s9", "Turn the prism", 0], ["use", "s9", "Take down the prism", 0], ["ok", "one has the prism", func() -> bool: return int(host.call("carries", "prism")) > 0],
 		["use", "s9", "Go down again", 0], ["landed", "in the cell once more", "s9", W(3.17, 0.03, -3.67), "", 9.0], ["use", "s9", "Hang up the mask", 0]], ["s8", W(-8.9, 0.05, -4.2), 180.0] if zones.has("s8") else ["s9"]])
 	# ---- down as those go who live here: in the wall, in the pillar, to the cistern

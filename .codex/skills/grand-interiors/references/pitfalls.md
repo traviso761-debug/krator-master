@@ -85,6 +85,13 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | White steps on a white wall are loose chips in a row | of each step only the end is in another light | a line of metal along the edge of each, or the whole reveal in a darker stone |
 | Water is a hole in the floor; a black polished arch is a hole with a ghost in it | both mirror what little is on the screen and nothing else | water gets a bed one can see (light tiles, 40 cm down, a strip of light under the rim); before the arch hangs a cloth |
 | A lamp nobody can see comes to light in the marble, the glass, the varnish | it was put there to fill, and shines like any other | `spec` 0 on all of them; and every lamp that does shine has a thing one can see it come from |
+| Ice-blue pools on a wall beside warm lamps, in half the rooms | burnt voxels: a lamp a hand's breadth from a wall fills the little cubes of the bounced light past what they can hold, and what is left of the colour is blue | `Light.clear_of` (0.45 m here): lamps that near a face are left out of the bake, and the room takes its bounce from the others |
+| Burnt white points on a polished floor, a metre or two from any lamp | they are the lamps: the floor is a mirror and shows each lamp's highlight | `tools/mirrored.py` takes the pixel, turns the ray at the floor and names the lamp; lower THAT lamp's `spec`, to 0.0 before a polished floor. The floor is right |
+| The hall stays milky at every setting of the fog | the haze was not fog: it was light drawn into the air by hand (beams of dust), added over everything | try one room in several lights in one load (`tools/moods.gd`), and switch off first what you do not suspect |
+| Round a hanging lantern the ceiling has a fan of dark stripes, like a clock face | its own hoops and ribs, a few centimetres from the flame, throw shadows ten times their size | a hanging lantern throws no shadow (`k.shadeless`); if the image needs one, give it a hood and one plain rim |
+| The wheel's shadow is a wall of black bars | a shadow is as much larger than its thing as the wall is farther off than the lamp: here twenty times | what one sees throws nothing; a double that nobody sees (shadows only, on the `STANDS` layer) with spokes a third as wide throws the shadow, and turns with it |
+| A critic lists thirty lights without a lamp | most are honest: their lamp is out of the picture | `tools/whose_light.py` names the lamps behind a pixel and their share. Then show the lamp, or drop the light. An honest light whose cause nobody can see is a fault all the same |
+| The room with the shutters open is black in the morning | the table's lamp was put out by the wind, as the story wants, and the window was only a picture | a room lit by a window needs two lights: the sky in the opening (an area lamp as large as it), and what the sunlit country throws back (one from below, warm, a fifth as strong) |
 
 ## Geometry
 
@@ -146,6 +153,10 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Bells, hoods, basins, a boat, a brazier's coals: inside out | the profile of the lathe ran the wrong way | an outside runs from its foot up to the middle of its top; an inside from its rim down to the middle; an underside from the middle out and down to the rim. A script that lists every profile that falls finds them all in a second |
 | A ceiling's gilt lip, a table's edge: there and never seen | a closed sweep whose profile runs outward: for a closed path `out` is inward | the same, and `--part=unseen` |
 | Fire is parchment, coals are polished agate | all the colours of the flame lie about 1, and the tone curve makes them one | what is hot ten times as strong as its edge, and only its small heart hot; coals a dark crust with thin cracks |
+| A stain laid on a floor is not drawn at all | `flat` writes the ZONE's coordinates into the UVs; after a `push` a shader that asks how far it is from its own middle is told: thirty metres | give `flat` the pushed frame's origin as its offset, or use one function that does (`Beds.spill`) |
+| A turban moved twice | `Kit.put(name, t)` already adds the pushed frame | "here" is `Transform3D.IDENTITY`; never pass `k.xf` |
+| A map on a table, made of true heights, looks like whipped cream | one metre from the eye a height map wants detail that no survey has | cut ridges and rain into it (a fold of noise along the slope, then a few hundred drops that carve), lay it in stuffs by height and steepness |
+| A mirror laid down for water is cut off in two triangles | the pane was clipped to a rectangle by its four corners, and two of them lie behind the camera | clip it as a polygon by the camera's four sides (`bn_glass.gd`, `_clip`) |
 
 ## Things drawn many times, and things drawn by others
 
@@ -191,6 +202,8 @@ does not stand to admire. Of 118, some eighteen showed something wrong with the 
 | A cup hangs in the air above a table, or its foot is in the wood | the height came from the builder's variable, and the table has a cloth, a rim, a slope | look for the place on the dumped triangles (flat, level, free, within an arm's reach), and let a test drop a line from each corner of the thing |
 | All the notes of every room have gone, and nothing complains | a cast that the compiler passes and the engine refuses (`list[0] as Vector3` on an Array), in a function every room calls | **count what was put in against what was written**, in a test. A compile check sees neither this nor a shader: a function's parameter with the name of a uniform fails only when the scene is drawn |
 | The third way to end a story cannot be reached | the prompt that takes the thing away stood before the prompt that lays it down | walk each of them in a test, from the bag to the place and back |
+| Before a door that stands open the key offers the word that belongs to its other side | both sides' uses can be seen then, and the smaller one wins | `"front": Vector3`, the way the use faces, in the zone's axes: it is offered only from there |
+| The thing tested is offered, but on the way through the house it is not | a test that presses from the best place never stands where a visitor comes from | press from the place the walk leaves one at; both are asked now (`--part=reach`, `--part=walk`) |
 
 ## Ask from everywhere one can stand
 
@@ -462,6 +475,10 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | One sack is left on the stone every day | no porter is sent for less than two kilos, and the boat had brought 26.3 | the smallest load is a rule for whoever brings as well as for whoever carries; a remainder is shared between the last two |
 | A counter has nobody behind it, in every picture, and the audit says that everyone works | at the start all had been put in their beds and then asked what to do: whoever lives far from his post found that the walk was not worth it any more and sat down to a meal at home. It lasted an hour and forty minutes, from the minute the visit begins | at a start, and at every jump of the clock, one is asked from the place where this hour has him. A test at the opening hour: nobody is anywhere else in the middle of a stretch of work. And have the list of posts in your hand when you read the pictures: that counter had been before two critics and me, and an empty counter is not a fault one sees |
 | A prompt is true at ten o'clock and false at noon | its text was written for the hour the pictures are taken at | a prompt that speaks of what the sim keeps asks the sim (`until`), and says something else when it is gone |
+| Forty people bow, and it is one man forty times | one pose, one phase, one depth | five sorts of person (how much of what the others do, how bent besides, how askew), by a hash of who it is: `OWN` in `bn_folk.gd` |
+| His lacquered mask is a cloud of sparks | figures' textures are read at run time and have no smaller copies; and the engine draws every clear coat as a mirror, whatever roughness it has | `KCharFigure.mips`, `KCharFigure.coat`: switches, off for everybody else |
+| The visitor has no shadow, and no looking-glass shows anybody | a host that writes its own `_build_sim` does not get the parent's `_own`; and one's own body is not drawn at all | make the shadow in that function; for the glasses a stand-in on a layer that only their cameras see, where one's shadow stands |
+| A looking-glass shows the room without its lamps' light | the glass's camera asks for the room's layer; lamps are nodes on a layer of their own | add that layer to the camera's mask |
 
 ## Cost
 
@@ -474,6 +491,7 @@ zones must be dumped too; meshes that only cast shadows do not count; the hidden
 | A cell of 60,000 triangles asks for eight million | its neighbour is the great hall, and it is built and drawn behind a door that is shut. No engine culls that: it is in the camera's cone | ask the door. A zone behind a lock says so (`z.set_meta("shut", func() -> bool: ...)`), and while it answers yes nothing of its neighbours is drawn. A lock, a visor, a lift's cab are each a place where the building may be swapped behind one's back: plan one before every heavy hall |
 | A doorway across the court is a pale empty rectangle | the room behind it is not drawn from that far off, and it took its door leaves with it | each such room says what its doorway looks like from afar (`blind(k)` in its script: the door, shut), and that stands there exactly while the room is away. A finder that shows every room never sees this: shoot across the court from every level |
 | Seven robes in one room cost thirty milliseconds | every figure within the hero's distance has its cloth simulated, 2 to 7 ms each | a cap by number (`cloth_max` in `krator/sim_crowd.gd`): the three nearest, chosen anew by distance every frame. The first three of the list are not the nearest three |
+| Every zone's first picture costs three times what its second does | the first view after a load draws what is still being sorted out: shadows of everything, all distances at once | when you write a table of costs, shoot the first view twice and take the second |
 
 ### Shadows that are drawn again in every frame
 
@@ -527,3 +545,7 @@ shadow is for. A lamp that did change is drawn twice, once for what the camera c
 | A lit door in a picture is asked for by everybody who sees it | light says there is something | a room behind it, or no lamp over it |
 | The turntable shows an empty stage | the function draws a part and returns its name, and nobody has put it anywhere | `--put` |
 | Three rounds of a whole zone, a minute's loading each, to shape one curtain | the thing was judged in its room | put it on the turntable first (`tools/see_part.gd`: one part, one lamp, half a minute) |
+| A helper comes back in the middle of its work and calls it a partial result | a helper has a limit of turns (200 here) | send it on by its id: nothing is lost. Tell it beforehand to put several patches and the compile check into one call, and not to stand in a queue asking |
+| From the hall's far end there is a piece of evening sky under the god's elbows | a zone two doors on is drawn only for whoever is near its door, and the haze had hidden it | the distance at which a neighbour is drawn is measured from the farthest place that can see through both doors; for whoever stands in a third zone, a plain wall in the opening (`Blind_...`) |
+| Of the ten faults that break the place not one is on the maker's own list | the maker sees what was meant | the critic gets the pictures and the brief, writes the first impressions down, and opens the plan last |
+| A drawn section is lines on black, and nobody can tell stone from night | walls have one face, the one that looks into the room | `tools/solid.py`: each line of the cut knows which side its air is on; votes along rows and columns, and the plan's rooms, say what is stone |

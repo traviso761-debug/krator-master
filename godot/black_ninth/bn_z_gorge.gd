@@ -79,8 +79,8 @@ const NOTES := [
 		"text": "*No. 551. The Violet Storm.* It took one man four days. He would have nobody help him, and is said to have asked its pardon first, and again afterwards.\n\nHe had no mask of his own then."},
 	{"kind": "look", "id": "g7", "name": "The eighth of the eight", "say": "Look up", "sub": "There is a dressing on it", "p": Vector3(-1.6, -0.75, 19.35), "toward": Vector3(-4.4, 13.7, 19.35), "reach": 2.5, "view": true,
 		"text": "*No. 552. The White Lily,* who heal. The iron was bolted on through the cheek. Somebody has put a dressing on the bolt, sixteen metres up, and it is changed."},
-	{"kind": "look", "id": "ninth", "name": "A place on the rock", "say": "Look at the rock", "sub": "It is paler, in the shape of somebody", "p": Vector3(-2.6, 1.7, 7.0), "toward": Vector3(-14.5, 8.0, 7.0), "reach": 3.0, "view": true,
-		"text": "*No. 553. The ninth.* There were eight. I have read the accounts for the cutting, and eight are signed for. All the same there is a pale place on the rock in the shape of a ninth, standing, and there are the staples that held him.\n\nIt takes three hundred years of rain to make such a place. The staples are bent outward."},
+	{"kind": "look", "id": "ninth", "name": "A place on the rock", "say": "Look at the rock", "sub": "Somebody is missing from it", "p": Vector3(-2.6, 1.7, 7.0), "toward": Vector3(-14.5, 8.0, 7.0), "reach": 3.0, "view": true,
+		"text": "*No. 553. The ninth.* There were eight. I have read the accounts for the cutting, and eight are signed for. All the same there is a hollow in the rock as deep as a man's arm, in the shape of a ninth, standing, and there are the staples that held him.\n\nIt takes three hundred years of rain to cut the rock back like that round somebody. The staples are bent outward."},
 	{"kind": "look", "id": "feet", "name": "Two feet", "say": "Look at the stone", "sub": "Worn into it", "p": Vector3(-3.9, 1.3, 7.0), "toward": Vector3(-4.62, 1.12, 6.84), "reach": 1.9, "box": [-4.80, 1.08, 6.76, -4.42, 1.16, 7.24], "till": "stood.ninth",
 		"text": "*No. 554. Two feet.* As deep as two fingers, worn by somebody who stood here, and not for an afternoon. They are of no particular size.\n\nEverybody who has stood in them says that they fit."},
 	{"kind": "look", "id": "flags", "name": "Black flags", "say": "Look at the flags", "sub": "They are printed, black on black", "at": [Vector3(26.1, -12.3, 122.4), Vector3(18.4, -13.7, 115.8)], "each": [[24.01, -13.98, 123.05, 25.71, -7.73, 124.75], [16.25, -15.10, 116.45, 17.95, -8.85, 118.15]], "reach": 3.4,
@@ -151,6 +151,7 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "n.path", "gg.step", {"tint": W(0.215, 0.205, 0.195), "worn": 0.55, "nscale": 0.7, "wet": 0.0})      # (the steps are swept: dark stone, a third lighter than the landings. Paler, and lumpy, they were dough)
 	BnMats.variant(m, "n.path", "gg.raw", {"tint": W(1.02, 0.96, 0.88), "worn": 0.0, "nscale": 1.2, "tile": 1.7, "course": V(0, 0), "wet": 0.0})      # (where a chisel has been, and the smoke of nine hundred years has not)
 	BnMats.variant(m, "n.flag", "gg.land", {"gain": 1.45})
+	BnMats.variant(m, "n.rock", "gg.hollow", {"tint": W(0.235, 0.222, 0.215), "rime": 0.0, "wet": 0.2})      # (where a ninth stood)
 	# (the forecourt: the paving of the courts behind it. In this zone's axes, z from the gate)
 	Court._yard(m, "gg.yard", [[-0.7, 12.4, 0.0, 0.0, 2.2], [-0.6, 9.6, -3.6, 7.2, 1.3], [0.0, 3.0, 9.6, 2.4, 1.0]], [[-12.6, 1.6, 1.6, 0.5], [10.8, 3.4, 0.8, 1.4], [9.0, 11.9, 2.6, 0.3], [-13.2, 11.6, 1.4, 0.5], [-7.6, 1.9, 2.6, 0.5]], "ground.needles",
 		{"dressed": 1.0, "lane": Vector4.ZERO, "slab": V(1.5, 1.0), "powder": 0.24, "pools": 0.12, "wet": 0.30, "tint": W(1.25, 1.20, 1.15), "pool": [[0.55, 7.5, 1.75, 1.25], [-3.6, 5.2, 1.2, 0.6], [6.1, 5.0, 1.3, 0.8]],
@@ -380,18 +381,48 @@ static func cliff(k: Kit, far := false) -> void:
 		if zz > 131.3 and zz < 142.8:
 			at = [at[0], mini(at[1], c), at[2], maxi(at[3], c)]
 	Crag._grid(k, "n.rock", rows, Vector3.RIGHT, Vector3.ZERO, [at])
+	var before: int = k.buf("n.rock").i.size()
 	Crag.inset(k, "n.rock", rows, at, 5, Vector3.RIGHT, func(p: Vector3) -> Vector3:
 		var g := gone(p.y, p.z)
 		if g <= 0.0:
 			return p
-		var in_ := minf(p.x - 1.02, -16.25) + 0.05 * Crag.field(17, 1.1).get_noise_2d(p.y * 1.3, p.z)
+		var in_ := lerpf(minf(p.x - 1.02, -16.25), minf(p.x - 0.80, -15.30), smoothstep(3.2, 5.4, p.y)) + 0.05 * Crag.field(17, 1.1).get_noise_2d(p.y * 1.3, p.z)      # (over his head the hill's own ground lies half a metre behind the rock)
 		return W(lerpf(p.x, in_, g), p.y, p.z))
+	_shaded(k, before)
 	# what keeps one out of the rock (its foot; the rest is over one's head)
 	var a := 131.0
 	while a < 222.0:
 		var q := _face(a + 2.0)
 		k.sol_box(float(q[1][0]) - 5.0, float(q[1][1]) - 2.0, a, float(q[2][0]) + 0.75, float(q[1][1]) + 7.0, a + 4.0)
 		a += 4.0
+
+
+## where his back was, the rock is another: no rain has got there for as long as he stood, and somebody's lamp has smoked at his feet ever since. What of the last faces
+## of "n.rock" (from index `from` on) lies as deep as that goes over to a darker one
+static func _shaded(k: Kit, from: int) -> void:
+	var a: Variant = k.buf("n.rock")
+	var b: Variant = k.buf("gg.hollow")
+	var back := k.xf.affine_inverse()
+	var stay := (a.i as PackedInt32Array).slice(0, from)
+	var got := {}
+	for j in range(from, a.i.size(), 3):
+		var deep := true
+		for c in 3:
+			var p: Vector3 = back * (a.v[a.i[j + c]] as Vector3)
+			deep = deep and gone(p.y, p.z) > 0.90
+		for c in 3:
+			var o: int = a.i[j + c]
+			if not deep:
+				stay.append(o)
+				continue
+			if not got.has(o):
+				got[o] = b.v.size()
+				b.v.append(a.v[o])
+				b.n.append(a.n[o])
+				b.u.append(a.u[o])
+				b.t.append_array((a.t as PackedFloat32Array).slice(4 * o, 4 * o + 4))
+			b.i.append(got[o])
+	a.i = stay
 
 
 ## how much of the rock is gone at a place on it, for the one who stood there (tools/make_ghost.py)

@@ -104,7 +104,7 @@ const NOTES := [
 		"text": "They come soon after six, when the sun finds the notch in the hills, and they stay for half an hour. Crimson is on top.\n\nAbove the crimson there is nothing. He holds his hand there. He made me do it too, the first year. It is black, and it is warm. That is all they teach in this house, and it is the only part of it that I have tested."},
 	{"kind": "look", "id": "cuts", "name": "The last rail", "say": "Look at the rail", "sub": "Somebody has cut into it, in eights", "p": Vector3(0.25, 7.42, 10.55), "toward": Vector3(0.1, 7.42, 10.7), "reach": 1.5, "box": [-0.60, 7.40, 10.63, 0.60, 7.462, 10.73],
 		"text": "Eighty-six. There are as many empty places in the wall downstairs (my *No. 87*).\n\nI have never seen anybody cut one. There are never any chips under it, either."},
-	{"kind": "look", "id": "below", "name": "The upper court", "say": "Look down", "sub": "Seventy metres. The rail has been tried", "p": Vector3(-0.30, 7.55, 10.45), "toward": Vector3(-0.5, 6.0, 12.6), "reach": 1.5, "view": true, "box": [-0.66, 6.60, 10.66, 0.66, 7.46, 10.74],
+	{"kind": "look", "id": "below", "name": "The upper court", "say": "Look down", "sub": "Seventy metres. The rail has been tried", "p": Vector3(-0.30, 7.55, 10.45), "toward": Vector3(-0.5, 6.0, 12.6), "reach": 1.5, "view": true, "box": [-2.2, 1.5, 11.2, 1.4, 7.3, 14.0],
 		"text": "It is a wheel. Whoever crosses the yard goes over it twice a day and takes it for paving.\n\nSomebody sweeps it before anybody is up, from the left to the right, once for each of us. One would have to stand here to see what he is doing, and nobody has ever told me that he had."},
 	{"kind": "look", "id": "bench", "name": "A bench", "say": "Look at the bench", "sub": "Two places are worn in it", "p": Vector3(-1.5, 7.6, -1.6), "reach": 1.7, "box": [-2.65, 6.49, -2.65, -0.95, 7.1, -0.95],
 		"text": "He brings me up here once a year, on the day I came. We look at the morning. Neither of us says anything about it.\n\nIt is one hundred and four steps down to the gate from the yard, and it has never been locked. I should have liked to write that somewhere."},
@@ -137,7 +137,7 @@ const LIES := [
 	["cord", 2.480, 0.750, -4.840, 0.0, "His own, from when he had eight colours", 1],
 	["qud", 0.300, 0.500, 6.830, 10.0, "Under Vensḍē. Somebody's stake", 3],
 	["candle", -8.980, 1.310, 6.600, 0.0, "", 2],
-	["scarf", -3.098, 0.466, 4.122, 24.0, "Over the arm of the seat. It smells of juniper", 1],
+	["scarf", -2.470, 0.801, 3.500, 104.0, "Folded, by his right hand. It smells of juniper", 1],
 	["incense", 3.05, 0.815, -6.52, 0.0, "", 2],
 	["splinter", -0.550, 6.500, 1.620, 0.0, "A chip of it", 1],
 ]
@@ -1091,12 +1091,10 @@ static func _bed(z: Node3D, k: Kit) -> void:
 	k.flat("f.black9", rect(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.05), 0.0)
 	k.sol_floor(rect(x0 - 0.3, z0 - 0.3, x1 + 0.35, z1 + 0.6), 0.0, 0.45)
 	var o := {"at": V(-2.65, -4.5)}
-	k.wall("n.lac", V(x0, z0), V(x0, z1), 0.5, 0.0, 5.0, [], o)
-	k.wall("n.lac", V(x0, z0), V(x1, z0), 0.5, 0.0, 5.0, [], o)
-	k.wall("n.lac", V(x1, z0), V(x1, z1), 0.35, 0.0, 5.0, [], o)
+	k.wall("n.lac9", V(x0, z0), V(x0, z1), 0.5, 0.0, 5.0, [], o)      # (flat, all three: the lid comes down with two centimetres to spare)
+	k.wall("n.lac9", V(x0, z0), V(x1, z0), 0.5, 0.0, 5.0, [], o)
+	k.wall("n.lac9", V(x1, z0), V(x1, z1), 0.35, 0.0, 5.0, [], o)
 	k.flat("n.lac", rect(x0 - 0.1, z0 - 0.1, x1 + 0.1, z1 + 0.05), 5.9, false)
-	for q: Array in [[W(x0, 0, z1 - 0.62), PI * 0.5, 3.6], [W(x1 - 0.12, 0, z0), 0.0, 0.0]]:
-		assert(q.size() == 3)
 	# the walls: hangings of the Sultan's own weaving, looted with the bed, between the racks
 	var m: RefCounted = z.get("mats")
 	O.hanging(k, m, "h.khal", 1.35, 2.7, {"p": W(-5.55, 3.75, z0 + 0.03), "yaw": 0.0})
@@ -1710,7 +1708,7 @@ static func _prism(z: Node3D, k: Kit) -> void:
 	z.call("use", W(LEDGE + 0.05, c.y - 0.31, 0.18), "Hold a hand above the crimson", func(_c: Dictionary) -> bool:
 		host.call("set_flag", "ninth.felt")
 		host.call("toast", "The ninth", "Crimson is the first. Above it the board is black, and there is nothing to be seen on it.\n\nIt is warm.", 7.0)
-		return true, {"kind": "use", "reach": 1.7, "until": func() -> bool: return float(host.call("dawn_k")) < 0.3 or bool(host.call("has", "prism.taken")), "box": [LEDGE - 0.02, c.y - 0.41, -0.50, LEDGE + 0.03, c.y - 0.18, 0.50]})
+		return true, {"kind": "use", "reach": 1.7, "until": func() -> bool: return float(host.call("dawn_k")) < 0.3 or bool(host.call("has", "prism.taken")) or bool(host.call("has", "ninth.felt")), "box": [-2.90, 6.94, -0.97, -2.70, 8.52, 0.97]})      # (the whole board: once one has felt it, one may read what is said of it)
 
 
 static var _rainbow: ImageTexture = null
@@ -1791,7 +1789,22 @@ static func _light(z: Node3D, k: Kit) -> void:
 	var sun: SpotLight3D = z.call("spot", W(HALF + 17.0, 4.35, TABLE.y - 2.2), W(-1.2, 0.86, TABLE.y + 0.25), Color(1.0, 0.62, 0.34), 1.9, 40.0, 7.5, {"shadow": true, "att": 0.0, "fog": 0.0, "spec": 0.4, "soft": 0.03})
 	z.call("lit", sun, "dawn", 0.0)
 	z.call("shafts", "EastSun", Transform3D(Basis(Vector3.UP, PI * 0.5), W(HALF, 0, TABLE.y)), [[0.0, 2.2, 0.95, 2.5, 0.0, 0]], sun, W(-HALF, 0.0, Z0), W(HALF, H, HALF), {"k": 0.006, "thick": 3.1, "grey": 0.25})
-	z.call("lit", z.call("area", W(HALF + 2.0, 2.2, TABLE.y), W(-1, 0, 0), 2.1, 2.4, Color(0.55, 0.72, 1.0), 0.8, 7.0, {"spec": 0.2, "fog": 0.1, "shadow": true}), "dawn", 0.03)
+	# with the lamp blown out, the room has its morning from two things: the sky in the opening, and the country itself, which throws back what lies on it
+	var pane: Light3D = z.call("area", W(HALF + 2.0, 2.2, TABLE.y), W(-1, 0, 0), 2.1, 2.4, Color(0.62, 0.76, 1.0), 2.6, 11.0, {"spec": 0.1, "fog": 0.05, "shadow": true, "live": true, "name": "EastPane"})
+	var back: Light3D = z.call("area", W(TABLE.x + 0.5, 1.22, TABLE.y), Vector3.UP, TL - 1.0, TW - 0.8, Color(1.0, 0.74, 0.50), 1.0, 9.5, {"spec": 0.0, "fog": 0.0, "live": true, "name": "EastBack"})
+	var open := {"k": -1.0}
+	z.call("tick", func(dt: float) -> void:
+		var dawn: float = host.call("dawn_k")
+		var day: float = host.call("day_k")
+		var to := (0.24 * day + 0.76 * dawn) if bool(host.call("has", "s9.east")) else 0.0
+		if absf(float(open["k"]) - to) < 0.001:
+			return
+		open["k"] = to if float(open["k"]) < 0.0 else move_toward(float(open["k"]), to, dt * 0.42)
+		var q: float = open["k"]
+		pane.light_energy = 2.6 * q
+		back.light_energy = 1.0 * q * q
+		pane.visible = q > 0.0
+		back.visible = q > 0.0)
 	if z.has_node("EastSun"):
 		((z.get_node("EastSun") as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("open", 0.0)
 	# the crown: the sky does it; a grey hour's worth of help

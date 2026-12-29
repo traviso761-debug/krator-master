@@ -966,6 +966,11 @@ static func _still(z: Node3D, k: Kit) -> void:
 	k.put(P.hanglamp(k, 0.24, 2.2), k.at(W(22.6, 2.95, 0.9)))
 	k.put(O.flame(k, 0.045, 0.10), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.6), W(22.6, 2.95, 0.9)))
 	k.put(P.stool(k), k.at(W(21.7, 0, 0.55), 0.5))
+	# beside the door, inside: a little light on a board, for whoever comes in out of the colours
+	k.bx("n.pale", 18.0, 1.60, 1.10, 18.20, 1.63, 1.46, 0.004, "w")
+	k.tube("n.iron", PackedVector3Array([W(18.0, 1.46, 1.28), W(18.15, 1.60, 1.28)]), 0.008, 5, true)
+	O.light_butter(k, W(18.11, 1.63, 1.28), 0.7, 0.9)
+	z.call("omni", W(18.48, 1.98, 1.28), WARM, 0.85, 4.8, {"att": 1.1, "spec": 0.06, "fog": 0.2, "nogi": true, "name": "DipDoor"})
 	# three pails under a cloth line
 	for j in 3:
 		k.push(k.at(W(18.7, 0, -1.2 + (2.4 + 0.55 * j if j > 0 else 0.0))))

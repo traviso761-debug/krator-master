@@ -604,7 +604,7 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 			d["held"] = 6.0
 			if o.has("then"):
 				(o["then"] as Callable).call()
-			return true, {"kind": "use", "reach": 1.9, "wide": 0.06, "name": o.get("name", "A panel that gives"), "sub": str(o.get("sub", "")) if s > 0.0 else "", "hidden": s > 0.0 and o.get("hidden", true)}))      # (wide: the other side's prompt is not offered through the leaf)
+			return true, {"kind": "use", "reach": 1.9, "wide": 0.06, "front": xf.basis * W(0, 0, s), "name": o.get("name", "A panel that gives"), "sub": str(o.get("sub", "")) if s > 0.0 else "", "hidden": s > 0.0 and o.get("hidden", true)}))      # (wide: the other side's prompt is not offered through the leaf)
 	return d
 
 

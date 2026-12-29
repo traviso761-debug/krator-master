@@ -476,10 +476,13 @@ static func _trodden(p: Vector2, r: float) -> bool:
 
 ## grass: three ways of standing (upright and thin; a cushion the wind has pressed; one that has died where it stood and lies half over), set down into the soil
 static func tuft(k: Kit, key: String, v: int) -> String:
+	var nm: String
 	match v % 3:
-		0: return Herbs.clump(k, key, 0.74, 1.0, 6, v, 0.45)
-		1: return Herbs.clump(k, key, 1.25, 0.56, 8, v, 1.45)
-	return Herbs.clump(k, key, 0.95, 0.80, 5, v, 1.05)
+		0: nm = Herbs.clump(k, key, 0.74, 1.0, 6, v, 0.45)
+		1: nm = Herbs.clump(k, key, 1.25, 0.56, 8, v, 1.45)
+		_: nm = Herbs.clump(k, key, 0.95, 0.80, 5, v, 1.05)
+	k.part_far[nm] = 74.0      # (farther off than that each is a pixel, and nine thousand of them were pepper on the hill: from there on the ground's own stuff has it, bn_land.gdshader)
+	return nm
 
 
 static func _grass(k: Kit) -> void:

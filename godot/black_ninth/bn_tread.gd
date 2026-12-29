@@ -25,7 +25,7 @@ static func materials(m: Object, o := {}) -> void:
 		for p: String in more:
 			s.set_shader_parameter(p, more[p])
 		if q[0] == "f.snow":      # (it lies on the damp, not under it)
-			s.render_priority = 1
+			s.render_priority = 2
 		for p: String in o:
 			s.set_shader_parameter(p, o[p])
 		m.call("add", q[0], {"mat": s, "cast": false, "gi": Color(0, 0, 0)})

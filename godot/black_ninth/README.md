@@ -3,7 +3,7 @@
 The Black Ninth's monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, across two
 courts, into a temple whose idol has its back to the door, and up a tower of nine storeys to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the
 house stands on. 19 zones (the outside among them), 71 rooms, twelve traps, 247 things to do, 418 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
-made and what is still open; the skill `.claude/skills/grand-interiors` is the method.
+made and what is still open; `DELTA.md` what two critics said of it and what was done; the skill `.claude/skills/grand-interiors` is the method.
 
 **In one sentence:** a prism run backwards: eight colours go in at the gate, and black comes out at the top.
 
@@ -48,7 +48,7 @@ wants to be spoilt reads `PLAN.md`, sections 1 to 3 and 9.
 | `bn_orn.gd`, `bn_props.gd`, `bn_relics.gd`, `bn_arms.gd`, `bn_beds.gd` | the house's joinery, furniture, stolen goods, weapons, beds |
 | `bn_masks.gd`, `bn_sculpt.gd`, `bn_abbot.gd`, `bn_people.gd`, `bn_herbs.gd`, `bn_crag.gd`, `bn_roof.gd`, `bn_shadows.gd` | the nine faces; the carved figures; the Abbot's clothes with nobody in them; two hundred coats; bad herbs; rock; roofs; shadow play |
 | `bn_z_<zone>.gd` and `bn_court_*`, `bn_kora_rooms`, `bn_dojo_rooms`, `bn_under_rooms`, `bn_quarters_rooms` | the zones |
-| `bn_wallway.gd`, `bn_glass.gd`, `bn_ancient.gd`, `bn_land.gd` | the stair inside the wall; looking-glasses; the Ancients' machine; the hollow, the hill and the gorge |
+| `bn_wallway.gd`, `bn_glass.gd`, `bn_crooked.gd`, `bn_ancient.gd`, `bn_land.gd`, `bn_hill.gd` | the stair inside the wall; looking-glasses, a face of glass and water that mirrors; the wardrobe's false ones; the Ancients' machine; the hollow, the gorge, and what the hill is made of |
 | `../krator/creature/nightmare_urchin.gd` | the Guest |
 | `bn_words.gd`, `bn_wares.gd`, `bn_touch.gd`, `bn_stores.gd`, `things.json` | what is said about things, what can be taken and what holds it, the shapes that Alt and Ctrl outline |
 | `bn_sim_*.gd`, `bn_folk.gd` | the residents, their week, the raids, the visitors, their loads |
@@ -110,6 +110,8 @@ python3 godot/sanctum/tools/trespass.py <dump> /tmp/cells.json                  
 python3 godot/sanctum/tools/borders.py <dump> s4,s5                                      # lamps whose light stops where the next zone begins
 python3 godot/sanctum/tools/view_miss.py <dump> godot/black_ninth/views.json <shown>     # what a standard view leaves out of what the game draws there (<shown>: sanctum/tools/view_zones.gd)
 python3 godot/sanctum/tools/whose_light.py <dump> godot/black_ninth/views.json "28_ 625 385"   # which lamps light what stands behind these pixels of a view, and through which walls
+python3 godot/sanctum/tools/mirrored.py <dump> godot/black_ninth/views.json "27_ 570 368"      # which lamp's own picture in the polished floor a burnt point is
+python3 godot/sanctum/tools/dark.py <pictures>                                           # black holes: more than a fifth of a picture under 12 of 255, or one box of over 3 %
 python3 godot/sanctum/tools/lying.py <dump>                                              # stuffs made for a floor or a vat, hung upright (dump with --hidden: also what one weekday alone brings)
 $L --script res://tests/black_ninth_sound_test.gd                                        # every sound asked for exists, and is one
 $L --script res://tests/black_ninth_sim_test.gd                                          # the residents and their week

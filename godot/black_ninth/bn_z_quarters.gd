@@ -43,7 +43,7 @@ const WEST := ["ccccccccx", "ccocccccn", "ctcocsccx", "gctcsctov"]
 const EAST := ["ccccccccn", "cccoccccx", "ccoctccod", "gtcsccstd"]
 
 const KEYS := ["flame", "flame.b", "g.ember", "p.lant", "p.oil", "p.shade", "p.dark", "p.bone", "obs", "parch", "water", "h.bone", "h.mute", "tab.black", "tab.char", "col.raw", "cap", "s.skin", "s.wool", "s.net",
-	"comb.lime", "comb.floor", "comb.in", "comb.wall", "chant.wall", "wool.raw", "wool.trod", "worn", "wet9", "wrap.0", "wrap.1", "wrap.2", "wrap.3", "wrap.4", "wrap.5", "wrap.6", "wrap.7", "clay", "clay.soot", "copper", "comb.smoke", "comb.pale", "flour", "bath", "c.violet", "c.green", "l.crimson", "leaf.roll", "cloak.blk", "trough.0", "trough.1", "trough.2", "trough.3", "trough.4", "trough.5", "trough.6", "trough.7", "trough.8", "wash.0", "wash.1", "wash.2", "wash.3", "wash.4", "wash.5", "wash.6", "wash.7", "wash.8"]
+	"comb.lime", "comb.floor", "comb.in", "comb.wall", "chant.wall", "chant.lime", "wool.raw", "wool.trod", "worn", "wet9", "wrap.0", "wrap.1", "wrap.2", "wrap.3", "wrap.4", "wrap.5", "wrap.6", "wrap.7", "clay", "clay.soot", "copper", "comb.smoke", "comb.pale", "flour", "bath", "c.violet", "c.green", "l.crimson", "leaf.roll", "cloak.blk", "trough.0", "trough.1", "trough.2", "trough.3", "trough.4", "trough.5", "trough.6", "trough.7", "trough.8", "wash.0", "wash.1", "wash.2", "wash.3", "wash.4", "wash.5", "wash.6", "wash.7", "wash.8"]
 
 
 const NOTES := [
@@ -191,6 +191,7 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "n.lime", "comb.in", {"tint": "9a8a74", "gain": 0.9, "macro_k": 0.7})
 	BnMats.variant(m, "n.lime", "comb.wall", {"tint": "6a5e52", "gain": 0.75, "macro_k": 0.6})
 	BnMats.variant(m, "n.lime", "chant.wall", {"tint": "544b43", "gain": 0.65, "macro_k": 0.6})
+	BnMats.variant(m, "n.lime", "chant.lime", {"tint": "d8c49c", "gain": 1.0, "calm": 0.45, "macro_k": 0.25})      # (the one pale piece of wall, behind the ninth)
 	BnMats.variant(m, "c.wool", "wool.raw", {"tint": Vector3(0.44, 0.375, 0.285), "gain": 1.0, "sat": 0.0})
 	BnMats.variant(m, "tab.black", "tab.char", {"tint": Vector3(0.072, 0.065, 0.060)})
 	BnMats.variant(m, "col.black", "col.raw", {"tint": Vector3(0.27, 0.23, 0.17)})
@@ -952,10 +953,12 @@ static func _chant(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	for e: float in [-1.0, 1.0]:
 		k.tube("n.rope", PackedVector3Array([W(e, 7.88, -20.87), W(e, 8.44, -20.87)]), 0.008, 5)
 	k.sol_box(-1.3, 0.30, -20.93, 1.3, 2.6, -20.81)
-	# It is quite black, and at the end of a dark hall nobody saw it: so what is lit is the wall behind it, by four lamps that one sees only from there
+	# It is quite black, and at the end of a dark hall nobody saw it: so the wall behind it is the one pale wall there is here, and is lit, by four lamps that one sees only from there.
+	# (It has no light of its own. One sees it because of what it is in the way of)
+	k.wall("chant.lime", V(-HX, HZ + 0.014), V(HX, HZ + 0.014), 0.01, 0.0, HTOP - 0.16, [{"s": HX, "w": 1.6, "h": 2.6, "nosill": true}], {"at": V(0, -11), "solid": false})
 	for q: Array in [[-0.72, 1.55], [0.72, 1.55], [-0.72, 3.60], [0.72, 3.60]]:
 		k.put(O.lantern(k, q[1], 0.17, 0.40, "p.oil"), k.at(W(q[0], 8.42, -21.42)))
-	z.call("area", W(0, F + 4.9, -21.02), Vector3.FORWARD, 2.2, 5.6, WARM, 1.5, 4.5, {"spec": 0.0, "fog": 0.25})
+	z.call("area", W(0, F + 4.6, -21.02), Vector3.FORWARD, 2.3, 6.0, WARM, 4.0, 2.36, {"spec": 0.0, "fog": 0.25, "name": "Behind"})      # (its reach ends before the Comb begins)
 	# and a mat before it, the other way round
 	k.bx("c.black", -0.46, 0.0, -20.60, 0.46, 0.034, -19.68, 0.010, "b")
 	k.band("c.sack", rect(-0.445, -20.585, 0.445, -19.695), rect(-0.405, -20.545, 0.405, -19.735), 0.0385)

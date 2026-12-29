@@ -329,6 +329,8 @@ func offers(c: Dictionary) -> Array:
 			var p := z.transform * (u["p"] as Vector3)
 			if absf(p.y - v.y) > 3.0:
 				continue
+			if u.has("front") and (z.transform.basis * (u["front"] as Vector3)).dot(eye - p) < -0.05:      # (a leaf has two sides and a word for each: open, one sees both of them)
+				continue
 			var f := KInteract.facing(c, p)
 			var off := INF
 			for b in _parts(z, u):
