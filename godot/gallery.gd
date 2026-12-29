@@ -266,6 +266,11 @@ func _build() -> void:
 		btn_objects_nav.toggled.connect(func(on: bool): toggle_objects_nav(on))
 		hdr_row1.add_child(btn_objects_nav)
 
+	var ms: HBoxContainer = preload("res://krator/home/mode_switch.gd").new()     # worlds open in dev or party mode
+	ms.connect("changed", func(m: String) -> void:
+		_status("Worlds open in dev mode" if m != "game" else preload("res://krator/home/mode_switch.gd").note(entries)))
+	hdr_row1.add_child(ms)
+
 	var bq := KratorHostUI._make_btn("Quit", "Close Godot")
 	bq.pressed.connect(func(): get_tree().quit())
 	hdr_row1.add_child(bq)

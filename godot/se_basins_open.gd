@@ -473,6 +473,18 @@ func _setup_hud() -> void:
 	map.call("setup", self)
 
 
+## the whole region on M (krator/region_map.gd finds this)
+var _region_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if region == null or not metrics.get("ground_loaded", false):
+		return null
+	if _region_map_src == null:
+		_region_map_src = preload("res://krator/region_map_ground.gd").of_region(self, region, "res://se_basins/sb_region_map.gd")
+	return _region_map_src
+
+
 ## the station's pin in the scene frame (INF where it has none)
 func station_point(sid: String) -> Vector2:
 	var p: Vector2 = region.call("station_point", sid) if region != null else Vector2(INF, INF)

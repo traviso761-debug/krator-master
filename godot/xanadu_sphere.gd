@@ -131,6 +131,7 @@ var walk_mode := false
 var game_clock: KGameClock = null
 var game_mode: KGameMode = null
 var world_sim: Node = null          # xsphere/xs_world_sim.gd: the clock, the polities' days, encounters, the dead, news
+var region_map: CanvasLayer = null
 var xs_party: Node3D = null         # xsphere/xs_party.gd: the party, stood at a town the first time game mode is entered
 var towns: Array = []               # xsphere/xs_towns.gd rows (a stand-in for 01's town table: the swap is this line's)
 var start_town := "s57bkv9741"      # Erehwon (--town=<id or name>)
@@ -1206,6 +1207,10 @@ func _build_game_mode() -> void:
 	xs_party.set("clock", game_clock)
 	# hitching a ride: the lake ferry (xsphere/xs_ride.gd), from the towns with a quay on Lake Erehwon
 	xs_party.call("use_ride", XsRide.lake_ferry(self, towns))
+	# the whole sphere on M in both modes (krator/region_map.gd): the camera's in dev mode, the party's in game mode
+	var ms: RefCounted = preload("res://xsphere/xs_region_map.gd").new()
+	ms.set("sphere", self)
+	region_map = preload("res://krator/region_map.gd").attach(self, func() -> RefCounted: return ms)
 
 
 ## one step of the world's time: the sim and the party (krator/game_clock.gd calls it in sub-steps)

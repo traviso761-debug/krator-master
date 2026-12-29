@@ -1462,6 +1462,18 @@ func _setup_hud() -> void:
 	map_pins.call("setup", self)
 
 
+## the whole drawn world on M (krator/region_map.gd finds this)
+var _region_map_src: RefCounted = null
+
+
+func region_map_source() -> RefCounted:
+	if region == null or not metrics.get("ground_loaded", false):
+		return null
+	if _region_map_src == null:
+		_region_map_src = preload("res://krator/region_map_ground.gd").of_region(self, region, "res://xanadu/xa_region_map.gd")
+	return _region_map_src
+
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if dev_notes != null and bool(dev_notes.get("is_open")):
 		return

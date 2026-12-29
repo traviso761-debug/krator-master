@@ -23,6 +23,8 @@ const CARD_W := 176.0
 const GROW_S := 0.22
 const SKY_SHADER := preload("res://krator/home/home_sky.gdshader")
 const TILE_SHADER := preload("res://krator/home/home_tile.gdshader")
+const ModeSwitch := preload("res://krator/home/mode_switch.gd")
+var mode_switch: HBoxContainer = null       # the Dev / Party switch on the world area's title row
 const GOLD := Color(0.90, 0.79, 0.52)
 const LORE_EVERY := 9.0                     # seconds a line of lore stays on the menu bar
 const FOLD_OVER := 14                       # a group with more entries than this shows as one button on the home view
@@ -87,11 +89,14 @@ func _ready() -> void:
 	add_child(bg)
 	_build_strip()
 	_build_menu()
+	_place_the_rest()
 	for q_v: Variant in (cfg.get("quadrants", []) as Array):
 		var q: Dictionary = q_v
 		var qid := str(q.get("id", ""))
 		order.append(qid)
 		tiles[qid] = _make_tile(qid, str(q.get("title", qid)), str(q.get("blurb", "")), Color(str(q.get("color", "#555555"))), q)
+	if tiles.has("world"):
+		_world_note()
 	tiles["character"] = _make_tile("character", "Your characters", "", Color(0.80, 0.63, 0.24), {})
 	for qid2: String in order:
 		_build_compact(qid2, tiles[qid2] as Dictionary)
@@ -181,6 +186,10 @@ func _make_tile(id: String, title: String, blurb: String, col: Color, q: Diction
 	tl.clip_text = true
 	tl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(tl)
+	if id == "world":                             # dev or party mode, for every world opened from here
+		mode_switch = ModeSwitch.new()
+		mode_switch.connect("changed", func(_m: String) -> void: _world_note())
+		head.add_child(mode_switch)
 	var key := Label.new()
 	key.text = ("%s   open  ▸" % str(q.get("key", ""))) if id != "character" else ""
 	key.add_theme_font_size_override("font_size", 15)
@@ -216,6 +225,13 @@ func _make_tile(id: String, title: String, blurb: String, col: Color, q: Diction
 			_hover = ""
 			_paint())
 	return t
+
+
+## the world area's line under its title: what it holds, or in party mode which worlds have a party
+func _world_note() -> void:
+	var t: Dictionary = tiles["world"]
+	var n: String = ModeSwitch.note(by_id.values())
+	(t["blurb"] as Label).text = n if n != "" else str((t["q"] as Dictionary).get("blurb", ""))
 
 
 func _paint() -> void:
@@ -423,9 +439,47 @@ func _build_contents(id: String, t: Dictionary) -> void:
 	v.add_child(all)
 
 
+## NOTHING IS LEFT OUT (the owner, 2026-12-28: "any asset that's not already on the worlds or characters screens should show up
+## there in some fashion by default"): a group marked "rest" becomes one group a Gallery register, of every entry no area shows
+func _place_the_rest() -> void:
+	var on := {}
+	var quads: Array = cfg.get("quadrants", [])
+	for q_v: Variant in quads:
+		for g_v: Variant in ((q_v as Dictionary).get("groups", []) as Array):
+			if (g_v as Dictionary).has("rest"):
+				continue
+			for it: Dictionary in _group_items(g_v):
+				on[str((it["entry"] as Dictionary)["id"])] = true
+				for ne: Dictionary in (it.get("near", []) as Array):
+					on[str(ne["id"])] = true
+	for q_v: Variant in quads:
+		var groups: Array = (q_v as Dictionary).get("groups", [])
+		for k in range(groups.size() - 1, -1, -1):
+			var g: Dictionary = groups[k]
+			if not g.has("rest"):
+				continue
+			groups.remove_at(k)
+			var at := k
+			for s: Dictionary in KratorGalleryNav.SECTIONS:
+				var ids: Array = []
+				for id: String in by_id:
+					var e: Dictionary = by_id[id]
+					if str(e.get("section", "")) == str(s["key"]) and not on.has(id) and not (g.get("skip", []) as Array).has(id) \
+							and not (g.get("skip_names", []) as Array).any(func(n: String) -> bool: return str(e.get("name", "")).containsn(n)):
+						ids.append(id)
+				if not ids.is_empty():
+					groups.insert(at, {"title": "%s: %s" % [str(g["title"]), str(s["title"])], "kind": "card" if ids.size() <= 60 else "link", "entries": ids, "fold": true})
+					at += 1
+
+
 ## a group's entries: [{entry, near: [entry, ...]}], those the Gallery knows
 func _group_items(g: Dictionary) -> Array:
 	var out: Array = []
+	if g.has("prefix"):                          # every entry of one family ("arcology:")
+		for pid: String in by_id:
+			if pid.begins_with(str(g["prefix"])) and not (g.get("skip", []) as Array).has(pid):
+				out.append({"entry": by_id[pid]})
+		return out
 	if g.has("section"):
 		var skip: Array = g.get("skip", []) as Array
 		for id: String in by_id:

@@ -161,6 +161,65 @@ func _process(_dt: float) -> bool:
 	ok("Characters + Combat holds the Character Creator and five labs", int(held["characters"]) >= 7, str(held["characters"]))
 	ok("Kits, Fauna + Objects holds the kits, vehicles, fauna and objects", int(held["kits"]) >= 60, str(held["kits"]))
 	ok("the character screen lists the saved characters and what to do with one", int(held["character"]) >= 4, str(held["character"]))
+	# the arcologies on the kits page (the owner, 2026-12-28): the great ones, and every one of the Menagerie's
+	var arc := {}
+	for g_v: Variant in ((((home.get("tiles") as Dictionary)["kits"] as Dictionary)["q"] as Dictionary)["groups"] as Array):
+		for it_v: Variant in (home.call("_group_items", g_v) as Array):
+			var aid := str(((it_v as Dictionary)["entry"] as Dictionary).get("id", ""))
+			if aid.begins_with("arcology:") or aid in ["native:forbidden-city", "native:strongbow", "native:arcology-menagerie"]:
+				arc[aid] = bool(((it_v as Dictionary)["entry"] as Dictionary).get("ready", false))
+	ok("the kits page holds the arcologies, great and small, and not the one that is never named", arc.size() >= 50 and arc.has("native:forbidden-city") and not arc.has("arcology:hub01"),
+		"%d, %d of them ready" % [arc.size(), arc.values().count(true)])
+	# nothing left out (the owner, 2026-12-28): every entry of the Gallery is on one of the areas but the two ruled out
+	var shown := {}
+	for tid: String in ["characters", "world", "kits"]:
+		for g_v: Variant in ((((home.get("tiles") as Dictionary)[tid] as Dictionary)["q"] as Dictionary)["groups"] as Array):
+			for it_v: Variant in (home.call("_group_items", g_v) as Array):
+				shown[str(((it_v as Dictionary)["entry"] as Dictionary)["id"])] = true
+				for ne_v: Variant in ((it_v as Dictionary).get("near", []) as Array):
+					shown[str((ne_v as Dictionary)["id"])] = true
+	var left: Array = []
+	var named_hub := false
+	var entries_n := 0
+	for eid: String in (home.get("by_id") as Dictionary):
+		entries_n += 1
+		var nm := str(((home.get("by_id") as Dictionary)[eid] as Dictionary).get("name", ""))
+		var ruled := eid == "arcology:parabola" or nm.containsn("Hub 01") or nm.containsn("Hub01")
+		if not shown.has(eid) and not ruled:
+			left.append(eid)
+		elif shown.has(eid) and ruled:
+			named_hub = true
+	print("      page: ", ((((home.get("tiles") as Dictionary)["kits"] as Dictionary)["q"] as Dictionary)["groups"] as Array).map(func(g: Dictionary) -> String: return "%s (%d)" % [g["title"], (home.call("_group_items", g) as Array).size()]))
+	ok("every one of the Gallery's %d entries is on an area" % entries_n, left.is_empty() and not named_hub, str(left))
+	var shelved := 0
+	for eid2: String in (home.get("by_id") as Dictionary):
+		if eid2.begins_with("model:"):
+			shelved += 1
+	ok("the game's own model folders have cards, and so has a scene nobody listed", shelved >= 20 and shown.has("scene:battered_port") and shown.has("model:statues"), "%d shelves" % shelved)
+	# the Dev / Party switch on the world area's title row (the owner, 2026-12-28)
+	KGameMode.choice_path = "user://worlds_mode_test.txt"
+	KGameMode.set_menu_choice("dev")
+	var sw: Control = home.get("mode_switch")
+	var wt: Dictionary = (home.get("tiles") as Dictionary)["world"]
+	ok("the switch stands in the world area, at home and opened", sw != null and (wt["panel"] as Control).is_ancestor_of(sw) and sw.is_visible_in_tree()
+		and (wt["panel"] as Control).get_global_rect().encloses(sw.get_global_rect()), str(sw.get_global_rect() if sw != null else Rect2()))
+	(sw.get("party_btn") as Button).pressed.emit()
+	ok("Party is kept for the next run, and the area says which worlds have one", FileAccess.get_file_as_string(KGameMode.choice_path) == "game"
+		and (wt["blurb"] as Label).text.contains("Girder") and (wt["blurb"] as Label).text.contains("Mav"), (wt["blurb"] as Label).text)
+	KGameMode.from_menu = KGameMode.menu_choice()
+	var h1 := Node.new()
+	root.add_child(h1)
+	ok("a world opened from the menu starts in party mode", KGameMode.attach(h1).is_game())
+	(sw.get("dev_btn") as Button).pressed.emit()
+	KGameMode.from_menu = KGameMode.menu_choice()
+	var h2 := Node.new()
+	root.add_child(h2)
+	ok("and in dev mode when Dev is chosen", not KGameMode.attach(h2, {"start": "game"}).is_game() and not (wt["blurb"] as Label).text.contains("Girder"))
+	KGameMode.from_menu = ""
+	h1.queue_free()
+	h2.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KGameMode.choice_path))
+	KGameMode.choice_path = ""
 	# the world: provinces, majors with a picture or a tile and their minor places as links, biomes
 	home.call("maximize", "world", true)
 	var wb: Array = []

@@ -241,7 +241,7 @@
       "key": "3",
       "title": "Kits, Fauna + Objects",
       "color": "#2d6a92",
-      "blurb": "Every culture's buildings, the vehicles and vessels, the beasts and the things people own.",
+      "blurb": "Every culture's buildings, the arcologies, the vehicles and vessels, the beasts and the things people own.",
       "groups": [
         {
           "title": "Inspectors",
@@ -251,6 +251,32 @@
             "vehicle:inspector",
             "lab:look"
           ]
+        },
+        {
+          "title": "Arcologies",
+          "kind": "card",
+          "entries": [
+            "native:arcology-menagerie",
+            "native:strongbow",
+            "native:sanctum",
+            "native:ruinsgate",
+            "native:star-arcology",
+            "native:forbidden-city",
+            "native:arcoforte",
+            "native:cascade-arcology",
+            "native:metropolis",
+            "native:the-pile"
+          ]
+        },
+        {
+          "title": "Every arcology, one at a time",
+          "kind": "card",
+          "prefix": "arcology:",
+          "skip": [
+            "arcology:hub01",
+            "arcology:parabola"
+          ],
+          "fold": true
         },
         {
           "title": "Vehicles & vessels",
@@ -300,6 +326,17 @@
           "kind": "link",
           "section": "faction",
           "fold": true
+        },
+        {
+          "title": "More",
+          "rest": true,
+          "skip": [
+            "arcology:parabola"
+          ],
+          "skip_names": [
+            "Hub 01",
+            "Hub01"
+          ]
         }
       ]
     },

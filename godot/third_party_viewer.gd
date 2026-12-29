@@ -7,6 +7,7 @@ extends Node3D
 ## Gallery. A licensed set whose submodule is not checked out is listed, greyed, with the command that fetches it.
 
 const KTP := preload("res://krator/kthirdparty.gd")
+const Shelves := preload("res://krator/model_shelves.gd")     # and the game's own folders of models ("dir:<folder under data>")
 const PANEL_BG := Color(0.072, 0.066, 0.056, 0.95)
 const BORDER := Color(0.44, 0.31, 0.21, 0.85)
 const BRASS := Color(0.90, 0.79, 0.52)
@@ -69,6 +70,8 @@ var _ui_shown := true
 
 
 static func pack_of(key: String) -> Array:
+	if key.begins_with("dir:"):
+		return [Shelves.title_of(key.trim_prefix("dir:")), "", "Krator's own"]
 	if PACKS.has(key):
 		return PACKS[key]
 	return [key.get_slice(":", 1).capitalize(), "", ""]
@@ -85,6 +88,8 @@ static func all_keys() -> Array[String]:
 
 
 static func ids_of(key: String) -> Array:
+	if key.begins_with("dir:"):
+		return Shelves.files(key.trim_prefix("dir:"))
 	var id := key.get_slice(":", 1)
 	if key.begins_with("rocks:"):
 		return KTP.rock_ids(id)
@@ -92,6 +97,8 @@ static func ids_of(key: String) -> Array:
 
 
 static func present(key: String) -> bool:
+	if key.begins_with("dir:"):
+		return not ids_of(key).is_empty()
 	return KTP.set_present(key.get_slice(":", 1))
 
 
@@ -111,6 +118,12 @@ func _ready() -> void:
 			_start_piece = a.trim_prefix("--piece=")
 		elif a.begins_with("--shot="):
 			_shot = a.trim_prefix("--shot=")
+	# opened on a shelf of the game's own models: every shelf is in the list, the packs have their own
+	if start.begins_with("dir:"):
+		keys.clear()
+		for s: Dictionary in Shelves.all():
+			for d: String in s["dirs"]:
+				keys.append("dir:" + d)
 	_build_studio()
 	_build_ui()
 	if start == "" or not keys.has(start):
@@ -217,8 +230,9 @@ func _build_ui() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 6)
 	left.add_child(col)
-	col.add_child(_label("THIRD-PARTY PACKS", 20, BRASS))
-	col.add_child(_label("Bought and free packs, drawn as the game draws them", 12, MUTED))
+	var own := not keys.is_empty() and keys[0].begins_with("dir:")
+	col.add_child(_label("MODEL SHELVES" if own else "THIRD-PARTY PACKS", 20, BRASS))
+	col.add_child(_label("Every folder of the game's own models" if own else "Bought and free packs, drawn as the game draws them", 12, MUTED))
 	set_opt = OptionButton.new()
 	for i in keys.size():
 		var k := keys[i]
@@ -314,7 +328,7 @@ func _load_some() -> void:
 			break
 		var pid := str(queue.pop_front())
 		var sid := cur_key.get_slice(":", 1)
-		var n: Node3D = KTP.rock(sid, pid, look, false) if cur_key.begins_with("rocks:") else KTP.piece(sid, pid)
+		var n: Node3D = Shelves.model(cur_key.trim_prefix("dir:"), pid) if cur_key.begins_with("dir:") else KTP.rock(sid, pid, look, false) if cur_key.begins_with("rocks:") else KTP.piece(sid, pid)
 		if n == null:
 			continue
 		holder.add_child(n)
