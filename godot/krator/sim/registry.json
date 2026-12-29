@@ -10056,6 +10056,38 @@
    "machine": 0.1,
    "basis": "estimate",
    "note": "glow fungus and a little grain in the vat a week, as `alecap` (Girder and Pinnacle Rock, 2026-12-28; for the owner to accept)"
+  },
+  {
+   "id": "dyed_silk",
+   "in": {
+    "silk-cloth": 1.0,
+    "incense|dye-tropical": 0.05,
+    "water": 20.0,
+    "fuelwood": 1.0
+   },
+   "out": {
+    "dyed-silk": 1.0
+   },
+   "min": 30.0,
+   "hold_h": 24.0,
+   "trade": "tailoring",
+   "act": "WORK",
+   "tech": "textiles_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [
+    "beast_riders",
+    "silkhead"
+   ],
+   "equipment": [
+    "dye_vat"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.4,
+   "basis": "estimate",
+   "note": "spider-silk cloth steeped with prism resin in the cauldron, as `dyed_cloth` (Mav's Refuge, 2026-12-29; for the owner to accept)"
   }
  ],
  "polities": [

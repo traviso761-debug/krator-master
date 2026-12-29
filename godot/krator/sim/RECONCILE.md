@@ -1614,6 +1614,35 @@ No works states a rate any more; KTownLines runs the lines `gi_works.gd` lists.
 towns' yards, trains and herds looked at. Girder's audit ran before the last yard change, which its yards never reach (no crops by them).
 In Pinnacle's run before the last one a visiting trader ate once on day 8; it did not come back, and its cause was not found.
 
+### Mav's Refuge on the registry (2026-12-29)
+
+`mavs_refuge/mr_works.gd` (plain data) and `mavs_refuge/mr_sim_layer.gd`, on `KTownLines`. No works states a rate, input or output of its
+own; the Confederacy's trades pass the Beast Riders' gate (`beast_riders`, with `spider_silk` cultural tech) and Lease IV's prism-oil
+refinery passes the Yuni concession's gate (`yuni`, `chemistry_3`).
+
+- **What was wrong.** Before, ten days of `town_audit` passed 22 of 25 (`C9` meals 215, `C11` stacked 77,281, `G1` ungoverned 1;
+  walking 9.6%, 28,989 kg made). Every trade had a rate of its own and made goods from nothing or from the wrong thing (cooks made
+  skewers without meat or fuel; cordwainers sewed tack from rawsilk; the Yuni retort distilled prism oil from resin with no fuel). The
+  town now keeps thirteen intermediate and gathered goods it lacked (grain, flour, bread, fruit, fodder, livestock, raw hides, leather,
+  bone, fuelwood, charcoal, timber, tanbark), and `livestock` walks: it is never boxed in a crate.
+- **Roadside yards, pack trains and porters.** Each root camp and ranch has a drawn roadside yard (`hold_yard_*`) within 9 m of its
+  convoy stop, clear of the road and crops; workers carry out to it and convoys load only there. Twenty canopy porters carry inputs and
+  shelf restocks from the upper lift terminals and baobab vaults to the workshops and stalls, with beds in the central canopy near Mav's
+  Crown and larder shelves reserved for them. Valley-floor fungus beds draw hands by the routed lift walk rather than horizontal proximity
+  across the gorge, and Lease IV's workers are housed within 125 m of the enclave.
+- **Beasts on `KBeast`.** Pack trains (`mr_sim_layer.gd`) move by `KBeast.on_road` and stand by `KBeast.stand` with packs seated at
+  measured spine heights (`_measure_pack_y`, never floating or driven when the clock pauses); the root-hollow and valley pastures and
+  pens (`mr_fauna_stations.gd`) and the visiting nomad moot's tethered mounts (`mr_nomad_camp.gd`, flyers left alone) move by
+  `KBeast.in_pen` and `KBeast.stand`.
+- **Estimate for the owner to accept:** `dyed_silk` (half an hour a kilo of spider-silk or silk cloth in the dye-vat with temperate or
+  warm dye and fuelwood, four hours drying, `textiles_1` on `dye_vat`).
+
+**Checked:** ten-day `town_audit`, Mav's Refuge 25 of 25 (walking 12.4%, 131,117 citizens' meals, 132,979 drinks, 30,352 kg made, 2,350 kg
+spoiled, 1,032 convoy deliveries, 1,018 porter deliveries, 5,841 stall sales; before: 22 of 25, walking 9.6%, 28,989 kg made);
+`mavs_refuge_sim_test` 14, `mavs_refuge_test` 40, `mavs_refuge_society_party_test` 10, `ktown_registry_test` 55, `kbeast_test` 29, none
+failed; noon GPU pictures of the baobab yard, moving and staged pack trains, south root pasture herds, nomad moot mounts and Crown market
+stalls checked.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

@@ -5,6 +5,8 @@ extends RefCounted
 ## Trunk-Climbing Giant Spiders on `The Silk Loft`, Corralled/Caged Ground Beasts, and `9` Interactive `[E]`
 ## `KratorHeroStationRig` Mechanical Stations for Godot-Native Mav's Refuge.
 
+const KBeast := preload("res://krator/kbeast.gd")
+
 var spawner: KratorCaravanSpawner = null
 var stations: Array[Node3D] = []
 var flyers: Array[Dictionary] = []
@@ -577,30 +579,40 @@ func _step_ground_beasts(dt: float, cam_pos: Vector3) -> void:
 		gb["phase"] = ph
 		var is_fly_m: bool = bool(gb.get("flying", false))
 		var is_mount: bool = bool(gb.get("mountable", false))
-		var clip_g: String = str(rec["idle_clip"])
-		if is_fly_m:
-			var ap_f: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
-			if sin(ph * 0.85) > 0.86 and ap_f != null and ap_f.has_animation("call"):
-				clip_g = "call"
-			root.rotation.y = float(gb["home_yaw"]) + sin(ph * 0.6) * 0.12
-		elif not is_mount and not bool(gb.get("fixed_deck", false)):
-			var stroll: bool = sin(ph * 0.72) > 0.52 and not str(gb["species"]).contains("tiger")
-			var hp: Vector3 = gb["home_pos"]
-			if stroll:
-				clip_g = str(rec["move_clip"])
-				var tx_g: float = hp.x + cos(ph * 0.65) * 2.2
-				var tz_g: float = hp.z + sin(ph * 0.95) * 1.8
-				var ty_g: float = _layout_ref.terrain_h(tx_g, tz_g) if _layout_ref != null else hp.y
-				var nxt := Vector3(tx_g, ty_g, tz_g)
-				var dv_g: Vector3 = nxt - root.position
-				root.position = root.position.lerp(nxt, minf(1.0, dt * 0.75))
-				var nyaw: float = atan2(dv_g.x, dv_g.z) if Vector2(dv_g.x, dv_g.z).length_squared() > 0.002 else root.rotation.y
-				root.rotation = _aligned_ground_rot(_layout_ref, root.position.x, root.position.z, lerp_angle(root.rotation.y, nyaw, minf(1.0, dt * 2.4)))
+		var caged_tiger: bool = str(gb["species"]).contains("tiger") and not is_mount
+		if is_fly_m or bool(gb.get("fixed_deck", false)) or caged_tiger:
+			var clip_g: String = str(rec["idle_clip"])
+			if is_fly_m:
+				var ap_f: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
+				if sin(ph * 0.85) > 0.86 and ap_f != null and ap_f.has_animation("call"):
+					clip_g = "call"
+				root.rotation.y = float(gb["home_yaw"]) + sin(ph * 0.6) * 0.12
 			else:
-				var ap_g: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
-				if sin(ph * 1.1) > 0.88 and ap_g != null and ap_g.has_animation("rear_roar"):
-					clip_g = "rear_roar"
+				var hyaw: float = float(gb["home_yaw"]) + sin(ph * 0.55) * 0.14
+				root.rotation = _aligned_ground_rot(_layout_ref, root.position.x, root.position.z, hyaw)
+			_advance_fauna_anim(rec, clip_g, dt, d_cam)
+			continue
+		# Ground beasts amble & graze about their home pen via KBeast (clear of neighbouring beasts, sloped to terrain)
+		var hp: Vector3 = gb["home_pos"]
+		var here := Vector2(root.position.x, root.position.z)
+		if not (gb.get("bm_p") is Vector2) or (gb["bm_p"] as Vector2).distance_to(here) > 1.5:
+			KBeast.place(gb, here, root.rotation.y)
+		var others: Array = []
+		for gb2: Dictionary in ground_beasts:
+			if gb2 != gb and not bool(gb2.get("fixed_deck", false)) and is_instance_valid(gb2["root"]):
+				var p2_o: Vector3 = (gb2["root"] as Node3D).position
+				if p2_o.distance_to(hp) < 28.0:
+					others.append(Vector2(p2_o.x, p2_o.z))
+		var blen: float = KBeast.length_of(str(gb["species"]))
+		var hx: float = maxf(1.8, (3.2 if is_mount else 5.0) - blen * 0.25)
+		var hz: float = maxf(1.6, (2.8 if is_mount else 4.2) - blen * 0.25)
+		var r: Dictionary = KBeast.graze(gb, {"c": Vector2(hp.x, hp.z), "hx": hx, "hz": hz}, others, dt,
+			KBeast.amble_ms(rec), {"id": "%s_%d" % [gb["species"], int(roundf(float(gb.get("home_yaw", 0.0)) * 100.0 + hp.x))], "len": blen})
+		var bp: Vector2 = r["pos"]
+		root.position = Vector3(bp.x, _layout_ref.terrain_h(bp.x, bp.y) if _layout_ref != null else root.position.y, bp.y)
+		root.rotation = KBeast.lie(_layout_ref, bp, float(r["yaw"]), blen)
+		var ap_g: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
+		if not bool(r["moving"]) and sin(ph * 1.1) > 0.89 and ap_g != null and ap_g.has_animation("rear_roar"):
+			_advance_fauna_anim(rec, "rear_roar", dt, d_cam)
 		else:
-			var hyaw: float = float(gb["home_yaw"]) + sin(ph * 0.55) * 0.14
-			root.rotation = _aligned_ground_rot(_layout_ref, root.position.x, root.position.z, hyaw)
-		_advance_fauna_anim(rec, clip_g, dt, d_cam)
+			KBeast.legs(rec, float(r["v"]), dt)

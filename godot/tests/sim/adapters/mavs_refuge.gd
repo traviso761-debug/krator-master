@@ -22,6 +22,8 @@ extends RefCounted
 ##   the host calls: with the host off they do not fire during the run.
 const MrSim := preload("res://mavs_refuge/mr_sim_layer.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
+const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KTrade := preload("res://krator/items/ktrade.gd")
 const EPS := 1e-5
 ## a worker is at a workshop's station within this (town jobs stand 1.2-3.4 m off the slot, hamlet jobs 2.2-3.4 m)
@@ -39,6 +41,13 @@ var _nhh_meals: Array = []
 ## person id -> [workshop ids near its two work spots]
 var _station: Dictionary = {}
 var _ws_pos: Dictionary = {}
+var _hold_meta: Array = []
+var _stall_meta: Array = []
+var _hh_meta: Array = []
+var _cit_meta: Array = []
+var _nomad_meta: Array = []
+var _porter_meta: Array = []
+var _convoy_meta: Array = []
 var _walk_n := 0
 var _all_n := 0
 var _walk_by := {}                 # "<kind> <act>" -> minutes on the way, for the walking line's breakdown
@@ -59,20 +68,43 @@ func bind(sc: Node) -> bool:
 	sc.set_process(false)
 	sc.set_physics_process(false)
 	recs.clear()
+	_cit_meta.clear()
+	_nomad_meta.clear()
+	_porter_meta.clear()
+	_convoy_meta.clear()
+	_hold_meta.clear()
+	_stall_meta.clear()
+	_hh_meta.clear()
 	for c: Dictionary in (sim.get("citizens") as Array):
-		recs.append(["cit", c])
+		var cid := str(c["id"])
+		recs.append(["cit", c, cid, str(c["role"])])
+		_cit_meta.append(["cit:" + cid, c, c["pack"] as Dictionary, c["basket"] as Dictionary])
 	for nd: Dictionary in (sim.get("named_npcs") as Array):
-		recs.append(["named", nd])
+		recs.append(["named", nd, str(nd["id"]), str(nd["name"])])
 	for nm: Dictionary in (sim.get("nomad_members") as Array):
-		recs.append(["nomad", nm])
+		var nid := str(nm["id"])
+		recs.append(["nomad", nm, nid, str(nm["role"])])
+		_nomad_meta.append(["cit:" + nid, nm])
+	var pr_role := _porter_role()
 	for pt: Dictionary in _porters():
-		recs.append(["porter", pt])
+		var pid := str(pt["id"])
+		recs.append(["porter", pt, pid, pr_role])
+		_porter_meta.append(["cit:" + pid, pt])
 	for hh: Dictionary in (sim.get("households") as Array):
 		_hh_prev.append(_food(hh["pantry"]))
 		_hh_meals.append(0)
+		_hh_meta.append(["pantry:" + str(hh["id"]), _v2(hh["home_pos"]), hh["pantry"] as Dictionary])
 	for nhh: Dictionary in (sim.get("nomad_households") as Array):
 		_nhh_prev.append(_food(nhh["pantry"]))
 		_nhh_meals.append(0)
+	var holds_d: Dictionary = sim.get("holds")
+	for hid_k: Variant in holds_d:
+		var hd_m: Dictionary = holds_d[hid_k]
+		_hold_meta.append(["hold:" + str(hid_k), _v2(hd_m["pos"]), hd_m["stocks"] as Dictionary])
+	for st_m: Dictionary in _stalls():
+		_stall_meta.append(["stall:" + str(st_m["id"]), _v2(st_m["pos"]), str(st_m["good"]), st_m])
+	for cv_m: Dictionary in (sim.get("convoys") as Array):
+		_convoy_meta.append(["cv:" + str(cv_m["id"]), cv_m])
 	# the workshops' stations; a salvage crew (`<smithy>_salvage`) shares its smithy's slot and has no worker of its own,
 	# so it is not a station anyone can be credited at
 	for ws: Dictionary in (sim.get("workshops") as Array):
@@ -220,28 +252,19 @@ func _v2(p: Variant) -> Vector2:
 func person(r: Array) -> Dictionary:
 	var kind: String = r[0]
 	var c: Dictionary = r[1]
-	var id := str(c["id"])
+	var id: String = r[2]
 	var p3: Vector3 = c["pos"]
 	var walking := _walking(r)
 	var act: String = str(c.get("act", ""))
 	if kind == "porter" and not (act in ["EAT", "SLEEP"]):
 		act = "HAUL %s" % str(c["good"])
-	var role := ""
+	var role: String = r[3]
 	var meals := 0
-	match kind:
-		"cit":
-			role = str(c["role"])
-			meals = int(c.get("meals", 0))
-		"nomad":
-			role = str(c["role"])
-			var nh := int(c["nhh_idx"])
-			meals = int(_nhh_meals[nh]) if nh < _nhh_meals.size() else 0
-		"named":
-			role = str(c["name"])
-			meals = int(c.get("meals", 0))
-		_:
-			role = _porter_role()
-			meals = int(c.get("meals", 0))
+	if kind == "nomad":
+		var nh := int(c["nhh_idx"])
+		meals = int(_nhh_meals[nh]) if nh < _nhh_meals.size() else 0
+	else:
+		meals = int(c.get("meals", 0))
 	# a named NPC eats at a store near its post at the meal hours (`meals`, `drinks` on its record)
 	var wp := ""
 	var drinks := meals
@@ -344,15 +367,12 @@ func walk_share() -> float:
 ## pantry at its camp, a porter's load where he is, a convoy's load at its lead beast
 func holders() -> Variant:
 	var out := {}
-	var holds: Dictionary = sim.get("holds")
-	for id: Variant in holds:
-		var hd: Dictionary = holds[id]
-		out["hold:" + str(id)] = [_v2(hd["pos"]), (hd["stocks"] as Dictionary).duplicate()]
-	for st: Dictionary in _stalls():
-		out["stall:" + str(st["id"])] = [_v2(st["pos"]), {str(st["good"]): float(st.get("stock_kg", 0.0))}]
-	var hhs: Array = sim.get("households")
-	for hh: Dictionary in hhs:
-		out["pantry:" + str(hh["id"])] = [_v2(hh["home_pos"]), (hh["pantry"] as Dictionary).duplicate()]
+	for hm: Array in _hold_meta:
+		out[hm[0]] = [hm[1], (hm[2] as Dictionary).duplicate()]
+	for sm: Array in _stall_meta:
+		out[sm[0]] = [sm[1], {sm[2]: float((sm[3] as Dictionary).get("stock_kg", 0.0))}]
+	for hhm: Array in _hh_meta:
+		out[hhm[0]] = [hhm[1], (hhm[2] as Dictionary).duplicate()]
 	var nms: Array = sim.get("nomad_members")
 	for nhh: Dictionary in (sim.get("nomad_households") as Array):
 		var mem: Array = nhh["members"]
@@ -360,26 +380,32 @@ func holders() -> Variant:
 		if not mem.is_empty() and int(mem[0]) < nms.size():
 			at = _v2((nms[int(mem[0])] as Dictionary)["bed_pos"])
 		out["pantry:" + str(nhh["id"])] = [at, (nhh["pantry"] as Dictionary).duplicate()]
-	for pt: Dictionary in _porters():
+	for pm: Array in _porter_meta:
+		var pt: Dictionary = pm[1]
 		if float(pt.get("carry_kg", 0.0)) > EPS:
-			out["cit:" + str(pt["id"])] = [_v2(pt["pos"]), {str(pt["good"]): float(pt["carry_kg"])}]
+			out[pm[0]] = [_v2(pt["pos"]), {str(pt["good"]): float(pt["carry_kg"])}]
 	# a citizen's packed meal and an errand's basket
-	for c: Dictionary in (sim.get("citizens") as Array):
-		var pk: Dictionary = c.get("pack", {})
-		var bk: Dictionary = c.get("basket", {})
+	for cm: Array in _cit_meta:
+		var pk: Dictionary = cm[2]
+		var bk: Dictionary = cm[3]
 		if pk.is_empty() and bk.is_empty():
 			continue
+		var c: Dictionary = cm[1]
+		var p3: Vector3 = c["pos"]
 		var gs := pk.duplicate()
 		for g: Variant in bk:
 			gs[g] = float(gs.get(g, 0.0)) + float(bk[g])
-		out["cit:" + str(c["id"])] = [_v2(c["pos"]), gs]
+		out[cm[0]] = [Vector2(p3.x, p3.z), gs]
 	# a band's trader with the basket it walks home from a store
-	for nm: Dictionary in (sim.get("nomad_members") as Array):
+	for nm_m: Array in _nomad_meta:
+		var nm: Dictionary = nm_m[1]
 		var nbk: Dictionary = nm.get("basket", {})
 		if not nbk.is_empty():
-			out["cit:" + str(nm["id"])] = [_v2(nm["pos"]), nbk.duplicate()]
-	for cv: Dictionary in (sim.get("convoys") as Array):
-		out["cv:" + str(cv["id"])] = [_convoy_head(cv), {str(cv["good"]): float(cv.get("carry_kg", 0.0))}]
+			out[nm_m[0]] = [_v2(nm["pos"]), nbk.duplicate()]
+	for cvm: Array in _convoy_meta:
+		var cv: Dictionary = cvm[1]
+		var cv_ld: Dictionary = ((cv["cr"] as Dictionary)["load"] as Dictionary).duplicate() if cv.has("cr") else {str(cv["good"]): float(cv.get("carry_kg", 0.0))}
+		out[cvm[0]] = [_convoy_head(cv), cv_ld]
 	return out
 
 
@@ -405,12 +431,14 @@ func ledger_cols() -> Variant:
 ## metrics.ledger_max_res). Mav's money closes on three pots: treasury, citizens and the geomancers' enclave
 func ledger_report() -> Variant:
 	var L: Dictionary = sim.get("ledger")
+	var world_st: Dictionary = sim.call("_all_world_stocks") if sim.has_method("_all_world_stocks") else {}
 	var mx := 0.0
 	for g: Variant in L:
 		var r: Dictionary = L[g]
 		var want: float = float(r["opening"]) + float(r["produced"]) + float(r["imported"]) - float(r["exported"]) \
 			- float(r["consumed"]) - float(r["spoiled"]) - float(r["stolen"])
-		mx = maxf(mx, absf(want - float(sim.call("_total_world_stock", str(g)))))
+		var cur_g: float = float(world_st.get(str(g), 0.0)) if not world_st.is_empty() else float(sim.call("_total_world_stock", str(g)))
+		mx = maxf(mx, absf(want - cur_g))
 	var m: Dictionary = sim.get("money")
 	var m_want: float = float(m["opening"]) + float(m["imported"]) - float(m["exported"]) - float(m["stolen"])
 	var m_res: float = m_want - (float(m["treasury"]) + float(m["citizens"]) + float(m["geomancers"]) + float(m.get("tills", 0.0)))
@@ -418,6 +446,8 @@ func ledger_report() -> Variant:
 
 
 func holdings() -> Variant:
+	if sim.has_method("_all_world_stocks"):
+		return sim.call("_all_world_stocks")
 	var out := {}
 	for g: String in MrSim.GOODS:
 		out[g] = float(sim.call("_total_world_stock", g))
@@ -440,7 +470,7 @@ func stores() -> Variant:
 	var holds: Dictionary = sim.get("holds")
 	for id: Variant in holds:
 		var hd: Dictionary = holds[id]
-		var h: Vector2 = KTownStore.held(hd, dn)
+		var h: Vector2 = KTownLines.held(hd, dn) if hd.has("hold") else KTownStore.held(hd, dn)
 		out.append({"id": "%s (%s, %d %s)" % [str(id), str(hd["kind"]), int(hd.get("bays", 0)), str(hd["c_kind"])], "kg": h.x, "m3": h.y,
 			"cap_kg": float(hd.get("cap_kg", -1.0)), "cap_m3": float(hd.get("cap_m3", -1.0))})
 	for st: Dictionary in _stalls():
@@ -459,7 +489,8 @@ func carriers() -> Variant:
 		out.append({"id": "porter %s" % str(pt["id"]), "kg": float(pt.get("carry_kg", 0.0)), "cap_kg": float(cr.get("cap_kg", -1.0))})
 	for cv: Dictionary in (sim.get("convoys") as Array):
 		var cr2: Dictionary = cv.get("cr", {})
-		out.append({"id": "convoy %s (%d beasts)" % [str(cv["id"]), (cv["units"] as Array).size()], "kg": float(cv.get("carry_kg", 0.0)),
+		var cv_kg: float = KTownCarry.load_kg(cr2["load"] as Dictionary) if cr2.has("load") else float(cv.get("carry_kg", 0.0))
+		out.append({"id": "convoy %s (%d beasts)" % [str(cv["id"]), (cv["units"] as Array).size()], "kg": cv_kg,
 			"cap_kg": float(cr2.get("cap_kg", -1.0))})
 	# a citizen home from an errand, the basket on its back (what one carries: ERRAND_KG_MAX)
 	for c: Dictionary in (sim.get("citizens") as Array):

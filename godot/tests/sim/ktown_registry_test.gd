@@ -134,11 +134,43 @@ func _girder(reg: RefCounted) -> void:
 	ok("girder (neg): it has no saddler's bench: `tack` is refused, the hand-stitched taken", not (tack["refused"] as Array).is_empty())
 
 
+## Mav's Refuge's works (mavs_refuge/mr_works.gd): the Confederacy's lines pass the Beast Riders' gate, Lease IV's
+## refinery passes the Yuni concession's gate, and every good in every chain is kept and priced by the town
+func _mavs_refuge(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://mavs_refuge/mr_works.gd") as GDScript).get_script_constant_map()
+	var sim: Dictionary = (load("res://mavs_refuge/mr_sim_layer.gd") as GDScript).get_script_constant_map()
+	var at_br := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var at_yu := {"region": w["POLITY_ENCLAVE"], "techs": reg.call("techs", w["POLITY_ENCLAVE"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var at: Dictionary = at_yu if key == "enclave_oil" else at_br
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (sim["GOODS"] as Array).has(g) or not ((sim["BASE_PRICES"] as Dictionary).has(g) or (w["PRICE"] as Dictionary).has(g)):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool: return (sim["GOODS"] as Array).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("mavs refuge: its works' lines pass the Beast Riders' and Yuni Lease IV gates, every good kept and priced", bad.is_empty(), str(bad))
+	ok("mavs refuge: a hand reels 0.0333 kg of spider-silk and dyes 2.0 kg of silk an hour, as anywhere",
+		near(float(a_hand.get("raw_silk", 0.0)), 60.0 / 1800.0) and near(float(a_hand.get("dyed_silk", 0.0)), 60.0 / 30.0), str(a_hand))
+	var oil_br: Dictionary = KTownLines.place(reg, at_br, w["LINES"]["enclave_oil"], w["NAMES"])
+	var silk_yu: Dictionary = KTownLines.place(reg, at_yu, w["LINES"]["dyer"], w["NAMES"])
+	ok("mavs refuge (neg): the Beast Riders cannot run Lease IV's oil retort without Yuni chemistry, nor Yuni dye spider-silk",
+		not (oil_br["refused"] as Array).is_empty() and not (silk_yu["refused"] as Array).is_empty(),
+		"%s / %s" % [str(oil_br["refused"]), str(silk_yu["refused"])])
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
 	_kautoa(reg)
 	_girder(reg)
+	_mavs_refuge(reg)
 	_battered_port(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")
