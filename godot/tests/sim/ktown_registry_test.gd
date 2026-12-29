@@ -8,6 +8,26 @@ const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
 const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 
+## Every town works/sim file on the shared registry: TECH-TREE 6.4's fifth check forbids any of them from stating its own
+## production rate, time or inline recipe for a good or recipe in `registry.json`
+const TOWN_WORKS_FILES := [
+	"res://loj_twenny/lt_sim_layer.gd",
+	"res://isles/is_sim_layer.gd",
+	"res://girder/gi_works.gd",
+	"res://girder/gi_sim_layer.gd",
+	"res://pinnacle_rock/pr_sim_layer.gd",
+	"res://mavs_refuge/mr_works.gd",
+	"res://mavs_refuge/mr_sim_layer.gd",
+	"res://battered_port/bp_sim_layer.gd",
+	"res://skywatch/sw_works.gd",
+	"res://skywatch/sw_sim_layer.gd",
+	"res://esper/es_sim_layer.gd",
+	"res://erewhon/er_sim_layer.gd",
+	"res://xanadu/xa_placed_erehwon_sim.gd",
+	"res://oidong/ov_monastery_econ.gd",
+	"res://oidong/ov_monastery_sim.gd",
+]
+
 var passed := 0
 var failed := 0
 
@@ -316,6 +336,7 @@ func _initialize() -> void:
 	ok("hold: of two loaves' batches only the one due comes out (bread 3 h)", near(float(d1.get("bread", 0.0)), 1.4) and oven.size() == 1, str(d1))
 	ok("registry: dates_grove is a field recipe (estimate)", str((reg.call("recipe", "dates_grove") as Dictionary).get("basis", "")) == "estimate"
 		and "field" in ((reg.call("recipe", "dates_grove") as Dictionary).get("equipment", []) as Array))
+	_fifth_check(reg)
 	_lines(reg)
 	print("ktown_registry: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -358,3 +379,25 @@ func _lines(reg: RefCounted) -> void:
 	ok("lines (neg): a full shed stops the pickers", near(float(shed["stock"].get("fruit", 0.0)), 5.0) and bool(r["full"]), str(shed["stock"]))
 	r = KTownLines.run({"stock": {}, "hold": [], "lines": spring["lines"], "cap_kg": 500.0, "cap_m3": 5.0}, 4, {"now_h": 8.0, "table": reg.call("table"), "dens": {}, "left": {"fruit": 2.0}})
 	ok("lines (neg): ... and so does what the town may still make", near(float(r["made"].get("fruit", 0.0)), 2.0), str(r["made"]))
+
+
+## TECH-TREE 6.4 fifth check: no town file may state its own production rate or time for something the registry has a recipe for
+func _fifth_check(reg: RefCounted) -> void:
+	var town_bad: Array = reg.call("check_town_files", TOWN_WORKS_FILES)
+	ok("fifth check: no migrated town file states its own production rate or time for a registry recipe",
+		town_bad.is_empty(), str(town_bad))
+	var allowed_water: Array = reg.call("check_town_source", "res://fake/cistern_ok.gd",
+		"func f() -> Dictionary:\n\treturn KTownWork.recipe(\"lt.cistern\", {}, {\"water\": 15.0}, 60.0)\n")
+	ok("fifth check: a gathered non-recipe draw (water cistern) is allowed",
+		allowed_water.is_empty(), str(allowed_water))
+	var bad_rate: Array = reg.call("check_town_source", "res://fake/bad_rate.gd",
+		"const WORKS := {\"bakery\": {\"in\": {\"flour\": 1.0}, \"out\": {\"bread\": 7.0}, \"per_hr\": 1.0}}\n")
+	var bad_time: Array = reg.call("check_town_source", "res://fake/bad_time.gd",
+		"const WORKS := {\"mill\": {\"in\": {\"grain\": 1.0}, \"out\": {\"flour\": 1.0}, \"min\": 15.0}}\n")
+	var bad_call: Array = reg.call("check_town_source", "res://fake/bad_call.gd",
+		"var r := KTownWork.recipe(\"forge\", {\"iron\": 1.2}, {\"tools\": 1.0}, 60.0)\n")
+	var bad_alias: Array = reg.call("check_town_source", "res://fake/bad_alias.gd",
+		"const NAMES := {\"paper\": \"bark_paper\"}\nconst W := {\"press\": {\"prod_good\": \"bark_paper\", \"rate_kg_hr\": 2.5}}\n")
+	ok("fifth check (neg): a town file stating its own rate, time, KTownWork.recipe or aliased good rate fails",
+		not bad_rate.is_empty() and not bad_time.is_empty() and not bad_call.is_empty() and not bad_alias.is_empty(),
+		"%s | %s | %s | %s" % [str(bad_rate), str(bad_time), str(bad_call), str(bad_alias)])
