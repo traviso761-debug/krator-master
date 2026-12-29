@@ -782,6 +782,7 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 	k.put(O.stonelamp(k, "p.lant"), k.at(W(-8.58, 15.0, 10.7)))      # (and another by the tower's door: one sees where one is going)
 	k.sol_cyl(W(-8.58, 15.0, 10.7), 0.22, 2.1)
 	z.call("lights_too", z.call("omni", W(-8.3, 16.35, 10.4), Color(1.0, 0.42, 0.22), 2.0, 6.5, {"fog": 0.3, "spec": 0.4, "att": 1.1, "shadow": true}), ["shell", "s2"])
+	k.sol_box(-10.92, 15.95, 1.45, -10.68, 16.35, 1.90)
 	O.light_butter(k, W(-10.80, 16.12, 1.77), 0.0, 1.2)      # (out of the rock, which stands as far as z 1.55 here: for a while the lamp hung in it and only its light was to be seen)
 	k.bx("n.lac", -10.93, 16.06, 1.30, -10.67, 16.12, 1.91, 0.006, "n")
 	z.call("lights_too", z.call("omni", W(-11.1, 16.55, 1.95), Color(1.0, 0.72, 0.42), 1.1, 4.2, {"fog": 0.2, "spec": 0.3, "att": 1.0}), ["shell"])

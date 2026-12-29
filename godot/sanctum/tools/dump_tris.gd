@@ -3,18 +3,22 @@ extends SceneTree
 ## [--zones=a,b]`. A zone writes <id>.bin (a surface's vertices, its UVs, its indices, the transforms it is drawn with in the zone's own
 ## axes) and <id>.json (a row a surface: its name, its stuff, whether it throws a shadow, and where its numbers lie); frames.json says where
 ## each zone stands, lamps.json what lamps it has and what stands in it only to throw a shadow (for folded.py).
+## `--hidden` also writes what stands hidden just now, such as what a market day or a feast alone brings (its row says `"hidden": true`).
 ## `sides` in a row: 0 its stuff is drawn from the front only, 1 from both sides, 2 it is looked through (for peep.py and floor.py).
 ## coplanar.py says what is left out of the check; who.py names the faces behind a point of find_holes.gd's pictures.
 const Look := preload("res://krator/look_audit.gd")
 var host: Node = null
 var n := 0
 var out := ""
+var hidden := false
 
 
 func _initialize() -> void:
 	for a: String in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)
+		if a == "--hidden":
+			hidden = true
 	DirAccess.make_dir_recursive_absolute(out)
 	host = (load(preload("res://sanctum/tools/which.gd").scene()) as PackedScene).instantiate()
 	root.add_child(host)
@@ -114,7 +118,8 @@ func _zone(id: String, z: Node3D) -> void:
 		elif g is MeshInstance3D:
 			mesh = (g as MeshInstance3D).mesh
 			xfs.append(inv * (g as Node3D).global_transform)
-		if mesh == null or xfs.is_empty() or not _shown(g, z):
+		var away := not _shown(g, z)
+		if mesh == null or xfs.is_empty() or (away and not hidden):
 			continue
 		var leaf := _leaf(g, z)
 		var tf := PackedFloat32Array()
@@ -137,6 +142,8 @@ func _zone(id: String, z: Node3D) -> void:
 				"cast": (g as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "sides": Look.sides(m)}
 			if leaf:
 				row["leaf"] = true
+			if away:
+				row["hidden"] = true
 			f.store_buffer(v.to_byte_array())
 			f.store_buffer(uv.to_byte_array())
 			f.store_buffer(ix.to_byte_array())

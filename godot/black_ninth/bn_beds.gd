@@ -89,6 +89,20 @@ static func dye(m: Object, name: String, o: Dictionary) -> String:
 	return name
 
 
+## a width of cloth straight out of its vat, for a line (bn_wet.gdshader; UV 0..1, y from the rope down: O.cloth). The vat's own stuff `dye.*` is a liquid that lies flat
+static func wet(m: Object, name: String, h: String) -> String:
+	if (m.get("added") as Dictionary).has(name):
+		return BnMats.again(m, name)
+	var c := BnMats.hue(h) if h != "white" else Vector3(0.50, 0.47, 0.42)
+	var s := ShaderMaterial.new()
+	s.shader = load(SH + "bn_wet.gdshader")
+	s.set_shader_parameter("alb", m.call("tex", "cloth.wool.fulled", "albedo"))
+	s.set_shader_parameter("nrm", m.call("tex", "cloth.wool.fulled", "normal"))
+	s.set_shader_parameter("dye", c)
+	m.call("add", name, {"mat": s, "cast": false, "gi": Color(minf(c.x, 0.7), minf(c.y, 0.7), minf(c.z, 0.7))})
+	return name
+
+
 static func stain(m: Object, name: String, o: Dictionary) -> String:
 	if not (m.get("added") as Dictionary).has(name):
 		var s := ShaderMaterial.new()

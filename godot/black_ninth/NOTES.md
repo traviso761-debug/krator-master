@@ -236,4 +236,13 @@ out there is pale enough for a lantern to land on.
 
 **Forty letters without gaps are one pale shape.** Many sheets on a wall want air between them, three or four papers, and each its own turn. Teeth that are round at the gum are gourds on a string: from behind, a front tooth is a shovel.
 
+**A stuff knows by itself which way is up.** On the dyeing day eight widths of wet cloth hung in the lower court like panes of glass with swirls in them. They had been
+given the dye's own material, which is written for a vat: it takes its light from above whatever the mesh says, and its skin goes round with the clock. Wet cloth has a shader of its
+own now (`bn_wet.gdshader`), and `sanctum/tools/lying.py` asks every face that stands whether its stuff was made for lying down. It found nothing at first, because the dump it reads
+leaves out what is hidden, and on a Monday the cloth is: `--hidden`.
+
+**Sit where the public sits.** At the Turning the Abbot stood behind his fire, masked, with the giant's eight arms for a shadow, and from the mats one saw the back of an officer.
+The three of them had been set out by a man who was looking at the plan. Now they kneel two and two with a gap in the middle, and since that makes four places, the fourth is empty,
+which has become the best thing about the evening.
+
 **One list for all the pictures.** Nine shells that wait for one lock are served in no order at all. One text file, read anew for every job, can be put in another order while it runs; the most telling picture is always the next one.

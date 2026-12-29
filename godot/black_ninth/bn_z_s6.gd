@@ -446,7 +446,7 @@ static func _places(z: Node3D, k: Kit) -> void:
 			var p := W(0.40, 1.110, zf + 0.075)
 			k.put(O.butter(k), Transform3D(g.basis.scaled(Vector3.ONE * 0.85), g * p))
 			his.put(O.flame(his, 0.020, 0.062), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.85), p + W(0, 0.068, 0)))
-			lamp = z.call("omni", g * (p + W(-0.14, 0.22, 0.17)), FIRE, 0.46, 2.6, {"shadow": false, "spec": 0.04, "fog": 0.10, "att": 1.0, "nogi": true})
+			lamp = z.call("omni", g * (p + W(-0.18, 0.20, 0.26)), FIRE, 0.82, 2.8, {"shadow": false, "spec": 0.04, "fog": 0.10, "att": 1.0, "nogi": true})
 		mine.append({"n": z.call("mover", "His%d" % i, his, g), "l": lamp, "home": true})
 	z.set_meta("his", mine)
 

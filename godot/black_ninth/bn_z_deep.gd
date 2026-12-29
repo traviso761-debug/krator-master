@@ -1052,6 +1052,8 @@ static func _about(z: Node3D, k: Kit) -> void:
 		var up := 0.30 * pow(1.0 - u, 1.2) * rng.randf_range(0.5, 1.0)
 		k.put(_thorn(k, [0, 1, 1, 2][j % 4]), Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3(0, 0, 1), rng.randf_range(-0.35, 0.35)), h + pol(a, u * 0.62, 0.05 + up)))
 	k.put(Beds.basket(k, 0.26, 0.34), k.at(W(-5.18, 0.035, 13.86)))
+	k.sol_cyl(W(-5.18, 0.0, 13.86), 0.25, 0.42)
+	k.sol_cyl(h, 0.42, 0.22)
 	for j in 26:
 		var a := rng.randf() * TAU
 		k.put(_thorn(k, 1 + int(j % 9 == 0)), Transform3D(Basis(Vector3.UP, a) * Basis(Vector3(0, 0, 1), rng.randf_range(1.10, 1.52)), W(-5.18, 0.24 + 0.06 * rng.randf(), 13.86) + pol(-a, 0.13 * sqrt(rng.randf()), 0.0)))

@@ -18,7 +18,7 @@ const Masks := preload("res://black_ninth/bn_masks.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const KEYS := ["flame", "g.oil", "g.ember", "obs", "p.dark", "parch", "c.silk", "c.crimson", "c.white", "glass", "n.white", "l.crimson", "l.saffron", "l.gold", "l.green", "l.turquoise", "l.blue", "l.violet", "l.white",
-	"c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet"]
+	"c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet", "dawn9"]
 
 const HALF := 6.9
 const H := 5.9
@@ -125,6 +125,9 @@ static func materials(m: Object) -> void:
 	Abbot.materials(m)
 	BnMats.variant(m, "n.white", "n.relief", {"tile": 0.8, "calm": 0.8, "nscale": 0.06, "sat": 0.10, "macro_k": 0.0, "tint": "c9c1b2", "rough_mul": 1.0, "rough_add": 0.1})
 	_coats(m)
+	var dawn := ShaderMaterial.new()
+	dawn.shader = load("res://black_ninth/shaders/bn_dawn.gdshader")
+	m.call("add", "dawn9", {"mat": dawn, "cast": false, "lit": 1.0, "gi": Color(0, 0, 0)})
 
 
 ## the floor: black over eight coats of colour, and walked through where he goes (tools/make_coats.py, shaders/bn_coats.gdshader)
@@ -784,6 +787,19 @@ static func _window(z: Node3D, k: Kit) -> void:
 		q.pop()
 		var hx := g * Transform3D(Basis.IDENTITY, W(s * w * 0.5, 0, -0.03))
 		leaves.append([z.call("mover", "East%s" % ("L" if s < 0.0 else "R"), q, hx, true), hx, s])
+	# the light that stands in the opening (bn_dawn.gdshader)
+	var sky := Kit.new()
+	sky.quad("dawn9", W(-w * 0.5, 0, -2.95), W(w * 0.5, 0, -2.95), W(w * 0.5, h, -2.95), W(-w * 0.5, h, -2.95), Vector3.BACK)
+	z.call("mover", "Morning", sky, g)
+	var glow := (z.get("mats") as Object).call("mat", "dawn9") as ShaderMaterial
+	var was := {"e": -1.0}
+	z.call("tick", func(_dt: float) -> void:
+		var a: float = host.call("dawn_k")
+		var e := 0.12 * float(host.call("day_k")) + 0.50 * a
+		if absf(e - float(was["e"])) > 0.004:
+			was["e"] = e
+			glow.set_shader_parameter("energy", e)
+			glow.set_shader_parameter("col", Vector3(0.70, 0.80, 1.0).lerp(Vector3(1.0, 0.50, 0.26), a)))
 	# the bar across them, and the line of day under it
 	var bar := Kit.new()
 	bar.bx("n.iron", -1.25, 1.16, 0.0, 1.25, 1.24, 0.045, 0.006)

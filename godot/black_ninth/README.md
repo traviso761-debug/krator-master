@@ -109,6 +109,7 @@ $L --script res://tests/black_ninth_walk_test.gd -- --part=reach --cells=/tmp/ce
 python3 godot/sanctum/tools/trespass.py <dump> /tmp/cells.json                           # whose things stand where one walks; with --rooms=<audit_plan's --dump>, in a whole room
 python3 godot/sanctum/tools/borders.py <dump> s4,s5                                      # lamps whose light stops where the next zone begins
 python3 godot/sanctum/tools/view_miss.py <dump> godot/black_ninth/views.json <shown>     # what a standard view leaves out of what the game draws there (<shown>: sanctum/tools/view_zones.gd)
+python3 godot/sanctum/tools/lying.py <dump>                                              # stuffs made for a floor or a vat, hung upright (dump with --hidden: also what one weekday alone brings)
 $L --script res://tests/black_ninth_sound_test.gd                                        # every sound asked for exists, and is one
 $L --script res://tests/black_ninth_sim_test.gd                                          # the residents and their week
 $L --script res://tests/sim/town_audit.gd -- --town=black_ninth --days=2 --no-crowd --zones=none

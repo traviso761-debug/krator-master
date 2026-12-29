@@ -24,7 +24,7 @@ const Roof := preload("res://black_ninth/bn_roof.gd")
 
 const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "p.lant", "p.oil", "p.dark", "p.bone", "p.shade", "yd.low", "yd.up", "ct.bark", "ct.nich", "ct.pane", "ct.pool", "ct.pale", "ct.straw", "ct.needles", "ct.ghost", "lf.larch",
 	"l.crimson", "l.violet", "tab.black", "tab.crimson", "tab.violet", "col.ox", "c.violet", "h.black", "h.crimson", "h.violet", "h.flag", "h.bone", "x.step", "x.bars", "tw.crimson", "parch", "obs", "dip.0",
-	"dye.crimson", "dye.saffron", "dye.gold", "dye.green", "dye.turquoise", "dye.blue", "dye.violet", "dye.white", "leaf.ctout", "leaf.ctback", "leaf.ctwage", "leaf.ctbill", "leaf.ctanswer"]
+	"wet.crimson", "wet.saffron", "wet.gold", "wet.green", "wet.turquoise", "wet.blue", "wet.violet", "wet.white", "c.crimson", "c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "leaf.ctout", "leaf.ctback", "leaf.ctwage", "leaf.ctbill", "leaf.ctanswer"]
 
 const NOTES := [
 	# the gate
@@ -210,6 +210,7 @@ static func materials(m: Object) -> void:
 	C.materials(m)
 	Gate.materials(m)
 	Rooms.materials(m)
+	Week.materials(m)
 
 
 static func build(z: Node3D) -> void:

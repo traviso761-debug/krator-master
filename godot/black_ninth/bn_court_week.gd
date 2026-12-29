@@ -240,6 +240,11 @@ static func _roll(k: Kit, p: Vector3, key: String, yaw: float, L := 1.7) -> void
 const LINES := [[12.9, -16.2, -22.7, -25.8, -34.4], [21.4, -15.2, -22.7, -25.8, -34.4]]
 
 
+static func materials(m: Object) -> void:
+	for h: String in BnPlan.EIGHT:
+		B.wet(m, "wet." + h, h)
+
+
 static func _cloth(k: Kit) -> void:
 	for r in 2:
 		var zz: float = LINES[r][0]
@@ -265,14 +270,17 @@ static func _cloth(k: Kit) -> void:
 				for side: float in [-1.0, 1.0]:
 					rows.clear()
 					var L: float = 2.05 if side > 0.0 else 1.25
-					for q in 10:
-						var t := q / 9.0
+					for q in 19:
+						var t := q / 18.0
+						var y := L * t / 2.05      # (how far down, for both sides of it: the folds of the two lie in one another)
 						var row := PackedVector3Array()
-						for c in 17:
-							var u := (c / 16.0 - 0.5) * side
-							row.append(W(x + u * wide * (1.0 - 0.05 * t), 2.90 - L * t - 0.05 * absf(u) * (1.0 - t), zz + side * (0.016 + 0.07 * t) + 0.055 * sin(u * 17.0 + n) * t))
+						for c in 41:
+							var u := (c / 40.0 - 0.5) * side
+							var a := u * 21.0 + n * 1.7 + 0.8 * sin(u * 5.0 + n) + 0.35 * sin(y * 3.0 + n)
+							var f := (sin(a) + 0.32 * sin(2.3 * a + 1.0)) * (0.010 + 0.062 * pow(y, 0.8))      # heavy as it is, it falls into folds, and they open towards the hem
+							row.append(W(x + u * wide * (1.0 - 0.075 * y) + 0.018 * cos(a) * y, 2.90 - L * t - 0.05 * absf(u) * (1.0 - t) - 0.030 * t * sin(u * 9.0 + n * 2.1), zz + side * (0.016 + 0.05 * y) + f))
 						rows.append(row)
-					O.cloth(k, "dye." + h, rows)
+					O.cloth(k, "wet." + h, rows)
 				# (what has run out of it, and has not frozen yet)
 				k.prism("ct.pool", _blot(V(x, zz + 0.1), wide * 0.5, 0.42, n), 0.0, 0.004, {"top": true})
 	for q: Array in [[-19.9, 18.3], [-30.1, 18.3], [-18.0, 14.6]]:
@@ -382,7 +390,7 @@ static func _stall(k: Kit, n: int) -> void:
 		7:      # cloth by the ell, in seven colours; the eighth is on the man who sells it
 			for j in 7:
 				for r in 3 - (j % 2):
-					k.bx("dye." + str(BnPlan.EIGHT[j]), -1.12 + 0.325 * j, 0.80 + 0.085 * r, -0.26, -0.84 + 0.325 * j, 0.88 + 0.085 * r, 0.20 + 0.02 * r, 0.024, "")
+					k.bx("c." + str(BnPlan.EIGHT[j]), -1.12 + 0.325 * j, 0.80 + 0.085 * r, -0.26, -0.84 + 0.325 * j, 0.88 + 0.085 * r, 0.20 + 0.02 * r, 0.024, "")
 		8:      # the ninth has nothing on it but a balance and a cushion before it. Here one buys people
 			k.push(k.at(W(0.55, 0.80, 0.0)))
 			_scales(k)
