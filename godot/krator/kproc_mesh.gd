@@ -269,6 +269,8 @@ static func tex(lib: String, kind: String) -> Texture2D:
 		return got
 	var t: Texture2D = null
 	var dir := ProjectSettings.globalize_path("res://").path_join("../core/materials/library/" + lib)
+	var pack_on := KratorKmat.vram_mode() != "none" and OS.get_environment("KRATOR_GLB_VRAM_PACK") != "0"
+	var role := "normal" if kind == "normal" else ("data" if kind == "roughness" else "albedo")
 	for ext: String in [".jpg", ".png"]:
 		var p := dir.path_join(kind + ext)
 		if not FileAccess.file_exists(p):
@@ -279,6 +281,10 @@ static func tex(lib: String, kind: String) -> Texture2D:
 			f.close()
 		if not big:
 			continue
+		if pack_on:
+			t = KratorCook.texture_file(p, role)
+			if t != null:
+				break
 		var img := Image.load_from_file(p)
 		if img == null or img.is_empty():
 			continue

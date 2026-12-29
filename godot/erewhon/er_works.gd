@@ -61,6 +61,7 @@ func _build_hero_props(ground: RefCounted, root: Node3D) -> void:
 		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			continue
+		preload("res://krator/glb_tex_share.gd").share_file(st, glb_path)
 		var inst: Node = doc.generate_scene(st)
 		if inst == null or not (inst is Node3D):
 			if inst != null:
