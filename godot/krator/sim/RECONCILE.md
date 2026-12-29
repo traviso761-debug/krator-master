@@ -1694,6 +1694,35 @@ all-clear at 174 min); `esper_sim_audit_test` (`--no-desert --days=2`) 24 passed
 `ktown_registry_test` 61 passed, 0 failed; noon GPU pictures of the north-track camel train on `KBeast`, the caravan halt outside the North
 Gate, and the open market's stalls and sacks checked.
 
+### The fifth registry check (2026-12-29)
+
+TECH-TREE 6.4's fifth check is built in `krator/sim/town/ktown_registry.gd` (`check_town_source`, `check_town_files`) and run in
+`tests/sim/ktown_registry_test.gd` (`TOWN_WORKS_FILES`, 64 passed, 0 failed): no migrated town script (`lt_sim_layer.gd`, `is_sim_layer.gd`,
+`gi_works.gd`, `gi_sim_layer.gd`, `pr_sim_layer.gd`, `mr_works.gd`, `mr_sim_layer.gd`, `bp_sim_layer.gd`, `sw_works.gd`, `sw_sim_layer.gd`,
+`es_sim_layer.gd`, `er_sim_layer.gd`, `xa_placed_erehwon_sim.gd`, `ov_monastery_econ.gd`, `ov_monastery_sim.gd`) may state its own production
+rate, time, inline `"recipe": {...}` map, or `KTownWork.recipe(...)` call for any recipe or output good in `registry.json` (including local
+names mapped through `NAMES`; gathered-only draws with no registry recipe, such as Loj Twenny's water cistern, remain allowed). Negative cases
+for inline `"per_hr"`, `"min"`, `KTownWork.recipe` and aliased `"rate_kg_hr"` are checked and caught.
+
+### The eight remaining town sim files without an adapter (2026-12-29)
+
+Before building any new full economy, each remaining town in `godot/` that has a sim script and no `town_audit` adapter was read and
+classified into one of the hand-off's three kinds (*a real sim*, *a crowd with a small ledger*, or *a replay of an exported record*):
+
+| Town | Script | What it is | What it actually runs today |
+|---|---|---|---|
+| **Ys** | `godot/ys/ys_sim_layer.gd` (474 lines) | **a crowd with a small ledger** | Builds a static 6-layer nav graph and 780 static citizen records, ticks a 9-good aggregate float table (`prod_per_hr` / `cons_per_hr` and `TRADE_LINES`) for 6 hours once during `setup_simulation`, and at runtime steps only `KratorSimCrowd` waypoint loops (static hardcoded need bars; no carriers, bounded containers, `KMoney`, spoilage or trade screen). |
+| **Gihon** | `godot/gihon/gh_sim.gd` (114 lines) | **a crowd with a small ledger** | ~32 `KratorSimCrowd` two-waypoint walkers (`home` <-> `work`) plus a 4-pot zero-sum `money` float loop and three scalar counters ticked every few real seconds. |
+| **Qiblai** | `godot/qiblai/qb_sim.gd` (117 lines) | **a crowd with a small ledger** | ~40 `KratorSimCrowd` Kora-circuit and venue walkers plus a 4-pot zero-sum `money` float loop and `kora_turns` / `oil_barrels` counters ticked every few real seconds. |
+| **Strongbow** | `godot/strongbow/sb_sim.gd` (104 lines) | **a crowd with a small ledger** | ~32 `KratorSimCrowd` two-waypoint walkers plus a 4-pot zero-sum `money` float loop and `lift_cycles` / `cargo_lifted_tons` counters ticked every few real seconds. |
+| **Lightwall** | `godot/lightwall/lw_sim.gd` (100 lines) | **a crowd with a small ledger** | ~30 `KratorSimCrowd` two-waypoint walkers plus a 4-pot zero-sum `money` float loop and `opal_carats` / `moonglass_panes` counters ticked every 4 real seconds. |
+| **Deep Ward** | `godot/deep_ward/dw_sim.gd` (599 lines) + `dw_life.gd` | **a replay of an exported/precomputed record (with a crowd and macro ledger)** | GDScript port of `KCAMP.fleetWorld` over `golden-tide.json` (`slices["deepWard"]`) that pre-runs 91 daily aggregate ticks of 5 sea-nomad fleets (83 hulls) and an 8-good float ledger into `day_records` at setup and replays `day_snapshot(day_f)` by day index alongside `dw_life.gd`'s decorative crowd and fauna loops; no embodied per-citizen tasks, carriers, bounded containers, `KMoney`, spoilage or player trade. |
+| **Warden** | `godot/warden/wd_sim.gd` (178 lines) | **a crowd with a small ledger** | 24 `KratorSimCrowd` two-waypoint walkers across three cliff benches, a raid-alarm retreat toggle, and a 4-pot zero-sum `ledger` float loop ticked every few real seconds. |
+| **Lizardmen** | `godot/lizardmen/lz_sim_layer.gd` (205 lines) | **a crowd with a small ledger** | 16-26 `KratorSimCrowd` caste walkers, a `south_integration_sim.json` format check, canoe/barge tag metadata, a Chimes war-band toggle, and a 4-pot zero-sum `allotment_tons` float loop (no coin by Lizardman taboo, and no embodied allotments, carriers or containers). |
+
+None of the eight is a real sim yet; **stopped here to ask the owner** which of the eight should become full sims on `krator/sim/town/` and
+`registry.json`, and which should wait as thin layers.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module
