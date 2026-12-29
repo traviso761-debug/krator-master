@@ -362,6 +362,9 @@ What the joined tree showed and no branch had written down. "`main` too" means t
   at its source and 15.6 at its mouth, `gxw.river.-18.-5.5` 29.7 and 27.7; `gxw.river.-18.-6.8` and `-18.-4.0` gain less than half a metre.
 - **Ground above the water in four rivers' baked beds** (`main` too; `tests/xanadu_open_test.gd -- --drawn`): Khōpri-Tskhali at 24 of
   1,491 samples, Yan Warra 21 of 834, Phish-Mārkit's river 11 of 426, Sitār Drāi 9 of 1,526.
+- **Ten of Esper's goods have no picture in the inventory** (`main` too; `tests/item_models_test.gd`): flour, fuelwood, iron, charcoal,
+  tanbark, yarn, livestock, meat, tallow and bone. `prop_viewer.tscn -- --bake-gaps` draws them where the trade props are on disk; a good
+  that has none then needs its row in `godot/data/items/thumb_models.json`.
 - **`kits/fauna/tests/test-models.js`: three fail** (`main` too): `runnerbird#0`, `dog#0` and `cat#0` lack the anchors `lead`,
   `headRoot` and `tailRoot`.
 - **55 committed pages differ from `PORT-BASELINE.json`** (`main` too). They are pages of the retired HTML side.
