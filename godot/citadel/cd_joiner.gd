@@ -9,7 +9,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 
 ## two wools for every house, dark ones: madder, indigo, walnut, weld, as they come out of the vat
-const DYE := {"gate": ["2c3d59", "6b2c22"], "court": ["5e2a22", "24463f"], "talar": ["233a55", "6b2a24"], "decree": ["5c1f1c", "8a6a2c"], "waiting": ["1f4a52", "6d3d22"],
+const DYE := {"gate": ["2c3d59", "6b2c22"], "court": ["5e2a22", "24463f"], "talar": ["233a55", "6b2a24"], "decree": ["5c1f1c", "8a6a2c"], "waiting": ["1f4a52", "52302a"],
 	"feast": ["5a1f26", "7d5c24"], "sultan": ["4e2038", "1f3550"], "divan": ["243c5c", "632a22"], "cups": ["5e2442", "1f4f55"], "upper": ["27402e", "6b2c22"], "tower": ["2c3d59", "7d5c24"],
 	"dome": ["1c1b1d", "938b7a"], "ice": ["22384a", "bdb5a2"], "harem": ["5e2c3e", "2a4a58"], "sea": ["1f3a44", "6d4a26"], "kitchen": ["4d3a24", "31414b"], "under": ["31414b", "6b2c22"],
 	"way": ["4d3a24", "31414b"], "mint": ["234235", "6d4a22"], "seals": ["5e2a26", "2c3d59"], "vizier": ["1f3560", "b3a78a"], "envoys": ["6d4a1e", "2a3f58"], "guard": ["5e2620", "35424c"],

@@ -28,12 +28,17 @@ const KINDS := {
 	"valet": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.2, "dye": {"robe": ["wool 2a5a60"], "trim": ["ribbed c89a3a"], "sash": ["reedmadder ffffff"], "hat": ["felt 2a4a50"], "band": ["ribbed b8702c"], "trousers": ["wool 232a40"]}},
 	"bearer": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.3, "dye": {"robe": ["wool 6e2630", "wool 62222c"], "trim": ["ribbed d29a2c"], "sash": ["silk c49234"], "hat": ["felt 2a2024"], "band": ["ribbed d29a2c"], "trousers": ["wool 2a2024"]}},
 	"domeman": {"b": "", "wear": "chuba", "hat": "cap", "beard": 0.1, "dye": {"robe": ["wool 1f1d20"], "trim": ["ribbed cfc3ab"], "sash": ["silk cfc3ab"], "hat": ["felt 1f1d20"], "band": ["ribbed cfc3ab"], "trousers": ["wool 1f1d20"]}},
-	"cook": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.25, "old": 0.2, "dye": {"robe": ["wool b88c42", "linen d0b98a", "wool 94692f", "linen c6a050", "wool a3552c"], "trim": ["ribbed 8a2f1c"], "under": ["linen a8501c", "linen 5c6a3c", "linen cbb892"], "apron": ["linen e0d6bd", "linen 2f6a7a", "linen cdbb94", "linen 8a8f84"],
+	"cook": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.25, "old": 0.2, "dye": {"robe": ["wool b88c42", "linen d0b98a", "wool 94692f", "linen c6a050", "wool a3552c"], "trim": ["ribbed 8a2f1c"], "under": ["linen a8501c", "linen 5c6a3c", "linen cbb892"], "apron": ["linen e0d6bd 0.9", "linen 2f6a7a 0.7", "linen cdbb94 1.0", "linen 8a8f84 0.8"],
 		"hat": ["linen efe6d2", "linen d8a23a", "linen 9c3a24"], "band": ["linen b8462a", "linen 3d5a6a"], "sash": ["linen b8462a", "linen 5a3a24"]}},
-	"scullion": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.05, "size": 0.97, "dye": {"robe": ["linen b09250", "wool 7c5f34", "linen bfae88"], "trim": ["ribbed 7a4a20"], "apron": ["linen 7a4a2c", "leather 3a2c20"], "hat": ["linen c0703a", "linen b9a57e", "linen 5c6a4a"], "band": ["linen 7a4a20"], "sash": ["linen 7a4a2c"]}},
+	"scullion": {"b": "", "wear": "work", "hat": "kerchief", "beard": 0.05, "size": 0.97, "dye": {"robe": ["linen b09250", "wool 7c5f34", "linen bfae88"], "trim": ["ribbed 7a4a20"], "apron": ["linen 8c7a5c 1.0", "leather 3a2c20 0.5"], "hat": ["linen c0703a", "linen b9a57e", "linen 5c6a4a"], "band": ["linen 7a4a20"], "sash": ["linen 7a4a2c"]}},
 	"maid.grey": {"b": "f", "wear": "maid", "hat": "kerchief", "old": 0.4, "dye": {"robe": ["wool 565b66", "wool 494e5a", "wool 62666f"], "trim": ["ribbed 9a9c9e"], "apron": ["linen cbc6ba", "linen bfb9ac"], "edge": ["wool 2f3a5a"], "sash": ["wool 2f3a5a"], "hat": ["linen cbc6ba", "linen 565b66"], "iron": ["metal c4c6c6"]}},
 	"maid": {"b": "f", "wear": "maid", "hat": "kerchief", "old": 0.2, "dye": {"robe": ["wool 6c3235", "wool 5c2a30", "wool 7a413c"], "trim": ["ribbed b08a45"], "apron": ["awayo ffffff", "kilim ffffff", "kilim d8d0c4"], "edge": ["wool 5a1f3a"], "sash": ["wool 1f6a70"],
 		"hat": ["linen e0d2b8", "linen 7a2c34", "linen b58c44", "linen 3a5478"], "band": ["linen 4a1c26"]}},
+	# (two houses here pay their own people, and nobody is to take them for the palace's: the Envoys' in indigo, the Valide's in sea green)
+	"maid.env": {"b": "f", "wear": "maid", "hat": "kerchief", "old": 0.3, "dye": {"robe": ["wool 293556", "wool 232d4c", "wool 323f5e"], "trim": ["ribbed c8b27a"], "apron": ["linen c9bd9f", "linen b9ad92"], "edge": ["wool 8a5a22"], "sash": ["linen b5792c"],
+		"hat": ["linen d8c49a", "linen 2f3f6c", "linen b5792c"], "band": ["ribbed 1f2a4c"]}},
+	"maid.val": {"b": "f", "wear": "maid", "hat": "kerchief", "old": 0.4, "dye": {"robe": ["wool 1f5a50", "wool 2a6658", "wool 1c4e4c"], "trim": ["ribbed b9a878"], "apron": ["reedplum ffffff", "linen cdbfa2", "reedsea ffffff"], "edge": ["wool 4a2348"], "sash": ["silk 7a3a5a"],
+		"hat": ["muslin d8ccb4", "linen 6a4a72", "linen 2a6658"], "band": ["ribbed 4a2348"]}},
 	"laundress": {"b": "f", "wear": "work", "hat": "kerchief", "old": 0.2, "dye": {"robe": ["linen 3c6494", "linen 4a789c", "linen 33527e"], "trim": ["ribbed e0d6bd"], "apron": ["linen e4dac2", "linen cfc09a"], "hat": ["linen efe6d2", "linen 2f62a8"], "band": ["linen c9642a"], "sash": ["linen c9642a"]}},
 	"gardener": {"b": "", "wear": "work", "hat": "brim", "beard": 0.35, "old": 0.4, "dye": {"robe": ["wool 4c6c3a", "wool 647c3a", "wool 3c6048", "linen 84904a"], "trim": ["ribbed c89a3a"], "apron": ["leather 4a3420", "leather 3a2a1c", "linen 5e5a48"], "hat": ["felt c0a060", "felt 8a5a2c", "felt a88a4a"],
 		"band": ["ribbed a83a20"], "sash": ["leather 38271b"]}},
@@ -96,7 +101,7 @@ static func _dye(s: String, k: float) -> Array:
 	var l := c.get_luminance()
 	var of := s.get_slice(" ", 0)
 	c = Color(l, l * 0.94, l * 0.84).lerp(c, 0.80 if of in ["wool", "felt", "linen", "quilted"] else 0.92)      # (and silk has none)
-	return [Color(c.r * (0.86 + k * 0.6), c.g * (0.86 + k), c.b * (0.86 + k * 0.8)), of]
+	return [Color(c.r * (0.86 + k * 0.6), c.g * (0.86 + k), c.b * (0.86 + k * 0.8)), of, float(s.get_slice(" ", 2))]      # (a third word: how much of the day's work is on it)
 
 
 ## the n-th of a kind; sex "m"/"f" where the house's books say so
@@ -130,7 +135,7 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	for s: String in K["dye"]:
 		var c: Array = (K["dye"] as Dictionary)[s]
 		# (a kind with its colours in order wears them in order: the four officers, the eight Orders, the two consorts)
-		var in_order: bool = kind in ["officer", "monk", "consort", "prince"] and s in ["coat", "mantle", "robe"] and c.size() > 2 or kind in ["cook", "scullion", "maid", "laundress", "gardener", "waterman"] and c.size() > 1      # (nor are two neighbours at the same bench dressed alike)
+		var in_order: bool = kind in ["officer", "monk", "consort", "prince"] and s in ["coat", "mantle", "robe"] and c.size() > 2 or kind in ["cook", "scullion", "maid", "maid.env", "maid.val", "laundress", "gardener", "waterman"] and c.size() > 1      # (nor are two neighbours at the same bench dressed alike)
 		dye[s] = _dye(c[n % c.size()] if in_order else _pick(c, same if s in ["robe", "trim"] else g.randf()), (g.randf() - 0.5) * 0.12)
 	# (a border is a shade of the coat it is on, not a line drawn round it; the linen has been washed with the rest)
 	for q: Array in [["trim", "robe", 0.45], ["band", "hat", 0.40], ["shirt", "robe", 0.40], ["sash", "robe", 0.18]]:

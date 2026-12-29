@@ -758,11 +758,11 @@ static func _watch(z: Node3D, k: Cd) -> void:
 	Sets.on(z, r, 3, func(_L: float) -> void:
 		for j in 2:
 			var y := 2.15 + 0.45 * j
-			k.tube("copp", PackedVector3Array([Vector3(-2.6, y, 0.24), Vector3(-1.2, y + 0.02, 0.24), Vector3(0.2, y + 0.04, 0.24)]), [0.022, 0.045, 0.075], 14)
+			k.tube("copp.k", PackedVector3Array([Vector3(-2.6, y, 0.24), Vector3(-1.2, y + 0.02, 0.24), Vector3(0.2, y + 0.04, 0.24)]), [0.022, 0.045, 0.075], 14)
 			k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.2, y + 0.04, 0.24)))
 			k.lathe_z("gilt", Vector3(0, 0, 0.02), 0.085, 0.06, 18)
 			k.pop()
-			k.tube("copp", PackedVector3Array([Vector3(0.2, y + 0.04, 0.24), Vector3(0.55, y + 0.05, 0.24)]), [0.075, 0.19], 20)
+			k.tube("copp.k", PackedVector3Array([Vector3(0.2, y + 0.04, 0.24), Vector3(0.55, y + 0.05, 0.24)]), [0.075, 0.19], 20)
 			for x: float in [-2.0, -0.4]:
 				k.bx("beam", x - 0.03, y - 0.13, 0.0, x + 0.03, y - 0.06, 0.34, 0.01)
 		)
@@ -771,7 +771,7 @@ static func _watch(z: Node3D, k: Cd) -> void:
 	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 0.4), Rooms.p3(r, -0.45, 0.83, 0.62)))
 	k.put(Craft.die(k, 0.05, "cal"), Transform3D(Basis(Vector3.UP, 1.1), Rooms.p3(r, -0.32, 0.83, 0.75)))
 	Sets.tray(z, r, -0.3, 1.3, ["bread", "nuts"], {"r": 0.24, "h": 0.80, "key": "copp"})
-	Sets.hung(z, r, "horn", -0.45, 0.8, 3.7, 1.35, 2.2, 7.0, {"s": 1.7, "shadow": true, "col": Color(1.0, 0.60, 0.32)})
+	Sets.hung(z, r, "horn", -0.45, 0.8, 3.7, 1.35, 1.9, 7.0, {"s": 1.7, "shadow": true, "col": Color(1.0, 0.72, 0.46)})
 	z.omni(Rooms.p3(r, 0.0, 0.7, 3.6), Color(1.0, 0.40, 0.15), 2.0, 5.0, {"gi": 1.0})
 	z.probe(Rooms.p3(r, 0, 1.9, 0), Vector3(4.6, 4.2, 10.0), {"box": true, "interior": true, "ambc": Color(0.90, 0.56, 0.36), "ambe": 0.18, "off": Vector3(0, -0.3, 1.4)})
 	z.thing({"id": "gate.windlass", "p": Rooms.p3(r, 0.0, 1.2, -2.7), "kind": "use"})

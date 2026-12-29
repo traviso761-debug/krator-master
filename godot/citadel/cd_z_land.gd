@@ -89,6 +89,7 @@ static func build(z: Node3D) -> void:
 	_alph(k)
 	Steps.draw(z, k)
 	White.draw(z, k)
+	_kerbs(k)
 	var got := Town.build(z)
 	_trees(z)
 	_standards(z, k)
@@ -321,10 +322,20 @@ static func _vn(p: Vector3) -> float:
 	return out
 
 
+## where a street comes into the road a pair of them stands beside its mouth
+static func _clear_of_streets(zz: float) -> float:
+	for i in 100:
+		var to := zz + 0.15 * ceilf(i * 0.5) * (1.0 if i % 2 == 1 else -1.0)
+		if not (Town.on_way(-6.1, to) or Town.on_way(6.1, to)):
+			return to
+	return zz
+
+
 ## THE ROAD TO THE STEPS: eight standards on either side of it, one for each of the Orders, long silks that are held by a pole from hem to head. From the lake it begins with the white
 ## one; the colours come down the road to crimson, and from there the storeys of the stair go up through the same ones again
 const ORDERS := ["98242e", "c8641c", "cf9a22", "347a42", "128089", "2246a0", "5c2f88", "e6dfcf"]
 static func _standards(z: Node3D, k: Cd) -> void:
+	var at := 0.0
 	for j in ORDERS.size():
 		var nm := "standard_%d" % j
 		var p := k.piece(nm, 200.0)
@@ -336,11 +347,10 @@ static func _standards(z: Node3D, k: Cd) -> void:
 			return Vector3(0.045 + 0.60 * v, lerpf(1.55, 6.80, u) - 0.05 * v * sin(u * 21.0 + j), 0.045 * v * sin(u * 13.0 + j * 1.7)), false, true)
 		for q in 9:      # (tied to it at every ell)
 			p.lathe("wo.#54201a", PackedVector2Array([v2(0.058, 1.60 + 0.64 * q), v2(0.064, 1.62 + 0.64 * q), v2(0.058, 1.64 + 0.64 * q)]), 8)
-		var zz := -112.6 - 7.55 * j
+		var zz := _clear_of_streets(-112.6 - 7.55 * j)
+		at = zz      # (of the last, the white one)
 		for s: float in [-1.0, 1.0]:
 			var c := v2(s * 6.1, zz)
-			if Town.on_way(c.x, c.y):
-				continue
 			var y := Ground.town(c.x, c.y)
 			k.put(nm, Transform3D(Basis(Vector3.UP, (0.10 * sin(j * 2.3) + (0.0 if s > 0.0 else PI))), Vector3(c.x, y, c.y)))
 			k.sol_cyl(Vector3(c.x, y, c.y), 0.12, 6.0)
@@ -348,7 +358,6 @@ static func _standards(z: Node3D, k: Cd) -> void:
 				k.tube("iron", PackedVector3Array([Vector3(c.x, y + 3.02, c.y), Vector3(c.x - s * 0.34, y + 3.16, c.y), Vector3(c.x - s * 0.56, y + 3.10, c.y)]), 0.013, 5)
 				k.put(Parts.horn_lamp(k, 1.6, 0.60, "horn.s"), Transform3D(Basis.IDENTITY, Vector3(c.x - s * 0.56, y + 3.10, c.y)))
 				z.omni(Vector3(c.x - s * 0.62, y + 2.2, c.y), Color(1.0, 0.78, 0.50), 1.6, 10.0, {"role": "soon", "by": 0.0, "nogi": true})
-	var at := -112.6 - 7.55 * 7
 	z.thing({"id": "land.silks", "p": Vector3(-6.1, Ground.town(-6.1, at) + 1.5, at), "kind": "look", "reach": 3.2})
 
 
@@ -430,6 +439,42 @@ static func _fields(z: Node3D) -> void:
 
 static func _may(cov: Dictionary, p: Vector2) -> bool:
 	return not (absf(p.x) < 21.0 and p.y > -112.0 or White.over(p.x, p.y) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Place.taken(p.x, p.y, 1.0, 1.0, 0.0))
+
+
+## round the public gardens a kerb of stone, wherever one comes near them: what is sown on this side of it and what grows by itself on that ends at a line, and a line in a town is somebody's
+## work. The line is where cd_town.gd's green() is half
+static func _kerbs(k: Cd) -> int:
+	const REACH := Rect2(-96, -196, 192, 100)
+	const STEP := 2.0
+	const W := 0.13
+	const H := 0.20
+	var n := 0
+	var at := func(p: Vector2, y: float) -> Vector3: return Vector3(p.x, Ground.town(p.x, p.y) + y, p.y)
+	for i in int(REACH.size.x / STEP):
+		for j in int(REACH.size.y / STEP):
+			var o := REACH.position + Vector2(i, j) * STEP
+			var c: Array = [o, o + Vector2(STEP, 0), o + Vector2(STEP, STEP), o + Vector2(0, STEP)]
+			var v: Array = []
+			for p: Vector2 in c:
+				v.append(Town.green(p.x, p.y) - 0.5)
+			var cut: Array = []
+			for e in 4:
+				var a: float = v[e]
+				var b: float = v[(e + 1) % 4]
+				if (a > 0.0) != (b > 0.0):
+					cut.append((c[e] as Vector2).lerp(c[(e + 1) % 4], a / (a - b)))
+			if cut.size() != 2 or Place.taken((cut[0] as Vector2).x, (cut[0] as Vector2).y, 1.0, 1.0, 0.0):
+				continue
+			var a: Vector2 = cut[0]
+			var b: Vector2 = cut[1]
+			if a.distance_to(b) < 0.02 or Town.on_way(a.x, a.y) or Town.on_way(b.x, b.y) or White.over(a.x * 0.9, a.y) or White.over(b.x * 0.9, b.y):
+				continue
+			var s := (b - a).orthogonal().normalized() * W
+			for e: float in [-1.0, 1.0]:
+				k.quad("cu.#8a8073", at.call(a + s * e, -0.25), at.call(b + s * e, -0.25), at.call(b + s * e, H), at.call(a + s * e, H), Vector3(s.x * e, 0, s.y * e))
+			k.quad("cu.#8a8073", at.call(a - s, H), at.call(b - s, H), at.call(b + s, H), at.call(a + s, H), Vector3.UP)
+			n += 1
+	return n
 
 
 ## the last banks above the boulevard, either side of the drum: too steep to sow, so they are painted as hanging gardens; and here one stands before them with one's jar. The bushes that

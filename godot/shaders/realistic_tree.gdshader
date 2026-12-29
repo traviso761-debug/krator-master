@@ -70,6 +70,8 @@ uniform float ambient_k : hint_range(0.0, 1.0, 0.01) = 0.55;
 // KRATOR 11 (off unless a scene asks): a leaf takes every light's share, and a lamp's only as far as the lamp reaches. As it was, each light replaced the
 // last one's and none fell under directional_shadows_power, so a tree with lamps about it stood lit as by a floodlight at night.
 uniform bool lamp_light = false;
+// KRATOR 14 (off unless a scene asks): near the eye a card that is seen nearly edge on (its cosine under this) is left out: its picture is drawn out into streaks
+uniform float leaf_edge_on : hint_range(0.0, 0.5, 0.01) = 0.0;
 
 group_uniforms trunk_textures;
 
@@ -261,6 +263,11 @@ void fragment() {
 		ALBEDO = leaf_color.rgb * leaf_tint * rand;
 		ALPHA = leaf_color.a;
 		ALPHA_SCISSOR_THRESHOLD = leaf_alpha_scissors_threshold;
+		if (leaf_edge_on > 0.0) {      // KRATOR 14
+			vec3 eye14 = CAMERA_POSITION_WORLD - v_wp;
+			float face14 = abs(dot(normalize(cross(dpdx, dpdy) + vec3(1e-12)), normalize(eye14)));
+			ALPHA *= step(leaf_edge_on * (1.0 - smoothstep(10.0, 26.0, length(eye14))), face14);
+		}
 		ROUGHNESS = leaf_roughness;
 		float ls = clamp(leaf_specular * 0.5, 0.0, 1.0);
 		SPECULAR = ls;

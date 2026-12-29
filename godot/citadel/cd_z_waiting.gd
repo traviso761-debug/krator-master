@@ -15,6 +15,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Silver := preload("res://citadel/cd_silver.gd")
 const Mulberry := preload("res://citadel/cd_mulberry.gd")
 const Hall := preload("res://citadel/cd_tile_hall.gd")
+const Ushers := preload("res://citadel/cd_ushers.gd")
 const WARM := Color(1.0, 0.78, 0.52)
 const DAY := Color(1.0, 0.97, 0.90)
 const BUFF := "ta.#a98c62"      # the loggia's plaster: the colour of the hills behind the town, so that what the sun writes on it can be read
@@ -702,7 +703,7 @@ static func _glass(z: Node3D) -> void:
 # ------------------------------------------------------------------ behind it all
 const PLAIN := {"floor": {"key": "cu.#6b655c"}, "bands": [[0.0, 0.12, "cu.#4a4640"], [0.12, 1.15, "lime"], [1.15, 1.21, "pt.ox"], [1.21, 99.0, "lime"]], "door": {"s": {"orders": [[0.09, -0.03, "beam.k"]], "rev": "beam.k"}, "secret": {"rev": "beam.k"}, "h": {"rev": "beam.k"}},
 	"ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "beam.k", "gap": 1.3, "board": "wd.#8d8168"}}
-const HALVES := [[-24.98, -9.4, "lw.#6e2f28"], [-9.4, 5.6, "lw.#264a70"], [5.6, 16.6, "lw.#2c5a42"], [16.6, 25.98, "lw.#8a6a38"]]      # from where to where: the tent, the tiles, the cabinet, the glass
+const HALVES := [[-24.98, -9.4, "lw.#573430"], [-9.4, 5.6, "lw.#264a70"], [5.6, 16.6, "lw.#2c5a42"], [16.6, 25.98, "lw.#8a6a38"]]      # from where to where: the tent, the tiles, the cabinet, the glass
 static func _gone(ops: Array, L: float) -> Array:
 	var out: Array = []
 	for op: Dictionary in ops:
@@ -758,39 +759,9 @@ static func _behind(z: Node3D) -> void:
 	z.thing({"id": "waiting.bells", "p": Vector3(2.0, 1.8, -0.8), "kind": "use"})
 	z.probe(Vector3(0.8, 1.8, 0.5), Vector3(3.0, 4.0, 51.4), {"box": true, "interior": true})
 
-	# the ushers' own room: what they know, and where they sit down
-	var u := Rooms.dress(z, "waiting.ushers", PLAIN)
-	z.prop("xanadu_works_scribe_desk", Rooms.p3(u, -5.2, 0, 1.0), PI * 0.5)
-	z.prop("xanadu_works_scribe_desk", Rooms.p3(u, -5.2, 0, 3.6), PI * 0.5)
-	z.prop("xanadu_common_robe_rack", Rooms.p3(u, 0.0, 0, -5.7), 0.0)
-	z.prop("xanadu_common_robe_rack", Rooms.p3(u, 2.2, 0, -5.7), 0.0)
-	z.prop("xanadu_common_relic_case", Rooms.p3(u, 7.6, 0, -4.0), -PI * 0.5)
-	z.prop("xanadu_common_tea_copper", Rooms.p3(u, 7.4, 0, 1.0), -PI * 0.5)
-	Sets.carpet(z, u, "kl.brown", 3.0, 4.6, 2.0, 1.0, 0.0, "rp.#2a1a14")
-	z.prop("xanadu_court_table", Rooms.p3(u, 2.0, 0, 1.0), PI * 0.5)
-	for j in 6:
-		z.prop("xanadu_common_stool", Rooms.p3(u, 2.0 + (1.15 if j % 2 == 0 else -1.15), 0, -0.4 + 1.3 * (j / 2)), 0.4 * j)
-	for j in 3:
-		z.prop("xanadu_court_pallet", Rooms.p3(u, -6.9 + 2.0 * j, 0, -4.9), 0.0)
-	Sets.shelves(z, u, 2, -8.0, -4.2, 2.2, ["books", "scrolls", "tea"], {"wood": "wal"})
-	Sets.hung(z, u, "glass", 2.0, 1.0, 5.0, 2.5, 1.7, 9.0, {"role": {}, "shadow": true, "key": "iron"})
-	Sets.hung(z, u, "glass", -5.2, 2.2, 5.0, 2.6, 1.2, 7.0, {"role": {}, "key": "iron"})
-	z.probe(Rooms.p3(u, 0, 2.5, 0), Vector3(17.2, 5.6, 13.2), {"box": true, "interior": true})
-	z.thing({"id": "waiting.rules", "p": Rooms.p3(u, -5.2, 1.0, 1.0), "kind": "read"})
-
-	# the head of the back stair: thirty-three steps of it are in this wall's thickness, the last eight in the lamp room
-	var s := Rooms.rec(z, "waiting.stair")
-	var hole := Sets.well(v2(12.0, -7.459), v2(0, 1), 1.8, 5.634, 9.659, 2.6)
-	Rooms.floor_(z, s, {"key": "cu.#6b655c", "wells": [hole]})
-	Rooms.walls(z, s, PLAIN)
-	Rooms.ceiling(z, s, s["poly"], 5.0, PLAIN["ceil"])
-	Sets.flight(z, Vector3(12.0, 0.0, -7.459), v2(0, 1), 1.8, 5.634, 9.659, {"key": "cu.gy", "wall": "lime", "head": 2.6})
-	Sets.well_rail(z, hole, 0.0)
-	Sets.hung(z, s, "glass", 0.0, -2.0, 5.0, 2.2, 1.7, 10.0, {"role": {}, "key": "iron"})
-	Sets.shelves(z, s, 0, -7.9, -3.0, 2.4, ["lamps", "jars", "cloth"], {"wood": "wal"})
-	Sets.shelves(z, s, 0, 3.2, 8.0, 2.4, ["cloth", "jars"], {"wood": "wal"})
-	z.prop("xanadu_common_workbench", Rooms.p3(s, 6.8, 0, 2.0), -PI * 0.5)
-	z.prop("xanadu_common_tool_rack", Rooms.p3(s, 8.1, 0, -1.2), -PI * 0.5)
-	z.probe(Rooms.p3(s, 0, 2.5, 0), Vector3(17.2, 5.6, 12.0), {"box": true, "interior": true})
+	# the ushers' own room, with the robes that are lent; and the head of the back stair, with the bedding of the house: thirty-three steps of it are in this wall's thickness, the last eight in
+	# the lamp room
+	Ushers.robes(z, k, PLAIN["door"])
+	Ushers.bedding(z, k, PLAIN["door"])
 	# the silver room: it is counted every night, and is never the same
 	Silver.draw(z, k, PLAIN["door"])

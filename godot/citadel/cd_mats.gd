@@ -290,6 +290,9 @@ const CD := {
 	"br.eight": {"lib": X + "prismarchy-eight-spoke", "tile": 1.1, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true},
 	"br.pea": {"lib": X + "peacock-band", "tile": 1.0, "macro_k": 0.1, "nscale": 0.3, "rough_add": 0.05, "spec": 0.35, "both": true},
 	"br.pang": {"lib": X + "cholet-pangden-stripe", "tile": 1.0, "macro_k": 0.1, "nscale": 0.4, "rough_add": 0.1, "spec": 0.25, "both": true},
+	"lent.ab_red": {"cs": "cd_lent", "lib": "res://citadel/data/art/ab_red", "tile": 0.96, "tint": "7a1c20", "keep": 1.0, "both": true}, "lent.ab_blue": {"cs": "cd_lent", "lib": "res://citadel/data/art/ab_blue", "tile": 0.96, "tint": "1f3f74", "keep": 1.0, "both": true},
+	"lent.ab_green": {"cs": "cd_lent", "lib": "res://citadel/data/art/ab_green", "tile": 0.96, "tint": "2b5a3a", "keep": 1.0, "both": true}, "lent.ab_gold": {"cs": "cd_lent", "lib": "res://citadel/data/art/ab_gold", "tile": 0.96, "tint": "96701c", "keep": 1.0, "both": true},
+	"bed.gold": {"lib": "cloth.silk.golden_cable", "tile": 0.62, "norm": true, "sat": 0.0, "tint": "b9985c", "metal": 0.70, "macro_k": 0.14, "nscale": 0.7, "rough_mul": 0.62, "spec": 0.5, "both": true, "gi": Color(0.40, 0.27, 0.10)},      # cloth of gold: the thread is metal
 	"br.gold": {"lib": "cloth.silk.golden_cable", "tile": 0.9, "macro_k": 0.1, "nscale": 0.4, "rough_add": 0.0, "spec": 0.4, "both": true},
 	# the vale's own silks (tools/make_silk.py): the warp tied and dyed before it is woven ("cloud silk"), and watered stripes
 	"ab.red": {"lib": "res://citadel/data/art/ab_red", "tile": 0.96, "macro_k": 0.12, "nscale": 0.45, "rough_mul": 0.52, "rough_add": 0.0, "spec": 0.35, "both": true},

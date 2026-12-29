@@ -476,7 +476,7 @@ static func _library(z: Node3D) -> void:
 	r["bays"] = count
 	# window seats
 	for x: float in [-11.4, -3.8, 3.8, 11.4]:
-		Sets.seat(z, r, 2, -x - 0.72, -x + 0.72, {"d": 0.55, "h": 0.44, "base": "maho", "bed": "vt.nv", "cushions": ["da.go", "vt.cr"]})
+		Sets.seat(z, r, 2, -x - 0.72, -x + 0.72, {"d": 0.55, "h": 0.44, "base": "maho", "bed": "vt.#141a34", "cushions": ["ab.gold", "rd.madder"]})
 	# the gallery: a shelf of cedar all round on slender posts that go on to the ceiling
 	var out: PackedVector2Array = r["poly"]
 	k.band("wal", out, well, GY)

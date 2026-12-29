@@ -5,6 +5,7 @@ extends RefCounted
 ## Used by tests/citadel_walk_test.gd and by tools/make_walk.gd, which cuts the residents' ways out of it.
 const Plan := preload("res://citadel/cd_plan.gd")
 const Audit := preload("res://krator/walk_audit.gd")
+const Place := preload("res://citadel/cd_place.gd")
 const FINE := 0.125
 const MOST := 1200000
 ## passages that take their time: how far one walks in them
@@ -17,6 +18,7 @@ var rooms := {}      # id -> its record in the plan, of the zones that are built
 var links: Array = []      # [link, side in its first room, side in its second]
 var ways := {}      # no. in `links` -> the way through it, found on the fine grid
 var fine_ways := 0
+var down := false      # down the steps to the road as well (the residents' ways end at the lake porch: cd_steps.gd has its own)
 
 
 func setup(host: Node, built: Dictionary) -> void:
@@ -25,7 +27,7 @@ func setup(host: Node, built: Dictionary) -> void:
 	a = Audit.new()
 	a.call("setup", space)
 	a.call("skip_moving", host)
-	a.set("inside", func(p: Vector3) -> bool: return within_walls(p))
+	a.set("inside", func(p: Vector3) -> bool: return within_walls(p) or down and Place.on_steps(p.x, p.z, 0.6))
 	for r: Dictionary in Plan.rooms():
 		if built.has(r["zone"]):
 			rooms[r["id"]] = r

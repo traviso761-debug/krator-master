@@ -285,6 +285,10 @@ func _process(_d: float) -> bool:
 			["gate", "cords", "cd_gate_names.gd", "knots", 117, "a hundred and seventeen", "the brown cord has as many knots as the text counts"],
 			["talar", "turned", "cd_evening.gd", "people", 87, "of the eighty-seven", "as many people wait on the wall as the text counts"],
 			["waiting", "cocoons", "cd_mulberry.gd", "lamps", 72, "there are seventy-two.", "there are as many cocoons in the tree as the text counts"],
+			["waiting", "robes", "cd_ushers.gd", "hung", 79, "seventy-nine of them", "as many robes hang over the ushers as the text counts"],
+			["waiting", "coats", "cd_ushers.gd", "bare", 9, "nine rods with nothing on them", "and as many rods are empty as coats hang on the pegs"],
+			["waiting", "quilts", "cd_ushers.gd", "winters", 56, "fifty-six winters", "the bedding is as many winters deep as the text counts"],
+			["waiting", "quilts", "cd_ushers.gd", "golds", 4, "four times there is gold", "with gold in it as often as the text says"],
 			["sultan", "mirrors", "cd_sultan_ante.gd", "mirrors", 1625, "one thousand six hundred and twenty-five", "there are as many mirrors over the antechamber as the text counts"],
 			["envoys", "horns", "cd_envoys_pass.gd", "count", 381, "three hundred and eighty-one", "as many horns come out of the envoys wall as the text counts"],
 			["land", "flights", "cd_andenes.gd", "flights", 20, "twenty flights", "the gardeners' stair has as many flights as the text counts"],
@@ -296,6 +300,19 @@ func _process(_d: float) -> bool:
 	if ids.has("waiting"):
 		var rows: Array = (load("res://citadel/cd_silver.gd") as GDScript).get_script_constant_map()["SPOONS"]
 		var e := str(Words.entry("waiting", "waiting.silver"))
+		var beds: Array = (load("res://citadel/cd_ushers.gd") as GDScript).get_script_constant_map()["WINTERS"]
+		var hall: Array = (load("res://citadel/cd_z_decree.gd") as GDScript).get_script_constant_map()["REIGNS"]
+		var wrong: Array = []
+		var j := hall.size() - 1      # (the last of them is where the wall ends: a hundred and ninety-four years)
+		for i in beds.size():
+			if beds[i][0] == "bed.gold":
+				j -= 1
+				var years := (float(hall[-1][0]) - float(hall[j][0])) * 194.0 / float(hall[-1][0])
+				if absf(years - (i + 1)) > 0.6:
+					wrong.append("gold lies %d winters down, and that reign began %.1f years ago" % [i + 1, years])
+				if i + 1 < beds.size() and not str(beds[i + 1][0]).begins_with("da.#1") and not str(beds[i + 1][0]).begins_with("da.#2"):
+					wrong.append("no black under the gold %d winters down" % (i + 1))
+		ok("in the bedding the reigns are as long as in the hall", wrong)
 		ok("the silver book has as many spoons as hang there", [] if int(rows[0]) * int(rows[1]) * 2 == 4242 and e.contains("4,242") else ["%s hang there; the book says: %s" % [rows, e.left(200)]])
 	print("%d passed, %d failed (%.1f s)" % [passed, failed, (Time.get_ticks_msec() - t0) * 0.001])
 	Words.here.clear()

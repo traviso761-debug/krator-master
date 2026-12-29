@@ -260,6 +260,7 @@ static func _prints(z: Node3D) -> void:
 	for q: Array in [[44.72, -4.02], [44.72, -3.06], [45.5, -4.02], [45.5, -3.06]]:
 		_dent(k, foot, Transform3D(Basis(Vector3.UP, 0.1), Vector3(q[0], 0.0, q[1])), 900 + int(float(q[0]) * 7.0 + float(q[1]) * 11.0), 0.019, 0.045)
 	z.thing({"id": "upper.prints", "p": Vector3(3.4, 0.1, -3.5), "kind": "look", "reach": 3.0})
+	z.thing({"id": "upper.bay", "p": Vector3(0.0, 6.6, -6.9), "kind": "look", "reach": 8.0})      # (what is drawn of it is the shells': cd_bay.gd)
 	z.thing({"id": "upper.chair", "p": Vector3(45.1, 0.1, -3.5), "kind": "look", "reach": 2.6})
 
 

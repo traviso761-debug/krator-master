@@ -302,6 +302,38 @@ static func _hall(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ the west wing: where one waits
+## what is open in its roof over the ushers' robes, and over the bedding of the house (cd_ushers.gd)
+static var SLITS := [Cd.rect2(-34.72, 112.5, -32.88, 122.5), Cd.rect2(-30.02, 112.5, -28.18, 122.5), Cd.rect2(-25.32, 112.5, -23.48, 122.5), Cd.rect2(-36.6, 126.15, -21.6, 127.15)]
+
+
+## over a slit in that roof a long low ridge of frosted glass between two kerbs
+static func _ridge(z: Node3D, hole: PackedVector2Array) -> void:
+	var k: Cd = z.k
+	var c := (hole[0] + hole[2]) * 0.5
+	var e := (hole[2] - hole[0]).abs() * 0.5
+	var a := minf(e.x, e.y) + 0.04      # half as wide
+	var l := maxf(e.x, e.y) + 0.04      # half as long
+	var up := a * 0.62
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5) if e.x > e.y else Basis.IDENTITY, Vector3(c.x, 0.0, c.y)))
+	for s: float in [-1.0, 1.0]:
+		k.bx("cal", s * (a + 0.08) - 0.10, 12.38, -l - 0.18, s * (a + 0.08) + 0.10, 12.72, l + 0.18, 0.02)
+		k.bx("cal", -a + 0.02, 12.38, s * (l + 0.10) - 0.08, a - 0.02, 12.72, s * (l + 0.10) + 0.08, 0.02)
+		k.face("rf.pb", PackedVector3Array([Vector3(-a - 0.06, 12.72, s * (l + 0.02)), Vector3(a + 0.06, 12.72, s * (l + 0.02)), Vector3(0.0, 12.72 + up, s * (l + 0.02))]), Vector3(0, 0, s))
+	var n := maxi(4, roundi(l * 2.0 / 0.86))
+	for j in n:
+		var za := -l + l * 2.0 * j / n
+		var zb := za + l * 2.0 / n
+		for s: float in [-1.0, 1.0]:
+			k.quad("gl.frost.o", Vector3(s * (a + 0.06), 12.72, za), Vector3(s * (a + 0.06), 12.72, zb), Vector3(0.0, 12.72 + up, zb), Vector3(0.0, 12.72 + up, za), Vector3(s * 0.5, 0.86, 0))
+	for j in n + 1:
+		var zz := -l + l * 2.0 * j / n
+		k.tube("rf.pb", PackedVector3Array([Vector3(-a - 0.07, 12.71, zz), Vector3(0.0, 12.735 + up, zz), Vector3(a + 0.07, 12.71, zz)]), 0.028, 6)
+	k.tube("rf.pb", PackedVector3Array([Vector3(0.0, 12.74 + up, -l - 0.06), Vector3(0.0, 12.74 + up, l + 0.06)]), 0.055, 8, true)
+	k.sol_box(-a - 0.2, 12.3, -l - 0.2, a + 0.2, 13.1, l + 0.2)
+	k.pop()
+	z.cast_only.append([Transform3D(Basis.IDENTITY, Vector3(c.x, 12.42, c.y)), Vector3(e.x * 2.0 + 0.4, 0.06, e.y * 2.0 + 0.4)])
+
+
 static func _west(z: Node3D) -> void:
 	var k: Cd = z.k
 	# the front on the terrace: white and quiet, two rows of windows under their cloths
@@ -310,7 +342,9 @@ static func _west(z: Node3D) -> void:
 		up.append(Shell.window(-(x + 38.5), 5.0, 1.15, 1.8))
 	for x: float in [-45.4, -40.4, -35.4]:
 		up.append(Shell.window(-(x + 38.5), 1.7, 1.15, 1.9))
-	Shell.block(z, Cd.rect2(-58.5, 109.5, -18.5, 163.0), F, 13.0, WHITE, {0: up}, {"skip": [1], "from": {2: 10.9, 3: 10.5}, "brow": "wh", "solid": true, "wells": [Cd.rect2(-37.9, 151.0, -19.0, 162.4), Cd.rect2(-22.36, 138.2, -20.6, 150.0)]})      # (the stair in the tree goes up through it, under the higher roof; and the silver room has its day from a slit)
+	Shell.block(z, Cd.rect2(-58.5, 109.5, -18.5, 163.0), F, 13.0, WHITE, {0: up}, {"skip": [1], "from": {2: 10.9, 3: 10.5}, "brow": "wh", "solid": true, "wells": [Cd.rect2(-37.9, 151.0, -19.0, 162.4), Cd.rect2(-22.36, 138.2, -20.6, 150.0)] + SLITS})
+	for q: PackedVector2Array in SLITS:
+		_ridge(z, q)      # (the stair in the tree goes up through it, under the higher roof; and the silver room has its day from a slit)
 	Shell.block(z, Cd.rect2(-38.3, 150.6, -18.5, 163.1), 11.8, 17.4, WHITE.merged({"foot": []}, true), {}, {"skip": [1], "gold": "gilt"})
 	# over the slit a long low ridge of frosted glass between two kerbs
 	for x: float in [-22.45, -20.62]:

@@ -262,7 +262,7 @@ func _dye(i: int, look: Dictionary) -> void:
 		if e.is_empty():
 			continue
 		var c: Color = e[0]
-		row.set_pixel(k, i, Color(c.r, c.g, c.b, float(names.get(e[1], 0))))
+		row.set_pixel(k, i, Color(c.r, c.g, c.b, float(names.get(e[1], 0)) + (0.4 * float(e[2]) if e.size() > 2 else 0.0)))      # (what comes after the point: how stained)
 	_late = true
 
 

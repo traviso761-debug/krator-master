@@ -490,6 +490,7 @@ static func _front(z: Node3D, k: Cd, n: int) -> void:
 			k.sol_box(minf(s * q.x, s * q.y), c - 0.6, z0(n + 1), maxf(s * q.x, s * q.y), m, z0(n + 1) + 1.05)
 		k.sol_box(s * SEAT - 0.81, c + 2.3, z0(n + 1), s * SEAT + 0.81, m, z0(n + 1) + 1.05)
 		k.sol_box(s * SEAT - 0.9, c - 0.6, z0(n + 1) + 1.05, s * SEAT + 0.9, m, z0(n + 1) + 1.45)
+		k.sol_box(s * SEAT - 0.81, c - 0.6, z0(n + 1), s * SEAT + 0.81, c, z0(n + 1) + 1.05)      # (and its floor: one's feet are in there too)
 
 
 ## how high the town's ground lies there

@@ -492,7 +492,7 @@ static func _galleries(z: Node3D, k: Cd) -> void:
 		_dark(z, fr, 44.0, 5.0, ops)
 		for op: Dictionary in ops:
 			if op.get("day", false):
-				z.area(fr * Vector3(op["s"], 2.7, 0.10), fr.basis.z, 2.3, 2.8, Color(0.93, 0.97, 1.0), 1.5, 26.0, {"role": "day", "spec": 0.2, "fog": 0.0})
+				z.area(fr * Vector3(op["s"], 2.7, 0.10), fr.basis.z, 2.3, 2.8, Color(0.93, 0.97, 1.0), 1.5, 26.0, {"role": "day", "spec": 0.0, "fog": 0.0})      # (its own gleam would be a white square on the black floor, and no window's)
 		var r := {"poly": fl, "y": GAL, "h": 5.0, "c": v2(s * 14.0, 0)}
 		Rooms.ceiling(z, r, fl, GAL + 5.0, {"k": "beams", "beam": "beam.k", "board": "wd.#743523", "gold": "iron", "bracket": "beam.k", "gap": 1.1, "w": 0.18, "h": 0.24})
 		for e: float in [-1.0, 1.0]:      # the galleries' two ends

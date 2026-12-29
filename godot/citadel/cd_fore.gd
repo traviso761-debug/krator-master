@@ -486,4 +486,4 @@ static func _basin(z: Node3D, k: Cd, s: float, y1: float) -> void:
 					continue
 				k.put("apricots", Transform3D(Basis(Vector3.UP, PI * float((i + j) % 2)), Vector3(-0.29 + 0.58 * i, 0.012, -0.83 + 0.332 * j)))
 		k.pop()
-	z.thing({"id": "fore.dry", "p": Vector3(11.9, -29.6, -41.6), "kind": "look", "reach": 4.0})
+	z.thing({"id": "fore.dry", "p": Vector3(11.9, -29.6, -41.6), "kind": "look", "reach": 6.0})

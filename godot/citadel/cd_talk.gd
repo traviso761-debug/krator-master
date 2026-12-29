@@ -494,6 +494,7 @@ const SAY := {
 	"linen": [
 		["@under.linen.fold", "“Take the other end,” she says, and I do, and walk up to her, and away again. “You have done this before.” With my mother, I say."],
 		["@under.linen.lines", "“We know who has slept badly,” she says. “We iron it flat.”"],
+		["@waiting.stair", "“The gold ones weigh the most,” she says. “Nobody has ever slept under one. They are for the pile.”"],
 		["@under.linen.press", "“It is longer than my street,” she says of the table cloth, “and I have never sat at it.”"],
 		["", "“Lavender for the guests, quince for the ladies, and for him nothing,” she says. “He sneezes.”"],
 	],

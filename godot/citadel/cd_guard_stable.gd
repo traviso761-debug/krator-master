@@ -377,7 +377,7 @@ static func _beasts(z: Node3D) -> void:
 				w.tube("horn", line, float(s[1]), 5, true)
 		var body: Node3D = z.mover("Dome%d" % i, w, fr)
 		var h := Cd.new()
-		Beast.head(h, skins[i % 3], "le.#5f381c", asleep)
+		Beast.head(h, skins[i % 3], "le.#3f2616", asleep)
 		var neck := Vector3(0, RIM + 0.10, R.z - 0.02)
 		var head: Node3D = z.mover("Head%d" % i, h, fr * Transform3D(Basis.IDENTITY, neck))
 		list.append([body, head, i * 1.37, not asleep and not out, asleep, fr, neck])

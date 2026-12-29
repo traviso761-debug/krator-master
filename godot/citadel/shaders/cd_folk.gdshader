@@ -145,6 +145,23 @@ void fragment() {
 		} else {
 			ALBEDO = c * dye.rgb * (r.y > 0.5 ? 1.0 : 2.0);
 		}
+		// what a day at a hearth does to an apron: hands wiped down it, what has boiled over, and flour
+		float soiled = clamp((dye.a - float(s)) * 2.5, 0.0, 1.0);
+		if (soiled > 0.02) {
+			vec2 p = UV + vec2(who * 3.71, who * 5.33);
+			float a = grain(p * 7.0);
+			float b = grain(p * 19.0 + 7.0);
+			float f = grain(p * 58.0 + 3.0);
+			float fine = 1.0 - smoothstep(3.0, 9.0, -VERTEX.z);
+			float wiped = smoothstep(0.50, 0.82, grain(vec2(p.x * 9.0 + 3.0, p.y * 3.4)) * 0.72 + b * 0.28) * smoothstep(0.62, 0.74, low) * smoothstep(1.16, 1.00, low);
+			float spots = smoothstep(0.62, 0.72, a * 0.56 + b * 0.36 + (f - 0.5) * 0.10 * fine + 0.04);
+			float rim = spots * (1.0 - smoothstep(0.70, 0.78, a * 0.56 + b * 0.36 + 0.04));
+			vec3 pot = mix(vec3(0.62, 0.27, 0.10), vec3(0.74, 0.50, 0.12), step(0.5, fract(who * 0.37 + floor(p.x * 3.0) * 0.61 + floor(p.y * 3.0) * 0.29)));
+			ALBEDO *= mix(vec3(1.0), vec3(0.50, 0.42, 0.33), wiped * 0.75 * soiled);
+			ALBEDO *= mix(vec3(1.0), pot * (1.0 - 0.35 * rim), spots * 0.66 * soiled);
+			rough = mix(rough, rough * 0.72, spots * soiled);
+			ALBEDO = mix(ALBEDO, vec3(0.62, 0.57, 0.47), smoothstep(0.50, 0.92, grain(p * 6.0 + 31.0) * 0.75 + f * 0.25) * 0.34 * soiled);
+		}
 		// what a day and a floor do to a hem
 		float dust = slot > 21 ? 0.0 : smoothstep(0.42, 0.06, low) * 0.22;
 		ALBEDO = mix(ALBEDO, vec3(0.20, 0.17, 0.135), dust);

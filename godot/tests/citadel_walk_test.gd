@@ -16,7 +16,10 @@ const EDGES := [["chasm", -15.4, 18.0, 9.2, 24.0, "the trunk over the Chasm: a h
 	["chasm", -13.0, 50.0, 4.0, 60.0, "the pool's own brim: whoever steps over it stands in water"]]
 ## where one does go out, in the grounds' axes: beyond these the visitor is on the road
 const OUT := {"the Gate of Loads and its road": Rect2(158.0, 246.0, 32.0, 18.0), "the hay gate and its road": Rect2(-238.0, 181.0, 26.0, 32.0),
-	"the stair of the Golden Way, before the lowest porch": Rect2(-6.0, -48.0, 12.0, 10.0)}
+	"the gap in the western rail, half way down the steps": Rect2(-17.0, -76.0, 5.0, 12.0), "the gap in the eastern rail": Rect2(12.0, -76.0, 5.0, 12.0),
+	"the foot of the steps, and the road": Rect2(-15.0, -110.0, 30.0, 5.0)}
+## what stands out there, in the town and on its terraces: tests/citadel_hill_test.gd asks whether one can come near it
+const BEYOND := ["land.share", "land.flights", "land.white", "land.drum", "land.silks"]
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -63,6 +66,7 @@ func _physics_process(_dt: float) -> bool:
 		return false
 	var built: Dictionary = host.get("zones")
 	f = Floors.new()
+	f.set("down", built.has("land"))
 	f.call("setup", host, built)
 	a = f.get("a")
 	var t := Time.get_ticks_msec()
@@ -224,6 +228,8 @@ func _things() -> void:
 	for id: String in zones:
 		var z: Node3D = zones[id]
 		for u: Dictionary in z.get("uses"):
+			if BEYOND.has(u.get("id", "")):
+				continue
 			many += 1
 			var own: Vector3 = u["p"] if not u.has("rides") else (u["rides"] as Node3D).transform * (u["own"] as Vector3)
 			var p: Vector3 = z.transform * own

@@ -139,7 +139,7 @@ const PEOPLE := [
 		"*": "8 EAT @harem.valide; 9 REST harem.valide.seat; 11.20 FREE harem.winter.chairs; 12.40 EAT @harem.valide; 13.40 REST harem.valide.seat; 16.20 FREE harem.court; 18.40 EAT @harem.valide; 19.40 REST harem.valide.seat; 21.30 SLEEP",
 		"2": "8 EAT @harem.valide; 9 REST harem.valide.seat; 12.20 EAT @harem.valide; 18.10 REST harem.valide.seat; 19.10 EAT @harem.valide; 20 FREE harem.night.beans; 21.50 SLEEP",
 		"5": "8 EAT @harem.valide; 9 REST harem.valide.seat; 12.40 EAT @harem.valide; 13.40 REST; 24.20 SLEEP"}],
-	["maid.night", "the Valide's own maid", 1, "f", "maid", "harem.night", "harem", 0.2, {
+	["maid.night", "the Valide's own maid", 1, "f", "maid.val", "harem.night", "harem", 0.2, {
 		"*": "6 EAT; 6.50 WORK harem.night+harem.valide*60; 12 EAT; 13 WORK harem.valide; 16.30 FREE harem.court; 18 EAT; 18.50 WORK harem.valide; 21.40 SLEEP", "5": "6 EAT; 6.50 WORK harem.night+harem.valide*60; 12 EAT; 13 WORK harem.valide; 24.20 SLEEP"}],
 	["consort.first", "the first consort", 1, "f", "consort", "harem.first", "harem", 0.0, {
 		"*": "8.10 EAT; 9.10 FREE harem.first+harem.court.dice+harem.winter; 12.40 EAT; 13.40 FREE harem.first; 16 FREE harem.court.dice+harem.winter+night.nooks; 18.40 EAT; 19.40 FREE harem.first; 21.50 SLEEP",
@@ -154,7 +154,7 @@ const PEOPLE := [
 	["lodge", "a chamberlain of the lodge", 2, "f", "lady", "harem.lodge", "harem", 0.2, {
 		"*": "5.50 EAT; 6.40 WORK harem.lodge.desk; 11.50 EAT; 12.50 WORK harem.lodge+harem.golden*60; 17 FREE harem.court; 18.10 EAT; 19 WORK harem.lodge.desk; 22.10 SLEEP",
 		"5": "5.50 EAT; 6.40 WORK harem.lodge.desk; 11.50 EAT; 12.50 WORK harem.lodge; 24.20 SLEEP"}],
-	["maid.lodge", "a maid of the household", 2, "f", "maid", "harem.lodge", "harem", 0.4, {
+	["maid.lodge", "a maid of the household", 2, "f", "maid.val", "harem.lodge", "harem", 0.4, {
 		"*": "5.30 EAT; 6.20 WORK harem.first+harem.second+harem.valide*50; 11.40 EAT; 12.40 WORK harem.lodge+harem.night+harem.princes*50; 17 FREE harem.court+harem.winter; 18.10 EAT; 19 WORK harem.lodge; 21.30 SLEEP"}],
 	["mistress", "the mistress of music", 1, "f", "musician", "harem.school", "harem", 0.2, {
 		"*": "7 EAT; 8.10 WORK harem.school.mistress; 12.10 EAT; 13.10 WORK harem.school.mistress; 16.50 FREE harem.court+harem.winter; 18.20 EAT; 19.10 FREE harem.school.music; 21.20 SLEEP", "5": "7 EAT; 8.10 WORK harem.school.mistress; 12.10 EAT; 13.10 REST; 24.20 SLEEP",
@@ -219,7 +219,7 @@ const PEOPLE := [
 	["housekeeper", "the housekeeper", 1, "f", "maid", "under.women", "hall", 0.2, {
 		"*": "5.30 PACK; 6.20 WORK under.linen.keeper; 11.40 EAT; 13 WORK spine.mend+under.linen.keeper*90; 17.10 EAT; 18.40 FREE ~women; 21 SLEEP"}],
 	["linen", "a maid of the linen", 5, "f", "maid", "under.women", "hall", 0.5, {
-		"*": "5.30 PACK; 6.20 WORK under.linen.fold+under.linen.press+under.linen.lines*60; 11.30 EAT; 13 WORK under.linen.fold+under.linen.walls+under.linen.press*60; 16.40 EAT; 18.20 FREE ~women; 20.50 SLEEP",
+		"*": "5.30 PACK; 6.20 WORK under.linen.fold+under.linen.press+waiting.stair+under.linen.lines*60; 11.30 EAT; 13 WORK under.linen.fold+waiting.stair+under.linen.walls+under.linen.press*60; 16.40 EAT; 18.20 FREE ~women; 20.50 SLEEP",
 		"6": "6.30 PACK; 7.40 FREE ~women; 11.30 EAT; 13 FREE ~out; 17 EAT; 18.40 FREE ~women; 20.50 SLEEP"}],
 	["seamstress", "a seamstress", 3, "f", "maid", "under.women", "hall", 0.2, {
 		"*": "6.30 PACK; 7.20 WORK under.women.sewing; 11.50 EAT; 13.10 WORK under.women.sewing; 17 EAT; 18.20 FREE ~women; 21 SLEEP", "6": "7 PACK; 8 FREE ~women; 11.50 EAT; 13 FREE ~out; 17 EAT; 18.40 FREE ~women; 21 SLEEP"}],
@@ -314,7 +314,7 @@ const PEOPLE := [
 		"*": "6.40 EAT; 7.30 SLEEP; 15.30 FREE envoys.god+envoys.porch; 18.40 EAT; 19.40 FREE envoys.hall+rills.walk; 22 FREE night.walk+night.nooks+rills.walk; 25.30 FREE forest.lie+envoys.porch+rills.benches; 29 FREE envoys.porch", "5": "6.40 EAT; 7.30 SLEEP; 15.30 FREE envoys.porch; 16.50 EAT; 25.20 FREE envoys.porch+rills.benches; 29 FREE envoys.porch"}],
 	["guest.voth", "from Voth, about a matter of spoons", 2, "", "envoy", "envoys.voth", "envoys", 0.0, {
 		"*": "7.20 EAT; 8.30 FREE envoys.voth; 10.20 FREE waiting.tile+waiting.cabinet; 12.30 EAT; 13.40 FREE envoys.voth; 14.50 FREE rills.benches+envoys.hall; 15.40 FREE night.walk+court.iwan.w; 18.40 EAT; 19.40 FREE envoys.voth+envoys.hall; 22 SLEEP", "5": "7.30 EAT; 8.40 FREE envoys.voth; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
-	["housefolk", "of the Envoys' house", 4, "", "maid", "envoys.back", "envoys", 0.4, {
+	["housefolk", "of the Envoys' house", 4, "", "maid.env", "envoys.back", "envoys", 0.4, {
 		"*": "5.10 EAT; 5.50 WORK envoys.sand+envoys.pantry+envoys.pot*60; 11.30 EAT; 12.20 WORK envoys.horns+envoys.pantry+envoys.hall*60; 16 FREE envoys.porch+rills.benches; 18 EAT; 18.40 WORK envoys.horns+envoys.pantry; 20.40 SLEEP"}],
 
 	# ------------------------------------------------ from the town, in at the gate in the morning and out at it before dark

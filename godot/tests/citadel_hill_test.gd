@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --path godot -s res://tests/citadel_hill_test.gd -- --no-gi --no-people --zones=land,walls,shells      (about a minute)
 const A := preload("res://citadel/cd_andenes.gd")
 const Place := preload("res://citadel/cd_place.gd")
+const Walk := preload("res://tests/citadel_walk_test.gd")
 const BAR := 1 << 24      # only the one who is not to get through runs into this
 
 var passed := 0
@@ -28,6 +29,7 @@ func _physics_process(_d: float) -> bool:
 		return false
 	if n == 6:
 		_rain()
+		_near()
 		_start()
 	return _climb()
 
@@ -63,6 +65,37 @@ func _rain() -> void:
 
 
 # ------------------------------------------------------------------ up all the stairs at once
+## what there is to be looked at out here: can somebody stand so that they reach it? (The steps themselves are the walk test's.)
+func _near() -> void:
+	var land: Node3D = (root.get_child(root.get_child_count() - 1).get("zones") as Dictionary)["land"]
+	var met := {}
+	for u: Dictionary in land.get("uses"):
+		if Walk.BEYOND.has(u.get("id", "")):
+			met[u["id"]] = _stands_by(land.transform * (u["p"] as Vector3), float(u.get("reach", 3.2)))
+	var not_: Array = Walk.BEYOND.filter(func(id: String) -> bool: return not met.get(id, false))
+	ok("whatever can be looked at on the hill (%d) has a place to stand before it" % Walk.BEYOND.size(), not_.is_empty(), ", ".join(not_))
+	ok("and what hangs ten metres up in the air has none", not _stands_by(Vector3(0.0, Place.WAY_FOOT.y + 12.0, -140.0), 3.2))
+
+
+func _stands_by(p: Vector3, far: float) -> bool:
+	var space := root.get_world_3d().direct_space_state
+	var body := CapsuleShape3D.new()
+	body.radius = 0.30
+	body.height = 1.70
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = body
+	for i in range(1, ceili(far / 0.4) + 1):
+		for j in 24:
+			var w := p + Vector3(cos(TAU * j / 24.0), 0, sin(TAU * j / 24.0)) * 0.4 * i
+			var h := space.intersect_ray(PhysicsRayQueryParameters3D.create(w + Vector3(0, 0.6, 0), w - Vector3(0, 4.0, 0)))
+			if h.is_empty() or (h["position"] as Vector3 + Vector3(0, 1.62, 0)).distance_to(p) > far:
+				continue
+			q.transform = Transform3D(Basis.IDENTITY, (h["position"] as Vector3) + Vector3(0, 0.97, 0))
+			if space.intersect_shape(q, 1).is_empty():
+				return true
+	return false
+
+
 func _start() -> void:
 	for b: int in A.stairs:
 		for q: Array in A.stairs[b]:

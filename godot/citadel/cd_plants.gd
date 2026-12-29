@@ -594,6 +594,7 @@ static func _by_lamplight(m: Variant) -> Variant:
 		return m
 	var own := (m as ShaderMaterial).duplicate() as ShaderMaterial
 	own.set_shader_parameter("lamp_light", true)
+	own.set_shader_parameter("leaf_edge_on", 0.17)      # (KRATOR 14: nor is a card seen that shows its edge)
 	return own
 
 

@@ -1,7 +1,7 @@
 # The Citadel of Erehwon (Godot)
 
 The Sultan of Xanadu's palace on its bluff over the lake: the palace itself, the Pleasure Dome, the household's court, the Grand Vizier's house, the bath, the
-ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,247 things a hand or an eye can do something with,
+ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,256 things a hand or an eye can do something with,
 333 people who live there or come up from the town, for a week, and begin again. `PLAN.md` says what it is and why, and what in it is a proposal (*(p)*): names, rites and numbers are,
 unless `LORE.md` has them.
 
@@ -64,7 +64,7 @@ A set that is only a pointer shows as white squares (a leaf) or as one plain col
 ```
 L="python3 tools/harness.py lock --lane auto --stall 90 -- godot --headless --path godot"
 $L -s res://tests/citadel_plan_test.gd                                                             # the plan, the water and the Song as data
-$L -s res://tests/citadel_walk_test.gd -- --no-gi --no-people                                      # a visitor's body in every room, at every thing, along every edge: two minutes, 8 GB
+$L -s res://tests/citadel_walk_test.gd -- --no-gi --no-people                                      # a visitor's body in every room, down the steps to the road, at every thing, along every edge: three minutes, 8 GB
 $L -s res://tests/citadel_doors_test.gd -- --no-gi --no-people                                     # every doorway has its door, it opens wide enough and shuts tight: two minutes
 $L -s res://tests/citadel_sound_test.gd -- --no-gi --sound                                         # every sound is played by something, comes by the doors, and each room has its echo: two minutes
 $L -s res://tests/citadel_words_test.gd                                                            # every thing has words, and what they name is there
@@ -73,7 +73,7 @@ $L -s res://tests/citadel_ways_test.gd -- --no-gi --no-people                   
 $L -s res://tests/citadel_sim_test.gd                                                              # a week lived: everybody where the plan wants them, fed and in bed; the Sultan carried
 $L -s res://tests/sim/town_audit.gd -- --town=citadel --days=7 --no-crowd --zones=none             # the rules every town of the game keeps
 $L -s res://tests/citadel_mount_test.gd -- --citadel --no-gi --zones=land,walls,shells,gate,court  # the seam with the open world
-$L -s res://tests/citadel_hill_test.gd -- --no-gi --no-people --zones=land,walls,shells            # the hill is solid wherever it is drawn, and every gardeners' stair on it can be climbed: a minute
+$L -s res://tests/citadel_hill_test.gd -- --no-gi --no-people --zones=land,walls,shells            # the hill is solid wherever it is drawn, every gardeners' stair on it can be climbed, and one can stand before all there is to look at: a minute
 ```
 
 ## Files
