@@ -148,4 +148,5 @@ func _go() -> void:
 		await process_frame
 	Things._all = {}
 	print("two_houses: %d passed, %d failed" % [passed, failed])
+	print("KTEST-END code=%d" % (1 if failed > 0 else 0))      # (the run's last word, for tools/harness.py and black_ninth/tools/check.py: the engine itself may stumble while it shuts down)
 	quit(1 if failed > 0 else 0)

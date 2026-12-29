@@ -33,6 +33,7 @@ const JOINTS := [
 	["s2", "shell", 8.0, [Vector3(-7.8, 16.6, -13.4)]],
 	["s4", "shell", 9.0, [Vector3(-9, 28.1, 14.4), Vector3(-1, 31.0, 14.4), Vector3(6, 35.1, 14.4)]],
 	["s4", "court", 9.0, [Vector3(-9, 28.1, 15.4), Vector3(-1, 31.0, 15.4), Vector3(6, 35.1, 15.4)]],
+	["s4", "course", 6.0, [Vector3(6, 35.1, 15.4)]],      # (from the stair's upper landing, into the same open yard)
 	["s4", "s5", 9.0, [Vector3(-1, 31.0, 14.4), Vector3(6, 35.1, 14.4), Vector3(10.9, 35.1, -10.9)]],      # (the last: where the house's own stair comes into the next lane)
 	["s5", "shell", 5.0, [Vector3(5.5, 35.1, 12.8)]],
 	["s5", "court", 5.0, [Vector3(5.5, 35.1, 12.8)]],
@@ -43,6 +44,7 @@ const JOINTS := [
 	["kora", "s2", 6.0, [Vector3(-11.6, 16.6, -9.9)]],
 	["s9", "court", 13.0, [Vector3(0, 66.6, 0)]],      # (to the end of the plank that goes out over the tiles)
 	["s9", "gorge", 13.0, [Vector3(0, 66.6, 0)]],      # (and the whole way one came is under it)
+	["s9", "course", 13.0, [Vector3(0, 66.6, 0)]],      # (its yard lies open to the sky east of the courts: without it one looks through the hill on to the plain's snow, forty metres under it)
 	["course", "kora", 14.0, [Vector3(25.6, 1.6, -19)]],
 	["kora", "course", 5.0, [Vector3(25.6, 1.6, -19)]],      # (its leaves are the kora's own, and shut till one is nearer than this)
 	["course", "dojo", 16.0, [Vector3(38, -2.9, 45)]],

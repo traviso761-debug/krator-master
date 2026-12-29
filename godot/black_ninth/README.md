@@ -2,7 +2,7 @@
 
 The Black Ninth's monastery in the Dry Hollow, as one walk: up a gorge between eight leaning giants, through a gate whose wheel should be turned the wrong way, across two
 courts, into a temple whose idol has its back to the door, and up a tower of nine storeys to the Shadow Abbot's table; and down, for whoever kneels on the cushion, to what the
-house stands on. 19 zones (the outside among them), 72 rooms, twelve traps, 247 things to do, 470 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
+house stands on. 19 zones (the outside among them), 72 rooms, twelve traps, 247 things to do, 473 to read or look at, 46 that hold something, and 118 residents and 33 visitors who keep a week of seven different days. `PLAN.md` says what it is and why; `NOTES.md` how it was
 made and what is still open; `DELTA.md` what the first critic said of it and what was done, with room for the second; the skill `.claude/skills/grand-interiors` is the method.
 
 **In one sentence:** a prism run backwards: eight colours go in at the gate, and black comes out at the top.

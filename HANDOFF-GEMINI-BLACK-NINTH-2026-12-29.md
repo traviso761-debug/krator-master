@@ -99,15 +99,17 @@ Write what you find into `NOTES.md` section 2, beside the counts of the software
    (the training hall took 1.35 times, the garden 1.33, the library 1.5), and one picture of it in the whole house settles it. Where it should show most: the temple (`22` to `26`), the passage of
    masks (`27` to `32`), the Mouth (`35` to `38`), the counting house (`45` to `48`), the sleepers (`59` to `62`), the white room (`68` to `70`), the vats (`84` to `86`), the cells (`93` to `97`). The boxes of `under` and `quarters` are made by `Beds.bounced` in `bn_beds.gd`,
    which has to hand the key on first.
-3. **These standard views have no picture of the second draft in the whole house** (most were seen in the one-room studio, without neighbours, sky or mirrors). Look at them first: the courts `11` `12` `13` `13b` `16` `19` `20`; the temple `21` `23` `24` `25` `26`; the Mouth `35` `37` `38` `38b` `40`;
-   the outside stair `54b` `54c`; the Abbot's rooms `70b` `71` `72` `73` `74` `76` `76b`; under the house `84b` `86b`; the Guest `89` `90` `91` `92`; the cells `94` `94b` `95`; the course `105` `106` `107` `107b` `108`.
+3. **These standard views have no picture of the second draft in the whole house** (most were seen in the one-room studio, without neighbours, sky or mirrors). Look at them first: the courts `11` `12` `13` `13b` `16` `19` `20`, and `01` `14` `15` for the mountains behind them, whose light is new; the temple `21` `23` `24` `25` `26`; the Mouth `35` `37` `38` `38b` `40`;
+   the outside stair `53` `54` `54b` `54c`; the Abbot's rooms `70b` `71` `72` `73` `74` `76` `76b`; under the house `84b` `86b`; the Guest `89` `90` `91` `92`; the cells `94` `94b` `95`; the course `105` `106` `107` `107b` `108`.
 4. **Things to look at with the pictures in hand:**
    - `23`, `24`: the Mouth's white wall shows behind the god's knees now, because the game draws that zone there. If it breaks his outline, hang something dark in that opening.
-   - `38b`: a small green glowing rectangle through the right eye. It is the kora's green cove, 35 m off. If it reads as a panel that does not belong there, shade it.
+   - `38b`: a small green glowing rectangle at the left, through the right eye: a stranger takes it for the sign over an emergency exit. It is the kora's green cove, 35 m off, over the head of the doorway beside the god. Hang a cloth or set a board before it there.
    - `76c` and `73`: the nave's roof with its two new gables and the two flat pieces beside the great front, from above.
    - `39`: a small orange spot on the bridge's ceiling; it is one lit panel of the passage's ceiling, seen through the doorway.
    - `54`: a quarter of the picture is black, with one hole of 5 %: the slate roofs under the garden's outside stair. They want an edge of light, not more of it.
    - `55` to `57`, `63`, `43`, `44`: their last light was reckoned from pictures on either side of it and never drawn as it stands (`critique/SECOND-DRAFT-upper-tower.md` 2, `...-lower-tower-and-school.md`).
+   - `76c` again: at dawn the goats' fold on the right is a black oval (28 of 255 beside 75); at noon the plain to the south-west is one even brown. `critique/SECOND-DRAFT-outside.md` has both with their numbers.
+   - `76c`, `54`: from the crown and from the outside stair's upper landing one looked through the hill, because the course's open yard was not drawn from there. It is now (`JOINTS` in `bn_plan.gd`, the last change of all): `sanctum/tools/open_below.py` finds the gap closed from the crown, and no picture has been taken since. Look that the yard is lit, and what it costs.
    - `89`: the cave's roof along the picture's upper edge is black, because no lamp reaches the rock there (5 % of the picture, over the rule). The lamp that would cure it stands with its numbers in `critique/SECOND-DRAFT-undercroft-quarters-deep.md`, "the next round", 1; it could not be looked at any more.
    - The porch: it lies in no box of bounced light. If its vault is flat on a card, it wants one.
    - The foot of the ninth storey's stair, and the white room's stair behind the ninth, whose landing has a stronger lamp now: no standard view shows either. Walk there.
@@ -155,7 +157,7 @@ No third critic. What is open after that is taste.
 
 - `DELTA.md`: section 2b, the two empty columns of sections 3 and 4, section 6. `NOTES.md`: a row in section 1, the table in section 2, what it taught. `README.md`: the counts (`sanctum/tools/weigh.gd`), if they changed.
 - What the skill did not know yet goes into `grand-interiors`, in all three copies (`.claude`, `.agents`, `.codex`; they must stay identical).
-- `main` (`d4b0dfd79` of 28 December) is not merged in yet. It has one conflict, `godot/krator/character/kchar_figure.gd`, `_scene()`: keep both sides (this branch's `mips` and `coat`, main's `LITE_TEX_PX` and the `lite` argument; `mips` goes first). It also brings a rework of the shared town sim, so both houses' `sim` and `audit` tests have to run again afterwards.
+- `main` (`d4b0dfd79` of 28 December) is merged in. Its one conflict, `KCharFigure._scene()`, keeps both sides: this house's `mips` goes first, then main's cap of 512 px for crowds. All twelve of the house's tests are green on the merged state (`check.py <folder> house`: walk 182, residents 35, town audit 25). **Not finished on it: the Sanctum's own seven (`check.py <folder> sanctum`). Run them first of all.**
 - Commit with `python tools/commit.py -F msg.txt`, explicit paths only, never `.uid` or `.import` files. Report to the owner; the merge into `main` is the integration session's.
 
 ## What must stay as it is
