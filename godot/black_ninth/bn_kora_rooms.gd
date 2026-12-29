@@ -301,12 +301,15 @@ static func bench(z: Node3D, k: Kit, xf: Transform3D) -> void:
 		k.push(Transform3D(Basis(Vector3.UP, a * 3.0) * Basis(Vector3.RIGHT, 0.4 * P.h1(j, 77)), W(cos(a) * q * 1.4, 0.006, 1.55 + sin(a) * q)))
 		k.bx("n.pale", -0.02, -0.001, -0.007, 0.02, 0.001, 0.007, 0.0)
 		k.pop()
+	_shavings(k, W(-0.1, 0, 1.55), 1.9, 96, 0)      # he sweeps on the ninth day
+	_shavings(k, W(0.35, 0, -0.35), 1.7, 34, 200)
 	k.put(P.stool(k), k.at(W(-0.1, 0, 1.75)))
 	# the lamp hangs from the beam on a hook he can move
 	var lamp := P.hanglamp(k, 0.20, 2.65)
 	k.shadeless(lamp)
 	k.put(lamp, k.at(W(-0.1, 1.86, 0.62)))
-	z.call("omni", xf * W(-0.1, 1.80, 0.62), WARM, 3.4, 8.5, {"shadow": true, "cube": true, "att": 1.0, "fog": 0.35, "spec": 0.2, "bias": 0.03, "name": "Bench"})
+	var over: Light3D = z.call("omni", xf * W(-0.1, 1.80, 0.62), WARM, 3.4, 8.5, {"shadow": true, "cube": true, "att": 1.0, "fog": 0.35, "spec": 0.12, "bias": 0.03, "size": 0.09, "name": "Bench"})
+	over.shadow_opacity = 0.80      # (four pale walls throw back more than the engine's coarse bounce brings under a table)
 	# the wall behind him
 	k.push(k.at(W(0, 0, HW), PI))
 	for r in 4:
@@ -509,3 +512,27 @@ static func _hank(k: Kit, kind: int) -> String:
 			p.tube(key, pts, PackedFloat32Array([0.008, 0.012, 0.014, 0.014, 0.012, 0.008, 0.002]), 5)
 		p.lathe("n.rope", PackedVector2Array([V(0.026, -0.055), V(0.032, -0.045), V(0.026, -0.035)]), 9)
 	return nm
+
+
+## what a plane and a crooked knife leave on a floor: curls of pale wood, thick about a place and thin at its edge, some of them long ones
+static func _shavings(k: Kit, mid: Vector3, r: float, n: int, seed: int) -> void:
+	for kind in 3:
+		var nm := "shaving%d" % kind
+		if k.has_part(nm):
+			continue
+		var q := k.part(nm, 16.0)
+		var rows: Array = []
+		var turns: float = [1.4, 2.3, 0.8][kind]
+		for j in 15:
+			var t := j / 14.0
+			var a := t * turns * TAU
+			var rad := lerpf(0.017, 0.007 + 0.004 * kind, t)
+			var x := (t - 0.5) * (0.030 + 0.022 * kind)      # (it runs out sideways as it curls)
+			var c := Vector3(x, 0.017 - rad * cos(a), rad * sin(a))
+			rows.append(PackedVector3Array([c + Vector3(-0.0085, 0, 0), c + Vector3(0.0085, 0, 0)]))
+		q.sheet("n.pale", rows, false, 1.0, true)
+	for j in n:
+		var a := P.h1(j + seed, 901) * TAU
+		var q := r * pow(P.h1(j + seed, 902), 0.75)
+		var at := mid + Vector3(cos(a) * q, 0.004, sin(a) * q * 0.8)
+		k.put("shaving%d" % ((j * 7 + seed) % 3), Transform3D(Basis(Vector3.UP, P.h1(j + seed, 903) * TAU) * Basis(Vector3.BACK, 0.5 * (P.h1(j + seed, 904) - 0.5)).scaled(Vector3.ONE * (0.8 + 0.9 * P.h1(j + seed, 905))), at))

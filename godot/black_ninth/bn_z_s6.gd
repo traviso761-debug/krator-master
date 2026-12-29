@@ -123,7 +123,7 @@ const NOTES := [
 ]
 
 const LINES := {      # what is outlined for these, by the names of what moves here (no box finds it)
-	"climb the ladder": ["Ladder6"], "look at the stone": ["Weight6"],
+	"climb the ladder": ["Ladder6"], "stone6": ["Weight6"],
 }
 
 const HINTS := {
@@ -165,7 +165,7 @@ static func h1(i: int, s := 0) -> float:
 
 static func materials(m: RefCounted) -> void:
 	People.materials(m)
-	BnMats.variant(m, "f.boardk", "f.sing", {"slab": Vector2(0.30, 4.4), "tint": "2a3342", "rough_mul": 0.30, "rough_add": 0.03, "vary": 0.22, "joint": 0.008})
+	BnMats.variant(m, "f.boardk", "f.sing", {"slab": Vector2(0.30, 4.4), "tint": "4c5c78", "rough_mul": 0.42, "rough_add": 0.03, "vary": 0.22, "joint": 0.008})
 	# the bare boards by the wall, and in them the way that twelve men go round
 	var way: Array = []
 	for q: Array in [[[7.65, -6.5], [7.62, -7.9], [-7.92, -7.98], [-7.94, 7.92], [4.8, 7.98], [5.6, 7.5]], [[5.7, 7.5], [7.3, 7.7], [8.0, 3.3]]]:
@@ -179,6 +179,8 @@ static func materials(m: RefCounted) -> void:
 	for q: Array in [["k.field6", 0.44, 1.65, 1.0], ["k.eave6", 0.42, 0.33, 0.2], ["k.sky6", 0.30, 1.75, 0.3], ["k.niche6", 0.80, 2.0, 1.0]]:
 		BnMats.variant(m, "k.blue", q[0], {"energy": q[1], "fall": q[2]})
 		((m.get("added") as Dictionary)[q[0]] as Dictionary)["e"] = float(q[1]) * (1.0 - exp(-float(q[2]))) / float(q[2]) * float(q[3])      # (what it gives to the room)
+	BnMats.variant(m, "n.ends", "n.ends6", {"dye": Vector3(0.020, 0.050, 0.170)})
+	BnMats.variant(m, "n.lac", "n.lac6", {"tint": "5a78c4", "gain": 5.0, "sat": 0.0, "spec": 0.35})      # (their black has blue in it: under this ceiling the common one is a hole wherever no lamp stands in it)
 	BnMats.variant(m, "n.reed", "n.mat6", {"tint": "a09a8c", "gain": 0.85, "sat": 0.35, "tile": 0.50})
 	BnMats.variant(m, "c.silk", "c.pillow6", {"tint": "b8b6ac", "gain": 0.80, "sat": 0.2, "tile": 0.50, "nscale": 0.6, "rough_mul": 1.0, "rough_add": 0.12, "spec": 0.14, "macro_k": 0.15})      # (raw silk, unprinted: canvas has patches on it, and one saw the same patch six times)
 	BnMats.page(m, "ticket6", V(0.15, 0.34), 7, 617, {})
@@ -212,16 +214,16 @@ static func _shell(k: Kit) -> void:
 	for q: Array in [[HOLE[0], HOLE[3] + 0.003, HOLE[2], HOLE[3] + 0.003, W(0, 0, -1)], [HOLE[0] - 0.003, HOLE[1], HOLE[0] - 0.003, HOLE[3], W(1, 0, 0)]]:      # (its fourth side is the lacquered block below)
 		k.quad("n.tar", W(q[0], -0.62, q[1]), W(q[2], -0.62, q[3]), W(q[2], 0.0, q[3]), W(q[0], 0.0, q[1]), q[4])
 	# a kerb and a rail round the well: on its west and south sides, and the wall is the east one
-	k.bx("n.lac", HOLE[0] - 0.08, 0.0, HOLE[1], HOLE[0], 0.07, HOLE[3] + 0.08, 0.008, "b")
-	k.bx("n.lac", HOLE[0] - 0.08, 0.0, HOLE[3], HOLE[2] + 0.02, 0.07, HOLE[3] + 0.08, 0.008, "b")
+	k.bx("n.lac6", HOLE[0] - 0.08, 0.0, HOLE[1], HOLE[0], 0.07, HOLE[3] + 0.08, 0.008, "b")
+	k.bx("n.lac6", HOLE[0] - 0.08, 0.0, HOLE[3], HOLE[2] + 0.02, 0.07, HOLE[3] + 0.08, 0.008, "b")
 	O.rail(k, V(HOLE[0] - 0.04, HOLE[1] + 0.05), V(HOLE[0] - 0.04, HOLE[3] + 0.04), 0.0, {"bay": 1.6})
 	O.rail(k, V(HOLE[0] - 0.04, HOLE[3] + 0.04), V(HOLE[2] + 0.22, HOLE[3] + 0.04), 0.0, {"bay": 1.8, "no_first": true})
-	k.sb("n.lac", HOLE[2] + 0.003, -0.62, HOLE[1], HALF, 0.07, HOLE[3], 0.008, "bes")
-	var o := {"at": V(0, 0), "revkey": "n.lac"}
+	k.sb("n.lac6", HOLE[2] + 0.003, -0.62, HOLE[1], HALF, 0.07, HOLE[3], 0.008, "bes")
+	var o := {"at": V(0, 0), "revkey": "n.lac6"}
 	var ops: Array = []
 	for x: float in SLITS:
 		ops.append({"s": x + HALF, "w": SW, "h": SH, "y": SY, "nosill": true, "shut": true})
-	k.wall("n.wash", V(-HALF, -HALF), V(HALF, -HALF), 0.12, 0.0, H + 0.1, ops, {"at": V(0, 0), "revkey": "n.lac", "solid": false})
+	k.wall("n.wash", V(-HALF, -HALF), V(HALF, -HALF), 0.12, 0.0, H + 0.1, ops, {"at": V(0, 0), "revkey": "n.lac6", "solid": false})
 	k.sol_box(-HALF - 0.4, 0.0, -HALF - 0.5, HALF + 0.4, H, -HALF)
 	k.wall("n.wash", V(-HALF, -HALF), V(-HALF, HALF), 0.5, 0.0, H + 0.1, [{"s": float(Way.door(6)["c"]) + HALF, "w": Way.DW + 0.02, "h": Way.DH + 0.01, "nosill": true}], o)
 	k.wall("n.wash", V(-HALF, HALF), V(HALF, HALF), 0.5, 0.0, H + 0.1, [{"s": HALF, "w": NICHE[0], "h": NICHE[1], "shut": true, "nosill": true}], o)
@@ -239,7 +241,7 @@ static func _slits(z: Node3D, k: Kit) -> void:
 			k.quad("n.lime", W(x + s * hw, SY + u, a), W(x + s * hw, SY + SLOPE, b), W(x + s * hw, SY + SH + SLOPE, b), W(x + s * hw, SY + SH + u, a), W(-s, 0, 0))
 		k.quad("n.lime", W(x - hw, SY + u, a), W(x + hw, SY + u, a), W(x + hw, SY + SLOPE, b), W(x - hw, SY + SLOPE, b), Vector3.UP)
 		k.quad("n.lime", W(x - hw, SY + SH + u, a), W(x + hw, SY + SH + u, a), W(x + hw, SY + SH + SLOPE, b), W(x - hw, SY + SH + SLOPE, b), Vector3.DOWN)
-		k.bx("n.lac", x - hw, SY - 0.001, -HALF - 0.11, x + hw, SY + u + 0.02, -HALF + 0.01, 0.0, "bew")
+		k.bx("n.lac6", x - hw, SY - 0.001, -HALF - 0.11, x + hw, SY + u + 0.02, -HALF + 0.01, 0.0, "bew")
 		k.quad("g.sky6", W(x - hw - 0.02, SY + SLOPE - 0.02, b + 0.01), W(x + hw + 0.02, SY + SLOPE - 0.02, b + 0.01), W(x + hw + 0.02, SY + SH + SLOPE + 0.02, b + 0.01), W(x - hw - 0.02, SY + SH + SLOPE + 0.02, b + 0.01), Vector3.BACK)
 		for y: float in [1.9, 2.9, 3.9]:
 			k.tube("n.iron", PackedVector3Array([W(x - hw, y + 0.9, b + 0.5), W(x + hw, y + 0.9, b + 0.5)]), 0.012, 6)
@@ -315,28 +317,31 @@ static func _order(k: Kit) -> void:
 			var gap := (i == 0 and b - a < 0.50) or (i == 1 and absf(mid - (HALF - pc)) < 0.1) or (i == 2 and absf(mid - HALF) < 0.1)
 			if gap:
 				if i == 0:
-					k.bx("n.lac", a, 0.0, 0.0, b, SY, 0.055, 0.0, "nbew")
+					k.bx("n.lac6", a, 0.0, 0.0, b, SY, 0.055, 0.0, "nbew")
 				elif i == 1:
-					k.bx("n.lac", a, 2.12, 0.0, b, 4.10, 0.05, 0.0, "nb")
+					k.bx("n.lac6", a, 2.12, 0.0, b, 4.10, 0.05, 0.0, "nb")
 				continue
-			k.bx("n.lac", a, 0.0, 0.0, b, 0.14, 0.060, 0.010, "nbew")
-			k.bx("n.lac", a, 0.14, 0.0, b, 0.86, 0.030, 0.0, "nbew")
+			k.bx("n.lac6", a, 0.0, 0.0, b, 0.14, 0.060, 0.010, "nbew")
+			k.bx("n.lac6", a, 0.14, 0.0, b, 0.86, 0.030, 0.0, "nbew")
+			if b - a > 0.5:      # (a panel to a bay, blue in a thread of gilt)
+				k.bx("n.giltb", a + 0.105, 0.222, 0.0, b - 0.105, 0.738, 0.036, 0.0, "nb")
+				k.bx("l.blue", a + 0.119, 0.236, 0.0, b - 0.119, 0.724, 0.041, 0.0, "nb")
 			k.bx("l.blue", a, 0.818, 0.0, b, 0.846, 0.040, 0.0, "nbew")
 			k.bx("n.giltb", a, 0.846, 0.0, b, 0.856, 0.038, 0.0, "nbew")
-			k.bx("n.lac", a, 0.86, 0.0, b, 0.925, 0.062, 0.010, "nbew")
-			k.quad("n.lac", W(a, 0.925, 0.004), W(b, 0.925, 0.004), W(b, 4.12, 0.004), W(a, 4.12, 0.004), Vector3.BACK)
+			k.bx("n.lac6", a, 0.86, 0.0, b, 0.925, 0.062, 0.010, "nbew")
+			k.quad("n.lac6", W(a, 0.925, 0.004), W(b, 0.925, 0.004), W(b, 4.12, 0.004), W(a, 4.12, 0.004), Vector3.BACK)
 			var w := b - a - 0.12
 			if w > 0.8:
 				k.put(_quilt(k), Transform3D(Basis.from_scale(W(w / 1.42, 1.0, 1.0)), W(a + 0.06, 0.965, 0.004)))
 		for x: float in posts:
-			k.bx("n.lac", x - 0.058, 0.0, 0.0, x + 0.058, 4.10, 0.078, 0.012, "nb")
+			k.bx("n.lac6", x - 0.058, 0.0, 0.0, x + 0.058, 4.10, 0.078, 0.012, "nb")
 			k.bx("n.giltb", x - 0.008, 0.93, 0.078, x + 0.008, 4.06, 0.083, 0.0, "nb")
 		if i == 2:
-			k.bx("n.lac", 0.0, 4.10, 0.0, L, 4.26, 0.10, 0.012, "nb")
+			k.bx("n.lac6", 0.0, 4.10, 0.0, L, 4.26, 0.10, 0.012, "nb")
 		else:
-			k.bx("n.lac", 0.0, 4.10, 0.0, L, 4.26, 0.10, 0.012, "nb")
+			k.bx("n.lac6", 0.0, 4.10, 0.0, L, 4.26, 0.10, 0.012, "nb")
 		k.pop()
-	O.eave(k, PackedVector2Array([V(-HALF, -HALF), V(-HALF, HALF), V(HALF, HALF), V(HALF, -HALF)]), 4.24, 0.66, {"at": V(0, 0), "closed": true, "boss": 1.8, "twig": "n.twigk", "tip": "l.blue"})
+	O.eave(k, PackedVector2Array([V(-HALF, -HALF), V(-HALF, HALF), V(HALF, HALF), V(HALF, -HALF)]), 4.24, 0.66, {"at": V(0, 0), "closed": true, "boss": 1.8, "twig": "n.ends6", "tip": "l.blue", "board": "n.lac6"})
 
 
 ## black beams, and twelve coffers between them: one to a man
@@ -355,12 +360,12 @@ static func _ceiling(k: Kit) -> void:
 	# what lies between the coffers: strips along x, and across in the rows
 	var cf := _coffers()
 	for q: Array in [[-6.9, -2.75, 6.9, -2.05], [-6.9, 2.05, 6.9, 2.75]]:
-		k.flat("n.lac", rect(q[0], q[1], q[2], q[3]), H, false)
+		k.flat("n.lac6", rect(q[0], q[1], q[2], q[3]), H, false)
 	for r: Array in [[-6.85, -2.75], [-2.05, 2.05]]:
 		for q: Array in [[-3.9, -3.3], [-0.3, 0.3], [3.3, 3.9]]:
-			k.flat("n.lac", rect(q[0], r[0], q[1], r[1]), H, false)
+			k.flat("n.lac6", rect(q[0], r[0], q[1], r[1]), H, false)
 	for q: Array in [[-3.9, 2.75, -3.3, 6.85], [-0.3, 2.75, 0.3, 6.85], [3.3, 2.75, 3.9, 6.85], [3.9, 5.25, 6.9, HATCH[1]], [3.9, HATCH[1], HATCH[0], HATCH[3]], [HATCH[2], HATCH[1], 6.9, HATCH[3]], [3.9, HATCH[3], 6.9, 6.85]]:
-		k.flat("n.lac", rect(q[0], q[1], q[2], q[3]), H, false)
+		k.flat("n.lac6", rect(q[0], q[1], q[2], q[3]), H, false)
 	# all round it, from the walls to the outermost beams, plaster: the lamps that light it stand on the eaves, where one does not see them
 	var o := HALF + 0.05
 	var f := HALF - 0.004
@@ -372,7 +377,7 @@ static func _ceiling(k: Kit) -> void:
 		k.panel("k.eave6", W(-f, 4.90, -f), W(f, 4.90, -f), W(f, H, -f), W(-f, H, -f), Vector3.BACK)
 		k.pop()
 	for q: Array in cf:
-		O.coffer(k, q[0], q[1], q[2], q[3], H, [[0.34, 0.20], [0.72, 0.38]], "k.blue", {"wheels": 1, "soffits": ["n.night", "n.lac"], "field": "n.lac", "petal": 0.985})
+		O.coffer(k, q[0], q[1], q[2], q[3], H, [[0.34, 0.20], [0.72, 0.38]], "k.blue", {"wheels": 1, "soffits": ["n.night", "n.lac6"], "field": "n.lac6", "petal": 0.985})
 		# (the men hang before a dim blue field, and are what it lacks. It is lit from the cove round it, and in its middle hardly at all)
 		var r := Rect2(q[0], q[1], float(q[2]) - float(q[0]), float(q[3]) - float(q[1])).grow(-0.72)
 		var n := minf(r.size.x, r.size.y) * 0.5
@@ -389,7 +394,7 @@ static func _ceiling(k: Kit) -> void:
 	for q: Array in [[HATCH[0], HATCH[1], HATCH[2], HATCH[1], W(0, 0, 1)], [HATCH[0], HATCH[3], HATCH[2], HATCH[3], W(0, 0, -1)], [HATCH[0], HATCH[1], HATCH[0], HATCH[3], W(1, 0, 0)], [HATCH[2], HATCH[1], HATCH[2], HATCH[3], W(-1, 0, 0)]]:
 		k.quad("n.tar", W(q[0], H - 0.01, q[1]), W(q[2], H - 0.01, q[3]), W(q[2], TOP - 0.60, q[3]), W(q[0], TOP - 0.60, q[1]), q[4])
 	for q: Array in [[HATCH[0] - 0.07, HATCH[1] - 0.07, HATCH[2] + 0.07, HATCH[1]], [HATCH[0] - 0.07, HATCH[3], HATCH[2] + 0.07, HATCH[3] + 0.07], [HATCH[0] - 0.07, HATCH[1], HATCH[0], HATCH[3]], [HATCH[2], HATCH[1], HATCH[2] + 0.07, HATCH[3]]]:
-		k.bx("n.lac", q[0], H - 0.05, q[1], q[2], H + 0.01, q[3], 0.006, "t")
+		k.bx("n.lac6", q[0], H - 0.05, q[1], q[2], H + 0.01, q[3], 0.006, "t")
 	k.band("n.giltb", rect(HATCH[0] - 0.030, HATCH[1] - 0.030, HATCH[2] + 0.030, HATCH[3] + 0.030), rect(HATCH[0] - 0.012, HATCH[1] - 0.012, HATCH[2] + 0.012, HATCH[3] + 0.012), H - 0.0512, false)
 	# the beams: three along, two across, one round the wall; the hooks are in them
 	for x: float in [-3.6, 0.0, 3.6]:
@@ -398,7 +403,7 @@ static func _ceiling(k: Kit) -> void:
 		O.beam(k, V(-HALF, zz), V(HALF, zz), H, H - LOW - 0.03, 0.30, {"hue": "blue", "bay": 1.8})
 	for zz: float in [-7.0, 7.0]:
 		for q: Array in ([[-HALF, HALF]] if zz < 0.0 else [[-HALF, HATCH[0] - 0.1], [HATCH[2] + 0.1, HALF]]):
-			k.bx("n.lac", q[0], LOW + 0.03, zz - 0.13, q[1], H, zz + 0.13, 0.012, "tew")
+			k.bx("n.lac6", q[0], LOW + 0.03, zz - 0.13, q[1], H, zz + 0.13, 0.012, "tew")
 
 
 # ------------------------------------------------------------------ the middle of the floor
@@ -661,13 +666,31 @@ static func _thing(k: Kit, what: String) -> void:
 static func _shrine(_z: Node3D, k: Kit) -> void:
 	var m: RefCounted = _z.get("mats")
 	k.push(Transform3D(Basis(Vector3.UP, PI), W(0, 0, HALF)))
-	O.niche(k, NICHE[0], NICHE[1], 1.30, {"back": "n.lac", "steps": 4})
+	O.niche(k, NICHE[0], NICHE[1], 1.30, {"back": "n.lac6", "steps": 4})
 	k.panel("k.niche6", W(-1.24, 1.55, -1.295), W(1.24, 1.55, -1.295), W(1.24, 3.05, -1.295), W(-1.24, 3.05, -1.295), Vector3.BACK)      # (its lamps are behind the pillow)
 	for s: float in [-1.0, 1.0]:
-		k.bx("n.lac", minf(s * 1.25, s * 1.44), 0.0, 0.0, maxf(s * 1.25, s * 1.44), 3.30, 0.11, 0.012, "nb")
+		k.bx("n.lac6", minf(s * 1.25, s * 1.44), 0.0, 0.0, maxf(s * 1.25, s * 1.44), 3.30, 0.11, 0.012, "nb")
 		k.bx("n.giltb", minf(s * 1.25, s * 1.275), 0.0, 0.11, maxf(s * 1.25, s * 1.275), 3.30, 0.122, 0.0, "nb")
-	k.bx("n.lac", -1.56, 3.30, 0.0, 1.56, 3.47, 0.14, 0.012, "n")
+	k.bx("n.lac6", -1.56, 3.30, 0.0, 1.56, 3.47, 0.14, 0.012, "n")
 	k.bx("n.giltb", -1.56, 3.35, 0.0, 1.56, 3.366, 0.148, 0.0, "ntb")
+	# over him the moon, as it goes in this house: the right-hand edge first to go, and the ninth is the night without one
+	k.bx("n.lac6", -1.39, 3.47, 0.0, 1.39, 4.11, 0.030, 0.0, "nb")
+	for y: float in [3.535, 4.035]:
+		k.bx("n.giltb", -1.36, y, 0.0, 1.36, y + 0.012, 0.0345, 0.0, "nb")
+	for j in 9:
+		var c := W(-1.16 + 0.29 * j, 3.791, 0.0)
+		k.lathe_z("n.giltb", c, 0.112, 0.036, 36)
+		k.lathe_z("n.tar" if j == 8 else "n.night", c, 0.104, 0.040, 36)
+		if j < 8:
+			var th := TAU * (j + 1) / 9.0
+			for i in 12:
+				var y0 := 0.100 * cos(PI * i / 12.0)
+				var y1 := 0.100 * cos(PI * (i + 1) / 12.0)
+				var q := PackedVector3Array()
+				for y: float in [y0, y1]:
+					var hw := sqrt(maxf(0.0, 0.0100 - y * y))
+					q.append_array([c + W(cos(th) * hw, y, 0.0415) if th < PI else c + W(-hw, y, 0.0415), c + W(hw, y, 0.0415) if th < PI else c + W(-cos(th) * hw, y, 0.0415)])
+				k.quad("n.bone", q[0], q[1], q[3], q[2], Vector3.BACK)
 	# he has been put to bed: his face back in a pillow, a smaller one to either side, the quilt up to his chin and the sheet turned down over it
 	k.put(Masks.mask(k, m, "sleeper", 0.62, {}), Transform3D(Basis(Vector3.RIGHT, -0.34), W(0, 1.76, -0.80)))
 	k.put(_pillow(k, 0), Transform3D(Basis(Vector3.RIGHT, -0.10), W(0, 1.84, -1.03)))
@@ -830,7 +853,11 @@ static func _nets(z: Node3D, k: Kit) -> void:
 			var hk := Transform3D(g.basis, W(g.origin.x, NET, g.origin.z)) * W(s * 2.05, 0, 0)
 			k.lathe_at("n.iron", V(hk.x, hk.z), PackedVector2Array([V(0.0, NET + 0.004), V(0.012, NET + 0.010), V(0.030, LOW + 0.012), V(0.030, LOW + 0.05), V(0.0, LOW + 0.05)]), 10)
 			k.tube("n.iron", PackedVector3Array([W(hk.x - 0.022, NET + 0.02, hk.z), W(hk.x - 0.018, NET - 0.022, hk.z), W(hk.x + 0.018, NET - 0.022, hk.z), W(hk.x + 0.022, NET + 0.02, hk.z)]), 0.006, 6)
-			k.bx("n.lac", hk.x - 0.10, LOW + 0.02, hk.z - 0.10, hk.x + 0.10, H, hk.z + 0.10, 0.008, "t")
+			if absf(absf(hk.x) - 3.6) < 0.12 or absf(hk.x) < 0.12 or absf(absf(hk.z) - 2.4) < 0.12 or absf(absf(hk.z) - 7.0) < 0.12 or absf(absf(hk.x) - 7.0) < 0.12:
+				k.bx("n.lac", hk.x - 0.10, LOW + 0.02, hk.z - 0.10, hk.x + 0.10, H, hk.z + 0.10, 0.008, "t")
+			else:      # (no beam to hold it: a rod, from a rosette under the ceiling)
+				k.lathe_at("n.iron", V(hk.x, hk.z), PackedVector2Array([V(0.0125, LOW + 0.03), V(0.0125, H - 0.034), V(0.026, H - 0.030)]), 10)
+				k.lathe_at("n.giltb", V(hk.x, hk.z), PackedVector2Array([V(0.0, H - 0.036), V(0.050, H - 0.034), V(0.078, H - 0.018), V(0.082, H + 0.002)]), 22)
 		var toe := g * (_leg(side) * TOE)
 		taut.append([toe, W(MEN[i][0], 0.035, MEN[i][1])])
 		k.put(_ring(k), k.at(W(MEN[i][0], 0.030 if _on_song(V(MEN[i][0], MEN[i][1])) else 0.0, MEN[i][1])))
@@ -1292,10 +1319,10 @@ static func _panel(z: Node3D, k: Kit) -> void:
 			for y: float in [0.25, 1.05, 1.85]:
 				q.bx("n.beam", -0.46, y, 0.0, 0.46, y + 0.09, 0.022, 0.003, "n")
 			return
-		q.quad("n.lac", W(-0.47, 0, 0.0), W(0.47, 0, 0.0), W(0.47, 2.085, 0.0), W(-0.47, 2.085, 0.0), Vector3.BACK)
-		q.bx("n.lac", -0.47, 0.0, 0.0, 0.47, 0.14, 0.055, 0.008, "nb")
+		q.quad("n.lac6", W(-0.47, 0, 0.0), W(0.47, 0, 0.0), W(0.47, 2.085, 0.0), W(-0.47, 2.085, 0.0), Vector3.BACK)
+		q.bx("n.lac6", -0.47, 0.0, 0.0, 0.47, 0.14, 0.055, 0.008, "nb")
 		q.bx("l.blue", -0.47, 0.818, 0.0, 0.47, 0.846, 0.036, 0.0, "nbew")
-		q.bx("n.lac", -0.47, 0.86, 0.0, 0.47, 0.925, 0.058, 0.008, "nb")
+		q.bx("n.lac6", -0.47, 0.86, 0.0, 0.47, 0.925, 0.058, 0.008, "nb")
 		var rows: Array = []
 		for r in 22:
 			var y := lerpf(2.06, 0.965, r / 21.0)
@@ -1326,6 +1353,10 @@ static func _light(z: Node3D, k: Kit) -> void:
 		z.call("lit", b, "night", 0.06)
 	# out of the coffers, hardly anything
 	z.call("area", W(0, 4.70, 0), Vector3.DOWN, 13.0, 13.0, Color(0.20, 0.36, 1.0), 0.030, 7.0, {"spec": 0.0, "fog": 0.0, "att": 0.4})
+	# ... and what the lit plaster over the eaves gives to the head of each wall: the twigs, the bosses in them, the upper third of the quilting
+	for j in 4:
+		var b := Basis(Vector3.UP, j * PI * 0.5)
+		z.call("area", b * W(0, 3.72, -HALF + 0.95), b * W(0, 0.42, -1.0).normalized(), 15.6, 0.30, Color(0.20, 0.36, 1.0), 0.30, 2.6, {"spec": 0.0, "fog": 0.0, "att": 0.5, "nogi": true, "name": "Head%d" % j})
 	# what falls through the hatch from the storey above: the way on, on the rungs, on the twelfth man's shoulder and on the mat under them
 	z.call("spot", W(5.6, TOP - 0.15, 6.60), W(5.64, 0.0, 5.75), FIRE, 3.4, 9.0, 23.0, {"shadow": true, "spec": 0.05, "fog": 0.30, "att": 0.35, "edge": 0.6})
 	# ... and in the hatch itself, which is the way on: its sides, the rungs, the wheel, and the twelfth man's shoulder
@@ -1336,7 +1367,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# the Sleeper, from below
 	z.call("spot", W(0.0, 0.62, HALF - 0.06), W(0.0, 1.86, HALF + 0.85), WARM, 4.0, 4.2, 50.0, {"shadow": true, "spec": 0.15, "fog": 0.08, "att": 0.8, "edge": 0.6})
 	# at the stair's head; over the list; at the cord; at the ladder's foot
-	z.call("omni", W(7.95, 1.02, -8.05), FIRE, 0.95, 3.9, {"shadow": true, "spec": 0.05, "fog": 0.10, "att": 0.95})
+	z.call("omni", W(7.95, 1.02, -8.05), FIRE, 1.45, 4.4, {"shadow": true, "spec": 0.05, "fog": 0.10, "att": 0.95})
 	k.put(O.hexlamp(k, 1.95, 0.12, 0.23, "p.oil"), k.at(W(-7.95, LOW + 0.02, 7.95)))
 	z.call("omni", W(-7.95, 2.62, 7.95), FIRE, 0.80, 4.2, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.95})
 	k.put(_low(k), k.at(W(6.75, 0.0, 8.15), 0.3))

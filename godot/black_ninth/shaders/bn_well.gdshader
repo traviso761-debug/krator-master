@@ -18,6 +18,10 @@ uniform vec4 lit = vec4(0.0);                   // where the light that falls th
 uniform float lit_k = 0.0;
 uniform vec4 film = vec4(0.0, 0.0, 3.0, 0.5);   // world x, z, how far, how thick
 uniform vec3 dust = vec3(0.115, 0.105, 0.095);
+uniform vec4 stair = vec4(0.0);                 // the steps that go on under it: world x0, x1; z of the edge of the last dry one (they go down toward -z); how deep a tread is
+uniform vec2 stair_d = vec2(0.10, 0.15);        // how far under it lies the first of them, and how much lower each is than the one before
+uniform vec4 stair_by = vec4(0.0, 1.8, 0.0, 5.0);    // the lamp that stands beside them: where, and how far it reaches
+uniform vec3 stair_col = vec3(0.200, 0.132, 0.070);   // the stone in that lamp's light, a metre from it
 varying vec3 wp;
 
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
@@ -65,6 +69,36 @@ void fragment() {
 	METALLIC = 0.0;
 	vec3 v = normalize(wp - CAMERA_POSITION_WORLD);
 	vec3 r = reflect(v, n);
+	EMISSION = vec3(0.0);
+	if (stair.w > 0.0 && wp.z < stair.z + 0.05 && wp.z > stair.z - 5.0 * stair.w - 1.0) {
+		vec3 b = refract(v, n, 0.75);      // (there is no light under it but what comes down through it: so each is a third darker than the last, and the fifth is not there)
+		float down = max(-b.y, 0.12);
+		float edge = stair.z;
+		for (int i = 0; i < 5; i++) {
+			float dd = stair_d.x + stair_d.y * float(i);
+			vec2 at = wp.xz + b.xz * (dd / down);
+			float lip = edge - stair.w;
+			if (at.y > lip) {
+				if (at.x > stair.x && at.x < stair.y) {
+					float on = at.y - lip;
+					float u = (at.x - stair.x) / 1.4286 + 0.37 * float(i);
+					float joint = min(fract(u), 1.0 - fract(u)) * 1.4286;
+					float k = 0.78 + 0.55 * gn(at * 2.1 + 7.0) + 0.35 * gn(at * 8.7);
+					k *= mix(0.35, 1.0, smoothstep(0.003, 0.016, joint));
+					k *= at.y > edge ? 0.42 : mix(0.50, 1.0, smoothstep(0.0, 0.17, edge - at.y));      // (its riser, for whoever looks up at it from the water; or the tread, darker at the back)
+					k *= 1.0 + 0.8 * exp(-pow((on - 0.022) / 0.024, 2.0));      // (and worn pale where they stand)
+					vec3 up = stair_by.xyz - vec3(at.x, wp.y - dd, at.y);
+					float away = length(up);
+					float to = 1.0 - pow(min(away / stair_by.w, 1.0), 4.0);
+					k *= 0.085 + to * to / away * up.y / away;
+					float c = clamp(dot(-v, n), 0.0, 1.0);
+					EMISSION += stair_col * k * exp(-1.5 * dd * (1.0 + 1.0 / down)) * (0.90 - 0.90 * pow(1.0 - c, 5.0)) * (1.0 - d);
+				}
+				break;
+			}
+			edge = lip;
+		}
+	}
 	if (hole_k > 0.0 && r.y > 0.02) {
 		vec2 at = wp.xz + r.xz * (hole_y - wp.y) / r.y;
 		float s = 0.05 + 0.02 * length(CAMERA_POSITION_WORLD - wp);
@@ -72,7 +106,7 @@ void fragment() {
 		float in_z = smoothstep(hole.z - s, hole.z + s, at.y) * (1.0 - smoothstep(hole.w - s, hole.w + s, at.y));
 		float c = clamp(dot(-v, n), 0.0, 1.0);
 		float f = 0.10 + 0.90 * pow(1.0 - c, 5.0);
-		EMISSION = hole_col * hole_k * in_x * in_z * f * (1.0 - 0.8 * d);
+		EMISSION += hole_col * hole_k * in_x * in_z * f * (1.0 - 0.8 * d);
 	}
 	if (lit_k > 0.0) {      // what lies on the water there is as fine as breath on a mirror, and there is no bottom under it
 		vec2 at = abs(p + g * 0.6 - lit.xy) - lit.zw;

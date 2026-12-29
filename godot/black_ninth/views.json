@@ -76,7 +76,7 @@
  {"name": "72_black_room_the_table", "build": "s9,s8,shell", "zone": "s9", "eye": [-0.6, 60.4, 5.6], "at": [0.1, 59.25, 2.2], "fov": 70, "hour": 5.55, "do": ["day=183"]},
  {"name": "73_black_room_the_bed_of_state", "build": "s9,s8,shell", "zone": "s9", "eye": [-3.2, 60.12, -2.6], "at": [-2.4, 59.6, -6.4], "fov": 78, "hour": 5.55, "do": ["day=183"]},
  {"name": "74_black_room_where_the_old_man_sleeps", "build": "s9,s8,shell", "zone": "s9", "eye": [3.45, 60.12, -3.45], "at": [3.8, 59.45, -6.7], "fov": 66, "hour": 5.55, "do": ["day=183"]},
- {"name": "75_black_room_the_shutters_open", "build": "s9,s8,shell", "zone": "s9", "eye": [-3.25, 60.05, 3.3], "at": [8.0, 59.98, 2.55], "fov": 54, "hour": 6.55, "do": ["day=183", "s9.east"], "run": 3.0},
+ {"name": "75_black_room_the_shutters_open", "build": "s9,s8,shell", "zone": "s9", "eye": [-3.25, 60.05, 3.3], "at": [8.0, 59.98, 2.55], "fov": 54, "hour": 6.5, "do": ["day=183", "s9.east"], "run": 3.0},
  {"name": "76_morning", "build": "s9,s8,shell", "zone": "s9", "eye": [1.95, 66.65, -1.75], "at": [-1.4, 66.35, 0.75], "fov": 78, "hour": 6.6, "do": ["day=183"]},
  {"name": "76b_morning_and_the_banded_planet", "build": "s9,s8,shell", "zone": "s9", "eye": [-0.9, 66.62, 2.2], "at": [0.35, 66.1, -3.6], "fov": 74, "hour": 6.6, "do": ["day=183"]},
  {"name": "76c_morning_over_the_courts", "build": "s9,court,shell", "zone": "s9", "eye": [0.1, 66.66, 10.15], "at": [-0.4, 48.0, 34.0], "fov": 78, "hour": 6.6, "do": ["day=183"]},

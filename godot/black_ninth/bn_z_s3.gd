@@ -138,7 +138,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 
 static func materials(m: Object) -> void:
-	BnMats.variant(m, "f.temple", "f.count", {"slab": Vector2(1.02, 1.02), "rough_mul": 0.20, "vary": 0.22, "joint": 0.007})
+	BnMats.variant(m, "f.temple", "f.count", {"slab": Vector2(1.02, 1.02), "rough_mul": 0.15, "vary": 0.22, "joint": 0.007, "spec": 1.0})
 	var s := ShaderMaterial.new()
 	s.shader = load("res://black_ninth/shaders/bn_gold.gdshader")
 	for q: Array in [["alb", "metal.gilt.leaf", "albedo"], ["nrm", "metal.steel.hammered", "normal"], ["rgh", "metal.steel.hammered", "roughness"]]:
@@ -1366,7 +1366,7 @@ static func _light(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", W((float(GATE[0]) + float(GATE[1])) * 0.5 + s * 1.83, 2.34, float(MID[3]) - 0.02), Color(1.0, 0.80, 0.52), 1.5, 6.5, {"spec": 0.25, "fog": 0.35, "att": 1.1, "nogi": true, "name": "GateFire%d" % (0 if s < 0.0 else 1)})
 	z.call("bounce", W(0, 2.45, 0), W(21.0, 5.3, 21.0), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
-	z.call("probe", W(0, 1.52, 0), W(20.6, 3.24, 20.6), {"off": W(0, 0.0, 5.6), "interior": true})
+	z.call("probe", W(0, 1.02, 0), W(20.6, 4.24, 20.6), {"off": W(0, 0.5, 5.6), "interior": true})      # (it fades out over its last metre, so its box goes a metre below the floor: up to the floor and no farther, the marble had nothing of the gold and mirrored the plain grey squares that the bounced light is reckoned with)
 	var k: Kit = z.get("k")
 	Way.build(z, k, 3, func(q: Kit, side: int) -> void:
 		if side == 1:

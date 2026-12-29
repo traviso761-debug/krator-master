@@ -204,7 +204,7 @@ static func _shore(z: Node3D, k: Kit) -> void:
 		O.butter_rows(k, 1.5, 4, 8, {"out": 9 if s > 0.0 else 3})
 		k.pop()
 		k.pop()
-		z.call("omni", W(s * 5.9, 1.55, -1.5), WARM, 1.5, 5.5, {"fog": 0.25, "spec": 0.6, "shadow": true, "att": 1.2})
+		z.call("omni", W(s * 5.9, 1.55, -1.5), WARM, 1.5, 5.5, {"fog": 0.25, "spec": 0.08, "shadow": true, "att": 1.2})
 	P.hook(z, k, W(4.52, 1.35, 0.55), -PI * 0.5, "crimson", "The stones let you pass, today")
 
 
@@ -728,7 +728,7 @@ static func _eyes(z: Node3D, k: Kit) -> void:
 			k.bx("n.plank", minf(s * x, s * (x + 0.220)), Y - 0.09, -14.37, maxf(s * x, s * (x + 0.220)), Y, END + 0.03 + 0.07 * P.h1(j, 850 + int(s)), 0.004, "n")
 		k.sol_floor(rect(s * 1.30, -14.40, s * 2.70, END), Y, 0.1)
 		for x: float in [1.44, 2.56]:      # what carries them: two poles laid out from under the floor
-			k.bx("n.beam", s * x - 0.05, Y - 0.20, -15.2, s * x + 0.05, Y - 0.092, END + 0.02, 0.01, "")
+			k.bx("n.beam", s * x - 0.05, Y - 0.215, -15.2, s * x + 0.05, Y - 0.092, END + 0.02, 0.01, "")
 		k.sb("n.tar", minf(s * 1.47, s * 2.53), Y, -13.56, maxf(s * 1.47, s * 2.53), Y + 0.14, END - 0.02, 0.012, "b")
 		k.quad("n.wornm", W(s * 2.0 - 0.34, Y + 0.143, -13.02), W(s * 2.0 + 0.34, Y + 0.143, -13.02), W(s * 2.0 + 0.34, Y + 0.143, -13.50), W(s * 2.0 - 0.34, Y + 0.143, -13.50), Vector3.UP)
 		k.sol_box(minf(s * 1.30, s * 2.75), Y - 0.1, END, maxf(s * 1.30, s * 2.75), Y + 2.6, -12.62)

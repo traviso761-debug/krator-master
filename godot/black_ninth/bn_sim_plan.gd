@@ -734,7 +734,7 @@ func _under() -> void:
 			o["node"] = "ch.0"
 		spt(pid, "u." + mid, m["p"], myaw(m.get("yaw", 0.0)), str(m["do"]), o)
 	for j in 6:      # at the water's edge with a yoke
-		spt("cistern", "dip%d" % j, V3(-3.0 + 2.6 * j, 0, 19.6), PI, "dip", {"node": "uw.1" if j < 1 else ("uw.2" if j < 4 else "uw.3")})
+		spt("cistern", "dip%d" % j, V3(-3.0 + 2.6 * j, 0, 19.6) if j > 2 else V3(-3.0 + 2.6 * j, -0.30, 17.98), PI, "dip", {"node": "uw.1" if j < 1 else ("uw.2" if j < 4 else "uw.3")})
 	for j in 4:
 		spt("store", "stow%d" % j, V3(14.6 if j % 2 == 0 else 19.4, 0, 64.8 if j < 2 else 79.0), -PI * 0.5 if j % 2 == 0 else PI * 0.5, "lift", {"node": "us.c" if j < 2 else "us.a"})
 	for j in 4:      # one talks to them through the openwork

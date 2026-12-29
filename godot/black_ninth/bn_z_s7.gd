@@ -94,13 +94,14 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "h.veil", "h.veil7", {"size": Vector2(3.3, VH), "tint": Vector3(0.010, 0.006, 0.017), "back": 230.0, "sway": 0.15, "gusts": 1.0, "sheen": 2.6, "edge_w": 0.0})
 	BnMats.variant(m, "h.veil", "h.veil7w", {"size": Vector2(1.5, VH), "tint": Vector3(0.010, 0.006, 0.017), "back": 230.0, "sway": 0.34, "gusts": 1.4, "sheen": 2.6, "edge_w": 0.0})
 	BnMats.variant(m, "h.veil", "h.white7", {"size": Vector2(0.9, 2.7), "tint": Vector3(0.62, 0.60, 0.56), "back": 0.9, "sway": 0.20, "gusts": 1.2, "sheen": 0.3, "edge_w": 0.0})
-	# where they go: from the hatch to the cushions, and to the door of honour; from the panel along the wall to the corner of the veil; and a few from the cushions straight to that corner
+	# where they go: from the hatch to the cushions, and to the door of honour; from the panel along the wall to the corner of the veil; and a few from the cushions straight to that corner; and behind it whoever sees to the lamps
 	var way: Array = []
-	for q: Array in [[[5.6, 5.45], [5.1, 4.55], [2.9, 3.7]], [[6.0, 4.9], [6.8, 3.2], [7.4, 1.4]], [[-7.7, 7.9], [-7.2, 6.6], [-6.95, 3.6], [-7.3, 0.4], [-7.45, -2.7], [-7.25, -4.1], [-7.6, -5.6]], [[-3.0, 1.0], [-6.1, -0.3], [-7.4, -2.0]]]:
+	for q: Array in [[[5.6, 5.45], [5.1, 4.55], [2.9, 3.7]], [[6.0, 4.9], [6.8, 3.2], [7.4, 1.4]], [[-7.7, 7.9], [-7.2, 6.6], [-6.95, 3.6], [-7.3, 0.4], [-7.45, -2.7], [-7.25, -4.1], [-7.6, -5.6]], [[-3.0, 1.0], [-6.1, -0.3], [-7.4, -2.0]], [[-7.2, -4.4], [-4.6, -4.75], [-1.6, -4.85], [2.0, -5.0], [5.9, -6.3]]]:
 		for j in q.size():
 			way.append(Vector4(q[j][0], q[j][1], 1.0 if j == q.size() - 1 else 0.0, 0.38))
-	BnMats.variant(m, "f.temple", "f.storm", {"slab": Vector2(1.1, 1.1), "tint": Vector3(0.30, 0.27, 0.36), "joint_col": Vector3(0.16, 0.06, 0.30), "pools": 0.55,
-		"worn": PackedVector4Array(way), "worn_n": way.size(), "worn_k": 0.8, "worn_rag": 0.25, "worn_to": Vector2(1.7, 0.30), "worn_c": Vector3(0.030, 0.027, 0.034)})
+	BnMats.variant(m, "f.temple", "f.storm", {"slab": Vector2(1.1, 1.1), "tint": Vector3(3.4, 2.9, 4.2), "joint_col": Vector3(0.24, 0.09, 0.45), "pools": 0.55,
+		"worn": PackedVector4Array(way), "worn_n": way.size(), "worn_k": 0.8, "worn_rag": 0.25, "worn_to": Vector2(1.7, 0.30), "worn_c": Vector3(0.052, 0.047, 0.060)})
+	BnMats.variant(m, "n.ends", "n.ends7", {"dye": Vector3(0.062, 0.026, 0.098)})
 	BnMats.variant(m, "c.rug", "c.rug7", {"tint": Vector3(0.20, 0.11, 0.34)})
 
 
@@ -204,7 +205,7 @@ static func _walls(z: Node3D, k: Kit) -> void:
 			k.bx("n.bas", -5.75, 0.0, -HALF, -4.25, 0.22, -HALF + 0.09, 0.012, "nb")      # (under the window, as high as its sill)
 			k.bx("n.lac", -5.75, 0.22, -HALF, -4.25, 0.87, -HALF + 0.045, 0.004, "nb")
 		_dado(k, cut)
-		O.eave(k, PackedVector2Array([V(-HALF, -HALF), V(HALF, -HALF)]), H - 1.02, 0.98, {"at": Vector2.ZERO, "boss": 1.6, "board": "n.lac"})
+		O.eave(k, PackedVector2Array([V(-HALF, -HALF), V(HALF, -HALF)]), H - 1.02, 0.98, {"at": Vector2.ZERO, "boss": 1.6, "board": "n.lac", "twig": "n.ends7"})
 		k.pop()
 
 
@@ -482,8 +483,15 @@ static func _honour(z: Node3D, k: Kit) -> void:
 			host.call("haul_in", z.get("id"), [g * W(0.1, -9.9, -d - 1.2), g * W(0.3, -9.7, -d - 0.6), land], 3.4, {"dark": 1.0, "then": func() -> void:
 				host.call("toast", "A net", "There were eleven hats in it.\n\nA man with a long hook has drawn one in at a window, put one down on the boards, and gone back to sleep. He has done it before. He did not take off his blanket.", 10.0)})})
 		, {"when": func() -> bool: return not bool(host.call("paid", "violet")) and not host.call("has", "seat.honour"), "again": true})
-	# for whoever comes up the ladder: a wick on a bracket, and a gilt plate behind it as large as his face
-	k.push(k.at(W(HALF, 0.0, 5.2), -PI * 0.5))
+	# for whoever comes up the ladder: a wick on a bracket. Another across from it, or the wall one comes toward would be a hole with a banner in it
+	_bracket(z, k, W(HALF, 0.0, 5.2), -PI * 0.5, "ByTheHatch", {"fog": 0.15})
+	_bracket(z, k, W(-HALF, 0.0, 5.35), PI * 0.5, "AcrossFromIt", {"fog": 0.10, "nogi": true}, 1.6, 6.6)
+	P.hook(z, k, W(HALF - 0.05, 1.62, 3.05), -PI * 0.5, "violet", "Outside, below the sill, somebody runs out a board, and a rail with it. The door of honour is a door.")
+
+
+## a wick on a bracket, and a gilt plate behind it as large as a face; at its foot the wall, looking into the room
+static func _bracket(z: Node3D, k: Kit, p: Vector3, yaw: float, name: String, o: Dictionary, e := 1.15, r := 5.0) -> void:
+	k.push(k.at(p, yaw))
 	k.bx("n.lac", -0.17, 1.50, 0.0, 0.17, 1.530, 0.26, 0.006, "n")
 	k.bx("n.giltb", -0.17, 1.508, 0.26, 0.17, 1.522, 0.264, 0.0, "nb")
 	k.bx("n.lac", -0.018, 1.44, 0.0, 0.018, 1.50, 0.18, 0.004, "nt")
@@ -491,8 +499,9 @@ static func _honour(z: Node3D, k: Kit) -> void:
 	k.lathe_z("n.lac", W(0, 1.86, 0.0), 0.205, 0.008, 32)
 	O.light_butter(k, W(0, 1.530, 0.13), 0.0, 1.5)
 	k.pop()
-	z.call("omni", W(HALF - 0.32, 1.95, 5.2), FIRE, 1.15, 5.0, {"shadow": true, "fog": 0.15, "spec": 0.10, "att": 1.0, "casts": Kit.STANDS, "name": "ByTheHatch"})
-	P.hook(z, k, W(HALF - 0.05, 1.62, 3.05), -PI * 0.5, "violet", "Outside, below the sill, somebody runs out a board, and a rail with it. The door of honour is a door.")
+	var so := {"shadow": true, "spec": 0.10, "att": 1.0, "casts": Kit.STANDS, "name": name}
+	so.merge(o)
+	z.call("omni", p + Basis(Vector3.UP, yaw) * W(0, 1.95, 0.32), FIRE, e, r, so)
 
 
 # ------------------------------------------------------------------ the Master
@@ -659,7 +668,7 @@ static func _trumpets(z: Node3D, k: Kit) -> void:
 	R.open_book(k, 0.42, 0.29, BnMats.page(m, "prompt_l", V(0.21, 0.29), 13, 41, {}), BnMats.page(m, "prompt_r", V(0.21, 0.29), 11, 42, {}))
 	k.pop()
 	k.pop()
-	z.call("omni", W(-3.05, 1.55, -3.3), Color(1.0, 0.76, 0.48), 0.45, 2.0, {"fog": 0.0, "spec": 0.3, "att": 1.0})
+	z.call("omni", W(-3.05, 1.55, -3.55), Color(1.0, 0.78, 0.52), 1.05, 3.6, {"fog": 0.0, "spec": 0.12, "att": 0.9})
 	z.call("use", W(-3.10, 1.02, -3.80), "Speak into the long one", func(_c: Dictionary) -> bool:
 		host.call("sound", "horn", z.transform * W(-5.4, 1.0, VZ), 1.0)
 		if bool(host.call("has", "voice.long")):

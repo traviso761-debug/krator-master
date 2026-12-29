@@ -18,6 +18,7 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 
 const GROUPS := ["snow", "mules", "loot", "cloth", "market", "muster", "clutter"]
 const SNOWMAN := Vector2(7.9, 11.9)
+const FIRES := [[-18.9, 18.1], [-23.4, 3.5], [-21.55, 29.9]]      # the muster's three, on their legs (x, z)
 ## the market: where a table stands, and which way its customers do (degrees: 0 they stand to the south of it, 90 to the east)
 const STALLS := [[-8.6, 19.4, 90.0], [-8.6, 23.4, 90.0], [-15.6, 31.0, 180.0], [-20.8, 31.0, 180.0], [8.6, 19.4, -90.0], [8.6, 23.4, -90.0], [8.6, 26.9, -90.0], [15.4, 31.2, 180.0], [-9.2, 7.4, 0.0]]
 const HEAP := Vector2(20.4, 9.6)      # what came over the pass on Sanḍē's raid
@@ -131,6 +132,8 @@ static func show_group(z: Node3D, made: Dictionary, name: String, on: bool) -> v
 	n.visible = on
 	if name == "cloth":
 		_mirrored(z, on)
+	elif name == "muster":
+		_burning(z, on)
 	if n is CollisionObject3D:
 		(n as CollisionObject3D).collision_layer = 1 if on else 0
 
@@ -260,6 +263,17 @@ static func _mirrored(z: Node3D, on: bool) -> void:
 	s.set_shader_parameter("cloth", a)
 	s.set_shader_parameter("cloth_c", c)
 	s.set_shader_parameter("cloths", mini(hung.size(), 16) if on else 0)
+
+
+## and what burns beside it
+static func _burning(z: Node3D, on: bool) -> void:
+	var s: ShaderMaterial = (z.get("mats") as Object).call("mat", "yd.low")
+	var a := PackedVector4Array()
+	for q: Array in FIRES:
+		a.append(Vector4(q[0], 1.34, q[1], 0.52))
+	a.append(Vector4.ZERO)
+	s.set_shader_parameter("fire", a)
+	s.set_shader_parameter("fires", FIRES.size() if on else 0)
 
 
 static func materials(m: Object) -> void:
@@ -432,7 +446,7 @@ static func _scales(k: Kit) -> void:
 static func _muster(k: Kit) -> void:      # (the horses are the residents': bn_sim_beasts.gd)
 	# along the south wall what each of them is given: a coil, two pots, a bag for what he finds. Twelve; and at the gate six coils, thinner, for those who do not ride
 	k.flat("c.black", rect(-31.6, 31.9, -13.6, 32.9), 0.016)
-	for q: Array in [[-18.9, 18.1], [-23.4, 3.5], [-21.55, 29.9]]:      # a fire on three legs, as high as a horse's shoulder, so that nobody buckles himself to somebody else's horse
+	for q: Array in FIRES:      # a fire on three legs, as high as a horse's shoulder, so that nobody buckles himself to somebody else's horse
 		O.brazier(k, W(q[0], 0, q[1]), 0.36, 1.30)
 	for j in 12:
 		var x := -14.4 - 1.5 * j

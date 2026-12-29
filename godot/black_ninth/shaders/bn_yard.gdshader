@@ -46,6 +46,8 @@ uniform vec4 tower = vec4(0.0);         // behind the north wall: its z, half it
 uniform vec4 cloth[16];                 // wet cloth on its lines: from x, to x, z
 uniform vec3 cloth_c[16];
 uniform int cloths = 0;
+uniform vec4 fire[4];                   // a flame in a bowl on legs: its foot (x, y, z), how high it burns
+uniform int fires = 0;
 uniform float lum = 0.05;               // how bright something white is out here at this hour (bn_land.gd air)
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
@@ -155,6 +157,15 @@ vec4 over(vec2 p, vec3 r) {
 				o = mix(o, vec4(cloth_c[i] * lum * mix(1.15, 0.12, smoothstep(0.55, 1.0, down)), 1.0), a);
 				best = mix(best, t, step(0.5, a));
 			}
+		}
+	}
+	for (int i = 0; i < fires; i++) {
+		float t = dot(fire[i].xz - p, r.xz) / max(dot(r.xz, r.xz), 1e-5);
+		if (t > 0.0 && t < best) {
+			float x = length(p + r.xz * t - fire[i].xz) / fire[i].w;
+			float y = (r.y * t - fire[i].y) / fire[i].w;
+			o = mix(o, vec4(0.004, 0.003, 0.003, 1.0), step(-0.45, y) * step(y, 0.05) * smoothstep(0.80, 0.68, x));      // (the bowl)
+			o = mix(o, vec4(vec3(3.2, 1.20, 0.22) * mix(1.25, 0.45, y), 1.0), step(0.0, y) * smoothstep(1.0, 0.5, x / max(0.50 * (1.0 - y * y), 0.02)));
 		}
 	}
 	return o;
@@ -285,9 +296,12 @@ void fragment() {
 	float bc = smoothstep(1.0 - bk, 1.12 - bk, bl * 0.42 + 0.30 * n3 + 0.05) * step(0.001, bk);
 	// snow
 	float q = 0.0;
+	// (heaps the wind has made: long ovals with a torn edge. As boxes with soft corners they were sheets of paper to whoever looked down from the crown, from where the
+	// grain that frays them close by is too fine to see)
+	vec2 mw = m + 1.7 * (vec2(vn(m * 0.47 + 31.0), vn(m * 0.47 + 57.0)) - 0.5) + 0.7 * (vec2(vn(m * 1.9 + 13.0), vn(m * 1.9 + 71.0)) - 0.5);
 	for (int i = 0; i < drifts; i++) {
-		vec2 d = abs(m - drift[i].xy) - drift[i].zw;
-		q = max(q, smoothstep(1.5, -0.7, length(max(d, vec2(0.0))) + min(max(d.x, d.y), 0.0)));
+		vec2 hw = drift[i].zw + 0.75;
+		q = max(q, smoothstep(0.6, -1.1, (length((mw - drift[i].xy) / hw) - 1.0) * min(hw.x, hw.y)));
 	}
 	float dust = powder * (0.55 + 1.1 * smoothstep(0.35, 0.72, n1 * 0.62 + n2 * 0.38));
 	dust += 0.24 * powder / 0.34 * (1.0 - smoothstep(0.0, 0.075, e)) * near * step(0.001, powder);      // (it stays longest in the joints)

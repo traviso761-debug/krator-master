@@ -19,7 +19,7 @@ const Masks := preload("res://black_ninth/bn_masks.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const KEYS := ["flame", "g.oil", "g.ember", "obs", "p.dark", "parch", "c.silk", "c.crimson", "c.white", "glass", "n.white", "l.crimson", "l.saffron", "l.gold", "l.green", "l.turquoise", "l.blue", "l.violet", "l.white",
-	"c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet", "dawn9", "relief9"]
+	"c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet", "dawn9", "dawn9w", "relief9"]
 
 const HALF := 6.9
 const H := 5.3
@@ -104,7 +104,7 @@ const NOTES := [
 		"text": "They come soon after six, when the sun finds the notch in the hills, and they stay for half an hour. Crimson is on top.\n\nAbove the crimson there is nothing. He holds his hand there. He made me do it too, the first year. It is black, and it is warm. That is all they teach in this house, and it is the only part of it that I have tested."},
 	{"kind": "look", "id": "cuts", "name": "The last rail", "say": "Look at the rail", "sub": "Somebody has cut into it, in eights", "p": Vector3(0.25, 7.42, 10.55), "toward": Vector3(0.1, 7.42, 10.7), "reach": 1.5, "box": [-0.60, 7.40, 10.63, 0.60, 7.462, 10.73],
 		"text": "Eighty-six. There are as many empty places in the wall downstairs (my *No. 87*).\n\nI have never seen anybody cut one. There are never any chips under it, either."},
-	{"kind": "look", "id": "below", "name": "The upper court", "say": "Look down", "sub": "Seventy metres. The rail has been tried", "p": Vector3(-0.30, 7.55, 10.45), "toward": Vector3(-0.5, 6.0, 12.6), "reach": 1.5, "view": true, "box": [-2.2, 1.5, 11.2, 1.4, 7.3, 14.0],
+	{"kind": "look", "id": "below", "name": "The upper court", "say": "Look down", "sub": "Seventy metres. The rail has been tried", "p": Vector3(-0.30, 7.55, 10.45), "toward": Vector3(-0.5, 6.3, 13.8), "reach": 1.2, "view": true, "box": [-2.2, 1.5, 11.2, 1.4, 7.3, 14.0],
 		"text": "It is a wheel. Whoever crosses the yard goes over it twice a day and takes it for paving.\n\nSomebody sweeps it before anybody is up, from the left to the right, once for each of us. One would have to stand here to see what he is doing, and nobody has ever told me that he had."},
 	{"kind": "look", "id": "bench", "name": "A bench", "say": "Look at the bench", "sub": "Two places are worn in it", "p": Vector3(-1.5, 7.6, -1.6), "reach": 1.7, "box": [-2.65, 6.49, -2.65, -0.95, 7.1, -0.95],
 		"text": "He brings me up here once a year, on the day I came. We look at the morning. Neither of us says anything about it.\n\nIt is one hundred and four steps down to the gate from the yard, and it has never been locked. I should have liked to write that somewhere."},
@@ -155,6 +155,8 @@ static func materials(m: Object) -> void:
 	var dawn := ShaderMaterial.new()
 	dawn.shader = load("res://black_ninth/shaders/bn_dawn.gdshader")
 	m.call("add", "dawn9", {"mat": dawn, "cast": false, "lit": 1.0, "gi": Color(0, 0, 0)})
+	var wide := dawn.duplicate() as ShaderMaterial
+	m.call("add", "dawn9w", {"mat": wide, "cast": false, "lit": 1.0, "gi": Color(0, 0, 0)})
 	var glass := ShaderMaterial.new()
 	glass.shader = load("res://black_ninth/shaders/bn_crystal.gdshader")
 	m.call("add", "crystal9", {"mat": glass, "cast": false, "lit": 1.0, "gi": Color(0.05, 0.05, 0.05)})
@@ -337,7 +339,7 @@ static func _hall(z: Node3D, k: Kit) -> void:
 static func _gap(k: Kit, xf: Transform3D, x0: float, x1: float) -> void:
 	k.push(xf)
 	k.bx("n.brass9", x0, 0.0, 0.150, x1, 0.0035, 0.161, 0.0, "b")
-	k.quad("n.felt", W(x0, 0.0012, 0.1495), W(x1, 0.0012, 0.1495), W(x1, 0.0012, 0.1420), W(x0, 0.0012, 0.1420), Vector3.UP)
+	k.quad("n.felt", W(x0, 0.003, 0.1495), W(x1, 0.003, 0.1495), W(x1, 0.003, 0.1420), W(x0, 0.003, 0.1420), Vector3.UP)
 	k.pop()
 
 
@@ -458,7 +460,7 @@ static func _table(z: Node3D, k: Kit) -> void:
 	var i0 := rect(-hx, -hz, hx, hz)
 	k.band("n.lac", o0, i0, TY)
 	k.sweep("n.lac", PackedVector2Array([V(-hx - RIM, -hz - RIM), V(-hx - RIM, hz + RIM), V(hx + RIM, hz + RIM), V(hx + RIM, -hz - RIM)]), PackedVector2Array([V(0.0, 0.0), V(-0.022, -0.012), V(-0.030, -0.035), V(-0.022, -0.058), V(0.0, -0.070), V(0.05, -0.090), V(0.24, -0.100)]), TY, {"closed": true})      # (out from the path is in under the table)
-	k.band("n.giltb", rect(-hx - 0.022, -hz - 0.022, hx + 0.022, hz + 0.022), rect(-hx - 0.008, -hz - 0.008, hx + 0.008, hz + 0.008), TY + 0.0008)
+	k.band("n.giltb", rect(-hx - 0.022, -hz - 0.022, hx + 0.022, hz + 0.022), rect(-hx - 0.008, -hz - 0.008, hx + 0.008, hz + 0.008), TY + 0.0026)
 	for q: Array in [[W(-hx, 0, 0), W(0, 0, 1), hz, W(1, 0, 0)], [W(hx, 0, 0), W(0, 0, 1), hz, W(-1, 0, 0)], [W(0, 0, -hz), W(1, 0, 0), hx, W(0, 0, 1)], [W(0, 0, hz), W(1, 0, 0), hx, W(0, 0, -1)]]:
 		var a: Vector3 = q[0]
 		var t: Vector3 = q[1]
@@ -988,17 +990,19 @@ static func _window(z: Node3D, k: Kit) -> void:
 		leaves.append([z.call("mover", "East%s" % ("L" if s < 0.0 else "R"), q, hx, true), hx, s])
 	# the light that stands in the opening (bn_dawn.gdshader)
 	var sky := Kit.new()
-	sky.quad("dawn9", W(-w * 0.5, 0, -2.95), W(w * 0.5, 0, -2.95), W(w * 0.5, h, -2.95), W(-w * 0.5, h, -2.95), Vector3.BACK)
+	sky.quad("dawn9w", W(-w * 0.5, 0, -2.95), W(w * 0.5, 0, -2.95), W(w * 0.5, h, -2.95), W(-w * 0.5, h, -2.95), Vector3.BACK)
 	z.call("mover", "Morning", sky, g)
-	var glow := (z.get("mats") as Object).call("mat", "dawn9") as ShaderMaterial
+	var glow := (z.get("mats") as Object).call("mat", "dawn9") as ShaderMaterial      # (what stands in the old man's slit; in the great window there is a sky, and a third of it is enough)
+	var wide := (z.get("mats") as Object).call("mat", "dawn9w") as ShaderMaterial
 	var was := {"e": -1.0}
 	z.call("tick", func(_dt: float) -> void:
 		var a: float = host.call("dawn_k")
 		var e := 0.12 * float(host.call("day_k")) + 0.50 * a
 		if absf(e - float(was["e"])) > 0.004:
 			was["e"] = e
-			glow.set_shader_parameter("energy", e)
-			glow.set_shader_parameter("col", Vector3(0.70, 0.80, 1.0).lerp(Vector3(1.0, 0.50, 0.26), a)))
+			for q: Array in [[glow, 1.0], [wide, 0.28]]:
+				(q[0] as ShaderMaterial).set_shader_parameter("energy", e * float(q[1]))
+				(q[0] as ShaderMaterial).set_shader_parameter("col", Vector3(0.70, 0.80, 1.0).lerp(Vector3(1.0, 0.50, 0.26), a)))
 	# the bar across them, and the line of day under it
 	var bar := Kit.new()
 	bar.bx("n.iron", -1.25, 1.16, 0.0, 1.25, 1.24, 0.045, 0.006)
@@ -1788,7 +1792,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# the sun, for whoever opens the shutter: low, from the true east, along the whole of the Sultanate
 	var sun: SpotLight3D = z.call("spot", W(HALF + 17.0, 4.35, TABLE.y - 2.2), W(-1.2, 0.86, TABLE.y + 0.25), Color(1.0, 0.62, 0.34), 1.9, 40.0, 7.5, {"shadow": true, "att": 0.0, "fog": 0.0, "spec": 0.4, "soft": 0.03})
 	z.call("lit", sun, "dawn", 0.0)
-	z.call("shafts", "EastSun", Transform3D(Basis(Vector3.UP, PI * 0.5), W(HALF, 0, TABLE.y)), [[0.0, 2.2, 0.95, 2.5, 0.0, 0]], sun, W(-HALF, 0.0, Z0), W(HALF, H, HALF), {"k": 0.006, "thick": 3.1, "grey": 0.25})
+	z.call("shafts", "EastSun", Transform3D(Basis(Vector3.UP, PI * 0.5), W(HALF, 0, TABLE.y)), [[0.0, 2.2, 0.95, 2.5, 0.0, 0]], sun, W(-HALF, 0.0, Z0), W(HALF, H, HALF), {"k": 0.0034, "thick": 3.1, "grey": 0.25})
 	# with the lamp blown out, the room has its morning from two things: the sky in the opening, and the country itself, which throws back what lies on it
 	var pane: Light3D = z.call("area", W(HALF + 2.0, 2.2, TABLE.y), W(-1, 0, 0), 2.1, 2.4, Color(0.62, 0.76, 1.0), 2.6, 11.0, {"spec": 0.1, "fog": 0.05, "shadow": true, "live": true, "name": "EastPane"})
 	var back: Light3D = z.call("area", W(TABLE.x + 0.5, 1.22, TABLE.y), Vector3.UP, TL - 1.0, TW - 0.8, Color(1.0, 0.74, 0.50), 1.0, 9.5, {"spec": 0.0, "fog": 0.0, "live": true, "name": "EastBack"})

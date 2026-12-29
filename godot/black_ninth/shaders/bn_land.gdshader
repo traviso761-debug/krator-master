@@ -84,7 +84,7 @@ void fragment() {
 			bump += vec3(q.x, 0.0, -q.y) * 1.0 * close * wg;
 			// (the tufts, from where they are no longer drawn: darker on the side of them that is their shade)
 			float cl = smoothstep(0.46, 0.70, vn(wp.xz / 2.3 + 11.0)) * smoothstep(0.38, 0.62, vn(wp.xz / 14.0 + 7.0)) * smoothstep(58.0, 84.0, d) * close;
-			c *= 1.0 - 0.40 * cl;
+			c *= 1.0 - 0.20 * cl;
 		}
 		col += c * grass_t * wg;
 	}

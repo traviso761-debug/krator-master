@@ -326,7 +326,9 @@ static func _jars(z: Node3D, k: Kit) -> void:
 			if (w == 0 and float(e[1]) > 0.0) or (w == 1 and float(e[1]) < 0.0):
 				continue
 			var x: float = e[0]
-			k.quad("n.cut", Vector3(x, 1.900, 0.0), Vector3(x, 1.900, BAND + 0.018), Vector3(x, 5.072, BAND + 0.018), Vector3(x, 5.072, 0.0), Vector3(float(e[1]), 0, 0))
+			var s: float = e[1]
+			k.bx("n.lac", minf(x, x + s * 0.030), 1.900, 0.0, maxf(x, x + s * 0.030), 5.072, BAND + 0.040, 0.006, "n")
+			k.bx("n.giltb", minf(x + s * 0.008, x + s * 0.022), 2.05, BAND + 0.0402, maxf(x + s * 0.008, x + s * 0.022), 5.0, BAND + 0.0445, 0.0, "n")
 		k.pop()
 	assert(full == JARS, "the Keeper has counted %d jars, and there are %d" % [JARS, full])
 
@@ -444,12 +446,24 @@ static func _wheels(z: Node3D, k: Kit) -> void:
 			k.lathe_at("n.lac", Vector2(x, 0.185), PackedVector2Array([Vector2(0.022, 0.645), Vector2(0.030, 0.70), Vector2(0.018, 0.78), Vector2(0.018, 1.10), Vector2(0.030, 1.18), Vector2(0.022, 1.235)]), 10)
 		k.sol_box(-hl, 0.0, -0.24, hl, 1.31, 0.20)
 		k.pop()
-		# an oil lamp on the shelf over them, every five metres and a half: it lies along the wall and finds the edge of every small niche
+		# an oil lamp on an iron arm over them, every five metres and a half, between two rows of jars: it lies along the band and finds the edge of every small niche
 		var nl := maxi(1, int(roundf(L / 5.5)))
+		var out := Basis(Vector3.UP, q[4]) * Vector3.BACK
+		var ua := Vector3.UP.cross(out)
 		for j in nl:
-			var p := a.lerp(b, (j + 0.5) / nl) + Vector3(0, 1.31, 0)
-			O.light_butter(k, p, 0.0, 1.5)
-			z.call("omni", p + Basis(Vector3.UP, q[4]) * Vector3(0, 0.26, 0.20), WARM, 1.25, 4.6, {"fog": 0.25, "spec": 0.5, "att": 1.15, "far": 34.0})
+			var p := a.lerp(b, (j + 0.5) / nl)
+			var u := p.dot(ua)
+			var to := 9.0
+			for r in range(int(floorf(u / 2.4)) - 1, int(floorf(u / 2.4)) + 2):
+				for c in 4:
+					var d := 2.4 * r + 0.5 * (float(JAR_X[c]) + (float(JAR_X[c + 1]) if c < 3 else 2.4 + float(JAR_X[0]))) - u
+					if absf(d) < absf(to):
+						to = d
+			p += ua * to + out * (BAND - 0.24) + Vector3(0, 2.68, 0)
+			k.push(k.at(p, q[4]))
+			R.arm_lamp(k, Vector3.ZERO, 0.46)
+			k.pop()
+			z.call("omni", p + out * 0.46 + Vector3(0, -0.14, 0), WARM, 2.1, 5.8, {"fog": 0.18, "spec": 0.10, "att": 1.05, "far": 34.0})
 		for u: float in ([0.12, 0.5, 0.88] if L > 20.0 else [0.5]):
 			var p := a.lerp(b, u) + Vector3(0, 1.0, 0)
 			var from := int(u * n)
@@ -496,7 +510,7 @@ static func _mask(z: Node3D, k: Kit, xf: Transform3D, name: String) -> void:
 	k.lathe_at("n.iron", Vector2(0, -1.10), PackedVector2Array([Vector2(0.10, 0.92), Vector2(0.10, 0.94), Vector2(0.034, 0.98), Vector2(0.030, 1.06)]), 14)
 	k.put(k.stands(Masks.mask(k, m, name, 0.62)), Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(0, 2.52, -0.72)))
 	k.pop()
-	z.call("omni", xf * Vector3(0, 1.30, -0.10), WARM, 4.6, 8.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.45, "spec": 0.14, "bias": 0.03, "blur": 1.4, "name": "L_" + name, "casts": Kit.STANDS, "far": 40.0})
+	z.call("omni", xf * Vector3(0, 1.30, -0.10), WARM, 4.6, 8.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.45, "spec": 0.025, "bias": 0.03, "blur": 1.4, "name": "L_" + name, "casts": Kit.STANDS, "far": 40.0})
 
 
 # ------------------------------------------------------------------ taken
@@ -761,7 +775,7 @@ static func _alms(z: Node3D, k: Kit) -> void:
 	k.pop()
 	O.light_butter(k, Vector3(-13.05, 0.0, -10.75), 0.0, 1.3)
 	O.light_butter(k, Vector3(-13.05, 0.0, -9.05), 0.0, 1.3)
-	z.call("omni", Vector3(-13.75, 0.80, -9.9), WARM, 1.7, 4.2, {"fog": 0.3, "spec": 0.28, "shadow": true, "casts": Kit.STANDS})
+	z.call("omni", Vector3(-13.75, 0.80, -9.9), WARM, 1.7, 4.2, {"fog": 0.3, "spec": 0.08, "shadow": true, "casts": Kit.STANDS})
 	# the back of it is a face, and the face is a door
 	var st := {"free": false}
 	var face := func(q: Kit, side: int) -> void:

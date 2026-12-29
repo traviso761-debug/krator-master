@@ -889,10 +889,9 @@ static func store(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	for q: Array in [[9.7, 67.0], [9.7, 77.0], [24.3, 67.0], [24.3, 80.2]]:
 		k.put(O.lantern(k, 0.95, 0.17, 0.36, "p.oil"), k.at(W(q[0], SPRING - 0.1, q[1])))
 		z.call("omni", W(q[0], 2.72, q[1]), WARM, 1.9, 8.9, {"fog": 0.25, "spec": 0.10, "att": 1.0})
-	k.tube("n.iron", PackedVector3Array([W(17.5, 2.62, 62.0), W(17.5, 2.66, 62.26), W(17.5, 2.58, 62.48)]), 0.012, 6, true)      # (and beside the way in from the Charity what they have there)
-	k.put(_saucer(k), k.at(W(17.5, 2.58, 62.48)))
-	k.put(O.flame(k, 0.020, 0.062), k.at(W(17.5, 2.58 - 0.375, 62.48)))
-	z.call("omni", W(17.5, 2.28, 62.58), WARM, 1.7, 8.0, {"fog": 0.25, "spec": 0.10, "att": 1.0, "nogi": true})
+	k.tube("n.iron", PackedVector3Array([W(17.5, 2.66, 62.0), W(17.5, 2.72, 62.36), W(17.5, 2.64, 62.70)]), 0.012, 6, true)      # (and beside the way in from the Charity what they have there)
+	k.put(O.lantern(k, 0.12, 0.13, 0.28, "p.oil"), k.at(W(17.5, 2.64, 62.70)))      # (paper: a flame in a saucer nobody sees from the ring, only the bright spot on the wall)
+	z.call("omni", W(17.5, 2.34, 62.72), WARM, 1.6, 8.0, {"fog": 0.25, "spec": 0.10, "att": 1.0, "nogi": true})
 	k.put(O.lantern(k, 1.75, 0.20, 0.42, "p.oil"), k.at(W(17.0, SPRING + 1.40, 80.4)))      # and one inside the gate, for whoever comes in from the court with a load
 	z.call("lights_too", z.call("omni", W(17.0, SPRING - 0.95, 80.4), WARM, 2.0, 11.0, {"fog": 0.25, "spec": 0.10, "att": 1.0, "shadow": true}), ["court"])      # (the great door's leaves are the court's)
 	z.call("probe", W(17.0, 2.8, 72.0), W(22.4, 5.8, 20.4), {"off": W(0, -0.6, 4.0), "k": 0.7})

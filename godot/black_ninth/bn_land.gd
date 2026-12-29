@@ -339,8 +339,8 @@ static func in_gorge(x: float, z: float) -> bool:
 	return z > 129.6 and x < 13.4 and x > (-15.0 if z < 142.0 else brow_x(z) - 5.0)
 
 
-## a sheet of land: x0, z0 to x1, z1 every `st` metres, where `keep(x, z)` says so
-static func patch(z: Node3D, name: String, x0: float, z0: float, x1: float, z1: float, st: float, keep: Callable, edge := 0.0, under := false) -> MeshInstance3D:
+## a sheet of land: x0, z0 to x1, z1 every `st` metres, where `keep(x, z)` says so (and `more(x, z)` metres higher there)
+static func patch(z: Node3D, name: String, x0: float, z0: float, x1: float, z1: float, st: float, keep: Callable, edge := 0.0, under := false, more := Callable()) -> MeshInstance3D:
 	var nx := roundi((x1 - x0) / st) + 1
 	var nz := roundi((z1 - z0) / st) + 1
 	var h := PackedFloat32Array()
@@ -348,7 +348,7 @@ static func patch(z: Node3D, name: String, x0: float, z0: float, x1: float, z1: 
 	for j in nz:
 		var zz := z0 + st * j
 		for i in nx:
-			h[j * nx + i] = ground(x0 + st * i, zz, under)
+			h[j * nx + i] = ground(x0 + st * i, zz, under) + (float(more.call(x0 + st * i, zz)) if more.is_valid() else 0.0)
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()

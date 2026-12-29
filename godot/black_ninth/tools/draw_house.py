@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The Black Ninth's drawings, made from the building and not beside it: every room cut open by the scene's own camera (sanctum.gd, "cut"), and
-the pieces laid together at one scale: the tower from the pit under it to the morning on top of it, the way in, the nine floors, the courts.
+the pieces laid together at one scale: the tower from the pit under it to the morning on top of it, the way in, the nine floors, the courts, the stair in the walls,
+the hollow; and, out of the plan alone, the whole way of a guest unrolled.
 
     G="godot --headless --path godot"                                  # every Godot run through tools/harness.py lock, see CLAUDE.md
     $G --script res://black_ninth/tools/audit_plan.gd -- --dump=/tmp/plan.json
@@ -104,6 +105,21 @@ UP = [
 OWN = [["kora", [[-9.9, -9.9]]], ["under", [[-9.9, -9.9]]], ["s2", [[-12.1, -1.0], [-11.85, 10.0]]], ["s3", [[-0.7, 11.6], [9.5, 11.35]]], ["s4", [[11.1, 3.8], [10.85, -9.0]]], ["s5", [[1.5, -10.6], [-8.5, -10.35]]],
        ["s6", [[-10.1, -3.6], [-9.85, 8.0]]], ["s7", [[-7.2, 9.6], [7.5, 9.35]]], ["s8", [[9.2, 8.7], [8.6, -0.9]]]]
 RED = (214, 74, 58)
+# THE WAY OF A GUEST, unrolled: a room, how many metres one walks in it, where its floor ends if it climbs (None: level), how one leaves it ("" on foot), the hour,
+# and what good manners cost there: [the trap's number, what one did]
+ROUTE = [
+    ["gor.road", 60, -34.0, "", 17.7, None], ["gor.stair", 74, -12.0, "", 0, None], ["gor.fore", 12, None, "", 0, None], ["gat.way", 12, None, "", 0, ["1", "turns the wheel the right way"]],
+    ["cou.low", 21, None, "", 18.2, None], ["cou.low", 12, -5.0, "", 0, None], ["cou.up", 36, None, "", 0, None], ["cou.steps", 10, 0.0, "", 0, None], ["tem.porch", 6, None, "", 0, None],
+    ["tem.hall", 43, None, "", 19.0, ["2", "kneels on the cushion"]], ["kor.west", 43, None, "", 19.3, ["3", "gives to the bowl"]], ["kor.north", 45, None, "", 0, None], ["kor.east", 43, None, "", 0, None],
+    ["mou.cave", 17, None, "", 19.6, ["4", "treads where others have trodden"]], ["mou.throat", 15, None, "", 0, None], ["mou.gullet", 20, 15.0, "", 0, None], ["mou.bridge", 11, None, "", 0, None],
+    ["s2.room", 26, None, "stair", 22.0, ["5", "takes the stair"]], ["s3.room", 20, None, "lift", 22.8, ["6", "keeps what was found"]], ["s4.room", 19, None, "", 23.6, ["7", "drinks what is poured"]],
+    ["s4.eave", 26, 33.5, "", 0, None], ["s5.room", 18, None, "", 0.6, ["8", "straightens a hat"]], ["s5.glass", 12, 39.0, "", 0, None], ["s6.room", 17, None, "lift", 2.0, ["9", "walks softly"]],
+    ["s7.room", 17, None, "stair", 3.4, ["10", "takes the door of honour"]], ["s8.room", 15, None, "", 4.6, ["11", "bows to the master"]], ["s8.behind", 11, 58.5, "", 0, None], ["s9.table", 16, None, "", 5.6, ["12", "shuts the lid again"]],
+    ["s9.cell", 5, None, "lift", 0, None], ["s9.crown", 6, None, "", 6.6, None], ["s9.stage", 8, None, "", 0, None],
+]
+HUE = {"gorge": (78, 84, 108), "court": (92, 40, 44), "temple": (84, 48, 116), "kora": (112, 34, 26), "mouth": (168, 26, 20), "s2": (186, 116, 26), "s3": (190, 150, 58), "s4": (52, 102, 64), "s5": (38, 128, 124),
+       "s6": (42, 72, 134), "s7": (92, 56, 134), "s8": (214, 210, 200), "s9": (30, 28, 31), "under": (70, 62, 54), "deep": (36, 32, 44)}
+EIGHT = [(142, 22, 32), (216, 137, 26), (201, 161, 54), (47, 107, 60), (31, 143, 140), (34, 64, 127), (85, 48, 127), (232, 228, 218)]
 GROUPS = [["temple", "kora", "mouth"], ["under", "deep"], ["shell", "court", "gorge"], ["s2", "s3", "s4"], ["s5", "s6", "s7"], ["s8", "s9"], ["quarters"], ["dojo", "course"]]
 
 
@@ -285,6 +301,94 @@ def head(d, w, title, sub):
     d.text((48, 30), title, font=font(38), fill=CREAM)
     d.text((48, 78), sub, font=font(20, italic=True), fill=DIM)
     d.text((w - 48, 40), "THE BLACK NINTH · THE DRY HOLLOW", font=font(17), fill=DIM, anchor="ra")
+
+
+def route(plan, out):
+    """what one walks, unrolled: metres walked along the sheet, metres above the temple's floor up it, every room at its own height, in the colour of its stuff"""
+    from PIL import Image, ImageDraw
+    k = 2                                               # (drawn at twice the size)
+    s = 4.6 * k
+    lo, hi = -46.0, 76.0
+    rooms = {r["id"]: r for r in plan["rooms"]}
+    at, x = [], 0.0
+    for rid, long, to, by, hour, trap in ROUTE:
+        r = rooms[rid]
+        y = r["y"]
+        at.append([r, x, long, y, to if to is not None else y, by, hour, trap])
+        x += long + (7.0 if by else 0.0)
+    W, H = round((x + 14) * s) + 150 * k, round((hi - lo) * s) + 372 * k
+    im = Image.new("RGB", (W, H), BLACK)
+    d = ImageDraw.Draw(im)
+    X = lambda v: 100 * k + v * s                       # noqa: E731
+    Y = lambda v: 262 * k + (hi - v) * s                # noqa: E731
+    f = lambda n, **o: font(n * k, **o)                 # noqa: E731
+    for m in range(-40, 71, 10):
+        d.line([(X(0), Y(m)), (X(x + 4), Y(m))], fill=(36, 33, 29) if m else (74, 66, 50), width=k)
+        d.text((X(0) - 10 * k, Y(m)), "%+d m" % m if m else "0", font=f(14), fill=DIM, anchor="rm")
+    line = []
+    for i, (r, a, ln, y0, y1, by, hour, trap) in enumerate(at):
+        z = r["zone"]
+        col = HUE[z]
+        h = min(r["h"], 14.0) if r["open"] else r["h"]
+        q = [(X(a), Y(y0)), (X(a + ln), Y(y1)), (X(a + ln), Y(y1 + h)), (X(a), Y(y0 + h))]
+        if r["open"]:                                   # (out of doors: no ceiling, the colour thins out into the night)
+            for j in range(28):
+                u = j / 28.0
+                c = tuple(round(b + (v - b) * (1 - u) ** 1.4) for v, b in zip(col, BLACK))
+                d.polygon([(X(a), Y(y0 + h * u)), (X(a + ln), Y(y1 + h * u)), (X(a + ln), Y(y1 + h * (u + 1 / 28.0))), (X(a), Y(y0 + h * (u + 1 / 28.0)))], fill=c)
+        elif r["id"] == "s9.crown":                     # (the one room with all of them in it)
+            for j, c in enumerate(EIGHT[::-1]):         # (crimson is the uppermost; over it there is something that is not seen)
+                d.rectangle([X(a), Y(y0 + h * (0.12 + 0.085 * (j + 1))), X(a + ln), Y(y0 + h * (0.12 + 0.085 * j))], fill=c)
+            d.rectangle([X(a), Y(y0 + h), X(a + ln), Y(y0)], outline=DIM, width=k)
+        else:
+            d.polygon(q, fill=col)
+            if z == "s9":
+                d.line([q[3], q[2]], fill=GOLD, width=k)
+        line += [(X(a), Y(y0)), (X(a + ln), Y(y1))]
+        if by:                                          # (a stair, a balance, a rope: straight up between two rooms)
+            y2 = at[i + 1][3]
+            u = X(a + ln + 3.5)
+            line += [(u, Y(y1)), (u, Y(y2))]
+    d.line(line, fill=GOLD, width=3 * k, joint="curve")
+    # the names, over all the rooms, and the hour at which one is there
+    seen = set()
+    for r, a, ln, y0, y1, by, hour, trap in at:
+        h = min(r["h"], 14.0) if r["open"] else r["h"]
+        if r["id"] not in seen and r["id"] not in ("cou.steps", "mou.throat", "s9.cell", "gat.way", "gor.fore"):
+            seen.add(r["id"])
+            t = Image.new("L", (560 * k, 26 * k), 0)
+            ImageDraw.Draw(t).text((0, 0), r["name"], font=f(17), fill=255)
+            t = t.crop(t.getbbox()).rotate(52, expand=True, resample=Image.BICUBIC)
+            im.paste(Image.new("RGB", t.size, CREAM), (round(X(a + ln / 2) - 6 * k), round(Y(max(y0, y1) + h) - t.height - 8 * k)), t)
+        if hour:
+            d.line([(X(a + 1), Y(lo + 3.0)), (X(a + 1), Y(lo + 1.0))], fill=GOLD, width=k)
+            d.text((X(a + 1), Y(lo + 0.6)), "%d:%02d" % (int(hour), round((hour % 1) * 60)), font=f(16), fill=GOLD, anchor="ma")
+        if trap:                                        # (what good manners cost: a small tooth in the floor, its number, and what one did)
+            u, v = X(a + ln * 0.5), Y(y0)
+            d.polygon([(u - 7 * k, v + 5 * k), (u + 7 * k, v + 5 * k), (u, v + 19 * k)], fill=RED)
+            d.text((u + 13 * k, v + 5 * k), trap[0], font=f(15, bold=True), fill=(236, 140, 116))
+            d.text((u + (28 if len(trap[0]) < 2 else 36) * k, v + 5 * k), trap[1], font=f(15, italic=True), fill=(222, 120, 100))
+    # and down again, as those go who live here: in the wall to the black water; or by the ninth vat to what the house stands on, and out behind the ninth niche
+    e = at[-1]
+    u = X(e[1] + e[2] + 5)
+    fore = next(q for q in at if q[0]["id"] == "gor.fore")
+    back = [(X(e[1] + e[2]), Y(65.0)), (u, Y(65.0)), (u, Y(-12.0)), (X(520), Y(-12.0)), (X(520), Y(-42.0)), (X(330), Y(-42.0)), (X(330), Y(-24.0)), (X(fore[1] + 5), Y(-24.0)), (X(fore[1] + 5), Y(-12.0))]
+    for (x0, y0), (x1, y1) in zip(back, back[1:]):
+        n = max(1, round(np.hypot(x1 - x0, y1 - y0) / (11 * k)))
+        for j in range(n):
+            d.line([(x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n), (x0 + (x1 - x0) * (j + 0.55) / n, y0 + (y1 - y0) * (j + 0.55) / n)], fill=RED, width=2 * k)
+    for rid, a, ln in (("und.water", 566, 34), ("und.vats", 528, 22), ("dee.quiet", 486, 27), ("dee.bed", 444, 34)):
+        r = rooms[rid]
+        d.rectangle([X(a), Y(r["y"] + r["h"]), X(a + ln), Y(r["y"])], fill=HUE[r["zone"]], outline=DIM, width=k)
+        d.text((X(a + ln / 2), Y(r["y"] + r["h"]) - 6 * k), r["name"], font=f(16), fill=CREAM, anchor="ms")
+    d.text((u - 10 * k, Y(30.0)), "and down again,\nas those go who live here:\nin the wall", font=f(16, italic=True), fill=(222, 120, 100), anchor="ra", align="right")
+    d.text((X(330) - 14 * k, Y(-24.0) + 8 * k), "a crawl, to the ninth niche: where one stood on the first evening", font=f(16, italic=True), fill=(222, 120, 100), anchor="ra")
+    d.text((W - 48 * k, H - 30 * k), "every room at its own length and height, in the colour of its stuff; along the foot the hour; a tooth is a trap, and what one did to spring it", font=f(17, italic=True), fill=DIM, anchor="ra")
+    im = im.resize((W // k, H // k), Image.LANCZOS)
+    scale_bar(ImageDraw.Draw(im), 100, im.height - 38, s / k, 50)
+    head(ImageDraw.Draw(im), im.width, "The way through, unrolled", "from the last bend of the road to the end of the planks: about %d metres, and a hundred up" % (round(x / 10.0) * 10))
+    im.save("%s/00_route.jpg" % out, quality=90)
+    print("00_route.jpg: %d metres" % round(x))
 
 
 def tower(plan, shots, out):
@@ -488,6 +592,7 @@ if __name__ == "__main__":
         cuts(P, sys.argv[3], sys.argv[4].split(",") if len(sys.argv) > 4 else list(SHEETS))
     else:
         os.makedirs(sys.argv[4], exist_ok=True)
+        route(P, sys.argv[4])
         tower(P, sys.argv[3], sys.argv[4])
         way(P, sys.argv[3], sys.argv[4])
         floors(P, sys.argv[3], sys.argv[4])

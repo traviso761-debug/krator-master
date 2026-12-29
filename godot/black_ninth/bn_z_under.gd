@@ -21,6 +21,7 @@ const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 const WATER := -0.35
 const BED := -1.2
+const GO := 0.42      # (how deep a tread is of the steps before the quay)
 const TRAP := Rect2(-0.90, 6.9, 1.80, 2.2)
 const MID := Vector2(-37.5, 23.0)          # the ninth vat
 const HOLE := 2.3
@@ -211,7 +212,7 @@ static func _own(m: Object, key: String, shader: String, par: Dictionary, gi := 
 
 static func materials(m: Object) -> void:
 	Beds.materials(m)
-	_own(m, "water.well", "bn_well.gdshader", {"drop": Vector4(-4.4, 18.30, 5.0, 0.05), "hole": Vector4(-0.9, 0.9, 6.9, 9.1), "hole_y": 0.0, "film": Vector4(11.6, 15.0, 2.4, 0.42)})      # (the dust lies in the corner by the stair. Under the hole there is none, and nothing to be seen: it is deep)
+	_own(m, "water.well", "bn_well.gdshader", {"drop": Vector4(-4.4, 15.20, 5.0, 0.05), "stair": Vector4(-5.2, 4.8, 18.6 - 2.0 * GO, GO), "stair_by": Vector4(-1.6, -12.0 + 1.80, 18.36, 6.0), "hole": Vector4(-0.9, 0.9, 6.9, 9.1), "hole_y": 0.0, "film": Vector4(11.6, 15.0, 2.4, 0.42)})      # (the dust lies in the corner by the stair. Under the hole there is none, and nothing to be seen: it is deep)
 	for h: String in BnPlan.EIGHT:
 		var c := BnMats.hue(h)
 		if h == "white":
@@ -602,6 +603,19 @@ static func _cistern(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	k.bx("n.bas.b", 11.0, -0.16, 18.50, X1, 0.010, 18.86, 0.022, "b")
 	k.bx("n.bas.b", -5.46, -0.16, -8.08, -5.10, 0.010, 18.52, 0.022, "b")
 	k.bx("n.bas.b", X0, -0.16, -8.08, -5.44, 0.010, -7.74, 0.022, "b")
+	# Eight steps go down into it before the quay, broad ones, as at a river. Two of them are dry, and on the lower one they stand to fill their buckets; three or four more one sees (bn_well.gdshader has them),
+	# and after that one feels for the next with one's foot. They end under the pier, where nobody looks
+	for i in 2:
+		for j in 7:
+			var a := -5.2 + 10.0 * j / 7.0
+			k.bx("flag.wet", a + 0.004, BED, 18.6 - GO * (i + 1), a + 10.0 / 7.0 - 0.004, -0.15 * (i + 1) - 0.007 * h1(j * 3 + i, 151), 18.6 - GO * i, 0.022, "bs")
+	k.sol_hull(PackedVector3Array([W(-5.2, BED, 18.6 - 7.5 * GO), W(4.8, BED, 18.6 - 7.5 * GO), W(-5.2, BED, 18.6 + GO), W(4.8, BED, 18.6 + GO), W(-5.2, 0.0, 18.6 + GO), W(4.8, 0.0, 18.6 + GO), W(-5.2, 0.0, 18.6), W(4.8, 0.0, 18.6)]))
+	# and by them, on a crook, a lamp to fill one's bucket by
+	k.tube("n.tar", Kit.bend(PackedVector3Array([W(-1.6, 0.0, 18.92), W(-1.6, 2.22, 18.92), W(-1.6, 2.22, 18.36)]), 0.12, 4), [0.030, 0.027, 0.025, 0.023, 0.021, 0.019, 0.016], 7, true)
+	k.lathe_at("n.bas.b", V(-1.6, 18.92), PackedVector2Array([V(0.13, 0.0), V(0.12, 0.09), V(0.05, 0.12), V(0.0, 0.12)]), 14)
+	k.sol_cyl(W(-1.6, 0.0, 18.92), 0.13, 2.2)
+	k.put(O.lantern(k, 0.20, 0.14, 0.30, "p.oil"), k.at(W(-1.6, 2.21, 18.36)))
+	z.call("omni", W(-1.6, 1.80, 18.36), WARM, 1.6, 6.0, {"fog": 0.25, "spec": 0.15, "att": 1.0, "nogi": true, "name": "Steps"})
 	# the stair out of the water
 	k.push(Transform3D(Basis(Vector3.UP, PI), W(10.2, 0, 16.5)))
 	k.stair("n.cut", 0.0, BED, 0.0, 1.6, 1.2 / 7.0, 0.30, 7, {})

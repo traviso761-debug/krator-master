@@ -145,6 +145,9 @@ const HOLDS := [
 ]
 
 
+const CTOP := 3.84                         # the rail of the west wall's curtain
+
+
 static func W(x: float, y: float, z: float) -> Vector3:
 	return Vector3(x, y, z)
 
@@ -168,7 +171,8 @@ static func materials(m: Object) -> void:
 	for q: Array in [[[5.5, 9.0], [5.30, 7.2], [5.22, 3.0], [5.16, -7.4], [4.3, -8.05], [-4.6, -8.0], [-6.35, -7.0], [-6.60, 0.0], [-6.45, 6.4], [-5.2, 7.35], [0.4, 7.50], [4.4, 7.35], [5.1, 6.6]], [[4.9, 0.0], [-6.5, 0.0]]]:
 		for j in q.size():
 			way.append(Vector4(q[j][0], q[j][1], 1.0 if j == q.size() - 1 else 0.0, 0.46))
-	BnMats.variant(m, "f.boardk", "f.ward", {"slab": Vector2(0.34, 3.7), "tint": "3a4644", "rough_mul": 0.46, "rough_add": 0.05, "worn": PackedVector4Array(way), "worn_n": way.size(), "worn_k": 0.8, "worn_rag": 0.22, "worn_to": Vector2(1.5, 0.22), "worn_c": Vector3(0.030, 0.030, 0.026)})
+	BnMats.variant(m, "n.ends", "n.ends5", {"dye": Vector3(0.030, 0.120, 0.108)})
+	BnMats.variant(m, "f.boardk", "f.ward", {"slab": Vector2(0.34, 3.7), "tint": "50605c", "rough_mul": 0.54, "rough_add": 0.05, "worn": PackedVector4Array(way), "worn_n": way.size(), "worn_k": 0.8, "worn_rag": 0.22, "worn_to": Vector2(1.5, 0.22), "worn_c": Vector3(0.030, 0.030, 0.026)})
 	BnMats.variant(m, "n.tar", "n.tar5", {"tile": 0.74, "nscale": 0.65, "loose": true})      # the closet's boards are a hand wide, not two
 	BnMats.variant(m, "n.plank", "n.plank5", {"tile": 0.78, "nscale": 0.55, "loose": true})
 	BnMats.variant(m, "n.lime", "n.dust5", {"tint": "6a6a62", "gain": 0.55})
@@ -248,13 +252,13 @@ static func _order(k: Kit) -> void:
 			k.bx("n.giltb", x - 0.010, 0.865, 0.070, x + 0.010, H - 0.86, 0.075, 0.0, "nb")
 		k.bx("n.lac", 0.0, H - 0.98, 0.0, L, H - 0.82, 0.095, 0.012, "nb")
 		k.pop()
-	O.eave(k, PackedVector2Array([V(X1, -ZH), V(X0, -ZH), V(X0, ZH)]), H - 0.84, 0.82, {"at": V(0, 0), "boss": 1.6, "twig": "n.twigk", "tip": "l.turquoise"})
+	O.eave(k, PackedVector2Array([V(X1, -ZH), V(X0, -ZH), V(X0, ZH)]), H - 0.84, 0.82, {"at": V(0, 0), "boss": 1.6, "twig": "n.ends5", "tip": "l.turquoise"})
 	k.bx("n.lac", X0, H - 0.40, ZH - 0.22, X1, H, ZH, 0.012, "ews")
-	# before the west wall: turquoise, in pleats, on a rail
+	# before the west wall: turquoise, in pleats, on a rail close under the beam (with a hand of wall over it there was a black band the length of the room)
 	for s: float in [-1.0, 1.0]:
 		var z0 := s * 1.52
 		var z1 := s * 7.05
-		k.tube("n.iron", PackedVector3Array([W(X0 + 0.17, 3.42, z0), W(X0 + 0.17, 3.42, z1)]), 0.016, 6, true)
+		k.tube("n.iron", PackedVector3Array([W(X0 + 0.17, CTOP, z0), W(X0 + 0.17, CTOP, z1)]), 0.016, 6, true)
 		var rows: Array = []
 		var n := 150
 		for r in 6:
@@ -263,12 +267,12 @@ static func _order(k: Kit) -> void:
 			for c in n + 1:
 				var u := float(c) / n
 				var a := u * 27.0 * TAU
-				row.append(W(X0 + 0.17 + (0.030 + 0.032 * t) * sin(a + 0.5 * sin(u * 31.0) + t) + 0.02 * t * sin(u * 9.0), lerpf(3.42, 0.03, t), lerpf(maxf(z0, z1), minf(z0, z1), u)))
+				row.append(W(X0 + 0.17 + (0.030 + 0.032 * t) * sin(a + 0.5 * sin(u * 31.0) + t) + 0.02 * t * sin(u * 9.0), lerpf(CTOP, 0.03, t), lerpf(maxf(z0, z1), minf(z0, z1), u)))
 			rows.append(row)
 		k.sheet("c.turquoise", rows, false, -1.0)      # (its columns run north, rows down: outward is to +x)
 		for j in 24:
 			var zz := lerpf(z0, z1, (j + 0.5) / 24.0)
-			k.tube("n.iron", PackedVector3Array([W(X0 + 0.17, 3.442, zz), W(X0 + 0.198, 3.42, zz), W(X0 + 0.17, 3.385, zz), W(X0 + 0.142, 3.42, zz), W(X0 + 0.17, 3.442, zz)]), 0.0035, 4)
+			k.tube("n.iron", PackedVector3Array([W(X0 + 0.17, CTOP + 0.022, zz), W(X0 + 0.198, CTOP, zz), W(X0 + 0.17, CTOP - 0.035, zz), W(X0 + 0.142, CTOP, zz), W(X0 + 0.17, CTOP + 0.022, zz)]), 0.0035, 4)
 
 
 static func _ceiling(k: Kit) -> void:
@@ -402,7 +406,7 @@ static func _glasses(z: Node3D, k: Kit, st: Dictionary) -> void:
 		sizes.append(V(PW, PH))
 	# over them: a pelmet out of the same theatre, under a small eave; black panels with a gilt line above that
 	k.push(face_w)
-	O.eave(k, PackedVector2Array([V(-ZH, 0.0), V(ZH, 0.0)]), 2.98, 0.46, {"at": V(0, 9), "boss": 0.9, "twig": "n.twigk", "tip": "l.turquoise"})
+	O.eave(k, PackedVector2Array([V(-ZH, 0.0), V(ZH, 0.0)]), 2.98, 0.46, {"at": V(0, 9), "boss": 0.9, "twig": "n.ends5", "tip": "l.turquoise"})
 	O.valance(k, "c.turquoise", -ZH, ZH, 2.985, 0.26, 0.20)
 	for j in 12:
 		var x := -ZH + 0.78 + 1.53 * j
@@ -461,7 +465,7 @@ static func _glasses(z: Node3D, k: Kit, st: Dictionary) -> void:
 			w["t"] = 0.0
 			host.call("sound", "tick", z.transform * W(X1, 1.5, GZ[i]), 0.6)
 			host.call("toast", said[i][0], said[i][1], 6.0)
-			return true, {"kind": "use", "reach": 1.6, "wide": 0.06})      # (not through the glass from behind it, nor the other from in front)
+			return true, {"kind": "use", "reach": 1.6, "wide": 0.06, "front": bay(i).basis * Vector3.BACK})      # (not through the glass from behind it, nor the other from in front)
 	k.put(P.stool(k), k.at(W(6.88, 0.0, float(GZ[3]) + 0.05), 0.7))
 	# ... and four that go round, with a pane on the one side and nothing at all on the other
 	var turn: Array = []
@@ -485,10 +489,10 @@ static func _glasses(z: Node3D, k: Kit, st: Dictionary) -> void:
 				host.call("toast", "The glass", "It is quite straight, and so is the glass.", 4.0)
 				return true
 			_round(z, st, i, false)
-			return true, {"kind": "use", "reach": 1.6, "wide": 0.06, "until": swings})
+			return true, {"kind": "use", "reach": 1.6, "wide": 0.06, "front": bay(i).basis * Vector3.BACK, "until": swings})
 		z.call("use", W(X2 + 0.02, 1.30, GZ[i]), "Push the glass", func(_c: Dictionary) -> bool:
 			_round(z, st, i, true)
-			return true, {"kind": "use", "reach": 1.5, "name": "The back of a glass", "sub": "One sees the whole room through it", "wide": 0.06, "until": swings})
+			return true, {"kind": "use", "reach": 1.5, "name": "The back of a glass", "sub": "One sees the whole room through it", "wide": 0.06, "front": Vector3.RIGHT, "until": swings})
 	z.call("tick", func(dt: float) -> void:
 		var lp: Vector3 = z.transform.affine_inverse() * (host.call("eye_feet") as Vector3)
 		for w: Dictionary in win:
@@ -1268,7 +1272,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# one more by the way in, at the foot of the curtain
 	k.put(_low(k), k.at(W(5.98, 0.0, 7.12), 0.4))
 	k.sol_cyl(W(5.98, 0.0, 7.12), 0.11, 0.27)
-	z.call("omni", W(5.90, 0.42, 7.10), Color(1.0, 0.80, 0.54), 0.36, 3.6, {"shadow": false, "nogi": true, "spec": 0.06, "fog": 0.08, "att": 0.8})
+	z.call("omni", W(5.90, 0.42, 7.10), Color(1.0, 0.80, 0.54), 0.80, 4.6, {"shadow": false, "nogi": true, "spec": 0.06, "fog": 0.08, "att": 0.7})
 	k.push(k.at(W(X1, 1.86, 5.60), -PI * 0.5))
 	k.bx("n.lac", -0.15, -0.026, 0.0, 0.15, 0.0, 0.21, 0.004, "n")
 	k.bx("n.giltb", -0.15, -0.018, 0.21, 0.15, -0.010, 0.2125, 0.0, "n")
@@ -1283,6 +1287,9 @@ static func _light(z: Node3D, k: Kit) -> void:
 	for zz: float in [3.05, 5.60, -2.75, -5.45]:
 		k.put(_hood(k), k.at(W(-6.95, 3.05, zz)))
 		z.call("spot", W(-6.95, 2.98, zz), W(-8.75, 1.05, zz), WARM, 4.6, 6.0, 46.0, {"shadow": absf(zz) < 3.1, "spec": 0.15, "fog": 0.10, "att": 0.7, "edge": 0.6})
+	# ... what their hoods let out at the top: the head of the curtain, the beam, the planks over it, and from below the coats that have been drawn up
+	for s: float in [-1.0, 1.0]:
+		z.call("area", W(-7.95, 3.02, s * 4.3), W(-0.30, 1.0, 0.0).normalized(), 0.30, 5.4, WARM, 1.15, 4.4, {"shadow": false, "nogi": true, "spec": 0.0, "fog": 0.0, "att": 0.6, "name": "Head%d" % int(s + 1.0)})
 	# the north wall
 	for x: float in [-4.6, -1.5, 1.5, 3.9]:
 		z.call("omni", W(x, 1.42, -8.42), FIRE, 0.72, 3.4, {"shadow": false, "spec": 0.20, "fog": 0.08, "att": 0.95})

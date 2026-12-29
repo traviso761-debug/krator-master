@@ -74,9 +74,9 @@ static func materials(m: RefCounted) -> void:
 	m.call("add", "ct.mail", {"both": true, "lib": "armor.mail.hamata", "tile": 0.16, "metal": 0.8, "tint": "a09c9c", "gain": 1.15, "nscale": 1.4, "rough_add": -0.05, "macro_k": 0.2})
 	m.call("add", "ct.under", {"mat": _under(), "gi": Color(0.02, 0.02, 0.02), "cast": false})
 	BnMats.variant(m, "n.blk", "ct.pool", {"rough_mul": 0.0, "rough_add": 0.04, "nscale": 0.0, "tint": W(0.010, 0.013, 0.017), "spec": 0.6})
-	m.call("add", "lf.larch", Herbs.leaf(m, ["lf.larch", "spruce", 2.0, 3, 0.94, "ffffff", 1.5, 1.0], {"dye": W(5.6, 2.75, 0.30), "cut": 0.30}))
+	m.call("add", "lf.larch", Herbs.leaf(m, ["lf.larch", "spruce", 2.0, 3, 0.94, "ffffff", 1.5, 1.0], {"dye": W(7.4, 5.3, 0.32), "cut": 0.30, "pull": 0.94}))      # (its own pull: the garden's plants keep most of their own green, bn_herbs.gd, and with as little as they get this one was brown. The only warm thing out here that is not red)
 	((m.get("added") as Dictionary)["lf.larch"] as Dictionary)["gi"] = Color(0.30, 0.17, 0.03)
-	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"pool": [[-22.4, 25.3, 3.2, 1.35], [-30.7, 19.2, 3.0, 1.0], [-17.2, 17.0, 1.7, 0.8]], "walls": Vector4(40.0, 0.0, 34.0, 1.0), "tops": Vector4(9.0, 9.6, 9.6, 0.030), "tower": Vector4(-74.0, 12.0, 78.0, 0.0),
+	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"pool": [[-22.4, 25.3, 3.2, 1.35], [-30.7, 19.2, 3.0, 1.0], [-15.1, 17.9, 1.8, 0.85]], "walls": Vector4(40.0, 0.0, 34.0, 1.0), "tops": Vector4(9.0, 9.6, 9.6, 0.030), "tower": Vector4(-74.0, 12.0, 78.0, 0.0),
 		"heap": [[36.4, 17.0, 3.0, 0.62], [37.6, 11.0, 2.0, 0.50], [22.0, 5.0, 1.8, 0.36], [36.8, 24.5, 1.8, 0.45]], "bits_c": W(0.27, 0.205, 0.105), "bits_tile": 1.2})
 	# what is lit in the west front, for the water before it: the eight paper windows, the red ones over the roof that are not dark, four lanterns and the door (bn_court_low.gd _owed)
 	var pane := PackedVector4Array()

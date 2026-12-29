@@ -46,7 +46,7 @@ const NOTES := [
 	{"kind": "look", "id": "dust", "name": "Dust", "say": "Look at its shoulder", "sub": "Eight of them have it", "at": [Vector3(5.35, 1.44, -0.56), Vector3(3.86, 1.44, 5.35), Vector3(-5.35, 1.44, 2.66)], "reach": 1.7, "each": [[5.72, 1.32, -0.69, 5.98, 1.56, -0.43], [3.73, 1.32, 5.72, 3.99, 1.56, 5.98], [-5.98, 1.32, 2.53, -5.72, 1.56, 2.79]],
 		"text": "They are dusted on the last day of the month. The ninth of them is never dusty.\n\nI write it in the book every month, and nobody has asked me about it yet."},
 	{"kind": "look", "id": "clean", "name": "No dust", "say": "Look at its shoulder", "sub": "", "p": Vector3(-5.35, 1.44, -5.14), "reach": 1.7, "box": [-5.98, 1.32, -5.27, -5.72, 1.56, -5.01],
-		"text": "Clean. The floor behind it is clean too, and somebody has left a broom there."},
+		"text": "Clean. The floor behind it is clean too. Beside it a broom hangs on a peg, and it is worn on the left."},
 	{"kind": "look", "id": "ring", "name": "A line in the floor", "say": "Look at the floor", "sub": "As fine as a hair, and quite round", "p": Vector3(1.9, 0.6, -1.25), "toward": Vector3(1.4, 0.0, -0.5), "reach": 1.7, "box": [0.4, -0.01, -1.1, 2.2, 0.03, 0.2],
 		"text": "One sees it better from the floor below.\n\n*It is only for those who lower their eyes, he says. The others have never complained.*"},
 	{"kind": "look", "id": "jars", "name": "Forty jars", "say": "Look at the jars", "sub": "The White Lily's own", "p": Vector3(4.6, 1.1, -6.9), "reach": 2.2, "box": [3.0, 0.82, -7.65, 6.2, 1.25, -7.05],
@@ -66,7 +66,7 @@ const HINTS := {
 const LIES := [
 	["cure", 3.550, 0.850, -7.220, 0.0, "The label says *Regret*", 1],
 	["bane", 5.750, 0.850, -7.240, 0.0, "The label says *Appetite*", 1],
-	["unworn", -8.350, 0.000, -4.200, 25.0, "Swept into the corner with the dust", 1],
+	["unworn", -8.350, 0.004, -4.200, 25.0, "Swept into the corner with the dust", 1],
 	["quill", 1.350, 0.000, -1.700, 35.0, "This floor is swept nine times a day", 1],
 ]
 
@@ -79,7 +79,7 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "p.panel", "p.moon", {"energy": 1.15, "spot": Vector3(0.5, 0.5, 0.60), "low": 0.55})
 	BnMats.variant(m, "f.white", "f.ink", {"joint": 0.0042, "joint_col": Vector3(0.020, 0.020, 0.024), "vary": 0.03, "sat": 0.10, "calm": 0.8})
 	# white, all of it, and an edge of ink: twigs, felt
-	BnMats.variant(m, "n.ends", "n.endsw", {"dye": Vector3(0.66, 0.65, 0.62), "pitch": 0.021, "bundle": 0.086, "seam": 0.66})      # (thicker twigs in thinner bundles: undyed, in this light, the common ones read as a wall of field stones)
+	BnMats.variant(m, "n.ends", "n.endsw", {"dye": Vector3(0.60, 0.59, 0.56), "pitch": 0.021, "bundle": 0.086, "seam": 0.90, "vary": 0.09})      # (thicker twigs in thinner bundles, and one hardly to be told from the next: undyed, in this light, the common ones read as a wall of field stones)
 	BnMats.variant(m, "tab.black", "tab.felt8", {"tint": Vector3(0.60, 0.59, 0.56), "edge": Vector3(0.018, 0.018, 0.022), "edge_w": 0.010})
 	BnMats.variant(m, "tab.black", "tab.felt8b", {"tint": Vector3(0.50, 0.49, 0.465), "edge": Vector3(0.018, 0.018, 0.022), "edge_w": 0.010})
 	BnMats.variant(m, "col.black", "col.felt8", {"tint": Vector3(0.60, 0.59, 0.56), "edge": Vector3(0.018, 0.018, 0.022)})
@@ -257,6 +257,9 @@ static func _walls(z: Node3D, k: Kit) -> void:
 		k.bx("n.lac", -R, 3.688, -R, R, 3.700, -R + 0.080, 0.0, "n")
 		k.bx("n.white", -R, 3.700, -R, R, 3.770, -R + 0.095, 0.010, "n")
 		k.quad("n.endsw", W(-R, 3.77, -R + 0.060), W(R, 3.77, -R + 0.060), W(R, 4.21, -R + 0.060), W(-R, 4.21, -R + 0.060), Vector3.BACK)
+		for i in 27:      # the ends of the poles that hold it, in two rows, as on every eave; of nine one is black
+			for y: float in [3.862, 4.118]:
+				k.put(_pole(k, i % 9 == 4), k.at(W(-R + 0.31 + (2.0 * R - 0.62) * i / 26.0, y, -R + 0.058)))
 		k.bx("n.lac", -R, 4.208, -R, R, 4.222, -R + 0.175, 0.0, "n")
 		k.bx("n.white", -R, 4.222, -R, R, UNDER + 0.002, -R + 0.190, 0.010, "nt")
 		k.pop()
@@ -284,6 +287,16 @@ static func _walls(z: Node3D, k: Kit) -> void:
 	k.lathe_z("n.white", W(0, 0, 0.0), 0.17, 0.10, 40)
 	k.lathe_z("n.lac", W(0, 0, 0.0), 0.182, 0.045, 40)
 	k.pop()
+
+
+## the sawn end of a pole, a hand across, with its bark on (part): it looks to +z
+static func _pole(k: Kit, black: bool) -> String:
+	var nm := "pole8b" if black else "pole8"
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		p.lathe_z("n.lac", Vector3.ZERO, 0.052, 0.016, 18)
+		p.lathe_z("n.tar8" if black else "n.white", Vector3.ZERO, 0.043, 0.024, 18)
+	return nm
 
 
 ## Eight beams, three spans of them, on two girders; and between them paper with a pierced screen under it. Half a metre of wood carries the floor above, and one sees that it does
@@ -550,12 +563,15 @@ static func _behind(z: Node3D, k: Kit) -> void:
 		host.call("sound", "rope", z.transform * W(-8.9, 1.5, -5.1), 0.7)
 		host.call("toast", "Nine cords", "On the other side of the paper eight heads say no.", 5.0)
 		return true, {"kind": "use", "reach": 1.7, "name": "Nine cords", "box": [-9.5, 1.04, -5.4, -8.3, 1.42, -5.16]})
-	# a broom, on this side and on that
-	k.put(_broom(k), Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.BACK, 0.07) * Basis(Vector3.RIGHT, -0.115), W(-R + 0.215, 0.012, -2.88)))
+	# in the white room, beside the ninth: a broom on a peg, by its loop
+	k.tube("n.lac", PackedVector3Array([W(-R - 0.01, 2.050, -6.95), W(-R + 0.050, 2.052, -6.95), W(-R + 0.072, 2.070, -6.95)]), 0.0075, 7, true)
+	k.put(_broom(k), Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis(Vector3.BACK, 0.035), W(-R + 0.034, 0.990, -6.95 - 0.037)))
 	O.light_butter(k, W(x1 - 0.12, 1.30, -5.12), 0.0, 1.3)
 	k.bx("n.beam8", x1 - 0.26, 1.24, -5.28, x1, 1.30, -4.98, 0.006)
-	z.call("omni", W(-8.6, 1.95, -4.75), Color(1.0, 0.78, 0.52), 1.9, 5.0, {"shadow": true, "fog": 0.0, "spec": 0.4, "att": 1.0})
-	z.call("lights_too", z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 1.5, 5.5, {"fog": 0.0, "spec": 0.4, "att": 1.1, "shadow": true, "cube": true, "casts": Kit.STANDS}), ["s9"])
+	z.call("omni", W(-8.6, 1.95, -4.62), Color(1.0, 0.78, 0.52), 5.2, 5.0, {"shadow": true, "fog": 0.0, "spec": 0.12, "att": 0.9})
+	# ... and what comes through the paper, which is white and has no lamp: along the floor, and up the boards across from it
+	z.call("area", W(x1 - 0.05, 1.12, -4.80), W(-1, 0, 0), 0.90, 2.05, Color(1.0, 0.985, 0.95), 1.2, 4.6, {"spec": 0.0, "fog": 0.0, "att": 0.6, "nogi": true})
+	z.call("lights_too", z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 2.8, 5.5, {"fog": 0.0, "spec": 0.12, "att": 1.1, "shadow": true, "cube": true, "casts": Kit.STANDS}), ["s9"])
 
 
 ## a broom as they are here: no stick, but reeds as long as an arm and a half, bound in three places into a grip, and sewn out flat into a fan (part; it stands on the fan, its flat to +z)

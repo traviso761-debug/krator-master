@@ -7,6 +7,7 @@ uniform vec3 dye = vec3(0.150, 0.034, 0.028);      // linear
 uniform float pitch = 0.0125;       // from one end to the next
 uniform float bundle = 0.150;
 uniform float seam = 0.50;         // how much of the light is left between two bundles
+uniform float vary = 0.34;         // and how much one differs from the next
 
 vec2 h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
 
@@ -39,7 +40,7 @@ void fragment() {
 	float be;
 	lot(UV / bundle, 0.60, bi, ba, be);
 	vec2 br = h2(bi + 17.0);
-	float tone = mix(1.0, mix(0.66, 1.34, br.x) * mix(seam, 1.0, smoothstep(0.02, 0.22, be)) * 1.12, mid);
+	float tone = mix(1.0, mix(1.0 - vary, 1.0 + vary, br.x) * mix(seam, 1.0, smoothstep(0.02, 0.22, be)) * 1.12, mid);
 	vec3 c = dye * 0.84;
 	vec2 n = -ba * 0.55 * mid;
 	if (near > 0.002) {

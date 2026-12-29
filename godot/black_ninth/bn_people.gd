@@ -86,7 +86,7 @@ static func materials(m: Object) -> void:
 		BnMats.variant(m, q[1], q[0], {"tint": q[2], "gain": q[3], "sat": 0.35})
 	BnMats.variant(m, "c.silk", "w.silk", {"tint": "8fa6a6", "gain": 0.9, "sat": 0.3})
 	BnMats.variant(m, "c.khal", "w.broc", {"tint": "7c9894", "gain": 0.8, "sat": 0.45, "tile": 0.62})
-	m.call("add", "w.porc", {"lib": "ceramic.mask.porcelain", "tile": 0.5, "tint": "e6e4dc", "sat": 0.2, "gain": 1.1, "nscale": 0.08, "rough_mul": 0.45, "rough_add": 0.10, "spec": 0.6})
+	m.call("add", "w.porc", {"lib": "ceramic.mask.porcelain", "tile": 0.5, "tint": "cfc9bb", "sat": 0.2, "gain": 0.64, "nscale": 0.08, "rough_mul": 0.45, "rough_add": 0.10, "spec": 0.6})
 	BnMats.variant(m, "c.horn", "w.horn", {"tint": "8c9a98", "gain": 0.75, "sat": 0.4, "tile": 0.70})
 	BnMats.variant(m, "c.stripe", "w.stripe", {"tint": "a4a8a4", "gain": 0.95, "sat": 0.12, "tile": 0.42})
 	BnMats.variant(m, "c.diap", "w.diap", {"tint": "a8aca8", "gain": 0.80, "sat": 0.15, "tile": 0.34})
@@ -259,7 +259,27 @@ static func coat(k: Kit, kind: String, p := 0, fine := 0, hung := true) -> Strin
 		q.tube(bind, PackedVector3Array([e - d * 0.050, e + d * 0.003]), [r1 + 0.004, r1 + 0.006], seg)      # (the cuff; and far up in it, the lining)
 		q.tube("c.turquoise", PackedVector3Array([e - d * 0.090, e - d * 0.080, e - d * 0.002]), [0.006, r1 * 0.88, r1 * (0.955 if seg > 10 else 0.90)], seg)
 	# the belt
-	if kind not in ["lord", "shepherd", "widow", "judge", "child"]:      # (theirs hang open, or fall straight)
+	if kind == "sultan":      # (no belt goes round him: eleven yards of silk, that have slipped down in front, a knot, and what was left over)
+		var rows: Array = []
+		for r in 13:
+			var t := r / 12.0
+			var row := PackedVector3Array()
+			for j in n + 1:
+				var a := TAU * j / n
+				var y := float(c[3]) + 0.115 - 0.23 * t - 0.055 * (1.0 + cos(a)) + 0.012 * sin(a * 3.0 + t * 5.0)
+				var g := _ring(c, y)
+				var out := 0.016 + 0.020 * sin(PI * t) + 0.012 * absf(sin(PI * t * 4.0 + 0.35 * sin(a * 2.0)))
+				row.append(W(sin(a) * (g.x + out), y, cos(a) * (g.y + out) + g.z))
+			rows.append(row)
+		q.sheet(pl[1], rows, true, -1.0)
+		var g := _ring(c, float(c[3]) - 0.12)
+		var kn := W(-0.13, float(c[3]) - 0.105, g.y * 0.97 + g.z + 0.055)
+		q.ball(pl[1], kn, 0.052, 12)
+		q.ball(pl[1], kn + W(0.048, 0.022, -0.012), 0.036, 10)
+		for s: float in [-1.0, 1.0]:
+			q.tube(pl[1], PackedVector3Array([kn, kn + W(s * 0.030, -0.13, 0.022), kn + W(s * 0.052, -0.30, 0.014), kn + W(s * 0.060, -0.46 - 0.05 * s, 0.020)]), [0.024, 0.030, 0.036, 0.044], 9)
+			q.tube(pl[2], PackedVector3Array([kn + W(s * 0.059, -0.435 - 0.05 * s, 0.0195), kn + W(s * 0.0602, -0.466 - 0.05 * s, 0.0202)]), [0.0445, 0.0465], 9)
+	elif kind not in ["lord", "shepherd", "widow", "judge", "child"]:      # (theirs hang open, or fall straight)
 		var g := _ring(c, float(c[3]))
 		var rows: Array = []
 		var bh := 0.055 if kind in ["lady", "bride", "drover"] else 0.030
