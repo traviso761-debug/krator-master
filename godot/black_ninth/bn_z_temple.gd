@@ -14,7 +14,7 @@ const S := preload("res://black_ninth/bn_sculpt.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Things := preload("res://sanctum/sn_things.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
-const KEYS := ["parch", "obs", "p.lant", "g.oil", "g.ember", "flame", "h.black", "h.red", "h.flag", "k.crimson", "k.temple", "l.crimson", "x.step"]
+const KEYS := ["parch", "obs", "p.lant", "g.oil", "g.ember", "flame", "flame.b", "h.black", "h.red", "h.flag", "k.crimson", "k.temple", "l.crimson", "x.step"]
 
 const H := 12.4               # the hall: half its width; and how far north
 const PI_ := 7.4              # the legs of the tower stand from here outward
@@ -54,6 +54,8 @@ const NOTES := [
 		"text": "*Nos. 12, 13.* Two lions, basalt. He does not look at the door, so they do."},
 	{"kind": "look", "id": "ninth", "name": "The ninth base", "say": "Look at the cushion", "sub": "There is no column on this one", "p": Vector3(1.2, 0.8, 8.2), "reach": 1.9, "till": "fell.cushion", "box": [-0.66, 0.0, 7.35, 0.66, 0.62, 8.65],
 		"text": "*No. 28.* Nine bases, eight columns. One kneels on the ninth: it is what the cushion is for, and everybody can see that it is."},
+	{"kind": "look", "id": "fourth", "after": "temple.turning", "name": "The fourth cushion", "say": "Look at the empty cushion", "sub": "It is the only one of undyed wool", "p": Vector3(3.1, 0.5, 5.3), "toward": Vector3(3.1, 0.08, 4.4), "reach": 2.0, "box": [2.7, 0.0, 4.0, 3.5, 0.2, 4.8],
+		"text": "*No. 27.* Four cushions, for the evening of the Turning. The Purse, the Tongue, the Hand. The fourth is the old man's who sweeps: he has been here the longest, and they gave it to him for his years.\n\nI have looked on at five hundred and seventy of these evenings, through the lattice. He has not come to one. Nobody remarks on it, and neither do I."},
 	{"kind": "look", "id": "shoes", "name": "Three hundred pairs", "say": "Look at the shoes", "sub": "Left by polite people", "p": Vector3(-9.6, 1.2, 34.0), "reach": 2.6, "box": [-13.5, 0.0, 32.1, -8.0, 2.4, 33.0],
 		"text": "*No. 14.* Shoes, three hundred and four pairs, and one. One takes them off before going in. It is a good custom and we have kept it.\n\nThe smallest are on the lowest shelf. He carried those down himself, the same evening, with the child asleep on his shoulder, and she was home before it was light. It is not in the book. I am telling you."},
 	{"kind": "look", "id": "vault", "name": "The honeycomb", "say": "Look up", "sub": "Persian work, or it was", "p": Vector3(0, 1.4, 34.6), "toward": Vector3(0, 9.0, 33.0), "view": true, "reach": 2.0,
@@ -105,7 +107,8 @@ static func circle(r: float, n := 48, c := Vector2.ZERO) -> PackedVector2Array:
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	z.set_meta("start", [Vector3(0, 0.1, 35.4), 0.0])
-	z.set_meta("airs", [{"box": AABB(Vector3(-9.0, -1.0, 29.6), Vector3(18.0, 16.0, 12.0)), "sky": true, "fog": 1.8, "ambe": 0.8}])      # (the porch stands open: out there it is as light as it is from the yard, and in here as dark)
+	z.set_meta("airs", [{"box": AABB(Vector3(-9.0, -1.0, 29.6), Vector3(18.0, 16.0, 12.0)), "sky": true, "fog": 1.8, "ambe": 0.8},      # (the porch stands open: out there it is as light as it is from the yard, and in here as dark)
+		{"box": AABB(Vector3(-13.0, -1.0, -13.0), Vector3(26.0, 16.0, 42.6)), "sky": true, "door": true}])      # (and the hall behind it has a door that is never shut)
 	_floor(z, k)
 	_walls(z, k)
 	_ceilings(z, k)
@@ -117,6 +120,7 @@ static func build(z: Node3D) -> void:
 	_porch(z, k)
 	_shoes(z, k)
 	_light(z, k)
+	_turning(z)
 	_do(z, k)
 
 
@@ -440,7 +444,7 @@ static func _trap(z: Node3D) -> void:
 	var hinge := Transform3D(Basis.IDENTITY, Vector3(0, 0, TRAP.position.y))
 	var lid: Node3D = z.call("mover", "Trap", q, hinge, true)
 	var kneel := func() -> Array: return [Things.piece_of(lid, AABB(Vector3(-0.72, 0.004, c - 0.72), Vector3(1.44, 0.75, 1.44)))]      # (the line goes round the cushion and its base, and nobody is told of the slab)
-	z.set_meta("lines", {"kneel on the cushion": kneel, "ninth": kneel})
+	z.set_meta("lines", {"kneel on the cushion": kneel, "ninth": kneel, "fourth": ["Fourth"]})
 	var st := {"open": 0.0, "to": 0.0, "t": 0.0}
 	z.set_meta("trap", st)
 	z.call("tick", func(dt: float) -> void:
@@ -685,6 +689,41 @@ static func _light(z: Node3D, k: Kit) -> void:
 	z.call("probe", Vector3(0, 6.4, 21.4), Vector3(24.8, 12.9, 18.0), {"off": Vector3(0, -3.6, -2.0), "far": 60.0})
 	z.call("probe", Vector3(0, 7.2, 0.0), Vector3(24.8, 14.4, 24.8), {"off": Vector3(0, -2.0, -8.6), "far": 60.0})
 	z.call("dust", Vector3(0, 5.0, 14.0), Vector3(20.0, 9.0, 32.0), 420, Color(1.0, 0.72, 0.42), 0.012)
+
+
+## On Sanḍē, for the Turning, a low bowl of fire stands before the one who speaks. His mask is lit from below, as no face is by day, and his shadow stands up behind
+## him, as high as the giant, and has the giant's eight arms
+static func _turning(z: Node3D) -> void:
+	var q := Kit.new()
+	O.brazier(q, Vector3.ZERO, 0.34, 0.36)
+	var n: Node3D = z.call("mover", "Bowl", q, Transform3D(Basis.IDENTITY, Vector3(0, 0, 2.85)), true)
+	for c: Node in n.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var l: Light3D = z.call("omni", Vector3(0, 0.64, 2.85), Color(1.0, 0.60, 0.24), 5.0, 14.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.10, "spec": 0.8, "size": 0.24, "bias": 0.04, "name": "BowlFire", "nogi": true})      # (as broad as the bowl: his lacquer shows it, and nothing else of the mask)
+	var e := l.light_energy
+	var four: Array = []      # the cushions of the three officers, and one of undyed wool
+	for j in 4:
+		var u := Kit.new()
+		P.cushion(u, 0.62, 0.115, "c.wool" if j == 3 else "c.black", "n.rope" if j == 3 else "n.gilt")
+		four.append(z.call("mover", "Fourth" if j == 3 else "Three%d" % j, u, Transform3D(Basis(Vector3.UP, [0.04, -0.03, 0.02, -0.05][j]), Vector3([-3.1, -1.8, 1.8, 3.1][j], 0.0, 4.4)), false))
+	var show := func(on: bool) -> void:
+		for c: Node3D in four:
+			c.visible = on
+		n.visible = on
+		l.visible = on
+		(n as CollisionObject3D).collision_layer = 1 if on else 0
+	show.call(false)
+	z.set_meta("week", func(wd: int, h: float) -> void:
+		var on := wd == 6 and h > 18.9 and h < 21.4
+		if on != n.visible:
+			(z.get("host") as Node).call("set_flag", "temple.turning", on)
+			show.call(on))
+	var st := {"t": 0.0}
+	z.call("tick", func(dt: float) -> void:
+		if n.visible:
+			st["t"] = float(st["t"]) + dt
+			var t: float = st["t"]
+			l.light_energy = e * (1.0 + 0.07 * sin(t * 9.1 + 2.0 * sin(t * 2.3)) + 0.05 * sin(t * 21.7 + sin(t * 5.0))))
 
 
 # ------------------------------------------------------------------ what a hand can do here besides

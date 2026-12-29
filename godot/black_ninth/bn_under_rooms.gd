@@ -1206,8 +1206,8 @@ static func forge(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 		var b := hole[(s + 1) % 4]
 		var d := (b - a).normalized()
 		var nn := Vector3(-d.y, 0, d.x) if V(-d.y, d.x).dot(c - (a + b) * 0.5) > 0.0 else Vector3(d.y, 0, -d.x)
-		k.quad("n.tar", W(a.x, H, a.y), W(b.x, H, b.y), W(b.x, 6.7, b.y), W(a.x, 6.7, a.y), nn)
-	k.flat("n.lac", rect(c.x - F, c.y - F, c.x + F, c.y + F), 6.7, false)
+		k.quad("n.tar", W(a.x, H, a.y), W(b.x, H, b.y), W(b.x, 6.12, b.y), W(a.x, 6.12, a.y), nn)
+	k.flat("n.lac", rect(c.x - F, c.y - F, c.x + F, c.y + F), 6.12, false)      # (over it hangs the pit of the grating in the upper court: bn_court_up.gd)
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var p := c + V(sx, sz) * S

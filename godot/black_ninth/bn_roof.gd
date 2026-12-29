@@ -196,15 +196,19 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 						var p1 := b0.lerp(b1, n1 / L) - out * 0.62
 						var ym := lerpf(yb, sy, 0.62 / maxf(si, 0.63)) - 0.055
 						O.rafters(k, p0, p1, out, ym, 0.11, 0.42, under, "n.giltb", "n.lacr", 3.0, 190.0)
-			# the ends of a cut: the roof's thickness shows
+			# the ends of a cut: the roof's thickness shows; and where there is a soffit, boards down to it (one looked into the roof beside the balcony it was cut for)
 			for w: Array in [[s0, s0 > 0.01, -1.0], [s1, s1 < L - 0.01, 1.0]]:
 				if bool(w[1]):
 					var rp := PackedVector3Array()
 					var lo := PackedVector3Array()
+					var ft: Vector3 = at.call(plumb.call(w[0], 1.0, s0, s1), 1.0)
 					for r in nv:
 						var p: Vector3 = at.call(plumb.call(w[0], float(r) / (nv - 1), s0, s1), float(r) / (nv - 1))
+						var low := p.y - 0.30
+						if o.has("soffit"):
+							low = minf(low, lerpf(ft.y - fas, float((o["soffit"] as Array)[0]), clampf((ft - p).dot(o3) / maxf(float((o["soffit"] as Array)[1]), 0.1), 0.0, 1.0)))
 						rp.append(p + Vector3(0, 0.05, 0))
-						lo.append(p + Vector3(0, -0.30, 0))
+						lo.append(W(p.x, low, p.z))
 					k.sheet(under, [rp, lo], false, 1.0, true)
 			if o.get("ends", true) and roll > 0.0:
 				var nr := maxi(1, roundi((s1 - s0) / roll))

@@ -1153,6 +1153,12 @@ func _unseen() -> void:
 	print("  %d things that nobody can see, %d faces of %d, in %.1f s; %d of them are IN something:" % [got.size(), faces, L.tris, (Time.get_ticks_msec() - t) / 1000.0, sunk.size()])
 	for s: String in sunk:
 		print("       in: ", s)
+	# and the things of which nothing at all is seen: somebody made them (a hidden board for a lamp's shadow is one, and rightly)
+	for q: Dictionary in L.whole(got):
+		var zn: String = q["id"]
+		if (host.get("frames") as Dictionary).has(zn) and (look_in.is_empty() or look_in.has(zn)):
+			var p3: Vector3 = ((host.get("frames") as Dictionary)[zn] as Transform3D).affine_inverse() * (q["p"] as Vector3)
+			print("       whole: %s %s at (%.2f, %.2f, %.2f), %.2f m, %d faces, in %d places" % [zn, q["name"], p3.x, p3.y, p3.z, q["size"], q["n"], q["of"]])
 	ok("no light and no gilding lies buried in something", lost.is_empty(), _list(lost, 80))
 
 

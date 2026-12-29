@@ -15,6 +15,7 @@ const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const Crag := preload("res://black_ninth/bn_crag.gd")
 const Beds := preload("res://black_ninth/bn_beds.gd")
+const Highlight := preload("res://krator/interact/khighlight.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const Ancient := preload("res://black_ninth/bn_ancient.gd")
@@ -50,6 +51,8 @@ const DREAMS := [
 	"Nothing. It is very comfortable.",
 ]
 
+const HEAP := [[-7.0, 0.045, 12.4, -5.5, 0.62, 14.1], [-5.52, 0.03, 13.5, -4.84, 0.95, 14.22], [-7.62, 0.20, 13.88, -6.98, 1.82, 14.80]]      # (the needles, the basket, the broom)
+const LINES := {"stools": ["Stool0", "Stool1"]}      # (they move: no box finds them)
 const NOTES := [
 	{"kind": "look", "id": "guest", "name": "No. 1", "say": "Say good evening", "sub": "It was here before the house", "at": [Vector3(-12.2, 1.4, 5.7), Vector3(-1.5, 1.4, 12.6), Vector3(12.0, 1.4, -5.5), Vector3(0.5, 1.4, -12.6), Vector3(-12.4, 1.4, -4.2)], "toward": Vector3(0, 4.0, 0), "reach": 4.2, "view": true, "till": "guest.gone",
 		"each": [[-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6]],
@@ -65,11 +68,11 @@ const NOTES := [
 		"text": "A three-sided hole, as wide as a hand is long, and lined with something like wax. It is very clean. Somebody dusts it.\n\nHe has what fits it. He keeps it at the other end of the house, as far from here as there is house, and looks at it in the mornings."},
 	{"kind": "look", "id": "pool", "name": "What runs uphill", "say": "Look down", "sub": "Eight shadows, one upon another", "at": [Vector3(-10.4, 1.0, 4.4), Vector3(10.6, 1.0, -3.6)], "toward": Vector3(0, -9.5, 0), "reach": 2.0, "view": true, "each": [[-2.4, -11.4, -2.4, 2.4, -7.5, 2.4], [-2.4, -11.4, -2.4, 2.4, -7.5, 2.4]], "till": "guest.gone",
 		"text": "*No. 15.* Where all eight of its shadows lie together the dark is thick enough to run, and it runs up. I was told that it can do so because it is not a liquid. I was told by somebody else that it is not a shadow either."},
-	{"kind": "look", "id": "pins", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It sheds", "p": Vector3(-6.4, 0.5, 14.0), "toward": Vector3(-6.7, 0.2, 14.9), "reach": 2.2, "box": [-7.7, 0.0, 14.1, -5.7, 0.42, 15.6], "till": "guest.gone",
+	{"kind": "look", "id": "pins", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It sheds", "p": Vector3(-5.8, 0.5, 12.55), "toward": Vector3(-6.0, 0.2, 13.3), "reach": 2.2, "boxes": HEAP, "till": "guest.gone",
 		"text": "*No. 4.* He is down here too, with the same broom. One had wondered what there was to sweep.\n\nThey do not go blunt. One has met them upstairs: in the table that is the Sultanate, in the beads, in a turban or two. Nobody has asked me to count these, and I have been careful not to."},
-	{"kind": "look", "id": "pins2", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It has stopped", "p": Vector3(-6.4, 0.5, 14.0), "toward": Vector3(-6.7, 0.2, 14.9), "reach": 2.2, "box": [-7.7, 0.0, 14.1, -5.7, 0.42, 15.6], "after": "guest.gone",
+	{"kind": "look", "id": "pins2", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It has stopped", "p": Vector3(-5.8, 0.5, 12.55), "toward": Vector3(-6.0, 0.2, 13.3), "reach": 2.2, "boxes": HEAP, "after": "guest.gone",
 		"text": "They still look like needles. If one takes hold of one there is a black line on one's fingers, and that is all.\n\nHe has left the broom leaning here. I do not think that he has ever put it down before without knowing where."},
-	{"kind": "look", "id": "stools", "name": "Two stools", "say": "Look at the stools", "sub": "They have one leg each", "p": Vector3(-10.9, 0.6, 10.4), "toward": Vector3(-11.4, 0.4, 11.0), "reach": 2.0, "box": [-12.45, 0.004, 10.40, -10.5, 0.42, 11.75],
+	{"kind": "look", "id": "stools", "name": "Two stools", "say": "Look at the stools", "sub": "They have one leg each", "p": Vector3(-10.4, 0.6, 9.0), "toward": Vector3(-11.1, 0.35, 9.5), "reach": 2.2, "box": [-12.3, 0.045, 7.6, -9.9, 0.56, 11.1],
 		"text": "*No. 14.* Whoever sits on one is awake. They are chosen because they snore: a man who snores hums all through his watch, and as long as there are two of them humming nobody is asleep.\n\nIf it stops you should go upstairs. You need not run. It would be rude."},
 	{"kind": "look", "id": "rope", "name": "The end of a rope", "say": "Look at the rope", "sub": "It stops a hand above the floor", "p": Vector3(-9.9, 1.2, -10.6), "toward": Vector3(-9.9, 1.4, -9.9), "reach": 2.2, "box": [-10.3, 0.03, -10.3, -9.5, 2.6, -9.5],
 		"text": "It comes down out of the dark, from the pillar behind the temple, and nobody has written down how long it is.\n\nThere is the mark of a shoe on the wall, higher than one would think. He says that he takes the stairs."},
@@ -169,6 +172,7 @@ static func edge(a: float) -> float:
 
 
 ## [r, y, how rough] from the bottom of the pit up over the rim and the wall to the middle of the roof
+const HUM := [Vector3(-10.6, 0.0, 10.04), Vector3(-11.66, 0.0, 8.79)]      # (where the two who hum sit: the residents' plan takes it from here)
 const PROF := [[8.3, -12.7, 0.3], [9.1, -11.6, 0.6], [9.6, -9.6, 0.9], [10.0, -7.4, 1.0], [10.35, -5.0, 1.0], [10.5, -2.9, 0.9], [10.3, -1.4, 0.7], [9.95, -0.55, 0.35], [9.66, -0.12, 0.08], [9.78, 0.0, 0.02], [10.5, 0.0, 0.05], [15.0, 0.0, 0.05],
 	[15.9, 0.18, 0.2], [16.5, 0.85, 0.6], [16.95, 2.1, 1.1], [17.3, 4.2, 1.4], [17.3, 6.8, 1.5], [16.9, 9.4, 1.6], [15.9, 12.2, 1.8], [14.2, 14.8, 2.1], [11.8, 17.0, 2.4], [8.8, 18.7, 2.6], [5.2, 19.8, 2.6], [2.0, 20.3, 2.4], [0.05, 20.4, 2.2]]
 
@@ -807,6 +811,8 @@ static func _gutter(k: Kit, z0: float, z1: float) -> void:
 	var x1: float = GUT[1]
 	k.quad("n.stone", W(x0, 0, z1), W(x0, 0, z0), W(x0, -0.26, z0), W(x0, -0.26, z1), Vector3.RIGHT)
 	k.quad("n.stone", W(x1, 0, z0), W(x1, 0, z1), W(x1, -0.26, z1), W(x1, -0.26, z0), Vector3.LEFT)
+	for s: float in [z0, z1]:      # (its two ends)
+		k.quad("n.stone", W(x0, 0, s), W(x1, 0, s), W(x1, -0.26, s), W(x0, -0.26, s), W(0, 0, 1.0 if s == z0 else -1.0))
 	k.flat("n.tar", Beds.rect(x0, z0, x1, z1), -0.26)
 	for g: float in [x0 - 0.028, x1 - 0.004]:
 		k.bx("n.iron", g, -0.02, z0, g + 0.032, 0.007, z1, 0.0, "bsn")
@@ -1038,24 +1044,32 @@ static func _about(z: Node3D, k: Kit) -> void:
 	for j in 120:
 		var a := rng.randf() * TAU
 		var r := edge(a) + 0.5 + 5.2 * pow(rng.randf(), 1.6)
-		k.put(_thorn(k, [0, 0, 1, 1, 1, 2][j % 6]), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), pol(a, r, 0.03)))
-	var h := W(-6.75, 0.0, 14.75)
+		k.put(_thorn(k, [0, 0, 1, 1, 1, 2][j % 6]), Transform3D(Basis(Vector3.UP, rng.randf() * TAU), pol(a, minf(r, 14.9), 0.045)))
+	var h := W(-6.06, 0.0, 13.23)      # (the rock lies .03 to .04 high as far as 15 m from the middle, and climbs from there: the first heap was inside it, and the broom, and both stools)
 	for j in 130:
 		var a := rng.randf() * TAU
 		var u := pow(rng.randf(), 0.6)
 		var up := 0.30 * pow(1.0 - u, 1.2) * rng.randf_range(0.5, 1.0)
-		k.put(_thorn(k, [0, 1, 1, 2][j % 4]), Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3(0, 0, 1), rng.randf_range(-0.35, 0.35)), h + pol(a, u * 0.62, 0.02 + up)))
-	k.put(P.broom(k), Transform3D(Basis(Vector3.UP, 2.2) * Basis(Vector3(1, 0, 0), 0.20), W(-6.0, 0.0, 15.30)))
-	# two stools with one leg, that have been put down on their sides; a bowl beside each
-	var st := k.part("onelegged", 0.0)
-	st.lathe("n.plank", PackedVector2Array([V(0.0, 0.46), V(0.15, 0.46), V(0.165, 0.47), V(0.165, 0.495), V(0.15, 0.505), V(0.0, 0.49)]), 20)
-	st.lathe("n.pale", PackedVector2Array([V(0.0, 0.0), V(0.022, 0.004), V(0.030, 0.03), V(0.026, 0.30), V(0.040, 0.46)]), 12)
-	k.put("onelegged", Transform3D(Basis(Vector3.UP, 0.7) * Basis(Vector3(0, 0, 1), PI * 0.5 + 0.30), W(-11.0, 0.165, 11.0)))
-	k.put("onelegged", Transform3D(Basis(Vector3.UP, 2.9) * Basis(Vector3(0, 0, 1), PI * 0.5 + 0.30), W(-11.9, 0.165, 11.3)))
-	k.put(P.bowl(k, "n.brz", 0.06), k.at(W(-11.55, 0.0, 10.75)))
-	O.light_butter(k, W(-11.75, 0.0, 10.55))
-	z.call("omni", W(-11.6, 0.35, 10.6), WARM, 0.5, 2.8, {"att": 1.2, "fog": 0.2, "spec": 0.4})
-	z.set_meta("watch", [W(-11.0, 0, 10.4), W(-12.3, 0, 9.2)])      # (where the two who hum sit, when there are any)
+		k.put(_thorn(k, [0, 1, 1, 2][j % 4]), Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3(0, 0, 1), rng.randf_range(-0.35, 0.35)), h + pol(a, u * 0.62, 0.05 + up)))
+	k.put(Beds.basket(k, 0.26, 0.34), k.at(W(-5.18, 0.035, 13.86)))
+	for j in 26:
+		var a := rng.randf() * TAU
+		k.put(_thorn(k, 1 + int(j % 9 == 0)), Transform3D(Basis(Vector3.UP, a) * Basis(Vector3(0, 0, 1), rng.randf_range(1.10, 1.52)), W(-5.18, 0.24 + 0.06 * rng.randf(), 13.86) + pol(-a, 0.13 * sqrt(rng.randf()), 0.0)))
+	k.put(P.broom(k), Transform3D(Basis(Vector3(0.891, 0.0, 0.454), 0.355), W(-7.15, 0.235, 14.03)))      # (against the wall, on the foot of the rock)
+	# two stools with one leg: by day they lie on their sides, by night somebody has set each up and sits on it (bn_sim_stage.gd); a bowl beside each, and one light for both
+	var stools: Array = []
+	for j in 2:
+		var q := Kit.new()
+		var st := q.part("onelegged", 0.0)
+		st.lathe("n.plank", PackedVector2Array([V(0.0, 0.46), V(0.15, 0.46), V(0.165, 0.47), V(0.165, 0.495), V(0.15, 0.505), V(0.0, 0.49)]), 20)
+		st.lathe("n.pale", PackedVector2Array([V(0.0, 0.0), V(0.022, 0.004), V(0.030, 0.03), V(0.026, 0.30), V(0.040, 0.46)]), 12)
+		q.put("onelegged", Transform3D.IDENTITY)
+		var lies := Transform3D(Basis(Vector3.UP, [2.6, -1.823][j]) * Basis(Vector3(0, 0, 1), PI * 0.5 - 0.31), [W(-10.35, 0.045, 10.75), W(-12.1, 0.045, 8.2)][j])
+		stools.append([z.call("mover", "Stool%d" % j, q, lies), lies, k.at((HUM[j] as Vector3) + W(0, 0.04, 0))])
+		k.put(P.bowl(k, "n.brz", 0.06), k.at([W(-10.02, 0.035, 9.86), W(-11.42, 0.035, 8.16)][j]))
+	z.set_meta("stools", stools)
+	O.light_butter(k, W(-10.80, 0.035, 9.12))
+	z.call("omni", W(-10.80, 0.36, 9.12), WARM, 0.62, 3.2, {"att": 1.2, "fog": 0.2, "spec": 0.4})
 	# its tea: a low black table that somebody has made as low as they could
 	k.put(P.lowtable(k, 0.62, 0.36, 0.20), k.at(W(6.75, 0, 11.55), 0.9))
 	# the end of the rope, and as much of it as was left over
@@ -1129,13 +1143,62 @@ static func _guest(z: Node3D, k: Kit) -> void:
 	z.set_meta("ring", ring)
 	var metal := func(only: String) -> Array:      # (what is outlined of it: the ring's own metal, or the one of its nine places that is empty; never its rays)
 		return ring.get_node("Spin").get_children().filter(func(c: Node) -> bool: return str(c.name).begins_with(only))
-	z.set_meta("lines", {"push it back": metal.bind("Part"), "set the prism in the ninth": metal.bind("Part8"), "ninth": metal.bind("Part8")})
+	var hand := {"t": -9.0, "out": []}
+	var lies := func() -> Array:      # (as it lies when one begins to look at it: it breathes, and hardly moves)
+		var now := Time.get_ticks_msec() * 0.001
+		if now - float(hand["t"]) > 1.0:
+			hand["out"] = _hand(z, u)
+		hand["t"] = now
+		return hand["out"]
+	z.set_meta("lines", {"push it back": metal.bind("Part"), "set the prism in the ninth": metal.bind("Part8"), "ninth": metal.bind("Part8"), "hand": lies})
 	z.set_meta("guest", u)
 	var S := {"z": z, "u": u, "ring": ring, "t": 0.0, "gaze": 0.0, "eyes": -1.0, "gone": -1.0, "was": false, "stood": false, "slack": 0.0, "up": 1.0, "on": 1.0, "drum": 6.0, "pluck": Vector4(-1, 0, 0, 0), "reach": 0.0, "clear": 0.0, "fell": null, "dream": 0, "busy": false}
 	z.set_meta("deep", S)
 	z.call("tick", func(dt: float) -> void: _live(S, dt))
 	_uses(z, k, S)
 	_state(S)
+
+
+## the shape of the hand that lies on the rim: what of its one skin is there, bones and all
+static func _hand(z: Node3D, u: Node3D) -> Array:
+	var skin := u.find_child("ArmSkin", true, false) as MeshInstance3D
+	if skin == null:
+		return []
+	if not skin.has_meta("arrays"):
+		skin.set_meta("arrays", skin.mesh.surface_get_arrays(0))
+	var A: Array = skin.get_meta("arrays")
+	var P: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+	var B: PackedInt32Array = A[Mesh.ARRAY_BONES]
+	var H: PackedFloat32Array = A[Mesh.ARRAY_WEIGHTS]
+	var X: PackedInt32Array = A[Mesh.ARRAY_INDEX]
+	var sk := skin.get_parent() as Skeleton3D
+	var to := z.global_transform.affine_inverse() * sk.global_transform
+	var own := sk.get_bone_count() / ARMS.size()      # (the bones of the first arm, the long one)
+	var bones: Array = []
+	for j in own:
+		bones.append(to * sk.get_bone_global_pose(j) * skin.skin.get_bind_pose(j))
+	var m := B.size() / P.size()
+	var box := AABB(W(1.9, -0.3, 10.0), W(5.0, 1.9, 3.8))
+	var at := PackedVector3Array()
+	at.resize(P.size())
+	var there := PackedByteArray()
+	there.resize(P.size())
+	for j in P.size():
+		if B[j * m] >= own:
+			continue
+		var p := Vector3.ZERO
+		for e in m:
+			var w := H[j * m + e]
+			if w > 0.0:
+				p += (bones[B[j * m + e]] as Transform3D) * P[j] * w
+		at[j] = p
+		there[j] = int(box.has_point(p))
+	var v := PackedVector3Array()
+	for j in range(0, X.size(), 3):
+		if there[X[j]] and there[X[j + 1]] and there[X[j + 2]]:
+			for e in 3:
+				v.append(at[X[j + e]])
+	return [Highlight.cut_ready(v, PackedInt32Array(range(v.size())), z.global_transform)] if not v.is_empty() else []
 
 
 static func _cam(z: Node3D) -> Transform3D:

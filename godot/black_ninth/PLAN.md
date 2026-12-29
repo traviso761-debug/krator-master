@@ -265,6 +265,8 @@ A house is believed for what nobody points at. None of these is on the way, none
 | the wash house | a bath for one, and nine pale places on the wall | everybody goes in after everybody else, last the old man who sweeps; the mirrors hang on the fifth storey now |
 | the Maskmaker's left hand | the wall where he wipes his brushes: eight colours | and one place where he was tired |
 | the sleepers' storey | an empty net with its thread tied to it, taut | whoever goes out leaves something that pulls |
+| the sleepers' storey, along the walls | twelve shelves, on each one thing of somebody's own; over it his face, his sword and his folded blacks, and a wick he lights when he comes home | one counts the wicks. The twelfth has none, and no face either: he has kept it on |
+| the temple, one evening a week | four cushions before the fire, three black, one of undyed wool with nobody on it | it is the sweeper's, for his years. He has not come to one Turning in eleven years |
 | the outside stair, at its top | the prints of two feet in the snow, toes to the rail, and none that lead to them | somebody stood there long enough to melt it, looking at the road |
 | the white room, behind its wall | two holes, a pad, a handle, half a loaf | how the floor knew that one had bowed |
 | the ninth vat, half way down | a stroke down for whoever goes to be dipped, and one up when he comes back | sixty-one, fifty-eight, and fifty-nine |

@@ -19,6 +19,7 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 | 17.5 to 17.8 | For the first time the whole house in one flood and one walk | six floods of its parts had skipped every cell that lies beside a passage (they are in no room's outline) and one mask that was two: see section 5 |
 | 17.8 to 18.8 | The rest of the views, room by room; the notes in a row; the air of fifteen rooms; lamps asked whether they pass through walls | a question that no test had put yet found four lit rooms with no lamp in them |
 | 18.8 to 21 | The sleepers' storey hung anew; the Ancients' machine given a skin; chalk, snow, sticks, boots; which lamps draw their shadows again in every frame, and what makes them | two of the dojo's eight moving limbs had been thirty kilometres under the house in every picture of it, and no picture, flood or walk had said so |
+| 21 to 24.5 | Whose light stops at whose border, whose walls stand in whose rooms, what a standard view leaves out, what nobody can see; the sleepers hung in pale wool, each with his face, his sword and his wick by the wall; the finished outfits in the house for the first time | what no test has asked yet is wrong somewhere. Four new questions, and each found between ten and forty places on its first evening |
 
 ## 2. What it weighs
 
@@ -125,6 +126,20 @@ would step on) showed in a minute a metre-wide hole at each of the cavern's two 
 
 **The kit's openings have habits.** One that is higher than its wall gets no lintel; one with a stepped head has a plain box for a body; a frame over a wall that steps back is hollow behind; a sill is laid at exactly the height
 one says, in the plane of the floor that was there already; a reveal ends where the wall does, whatever depth one asks for.
+
+**What nobody can see is not in the house.** Eleven white faces hung behind a quilt, because each had been tilted by four degrees about a frame whose origin was at the floor, 1.6 m below it. The heap of needles
+that a note speaks of stood inside the cavern's rock, with its broom and two stools; a lamp burned in the crag by the bridge, and only its light was to be seen; two coils of rope hung under their floors, since a coil of that
+kind has its nail at the top. The looking test had printed all of them for a day, among six thousand faces that are hidden behind their own neighbours. Now it names the things of which *nothing* is seen (`whole:` in
+`--part=unseen`). Nineteen were faults; the fifty that are left are hidden rightly: boards that throw shadows, goods behind goods, what a roof covers. A list that is too long to read is no list.
+
+**An image of dark things before a dark ceiling does not read.** The sleepers were in black, in black nets, under black beams, and the best room of the house was a blue box. In undyed wool, in the same nets, with the moon on
+the floor under them, they are what one sees first; and their faces, swords and folded blacks by the wall say what they are when they are awake.
+
+**A hall with an open door is seen through from its far end.** The temple's door stands open day and night; the yard behind it was drawn from thirteen metres off, and from the wheel one looked into nothing.
+
+**The light of one zone stops at its border.** A lamp shines on its own zone and on people: whatever else stands before it stays black, a door's other leaf, the rock beside a bridge, a wall one metre off. Nobody looks for that
+where a lamp hangs. `../sanctum/tools/borders.py` sends rays out of every lamp and says what of a neighbour they fall on; forty-one lamps were let through (`lights_too`), and those without a shadow got one, or they would have shone
+through the neighbour's walls.
 
 **A cure lands beside something.** Every round of cures made two or three new faults, most of them a face a millimetre from another. The same tools, the same evening. And a checker that ends with code 0 has not said that it
 found nothing, nor is yesterday's list today's: look into the file, and at its hour.

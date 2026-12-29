@@ -779,8 +779,8 @@ func _under() -> void:
 	nd("deep", "de.e", -11.8, 0.0, 3.4)
 	chain(["de.a", "de.a1", "de.a2", "de.a3", "de.a4", "de.a5", "de.b", "de.c", "de.d", "de.e"])
 	room("deep", "where two hum", "deep", "de.d")
-	spt("deep", "hum0", V3(-11.0, 0, 10.4), 2.0, "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})
-	spt("deep", "hum1", V3(-12.3, 0, 9.2), 2.0, "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})
+	spt("deep", "hum0", Deep.HUM[0], 2.33, "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})
+	spt("deep", "hum1", Deep.HUM[1], 2.21, "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})
 	spt("deep", "deep.see", V3(-13.6, 0, 1.4), PI * 0.5, "watch", {"node": "de.e"})
 
 
@@ -822,8 +822,8 @@ func _temple() -> void:
 		var s := -1.0 if j < 8 else 1.0
 		spt("turning", "mat%d" % n, V3(s * (4.6 + 1.15 * (j % 4)), 0, 3.0 + 1.25 * floorf((j % 8) / 4.0)), PI + s * 0.5, "pray", {"pose": "kneel", "node": "tp.i" if s < 0.0 else "tp.j"})
 		n += 1
-	for j in 3:
-		spt("turning", "three%d" % j, V3([-2.4, 0.0, 2.4][j], 0, 4.4), PI, "pray", {"pose": "kneel", "node": "tp.h" if j < 1 else "tp.f"})
+	for j in 3:      # (on four cushions, two and two, so that the hall sees who stands behind the fire; on the fourth nobody ever kneels)
+		spt("turning", "three%d" % j, V3([-3.1, -1.8, 1.8][j], 0, 4.4), PI, "pray", {"pose": "kneel", "h": 0.10, "node": "tp.h" if j < 2 else "tp.f"})
 	spt("turning", "before", V3(0.0, 0, 1.3), 0.0, "preside", {"node": "tp.h"})
 	spt("turning", "drum", V3(-10.2, 0, 21.6), PI * 0.5, "drum", {"node": "tp.w1"})
 	room("temple", "the Temple of the Turned Wheel", "temple", "tp.a")

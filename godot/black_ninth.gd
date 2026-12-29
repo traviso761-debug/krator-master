@@ -194,15 +194,16 @@ func _after_sky() -> void:
 		return
 	var sp := _air_now
 	var pane: bool = sp.get("pane", false)
+	var door: bool = sp.get("door", false)      # (a room with a great door that stands open: outside is what it is out there, but for the two lamps of the sky; the eye is the room's)
 	var dir: Vector3 = sky.state["sunDir"]
 	var over := Land.clear(dir)
 	if zones.has("shell"):
 		Land.sun(mats, dir, sky.sun.light_color, sky.sun.light_energy * (1.0 - over))
 	sky.sun.light_energy *= over
 	var gone: bool = sky.sun.light_energy < 0.004
-	sky.sun.visible = bool(sp.get("sun", not pane)) and not gone      # (a room with a window has its own lamp for what comes in by it)
+	sky.sun.visible = bool(sp.get("sun", not (pane or door))) and not gone      # (a room with a window has its own lamp for what comes in by it)
 	var sh: DirectionalLight3D = sky.shine
-	sh.visible = bool(sp.get("shine", not pane)) and KFxSwitch.on("bn_shine")
+	sh.visible = bool(sp.get("shine", not (pane or door))) and KFxSwitch.on("bn_shine")
 	sh.shadow_enabled = gone
 	if sh.visible and sh.directional_shadow_max_distance != sky.sun.directional_shadow_max_distance:
 		for q: String in ["directional_shadow_mode", "directional_shadow_max_distance", "shadow_bias", "shadow_normal_bias", "directional_shadow_split_1", "directional_shadow_blend_splits"]:
@@ -215,8 +216,8 @@ func _after_sky() -> void:
 		env.ambient_light_energy = _env["amb"]
 		env.ambient_light_sky_contribution = _env["skyc"]
 	else:
-		env.tonemap_exposure *= float(_env["exp"])
-		env.ambient_light_energy *= float(_env["ambe"])
+		env.tonemap_exposure = float(_env["exp"]) * (1.0 if door else env.tonemap_exposure)
+		env.ambient_light_energy *= float(_env["ambe"])      # (it does not reach the room: a box of bounced light that is `interior` keeps it out)
 	# the haze in the hollow is lit by whatever lights the hollow: with the sun behind the rim that is the blue overhead, and not the sunset, which is happening to
 	# somebody else (left as the sky has it, all four walls of the place were one orange fog). The air is thin up here, and dry
 	var hz: Color = env.fog_light_color

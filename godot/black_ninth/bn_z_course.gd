@@ -1602,7 +1602,7 @@ static func _windlass(z: Node3D, k: Kit, y: float) -> void:
 	for j in 4:      # what one is given afterwards
 		k.bx(["c.wool", "n.felt", "c.sack", "c.wool"][j], -9.33 + 0.02 * j, y + 0.085 * j, -30.5 + 0.03 * j, -8.80 - 0.015 * j, y + 0.085 * (j + 1) - 0.008, -29.7 - 0.02 * j, 0.03)
 	k.sol_box(-9.35, y, -30.5, -8.80, y + 0.34, -29.7)
-	k.put(P.rope(k, 0.24, "n.rope"), k.at(W(-9.05, y, -27.4), 0.4))
+	k.put(P.rope(k, 0.24, "n.rope"), k.at(W(-9.398, y + 1.62, -27.4), PI * 0.5))      # (it hangs: a coil of this kind has its nail at the top)
 
 
 ## into the Dark one cannot see. Eight horns lie along the rail there, to listen with

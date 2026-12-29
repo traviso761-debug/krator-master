@@ -120,7 +120,7 @@ static func sitter(k: Kit) -> String:
 static func sleeper(k: Kit, kind: int) -> String:
 	var nm := "sleeper%d" % kind
 	if not k.has_part("sc_" + nm):
-		part(k, nm, {"body": "s.wool"})
+		part(k, nm, {"body": "s.raw"})
 		var p: Kit = k.part("sc_" + nm)
 		var on := func(x: float, a: float) -> Vector3:
 			var r := 0.228 * clampf(1.04 - pow(absf(x) / 1.26, 3.0), 0.05, 1.0)

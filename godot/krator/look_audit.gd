@@ -265,6 +265,33 @@ func unseen(eyes: Dictionary, sees: Dictionary, least := 0.02) -> Array:
 	return things
 
 
+## what `unseen` gave, gathered by the piece it belongs to: the pieces of which nothing, or nearly nothing, can be seen from anywhere. Somebody made each of them, and it stands in
+## a wall, in the rock or behind a cloth. [{id, name, p, size, n (its faces), of (in how many places)}], the largest first. (What is laid straight into a room's own mesh has no name.)
+func whole(got: Array, share := 0.9) -> Array:
+	var all := {}
+	for id: String in _g:
+		var g: Dictionary = _g[id]
+		for run in (g["end"] as PackedInt32Array).size():
+			var nm: Array = names[(g["who"] as PackedInt32Array)[run]]
+			if not nm[2] and not str(nm[0]).begins_with("M_"):
+				var k := "%s/%s" % [id, nm[0]]
+				all[k] = int(all.get(k, 0)) + int((g["one"] as PackedInt32Array)[run])
+	var gone := {}
+	for q: Dictionary in got:
+		var k := "%s/%s" % [q["id"], names[q["who"]][0]]
+		if not all.has(k):
+			continue
+		if not gone.has(k):
+			gone[k] = {"id": q["id"], "name": names[q["who"]][0], "n": 0, "of": q["of"], "p": q["p"], "size": q["size"]}
+		gone[k]["n"] += int(q["n"])
+	var out: Array = []
+	for k: String in gone:
+		if int(gone[k]["n"]) >= share * int(all[k]):
+			out.append(gone[k])
+	out.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return float(x["size"]) > float(y["size"]))
+	return out
+
+
 ## one surface of one piece, taken apart into what hangs together
 func _apart(i: int) -> void:
 	var id: String = _what[i][0]

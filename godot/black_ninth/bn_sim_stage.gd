@@ -3,6 +3,8 @@ extends RefCounted
 ## mules tied up in the yard at the hours of the week when there are some. Twice a second the sim is asked who is where, and what is not there is not shown:
 ##   the nets       a net whose man is up, or over the pass, hangs shut, with his blanket in it and his thread tied to it (bn_z_s6.gd made man and net in one piece:
 ##                  the net is drawn again without him); with more than half of them out the house says so (flag "nets.empty")
+##   the wall       under each man's shelf his blacks and his sword, over it his face, on it a wick that he lights himself: gone, and out, while he is over the pass
+##   the stools     the two with one leg by the pit, up while somebody hums on them, else on their sides
 ##   the hooks      what the raids have taken with them, great and small (the dojo's movers ArmsGreat and ArmsSmall)
 ##   the board      sixty-four tags, white for in and black for out (the Comb's, bn_z_quarters.gd: meta "out")
 ## And who has been stood in the way of for a while says so (`asked`); and what the house has to know of is called out: the horn, the drum, the gate's bell, the gong.
@@ -39,8 +41,23 @@ func tick(dt: float) -> void:
 				(n as Node3D).visible = not bool(out[q[1]])
 	if zones.has("quarters"):
 		(zones["quarters"] as Node3D).set_meta("out", 24 if bool(out["great"]) else (8 if bool(out["small"]) else 0))
+	if zones.has("deep") and (zones["deep"] as Node3D).has_meta("stools"):
+		_stools((zones["deep"] as Node3D).get_meta("stools"))
 	if zones.has("s6") and (zones["s6"] as Node3D).has_meta("nets"):
 		_nets(zones["s6"])
+
+
+## the two who hum: whoever has come to his place has set his stool up and sits on it; when he goes he lays it down
+func _stools(L: Array) -> void:
+	var sits := [false, false]
+	for c: Dictionary in sim.get("citizens"):
+		var j: int = ["hum0", "hum1"].find(str(c["on"]))
+		if j >= 0 and not bool(c["away"]) and float(sim.get("clock_min")) >= float(c["t1"]):
+			sits[j] = true
+	for j in L.size():
+		var to: Transform3D = L[j][2] if sits[j] else L[j][1]
+		if (L[j][0] as Node3D).transform != to:
+			(L[j][0] as Node3D).transform = to
 
 
 # ------------------------------------------------------------------ what one hears of it, from the bar to the ninth storey
@@ -106,8 +123,11 @@ func _carry(cue: String) -> void:
 # ------------------------------------------------------------------ the sixth storey
 func _nets(z: Node3D) -> void:
 	var lies := {}
+	var his: Array = z.get_meta("his", [])
 	for c: Dictionary in sim.get("citizens"):
 		if str(c["role"]) == "shadow":
+			if int(c["k"]) < his.size() and bool((his[int(c["k"])] as Dictionary)["home"]) == bool(c["away"]):      # (his face, his blacks and his wick by the wall)
+				S6.at_home(z, int(c["k"]), not bool(c["away"]))
 			lies[int(c["k"])] = str(c["act"]) == "SLEEP" and not bool(c["away"]) and float(sim.get("clock_min")) >= float(c["t1"])
 	var st: Dictionary = z.get_meta("nets")
 	var few := lies.values().count(false) > 6

@@ -5,7 +5,7 @@
 
 `shown.json` is written by tools/view_zones.gd (which zones the game shows from every view's eye), the triangles by tools/dump_tris.gd. For each view of which `build` leaves out
 a zone that is shown there, lines of sight go out through the whole picture, once with everything the game draws: a line says which share of them ends on something of a zone that
-is not in `build`, which stuffs those are, and what the picture shows in their place (its own things further off, or nothing). Doors stand open in this. No lane; some seconds a view.
+is not in `build`, and which stuffs those are; a view with a dash before it misses less than `--least` per cent. Doors stand open in this. No lane; half a minute to two minutes a view.
 """
 import sys
 import os
@@ -41,12 +41,22 @@ def main():
         for z in list(have):
             if z not in zones:
                 del have[z]      # (the triangles of a great house do not all fit)
-        for z in zones:
-            if z not in have:
-                have[z] = [(row, z, vv, ix, places) for row, vv, ix, places in peep.surfaces(d, z, first, fr, False, True)]
-        R = [q for z in zones for q in have[z]]
+
+        def of(zs):
+            for z in zs:
+                if z not in have:
+                    have[z] = [(row, z, vv, ix, places) for row, vv, ix, places in peep.surfaces(d, z, first, fr, False, True)]
+            return [q for z in zs for q in have[z]]
         eye = (np.array(v['eye'], float) - o0) @ inv
         at = (np.array(v['at'], float) - o0) @ inv
+        # first with nothing but what is left out: where that covers next to nothing, whatever stands before it need not be asked
+        R = of(away)
+        best, who, _, _, _ = peep.cast(R, eye, at, float(v.get('fov', 70)), W, H, 16.0 / 9.0, True)
+        most = 100.0 * float((who >= 0).sum()) / (W * H)
+        if most < float(opt.get('least', 0.5)):
+            print('  -      %-36s has nothing of %s before it' % (v['name'], ','.join(away)), flush=True)
+            continue
+        R = of(zones)
         best, who, _, _, _ = peep.cast(R, eye, at, float(v.get('fov', 70)), W, H, 16.0 / 9.0, True)
         by = {}
         for i in np.nonzero(who >= 0)[0]:
@@ -60,6 +70,8 @@ def main():
         if share >= float(opt.get('least', 0.5)):
             print('%5.1f %%  %-36s built for %-24s misses %s: %s' % (share, v['name'], v.get('build', ''), ','.join(sorted(set(k.split('@')[1] for k in by))),
                   '; '.join('%s %.1f%% from %.1f m' % (k, 100.0 * e[0] / (W * H), e[1]) for k, e in sorted(by.items(), key=lambda q: -q[1][0])[:4])), flush=True)
+        else:
+            print('  -      %-36s %.1f %% of %s' % (v['name'], share, ','.join(away)), flush=True)
 
 
 if __name__ == '__main__':

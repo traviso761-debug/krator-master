@@ -501,6 +501,10 @@ func _folk() -> void:
 	var end := 189.0 * 1440.0
 	while float(sim.get("clock_min")) < end:
 		sim.call("step_minutes", 2.0)
+		var now := float(sim.get("clock_min"))
+		for z: Node3D in here.values():      # (what only this day of the week, or this hour, has standing there)
+			if z.has_meta("week"):
+				(z.get_meta("week") as Callable).call(posmod(int(now / 1440.0), 7), fposmod(now / 60.0, 24.0))
 		for c: Dictionary in sim.get("citizens"):
 			var cp: Dictionary = c["cp"]
 			if not bool(cp["drawn"]) or not bool(cp["moving"]):

@@ -68,9 +68,9 @@ const NOTES := [
 	{"kind": "look", "id": "runner6", "name": "A blue carpet", "say": "Look at the carpet", "sub": "It goes straight across, and there is a lamp to either side", "p": Vector3(0.0, 0.7, -8.0), "toward": Vector3(0.0, 0.0, -6.6), "reach": 1.9, "view": true, "box": [-0.66, 0.03, -7.40, 0.66, 0.07, 7.30],
 		"text": "It is put down for guests.\n\nIt belonged to the governor of Theodiga, who had come up to see whether what one hears about the floor is true."},
 	{"kind": "look", "id": "nets6", "name": "Under the ceiling", "say": "Look up", "sub": "There is somebody", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "one": true, "box": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4], "at": [Vector3(-8.0, 1.7, -1.9), Vector3(6.2, 1.7, -7.9)], "till": ["guest.gone", "nets.empty"],
-		"text": "Twelve men. They come home by the ropes, and climb up there, and nobody sees them again until they are wanted.\n\nOne ought to hear breathing. One does, after a time: all of it together, as if there were only one of them."},
+		"text": "Twelve men. They come home by the ropes, and fold away the black, and climb up there in the wool that they came in, years ago; and nobody sees them again until they are wanted.\n\nOne ought to hear breathing. One does, after a time: all of it together, as if there were only one of them."},
 	{"kind": "look", "id": "nets6c", "name": "Under the ceiling", "say": "Look up", "sub": "There ought to be more of them", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "one": true, "box": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4], "at": [Vector3(-8.0, 1.7, -1.9), Vector3(6.2, 1.7, -7.9)], "till": "guest.gone", "after": "nets.empty",
-		"text": "Twelve nets, and in most of them a blanket. They have been left as one leaves a bed that one means to come back to before it is cold. Each has tied his thread to his net, so that it is as taut as ever, and nothing down there need know.\n\nOn such nights I look up first, and then, quite slowly, round."},
+		"text": "Twelve nets, and in most of them a blanket. They have been left as one leaves a bed that one means to come back to before it is cold. Each has tied his thread to his net, so that it is as taut as ever, and nothing down there need know. Each has put out his own light.\n\nOn such nights I look up first, and then, quite slowly, round."},
 	{"kind": "look", "id": "nets6b", "name": "Under the ceiling", "say": "Look up", "sub": "Somebody turns over", "p": Vector3(-8.0, 1.7, -1.9), "toward": Vector3(-5.4, 3.5, -0.4), "reach": 1.9, "view": true, "after": "guest.gone", "box": [-7.0, 2.6, -6.6, 7.2, 4.2, 6.4],
 		"text": "They are breathing each for himself. The third has thrown off his blanket. The ninth has said a name, twice, and it was a woman's.\n\nI have been eleven years in this house, and never knew that one of them snored."},
 	{"kind": "look", "id": "thread6", "name": "A black thread", "say": "Look at the thread", "sub": "It goes from his toe through the floor", "p": Vector3(-7.85, 1.5, 0.10), "toward": Vector3(-5.4, 1.4, 0.10), "reach": 2.4, "first": 0.3, "view": true, "till": "guest.gone", "box": [-5.45, 0.03, 0.05, -5.35, 2.9, 0.15],
@@ -414,6 +414,7 @@ static func _low(k: Kit) -> String:
 
 # ------------------------------------------------------------------ what each of them has by the wall
 static func _places(z: Node3D, k: Kit) -> void:
+	var mine: Array = []
 	for i in PLACES.size():
 		var q: Array = PLACES[i]
 		var g := Transform3D(Basis(Vector3.UP, float(q[2]) * PI), W(q[0], 0, q[1]))
@@ -424,22 +425,43 @@ static func _places(z: Node3D, k: Kit) -> void:
 		k.bx("n.giltb", -0.50, 1.092, zf + 0.165, 0.50, 1.098, zf + 0.169, 0.0, "nb")
 		for s: float in [-1.0, 1.0]:
 			k.bx("n.lac", s * 0.40 - 0.014, 0.985, 0.05, s * 0.40 + 0.014, 1.085, zf + 0.12, 0.004, "nt")
+		# what goes out with him, and comes home with him: his face off its nail, the sword, the blacks, and the wick that he lights himself (bn_sim_stage.gd, through
+		# `at_home`). The twelfth has no wick and no face there, and looks as if nobody had the place
+		var his := Kit.new()
+		k.tube("n.iron", PackedVector3Array([W(0, 1.965, 0.0), W(0, 1.985, 0.075)]), 0.005, 6, true)
 		if i != 11:
-			k.put(People.face(k, [1, 2, 0, 3][i % 4], 1), Transform3D(Basis(Vector3.RIGHT, -0.10), W(0, 1.76 - 1.60, zf - 0.02)))
+			his.put(People.face(his, [1, 2, 0, 3][i % 4], 1), Transform3D(Basis(Vector3.RIGHT, 0.07), W(0, 1.755, 0.040)) * Transform3D(Basis.IDENTITY, W(0, -1.595, 0)))      # (it leans about its own middle, not about the floor: so it once hung behind the quilt)
 		for x: float in [-0.21, 0.24]:
 			k.tube("n.lac", PackedVector3Array([W(x, 0.700, 0.02), W(x, 0.706, zf + 0.075), W(x, 0.728, zf + 0.085)]), 0.010, 6, true)
-		k.put(Arms.sword(k), Transform3D(Basis(Vector3.BACK, PI if i % 3 == 0 else 0.0), W(0.0, 0.742, zf)))
+		his.put(Arms.sword(his), Transform3D(Basis(Vector3.BACK, PI if i % 3 == 0 else 0.0), W(0.0, 0.742, zf)))
 		k.bx("n.lac", -0.34, 0.40, 0.05, 0.34, 0.422, zf + 0.25, 0.005, "n")
 		k.sol_box(-0.50, 0.0, 0.0, 0.50, 1.20, zf + 0.25)
-		k.put(_folded(k, i % 3), k.at(W(-0.03 + 0.06 * h1(i, 4), 0.422, zf + 0.125), 0.10 * (h1(i, 6) - 0.5)))
+		his.put(_folded(his, i % 3), k.at(W(-0.03 + 0.06 * h1(i, 4), 0.422, zf + 0.125), 0.10 * (h1(i, 6) - 0.5)))
 		k.push(k.at(W(0, 1.110, zf + 0.075), 0.0))
 		_thing(k, q[3])
 		k.pop()
 		k.pop()
-		if i % 2 == 0:      # (one lamp between two; the twelfth has none, and looks as if nobody had it)
-			var p := g * W(0.40, 1.110, zf + 0.075)
-			O.light_butter(k, p, 0.0, 0.85)
-			z.call("omni", p + g.basis * W(-0.10, 0.20, 0.14), FIRE, 0.52, 2.7, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 1.0})
+		var lamp: Light3D = null
+		if i != 11:
+			var p := W(0.40, 1.110, zf + 0.075)
+			k.put(O.butter(k), Transform3D(g.basis.scaled(Vector3.ONE * 0.85), g * p))
+			his.put(O.flame(his, 0.020, 0.062), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.85), p + W(0, 0.068, 0)))
+			lamp = z.call("omni", g * (p + W(-0.14, 0.22, 0.17)), FIRE, 0.46, 2.6, {"shadow": false, "spec": 0.04, "fog": 0.10, "att": 1.0, "nogi": true})
+		mine.append({"n": z.call("mover", "His%d" % i, his, g), "l": lamp, "home": true})
+	z.set_meta("his", mine)
+
+
+## whether man i is in the house: then his face is on its nail, and his wick burns
+static func at_home(z: Node3D, i: int, there: bool) -> void:
+	var d: Dictionary = (z.get_meta("his") as Array)[i]
+	d["home"] = there
+	_shown(d, there)
+
+
+static func _shown(d: Dictionary, yes: bool) -> void:
+	(d["n"] as Node3D).visible = yes
+	if d["l"] != null:
+		(d["l"] as Light3D).visible = yes
 
 
 ## a coat, trousers and four metres of turban, folded (part)
@@ -619,9 +641,9 @@ static func _nets(z: Node3D, k: Kit) -> void:
 		q.push(Transform3D(Basis.IDENTITY, off))
 		q.put(S.sleeper(q, MEN[i][4]), Transform3D.IDENTITY)
 		var side: float = MEN[i][3]
-		q.put(S.part(q, "shank", {"skin": "s.skin", "sleeve": "s.wool"}), _leg(side))
+		q.put(S.part(q, "shank", {"skin": "s.skin", "sleeve": "s.raw"}), _leg(side))
 		if bool(MEN[i][5]):
-			q.put(S.part(q, "dangle", {"skin": "s.skin", "sleeve": "s.wool"}), Transform3D(Basis(Vector3.UP, (0.0 if side < 0.0 else PI) + 0.3 * (h1(i, 57) - 0.5)), W(-0.24, -0.175, -side * 0.25)))
+			q.put(S.part(q, "dangle", {"skin": "s.skin", "sleeve": "s.raw"}), Transform3D(Basis(Vector3.UP, (0.0 if side < 0.0 else PI) + 0.3 * (h1(i, 57) - 0.5)), W(-0.24, -0.175, -side * 0.25)))
 		if i == 11:
 			q.put(_porcelain(q), Transform3D(Basis(Vector3.BACK, PI * 0.5) * Basis(Vector3.UP, 0.05), W(-0.66, -0.080, 0.130)))
 		# from the net's ends to its hooks
@@ -675,17 +697,33 @@ static func _slack(k: Kit, kind: int) -> String:
 	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)
 		var rows: Array = []
+		# (short, thick and blunt, in creases, and the net round the lower half of it: drawn out to both ends, as it was at first, it had wings, and flew)
+		var thick := func(u: float) -> float: return pow(maxf(1.0 - pow(absf(u * 2.0 - 1.0), 3.4), 0.0004), 0.5) * (0.94 + 0.10 * sin(u * 9.0 + kind * 2.0))
 		for i in 25:
 			var u := i / 24.0
-			var x := lerpf(-0.88, 0.74, u)
-			var f := pow(maxf(sin(PI * clampf(u, 0.02, 0.98)), 0.0), 0.45) * (0.88 + 0.16 * sin(u * 11.0 + kind * 2.0))
+			var x := lerpf(-0.47, 0.45, u)
+			var f: float = thick.call(u)
 			var row := PackedVector3Array()
-			for c in 17:
-				var a := TAU * (c % 16) / 16.0
-				var g := f * (1.0 + 0.17 * sin(3.0 * a + 9.0 * u + kind) + 0.10 * sin(7.0 * a - 13.0 * u))
-				row.append(W(x + 0.03 * sin(a * 2.0 + u * 8.0), low_of(x) + 0.095 * f + 0.095 * g * sin(a), 0.080 * g * cos(a)))
+			for c in 25:
+				var a := TAU * (c % 24) / 24.0
+				var g := f * (1.0 + 0.10 * sin(23.0 * u + 1.7 * sin(a * 2.0 + kind) + 2.0 * a) + 0.09 * sin(3.0 * a + 5.0 * u + kind))
+				row.append(W(x + 0.02 * sin(a * 2.0 + u * 8.0), low_of(x) + 0.130 * f + 0.128 * g * sin(a), 0.112 * g * cos(a)))
 			rows.append(row)
-		p.sheet("c.black", rows, true, 1.0, true)
+		p.sheet("c.wool", rows, true, 1.0, true)
+		for way: float in [-1.0, 1.0]:      # (the net's strands, aslant both ways, as far up as its two edges)
+			for j in 25:
+				var line := PackedVector3Array()
+				for i in 41:
+					var u := i / 40.0
+					var v := (j - 18.0 + 18.6 * u) / 6.0
+					if v < -0.001 or v > 1.001:
+						continue
+					var a := PI * (lerpf(0.90, 2.10, v) if way > 0.0 else lerpf(2.10, 0.90, v))
+					var x := lerpf(-0.60, 0.58, u)
+					var f: float = thick.call(u)
+					line.append(W(x, low_of(x) + 0.128 * f + (0.140 * f + 0.004) * sin(a), (0.124 * f + 0.003) * cos(a)))
+				if line.size() > 2:
+					p.tube("s.net", line, 0.0042, 4)
 		# the end of it: up out of the net, over its edge, and down in folds; nobody has pulled it straight
 		var hang: Array = []
 		for r in 19:
@@ -697,10 +735,10 @@ static func _slack(k: Kit, kind: int) -> String:
 				var v := c / 32.0
 				var g := sin(v * TAU * 3.0 + 1.3 * sin(v * 5.0 + kind) + 0.5 * d) * (0.010 + 0.034 * d)
 				var x := lerpf(-0.16, 0.44, v) + (v - 0.5) * (0.10 * d - 0.12 * over) + 0.03 * d * kind
-				var y := low_of(0.15) + 0.10 + (0.128 + 0.010 * sin(v * 9.0)) * sin(over * PI * 0.62) - (0.50 + 0.055 * sin(v * 2.9 + 0.5 + kind) + 0.012 * sin(v * 17.0)) * d
-				row.append(W(x, y, 0.010 + 0.105 * sin(over * PI * 0.5) + g * over - 0.018 * d))
+				var y := low_of(0.15) + 0.14 + (0.150 + 0.010 * sin(v * 9.0)) * sin(over * PI * 0.62) - (0.30 + 0.34 * v * v + 0.030 * sin(v * 2.9 + 0.5 + kind) + 0.012 * sin(v * 17.0)) * d      # (one corner of it hangs lower)
+				row.append(W(x, y, 0.010 + 0.142 * sin(over * PI * 0.5) + g * over - 0.018 * d))
 			hang.append(row)
-		p.sheet("c.black", hang, false, 1.0, true)
+		p.sheet("c.wool", hang, false, 1.0, true)
 	return nm
 
 
@@ -939,6 +977,8 @@ static func _wake(z: Node3D, st: Dictionary, men: Array, lamp: OmniLight3D, p: V
 		for n: Node3D in men:
 			n.transform = Transform3D(Basis(Vector3.UP, yaw), c)
 			n.visible = n == men[0] or not few
+		for d: Dictionary in z.get_meta("his"):      # (they have them on)
+			_shown(d, false)
 		lamp.position = c + Basis(Vector3.UP, yaw) * W(0, 0.86, -0.28)
 		lamp.light_energy = 1.15
 		lamp.visible = true
@@ -947,6 +987,8 @@ static func _wake(z: Node3D, st: Dictionary, men: Array, lamp: OmniLight3D, p: V
 			host.call("haul_in", "s6", [c, c + W(0.0, 0.0, 0.002)], 1.2, {"dark": 1.0, "then": func() -> void:
 				for n: Node3D in men:
 					n.visible = false
+				for d: Dictionary in z.get_meta("his"):
+					_shown(d, bool(d["home"]))
 				lamp.visible = false
 				st["woken"] = false
 				st["wake"] = 0.0
@@ -955,7 +997,7 @@ static func _wake(z: Node3D, st: Dictionary, men: Array, lamp: OmniLight3D, p: V
 				z.set_meta("wake", 0.0)
 				host.call("set_flag", "fell.song")
 				host.call("stand", "s6", W(7.70, 0.05, -7.30), 100.0)
-				host.call("toast", "Nobody has said a word", "One is standing at the head of the stair again, with one's shoes beside one, side by side. They have been cleaned.\n\n" + ("Most of the nets are empty. One had looked at them, and had not counted." if few else "Overhead somebody breathes out; and then all of them do."), 9.0)})})})
+				host.call("toast", "Nobody has said a word", "One is standing at the head of the stair again, with one's shoes beside one, side by side. They have been cleaned.\n\nThe faces are on their nails. There had not been time to take them down, either.\n\n" + ("Most of the nets are empty. One had looked at them, and had not counted." if few else "Overhead somebody breathes out; and then all of them do."), 9.0)})})})
 
 
 # ------------------------------------------------------------------ the ladder
@@ -1049,12 +1091,12 @@ static func _light(z: Node3D, k: Kit) -> void:
 		z.call("lit", l, "night", 0.06)
 		z.call("shafts", "MoonAir%d" % j, Transform3D(Basis(Vector3.UP, PI), W(x, 0, -HALF)), [[0.0, SW, SY, SH, 0.0, 0]], l, W(x - 0.6, 0.0, -HALF), W(x + 0.6, SY + SH + 0.1, 2.6), {"k": 0.007, "thick": 3.1, "grey": 0.20, "dust": 0.5})
 		# what the bar on the floor gives back to the nets over it
-		var b: Light3D = z.call("area", W(x, 0.06, -2.1), Vector3.UP, 0.40, 8.0, Color(0.46, 0.62, 1.0), 1.05, 6.5, {"spec": 0.0, "fog": 0.0, "att": 0.6})
+		var b: Light3D = z.call("area", W(x, 0.06, -2.1), Vector3.UP, 0.40, 9.6, Color(0.50, 0.66, 1.0), 3.0, 6.5, {"spec": 0.0, "fog": 0.0, "att": 0.6})
 		z.call("lit", b, "night", 0.06)
 	# out of the coffers, hardly anything
 	z.call("area", W(0, 4.70, 0), Vector3.DOWN, 13.0, 13.0, Color(0.20, 0.36, 1.0), 0.030, 7.0, {"spec": 0.0, "fog": 0.0, "att": 0.4})
 	# what falls through the hatch from the storey above: the way on, on the rungs, on the twelfth man's shoulder and on the mat under them
-	z.call("spot", W(5.6, TOP - 0.15, 6.05), W(5.6, 0.0, 6.95), FIRE, 2.6, 9.0, 13.5, {"shadow": true, "spec": 0.05, "fog": 0.35, "att": 0.35, "edge": 0.7})
+	z.call("spot", W(5.6, TOP - 0.15, 6.60), W(5.64, 0.0, 5.75), FIRE, 3.4, 9.0, 23.0, {"shadow": true, "spec": 0.05, "fog": 0.30, "att": 0.35, "edge": 0.6})
 	# the lamps at both ends of the carpet
 	for q: Array in [[-0.98, -7.02, 1.0], [0.98, -7.02, 1.0], [-0.98, 6.75, 0.8], [0.98, 6.75, 0.8]]:
 		z.call("omni", W(q[0], 0.38, q[1]), WARM, 0.95 * float(q[2]), 3.9, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.95})

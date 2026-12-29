@@ -1230,9 +1230,7 @@ static func _out(z: Node3D, k: Kit) -> void:
 		ring.append(W(cos(TAU * j / 18.0) * 0.085, -0.075 + sin(TAU * j / 18.0) * 0.085, 0.06))
 	k.tube("n.iron", ring, 0.013, 7)
 	k.pop()
-	k.push(k.at(W(-10.82, 0.0, 13.12)))
-	k.put(P.coil(k, 0.26, 6), k.at(Vector3.ZERO))
-	k.pop()
+	k.put(P.rope(k, 0.24, "n.rope"), k.at(W(-10.26, 1.46, FACE + 0.002)))      # (what is left of one, on its nail)
 	z.set_meta("airs", [{"box": AABB(W(-13.5, -1.0, FACE - 0.10), W(27.0, 14.0, 6.0)), "sky": true, "fog": 1.2, "exp": 1.0, "amb": 0.10}, {"box": AABB(W(-10.6, -0.5, 5.5), W(4.0, 4.0, 7.4)), "sky": true, "pane": true}])
 
 

@@ -23,8 +23,8 @@ const JOINTS := [
 	["court", "dojo", 13.0, [Vector3(28, -3.4, 77.8)]],
 	["court", "quarters", 13.0, [Vector3(-28, -3.4, 71), Vector3(-28, -3.4, 53)]],
 	["court", "under", 13.0, [Vector3(17, -10.4, 84), Vector3(-17, -10.4, 84)]],
-	["temple", "court", 13.0, [Vector3(0, 1.6, 38)]],
-	["temple", "shell", 13.0, [Vector3(0, 1.6, 38)]],
+	["temple", "court", 44.0, [Vector3(0, 1.6, 38)]],      # (its great door stands open day and night: whoever turns round before the wheel sees the yard through it)
+	["temple", "shell", 44.0, [Vector3(0, 1.6, 38)]],
 	["temple", "mouth", 22.0, [Vector3(0, 1.6, -14)]],      # (past the idol's side and through both doors behind it: the ninth face over its water)
 	["mouth", "temple", 9.0, [Vector3(0, 1.6, -27), Vector3(0, 1.6, -34), Vector3(0, 1.6, -41)]],      # (and back, to the idol's back)
 	["mouth", "shell", 14.0, [Vector3(-10, 16.6, -20)]],
