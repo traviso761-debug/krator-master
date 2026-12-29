@@ -37,8 +37,13 @@ const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
 const KTownStore := preload("res://krator/sim/town/ktown_store.gd")
 const KTownPlaces := preload("res://krator/sim/town/ktown_places.gd")
 const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
+const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
+const SWWorks := preload("res://skywatch/sw_works.gd")
 ## the mover's counts for this town (catch-ups: a rule that put someone somewhere with no way; warps)
 var mover_book: Dictionary = {}
+var _reg: RefCounted = null
+var _dens_kg_m3: Dictionary = {}
 ## Money (the owner, 2026-12-11; LORE.md, "Coinage is settled"): Jimjam's coin is the rupee, 12 to the Izani Talent.
 ## Households, tills and the Crown's purse for wages keep rupees; the Raja's treasury, the bazaar's merchant houses
 ## (who deal with the caravans) and the player keep Talents, changed at the money changers less their spread.
@@ -584,12 +589,14 @@ func setup_simulation(
 	_bake_sim_height_grid()
 	_build_nav_graph()
 	_register_all_places()
+	_setup_works_lines()
 	_connect_places_to_nav()
 	_register_goods_as_items()
 	_populate_village(TARGET_POPULATION)
 	_build_social_and_family_graph()
 	_spawn_economy_carts_and_caravans()
 	_build_storage_containers()
+	_bind_works_inputs_to_holds()
 	_seed_initial_stocks_within_budgets()
 	_open_money()
 	reset_ledger()
@@ -1131,7 +1138,9 @@ func _add_place(spec: Dictionary) -> void:
 		"store": is_store,
 		"stock": {},
 		"shop": spec.get("shop", []) as Array,
-		"recipe": spec.get("recipe", {}) as Dictionary,
+		"recipe": {},
+		"lines": [],
+		"hold": [],
 		"budget_m3": b_m3,
 		"budget_kg": b_kg,
 		"container_cap_m3": b_m3,
@@ -1184,7 +1193,6 @@ func _register_all_places() -> void:
 			{"role": "Royal Eye Astronomer", "count": 6, "shift": "day", "tier": "skywatch_royal_eye", "people": "jimjam"},
 			{"role": "Night-Watch Astronomer", "count": 5, "shift": "night", "tier": "skywatch_royal_eye", "people": "jimjam"},
 		],
-		"recipe": {"in": {"palm_paper": 0.09, "charcoal_fuel": 0.04, "lens_blanks": 0.02}, "out": {"almanacs": 0.36}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_meridian_terraces", "name": "Meridian Court & Secondary Cupolas", "kind": "observatory",
@@ -1207,7 +1215,6 @@ func _register_all_places() -> void:
 			{"role": "Orrery Mechanician", "count": 5, "shift": "day", "tier": "school_wheel_horologer", "people": "jimjam"},
 			{"role": "Nocturnal Clock-Keeper", "count": 2, "shift": "night", "tier": "astronomer_priest", "people": "jimjam"},
 		],
-		"recipe": {"in": {"precision_parts": 0.04, "palm_paper": 0.08}, "out": {"almanacs": 0.30}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_scholars_residence", "name": "Kauntavan Hōlh — Scholars' Residence", "kind": "dormitory",
@@ -1249,7 +1256,6 @@ func _register_all_places() -> void:
 			{"role": "Synodical Ephemerist", "count": 10, "shift": "day", "tier": "skywatch_ephemerist", "people": "jimjam"},
 			{"role": "Visiting Historian Scribe", "count": 5, "shift": "day", "tier": "visiting_monk_scholar", "people": "historians"},
 		],
-		"recipe": {"in": {"palm_paper": 0.14, "charcoal_fuel": 0.04}, "out": {"almanacs": 0.48}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_ceremonial_sanctuary", "name": "Sanctuary of the Six Moons", "kind": "sanctuary",
@@ -1371,11 +1377,6 @@ func _register_all_places() -> void:
 		"posts": [
 			{"role": "Hillside Ephemeris Optician", "count": 5, "shift": "day", "tier": "school_eye_optician", "people": "jimjam"},
 		],
-		"recipe": {
-			"in": {"lens_blanks": 0.05, "precision_parts": 0.04, "palm_paper": 0.05},
-			"out": {"brass_optics": 0.14, "almanacs": 0.16},
-			"per_hr": 1.0,
-		},
 	})
 	_add_place({
 		"id": "sw_east_scribe_terrace",
@@ -1450,11 +1451,6 @@ func _register_all_places() -> void:
 		"activities": ["WORK", "BUY"],
 		"shop": ["brass_optics", "fine_tools"],
 		"posts": [{"role": "Subterranean Lens-Collimator", "count": 6, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
-		"recipe": {
-			"in": {"lens_blanks": 0.12, "precision_parts": 0.10, "bronze_ingots": 0.10, "charcoal_fuel": 0.08},
-			"out": {"brass_optics": 0.34},
-			"per_hr": 1.0,
-		},
 	})
 	_add_place({
 		"id": "sw_mesa_almanac_depository",
@@ -1470,7 +1466,6 @@ func _register_all_places() -> void:
 		"activities": ["WORK", "CONTEMPLATE", "BUY"],
 		"shop": ["almanacs", "palm_paper"],
 		"posts": [{"role": "Undercroft Almanac Binder", "count": 5, "shift": "day", "tier": "almanac_factor", "people": "jimjam"}],
-		"recipe": {"in": {"palm_paper": 0.14, "charcoal_fuel": 0.04}, "out": {"almanacs": 0.40}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_mesa_provisions_cellar",
@@ -1514,7 +1509,6 @@ func _register_all_places() -> void:
 			{"role": "Master Block-Printer", "count": 2, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
 			{"role": "Almanac Folio-Binder", "count": 1, "shift": "day", "tier": "almanac_factor", "people": "jimjam"},
 		],
-		"recipe": {"in": {"palm_paper": 0.22, "charcoal_fuel": 0.05}, "out": {"almanacs": 0.55}, "per_hr": 1.0},
 	})
 
 	# --- C. Walled `Karavan-Peṭ` Civic, Hospitality, Warehouses, Wells, Shops & Bazaar Stalls ---
@@ -1579,7 +1573,6 @@ func _register_all_places() -> void:
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX"],
 		"hours": [0.0, 24.0],
 		"posts": [{"role": "Coaching-Inn Hosteler", "count": 8, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
-		"recipe": {"in": {"flour": 0.28, "tea_leaves": 0.12, "charcoal_fuel": 0.08}, "out": {"flatbread": 0.62, "spiced_chai": 0.44}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_north_teamster_serai", "name": "Uttara Karavan-Hōlh — North Teamsters' & Drovers' Hostel", "kind": "inn",
@@ -1589,7 +1582,6 @@ func _register_all_places() -> void:
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX"],
 		"hours": [0.0, 24.0],
 		"posts": [{"role": "Teamster-Hostel Keeper", "count": 7, "shift": "late", "tier": "pass_muleteer", "people": "jimjam"}],
-		"recipe": {"in": {"flour": 0.22, "ivanchai": 0.10, "charcoal_fuel": 0.06}, "out": {"flatbread": 0.50, "spiced_chai": 0.34}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_chai_tavern", "name": "Chai Karavan Hausu (Chai & Caravan Inn)", "kind": "tavern",
@@ -1611,7 +1603,6 @@ func _register_all_places() -> void:
 		"hours": [0.0, 24.0],
 		"shop": ["spiced_chai", "flatbread", "ivanchai"],
 		"posts": [{"role": "Chai-House Brewer", "count": 7, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
-		"recipe": {"in": {"tea_leaves": 0.18, "goldroot": 0.08, "charcoal_fuel": 0.08}, "out": {"spiced_chai": 0.90, "flatbread": 0.32}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_rivet_yak_tavern", "name": "Rivettu Yākku Hausu (The Rivet & Yak — Salvage Tavern)", "kind": "tavern",
@@ -1622,7 +1613,6 @@ func _register_all_places() -> void:
 		"hours": [0.0, 24.0],
 		"shop": ["spirits", "spiced_chai", "flatbread"],
 		"posts": [{"role": "Salvage-Tavern Tapster", "count": 7, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
-		"recipe": {"in": {"frostoat": 0.20, "apricot": 0.12, "charcoal_fuel": 0.08}, "out": {"spirits": 0.42, "flatbread": 0.30}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_bronze_telegraph_hall", "name": "Pāsu Tanti Hōlh — Pioneers Telegraph & Dispatch Hall", "kind": "civic",
@@ -1680,22 +1670,17 @@ func _register_all_places() -> void:
 		"activities": ["WORK", "BUY"],
 		"shop": ["brass_optics", "fine_tools"],
 		"posts": [{"role": "Calamine Lens-Smith", "count": 10, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
-		"recipe": {
-			"in": {"lens_blanks": 0.14, "precision_parts": 0.12, "bronze_ingots": 0.14, "charcoal_fuel": 0.14},
-			"out": {"brass_optics": 0.42},
-			"per_hr": 1.0,
-		},
 	})
 
 	var shop_defs: Array = [
-		["sw_shop_jeweler", "Astrolabe & Brass Jeweler", Vector3(19.5, y0, 197.0), Vector3(13.2, y0, 197.0), "tw_m_204", 4, "Precision Astrolabe Maker", 6, "school_eye_optician", ["brass_optics", "almanacs", "amber", "placer_gold"], {"in": {"lens_blanks": 0.08, "precision_parts": 0.08, "bronze_ingots": 0.08}, "out": {"brass_optics": 0.26}, "per_hr": 1.0}],
-		["sw_apothecary", "Golhdu-Rūttu Apothecary", Vector3(-18.5, y0, 179.0), Vector3(-12.8, y0, 179.0), "tw_m_175", 4, "Goldroot Apothecary", 6, "goldroot_apothecary", ["poultice", "goldroot", "birch_tar"], {"in": {"goldroot": 0.18, "salt": 0.06}, "out": {"poultice": 0.52}, "per_hr": 1.0}],
-		["sw_shop_spice", "Saffron & Star-Anise Vault", Vector3(-18.5, y0, 189.0), Vector3(-12.8, y0, 189.0), "tw_m_188", 4, "High-Pass Spice Factor", 6, "spice_merchant", ["spiced_chai", "tea_leaves", "ivanchai", "goldroot", "apricot"], {"in": {"tea_leaves": 0.12, "goldroot": 0.06}, "out": {"spiced_chai": 0.36}, "per_hr": 1.0}],
-		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", Vector3(-19.0, y0, 199.0), Vector3(-12.8, y0, 199.0), "tw_m_204", 5, "Kalamkari Loom-Weaver", 8, "lotus_weaver", ["cloth"], {"in": {"cotton_bale": 0.22}, "out": {"cloth": 0.48}, "per_hr": 1.0}],
-		["sw_shop_food", "Tandoor Flatbread Kitchen", Vector3(-19.0, y0, 233.0), Vector3(-12.8, y0, 233.0), "tw_m_234", 5, "Tandoor Bread-Baker", 9, "tandoor_baker", ["flatbread", "rice", "flour", "snowpotato", "apricot"], {"in": {"flour": 0.46, "salt": 0.06, "charcoal_fuel": 0.10}, "out": {"flatbread": 1.28}, "per_hr": 1.0}],
-		["sw_shop_general", "High-Pass Provisioner", Vector3(-19.0, y0, 244.5), Vector3(-12.8, y0, 244.5), "tw_m_250", 4, "Expedition Provisioner", 6, "spice_merchant", ["rice", "frostoat", "snowpotato", "flour", "fine_tools", "cloth", "poultice", "birch_tar"], {}],
-		["sw_shop_weapons", "Caravan Escort Bladesmith", Vector3(-19.0, y0, 256.5), Vector3(-12.8, y0, 256.5), "tw_m_263", 4, "Pass-Escort Bladesmith", 6, "calamine_smith", ["fine_tools"], {"in": {"bronze_ingots": 0.12, "ancient_salvage": 0.08, "charcoal_fuel": 0.12}, "out": {"fine_tools": 0.24}, "per_hr": 1.0}],
-		["sw_shop_armor", "Calamine Leather Outfitter", Vector3(-42.0, y0, 259.5), Vector3(-42.0, y0, 266.5), "tw_r276_x-34", 4, "Leather & Felt Outfitter", 6, "lotus_weaver", ["cloth", "fine_tools"], {"in": {"qiviut_wool": 0.15}, "out": {"cloth": 0.36}, "per_hr": 1.0}],
+		["sw_shop_jeweler", "Astrolabe & Brass Jeweler", Vector3(19.5, y0, 197.0), Vector3(13.2, y0, 197.0), "tw_m_204", 4, "Precision Astrolabe Maker", 6, "school_eye_optician", ["brass_optics", "almanacs", "amber", "placer_gold"]],
+		["sw_apothecary", "Golhdu-Rūttu Apothecary", Vector3(-18.5, y0, 179.0), Vector3(-12.8, y0, 179.0), "tw_m_175", 4, "Goldroot Apothecary", 6, "goldroot_apothecary", ["poultice", "goldroot", "birch_tar"]],
+		["sw_shop_spice", "Saffron & Star-Anise Vault", Vector3(-18.5, y0, 189.0), Vector3(-12.8, y0, 189.0), "tw_m_188", 4, "High-Pass Spice Factor", 6, "spice_merchant", ["spiced_chai", "tea_leaves", "ivanchai", "goldroot", "apricot"]],
+		["sw_shop_textiles", "Silk & Dome-Velvet Weavers", Vector3(-19.0, y0, 199.0), Vector3(-12.8, y0, 199.0), "tw_m_204", 5, "Kalamkari Loom-Weaver", 8, "lotus_weaver", ["cloth"]],
+		["sw_shop_food", "Tandoor Flatbread Kitchen", Vector3(-19.0, y0, 233.0), Vector3(-12.8, y0, 233.0), "tw_m_234", 5, "Tandoor Bread-Baker", 9, "tandoor_baker", ["flatbread", "rice", "flour", "snowpotato", "apricot"]],
+		["sw_shop_general", "High-Pass Provisioner", Vector3(-19.0, y0, 244.5), Vector3(-12.8, y0, 244.5), "tw_m_250", 4, "Expedition Provisioner", 6, "spice_merchant", ["rice", "frostoat", "snowpotato", "flour", "fine_tools", "cloth", "poultice", "birch_tar"]],
+		["sw_shop_weapons", "Caravan Escort Bladesmith", Vector3(-19.0, y0, 256.5), Vector3(-12.8, y0, 256.5), "tw_m_263", 4, "Pass-Escort Bladesmith", 6, "calamine_smith", ["fine_tools"]],
+		["sw_shop_armor", "Calamine Leather Outfitter", Vector3(-42.0, y0, 259.5), Vector3(-42.0, y0, 266.5), "tw_r276_x-34", 4, "Leather & Felt Outfitter", 6, "lotus_weaver", ["cloth", "fine_tools"]],
 	]
 	for sd_v: Variant in shop_defs:
 		var sd: Array = sd_v as Array
@@ -1716,7 +1701,6 @@ func _register_all_places() -> void:
 			"hours": [6.5, 20.0],
 			"shop": sd[9] as Array,
 			"posts": [{"role": str(sd[6]), "count": int(sd[7]), "shift": "market", "tier": str(sd[8]), "people": "jimjam"}],
-			"recipe": sd[10] as Dictionary,
 		})
 
 	# Twenty-Four Open-Air Bazaar Stalls (`sw_stall_0` .. `sw_stall_23`: 16 Main Bazaar + 8 Gate Boulevard!)
@@ -1847,7 +1831,6 @@ func _register_all_places() -> void:
 			{"role": "Birch-Tar Kilner", "count": 3, "shift": "day", "tier": "matok_salvage_drover", "people": "northern_pass_caravaneers"},
 			{"role": "Silent-Moot Tarn Barterer", "count": 2, "shift": "early", "tier": "bone_larch_elder", "people": "sasquatch"},
 		],
-		"recipe": {"in": {}, "out": {"charcoal_fuel": 0.28, "birch_tar": 0.12}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_moot_witness_pavilion", "name": "Mೌna-Santhai — Silent Moot Witness & Truce-Gong Pavilion", "kind": "civic",
@@ -1876,7 +1859,6 @@ func _register_all_places() -> void:
 		"activities": ["SLEEP", "WORK", "EAT", "DRINK", "SOCIALIZE", "RELAX", "BUY"],
 		"shop": ["flatbread", "spiced_chai", "spirits"],
 		"posts": [{"role": "Kraal Innkeeper", "count": 7, "shift": "late", "tier": "chai_wallah", "people": "jimjam"}],
-		"recipe": {"in": {"flour": 0.24, "tea_leaves": 0.10, "charcoal_fuel": 0.06}, "out": {"flatbread": 0.54, "spiced_chai": 0.38}, "per_hr": 1.0},
 	})
 	_add_place({
 		"id": "sw_salt_bond_booth", "name": "Uppu-Bōndu Kāval — Salt-Bond & Bullion Assay Booth", "kind": "shop",
@@ -1895,7 +1877,6 @@ func _register_all_places() -> void:
 		"activities": ["SLEEP", "WORK", "BUY"],
 		"shop": ["fine_tools", "birch_tar"],
 		"posts": [{"role": "Kraal Wheelwright & Farrier", "count": 5, "shift": "day", "tier": "calamine_smith", "people": "jimjam"}],
-		"recipe": {"in": {"bronze_ingots": 0.10, "birch_tar": 0.06, "charcoal_fuel": 0.10}, "out": {"fine_tools": 0.22}, "per_hr": 1.0},
 	})
 	# Queue 3 `transshipment_yard`: the yak draft-switch corral behind the booth & wheelwright (`sw_town_builder.gd`), a yard
 	# like the serai cart yard; its stalls face the highway through the gap between them
@@ -1930,7 +1911,6 @@ func _register_all_places() -> void:
 			"spots": [wdoor, wdoor + Vector3(-2.0, 0.0, 1.8), wdoor + Vector3(2.0, 0.0, -1.8)],
 			"activities": ["WORK"],
 			"posts": [{"role": "Windmill Grain-Miller", "count": 5, "shift": "early", "tier": "tandoor_baker", "people": "jimjam"}],
-			"recipe": {"in": {"frostoat": 0.30, "rice": 0.34}, "out": {"flour": 0.88}, "per_hr": 1.0},
 		})
 
 	var farmhouses: Array = [
@@ -1958,32 +1938,30 @@ func _register_all_places() -> void:
 		})
 
 	var fields: Array = [
-		["sw_field_w1", "West Frostoat Plot I", Vector3(-142.0, 2.2, 222.0), 0.0, "frostoat", 0.24],
-		["sw_field_w2", "West Goldroot Plot II", Vector3(-188.0, 2.2, 222.0), 0.0, "goldroot", 0.20],
-		["sw_field_w3", "West Snowpotato Plot III", Vector3(-142.0, 2.2, 300.0), PI, "snowpotato", 0.24],
-		["sw_field_w4", "West Frostoat Plot IV", Vector3(-186.0, 2.2, 300.0), PI, "frostoat", 0.24],
-		["sw_field_w5", "West Goldroot Plot V", Vector3(-224.0, 2.2, 300.0), PI, "goldroot", 0.20],
-		["sw_field_w6", "West Snowpotato Plot VI", Vector3(-224.0, 2.2, 222.0), 0.0, "snowpotato", 0.24],
-		["sw_field_w7", "West Ivanchai Meadow Plot VII", Vector3(-194.0, 2.3, 194.0), 0.0, "ivanchai", 0.20],
-		["sw_field_e1", "East Frostoat Plot I", Vector3(142.0, 2.0, 222.0), 0.0, "frostoat", 0.24],
-		["sw_field_e2", "East Snowpotato Plot II", Vector3(186.0, 2.0, 222.0), 0.0, "snowpotato", 0.24],
-		["sw_field_e3", "East Frostoat Plot III", Vector3(184.0, 2.0, 300.0), PI, "frostoat", 0.24],
-		["sw_field_e4", "East Goldroot Plot IV", Vector3(222.0, 2.0, 300.0), PI, "goldroot", 0.20],
-		["sw_field_e5", "East Snowpotato Plot V", Vector3(142.0, 2.1, 194.0), 0.0, "snowpotato", 0.24],
-		["sw_field_e6", "East Ivanchai Plot VI", Vector3(222.0, 2.0, 222.0), 0.0, "ivanchai", 0.20],
-		["sw_field_e7", "East Frostoat Plot VII", Vector3(142.0, 1.9, 326.0), PI, "frostoat", 0.24],
-		["sw_field_s1", "Upper Pass Frostoat Terrace I", Vector3(hx_392 - 70.0, 1.0, 392.0), PI * 0.5, "frostoat", 0.24],
-		["sw_field_s2", "Upper Pass Goldroot Terrace II", Vector3(hx_392 + 38.0, 1.0, 392.0), -PI * 0.5, "goldroot", 0.20],
-		["sw_field_s3", "Upper Pass Frostoat Terrace III", Vector3(hx_392 + 74.0, 1.0, 392.0), -PI * 0.5, "frostoat", 0.24],
-		["sw_field_s4", "Lower Pass Snowpotato Terrace IV", Vector3(hx_430 - 36.0, -1.2, 430.0), PI * 0.5, "snowpotato", 0.24],
-		["sw_field_s5", "Lower Pass Frostoat Terrace V", Vector3(hx_430 + 68.0, -1.2, 430.0), -PI * 0.5, "frostoat", 0.24],
+		["sw_field_w1", "West Frostoat Plot I", Vector3(-142.0, 2.2, 222.0), 0.0],
+		["sw_field_w2", "West Goldroot Plot II", Vector3(-188.0, 2.2, 222.0), 0.0],
+		["sw_field_w3", "West Snowpotato Plot III", Vector3(-142.0, 2.2, 300.0), PI],
+		["sw_field_w4", "West Frostoat Plot IV", Vector3(-186.0, 2.2, 300.0), PI],
+		["sw_field_w5", "West Goldroot Plot V", Vector3(-224.0, 2.2, 300.0), PI],
+		["sw_field_w6", "West Snowpotato Plot VI", Vector3(-224.0, 2.2, 222.0), 0.0],
+		["sw_field_w7", "West Ivanchai Meadow Plot VII", Vector3(-194.0, 2.3, 194.0), 0.0],
+		["sw_field_e1", "East Frostoat Plot I", Vector3(142.0, 2.0, 222.0), 0.0],
+		["sw_field_e2", "East Snowpotato Plot II", Vector3(186.0, 2.0, 222.0), 0.0],
+		["sw_field_e3", "East Frostoat Plot III", Vector3(184.0, 2.0, 300.0), PI],
+		["sw_field_e4", "East Goldroot Plot IV", Vector3(222.0, 2.0, 300.0), PI],
+		["sw_field_e5", "East Snowpotato Plot V", Vector3(142.0, 2.1, 194.0), 0.0],
+		["sw_field_e6", "East Ivanchai Plot VI", Vector3(222.0, 2.0, 222.0), 0.0],
+		["sw_field_e7", "East Frostoat Plot VII", Vector3(142.0, 1.9, 326.0), PI],
+		["sw_field_s1", "Upper Pass Frostoat Terrace I", Vector3(hx_392 - 70.0, 1.0, 392.0), PI * 0.5],
+		["sw_field_s2", "Upper Pass Goldroot Terrace II", Vector3(hx_392 + 38.0, 1.0, 392.0), -PI * 0.5],
+		["sw_field_s3", "Upper Pass Frostoat Terrace III", Vector3(hx_392 + 74.0, 1.0, 392.0), -PI * 0.5],
+		["sw_field_s4", "Lower Pass Snowpotato Terrace IV", Vector3(hx_430 - 36.0, -1.2, 430.0), PI * 0.5],
+		["sw_field_s5", "Lower Pass Frostoat Terrace V", Vector3(hx_430 + 68.0, -1.2, 430.0), -PI * 0.5],
 	]
 	for fl_v: Variant in fields:
 		var fl: Array = fl_v as Array
 		var fpos: Vector3 = fl[2] as Vector3
 		var fyaw: float = float(fl[3])
-		var crop_g: String = str(fl[4])
-		var rate_g: float = float(fl[5])
 		var fspots: Array = _make_field_spots(fpos, fyaw)
 		_add_place({
 			"id": str(fl[0]), "name": str(fl[1]), "kind": "field",
@@ -1991,7 +1969,6 @@ func _register_all_places() -> void:
 			"spots": fspots,
 			"activities": ["WORK"],
 			"posts": [{"role": "Terrace Crop-Farmer", "count": 5, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
-			"recipe": {"in": {}, "out": {crop_g: rate_g}, "per_hr": 1.0},
 		})
 
 	for orch_s: Array in [
@@ -2005,7 +1982,6 @@ func _register_all_places() -> void:
 			"spots": _make_ring_spots(opos, 7.5, 8, true),
 			"activities": ["WORK", "RELAX"],
 			"posts": [{"role": "Apricot Orchardist", "count": 6, "shift": "early", "tier": "highland_farmer", "people": "jimjam"}],
-			"recipe": {"in": {}, "out": {"apricot": 0.30}, "per_hr": 1.0},
 		})
 
 	# Map-Edge Trade Ports for Visiting Caravans (South Royal Pass + North Boatmurder/Sasquatch Frontier Trail!)
@@ -2021,6 +1997,82 @@ func _register_all_places() -> void:
 		"door": Vector3(-128.0, 1.80, 48.0),
 		"nav_id": "port_north_frontier", "activities": [],
 	})
+
+
+func _setup_works_lines() -> void:
+	_reg = KTownRegistry.shared()
+	_dens_kg_m3.clear()
+	for gk: String in ALL_GOODS:
+		_dens_kg_m3[gk] = SkywatchItemCatalogScript.get_item_density_kg_m3(gk)
+	var at := {"region": SWWorks.POLITY, "techs": _reg.call("techs", SWWorks.POLITY)}
+	var refused_all: Array = []
+	for pid: String in place_ids:
+		var specs: Array = SWWorks.specs_for(pid)
+		if specs.is_empty():
+			continue
+		var p: Dictionary = places[pid] as Dictionary
+		var got: Dictionary = KTownLines.place(_reg, at, specs, SWWorks.NAMES)
+		for rf: Variant in (got["refused"] as Array):
+			refused_all.append("%s:%s" % [pid, str(rf)])
+		p["lines"] = got["lines"]
+		p["hold"] = []
+		p["works_posts"] = maxi(1, int(got["posts"]))
+		# Raw outside inputs across all lines (keeping pipe alternatives intact until holds are built)
+		var raw_in: Dictionary = {}
+		for ln: Dictionary in (got["lines"] as Array):
+			var rc_in: Dictionary = (ln["rc"] as Dictionary)["in"]
+			for ik: Variant in rc_in:
+				if str(ik) == "water":
+					continue
+				raw_in[str(ik)] = float(raw_in.get(str(ik), 0.0)) + float(rc_in[ik]) * float(ln["nominal"])
+		var raw_out: Dictionary = got["out"]
+		for gk_both: String in raw_out.keys():
+			if raw_in.has(gk_both):
+				raw_in.erase(gk_both)
+		p["works_raw_in"] = raw_in
+		var posts_f := float(p["works_posts"])
+		var outs_u := {}
+		for og: String in raw_out:
+			outs_u[og] = float(raw_out[og]) / (posts_f * SkywatchItemCatalogScript.get_item_unit_kg(og))
+		var ins_u := {}
+		for ik2: String in raw_in:
+			var opts := ik2.split("|")
+			var share_kg: float = float(raw_in[ik2]) / float(maxi(1, opts.size()))
+			for opt: String in opts:
+				if ALL_GOODS.has(opt):
+					ins_u[opt] = float(ins_u.get(opt, 0.0)) + share_kg / (posts_f * SkywatchItemCatalogScript.get_item_unit_kg(opt))
+		if not outs_u.is_empty():
+			var rec_d: Dictionary = p["recipe"] as Dictionary
+			rec_d["in"] = ins_u
+			rec_d["out"] = outs_u
+			rec_d["per_hr"] = 1.0
+	metrics["gate_refused"] = refused_all
+
+
+## once each place's containers are laid, narrow any `a|b` input in its summary view to the good(s) its hold actually takes
+func _bind_works_inputs_to_holds() -> void:
+	for pid: String in place_ids:
+		var p: Dictionary = places[pid] as Dictionary
+		if not p.has("works_raw_in"):
+			continue
+		var raw_in: Dictionary = p["works_raw_in"]
+		var posts_f := float(maxi(1, int(p.get("works_posts", 1))))
+		var ins_u := {}
+		for ik: String in raw_in:
+			var opts: Array[String] = []
+			for opt: String in ik.split("|"):
+				if ALL_GOODS.has(opt) and (not _has_hold(pid, "stock") or _hold_takes(pid, opt, "stock")):
+					opts.append(opt)
+			if opts.is_empty():
+				for opt2: String in ik.split("|"):
+					if ALL_GOODS.has(opt2):
+						opts.append(opt2)
+			if opts.is_empty():
+				continue
+			var share_kg: float = float(raw_in[ik]) / float(opts.size())
+			for chosen: String in opts:
+				ins_u[chosen] = float(ins_u.get(chosen, 0.0)) + share_kg / (posts_f * SkywatchItemCatalogScript.get_item_unit_kg(chosen))
+		(p["recipe"] as Dictionary)["in"] = ins_u
 
 
 func _connect_places_to_nav() -> void:
@@ -6529,53 +6581,89 @@ func _work_weight(c: Dictionary) -> float:
 func _tick_hourly_production(hrs: float) -> void:
 	# the hands at their posts, each weighed by its efficiency x its trade's pace by skill (step 7c: the shared count)
 	var place_eff_sum: Dictionary = KTownWork.present_weighted(citizens, sim_minute, "WORK", SW_WORK_KEYS, _work_weight)
+	var place_hands: Dictionary = {}
 	for ci: int in range(citizens.size()):
 		var c: Dictionary = citizens[ci]
 		if str(c["act"]) == "WORK":
 			c["worked_h"] = float(c.get("worked_h", 0.0)) + hrs   # the hours on the job, its walks and hauls with them: the wage's
 		if str(c["act"]) == "WORK" and sim_minute >= float(c["travel_end_min"]):
-			var tr := trade_of(str(c["place_id"]))
+			var cpid := str(c["place_id"])
+			place_hands[cpid] = int(place_hands.get(cpid, 0)) + 1
+			var tr := trade_of(cpid)
 			if tr != "":
 				work_use(c, tr, hrs)
 			c["tool_wear"] = clampf(float(c["tool_wear"]) + 0.012 * hrs, 0.0, 1.0)
 
+	var now_h: float = sim_minute / 60.0
+	var table: Dictionary = _reg.call("table") if _reg != null else KTownWork.NEUTRAL
+	var hr_day: float = fposmod(now_h, 24.0)
+	var is_night: bool = hr_day < 6.0 or hr_day >= 19.0
 	for pid: String in place_ids:
 		var p: Dictionary = places[pid] as Dictionary
-		var rec: Dictionary = p["recipe"] as Dictionary
-		if rec.is_empty():
-			continue
-		var eff_workers: float = float(place_eff_sum.get(pid, 0.0))
-		if eff_workers <= 0.01:
+		var lines: Array = p.get("lines", []) as Array
+		if lines.is_empty():
 			continue
 		var stk: Dictionary = p["stock"] as Dictionary
-		var in_map: Dictionary = rec.get("in", {}) as Dictionary
-		var out_map: Dictionary = rec.get("out", {}) as Dictionary
-		var scale_f: float = eff_workers * hrs * float(rec.get("per_hr", 1.0))
-
-		# 1. Clamp by available recipe inputs (`0` conjured crafts when `lens_blanks`, `precision_parts`, `palm_paper`, `cotton_bale`, etc. run out!)
-		scale_f = KTownWork.inputs_limit(in_map, stk, scale_f, [], ledger["short"], 1e-4, true)
-
-		# 2. Clamp by physical building storage headroom (`m³` & `kg` budget!)
-		for og_v0: Variant in out_map.keys():
-			var og0: String = str(og_v0)
-			var want_out: float = float(out_map[og0]) * scale_f
-			if want_out > 1e-4:
-				var room_o: float = get_place_remaining_units_for_good(pid, og0)
-				if room_o < want_out:
-					scale_f *= (room_o / want_out)
-
-		if scale_f <= 0.005:
+		var kg_stk: Dictionary = {}
+		for gk: Variant in stk:
+			var q_u := float(stk[gk])
+			if q_u > 0.0:
+				kg_stk[str(gk)] = q_u * SkywatchItemCatalogScript.get_item_unit_kg(str(gk))
+		var store_w := {
+			"stock": kg_stk,
+			"hold": p["hold"],
+			"lines": lines,
+			"cap_kg": float(p["container_cap_kg"]),
+			"cap_m3": float(p["container_cap_m3"]),
+		}
+		var due_kg: Dictionary = KTownLines.come_due(store_w, now_h)
+		for dg: String in due_kg:
+			if dg == "water":
+				continue
+			var du: float = minf(float(due_kg[dg]) / SkywatchItemCatalogScript.get_item_unit_kg(dg), get_place_remaining_units_for_good(pid, dg))
+			if du > 1e-6:
+				_book_make(pid, dg, du)
+		var hands_n: int = int(place_hands.get(pid, 0))
+		var eff_w: float = float(place_eff_sum.get(pid, 0.0))
+		if hands_n <= 0 or eff_w <= 0.01:
 			continue
-
-		for ig_v2: Variant in in_map.keys():
-			var ig2: String = str(ig_v2)
-			var used: float = float(in_map[ig2]) * scale_f
-			_book_consume_dict(stk, ig2, used)
-
-		for og_v: Variant in out_map.keys():
-			var og: String = str(og_v)
-			var made: float = float(out_map[og]) * scale_f
-			_book_make(pid, og, made)
+		var rec: Dictionary = p["recipe"] as Dictionary
+		var k_line: float = float(rec.get("per_hr", 1.0)) * (eff_w / float(hands_n))
+		var left_kg: Dictionary = {}
+		for og_v: Variant in (rec.get("out", {}) as Dictionary):
+			var og_s := str(og_v)
+			left_kg[og_s] = maxf(0.0, get_place_remaining_units_for_good(pid, og_s) * SkywatchItemCatalogScript.get_item_unit_kg(og_s))
+		var indoor_b: bool = bool(p.get("indoor", false))
+		var space_d := {"indoor": indoor_b, "windows": 1 if indoor_b else 0, "light": indoor_b, "night": false if indoor_b else is_night}
+		var short_kg: Dictionary = {}
+		var r: Dictionary = KTownLines.run(store_w, hands_n, {
+			"now_h": now_h,
+			"dt_h": hrs,
+			"k": k_line,
+			"space": space_d,
+			"table": table,
+			"dens": _dens_kg_m3,
+			"left": left_kg,
+			"short": short_kg,
+		})
+		for sg: String in short_kg:
+			if sg != "water" and ALL_GOODS.has(sg):
+				var su: float = float(short_kg[sg]) / SkywatchItemCatalogScript.get_item_unit_kg(sg)
+				(ledger["short"] as Dictionary)[sg] = float((ledger["short"] as Dictionary).get(sg, 0.0)) + su
+		var used_kg: Dictionary = r["used"]
+		for ug: String in used_kg:
+			if ug == "water":
+				continue
+			var uu: float = float(used_kg[ug]) / SkywatchItemCatalogScript.get_item_unit_kg(ug)
+			if uu > 1e-6:
+				_book_consume_dict(stk, ug, uu)
+		var made_kg: Dictionary = r["made"]
+		for mg: String in made_kg:
+			if mg == "water":
+				continue
+			var mu: float = minf(float(made_kg[mg]) / SkywatchItemCatalogScript.get_item_unit_kg(mg), get_place_remaining_units_for_good(pid, mg))
+			if mu > 1e-6:
+				_book_make(pid, mg, mu)
 
 
 func _sync_rentable_beds_occupancy(hr_now: float) -> void:
@@ -6719,30 +6807,14 @@ func _supply_line() -> Dictionary:
 
 ## each hour: every workshop's rate, as the governor sets it from the day books and the supply line
 func _govern_hour() -> void:
-	var recipes: Dictionary = {}
-	var ins: Dictionary = {}
-	var n_in: Dictionary = {}
+	var works_u: Dictionary = {}
 	for pid: String in place_ids:
 		var rec: Dictionary = (places[pid] as Dictionary)["recipe"] as Dictionary
-		var outs: Dictionary = rec.get("out", {}) as Dictionary
-		if outs.is_empty():
-			continue
-		recipes[pid] = {"out": outs.keys()}
-		var o_sum: float = 0.0
-		for og: Variant in outs:
-			o_sum += float(outs[og])
-		var in_m: Dictionary = rec.get("in", {}) as Dictionary
-		for og2: Variant in outs:
-			if not ins.has(og2):
-				ins[og2] = {}
-			n_in[og2] = int(n_in.get(og2, 0)) + 1
-			for ig: Variant in in_m:
-				(ins[og2] as Dictionary)[ig] = float((ins[og2] as Dictionary).get(ig, 0.0)) + float(in_m[ig]) / maxf(o_sum, 1e-6)
-	for og3: Variant in ins:
-		for ig2: Variant in ins[og3]:
-			ins[og3][ig2] = float(ins[og3][ig2]) / float(n_in[og3])
+		if not (rec.get("out", {}) as Dictionary).is_empty():
+			works_u[pid] = {"in": rec.get("in", {}), "out": rec.get("out", {})}
+	var gv: Array = KTownLines.govern_view(works_u)
 	var pos: Dictionary = _supply_line()
-	var k: Dictionary = governor.look(sim_minute, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)))
+	var k: Dictionary = governor.look(sim_minute, books, gv[0], gv[1], func(g: Variant) -> float: return float(pos.get(g, 0.0)))
 	for pid2: Variant in k:
 		var rec2: Dictionary = (places[pid2] as Dictionary)["recipe"] as Dictionary
 		if not rec2.has("per_hr_full"):

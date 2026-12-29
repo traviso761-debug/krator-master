@@ -165,12 +165,41 @@ func _mavs_refuge(reg: RefCounted) -> void:
 		"%s / %s" % [str(oil_br["refused"]), str(silk_yu["refused"])])
 
 
+## Skywatch's works (skywatch/sw_works.gd): every line passes Jimjam's gate, every good is in ALL_GOODS and ITEM_SPECS,
+## and lens-grinding or clockwork manufacture at instruments_3 is refused (Skywatch imports Roketstad blanks and gears)
+func _skywatch(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://skywatch/sw_works.gd") as GDScript).get_script_constant_map()
+	var sim: Dictionary = (load("res://skywatch/sw_sim_layer.gd") as GDScript).get_script_constant_map()
+	var cat: Dictionary = (load("res://skywatch/sw_item_catalog.gd") as GDScript).get_script_constant_map()["ITEM_SPECS"]
+	var at := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (sim["ALL_GOODS"] as Array).has(g) or not cat.has(g):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool: return (sim["ALL_GOODS"] as Array).has(x) and cat.has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("skywatch: its works' lines pass Jimjam's gate, every good kept, weighed and priced", bad.is_empty(), str(bad))
+	ok("skywatch: a windmill hand mills 10.4 kg of flour an hour by wind, as anywhere",
+		near(float(a_hand.get("flour", 0.0)), 10.4), str(a_hand))
+	var grind: Dictionary = KTownLines.place(reg, at, [["lenses", 2, "lens_bench", "hand"]], w["NAMES"])
+	ok("skywatch (neg): Jimjam at instruments 2 cannot grind lens blanks (instruments_3): it imports Roketstad's",
+		not (grind["refused"] as Array).is_empty(), str(grind["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
 	_kautoa(reg)
 	_girder(reg)
 	_mavs_refuge(reg)
+	_skywatch(reg)
 	_battered_port(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")

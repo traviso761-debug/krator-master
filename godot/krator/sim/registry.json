@@ -10088,6 +10088,331 @@
    "machine": 0.4,
    "basis": "estimate",
    "note": "spider-silk cloth steeped with prism resin in the cauldron, as `dyed_cloth` (Mav's Refuge, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "charcoal_wood",
+   "in": {},
+   "out": {
+    "charcoal": 1.0
+   },
+   "min": 15.0,
+   "hold_h": 0.0,
+   "trade": "harvesting",
+   "act": "WORK",
+   "tech": "chemistry_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "charcoal_kiln"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": true,
+   "machine": 0.1,
+   "basis": "estimate",
+   "note": "charcoal clamp at a forest camp where fuelwood is cut on the spot and not kept apart, at `charcoal`'s kiln pace (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "birch_tar_wood",
+   "in": {},
+   "out": {
+    "pitch-tar": 1.0
+   },
+   "min": 36.0,
+   "hold_h": 0.0,
+   "trade": "harvesting",
+   "act": "WORK",
+   "tech": "chemistry_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "charcoal_kiln"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": true,
+   "machine": 0.1,
+   "basis": "estimate",
+   "note": "birch-tar retort at a forest camp where bark and wood are cut on the spot, at `pitch_tar`'s kiln pace (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "tandoor_bread",
+   "in": {
+    "flour": 1.0,
+    "water": 0.6,
+    "charcoal": 0.2
+   },
+   "out": {
+    "bread": 1.3
+   },
+   "min": 15.0,
+   "hold_h": 0.0,
+   "trade": "cooking",
+   "act": "WORK",
+   "tech": "food_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "kitchen"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.1,
+   "basis": "estimate",
+   "note": "as flatbread, fired with kiln charcoal in the tandoor (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "samovar_chai",
+   "in": {
+    "tea|tea-leaf": 0.04,
+    "water": 1.0,
+    "charcoal": 0.1
+   },
+   "out": {
+    "chai": 1.0
+   },
+   "min": 12.0,
+   "hold_h": 0.0,
+   "trade": "cooking",
+   "act": "WORK",
+   "tech": "food_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "chai_kitchen"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.0,
+   "basis": "estimate",
+   "note": "black tea or roasted fireweed brewed over charcoal without milk, steeped and served by the urn (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "pass_arrack",
+   "in": {
+    "grain": 1.2,
+    "fruit": 0.8,
+    "water": 3.0,
+    "charcoal": 0.6
+   },
+   "out": {
+    "arrack": 1.0
+   },
+   "min": 30.0,
+   "hold_h": 0.0,
+   "trade": "cooking",
+   "act": "WORK",
+   "tech": "food_3",
+   "tier": 3,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "pot_still"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.3,
+   "basis": "estimate",
+   "note": "frostoat and apricot mash distilled over charcoal, as arrack (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "tar_poultice",
+   "in": {
+    "herbs": 0.8,
+    "pitch-tar": 0.25,
+    "salt": 0.05
+   },
+   "out": {
+    "medicine": 1.0
+   },
+   "min": 90.0,
+   "hold_h": 0.0,
+   "trade": "cooking",
+   "act": "WORK",
+   "tech": "medicine_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "herb_bench"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.2,
+   "basis": "estimate",
+   "note": "highland herbs bound in birch-tar salve with salt, as poultice without wax or tallow (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "cotton_cloth",
+   "in": {
+    "cotton": 1.47
+   },
+   "out": {
+    "cloth": 1.0
+   },
+   "min": 600.0,
+   "hold_h": 0.0,
+   "trade": "tailoring",
+   "act": "WORK",
+   "tech": "textiles_2",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "loom"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.4,
+   "basis": "estimate",
+   "note": "raw cotton spun at the wheel (4 h) and woven on the treadle loom (6 h) under one roof (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "bronze_tools",
+   "in": {
+    "bronze": 1.2,
+    "pitch-tar": 0.1,
+    "charcoal": 1.0
+   },
+   "out": {
+    "tools": 1.0
+   },
+   "min": 360.0,
+   "hold_h": 0.0,
+   "trade": "smithing",
+   "act": "WORK",
+   "tech": "metal_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "forge"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.45,
+   "basis": "estimate",
+   "note": "bronze tools and axle-irons forged and pitched with birch tar where no timber stock is kept, as tools (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "brass_optics_cast",
+   "in": {
+    "lens-blanks": 0.4,
+    "precision-parts": 0.4,
+    "bronze": 0.4,
+    "charcoal": 1.2
+   },
+   "out": {
+    "instruments": 1.0
+   },
+   "min": 60.0,
+   "hold_h": 0.0,
+   "trade": "smithing",
+   "act": "WORK",
+   "tech": "instruments_2",
+   "tier": 2,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "goldsmith_bench"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.3,
+   "basis": "estimate",
+   "note": "imported Roketstad lens blanks and gear trains mounted in cast bronze tubes over kiln charcoal at instruments 2 (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "optics_fitted",
+   "in": {
+    "lens-blanks": 0.55,
+    "precision-parts": 0.55
+   },
+   "out": {
+    "instruments": 1.0
+   },
+   "min": 60.0,
+   "hold_h": 0.0,
+   "trade": "crafting",
+   "act": "WORK",
+   "tech": "instruments_2",
+   "tier": 2,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "goldsmith_bench"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.2,
+   "basis": "estimate",
+   "note": "imported lens blanks and precision escapements collimated and fitted without foundry casting at instruments 2 (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "almanacs_folio",
+   "in": {
+    "palm-folio": 1.05,
+    "charcoal": 0.75
+   },
+   "out": {
+    "almanacs": 1.0
+   },
+   "min": 45.0,
+   "hold_h": 0.0,
+   "trade": "crafting",
+   "act": "WORK",
+   "tech": "paper_2",
+   "tier": 2,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "print_press"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.6,
+   "basis": "estimate",
+   "note": "ephemeris tables block-printed on Jimjam palm-folio reams with lampblack and drying brazier over kiln charcoal, no drying hold (Skywatch, 2026-12-29; for the owner to accept)"
+  },
+  {
+   "id": "almanacs_observatory",
+   "in": {
+    "palm-folio": 0.9,
+    "lens-blanks|precision-parts": 0.25
+   },
+   "out": {
+    "almanacs": 1.0
+   },
+   "min": 60.0,
+   "hold_h": 0.0,
+   "trade": "crafting",
+   "act": "WORK",
+   "tech": "instruments_2",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [],
+   "equipment": [
+    "scribe_desk"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.0,
+   "basis": "estimate",
+   "note": "ephemeris sightings and orrery calibrations logged on Jimjam palm-folio reams with replacement eyepiece blanks or gear escapements, no drying hold (Skywatch, 2026-12-29; for the owner to accept)"
   }
  ],
  "polities": [
@@ -12219,6 +12544,7 @@
   "goldore",
   "hemp-flower",
   "lead",
+  "lens-blanks",
   "magnets",
   "mech-wreck",
   "microchips",
@@ -12227,6 +12553,8 @@
   "murex-purple",
   "nitre-earth",
   "opal",
+  "palm-folio",
+  "precision-parts",
   "ranj",
   "rare-earth-ore",
   "raw-lac",

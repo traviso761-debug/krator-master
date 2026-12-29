@@ -1634,14 +1634,46 @@ refinery passes the Yuni concession's gate (`yuni`, `chemistry_3`).
   measured spine heights (`_measure_pack_y`, never floating or driven when the clock pauses); the root-hollow and valley pastures and
   pens (`mr_fauna_stations.gd`) and the visiting nomad moot's tethered mounts (`mr_nomad_camp.gd`, flyers left alone) move by
   `KBeast.in_pen` and `KBeast.stand`.
-- **Estimate for the owner to accept:** `dyed_silk` (half an hour a kilo of spider-silk or silk cloth in the dye-vat with temperate or
-  warm dye and fuelwood, four hours drying, `textiles_1` on `dye_vat`).
+- **Estimate for the owner to accept:** `dyed_silk` (half an hour a kilo of spider-silk or silk cloth in the dye-vat with prism resin or
+  tropical dye and fuelwood, a day drying, `textiles_1` on `dye_vat`).
 
 **Checked:** ten-day `town_audit`, Mav's Refuge 25 of 25 (walking 12.4%, 131,117 citizens' meals, 132,979 drinks, 30,352 kg made, 2,350 kg
 spoiled, 1,032 convoy deliveries, 1,018 porter deliveries, 5,841 stall sales; before: 22 of 25, walking 9.6%, 28,989 kg made);
 `mavs_refuge_sim_test` 14, `mavs_refuge_test` 40, `mavs_refuge_society_party_test` 10, `ktown_registry_test` 55, `kbeast_test` 29, none
 failed; noon GPU pictures of the baobab yard, moving and staged pack trains, south root pasture herds, nomad moot mounts and Crown market
 stalls checked.
+
+### Skywatch on the registry (2026-12-29)
+
+`skywatch/sw_works.gd` (plain data) and `skywatch/sw_sim_layer.gd`, its works alone moved onto `KTownLines` over the town's existing
+23-good unit catalog, container sections, order book, governor and books (nothing else in Skywatch touched).
+
+- **What changed.** Every inline `"recipe"` rate and input/output map in `_register_all_places()` is gone. Each of the 38 works places
+  (nineteen terrace fields, two apricot orchards, three wind-driven geared mills, the cedar woodcutters' camp, the bakeries, inns,
+  chai-house, arrack tavern, apothecary, weavers, felt outfitter, bladesmith, wheelwright, four optics workshops and five almanac presses
+  and scriptoria) runs `KTownLines` gated by `jimjam`, converting units and kilograms through `SkywatchItemCatalog` and clamping each
+  hour's make to the place's drawn section room. Either-or inputs (`frostoat|rice` at the windmills, `tea_leaves|ivanchai` at the inns and
+  chai-house, `lens_blanks|precision_parts` at the Orrery) bind to the goods each place's drawn containers accept, and `_govern_hour()`
+  reads `KTownLines.govern_view`.
+- **Jimjam's gate at `instruments_2`.** Jimjam holds `instruments` 2, not 3: `ktown_registry_test` checks that grinding lens blanks
+  (`lenses`, `instruments_3`) is refused under `jimjam`, while mounting imported Roketstad blanks and escapements (`brass_optics_cast`,
+  `optics_fitted`) passes at `instruments_2`, and under a 36-hour pass blockade both `brass_optics` and `almanacs` stall to `0.00`.
+- **Estimates for the owner to accept:** `charcoal_wood` and `birch_tar_wood` (felling and clamp/retort in one forest camp where fuelwood
+  is not kept apart, at `charcoal` and `pitch_tar`'s kiln times), `tandoor_bread` (`flatbread` fired over kiln charcoal), `samovar_chai`
+  (tea or fireweed steeped by the urn over charcoal without milk, 12 min/kg), `pass_arrack` (frostoat and apricot mash distilled over
+  charcoal, as `arrack`), `tar_poultice` (goldroot in birch-tar salve with salt, as `poultice`), `cotton_cloth` (wheel-spinning 4 h and
+  weaving 6 h under one roof), `bronze_tools` (bronze tools forged and pitched with birch tar, as `tools`), `brass_optics_cast` and
+  `optics_fitted` (1 h/kg mounting imported `lens-blanks` and `precision-parts` at `instruments_2`), `almanacs_folio` (45 min/kg
+  block-printing inked `palm-folio` reams over lampblack charcoal) and `almanacs_observatory` (1 h/kg logging sightings and Orrery
+  calibrations on `palm-folio` with replacement blanks or gears); plus `lens-blanks`, `palm-folio` and `precision-parts` listed as
+  imported blanks in `gathered`.
+
+**Checked:** ten-day `town_audit`, Skywatch 19 passed, 4 failed, 2 missing (walking 14.6%, 14,462 meals, 14,904 drinks, 165 porter hauls,
+1,047 cart deliveries, 127 caravan trades, 0 route failures; `I5 cart over` moved from 323 failures to pass; before: 18 passed, 5 failed,
+2 missing, walking 14.6%, 14,462 meals, 14,918 drinks); `skywatch_sim_audit_test` (2 days) 44 passed, 0 failed; `ktown_registry_test` 58
+passed, 0 failed; all 15 simulation assertions in `skywatch_test` passed (`0.00000` ledger and money residuals, `0` container overflows,
+`0.00` optics and almanacs under blockade; 1 pre-existing `wind_astrolabes` wheel-speed failure in `sw_celestial.gd`). All headless: no
+yard, store, train or herd geometry changed.
 
 ## 6. Keeping it from drifting again
 
