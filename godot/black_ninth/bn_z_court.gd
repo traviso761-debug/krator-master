@@ -22,7 +22,7 @@ const Week := preload("res://black_ninth/bn_court_week.gd")
 const Does := preload("res://black_ninth/bn_court_does.gd")
 const Roof := preload("res://black_ninth/bn_roof.gd")
 
-const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "p.lant", "p.oil", "p.dark", "p.bone", "p.shade", "yd.low", "yd.up", "ct.bark", "ct.nich", "ct.pane", "ct.pool", "ct.pale", "ct.straw", "ct.needles", "ct.ghost", "lf.larch",
+const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "p.lant", "p.oil", "p.dark", "p.bone", "p.shade", "yd.low", "yd.up", "ct.bark", "ct.nich", "ct.pane", "ct.pool", "ct.pale", "ct.straw", "ct.needles", "ct.ghost", "lf.larch", "lf.larch.d",
 	"l.crimson", "l.violet", "tab.black", "tab.crimson", "tab.violet", "col.ox", "c.violet", "h.black", "h.crimson", "h.violet", "h.flag", "h.bone", "x.step", "x.bars", "tw.crimson", "parch", "obs", "dip.0",
 	"wet.crimson", "wet.saffron", "wet.gold", "wet.green", "wet.turquoise", "wet.blue", "wet.violet", "wet.white", "c.crimson", "c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "leaf.ctout", "leaf.ctback", "leaf.ctwage", "leaf.ctbill", "leaf.ctanswer"]
 

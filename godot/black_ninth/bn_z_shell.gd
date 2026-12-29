@@ -21,7 +21,7 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 const KEYS := ["l.crimson", "l.saffron", "l.gold", "l.green", "l.turquoise", "l.blue", "l.violet", "l.white", "c.crimson", "c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet", "c.white",
-	"td.crimson", "td.saffron", "td.gold", "td.green", "td.turquoise", "td.blue", "td.violet", "td.white", "n.ends", "n.endsk", "n.lath", "n.tip", "tw.crimson", "tw.saffron", "tw.gold", "tw.green", "tw.turquoise", "tw.blue", "tw.violet", "tw.white", "p.lant", "p.bone", "h.flag", "h.black", "x.step", "land", "land.far", "s.giltd", "t.crimson", "flame", "g.oil", "p.dark", "h.white", "p.green"]      # (n.plank, n.worn, f.boardk, n.tar, n.iron, n.ropek: the stair on the fourth storey)
+	"td.crimson", "td.saffron", "td.gold", "td.green", "td.turquoise", "td.blue", "td.violet", "td.white", "n.ends", "n.endsk", "n.lath", "n.tip", "tw.crimson", "tw.saffron", "tw.gold", "tw.green", "tw.turquoise", "tw.blue", "tw.violet", "tw.white", "p.lant", "p.bone", "h.flag", "h.black", "x.step", "land", "land.far", "land.white", "s.giltd", "t.crimson", "flame", "g.oil", "p.dark", "h.white", "p.green"]      # (n.plank, n.worn, f.boardk, n.tar, n.iron, n.ropek: the stair on the fourth storey)
 
 ## over each storey of the tower (1: the temple's hall): [where its roof meets the wall above, its edge, how far it stands out, the size of the band under it]
 const ROOFS := {1: [14.85, 13.10, 2.90, 1.05], 2: [21.40, 20.05, 2.60, 1.05], 3: [26.15, 24.90, 2.45, 0.85], 4: [34.40, 32.75, 2.40, 1.05], 5: [39.80, 38.30, 2.30, 1.05], 6: [46.40, 44.80, 2.25, 1.05],
@@ -394,13 +394,33 @@ static func _temple(z: Node3D, k: Kit) -> void:
 		k.put(Roof.kiosk(k, 1.45, 2.4), k.at(W(q.x, 12.58, q.y)))
 	# the nave's long roof, between the tower and the front
 	Roof.skirt(k, PackedVector2Array([V(-0.12, 31.2), V(0.12, 31.2), V(0.12, 13.9), V(-0.12, 13.9)]), 16.9, PackedVector2Array([V(-16.6, 31.2), V(16.6, 31.2), V(16.6, 13.9), V(-16.6, 13.9)]), 13.1,
-		{"skip": [0, 2], "lift": 0.0, "push": 0.0, "hips": false, "soffit": [13.35, 2.3], "raf": false, "hollow": 1.5})
+		{"skip": [0, 2], "lift": 0.0, "push": 0.0, "hips": false, "snow": 1.0, "soffit": [13.35, 2.3], "raf": false, "hollow": 1.5})
 	k.tube("n.lac", PackedVector3Array([W(0, 17.0, 31.0), W(0, 17.0, 13.9)]), 0.22, 8, true)
 	for s: float in [-1.0, 1.0]:
 		k.wall("n.wall", V(s * 14.3, 31.2), V(s * 14.3, 13.9), 0.35, 8.3, 13.6, [], {"at": V(s * 1e3, 0), "solid": false})
 		O.eave(k, PackedVector2Array([V(s * 14.3, 31.2), V(s * 14.3, 13.9)]), 12.35, 1.0, {"at": V(s * 1e3, 0), "boss": 2.6, "gap": 4.0, "far": 150.0})
 		for i in 4:
 			k.put(Roof.slit(k, "crimson", 1.0, 2.2, i != 1), Transform3D(Basis(Vector3.UP, s * PI * 0.5), W(s * 14.3, 9.4, 28.9 - 4.1 * i)))
+	# its southern end, on either side of the great front: a gable of masonry that stands a hand above the slates, as walls against fire do, and the last two pieces of the flat roof before it
+	# (nobody sees them from the courts; but from the end of the planks on the crown one looked here through the whole house, at the sky under the horizon)
+	for s: float in [-1.0, 1.0]:
+		var g := PackedVector2Array([V(8.86, 8.4), V(14.62, 8.4), V(14.62, 12.25), V(15.5, 12.4), V(16.85, 12.92), V(16.85, 13.34), V(8.86, 15.17)])      # (the slates: 16.9 at the ridge, 13.1 at 16.6)
+		var c := PackedVector2Array([V(8.86, 15.17), V(16.95, 13.32), V(16.95, 13.45), V(8.86, 15.30)])
+		if s < 0.0:
+			for q: PackedVector2Array in [g, c]:
+				q.reverse()
+			for i in g.size():
+				g[i].x = -g[i].x
+			for i in c.size():
+				c[i].x = -c[i].x
+		O.slab(k, "n.wall", g, 31.08, 31.46)
+		O.slab(k, "n.dry", c, 31.0, 31.54)
+		k.bx("n.twig", minf(s * 8.9, s * 14.6), 12.0, 31.46, maxf(s * 8.9, s * 14.6), 12.62, 31.55, 0.0, "nb")
+		k.bx("n.giltb", minf(s * 8.9, s * 14.6), 11.93, 31.46, maxf(s * 8.9, s * 14.6), 12.0, 31.60, 0.0, "n")
+		k.bx("n.lac", minf(s * 8.9, s * 14.6), 12.62, 31.46, maxf(s * 8.9, s * 14.6), 12.74, 31.64, 0.0, "n")
+		k.flat("n.flag", rect(minf(s * 8.6, s * 14.0), 31.2, maxf(s * 8.6, s * 14.0), z1), 8.5)
+		var from := minf(s * 8.62, s * 13.98)      # (the gable keeps the sun off it: what drifted against its foot lies there till spring)
+		Roof._old_snow(k, func(at: float, v: float) -> Vector3: return W(from + at, 8.5 + 0.24 * (1.0 - v) * (1.0 - v), 31.40 + 6.2 * v), V(0.0, 5.36), 5.36, 5.36, 6.2, 0.85, -1.0, 1.34, false, 71 + int(s))
 	_front(z, k)
 	# the terrace before it
 	for q: Array in [[-31.5, -8.0], [8.0, 30.6]]:
@@ -472,7 +492,7 @@ static func _front(z: Node3D, k: Kit) -> void:
 	# over it: the band, a roof with its corners up, and on the ridge the wheel with two deer who have turned their backs on it
 	O.eave(k, PackedVector2Array([V(-w, zf - 7.6), V(-w, zf), V(w, zf), V(w, zf - 7.6)]), y1, 1.25, {"at": V(-1e4, 0), "boss": 1.25, "gap": 3.0, "far": 200.0})
 	var c := V(0, zf - 3.8)
-	Roof.hip(k, c, V(w + 2.1, 3.8 + 2.1), 16.55, 6.4, 19.9, {"soffit": [16.75, 2.1], "fin": 1.3, "lift": 0.95, "reach": 2.2})
+	Roof.hip(k, c, V(w + 2.1, 3.8 + 2.1), 16.55, 6.4, 19.9, {"snow": 0.8, "soffit": [16.75, 2.1], "fin": 1.3, "lift": 0.95, "reach": 2.2})
 	k.push(k.at(W(0, 20.05, c.y)))
 	k.bx("n.lac", -1.0, 0.0, -0.45, 1.0, 0.38, 0.45, 0.03, "b")
 	k.lathe("n.gilt", PackedVector2Array([V(0.42, 0.38), V(0.50, 0.50), V(0.30, 0.62), V(0.12, 0.70)]), 18)
@@ -630,7 +650,7 @@ static func _gate(z: Node3D, k: Kit) -> void:
 			k.put(Roof.banner(k, 1.9), k.at(W(c.x + q.x, 10.3, c.y + q.y)))
 	# the roof between them, low: what one is to see from the road is the tower
 	O.eave(k, PackedVector2Array([V(-6.6, 0.0), V(6.6, 0.0)]), 8.75, 0.95, {"at": V(0, 9), "boss": 1.25, "gap": 2.6, "far": 190.0})
-	Roof.hip(k, V(0, -5.6), V(8.4, 7.1), 9.85, 4.2, 11.9, {"soffit": [10.0, 1.5], "lift": 0.7, "fin": 0.8})
+	Roof.hip(k, V(0, -5.6), V(8.4, 7.1), 9.85, 4.2, 11.9, {"snow": 0.8, "soffit": [10.0, 1.5], "lift": 0.7, "fin": 0.8})
 	# on the court's side a strip of wall stands between the low eave and this roof, with the lamps of whoever sits up there (from the court one looked past the soffit into the roof itself)
 	k.quad("n.wall", W(6.96, 8.2, -11.35), W(-6.96, 8.2, -11.35), W(-6.96, 10.08, -11.35), W(6.96, 10.08, -11.35), Vector3.FORWARD)
 	for s: float in [-1.0, 1.0]:
@@ -774,7 +794,7 @@ static func _up(z: Node3D, k: Kit) -> void:
 	# THE QUARTERS: the hall where the Song is said, a great hipped roof; the kitchen's flat one beside it, and its chimney
 	_block(k, -46.8, 58.8, -31.8, 83.6, -11.0, 5.2, [0, 2, 3], [[-2.6, 0.8, 1.5, 3.6, 0.45], [1.7, 0.95, 1.9, 3.6, 0.7]], 110, {"hid": {2: [-47.0, -31.0, 4.4], 3: [58.0, 84.0, 0.8]}})      # (on the court's side the lean-to covers it to its eave, in the north the Comb)
 	O.eave(k, Roof.sq(7.5, 12.4, V(-39.3, 71.2)), 4.35, 1.05, {"at": Roof.OUTSIDE, "closed": true, "boss": 1.25, "gap": 3.6, "far": 170.0})
-	Roof.hip(k, V(-39.3, 71.2), V(9.6, 14.5), 5.35, 7.4, 9.6, {"along": "z", "soffit": [5.45, 2.1], "lift": 0.85, "fin": 1.1})
+	Roof.hip(k, V(-39.3, 71.2), V(9.6, 14.5), 5.35, 7.4, 9.6, {"along": "z", "snow": 1.0, "soffit": [5.45, 2.1], "lift": 0.85, "fin": 1.1})
 	_block(k, -59.6, 58.8, -46.8, 83.6, -15.0, 0.9, [0, 2, 3], [[-3.2, 0.72, 1.3, 3.4, 0.55]], 130, {"blank": {3: [78.0, 82.0, -4.8, -1.8]}, "cut": {3: [[80.5, 1.40, -4.74, 2.14], [78.65, 0.62, -4.90, 1.02]]}})      # (the yard door and the hatch for the ash: Hill.DOOR, Hill.HATCH)
 	k.flat("n.earth", rect(-59.6, 58.8, -46.8, 83.6), 0.9)
 	Roof.parapet(k, PackedVector2Array([V(-46.8, 58.8), V(-59.6, 58.8), V(-59.6, 83.6), V(-46.8, 83.6)]), 1.05, 0.6, {"at": V(-50, -1e4), "s": 0.95, "gap": 3.2, "far": 150.0})
@@ -785,14 +805,14 @@ static func _up(z: Node3D, k: Kit) -> void:
 	# THE COMB
 	_block(k, -46.8, 32.6, -31.4, 58.8, -12.0, 4.5, [1, 2, 3], [[-2.4, 0.55, 0.62, 1.62, 0.5], [-0.55, 0.55, 0.62, 1.62, 0.35], [1.35, 0.55, 0.62, 1.62, 0.2]], 150, {"hid": {1: [47.4, 59.0, 4.5], 2: [-47.0, -31.0, -1.5]}})
 	O.eave(k, Roof.sq(7.7, 13.1, V(-39.1, 45.7)), 3.65, 0.95, {"at": Roof.OUTSIDE, "closed": true, "boss": 0.0, "gap": 3.6, "far": 170.0, "twig": "n.twigk"})
-	Roof.hip(k, V(-39.1, 45.7), V(9.5, 14.9), 4.55, 8.6, 8.3, {"along": "z", "soffit": [4.65, 1.8], "lift": 0.6, "fin": 0.9})
+	Roof.hip(k, V(-39.1, 45.7), V(9.5, 14.9), 4.55, 8.6, 8.3, {"along": "z", "snow": 1.0, "soffit": [4.65, 1.8], "lift": 0.6, "fin": 0.9})
 	# THE DOJO: the largest roof on this level, and a low one leaning on it over the arms and the bones
 	_block(k, 31.4, 45.2, 47.8, 81.2, -11.0, 6.5, [0, 1, 2, 3], [[2.2, 1.0, 2.3, 4.4, 0.6]], 170, {"hid": {1: [45.0, 81.4, 2.9], 3: [45.0, 81.4, 4.9]}, "cut": {2: [[39.0, 2.9, -4.62, 3.4]]}})
 	k.bx("n.wall", 30.2, -11.0, 45.2, 30.96, 5.3, 47.55, 0.03, "bse")      # (where the lean-to ends the hall's own corner comes out)
 	k.flat("n.slate", rect(30.2, 45.2, 31.42, 47.55), 5.302)
 	k.wall("n.wall", V(31.4, 45.2), V(30.2, 45.2), 0.3, -11.0, 5.3, [], {"at": V(31, -1e3), "solid": false})
 	O.eave(k, Roof.sq(8.2, 18.0, V(39.6, 63.2)), 5.75, 1.15, {"at": Roof.OUTSIDE, "closed": true, "boss": 1.25, "gap": 3.6, "far": 190.0})
-	Roof.hip(k, V(39.6, 63.2), V(10.7, 20.5), 6.85, 11.2, 12.8, {"along": "z", "soffit": [6.95, 2.5], "lift": 1.05, "reach": 2.4, "fin": 1.4})
+	Roof.hip(k, V(39.6, 63.2), V(10.7, 20.5), 6.85, 11.2, 12.8, {"along": "z", "snow": 1.0, "soffit": [6.95, 2.5], "lift": 1.05, "reach": 2.4, "fin": 1.4})
 	_block(k, 47.8, 45.2, 57.0, 81.2, -14.0, 0.2, [0, 1, 2], [[-3.0, 0.72, 1.3, 4.2, 0.4]], 190)
 	Roof.skirt(k, PackedVector2Array([V(47.8, 82.0), V(47.8, 44.4), V(47.0, 44.4), V(47.0, 82.0)]), 3.1, PackedVector2Array([V(58.4, 82.0), V(58.4, 44.4), V(47.0, 44.4), V(47.0, 82.0)]), 0.25,
 		{"skip": [1, 2, 3], "lift": 0.0, "push": 0.0, "hips": false, "soffit": [0.32, 1.4], "raf": true, "hollow": 1.35})

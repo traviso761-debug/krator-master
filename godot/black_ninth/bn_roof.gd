@@ -52,7 +52,7 @@ static func ngon(n: int, r: float, first := 0.0, c := Vector2.ZERO) -> PackedVec
 
 ## o: lift .75 (how much a corner rises), push .35 (and how far it goes out), reach 1.9 (how far from the corner that begins), hollow 1.75, roll .62 (metres
 ##    between two rolls, 0 none), key, edge .15 (the fascia), line (its gilt), soffit [y at the wall, inset of the wall from `top`'s side], under (its stuff),
-##    ends (a gilt disc at the foot of every roll), hips true, bells true, skip [sides], cut {side: [[from, to]]} (metres from the side's middle, its own left
+##    ends (a gilt disc at the foot of every roll), hips true, bells true, snow 0 (how much of the last one lies on it still: `_old_snow`), skip [sides], cut {side: [[from, to]]} (metres from the side's middle, its own left
 ##    to right as seen from outside), raf true (a tier of rafter ends behind the fascia)
 static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector2Array, yf: float, o := {}) -> void:
 	var m := top.size()
@@ -219,6 +219,9 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 				for c in nr:
 					var p: Vector3 = at.call(s0 + st * (c + 0.5), 1.0)
 					k.put(_end(k), Transform3D(Basis(Vector3.UP, atan2(out.x, out.y)), p + Vector3(0, 0.03, 0) + o3 * 0.03))
+			if float(o.get("snow", 0.0)) > 0.0 and roll > 0.0:
+				var lee := 0.40 + 0.60 * maxf(out.y, 0.0) + 0.25 * maxf(out.x, 0.0)      # (the sun goes round by the north)
+				_old_snow(k, func(s: float, v: float) -> Vector3: return at.call(plumb.call(s, v, s0, s1), v), V(s0, s1), L, a0.distance_to(a1), ((a0 + a1) * 0.5).distance_to(mid) * 1.08, float(o["snow"]) * minf(lee, 1.0), sg, roll, bool(o.get("hips", true)), roundi(cen.x * 3.0 + cen.y) + j * 17)
 		# the hip at this side's left end
 		if o.get("hips", true) and not ((j + m - 1) % m) in skip:
 			var pts := PackedVector3Array()
@@ -234,6 +237,48 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 			k.put(tongue(k), Transform3D(Basis(Vector3.UP, atan2(d.x, d.z)), e))
 			if o.get("bells", true):
 				k.put(bell(k), Transform3D(Basis.IDENTITY, e + W(d0.x, 0, d0.y) * 0.02 + Vector3(0, -0.12 - fas, 0)))
+
+
+## WHAT IS LEFT OF THE LAST SNOW on one side of a roof: under the ridge, where it lay deepest, in tongues down the pans with the rolls coming up through it, and
+## along the hips; without it a black roof under a night sky is a hole with a gilt rim. at.call(s, v): a place on it, s metres along the foot (from q.x to q.y of
+## L; `top` long above), v from the ridge (0) to the eave (1), d metres; much: how much lies
+static func _old_snow(k: Kit, at: Callable, q: Vector2, L: float, top: float, d: float, much: float, sg: float, roll: float, hips: bool, seed: int) -> void:
+	var rows: Array = []
+	var nr := maxi(1, roundi((q.y - q.x) / roll))
+	for r in 5:
+		var t: float = [0.0, 0.25, 0.60, 0.88, 1.0][r]
+		var row := PackedVector3Array()
+		for c in nr * 2 + 1:      # (a pan, a roll, a pan)
+			var s := lerpf(q.x, q.y, c / (nr * 2.0))
+			var pan := c % 2 == 0
+			var x := s * lerpf(top, L, 0.12) / L
+			var m := much * d * (0.035 + 0.40 * pow(_n1(x / 3.3, seed), 2.2) + 0.09 * _n1(x / 0.8, seed + 5)) + (0.10 + 0.34 * _n1(x / 0.5, seed + 9) if pan else 0.05)
+			var up: float = [0.13, 0.145, 0.13, 0.10, 0.055][r] if not pan else [0.13, 0.135, 0.105, 0.05, -0.02][r]
+			row.append((at.call(s, (0.10 + m * t) / d) as Vector3) + Vector3(0, up, 0))
+		rows.append(row)
+	k.sheet("n.snow", rows, false, sg, false, true)
+	if not hips or much < 0.5:
+		return
+	for e in 2:
+		if (q.x > 0.01) if e == 0 else (q.y < L - 0.01):      # (this end is a cut and no hip)
+			continue
+		rows = []
+		var n := maxi(6, roundi(d / 0.55))
+		for r in n + 1:
+			var v := lerpf(0.05, 0.95, float(r) / n)
+			var w := much * (0.17 + 0.62 * pow(_n1(v * d / 1.7, seed + 31 + e), 2.0)) * (1.0 if r > 0 and r < n else 0.4)
+			var row := PackedVector3Array()
+			for c in 4:
+				var t: float = [0.0, 0.45, 0.8, 1.0][c if e == 0 else 3 - c]
+				var s := minf((0.06 + w * t) * L / lerpf(top, L, v), L * 0.5)
+				row.append((at.call(s if e == 0 else L - s, v) as Vector3) + Vector3(0, 0.15 * (1.0 - t * t) - 0.02 * t, 0))
+			rows.append(row)
+		k.sheet("n.snow", rows, false, sg, false, true)
+
+
+static func _n1(x: float, seed: int) -> float:      # (0 to 1, smooth, the same on every machine)
+	var i := floori(x)
+	return lerpf(float(hash([i, seed, 77]) & 0xffff), float(hash([i + 1, seed, 77]) & 0xffff), smoothstep(0.0, 1.0, x - i)) / 65535.0
 
 
 ## the gilt disc at the foot of a roll (part, looks to +z)

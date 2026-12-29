@@ -75,8 +75,9 @@ static func materials(m: RefCounted) -> void:
 	m.call("add", "ct.mail", {"both": true, "lib": "armor.mail.hamata", "tile": 0.16, "metal": 0.8, "tint": "a09c9c", "gain": 1.15, "nscale": 1.4, "rough_add": -0.05, "macro_k": 0.2})
 	m.call("add", "ct.under", {"mat": _under(), "gi": Color(0.02, 0.02, 0.02), "cast": false})
 	BnMats.variant(m, "n.blk", "ct.pool", {"rough_mul": 0.0, "rough_add": 0.04, "nscale": 0.0, "tint": W(0.010, 0.013, 0.017), "spec": 0.6})
-	m.call("add", "lf.larch", Herbs.leaf(m, ["lf.larch", "spruce", 2.0, 3, 0.94, "ffffff", 1.5, 1.0], {"dye": W(7.4, 5.3, 0.32), "cut": 0.30, "pull": 0.94}))      # (its own pull: the garden's plants keep most of their own green, bn_herbs.gd, and with as little as they get this one was brown. The only warm thing out here that is not red)
-	((m.get("added") as Dictionary)["lf.larch"] as Dictionary)["gi"] = Color(0.30, 0.17, 0.03)
+	for q: Array in [["lf.larch", 0.90, 1.3, 0.80], ["lf.larch.d", 0.28, 0.7, 0.30]]:      # (what stands up on a bough, and what hangs under it and next to the stem: with one stuff for both the tree was one flat gold with no boughs in it, and glowed)
+		m.call("add", q[0], Herbs.leaf(m, ["lf.larch", "spruce", 2.0, 3, 0.94, "ffffff", q[2], 1.0], {"dye": W(7.4, 5.3, 0.32) * float(q[1]), "cut": 0.30, "pull": 0.94}))      # (its own pull: the garden's plants keep most of their own green, bn_herbs.gd, and with as little as they get this one was brown. The only warm thing out here that is not red)
+		((m.get("added") as Dictionary)[q[0]] as Dictionary)["gi"] = Color(0.30, 0.17, 0.03) * float(q[3])
 	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"pool": [[-22.4, 25.3, 3.2, 1.35], [-30.7, 19.2, 3.0, 1.0], [-15.1, 17.9, 1.8, 0.85]], "walls": Vector4(40.0, 0.0, 34.0, 1.0), "tops": Vector4(9.0, 9.6, 9.6, 0.030), "tower": Vector4(-74.0, 12.0, 78.0, 0.0),
 		"heap": [[36.4, 17.0, 3.0, 0.62], [37.6, 11.0, 2.0, 0.50], [22.0, 5.0, 1.8, 0.36], [36.8, 24.5, 1.8, 0.45]], "bits_c": W(0.27, 0.205, 0.105), "bits_tile": 1.2})
 	# what is lit in the west front, for the water before it: the eight paper windows, the red ones over the roof that are not dark, four lanterns and the door (bn_court_low.gd _owed)
@@ -618,12 +619,12 @@ static func larch(k: Kit, h: float, seed := 0) -> String:
 	for j in 5:      # (its roots, in the hole the paving leaves it)
 		var a := TAU * j / 5.0 + seed
 		p.tube("ct.bark", PackedVector3Array([W(0, 0.16, 0), W(cos(a) * 0.30, 0.05, sin(a) * 0.30), W(cos(a) * 0.62, -0.05, sin(a) * 0.62)]), PackedFloat32Array([0.10, 0.07, 0.03]), 5)
-	var whorls := 24
+	var whorls := roundi(0.80 * h / 0.60) + 1      # (sixty centimetres apart: closer, and from the gate there are none)
 	for i in whorls:
 		var t := lerpf(maxf(0.17, 2.4 / h), 0.97, pow(i / float(whorls - 1), 0.94))      # (its lowest boughs over the heads of those who walk under it)
 		var base: Vector3 = axis.call(t)
 		var R := (0.27 * h * pow(1.0 - t, 0.80) + 0.22) * (0.80 + 0.35 * h1(i, seed + 3))
-		var m := 4 + int(h1(i, seed + 4) * 2.4)
+		var m := 6 + int(h1(i, seed + 4) * 2.4)
 		for j in m:
 			var a := TAU * (j + 0.7 * h1(i * 9 + j, seed + 5)) / m + i * 2.4
 			var d := W(cos(a), 0, sin(a))
@@ -631,16 +632,21 @@ static func larch(k: Kit, h: float, seed := 0) -> String:
 			var mid := base + d * L * 0.52 + W(0, -L * 0.10, 0)
 			var tip := base + d * L + W(0, -L * 0.03 + 0.05, 0)
 			p.tube("ct.bark", PackedVector3Array([base, mid, tip]), PackedFloat32Array([0.012 + 0.012 * L, 0.008 + 0.005 * L, 0.004]), 4)
-			var n := maxi(3, int(L / 0.17))
+			var n := maxi(4, int(L / 0.115))
 			for c in n:
 				var s := lerpf(0.16, 1.02, (c + h1(c, i * 31 + j)) / n)
 				var q := base.lerp(mid, s / 0.52) if s < 0.52 else mid.lerp(tip, (s - 0.52) / 0.48)
 				var ya := h1(c * 7 + j, i + seed) * PI
 				var sd := W(cos(ya), 0, sin(ya))
-				var hh := 0.46 + 0.26 * h1(c, i + j * 3)
+				var top := c % 3 != 0 and s > 0.34      # (two on the bough for one that hangs under it)
+				var hh := 0.27 + 0.17 * h1(c, i + j * 3) if top else 0.32 + 0.20 * h1(c, i + j * 3)
 				var off := W(-d.z, 0, d.x) * (h1(c, j + 40) - 0.5) * 0.36 * L * (1.0 - 0.5 * s)
 				var up := (W(0, 1, 0) - d * 0.35 * h1(c, 90 + i)).normalized()
-				p.panel("lf.larch", q + off - sd * hh * 0.44 - up * hh, q + off + sd * hh * 0.44 - up * hh, q + off + sd * hh * 0.44 + W(0, 0.04, 0), q + off - sd * hh * 0.44 + W(0, 0.04, 0), (W(-sd.z, 0.4, sd.x)).normalized())
+				if top:      # (it grows up and outward from the bough: its foot is where the hanging one has its head)
+					var gr := (W(0, 0.8, 0) + d * 0.7 + sd * (h1(c, 60 + i) - 0.5)).normalized() * hh
+					p.panel("lf.larch", q + off - sd * hh * 0.62 + gr, q + off + sd * hh * 0.62 + gr, q + off + sd * hh * 0.62 - W(0, 0.05, 0), q + off - sd * hh * 0.62 - W(0, 0.05, 0), (W(-sd.z * 0.6, 1.0, sd.x * 0.6)).normalized())
+					continue
+				p.panel("lf.larch.d", q + off - sd * hh * 0.52 - up * hh, q + off + sd * hh * 0.52 - up * hh, q + off + sd * hh * 0.52 + W(0, 0.04, 0), q + off - sd * hh * 0.52 + W(0, 0.04, 0), (W(-sd.z, 0.1, sd.x)).normalized())
 	return nm
 
 
