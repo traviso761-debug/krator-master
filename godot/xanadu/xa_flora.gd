@@ -80,6 +80,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 	h.set("kit", kit)
 	h.set("maquis_on", maquis_on)
 	_lib_helper = h
+	KratorWorld.hold_parts()     # (the library reads Opal Valley's stations)
 	_lib_task = WorkerThreadPool.add_task(func() -> void:
 		var t0 := Time.get_ticks_msec()
 		# a quit mid-read stops at the next step (KWorkers.drain sets cancelled() before it joins): what is read is dropped

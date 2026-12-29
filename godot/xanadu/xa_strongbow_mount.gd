@@ -546,6 +546,7 @@ func update(cam_global: Vector3) -> void:
 			return
 		_holder = get_parent()
 		_holder.remove_child(self)
+		KratorWorld.hold_parts()
 		_task = KWorkers.track(WorkerThreadPool.add_task(build_now, false, "strongbow"), "strongbow")
 	elif built and d > drop_r:
 		drop()

@@ -24,6 +24,13 @@
 ## need not wait: 0 of 5). The shaders a scene builds in the background are such tasks, so quitting within moments of showing
 ## something new hung a run, or the game. drain() ends with a task of its own at the back of that queue: once it has run, none
 ## is waiting.
+##
+## A LOAD THAT WAITS FOR A FRAME (2026-12-29). Godot 4.7.2 gives a worker the shader it loads only once the main thread has come round to
+## its next frame, if the shader has an #include and nobody holds it yet; a script or a scene that brings such a shader along the same.
+## join() answers the render server but makes no frame: the plants' library stood at its first station's ground shader, and a main
+## thread that waited for a group behind it (four cores: the one low-priority place was the library's) waited for ever
+## (xanadu_placed_sites_test). A shader without an #include, and one that is held already, come back at once. So the main thread
+## loads what a worker will ask for before the worker starts: hold() (tests/kworkers_load_test.gd).
 
 const POLL_USEC := 500
 ## a join still pumping after this says so once (a task that never ends is a bug of its own)
@@ -34,6 +41,7 @@ static var _tracked := {}            # task id -> label
 static var _reaped := {}             # tracked task ids already joined (an id is never used twice)
 static var _cancel := false
 static var _joining := 0             # joins the main thread is in now
+static var _held := {}               # path -> resource: hold()
 
 
 ## wait for task `id`, the render server pumped on the main thread. max_ms >= 0: give up after that long and return false
@@ -75,6 +83,14 @@ static func join(id: int, label := "", max_ms := -1) -> bool:
 		_reaped[id] = true
 	_mx.unlock()
 	return true
+
+
+## on the main thread, before a worker starts that will load these: loads them and keeps them (above, A LOAD THAT WAITS FOR A FRAME).
+## What is held already costs nothing
+static func hold(paths: Array) -> void:
+	for p: String in paths:
+		if not _held.has(p):
+			_held[p] = load(p)
 
 
 ## join() for a group task (WorkerThreadPool.add_group_task): a group waits its turn behind the low-priority tasks as a task does

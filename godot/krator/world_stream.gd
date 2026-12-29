@@ -314,6 +314,7 @@ func poll() -> void:
 				refresh_flora_at(_last_flora_cam)
 	if _task < 0 and not _queue.is_empty():
 		_job = _queue.pop_front()
+		KratorWorld.hold_parts()
 		_task = WorkerThreadPool.add_task(_run_job, false, "krator stream: " + str(_job[1]))
 
 	if _grass_task >= 0 and WorkerThreadPool.is_task_completed(_grass_task):

@@ -4,6 +4,9 @@
 class_name KData
 extends RefCounted
 
+# a world's ground (ground_material): the page's own, the terrain without one
+const GROUND_SHADERS := ["res://shaders/ground.gdshader", "res://shaders/terrain.gdshader"]
+
 
 static func read_json(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
@@ -296,7 +299,7 @@ static func ground_material(lk: Dictionary, has_colours: bool) -> ShaderMaterial
 	var mat := ShaderMaterial.new()
 	if lk.has("material"):   # the page's own ground: its texture, colour and vertex colours
 		var m: Dictionary = lk["material"]
-		mat.shader = load("res://shaders/ground.gdshader")
+		mat.shader = load(GROUND_SHADERS[0])
 		if m.get("map") != null:
 			mat.set_shader_parameter("map_tex", texture_from_data_url(m["map"]))
 			mat.set_shader_parameter("has_map", true)
@@ -308,7 +311,7 @@ static func ground_material(lk: Dictionary, has_colours: bool) -> ShaderMaterial
 		mat.set_shader_parameter("flip_v", bool(m.get("flipY", true)))
 		mat.set_shader_parameter("use_vc", has_colours and bool(m.get("vertexColours", false)))
 	else:
-		mat.shader = load("res://shaders/terrain.gdshader")
+		mat.shader = load(GROUND_SHADERS[1])
 	return mat
 
 

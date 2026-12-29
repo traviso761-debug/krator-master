@@ -18,6 +18,14 @@ extends RefCounted
 
 const CHUNK := 1200.0   # BIO.LOD.chunk
 const KFruit := preload("res://krator/fruit/kfruit.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
+const ATMOS := "res://krator/atmos_import.gd"
+
+
+## what build() loads the first time it needs it, held: call this on the main thread before a worker builds a world (kworkers.gd,
+## A LOAD THAT WAITS FOR A FRAME)
+static func hold_parts() -> void:
+	KWorkers.hold(KData.GROUND_SHADERS + [KratorWater.SHADER, ATMOS] + KratorWater.SHADERS.values())
 
 
 # to_scene false: a page read for its parts (xanadu/xa_opal.gd's library read, on a worker): its atmos presets stay off the
@@ -319,7 +327,7 @@ static func build(path: String, to_scene := true) -> Node3D:
 
 	if d.get("atmos") is Dictionary and d["atmos"].get("format") == "krator-atmos":
 		# loaded by path, not by class name: atmos_import.gd reads the Atmos autoload, which a --script run compiles late
-		var a: Node3D = load("res://krator/atmos_import.gd").build_from(d["atmos"], path + "#atmos", to_scene)
+		var a: Node3D = load(ATMOS).build_from(d["atmos"], path + "#atmos", to_scene)
 		root.add_child(a)
 		report["atmos"] = a.get_meta("report")
 	if d.get("hazards") is Dictionary and d["hazards"].get("format") == "krator-hazard":
