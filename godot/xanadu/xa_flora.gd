@@ -486,6 +486,7 @@ func _adopt_lib() -> void:
 					oh_lp_st = Swap.adopt(P, oh_baked, {"oh_dressed": true})
 					oh_lp_ms = Time.get_ticks_msec() - oh_t0
 			_oh_lib = {"protos": P, "by_species": B, "stats": st, "lplant_stats": oh_lp_st, "lplant_ms": oh_lp_ms}, true, "xa_flora: Oidong & High Rift")
+		preload("res://krator/kworkers.gd").track(_oh_task, "xa_flora Oidong library")
 	# KLPLANT TWIGS ON THE KITS' TREES (krator/lplant/README.md), off unless asked: KRATOR_LPLANT_GRAFT=<species>,... grows
 	# L-system twig sprays off those species' rod boughs, one more part a prototype (awaiting the owner's look, 2026-12-15)
 	var lp_sp := OS.get_environment("KRATOR_LPLANT_GRAFT").split(",", false)
@@ -4681,7 +4682,7 @@ func _process_parts() -> void:
 ## Oidong's and the High Rift's library, built on its worker, joins the placer's: only here, with no lattice in flight (a
 ## lattice reads protos and by_species on its worker), and the lattice asked for again so it draws them
 func _merge_oh() -> void:
-	WorkerThreadPool.wait_for_task_completion(_oh_task)
+	preload("res://krator/kworkers.gd").join(_oh_task)
 	_oh_task = -1
 	if _oh_lib.is_empty():
 		return
