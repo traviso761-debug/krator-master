@@ -55,6 +55,12 @@ static var _prop_cache := {}             # prop glb path -> off-tree Node3D temp
 static var _anim_lib_cache := {}         # dir|anims_body -> shared retargeted AnimationLibrary
 static var _body_meta_cache := {}        # dir|body -> parsed JSON metadata dict
 static var _globals_ready := false
+## the pieces' textures get their smaller copies as they are read (glb_mips.gd). Off, because a crowd's pieces are many and it is a third more graphics memory (TODO.md, "Runtime
+## loaders without mipmaps"); without them lacquer and mail sparkle from three metres off. A house whose people are few and near turns it on (black_ninth)
+static var mips := false
+## how much of a lacquered piece's clear coat is drawn. The engine draws any clear coat as a mirror (its alpha is never above 0.1, whatever roughness one asks for): under a sun that is
+## a glint, and a metre and a half from a lamp it is sixty burning points where a face should be. A house lit by lamps turns it off (black_ninth)
+static var coat := 1.0
 
 var dir := ""
 var body := ""
@@ -248,6 +254,8 @@ static func clip_pack_paths(dir: String, anim_body: String) -> PackedStringArray
 static func _scene(path: String) -> Node:
 	var doc := GLTFDocument.new()
 	var st := GLTFState.new()
+	if mips:
+		preload("res://krator/glb_mips.gd").want(st)
 	var err := doc.append_from_file(path, st)
 	assert(err == OK, "KCharFigure: cannot read " + path)
 	return doc.generate_scene(st)
@@ -5206,6 +5214,7 @@ func _garment(m2: BaseMaterial3D, part: Dictionary, rec: Dictionary, surf_fmt: i
 	if cc_v is Array and (cc_v as Array).size() >= 2:
 		cc_k = float(cc_v[0])
 		cc_r = float(cc_v[1])
+	cc_k *= coat
 	if cc_k > 0.001:
 		pm.set_shader_parameter("clearcoat_k", cc_k)
 		pm.set_shader_parameter("clearcoat_rough", cc_r)

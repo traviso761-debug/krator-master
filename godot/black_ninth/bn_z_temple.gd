@@ -699,7 +699,10 @@ static func _turning(z: Node3D) -> void:
 	var n: Node3D = z.call("mover", "Bowl", q, Transform3D(Basis.IDENTITY, Vector3(0, 0, 2.85)), true)
 	for c: Node in n.find_children("*", "GeometryInstance3D", true, false):
 		(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var l: Light3D = z.call("omni", Vector3(0, 0.64, 2.85), Color(1.0, 0.60, 0.24), 5.0, 14.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.10, "spec": 0.8, "size": 0.24, "bias": 0.04, "name": "BowlFire", "nogi": true})      # (as broad as the bowl: his lacquer shows it, and nothing else of the mask)
+	var l: Light3D = z.call("omni", Vector3(0, 0.64, 2.85), Color(1.0, 0.60, 0.24), 5.0, 14.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.10, "spec": 0.0, "size": 0.24, "bias": 0.04, "name": "BowlFire", "nogi": true})      # (as broad as the bowl: his lacquer shows it, and nothing else of the mask)
+	# the same fire once more for his mask, which is black lacquer and shows nothing but the shine on it: next to no light, all of it highlight, and for people alone (in the polished floor it was a white bar)
+	var sh: Light3D = z.call("omni", Vector3(0, 0.80, 2.85), Color(1.0, 0.66, 0.32), 0.30, 6.0, {"att": 0.95, "fog": 0.0, "spec": 4.5, "size": 0.40, "name": "BowlShine", "nogi": true})
+	sh.light_cull_mask = 1 << 19
 	var e := l.light_energy
 	var four: Array = []      # the cushions of the three officers, and one of undyed wool
 	for j in 4:
@@ -711,6 +714,7 @@ static func _turning(z: Node3D) -> void:
 			c.visible = on
 		n.visible = on
 		l.visible = on
+		sh.visible = on
 		(n as CollisionObject3D).collision_layer = 1 if on else 0
 	show.call(false)
 	z.set_meta("week", func(wd: int, h: float) -> void:

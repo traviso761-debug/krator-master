@@ -1575,6 +1575,8 @@ func _group_of(c: Dictionary) -> String:
 func _configure_pool() -> void:
 	if crowd == null:
 		return
+	KCharFigure.mips = true      # (his mask is lacquer, and by the fire at the Turning it was a cloud of sparks instead of a face: smaller copies of its textures,
+	KCharFigure.coat = 0.0       # and no clear coat, which the engine draws as a mirror whatever one asks for)
 	crowd.set("external_sim_driven", true)
 	crowd.set("spawn_batch_per_frame", 1)
 	crowd.set("carry_props", true)

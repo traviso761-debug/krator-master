@@ -241,6 +241,15 @@ given the dye's own material, which is written for a vat: it takes its light fro
 own now (`bn_wet.gdshader`), and `sanctum/tools/lying.py` asks every face that stands whether its stuff was made for lying down. It found nothing at first, because the dump it reads
 leaves out what is hidden, and on a Monday the cloth is: `--hidden`.
 
+**His mask was a cloud of sparks.** Black lacquer shows nothing but the shine on it, so everything rests on that one highlight, and from four metres it came apart into sixty burning
+points. Two causes, and the first one found was the smaller. The figures' textures are read at run time, and the engine makes no smaller copies then (`krator/glb_mips.gd` says so, and does
+it for props); the project had left characters out on purpose, for the graphics memory. And the tailor had put a clear coat over the lacquer, which looks right under a sun: the engine draws every clear
+coat as a mirror, whatever roughness one gives it, so that a lamp a metre and a half off is one burnt point on each wrinkle. A bench settled it in a minute (his head, the lamp,
+twelve pictures, one layer of the stuff switched off in each) after two rounds of guessing at the lamp had not. `KCharFigure.mips` and `.coat` are switches, as they were for everybody else.
+
+**A light that is all highlight, and only for people.** The lamp in the bowl was made broad and strong so that the mask would catch it, and burnt a white bar into the polished floor. Two
+lamps in one place now: the fire, which lights and has no shine, and one of a twentieth of its strength whose highlight counts twelvefold and whose mask holds the people's layer alone.
+
 **Sit where the public sits.** At the Turning the Abbot stood behind his fire, masked, with the giant's eight arms for a shadow, and from the mats one saw the back of an officer.
 The three of them had been set out by a man who was looking at the plan. Now they kneel two and two with a gap in the middle, and since that makes four places, the fourth is empty,
 which has become the best thing about the evening.

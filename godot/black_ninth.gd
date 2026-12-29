@@ -60,6 +60,12 @@ class After extends Node:
 		act.call()
 
 
+func _exit_tree() -> void:
+	super._exit_tree()
+	KCharFigure.mips = false      # (what comes after this house has people of its own, and many more of them)
+	KCharFigure.coat = 1.0
+
+
 ## the Sanctum's air with this house's own grade over it: the one it brings turns every red to gold
 func _setup_environment() -> void:
 	super._setup_environment()

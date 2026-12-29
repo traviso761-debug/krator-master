@@ -438,6 +438,9 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 - **`yuni_court_brass_washstand`'s mirror is an empty frame** (`kits/catalog/krator-master-furniture-yuni.js:1205`).
 - **Three pages carry the old village rooms**: Longsong, oidong-highrift, xanadu-oidong-highrift.
 - **Runtime loaders without mipmaps**: fauna, characters, building kits and town LODs were left out on purpose; check graphics memory before adding any.
+  Characters have a switch since 2026-12-29 (`KCharFigure.mips`, off): the Black Ninth turns it on for its own people, because the Shadow Abbot's lacquer mask was a
+  cloud of sparks from four metres. Its 55 male pieces: 298 MB of textures without, 398 MB with (RGB as they lie in memory), 13 and 15 ms a piece to read. No other world has been tried.
+  The other half of it is the clear coat on lacquered pieces, which Godot draws as a mirror at any roughness: `KCharFigure.coat` (1; 0 in that house) for places lit by lamps.
 
 ## Ride along with the next Godot refresh build
 
