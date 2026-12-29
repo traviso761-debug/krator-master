@@ -73,19 +73,23 @@ func _run() -> void:
 	while (crowd.get("npcs") as Array).size() < specs:
 		crowd.call("_spawn_next_batch", 4)
 	var out: Array = []
+	var going: Array = []                # those on their way: where they pass each other is the place to look
 	var eye := Vector3.ZERO
 	for tries in range(24):
-		out = cits.filter(func(c: Dictionary) -> bool: return not _where(sim, c).is_empty()).map(func(c: Dictionary) -> Vector3: return _where(sim, c)[0])
-		if out.size() >= 25:
+		var there: Array = cits.filter(func(c: Dictionary) -> bool: return not _where(sim, c).is_empty())
+		out = there.map(func(c: Dictionary) -> Vector3: return _where(sim, c)[0])
+		going = there.filter(func(c: Dictionary) -> bool: return bool((sim.call("citizen_pos", c) as Dictionary).get("moving", false))).map(func(c: Dictionary) -> Vector3: return _where(sim, c)[0])
+		if out.size() >= 25 and going.size() >= 12:
 			break
 		ad.call("step", 30.0)
 	var most := -1
 	for k in range(0, out.size(), maxi(1, out.size() / 60)):
-		var n := out.filter(func(p: Vector3) -> bool: return p.distance_to(out[k]) < 45.0).size()
+		var near := func(p: Vector3) -> bool: return p.distance_to(out[k]) < 45.0
+		var n: int = mini(20, out.filter(near).size()) + 5 * going.filter(near).size()
 		if n > most:
 			most = n
 			eye = out[k]
-	print("  %d out of doors, %d of them within 45 m of the eye" % [out.size(), most])
+	print("  %d out of doors, %d of them on their way; the eye where most of those are (%d)" % [out.size(), going.size(), most])
 
 	# the clock runs a second at a time, the figures dealt anew each time
 	var held := {}
