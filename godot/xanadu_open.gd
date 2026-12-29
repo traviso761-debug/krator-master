@@ -1390,15 +1390,24 @@ func _start_point() -> Vector2:
 func _settle_ground(at_scene: Vector3) -> void:
 	var t0 := Time.get_ticks_msec()
 	var at_local: Vector3 = region.call("scene_to_local", at_scene)
+	region.set("settling_blocking", true)
 	region.call("cache_begin", "xanadu-drawn" if drawn else "xanadu", [KBuildCacheEnv.args()])
+	var timed_out := false
 	while true:
+		var prev_chunks := int((region.get("stats") as Dictionary).get("ground_chunks", 0))
+		var prev_tasks := int(region.get("_tasks"))
 		region.call("update_local", at_local)
 		if bool(region.call("is_settled")):
 			break
 		if Time.get_ticks_msec() - t0 > 120000:
 			push_warning("xanadu_open: the ground did not settle in 120 s")
+			timed_out = true
 			break
-		OS.delay_msec(4)
+		if int(region.get("_tasks")) == prev_tasks and int((region.get("stats") as Dictionary).get("ground_chunks", 0)) == prev_chunks:
+			OS.delay_msec(1)
+	region.set("settling_blocking", false)
+	if timed_out:
+		region.call("_visibility")
 	region.call("cache_end")
 	metrics["chunk_cache"] = (region.get("chunk_cache_stats") as Dictionary).duplicate()
 	_settle_ms = Time.get_ticks_msec() - t0
@@ -2554,42 +2563,44 @@ func _step_mount_all_queue(per_frame: int = 2) -> void:
 func _collect_city_roots_in(nd: Node3D, out: Array) -> void:
 	if nd == null or not is_instance_valid(nd):
 		return
-	var b := nd.get_node_or_null("Buildings") as Node3D
-	if b != null and b.has_meta("door_rig"):
-		out.append(b)
-		return
 	for ch: Node in nd.get_children():
-		if ch is Node3D and ch.has_meta("door_rig"):
-			out.append(ch)
+		if not (ch is Node3D):
+			continue
+		var ch3 := ch as Node3D
+		if ch3.has_meta("door_rig") or ch3.has_meta("shadow_chunks") or ch3.has_meta("hlod_chunks"):
+			out.append(ch3)
+		elif ch3.name == "LowerLakeBuildings":
+			for sub: Node in ch3.get_children():
+				if sub is Node3D and (sub.has_meta("door_rig") or sub.has_meta("shadow_chunks") or sub.has_meta("hlod_chunks")):
+					out.append(sub)
 
 
 func _active_city_roots() -> Array:
 	var out: Array = []
-	var ref_p := walker.global_position if (walk_mode and walker != null) else (cam.global_position if cam != null else Vector3.ZERO)
 	for m: Variant in [erehwon_mount, caves_of_ice_mount, pher_mount, thalaba_mount, lightwall_mount, qiblai_mount, gihon_mount, kirstabal_mount, landing_mount]:
 		if m != null:
 			var nd := (m as RefCounted).get("node") as Node3D
-			if nd != null and is_instance_valid(nd) and nd.global_position.distance_to(ref_p) < 2200.0:
+			if nd != null and is_instance_valid(nd):
 				_collect_city_roots_in(nd, out)
 	if lake_towns != null:
 		for T_v: Variant in (lake_towns.get("towns") as Array):
 			var nd_t := (T_v as Dictionary).get("node") as Node3D
-			if nd_t != null and is_instance_valid(nd_t) and nd_t.global_position.distance_to(ref_p) < 1200.0:
+			if nd_t != null and is_instance_valid(nd_t):
 				_collect_city_roots_in(nd_t, out)
 	if south_sites_mount != null:
 		for S_v: Variant in (south_sites_mount.get("sites") as Array):
 			var nd_s := (S_v as Dictionary).get("node") as Node3D
-			if nd_s != null and is_instance_valid(nd_s) and nd_s.global_position.distance_to(ref_p) < 1400.0:
+			if nd_s != null and is_instance_valid(nd_s):
 				_collect_city_roots_in(nd_s, out)
 	if lower_villages_mount != null:
 		for LV_v: Variant in (lower_villages_mount.get("villages") as Array):
 			var nd_lv := (LV_v as Dictionary).get("node") as Node3D
-			if nd_lv != null and is_instance_valid(nd_lv) and nd_lv.global_position.distance_to(ref_p) < 600.0:
+			if nd_lv != null and is_instance_valid(nd_lv):
 				_collect_city_roots_in(nd_lv, out)
 	if placed_sites_mount != null:
 		for P_v: Variant in (placed_sites_mount.get("sites") as Array):
 			var nd_p := (P_v as Dictionary).get("node") as Node3D
-			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible and nd_p.to_global(Vector3(((P_v as Dictionary)["centre"] as Vector2).x, 0.0, ((P_v as Dictionary)["centre"] as Vector2).y)).distance_to(ref_p) < 2400.0:
+			if nd_p != null and is_instance_valid(nd_p) and nd_p.visible:
 				_collect_city_roots_in(nd_p, out)
 	if anchor != null:
 		var dw := anchor.get_node_or_null("TheodigaDam") as Node3D
@@ -2597,7 +2608,7 @@ func _active_city_roots() -> Array:
 			var tm := dw.get_meta("town_mount") as RefCounted
 			if tm != null:
 				var nd_d := tm.get("node") as Node3D
-				if nd_d != null and is_instance_valid(nd_d) and nd_d.global_position.distance_to(ref_p) < 1200.0:
+				if nd_d != null and is_instance_valid(nd_d):
 					_collect_city_roots_in(nd_d, out)
 	return out
 

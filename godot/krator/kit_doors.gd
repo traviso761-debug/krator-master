@@ -103,10 +103,14 @@ static func _load_pack_tex(fam: String, kind: String) -> Texture2D:
 	var p := ProjectSettings.globalize_path("res://").path_join("../settlements/iziz/tex/%s.%s.webp" % [fam, ext_kind])
 	var t: Texture2D = null
 	if FileAccess.file_exists(p):
-		var img := Image.load_from_file(p)
-		if img != null and not img.is_empty():
-			img.generate_mipmaps()
-			t = ImageTexture.create_from_image(img)
+		if KratorKmat.vram_mode() != "none" and OS.get_environment("KRATOR_GLB_VRAM_PACK") != "0":
+			var role := "normal" if kind == "normal" else ("data" if kind == "roughness" else "albedo")
+			t = KratorCook.texture_file(p, role)
+		if t == null:
+			var img := Image.load_from_file(p)
+			if img != null and not img.is_empty():
+				img.generate_mipmaps()
+				t = ImageTexture.create_from_image(img)
 	_mx.lock()
 	_tex_cache[ck] = t
 	_mx.unlock()

@@ -88,7 +88,7 @@ func setup(p_scene: Node3D, p_ground: RefCounted, p_cam: Camera3D) -> bool:
 			ck = KBC.key(["xa_flora library", h.call("_lib_dir"), KBC.dir_stat(h.call("_lib_dir")),
 				KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat("res://data/biome-testbed/opalvalley"),
 				KBC.dir_stat(repo_l + "/biomes/xanadu/tex"), KBC.dir_stat(repo_l + "/core/materials/library"),
-				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()])
+				KBC.env(["KRATOR_XA_SKIP", "KRATOR_XA_PASS"]), KratorKmat.vram_mode()], ["res://xanadu/xa_flora.gd"])
 			# (the KLPLANT swap's switches are not in the key: the swap runs after the cache, every launch, on what it holds)
 			hit = bool(h.call("_lib_from_cache", KBC.load_entry(LIB_CACHE, ck)))
 			if not hit:
@@ -453,7 +453,7 @@ func _adopt_lib() -> void:
 			var oh_hit := false
 			if KBC.enabled():
 				ck_oh = KBC.key(["xa_oh protos", KBC.dir_stat("res://data/xanadu-sphere/biomes"), KBC.dir_stat(repo_oh + "/core/materials/library"),
-					KBC.args(), KratorKmat.vram_mode()])
+					KBC.args(), KratorKmat.vram_mode()], ["res://xanadu/xa_oh.gd", "res://xanadu/xa_flora.gd"])
 				var r: Resource = KBC.load_entry("xa_oh_protos", ck_oh)
 				var d: Dictionary = r.get_meta("d") if r != null and r.has_meta("d") else {}
 				if d.get("protos") is Dictionary and KBC.deps_ok(d.get("deps")) \

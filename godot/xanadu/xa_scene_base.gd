@@ -395,6 +395,7 @@ func place_runtime_glb(parent: Node3D, glb_path: String, nm: String, pos: Vector
 		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
+		preload("res://krator/glb_tex_share.gd").share_file(st, glb_path)
 		var node: Node = doc.generate_scene(st)
 		if node == null or not (node is Node3D):
 			if node != null:
@@ -431,6 +432,7 @@ func place_runtime_glb_node(parent: Node3D, glb_path: String, node_name: String,
 		preload("res://krator/glb_mips.gd").want(st)
 		if doc.append_from_file(glb_path, st) != OK:
 			return null
+		preload("res://krator/glb_tex_share.gd").share_file(st, glb_path)
 		var gen: Node = doc.generate_scene(st)
 		if gen == null or not (gen is Node3D):
 			if gen != null:
