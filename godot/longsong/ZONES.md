@@ -209,7 +209,7 @@ with the next about the number of steps. Behind the third, on a floor of ash, on
 **The Strange**: the same ring with less of everything: books in cages, a cage to a book; no two lamps; a floor of slabs that somebody has numbered; a clock that is slow, exactly; one cage open. It is colder. Sand passes the arch slower than it did upstairs, and one can hear it.
 **Light.** Ten or twelve lamps to a floor, low and far apart; the sand's own pale column at the hub.
 **Do.** Read what should not be here. Sit on the reader's stool: somebody has left a blanket.
-**Places.** STUDY 10 + 4, KEEP 2. **Books**, three: `dee.leaves dee.fire dee.outpost dee.invasion dee.seat dee.abbots dee.voth dee.road dee.lefthand`; four: `dee.great dee.wheel dee.vault dee.pile dee.erased`.
+**Places.** STUDY 10 + 4, KEEP 2. **Books**, three: `dee.leaves dee.fire dee.outpost dee.dig dee.invasion dee.seat dee.abbots dee.voth dee.road dee.lefthand`; four: `dee.great dee.wheel dee.vault dee.pile dee.erased`.
 
 ## `keepers`: the Keepers' Round. *Leave your watch. It will be looked after.*
 `kee.gate` at y +9 (a ring, r 5.3 to 11, 5.4 high); below it `kee.round` (a ring, r 5.3 to 9) and eight round rooms on it, each about 13 m across.
@@ -361,7 +361,7 @@ opens ring 4), *the One Who Stayed* (came for a night, eleven years ago; their c
 
 **Image.** A cathedral of grain: tall blades of sun across dust, and under them fifteen hills of barley.
 **Section.** A great timber barn inside a stone house: two rows of oak posts on stone feet at z ±6.6, 7.4 m apart along x, with long curved braces that make the parabola; a roof of planks. The outer (north) wall is five metres thick, and cut by tall slots.
-**Fifteen bins**, one a hamlet, each with its sign over it in clay (`P.SIGNS`; the twelve in `NOTES.md` section 3, then Drok-ri lozenge, Dzo-ling steps, Dar-ling somebody), boards that slide up the front, a rule up the side with last year's mark; about 2.8 x 2.6 x 2.4 m. They are not equally full, and not in the order of the hamlets' size. The three that do not farm have cheeses, butter in skins of cloth, bales of
+**Fifteen bins**, one a hamlet, each with its sign over it in clay (`ls_valley.gd`, `HAMLETS[i]["sign"]`), boards that slide up the front, a rule up the side with last year's mark; about 2.8 x 2.6 x 2.4 m. They are not equally full, and not in the order of the hamlets' size. The three that do not farm have cheeses, butter in skins of cloth, bales of
 silk and paper. A gallery at y 4 with sacks and a chute.
 **The Weighing Floor**: a beam scale four metres across that takes a cart; a smaller one for sacks; tally cords; Manḍē is the day. **Do.** Weigh a sack. Weigh oneself: twice: the second time a little less (thread 1; nobody has mentioned it).
 **The Clerk**: a half-door, a stool, eight hundred years of the same complaint in the margin.
@@ -415,5 +415,5 @@ House: `tab.reading` what is read at table; `cat.howto`, `cat.dreams`; `res.dayb
 Peoples, Stack I: `sta.heirs` the True Heirs, and whether to deal with them; `sta.seers`; `sta.izani`; `sta.geomancers`; `sta.lizardmen` the watch on the Vale; `sta.kuran` the Utari-Kuran; `sta.snouts` the printed abstract on the Two-Snouts; `sta.kimr`; `sta.republic`; `sta.riders`.
 Ancients, Stack II: `sta.fall` why and when, the state of the question; `sta.record` the Record at Qiblai, one leaf a day; `sta.longcount`; `sta.valley` the Ancients' Valley; `sta.kyrene` the wreck; `sta.arcologies` nine arcologies, visited; `sta.megaliths`; `sta.frost` Frost and the new Wanderer.
 The Order's own, Stack III: `dee.leaves` the thirty-one leaves; `dee.fire` the day the old house burned; `dee.outpost` who was here before the grant, and what they watched; `dee.invasion` what the printed account leaves out; `dee.seat` the price of a seat; `dee.abbots` the Lives, unprinted; `dee.voth` the persecution; `dee.road` how one goes and how one comes back;
-`dee.lefthand` a novice who left. The Strange, Stack IV: `dee.great` the very large ones, and how they are kept; `dee.wheel` on the Procrastinator; `dee.vault` the Vault at Yuni; `dee.pile` the Pile; `dee.erased` a book with nothing in it that has been read four times.
+`dee.lefthand` a novice who left; `dee.dig` the summer party at the old house. The Strange, Stack IV: `dee.great` the very large ones, and how they are kept; `dee.wheel` on the Procrastinator; `dee.vault` the Vault at Yuni; `dee.pile` the Pile; `dee.erased` a book with nothing in it that has been read four times.
 Red Palace: `chr.today`, `chr.minutes`, `chr.gifts`; `sil.log`, `sil.snouts` Lu-Tze's full report with its readers' remarks, `sil.planet`, `sil.kuran`, `sil.throne`, `sil.vault`, `sil.pile`, `sil.voth`, `sil.stations`; `hou.wanderer`. Keepers: `kee.nights`, `kee.oath`, `kee.register`.

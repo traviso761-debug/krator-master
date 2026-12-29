@@ -169,7 +169,7 @@ static func materials(m: RefCounted) -> void:
 			[[0.2, 2.2, 0.5], [4.8, 5.4, 0.48], [12.4, 6.4, 0.70]],
 			[[-3.6, 1.55, 0.42], [-1.0, 1.7, 0.42], [1.0, 1.7, 0.42], [4.2, 1.55, 0.42]]]:
 		for j in line.size():
-			way.append(Vector4(line[j][0], float(line[j][1]) + 118.0, 1.0 if j == line.size() - 1 else 0.0, line[j][2]))
+			way.append(Vector4(line[j][0], line[j][1], 1.0 if j == line.size() - 1 else 0.0, line[j][2]))
 	var ways := way.size()
 	way.resize(36)
 	LsMats.variant(m, "f.flag", "rd.floor", {"lib": "wood.timber", "lib2": "wood.timber", "grain": 1.0, "slab": Vector2(0.29, 3.1), "tile": 1.7, "tint": "c79878", "gain": 0.78, "sat": 0.8, "joint": 0.005, "joint_metal": 0.0, "joint_col": Vector3(0.010, 0.007, 0.006),
@@ -177,7 +177,7 @@ static func materials(m: RefCounted) -> void:
 	# (the well's floor: from the door round the ring to the foot of the first flight, eight hundred years of it)
 	var round_ := PackedVector4Array()
 	for q: Array in [[12.7, 6.4, 0.60], [14.5, 7.5, 0.52], [16.6, 9.7, 0.46], [18.6, 10.9, 0.46], [19.7, 10.2, 0.50]]:
-		round_.append(Vector4(q[0], float(q[1]) + 118.0, 0.0, q[2]))
+		round_.append(Vector4(q[0], q[1], 0.0, q[2]))
 	round_[4].z = 1.0
 	round_.resize(36)
 	LsMats.variant(m, "f.gran", "rd.pit", {"tint": "dccabc", "gain": 0.66, "sat": 0.30, "slab": Vector2(1.05, 0.70), "org": Vector2(X0, 118.0 + Z0), "rough_mul": 0.80, "rough_add": 0.10, "vary": 0.26, "joint": 0.012, "joint_metal": 0.0, "joint_col": Vector3(0.020, 0.016, 0.014),

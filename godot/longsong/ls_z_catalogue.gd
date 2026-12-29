@@ -507,14 +507,14 @@ static func _coat(k: Kit, key: String) -> String:
 
 # ------------------------------------------------------------------ THE HALL
 static func _floor(k: Kit, m: RefCounted, _z: Variant) -> void:
-	# where people walk: round the hill, and from the ring to every door (in the world's own metres: the zone lies at -46, 132)
+	# where people walk: round the hill, and from the ring to every door (in the zone's own metres, as a floor's UV is)
 	var w := PackedVector4Array()
 	for j in 25:
 		var p := S.pol(14.85, 15.0 * j)
-		w.append(Vector4(p.x - 46.0, p.z + 132.0, 1.0 if j == 24 else 0.0, 0.62))
+		w.append(Vector4(p.x, p.z, 1.0 if j == 24 else 0.0, 0.62))
 	for q: Array in [[Vector2(15.6, -10.6), Vector2(12.0, -9.0)], [Vector2(-16.6, 0.0), Vector2(-14.6, 0.0)], [Vector2(0.0, 13.0), Vector2(0.0, 14.9)], [Vector2(15.2, -5.4), Vector2(13.6, -5.8)]]:
 		for j in 2:
-			w.append(Vector4((q[j] as Vector2).x - 46.0, (q[j] as Vector2).y + 132.0, float(j), 0.55))
+			w.append(Vector4((q[j] as Vector2).x, (q[j] as Vector2).y, float(j), 0.55))
 	var n := w.size()
 	w.resize(36)
 	LsMats.variant(m, "f.shell", "f.catalogue", {"rough_mul": 0.75, "rough_add": 0.14, "worn": w, "worn_n": n, "worn_k": 0.75, "worn_to": Vector2(0.88, -0.16), "worn_rag": 0.6, "slab": Vector2(1.5, 1.0), "org": Vector2(-46.0, 132.0)})

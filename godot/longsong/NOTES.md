@@ -36,7 +36,7 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | the seven clocks beside the way down, and what each has lost by the next morning | the Stacks' first floor 1 second; the second 4 seconds; the third a minute and a half; the fourth 14 minutes; the Warden's Gate an hour and fifty; the Keepers' floor 5 hours; the last, below them, 16 hours |
 | hooks on the board "Who is below" | 36, in four rows of nine |
 | nails in the vault of the Asking | 150: 149 stars that were there, and one that must have been |
-| today's answers in the Register so far; how many volumes a year | ten, numbers 31 to 40; one |
+| today's answers in the Register so far; how many registers a year | ten, numbers 31 to 40; twelve (the porter fills two pages a day) |
 | pegs at the door; spears over them | 44 (one holds a tag and nothing else); 34, two hundred and six years ago |
 | brooms by the porter's; how many that are asked to sweep each day | 40, every one a little shorter than the one before, but for the twenty-ninth; 40 |
 | hats left behind | 9 in this year |
@@ -60,6 +60,12 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | Brother Silence's vow; his portions | 61 years; 8 |
 | monks; novices; elders | 600; 160; 40 |
 | chapterhouses, this one among them | 19 |
+| the Reading Room: moons; tables; chairs; green lamps; places on the gallery | 9; 9, one of them kept for whoever comes in next; 72, eight of them at the kept one; 36; 8 |
+| the Answers: places on the shelves, a year to each; begun; where its reader has got to; how long that took | 800; 797; the eighth register of the year 241; 34¼ years at a page a day |
+| the Hall of Testimony: desks, and how far each stands from the stone; places to listen from; volumes of what was said; hollows in the Bench, tallies over it | SEEN 3 m, SAID 6 m, INFERRED 10 m, and WISHED under a cloth at 15 m; 24; 796 and this year's, the two hundred and third of which is two boards; 12 and 12, the seventh turned out |
+| the Secretary's: pigeonholes; bell cords; pegs for couriers' bags | 19, the middle one white, with a flower; 17, the twelfth without a sign; 5, one empty |
+| the House of Forms: slate on the wall; clay tiles with a foot in them; trays of sand; accounts of one rope; steps in brass; places in the Study | 45 m, and nothing interrupts it; 78, of which 76 walk in, one walks out and one is blank; 30; 19, the fifteenth ringed; 24, the first a left foot; 48 |
+| the drop in the Room of Slow Water | one an hour; it falls five metres |
 
 ## 2. Flags and deeds (`longsong.gd`, `DEEDS`)
 
@@ -82,9 +88,9 @@ overshoes; `widdershins` once one has gone round the wheels the wrong way; `one_
   second, fourth, fifth and seventh. A copy has kept its paint. Finding the four is the deed `found`.
 - **The broom** lies in that cupboard, behind the door.
 - **Twelve clay windows**, high in the side walls and either side of the stair, are gifts of the twelve farming hamlets: *asked for their
-  history, this is what they sent*. Each is filled with fired-clay signs with its own sign repeated down the middle. (Shar sun, Tsomo
-  water, Ngonpo seed, Chumig way, Shingkha barley, Serpo rings, Nub hourglass, Lho mountain, Jang gate, Nyima star, Ribo giant, Dongkar
-  house.) The three hamlets that do not farm sent cloth.
+  history, this is what they sent*. Each is filled with fired-clay signs with its own sign repeated down the middle. (The signs are in
+  `ls_valley.gd`: Jang the way, Shingkha the seed, Serpo barley, Shar the gate, Nub the giant, Lho the star, Tsomo water, Nyima the sun,
+  Ngonpo the rings, Dongkar the house, Ribo the mountain, Chumig the steps.) The three hamlets that do not farm sent cloth.
 - **The brass of noon**: where the great window's wheel throws its shadow at noon on the equinox is inlaid in brass, over the floor and up
   nine steps, in pieces. On two days of the year they fit.
 - Two hourglasses at the stair's foot, turned at the Opening and at the Closing; the hall's felt overshoes, sixty pairs; a crate for the
@@ -274,3 +280,59 @@ a thumb half way to the second landing; the new one lies coiled below. A basket 
 *Counted*: 7,072 boards, 7,445 nails, 21 rows; gates 11.0, 15.6 and 20.5 m from the hollows, with 5, 3 and 0 steps, their openings 2.96, 4.20 and 5.5 m high (each farther one larger: that is why they line up); the Lost House 17.4 x 24 m and
 8.2 m high; the Red Stair 200 steps of 0.18 m, 36 m of climb; the door ajar on days 217 to 236 and 311 to 330. Flags: `wrong` opens ring 4; `cha.lit`, `wrong_hung` and `tea_up` open nothing. Facing the two openings from the hall, white stone is on the
 right (x -13) and fire on the left (x 13).
+
+## 16. The Order's Own, and the Strange (`ls_z_deep.gd`)
+
+**`dee.three`, eight hundred years of keeping books.** Nine horns of masonry open out from the shaft, a hundred years to a horn; sunwise from az 80: twelve chests on greased rails with four cords on a peg by the bed; wall cupboards; lecterns with
+chained codices; chained presses, the chains polished where they are let out; a dovecote of pigeonholes with rolls; painted spines that together make one landscape; five glazed cases, the fourth's keyhole stopped with red wax; nine rolling
+steel ranges; bare shelves to the crown (az 40). In the ninth bay thirty-one scorched leaves lie a hand's breadth apart on a dark band, a sleeve on a shelf above, and a lamp runs on a rail; the way from the ninth to the first is walled up from
+the other side. The sand throws a round light on every end wall but the ninth's. A ring of eight brass bosses in the floor says which hundred one is in; the eighth's last boss lies beside its hole on a cloth.
+**`dee.four`, no shelf and no bay.** The hill comes down to the floor in one line. The shaft stands on short feet and the sand goes by between them at knee height; that is the light. Numbered slabs, cages and pegs with lead tags, and no two
+lamps alike. One cage is open, with a stool and a blanket beside it.
+
+*Counted*: three: 31 leaves and a sleeve, 12 chests in four rows, 24 wall cupboards, 161 pigeonholes, 1,328 painted backs, 9 steel ranges, year-books 97 of 100, 11 letters, 8 buckets of sand, 8 brooms on 9 hooks; four: 23 cages, 24 tags, 112
+slabs numbered to 111 with 61 twice, 112 pegs, 11 lamps (one out), 9 chalk rings. The clocks lose 90 s a day (three) and 14 min (four).
+
+## 17. The Warden's Gate and the Keepers' Round (`ls_z_keepers.gd`)
+
+**The Gate** is a round room about the shaft. Its outer wall is one cabinet of oiled boards, 69 m long: 7,413 hooks and 2,012 watches, all going. 2,011 hang in a row and one by itself at hook 5,266. The next free hook is number 2,012, 1.31 m over
+the floor. A brass stud in the floor marks every hundred. **The Round** is a ring of rock with eight ways out, each lined with its own stuff, with a sign of eight studs beside it. **Weigh-House**: a tent of timber ribs with the balance hung from its
+crown. **Table**: a ring table under a hood with a fire, and twelve niches of which the ninth is empty. **Open Vault**: nine things under funnels of light, and the empty stand LS-055 in the middle. **Unmaking Room**: the carpet half undone after
+sixteen years, and nine wools. **Oath Room**: nine rings of dry stone, each let in half a metre; a brass line is walked nine times round, about 150 m, up to a plate with 2,011 holes. **Sealed Library**: books behind leaded glass, eight seals, one
+chair before the glass. **Cistern**: four brick pillars, eleven lamps over the water and twelve in it. **Quiet Cells**: four felt cells, one bolted from the inside with a light under the door (three beds, therefore, that anybody sleeps in).
+
+*Counted*: 353 boards of 21 hooks; 20 studs; 18 packs and 18 weights; 432 kg of sand (the book says 431.09 and 431.12); 12 seats; 12 pegs with 7 cloaks, five of them wet; about 1,100 sealed books. The clocks lose 6,600 s a day (Gate) and 18,000 s
+(Round). `vouched` (one's watch hung up, or the time left) opens ring 5. 996,665 triangles, of which 286,000 are threads of wool drawn only from near and 277,000 watches and hooks drawn only at the Gate's height.
+
+## 18. The Reading Room (`ls_z_readers.gd`)
+
+**The ceiling is raked**: one shell of tile under limewash whose courses go round nine moons as the gravel goes round them in the garden overhead, and it comes down to the floor on four stems no thicker than a thigh. By day nine pools of light and
+one lamp, by night thirty-six green lamps. Now and then somebody rakes overhead, and one sees the soles. **The table nearest the door is kept**: its lamp is lit, a chair is drawn out, the book-rest is empty, the pencil is sharpened. The boards are
+worn pale along every way that people go, and no way goes there; one sees it from the gallery. **Every book stands by itself**, on two levels; the stairs to the gallery are in the thickness of the west wall; over the lower presses the sixteen signs
+of the Catalogue go once round the room from the door. A book-wheel with eight rests that stay level, and seven books on them. **The deed** under glass: nine names, nine seals; in eight is what that founder carried out, the ninth is dark wax with
+nothing in it, and its name is in the hand of the fourth; beside the names a thumb, and a name in large letters that lean on one another. **Cloaks**: pegs, slippers, trays for ink, flame and opinions, the slips refused, a press of books people brought.
+**The Answers**: a slit two metres wide, eight high and fourteen long, a place to a year. By day the white room looks in as far as the first years. One monk reads them through. **The third pen** hangs at its end and writes this month's register line
+for line as at the great door, half as large; whoever has signed finds their line there with a small pencil ring beside it. If one waits at night, it writes a line (flag `third_line`).
+
+*Counted*: moons of 1.25 m radius; 52 lower presses; 25 years to a shelf, 16 shelves a side; stairs of 19 steps up to 3.30 m; five clerks and one reader. 672,423 triangles (single books). READ_IN 64, STUDY 8, WORK 5, KEEP 1.
+
+## 19. The Hall of Testimony (`ls_z_testimony.gd`)
+
+**Three throats of brick** come down out of one dark vault over three desks. SEEN is an open desk under clear glass, SAID sits under a paper lantern, INFERRED sits behind a paper screen, and of that clerk one sees a hand that writes. Farther off, under
+a cloth, a fourth desk: WISHED. **Everything else is grey felt**, trodden pale from the door round to the stone. **The stone** has two hollows, the left the deeper, and beside it on a stand a pebble that is warm. One testifies there (0.3 h, deed
+`answered`); after that the sheets can be read. **What has been said before** stands along the west wall, a volume to a year, as thick as what was said in it. **The Bench**: eleven metres of one plank with twelve hollows, a brazier, a window on to a
+wall that used to be a court. **The Secretary**: nineteen pigeonholes, eighteen dark red inside with letters in them, the middle one white with nothing in it but this morning's flower; by night it is the only one with a light. Two chairs, one a hand lower.
+
+*Counted*: shelves of years 8 bays, 25 to a shelf; 202,244 triangles. AUDIENCE 12, WATCH 24, TALK 1, WORK 6. Every room but this one's hall is allowed to echo.
+
+## 20. The House of Forms (`ls_z_school.gd`)
+
+**Every room has a roof of its own and a light of its own.** **Wet Feet**, where one comes in from the Round: a trough, small sandals, wet prints on the flags (one has walked, one has run), a doorpost with cuts, and a row of clay tiles with a child's
+foot in each, one to a class. They all walk in; one walks out, and it is not a small foot. **The Long Board**: slate that nothing interrupts; its three doors are slate too and take their writing with them; the vault goes along over it in six waves,
+people sit in the seven windows, and the last line stops in the middle of a word. **First Forms**: a rib vault on four columns over trays of sand. **Evidence**: dark, a roof of beams that carry one another; a rope, a cup, a knife, a window, one wet
+footprint. **The Small Hall** is a boat keel upwards, eight lanterns on its thwarts. **The Study**: six umbrellas of oiled paper, eight places and eight lamps under each. **The Room of Slow Water**: a grey ceiling hangs down in the middle to a point,
+and at the point is a drop that takes an hour. One blade of light passes it; the drop, being a lens, shows the room upside down and throws a round of light on the wall over the door, which grows for an hour and goes out. **The Master** has the lower
+of two chairs, ten alcoves, and the registers of everybody he taught, with room for more. **The Hall of Forms**: a roof of brick on straight joists that waves at both ends, on five iron trees. Deed `novice` (see the drop fall, or stand in the first print).
+
+*Counted*: 6 waves, 7 window seats, 3 slate doors; 28 places round the rope; 80 seats to eat; 40 cushions on three steps; 36 places to drill; one name has stood at the same height on the doorpost for 31 years. 523,550 triangles. Stores: tea vat 300 kg,
+two meal arks 190 kg.

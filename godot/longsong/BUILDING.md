@@ -133,6 +133,7 @@ Things that move: `z.mover(name, kit, xform, solid)` and `z.tick(func(dt))`; `z.
 | openwork | `x.quarry` window lattice, `x.wheel` `x.wheelw` `x.wheelg`, `x.glass` hourglasses, `x.bars`, `x.rays`, `x.net` |
 | other | `m.reed m.rope m.parch m.days` (sand) `m.moss m.turf m.trenc m.bark`; `flame flame.b`; lamps' glow `g.oil g.wax g.green g.valve g.glyph` |
 
+- A floor worn by feet is a variant of an `f.` stuff with `worn` (at most 36 points `Vector4(x, z, 1 to lift the pen, half width)`), `worn_n`, `worn_k`, `worn_to`, `worn_rag`. The points are in **your zone's own metres, without its origin** (`org` only shifts the slabs); a path given in the house's metres lies in the next room. Look at it in a picture: on a honey floor under lamps it has to be stronger than one thinks.
 - A shade of your own: `LsMats.variant(m, "m.lime", "m.lime.mine", {"tint": ..., "gain": ...})` in `materials(m)`. Laws: no earth walls; **blue only in glass and mosaic; saffron only in cloth**; real pigments on real stuffs.
 - `rock.cut.polished` reads as wooden planks: leave it. Bronze under the feet reads as a black hole in a dim room: walk on stone or wood.
 
@@ -199,6 +200,28 @@ List the signatures when you begin, with the comments over them:
 - The neighbours' bounce volumes count towards the two that light a mesh. A second `z.bounce` without `"more": true` silently replaces the first.
 - A lamp's `soft` is meant at the point it is aimed at; beyond that it widens with the cube of the distance.
 - `nosill` belongs in the opening's own dictionary. A reveal is never deeper than its wall: where the joint lies farther out, add the rest from your side.
+
+**Learned in the deep stacks and the Keepers' Round.**
+- **Shadow lamps are redrawn while anything in their reach moves.** With fifteen of them in reach a ring of rooms drew every shadow anew each frame. `distance_fade_shadow` for the far ones took one view from 854 to 202 draw calls, the picture
+  the same. A lamp whose reach goes through a wall keeps its shadow wherever that spot can be seen.
+- What moves (pendulums, steam, sand) casts no shadow, or every lamp near it is redrawn.
+- What is made by the hundred is a plain body and its fine detail apart, the detail with a short `far`; a part with far 0 is drawn from everywhere.
+- A finely bent piece in a coarser bent wall leaves hair lines that glow: a strip 4 mm behind. A lamp inside a body that casts its shadow gives no bounce.
+- A cushion has no collider. An opening outside its wall is left out: the mason now says so in the log.
+
+**Learned in the Reading Room, the Testimony and the House of Forms.** (The first of these is the greatest: look there before you add a lamp.)
+- **Most of a lamp's bounced light can be lost, and nothing tells one.** For a lamp that throws shadows the engine asks, cell by cell, whether its light gets there, from a point up to a cell and a half (0.2 to 0.26 m) *behind* the lamp. Its own
+  lantern, a shade, a stem, or the pane behind a window's lamp then hides the whole room, and the room gives nothing back: of what should have come back only 7 % did in the School, 32 % in the Testimony. **The cure**: `z.thin(["lant_", "umbr"])` *before*
+  the parts are put up keeps parts out of the bake whose names begin so; stuffs that are laid once go into the bounce's `"without": [keys]`; and a window's area lamp has no shadow. Then bake anew (`--rebake`: what is kept does not know that a
+  part left it). Measure it: `/tmp/claude-0/s/204396838936/scratchpad/work/bounce_of.gd`, run as the walk test is (`-- --zones=<a> --part=lamps --no-crowd`). 90 % and more is right.
+- **Red stains by night on pale walls** are the bounce's last steps (eight bits): `z.fine(0.4)` makes its range follow the light.
+- **What a view may cost**: 150 draw calls on average, 350 at most, and no shadow drawn anew where nothing moves (140 for a thing that always moves). A door's leaf costs 90 to 940 while it swings. The day's lamps give `"day"` a least of `-0.05` where they
+  are to go out altogether in the Dark: at 0.012 they still draw their shadows.
+- The largest shadow map is 1,024 points. A lamp that throws farther than eight metres on to a grazing wall wants `"nbias": 2.6, "bias": 0.08`, or it shows dark smudges.
+- No more lamps with a `gi` than the plan's `bounces` for the zone: the choice does not know day from night.
+- A lamp whose reach ends in the open leaves a black edge on a vault: let it reach the far wall and fall off more steeply. A lamp without a shadow at a tenth of the main one takes the pure black out of a shadow. Hairs on timber under a grazing lamp:
+  a lower `nscale`.
+- The walk test forgives holes beside a zone that is not loaded: run `reach` and `eyes` once with each neighbour.
 
 ## 10. How to work
 

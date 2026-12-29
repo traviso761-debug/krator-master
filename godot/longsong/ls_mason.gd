@@ -215,6 +215,9 @@ static func _cuts(run: Run, ops: Array, from: float, to: float) -> Array:
 static func wall(k: Kit, key: String, run: Run, t: float, y0: float, y1: float, ops := [], o := {}) -> void:
 	var rev: String = o.get("revkey", key)
 	var bkey: String = o.get("backkey", key)
+	for op: Dictionary in ops:      # (an azimuth of 373 in a wall that goes from 0 to 360 would be left out without a word)
+		if _s(run, op) < -0.5 * float(op["w"]) or _s(run, op) > run.L + 0.5 * float(op["w"]):
+			push_warning("mason: an opening lies outside its wall: %s" % str(op).left(120))
 	var xs := _cuts(run, ops, 0.0, run.L)
 	var flat := run is Flat
 	var ua := Vector3.UP.cross((k.xf.basis * run.n(0.0)).normalized())

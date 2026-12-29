@@ -12,6 +12,7 @@ const M := preload("res://longsong/ls_mason.gd")
 const P := preload("res://longsong/ls_parts.gd")
 const LsMats := preload("res://longsong/ls_mats.gd")
 const Wares := preload("res://longsong/ls_wares.gd")
+const Valley := preload("res://longsong/ls_valley.gd")
 
 const X := 26.0
 const Z := 15.0
@@ -90,9 +91,7 @@ static func materials(m: RefCounted) -> void:
 			[[1.2, 0.8, 0.7], [9.0, 1.4, 0.7], [12.2, 6.0, 0.7], [13.0, 16.0, 0.8]], [[-1.2, 0.8, 0.7], [-9.0, 1.4, 0.7], [-12.2, 6.0, 0.7], [-13.0, 16.0, 0.8]]]:
 		for j in line.size():
 			w.append(Vector4(line[j][0], line[j][1], 1.0 if j == line.size() - 1 else 0.0, line[j][2]))
-	# (z over a half lifts the pen: the shader draws no piece from there on. UV is the world's metres: the zone stands at z 42)
-	for j in w.size():
-		w[j] = Vector4(w[j].x, w[j].y + 42.0, w[j].z, w[j].w)
+	# (z over a half lifts the pen: the shader draws no piece from there on. All of it in the zone's own metres, as a floor's UV is)
 	w.resize(36)
 	LsMats.variant(m, "p.oil", "p.forty", {"energy": 0.50, "glow": Vector3(1.0, 0.44, 0.13)})
 	LsMats.variant(m, "f.shell", "f.hall", {"rough_mul": 0.62, "rough_add": 0.10, "worn": w, "worn_n": 32, "worn_k": 0.85, "worn_to": Vector2(0.90, -0.20), "worn_rag": 0.6, "slab": Vector2(1.625, 1.5), "org": Vector2(0.0, 42.0)})
@@ -224,12 +223,12 @@ static func _walls(k: Kit, m: RefCounted) -> void:
 
 
 ## the windows of clay: twelve of the valley's hamlets farm, and each was once asked for its history. This is what they sent. Row by row from the east door round to the west
-const GIVERS := [["Shar", 9], ["Tsomo", 4], ["Ngonpo", 14], ["Chumig", 10], ["Shingkha", 8], ["Serpo", 0], ["Nub", 6], ["Lho", 7], ["Jang", 15], ["Nyima", 11], ["Ribo", 13], ["Dongkar", 12]]
+const GIVERS := ["shar", "tsomo", "ngonpo", "chumig", "shingkha", "serpo", "nub", "lho", "jang", "nyima", "ribo", "dongkar"]
 static var _given := 0
 static func _clay(k: Kit, run: M.Run, op: Dictionary) -> void:
-	var g: Array = GIVERS[_given % 12]
+	var g: Dictionary = Valley.of(GIVERS[_given % 12])
 	_given += 1
-	P.sign_field(k, run, op, 0.30, 1.05, 3, hash(g[0]), g[1])
+	P.sign_field(k, run, op, 0.30, 1.05, 3, hash(g["name"]), int(g["sign"]))
 
 
 ## the foot of a wall, its band of ochre that shoulders have polished, the frieze and the sill that all the windows stand on. gaps: the doors; whole: what goes up through all

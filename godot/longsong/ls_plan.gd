@@ -361,7 +361,7 @@ static func rooms() -> Array:
 	add.call("kee.gate", "keepers", "The Warden's Gate", 5, 9.0, 5.4, ring(R_SK0, 11.0), {"density": 20.0, "deep": 0.6})
 	add.call("kee.round", "keepers", "The Keepers' Round", 5, 0.0, 5.0, ring(R_SK0, 9.0), {"density": 20.0, "deep": 0.5})
 	for k in 8:
-		var q: Array = [["kee.weigh", "The Weigh-House", 5.0], ["kee.table", "The Keepers' Table", 4.4], ["kee.open", "The Open Vault", 6.0], ["kee.unmake", "The Unmaking Room", 5.0], ["kee.oath", "The Oath Room", 6.4],
+		var q: Array = [["kee.weigh", "The Weigh-House", 6.6], ["kee.table", "The Keepers' Table", 4.4], ["kee.open", "The Open Vault", 6.0], ["kee.unmake", "The Unmaking Room", 5.0], ["kee.oath", "The Oath Room", 7.4],
 			["kee.sealed", "The Sealed Library", 5.4], ["kee.cistern", "The Cistern", 6.0], ["kee.quiet", "The Quiet Cells", 4.0]][k]
 		add.call(q[0], "keepers", q[1], 5, 0.0, q[2], arc(10.2, 22.0, 45.0 * k - 19.0, 45.0 * k + 19.0), {"density": 25.0, "deep": 0.6})
 	# ---- the lower glass
@@ -562,11 +562,11 @@ const LINKS := [
 	{"a": "kee.round", "b": "kee.weigh", "kind": "open", "at": [0, -14, 82.4], "w": 2.2, "h": 3.0},
 	{"a": "kee.round", "b": "kee.table", "kind": "open", "at": [6.79, -14, 85.21], "w": 1.8, "h": 2.6},
 	{"a": "kee.round", "b": "kee.open", "kind": "door", "at": [9.6, -14, 92], "w": 2.0, "h": 2.8},
-	{"a": "kee.round", "b": "kee.unmake", "kind": "door", "at": [6.79, -14, 98.79], "w": 1.1, "h": 2.2},
+	{"a": "kee.round", "b": "kee.unmake", "kind": "door", "at": [6.79, -14, 98.79], "w": 1.24, "h": 2.75},
 	{"a": "kee.round", "b": "kee.oath", "kind": "door", "at": [0, -14, 101.6], "w": 1.6, "h": 2.6},
-	{"a": "kee.round", "b": "kee.sealed", "kind": "door", "at": [-6.79, -14, 98.79], "w": 1.1, "h": 2.2},
+	{"a": "kee.round", "b": "kee.sealed", "kind": "door", "at": [-6.79, -14, 98.79], "w": 1.24, "h": 2.75},
 	{"a": "kee.round", "b": "kee.cistern", "kind": "open", "at": [-9.6, -14, 92], "w": 1.8, "h": 2.6},
-	{"a": "kee.round", "b": "kee.quiet", "kind": "door", "at": [-6.79, -14, 85.21], "w": 1.1, "h": 2.2},
+	{"a": "kee.round", "b": "kee.quiet", "kind": "door", "at": [-6.79, -14, 85.21], "w": 1.24, "h": 2.75},
 	{"a": "gla.cavern", "b": "gla.n0", "kind": "open", "at": [0, -62, 65.3], "w": 5.0, "h": 9.0},
 	{"a": "gla.cavern", "b": "ass.crown", "kind": "lift", "at": [9.2, -62, 69.8], "w": 1.0, "h": 2.2},
 	# the undercroft

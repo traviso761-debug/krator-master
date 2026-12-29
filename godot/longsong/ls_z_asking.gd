@@ -200,7 +200,7 @@ static func materials(m: RefCounted) -> void:
 			[[-0.6, 6.0, 0.28], [-2.0, 6.0, 0.30], [-3.8, 6.0, 0.30]],
 			[[0.115, 6.42, 0.085], [0.115, 6.60, 0.085]], [[-0.115, 6.42, 0.085], [-0.115, 6.60, 0.085]]]:
 		for j in line.size():
-			w.append(Vector4(line[j][0], float(line[j][1]) + 14.0, 1.0 if j == line.size() - 1 else 0.0, line[j][2]))
+			w.append(Vector4(line[j][0], line[j][1], 1.0 if j == line.size() - 1 else 0.0, line[j][2]))
 	w.resize(36)
 	LsMats.variant(m, "f.flag", "f.ask", {"worn": w, "worn_n": 19, "worn_k": 0.9, "worn_to": Vector2(1.35, -0.42), "worn_rag": 0.45, "gain": 1.05, "tint": m.call("lin", "a89c8c"), "slab": Vector2(1.2, 0.8), "org": Vector2(0.0, 14.0)})
 	for q: Array in [["ak.page", 3.0, 1.0], ["ak.page0", 8.0, 0.0]]:

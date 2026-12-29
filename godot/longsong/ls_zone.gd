@@ -220,3 +220,28 @@ func portieres(_kit: Kit, _o: Dictionary) -> void:
 func receive(how: String) -> void:
 	if has_meta("receive"):
 		(get_meta("receive") as Callable).call(how)
+
+
+## WHAT HANGS CLOSE OVER A LAMP STAYS OUT OF THE BAKE (BUILDING.md section 9): the parts whose names begin with one of these. Called before they are put up. dull: only that half of a
+## part which throws a shadow (an umbrella's wood, and not its paper)
+func thin(parts: Array, dull := []) -> void:
+	child_entered_tree.connect(func(n: Node) -> void:
+		if n is MultiMeshInstance3D and (parts.any(func(q: String) -> bool: return String(n.name).begins_with("P_" + q)) or dull.any(func(q: String) -> bool: return String(n.name).begins_with("P_" + q) and not String(n.name).contains("_lit"))):
+			(n as MultiMeshInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED)
+
+
+## THE NIGHT'S STEPS. The light a `bounce` hands round is kept in eight bits; its range is how bright the last step is, 2.0 as the house has it. By night a whole ceiling lies in the
+## first two or three of them, and white lime has dark red stains. So the range goes down with the light. dim: where in the zone (from x, from z, how wide, how deep) it is night all day
+func fine(night: float, by_day := 2.0, dim := Rect2()) -> void:
+	var st := {"r": -1.0}
+	tick(func(_dt: float) -> void:
+		var d := float(host.get("day_now"))
+		if dim.has_area():
+			var e: Vector3 = global_transform.affine_inverse() * (host.call("eye_feet") as Vector3)
+			if dim.has_point(Vector2(e.x, e.z)):
+				d = 0.0
+		var r := night if d < 0.06 else (lerpf(night, by_day, 0.35) if d < 0.35 else by_day)
+		var v := gi as VoxelGI
+		if r != float(st["r"]) and v != null and v.data != null:
+			st["r"] = r
+			v.data.dynamic_range = r)

@@ -44,7 +44,7 @@ static func of(zone: String) -> Array:
 			o["p"] = ps[i]
 			o["id"] = str(q["id"]) if ps.size() == 1 else "%s#%d" % [q["id"], i]
 			if q.has("book"):
-				o.merge(book(str(q["book"])))
+				o.merge(book(str(q["book"])), true)      # (the book as it is, and what the builder wrote only where there is none yet)
 			if q.has("each"):
 				var e: Array = (q["each"] as Array)[i]
 				o["boxes"] = e if e[0] is Array else [e]
