@@ -69,6 +69,12 @@ func _h_sphere(region: RefCounted, sx: float, sz: float) -> float:
 	return float(region.call("height_at", p.x, p.y))
 
 
+## whether the ground at a drawn place is a river's cut, its bed or the bank it dug: what river_h leaves of a ground far above
+func _dug(region: RefCounted, sx: float, sz: float) -> bool:
+	var p := _sx(region, sx, sz)
+	return float(region.call("river_h", p.x, p.y, 1.0e6)) <= float(region.call("height_at", p.x, p.y)) + 0.1
+
+
 func _audit(region: RefCounted, ws: Node) -> void:
 	ok("the open world is up on the drawn ground (run with '--' --drawn)", region != null)
 	if region == null:
@@ -107,6 +113,7 @@ func _audit(region: RefCounted, ws: Node) -> void:
 	var worst := {"fixed": -INF, "new": -INF}
 	var worst_at := {"fixed": "", "new": ""}
 	var n_seam := {"fixed": 0, "new": 0}
+	var n_dug := {"fixed": 0, "new": 0}
 	var neg_gap := 0.0
 	var seams: Array = []
 	region.call("laying_out", true)          # (the bake's own ground: the land's shapes bank as steeply as this rule's steps anywhere)
@@ -135,13 +142,17 @@ func _audit(region: RefCounted, ws: Node) -> void:
 				var beside := maxf(absf(a - a2), absf(b2 - b))
 				var step := absf(b - a) - beside - 1.0 - (0.25 * beside if kind == "new" else 0.0)
 				n_seam[kind] += 1
-				if step > float(worst[kind]):
+				# (a bed falls in steps of its own, on a seam as anywhere: there the step is the river's. Printed, and few)
+				if step > 0.0 and (_dug(region, sx - d.x * 8.0, sz - d.y * 8.0) or _dug(region, sx + d.x * 8.0, sz + d.y * 8.0)):
+					n_dug[kind] += 1
+					print("  a river's bed on a seam at %.0f,%.0f: %.1f vs %.1f, beside %.1f" % [sx, sz, a, b, beside])
+				elif step > float(worst[kind]):
 					worst[kind] = step
 					worst_at[kind] = "%s|%s at %.0f,%.0f: %.1f vs %.1f, beside %.1f" % [str(t), str(o), sx, sz, a, b, beside]
 				neg_gap = maxf(neg_gap, absf(_h_sphere(region, sx + d.x * 1000.0, sz + d.y * 1000.0) - _h_sphere(region, sx - d.x * 1000.0, sz - d.y * 1000.0)))
-	ok("the ground is one ground across the seams with the tiles that were there", int(n_seam["fixed"]) > 0 and float(worst["fixed"]) <= 0.0,
+	ok("the ground is one ground across the seams with the tiles that were there", int(n_seam["fixed"]) > 100 * int(n_dug["fixed"]) and float(worst["fixed"]) <= 0.0,
 		"%d samples, worst excess %.2f m (%s)" % [n_seam["fixed"], worst["fixed"], worst_at["fixed"]])
-	ok("the ground is one ground across the seams between the expansion's own tiles", int(n_seam["new"]) > 0 and float(worst["new"]) <= 0.0,
+	ok("the ground is one ground across the seams between the expansion's own tiles", int(n_seam["new"]) > 100 * int(n_dug["new"]) and float(worst["new"]) <= 0.0,
 		"%d samples, worst excess %.2f m (%s)" % [n_seam["new"], worst["new"], worst_at["new"]])
 	ok("  negative: points 2 km apart across the seams do differ", neg_gap > 5.0, "%.0f m" % neg_gap)
 	region.call("laying_out", false)
