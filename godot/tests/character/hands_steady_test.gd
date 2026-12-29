@@ -112,7 +112,8 @@ const PAST := {"mpfb_male": 0.038, "mpfb_female": 0.027}      # and in the light
 const UP_BY := 0.13              # metres further up than the clip a hand may go in one step of it, as what held it down lets go,
 const DOWN_BY := 0.145           # and further down, as it is taken out of the face
 const MORE := 1.25               # times as far as the fade alone takes it a hand may go in a step as the pistol's begins or ends
-const OFF_BY := 0.8              # seconds into pistol_draw by which the left hand is off the pistol
+const OFF_BY := 0.45             # seconds into pistol_draw by which the left hand is off the pistol,
+const ON_BY := 0.6               # and into the idle after it by which it is on it again
 const EASE := 0.25               # and that it takes on and off it round the span
 
 var f := 0
@@ -728,8 +729,11 @@ func _draw(fig: KCharFigure, name: String, full: bool) -> void:
 		"%.1f cm off it at most, %.1f mm from where it is with both hands on it all along (%d steps)" % [on[0] * 100.0, on[1] * 1000.0, on[2]])
 	ok("%s: and off it from %.2f to %.2f s and after %.2f" % [name, OFF_BY, spans[0][0], spans[0][1] + EASE], off[2] > 200 and off[0] > BACK and off[1] < 0.001,
 		"%.1f cm off it at least, %.1f mm from where it is with one hand all along (%d steps)" % [off[0] * 100.0, off[1] * 1000.0, off[2]])
-	ok("%s: and on it in the idle before and after" % name, at[0]["on"] <= OFF and at[at.size() - 1]["on"] <= OFF,
-		"%.1f cm off it before, %.1f after" % [at[0]["on"] * 100.0, at[at.size() - 1]["on"] * 100.0])
+	var again := 0.0
+	for k in range(ends + ceili(ON_BY / DT / fig.cadence), at.size()):
+		again = maxf(again, at[k]["on"])
+	ok("%s: and on it in the idle before, and again within %.2f s of it" % [name, ON_BY], at[0]["on"] <= OFF and again <= OFF,
+		"%.1f cm off it before, %.1f after that" % [at[0]["on"] * 100.0, again * 100.0])
 
 
 func _gone(a: Dictionary, b: Dictionary) -> float:

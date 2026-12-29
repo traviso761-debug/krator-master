@@ -1508,8 +1508,10 @@ var _lead := 0.0                        # how far the hold is over into lead_lef
 var _afresh := true                     # the next step takes its clip's hold at once (_slide): hold(), rest_pose() or a still has just put it in place, or the step before had no grip
 var _seen := ""                         # the clip the last step with a grip had, and the moment of it (_grip)
 var _seen_at := -1.0                    # ... NAN: it has been laid down at once since (stay_at_end)
-const BOTH_FROM := 0.05                 # clip seconds into a clip from which both hands' weight goes over into its own (two_when; _two_hands): the fade's first steps are a hand's longest,
-const BOTH_TO := 0.8                    # and by which it is there: the left hand has half a metre to go, and within 0.7 it went further in a step than the fade has it go
+const OFF_BY := 0.45                    # clip seconds into a clip by which the left hand has let go of what the clip before it held in both (two_when; _two_hands), from its first step on,
+const ON_FROM := 0.25                   # from which it takes hold again, the fade over (its first steps are a hand's longest: both at once, that took it 0.8),
+const ON_BY := 0.6                      # and by which it has: it has half a metre to go, and in less time it goes further in a step than the fade has it go
+const EASES := 0.35                     # the last share of that way over which it slows down (_on_its_way)
 const CLEAR_OVER := 0.25                # clip seconds a clip takes, from its start, to go over into its own clear_jaw: as long as the fade
 var _both := 1.0                        # both hands' weight (two_when) as the step before had it,
 var _jaw_clear := 0.0                   # how much of clear_jaw's swing of the elbow (0..1),
@@ -3384,6 +3386,13 @@ func _turn(b: int, q: Quaternion) -> void:
 	skeleton.set_bone_pose_rotation(b, (pq.inverse() * q * pq * skeleton.get_bone_pose_rotation(b)).normalized())
 
 
+## how far the left hand is on its way onto the thing or off it, `k` of the time for that gone by: at an even pace, and slower at the end
+static func _on_its_way(k: float) -> float:
+	k = clampf(k, 0.0, 1.0)
+	var pace := 1.0 / (1.0 - 0.5 * EASES)
+	return pace * k if k < 1.0 - EASES else 1.0 - 0.5 * pace * (1.0 - k) * (1.0 - k) / EASES
+
+
 # twin of twoHands in 50-figure.js: the left hand onto the right's prop at the point of its support segment nearest
 # where the clip has it (within the arm's reach, a hand's width from the right hand), its handle axis along the
 # segment, fingers away from the shoulder; the right arm brings the prop in when the left cannot reach; a clip that
@@ -3410,7 +3419,7 @@ func _two_hands(dt: float) -> void:
 	# this and clear_jaw (below) are read from the new clip while the pose has only begun to fade to it: they go over from what
 	# they were as it began. At once (the page), a hand went half a metre in the step a clip began or ended
 	var since := _since if dt >= 0.0 else INF
-	w2 = lerpf(_begun[0], w2, smoothstep(BOTH_FROM, BOTH_TO, since))
+	w2 = lerpf(_begun[0], w2, _on_its_way(since / OFF_BY if w2 < _begun[0] else (since - ON_FROM) / (ON_BY - ON_FROM)))
 	var own := smoothstep(0.0, CLEAR_OVER, since)
 	var cj := bool(info.get("clear_jaw", false))
 	_both = w2
