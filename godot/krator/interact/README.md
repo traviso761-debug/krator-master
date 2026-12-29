@@ -12,7 +12,7 @@ One contract for every host's interaction key, with what rides on it. The ideas 
 | `kcarry.gd` (`KCarry`) | a RigidBody3D lifted by KInventory's lift rule, held toward the hand by its velocity, set down or thrown with the strength's energy |
 | `kinput.gd` (`KInput`) | the action map: `k_interact` (E / pad X), `k_reveal` (Alt / LB), `k_goods` (Ctrl / RB), `k_bag` (I / D-pad up), `k_throw`, `k_drop`, `k_cancel`, `k_pick_turn`; saved bindings in `user://krator_input.cfg`; `glyph(action)` for the prompt, by the device used last |
 | `khighlight.gd`, `shaders/khl_*.gdshader` | **hold Alt, hold Ctrl** (2026-12-24): what [E] works on, outlined while the key is down; its header has the record's shape |
-| `kreading.gd` | what is read (a page) and what is observed (a caption at the foot of the screen); no clock, it stays until the key is pressed again or one walks off |
+| `kreading.gd` | what is read (a page) and what is observed (a caption at the foot of the screen); no clock, it stays until the key is pressed again or one walks off. In its words `*this*` slants, and lines with ` | ` in them that follow one another are a table's rows; `KReading.plain(words)` is for whatever draws them with a plain Label |
 | `../items/kbag.gd` | one walker's bag on the party yard's windows and `KInventory`: a chest beside it, things dragged across, put down in the world |
 
 The last three have no `class_name`: `preload` them. None knows a town; the Sanctum (`sanctum/sn_touch.gd`) is the worked example of all of them together.

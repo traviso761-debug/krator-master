@@ -10,6 +10,8 @@ extends CanvasLayer
 ##   each frame: rd.step(dt, feet, eye, looking)                             and rd.prompt() is what the key would do now
 ## `hand`: written with a brush or a pen, not printed. A page's words are the world's, the note and the captions are the player's character's: which
 ## character that is, is the host's business. No clock, no choice, no quest: those are KQuestRun's and the talk window's.
+## In the words themselves *a star on either side* is a slanted word (in a hand, or a note, which slant already: an upright one), and lines with " | "
+## in them that follow one another are the rows of a table. Whatever draws its words with a plain Label asks for plain(words).
 
 signal opened(title: String)
 signal closed(title: String)
@@ -34,18 +36,20 @@ var _on := false
 var _from := Vector3.INF
 var _cap: PanelContainer
 var _cap_t: Label
-var _cap_b: Label
+var _cap_b: RichTextLabel
 var _doc: PanelContainer
 var _doc_t: Label
-var _doc_b: Label
-var _doc_n: Label
+var _doc_b: RichTextLabel
+var _doc_n: RichTextLabel
 var _doc_f: Label
 var _note := ""
 
 static var _fonts := {}
+static var _star: RegEx
 
 
-static func serif(italic := false, bold := false) -> SystemFont:
+## (a machine that has no slanted face of the family gets the upright one, slanted)
+static func serif(italic := false, bold := false) -> Font:
 	var id := "%s%s" % [italic, bold]
 	if not _fonts.has(id):
 		var f := SystemFont.new()
@@ -54,6 +58,11 @@ static func serif(italic := false, bold := false) -> SystemFont:
 		f.font_weight = 600 if bold else 400
 		f.allow_system_fallback = true
 		_fonts[id] = f
+		if italic and not (f.get_font_style() & TextServer.FONT_ITALIC):
+			var v := FontVariation.new()
+			v.base_font = f
+			v.variation_transform = Transform2D(Vector2(1.0, 0.2), Vector2(0.0, 1.0), Vector2.ZERO)
+			_fonts[id] = v
 	return _fonts[id]
 
 
@@ -88,8 +97,7 @@ func _ready() -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cap.add_child(v)
 	_cap_t = _line(v, serif(false, true), 15, CELADON, WIDE)
-	_cap_b = _line(v, serif(), 17, PALE, WIDE)
-	_cap_b.add_theme_constant_override("line_spacing", 5)
+	_cap_b = _words(v, false, 17, PALE, WIDE, 5)
 	_doc = PanelContainer.new()
 	_doc.name = "Page"
 	var pb := StyleBoxFlat.new()
@@ -129,10 +137,8 @@ func _ready() -> void:
 	inner.add_child(d)
 	_doc_t = _line(d, serif(false, true), 18, INK, PAGE_W)
 	_doc_t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_doc_b = _line(d, serif(), 17, INK, PAGE_W)
-	_doc_b.add_theme_constant_override("line_spacing", 5)
-	_doc_n = _line(d, serif(true), 15, Color(0.33, 0.27, 0.19), PAGE_W)
-	_doc_n.add_theme_constant_override("line_spacing", 4)
+	_doc_b = _words(d, false, 17, INK, PAGE_W, 5)
+	_doc_n = _words(d, true, 15, Color(0.33, 0.27, 0.19), PAGE_W, 4)
 	_doc_f = _line(d, serif(true), 13, Color(0.42, 0.35, 0.25), PAGE_W)
 	_doc_f.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
@@ -147,6 +153,72 @@ static func _line(to: Control, f: Font, size: int, col: Color, w: float) -> Labe
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	to.add_child(l)
 	return l
+
+
+## running words, in which some may slant
+static func _words(to: Control, slant: bool, size: int, col: Color, w: float, between: int) -> RichTextLabel:
+	var l := RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.fit_content = true
+	l.scroll_active = false
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(w, 0)
+	l.add_theme_font_size_override("normal_font_size", size)
+	l.add_theme_font_size_override("italics_font_size", size)
+	l.add_theme_color_override("default_color", col)
+	l.add_theme_constant_override("line_separation", between)
+	l.add_theme_constant_override("table_h_separation", 0)
+	l.add_theme_constant_override("table_v_separation", 0)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slant(l, slant)
+	to.add_child(l)
+	return l
+
+
+static func _slant(l: RichTextLabel, yes: bool) -> void:
+	l.add_theme_font_override("normal_font", serif(yes))
+	l.add_theme_font_override("italics_font", serif(not yes))
+
+
+static func _stars() -> RegEx:
+	if _star == null:
+		_star = RegEx.create_from_string("\\*(?!\\s)([^*]+?)\\*")
+	return _star
+
+
+## the words as a RichTextLabel has them
+static func marked(s: String) -> String:
+	var t := _stars().sub(s.replace("[", "[lb]"), "[i]$1[/i]", true)
+	if not t.contains(" |"):
+		return t
+	var out := PackedStringArray()
+	var rows: Array[PackedStringArray] = []
+	for l: String in (t + "\n").split("\n"):
+		if l.contains(" |"):
+			rows.append(l.split(" |"))
+			continue
+		if not rows.is_empty():
+			out.append(_table(rows))
+			rows = []
+		out.append(l)
+	out.remove_at(out.size() - 1)
+	return "\n".join(out)
+
+
+static func _table(rows: Array[PackedStringArray]) -> String:
+	var n := 0
+	for r: PackedStringArray in rows:
+		n = maxi(n, r.size())
+	var s := "[table=%d]" % n
+	for r: PackedStringArray in rows:
+		for c in n:
+			s += "[cell padding=0,0,%d,5]%s[/cell]" % [18 if c < n - 1 else 0, r[c].strip_edges() if c < r.size() else ""]
+	return s + "[/table]"
+
+
+## ... and as a plain Label has them: what would slant stands between quotation marks
+static func plain(s: String) -> String:
+	return _stars().sub(s, "\u201c$1\u201d", true) if s.contains("*") else s
 
 
 func open() -> bool:
@@ -175,7 +247,7 @@ func _begin(p_title: String, ps: Array, as_page: bool, note: String, hand: bool)
 	_on = true
 	_from = Vector3.INF
 	if as_page:
-		_doc_b.add_theme_font_override("font", serif(hand))
+		_slant(_doc_b, hand)
 	_show()
 	opened.emit(title)
 
@@ -185,16 +257,16 @@ func _show() -> void:
 	if is_page:
 		_doc_t.text = title
 		_doc_t.visible = title != "" and page == 0
-		_doc_b.text = text
+		_doc_b.text = marked(text)
 		var last := page >= pages.size() - 1
-		_doc_n.text = _note
+		_doc_n.text = marked(_note)
 		_doc_n.visible = last and _note != ""
 		_doc_f.text = "%d of %d" % [page + 1, pages.size()]
 		_doc_f.visible = pages.size() > 1
 	else:
 		_cap_t.text = title
 		_cap_t.visible = title != ""
-		_cap_b.text = text
+		_cap_b.text = marked(text)
 	_settle()
 
 
