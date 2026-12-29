@@ -211,6 +211,9 @@ func _tick_wink(dt: float) -> void:
 		for b: float in BELLS:
 			if _wink_h < b and sim_hour >= b:
 				wink = 0.0
+	if has("pan") and (_wink_h > 22.0 or (_wink_h >= 0.0 and _wink_h < BELLS[0])) and sim_hour >= BELLS[0] and sim_hour < 22.0:
+		set_flag("pan", false)
+		toast("The day has begun", "Somebody has lifted the pack off one's back, from behind, without a word. It has happened before.", 8.0)
 	_wink_h = sim_hour
 	if wink > 3.0:
 		return
@@ -368,8 +371,8 @@ func _tick_sleep(dt: float) -> void:
 
 
 # ------------------------------------------------------------------ what has hold of one
-## the visitor is taken along `path` (world, where the feet go) in so many seconds. o: then (called at the end), look (a point the eyes are turned to), dark (how far the
-## eyes close on the way), mid (called half way)
+## the visitor is taken along `path` (world, where the feet go) in so many seconds. o: then (called at the end), look (a point the eyes are turned to) or ahead (they follow
+## the way), dark (how far the eyes close on the way) and from (which part of the way they begin to: 0.35), mid (called half way)
 func haul(path: PackedVector3Array, secs: float, o := {}) -> void:
 	if not haul_now.is_empty() or path.size() < 2 or not walk_mode:
 		return
@@ -408,8 +411,18 @@ func _tick_haul(dt: float) -> void:
 		var d := (h["look"] as Vector3) - (walker.global_position + Vector3(0, 1.62, 0))
 		yaw = lerp_angle(yaw, atan2(-d.x, -d.z), clampf(dt * 3.0, 0.0, 1.0))
 		pitch = lerpf(pitch, clampf(atan2(d.y, Vector2(d.x, d.z).length()), -1.2, 1.2), clampf(dt * 3.0, 0.0, 1.0))
+	elif h.has("ahead"):      # (where one is going)
+		var m := minf(at + 1.7, L[L.size() - 1])
+		var i := j
+		while i < L.size() - 1 and L[i] < m:
+			i += 1
+		var to := P[i - 1].lerp(P[i], clampf(inverse_lerp(L[i - 1], L[i], m), 0.0, 1.0) if L[i] > L[i - 1] else 1.0) - walker.global_position
+		if Vector2(to.x, to.z).length() > 0.3:
+			yaw = lerp_angle(yaw, atan2(-to.x, -to.z), 1.0 if t < 0.02 else clampf(dt * 3.4, 0.0, 1.0))
+			pitch = lerpf(pitch, clampf(atan2(to.y, Vector2(to.x, to.z).length()) * 0.7 - 0.06, -0.6, 0.6), clampf(dt * 2.4, 0.0, 1.0))
 	if h.has("dark"):
-		_dark_to = float(h["dark"]) * smoothstep(0.35, 0.75, t)
+		var fr: float = h.get("from", 0.35)
+		_dark_to = float(h["dark"]) * smoothstep(fr, lerpf(fr, 1.0, 0.62), t)
 	if t >= 0.5 and not bool(h["half"]):
 		h["half"] = true
 		if h.has("mid") and (h["mid"] as Callable).is_valid():
@@ -425,7 +438,11 @@ func _tick_haul(dt: float) -> void:
 func _physics_process(dt: float) -> void:
 	if haul_now.is_empty():
 		if _sleep.is_empty():
+			var was := speed_mult
+			if has("pan"):      # (the day is on one's back)
+				speed_mult *= 0.62
 			super._physics_process(dt)
+			speed_mult = was
 		return
 	for id: String in zones:
 		var z: Node3D = zones[id]
@@ -491,7 +508,7 @@ func may(ring: int) -> bool:
 
 ## one has taken a pan of the day's sand on one's shoulder, and it is still the hour for it
 func carrying_day() -> bool:
-	return has("pan") and (sim_hour > 22.5 or sim_hour < 2.0)
+	return has("pan")      # (it can only be taken up after the last bell, and is taken off one at the first: _tick_wink)
 
 
 ## a deed is done, once: the house is told in one line how far it lets one now

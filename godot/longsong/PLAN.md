@@ -228,7 +228,7 @@ kitchen and yard; treasury; the way down.)
 | 16:00 | **the Hearing**: the day's testimony is read out | the Assembly | long | one voice |
 | 19:00 | **the Closing**: the day's page of the Chronicle is signed | the Assembly | lamps | the horns |
 | 21:00 | silence | | | |
-| 23:00 | **the Putting Back** | from the lower glass to the crown | twelve lamps on twelve backs | bare feet |
+| 23:00 | **the Putting Back** | from the lower glass to the crown | eighteen packs on eighteen backs | bare feet |
 
 **The Table, by arithmetic.** Of about 1,270 who live here, 600 monks, 160 novices, 40 elders, 80 operatives, 8 masters of arms and
 the wardens off duty (50) eat their main meal in the Refectory, with the 50 scholars at the guest table: 988 people in three sittings

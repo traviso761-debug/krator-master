@@ -240,6 +240,12 @@ static func _drum(k: Kit, _m: RefCounted) -> void:
 			k.push(S.turn(15.0 * j))
 			k.sol_box(-2.2, 0.0, -R, 2.2, SEAT, -R + SEATD)
 			k.pop()
+		else:      # (and the bench's two ends beside a door)
+			var hw: float = float(door(j)["w"]) * 0.5
+			for e: float in [-1.0, 1.0]:
+				k.push(S.turn(15.0 * j + e * rad_to_deg((hw + 2.24) * 0.5 / R)))
+				k.sol_box(-(2.24 - hw) * 0.5, 0.0, -R, (2.24 - hw) * 0.5, SEAT, -R + SEATD)
+				k.pop()
 	# the piers, from the bench to the cone
 	var p := k.part("as_pier")
 	p.bx("m.gran", -0.47, 0.0, -0.05, 0.47, 1.30, 0.46, 0.03, "bn")
@@ -616,7 +622,7 @@ static func _trap(z: Variant) -> void:
 	set_.call(0.0)
 	z.tick(func(dt: float) -> void:
 		var h: float = host.get("sim_hour")
-		if h > 22.6 and h < 23.5:      # (the carriers)
+		if (h > 22.6 and h < 23.5) or bool(host.call("has", "pan")):      # (the carriers)
 			d["want"] = true
 			d["held"] = 3.0
 		var was: float = d["open"]
@@ -912,6 +918,7 @@ static func _attic(k: Kit, z: Variant) -> void:
 	for q: Vector2 in [Vector2(20.28, 175.0), Vector2(20.28, 184.8), Vector2(20.28, 180.0)]:
 		var f := _pol(q.x, q.y)
 		k.bx("m.beam", f.x - 0.08, AT, f.z - 0.08, f.x + 0.08, MID - 0.10, f.z + 0.08, 0.01, "tb")
+		k.sol_box(f.x - 0.09, AT, f.z - 0.09, f.x + 0.09, MID - 0.10, f.z + 0.09)
 	var y := MID
 	var zz := 18.35
 	var run := 0.245

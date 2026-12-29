@@ -157,7 +157,8 @@ static func _inner(k: Kit) -> void:
 	var run := inner_run()
 	var ops: Array = []
 	for j in 4:
-		ops.append({"az": 90.0 * j, "w": 3.6 if j == 0 else 2.4, "h": 5.4 if j == 0 else 4.4, "y": 0.0, "rise": 3.4 if j == 0 else 2.8, "rev": "m.lime"})
+		# (the Assembly's half of the wall is measured at its own face, a metre and eighty further in: the two have to meet in the middle of it)
+		ops.append({"az": 90.0 * j, "w": (3.6 if j == 0 else 2.4) * 18.8 / 17.0, "h": 5.4 if j == 0 else 4.4, "y": 0.0, "rise": 3.4 if j == 0 else 2.8, "rev": "m.lime"})
 	M.wall(k, "m.brick", run, 0.9, 0.0, SPR + 0.1, ops, {"revkey": "m.lime", "sillkey": "m.hone"})
 	var g: Array = []
 	for j in 4:
@@ -165,7 +166,7 @@ static func _inner(k: Kit) -> void:
 		M.band(k, "m.black", run, ops[j], 0.14, 0.42, -0.03, 0.0)
 		M.band(k, "ro.clay", run, ops[j], 0.42, 0.50, -0.06, 0.0)
 		var c := run.at(90.0 * j)
-		var hw := 2.42 if j == 0 else 1.78
+		var hw := 2.52 if j == 0 else 1.86
 		g.append(Vector2(c - hw, c + hw))
 	# where the wheels stand: a step of granite, red behind them, a shelf over them
 	P.mould(k, "m.gran", run, 0.0, PackedVector2Array([Vector2(0.62, 0), Vector2(0.62, 0.10), Vector2(0.57, 0.14), Vector2(0.57, 0.52), Vector2(0.61, 0.56), Vector2(0.61, 0.64), Vector2(0, 0.64)]), g)
@@ -176,7 +177,7 @@ static func _inner(k: Kit) -> void:
 	var t: Array = []
 	for j in 4:
 		var c := run.at(90.0 * j)
-		var hw := 1.95 if j == 0 else 1.28
+		var hw := 2.06 if j == 0 else 1.37
 		t.append(Vector2(c - hw, c + hw))
 	P.strip(k, "ro.glyph", run, 3.42, 3.92, 0.03, t)
 	for y: float in [3.38, 3.92]:

@@ -65,7 +65,10 @@ const NOTES := [
 		"title": "Room", "text": "There is room for three more years.\n\nSomebody has been up here with a rule, and has measured the ceiling."},
 ]
 const RIDES := [["up the ladder at the wall", Vector3(-8.15, 0.05, -19.68), Vector3(-9.53, 12.36, -23.0)]]      # (where one is carried: for the walk test)
+const LINES := {"take": ["Mine"], "putback": ["Mine"]}
 const HINTS := {
+	"Take up the day": {"kind": "use", "id": "take", "name": "The sixth pack", "sub": "Twenty-four kilograms"},
+	"Wait for the last bell": {"kind": "use", "id": "take", "name": "The sixth pack", "sub": "At eleven the day goes up"},
 	"Climb the ladder": {"kind": "use", "id": "ladder", "name": "A ladder on wheels", "sub": "It is braked with a wedge"},
 	"Climb down": {"kind": "use", "id": "down", "name": "The ladder", "sub": "Backwards is best"},
 	"Set a foot in the first print": {"kind": "use", "id": "print", "name": "A print", "sub": "There are nine"},
@@ -79,6 +82,7 @@ static func materials(m: RefCounted) -> void:
 	m.call("add", "m.fine", {"lib": "ground.sand.dune", "tile": 1.9, "tint": "e6d8c0", "gain": 0.9, "sat": 0.6, "nscale": 0.10, "macro_k": 0.2, "rough_add": 0.1})
 	m.call("add", "g.hour", {"lib": "stone.obsidian", "tile": 0.8, "tint": "d8d4e0", "gain": 0.55, "rough_mul": 0.55, "rough_add": 0.04, "nscale": 0.5, "macro_k": 0.0})
 	m.call("add", "g.fire", {"lib": "stone.obsidian", "tile": 1.6, "tint": "e8e0e4", "gain": 0.40, "rough_mul": 0.32, "rough_add": 0.0, "nscale": 0.18, "macro_k": 0.0, "spec": 0.8})
+	m.call("add", "m.belt", {"lib": "leather.cuir_bouilli", "tile": 0.35, "tint": "7a4a2c", "gain": 0.55, "nscale": 0.5, "macro_k": 0.3})
 	m.call("add", "m.hide", {"lib": "leather.cuir_bouilli", "tile": 0.8, "tint": "e8c8a0", "gain": 0.8, "nscale": 0.8, "macro_k": 0.4})
 	_add(m, "m.burn", "ls_burn", "metal.bronze.cast", {"tint": Vector3(0.86, 0.64, 0.42), "R": WR, "rows": BANDS.size(), "row": _rows()}, Color(0.10, 0.05, 0.02))
 	_add(m, "m.tally", "ls_tally", "stone.chiselled", {"tile": 2.3, "tint": Vector3(0.92, 0.89, 0.85), "years": YEARS, "rise": Vector2(0.66, 13.9), "field": Vector2(5.40, 0.0)}, Color(0.22, 0.21, 0.20))
@@ -140,6 +144,7 @@ static func build(z: Node3D) -> void:
 		k.pop()
 	_keep(k, z)
 	_light(k, z)
+	_take_up(z)
 
 
 static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Array:
@@ -437,6 +442,19 @@ static func _crown(k: Kit, z: Variant) -> void:
 	for j in 12:
 		var az := 30.0 * j + 15.0
 		_rod(k, S.R1 + 0.06, az, CROWN + 0.02, TOP)
+	# whoever goes up goes up with a load, and in the dark: a lantern at the bridge's mouth on either hand, and five up the outside of the stair
+	var amber := Color(1.0, 0.70, 0.40)
+	for e: float in [-1.0, 1.0]:
+		var p := Vector3(e * 1.2, CROWN + 1.05, -r1 + 0.05)
+		_lampstand(k, p)
+		z.omni(p + Vector3(0.10, 0.36, 0.12), amber, 0.95, 5.5, {"att": 1.0, "fog": 0.5, "spec": 0.4, "nogi": true, "name": "Mouth%d" % int(e)})
+	var up_ := S.line(CROWN + S.FALL * 4.0, 180.0, S.HALF, S.FALL, 0, 4, 180.0)
+	for j in 5:
+		var az := 855.0 - 150.0 * j
+		var y := S.height(up_, az) + 1.95
+		k.tube("m.iron", PackedVector3Array([S.pol(S.R1 + 0.06, az, y), S.pol(S.R1 + 0.22, az, y + 0.05), S.pol(S.R1 + 0.36, az, y)]), 0.010, 6)
+		k.put(P.lantern(k, 0.12, 0.11, 0.26, "p.bone"), k.at(S.pol(S.R1 + 0.36, az, y)))
+		z.omni(S.pol(S.R1 + 0.10, az, y - 0.28), amber, 0.95, 5.5, {"att": 1.0, "fog": 0.5, "spec": 0.4, "nogi": true, "name": "Climb%d" % j})
 	P.thread(z, Vector2.ZERO, 20.0, TOP + 0.4)
 	# the mirrors: one looks along the light and takes a slice of it, the other throws it down
 	k.push(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-45.0)), Vector3(0, BEAM_Y, -0.66)))
@@ -987,20 +1005,14 @@ static func _keep(k: Kit, z: Variant) -> void:
 		k.bx("m.timb", x - 0.05, 0.0, 0.04 + in_wall, x + 0.05, 2.25, 0.12 + in_wall, 0.01)
 		k.bx("m.timb", x - 0.05, 0.0, 0.54, x + 0.05, 1.62, 0.62, 0.01)
 	k.bx("m.timb", -4.4, 2.18, 0.08, 4.4, 2.30, 0.20, 0.01)
-	var pk := k.part("daypack", 0.0)
-	pk.sb("m.hide", -0.17, 0.0, -0.13, 0.17, 0.52, 0.13, 0.055)
-	pk.tube("m.hide", PackedVector3Array([Vector3(-0.10, 0.50, 0), Vector3(-0.05, 0.60, 0), Vector3(0.05, 0.60, 0), Vector3(0.10, 0.50, 0)]), 0.035, 7, true)
-	pk.tube("m.rope", PackedVector3Array([Vector3(-0.075, 0.545, 0), Vector3(0, 0.545, 0.05), Vector3(0.075, 0.545, 0), Vector3(0, 0.545, -0.05), Vector3(-0.075, 0.545, 0)]), 0.011, 5)
-	for e: float in [-1.0, 1.0]:
-		pk.tube("m.hide", PackedVector3Array([Vector3(e * 0.10, 0.50, 0.12), Vector3(e * 0.12, 0.40, 0.21), Vector3(e * 0.12, 0.18, 0.20), Vector3(e * 0.11, 0.05, 0.13)]), 0.016, 6)
-	var last := k.part("daypack_last", 0.0)      # (not quite full)
-	last.sb("m.hide", -0.17, 0.0, -0.13, 0.17, 0.44, 0.13, 0.055)
-	last.tube("m.hide", PackedVector3Array([Vector3(-0.10, 0.42, 0), Vector3(-0.06, 0.50, 0.01), Vector3(0.04, 0.49, 0.03), Vector3(0.10, 0.40, 0.05)]), 0.032, 7, true)
+	_day_pack(k.part("daypack", 0.0))
+	_day_pack(k.part("daypack_last", 0.0), 0.0)      # (not quite full)
 	for j in 18:
-		k.put("daypack_last" if j == 17 else "daypack", k.at(Vector3(-3.95 + 0.465 * j, 0.42, 0.36), 0.05 * sin(j * 2.3)))
+		if j != MINE:
+			k.put("daypack_last" if j == 17 else "daypack", k.at(Vector3(-3.95 + 0.465 * j, 0.42, 0.36), 0.05 * sin(j * 2.3)))
 	k.tube("m.iron", PackedVector3Array([Vector3(0.9, 2.24, 0.20), Vector3(0.9, 2.44, 0.52), Vector3(0.9, 2.40, 0.72)]), 0.012, 6)
 	k.put(P.lantern(k, 0.10, 0.13, 0.30, "p.bone"), k.at(Vector3(0.9, 2.40, 0.72)))
-	z.omni(k.xf * Vector3(0.9, 2.05, 1.0), Color(1.0, 0.68, 0.36), 0.85, 7.5, {"att": 1.3, "name": "Packing"})
+	z.omni(k.xf * Vector3(0.9, 2.05, 1.0), Color(1.0, 0.72, 0.42), 1.55, 8.0, {"att": 1.2, "name": "Packing"})
 	for j in 6:
 		k.push(k.at(Vector3(-3.6 + 0.42 * j, 1.62, 0.32), 0.1 * sin(j * 3.0)))
 		k.sheet("m.brass2", [PackedVector3Array([Vector3(-0.08, 0.07, -0.14), Vector3(-0.07, 0.01, -0.14), Vector3(0.07, 0.01, -0.14), Vector3(0.08, 0.07, -0.14)]), PackedVector3Array([Vector3(-0.09, 0.06, 0.12), Vector3(-0.08, 0.005, 0.14), Vector3(0.08, 0.005, 0.14), Vector3(0.09, 0.06, 0.12)])], false, 1.0, true)
@@ -1060,6 +1072,119 @@ static func _keep(k: Kit, z: Variant) -> void:
 		k.put(P.cushion(k, "c.grey", true), k.at(Vector3(0, 0.28, -23.1)))
 		k.sol_cyl(Vector3(0, 0, -23.1), 0.44, 0.30)
 		k.pop()
+
+
+## a pack of the day's sand: a leather sack drawn together at the neck, lashed to a frame that has been on a good many backs. full: how much is in it
+static func _day_pack(q: Kit, full := 1.0) -> void:
+	var rows: Array = []
+	for t: Array in [[0.0, 0.100, 0.060], [0.012, 0.128, 0.082], [0.05, 0.150, 0.100], [0.13, 0.163, 0.114], [0.21, 0.161, 0.112], [0.29, 0.147, 0.102], [0.345, 0.122, 0.085], [0.385, 0.088, 0.062], [0.410, 0.052, 0.040], [0.430, 0.046, 0.036], [0.455, 0.070, 0.054], [0.482, 0.096, 0.070]]:
+		var row := PackedVector3Array()
+		var y: float = float(t[0]) * lerpf(0.86, 1.0, full)
+		for i in 33:
+			var a := TAU * i / 32.0
+			var c := cos(a)
+			var sn := sin(a)
+			var e := pow(pow(absf(c), 2.7) + pow(absf(sn), 2.7), -1.0 / 2.7)
+			var fold := smoothstep(0.30, 0.42, float(t[0])) * 0.09 * sin(a * 11.0 + 0.7) + 0.012 * sin(a * 3.0 + float(t[0]) * 14.0)
+			row.append(Vector3(c * e * float(t[1]) * (1.0 + fold), y, sn * e * float(t[2]) * (1.0 + fold) + 0.03))
+		rows.append(row)
+	q.sheet("m.hide", rows, false, 1.0, true)
+	var nk := 0.420 * lerpf(0.86, 1.0, full)
+	for i in 3:      # the cord, three times round, and what is left of it
+		var ring := PackedVector3Array()
+		for j in 17:
+			var a := TAU * j / 16.0
+			ring.append(Vector3(cos(a) * 0.055, nk - 0.010 + 0.010 * i, sin(a) * 0.043 + 0.03))
+		q.tube("m.rope", ring, 0.0055, 5)
+	q.tube("m.rope", PackedVector3Array([Vector3(0.012, nk, 0.075), Vector3(0.030, nk - 0.03, 0.105), Vector3(0.036, nk - 0.11, 0.132)]), 0.0045, 5, true)
+	for h: float in [0.115, 0.275]:      # two straps round it, buckled in front
+		var st := PackedVector3Array()
+		var su := PackedVector3Array()
+		var w := 0.166 if h < 0.2 else 0.153
+		var d := 0.117 if h < 0.2 else 0.106
+		for i in 25:
+			var a := PI + TAU * 0.5 * i / 24.0 + PI
+			var e := pow(pow(absf(cos(a)), 2.7) + pow(absf(sin(a)), 2.7), -1.0 / 2.7)
+			var p := Vector3(cos(a) * e * w, 0.0, sin(a) * e * d + 0.03)
+			st.append(p + Vector3(0, h - 0.015, 0))
+			su.append(p + Vector3(0, h + 0.015, 0))
+		q.sheet("m.belt", [st, su], false, 1.0, true)
+		q.bx("m.brass2", 0.035, h - 0.020, 0.03 + d - 0.002, 0.071, h + 0.020, 0.03 + d + 0.007, 0.003)
+	for e: float in [-1.0, 1.0]:      # the frame
+		q.tube("m.timb", PackedVector3Array([Vector3(e * 0.135, 0.0, -0.075), Vector3(e * 0.140, 0.30, -0.090), Vector3(e * 0.118, 0.60, -0.105)]), 0.013, 7, true)
+		q.tube("m.belt", PackedVector3Array([Vector3(e * 0.085, 0.50, -0.115), Vector3(e * 0.105, 0.46, -0.20), Vector3(e * 0.115, 0.30, -0.215), Vector3(e * 0.120, 0.10, -0.13)]), 0.012, 6)
+	for y: float in [0.05, 0.50]:
+		q.tube("m.timb", PackedVector3Array([Vector3(-0.165, y, -0.088), Vector3(0.165, y, -0.088)]), 0.011, 7, true)
+	q.tube("c.felt", PackedVector3Array([Vector3(-0.10, 0.50, -0.090), Vector3(0.10, 0.50, -0.090)]), 0.019, 9, true)
+
+
+# ------------------------------------------------------------------ the day, taken up again
+const MINE := 5      # (of the eighteen, the one that a visitor may have)
+
+## THE PUTTING BACK, for whoever wants to know what a day weighs: a pack, and a hundred metres of stairs. One may walk every step of them; or go up behind the others, which is
+## the same way in five pieces with the eyes shut in between. It is poured in at the crown (ls_z_assembly.gd), and that lets one in anywhere.
+static func _take_up(z: Variant) -> void:
+	var host: Node = z.host
+	var xf := S.turn(22.5) * Transform3D(Basis(Vector3.UP, 0.05 * sin(MINE * 2.3)), Vector3(-3.95 + 0.465 * MINE, 0.42, -R + 0.36))
+	var q := Kit.new()
+	_day_pack(q)
+	var mine: Node3D = z.mover("Mine", q, xf)
+	z.tick(func(_dt: float) -> void: mine.visible = not bool(host.call("has", "pan")))
+	var p := xf * Vector3(0, 0.75, 1.15)
+	var late := func() -> bool: return float(host.get("sim_hour")) > 22.5 or float(host.get("sim_hour")) < 2.0
+	var o := {"reach": 1.9, "toward": xf * Vector3(0, 0.36, 0), "wide": 0.42}
+	z.use(p, "Wait for the last bell", func() -> void:
+		host.call("pass_time", fposmod(22.9 - float(host.get("sim_hour")), 24.0), "The last bell", "They have come down barefoot and taken a pack each, and not one of them has looked which. There is one over."),
+		o.merged({"sub": "At eleven the day goes up", "id": "take", "when": func() -> bool: return not bool(late.call()) and not bool(host.call("has", "pan"))}))
+	z.use(p, "Take up the day", func() -> void:
+		host.call("set_flag", "pan")
+		host.call("sound", "cloth", (z.transform as Transform3D) * xf.origin, 0.8)
+		host.call("toast", "The day, by weight", "It is warm, from the wheel. It is a hundred metres to where it came from. Whatever is shut, somebody will open.", 8.0),
+		o.merged({"sub": "Twenty-four kilograms", "id": "take", "when": func() -> bool: return bool(late.call()) and not bool(host.call("has", "pan"))}))
+	z.use(p, "Put it back", func() -> void:
+		host.call("set_flag", "pan", false)
+		host.call("sound", "cloth", (z.transform as Transform3D) * xf.origin, 0.8)
+		host.call("toast", "The sixth pack", "Nobody says anything. Somebody will make the way twice.", 6.0),
+		o.merged({"sub": "There is a space on the shelf", "id": "putback", "when": func() -> bool: return bool(host.call("has", "pan"))}))
+	z.use(S.pol(11.6, 353.5, 1.2), "Go up behind the others", func() -> void: _procession(host), {"sub": "A hundred metres. It takes them forty minutes", "reach": 2.4, "id": "behind", "toward": S.pol(11.6, 346.0, 0.6), "wide": 1.0,
+		"box": [-3.9, 0.02, -12.5, -1.95, 0.5, -10.0], "when": func() -> bool: return bool(host.call("has", "pan"))})
+
+
+## (each piece is walked with the eyes on the way in front; the darkness between two of them is somebody's lamp going round the turn)
+static func _procession(host: Node) -> void:
+	var kora := S.line(CROWN, 45.0, HALF, FALL, 0, 7)
+	kora.append(Vector2(360.0 - HALF, 0.0))
+	var a: Array = []
+	for j in 20:
+		var az := lerpf(352.0, 296.0, j / 19.0)
+		a.append(S.pol(11.6, az, S.height(kora, minf(az, 360.0 - HALF))))
+	var b: Array = [Vector3(0, CROWN, -10.0), Vector3(0, CROWN, -5.7)]
+	for j in 13:
+		b.append(S.pol(5.3, 15.0 * j, CROWN))
+	var up := S.line(CROWN + S.FALL * 4.0, 180.0, S.HALF, S.FALL, 0, 4, 180.0)
+	for j in 40:
+		var az := lerpf(900.0, 440.0, j / 39.0)
+		b.append(S.pol(2.95, az, S.height(up, az)))
+	var c: Array = []
+	var d: Array = []
+	var neck := S.line(6.0, 180.0, S.HALF, S.FALL, 0, 22, -180.0)
+	for j in 40:
+		var az := lerpf(180.0 * 13.0 + 180.0, 180.0 * 10.3 + 180.0, j / 39.0)
+		c.append(S.pol(2.95, az, S.height(neck, az)))
+	for j in 30:      # (its last flight is the Assembly's: the floor let down)
+		var az := lerpf(180.0, -350.0, j / 29.0)
+		d.append(S.pol(2.95, az, S.height(neck, az) if az > -180.0 else lerpf(6.0, 9.0, clampf((-180.0 - S.HALF - az) / (180.0 - 2.0 * S.HALF), 0.0, 1.0))))
+	d.append(Vector3(0.4, 9.0, -5.2))
+	d.append(Vector3(0.6, 9.0, -9.5))
+	var last := func() -> void:
+		host.call("haul_in", "assembly", [Vector3(0, 26.6, 5.2), Vector3(0, 26.6, 2.3)], 5.0, {"look": Vector3(0, 27.3, 0.0), "then": func() -> void: host.call("toast", "The crown", "They stand round it, and wait. It is one's turn.", 6.0)})
+	var third := func() -> void:
+		host.call("haul_in", "neck", d, 17.0, {"ahead": true, "dark": 1.0, "from": 0.82, "then": last})
+	var second := func() -> void:
+		host.call("haul_in", "neck", c, 15.0, {"ahead": true, "dark": 1.0, "from": 0.82, "then": third})
+	var first := func() -> void:
+		host.call("haul_in", "glass", b, 23.0, {"ahead": true, "dark": 1.0, "from": 0.86, "then": second})
+	host.call("haul_in", "glass", a, 9.0, {"ahead": true, "dark": 1.0, "from": 0.72, "then": first})
 
 
 static func _lampstand(k: Kit, p: Vector3) -> void:

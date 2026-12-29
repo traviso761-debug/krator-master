@@ -172,6 +172,14 @@ List the signatures when you begin, with the comments over them:
 - What moves is not found by an outline's box: give `const LINES := {"id": ["NameOfTheMover"]}`.
 - What lies about must lie: `laid.gd` prints for every `LIES` row the height it should have been given:
   `python3 tools/harness.py lock --desc "<who>: laid" --lane auto --stall 5 -- godot --headless --path godot --script res://longsong/tools/laid.gd -- --zones=<a,b> --no-gi | grep LAID`
+- **What stands on an arc or a stair is reckoned, not typed.** Give a note an index of your own (`"left": 5`, `"clock": 2`) and write `static func placed(row: Dictionary) -> Dictionary`: what it returns (`p`, `toward`, `reach`, `box` ...) is laid
+  over the row. And `P.door` takes `"draw": func(kit, width, height)` for a leaf of your own, hinged at x 0 (the Neck's grilles).
+- **A door that is asked about shows its knocker, and its prompt, at its frame's +z side**: +z looks at whoever is to be stopped.
+- **A round wall is lit through its seams** by a lamp behind it (bright hairs on the wall opposite): a second skin inside the wall's thickness, whose seams are elsewhere.
+- **A landing is as thick as the first riser below it is high** (0.20), and a vault under a stair keeps clear of it: 0.40 under the line of a flight, 0.235 under a landing. Otherwise one sees treads through the ceiling, or in between.
+- A rail, a rope, a band runs in lengths: it stops short of every door, niche and thing on the wall. Ask `near(az)` once for all of them.
+- What is made by the hundred casts no shadow (`LsMats.variant(m, key, name, {"cast": false})`).
+- In GDScript `(rows[0] as PackedVector3Array).append(p)` works on a copy: fill the packed array first, put it into the list afterwards. And a loop over a plain array gives Variants: `for n: int in LEFT`.
 
 ## 10. How to work
 

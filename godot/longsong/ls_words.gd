@@ -31,7 +31,13 @@ static func book(id: String) -> Dictionary:
 ## a note stands at `p`, or at several places (`at`: then it is one note, told at each, with ids name#0, name#1 ...; `each`: a box for each of them)
 static func of(zone: String) -> Array:
 	var out: Array = []
-	for q: Dictionary in table(zone, "NOTES", []):
+	var b := builder(zone)
+	var where := b != null and b.get_script_method_list().any(func(f: Dictionary) -> bool: return f["name"] == "placed")
+	for row: Dictionary in table(zone, "NOTES", []):
+		var q := row
+		if where:      # (a builder that reckons where its things stand says so itself: static func placed(row) -> what is to be added to it)
+			q = row.duplicate()
+			q.merge(b.call("placed", row), true)
 		var ps: Array = q["at"] if q.has("at") else [q["p"]]
 		for i in ps.size():
 			var o := q.duplicate()

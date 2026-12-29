@@ -832,7 +832,10 @@ static func door(z: Variant, name: String, xf: Transform3D, w: float, h: float, 
 		var lw := w - 0.012 if one else w * 0.5 - 0.006
 		if s == 1:
 			q.push(Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
-		leaf(q, lw, h, {"full": w, "rise": 0.0 if one else o.get("rise", 0.0), "t": t, "key": o.get("key", "m.lacr"), "strap": o.get("strap", "m.brass"), "rails": o.get("rails", [0.10, 0.5, 0.86] if h > 1.6 else [0.14, 0.82]), "pull": o.get("pull", true)})
+		if o.has("draw"):      # (a leaf of one's own: func(kit, its width, its height), hinged at x 0)
+			(o["draw"] as Callable).call(q, lw, h)
+		else:
+			leaf(q, lw, h, {"full": w, "rise": 0.0 if one else o.get("rise", 0.0), "t": t, "key": o.get("key", "m.lacr"), "strap": o.get("strap", "m.brass"), "rails": o.get("rails", [0.10, 0.5, 0.86] if h > 1.6 else [0.14, 0.82]), "pull": o.get("pull", true)})
 		if s == 1:
 			q.pop()
 		q.sol_box(0.0 if s == 0 else -lw, 0.0, -t, lw if s == 0 else 0.0, h, t)

@@ -30,6 +30,11 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | letter holes; towels; pairs of glasses | 54; 19; 40 (the last has one glass) |
 | keys; locks | 108; 107 |
 | right-hand gloves on a string; cloaks wet to the knee | 31; 5 |
+| signs along the way down the Neck; places there are for them | 797, one a year; 800 |
+| things that people have put down in the Neck's niches | 13, in 13 niches; one niche is swept and empty |
+| shelves for a load on the way up | 16 |
+| the seven clocks beside the way down, and what each has lost by the next morning | the Stacks' first floor 1 second; the second 4 seconds; the third a minute and a half; the fourth 14 minutes; the Warden's Gate an hour and fifty; the Keepers' floor 5 hours; the last, below them, 16 hours |
+| hooks on the board "Who is below" | 36, in four rows of nine |
 | the Refectory's bowls to a sitting; sittings | 320; 3 |
 | drawers in the Catalogue | about forty thousand |
 | Brother Silence's vow; his portions | 61 years; 8 |
@@ -45,8 +50,9 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | 4 | `wrong`, `letter` | the Red Door; the letter that is for whoever finds it (LS-055) |
 | 5 | `vouched` | the weigh-house, or a keeper at the Warden's Gate |
 
-A broom in the bag (`carries("broom")`) opens rings 2 to 4 for as long as one carries it. `pan` is the pack of the day on one's back: from half past ten at
-night until two it opens everything between the wheel and the crown. `felt` is on when one wears the hall's overshoes.
+A broom in the bag (`carries("broom")`) opens rings 2 to 4 for as long as one carries it. `pan` is the pack of the day on one's back: it can be taken up between half past
+ten at night and two, opens everything as long as one has it, makes one slow, and is lifted off one's back at the first bell. `felt` is on when one wears the hall's
+overshoes; `widdershins` once one has gone round the wheels the wrong way; `one_grain` once one has held a hand into the falling sand; `signed` once one stands in the Register.
 
 ## 3. The Hall of Forty (`ls_z_hall.gd`)
 
@@ -108,3 +114,22 @@ night until two it opens everything between the wheel and the crown. `felt` is o
 - **Two pairs of ropes** across the way: the first (67.5 and 292.5) asks ring 2, the second (112.5 and 247.5) ring 3. The noon line comes over the south floor to the Red Door, where noon stands for about three weeks either side of midwinter.
 - The eighty-first wheel is always turning. Walking round the wrong way for some seconds sets the flag `widdershins`.
 - Two spiral stairs (118 west and east of south) up to the Upper Round.
+
+## 7. The Neck (`ls_z_neck.gd`)
+
+- **Two stairs that never meet**, one inside the other like the halves of a screw, round a well two metres and a half across in which the sand falls: sixty metres from the Assembly's floor to the cavern. One goes down by the one and comes
+  up by the other. Half a turn is three metres. At every third half turn both have a door, north and south: the four floors of the Stacks, the Warden's Gate, the Keepers' floor.
+- **The way down has no lamps.** It is lit by what comes through a window at every eighth of a turn out of the well, where lamps hang; so one goes from one patch of light to the next, and in each window falls the sand, slower at every turn.
+  Through a window and the one behind it one sees whoever is on the other stair.
+- **One gilt sign a year** along the wall of the way down, on a dark band at the height of the eyes, from the gate (the first) by way of the house and the barley to somebody (the seven hundred and ninety-seventh; that sign is nowhere else).
+  At the end a lamp, a tray of chalk and what has been suggested for this year. Three places are left.
+- **Thirteen niches** in which people have put down what they did not want to have with them farther down: spectacles; a top that is still spinning; a letter; a mirror on its face; a bone flute; a practice sword; a candle anybody may light;
+  a crutch; felt boots; a name tag; a bowl turned over; a white pebble. The last is swept and empty. *One comes up by the other stair.*
+- **Seven clocks**, all put right at five in the morning; the lower one hangs, the more it has lost by the next (the numbers are in the table). The Warden's Gate goes by the fifth.
+- **The way up is for whoever carries the day**: a lantern at every landing, a black rope of yak hair in iron rings, and sixteen stone shelves at the height of a pack, each with two hollows. Chalk strokes beside them.
+- **It goes down through what the house stands on**: lime, brick, chiselled granite, tuff, black rock, with a course of dressed stone at every change; in the last joint an iron wedge.
+- Grilles across both stairs below the second floor of the Stacks (ring 4) and below the Warden's Gate (ring 5), stools beside them; at the top a wall with one window between the stairs (red wool on this side, white on the other) and the board
+  of tags that says who is below.
+
+**The day, taken up again** (`ls_z_glass.gd`, `_take_up`): from half past ten a visitor may shoulder the sixth pack and climb: eight flights round the wheel, the double stair, the Neck, the trap, the Upper Round, the crown. Whoever would rather not
+walk all of it goes up behind the others, in five pieces. Poured in at the top, it is the deed `carried`.
