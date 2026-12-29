@@ -80,6 +80,21 @@ static var _pump_frame := -1
 static var _pump_us := 0
 
 
+## without a window only: wait for the tracked tasks to end before the main thread builds a great many meshes at once itself
+## (the same lists without a lock; a game begun in Erehwon, 2026-12-29). Nothing is joined: each task's owner still finds it done
+static func settle_headless(max_ms := 120000) -> void:
+	if DisplayServer.get_name() != "headless" or OS.get_thread_caller_id() != OS.get_main_thread_id():
+		return
+	_mx.lock()
+	var ids := _tracked.keys()
+	_mx.unlock()
+	var t0 := Time.get_ticks_msec()
+	for id: int in ids:
+		while not WorkerThreadPool.is_task_completed(id) and Time.get_ticks_msec() - t0 < max_ms:
+			RenderingServer.force_sync()
+			OS.delay_usec(POLL_USEC)
+
+
 static func pump(id: int) -> bool:
 	if WorkerThreadPool.is_task_completed(id):
 		return true

@@ -16,6 +16,7 @@ extends Node3D
 
 const KParty := preload("res://krator/party/kparty.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
+const KWorkers := preload("res://krator/kworkers.gd")
 const KPartyCombat := preload("res://krator/party/kparty_combat.gd")
 const KPartyLaw := preload("res://krator/party/kparty_law.gd")
 const KCaptives := preload("res://krator/party/kcaptives.gd")
@@ -925,6 +926,7 @@ func spot_world(sp: Dictionary) -> Array:
 func start_game(rec: Dictionary) -> void:
 	game = rec
 	# the town she is in is up before she is stood in it (else it would come up round her)
+	KWorkers.settle_headless()
 	for k: String in ["erehwon_mount", "longsong_mount"]:
 		var mt: Variant = scene.get(k)
 		if mt is RefCounted and float((mt as RefCounted).call("distance_to", (scene.get("walker") as Node3D).global_position)) < 900.0:
