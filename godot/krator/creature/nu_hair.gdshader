@@ -25,7 +25,7 @@ varying vec2 round_;
 vec3 line(vec3 d, float y, float L, float out_, float curl, float ph) {
 	float e = 1.0 - exp(-y * 5.0);
 	vec3 c = d * R * 0.95 + d * R * out_ * e;
-	c.y -= L * pow(y, 1.12);
+	c.y -= L * pow(max(y, 0.0), 1.12);
 	c.xz *= mix(1.0, 1.0 - gather, smoothstep(0.05, 1.0, y));
 	float a = sway * R * 0.16 * y * y;
 	float s1 = sin(t * 0.63 - y * 4.2 + ph), s2 = sin(t * 0.47 - y * 3.1 + ph * 1.7 + 1.3), s3 = sin(t * 1.55 - y * 11.0 + ph * 3.1);

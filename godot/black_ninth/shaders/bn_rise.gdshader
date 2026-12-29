@@ -20,7 +20,7 @@ void vertex() {
 	float bead = 0.0;
 	for (int j = 0; j < 4; j++) {
 		float c = fract(s * 0.22 + float(j) * 0.25 + h(float(j)) * 0.1);
-		bead += exp(-pow((y - c) / 0.055, 2.0)) * (0.55 + 0.45 * h(float(j) + 7.0));
+		bead += exp(-(y - c) * (y - c) / (0.055 * 0.055)) * (0.55 + 0.45 * h(float(j) + 7.0));
 	}
 	float neck = 0.055 + 0.62 * exp(-y * 13.0) + 0.30 * exp(-(1.0 - y) * 9.0);
 	float r = neck + 0.10 * bead * smoothstep(0.0, 0.2, y) + 0.010 * sin(a * 3.0 + y * 21.0 - s * 7.0);

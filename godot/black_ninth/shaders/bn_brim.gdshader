@@ -20,6 +20,6 @@ void fragment() {
 	float c = (1.0 - smoothstep(near, far, l)) * smoothstep(steep.x, steep.y, d.y / l);
 	ALBEDO = col;
 	ROUGHNESS = 0.05;
-	SPECULAR = 0.42;
 	ALPHA = 1.0 - (1.0 - least) * c;
+	SPECULAR = 0.42 * smoothstep(0.62, 0.97, ALPHA);      // (the lamps stand in it where it is full; where one sees the stair through it they were pale smears on the treads)
 }

@@ -86,7 +86,7 @@ void fragment() {
 					float k = 0.78 + 0.55 * gn(at * 2.1 + 7.0) + 0.35 * gn(at * 8.7);
 					k *= mix(0.35, 1.0, smoothstep(0.003, 0.016, joint));
 					k *= at.y > edge ? 0.42 : mix(0.50, 1.0, smoothstep(0.0, 0.17, edge - at.y));      // (its riser, for whoever looks up at it from the water; or the tread, darker at the back)
-					k *= 1.0 + 0.8 * exp(-pow((on - 0.022) / 0.024, 2.0));      // (and worn pale where they stand)
+					k *= 1.0 + 0.8 * exp(-(on - 0.022) * (on - 0.022) / (0.024 * 0.024));      // (and worn pale where they stand)
 					vec3 up = stair_by.xyz - vec3(at.x, wp.y - dd, at.y);
 					float away = length(up);
 					float to = 1.0 - pow(min(away / stair_by.w, 1.0), 4.0);

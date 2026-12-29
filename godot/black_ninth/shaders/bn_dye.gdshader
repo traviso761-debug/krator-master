@@ -51,7 +51,8 @@ void fragment() {
 			float an = h1(vec2(n, float(i) + 3.0)) * 6.283;
 			c = vec2(cos(an), sin(an)) * (0.12 + 0.46 * h1(vec2(n, 8.0)));
 			float rr = length(UV - c);
-			float w = sin((rr - ph * 0.30) * 52.0) * exp(-pow((rr - ph * 0.30) * 6.5, 2.0)) * exp(-ph * 0.9);
+			float at = rr - ph * 0.30;
+			float w = sin(at * 52.0) * exp(-at * at * 42.25) * exp(-ph * 0.9);
 			g += (UV - c) / max(rr, 0.01) * w * 0.34;
 		}
 		if (stir > 0.0) {

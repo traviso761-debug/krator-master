@@ -36,7 +36,9 @@ vec3 bump(vec3 p, vec3 n, float h) {
 	vec3 dx = dFdx(p), dy = dFdy(p);
 	vec3 r1 = cross(dy, n), r2 = cross(n, dx);
 	float det = dot(dx, r1);
-	return normalize(abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2));
+	vec3 b = abs(det) * n - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
+	float l = dot(b, b);
+	return l > 1e-26 && l < 1e26 ? b * inversesqrt(l) : n;      // (nothing at all, or without end, where it is seen upon its edge: that has no direction)
 }
 
 void vertex() {

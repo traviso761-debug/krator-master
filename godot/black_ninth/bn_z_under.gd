@@ -1251,6 +1251,7 @@ static func _lantern(z: Node3D, k: Kit, H: float) -> void:
 		k.bx("n.iron", c.x + s - 0.022, top - 0.09, c.y - 1.15, c.x + s + 0.022, top - 0.04, c.y + 1.15, 0.0, "ns")
 		k.bx("n.iron", c.x - 1.15, top - 0.09, c.y + s - 0.022, c.x + 1.15, top - 0.04, c.y + s + 0.022, 0.0, "ew")
 	var gut: ShaderMaterial = (z.get("mats") as Object).call("mat", "p.gut")
+	gut.set_shader_parameter("skin", Vector3.ONE * 0.004)      # (what shines in it is the sky, here and over the forge: no lamp under it makes it white)
 	((z.get("host") as Node).get("by_sun") as Array).append([gut, "energy", 1.6, 0.10])
 	var day: Light3D = z.call("spot", W(c.x, H + 2.45, c.y), W(c.x, 0.0, c.y), Color(0.80, 0.88, 1.0), 10.0, 17.0, 19.0, {"fog": 0.25, "spec": 0.25, "att": 0.5, "edge": 0.5})
 	z.call("lit", day, "day")

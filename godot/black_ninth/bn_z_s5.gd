@@ -1321,7 +1321,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	k.pop()
 	z.call("spot", W(X3 - 0.34, LANDY + 1.80, LANDZ - 0.42), W(7.45, LANDY + 1.05, LANDZ - 3.0), FIRE, 4.2, 6.6, 44.0, {"shadow": true, "spec": 0.15, "fog": 0.08, "att": 0.7, "edge": 0.6, "name": "Steps5"})
 	z.call("omni", W((X2 + X3) * 0.5, 5.60, HEADZ + 0.50), Color(0.24, 0.42, 1.0), 0.95, 3.2, {"shadow": false, "nogi": true, "spec": 0.10, "fog": 0.05, "att": 0.9, "name": "Blue5"})
-	z.call("bounce", W(-0.9, 2.65, 1.45), W(22.0, 5.5, 22.0), {"energy": 0.5, "without": ["flame", "p.bone", "p.oil"]})      # (the room, and the stair behind its glass)
+	z.call("bounce", W(-0.9, 2.65, 1.45), W(22.0, 5.5, 22.0), {"energy": 0.14, "without": ["flame", "p.bone", "p.oil"]})      # (the room, and the stair behind its glass. At its full strength two hundred people stood in a lit shop: they are to come out of the dark)
 	z.call("probe", W(-1.4, 2.45, 0), W(15.6, 5.0, 18.6), {"off": W(6.2, -0.9, 1.0), "interior": true})
 
 

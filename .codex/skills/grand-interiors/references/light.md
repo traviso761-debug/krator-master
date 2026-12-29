@@ -64,6 +64,12 @@ What to do, and where it is done:
    it is tuned to an accident.
 6. A lamp that shines for five others burns the wall it hangs on (the volume keeps eight bits a colour). `sanctum/tools/bounces.gd` finds, for all zones together, how many lamps
    each can let bounce for itself, and names those that change at every frame: for each of them the engine reckons its whole box anew.
+7. Of each lot the *strongest* lamp should be the one that shines for the others (`Light.strongest`, off in the Sanctum, whose rooms were tuned without it). The most central one was,
+   once, a wick between great lanterns: it shone for thirty-six of its kind and left a white stain on its wall.
+8. **An area lamp counts with its size**: energy x width x height. One long lamp along a wall burns the volume by itself, and the polished floor before it shows a pale pool. Three or four small
+   ones in its place in the bake, or none (`"nogi": true`) and a neighbour that carries its share.
+9. **What a shadow is to be seen on takes next to nothing of the thrown-back light.** A man's shadow on a silk screen was gone (175 of 255 beside 137) as soon as the room had an honest bounce. The
+   cloth's shader says it alone: `AO = 0.1; AO_LIGHT_AFFECT = 0.0;` dims ambient and bounce and leaves the lamp behind the man as it is.
 
 ## How large a box is, and to which boxes a wall listens
 
@@ -84,6 +90,10 @@ So: one box a room, or two long ones for a cross or a ring, each at its true siz
 in the builder's first lines); and somebody who chooses. `black_ninth/bn_bounce.gd` lights before every picture the box of the room one stands in, then the nearest, two at most to a mesh, six in
 all, and none that reaches into a room where another is at home. `sanctum/tools/cut_rooms.gd` says what each box really covers, what it reaches into and which rooms lie in none; the walk test
 (`--part=bounce`) stands in every room and asks whether its own light is lit and nobody else's. Eight rooms had no bounced light at all, and no picture had said so: they were dark rooms in a dark house.
+
+**A black ceiling over a rank of lamps wants the lamps' own light, and enough reach.** What a hundred wicks throw up is one long area lamp just over them, facing up, without shine and out of the bake; its
+range must be half as long again as the way to the ceiling, or it changes nothing at all and one takes it for too weak. And a shelf or a band that stands out over a row of lamps shades all that is above it: hang the
+lamps on arms before it, or let some light back into the shadow (`shadow_opacity` 0.8).
 
 **A leak that is stopped leaves a room dark.** The library had been lit through its ceiling by the lamps of the storey above. Look at every room again afterwards, and give those a lamp.
 

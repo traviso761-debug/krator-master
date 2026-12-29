@@ -245,10 +245,11 @@ static func _shutters(z: Node3D, k: Kit, xf: Transform3D, w: float, h: float, le
 	k.push(xf)
 	O.frame(k, w, h, {"hue": "violet", "y": 0.0, "hood": true, "cloth": false})
 	var d := 3.05
+	var wq := w * 0.5 + 0.004      # (as wide as the wall's own reveal it goes on from, and a hair more: where they lap both were in one plane)
 	for s: float in [-1.0, 1.0]:
-		k.quad("n.rub", W(s * w * 0.5, 0, -0.48), W(s * w * 0.5, 0, -d), W(s * w * 0.5, h, -d), W(s * w * 0.5, h, -0.48), W(-s, 0, 0))
-	k.quad("n.rub", W(-w * 0.5, 0, -0.48), W(w * 0.5, 0, -0.48), W(w * 0.5, 0, -d), W(-w * 0.5, 0, -d), Vector3.UP)
-	k.quad("n.rub", W(-w * 0.5, h, -0.48), W(w * 0.5, h, -0.48), W(w * 0.5, h, -d), W(-w * 0.5, h, -d), Vector3.DOWN)
+		k.quad("n.rub", W(s * wq, -0.004, -0.48), W(s * wq, -0.004, -d), W(s * wq, h + 0.004, -d), W(s * wq, h + 0.004, -0.48), W(-s, 0, 0))
+	k.quad("n.rub", W(-wq, -0.004, -0.48), W(wq, -0.004, -0.48), W(wq, -0.004, -d), W(-wq, -0.004, -d), Vector3.UP)
+	k.quad("n.rub", W(-wq, h + 0.004, -0.48), W(wq, h + 0.004, -0.48), W(wq, h + 0.004, -d), W(-wq, h + 0.004, -d), Vector3.DOWN)
 	for j in 4:      # iron bars: one can see out, and that is all
 		var x := w * ((j + 0.5) / 4.0 - 0.5)
 		k.tube("n.iron", PackedVector3Array([W(x, -0.02, -1.4), W(x, h + 0.02, -1.4)]), 0.014, 7)
@@ -751,7 +752,7 @@ static func _stair(z: Node3D, k: Kit) -> void:
 # ------------------------------------------------------------------ light: two fires, and what comes through the silk
 static func _light(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
-		z.call("omni", W(s * 2.55, 1.42, -0.55), FIRE, 4.6, 11.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.30, "spec": 0.12})
+		z.call("omni", W(s * 2.55, 1.42, -0.55), FIRE, 4.6, 11.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.30, "spec": 0.02})
 	# white, from the room above, on the stair
 	z.call("area", W(0, 6.85, -5.2), Vector3.DOWN, 1.7, 4.4, Color(1.0, 0.98, 0.94), 0.55, 7.0, {"spec": 0.0, "fog": 0.2})
 	# the white room above, coming down its own stair: the way on is the one thing back here that is lit from the top

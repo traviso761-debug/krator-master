@@ -881,6 +881,9 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# the butter: ranks of small flames, one lamp for each rank
 	for q: Array in [[Vector3(-10.9, 1.5, 28.0), 1.0], [Vector3(10.9, 1.5, 28.0), 1.0], [Vector3(-6.2, 1.5, 29.2), 0.9], [Vector3(6.2, 1.5, 29.2), 0.9], [Vector3(-10.9, 1.7, 0.0), 1.2], [Vector3(10.9, 1.7, 0.0), 1.2]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.5, {"fog": 0.35, "spec": 0.4, "att": 1.3})
+	# (and what the two long ranks beside him throw up: the painted ceiling over them came down as two black wings, and it is ten metres above the flames)
+	for sx: float in [-1.0, 1.0]:
+		z.call("area", Vector3(sx * 10.7, 1.95, 0.0), Vector3(-sx * 0.10, 1.0, -0.10).normalized(), 1.0, 3.2, Color(1.0, 0.60, 0.28), 1.3, 17.0, {"att": 0.8, "spec": 0.0, "fog": 0.0, "name": "RankUp", "nogi": true})
 	for q: Array in [[Vector3(-7.25, 4.25, 13.6), 1.7, 8.5], [Vector3(12.0, 4.25, 13.6), 1.7, 8.5], [Vector3(-3.6, 4.3, 29.3), 0.6, 5.0], [Vector3(3.6, 4.3, 29.3), 0.6, 5.0]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], q[2], {"fog": 0.3, "spec": 0.4})
 	# a lamp at the foot of each column on the side of the aisle, two before each lion, one in each corner: black needs a floor to stand on

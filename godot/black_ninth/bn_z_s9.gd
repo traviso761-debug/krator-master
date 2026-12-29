@@ -786,7 +786,7 @@ static func _seat(z: Node3D, k: Kit) -> void:
 	k.sol_box(-0.80, 0.10, -0.70, 0.80, SEAT_Y - 0.02, 0.70)
 	k.sol_box(-0.80, 0.30, -0.70, 0.80, 0.80, -0.62)
 	# the silk: one width of what the Sultan's bed is hung with, bleached; two posts, two bars, nine loops
-	var silk := BnMats.variant(m, "h.khal", "h.lord", {"size": V(1.64, 1.98), "figs": V(1.4, 3.4), "fig_k": 0.36, "fig_sat": 0.45, "tint": Vector3(0.72, 0.60, 0.40), "back": 0.95, "sway": 0.006, "sheen": 0.3, "edge_w": 0.020, "edge": Vector3(0.45, 0.28, 0.09)})
+	var silk := BnMats.variant(m, "h.khal", "h.lord", {"size": V(1.64, 1.98), "figs": V(1.4, 3.4), "fig_k": 0.36, "fig_sat": 0.45, "tint": Vector3(0.72, 0.60, 0.40), "back": 0.95, "thrown": 0.10, "sway": 0.006, "sheen": 0.3, "edge_w": 0.020, "edge": Vector3(0.45, 0.28, 0.09)})
 	for s: float in [-1.0, 1.0]:
 		k.bx("n.lac", s * 0.90 - 0.028, 0.0, -0.848, s * 0.90 + 0.028, 2.64, -0.792, 0.008, "b")
 		k.bx("n.gilt", s * 0.90 - 0.010, 0.10, -0.852, s * 0.90 + 0.010, 2.56, -0.788, 0.0, "tb")

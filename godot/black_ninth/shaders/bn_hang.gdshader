@@ -24,6 +24,7 @@ uniform float sway = 0.05;
 uniform float held = 0.0;
 uniform float back = 0.12;
 uniform float sheen = 0.8;
+uniform float thrown = 1.0;             // how much it takes of the light the room throws back: next to none, where somebody's shadow is to be seen on it
 uniform float gusts = 0.0;
 uniform bool hem_all = false;           // the line runs round the foot as well (a tab of cloth, cut to a point)
 instance uniform float stir = 1.0;
@@ -87,6 +88,8 @@ void fragment() {
 	ROUGHNESS = mix(0.86, 0.45, metal);
 	SPECULAR = 0.25;
 	BACKLIGHT = c * back;
+	AO = thrown;
+	AO_LIGHT_AFFECT = 0.0;
 	NORMAL_MAP = texture(nrm, m / tile).rgb;
 	NORMAL_MAP_DEPTH = 0.6;
 }

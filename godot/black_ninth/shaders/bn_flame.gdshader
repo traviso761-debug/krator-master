@@ -53,7 +53,7 @@ void fragment() {
 	float n3 = vn(vec2(x * 7.6 * tongues + 5.3, y * 7.5 - t * 5.2));
 	x += (n1 * 0.55 + n2 * 0.30) * wild * smoothstep(0.05, 0.9, y);
 	// a drop: round at its foot, broadest at a fifth of its height, and drawn out to a point
-	float w = 1.62 * pow(y + 0.004, 0.46) * pow(1.0 - y, mix(1.05, 0.72, wild)) * mix(0.62, 0.86, wild);
+	float w = 1.62 * pow(max(y, 0.0) + 0.004, 0.46) * pow(max(1.0 - y, 0.0), mix(1.05, 0.72, wild)) * mix(0.62, 0.86, wild);
 	float r = x / max(w, 0.015);
 	float f = 1.0 - r * r - mix(0.10, 0.55, wild) * y * y;
 	f += (n1 * 1.5 + n2 * 0.95 + n3 * 0.45) * mix(0.10 * y, 0.25 + 1.15 * y, wild);

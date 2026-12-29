@@ -117,6 +117,15 @@ static func build(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ the white box
+## one turned on the lathe, from the foot rail to the line under the hand rail (part)
+static func _baluster(k: Kit, ninth: bool) -> String:
+	var nm := "bal8n" if ninth else "bal8"
+	if not k.has_part(nm):
+		k.part(nm, 60.0).lathe("n.lac" if ninth else "n.white", PackedVector2Array([V(0.027, 0.0), V(0.027, 0.024), V(0.017, 0.032), V(0.021, 0.052), V(0.014, 0.078), V(0.027, 0.150), V(0.034, 0.225),
+			V(0.030, 0.310), V(0.019, 0.440), V(0.013, 0.565), V(0.013, 0.596), V(0.023, 0.608), V(0.023, 0.622), V(0.013, 0.634), V(0.021, 0.684), V(0.018, 0.716)]), 12)
+	return nm
+
+
 static func _floor(z: Node3D, k: Kit) -> void:
 	var well := rect(WELL[0], WELL[1], WELL[2], WELL[3])
 	var disc := BnPlan.ngon(72, DR + 0.007, 0.0, DISC)
@@ -132,9 +141,13 @@ static func _floor(z: Node3D, k: Kit) -> void:
 	k.quad("n.white", W(-0.9, -0.62, -7.5), W(0.9, -0.62, -7.5), W(0.9, 0, -7.5), W(-0.9, 0, -7.5), Vector3.BACK)
 	for s: float in [-1.0, 1.0]:
 		k.quad("n.white", W(s * 0.9, -0.62, -7.5), W(s * 0.9, -0.62, -2.9), W(s * 0.9, 0, -2.9), W(s * 0.9, 0, -7.5), W(-s, 0, 0))
-	# round it a rail, white, with nothing on it to hold on to
-	O.rail(k, V(-1.20, -2.60), V(-1.20, -7.60), 0.0, {"key": "n.white", "fill": "x.white", "h": 1.0, "line": "n.lac", "bud": "n.white"})
-	O.rail(k, V(1.20, -7.60), V(1.20, -2.60), 0.0, {"key": "n.white", "fill": "x.white", "h": 1.0, "line": "n.lac", "bud": "n.white"})
+	# round it a rail, white, with nothing on it to hold on to: turned balusters, nine to a bay, and the ninth of them in ink (pierced work before the dark of the stair was a row of
+	# crosses, the one thing in the room that read as a sign)
+	O.rail(k, V(-1.20, -2.60), V(-1.20, -7.60), 0.0, {"key": "n.white", "fill": "", "h": 1.0, "line": "n.lac", "bud": "n.white"})
+	O.rail(k, V(1.20, -7.60), V(1.20, -2.60), 0.0, {"key": "n.white", "fill": "", "h": 1.0, "line": "n.lac", "bud": "n.white"})
+	for s: float in [-1.0, 1.0]:
+		for j in 27:
+			k.put(_baluster(k, j % 9 == 8), k.at(W(s * 1.20, 0.165, -2.60 - 0.075 - 5.0 / 3.0 * float(j / 9) - (5.0 / 3.0 - 0.15) * (float(j % 9) + 0.5) / 9.0)))
 	k.sol_box(-1.25, 0.0, -7.7, 1.25, 1.0, -7.5)
 	# a hair of ink all round the room, a foot from the wall: the hand of whoever drew it
 	k.band("n.lac", rect(-7.30, -7.30, 7.30, 7.30), rect(-7.288, -7.288, 7.288, 7.288), 0.004)
@@ -573,6 +586,8 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	# ... and what comes through the paper, which is white and has no lamp: along the floor, and up the boards across from it
 	z.call("area", W(x1 - 0.05, 1.12, -4.80), W(-1, 0, 0), 0.90, 2.05, Color(1.0, 0.985, 0.95), 1.2, 4.6, {"spec": 0.0, "fog": 0.0, "att": 0.6, "nogi": true})
 	z.call("lights_too", z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 2.8, 5.5, {"fog": 0.0, "spec": 0.12, "att": 1.1, "shadow": true, "cube": true, "casts": Kit.STANDS}), ["s9"])
+	# (the same once more for the stair alone: here one's eye is that of the white room, half shut, and what does for the cupboard is nothing on these boards)
+	z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 4.4, 5.8, {"nogi": true, "fog": 0.0, "spec": 0.0, "att": 0.9, "shadow": true, "cube": true, "casts": Kit.STANDS, "name": "Head8"})
 
 
 ## a broom as they are here: no stick, but reeds as long as an arm and a half, bound in three places into a grip, and sewn out flat into a fan (part; it stands on the fan, its flat to +z)
@@ -671,7 +686,7 @@ static func _watch(z: Node3D, k: Kit, x1: float) -> void:
 	k.lathe("n.gilt2", PackedVector2Array([V(0.076, 0.007), V(0.087, 0.007), V(0.087, 0.012), V(0.082, 0.018), V(0.078, 0.018)]), 32)
 	k.pop()
 	k.pop()
-	z.call("omni", W(x1 - 0.32, MIDDLE + 1.46, -0.05), Color(1.0, 0.78, 0.52), 1.15, 3.4, {"shadow": true, "fog": 0.0, "spec": 0.1, "att": 1.0})
+	z.call("omni", W(x1 - 0.32, MIDDLE + 1.46, -0.05), Color(1.0, 0.78, 0.52), 6.0, 5.6, {"shadow": true, "fog": 0.0, "spec": 0.1, "att": 1.0})
 
 
 # ------------------------------------------------------------------ light: from everywhere, so that there is no shadow

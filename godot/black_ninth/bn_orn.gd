@@ -934,7 +934,8 @@ static func rail(k: Kit, a: Vector2, b: Vector2, y: float, o := {}) -> void:
 	k.bx(o.get("key", "n.lac"), 0.0, h - 0.10, -0.045, L, h - 0.02, 0.045, 0.01)
 	k.bx(o.get("line", "n.giltb"), 0.0, h - 0.125, -0.02, L, h - 0.105, 0.02)
 	k.bx(o.get("key", "n.lac"), 0.0, 0.10, -0.035, L, 0.17, 0.035, 0.006)
-	k.quad(o.get("fill", "x.step"), Vector3(0, 0.17, 0), Vector3(L, 0.17, 0), Vector3(L, h - 0.12, 0), Vector3(0, h - 0.12, 0), Vector3.BACK)
+	if o.get("fill", "x.step") != "":      # (none: whoever asks for it puts balusters there)
+		k.quad(o.get("fill", "x.step"), Vector3(0, 0.17, 0), Vector3(L, 0.17, 0), Vector3(L, h - 0.12, 0), Vector3(0, h - 0.12, 0), Vector3.BACK)
 	k.sol_box(0.0, 0.0, -0.06, L, h, 0.06)
 	k.pop()
 

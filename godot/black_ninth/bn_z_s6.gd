@@ -184,6 +184,7 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "n.lac", "n.lac6", {"tint": "5a78c4", "gain": 5.0, "sat": 0.0, "spec": 0.35})      # (their black has blue in it: under this ceiling the common one is a hole wherever no lamp stands in it)
 	BnMats.variant(m, "c.wool", "c.hem6", {"tint": "7e8498"})
 	BnMats.variant(m, "c.black", "c.fold6", {"tint": "8c98b8", "gain": 2.6, "sat": 0.0, "spec": 0.22})
+	BnMats.variant(m, "n.tooth", "n.horn6", {"tint": "a07a4c", "gain": 0.9, "sat": 0.9, "tile": 0.7, "calm": 0.0, "nscale": 0.5, "macro_k": 0.35, "spec": 0.35})      # (a ram's: black ones were a bear's ears from across the room)
 	BnMats.variant(m, "n.reed", "n.mat6", {"tint": "a09a8c", "gain": 0.85, "sat": 0.35, "tile": 0.50})
 	BnMats.variant(m, "c.silk", "c.pillow6", {"tint": "b8b6ac", "gain": 0.80, "sat": 0.2, "tile": 0.50, "nscale": 0.6, "rough_mul": 1.0, "rough_add": 0.12, "spec": 0.14, "macro_k": 0.15})      # (raw silk, unprinted: canvas has patches on it, and one saw the same patch six times)
 	BnMats.page(m, "ticket6", V(0.15, 0.34), 7, 617, {})

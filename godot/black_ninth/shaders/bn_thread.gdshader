@@ -48,13 +48,13 @@ void vertex() {
 	float go = fract(beat);
 	float is = step(1.0 - 0.16 * dreams, h(floor(beat) + own * 91.0)) * (1.0 - slack);
 	float at = go * 3.4;
-	float near = is * exp(-pow((whole - at) / 0.026, 2.0)) * step(at, 1.1);
+	float near = is * exp(-(whole - at) * (whole - at) / (0.026 * 0.026)) * step(at, 1.1);
 	float tail = is * step(whole, at) * exp(-(at - whole) * 7.0) * step(at, 1.9);
 	float am = 0.004 * near + 0.0022 * tail + 0.0030 * shake;
 	if (abs(own - plucked.x) < 0.0005) {
 		am += 0.016 * exp(-plucked.y * 1.5);
 		float pa = plucked.y * 0.55;
-		near += exp(-pow((whole - pa) / 0.045, 2.0)) * 1.4;
+		near += exp(-(whole - pa) * (whole - pa) / (0.045 * 0.045)) * 1.4;
 	}
 	p += (s1 * sin(t * 61.0 + own * 40.0) + s2 * cos(t * 53.0 + own * 70.0)) * am * bow;
 	vec3 v = (VIEW_MATRIX * vec4(p, 1.0)).xyz;
@@ -91,5 +91,6 @@ void light() {
 	vec3 L = LIGHT_COLOR * ATTENUATION;
 	L /= 1.0 + 2.6 * max(L.r, max(L.g, L.b));      // (they pass within a hand of the lamps: black thread, all the same)
 	SPECULAR_LIGHT += L * s * (1.0 - white);
-	DIFFUSE_LIGHT += L * white * sqrt(max(0.0, 1.0 - pow(dot(normalize(T), LIGHT), 2.0))) * 0.5;
+	float tl = dot(normalize(T), LIGHT);
+	DIFFUSE_LIGHT += L * white * sqrt(max(0.0, 1.0 - tl * tl)) * 0.5;
 }

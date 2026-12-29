@@ -973,7 +973,7 @@ static func _light(z: Node3D) -> void:
 	if not ((z.get("host") as Node).get("its_builders") as Dictionary).has("mouth"):
 		z.call("area", Vector3(0, 3.4, -23.6), Vector3(0, 0, 1), 8.6, 6.4, Color(1.0, 0.16, 0.07), 0.9, 12.0, {"fog": 0.6, "spec": 0.0})
 	# (each as large as the engine makes it, 9.4 m being an eighth of 75.2: out beyond the walls there is nothing but rock. The last is the hollow pillar's)
-	z.call("bounce", Vector3(19.7, 4.1, -8.7), Vector3(9.4, 9.4, 75.2), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_256})
+	z.call("bounce", Vector3(19.7, 4.1, -8.7), Vector3(9.4, 9.4, 75.2), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "sub": VoxelGI.SUBDIV_256})
 	z.call("bounce", Vector3(-19.7, 4.1, -8.7), Vector3(9.4, 9.4, 75.2), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_256})
 	z.call("bounce", Vector3(-12.8, 4.1, -19.6), Vector3(75.2, 9.4, 9.4), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_256})
 	z.call("bounce", Vector3(-9.9, -1.1, -9.9), Vector3(4.0, 32.0, 4.0), {"alone": true, "energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_128})

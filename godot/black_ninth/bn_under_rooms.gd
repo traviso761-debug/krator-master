@@ -1531,6 +1531,10 @@ static func _hearth(z: Node3D, k: Kit, host: Node, c: Vector2) -> void:
 	k.sol_cyl(W(c.x, 2.22, c.y), 1.3, 2.0)
 	var fire: OmniLight3D = z.call("omni", W(c.x, 1.45, c.y), FIRE, 13.0, 19.0, {"fog": 0.22, "spec": 0.3, "shadow": true, "cube": true, "att": 1.0, "size": 0.10, "casts": 0xFFFFF})
 	var glow: OmniLight3D = z.call("omni", W(c.x, 2.62, c.y), Color(1.0, 0.56, 0.28), 3.0, 3.0, {"fog": 0.0, "spec": 0.1})
+	# (the bell keeps the fire from seven metres of ceiling, and that was a hole. But round the pipe its crown does not close, and a little of the fire climbs out there, onto the
+	# two beams that carry it and the boards round the grating)
+	const CROWN := 5.0
+	var crown: SpotLight3D = z.call("spot", W(c.x, 4.15, c.y), W(c.x, 5.6, c.y), FIRE, CROWN, 9.0, 82.0, {"fog": 0.0, "spec": 0.05, "att": 0.6, "edge": 0.5, "nogi": true, "name": "BellCrown"})
 	# (the great door's leaves are the court's, and the fire does not reach them; let into the court, its shadow would be drawn anew for everybody who walks there: so its light on them is a lamp of its own, for them alone)
 	var on_door: OmniLight3D = z.call("lights_too", z.call("omni", W(c.x, 1.9, 79.9), FIRE, 6.0, 5.0, {"fog": 0.0, "spec": 0.0, "att": 1.0, "nogi": true}), ["court"])
 	on_door.light_cull_mask &= ~int(z.call("layers"))
@@ -1540,7 +1544,8 @@ static func _hearth(z: Node3D, k: Kit, host: Node, c: Vector2) -> void:
 		var t := Time.get_ticks_msec() * 0.001
 		var flick := 1.0 + 0.05 * sin(t * 9.0) + 0.04 * sin(t * 13.7 + 1.0) + 0.03 * sin(t * 23.0)
 		fire.light_energy = 13.0 * flick * (1.0 + 0.85 * float(up["e"]))
-		glow.light_energy = 3.0 * flick * (1.0 + 0.9 * float(up["e"])))
+		glow.light_energy = 3.0 * flick * (1.0 + 0.9 * float(up["e"]))
+		crown.light_energy = CROWN * flick * (1.0 + 0.9 * float(up["e"])))
 	# the bellows: two boards, a hide, a pole to pull
 	var b := W(c.x - 2.95, 0.0, c.y + 0.0)
 	k.push(k.at(b))

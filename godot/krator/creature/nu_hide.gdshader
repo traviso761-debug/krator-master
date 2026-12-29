@@ -94,7 +94,12 @@ void fragment() {
 	float k = nscale * mix(0.35, 1.0, what.b);
 	// (the hide's little normal is laid over the drawn one by the surface's own two ways)
 	vec3 n = normalize(NORMAL);
-	vec3 u = normalize(dFdx(VERTEX) - n * dot(dFdx(VERTEX), n));
+	vec3 u = dFdx(VERTEX);
+	u -= n * dot(u, n);
+	// (where the hide is seen upon its edge there is no way across it, or one longer than a number can hold: normalized, that is not a number, and the glow made a white sun
+	// round the one point that had it, as wide as the creature's eye)
+	float ul = dot(u, u);
+	u = ul > 1e-14 && ul < 1e14 ? u * inversesqrt(ul) : normalize(cross(n, abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
 	vec3 v = cross(n, u);
 	NORMAL = normalize(n + (u * m.x + v * m.y) * k);
 	float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);

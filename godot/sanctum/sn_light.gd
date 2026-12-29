@@ -218,10 +218,10 @@ static func true_bounds(z: Node3D, g: Dictionary) -> AABB:
 ## room's name would be taken for good by the next run that can draw, which then has no bounced light at all and does not say so. So none is baked there,
 ## and an empty one that lies in the store counts as none
 static func bake(z: Node3D, force := false) -> String:
-	if (z.get("gi_spec") as Dictionary).is_empty() or RenderingServer.get_rendering_device() == null:
+	if RenderingServer.get_rendering_device() == null:
 		return ""
-	var how := _box(z, z.get("gi_spec"), 0, force)
-	var more: Array = z.get("gi_more")
+	var how := "" if (z.get("gi_spec") as Dictionary).is_empty() else _box(z, z.get("gi_spec"), 0, force)
+	var more: Array = z.get("gi_more")      # (also where nobody said which is the first)
 	for i in more.size():
 		how = _box(z, more[i], i + 1, force)
 	return how
@@ -288,7 +288,17 @@ static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
 			mi.material_override = mats.call("gi", str(b[2]))
 			z.add_child(mi)
 			tmp.append(mi)
+		# "once": the engine asks every visible MultiMesh for its copies by itself, whatever its gi_mode says, and takes its shader for white (4.7.2): beside its stand-in every
+		# repeated part stood in the volume a second time, chalk white, and also those that `_burnt` had left out. So they are hidden while it bakes. Only where a room asks for it:
+		# the others were lit with that white in them
+		var once: Array = []
+		if g.get("once", false):
+			once = z.find_children("*", "MultiMeshInstance3D", true, false).filter(func(c: Node) -> bool: return (c as Node3D).visible)
+		for c: Node in once:
+			(c as Node3D).visible = false
 		v.bake(z, false)
+		for c: Node in once:
+			(c as Node3D).visible = true
 		for c: Node in hid:
 			(c as MeshInstance3D).material_override = null
 		for c: Node in tmp:
