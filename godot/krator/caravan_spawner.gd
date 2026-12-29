@@ -13,6 +13,7 @@ class_name KratorCaravanSpawner
 extends Node3D
 
 ## how a trailer moves behind its beast: an axle on a drawbar, no sideways slip (krator/wheeled.gd)
+const KBeast := preload("res://krator/kbeast.gd")
 const KWheeled := preload("res://krator/wheeled.gd")
 
 const FAUNA_PACK_CORE := "res://data/vehicles/fauna_rigged.glb"
@@ -1964,7 +1965,8 @@ func _advance_beast_anim(beast: Dictionary, speed_mps: float, dt: float) -> void
 	elif not ap.is_playing() and target_clip != "" and ap.has_animation(target_clip):
 		ap.play(target_clip)
 		beast["current_clip"] = target_clip
-	var stride := maxf(0.25, float(beast.get("stride_mps", 1.4)))
+	# (the ground its own clip covers, measured: KBeast.CLIP_MS)
+	var stride := maxf(0.25, KBeast.walk_clip_ms(str(beast.get("species", "")), float(beast.get("stride_mps", 1.4))))
 	var anim_rate := clampf(absf(speed_mps) / stride, 0.55, 2.25) if moving else 1.0
 	if dt > 0.0:
 		ap.advance(dt * anim_rate)

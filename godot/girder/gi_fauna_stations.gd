@@ -13,6 +13,7 @@ var spawner: KratorCaravanSpawner = null
 var stations: Array[Node3D] = []
 var flyers: Array[Dictionary] = []
 var climbing_spiders: Array[Dictionary] = []
+const KBeast := preload("res://krator/kbeast.gd")
 var ground_beasts: Array[Dictionary] = []
 var mountable_beasts: Array[Dictionary] = []
 var _anim_frame_ctr: int = 0
@@ -45,9 +46,12 @@ func spawn_convoy_beast(species_key: String, active_slots: Array) -> Dictionary:
 func animate_external_beast(rec: Dictionary, dt: float, move_speed: float) -> void:
 	if rec.is_empty():
 		return
-	var clip_nm: String = str(rec.get("move_clip", "")) if move_speed > 0.05 else str(rec.get("idle_clip", ""))
-	if clip_nm != "":
-		_advance_fauna_anim(rec, clip_nm, dt if dt > 0.0 else 0.016, 12.0)
+	if bool(rec.get("flying", false)):
+		var clip_nm: String = str(rec.get("move_clip", "")) if move_speed > 0.05 else str(rec.get("idle_clip", ""))
+		if clip_nm != "":
+			_advance_fauna_anim(rec, clip_nm, dt if dt > 0.0 else 0.016, 12.0)
+		return
+	KBeast.legs(rec, move_speed, dt)
 
 
 func try_interact_station(viewer_pos: Vector3, forward_xz: Vector2, hud: Node = null) -> Dictionary:
@@ -343,23 +347,22 @@ func step_all(dt: float, cam_pos: Vector3, sun_alt_rad: float, eclipse_factor: f
 			root.rotation.y = float(gb["home_yaw"]) + sin(ph * 0.6) * 0.12
 		elif not is_mount and not bool(gb.get("fixed_deck", false)):
 			# Unmounted town/yard draught beasts stroll gently around their yard and raise heads to call!
-			var stroll: bool = sin(ph * 0.72) > 0.52
 			var hp: Vector3 = gb["home_pos"]
-			if stroll:
-				clip_g = str(rec["move_clip"])
-				var tx_g: float = hp.x + cos(ph * 0.65) * 2.2
-				var tz_g: float = hp.z + sin(ph * 0.95) * 1.8
-				var ty_g: float = float(_layout_ref.call("terrain_h", tx_g, tz_g)) if _layout_ref != null else hp.y
-				var nxt := Vector3(tx_g, ty_g, tz_g)
-				var dv_g: Vector3 = nxt - root.position
-				root.position = root.position.lerp(nxt, minf(1.0, dt * 0.75))
-				var nyaw: float = atan2(dv_g.x, dv_g.z) if Vector2(dv_g.x, dv_g.z).length_squared() > 0.002 else root.rotation.y
-				var arot := _aligned_ground_rot(_layout_ref, root.position.x, root.position.z, lerp_angle(root.rotation.y, nyaw, minf(1.0, dt * 2.4)))
-				root.rotation = arot
+			var here := Vector2(root.position.x, root.position.z)
+			if not (gb.get("bm_p") is Vector2) or (gb["bm_p"] as Vector2).distance_to(here) > 1.0:
+				KBeast.place(gb, here, root.rotation.y)
+			var sp_g := str(rec["species"])
+			var r: Dictionary = KBeast.graze(gb, {"c": Vector2(hp.x, hp.z), "hx": 2.2, "hz": 1.8}, [], dt,
+				KBeast.amble_ms(rec), {"id": "%s%d" % [sp_g, int(hp.x * 7.0 + hp.z)], "len": KBeast.length_of(sp_g), "rest": [25.0, 90.0]})
+			var bp: Vector2 = r["pos"]
+			root.position = Vector3(bp.x, float(_layout_ref.call("terrain_h", bp.x, bp.y)) if _layout_ref != null else hp.y, bp.y)
+			root.rotation = KBeast.lie(_layout_ref, bp, float(r["yaw"]), KBeast.length_of(sp_g))
+			var ap_g: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
+			if not bool(r["moving"]) and sin(ph * 1.1) > 0.88 and ap_g != null and ap_g.has_animation("rear_roar"):
+				clip_g = "rear_roar"
 			else:
-				var ap_g: AnimationPlayer = rec.get("anim_player") as AnimationPlayer
-				if sin(ph * 1.1) > 0.88 and ap_g != null and ap_g.has_animation("rear_roar"):
-					clip_g = "rear_roar"
+				KBeast.legs(rec, float(r["v"]), dt)
+				continue
 		else:
 			# Saddled mountable ground steeds shift weight, turn head, and stay level on slope
 			var hyaw: float = float(gb["home_yaw"]) + sin(ph * 0.55) * 0.14

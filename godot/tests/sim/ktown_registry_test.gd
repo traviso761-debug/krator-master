@@ -110,10 +110,35 @@ func _kautoa(reg: RefCounted) -> void:
 	ok("kautoa (neg): it cannot ferment cacao, Xanadu's craft", not (cacao["refused"] as Array).is_empty())
 
 
+func _girder(reg: RefCounted) -> void:
+	var w: Dictionary = (load("res://girder/gi_works.gd") as GDScript).get_script_constant_map()
+	var sim: Dictionary = (load("res://girder/gi_sim_layer.gd") as GDScript).get_script_constant_map()
+	var at := {"region": w["POLITY"], "techs": reg.call("techs", w["POLITY"])}
+	var bad: Array = []
+	var a_hand := {}
+	for key: String in w["LINES"]:
+		var got: Dictionary = KTownLines.place(reg, at, w["LINES"][key], w["NAMES"])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (sim["GOODS"] as Array).has(g) or not ((sim["BASE_PRICES"] as Dictionary).has(g) or (w["PRICE"] as Dictionary).has(g)):
+					bad.append("%s makes %s" % [key, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool: return (sim["GOODS"] as Array).has(x)):
+					bad.append("%s takes %s" % [key, i])
+	ok("girder: its works' lines pass the Beast Riders' gate, every good one the town keeps and prices", bad.is_empty(), str(bad))
+	ok("girder: a hand grows a kilo of grain and cuts a kilo of scrap an hour, as anywhere", near(float(a_hand.get("grain", 0.0)), 1.0)
+		and near(float(a_hand.get("scrap_iron", 0.0)), 1.0), str(a_hand))
+	var tack: Dictionary = KTownLines.place(reg, at, [["tack", 1, "cobbler_bench", "hand"]], w["NAMES"])
+	ok("girder (neg): it has no saddler's bench: `tack` is refused, the hand-stitched taken", not (tack["refused"] as Array).is_empty())
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
 	_kautoa(reg)
+	_girder(reg)
 	_battered_port(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")

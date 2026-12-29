@@ -8,6 +8,7 @@ extends Node3D
 ##     `KratorSimCrowd` 3D character embodiment, market barter walks across the West Brook Bridge, and `0` off-bed sleepers.
 ##   - `[R]` Refuge Bell or `[U]` Band Muster recalls all `8/8` bands simultaneously (`war_muster_active`).
 
+const KBeast := preload("res://krator/kbeast.gd")
 const MRTerrain := preload("res://mavs_refuge/mr_terrain_trees.gd")
 const MRArch := preload("res://mavs_refuge/mr_arch_builder.gd")
 
@@ -838,10 +839,24 @@ func _update_band_positions_and_poses(dt: float) -> void:
 				var frec_g: Dictionary = b_recs[0] if not b_recs.is_empty() else {}
 				if broot != null and is_instance_valid(broot):
 					var g_fn: String = "mesa_surface_y" if (layout != null and layout.has_method("mesa_surface_y")) else "terrain_h"
-					broot.position = Vector3(cur_xz.x, float(layout.call(g_fn, cur_xz.x, cur_xz.y)), cur_xz.y)
-					broot.rotation.y = cur_yaw
-					if fauna_stations != null and not frec_g.is_empty():
-						fauna_stations.call("animate_external_beast", frec_g, dt, 1.15 if moving else 0.0)
+					# (KBeast: it walks beside its band's place on the road, and comes round to its tether)
+					var dt_w: float = KBeast.world_s(cmin - float(slot_d.get("beast_at", cmin)))
+					slot_d["beast_at"] = cmin
+					var o_b := {"len": KBeast.length_of(str(frec_g.get("species", ""))), "seed": slots.find(slot_d), "yaw": cur_yaw}
+					var r_b: Dictionary
+					if moving:
+						var dir_b := Vector2(sin(cur_yaw), cos(cur_yaw))
+						r_b = KBeast.on_road(slot_d, cur_xz, cur_xz + dir_b * KBeast.AHEAD_M, dir_b, true, dt_w,
+							3.0 * (3.5 if war_muster_active else 1.0) * KGamePace.game_min_per_s(), o_b)
+					else:
+						if not (slot_d.get("bm_p") is Vector2) or (slot_d["bm_p"] as Vector2).distance_to(cur_xz) > KBeast.LOST_M:
+							KBeast.place(slot_d, cur_xz, cur_yaw)
+						r_b = KBeast.go(slot_d, cur_xz, dt_w, KGamePace.TOWN_CARAVAN_MPS, o_b)
+					var bp: Vector2 = r_b["pos"]
+					broot.position = Vector3(bp.x, float(layout.call(g_fn, bp.x, bp.y)), bp.y)
+					broot.rotation.y = float(r_b["yaw"])
+					if not frec_g.is_empty():
+						KBeast.legs(frec_g, float(r_b["v"]), dt_w)
 
 			var nidx: int = int(slot_d.get("envoy_npc_idx", -1))
 			if sim_layer != null:
@@ -855,7 +870,10 @@ func _update_band_positions_and_poses(dt: float) -> void:
 					var duty_p := Vector3(duty_xz.x, float(layout.call("terrain_h", duty_xz.x, duty_xz.y)), duty_xz.y)
 					nd["duty_pos"] = duty_p
 					nd["duty_yaw"] = cur_yaw
-					if not asleep_hr:
+					if not moving and sim_layer.get("needs_m") != null:
+						# (pitched, the envoy is one of the town's people: its duty stands at the camp and it walks there)
+						nd["work_pos"] = duty_p
+					elif not asleep_hr:
 						nd["pos"] = duty_p
 						nd["yaw"] = cur_yaw
 						nd["act"] = "WORK"

@@ -2358,7 +2358,9 @@
     "hand"
    ],
    "speed": 1,
-   "culture_tech": [],
+   "culture_tech": [
+    "spider_silk"
+   ],
    "role": "works",
    "art": {
     "status": "drawn",
@@ -9963,6 +9965,97 @@
    "machine": 0.1,
    "basis": "estimate",
    "note": "potash leached from kelp ash in place of wood ash (Battered Port, 2026-12-27; accepted by the owner the same day)"
+  },
+  {
+   "id": "tack_sewn",
+   "in": {
+    "leather": 1.2,
+    "bone": 0.08,
+    "cordage": 0.04
+   },
+   "out": {
+    "tack": 1.0
+   },
+   "min": 480.0,
+   "hold_h": 0.0,
+   "trade": "tailoring",
+   "act": "WORK",
+   "tech": "textiles_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [
+    "beast_riders"
+   ],
+   "equipment": [
+    "tannery"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.3,
+   "basis": "estimate",
+   "note": "saddles and harness stitched by hand with bone rings, no iron and no saddler's bench: a third longer than `tack` (Girder and Pinnacle Rock, 2026-12-28; for the owner to accept)"
+  },
+  {
+   "id": "bone_spears",
+   "in": {
+    "bone": 0.3,
+    "timber": 0.8,
+    "scrap": 0.1,
+    "cordage": 0.04
+   },
+   "out": {
+    "weapons": 1.0
+   },
+   "min": 180.0,
+   "hold_h": 0.0,
+   "trade": "crafting",
+   "act": "WORK",
+   "tech": "arms_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [
+    "beast_riders"
+   ],
+   "equipment": [
+    "bowyer"
+   ],
+   "lit": true,
+   "fine": true,
+   "outdoor": false,
+   "machine": 0.1,
+   "basis": "estimate",
+   "note": "a bone head bound to a shaft with a scrap collar: a 2 kg spear is six hours (Girder and Pinnacle Rock, 2026-12-28; for the owner to accept)"
+  },
+  {
+   "id": "fungus_ale",
+   "in": {
+    "fungal": 0.6,
+    "grain": 0.15,
+    "water": 1.0
+   },
+   "out": {
+    "fungus-ale": 1.0
+   },
+   "min": 6.0,
+   "hold_h": 168.0,
+   "trade": "cooking",
+   "act": "WORK",
+   "tech": "food_1",
+   "tier": 1,
+   "culture_tech": [],
+   "region": [
+    "beast_riders"
+   ],
+   "equipment": [
+    "ferment_vat"
+   ],
+   "lit": true,
+   "fine": false,
+   "outdoor": false,
+   "machine": 0.1,
+   "basis": "estimate",
+   "note": "glow fungus and a little grain in the vat a week, as `alecap` (Girder and Pinnacle Rock, 2026-12-28; for the owner to accept)"
   }
  ],
  "polities": [

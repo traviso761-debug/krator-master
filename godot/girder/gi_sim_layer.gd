@@ -21,6 +21,11 @@ const KTrade := preload("res://krator/items/ktrade.gd")
 const KTownMoney := preload("res://krator/sim/town/ktown_money.gd")
 const MRLayout := preload("res://mavs_refuge/mr_layout.gd")
 const KTownWalk := preload("res://krator/sim/town/ktown_walk.gd")
+const KTownBooks := preload("res://krator/sim/town/ktown_books.gd")
+const KTownGovern := preload("res://krator/sim/town/ktown_govern.gd")
+## what each works makes: its lines on the shared registry (KTownLines), and where its hands and goods go
+const WORKS := preload("res://girder/gi_works.gd")
+const KBeast := preload("res://krator/kbeast.gd")
 
 signal trade_completed(good: String, kg: float, talents: float)
 signal container_theft_attempted(hold_id: String, good: String, kg: float, pos: Vector3)
@@ -52,13 +57,17 @@ const GOODS: Array[String] = [
 	"grain", "dried_fish", "roasted_meat", "glow_fungus", "fungus_ale",
 	"silk_cloth", "cured_hides", "leather_tack", "lamp_oil",
 	"scrap_iron", "bone_spears", "cordage",
+	"bread", "fruit", "flour", "salt", "fuelwood", "timber", "tanbark", "raw_hides", "bone", "hemp", "spider_silk", "fodder", "livestock",
 ]
 
-const FOOD_GOODS: Array[String] = ["grain", "dried_fish", "roasted_meat", "glow_fungus"]
+const FOOD_GOODS: Array[String] = ["bread", "roasted_meat", "fruit", "glow_fungus", "dried_fish", "grain"]
 const PERISHABLE_RATE_HR: Dictionary = {
 	"roasted_meat": 0.00045,
 	"dried_fish": 0.00025,
 	"glow_fungus": 0.00035,
+	"bread": 0.0020,
+	"fruit": 0.0008,
+	"raw_hides": 0.0004,
 }
 const CLOTHES_GOODS: Array[String] = ["silk_cloth", "cured_hides"]
 const TOOL_GOODS: Array[String] = ["scrap_iron", "cordage", "leather_tack", "bone_spears"]
@@ -80,13 +89,15 @@ const CARGO_VIS_ID: Dictionary = {
 
 
 static func _vis_good(good: String) -> String:
-	return str(CARGO_VIS_ID.get(good, "food"))
+	return str(CARGO_VIS_ID.get(good, WORKS.VIS.get(good, "food")))
 
 
 static func _vis_stocks(stocks: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for k_v: Variant in stocks.keys():
 		var ks: String = str(k_v)
+		if ks == "livestock":
+			continue # it stands in the pen, in no crate
 		var vk: String = _vis_good(ks)
 		out[vk] = float(out.get(vk, 0.0)) + float(stocks[ks])
 	return out
@@ -105,21 +116,6 @@ const BASE_PRICES: Dictionary = {
 	"scrap_iron": 2.15, # Girder's signature salvaged cyclopean ruin steel!
 	"bone_spears": 2.95,
 	"cordage": 1.05,
-}
-
-const RECIPES: Dictionary = {
-	"scrap_smith":    {"in": {"scrap_iron": 0.75},              "out": {"bone_spears": 1.25}, "rate_hr": 3.4},
-	"salvager":       {"in": {},                                "out": {"scrap_iron": 2.10},  "rate_hr": 4.2},
-	"cook":           {"in": {"grain": 1.0},                    "out": {"roasted_meat": 1.35},"rate_hr": 6.5},
-	"butcher":        {"in": {},                                "out": {"roasted_meat": 1.65, "cured_hides": 0.85}, "rate_hr": 4.0},
-	"saddler":        {"in": {"cured_hides": 1.1},              "out": {"leather_tack": 1.05},"rate_hr": 2.8},
-	"weaver":         {"in": {"cordage": 0.6},                  "out": {"silk_cloth": 1.05},  "rate_hr": 2.8},
-	"fletcher":       {"in": {},                                "out": {"cordage": 1.65},     "rate_hr": 3.4},
-	"brewer":         {"in": {"glow_fungus": 0.9, "grain": 0.5},"out": {"fungus_ale": 1.55},  "rate_hr": 4.2},
-	"fungus_grower":  {"in": {},                                "out": {"glow_fungus": 2.10}, "rate_hr": 4.0},
-	"bough_farmer":   {"in": {},                                "out": {"grain": 2.45, "glow_fungus": 0.65}, "rate_hr": 4.8},
-	"orchard_farmer": {"in": {},                                "out": {"grain": 2.75},       "rate_hr": 5.0},
-	"beast_handler":  {"in": {"grain": 0.4},                    "out": {"cured_hides": 1.30, "roasted_meat": 0.95}, "rate_hr": 3.6},
 }
 
 var layout: RefCounted = null
@@ -264,7 +260,7 @@ func setup_simulation(
 
 	for g: String in GOODS:
 		in_transit_stock[g] = 0.0
-		dynamic_prices[g] = float(BASE_PRICES[g])
+		dynamic_prices[g] = _base_price(g)
 
 	_init_holds_and_workshops()
 	_init_market_stall_wares()
@@ -306,14 +302,7 @@ func _init_holds_and_workshops() -> void:
 		for g_v: Variant in init_goods:
 			var g: String = str(g_v)
 			if GOODS.has(g):
-				stocks[g] = 56.0 if hkind in ["storehouse", "ranch"] else 28.0
-
-		var reserved_out: Array[String] = []
-		if hkind in ["workshop", "hamlet", "ranch"]:
-			for g_v2: Variant in init_goods:
-				var gs: String = str(g_v2)
-				if gs in ["roasted_meat", "silk_cloth", "bone_spears", "leather_tack", "fungus_ale", "cordage", "scrap_iron", "cured_hides"]:
-					reserved_out.append(gs)
+				stocks[g] = float(WORKS.SHELF[g][0 if hkind in ["storehouse", "ranch"] else 1])
 
 		holds[hid] = {
 			"id": hid,
@@ -325,15 +314,15 @@ func _init_holds_and_workshops() -> void:
 			"container": null,
 			"culture": cult,
 			"stocks": stocks,
-			"reserved_out": reserved_out,
 			"dirty": true,
 		}
 
-	for ws_v: Variant in interiors.get("workstation_slots"):
+	var slots: Array = (interiors.get("workstation_slots") as Array).duplicate()
+	slots.append_array(_field_slots())
+	for ws_v: Variant in slots:
 		var ws2: Dictionary = ws_v
-		var trade_s: String = str(ws2["trade"])
-		var rec_key: String = _map_trade_to_recipe(trade_s)
-		if not RECIPES.has(rec_key):
+		var rec_key: String = WORKS.key_of(str(ws2["trade"]))
+		if rec_key == "":
 			continue
 		var wpos: Vector3 = ws2["pos"]
 		var best_hid: String = ""
@@ -344,54 +333,138 @@ func _init_holds_and_workshops() -> void:
 			if d < best_d:
 				best_d = d
 				best_hid = str(hid_k)
-		if best_hid != "":
-			var r_out: Dictionary = (RECIPES[rec_key] as Dictionary)["out"]
-			var hd_ref: Dictionary = holds[best_hid]
-			var res_arr: Array = hd_ref["reserved_out"]
-			for og_v: Variant in r_out.keys():
-				var og: String = str(og_v)
-				if not res_arr.has(og):
-					res_arr.append(og)
-			# a scrap-smithy's hands also cut the towers' steel (its salvage), so `scrap_iron` comes in at the same post
-			var recs_w: Array = [rec_key]
-			if rec_key == "scrap_smith":
-				if not res_arr.has("scrap_iron"):
-					res_arr.append("scrap_iron")
-				recs_w.append("salvager")
-			workshops.append({
-				"id": str(ws2["id"]),
-				"recipe_key": rec_key,
-				"recipes": recs_w,
-				"pos": wpos,
-				"hold_id": best_hid,
-			})
+		if best_d > DUES_REACH_M:
+			# a works out of reach of every hold keeps a crate of its own at its edge (a floor terrace, a hamlet's field)
+			best_hid = "hold_" + str(ws2["id"])
+			_new_hold(best_hid, "field", wpos + Vector3(WORKS.reach(rec_key) + 1.0, 0.0, 0.0), str(ws2.get("zone", "town")))
+		var hd_ref: Dictionary = holds[best_hid]
+		for g_o: String in (WORKS.OPENING.get(rec_key, {}) as Dictionary):
+			(hd_ref["stocks"] as Dictionary)[g_o] = float((hd_ref["stocks"] as Dictionary).get(g_o, 0.0)) + float(WORKS.OPENING[rec_key][g_o])
+		if rec_key in ["beast_handler", "butcher"]:
+			hd_ref["pen_m3"] = maxf(float(hd_ref.get("pen_m3", 0.0)), WORKS.KRAAL_M3 if rec_key == "beast_handler" else WORKS.PEN_M3)
+		workshops.append({
+			"id": str(ws2["id"]),
+			"recipe_key": rec_key,
+			"pos": wpos,
+			"zone": str(ws2.get("zone", "town")),
+			"site_id": str(ws2.get("site_id", "")),
+			"hold_id": best_hid,
+			"lines": [],
+			"hours": [],
+			"keeps": {},
+		})
+	# the visiting bands' camp: the town's guest larder at the broker's stand, kept filled by the porters (a band has goods
+	# to trade and no coin for the market's dues; the next store it could draw on was over a kilometre off)
+	var camp: Dictionary = layout.get("nomad_campground")
+	if not camp.is_empty():
+		var ep: Vector3 = camp["envoy_pos"]
+		var tents: Array = (camp.get("pads", []) as Array).map(func(pd: Dictionary) -> Vector2: return Vector2(pd["pos"].x, pd["pos"].z))
+		var lq := _clear_spot(Vector2(ep.x, ep.z), 3.0, tents)
+		var larder: Dictionary = _new_hold(CAMP_HOLD, "camp", Vector3(lq.x, ep.y + 0.06, lq.y), "town")
+		for g_c: String in WORKS.CAMP_KEEP:
+			larder["stocks"][g_c] = float(WORKS.CAMP_KEEP[g_c])
 
 
-static func _map_trade_to_recipe(trade_s: String) -> String:
-	if RECIPES.has(trade_s):
-		return trade_s
-	if trade_s in ["miller", "baker"]:
-		return "cook"
-	if trade_s == "silk_spinner":
-		return "weaver"
-	return "bough_farmer"
+## the two crop terraces of a hamlet, where its farmers work, as works of their own (gi_hamlets_ranches.gd draws them)
+func _field_slots() -> Array:
+	var out: Array = []
+	for hm: Dictionary in (layout.get("hamlets") as Array):
+		var hp: Vector3 = hm["pos"]
+		for sg: float in [-1.0, 1.0]:
+			var p := Vector3(hp.x + sg * 44.0, 0.0, hp.z - 8.0)
+			p.y = float(layout.call("terrain_h", p.x, p.z))
+			out.append({"id": "ws_field_%s_%s" % [str(hm["id"]), "e" if sg > 0.0 else "w"], "trade": "field", "pos": p, "zone": "rural", "site_id": str(hm["id"])})
+	return out
+
+
+## a hold the sim sets down itself (a field's crate, a gate's yard), drawn like the others
+func _new_hold(hid: String, kind: String, pos: Vector3, zone: String) -> Dictionary:
+	if zone == "rural" or kind == "yard":
+		pos.y = float(layout.call("terrain_h", pos.x, pos.z)) + 0.06
+	var nd := Node3D.new()
+	nd.name = "Hold_" + hid.validate_node_name()
+	nd.position = pos
+	add_child(nd)
+	holds[hid] = {"id": hid, "kind": kind, "zone": zone, "c_kind": "slatted_crate", "pos": pos, "node": nd, "container": null,
+		"culture": "beast_riders", "stocks": {}, "dirty": true}
+	return holds[hid]
+
+
+## metres from a spot to the nearest crop field (0 inside one; INF where the layout has none near)
+func _crop_gap(q: Vector2) -> float:
+	var out := INF
+	if layout.get("farm_cells") is Array:
+		for fc: Dictionary in layout.get("farm_cells"):
+			if Vector2(float(fc["x"]), float(fc["z"])).distance_to(q) > 80.0:
+				continue
+			var cp := PackedVector2Array(fc["corners"])
+			if Geometry2D.is_point_in_polygon(q, cp):
+				return 0.0
+			for ci: int in range(cp.size()):
+				out = minf(out, Geometry2D.get_closest_point_to_segment(q, cp[ci], cp[(ci + 1) % cp.size()]).distance_to(q))
+	return out
+
+
+func _road_gap(q: Vector2) -> float:
+	var out := INF
+	for tr: Dictionary in (layout.get("ground_trails") as Array):
+		var pts: Array = tr["pts"]
+		for i: int in range(pts.size() - 1):
+			out = minf(out, Geometry2D.get_closest_point_to_segment(q, pts[i], pts[i + 1]).distance_to(q))
+	return out
+
+
+## open ground for a yard's crates near `at`: the nearest spot past `r0` metres of it that stands YARD_CLEAR_M off every
+## bed, works and hold (a house is round its beds) and off `more`, 4.5 m off the roads, off the crops and out of the water; failing
+## that, the clearest there is
+func _clear_spot(at: Vector2, r0: float, more: Array = [], r_max: float = 30.0) -> Vector2:
+	var near: Array = []
+	for list: Array in [interiors.get("bed_slots"), interiors.get("workstation_slots"), holds.values()]:
+		for e: Dictionary in list:
+			var p: Vector3 = e["pos"]
+			if Vector2(p.x, p.z).distance_to(at) < 60.0:
+				near.append(Vector2(p.x, p.z))
+	near.append_array(more)
+	var segs: Array = []
+	for tr: Dictionary in (layout.get("ground_trails") as Array):
+		var pts: Array = tr["pts"]
+		for i: int in range(pts.size() - 1):
+			if Geometry2D.get_closest_point_to_segment(at, pts[i], pts[i + 1]).distance_to(at) < 45.0:
+				segs.append([pts[i], pts[i + 1]])
+	var best := at + Vector2(6.0, 6.0)
+	var bc := -INF
+	for ring: int in range(9):
+		var r: float = r0 + float(ring) * 3.0
+		if r > r_max:
+			break
+		for k: int in range(16):
+			var q := at + Vector2.from_angle(TAU * float(k) / 16.0) * r
+			var clear := INF
+			for n: Vector2 in near:
+				clear = minf(clear, n.distance_to(q))
+			for sg: Array in segs:
+				if Geometry2D.get_closest_point_to_segment(q, sg[0], sg[1]).distance_to(q) < 4.5:
+					clear = minf(clear, 0.0)
+			var off := _crop_gap(q)
+			if off < YARD_CROP_M:
+				clear = minf(clear, off)
+			if layout.has_method("river_near"):
+				var rv: Vector2 = layout.call("river_near", q.x, q.y)
+				if rv.x < float(layout.call("river_half_at", rv.y)) + 4.0:
+					clear = minf(clear, 0.0)
+			if clear >= YARD_CLEAR_M:
+				return q
+			if clear > bc:
+				bc = clear
+				best = q
+	return best
 
 
 func _can_deposit_into_hold(hd: Dictionary, good: String, add_kg: float) -> bool:
 	if not GOODS.has(good):
 		return false
-	var stocks: Dictionary = hd["stocks"]
-	if KTownStore.room_for(hd, good, _dens) + 1e-6 < add_kg:
+	if _room(hd, good) + 1e-6 < add_kg:
 		return false
-	var res_out: Array = hd["reserved_out"]
-	if not res_out.is_empty() and not res_out.has(good) and not stocks.has(good):
-		var used_non_out: int = 0
-		for k_v: Variant in stocks.keys():
-			var ks: String = str(k_v)
-			if float(stocks[ks]) > 0.05 and not res_out.has(ks):
-				used_non_out += 1
-		if used_non_out + res_out.size() >= 4:
-			return false
 	return true
 
 
@@ -407,8 +480,13 @@ static func _apply_cargo_lod(n: Node, max_dist: float) -> void:
 
 
 func _init_market_stall_wares() -> void:
+	var row := {}
 	for st_v: Variant in interiors.get("market_stalls"):
 		var st: Dictionary = st_v
+		var g: String = str(st["good"])
+		row[g] = int(row.get(g, 0)) + 1
+		if int(row[g]) == 3 and WORKS.STALL_SWAP.has(g):
+			st["good"] = str(WORKS.STALL_SWAP[g])
 		st["stock_kg"] = 20.0
 		st["dirty"] = true
 
@@ -914,58 +992,83 @@ func _init_rural_convoys_and_porters() -> void:
 	conv_grp.name = "RuralToMarketPackConvoys"
 	add_child(conv_grp)
 
-	var trails_arr: Array = layout.get("ground_trails")
-	var convoy_goods: Array[String] = ["grain", "roasted_meat", "cured_hides", "silk_cloth", "scrap_iron", "fungus_ale", "leather_tack", "dried_fish"]
-	for ti: int in range(mini(6, trails_arr.size())):
-		var tr_d: Dictionary = trails_arr[ti]
-		var pts2: Array = tr_d["pts"]
-		if pts2.size() < 2:
-			continue
-		var poly := PackedVector2Array()
-		var cum := PackedFloat32Array()
-		var total_l: float = 0.0
-		for pi: int in range(pts2.size()):
-			var p2: Vector2 = pts2[pi]
-			poly.append(p2)
-			if pi > 0:
-				total_l += p2.distance_to(poly[pi - 1])
-			cum.append(total_l)
-		if total_l < 35.0:
-			continue
-
+	var ti := 0
+	for rt: Dictionary in _train_routes():
+		var poly: PackedVector2Array = rt["poly"]
+		var cum := PackedFloat32Array([0.0])
+		for pi: int in range(1, poly.size()):
+			cum.append(cum[pi - 1] + poly[pi].distance_to(poly[pi - 1]))
+		var total_l: float = cum[cum.size() - 1]
 		var sp_k: String = "br_jungle_mammoth" if ti == 0 else ("br_threehorn_tricorn" if ti == 2 else "br_draught_millipede")
 		var tack_a: Array = ["Slot_Tack_TimberHaul"] if ti == 0 else (["Slot_Tack_BatteringProw"] if ti == 2 else ["Slot_Tack_LongcrawlerPanniers"])
-		var good_carry: String = convoy_goods[ti % convoy_goods.size()]
 		var units: Array[Dictionary] = []
-
 		for bi: int in range(2):
 			var frec: Dictionary = fauna_stations.call("spawn_convoy_beast", sp_k, tack_a) if fauna_stations != null else {}
 			if frec.is_empty():
 				continue
 			var broot: Node3D = frec["root"]
 			conv_grp.add_child(broot)
-			var c_parcel: Node3D = item_catalog.instantiate_cargo(_vis_good(good_carry), 24.0, "beast_riders", {
-				"bed": Vector2(0.95, 0.85), "height": 0.55, "packed": true,
-			})
-			if c_parcel != null:
-				_apply_cargo_lod(c_parcel, 135.0)
-				c_parcel.position = Vector3(0.0, 2.55 if sp_k == "br_jungle_mammoth" else 1.48, 0.0)
-				broot.add_child(c_parcel)
-			units.append({"rec": frec, "root": broot})
-
-		var init_carry_kg: float = 12.0
-		in_transit_stock[good_carry] = float(in_transit_stock.get(good_carry, 0.0)) + init_carry_kg
+			units.append({"n": units.size(), "rec": frec, "root": broot, "pack_y": _back_y(sp_k, broot)})
+		if units.is_empty():
+			continue
+		# its stops: the gate's yard, each site it calls at (the holds within the drovers' reach, a yard where there is none)
+		var head0: float = CONVOY_HEADWAY_M * 2.5
+		var p0: Dictionary = _sample_poly(poly, cum, head0)
+		var side := Vector2(-(p0["dir"] as Vector2).y, (p0["dir"] as Vector2).x) * 8.0
+		var yp: Vector2 = _clear_spot((p0["pos"] as Vector2) + side, 0.0, [], 3.0)
+		if _crop_gap(yp) < YARD_CROP_M:
+			# (fields on that side: anywhere round the stop, by the road's edge if it must)
+			var gap := _crop_gap(yp)
+			for a_i: int in range(48):
+				for yr: float in [5.0, 6.0, 7.0, 8.0, YARD_REACH_M]:
+					var q: Vector2 = (p0["pos"] as Vector2) + Vector2.from_angle(TAU * float(a_i) / 48.0) * yr
+					if minf(_crop_gap(q), YARD_CROP_M) > gap and _road_gap(q) > 3.5:
+						gap = minf(_crop_gap(q), YARD_CROP_M)
+						yp = q
+		var yid := "hold_yard_%d" % ti
+		_new_hold(yid, "yard", Vector3(yp.x, 0.0, yp.y), "town")["pen_m3"] = WORKS.PEN_M3
+		var stops: Array = [{"s": head0, "town": true, "abroad": false, "turn": true, "holds": [yid], "site_holds": []}]
+		for sp: Dictionary in rt["stops"]:
+			var at: Vector2 = sp["at"]
+			var s_at: float = clampf(float(cum[int(sp["i"])]), head0 + 1.0, total_l)
+			var near: Array = []
+			var all: Array = []
+			for hid: String in holds:
+				var hp: Vector3 = holds[hid]["pos"]
+				if str(holds[hid]["zone"]) != "rural" or hid.begins_with("hold_yard"):
+					continue
+				if Vector2(hp.x, hp.z).distance_to(sp["centre"] as Vector2) < WORKS.SITE_NEAR_M:
+					all.append(hid)
+			# (the site's people bring what it sends to a yard by the road, the drovers load only from there: `_plan_site`)
+			if not all.is_empty():
+				var rid := "hold_yard_%d_%d" % [ti, stops.size()]
+				var yq := _clear_spot(at, 8.5, [], YARD_REACH_M)
+				_new_hold(rid, "yard", Vector3(yq.x, 0.0, yq.y), "rural")["pen_m3"] = WORKS.PEN_M3
+				near.append(rid)
+				all.append(rid)
+			var si: int = int(sp["i"])
+			stops.append({"s": s_at, "town": false, "turn": si >= poly.size() - 1 or poly[si + 1].distance_to(poly[si - 1]) < 0.1, "abroad": bool(sp["abroad"]), "holds": near, "site_holds": all, "site": str(sp["id"])})
 		convoys.append({
 			"id": "gi_convoy_%d" % ti,
 			"poly": poly,
 			"cum": cum,
 			"len": total_l,
-			"head_s": maxf(CONVOY_HEADWAY_M * 3.0, total_l - 75.0 - float(ti) * 28.0),
+			"head_s": maxf(head0, total_l * (0.35 + 0.13 * float(ti % 4))),
 			"dir": 1.0,
-			"good": good_carry,
-			"carry_kg": init_carry_kg,
+			"dir_was": 1.0,
+			"turn": false,
+			"next": 1,
+			"wait": 0.0,
+			"stops": stops,
+			"yard": yid,
+			"load": {},
+			"cap_kg": 0.0,
 			"units": units,
 		})
+		var cv_n: Dictionary = convoys[convoys.size() - 1]
+		while int(cv_n["next"]) < stops.size() - 1 and float(stops[int(cv_n["next"])]["s"]) < float(cv_n["head_s"]):
+			cv_n["next"] = int(cv_n["next"]) + 1
+		ti += 1
 
 	# 16 Town & Sky-Roost Porters hauling between the 4 Tower Capstan Lifts and Central Market Ring (`nid = 0`)!
 	var lifts_arr: Array = layout.get("lifts")
@@ -1015,6 +1118,135 @@ func _init_rural_convoys_and_porters() -> void:
 			"pos": path3[0],
 			"yaw": 0.0,
 		})
+
+
+## the pack trains' ways: the country's trails joined into one graph where they meet; from each gate (the point of a
+## connected piece nearest the town) out along each branch, calling at every hamlet and ranch it reaches and back the
+## same way; a branch past TOUR_MAX_M gets a train a site -> [{poly, stops: [{id, i (its index on the poly), at, centre, abroad}]}]
+func _train_routes() -> Array:
+	var pts: Array[Vector2] = []
+	var nb: Array = []
+	var node_at := func(p: Vector2) -> int:
+		for i: int in range(pts.size()):
+			if pts[i].distance_to(p) < 6.0:
+				return i
+		pts.append(p)
+		nb.append([])
+		return pts.size() - 1
+	var roots: Array = []
+	for tr: Dictionary in (layout.get("ground_trails") as Array):
+		var prev := -1
+		for q: Vector2 in (tr["pts"] as Array):
+			var n: int = node_at.call(q)
+			if prev >= 0 and prev != n and not (nb[prev] as Array).has(n):
+				(nb[prev] as Array).append(n)
+				(nb[n] as Array).append(prev)
+			prev = n
+	# each connected piece's node nearest the town, and the shortest ways out from it
+	var parent := {}
+	var dist := {}
+	var seen := {}
+	for i0: int in range(pts.size()):
+		if seen.has(i0):
+			continue
+		var comp: Array = [i0]
+		seen[i0] = true
+		var ix := 0
+		while ix < comp.size():
+			for m: int in nb[int(comp[ix])]:
+				if not seen.has(m):
+					seen[m] = true
+					comp.append(m)
+			ix += 1
+		var r: int = comp[0]
+		for n2: int in comp:
+			if pts[n2].length() < pts[r].length():
+				r = n2
+		roots.append(r)
+		parent[r] = -1
+		dist[r] = 0.0
+		var open: Array = [r]
+		while not open.is_empty():
+			var bi := 0
+			for oi: int in range(open.size()):
+				if float(dist[open[oi]]) < float(dist[open[bi]]):
+					bi = oi
+			var u: int = open.pop_at(bi)
+			for v: int in nb[u]:
+				var dv: float = float(dist[u]) + pts[u].distance_to(pts[v])
+				if not dist.has(v) or dv < float(dist[v]) - 1e-6:
+					dist[v] = dv
+					parent[v] = u
+					if not open.has(v):
+						open.append(v)
+	var sites: Array = []
+	for sd: Dictionary in ((layout.get("hamlets") as Array) + (layout.get("ranches") as Array)):
+		var sp3: Vector3 = sd["pos"]
+		sites.append({"id": str(sd["id"]), "centre": Vector2(sp3.x, sp3.z), "abroad": str(sd["id"]).contains("talia_ford")})
+	for tr2: Dictionary in (layout.get("ground_trails") as Array):
+		if str(tr2["id"]) == "road_forest":
+			sites.append({"id": "forest_road", "centre": (tr2["pts"] as Array).back(), "abroad": true})
+	var branch := {}
+	for sd2: Dictionary in sites:
+		var bn := -1
+		for n3: int in range(pts.size()):
+			if pts[n3].distance_to(sd2["centre"] as Vector2) < WORKS.SITE_NEAR_M and (bn < 0 or pts[n3].distance_to(sd2["centre"]) < pts[bn].distance_to(sd2["centre"])):
+				bn = n3
+		if bn < 0:
+			continue
+		sd2["node"] = bn
+		var way: Array = [bn]
+		while int(parent[way[0]]) >= 0:
+			way.push_front(parent[way[0]])
+		if way.size() < 2:
+			continue
+		sd2["way"] = way
+		var bk := "%d>%d" % [int(way[0]), int(way[1])]
+		if not branch.has(bk):
+			branch[bk] = []
+		(branch[bk] as Array).append(sd2)
+	var out: Array = []
+	for bk2: String in branch:
+		var list: Array = branch[bk2]
+		var tour: Dictionary = _tour(list, pts)
+		if float(tour["len"]) <= WORKS.TOUR_MAX_M or list.size() == 1:
+			out.append(tour)
+		else:
+			for one: Dictionary in list:
+				out.append(_tour([one], pts))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (int(a["rank"]) * 100000.0 + float(a["len"])) < (int(b["rank"]) * 100000.0 + float(b["len"])))
+	return out.slice(0, WORKS.TRAINS_MAX)
+
+
+## one train's way through `list`'s sites: to the first, back to where the ways part, on to the next
+func _tour(list: Array, pts: Array[Vector2]) -> Dictionary:
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return str(a["way"]) < str(b["way"]))
+	var ids: Array = (list[0]["way"] as Array).duplicate()
+	var stops: Array = [[list[0], ids.size() - 1]]
+	for k: int in range(1, list.size()):
+		var wa: Array = list[k - 1]["way"]
+		var wb: Array = list[k]["way"]
+		var same := 0
+		while same < wa.size() and same < wb.size() and wa[same] == wb[same]:
+			same += 1
+		for bk: int in range(wa.size() - 2, same - 2, -1):
+			ids.append(wa[bk])
+		for fw: int in range(same, wb.size()):
+			ids.append(wb[fw])
+		stops.append([list[k], ids.size() - 1])
+	var poly := PackedVector2Array()
+	var l := 0.0
+	for n: int in ids:
+		if poly.size() > 0:
+			l += pts[n].distance_to(poly[poly.size() - 1])
+		poly.append(pts[n])
+	var out: Array = []
+	var rank := 1
+	for e: Array in stops:
+		out.append({"id": e[0]["id"], "i": e[1], "at": poly[int(e[1])], "centre": e[0]["centre"], "abroad": e[0]["abroad"]})
+		if bool(e[0]["abroad"]):
+			rank = 0
+	return {"poly": poly, "stops": out, "len": l, "rank": rank}
 
 
 # ---------------------------------------------------------------------------
@@ -1155,6 +1387,8 @@ func _total_world_stock(good: String) -> float:
 		sum_kg += float((nhh["pantry"] as Dictionary).get(good, 0.0))
 	for shh: Dictionary in solo_households:
 		sum_kg += float((shh["pantry"] as Dictionary).get(good, 0.0))
+	for cv: Dictionary in convoys:
+		sum_kg += float((cv["load"] as Dictionary).get(good, 0.0))
 	for p: Dictionary in host_people():
 		sum_kg += float((p.get("bag", {}) as Dictionary).get(good, 0.0)) + float((p.get("pack", {}) as Dictionary).get(good, 0.0))
 	return sum_kg
@@ -1180,11 +1414,15 @@ func _recompute_dynamic_prices() -> void:
 				news_bias = 1.06
 				break
 	for g: String in GOODS:
-		var base_p: float = float(BASE_PRICES.get(g, 1.0))
+		var base_p: float = _base_price(g)
 		var tgt: float = maxf(20.0, float(target_stock.get(g, 100.0)))
 		var cur_ema: float = maxf(10.0, float(stock_ema_72h.get(g, tgt)))
 		var scarcity: float = clampf(pow(tgt / cur_ema, 0.55), 0.70, 1.65)
 		dynamic_prices[g] = snappedf(base_p * scarcity * news_bias, 0.01)
+
+
+func _base_price(good: String) -> float:
+	return float(BASE_PRICES.get(good, WORKS.PRICE.get(good, 1.0)))
 
 
 func get_unit_price(good: String) -> float:
@@ -1554,32 +1792,14 @@ func step_frame(dt: float, target_day_hour_min: float, viewer_pos: Vector3) -> v
 
 
 func _tick_slice(dt_m: float) -> void:
-	var dt_hr: float = dt_m / 60.0
 	var hr: float = fposmod(clock_min / 60.0, 24.0)
 	var eff_mult: float = clampf(float(metrics.get("worker_efficiency", 1.0)), 0.65, 1.15)
 
-	# 1. The works make, each only while a hand is at its post (KTownWork: arrived and at WORK)
-	var present := {}
-	var hands_at := {}
-	for p_c: Dictionary in host_people():
-		if str(p_c["act"]) == "WORK" and str(p_c["phase"]) == "do" and str(p_c["place"]) != "":
-			present[str(p_c["place"])] = int(present.get(str(p_c["place"]), 0)) + 1
-			if bool(p_c.get("moving", false)):
-				continue
-			if not hands_at.has(str(p_c["place"])):
-				hands_at[str(p_c["place"])] = []
-			(hands_at[str(p_c["place"])] as Array).append(p_c["pos"] as Vector3)
-	for ws: Dictionary in workshops:
-		var share: float = KTownWork.crew_share(float(present.get(str(ws["id"]), 0)), 1.0)
-		if share <= 0.0:
-			continue
-		var hd: Dictionary = holds[str(ws["hold_id"])]
-		for hp: Vector3 in (hands_at.get(str(ws["id"]), []) as Array):
-			if hp.distance_to(hd["pos"] as Vector3) <= DUES_REACH_M:
-				_pay_dues(hd)
-				break
-		for rkey_v: Variant in (ws.get("recipes", [ws["recipe_key"]]) as Array):
-			_produce(ws, hd, RECIPES[str(rkey_v)], float((RECIPES[str(rkey_v)] as Dictionary)["rate_hr"]) * eff_mult * dt_hr * share)
+	# 1. The works make, each only while a hand is at its post (KTownWork: arrived and at WORK), every WORK_STEP_MIN
+	_work_acc += dt_m
+	if fposmod(clock_min + 1e-6, WORK_STEP_MIN) < dt_m or _work_acc >= WORK_STEP_MIN * 2.0:
+		_run_works(_work_acc, eff_mult, hr)
+		_work_acc = 0.0
 
 	# 2. Rural-to-Market Pack Convoys (`in_transit_stock` conserved!); the porters are people (_step_people)
 	_step_convoys_sim(dt_m)
@@ -1606,26 +1826,121 @@ func _tick_slice(dt_m: float) -> void:
 	off_bed_sleepers()
 
 
-## one slice of a recipe at its works: as much as its inputs on hand and its hold's room allow
-func _produce(ws: Dictionary, hd: Dictionary, rec: Dictionary, rate: float) -> void:
-	var stocks: Dictionary = hd["stocks"]
-	var in_d: Dictionary = rec["in"]
-	var out_d: Dictionary = rec["out"]
-	for ig: Variant in in_d:
-		if float(stocks.get(ig, 0.0)) < float(in_d[ig]) * rate:
-			return
-	for og: Variant in out_d:
-		if not _can_deposit_into_hold(hd, str(og), float(out_d[og]) * rate):
-			return
-	for ig2: Variant in in_d:
-		var used_kg: float = KTownStore.take(hd, str(ig2), float(in_d[ig2]) * rate)
-		(ledger[ig2] as Dictionary)["consumed"] = float((ledger[ig2] as Dictionary)["consumed"]) + used_kg
-	for og2: Variant in out_d:
-		var made_kg: float = KTownStore.put(hd, str(og2), float(out_d[og2]) * rate, _dens)
-		(ledger[og2] as Dictionary)["produced"] = float((ledger[og2] as Dictionary)["produced"]) + made_kg
-		metrics["produced_kg"] = float(metrics["produced_kg"]) + made_kg
-		ws["made_kg"] = float(ws.get("made_kg", 0.0)) + made_kg
+## the works' stretch: what waited out its hold comes out, then each works' hands go to its lines (`_man_lines`) and
+## KTownLines.run works each on the registry's recipe, at the governor's k and the town's mean efficiency
+func _run_works(dt_m: float, eff: float, hr: float) -> void:
+	var now_h := clock_min / 60.0
+	for hid_k: Variant in holds:
+		var hd0: Dictionary = holds[hid_k]
+		if (hd0["hold"] as Array).is_empty():
+			continue
+		var due: Dictionary = KTownLines.come_due(hd0, now_h)
+		for g0: String in due:
+			_book_made(hd0, g0, float(due[g0]))
+	var hands_at := {}
+	for p_c: Dictionary in host_people():
+		if str(p_c["act"]) == "WORK" and str(p_c["phase"]) == "do" and str(p_c["place"]) != "" and not bool(p_c.get("moving", false)) and float(p_c.get("t_end", INF)) > clock_min + 1.0:
+			if not hands_at.has(str(p_c["place"])):
+				hands_at[str(p_c["place"])] = []
+			(hands_at[str(p_c["place"])] as Array).append(p_c["pos"] as Vector3)
+	var space := {"light": hr < 5.5 or hr > 19.5, "night": hr < 5.5 or hr > 19.5}
+	for ws: Dictionary in workshops:
+		var hands: Array = hands_at.get(str(ws["id"]), [])
+		if hands.is_empty() or (ws["lines"] as Array).is_empty():
+			continue
+		var hd: Dictionary = holds[str(ws["hold_id"])]
+		for hp: Vector3 in hands:
+			if hp.distance_to(hd["pos"] as Vector3) <= DUES_REACH_M:
+				_pay_dues(hd)
+				break
+		var on: Array = _man_lines(ws, hands.size(), dt_m / 60.0)
+		for li: int in range(on.size()):
+			if int(on[li]) <= 0:
+				continue
+			var ln: Dictionary = ws["lines"][li]
+			var left := {}
+			for g: String in ((ln["rc"] as Dictionary)["out"] as Dictionary):
+				var most: float = float(WORKS.MADE_MAX.get(g, float(hd["gen_m3"]) * 0.5 * _density(g)))
+				left[g] = maxf(0.0, minf(most - float((hd["stock"] as Dictionary).get(g, 0.0)), _room(hd, g)))
+			var r: Dictionary = KTownLines.run({"stock": hd["stock"], "hold": hd["hold"], "lines": [ln], "cap_kg": hd["cap_kg"], "cap_m3": hd["cap_m3"]},
+				int(on[li]), {"now_h": now_h, "dt_h": dt_m / 60.0, "k": float(gov_k.get(str(ln["rid"]), 1.0)) * eff, "space": space,
+				"table": _reg.call("table"), "dens": _dens, "left": left, "short": metrics["line_short"], "diag": metrics["line_diag"]})
+			for g2: String in (r["used"] as Dictionary):
+				if g2 != "water":
+					(ledger[g2] as Dictionary)["consumed"] = float((ledger[g2] as Dictionary)["consumed"]) + float(r["used"][g2])
+			for g3: String in (r["made"] as Dictionary):
+				if g3 != "water":
+					_book_made(hd, g3, float(r["made"][g3]))
+			hd["dirty"] = true
+
+
+func _book_made(hd: Dictionary, g: String, kg: float) -> void:
+	(ledger[g] as Dictionary)["produced"] = float((ledger[g] as Dictionary)["produced"]) + kg
+	metrics["produced_kg"] = float(metrics["produced_kg"]) + kg
 	hd["dirty"] = true
+
+
+## the hands present over a works' lines: each to the line furthest behind its share of the hours so far, a line's share
+## its weight times what the governor asks of it (one hand alone goes round them all) -> [n a line]
+func _man_lines(ws: Dictionary, n: int, dt_h: float) -> Array:
+	var lines: Array = ws["lines"]
+	var hours: Array = ws["hours"]
+	var on: Array = []
+	var want: Array = []
+	var sum := 0.0
+	for li: int in range(lines.size()):
+		on.append(0)
+		var w: float = float(lines[li]["weight"]) * float(gov_k.get(str(lines[li]["rid"]), 1.0))
+		want.append(w)
+		sum += w
+		hours[li] = float(hours[li]) * exp(-dt_h / 24.0)
+	for _k: int in range(n):
+		var best := 0
+		var bv := INF
+		for li2: int in range(lines.size()):
+			var v: float = (float(hours[li2]) + 0.5 * dt_h) / maxf(float(want[li2]) / maxf(sum, 1e-6), 1e-4)
+			if v < bv:
+				bv = v
+				best = li2
+		on[best] = int(on[best]) + 1
+		hours[best] = float(hours[best]) + dt_h
+	return on
+
+
+## the room a hold has for a good, its waiting vats counted in
+func _room(hd: Dictionary, g: String) -> float:
+	var r: float = KTownStore.room_for(hd, g, _dens)
+	if not (hd.get("hold", []) as Array).is_empty() and g != "livestock":
+		r -= KTownWork.hold_held(hd["hold"], _dens).y * _density(g)
+	return maxf(0.0, r)
+
+
+## the hour's look: how hard each recipe is worked (KTownGovern on the town's books), by good over the whole town
+func _govern_hour() -> void:
+	var tot := {"made": {}, "used": {}, "exported": {}, "imported": {}, "spoiled": {}}
+	var pos := {}
+	for g: String in GOODS:
+		var L: Dictionary = ledger[g]
+		tot["made"][g] = float(L["produced"])
+		tot["used"][g] = float(L["consumed"])
+		tot["exported"][g] = float(L["exported"])
+		tot["imported"][g] = float(L["imported"])
+		tot["spoiled"][g] = float(L["spoiled"])
+		pos[g] = 0.0
+	for hid: Variant in holds:
+		var st: Dictionary = holds[hid]["stock"]
+		for g2: Variant in st:
+			pos[g2] = float(pos[g2]) + float(st[g2])
+		for b: Dictionary in (holds[hid]["hold"] as Array):
+			for g3: String in (b["out"] as Dictionary):
+				pos[g3] = float(pos[g3]) + float(b["out"][g3])
+	for sl: Dictionary in _stalls_all():
+		pos[str(sl["good"])] = float(pos[str(sl["good"])]) + float(sl.get("stock_kg", 0.0))
+	for cv: Dictionary in convoys:
+		for g4: String in (cv["load"] as Dictionary):
+			pos[g4] = float(pos[g4]) + float(cv["load"][g4])
+	books.call("observe", clock_min, tot)
+	gov_k = governor.call("look", clock_min, books, _gov_recipes, _gov_inputs, func(g5: Variant) -> float: return float(pos.get(g5, 0.0)))
 
 
 func _step_hourly_audits(hrs: float) -> void:
@@ -1654,6 +1969,7 @@ func _step_hourly_audits(hrs: float) -> void:
 		stock_ema_72h[g] = lerpf(float(stock_ema_72h.get(g, cur_tot)), cur_tot, alpha)
 	_recompute_dynamic_prices()
 
+	_govern_hour()
 	_plan_book()
 	var sum_hap: float = 0.0
 	var sum_eff: float = 0.0
@@ -1737,22 +2053,35 @@ func _step_convoys_sim(dt_m: float) -> void:
 	var min_sep: float = 999.0
 	for cv: Dictionary in convoys:
 		var total_l: float = float(cv["len"])
-		var dir_f: float = float(cv["dir"])
-		var s: float = float(cv["head_s"]) + dir_f * CONVOY_M_SIM_MIN * dt_m
-		if s >= total_l - 4.0:
-			s = total_l - 4.0
-			cv["dir"] = -1.0
-			_exchange_convoy_cargo(cv)
-		elif s <= CONVOY_HEADWAY_M * 2.5 + 4.0:
-			s = CONVOY_HEADWAY_M * 2.5 + 4.0
-			cv["dir"] = 1.0
-			_exchange_convoy_cargo(cv)
+		var s: float = float(cv["head_s"])
+		if float(cv["wait"]) > 0.0:
+			cv["wait"] = float(cv["wait"]) - dt_m
+			if float(cv["wait"]) <= 0.0 and bool(cv["turn"]):
+				# it turns back the way it came: the hind beast leads now, the lead beast stands last
+				cv["turn"] = false
+				(cv["units"] as Array).reverse()
+				s = clampf(s + float(cv["dir"]) * CONVOY_HEADWAY_M * float((cv["units"] as Array).size() - 1), 0.0, total_l)
+		else:
+			var stops: Array = cv["stops"]
+			var to: float = float(stops[int(cv["next"])]["s"])
+			s = move_toward(s, to, CONVOY_M_SIM_MIN * dt_m)
+			if absf(s - to) < 0.01:
+				_train_stop(cv, stops[int(cv["next"])])
+				cv["turn"] = bool(stops[int(cv["next"])]["turn"])
+				cv["wait"] = WORKS.TRAIN_DWELL_MIN
+				if int(cv["next"]) == stops.size() - 1:
+					cv["dir"] = -1.0
+				elif int(cv["next"]) == 0:
+					cv["dir"] = 1.0
+				cv["next"] = int(cv["next"]) + int(cv["dir"])
+		if not bool(cv["turn"]):
+			cv["dir_was"] = cv["dir"]
 		cv["head_s"] = s
 
 		var units: Array = cv["units"]
 		var prev_p := Vector2(1e9, 1e9)
 		for ui: int in range(units.size()):
-			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
+			var us: float = clampf(s - float(cv["dir_was"]) * float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
 			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
 			var p2: Vector2 = pose["pos"]
 			if ui > 0:
@@ -1762,37 +2091,142 @@ func _step_convoys_sim(dt_m: float) -> void:
 		metrics["min_veh_sep"] = min_sep
 
 
-## at a trail's end: the load set down in the nearest hold with room for it (within CONVOY_SET_DOWN_M of the lead beast,
-## else it stays aboard); an empty train loads again from the country (imported), as much as its panniers hold
-const CONVOY_SET_DOWN_M := 60.0
-const CONVOY_LOAD_KG := 12.0
+## what a train's panniers hold of a good, kg (the parcel bed its beasts are drawn with)
+func _bed_kg(cv: Dictionary, g: String) -> float:
+	if not _bed_memo.has(g):
+		_bed_memo[g] = item_catalog.cargo_bed_kg(_vis_good(g), TRAIN_BED, 1, TRAIN_BED_H) if item_catalog != null else 24.0
+	return maxf(1.0, float(_bed_memo[g])) * float((cv["units"] as Array).size())
 
 
-func _exchange_convoy_cargo(cv: Dictionary) -> void:
-	var good: String = str(cv["good"])
-	var carry_now: float = float(cv.get("carry_kg", 0.0))
-	if carry_now > 0.01:
-		var head: Vector2 = (_sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, float(cv["head_s"])) as Dictionary)["pos"]
-		var best: Dictionary = {}
-		var bd := CONVOY_SET_DOWN_M
-		for hid_k: Variant in holds.keys():
-			var hd: Dictionary = holds[hid_k]
-			var hp: Vector3 = hd["pos"]
-			var d := Vector2(hp.x, hp.z).distance_to(head)
-			if d < bd and _can_deposit_into_hold(hd, good, carry_now):
-				bd = d
-				best = hd
-		if not best.is_empty():
-			var q := KTownStore.put(best, good, carry_now, _dens)
-			in_transit_stock[good] = maxf(0.0, float(in_transit_stock.get(good, 0.0)) - q)
-			cv["carry_kg"] = carry_now - q
-			best["dirty"] = true
-			metrics["convoy_deliveries"] = int(metrics["convoy_deliveries"]) + 1
-	if float(cv.get("carry_kg", 0.0)) < 0.01:
-		var new_load: float = minf(CONVOY_LOAD_KG, float(cv.get("cap_kg", CONVOY_LOAD_KG)))
-		cv["carry_kg"] = new_load
-		in_transit_stock[good] = float(in_transit_stock.get(good, 0.0)) + new_load
-		(ledger[good] as Dictionary)["imported"] = float((ledger[good] as Dictionary)["imported"]) + new_load
+## the room its panniers have left for a good: each good's share of a full bed summed; livestock walks behind, on its lead
+func _train_room(cv: Dictionary, g: String) -> float:
+	var ld: Dictionary = cv["load"]
+	if g == "livestock":
+		return maxf(0.0, WORKS.TRAIN_LED_KG - float(ld.get(g, 0.0)))
+	var full := 0.0
+	for g2: String in ld:
+		if g2 != "livestock":
+			full += float(ld[g2]) / _bed_kg(cv, g2)
+	return maxf(0.0, 1.0 - full) * _bed_kg(cv, g)
+
+
+## what a stop's works and people want of a good, kg: the works' keeps and the site's own table, less what its holds have
+func _stop_want(sp: Dictionary, g: String) -> float:
+	var need := 0.0
+	var have := 0.0
+	for hid: String in (sp["site_holds"] as Array):
+		need += float((_keeps.get(hid, {}) as Dictionary).get(g, 0.0))
+		have += float((holds[hid]["stocks"] as Dictionary).get(g, 0.0))
+	need += float(WORKS.SITE_KEEP.get(g, 0.0))
+	return need - have
+
+
+## the drovers at a stop: what it lacks set down (everything at the gate's yard), then the panniers filled: at the gate
+## with what the train's sites want and the road's exports, at a site with what it has over its own needs
+func _train_stop(cv: Dictionary, sp: Dictionary) -> void:
+	var ld: Dictionary = cv["load"]
+	if bool(sp["abroad"]):
+		_trade_abroad(cv)
+	for g: String in ld.keys():
+		if bool(sp["town"]):
+			_train_put(cv, sp, g, float(ld[g]))
+		else:
+			_train_put(cv, sp, g, minf(float(ld[g]), _stop_want(sp, g)))
+	var list: Array = []
+	if bool(sp["town"]):
+		var need: Dictionary = _yard_need(cv)
+		for g2: String in need:
+			list.append([g2, float(need[g2])])
+	else:
+		for g3: String in GOODS:
+			if g3 == "fodder" or g3 == "flour" or g3 == "hemp":
+				continue
+			var over: float = -_stop_want(sp, g3)
+			if over >= 2.0:
+				var v: Dictionary = (governor.get("view") as Dictionary).get(g3, {})
+				list.append([g3, over, float(v.get("pos", 1.0)) / maxf(1.0, float(v.get("target", 1.0)))])
+		list.sort_custom(func(a: Array, b: Array) -> bool: return float(a[2]) < float(b[2]))
+	for pass_i: int in range(2):
+		for e: Array in list:
+			var cap: float = _bed_kg(cv, str(e[0])) * WORKS.GOOD_SHARE - float(ld.get(str(e[0]), 0.0)) if pass_i == 0 and str(e[0]) != "livestock" else INF
+			var q: float = _train_take(cv, sp, str(e[0]), minf(minf(float(e[1]), cap), _train_room(cv, str(e[0]))))
+			e[1] = float(e[1]) - q
+	metrics["convoy_deliveries"] = int(metrics["convoy_deliveries"]) + 1
+
+
+func _train_put(cv: Dictionary, sp: Dictionary, g: String, kg: float) -> void:
+	var left := kg
+	for hid: String in (sp["holds"] as Array):
+		if left <= 0.01:
+			break
+		var hd: Dictionary = holds[hid]
+		var q: float = KTownStore.put(hd, g, minf(left, _room(hd, g)), _dens)
+		left -= q
+		cv["load"][g] = float(cv["load"][g]) - q
+		hd["dirty"] = true
+	if float(cv["load"][g]) <= 1e-6:
+		(cv["load"] as Dictionary).erase(g)
+
+
+func _train_take(cv: Dictionary, sp: Dictionary, g: String, kg: float) -> float:
+	var got := 0.0
+	for hid: String in (sp["holds"] as Array):
+		if kg - got <= 0.01:
+			break
+		var hd: Dictionary = holds[hid]
+		var spare: float = float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, "hold:" + hid, g)
+		if not bool(sp["town"]):
+			spare -= float((_keeps.get(hid, {}) as Dictionary).get(g, 0.0))
+		if spare <= 0.0:
+			continue
+		got += KTownStore.take(hd, g, minf(kg - got, spare))
+		hd["dirty"] = true
+	if got > 0.0:
+		KTownCarry.load_add(cv["load"], g, got)
+	return got
+
+
+## what a train should carry out of its gate: its sites' wants, and the road's exports for the one that goes abroad
+func _yard_need(cv: Dictionary) -> Dictionary:
+	var need := {}
+	for sp: Dictionary in (cv["stops"] as Array):
+		if bool(sp["town"]):
+			continue
+		for g: String in GOODS:
+			var w := _stop_want(sp, g)
+			if w > 1.0 and not (g in ["livestock", "fodder"]):
+				need[g] = float(need.get(g, 0.0)) + w
+		if bool(sp["abroad"]):
+			for g2: String in WORKS.EXPORTS:
+				need[g2] = float(need.get(g2, 0.0)) + float(WORKS.EXPORTS[g2])
+	return need
+
+
+## the road's far end: the exports aboard sold to the Talia road's factors, salt and fish bought until the town holds its
+## fill; coin out of their purse into the treasury and back (`money`'s imported and exported)
+func _trade_abroad(cv: Dictionary) -> void:
+	var ld: Dictionary = cv["load"]
+	for g: String in WORKS.EXPORTS:
+		var q: float = minf(float(ld.get(g, 0.0)), float(WORKS.EXPORTS[g]))
+		if q < 0.5:
+			continue
+		var paid: float = _pay(WORKS.ABROAD, TREASURY, q * _base_price(g), "sold on the Talia road")
+		money["imported"] = float(money["imported"]) + paid
+		q = paid / _base_price(g)
+		ld[g] = float(ld[g]) - q
+		if float(ld[g]) <= 1e-6:
+			ld.erase(g)
+		(ledger[g] as Dictionary)["exported"] = float((ledger[g] as Dictionary)["exported"]) + q
+	for g2: String in WORKS.IMPORTS:
+		var want: float = minf(minf(float(WORKS.IMPORTS[g2][0]), float(WORKS.IMPORTS[g2][1]) - _total_world_stock(g2)), _train_room(cv, g2))
+		if want < 1.0:
+			continue
+		var paid2: float = _pay(TREASURY, WORKS.ABROAD, want * _base_price(g2), "bought on the Talia road")
+		money["exported"] = float(money["exported"]) + paid2
+		var q2: float = paid2 / _base_price(g2)
+		KTownCarry.load_add(ld, g2, q2)
+		(ledger[g2] as Dictionary)["imported"] = float((ledger[g2] as Dictionary)["imported"]) + q2
+	metrics["abroad_trips"] = int(metrics.get("abroad_trips", 0)) + 1
 
 
 # ---------------------------------------------------------------------------
@@ -1817,9 +2251,37 @@ const KTownCarry := preload("res://krator/sim/town/ktown_carry.gd")
 const KTownNeeds := preload("res://krator/sim/town/ktown_needs.gd")
 const KTownWork := preload("res://krator/sim/town/ktown_work.gd")
 const KTownTask := preload("res://krator/sim/town/ktown_task.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
+const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const WORK_STEP_MIN := 10.0
+const YARD_CLEAR_M := 10.0
+## a country yard lies this near its train's stop, for the drovers to load by hand
+const YARD_REACH_M := 9.0
+const YARD_CROP_M := 2.5
+## a named person whose nearest bed within this of its duty is a hamlet's or a ranch's lives there
+const HOME_DUTY_M := 80.0
+const CAMP_HOLD := "hold_guest_camp"
+const TRAIN_BED := Vector2(0.95, 0.85)
+const TRAIN_BED_H := 0.55
+var _back_memo := {}
+var _kept_for := {}                   # "source|good" -> {shopper id: [kg, kept until]}: food kept for who is on the way
+const KEPT_MIN := 240.0
+var _beasts_at := -1.0                # the game minute the pack beasts were last drawn at
+
+var _reg: RefCounted = null
+var books: RefCounted = null
+var governor: RefCounted = null
+var gov_k: Dictionary = {}             # recipe -> how hard the town works it (KTownGovern)
+var _gov_recipes: Dictionary = {}
+var _gov_inputs: Dictionary = {}
+var _keeps: Dictionary = {}            # hold id -> {good: kg its works must have by them}
+var _bed_memo: Dictionary = {}
+var _work_acc: float = 0.0
+var _works_at: Dictionary = {}         # hold id -> true: a works with hands stands at it
+var _hand_wants: Dictionary = {}       # hold -> true: wants open there for its own hands
 
 ## the containers a hold's kind lays at least, and at most; a hold lays enough that it opens no more than half full
-const HOLD_BAYS_MIN := {"storehouse": 4, "ranch": 4}
+const HOLD_BAYS_MIN := {"storehouse": 4, "ranch": 6, "yard": 8, "camp": 3, "hamlet": 4, "field": 3}
 const HOLD_BAYS_DEFAULT := 2
 const HOLD_BAYS_MAX := 12
 const HOLD_OPEN_SHARE := 0.5
@@ -1832,7 +2294,7 @@ const STALL_FILL := 0.8
 const MEAL_KG := HUMAN_DAILY_FOOD_KG / 3.0
 ## a household shops when its pantry holds under PANTRY_LOW_DAYS of food (or no lamp oil), for PANTRY_BUY_DAYS
 const PANTRY_LOW_DAYS := 1.2
-const PANTRY_BUY_DAYS := 3.0
+const PANTRY_BUY_DAYS := 4.0
 const SHOP_HOURS := [6.5, 19.0]
 const SHOPPER_STALE_MIN := 240.0
 ## the water skin filled at home: sips
@@ -1853,8 +2315,10 @@ const EAT_AT := 45.0
 ## a source no further than ERRAND_MAX_M from home (by the routes: a hop of 50 m across the towers can be a kilometre)
 const SOCIAL_MAX_M := 350.0
 const ERRAND_MAX_M := 600.0
+const NOON_MAX_M := 40.0
+const FAR_POST_M := 200.0
 const DRINK_AT := 55.0
-const PERSON_ORDER := ["override", "refuge", "unload", "night", "drink", "eat", "errand", "work", "social", "rest"]
+const PERSON_ORDER := ["override", "refuge", "carry", "unload", "night", "drink", "eat", "errand", "supply", "work", "social", "rest"]
 const PORTER_ORDER := ["unload", "night", "drink", "eat", "errand", "haul", "rest"]
 
 var places = null                      # KTownPlaces: the beds and the standing grid
@@ -1889,10 +2353,12 @@ func _host_setup() -> void:
 	book = KTownCarry.book()
 	for g: String in GOODS:
 		var d: float = item_catalog.good_density(_vis_good(g)) if item_catalog != null else 0.0
-		_dens[g] = d if d > 0.0 else 500.0
+		_dens[g] = float(WORKS.DENS.get(g, d if d > 0.0 else 500.0))
 	_host_stores()
+	_deal_works()
 	_host_people_records()
 	_host_beds()
+	_host_lines()
 	_snap_people()
 
 
@@ -1902,26 +2368,28 @@ func _host_stores() -> void:
 	for hid_k: Variant in holds.keys():
 		var hd: Dictionary = holds[hid_k]
 		hd["stock"] = hd["stocks"]
+		hd["hold"] = []
 		var rule: Array = KTownStore.piece_rule("container_" + str(hd["c_kind"]))
 		var unit_kg: float = float(rule[0]) if not rule.is_empty() else 380.0
 		var unit_m3: float = float(rule[1]) if not rule.is_empty() else 0.36
-		var open_m3: float = KTownStore.held({"stock": hd["stocks"]}, _dens).y
-		var open_kg: float = KTownStore.held({"stock": hd["stocks"]}, _dens).x
+		var crated: Dictionary = (hd["stocks"] as Dictionary).duplicate()
+		crated.erase("livestock")
+		var open_m3: float = KTownStore.held({"stock": crated}, _dens).y
+		var open_kg: float = KTownStore.held({"stock": crated}, _dens).x
 		var need := maxi(int(ceil(open_m3 / HOLD_OPEN_SHARE / unit_m3)), int(ceil(open_kg / HOLD_OPEN_SHARE / unit_kg)))
 		var bays := clampi(maxi(need, int(HOLD_BAYS_MIN.get(str(hd["kind"]), HOLD_BAYS_DEFAULT))), 1, HOLD_BAYS_MAX)
 		hd["bays"] = bays
 		hd["cap_kg"] = unit_kg * float(bays)
 		hd["cap_m3"] = unit_m3 * float(bays)
+		hd["gen_kg"] = hd["cap_kg"]
+		hd["gen_m3"] = hd["cap_m3"]
+		hd["bulk"] = {"goods": ["livestock"], "m3": float(hd.get("pen_m3", 0.0))}
+		hd["cap_kg"] = float(hd["cap_kg"]) + float(hd.get("pen_m3", 0.0)) * _density("livestock")
+		hd["cap_m3"] = float(hd["cap_m3"]) + float(hd.get("pen_m3", 0.0))
 		hd["dirty"] = true
 		if KTownStore.held(hd, _dens).y > float(hd["cap_m3"]) + 1e-6:
 			over += 1
 	metrics["holds_over_at_open"] = over
-	# a pack train holds what its beasts' panniers hold (the parcel bed each beast is drawn with)
-	for cv: Dictionary in convoys:
-		var per := 24.0
-		if item_catalog != null:
-			per = item_catalog.cargo_bed_kg(_vis_good(str(cv["good"])), Vector2(0.95, 0.85), 1, 0.55)
-		cv["cap_kg"] = per * float((cv["units"] as Array).size())
 	for st: Dictionary in _stalls_all():
 		var cap := 0.0
 		if item_catalog != null:
@@ -1933,6 +2401,204 @@ func _host_stores() -> void:
 
 func _stalls_all() -> Array:
 	return interiors.get("market_stalls") if interiors != null else []
+
+
+## The hands dealt to the works (the layout dealt them by turns round the towers, so a family's posts and beds stood
+## storeys apart, and a clearing's herder walked half a kilometre): the people who have beds here, household by household,
+## to works that stand next to each other, a share of them to the market's stalls, a hamlet's or ranch's to its own works.
+## A household's beds are then dealt near its works (`_host_beds`)
+func _deal_works() -> void:
+	var town_beds := 0
+	var site_beds := {}
+	for bd: Dictionary in (interiors.get("bed_slots") as Array):
+		if str(bd.get("zone", "town")) != "rural":
+			town_beds += 1
+		elif str(bd.get("site_id", "")) != "":
+			site_beds[str(bd["site_id"])] = int(site_beds.get(str(bd["site_id"]), 0)) + 1
+	var town_ws: Array = []
+	var site_ws := {}
+	for ws: Dictionary in workshops:
+		if str(ws["zone"]) != "rural":
+			town_ws.append(ws)
+		else:
+			if not site_ws.has(str(ws["site_id"])):
+				site_ws[str(ws["site_id"])] = []
+			(site_ws[str(ws["site_id"])] as Array).append(ws)
+	# the town: those with beds, less the stalls' keepers
+	var town: Array = []
+	var rural: Array = []
+	for c: Dictionary in citizens:
+		(town if str(c["zone"]) == "town" else rural).append(c)
+	town = town.slice(0, maxi(0, town_beds - named_npcs.size() - town_porters.size()))
+	var stalls: Array = _stalls_all()
+	var keepers: int = mini(stalls.size() * 2, town.size() / 4)
+	var hands: Array = []
+	var k := 0
+	for c2: Dictionary in town:
+		if (int(c2["hh_id"]) % 3 == 0) and k < keepers:
+			var st: Dictionary = stalls[(k / 2) % stalls.size()]
+			var fw := Vector3(sin(float(st["yaw"])), 0.0, cos(float(st["yaw"])))
+			var rt := Vector3(fw.z, 0.0, -fw.x)
+			c2["work_pos"] = (st["pos"] as Vector3) + rt * (1.4 if k % 2 == 0 else -1.4) - fw * 0.9
+			c2["work_pos_b"] = (st["pos"] as Vector3) + rt * (1.1 if k % 2 == 0 else -1.1) + fw * 1.5
+			c2["role"] = "Market Trader"
+			c2["trade_key"] = "market"
+			c2["ws_dealt"] = ""
+			k += 1
+		else:
+			hands.append(c2)
+	_deal_hands(hands, town_ws)
+	# the country: a site's own people to its beds, then whoever is over to the kraals that have beds and no people of
+	# their own (Pinnacle's)
+	var names := {}
+	var by_site := {}
+	for sd: Dictionary in ((layout.get("hamlets") as Array) + (layout.get("ranches") as Array)):
+		names[str(sd["name"])] = str(sd["id"])
+	var over: Array = []
+	for c3: Dictionary in rural:
+		var sid: String = str(names.get(str(c3["site_name"]), ""))
+		if sid != "" and site_ws.has(sid) and (by_site.get(sid, []) as Array).size() < int(site_beds.get(sid, 0)):
+			if not by_site.has(sid):
+				by_site[sid] = []
+			(by_site[sid] as Array).append(c3)
+		else:
+			over.append(c3)
+	for sid2: String in site_beds:
+		if not site_ws.has(sid2):
+			continue
+		if not by_site.has(sid2):
+			by_site[sid2] = []
+		while (by_site[sid2] as Array).size() < int(site_beds[sid2]) and not over.is_empty():
+			(by_site[sid2] as Array).append(over.pop_front())
+	for c5: Dictionary in over:
+		c5["site_id"] = "none"
+	for sid3: String in by_site:
+		for c4: Dictionary in (by_site[sid3] as Array):
+			c4["site_id"] = sid3
+			for nm: String in names:
+				if str(names[nm]) == sid3:
+					c4["site_name"] = nm
+		_deal_hands(by_site[sid3], site_ws[sid3])
+
+
+## `hands` over `ws_list`: each works' share by its weight, the works taken in a chain from one to the next nearest
+func _deal_hands(hands: Array, ws_list: Array) -> void:
+	if ws_list.is_empty() or hands.is_empty():
+		return
+	var n_of := {}
+	for ws: Dictionary in ws_list:
+		n_of[str(ws["recipe_key"])] = int(n_of.get(str(ws["recipe_key"]), 0)) + 1
+	var sum := 0.0
+	var beds_t: Array = []
+	for bd: Dictionary in (interiors.get("bed_slots") as Array):
+		if str(bd.get("zone", "town")) != "rural":
+			beds_t.append(bd["pos"])
+	for ws2: Dictionary in ws_list:
+		var w: float = float(WORKS.HANDS_WEIGHT.get(str(ws2["recipe_key"]), 1.0))
+		if str(ws2["zone"]) != "rural" and int(n_of[str(ws2["recipe_key"])]) <= 2:
+			w *= WORKS.ONLY_HOUSE
+		if str(ws2["zone"]) != "rural" and beds_t.size() > 20:
+			# (a terrace far from any bed is worked by few: the hours go in the walk)
+			var ds: Array = beds_t.map(func(q: Vector3) -> float: return q.distance_to(ws2["pos"] as Vector3))
+			ds.sort()
+			w *= clampf(WORKS.FAR_WORKS_M / maxf(float(ds[20]), 1.0), 0.15, 1.0)
+		ws2["w"] = w
+		sum += w
+	var chain: Array = []
+	var pool: Array = ws_list.duplicate()
+	var at: Vector3 = pool[0]["pos"]
+	while not pool.is_empty():
+		var bi := 0
+		for i: int in range(pool.size()):
+			if _dist_w(pool[i]["pos"] as Vector3, at) < _dist_w(pool[bi]["pos"] as Vector3, at):
+				bi = i
+		at = pool[bi]["pos"]
+		chain.append(pool.pop_at(bi))
+	# the hands' places cut out of the chain at even steps of the works' summed weight
+	var ci := 0
+	var upto: float = float(chain[0]["w"])
+	for h: int in range(hands.size()):
+		var x: float = (float(h) + 0.5) / float(hands.size()) * sum
+		while x > upto and ci < chain.size() - 1:
+			ci += 1
+			upto += float(chain[ci]["w"])
+		_post_hand(hands[h], chain[ci], h)
+
+
+func _post_hand(c: Dictionary, ws: Dictionary, h: int) -> void:
+	var key: String = ws["recipe_key"]
+	var far: float = WORKS.reach(key) - 1.4
+	var p: Vector3 = ws["pos"]
+	for spot: int in range(2):
+		# (the second spot across the works from the first: a hand's round goes from the one to the other)
+		var ang: float = float(h) * KTownPlaces.GOLDEN + float(spot) * PI
+		var r: float = far * sqrt(0.5 + 0.5 * MRLayout.hash2_i(int(c["idx"]), 61 + spot))
+		var q := p + Vector3(cos(ang) * r, 0.0, sin(ang) * r * (0.55 if key == "field" else 1.0))
+		if str(ws["zone"]) == "rural":
+			q.y = float(layout.call("terrain_h", q.x, q.z))
+		c["work_pos" if spot == 0 else "work_pos_b"] = q
+	c["ws_dealt"] = str(ws["id"])
+	c["role"] = str(WORKS.ROLE.get(key, "Hand"))
+	c["trade_key"] = str(WORKS.TRADE_KEY.get(key, "craft"))
+
+
+## each works' lines on the registry, for the hands it has; what each hold must keep by it; the governor and its books
+func _host_lines() -> void:
+	_reg = KTownRegistry.shared()
+	metrics["line_diag"] = {}
+	metrics["line_short"] = {}
+	metrics["gate_refused"] = []
+	var at := {"region": WORKS.POLITY, "techs": _reg.call("techs", WORKS.POLITY)}
+	_keeps.clear()
+	_gov_recipes.clear()
+	_gov_inputs.clear()
+	for ws: Dictionary in workshops:
+		var key: String = ws["recipe_key"]
+		var got: Dictionary = KTownLines.place(_reg, at, WORKS.specs(key, maxi(1, int(ws["posts"]))), WORKS.NAMES)
+		for why: String in got["refused"]:
+			push_warning("girder: %s cannot run %s" % [str(ws["id"]), why])
+			(metrics["gate_refused"] as Array).append("%s:%s" % [str(ws["id"]), why])
+		ws["lines"] = got["lines"]
+		ws["hours"] = []
+		for ln: Dictionary in (got["lines"] as Array):
+			(ws["hours"] as Array).append(0.0)
+			ln["weight"] = float(ln["posts"])
+			# (an input with alternatives, grain or rice, is the one the town has)
+			var ins := {}
+			for ik: String in (ln["rc"]["in"] as Dictionary):
+				var pick := ik.get_slice("|", 0)
+				for alt: String in ik.split("|"):
+					if alt in GOODS:
+						pick = alt
+						break
+				ins[pick] = ln["rc"]["in"][ik]
+			ln["rc"]["in"] = ins
+			var outs: Dictionary = ln["rc"]["out"]
+			_gov_recipes[str(ln["rid"])] = {"out": outs.keys()}
+			var o_sum := 0.0
+			for og: String in outs:
+				o_sum += float(outs[og])
+			for og2: String in outs:
+				_gov_inputs[og2] = {}
+				# (the beast's other parts come with its meat: they ask for no beast of their own)
+				if str(ln["rid"]) == "butcher" and og2 != "roasted_meat":
+					continue
+				for ig: String in ins:
+					if ig != "water":
+						_gov_inputs[og2][ig] = float(ins[ig]) / (float(outs[og2]) if str(ln["rid"]) == "butcher" else o_sum)
+		if int(ws["posts"]) > 0:
+			_works_at[str(ws["hold_id"])] = true
+			ws["keeps"] = WORKS.keeps(got["lines"])
+			var kp: Dictionary = _keeps.get(str(ws["hold_id"]), {})
+			for g: String in ws["keeps"]:
+				kp[g] = float(kp.get(g, 0.0)) + float(ws["keeps"][g])
+			_keeps[str(ws["hold_id"])] = kp
+	if holds.has(CAMP_HOLD):
+		_keeps[CAMP_HOLD] = WORKS.CAMP_KEEP.duplicate()
+	books = KTownBooks.new(3)
+	var cfg: Dictionary = WORKS.GOVERN.duplicate()
+	cfg["least"] = WORKS.LEAST
+	governor = KTownGovern.new(cfg)
 
 
 ## each person's host fields: its household, its bag and pack, its meters, its post
@@ -1992,13 +2658,19 @@ func _host_person(c: Dictionary, kind: String, hh: Dictionary, seed: int) -> voi
 	c["happiness"] = needs_m.happiness(c)
 	# its post: the works whose station stands within 4 m of a work spot
 	var ws_id := ""
-	if kind == "cit" or kind == "nomad":
+	if c.has("ws_dealt"):
+		ws_id = str(c["ws_dealt"])
+	elif kind == "nomad":
 		for sp: Variant in [c.get("work_pos"), c.get("work_pos_b")]:
 			if sp is Vector3:
 				ws_id = _ws_at(sp as Vector3)
 				if ws_id != "":
 					break
 	c["ws"] = ws_id
+	if kind == "cit":
+		c["carrier"] = KTownCarry.porter(str(c["id"]))
+		c["carrier"]["kind"] = "hand"
+		c["carrier"]["load"] = c["bag"]
 
 
 func _ws_at(p: Vector3) -> String:
@@ -2037,24 +2709,63 @@ func _host_beds() -> void:
 	var sleepers: Array = []
 	sleepers.append_array(named_npcs)
 	sleepers.append_array(town_porters)
-	# citizens household by household, each near where its members work (the first member's bed nearest the mean of
-	# their works, the rest nearest that bed, so a household sleeps together and its pantry is at hand)
+	# citizens household by household, each near where its members work, by the walk there (a tower's bed straight across
+	# the street can be four hundred metres off by the lifts and bridges): two orders tried, those with a bed next door
+	# first and those furthest from any bed first, and the one with the shorter walks in all kept
 	var near_of: Array = []
 	near_of.resize(sleepers.size())
+	var pre := {}
 	var dealt := {}
+	var hh_at: Array = []
 	for hh: Dictionary in households:
 		var sum := Vector3.ZERO
 		var n := 0
 		for m_v: Variant in (hh["members"] as Array):
-			var wid := str((citizens[int(m_v)] as Dictionary).get("ws", ""))
+			dealt[int(m_v)] = true
+			var mc_w: Dictionary = citizens[int(m_v)]
+			var wid := str(mc_w.get("ws", ""))
 			if wid != "" and _ws_by_id.has(wid):
 				sum += (_ws_by_id[wid] as Dictionary)["pos"] as Vector3
 				n += 1
+			elif mc_w.has("ws_dealt"):
+				sum += mc_w["work_pos"] as Vector3
+				n += 1
+		if (hh["members"] as Array).is_empty():
+			continue
+		var c_h: Dictionary = citizens[int((hh["members"] as Array)[0])]
+		if n > 0 and str(c_h.get("zone", "town")) != "rural":
+			hh_at.append([_near_spot(hh["members"], sum / float(n)), hh["members"]])
 		for m2_v: Variant in (hh["members"] as Array):
-			var mc0: Dictionary = citizens[int(m2_v)]
 			near_of.append(sum / float(n) if n > 0 else null)
-			sleepers.append(mc0)
-			dealt[int(m2_v)] = true
+			sleepers.append(citizens[int(m2_v)])
+	# (a hamlet's reeve and a ranch's master sleep at their own place, not in the town)
+	for np0: Dictionary in named_npcs:
+		var nb := -1
+		var nd2 := HOME_DUTY_M
+		for bj: int in range(homes.size()):
+			var dj: float = (bed_pos[bj] as Vector3).distance_to(np0["work_pos"] as Vector3)
+			if dj < nd2:
+				nd2 = dj
+				nb = bj
+		if nb >= 0 and str(homes[nb]).begins_with("site:"):
+			np0["zone"] = "rural"
+			np0["site_id"] = str(homes[nb]).substr(5)
+	# (a named person's bed is the one nearest its duty: an envoy to a camp two kilometres out does not sleep at the gate)
+	var free_t: Array = []
+	for bi0: int in range(homes.size()):
+		if str(homes[bi0]) == "town":
+			free_t.append(bi0)
+	for si0: int in range(mini(named_npcs.size() + town_porters.size(), free_t.size())):
+		var pn: Dictionary = sleepers[si0]
+		if str(pn.get("zone", "town")) == "rural":
+			continue
+		var fi := 0
+		if pn.get("work_pos") is Vector3 and str(pn["kind"]) == "named":
+			for fj: int in range(1, free_t.size()):
+				if _dist_w(bed_pos[int(free_t[fj])], pn["work_pos"]) < _dist_w(bed_pos[int(free_t[fi])], pn["work_pos"]):
+					fi = fj
+		pre[str(pn["id"])] = free_t.pop_at(fi)
+	pre.merge(_deal_beds(hh_at, free_t, bed_pos))
 	for ci0: int in range(citizens.size()):
 		if not dealt.has(ci0):
 			var c0: Dictionary = citizens[ci0]
@@ -2069,7 +2780,9 @@ func _host_beds() -> void:
 		if str(c.get("zone", "town")) == "rural":
 			key = _site_key(c)
 		var bi := -1
-		if near_of[si] != null:
+		if key == "town" and pre.has(int(c.get("idx", -1)) if str(c["kind"]) == "cit" else str(c["id"])):
+			bi = places.bed_take_near("town", bed_pos[int(pre[int(c["idx"]) if str(c["kind"]) == "cit" else str(c["id"])])], bed_pos)
+		elif near_of[si] != null:
 			var hh_c: Variant = c.get("hh", null)
 			var same_hh: bool = hh_c != null and last_hh != null and is_same(hh_c, last_hh)
 			var want: Vector3 = anchor if same_hh else near_of[si]
@@ -2111,6 +2824,112 @@ func _host_beds() -> void:
 		if not bool(c2.get("away", false)) and str(c2["ws"]) != "" and _ws_by_id.has(str(c2["ws"])):
 			(_ws_by_id[str(c2["ws"])] as Dictionary)["posts"] = int((_ws_by_id[str(c2["ws"])] as Dictionary)["posts"]) + 1
 	metrics["beds"] = beds.size()
+
+
+## the place of work of the household's member nearest the middle of them all (the middle itself may hang in the air)
+func _near_spot(members: Array, mid: Vector3) -> Vector3:
+	var best := mid
+	var bd := INF
+	for m_v: Variant in members:
+		var p: Vector3 = (citizens[int(m_v)] as Dictionary)["work_pos"]
+		if p.distance_to(mid) < bd:
+			bd = p.distance_to(mid)
+			best = p
+	return best
+
+
+## the town's beds dealt to its households -> {citizen index: bed}. `free0` the beds left once the
+## named people and the porters have theirs
+func _deal_beds(hh_at: Array, free0: Array, bed_pos: Array) -> Dictionary:
+	if free0.is_empty():
+		return {}
+	# the beds by the room they stand in: one walk measured a room
+	var rooms := {}
+	for b: int in free0:
+		var p: Vector3 = bed_pos[b]
+		var rk := Vector3i(roundi(p.x / 14.0), roundi(p.y / 3.0), roundi(p.z / 14.0))
+		if not rooms.has(rk):
+			rooms[rk] = []
+		(rooms[rk] as Array).append(b)
+	var rows: Array = []
+	for e: Array in hh_at:
+		var list: Array = []
+		for rk2: Vector3i in rooms:
+			var d := _walk_m(bed_pos[int(rooms[rk2][0])], e[0] as Vector3)
+			list.append([d if d >= 0.0 else 1e6, rk2])
+		list.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+		rows.append([float(list[0][0]), list, e[1]])
+	var best := {}
+	var best_sum := INF
+	for far_first: bool in [false, true]:
+		var order: Array = rows.duplicate()
+		order.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]) if far_first else float(x[0]) < float(y[0]))
+		var left := {}
+		for rk3: Vector3i in rooms:
+			left[rk3] = (rooms[rk3] as Array).duplicate()
+		var got := {}
+		var sum := 0.0
+		for r: Array in order:
+			var todo: Array = (r[2] as Array).duplicate()
+			for l: Array in (r[1] as Array):
+				while not todo.is_empty() and not (left[l[1]] as Array).is_empty():
+					got[int(todo.pop_front())] = int((left[l[1]] as Array).pop_front())
+					sum += float(l[0])
+				if todo.is_empty():
+					break
+		sum -= _swap_beds(rows, got, rooms)
+		if sum < best_sum:
+			best_sum = sum
+			best = got
+	return best
+
+
+## households of a size trade their beds while a trade shortens the two walks together -> the metres saved
+func _swap_beds(rows: Array, got: Dictionary, rooms: Dictionary) -> float:
+	var room_of := {}
+	for rk: Vector3i in rooms:
+		for b: int in rooms[rk]:
+			room_of[b] = rk
+	var by_n := {}
+	for r: Array in rows:
+		var ms: Array = r[2]
+		if not ms.all(func(m: Variant) -> bool: return got.has(int(m))):
+			continue
+		var way := {}
+		for l: Array in (r[1] as Array):
+			way[l[1]] = float(l[0])
+		if not by_n.has(ms.size()):
+			by_n[ms.size()] = []
+		(by_n[ms.size()] as Array).append([ms, way, ms.map(func(m: Variant) -> Variant: return room_of[got[int(m)]])])
+	var saved := 0.0
+	var cost := func(way: Dictionary, at: Array) -> float:
+		var s := 0.0
+		for k: Variant in at:
+			s += float(way[k])
+		return s
+	for n: int in by_n:
+		var g: Array = by_n[n]
+		for _pass: int in range(5):
+			var before := saved
+			for i: int in range(g.size()):
+				var a: Array = g[i]
+				var ca: float = cost.call(a[1], a[2])
+				for j: int in range(i + 1, g.size()):
+					var b2: Array = g[j]
+					var win: float = ca + float(cost.call(b2[1], b2[2])) - float(cost.call(a[1], b2[2])) - float(cost.call(b2[1], a[2]))
+					if win > 0.5:
+						saved += win
+						var t: Variant = a[2]
+						a[2] = b2[2]
+						b2[2] = t
+						for m: int in range(n):
+							var q: int = got[int(a[0][m])]
+							got[int(a[0][m])] = got[int(b2[0][m])]
+							got[int(b2[0][m])] = q
+						ca = cost.call(a[1], a[2])
+			if saved - before < 1.0:
+				break
+	return saved
 
 
 func _site_key(c: Dictionary) -> String:
@@ -2217,6 +3036,8 @@ func _build_chains() -> void:
 			func(_c: Dictionary, _t: Dictionary) -> Dictionary: return KTownTask.task("refuge", "REFUGE", 30.0)),
 		"unload": KTownTask.step(func(c: Dictionary, _t: Dictionary) -> bool:
 				return not (c["bag"] as Dictionary).is_empty() and (c["want"] as Dictionary).is_empty(), _task_unload),
+		"carry": KTownTask.step(func(c: Dictionary, _t: Dictionary) -> bool: return not (c["want"] as Dictionary).is_empty(), _task_haul),
+		"supply": KTownTask.step(_supply_due, _task_supply),
 		"night": KTownTask.step(func(c: Dictionary, t: Dictionary) -> bool: return _night(c, float(t["h"])), _task_sleep),
 		"drink": KTownTask.pressure_step("drink", _task_drink, DRINK_AT),
 		"eat": KTownTask.meal_step(KTownNeeds.meal_policy("pressure", {"field": "nd", "key": "eat", "above": EAT_AT}), _task_eat),
@@ -2269,7 +3090,7 @@ func _shop_open(h: float) -> bool:
 func _pantry_low(hh: Dictionary) -> bool:
 	var n := maxi(1, (hh["members"] as Array).size())
 	return KTownNeeds.food_kg(hh["pantry"], FOOD_GOODS) < float(n) * HUMAN_DAILY_FOOD_KG * PANTRY_LOW_DAYS \
-		or float((hh["pantry"] as Dictionary).get("lamp_oil", 0.0)) < 0.1
+		or (float((hh["pantry"] as Dictionary).get("lamp_oil", 0.0)) < 0.1 and _reach_source("lamp_oil", hh) != "")
 
 
 func _errand_due(c: Dictionary, t: Dictionary) -> bool:
@@ -2285,19 +3106,49 @@ func _errand_due(c: Dictionary, t: Dictionary) -> bool:
 ## the household's errand: the good its pantry is shortest of, at the nearest stall or hold that has it
 func _task_errand(c: Dictionary, t: Dictionary) -> Dictionary:
 	var hh: Dictionary = t["hh"]
+	hh["far_from"] = c["work_pos"]
 	var g := _errand_good(hh)
 	var src := _reach_source(g, hh)
+	if src == "" and g in FOOD_GOODS:
+		src = _reach_source(g, hh, true)
 	if src == "":
 		return {}
 	hh["shopper"] = str(c["id"])
 	hh["shopper_t"] = clock_min
 	c["errand_good"] = g
+	# (its share is kept for it while it walks there: a baker of Pinnacle Rock walked nine hours in a day from one store
+	# to the next, each sold out before he came, and ate once)
+	var key := src + "|" + g
+	if not _kept_for.has(key):
+		_kept_for[key] = {}
+	(_kept_for[key] as Dictionary)[str(c["id"])] = [_errand_kg(hh, g), clock_min + KEPT_MIN]
 	return KTownTask.act(src, "BUY")
+
+
+## the most of g a household's shopper means to bring home
+func _errand_kg(hh: Dictionary, g: String) -> float:
+	var n := maxi(1, (hh["members"] as Array).size())
+	var want := float(n) * HUMAN_DAILY_FOOD_KG * PANTRY_BUY_DAYS * 0.5 if g != "lamp_oil" else 0.45
+	return maxf(0.0, want - float((hh["pantry"] as Dictionary).get(g, 0.0)))
+
+
+## what a stall or hold keeps of g for the shoppers on their way to it (all but `but`), kg
+func _kept(src: String, g: String, but: String = "") -> float:
+	var row: Dictionary = _kept_for.get(src + "|" + g, {})
+	var kg := 0.0
+	for id: String in row.keys():
+		if float((row[id] as Array)[1]) < clock_min:
+			row.erase(id)
+		elif id != but:
+			kg += float((row[id] as Array)[0])
+	return kg
 
 
 func _errand_good(hh: Dictionary) -> String:
 	var p: Dictionary = hh["pantry"]
-	if float(p.get("lamp_oil", 0.0)) < 0.1:
+	# (oil when there is some to be had and food for today is in: a house waits for neither with the other missing)
+	if float(p.get("lamp_oil", 0.0)) < 0.1 and _reach_source("lamp_oil", hh) != "" \
+			and KTownNeeds.food_kg(p, FOOD_GOODS) >= float(maxi(1, (hh["members"] as Array).size())) * MEAL_KG:
 		return "lamp_oil"
 	var best: String = str(FOOD_GOODS[0])
 	var low := INF
@@ -2307,44 +3158,54 @@ func _errand_good(hh: Dictionary) -> String:
 		if float(p.get(g, 0.0)) < low:
 			low = float(p.get(g, 0.0))
 			best = g
+	if low == INF:
+		# nothing to eat within its usual round: whatever there is, however far
+		var fm := INF
+		for g2: String in FOOD_GOODS:
+			if _reach_source(g2, hh, true) != "" and float((hh["src_far"][g2] as Array)[2]) < fm:
+				fm = float(hh["src_far"][g2][2])
+				best = g2
 	return best
 
 
 ## the source of g its household reaches by the shortest walk from home (the four nearest as the crow flies weighed by
 ## their routes), within ERRAND_MAX_M; "" when none. Kept a household a game day
-func _reach_source(g: String, hh: Dictionary) -> String:
-	var memo: Dictionary = hh.get("src_memo", {})
+func _reach_source(g: String, hh: Dictionary, far: bool = false) -> String:
+	var memo: Dictionary = hh.get("src_far" if far else "src_memo", {})
 	if memo.has(g) and clock_min - float((memo[g] as Array)[1]) < 1440.0:
 		var keep := str((memo[g] as Array)[0])
 		if keep != "" and _has_to_sell(keep, g):
-			return keep
-	var home: Vector3 = hh["home_pos"]
+			return keep if far or float((memo[g] as Array)[2]) <= ERRAND_MAX_M else ""
+	# (`far`: from where its shopper works, for he goes home from there in any case)
+	var home: Vector3 = hh.get("far_from", hh["home_pos"]) if far else hh["home_pos"]
 	var cands: Array = []
+	# (a household with no coin for the market's dues, a visiting band, draws from the stores)
+	var coin: bool = KTownMoney.balance(kmoney, _acct_hh(hh)) >= 0.5
 	for st: Dictionary in _stalls_all():
-		if str(st["good"]) == g and _has_to_sell("stall:" + str(st["id"]), g):
+		if coin and str(st["good"]) == g and _has_to_sell("stall:" + str(st["id"]), g):
 			cands.append([_dist_w(st["pos"] as Vector3, home), "stall:" + str(st["id"]), st["pos"]])
 	for hid: Variant in holds:
 		if _has_to_sell("hold:" + str(hid), g):
 			cands.append([_dist_w((holds[hid] as Dictionary)["pos"] as Vector3, home), "hold:" + str(hid), (holds[hid] as Dictionary)["pos"]])
 	cands.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var best := ""
-	var bm := ERRAND_MAX_M
+	var bm := INF
 	for k: int in range(mini(4, cands.size())):
 		var m := _walk_m(home, cands[k][2] as Vector3)
 		if m < bm:
 			bm = m
 			best = str(cands[k][1])
-	memo[g] = [best, clock_min]
-	hh["src_memo"] = memo
-	return best
+	memo[g] = [best, clock_min, bm]
+	hh["src_far" if far else "src_memo"] = memo
+	return best if far or bm <= ERRAND_MAX_M else ""
 
 
 func _has_to_sell(src: String, g: String) -> bool:
 	if src.begins_with("stall:"):
 		var st := _stall(src.substr(6))
-		return str(st.get("good", "")) == g and float(st.get("stock_kg", 0.0)) >= 1.0
+		return str(st.get("good", "")) == g and float(st.get("stock_kg", 0.0)) - _kept(src, g) >= 1.0
 	var hd: Dictionary = holds.get(src.substr(5), {})
-	return not hd.is_empty() and float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, src, g) >= 1.0 + HOLD_RESERVE_KG
+	return not hd.is_empty() and float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, src, g) - _kept(src, g) >= 1.0 + HOLD_RESERVE_KG
 
 
 static func _dist_w(a: Vector3, b: Vector3) -> float:
@@ -2354,7 +3215,7 @@ static func _dist_w(a: Vector3, b: Vector3) -> float:
 ## what it carries home goes into the pantry; a porter's load left over from a full stall goes into the nearest hold with
 ## room
 func _task_unload(c: Dictionary, _t: Dictionary) -> Dictionary:
-	if str(c["kind"]) != "porter":
+	if not bool(c.get("hauled", false)):
 		return KTownTask.task("home", "UNLOAD", 2.0)
 	var best := ""
 	var bd := INF
@@ -2380,11 +3241,59 @@ func _store(c: Dictionary, dest: String) -> void:
 		return
 	var bag: Dictionary = c["bag"]
 	for g: Variant in bag.keys():
-		var q := KTownStore.put(hd, str(g), float(bag[g]), _dens)
+		var q := KTownStore.put(hd, str(g), minf(float(bag[g]), _room(hd, str(g))), _dens)
 		bag[g] = float(bag[g]) - q
 		if float(bag[g]) <= 1e-6:
 			bag.erase(g)
 	hd["dirty"] = true
+
+
+## what a site has over its own needs, wanted at its yard by the road for the next train: a load at a time from the hold
+## with the most of it, up to YARD_KG of a good
+func _plan_site(sp: Dictionary) -> void:
+	var yd: String = sp["holds"][0]
+	var to := "hold:" + yd
+	for g: String in GOODS:
+		if g in ["fodder", "flour", "hemp", "spider_silk"]:
+			continue
+		var led: bool = g == "livestock"
+		var most: float = WORKS.TRAIN_LED_KG if led else WORKS.YARD_KG
+		var at_yard: float = float((holds[yd]["stocks"] as Dictionary).get(g, 0.0)) + KTownCarry.coming_into(book, to, g)
+		var want: float = minf(minf(-_stop_want(sp, g), most) - at_yard, _room(holds[yd], g))
+		if want < WORKS.YARD_LOAD_MIN:
+			continue
+		var best := ""
+		var ba: float = WORKS.YARD_LOAD_MIN
+		for hid: String in (sp["site_holds"] as Array):
+			if hid == yd or not _works_at.has(hid):
+				continue
+			var a: float = float((holds[hid]["stocks"] as Dictionary).get(g, 0.0)) - float((_keeps.get(hid, {}) as Dictionary).get(g, 0.0)) \
+				- KTownCarry.promised_from(book, "hold:" + hid, g)
+			if a > ba:
+				ba = a
+				best = hid
+		if best != "":
+			KTownCarry.want(book, "hold:" + best, to, g, minf(minf(want, ba), WORKS.LED_KG if led else float(KTownCarry.CARRY_KG["adult"])), {"kind": "hand"})
+			_hand_wants["hold:" + best] = true
+
+
+## what its works lacks, fetched by one of its own hands: out in the country, where no porter goes (the want is the hour's,
+## to its works' hold)
+func _supply_due(c: Dictionary, t: Dictionary) -> bool:
+	return str(c["kind"]) == "cit" and str(c["zone"]) == "rural" and str(c["ws"]) != "" and (c["bag"] as Dictionary).is_empty() \
+		and _hand_wants.has("hold:" + str((_ws_by_id[str(c["ws"])] as Dictionary)["hold_id"])) and not _social_time(c, float(t["h"]))
+
+
+func _task_supply(c: Dictionary, _t: Dictionary) -> Dictionary:
+	var mine := "hold:" + str((_ws_by_id[str(c["ws"])] as Dictionary)["hold_id"])
+	var p: Vector3 = c["pos"]
+	var w: Dictionary = KTownCarry.claim(book, Vector2(p.x, p.z), _door_of, "", str(c["id"]), c["carrier"],
+		{"ok": func(x: Dictionary) -> bool: return str(x["to"]).begins_with("hold:") and (str(x["to"]) == mine or str(x["from"]) == mine)})
+	if w.is_empty():
+		_hand_wants.erase(mine)
+		return {}
+	c["want"] = w
+	return KTownTask.task(str(w["from"]), "FETCH", 1.0)
 
 
 ## a stretch of work at one work spot, the next at the other (a haul between them is walked once a stretch); the named
@@ -2395,11 +3304,14 @@ func _task_work(c: Dictionary, _t: Dictionary) -> Dictionary:
 	return KTownTask.act("work", "WORK")
 
 
-func _task_social(c: Dictionary, _t: Dictionary) -> Dictionary:
+func _task_social(c: Dictionary, t: Dictionary) -> Dictionary:
 	if not c.has("soc_m"):
 		c["soc_m"] = _walk_m(c["work_pos"] as Vector3, c["social_pos"] as Vector3)
 	if float(c["soc_m"]) > SOCIAL_MAX_M:
 		return KTownTask.act("here", "RELAX")
+	# (the noon hour is taken where the work is, with whoever is at the next bench; the evening at the gathering place)
+	if float(t["h"]) < 14.0 and float(c["soc_m"]) > NOON_MAX_M:
+		return KTownTask.act("here", "SOCIALIZE")
 	return KTownTask.act("social", "SOCIALIZE")
 
 
@@ -2417,6 +3329,8 @@ func _task_haul(c: Dictionary, _t: Dictionary) -> Dictionary:
 			return KTownTask.task(str(w["from"]), "FETCH", 1.0)
 		return KTownTask.task(str(w["to"]), "DROP", 1.0)
 	c["want"] = {}
+	if str(c["kind"]) != "porter":
+		return {}
 	var p: Vector3 = c["pos"]
 	var w2: Dictionary = KTownCarry.claim(book, Vector2(p.x, p.z), _door_of, "", str(c["id"]), c["carrier"])
 	if w2.is_empty():
@@ -2438,6 +3352,7 @@ func _assign(c: Dictionary, t: Dictionary) -> void:
 		_arrive(c)
 		return
 	c["phase"] = "go"
+	c["moving"] = true
 	c["act"] = "TRANSIT"
 	c["go_t"] = clock_min
 	c["goal_pos"] = _dest_pos(c, str(t.get("dest", "home")))
@@ -2473,6 +3388,15 @@ func _arrive(c: Dictionary) -> void:
 		# the next stretch away is filled from the same pantry
 		var at_home: bool = dest != "here"
 		_eat(c, (c["hh"] as Dictionary)["pantry"] if at_home else c["pack"])
+		var hh_l: Dictionary = c["hh"]
+		var hl := fposmod(clock_min / 60.0, 24.0)
+		if at_home and (hl >= 17.0 or hl < 6.0) and clock_min - float(hh_l.get("lamp_t", -1e9)) > 900.0:
+			# the household's lamp of the evening, lit over the meal
+			var oil: float = minf(WORKS.LAMP_KG, float((hh_l["pantry"] as Dictionary).get("lamp_oil", 0.0)))
+			hh_l["lamp_t"] = clock_min
+			if oil > 0.0:
+				(hh_l["pantry"] as Dictionary)["lamp_oil"] = float(hh_l["pantry"]["lamp_oil"]) - oil
+				(ledger["lamp_oil"] as Dictionary)["consumed"] = float((ledger["lamp_oil"] as Dictionary)["consumed"]) + oil
 		if at_home and not _night(c, fposmod(clock_min / 60.0, 24.0) + 1.5):
 			_pack(c)
 	c["place"] = dest
@@ -2480,7 +3404,7 @@ func _arrive(c: Dictionary) -> void:
 		# a hand is at its post only at the works' own station (its second work spot may be a haul's other end)
 		var wq: Vector3 = (_ws_by_id[str(c["ws"])] as Dictionary)["pos"]
 		var cp: Vector3 = c["pos"]
-		if absf(wq.y - cp.y) <= 3.0 and Vector2(wq.x - cp.x, wq.z - cp.z).length() <= 4.0:
+		if absf(wq.y - cp.y) <= 3.0 and Vector2(wq.x - cp.x, wq.z - cp.z).length() <= WORKS.reach(str((_ws_by_id[str(c["ws"])] as Dictionary)["recipe_key"])):
 			c["place"] = str(c["ws"])
 	c["outdoor"] = act != "SLEEP"
 	if act == "SLEEP":
@@ -2491,7 +3415,7 @@ func _arrive(c: Dictionary) -> void:
 		c["yaw"] = float(c.get("duty_yaw", c["yaw"]))
 	if act == "SOCIALIZE" and seats_reg != null and int(c.get("idx", 1)) % 20 == 0:
 		var cid := str(c["id"])
-		var sid: String = str(seats_reg.call("find", "social", c["pos"], "", 6.5))
+		var sid: String = str(seats_reg.call("find", "social", c["pos"], "", 3.5))
 		var sf0: Dictionary = seats_reg.call("frame", sid, "social", 2.0) if sid != "" else {}
 		var sq: Vector3 = sf0.get("pos", Vector3.ZERO)
 		if sid != "" and not places.stand_clash(Vector2(sq.x, sq.z), cid) and bool(seats_reg.call("claim", sid, cid)):
@@ -2581,16 +3505,16 @@ func _buy(c: Dictionary, src: String) -> void:
 		hh["shopper"] = ""
 	if g == "":
 		return
-	var n := maxi(1, (hh["members"] as Array).size())
-	var want := float(n) * HUMAN_DAILY_FOOD_KG * PANTRY_BUY_DAYS * 0.5 if g != "lamp_oil" else 0.45
-	want = maxf(0.0, want - float((hh["pantry"] as Dictionary).get(g, 0.0)))
+	var want := _errand_kg(hh, g)
+	var others := _kept(src, g, str(c["id"]))
+	(_kept_for.get(src + "|" + g, {}) as Dictionary).erase(str(c["id"]))
 	var room := KTownCarry.carry_room(c, "bag", "carry_kg", KTownCarry.CARRY_KG["adult"])
 	var q := 0.0
 	if src.begins_with("stall:"):
 		var st := _stall(src.substr(6))
 		if st.is_empty():
 			return
-		q = minf(minf(want, room), float(st.get("stock_kg", 0.0)))
+		q = minf(minf(want, room), maxf(0.0, float(st.get("stock_kg", 0.0)) - others))
 		var price := get_unit_price(g) * MARKET_DUES
 		var acct := _acct_hh(hh)
 		if acct != "" and price > 0.0:
@@ -2606,11 +3530,12 @@ func _buy(c: Dictionary, src: String) -> void:
 		var hd: Dictionary = holds.get(src.substr(5), {})
 		if hd.is_empty():
 			return
-		var avail := float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, src, g) - HOLD_RESERVE_KG
+		var avail := float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, src, g) - others - HOLD_RESERVE_KG
 		q = KTownStore.take(hd, g, minf(minf(want, room), maxf(0.0, avail)))
 		hd["dirty"] = true
 	if q > 0.0:
 		KTownCarry.load_add(c["bag"], g, q)
+		c["hauled"] = false
 
 
 ## at home: the bag into the pantry (the house's own, never more than it bought)
@@ -2628,11 +3553,16 @@ func _pack(c: Dictionary) -> void:
 		return
 	var p: Dictionary = (c["hh"] as Dictionary)["pantry"]
 	var foods: Array = []
+	# (one whose post is far from home, a terrace's farmer, a named envoy or a porter on the round, takes the day's two
+	# meals along)
+	if not c.has("post_m"):
+		c["post_m"] = _walk_m((c["hh"] as Dictionary)["home_pos"] as Vector3, c["work_pos"] as Vector3)
+	var meal: float = MEAL_KG * (2.0 if str(c["kind"]) == "porter" or float(c["post_m"]) > FAR_POST_M else 1.0)
 	for g: String in FOOD_GOODS:
 		if float(p.get(g, 0.0)) >= MEAL_KG:
 			foods.append(g)
 	for g2: String in foods.slice(0, 2):
-		var q := MEAL_KG * (0.5 if foods.size() >= 2 else 1.0)
+		var q := minf(meal * (0.5 if foods.size() >= 2 else 1.0), float(p[g2]))
 		p[g2] = float(p[g2]) - q
 		KTownCarry.load_add(c["pack"], g2, q)
 
@@ -2646,8 +3576,8 @@ func _fetch(c: Dictionary) -> void:
 	var g := str(w["g"])
 	var q := 0.0
 	if not hd.is_empty():
-		var room := KTownCarry.room_of(c["carrier"], g, _dens)
-		var avail := float((hd["stocks"] as Dictionary).get(g, 0.0)) - HOLD_RESERVE_KG
+		var room: float = KTownCarry.room_of(c["carrier"], g, _dens) if g != "livestock" else WORKS.LED_KG
+		var avail := float((hd["stocks"] as Dictionary).get(g, 0.0)) - (HOLD_RESERVE_KG if str(w["kind"]) != "hand" else 0.0)
 		q = KTownStore.take(hd, g, minf(minf(room, KTownCarry.asked(w)), maxf(0.0, avail)))
 		hd["dirty"] = true
 	if q <= 0.01:
@@ -2655,6 +3585,7 @@ func _fetch(c: Dictionary) -> void:
 		c["want"] = {}
 		return
 	KTownCarry.load_add(c["bag"], g, q)
+	c["hauled"] = true
 	KTownCarry.take_up(w, q)
 	metrics["lift_loads_hauled"] = int(metrics["lift_loads_hauled"]) + 1
 
@@ -2668,7 +3599,11 @@ func _drop(c: Dictionary) -> void:
 	var st := _stall(str(w["to"]).substr(6))
 	var have := float((c["bag"] as Dictionary).get(g, 0.0))
 	var q := 0.0
-	if not st.is_empty():
+	var hd: Dictionary = holds.get(str(w["to"]).substr(5), {}) if str(w["to"]).begins_with("hold:") else {}
+	if not hd.is_empty():
+		q = KTownStore.put(hd, g, minf(have, _room(hd, g)), _dens)
+		hd["dirty"] = true
+	elif not st.is_empty():
 		q = minf(have, maxf(0.0, float(st["cap_kg"]) - float(st.get("stock_kg", 0.0))))
 		st["stock_kg"] = float(st.get("stock_kg", 0.0)) + q
 		st["dirty"] = true
@@ -2696,7 +3631,7 @@ func _plan_book() -> void:
 		var avail := 0.0
 		for hid: Variant in holds:
 			var hd: Dictionary = holds[hid]
-			var a := float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, "hold:" + str(hid), g) - HOLD_RESERVE_KG * 2.0
+			var a := float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, "hold:" + str(hid), g) - _kept("hold:" + str(hid), g) - HOLD_RESERVE_KG * 2.0
 			if a < KTownCarry.MIN_JOB_KG:
 				continue
 			var d := _dist_w(hd["pos"] as Vector3, st["pos"] as Vector3)
@@ -2706,7 +3641,81 @@ func _plan_book() -> void:
 				avail = a
 		if best != "":
 			KTownCarry.want(book, best, sid, g, minf(short, avail))
+	_plan_works()
 	KTownCarry.prune(book)
+
+
+## the holds' wants for the hour: what each hold's works must have by them (`_keeps`) and what each gate's yard should send
+## out, from the nearest hold that can spare it; a yard's heaps on to the storehouses. A porter carries in the town, a
+## works' own hand in the country
+func _plan_works() -> void:
+	_hand_wants.clear()
+	var needs_of := {}
+	for hid: String in _keeps:
+		needs_of[hid] = _keeps[hid]
+	for cv: Dictionary in convoys:
+		var yd: String = str(cv["yard"])
+		if yd != "":
+			var nd: Dictionary = (needs_of.get(yd, {}) as Dictionary).duplicate()
+			var yn: Dictionary = _yard_need(cv)
+			for g0: String in yn:
+				nd[g0] = float(nd.get(g0, 0.0)) + float(yn[g0])
+			needs_of[yd] = nd
+	for hid2: String in needs_of:
+		var hd: Dictionary = holds[hid2]
+		var rural: bool = str(hd["zone"]) == "rural"
+		var to := "hold:" + hid2
+		for g: String in (needs_of[hid2] as Dictionary):
+			var keep: float = float(needs_of[hid2][g])
+			var short: float = minf(keep - float((hd["stocks"] as Dictionary).get(g, 0.0)) - KTownCarry.coming_into(book, to, g), _room(hd, g))
+			if short < maxf(1.0, keep * 0.35):
+				continue
+			var best := ""
+			var bd: float = WORKS.HAND_HAUL_M if rural else INF
+			var avail := 0.0
+			for hid3: String in holds:
+				var h3: Dictionary = holds[hid3]
+				var have: float = float((h3["stocks"] as Dictionary).get(g, 0.0))
+				if hid3 == hid2 or have < 1.0 or (rural != (str(h3["zone"]) == "rural")):
+					continue
+				var a: float = have - float((needs_of.get(hid3, {}) as Dictionary).get(g, 0.0)) - KTownCarry.promised_from(book, "hold:" + hid3, g) - _kept("hold:" + hid3, g) \
+					- (0.0 if rural else HOLD_RESERVE_KG)
+				if a < 1.0:
+					continue
+				var d := _dist_w(h3["pos"] as Vector3, hd["pos"] as Vector3)
+				if d < bd:
+					bd = d
+					best = "hold:" + hid3
+					avail = a
+			if best != "":
+				KTownCarry.want(book, best, to, g, minf(short, avail), {"kind": "hand" if rural else "porter", "min_kg": 1.0})
+				if rural:
+					_hand_wants[to] = true
+	for cv3: Dictionary in convoys:
+		for sp: Dictionary in (cv3["stops"] as Array):
+			if not bool(sp["town"]) and not (sp["holds"] as Array).is_empty():
+				_plan_site(sp)
+	for cv2: Dictionary in convoys:
+		var y2: String = str(cv2["yard"])
+		if y2 == "":
+			continue
+		for g4: String in GOODS:
+			var over: float = float((holds[y2]["stocks"] as Dictionary).get(g4, 0.0)) - float((needs_of[y2] as Dictionary).get(g4, 0.0)) \
+				- KTownCarry.promised_from(book, "hold:" + y2, g4) - WORKS.YARD_DRAIN_KG
+			if over < 10.0 or g4 == "livestock":
+				continue
+			var to2 := ""
+			var bd2 := INF
+			for hid5: String in holds:
+				var h5: Dictionary = holds[hid5]
+				if str(h5["kind"]) != "storehouse" or str(h5["zone"]) == "rural" or _room(h5, g4) - KTownCarry.coming_into(book, "hold:" + hid5, g4) < over:
+					continue
+				var d5 := _dist_w(h5["pos"] as Vector3, holds[y2]["pos"] as Vector3)
+				if d5 < bd2:
+					bd2 = d5
+					to2 = "hold:" + hid5
+			if to2 != "":
+				KTownCarry.want(book, "hold:" + y2, to2, g4, over, {"kind": "porter"})
 
 
 ## one slice of every person: the meters, the walk or the act, and the next task chosen when it is done
@@ -2778,6 +3787,9 @@ func _snap_one(c: Dictionary) -> void:
 	if p is Vector3:
 		c["pos"] = p
 	_arrive(c)
+	# part of the act is behind it already: a town put down at one minute does not all rise at another
+	if str(c["act"]) != "SLEEP":
+		c["t_end"] = clock_min + float(t.get("dur", 10.0)) * (0.1 + 0.9 * MRLayout.hash2_i(int(c["seed"]), 71))
 
 
 ## the longest walk a person's day asks of it, game minutes: bed, home, work spots, social spot, refuge and the
@@ -3030,10 +4042,14 @@ func _update_citizen_poses_for_hour(_hr: float, dt_m: float = 0.0) -> void:
 		_step_people(dt_m)
 
 
-func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
+## the pack beasts drawn (KBeast): each walks beside the place its train has on the road, not along the line
+func _step_convoys_visual(_dt: float, viewer_pos: Vector3) -> void:
+	var dt_w: float = KBeast.world_s(clock_min - _beasts_at) if _beasts_at >= 0.0 else 0.0
+	_beasts_at = clock_min
 	for cv: Dictionary in convoys:
+		var on: bool = float(cv["wait"]) <= 0.0
 		var s: float = float(cv["head_s"])
-		var dir_f: float = float(cv["dir"])
+		var dir_f: float = float(cv["dir_was"])
 		var total_l: float = float(cv["len"])
 		var units: Array = cv["units"]
 		for ui: int in range(units.size()):
@@ -3042,19 +4058,74 @@ func _step_convoys_visual(dt: float, viewer_pos: Vector3) -> void:
 			var frec: Dictionary = u_ent["rec"]
 			if root == null or not is_instance_valid(root):
 				continue
-			var us: float = clampf(s - float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
+			var us: float = clampf(s - dir_f * float(ui) * CONVOY_HEADWAY_M, 0.0, total_l)
 			var pose: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, us)
 			var p2: Vector2 = pose["pos"]
 			var d2: Vector2 = (pose["dir"] as Vector2) * dir_f
-			root.position = Vector3(p2.x, float(layout.call("terrain_h", p2.x, p2.y)), p2.y)
-			root.rotation.y = atan2(d2.x, d2.y)
-			var ap: AnimationPlayer = frec.get("anim_player") as AnimationPlayer
-			if ap != null and root.position.distance_to(viewer_pos) < 520.0:
-				var mclip: String = str(frec["move_clip"])
-				if str(frec.get("current_clip", "")) != mclip and ap.has_animation(mclip):
-					ap.play(mclip)
-					frec["current_clip"] = mclip
-				ap.advance(dt)
+			var ahead: Dictionary = _sample_poly(cv["poly"] as PackedVector2Array, cv["cum"] as PackedFloat32Array, clampf(us + dir_f * KBeast.AHEAD_M, 0.0, total_l))
+			var sp_b := str(frec["species"])
+			var r: Dictionary = KBeast.on_road(u_ent, p2, (ahead["pos"] as Vector2), d2, on, dt_w, KGamePace.TOWN_CARAVAN_MPS,
+				{"len": KBeast.length_of(sp_b), "seed": int(u_ent["n"]) + 7 * convoys.find(cv)})
+			var bp: Vector2 = r["pos"]
+			root.position = Vector3(bp.x, float(layout.call("terrain_h", bp.x, bp.y)), bp.y)
+			root.rotation = KBeast.lie(layout, bp, float(r["yaw"]), KBeast.length_of(sp_b))
+			_draw_pack(cv, u_ent, int(u_ent["n"]), root.position.distance_to(viewer_pos))
+			if root.position.distance_to(viewer_pos) < 520.0:
+				KBeast.legs(frec, float(r["v"]), dt_w)
+
+
+## how high a pack rides on a beast: the top of its own model under the pack's bed (one measure a species)
+func _back_y(species: String, beast: Node3D) -> float:
+	if _back_memo.has(species):
+		return _back_memo[species]
+	var top := 0.0
+	for mi: MeshInstance3D in beast.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.visible:
+			continue
+		var xf: Transform3D = mi.transform
+		var up: Node = mi.get_parent()
+		while up != beast and up is Node3D:
+			xf = (up as Node3D).transform * xf
+			up = up.get_parent()
+		for si: int in range(mi.mesh.get_surface_count()):
+			for v: Vector3 in (mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array):
+				var p: Vector3 = xf * v
+				if absf(p.x) < TRAIN_BED.x * 0.5 and absf(p.z) < TRAIN_BED.y * 0.5:
+					top = maxf(top, p.y)
+	_back_memo[species] = top if top > 0.3 else 1.48
+	return _back_memo[species]
+
+
+## a beast's panniers show its share of the train's load: the first beast the good that fills most of them, the second the
+## next, as much of it as one bed takes
+func _draw_pack(cv: Dictionary, u_ent: Dictionary, ui: int, far: float) -> void:
+	if far > 300.0:
+		return
+	var list: Array = []
+	for g: String in (cv["load"] as Dictionary):
+		if g != "livestock":
+			list.append([float(cv["load"][g]) / _bed_kg(cv, g), g])
+	list.sort()
+	list.reverse()
+	var e: Array = list[mini(ui, list.size() - 1)] if not list.is_empty() else [0.0, ""]
+	var one: float = _bed_kg(cv, str(e[1])) / float((cv["units"] as Array).size()) if str(e[1]) != "" else 0.0
+	var kg: float = minf(one, float((cv["load"] as Dictionary).get(e[1], 0.0)) * (0.5 if list.size() == 1 else 1.0))
+	var sig := "%s:%d" % [str(e[1]), int(kg / 5.0)]
+	if str(u_ent.get("pack_sig", "")) == sig:
+		return
+	u_ent["pack_sig"] = sig
+	var old: Variant = u_ent.get("pack")
+	if old is Node and is_instance_valid(old):
+		(old as Node).queue_free()
+	u_ent["pack"] = null
+	if kg < 1.0:
+		return
+	var parcel: Node3D = item_catalog.instantiate_cargo(_vis_good(str(e[1])), kg, "beast_riders", {"bed": TRAIN_BED, "height": TRAIN_BED_H, "packed": true})
+	if parcel != null:
+		_apply_cargo_lod(parcel, 135.0)
+		parcel.position = Vector3(0.0, float(u_ent["pack_y"]), 0.0)
+		(u_ent["root"] as Node3D).add_child(parcel)
+		u_ent["pack"] = parcel
 
 
 ## a lift's cargo slot shows the load of the laden porter riding it (its goods, its kilograms), and nothing when none
@@ -3340,6 +4411,7 @@ func _open_money() -> void:
 		_purse_of[_acct_hh(hh2)] = hh2
 	for nhh: Dictionary in nomad_households:
 		_open_band_purse(nhh)
+	KTownMoney.open_account(kmoney, {"id": WORKS.ABROAD, "owner": "world", "kind": "world", "currency": CURRENCY, "name": "the Talia road's factors"}, WORKS.ABROAD_PURSE)
 	KTownMoney.open_account(kmoney, {"id": "player", "owner": "player", "kind": "player", "currency": CURRENCY, "name": "your purse"}, PLAYER_PURSE)
 	for id: String in kmoney.get("order"):
 		_mirror(id)
@@ -3410,7 +4482,7 @@ func _market_stock() -> Dictionary:
 
 
 func _shop_unit(g: String) -> float:
-	return get_unit_price(g) if BASE_PRICES.has(g) else -1.0
+	return get_unit_price(g) if g in GOODS else -1.0
 
 
 func _shop_item(g: String) -> String:

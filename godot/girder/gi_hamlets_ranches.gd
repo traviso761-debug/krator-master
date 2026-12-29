@@ -14,6 +14,7 @@ extends RefCounted
 
 const MRTerrain := preload("res://mavs_refuge/mr_terrain_trees.gd")
 const MRArch := preload("res://mavs_refuge/mr_arch_builder.gd")
+const KBeast := preload("res://krator/kbeast.gd")
 
 var rural_br_city: Node3D = null
 var rural_iz_city: Node3D = null
@@ -341,33 +342,29 @@ func step_rural(dt: float, cam_pos: Vector3, sun_alt_rad: float, time_sec: float
 		var d_cam: float = broot.position.distance_to(cam_pos)
 		if d_cam > 230.0:
 			continue
-		# Gentle kraal grazing stroll + trough visit + alert call + terrain-normal slope grounding!
+		# it goes about its kraal by itself (KBeast.graze): feeds, ambles to another spot clear of the others, feeds
+		var kc: Vector3 = hb["kraal_c"]
+		var rec_h: Dictionary = hb["rec"] as Dictionary
+		var here := Vector2(broot.position.x, broot.position.z)
+		if not (hb.get("bm_p") is Vector2) or (hb["bm_p"] as Vector2).distance_to(here) > 1.0:
+			KBeast.place(hb, here, broot.rotation.y)
+		var others: Array = []
+		for hb2: Dictionary in herd_beasts:
+			if hb2 != hb and (hb2["kraal_c"] as Vector3).distance_to(kc) < 1.0 and is_instance_valid(hb2["root"]):
+				others.append(Vector2((hb2["root"] as Node3D).position.x, (hb2["root"] as Node3D).position.z))
+		var blen: float = KBeast.length_of(str(hb["species"]))
+		var r: Dictionary = KBeast.graze(hb, {"c": Vector2(kc.x, kc.z + 1.5), "hx": 14.0 - blen * 0.4, "hz": 8.0 - blen * 0.4}, others, dt,
+			KBeast.amble_ms(rec_h), {"id": "%s%s" % [hb["species"], hb["phase"]], "len": blen})
+		var bp: Vector2 = r["pos"]
+		broot.position = Vector3(bp.x, float(layout_ref.call("terrain_h", bp.x, bp.y)) if layout_ref != null else broot.position.y, bp.y)
+		broot.rotation = KBeast.lie(layout_ref, bp, float(r["yaw"]), blen)
 		var ph: float = float(hb["phase"]) + dt * 0.26
 		hb["phase"] = ph
-		var walking: bool = sin(ph * 0.72) > 0.36
-		var kc: Vector3 = hb["kraal_c"]
-		var hp: Vector3 = hb["home_pos"]
-		if walking:
-			var target := Vector3(
-				clampf(hp.x + cos(ph * 0.85) * 4.4, kc.x - 14.0, kc.x + 14.0),
-				hp.y,
-				clampf(hp.z + sin(ph * 1.15) * 3.4, kc.z - 9.0, kc.z + 9.5)
-			)
-			target.y = float(layout_ref.call("terrain_h", target.x, target.z)) if layout_ref != null else hp.y
-			var delta: Vector3 = target - broot.position
-			if Vector2(delta.x, delta.z).length_squared() > 0.02:
-				broot.position = broot.position.lerp(target, minf(1.0, dt * 0.65))
-				var wyaw: float = lerp_angle(broot.rotation.y, atan2(delta.x, delta.z), minf(1.0, dt * 2.4))
-				broot.rotation = _ground_rot(broot.position.x, broot.position.z, wyaw)
-		else:
-			var iyaw: float = float(hb["home_yaw"]) + sin(ph * 0.5) * 0.18
-			broot.rotation = _ground_rot(broot.position.x, broot.position.z, lerp_angle(broot.rotation.y, iyaw, minf(1.0, dt * 1.5)))
-		var rec_h: Dictionary = hb["rec"] as Dictionary
 		var ap_h: AnimationPlayer = rec_h.get("anim_player") as AnimationPlayer
-		if not walking and sin(ph * 1.15) > 0.89 and ap_h != null and ap_h.has_animation("rear_roar"):
+		if not bool(r["moving"]) and sin(ph * 1.15) > 0.89 and ap_h != null and ap_h.has_animation("rear_roar"):
 			fauna_stations.call("_advance_fauna_anim", rec_h, "rear_roar", dt, d_cam)
 		else:
-			fauna_stations.call("animate_external_beast", rec_h, dt, 0.9 if walking else 0.0)
+			KBeast.legs(rec_h, float(r["v"]), dt)
 
 
 var layout_ref: RefCounted = null

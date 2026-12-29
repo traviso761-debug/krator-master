@@ -1576,6 +1576,44 @@ KTownLines runs them.
 over the run, 268,161 meals, 2,933 doles); Valapo 25 passed, 0 failed (11.3% walking, 0 hungry, 828 doles). Island audit 23/0 in both
 towns, drawn-town test 19/0 in both, `kautoa_hooks_test` 25/0, `ktown_registry_test` 49/0. All headless: no new GPU shots.
 
+### Girder and Pinnacle Rock on the registry (2026-12-28)
+
+`girder/gi_works.gd` (plain data) and `girder/gi_sim_layer.gd`, which Pinnacle Rock's layer extends: one change for both towns.
+No works states a rate any more; KTownLines runs the lines `gi_works.gd` lists.
+
+- **What was wrong.** Every trade had one recipe of its own, and most made goods from nothing or from the wrong thing (a cook
+  turned a kilo of grain into 1.35 kg of roast meat; silk came from cordage). The town now
+  keeps thirteen goods it did not have (bread, fruit, flour, salt, fuelwood, timber, tanbark, raw hides, bone, hemp, spider silk, fodder,
+  livestock), and `livestock` walks: it is led, never carried in a crate.
+- **Pack trains.** One a branch of the country's roads, calling at each hamlet and ranch on it with several goods at once. The drovers
+  load only from a yard by the road (`hold_yard_*`); the site's people bring what it sends there. The yard stands on open ground, at most
+  9 m from the stop. The Talia road's train sells abroad and brings back salt and dried fish.
+- **Beds by the walk.** Households are dealt beds by the real walk to their work, lifts and bridges counted; a hamlet's reeve and a
+  ranch's master sleep at their own place (they walked two hours and more each way from beds in the town).
+- **The visiting bands** have a larder of their own at the camp (`hold_guest_camp`), and an envoy walks to its post instead of being
+  set down there each frame.
+- **Two faults only the ten-day audit showed** (the four-day one passed 25 of 25). A porter put the food it had bought into the nearest
+  store instead of its own pantry, so all sixteen stopped eating on day six, when their opening food ran out. And a house with nothing to eat in
+  reach sent its shopper for the good it was shortest of, however far: three bakers walked five hours for fruit. It takes the nearest now.
+- **Estimates for the owner to accept:** `tack_sewn` (8 h a kilo), `bone_spears` (6 h a 2 kg spear), `fungus_ale` (a week in the vat); and
+  the `reel` marked as the spider-silk culture's own workshop.
+- **Fodder** is most of what Girder makes by weight (26 of about 30 t in ten days, about 20 kg green for a kilo of beast):
+  the herds are replaced as the opening stock is slaughtered.
+- **A shopper's share is kept for it while it walks** (`_kept_for`). A baker of Pinnacle Rock walked about nine hours in one day between
+  stores that had each sold out before he came, and ate once.
+- **Animals have a mover of their own, `krator/kbeast.gd`** (the owner, 2026-12-28: they "aren't supposed to be like trains on
+  tracks"). A pack beast walks its own side of the road near the place its train has there, turns as its length allows, and stands
+  when the clock does; a herd feeds and ambles about its pen; legs go at the rate of the ground covered (`CLIP_MS`, measured from
+  the drawn feet of 70 species). The sim's times and goods do not read it. Beasts ridden in Girder and Mav's Refuge go at
+  `travel.mount`'s pace, not 1.45 times it. A pack train's 1.3 m/s is 2.5 times what the millipede's walk clip covers: its legs run at
+  twice their rate, the cap, and still slide a little. The three-horn, tiger, aurochs and pronghorn hardly lift their feet: new clips are owed.
+- **Packs sit on the back they ride** (measured from each model), and yards stand off the crops and the road.
+
+**Checked:** ten-day audits, Girder 25 of 25 (walking 14.0%, 31,489 kg made), Pinnacle Rock 25 of 25 (walking 13.1%, 10,693 kg made);
+`girder_test` 35, `pinnacle_rock_test` 30, `ktown_registry_test` 52, `kbeast_test` 29, `mavs_refuge_test` 40, none failed; GPU pictures of both
+towns' yards, trains and herds looked at. Girder's audit ran before the last yard change, which its yards never reach (no crops by them).
+In Pinnacle's run before the last one a visiting trader ate once on day 8; it did not come back, and its cause was not found.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

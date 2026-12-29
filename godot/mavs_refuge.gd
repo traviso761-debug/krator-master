@@ -10,6 +10,7 @@ extends Node3D
 ## - 48 roost-to-soar flyers, 14 trunk-climbing spiders, 26 ground beasts & 9 interactive `[E]` `KratorHeroStationRig`s
 ## - Embodied `4,000`-resident `KParams` economy (`0.00000` conservation residual), High Council politics & `F9` Game Mode.
 
+const KBeast := preload("res://krator/kbeast.gd")
 const SkyScript := preload("res://krator/sky.gd")
 const LoadScreen := preload("res://krator/load_screen.gd")
 const PlayerAvatar := preload("res://krator/player_avatar.gd")
@@ -1263,7 +1264,9 @@ func _step_mounted_beast(dt: float, in_vec: Vector2, climb_cmd: float, running_n
 			_mount_bank = lerpf(_mount_bank, 0.0, clampf(dt * 8.0, 0.0, 1.0))
 	else:
 		var g_d: Dictionary = KMount.gait(sp_k)
-		var g_spd: float = float(g_d.get("run_ms" if running_now else "walk_ms", 6.0 if running_now else 2.8)) * 1.45 * speed_mult
+		# (the registry's pace for the beast; one it has none for walks at its own stride and runs at twice that)
+		var own_ms: float = float((_mounted_beast.get("rec", {}) as Dictionary).get("stride_mps", 1.4))
+		var g_spd: float = float(g_d.get("run_ms" if running_now else "walk_ms", own_ms * (2.0 if running_now else 1.0))) * speed_mult
 		if walker.is_on_floor():
 			_vel_y = -0.6
 			if climb_cmd > 0.1:
@@ -1291,6 +1294,12 @@ func _step_mounted_beast(dt: float, in_vec: Vector2, climb_cmd: float, running_n
 		if ap.has_animation(want_c) and ap.current_animation != want_c:
 			ap.play(want_c, 0.2)
 		ap.speed_scale = 1.25 if (is_flyer and _mount_flying and want_c == "fly_flap") else 1.0
+		if not is_flyer and h_spd > 0.35:
+			# (its feet go at the pace of the ground)
+			var clip_ms: float = KBeast.walk_clip_ms(sp_k, float(frec.get("stride_mps", 1.4)))
+			if want_c == "run" and KBeast.run_clip_ms(sp_k) > 0.0:
+				clip_ms = KBeast.run_clip_ms(sp_k)
+			ap.speed_scale = clampf(h_spd / clip_ms, 0.3, 2.0)
 		ap.advance(clampf(dt, 0.0, 0.05))
 
 	if avatar_rig != null:
