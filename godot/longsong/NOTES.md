@@ -41,7 +41,22 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | brooms by the porter's; how many that are asked to sweep each day | 40, every one a little shorter than the one before, but for the twenty-ninth; 40 |
 | hats left behind | 9 in this year |
 | the Refectory's bowls to a sitting; sittings | 320; 3 |
-| drawers in the Catalogue | about forty thousand |
+| drawers in the Catalogue | 39,988 in 96 banks; the plate says "Forty thousand, less twelve" |
+| the Catalogue's places for readers; steps down to the Stacks; hooks and lamps at the Keepers' Door; letter tiles; brass lines for the evening | 120; 52; 12 and 11; 150; 15 |
+| slips with one and the same dream | 211, in one night, eight years ago |
+| shelves in the Stacks (half a metre each) | 8,528 above and 5,548 below: about seven kilometres |
+| in the Stacks: knotted cords; reels and pegs for them; shelves for the last of a people; things on the long table, clocks among them; how long the table is | 140; 36 and 40; 11; 19 and 9; 28.80 m |
+| the green bowl | 40 pieces, one never found; 31 copies made, the thirty-second is in the kiln |
+| the teapot; cups at the Workshops' Table; books in the Cold Room; clock wheels on the wall; sample drawers; the folded horizon; the floor of sherds | 17 pieces; 40, 39 of them mended; 342; 109; 308; 72 leaves, one of them new; 80 rings of ten years |
+| the Great Stair's steps; how many of them are paid for; the red one; from the second turn to the bottom | 192 (22 + 21, 33 + 33 + 33, 25 + 25); 191; the hundred and first; 142 |
+| the broad steps; the pears on the avenue; the one with the noted tag | 48 (3 x 16); 48; number three |
+| signs over the Tithe Barn's door; hooks and heaps in the west yard; the one nobody fetches | 15, the farthest hamlet first; 19; the seventeenth |
+| the threshold before the façade; the nails in it | 9 x 124 m; 11, one for everything that was to have stood there |
+| staves in the drill ground's rack | 11 in 12 places; the fourth slip asks for the twelfth |
+| the cloth that hangs from the threshold on Sanḍē | in a box of thirteen metres and a half; thirty people carry it |
+| the two drums in the gate | the one at the right hand going in has had four new skins, the other has its first |
+| the barley cloths in the east yard; the paper frames in the west yard | 6, the sixth raked round a stone; 45 (five rows of nine) with 44 sheets |
+| the lamp for whoever is late, on the east tower | last put out eleven years ago |
 | Brother Silence's vow; his portions | 61 years; 8 |
 | monks; novices; elders | 600; 160; 40 |
 | chapterhouses, this one among them | 19 |
@@ -152,3 +167,84 @@ walk all of it goes up behind the others, in five pieces. Poured in at the top, 
 - **The porter's room** is a camera obscura: round, dark, a white table two metres across, and on it the bridge with everybody who is on it; two handles turn the glass (bridge, ward, drill ground, stair, sky). Six people have their dinner on it.
 - **What Is Left at the Door**: forty-four pegs, from this morning's sabre beside the way in, all round, to a stone in a net beside it on the other side. Over them thirty-four spears. In the middle a bowl of opinions, to be left and had back.
 - **Forty brooms** in a cupboard twelve metres long, from a new one to a bare handle. The twenty-ninth is new; the one that stood there is in the sweepers' cupboard under the White Stair, with its number burnt into the handle.
+
+## 9. The Catalogue (`ls_z_catalogue.gd`)
+
+- **A hill of drawers that one climbs**: eight terraces of 0.9 m, seven rows of drawers to a riser, stairs up its four quarters, 7.2 m to the platform. On top the Archivist's round desk, a bell, and a lamp that is seen from every aisle. From the
+  south a slot leads into a room in the hill's middle, all drawers, with a glass wheel overhead and the bundle of 211 slips. "Open the drawer" gives another of twenty-four cards each time.
+- **The roof** is eight waves of brick 16 cm thick, 32 m from wall to wall, without a tie or a beam; crescents of glass look north, and lines of sun move over the terraces.
+- **West, the Long Reading Hall**: a boat upside down with a round window eight metres across, twelve desks, fifteen brass lines on the east wall for the window's evening light. On two evenings a year that light goes out through the gate and
+  stands on the hill.
+- Round about: a wall of letter tiles, three sorting tables with turning trays, the Keepers' Door with twelve hooks and eleven lamps. A stair cut in the rock goes nine metres down to the Stacks.
+
+## 10. The Stacks (`ls_z_stacks.gd`)
+
+- **Two round floors about the shaft of sand, and they are not twins.**
+- **The Peoples** (world y 31): warm wood. Sixteen cases like spokes, a slatted floor with a second tier, a hub wall with alabaster windows in which a line of sand moves, and a vault painted as a map in seven hands. One bay holds things that
+  are not books. A red cord leads upstairs to a hidden desk; another goes out under the door and is taut.
+- **The Ancients** (world y 22): basalt, and grey light through slits. In the middle one long table on which a day lies at two centimetres to the minute: nineteen things, nine of them clocks that stopped at nine different hours. A piece of a hull
+  with the lower half of a name; a door that belongs to nothing.
+- Green lamps come on as one walks by; one can be taken from its hook. Eighteen books are laid out where somebody would look for them (`sta.*`).
+
+## 11. The Restoration Halls (`ls_z_restore.gd`)
+
+- **The lens hall**: a green bowl in forty pieces, twenty joined and twenty hanging on wires. From a brass nail by the door it is whole, and the line runs on through a lens a metre and a half across to the kiln's fire. The saw-toothed roof has twenty
+  wheel windows; twenty wheels of sun cross the hall in a day. Three benches share one teapot: broken, mended, never broken.
+- **The kiln room**: a bottle kiln as the axle of a sixteen-spoked roof, 320 raw bowls, six hundred seals, one of them blank.
+- **The Menders of Books**: ten groined bays, eighty sheets on a line, and a bench seven metres long with a horizon drawn on one folded strip: going down it one has the mountains as they were seen, coming back as they were said to be.
+- The Cold Room; the Workshops' Table, made of eleven tables, on a floor of what could not be mended; a yard where paper is buried (with eleven words said over it). In the way in, nine things twice: as they were handed in and as they were fetched.
+
+## 12. The front (`ls_z_front.gd`, with `ls_avenue.gd`, `ls_approach.gd`, `ls_wayside.gd`, `ls_tree.gd`)
+
+- **Follow the water up.** One line of water goes from the house's roofs to the mere: out of a cistern at the east end of the threshold, down a channel in the head of the Great Stair's wall, where a hand can lie in it all the way,
+  through a bowl with a cup on a chain at each turn, over the forecourt in rills, down the middle of the broad steps, into the long pool, under the gate and into the mere. One goes in by the left, comes out by the right, and has the water at
+  the right hand both ways.
+- **The reveal.** From the far end of the bridge the house's crown stands in the gap between the gate's towers; ten steps on it sinks behind them; coming out of the passage it is all there at once, upside down in the pool. One may walk in
+  the pool. Letters under its water say *Now turn round*.
+- **The bridge**: five arches; between the second and the third a place to stand aside, polished by the elbows of people looking back. On its parapets stones from home. **The gate** asks on one side *What have you come to remember?*, and on the
+  other *And what are you taking with you?* Its leaves stand open because swallows have built behind one of them.
+- **The avenue**: forty-eight pears in flower, counted on the branch and again in the basket (what is missing in between is entered as *Road*); a trial arch, a third of the size, that somebody was told to watch for a year.
+- **The forecourt**: two juniper ovens, each lit again from the other; benches that look at the stair's reflection. **East yard: goods in**, with the beam scale (its brass is worn hollow by a thumb, on the side that makes a sack heavier), six cloths
+  of barley, fifteen signs. **West yard: goods out**, with nineteen hooks, forty-five paper frames that are carried in before the Dark, and the walnut where one waits for the lists.
+- **The drill ground**: a ring in the paving, three steps to sit on, four posts to strike; the fourth has been struck in one place.
+- **The Great Stair**: three runs across a rock face, twice turned. **The threshold** before the façade is empty but for eleven nails. **The hall's roof**: two long horns, and the box of the seventh day's cloth.
+- The ground the house stands on (`ls_land.gd`) is one function for this scene and for the valley's. Beyond the paving it is walked on as it is drawn (`Land.solid()`); whoever gets as far as the mere or the wild is put back where they last stood.
+
+## 13. What the books have settled (`ls_books_order.gd`, `ls_books_world.gd`, `ls_books_house.gd`): *proposed*
+
+Eighty-five books. Nothing here is canon until the owner has read it; every room must agree with it all the same.
+
+**The reckoning.** "The year N of the house" counts from the first sand in the Lower Glass; this is the year 797.
+
+| Year | What |
+|---|---|
+| the ninth day | nine come up the valley with four hundred carts and a person with a list; the deed is signed: nine names, nine seals, eight hands |
+| 112 | two newcomers in the Register |
+| 203 | nothing happened |
+| 212, 430, 588, 789 | the erased book was read; there is room for one more |
+| about 397; about 497 | Rishtowar VII dies; the war between the Izani |
+| spring 588 | the wheel stood still for one breath ("to change a bearing"); in the same spring the Long Minute opened |
+| 591 | the thirty-four with spears |
+| about 597; about 694 | the house at Voth is founded; it burns (a hundred and three years ago) |
+| 786 | the novice with 306 books is taken on the road (eleven years ago) |
+| 789 | one dream, 211 people |
+
+**The founders, and what each carried**: Attar the broom (first Abbot), Manetho a sieve, Hildegard a lens, Livy the bell-rope, Faxian the sandals (in the town for them when it happened), Masudi the balance, Kalhana the plumb line, Sei the lamp. The ninth,
+**Saxo**, took the mallet and left the chisels, went back on the third day "for two days", and had cut a hand on the gate. They waited nine. Livy signed for Saxo.
+
+**The nine Abbots**: Attar 71 years, Egeria 89 (carried out of the old house in a basket at the age of three), Ennin 102, Einhard 87 (the Catalogue), Kassia 99 (moved the pillars), Polybius 82 (founded eleven of the nineteen houses, on foot), Juvayni 91
+(had been a soldier; stopped the wheel), Enheduanna 102 (sent the brother to Voth), and the ninth, 74 so far, whom no paper names. An Abbot spends one night in nine beside the wheel.
+
+**The marks**: ◉ seen, ◌ told, △ worked out. A fourth, *I wish it were so*, was given up. The Rule has thirty lines; the last is lost and its place is kept.
+
+**The great things**: the Long Minute, 47 km up the gorge; the Begging Bowl, 125 km down the valley; the Tethered Storm; the needles at eleven houses. A keeper's night is 431.12 kg in the oldest books and 431.09 in the newest; keepers so far 2,011.
+
+**This week's paper**: the tithe of this Manḍē is 96 sacks, 4,800 kg; the house's measure has been too large by a hand for 793 years, and is paid back from this year on. The Gifts: Fealty 30 books, 400 kg of paper, 80 kg of silk, 4 kg of saffron, 20 lenses
+and a calendar; Esteem 6 kg of gold leaf, 40 kg of silk, 300 kg of tea, salt, a title and one thing under a cloth. The Order's radio is called birds, riders or telescopes in every paper that could leave the house.
+
+**Loops** (never explained, but each half must be where it is): leaf 29 of the thirty-one ("Please return to") and the second volume that was out on loan when the world ended; leaf 12's seventh column and the Wanderer's eight years and thirty-two (`hou.wanderer`);
+four hundred carts at the founding and *How to Dig* among the four hundred of the eruption; Saxo and the Same Man of the Closed Ward, who asks for a chisel; the white door of the old archive, barred from the inside, and the ninth arcology, "knocked from the other
+side"; the room made ready in the dream of 789, 3.70 by 5.20 m, and the room called Ready.
+
+**Never said, in no room**: what the Lizardmen are (a monk's guess is always wrong, and nobody corrects it); where the Stalkers come from; that anyone travels in time; what the breath pipes' thin years are; why the Two-Snouts are as they are; what happened at the
+Pile, or that a thousand people live in it; what the Seers foresee; whose kin some ghouls are; what the first hut watched. "Kyrene" is the author's name for the long wreck, not the house's.

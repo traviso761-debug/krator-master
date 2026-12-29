@@ -227,6 +227,14 @@ static func sigil(k: Kit, which: int, key := "m.terra", frame := true) -> String
 					l.append(V(t * q, -0.33 + (q * 1.85) * (1.0 - t * t)))
 				relief_line(p, key, l, 0.066, 0.0, d)
 			relief(p, key, _r(-0.055, -0.33, 0.055, -0.16), 0.0, d, b)
+		16:      # (not among SIGNS: only Dzo-ling's)
+			for e: float in [-1.0, 1.0]:
+				var l := PackedVector2Array()
+				for j in 15:
+					var a := lerpf(-1.15, 1.25, j / 14.0)
+					l.append(V(e * (0.055 + 0.27 * cos(a)), 0.06 + 0.27 * sin(a)))
+				relief_line(p, key, l, 0.070, 0.0, d)
+			relief(p, key, PackedVector2Array([V(-0.11, -0.10), V(0.11, -0.10), V(0.055, -0.36), V(-0.055, -0.36)]), 0.0, d, 0.0)
 	return id
 
 

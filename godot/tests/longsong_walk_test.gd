@@ -10,6 +10,7 @@ const Mended := preload("res://krator/walk_audit.gd")
 
 var some: PackedStringArray = []
 var all_rooms: Array = []
+var open_ground := RID()
 
 
 func _init() -> void:
@@ -70,9 +71,17 @@ func _stands(n: Node) -> bool:
 	return str(n.name).begins_with("Trap") or str(n.name).contains("_Trap")
 
 
-## over an edge into the hands of a snare; or, where only some of the house is built, into a room that is not there
+## over an edge into the hands of a snare; or on to the open ground, which is no deeper there than a step; or, where only some of the house is built, into a room that is not there
 func _caught(q: Dictionary) -> bool:
 	var p: Vector3 = q["p"]
+	if open_ground.is_valid():
+		var ray := PhysicsRayQueryParameters3D.new()
+		for d: Vector2 in [Vector2(0.75, 0), Vector2(-0.75, 0), Vector2(0, 0.75), Vector2(0, -0.75)]:
+			ray.from = p + Vector3(d.x, 0.6, d.y)
+			ray.to = p + Vector3(d.x, -0.9, d.y)
+			var hit := root.get_world_3d().direct_space_state.intersect_ray(ray)
+			if not hit.is_empty() and hit["rid"] == open_ground:
+				return true
 	var fall := minf(float(q["fall"]), 14.0)
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
@@ -142,6 +151,9 @@ func _flood() -> void:
 	a.call("setup", root.get_world_3d().direct_space_state, {"step": its_step})
 	for b: Node in root.find_children("Person*", "StaticBody3D", true, false):
 		(a.get("skip") as Array).append((b as StaticBody3D).get_rid())
+	for b: Node in root.find_children("OpenGround", "StaticBody3D", true, false):      # (the meadow is walked on, and is not the plan's)
+		open_ground = (b as StaticBody3D).get_rid()
+		(a.get("skip") as Array).append(open_ground)
 	a.call("skip_moving", root, _stands)
 	var rooms: Array = host.get("rooms")
 	all_rooms = rooms.duplicate()

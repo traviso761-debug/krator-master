@@ -266,10 +266,45 @@ they replace today's events every 36 and 48 hours. The game's first week is a Gi
 
 ## 6. The hamlets
 
-Section to be written with the valley's own data (`hamlets.json`, the terrain, the lakes and streams): each hamlet scenic, one
-landmark that no other has, reach and spacing wider than today's 9 km and 1.6 km, the names and what each one owes kept.
+Fifteen, 3,279 people (the region's own figures: twelve till, two herd, one makes paper and silk). They stood within three kilometres
+of the house and in one corner of the valley; now they lie on both banks of the river, two to three kilometres from one another and
+as far as nine from the house. `ls_valley.gd` is the one table: place, sign, people, dues, landmark. Every site was measured on the
+valley's ground: how steep, how near to water, whether it is seen from the threshold, how high the hills stand to the north.
 
----------------------------------------------------------------------------------------------------------------------------------
+**One landmark each, and it is what the place is for.** Each is built from what the site has, can be used, and has one thing about it
+that nobody explains. From the threshold one counts them by their smoke, and nine show their landmark too.
+
+| Hamlet | Where | Landmark | What it does | What nobody explains |
+|---|---|---|---|---|
+| **Jang**, across the river | 1.3 km N, on the axis of the Great Gate | **The Nine Chains**: an iron chain bridge, 150 m over the river between two gate towers that are also the hamlet's own houses | it is the only way across, and the house's road north goes over it | in every chain one link is of wood |
+| **Shingkha**, the fields | 1.7 km S, behind the house | **The Meeting Tree**: a walnut nobody could put their arms round with nineteen others, with floors and ladders in it | the valley's fifteen speakers meet in it, each on their own bough | it has sixteen boughs with a seat |
+| **Serpo**, golden | 3.1 km NE | **The Golden Stair**: a grain tower of yellow plaster, 29 m, with a ramp round it five times | donkeys carry the barley up the ramp and it is tipped in at the top; it is let out at the foot | what lies at the very bottom has never been reached |
+| **Shar**, east | 4.3 km E | **The Eye of the Day**: a slab of grey stone 17 m high with a hole in it, on the threshing floor | on two mornings of the year the sun comes up behind it, seen from the house's Eastern Watch; its shadow tells the threshers when to stop | it was there before the threshing floor |
+| **Nub**, west | 5.0 km W | **The Hand**: the hand of something of the Ancients', open, 15 m out of a barley field, with a house in the palm | washing is dried between its fingers; it is measured every Manḍē | it closes by a finger's breadth in a generation |
+| **Lho**, south | 5.9 km SSE | **The Winter Tower**: a tower of ice, 26 m, grown every winter from a pipe that brings the beck down from higher up, and nothing else | it melts until midsummer, and waters the fields when the beck does not | in its middle there is a door |
+| **Tsomo**, the lake | 6.1 km N | **The Drowned House**: the spire of a white shrine, 8 m out of the greatest lake in the valley | it is whitewashed every spring from boats, as far down as an arm reaches | the lamp in its top window is lit |
+| **Nyima**, the sun | 6.6 km SSW, on the floor of the gorge | **The Borrowed Sun**: a bronze mirror nine metres across on the gorge's south rim, turned by clockwork | for seventy days in winter the sun does not reach the hamlet; the mirror throws it down into the square | in summer it is turned away, and nobody will say from what |
+| **Dzo-ling**, the dzo's place | 6.9 km NE | **The Tusk Gate**: two tusks of one beast, each eleven metres, over the road into the pens | the herds are counted through it | what they are from has never been found, and the second one was found first |
+| **Ngonpo**, blue water | 7.5 km S, on the shoulder | **The Blue Eye**: a round spring twenty metres across, as blue as nothing else, in basins of white stone that it has made itself | it waters the terraces, and it does not freeze | the line that was let down for the bottom came up dry |
+| **Drok-ri**, pasture hill | 8.3 km SE | **The Stone Herd**: forty-one pillars of soft rock with a cap of hard, like beasts lying down | the herders fold their animals between them | in fog there are more |
+| **Dongkar**, the white house | 8.3 km SW, on the gorge's rim | **The One Without a Face**: a seated figure 41 m high hewn out of the white cliff, with the scaffold still before it | the hamlet are masons: the house's lime and white stone come from here | the face has been left uncut; there have been eleven drawings |
+| **Ribo**, the mountain | 8.9 km W, at the mountain's foot | **The Golden Rock**: a boulder nine metres high, gilded, at the very edge of a cliff | the gold is what is left over from the grant of esteem, a leaf at a time | a thread can be drawn under it, from one side to the other |
+| **Chumig**, the spring | 9.0 km SW, at the gorge's head | **The Water Organ**: fifteen spouts in a wall, each into a stone jar of its own size | they are tuned; with a board before each one can play | everybody who has learned it learned the same tune, and it stops in the middle |
+| **Dar-ling**, the flags' place | 9.3 km NW, between two lakes | **The Thousand Masts**: a wood of flag masts on the flat, in the river wind; round them the frames with wet paper drying | they were set up to see where the wind goes | the flags on the oldest stand out toward the house, whichever way it blows |
+
+**The dues.** Grain: two sevenths of the harvest from the twelve; dairy: five eighths from the two herders'; paper and silk: nine
+tenths from Dar-ling, which is paid for in grain, salt, tea and tools. They come in on Manḍē, the farthest first; their signs stand
+over the barn's door in that order, and over the bins. What goes back with the carts: salt, tea, mended tools, prints, seed, a healer's
+or a teacher's day.
+
+**No killing and no strong drink** (Rulings #64 and #71): no butcher, no brewhouse; at Tsomo nobody fishes (reeds, lotus root, water
+chestnuts, and ice in winter). Today's `ov_village.gd` can still put a butcher and a brewhouse into a hamlet; the new one may not.
+
+**How they are laid out**: the fifteen differ in plan as much as in their landmark, because the landmark decides it: Jang is a street
+that ends in a bridge; Shingkha a ring round a tree; Serpo a spiral; Shar a half circle open to the east; Nub steps up an arm; Lho two
+rows with a channel between; Tsomo a quay; Nyima a square as large as the mirror's light; Dzo-ling pens with houses in their walls;
+Ngonpo terraces under the basins; Drok-ri tents and dry-stone folds among the pillars; Dongkar the giant's lap, knees and feet; Ribo a
+stair street that ends at the rock; Chumig both sides of one long trough; Dar-ling a clearing in a wood of masts.
 
 ## 7. How it is made
 

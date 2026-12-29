@@ -13,6 +13,8 @@ extends "res://sanctum.gd"
 const LsPlan := preload("res://longsong/ls_plan.gd")
 const LsMats := preload("res://longsong/ls_mats.gd")
 const Grade := preload("res://longsong/ls_grade.gd")
+const Land := preload("res://longsong/ls_land.gd")
+const KReading := preload("res://krator/interact/kreading.gd")
 const DIR := "res://longsong/"
 const WALK := ["front", "asking", "hall", "chapels", "debate", "readers", "testimony", "welcome", "round", "assembly", "garden", "table", "kitchen", "cells", "school", "dojo", "closed",
 	"restore", "catalogue", "stacks", "deep", "neck", "keepers", "glass", "red", "chronicle", "silence", "abbot", "stillness", "hours", "tithe", "press", "hands", "run"]
@@ -137,6 +139,10 @@ func _setup_environment() -> void:
 	super._setup_environment()
 	var env: Environment = sky.env
 	env.adjustment_saturation = 1.04
+	# (the valley's own air, as godot/oidong.gd has it: forty kilometres are seen through it)
+	sky.preset["fogDensity"] = 0.000016
+	sky.cover = 0.22
+	env.fog_aerial_perspective = 0.5
 	if KFxSwitch.on("sn_grade"):
 		env.adjustment_color_correction = Grade.lut()
 
@@ -152,10 +158,51 @@ func _build_zones() -> void:
 		for m: RegExMatch in also.search_all(FileAccess.get_file_as_string(f)):
 			if not from.has(m.get_string(1)) and not m.get_string(1).ends_with("ls_mats.gd"):
 				from.append(m.get_string(1))
+	if _wants_out():
+		from.append(OUT)
+		for m: RegExMatch in also.search_all(FileAccess.get_file_as_string(OUT)):
+			if not from.has(m.get_string(1)) and not m.get_string(1).ends_with("ls_mats.gd"):
+				from.append(m.get_string(1))
 	LsMats.scan(from)
 	super._build_zones()
+	if zones.has("front"):
+		interiors_root.add_child(Land.solid())
+	if _wants_out():
+		_build_out()
 	if "--heavy" in OS.get_cmdline_user_args():
 		_heavy()
+
+
+## THE OUTSIDE (ls_out.gd): made like a zone and none: nobody is ever in it, the plan does not know it, and it has the render layer 0 for itself. It is there while the zone one is in
+## has the sky over it, or a window on it ("out" in the plan's row). A run without a picture leaves it out (--out asks for it)
+const OUT := DIR + "ls_out.gd"
+var out: Node3D = null
+func _wants_out() -> bool:
+	if "--no-out" in OS.get_cmdline_user_args() or not ResourceLoader.exists(OUT):
+		return false
+	if DisplayServer.get_name() == "headless" and not "--out" in OS.get_cmdline_user_args():
+		return false
+	for id: String in its_order:
+		var sp: Dictionary = LsPlan.ZONES[id]
+		if its_builders.has(id) and _want(id) and (sp.get("sky", false) or sp.get("pane", false) or sp.get("out", false)):
+			return true
+	return false
+
+
+func _build_out() -> void:
+	var t := Time.get_ticks_msec()
+	var b: Script = load(OUT)
+	out = its_zone.new()
+	mats.set("who", "out")
+	b.call("materials", mats)
+	out.call("setup", "out", Transform3D.IDENTITY, mats, self, 0)
+	interiors_root.add_child(out)
+	b.call("build", out)
+	mats.set("who", "out")
+	out.call("finish", town_root)
+	mats.set("who", "")
+	var st: Dictionary = out.get("stats")
+	print("  the outside: %d ms; %d tris, %d meshes, %d parts, %d lamps" % [Time.get_ticks_msec() - t, st["tris"], st["meshes"], st["parts"], (out.get("lamps") as Array).size()])
 
 
 ## (--heavy: what each zone is made of, by triangles, the most of them first)
@@ -243,6 +290,9 @@ func _tick_clock(dt: float) -> void:
 	_lit_h = sim_hour
 	_ask_the_sun()
 	var wd := posmod(int(floorf(sim_day)), 7)      # (0 is Manḍē: LsPlan.WEEK)
+	if out != null and out.visible:
+		out.call("at_hour", day_now, sim_hour)
+		out.call("at_sun", sun_dir, sun_k, sun_col, jump)
 	for id: String in zones:
 		var z: Node3D = zones[id]
 		if z.visible:
@@ -311,6 +361,11 @@ func _after_sky() -> void:
 	else:
 		env.tonemap_exposure *= float(_env["exp"])
 		env.ambient_light_energy *= float(_env["ambe"])
+		var l: Dictionary = sky.look_now      # (the room's own haze is for rooms: out here it is the valley's, by the hour)
+		env.fog_enabled = true
+		env.fog_density = float(sp.get("haze", float(l["fogD"]) * 0.8326))
+		env.fog_light_color = Color(l["fogC"][0], l["fogC"][1], l["fogC"][2]).srgb_to_linear()
+		env.fog_aerial_perspective = 0.5
 
 
 ## what is drawn beside the zone one is in: those it sees, and those that can be seen from a door only while one is near it (LsPlan.JOINTS)
@@ -322,6 +377,11 @@ func _show_neighbours(_y: float) -> void:
 	if own.has_meta("shut") and bool((own.get_meta("shut") as Callable).call()):
 		sees = []
 	var eye := cam.global_position
+	if out != null:      # (from the Assembly one sees no more of it than a round of sky, until one is up in its lantern)
+		var see: bool = sp.get("sky", false) or sp.get("out", false) or (bool(sp.get("pane", false)) and eye.y > 62.0)
+		if out.visible != see:
+			out.visible = see
+			_lit_t = 0.0
 	for o: String in zones:
 		var zn: Node3D = zones[o]
 		var on := o == active
@@ -443,6 +503,7 @@ func _physics_process(dt: float) -> void:
 				speed_mult *= 0.62
 			super._physics_process(dt)
 			speed_mult = was
+			_stay_ashore()
 		return
 	for id: String in zones:
 		var z: Node3D = zones[id]
@@ -451,6 +512,27 @@ func _physics_process(dt: float) -> void:
 				c.call(dt)
 	_tick_haul(dt)
 	cam.global_position = walker.global_position + Vector3(0, 1.62, 0)
+
+
+## out of doors: the mere is no floor, and what lies beyond the shelf is the valley's (another scene has it): one finds oneself where one last stood
+var _firm := Vector3.INF
+func _stay_ashore() -> void:
+	if active != "front" or not walk_mode or walker == null or not zones.has("front"):
+		_firm = Vector3.INF
+		return
+	var p := walker.global_position
+	var wet := p.y < Land.MERE + 0.3
+	if wet or absf(p.x) > float(Land.FIELD[2]) - 5.0 or p.z > float(Land.FIELD[3]) - 5.0:
+		if _firm != Vector3.INF:
+			walker.global_position = _firm
+			walker.velocity = Vector3.ZERO
+			if wet:
+				sound("splash", p, 1.0)
+				toast("The mere", "It is cold, and it goes down at once. The boots remember it all day.")
+			else:
+				toast("The valley", "That way there is a path that goats have made, and after an hour or so the first house.")
+	elif walker.is_on_floor() and p.y > Land.MERE + 0.9:
+		_firm = p
 
 
 func _process(dt: float) -> void:
@@ -517,6 +599,11 @@ func deed(what: String, title: String, text: String) -> void:
 		return
 	set_flag(what)
 	toast(title, text, 8.0)
+
+
+## what passes by itself stands in the prompt's own plain letters, which cannot slant; what the key's own act says comes in the reading pane, which can
+func toast(a: String, b: String, secs := 6.0) -> void:
+	super.toast(a, b if touch != null and bool(touch.get("acting")) else KReading.plain(b), secs)
 
 
 # ------------------------------------------------------------------ the residents

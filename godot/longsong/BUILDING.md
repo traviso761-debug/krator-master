@@ -44,6 +44,7 @@ bash godot/longsong/tools/walk.sh <zone> reach                           # floor
 bash godot/longsong/tools/walk.sh <zone> eyes --rays=0.4                 # backs of faces, cracks, light through walls: a minute
 bash godot/longsong/tools/outline.sh <zone>                              # finds the outline of each thing one can look at or use ([Alt]); when the room is done
 bash godot/longsong/tools/walk.sh <zone> things                          # outlines, wares, what opens, what lies about
+python3 godot/longsong/tools/book.py <id or prefix> ...                  # the finished books that lie in your rooms (no argument: all ids; --find <word>)
 ```
 
 - A view: `name | zone | eye x y z | at x y z | fov | hour | day | {json}`, in the zone's axes; the eye stands 1.62 over the floor. `<out>` is a folder of your own under
@@ -77,7 +78,7 @@ bash godot/longsong/tools/walk.sh <zone> things                          # outli
 - `static func places() -> Array` of `{"id", "room", "name", "acts": [...], "work", "pose": "sit|cushion|stand|kneel|lie", "h": height of the seat, "at": [[x, y, z, azimuth], ...]}`.
   `y` is the floor; the azimuth is the way they look (lying: the way the head points). Acts: EAT PRAY STUDY READ_IN DEBATE DRILL WORK WATCH GUARD SLEEP LODGE WASH REST KEEP FARM
   PILGRIM WALK TALK AUDIENCE RITE SICK. For WORK, `work` is one of cook print forge bind mend grind weigh copy clean launder carry clerk brew garden repair polish draw. One entry
-  for each kind of spot. Each spot can be stood at or stepped up to from the floor: leave 0.7 m to get in. `P.seats(k, part, at)` sets a seat at each.
+  for each kind of spot. Each spot can be stood at or stepped up to from the floor: leave 0.7 m to get in. `P.seats(k, part, at)` sets a seat at each. `"on": "<a mover's name>"`: these spots go round with it (the bars of the Lower Glass).
 - `static func stores() -> Array` of `{"id", "room", "kind", "good", "kg", "m3", "p": [x, y, z], "n": how many of them}`: containers that are drawn, with what they really hold.
   Goods: barley tsampa butter butter_tea tea_bricks salt lamp_oil incense fuelwood fruit dried_fruit vegetables bark_paper pine_ink sutras chronicles relic_seals clockwork lenses
   brass steel reagents order_gear mini_procrastinator cloth silk yak_wool saffron gold sand.
@@ -111,7 +112,8 @@ Things that move: `z.mover(name, kit, xform, solid)` and `z.tick(func(dt))`; `z.
   Firaiḍē Sa'arḍē Sanḍē; the days *the Opening, the Halving, the Hearing, the Closing, the Putting Back*; *the Dark* and *the giant*.
 - Names: monks take chroniclers' and sages' names "of Longsong" (Bede, Froissart, Gibbon, Tacitus, Sima, Khaldun, Laozi, Mencius, Basho, Rumi, Biruni; Sisters Herodotus, Anna, Pepys, Murasaki, Ban Zhao, Hypatia,
   Rabia). **They/them for everybody** unless the brief says otherwise. The Abbot, the Archivist and the Prior have no names. Invent no other named person of rank, and no register numbers.
-- Whole books are written elsewhere: where the brief names one, set it out and give the note its `book` id.
+- Whole books are written elsewhere (`ls_books_order.gd`, `ls_books_world.gd`, `ls_books_house.gd`; print them with `tools/book.py`): where the brief names one, set it out, give the note its `book` id, and see that the room agrees with it.
+- In a text that opens as a page `*so*` slants, consecutive lines with ` | ` in them become a table, `\n\n` is a paragraph and `\n` a line (written once, not `\\n`). Names, subs and what a chest says are plain labels: there `*so*` turns into “so”.
 - What the house does not say aloud: that it has a radio, who its people abroad are, what happened at the Pile. Rooms of ring 4 and 5 may know; rooms below may only show something that does not add up.
 - **No English on anything that is drawn.** `P.tablet(k, m, p, w, "Title", "line")` writes in the Order's script; `m.glyph*`, `m.books*`, `sn_page` pictures and the sixteen signs (`P.sigil`) do the rest.
 
@@ -181,6 +183,15 @@ List the signatures when you begin, with the comments over them:
 - A rail, a rope, a band runs in lengths: it stops short of every door, niche and thing on the wall. Ask `near(az)` once for all of them.
 - What is made by the hundred casts no shadow (`LsMats.variant(m, key, name, {"cast": false})`).
 - In GDScript `(rows[0] as PackedVector3Array).append(p)` works on a copy: fill the packed array first, put it into the list afterwards. And a loop over a plain array gives Variants: `for n: int in LEFT`.
+
+**Learned in the Catalogue, the Stacks and the Restoration Halls.**
+- **One mesh is lit by at most two bounce volumes, and a zone has one mesh for every stuff.** So a zone with three volumes in which one lime wall runs through all of them has one that stays dark. Either one volume (two at most) for the whole zone,
+  or a variant of the stuff for each group of rooms (`LsMats.variant(m, "m.wall", "ke.wall2", {})`).
+- **The jamb of a door in a round wall.** A round wall ends on a curve, a straight way begins on a plane: at each jamb there is a wedge of about 6 cm that opens on nothing. Close it with a stone rib and a threshold (`_way` in `ls_z_catalogue.gd`).
+  A zone tested alone hides it: `bash godot/longsong/tools/walk.sh <zone>,round eyes --rays=0.4 --in=<zone>` shows it.
+- `k.lathe(..., inward)` wants its profile from the foot to the head. `M.band` has no back: with a negative `g0` one sees through it from behind. A lamp's `"stands"` also takes it out of the wall test.
+- `P.seats` makes a stool solid, not a chair's back: give chairs `r` 0.22 and `h` 0.90.
+- A light that is drawn as moving lines over a room (sun through a saw-toothed roof) costs one unshaded sheet and no lamp: `ls_restore_beams.gdshader`, `ls_catalogue_beams.gdshader`.
 
 ## 10. How to work
 

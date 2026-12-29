@@ -127,15 +127,17 @@ static func frames() -> Dictionary:
 # ------------------------------------------------------------------ the zones, in the order of the walk
 ## as sanctum/sn_plan.gd: exp, eye: the eye's setting; fog: density x 1000; sees: what is drawn from it; hour: what the light was drawn for; hue: the one
 ## colour that is in its stuff; lux: the plan's, not a measurement; rev: [room size, wet]; sky: the open air shows; ring: PLAN.md section 2
+## pane: a room of its own air through whose windows the sky is drawn; out: what stands and lies outside is drawn with it; sun: the real sun comes in at its openings (with pane);
+## sunfar: how far from the eye it throws shadows, metres
 const ZONES := {
-	"front": {"title": "Longsong", "sub": "It has been called a fortress. Nobody who has carried barley up to it thinks so.", "grammar": "outside", "hue": "none", "hour": 8.4, "exp": 1.0, "fog": 0.5, "sky": true, "sees": ["asking"], "lux": 40000, "rev": [0.1, 0.02], "bounces": 6},
-	"asking": {"title": "The Asking", "sub": "What have you come to remember?", "grammar": "gate", "hue": "none", "hour": 8.6, "exp": 1.0, "eye": 1.2, "fog": 3.0, "sees": ["front", "hall"], "lux": 25, "rev": [0.4, 0.12], "bounces": 12},
+	"front": {"title": "Longsong", "sub": "It has been called a fortress. Nobody who has carried barley up to it thinks so.", "grammar": "outside", "hue": "none", "hour": 8.4, "exp": 1.0, "fog": 0.5, "sky": true, "sunfar": 360.0, "sees": ["asking"], "lux": 40000, "rev": [0.1, 0.02], "bounces": 6},
+	"asking": {"title": "The Asking", "sub": "What have you come to remember?", "grammar": "gate", "hue": "none", "hour": 8.6, "exp": 1.0, "eye": 1.2, "fog": 3.0, "pane": true, "out": true, "sun": true, "sunfar": 160.0, "sees": ["front", "hall"], "lux": 25, "rev": [0.4, 0.12], "bounces": 12},
 	"hall": {"title": "The Hall of Forty", "sub": "There used to be forty", "grammar": "great", "hue": "saffron", "hour": 9.4, "exp": 1.0, "fog": 2.4, "sees": ["asking", "round", "chapels", "debate", "readers", "testimony", "welcome"], "lux": 900, "rev": [0.85, 0.26], "bounces": 18},
 	"chapels": {"title": "The Founders and the Lamps", "sub": "Eight of them are accounted for", "grammar": "treasury", "hue": "gold", "hour": 9.6, "exp": 1.0, "eye": 1.2, "fog": 5.0, "sees": ["hall"], "lux": 15, "rev": [0.6, 0.22], "bounces": 18},
 	"debate": {"title": "The Court of Open and Shut", "sub": "Take a side. You may change it, but you must walk.", "grammar": "court", "hue": "none", "hour": 10.0, "exp": 1.0, "fog": 0.8, "sky": true, "sees": ["hall", "garden"], "lux": 20000, "rev": [0.35, 0.08], "bounces": 14},
 	"readers": {"title": "The Reading Room", "sub": "What the house is willing to be asked about", "grammar": "long", "hue": "none", "hour": 10.4, "exp": 1.0, "fog": 2.2, "sees": ["hall"], "lux": 300, "rev": [0.5, 0.10], "bounces": 16},
 	"testimony": {"title": "The Hall of Testimony", "sub": "Seen, said, inferred", "grammar": "cell", "hue": "none", "hour": 10.8, "exp": 1.0, "eye": 1.25, "fog": 4.0, "sees": ["hall"], "lux": 20, "rev": [0.45, 0.08], "bounces": 12},
-	"welcome": {"title": "The Hall of Welcome", "sub": "Everything here was given. Not everything was wanted.", "grammar": "house", "hue": "saffron", "hour": 11.2, "exp": 1.0, "fog": 1.8, "sky": true, "sees": ["hall"], "lux": 600, "rev": [0.45, 0.12], "bounces": 18},
+	"welcome": {"title": "The Hall of Welcome", "sub": "Everything here was given. Not everything was wanted.", "grammar": "house", "hue": "saffron", "hour": 11.2, "exp": 1.0, "fog": 1.8, "sky": true, "sunfar": 160.0, "sees": ["hall", "front"], "lux": 600, "rev": [0.45, 0.12], "bounces": 18},
 	"round": {"title": "The Round", "sub": "With the right hand to the wheels", "grammar": "street", "hue": "none", "hour": 11.4, "exp": 1.0, "fog": 2.6, "sees": ["hall", "assembly", "table", "garden", "cells", "school", "restore", "catalogue", "red"], "lux": 250, "rev": [0.6, 0.20], "bounces": 18},
 	"assembly": {"title": "The Upper Glass", "sub": "Five grams a second", "grammar": "great", "hue": "none", "hour": 12.0, "exp": 1.0, "eye": 1.2, "fog": 5.0, "pane": true, "sees": ["round", "neck"], "lux": 60, "rev": [0.95, 0.40], "bounces": 20},
 	"garden": {"title": "The Garden of Days", "sub": "It is two hundred millimetres deep and eight hundred years long", "grammar": "court", "hue": "none", "hour": 15.6, "exp": 1.0, "fog": 0.6, "sky": true, "sees": ["round", "dojo"], "lux": 15000, "rev": [0.2, 0.04], "bounces": 10},
@@ -153,13 +155,13 @@ const ZONES := {
 	"keepers": {"title": "The Keepers' Round", "sub": "Leave your watch. It will be looked after.", "grammar": "treasury", "hue": "none", "hour": 18.0, "exp": 1.0, "eye": 1.3, "fog": 6.0, "sees": ["neck", "deep"], "lux": 10, "rev": [0.6, 0.20], "bounces": 18},
 	"glass": {"title": "The Lower Glass", "sub": "It arrives on time. The time is not ours.", "grammar": "great", "hue": "blue", "hour": 19.0, "exp": 1.0, "eye": 1.35, "fog": 4.0, "sees": ["neck"], "lux": 6, "rev": [0.98, 0.42], "bounces": 22},
 	"red": {"title": "The Red Door", "sub": "Say one thing you have been wrong about", "grammar": "treasury", "hue": "red", "hour": 17.4, "exp": 1.0, "eye": 1.2, "fog": 4.0, "sees": ["round", "chronicle"], "lux": 25, "rev": [0.55, 0.20], "bounces": 18},
-	"chronicle": {"title": "The Chronicle", "sub": "Today is on the table. It is still wet.", "grammar": "great", "hue": "red", "hour": 16.8, "exp": 1.0, "fog": 2.4, "sees": ["red", "assembly"], "lux": 200, "rev": [0.55, 0.16], "bounces": 18},
+	"chronicle": {"title": "The Chronicle", "sub": "Today is on the table. It is still wet.", "grammar": "great", "hue": "red", "hour": 16.8, "exp": 1.0, "fog": 2.4, "pane": true, "out": true, "sees": ["red", "assembly"], "lux": 200, "rev": [0.55, 0.16], "bounces": 18},
 	"silence": {"title": "Brother Silence", "sub": "Sixty-one years under a vow. Eight portions.", "grammar": "works", "hue": "none", "hour": 21.4, "exp": 1.0, "eye": 1.2, "fog": 3.4, "sees": ["red"], "lux": 40, "rev": [0.3, 0.06], "bounces": 16},
-	"abbot": {"title": "The Abbot", "sub": "One waits", "grammar": "house", "hue": "none", "hour": 18.2, "exp": 1.0, "fog": 1.6, "sees": ["red", "front"], "lux": 120, "rev": [0.4, 0.10], "bounces": 18},
+	"abbot": {"title": "The Abbot", "sub": "One waits", "grammar": "house", "hue": "none", "hour": 18.2, "exp": 1.0, "fog": 1.6, "pane": true, "out": true, "sun": true, "sunfar": 260.0, "sees": ["red", "front"], "lux": 120, "rev": [0.4, 0.10], "bounces": 18},
 	"stillness": {"title": "The Garden of Held Water", "sub": "It is always a little earlier here", "grammar": "court", "hue": "none", "hour": 18.6, "exp": 1.0, "fog": 1.6, "sky": true, "sees": ["assembly"], "lux": 300, "rev": [0.4, 0.10], "bounces": 16},
 	"hours": {"title": "The Hall of Hours", "sub": "None of them is wrong. Each has a card.", "grammar": "works", "hue": "none", "hour": 22.4, "exp": 1.0, "fog": 1.4, "sky": true, "sees": ["red", "front"], "lux": 60, "rev": [0.5, 0.14], "bounces": 18},
-	"tithe": {"title": "The Tithe Barn", "sub": "A valley, by weight", "grammar": "works", "hue": "none", "hour": 9.2, "exp": 1.0, "fog": 4.0, "sees": ["front", "hands"], "lux": 150, "rev": [0.7, 0.18], "bounces": 18},
-	"press": {"title": "The Printing Hall", "sub": "The house prints what it is willing to be quoted on", "grammar": "works", "hue": "none", "hour": 10.2, "exp": 1.0, "fog": 3.0, "sees": ["front", "hands"], "lux": 200, "rev": [0.6, 0.14], "bounces": 18},
+	"tithe": {"title": "The Tithe Barn", "sub": "A valley, by weight", "grammar": "works", "hue": "none", "hour": 9.2, "exp": 1.0, "fog": 4.0, "pane": true, "out": true, "sun": true, "sunfar": 160.0, "sees": ["front", "hands"], "lux": 150, "rev": [0.7, 0.18], "bounces": 18},
+	"press": {"title": "The Printing Hall", "sub": "The house prints what it is willing to be quoted on", "grammar": "works", "hue": "none", "hour": 10.2, "exp": 1.0, "fog": 3.0, "pane": true, "out": true, "sun": true, "sunfar": 160.0, "sees": ["front", "hands"], "lux": 200, "rev": [0.6, 0.14], "bounces": 18},
 	"hands": {"title": "The Hands", "sub": "A hundred seats. The bread is better here.", "grammar": "house", "hue": "none", "hour": 12.4, "exp": 1.0, "fog": 3.0, "sees": ["tithe", "press", "asking"], "lux": 100, "rev": [0.4, 0.10], "bounces": 16},
 	"run": {"title": "The Run", "sub": "Nobody is to hinder whoever is sweeping", "grammar": "works", "hue": "none", "hour": 7.0, "exp": 1.0, "fog": 1.8, "sky": true, "sees": ["kitchen", "cells", "restore"], "lux": 200, "rev": [0.35, 0.10], "bounces": 16},
 }
@@ -200,14 +202,14 @@ static func rooms() -> Array:
 		r.merge(o, true)
 		R.append(r)
 	# ---- outside
-	add.call("fro.road", "front", "The Bridge", 0, -7.5, 90.0, rect(-8, -250, 8, -200), {"open": true, "density": 60.0})
-	add.call("fro.gate", "front", "The Great Gate", 0, -7.5, 90.0, rect(-14, -200, 14, -176), {"open": true, "density": 40.0})
+	add.call("fro.road", "front", "The Bridge", 0, -7.5, 90.0, rect(-8, -262, 8, -200), {"open": true, "density": 60.0})
+	add.call("fro.gate", "front", "The Great Gate", 0, -7.5, 90.0, rect(-16.6, -200, 16.6, -176), {"open": true, "density": 40.0})
 	add.call("fro.avenue", "front", "The Avenue", 0, -7.5, 97.0, rect(-40, -176, 40, -30), {"open": true, "density": 100.0})
-	add.call("fro.foot", "front", "The Forecourt", 0, 0.0, 90.0, rect(-84, -30, 84, -14), {"open": true, "density": 60.0})
+	add.call("fro.foot", "front", "The Forecourt", 0, 0.0, 90.0, PackedVector2Array([Vector2(-84, -30), Vector2(84, -30), Vector2(84, 6), Vector2(60, 6), Vector2(60, -14), Vector2(-60, -14), Vector2(-60, 6), Vector2(-84, 6)]), {"open": true, "density": 60.0})
 	add.call("fro.drill", "front", "The Drill Ground", 0, 0.0, 90.0, rect(-92, -62, -44, -30), {"open": true, "density": 20.0})
-	add.call("fro.stair", "front", "The Great Stair", 0, 0.0, 90.0, rect(-36, -14, 36, 4), {"open": true, "density": 60.0})
-	add.call("fro.terrace", "front", "The Threshold", 0, Y_ARR, 60.0, rect(-62, 4, 62, 13), {"open": true, "density": 60.0})
-	add.call("fro.roof", "front", "The Terrace over the Hall", 3, Y_GAL, 60.0, rect(-25, 28, 25, 65), {"open": true, "density": 60.0})
+	add.call("fro.stair", "front", "The Great Stair", 0, 0.0, 90.0, PackedVector2Array([Vector2(-41, -14), Vector2(41, -14), Vector2(41, -2), Vector2(0, -2), Vector2(0, 4), Vector2(-41, 4)]), {"open": true, "density": 60.0})
+	add.call("fro.terrace", "front", "The Threshold", 0, Y_ARR, 60.0, PackedVector2Array([Vector2(-62, 4), Vector2(0, 4), Vector2(0, -2), Vector2(41, -2), Vector2(41, 4), Vector2(62, 4), Vector2(62, 13.4), Vector2(-62, 13.4)]), {"open": true, "density": 60.0})
+	add.call("fro.roof", "front", "The Terrace over the Hall", 3, Y_GAL, 60.0, PackedVector2Array([Vector2(-26.5, 28), Vector2(26.5, 28), Vector2(26.5, 66), Vector2(6, 66), Vector2(6, 67.4), Vector2(-6, 67.4), Vector2(-6, 66), Vector2(-26.5, 66)]), {"open": true, "density": 60.0})
 	# ---- 1. the Asking (z 0 is the front's face)
 	add.call("ask.way", "asking", "The Asking", 1, 0.0, 4.2, rect(-2.4, 0, 2.4, 12), {"density": 12.0})
 	add.call("ask.porter", "asking", "The Porter", 2, 0.0, 4.6, ngon(24, 3.9, 0.0, Vector2(7.5, 6)), {"density": 10.0})
@@ -399,10 +401,11 @@ const CELLS := [["cel.c1", "n", 1, "A Novice, Eleven Days"], ["cel.c2", "n", 7, 
 const LINKS := [
 	{"a": "fro.road", "b": "fro.gate", "kind": "open", "at": [0, -7.5, -200], "w": 8.0, "h": 9.0},
 	{"a": "fro.gate", "b": "fro.avenue", "kind": "open", "at": [0, -7.5, -176], "w": 8.0, "h": 9.0},
-	{"a": "fro.avenue", "b": "fro.foot", "kind": "open", "at": [0, 0, -30], "w": 12.0, "h": 9.0},
+	{"a": "fro.avenue", "b": "fro.foot", "kind": "open", "at": [9.9, 0, -30], "w": 16.0, "h": 9.0},      # (to either side of the water)
+	{"a": "fro.avenue", "b": "fro.foot", "kind": "open", "at": [-9.9, 0, -30], "w": 16.0, "h": 9.0},
 	{"a": "fro.foot", "b": "fro.drill", "kind": "open", "at": [-66, 0, -30], "w": 12.0, "h": 9.0},
-	{"a": "fro.foot", "b": "fro.stair", "kind": "open", "at": [0, 0, -14], "w": 12.0, "h": 9.0},
-	{"a": "fro.stair", "b": "fro.terrace", "kind": "stair", "at": [0, 31, 4], "w": 6.0, "h": 9.0},
+	{"a": "fro.foot", "b": "fro.stair", "kind": "open", "at": [0, 1.2, -14], "w": 8.0, "h": 9.0},
+	{"a": "fro.stair", "b": "fro.terrace", "kind": "stair", "at": [0, 31, 1], "w": 5.4, "h": 9.0},
 	{"a": "fro.terrace", "b": "ask.way", "kind": "door", "at": [0, 31, 13.4], "w": 3.0, "h": 3.6, "gate": "the Asking"},
 	{"a": "ask.way", "b": "ask.porter", "kind": "door", "at": [3.0, 31, 20], "w": 1.2, "h": 2.3, "gate": "the porter's own door"},
 	{"a": "ask.way", "b": "ask.arms", "kind": "open", "at": [-3.0, 31, 20], "w": 1.4, "h": 2.4},
@@ -567,14 +570,14 @@ const LINKS := [
 	{"a": "gla.cavern", "b": "gla.n0", "kind": "open", "at": [0, -62, 65.3], "w": 5.0, "h": 9.0},
 	{"a": "gla.cavern", "b": "ass.crown", "kind": "lift", "at": [9.2, -62, 69.8], "w": 1.0, "h": 2.2},
 	# the undercroft
-	{"a": "fro.foot", "b": "tit.scales", "kind": "door", "at": [71, 0, 9], "w": 3.6, "h": 4.2},
+	{"a": "fro.foot", "b": "tit.scales", "kind": "door", "at": [71, 0, 9], "w": 3.6, "h": 4.2, "span": 6.8},
 	{"a": "tit.scales", "b": "tit.barn", "kind": "open", "at": [62.8, 0, 20], "w": 4.0, "h": 4.6, "gate": "the scales"},
 	{"a": "tit.scales", "b": "tit.clerk", "kind": "door", "at": [66.6, 0, 28.8], "w": 1.1, "h": 2.2, "gate": "the clerk's half-door"},
 	{"a": "tit.barn", "b": "han.hall", "kind": "door", "at": [14.7, 0, 30], "w": 1.6, "h": 2.5},
 	{"a": "tit.scales", "b": "han.low", "kind": "door", "at": [72.4, 0, 28.7], "w": 1.4, "h": 2.4, "who": "house", "gate": "the porters' way"},
 	{"a": "han.low", "b": "han.hoist", "kind": "open", "at": [72.4, 0, 44.0], "w": 1.6, "h": 2.6},
 	{"a": "han.hoist", "b": "kit.scull", "kind": "door", "at": [74.2, 40, 50], "w": 1.4, "h": 2.4},
-	{"a": "fro.foot", "b": "pre.smith", "kind": "door", "at": [-71, 0, 9], "w": 3.6, "h": 4.2},
+	{"a": "fro.foot", "b": "pre.smith", "kind": "door", "at": [-71, 0, 9], "w": 3.6, "h": 4.2, "span": 6.8},
 	{"a": "pre.smith", "b": "pre.hall", "kind": "open", "at": [-62.8, 0, 20], "w": 3.0, "h": 4.0, "gate": "the foreman"},
 	{"a": "pre.smith", "b": "pre.wood", "kind": "open", "at": [-70.8, 0, 28.8], "w": 2.4, "h": 3.0, "gate": "the carpenters' board"},
 	{"a": "pre.hall", "b": "han.hall", "kind": "door", "at": [-14.7, 0, 34], "w": 1.6, "h": 2.5},

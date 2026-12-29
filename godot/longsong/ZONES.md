@@ -169,6 +169,15 @@ too well made; plates, moulds, a slab of a hull three metres long with half a na
 
 # D. Below, and red
 
+**Facts for these four** (settled since the briefs were written):
+- The shaft of sand (`neck`, built) opens to **both sides, north and south**, at world y 13 (`dee.three`), 4 (`dee.four`), -5 (`kee.gate`) and -14 (`kee.round`): at each a door 1.5 m wide and 2.5 m high (rise 1.45), its plane at radius 4.85 from (0, 92). One comes down by the stair whose
+  door is at the north on one floor and at the south on the next, and goes on by the same stair; the other stair is the way up. The neck draws the shaft's side as far as r 4.85 and the grilles; the ring's side, with its jambs, is yours.
+- Seven clocks hang beside the way down, all put right at five in the morning. What each has lost by the next: `dee.three` a minute and a half; `dee.four` fourteen minutes; `kee.gate` an hour and fifty; `kee.round` five hours. A clock in one of these rooms agrees with that.
+- `chapels` is entered from the hall under the White Stair's head; the hall draws its own face of the opening. The house's four real pillars stand under that stair (the hall's cupboard): not in your room.
+- The Red Door is at the Round's south, azimuth 180, inside the second rope. The noon line of the Assembly comes over the Round's floor to it, and stands there for three weeks either side of midwinter.
+- The outside of the Red Palace is built (`ls_house.gd`, `_red`): dark red above, slot windows. A slot of yours that looks out sees the hill and the sky only if the zone's row says so; `red` has a slot window at each landing, and a pane of paper or thick glass (`p.day`, `p.sky`) is enough.
+- The nine portraits of what the founders carried are nowhere else. The names on the deed (`rea.deed`) are nine; two of them are in one hand.
+
 ## `chapels`: the Founders and the Lamps. *Eight of them are accounted for*
 `cha.founders` (18 x 14 m, 7.6 high), `cha.lamps` (the same, east), `cha.low` (the Low Way between them, under the head of the White Stair, 3.2 high).
 

@@ -10,10 +10,11 @@ const Words := preload("res://longsong/ls_words.gd")
 const KItems := preload("res://krator/items/kitems.gd")
 const KItemModels := preload("res://krator/items/kitem_models.gd")
 const KItemThumbs := preload("res://krator/items/item_thumbs.gd")
+const KReading := preload("res://krator/interact/kreading.gd")
 
 const PRE := "ls_"
 const KEYS := ["wood", "woods", "blk.h", "obs", "brass", "brz", "gilt", "iron", "parch", "musl", "velv", "felt", "dam", "page.f", "page.h", "page.d", "page.b", "brzb", "gd.leaf"]
-const BROUGHT := ["ls_bowl", "ls_scarf", "ls_tsampa"]
+const BROUGHT := ["ls_bowl", "ls_scarf", "ls_tsampa", "ls_pebble"]
 static var ITEMS := _items()
 
 ## [id, name, kg, category, stuff, how many to a place, what is said of it, kept, {title, pages, note}]
@@ -22,6 +23,7 @@ const LIST := [
 	["bowl", "wooden bowl", 0.14, "goods", "wood", 1, "Birch, turned thin. Whoever has one eats. It is the only rule about eating.", false],
 	["scarf", "white scarf", 0.03, "goods", "cloth", 4, "One is given it to give away.", false],
 	["tsampa", "bag of tsampa", 0.5, "food", "cloth", 2, "Barley, roasted and ground. With tea it is breakfast, without tea it is dust.", false],
+	["pebble", "stone from home", 0.18, "goods", "stone", 1, "It lay beside the door. One hears on the road what it is for.", false],
 	# the house's own small things
 	["broom", "broom", 0.7, "goods", "wood", 1, "Birch twigs on an ash stave. Nobody is to hinder whoever is sweeping.", true],
 	["slip", "request slip", 0.002, "goods", "paper", 40, "What one wishes to see, one's name, and why. There are four lines for why.", false],
@@ -84,7 +86,7 @@ static func kept(inv: RefCounted) -> int:
 
 static func materials(mats: Object) -> void:
 	Goods.materials(mats)
-	for k: String in ["m.pale", "m.timb", "m.maho", "m.brass", "m.brass2", "m.gilt", "m.gilt2", "m.brz", "m.iron", "m.iron2", "m.rope", "m.parch", "m.chis", "m.bas", "m.white", "m.days", "m.pot", "m.lack", "m.lacr", "c.saff", "c.maro", "c.white", "c.wool", "c.dark"]:
+	for k: String in ["m.pale", "m.timb", "m.maho", "m.brass", "m.brass2", "m.gilt", "m.gilt2", "m.brz", "m.iron", "m.iron2", "m.rope", "m.parch", "m.chis", "m.bas", "m.tuff", "m.white", "m.days", "m.pot", "m.lack", "m.lacr", "c.saff", "c.maro", "c.white", "c.wool", "c.dark"]:
 		LsMats.wanted[k] = true
 	LsMats.materials(mats)
 
@@ -102,10 +104,13 @@ static func furnish(z: Node3D) -> void:
 	var holds: Array = []
 	for q: Dictionary in Words.table(id, "HOLDS", []):
 		var p: Vector3 = q["p"]
-		holds.append(q.merged({"p": [p.x, p.y, p.z]}, true))      # (the Sanctum's own table has its places as lists)
+		var row := q.merged({"p": [p.x, p.y, p.z]}, true)      # (the Sanctum's own table has its places as lists)
+		if row.has("says"):
+			row["says"] = KReading.plain(str(row["says"]))      # (a chest's words stand in the bag's window, on a plain label)
+		holds.append(row)
 	Goods.furnish_list(z, holds)
 	for q: Array in Words.table(id, "LIES", []):      # [what, x, y, z, yaw, what is under its name, how many]
-		lay(z, PRE + str(q[0]), int(q[6]) if q.size() > 6 else 1, Vector3(q[1], q[2], q[3]), deg_to_rad(float(q[4])), str(q[5]) if q.size() > 5 else "")
+		lay(z, PRE + str(q[0]), int(q[6]) if q.size() > 6 else 1, Vector3(q[1], q[2], q[3]), deg_to_rad(float(q[4])), KReading.plain(str(q[5])) if q.size() > 5 else "")
 
 
 static func open_up(zones: Dictionary, wood: Node) -> void:
@@ -160,6 +165,9 @@ static func draw(id: String, k: Kit) -> void:
 		"bowl":
 			k.lathe("m.pale", PackedVector2Array([V(0, 0), V(0.034, 0), V(0.036, 0.006), V(0.060, 0.020), V(0.074, 0.052), V(0.074, 0.052), V(0.069, 0.052), V(0.056, 0.024), V(0.030, 0.012), V(0, 0.010)]), 24)
 		"scarf": _folded(k, "c.white", 0.18, 0.11, 0.022)
+		"pebble":
+			k.ball("m.tuff", Vector3(0, 0.022, 0), 0.040, 12, 0.56)
+			k.ball("m.white", Vector3(0.004, 0.0225, 0.0), 0.0402, 12, 0.10)
 		"tsampa", "salt":
 			k.lathe("c.wool" if id == "tsampa" else "m.white", PackedVector2Array([V(0, 0), V(0.058, 0.0), V(0.074, 0.030), V(0.066, 0.074), V(0.026, 0.104), V(0.020, 0.112), V(0.034, 0.134), V(0.024, 0.130), V(0, 0.120)]) if id == "tsampa"
 				else PackedVector2Array([V(0, 0), V(0.058, 0), V(0.066, 0.010), V(0.066, 0.038), V(0.056, 0.050), V(0, 0.052)]), 14 if id == "tsampa" else 11)

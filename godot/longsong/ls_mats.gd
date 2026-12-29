@@ -101,7 +101,7 @@ const SPEC := {
 	"f.shell": {"s": "sn_floor", "lib": "paving.shell.terrazzo", "lib2": "stone.basalt.polished", "tile": 1.35, "slab": Vector2(1.625, 1.5), "tint": "dcb98c", "gain": 0.60, "rough_mul": 0.50, "rough_add": 0.02, "vary": 0.10, "joint": 0.012, "joint_metal": 1.0, "spec": 0.45},
 	"f.flag": {"s": "sn_floor", "lib": "stone.flag.basalt", "lib2": "stone.travertine", "tile": 2.4, "slab": Vector2(1.5, 1.0), "gain": 1.5, "rough_mul": 0.8, "vary": 0.25, "joint": 0.016, "joint_metal": 0.0, "joint_col": Vector3(0.02, 0.02, 0.02)},
 	"f.dark": {"s": "sn_floor", "lib": "stone.basalt.polished", "lib2": "stone.alabaster", "tile": 2.4, "slab": Vector2(1.6, 1.2), "gain": 1.2, "rough_mul": 0.55, "vary": 0.25, "joint": 0.010, "joint_metal": 1.0},
-	"f.honey": {"lib": "paving.tiles144", "tile": 2.4, "tint": "ffeede", "gain": 1.5, "sat": 0.75, "rough_mul": 0.7, "nscale": 0.5, "macro_k": 0.35},      # square clay tiles, waxed
+	"f.honey": {"lib": "paving.tiles144", "tile": 2.4, "tint": "ffeede", "gain": 1.5, "sat": 0.75, "rough_mul": 0.7, "nscale": 0.5, "macro_k": 0.35, "gi": Color(0.30, 0.235, 0.165)},      # square clay tiles, waxed (their own red would turn a white room red)
 	"f.brick": {"lib": "paving.red_brick", "tile": 2.0, "tint": "ffeadc", "gain": 1.2, "nscale": 0.8, "macro_k": 0.4},
 	"f.wood": {"lib": "wood.plank.smoked", "tile": 1.8, "tint": "f6deC0", "gain": 1.6, "nscale": 0.4, "macro_k": 0.3, "rough_mul": 0.55, "rough_add": 0.03},      # broad boards that are waxed on Sa'arde
 	"f.woodl": {"lib": "wood.softwood", "tile": 1.9, "tint": "f2dcbc", "gain": 0.92, "nscale": 0.25, "macro_k": 0.3, "rough_mul": 0.50, "rough_add": 0.02},

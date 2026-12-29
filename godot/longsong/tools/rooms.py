@@ -18,7 +18,7 @@ DUMP = os.environ.get('LONGSONG_PLAN') or os.path.join(tempfile.gettempdir(), 'l
 
 def load():
     if not os.path.exists(DUMP) or os.path.getmtime(DUMP) < os.path.getmtime(PLAN):
-        r = subprocess.run([sys.executable, 'tools/harness.py', 'lock', '--desc', 'longsong: plan dump', '--lane', 'auto', '--stall', '5', '--',
+        r = subprocess.run([sys.executable, 'tools/harness.py', 'lock', '--desc', 'longsong: plan dump', '--priority', '--lane', 'auto', '--stall', '5', '--',
                             'godot', '--headless', '--path', 'godot', '--script', 'res://tests/longsong_plan_test.gd', '--', '--dump=' + DUMP],
                            cwd=REPO, capture_output=True, text=True, encoding='utf-8', errors='replace')
         if not os.path.exists(DUMP):
