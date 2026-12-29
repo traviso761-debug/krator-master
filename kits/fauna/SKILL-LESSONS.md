@@ -1,5 +1,6 @@
-<!-- DRAFT for painting-to-3d-world/SKILL.md: a new section 5j, after 5i ("One volcano as eleven stations"). It is NOT merged into
-     painting-to-3d-world.skill (a zip): say so and it goes in. Facts are from the fauna-kit sessions of 2026-10-06 to 2026-10-16. -->
+<!-- The draft of a section that is in the skill since 2026-10: painting-to-3d-world, story 5n (references/stories-kits.md). Two of its
+     points went into the general rules there (scripted edits, process tools). Change the skill, not this file.
+     Facts are from the fauna-kit sessions of 2026-10-06 to 2026-10-16. -->
 
 ## 5j. A fauna kit: animals as data on shared builders (Oct 2026)
 

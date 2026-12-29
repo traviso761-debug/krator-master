@@ -597,7 +597,7 @@ The Screamers’ mental faculties are a bit warped, but they are not stupid. The
 - Guilds: Farmers, Miners, Goldsmiths ("the richest house in the valley"), Alchemists, Masons, Spicers.
 - Faith: temples, monasteries and a pilgrims' circuit of prayer wheels.
 - **Erewhon, Pearl of Xanadu** [Ed: city is half built rn as hill placement is broken and haven’t been able to spare a session for it].
-  - 20,000 people on a mountain lake.
+  - 35,000 people on a mountain lake (the owner, 2026-12-29; a simulation may give fewer of them bodies).
   - The palace sits on a plateau above a cliff; the prison is in a cliff.
   - The **Pleasure Dome of the Bay** is the Sultans' own extravagance, built for their feasts. It is not Ancient: no Ancient dome stood there. [the owner, Oct 2026]
   - **The Caves of Ice** are an Ancient construction, not a natural cave. Something deep inside keeps them unnaturally cold. The sacred river Alph. [the owner, Oct 2026]

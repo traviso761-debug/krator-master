@@ -13,7 +13,7 @@ carry them: the goods are kilograms on a round, the money is quds (54 a working 
 households, and a hook's trouble is a want or a tension between two named parties (`core/simulation/PLAN.md` 8.4 and
 8.5), so `core/city`'s quest tool can fill them from the records.
 
-## 1. Erewhon, Pearl of Xanadu (20,000)
+## 1. Erewhon, Pearl of Xanadu (35,000)
 
 1. **The Vizier's Ledger.** The Sultan spends faster than the Mint strikes, and the Grand Vizier has run out of ways to
    pay the guard patrols (LORE.md 6.13). He hires the player, quietly, to find money the Treasury is owed and is not

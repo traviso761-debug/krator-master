@@ -69,10 +69,10 @@ the Goldclaws preys on the bullion trains.
 ## Major settlements
 
 ### Erehwon, Pearl of Xanadu
-The capital (also spelled Erewhon) stands on the south shore of a great mountain lake ringed with volcanoes. To
-northerners it is a byword for luxury and decadence, where even the poor eat well. A walled citadel rises in tiers above
-the water, and offshore sits the Sultans' Pleasure Dome, built for their feasts. Nearby are the Caves of Ice, an Ancient
-construction that something deep inside keeps unnaturally cold.
+The capital (also spelled Erewhon), a city of 35,000, stands on the south shore of a great mountain lake ringed with
+volcanoes. To northerners it is a byword for luxury and decadence, where even the poor eat well. A walled citadel rises
+in tiers above the water, and offshore sits the Sultans' Pleasure Dome, built for their feasts. Nearby are the Caves of
+Ice, an Ancient construction that something deep inside keeps unnaturally cold.
 
 ### The lake towns
 Some twenty towns, along with islands, hamlets and hundreds of boats, ring the capital's lake. They fish, weave, dye,

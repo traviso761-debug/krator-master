@@ -215,6 +215,10 @@ where a district eats or holds stock on its own account.
 
 ### 3a. Erehwon (20,000; the capital)
 
+*The owner, 2026-12-29: the lore's city is 35,000; a sim may run fewer. This proposal and `core/region/data/xan-tune.js` keep the
+figure they were tuned on. In Godot the city drawn counts 33,588 and gives a body to each drawn bed, about 15,000; the rest are
+totals (`godot/xanadu/xa_placed_erehwon_sim.gd`).*
+
 The districts come from `87-er-layout.js` and the citadel's blueprint. For each: what it does on the sim, and the records it needs.
 
 | District | On the sim | Takes, makes |

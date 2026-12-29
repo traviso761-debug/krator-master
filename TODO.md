@@ -331,6 +331,10 @@ From the integration round (`claude/merge-1205`, 2026-12-08; reds it found on `m
 
 What the joined tree showed and no branch had written down. "`main` too" means that `main` alone does the same.
 
+- **Fold in Longsong's house and the black monastery together** (`claude/busy-franklin-pxu0pt`, `claude/pensive-noether-k36hkg`; the owner,
+  2026-12-29), once both are finished: the house stands on 28 files of the monastery's branch.
+- **When this branch is in `main`:** delete the six folded branches that still have a pull request (41, 51, 58, 61, 63, 65; `SWEEP-2026-12-28.md` section 9).
+- **The owner's 26 review comments** on outfits, grips and capes (`core/charactermodels/data/comments.json`) are open, all of them.
 - **People, close to the camera.** At the end of getting up a hem jumps up to 29 cm; a long tunic flicks across the raised knee as a
   woman kneels to mend something (36 cm in one frame); now and then a sack hangs low as a porter sets off, and one over the shoulder
   lies 8 to 13 cm in the trunk; a woman held in a cage sits 2.4 cm in its floor (`ground_sitters_test`). Laying a lap costs a seated
