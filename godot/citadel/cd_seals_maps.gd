@@ -546,7 +546,7 @@ static func _along(z: Node3D, k: Cd, r: Dictionary) -> void:
 		for q: Array in [[-17.2, -10.4], [-10.3, -3.5], [-3.4, 3.7], [8.4, 17.2]]:
 			Sets.rack(z, k, q[0], q[1], 1.10, ["scrolls", "scrolls", "books", "scrolls"], {"d": 0.40, "n": 2, "bay": 1.15, "wood": OAK})
 		k.pop())
-	Rooms.furnish(z, r, [["xanadu_court_armillary", 3.7, 15.9, 20.0], ["xanadu_common_stool", 3.3, -9.0, 10.0], ["xanadu_common_stool", 3.2, -3.1, 60.0], ["xanadu_common_stool", 3.3, 2.2, 0.0], ["xanadu_common_stool", 3.1, 8.6, 30.0], ["xanadu_court_astrolabe", -4.0, 16.0, 0.0], ["xanadu_common_ladder", -4.35, -14.2, 90.0]], PALE)
+	Rooms.furnish(z, r, [["xanadu_court_armillary", 3.7, 15.9, 20.0], ["xanadu_common_stool", 3.3, -9.0, 10.0], ["xanadu_common_stool", 3.2, -3.1, 60.0], ["xanadu_common_stool", 3.3, 2.2, 0.0], ["xanadu_common_stool", 3.1, 8.5, 5.0], ["xanadu_court_astrolabe", -4.0, 16.0, 0.0], ["xanadu_common_ladder", -4.35, -14.2, 90.0]], PALE)
 	# rods of horn, to point with
 	for i in 3:
 		var o := Vector3(X + 1.30 + 0.012 * i, 0.0, -0.4 + 0.16 * i)

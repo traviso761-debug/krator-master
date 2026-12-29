@@ -14,6 +14,7 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Place := preload("res://citadel/cd_place.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
+const White := preload("res://citadel/cd_white.gd")
 const N := Place.STAGES
 const TOP := Place.WAY_TOP.y
 const H := Place.WAY_DROP / N           # a storey: 7.92 m, forty-six risers of 172 mm
@@ -103,6 +104,17 @@ const PASSERS := [
 	["steps.tea", "who sells tea on the other side", "towns", "m", ["terrace", 0, -1.0, -12.45, -1.98, 0.15, "wait|tell|talk"], "walk", [[8.2, 17.2]]],
 	["steps.idle", "who has come for water", "countrywoman", "f", ["terrace", 0, -1.0, -13.5, -2.3, -0.75, "talk|folded|tell|clasp"], "walk", [[13.4, 15.6]]],
 	["steps.idle", "who looks out for a boat", "towns", "f", ["landing", 3, 1.0, 1.7, -3.1, 3.14159, "peer|stand|folded|stand"], "stroll", [[13.8, 16.2]]],
+	# and at the foot of the white water, where the harbour comes with its jars (["drum", degrees round it from the lake, metres from its middle, how far one turns away from it, what one does])
+	["steps.jar", "who has come for water", "countrywoman", "f", ["drum", -57.0, 7.55, 0.0, "wait|folded|clasp"], "walk", [[6.3, 8.5], [8.85, 11.0], [11.4, 13.6], [13.9, 16.4], [16.8, 18.8]]],
+	["steps.jar", "who has come for water", "countrywoman", "f", ["drum", -50.0, 8.25, -0.87, "talk|tell|folded"], "walk", [[6.8, 8.8], [9.2, 10.4], [10.9, 12.6], [13.3, 15.6], [16.0, 18.3]]],
+	["steps.jar", "who has come for water", "towns", "m", ["drum", -19.0, 7.55, 0.0, "behind|wait"], "walk", [[6.5, 7.6], [8.0, 10.2], [10.6, 12.9], [13.5, 15.2], [15.6, 17.7], [18.0, 19.0]]],
+	["steps.jar", "who has come for water", "countrywoman", "f", ["drum", -14.0, 8.50, 0.1, "folded|wait"], "walk", [[7.0, 9.1], [9.5, 11.8], [12.3, 14.9], [15.3, 17.2], [17.6, 19.1]]],
+	["steps.jar", "who has come for water", "towns", "f", ["drum", 1.0, 7.55, 0.0, "wait|clasp"], "walk", [[6.4, 8.1], [8.5, 10.7], [11.2, 13.1], [13.7, 16.0], [16.5, 18.5]]],
+	["steps.jar", "who has come for water", "child", "f", ["drum", -3.0, 8.60, 0.6, "hop|stand|peer|hop"], "walk", [[7.4, 8.4], [10.0, 11.5], [13.8, 15.9], [16.6, 17.9]]],
+	["steps.jar", "who has come for water", "towns", "m", ["drum", 19.0, 7.55, 0.0, "talk|wait"], "walk", [[6.6, 8.6], [9.0, 10.9], [11.5, 13.4], [14.0, 15.8], [16.2, 18.6]]],
+	["steps.jar", "who has come for water", "countrywoman", "f", ["drum", 24.5, 8.20, -0.81, "tell|talk|folded"], "walk", [[7.1, 8.9], [9.4, 11.6], [12.0, 13.8], [14.1, 16.6], [17.0, 18.7]]],
+	["steps.jar", "who has come for water", "towns", "f", ["drum", 57.0, 7.55, 0.0, "wait|folded"], "walk", [[6.2, 7.9], [8.3, 10.5], [11.1, 13.3], [13.6, 15.5], [16.1, 18.4]]],
+	["steps.jar", "who has come for water", "countrywoman", "f", ["drum", 64.0, 8.40, 0.15, "wait|clasp"], "walk", [[6.9, 9.3], [9.8, 12.2], [12.7, 14.6], [15.0, 17.4], [17.8, 18.9]]],
 ]
 
 
@@ -186,6 +198,25 @@ static func road(who: int, stops := {}, from := Vector3(2.5, -1.5, -35.5)) -> Di
 		var xx := out * (4.0 + 4.0 * j)
 		var zt := -171.0
 		L.append([Vector3(xx, Ground.town(xx, zt) + 0.03, zt), 1.0])
+	return _strung(L, stop, stops)
+
+
+## the way of one of those who fetch their water at the drum: from the spout round to the road, and along the boulevard until one loses sight of them
+static func well(what: Array) -> Dictionary:
+	var a := deg_to_rad(float(what[1]))
+	var d := Vector2(sin(a), -cos(a))
+	var on := func(p: Vector2) -> Vector3: return Vector3(p.x, Ground.town(p.x, p.y) + 0.10, p.y)
+	var c := Vector2(0.0, White.DRUM)
+	var to: Vector3 = on.call(c + d * float(what[2]))
+	var e := 1.0 if a > 0.0 else -1.0
+	var L: Array = [[to, 0.0], [on.call(c + d * 9.4), 0.4], [on.call(Vector2(e * 11.0, -269.4)), 1.0], [on.call(Vector2(e * 15.4, -271.4)), 0.8]]
+	for j in 18:
+		L.append([on.call(Vector2(e * 16.0, -275.0 - 4.0 * j)), 1.0])
+	return _strung(L, 0, {"on": "drum", "at": to, "seat": to, "yaw": -a + float(what[3]), "how": str(what[4]), "kind": "at", "h": 0.0})
+
+
+## a line of [where, how much one keeps to one's side of it], measured
+static func _strung(L: Array, stop: int, stops: Dictionary) -> Dictionary:
 	var pts := PackedVector3Array()
 	var acc := PackedFloat32Array()
 	var off := PackedVector3Array()
@@ -231,7 +262,7 @@ static func halted(r: Dictionary, lot: float) -> Dictionary:
 static func passer(c: Dictionary, now: float) -> Dictionary:
 	var q: Array = PASSERS[int(c["passer"])]
 	if not c.has("road"):
-		c["road"] = road(int(c["i"]), halt(q[4]))
+		c["road"] = well(q[4]) if str((q[4] as Array)[0]) == "drum" else road(int(c["i"]), halt(q[4]))
 	var r: Dictionary = c["road"]
 	var v := float(c["speed"])
 	var m := fposmod(now, 1440.0)

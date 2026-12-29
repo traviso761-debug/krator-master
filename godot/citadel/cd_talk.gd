@@ -850,6 +850,19 @@ const SAY := {
 		["", "“He said the fourth hour,” {he} says. “He did not say of which day. I ought to have asked.”"],
 		["", "“The one with the brown sail is not him,” {he} says. “The one behind it is not him either.”"],
 	],
+	"steps.jar": [
+		["", "“This was the short one,” {he} says, “until I joined it.”"],
+		["", "“Up there they drink it first,” {he} says. “We get it with the news.”"],
+		["", "“My mother stood at this spout,” {he} says. “Not here, exactly. Two places further back.”"],
+	],
+	"steps.jar:2 steps.jar:6": [
+		["", "“One can also carry it home,” {he} says. “But then one would be at home.”"],
+		["", "“They say that he looks at it every morning, from the top,” {he} says. “I wash my face in it. We are nearly acquainted.”"],
+	],
+	"steps.jar:5": [
+		["", "“The seventh is the quick one,” {he} says. “I have told nobody.” {He} has told me."],
+		["", "“I am holding a place,” {he} says, and does not say whose."],
+	],
 }
 
 ## what anybody may say, when there is nothing of their own left

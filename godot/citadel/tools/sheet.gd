@@ -11,7 +11,8 @@ const Cats := preload("res://citadel/cd_cats.gd")
 const Beast := preload("res://citadel/cd_beast.gd")
 const Stable := preload("res://citadel/cd_guard_stable.gd")
 const Thrones := preload("res://citadel/cd_thrones.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4"]
+const Joiner := preload("res://citadel/cd_joiner.gd")
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -78,7 +79,13 @@ func _process(_d: float) -> bool:
 		root.add_child(holder)
 		var k: Kit = Kit.new()
 		k.flat("cu.cm", Kit.rect2(-30, -30, 30, 30), 0.0, true)
-		if nm.contains(":"):      # (throne:<key>:<turn>:<how high one looks>:<from how far>)
+		if nm.begins_with("joiner:"):      # (joiner:<how>:<turn>:<how high one looks>:<from how far>[:<which of them>[:<house>]])
+			var a := nm.split(":")
+			k.put(_made(k, a[1], int(a[5]) if a.size() > 5 else 0, a[6] if a.size() > 6 else "divan"), Transform3D(Basis(Vector3.UP, float(a[2]) if a.size() > 2 else 0.4), Vector3.ZERO))
+			_look(Vector3(0, (float(a[3]) if a.size() > 3 else 0.5) + 0.55, float(a[4]) if a.size() > 4 else 2.4), Vector3(0, float(a[3]) if a.size() > 3 else 0.5, 0.0))
+			nm = nm.replace(":", "_").replace(".", "")
+			shots[-1] = nm
+		elif nm.contains(":"):      # (throne:<key>:<turn>:<how high one looks>:<from how far>)
 			var a := nm.split(":")
 			_one(k, a[1], float(a[2]) if a.size() > 2 else 0.4, float(a[3]) if a.size() > 3 else 0.9, float(a[4]) if a.size() > 4 else 3.0)
 			nm = nm.replace(":", "_").replace(".", "")
@@ -503,6 +510,55 @@ func _thrones4(k: Kit) -> void:
 func _one(k: Kit, key: String, turn: float, high: float, far: float) -> void:
 	k.put(Thrones.throne(k, key), Transform3D(Basis(Vector3.UP, turn), Vector3.ZERO))
 	_look(Vector3(0, 1.6, far), Vector3(0, high, 0.0))
+
+
+## what the joiner makes (cd_joiner.gd), n: which of its kinds, house: whose dyes and wood
+func _made(k: Kit, how: String, n := 0, house := "divan") -> String:
+	var two: Array = Joiner.DYE.get(house, ["5e2a22", "2c3d59"])
+	var c := {"w": str(Joiner.WOOD.get(house, "wal")), "t": "brass", "a": Joiner.soft(str(two[0])), "b": Joiner.soft(str(two[1])), "n": n, "z": house, "court": n % 2 == 0}
+	match how:
+		"rush", "tiana", "three", "fold", "cane":
+			return Joiner.stool(k, how, c)
+	return str(Joiner.new().call(how, k, c))
+
+
+func _row(k: Kit, l: Array, step: float, from: Vector3, to: Vector3) -> void:
+	for i in l.size():
+		var q: Array = l[i]
+		k.put(_made(k, q[0], q[1], q[2]), Transform3D(Basis(Vector3.UP, 0.32 if i % 2 == 0 else -0.28), Vector3((i - (l.size() - 1) * 0.5) * step, 0, 0)))
+	_look(from, to)
+
+
+func _stools(k: Kit) -> void:
+	_row(k, [["rush", 0, "divan"], ["tiana", 0, "decree"], ["three", 0, "yard"], ["fold", 0, "guard"], ["cane", 0, "harem"], ["cane", 0, "waiting"]], 0.62, Vector3(0, 1.25, 2.7), Vector3(0, 0.22, 0.0))
+
+
+func _desks(k: Kit) -> void:
+	_row(k, [["desk", 0, "decree"], ["desk", 1, "divan"], ["desk", 2, "divan"]], 1.9, Vector3(0, 1.65, 4.3), Vector3(0, 0.62, 0.0))
+
+
+func _tables(k: Kit) -> void:
+	_row(k, [["low_table", 0, "decree"], ["table", 0, "yard"], ["great_table", 0, "seals"], ["workbench", 0, "yard"], ["bench", 0, "sultan"]], 2.15, Vector3(0, 2.1, 7.2), Vector3(0, 0.45, 0.0))
+
+
+func _sleep(k: Kit) -> void:
+	_row(k, [["bed", 0, "seals"], ["robe_rack", 1, "waiting"], ["shelves", 0, "sea"]], 2.0, Vector3(0, 1.75, 5.2), Vector3(0, 0.85, 0.0))
+
+
+func _music(k: Kit) -> void:
+	_row(k, [["music_rack", 0, "feast"], ["dulcimer", 0, "dome"], ["drum", 0, "court"]], 1.9, Vector3(0, 1.7, 4.9), Vector3(0, 0.90, 0.0))
+
+
+func _sky(k: Kit) -> void:
+	_row(k, [["cage", 0, "cups"], ["astrolabe", 0, "divan"], ["clepsydra", 0, "decree"], ["scale", 0, "mint"], ["lectern", 0, "bowl"]], 1.45, Vector3(0, 1.7, 6.4), Vector3(0, 0.95, 0.0))
+
+
+func _tools1(k: Kit) -> void:
+	_row(k, [["tools", 0, "mint"], ["tools", 1, "yard"], ["tools", 2, "street"]], 1.9, Vector3(0, 1.6, 4.9), Vector3(0, 1.00, 0.0))
+
+
+func _fires(k: Kit) -> void:
+	_row(k, [["samovar", 0, "waiting"], ["hearth", 0, "yard"]], 1.9, Vector3(0, 1.6, 4.0), Vector3(0, 0.85, 0.0))
 
 
 func _beastnear(k: Kit) -> void:

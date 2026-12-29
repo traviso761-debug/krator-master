@@ -10,6 +10,7 @@ const CdPlan := preload("res://citadel/cd_plan.gd")
 const CdKit := preload("res://citadel/cd_kit.gd")
 const Light := preload("res://sanctum/sn_light.gd")
 const Plants := preload("res://citadel/cd_plants.gd")
+const Joiner := preload("res://citadel/cd_joiner.gd")
 const FAR := 150.0
 const FOLK := 1 << 19               # the layer of people and of whatever moves between zones: every lamp lights it
 
@@ -973,10 +974,12 @@ func leaves(nm: String, xform: Transform3D, w: float, h: float, make: Callable, 
 # ------------------------------------------------------------------ furniture in the house's own colours
 ## pal: which colours a piece's own are exchanged for: {"cr": "gr"} makes its crimson parts green (cd_mats.gd HUES)
 func prop(key: String, p: Vector3, yaw := 0.0, s := 1.0, pal := {}) -> void:
-	props.append({"key": key, "p": p, "ry": yaw, "s": s, "pal": pal})
 	if key == "xanadu_common_bed":
 		var feet := Vector3(sin(yaw), 0, cos(yaw))
 		beds.append([p + Vector3(0, 0.49, 0) + feet * 0.02, feet, {}])
+	if KFxSwitch.on("cd_joiner") and Joiner.make(self, k, key, p, yaw, s, pal):      # (made here: cd_joiner.gd)
+		return
+	props.append({"key": key, "p": p, "ry": yaw, "s": s, "pal": pal})
 
 
 ## a place to sleep, in the kit's frame of the moment: the middle of whoever lies there, on the mattress, and which way the feet point. Every bed that is drawn says

@@ -40,7 +40,7 @@ const BARE := {
 	"bowl": "year tree gate hand.back steps",
 	"street": "cords thisyear orchard.gate baths.cats baths.towels seals.paths orchard.tree orchard.flowers",
 	"walls": "fore.grille fore.fall fore.spring fore.shells fore.boats fore.dry",
-	"land": "steps gate.#",
+	"land": "steps gate.# white",
 	"shells": "mint.measures harem.front.pans mint.front seals.front viz.front viz.garden.plan envoys.front guard.front guard.arms.front guard.hay.outside guard.keep guard.beds harem.front.circle harem.front.bays harem.front.leaf harem.front.forgotten harem.front.behind harem.front.council",
 }
 
@@ -249,6 +249,7 @@ const H := {
 		"silks": {"like": "part standard_7", "r": 1.2},
 		"flights": {"box": [22.3, -56.70, -65.55, 27.5, -53.30, -63.90]},
 		"share": {"box": [-26.5, -84.7, -95.3, -20.7, -83.8, -92.2]},
+		"drum": {"box": [-5.6, -155.0, -266.1, 5.6, -153.87, -253.6]},
 		"water.1": {"box": [-1.64, -37.32, -52.40, 1.64, -36.80, -50.26]},
 		"water.2": {"box": [-1.64, -45.23, -60.49, 1.64, -44.71, -58.35]},
 		"water.3": {"box": [-1.64, -53.15, -68.57, 1.64, -52.63, -66.43]},

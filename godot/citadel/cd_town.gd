@@ -860,11 +860,15 @@ static func _avenues() -> Array:
 		var l := PackedVector2Array()
 		for p: Array in q["pts"]:
 			var c := v2(p[0], float(p[1]) - 404.0)
+			if absf(c.x) < 3.0 and c.y < -173.0 and c.y > -267.0:      # (as steep as a roof: down there goes nothing but water, cd_white.gd)
+				continue
 			if l.size() > 1 and (l[-1] - l[-2]).normalized().dot((c - l[-1]).normalized()) > 0.99999:      # (the points on a straight are put in again below)
 				l[-1] = c
 			elif l.is_empty() or l[-1].distance_to(c) > 0.05:
 				l.append(c)
-		_aves.append([l, float(q["w"]) * 0.5])
+		if l.size() > 1:
+			_aves.append([l, float(q["w"]) * 0.5])
+	_aves.append([PackedVector2Array([v2(-16, -269.4), v2(16, -269.4)]), 2.3])      # (from one carriageway to the other, before the drum at the foot of it)
 	var corners: Array = []      # [whose, where, toward the point before, toward the one after]
 	for j in _aves.size():
 		var l: PackedVector2Array = _aves[j][0]

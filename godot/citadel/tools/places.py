@@ -434,7 +434,7 @@ Z['seals'] = {
     'wax.kettles': at(-2.0, 12.0, -2.0, 10.4, 'stir') + at(.8, 12.0, .8, 10.4, 'stir'),
     'wax.table': seat(-5.4, 15.2, 0, 1, 'mend|write') + at(-8.6, 15.0, -8.8, 16.2, 'paint') + at(-3.2, 15.1, -3.2, 16.3, 'mend') + at(-11.6, 9.0, -11.6, 7.6, 'folded'),
     'maps.table': at(8.0, 6.4, 9.6, 6.4, 'paint|peer') + at(11.35, 3.8, 9.6, 3.8, 'peer|sight') + at(8.0, .4, 9.6, .4, 'sight') + at(11.4, 9.2, 9.6, 9.2, 'paint') + at(8.0, -5.4, 9.4, -5.2, 'peer') + at(11.4, -9.4, 9.6, -9.4, 'folded'),
-    'maps.stools': seat(12.95, -8.0, 1, 0, 'sit|read') + seat(12.9, -2.1, 1, 0, 'read|read|doze') + seat(12.95, 3.2, 1, 0, 'write') + seat(12.75, 9.6, 1, 0, 'read|sit'),
+    'maps.stools': seat(12.95, -8.0, 1, 0, 'sit|read') + seat(12.9, -2.1, 1, 0, 'read|read|doze') + seat(12.95, 3.2, 1, 0, 'write') + seat(12.75, 9.5, 1, 0, 'read|sit'),
     'maps': at(5.9, -13.2, 4.8, -13.4, 'paint') + at(6.0, 7.2, 4.8, 7.2, 'mend') + at(9.6, 15.3, 9.6, 16.6, 'crank') + at(12.6, 14.4, 14, 14.4, 'mend'),
 }
 

@@ -169,7 +169,8 @@ void fragment() {
 		c = mix(c, vec3(0.270, 0.170, 0.082) * mix(0.7, 1.2, m3), step(0.86, turn_) * 0.9);      // (one bed in seven is cut)
 		c = mix(c, vec3(0.215, 0.110, 0.062), walk * 0.85);
 		c *= mix(1.0, clamp(nap, 0.35, 1.6), 0.7 * near) * mix(0.80, 1.14, m2);
-		c = mix(c, vec3(0.030, 0.060, 0.018), 1.0 - smoothstep(0.02, 0.055, side + (m3 - 0.5) * 0.03));      // (a hedge, or a ditch with something growing in it)
+		vec3 hedge = mix(vec3(0.030, 0.060, 0.018), mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.35) * vec3(0.52, 0.66, 0.50) * mix(0.70, 1.15, m2), near);      // (near by: turf, and bushes stand on it)
+		c = mix(c, hedge, 1.0 - smoothstep(0.02, 0.055, side + (m3 - 0.5) * 0.03));      // (a hedge, or a ditch with something growing in it)
 		float s = sqrt(max(0.0, 1.0 - n.y * n.y)) / max(n.y, 0.2);
 		// too steep to sow: banks held by dry walls, and what hangs down over them
 		float bank = smoothstep(0.36, 0.58, s + (m2 - 0.5) * 0.14);
@@ -199,7 +200,7 @@ void fragment() {
 			float drift = vn(fall * 0.15 + 71.0) * 0.42 + vn(fall * 0.55 + 12.0) * 0.26 + vn(fall * 1.9 + 40.0) * 0.16 + vn(hq * 0.05 + 23.0) * 0.16;
 			float bloom = lum(upright(petal_a, wp, 0.80, an)) / 0.3331;
 			drift += (clamp(bushy, 0.2, 2.0) - 1.0) * 0.060 + by * (clamp(leafy, 0.2, 2.0) - 1.0) * 0.050;
-			h = mix(h, fl * mix(0.72, 1.12, t2) * mix(1.0, clamp(bushy, 0.45, 1.5), 0.55) * mix(1.0, clamp(bloom, 0.35, 1.45), by), smoothstep(0.558, 0.622, drift) * 0.94);
+			h = mix(h, fl * mix(0.72, 1.12, t2) * mix(1.0, clamp(bushy, 0.45, 1.5), 0.55) * mix(1.0, clamp(bloom, 0.35, 1.45), by), smoothstep(0.558, 0.622, drift) * mix(0.94, 0.30, by));      // (near by the bushes themselves are in flower: cd_z_land.gd `_banks`)
 			c = mix(c, h, bank);
 		}
 		float wall = (1.0 - smoothstep(0.26, 0.32, lf)) * smoothstep(0.10, 0.20, s) * (1.0 - bank * 0.96);

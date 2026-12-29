@@ -50,6 +50,9 @@ const PLACES := {
 	"steps": [0.0, -48.4, -32.95, "the first mouth on the steps"],
 	"seventh": [0.0, -99.6, -84.42, "the last of the seven basins"],
 	"town": [0.0, -106.0, -84.9, "the town's own conduit"],
+	"white": [0.0, -174.6, -86.34, "the pool over the white slab"],      # (what the town has not drunk: cd_white.gd)
+	"drum": [0.0, -259.2, -154.02, "the harbour's drum"],
+	"lake": [0.0, -430.0, -169.9, "the lake"],
 	# the servants', and what comes of it
 	"tank": [-6.0, 240.0, 17.4, "the servants' tank"],
 	"kitchens": [40.0, 130.0, -1.4, "the kitchens"],
@@ -111,6 +114,9 @@ const LINES := [
 	["outfall", "city", "fall", 271.0, [], {}],
 	["keel", "carriers", "fall", 4.0, [], {}],
 	["city", "carriers", "fall", 16.0, [], {}],
+	["city", "white", "pipe", 170.0, [0.45], {}],      # (under the terraces and the road; the rest goes into houses on the way)
+	["white", "drum", "stair", 170.0, [4.4, 0.02], {}],
+	["drum", "lake", "pipe", 170.0, [0.5], {}],
 	["carriers", "steps", "pipe", 20.0, [0.25], {}],
 	["steps", "seventh", "stair", 20.0, [1.2, 0.02], {}],
 	["seventh", "town", "channel", 20.0, [0.26, 0.09], {}],
@@ -248,7 +254,7 @@ static func audit(ps := PLACES, ls := LINES) -> Dictionary:
 		if o.get("clean", true) == false:
 			foul[l[1]] = true
 	for id: String in net:
-		if not ["alph", "city", "town", "foul"].has(id) and absf(float(net[id])) > 0.6:
+		if not ["alph", "city", "town", "lake", "foul"].has(id) and absf(float(net[id])) > 0.6:
 			faults.append("%s: %+.1f L/s stay there" % [id, net[id]])
 	for l: Array in ls:
 		if foul.has(l[0]) and (l[5] as Dictionary).get("clean", true):
@@ -257,5 +263,5 @@ static func audit(ps := PLACES, ls := LINES) -> Dictionary:
 			faults.append("%s: clean and foul meet there" % l[1])
 	var day := solve(timetable(12.0, 0))
 	var night := solve(timetable(21.0, 0))
-	return {"faults": faults, "in": float(net.get("alph", 0.0)) * -1.0, "city": float(net.get("city", 0.0)) + float(net.get("town", 0.0)), "foul": net.get("foul", 0.0),
+	return {"faults": faults, "in": float(net.get("alph", 0.0)) * -1.0, "city": float(net.get("city", 0.0)) + float(net.get("town", 0.0)) + float(net.get("lake", 0.0)), "foul": net.get("foul", 0.0),
 		"kw": night["kw"], "day_fall": day["fall"], "night_fall": night["fall"]}
