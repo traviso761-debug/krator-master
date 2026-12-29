@@ -119,15 +119,18 @@ A smaller-texture setting for 8 GB cards is a look decision for the owner.
 
 ### FSR 2 puts Erehwon City over the card's limit (Claude, later on 2026-12-28)
 
-The merged build, one run each, 1600 x 900, 16:30, both at a 3D scale of 0.60 (`tests/perf/city_people_probe.gd`):
+One run each, 1600 x 900, 16:30, both at a 3D scale of 0.60 (`tests/perf/city_people_probe.gd`):
 
 | Edges | People drawn | People hidden | Video memory (Godot's count) |
 |---|---|---|---|
 | FSR 2 (the high tier's default) | 5.6 fps, GPU 173.8 ms | 43.8 fps, 17.7 ms | 7,388 MB |
 | MSAA (`--aa-mode=msaa`) | 28.9 fps, GPU 21.0 ms | 43.8 fps, 18.6 ms | 7,248 MB |
+| FSR 2, `gemini/open-world-perf` merged (ccd71f740c), first launch | 33.5 fps, GPU 21.2 ms | 46.8 fps, 17.2 ms | 6,111 MB |
+| the same, second launch | 33.1 fps, GPU 21.1 ms | 46.6 fps, 17.3 ms | 5,988 MB |
 
 About 140 MB decides it. The people's own figures are not the cause: dressing sixty figures as 360 different people one after
-another added 13 MB. The memory has to come from elsewhere (textures: `gemini/open-world-perf`); not yet timed together with FSR 2.
+another added 13 MB. Gemini's packed textures made the room, and FSR 2 stays the default. With the people drawn a frame is now 30 ms and
+the GPU 21 of them, so the main thread is the next thing to look at.
 
 ## 4. Erehwon City's people: frame time (Claude)
 
