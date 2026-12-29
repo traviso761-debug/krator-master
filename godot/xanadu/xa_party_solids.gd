@@ -12,6 +12,8 @@ var scene: Node3D = null
 var shape := CapsuleShape3D.new()
 var _q := PhysicsShapeQueryParameters3D.new()
 var _ray := PhysicsRayQueryParameters3D.new()
+var _skip: Array[RID] = []          # (one list a frame: a way planned asks thousands of times)
+var _skip_f := -1
 
 
 func setup(p_scene: Node3D) -> void:
@@ -28,7 +30,11 @@ func _space() -> PhysicsDirectSpaceState3D:
 
 ## the walker, and the region's own ground (it is only round the walker, and swapped as it moves)
 func skip() -> Array[RID]:
+	if _skip_f == Engine.get_process_frames():
+		return _skip
+	_skip_f = Engine.get_process_frames()
 	var out: Array[RID] = []
+	_skip = out
 	var w: Variant = scene.get("walker")
 	if w is CollisionObject3D:
 		out.append((w as CollisionObject3D).get_rid())

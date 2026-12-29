@@ -11,8 +11,8 @@ extends Node3D
 ##
 ## A GAME begun or loaded here (krator/kgame.gd; the origins of data/origins/origins.json whose place is this world) opens in
 ## party mode with the player alone, KGameSession on this node as its host (`third_person`: she is seen, not looked out of).
-## An origin's spots here are {"town": "erehwon", "at": [x, z], "face": [x, z]} in the city plan's metres, or {"monastery":
-## [x, y, z], ...} in Longsong's page frame. A save keeps the scene's metres, not the floating frame's.
+## An origin's spots here are {"town": "erehwon", "at": [x, y, z], "face": [x, y, z]} in the city plan's metres (y the floor
+## stood on), or {"monastery": [x, y, z], ...} in Longsong's page frame. A save keeps the scene's metres, not the floating frame's.
 
 const KParty := preload("res://krator/party/kparty.gd")
 const PartyHud := preload("res://krator/party/party_hud.gd")
@@ -28,6 +28,7 @@ const COMPANIONS := ["pc_samyu"]
 const GUARD_SEED := 61017
 const LEG_NEAR := 3.0              # a leg of a march ends this near its point
 const DEEP := 1.1                  # metres of a lake's water a party does not wade
+const SEAT_S := 30.0               # a floor she was stood on is waited for this long (its town streams in), then the land
 const FAR_BACK := 1500.0           # the eye farther than this from the party: the world is brought back to it
 const TACK := {"yak": "Slot_Tack_XanaduSilkTea", "horse": "Slot_Tack_XanaduRiding"}
 
@@ -71,6 +72,7 @@ var _grid_box := Rect2()
 var _grid_cell := 1.0
 var _grid_t := -INF
 var _dojo_tried := false
+var _ears: Node3D = null            # where the talk window takes the player to stand: by the leader, not at the camera
 
 
 ## Longsong's page frame, for the session's people and its dojo: to_world and to_page in the scene's local frame
@@ -199,12 +201,26 @@ func ground_near(x: float, z: float) -> float:
 func foot_y(x: float, z: float, m: Node3D) -> float:
 	var h := height_at(x, z)
 	var y := m.position.y
+	if m.has_meta("seat"):
+		var seat: Array = m.get_meta("seat")          # [the floor's height, until when]
+		var on := solids.call("floor_at", x, float(seat[0]), z, 0.9, 0.9) as float
+		if is_nan(on) and Time.get_ticks_msec() < int(seat[1]):
+			return float(seat[0])
+		m.remove_meta("seat")
+		if not is_nan(on):
+			return on
 	if not (absf(m.position.x - x) < 3.0 and absf(m.position.z - z) < 3.0 and absf(y - h) < 60.0):
 		y = h + 1.2                       # (set down here, not walked: what is built on this ground, else the ground)
 	var f := solids.call("floor_at", x, y, z, 1.0, 3.5) as float
 	if is_nan(f):
 		return h
 	return h if h > f and h <= y + 1.0 else f
+
+
+## stood on a floor that may not be there yet (a town's, streaming in): kept at its height till it is
+func seat(m: Node3D, y: float) -> void:
+	m.set_meta("seat", [y, Time.get_ticks_msec() + int(SEAT_S * 1000.0)])
+	m.position.y = y
 
 
 ## the floating origin moved: all that is the party's goes with it (the region's `rebased`)
@@ -277,6 +293,7 @@ func _make_party(_hero: String, who: Dictionary = {}) -> void:
 		if m == null:
 			continue
 		m.set("ground_y", foot_y.bind(m))
+		m.set("solids", solids)               # (KPartyCombat gives them only to those it has in a fight)
 		m.call("place", p + off, face)
 		if who.is_empty() and m.get("inv") != null:
 			var inv: RefCounted = m.get("inv")
@@ -335,6 +352,8 @@ func add_beast(species: String, who: Node3D) -> KMount:
 	var y := float(who.get("yaw"))
 	var at := who.position + Vector3(cos(y), 0.0, -sin(y)) * 1.8
 	k.creature.position = Vector3(at.x, ground_near(at.x, at.z), at.z)
+	if who.has_meta("seat"):
+		seat(k.creature, float((who.get_meta("seat") as Array)[0]))
 	k.creature.yaw = y
 	mounts.append(k)
 	return k
@@ -380,6 +399,13 @@ func frame(dt: float) -> void:
 			_cam_pitch = clampf(_cam_pitch + turn * 0.7, -1.45, 0.05)
 	_view(1.0 - exp(-dt * 8.0))
 	yaw = float(scene.get("yaw"))
+	if session != null and session.get("talk") is CanvasLayer:
+		if _ears == null:
+			_ears = Node3D.new()
+			_ears.name = "Ears"
+			add_child(_ears)
+		_ears.position = _want_focus()
+		(session.get("talk") as CanvasLayer).set("walker_hide_node", _ears)    # (a talk is left by walking off, not by looking from afar)
 	if session != null and not _dojo_tried and monastery != null:
 		var mo: Variant = (scene.get("longsong_mount") as RefCounted).get("monastery")
 		if mo != null:
@@ -711,19 +737,15 @@ func _plan_local(from: Vector3, to: Vector3) -> Array:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _grid_t > 2.0 or not _grid_box.grow(-2.0).has_point(a) or not _grid_box.grow(-2.0).has_point(b):
 		_grid_box = Rect2(a, Vector2.ZERO).expand(b).grow(16.0)
-		_grid_cell = maxf(0.5, maxf(_grid_box.size.x, _grid_box.size.y) / float(LOCAL_N))
+		_grid_cell = maxf(0.7, maxf(_grid_box.size.x, _grid_box.size.y) / float(LOCAL_N))
 		_grid = AStarGrid2D.new()
 		_grid.region = Rect2i(0, 0, int(ceil(_grid_box.size.x / _grid_cell)) + 1, int(ceil(_grid_box.size.y / _grid_cell)) + 1)
 		_grid.cell_size = Vector2(_grid_cell, _grid_cell)
 		_grid.offset = _grid_box.position
 		_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 		_grid.update()
-		for j in _grid.region.size.y:
-			for i in _grid.region.size.x:
-				var q := _grid_box.position + Vector2(float(i), float(j)) * _grid_cell
-				if bool(solids.call("blocked", Vector3(q.x, _floor_or_land(q.x, q.y, from.y), q.y))):
-					_grid.set_point_solid(Vector2i(i, j))
 		_grid_t = now
+		_fill_grid(from, Vector2i(((b - _grid_box.position) / _grid_cell).round()))
 	var ca := _free_cell(Vector2i(((a - _grid_box.position) / _grid_cell).round()))
 	var cb := _free_cell(Vector2i(((b - _grid_box.position) / _grid_cell).round()))
 	if ca.x < 0 or cb.x < 0:
@@ -734,6 +756,43 @@ func _plan_local(from: Vector3, to: Vector3) -> Array:
 		if i == pts.size() - 1 or (pts[i] - pts[i - 1]).normalized().dot((pts[i + 1] - pts[i]).normalized()) < 0.999:
 			out.append(Vector3(pts[i].x, height_at(pts[i].x, pts[i].y), pts[i].y))
 	return out
+
+
+## the cells one can walk to from `from`, each floor found from the one beside it (so a stair is climbed and a terrace wall is
+## not), out to a little past `goal`; every other cell shut
+const STEP_UP := 0.65
+const FILL_PAST := 500             # cells looked at after the goal was reached
+
+func _fill_grid(from: Vector3, goal: Vector2i) -> void:
+	var n := _grid.region.size
+	var H := PackedFloat32Array()
+	H.resize(n.x * n.y)
+	H.fill(NAN)
+	var open: Array[Vector2i] = [Vector2i(((Vector2(from.x, from.z) - _grid_box.position) / _grid_cell).round())]
+	H[open[0].y * n.x + open[0].x] = from.y
+	var head := 0
+	var left := -1
+	while head < open.size() and left != 0:
+		var c := open[head]
+		head += 1
+		left -= 1 if left > 0 else 0
+		if left < 0 and maxi(absi(c.x - goal.x), absi(c.y - goal.y)) <= 1:
+			left = FILL_PAST
+		var y := H[c.y * n.x + c.x]
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var e := c + d
+			if e.x < 0 or e.y < 0 or e.x >= n.x or e.y >= n.y or not is_nan(H[e.y * n.x + e.x]):
+				continue
+			var q := _grid_box.position + Vector2(e) * _grid_cell
+			var f := _floor_or_land(q.x, q.y, y)
+			if f - y > STEP_UP or bool(solids.call("blocked", Vector3(q.x, f, q.y))):
+				continue                      # (it may yet be come to from another side)
+			H[e.y * n.x + e.x] = f
+			open.append(e)
+	for j in n.y:
+		for i in n.x:
+			if is_nan(H[j * n.x + i]):
+				_grid.set_point_solid(Vector2i(i, j))
 
 
 ## the nearest open cell within three of one, (-1, -1) if none
@@ -811,13 +870,23 @@ func handle_input(ev: InputEvent) -> bool:
 static func game_spot(p_scene: Node, rec: Dictionary) -> Dictionary:
 	var loc: Dictionary = rec.get("location", {})
 	if loc.get("pos") is Array and (loc["pos"] as Array).size() == 3:
-		return {"at": Vector2(float(loc["pos"][0]), float(loc["pos"][2])), "yaw": float(loc.get("yaw", 0.0))}
+		return {"at": Vector2(float(loc["pos"][0]), float(loc["pos"][2])), "y": float(loc["pos"][1]), "yaw": float(loc.get("yaw", 0.0))}
 	var sp: Dictionary = (KOrigins.get_origin(str(rec.get("origin", ""))).get("location", {}) as Dictionary).get("spot", {})
 	var a := spot_scene(p_scene, sp, "at")
 	var b := spot_scene(p_scene, sp, "face")
 	if a == Vector2.INF:
 		return {}
-	return {"at": a, "yaw": atan2(-(b.x - a.x), -(b.y - a.y)) if b != Vector2.INF else 0.0}
+	return {"at": a, "y": spot_floor(p_scene, sp), "yaw": atan2(-(b.x - a.x), -(b.y - a.y)) if b != Vector2.INF else 0.0}
+
+
+## the floor a spot stands on (scene height), NAN where it says none: the land
+static func spot_floor(p_scene: Node, sp: Dictionary) -> float:
+	if sp.get("monastery") is Array and p_scene.get("longsong_mount") is RefCounted:
+		var p: Array = sp["monastery"]
+		return (((p_scene.get("longsong_mount") as RefCounted).get("xf") as Transform3D) * Vector3(float(p[0]), float(p[1]), float(p[2]))).y
+	if sp.get("at") is Array and (sp["at"] as Array).size() == 3 and str(sp.get("town", "")) == "erehwon" and p_scene.get("erehwon_mount") is RefCounted:
+		return float(((p_scene.get("erehwon_mount") as RefCounted).get("laid") as Dictionary).get("frame", {}).get("datum_m", 0.0)) + float((sp["at"] as Array)[1])
+	return NAN
 
 
 ## a spot's point (`key` "at" or "face") in scene metres, INF when this world has not its town
@@ -845,18 +914,36 @@ func spot_world(sp: Dictionary) -> Array:
 	if a == Vector2.INF:
 		return []
 	var b := spot_scene(scene, sp, "face")
-	return [to_local2(a), to_local2(b) if b != Vector2.INF else to_local2(a)]
+	var at := to_local2(a)
+	var fl := spot_floor(scene, sp)
+	if not is_nan(fl):
+		at.y = fl
+	return [at, to_local2(b) if b != Vector2.INF else at]
 
 
 ## the game opened: the player and her kit (KGameSession), and the beasts she has
 func start_game(rec: Dictionary) -> void:
 	game = rec
+	# the town she is in is up before she is stood in it (else it would come up round her)
+	for k: String in ["erehwon_mount", "longsong_mount"]:
+		var mt: Variant = scene.get(k)
+		if mt is RefCounted and float((mt as RefCounted).call("distance_to", (scene.get("walker") as Node3D).global_position)) < 900.0:
+			(mt as RefCounted).call("mount_now")
 	session = KGameSession.new()
 	add_child(session)
 	if not bool(session.call("setup", self, rec)):
 		push_warning("xa_party_mode: the game could not stand the player in a party")
 		return
 	gm.register_game(session)
+	var y := float((scene.get("_game_at") as Dictionary).get("y", NAN))
+	if not is_nan(y):
+		seat(party.call("leader"), y)
+	for p_v: Variant in session.get("people") as Array:
+		var who: Node3D = (p_v as Dictionary)["member"]
+		var fl := spot_floor(scene, ((p_v as Dictionary)["rec"] as Dictionary).get("spot", {}))
+		who.set("ground_y", foot_y.bind(who))
+		if not is_nan(fl):
+			seat(who, fl)
 	var beasts: Variant = rec.get("beasts")
 	if not (beasts is Array):
 		beasts = KOrigins.get_origin(str(rec.get("origin", ""))).get("beasts", [])

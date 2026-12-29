@@ -310,14 +310,13 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 		if bool(L.get("walk_through", false)) and not XaRooms.walkable(str(L.get("key", "")), int(L.get("v", 0))):
 			continue
 		var nr := XaRooms.add_colliders(L, body)
+		if nr > 0 and str(L.get("key", "")) == "xa_caravanserai":
+			nb += _serai_colliders(L, body)
 		if nr > 0:
 			nb += nr
 			st["hollow_lots"] = int(st.get("hollow_lots", 0)) + 1
 			continue
 		if bool(L.get("walk_through", false)):
-			continue
-		if str(L.get("key", "")) == "xa_caravanserai" and absf(float(L["w"]) - 54.0) < 1.0 and absf(float(L["d"]) - 56.0) < 1.0:
-			nb += _serai_colliders(L, body, y0)
 			continue
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
@@ -368,22 +367,21 @@ static func build_buildings(parent: Node3D, lots: Array, city: KratorMultikitCit
 	return st
 
 
-## THE CARAVANSERAI IS A COURT, not a block (2026-12-29: the caravaneer's game starts in it): its plan as the kit builds it
-## (kits/xanadu/src/88c-xa-caravanserai.js: 48 m square on a 0.6 m plinth, ranges 7 m deep, the gate's passage 7.4 m wide in
-## the +z range, a flight up to it), so a walker comes in by the gate. [centre, size] in the lot's frame
+## THE CARAVANSERAI'S COURT (2026-12-29: the caravaneer's game starts in it): its ranges are rooms (xa_rooms.gd); what they
+## leave out is here, by the kit's plan (kits/xanadu/src/88c-xa-caravanserai.js: 48 m square on a 0.6 m plinth): the court's
+## floor, the corner towers, the gate's piers and what is over its passage, the fountain and trough. [centre, size], lot's frame
 const SERAI := [
-	[Vector3(0.0, 4.4, -20.5), Vector3(48.0, 7.6, 7.0)], [Vector3(-20.5, 4.4, 0.0), Vector3(7.0, 7.6, 48.0)], [Vector3(20.5, 4.4, 0.0), Vector3(7.0, 7.6, 48.0)],
-	[Vector3(-13.85, 4.4, 20.5), Vector3(20.3, 7.6, 7.0)], [Vector3(13.85, 4.4, 20.5), Vector3(20.3, 7.6, 7.0)], [Vector3(0.0, 10.4, 20.5), Vector3(12.0, 1.5, 7.9)],
+	[Vector3(0.0, 0.2, 0.0), Vector3(48.8, 0.8, 48.8)],
+	[Vector3(-19.3, 5.4, -19.3), Vector3(9.4, 9.8, 9.4)], [Vector3(19.3, 5.4, -19.3), Vector3(9.4, 9.8, 9.4)],
+	[Vector3(-20.2, 5.4, 19.3), Vector3(7.6, 9.8, 9.4)], [Vector3(20.2, 5.4, 19.3), Vector3(7.6, 9.8, 9.4)],
+	[Vector3(-5.1, 5.7, 20.5), Vector3(3.2, 10.2, 7.9)], [Vector3(5.1, 5.7, 20.5), Vector3(3.2, 10.2, 7.9)], [Vector3(0.0, 10.3, 20.5), Vector3(7.4, 1.4, 7.9)],
 	[Vector3(0.0, 1.0, 2.0), Vector3(3.4, 0.9, 3.4)], [Vector3(0.0, 0.9, 7.2), Vector3(6.0, 0.6, 1.0)], [Vector3(12.4, 1.1, -8.4), Vector3(4.0, 1.0, 2.2)],
 ]
 
 
-static func _serai_colliders(L: Dictionary, body: Node, base: float) -> int:
+static func _serai_colliders(L: Dictionary, body: Node) -> int:
 	var xf := Transform3D(Basis(Vector3.UP, float(L["ry"])), Vector3(float(L["x"]), float(L["y"]), float(L["z"])))
-	var recs: Array = SERAI.duplicate()
-	var low := minf(base - float(L["y"]), 0.0) - 0.2
-	recs.append([Vector3(0.0, (0.6 + low) * 0.5, 0.0), Vector3(48.8, 0.6 - low, 48.8)])
-	for r: Array in recs:
+	for r: Array in SERAI:
 		var cs := CollisionShape3D.new()
 		var bs := BoxShape3D.new()
 		bs.size = r[1]
@@ -398,7 +396,7 @@ static func _serai_colliders(L: Dictionary, body: Node, base: float) -> int:
 	var tilt := Basis(Vector3.RIGHT, atan2(0.6, 1.7))
 	rs.transform = xf * Transform3D(tilt, Vector3(0.0, 0.3, 25.2) - tilt.y * 0.2)
 	body.add_child(rs)
-	return recs.size() + 1
+	return SERAI.size() + 1
 
 
 ## the page's ways (the shore road, the side roads up the slope, the lanes along each bench, the tracks) draped on `height` in

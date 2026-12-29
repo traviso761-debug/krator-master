@@ -129,6 +129,9 @@ func _party_case() -> void:
 	await _walk_checks()
 	await _rebase_checks()
 	# dev mode takes the eye away; the party waits, and is come back to
+	(pm.get("march") as Array).clear()
+	for m: Node3D in members():
+		m.call("stop")
 	var stood := at2()
 	await key(KEY_F9)
 	ok("F9 again is dev mode", gm.is_dev() and ((scene.get("host") as Node).get("ui") as CanvasLayer).visible and not bool(scene.get("walk_mode")))
@@ -137,7 +140,7 @@ func _party_case() -> void:
 	ok("the eye 9 km off, the party stands where it stood", at2().distance_to(stood) < 0.5, "%.2f m" % at2().distance_to(stood))
 	await key(KEY_F9)
 	await frames(3)
-	ok("party mode comes back to it", cam.global_position.distance_to(lead().position) < 20.0 and at2().distance_to(stood) < 0.5)
+	ok("party mode comes back to it", cam.global_position.distance_to(lead().position) < 20.0 and at2().distance_to(stood) < 0.5, "the eye %.1f m off, the party %.2f m" % [cam.global_position.distance_to(lead().position), at2().distance_to(stood)])
 
 
 ## sent over the map: it goes, a lake is refused and the march stands
@@ -241,6 +244,10 @@ func _talk_check(s: CanvasLayer) -> void:
 	ok("... a few steps off, on the same ground", d > 1.5 and d < 25.0 and absf(m.position.y - lead().position.y) < 3.0, "%.1f m, %.2f up" % [d, m.position.y - lead().position.y])
 	(pm.get("party") as Node3D).call("order_move", m.position + (lead().position - m.position).normalized() * 1.6, members())
 	await walk(16.0)
+	var dj: Variant = s.get("dojo")
+	print("  before E: talk open %s, near %s, dojo %s, focus %s" % [(s.get("talk") as CanvasLayer).call("is_open"),
+		((s.get("talk") as CanvasLayer).call("find_nearest_talkable", lead().call("feet"), 3.5) as Dictionary).get("id", "none"),
+		(dj as Node).call("near", lead().call("feet")) if dj is Node else {}, root.gui_get_focus_owner()])
 	await key(KEY_E)
 	ok("walked up to: E talks", bool((s.get("talk") as CanvasLayer).call("is_open")), "%.1f m" % m.position.distance_to(lead().position))
 	(s.get("talk") as CanvasLayer).call("close_talk")
@@ -256,9 +263,9 @@ func _caravaneer_case() -> void:
 	ok("wearing the caravan's clothes", str(((lead().get("inv") as RefCounted).get("worn") as Dictionary).get("torso", "")) == "ctc_f_karavan_chuba")
 	await _wait_mount(scene.get("erehwon_mount"), 150.0)
 	await walk(1.0)
-	print("  the court's floor %.2f m over the land" % (lead().position.y - float(scene.call("height_at", lead().position.x, lead().position.z))))
-	ok("... which is its plinth, 0.6 m, and Dorje on it too", absf(lead().position.y - float(scene.call("height_at", lead().position.x, lead().position.z)) - 0.6) < 0.35
-		and absf(((s.get("people") as Array)[0]["member"] as Node3D).position.y - lead().position.y) < 0.4)
+	print("  the court's floor %.2f m over the land, she at %.2f" % [lead().position.y - float(scene.call("height_at", lead().position.x, lead().position.z)), lead().position.y])
+	ok("on the court's floor (y 14.95 of the plan), Dorje too", absf(lead().position.y - (-520.0 + 14.95)) < 0.12
+		and absf(((s.get("people") as Array)[0]["member"] as Node3D).position.y - lead().position.y) < 0.12 and not lead().has_meta("seat"))
 	ok("the city up round her: she is in no wall", not bool((pm.get("solids") as Object).call("blocked", lead().position)))
 	await _talk_check(s)
 	# the ranges are walls: sent straight at the back of the west one she does not come out through it
@@ -270,7 +277,7 @@ func _caravaneer_case() -> void:
 	var crossed := false
 	for _i in 24:
 		await walk(0.5)
-		if town_at().x < -829.0:
+		if town_at().x < -833.8:
 			crossed = true
 			break
 	print("  sent west: at ", town_at())
@@ -283,6 +290,12 @@ func _caravaneer_case() -> void:
 	party.call("order_move", pm.call("to_local2", Vector2(gate.x, gate.z)), members())
 	await walk(35.0)
 	ok("she goes out by the gate", town_at().y > 112.0, str(town_at()))
+	var dj: Vector3 = ((s.get("people") as Array)[0]["member"] as Node3D).position
+	var tp := Time.get_ticks_msec()
+	party.call("order_move", dj + Vector3(1.2, 0.0, 0.0), members())
+	print("  the way back in: %d ms, %d points" % [Time.get_ticks_msec() - tp, (lead().get("path") as Array).size()])
+	await walk(60.0)
+	ok("... and comes back up into the court", lead().position.distance_to(dj) < 3.0, "%s, %.2f under its floor" % [town_at(), dj.y - lead().position.y])
 	# the saddle
 	lead().call("stop")
 	pm.call("toggle_ride")

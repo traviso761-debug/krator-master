@@ -1,5 +1,5 @@
 {
-	"_note": "The origins a new game starts from (krator/korigins.gd; the creator's Pick Origin panel). An origin sets the clothes, the stats, the kit and where the game opens; the look (people, ancestry, face, build) stays the player's. gear: per body, slot -> piece id or '-' for nothing. stats: the KCombatStats skills the preset carries (they replace the build's own). items: [id, count]; 'meta' on the member (a waterskin's draughts). location: the scene and its station (args: what the scene is opened with); its spot is {monastery: [x, y, z], face} in Longsong's page frame, or {town: erehwon, at: [x, z], face: [x, z]} in the city plan's metres (xanadu/xa_party_mode.gd). beasts: KMount species led from the start.",
+	"_note": "The origins a new game starts from (krator/korigins.gd; the creator's Pick Origin panel). An origin sets the clothes, the stats, the kit and where the game opens; the look (people, ancestry, face, build) stays the player's. gear: per body, slot -> piece id or '-' for nothing. stats: the KCombatStats skills the preset carries (they replace the build's own). items: [id, count]; 'meta' on the member (a waterskin's draughts). location: the scene and its station (args: what the scene is opened with); its spot is {monastery: [x, y, z], face} in Longsong's page frame, or {town: erehwon, at: [x, y, z], face: [x, y, z]} in the city plan's metres (y the floor stood on; [x, z] for the land) (xanadu/xa_party_mode.gd). beasts: KMount species led from the start.",
 	"origins": [
 		{
 			"id": "history_monk_novice",
@@ -45,7 +45,7 @@
 			"tag": "Tea and silk road · Caravan hand",
 			"text": "You have walked in with a tea and silk caravan to Erehwon, and it breaks up here: the loads are sold, the hands are paid and the beasts are stabled. Your wage was a yak, a few bricks of tea and what you are wearing. Caravan-master Dorje Namgyal is still in the caravanserai's court; talk to him before you choose your next road.",
 			"location": {"scene": "res://xanadu_open.tscn", "args": ["--drawn"], "station": "erehwon", "label": "The caravanserai of Erehwon (Greater Xanadu)",
-				"spot": {"town": "erehwon", "at": [-816, 94], "face": [-810, 108], "note": "the caravanserai's open court (the plan's lot er:lm:1083, 54 by 56 m, its gate on +z), beside the fountain, facing the gate"}},
+				"spot": {"town": "erehwon", "at": [-816, 14.95, 94], "face": [-810, 14.95, 108], "note": "the caravanserai's open court (the plan's lot er:lm:1083 at y 14.35, 54 by 56 m, its gate on +z; the court's floor 0.6 m over it), beside the fountain, facing the gate"}},
 			"gear": {
 				"male": {"head": "ctc_m_karavan_kalpak", "torso": "ctc_m_karavan_chuba", "gloves": "ctc_m_karavan_gauntlets", "legs": "ctc_m_karavan_breeches", "feet": "ctc_m_karavan_lham", "back": "ctc_m_karavan_chest"},
 				"female": {"head": "ctc_f_karavan_kalpak", "torso": "ctc_f_karavan_chuba", "gloves": "ctc_f_karavan_gauntlets", "legs": "ctc_f_karavan_breeches", "feet": "ctc_f_karavan_lham", "back": "ctc_f_karavan_chest"}
@@ -62,7 +62,7 @@
 					"role": "Caravan-master · Tea and silk road",
 					"preset": {"id": "npc_dorje_namgyal", "name": "Dorje Namgyal", "culture": "catch_twins_caravaneers", "gender": "male", "tier": "xan_silk_karavan_bashi", "preset_kind": "pc", "seed": 1083,
 						"morph": {"height": 0.04, "muscle": 0.30, "weight": 0.22, "age": 0.55}, "subtitle": "Caravan-master"},
-					"spot": {"town": "erehwon", "at": [-816, 99], "face": [-816, 94], "note": "between the fountain and the gate, facing the caravaneer"},
+					"spot": {"town": "erehwon", "at": [-816, 14.95, 99], "face": [-816, 14.95, 94], "note": "between the fountain and the gate, facing the caravaneer"},
 					"talks": [
 						{"objective": "caravaneer_dorje",
 						 "lines": [
