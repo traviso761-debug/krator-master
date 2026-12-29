@@ -251,3 +251,21 @@ Each of these hid behind unbounded stores and showed as hunger or empty shops on
 - **Crowd figures are loaded through `glb_mips.gd` with a size cap** (`KCharFigure.LITE_TEX_PX`): mipmaps, 512 px, S3TC. 7.50 GB
   down to 7.14, and 22 fps with the people, 42 without. A new crowd loader should ask the same way. `KRATOR_CROWD_PACK=0` turns
   the packing off, to compare.
+- **What sixty people cost after the 12-28 fixes** (`HANDOFF-GEMINI-PERF-2026-12-28.md` sections 4, 5): 27-30 fps with, 41 without; 5.5 ms the sim's tick, the
+  rest 38 draws a person. The two bodies and their clothes take about 900 MB of system memory, which on a 15 GB machine pages.
+- **The first figure of each body pays for the body.** `KCharFigure`'s table of which clothes hide which skin had 4.4 million entries built on the
+  first use, 1.4-1.6 s a body. Build such a table with the mesh, packed, and warm a crowd with `KratorSimCrowd.prewarm(specs)` on a worker.
+
+## 13. Who a citizen is, and which figure is theirs (2026-12-28, the owner: "bodies must be stable between npcs")
+
+- **Never deal figures by distance rank.** Two people passing each other swap ranks, so they swap bodies. `KratorSimCrowd.deal(held, cands, slots)` lets a
+  person keep a figure while near; a free figure goes to the nearest without one, and a taken one moves only to somebody 12 m nearer.
+- **A figure is dressed as the person, not the person matched to a figure.** `stand_for(slots, look)` dresses one figure a frame at most (about 17 ms) and gives
+  back only the slots already dressed. `entry["who"]` says whom: a slot whose `who` is another id is not drawn, so tests and fights skip it.
+- **Everything about a person comes from `KPerson.of(town, citizen, parents, culture)`** (`krator/sim/town/kperson.gd`), seeded by `town:born`: name by the culture's
+  rules, sex, age, people, build, height, temper, traits, habit, stats. Nothing is saved, and asking in another order gives the same person. A town needs `"born"` on each
+  citizen, `person(ci)` and `_look_of(id)`.
+- **Citizens no longer carry `"name"`** unless they are heroes. Ask `sim.person(ci)["name"]`.
+- **Test it with a negative**: count how often dealing by rank would have swapped the same crowd (`tests/town_people_test.gd`). It shows nothing where everybody
+  stands still, so put the eye where people pass each other.
+- Not on the registry yet: Girder, Mav's Refuge, Skywatch, and the small sites (Oidong, Skyroost, Kyrene, the bands).
