@@ -337,7 +337,8 @@ func _step_phil(dt: float) -> void:
 			phil_entry["talk_lines"] = lines.duplicate()
 		if bool(phil_entry.get("talking", false)) and phil_entry.has("talk_face_yaw") and str(phil.get("state")) != "leaving":
 			phil_member.set("yaw", lerp_angle(float(phil_member.get("yaw")), float(phil_entry["talk_face_yaw"]), clampf(dt * 6.0, 0.0, 1.0)))
-		phil_member.call("step", dt)
+		if str(phil.get("state")) == "leaving" or _by(phil_member):
+			phil_member.call("step", dt)
 
 
 ## a spot's point (the monastery case's page frame where the host has the case; as written where it has none)
@@ -428,7 +429,18 @@ func _process(dt: float) -> void:
 		var e: Dictionary = pp["entry"]
 		if bool(e.get("talking", false)) and e.has("talk_face_yaw"):
 			m.set("yaw", lerp_angle(float(m.get("yaw")), float(e["talk_face_yaw"]), clampf(dt * 6.0, 0.0, 1.0)))
-		m.call("step", dt)
+		if _by(m) or not (m.get("path") as Array).is_empty():
+			m.call("step", dt)
+
+
+## near enough to be seen moving: one who only stands there is not posed for no one
+const SEEN_M := 80.0
+
+func _by(m: Node3D) -> bool:
+	if member != null and member.position.distance_to(m.position) < SEEN_M:
+		return true
+	var vc := get_viewport().get_camera_3d() if is_inside_tree() else null
+	return vc == null or vc.global_position.distance_to(m.global_position) < SEEN_M
 
 
 func objectives_text() -> String:

@@ -2574,12 +2574,24 @@ func _grip() -> void:
 
 # a bone's pose in the skeleton's space, from the local poses (Skeleton3D's global cache refreshes on its own time)
 func _gp(b: int) -> Transform3D:
+	if _gp_held:
+		var m: Variant = _gp_memo.get(b)
+		if m != null:
+			return m
 	var t := skeleton.get_bone_pose(b)
 	var p := skeleton.get_bone_parent(b)
 	while p >= 0:
 		t = skeleton.get_bone_pose(p) * t
 		p = skeleton.get_bone_parent(p)
+	if _gp_held:
+		_gp_memo[b] = t
 	return t
+
+
+## while the cloth is stepped the body's pose stands: each joint's place is worked out once (_cloth_step holds it, and lets
+## it go before it turns a joint)
+var _gp_held := false
+var _gp_memo := {}
 
 
 func _support() -> Array:
@@ -4173,6 +4185,7 @@ func _bow_string(dt: float) -> void:
 # stiffness, under Krator's gravity and the dense air's drag (and the wind of a loop's root_speed), kept to its
 # length, near its neighbours, out of the body's capsules and above the floor; each bone turns to the next particle
 var cloth := true
+var cloth_steps := 4                 # the most steps of C_STEP a frame may take to catch up (a slow frame then costs the next no more)
 # the spike (REPORT.md): Godot's SpringBoneSimulator3D drives the chains instead of the Verlet below. Set before
 # apply(): each chain gets a tip bone, and one simulator (a setting per chain, the capsules as collision children)
 # is rebuilt on every apply. Off by default: the Verlet path is the twin of the page's
@@ -4887,7 +4900,10 @@ func _cloth_step(dt: float) -> void:
 			grav = dn.normalized() * (C_GRAV / size)
 			ground = -1e9
 	for c in items:
+		_gp_held = false                     # (a garment's own joints may be set here)
 		_place_chains(c, player != null and player.is_playing())
+		_gp_held = true
+		_gp_memo.clear()
 		for ch in c["chains"]:
 			_rigid(ch)
 			if c["reset"] or ch["x"].size() != ch["p"].size() or (ch["tw"][0] - ch["x"][0]).length() > 0.4:
@@ -4903,8 +4919,17 @@ func _cloth_step(dt: float) -> void:
 	var up_body := hu_y_up > 0.55 and hip_r_up > 0.60
 	var seated := {} if tilted else _seated_shelf()
 	var max_step := 0.07 / size
+	# what _collide asks of every point, once: the hips, the way across them, each capsule's axis
+	var hip_c := _gp(_hips).origin
+	var lat_c := _gp(skeleton.find_bone("LeftUpLeg")).origin - _gp(skeleton.find_bone("RightUpLeg")).origin
+	lat_c.y = 0.0
+	lat_c = lat_c.normalized()
+	for cp in W:
+		var ab_c: Vector3 = cp["b"] - cp["a"]
+		cp["ab"] = ab_c
+		cp["lsq"] = maxf(1e-9, ab_c.length_squared())
 	# cloth off: no swing; each frame starts from the rigid rest and only the collisions move the chains
-	_cacc = minf(_cacc + dt, 4 * C_STEP) if cloth else C_STEP
+	_cacc = minf(_cacc + dt, clampi(cloth_steps, 1, 4) * C_STEP) if cloth else C_STEP
 	var h := C_STEP
 	while _cacc >= h:
 		_cacc -= h
@@ -4948,10 +4973,10 @@ func _cloth_step(dt: float) -> void:
 						xa[k] += mv
 						xb[k] -= mv
 				for ch in c["chains"]:
-					_collide(ch, W, ground, up_body, seated)
+					_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 			for ch in c["chains"]:
 				_keep_len(ch)
-				_collide(ch, W, ground, up_body, seated)
+				_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 				var x: Array = ch["x"]
 				var tw_arr: Array = ch["tw"]
 				var p_arr: Array = ch["p"]
@@ -4961,7 +4986,7 @@ func _cloth_step(dt: float) -> void:
 							var p: Vector3 = x[k]
 							p.y = minf((x[k - 1] as Vector3).y - 0.01, (x[k + 1] as Vector3).y + 0.015)
 							x[k] = p
-				_collide(ch, W, ground, up_body, seated)
+				_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 			for r in c["ring"]:
 				var xa: Array = r[0]["x"]
 				var xb: Array = r[1]["x"]
@@ -4977,9 +5002,11 @@ func _cloth_step(dt: float) -> void:
 			# the capsules once more after the ring: a neighbour round the skirt pulled a point back into the thigh the
 			# last collide had cleared (clothStep in 50-figure.js; Stage 8 round 6)
 			for ch in c["chains"]:
-				_collide(ch, W, ground, up_body, seated)
+				_collide(ch, W, ground, up_body, seated, hip_c, lat_c)
 			if up_body:
 				_layered(c, items)
+	_gp_held = false
+	_gp_memo.clear()
 	for c in items:
 		for ch in c["chains"]:
 			var M := _rigid(ch)
@@ -5132,29 +5159,28 @@ func _clamp_seated_point(p: Vector3, sh: Dictionary) -> Vector3:
 	return p
 
 
-func _collide(ch: Dictionary, W: Array, ground: float, up_body := true, seated: Dictionary = {}) -> void:
+## `hip`: the hips' place; `lat`: across the hips, level (the side a leg's capsule lies on). W's "ab", "lsq": _cloth_step's
+func _collide(ch: Dictionary, W: Array, ground: float, up_body: bool, seated: Dictionary, hip: Vector3, lat: Vector3) -> void:
 	var x: Array = ch["x"]
-	var hip := _gp(_hips).origin
 	var seat_on := bool(seated.get("on", false))
-	# across the hips, level: the side a leg's capsule lies on
-	var lat := _gp(skeleton.find_bone("LeftUpLeg")).origin - _gp(skeleton.find_bone("RightUpLeg")).origin
-	lat.y = 0.0
-	lat = lat.normalized()
 	for k in range(1, x.size()):
 		var p: Vector3 = x[k]
 		var up: Vector3 = x[k - 1]
 		var rw: Vector3 = ch["tw"][k]
 		for cp in W:
-			var ab: Vector3 = cp["b"] - cp["a"]
-			var lsq := maxf(1e-9, ab.length_squared())
+			var ca: Vector3 = cp["a"]
+			var ab: Vector3 = cp["ab"]
+			var lsq: float = cp["lsq"]
+			var t := clampf((p - ca).dot(ab) / lsq, 0.0, 1.0)
+			var q: Vector3 = ca + ab * t
+			var dd := p.distance_to(q)
+			if dd >= float(cp["r"]):
+				continue                         # (r below is never more than this: clear of the limb)
 			# no further out than the point's own rest lies (a chain's root inside the trunk threw the point below it out
 			# sideways: the fold; collide() in 50-figure.js), but out of a leg at least to the bare limb (a skirt's rest
 			# follows the hips, and a thigh swung forward over it would take the cloth in)
-			var rq: Vector3 = cp["a"] + ab * clampf((rw - cp["a"]).dot(ab) / lsq, 0.0, 1.0)
+			var rq: Vector3 = ca + ab * clampf((rw - ca).dot(ab) / lsq, 0.0, 1.0)
 			var r := minf(float(cp["r"]), maxf(rw.distance_to(rq), float(cp.get("r0", 0.0)) if cp.get("leg", false) else 0.0))
-			var t := clampf((p - cp["a"]).dot(ab) / lsq, 0.0, 1.0)
-			var q: Vector3 = cp["a"] + ab * t
-			var dd := p.distance_to(q)
 			if dd < r and dd > 1e-6:
 				# across a limb nearer level than upright (a seated thigh, a raised arm), out on the side of the point
 				# above, so the chain drapes over it; along an upright one, out the side away from the body's axis
@@ -5194,12 +5220,24 @@ func _collide(ch: Dictionary, W: Array, ground: float, up_body := true, seated: 
 # body's vertical axis, against the lower layers' chain segments near it (as layered() in 50-figure.js)
 const LGAP := 0.042
 func _layered(c: Dictionary, items: Array) -> void:
+	var top := 0
+	for ch in c["chains"]:
+		top = maxi(top, int(ch.get("layer", 0)))
+	if top == 0:
+		return                                   # (a lowest layer: nothing for it to stay outside of)
 	var hip := _gp(_hips).origin
 	var segs := []
 	for o in items:
 		for ch in o["chains"]:
+			var lay := int(ch.get("layer", 0))
+			if lay >= top:
+				continue
 			for k in ch["x"].size() - 1:
-				segs.append([ch["x"][k], ch["x"][k + 1], int(ch.get("layer", 0)), bool(ch.get("whole", false))])
+				var s0: Vector3 = ch["x"][k]
+				var s1: Vector3 = ch["x"][k + 1]
+				segs.append([s0, s1, lay, bool(ch.get("whole", false)), minf(s0.y, s1.y) - 0.141, maxf(s0.y, s1.y) + 0.141])
+	if segs.is_empty():
+		return
 	for ch in c["chains"]:
 		var L: int = int(ch.get("layer", 0))
 		if L == 0:
@@ -5215,8 +5253,8 @@ func _layered(c: Dictionary, items: Array) -> void:
 				continue
 			var rq := 0.0
 			for sg in segs:
-				if sg[2] >= L or (sg[3] and not whole):
-					continue
+				if p.y < sg[4] or p.y > sg[5] or sg[2] >= L or (sg[3] and not whole):
+					continue                     # (level with no part of it: the 0.14 below)
 				var ab: Vector3 = sg[1] - sg[0]
 				var t := clampf((p - sg[0]).dot(ab) / maxf(1e-9, ab.length_squared()), 0.0, 1.0)
 				var q: Vector3 = sg[0] + ab * t
