@@ -193,6 +193,41 @@ func _skywatch(reg: RefCounted) -> void:
 		not (grind["refused"] as Array).is_empty(), str(grind["refused"]))
 
 
+## Esper's works and fields (esper/es_sim_layer.gd ROLE and FIELD_RECIPE): every line passes Iziz's gate through
+## KTownLines, every good is kept, priced and weighed, and foreign/cultural crafts (rifles, porcelain) are refused
+func _esper(reg: RefCounted) -> void:
+	var es: Dictionary = (load("res://esper/es_sim_layer.gd") as GDScript).get_script_constant_map()
+	var dens: Dictionary = (load("res://esper/es_goods.gd") as GDScript).get_script_constant_map()["KG_M3"]
+	var at := {"region": es["POLITY"], "techs": reg.call("techs", es["POLITY"])}
+	var specs := {}
+	for key: String in es["ROLE"]:
+		var r: Dictionary = es["ROLE"][key]
+		if r.has("lines"):
+			specs[key] = r["lines"]
+	for crop: String in es["FIELD_RECIPE"]:
+		specs["field_" + crop] = [[es["FIELD_RECIPE"][crop], 3, "field", "hand"]]
+	var bad: Array = []
+	var a_hand := {}
+	for key2: String in specs:
+		var got: Dictionary = KTownLines.place(reg, at, specs[key2])
+		bad.append_array(got["refused"])
+		for ln: Dictionary in got["lines"]:
+			for g: String in (ln["rc"]["out"] as Dictionary):
+				a_hand[g] = float(ln["rc"]["out"][g]) * float(ln["nominal"]) / float(ln["posts"])
+				if not (es["GOODS"] as Array).has(g) or not (es["PRICE"] as Dictionary).has(g) or not dens.has(g):
+					bad.append("%s makes %s" % [key2, g])
+			for i: String in (ln["rc"]["in"] as Dictionary):
+				if i != "water" and not Array(i.split("|")).any(func(x: String) -> bool:
+						return (es["GOODS"] as Array).has(x) and (es["PRICE"] as Dictionary).has(x) and dens.has(x)):
+					bad.append("%s takes %s" % [key2, i])
+	ok("esper: its works' and fields' lines pass Iziz's gate, every good kept, priced and weighed", bad.is_empty(), str(bad))
+	ok("esper: a baker bakes 7.0 kg of bread and a beast-mill miller grinds 6.8 kg of flour an hour, as anywhere",
+		near(float(a_hand.get("bread", 0.0)), 7.0) and near(float(a_hand.get("flour", 0.0)), 6.8, 0.02), str(a_hand))
+	var rifle_iz: Dictionary = KTownLines.place(reg, at, [["rifle", 2, "gun_works", "water"]])
+	ok("esper (neg): Iziz cannot run the Republic's gun works to make rifles",
+		not (rifle_iz["refused"] as Array).is_empty(), str(rifle_iz["refused"]))
+
+
 func _initialize() -> void:
 	var reg: RefCounted = KTownRegistry.shared()
 	_loj_twenny(reg)
@@ -200,6 +235,7 @@ func _initialize() -> void:
 	_girder(reg)
 	_mavs_refuge(reg)
 	_skywatch(reg)
+	_esper(reg)
 	_battered_port(reg)
 	ok("registry: read", bool(reg.get("ok")) and (reg.get("recipes") as Dictionary).size() >= 180 and (reg.get("polities") as Dictionary).size() >= 42)
 	var bad: Array = reg.call("check")

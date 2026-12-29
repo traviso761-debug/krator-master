@@ -59,6 +59,8 @@ const PRICE := {"water": 0.0, "grain": 0.4, "bread": 0.6, "dates": 0.7, "fodder"
 ## coin the Izani Talent, the garrison Iziz's lancers and the works Iziz Vernacular (PLAN.md section 1); the Dasri
 ## townsfolk hold the same levels in every family these recipes need (food 3, metal 2, textiles 2, agriculture 2)
 const KTownRegistry := preload("res://krator/sim/town/ktown_registry.gd")
+const KTownLines := preload("res://krator/sim/town/ktown_lines.gd")
+const KBeast := preload("res://krator/kbeast.gd")
 const POLITY := "iziz"
 ## every worker's skill, the registry's average (Esper keeps no skill by trade yet), and the tools in hand
 const SKILL := 50.0
@@ -497,55 +499,24 @@ func _add_place(id: String, spec: Dictionary) -> Dictionary:
 	return p
 
 
-## a works' lines from the registry (TECH-TREE 6.1: the town names the recipe, the station, its power and the posts; the
-## rest is the registry's): each {rid, rc, posts, station, nominal (batches an hour at full posts)}, gated by Esper's
-## polity (a line its polity cannot make is left out and named in metrics.gate_refused). `recipe` is the works' view for
-## the governor, the keeps and the porters: its outside inputs and outputs an hour at full posts (a good it both makes and
-## works up, the weaver's yarn, is inside it)
+## a works' lines from the registry (KTownLines.place, TECH-TREE 6.1: the town names the recipe, the station, its power
+## and the posts; the rest is the registry's), gated by Esper's polity (`iziz`; a line its polity cannot make is left out
+## and named in metrics.gate_refused). `recipe` is the works' view for the governor, the keeps and the porters: its outside
+## inputs and outputs an hour at full posts (a good it both makes and works up, the weaver's yarn, is inside it)
 var _reg: RefCounted = null
 var _techs: Array = []
 func _place_lines(p: Dictionary, specs: Array, posts_given: bool) -> void:
 	if _reg == null:
 		_reg = KTownRegistry.shared()
 		_techs = _reg.call("techs", POLITY)
-	var lines: Array = []
-	var posts := 0
-	for ln_v: Variant in specs:
-		var ln: Array = ln_v
-		var rc: Dictionary = _reg.call("recipe", str(ln[0]))
-		var st: Dictionary = _reg.call("station_at", str(ln[2]), str(ln[3]))
-		var why: String = "recipe" if rc.is_empty() else KTownWork.can_make(rc, {"techs": _techs, "station": st})
-		if why != "":
-			push_warning("esper: %s cannot run %s (%s)" % [p["id"], ln[0], why])
-			metrics["gate_refused"] = (metrics.get("gate_refused", []) as Array) + ["%s:%s:%s" % [p["id"], ln[0], why]]
-			continue
-		var crew: Array = []
-		for k in range(int(ln[1])):
-			crew.append(_worker_rec(rc))
-		var nominal: float = KTownWork.per_hour(rc) * KTownWork.crew_factor(rc, crew, st, {}, _reg.call("table"))
-		lines.append({"rid": str(ln[0]), "rc": rc, "posts": int(ln[1]), "station": st, "nominal": nominal})
-		posts += int(ln[1])
-	p["lines"] = lines
+	var got: Dictionary = KTownLines.place(_reg, {"region": POLITY, "techs": _techs}, specs)
+	for why: String in (got["refused"] as Array):
+		push_warning("esper: %s cannot run %s" % [p["id"], why])
+		metrics["gate_refused"] = (metrics.get("gate_refused", []) as Array) + ["%s:%s" % [p["id"], why]]
+	p["lines"] = got["lines"]
 	if not posts_given:
-		p["posts"] = posts
-	var ins := {}
-	var outs := {}
-	for l2: Dictionary in lines:
-		var rin: Dictionary = KTownWork.pick_inputs((l2["rc"] as Dictionary)["in"], {})
-		for g: String in rin:
-			ins[g] = float(ins.get(g, 0.0)) + float(rin[g]) * float(l2["nominal"])
-		for g2: Variant in ((l2["rc"] as Dictionary)["out"] as Dictionary):
-			outs[str(g2)] = float(outs.get(str(g2), 0.0)) + float(l2["rc"]["out"][g2]) * float(l2["nominal"])
-	for g3: String in outs.keys():
-		if ins.has(g3):
-			ins.erase(g3)
-			outs.erase(g3)
-	p["recipe"] = {} if lines.is_empty() else {"in": ins, "out": outs, "per_hour": 1.0}
-
-
-## a worker as KTownWork.work_factor reads one: the trade's skill (SKILL: Esper keeps none of its own yet), common tools
-func _worker_rec(rc: Dictionary) -> Dictionary:
-	return {"skill": {str(rc.get("trade", "")): SKILL}, "tool": TOOL}
+		p["posts"] = int(got["posts"])
+	p["recipe"] = {} if (got["lines"] as Array).is_empty() else {"in": got["in"], "out": got["out"]}
 
 
 func _lot_door(L: Dictionary, out_m: float) -> Vector2:
@@ -1761,25 +1732,25 @@ func _policy_room() -> Dictionary:
 	return left
 
 
-## the hour's work: the recipes run for the workers present (outdoor work turns to the cool hours in the heat), the wages
+## the hour's work, on the shared KTownLines: first what has waited out its hold (the vat's leather, the risen dough's
+## bread) comes due; then each works' lines run for the hands present there
 func _produce_hour() -> void:
-	## the hour's work, on the registry (RECONCILE.md "Esper on the registry"): first what has waited out its hold (the
-	## vat's leather, the risen dough's bread) comes out; then each line runs its registry recipe for the hands present at
-	## it: batches = per_hour(rc) x crew_factor(the hands, the station, the space) x the governor's rate, as far as the
-	## inputs on hand and the room in its containers (the waiting batches counted in) allow; a batch with a hold_h takes
-	## its inputs now and books its output when it comes due (a field's crop not picked stays on the plant)
 	var now_h: float = clock_min / 60.0
 	var table: Dictionary = _reg.call("table") if _reg != null else {}
 	var left := _policy_room()
+	if not metrics.has("line_diag"):
+		metrics["line_diag"] = {}
+	if not metrics.has("batches"):
+		metrics["batches"] = {}
+	var diag: Dictionary = metrics["line_diag"]
+	var n_b: Dictionary = metrics["batches"]
 	for id: String in place_ids:
 		var p: Dictionary = places[id]
 		var lines: Array = p.get("lines", [])
 		if lines.is_empty():
 			continue
-		var st: Dictionary = p["stock"]
-		var due: Dictionary = KTownWork.hold_due(p["hold"], now_h)
+		var due: Dictionary = KTownLines.come_due(p, now_h)
 		for g0: String in due:
-			st[g0] = float(st.get(g0, 0.0)) + float(due[g0])
 			_book("made", g0, float(due[g0]))
 			metrics["produced"] += float(due[g0])
 		if bool(p.get("burnt", false)):
@@ -1787,97 +1758,24 @@ func _produce_hour() -> void:
 		var present: int = mini(KTownWork.hands_present(p["workers"], _cit, id, clock_min), int(p["posts"]))
 		if present <= 0:
 			continue
-		var k: float = KTownWork.rate(gov_k, id, govern_enabled)
-		var space := _work_space(p)
-		var split := _split_hands(present, lines)
-		for li in range(lines.size()):
-			if int(split[li]) <= 0:
-				continue
-			var ln: Dictionary = lines[li]
-			var rc: Dictionary = ln["rc"]
-			var crew: Array = []
-			for n in range(int(split[li])):
-				crew.append(_worker_rec(rc))
-			var batches: float = KTownWork.per_hour(rc) * KTownWork.crew_factor(rc, crew, ln["station"], space, table) * k
-			var ins: Dictionary = KTownWork.pick_inputs(rc["in"], st)
-			# (what bounds each line, for the audit's print: [hand-hours, governor sum, hours worked, batches the hands
-			# and governor allow, after the inputs on hand, after the room])
-			var dg: Dictionary = metrics.get("line_diag", {})
-			var dl: Array = dg.get(str(ln["rid"]), [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-			dl[0] = float(dl[0]) + float(split[li])
-			dl[1] = float(dl[1]) + k
-			dl[2] = float(dl[2]) + 1.0
-			dl[3] = float(dl[3]) + batches
-			batches = KTownWork.inputs_limit(ins, st, batches, ["water"], short)
-			dl[4] = float(dl[4]) + batches
-			dg[str(ln["rid"])] = dl
-			metrics["line_diag"] = dg
-			# the room for what it makes (with what its inputs free), the waiting batches counted in (held)
-			var free_kg := 0.0
-			var free_m3 := 0.0
-			for g: String in ins.keys():
-				if g != "water":
-					free_kg += float(ins[g])
-					free_m3 += float(ins[g]) / float(EsGoods.KG_M3.get(g, 500.0))   # (a recipe's alternative, rice for the mill's grain, is no Esper good)
-			var out_kg := 0.0
-			var out_m3 := 0.0
-			for g: String in (rc["out"] as Dictionary).keys():
-				out_kg += float((rc["out"] as Dictionary)[g])
-				out_m3 += float((rc["out"] as Dictionary)[g]) / float(EsGoods.KG_M3.get(g, 500.0))
-			var hm := held(id)
-			var net_kg: float = out_kg - free_kg
-			var net_m3: float = out_m3 - free_m3
-			if net_kg > 1e-9:
-				batches = minf(batches, maxf(0.0, float(p.get("cap_kg", 0.0)) - hm.x) / net_kg)
-			if net_m3 > 1e-12:
-				batches = minf(batches, maxf(0.0, float(p.get("cap_m3", 0.0)) - hm.y) / net_m3)
-			for g: String in (rc["out"] as Dictionary).keys():
-				if left.has(g) and float(rc["out"][g]) > 0.0:
-					batches = minf(batches, float(left[g]) / float(rc["out"][g]))
-			dl[5] = float(dl[5]) + maxf(batches, 0.0)
-			if batches <= 1e-6:
-				continue
-			for g: String in ins.keys():
-				var q: float = float(ins[g]) * batches
-				if g == "water":
-					_book("made", "water", q)     # the leat and the well: drawn as it is used
-					_book("consumed", "water", q)
-					continue
-				st[g] = float(st[g]) - q
-				_book("consumed", g, q)
-			var now_out: Dictionary = KTownWork.hold_start(p["hold"], rc, batches, now_h)
-			for g: String in now_out.keys():
-				st[g] = float(st.get(g, 0.0)) + float(now_out[g])
-				_book("made", g, float(now_out[g]))
-				metrics["produced"] += float(now_out[g])
-				if left.has(g):
-					left[g] = maxf(0.0, float(left[g]) - float(now_out[g]))
-			var mk: Dictionary = metrics.get("batches", {})
-			mk[str(ln["rid"])] = float(mk.get(str(ln["rid"]), 0.0)) + batches
-			metrics["batches"] = mk
-
-
-## the hands present split over a works' lines, each to the line least manned for its posts (the weaver's spinners and
-## weavers in step) -> [n a line]
-func _split_hands(present: int, lines: Array) -> Array:
-	var split: Array = []
-	split.resize(lines.size())
-	split.fill(0)
-	for n in range(present):
-		var best := -1
-		var br := INF
-		for li in range(lines.size()):
-			var posts: int = int((lines[li] as Dictionary)["posts"])
-			if int(split[li]) >= posts:
-				continue
-			var r: float = float(split[li]) / float(posts)
-			if r < br:
-				br = r
-				best = li
-		if best < 0:
-			break
-		split[best] = int(split[best]) + 1
-	return split
+		var r: Dictionary = KTownLines.run(p, present, {
+			"now_h": now_h,
+			"dt_h": 1.0,
+			"k": KTownWork.rate(gov_k, id, govern_enabled),
+			"space": _work_space(p),
+			"table": table,
+			"dens": EsGoods.KG_M3,
+			"left": left,
+			"short": short,
+			"diag": diag,
+			"batches": n_b,
+		})
+		for g2: String in (r["made"] as Dictionary):
+			_book("made", g2, float(r["made"][g2]))
+			if g2 != "water":
+				metrics["produced"] += float(r["made"][g2])
+		for g: String in (r["used"] as Dictionary):
+			_book("consumed", g, float(r["used"][g]))
 
 
 ## the light a works has now (KTownWork.lit): an indoor works keeps its lamps and hearth lit (its oven, forge or brazier:
@@ -2041,7 +1939,7 @@ func _lay_containers() -> void:
 			var rc: Dictionary = p["recipe"]
 			for g2: String in (rc.get("in", {}) as Dictionary).keys():
 				if g2 != "water":
-					(p["keep"] as Dictionary)[g2] = minf(maxf(KEEP_KG, float(rc["in"][g2]) * float(rc["per_hour"]) * (8.0 if BREAD_CHAIN.has(g2) else 4.0)), room_for(id, g2) / 3.0)
+					(p["keep"] as Dictionary)[g2] = minf(maxf(KEEP_KG, float(rc["in"][g2]) * (8.0 if BREAD_CHAIN.has(g2) else 4.0)), room_for(id, g2) / 3.0)
 		elif kind == "pens":
 			p["keep"] = {"fodder": 150.0}
 	metrics["store_pieces_laid"] = laid_n
@@ -2061,11 +1959,7 @@ func _holds(p: Dictionary, g: String) -> bool:
 
 ## what a place holds now, kg and m3
 func held(pid: String) -> Vector2:
-	var p: Dictionary = places[pid]
-	var h := KTownStore.held(p, EsGoods.KG_M3)
-	if not (p.get("hold", []) as Array).is_empty():
-		h += KTownWork.hold_held(p["hold"], EsGoods.KG_M3)   # the batches waiting in the vat or the oven fill it
-	return h
+	return KTownLines.held(places[pid], EsGoods.KG_M3)
 
 
 ## the room a place's containers have left for a good (kg): a kit's bulk bins for the goods they take, the laid pieces for
@@ -2361,28 +2255,12 @@ func _govern_hour() -> void:
 	books.call("observe", clock_min, _books_totals())
 	if not govern_enabled:
 		return
-	var recipes := {}
-	var ins := {}
-	var n_in := {}
+	var works := {}
 	for id: String in place_ids:
 		var rc: Dictionary = (places[id] as Dictionary)["recipe"]
-		if rc.is_empty():
-			continue
-		var outs: Dictionary = rc["out"]
-		recipes[id] = {"out": outs.keys()}
-		var o_sum := 0.0
-		for og: String in outs.keys():
-			o_sum += float(outs[og])
-		for og2: String in outs.keys():
-			if not ins.has(og2):
-				ins[og2] = {}
-			n_in[og2] = int(n_in.get(og2, 0)) + 1
-			for ig: String in (rc["in"] as Dictionary).keys():
-				if ig != "water":
-					ins[og2][ig] = float((ins[og2] as Dictionary).get(ig, 0.0)) + float(rc["in"][ig]) / maxf(o_sum, 1e-6)
-	for og3: Variant in ins:
-		for ig2: Variant in ins[og3]:
-			ins[og3][ig2] = float(ins[og3][ig2]) / float(n_in[og3])
+		if not rc.is_empty():
+			works[id] = rc
+	var view := KTownLines.govern_view(works)
 	# the supply line: what the stores, shops and works hold and what is on its way in someone's hands (not the odd kilos
 	# left in a field's sacks below a load: no one fetches those till the shift's end, and counted they ran the gardens at
 	# the governor's floor while the stores stood empty)
@@ -2397,7 +2275,7 @@ func _govern_hour() -> void:
 		var bag: Dictionary = (c_v as Dictionary)["bag"]
 		for g3: String in bag.keys():
 			pos[g3] = float(pos.get(g3, 0.0)) + float(bag[g3])
-	gov_k = governor.call("look", clock_min, books, recipes, ins, func(g: Variant) -> float: return float(pos.get(g, 0.0)), GOVERN_POLICY)
+	gov_k = governor.call("look", clock_min, books, view[0], view[1], func(g: Variant) -> float: return float(pos.get(g, 0.0)), GOVERN_POLICY)
 
 
 # ---------------------------------------------------------------- the player at the market (the trade screen)
@@ -2555,9 +2433,24 @@ func _spawn_due_caravans(initial: bool) -> void:
 		caravans.append(cv)
 
 
+func _route_pt(route: Array, s: float) -> Vector2:
+	if route.is_empty():
+		return Vector2.ZERO
+	if s <= 0.0:
+		return route[0]
+	var acc := 0.0
+	for i in range(route.size() - 1):
+		var a: Vector2 = route[i]
+		var b: Vector2 = route[i + 1]
+		var sl: float = a.distance_to(b)
+		if acc + sl >= s:
+			return a.lerp(b, (s - acc) / maxf(sl, 1e-6))
+		acc += sl
+	return route[-1]
+
+
 func _caravan_pose(cv: Dictionary, k_camel: int, t: float) -> Dictionary:
 	## where camel k of a train is at time t (the lead at the head, each behind by CAMEL_GAP along the route)
-	var state: String = str(cv["state"])
 	var route: Array = cv["route"]
 	var L: float = float(cv["route_len"])
 	var s: float
@@ -2587,7 +2480,8 @@ func _caravan_pose(cv: Dictionary, k_camel: int, t: float) -> Dictionary:
 		if acc + sl >= sk:
 			var p: Vector2 = a.lerp(b, (sk - acc) / maxf(sl, 1e-6))
 			var d: Vector2 = (b - a).normalized() * (-1.0 if back else 1.0)
-			return {"pos": p, "yaw": atan2(d.x, d.y), "moving": true, "on": true}
+			var ahead: Vector2 = _route_pt(route, clampf(sk + (-1.0 if back else 1.0) * KBeast.AHEAD_M, 0.0, L))
+			return {"pos": p, "yaw": atan2(d.x, d.y), "dir": d, "ahead": ahead, "moving": true, "on": true}
 		acc += sl
 	return {"on": false}
 
@@ -4206,26 +4100,61 @@ func _camel_set(key: String, prefix: String, cap: int) -> Array:
 	return out
 
 
+var _camel_beasts := {}
+var _camels_at := -1.0
+
+
 func _update_camels() -> void:
 	if camels_mmi.is_empty() and riding_mmi.is_empty():
 		return
+	var dt_w: float = KBeast.world_s(clock_min - _camels_at) if _camels_at >= 0.0 and clock_min >= _camels_at else 0.0
+	_camels_at = clock_min
+	var blen: float = KBeast.length_of("dromedary")
+	var pace_ms: float = CAMEL_M_MIN * KGamePace.game_min_per_s()
+	var live_keys := {}
 	var xfs: Array = []
 	var min_sep := 1e9
 	for cv_v: Variant in caravans:
 		var cv: Dictionary = cv_v
+		var cv_id := str(cv["id"])
 		var prev := Vector2(INF, INF)
 		for k in range(int(cv["camels"])):
 			var po := _caravan_pose(cv, k, clock_min)
+			var bk := "%s:%d" % [cv_id, k]
 			if not bool(po.get("on", false)):
+				_camel_beasts.erase(bk)
 				prev = Vector2(INF, INF)
 				continue
-			var p: Vector2 = po["pos"]
+			live_keys[bk] = true
+			var st: Dictionary = _camel_beasts.get_or_add(bk, {})
+			var p0: Vector2 = po["pos"]
+			var yaw0: float = float(po.get("yaw", 0.0))
+			var r: Dictionary
+			if bool(po.get("moving", false)):
+				var d0: Vector2 = po.get("dir", Vector2(sin(yaw0), cos(yaw0)))
+				var ah0: Vector2 = po.get("ahead", p0 + d0 * KBeast.AHEAD_M)
+				r = KBeast.on_road(st, p0, ah0, d0, true, dt_w, pace_ms, {"len": blen, "seed": int(hash(bk) & 0xffff)})
+			else:
+				if not (st.get("bm_p") is Vector2) or (st["bm_p"] as Vector2).distance_to(p0) > KBeast.LOST_M or dt_w > KBeast.LAPSE_S:
+					KBeast.place(st, p0, yaw0)
+				r = KBeast.go(st, p0, dt_w, pace_ms, {"len": blen, "yaw": yaw0, "stop": 0.05})
+			var p: Vector2 = r["pos"]
+			var yaw_b: float = float(r["yaw"])
 			if prev.x != INF:
+				var d_prev := p.distance_to(prev)
+				if d_prev < 5.0:
+					var away := (p - prev).normalized() if d_prev > 1e-4 else -Vector2(sin(yaw_b), cos(yaw_b))
+					p = prev + away * 5.0
+					st["bm_p"] = p
 				min_sep = minf(min_sep, p.distance_to(prev))
 			prev = p
-			xfs.append(Transform3D(Basis(Vector3.UP, float(po.get("yaw", 0.0))), Vector3(p.x, ground.height_at(p.x, p.y), p.y)))
+			var rot3: Vector3 = KBeast.lie(ground, p, yaw_b, blen)
+			xfs.append(Transform3D(Basis.from_euler(rot3), Vector3(p.x, ground.height_at(p.x, p.y), p.y)))
 			if xfs.size() >= 96:
 				break
+	for bk2: String in _camel_beasts.keys():
+		if not live_keys.has(bk2):
+			_camel_beasts.erase(bk2)
 	if min_sep < 1e8:
 		metrics["min_camel_sep"] = minf(float(metrics["min_camel_sep"]), min_sep) if float(metrics["min_camel_sep"]) < 1e8 else min_sep
 	for mmi_v: Variant in camels_mmi:

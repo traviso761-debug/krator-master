@@ -1630,10 +1630,10 @@ refinery passes the Yuni concession's gate (`yuni`, `chemistry_3`).
   shelf restocks from the upper lift terminals and baobab vaults to the workshops and stalls, with beds in the central canopy near Mav's
   Crown and larder shelves reserved for them. Valley-floor fungus beds draw hands by the routed lift walk rather than horizontal proximity
   across the gorge, and Lease IV's workers are housed within 125 m of the enclave.
-- **Beasts on `KBeast`.** Pack trains (`mr_sim_layer.gd`) move by `KBeast.on_road` and stand by `KBeast.stand` with packs seated at
-  measured spine heights (`_measure_pack_y`, never floating or driven when the clock pauses); the root-hollow and valley pastures and
+- **Beasts on `KBeast`.** Pack trains (`mr_sim_layer.gd`) move by `KBeast.on_road` and `KBeast.lie` with packs seated at
+  measured spine heights (`_back_y`, never floating or driven when the clock pauses); the root-hollow and valley pastures and
   pens (`mr_fauna_stations.gd`) and the visiting nomad moot's tethered mounts (`mr_nomad_camp.gd`, flyers left alone) move by
-  `KBeast.in_pen` and `KBeast.stand`.
+  `KBeast.graze`, `KBeast.go`, `KBeast.lie` and `KBeast.legs`.
 - **Estimate for the owner to accept:** `dyed_silk` (half an hour a kilo of spider-silk or silk cloth in the dye-vat with prism resin or
   tropical dye and fuelwood, a day drying, `textiles_1` on `dye_vat`).
 
@@ -1674,6 +1674,25 @@ stalls checked.
 passed, 0 failed; all 15 simulation assertions in `skywatch_test` passed (`0.00000` ledger and money residuals, `0` container overflows,
 `0.00` optics and almanacs under blockade; 1 pre-existing `wind_astrolabes` wheel-speed failure in `sw_celestial.gd`). All headless: no
 yard, store, train or herd geometry changed.
+
+### Esper on KTownLines (2026-12-29)
+
+`esper/es_sim_layer.gd` was the first town whose works ran `registry.json`, before `KTownLines` was extracted from it. Its own copies of line
+gating, worker-record building, hand splitting, hold accounting, line execution and the governor's recipe view (`_place_lines`, `_worker_rec`,
+`_split_hands`, `held`, `_produce_hour`, `_govern_hour`) now delegate to `KTownLines` (`place`, `come_due`, `held`, `run`, `govern_view`),
+keeping `func _produce_hour()` on the hourly boundary inside `_slice` (`H2`). No new recipe was needed.
+
+- **Caravan dromedaries on `KBeast`.** `_update_camels` moves incoming and departing trains by `KBeast.on_road` and halted camels at
+  `es.halt` by `KBeast.go`, sloped to the desert ground by `KBeast.lie` (`terrain_h` added alongside `height_at` on `esper/es_ground.gd`),
+  standing still when the clock is held (`dt_w == 0.0`) and holding `>= 5.0 m` sequential headway (`min_camel_sep = 5.00 m >= 4.8 m`). The
+  sim's caravan times, trades and books do not read the visual mover back.
+
+**Checked:** ten-day `town_audit`, Esper 24 passed, 1 failed, 0 missing both before and after, reading the same line for line (`walking: 12.8%`,
+755 citizens, 138 households, 26,789 meals, 40,691 drinks, 1,147 purchases, 5 doles, 0 hungry, 20 caravan trades, 2,424 carried loads of
+39,144 kg, 884 porter trips; the one failure before and after is `C6a`, the 20 lancers walking back to `es.lot.0` after day 38's far raid
+all-clear at 174 min); `esper_sim_audit_test` (`--no-desert --days=2`) 24 passed, 0 failed; `esper_test` 56 passed, 0 failed;
+`ktown_registry_test` 61 passed, 0 failed; noon GPU pictures of the north-track camel train on `KBeast`, the caravan halt outside the North
+Gate, and the open market's stalls and sacks checked.
 
 ## 6. Keeping it from drifting again
 
