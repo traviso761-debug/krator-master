@@ -358,6 +358,10 @@ What the joined tree showed and no branch had written down. "`main` too" means t
   station's own frame: set `own_frame = true` on their `KratorCaravanSpawner` when they go into the open world, or they walk round the world's
   origin, as those of the Twins, the Catch and the Bowl did (`tests/caravan_frame_test.gd`).
 - **The arena:** as the winners walk out somebody can stand up to 0.29 m in a beast that lies dead, for three seconds.
+- **Rivers that do not widen on their way** (`main` too; `tests/water/river_widths_test.gd` names the first four): `xd.river.9` is 21.8 m wide
+  at its source and 15.6 at its mouth, `gxw.river.-18.-5.5` 29.7 and 27.7; `gxw.river.-18.-6.8` and `-18.-4.0` gain less than half a metre.
+- **Ground above the water in four rivers' baked beds** (`main` too; `tests/xanadu_open_test.gd -- --drawn`): Khōpri-Tskhali at 24 of
+  1,491 samples, Yan Warra 21 of 834, Phish-Mārkit's river 11 of 426, Sitār Drāi 9 of 1,526.
 - **`kits/fauna/tests/test-models.js`: three fail** (`main` too): `runnerbird#0`, `dog#0` and `cat#0` lack the anchors `lead`,
   `headRoot` and `tailRoot`.
 - **55 committed pages differ from `PORT-BASELINE.json`** (`main` too). They are pages of the retired HTML side.

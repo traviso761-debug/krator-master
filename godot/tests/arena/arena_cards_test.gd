@@ -6,21 +6,22 @@ extends SceneTree
 ## The odds are the plan's (`KArenaPlan.odds`, Voth's roll). A bout is the scene's own of that number (thunderdome_arena.gd), blow for blow: its
 ## set and its marks, everyone dressed and armed as he comes out there (`dress`; as data, so the garments themselves need not be here: an outfit
 ## is armour in a fight) and called out on the same terms (`call_out`). Half of a card's 24 are fought at 60 steps a second and half at 20 (a
-## full house). So few can only show that a card is not far off: its band is 2.6 standard deviations either way, and a change to how anyone
-## fights rolls every bout anew, so a card just past its band may be chance. To set a number by, fight it some hundreds of times (the second
-## line). Then the terms: a bout has dice of its own, the gates take turns at being called out first, the condemned man's hands are empty, a man
-## of either gate whose heart fails him before men runs to the wall and gives up there, and before beasts he stands again; and beasts lose
-## heart by the gate, in a match of the player's own as well, which may have them by either gate or by both. Last, the scene is
-## run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth nothing. And two of
-## its bouts are won by one who is bleeding to death: he is to walk out on his own feet all the same, before anyone comes in by the gates, and
-## who he beat to lie until his attendants come. On a third the arena calls time, and all of them are to stop and walk out. And one bout is
-## watched from its set coming in to the floor struck after it: whoever and whatever passes a gate is to find its bars drawn up, and who has
+## full house). So few can only show that a card is not far off: its band is 2.6 standard deviations either way, a change to how anyone fights rolls
+## every bout anew, and a run of luck is not so rare in eight cards. So a card past its band is fought on to 200 bouts and judged by those. To set a
+## number by, fight it some hundreds of times (the second line). Then the terms: a bout has dice of its own, the gates take turns at being called out
+## first, the condemned man's hands are empty, a man of either gate whose heart fails him before men runs to the wall and gives up there, and before
+## beasts he stands again; and beasts lose heart by the gate, in a match of the player's own as well, which may have them by either gate or by both.
+## Last, the scene is run to the gong of two cards and everyone in its pit held against the test's: odds measured on some other fight are worth
+## nothing. And two of its bouts are won by one who is bleeding to death: he is to walk out on his own feet all the same, before anyone comes in by
+## the gates, and who he beat to lie until his attendants come. On a third the arena calls time, and all of them are to stop and walk out. And one
+## bout is watched from its set coming in to the floor struck after it: whoever and whatever passes a gate is to find its bars drawn up, and who has
 ## fallen to be dragged from where he lies to behind the screen. Last, all the sets are hauled in and out by the gates as they are drawn.
 ## Needs the man's pieces (data/characters/pieces/mpfb_male), the gate's rig and the sets' glbs; the pit wall's own gates, and what the building
 ## might leave lying on the sand, are only seen where the post-apoc kit's pack is (data/kits). PASS or FAIL per check; any FAIL exits 1.
 const PartyCombat := preload("res://krator/party/kparty_combat.gd")
 const Arena := preload("res://thunderdome_arena.gd")
 const BOUTS := 24
+const MORE := 200                # a card past its band in fewer is fought on to so many
 const WIDE := 2.6
 const OPEN := 2                  # so many of them may still be going when the arena calls time
 const DOWN_M := 0.12             # a gate's bars are down when their points are no higher than this over the ground
@@ -154,15 +155,27 @@ func bout(card: Dictionary, n: int, fps: float) -> String:
 	return won[0]
 
 
+## how many of `bouts` a side may win whose odds are `p`: the least and the most
+static func band(p: float, bouts: int) -> Array:
+	var off := WIDE * sqrt(p * (1.0 - p) * bouts)
+	return [maxi(0, ceili(p * bouts - off)), mini(bouts, floori(p * bouts + off))]
+
+
 func fight(card: Dictionary, from: int, bouts: int, fps: float) -> void:
 	var p := KArenaPlan.odds(card)
-	var off := WIDE * sqrt(p * (1.0 - p) * bouts)
-	var least := maxi(0, ceili(p * bouts - off))
-	var most := mini(bouts, floori(p * bouts + off))
 	var won := {"party": 0, "foe": 0, "": 0}
-	for n in range(from, from + bouts):
-		won[bout(card, n, fps if fps > 0.0 else (60.0 if n % 4 < 2 else 20.0))] += 1
-	ok("%s: the W gate wins %d to %d bouts of %d" % [card["note"], least, most, bouts], won["party"] >= least and won["party"] <= most,
+	var fought := 0
+	var may := band(p, bouts)
+	while true:
+		for n in range(from + fought, from + bouts):
+			won[bout(card, n, fps if fps > 0.0 else (60.0 if n % 4 < 2 else 20.0))] += 1
+		fought = bouts
+		if bouts >= MORE or (won["party"] >= may[0] and won["party"] <= may[1]):
+			break
+		print("      %s: %d of %d, where %d to %d are its band. Luck, or the numbers? Fought on to %d" % [card["note"], won["party"], bouts, may[0], may[1], MORE])
+		bouts = MORE
+		may = band(p, bouts)
+	ok("%s: the W gate wins %d to %d bouts of %d" % [card["note"], may[0], may[1], bouts], won["party"] >= may[0] and won["party"] <= may[1],
 		"%d, or %d in 100; by the odds %d" % [won["party"], roundi(100.0 * won["party"] / bouts), roundi(100.0 * p)])
 	var open := maxi(OPEN, bouts * OPEN / BOUTS)
 	ok("... and they are fought to an end, all but %d at the most" % open, won[""] <= open, "%d not over in %.0f s" % [won[""], KArenaPlan.FIGHT_MAX_S])
@@ -662,6 +675,9 @@ func _run() -> void:
 		await called(card_of("swarm"))
 		await a_bout(card_of("mixed"), 2)
 		await fits()
+	# (what the cards have been off by: the beetle's won 14 in 100 for 36 when four sessions' fights were joined, the three men 98 for 71 at first)
+	ok("%d bouts show a card that is off (fault)" % MORE, 14 * MORE / 100 < band(0.36, MORE)[0] and 98 * MORE / 100 > band(0.71, MORE)[1],
+		"%s for 36 in 100, %s for 71" % [band(0.36, MORE), band(0.71, MORE)])
 	ok("nobody leaves the pit", far <= KArenaPlan.PIT_R, "%.1f m from the middle at the most; the wall is at %.1f m" % [far, KArenaPlan.PIT_R])
 	ok("every part of this ran to its end", ended == parts, "%d of %d" % [ended, parts])
 	ok("nothing of the arena's own made a script error on the way", errors.seen.is_empty(), "; ".join(errors.seen.keys()))

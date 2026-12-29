@@ -5,7 +5,6 @@ extends SceneTree
 ## gate_box and a node that is not a Node3D give nothing; a point inside the box is kept out by the scatter, one outside is not.
 ##   godot --headless --path godot -s res://tests/third_party/xanadu_rock_keepouts_test.gd
 
-const XaOpen := preload("res://xanadu_open.gd")
 const SiteGate := preload("res://xanadu/xa_site_gate.gd")
 const Scatter := preload("res://krator/rocks/krock_scatter.gd")
 
@@ -18,6 +17,8 @@ func check(ok: bool, what: String) -> void:
 
 
 func _initialize() -> void:
+	# (loaded now: its weather names the Atmos autoload, and a script given with -s is compiled before the autoloads are there)
+	var xa_open: GDScript = load("res://xanadu_open.gd")
 	var anchor := Node3D.new()
 	var root := Node3D.new()
 	root.position = Vector3(1000.0, 0.0, -500.0)
@@ -30,7 +31,7 @@ func _initialize() -> void:
 	var plain := Node3D.new()
 	root.add_child(plain)
 	root.add_child(Node.new())
-	var R: Array = XaOpen.station_keep_rects(anchor)
+	var R: Array = xa_open.call("station_keep_rects", anchor)
 	check(R.size() == 1, "%d rects (one registered look)" % R.size())
 	if R.size() == 1:
 		var r: Rect2 = R[0]
@@ -43,7 +44,7 @@ func _initialize() -> void:
 		# negative: the box unturned would have kept the first point out and missed nothing else: the turn matters
 		var unturned := Rect2(1200.0 - 100.0, -400.0 - 50.0, 200.0, 100.0).grow(12.0)
 		check(not unturned.has_point(Vector2(1200.0, -495.0)), "NEGATIVE did not fail: the unturned box holds the inside point")
-	check(XaOpen.station_keep_rects(Node3D.new()).is_empty(), "an empty anchor gave rects")
+	check((xa_open.call("station_keep_rects", Node3D.new()) as Array).is_empty(), "an empty anchor gave rects")
 	anchor.free()
 	if fails.is_empty():
 		print("XANADU ROCK KEEPOUTS PASS")

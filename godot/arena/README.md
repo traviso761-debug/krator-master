@@ -17,7 +17,7 @@ own; putting it in a town is the owner's choice.
 | `krator/sim/town/ktown_walk.gd` | the shared walk graph (RECONCILE step 5, the recon-walk session's file, taken as it stood: on a merge take theirs) |
 | `tests/arena/thunderdome_timetable_test.gd` | headless: the timetable, the floor's wait for whoever is still walking out, the stage swaps, every sledge's way in and out past everything else that stands, walks or lies there, the pit's edge round each set, the crowd's walk and the sight lines; `'--' --scene` also runs the scene's director for a session |
 | `tests/arena/arena_host_test.gd` | headless: a card called at any point of the show; `'--' --scene` plays the scene by its keys and its mouse |
-| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; that whoever and whatever passes a gate finds its bars drawn up; that every piece of every set goes through the gates, as they are drawn, without touching them; and that nothing of the building's lies on the sand. `-- --rest` leaves out the 24 bouts of each. Needs the git-ignored `data/characters/pieces/mpfb_male` |
+| `tests/arena/arena_cards_test.gd` | headless: the eight cards fought out on the combat engine, 24 of the scene's own bouts of each, 200 of one whose 24 fall past its band: every card comes out near its odds ("The odds", below), the bouts end, and nobody leaves the pit, not even one who breaks and runs; the terms they are fought on; that a winner walks out of the pit on his own feet, however he bled, before anyone comes in by the gates; that a bout called on time is over; that whoever and whatever passes a gate finds its bars drawn up; that every piece of every set goes through the gates, as they are drawn, without touching them; and that nothing of the building's lies on the sand. `-- --rest` leaves out the 24 bouts of each. Needs the git-ignored `data/characters/pieces/mpfb_male` |
 | `tests/arena/thunderdome_bouts_test.gd` | headless: the rules that keep a bout in its pit and going, first with two beasts that need no model file, then with the arena's own cards by the scene's clock: one who backs off and gets no further off stands and strikes, one who runs turns at bay at the edge, nobody leaves the pit, thrown or on foot, nobody stands in the body of the beast he fights, both sides strike, and the ones left walk out by their gate; each rule with its fault made again |
 | `tests/arena/arena_errors.gd` | what these ask at their end: did one of the arena's own scripts make a script error on the way? It stops only the function it is in, and every check may pass all the same |
 
@@ -346,10 +346,12 @@ them; one rule for what holds a fight in; a fighter who gives ground only while 
 off their odds (the beetle's the furthest: 14 in 100 for 36), and the numbers in `_skills` and `_beast` were set again. The table counts
 200 bouts of each card at each rate, others than those the numbers were set by: 200 are good to 7 in 100 either way, 600 to 4.
 
-A change to how anyone fights moves them all: `arena_cards_test.gd` says when a card is far off, and `-- --bouts=200 --from=1001 --cards=hunt
---fps=20` fights one as often as it takes to set a number by. Set it at 60 steps and at 20, by other bouts at each (one bout starts from the
-same dice at both). An outfit is armour in a fight (`KCombatStats.configure_from_kchar`): on the code of 24 December men without theirs beat
-the beetle in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1 of 480.
+A change to how anyone fights moves them all: `arena_cards_test.gd` says when a card is far off. It fights 24 bouts of each, and one whose
+24 fall past its band on to 200 before it judges (bouts 1 to 24 of three against two all go to the W gate, and it wins 148 of the first
+200). `-- --bouts=200 --from=1001 --cards=hunt --fps=20` fights one as often as it takes to set a number by. Set it at 60 steps and at 20,
+by other bouts at each (one bout starts from the same dice at both). An outfit is armour in a fight (`KCombatStats.configure_from_kchar`):
+on the code of 24 December men without theirs beat the beetle in 43 bouts of 100, and the men in the pit, who have theirs on, in all but 1
+of 480.
 
 ## The winners walk out
 

@@ -2298,6 +2298,9 @@ func _rock_add(p: Vector2, r: float, em: float, hj: int, kq: float, down: Vector
 		return -1
 	if not dam.is_empty() and _in_dam_block(p.x, p.y):
 		return -1
+	# (the rocks go by the drawn line, the bed by its smoothed one: in a sharp bend a rock at the edge can miss the water)
+	if not in_river(p.x, p.y, 0.3):
+		return -1
 	# the water over it: a ribbon's water runs straight from row to row, so below a step's lip it lies up to the lip's level,
 	# over the bed there (the bed 6 m upstream, where that is higher; half the rock's radius at most, or a boulder under a
 	# tall step stands up as a post: it lies under the fall's water instead)

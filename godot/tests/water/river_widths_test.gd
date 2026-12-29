@@ -69,11 +69,12 @@ func _finish() -> void:
 	quit(1 if fails > 0 else 0)
 
 
+## every river with a bed: the drawn land's own (xd.river) and those of the expansions (gxse, gxw), which lie in beds since 2026-12-23
 func _rivers() -> Array:
 	var out: Array = []
 	for S_v: Variant in (region.get("region_streams") as Array):
 		var S: Dictionary = S_v
-		if str(S["id"]).begins_with("xd.river.") and (S["pts"] as Array).size() >= 2:
+		if XaRegion.has_bed(str(S["id"])) and (S["pts"] as Array).size() >= 2:
 			out.append(S)
 	return out
 
@@ -147,7 +148,7 @@ func _checks() -> void:
 	for id_v: Variant in flow.keys():
 		var f: Dictionary = flow[id_v]
 		var into := str(f["into"])
-		if into.begins_with("xd.river.") and flow.has(into):
+		if flow.has(into):
 			joins += 1
 			if float((flow[into] as Dictionary)["up_km"]) < float(f["up_km"]) - 0.05:
 				lost.append("%s into %s" % [id_v, into])
