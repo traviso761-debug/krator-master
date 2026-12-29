@@ -775,6 +775,9 @@ func _route() -> void:
 	ways.append(["temple", ["temple"], temple, ["temple"]])
 	# ---- out of the water: the cells, the store, and up into the yard again
 	ways.append(["charity", ["under", "court"], [["use", "under", "Open the cell", 0], ["wait", 1.2], ["go", "court", W(17.0, 0.05, 3.0)]], ["under"]])
+	# ---- where they wash, sing and eat: three rooms that hang together, each with two doors
+	ways.append(["wash", ["quarters"], [["go", "quarters", W(-12.6, 0.35, -17.0)], ["go", "quarters", W(-2.0, 0.35, -16.9)], ["go", "quarters", W(-14.4, 0.35, -3.4)],
+		["use", "quarters", "Lift the bar", 0], ["go", "quarters", W(-2.2, 0.35, -7.2)]], ["quarters", W(-2.0, 0.35, -14.6), 0.0]])
 	# ---- round the wheel's back with the left hand to the wall: eight faces, a bowl (T3), a small face that is a door
 	var kora: Array = []
 	for j in 8:

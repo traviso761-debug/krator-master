@@ -11,6 +11,7 @@ const S := preload("res://black_ninth/bn_sculpt.gd")
 const C := preload("res://black_ninth/bn_court_bits.gd")
 const Roof := preload("res://black_ninth/bn_roof.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
+const Crag := preload("res://black_ninth/bn_crag.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 
 const RED := Color(1.0, 0.30, 0.16)
@@ -21,7 +22,7 @@ const FOOT := -36.5                        # the terrace's front
 const PAIRS := [-4.0, -10.6, -25.6, -32.0]
 const LANES := 5.7
 const NINTH := Vector2(-6.4, -18.0)        # nobody lights it
-const MAST := Vector2(-11.6, -9.6)
+const MAST := Vector2(-9.75, -3.0)         # by the parapet: seen from below it stands beside the tower, and from up here before nothing. (It was exactly in front of the porch)
 const KILN := Vector2(11.2, -9.0)
 const GRATE := Vector2(-17.0, -13.0)       # over the forge's fire (bn_under_rooms.gd, forge: its smoke goes up here)
 
@@ -188,7 +189,7 @@ static func _dojo(z: Node3D, k: Kit, m: RefCounted) -> void:
 	C.front(k, FOOT, 0.0, 7.25, [{"x": C.DOJO, "w": 2.6, "h": 3.4}], {"t": 0.35, "foot": 1.05})
 	k.push(k.at(W(C.DOJO, 0, 0)))
 	O.frame(k, 2.6, 3.4, {"hue": "violet", "out": 0.46, "cloth": false})
-	k.put(Masks.mask(k, m, "flatterer", 0.66, {"iron": true, "lod": 3}), k.at(W(0, 4.95, 0.09)))
+	k.put(Crag.weathered(k, m, Masks.mask(k, m, "flatterer", 0.66, {"iron": true, "lod": 3})), k.at(W(0, 4.95, 0.09)))
 	k.pop()
 	# windows high up only: what is learnt in there is not to be watched
 	for j in 8:
@@ -232,7 +233,7 @@ static func _terrace(k: Kit) -> void:
 		for q: Array in [[9.16, 14.41], [15.49, 20.76], [21.84, 26.91]]:
 			for r in 2:
 				C.niches(k, minf(s * q[0], s * q[1]), maxf(s * q[0], s * q[1]), 1.16 + 1.42 * r, int(q[0]) + r * 7 + (0 if s > 0.0 else 50), 0.34 if r == 0 else 0.22)
-		O.eave(k, PackedVector2Array([V(minf(s * 8.0, s * 28.0), 0.0), V(maxf(s * 8.0, s * 28.0), 0.0)]), 4.20, 0.78, {"at": V(s * 18.0, 50.0), "boss": 2.2, "gap": 1.6, "far": 70.0})
+		O.eave(k, PackedVector2Array([V(minf(s * 8.0, s * 28.0), 0.0), V(maxf(s * 8.0, s * 28.0), 0.0)]), 4.20, 0.78, {"at": V(s * 18.0, 50.0), "boss": 1.25, "gap": 1.6, "far": 70.0})
 		O.eave_end(k, W(s * 8.0, 4.20, 0.0), Vector3(-s, 0, 0), 0.78)      # (from the steps one looked into the end of it)
 		k.sol_box(minf(s * 8.0, s * 28.2), 0.0, -0.6, maxf(s * 8.0, s * 28.2), 5.0, 0.34)
 		k.pop()
@@ -275,7 +276,7 @@ static func _steps(k: Kit, m: RefCounted) -> void:
 	for j in 30:      # snow in the corners of the steps
 		for s: float in [-1.0, 1.0]:
 			if C.h1(j, 91 + int(s)) > 0.35:
-				k.put("ct_wedge%d" % int(s < 0.0), Transform3D(Basis.IDENTITY.scaled(W(0.45 + 1.1 * C.h1(j, 95 + int(s)), 0.7 + 0.8 * C.h1(j, 97 + int(s)), 1.0)), W(s * 5.99, Y + 5.0 / 30.0 * (j + 1), -36.0 - 0.30 * j - 0.29)))
+				k.put((load("res://black_ninth/bn_court_low.gd") as Script).call("_wedge", k, -s, int(C.h1(j, 99 + int(s)) * 3.0)), Transform3D(Basis.IDENTITY.scaled(W(0.45 + 1.1 * C.h1(j, 95 + int(s)), 0.7 + 0.8 * C.h1(j, 97 + int(s)), 1.0)), W(s * 5.99, Y + 5.0 / 30.0 * (j + 1), -36.0 - 0.30 * j - 0.29)))
 
 
 # ------------------------------------------------------------------ the mast, and what grows here
@@ -287,12 +288,12 @@ static func _mast(z: Node3D, k: Kit, m: RefCounted) -> void:
 	k.sol_box(-1.35, 0, -1.35, 1.35, 0.52, 1.35)
 	k.sol_cyl(W(0, 0, 0), 0.70, 3.0)
 	k.taper("n.lac", Kit.cruci(0.30, 0.30, 1, 0.07), 0.80, Kit.cruci(0.24, 0.24, 1, 0.06), 2.10, {"top": true})
-	k.lathe("n.lacr", PackedVector2Array([V(0.155, 0.8), V(0.135, 6.0), V(0.085, 13.4)]), 14)
-	for y: float in [2.16, 2.9, 4.6, 6.3, 8.0, 9.7, 11.4, 13.1]:
-		var r := lerpf(0.155, 0.085, clampf((y - 0.8) / 12.6, 0.0, 1.0)) + 0.008
+	k.lathe("n.lacr", PackedVector2Array([V(0.155, 0.8), V(0.135, 6.0), V(0.085, 12.4)]), 14)
+	for y: float in [2.16, 2.9, 4.5, 6.1, 7.7, 9.3, 10.9, 12.1]:
+		var r := lerpf(0.155, 0.085, clampf((y - 0.8) / 11.6, 0.0, 1.0)) + 0.008
 		k.lathe("n.iron2" if y > 2.5 else "n.gilt2", PackedVector2Array([V(r - 0.01, y - 0.05), V(r + 0.008, y - 0.04), V(r + 0.008, y + 0.04), V(r - 0.01, y + 0.05)]), 14)
-	k.lathe("n.gilt2", PackedVector2Array([V(0.09, 13.4), V(0.19, 13.45), V(0.21, 13.52), V(0.10, 13.62), V(0.14, 13.78), V(0.10, 13.95), V(0.03, 14.05), V(0.0, 14.45)]), 14)
-	k.lathe("c.crimson", PackedVector2Array([V(0.245, 13.03), V(0.26, 13.05), V(0.235, 13.30), V(0.20, 13.46)]), 18)
+	k.lathe("n.gilt2", PackedVector2Array([V(0.09, 12.4), V(0.19, 12.45), V(0.21, 12.52), V(0.10, 12.62), V(0.14, 12.78), V(0.10, 12.95), V(0.03, 13.05), V(0.0, 13.45)]), 14)
+	k.lathe("c.crimson", PackedVector2Array([V(0.245, 12.03), V(0.26, 12.05), V(0.235, 12.30), V(0.20, 12.46)]), 18)
 	# one length of black down the whole of it
 	var key := BnMats.variant(m, "h.black", "h.mast", {"size": V(1.15, 9.2), "sway": 0.16})
 	var rows: Array = []
@@ -301,18 +302,18 @@ static func _mast(z: Node3D, k: Kit, m: RefCounted) -> void:
 		var row := PackedVector3Array()
 		for c in 7:
 			var u := c / 6.0
-			row.append(W(0.12 + 1.15 * u, 12.7 - 9.2 * t - 0.10 * u * u, 0.16 * u * sin(t * 9.0 + u * 2.2) + 0.10 * u * u))
+			row.append(W(0.12 + 1.15 * u, 11.7 - 9.2 * t - 0.10 * u * u, 0.16 * u * sin(t * 9.0 + u * 2.2) + 0.10 * u * u))
 		rows.append(row)
 	O.cloth(k, key, rows)
 	k.pop()
 	# three ropes hold it, and two lines of flags the wind cannot read
-	for q: Array in [[-15.9, -6.6], [-13.6, -14.6], [-7.4, -8.2]]:
-		k.tube("n.ropek", PackedVector3Array([W(MAST.x, Y + 8.0, MAST.y), W(q[0], Y + 0.12, q[1])]), 0.013, 4)
+	for q: Array in [[-14.1, -2.0], [-7.5, -5.4], [-6.1, -1.2]]:
+		k.tube("n.ropek", PackedVector3Array([W(MAST.x, Y + 7.7, MAST.y), W(q[0], Y + 0.12, q[1])]), 0.013, 4)
 		k.push(k.at(W(q[0], Y, q[1])))
 		k.taper("n.bas", rect(-0.17, -0.17, 0.17, 0.17), 0.0, rect(-0.11, -0.11, 0.11, 0.11), 0.24)
 		k.pop()
-	O.flags(k, W(MAST.x, Y + 12.9, MAST.y), W(-27.9, Y + 6.9, -23.5), 1.6, {"w": 0.52, "h": 0.44})
-	O.flags(k, W(MAST.x, Y + 12.9, MAST.y), W(-27.9, Y + 6.9, -2.0), 1.4, {"w": 0.52, "h": 0.44})
+	O.flags(k, W(MAST.x, Y + 11.9, MAST.y), W(-27.9, Y + 6.9, -23.5), 1.6, {"w": 0.52, "h": 0.44})
+	O.flags(k, W(MAST.x, Y + 11.9, MAST.y), W(-27.9, Y + 6.9, -2.0), 1.4, {"w": 0.52, "h": 0.44})
 
 
 static func _larches(k: Kit) -> void:

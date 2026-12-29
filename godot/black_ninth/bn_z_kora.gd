@@ -27,6 +27,7 @@ const Z1 := 28.0              # the south ends
 const H := 7.4
 const DOOR := 25.5
 const WARM := Color(1.0, 0.76, 0.48)
+const JARS := 689             # in the wall over the wheels (_jars counts them)
 
 ## the outer wall, bay by bay in the order of the walk: what stands in it. [the aisle, where along it, what]
 const MASKS := [["e", 19.75, "unblinking"], ["e", 8.75, "reader"], ["e", -2.25, "creditor"], ["n", 10.6, "host"], ["n", -10.6, "flatterer"], ["w", -4.4, "sleeper"], ["w", 6.6, "master"], ["w", 17.6, "nurse"]]
@@ -63,6 +64,8 @@ const NOTES := [
 		"note": "*No. 86.* They hang across from the things, so that the two can look at one another. None of them has been answered. But there was straw under the camel the next morning, and I had not put it there."},
 	{"kind": "look", "id": "widths", "name": "Nine widths off one bolt", "say": "Look at the cloth", "sub": "It is all the same cloth", "p": Vector3(-21.3, 1.6, -10.4), "toward": Vector3(-22.2, 2.5, -10.4), "reach": 3.0, "box": [-22.39, 1.0, -13.30, -22.0, 4.36, -7.50],
 		"text": "*No. 3 of the third part.* Nine widths off one bolt. The first has not been in a vat, the second once, and so on up to the last.\n\nThey hang here for the novices, who all ask the same thing. It can be washed out up to the third. I have seen three of them try it at the fourth."},
+	{"kind": "look", "id": "jars", "name": "The jars", "say": "Look up at the jars", "sub": "Every ninth place is open", "p": Vector3(-16.9, 1.6, 11.13), "toward": Vector3(-15.6, 2.35, 11.13), "reach": 2.4, "box": [-15.66, 2.10, 10.92, -15.36, 2.62, 11.34],
+		"text": "*No. 87.* Jars, six hundred and eighty-nine. Whoever belongs here is burnt when he is dead, and swept up, and has one.\n\nEvery ninth place is for those who went out and were not brought home. There is a lamp in it for a year, and after that there is nothing in it.\n\nOne of them came back in the fourth. He did not want it filled up. He keeps his cup there."},
 	{"kind": "look", "id": "litter", "name": "His chair", "say": "Look at the chair", "sub": "One seat, two people wide", "p": Vector3(20.9, 1.3, 14.25), "reach": 2.6, "box": [21.0, 0.0, 11.9, 23.2, 3.9, 16.7],
 		"text": "*No. 46.* One carrying-chair, for four men, or for six with him in it. He had said that he would have it from under the Sultan without touching anybody.\n\nThe two at the front left were asked to stand back first. That is their pole, on the cushion. Then it came down on the Vizier."},
 	{"kind": "look", "id": "bell", "name": "The bell of Strongwall", "say": "Look at the bell", "sub": "It is very quiet for a bell", "p": Vector3(21.1, 1.3, 3.25), "reach": 2.4, "box": [21.4, 0.0, 2.0, 22.9, 2.6, 4.5],
@@ -167,6 +170,7 @@ static func wall_at(aisle: String, t: float) -> Transform3D:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	z.set_meta("glass", true)      # (one goes past the back of the idol, and his glass sees as far as here: whoever looks into it is lit by the lamps of this zone too)
 	z.set_meta("start", [Vector3(18.9, 0.1, 25.5), 0.0])
 	z.set_meta("airs", [{"box": AABB(Vector3(18.0, -1.0, -24.5), Vector3(13.0, 9.0, 11.0)), "sky": true, "pane": true}])      # (the course beyond its door is open to the sky)
 	_shell(z, k)
@@ -225,6 +229,9 @@ static func _shell(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.wall("n.wash", Vector2(s * B, -B), Vector2(s * 5.4, -B), 1.9, 0.0, H, [mask.merged({"s": B - 10.6})], o.merged({"at": Vector2(s * 12.0, -18.9)}))
 	k.wall("n.wash", Vector2(-5.4, -B), Vector2(5.4, -B), 1.55, 0.0, H, [{"s": 5.4, "w": 9.0, "h": 7.0}], {"at": Vector2(0, -18.9), "orders": 1, "od": 0.24, "os": 0.18, "revkey": "n.lac"})
+	for s: float in [-1.0, 1.0]:      # (a gilt line round each side of the way in: seven metres of black lacquer and nothing to say where it ends)
+		for q: Array in [[0.42, 6.62, -B - 0.42, -B - 0.40], [0.42, 6.62, -B - 1.36, -B - 1.34], [0.42, 0.44, -B - 1.36, -B - 0.40], [6.60, 6.62, -B - 1.36, -B - 0.40], [3.51, 3.53, -B - 1.36, -B - 0.40]]:
+			k.bx("n.gilt", minf(s * 4.5, s * 4.494), q[0], q[2], maxf(s * 4.5, s * 4.494), q[1], q[3], 0.0, "e" if s > 0.0 else "w")
 	# the inner ones
 	k.wall("n.wash", Vector2(A, -A), Vector2(A, Z1), 1.5, 0.0, H, [{"s": DOOR + A, "w": 1.6, "h": 2.8, "deep": 1.5}], o.merged({"at": Vector2(18.9, 0), "orders": 1}, true))
 	k.wall("n.wash", Vector2(-A, -A), Vector2(-A, Z1), 1.5, 0.0, H, [{"s": DOOR + A, "w": 1.6, "h": 2.8, "deep": 1.5}, {"s": A - 9.9, "w": 2.2, "h": 3.2, "deep": 0.5, "head": "step", "n": 3, "rise": 0.5}], o.merged({"at": Vector2(-18.9, 0), "orders": 1}, true))
@@ -244,23 +251,113 @@ static func _shell(z: Node3D, k: Kit) -> void:
 		k.quad("n.lac", Vector3(24.298, 0, -19.0 + s * 0.7), Vector3(25.003, 0, -19.0 + s * 0.7), Vector3(25.003, 2.3, -19.0 + s * 0.7), Vector3(24.298, 2.3, -19.0 + s * 0.7), Vector3(0, 0, -s))
 	k.quad("n.lac", Vector3(24.298, 2.3, -19.7), Vector3(25.003, 2.3, -19.7), Vector3(25.003, 2.3, -18.3), Vector3(24.298, 2.3, -18.3), Vector3.DOWN)
 	P.gates(z, "Winners", k.at(Vector3(24.95, 0, -19.0), PI * 0.5), 1.4, 2.3, {"hue": "none", "near": 2.2})
-	# along the inner wall, over the wheels: the thousand little niches one sees round the foot of every tower of theirs
-	for q: Array in [[Vector3(A + 0.02, 0, 23.9), Vector3(A + 0.02, 0, -A), Vector3.RIGHT], [Vector3(-A - 0.02, 0, -8.5), Vector3(-A - 0.02, 0, 23.9), Vector3.LEFT], [Vector3(-A, 0, -A - 0.02), Vector3(-3.9, 0, -A - 0.02), Vector3.FORWARD], [Vector3(3.9, 0, -A - 0.02), Vector3(A, 0, -A - 0.02), Vector3.FORWARD]]:
-		var a: Vector3 = q[0]
-		var b: Vector3 = q[1]
-		var up := Vector3(0, 1.0, 0)
-		k.quad("n.nich", a + up * 2.0, b + up * 2.0, b + up * 5.0, a + up * 5.0, q[2])
-		for y: float in [1.93, 5.0]:
-			var n: Vector3 = q[2]
-			var lo := a.min(b) + Vector3(0, y, 0) - (n * 0.05 if n.x + n.z > 0.0 else Vector3.ZERO)
-			var hi := a.max(b) + Vector3(0, y + 0.09, 0) + (n * 0.09 if n.x + n.z > 0.0 else Vector3.ZERO)
-			if n.x + n.z < 0.0:
-				lo += n * 0.09
-			k.bx("n.giltb", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z, 0.012)
+	_jars(z, k)
 	# a foot of black stone to both sides
 	var foot := PackedVector2Array([Vector2(0, 0), Vector2(0.10, 0), Vector2(0.10, 0.26), Vector2(0.04, 0.32), Vector2(0, 0.32)])
 	for q: Array in [[Vector2(A, 24.5), Vector2(A, -A), Vector2(18.9, 0)], [Vector2(A, -A), Vector2(3.7, -A), Vector2(9, -18.9)], [Vector2(-3.7, -A), Vector2(-A, -A), Vector2(-9, -18.9)], [Vector2(-A, -A), Vector2(-A, -11.2), Vector2(-18.9, 0)], [Vector2(-A, -8.6), Vector2(-A, 24.5), Vector2(-18.9, 0)]]:
 		k.sweep("n.bas", PackedVector2Array([q[0], q[1]]), foot, 0.0, {"at": q[2]})
+
+
+# ------------------------------------------------------------------ those who belong here
+## Over the wheels, a band of small niches five high, with a jar in each: the scan has them. Every ninth, counted as one walks, is open, and those are cut in earnest.
+## The band stands out from the wall by as much as they are deep
+const JAR_X := [0.300, 0.919, 1.530, 2.140]              # where the scan's niches have their middles (metres, in its 2.4)
+const JAR_TOP := [5.000, 4.390, 3.769, 3.158, 2.600]     # and their heads, as the scan is laid here: moved up by JAR_UP, so that five of them fit
+const JAR_UP := 0.242
+const BAND := 0.225
+const LAMPS_KEPT := [[0, 11.03], [0, 28.44], [1, 5.16], [2, 3.60], [3, 4.62], [3, 26.22]]      # [which wall, how far along it]: the year is not over
+const CUP := [3, 19.63]                                   # and one who came home
+static func _jars(z: Node3D, k: Kit) -> void:
+	var uo := Vector2(0, JAR_UP)
+	var i := 0
+	var full := 0
+	var w := -1
+	for q: Array in [[Vector3(A, 0, 23.9), Vector3(A, 0, -A - BAND), Vector3.RIGHT], [Vector3(A + BAND, 0, -A), Vector3(3.9, 0, -A), Vector3.FORWARD], [Vector3(-3.9, 0, -A), Vector3(-A, 0, -A), Vector3.FORWARD],
+			[Vector3(-A, 0, -8.5), Vector3(-A, 0, 23.9), Vector3.LEFT]]:
+		w += 1
+		var a: Vector3 = q[0]
+		var n: Vector3 = q[2]
+		var ua := Vector3.UP.cross(n)      # (along the wall as one walks: the wheels on one's left)
+		var L := a.distance_to(q[1])
+		var u0 := a.dot(ua)
+		var cols: Array = []
+		for m in range(-12, 12):
+			for c: float in JAR_X:
+				var x := 2.4 * m + c - u0
+				if x > 0.20 and x < L - 0.20:
+					cols.append(x)
+		cols.sort()
+		var open: Array = [[], [], [], [], []]
+		for x: float in cols:
+			for r in 5:
+				if i % 9 == 8:
+					(open[r] as Array).append(x)
+				else:
+					full += 1
+				i += 1
+		k.push(Transform3D(Basis(ua, Vector3.UP, n), a))
+		var plain := func(x0: float, y0: float, x1: float, y1: float) -> void:
+			k.quad("n.nich", Vector3(x0, y0, BAND), Vector3(x1, y0, BAND), Vector3(x1, y1, BAND), Vector3(x0, y1, BAND), Vector3.BACK, uo)
+		var over := 5.050
+		for r in 5:
+			var top: float = JAR_TOP[r]
+			var y0 := top - 0.490
+			var y1 := top + 0.012
+			plain.call(0.0, y1, L, over)
+			var x0 := 0.0
+			for x: float in open[r]:
+				plain.call(x0, y0, x - 0.215, y1)
+				x0 = x + 0.215
+				_open_one(k, plain, x, top)
+				var at := Vector3(x, top - 0.478, 0.115)
+				for l: Array in LAMPS_KEPT:
+					if int(l[0]) == w and absf(float(l[1]) - x) < 0.25:
+						O.light_butter(k, at, 0.0, 1.5)
+						z.call("omni", k.xf * (at + Vector3(0, 0.21, 0.0)), Color(1.0, 0.68, 0.36), 0.62, 1.5, {"att": 0.9, "fog": 0.0, "spec": 0.1, "nogi": true, "far": 40.0})
+				if int(CUP[0]) == w and absf(float(CUP[1]) - x) < 0.25:
+					k.put(P.bowl(k, "n.lacr", 0.052), k.at(at + Vector3(0.03, 0, -0.01), 0.4))
+			plain.call(x0, y0, L, y1)
+			over = y0
+		plain.call(0.0, 2.0, L, over)
+		k.bx("n.lac", 0.0, 1.900, 0.0, L, 2.0, BAND + 0.018, 0.0, "ewn")
+		k.bx("n.giltb", 0.0, 1.985, BAND, L, 2.030, BAND + 0.034, 0.0, "ewn")
+		k.bx("n.lac", 0.0, 5.046, 0.0, L, 5.072, BAND + 0.018, 0.0, "ewn")
+		for e: Array in [[0.0, -1.0], [L, 1.0]]:      # (what one sees where it ends; at the corner the two of them close one another)
+			if (w == 0 and float(e[1]) > 0.0) or (w == 1 and float(e[1]) < 0.0):
+				continue
+			var x: float = e[0]
+			k.quad("n.cut", Vector3(x, 1.900, 0.0), Vector3(x, 1.900, BAND + 0.018), Vector3(x, 5.072, BAND + 0.018), Vector3(x, 5.072, 0.0), Vector3(float(e[1]), 0, 0))
+		k.pop()
+	assert(full == JARS, "the Keeper has counted %d jars, and there are %d" % [JARS, full])
+
+
+## an open niche where the scan has a full one: what is left of the stone round it, and a hollow as deep as the band
+static func _open_one(k: Kit, plain: Callable, x: float, top: float) -> void:
+	const HW := 0.186
+	const BACK := 0.012
+	var sill := top - 0.478
+	var rim := PackedVector2Array([Vector2(x - HW, sill)])
+	for j in 11:
+		var a := PI - PI * j / 10.0
+		rim.append(Vector2(x + cos(a) * HW, top - 0.171 + sin(a) * 0.171))
+	rim.append(Vector2(x + HW, sill))
+	var y1 := top + 0.012
+	plain.call(x - 0.215, sill - 0.012, x + 0.215, sill)
+	plain.call(x - 0.215, sill, x - HW, y1)
+	plain.call(x + HW, sill, x + 0.215, y1)
+	var back := PackedVector3Array()
+	for j in rim.size():
+		back.append(Vector3(rim[j].x, rim[j].y, BACK))
+		if j + 1 == rim.size():
+			break
+		var a := rim[j]
+		var b := rim[j + 1]
+		var d := (b - a).normalized()
+		k.quad("n.cut", Vector3(a.x, a.y, BAND), Vector3(b.x, b.y, BAND), Vector3(b.x, b.y, BACK), Vector3(a.x, a.y, BACK), Vector3(d.y, -d.x, 0))
+		if j > 0 and j < 11:
+			k.quad("n.nich", Vector3(a.x, a.y, BAND), Vector3(b.x, b.y, BAND), Vector3(b.x, y1, BAND), Vector3(a.x, y1, BAND), Vector3.BACK, Vector2(0, JAR_UP))
+	k.face("n.cut", back, Vector3.BACK)
+	k.quad("n.cut", Vector3(x - HW, sill, BACK), Vector3(x + HW, sill, BACK), Vector3(x + HW, sill, BAND), Vector3(x - HW, sill, BAND), Vector3.UP)
 
 
 # ------------------------------------------------------------------ the eight colours
@@ -399,7 +496,7 @@ static func _mask(z: Node3D, k: Kit, xf: Transform3D, name: String) -> void:
 	k.lathe_at("n.iron", Vector2(0, -1.10), PackedVector2Array([Vector2(0.10, 0.92), Vector2(0.10, 0.94), Vector2(0.034, 0.98), Vector2(0.030, 1.06)]), 14)
 	k.put(k.stands(Masks.mask(k, m, name, 0.62)), Transform3D(Basis(Vector3.RIGHT, 0.16), Vector3(0, 2.52, -0.72)))
 	k.pop()
-	z.call("omni", xf * Vector3(0, 1.30, -0.10), WARM, 4.6, 8.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.45, "spec": 0.3, "bias": 0.03, "blur": 1.4, "name": "L_" + name, "casts": Kit.STANDS, "far": 40.0})
+	z.call("omni", xf * Vector3(0, 1.30, -0.10), WARM, 4.6, 8.0, {"shadow": true, "cube": true, "att": 1.05, "fog": 0.45, "spec": 0.14, "bias": 0.03, "blur": 1.4, "name": "L_" + name, "casts": Kit.STANDS, "far": 40.0})
 
 
 # ------------------------------------------------------------------ taken
@@ -409,7 +506,13 @@ static func _taken(z: Node3D, k: Kit) -> void:
 	R.portrait(k, "h.poet", 1.9, 2.85)
 	k.pop()
 	k.put(P.tag(k), k.at(Vector3(0.95, 1.34, 0.05)))
+	var l0 := R.arm_lamp(k, Vector3(-1.32, 3.35, 0.02), 0.8)      # (somebody wishes him to be looked at)
 	k.pop()
+	_glim(z, wall_at("e", 25.25) * l0, 1.0)
+	k.push(k.at(Vector3(-A, 0.0, -12.45), -PI * 0.5))      # ... and at the corner by the alms bowl, on the inner wall, one more, for the bowl's sake
+	var l1 := R.arm_lamp(k, Vector3(0.0, 2.75, 0.02), 0.6)
+	k.pop()
+	_glim(z, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-A, 0.0, -12.45)) * l1, 0.8)
 	k.push(wall_at("e", 14.25))      # his chair
 	k.push(k.at(Vector3(0, 0, 0.42), PI * 0.5))
 	R.litter(k)

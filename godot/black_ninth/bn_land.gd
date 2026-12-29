@@ -5,7 +5,9 @@ extends RefCounted
 ##   ground(x, z)       how high the land is
 ##   stair_y(z), stair_x(z)   the way up through the gorge: the road, nine flights and eight landings, the forecourt
 ##   sky_line(dir)      how high the rim stands in that direction as seen from the house (radians): when the sun is up in the hollow
-##   near(z), far(z)    the two meshes, into the shell's zone
+##   near(z), far(z)    the meshes, into the shell's zone: the hill; the floor, the rim, and the white range behind it
+##   marks()            what feet and buckets have written on the floor: the road, the goats' ways, the ashes
+## The rim is a file (tools/make_rim.py: water has cut it out of a tableland).
 
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
@@ -29,10 +31,19 @@ const BLOCKS := [
 	[0.0, 11.0, 26.5, 37.5, -4.6],         # the temple
 	[39.0, 9.0, 12.5, 36.0, -3.0]]         # the rib of rock the course is cleft in
 
-# the rim as one sees it from the house: how high (degrees), all the way round from the south over the west; low in the north, where the sky has to be behind
-# the tower, and for a few degrees in the east, where the sun comes up
-const RIM := [[-180, 20.0], [-158, 23.0], [-132, 21.0], [-112, 23.5], [-90, 17.5], [-70, 20.5], [-50, 17.0], [-34, 13.0], [-21, 8.5], [-9, 6.2], [4, 7.6], [16, 11.5],
-	[30, 14.5], [46, 18.5], [62, 17.0], [71, 12.0], [77, 7.6], [81, 4.2], [85, 2.4], [89, 2.0], [93, 4.6], [99, 12.0], [109, 19.0], [126, 21.5], [146, 17.0], [164, 18.0], [180, 20.0]]
+# the road, from the last bend over the floor to the low place in the rim where the sun comes up. It is no straight road: it was laid where the tower has whoever
+# comes in sight for an hour (metres, x and z). In a stretch of `ROAD_W` it is trodden bare
+const ROAD := [[48.6, 268.0], [50.5, 281.0], [55.0, 297.0], [61.0, 316.0], [62.0, 338.0], [57.0, 362.0], [59.0, 390.0], [77.0, 424.0], [111.0, 456.0], [156.0, 480.0], [204.0, 492.0],
+	[262.0, 490.0], [330.0, 468.0], [404.0, 425.0], [480.0, 366.0], [566.0, 298.0], [664.0, 232.0], [776.0, 172.0], [900.0, 122.0], [1040.0, 84.0]]
+const ROAD_W := 4.0
+# where the goats go: up out of the river, along under the bluff and round the house's back to the kitchen's ash; and one over to the west, where there is grass
+const GOATS := [[[170.0, 190.0], [139.0, 176.0], [112.0, 170.0], [92.0, 158.0], [80.0, 140.0], [77.0, 122.0], [84.0, 100.0], [82.0, 78.0], [87.0, 56.0], [80.0, 30.0], [83.0, 6.0], [76.0, -20.0], [58.0, -44.0], [34.0, -66.0],
+	[6.0, -78.0], [-24.0, -74.0], [-50.0, -58.0], [-68.0, -34.0], [-74.0, -6.0], [-82.0, 22.0], [-79.0, 48.0], [-75.0, 66.0], [-73.0, 80.0]],
+	[[-74.0, 78.0], [-92.0, 92.0], [-104.0, 114.0], [-128.0, 122.0], [-160.0, 118.0], [-214.0, 136.0], [-300.0, 122.0]],
+	[[14.6, 133.2], [22.0, 130.6], [30.0, 130.9], [38.0, 133.4], [46.0, 132.4], [54.0, 131.0], [63.0, 127.6], [77.0, 122.0]],      # (and one to the straw)
+	[[-62.2, 84.4], [-64.6, 85.8], [-66.8, 91.0], [-72.0, 97.0], [-81.0, 98.0], [-92.0, 92.0]]]      # and the way the wood comes to the kitchen's door
+# ashes: where they fall, which way they run, how long and how wide the fan has got
+const ASHES := [[-60.8, 78.25, -1.0, 0.0, 26.0, 9.5]]
 
 static var _n := {}
 
@@ -138,14 +149,14 @@ static func ground(x: float, z: float, under := false) -> float:
 	if z > 36.5 and z < 60.0 and x > 25.0 and x < 64.0:
 		y = minf(y, lerpf(14.0, lerpf(5.6, 1.6, smoothstep(45.0, 50.0, x)), smoothstep(36.5, 42.4, z)))
 	# the shoulder the stair goes up by, and the ridge the road comes over
-	if z > 126.0 and z < 300.0:
+	if z > 126.0 and z < 330.0:
 		var sx := stair_x(z)
 		var sy := stair_y(z) - 0.35 * (1.0 - smoothstep(Z0 - 1.6, Z0 - 0.4, z))      # (under the stair it lies a little deeper; at its foot it does not)
 		var side := smoothstep(9.0, 15.0, x - sx)
 		var n1 := noise("rough", 21, 23.0, 5, true).get_noise_2d(x * 1.6, z * 1.6)
 		var bank := side * (0.1 + 1.3 * n1) * smoothstep(300.0, 210.0, z)      # (the lip on its east side; one looks out over it)
 		var fall := smoothstep(13.0, 46.0 + 8.0 * n1, x - sx)
-		var ends := 1.0 - smoothstep(263.0, 292.0, z)
+		var ends := 1.0 - smoothstep(262.0, 324.0, z)      # (the road goes down its nose: as steep as a loaded mule will, and no steeper)
 		if x > sx - 14.0:
 			y = maxf(y, lerpf(y, sy + bank, (1.0 - fall) * ends))
 		else:
@@ -176,58 +187,43 @@ static func bluff(x: float, z: float) -> float:
 
 
 # ------------------------------------------------------------------ the rim
-static func rim_deg(az: float) -> float:
-	az = wrapf(az, -180.0, 180.0)
-	for j in range(1, RIM.size()):
-		if az <= float(RIM[j][0]):
-			return lerpf(RIM[j - 1][1], RIM[j][1], smoothstep(0.0, 1.0, inverse_lerp(RIM[j - 1][0], RIM[j][0], az)))
-	return RIM[0][1]
+const RIM := "res://black_ninth/tex/rim.bin.gz"
+static var _rim := {}
 
 
-static func rim_r(az: float) -> float:
-	var a := deg_to_rad(az)
-	return 3450.0 + 520.0 * noise("rimr", 41, 0.9, 2).get_noise_2d(cos(a), sin(a)) + 900.0 * smoothstep(9.0, 3.0, rim_deg(az))
+## the file: {cols, rows, v: the corners column by column (north by east, from the floor outward; one column more than there are, to close it), a, b: its two
+## pictures, line: how high it stands as one sees it from the house, every half degree from the south over the west, far: and how far off}
+static func rim() -> Dictionary:
+	if _rim.is_empty():
+		var f := FileAccess.get_file_as_bytes(RIM)
+		if f.is_empty():
+			push_error("bn_land: no rim (tools/make_rim.py)")
+			return {"cols": 0, "rows": 0, "line": [0.0], "far": [3450.0]}
+		var b := f.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+		var e := b.find(10)
+		_rim = JSON.parse_string(b.slice(0, e).get_string_from_ascii())
+		var at := e + 1
+		at += (4 - at % 4) % 4
+		var n := (int(_rim["cols"]) + 1) * int(_rim["rows"]) * 12
+		_rim["v"] = b.slice(at, at + n).to_vector3_array()
+		at += n
+		for j in 2:
+			var im := Image.new()
+			im.load_png_from_buffer(b.slice(at, at + int(_rim["png"][j])))
+			at += int(_rim["png"][j])
+			im.generate_mipmaps()
+			_rim["ab"[j]] = ImageTexture.create_from_image(im)
+	return _rim
 
 
-static func walls(x: float, z: float) -> Array:
-	var r := Vector2(x, z).length()
-	var az := rad_to_deg(atan2(x, -z))
-	var rc := rim_r(az)
-	var hc := rc * tan(deg_to_rad(rim_deg(az))) + 40.0 - PLAIN
-	var rf := rc * 0.27
-	var s := (r - rf) / (rc - rf)
-	var y := plain(x, z)
-	if s <= 0.0:
-		return [y, 0.0, 0.0]
-	var n1 := noise("spur", 51, 1050.0, 5, true, 260.0).get_noise_2d(x, z) * 0.5 + 0.5
-	var n2 := noise("gully", 52, 300.0, 4, true, 60.0).get_noise_2d(x, z) * 0.5 + 0.5
-	var p := 0.12 * smoothstep(0.0, 0.34, s) * minf(1.0, s / 0.34) + 0.88 * pow(smoothstep(0.24, 1.0, s), 1.12)
-	if s > 1.0:
-		p = 1.0 - 0.75 * smoothstep(1.0, 1.42, s)
-	var up := smoothstep(0.16, 0.52, s) * (1.0 - 0.55 * smoothstep(0.82, 1.02, s))
-	var h := hc * p + hc * 0.42 * (n1 - 0.62) * up + minf(hc, 900.0) * 0.15 * (n2 - 0.55) * up
-	# beds of hard rock: cliffs of a hundred metres with slopes of rubble between
-	var bed := h / 118.0 + 0.35 * noise("tilt", 53, 2400.0, 2).get_noise_2d(x, z) + 0.00012 * x
-	var f := bed - floorf(bed)
-	h += 118.0 * (smoothstep(0.30, 0.78, f) - f) * 0.62 * smoothstep(0.2, 0.45, s)
-	return [y + maxf(h, 0.0), n1, s]
+static func _round(a: Array, dir: Vector3) -> float:
+	var t := fposmod((rad_to_deg(atan2(dir.x, -dir.z)) + 180.0) / 360.0, 1.0) * a.size() - 0.5
+	var j := int(floorf(t))
+	return lerpf(float(a[posmod(j, a.size())]), float(a[posmod(j + 1, a.size())]), t - floorf(t))
 
 
-static var _line := PackedFloat32Array()
 static func sky_line(dir: Vector3) -> float:
-	if _line.is_empty():
-		_line.resize(180)
-		for j in 180:
-			var a := deg_to_rad(2.0 * j - 180.0)
-			var m := 0.0
-			var r := 700.0
-			while r < 5200.0:
-				m = maxf(m, atan2(float(walls(sin(a) * r, -cos(a) * r)[0]) - 45.0, r))
-				r += 75.0
-			_line[j] = m
-	var t := fposmod((rad_to_deg(atan2(dir.x, -dir.z)) + 180.0) / 2.0, 180.0)
-	var j := int(t) % 180
-	return lerpf(_line[j], _line[(j + 1) % 180], t - floorf(t))
+	return deg_to_rad(_round(rim()["line"], dir))
 
 
 ## how much of the sun's disc stands over the rim
@@ -241,23 +237,61 @@ static func materials(m: RefCounted) -> void:
 		if (m.get("added") as Dictionary).has(id):      # (one land for the gorge and for the shell)
 			BnMats.again(m, id)
 			continue
+		var here := id == "land"
 		var s := ShaderMaterial.new()
-		s.shader = load(S + "bn_land.gdshader")
+		s.shader = load(S + ("bn_land.gdshader" if here else "bn_rim.gdshader"))
 		for q: Array in [["grass", "ground.puna"], ["scree", "rock.rubble.sturzstrom"], ["rock", "rock.basalt.flowbanded"], ["near", "rock.granite.tor"]]:
-			s.set_shader_parameter(str(q[0]) + "_a", m.call("tex", q[1], "albedo"))
-			s.set_shader_parameter(str(q[0]) + "_n", m.call("tex", q[1], "normal"))
+			if here or str(q[0]) != "rock":
+				s.set_shader_parameter(str(q[0]) + "_a", m.call("tex", q[1], "albedo"))
+			if here:
+				s.set_shader_parameter(str(q[0]) + "_n", m.call("tex", q[1], "normal"))
 		s.set_shader_parameter("snow_a", m.call("tex", "ground.snow.drift", "albedo"))
-		m.call("add", id, {"mat": s, "gi": Color(0.20, 0.17, 0.14), "cast": id == "land"})
+		if here:
+			var w := marks()
+			for j in 2:
+				s.set_shader_parameter(["marks_a", "marks_b"][j], w[j])
+				s.set_shader_parameter(["at_a", "at_b"][j], Vector4(MARKS[j][0], MARKS[j][1], 1.0 / (float(MARKS[j][2]) * float(MARKS[j][4])), 1.0 / (float(MARKS[j][3]) * float(MARKS[j][4]))))
+		else:
+			s.set_shader_parameter("rim_a", rim()["a"])
+			s.set_shader_parameter("rim_b", rim()["b"])
+		m.call("add", id, {"mat": s, "gi": Color(0.20, 0.17, 0.14), "cast": here})
 
 
 ## the sun has gone behind the rim, or not yet come over it: what the land needs to know of it (black_ninth.gd, after the sky has set its lamps)
 static func sun(m: Object, dir: Vector3, col: Color, e: float) -> void:
-	var az := rad_to_deg(atan2(dir.x, -dir.z))
+	var far_off := _round(rim()["far"], dir)
+	var line := Vector2(far_off * tan(sky_line(dir)) + 45.0, far_off)
 	for id: String in ["land", "land.far"]:
 		var s: ShaderMaterial = m.call("mat", id)
 		s.set_shader_parameter("sun_dir", dir)
 		s.set_shader_parameter("sun_col", Vector3(col.r, col.g, col.b) * e)
-		s.set_shader_parameter("rim", Vector2(rim_r(az) * tan(deg_to_rad(rim_deg(az))) + 40.0, rim_r(az)))
+		s.set_shader_parameter("rim", line)
+
+
+## the air that lies in the hollow: it has the colour of the sky just over the rim, a little less of it, and at night what the planet lends it (`look` is the
+## sky's: display colours, as its own shader mixes them; `shine` colour times strength)
+static func air(m: Object, look: Dictionary, over: float, to_sun: Vector3, sun_c: Color, to_planet: Vector3, shine: Color, hour := 12.0) -> void:
+	# (the hollow is a bowl: what is cold runs down into it all night and lies there till the sun is over the rim, and comes back at dusk)
+	var still := maxf(smoothstep(20.0, 25.5, hour) + smoothstep(8.8, 6.9, hour), 0.45 * smoothstep(16.2, 18.2, hour)) if hour > 12.0 else smoothstep(9.2, 7.0, hour)
+	var hor: Array = look["hor"]
+	var zen: Array = look["zen"]
+	var c := Color(lerpf(zen[0], hor[0], 0.41), lerpf(zen[1], hor[1], 0.41), lerpf(zen[2], hor[2], 0.41)).srgb_to_linear()
+	var l := c.get_luminance()
+	c = c.lerp(Color(l, l, l), 0.45 * over).lerp(Color(0.80 * l, 0.98 * l, 1.30 * l), 0.5 * (1.0 - over)) * AIR[0] + shine * float(AIR[1])
+	var by_sun := over > 0.02
+	var g := (sun_c if by_sun else shine) * float(AIR[2] if by_sun else AIR[3])
+	for id: String in ["land", "land.far"]:
+		var s: ShaderMaterial = m.call("mat", id)
+		s.set_shader_parameter("haze_col", Vector3(c.r, c.g, c.b))
+		s.set_shader_parameter("mist", Vector2(0.0008 + 0.0092 * clampf(still, 0.0, 1.0), 7.0))
+		s.set_shader_parameter("glow_dir", to_sun if by_sun else to_planet)
+		s.set_shader_parameter("glow_col", Vector3(g.r, g.g, g.b))
+	for id: String in ["yd.low", "yd.up", "gg.yard"]:      # (what the puddles mirror is as bright as the day)
+		if (m.get("added") as Dictionary).has(id):
+			(m.call("mat", id) as ShaderMaterial).set_shader_parameter("lum", c.get_luminance() * 2.0)
+
+
+const AIR := [0.80, 0.085, 0.055, 0.06]      # how much of the sky's colour, of the planet's light; and toward the sun, toward the planet
 
 
 static func _mesh(st: Array, name: String, key: String, z: Node3D) -> MeshInstance3D:
@@ -267,6 +301,10 @@ static func _mesh(st: Array, name: String, key: String, z: Node3D) -> MeshInstan
 	a[Mesh.ARRAY_NORMAL] = st[1]
 	a[Mesh.ARRAY_COLOR] = st[2]
 	a[Mesh.ARRAY_INDEX] = st[3]
+	return _lay(a, name, key, z)
+
+
+static func _lay(a: Array, name: String, key: String, z: Node3D) -> MeshInstance3D:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	var mi := MeshInstance3D.new()
@@ -348,26 +386,14 @@ static func patch(z: Node3D, name: String, x0: float, z0: float, x1: float, z1: 
 
 
 static func near(z: Node3D) -> void:
-	patch(z, "Hill", -186.0, -176.0, 186.0, 292.0, 1.8, func(x: float, zz: float) -> bool: return not hole(x, zz) and not in_gorge(x, zz), 0.6)
+	patch(z, "Hill", -186.0, -176.0, 186.0, 331.6, 1.8, func(x: float, zz: float) -> bool: return not hole(x, zz) and not in_gorge(x, zz), 0.6)
 
 
 static func far(z: Node3D) -> void:
-	var rs := PackedFloat32Array([150, 178, 210, 246, 288, 336, 392, 456, 530, 614, 706, 804, 906, 1008, 1108, 1204])
-	while rs[-1] < 4650.0:
-		rs.append(rs[-1] + 84.0)
-	rs.append_array([4900.0, 5250.0])
+	# the floor, out to where the rim's own sheet begins
+	var rs := PackedFloat32Array([150, 178, 210, 246, 288, 336, 392, 456, 530, 614, 706, 804, 906, 966])
 	var na := 760
 	var nr := rs.size()
-	var h := PackedFloat32Array()
-	var g := PackedFloat32Array()
-	h.resize(na * nr)
-	g.resize(na * nr)
-	for j in nr:
-		for i in na:
-			var a := TAU * i / na
-			var q := walls(sin(a) * rs[j], -cos(a) * rs[j])
-			h[j * na + i] = float(q[0]) - 0.25
-			g[j * na + i] = q[1]
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -377,30 +403,28 @@ static func far(z: Node3D) -> void:
 	for j in nr:
 		for i in na:
 			var a := TAU * i / na
-			var q := j * na + i
-			v[q] = Vector3(sin(a) * rs[j], h[q], -cos(a) * rs[j])
+			var x := sin(a) * rs[j]
+			var zz := -cos(a) * rs[j]
+			# (toward the rim it takes the height of the rim's own edge, stands a hand over it there, and only then goes under it: where it did not, a crack of sky ran along the foot of the mountains)
+			var y := plain(x, zz) - 0.25
+			if rs[j] > 700.0:
+				y = lerpf(y, _foot(a) + 0.3, smoothstep(700.0, 900.0, rs[j]))
+			v[j * na + i] = Vector3(x, y - (0.0 if j < nr - 1 else 1.6), zz)
+			c[j * na + i] = Color(1.0 - smoothstep(7.0, 12.0, absf(river(x, zz))), 0.12, 1.0, 1.0)
 	for j in nr:
 		for i in na:
-			var q := j * na + i
 			var du := v[j * na + (i + 1) % na] - v[j * na + (i + na - 1) % na]
-			var dv := v[mini(nr - 1, j + 1) * na + i] - v[maxi(0, j - 1) * na + i]
+			var dv := v[mini(nr - 2, j + 1) * na + i] - v[maxi(0, mini(nr - 2, j) - 1) * na + i]
 			var nn := du.cross(dv).normalized()
-			if nn.y < 0.0:
-				nn = -nn
-			n[q] = nn
-			var m := (h[j * na + (i + 3) % na] + h[j * na + (i + na - 3) % na] + h[mini(nr - 1, j + 2) * na + i] + h[maxi(0, j - 2) * na + i]) * 0.25
-			var open := clampf(1.0 - 0.0075 * (m - h[q]), 0.35, 1.0)
-			var y := h[q] - PLAIN
-			var cold := smoothstep(420.0, 1050.0, y + 260.0 * (nn.z) + 200.0 * (0.6 - g[q]))
-			var wash := 1.0 - smoothstep(7.0, 12.0, absf(river(v[q].x, v[q].z))) if rs[j] < 1100.0 else 0.0
-			c[q] = Color(wash, cold, 1.0 - smoothstep(140.0, 420.0, y), open)
+			n[j * na + i] = nn if nn.y > 0.0 else -nn
 	var t := PackedInt32Array()
 	for j in nr - 1:
 		for i in na:
 			var a := j * na + i
 			var b := j * na + (i + 1) % na
 			t.append_array([a, a + na, b, b, a + na, b + na])
-	_mesh([v, n, c, t], "Hollow", "land.far", z)
+	_mesh([v, n, c, t], "Floor", "land", z)
+	_rim_round(z)
 	# and beyond the low places a white range that has nothing to do with any of this
 	v = PackedVector3Array()
 	n = PackedVector3Array()
@@ -427,4 +451,136 @@ static func far(z: Node3D) -> void:
 		for i in 420:
 			var a := j * 421 + i
 			t.append_array([a, a + 421, a + 1, a + 1, a + 421, a + 422])
-	_mesh([v, n, c, t], "White", "land.far", z)
+	_mesh([v, n, c, t], "White", "land", z)
+
+
+## how high the rim's inner edge lies in a direction (0 north, clockwise)
+static func _foot(a: float) -> float:
+	var q := rim()
+	var n := int(q["cols"])
+	if n == 0:
+		return PLAIN
+	var t := fposmod(a / TAU + 0.5, 1.0) * n
+	var j := int(floorf(t))
+	var v: PackedVector3Array = q["v"]
+	return lerpf(v[j * int(q["rows"])].y, v[mini(j + 1, n) * int(q["rows"])].y, t - j)
+
+
+## the rim itself: twelve pieces, so that what is behind one is not drawn
+static func _rim_round(z: Node3D) -> void:
+	var q := rim()
+	var rows := int(q["rows"])
+	var cols := int(q["cols"])
+	if rows == 0:
+		return
+	var per := cols / 12
+	var t := PackedInt32Array()
+	for i in per:
+		for j in rows - 1:
+			var a := i * rows + j
+			t.append_array([a, a + 1, a + rows, a + rows, a + 1, a + rows + 1])
+	for k in 12:
+		var from := k * per * rows
+		var v: PackedVector3Array = (q["v"] as PackedVector3Array).slice(from, from + (per + 1) * rows)
+		var uv := PackedVector2Array()
+		uv.resize(v.size())
+		for i in per + 1:
+			for j in rows:
+				uv[i * rows + j] = Vector2(float(k * per + i) / cols, (float(j) / (rows - 1) * (float(q["h"]) - 1.0) + 0.5) / float(q["h"]))
+		var a := []
+		a.resize(Mesh.ARRAY_MAX)
+		a[Mesh.ARRAY_VERTEX] = v
+		a[Mesh.ARRAY_TEX_UV] = uv
+		a[Mesh.ARRAY_INDEX] = t
+		_lay(a, "Rim%02d" % k, "land.far", z)
+
+
+# ------------------------------------------------------------------ what is written on the floor
+# two pictures of it: near by, half a metre to a dot; and the whole floor to the south and east, a metre and a half (x0, z0, dots, dots, metres to a dot)
+const MARKS := [[-186.0, -176.0, 744, 1016, 0.5], [-440.0, -440.0, 1024, 1024, 1.5]]
+const WIDE := [6.0, 3.0]      # what a dot can say of how far the road is, and a path: metres
+
+
+## r how near the road, g how near a path (1 on it, 0 at WIDE), b ashes and what else is thrown out
+static func marks() -> Array:
+	var out := []
+	for q: Array in MARKS:
+		var w := int(q[2])
+		var h := int(q[3])
+		var b := PackedByteArray()
+		b.resize(w * h * 3)
+		_tread(b, q, smoothed(ROAD), WIDE[0], 0)
+		for g: Array in GOATS:
+			_tread(b, q, smoothed(g), WIDE[1], 1)
+		for a: Array in ASHES:
+			_strew(b, q, a)
+		var im := Image.create_from_data(w, h, false, Image.FORMAT_RGB8, b)
+		im.generate_mipmaps()
+		out.append(ImageTexture.create_from_image(im))
+	return out
+
+
+## a way through its points, rounded: a place every two metres or so
+static func smoothed(a: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for j in a.size() - 1:
+		var p0 := V(a[maxi(0, j - 1)][0], a[maxi(0, j - 1)][1])
+		var p1 := V(a[j][0], a[j][1])
+		var p2 := V(a[j + 1][0], a[j + 1][1])
+		var p3 := V(a[mini(a.size() - 1, j + 2)][0], a[mini(a.size() - 1, j + 2)][1])
+		var n := maxi(1, int(p1.distance_to(p2) / 2.0))
+		for i in n:
+			out.append(p1.cubic_interpolate(p2, p0, p3, float(i) / n))
+	out.append(V(a[-1][0], a[-1][1]))
+	return out
+
+
+static func _tread(b: PackedByteArray, q: Array, way: PackedVector2Array, wide: float, ch: int) -> void:
+	var st: float = q[4]
+	var w := int(q[2])
+	var h := int(q[3])
+	var wob := noise("tread", 91, 17.0, 2)
+	for j in way.size() - 1:
+		var a := (way[j] - V(q[0], q[1])) / st - V(0.5, 0.5)
+		var e := (way[j + 1] - V(q[0], q[1])) / st - V(0.5, 0.5)
+		var r := wide / st
+		var x0 := maxi(0, int(minf(a.x, e.x) - r))
+		var x1 := mini(w - 1, int(maxf(a.x, e.x) + r) + 1)
+		var y0 := maxi(0, int(minf(a.y, e.y) - r))
+		var y1 := mini(h - 1, int(maxf(a.y, e.y) + r) + 1)
+		if x0 > x1 or y0 > y1:
+			continue
+		var d := e - a
+		var l := maxf(d.length_squared(), 1e-6)
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				var p := V(x, y)
+				var t := clampf((p - a).dot(d) / l, 0.0, 1.0)
+				var k := 1.0 - (p - a - d * t).length() / r
+				if k > 0.0:
+					k = clampf(k + 0.05 * wob.get_noise_2d(float(q[0]) + x * st, float(q[1]) + y * st), 0.0, 1.0)
+					var at := (y * w + x) * 3 + ch
+					b[at] = maxi(b[at], int(k * 255.0))
+
+
+## a fan of what is thrown out: from its head downhill, wider as it goes, thin at its foot
+static func _strew(b: PackedByteArray, q: Array, f: Array) -> void:
+	var st: float = q[4]
+	var w := int(q[2])
+	var h := int(q[3])
+	var dir := V(f[2], f[3]).normalized()
+	var o := V(f[0], f[1])
+	var len: float = f[4]
+	var c := (o + dir * len * 0.5 - V(q[0], q[1])) / st
+	var r := int((len * 0.75 + float(f[5])) / st) + 2
+	var wob := noise("strew", 92, 3.4, 3)
+	for y in range(maxi(0, int(c.y) - r), mini(h - 1, int(c.y) + r) + 1):
+		for x in range(maxi(0, int(c.x) - r), mini(w - 1, int(c.x) + r) + 1):
+			var p := V(float(q[0]) + (x + 0.5) * st, float(q[1]) + (y + 0.5) * st) - o
+			var s := p.dot(dir) / len
+			var u := absf(p.dot(V(-dir.y, dir.x))) / (0.7 + float(f[5]) * pow(maxf(s, 0.0), 0.75))
+			var e := wob.get_noise_2d(p.x, p.y)
+			var k := smoothstep(-0.08, 0.02, s) * (1.0 - smoothstep(0.62, 1.05, s + 0.22 * e)) * (1.0 - smoothstep(0.55, 1.05, u + 0.30 * e))
+			var at := (y * w + x) * 3 + 2
+			b[at] = maxi(b[at], int(clampf(k, 0.0, 1.0) * 255.0))
+

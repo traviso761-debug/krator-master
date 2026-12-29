@@ -11,6 +11,7 @@ const P := preload("res://black_ninth/bn_props.gd")
 const Relics := preload("res://black_ninth/bn_relics.gd")
 const A := preload("res://black_ninth/bn_arms.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const Tread := preload("res://black_ninth/bn_tread.gd")
 
 # the Long Wall: (9.4, -16, 16, 0)
 const AX0 := 9.4
@@ -130,8 +131,13 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	var m: Object = z.get("mats")
 	var at := V(12.7, -8.0)
-	k.flat("f.boardk", rect(AX0, -16.0, AX1, 0.0), 0.0)
+	k.flat("f.board2", rect(AX0, -16.0, AX1, 0.0), 0.0)
 	k.sol_floor(rect(AX0, -16.0, AX1, 0.0), 0.0, 0.5)
+	# they go along the wall, and stop, and come back behind the bench; in the corners one could write
+	Tread.way(k, PackedVector2Array([V(9.4, -14.95), V(11.2, -14.6), V(14.0, -13.6), V(14.15, -9.0), V(14.05, -4.2), V(13.9, -1.0)]), 0.0, 1.15)
+	Tread.way(k, PackedVector2Array([V(10.9, -14.4), V(11.25, -11.0), V(11.2, -6.0), V(11.5, -2.6), V(13.6, -1.6)]), 0.0, 0.95)
+	for q: Array in [[AX1 - 0.06, -15.94, -1.1, 1.5], [AX1 - 0.06, -0.06, -1.2, -1.3], [AX0 + 0.06, -0.06, 1.4, -1.6]]:
+		Tread.corner(k, V(q[0], q[1]), q[2], q[3], 0.0)
 	k.wall("d.smoked", V(AX0, 0.0), V(AX0, -16.0), 0.5, 0.0, AH, [{"s": 14.95, "w": 1.6, "h": 2.6, "nosill": true}], {"at": at, "revkey": "n.lac"})
 	k.wall("d.smoked", V(AX0, -16.0), V(AX1, -16.0), 0.5, 0.0, AH, [], {"at": at})
 	k.wall("d.smoked", V(AX1, 0.0), V(AX0, 0.0), 0.5, 0.0, AH, [], {"at": at})
@@ -315,7 +321,7 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	O.light_butter(k, W(0.56, 0.0, -0.24), 0.0, 1.5)
 	k.pop()
 	k.pop()
-	z.call("omni", W(12.80, 1.05, -8.46), Color(1.0, 0.74, 0.46), 1.0, 5.0, {"spec": 0.08, "fog": 0.2})
+	z.call("omni", W(12.80, 1.05, -8.46), Color(1.0, 0.74, 0.46), 1.5, 6.5, {"spec": 0.08, "fog": 0.2})
 	for q: Array in [[11.75, -8.6, 0.2], [11.72, -6.9, -0.1]]:
 		k.put(stool(k), k.at(W(q[0], 0.0, q[1]), q[2]))
 	_grindstone(z, k, W(12.6, 0.0, -3.1))

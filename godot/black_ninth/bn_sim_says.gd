@@ -144,6 +144,7 @@ const LINES := {
 	"abbot.fore": ["“Mind the wet step,” he says. “Somebody has been sweeping.”", "“It is a long way up,” he says, “and then it is a long way down. People only ever ask me about the first one.”"],
 	"abbot.yard": ["“From the left to the right,” he says. “In this house.”"],
 	"abbot.kora": ["“It blows back,” he says. “One should not blame the wind. It has only the one job.”"],
+	"abbot.wheel": ["“One sees it better from farther away,” he says. “It is the same with most people.”"],
 	"abbot.larch": ["“It drops them when it likes,” he says, about the needles. “I have asked.”"],
 	"abbot.sweep": ["“They walk on it all day,” he says. “I should be out of work if they flew. They are getting better at it, too.”"],
 	"abbot.d.": ["“They will be sore tomorrow,” he says, and sweeps the sand level. “It is how one knows that it was them.”"],
@@ -348,7 +349,7 @@ static func _line(sim: Object, c: Dictionary) -> String:
 	var goes := bool((c.get("cp", {}) as Dictionary).get("moving", false))
 	if c.has("masked"):
 		if on == "s9.round" and goes:
-			var n := int((t - float(c["t1"])) * float(sim.get("walk_m_min")) / 31.0)      # (31 m once round)
+			var n := int((t - float(c["t1"])) * float(sim.get("walk_m_min")) / 34.0)      # (34 m once round)
 			return _of(c, sim, ["abbot.round"]).replace("{nth}", ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth"][clampi(n, 0, 8)])
 		return _of(c, sim, ["turning"] if act == "PRESIDE" and on == "before" and h > 19.4 else ["abbot.masked"])
 	if c.has("as"):

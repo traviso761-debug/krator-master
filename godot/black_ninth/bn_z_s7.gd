@@ -20,7 +20,8 @@ const KEYS := ["flame", "g.oil", "g.ember", "h.veil", "h.black", "h.violet", "k.
 const HALF := 8.2
 const H := 6.9
 const COLX := 4.25
-const COLZ := [-2.2, 5.0]
+const COLZ := [-2.2, 6.4]                    # the columns; the two in the south stand under the beams that go north, so that nothing stands before whoever comes up the ladder
+const BEAMZ := [-2.2, 5.0]                   # the beams across
 const MID := Vector2(0.0, 1.4)               # the middle of the hall: the white room's disc is over it
 const VZ := -2.65                            # the veil
 const VX := -6.9                             # ... and where it ends
@@ -93,7 +94,13 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "h.veil", "h.veil7", {"size": Vector2(3.3, VH), "tint": Vector3(0.010, 0.006, 0.017), "back": 230.0, "sway": 0.15, "gusts": 1.0, "sheen": 2.6, "edge_w": 0.0})
 	BnMats.variant(m, "h.veil", "h.veil7w", {"size": Vector2(1.5, VH), "tint": Vector3(0.010, 0.006, 0.017), "back": 230.0, "sway": 0.34, "gusts": 1.4, "sheen": 2.6, "edge_w": 0.0})
 	BnMats.variant(m, "h.veil", "h.white7", {"size": Vector2(0.9, 2.7), "tint": Vector3(0.62, 0.60, 0.56), "back": 0.9, "sway": 0.20, "gusts": 1.2, "sheen": 0.3, "edge_w": 0.0})
-	BnMats.variant(m, "f.temple", "f.storm", {"slab": Vector2(1.1, 1.1), "tint": Vector3(0.30, 0.27, 0.36), "joint_col": Vector3(0.16, 0.06, 0.30), "worn": 0.0, "pools": 0.55})
+	# where they go: from the hatch to the cushions, and to the door of honour; from the panel along the wall to the corner of the veil; and a few from the cushions straight to that corner
+	var way: Array = []
+	for q: Array in [[[5.6, 5.45], [5.1, 4.55], [2.9, 3.7]], [[6.0, 4.9], [6.8, 3.2], [7.4, 1.4]], [[-7.7, 7.9], [-7.2, 6.6], [-6.95, 3.6], [-7.3, 0.4], [-7.45, -2.7], [-7.25, -4.1], [-7.6, -5.6]], [[-3.0, 1.0], [-6.1, -0.3], [-7.4, -2.0]]]:
+		for j in q.size():
+			way.append(Vector4(q[j][0], q[j][1], 1.0 if j == q.size() - 1 else 0.0, 0.38))
+	BnMats.variant(m, "f.temple", "f.storm", {"slab": Vector2(1.1, 1.1), "tint": Vector3(0.30, 0.27, 0.36), "joint_col": Vector3(0.16, 0.06, 0.30), "pools": 0.55,
+		"worn": PackedVector4Array(way), "worn_n": way.size(), "worn_k": 0.8, "worn_rag": 0.25, "worn_to": Vector2(1.7, 0.30), "worn_c": Vector3(0.030, 0.027, 0.034)})
 	BnMats.variant(m, "c.rug", "c.rug7", {"tint": Vector3(0.20, 0.11, 0.34)})
 
 
@@ -273,7 +280,7 @@ static func _over(k: Kit) -> void:
 	# the flat of it: painted night, between beams
 	for r: PackedVector2Array in [rect(-8.3, -8.3, -0.9, -2.45), rect(0.9, -8.3, 8.3, -2.45), rect(-0.9, -8.3, 0.9, -7.5), rect(-0.9, -2.9, 0.9, -2.45), rect(-8.3, 5.25, 8.3, 8.3), rect(-8.3, -2.45, -4.5, 5.25), rect(4.5, -2.45, 8.3, 5.25)]:
 		k.flat("n.night", r, H, false)
-	for zz: float in COLZ:
+	for zz: float in BEAMZ:
 		O.beam(k, V(-HALF, zz), V(HALF, zz), H + 0.001, 0.54, 0.50, {"hue": "violet", "bay": 2.05})
 	for x: float in [-COLX, COLX]:
 		O.beam(k, V(x, -HALF), V(x, HALF), H - 0.012, 0.52, 0.50, {"hue": "violet", "bay": 2.05})
@@ -293,7 +300,7 @@ static func _over(k: Kit) -> void:
 	var col := O.column(k, 6.38, 0.33, {"a": "tab.violet", "b": "tab.black", "collar": "col.violet", "span": 2.5})
 	for x: float in [-COLX, COLX]:
 		for zz: float in COLZ:
-			k.put(col, k.at(W(x, 0, zz)))
+			k.put(col, k.at(W(x, 0, zz), PI * 0.5 if zz > 0.0 else 0.0))      # (its brackets lie along the beam it carries)
 			k.sol_cyl(W(x, 0, zz), 0.46, 6.0)
 
 
@@ -360,11 +367,56 @@ static func _petition(z: Node3D, k: Kit) -> void:
 		return true, {"kind": "use", "reach": 2.0, "id": "ask", "toward": W(0, 2.6, VZ), "box": [-0.85, 0.0, 1.6, 0.85, 0.52, 3.2]})
 	# black banners with the Song on them, between the beams, on the two side walls
 	var m: RefCounted = z.get("mats")
-	for q: Array in [[W(-HALF + 0.085, 5.55, 3.9), PI * 0.5], [W(-HALF + 0.085, 5.55, -1.1), PI * 0.5], [W(HALF - 0.085, 5.55, 3.9), -PI * 0.5], [W(HALF - 0.085, 5.55, -1.1), -PI * 0.5], [W(-6.4, 5.55, HALF - 0.085), PI], [W(6.35, 5.55, HALF - 0.085), PI]]:
-		O.hanging(k, m, "h.black", 0.95, 4.0, {"p": q[0], "yaw": q[1]})
+	for q: Array in [[W(-HALF + 0.085, 5.55, 3.9), PI * 0.5, 0.0], [W(-HALF + 0.085, 5.55, -1.1), PI * 0.5, 5.0], [W(HALF - 0.085, 5.55, 3.9), -PI * 0.5, 7.0], [W(HALF - 0.085, 5.55, -1.1), -PI * 0.5, 2.0], [W(-6.4, 5.55, HALF - 0.085), PI, 4.0], [W(6.35, 5.55, HALF - 0.085), PI, 1.0]]:
+		O.hanging(k, m, "h.black", 0.95, 4.0, {"p": q[0], "yaw": q[1], "mat": {"strip": q[2], "own_k": 0.0}})      # (each its own verse)
 
 
 # ------------------------------------------------------------------ T10: the door of honour
+## A leaf of it, hinged at x 0 and running to +x, both its faces alike: from the Sultan's summer house, and nothing on it is painted. Gilt stiles and rails as thick as a finger; below and above, in
+## steps, a lozenge round a wheel; between them a cusped arch on two thin columns, and behind the arch stars cut out of one plate, with violet behind them
+static func _leaf(q: Kit, w: float, h: float) -> void:
+	var a := 0.088
+	var f := w - 2.0 * a      # a field's width
+	var steps := func(r: float, n: int) -> PackedVector2Array:
+		var o := PackedVector2Array()
+		for c in 4:
+			for j in n:
+				var e := r * (n - j) / n
+				var g := r * j / n
+				for v: Vector2 in [V(e, g), V(e, r * (j + 1) / n)]:
+					var t := v
+					for _i in c:
+						t = V(-t.y, t.x)
+					o.append(t)
+		return o
+	q.bx("n.lac", 0.0, 0.0, -0.024, w, h, 0.024, 0.004)
+	for s: float in [1.0, -1.0]:
+		q.push(Transform3D.IDENTITY if s > 0.0 else Transform3D(Basis(Vector3.UP, PI), W(w, 0, 0)))
+		for x: float in [0.0, w - a]:
+			q.bx("n.gilt", x, 0.0, 0.024, x + a, h, 0.046, 0.007, "n")
+		for y: Array in [[0.0, 0.13], [0.72, 0.81], [2.02, 2.11], [h - 0.10, h]]:
+			q.bx("n.gilt", a, y[0], 0.024, w - a, y[1], 0.046, 0.007, "new")
+			for j in 3:
+				q.put(O._stud(q), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.62), W(a + f * (j + 0.5) / 3.0, (float(y[0]) + float(y[1])) * 0.5, 0.045)))
+		for c: Array in [[0.13, 0.72], [2.11, h - 0.10]]:
+			var y: float = (float(c[0]) + float(c[1])) * 0.5
+			q.quad("n.mgilt", W(a, c[0], 0.0264), W(w - a, c[0], 0.0264), W(w - a, c[1], 0.0264), W(a, c[1], 0.0264), Vector3.BACK)
+			q.push(Transform3D(Basis.IDENTITY, W(w * 0.5, y, 0.0)))
+			for l: Array in [["n.lac", 0.288, 0.024, 0.032], ["n.gilt", 0.262, 0.030, 0.042], ["l.violet", 0.196, 0.040, 0.0445], ["n.gilt", 0.150, 0.042, 0.052]]:
+				O.slab(q, l[0], steps.call(l[1], 5 if float(l[1]) > 0.2 else 3), l[2], l[3])
+			q.put(O.boss(q, 0.17), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.50), W(0, 0, 0.050)))
+			q.pop()
+		q.quad("l.violet", W(a, 0.81, 0.0264), W(w - a, 0.81, 0.0264), W(w - a, 2.02, 0.0264), W(a, 2.02, 0.0264), Vector3.BACK)
+		q.quad("x.starg", W(a, 0.81, 0.0330), W(w - a, 0.81, 0.0330), W(w - a, 2.02, 0.0330), W(a, 2.02, 0.0330), Vector3.BACK)
+		q.push(Transform3D(Basis.IDENTITY, W(w * 0.5, 0.81, 0.0440)))
+		O.cusped(q, "n.gilt", f, 1.21, {"spring": 0.72, "rise": 0.38, "foils": 9, "t": 0.018, "line": "n.gilt2", "lw": 0.007})
+		q.pop()
+		for x: float in [a + 0.020, w - a - 0.020]:
+			q.lathe_at("n.gilt2", V(x, 0.036), PackedVector2Array([V(0.022, 0.81), V(0.022, 0.85), V(0.012, 0.88), V(0.011, 1.46), V(0.018, 1.49), V(0.021, 1.54)]), 10)
+		q.put(O.pull(q), Transform3D(Basis.IDENTITY, W(w - 0.080 if s > 0.0 else 0.080, 1.12, 0.044)))
+		q.pop()
+
+
 static func _honour(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	var g := Transform3D(Basis(Vector3.UP, -PI * 0.5), W(HALF, 0, DOOR))      # its own axes: +z into the room, x along the wall
@@ -396,7 +448,7 @@ static func _honour(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.put(P.width(k, "white7", "h.white7", 0.96, 2.72, 3.0), k.at(W(s * 0.42, 2.78, -2.42 + 0.04 * s)))
 	k.pop()
-	P.gates(z, "Honour", g * Transform3D(Basis.IDENTITY, W(0, 0.0, -0.20)), 1.64, 2.86, {"hue": "gold", "near": 1.7, "rest": [0.26, 0.0], "full": 1.45, "speed": 0.55, "sound": 0.5})
+	P.gates(z, "Honour", g * Transform3D(Basis.IDENTITY, W(0, 0.0, -0.20)), 1.64, 2.86, {"hue": "gold", "leaf": _leaf, "near": 1.7, "rest": [0.26, 0.0], "full": 1.45, "speed": 0.55, "sound": 0.5})
 	# paid: a board with a rail is run out under the sill
 	var b := Kit.new()
 	b.bx("n.plank", -0.80, -0.06, -1.62, 0.80, 0.0, 0.0, 0.006)
@@ -430,6 +482,16 @@ static func _honour(z: Node3D, k: Kit) -> void:
 			host.call("haul_in", z.get("id"), [g * W(0.1, -9.9, -d - 1.2), g * W(0.3, -9.7, -d - 0.6), land], 3.4, {"dark": 1.0, "then": func() -> void:
 				host.call("toast", "A net", "There were eleven hats in it.\n\nA man with a long hook has drawn one in at a window, put one down on the boards, and gone back to sleep. He has done it before. He did not take off his blanket.", 10.0)})})
 		, {"when": func() -> bool: return not bool(host.call("paid", "violet")) and not host.call("has", "seat.honour"), "again": true})
+	# for whoever comes up the ladder: a wick on a bracket, and a gilt plate behind it as large as his face
+	k.push(k.at(W(HALF, 0.0, 5.2), -PI * 0.5))
+	k.bx("n.lac", -0.17, 1.50, 0.0, 0.17, 1.530, 0.26, 0.006, "n")
+	k.bx("n.giltb", -0.17, 1.508, 0.26, 0.17, 1.522, 0.264, 0.0, "nb")
+	k.bx("n.lac", -0.018, 1.44, 0.0, 0.018, 1.50, 0.18, 0.004, "nt")
+	k.lathe_z("n.gilt2", W(0, 1.86, 0.0), 0.185, 0.016, 32)
+	k.lathe_z("n.lac", W(0, 1.86, 0.0), 0.205, 0.008, 32)
+	O.light_butter(k, W(0, 1.530, 0.13), 0.0, 1.5)
+	k.pop()
+	z.call("omni", W(HALF - 0.32, 1.95, 5.2), FIRE, 1.15, 5.0, {"shadow": true, "fog": 0.15, "spec": 0.10, "att": 1.0, "casts": Kit.STANDS, "name": "ByTheHatch"})
 	P.hook(z, k, W(HALF - 0.05, 1.62, 3.05), -PI * 0.5, "violet", "Outside, below the sill, somebody runs out a board, and a rail with it. The door of honour is a door.")
 
 
@@ -520,8 +582,10 @@ static func _behind(z: Node3D, k: Kit) -> void:
 				p.bx("n.iron", s * 0.20 - 0.008, 0.13, -0.24, s * 0.20 + 0.008, 0.62, 0.16, 0.002)
 				p.bx("n.iron", s * 0.15 - 0.02, 0.0, -0.20, s * 0.15 + 0.02, 0.10, 0.12, 0.002)
 			p.bx("n.iron", -0.20, 0.13, -0.24, 0.20, 0.66, -0.225, 0.002)
+			for s: float in [-1.0, 1.0]:      # (bright inside, so that nothing of it is lost)
+				p.quad("n.gilt2", W(s * 0.1890, 0.135, -0.222), W(s * 0.1890, 0.135, 0.158), W(s * 0.1890, 0.615, 0.158), W(s * 0.1890, 0.615, -0.222), W(-s, 0, 0))
 			p.bx("n.iron", -0.22, 0.62, -0.26, 0.22, 0.64, 0.18, 0.004)
-			p.bx("n.gilt", -0.17, 0.15, -0.224, 0.17, 0.60, -0.215, 0.0)
+			p.bx("n.gilt2", -0.185, 0.14, -0.224, 0.185, 0.612, -0.215, 0.0)
 			p.lathe("n.brz", PackedVector2Array([V(0.0, 0.13), V(0.085, 0.13), V(0.09, 0.22), V(0.05, 0.27), V(0.02, 0.29)]), 14)
 			k.shadeless("footlight")
 		k.put("footlight", k.at(W(x, 0, -6.45)))
@@ -529,6 +593,7 @@ static func _behind(z: Node3D, k: Kit) -> void:
 		k.sol_box(x - 0.2, 0.0, -6.7, x + 0.2, 0.62, -6.28)
 		k.bx("n.white", x - 0.34, 0.001, -6.10, x + 0.34, 0.003, -6.085, 0.0, "b")
 		k.bx("n.white", x + 0.33, 0.001, -6.60, x + 0.345, 0.003, -6.10, 0.0, "b")
+		z.call("omni", W(x, 0.44, -6.35), Color(1.0, 0.80, 0.56), 0.30, 1.3, {"shadow": false, "fog": 0.0, "spec": 0.20, "att": 1.0, "nogi": true})
 		z.call("spot", W(x, 0.50, -6.36), W(x, 2.55, VZ), Color(1.0, 0.86, 0.72), 16.0, 6.4, 44.0, {"shadow": true, "att": 0.35, "fog": 0.05, "spec": 0.05, "edge": 0.55, "bias": 0.02})
 	z.call("use", W(0.0, 0.7, -6.0), "Hold a hand before the lamp", func(_c: Dictionary) -> bool:
 		host.call("toast", "On the veil", "A black hand, four metres across, closes on the horns of the one in the middle.\n\nFrom the far side of the silk, somebody who had been about to ask for something can be heard to go down a ladder.", 8.0)
@@ -681,7 +746,7 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", W(0.55, 7.25, -6.0), W(-4.6, 2.5, -7.55), Color(1.0, 0.98, 0.95), 8.0, 13.0, 33.0, {"shadow": true, "att": 0.4, "fog": 0.5, "spec": 0.15, "edge": 0.5, "bias": 0.02, "name": "FromAbove"})
 	z.call("omni", W(-7.4, 2.7, -5.6), Color(1.0, 0.97, 0.92), 0.85, 4.2, {"fog": 0.1, "spec": 0.05, "att": 0.9})
 	# the bait: the gilt door has a lamp of its own, and there is light behind it
-	z.call("spot", W(5.4, 5.6, DOOR), W(HALF, 1.7, DOOR), Color(1.0, 0.82, 0.56), 5.0, 6.4, 34.0, {"shadow": true, "att": 0.5, "fog": 0.15, "spec": 0.0, "edge": 0.6})
+	z.call("spot", W(5.5, 5.0, DOOR + 2.1), W(HALF, 1.65, DOOR), Color(1.0, 0.83, 0.58), 5.4, 6.4, 33.0, {"shadow": true, "att": 0.5, "fog": 0.15, "spec": 0.0, "edge": 0.6})
 	z.call("omni", W(HALF + 1.7, 2.3, DOOR), Color(0.82, 0.90, 1.0), 1.5, 3.2, {"fog": 0.3, "spec": 0.2, "att": 0.9})
 	# from below, what little light the sleepers have
 	z.call("lights_too", z.call("omni", W(5.6, -0.8, 6.2), Color(0.45, 0.60, 1.0), 0.7, 2.4, {"fog": 0.2, "spec": 0.1, "att": 1.0}), ["s6"])      # (the shaft it hangs in is the sleepers')

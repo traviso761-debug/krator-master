@@ -11,6 +11,11 @@ uniform vec3 hub;
 uniform float rad = 2.7;
 uniform float turn = 0.0;          // how far it has turned: the wheel's own `up` leans to the left of it, as seen from the hall
 uniform float flame = 0.05;        // how wide the flame is: how soft the edges
+uniform float nave = 0.125;        // the wheel, in measures of its rim: the hub, half a spoke, half the sword and how far out it reaches, where the rim begins
+uniform float spoke = 0.045;
+uniform float iron = 0.040;
+uniform float point = 1.27;
+uniform float rim = 0.80;
 uniform vec3 lo = vec3(-1.0);
 uniform vec3 hi = vec3(1.0);
 uniform vec3 col = vec3(1.0, 0.80, 0.50);
@@ -35,17 +40,16 @@ float vn(vec3 p) {
 // how much of the flame one sees through the wheel at p (its own axes, the rim at 1), a flame that looks s wide there
 float open(vec2 p, float s) {
 	float r = length(p);
-	float m = smoothstep(-s, s, r - 0.125);
-	m *= 1.0 - smoothstep(-s, s, r - 0.80) * (1.0 - smoothstep(-s, s, r - 1.0));
-	// the eight, each at the middle of its eighth: broader about the middle of its length
+	float m = smoothstep(-s, s, r - nave);
+	m *= 1.0 - smoothstep(-s, s, r - rim) * (1.0 - smoothstep(-s, s, r - 1.0));
+	// the eight, each at the middle of its eighth
 	float a = atan(p.y, p.x) / 0.7853982;
 	float f = (fract(a) - 0.5) * 0.7853982;
-	float w = 0.034 + 0.026 * exp(-pow((r - 0.60) / 0.12, 2.0));
-	float blade = smoothstep(-s, s, abs(r * sin(f)) - w);
-	m *= mix(blade, 1.0, smoothstep(0.80, 0.84, r));
+	float blade = smoothstep(-s, s, abs(r * sin(f)) - spoke);
+	m *= mix(blade, 1.0, step(rim, r));
 	// the ninth, along its own upright
-	float sw = smoothstep(-s, s, abs(p.x) - 0.040);
-	return m * mix(sw, 1.0, smoothstep(1.24, 1.30, abs(p.y)));
+	float sw = smoothstep(-s, s, abs(p.x) - iron);
+	return m * mix(sw, 1.0, smoothstep(point - 0.03, point + 0.03, abs(p.y)));
 }
 
 void vertex() {
@@ -93,7 +97,7 @@ void fragment() {
 			vec2 q = (fire.xy + l.xy * w - hub.xy) / rad;
 			q = vec2(c * q.x + s * q.y, -s * q.x + c * q.y);
 			float r = length(l);
-			float m = open(q, flame * (1.0 - w) / rad + 0.004);
+			float m = open(q, flame * (1.0 - w) / rad + 0.002);
 			for (int i = 0; i < 4; i++) {      // what the columns keep from it
 				vec2 u = vec2(post[i].x, post[i].y) - vec2(fire.x, fire.z);
 				vec2 e = vec2(abs(l.x), l.z);

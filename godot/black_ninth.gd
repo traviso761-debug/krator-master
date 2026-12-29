@@ -214,6 +214,10 @@ func _after_sky() -> void:
 	var sh: DirectionalLight3D = sky.shine
 	sh.visible = bool(sp.get("shine", not (pane or door))) and KFxSwitch.on("bn_shine")
 	sh.shadow_enabled = gone
+	# the planet is a warm grey thing and its light a cold one; as blue as the sky has it, the black house was denim all night
+	sh.light_color = _paler(sh.light_color, 0.6)
+	if zones.has("shell"):
+		Land.air(mats, sky.look_now, over, dir, sky.sun.light_color * sky.sun.light_energy, sky.state["giantDir"], sh.light_color * sh.light_energy, sky.hour)
 	if sh.visible and sh.directional_shadow_max_distance != sky.sun.directional_shadow_max_distance:
 		for q: String in ["directional_shadow_mode", "directional_shadow_max_distance", "shadow_bias", "shadow_normal_bias", "directional_shadow_split_1", "directional_shadow_blend_splits"]:
 			sh.set(q, sky.sun.get(q))
@@ -227,6 +231,12 @@ func _after_sky() -> void:
 	else:
 		env.tonemap_exposure = float(_env["exp"]) * (1.0 if door else env.tonemap_exposure)
 		env.ambient_light_energy *= float(_env["ambe"])      # (it does not reach the room: a box of bounced light that is `interior` keeps it out)
+		env.ambient_light_color = _paler(env.ambient_light_color, 0.6 * float(sky.look_now["night"]))
+	# the air close by is there for the lamps to stand in. By day it is dry and nothing hangs in it: ninety metres of it, white with the noon sun, stood before
+	# the black house and it was the colour of sand
+	if not pane and not door:
+		env.volumetric_fog_density *= lerpf(1.0, 0.30, over)
+		sky.sun.light_volumetric_fog_energy = 0.35
 	# the haze in the hollow is lit by whatever lights the hollow: with the sun behind the rim that is the blue overhead, and not the sunset, which is happening to
 	# somebody else (left as the sky has it, all four walls of the place were one orange fog). The air is thin up here, and dry
 	var hz: Color = env.fog_light_color
@@ -234,6 +244,11 @@ func _after_sky() -> void:
 	env.fog_light_color = hz.lerp(Color(0.60 * hl, 0.80 * hl, 1.20 * hl), 0.92 * (1.0 - over))
 	env.fog_sun_scatter *= over
 	env.fog_density *= 0.62
+
+
+static func _paler(c: Color, k: float) -> Color:
+	var l := c.get_luminance()
+	return c.lerp(Color(l, l, l, c.a), k)
 
 
 ## what is drawn beside the zone one is in: those it sees, and those that can be seen from a door or a window only while one is near it (BnPlan.JOINTS); and in the
@@ -381,6 +396,50 @@ func _process(dt: float) -> void:
 	super._process(dt)
 
 
+## WHOEVER LOOKS INTO A GLASS HERE SEES SOMEBODY: a pilgrim with the black strip about the neck, who stands where one's own shadow stands and walks and bows as it does, on a
+## layer (Glass.HIM) that only the glasses' own cameras draw. He is there in the zones whose meta `glass` says so: true, or a Callable that is asked
+var _him: MultiMeshInstance3D = null
+func _tick_own(dt: float) -> void:
+	super._tick_own(dt)
+	if _own == null:
+		return
+	var z: Node3D = zones.get(active)
+	var q: Variant = z.get_meta("glass", false) if z != null else false
+	var on: bool = _own.visible and (bool((q as Callable).call()) if q is Callable else bool(q))
+	if on and _him == null:
+		_him = _looker()
+	if _him != null:
+		_him.visible = on
+		if on:
+			_him.transform = _own_lies[1]
+			_him.multimesh.set_instance_custom_data(0, _own_how)
+
+
+func _looker() -> MultiMeshInstance3D:
+	const HIM := 1 << 20
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = (load(DIR + "bn_folk.gd") as GDScript).call("form", "bnlooker", 1, 1, mats)
+	mm.custom_aabb = Folk.REACH
+	mm.instance_count = 1
+	mm.set_instance_transform(0, Transform3D.IDENTITY)
+	mm.set_instance_color(0, Color.WHITE)
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "WhoeverLooks"
+	mi.multimesh = mm
+	mi.layers = HIM
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	add_child(mi)
+	for id: String in zones:
+		if (zones[id] as Node3D).has_meta("glass"):
+			for l: Light3D in (zones[id] as Node3D).get("lamps"):
+				l.light_cull_mask |= HIM
+	return mi
+
+
 func _tick_body(dt: float) -> void:
 	super._tick_body(dt)
 	dark = move_toward(dark, _dark_to, dt * 1.7)
@@ -437,6 +496,12 @@ func _build_sim() -> void:
 		folk = (load(DIR + "bn_folk.gd") as GDScript).new()
 		folk.call("setup", sim, self, mats, 0xFFFFF)
 		add_child(folk)
+		if KFxSwitch.on("sn_own"):      # (one's own shadow, a pilgrim's: sanctum.gd, _tick_own)
+			(folk.get_script() as GDScript).call("form", "bnlooker", 1, 0, mats)
+			_own = Folk.shade("bnlooker", 1, mats, 0xFFFFF)
+			_own.name = "Own"
+			_own_lies = [_own, Transform3D(Basis(), Vector3(0, -9000, 0)), Color()]
+			add_child(_own)
 	for id: String in zones:      # (what they keep their things in, and what is not there while they are out)
 		(zones[id] as Node3D).call("stores")
 	stage = (load(DIR + "bn_sim_stage.gd") as GDScript).new()
@@ -509,8 +574,8 @@ func do_low(k := 8.0) -> void:
 	if zones.has("deep"):
 		var ring := ((zones["deep"] as Node3D).get_meta("deep") as Dictionary)["ring"] as Node3D
 		ring.set("turn", -TAU / 9.0 * k)
-		ring.set("speed", 0.0)      # (and there it stays: while a picture is made ready it would go on by half a socket)
-		ring.call("push", 1.0e6)
+		ring.set("speed", 0.0)      # (and there it rests: while a picture is made ready it would go on by half a socket)
+		ring.set("resting", 1.0e6)
 
 
 ## (a picture's "do")

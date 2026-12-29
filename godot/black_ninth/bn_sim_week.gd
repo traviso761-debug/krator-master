@@ -381,7 +381,7 @@ static func _shadow(k: int, wd: int, D: int) -> Array:
 ## lamps are lit he is at the gate; and by ten at night there is nobody sweeping anywhere
 static func _abbot(wd: int, D: int) -> Array:
 	var dark: Array = [["d.sweeper", 4.2], ["u.quay", 4.6], ["q.sweep", 4.2], ["d.sweeper", 4.2], ["q.sweep", 4.2], ["u.quay", 4.6], ["d.sweeper", 4.2]][wd]
-	var R: Array = [[dark[1], "WORK", dark[0]], [5.85, "RATION", "ration*"], [6.1, "EAT", "eat0"], [6.9, "WORK", "yard"], [8.6, "WORK", "kora.sweep"], [11.3, "WORK", "larch"], [12.9, "EAT", "eat4"], [13.8, "WORK", "sweep"], [15.2, "PRAY", "fore.p3"], [16.2, "WORK", "fore.sweep"], [19.0, "EAT", "fore.p3"], [21.0, "WORK", "s8.sweep"], [21.75, "DRESS", "s9.sit"], [22.0, "PRESIDE", "s9.night"],
+	var R: Array = [[dark[1], "WORK", dark[0]], [5.55, "WORK", "wheel.sweep"], [7.15, "RATION", "ration*"], [7.4, "EAT", "eat4"], [7.85, "WORK", "yard"], [8.6, "WORK", "kora.sweep"], [11.3, "WORK", "larch"], [12.9, "EAT", "eat4"], [13.8, "WORK", "sweep"], [15.2, "PRAY", "fore.p3"], [16.2, "WORK", "fore.sweep"], [19.0, "EAT", "fore.p3"], [21.0, "WORK", "s8.sweep"], [21.75, "DRESS", "s9.sit"], [22.0, "PRESIDE", "s9.night"],
 		[22.45, "PRESIDE", "s9.round"], [23.62, "WATCH", "s9.win"], [23.85, "SLEEP", "bed"]]      # (in the great chair, with the mask on; nine times round the table; and at the window without it)
 	if wd == 2 or wd == 5:      # (twice a week the white room is swept by day, in case there should be anybody in it)
 		R = R.filter(func(r: Array) -> bool: return float(r[0]) < 11.0 or float(r[0]) > 16.0)

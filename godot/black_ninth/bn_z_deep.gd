@@ -20,7 +20,8 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const Ancient := preload("res://black_ninth/bn_ancient.gd")
 const Urchin := preload("res://krator/creature/nightmare_urchin.gd")
-const KEYS := ["rock.deep", "stone.deep", "lime.dip", "stain.dip", "stain.drip", "water.deep", "anc.horn", "anc.mouth", "void", "n.tar", "n.plank", "n.beam", "n.iron", "n.iron2", "n.rope", "n.ropek", "n.lime", "n.flag", "n.stone", "n.pale", "n.wax", "c.rug", "c.rugt", "c.rugn", "c.saf", "c.khal", "c.black", "c.wool", "obs", "flame", "g.ember", "g.oil"]
+const Glass := preload("res://black_ninth/bn_glass.gd")
+const KEYS := ["rock.deep", "stone.deep", "lime.dip", "stain.dip", "stain.drip", "water.deep", "anc.horn", "anc.mouth", "void", "n.tar", "n.plank", "n.beam", "n.iron", "n.iron2", "n.rope", "n.ropek", "n.lime", "n.flag", "n.stone", "n.pale", "n.wax", "n.brz", "n.giltb", "c.rug", "c.rugt", "c.rugn", "c.saf", "c.khal", "c.black", "c.wool", "obs", "flame", "g.ember", "g.oil"]
 
 const MID := Vector3(0, 4.0, 0)         # the middle of the Guest
 const BALL := 2.6
@@ -28,7 +29,7 @@ const RIM := 9.6                        # where the floor ends
 const WALL := 17.0
 const POOL := -11.4
 const LOW := 22.0                       # degrees: where the ring hangs low, and the iron platform under it
-const DECK := 5.17                      # its floor: one looks over the ring where it is thin, and into what is behind it; and then the next socket comes by, and one does not
+const DECK := 5.67                      # its floor: one looks over the ring, down into the empty place when that comes by, and past it into what is behind it
 const HANDS := 6.07                     # how high the ring goes by there
 const VAT := Vector2(-37.5, 23.0)
 const VAT_R := 2.3
@@ -37,6 +38,7 @@ const DOWN := 9.0                       # how far the Quiet comes down
 const WARM := Color(1.0, 0.66, 0.34)
 const HALF := 1.95                      # half the Quiet's width, rock to rock
 const COMBS := [4.6, 9.6, 14.6, 19.4]   # metres along it
+const SCREEN := Vector3(-12.11, 0.0, 5.14)      # the middle of the carpet that hangs across its mouth
 const LINE := [[-35.6, 23.05], [-34.0, 22.6], [-31.0, 21.4], [-27.3, 18.9], [-24.5, 15.6], [-22.2, 12.7], [-18.9, 9.75], [-15.7, 7.45], [-14.3, 6.55]]      # its middle
 
 const DREAMS := [
@@ -54,10 +56,10 @@ const DREAMS := [
 const HEAP := [[-7.0, 0.045, 12.4, -5.5, 0.62, 14.1], [-5.52, 0.03, 13.5, -4.84, 0.95, 14.22], [-7.62, 0.20, 13.88, -6.98, 1.82, 14.80]]      # (the needles, the basket, the broom)
 const LINES := {"stools": ["Stool0", "Stool1"]}      # (they move: no box finds them)
 const NOTES := [
-	{"kind": "look", "id": "guest", "name": "No. 1", "say": "Say good evening", "sub": "It was here before the house", "at": [Vector3(-12.2, 1.4, 5.7), Vector3(-1.5, 1.4, 12.6), Vector3(12.0, 1.4, -5.5), Vector3(0.5, 1.4, -12.6), Vector3(-12.4, 1.4, -4.2)], "toward": Vector3(0, 4.0, 0), "reach": 4.2, "view": true, "till": "guest.gone",
+	{"kind": "look", "id": "guest", "name": "No. 1", "say": "Say good evening", "sub": "It was here before the house", "at": [Vector3(-10.5, 1.4, 6.3), Vector3(-1.5, 1.4, 12.6), Vector3(12.0, 1.4, -5.5), Vector3(0.5, 1.4, -12.6), Vector3(-12.4, 1.4, -4.2)], "toward": Vector3(0, 4.0, 0), "reach": 4.2, "view": true, "till": "guest.gone",
 		"each": [[-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6], [-2.6, 1.4, -2.6, 2.6, 6.6, 2.6]],
 		"text": "*No. 1.* It was here before the house, and it has a book of its own; I had given its number to three other things before anybody mentioned it. There is no column for it. I have put it under furniture.\n\nIt cannot turn round. It does not need to. It is not tied, and it is not in pain; I asked. It is bored, and very fond of company."},
-	{"kind": "look", "id": "left", "name": "No. 1", "say": "Look down", "sub": "One can see the bottom", "at": [Vector3(-11.4, 1.0, 5.3), Vector3(0.5, 1.0, 11.8), Vector3(11.4, 1.0, -5.0)], "toward": Vector3(0, -8.0, 0), "reach": 3.4, "view": true, "after": "guest.gone",
+	{"kind": "look", "id": "left", "name": "No. 1", "say": "Look down", "sub": "One can see the bottom", "at": [Vector3(-10.7, 1.0, 5.0), Vector3(0.5, 1.0, 11.8), Vector3(11.4, 1.0, -5.0)], "toward": Vector3(0, -8.0, 0), "reach": 3.4, "view": true, "after": "guest.gone",
 		"each": [[-6, -11.5, -6, 6, -11.2, 6], [-6, -11.5, -6, 6, -11.2, 6], [-6, -11.5, -6, 6, -11.2, 6]],
 		"text": "It is water. There are a great many pins in it, and they are going, like sugar.\n\n*No. 1* has been struck out in the book. It does not say by whom. It is my hand."},
 	{"kind": "look", "id": "hand", "name": "Its hand", "say": "Look at the hand", "sub": "Somebody has brought it tea", "p": Vector3(2.7, 0.9, 13.9), "toward": Vector3(4.4, 0.6, 12.0), "reach": 2.8, "box": [2.2, 0.0, 10.2, 6.6, 1.5, 13.6], "till": "guest.gone",
@@ -65,7 +67,7 @@ const NOTES := [
 	{"kind": "look", "id": "ring", "name": "The ring", "say": "Look at the ring", "sub": "There is no name on it, no flower and no join", "at": [Vector3(8.0, 1.6, 11.0), Vector3(-9.5, 1.6, 9.0)], "toward": Vector3(4.5, 8.0, 3.0), "reach": 3.2, "view": true, "each": [[-8, 6.0, -8, 10, 10.4, 8], [-8, 6.0, -8, 10, 10.4, 8]],
 		"text": "*No. 3.* They did not make it, and they will tell you so, which is how one knows that it frightens them. It hangs from nothing.\n\nEight lights, and what stands in all eight of them at once is black. He fell down a well and saw this. Everything upstairs is a drawing of it."},
 	{"kind": "look", "id": "ninth", "name": "The ninth", "say": "Wait for the ninth", "sub": "Eight have a glass in them", "p": Vector3(8.1, 1.45, 8.3), "toward": Vector3(8.8, 6.1, 3.55), "reach": 2.4, "box": [8.0, 5.2, 2.6, 9.9, 6.9, 4.6], "till": "guest.gone",
-		"text": "A three-sided hole, as wide as a hand is long, and lined with something like wax. It is very clean. Somebody dusts it.\n\nHe has what fits it. He keeps it at the other end of the house, as far from here as there is house, and looks at it in the mornings."},
+		"text": "A three-sided hole, a foot to each side, and lined with something like wax. Its edge has been dusted until it shines. When it comes to this side the whole ring rests, for as long as one takes to sit down and get up again, and then goes on. Nobody has told it to.\n\nHe has what fits it. He keeps it at the other end of the house, as far from here as there is house, and looks at it in the mornings."},
 	{"kind": "look", "id": "pool", "name": "What runs uphill", "say": "Look down", "sub": "Eight shadows, one upon another", "at": [Vector3(-10.4, 1.0, 4.4), Vector3(10.6, 1.0, -3.6)], "toward": Vector3(0, -9.5, 0), "reach": 2.0, "view": true, "each": [[-2.4, -11.4, -2.4, 2.4, -7.5, 2.4], [-2.4, -11.4, -2.4, 2.4, -7.5, 2.4]], "till": "guest.gone",
 		"text": "*No. 15.* Where all eight of its shadows lie together the dark is thick enough to run, and it runs up. I was told that it can do so because it is not a liquid. I was told by somebody else that it is not a shadow either."},
 	{"kind": "look", "id": "pins", "name": "Eleven baskets a year", "say": "Look at the heap", "sub": "It sheds", "p": Vector3(-5.8, 0.5, 12.55), "toward": Vector3(-6.0, 0.2, 13.3), "reach": 2.2, "boxes": HEAP, "till": "guest.gone",
@@ -88,8 +90,12 @@ const NOTES := [
 		"text": "*No. 5.* An ordinary black is eight dyes. For a coat that is not seen, there is a ninth dip, and this is what it is dipped in.\n\nIt does not wash off. Whoever wears it does not dream, and after a time one finds it hard to say who was wearing it."},
 	{"kind": "look", "id": "clear", "name": "The horn", "say": "Look at the horn", "sub": "It runs clear", "p": Vector3(20.9, 1.3, -2.4), "toward": Vector3(19.85, 1.3, -3.0), "reach": 2.2, "box": [19.3, 0.0, -4.3, 20.4, 3.4, -1.8], "after": "guest.gone",
 		"text": "Water. It still comes up by itself. I suppose that nobody has told it."},
+	{"kind": "look", "id": "screen", "name": "The forty-second", "say": "Look at the carpet", "sub": "It hangs across the way", "p": Vector3(-13.55, 1.45, 6.05), "toward": Vector3(-12.11, 1.6, 5.14), "reach": 2.2, "box": [-13.2, 0.0, 3.5, -11.0, 4.5, 6.8],
+		"text": "*No. 18.* It is not there for the draught. Whoever came out of the Quiet used to have all of it before him at once, and two had to be carried up again.\n\nNow one sees the colours on the wall first, and what goes round in them, and has thought of something to say before one is past the end of it."},
+	{"kind": "look", "id": "white", "name": "One that is white", "say": "Look at the white one", "sub": "It goes no farther than this", "p": Vector3(-27.55, 7.30, 18.20), "toward": Vector3(-28.05, 7.36, 17.86), "reach": 1.9, "box": [-28.16, 7.26, 17.75, -27.94, 7.48, 17.97],
+		"text": "Two hundred and thirty-six are black, and go to it. One is white, and goes as far as here, and has a bell on the end.\n\nI followed it upstairs once, as far as one may. It is the only one of them that is not tied to a toe. It is tied to a finger."},
 	{"kind": "look", "id": "coats", "name": "Eight coats", "say": "Look at the coats", "sub": "Or at the wall", "p": Vector3(25.2, 1.3, 0.0), "toward": Vector3(26.5, 1.3, 0.0), "reach": 2.6, "box": [26.0, 0.3, -3.9, 26.6, 2.2, 3.2],
-		"text": "*No. 6 to No. 13.* Eight coats. The pegs are on the wall and the coats are on the pegs. I touched one, to be certain. It was a coat.\n\nThe ninth is still white. There is a name in the collar."},
+		"text": "*No. 6 to No. 13.* Eight coats. The pegs are on the wall and the coats are on the pegs. I touched one, to be certain. It was a coat.\n\nThey have hung over nine flames for as long as I have come here, a hand away, and are not even warm. The ninth is still white. There is a name in the collar."},
 ]
 const HINTS := {
 	"Look it in the eyes": {"sub": "It would be polite", "name": "Its eyes", "box": [-2.4, 1.6, -2.4, 2.4, 6.4, 2.4]},
@@ -98,6 +104,7 @@ const HINTS := {
 	"Climb the ladder": {"sub": "Somebody comes up here with a cloth", "name": "The ladder", "round": [0.35, 1.2, 3.4]},
 	"Climb down": {"sub": "", "name": "The ladder", "round": [0.35, 1.0, 0.8]},
 	"Touch a thread": {"sub": "One is loose enough", "name": "A thread", "view": true},
+	"Ring it": {"sub": "It is no larger than a thumb", "name": "A bell", "round": [0.12, 0.20, 0.11]},
 	"Fill a phial": {"sub": "There are empty ones on the shelf", "name": "The trough", "box": [19.3, 0.0, -4.3, 20.5, 0.9, -1.8]},
 	"Drink": {"sub": "It is very cold", "name": "The trough", "box": [19.3, 0.0, -4.3, 20.5, 0.9, -1.8]},
 }
@@ -141,7 +148,7 @@ static func materials(m: Object) -> void:
 			s.set_shader_parameter("stain", q[1])
 			m.call("add", q[0], {"mat": s, "gi": Color(0.55, 0.52, 0.46)})
 	# (the last room: three of its walls are as dark as forty years of it have made them. The fourth is limed every spring, so that the coats can be found)
-	BnMats.variant(m, "n.lime", "lime.dip", {"tint": "4e463f", "gain": 0.72, "macro_k": 0.55})
+	BnMats.variant(m, "n.lime", "lime.dip", {"tint": "4e463f", "gain": 1.20, "macro_k": 0.55})
 	Beds.stain(m, "stain.dip", {"col": Vector3(0.0022, 0.0018, 0.0026), "r0": 0.42, "r1": 1.55, "k": 0.94, "rough": 0.10})
 	Beds.stain(m, "stain.drip", {"col": Vector3(0.0022, 0.0018, 0.0026), "r0": 0.0, "r1": 0.34, "k": 0.96, "rough": 0.08})
 	if not (m.get("added") as Dictionary).has("void"):
@@ -152,11 +159,12 @@ static func materials(m: Object) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
-	z.set_meta("start", [W(-13.0, 0.1, 6.0), -65.0])
+	z.set_meta("start", [W(-14.7, 0.1, 6.85), -58.0])
 	_bed(z, k)
 	_spikes(k)
 	_way_in(z, k)
 	_quiet(z, k)
+	_screen(z, k)
 	_still(z, k)
 	_horn(z, k)
 	_deck(z, k)
@@ -172,7 +180,8 @@ static func edge(a: float) -> float:
 
 
 ## [r, y, how rough] from the bottom of the pit up over the rim and the wall to the middle of the roof
-const HUM := [Vector3(-10.6, 0.0, 10.04), Vector3(-11.66, 0.0, 8.79)]      # (where the two who hum sit: the residents' plan takes it from here)
+const HUM := [Vector3(-10.6, 0.0, 10.04), Vector3(-11.66, 0.0, 8.79)]      # (where the two who hum sit, and which way: the residents' plan takes it from here)
+const HUM_YAW := [2.42, 2.02]
 const PROF := [[8.3, -12.7, 0.3], [9.1, -11.6, 0.6], [9.6, -9.6, 0.9], [10.0, -7.4, 1.0], [10.35, -5.0, 1.0], [10.5, -2.9, 0.9], [10.3, -1.4, 0.7], [9.95, -0.55, 0.35], [9.66, -0.12, 0.08], [9.78, 0.0, 0.02], [10.5, 0.0, 0.05], [15.0, 0.0, 0.05],
 	[15.9, 0.18, 0.2], [16.5, 0.85, 0.6], [16.95, 2.1, 1.1], [17.3, 4.2, 1.4], [17.3, 6.8, 1.5], [16.9, 9.4, 1.6], [15.9, 12.2, 1.8], [14.2, 14.8, 2.1], [11.8, 17.0, 2.4], [8.8, 18.7, 2.6], [5.2, 19.8, 2.6], [2.0, 20.3, 2.4], [0.05, 20.4, 2.2]]
 
@@ -245,12 +254,35 @@ static func _bed(z: Node3D, k: Kit) -> void:
 				h.append(pol(a, rr, 0.0))
 				h.append(pol(a, rr, 3.4))
 		k.sol_hull(h)
-	# the pool, and what lies in the bottom of it
-	var c := PackedVector2Array()
+	# the pool: it is still, and so everything over it is in it once more. (A second camera under the water, bn_glass.gd's, that looks only while somebody stands where he
+	# can see down to it)
+	var g := Glass.hang(z, "Pool", Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), W(0, POOL, 0)), [Rect2(-9.6, -9.6, 19.2, 19.2)], {"shader": "res://black_ninth/shaders/bn_pool.gdshader",
+		"px": Vector2i(720, 720), "far": 40.0, "from": 24.0, "also": Glass.HIM, "fades": true, "when": func() -> bool:
+			var e := _cam(z).origin
+			return V(e.x, e.z).length() < 12.6 and e.y > POOL})
+	var pm: ShaderMaterial = g["mat"]
+	pm.set_shader_parameter("least", 0.24)      # (one looks almost straight down at it: honest water would give back a fortieth)
+	pm.set_shader_parameter("reach", 14.0)
+	z.set_meta("glass", func() -> bool:      # (whoever leans over the rim is down there too, looking up)
+		var e := _cam(z).origin
+		return V(e.x, e.z).length() < 12.6 and e.y > -2.0 and e.y < 9.0)
+	var sk := SurfaceTool.new()
+	sk.begin(Mesh.PRIMITIVE_TRIANGLES)
+	sk.set_normal(Vector3.UP)
 	for j in 64:
-		c.append(V(cos(TAU * j / 64.0), sin(TAU * j / 64.0)) * 9.6)
-	k.part("poolskin", 0.0).flat("water.deep", c, 0.0)
-	k.put("poolskin", k.at(W(0, POOL, 0)))
+		for q: Vector3 in [Vector3.ZERO, pol(TAU * j / 64.0, 9.6), pol(TAU * (j + 1) / 64.0, 9.6)]:
+			sk.set_uv(V(q.x, -q.z))
+			sk.add_vertex(q)
+	var pool := MeshInstance3D.new()
+	pool.name = "PoolSkin"
+	pool.mesh = sk.commit()
+	pool.material_override = pm
+	pool.position = W(0, POOL, 0)
+	pool.layers = z.call("layers")
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pool.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(pool)
+	z.set_meta("pool", pm)
 	# white stones along the edge, and every ninth of them is not
 	for j in 81:
 		var a := TAU * j / 81.0 + 0.012 * sin(j * 5.1)
@@ -356,6 +388,23 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 	k.sol_box(0.0, -0.1, -0.05, VAT_R, 1.05, 0.05)
 	k.pop()
 	_strokes(k, th0, dth, rise)
+	# somebody has laid a red carpet down it: it begins on the floor of the vats, over the sill (bn_z_under.gd has that corner of it), and goes down as far as one sees from there
+	var rug := PackedVector2Array()
+	for q: Array in [[0.66, 0.045], [1.4, 0.030], [VAT_R - 0.012, 0.030], [VAT_R - 0.012, 0.13], [VAT_R - 0.012, 0.23], [VAT_R - 0.012, 0.33], [VAT_R - 0.012, 0.425], [1.4, 0.425], [0.66, 0.40]]:
+		rug.append(V(cos(float(q[1])), sin(float(q[1]))) * float(q[0]))
+	k.flat("c.rugn", rug, VAT_TOP + 0.009)
+	var line: Array = [[0.030, VAT_TOP + 0.009], [0.004, VAT_TOP + 0.010], [-0.012, VAT_TOP - 0.004]]
+	for j in range(1, 10):
+		var y := VAT_TOP - rise * j
+		line.append_array([[-dth * (j - 1) - 0.017, y + 0.045], [-dth * (j - 1) - 0.034, y + 0.013], [-dth * (j - 0.5), y + 0.011 + 0.004 * sin(j * 2.0)], [-dth * j + 0.006, y + 0.012], [-dth * j - 0.012, y - 0.004]])
+	line.resize(line.size() - 1)
+	var rows: Array = []
+	for q: Array in line:
+		var row := PackedVector3Array()
+		for i in 7:
+			row.append(pol(float(q[0]), lerpf(0.88, 1.68, i / 6.0) + 0.012 * sin(float(q[0]) * 9.0), float(q[1])))
+		rows.append(row)
+	k.sheet("c.rugn", rows, false, 1.0, true)      # (from under it, on the stair, one sees its back)
 	for j in 40:      # what keeps one in
 		var a := TAU * (j + 0.5) / 40.0
 		var y0 := DOWN if absf(wrapf(a, -PI, PI)) > gap else DOWN + 2.6
@@ -381,8 +430,8 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 		var lamp: Light3D = z.call("omni", p + pol(a, -0.22, 0.20), Color(1.0, 0.80, 0.56), 2.1, 5.0, {"att": 1.0, "fog": 0.08, "spec": 0.4, "shadow": y > VAT_TOP - 3.0})      # (whiter than the house's fires: clean wood under those is an orange)
 		if y > VAT_TOP - 3.0:
 			z.call("lights_too", lamp, ["under"])      # (the rim it shines on is the vats')
-	# and over all of it, level with the floor up there, a skin of black: whoever looks into the vat sees that it is full. It is not there. One walks on it for a
-	# step or two, and then one's feet are in it, and then it is over one's head
+	# and over all of it, level with the floor up there, a skin of black: whoever looks into the vat sees that it is full. It is not there: whoever stands at the gap and looks
+	# down sees two steps through it, and a carpet. One walks on it for a step or two, and then one's feet are in it, and then it is over one's head
 	var sk := SurfaceTool.new()
 	sk.begin(Mesh.PRIMITIVE_TRIANGLES)
 	sk.set_normal(Vector3.UP)
@@ -392,10 +441,10 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Brim"
 	mi.mesh = sk.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.0012, 0.0012, 0.0018)
-	m.roughness = 0.05
-	m.metallic_specular = 0.42
+	var m := ShaderMaterial.new()
+	m.shader = load("res://black_ninth/shaders/bn_brim.gdshader")
+	m.set_shader_parameter("near", 2.9)
+	m.set_shader_parameter("far", 4.7)
 	mi.material_override = m
 	mi.position = W(c.x, VAT_TOP + 0.014, c.y)
 	mi.layers = int(z.call("layers")) | (1 << 19)      # (it lies in the light of the room above)
@@ -568,30 +617,49 @@ static func _quiet(z: Node3D, k: Kit) -> void:
 				r2.append(row)
 			s = maxf(end, s + 0.02)
 		k.sheet(lay[j], r2, false, 1.0)
-	# carpets on the walls
+	# carpets on the walls: nailed up along the slope of the steps, a nail to every forty centimetres; between two nails the edge hangs, and under every nail is a fold; and the
+	# foot of each lies out on the tread by the width of a hand
 	var hung := ["c.rug", "c.rugt", "c.saf", "c.rugn", "c.khal", "c.rugt", "c.rug", "c.saf"]
+	if not k.has_part("rugnail"):
+		k.part("rugnail", 16.0).ball("n.iron2", Vector3.ZERO, 0.016, 8, 0.7)
 	var i2 := 0
 	for g: float in [-1.0, 1.0]:
 		var s := 1.9 if g < 0.0 else 2.6
 		while s < L - 3.0:
 			var w := 1.05 + 0.18 * P.h1(i2, 5)
-			var h := 2.25 + 0.25 * P.h1(i2, 6)
+			var nails := roundi(w * 2.0 / 0.40)
+			var nc := nails * 8
 			var rw: Array = []
-			for q in 9:
-				var row := PackedVector3Array()
-				for c in 9:
-					var x := _at(s + w * (c / 4.0 - 1.0))
-					var y0 := _at(s).origin.y
-					var p := x * W(g * (1.50 - 0.05 * sin(c * 0.9 + i2) * (0.3 + q / 8.0) - 0.02 * q / 8.0), 0, 0)
-					row.append(W(p.x, y0 + 2.72 - h * q / 8.0 - 0.05 * sin(PI * c / 8.0) * (1.0 - q / 8.0), p.z))
-				rw.append(row)
+			for q in 16:
+				rw.append([])      # (plain arrays: a packed one that is appended to through a cast is a copy)
+			for c in nc + 1:
+				var sc := s - w + 2.0 * w * c / nc
+				var x := _at(sc)
+				var tread := DOWN - DOWN * clampi(floori((sc - s0) / run) + 1, 0, N) / N
+				var u := float(c % 8) / 8.0
+				var bow := 4.0 * u * (1.0 - u)
+				var slack := 0.030 + 0.022 * P.h1(i2 * 31 + c / 8, 8)      # (no two spaces hang alike)
+				var top := x.origin.y + 2.70 + 0.05 * (P.h1(i2, 9) - 0.5) - slack * bow
+				for q in 14:
+					var v := q / 13.0
+					var out_ := 0.006 + 0.050 * pow(bow, 0.8) * (0.45 + 0.55 * smoothstep(0.0, 0.30, v)) * (1.0 - 0.35 * v) + 0.014 * sin(sc * 7.0 + v * 2.6 + i2) * smoothstep(0.2, 1.0, v)
+					var p := x * W(g * (1.545 - out_), 0, 0)
+					(rw[q] as Array).append(W(p.x, lerpf(top, tread + 0.050, v), p.z))
+				var h0 := 0.012 + 0.010 * P.h1(i2 * 7 + c / 3, 4)
+				var p1 := x * W(g * (1.545 - 0.055 - 0.02 * bow), 0, 0)
+				(rw[14] as Array).append(W(p1.x, tread + h0 + 0.010, p1.z))
+				var p2 := x * W(g * (1.545 - 0.145 - 0.025 * sin(c * 0.275 + i2)), 0, 0)
+				(rw[15] as Array).append(W(p2.x, tread + h0, p2.z))
+				if c % 8 == 0:
+					var np := x * W(g * 1.527, 0, 0)
+					k.put("rugnail", k.at(W(np.x, top - 0.018, np.z)))
+			for q in 16:
+				rw[q] = PackedVector3Array(rw[q])
 			var key: String = hung[i2 % hung.size()]
-			var mid: PackedVector3Array = rw[4]
-			var N3 := (rw[4][5] - rw[4][3] as Vector3).cross((rw[5] as PackedVector3Array)[4] - (rw[3] as PackedVector3Array)[4])
-			var to := _at(s).origin + W(0, 1.4, 0) - mid[4]
+			var mc := nc / 2
+			var N3 := ((rw[4] as PackedVector3Array)[mc + 1] - (rw[4] as PackedVector3Array)[mc - 1]).cross((rw[5] as PackedVector3Array)[mc] - (rw[3] as PackedVector3Array)[mc])
+			var to := _at(s).origin + W(0, 1.4, 0) - (rw[4] as PackedVector3Array)[mc]
 			k.sheet(key, rw, false, 1.0 if N3.dot(to) > 0.0 else -1.0)
-			var r0: PackedVector3Array = rw[0]
-			k.tube("n.iron", PackedVector3Array([r0[0] + W(0, 0.02, 0), r0[4] + W(0, 0.035, 0), r0[8] + W(0, 0.02, 0)]), 0.012, 6, true)
 			s += w * 2.0 + 0.10 + 0.25 * P.h1(i2, 7)
 			i2 += 1
 	# nine lamps, each smaller than the one before
@@ -604,7 +672,7 @@ static func _quiet(z: Node3D, k: Kit) -> void:
 		k.put(P.hanglamp(k, r, 1.15), k.at(p, j * 0.8))
 		if j < 8:
 			k.put(O.flame(k, 0.045, 0.10), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * (r / 0.30 * 1.9)), p))
-			z.call("omni", p + W(0, 0.16, 0), WARM, 3.4 * pow(0.82, j), 5.2 - 0.2 * j, {"att": 1.05, "fog": 0.12, "spec": 0.35})
+			z.call("omni", p + W(0, 0.16, 0), WARM, 3.4 * pow(0.82, j), 5.2 - 0.2 * j if j < 7 else 5.6, {"att": 1.05, "fog": 0.12, "spec": 0.35})      # (the last of them reaches the frame at the end, or that is black before black)
 	# the frame it ends in
 	var x := _at(L - 0.95)
 	k.push(Transform3D(x.basis, W(x.origin.x, 0, x.origin.z)))
@@ -612,9 +680,77 @@ static func _quiet(z: Node3D, k: Kit) -> void:
 		k.bx("n.tar", minf(g * 1.22, g * 2.6), 0.0, -0.45, maxf(g * 1.22, g * 2.6), 3.05, 0.45, 0.05)
 		k.sol_box(g * 1.22, 0.0, -0.45, g * 2.7, 3.4, 0.45)
 		k.bx("n.beam", minf(g * 1.22, g * 1.46), 0.0, -0.53, maxf(g * 1.22, g * 1.46), 3.05, -0.44, 0.03)
+		k.bx("n.giltb", minf(g * 1.285, g * 1.310), 0.03, 0.449, maxf(g * 1.285, g * 1.310), 3.02, 0.454, 0.0, "n")      # (one thin line round it, on the side one comes from)
 	k.bx("n.tar", -2.6, 3.02, -0.52, 2.6, 3.72, 0.52, 0.06)
+	k.bx("n.giltb", -1.310, 3.085, 0.519, 1.310, 3.110, 0.524, 0.0, "n")
 	k.pop()
 	_threads(z, k)
+
+
+# ------------------------------------------------------------------ what hangs across its mouth
+## the largest carpet of them all, on two posts, two metres and a half beyond the end of the Quiet: so that one has the colours on the wall first, and what goes round in
+## them, then two red points, and what they belong to last. (x: to the right hand of whoever comes out; z: back to him)
+static func _screen_at() -> Transform3D:
+	return Transform3D(_at(_len()).basis, SCREEN)
+
+
+static func _screen(z: Node3D, k: Kit) -> void:
+	var T := _screen_at()
+	var top := 4.28
+	var w := 1.70
+	var H := 4.02
+	var p := k.part(k.stands("screen"), 0.0)      # (it stands in the light of the ring's eight lenses)
+	for g: float in [-1.0, 1.0]:
+		p.tube("n.tar", PackedVector3Array([W(g * 1.87, -0.02, 0.0), W(g * 1.845, 1.7, 0.012), W(g * 1.86, 3.3, -0.01), W(g * 1.87, top + 0.36, 0.0)]), [0.066, 0.060, 0.056, 0.050], 11, true)
+		p.bx("n.stone", minf(g * 1.62, g * 2.12), -0.04, -0.27, maxf(g * 1.62, g * 2.12), 0.30, 0.25, 0.05, "b")
+		for h in 5:      # (lashed)
+			var ring := PackedVector3Array()
+			for i in 13:
+				ring.append(W(g * 1.866 + cos(TAU * i / 12.0) * 0.066, top + 0.10 + 0.024 * h + 0.012 * sin(TAU * i / 12.0), sin(TAU * i / 12.0) * 0.066))
+			p.tube("n.rope", ring, 0.012, 5)
+	p.tube("n.tar", PackedVector3Array([W(-2.16, top + 0.17, 0.07), W(-0.8, top + 0.150, 0.075), W(0.7, top + 0.145, 0.075), W(2.13, top + 0.175, 0.07)]), 0.044, 10, true)
+	# (eight loops hold it, and there was a ninth: that corner hangs)
+	var at := func(u: float, v: float) -> Vector3:
+		var n := (u + 1.0) * 4.0
+		var q := n - floorf(n)
+		var gone := smoothstep(0.74, 1.0, u)
+		var sag := 0.085 * 4.0 * q * (1.0 - q) * (1.0 - gone) * (1.0 - 0.8 * v)
+		var y := top - 0.06 - sag - 0.50 * gone * gone * (1.0 - v) - v * H
+		var f := (0.022 + 0.052 * v) * sin(u * 12.0 + 0.9 * sin(v * 2.4)) * smoothstep(0.0, 0.22, v) + 0.03 * sin(q * PI) * (1.0 - v) + 0.11 * gone * sin(PI * minf(1.0, v * 1.6)) + 0.075
+		return W(u * w * (1.0 - 0.035 * v), y, f)
+	var piece := func(key: String, u0: float, u1: float, v0: float, v1: float, nu: int, nv: int) -> void:
+		var rows: Array = []
+		for j in nv + 1:
+			var row := PackedVector3Array()
+			for i in nu + 1:
+				row.append(at.call(lerpf(u0, u1, float(i) / nu), lerpf(v0, v1, float(j) / nv)))
+			rows.append(row)
+		p.sheet(key, rows, false, 1.0, true)
+	var bu := 0.80
+	var bv := 0.085
+	piece.call("c.rug", -bu, bu, bv, 1.0 - bv, 36, 24)
+	piece.call("c.rugt", -1.0, -bu, 0.0, 1.0, 6, 28)
+	piece.call("c.rugt", bu, 1.0, 0.0, 1.0, 6, 28)
+	piece.call("c.rugt", -bu, bu, 0.0, bv, 36, 4)
+	piece.call("c.rugt", -bu, bu, 1.0 - bv, 1.0, 36, 4)
+	for j in 8:
+		var a: Vector3 = at.call(-1.0 + 0.25 * j + (0.012 if j == 0 else 0.0), 0.004)
+		var lp := PackedVector3Array()
+		for i in 13:
+			var f := TAU * i / 12.0
+			lp.append(W(a.x + 0.010 * sin(f), top + 0.060 + 0.140 * cos(f), 0.075 + 0.058 * sin(f)))
+		p.tube("n.rope", lp, 0.011, 5)
+	p.tube("n.rope", PackedVector3Array([W(1.70, top + 0.21, 0.09), W(1.715, top + 0.20, 0.135), W(1.72, top + 0.05, 0.14), W(1.70, top - 0.14, 0.125), W(1.715, top - 0.31, 0.13)]), [0.011, 0.011, 0.011, 0.010, 0.004], 5, true)
+	k.put("screen", T)
+	k.push(T)
+	k.sol_box(-1.74, 0.0, -0.08, 1.74, 4.2, 0.16)
+	for g: float in [-1.0, 1.0]:
+		k.sol_cyl(W(g * 1.87, 0, 0), 0.09, 4.6)
+		k.sol_box(minf(g * 1.62, g * 2.12), 0.0, -0.27, maxf(g * 1.62, g * 2.12), 0.30, 0.25)
+	k.pop()
+	# a lamp at its foot, on the side one comes from
+	O.light_butter(k, T * W(-0.62, 0.035, 0.66), 0.0, 1.2)
+	z.call("omni", T * W(-0.62, 0.40, 0.74), WARM, 1.7, 7.0, {"att": 1.0, "fog": 0.10, "spec": 0.15})
 
 
 # ------------------------------------------------------------------ the threads
@@ -699,6 +835,42 @@ static func _threads(z: Node3D, k: Kit) -> void:
 	z.add_child(mi)
 	z.set_meta("threads", m)
 	z.set_meta("owns", bits.map(func(b: Array) -> float: return b[6]))
+	# and one that is white. It comes out of the roof with the others and goes along the left wall with them, and at the second comb it is at its end, and there is a bell on it
+	var x0 := _at(COMBS[0] - 1.3)
+	var B9 := _at(COMBS[1]) * W(-1.27, 1.60, 0)
+	var way := [x0 * W(-1.30, 3.35, 0), _at(COMBS[0]) * W(-1.30, 1.74, 0), B9]
+	var ww := MultiMesh.new()
+	ww.transform_format = MultiMesh.TRANSFORM_3D
+	ww.use_colors = true
+	ww.use_custom_data = true
+	ww.mesh = Ancient.ribbon(10)
+	ww.instance_count = 2
+	for j in 2:
+		var y: Vector3 = way[j + 1] - way[j]
+		var side := y.cross(Vector3.UP).normalized()
+		ww.set_instance_transform(j, Transform3D(Basis(side, y, side.cross(y).normalized()), way[j]))
+		ww.set_instance_custom_data(j, Color(0.5 * j, 0.5 * j + 0.5, 0.0, 0.4))
+		ww.set_instance_color(j, Color(0.0, 0.5, 0.5, 1.0))
+	var wi := MultiMeshInstance3D.new()
+	wi.name = "Thread9"
+	wi.multimesh = ww
+	var wm := ShaderMaterial.new()
+	wm.shader = m.shader
+	wm.set_shader_parameter("white", 1.0)
+	wm.set_shader_parameter("dreams", 0.0)
+	wi.material_override = wm
+	wi.layers = z.call("layers")
+	wi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	wi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	wi.custom_aabb = AABB(W(-38, 0, 8), W(20, 14, 20))
+	z.add_child(wi)
+	z.set_meta("thread9", wm)
+	k.tube("n.iron", PackedVector3Array([_at(COMBS[1]) * W(-1.40, 1.70, 0), B9 + W(0, 0.10, 0), B9 + W(0, 0.055, 0)]), 0.006, 6, true)
+	var b9 := Kit.new()
+	b9.lathe("n.brz", PackedVector2Array([V(0.0, -0.100), V(0.030, -0.100), V(0.046, -0.108), V(0.050, -0.112), V(0.050, -0.106), V(0.041, -0.080), V(0.034, -0.045), V(0.026, -0.022), V(0.012, -0.012), V(0.007, -0.010), V(0.008, 0.004), V(0.0, 0.008)]), 20)
+	b9.tube("n.brz", PackedVector3Array([W(0, -0.03, 0), W(0, -0.112, 0)]), 0.0035, 5)
+	b9.ball("n.brz", W(0, -0.118, 0), 0.010, 8)
+	z.set_meta("bell9", [z.call("mover", "Bell9", b9, k.at(B9 + W(0, 0.05, 0))), k.at(B9 + W(0, 0.05, 0)), 9.0])
 
 
 # ------------------------------------------------------------------ the still
@@ -739,26 +911,27 @@ static func _still(z: Node3D, k: Kit) -> void:
 	k.pop()
 	k.sol_box(19.35, 0.0, -4.22, 20.35, 0.82, -1.88)
 	k.push(k.at(W(20.10, 0.0, -2.75), 0.6))      # (it is carried from here to the table, and to the wall)
-	k.flat("stain.dip", Beds.rect(-1.75, -1.75, 1.75, 1.75), 0.004)
+	Beds.spill(k, "stain.dip", Beds.rect(-1.75, -1.75, 1.75, 1.75), 0.0045)
 	k.pop()
 	for q: Array in [[21.35, -1.75, 0.55], [22.3, -1.55, 0.9], [23.6, -1.7, 0.5], [24.4, -2.1, 0.75], [24.1, 0.9, 0.6]]:
 		k.push(k.at(W(q[0], 0.0, q[1]), q[0] * 3.0).scaled_local(Vector3(q[2], 1.0, q[2])))
-		k.flat("stain.drip", Beds.rect(-0.42, -0.42, 0.42, 0.42), 0.004)
+		Beds.spill(k, "stain.drip", Beds.rect(-0.42, -0.42, 0.42, 0.42), 0.0055)
 		k.pop()
 	tr.quad("water.deep", W(-0.36, 0, 1.03), W(0.36, 0, 1.03), W(0.36, 0, -1.03), W(-0.36, 0, -1.03), Vector3.UP)
 	z.call("mover", "Trough", tr, k.at(W(19.85, 0.66, -3.05)))
 	# eight coats, and the ninth
 	k.tube("n.pale", PackedVector3Array([W(26.52, 1.93, -3.9), W(26.52, 1.93, 3.75)]), 0.028, 8, true)
 	for j in 9:
-		var zc := -3.45 + 0.86 * j
+		var zc := coat_z(j)
 		k.tube("n.pale", PackedVector3Array([W(26.6, 1.90, zc), W(26.42, 1.95, zc)]), 0.014, 6, true)
 		k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(26.50, 1.98, zc)))
 		_coat(k, "void" if j < 8 else "c.wool", j)
 		k.pop()
 		if j < 8:      # (and what has run out of it, on the floor)
-			k.push(k.at(W(26.32 + 0.05 * sin(j * 1.9), 0.0, zc + 0.05 * sin(j * 3.1)), j * 1.7))
-			k.flat("stain.drip", Beds.rect(-0.42, -0.42, 0.42, 0.42), 0.004)
+			k.push(k.at(W(25.84 + 0.05 * sin(j * 1.9), 0.0, zc + 0.05 * sin(j * 3.1)), j * 1.7))
+			Beds.spill(k, "stain.drip", Beds.rect(-0.36, -0.36, 0.36, 0.36), 0.0055)
 			k.pop()
+	_wicks(z, k)
 	# shelves of phials, empty and full
 	k.push(k.at(W(24.0, 0, -4.6)))
 	for y: float in [0.92, 1.42, 1.92]:
@@ -772,6 +945,7 @@ static func _still(z: Node3D, k: Kit) -> void:
 			k.pop()
 	for x: float in [-1.42, 1.42]:
 		k.bx("n.pale", x - 0.03, 0.0, 0.02, x + 0.03, 2.2, 0.28, 0.006)
+	O.light_butter(k, W(-1.28, 1.955, 0.17), 0.0, 0.9)
 	k.pop()
 	k.sol_box(22.5, 0.0, -4.6, 25.5, 2.2, -4.25)
 	# a table: funnels of copper, a lamp, gloves, and a slate that somebody has been counting on
@@ -801,27 +975,71 @@ static func _still(z: Node3D, k: Kit) -> void:
 		k.pop()
 
 
-## a gutter in the floor, a long step from the coats, with nine wicks in it and a grating over it: what light there is comes out of the ground, and goes to the one
-## white wall. Eight times it does not come back
-const GUT := [25.06, 25.30]
+## a gutter in the floor along the foot of the white wall, with nine wicks in it, one under each coat, and a grating over it that leaves each flame its hole. What light there
+## is comes out of the ground and goes up the lime; and over every coat there stands a second one, more than half as tall again. Eight times the coat gives nothing back
+const GUT := [26.21, 26.45]
+const GUT_Y := -0.118
+
+
+static func coat_z(j: int) -> float:
+	return -3.45 + 0.86 * j
 
 
 static func _gutter(k: Kit, z0: float, z1: float) -> void:
 	var x0: float = GUT[0]
 	var x1: float = GUT[1]
-	k.quad("n.stone", W(x0, 0, z1), W(x0, 0, z0), W(x0, -0.26, z0), W(x0, -0.26, z1), Vector3.RIGHT)
-	k.quad("n.stone", W(x1, 0, z0), W(x1, 0, z1), W(x1, -0.26, z1), W(x1, -0.26, z0), Vector3.LEFT)
+	k.quad("n.stone", W(x0, 0, z1), W(x0, 0, z0), W(x0, GUT_Y, z0), W(x0, GUT_Y, z1), Vector3.RIGHT)
+	k.quad("n.stone", W(x1, 0, z0), W(x1, 0, z1), W(x1, GUT_Y, z1), W(x1, GUT_Y, z0), Vector3.LEFT)
 	for s: float in [z0, z1]:      # (its two ends)
-		k.quad("n.stone", W(x0, 0, s), W(x1, 0, s), W(x1, -0.26, s), W(x0, -0.26, s), W(0, 0, 1.0 if s == z0 else -1.0))
-	k.flat("n.tar", Beds.rect(x0, z0, x1, z1), -0.26)
+		k.quad("n.stone", W(x0, 0, s), W(x1, 0, s), W(x1, GUT_Y, s), W(x0, GUT_Y, s), W(0, 0, 1.0 if s == z0 else -1.0))
+	k.flat("n.tar", Beds.rect(x0, z0, x1, z1), GUT_Y)
 	for g: float in [x0 - 0.028, x1 - 0.004]:
 		k.bx("n.iron", g, -0.02, z0, g + 0.032, 0.007, z1, 0.0, "bsn")
 	var n := int((z1 - z0) / 0.092)
 	for j in n + 1:
 		var z := lerpf(z0 + 0.03, z1 - 0.03, float(j) / n)
-		k.bx("n.iron", x0, -0.022, z - 0.008, x1, 0.005, z + 0.008, 0.0, "we")
+		var free := true
+		for c in 9:
+			if absf(z - coat_z(c)) < 0.072:
+				free = false
+		if free:
+			k.bx("n.iron", x0, -0.022, z - 0.008, x1, 0.005, z + 0.008, 0.0, "we")
 	for j in 9:
-		O.light_butter(k, W((x0 + x1) * 0.5, -0.26, -3.84 + 0.96 * j), j * 1.3, 1.25)
+		O.light_butter(k, W((x0 + x1) * 0.5, GUT_Y, coat_z(j)), j * 1.3, 1.25)
+
+
+## what they do to the wall (bn_wicks.gdshader): their light on it, and the second coats
+static func _wicks(z: Node3D, k: Kit) -> void:
+	var img := Image.create(64, 128, true, Image.FORMAT_L8)
+	var poly := _outline(4)
+	for y in 128:
+		for x in 64:
+			var q := V((x + 0.5) / 64.0 - 0.5, 2.2 - 2.0 * (y + 0.5) / 128.0 - 1.98)
+			if Geometry2D.is_point_in_polygon(q, poly):
+				img.set_pixel(x, y, Color.WHITE)
+	img.generate_mipmaps()
+	var mi := MeshInstance3D.new()
+	mi.name = "Wicks"
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([W(26.594, 0, -4.6), W(26.594, 5.2, -4.6), W(26.594, 5.2, 4.6), W(26.594, 0, 4.6)])
+	arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.LEFT, Vector3.LEFT, Vector3.LEFT, Vector3.LEFT])
+	arr[Mesh.ARRAY_TEX_UV] = PackedVector2Array([V(-4.6, 0), V(-4.6, 5.2), V(4.6, 5.2), V(4.6, 0)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mi.mesh = am
+	var m := ShaderMaterial.new()
+	m.shader = load("res://black_ninth/shaders/bn_wicks.gdshader")
+	m.set_shader_parameter("coat", ImageTexture.create_from_image(img))
+	var lime := (z.get("mats") as Object).call("mat", "n.lime") as ShaderMaterial
+	for t: String in ["alb", "nrm"]:
+		m.set_shader_parameter(t, lime.get_shader_parameter(t))
+	mi.material_override = m
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	z.add_child(mi)
 
 
 static func _phial(k: Kit, full: bool) -> String:
@@ -835,14 +1053,20 @@ static func _phial(k: Kit, full: bool) -> String:
 
 
 ## a coat on its peg, seen from in front (its peg at the origin, it hangs down, its face to +z): of the ninth dye there is an outline and nothing in it
-static func _coat(k: Kit, key: String, j: int) -> void:
+const COAT := [[0.055, 0.02], [0.10, -0.03], [0.115, -0.12], [0.10, -0.22], [0.17, -0.27], [0.245, -0.34], [0.275, -0.52], [0.315, -0.86], [0.325, -1.02], [0.262, -1.05], [0.245, -0.90], [0.222, -0.70], [0.235, -0.95], [0.262, -1.30], [0.285, -1.62]]
+static func _outline(j: int) -> PackedVector2Array:
 	var s := 0.02 * sin(j * 2.3)
-	var half := [[0.055, 0.02], [0.10, -0.03], [0.115, -0.12], [0.10, -0.22], [0.17, -0.27], [0.245, -0.34], [0.275, -0.52], [0.315, -0.86], [0.325, -1.02], [0.262, -1.05], [0.245, -0.90], [0.222, -0.70], [0.235, -0.95], [0.262, -1.30], [0.285, -1.62]]
 	var poly := PackedVector2Array()
-	for q: Array in half:
+	for q: Array in COAT:
 		poly.append(V(float(q[0]) + s * -float(q[1]), q[1]))
-	for i in range(half.size() - 1, -1, -1):
-		poly.append(V(-float(half[i][0]) + s * -float(half[i][1]) - 0.012 * sin(i * 1.7 + j), float(half[i][1]) - 0.015 * sin(i + j * 1.1)))
+	for i in range(COAT.size() - 1, -1, -1):
+		poly.append(V(-float(COAT[i][0]) + s * -float(COAT[i][1]) - 0.012 * sin(i * 1.7 + j), float(COAT[i][1]) - 0.015 * sin(i + j * 1.1)))
+	return poly
+
+
+static func _coat(k: Kit, key: String, j: int) -> void:
+	var half := COAT
+	var poly := _outline(j)
 	if key == "void":
 		O.slab(k, key, poly, -0.03, 0.05)
 		return
@@ -974,10 +1198,22 @@ static func _deck(z: Node3D, k: Kit) -> void:
 		k.tube("n.iron", Kit.bend(PackedVector3Array([W(-0.76, DECK, b), W(-0.76, DECK + 1.02, b), W(0.76, DECK + 1.02, b), W(0.76, DECK, b)]), 0.12), 0.019, 8, true)
 		k.tube("n.iron", PackedVector3Array([W(-0.76, DECK + 0.52, b), W(0.76, DECK + 0.52, b)]), 0.012, 6)
 	k.tube("n.iron", PackedVector3Array([W(-0.76, DECK + 0.86, -1.0), W(-0.76, DECK + 0.86, 1.0)]), 0.019, 8)
-	# a lamp on the rail, for whoever comes up with the cloth: the ring has no light on its outer side
-	k.bx("n.iron", -0.30, DECK + 1.032, -1.05, -0.18, DECK + 1.040, -0.95, 0.002)
-	O.light_butter(k, W(-0.24, DECK + 1.040, -1.0), 0.0, 1.1)
-	z.call("omni", x * W(-0.20, DECK + 1.30, -0.96), WARM, 0.55, 3.6, {"att": 1.1, "fog": 0.05, "spec": 0.4})
+	# a lamp on the rail by the ladder, for whoever comes up with the cloth. (It stands back: at the front it turned bone into varnished wood)
+	k.bx("n.iron", 0.50, DECK + 1.032, -1.05, 0.62, DECK + 1.040, -0.95, 0.002)
+	O.light_butter(k, W(0.56, DECK + 1.040, -1.0), 0.0, 1.1)
+	z.call("omni", x * W(0.52, DECK + 1.30, -0.94), Color(1.0, 0.82, 0.60), 0.5, 2.3, {"att": 1.1, "fog": 0.05, "spec": 0.3})
+	# and one on a crane's neck, out over the ring: here it is looked after, and whatever goes by goes by in the light
+	k.tube("n.iron", Kit.bend(PackedVector3Array([W(-0.78, DECK + 0.10, 1.075), W(-0.78, DECK + 1.95, 1.09), W(-0.84, DECK + 2.36, 1.12), W(-1.08, DECK + 2.34, 1.15), W(-1.08, DECK + 2.24, 1.15)]), 0.14), 0.015, 8, true)
+	for y: float in [0.52, 1.00]:
+		k.lathe_at("n.brz", V(-0.78, 1.080), PackedVector2Array([V(0.017, DECK + y - 0.025), V(0.027, DECK + y - 0.02), V(0.027, DECK + y + 0.02), V(0.017, DECK + y + 0.025)]), 10)
+	k.push(Transform3D(Basis(Vector3.BACK, -0.27) * Basis(Vector3.RIGHT, 0.34), W(-1.08, DECK + 2.24, 1.15)))
+	k.lathe("n.iron", PackedVector2Array([V(0.150, -0.150), V(0.154, -0.142), V(0.110, -0.060), V(0.040, -0.004), V(0.0, 0.0)]), 20)
+	k.lathe("n.brz", PackedVector2Array([V(0.148, -0.150), V(0.104, -0.062), V(0.034, -0.012), V(0.0, -0.010)]), 20, 0.0, TAU, true)
+	k.pop()
+	k.lathe_at("n.iron", V(-1.095, 1.115), PackedVector2Array([V(0.0, DECK + 2.02), V(0.030, DECK + 2.024), V(0.042, DECK + 2.05), V(0.036, DECK + 2.05), V(0.0, DECK + 2.036)]), 12)
+	k.tube("n.iron", PackedVector3Array([W(-1.095, DECK + 2.045, 1.155), W(-1.09, DECK + 2.14, 1.175)]), 0.004, 5, true)
+	k.put(O.flame(k, 0.020, 0.062), k.at(W(-1.095, DECK + 2.045, 1.115)))
+	z.call("spot", x * W(-1.05, DECK + 2.05, 1.10), x * W(-1.75, DECK - 0.55, -0.35), Color(1.0, 0.82, 0.60), 3.0, 5.0, 52.0, {"att": 1.0, "fog": 0.08, "spec": 0.2, "edge": 0.8})
 	k.sol_box(-0.82, DECK - 0.12, -1.07, 0.82, DECK, 1.07)
 	k.sol_box(-0.90, DECK, -1.07, -0.76, DECK + 1.1, 1.07)
 	k.sol_box(-0.82, DECK, -1.12, 0.82, DECK + 1.1, -0.99)
@@ -991,8 +1227,8 @@ static func _deck(z: Node3D, k: Kit) -> void:
 	for b: float in [-0.23, 0.23]:
 		k.tube("n.pale", PackedVector3Array([W(1.32, 0.0, b), W(0.88, DECK + 0.95, b)]), 0.028, 8, true)
 		P.pole(k, W(1.32, 0.0, b), W(1.157, 2.1, b), 0.03)
-	for j in 18:
-		var y := 0.28 + 0.29 * j
+	for j in 20:
+		var y := 0.28 + (DECK + 0.04 - 0.28) * j / 19.0
 		var xx := lerpf(1.32, 0.88, y / (DECK + 0.95))
 		k.tube("n.pale", PackedVector3Array([W(xx, y, -0.23), W(xx, y, 0.23)]), 0.016, 6)
 	var cl: Array = []
@@ -1067,7 +1303,8 @@ static func _about(z: Node3D, k: Kit) -> void:
 		st.lathe("n.pale", PackedVector2Array([V(0.0, 0.0), V(0.022, 0.004), V(0.030, 0.03), V(0.026, 0.30), V(0.040, 0.46)]), 12)
 		q.put("onelegged", Transform3D.IDENTITY)
 		var lies := Transform3D(Basis(Vector3.UP, [2.6, -1.823][j]) * Basis(Vector3(0, 0, 1), PI * 0.5 - 0.31), [W(-10.35, 0.045, 10.75), W(-12.1, 0.045, 8.2)][j])
-		stools.append([z.call("mover", "Stool%d" % j, q, lies), lies, k.at((HUM[j] as Vector3) + W(0, 0.04, 0))])
+		var f := W(sin(float(HUM_YAW[j])), 0, cos(float(HUM_YAW[j])))      # (which way he looks: his robe falls before the seat, and not behind it)
+		stools.append([z.call("mover", "Stool%d" % j, q, lies), lies, k.at((HUM[j] as Vector3) - f * 0.17 + W(0, 0.04, 0))])
 		k.put(P.bowl(k, "n.brz", 0.06), k.at([W(-10.02, 0.035, 9.86), W(-11.42, 0.035, 8.16)][j]))
 	z.set_meta("stools", stools)
 	O.light_butter(k, W(-10.80, 0.035, 9.12))
@@ -1086,22 +1323,24 @@ static func _about(z: Node3D, k: Kit) -> void:
 # ------------------------------------------------------------------ light
 static func _light(z: Node3D) -> void:
 	z.call("omni", W(22.6, 2.45, 0.9), WARM, 0.95, 8.0, {"shadow": true, "cube": true, "att": 0.9, "fog": 0.0, "spec": 0.4, "bias": 0.03})      # (under its bowl: from above, the bowl kept all of the floor and the coats in the dark)
-	z.call("omni", W(22.6, 3.45, 0.9), WARM, 0.4, 3.6, {"att": 0.8, "fog": 0.0, "spec": 0.0})      # (and what goes up from it, to the beams)
+	z.call("omni", W(22.6, 3.45, 0.9), WARM, 1.0, 5.5, {"att": 0.8, "fog": 0.0, "spec": 0.0})      # (and what goes up from it, to the beams)
 	# (the ring's eight lamps see nothing but the Guest, the horn and the platform in their way: this keeps them out of the last room, but for its door)
-	for q: Array in [[-5.2, -0.75, 0.0, 5.4], [0.75, 5.2, 0.0, 5.4], [-0.75, 0.75, 2.3, 5.4]]:
+	for q: Array in [[-5.2, -0.75, 0.0, 5.4], [0.75, 5.2, 0.0, 5.4], [-0.75, 0.75, 2.3, 5.4], [-0.745, 0.745, -0.1, 2.3]]:      # (the last stands behind its leaf, which throws them no shadow)
 		var bx := BoxMesh.new()
-		bx.size = W(0.3, float(q[3]) - float(q[2]), float(q[1]) - float(q[0]))
+		bx.size = W(0.3 if float(q[2]) >= 0.0 else 0.04, float(q[3]) - float(q[2]), float(q[1]) - float(q[0]))
 		var no := MeshInstance3D.new()
-		no.name = "NoRingLight%d" % int(float(q[0]) * 10.0 + 60.0)
+		no.name = "NoRingLight%d" % int(float(q[0]) * 1000.0 + 6000.0)
 		no.mesh = bx
-		no.position = W(17.55, (float(q[2]) + float(q[3])) * 0.5, (float(q[0]) + float(q[1])) * 0.5)
+		no.position = W(17.55 if float(q[2]) >= 0.0 else 17.30, (float(q[2]) + float(q[3])) * 0.5, (float(q[0]) + float(q[1])) * 0.5)
 		no.layers = Kit.STANDS
 		no.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		no.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		z.add_child(no)
+	z.call("omni", W(22.72, 2.22, -4.12), WARM, 0.6, 3.4, {"att": 1.2, "fog": 0.0, "spec": 0.4})      # (the one on the phials)
 	z.call("omni", W(23.1, 1.1, -0.2), WARM, 0.45, 3.4, {"fog": 0.0, "spec": 0.4})
-	z.call("area", W((float(GUT[0]) + float(GUT[1])) * 0.5, 0.012, 0.0), W(0.62, 1.0, 0.0), 8.6, 0.20, WARM, 5.2, 7.0, {"att": 1.0, "fog": 0.0, "spec": 0.0})      # the gutter: the coats are holes, and one sees a hole by what is round it
-	z.call("omni", W(20.95, 2.25, -2.0), WARM, 0.95, 3.4, {"fog": 0.0, "spec": 0.3})      # and by the horn's mouth
+	z.call("area", W(26.40, 1.15, 0.0), W(-1.0, -0.10, 0.0), 8.4, 1.9, WARM, 0.85, 7.5, {"att": 1.0, "fog": 0.0, "spec": 0.0})      # what the white wall gives back of its nine wicks (bn_wicks.gdshader): the coats are holes, and one sees a hole by what is round it
+	z.call("spot", W(26.02, 0.03, coat_z(8) - 0.05), W(26.47, 1.35, coat_z(8)), WARM, 1.5, 3.2, 30.0, {"att": 0.6, "fog": 0.0, "spec": 0.1, "edge": 0.7})      # (and the one coat that has folds has them from below)
+	z.call("omni", W(20.95, 2.25, -2.0), WARM, 1.25, 5.0, {"fog": 0.0, "spec": 0.3})      # and by the horn's mouth
 	z.call("spot", W(17.6, 2.15, 0.0), W(13.0, 0.0, 0.3), WARM, 2.2, 7.5, 34.0, {"att": 0.9, "fog": 0.25, "spec": 0.4})      # what comes out of its door
 	z.call("omni", MID + W(0, -3.6, 0), Color(1.0, 0.06, 0.04), 0.35, 7.5, {"att": 1.0, "fog": 0.10, "spec": 0.2, "name": "Under"})
 	z.call("bounce", W(0, 4.0, 0), W(35.6, 33.4, 35.6), {"energy": 1.0, "prop": 0.7, "without": ["flame", "water.deep"]})
@@ -1131,7 +1370,7 @@ static func _guest(z: Node3D, k: Kit) -> void:
 		b["palm"] = (a["palm"] as Basis).orthonormalized()
 		arms.append(b)
 	var lay: int = int(z.call("layers"))
-	var u: Node3D = Urchin.make({"r": BALL, "arms": arms, "auto": false, "layers": lay | Kit.STANDS, "take": 0.28, "spines": [130, 380, 1200], "long": [0.95, 2.05], "mid": [0.32, 0.80], "short": [0.08, 0.20], "thick": 1.35, "column": 3.0})
+	var u: Node3D = Urchin.make({"r": BALL, "arms": arms, "auto": false, "layers": lay | Kit.STANDS, "take": 0.28, "spines": [130, 380, 1200], "long": [0.95, 2.05], "mid": [0.32, 0.80], "short": [0.08, 0.20], "thick": 1.35, "column": 3.0, "teeth": 0.5})
 	u.position = MID
 	z.add_child(u)
 	for nm: String in ["Short", "Hair"]:      # (what is too fine to be seen in a shadow is not drawn into eight of them)
@@ -1235,16 +1474,18 @@ static func _live(S: Dictionary, dt: float) -> void:
 				u.call("attend", z.to_global(p), clampf(1.0 - (d - 8.0) / 9.0, 0.0, 1.0), ang < 0.62)
 			else:
 				u.call("alone")
-			var stops: bool = not bool(ring.get("bringing")) and (float(ring.get("want")) == 0.0 or (bool(ring.call("stands")) and float(ring.get("want")) >= 0.0))
+			var stops: bool = not bool(ring.get("bringing")) and float(ring.get("want")) == 0.0      # (somebody has stopped it. When it rests of itself, that is another thing)
 			if here and bool(ring.get("bringing")):      # it does not breathe
-				want.merge({"lid": 1.0, "grin": 0.12, "gape": 0.0, "spread": 0.92, "quake": 0.12, "lean": 1.0}, true)
+				want.merge({"lid": 1.0, "grin": 0.12, "gape": 0.0, "shut": 0.0, "spread": 0.92, "quake": 0.12, "lean": 1.0}, true)
 			elif stops:      # it has never been able to help itself when the lights stand still
-				want.merge({"lid": 1.0, "grin": 0.0, "gape": 0.0, "spread": 0.45, "quake": 2.6, "lean": 0.0}, true)
-			elif here:
+				want.merge({"lid": 1.0, "grin": 0.0, "gape": 0.0, "shut": 1.0, "spread": 0.45, "quake": 2.6, "lean": 0.0}, true)
+			elif here and _feet(z).y > 3.0:      # whoever climbs up to it is given all of it
 				var n := clampf(1.0 - (d - 9.0) / 9.0, 0.0, 1.0)
-				want.merge({"lid": 0.72 + 0.28 * n, "grin": 0.70 + 0.30 * n, "gape": 0.16 + 0.40 * n * (0.6 + 0.4 * sin(t * 0.31)), "spread": 1.0, "quake": 1.0}, true)
+				want.merge({"lid": 0.72 + 0.28 * n, "grin": 0.70 + 0.30 * n, "gape": 0.16 + 0.40 * n * (0.6 + 0.4 * sin(t * 0.31)), "shut": 0.0, "spread": 1.0, "quake": 1.0}, true)
+			elif here:      # and from the floor there are two red points, and they are on one
+				want.merge({"lid": 0.50 + 0.14 * clampf(1.0 - (d - 9.0) / 7.0, 0.0, 1.0), "grin": 0.0, "gape": 0.0, "shut": 1.0, "spread": 1.0, "quake": 1.0}, true)
 			else:
-				want.merge({"lid": 0.40, "grin": 0.10, "gape": 0.0, "spread": 0.9, "quake": 0.7}, true)
+				want.merge({"lid": 0.40, "grin": 0.10, "gape": 0.0, "shut": 1.0, "spread": 0.9, "quake": 0.7}, true)
 			S["up"] = move_toward(float(S["up"]), -1.0 if stops else 1.0, dt * 0.8)
 			S["on"] = move_toward(float(S["on"]), 0.0 if stops else 1.0, dt * 0.22)
 			if stops != bool(S["stood"]):
@@ -1305,6 +1546,11 @@ static func _live(S: Dictionary, dt: float) -> void:
 		for f in 5:
 			tips.append(u.to_global(u.call("fingertip", 1, f)))
 		m.set_shader_parameter("tip", tips)
+	(z.get_meta("thread9") as ShaderMaterial).set_shader_parameter("t", t)
+	var b9: Array = z.get_meta("bell9")
+	if float(b9[2]) < 6.0:
+		b9[2] = float(b9[2]) + dt
+		(b9[0] as Node3D).transform = (b9[1] as Transform3D) * Transform3D(Basis(Vector3(1, 0, 0), 0.55 * exp(-float(b9[2]) * 0.9) * sin(float(b9[2]) * 11.0)), Vector3.ZERO)
 	var ri: ShaderMaterial = z.get_meta("rising")
 	ri.set_shader_parameter("t", t)
 	ri.set_shader_parameter("up", S["up"])
@@ -1337,7 +1583,7 @@ static func _held(S: Dictionary, dt: float, p: Vector3) -> void:
 	S["eyes"] = float(S["eyes"]) + dt
 	var t: float = S["eyes"]
 	var want: Dictionary = u.get("want")
-	want.merge({"lid": 1.0, "quake": 0.15, "grin": minf(1.0, 0.3 + t * 0.12), "gape": clampf((t - 3.6) * 0.32, 0.0, 1.0), "spread": 1.0}, true)
+	want.merge({"lid": 1.0, "quake": 0.15, "grin": minf(1.0, 0.3 + t * 0.12), "gape": clampf((t - 3.6) * 0.32, 0.0, 1.0), "shut": 0.0 if t > 1.5 else 1.0, "spread": 1.0}, true)      # (from the first time one blinks it has a mouth)
 	u.call("attend", z.to_global(p), clampf(t / 5.0, 0.0, 1.0), true)
 	var n: int = S["blink"]
 	if n < BLINKS.size() and t >= float(BLINKS[n]):
@@ -1405,6 +1651,16 @@ static func _uses(z: Node3D, k: Kit, S: Dictionary) -> void:
 			host.call("sound", "deep.thread", z.to_global(p), 0.8)
 			host.call("toast", "Not yours", DREAMS[n % DREAMS.size()], 6.5)
 			return true, {"reach": 1.7, "until": gone})
+	# the one that is white
+	var bp := _at(COMBS[1]) * W(-1.27, 1.60, 0)
+	z.call("use", bp, "Ring it", func(_c: Dictionary) -> bool:
+		var b9: Array = z.get_meta("bell9")
+		if float(b9[2]) < 3.0:
+			return true
+		b9[2] = 0.0
+		host.call("sound", "bell", z.to_global(bp), 0.16)
+		host.call("toast", "One small note", "A long way up another answers it; and then one that is not a bell.", 7.0)
+		return true, {"reach": 1.7, "until": gone})
 	# the ninth dip
 	var tr := W(20.45, 0.9, -2.6)
 	z.call("use", tr, "Fill a phial", func(_c: Dictionary) -> bool:
@@ -1460,7 +1716,7 @@ static func _go(S: Dictionary, dt: float) -> void:
 	if t < 6.0:
 		ring.set("want", 0.0)
 		ring.set("speed", move_toward(float(ring.get("speed")), 0.0, dt * 0.6))
-		(u.get("want") as Dictionary).merge({"lid": 1.0, "grin": 0.0, "gape": 0.0, "quake": 0.0, "lean": 0.0, "spread": 0.8}, true)
+		(u.get("want") as Dictionary).merge({"lid": 1.0, "grin": 0.0, "gape": 0.0, "shut": 0.0, "quake": 0.0, "lean": 0.0, "spread": 0.8}, true)
 		if u.visible:
 			u.call("attend", z.to_global(_cam(z).origin), 0.0, false)
 	else:
@@ -1510,8 +1766,9 @@ static func _water(S: Dictionary) -> void:
 	var m: Object = (S["z"] as Node3D).get("mats")
 	var w := m.call("mat", "water.deep") as ShaderMaterial
 	var c: float = S["clear"]
-	w.set_shader_parameter("deep", Vector3(0.0010, 0.0009, 0.0014).lerp(Vector3(0.010, 0.030, 0.034), c))
-	w.set_shader_parameter("drop", Vector4(0, 0, 7, 0.05 * (1.0 - c)))
+	for q: ShaderMaterial in [w, (S["z"] as Node3D).get_meta("pool")]:
+		q.set_shader_parameter("deep", Vector3(0.0010, 0.0009, 0.0014).lerp(Vector3(0.010, 0.030, 0.034), c))
+		q.set_shader_parameter("drop", Vector4(0, 0, 7, (0.05 if q == w else 0.024) * (1.0 - c)))
 
 
 ## a great many needles: from where they were to where they lie

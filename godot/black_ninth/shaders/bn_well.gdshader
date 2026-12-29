@@ -14,6 +14,8 @@ uniform vec4 hole = vec4(0.0);                  // world x0, x1, z0, z1
 uniform float hole_y = 0.0;
 uniform vec3 hole_col = vec3(1.0, 0.03, 0.012);
 uniform float hole_k = 0.0;
+uniform vec4 lit = vec4(0.0);                   // where the light that falls through it lies on the water: world x, z of the middle, half its width, half its depth
+uniform float lit_k = 0.0;
 uniform vec4 film = vec4(0.0, 0.0, 3.0, 0.5);   // world x, z, how far, how thick
 uniform vec3 dust = vec3(0.115, 0.105, 0.095);
 varying vec3 wp;
@@ -71,5 +73,12 @@ void fragment() {
 		float c = clamp(dot(-v, n), 0.0, 1.0);
 		float f = 0.10 + 0.90 * pow(1.0 - c, 5.0);
 		EMISSION = hole_col * hole_k * in_x * in_z * f * (1.0 - 0.8 * d);
+	}
+	if (lit_k > 0.0) {      // what lies on the water there is as fine as breath on a mirror, and there is no bottom under it
+		vec2 at = abs(p + g * 0.6 - lit.xy) - lit.zw;
+		float soft = 0.17;
+		float sq = (1.0 - smoothstep(-soft, soft, at.x)) * (1.0 - smoothstep(-soft, soft, at.y));
+		float web = smoothstep(0.30, 0.72, 0.5 + 0.55 * gn(q * 2.1 + 5.0) + 0.30 * gn(q * 5.3) + 0.16 * gn(q * 13.0));
+		EMISSION += hole_col * lit_k * sq * (0.10 + (0.25 + 1.6 * d) * web) * (1.0 + 0.5 * gn(p * 31.0));
 	}
 }

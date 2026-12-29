@@ -10,6 +10,7 @@ const S := preload("res://black_ninth/bn_sculpt.gd")
 const C := preload("res://black_ninth/bn_court_bits.gd")
 const Roof := preload("res://black_ninth/bn_roof.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
+const Crag := preload("res://black_ninth/bn_crag.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
@@ -60,7 +61,7 @@ static func _ground(k: Kit) -> void:
 			[40.0, 34.0, 40.0, 28.0, -1.0, 0.0, 1.2, 0.42, 19], [31.0, 34.0, 40.0, 34.0, 0.0, -1.0, 1.3, 0.46, 21], [-28.0, 34.0, -21.5, 34.0, 0.0, -1.0, 0.8, 0.26, 23], [21.0, 34.0, 30.0, 34.0, 0.0, -1.0, 0.7, 0.24, 25]]:
 		C.bank(k, V(q[0], q[1]), V(q[2], q[3]), V(q[4], q[5]), 0.0, q[6], q[7], q[8])
 	# what has been shovelled off the way, on either side of it (and between the tables of the fifth day)
-	for q: Array in [[-6.4, 28.8, 1.9, 0.9, 0.42, 2], [-6.9, 21.4, 1.2, 0.62, 0.28, 4], [6.8, 25.4, 1.3, 0.62, 0.32, 6], [7.0, 21.4, 1.15, 0.60, 0.25, 8], [-22.0, 3.0, 1.6, 0.9, 0.36, 10]]:
+	for q: Array in [[-6.4, 28.8, 1.9, 0.9, 0.42, 2], [-6.9, 21.4, 1.2, 0.62, 0.28, 4], [6.8, 25.4, 1.3, 0.62, 0.32, 6], [7.0, 21.4, 1.15, 0.60, 0.25, 8], [-27.4, 2.6, 1.7, 0.9, 0.38, 10]]:
 		C.heap(k, "n.snow", W(q[0], 0.0, q[1]), q[2], q[3], q[4], q[5])
 
 
@@ -88,7 +89,7 @@ static func _wall(z: Node3D, k: Kit, m: RefCounted) -> void:
 			C.niches(k, minf(s * q[0], s * q[1]), maxf(s * q[0], s * q[1]), 5.32, q[2] + (20 if s > 0.0 else 40), 0.52)
 		k.lathe_z("n.giltb", W(gate, 5.80, 0.03), 0.90, 0.05, 40)      # (a black face wants something behind it that is not black)
 		k.lathe_z("l.crimson", W(gate, 5.80, 0.05), 0.84, 0.05, 40)
-		k.put(Masks.mask(k, m, "sleeper" if s > 0.0 else "creditor", 0.98, {"iron": true, "lod": 3}), k.at(W(gate, 5.80, 0.16)))
+		k.put(Crag.weathered(k, m, Masks.mask(k, m, "sleeper" if s > 0.0 else "creditor", 0.98, {"iron": true, "lod": 3})), k.at(W(gate, 5.80, 0.16)))
 		k.tube("n.iron", PackedVector3Array([W(gate, 5.52, 0.30), W(gate, 5.47, 0.62), W(gate, 5.36, 0.66)]), 0.016, 5, true)
 		k.put(C.lant(k, 0.10), k.at(W(gate, 5.38, 0.68)))
 		k.push(k.at(W(gate, 0, 0)))
@@ -97,7 +98,7 @@ static func _wall(z: Node3D, k: Kit, m: RefCounted) -> void:
 		for e: float in [-1.0, 1.0]:      # stones against the wheels of carts
 			k.taper("n.bas.b", rect(gate + e * 2.12 - 0.20, 0.10, gate + e * 2.12 + 0.20, 0.50), 0.0, rect(gate + e * 2.12 - 0.12, 0.10, gate + e * 2.12 + 0.12, 0.34), 0.62)
 			k.sol_box(gate + e * 2.12 - 0.20, 0.0, 0.0, gate + e * 2.12 + 0.20, 0.62, 0.48)
-		Roof.parapet(k, PackedVector2Array([V(-40.0, 0.0), V(-4.25, 0.0)]) if s < 0.0 else PackedVector2Array([V(4.25, 0.0), V(40.0, 0.0)]), 7.0, 1.0, {"at": V(0, 60), "s": 0.76, "boss": 2.2, "gap": 2.6, "far": 120.0})
+		Roof.parapet(k, PackedVector2Array([V(-40.0, 0.0), V(-4.25, 0.0)]) if s < 0.0 else PackedVector2Array([V(4.25, 0.0), V(40.0, 0.0)]), 7.0, 1.0, {"at": V(0, 60), "s": 0.76, "boss": 1.25, "gap": 2.6, "far": 120.0})
 		k.sol_box(minf(s * 4.2, s * 40.2), 6.6, -0.50, maxf(s * 4.2, s * 40.2), 9.0, 0.16)
 		k.flat("n.flag", rect(minf(s * 28.0, s * 40.0), -2.9, maxf(s * 28.0, s * 40.0), -0.40), 6.975)
 	P.gates(z, "ct_store", Transform3D(Basis(Vector3.UP, PI), W(C.STORE, 0, -0.175)), 3.6, 4.2, {"near": 5.0, "speed": 0.75, "full": 1.42})
@@ -107,11 +108,12 @@ static func _wall(z: Node3D, k: Kit, m: RefCounted) -> void:
 
 # ------------------------------------------------------------------ the stair
 const UP := 7.0 / 42.0
-const RUN := 0.265
+const RUN := 0.245
 const Z0 := 13.2
 const HALF_WAY := 21
 const REST_Y := 3.5
-const REST := [6.165, 7.635]      # the landing, from its back to its front: a step and a half to stand on, and to think better of it
+const REST := [5.745, 8.055]      # the landing, from its back to its front: to stand on, and to think better of it. (It was a step and a half deep, and from below nobody saw that there was one)
+const POST := [7.30, 8.02]        # the two posts on its front edge, where the parapet breaks: as high as a boy, and a lamp on each
 
 
 ## What is on the landing: on the right hand the sticks that people have come up on, against a bar (whoever goes on leaves his; nobody has explained the oar);
@@ -119,20 +121,28 @@ const REST := [6.165, 7.635]      # the landing, from its back to its front: a s
 static func _rest(k: Kit) -> void:
 	k.bx("n.bas.b", -3.94, REST_Y - 0.03, REST[1] - 0.30, 3.94, REST_Y + 0.004, REST[1] - 0.22, 0.0, "b")      # (a dark line before the edge, for whoever comes down looking at the tower)
 	# the bar
-	for z: float in [REST[0] + 0.12, REST[1] - 0.14]:
+	for z: float in [REST[0] + 0.16, REST[1] - 0.16]:
 		k.tube("n.iron", PackedVector3Array([W(3.80, REST_Y, z), W(3.80, REST_Y + 0.98, z)]), 0.016, 7, true)
 		k.lathe_at("n.iron", V(3.80, z), PackedVector2Array([V(0.075, REST_Y), V(0.065, REST_Y + 0.012), V(0.0, REST_Y + 0.016)]), 12)
-	k.tube("n.iron", PackedVector3Array([W(3.80, REST_Y + 0.95, REST[0] + 0.06), W(3.80, REST_Y + 0.95, REST[1] - 0.08)]), 0.013, 7, true)
-	k.sol_box(3.42, REST_Y, REST[0] + 0.02, 4.0, REST_Y + 1.0, REST[1] - 0.06)
+	k.tube("n.iron", PackedVector3Array([W(3.80, REST_Y + 0.95, REST[0] + 0.10), W(3.80, REST_Y + 0.95, REST[1] - 0.10)]), 0.013, 7, true)
+	k.sol_box(3.42, REST_Y, REST[0] + 0.06, 4.0, REST_Y + 1.0, REST[1] - 0.06)
+	_parasol(k, W(3.765, REST_Y, REST[0] + 0.36))
 	var hues := BnPlan.EIGHT
-	for j in 26:
-		var t := (j + 0.5) / 26.0
-		var z := lerpf(REST[0] + 0.15, REST[1] - 0.17, t)
-		var foot := W(3.47 + 0.05 * C.h1(j, 311), REST_Y, z + 0.03 * (C.h1(j, 312) - 0.5))
+	# (three handfuls of them, as they were put down: no two of one length, some to the left and some to the right, the short ones fallen through under the bar. In one row, all of
+	# one length, they were a slatted gate off its hinges)
+	for j in 22:      # (twenty-one, and the oar; with the three on the floor that is what is written on the tag)
+		var t: float = [0.02, 0.055, 0.085, 0.16, 0.20, 0.235, 0.375, 0.405, 0.445, 0.475, 0.52, 0.545, 0.585, 0.62, 0.655, 0.785, 0.815, 0.845, 0.875, 0.93, 0.96, 0.985][j]
+		var z := lerpf(REST[0] + 0.17, REST[1] - 0.18, t)
+		var kind := [0, 1, 0, 2, 0, 1, 4, 0, 2, 6, 0, 3, 0, 1, 0, 2, 0, 1, 4, 2, 0, 1][j] as int
+		var l := lerpf(0.90, 1.70, [0.10, 0.52, 0.02, 0.18, 0.60, 0.30, 0.86, 0.35, 0.62, 1.0, 0.74, 0.05, 0.92, 0.48, 0.28, 0.58, 0.97, 0.36, 0.80, 0.66, 0.42, 0.55][j])
+		var lean := deg_to_rad(clampf(17.0 * sin(j * 0.57 + 1.0) - 2.5 + 5.0 * (C.h1(j, 312) - 0.5), -20.0, 15.0))
+		var low := l < 1.08      # (too short for the bar: it leans on the parapet, under it)
+		var foot := W(3.40 + 0.05 * float(j % 3) + 0.02 * C.h1(j, 311), REST_Y, z - 0.95 * tan(lean))
 		var on_bar := W(3.780, REST_Y + 0.95, z)
+		if low:
+			foot = W(3.975 - l * 0.32, REST_Y, z - l * 0.90 * tan(lean))
+			on_bar = W(3.975, REST_Y + l * 0.92, z)
 		var d := (on_bar - foot).normalized()
-		var l := 1.42 + 0.42 * C.h1(j, 313)
-		var kind := [0, 1, 0, 3, 2, 0, 1, 4, 0, 2, 1, 0, 3, 0, 1, 5, 2, 0, 1, 0, 3, 2, 0, 1, 6, 0][j] as int
 		var key: String = ["n.pale", "n.reed", "n.lac", "n.plank", "n.iron2", "c.gold", "n.pale"][kind]
 		var pts := PackedVector3Array()
 		var rr: Array = []
@@ -143,7 +153,7 @@ static func _rest(k: Kit) -> void:
 			var u := i / 10.0
 			var bent := (0.018 * sin(u * 9.0 + j) + 0.010 * sin(u * 21.0 + j * 2.0)) * (1.0 if kind in [0, 3] else 0.1) * minf(1.0, absf(u - 0.95 / l) * 6.0)      # (straight where it lies on the bar)
 			pts.append(foot + d * l * u + Vector3.BACK * bent + side * absf(bent) * 0.4)
-			rr.append([0.0125 + 0.0045 * u, 0.0115 + 0.0030 * float(i % 2), 0.0110, 0.0145 + 0.002 * sin(u * 14.0), 0.0095, 0.012 + 0.030 * sin(PI * clampf((u - 0.12) / 0.72, 0.0, 1.0)), 0.0155][kind])
+			rr.append([0.0125 + 0.0045 * u, 0.0115 + 0.0030 * float(i % 2), 0.0110, 0.0145 + 0.002 * sin(u * 14.0), 0.0095, 0.012, 0.0155][kind])
 		k.tube(key, pts, rr, 7, true)
 		var top := foot + d * l
 		var B := Basis(side, d, side.cross(d))
@@ -174,17 +184,19 @@ static func _rest(k: Kit) -> void:
 						for h in 11:
 							ring.append(c + side * 0.020 * cos(TAU * h / 10.0) - Vector3.UP * (0.018 - 0.020 * sin(TAU * h / 10.0)))
 						k.tube("n.iron2", ring, 0.0028, 5)
-			5:      # a parasol
-				k.tube("n.pale", PackedVector3Array([foot - d * 0.0, foot + d * l * 0.14]), 0.011, 7, true)
-				k.tube("n.lac", PackedVector3Array([top - d * 0.02, top + d * 0.10]), [0.010, 0.006], 7, true)
 			6:      # an oar
 				var bl := k.at(Vector3.ZERO)
 				k.push(Transform3D(B, top - d * 0.02))
 				k.bx("n.pale", -0.011, 0.0, -0.072, 0.011, 0.52, 0.072, 0.009)
 				k.bx("c.blue", -0.0118, 0.30, -0.0735, 0.0118, 0.37, 0.0735, 0.0)
 				k.pop()
+	# three that have slid down, and nobody has put them back
+	for q: Array in [[2.72, 6.42, 3.36, 7.52, 0.013, "n.pale"], [3.02, 5.96, 3.20, 7.02, 0.012, "n.reed"], [2.40, 7.58, 3.28, 7.76, 0.014, "n.plank"]]:
+		var a := W(q[0], REST_Y + float(q[4]), q[1])
+		var b := W(q[2], REST_Y + float(q[4]) + (0.012 if q[5] == "n.pale" else 0.0), q[3])
+		k.tube(q[5], PackedVector3Array([a, a.lerp(b, 0.35) + W(0.010, 0.002, 0), a.lerp(b, 0.7) - W(0.008, 0, 0), b]), [float(q[4]), float(q[4]) * 0.9, float(q[4]) * 0.95, float(q[4]) * 1.15], 7, true)
 	# the novice's side
-	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), W(-3.997, REST_Y, (float(REST[0]) + float(REST[1])) * 0.5)))
+	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), W(-3.997, REST_Y, REST[0] + 0.78)))
 	k.bx("n.lac", -0.52, 0.14, 0.0, 0.52, 0.60, 0.028, 0.006, "n")
 	k.bx("n.giltb", -0.52, 0.575, 0.028, 0.52, 0.586, 0.0305, 0.0, "n")
 	for j in 29:
@@ -208,8 +220,35 @@ static func _rest(k: Kit) -> void:
 	k.lathe_at("g.ember", V(-3.72, REST[0] + 0.30), PackedVector2Array([V(0.075, REST_Y + 0.055), V(0.05, REST_Y + 0.068), V(0.0, REST_Y + 0.072)]), 10)
 
 
-static func _wedge(k: Kit, s: float) -> String:      # what stays in the corner of a step when a thousand feet have gone up its middle
-	var nm := "ct_wedge%d" % int(s > 0.0)
+## a parasol that somebody has stood there open: oiled silk on sixteen ribs, and nobody under it. Its foot at p
+static func _parasol(k: Kit, p: Vector3) -> void:
+	k.push(Transform3D(Basis(Vector3.BACK, 0.035) * Basis(Vector3.RIGHT, -0.05), p))
+	k.tube("n.lac", PackedVector3Array([W(0, 0, 0), W(0, 1.84, 0)]), 0.0115, 8, true)
+	k.tube("n.giltb", PackedVector3Array([W(0, 0.0, 0), W(0, 0.07, 0)]), 0.0135, 8, true)
+	k.lathe("n.gilt", PackedVector2Array([V(0.030, 1.765), V(0.034, 1.80), V(0.016, 1.83), V(0.018, 1.86), V(0.0, 1.90)]), 10)
+	k.lathe("n.lac", PackedVector2Array([V(0.0115, 1.40), V(0.028, 1.41), V(0.028, 1.45), V(0.0115, 1.46)]), 10)
+	var at := func(a: float, u: float) -> Vector3:      # (between two ribs it hangs in a little)
+		var rib := absf(fposmod(a / TAU * 16.0 + 0.5, 1.0) - 0.5) * 2.0
+		var r_ := 0.03 + 0.54 * u
+		return W(cos(a) * r_, 1.79 - 0.13 * u - 0.10 * u * u - 0.018 * u * rib * (2.0 - rib) + 0.0, sin(a) * r_)
+	for q: Array in [["c.crimson", 0.0, 0.66], ["c.gold", 0.66, 0.74], ["c.crimson", 0.74, 0.95], ["c.gold", 0.95, 1.0]]:
+		var rows: Array = []
+		for i in (4 if float(q[2]) - float(q[1]) > 0.1 else 2):
+			var u := lerpf(q[1], q[2], i / (3.0 if float(q[2]) - float(q[1]) > 0.1 else 1.0))
+			var row := PackedVector3Array()
+			for j in 65:
+				row.append(at.call(TAU * (j % 64) / 64.0, u))
+			rows.append(row)
+		k.sheet(q[0], rows, true, -1.0, true)
+	for j in 16:
+		var a := TAU * j / 16.0
+		k.tube("n.pale", PackedVector3Array([(at.call(a, 0.0) as Vector3) - W(0, 0.006, 0), (at.call(a, 0.5) as Vector3) - W(0, 0.006, 0), (at.call(a, 1.0) as Vector3) - W(0, 0.005, 0)]), 0.0035, 5)
+		k.tube("n.pale", PackedVector3Array([W(cos(a) * 0.026, 1.43, sin(a) * 0.026), (at.call(a, 0.52) as Vector3) - W(0, 0.009, 0)]), 0.0028, 4)
+	k.pop()
+
+
+static func _wedge(k: Kit, s: float, v := 0) -> String:      # what stays in the corner of a step when a thousand feet have gone up its middle
+	var nm := "ct_wedge%d_%d" % [int(s > 0.0), v]
 	if not k.has_part(nm):
 		var p := k.part(nm, 70.0)
 		var rows: Array = []
@@ -220,7 +259,8 @@ static func _wedge(k: Kit, s: float) -> String:      # what stays in the corner 
 				var u := c / 5.0
 				var x := (1.0 - u) if s < 0.0 else u      # (always from the left to the right, so that both look up)
 				var from := (1.0 - x)
-				row.append(W((x if s > 0.0 else -x) * 1.0 * (0.85 + 0.15 * sin(t * 3.0)), 0.085 * from * from * (1.0 - 0.55 * t) + 0.006 - 0.010 * t, 0.275 * t))
+				var edge := 0.80 + 0.20 * sin(t * 3.0 + v * 1.9) + 0.12 * (C.h1(r, 330 + v) - 0.5)      # (three of them, and no outline twice: one wedge on fifteen treads was a stencil)
+				row.append(W((x if s > 0.0 else -x) * edge, 0.085 * from * from * (1.0 - 0.55 * t) * (0.8 + 0.4 * C.h1(c + 7 * r, 340 + v)) + 0.006 - 0.010 * t, 0.275 * t * (0.86 + 0.14 * sin(x * 5.0 + v * 2.2))))
 			rows.append(row)
 		p.sheet("n.snow", rows, false, -1.0)
 	return nm
@@ -236,17 +276,33 @@ static func _stair(z: Node3D, k: Kit) -> void:
 		var foot := Z0 - RUN * j if j < HALF_WAY else REST[0] - RUN * (j - HALF_WAY)
 		for s: float in [-1.0, 1.0]:
 			var a := C.h1(j, 70 + int(s))
-			k.put(_wedge(k, -s), Transform3D(Basis.IDENTITY.scaled(W(0.55 + 0.95 * a, 0.7 + 0.8 * C.h1(j, 73 + int(s)), 0.88)), W(s * 3.99, UP * (j + 1), foot - RUN + 0.01)))
+			if C.h1(j, 76 + int(s)) < 0.30:
+				continue
+			k.put(_wedge(k, -s, int(C.h1(j, 79 + int(s)) * 3.0)), Transform3D(Basis.IDENTITY.scaled(W(0.35 + 1.05 * a * a, 0.7 + 0.8 * C.h1(j, 73 + int(s)), 0.80)), W(s * 3.99, UP * (j + 1), foot - RUN + 0.01)))
 	for s: float in [-1.0, 1.0]:
 		var x0 := minf(s * 4.0, s * 4.95)
 		var x1 := maxf(s * 4.0, s * 4.95)
-		C.cheek(k, "n.cut", x0, x1, PackedVector2Array([V(14.7, 0), V(14.7, 1.40), V(12.55, 1.40), V(12.55, 1.15), V(0.90, 7.62), V(-0.46, 7.62), V(-0.46, 0)]))
-		C.cheek(k, "n.bas.b", x0 - 0.05, x1 + 0.05, PackedVector2Array([V(12.57, 1.13), V(12.57, 1.24), V(0.90, 7.72), V(0.90, 7.61)]))
-		C.cheek(k, "n.giltb", x0 - 0.012, x1 + 0.012, PackedVector2Array([V(12.56, 0.93), V(12.56, 0.97), V(0.90, 7.445), V(0.90, 7.405)]))
+		# (it goes up with the steps, stops where they stop, and goes on: from the gate one sees that there is a place to stand)
+		var g := UP / RUN
+		var yl := 1.20 + (12.55 - float(REST[1])) * g
+		var yh := yl + (float(REST[0]) - 0.90) * g
+		C.cheek(k, "n.cut", x0, x1, PackedVector2Array([V(14.7, 0), V(14.7, 1.40), V(12.55, 1.40), V(12.55, 1.20), V(REST[1], yl), V(REST[0], yl), V(0.90, yh), V(0.90, 7.62), V(-0.46, 7.62), V(-0.46, 0)]))
+		for q: Array in [["n.bas.b", 0.05, -0.015, 0.095, 12.57], ["n.giltb", 0.012, -0.26, -0.22, 12.56]]:
+			var lo := float(q[2])
+			var hi := float(q[3])
+			C.cheek(k, q[0], x0 - float(q[1]), x1 + float(q[1]), PackedVector2Array([V(q[4], 1.20 + lo), V(q[4], 1.20 + hi), V(POST[1], yl + hi), V(POST[1], yl + lo)]))
+			C.cheek(k, q[0], x0 - float(q[1]), x1 + float(q[1]), PackedVector2Array([V(POST[0], yl + lo), V(POST[0], yl + hi), V(REST[0], yl + hi), V(0.90, yh + hi), V(0.90, yh + lo), V(REST[0], yl + lo)]))
+		# its two posts, and what burns on them
+		k.bx("n.cut", x0 - 0.04, 2.6, POST[0], x1 + 0.04, REST_Y + 1.60, POST[1], 0.025, "b")
+		k.bx("n.giltb", x0 - 0.05, REST_Y + 1.36, float(POST[0]) - 0.01, x1 + 0.05, REST_Y + 1.40, float(POST[1]) + 0.01, 0.0, "tb")
+		k.bx("n.bas.b", x0 - 0.10, REST_Y + 1.60, float(POST[0]) - 0.06, x1 + 0.10, REST_Y + 1.72, float(POST[1]) + 0.06, 0.02)
+		k.bx("n.bas", s * 4.475 - 0.20, REST_Y + 1.72, 7.46, s * 4.475 + 0.20, REST_Y + 1.80, 7.86, 0.015, "b")
+		k.put(O.hexlamp(k, 0.0, 0.25, 0.50, "p.lant"), k.at(W(s * 4.475, REST_Y + 2.36, 7.66)))
+		k.sol_box(x0 - 0.04, 2.6, POST[0], x1 + 0.04, REST_Y + 1.72, POST[1])
 		k.bx("n.bas.b", x0 - 0.07, 1.40, 12.48, x1 + 0.07, 1.52, 14.77, 0.02)
 		k.bx("n.bas", x0 - 0.10, 0.0, 12.60, x1 + 0.10, 0.22, 14.85, 0.02, "b")
 		k.bx("n.bas.b", x0 - 0.07, 7.62, -0.54, x1 + 0.07, 7.74, 0.96, 0.02)
-		k.sol_hull(PackedVector3Array([W(x0, 0, 14.75), W(x1, 0, 14.75), W(x0, 1.52, 14.75), W(x1, 1.52, 14.75), W(x0, 1.52, 12.5), W(x1, 1.52, 12.5), W(x0, 0, -0.4), W(x1, 0, -0.4), W(x0, 7.74, 0.95), W(x1, 7.74, 0.95), W(x0, 7.74, -0.5), W(x1, 7.74, -0.5)]))
+		k.sol_hull(PackedVector3Array([W(x0, 0, 14.75), W(x1, 0, 14.75), W(x0, 1.52, 14.75), W(x1, 1.52, 14.75), W(x0, 1.52, 12.5), W(x1, 1.52, 12.5), W(x0, 4.36, REST[1]), W(x1, 4.36, REST[1]), W(x0, 0, -0.4), W(x1, 0, -0.4), W(x0, 7.74, 0.95), W(x1, 7.74, 0.95), W(x0, 7.74, -0.5), W(x1, 7.74, -0.5)]))
 		O.brazier(k, W(s * 4.475, 1.52, 13.70), 0.44, 0.50, false)
 		# two who look down at whoever comes up
 		k.put(C.lion(k), S.at(W(s * 4.475, 7.74, 0.12), -s * 0.10, 1.25))
@@ -360,7 +416,7 @@ static func _gate_side(z: Node3D, k: Kit, m: RefCounted) -> void:
 	k.push(C.south())
 	C.front(k, -40.0, 40.0, 7.35, [{"x": 0.0, "w": 3.6, "h": 5.2, "jamb": 0.62}], {"t": 0.9, "back": "n.yes"})
 	O.frame(k, 3.6, 5.2, {"hue": "crimson", "out": 0.60})
-	k.put(Masks.mask(k, m, "unblinking", 0.80, {"iron": true, "lod": 3}), k.at(W(0, 6.66, 0.10)))
+	k.put(Crag.weathered(k, m, Masks.mask(k, m, "unblinking", 0.80, {"iron": true, "lod": 3})), k.at(W(0, 6.66, 0.10)))
 	var j := 0
 	for q: Array in [[6.6, 4.85, 0.74, 1.35], [10.8, 4.85, 0.74, 1.35], [15.0, 4.85, 0.74, 1.35], [20.4, 4.85, 0.74, 1.35], [25.8, 4.85, 0.74, 1.35], [31.2, 4.85, 0.74, 1.35], [36.6, 4.85, 0.74, 1.35], [28.5, 1.95, 0.62, 1.15], [33.9, 1.95, 0.62, 1.15]]:
 		for s: float in [-1.0, 1.0]:
@@ -527,6 +583,7 @@ static func lamps(z: Node3D) -> void:
 			z.call("omni", W(s * 4.5, 1.36, AVENUE[j]), RED, 1.7, 6.5, {"spec": 0.5, "fog": 0.5})
 	for s: float in [-1.0, 1.0]:      # the two fires at the foot of the stair
 		z.call("omni", W(s * 4.475, 2.75, 13.75), FIRE, 3.2, 13.0, {"shadow": true, "size": 0.10, "spec": 0.5, "fog": 0.5, "live": true})
+		z.call("omni", W(s * 4.36, REST_Y + 2.10, 7.66), RED, 2.1, 7.5, {"spec": 0.35, "fog": 0.4, "far": 100.0})      # on the two posts of the landing
 		z.call("omni", W(s * 17.0, 4.95, 1.15), RED, 1.9, 7.5, {"spec": 0.3, "fog": 0.4})      # under the iron faces
 		(z.call("omni", W(s * 30.0, 3.3, 1.9), RED, 1.4, 8.0, {"spec": 0.3, "fog": 0.4, "far": 70.0}) as Light3D).set_meta("lent", 0 if s > 0.0 else 1)      # the lanterns on the piers (lent: bn_court_week.gd carries them to whatever is going on)
 	(z.call("omni", W(C.FORGE, 0.22, 0.45), Color(1.0, 0.42, 0.14), 0.9, 2.6, {"spec": 0.4, "fog": 0.6, "far": 60.0}) as Light3D).set_meta("lent", 2)      # what comes out under the forge's door

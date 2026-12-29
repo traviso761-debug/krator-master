@@ -5,7 +5,7 @@
 
 The floor is black lacquer over eight coats of colour (shaders/bn_coats.gdshader lays them bare in their order). Where somebody goes every day it is worn, and
 so the floor says who lives here: from the pallet in the cell to the table, nine times nine round it against the hand, to the east window, to the panel in
-the wall, and to a sweeper's stool by the door. Nobody has ever walked to the great chair, nor to the bed.
+the wall, and to a sweeper's stool by the door. Nobody has ever walked to the great seat, nor to the bed.
 Zone axes of s9: x east, z south, metres. Needs numpy only.
 """
 import os
@@ -70,12 +70,15 @@ def main(argv):
     Xw = X + 0.20 * noise(s, 1.30, 1) + 0.075 * noise(s, 0.42, 2) + 0.020 * noise(s, 0.13, 5)
     Zw = Z + 0.20 * noise(s, 1.30, 3) + 0.075 * noise(s, 0.42, 4) + 0.020 * noise(s, 0.13, 6)
     ring = loop(0.0, 2.65, 4.28, 3.46, 1.5)
+    ring = [p for p in ring if not (p[0] < -3.2 and -0.2 < p[1] < 5.6)]      # (in the west it goes round behind the great seat and its silk)
+    j = min(range(len(ring)), key=lambda i: ring[i][0] + (0 if ring[i][1] > 2.65 else 100))
+    ring = ring[:j + 1] + [(-4.75, 5.75), (-5.45, 5.05), (-5.74, 4.20), (-5.78, 3.20), (-5.76, 2.20), (-5.60, 1.25), (-5.10, 0.40), (-4.45, -0.25)] + ring[j + 1:]
     at = np.arange(len(ring))
     layers = [
         # round the table: deepest at the corners, where one turns on one's heel, and on the side of the cell; the far side is hardly through
         along(Xw, Zw, ring, 0.62 + 0.12 * np.sin(at * 0.9) + 0.07 * np.sin(at * 2.3), 0.74 + 0.15 * np.sin(at * 0.7 + 1.0) + 0.11 * np.sin(at * 1.9)),
         along(Xw, Zw, [(4.60, -1.75), (4.62, -1.10), (4.45, -0.10), (4.28, 1.20)], 0.44, [1.0, 1.0, 1.0, 1.0]),      # out of the cell
-        along(Xw, Zw, [(-4.28, 4.30), (-4.90, 4.85), (-5.80, 4.88), (-6.02, 4.86)], [0.46, 0.42, 0.42, 0.40], 0.98),  # to the stool by the door
+        along(Xw, Zw, [(-5.60, 4.55), (-5.85, 4.80), (-6.02, 4.86)], [0.44, 0.42, 0.40], 0.98),            # to the stool by the door
         spot(Xw, Zw, -6.02, 4.86, 0.36, 0.44, 1.05),                                                     # where his feet are
         along(Xw, Zw, [(4.28, 2.65), (5.40, 2.62), (6.15, 2.65)], [0.40, 0.36, 0.36], [0.95, 0.80, 0.86]),  # to the east window
         spot(Xw, Zw, 6.18, 2.65, 0.42, 0.62, 0.92),

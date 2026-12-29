@@ -46,6 +46,13 @@ def stroke(ink, pts, w, rng, k=1.0):
     return np.maximum(ink, np.clip(0.5 - d / 0.022, 0, 1) * k)
 
 
+def far(rim, o, a):
+    """how far it is from o to the rim in the direction a (to the outer of its two lines, where it was gone round twice)"""
+    d = rim - o
+    off = np.abs((np.arctan2(d[:, 1], d[:, 0]) - a + np.pi) % (2 * np.pi) - np.pi)
+    return float(np.hypot(d[:, 0], d[:, 1])[off < 0.09].max())
+
+
 def wheel(seed, wobble, w, arrow, sure):
     rng = np.random.default_rng(seed)
     ink = np.zeros((N, N))
@@ -54,7 +61,8 @@ def wheel(seed, wobble, w, arrow, sure):
     t0 = rng.uniform(0, 2 * np.pi)
     t = t0 - np.linspace(0, 2 * np.pi + rng.uniform(0.05, 0.5), 90)
     r = 0.70 + 0.022 * wobble * np.sin(2 * t + rng.uniform(0, 6)) + 0.012 * wobble * np.sin(5 * t + rng.uniform(0, 6)) + np.linspace(0, 0.030 * wobble, 90)
-    ink = stroke(ink, np.stack([c[0] + np.cos(t) * r, c[1] + np.sin(t) * r * rng.uniform(0.95, 1.03)], 1), w, rng)
+    rim = np.stack([c[0] + np.cos(t) * r, c[1] + np.sin(t) * r * rng.uniform(0.95, 1.03)], 1)
+    ink = stroke(ink, rim, w, rng)
     if sure < 2:      # (gone round twice)
         ink = stroke(ink, np.stack([c[0] + np.cos(t) * (r + 0.016), c[1] + np.sin(t) * (r - 0.010)], 1), w * 0.7, rng, 0.8)
     t = np.linspace(0, 2 * np.pi + 0.4, 30) + rng.uniform(0, 6)
@@ -62,7 +70,8 @@ def wheel(seed, wobble, w, arrow, sure):
     for j in range(4):      # four lines through the middle: eight spokes, and between the two upper ones a gap that stands straight up
         a = np.radians(22.5 + 45.0 * j + rng.normal(0, 1.7 * wobble))
         o = rng.normal(0, 0.012 * wobble, 2) + c
-        e0, e1 = 0.70 + rng.normal(0.01, 0.02 * wobble), 0.70 + rng.normal(0.01, 0.02 * wobble)
+        over = [rng.normal(0.01, 0.02 * wobble), rng.normal(0.01, 0.02 * wobble)]
+        e0, e1 = [far(rim, o, a + b) + max(0.4 * w, q) for b, q in ((np.pi, over[0]), (0.0, over[1]))]      # (every one of them gets there: a spoke that stops short is another sign)
         s = np.linspace(-e0, e1, 9)
         bow = rng.normal(0, 0.012 * wobble) * (1 - (s / 0.7) ** 2)
         ink = stroke(ink, np.stack([o[0] + np.cos(a) * s - np.sin(a) * bow, o[1] + np.sin(a) * s + np.cos(a) * bow], 1), w * rng.uniform(0.85, 1.1), rng)
@@ -76,7 +85,7 @@ def wheel(seed, wobble, w, arrow, sure):
             q = np.array([v[0] * np.cos(b) - v[1] * np.sin(b), v[0] * np.sin(b) + v[1] * np.cos(b)])
             ink = stroke(ink, [e, e + q * 0.15], w * 0.8, rng)
     grain = 0.55 * noise(seed + 7, 96) + 0.45 * noise(seed + 8, 42)
-    ink = ink * np.clip((grain - 0.18) / 0.34, 0.12, 1.0)
+    ink = ink * np.clip((grain - 0.18) / 0.34, 0.46, 1.0)      # (thin in places, and nowhere broken)
     return np.maximum(ink, 0.10 * np.clip(noise(seed + 9, 7) * 1.6 - 0.7, 0, 1) * (np.hypot(X, Y) < 0.8))      # (and where the sleeve has been)
 
 

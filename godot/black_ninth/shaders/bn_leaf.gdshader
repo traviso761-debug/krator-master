@@ -9,7 +9,7 @@ uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_d
 uniform vec2 grid = vec2(3.0, 3.0);
 uniform vec3 tint = vec3(1.0);
 uniform float sat = 1.0;
-uniform vec3 dye = vec3(0.34, 1.24, 0.26);
+uniform vec3 dye = vec3(0.44, 1.10, 0.34);
 uniform float pull = 0.55;
 uniform float pin = 0.0;
 uniform float sway = 0.02;

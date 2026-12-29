@@ -25,6 +25,9 @@ static func materials(m: RefCounted) -> void:
 		BnMats.variant(m, "p." + h, "tw." + h, {"energy": 0.62 if h != "white" else 0.80, "flick": 0.4})
 		var s: ShaderMaterial = ((m.get("added") as Dictionary)["tw." + h] as Dictionary)["mat"]
 		PAPERS.append([s, 0.22 if h != "white" else 0.30, 0.74 if h != "white" else 0.95])
+		# (and behind the windows that are nailed up: nobody sits there, and a third of the light finds its way round)
+		BnMats.variant(m, "p." + h, "td." + h, {"energy": 0.20, "flick": 0.0})
+		PAPERS.append([((m.get("added") as Dictionary)["td." + h] as Dictionary)["mat"], 0.08, 0.27 if h != "white" else 0.35])
 
 
 static func V(x: float, y: float) -> Vector2:
@@ -195,7 +198,7 @@ static func skirt(k: Kit, top: PackedVector2Array, yt: float, foot: PackedVector
 						var p0 := b0.lerp(b1, n0 / L) - out * 0.62
 						var p1 := b0.lerp(b1, n1 / L) - out * 0.62
 						var ym := lerpf(yb, sy, 0.62 / maxf(si, 0.63)) - 0.055
-						O.rafters(k, p0, p1, out, ym, 0.11, 0.42, under, "n.giltb", "n.lacr", 3.0, 190.0)
+						O.rafters(k, p0, p1, out, ym, 0.11, 0.42, under, "n.tip", "n.lacr", 3.0, 190.0)
 			# the ends of a cut: the roof's thickness shows; and where there is a soffit, boards down to it (one looked into the roof beside the balcony it was cut for)
 			for w: Array in [[s0, s0 > 0.01, -1.0], [s1, s1 < L - 0.01, 1.0]]:
 				if bool(w[1]):
@@ -292,8 +295,11 @@ static func parapet(k: Kit, path: PackedVector2Array, y: float, h: float, o := {
 	var at: Vector2 = o.get("at", V(0, 1000))
 	var s: float = o.get("s", 1.0)
 	var key: String = o.get("key", "n.wall")
-	var eo := {"at": at, "closed": closed, "boss": o.get("boss", 2.6), "twig": o.get("twig", "n.twig"), "far": o.get("far", 190.0), "gap": o.get("gap", 2.6)}
+	var eo := {"at": at, "closed": closed, "boss": o.get("boss", 1.3), "twig": o.get("twig", "n.twig"), "far": o.get("far", 190.0), "gap": o.get("gap", 2.6)}
 	O.eave(k, path, y - s, s, eo)
+	if o.has("wall"):      # (what stands on the eave is not closed: its own path)
+		path = o["wall"]
+		closed = false
 	var so := {"closed": closed, "at": at}
 	k.sweep(key, path, PackedVector2Array([V(0.10, 0.0), V(0.06, h), V(-0.44, h), V(-0.44, -0.2)]), y, so)
 	k.sweep("n.dry", path, PackedVector2Array([V(0.06, h), V(0.16, h), V(0.16, h + 0.07), V(-0.54, h + 0.07), V(-0.54, h), V(-0.44, h)]), y, so)
@@ -348,8 +354,8 @@ static func finial(k: Kit, h := 1.0) -> String:
 
 ## a window of the tower as one sees it from below (part, foot's middle at the origin, looks to +z): a wedge of black round it, the storey's colour in a line,
 ## paper with a lamp somewhere behind it, bars; a hood in two steps on small beam-ends. lit false: shuttered
-static func slit(k: Kit, hue: String, w: float, h: float, lit := true) -> String:
-	var nm := "sl_%s_%d_%d_%d" % [hue, roundi(w * 100.0), roundi(h * 100.0), int(lit)]
+static func slit(k: Kit, hue: String, w: float, h: float, lit := true, shut := false) -> String:
+	var nm := "sl_%s_%d_%d_%d" % [hue, roundi(w * 100.0), roundi(h * 100.0), int(lit) + (2 if shut else 0)]
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, 900.0)
@@ -360,15 +366,27 @@ static func slit(k: Kit, hue: String, w: float, h: float, lit := true) -> String
 	for s: float in [-1.0, 1.0]:      # (the lacquer in the storey's colour lies four millimetres before the stone)
 		p.bx("l." + hue if hue != "black" else "n.lac", minf(s * hw, s * (hw + 0.07)), 0.0, 0.0, maxf(s * hw, s * (hw + 0.07)), h + 0.07, 0.135, 0.0, "nb")
 	p.bx("l." + hue if hue != "black" else "n.lac", -hw, h, 0.0, hw, h + 0.07, 0.135, 0.0, "new")
-	if lit:
+	if shut and hue != "black":
+		# (a band of colour goes round every storey, and behind most of it is wall, or a stair, or somebody who has heard one: a lattice of laths, nailed shut)
+		p.quad("td." + hue, W(-hw, 0, 0.02), W(hw, 0, 0.02), W(hw, h, 0.02), W(-hw, h, 0.02), Vector3.BACK)
+		for d: float in [-1.0, 1.0]:
+			var c := 0.09
+			while c < w + h:
+				var a := V(maxf(0.0, c - h), minf(c, h))
+				var b := V(minf(c, w), maxf(0.0, c - w))
+				var n := V(1, 1).normalized() * 0.019
+				var q: Array = [a - n, b - n, b + n, a + n]
+				p.face("n.lac", PackedVector3Array(q.map(func(t: Vector2) -> Vector3: return W(d * clampf(t.x - hw, -hw, hw), clampf(t.y, 0.0, h), 0.052 + 0.012 * d))), Vector3.BACK)
+				c += 0.165
+	elif lit:
 		p.quad("tw." + hue, W(-hw, 0, 0.02), W(hw, 0, 0.02), W(hw, h, 0.02), W(-hw, h, 0.02), Vector3.BACK)
 	else:
 		p.quad("n.lac", W(-hw, 0, 0.02), W(hw, 0, 0.02), W(hw, h, 0.02), W(-hw, h, 0.02), Vector3.BACK)
-	var nb := maxi(2, roundi(w / 0.30))
+	var nb := maxi(2, roundi(w / 0.30)) if not shut else 1
 	for j in range(1, nb):
 		var x := -hw + w * j / nb
 		p.bx("n.lac", x - 0.022, 0.0, 0.02, x + 0.022, h, 0.06, 0.0, "ntb")
-	var ny := maxi(3, roundi(h / 0.42))
+	var ny := maxi(3, roundi(h / 0.42)) if not shut else 2
 	for j in range(1, ny):
 		var y := h * j / ny
 		p.bx("n.lac", -hw, y - 0.018, 0.02, hw, y + 0.018, 0.055, 0.0, "new")

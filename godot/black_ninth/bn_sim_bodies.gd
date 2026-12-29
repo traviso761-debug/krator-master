@@ -41,7 +41,7 @@ const FORM := [["unarmed_guard", 1.6], ["jab_r", 2.0], ["guard_block_1", 1.5], [
 
 ## what is done where one sits
 const SITS := {"talk": [["ual_sit_talk", 8.7], ["ual_sit", 7.0]], "write": "write", "count": "write", "file": "write", "model": "write", "think": "ual_sit", "table": "sit_drink", "dice": [["clap_sit", 3.3], ["ual_sit_talk", 5.8], ["ual_sit", 7.0]], "read": "read",
-	"speak": "ual_sit_talk", "": "ual_sit"}
+	"speak": "ual_sit_talk", "hum": [["ual_sit", 29.0], ["read", 11.0], ["ual_sit_talk", 8.7]], "": "ual_sit"}
 ## and where one kneels, or sits on the floor
 const LOW := {"chant": "monk_chant_seated", "pray": "kneel_pray", "talk": [["monk_debate_listen_seated", 13.8], ["sit_crosslegged", 8.8]], "bow": "kneel_pray", "": "sit_crosslegged"}
 

@@ -14,6 +14,7 @@ const B := preload("res://black_ninth/bn_beds.gd")
 const C := preload("res://black_ninth/bn_court_bits.gd")
 const Low := preload("res://black_ninth/bn_court_low.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
+const BnMats := preload("res://black_ninth/bn_mats.gd")
 
 const GROUPS := ["snow", "mules", "loot", "cloth", "market", "muster", "clutter"]
 const SNOWMAN := Vector2(7.9, 11.9)
@@ -23,7 +24,7 @@ const HEAP := Vector2(20.4, 9.6)      # what came over the pass on Sanḍē's ra
 ## the light by which it is done: three of the court's lamps go where something is going on (a real card has no room for more of them), and what they
 ## come from is set down there with the rest. Where, how strong, how far
 const LENT_TO := {
-	"muster": [[Vector3(-18.9, 2.05, 18.1), 6.5, 15.0], [Vector3(-26.7, 2.05, 18.1), 6.5, 15.0], [Vector3(-21.55, 2.05, 29.9), 4.5, 13.0]],
+	"muster": [[Vector3(-18.9, 2.05, 18.1), 6.5, 15.0], [Vector3(-23.4, 2.15, 3.5), 7.0, 17.0], [Vector3(-21.55, 2.05, 29.9), 4.5, 13.0]],      # (the second against the wall that holds the upper court: a third of the picture was a hole with windows floating in it)
 	"mules": [[Vector3(14.0, 0.52, 3.0), 3.2, 9.0], [Vector3(19.6, 0.52, 2.7), 3.0, 9.0], [Vector3(9.7, 0.52, 2.6), 3.2, 9.0]],
 	"loot": [[Vector3(18.96, 1.32, 8.56), 3.4, 9.0], [Vector3(22.05, 0.52, 11.35), 3.0, 9.0], [Vector3(38.55, 0.52, 20.4), 2.4, 7.0]],
 	"cloth": [[Vector3(-19.9, 0.52, 18.3), 3.0, 9.0], [Vector3(-30.1, 0.52, 18.3), 3.0, 9.0], [Vector3(-18.0, 0.52, 14.6), 2.4, 7.0]],
@@ -128,6 +129,8 @@ static func show_group(z: Node3D, made: Dictionary, name: String, on: bool) -> v
 		made[name] = _make(z, name)
 	var n: Node3D = made[name]
 	n.visible = on
+	if name == "cloth":
+		_mirrored(z, on)
 	if n is CollisionObject3D:
 		(n as CollisionObject3D).collision_layer = 1 if on else 0
 
@@ -240,12 +243,32 @@ static func _roll(k: Kit, p: Vector3, key: String, yaw: float, L := 1.7) -> void
 const LINES := [[12.9, -16.2, -22.7, -25.8, -34.4], [21.4, -15.2, -22.7, -25.8, -34.4]]
 
 
+static var hung: Array = []      # [from x, to x, z, hue]
+
+
+## the paving is told what hangs over it, and when it no longer does
+static func _mirrored(z: Node3D, on: bool) -> void:
+	var s: ShaderMaterial = (z.get("mats") as Object).call("mat", "yd.low")
+	var a := PackedVector4Array()
+	var c := PackedVector3Array()
+	for q: Array in hung:
+		a.append(Vector4(q[0], q[1], q[2], 0.0))
+		c.append(BnMats.hue(q[3]) if q[3] != "white" else W(0.50, 0.47, 0.42))
+	while a.size() < 16:
+		a.append(Vector4.ZERO)
+		c.append(Vector3.ZERO)
+	s.set_shader_parameter("cloth", a)
+	s.set_shader_parameter("cloth_c", c)
+	s.set_shader_parameter("cloths", mini(hung.size(), 16) if on else 0)
+
+
 static func materials(m: Object) -> void:
 	for h: String in BnPlan.EIGHT:
 		B.wet(m, "wet." + h, h)
 
 
 static func _cloth(k: Kit) -> void:
+	hung.clear()
 	for r in 2:
 		var zz: float = LINES[r][0]
 		for half in 2:
@@ -281,21 +304,11 @@ static func _cloth(k: Kit) -> void:
 							row.append(W(x + u * wide * (1.0 - 0.075 * y) + 0.018 * cos(a) * y, 2.90 - L * t - 0.05 * absf(u) * (1.0 - t) - 0.030 * t * sin(u * 9.0 + n * 2.1), zz + side * (0.016 + 0.05 * y) + f))
 						rows.append(row)
 					O.cloth(k, "wet." + h, rows)
-				# (what has run out of it, and has not frozen yet)
-				k.prism("ct.pool", _blot(V(x, zz + 0.1), wide * 0.5, 0.42, n), 0.0, 0.004, {"top": true})
+				hung.append([x - wide * 0.5, x + wide * 0.5, zz, h])      # (what runs out of it stands on the paving, and has it in it: bn_yard.gdshader)
 	for q: Array in [[-19.9, 18.3], [-30.1, 18.3], [-18.0, 14.6]]:
 		k.put(B.low(k, "p.oil", 0.34, 0.105), k.at(W(q[0], 0, q[1]), float(q[0])))
 	for q: Array in [[-13.0, 11.4, "crimson"], [-13.0, 20.0, "blue"]]:
 		k.put(B.basket(k, 0.34, 0.36), k.at(W(q[0], 0, q[1])))
-
-
-static func _blot(c: Vector2, rx: float, rz: float, s: int) -> PackedVector2Array:
-	var out := PackedVector2Array()
-	for j in 18:
-		var a := TAU * j / 18.0
-		var r := 0.78 + 0.16 * sin(a * 3.0 + s) + 0.08 * sin(a * 7.0 + s * 1.7)
-		out.append(c + V(cos(a) * rx * r, sin(a) * rz * r))
-	return out
 
 
 # ------------------------------------------------------------------ Firaiḍē: the market of other people's things
@@ -419,7 +432,7 @@ static func _scales(k: Kit) -> void:
 static func _muster(k: Kit) -> void:      # (the horses are the residents': bn_sim_beasts.gd)
 	# along the south wall what each of them is given: a coil, two pots, a bag for what he finds. Twelve; and at the gate six coils, thinner, for those who do not ride
 	k.flat("c.black", rect(-31.6, 31.9, -13.6, 32.9), 0.016)
-	for q: Array in [[-18.9, 18.1], [-26.7, 18.1], [-21.55, 29.9]]:      # a fire on three legs, as high as a horse's shoulder, so that nobody buckles himself to somebody else's horse
+	for q: Array in [[-18.9, 18.1], [-23.4, 3.5], [-21.55, 29.9]]:      # a fire on three legs, as high as a horse's shoulder, so that nobody buckles himself to somebody else's horse
 		O.brazier(k, W(q[0], 0, q[1]), 0.36, 1.30)
 	for j in 12:
 		var x := -14.4 - 1.5 * j

@@ -15,6 +15,7 @@ const P := preload("res://black_ninth/bn_props.gd")
 const R := preload("res://black_ninth/bn_relics.gd")
 const Beds := preload("res://black_ninth/bn_beds.gd")
 const Rooms := preload("res://black_ninth/bn_under_rooms.gd")
+const Vous := preload("res://black_ninth/bn_vous.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
@@ -35,11 +36,11 @@ const PALE := Color(1.0, 0.92, 0.78)       # over the dye, or red and saffron ar
 const MOON := Color(0.55, 0.70, 1.0)
 const COLS := [[-1.6, 13.5], [3.4, 13.5], [8.4, 13.5], [-1.6, 5.0], [3.4, 5.0], [8.4, 5.0], [-1.6, -3.5], [3.4, -3.5], [8.4, -3.5]]
 
-const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "g.crimson", "p.oil", "p.lant", "p.shade", "p.gut", "obs", "parch", "x.bars", "water.well", "hands", "lead", "flag.wet", "lime.old", "soot.hand",
+const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "g.crimson", "p.oil", "p.lant", "p.shade", "p.gut", "obs", "parch", "x.bars", "water.well", "hands", "lead", "flag.wet", "lime.old", "tide", "soot.hand",
 	"dye.crimson", "dye.saffron", "dye.gold", "dye.green", "dye.turquoise", "dye.blue", "dye.violet", "dye.white", "run.crimson", "run.saffron", "run.gold", "run.green", "run.turquoise", "run.blue", "run.violet", "run.white",
 	"run.0", "run.1", "run.2", "run.3", "run.4", "run.5", "run.6", "run.7", "dip.0", "dip.1", "dip.2", "dip.3", "dip.4", "dip.5", "dip.6", "dip.7", "dip.8", "dip.9",
 	"stain.crimson", "stain.saffron", "stain.gold", "stain.green", "stain.turquoise", "stain.blue", "stain.violet", "stain.white", "stain.black", "l.crimson", "l.gold",
-	"x.cell0", "x.cell1", "x.cell2", "x.cell3", "x.cell4", "x.cell5", "x.cell6", "x.cell7", "x.cell8", "lentil", "salt", "wash.cell", "wall.soot", "bell.old", "clay.map", "leaf.first", "leaf.ran_l", "leaf.ran_r", "leaf.sur0", "leaf.sur1", "leaf.sur2", "leaf.dye_l", "leaf.dye_r"]
+	"x.cell0", "x.cell1", "x.cell2", "x.cell3", "x.cell4", "x.cell5", "x.cell6", "x.cell7", "x.cell8", "lentil", "salt", "wash.cell", "scratch.first", "wall.soot", "pier.black", "bell.old", "clay.map", "leaf.first", "leaf.ran_l", "leaf.ran_r", "leaf.sur0", "leaf.sur1", "leaf.sur2", "leaf.dye_l", "leaf.dye_r"]
 
 const NOTES := [
 	# the cistern
@@ -47,8 +48,10 @@ const NOTES := [
 		"text": "*No. 401. A wheel.* It lifted water, once, for somebody's barley. Half of it is under.\n\nIn the water it is the right way up. I have pointed this out, and was thanked."},
 	{"kind": "look", "id": "nine", "name": "No. 402", "say": "Look at the columns", "sub": "No two of them have met before", "at": [Vector3(3.4, 1.3, 19.5), Vector3(8.0, 0.1, -1.6)], "toward": Vector3(3.4, 2.4, 13.5), "reach": 2.2, "view": true, "each": [[2.9, -1.0, 13.0, 3.9, 4.6, 14.0], [7.9, -1.0, -4.0, 8.9, 4.6, -3.0]],
 		"text": "*No. 402. Nine columns, from nine buildings.* A temple, a well house, a monastery, a bath, a palace, a customs house, two that did not say, and one that was put in upside down to see what would happen.\n\nNothing has happened. It is eleven years that I have been looking at it."},
-	{"kind": "look", "id": "square", "name": "No. 403", "say": "Look up", "sub": "There is a square in the vault, and a thin red line round it", "at": [Vector3(4.5, 1.3, 10.9), Vector3(0.4, -0.2, 8.5)], "toward": Vector3(0.0, 9.5, 8.0), "reach": 2.0, "view": true, "tag": [6.148, 1.56, 11.50, -90.0],
-		"text": "*No. 403.* It opens on average twice a week, and always on somebody with manners.\n\nThe plank is mine. I asked for it after the third."},
+	{"kind": "look", "id": "square", "name": "No. 403", "say": "Look up", "sub": "There is a square in the vault, and one of red on the water under it", "at": [Vector3(4.5, 1.3, 10.9), Vector3(0.4, -0.2, 8.5)], "toward": Vector3(0.0, 9.5, 8.0), "reach": 2.0, "view": true, "tag": [6.148, 1.56, 11.50, -90.0],
+		"text": "*No. 403.* It opens on average twice a week, and always on somebody with manners. It has never shut quite tight; and so there is always a square of red on the water, where the last one went in.\n\nThe plank is mine. I asked for it after the third."},
+	{"kind": "look", "id": "piers", "name": "Not counted", "say": "Look at the pier", "sub": "It comes out of the vault and goes down past the water", "p": Vector3(5.5, 1.3, 10.1), "toward": Vector3(7.4, 1.5, 9.9), "reach": 2.1, "view": true, "box": [7.05, 0.2, 7.3, 7.6, 3.4, 12.5],
+		"text": "The tower stands on four feet, and two of them had to come down through here. They are not of the nine: I asked, and was told that one does not count what one is standing on.\n\nThe other has been cut in by five feet over the wheel. The masons had said that it would have to go. The Abbot of that time told them to think again about which."},
 	{"kind": "look", "id": "shoes9", "name": "No. 418", "say": "Look at the shoes", "sub": "Eight left ones", "p": Vector3(0.0, 1.2, 20.9), "toward": Vector3(0.0, 0.1, 21.8), "reach": 1.8, "box": [-1.2, 0.0, 21.6, 1.3, 0.32, 22.0], "tag": [1.12, 0.24, 21.998, 180.0],
 		"text": "*No. 418. Shoes, left, eight.* What the water kept is always the right one. I have no theory.\n\nThere is room for a ninth. People look at their feet when they read this."},
 	{"kind": "look", "id": "blankets", "name": "No. 419", "say": "Look at the blankets", "sub": "They are dry", "p": Vector3(6.9, 1.2, 20.7), "toward": Vector3(6.9, 0.5, 21.6), "reach": 1.8, "box": [5.2, 0.0, 21.35, 8.7, 0.72, 21.9], "tag": [8.30, 1.36, 21.478, 180.0],
@@ -85,13 +88,13 @@ const NOTES := [
 	# the Charity
 	{"kind": "look", "id": "charity", "name": "No. 420", "say": "Read the tag", "sub": "It is by the arch, where a price would be", "p": Vector3(15.7, 1.4, 23.5), "toward": Vector3(14.6, 1.5, 23.6), "reach": 1.7, "box": [14.6, 1.36, 23.4, 14.74, 1.68, 23.8], "tag": [14.602, 1.56, 23.6, 90.0],
 		"text": "*No. 420. The Charity.* It is what the house is known for abroad. Those who can pay go home when it has been paid, and those who cannot go home when it has been forgotten, which takes about a year.\n\nThey are fed. They are given a trade. Nobody in it has ever been sold, and nobody in it has ever been asked. Those are two sentences, and only the first is on the sign outside."},
-	{"kind": "look", "id": "bed", "name": "No. 421", "say": "Read the tag", "sub": "It is where one's bag would be", "p": Vector3(11.3, 1.3, 28.4), "toward": Vector3(9.7, 1.6, 28.8), "reach": 1.9, "box": [9.58, 1.42, 28.6, 9.82, 1.74, 29.0],
+	{"kind": "look", "id": "bed", "name": "No. 421", "say": "Read the tag", "sub": "It is where one's bag would be", "p": Vector3(13.0, 1.3, 27.9), "toward": Vector3(11.55, 1.6, 28.15), "reach": 1.9, "box": [11.43, 1.42, 27.95, 11.67, 1.74, 28.35],
 		"text": "*No. 421.* It was got ready on the day you knocked. The blanket has been aired. You talk in your sleep, but not about anything.\n\nThe door is only shut. I should have said that first."},
-	{"kind": "look", "id": "wheels", "name": "No. 440", "say": "Look at the wall", "sub": "Everybody has drawn the same thing", "p": Vector3(11.7, 1.4, 27.1), "toward": Vector3(9.6, 1.25, 27.3), "reach": 2.3, "view": true,
+	{"kind": "look", "id": "wheels", "name": "No. 440", "say": "Look at the wall", "sub": "Everybody has drawn the same thing", "p": Vector3(13.2, 1.4, 27.2), "toward": Vector3(11.45, 1.20, 27.3), "reach": 2.3, "view": true,
 		"text": "*No. 440. Wheels, thirty-one, charcoal.* Whoever wakes in here draws it sooner or later, to see whether he still knows how it goes. They all do. They are all quite right.\n\nThe ninth spoke is always by the same hand. It is put in at night, when they are asleep again, and it is very straight."},
-	{"kind": "look", "id": "mywheel", "name": "No. 429", "say": "Look at your wheel", "sub": "Somebody has been at it", "after": "wheel.ninth", "p": Vector3(11.0, 1.4, 26.7), "toward": Vector3(9.61, 1.36, 26.62), "reach": 2.0, "first": 0.3, "view": true,
+	{"kind": "look", "id": "mywheel", "name": "No. 429", "say": "Look at your wheel", "sub": "Somebody has been at it", "after": "wheel.ninth", "p": Vector3(12.9, 1.4, 26.7), "toward": Vector3(11.46, 1.40, 26.67), "reach": 2.0, "first": 0.3, "view": true,
 		"text": "*No. 429. Wheel, one, charcoal.* Yours. It is rather good; most people forget the hub.\n\nThe ninth spoke is not yours. I only write down what there is."},
-	{"kind": "look", "id": "bags", "name": "No. 422", "say": "Look along the shelves", "sub": "Everybody's", "p": Vector3(20.8, 1.3, 29.6), "toward": Vector3(22.2, 1.0, 29.6), "reach": 1.9, "box": [21.85, 0.0, 27.9, 22.4, 1.95, 32.9],
+	{"kind": "look", "id": "bags", "name": "No. 422", "say": "Look along the shelves", "sub": "Everybody's", "p": Vector3(18.75, 1.3, 29.6), "toward": Vector3(20.0, 1.0, 29.6), "reach": 1.9, "box": [19.65, 0.0, 27.9, 20.2, 1.95, 32.9],
 		"text": "*No. 422. Bags, twenty-three.* I write down what is in them when they come and again when they go. In eleven years the difference has been one comb.\n\nI know who has it. She looks very well."},
 	{"kind": "look", "id": "chess", "name": "No. 423", "say": "Look at the board", "sub": "There is a hole in the wall beside it, as large as a hand", "p": Vector3(12.6, 1.4, 34.9), "toward": Vector3(11.60, 0.5, 35.3), "reach": 1.6, "box": [11.23, 0.48, 34.95, 12.0, 0.62, 35.72],
 		"text": "*No. 423.* A caravan guard, and the man he was to guard. They have not seen each other since the pass. They say the moves through the wall, and each keeps a board, and at some time in the winter the two boards stopped being the same.\n\nEach believes that the other is losing."},
@@ -105,9 +108,9 @@ const NOTES := [
 		"text": "*No. 428.* It is this one's table that the Captain moves her little horses on. They drew every pass between here and Reed Lake, and it is the best map that there is of it, and there is one pass that is not on it.\n\nThey have told me which. I have put it in the book, under furniture."},
 	{"kind": "look", "id": "night", "name": "No. 417", "say": "Look at the lamp", "sub": "The ninth of a row, at the height of a shin", "p": Vector3(16.0, 1.5, 50.0), "toward": Vector3(17.52, 0.40, 50.8), "reach": 1.9, "box": [17.38, 0.22, 50.64, 17.66, 0.66, 50.96], "tag": [17.398, 0.86, 50.80, -90.0],
 		"text": "*No. 417. Lamps in the wall, nine, at the height of a shin.* Whoever walks here at night sees where he puts his feet. Nobody sees his face.\n\nThe ninth is across from what was my door. It is filled every evening. It has not been lit."},
-	{"kind": "read", "id": "first", "name": "No. 1, as it was", "say": "Read what is on the wall", "sub": "Somebody has scratched it with a spoon", "p": Vector3(10.9, 1.4, 49.0), "toward": Vector3(9.6, 1.5, 49.0), "reach": 1.9, "box": [9.58, 1.05, 48.35, 9.70, 1.95, 49.65], "title": "The first page",
-		"pages": ["*No. 1.* One bed.\n*No. 2.* One bowl.\n*No. 3.* One door.\n*No. 4.* One of me.\n\n*No. 5.* An old man who sweeps. He asked what I was doing. I said that I was keeping count. He came back with a book."],
-		"note": "It was my cell for nine days. They nailed the door open afterwards, so that nobody could say that I had been kept. I took the numbers with me and began again upstairs.\n\nThere is a lamp on the floor under it, every night. I do not light it."},
+	{"kind": "read", "id": "first", "name": "No. 1, as it was", "say": "Read what is on the wall", "sub": "Somebody has scratched it with a spoon", "p": Vector3(12.5, 1.4, 48.75), "toward": Vector3(11.0, 1.4, 48.65), "reach": 1.9, "box": [10.98, 0.98, 47.96, 11.08, 1.76, 49.30], "title": "The first page",
+		"pages": ["*No. 1.* One bed.\n*No. 2.* One bowl.\n*No. 3.* One door.\n*No. 4.* One of me.\n\n*No. 5.* An old man who sweeps. He asked what I was doing. I said that I was keeping count. He came back with a book.\n\n*No. 6.*"],
+		"note": "The sixth was going to be what I was called. The spoon is still where I put it down.\n\nIt was my cell for nine days. They nailed the door open afterwards, so that nobody could say that I had been kept. I took the numbers with me and began again upstairs.\n\nThere is a lamp on the floor under it, every night. I do not light it."},
 	{"kind": "read", "id": "ransoms", "name": "The left hand page and the right", "say": "Read the ledger", "sub": "What came in, and who went out", "p": Vector3(19.35, 1.3, 53.3), "toward": Vector3(19.35, 1.1, 52.4), "reach": 1.8, "box": [18.95, 0.95, 52.1, 19.75, 1.34, 52.7], "title": "Went home",
 		"pages": ["*A dealer in geese.* Forty quds and a goose. Went home on the goose, or so he said.\n\n*Two sisters, of a caravan.* Nothing. Forgotten after nine months. Asked whether they had to.\n\n*A judge.* Paid for by the other side.",
 			"*A boy who had come to kill somebody.* Went upstairs.\n\n*The cook's cousin.* Paid for by the cook, in soup, over four years.\n\n*A judge.* The same one. His own side this time.\n\n*You.* It does not say yet."],
@@ -129,6 +132,8 @@ const NOTES := [
 	# the forge
 	{"kind": "look", "id": "hood", "name": "No. 435", "say": "Look at the hood", "sub": "It was cast to be heard nine valleys off", "p": Vector3(-14.8, 1.4, 71.4), "toward": Vector3(-17.0, 3.2, 71.0), "reach": 2.0, "view": true, "box": [-18.3, 2.2, 69.7, -15.7, 4.3, 72.3],
 		"text": "*No. 435. A bell, of a temple.* They took it on a sledge, in one night, with nine blankets round it, and it said nothing.\n\nThe hollow round the top is where it says who gave it. One can still read it when the fire is high: *May whoever hears this be glad.*"},
+	{"kind": "look", "id": "grate", "name": "The way out for the smoke", "say": "Look up", "sub": "Somebody's boots, from below", "p": Vector3(-18.95, 1.4, 73.35), "toward": Vector3(-17.4, 6.0, 71.4), "reach": 1.9, "view": true,
+		"text": "It comes out in the upper court, and is the one warm place there, and whoever has the watch stands his boots on it. Down here one sees the soles.\n\nHe walks on the outside of his left foot. Nobody has told him. I do not think that it is a thing for a tag."},
 	{"kind": "look", "id": "iron", "name": "No. 436", "say": "Look at the masks", "sub": "Eight, in the order in which they are hammered", "p": Vector3(-17.0, 1.4, 63.7), "toward": Vector3(-17.0, 2.1, 62.0), "reach": 2.2, "box": [-21.4, 1.5, 62.0, -12.6, 2.65, 62.35], "tag": [-12.45, 1.70, 62.002, 0.0],
 		"text": "*No. 436.* The ones upstairs are wood, for being looked at. These are for going out in. They weigh four pounds, and one breathes one's own breath.\n\nThe smith made the nurse first, because he had met her. The ninth peg is his apron. He says that he is still thinking."},
 	{"kind": "look", "id": "thorns", "name": "No. 437", "say": "Look at the heaps", "sub": "Nine, and the ninth is of one", "p": Vector3(-26.4, 1.3, 71.6), "toward": Vector3(-27.6, 0.95, 71.6), "reach": 1.9, "box": [-28.0, 0.88, 67.9, -27.2, 1.06, 74.1],
@@ -159,7 +164,7 @@ const LIES := [
 const HOLDS := [
 	{"is": "coffer", "id": "und.purse", "p": Vector3(19.2, 0.0, 62.55), "yaw": 0.0, "w": 0.95, "d": 0.5, "h": 0.52, "name": "The Purse's own", "sub": "Weighed twice", "says": "What he has been given for looking the other way. It is all written down. He looked the other way while it was.",
 		"in": [{"name": "Under the lid", "sub": "In sixes", "with": [["qud", 6], ["tally", 1], ["salt", 1]]}]},
-	{"is": "casket", "id": "und.unclaimed", "p": Vector3(21.3, 0.0, 28.7), "yaw": -90.0, "name": "What nobody asked for", "sub": "Out of bags that went home without it", "says": "A thing that a man leaves behind in a place like this is a thing that he was afraid to ask for. I have never read the letters. I have counted the pages.",
+	{"is": "casket", "id": "und.unclaimed", "p": Vector3(19.38, 0.0, 28.45), "yaw": -90.0, "name": "What nobody asked for", "sub": "Out of bags that went home without it", "says": "A thing that a man leaves behind in a place like this is a thing that he was afraid to ask for. I have never read the letters. I have counted the pages.",
 		"in": [{"name": "Under the lid", "sub": "It smells of six different houses", "with": [["letter", 1], ["dice", 1], ["kohl", 1]]}]},
 	{"is": "press", "id": "und.host", "p": Vector3(22.12, 0.0, 56.3), "yaw": -90.0, "w": 0.9, "d": 0.42, "h": 1.7, "name": "The host's cupboard", "sub": "It is not locked. He is very hurt if one asks", "says": "Tea, wicks, something for a cough. There is a green packet at the back, and a tag on it: *Not down here.*",
 		"in": [{"name": "In the cupboard", "sub": "Tea, and what goes with it", "with": [["tea", 1], ["candle", 2], ["cure", 1]]}]},
@@ -204,13 +209,14 @@ static func _own(m: Object, key: String, shader: String, par: Dictionary, gi := 
 
 static func materials(m: Object) -> void:
 	Beds.materials(m)
-	_own(m, "water.well", "bn_well.gdshader", {"drop": Vector4(-4.4, 18.30, 5.0, 0.05), "hole": Vector4(-0.9, 0.9, 6.9, 9.1), "hole_y": 0.0, "film": Vector4(0.2, 8.2, 3.4, 0.62)})
+	_own(m, "water.well", "bn_well.gdshader", {"drop": Vector4(-4.4, 18.30, 5.0, 0.05), "hole": Vector4(-0.9, 0.9, 6.9, 9.1), "hole_y": 0.0, "film": Vector4(11.6, 15.0, 2.4, 0.42)})      # (the dust lies in the corner by the stair. Under the hole there is none, and nothing to be seen: it is deep)
 	for h: String in BnPlan.EIGHT:
 		var c := BnMats.hue(h)
 		if h == "white":
 			c = Vector3(0.44, 0.42, 0.38)
-		Beds.stain(m, "stain." + h, {"col": c * 0.55 + Vector3(0.004, 0.004, 0.004), "r0": 1.55, "r1": 2.45, "k": 0.78})
+		Beds.stain(m, "stain." + h, {"foot": 1.0, "col": c * 0.34 + Vector3(0.004, 0.004, 0.004), "r0": 1.55, "r1": 2.45, "k": 0.78})
 	Beds.stain(m, "stain.black", {"col": Vector3(0.0035, 0.003, 0.004), "r0": 2.6, "r1": 3.4, "k": 0.9, "rough": 0.12})
+	Beds.stain(m, "tide", {"kind": 2, "col": Vector3(0.27, 0.245, 0.205), "k": 0.9, "rough": 0.86})
 	Beds.stain(m, "soot.hand", {"kind": 1, "col": Vector3(0.0060, 0.0054, 0.0052), "r0": 0.62, "r1": 1.7, "k": 1.0, "rough": 0.9})
 	if not (m.get("added") as Dictionary).has("hands"):
 		var s := ShaderMaterial.new()
@@ -222,6 +228,7 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "n.iron2", "lead", {"tint": "8f959c", "gain": 1.0, "sat": 0.2, "rough_add": 0.08})
 	BnMats.variant(m, "n.flag", "flag.wet", {"rough_mul": 0.42, "tint": "9c948c", "nscale": 0.6})
 	BnMats.variant(m, "n.lime", "lime.old", {"tint": "bdb4a2", "gain": 0.92, "macro_k": 0.35})
+	BnMats.variant(m, "n.bas", "pier.black", {"tint": "ddd2c8", "gain": 1.0, "rough_mul": 1.0, "rough_add": 0.16, "nscale": 0.7, "macro_k": 0.6})
 	if not (m.get("added") as Dictionary).has("p.gut"):      # the hole in the roof has a skin of gut over it, and the sky behind that
 		m.call("add", "p.gut", BnMats.paper(m, Vector3(0.55, 0.72, 1.0), 0.30, Vector3(0.30, 0.33, 0.38), {"lattice": 0.38}))
 	Rooms.materials(m)
@@ -233,13 +240,13 @@ static func marks() -> Array:
 	for j in 3:
 		var a := pol(AT[[0, 3, 5][j]], RING - 2.05)
 		out.append({"id": "dyer%d" % j, "do": "stir", "p": a, "yaw": rad_to_deg(atan2(-(pol(AT[[0, 3, 5][j]], RING).x - a.x), -(pol(AT[[0, 3, 5][j]], RING).z - a.z))), "who": "dyer" if j == 0 else "novice", "hours": [6.0, 18.0], "when": "vensde" if j > 0 else ""})
-	out.append({"id": "rope", "do": "haul", "p": pol(-46.0, 9.3), "yaw": 140.0, "who": "novice", "when": "vensde"})
+	out.append({"id": "rope", "do": "haul", "p": W(-28.78, 0.0, 17.2), "yaw": -90.0, "who": "novice", "when": "vensde", "node": "va.n1"})
 	for j in 5:      # dyeing day: whoever has earned one waits along the south wall in the order of the board
 		out.append({"id": "wait%d" % j, "do": "queue", "p": W(-36.8 + 0.95 * j, 0.0, 31.0), "yaw": 0.0, "who": "novice", "n": j, "when": "vensde 10"})
 	out.append({"id": "board", "do": "write", "p": W(-40.6, 0.0, 33.0), "yaw": 180.0, "who": "dyer", "when": "vensde 15"})
 	out.append({"id": "lane", "do": "carry", "p": W(-26.0, 0.0, 20.6), "yaw": -90.0, "who": "novice", "path": [W(-26.0, 0, 20.65), W(-9.0, 0, 20.65), W(-9.0, 0, 20.3), W(-26.0, 0, 20.3)], "what": "bucket", "hours": [6.0, 18.0]})
 	out.append({"id": "quay", "do": "sweep", "p": W(2.0, 0.0, 20.2), "yaw": 90.0, "who": "old man", "path": [W(-5.9, 0, 20.0), W(1.5, 0, 20.4), W(11.5, 0, 20.2)], "hours": [4.5, 5.5]})
-	for q: Array in [["locksmith", 3, W(-0.6, 0.0, -3.42), 180.0, "file"], ["chess.a", 2, W(-1.35, 0.0, -2.55), 90.0, "think"], ["chess.b", 4, W(1.35, 0.0, -2.55), -90.0, "think"], ["taxman", 6, W(1.38, 0.0, -2.9), 90.0, "count"], ["brother", 5, W(-0.9, 0.42, -3.98), 0.0, "recline"], ["surveyor", 7, W(-0.7, 0.0, -2.35), 0.0, "model"]]:
+	for q: Array in [["locksmith", 3, W(-0.6, 0.0, -2.92), 180.0, "file"], ["chess.a", 2, W(-1.35, 0.0, -2.55), 90.0, "think"], ["chess.b", 4, W(1.35, 0.0, -2.55), -90.0, "think"], ["taxman", 6, W(1.38, 0.0, -2.9), 90.0, "count"], ["brother", 5, W(-0.9, 0.42, -3.98), 0.0, "recline"], ["surveyor", 7, W(-0.7, 0.0, -2.35), 0.0, "model"]]:
 		var f: Transform3D = Rooms.frame(q[1])
 		var p: Vector3 = f * (q[2] as Vector3)
 		var to: Vector3 = f.basis * (Basis(Vector3.UP, deg_to_rad(q[3])) * Vector3.FORWARD)
@@ -250,8 +257,8 @@ static func marks() -> Array:
 	out.append({"id": "tally", "do": "write", "p": W(18.3, 0.0, 73.6), "yaw": 30.0, "who": "novice", "when": "tyusde 5"})
 	for j in 2:
 		out.append({"id": "porter%d" % j, "do": "load", "p": W(16.2 + 1.6 * j, 0.0, 80.0), "yaw": 0.0, "who": "ronin", "path": [W(17.0, 0, 88.0), W(17.0, 0, 80.0), W(15.0, 0, 73.4), W(17.0, 0, 80.0)], "when": "tyusde 5"})
-	out.append({"id": "smith", "do": "hammer", "p": W(-17.3, 0.0, 76.1), "yaw": 0.0, "who": "smith", "hours": [6.0, 17.0]})
-	out.append({"id": "striker", "do": "hammer", "p": W(-14.1, 0.0, 74.2), "yaw": 40.0, "who": "novice", "hours": [6.0, 17.0]})
+	out.append({"id": "smith", "do": "hammer", "p": W(-17.0, 0.0, 74.58), "yaw": 0.0, "who": "smith", "hours": [6.0, 17.0], "node": "uf.a"})
+	out.append({"id": "striker", "do": "hammer", "p": W(-13.85, 0.0, 72.7), "yaw": 40.0, "who": "novice", "hours": [6.0, 17.0], "node": "uf.c"})
 	out.append({"id": "bellows", "do": "pump", "p": W(-20.2, 0.0, 72.1), "yaw": 0.0, "who": "novice", "hours": [6.0, 17.0]})
 	return out
 
@@ -514,10 +521,14 @@ static func _cistern(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 		k.stands("blindquay")
 		k.put("blindquay", Transform3D.IDENTITY)
 	k.wall("n.stone", V(X0, Z0), V(X1, Z0), 1.2, BED, 10.6, [{"s": 5.9 - X0, "w": 6.4, "h": 5.6, "y": BED, "head": "lancet", "rise": 2.8, "n": 24, "even": true, "shut": true, "deep": 0.62, "fill": "lime.old", "fill_d": 0.60, "metres": true, "nosill": true}], {"at": V(3, 5), "revkey": "n.cut", "orders": 1, "od": 0.16, "os": 0.18})
-	for q: Array in [[0.02, 0.05], [0.42, 0.03], [0.86, 0.025]]:      # where the water has stood
-		var y: float = WATER + 0.12 + float(q[0])
-		k.bx("lime.old", X0, y, Z0, X0 + 0.008, y + float(q[1]), 18.6, 0.0, "ns")
-		k.bx("lime.old", X1 - 0.008, y, Z0, X1, y + float(q[1]), 18.6, 0.0, "ns")
+	k.push(k.at(W(5.9, 0.0, Z0)))
+	Vous.ring(k, "n.bas.b", 6.70, 1.72, 2.83, {"n": 13, "t": 0.42, "z0": -0.06, "z1": 0.05, "key": 0.10, "imposts": "n.bas.b", "seed": 3})
+	k.pop()
+	const TA := WATER - 0.03      # (where the water has stood)
+	const TB := WATER + 1.12
+	_tide(k, W(X0 + 0.004, TA, 18.6), W(X0 + 0.004, TA, Z0), W(X0 + 0.004, TB, Z0), W(X0 + 0.004, TB, 18.6), Vector3.RIGHT, 0.0)
+	_tide(k, W(X1 - 0.004, TA, Z0), W(X1 - 0.004, TA, 18.6), W(X1 - 0.004, TB, 18.6), W(X1 - 0.004, TB, Z0), Vector3.LEFT, 40.0)
+	_tide(k, W(X0, TA, Z0 + 0.004), W(2.50, TA, Z0 + 0.004), W(2.50, TB, Z0 + 0.004), W(X0, TB, Z0 + 0.004), Vector3.BACK, 80.0)
 	# the nine, the arches on them, four vaults
 	for j in COLS.size():
 		var c: Array = COLS[j]
@@ -529,15 +540,16 @@ static func _cistern(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	for x: float in [-1.6, 3.4, 8.4]:
 		for j in 4:
 			var a: float = [Z0, -3.5, 5.0, 13.5][j]
-			k.rib("n.cut", V(x, a), V(x, a + 8.5), 0.72, 4.6, 8.32, {"s": 4.25, "w": 7.46, "h": 3.30, "y": 4.6, "head": "lancet", "rise": 3.05, "n": 9, "even": true, "nosill": true}, {"revkey": "n.bas"})
+			Vous.rib(k, "n.cut", V(x, a), V(x, a + 8.5), 0.72, 8.32, 7.46, 4.6, 3.30, {"n": 13, "t": 0.42, "ring": "n.bas.b", "mortar": "n.dry", "seed": j + int(x)})
 		if x < 0.0:
 			k.bx("n.cut", x - 0.45, BED, Z0, x + 0.45, 4.6, Z0 + 0.52, 0.03, "nb")
 			k.sol_box(x - 0.45, BED, Z0, x + 0.45, 4.6, Z0 + 0.52)
-		else:      # (over the wheel they are carried)
+		elif x < 8.0:      # (over the wheel it is carried; and the third stands on the tower's own foot)
 			for q in 4:
 				k.bx("n.cut", x - 0.45, 3.96 + 0.16 * q, Z0, x + 0.45, 4.12 + 0.16 * q, Z0 + 0.13 + 0.13 * q, 0.03, "n")
 		k.bx("n.cut", x - 0.45, 0.0, Z1 - 0.52, x + 0.45, 4.6, Z1, 0.03, "sb")
 		k.sol_box(x - 0.45, 0.0, Z1 - 0.52, x + 0.45, 4.6, Z1)
+	_piers(z, k)
 	for j in 4:
 		var x0: float = X0 + 5.0 * j
 		var x1 := x0 + 5.0
@@ -651,6 +663,163 @@ static func _cistern(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 	z.call("omni", W(-4.05, 1.86, 9.25), WARM, 2.6, 9.0, {"fog": 0.3, "spec": 0.15, "att": 1.0, "shadow": true, "size": 0.02, "nogi": true})
 	z.call("probe", W(3.4, 4.2, 5.0), W(20.4, 13.0, 34.4), {"off": W(1.2, -2.0, 6.0), "k": 0.7})
 	z.call("dust", W(3.4, 3.0, 8.0), W(18.0, 5.0, 24.0), 160)
+
+
+# ------------------------------------------------------------------ what the tower stands on
+## The tower's four piers (bn_plan.gd, PIER_AT) go down through everything; two of them come through here, after the cistern was built and after the wheel was. Black, in courses, a
+## foot that spreads under the water; the southern one shuts the way along the east wall, and has an arch for it; the northern one stands in the corner, and is
+## narrower at the foot by what the wheel needs, with five courses that lean out over that
+const COURSE := 0.437
+## where water has stood: a, b its foot from left to right as one looks at it, c, d the same above. (It is measured from the water up)
+static func _tide(k: Kit, a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, u0: float) -> void:
+	var f: Variant = k.buf("tide")
+	var base: int = f.v.size()
+	var t := W(b.x - a.x, 0, b.z - a.z).normalized()
+	var tt := (k.xf.basis * t).normalized()
+	for p: Vector3 in [a, b, c, d]:
+		f.v.append(k.xf * p)
+		f.n.append((k.xf.basis * n).normalized())
+		f.t.append_array(PackedFloat32Array([tt.x, tt.y, tt.z, 1.0]))
+		f.u.append(V((p - a).dot(t) + u0, p.y - WATER))
+	f.i.append_array(PackedInt32Array([base, base + 3, base + 2, base, base + 2, base + 1]))
+
+
+static func _foot(y: float) -> float:
+	return 0.20 * clampf(1.0 - (y - BED) / 3.2, 0.0, 1.0)
+
+
+static func _piers(z: Node3D, k: Kit) -> void:
+	const TOP := 10.6
+	var none := func(_y: float) -> float: return 0.0
+	var foot := func(y: float) -> float: return _foot(y)
+	# the southern one: x 7.4 to 12.4, z 7.4 to 12.4, and the arch to the wall
+	const X := 7.4
+	const Z0 := 7.4
+	const Z1 := 12.4
+	const AX := 12.6      # the arch's middle, its springing, its height over that
+	const AS := 1.10
+	const AR := 0.62
+	const AT := 0.36
+	var p := k.part(k.stands("pier_se"), 0.0)      # (it stands in the light of the quay's fire)
+	var ln := Vous.line(1.2, AS, AR, "lancet", 32)
+	var arch := func(mid: float) -> Callable:      # (what of a course is open, or is behind the ring of stones)
+		return func(ya: float, yb: float) -> Array:
+			var y := (ya + yb) * 0.5
+			if yb <= AS + 0.06:
+				return [Vector2(mid - 0.6, mid + 0.6)]
+			if y > AS + AR + AT * 0.5:
+				return []
+			var hw := 0.0
+			for q: Vector2 in ln:
+				if q.y > y - AT * 0.45 and q.x > hw:
+					hw = q.x
+			hw += AT * 0.5 if y < AS + AR else 0.0
+			return [Vector2(mid - hw, mid + hw)]
+	p.push(Transform3D(Basis.IDENTITY, W(X, 0, Z1)))
+	Vous.courses(p, "pier.black", 0.0, 6.0, BED, TOP, {"h": COURSE, "out": foot, "quoin0": 0, "cut": arch.call(AX - X), "seed": 100, "wet": "n.bas", "wet_y": 0.0})
+	Vous.quoins(p, "pier.black", BED, TOP, {"h": COURSE, "out": foot, "wet": "n.bas", "wet_y": 0.0})
+	p.pop()
+	p.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(X, 0, Z0)))
+	Vous.courses(p, "pier.black", 0.0, Z1 - Z0, BED, TOP, {"h": COURSE, "out": foot, "quoin0": 0, "quoin1": 1, "seed": 1100, "wet": "n.bas", "wet_y": 0.0})
+	Vous.quoins(p, "pier.black", BED, TOP, {"h": COURSE, "out": foot, "wet": "n.bas", "wet_y": 0.0})
+	p.pop()
+	p.push(Transform3D(Basis(Vector3.UP, PI), W(13.4, 0, Z0)))
+	Vous.courses(p, "pier.black", 0.0, 6.0, BED, TOP, {"h": COURSE, "out": foot, "quoin1": 1, "cut": arch.call(13.4 - AX), "seed": 2100, "wet": "n.bas", "wet_y": 0.0})
+	p.pop()
+	p.taper("n.bas", rect(X - 0.17, Z0 - 0.17, 11.97, Z1 + 0.17), BED, rect(X + 0.03, Z0 + 0.03, 11.97, Z1 - 0.03), BED + 3.2, {"top": false})      # (what is behind the joints)
+	p.bx("n.bas", X + 0.03, BED + 3.2, Z0 + 0.03, 11.97, TOP, Z1 - 0.03, 0.0, "tbe")
+	p.bx("n.bas", 11.97, AS + AR + 0.06, Z0 + 0.03, 13.4, TOP, Z1 - 0.03, 0.0, "tbew")
+	for s: float in [0.0, 1.0]:      # the arch, at both its ends
+		p.push(Transform3D(Basis(Vector3.UP, PI * s), W(AX, 0, Z1 if s < 0.5 else Z0)))
+		Vous.ring(p, "n.bas.b", 1.2, AS, AR, {"n": 9, "t": AT, "z0": -0.30, "z1": 0.10, "key": 0.06, "seed": 60 + int(s)})
+		p.pop()
+	var za := Z0 - 0.08
+	var zb := Z1 + 0.08
+	p.quad("n.dry", W(12.0, BED, za), W(12.0, BED, zb), W(12.0, AS, zb), W(12.0, AS, za), Vector3.RIGHT)
+	p.quad("n.dry", W(13.2, BED, za), W(13.2, BED, zb), W(13.2, AS, zb), W(13.2, AS, za), Vector3.LEFT)
+	var rows: Array = []
+	for r in 4:
+		var row := PackedVector3Array()
+		for q: Vector2 in ln:
+			row.append(W(AX + q.x, q.y + 0.008, lerpf(za + 0.02, zb - 0.02, r / 3.0)))
+		rows.append(row)
+	p.sheet("n.dry", rows, false, 1.0)
+	var hold := PackedVector3Array()      # an iron to tie a boat to
+	for i in 21:
+		hold.append(W(X - 0.155 - 0.02 * sin(TAU * i / 20.0), 0.62 + 0.085 * cos(TAU * i / 20.0), 10.9 + 0.085 * sin(TAU * i / 20.0)))
+	p.tube("n.iron", hold, 0.011, 7)
+	p.tube("n.iron", PackedVector3Array([W(X - 0.03, 0.71, 10.9), W(X - 0.17, 0.71, 10.9)]), 0.014, 7, true)
+	k.put("pier_se", Transform3D.IDENTITY)
+	var hull := PackedVector3Array()
+	for q: Array in [[BED, 0.2], [BED + 3.2, 0.0]]:
+		for c: Vector2 in rect(X - float(q[1]), Z0 - float(q[1]), 12.0, Z1 + float(q[1])):
+			hull.append(W(c.x, q[0], c.y))
+	k.sol_hull(hull)
+	k.sol_box(X, BED + 3.2, Z0, 12.0, TOP, Z1)
+	k.sol_box(12.0, AS + 0.12, Z0, 13.4, TOP, Z1)
+	k.sol_box(13.2, BED, Z0 - 0.1, 13.4, AS + 0.2, Z1 + 0.1)
+	# the northern one: its foot from x 9.1, over the wheel from 7.4
+	const XF := 9.1
+	const NZ0 := -12.0
+	const NZ := -7.4
+	const Y1 := BED + COURSE * 8.0
+	const Y2 := BED + COURSE * 12.0
+	p = k.part(k.stands("pier_ne"), 0.0)
+	p.push(Transform3D(Basis.IDENTITY, W(XF, 0, NZ)))
+	Vous.courses(p, "pier.black", 0.0, 13.4 - XF, BED, Y1, {"h": COURSE, "out": foot, "quoin0": 0, "seed": 3100, "wet": "n.bas", "wet_y": 0.0})
+	Vous.quoins(p, "pier.black", BED, Y1, {"h": COURSE, "out": foot, "out1": none, "wet": "n.bas", "wet_y": 0.0})
+	p.pop()
+	p.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(XF, 0, NZ0)))
+	Vous.courses(p, "pier.black", 0.0, NZ - NZ0, BED, Y1, {"h": COURSE, "quoin1": 1, "seed": 4100, "wet": "n.bas", "wet_y": 0.0})
+	p.pop()
+	for c in 4:      # the courses that lean out
+		var xw := lerpf(XF, X, (c + 1) / 5.0)
+		var ya := Y1 + COURSE * c
+		p.push(Transform3D(Basis.IDENTITY, W(0, 0, NZ)))
+		Vous.courses(p, "pier.black", xw + 0.95, 13.4, ya, ya + COURSE, {"h": COURSE, "out": foot, "seed": 5100 + 40 * c})
+		p.pop()
+		var zz := NZ
+		for j in 4:
+			var w := (NZ - NZ0) / 4.0 + 0.16 * (h1(c * 5 + j, 61) - 0.5) if j < 3 else zz - NZ0
+			p.bx("pier.black", xw - 0.012 * h1(c * 5 + j, 62), ya + 0.005, zz - w + 0.005, xw + 0.95, ya + COURSE - 0.005, zz - 0.005 + (0.016 if j == 0 else 0.0), 0.035)
+			zz -= w
+	p.push(Transform3D(Basis.IDENTITY, W(X, 0, NZ)))
+	Vous.courses(p, "pier.black", 0.0, 6.0, Y2, TOP, {"h": COURSE, "quoin0": 0, "seed": 6100})
+	Vous.quoins(p, "pier.black", Y2, TOP, {"h": COURSE})
+	p.pop()
+	p.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(X, 0, NZ0)))
+	Vous.courses(p, "pier.black", 0.0, NZ - NZ0, Y2, TOP, {"h": COURSE, "quoin1": 1, "seed": 7100, "deep": 0.5})
+	p.pop()
+	p.bx("n.bas", X + 0.04, Y2 + 0.012, NZ0, X + 0.5, Y2 + 0.03, NZ - 0.04, 0.0, "tnsew")      # (its underside)
+	p.taper("n.bas", rect(XF + 0.03, NZ0, 13.4, NZ + 0.17), BED, rect(XF + 0.03, NZ0, 13.4, NZ - 0.03), BED + 3.2, {"top": false})
+	p.bx("n.bas", XF + 0.03, BED + 3.2, NZ0, 13.4, TOP, NZ - 0.03, 0.0, "tbne")
+	p.bx("n.bas", X + 0.03, Y2 + 0.03, NZ0, XF + 0.03, TOP, NZ - 0.03, 0.0, "tnbe")
+	k.put("pier_ne", Transform3D.IDENTITY)
+	hull = PackedVector3Array()
+	for q: Array in [[BED, 0.2], [BED + 3.2, 0.0]]:
+		for c: Vector2 in rect(XF, NZ0, 13.4, NZ + float(q[1])):
+			hull.append(W(c.x, q[0], c.y))
+	k.sol_hull(hull)
+	k.sol_box(XF, BED + 3.2, NZ0, 13.4, TOP, NZ)
+	k.sol_box(X, Y1 + 0.2, NZ0, XF, TOP, NZ)
+	const TA := WATER - 0.03      # (the water has stood at them too)
+	const TB := WATER + 1.12
+	var a0 := _foot(TA) + 0.021
+	var a1 := _foot(TB) + 0.021
+	_tide(k, W(X - a0, TA, Z0 - a0), W(X - a0, TA, Z1 + a0), W(X - a1, TB, Z1 + a1), W(X - a1, TB, Z0 - a1), Vector3.LEFT, 120.0)
+	_tide(k, W(X - a0, TA, Z1 + a0), W(11.99, TA, Z1 + a0), W(11.99, TB, Z1 + a1), W(X - a1, TB, Z1 + a1), Vector3.BACK, 130.0)
+	_tide(k, W(11.99, TA, Z0 - a0), W(X - a0, TA, Z0 - a0), W(X - a1, TB, Z0 - a1), W(11.99, TB, Z0 - a1), Vector3.FORWARD, 140.0)
+	_tide(k, W(XF - 0.021, TA, NZ0), W(XF - 0.021, TA, NZ + a0), W(XF - 0.021, TB, NZ + a1), W(XF - 0.021, TB, NZ0), Vector3.LEFT, 150.0)
+	_tide(k, W(XF - 0.021, TA, NZ + a0), W(13.4, TA, NZ + a0), W(13.4, TB, NZ + a1), W(XF - 0.021, TB, NZ + a1), Vector3.BACK, 160.0)
+	# somebody rows out to the northern one and fills this: it would else be a black thing in the dark, eight paces high
+	k.tube("n.iron", PackedVector3Array([W(10.55, 2.30, NZ - 0.02), W(10.55, 2.33, NZ + 0.20), W(10.55, 2.27, NZ + 0.40)]), 0.011, 6, true)
+	k.put(Rooms._saucer(k), k.at(W(10.55, 2.27, NZ + 0.40)))
+	k.put(O.flame(k, 0.020, 0.062), k.at(W(10.55, 2.27 - 0.375, NZ + 0.40)))
+	z.call("omni", W(10.55, 1.99, NZ + 0.46), WARM, 1.0, 5.5, {"fog": 0.3, "spec": 0.12, "att": 1.0, "nogi": true})
+	# and a lantern on the east wall between the two of them: neither of the fires gets there
+	k.put(O.lantern(k, 0.16, 0.14, 0.30, "p.oil"), k.at(W(13.10, 2.30, 4.2)))
+	k.tube("n.iron", PackedVector3Array([W(13.4, 2.30, 4.2), W(13.04, 2.30, 4.2)]), 0.012, 6, true)
+	z.call("omni", W(12.88, 1.70, 4.2), WARM, 1.9, 8.5, {"fog": 0.3, "spec": 0.2, "att": 1.0, "shadow": true, "size": 0.02})
 
 
 ## the water wheel: it stands in the north bay with a lamp behind it, half of it under; one can push it on by an eighth
@@ -807,30 +976,35 @@ static func _trap(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 		q.bx("n.tar", x + 0.004, -0.085, 0.045, x + 1.77 / 7.0 - 0.004, 0.0, 2.155, 0.004)
 	for zz: float in [0.35, 1.10, 1.85]:
 		q.bx("n.iron", -0.86, -0.105, zz - 0.045, 0.86, -0.084, zz + 0.045, 0.004)
+	q.flat("g.crimson", rect(-0.88, 0.05, 0.88, 2.15), 0.006, false)      # (what is over it comes through between its boards)
 	var at := W(0.0, 11.96, TRAP.position.y)
 	var lid: Node3D = z.call("mover", "CushionLid", q, Transform3D(Basis.IDENTITY, at))
 	for c: Node in lid.get_children():
 		if c is GeometryInstance3D:
 			(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	const RED := Color(1.0, 0.055, 0.028)
-	const E := 3.2
+	const E := 6.0
+	const REST := 0.34      # (it does not shut tight)
 	for b: Array in [[-3.0, 3.0, -0.9, 13.0], [0.9, 3.0, 3.0, 13.0], [-0.9, 3.0, 0.9, 6.9], [-0.9, 9.1, 0.9, 13.0]]:      # (what the lamp cannot get past: the floor it stands over)
 		(z.get("cast_only") as Array).append([Transform3D(Basis.IDENTITY, W((float(b[0]) + float(b[2])) * 0.5, 12.15, (float(b[1]) + float(b[3])) * 0.5)), W(float(b[2]) - float(b[0]), 0.3, float(b[3]) - float(b[1]))])
-	var lamp: SpotLight3D = z.call("spot", W(0.4, 24.0, 8.0), W(0.0, WATER, 8.0), RED, E, 40.0, 10.0, {"shadow": true, "att": 0.0, "edge": 0.2, "fog": 0.0, "nogi": true, "name": "TrapLight"})
-	var beam: MeshInstance3D = z.call("shafts", "TrapBeam", Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), W(0, 12.0, 8.0)), [[0.0, 1.8, -1.1, 2.2, 0.0, 1.0]], lamp, W(-2.5, WATER, 5.5), W(2.5, 12.0, 10.5), {"k": 0.010, "thick": 0.3, "grey": 0.05})
+	var lamp: SpotLight3D = z.call("spot", W(0.4, 48.0, 8.0), W(0.0, WATER, 8.0), RED, E, 62.0, 4.4, {"shadow": true, "att": 0.0, "edge": 0.2, "fog": 0.0, "nogi": true, "name": "TrapLight"})
+	var glow: OmniLight3D = z.call("omni", W(-0.14, 0.34, 8.0), RED, 0.9, 5.2, {"fog": 0.12, "spec": 0.0, "att": 1.0, "nogi": true, "name": "TrapGlow"})      # (what the water gives back of it)
+	var beam: MeshInstance3D = z.call("shafts", "TrapBeam", Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), W(0, 12.0, 8.0)), [[0.0, 1.8, -1.1, 2.2, 0.0, 1.0]], lamp, W(-2.5, WATER, 5.5), W(2.5, 12.0, 10.5), {"k": 0.0038, "thick": 0.3, "grey": 0.05, "dust": 0.8})
 	var beam_col := Vector3.ZERO
 	if beam != null:
 		beam_col = (beam.material_override as ShaderMaterial).get_shader_parameter("col")
 	var water: ShaderMaterial = m.call("mat", "water.well")
 	water.set_shader_parameter("hole_y", (z.transform * W(0, 12.0, 0)).y)
+	water.set_shader_parameter("lit", Vector4(-0.137, 8.0, 1.21, 1.48))
 	var st := {"t": -1.0, "open": 0.0, "fell": -1.0}
 	var set_to := func(o: float) -> void:
 		lid.transform = Transform3D(Basis(Vector3.RIGHT, 1.52 * o), at)
-		lamp.light_energy = E * o
-		lamp.visible = o > 0.004
+		var much := lerpf(REST, 1.0, o)
+		lamp.light_energy = E * much
+		glow.light_energy = 0.9 * much
 		if beam != null:
-			beam.visible = o > 0.004
-			(beam.material_override as ShaderMaterial).set_shader_parameter("col", beam_col * o)
+			(beam.material_override as ShaderMaterial).set_shader_parameter("col", beam_col * much)
+		water.set_shader_parameter("lit_k", 0.55 * much)
 		water.set_shader_parameter("hole", Vector4(TRAP.position.x, TRAP.end.x, TRAP.position.y + 2.2 * cos(1.52 * o), TRAP.end.y))
 		water.set_shader_parameter("hole_k", 2.6 * smoothstep(0.0, 0.10, o))
 	set_to.call(0.0)
@@ -1020,7 +1194,7 @@ static func _vats(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 		var l := pol(AT[j], RING + 1.02, 2.42)
 		Beds.hood(k, k.at(l + W(0, 5.86, 0)), 5.86, 0.30)
 		k.tube("n.iron", PackedVector3Array([pol(AT[j], RING, 8.38), pol(AT[j], RING + 0.95, 8.38), l + W(0, 5.86, 0)]), 0.020, 6, true)
-		z.call("spot", l + W(0, -0.10, 0), pol(AT[j], RING - 0.35, 0.40), PALE, float({"white": 1.0, "gold": 1.2, "saffron": 1.2, "turquoise": 2.2}.get(h, 3.3)), 5.4, 66.0, {"fog": 0.35, "spec": 0.35, "att": 1.0, "edge": 0.8})
+		z.call("spot", l + W(0, -0.10, 0), pol(AT[j], RING - 0.35, 0.40), PALE, float({"white": 0.75, "gold": 1.0, "saffron": 0.95, "turquoise": 1.5, "crimson": 1.7}.get(h, 2.3)), 5.4, 66.0, {"fog": 0.35, "spec": 0.35, "att": 1.0, "edge": 0.8})
 	card(k, "stain.black", Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), W(MID.x, 0.0035, MID.y)), 4.4, -4.4, 4.4)
 	_ninth(z, k)
 	_robes(z, k, m, host)
@@ -1065,6 +1239,8 @@ static func _lantern(z: Node3D, k: Kit, H: float) -> void:
 	z.call("lit", day, "day")
 	var night: Light3D = z.call("spot", W(c.x, H + 2.45, c.y), W(c.x, 0.0, c.y), MOON, 4.6, 17.0, 19.0, {"fog": 0.25, "spec": 0.25, "att": 0.5, "edge": 0.5})
 	z.call("lit", night, "night")
+	for l: Light3D in [day, night]:      # (it comes straight down, on the ninth: and as far into that as there is anything to shine on)
+		z.call("lights_too", l, ["deep"])
 	for q: Array in [["SkyDay", day, 0.0060], ["SkyNight", night, 0.0065]]:
 		z.call("fall", q[0], W(c.x, 0.0, c.y), Vector2(0.0, 1.55), Vector2(top - 0.1, 1.05), q[1], {"k": q[2]})
 
@@ -1120,6 +1296,27 @@ static func _ninth(z: Node3D, k: Kit) -> void:
 				pts.append(W(MID.x + cos(e) * r, 0.0, MID.y + sin(e) * r))
 				pts.append(W(MID.x + cos(e) * r, 0.95, MID.y + sin(e) * r))
 		k.sol_hull(pts)
+	# where one goes in, a corner of red carpet lies out over the sill, and the tip of it is turned back
+	k.push(Kit.radial(0.22, 0.0, 0.0, MID))
+	var rows: Array = []
+	for i in 7:
+		var t := i / 6.0
+		var hw := lerpf(0.42, 0.13, t)
+		var row := PackedVector3Array()
+		for c in 9:
+			var u := c / 4.0 - 1.0
+			var sill := sqrt(2.284 * 2.284 - 0.42 * 0.42 * u * u)
+			row.append(W(lerpf(sill, 2.59, t), 0.008 + 0.006 * sin(t * 5.0 + u) * t + 0.016 * t * pow(absf(u), 3.0), u * hw))
+		rows.append(row)
+	k.sheet("c.rugn", rows, false, -1.0, true)
+	var flap: Array = []
+	for q: Array in [[2.590, 0.024, 0.130], [2.597, 0.031, 0.130], [2.588, 0.037, 0.126], [2.52, 0.034, 0.064], [2.462, 0.030, 0.006]]:
+		var row := PackedVector3Array()
+		for c in 5:
+			row.append(W(q[0], q[1], float(q[2]) * (c / 2.0 - 1.0)))
+		flap.append(row)
+	k.sheet("c.wool", flap, false, 1.0, true)
+	k.pop()
 	k.bx("n.tar", MID.x - 0.11, ROOF - 0.18, MID.y - 4.7, MID.x + 0.11, ROOF + 0.08, MID.y + 4.7, 0.014, "ns")
 	Beds.hood(k, k.at(W(MID.x, ROOF - 0.18, MID.y - 2.95)), 7.1, 0.30, false)      # it has a lamp like the others. Nobody has found that it helps
 
@@ -1188,16 +1385,17 @@ static func _robes(z: Node3D, k: Kit, _m: Object, host: Node) -> void:
 		if down and float(st["y"]) <= float(st["to"]) + 0.001:
 			st["wait"] = 3.2
 			host.call("sound", "water", z.transform * vat0, 0.8))
-	# where its rope is made fast: a post in the gap to the east
-	var post := pol(-46.0, 8.6)
-	k.bx("n.tar", post.x - 0.07, 0.0, post.z - 0.07, post.x + 0.07, 1.5, post.z + 0.07, 0.012, "b")
-	k.sol_box(post.x - 0.07, 0.0, post.z - 0.07, post.x + 0.07, 1.5, post.z + 0.07)
-	k.push(k.at(W(post.x, 1.16, post.z), PI * 1.25))
-	k.tube("n.iron", PackedVector3Array([W(-0.15, 0.0, 0.10), W(0.15, 0.0, 0.10)]), 0.014, 7, true)
+	# where its rope is made fast: a cleat in the wall, by the door (a post for it stood before whoever came in)
+	var post := W(-28.14, 0.0, 17.2)
+	k.push(k.at(W(-28.0, 1.16, 17.2), -PI * 0.5))
+	k.bx("n.tar", -0.11, -0.34, 0.0, 0.11, 0.34, 0.045, 0.010, "n")
+	for y: float in [-0.10, 0.10]:
+		k.tube("n.iron", PackedVector3Array([W(0.0, y * 0.4, 0.04), W(0.0, y * 0.4, 0.10)]), 0.012, 6)
+	k.tube("n.iron", PackedVector3Array([W(-0.02, -0.17, 0.115), W(0.0, 0.0, 0.10), W(-0.02, 0.17, 0.115)]), 0.014, 7, true)
 	for j in 5:
-		k.tube("n.rope", PackedVector3Array([W(-0.12, 0.03, 0.09 + 0.010 * j), W(0.0, -0.02 + 0.010 * j, 0.125), W(0.12, 0.03, 0.09 + 0.010 * j), W(0.0, 0.05 - 0.008 * j, 0.135), W(-0.12, 0.03, 0.10 + 0.010 * j)]), 0.010, 5)
+		k.tube("n.rope", PackedVector3Array([W(0.03, -0.12, 0.10 + 0.008 * j), W(-0.02 + 0.010 * j, 0.0, 0.130), W(0.03, 0.12, 0.10 + 0.008 * j), W(0.05 - 0.008 * j, 0.0, 0.140), W(0.03, -0.12, 0.108 + 0.008 * j)]), 0.010, 5)
 	k.pop()
-	k.tube("n.rope", PackedVector3Array([W(post.x, 1.2, post.z), f0 * W(1.02, Y - 0.14, 0.0)]), 0.010, 5)
+	k.tube("n.rope", PackedVector3Array([W(post.x, 1.28, post.z), f0 * W(1.02, Y - 0.14, 0.0)]), 0.010, 5)
 	z.call("use", W(post.x, 1.16, post.z), "Let go of the rope", func(_c: Dictionary) -> bool:
 		if bool(st["done"]):
 			host.call("toast", "The rope", "It has had what it is getting today. The next one is on another day.", 4.0)
@@ -1212,7 +1410,25 @@ static func _robes(z: Node3D, k: Kit, _m: Object, host: Node) -> void:
 		var at := pol(90.0 * j, 4.45, ROOF - 0.14)
 		k.tube("n.iron", PackedVector3Array([at, W(at.x, 6.30, at.z)]), 0.009, 5)
 		k.put(O.lantern(k, 0.16, 0.17, 0.36, "p.oil"), k.at(W(at.x, 6.30, at.z)))
-		z.call("omni", W(at.x, 5.62, at.z), PALE, 4.2, 9.0, {"fog": 0.15, "spec": 0.10, "att": 0.9})
+		z.call("omni", W(at.x, 5.62, at.z), PALE, 4.2, 15.0, {"fog": 0.15, "spec": 0.10, "att": 0.9})
+	# what has not been anything yet: nine lengths off the loom, over the way to the stair. The ninth of them has never been white
+	var pole := [W(-43.8, 8.02, 12.0), W(-43.8, 8.02, 18.75)]
+	k.tube("n.tar", PackedVector3Array(pole), 0.055, 8, true)
+	k.tube("n.iron", PackedVector3Array([W(-43.8, 8.02, 18.6), W(-43.8, ROOF, 18.6)]), 0.018, 6)
+	for j in 9:
+		var zz := 12.72 + 0.68 * j
+		var y0 := 2.62 + 0.34 * h1(j, 91)
+		var rows: Array = []
+		for r in 15:
+			var row := PackedVector3Array()
+			var y := lerpf(8.10, y0, r / 14.0)
+			for q in 9:
+				var u := q / 8.0 - 0.5
+				row.append(W(-43.735 + 0.030 * (r / 14.0 + 0.35) * sin(u * 11.0 + j * 1.7 + 0.5 * sin(y * 1.3 + j)), y, zz - u * (0.54 - 0.05 * sin(PI * r / 14.0))))
+			rows.append(row)
+		O.cloth(k, "dip.0" if j < 8 else "c.black", rows)
+	k.put(O.lantern(k, 5.25, 0.17, 0.36, "p.oil"), k.at(W(-41.9, ROOF - 0.10, 15.7)))
+	z.call("omni", W(-41.9, 3.70, 15.7), PALE, 2.6, 8.5, {"fog": 0.20, "spec": 0.10, "att": 1.0})
 
 
 static func _pulley(k: Kit, p: Vector3, b: Basis) -> void:
@@ -1315,6 +1531,9 @@ static func _dyer(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 			for s: float in [-1.0, 1.0]:
 				k.put(_glove(k, BnPlan.EIGHT[j]), Transform3D(Basis(Vector3.BACK, s * 0.10) * Basis(Vector3.UP, 0.5 * s), W(x + s * 0.055, 1.95, 0.10 + 0.012 * s)))
 	k.pop()
+	Beds.hood(k, k.at(W(-29.05, 4.55, 27.6)), 0.75, 0.26)
+	k.tube("n.iron", PackedVector3Array([W(-28.0, 4.55, 27.6), W(-29.10, 4.55, 27.6)]), 0.014, 6, true)
+	z.call("spot", W(-29.05, 3.68, 27.6), W(-28.0, 1.55, 27.6), PALE, 3.4, 5.6, 66.0, {"fog": 0.2, "spec": 0.12, "att": 0.9, "edge": 0.6})
 	# the bench along the north wall: what the eight are made of
 	k.push(k.at(W(-37.4, 0, 12.0)))
 	for y: float in [0.86, 1.52, 2.02]:

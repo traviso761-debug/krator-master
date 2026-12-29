@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The pale place on the rock where the ninth giant stood (black_ninth/bn_z_gorge.gd): the outline of one of the eight, taken off the sculpture itself
-(tex/sculpt/giant0.bin.gz, seen from the front), its edge gone soft, and three hundred years of rain run down it from the ledges above.
-  python3 make_ghost.py      writes tex/ghost.png (512 x 1024, colour and how much of it)"""
+"""The hollow in the rock where the ninth giant stood (black_ninth/bn_z_gorge.gd): the outline of one of the eight, taken off the sculpture itself
+(tex/sculpt/giant0.bin.gz, seen from the front): how deep the rock is cut away, and what colour that is: clean, for he kept the rain and the smoke off it.
+  python3 make_ghost.py      writes tex/ghost.png (512 x 1024, colour and how much of it) and tex/ninth.png (160 x 320, how much of the depth)"""
 import gzip
 import json
 import os
@@ -43,14 +43,19 @@ def main():
     for a, b, c in t:
         d.polygon([(px[a], py[a]), (px[b], py[b]), (px[c], py[c])], fill=255)
     m = np.asarray(im.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(5)), np.float32) / 255.0
-    # its edge has been eaten here and there, and what was dry under him has gone dark at the ledges
-    m = np.clip((m - 0.5 + 0.55 * (noise(W, H, 26, 26, 3) - 0.5) + 0.30 * (noise(W, H, 9, 9, 4) - 0.5)) * 3.2 + 0.5, 0, 1)
-    run = noise(W, H, 7, 210, 7) * 0.6 + noise(W, H, 19, 340, 8) * 0.4
+    # the hollow itself: what a chisel does with such an outline, and what frost has done to its edge
+    cut = np.clip((m - 0.5 + 0.34 * (noise(W, H, 30, 30, 3) - 0.5) + 0.14 * (noise(W, H, 11, 11, 4) - 0.5)) * 4.0 + 0.5, 0, 1)
+    Image.fromarray((cut * 255).astype(np.uint8)).resize((160, 320), Image.BOX).save(os.path.join(TEX, 'ninth.png'), optimize=True)
+    m = cut
+    run = noise(W, H, 9, 260, 7) * 0.5 + noise(W, H, 27, 380, 8) * 0.5
     y = np.linspace(0, 1, H, dtype=np.float32)[:, None]
-    a = m * np.clip(0.80 - 0.95 * np.clip(run - 0.52, 0, 1) * (0.6 + 0.8 * y) - 0.22 * noise(W, H, 60, 60, 9), 0.0, 1.0)
+    # clean stone with the marks of the point in it, course under course; a little of the rain has found its way in from above
+    a = m * np.clip(0.90 - 0.75 * np.clip(run - 0.60, 0, 1) * (1.0 - 0.6 * y) - 0.10 * noise(W, H, 60, 60, 9), 0.0, 1.0)
     a *= np.clip((1.0 - y) * 14.0, 0, 1)
-    tone = 0.90 + 0.20 * (noise(W, H, 40, 90, 11) - 0.5) + 0.10 * (noise(W, H, 5, 5, 12) - 0.5)
-    rgb = np.stack([tone * q for q in (212, 204, 190)], -1)
+    row = (np.arange(H)[:, None] + 9.0 * noise(W, H, 70, 70, 13)) / 11.0
+    point = 0.5 + 0.5 * np.sin((np.arange(W)[None, :] * 0.42 + 3.1 * np.floor(row) + 5.0 * noise(W, H, 14, 14, 15)))
+    tone = 0.84 + 0.22 * (noise(W, H, 40, 90, 11) - 0.5) + 0.14 * (point - 0.5) + 0.16 * (np.abs(row - np.floor(row) - 0.5) - 0.25)
+    rgb = np.stack([tone * q for q in (206, 196, 180)], -1)
     # round him the rock is black: lamps stood here for nine hundred years, and he was in the way of the smoke
     wide = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(34)), np.float32) / 255.0
     near = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), np.float32) / 255.0

@@ -33,6 +33,17 @@ uniform vec4 ring = vec4(0.0);          // the wheel in the ground: middle (x, z
 uniform float powder = 0.34;
 uniform float pools = 0.30;
 uniform float wet = 0.35;
+uniform vec4 pool[6];                   // where water stands whatever the flags do: middle (x, z), half sizes
+uniform int pooled = 0;
+// WHAT STANDS OVER THE WATER. The engine mirrors the sky, and what happens to be on the screen; between black walls that was a pale sky that nobody there can see.
+uniform vec4 walls = vec4(0.0);         // the yard's box: half its width, its north wall and its south wall (z), 1: is there one
+uniform vec4 tops = vec4(8.0, 8.0, 8.0, 0.030);      // how high: north, south, the two sides; and how black
+uniform vec4 west = vec4(0.0);          // what stands on its west side, if that is no black wall: its colour as lit, 1: is there something
+uniform vec4 tower = vec4(0.0);         // behind the north wall: its z, half its width, its height
+uniform vec4 cloth[16];                 // wet cloth on its lines: from x, to x, z
+uniform vec3 cloth_c[16];
+uniform int cloths = 0;
+uniform float lum = 0.05;               // how bright something white is out here at this hour (bn_land.gd air)
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec2 h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
@@ -98,6 +109,45 @@ void slabs(vec2 m, vec2 s, out vec2 id, out float e, out vec2 g) {
 	float d = y1 - m.y;
 	e = min(min(a, b), min(u, d));
 	g = e == a ? vec2(-1.0, 0.0) : (e == b ? vec2(1.0, 0.0) : (e == u ? vec2(0.0, -1.0) : vec2(0.0, 1.0)));
+}
+
+// a ray from the water: what it meets in the yard, and whether it meets anything
+vec4 over(vec2 p, vec3 r) {
+	vec4 o = vec4(0.0);
+	float best = 1e6;
+	if (walls.w > 0.5) {
+		if (tower.z > 0.0 && r.z < -1e-3) {
+			float t = (tower.x - p.y) / r.z;
+			float y = r.y * t;
+			float half_w = tower.y * (1.0 - 0.30 * clamp(y / tower.z, 0.0, 1.0));
+			o = vec4(vec3(1.3, 1.1, 1.0) * tops.w * lum, smoothstep(half_w + 0.3, half_w - 0.3, abs(p.x + r.x * t)) * smoothstep(tower.z + 0.5, tower.z - 0.5, y));
+		}
+		float tx = abs(r.x) > 1e-4 ? ((r.x > 0.0 ? walls.x : -walls.x) - p.x) / r.x : 1e6;
+		float tz = abs(r.z) > 1e-4 ? ((r.z < 0.0 ? walls.y : walls.z) - p.y) / r.z : 1e6;
+		best = min(tx, tz);
+		float top = tx < tz ? tops.z : (r.z < 0.0 ? tops.x : tops.y);
+		float y = r.y * best;
+		float a = smoothstep(top + 0.12, top - 0.12, y);
+		vec3 c = mix(vec3(1.0, 0.95, 0.92) * tops.w, vec3(0.085, 0.017, 0.013), smoothstep(top - 1.05, top - 0.95, y) * step(y, top));      // (its band of twigs)
+		c *= lum;
+		if (west.w > 0.5 && tx < tz && r.x < 0.0) {
+			c = west.rgb * mix(1.0, 0.35, smoothstep(3.0, 9.0, y));
+		}
+		o = mix(o, vec4(c, 1.0), a);
+	}
+	for (int i = 0; i < cloths; i++) {
+		float t = (cloth[i].z - p.y) / r.z;
+		if (t > 0.0 && t < best) {
+			vec2 q = vec2(p.x + r.x * t, r.y * t);
+			float a = smoothstep(-0.03, 0.03, q.x - cloth[i].x) * smoothstep(-0.03, 0.03, cloth[i].y - q.x) * smoothstep(0.82, 0.90, q.y) * smoothstep(2.93, 2.87, q.y);
+			if (a > 0.0) {
+				float down = clamp((2.9 - q.y) / 2.05, 0.0, 1.0);
+				o = mix(o, vec4(cloth_c[i] * lum * mix(1.15, 0.12, smoothstep(0.55, 1.0, down)), 1.0), a);
+				best = mix(best, t, step(0.5, a));
+			}
+		}
+	}
+	return o;
 }
 
 void fragment() {
@@ -173,13 +223,30 @@ void fragment() {
 	float trod = smoothstep(-0.05, 0.42, wk + (n2 - 0.5) * 0.35);
 	c = mix(c, c * 1.35 + 0.006, trod * 0.45);
 	// water: where a flag has sunk, in the gutters, on what is dressed only a film
-	float low = n1 * 0.46 + vn(m * 0.83 + 21.0) * 0.30 + (h1(id + 57.0) - 0.5) * 0.34 + jn * 0.10;
-	float film = smoothstep(0.0, 0.05, low + 0.05 * trod - mix(0.80, 0.24, pools));
+	// (it does not end with a flag, but runs out over the next: cut off along the joints it was a piece of glass laid on them)
+	float low = n1 * 0.46 + vn(m * 0.83 + 21.0) * 0.30 + (h1(id + 57.0) - 0.5) * mix(0.12, 0.26, smooth_k) + jn * 0.07;
+	float dd = low + 0.05 * trod - mix(0.80, 0.24, pools);
+	float stood = -1.0;
+	for (int i = 0; i < pooled; i++) {
+		float r = length((m - pool[i].xy) / pool[i].zw);
+		stood = max(stood, (1.0 - r) * min(pool[i].z, pool[i].w) * 0.35);
+	}
+	for (int i = 0; i < cloths; i++) {      // (what has run out of the cloths, and has not frozen yet)
+		vec2 hw = vec2(max(0.5 * (cloth[i].y - cloth[i].x), 0.01), 0.42);
+		stood = max(stood, (1.0 - length((m - vec2(0.5 * (cloth[i].x + cloth[i].y), cloth[i].z + 0.10)) / hw)) * 0.147);
+	}
+	dd = max(dd, stood + 0.10 * (n2 - 0.5) + 0.03 * (n3 - 0.5) - 0.02);
+	dd += 0.05 * (l - 0.10) * near;      // (and what stands up in a stone stands out of it)
+	float moist = smoothstep(-0.085, -0.005, dd);
+	float film = smoothstep(0.0, 0.028, dd);
 	film = max(film, gut * smoothstep(0.30, 0.42, n1 * 0.6 + 0.35));
-	float damp = clamp(wet + 0.4 * trod + film, 0.0, 1.0);
+	moist = max(moist, film);
+	float damp = clamp(wet + 0.4 * trod + moist, 0.0, 1.0);
 	c *= mix(1.0, 0.62, damp);
-	c = mix(c, c * 0.42, film);
+	c = mix(c, c * 0.50, moist);
+	c = mix(c, c * 0.70, film);
 	float ro = mix(mix(0.86, 0.62, smooth_k), mix(0.52, 0.34, smooth_k), damp) + 0.10 * (n3 - 0.5);
+	ro = mix(ro, 0.24, moist * 0.6);
 	ro = mix(ro, 0.035, film);
 	sl *= 1.0 - 0.93 * film;
 	sl += film * 0.006 * vec2(sin(m.x * 23.0 + TIME * 1.3 + n2 * 9.0), sin(m.y * 19.0 - TIME * 1.1 + n1 * 9.0));
@@ -217,12 +284,19 @@ void fragment() {
 	q = max(q * 1.05, dust) + (n2 - 0.5) * 0.22 + (n3 - 0.5) * 0.20;
 	// (where water stands it is thin; but it lies over the joints, and does not end with a slab)
 	float sunk = smoothstep(-0.06, 0.16, n1 * 0.46 + vn(m * 0.83 + 21.0) * 0.30 - mix(0.80, 0.24, pools));
-	q -= 0.62 * trod + 0.45 * swept + 0.40 * sunk + 0.14 * film + 0.30 * gut;
-	float cover = smoothstep(0.40, 0.54, q);
+	q -= 0.62 * trod + 0.45 * swept + 0.40 * sunk + 0.20 * film + 0.30 * gut + 1.1 * smoothstep(-0.12, 0.04, stood);
+	// (it thins out in grains, and where it is thinnest it is wet and grey. With a clean edge it was paper)
+	vec3 sg = texture(snow, m / 0.83 + 0.37).rgb;
+	q += 1.4 * (sg.g - textureLod(snow, m / 0.83, 9.0).g) * near + 0.10 * (vn(m * 19.0) - 0.5) * near;
+	float slush = smoothstep(0.20, 0.42, q);
+	float cover = smoothstep(0.40, 0.58, q);
 	vec3 tr = texture(tread, m / 2.6 + 0.2 * h2(floor(m / 9.0))).rgb;
 	float print = smoothstep(0.10, 0.42, tr.g);
 	cover *= mix(1.0, print, smoothstep(-0.55, 0.05, wk) * near);
-	vec3 sn = texture(snow, m / 2.6).rgb * vec3(0.80, 0.85, 0.93);
+	vec3 sn = texture(snow, m / 2.6).rgb * vec3(0.90, 0.87, 0.86);
+	slush *= mix(1.0, print, smoothstep(-0.55, 0.05, wk) * near);
+	c = mix(c, vec3(0.105, 0.108, 0.112), 0.55 * slush);
+	ro = mix(ro, 0.30, 0.7 * slush);
 	vec3 st = texture(snow_n, m / 2.6).rgb * 2.0 - 1.0;
 	vec3 out_c = mix(c, bt / bits_mean * bits_c, bc);
 	ro = mix(ro, 0.85, bc);
@@ -235,4 +309,11 @@ void fragment() {
 	SPECULAR = mix(0.5, 0.25, max(cover, bc));
 	METALLIC = 0.0;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(sl.x, 1.0, sl.y)), 0.0)).xyz);
+	float mir = max(film, 0.8 * moist) * (1.0 - cover) * (1.0 - bc);
+	if (mir > 0.01 && (walls.w > 0.5 || cloths > 0)) {
+		vec3 r = (INV_VIEW_MATRIX * vec4(reflect(normalize(VERTEX), NORMAL), 0.0)).xyz;
+		r.y = max(r.y, 0.004);
+		vec4 o = over(m, r);
+		RADIANCE = vec4(o.rgb, o.a * mir);
+	}
 }

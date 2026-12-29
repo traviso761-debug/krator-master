@@ -40,7 +40,7 @@ const JOINTS := [
 	["s6", "s5", 8.0, [Vector3(7.6, 40.6, -3.7), Vector3(-10.4, 40.6, -10.9)]],      # (down the same two: two hundred coats of six stuffs each, seen from nowhere else in the room)
 	["s2", "kora", 4.2, [Vector3(-11.6, 16.6, -9.9)]],      # the head of the hollow pillar
 	["kora", "s2", 6.0, [Vector3(-11.6, 16.6, -9.9)]],
-	["s9", "court", 9.0, [Vector3(0, 66.6, 0)]],
+	["s9", "court", 13.0, [Vector3(0, 66.6, 0)]],      # (to the end of the plank that goes out over the tiles)
 	["course", "kora", 14.0, [Vector3(25.6, 1.6, -19)]],
 	["kora", "course", 5.0, [Vector3(25.6, 1.6, -19)]],      # (its leaves are the kora's own, and shut till one is nearer than this)
 	["course", "dojo", 16.0, [Vector3(38, -2.9, 45)]],
@@ -138,7 +138,7 @@ static func frames() -> Dictionary:
 const ZONES := {
 	"gorge": {"title": "The Eight Who Lean", "sub": "Whoever cut them cut the faces last. Somebody else took them off.", "grammar": "rock", "hue": "eight", "hour": 17.7, "exp": 1.0, "fog": 2.2, "sky": true, "sees": ["shell", "court"], "lux": 400, "rev": [0.6, 0.10], "bounces": 20},
 	"court": {"title": "The Lower Court", "sub": "Everything that was somebody else's comes in here", "grammar": "yard", "hue": "crimson", "hour": 18.2, "exp": 1.0, "fog": 1.8, "sky": true, "sees": ["shell", "gorge", "temple"], "lux": 60, "rev": [0.4, 0.05], "bounces": 22},
-	"temple": {"title": "The Temple of the Turned Wheel", "sub": "He has his back to you. It is not personal.", "grammar": "temple", "hue": "crimson", "hour": 19.0, "exp": 1.0, "amb": 0.04, "ambc": Color(0.42, 0.50, 0.72), "fog": 2.4, "gif": 0.10, "fogc": Color(0.62, 0.58, 0.68), "sees": ["court", "kora", "shell"], "lux": 30, "rev": [0.85, 0.34], "bounces": 22},
+	"temple": {"title": "The Temple of the Turned Wheel", "sub": "He has his back to you. It is not personal.", "grammar": "temple", "hue": "crimson", "hour": 19.0, "exp": 1.0, "amb": 0.04, "ambc": Color(0.42, 0.50, 0.72), "fog": 1.0, "gif": 0.04, "fogc": Color(0.62, 0.58, 0.68), "sees": ["court", "kora", "shell"], "lux": 30, "rev": [0.85, 0.34], "bounces": 22},
 	"kora": {"title": "The Kora of Masks", "sub": "The left hand to the wall. The left.", "grammar": "temple", "hue": "eight", "hour": 19.3, "exp": 1.0, "eye": 2.0, "amb": 0.05, "ambc": Color(0.42, 0.50, 0.72), "fog": 3.0, "gif": 0.12, "sees": ["temple", "mouth"], "lux": 25, "rev": [0.6, 0.24], "bounces": 16},
 	"mouth": {"title": "The Mouth", "sub": "The ninth one is a door", "grammar": "rock", "hue": "crimson", "hour": 19.6, "exp": 1.0, "amb": 0.03, "ambc": Color(0.42, 0.50, 0.72), "fog": 7.0, "gif": 0.20, "sees": ["kora", "s2", "shell"], "lux": 15, "rev": [0.95, 0.46], "bounces": 22},
 	"under": {"title": "The Charity", "sub": "Nobody in it has ever been sold", "grammar": "works", "hue": "none", "hour": 20.0, "exp": 1.0, "fog": 8.0, "gif": 0.15, "sees": ["kora", "deep"], "lux": 10, "rev": [0.9, 0.44], "bounces": 18},
@@ -304,11 +304,12 @@ static func rooms() -> Array:
 	add.call("s4.eave", "s4", "The Outside Stair", 0.0, 30.0, rect(-12.6, 13.0, 12.6, 15.2), {"open": true, "density": 60.0})
 	add.call("s5.glass", "s5", "Behind the Glass", 0.0, 5.4, rect(6.8, -6.6, 8.4, 5.4), {"density": 60.0, "deep": 0.2, "state": "wall"})
 	add.call("s8.behind", "s8", "Behind the Ninth", 0.0, 7.6, rect(-9.7, -5.4, -8.1, 5.6), {"density": 60.0, "deep": 0.2, "state": "wall"})
-	add.call("s9.table", "s9", "The Table", 0.0, 5.9, rect(-6.9, -1.6, 6.9, 6.9), {"density": 9.0, "deep": [0.2, 1.4, 1.4, 0.3]})
+	add.call("s9.table", "s9", "The Table", 0.0, 5.3, rect(-6.9, -1.6, 6.9, 6.9), {"density": 9.0, "deep": [0.2, 1.4, 1.4, 0.3]})
 	add.call("s9.bed", "s9", "The Great Bed", 0.0, 4.6, rect(-6.9, -6.9, 1.6, -2.2), {"density": 6.0, "deep": [1.4, 0.2, 0.2, 0.3]})
 	add.call("s9.cell", "s9", "The Room He Uses", 0.0, 2.6, rect(2.3, -6.9, 5.4, -2.2), {"density": 4.0, "deep": 0.2})
 	add.call("s9.ante", "s9", "The Broom Cupboard", 0.0, 2.8, rect(-9.2, 5.8, -7.5, 8.6), {"density": 4.0, "deep": 0.2, "state": "wall"})
 	add.call("s9.crown", "s9", "The Morning", CROWN - 58.5, 6.3, ngon(8, 3.1, 22.5), {"density": 20.0, "deep": 1.9})
+	add.call("s9.stage", "s9", "As Far as It Goes", CROWN - 58.5, 6.3, rect(-0.66, 2.87, 0.66, 10.7), {"open": true, "density": 20.0, "deep": 0.2})
 	return R
 
 
@@ -365,6 +366,7 @@ const LINKS := [
 	{"a": "qua.chant", "b": "qua.comb", "kind": "door", "w": 1.6, "h": 2.6},
 	{"a": "qua.chant", "b": "qua.kitchen", "kind": "door", "w": 1.4, "h": 2.3},
 	{"a": "qua.kitchen", "b": "qua.wash", "kind": "door", "w": 1.1, "h": 2.2},
+	{"a": "qua.wash", "b": "qua.chant", "kind": "door", "w": 1.2, "h": 2.2},
 	{"a": "doj.hall", "b": "doj.arms", "kind": "door", "w": 1.6, "h": 2.6},
 	{"a": "doj.hall", "b": "doj.bones", "kind": "door", "w": 1.3, "h": 2.3},
 	{"a": "doj.hall", "b": "crs.start", "kind": "door", "w": 2.4, "h": 3.0},
@@ -388,6 +390,7 @@ const LINKS := [
 	{"a": "s9.table", "b": "s9.bed", "kind": "open", "w": 3.0, "h": 3.6},
 	{"a": "s9.table", "b": "s9.cell", "kind": "door", "w": 0.95, "h": 2.1},
 	{"a": "s9.cell", "b": "s9.crown", "kind": "lift", "w": 0.95, "h": 2.1},
+	{"a": "s9.crown", "b": "s9.stage", "kind": "open", "w": 1.32, "h": 2.4},
 	# the house's own way: the pillar, then the walls
 	{"a": "pil.shaft", "b": "s2.wall", "kind": "open", "w": 1.2, "h": 2.2, "who": "house"},
 	{"a": "s2.wall", "b": "s3.wall", "kind": "open", "w": 1.3, "h": 2.2, "who": "house"},
@@ -490,7 +493,7 @@ static func audit() -> Dictionary:
 		for r: Dictionary in rs:
 			if who == "guest" and (r["state"] == "wall" or r["id"] == "pil.shaft"):
 				continue
-			if who == "house" and r["id"] == "s9.crown":      # (he has told nobody)
+			if who == "house" and str(r["id"]) in ["s9.crown", "s9.stage"]:      # (he has told nobody)
 				continue
 			if not seen.has(r["id"]):
 				faults.append("%s: no way to it for %s" % [r["id"], who])

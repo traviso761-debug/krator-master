@@ -43,8 +43,20 @@ func tick(dt: float) -> void:
 		(zones["quarters"] as Node3D).set_meta("out", 24 if bool(out["great"]) else (8 if bool(out["small"]) else 0))
 	if zones.has("deep") and (zones["deep"] as Node3D).has_meta("stools"):
 		_stools((zones["deep"] as Node3D).get_meta("stools"))
+	if zones.has("s9") and (zones["s9"] as Node3D).has_meta("lord"):
+		_lord((zones["s9"] as Node3D).get_meta("lord"))
 	if zones.has("s6") and (zones["s6"] as Node3D).has_meta("nets"):
 		_nets(zones["s6"])
+
+
+## the great seat of the ninth storey: a coat on a lath, but for an hour every night, when there is somebody in it
+func _lord(coat: Node3D) -> void:
+	var sits := false
+	for c: Dictionary in sim.get("citizens"):
+		sits = sits or (str(c["on"]) == "s9.night" and not bool(c["away"]) and float(sim.get("clock_min")) >= float(c["t1"]))
+	if coat.visible == sits:
+		coat.visible = not sits
+		host.call("set_flag", "s9.sits", sits)
 
 
 ## the two who hum: whoever has come to his place has set his stool up and sits on it; when he goes he lays it down

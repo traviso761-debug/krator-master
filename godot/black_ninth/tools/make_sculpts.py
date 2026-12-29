@@ -235,7 +235,15 @@ def mesh(fn, lo, hi, n, fine=None, ao=0.12):
     fn3 = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
     flip = np.einsum('ij,ij->i', fn3, N3[T].mean(1)) > 0
     T[flip] = T[flip][:, ::-1]
-    return P, N3.astype(F), np.stack([A, C], 1).astype(F), T
+    # what is told of a corner is evened out with what is told of those next to it: else the grid it was cut on shows in every polished place, as dots
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+    n1 = np.maximum(np.bincount(E.ravel(), minlength=len(P)), 1).astype(F)
+    W = np.concatenate([N3, A[:, None]], 1).astype(F)      # (not the edges: they are where the gilding is)
+    for _ in range(2):
+        S = np.stack([np.bincount(E[:, 0], W[E[:, 1], j], len(P)) + np.bincount(E[:, 1], W[E[:, 0], j], len(P)) for j in range(4)], 1).astype(F)
+        W = 0.4 * W + 0.6 * S / n1[:, None]
+    N3 = W[:, :3] / np.maximum(ln(W[:, :3]), 1e-9)[:, None]
+    return P, N3.astype(F), np.stack([np.clip(W[:, 3], 0, 1), C], 1).astype(F), T
 
 
 # ------------------------------------------------------------------ a body
@@ -286,8 +294,9 @@ def about(p, c=(0, 0), z=1.0):
 
 # ------------------------------------------------------------------ the giant with his back to the door
 def idol():
-    """seated, legs crossed; eight open hands held out behind his back, palm up, and a ninth in front of him with a blade in it. No face: a smooth
-    oval (`mirror`) stands where it would be"""
+    """seated, legs crossed; eight open hands held out behind his back, palm up, and a ninth in front of him with a blade in it. He bows his head. No face: a frame
+    with eight claws (`rim`) stands where it would be, and what it holds is a looking-glass, which bn_z_temple.gd hangs in it (FACE there is `glass` here). What is
+    seen of him first is his back: hence the plait, as long as a man is, with eight cords round it"""
     sh = [(0.205, 0.600, -0.005), (0.215, 0.585, -0.025), (0.205, 0.560, -0.040), (0.185, 0.530, -0.050)]
     to = [(0.640, 0.700, -0.330), (0.520, 0.480, -0.440), (0.325, 0.300, -0.490), (0.115, 0.170, -0.470)]
     pole = [(0.6, -0.9, 0.35), (1.0, -0.45, 0.35), (1.0, 0.05, 0.25), (1.0, 0.35, 0.10)]
@@ -305,12 +314,33 @@ def idol():
             arms.append((a, e, c, f, s, j))
     n_el, n_wr = V(0.315, 0.345, 0.130), V(0.225, 0.500, 0.300)
 
+    # the head's own axes, in which it is held upright: it bows by BOW about the top of the neck
+    BOW, PIV = 0.42, V(0, 0.757, 0.010)
+    cb, sb = F(np.cos(BOW)), F(np.sin(BOW))
+
+    def hd(p):
+        y, z = p[:, 1] - PIV[1], p[:, 2] - PIV[2]
+        return np.stack([p[:, 0], y * cb + z * sb + PIV[1], z * cb - y * sb + PIV[2]], 1).astype(F)
+
+    def out(q):
+        y, z = float(q[1] - PIV[1]), float(q[2] - PIV[2])
+        return V(q[0], y * cb - z * sb + PIV[1], y * sb + z * cb + PIV[2])
+
+    # the glass: its middle, what it looks along, its own up; half as wide, half as high; how round it is
+    G_C, G_N, G_U, G_A, G_B, G_R = V(0, 0.824, 0.112), V(0, -0.242, 0.970), V(0, 0.970, 0.242), 0.064, 0.092, 0.4286
+
+    def glass(q):
+        """in the head's axes: across, up, out of it (0: its surface), and how far out of its middle (1: the edge)"""
+        o = q - G_C
+        a, b = o[:, 0], o @ G_U
+        return a, b, o @ G_N + (a * a + b * b) / (2 * G_R), np.sqrt((a / G_A) ** 2 + (b / G_B) ** 2)
+
     def trunk(p, big=0.0):
         d = ell(p, (0, 0.105, -0.005), (0.200 + big, 0.135 + big, 0.165 + big))
         d = smin(d, ell(p, (0, 0.330, 0.000), (0.165 + big, 0.230 + big, 0.125 + big)), 0.09)
         d = smin(d, ell(p, (0, 0.490, 0.005), (0.218 + big, 0.155 + big, 0.138 + big)), 0.08)
         d = smin(d, limb(p, (-0.195, 0.598, -0.012), (0.195, 0.598, -0.012), 0.070 + big, 0.070 + big), 0.07)
-        return smin(d, limb(p, (0, 0.590, -0.010), (0, 0.735, 0.008), 0.066 + big, 0.053 + big), 0.06)
+        return smin(d, limb(p, (0, 0.590, -0.010), (0, 0.750, 0.012), 0.066 + big, 0.050 + big), 0.05)
 
     def legs(p, big=0.0):
         d = None
@@ -322,8 +352,12 @@ def idol():
 
     def skin(p, fine=False):
         d = trunk(p)
-        d = smin(d, ell(p, (0, 0.840, 0.010), (0.083, 0.112, 0.098)), 0.035)
-        d = smin(d, ell(p, (0, 0.795, 0.040), (0.062, 0.070, 0.066)), 0.03)
+        q = hd(p)
+        e = smin(ell(q, (0, 0.850, 0.016), (0.083, 0.112, 0.106)), ell(q, (0, 0.797, 0.046), (0.060, 0.060, 0.062)), 0.03)
+        e = smax(e, half(q, G_C - G_N * 0.016, G_N), 0.006)      # (flat in front: something else goes there)
+        for s in (-1, 1):
+            e = smin(e, ell(q, (s * 0.089, 0.824, 0.010), (0.012, 0.052, 0.024)), 0.010)      # (long ears)
+        d = smin(d, e, 0.03)
         # the muscles of a back that is looked at by everybody
         spine = np.exp(-(p[:, 0] / 0.020) ** 2) * np.exp(-((p[:, 1] - 0.40) / 0.20) ** 2) * (p[:, 2] < 0)
         d = d + 0.013 * spine
@@ -331,7 +365,6 @@ def idol():
             d = smin(d, ell(p, (s * 0.105, 0.500, -0.095), (0.070, 0.095, 0.042)), 0.035)      # (shoulder blades)
             d = smin(d, ell(p, (s * 0.060, 0.260, -0.090), (0.040, 0.130, 0.040)), 0.04)
             d = smin(d, ell(p, (s * 0.090, 0.505, 0.108), (0.085, 0.060, 0.042)), 0.035)
-            d = smin(d, ell(p, (s * 0.089, 0.815, 0.000), (0.012, 0.052, 0.024)), 0.010)      # (long ears)
         for a, e, c, f, s, j in arms:
             q = arm(p, a, e, c, 0.98)
             q = smin(q, hand(p, c - f * 0.012, f, V(0.12 * s, 1.0, 0.06), 0.18, float(s), 1.12, 0.17), 0.014)
@@ -342,14 +375,18 @@ def idol():
         d = smin(d, limb(p, (-0.10, 0.060, 0.315), (0.045, 0.050, 0.330), 0.036, 0.026), 0.02)      # (a foot)
         return d
 
+    H_C, H_R = (0, 0.874, 0.002), (0.0945, 0.106, 0.110)
+
     def hair(p, fine=False):
-        d = ell(p, (0, 0.868, -0.012), (0.094, 0.104, 0.106))
-        d = smax(d, half(p, (0, 0.848, 0.034), (0, -0.62, 0.78)), 0.012)
-        d = smin(d, ell(p, (0, 1.000, -0.020), (0.054, 0.062, 0.054)), 0.018)
-        d = smin(d, limb(p, (0, 0.955, -0.02), (0, 0.985, -0.02), 0.042, 0.036), 0.01)
-        th = np.arctan2(p[:, 0], -(p[:, 2] + 0.01))
-        y = p[:, 1]
-        return d + 0.0022 * np.sin(34 * th + 9 * np.sin(y * 24)) * (np.abs(p[:, 0]) > 0.0)
+        q = hd(p)
+        d = ell(q, H_C, H_R)
+        a, b, w, k = glass(q)
+        d = smax(d, np.where(w > -0.075, (1.17 - k) * 0.068, -9.0), 0.010)      # (it goes round what he has for a face, like a hood)
+        d = smax(d, half(q, (0, 0.812, 0.036), (0, -0.80, 0.60)), 0.012)
+        d = smin(d, ell(q, (0, 1.012, -0.014), (0.054, 0.062, 0.054)), 0.018)
+        d = smin(d, limb(q, (0, 0.967, -0.014), (0, 0.997, -0.014), 0.042, 0.036), 0.01)
+        th = np.arctan2(q[:, 0], -(q[:, 2] - 0.006))
+        return d + 0.0022 * np.sin(34 * th + 9 * np.sin(q[:, 1] * 24))
 
     def robe(p, fine=False):
         # over the lap and round the hips, and one end of it over the left shoulder, down his back
@@ -386,8 +423,9 @@ def idol():
         d = np.minimum(d, ring(p, n_wr - ax * 0.02, ax, 0.030, 0.0075))
         # a collar in two rows, with eight drops down his back and one in front
         yb = 0.655 - 0.075 * np.clip((p[:, 2] + 0.02) * 6, -1, 1) - 0.9 * np.clip(0.10 - np.abs(p[:, 0]), 0, 0.10) * (p[:, 2] < 0)
+        over = np.clip((0.150 - np.abs(p[:, 0] * 0.6972 + p[:, 1] * 0.7170 - 0.390)) / 0.045, 0, 1)      # (it goes over the cloth on his shoulder, not through it)
         for w, o in ((0.0100, 0.0), (0.0060, -0.026)):
-            q = trunk(p, 0.010)
+            q = trunk(p, 0.010) - 0.015 * over
             d = np.minimum(d, np.sqrt(q * q + (p[:, 1] - yb - o) ** 2) - w)
         for j in range(8):
             x = (j - 3.5) * 0.034
@@ -396,28 +434,117 @@ def idol():
             zt = -0.128 - 0.02 + 1.1 * x * x
             d = np.minimum(d, limb(p, (x, y0, -0.085), (x * 1.12, y1, zt), 0.0042, 0.0042))
             d = np.minimum(d, ell(p, (x * 1.12, y1 - 0.010, zt), (0.0095, 0.0165, 0.0080)))
-        # the crown: a band and eight leaves, and a gap in front where a ninth has been broken off
-        c = V(0, 0.905, -0.004)
-        ax = unit((0, 1.0, 0.18))
-        d = np.minimum(d, ring(p, c, ax, 0.099, 0.0095))
-        d = np.minimum(d, ring(p, c + ax * 0.020, ax, 0.098, 0.0055))
-        for j in range(8):
-            a = np.pi * 2 * (j + 1) / 9.0
-            o = V(np.sin(a), 0, np.cos(a))
-            o = o - ax * float(o @ ax)
-            b = c + unit(o) * 0.102
-            t = b + ax * 0.095 + unit(o) * 0.022
-            B = basis(unit(o), ax)
-            d = np.minimum(d, ell(p, (b + t) * 0.5, (0.027, 0.056, 0.0075), B))
-            d = np.minimum(d, ell(p, t, (0.007, 0.030, 0.006), B))
-            d = np.minimum(d, ball(p, b + ax * 0.026 + unit(o) * 0.014, 0.0105))
-        for s in (-1, 1):
-            d = np.minimum(d, ring(p, (s * 0.097, 0.742, 0.002), (0, 0.1, 1), 0.020, 0.0055))
-        d = np.minimum(d, ring(p, (0, 0.952, -0.02), (0, 1, 0), 0.043, 0.008))
+        # eight cords round the plait
+        for c, t, r in cords:
+            d = np.minimum(d, ring(p, c, t, r, 0.0062))
+            d = np.minimum(d, ring(p, c + t * 0.0105, t, r * 0.97, 0.0036))
         # a girdle
         q = trunk(p, 0.034)
         d = np.minimum(d, np.sqrt(np.maximum(np.abs(q) - 0.004, 0) ** 2 + np.maximum(np.abs(p[:, 1] - 0.215 - 0.10 * p[:, 0]) - 0.012, 0) ** 2) - 0.004)
         return d
+
+    def crown(p, fine=False):
+        """a band that sits on the hair, eight leaves, and in front, where the ninth was, what is left of it"""
+        q = hd(p)
+        ax = unit((0, 1.0, -0.15))
+        c = V(0, 0.9205, 0.012)
+        h = half(q, c, ax)
+        on = np.abs(ell(q, H_C, tuple(r + 0.004 for r in H_R)))
+        d = np.sqrt(np.maximum(on - 0.004, 0) ** 2 + np.maximum(np.abs(h) - 0.0115, 0) ** 2) - 0.003
+        for y in (-0.0125, 0.0125):
+            d = np.minimum(d, np.sqrt(on ** 2 + (h - y) ** 2) - 0.0062)
+        for j in range(9):
+            a = np.pi * 2 * j / 9.0
+            o = V(np.sin(a), 0, np.cos(a))
+            o = unit(o - ax * float(o @ ax))
+            b = c + o * (0.0905 + 0.011 * float(o[2]) ** 2) + V(0, 0, -0.010)
+            B = basis(o, ax)
+            u = (q - b) @ np.stack([B[:, 0], ax, o], 1).astype(F)
+            if j == 0:
+                stump = np.maximum(np.abs(u[:, 0]) - 0.0215, np.abs(u[:, 2]) - 0.0036)
+                d = np.minimum(d, np.maximum(stump, np.maximum(-u[:, 1] - 0.004, u[:, 1] - 0.024 - 0.40 * u[:, 0] - 0.0035 * np.sin(u[:, 0] * 420.0 + 1.0))) * 0.8)
+                continue
+            # a leaf: broad below, a point above, curling outward, with a keel; a stone at its foot
+            y = u[:, 1]
+            t = np.clip(y / 0.118, 0, 1)
+            half_w = 0.0275 * np.maximum(np.sin(np.pi * np.clip(0.30 + 0.70 * t, 0, 1)), 0) ** 0.8 + 0.0012
+            bend = 0.030 * t * t
+            leaf = np.maximum(np.abs(u[:, 0]) - half_w, np.abs(u[:, 2] - bend + 0.10 * np.abs(u[:, 0])) - 0.0036)
+            leaf = np.maximum(leaf, np.maximum(-y - 0.004, y - 0.118))
+            d = np.minimum(d, leaf * 0.8)
+            d = np.minimum(d, ell(u, (0, 0.030, 0.0085), (0.0125, 0.0165, 0.0095)))
+        for s in (-1, 1):
+            d = np.minimum(d, ring(q, (s * 0.097, 0.751, 0.012), (0, 0.1, 1), 0.020, 0.0055))
+        return np.minimum(d, ring(q, (0, 0.964, -0.014), (0, 1, 0), 0.043, 0.008))
+
+    def rim(p, fine=False):
+        """what holds the glass: a round moulding, a cord of beads, and eight claws with a bolt each"""
+        q = hd(p)
+        a, b, w, k = glass(q)
+        e = (k - 1.0) * (0.064 + 0.028 * np.clip(np.abs(b) / G_B, 0, 1))
+        d = np.sqrt((e - 0.0045) ** 2 + (w + 0.002) ** 2) - 0.0088
+        d = np.minimum(d, np.maximum(np.abs(e - 0.010) - 0.010, np.abs(w + 0.010) - 0.008))      # (its seat, on the flat of the head)
+        d = np.minimum(d, np.sqrt((e + 0.0058) ** 2 + (w - 0.0010) ** 2) - 0.0030)
+        for j in range(8):
+            t = 2 * np.pi * (j + 0.5) / 8
+            g = lambda f, h: G_C + V(1, 0, 0) * float(G_A * f * np.cos(t)) + G_U * float(G_B * f * np.sin(t)) + G_N * float(h - ((G_A * f * np.cos(t)) ** 2 + (G_B * f * np.sin(t)) ** 2) / (2 * G_R))
+            d = np.minimum(d, limb(q, g(1.27, -0.010), g(1.09, 0.0135), 0.0072, 0.0068))
+            d = np.minimum(d, limb(q, g(1.09, 0.0135), g(0.80, 0.0035), 0.0068, 0.0030))
+            d = np.minimum(d, ball(q, g(1.27, -0.004), 0.0125))
+        return d
+
+    # the plait: it lies on whatever is behind him, from the nape to below the girdle
+    zs = np.linspace(-0.34, 0.02, 181)
+    P0 = []
+    for y in np.linspace(0.665, 0.105, 12):
+        q = np.stack([np.zeros_like(zs), np.full_like(zs, y), zs], 1).astype(F)
+        on = np.minimum(robe(q), trunk(q, 0.012))
+        on = np.minimum(on, trunk(q, 0.040) + 9.0 * (np.abs(y - 0.215) > 0.03))
+        P0.append(V(0.010 * np.sin(y * 9.0), y, float(zs[np.argmax(on < 0.0195)])))
+    way = np.stack(spline([out(V(0, 0.835, -0.108)), out(V(0, 0.785, -0.106))] + P0, 9)).astype(F)
+    arc = np.concatenate([[0], np.cumsum(np.sqrt(((way[1:] - way[:-1]) ** 2).sum(1)))])
+    L = float(arc[-1])
+
+    def at(s):
+        q = V(*[np.interp(s, arc, way[:, j]) for j in range(3)])
+        t = unit(V(*[np.interp(min(s + 0.01, L), arc, way[:, j]) - np.interp(max(s - 0.01, 0), arc, way[:, j]) for j in range(3)]))
+        return q, t
+
+    strands = []
+    for j in range(3):
+        pts, rs = [], []
+        for s in np.arange(0, L + 0.004, 0.009):
+            q, t = at(s)
+            f = 2 * np.pi * (s / 0.150 + j / 3.0)
+            w = 1.0 - 0.28 * s / L
+            side = V(1, 0, 0)
+            back = unit(np.cross(t, side))
+            pts.append(q + side * float(0.0215 * w * np.sin(f)) + back * float(-0.0105 * w * np.sin(2 * f)))
+            rs.append(0.0178 * w)
+        strands.append((pts, rs))
+    cords = []
+    for j in range(8):
+        s = 0.075 + (L - 0.135) * j / 7.0
+        q, t = at(s)
+        cords.append((q, t, float(0.0365 * (1.0 - 0.28 * s / L))))
+
+    def plait(p, fine=False):
+        d = np.full(len(p), 9.0, F)
+        for pts, rs in strands:
+            for a, b, ra, rb in zip(pts[:-1], pts[1:], rs[:-1], rs[1:]):
+                m = np.abs(p[:, 1] - (a[1] + b[1]) * 0.5) < 0.055
+                if m.any():
+                    d[m] = np.minimum(d[m], limb(p[m], a, b, ra, rb))
+        far = d > 1.0
+        if far.any():      # (only for the first, coarse look: how far the nearest of its way is)
+            e = np.full(int(far.sum()), 9.0, F)
+            for q in way[::6]:
+                e = np.minimum(e, ball(p[far], q, 0.040))
+            d[far] = np.maximum(e, 0.02)
+        q, t = at(L)
+        d = np.minimum(d, ell(p, q + t * 0.030, (0.024, 0.048, 0.019), basis(np.cross(V(1, 0, 0), t), t)))      # (the end of it, undone)
+        th = np.arctan2(p[:, 0], -p[:, 2] - 0.15)
+        return d + 0.0012 * np.sin(70 * (p[:, 0] * 2.0 + p[:, 1] * 1.1)) * 1.0
 
     def blade(p, fine=False):
         a = V(0.180, 0.500, 0.355)
@@ -431,19 +558,11 @@ def idol():
         d = np.minimum(d, limb(q, (0, -0.075, 0), (0, 0.04, 0), 0.0115, 0.0115))
         return np.minimum(d, ball(q, (0, -0.088, 0), 0.019))
 
-    def mirror(p, fine=False):
-        return ell(p, (0, 0.832, 0.062), (0.066, 0.094, 0.052), basis((0, -0.16, 1.0)))
-
-    def rim(p, fine=False):
-        B = basis((0, -0.16, 1.0))
-        q = (p - V(0, 0.832, 0.079)) @ B
-        k = np.sqrt((q[:, 0] / 0.064) ** 2 + (q[:, 1] / 0.090) ** 2)
-        return np.sqrt(((k - 1.0) * 0.074) ** 2 + q[:, 2] ** 2) - 0.0062
-
     bx = ((-0.86, -0.07, -0.72), (0.86, 1.12, 0.52))
     return {'skin': (skin, bx, 210), 'robe': (robe, ((-0.50, -0.07, -0.32), (0.50, 0.75, 0.48)), 130), 'gilt': (gilt, bx, 290),
-            'hair': (hair, ((-0.14, 0.72, -0.16), (0.14, 1.10, 0.14)), 64), 'iron': (blade, ((0.08, 0.36, 0.26), (0.30, 1.16, 0.46)), 130),
-            'mirror': (mirror, ((-0.09, 0.72, -0.01), (0.09, 0.94, 0.14)), 40), 'rim': (rim, ((-0.09, 0.72, 0.03), (0.09, 0.94, 0.13)), 60)}
+            'hair': (hair, ((-0.13, 0.72, -0.16), (0.13, 1.09, 0.20)), 80), 'iron': (blade, ((0.08, 0.36, 0.26), (0.30, 1.16, 0.46)), 130),
+            'crown': (crown, ((-0.17, 0.68, -0.14), (0.17, 1.09, 0.22)), 150), 'rim': (rim, ((-0.12, 0.64, 0.02), (0.12, 0.92, 0.20)), 130),
+            'plait': (plait, ((-0.07, 0.00, -0.30), (0.07, 0.90, 0.02)), 230)}
 
 
 # ------------------------------------------------------------------ the eight who lean
@@ -951,7 +1070,7 @@ def main():
             b = json.dumps(head).encode() + b'\n'
             b += b' ' * ((4 - len(b) % 4) % 4)
             for q in shells.values():
-                b += (np.round(q[0] * 2048) / 2048).astype(F).tobytes() + (np.round(q[1] * 64) / 64).astype(F).tobytes() + (np.round(q[2] * 32) / 32).astype(F).tobytes() + q[3].astype(np.int32).tobytes()
+                b += (np.round(q[0] * 2048) / 2048).astype(F).tobytes() + (np.round(q[1] * 256) / 256).astype(F).tobytes() + (np.round(q[2] * 128) / 128).astype(F).tobytes() + q[3].astype(np.int32).tobytes()
             with open(os.path.join(OUT, name + '.bin.gz'), 'wb') as f:
                 f.write(gzip.compress(b, 9, mtime=0))
         if '--sheet' in arg:

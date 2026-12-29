@@ -35,6 +35,8 @@ const SPEC := {
 	"n.lime": {"lib": "wall.rubble.limewash", "tile": 2.6, "tint": "e6e2d8", "calm": 0.6, "nscale": 0.5, "macro_k": 0.12, "spec": 0.3, "loose": true},      # the white storey's walls
 	"n.twig": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "6a3a30", "gain": 1.0, "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},      # the band of twigs under an eave, dyed oxblood
 	"n.twigk": {"lib": "band.xanadu.twig", "tile": 0.95, "tint": "3a3331", "nscale": 1.3, "macro_k": 0.3, "spec": 0.25},
+	"n.lath": {"lib": "wood.timber", "tile": 1.4, "tint": "b8b2a6", "sat": 0.1, "nscale": 0.4, "macro_k": 0.4, "spec": 0.3},      # out of doors: the lath under the twigs, limed white every year
+	"n.tip": {"lib": "wood.timber", "tile": 0.7, "tint": "8e6632", "sat": 0.0, "nscale": 0.3, "macro_k": 0.2, "spec": 0.3},      # ... and the ends of the beams over them, painted in ochre: gilt ones gave back the sky, and were rows of blue beads
 	"n.oss": {"lib": "bone.ossuary", "tile": 1.5, "tint": "c8b8a0", "sat": 0.7, "nscale": 1.2, "macro_k": 0.3},
 	"n.bone": {"both": true, "lib": "bone.skull", "tile": 1.0, "tint": "efe2c8", "sat": 0.8, "nscale": 0.4, "macro_k": 0.2, "rough_mul": 0.8},
 	"n.tooth": {"both": true, "lib": "bone.skull", "tile": 1.4, "tint": "fff4dc", "gain": 1.05, "sat": 0.7, "calm": 0.55, "nscale": 0.2, "macro_k": 0.1, "rough_mul": 0.5},
@@ -158,6 +160,12 @@ static func materials(m: RefCounted) -> void:
 		m.call("add", "g." + h, {"s": "sn_glow", "lib": "stone.alabaster", "glow": gv, "energy": 1.5 if h != "white" else 2.4, "tile": 0.9, "rim": 0.8, "lit": 1.0})
 		m.call("add", "gd." + h, {"s": "sn_glow", "lib": "stone.alabaster", "glow": gv, "energy": 0.38, "tile": 0.9, "rim": 0.8, "lit": 1.0})      # ... seen, and lighting nothing
 		m.call("add", "p." + h, paper(m, gv, 0.85 if h != "white" else 1.2, gv * 0.30 + Vector3(0.02, 0.02, 0.02), {}))
+	# twigs laid end on, dyed oxblood or smoked black (bn_orn.gd, `eave`)
+	for q: Array in [["n.ends", Vector3(0.150, 0.034, 0.028)], ["n.endsk", Vector3(0.052, 0.040, 0.038)]]:
+		var s := ShaderMaterial.new()
+		s.shader = load(S + "bn_ends.gdshader")
+		s.set_shader_parameter("dye", q[1])
+		m.call("add", q[0], {"mat": s, "gi": Color(q[1].x, q[1].y, q[1].z)})
 	# paper
 	m.call("add", "p.lant", paper(m, Vector3(1.0, 0.030, 0.009), 0.66, Vector3(0.30, 0.012, 0.006), {"ribs": 0.075, "low": 0.42}))      # red lanterns
 	m.call("add", "p.oil", paper(m, Vector3(1.0, 0.55, 0.20), 0.85, Vector3(0.50, 0.36, 0.20), {"ribs": 0.075, "low": 0.45}))
@@ -284,7 +292,7 @@ const SCULPT := {
 	"s.pale": {"lib": "wood.carved", "tile": 0.10, "tint": Vector3(0.62, 0.50, 0.36), "sat": 0.25, "gain": 1.25, "rough_mul": 0.8, "rough_add": 0.16, "nscale": 0.35, "spec": 0.25, "edge": Vector3(0.78, 0.66, 0.50), "edge_k": 0.35, "edge_rough": 0.7, "hollow": Vector3(0.10, 0.07, 0.045), "hollow_k": 0.7},
 	"s.lacq": {"lib": "wood.lacquer.black", "tile": 0.3, "tint": Vector3(0.022, 0.020, 0.022), "sat": 0.0, "gain": 2.0, "rough_mul": 0.4, "rough_add": 0.10, "nscale": 0.08, "spec": 0.6, "edge": Vector3(0.05, 0.045, 0.05), "edge_k": 0.4, "edge_rough": 0.2},
 	"s.oxl": {"lib": "wood.lacquer.crimson", "tile": 0.3, "tint": Vector3(0.62, 0.42, 0.42), "gain": 1.0, "rough_mul": 0.5, "rough_add": 0.12, "nscale": 0.10, "spec": 0.5, "edge": Vector3(0.34, 0.06, 0.05), "edge_k": 0.3, "edge_rough": 0.25, "hollow": Vector3(0.03, 0.005, 0.005), "hollow_k": 0.7},
-	"s.violet": {"lib": "leather.cuir_bouilli", "tile": 0.24, "tint": Vector3(0.115, 0.034, 0.190), "sat": 0.0, "gain": 2.2, "rough_mul": 0.42, "rough_add": 0.10, "nscale": 0.10, "spec": 0.55, "edge": Vector3(0.20, 0.10, 0.26), "edge_k": 0.35, "edge_rough": 0.22, "hollow": Vector3(0.006, 0.002, 0.012), "hollow_k": 0.85},
+	"s.violet": {"lib": "leather.cuir_bouilli", "tile": 0.24, "tint": Vector3(0.050, 0.022, 0.235), "sat": 0.0, "gain": 2.6, "rough_mul": 0.42, "rough_add": 0.10, "nscale": 0.10, "spec": 0.55, "edge": Vector3(0.20, 0.10, 0.26), "edge_k": 0.35, "edge_rough": 0.22, "hollow": Vector3(0.006, 0.002, 0.012), "hollow_k": 0.85},
 	"s.robe": {"lib": "leather.cuir_bouilli", "tile": 0.22, "tint": Vector3(0.026, 0.020, 0.024), "sat": 0.0, "gain": 2.0, "rough_mul": 0.45, "rough_add": 0.14, "nscale": 0.12, "edge": Vector3(0.62, 0.40, 0.14), "edge_k": 0.75, "edge_metal": 0.5, "edge_rough": 0.38, "hollow": Vector3(0.003, 0.002, 0.003), "hollow_k": 0.8},
 	"s.gilt": {"lib": "metal.gilt.leaf", "tile": 0.10, "tint": Vector3(0.95, 0.66, 0.28), "sat": 0.5, "gain": 1.5, "metal": 0.5, "rough_mul": 0.7, "rough_add": 0.12, "nscale": 0.2, "edge": Vector3(1.0, 0.76, 0.40), "edge_k": 0.5, "edge_metal": 0.5, "edge_rough": 0.25, "hollow": Vector3(0.030, 0.014, 0.006), "hollow_k": 0.95},
 	"s.giltd": {"lib": "metal.gilt.leaf", "tile": 0.20, "tint": Vector3(0.62, 0.42, 0.17), "sat": 0.5, "gain": 1.4, "metal": 0.45, "rough_mul": 0.8, "rough_add": 0.20, "nscale": 0.25, "edge": Vector3(0.95, 0.68, 0.32), "edge_k": 0.7, "edge_metal": 0.5, "edge_rough": 0.30, "hollow": Vector3(0.020, 0.012, 0.008), "hollow_k": 1.0, "rime": 0.25},

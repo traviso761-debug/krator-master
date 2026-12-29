@@ -13,8 +13,10 @@ const P := preload("res://black_ninth/bn_props.gd")
 const S := preload("res://black_ninth/bn_sculpt.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Things := preload("res://sanctum/sn_things.gd")
+const Glass := preload("res://black_ninth/bn_glass.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
-const KEYS := ["parch", "obs", "p.lant", "g.oil", "g.ember", "flame", "flame.b", "h.black", "h.red", "h.flag", "k.crimson", "k.temple", "l.crimson", "x.step"]
+const KEYS := ["parch", "obs", "p.lant", "g.oil", "g.ember", "flame", "flame.b", "h.black", "h.red", "h.flag", "k.crimson", "k.temple", "l.crimson", "x.step",
+	"t.crimson", "t.saffron", "t.gold", "t.green", "t.turquoise", "t.blue", "t.violet", "t.white"]
 
 const H := 12.4               # the hall: half its width; and how far north
 const PI_ := 7.4              # the legs of the tower stand from here outward
@@ -23,8 +25,12 @@ const NAVE := 12.9            # the nave's ceiling
 const LOW := 11.8             # the ceiling under the tower, before it steps up
 const IDOL := Vector3(0, 0, -5.6)
 const LOTUS := 1.30
-const HUB := Vector3(0, 7.90, 0.50)          # (above the flame, not level with it: the floor from z 10 to the door sees the flame through the wheel's lower half,
-const FIRE := Vector3(0, 6.75, -1.90)        # between the hub's shadow and the rim's, and the spokes' shadows go over it at a walking pace)
+const RAD := 2.7
+const HUB := Vector3(0, 10.10, 0.50)         # (it stands over his head like a sun, so that one sees his back; and a little below the flame, so that the hub's shadow lies in the middle
+const FIRE := Vector3(0, 10.67, -1.20)       # of the carpet, at z 18.6, and nine straight bars run out from it over the floor, up the walls and along the ceiling, at a walking pace)
+const LIGHT := Vector3(0, 11.05, -1.20)
+# what throws those bars is not the wheel one sees but a thin one in its place: half its hub, spokes and sword, and where its rim begins. A shadow is twelve times as wide here as what it is of
+const THIN := {"nave": 0.070, "spoke": 0.018, "iron": 0.034, "point": 1.16, "rim": 0.93}
 const FLAME := Color(1.0, 0.73, 0.46)
 const COLS := [15.0, 19.2, 23.4, 27.6]
 const COLX := 6.0
@@ -34,10 +40,10 @@ const TRAP := Rect2(-0.90, 6.9, 1.80, 2.2)      # x, z
 const NOTES := [
 	{"kind": "look", "id": "idol", "name": "He who looks the other way", "say": "Look at the giant", "sub": "He has his back to the door", "p": Vector3(0, 1.4, 11.6), "toward": Vector3(0, 6.0, -5.0), "view": true, "reach": 4.0,
 		"text": "*No. 1.* One idol, clay over cedar, eight metres. The Decree says that the Holy looks upon us. This one was made by people who had been looked upon.\n\nThe eight hands behind his back are open and the ninth is in front, where visitors do not see it. That is how it is done at court as well."},
-	{"kind": "look", "id": "wheel", "name": "The turned wheel", "say": "Look at the wheel", "sub": "It goes the other way", "p": Vector3(2.4, 1.4, 11.0), "toward": Vector3(0, 7.9, 0.5), "view": true, "reach": 3.2,
+	{"kind": "look", "id": "wheel", "name": "The turned wheel", "say": "Look at the wheel", "sub": "It goes the other way", "p": Vector3(2.4, 1.4, 11.0), "toward": Vector3(0, 10.1, 0.5), "view": true, "reach": 3.2,
 		"text": "*No. 2.* One wheel, five metres and forty, gilt on iron. It hung in the Rainbow Temple at Qiblai and went with the sun for three hundred years. Here it is hung with its face to the wall, so that it goes against him, and nobody has had to push.\n\nThe ninth spoke is a sword. It was put in cold."},
-	{"kind": "look", "id": "face", "name": "His face", "say": "Look him in the face", "sub": "One has to go round him for it", "p": Vector3(0, 1.5, -11.4), "toward": Vector3(0, 7.1, -4.9), "view": true, "reach": 3.0,
-		"text": "*No. 1, the front.* It has no face. The polisher does it every *Sanḍē* with chalk and a thumb.\n\nPilgrims come round the corner with their eyes lowered, look up, and see who it was all along. Some of them stay."},
+	{"kind": "look", "id": "face", "name": "His face", "say": "Look him in the face", "sub": "One has to go round him for it", "p": Vector3(0, 1.5, -11.4), "toward": Vector3(0, 6.74, -6.5), "view": true, "reach": 3.0,
+		"text": "*No. 1, the front.* It has no face. There was one. The Abbot had it taken off and a looking-glass put in the place, and the polisher does it every *Sanḍē* with chalk and a thumb.\n\nFrom the water one sees two eyes and a grin, and many have gone down on their knees to them. Those are our lamps. Come nearer, and look above the eyes. The small one is you."},
 	{"kind": "look", "id": "hands", "name": "The open hands", "say": "Look into the lowest hand", "sub": "There is something in it", "p": Vector3(0.95, 1.95, -0.6), "toward": Vector3(0.8, 2.6, -1.9), "reach": 2.4,
 		"text": "*No. 1, the hands.* The lowest two are worn bright. There is a hole in each palm the size of a qud, and a pipe down the arm. The pipe was my suggestion. I had not been here long and I wished to be useful."},
 	{"kind": "look", "id": "collars", "name": "The columns' collars", "say": "Look at the column", "sub": "Each of them is dressed", "at": [Vector3(5.2, 1.5, 23.4), Vector3(-5.2, 1.5, 19.2)], "reach": 2.2, "each": [[5.45, 0.0, 22.85, 6.55, 9.9, 23.95], [-6.55, 0.0, 18.65, -5.45, 9.9, 19.75]],
@@ -75,8 +81,8 @@ const HINTS := {
 
 ## what lies about: [what, x, y, z, yaw, under its name, how many]
 const LIES := [
-	["incense", 1.120, 1.000, -11.080, 20.0, "On the table before his face", 4],
-	["lamp", -1.250, 1.000, -11.200, 0.0, "It is one of the counted ones"],
+	["incense", 0.780, 1.000, -11.110, 20.0, "On the table before his face", 4],
+	["lamp", -0.740, 1.000, -11.120, 0.0, "It is one of the counted ones"],
 	["candle", -8.350, 0.420, 35.900, 60.0, "On the bench where one sits to take them off", 2],
 	["shoe", -12.700, 0.000, 35.700, 150.0, "It has no place on the rack"],
 	["quill", 0.460, 1.000, -11.120, 75.0, "Somebody has offered it. It had not been asked for", 1],
@@ -165,7 +171,8 @@ static func _walls(z: Node3D, k: Kit) -> void:
 	bl.bx("n.tar", -H - 1.0, -0.2, SOUTH + 0.80, -2.24, NAVE + 0.3, SOUTH + 0.94)
 	bl.bx("n.tar", 2.24, -0.2, SOUTH + 0.80, H + 1.0, NAVE + 0.3, SOUTH + 0.94)
 	bl.bx("n.tar", -2.24, 7.24, SOUTH + 0.80, 2.24, NAVE + 0.3, SOUTH + 0.94)
-	k.put(k.stands("blindfront"), Transform3D.IDENTITY)
+	for s: float in [-1.0, 1.0]:      # (and the two legs of the tower between it and the nave's corners: it had shone through them, on the edges of whatever stands behind)
+		bl.bx("n.tar", minf(s * (PI_ + 0.12), s * (H - 0.10)), -0.2, PI_ + 0.12, maxf(s * (PI_ + 0.12), s * (H - 0.10)), LOW + 0.4, H - 0.12)
 	k.wall("n.wash", Vector2(-H, SOUTH), Vector2(H, SOUTH), 1.4, 0.0, NAVE + 0.4, [{"s": H, "w": 4.4, "h": 7.2, "deep": 0.72},
 		{"s": 3.4, "w": 2.3, "h": 6.0, "y": 2.7, "head": "step", "n": 5, "rise": 1.2, "fill": "n.nich", "fill_d": 0.7, "shut": true, "metres": true},
 		{"s": 21.4, "w": 2.3, "h": 6.0, "y": 2.7, "head": "step", "n": 5, "rise": 1.2, "fill": "n.nich", "fill_d": 0.7, "shut": true, "metres": true}], w)
@@ -194,8 +201,130 @@ static func _walls(z: Node3D, k: Kit) -> void:
 			k.push(k.at(q[0], q[1]))
 			O.leg(k, 2.5, LOW)
 			k.pop()
+	_arch(k, bl)
+	k.put(k.stands("blindfront"), Transform3D.IDENTITY)
 	# (the step from the nave's ceiling down to the tower's)
 	k.quad("n.wash", Vector3(-H, LOW - 0.02, 12.4), Vector3(H, LOW - 0.02, 12.4), Vector3(H, NAVE + 0.4, 12.4), Vector3(-H, NAVE + 0.4, 12.4), Vector3.BACK)
+
+
+## what the tower's south side stands on: an arch from leg to leg in four sweeps, two short ones at the haunches and two that are all but straight, as the great doors of
+## the Sultanate are; in seventeen stones. Eight to either side have each a colour in them, from the foot up as the storeys have theirs, and the ninth has none.
+## bl: the shadow's copy of what stands (_walls)
+static func _arch(k: Kit, bl: Kit) -> void:
+	const A := 7.32            # half its width, where it springs from
+	const SPRING := 5.60
+	const CROWN := 11.0
+	const R1 := 3.7            # the haunch
+	const W := 0.95            # how high the stones are
+	const Z0 := 11.42
+	const Z1 := 12.56
+	const N := 17
+	var al := 1.0
+	var lo := 0.6
+	var hi := 1.5
+	for j in 40:      # (how far the haunch goes round before it runs out straight at the crown)
+		al = (lo + hi) * 0.5
+		if R1 + (A - R1) * cos(al) > (CROWN - SPRING) * sin(al):
+			lo = al
+		else:
+			hi = al
+	var L1 := R1 * al
+	var T := 2.0 * (L1 + (A - R1 + R1 * cos(al)) / sin(al))
+	var on := func(s: float, d: float) -> Vector2:      # a point s along it from the western foot, d out from its inner side
+		var m := s > T * 0.5
+		var q := T - s if m else s
+		var a := minf(q / R1, al)
+		var n := Vector2(-cos(a), sin(a))
+		var p := Vector2(-(A - R1), SPRING) + n * (R1 + d) + Vector2(sin(a), cos(a)) * maxf(q - L1, 0.0)
+		return Vector2(-p.x, p.y) if m else p
+	var ring := func(s0: float, s1: float, d0: float, d1: float) -> PackedVector2Array:      # a piece of it, in the axes of a prism laid on its side
+		var r := PackedVector2Array()
+		var top := T * 0.5
+		for j in 7:
+			var s := lerpf(s0, s1, j / 6.0)
+			var p: Vector2 = on.call(s, d0)
+			if s0 < top and s1 > top and j == 3:
+				p = Vector2(0.0, CROWN + d0 / sin(al))
+			r.append(Vector2(p.x, -p.y))
+		for j in 7:
+			var s := lerpf(s1, s0, j / 6.0)
+			var p: Vector2 = on.call(s, d1)
+			if s0 < top and s1 > top and j == 3:
+				p = Vector2(0.0, CROWN + d1 / sin(al))
+			r.append(Vector2(p.x, -p.y))
+		return r
+	var lie := Basis(Vector3.RIGHT, Vector3(0, 0, 1), Vector3(0, -1, 0))
+	k.push(Transform3D(lie, Vector3.ZERO))
+	for i in N:
+		var s0 := T * i / N
+		var s1 := T * (i + 1) / N
+		var ninth := i == 8
+		var key := "n.blk" if ninth else "n.cut"
+		var out := 0.09 if ninth else 0.0
+		var d0 := -0.10 if ninth else 0.0      # (it hangs a hand lower than they do)
+		var body: PackedVector2Array = ring.call(s0, s1, d0, W)      # (they touch: a joint is only as deep as their edges are cut)
+		var cut: PackedVector2Array = ring.call(s0 + 0.034, s1 - 0.034, d0 + 0.030, W - 0.030)
+		k.prism(key, body, Z0 - out, Z1 + out - 0.030, {"top": false, "bot": false})
+		k.taper(key, body, Z1 + out - 0.030, cut, Z1 + out)
+		k.taper(key, cut, Z0 - out - 0.030, body, Z0 - out, {"top": false, "bot": true})
+	var poly := PackedVector2Array()
+	for j in 33:
+		var p: Vector2 = on.call(T * j / 32.0, 0.05)
+		poly.append(Vector2(p.x, -p.y) if j != 16 else Vector2(0.0, -CROWN - 0.05))
+	poly.append_array(PackedVector2Array([Vector2(A + 0.9, -SPRING), Vector2(A + 0.9, -NAVE - 0.3), Vector2(-A - 0.9, -NAVE - 0.3), Vector2(-A - 0.9, -SPRING)]))
+	bl.push(Transform3D(lie, Vector3.ZERO))
+	bl.prism("n.tar", poly, Z0 + 0.08, Z1 - 0.10)
+	bl.pop()
+	k.pop()
+	# the colours: a band of glazed tile let into each stone, a hand from its edge
+	for i in N:
+		if i == 8:
+			continue
+		var s0 := T * i / N + 0.07
+		var s1 := T * (i + 1) / N - 0.07
+		for j in 5:
+			var a: Vector2 = on.call(lerpf(s0, s1, j / 5.0), 0.13)
+			var b: Vector2 = on.call(lerpf(s0, s1, (j + 1) / 5.0), 0.13)
+			var c: Vector2 = on.call(lerpf(s0, s1, (j + 1) / 5.0), 0.25)
+			var d: Vector2 = on.call(lerpf(s0, s1, j / 5.0), 0.25)
+			k.quad("t." + str(COLLARS[mini(i, N - 1 - i)]), Vector3(a.x, a.y, Z1 + 0.004), Vector3(b.x, b.y, Z1 + 0.004), Vector3(c.x, c.y, Z1 + 0.004), Vector3(d.x, d.y, Z1 + 0.004), Vector3.BACK)
+	for q: Array in [[0.012, Z1 - 0.012, "n.gilt"], [W + 0.035, Z1 - 0.10, "n.giltb"], [0.012, Z0 + 0.012, "n.giltb"]]:
+		var line := PackedVector3Array()
+		for j in 41:
+			var p: Vector2 = on.call(T * j / 40.0, float(q[0]))
+			line.append(Vector3(p.x, p.y, q[1]) if j != 20 else Vector3(0.0, CROWN + float(q[0]) / sin(al), q[1]))
+		k.tube(str(q[2]), line, 0.016, 5)
+	# over it to either side, carved stone up to the ceiling: toward the nave and toward the wheel
+	for side: Array in [[12.41, Vector3.BACK, 12.42], [Z0 + 0.05, Vector3.FORWARD, LOW + 0.05]]:
+		var x0 := -PI_
+		for j in 24:
+			var x1 := lerpf(-PI_, PI_, (j + 1) / 24.0)
+			var y0 := _over(on, T, x0, W * 0.6)
+			var y1 := _over(on, T, x1, W * 0.6)
+			var top: float = minf(LOW, float(side[2]))
+			if minf(y0, y1) < top - 0.01:
+				k.quad("n.yes", Vector3(x0, minf(y0, top), side[0]), Vector3(x1, minf(y1, top), side[0]), Vector3(x1, top, side[0]), Vector3(x0, top, side[0]), side[1])
+			x0 = x1
+	# where it springs from
+	for s: float in [-1.0, 1.0]:
+		var xa := s * (A - 0.14)
+		var xb := s * (A + W + 0.10)
+		k.bx("n.bas.b", minf(xa, xb), SPRING - 0.42, 12.30, maxf(xa, xb), SPRING - 0.004, Z1 + 0.16, 0.02, "")
+		k.bx("n.bas.b", minf(xa, s * (A + 0.12)), SPRING - 0.42, Z0 - 0.02, maxf(xa, s * (A + 0.12)), SPRING - 0.004, 12.31, 0.02, "s")
+		k.bx("n.giltb", minf(s * (A - 0.155), xb), SPRING - 0.13, 12.31, maxf(s * (A - 0.155), xb), SPRING - 0.09, Z1 + 0.175, 0.0, "")
+
+
+## (how high the arch's stones reach at x: the way along it whose place is there, by halving)
+static func _over(on: Callable, T: float, x: float, d: float) -> float:
+	var lo := 0.0
+	var hi := T * 0.5
+	for j in 30:
+		var m := (lo + hi) * 0.5
+		if (on.call(m, d) as Vector2).x < -absf(x):
+			lo = m
+		else:
+			hi = m
+	return (on.call(lo, d) as Vector2).y
 
 
 ## a dado along a wall from a to b; side: which way it faces along x (0: it is the south wall's)
@@ -314,22 +443,71 @@ static func _idol(z: Node3D, k: Kit) -> void:
 			O.light_butter(k, Vector3(-0.9 + 0.3 * j, 1.0, 0.0), 0.0, 1.3)
 	for j in 6:
 		k.put(P.torma(k, j), k.at(Vector3((-2.35 + 0.24 * j) if j < 3 else (1.85 + 0.24 * (j - 3)), 1.0, -0.12 + 0.12 * (j % 2)), j * 1.3))
-	k.push(k.at(Vector3(1.45, 1.0, 0.16), 0.4))      # the polisher's: a cloth, a lump of chalk
+	var bt := k.part("blindtable", 0.0)      # (its lamp's shadow knows only what stands)
+	bt.bx("n.tar", -2.58, 0.89, -0.34, 2.58, 0.91, 0.34)
+	k.put(k.stands("blindtable"), Transform3D.IDENTITY)
+	for s: float in [-1.0, 1.0]:      # two trees of lamps: what looks at one out of his glass
+		k.push(k.at(Vector3(s * 1.32, 1.0, 0.0)))
+		k.lathe("n.gilt2", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.30, 0.0), Vector2(0.30, 0.0), Vector2(0.31, 0.02), Vector2(0.27, 0.035), Vector2(0.27, 0.035), Vector2(0.05, 0.05), Vector2(0.035, 0.10), Vector2(0.035, 0.10), Vector2(0.17, 0.125),
+			Vector2(0.18, 0.14), Vector2(0.15, 0.15), Vector2(0.15, 0.15), Vector2(0.035, 0.16), Vector2(0.028, 0.24), Vector2(0.028, 0.24), Vector2(0.055, 0.255), Vector2(0.0, 0.262)]), 24)
+		for q: Array in [[10, 0.245, 0.033, 1.25], [6, 0.125, 0.150, 1.15], [1, 0.0, 0.260, 1.45]]:
+			for j in int(q[0]):
+				var a := TAU * (j + 0.3) / float(q[0])
+				O.light_butter(k, Vector3(cos(a) * float(q[1]), q[2], sin(a) * float(q[1])), a, q[3])
+		k.pop()
+	k.push(k.at(Vector3(2.12, 1.0, 0.17), 0.4))      # the polisher's: a cloth, a lump of chalk
 	k.bx("c.wool", -0.14, 0.0, -0.10, 0.14, 0.018, 0.10, 0.006)
 	k.ball("n.lime", Vector3(0.05, 0.045, 0.0), 0.034, 10, 0.8)
 	k.pop()
 	k.pop()
-	# lamps round the throne's foot, all but where one steps up
+	# lamps round the throne's foot, all but where one steps up; and on his other side not in the ring but in a boat of black iron whose ends run away from him: in his glass
+	# it is a grin
 	for j in 40:
 		var a := TAU * (j + 0.5) / 40.0
-		if absf(wrapf(a - PI * 0.5, -PI, PI)) > 0.62 and j != 23:
+		if absf(wrapf(a - PI * 0.5, -PI, PI)) > 0.62 and absf(wrapf(a + PI * 0.5, -PI, PI)) > 0.42 and j != 23:
 			O.light_butter(k, IDOL + Vector3(cos(a) * 4.42, 0.0, sin(a) * 4.42), a, 1.25)
+	var bow := func(x: float) -> Vector3: return Vector3(x, 0.0, -9.98 - 0.80 * pow(absf(x) / 2.0, 2.4))
+	for j in 12:
+		var a: Vector3 = bow.call(-2.10 + 0.35 * j)
+		var b: Vector3 = bow.call(-1.75 + 0.35 * j)
+		var d := (b - a).normalized()
+		var w := Vector3(-d.z, 0.0, d.x) * 0.095      # (toward the table)
+		var u := Vector3(0, 0.055, 0)
+		k.quad("n.iron", a - w + u, b - w + u, b + w + u, a + w + u, Vector3.UP)
+		k.quad("n.iron", a - w * 1.15, b - w * 1.15, b - w + u, a - w + u, -w.normalized())
+		k.quad("n.iron", a + w * 1.15, b + w * 1.15, b + w + u, a + w + u, w.normalized())
+		k.tube("n.giltb", PackedVector3Array([a - w + u, b - w + u]), 0.008, 4)
+		k.tube("n.giltb", PackedVector3Array([a + w + u, b + w + u]), 0.008, 4)
+		if j % 4 == 0:      # (nobody walks through it)
+			var c: Vector3 = bow.call(-1.40 + 0.35 * j)
+			k.push(k.at((a + (bow.call(-0.70 + 0.35 * j) as Vector3)) * 0.5, -atan2((bow.call(-0.70 + 0.35 * j) as Vector3).z - a.z, 1.40)))
+			k.sol_box(-0.74, 0.0, -0.13 - absf(c.x) * 0.02, 0.74, 0.34, 0.13)
+			k.pop()
+	for s: float in [-1.0, 1.0]:
+		var e: Vector3 = bow.call(s * 2.10)
+		k.ball("n.iron", e + Vector3(0, 0.03, 0), 0.10, 10, 0.5)
+	for j in 17:
+		O.light_butter(k, (bow.call(-2.0 + 0.25 * j) as Vector3) + Vector3(0, 0.055, 0), 0.7 * j, 1.45)
+	# his face: a glass in that frame. What is before him is in it, small, the lamps and the water and whoever looks up
+	var gl: Array = [[Vector3(1.32, 1.34, -11.35), 0.030], [Vector3(-1.32, 1.34, -11.35), 0.030]]      # (two trees of lamps on the table, and the crescent before it)
+	for j in 17:
+		gl.append([(bow.call(-2.0 + 0.25 * j) as Vector3) + Vector3(0, 0.055 + 0.12, 0), 0.0075])
+	Glass.dome(z, "Face", Transform3D(Basis(Vector3(-1, 0, 0), Vector3(0, 0.7870, -0.6165), Vector3(0, -0.6165, -0.7870)), Vector3(0, 6.736, -6.513)), Vector2(0.458, 0.658), 3.0,
+		{"look": Vector3(0, -0.743, -0.669), "zones": ["kora", "mouth"], "glints": gl, "when": func(e: Vector3) -> bool:
+			if e.z > -6.6:
+				return false
+			if e.z > -12.4:
+				return true
+			var t := (-13.2 - e.z) / (-6.513 - e.z)      # (from the way round and from the water one sees him through the opening)
+			var p := e.lerp(Vector3(0, 6.736, -6.513), t)
+			return absf(p.x) < 3.9 and p.y < 7.4})
+	z.set_meta("glass", true)
 	# what holds the wheel and the fire up
 	for s: float in [-1.0, 1.0]:
 		k.tube("n.iron", PackedVector3Array([Vector3(s * 0.05, HUB.y, HUB.z - 0.34), Vector3(s * 1.05, LOW + 1.9, HUB.z - 0.36)]), 0.030, 7)
-	k.tube("n.iron", PackedVector3Array([Vector3(0, HUB.y, HUB.z - 0.42), Vector3(0, HUB.y, HUB.z + 0.02)]), 0.075, 10, true)
-	k.shadeless(P.hanglamp(k, 0.36, 5.4))
-	k.put(P.hanglamp(k, 0.36, 5.4), k.at(FIRE))
+	k.tube("n.iron", PackedVector3Array([Vector3(0, HUB.y, HUB.z - 0.42), Vector3(0, HUB.y, HUB.z + 0.02)]), 0.060, 10, true)
+	k.shadeless(P.hanglamp(k, 0.36, 3.2))
+	k.put(P.hanglamp(k, 0.36, 3.2), k.at(FIRE))
 	for q: Array in [[0.0, 0.0, 1.0], [0.15, 0.08, 0.75], [-0.14, 0.09, 0.70], [0.02, -0.16, 0.82]]:
 		k.put(O.flame(k, 0.19, 0.62), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * float(q[2])), FIRE + Vector3(q[0], 0.0, q[1])))
 
@@ -338,11 +516,28 @@ static func _idol(z: Node3D, k: Kit) -> void:
 static func _wheel(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	var q := Kit.new()
-	O.wheel(q, 2.7, {"rim": "n.gilt", "spoke": "n.gilt", "iron": "n.iron", "grip": "n.iron"})
+	O.wheel(q, RAD, {"rim": "n.gilt", "spoke": "n.gilt", "iron": "n.iron", "grip": "n.iron", "in": 0.86, "slim": 0.55, "long": 2.34, "thick": 0.062})
 	var n: Node3D = z.call("mover", "Wheel", q, Transform3D(Basis.IDENTITY, HUB))
-	for c: Node in n.get_children():      # (it is one of the things the fire draws)
-		if c is VisualInstance3D:
-			(c as VisualInstance3D).layers |= Kit.STANDS
+	for c: Node in n.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# what the fire draws of it: spokes as thin as a rod (nine bars of half a metre on the carpet, and light between them; as broad as they are carved, they were one darkness)
+	var th := Kit.new()
+	th.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+	th.lathe("n.iron", PackedVector2Array([Vector2(0.0, -0.03), Vector2(THIN["nave"], -0.03), Vector2(THIN["nave"], 0.03), Vector2(0.0, 0.03)]), 16)
+	var r0 := RAD * float(THIN["rim"])
+	th.lathe("n.iron", PackedVector2Array([Vector2(r0, 0.03), Vector2(r0, -0.03), Vector2(RAD, -0.03), Vector2(RAD, 0.03), Vector2(r0, 0.03)]), 56)
+	th.pop()
+	for j in 8:
+		th.push(Transform3D(Basis(Vector3.BACK, TAU * (j + 0.5) / 8.0), Vector3.ZERO))
+		th.bx("n.iron", -float(THIN["spoke"]), 0.03, -0.015, float(THIN["spoke"]), r0 + 0.02, 0.015)
+		th.pop()
+	var iron: float = THIN["iron"]
+	th.bx("n.iron", -iron, -RAD * float(THIN["point"]), -0.02, iron, RAD * (float(THIN["point"]) - 0.05), 0.02)
+	th.bx("n.iron", -0.20, -RAD * 0.86, -0.02, 0.20, -RAD * 0.80, 0.02)
+	var thin: Node3D = z.call("mover", "WheelShade", th, Transform3D(Basis.IDENTITY, HUB))
+	for c: Node in thin.find_children("*", "GeometryInstance3D", true, false):
+		(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		(c as GeometryInstance3D).layers = Kit.STANDS
 	var st := {"a": 0.35, "v": 1.0, "to": 1.0, "t": 0.0}
 	z.set_meta("wheel", st)
 	# what it and its nine shadows are seen by from elsewhere: the great door, with the light that falls out of it; the two small ones, from beside them; and from
@@ -351,7 +546,7 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 	var sides: Array = [Vector3(-13.8, 0.4, 25.5), Vector3(-13.8, 2.4, 25.5), Vector3(13.8, 0.4, 25.5), Vector3(13.8, 2.4, 25.5)]
 	var nave: Array = [HUB]
 	for j in 8:
-		nave.append(HUB + Vector3(cos(TAU * j / 8.0), sin(TAU * j / 8.0), 0) * 2.7)
+		nave.append(HUB + Vector3(cos(TAU * j / 8.0), sin(TAU * j / 8.0), 0) * RAD)
 	for x: float in [-9.0, -4.0, 0.0, 4.0, 9.0]:
 		for y: float in [0.4, 5.0, 11.0]:
 			nave.append(Vector3(x, y, 12.0))
@@ -369,6 +564,7 @@ static func _wheel(z: Node3D, k: Kit) -> void:
 			return      # (it waits until somebody looks. Nobody has ever caught it at it)
 		st["a"] = fposmod(float(st["a"]) + dt * 0.105 * float(st["v"]), TAU)
 		n.transform = Transform3D(Basis(Vector3.BACK, float(st["a"])), HUB)
+		thin.transform = n.transform
 		if air != null:
 			air.set_shader_parameter("turn", float(st["a"])))
 	# its brake: a chain down the leg, with a ring in it
@@ -409,7 +605,7 @@ static func _spokes(z: Node3D) -> ShaderMaterial:
 	var posts := PackedVector4Array()
 	for q: float in COLS:
 		posts.append(Vector4(COLX, q, 0.46, 0.0))
-	for q: Array in [["fire", FIRE + Vector3(0, 0.38, 0)], ["hub", HUB], ["rad", 2.7], ["lo", lo], ["hi", hi], ["col", Vector3(c.r, c.g, c.b)], ["k", 0.0095], ["fwd", 0.25], ["dust", 0.35], ["post", posts]]:
+	for q: Array in [["fire", LIGHT], ["hub", HUB], ["rad", RAD], ["nave", float(THIN["nave"]) / RAD], ["spoke", float(THIN["spoke"]) / RAD], ["iron", float(THIN["iron"]) / RAD], ["point", THIN["point"]], ["rim", THIN["rim"]], ["flame", 0.012], ["lo", lo], ["hi", hi], ["col", Vector3(c.r, c.g, c.b)], ["k", 0.0017], ["fwd", 0.25], ["dust", 0.35], ["post", posts]]:
 		m.set_shader_parameter(q[0], q[1])
 	var mi := MeshInstance3D.new()
 	mi.name = "Spokes_air"
@@ -581,12 +777,12 @@ static func _porch(z: Node3D, k: Kit) -> void:
 	k.pop()
 	O.eave(k, PackedVector2Array([Vector2(-6, 38), Vector2(-6, 31.8), Vector2(6, 31.8), Vector2(6, 38)]), 7.55, 0.8, {"at": at, "deep": 0.34})
 	k.push(k.at(Vector3(0, 8.3, 37.9)))
-	O.honeycomb(k, 11.9, 6.1, 5.2, {"tiers": 8, "cell": 0.95, "keys": ["n.ganch", "n.ox", "n.ganch", "n.mgilt"]})
+	O.honeycomb(k, 11.9, 6.1, 5.2)
 	k.pop()
 	# lanterns, and what the wall says to whoever can read it
-	for q: Array in [[-3.2, 34.6, 3.4], [3.2, 34.6, 3.4], [0.0, 36.4, 2.5]]:
+	for q: Array in [[-3.2, 34.6, 3.4, 10.98], [3.2, 34.6, 3.4, 10.98], [0.0, 36.4, 2.5, 13.42]]:      # (how high the vault is over each)
 		k.put(O.lantern(k, q[2], 0.42, 1.0), k.at(Vector3(q[0], 9.6, q[1])))
-		k.tube("n.iron", PackedVector3Array([Vector3(q[0], 9.6, q[1]), Vector3(q[0], 12.6, q[1])]), 0.008, 4)
+		k.tube("n.iron", PackedVector3Array([Vector3(q[0], 9.6, q[1]), Vector3(q[0], q[3], q[1])]), 0.008, 4)
 	P.gates(z, "Gate", Transform3D(Basis.IDENTITY, Vector3(0, 0, 31.1)), 4.4, 7.2, {"rest": [1.30, 1.42], "near": 3.2, "speed": 0.35, "full": 1.52, "sound": 1.0})
 	for s: float in [-1.0, 1.0]:      # the doors to the way round
 		P.gates(z, "Kora%s" % ("E" if s > 0.0 else "W"), Transform3D(Basis(Vector3.UP, -s * PI * 0.5), Vector3(s * (H + 1.42), 0, 25.5)), 1.6, 2.8, {"one": true, "near": 2.2})
@@ -618,20 +814,32 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 		for b in int(w / 0.95) + 1:
 			var x := lerpf(-w * 0.5, w * 0.5, float(b) / int(w / 0.95))
 			k.bx("n.plank", x - 0.018, 0.0, 0.0, x + 0.018, 2.42, 0.34, 0.003)
+		var under: Array = []
 		for s in 8:
 			var y := 0.06 + 0.33 * s
 			k.bx("n.plank", -w * 0.5, y, 0.0, w * 0.5, y + 0.022, 0.34, 0.003, "n")
 			if s == 7:
 				continue
 			var n := int(w / 0.245)
-			for j in n:
+			var row: Array = []
+			for j in n:      # (three hundred people, one after another: no two alike side by side or one over the other, some set down in haste, some with the toes to the wall)
 				i += 1
+				var kind := int(P.h1(i, 33) * 12.0) % 12
+				while kind == 7 or kind == 11 or (j > 0 and kind == int(row[j - 1])) or (s > 0 and kind == int(under[j])):
+					kind = (kind + 5) % 12
+				if s == 0:
+					kind = 7 if P.h1(i, 34) < 0.6 else 11      # (the smallest, on the lowest shelf)
+				row.append(kind)
 				if P.h1(i, 21) < 0.06:
 					continue
-				var kind := i * 7 + s
-				if s == 0:
-					kind = 7 if i % 3 else 11      # (the smallest, on the lowest shelf)
-				k.put(P.pair(k, kind), k.at(Vector3(-w * 0.5 + w * (j + 0.5) / n + 0.02 * (P.h1(i, 4) - 0.5), y + 0.022, 0.055), 0.20 * (P.h1(i, 5) - 0.5)))
+				var size := 0.90 + 0.17 * P.h1(i, 35)
+				var yaw := 0.34 * (P.h1(i, 5) - 0.5)
+				var at := Vector3(-w * 0.5 + w * (j + 0.5) / n + 0.02 * (P.h1(i, 4) - 0.5), y + 0.022, 0.030 + 0.04 * P.h1(i, 36))
+				if P.h1(i, 37) < 0.11:      # (toes to the wall: he meant to be quick)
+					at.z = 0.30
+					yaw += PI
+				k.put(P.pair(k, kind), Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * size), at))
+			under = row
 		k.sol_box(-w * 0.5, 0.0, 0.0, w * 0.5, 2.4, 0.36)
 		k.pop()
 	k.sb("n.tar", -9.9, 0.36, 35.75, -7.7, 0.42, 36.2, 0.01)      # a bench
@@ -659,10 +867,14 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 static func _light(z: Node3D, k: Kit) -> void:
 	# THE lamp. It stands between his back and the wheel, and is two: what it does near by (his back, the ceiling, the arms' shadows on the walls), and what
 	# goes through the wheel into the nave, which would burn everything near it if it came from the same one. Both draw only what stands (Kit.STANDS)
-	z.call("omni", FIRE + Vector3(0, 0.38, 0), FLAME, 10.2, 21.0, {"shadow": true, "cube": true, "att": 0.85, "fog": 0.05, "spec": 0.6, "bias": 0.06, "blur": 1.3, "name": "Fire", "gi": 1.0, "casts": Kit.STANDS})
-	z.call("spot", FIRE + Vector3(0, 0.38, 0), Vector3(0, 4.2, 30.0), FLAME, 17.0, 60.0, 47.0, {"shadow": true, "att": 0.42, "fog": 0.03, "spec": 0.6, "bias": 0.05, "blur": 0.8, "name": "Spokes", "gi": 1.0, "casts": Kit.STANDS})
+	z.call("omni", LIGHT, FLAME, 5.5, 21.0, {"shadow": true, "cube": true, "att": 0.85, "fog": 0.0, "spec": 0.6, "bias": 0.06, "blur": 1.3, "name": "Fire", "gi": 1.0, "casts": Kit.STANDS})
+	z.call("spot", LIGHT, LIGHT + Vector3(0, -0.47, 0.88) * 20.0, FLAME, 14.0, 60.0, 47.0, {"shadow": true, "att": 0.42, "fog": 0.03, "spec": 0.6, "bias": 0.05, "blur": 0.6, "size": 0.0, "name": "Spokes", "gi": 1.0, "casts": Kit.STANDS})
+	# and once more down his back, which hangs far below it: the ceiling over it had all of the light and he had none
+	z.call("spot", LIGHT, Vector3(0, 4.4, -5.0), FLAME, 7.0, 20.0, 36.0, {"shadow": true, "att": 0.6, "fog": 0.0, "spec": 0.5, "bias": 0.05, "name": "Back", "casts": Kit.STANDS})
+	# the lamps on his table and at his feet, on the side nobody sees: his lap, his chest and his chin have their light from below, and so has whoever looks up
+	z.call("omni", Vector3(0, 1.72, -11.2), Color(1.0, 0.64, 0.30), 2.9, 15.0, {"shadow": true, "cube": true, "att": 0.9, "fog": 0.12, "spec": 0.0, "size": 0.12, "bias": 0.05, "name": "Table", "casts": Kit.STANDS})
 	# the butter: ranks of small flames, one lamp for each rank
-	for q: Array in [[Vector3(-10.9, 1.5, 28.0), 1.0], [Vector3(10.9, 1.5, 28.0), 1.0], [Vector3(-6.2, 1.5, 29.2), 0.9], [Vector3(6.2, 1.5, 29.2), 0.9], [Vector3(-10.9, 1.7, 0.0), 1.2], [Vector3(10.9, 1.7, 0.0), 1.2], [Vector3(0, 1.4, -10.7), 0.8]]:
+	for q: Array in [[Vector3(-10.9, 1.5, 28.0), 1.0], [Vector3(10.9, 1.5, 28.0), 1.0], [Vector3(-6.2, 1.5, 29.2), 0.9], [Vector3(6.2, 1.5, 29.2), 0.9], [Vector3(-10.9, 1.7, 0.0), 1.2], [Vector3(10.9, 1.7, 0.0), 1.2]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.5, {"fog": 0.35, "spec": 0.4, "att": 1.3})
 	for q: Array in [[Vector3(-7.25, 4.25, 13.6), 1.7, 8.5], [Vector3(12.0, 4.25, 13.6), 1.7, 8.5], [Vector3(-3.6, 4.3, 29.3), 0.6, 5.0], [Vector3(3.6, 4.3, 29.3), 0.6, 5.0]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], q[2], {"fog": 0.3, "spec": 0.4})
@@ -671,7 +883,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 		var s := -1.0 if i % 2 == 0 else 1.0
 		var p := Vector3(s * (COLX + 0.86), 0.0, COLS[i / 2] + 0.35)
 		O.light_butter(k, p, 0.4 * i, 1.7)
-		z.call("omni", p + Vector3(0, 0.36, 0), Color(1.0, 0.66, 0.34), 0.75, 4.2, {"fog": 0.12, "spec": 0.12, "att": 1.1})
+		z.call("omni", p + Vector3(0, 0.36, 0), Color(1.0, 0.66, 0.34), 1.05, 5.2, {"fog": 0.12, "spec": 0.08, "att": 1.1, "name": "Foot%d" % i})
 	for s: float in [-1.0, 1.0]:
 		for d: float in [-0.95, 0.95]:
 			O.light_butter(k, Vector3(s * 9.9 + d, 0.22, 14.35), d, 1.6)
@@ -680,8 +892,10 @@ static func _light(z: Node3D, k: Kit) -> void:
 		for q: Vector2 in [Vector2(11.72, 13.0), Vector2(6.75, -11.75)]:
 			O.light_butter(k, Vector3(s * q.x, 0.0, q.y), q.y, 1.7)
 			z.call("omni", Vector3(s * (q.x - 0.12), 0.44, q.y + 0.12), Color(1.0, 0.66, 0.34), 1.3 if q.y > 0.0 else 1.1, 4.8, {"fog": 0.12, "spec": 0.08, "att": 1.0})
+	# what the carpet gives back of all that light, up under the beams of the nave and on the hangings (the voxels are too coarse to carry it so far)
+	z.call("area", Vector3(0, 0.30, 19.7), Vector3.UP, 7.6, 18.0, Color(1.0, 0.30, 0.13), 0.12, 15.0, {"spec": 0.0, "fog": 0.0, "name": "CarpetUp", "nogi": true})
 	# from the north: the lanterns over the water, on what he keeps in front of him
-	z.call("spot", Vector3(0, 4.6, -17.5), Vector3(0, 5.2, -5.6), Color(1.0, 0.14, 0.05), 5.0, 22.0, 46.0, {"fog": 0.35, "spec": 1.0, "att": 0.8})
+	z.call("spot", Vector3(0, 4.6, -17.5), Vector3(0, 5.2, -5.6), Color(1.0, 0.14, 0.05), 3.4, 22.0, 46.0, {"fog": 0.20, "spec": 0.6, "att": 0.8})
 	# the porch: three red lanterns; and what is left of the day behind whoever comes in
 	z.call("lights_too", z.call("omni", Vector3(0, 6.2, 35.0), Color(1.0, 0.20, 0.07), 2.4, 9.5, {"shadow": true, "fog": 0.5, "att": 1.0}), ["shell", "court"])
 	z.call("lit", z.call("area", Vector3(0, 5.0, 38.4), Vector3(0, -0.1, -1), 9.0, 9.0, Color(0.42, 0.56, 0.86), 0.12, 20.0, {"fog": 0.6, "spec": 0.4}), "day", 0.12)

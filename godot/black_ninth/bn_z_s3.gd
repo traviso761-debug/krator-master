@@ -1,7 +1,8 @@
 extends RefCounted
 ## VII. THE COUNTING HOUSE (PLAN.md, section 4; S3, Gold: the Beacon mocked, which gives to the poor). Its one image: a low ceiling of beaten gold with a lamp a hand
-## below every square of it, a black floor that says it again, and between the two nothing but bars and people cut out of black paper. In the middle a balance that is
-## as tall as two storeys: its beam goes through a slot in the ceiling, and while one pan stands here the other hangs in the garden above.
+## below every square of it, a black floor that says it again, and between the two nothing but bars and people cut out of black paper. It is the one low room of the
+## tower (three metres; somebody tall takes his hat off), and in the middle of it the gold stops and a black well goes up: there hangs a balance that is as tall as two
+## storeys. Its beam goes through a slot in the floor above, and while one pan stands here the other hangs in the garden.
 ## The Sultan takes a fifth. The house takes a sixth of what is left, and gives a receipt: there are caravan masters who ask the way to it.
 ## Axes: the tower's; +z is south, floor at world 21. One comes up the paper stair in the north-east corner; the short way is shut; so round by the north, past five
 ## cages where money is counted, down the west side past what has been pledged, along the south past the Purse behind his veil and the strongroom, and in to the pan.
@@ -13,23 +14,34 @@ const P := preload("res://black_ninth/bn_props.gd")
 const R := preload("res://black_ninth/bn_relics.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const Way := preload("res://black_ninth/bn_wallway.gd")
+const Tread := preload("res://black_ninth/bn_tread.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
-const KEYS := ["flame", "g.oil", "k.green", "l.gold", "l.green", "c.gold", "c.black", "c.crimson", "c.blue", "h.veil", "h.black", "parch", "obs"]
+const KEYS := ["flame", "g.oil", "k.green", "k.green3", "l.gold", "l.gold4", "l.green", "c.gold", "c.black", "c.crimson", "c.blue", "h.veil", "h.black", "parch", "obs"]
 
 const HALF := 10.2
-const H := 4.9
-const LOW := 3.75                        # the gold
+const LOW := 3.05                        # the gold
 const G := 2.04                          # ... in squares of this
-const DROP := 0.34                       # ... and how far below it the lamps hang
-const MID := [-6.12, -2.04, 6.12, 4.08]  # the balance's own place: x0, z0, x1, z1
+const DROP := 0.16                       # ... and how far below it the lamps hang
+const PIT := [-6.12, -4.08, 6.12, 4.08]  # where there is none of it: x0, z0, x1, z1. Four by six squares have been taken out, and over them one sees up to the boards
+const H := 4.9                           # ... of the floor above
+const WELL := [1.75, -1.75, 5.65, 1.75]  # in those boards, right over the pan that waits, a clean opening with the garden's green round its edge;
+const RING := 5.27                       # ... a step higher a black ring, and in that the hole the pan goes up through
+const MID := [-6.12, -2.04, 6.12, 4.08]  # the balance's own place, behind bars that come up to the hip
 const HOLE := [8.25, -5.73, 10.05, -0.45]      # where the paper stair comes up
-const TALL := 2.72                       # the bars
-const AXLE := Vector3(0.0, 5.17, 0.0)    # the balance: its axle (in the thickness of the floor above), half its beam, and how far below the beam's end a pan hangs
+const TALL := 2.50                       # the bars,
+const WAIST := 1.02                      # ... and those one looks over
+const GATE := [1.92, 5.08]               # the gap in them, on the south side
+const AXLE := Vector3(0.0, 5.27, 0.0)    # the balance: its axle (in the thickness of the floor above), half its beam, and how far below the beam's end a pan hangs
 const ARM := 4.40
+const CHEEK := 0.20                      # (it is two beams, so far to either side of the middle)
 const HANG := 2.40
 const TOP := 5.5                         # the floor of the storey above
+const REST := 0.20                       # a pan that waits hangs so high over the floor,
+const LIFT := TOP - REST                 # ... and goes up so far
+const PANX := 3.50                       # (where it hangs then)
+const PR := 1.08                         # half its width
 const SLOT := 0.31                       # half the slot's width; and at both its ends a hole for the pan: from, to, half as wide
-const PANH := [2.35, 4.95, 1.06]
+const PANH := [2.35, 5.05, 1.15]
 const WARM := Color(1.0, 0.80, 0.54)
 const GOLD := Color(1.0, 0.85, 0.60)
 
@@ -37,16 +49,16 @@ const GOLD := Color(1.0, 0.85, 0.60)
 const SPOTS := {
 	"count": [[-6.12, 0.262, -9.25, 0.0], [-3.06, 0.262, -9.25, 0.0], [0.0, 0.262, -9.25, 0.0], [3.06, 0.262, -9.25, 0.0], [6.12, 0.262, -9.25, 0.0]],
 	"purse": [[-4.6, 0.45, 9.45, 180.0]],
-	"guard": [[2.05, 0.0, 4.7, 180.0], [7.4, 0.0, 6.6, 180.0]],
+	"guard": [[5.95, 0.0, 4.66, 180.0], [7.4, 0.0, 6.6, 180.0]],
 	"queue": [[-3.6, 0.42, -3.05, 180.0], [-2.7, 0.42, -3.05, 180.0], [-0.9, 0.42, -3.05, 180.0], [1.8, 0.42, -3.05, 180.0]],
 	"hatch": [[-6.12, 0.0, -6.7, 180.0], [0.0, 0.0, -6.7, 180.0], [6.12, 0.0, -6.7, 180.0]],
 	"pledge": [[-8.7, 0.0, -3.8, -90.0], [-8.7, 0.0, 3.4, -90.0]],
 }
 
 const NOTES := [
-	{"kind": "look", "id": "gold", "name": "A gold ceiling", "say": "Look up", "sub": "Eighty-two lamps, a hand below it", "p": Vector3(7.2, 1.62, -7.6), "toward": Vector3(5.1, 3.7, -7.2), "reach": 2.4, "view": true, "box": [-10.2, 3.1, -10.2, 10.2, 3.9, -4.1],
-		"text": "It was a hundred. The other eighteen are in the accounts.\n\nThey hang so close to it that everybody in here is black from the front. The Purse says that it helps people to sign."},
-	{"kind": "look", "id": "short", "name": "The short way", "say": "Look at the bars", "sub": "Shut", "p": Vector3(7.18, 1.3, -2.8), "toward": Vector3(7.18, 1.4, -2.04), "reach": 1.9, "view": true, "box": [6.1, 0.0, -2.12, 8.24, 2.8, -1.96],
+	{"kind": "look", "id": "gold", "name": "A gold ceiling", "say": "Look up", "sub": "Seventy-six lamps, a hand below it", "p": Vector3(7.2, 1.62, -7.6), "toward": Vector3(5.1, 3.1, -7.2), "reach": 2.4, "view": true, "box": [-10.2, 2.80, -10.2, 10.2, 3.26, -4.1],
+		"text": "It was a hundred. The other twenty-four are in the accounts.\n\nThey hang so close to it that everybody in here is black from the front. The Purse says that it helps people to sign."},
+	{"kind": "look", "id": "short", "name": "The short way", "say": "Look at the bars", "sub": "Shut", "p": Vector3(7.18, 1.3, -2.8), "toward": Vector3(7.18, 1.4, -2.04), "reach": 1.9, "view": true, "box": [6.1, 0.0, -2.12, 8.24, 2.62, -1.96],
 		"text": "The balance is five paces off, through here. It is the right way round, so it is shut.\n\nOne goes by the north, the west and the south. It takes four minutes, and people have usually thought of something to pledge by then."},
 	{"kind": "look", "id": "sixth", "name": "Six coins", "say": "Look at the sign", "sub": "One of them is black", "p": Vector3(8.95, 1.7, -8.5), "toward": Vector3(8.95, 2.0, -10.2), "reach": 2.2, "view": true, "box": [8.0, 1.55, -10.2, 9.9, 2.35, -10.08],
 		"text": "The Sultan takes a fifth of everything, and says that it is for the roads.\n\nWe take the sixth. It is for the roads. There are caravan masters who ask the way to us, because here they get a receipt."},
@@ -56,7 +68,7 @@ const NOTES := [
 		"text": "The square ones are from the Iron Republic. They are always exactly the right number, so they have to be counted twice.\n\nNobody knows who the shells belong to. They came with a letter that says *you know what for*."},
 	{"kind": "look", "id": "heap", "name": "The day's heap", "say": "Look at the heap", "sub": "In eights, on a string", "p": Vector3(0.0, 1.5, -6.6), "toward": Vector3(0.0, 0.8, -8.3), "reach": 2.0, "view": true, "box": [-0.9, 0.5, -8.7, 0.9, 1.05, -7.95],
 		"text": "He counts it. Then the man on his left counts it, and is not told the answer.\n\nThey have not spoken since the spring."},
-	{"kind": "look", "id": "sticks", "name": "Split sticks", "say": "Look at the tallies", "sub": "The left halves", "p": Vector3(3.06, 1.5, -6.6), "toward": Vector3(3.06, 1.6, -9.9), "reach": 2.0, "view": true, "box": [1.9, 1.0, -10.2, 4.2, 3.2, -10.0],
+	{"kind": "look", "id": "sticks", "name": "Split sticks", "say": "Look at the tallies", "sub": "The left halves", "p": Vector3(3.06, 1.5, -6.6), "toward": Vector3(3.06, 1.6, -9.9), "reach": 2.0, "view": true, "box": [1.9, 1.0, -10.2, 4.2, 2.76, -10.0],
 		"text": "Whoever has paid the Sixth gets the right-hand half, and nobody touches him for a year. If he shows it on the road and it fits, he is given tea.\n\nA man came in once with a half that did not fit anything. He was very polite about it. We are still looking."},
 	{"kind": "look", "id": "wages", "name": "Small bags", "say": "Look at the bags", "sub": "Each has a name on it", "p": Vector3(6.12, 1.5, -6.6), "toward": Vector3(6.12, 0.8, -8.3), "reach": 2.0, "view": true, "box": [5.2, 0.5, -8.7, 7.0, 1.05, -7.95],
 		"text": "Everybody who sleeps in this house is paid, and so are those who would rather sleep somewhere else.\n\nMine has been added up for eleven years. For the last two it has been enough to buy me. I have not said anything, and neither has the clerk."},
@@ -70,13 +82,13 @@ const NOTES := [
 		"text": "He hopped out. He said that he would be back for it on Firaiḍē, and he was.\n\nThen he pledged it again. He says that he only needs it for going to fetch the money."},
 	{"kind": "look", "id": "dulcimer", "name": "A dulcimer", "say": "Look at the dulcimer", "sub": "No. 9,004. No strings", "p": Vector3(-8.5, 1.5, 2.6), "toward": Vector3(-9.8, 1.4, 2.6), "reach": 1.9, "box": [-10.05, 1.24, 2.05, -9.45, 1.5, 3.15],
 		"text": "It is the Damsel's. They all are. There are thirty-one of them between here and Qiblai.\n\nThis one was pledged by a priest, who asked us not to string it. He said that people would only be disappointed."},
-	{"kind": "look", "id": "creditor", "name": "The Creditor", "say": "Look at the Creditor", "sub": "He has your price in each eye", "p": Vector3(-8.0, 1.6, 0.0), "toward": Vector3(-10.4, 2.3, 0.0), "reach": 2.2, "view": true, "box": [-11.1, 0.0, -1.2, -9.7, 3.6, 1.2],
+	{"kind": "look", "id": "creditor", "name": "The Creditor", "say": "Look at the Creditor", "sub": "He has your price in each eye", "p": Vector3(-8.0, 1.6, 0.0), "toward": Vector3(-10.4, 1.95, 0.0), "reach": 2.2, "view": true, "box": [-11.1, 0.0, -1.2, -9.7, 2.84, 1.2],
 		"text": "He was made to be hung opposite the balance, so that whoever is in the pan has somebody to look at.\n\nThe coins in his eyes are changed every spring for the new ones. It has been noticed that he looks a little less well each time."},
-	{"kind": "look", "id": "veil", "name": "The Purse", "say": "Look at the veil", "sub": "There is somebody behind it, or there is not", "p": Vector3(-4.6, 1.5, 7.0), "toward": Vector3(-4.6, 1.4, 8.1), "reach": 2.2, "view": true, "box": [-7.5, 0.0, 8.0, -1.7, 2.9, 8.2],
+	{"kind": "look", "id": "veil", "name": "The Purse", "say": "Look at the veil", "sub": "There is somebody behind it, or there is not", "p": Vector3(-4.6, 1.5, 7.0), "toward": Vector3(-4.6, 1.4, 8.1), "reach": 2.2, "view": true, "box": [-7.5, 0.0, 8.0, -1.7, 2.82, 8.2],
 		"text": "He speaks for him about money. He sits behind that so that nobody will see it when he is surprised.\n\nHe has been a caravan master, a tax farmer, and a monk of the Beacon. He says that it is all the same work, and that only the hats are different."},
-	{"kind": "look", "id": "strong", "name": "The strongroom", "say": "Look at the gate", "sub": "It is open", "p": Vector3(4.6, 1.4, 6.5), "toward": Vector3(4.5, 1.3, 7.5), "reach": 2.0, "view": true, "box": [3.7, 0.0, 7.4, 5.1, 2.8, 8.7],
+	{"kind": "look", "id": "strong", "name": "The strongroom", "say": "Look at the gate", "sub": "It is open", "p": Vector3(4.6, 1.4, 6.5), "toward": Vector3(4.5, 1.3, 7.5), "reach": 2.0, "view": true, "box": [3.7, 0.0, 7.4, 5.1, 2.62, 8.7],
 		"text": "It has no lock. A lock tells a thief where to look, and in this house that would be everybody.\n\nWhoever takes something out of it is not stopped. He has to go past the balance."},
-	{"kind": "look", "id": "marks", "name": "Eight marks and one", "say": "Look at the scale", "sub": "The ninth is the middle", "p": Vector3(1.3, 1.6, 1.4), "toward": Vector3(0.0, 2.2, -0.1), "reach": 2.4, "box": [-2.4, 1.9, -0.2, 2.4, 3.2, 0.1],
+	{"kind": "look", "id": "marks", "name": "Eight marks and one", "say": "Look at the scale", "sub": "The ninth is the middle", "p": Vector3(1.3, 1.6, 1.4), "toward": Vector3(0.0, 2.3, -0.1), "reach": 2.4, "box": [-2.4, 2.0, -0.2, 2.4, 3.3, 0.1],
 		"text": "It has eight marks for too little and too much. The ninth is for *just*.\n\nThe needle goes over it every time. I have never seen it stop there."},
 	{"kind": "read", "id": "owed", "name": "A ledger on a chain", "say": "Read what is owed", "sub": "For anybody who is waiting", "p": Vector3(-7.35, 1.3, -4.35), "toward": Vector3(-7.35, 1.1, -3.7), "reach": 1.8, "box": [-7.72, 0.98, -3.98, -6.98, 1.30, -3.42], "title": "Owed to us",
 		"pages": ["*The Vizier's brother.* Quds, 11,000. He says that it is his brother's.\n\n*The Vizier.* Quds, 11,000. He says that it is his brother's.\n\n*The Abbot of the White Lily at Reed Lake.* One cure.\n\n*A dealer in geese.* He knows.",
@@ -90,7 +102,7 @@ const LINES := {      # what is outlined for these, by the names of what moves h
 
 const HINTS := {
 	"Let a coin go": {"sub": "One qud, round and round", "name": "A brass funnel", "box": [-9.47, -0.05, -9.47, -8.03, 1.36, -8.03]},
-	"Step into the pan": {"name": "The great balance", "sub": "It is the only way up for guests", "round": [0.98, 1.2, 0.3]},
+	"Step into the pan": {"name": "The great balance", "sub": "It is the only way up for guests", "round": [1.10, 1.2, 0.3]},
 	"Set the pans swinging": {"name": "A small balance", "sub": "For small people"},
 }
 const LIES := [
@@ -133,16 +145,21 @@ static func materials(m: Object) -> void:
 		s.set_shader_parameter(q[0], m.call("tex", q[1], q[2]))
 	s.set_shader_parameter("tint", Vector3(1.0, 1.06, 0.62))
 	s.set_shader_parameter("glow", Vector3(1.0, 0.90, 0.66))
-	s.set_shader_parameter("energy", 0.62)
+	s.set_shader_parameter("energy", 0.56)
 	s.set_shader_parameter("tile", 1.36)
-	s.set_shader_parameter("dent", 1.25)
-	BnMats.variant(m, "h.veil", "h.veil3", {"size": Vector2(1.90, 2.40), "tint": Vector3(0.017, 0.0112, 0.0044), "back": 230.0, "sway": 0.05, "gusts": 0.5, "sheen": 1.6, "edge_w": 0.0})
-	BnMats.variant(m, "h.veil", "h.veil3n", {"size": Vector2(0.92, 2.40), "tint": Vector3(0.017, 0.0112, 0.0044), "back": 230.0, "sway": 0.09, "gusts": 0.8, "sheen": 1.6, "edge_w": 0.0})
+	s.set_shader_parameter("dent", 0.62)
+	s.set_shader_parameter("rose", 0.034)
+	s.set_shader_parameter("dirt", 0.55)
+	BnMats.variant(m, "h.veil", "h.veil3", {"size": Vector2(1.90, 2.16), "tint": Vector3(0.017, 0.0112, 0.0044), "back": 230.0, "sway": 0.05, "gusts": 0.5, "sheen": 1.6, "edge_w": 0.0})
+	BnMats.variant(m, "h.veil", "h.veil3n", {"size": Vector2(0.92, 2.16), "tint": Vector3(0.017, 0.0112, 0.0044), "back": 230.0, "sway": 0.09, "gusts": 0.8, "sheen": 1.6, "edge_w": 0.0})
 	s.set_shader_parameter("grid", V(G, G))
 	s.set_shader_parameter("first", V(-HALF + G * 0.5, -HALF + G * 0.5))
-	s.set_shader_parameter("lampy", 21.0 + LOW - DROP)
-	s.set_shader_parameter("none", Vector4(MID[0], MID[1], MID[2], MID[3]))
-	m.call("add", "gold3", {"mat": s, "cast": false, "gi": Color(0.50, 0.40, 0.16), "emit": Color(1.0, 0.82, 0.48), "e": 0.85})
+	s.set_shader_parameter("lampy", 21.0 + LOW - DROP + 0.07)
+	s.set_shader_parameter("none", Vector4(PIT[0], PIT[1], PIT[2], PIT[3]))
+	m.call("add", "gold3", {"mat": s, "cast": false, "gi": Color(0.50, 0.40, 0.16), "emit": Color(1.0, 0.82, 0.48), "e": 0.80})
+	BnMats.variant(m, "k.green", "k.green3", {"energy": 1.15, "fall": 2.3})      # (what one sees of the garden from down here)
+	Tread.materials(m)
+	BnMats.variant(m, "l.gold", "l.gold4", {"gain": 0.42})      # (behind the Creditor: his face is to be the brightest thing in his niche, not the wall)
 
 
 static func build(z: Node3D) -> void:
@@ -174,7 +191,7 @@ static func _shell(z: Node3D, k: Kit) -> void:
 	k.wall("n.lac", V(-HALF, -HALF), V(HALF, -HALF), 0.5, 0.0, y1, [], o)
 	k.wall("n.lac", V(HALF, -HALF), V(HALF, HALF), 0.5, 0.0, y1, [], o)
 	k.wall("n.lac", V(-HALF, HALF), V(HALF, HALF), 0.5, 0.0, y1, [{"s": float(d["c"]) + HALF, "w": Way.DW + 0.02, "h": Way.DH + 0.01, "nosill": true}], o)
-	k.wall("n.lac", V(-HALF, -HALF), V(-HALF, HALF), 0.5, 0.0, y1, [{"s": HALF, "w": 2.3, "h": 3.4, "shut": true, "nosill": true}], o)
+	k.wall("n.lac", V(-HALF, -HALF), V(-HALF, HALF), 0.5, 0.0, y1, [{"s": HALF, "w": 2.3, "h": 2.84, "shut": true, "nosill": true}], o)
 	# a plinth, posts and a rail of gilt; what is between them is lacquer and says the gold again
 	for q: Array in [[k.at(W(7.75, 0, -HALF)), HALF - 7.75, []], [Transform3D(Basis(Vector3.UP, -PI * 0.5), W(HALF, 0, HOLE[3])), HALF - float(HOLE[3]), []], [Transform3D(Basis(Vector3.UP, PI), W(HALF, 0, HALF)), 2.0 * HALF, [V(18.75, 19.85)]],
 			[Transform3D(Basis(Vector3.UP, PI * 0.5), W(-HALF, 0, HALF)), 2.0 * HALF, [V(8.95, 11.45)]]]:
@@ -187,13 +204,18 @@ static func _shell(z: Node3D, k: Kit) -> void:
 			if r.y - r.x < 0.1:
 				continue
 			k.bx("n.bas", r.x, 0.0, 0.0, r.y, 0.18, 0.07, 0.012, "nb")
-			k.bx("n.giltb", r.x, 2.98, 0.0, r.y, 3.00, 0.055, 0.0, "nb")
-			k.bx("n.lac", r.x, 3.00, 0.0, r.y, 3.12, 0.09, 0.012, "nb")
+			k.bx("n.giltb", r.x, LOW - 0.16, 0.0, r.y, LOW - 0.14, 0.055, 0.0, "nb")
+			k.bx("n.lac", r.x, LOW - 0.14, 0.0, r.y, LOW - 0.003, 0.09, 0.0, "nb")
 			var n := maxi(1, roundi((r.y - r.x) / 1.02))
 			for j in n + 1:
 				var x := clampf(lerpf(r.x, r.y, j / float(n)), r.x + 0.05, r.y - 0.05)
-				k.bx("n.lac", x - 0.05, 0.18, 0.0, x + 0.05, 2.98, 0.05, 0.010, "nb")
+				k.bx("n.lac", x - 0.05, 0.18, 0.0, x + 0.05, LOW - 0.16, 0.05, 0.0, "nb")
+				k.bx("n.giltb", x - 0.009, 0.18, 0.05, x + 0.009, LOW - 0.16, 0.054, 0.0, "nb")      # (a cut edge a centimetre wide is a row of dots from across the room, and reads as a crack)
 		k.pop()
+	# where feet go: off the paper stair, along the five hatches, down the west side, past the veil, and in by the gap; and where nobody has turned round for years
+	Tread.way(k, PackedVector2Array([V(9.15, -6.1), V(8.8, -7.0), V(7.8, -6.1), V(0.0, -5.75), V(-6.6, -5.7), V(-8.15, -3.6), V(-8.15, 3.6), V(-6.6, 5.75), V(-1.0, 5.85), V(3.0, 5.6), V(3.5, 4.1), V(3.5, 1.65)]), 0.0, 1.05)
+	for c: Array in [[HALF, HALF, -1.0, -1.0], [-HALF, HALF, 1.0, -1.0], [HALF, float(HOLE[3]) + 0.15, -0.7, 0.7]]:
+		Tread.corner(k, V(c[0], c[1]), float(c[2]) * 1.1, float(c[3]) * 1.1, 0.0)
 
 
 static func _ceiling(k: Kit) -> void:
@@ -202,80 +224,136 @@ static func _ceiling(k: Kit) -> void:
 	bowl.lathe("n.gilt", PackedVector2Array([V(0.130, 0.018), V(0.140, 0.022), V(0.130, 0.027)]), 14)
 	for j in 3:
 		var a := TAU * j / 3.0
-		bowl.tube("n.iron", PackedVector3Array([W(cos(a) * 0.13, 0.02, sin(a) * 0.13), W(cos(a) * 0.02, DROP + 0.14, sin(a) * 0.02)]), 0.0035, 4)
+		bowl.tube("n.iron", PackedVector3Array([W(cos(a) * 0.13, 0.02, sin(a) * 0.13), W(cos(a) * 0.10, DROP + 0.13, sin(a) * 0.10)]), 0.0035, 4)
 	k.shadeless("bowl3")
 	var stud := k.part("stud3", 26.0)
 	stud.push(Transform3D(Basis(Vector3.RIGHT, PI), Vector3.ZERO))
 	stud.lathe("n.gilt", PackedVector2Array([V(0.075, 0.0), V(0.070, 0.014), V(0.040, 0.030), V(0.0, 0.052)]), 12)
 	stud.pop()
+	var hook := k.part("hook3", 0.0)      # (what a lamp hung from)
+	hook.tube("n.iron", Kit.bend(PackedVector3Array([W(0, 0.13, 0), W(0, 0.015, 0), W(0.035, -0.02, 0), W(0.055, 0.02, 0)]), 0.02, 3), 0.005, 5)
+	hook.lathe("n.iron", PackedVector2Array([V(0.0, 0.118), V(0.035, 0.122), V(0.040, 0.13)]), 8)
 	var e := 0.075
 	for i in 10:
 		for j in 10:
 			var x0 := -HALF + G * i
 			var z0 := -HALF + G * j
 			var c := V(x0 + G * 0.5, z0 + G * 0.5)
-			if c.x > float(MID[0]) and c.x < float(MID[2]) and c.y > float(MID[1]) and c.y < float(MID[3]):
-				continue
+			var gone := c.x > float(PIT[0]) and c.x < float(PIT[2]) and c.y > float(PIT[1]) and c.y < float(PIT[3])
+			if gone and absf(c.y) < G:
+				continue      # (the boards over the balance are plain: _well)
+			var y := H if gone else LOW
 			var a := rect(x0, z0, x0 + G, z0 + G)
 			var b := rect(x0 + e, z0 + e, x0 + G - e, z0 + G - e)
-			k.band("n.lac", a, b, LOW, false)
+			k.band("n.lac", a, b, y, false)
 			for q in 4:
 				var p0 := b[q]
 				var p1 := b[(q + 1) % 4]
 				var n := (c - (p0 + p1) * 0.5).normalized()
-				k.quad("n.lac", W(p0.x, LOW, p0.y), W(p1.x, LOW, p1.y), W(p1.x, LOW + 0.13, p1.y), W(p0.x, LOW + 0.13, p0.y), W(n.x, 0, n.y))
-			# a square of it, the middle driven up from below
-			var y := LOW + 0.13
-			var s := 0.36
-			var inn := rect(c.x - s, c.y - s, c.x + s, c.y + s)
-			k.flat("gold3", inn, y + 0.10, false)
-			for q in 4:
-				var p0 := b[q]
-				var p1 := b[(q + 1) % 4]
-				var q0 := inn[q]
-				var q1 := inn[(q + 1) % 4]
-				var n := (c - (p0 + p1) * 0.5).normalized()
-				k.quad("gold3", W(p0.x, y, p0.y), W(p1.x, y, p1.y), W(q1.x, y + 0.10, q1.y), W(q0.x, y + 0.10, q0.y), W(n.x * 0.16, -1.0, n.y * 0.16).normalized())
+				k.quad("n.lac", W(p0.x, y, p0.y), W(p1.x, y, p1.y), W(p1.x, y + 0.13, p1.y), W(p0.x, y + 0.13, p0.y), W(n.x, 0, n.y))
+			if gone:      # a square nobody has filled again: boards, a thread of gilt along its edge, a hook
+				k.flat("n.plank", b, y + 0.13, false)
+				k.band("n.giltb", rect(x0 + e - 0.014, z0 + e - 0.014, x0 + G - e + 0.014, z0 + G - e + 0.014), b, y - 0.003, false)
+				k.put("hook3", k.at(W(c.x, y, c.y), i * 1.3 + j))
+				continue
+			k.flat("gold3", b, y + 0.13, false)
 			k.put("bowl3", k.at(W(c.x, LOW - DROP, c.y), i * 1.3 + j))
 			k.put(O.flame(k, 0.052, 0.13), k.at(W(c.x, LOW - DROP + 0.004, c.y), i * 2.1 + j * 0.7))
 	for i in 9:
 		for j in 9:
 			var p := V(-HALF + G * (i + 1), -HALF + G * (j + 1))
-			if p.x > float(MID[0]) + 0.1 and p.x < float(MID[2]) - 0.1 and p.y > float(MID[1]) + 0.1 and p.y < float(MID[3]) - 0.1:
+			if p.x > float(PIT[0]) + 0.1 and p.x < float(PIT[2]) - 0.1 and p.y > float(PIT[1]) + 0.1 and p.y < float(PIT[3]) - 0.1:
 				continue
 			k.put("stud3", k.at(W(p.x, LOW, p.y)))
-	# over the balance it is black, and higher, and has a slot in it with another colour of light
-	var m := rect(MID[0], MID[1], MID[2], MID[3])
+	# where it stops, a lip of gilt, and black boards going up from it, with a post at every square that is missing
+	var m := rect(PIT[0], PIT[1], PIT[2], PIT[3])
+	k.sweep("n.giltb", PackedVector2Array([m[0], m[3], m[2], m[1]]), PackedVector2Array([V(0.0, -0.06), V(0.03, -0.05), V(0.03, 0.03), V(0.0, 0.07), V(-0.05, 0.05), V(-0.05, -0.02), V(0.0, -0.06)]), LOW, {"closed": true})
 	for q in 4:
 		var p0 := m[q]
 		var p1 := m[(q + 1) % 4]
-		var n := (V(0.0, 1.02) - (p0 + p1) * 0.5)
-		n = V(signf(n.x), 0.0) if absf(p0.x - p1.x) < 0.01 else V(0.0, signf(n.y))
-		k.quad("n.lac", W(p0.x, LOW, p0.y), W(p1.x, LOW, p1.y), W(p1.x, H, p1.y), W(p0.x, H, p0.y), W(n.x, 0, n.y))
-	k.sweep("n.giltb", PackedVector2Array([m[0], m[3], m[2], m[1]]), PackedVector2Array([V(0.0, -0.06), V(0.03, -0.05), V(0.03, 0.03), V(0.0, 0.07), V(-0.05, 0.05), V(-0.05, -0.02), V(0.0, -0.06)]), LOW, {"closed": true})
-	for q: PackedVector2Array in around(rect(MID[0], MID[1], MID[2], MID[3])):
-		k.flat("n.plank", q, H, false)
-	var edge := outline()
-	for q in edge.size():
-		var p0 := edge[q]
-		var p1 := edge[(q + 1) % edge.size()]
-		var d := (p1 - p0).normalized()
-		var n := V(-d.y, d.x)      # (into the hole)
-		k.panel("k.green", W(p0.x, TOP - 0.002, p0.y), W(p1.x, TOP - 0.002, p1.y), W(p1.x, H, p1.y), W(p0.x, H, p0.y), W(n.x, 0, n.y))
-	var wire := PackedVector3Array()
-	for q in edge.size() + 1:
-		wire.append(W(edge[q % edge.size()].x, H, edge[q % edge.size()].y))
-	k.tube("n.gilt", wire, 0.014, 6)
+		var L := p0.distance_to(p1)
+		_side(k, "n.lac", p0, p1, LOW, H, Vector2.ZERO)
+		var n := -((p0 + p1) * 0.5).normalized()
+		k.push(Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)), W((p0.x + p1.x) * 0.5, 0, (p0.y + p1.y) * 0.5)))      # (+z into the well)
+		var c := roundi(L / G)
+		for j in range(1, c):
+			var x := -L * 0.5 + G * j
+			k.bx("n.lac", x - 0.05, LOW + 0.07, 0.0, x + 0.05, H - 0.12, 0.05, 0.0, "nb")
+			k.bx("n.giltb", x - 0.009, LOW + 0.07, 0.05, x + 0.009, H - 0.12, 0.054, 0.0, "nb")
+		k.bx("n.lac", -L * 0.5, H - 0.12, 0.0, L * 0.5, H - 0.002, 0.07, 0.0, "nt")
+		k.bx("n.giltb", -L * 0.5, H - 0.135, 0.0, L * 0.5, H - 0.12, 0.055, 0.0, "nt")
+		k.pop()
+	_well(k)
 
 
-## the hole through the floor above: its edge (the hole on the left of whoever walks along it), and what is left of a rectangle round it
-static func outline() -> PackedVector2Array:
+static func _side(k: Kit, key: String, p0: Vector2, p1: Vector2, y0: float, y1: float, to: Vector2) -> void:      # an upright strip from p0 to p1 that looks toward `to`
+	var d := (p1 - p0).normalized()
+	var n := V(-d.y, d.x)
+	if n.dot(to - p0) < 0.0:
+		n = -n
+	k.quad(key, W(p0.x, y0, p0.y), W(p1.x, y0, p1.y), W(p1.x, y1, p1.y), W(p0.x, y1, p0.y), W(n.x, 0, n.y))
+
+
+## THE WAY OUT, seen from below: plain boards; in them, right over the pan that waits, a clean rectangle with a lamp's length of the garden's green behind its lip; a step
+## higher a black ring, and in the ring the hole itself. The slot for the beam and the other pan's hole are black: nothing up there is green that is not the way
+static func _well(k: Kit) -> void:
 	var a: float = PANH[0]
 	var b: float = PANH[1]
 	var w: float = PANH[2]
-	return PackedVector2Array([V(-b, -w), V(-a, -w), V(-a, -SLOT), V(a, -SLOT), V(a, -w), V(b, -w), V(b, w), V(a, w), V(a, SLOT), V(-a, SLOT), V(-a, w), V(-b, w)])
+	var x0: float = PIT[0]
+	var x1: float = PIT[2]
+	var wx0: float = WELL[0]
+	var wz0: float = WELL[1]
+	var wx1: float = WELL[2]
+	var wz1: float = WELL[3]
+	var c := 0.20      # (how deep the lamps stand behind the lip)
+	for q: PackedVector2Array in [rect(x0, -G, -b, G), rect(-b, -G, -a, -w), rect(-b, w, -a, G), rect(-a, -G, wx0, -SLOT), rect(-a, SLOT, wx0, G), rect(wx0, -G, wx1, wz0), rect(wx0, wz1, wx1, G), rect(wx1, -G, x1, G)]:
+		k.flat("n.lac", q, H, false)
+	var cx := (a + b) * 0.5
+	var mid := V(cx, 0.0)
+	# the ring, washed by what is behind the lip
+	for q: PackedVector2Array in [rect(wx0 - c, wz0 - c, a, -SLOT), rect(wx0 - c, SLOT, a, wz1 + c), rect(a, wz0 - c, b, -w), rect(a, w, b, wz1 + c), rect(b, wz0 - c, wx1 + c, wz1 + c)]:
+		k.flat("n.lac", q, RING, false)
+	var o := rect(wx0 - c, wz0 - c, wx1 + c, wz1 + c)
+	var far := rect(a - 0.06, -w - 0.06, b + 0.06, w + 0.06)
+	for q in 4:
+		var p0 := o[q]
+		var p1 := o[(q + 1) % 4]
+		var f0 := far[q]
+		var f1 := far[(q + 1) % 4]
+		var n := (mid - (p0 + p1) * 0.5).normalized()
+		n = V(signf(n.x), 0.0) if absf(p0.x - p1.x) < 0.01 else V(0.0, signf(n.y))
+		var N := W(n.x, 0, n.y)
+		if q == 3:      # (its west side has the slot through it)
+			for s: float in [-1.0, 1.0]:
+				var e0 := V(p0.x, s * (SLOT + 0.004))
+				var e1 := V(p0.x, s * absf(p0.y))
+				var g0 := V(f0.x, s * (SLOT + 0.004))
+				var g1 := V(f0.x, s * absf(f0.y))
+				k.panel("k.green3", W(e0.x, H + 0.03, e0.y), W(e1.x, H + 0.03, e1.y), W(e1.x, RING, e1.y), W(e0.x, RING, e0.y), N)
+				k.panel("k.green3", W(e0.x, RING - 0.003, e0.y), W(e1.x, RING - 0.003, e1.y), W(g1.x, RING - 0.003, g1.y), W(g0.x, RING - 0.003, g0.y), Vector3.DOWN)
+			continue
+		k.panel("k.green3", W(p0.x, H + 0.03, p0.y), W(p1.x, H + 0.03, p1.y), W(p1.x, RING, p1.y), W(p0.x, RING, p0.y), N)
+		k.panel("k.green3", W(p0.x, RING - 0.003, p0.y), W(p1.x, RING - 0.003, p1.y), W(f1.x, RING - 0.003, f1.y), W(f0.x, RING - 0.003, f0.y), Vector3.DOWN)
+	# the lip
+	for q: Array in [[wx0 - 0.03, wz0 - 0.03, wx1 + 0.03, wz0], [wx0 - 0.03, wz1, wx1 + 0.03, wz1 + 0.03], [wx1, wz0, wx1 + 0.03, wz1], [wx0 - 0.03, wz0, wx0, -SLOT], [wx0 - 0.03, SLOT, wx0, wz1]]:
+		k.bx("n.giltb", q[0], H - 0.045, q[1], q[2], H + 0.075, q[3], 0.0, "")
+	for q: PackedVector2Array in [rect(wx0 - c, wz0 - c, wx1 + c, wz0), rect(wx0 - c, wz1, wx1 + c, wz1 + c), rect(wx1, wz0, wx1 + c, wz1), rect(wx0 - c, wz0, wx0, -SLOT), rect(wx0 - c, SLOT, wx0, wz1)]:
+		k.flat("n.lac", q, H + 0.028)
+	# the hole's own sides, the slot's, the other hole's: black, an edge of gilt below
+	for q: Array in [[a, -SLOT, a, -w], [a, -w, b, -w], [b, -w, b, w], [b, w, a, w], [a, w, a, SLOT]]:
+		_side(k, "n.lac", V(q[0], q[1]), V(q[2], q[3]), RING, TOP, V(cx, 0))
+	for s: float in [-1.0, 1.0]:
+		_side(k, "n.lac", V(wx0 - c, s * SLOT), V(a, s * SLOT), RING, TOP, V(0, 0))
+		_side(k, "n.lac", V(wx0 - c, s * SLOT), V(wx0, s * SLOT), H, H + 0.03, V(0, 0))
+		_side(k, "n.lac", V(-a, s * SLOT), V(wx0 - c, s * SLOT), H, TOP, V(0, 0))
+	for q: Array in [[-a, -SLOT, -a, -w], [-a, -w, -b, -w], [-b, -w, -b, w], [-b, w, -a, w], [-a, w, -a, SLOT]]:
+		_side(k, "n.lac", V(q[0], q[1]), V(q[2], q[3]), H, TOP, V(-cx, 0))
+	k.tube("n.giltb", PackedVector3Array([W(a, RING, -SLOT), W(a, RING, -w), W(b, RING, -w), W(b, RING, w), W(a, RING, w), W(a, RING, SLOT)]), 0.012, 6)
+	k.tube("n.giltb", PackedVector3Array([W(wx0 - 0.03, H, -SLOT), W(-a, H, -SLOT), W(-a, H, -w), W(-b, H, -w), W(-b, H, w), W(-a, H, w), W(-a, H, SLOT), W(wx0 - 0.03, H, SLOT)]), 0.012, 6)
 
 
+## what is left of a rectangle round the balance's slot and its two holes: the floor of the storey above (bn_z_s4.gd)
 static func around(r: PackedVector2Array) -> Array:
 	var a: float = PANH[0]
 	var b: float = PANH[1]
@@ -331,12 +409,18 @@ static func _bars(k: Kit, a: Vector2, b: Vector2, h: float, o := {}) -> void:
 				next.append(V(q.y, r.y))
 		runs = next
 	for r: Vector2 in runs:
-		for y: float in [0.03, 1.60, h - 0.10]:
+		for y: float in ([0.03, 1.60, h - 0.10] if h > 2.0 else [0.03, h - 0.10]):
 			k.bx("n.iron", r.x, y, -0.017, r.y, y + 0.042, 0.017, 0.004, "ew")
-		for x: float in [r.x, r.y]:
+		var posts: Array = [r.x, r.y]
+		if h < 2.0:      # (those one looks over: a gilt line on their rail, and a post to every square)
+			k.bx("n.giltb", r.x, h - 0.056, -0.020, r.y, h - 0.044, 0.020, 0.0, "ew")
+			var m := roundi((r.y - r.x) / G)
+			for j in range(1, m):
+				posts.append(lerpf(r.x, r.y, j / float(m)))
+		for x: float in posts:
 			k.bx("n.iron", x - 0.032, 0.0, -0.032, x + 0.032, h + 0.04, 0.032, 0.006, "b")
 			k.ball("n.gilt", W(x, h + 0.085, 0), 0.048, 10)
-		k.sol_box(r.x, 0.0, -0.035, r.y, h, 0.035)
+		k.sol_box(r.x, 0.0, -0.035, r.y, maxf(h, 1.14), 0.035)
 	k.pop()
 
 
@@ -438,18 +522,18 @@ static func _booths(z: Node3D, k: Kit) -> void:
 		k.bx("n.lac", -1.40, 0.92, 0.0, 1.40, 1.0, 0.34, 0.010, "n")
 		if j != 3:
 			for c in 7:
-				for r in 6:
+				for r in 5:
 					var x := -1.20 + 0.40 * c
 					var y := 1.0 + 0.35 * r
 					if P.h1(c * 7 + r * 31, j) < 0.86:
 						k.put(_roll(k, int(P.h1(c * 5 + r * 3, j + 4) * 4.0)), k.at(W(x, y + 0.012, 0.0)))
 			for c in 8:
-				k.bx("n.lac", -1.40 + 0.40 * c - 0.012, 1.0, 0.0, -1.40 + 0.40 * c + 0.012, 3.10, 0.32, 0.0, "nb")
-			for r in 7:
+				k.bx("n.lac", -1.40 + 0.40 * c - 0.012, 1.0, 0.0, -1.40 + 0.40 * c + 0.012, 2.75, 0.32, 0.0, "nb")
+			for r in 6:
 				k.bx("n.lac", -1.40, 1.0 + 0.35 * r - 0.010, 0.0, 1.40, 1.0 + 0.35 * r + 0.010, 0.318, 0.0, "n")
 		else:
 			k.push(k.at(W(0, 1.02, 0.02)))
-			R.tallies(k, 2.5, 2.05)
+			R.tallies(k, 2.5, 1.72)
 			k.pop()
 		# his place: a seat and a low desk
 		k.put(P.seat(k, "c.black"), k.at(W(0, 0.262, 0.95)))
@@ -606,7 +690,7 @@ static func _funnel(z: Node3D, k: Kit) -> void:
 	var deep := func(r: float) -> float: return 1.02 - 0.030 / maxf(r, 0.055)      # (the brass, by how far out)
 	k.push(k.at(c))
 	k.prism("n.lac", PackedVector2Array([V(-0.42, -0.42), V(0.42, -0.42), V(0.42, 0.42), V(-0.42, 0.42)]), 0.0, 0.12, {})
-	k.lathe("n.lac", PackedVector2Array([V(0.30, 0.12), V(0.26, 0.20), V(0.20, 0.36), V(0.24, 0.62), V(0.50, 0.88), V(0.66, 0.96), V(0.67, 1.03), V(0.645, 1.045), V(0.62, 1.03)]), 28)
+	k.lathe("n.lac", PackedVector2Array([V(0.30, 0.12), V(0.26, 0.20), V(0.20, 0.36), V(0.24, 0.62), V(0.50, 0.88), V(0.66, 0.96), V(0.67, 1.03), V(0.645, 1.045), V(0.62, 1.03), V(0.621, 0.972)]), 28)
 	k.lathe("n.gilt", PackedVector2Array([V(0.672, 0.985), V(0.680, 0.995), V(0.672, 1.005)]), 28)
 	var prof := PackedVector2Array()
 	for j in 19:
@@ -676,6 +760,9 @@ static func _pledges(k: Kit) -> void:
 		for y: float in [0.55, 1.22, 1.90, 2.58]:
 			k.bx("n.lac", 0.0, y, 0.0, L, y + 0.04, 0.68, 0.006, "n")
 			k.bx("n.giltb", 0.0, y + 0.012, 0.68, L, y + 0.022, 0.683, 0.0, "n")
+		for e: Array in [[-0.025, -0.029], [L + 0.025, L + 0.029]]:      # (its two ends are seen as well: a field of black with a thread round it, not a gap in the wall)
+			for t: Array in [[0.05, 0.06, 0.062, 2.52], [0.598, 0.06, 0.610, 2.52], [0.062, 0.06, 0.598, 0.072], [0.062, 2.508, 0.598, 2.52], [0.062, 1.20, 0.598, 1.212]]:
+				k.bx("n.giltb", minf(e[0], e[1]), t[1], t[0], maxf(e[0], e[1]), t[3], t[2], 0.0, "")
 		k.sol_box(0.0, 0.0, 0.0, L, 2.6, 0.62)
 		k.pop()
 	# shelves' tops: 0.59, 1.26, 1.94, 2.62; a tag on everything
@@ -752,11 +839,12 @@ static func _pledges(k: Kit) -> void:
 	k.tube("n.gilt", PackedVector3Array([W(-0.16, 0.15, 0.0), W(0.16, 0.15, 0.0)]), 0.004, 5)
 	k.pop()
 	tagged.call(-9.52, 1.93, 3.98)
-	for j in 5:      # carpets, rolled, on the top of all
+	for j in 5:      # carpets, rolled: three on the top of all, and two stood in the corner like people who have been told to wait
 		var r := 0.105 + 0.02 * P.h1(j, 5)
-		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), W(-9.95 + 0.23 * (j % 3) + 0.11 * (j / 3), 2.62 + 0.105 + 0.19 * (j / 3), -4.4 + 0.1 * sin(j * 2.0))))
+		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), W(-9.95 + 0.25 * j, 2.62 + r, -4.4 + 0.1 * sin(j * 2.0))) if j < 3 else Transform3D(Basis(Vector3.BACK, 0.05 + 0.03 * (j - 3)), W(-10.0 + 0.02 * (j - 3), 0.0, 5.86 + 0.27 * (j - 3))))
 		k.lathe(["c.rug", "c.rugt", "c.khal", "c.stripe", "c.horn"][j], PackedVector2Array([V(0.0, 0.0), V(r, 0.0), V(r, 1.9), V(0.0, 1.9)]), 14)
 		k.pop()
+	k.sol_box(-HALF, 0.0, 5.70, -9.78, 1.9, 6.28)
 	for j in 6:      # hats, one in the other
 		k.push(Transform3D(Basis(Vector3.BACK, 0.04 * sin(j * 2.0)), W(-9.76, 1.262 + 0.030 * j, 3.72)))
 		k.lathe(["c.black", "c.wool", "c.blue", "c.crimson", "c.gold", "c.fur"][j], PackedVector2Array([V(0.125, 0.0), V(0.130, 0.03), V(0.105, 0.12), V(0.0, 0.15)]), 16)
@@ -768,7 +856,12 @@ static func _pledges(k: Kit) -> void:
 static func _shrine(z: Node3D, k: Kit) -> void:
 	var m: RefCounted = z.get("mats")
 	k.push(k.at(W(-HALF, 0, 0), PI * 0.5))
-	O.niche(k, 2.3, 3.4, 0.95, {"back": "l.gold", "side": "n.lac", "steps": 5, "rise": 0.9})
+	O.niche(k, 2.3, 2.84, 0.95, {"back": "l.gold4", "side": "n.lac", "steps": 5, "rise": 0.62})
+	for s: float in [-1.0, 1.0]:      # (the seam between the hole and the wall: a strip over it)
+		k.bx("n.lac", s * 1.185 - 0.045, 0.0, 0.0, s * 1.185 + 0.045, LOW - 0.003, 0.06, 0.0, "nbt")
+		k.bx("n.giltb", s * 1.150 - 0.013, 0.30, 0.0, s * 1.150 + 0.013, 2.84, 0.064, 0.0, "nb")
+	k.bx("n.lac", -1.14, 2.84, 0.0, 1.14, LOW - 0.003, 0.06, 0.0, "ntew")
+	k.bx("n.giltb", -1.14, 2.842, 0.0, 1.14, 2.860, 0.064, 0.0, "nt")
 	k.sb("n.bas", -1.15, 0.0, -0.95, 1.15, 0.30, 0.36, 0.02, "nb")
 	k.push(k.at(W(0, 0.30, -0.18)))
 	k.sb("n.lac", -0.80, 0.0, -0.26, 0.80, 0.68, 0.26, 0.012, "b")
@@ -779,10 +872,10 @@ static func _shrine(z: Node3D, k: Kit) -> void:
 	for j in 8:
 		k.put(P.coins(k, 0.06 + 0.008 * j, 0.03 + 0.008 * j), k.at(W(-0.70 + 0.19 * j, 1.017, -0.16 + 0.05 * (j % 2)), j * 0.9))
 	O.light_butter(k, W(-0.62, 1.017, 0.04), 0.0, 1.0)
-	k.tube("n.iron", PackedVector3Array([W(0, 1.03, -0.58), W(0, 2.2, -0.60)]), 0.020, 8)
-	k.put(Masks.mask(k, m, "creditor", 0.42), k.at(W(0, 2.32, -0.44)))
+	k.tube("n.iron", PackedVector3Array([W(0, 1.03, -0.58), W(0, 1.88, -0.60)]), 0.020, 8)
+	k.put(Masks.mask(k, m, "creditor", 0.42), k.at(W(0, 1.98, -0.44)))
 	k.pop()
-	z.call("spot", W(-8.0, 1.15, 0.9), W(-HALF - 0.44, 2.38, 0.0), Color(1.0, 0.80, 0.54), 5.0, 4.6, 36.0, {"shadow": true, "att": 0.7, "fog": 0.12, "spec": 0.0, "edge": 0.7})
+	z.call("spot", W(-8.0, 1.15, 0.9), W(-HALF - 0.44, 2.04, 0.0), Color(1.0, 0.80, 0.54), 5.0, 4.6, 36.0, {"shadow": true, "att": 0.7, "fog": 0.12, "spec": 0.0, "edge": 0.7})
 
 
 # ------------------------------------------------------------------ the Purse, who is not seen
@@ -797,13 +890,13 @@ static func _purse(z: Node3D, k: Kit) -> void:
 	k.sol_hull(PackedVector3Array([W(-5.4, 0.0, 7.14), W(-3.8, 0.0, 7.14), W(-5.4, 0.45, 8.04), W(-3.8, 0.45, 8.04), W(-5.4, 0.45, 8.14), W(-3.8, 0.45, 8.14), W(-5.4, 0.0, 8.14), W(-3.8, 0.0, 8.14)]))      # (for the feet)
 	# four black posts, a stepped lintel, and between them a veil in two halves that do not quite meet
 	for x: float in [x0 + 0.08, -5.55, -3.65, x1 - 0.08]:
-		k.bx("n.lac", x - 0.07, 0.45, 8.12, x + 0.07, 2.86, 8.26, 0.012, "b")
-		k.bx("n.gilt", x - 0.075, 2.30, 8.115, x + 0.075, 2.36, 8.265, 0.004)
-	k.bx("n.lac", x0 - 0.05, 2.86, 8.06, x1 + 0.05, 3.06, 8.32, 0.014, "")
-	k.bx("n.giltb", x0 - 0.05, 2.90, 8.055, x1 + 0.05, 2.915, 8.06, 0.0, "s")
-	O.valance(k, "c.gold", x0 + 0.08, x1 - 0.08, 2.86, 0.30, 8.10)
+		k.bx("n.lac", x - 0.07, 0.45, 8.12, x + 0.07, 2.62, 8.26, 0.012, "b")
+		k.bx("n.gilt", x - 0.075, 2.10, 8.115, x + 0.075, 2.16, 8.265, 0.004)
+	k.bx("n.lac", x0 - 0.05, 2.62, 8.06, x1 + 0.05, 2.80, 8.32, 0.014, "")
+	k.bx("n.giltb", x0 - 0.05, 2.66, 8.055, x1 + 0.05, 2.675, 8.06, 0.0, "s")
+	O.valance(k, "c.gold", x0 + 0.08, x1 - 0.08, 2.62, 0.30, 8.10)
 	for q: Array in [[-6.50, false], [-5.07, true], [-4.12, true], [-2.70, false]]:
-		k.put(P.width(k, "veil3n" if q[1] else "veil3", "h.veil3n" if q[1] else "h.veil3", 0.92 if q[1] else 1.90, 2.40, 2.0 if q[1] else 4.0, 0.7), k.at(W(q[0], 2.86, 8.20 + (0.02 if q[1] else 0.0))))
+		k.put(P.width(k, "veil3n" if q[1] else "veil3", "h.veil3n" if q[1] else "h.veil3", 0.92 if q[1] else 1.90, 2.16, 2.0 if q[1] else 4.0, 0.7), k.at(W(q[0], 2.62, 8.20 + (0.02 if q[1] else 0.0))))
 	# who sits there with his back to the lamp and holds a coin up to it: a coat, a turban, and an arm (whether there is anybody in them is another matter)
 	k.put(k.stands(P.cloak(k, 2, "c.black")), Transform3D(Basis(Vector3.UP, PI - 0.25) * Basis.IDENTITY.scaled(W(1.32, 0.98, 1.10)), W(-4.62, 0.60, 9.08)))
 	var tb := k.part("purse_hat", 0.0)
@@ -838,11 +931,11 @@ static func _purse(z: Node3D, k: Kit) -> void:
 	k.pop()
 	k.put(P.chest(k, 0.70, 0.44, 0.42, "l.gold"), k.at(W(-6.55, 0.45, 9.75), PI))
 	k.put(P.coins(k, 0.24, 0.08), k.at(W(-3.1, 0.452, 9.5)))
-	k.put(P.cloak(k, 0, "c.black"), k.at(W(-2.45, 1.95, HALF - 0.06), PI))
+	k.put(P.cloak(k, 0, "c.black"), k.at(W(-2.45, 1.82, HALF - 0.06), PI))
 	O.light_butter(k, W(-4.16, 0.775, 8.86), 0.0, 1.2)
 	z.call("spot", W(-4.52, 1.12, 10.08), W(-4.58, 1.62, 8.2), Color(1.0, 0.86, 0.66), 7.5, 4.8, 58.0, {"shadow": true, "casts": Kit.STANDS, "att": 0.35, "fog": 0.05, "spec": 0.0, "edge": 0.55, "bias": 0.02})
 	z.call("omni", W(-4.16, 1.15, 9.05), WARM, 0.55, 2.6, {"fog": 0.1, "spec": 0.1, "att": 1.0})
-	k.sol_box(x0, 0.45, 8.10, x1, 2.8, 8.24)      # (nobody goes in to him: not even between the two halves)
+	k.sol_box(x0, 0.45, 8.10, x1, 2.7, 8.24)      # (nobody goes in to him: not even between the two halves)
 	var host: Node = z.get("host")
 	z.call("use", W(-4.6, 1.55, 8.05), "Draw the veil aside", func(_c: Dictionary) -> bool:
 		host.call("sound", "cloth", z.transform * W(-4.6, 1.5, 8.2), 0.6)
@@ -851,7 +944,7 @@ static func _purse(z: Node3D, k: Kit) -> void:
 			return true
 		host.call("set_flag", "veil.hand")
 		host.call("toast", "The Purse", "Somebody takes the edge of it out of your fingers from the other side, and puts it back where it was. Not roughly.\n\nThe hand with the coin has not moved. So there are two of them in there; or there is one, and he has three hands.", 9.0)
-		return true, {"kind": "use", "reach": 1.5, "first": 0.5, "id": "veil.hand", "sub": "Two widths of silk that do not quite meet", "name": "The Purse", "box": [-5.54, 0.44, 8.14, -3.65, 2.90, 8.32]})
+		return true, {"kind": "use", "reach": 1.5, "first": 0.5, "id": "veil.hand", "sub": "Two widths of silk that do not quite meet", "name": "The Purse", "box": [-5.54, 0.44, 8.14, -3.65, 2.66, 8.32]})
 
 
 # ------------------------------------------------------------------ the strongroom
@@ -931,57 +1024,92 @@ static func _place(z: Node3D, k: Kit) -> void:
 	var z0: float = MID[1]
 	var x1: float = MID[2]
 	var z1: float = MID[3]
-	_bars(k, V(x0, z0), V(x1, z0), TALL)
-	_bars(k, V(x0, z0), V(x0, z1), TALL)
-	_bars(k, V(x1, z0), V(x1, z1), TALL)
-	_bars(k, V(x0, z1), V(x1, z1), TALL, {"doors": [V(3.42 - 1.15 - x0, 3.42 + 1.15 - x0)]})
-	# a round of white stone under each pan, one step up; and a line of brass from the gate to the one
+	var g0: float = GATE[0]
+	var g1: float = GATE[1]
+	var pw := 0.50
+	_bars(k, V(x0, z0), V(x1, z0), WAIST)
+	_bars(k, V(x0, z0), V(x0, z1), WAIST)
+	_bars(k, V(x1, z0), V(x1, z1), WAIST)
+	_bars(k, V(x0, z1), V(g0 - pw, z1), WAIST)
+	_bars(k, V(g1 + pw, z1), V(x1, z1), WAIST)
+	# a ring of gilt in the floor under each pan, and a line of it from the gate to the one that waits
 	for s: float in [-1.0, 1.0]:
-		k.push(k.at(W(s * 3.42, 0, 0)))
-		k.lathe("n.gilt", PackedVector2Array([V(1.16, 0.0), V(1.16, 0.004), V(1.10, 0.0045), V(1.10, 0.0)]), 40)
+		k.push(k.at(W(s * PANX, 0, 0)))
+		k.lathe("n.giltb", PackedVector2Array([V(PR + 0.16, 0.0), V(PR + 0.16, 0.004), V(PR + 0.10, 0.0045), V(PR + 0.10, 0.0)]), 48)
 		k.pop()
-	k.bx("n.gilt", 3.40, 0.0, 1.16, 3.44, 0.004, z1, 0.0, "b")
-	# the thread's hook, on a board beside the gate
-	k.sb("n.lac", 1.62, 0.0, z1 - 0.07, 2.20, 1.92, z1 + 0.07, 0.012, "b")
-	P.hook(z, k, W(1.91, 1.45, z1 + 0.072), 0.0, "gold", "Behind the bars somebody closes a book. “He is with us,” he says, “or he is lighter than he looks.”")
-	k.sb("n.lac", 4.62, 0.0, z1 - 0.07, 5.20, 1.92, z1 + 0.07, 0.012, "b")
-	k.push(k.at(W(4.91, 1.45, z1 + 0.07)))
-	_six(k, 0.034)
+	k.bx("n.giltb", PANX - 0.02, 0.0, 1.56, PANX + 0.02, 0.004, z1, 0.0, "b")
+	# ... and a step before it: one gets up into it as one gets up on a mule
+	k.push(k.at(W(PANX, 0, 1.345)))
+	k.sb("n.lac", -0.55, 0.02, -0.175, 0.55, 0.12, 0.175, 0.012, "b")
+	k.bx("n.giltb", -0.553, 0.088, -0.178, 0.553, 0.098, 0.178, 0.0, "tb")
+	for s: float in [-1.0, 1.0]:
+		k.bx("n.lac", s * 0.46 - 0.05, 0.0, -0.15, s * 0.46 + 0.05, 0.02, 0.15, 0.0, "tb")
+	k.pop()
+	# two piers with a bowl of fire on each: whoever comes up out of the library sees over all the bars that this is where one goes in
+	for s: float in [-1.0, 1.0]:
+		k.push(k.at(W((g0 + g1) * 0.5 + s * ((g1 - g0) * 0.5 + pw * 0.5), 0, z1)))
+		k.bx("n.bas", -0.29, 0.0, -0.19, 0.29, 0.16, 0.19, 0.016, "b")
+		k.sb("n.lac", -0.25, 0.0, -0.15, 0.25, 1.86, 0.15, 0.012, "b")
+		for y: float in [0.24, 1.80]:
+			k.bx("n.giltb", -0.254, y, -0.154, 0.254, y + 0.014, 0.154, 0.0, "tb")
+		k.bx("n.lac", -0.29, 1.86, -0.19, 0.29, 1.92, 0.19, 0.012, "")
+		k.bx("n.giltb", -0.293, 1.884, -0.193, 0.293, 1.898, 0.193, 0.0, "tb")
+		k.lathe("n.iron2", PackedVector2Array([V(0.10, 1.92), V(0.07, 1.95), V(0.09, 1.975), V(0.165, 2.02), V(0.200, 2.075), V(0.192, 2.078), V(0.155, 2.035), V(0.0, 2.015)]), 24)
+		k.lathe("n.gilt", PackedVector2Array([V(0.194, 2.072), V(0.206, 2.076), V(0.194, 2.083)]), 24)
+		k.lathe("g.oil", PackedVector2Array([V(0.176, 2.055), V(0.0, 2.058)]), 20)
+		for j in 3:
+			var a := TAU * j / 3.0 + s
+			k.put(O.flame(k, 0.085, 0.24 - 0.04 * j), k.at(W(cos(a) * 0.055, 2.05, sin(a) * 0.055), a * 1.7))
+		k.pop()
+	# the thread's hook on the one, on the other the house's sign
+	P.hook(z, k, W(g0 - pw * 0.5, 1.45, z1 + 0.152), 0.0, "gold", "Behind the bars somebody closes a book. “He is with us,” he says, “or he is lighter than he looks.”")
+	k.push(k.at(W(g1 + pw * 0.5, 1.45, z1 + 0.15)))
+	_six(k, 0.030)
 	k.pop()
 
 
 # ------------------------------------------------------------------ the balance
-static func _pan(q: Kit, gold: bool) -> void:
-	q.lathe("n.iron2", PackedVector2Array([V(0.0, -0.060), V(0.78, -0.050), V(0.965, 0.070), V(0.965, 0.095), V(0.925, 0.092), V(0.80, 0.004), V(0.0, 0.0)]), 48)
-	q.lathe("n.gilt", PackedVector2Array([V(0.950, 0.093), V(0.985, 0.090), V(0.985, 0.112), V(0.950, 0.112), V(0.950, 0.093)]), 48)
-	q.lathe("c.gold" if not gold else "c.black", PackedVector2Array([V(0.66, 0.004), V(0.655, 0.012), V(0.0, 0.0125)]), 36)
-	q.sol_cyl(W(0, -0.05, 0), 0.90, 0.055)
+static func _pan(q: Kit, waits: bool) -> void:
+	q.lathe("n.iron2", PackedVector2Array([V(0.0, -0.060), V(PR - 0.20, -0.050), V(PR - 0.015, 0.070), V(PR - 0.015, 0.095), V(PR - 0.055, 0.092), V(PR - 0.18, 0.004), V(0.0, 0.0)]), 56)
+	q.lathe("n.giltb", PackedVector2Array([V(PR - 0.050, 0.092), V(PR - 0.004, 0.086), V(PR + 0.010, 0.102), V(PR - 0.004, 0.120), V(PR - 0.050, 0.114), V(PR - 0.050, 0.092)]), 56)
+	# what one stands on in the one: a round cut out of a hall's red runner, worn through where the feet come. In the other there is only black felt
+	q.flat("c.rugn" if waits else "c.black", _disc(PR - 0.28), 0.012)
+	q.lathe("c.black", PackedVector2Array([V(PR - 0.235, 0.003), V(PR - 0.24, 0.015), V(PR - 0.282, 0.0145)]), 48)
+	q.sol_cyl(W(0, -0.05, 0), PR - 0.07, 0.055)
 	if not q.has_part("link3"):
 		var p := q.part("link3", 0.0)
 		var pts := PackedVector3Array()
 		for j in 9:
 			var a := TAU * j / 8.0
-			pts.append(W(cos(a) * 0.013, sin(a) * 0.030, 0))
-		p.tube("n.iron", pts, 0.0046, 5)
-	var ring := PackedVector3Array()
-	for j in 33:
-		var a := TAU * j / 32.0
-		ring.append(W(cos(a) * 0.55, 2.02, sin(a) * 0.55))
-	q.tube("n.gilt", ring, 0.013, 7)
-	for j in 3:
-		var a := -PI * 0.5 + TAU * j / 3.0      # (the gap between two of them looks south, to whoever gets in)
-		var d := W(cos(a), 0, sin(a))
-		for e: Array in [[d * 0.955 + W(0, 0.11, 0), d * 0.55 + W(0, 2.02, 0)], [d * 0.55 + W(0, 2.02, 0), W(0, HANG - 0.09, 0)]]:
-			var p0: Vector3 = e[0]
-			var p1: Vector3 = e[1]
-			var n := int(p0.distance_to(p1) / 0.049)
-			var up := (p1 - p0).normalized()
-			var side := up.cross(Vector3.BACK if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
+			pts.append(W(cos(a) * 0.015, sin(a) * 0.034, 0))
+		p.tube("n.giltb", pts, 0.0062, 5)
+	# four chains, upright, from a square of bars: a gap a metre wide on every side of it, and two threads of gold with nothing between them for whoever stands in the garden
+	var fy := 1.90
+	var fx := 0.50
+	var fz := 0.80
+	for s: float in [-1.0, 1.0]:
+		q.tube("n.giltb", PackedVector3Array([W(-fx, fy, s * fz), W(fx, fy, s * fz)]), 0.016, 7, true)
+		q.tube("n.giltb", PackedVector3Array([W(s * fx, fy, -fz), W(s * fx, fy, fz)]), 0.016, 7, true)
+		for e: float in [-1.0, 1.0]:
+			var c := W(s * fx, fy, e * fz)
+			var rim := W(s * fx, 0, e * fz).normalized() * (PR - 0.02) + W(0, 0.115, 0)
+			var n := int(c.distance_to(rim) / 0.056)
+			var up := (c - rim).normalized()
+			var side := up.cross(Vector3.BACK).normalized()
 			for i in n:
-				q.put("link3", Transform3D(Basis(side, up, side.cross(up)) * Basis(Vector3.UP, PI * 0.5 * (i % 2)), p0.lerp(p1, (i + 0.5) / n)))
-		q.ball("n.gilt", d * 0.955 + W(0, 0.125, 0), 0.026, 10)
-	q.lathe_at("n.gilt", V(0, 0), PackedVector2Array([V(0.0, HANG - 0.13), V(0.05, HANG - 0.12), V(0.055, HANG - 0.09), V(0.02, HANG - 0.06), V(0.0, HANG - 0.05)]), 14)
-	q.tube("n.iron", PackedVector3Array([W(0, HANG - 0.06, 0), W(0, HANG, 0)]), 0.010, 7)
+				q.put("link3", Transform3D(Basis(side, up, side.cross(up)) * Basis(Vector3.UP, PI * 0.5 * (i % 2)), rim.lerp(c, (i + 0.5) / n)))
+			q.ball("n.giltb", rim + W(0, 0.010, 0), 0.028, 10)
+			q.ball("n.giltb", c, 0.036, 10)
+			q.tube("n.giltb", PackedVector3Array([c, W(0, HANG - 0.22, 0)]), 0.010, 6)
+	q.lathe_at("n.giltb", V(0, 0), PackedVector2Array([V(0.0, HANG - 0.27), V(0.05, HANG - 0.25), V(0.058, HANG - 0.21), V(0.02, HANG - 0.17), V(0.0, HANG - 0.16)]), 16)
+	q.tube("n.iron", PackedVector3Array([W(0, HANG - 0.18, 0), W(0, HANG + 0.02, 0)]), 0.014, 7)
+
+
+static func _disc(r: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for j in 40:
+		out.append(V(cos(TAU * j / 40.0) * r, sin(TAU * j / 40.0) * r))
+	return out
 
 
 static func _balance(z: Node3D, k: Kit) -> void:
@@ -998,7 +1126,7 @@ static func _balance(z: Node3D, k: Kit) -> void:
 	k.bx("n.lac", -0.17, 0.95, -0.13, 0.17, 1.92, 0.13, 0.014, "b")
 	k.bx("l.gold", -0.11, 1.02, 0.13, 0.11, 1.86, 0.134, 0.0, "n")
 	k.bx("n.gilt", -0.24, 1.92, -0.17, 0.24, 1.97, 0.17, 0.012)
-	k.bx("n.lac", -0.32, 1.97, -0.13, 0.32, 2.03, 0.56, 0.012)
+	k.bx("n.lac", -0.32, 1.97, -0.13, 0.32, 2.13, 0.56, 0.012)      # (it carries the arc)
 	k.sol_box(-0.5, 0.26, -0.3, 0.5, 2.1, 0.3)
 	k.pop()
 	# the arc of eight marks, and the ninth
@@ -1020,16 +1148,18 @@ static func _balance(z: Node3D, k: Kit) -> void:
 	k.lathe_z("n.iron", at.call(0.0, 3.09, -0.10), 0.055, 0.014, 20)
 	k.lathe_z("n.bone", at.call(0.0, 3.09, -0.086), 0.034, 0.012, 18)
 	for s: float in [-1.0, 1.0]:
-		k.tube("n.iron", PackedVector3Array([at.call(s * a1, 3.09, -0.12), W(s * 2.75, H, -0.12)]), 0.014, 7)
+		var end: Vector3 = at.call(s * a1, 3.09, -0.12)      # (its ends hang from the boards, behind where the beam goes up and down)
+		k.tube("n.iron", PackedVector3Array([end, end + W(0, 0, -0.26), W(end.x, H if s < 0.0 else RING, end.z - 0.26)]), 0.014, 7)
 		k.ball("n.gilt", at.call(s * a1, 3.09, -0.12), 0.05, 12)
 		# the cheeks that carry the axle
 		k.push(k.at(W(0, 0, s * (SLOT + 0.03)), 0.0 if s > 0.0 else PI))
-		O.slab(k, "n.lac", PackedVector2Array([V(-0.62, 4.86), V(-0.40, 4.62), V(0.40, 4.62), V(0.62, 4.86), V(0.62, 5.46), V(-0.62, 5.46)]), -0.04, 0.05)
-		k.lathe_z("n.gilt", W(0, AXLE.y, 0.05), 0.20, 0.03, 26)
+		O.slab(k, "n.lac", PackedVector2Array([V(-0.62, 4.86), V(-0.40, 4.66), V(0.40, 4.66), V(0.62, 4.86), V(0.62, 5.46), V(-0.62, 5.46)]), -0.02, 0.05)
+		k.lathe_z("n.gilt", W(0, AXLE.y, 0.05), 0.18, 0.03, 26)
 		k.lathe_z("n.lac", W(0, AXLE.y, 0.08), 0.15, 0.012, 26)
 		k.lathe_z("n.gilt", W(0, AXLE.y, 0.092), 0.06, 0.04, 16)
 		k.pop()
-	# the beam: black iron with gilt edges, a turned wheel at the middle of it, and a needle as long as two men
+	# the beam: two long tongues of old gilt, a forearm apart, with rungs between them and a wheel in the middle; and a needle as long as two men. (There were one before,
+	# of black iron: against black boards nobody saw what they had come for)
 	var q := Kit.new()
 	var up := PackedVector2Array()
 	var dn := PackedVector2Array()
@@ -1038,44 +1168,42 @@ static func _balance(z: Node3D, k: Kit) -> void:
 		var e := absf(t)
 		up.append(V(ARM * t, 0.20 - 0.17 * e + 0.05 * pow(e, 4.0)))
 		dn.append(V(ARM * t, -0.17 + 0.13 * e))
-	var poly := up.duplicate()
-	for j in range(40, -1, -1):
-		poly.append(dn[j])
-	for j in 40:      # (long and bent: in short pieces, so that it stays a clean slab)
-		O.slab(q, "n.iron", PackedVector2Array([dn[j], dn[j + 1], up[j + 1], up[j]]), -0.055, 0.055)
-	for s: float in [-0.058, 0.058]:
+	for s: float in [-1.0, 1.0]:
+		for j in 40:      # (long and bent: in short pieces, so that it stays a clean slab)
+			O.slab(q, "n.giltb", PackedVector2Array([dn[j], dn[j + 1], up[j + 1], up[j]]), s * CHEEK - 0.016, s * CHEEK + 0.016)
 		for l: PackedVector2Array in [up, dn]:
 			var pts := PackedVector3Array()
 			for p: Vector2 in l:
-				pts.append(W(p.x, p.y, s))
-			q.tube("n.gilt", pts, 0.013, 5)
-	for s: float in [-1.0, 1.0]:
-		var curl := PackedVector3Array()
-		for j in 22:
-			var a := j * 0.42
-			var r := 0.24 * exp(-a * 0.16)
-			curl.append(W(s * (ARM + 0.02 + r * sin(a) * 0.9), 0.02 + 0.24 - r * cos(a), 0))
-		q.tube("n.gilt", curl, 0.022, 8, true)
-		var ring := PackedVector3Array()
-		for j in 17:
-			ring.append(W(s * ARM + sin(TAU * j / 16.0) * 0.06, -0.02 + cos(TAU * j / 16.0) * 0.06, 0))
-		q.tube("n.iron", ring, 0.014, 7)
+				pts.append(W(p.x, p.y, s * CHEEK))
+			q.tube("n.gilt", pts, 0.021, 6)
+		for e: float in [-1.0, 1.0]:
+			var curl := PackedVector3Array()
+			for j in 22:
+				var a := j * 0.42
+				var r := 0.20 * exp(-a * 0.16)
+				curl.append(W(e * (ARM + 0.03 + r * sin(a) * 0.9), 0.02 + 0.20 - r * cos(a), s * CHEEK))
+			q.tube("n.giltb", curl, 0.019, 8, true)
+	for e: float in [-1.0, 1.0]:
+		q.tube("n.iron2", PackedVector3Array([W(e * ARM, 0, -CHEEK - 0.05), W(e * ARM, 0, CHEEK + 0.05)]), 0.030, 10, true)      # (the pin a pan hangs from)
+		for x: float in [0.95, 1.80, 2.65, 3.50]:
+			q.tube("n.iron", PackedVector3Array([W(e * x, 0.0, -CHEEK), W(e * x, 0.0, CHEEK)]), 0.012, 6)
 	O.wheel(q, 0.44, {"thick": 0.13, "rim": "n.gilt", "spoke": "n.iron", "iron": "n.iron2", "beads": false})
-	O.slab(q, "n.gilt", PackedVector2Array([V(-0.045, -0.46), V(0.045, -0.46), V(0.016, -2.62), V(0.066, -2.74), V(0.0, -3.06), V(-0.066, -2.74), V(-0.016, -2.62)]), -0.012, 0.012)
+	q.tube("n.iron2", PackedVector3Array([W(0, 0, -SLOT), W(0, 0, SLOT)]), 0.045, 12, true)
+	O.slab(q, "n.giltb", PackedVector2Array([V(-0.045, -0.46), V(0.045, -0.46), V(0.016, -2.62), V(0.066, -2.74), V(0.0, -3.06), V(-0.066, -2.74), V(-0.016, -2.62)]), -0.012, 0.012)
 	var beam: Node3D = z.call("mover", "Beam", q, k.at(AXLE))
 	var pa := Kit.new()
-	_pan(pa, false)
+	_pan(pa, true)
 	var pb := Kit.new()
-	_pan(pb, true)
+	_pan(pb, false)
 	pb.push(pb.at(W(0, 0.0126, 0), 0.4))
 	_ingots(pb, 6)
 	pb.pop()
-	var a: Node3D = z.call("mover", "PanA", pa, k.at(W(3.42, 0, 0)), true)
-	var b: Node3D = z.call("mover", "PanB", pb, k.at(W(-3.42, TOP, 0)), true)
-	var st := {"h": 0.0, "ride": false, "back": 0.0, "tip": 0.0, "was": 0.0}
+	var a: Node3D = z.call("mover", "PanA", pa, k.at(W(PANX, REST, 0)), true)
+	var b: Node3D = z.call("mover", "PanB", pb, k.at(W(-PANX, TOP, 0)), true)
+	var st := {"h": 0.0, "ride": false, "on": false, "back": 0.0, "tip": 0.0, "was": 0.0}      # (h: how far above where it waits. ride: somebody is being taken; on: he stands in it)
 	z.set_meta("balance", st)
 	var lay := func() -> void:
-		var th := asin(clampf((float(st["h"]) + HANG - AXLE.y) / ARM, -0.9, 0.9))
+		var th := asin(clampf((float(st["h"]) + REST + HANG - AXLE.y) / ARM, -0.9, 0.9))
 		var e := W(cos(th) * ARM, sin(th) * ARM, 0)
 		beam.transform = Transform3D(Basis(Vector3.BACK, th), AXLE)
 		var tip := Basis(Vector3.RIGHT, float(st["tip"]))
@@ -1087,11 +1215,12 @@ static func _balance(z: Node3D, k: Kit) -> void:
 		var p: Vector3 = inv.call()
 		var was: float = st["h"]
 		if bool(st["ride"]):
-			st["h"] = clampf(p.y - 0.03, 0.0, TOP + 0.03)
+			if bool(st["on"]):
+				st["h"] = clampf(p.y - 0.03 - REST, -0.13, LIFT + 0.03)
 		elif bool(st.get("call", false)):      # (rung for, from the garden)
-			st["h"] = move_toward(was, TOP, dt * 1.5)
-			st["call"] = float(st["h"]) < TOP
-		elif was > 0.0 and p.y > -1.2 and p.y < 4.2 and absf(p.x) < 11.0 and absf(p.z) < 11.0:      # (somebody is down here, and the pan is not)
+			st["h"] = move_toward(was, LIFT, dt * 1.5)
+			st["call"] = float(st["h"]) < LIFT
+		elif was != 0.0 and p.y > -1.2 and p.y < 4.2 and absf(p.x) < 11.0 and absf(p.z) < 11.0:      # (somebody is down here, and the pan is not)
 			st["back"] = float(st["back"]) + dt
 			if float(st["back"]) > 2.5:
 				st["h"] = move_toward(was, 0.0, dt * 1.1)
@@ -1104,24 +1233,39 @@ static func _balance(z: Node3D, k: Kit) -> void:
 		var pts: Array = []
 		for j in 25:
 			var h := lerpf(h0, h1, j / 24.0)
-			var th := asin((h + HANG - AXLE.y) / ARM)
-			pts.append(W(cos(th) * ARM, h + 0.03, 0))
+			var th := asin((h + REST + HANG - AXLE.y) / ARM)
+			pts.append(W(cos(th) * ARM, h + REST + 0.03, 0))
 		return pts
+	# one gets in: from where one stands, by the step (or, up there, straight over the edge); the pan does not move before both feet are in it
+	var board := func(low: bool, then: Callable) -> void:
+		if not bool(host.get("walk_mode")) or not (host.get("haul_now") as Dictionary).is_empty():
+			return
+		st["ride"] = true
+		var me: Vector3 = inv.call()
+		var pts: Array = [me, W(PANX, 0.15, maxf(1.36, me.z - 0.45)), W(PANX, 0.16, 1.24), W(PANX, REST + 0.03, 0.86), W(PANX, REST + 0.03, 0)] if low else [me, (way.call(LIFT, LIFT) as Array)[0]]
+		host.call("haul_in", "s3", pts, 1.5, {"look": W(-3.4, 1.7, 0.2) if low else W(-3.4, TOP + 1.2, 0), "then": func() -> void:
+			st["on"] = true
+			then.call()})
 	# T6. up, for whoever is what he looks like; or up a little, and down again, and lighter
 	var ride := func(up_: bool) -> void:
-		st["ride"] = true
-		var pts: Array = way.call(0.0, TOP) if up_ else way.call(TOP, 0.0)
-		pts.append(W(5.75, TOP + 0.03, 0) if up_ else W(3.42, 0.03, 2.2))
-		host.call("sound", "chain", z.transform * AXLE, 1.0)
-		host.call("haul_in", "s3", pts, 8.5, {"look": W(-3.4, 3.9, 0) if up_ else W(-3.4, 2.0, 0.4), "then": func() -> void:
-			st["ride"] = false
-			st["h"] = TOP if up_ else 0.0
-			lay.call()
-			if up_ and not bool(host.call("has", "rode.balance")):
-				host.call("set_flag", "rode.balance")
-				host.call("toast", "What a pilgrim weighs", "Six small bars went down past you as you came up. That is what you come to, in gold.\n\nPeople are always a little hurt by the size of it.", 9.0)})
+		board.call(up_, func() -> void:
+			var pts: Array = (way.call(0.0, -0.11) as Array) + (way.call(-0.11, LIFT) as Array) if up_ else way.call(LIFT, 0.0)      # (it gives a hand's breadth, and thinks about it)
+			if up_:
+				pts.append(W(5.75, TOP + 0.03, 0))
+			host.call("sound", "chain", z.transform * AXLE, 1.0)
+			host.call("haul_in", "s3", pts, 8.5, {"look": W(-3.4, 3.9, 0) if up_ else W(-3.4, 2.0, 0.4), "then": func() -> void:
+				st["on"] = false
+				st["h"] = LIFT if up_ else 0.0
+				lay.call()
+				if not up_:
+					host.call("haul_in", "s3", [W(PANX, REST + 0.03, 0), W(PANX, REST + 0.03, 0.9), W(PANX, 0.15, 1.36), W(3.42, 0.03, 2.2)], 1.3, {"look": W(3.4, 1.4, 6.0), "then": func() -> void: st["ride"] = false})
+					return
+				st["ride"] = false
+				if not bool(host.call("has", "rode.balance")):
+					host.call("set_flag", "rode.balance")
+					host.call("toast", "What a pilgrim weighs", "Six small bars went down past you as you came up. That is what you come to, in gold.\n\nPeople are always a little hurt by the size of it.", 9.0)}))
 	z.set_meta("ride", ride)
-	z.call("use", W(3.42, 1.1, 0.98), "Step into the pan", func(_c: Dictionary) -> bool:
+	z.call("use", W(PANX, 1.1, PR + 0.02), "Step into the pan", func(_c: Dictionary) -> bool:
 		if bool(st["ride"]) or float(st["h"]) > 0.05:
 			return true
 		var got := booty(host)
@@ -1132,31 +1276,32 @@ static func _balance(z: Node3D, k: Kit) -> void:
 		for g: Array in got:
 			all += int(g[1])
 		var take := int(ceil(all / 6.0))
-		st["ride"] = true
-		host.call("sound", "chain", z.transform * AXLE, 0.8)
-		var first: Array = (way.call(0.0, 1.35) as Array)
-		host.call("haul_in", "s3", first, 2.6, {"look": W(-3.4, 3.4, 0), "then": func() -> void:
-			host.call("sound", "clack", z.transform * AXLE, 1.0)
-			var tw := z.create_tween()
-			tw.tween_interval(0.9)
-			tw.tween_method(func(v: float) -> void: st["tip"] = v, 0.0, 0.42, 0.5)
-			tw.tween_callback(func() -> void:
-				var last: Vector3 = first[first.size() - 1]
-				host.call("haul_in", "s3", [last, W(3.42, 0.03, 2.05)], 0.55, {"fall": true, "look": W(3.0, 1.0, -1.0), "then": func() -> void:
-					var left := take
-					for g: Array in got:
-						while left > 0 and int(g[1]) > 0:
-							host.call("hand_over", g[0])
-							g[1] = int(g[1]) - 1
-							left -= 1
-					host.call("give", "tally", 1)
-					host.call("set_flag", "paid.sixth")
-					host.call("set_flag", "fell.balance")
-					host.call("sound", "coin", z.transform * W(3.4, 0.5, 1.5), 1.0)
-					host.call("toast", "“%s,” says somebody behind the bars" % _count(all).capitalize(), "“He has %s things on him that he did not come with.”\n\nThe pan has tipped you out, quite gently, and you are %s lighter, and there is half a stick in your hand. It is a receipt. Nobody will touch you for a year." % [_count(all), "one thing" if take == 1 else _count(take) + " things"], 10.0)})
-				st["ride"] = false)
-			tw.tween_interval(0.4)
-			tw.tween_method(func(v: float) -> void: st["tip"] = v, 0.42, 0.0, 0.8)})
+		var first: Array = (way.call(0.0, -0.11) as Array) + (way.call(-0.11, 1.15) as Array)
+		board.call(true, func() -> void:
+			host.call("sound", "chain", z.transform * AXLE, 0.8)
+			host.call("haul_in", "s3", first, 2.6, {"look": W(-3.4, 3.4, 0), "then": func() -> void:
+				host.call("sound", "clack", z.transform * AXLE, 1.0)
+				var tw := z.create_tween()
+				tw.tween_interval(0.9)
+				tw.tween_method(func(v: float) -> void: st["tip"] = v, 0.0, 0.42, 0.5)
+				tw.tween_callback(func() -> void:
+					var last: Vector3 = first[first.size() - 1]
+					st["on"] = false
+					host.call("haul_in", "s3", [last, W(3.42, 0.03, 2.05)], 0.55, {"fall": true, "look": W(3.0, 1.0, -1.0), "then": func() -> void:
+						var left := take
+						for g: Array in got:
+							while left > 0 and int(g[1]) > 0:
+								host.call("hand_over", g[0])
+								g[1] = int(g[1]) - 1
+								left -= 1
+						host.call("give", "tally", 1)
+						host.call("set_flag", "paid.sixth")
+						host.call("set_flag", "fell.balance")
+						host.call("sound", "coin", z.transform * W(3.4, 0.5, 1.5), 1.0)
+						host.call("toast", "“%s,” says somebody behind the bars" % _count(all).capitalize(), "“He has %s things on him that he did not come with.”\n\nThe pan has tipped you out, quite gently, and you are %s lighter, and there is half a stick in your hand. It is a receipt. Nobody will touch you for a year." % [_count(all), "one thing" if take == 1 else _count(take) + " things"], 10.0)})
+					st["ride"] = false)
+				tw.tween_interval(0.4)
+				tw.tween_method(func(v: float) -> void: st["tip"] = v, 0.42, 0.0, 0.8)}))
 		return true, {"kind": "use", "reach": 2.0, "id": "pan", "until": func() -> bool: return bool(st["ride"]) or float(st["h"]) > 0.05})
 	# a small one for whoever waits: it stands on the bench's end and has been pushed so often that it never quite stops
 	var sb := Kit.new()
@@ -1209,16 +1354,19 @@ static func booty(host: Node) -> Array:
 # ------------------------------------------------------------------ light
 static func _light(z: Node3D) -> void:
 	# what comes down from the gold: four sheets of it
-	var y := LOW - 0.10
-	z.call("area", W(0, y, -6.12), Vector3.DOWN, 20.0, 8.0, GOLD, 0.42, 8.5, {"spec": 0.0, "fog": 0.12, "shadow": true, "att": 0.6})
-	z.call("area", W(0, y, 7.14), Vector3.DOWN, 20.0, 6.0, GOLD, 0.46, 8.5, {"spec": 0.0, "fog": 0.12, "shadow": true, "att": 0.6})
-	z.call("area", W(-8.16, y, 1.0), Vector3.DOWN, 4.0, 6.1, GOLD, 0.60, 7.0, {"spec": 0.0, "fog": 0.12, "att": 0.6})
-	z.call("area", W(7.2, y, 1.0), Vector3.DOWN, 2.2, 6.1, GOLD, 0.60, 7.0, {"spec": 0.0, "fog": 0.12, "att": 0.6})
-	# and from the slot: the garden's green, on the pan that is waiting
-	z.call("spot", W(3.62, 6.4, 0.0), W(3.42, 0.0, 0.0), Color(0.55, 1.0, 0.66), 4.6, 9.0, 19.0, {"shadow": true, "casts": 0, "att": 0.35, "fog": 0.7, "spec": 0.4, "edge": 0.5})
-	z.call("area", W(0, H + 0.1, 0), Vector3.DOWN, 9.4, 0.6, Color(0.40, 1.0, 0.55), 0.55, 6.0, {"spec": 0.0, "fog": 0.3, "att": 0.8})
-	z.call("bounce", W(0, 2.0, 0), W(21.0, 4.4, 21.0), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
-	z.call("probe", W(0, 1.9, 0), W(20.6, 4.0, 20.6), {"off": W(0, -0.4, 5.6), "interior": true})
+	var y := LOW - 0.06
+	z.call("area", W(0, y, -7.14), Vector3.DOWN, 20.0, 6.0, GOLD, 0.46, 7.5, {"spec": 0.0, "fog": 0.10, "shadow": true, "att": 0.6})
+	z.call("area", W(0, y, 7.14), Vector3.DOWN, 20.0, 6.0, GOLD, 0.46, 7.5, {"spec": 0.0, "fog": 0.10, "shadow": true, "att": 0.6})
+	z.call("area", W(-8.16, y, 0.0), Vector3.DOWN, 4.0, 8.0, GOLD, 0.52, 6.5, {"spec": 0.0, "fog": 0.10, "att": 0.6})
+	z.call("area", W(8.16, y, 0.0), Vector3.DOWN, 4.0, 8.0, GOLD, 0.52, 6.5, {"spec": 0.0, "fog": 0.10, "att": 0.6})
+	# out of the well something paler falls on the red round that waits: from wherever one stands it is the brightest thing on the floor, and it is under the way out
+	z.call("spot", W(PANX + 0.02, 7.6, 0.0), W(PANX, REST, 0.0), Color(0.95, 1.0, 0.74), 6.0, 10.0, 11.5, {"shadow": true, "casts": 0, "att": 0.25, "fog": 0.9, "spec": 0.3, "edge": 0.35, "name": "WellSpot"})
+	z.call("area", W((float(WELL[0]) + float(WELL[2])) * 0.5, H + 0.16, 0), Vector3.DOWN, 3.6, 3.2, Color(0.46, 1.0, 0.55), 0.34, 5.0, {"spec": 0.0, "fog": 0.2, "att": 0.8, "nogi": true, "name": "WellGreen"})
+	# and the two fires at the gate: they light the beam from below, and whoever steps between them
+	for s: float in [-1.0, 1.0]:
+		z.call("omni", W((float(GATE[0]) + float(GATE[1])) * 0.5 + s * 1.83, 2.34, float(MID[3]) - 0.02), Color(1.0, 0.80, 0.52), 1.5, 6.5, {"spec": 0.25, "fog": 0.35, "att": 1.1, "nogi": true, "name": "GateFire%d" % (0 if s < 0.0 else 1)})
+	z.call("bounce", W(0, 2.45, 0), W(21.0, 5.3, 21.0), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
+	z.call("probe", W(0, 1.52, 0), W(20.6, 3.24, 20.6), {"off": W(0, 0.0, 5.6), "interior": true})
 	var k: Kit = z.get("k")
 	Way.build(z, k, 3, func(q: Kit, side: int) -> void:
 		if side == 1:

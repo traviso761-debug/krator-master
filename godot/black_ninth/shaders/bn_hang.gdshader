@@ -16,6 +16,7 @@ uniform vec2 figs = vec2(0.0);          // 0: no figure
 uniform float fig_k = 1.0;
 uniform float fig_sat = 1.0;
 uniform float strip = -1.0;             // which strip of the Song, or none; an instance may have its own
+uniform float own_k = 1.0;              // 0: the strip it was given, wherever it hangs (what is merged into one mesh takes it for one place, and four banners said the same)
 uniform float cols = 0.0;               // a flag printed from a block: so many short columns of it, side by side, a margin round them
 uniform vec3 edge = vec3(0.35, 0.22, 0.07);
 uniform float edge_w = 0.022;           // the hem's line, metres in from the sides
@@ -60,7 +61,7 @@ void fragment() {
 	}
 	float st = strip >= 0.0 ? strip : -1.0;
 	if (st >= 0.0) {
-		float s = mod(st + own, 8.0);
+		float s = mod(st + own * own_k, 8.0);
 		vec2 q = vec2((s + clamp(0.5 + (UV.x - 0.5) * 0.62, 0.02, 0.98)) / 8.0, UV.y);
 		if (cols > 0.5) {
 			vec2 p = (m - 0.03) / (size - 0.06);

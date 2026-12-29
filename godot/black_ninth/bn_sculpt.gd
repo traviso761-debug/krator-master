@@ -93,7 +93,7 @@ static func at(p: Vector3, yaw := 0.0, s := 1.0, tip := 0.0) -> Transform3D:
 
 # ------------------------------------------------------------------ the figures in their usual dress
 static func idol(k: Kit) -> String:
-	return part(k, "idol", {"skin": "s.violet", "robe": "s.robe", "gilt": "s.gilt", "hair": "s.hair", "iron": "s.iron", "mirror": "s.mirror", "rim": "s.gilt"})
+	return part(k, "idol", {"skin": "s.violet", "robe": "s.robe", "gilt": "s.gilt", "hair": "s.hair", "iron": "s.iron", "crown": "s.gilt", "rim": "s.gilt", "plait": "s.hair"})
 
 
 static func giant(k: Kit, kind: int) -> String:

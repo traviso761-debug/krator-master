@@ -11,6 +11,7 @@ const A := preload("res://black_ninth/bn_arms.gd")
 const B := preload("res://black_ninth/bn_beds.gd")
 const C := preload("res://black_ninth/bn_court_bits.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
+const Crag := preload("res://black_ninth/bn_crag.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 
 const H := 6.6
@@ -99,7 +100,7 @@ static func _way(z: Node3D, k: Kit, m: RefCounted) -> void:
 	P.gates(z, "ct_out", Transform3D(Basis.IDENTITY, W(0, 0, 45.35)), 3.6, 5.2, {"near": 4.6, "speed": 0.62, "full": 1.40})
 	# and on the left leaf, outside, a face that holds the ring in its teeth
 	var q := Kit.new()
-	q.put(Masks.mask(q, m, "reader", 0.44, {"iron": true, "lod": 3}), q.at(W(1.02, 1.62, 0.10)))
+	q.put(Crag.weathered(q, m, Masks.mask(q, m, "reader", 0.44, {"iron": true, "lod": 3})), q.at(W(1.02, 1.62, 0.10)))
 	var ring := PackedVector3Array()
 	for j in 21:
 		var a := TAU * j / 20.0
@@ -557,53 +558,66 @@ static func _balance(k: Kit) -> void:
 	k.bx("n.tar", 0.185, 0.188, -0.03, 0.235, 0.198, 0.03, 0.002)
 
 
-## five across and four up, each 0.72 by 0.52: nobody has come back for any of it
+## seven across and four up, each as wide as a forearm is long: nobody has come back for any of it
 static func _holes(z: Node3D, k: Kit, m: RefCounted) -> void:
-	var w := 0.72
-	var hh := 0.52
+	var w := 0.50
+	var hh := 0.47
 	var d := 0.40
-	k.bx("n.lac", -w * 2.5 - 0.05, -0.42, 0.0, w * 2.5 + 0.05, -0.02, d, 0.012, "nb")
-	k.quad("n.ox", W(-w * 2.5, 0, 0.012), W(w * 2.5, 0, 0.012), W(w * 2.5, hh * 4.0, 0.012), W(-w * 2.5, hh * 4.0, 0.012), Vector3.BACK)
-	for j in 6:
-		k.bx("n.lac", -w * 2.5 + w * j - 0.022, -0.02, 0.0, -w * 2.5 + w * j + 0.022, hh * 4.0, d, 0.004, "n")
+	var hx := w * 3.5
+	k.bx("n.lac", -hx - 0.05, -0.42, 0.0, hx + 0.05, -0.02, d, 0.012, "nb")
+	k.quad("n.ox", W(-hx, 0, 0.012), W(hx, 0, 0.012), W(hx, hh * 4.0, 0.012), W(-hx, hh * 4.0, 0.012), Vector3.BACK)
+	for j in 8:
+		k.bx("n.lac", -hx + w * j - 0.020, -0.02, 0.0, -hx + w * j + 0.020, hh * 4.0, d, 0.004, "n")
 	for r in 5:
-		k.bx("n.lac", -w * 2.5 - 0.022, hh * r - 0.022, 0.0, w * 2.5 + 0.022, hh * r + 0.022, d + 0.012, 0.004, "n")
-	k.bx("n.giltb", -w * 2.5 - 0.05, hh * 4.0 + 0.022, 0.0, w * 2.5 + 0.05, hh * 4.0 + 0.045, d + 0.03, 0.0, "n")
-	k.sol_box(-w * 2.5 - 0.05, -0.42, 0.0, w * 2.5 + 0.05, hh * 4.0, d)
+		k.bx("n.lac", -hx - 0.020, hh * r - 0.020, 0.0, hx + 0.020, hh * r + 0.020, d + 0.012, 0.004, "n")
+	k.bx("n.giltb", -hx - 0.05, hh * 4.0 + 0.020, 0.0, hx + 0.05, hh * 4.0 + 0.043, d + 0.03, 0.0, "n")
+	k.sol_box(-hx - 0.05, -0.42, 0.0, hx + 0.05, hh * 4.0, d)
 	var at := func(c: int, r: int, x := 0.0, zz := 0.20) -> Vector3:
-		return W(-w * 2.0 + w * c + x, hh * r + 0.022, zz)
-	# (the bottom row: shoes, in pairs, soles worn and not)
-	for c in 5:
-		k.put(P.pair(k, [0, 1, 2, 3, 1][c]), k.at(at.call(c, 0), 0.25 * (C.h1(c, 8) - 0.5)))
-	k.push(k.at(at.call(0, 1), 0.4))      # a toy from a caravan
-	k.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.9), Vector3.ZERO))
+		return W(-hx + w * (c + 0.5) + x, hh * r + 0.020, zz)
+	# the bottom row: shoes, soles worn and not; two are a child's
+	for c in 6:
+		k.put(P.pair(k, [0, 1, 7, 2, 3, 4][c]), k.at(at.call(c, 0, 0.06 * (C.h1(c, 9) - 0.5), 0.09), 0.35 * (C.h1(c, 8) - 0.5)))
+	k.put(P.pair(k, 2), Transform3D(Basis(Vector3.UP, 0.3).scaled(Vector3.ONE * 0.56), at.call(6, 0, -0.05, 0.16)))
+	k.push(Transform3D(Basis(Vector3.UP, 0.4).scaled(Vector3.ONE * 0.85), at.call(1, 1)))      # a toy from a caravan
 	R.toy_camel(k)
 	k.pop()
-	k.pop()
-	for j in 4:      # wheels that turned the right way, broken off their sticks
-		k.push(Transform3D(Basis(Vector3.UP, 0.7 * j) * Basis(Vector3.RIGHT, PI * 0.5), at.call(1, 1, -0.18 + 0.12 * j, 0.16 + 0.05 * (j % 2)) + W(0, 0.045, 0)))
+	for j in 3:      # wheels that turned the right way, broken off their sticks
+		k.push(Transform3D(Basis(Vector3.UP, 0.7 * j) * Basis(Vector3.RIGHT, PI * 0.5), at.call(0, 1, -0.13 + 0.12 * j, 0.16 + 0.05 * (j % 2)) + W(0, 0.045, 0)))
 		k.lathe("n.mantra", PackedVector2Array([V(0.044, -0.05), V(0.044, 0.05)]), 14)
 		k.lathe("n.gilt", PackedVector2Array([V(0.044, 0.05), V(0.050, 0.055), V(0.030, 0.07), V(0.0, 0.085)]), 14)
 		k.lathe("n.gilt", PackedVector2Array([V(0.0, -0.07), V(0.050, -0.055), V(0.044, -0.05)]), 14)
 		k.pop()
-	k.put(P.bowl(k, "n.brz", 0.10), k.at(at.call(2, 1, -0.14)))
-	k.put(P.bowl(k, "n.pale", 0.085), k.at(at.call(2, 1, 0.12, 0.16)))
-	k.put(P.sack(k, 3, "c.saf"), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.55), at.call(3, 1, -0.10)))
-	k.put(P.sack(k, 3), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.48), at.call(3, 1, 0.20, 0.18)))
-	k.put(C.bridle(k, 0), k.at(at.call(4, 1, 0.0, 0.03) + W(0, 0.46, 0)))
-	k.put(P.rope(k, 0.13), k.at(at.call(0, 2, 0.0, 0.05) + W(0, 0.42, 0)))
-	for j in 3:      # letters, tied
-		k.push(k.at(at.call(1, 2, -0.12 + 0.12 * j, 0.17 + 0.03 * (j % 2)), 0.3 * (j - 1)))
-		k.bx("parch", -0.055, 0.0, -0.085, 0.055, 0.030 + 0.012 * j, 0.085, 0.003)
-		k.bx("c.crimson", -0.058, 0.008, -0.010, 0.058, 0.033 + 0.012 * j, 0.010, 0.0, "")
+	k.put(P.bowl(k, "n.brz", 0.10), k.at(at.call(3, 1, -0.10, 0.22)))
+	k.put(P.bowl(k, "n.pale", 0.085), k.at(at.call(3, 1, 0.115, 0.17)))
+	k.put(P.sack(k, 3, "c.saf"), Transform3D(Basis(Vector3.UP, 0.5).scaled(Vector3.ONE * 0.56), at.call(2, 1, -0.02)))
+	k.put(P.sack(k, 3), Transform3D(Basis(Vector3.UP, 1.9).scaled(Vector3.ONE * 0.50), at.call(5, 1, 0.05, 0.19)))
+	k.put(C.bridle(k, 0), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.44), at.call(6, 1, 0.0, 0.03) + W(0, 0.395, 0)))
+	var loaf := PackedVector2Array([V(0.0, 0.0), V(0.080, 0.004), V(0.096, 0.024), V(0.076, 0.052), V(0.0, 0.066)])      # bread from home: by now one could build with it
+	for q: Array in [[-0.09, 0.0, 0.17, "n.pale"], [0.10, 0.0, 0.20, "c.sack"], [0.01, 0.064, 0.19, "n.slate"]]:
+		k.push(k.at(at.call(4, 1, q[0], q[2]) + W(0, q[1], 0), float(q[0]) * 9.0))
+		k.lathe(q[3], loaf, 14)
 		k.pop()
-	k.put(Masks.mask(k, m, "nurse", 0.30, {"lod": 4}), Transform3D(Basis(Vector3.RIGHT, -0.25), at.call(2, 2, 0.0, 0.12) + W(0, 0.20, 0)))
-	k.put(A.dagger(k), Transform3D(Basis(Vector3.BACK, PI * 0.42), at.call(3, 2, 0.03, 0.20) + W(0, 0.12, 0)))
-	k.put(A.dagger(k), Transform3D(Basis(Vector3.BACK, PI * 0.5) * Basis(Vector3.RIGHT, 0.2), at.call(4, 2, 0.10, 0.18) + W(0, 0.03, 0)))
-	# the top row is one kind of thing: gloves, right hands only
-	for c in 5:
-		for j in 3:
-			k.put(_glove(k), Transform3D(Basis(Vector3.UP, 0.8 * (C.h1(c * 3 + j, 6) - 0.5)) * Basis(Vector3.RIGHT, -PI * 0.5), at.call(c, 3, -0.18 + 0.18 * j, 0.30) + W(0, 0.018 + 0.012 * (j % 2), 0)))
+	k.put(P.rope(k, 0.13), k.at(at.call(0, 2, 0.0, 0.05) + W(0, 0.36, 0)))
+	for j in 3:      # letters, tied
+		k.push(k.at(at.call(2, 2, -0.13 + 0.125 * j, 0.17 + 0.03 * (j % 2)), 0.3 * (j - 1)))
+		k.bx("parch", -0.050, 0.0, -0.080, 0.050, 0.030 + 0.012 * j, 0.080, 0.003)
+		k.bx("c.crimson", -0.053, 0.008, -0.010, 0.053, 0.033 + 0.012 * j, 0.010, 0.0, "")
+		k.pop()
+	k.put(Masks.mask(k, m, "nurse", 0.128, {"lod": 4}), Transform3D(Basis(Vector3.RIGHT, -0.22), at.call(3, 2, 0.0, 0.10) + W(0, 0.185, 0)))
+	k.put(A.dagger(k), Transform3D(Basis(Vector3.BACK, PI * 0.42), at.call(4, 2, 0.03, 0.20) + W(0, 0.12, 0)).scaled_local(Vector3.ONE * 0.95))
+	k.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.66), at.call(1, 2, 0.0, 0.02) + W(0, 0.375, 0)))
+	R.keys(k)
+	k.pop()
+	k.put(A.dagger(k), Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.RIGHT, -PI * 0.5), at.call(6, 2, -0.01, 0.20) + W(0, 0.004, 0)))
+	k.put(A.katar(k), Transform3D(Basis(Vector3.UP, -0.35) * Basis(Vector3.RIGHT, -PI * 0.5), at.call(6, 2, 0.0, 0.10) + W(0, 0.004, 0)))
+	# (the sixth of that row is empty: it was asked for)
+	# the top row is one kind of thing: gloves, right hands only, fifteen
+	var j := 0
+	for c in 7:
+		var here: int = [3, 2, 1, 3, 2, 2, 2][c]
+		for i in here:
+			k.put(_glove(k), Transform3D(Basis(Vector3.UP, 0.9 * (C.h1(j, 6) - 0.5)) * Basis(Vector3.RIGHT, -PI * 0.5), at.call(c, 3, 0.145 * (i - 0.5 * (here - 1)) + 0.03 * (C.h1(j, 7) - 0.5), 0.27 + 0.05 * C.h1(j, 5)) + W(0, 0.018 + 0.012 * (i % 2), 0)))
+			j += 1
 
 
 ## a glove, a right one, empty (part; its palm on z 0, its wrist down)

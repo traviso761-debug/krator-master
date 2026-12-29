@@ -498,11 +498,11 @@ static func rope(k: Kit, r := 0.22, key := "n.ropek") -> String:
 
 # ------------------------------------------------------------------ what does something
 ## black water (a material of one's own on the key `water`) that is water again once No. 1 has gone (flag guest.gone): it clears while one looks, in `secs`
-static func clears(z: Node3D, key: String, deep: Vector3, secs := 6.0) -> void:
+static func clears(z: Node3D, key: String, deep: Vector3, secs := 6.0, mat: ShaderMaterial = null) -> void:
 	var host: Node = z.get("host")
 	if host == null:
 		return
-	var m := (z.get("mats") as Object).call("mat", key) as ShaderMaterial
+	var m := mat if mat != null else (z.get("mats") as Object).call("mat", key) as ShaderMaterial
 	var was: Vector3 = m.get_shader_parameter("deep")
 	var st := {"k": 0.0}
 	z.call("tick", func(dt: float) -> void:
@@ -646,7 +646,10 @@ static func gates(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 	for s in (1 if one else 2):
 		var q := Kit.new()
 		q.push(Transform3D(Basis(Vector3.UP, PI * s), Vector3.ZERO))
-		O.leaf(q, lw, h - 0.012, o.get("hue", "crimson"))
+		if o.has("leaf"):      # (somebody else's work)
+			(o["leaf"] as Callable).call(q, lw, h - 0.012)
+		else:
+			O.leaf(q, lw, h - 0.012, o.get("hue", "crimson"))
 		q.pop()
 		var hx := xf * Transform3D(Basis.IDENTITY, Vector3((float(s) - 0.5) * w, 0.006, 0))
 		hinge.append(hx)

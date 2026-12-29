@@ -20,6 +20,7 @@ const BAY := 3.3333
 const CELLS := [-4, -3, -2, -1, 1, 2, 3, 4]
 const PART := -46.35          # the line between the cells and the room they share
 const RH := 4.2
+const POSTS := [3.05, 6.38, 9.71, 13.05, 18.90, 23.05, 26.38, 29.90]      # its eight columns: in the blind half of a cell's front (cells: bay(j) +- 1.67, their doors +0.55..1.55)
 const HUNG := [Vector2(-46.95, 5.95), Vector2(-46.95, 12.6), Vector2(-46.95, 21.4), Vector2(-46.95, 27.4)]      # the wardens' four lanterns (x, z)
 const MONTHS := [131, 131, 131, 118, 104, 97, 60, 31]
 const WALL := [12.6, 21.6]    # where they are written
@@ -27,6 +28,7 @@ const TABLE := Vector2(-49.7, 17.0)
 const STALL := 3.3
 const HOME := [1, 1, 0, 1, 1, 1, 0, 1]      # who of the eight is in this evening
 const LOFT := 4.0
+const GUT := [44.86, 45.11]                 # the gutter behind the stalls: from x to x
 const WELL := [50.70, 8.0, 12.9]            # the hole the stair comes up through: its x, from z to z
 const PLACE := 0.72
 
@@ -131,10 +133,11 @@ static func _owed(z: Node3D, k: Kit, m: RefCounted) -> void:
 	k.wall("n.wash", V(-52.0, 2.0), V(-41.2, 2.0), 0.3, 0.0, RH, [], {"at": V(-49, 17)})
 	k.wall("n.wash", V(-52.0, 32.0), V(-41.2, 32.0), 0.3, 0.0, RH, [], {"at": V(-49, 17)})
 	k.flat("n.tar", rect(-52.2, 1.8, -41.0, 32.2), RH, false)
-	for n in 8:      # (a beam over every partition, a column where it meets the room)
-		var zl := 5.3333 + BAY * n
+	for zl: float in POSTS:      # (a beam over every cell, and its column in the boards between two doors. Where the partitions meet the room it stood before every door by half)
 		O.beam(k, V(-52.0, zl), V(-41.2, zl), RH - 0.01, 0.34, 0.26, {"hue": "none", "bay": 2.7})
 		k.put(C.post(k, RH - 0.27, 1.9), k.at(W(PART, 0, zl)))
+	for n in 8:
+		var zl := 5.3333 + BAY * n
 		k.sb("n.plank", PART, 0.0, zl - 0.04, -41.2, 2.40, zl + 0.04, 0.006, "b")
 		k.bx("n.lac", PART, 2.40, zl - 0.07, -41.2, 2.465, zl + 0.07, 0.006, "")
 	for n in 8:
@@ -194,7 +197,9 @@ static func _his_own(k: Kit, n: int) -> void:
 		0:
 			R.toy_camel(k)
 		1:
+			k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3.ONE * 0.55), W(0.02, 0.004, -0.10)))      # (they lie; on a wall they hang)
 			R.keys(k)
+			k.pop()
 		2:      # eight pebbles, a milestone each, and room for one
 			for j in 8:
 				k.ball(["n.white", "n.slate", "n.ox", "n.bas"][j % 4], W(-0.20 + 0.048 * j, 0.013, 0.02 * sin(j * 2.1)), 0.017 + 0.004 * C.h1(j, 3), 7, 0.75)
@@ -203,7 +208,7 @@ static func _his_own(k: Kit, n: int) -> void:
 			k.put(P.pair(k, 5), Transform3D.IDENTITY)
 			k.pop()
 		4:
-			k.push(k.at(W(0, 0.30, 0.03)))
+			k.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.26), W(0, 0.33, -0.27)))
 			R.camel_bells(k)
 			k.pop()
 		5:      # a wheel for the hand, of the kind that is turned the other way
@@ -449,7 +454,10 @@ static func _paymaster(z: Node3D, k: Kit, m: RefCounted) -> void:
 # ------------------------------------------------------------------ THE MULES
 static func _mules(z: Node3D, k: Kit, m: RefCounted) -> void:
 	var h := 3.4
-	k.flat("yd.mul", rect(40.0, 2.0, 52.0, 32.0), 0.0)      # (the yard goes on under the roof: rough flags, and straw trodden into them. Polished ones made a ballroom of it)
+	# (the yard goes on under the roof: rough flags, and straw trodden into them. Polished ones made a ballroom of it)
+	k.flat("yd.mul", rect(40.0, 2.0, GUT[0], 32.0), 0.0)
+	k.flat("yd.mul", rect(GUT[1], 2.0, 52.0, 32.0), 0.0)
+	_gutter(k)
 	k.sol_floor(rect(39.9, 1.6, 52.4, 32.4), 0.0, 0.6)
 	k.wall("n.wash", V(52.0, 2.0), V(52.0, 32.0), 0.4, 0.0, LOFT + 2.9, [], {"at": V(48, 17)})
 	k.wall("n.wash", V(41.2, 2.0), V(52.0, 2.0), 0.3, 0.0, LOFT + 2.9, [], {"at": V(48, 17)})
@@ -523,6 +531,72 @@ static func _mules(z: Node3D, k: Kit, m: RefCounted) -> void:
 		C.heap(k, "ct.straw", W(45.1 + 3.2 * C.h1(j, 21), 0.0, 2.6 + 28.6 * C.h1(j, 22)), 0.25 + 0.35 * C.h1(j, 23), 0.2 + 0.3 * C.h1(j, 24), 0.018, 30 + j)
 
 
+## behind eight tails: a hand and a half wide, two in a hundred down from either end to a grating in the middle, and three slabs over it where one comes in
+static func _gutter(k: Kit) -> void:
+	var x0: float = GUT[0]
+	var x1: float = GUT[1]
+	for q: Array in [[2.0, 15.32], [32.0, 18.68]]:
+		var a := float(q[0])
+		var b := float(q[1])
+		var ya := -0.045
+		var yb := ya - 0.02 * absf(b - a)
+		var s := 1.0 if b > a else -1.0
+		if s > 0.0:
+			k.quad("n.bas.b", W(x0, yb, b), W(x1, yb, b), W(x1, ya, a), W(x0, ya, a), Vector3.UP)
+			k.quad("ct.pool", W(x0 + 0.07, yb + 0.005, b), W(x1 - 0.06, yb + 0.005, b), W(x1 - 0.10, ya + 0.004, a + 2.6), W(x0 + 0.11, ya - 0.048, a + 2.6), Vector3.UP)
+		else:
+			k.quad("n.bas.b", W(x0, ya, a), W(x1, ya, a), W(x1, yb, b), W(x0, yb, b), Vector3.UP)
+			k.quad("ct.pool", W(x0 + 0.11, ya - 0.048, a - 2.6), W(x1 - 0.10, ya - 0.048, a - 2.6), W(x1 - 0.06, yb + 0.005, b), W(x0 + 0.07, yb + 0.005, b), Vector3.UP)
+		k.face("n.bas", PackedVector3Array([W(x0, ya, a), W(x0, yb, b), W(x0, 0.0, b), W(x0, 0.0, a)]), Vector3.RIGHT)
+		k.face("n.bas", PackedVector3Array([W(x1, ya, a), W(x1, yb, b), W(x1, 0.0, b), W(x1, 0.0, a)]), Vector3.LEFT)
+		k.quad("n.tar", W(x0, -0.40, b), W(x1, -0.40, b), W(x1, 0.0, b), W(x0, 0.0, b), Vector3(0, 0, -s))
+		for j in 5:      # the grating
+			k.bx("n.iron", x0, -0.030, b - s * (0.045 + 0.075 * j) - 0.011, x1, -0.012, b - s * (0.045 + 0.075 * j) + 0.011, 0.0, "ewb")
+	for j in 3:
+		k.bx("n.flag", x0 - 0.10, -0.06, 15.30 + 1.13 * j + 0.006, x1 + 0.10, 0.010, 15.30 + 1.13 * (j + 1) - 0.006, 0.012, "b")
+
+
+## a rack for hay over the manger, under the slot it falls out of (part: its back on z 0, its middle x 0, its lower rail y 0): slats a mule can get a lip between. How
+## full it is: 2, 1, 0
+static func _hayrack(k: Kit, full: int) -> String:
+	var nm := "ct_hayrack%d" % full
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 48.0)
+	p.bx("n.beam", -1.24, -0.045, 0.0, 1.24, 0.030, 0.085, 0.010, "n")
+	p.bx("n.beam", -1.24, 0.640, 0.50, 1.24, 0.705, 0.575, 0.010, "")
+	for s: float in [-1.0, 1.0]:
+		p.bx("n.beam", s * 1.20 - 0.032, 0.625, 0.0, s * 1.20 + 0.032, 0.690, 0.52, 0.006, "n")
+	for j in 15:
+		var x := -1.12 + 0.16 * j
+		p.tube("n.plank", PackedVector3Array([W(x, 0.0, 0.055), W(x + 0.012 * sin(j * 2.3), 0.665, 0.535)]), 0.0155, 6)
+	if full > 0:      # hay: it bulges out between the slats, and stands up over the rail where it was thrown last
+		var rows: Array = []
+		for r in 9:
+			var row := PackedVector3Array()
+			for c in 26:
+				var x := lerpf(-1.16, 1.16, c / 25.0)
+				var top := (0.30 + 0.12 * sin(x * 3.1 + 1.0) + 0.06 * sin(x * 7.7)) if full == 1 else (0.66 + 0.10 * sin(x * 2.6 + 0.6) + 0.05 * sin(x * 8.3))
+				var n := 0.022 * sin(x * 23.0 + r * 2.1) + 0.016 * sin(x * 41.0 + r * 5.3)
+				var u := r / 8.0
+				if r < 5:      # (up the wall side of it is the top; down its front the slats)
+					var y := lerpf(top + 0.03, 0.02, float(r) / 4.0)
+					row.append(W(x, y + n * 0.6, minf(0.075 + y * 0.72, 0.60) + 0.030 + n))
+				else:
+					row.append(W(x, lerpf(top + 0.05, top + 0.12, (r - 4) / 4.0) + n * 1.4, lerpf(minf(0.10 + top * 0.72, 0.60), 0.0, (r - 4) / 4.0)))
+			rows.append(row)
+		var down := rows.slice(0, 5)
+		var over: Array = [rows[8], rows[7], rows[6], rows[5], rows[0]]
+		p.sheet("ct.straw", down, false, -1.0)
+		p.sheet("ct.straw", over, false, -1.0)
+		for j in 34:      # what has not quite made up its mind to fall
+			var x := 2.2 * (C.h1(j, 401 + full) - 0.5)
+			var y := (0.10 + 0.50 * C.h1(j, 402)) * (1.0 if full == 2 else 0.45)
+			var q := W(x, y, 0.105 + y * 0.72)
+			p.tube("ct.straw", PackedVector3Array([q, q + W(0.09 * (C.h1(j, 403) - 0.5), 0.015, 0.05), q + W(0.16 * (C.h1(j, 404) - 0.5), -0.07 - 0.10 * C.h1(j, 405), 0.075)]), 0.0032, 3)
+	return nm
+
+
 static func _rail_up(k: Kit) -> void:
 	for zz: float in [13.1, 11.8, 10.6]:
 		var y := LOFT * (14.0 - zz) / 6.0
@@ -556,18 +630,19 @@ static func _stall(z: Node3D, k: Kit, n: int) -> void:
 	var j := n - 4 if n < 4 else n - 3
 	var c := 17.0 + STALL * j
 	# the manger under its slot, hay in it; a ring; straw, trodden where somebody has been standing
-	k.bx("n.plank", 41.2, 0.62, c - 1.42, 41.74, 1.02, c + 1.42, 0.014, "wt")
-	k.bx("n.beam", 41.70, 0.98, c - 1.44, 41.80, 1.06, c + 1.44, 0.012, "")
+	k.bx("n.plank", 41.2, 0.47, c - 1.42, 41.80, 0.87, c + 1.42, 0.014, "wt")
+	k.bx("n.beam", 41.76, 0.83, c - 1.44, 41.86, 0.91, c + 1.44, 0.012, "")
 	for s: float in [-1.3, 1.3]:
-		k.bx("n.beam", 41.2, 0.0, c + s - 0.05, 41.66, 0.62, c + s + 0.05, 0.0, "wtb")
-	k.sol_box(41.2, 0.0, c - 1.45, 41.80, 1.06, c + 1.45)
-	k.flat("n.tar", rect(41.2, c - 1.42, 41.74, c + 1.42), 0.972)      # (under the hay)
-	C.heap(k, "ct.straw", W(41.47, 0.98, c), 0.26, 1.30, 0.12 if HOME[n] else 0.05, 40 + n)
+		k.bx("n.beam", 41.2, 0.0, c + s - 0.05, 41.72, 0.47, c + s + 0.05, 0.0, "wtb")
+	k.sol_box(41.2, 0.0, c - 1.45, 41.86, 0.91, c + 1.45)
+	k.flat("n.tar", rect(41.2, c - 1.42, 41.80, c + 1.42), 0.812)      # (under the hay)
+	C.heap(k, "ct.straw", W(41.50, 0.82, c), 0.27, 1.30, 0.10 if HOME[n] else 0.04, 40 + n)
+	k.put(_hayrack(k, [2, 1, 0, 2, 1, 2, 0, 1][n]), k.at(W(41.2, 1.46, c), PI * 0.5))
 	k.bx("n.tar", 41.201, 2.6, c - 0.26, 41.215, 3.18, c + 0.26, 0.0, "w")
 	C.heap(k, "ct.straw", W(43.2, 0.0, c), 1.30, 1.36, 0.075, 50 + n)
-	k.put(C.peg(k, 0.08), k.at(W(41.80, 0.86, c + 0.9), PI * 0.5))
+	k.put(C.peg(k, 0.08), k.at(W(41.86, 0.72, c + 0.9), PI * 0.5))
 	if not HOME[n]:      # (out on the toll: his halter is here)
-		k.put(P.rope(k, 0.16, "n.rope"), k.at(W(41.82, 0.86, c + 0.9), PI * 0.5))
+		k.put(P.rope(k, 0.16, "n.rope"), k.at(W(41.88, 0.72, c + 0.9), PI * 0.5))
 
 
 static func _tack(z: Node3D, k: Kit) -> void:
@@ -598,8 +673,9 @@ static func _tack(z: Node3D, k: Kit) -> void:
 		k.put(C.hay(k), k.at(W(q[0], q[2], q[1]), q[3]))
 	k.sol_box(48.8, 0.0, 29.3, 51.9, 0.7, 31.2)
 	# his lantern who sees to them
-	for q: Array in [[46.65, 11.0], [46.65, 21.9]]:
-		k.put(C.lant(k, 0.16, "p.oil"), k.at(W(q[0], 3.2, q[1])))
+	k.put(C.lant(k, 0.16, "p.oil"), k.at(W(46.65, 3.2, 17.6)))
+	k.tube("n.iron", PackedVector3Array([W(44.74, 2.42, 8.75), W(44.92, 2.52, 8.75), W(45.10, 2.50, 8.75)]), 0.012, 6, true)      # (and one by the first stalls, on an iron arm)
+	k.put(C.lant(k, 0.02, "p.oil"), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.62), W(45.09, 2.50, 8.75)))
 
 
 ## the beasts: rigged ones out of the caravans' pack, six at home, each with its own idea of the time
@@ -656,9 +732,9 @@ static func _dark(z: Node3D, g: GeometryInstance3D) -> void:
 			continue
 		if not made.has(was):
 			var m := was.duplicate() as BaseMaterial3D
-			m.albedo_color = Color(was.albedo_color.r * 0.36, was.albedo_color.g * 0.32, was.albedo_color.b * 0.31, was.albedo_color.a)
-			m.roughness = maxf(m.roughness, 0.86)
-			m.metallic_specular = 0.3
+			m.albedo_color = Color(was.albedo_color.r * 0.46, was.albedo_color.g * 0.415, was.albedo_color.b * 0.40, was.albedo_color.a)
+			m.roughness = clampf(m.roughness, 0.60, 0.68)      # (a coat that somebody brushes: it has a line of light along its back)
+			m.metallic_specular = 0.4
 			made[was] = m
 		(g as MeshInstance3D).set_surface_override_material(i, made[was])
 	z.set_meta("coats", made)
@@ -857,8 +933,8 @@ static func lamps(z: Node3D) -> void:
 	own.call(z.call("omni", W(-51.35, 0.62, 17.0), Color(1.0, 0.62, 0.32), 1.7, 6.0, {"att": 1.0, "spec": 0.15, "fog": 0.1, "far": 40.0}))
 	for q: Vector2 in HUNG:
 		own.call(z.call("omni", W(q.x, RH - 0.92, q.y), OIL, 4.4, 9.5, {"att": 1.0, "spec": 0.2, "fog": 0.3, "far": 44.0}))
-	own.call(z.call("omni", W(46.65, 2.55, 21.9), OIL, 4.8, 11.5, {"att": 1.0, "shadow": true, "cube": true, "size": 0.08, "spec": 0.25, "fog": 0.7, "far": 48.0}))
+	own.call(z.call("omni", W(46.65, 2.55, 17.6), OIL, 5.0, 14.0, {"att": 1.0, "shadow": true, "cube": true, "size": 0.08, "spec": 0.25, "fog": 0.7, "far": 48.0}))
 	# (these two throw one shadow each, that of the floor between them, which nobody sees: `blindloft`. Without it the stable's lamp lit the loft and the loft's the stable)
-	own.call(z.call("omni", W(46.65, 2.55, 11.0), OIL, 3.6, 10.5, {"att": 1.0, "spec": 0.25, "fog": 0.5, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
+	own.call(z.call("omni", W(45.09, 2.06, 8.75), OIL, 3.4, 10.0, {"att": 1.0, "spec": 0.30, "fog": 0.5, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
 	own.call(z.call("omni", W(48.72, LOFT + 2.05, 22.0), OIL, 3.4, 11.5, {"att": 1.0, "spec": 0.15, "fog": 0.3, "far": 48.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
 	own.call(z.call("omni", W(48.72, LOFT + 0.95, 31.2), Color(1.0, 0.62, 0.32), 1.9, 5.0, {"att": 1.0, "spec": 0.25, "fog": 0.2, "far": 40.0}))

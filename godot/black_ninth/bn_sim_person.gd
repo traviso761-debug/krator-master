@@ -30,6 +30,7 @@ const DRESS := {
 	"bndrover": {"robe": ["robe.dun", "robe.brown", "robe.felt"], "hem": 0.36, "flare": 0.75, "mantle": "", "head": "fur", "face": "cloth", "more": ["sash", "roll", "fur"]},
 	"bnlady": {"robe": "robe.plum", "hem": 0.0, "head": "hair", "face": "veil", "more": ["shroud"], "veil": "robe.gauze"},
 	"bnguard": {"robe": ["robe.blue", "robe.green", "robe.blue"], "hem": 0.32, "flare": 0.75, "head": "pot", "face": "beard", "more": ["sash", "plates"]},
+	"bnlooker": {"robe": "robe.chalk", "mantle": "robe.dun", "over": "robe.hair", "hem": 0.12, "head": ["robe.dun", 0.118, 0.100, 2.0], "face": "bare", "more": ["rope", "roll"]},      # (oneself, as the house's glasses show one)
 	"bnpilgrim": {"robe": ["robe.chalk", "robe.dun", "robe.brown"], "mantle": ["robe.dun", "robe.chalk", "robe.blue"], "hem": 0.12, "head": [["robe.chalk", "robe.chalk", "robe.mad"], 0.118, 0.100, 2.0], "face": "bare", "more": ["rope", "wheel", "roll"]},
 }
 const WOOLS := [["robe.raw", "a99f8c", 0.35, 0.92], ["robe.raw2", "8f8674", 0.35, 0.92], ["robe.mud1", "74675a", 0.3, 0.92], ["robe.mud2", "4a423b", 0.25, 0.92], ["robe.mud3", "322e2b", 0.2, 0.92], ["robe.blk", "1e1e21", 0.0, 0.88], ["robe.sil", "2b2437", 0.2, 0.42],
@@ -106,7 +107,7 @@ func _make(kind: String, pose: String, v: int, lod: int) -> void:
 	k.push(Transform3D(Basis.IDENTITY, Vector3(0, -drop, 0)))
 	_sleeves([robe], trim, st[0], hi)
 	if str(d.get("over", "")) != "":
-		_scapular(_one(d["over"], v), pose, hi, 0.150 if not kind in ["bnmerchant", "bnsilk", "bnabbot"] else 0.085)
+		_scapular(_one(d["over"], v), pose, hi, 0.045 if kind == "bnlooker" else (0.150 if not kind in ["bnmerchant", "bnsilk", "bnabbot"] else 0.085))
 	_belt(more, hi)
 	if _one(d.get("mantle", ""), v) != "":
 		_mantle([_one(d["mantle"], v)], trim, hi, ph, p2)

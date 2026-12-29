@@ -90,6 +90,17 @@ static func portrait(k: Kit, key: String, w: float, h: float, over := true) -> v
 	k.bx("n.gilt", -0.22, -hh - f - 0.02 if not over else hh + f - 0.06, 0.05, 0.22, -hh - f + 0.10 if not over else hh + f + 0.06, 0.11, 0.02, "n")
 	k.tube("n.rope", PackedVector3Array([W(-hw * 0.7, hh + f, 0.03), W(0.0, hh + f + 0.42, 0.02), W(hw * 0.7, hh + f, 0.03)]), 0.010, 5)
 	k.lathe_z("n.iron", W(0.0, hh + f + 0.42, 0.03), 0.028, 0.05, 10)
+	if over:      # at its foot, which was its top: two gilt eyes, and in them what is left of the silk it hung by at the Palace
+		for s: float in [-1.0, 1.0]:
+			var x := s * hw * 0.66
+			var y := -hh - f
+			k.lathe_z("n.gilt", W(x, y - 0.030, 0.028), 0.040, 0.018, 14)
+			var foot := y - (0.34 if s < 0.0 else 0.22)
+			k.tube("c.crimson", PackedVector3Array([W(x, y - 0.025, 0.050), W(x + 0.022, y - 0.10, 0.058), W(x - 0.006, foot + 0.02, 0.050)]), 0.011, 6)
+			k.push(k.at(W(x - 0.006, foot, 0.050)))
+			k.lathe("n.gilt", PackedVector2Array([V(0.0, -0.022), V(0.019, -0.012), V(0.019, 0.012), V(0.0, 0.024)]), 10)
+			k.lathe("c.crimson", PackedVector2Array([V(0.0, -0.155), V(0.030, -0.150), V(0.021, -0.060), V(0.014, -0.016)]), 12)
+			k.pop()
 
 
 ## THE SULTAN'S CARRYING CHAIR, a seat for one and the width of two: pierced sides, a gilt dome on four turned posts, his cushions; two poles, and the front

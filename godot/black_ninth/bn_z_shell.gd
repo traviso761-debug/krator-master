@@ -12,6 +12,7 @@ const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const Roof := preload("res://black_ninth/bn_roof.gd")
 const Land := preload("res://black_ninth/bn_land.gd")
+const Hill := preload("res://black_ninth/bn_hill.gd")
 const Crag := preload("res://black_ninth/bn_crag.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const S := preload("res://black_ninth/bn_sculpt.gd")
@@ -20,7 +21,7 @@ const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 const KEYS := ["l.crimson", "l.saffron", "l.gold", "l.green", "l.turquoise", "l.blue", "l.violet", "l.white", "c.crimson", "c.saffron", "c.gold", "c.green", "c.turquoise", "c.blue", "c.violet", "c.white",
-	"tw.crimson", "tw.saffron", "tw.gold", "tw.green", "tw.turquoise", "tw.blue", "tw.violet", "tw.white", "p.lant", "p.bone", "h.flag", "h.black", "x.step", "land", "land.far", "s.giltd", "t.crimson", "flame", "g.oil", "p.dark", "h.white", "p.green"]      # (n.plank, n.worn, f.boardk, n.tar, n.iron, n.ropek: the stair on the fourth storey)
+	"td.crimson", "td.saffron", "td.gold", "td.green", "td.turquoise", "td.blue", "td.violet", "td.white", "n.ends", "n.endsk", "n.lath", "n.tip", "tw.crimson", "tw.saffron", "tw.gold", "tw.green", "tw.turquoise", "tw.blue", "tw.violet", "tw.white", "p.lant", "p.bone", "h.flag", "h.black", "x.step", "land", "land.far", "s.giltd", "t.crimson", "flame", "g.oil", "p.dark", "h.white", "p.green"]      # (n.plank, n.worn, f.boardk, n.tar, n.iron, n.ropek: the stair on the fourth storey)
 
 ## over each storey of the tower (1: the temple's hall): [where its roof meets the wall above, its edge, how far it stands out, the size of the band under it]
 const ROOFS := {1: [14.85, 13.10, 2.90, 1.05], 2: [21.40, 20.05, 2.60, 1.05], 3: [26.15, 24.90, 2.45, 0.85], 4: [34.40, 32.75, 2.40, 1.05], 5: [39.80, 38.30, 2.30, 1.05], 6: [46.40, 44.80, 2.25, 1.05],
@@ -59,6 +60,7 @@ static func half(n: int) -> float:
 static func materials(m: RefCounted) -> void:
 	Land.materials(m)
 	Roof.materials(m)
+	Hill.materials(m)
 	People.materials(m)
 
 
@@ -74,12 +76,13 @@ static func build(z: Node3D) -> void:
 	var qg := Kit.new()
 	(load("res://black_ninth/bn_z_gorge.gd") as Script).call("cliff", qg, true)
 	(z.get_meta("blinds") as Dictionary)["gorge"] = [z.call("mover", "Blind_gorge", qg, Transform3D.IDENTITY),
-		Land.patch(z, "Blind_gorge_floor", -18.0, 129.0, 60.0, 268.5, 1.5, func(x: float, zz: float) -> bool: return Land.in_gorge(x, zz) or Land.in_gorge(x - 1.6, zz) or Land.in_gorge(x + 1.6, zz) or Land.in_gorge(x, zz - 1.6) or Land.in_gorge(x, zz + 1.6), 0.0, true)]
+		Land.patch(z, "Blind_gorge_floor", -18.0, 129.0, 60.0, 268.5, 1.5, func(x: float, zz: float) -> bool: return Land.in_gorge(x, zz) or Land.in_gorge(x - 1.6, zz) or Land.in_gorge(x + 1.6, zz) or Land.in_gorge(x, zz - 1.6) or Land.in_gorge(x, zz + 1.6), 0.0, true)] + _eight_from_above(z)
 	# (and the hill as it would be without the cleft, while that is away: the cells that are left out of its sheet for it, and no others)
 	(z.get_meta("blinds") as Dictionary)["course"] = [Land.patch(z, "Blind_course", 28.2, -28.4, 46.2, 45.4, 1.8, func(x: float, zz: float) -> bool: return x > 31.4 and x < 44.6 and zz > -25.0 and zz < 45.0, 0.0)]
 	_temple(z, k)
 	_crag(k)
 	_shoulder(k)
+	Hill.build(z, k)
 	_gate(z, k)
 	_low(k)
 	_up(z, k)
@@ -151,7 +154,7 @@ static func _tower(z: Node3D, k: Kit) -> void:
 			# (over the outside stair there is no roof to hide where the next wall begins: it goes down to the ledge)
 			k.wall("n.wall", q[0], q[1], 0.35, 33.45 if n == 5 and j == 0 else y0, sy + 0.25, cut.get(j, []), {"at": q[2], "solid": false, "revkey": "n.lac"})
 		# the band under the eave, and the roof
-		var eo := {"at": Roof.OUTSIDE, "closed": true, "boss": 2.6, "gap": 4.0, "far": 230.0, "twig": "n.twig", "tip": "n.giltb"}
+		var eo := {"at": Roof.OUTSIDE, "closed": true, "boss": 1.3, "gap": 4.0, "far": 230.0}
 		var s: float = r[3]
 		if n == 4:
 			eo["closed"] = false
@@ -197,9 +200,9 @@ static func _tower(z: Node3D, k: Kit) -> void:
 				if i == c >> 1 and n < 9 and (j != 2 or n > 6):
 					k.put(Roof.slit(k, HUE[n], 1.9, wi[3]), _on(j, h, x, wi[1]))
 					var ms := float(wi[3]) * 0.36
-					k.put(Masks.mask(k, m, FACE[n], ms, {"iron": true, "lod": 4, "far": 420.0}), _on(j, h, x, float(wi[1]) + float(wi[3]) * 0.5, 0.17 + ms * 0.10))
+					k.put(Crag.weathered(k, m, Masks.mask(k, m, FACE[n], ms, {"iron": true, "lod": 4, "far": 420.0})), _on(j, h, x, float(wi[1]) + float(wi[3]) * 0.5, 0.17 + ms * 0.10))
 				else:
-					k.put(Roof.slit(k, HUE[n], wi[2], wi[3], n < 9), _on(j, h, x, wi[1]))
+					k.put(Roof.slit(k, HUE[n], wi[2], wi[3], n < 9, true), _on(j, h, x, wi[1]))
 		# a red lantern at each corner, a hand in from the bell
 		if n > 1:
 			var e := h + float(r[2]) - 0.75
@@ -224,8 +227,18 @@ static func _crown(k: Kit) -> void:
 		if (absf(edge[i].x) > absf(edge[i].y)) != (absf(edge[j].x) > absf(edge[j].y)):
 			poly.append(V(signf(edge[i].x), signf(edge[i].y)) * 7.34)
 		poly.append(edge[j])
-		k.flat("n.flag", poly, y)
-	Roof.parapet(k, Roof.sq(7.34, 7.34), y - 0.12, 0.26, {"closed": true, "at": Roof.OUTSIDE, "s": 0.55, "merlons": false, "boss": 0.0})
+		if Geometry2D.intersect_polygons(poly, rect(2.46, -3.34, 3.38, -2.50)).is_empty():
+			k.flat("n.flag", poly, y)
+			continue
+		# (in the north-east the ladder from the old man's cell comes up through it: bn_z_s9.gd, LADDER)
+		for q: PackedVector2Array in [rect(-9.0, -9.0, 2.46, 9.0), rect(3.38, -9.0, 9.0, 9.0), rect(2.46, -9.0, 3.38, -3.34), rect(2.46, -2.50, 3.38, 9.0)]:
+			for piece: PackedVector2Array in Geometry2D.intersect_polygons(poly, q):
+				k.flat("n.flag", piece, y)
+	# (broken on the south side: there one walks out over the tiles, bn_z_s9.gd)
+	Roof.parapet(k, Roof.sq(7.34, 7.34), y - 0.12, 0.26, {"closed": true, "at": Roof.OUTSIDE, "s": 0.55, "merlons": false, "boss": 0.0,
+		"wall": PackedVector2Array([V(1.42, 7.34), V(7.34, 7.34), V(7.34, -7.34), V(-7.34, -7.34), V(-7.34, 7.34), V(-1.42, 7.34)])})
+	for s: float in [-1.0, 1.0]:
+		k.bx("n.cut", minf(s * 1.33, s * 1.60), y - 0.12, 6.84, maxf(s * 1.33, s * 1.60), y + 0.34, 7.52, 0.03, "b")
 	for q: Vector2 in [V(-6.7, 6.7), V(6.7, 6.7), V(6.7, -6.7), V(-6.7, -6.7)]:
 		k.put(Roof.banner(k, 1.9), k.at(W(q.x, y, q.y)))
 	k.taper("n.lac", Roof.ngon(8, 3.56, 22.5), 64.84, Roof.ngon(8, 3.425, 22.5), 64.996, {"top": false})      # (round the pavilion's floor and not over it: its lid lay twelve centimetres above those boards, and right across the eye)
@@ -293,9 +306,13 @@ static func _openings(z: Node3D, k: Kit) -> void:
 		q9.push(Transform3D(Basis(Vector3.UP, PI * 1.5 - a), W(cos(a), 0, sin(a)) * 3.1 * cos(PI / 8.0) + W(0, 65.0, 0)))
 		O.cusped(q9, "n.lac", side - 0.30, 3.52, {"spring": 2.65, "foils": 7, "depth": 0.16, "t": 0.12, "line": "n.gilt"})
 		q9.bx("n.lac", -side * 0.5, 3.52, -0.14, side * 0.5, 3.92, 0.06, 0.010, "")
-		q9.bx("n.lac", -side * 0.5 + 0.1, 0.90, -0.03, side * 0.5 - 0.1, 0.96, 0.03, 0.0, "ew")
+		if j != 2:      # (no rail to the south, where one goes out)
+			q9.bx("n.lac", -side * 0.5 + 0.1, 0.90, -0.03, side * 0.5 - 0.1, 0.96, 0.03, 0.0, "ew")
 		q9.pop()
 		q9.lathe_at("n.lac", V(cos(a + PI / 8.0), sin(a + PI / 8.0)) * 3.08, PackedVector2Array([V(0.17, 65.0), V(0.14, 68.6)]), 10)
+	q9.push(Transform3D(Basis.IDENTITY, W(0, 58.5, 0)))
+	(load("res://black_ninth/bn_z_s9.gd") as Script).call("outside", q9)
+	q9.pop()
 	(bl["s9"] as Array).append(z.call("mover", "Blind_s9_crown", q9, Transform3D.IDENTITY))
 	z.set_meta("blinds", bl)
 	# the net: from two poles out of the fifth storey's wall, and whose hats are in it
@@ -452,7 +469,7 @@ static func _front(z: Node3D, k: Kit) -> void:
 		O.brazier(k, W(s * 6.75, 0.0, 1.5), 0.42, 1.15, true)
 	k.pop()
 	# over it: the band, a roof with its corners up, and on the ridge the wheel with two deer who have turned their backs on it
-	O.eave(k, PackedVector2Array([V(-w, zf - 7.6), V(-w, zf), V(w, zf), V(w, zf - 7.6)]), y1, 1.25, {"at": V(-1e4, 0), "boss": 2.2, "gap": 3.0, "far": 200.0})
+	O.eave(k, PackedVector2Array([V(-w, zf - 7.6), V(-w, zf), V(w, zf), V(w, zf - 7.6)]), y1, 1.25, {"at": V(-1e4, 0), "boss": 1.25, "gap": 3.0, "far": 200.0})
 	var c := V(0, zf - 3.8)
 	Roof.hip(k, c, V(w + 2.1, 3.8 + 2.1), 16.55, 6.4, 19.9, {"soffit": [16.75, 2.1], "fin": 1.3, "lift": 0.95, "reach": 2.2})
 	k.push(k.at(W(0, 20.05, c.y)))
@@ -580,9 +597,12 @@ static func _gate(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.bx("n.bas.b", minf(s * 2.75, s * 6.6), -0.05, 0.0, maxf(s * 2.75, s * 6.6), 0.62, 0.30, 0.04, "nb")
 		k.sol_box(minf(s * 2.75, s * 6.6), -0.05, 0.0, maxf(s * 2.75, s * 6.6), 0.62, 0.32)
-	k.push(k.at(W(0, 7.72, 0.10)))
-	O.wheel(k, 1.18, {"thick": 0.16, "seg": 48, "beads": 24, "rim": "n.iron", "spoke": "n.iron", "iron": "n.gilt"})
+	# (clear of the frieze's rail; gilt on a black wall, and the ninth through it of iron. It was iron on iron, and nobody saw it. Its lamp stands on the hood)
+	k.push(k.at(W(0, 7.36, 0.10)))
+	O.wheel(k, 1.10, {"thick": 0.15, "seg": 48, "beads": 24, "slim": 0.72, "long": 2.30, "in": 0.83})
 	k.pop()
+	k.put(O.hexlamp(k, 0.0, 0.13, 0.30, "p.oil"), k.at(W(0, 6.40, 0.34)))
+	k.bx("n.iron", -0.10, 5.99, 0.24, 0.10, 6.04, 0.44, 0.006, "b")
 	# hands: the left one, in lime, of everybody who has come to stay
 	for j in 74:
 		var a := P.h1(j, 61)
@@ -608,7 +628,7 @@ static func _gate(z: Node3D, k: Kit) -> void:
 		for q: Vector2 in [V(-2.7, 2.9), V(2.7, 2.9)]:
 			k.put(Roof.banner(k, 1.9), k.at(W(c.x + q.x, 10.3, c.y + q.y)))
 	# the roof between them, low: what one is to see from the road is the tower
-	O.eave(k, PackedVector2Array([V(-6.6, 0.0), V(6.6, 0.0)]), 8.75, 0.95, {"at": V(0, 9), "boss": 1.9, "gap": 2.6, "far": 190.0})
+	O.eave(k, PackedVector2Array([V(-6.6, 0.0), V(6.6, 0.0)]), 8.75, 0.95, {"at": V(0, 9), "boss": 1.25, "gap": 2.6, "far": 190.0})
 	Roof.hip(k, V(0, -5.6), V(8.4, 7.1), 9.85, 4.2, 11.9, {"soffit": [10.0, 1.5], "lift": 0.7, "fin": 0.8})
 	# on the court's side a strip of wall stands between the low eave and this roof, with the lamps of whoever sits up there (from the court one looked past the soffit into the roof itself)
 	k.quad("n.wall", W(6.96, 8.2, -11.35), W(-6.96, 8.2, -11.35), W(-6.96, 10.08, -11.35), W(6.96, 10.08, -11.35), Vector3.FORWARD)
@@ -618,7 +638,7 @@ static func _gate(z: Node3D, k: Kit) -> void:
 		k.put(Roof.slit(k, "crimson", 0.50, 0.62, j != 3), k.at(W(-5.2 + 2.6 * j, 8.98, -11.352), PI))
 	# two iron faces on the towers, that hold a lamp in their teeth
 	for s: float in [-1.0, 1.0]:
-		k.put(Masks.mask(k, m, "unblinking" if s < 0.0 else "master", 0.78, {"iron": true, "lod": 3, "far": 200.0}), Transform3D(Basis(Vector3.RIGHT, -0.047), W(s * 9.8, 5.15, 1.42)))
+		k.put(Crag.weathered(k, m, Masks.mask(k, m, "unblinking" if s < 0.0 else "master", 0.78, {"iron": true, "lod": 3, "far": 200.0})), Transform3D(Basis(Vector3.RIGHT, -0.047), W(s * 9.8, 5.15, 1.42)))
 	k.pop()
 
 
@@ -671,7 +691,7 @@ static func _low(k: Kit) -> void:
 	for q: PackedVector2Array in [rect(-53.6, 120.2, -12.9, 125.5), rect(12.9, 120.2, 53.6, 125.5), rect(-53.6, 83.6, -42.2, 120.2), rect(42.2, 83.6, 53.6, 120.2)]:
 		k.flat("n.earth", q, y1 + 0.12)
 	var inn := PackedVector2Array([V(-40, 83.4), V(-40, 118), V(40, 118), V(40, 83.4)])
-	O.eave(k, inn, EAVE, 1.0, {"at": V(0, 90), "boss": 2.2, "deep": 0.5, "gap": 2.6, "far": 120.0})
+	O.eave(k, inn, EAVE, 1.0, {"at": V(0, 90), "boss": 1.25, "deep": 0.5, "gap": 2.6, "far": 120.0})
 	Roof.skirt(k, PackedVector2Array([V(-42.4, 83.6), V(42.4, 83.6), V(42.4, 120.4), V(-42.4, 120.4)]), -2.75, PackedVector2Array([V(-39.1, 83.6), V(39.1, 83.6), V(39.1, 117.1), V(-39.1, 117.1)]), EAVE + 1.08,
 		{"skip": [0], "lift": 0.0, "push": 0.0, "hips": false, "soffit": [EAVE + 1.0, 0.9], "raf": false, "hollow": 1.4, "edge": 0.10})
 	k.quad("n.wall", W(-42.4, -3.6, 120.38), W(-42.4, -3.6, 83.6), W(-42.4, -2.6, 83.6), W(-42.4, -2.6, 120.38), Vector3.LEFT)
@@ -693,7 +713,8 @@ static func _low(k: Kit) -> void:
 # ------------------------------------------------------------------ the quarters, the Comb, the dojo
 static func _block(k: Kit, x0: float, z0: float, x1: float, z1: float, foot: float, top: float, sides: Array, row: Array, seed: int, o := {}) -> void:
 	# o: `hid` {side: [from, to, y]}: between these two (x or z in the world) other roofs hide it, and it is only drawn from y up. It has to be: what is behind there are rooms and
-	# doorways of other zones, and whoever looked in from the court through an open door saw this wall standing across the room; `cut` {side: [[x or z of its middle, width, sill, height]]}
+	# doorways of other zones, and whoever looked in from the court through an open door saw this wall standing across the room; `cut` {side: [[x or z of its middle, width, sill, height]]};
+	# `blank` {side: [from, to, y0, y1]}: no window there
 	var c := V((x0 + x1) * 0.5, (z0 + z1) * 0.5)
 	for j: int in sides:
 		var a: Vector2 = [V(x0, z1), V(x1, z1), V(x1, z0), V(x0, z0)][j]
@@ -731,6 +752,9 @@ static func _block(k: Kit, x0: float, z0: float, x1: float, z1: float, foot: flo
 				var s := L * (i + 0.5) / cc
 				if not hid.is_empty() and s > h0 - 0.6 and s < h1 + 0.6 and float(q[0]) < float(hid[2]):
 					continue
+				var not_here: Array = (o.get("blank", {}) as Dictionary).get(j, [])
+				if not not_here.is_empty() and absf(s - 0.5 * (along.call(float(not_here[0])) + along.call(float(not_here[1])))) < 0.5 * absf(float(not_here[1]) - float(not_here[0])) + 0.5 and float(q[0]) + float(q[2]) > float(not_here[2]) and float(q[0]) < float(not_here[3]):
+					continue
 				k.put(Roof.slit(k, "crimson", q[1], q[2], P.h1(i, seed + j * 7) < float(q[4])), k.at(W(s, q[0], 0.0)))
 		k.pop()
 
@@ -739,7 +763,7 @@ static func _up(z: Node3D, k: Kit) -> void:
 	# the eave along both sides of the upper court, and a lean-to roof behind it
 	for s: float in [-1.0, 1.0]:
 		var line := PackedVector2Array([V(s * 28.0, 84.0), V(s * 28.0, 47.5)])
-		O.eave(k, line, EAVE_UP, 1.0, {"at": V(0, 60), "boss": 2.2, "deep": 0.5, "gap": 2.6, "far": 120.0})
+		O.eave(k, line, EAVE_UP, 1.0, {"at": V(0, 60), "boss": 1.25, "deep": 0.5, "gap": 2.6, "far": 120.0})
 		var x1 := s * 31.9
 		Roof.skirt(k, PackedVector2Array([V(x1, 84.0), V(x1, 47.5), V(s * 60, 47.5), V(s * 60, 84.0)]), 5.35, PackedVector2Array([V(s * 27.1, 84.0), V(s * 27.1, 47.5), V(s * 60, 47.5), V(s * 60, 84.0)]), EAVE_UP + 1.08,
 			{"skip": [1, 2, 3], "lift": 0.0, "push": 0.0, "hips": false, "soffit": [EAVE_UP + 1.0, 0.9], "raf": false, "hollow": 1.4, "edge": 0.10})
@@ -748,9 +772,9 @@ static func _up(z: Node3D, k: Kit) -> void:
 			k.face("n.wall", PackedVector3Array([W(s * 28.0, -5.0, zz), W(xe, -5.0, zz), W(xe, 3.35 + (absf(xe) - 28.0) * 0.5, zz), W(s * 28.0, 3.35, zz)]), W(0, 0, 1.0 if zz > 60.0 else -1.0))
 	# THE QUARTERS: the hall where the Song is said, a great hipped roof; the kitchen's flat one beside it, and its chimney
 	_block(k, -46.8, 58.8, -31.8, 83.6, -11.0, 5.2, [0, 2, 3], [[-2.6, 0.8, 1.5, 3.6, 0.45], [1.7, 0.95, 1.9, 3.6, 0.7]], 110, {"hid": {2: [-47.0, -31.0, 4.4], 3: [58.0, 84.0, 0.8]}})      # (on the court's side the lean-to covers it to its eave, in the north the Comb)
-	O.eave(k, Roof.sq(7.5, 12.4, V(-39.3, 71.2)), 4.35, 1.05, {"at": Roof.OUTSIDE, "closed": true, "boss": 2.4, "gap": 3.6, "far": 170.0})
+	O.eave(k, Roof.sq(7.5, 12.4, V(-39.3, 71.2)), 4.35, 1.05, {"at": Roof.OUTSIDE, "closed": true, "boss": 1.25, "gap": 3.6, "far": 170.0})
 	Roof.hip(k, V(-39.3, 71.2), V(9.6, 14.5), 5.35, 7.4, 9.6, {"along": "z", "soffit": [5.45, 2.1], "lift": 0.85, "fin": 1.1})
-	_block(k, -59.6, 58.8, -46.8, 83.6, -15.0, 0.9, [0, 2, 3], [[-3.2, 0.72, 1.3, 3.4, 0.55]], 130)
+	_block(k, -59.6, 58.8, -46.8, 83.6, -15.0, 0.9, [0, 2, 3], [[-3.2, 0.72, 1.3, 3.4, 0.55]], 130, {"blank": {3: [78.0, 82.0, -4.8, -1.8]}, "cut": {3: [[80.5, 1.40, -4.74, 2.14], [78.65, 0.62, -4.90, 1.02]]}})      # (the yard door and the hatch for the ash: Hill.DOOR, Hill.HATCH)
 	k.flat("n.earth", rect(-59.6, 58.8, -46.8, 83.6), 0.9)
 	Roof.parapet(k, PackedVector2Array([V(-46.8, 58.8), V(-59.6, 58.8), V(-59.6, 83.6), V(-46.8, 83.6)]), 1.05, 0.6, {"at": V(-50, -1e4), "s": 0.95, "gap": 3.2, "far": 150.0})
 	for q: Array in [[-55.0, 74.5, 3.0], [-51.8, 74.5, 2.3]]:
@@ -766,7 +790,7 @@ static func _up(z: Node3D, k: Kit) -> void:
 	k.bx("n.wall", 30.2, -11.0, 45.2, 30.96, 5.3, 47.55, 0.03, "bse")      # (where the lean-to ends the hall's own corner comes out)
 	k.flat("n.slate", rect(30.2, 45.2, 31.42, 47.55), 5.302)
 	k.wall("n.wall", V(31.4, 45.2), V(30.2, 45.2), 0.3, -11.0, 5.3, [], {"at": V(31, -1e3), "solid": false})
-	O.eave(k, Roof.sq(8.2, 18.0, V(39.6, 63.2)), 5.75, 1.15, {"at": Roof.OUTSIDE, "closed": true, "boss": 2.4, "gap": 3.6, "far": 190.0})
+	O.eave(k, Roof.sq(8.2, 18.0, V(39.6, 63.2)), 5.75, 1.15, {"at": Roof.OUTSIDE, "closed": true, "boss": 1.25, "gap": 3.6, "far": 190.0})
 	Roof.hip(k, V(39.6, 63.2), V(10.7, 20.5), 6.85, 11.2, 12.8, {"along": "z", "soffit": [6.95, 2.5], "lift": 1.05, "reach": 2.4, "fin": 1.4})
 	_block(k, 47.8, 45.2, 57.0, 81.2, -14.0, 0.2, [0, 1, 2], [[-3.0, 0.72, 1.3, 4.2, 0.4]], 190)
 	Roof.skirt(k, PackedVector2Array([V(47.8, 82.0), V(47.8, 44.4), V(47.0, 44.4), V(47.0, 82.0)]), 3.1, PackedVector2Array([V(58.4, 82.0), V(58.4, 44.4), V(47.0, 44.4), V(47.0, 82.0)]), 0.25,
@@ -874,10 +898,44 @@ static func _light(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.put(O.hexlamp(k, 0.10, 0.16, 0.34, "p.oil"), k.at(W(s * 9.8, BnPlan.Y_LOW + 4.35, 132.05)))
 		z.call("lights_too", z.call("omni", W(s * 9.8, BnPlan.Y_LOW + 4.0, 132.5), Color(1.0, 0.74, 0.44), 2.6, 9.0, {"fog": 0.35, "spec": 0.12, "att": 1.1, "shadow": s < 0.0}), ["gorge"])
-	z.call("lights_too", z.call("omni", W(0.0, BnPlan.Y_LOW + 7.2, 132.2), Color(1.0, 0.70, 0.40), 1.5, 5.5, {"fog": 0.2, "spec": 0.2}), ["gorge", "court"])
+	z.call("lights_too", z.call("omni", W(0.0, BnPlan.Y_LOW + 6.35, 131.55), Color(1.0, 0.82, 0.55), 2.3, 5.6, {"fog": 0.15, "spec": 0.7, "att": 0.9}), ["gorge"])
 	# the front's own fires
 	for s: float in [-1.0, 1.0]:
 		# (and into the porch, each on the wall across from it and up into the honeycomb: the porch is the temple's; and down the steps, which are the court's)
 		z.call("lights_too", z.call("omni", W(s * 6.75, 1.95, 40.3), Color(1.0, 0.62, 0.32), 3.4, 13.0, {"fog": 0.35, "spec": 0.4, "att": 1.0, "shadow": true}), ["temple", "court"])
 	# the porch's lanterns shine out on its floor and up its frame
 	z.call("omni", W(0.0, 9.4, 39.6), Color(1.0, 0.22, 0.12), 1.6, 9.5, {"fog": 0.4, "spec": 0.3, "att": 0.9})
+	_under_eaves(z, k)
+
+
+## BY NIGHT THE HOUSE HAS EDGES: what comes out by the one true window on each side of a storey lies on the wall round it and on the twigs over it, in that storey's
+## colour, and the red lantern on each corner has the corner. None of them throws a shadow; they light nothing but these walls. Out by day
+static func _under_eaves(z: Node3D, k: Kit) -> void:
+	var o := {"fog": 0.0, "spec": 0.10, "att": 1.0, "nogi": true}
+	for n in range(2, 10):
+		var h := half(n)
+		var sy := float(ROOFS[n][1]) + 0.30
+		if n < 9:
+			for j in 4:
+				if (n == 2 and j == 0) or (n == 4 and j == 0) or (j == 2 and n < 7):      # (no window in its middle)
+					continue
+				z.call("lit", z.call("omni", _on(j, h, 0.0, sy - 1.55, 1.35).origin, BnMats.lamp(HUE[n]).lerp(Color(1, 0.8, 0.6), 0.15), 0.85, 6.5, o), "night")
+		var e := h + float(ROOFS[n][2]) - 0.75
+		for q: Vector2 in [V(-e, e), V(e, e), V(e, -e), V(-e, -e)]:
+			z.call("lit", z.call("omni", W(q.x, float(ROOFS[n][1]) - 0.55, q.y), Color(1.0, 0.24, 0.11), 0.95, 5.5, o), "night")
+	# the ends of the two great houses on the upper level, over the wall: a lamp under the eave of each, and somebody's fire at the back of the terrace
+	for q: Array in [[-42.6, 5.42, 84.75], [-36.0, 5.42, 84.75], [36.6, 6.92, 82.3], [42.6, 6.92, 82.3]]:
+		k.put(O.hexlamp(k, 0.75, 0.17, 0.36, "p.oil"), k.at(W(q[0], q[1], q[2])))
+		z.call("lights_too", z.call("lit", z.call("omni", W(q[0], float(q[1]) - 1.05, float(q[2]) + 0.15), Color(1.0, 0.62, 0.32), 1.5, 9.0, {"fog": 0.15, "spec": 0.10, "att": 1.0, "nogi": true}), "night", 0.10), ["court"])
+
+
+## the eight in the gorge, for whoever looks down on it while it is away: of each the paper of its one lit storey, and what that throws on the stair before it
+static func _eight_from_above(z: Node3D) -> Array:
+	var g: Script = load("res://black_ninth/bn_z_gorge.gd")
+	var out: Array = []
+	for j in 8:
+		var hue: String = BnPlan.EIGHT[j]
+		var q: Array = g.call("small_house", j)
+		out.append(z.call("mover", "Blind_gorge_paper%d" % j, g.call("lit_storey", j), Transform3D(Basis.IDENTITY, q[0])))
+		out.append(z.call("omni", (q[0] as Vector3) + W(1.15, float(q[1]) + 0.35, 0.0), BnMats.lamp(hue), 7.5, 14.2, {"att": 0.85, "fog": 0.0, "spec": 0.1, "nogi": true}))
+	return out

@@ -66,7 +66,7 @@ const LIST := [
 	["badge", "badge of the Road", 0.12, "goods", "metal", 1, "Brass, and polished on both sides. Whoever wears it may stop a cart. It does not say what he is to do then.", false],
 	["quill", "black thorn", 0.04, "goods", "bone", 9, "It has been shed, not broken. It is as long as a finger and has never been blunt. One has met it upstairs, in the map, and in the beads.", false],
 	["ninth", "phial of the ninth", 0.06, "goods", "glass", 3, "A black that nothing comes back from. It stands a little higher on the side that one is not looking at.", true],
-	["prism", "prism of the Rainbow Temple", 14.0, "goods", "glass", 1, "Three sides, as long as an arm, and warm. It hums on one note, and the note is lower the farther down one carries it.", true],
+	["prism", "prism of the Rainbow Temple", 14.0, "goods", "glass", 1, "Three sides, as long as a child, and it weighs as much as the child and not as much as the glass. Warm. It hums on one note, and the note is lower the farther down one carries it.", true],
 	["twigs", "bundle of twigs", 0.25, "goods", "wood", 1, "For the broom. He cuts them himself.", false],
 ]
 

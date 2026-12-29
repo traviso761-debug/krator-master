@@ -13,6 +13,7 @@ uniform float shake = 0.0;             // all of them at once
 uniform vec4 plucked = vec4(-1.0, 0.0, 0.0, 0.0);      // one that has been touched: its number, how long ago
 uniform float dreams = 1.0;            // how many of the sleepers are at it
 uniform vec3 silver = vec3(0.62, 0.70, 0.92);
+uniform float white = 0.0;             // one that is white, and has nothing to do with the others
 varying float side;
 varying float along;
 varying float cover;
@@ -74,7 +75,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = vec3(0.0);
+	ALBEDO = vec3(0.70, 0.69, 0.66) * white;
 	float k = COLOR.a;
 	// (a black line, and where a dream goes by a silver one)
 	EMISSION = silver * k * 0.55;
@@ -89,5 +90,6 @@ void light() {
 	float s = pow(sqrt(max(0.0, 1.0 - th * th)), 140.0);
 	vec3 L = LIGHT_COLOR * ATTENUATION;
 	L /= 1.0 + 2.6 * max(L.r, max(L.g, L.b));      // (they pass within a hand of the lamps: black thread, all the same)
-	SPECULAR_LIGHT += L * s;
+	SPECULAR_LIGHT += L * s * (1.0 - white);
+	DIFFUSE_LIGHT += L * white * sqrt(max(0.0, 1.0 - pow(dot(normalize(T), LIGHT), 2.0))) * 0.5;
 }

@@ -66,16 +66,20 @@ static func _worn_stuff(m: Object, key: String, k: float, dust: float, lac: bool
 	m.call("add", key, {"mat": s, "gi": Color(0.03, 0.03, 0.035)})
 
 
+const DUST := Vector3(0.56, 0.54, 0.50)      # (it is not snow)
+
+
 static func materials(m: Object) -> void:
+	BnMats.variant(m, "n.plate", "ab.plate.wd", {"tint": "b6b1a8", "metal": 0.22, "rough_add": 0.30, "spec": 0.2})      # the plates over the shoulders look up, and are not wiped either
 	# (in a white room lacquer is as white as what it mirrors: there it is painted no brighter, and shines less)
 	for q: Array in [["", 1.0, 0.0], [".dust", 1.3, 0.12], [".w", 0.9, 0.0], [".wd", 0.9, 0.05]]:
 		_worn_stuff(m, "ab.lac" + str(q[0]), q[1], q[2], true)
 		_worn_stuff(m, "ab.wool" + str(q[0]), float(q[1]) * 1.2, q[2], false)
 	# cloth that drinks the light: black against white paper, and still with folds in it
 	# (".w", ".wd": the same in a white room, where the eye is stopped down and black cloth would be a hole in the picture)
-	for q: Array in [["", 0.0, 1.0], [".dust", 0.10, 1.35], [".w", 0.0, 3.6], [".wd", 0.07, 3.8]]:
-		BnMats.variant(m, "s.black", "ab.robe" + str(q[0]), {"tint": Vector3(0.0125, 0.0115, 0.014) * float(q[2]), "edge": Vector3(0.034, 0.031, 0.038) * float(q[2]), "rime": q[1], "sheen": 0.22, "tile": 0.42, "fine_k": 0.10})
-		BnMats.variant(m, "s.turban", "ab.silk" + str(q[0]), {"tint": Vector3(0.018, 0.015, 0.021) * float(q[2]), "edge": Vector3(0.060, 0.054, 0.068) * maxf(1.0, float(q[2]) * 0.6), "rime": float(q[1]) * 0.8, "sheen": 0.45, "tile": 0.36, "fine_k": 0.10})
+	for q: Array in [["", 0.0, 1.0], [".dust", 0.10, 1.35], [".w", 0.0, 3.6], [".wd", 0.40, 3.8]]:
+		BnMats.variant(m, "s.black", "ab.robe" + str(q[0]), {"tint": Vector3(0.0125, 0.0115, 0.014) * float(q[2]), "edge": Vector3(0.034, 0.031, 0.038) * float(q[2]), "rime": q[1], "rime_c": DUST, "sheen": 0.22, "tile": 0.42, "fine_k": 0.10})
+		BnMats.variant(m, "s.turban", "ab.silk" + str(q[0]), {"tint": Vector3(0.018, 0.015, 0.021) * float(q[2]), "edge": Vector3(0.060, 0.054, 0.068) * maxf(1.0, float(q[2]) * 0.6), "rime": float(q[1]) * 0.8, "rime_c": DUST, "sheen": 0.45, "tile": 0.36, "fine_k": 0.10})
 
 
 ## a swept band of cloth: at[i] its middle, side[i] half its width as a vector, so many points across; it bellies by `sag` along up[i]
@@ -195,7 +199,7 @@ static func robes(k: Kit, dusty: Variant = false) -> String:
 			line.append(at[i] + side[i] * s * 0.90 + bel[i].normalized() * 0.006)
 		p.tube("n.iron2", line, 0.0032, 4)
 	_carve(p, [robe, silk], skin, 0)
-	_plates(p, skin)
+	_plates(p, skin, "ab.plate.wd" if d == ".wd" else "n.plate")
 	return nm
 
 
@@ -285,11 +289,11 @@ static func _lanes(skin: Array) -> Array:
 
 
 ## the light armour: a collar of three rows round the neck, and on either shoulder a wing of six; plates as long as a finger, black, laced
-static func _plates(p: Kit, skin: Array) -> void:
+static func _plates(p: Kit, skin: Array, plate := "n.plate") -> void:
 	var one := func(at: Vector3, x: Vector3, y: Vector3, w: float, h: float) -> void:
 		var nn := x.cross(y).normalized()
 		p.push(Transform3D(Basis(x.normalized(), y.normalized(), nn), at))
-		p.bx("n.plate", -w * 0.5, -h, 0.0, w * 0.5, 0.0, 0.0045, 0.0018, "n")
+		p.bx(plate, -w * 0.5, -h, 0.0, w * 0.5, 0.0, 0.0045, 0.0018, "n")
 		p.bx("c.black", -w * 0.13, -h * 0.72, 0.0045, w * 0.13, -h * 0.30, 0.0068, 0.0, "n")
 		p.pop()
 	# the collar

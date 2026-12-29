@@ -5,6 +5,8 @@ render_mode cull_disabled, diffuse_burley;
 // at two scales; the small one is gone at a distance. When the sun stands behind the rim, as seen from the house, the engine's sun is put out
 // (black_ninth.gd) and what it still reaches, high on the other side, is worked out here: whatever is above the line that the rim's shadow draws.
 
+#include "bn_air.gdshaderinc"
+
 uniform sampler2D grass_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D grass_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D scree_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -20,28 +22,17 @@ uniform vec3 rock_t = vec3(0.95, 0.88, 0.82);
 uniform vec3 near_t = vec3(0.56, 0.56, 0.58);
 uniform float tile = 4.2;
 uniform float wide = 88.0;
-uniform vec3 sun_dir = vec3(-1.0, 0.03, 0.0);
-uniform vec3 sun_col = vec3(0.0);          // what the engine's sun has lost
-uniform vec2 rim = vec2(1200.0, 3600.0);    // how high the rim is on the sun's side, and how far
+// what is written on it: r how near the road, g how near a path, b ashes (bn_land.gd, `marks`); two pictures, x0 z0 and one over their sizes
+uniform sampler2D marks_a : filter_linear_mipmap, repeat_disable;
+uniform sampler2D marks_b : filter_linear_mipmap, repeat_disable;
+uniform vec4 at_a = vec4(0.0);
+uniform vec4 at_b = vec4(0.0);
 varying vec3 wp;
 varying vec3 wn;
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(MODEL_NORMAL_MATRIX * NORMAL);
-}
-
-float h21(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * 0.1031);
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.x + q.y) * q.z);
-}
-
-float vn(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = p - i;
-	f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 // rock on what stands up: two sheets, one along x and one along z
@@ -131,13 +122,46 @@ void fragment() {
 		col += c1 * rock_t * wr;
 		bump += b1 * wr;
 	}
+	// what feet have made of it: the road, four metres of it, bare and pale, with a dark line of dung and drip where the beasts go one behind the other; the goats' ways
+	vec2 ma = (wp.xz - at_a.xy) * at_a.zw;
+	vec2 mb = (wp.xz - at_b.xy) * at_b.zw;
+	vec3 mark = vec3(0.0);
+	if (all(greaterThan(ma, vec2(0.0))) && all(lessThan(ma, vec2(1.0)))) {
+		mark = texture(marks_a, ma).rgb;
+	} else if (all(greaterThan(mb, vec2(0.0))) && all(lessThan(mb, vec2(1.0)))) {
+		mark = texture(marks_b, mb).rgb;
+	}
+	float trod = 0.0;
+	if (mark.r + mark.g + mark.b > 0.01) {
+		float worn = 0.5 * big + 0.5 * vn(wp.xz / 2.3);
+		float road = smoothstep(0.58, 0.74, mark.r + 0.10 * (worn - 0.5));
+		float path = smoothstep(0.80, 0.94, mark.g + 0.10 * (worn - 0.5));
+		trod = max(road, 0.8 * path);
+		vec3 bare = mix(vec3(0.33, 0.295, 0.25), vec3(0.42, 0.385, 0.335), worn) * (0.72 + 0.7 * dot(texture(scree_a, wp.xz / 3.1).rgb, vec3(0.333)));
+		float rut = smoothstep(0.10, 0.0, abs(mark.r - 0.88)) * road;
+		bare *= 1.0 - 0.30 * rut * (0.6 + 0.8 * worn);
+		col = mix(col, bare, trod);
+		// the verge: what a road throws to its sides
+		col *= 1.0 - 0.22 * smoothstep(0.36, 0.54, mark.r) * (1.0 - road);
+		bump *= 1.0 - 0.55 * trod;
+		// ashes: grey, with the black of what did not burn and the white of what was bone or bowl
+		float ash = smoothstep(0.10, 0.65, mark.b + 0.30 * (worn - 0.5));
+		vec3 g = mix(vec3(0.21, 0.205, 0.20), vec3(0.50, 0.49, 0.475), smoothstep(0.35, 0.75, vn(wp.xz / 1.1 + 4.0)));
+		vec2 sp = floor(wp.xz / 0.11);
+		float bit = h21(sp);
+		g = mix(g, vec3(0.045), step(0.80, bit) * close);
+		g = mix(g, vec3(0.78, 0.74, 0.66), step(0.965, bit) * close);
+		col = mix(col, g, ash);
+		bump *= 1.0 - 0.5 * ash;
+		trod = max(trod, ash);
+	}
 	// old snow in what is shaded, and high up
 	// (on what is steep it only lies where a bed of the rock stands out: without that it ran down the walls like icing)
 	float lv = wp.y + 17.0 * vn(wp.xz / 190.0) + 0.04 * (wp.x - wp.z);
 	float fine = smoothstep(7.0, 2.5, fwidth(wp.y));
 	float bed = mix(vn(vec2(lv / 19.0, (wp.x + wp.z) / 260.0)), vn(vec2(lv / 6.5, (wp.x + wp.z) / 120.0)), 0.5 * fine);
 	float hold = mix(1.0, smoothstep(0.50, 0.66, bed), smoothstep(0.14, 0.30, steep)) * smoothstep(0.70, 0.46, steep + (h21(floor(wp.xz * 0.7)) - 0.5) * 0.04);
-	float sn = smoothstep(0.42, 0.62, COLOR.g + (big - 0.5) * 0.7) * hold;
+	float sn = smoothstep(0.42, 0.62, COLOR.g + (big - 0.5) * 0.7) * hold * (1.0 - trod);
 	if (sn > 0.0) {
 		col = mix(col, texture(snow_a, mix(uw * 1.3, us * 0.5, close)).rgb * vec3(0.90, 0.93, 1.0), sn);
 		bump *= 1.0 - 0.75 * sn;
@@ -148,13 +172,9 @@ void fragment() {
 	AO = COLOR.a;
 	ROUGHNESS = mix(0.94, 0.70, sn);
 	SPECULAR = 0.16;
-	// the last of the sun, above the shadow of the rim
-	if (sun_col.r > 0.0005) {
-		vec2 h = normalize(sun_dir.xz);
-		float along = -dot(wp.xz, h);
-		float across = dot(wp.xz, vec2(-h.y, h.x));
-		float line = rim.x * (0.90 + 0.22 * vn(vec2(across / 330.0, 2.5)) + 0.07 * vn(vec2(across / 90.0, 8.5))) - (along + rim.y) * (sun_dir.y / length(sun_dir.xz));
-		float lit = smoothstep(line - 14.0, line + 14.0, wp.y);
-		EMISSION = ALBEDO * sun_col * max(dot(n, sun_dir), 0.0) * lit;
-	}
+	// the last of the sun, above the shadow of the rim; and the air between (by hand: a shader that writes FOG is left out of the glow round the lamps as well)
+	float k = air(CAMERA_POSITION_WORLD, wp);
+	EMISSION = mix(ALBEDO * last_sun(wp, n), air_colour(CAMERA_POSITION_WORLD, wp), k);
+	ALBEDO *= 1.0 - k;
+	SPECULAR *= 1.0 - k;
 }

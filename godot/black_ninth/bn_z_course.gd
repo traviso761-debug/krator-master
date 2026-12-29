@@ -23,6 +23,7 @@ const Land := preload("res://black_ninth/bn_land.gd")
 const A := preload("res://black_ninth/bn_arms.gd")
 const Rooms := preload("res://black_ninth/bn_dojo_rooms.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const Tread := preload("res://black_ninth/bn_tread.gd")
 const KEYS := ["flame", "flame.b", "g.oil", "g.ember", "f.yard", "f.board", "p.bone", "p.oil", "p.lant", "p.dark", "x.net", "x.step", "x.star", "water", "glass", "h.black", "h.flag", "obs"]
 
 const PIT := -6.2
@@ -202,8 +203,28 @@ static func way_y(z: float) -> float:
 
 static func materials(m: Object) -> void:
 	m.call("add", "s.rock", BnMats.rock(m, "rock.basalt.titanium", {"tile": 3.4, "tint": Vector3(1.05, 0.98, 0.95), "wet": 0.6, "rime": 0.12, "rough_mul": 0.85}))
-	m.call("add", "s.ice", {"lib": "ice.clear", "tile": 1.6, "tint": "a9c0c8", "gain": 0.75, "nscale": 0.9, "spec": 0.7, "rough_mul": 0.45, "rough_min": 0.06})
-	m.call("add", "s.rime", {"lib": "ice.aufeis", "tile": 2.2, "tint": "a4b3bb", "gain": 0.8, "nscale": 0.9, "spec": 0.4})
+	var ice := ShaderMaterial.new()      # (a photograph of ice, laid on a thing one can walk round, was marble)
+	ice.shader = load("res://black_ninth/shaders/bn_ice.gdshader")
+	m.call("add", "s.ice", {"mat": ice, "gi": Color(0.26, 0.29, 0.30)})
+	m.call("add", "s.rime", {"lib": "ice.glacier", "tile": 1.7, "tint": "bcc3c8", "gain": 0.80, "sat": 0.5, "nscale": 0.9, "spec": 0.3})
+	var lk := ShaderMaterial.new()      # (the photograph of a lake had its cracks in white ink: marble again)
+	lk.shader = load("res://black_ninth/shaders/bn_lake.gdshader")
+	m.call("add", "s.lake", {"mat": lk, "gi": Color(0.04, 0.05, 0.055)})
+	var fo := lk.duplicate() as ShaderMaterial
+	fo.set_shader_parameter("frost", 0.150)
+	fo.set_shader_parameter("rough", 0.16)
+	m.call("add", "s.floe", {"mat": fo, "gi": Color(0.22, 0.24, 0.26)})
+	var fr := ShaderMaterial.new()      # (thin snow, blown over a stone and half gone again)
+	fr.shader = load("res://black_ninth/shaders/bn_blot.gdshader")
+	for q: Array in [["col", Vector3(0.33, 0.36, 0.40)], ["k", 0.60], ["rough", 0.95], ["spec", 0.15], ["edge", 0.66], ["wob", 1.50], ["grain", 4.6]]:
+		fr.set_shader_parameter(q[0], q[1])
+	m.call("add", "s.frost", {"mat": fr, "gi": Color(0.2, 0.2, 0.2), "cast": false})
+	var wt := ShaderMaterial.new()      # (and where it is open: rings, from what drips off the fall)
+	wt.shader = load("res://sanctum/shaders/sn_water.gdshader")
+	for q: Array in [["deep", Vector3(0.0040, 0.0062, 0.0070)], ["rough", 0.03], ["ripple", 0.016], ["flow", 0.035], ["drop", Vector4(38.0 + 2.55, 44.0 - 39.15, 4.0, 0.075)], ["ring", Vector3(0.23, 4.4, 0.55)], ["ringk", Vector2(26.0, 3.2)]]:
+		wt.set_shader_parameter(q[0], q[1])
+	m.call("add", "s.pool", {"mat": wt, "gi": Color(0.02, 0.03, 0.03), "cast": false})
+	Tread.materials(m)
 	m.call("add", "s.log", {"lib": "wood.timber", "tile": 1.7, "tint": "5e554d", "gain": 0.8, "sat": 0.6, "nscale": 0.5, "calm": 0.4, "macro_k": 0.6, "spec": 0.3})
 	m.call("add", "s.path", BnMats.rock(m, "rock.basalt.polygonal", {"tile": 2.3, "tint": Vector3(0.62, 0.60, 0.62), "nscale": 0.7, "wet": 0.35, "worn": 0.25, "rime": 0.10, "rough_mul": 0.9}))
 	var fl := ShaderMaterial.new()      # (what runs along a trough of oil: low, red, quick)
@@ -277,6 +298,7 @@ static func _cleft(z: Node3D, k: Kit) -> void:
 	Crag.wall(k, "s.rock", PackedVector2Array([V(-6.9, -6.0), V(-6.7, -14.0), V(-7.0, -24.0), V(-6.6, -36.0), V(-7.0, -48.0), V(-6.7, -60.0), V(-7.1, -69.5)]), 8.55, RIM, o.merged({"at": V(0, -34), "seed": 23, "lean": 0.26, "amp": 1.1, "foot": -0.9, "ledges": [11.0], "brow": brow.call(true, [-6.05, -6.7, -7.6])}, true))
 	# the north end
 	var north := Crag.wall(k, "s.rock", PackedVector2Array([V(7.6, -68.4), V(3.0, -69.0), V(-2.0, -68.5), V(-7.6, -69.0)]), 4.9, RIM, o.merged({"at": V(0, -34), "seed": 61, "lean": 0.10, "amp": 1.2, "foot": 0.5, "brow": brow.call(false, [-68.65, -69.3, -70.2])}, true))
+	k.set_meta("rock", {"e": east, "w": west})
 	# what one can lay a hand on, and only that: as high as a man over the way that goes by beside it (the rock comes a metre and more out of the line it was laid along)
 	Crag.lining(k, east, V(-1, 0), func(p: Vector3) -> Vector2: return V(way_y(p.z) - 0.4, way_y(p.z) + 2.2))
 	Crag.lining(k, west, V(1, 0), func(p: Vector3) -> Vector2: return V(way_y(p.z) - 0.4, minf(way_y(p.z) + 2.2, 4.70)))
@@ -357,15 +379,113 @@ static func icicles(k: Kit, a: Vector3, b: Vector3, n: int, long: float, seed: i
 		k.put("icicle%d" % (j % 3), Transform3D(Basis(Vector3.UP, j * 1.7).scaled(W(0.6 + l * 0.5, l, 0.6 + l * 0.5)), a.lerp(b, u) + W(0, 0.02, 0)))
 
 
+## how far out (|x|) the drawn rock stands at a place, east (s 1) or west (s -1), by the rows it was laid with
+static func rock_x(k: Kit, s: float, y: float, zz: float) -> float:
+	var rows: Array = (k.get_meta("rock") as Dictionary)["e" if s > 0.0 else "w"]
+	var r := 0
+	while r < rows.size() - 2 and (rows[r + 1] as PackedVector3Array)[0].y < y:
+		r += 1
+	var at := PackedFloat32Array()
+	for q: int in [r, r + 1]:
+		var row: PackedVector3Array = rows[q]
+		var c := 0
+		while c < row.size() - 2 and row[c + 1].z > zz:      # (they run north)
+			c += 1
+		at.append(lerpf(row[c].x, row[c + 1].x, clampf((zz - row[c].z) / (row[c + 1].z - row[c].z), 0.0, 1.0)))
+	var y0 := (rows[r] as PackedVector3Array)[0].y
+	var y1 := (rows[r + 1] as PackedVector3Array)[0].y
+	return absf(lerpf(at[0], at[1], clampf((y - y0) / maxf(y1 - y0, 1e-5), 0.0, 1.0)))
+
+
+## (x: where it stands out farthest within a square of 2 r round that place; y: where least)
+static func face(k: Kit, s: float, y: float, zz: float, r: float) -> Vector2:
+	var o := Vector2(1e9, 0.0)
+	for a: float in [-r, 0.0, r]:
+		for b: float in [-r, 0.0, r]:
+			var x := rock_x(k, s, y + a, zz + b)
+			o = Vector2(minf(o.x, x), maxf(o.y, x))
+	return o
+
+
+## a corbel, seen from the side: its top at the origin, out along x so far, two rolls of it; `hw` half its width. It goes into the rock behind it
+static func corbel(k: Kit, key: String, out: float, h: float, hw: float) -> void:
+	var p := PackedVector2Array([V(-0.55, 0.0), V(out, 0.0)])
+	for j in 6:
+		var t := PI * 0.5 * j / 5.0
+		p.append(V(out * 0.57 + out * 0.43 * cos(t), -h * 0.14 - h * 0.33 * sin(t)))
+	for j in 6:
+		var t := PI * 0.5 * j / 5.0
+		p.append(V(out * 0.05 + out * 0.50 * cos(t), -h * 0.55 - h * 0.45 * sin(t)))
+	p.append(V(-0.55, -h))
+	O.slab(k, key, p, -hw, hw)
+
+
+## ROCK THAT CLOSES ROUND SOMETHING (part): round a hole 0.155 through its half, whose axis is z, the rock's foremost point z 0 and the cleft toward +z: a rough lip, and from it back into whatever
+## the rock does there, over sixty centimetres
+static func _collar(k: Kit, v: int) -> String:
+	var nm := "collar%d" % v
+	if not k.has_part(nm):
+		var p := k.part(nm, 0.0)
+		var rows: Array = []
+		var prof := [V(0.155, -0.02), V(0.163, 0.085), V(0.212, 0.125), V(0.325, 0.100), V(0.470, 0.030), V(0.660, -0.120), V(0.900, -0.420)]
+		for r in prof.size():
+			var row := PackedVector3Array()
+			for b in 25:
+				var a := TAU * (b % 24) / 24.0
+				var e := 0.0 if r < 2 else 0.50 * sin(a * 3.0 + v * 2.1) + 0.35 * sin(a * 5.0 + v * 4.7 + r * 0.9) + 0.9 * (P.h1(b % 24, 700 + v * 10 + r) - 0.5)
+				var q: Vector2 = prof[r]
+				row.append(W(cos(a) * q.x * (1.0 + 0.13 * e), sin(a) * q.x * (1.0 + 0.13 * e), q.y + 0.040 * e))
+			rows.append(row)
+		p.sheet("s.rock", rows, true, -1.0)
+	return nm
+
+
+## A LOG LET INTO THE ROCK (part; for a log 0.15 through its half): its middle the origin, the rock's face z 0, the cleft toward +z. The rock closes round it (_collar); a corbel stands out under
+## it; and two wedges are driven in over it
+static func _shoe(k: Kit) -> String:
+	if k.has_part("shoe"):
+		return "shoe"
+	var p := k.part("shoe", 0.0)
+	var a := 0.150
+	p.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), W(0, -a - 0.004, 0)))
+	corbel(p, "n.cut", 0.42, 0.34, a + 0.02)
+	p.pop()
+	p.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3.ZERO))
+	for q: Array in [[-0.082, -0.010, 0.26], [0.008, 0.076, 0.20]]:
+		O.slab(p, "n.pale", PackedVector2Array([V(-0.10, a - 0.012), V(q[2], a - 0.012), V(q[2], a + 0.058), V(-0.10, a + 0.030)]), q[0], q[1])
+	p.pop()
+	return "shoe"
+
+
+## a trunk from wall to wall, forty centimetres into either
 static func trunk(k: Kit, z: float, y: float, r := 0.14, x0 := -6.6, x1 := 6.6, seed := 0) -> void:
-	var pts := PackedVector3Array()
 	x1 += 1.3
 	if y < 4.3:      # (over that there is the gallery)
 		x0 -= 0.9
-	for j in 7:
-		var u := j / 6.0
-		pts.append(W(lerpf(x0, x1, u), y + 0.05 * sin(u * 5.0 + seed) - 0.03 * sin(u * PI), z + 0.05 * sin(u * 4.0 + seed * 2.0)))
-	k.tube("s.log", pts, [r * 1.12, r * 1.05, r, r * 0.97, r * 0.95, r * 0.92, r * 0.9], 9, true)
+	var at := func(x: float) -> Vector3:
+		var u := (x - x0) / (x1 - x0)
+		return W(x, y + 0.05 * sin(u * 5.0 + seed) - 0.03 * sin(u * PI), z + 0.05 * sin(u * 4.0 + seed * 2.0))
+	var ends := PackedFloat32Array([x0, x1])
+	for s: float in [-1.0, 1.0]:
+		if s < 0.0 and y > 4.3:
+			continue
+		var f := face(k, s, y, z, r + 0.20)
+		var x := s * f.x
+		var c: Vector3 = at.call(x)
+		ends[0 if s < 0.0 else 1] = s * (f.y + 0.40)
+		var fit := Vector3.ONE * r * lerpf(1.12, 0.90, (x - x0) / (x1 - x0)) / 0.15
+		var turn := Basis(Vector3.UP, -s * PI * 0.5)
+		k.put(_shoe(k), Transform3D(turn.scaled(fit), c))
+		k.put(_collar(k, absi(int(z * 3.0) + int(s)) % 4), Transform3D(turn.scaled(fit), c))
+		if P.h1(absi(int(z * 7.0)), 90 + int(s)) > 0.4:
+			icicles(k, c + W(-s * 0.36, -0.26, -0.16), c + W(-s * 0.36, -0.26, 0.16), 3, 0.42, 91 + absi(int(z * 3.0)))
+	var pts := PackedVector3Array()
+	var rs: Array = []
+	for j in 9:
+		var x := lerpf(ends[0], ends[1], j / 8.0)
+		pts.append(at.call(x))
+		rs.append(r * lerpf(1.12, 0.90, (x - x0) / (x1 - x0)))
+	k.tube("s.log", pts, rs, 9, true)
 
 
 # ------------------------------------------------------------------ the beginning, and the stair to the gallery
@@ -407,6 +527,13 @@ static func _begin(z: Node3D, k: Kit) -> void:
 		k.sol_box(-6.7, 5.0, minf(zz, zz - s * 0.4), -5.0, 7.4, maxf(zz, zz - s * 0.4))
 	k.quad("n.lac", W(-6.7, 7.4, -7.40), W(-5.0, 7.4, -7.40), W(-5.0, 7.4, -6.20), W(-6.7, 7.4, -6.20), Vector3.DOWN)
 	k.put(O.lantern(k, 0.12, 0.15, 0.34, "p.oil"), k.at(W(-5.42, 7.4, -6.80)))
+	# and one over its foot, on an iron arm out of the landing
+	k.tube("n.iron", Kit.bend(PackedVector3Array([W(-3.90, 4.36, -6.80), W(-3.28, 4.46, -6.80), W(-3.28, 4.30, -6.80)]), 0.08, 4), 0.013, 6)
+	k.put(O.lantern(k, 0.30, 0.13, 0.30, "p.oil"), k.at(W(-3.28, 4.33, -6.80)))
+	k.quad("n.giltb", W(-2.746, y + 0.13, -6.50), W(-2.746, y + 2.46, -2.15), W(-2.746, y + 2.476, -2.15), W(-2.746, y + 0.146, -6.50), Vector3.RIGHT)
+	Tread.way(k, PackedVector2Array([V(0.9, -0.95), V(1.1, -3.4), V(1.0, -6.7)]), y)
+	Tread.way(k, PackedVector2Array([V(0.6, -1.6), V(-1.8, -3.4), V(-2.9, -6.2), V(-3.3, -6.9)]), y)
+	Tread.corner(k, V(6.35, S0 - 0.02), -1.6, -1.1, y)
 	# the line: a black cord on two iron pins, and the rules beside it
 	for x: float in [-2.2, 2.6]:
 		k.lathe_at("n.iron", V(x, -6.82), PackedVector2Array([V(0.09, y), V(0.09, y + 0.03), V(0.022, y + 0.05), V(0.018, y + 0.16), V(0.030, y + 0.18), V(0.0, y + 0.21)]), 12)
@@ -501,12 +628,19 @@ static func _ledges(k: Kit) -> void:
 		k.flat("s.path", rect(x0 - 0.05, zs - 0.62, x1 + 0.05, zs + 0.0), y0)
 		k.stair("n.bas", (x0 + x1) * 0.5, y0, zs - 0.45, x1 - x0, 0.14, 0.28, 4)
 		k.flat("s.path", rect(x0 - 0.05, ze, x1 + 0.05, zs - 1.576), y1)
-		for c in 4 if not dam else 9:      # frost: in the corners and under the steps, where nobody treads
-			var u := (c + 0.5) / (4.0 if not dam else 9.0)
+		for c in 5 if not dam else 13:      # thin snow, where nobody treads: blown over the stone, and never over its edge
+			var u := (c + 0.5) / (5.0 if not dam else 13.0)
 			var x := lerpf(x0 + 0.15, x1 - 0.15, u) + 0.3 * (P.h1(c, 340 + j) - 0.5)
-			if absf(x - a) < 0.75 and absf(x - b) < 0.75 or P.h1(c, 344 + j) < 0.40:
+			if absf(x - a) < 0.75 and absf(x - b) < 0.75 or P.h1(c, 344 + j) < 0.30:
 				continue
-			_drift(k, W(x, y1, lerpf(ze + 0.22, zs - 1.72, P.h1(c, 341 + j))), 0.16 + 0.34 * P.h1(c, 342 + j), 0.014 + 0.018 * P.h1(c, 343 + j), "s.rime")
+			var zc := lerpf(ze + 0.34, zs - 1.576 - 0.34, P.h1(c, 341 + j))
+			var rr := minf(zc - ze, zs - 1.576 - zc) - 0.02
+			var sx := lerpf(1.3, 2.4, P.h1(c, 342 + j))
+			if x - rr * sx > x0 and x + rr * sx < x1:
+				Tread.blot(k, V(x, zc), rr, y1 + 0.002 + 0.0007 * c, "s.frost", sx)
+		if dam:      # (and a little of the real thing at both its ends, against the rock)
+			_drift(k, W(-5.75 + 0.2 * j, y1, ze + 0.42), 0.40, 0.09)
+			_drift(k, W(5.30 - 0.2 * j, y1, zs - 1.95), 0.34, 0.07)
 		k.bx("n.rub", x0 - 0.02, y0 - 0.3, ze, x1 + 0.02, y1 - 0.005, zs - 1.50, 0.02, "ts")
 		k.sol_box(x0, y0 - 3.0, ze, x1, y1, zs - 1.57)
 		k.sol_box(x0, y0 - 3.0, zs - 1.57, x1, y0, zs)
@@ -580,7 +714,14 @@ static func _blink(z: Node3D, k: Kit) -> void:
 	for q: Array in [[-7.55, 0], [-9.35, 1], [-11.25, 2]]:
 		trunk(k, q[0], y - 0.30, 0.15, -6.4, 6.5, q[1])
 	# the eye: a ball of bone and glass in two lids of iron, on a chain from a trunk between the walls
-	trunk(k, EYE.z - 0.05, 6.95, 0.17, -6.9, 6.3, 9)
+	trunk(k, EYE.z - 0.05, 6.95, 0.17, -6.66, 6.3, 9)
+	var zp := EYE.z - 0.05
+	k.sb("n.lac", -6.76, 5.0, zp - 0.10, -6.57, 8.36, zp + 0.10, 0.012)      # (a post more in the gallery's row, with a housing for its end and a knee under it)
+	k.bx("n.lac", -6.86, 6.66, zp - 0.27, -6.46, 7.24, zp + 0.27, 0.025)
+	for yy: float in [6.72, 7.18]:
+		k.bx("n.giltb", -6.462, yy - 0.006, zp - 0.24, -6.455, yy + 0.006, zp + 0.24)
+	k.tube("n.lac", PackedVector3Array([W(-6.62, 5.96, zp), W(-6.10, 6.30, zp), W(-5.72, 6.78, zp)]), [0.075, 0.070, 0.060], 8, true)
+	k.tube("n.iron", PackedVector3Array(range(13).map(func(j: int) -> Vector3: return W(-6.36, 6.965 + 0.202 * cos(TAU * j / 12.0), zp + 0.03 + 0.202 * sin(TAU * j / 12.0)))), 0.016, 6)
 	var e := Kit.new()
 	var ball := PackedVector2Array()
 	for j in 19:
@@ -768,10 +909,17 @@ static func _fire_road(z: Node3D, k: Kit) -> void:
 	trunk(k, -26.0, y - 0.42, 0.15, -6.2, 6.4, 8)
 	k.sol_box(cx - 1.30, y - 0.20, -27.0, cx + 1.30, y, -22.0)
 	# the skin of oil it is fed from, on the ledge behind: a jar taller than a man, sweating
-	k.push(k.at(W(3.35, YS[3], -28.75)))
+	var fx := face(k, 1.0, YS[3] - 0.1, -28.75, 0.42)
+	k.sb("n.cut", 2.56, YS[3] - 0.15, -29.15, fx.y + 0.30, YS[3] + 0.014, -28.35, 0.022)
+	k.push(Transform3D(Basis(Vector3.UP, PI), W(fx.x, YS[3] - 0.15, -28.75)))
+	corbel(k, "n.cut", 0.42, 0.42, 0.24)
+	k.pop()
+	k.put(_collar(k, 1), Transform3D(Basis(Vector3.UP, -PI * 0.5) * Basis.from_scale(W(2.75, 0.62, 0.75)), W(fx.x, YS[3] - 0.068, -28.75)))
+	k.sol_cyl(W(3.35, YS[3], -28.75), 0.40, 1.5)
+	k.push(k.at(W(3.35, YS[3] + 0.014, -28.75)))
 	k.lathe("n.tar", PackedVector2Array([V(0.0, 0.0), V(0.20, 0.0), V(0.38, 0.35), V(0.42, 0.75), V(0.33, 1.15), V(0.17, 1.38), V(0.17, 1.38), V(0.22, 1.46), V(0.21, 1.50), V(0.15, 1.48)]), 22)
 	k.pop()
-	k.tube("n.brz", Kit.bend(PackedVector3Array([W(3.1, y + 0.62, -28.6), W(2.6, y + 0.35, -28.2), W(cx + 0.60, y - 0.21, -27.9), W(cx + 0.60, y - 0.21, -27.5)]), 0.12, 5), 0.045, 9)
+	k.tube("n.brz", Kit.bend(PackedVector3Array([W(3.24, y + 0.90, -28.44), W(3.20, y + 0.88, -28.22), W(3.06, y + 0.22, -28.18), W(2.50, y + 0.06, -28.12)]), 0.10, 5), 0.045, 9)
 	var jets: Array = []
 	for lane in 2:
 		for r in ROWS:
@@ -950,55 +1098,181 @@ static func _puff() -> StandardMaterial3D:
 static func _ice(z: Node3D, k: Kit) -> void:
 	var y: float = YS[4]
 	var cx: float = CXS[4]
-	k.quad("water", W(-7.0, 1.55, -36.9), W(7.2, 1.55, -36.9), W(7.2, 1.55, -42.1), W(-7.0, 1.55, -42.1), Vector3.UP)
+	k.quad("s.pool", W(-7.0, 1.55, -36.9), W(7.2, 1.55, -36.9), W(7.2, 1.55, -42.1), W(-7.0, 1.55, -42.1), Vector3.UP)
 	k.quad("s.rock", W(-7.0, 0.1, -36.9), W(7.2, 0.1, -36.9), W(7.2, 0.1, -42.1), W(-7.0, 0.1, -42.1), Vector3.UP)
 	k.sol_floor(rect(-7.0, -42.2, 7.2, -36.8), 0.1, 0.5)
 	# the beam: it was a trunk once; every night of a winter somebody has poured a bucket over it
 	var rows: Array = []
-	for r in 27:
-		var t := r / 26.0
+	for r in 55:
+		var t := r / 54.0
 		var zz := lerpf(-36.8, -42.2, t)
 		var row := PackedVector3Array()
 		var w := 0.47 + 0.05 * sin(zz * 2.7) + 0.02 * sin(zz * 7.0)
 		for c in 21:
 			var a := lerpf(-0.12 * PI, 1.12 * PI, c / 20.0)
 			var s := sin(a)
-			row.append(W(cx - cos(a) * w * (1.0 + 0.05 * sin(zz * 3.1 + a * 2.0)), y - 0.42 + 0.42 * pow(maxf(0.0, s), 0.55) if s > 0.0 else y - 0.42 + 0.34 * s, zz))
+			var side := 1.0 + 0.05 * sin(zz * 3.1 + a * 2.0) + (0.0 if s > 0.75 else 0.045 * sin(zz * 11.0 + cos(a) * 3.0))      # (it has run down its sides in ribs)
+			row.append(W(cx - cos(a) * w * side, y - 0.42 + 0.42 * pow(maxf(0.0, s), 0.55) if s > 0.0 else y - 0.42 + 0.34 * s, zz))
 		rows.append(row)
 	k.sheet("s.ice", rows, false, 1.0)
 	k.tube("s.log", PackedVector3Array([W(cx, y - 0.30, -36.6), W(cx + 0.02, y - 0.32, -39.5), W(cx, y - 0.30, -42.4)]), 0.17, 10, true)
 	k.sol_box(cx - 0.47, y - 0.5, -42.05, cx + 0.47, y, -36.95)
 	for s: float in [-1.0, 1.0]:
 		icicles(k, W(cx + s * 0.42, y - 0.40, -36.9), W(cx + s * 0.42, y - 0.40, -42.1), 17, 0.85, 120 + int(s))
-	# floes
-	for j in 11:
-		var x := lerpf(-5.2, 5.4, P.h1(j, 131))
-		var zz := lerpf(-37.7, -41.3, P.h1(j, 132))
-		if absf(x - cx) < 0.9:
-			x += 1.8
+	_lake(k, cx)
+	_fall(k)
+
+
+## THE POOL has frozen over, black and clear, but for a lead of a metre and a half to either side under the beam, which is kept open; and what has been broken out of it swims there. Four kinds of it: a plate,
+## a sliver off its edge, a cake that has been turning since the autumn and has a rim to it, and crumbs
+static func _lake(k: Kit, cx: float) -> void:
+	var top := 1.588
+	var n := 20
+	for s: float in [-1.0, 1.0]:
+		var e := PackedVector2Array()
+		for j in n + 1:
+			var zz := lerpf(-36.55, -42.45, j / float(n))
+			e.append(V(cx + s * (1.42 + 0.20 * sin(zz * 1.7 + s) + 0.42 * (P.h1(j, 160 + int(s)) - 0.5)), zz + 0.16 * (P.h1(j, 163 + int(s)) - 0.5)))
+		var far := -7.2 if s < 0.0 else 6.4
+		var poly := PackedVector2Array([V(far, -36.5)])
+		poly.append_array(e)
+		poly.append(V(far, -42.5))
+		k.flat("s.lake", poly, top)
+		for j in n:      # its broken edge: five centimetres thick, and white for a hand's breadth
+			var a := e[j]
+			var b := e[j + 1]
+			var w0 := s * (0.030 + 0.085 * P.h1(j, 166))
+			var w1 := s * (0.030 + 0.085 * P.h1(j + 1, 166))
+			k.quad("s.floe", W(a.x, 1.50, a.y), W(b.x, 1.50, b.y), W(b.x, top + 0.006, b.y), W(a.x, top + 0.006, a.y), W(-s, 0, 0))
+			k.quad("s.floe", W(a.x, top + 0.006, a.y), W(b.x, top + 0.006, b.y), W(b.x + w1 * 2.0, top + 0.001, b.y), W(a.x + w0 * 2.0, top + 0.001, a.y), Vector3.UP)
+		# frost along the two walls that hold it, where nobody has broken it
+		for j in 7:
+			var x := cx + s * lerpf(1.9, 5.6 if s < 0.0 else 3.4, (j + P.h1(j, 170 + int(s))) / 7.0)
+			_drift(k, W(x, top, -37.12 if P.h1(j, 173 + int(s)) > 0.5 else -41.88), 0.22 + 0.34 * P.h1(j, 176), 0.035 + 0.03 * P.h1(j, 177), "n.snow", false)
+	for q: Array in [[0, -1.02, -37.75, 0.36, 0.4, 0.020], [2, -0.98, -38.72, 0.27, 0.0, 0.012], [1, 0.98, -38.05, 0.46, 1.9, 0.0], [3, 0.96, -38.95, 0.40, 0.0, 0.0], [0, 1.06, -40.02, 0.40, 2.1, 0.034], [3, -1.00, -39.70, 0.36, 1.0, 0.0],
+			[2, -1.05, -40.60, 0.32, 0.8, -0.016], [1, -0.92, -41.52, 0.40, -1.2, 0.0], [2, 0.92, -41.05, 0.20, 0.3, 0.02], [0, 1.02, -41.75, 0.27, 0.9, -0.03]]:
+		_floe(k, q[0], W(cx + float(q[1]), 1.555, q[2]), q[3], q[4], q[5])
+	# two that somebody has pushed up on the edge, getting out
+	for q: Array in [[-1.62, -39.05, 0.40, 0.5, 0.42], [-1.78, -39.35, 0.30, 1.1, 0.25]]:
+		k.push(Transform3D(Basis(Vector3.UP, q[3]) * Basis(Vector3.BACK, q[4]), W(cx + float(q[0]), 1.66, q[1])))
+		_floe(k, 0, Vector3.ZERO, q[2], 0.0, 0.0)
+		k.pop()
+
+
+static func _floe(k: Kit, kind: int, at: Vector3, r: float, yaw: float, tilt: float) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.BACK, tilt), at))
+	var seed := int(absf(at.z) * 10.0 + absf(at.x) * 7.0 + kind)
+	var plate := func(c: Vector2, po: PackedVector2Array, h: float, key: String) -> void:
+		var top := PackedVector2Array()
+		for q: Vector2 in po:
+			top.append(c + q)
+		var inn := PackedVector2Array()
+		for j in po.size():
+			inn.append(c + po[j] * (0.84 + 0.09 * P.h1(j, seed)))
+		k.prism(key, top, -0.035, h - 0.013, {"top": false})
+		k.taper(key, top, h - 0.013, inn, h, {})
+	if kind == 0:      # a plate, with corners
 		var po := PackedVector2Array()
-		var r0 := 0.28 + 0.42 * P.h1(j, 133)
-		for c in 7:
-			var a := TAU * (c + 0.5 * P.h1(c, 134 + j)) / 7.0
-			po.append(V(x + cos(a) * r0 * (0.75 + 0.4 * P.h1(c, 150 + j)), zz + sin(a) * r0 * (0.75 + 0.4 * P.h1(c, 170 + j))))
-		k.prism("s.rime", po, 1.50, 1.60 + 0.03 * P.h1(j, 135))
-	# the fall that feeds it, stopped in the first winter; it comes down the east wall from the rim
-	rows = []
-	for r in 34:
-		var t := r / 33.0
-		var yy := lerpf(12.6, 1.3, t)
+		var m := 5 + seed % 2
+		for j in m:
+			var a := TAU * (j + 0.55 * P.h1(j, 180 + seed)) / m
+			po.append(V(cos(a), sin(a)) * r * (0.72 + 0.45 * P.h1(j, 183 + seed)))
+		plate.call(Vector2.ZERO, po, 0.045, "s.floe")
+	elif kind == 1:      # a sliver, bent as the edge is
+		var po := PackedVector2Array()
+		for j in 7:
+			var a := lerpf(-0.75, 0.75, j / 6.0)
+			po.append(V(cos(a) * r * 1.3 - r * 1.1, sin(a) * r * 1.3))
+		for j in 7:
+			var a := lerpf(0.62, -0.62, j / 6.0)
+			po.append(V(cos(a) * r * (1.02 + 0.05 * P.h1(j, 186 + seed)) - r * 1.1, sin(a) * r * 1.12))
+		plate.call(Vector2.ZERO, po, 0.038, "s.floe")
+	elif kind == 2:      # a cake, round, its rim turned up
+		var po := PackedVector2Array()
+		for j in 18:
+			var a := TAU * j / 18.0
+			po.append(V(cos(a), sin(a)) * r * (0.95 + 0.07 * sin(a * 3.0 + seed)))
+		plate.call(Vector2.ZERO, po, 0.030, "s.floe")
+		var rim := PackedVector3Array()
+		for j in 19:
+			rim.append(W(po[j % 18].x * 0.94, 0.034 + 0.008 * sin(j * 2.1 + seed), po[j % 18].y * 0.94))
+		k.tube("s.floe", rim, 0.026, 7)
+	else:      # crumbs
+		for e in 7:
+			var c := V((P.h1(e, 190 + seed) - 0.5) * r * 1.5, (P.h1(e, 191 + seed) - 0.5) * r * 2.6)
+			var rr := r * (0.12 + 0.20 * P.h1(e, 192 + seed))
+			var po := PackedVector2Array()
+			for j in 4:
+				var a := TAU * (j + 0.6 * P.h1(j, 193 + e + seed)) / 4.0
+				po.append(V(cos(a), sin(a)) * rr * (0.7 + 0.5 * P.h1(j, 194 + e)))
+			plate.call(c, po, 0.018 + 0.014 * P.h1(e, 195), "s.floe")
+	k.pop()
+
+
+## THE FALL that feeds it, stopped in its first winter. Down to the ledge at 6.5 it is a skin on the rock. There it comes out over the edge, and from there it hangs: pipes of ice side by side, some of them down
+## to a foot that has grown up to meet them, some that end in the air, and along the whole of the edge what is still on its way, a hand long to two feet
+static func _fall(k: Kit) -> void:
+	var z0 := -39.5
+	var lip := func(zz: float) -> float: return rock_x(k, 1.0, 6.42, zz) - 0.11
+	var rows: Array = []
+	for r in 36:
+		var t := minf(1.0, r / 31.0)
+		var yy := lerpf(12.9, 6.52, t) if r < 32 else [6.44, 6.36, 6.30, 6.29][r - 32] as float
+		var hw := lerpf(0.30, 1.45, pow(t, 0.75)) * (1.0 + 0.13 * sin(yy * 1.9 + 1.0) * (1.0 - t))
 		var row := PackedVector3Array()
-		var hw := lerpf(0.55, 1.75, pow(t, 0.7)) * (1.0 + 0.10 * sin(yy * 1.9))
-		for c in 29:
-			var u := c / 28.0 * 2.0 - 1.0
-			var rib := 0.16 * absf(sin(u * 8.0 + 0.7 * sin(yy * 0.9))) + 0.10 * absf(sin(u * 17.0 + yy * 0.6))
-			var step := 0.22 * fposmod(-yy * 0.55 + 0.25 * sin(u * 3.0), 1.0)
-			row.append(W(6.15 - 0.085 * (yy + 6.0) * 0.6 - (0.55 + 0.45 * t + rib + step) * sqrt(maxf(0.0, 1.0 - u * u * 0.96)), yy, -39.4 + u * hw + 0.12 * sin(yy)))
+		for c in 27:
+			var u := c / 26.0 * 2.0 - 1.0
+			var zz := z0 + u * hw + 0.12 * sin(yy * 1.3) * (1.0 - t)
+			var th := (0.12 + 0.055 * absf(sin(u * 6.0 + 0.8 * sin(yy * 0.8))) + 0.035 * sin(yy * 4.2 + u * 3.0)) * pow(maxf(0.0, 1.0 - u * u), 0.45) - 0.05
+			var x := rock_x(k, 1.0, maxf(yy, 6.52), zz) - th
+			var over := smoothstep(7.05, 6.56, yy) * smoothstep(1.0, 0.86, absf(u))      # (it fills the ledge, and rolls over its edge)
+			x = lerpf(x, float(lip.call(zz)) - 0.05 - 0.05 * absf(sin(u * 9.0)), over)
+			if r >= 32:
+				x += [0.0, 0.02, 0.09, 0.34][r - 32]
+			row.append(W(x, yy, zz))
 		rows.append(row)
 	k.sheet("s.ice", rows, false, -1.0)
-	for j in 5:
-		var yy: float = [10.6, 8.4, 6.2, 4.6, 3.1][j]
-		icicles(k, W(5.05 - 0.2 * j * 0.5, yy, -38.6 - 0.2 * j), W(5.05 - 0.2 * j * 0.5, yy, -40.3 + 0.15 * j), 9, 1.3, 140 + j)
+	for j in 17:
+		var u := (j + 0.5 + 0.6 * (P.h1(j, 141) - 0.5)) / 17.0 * 2.0 - 1.0
+		var zz := z0 + u * 1.40
+		var whole := absf(u) < 0.66 and P.h1(j, 142) > 0.25
+		var R := lerpf(0.085, 0.20, P.h1(j, 143)) * (1.0 if whole else 0.74)
+		var y1 := 1.60 if whole else 6.35 - lerpf(0.8, 3.0, P.h1(j, 144)) * (1.15 - absf(u))
+		var x: float = float(lip.call(zz)) + 0.05 + 0.13 * P.h1(j, 145)
+		var n := int((6.42 - y1) / 0.15) + 3
+		var ring: Array = []
+		for r in n + 1:
+			var t := r / float(n)
+			var yy := lerpf(6.42, y1, t)
+			var rr := R * (0.60 + 0.60 * pow(1.0 - t, 3.0) + 0.80 * pow(t, 5.0) if whole else pow(maxf(0.0, 1.0 - t), 0.70) * 1.2 + 0.01) * (1.0 + 0.10 * sin(yy * 5.3 + j * 2.0) + 0.05 * sin(yy * 13.0 + j))
+			var row := PackedVector3Array()
+			for c in 15:
+				var a := TAU * c / 14.0
+				var e := rr * (1.0 + 0.12 * sin(a * 3.0 + j + yy * 0.5) + 0.08 * sin(a * 7.0 + j * 2.0))
+				row.append(W(x + 0.03 * sin(yy * 0.9 + j) + cos(a) * e, yy, zz + 0.04 * sin(yy * 0.7 + j * 1.3) * t + sin(a) * e))
+			ring.append(row)
+		k.sheet("s.ice", ring, true, 1.0)
+	for j in 6:      # along the edge, and on past both its ends
+		var za := z0 + 2.1 - 0.7 * j
+		icicles(k, W(float(lip.call(za)) + (0.0 if j > 0 and j < 5 else 0.09), 6.38, za), W(float(lip.call(za - 0.7)) + (0.0 if j > 0 and j < 5 else 0.09), 6.38, za - 0.7), 10, 0.60, 150 + j * 3)
+	# its foot
+	var c0 := W(float(lip.call(z0)) + 0.24, 1.56, z0)
+	rows = []
+	for a in 11:
+		var t := a / 10.0
+		var row := PackedVector3Array()
+		for b in 41:
+			var th := TAU * b / 40.0
+			var e := 1.0 + 0.13 * sin(th * 3.0 + 1.0) + 0.08 * sin(th * 7.0 + 2.0) + 0.04 * sin(th * 13.0)
+			var h := 0.78 * pow(1.0 - t, 1.5) + 0.10 * absf(sin(th * 5.0 + t * 7.0)) * (1.0 - t) * t * 3.0
+			row.append(c0 + W(cos(th) * 1.15 * e * t, h - 0.02 * t, sin(th) * 1.95 * e * t))
+		rows.append(row)
+	k.sheet("s.ice", rows, true, 1.0)
+	for j in 24:      # and what has spat there and stayed
+		var th := lerpf(0.52, 1.48, P.h1(j, 200)) * PI
+		var t := lerpf(0.25, 0.88, P.h1(j, 201))
+		var h := 0.78 * pow(1.0 - t, 1.5)
+		k.ball("s.ice", c0 + W(cos(th) * 1.15 * t, h, sin(th) * 1.95 * t), lerpf(0.07, 0.21, pow(P.h1(j, 202), 1.6)), 10, 0.72)
 
 
 # ------------------------------------------------------------------ 6. the Dark
@@ -1097,6 +1371,8 @@ static func _storm(z: Node3D, k: Kit) -> void:
 		k.sol_box(-1.2, y - 0.4, q[0], 1.2, y, q[1])
 		k.bx("n.bas", -1.2, y - 0.16, q[0], 1.2, y + 0.004, q[1], 0.01)
 	trunk(k, STORM.z, y + 3.95, 0.16, -7.0, 6.2, 17)
+	for x: float in [-6.75, -6.58]:      # (it hangs under the gallery's head beam, in two iron stirrups)
+		k.tube("n.iron", Kit.bend(PackedVector3Array([W(x, 8.10, STORM.z - 0.22), W(x, y + 3.75, STORM.z - 0.22), W(x, y + 3.75, STORM.z + 0.22), W(x, 8.10, STORM.z + 0.22)]), 0.16, 5), 0.017, 6)
 	var p := Kit.new()
 	p.lathe("s.log", PackedVector2Array([V(0.15, 0.0), V(0.165, 0.06), V(0.15, 0.4), V(0.14, 2.6), V(0.12, 3.3), V(0.05, 3.36), V(0.045, 3.82)]), 16)
 	for q: Array in [[0.28, 0.72], [1.20, 1.55], [2.25, 2.5]]:
@@ -1262,6 +1538,7 @@ static func _bell(z: Node3D, k: Kit) -> void:
 	var q := Kit.new()
 	q.push(q.at(W(0, -1.62, 0)))
 	q.lathe("n.brz", PackedVector2Array([V(0.600, 0.0), V(0.610, 0.035), V(0.585, 0.09), V(0.540, 0.20), V(0.510, 0.38), V(0.490, 0.39), V(0.490, 0.42), V(0.505, 0.43), V(0.470, 0.66), V(0.440, 0.90), V(0.448, 0.91), V(0.448, 0.94), V(0.426, 0.95), V(0.365, 1.08), V(0.235, 1.17), V(0.0, 1.19)]), 44)
+	q.lathe("n.gilt", PackedVector2Array([V(0.606, 0.006), V(0.6165, 0.014), V(0.6165, 0.030), V(0.609, 0.040)]), 44)      # (its lip is bright from being rung)
 	q.lathe("n.brz", PackedVector2Array([V(0.0, 1.08), V(0.23, 1.08), V(0.34, 1.00), V(0.40, 0.86), V(0.46, 0.38), V(0.51, 0.10), V(0.600, 0.0)]), 44)
 	for j in 24:
 		var a := TAU * j / 24.0
@@ -1350,11 +1627,23 @@ static func _bell(z: Node3D, k: Kit) -> void:
 		rows.append(row)
 	k.sheet("n.snow", rows, false, 1.0)
 	P.from_above(k, "n.snow", 8 * 91)
+	for hm: Array in [["f.damp", -0.10, 0.52, 0.002], ["f.snow", -0.14, 0.17, 0.004]]:      # (its edge is not cut: it frays, and the stone before it is wet)
+		var a0 := PackedVector2Array()
+		var a1 := PackedVector2Array()
+		for p: Vector3 in rows[0]:
+			a0.append(V(p.x, p.z + float(hm[1])))
+			a1.append(V(p.x, p.z + float(hm[2])))
+		Tread.hem(k, a0, a1, y + float(hm[3]), hm[0])
 	_drift(k, W(6.2, y, -62.6), 1.0, 0.16)
+	Tread.way(k, PackedVector2Array([V(0.0, -62.4), V(0.2, -63.8), V(0.0, -65.4)]), y)
+	Tread.way(k, PackedVector2Array([V(0.0, -64.6), V(-2.0, -63.9), V(-4.2, -63.1), V(-6.1, -63.0)]), y)
+	# a small lamp hangs behind the bell on an arm from the second trunk: whoever comes out of the white room sees its edge
+	k.tube("n.iron", Kit.bend(PackedVector3Array([W(-0.33, at.y + 0.10, BELL.z - 0.52), W(-0.33, at.y + 0.16, BELL.z - 1.24), W(-0.33, at.y - 0.10, BELL.z - 1.24)]), 0.10, 4), 0.014, 6)
+	k.put(O.lantern(k, 1.05, 0.10, 0.25, "p.oil"), k.at(W(-0.33, at.y - 0.08, BELL.z - 1.24)))
 
 
 ## a little snow that has come to lie at c, so far across and so deep
-static func _drift(k: Kit, c: Vector3, r: float, h: float, key := "n.snow") -> void:
+static func _drift(k: Kit, c: Vector3, r: float, h: float, key := "n.snow", damp := true) -> void:
 	var rows: Array = []
 	for a in 6:
 		var t := lerpf(0.004, 1.0, a / 5.0)
@@ -1366,6 +1655,9 @@ static func _drift(k: Kit, c: Vector3, r: float, h: float, key := "n.snow") -> v
 		rows.append(row)
 	k.sheet(key, rows, true, 1.0)
 	P.from_above(k, key, 6 * 25)
+	if damp:      # (it melts at its rim, and the stone round it is wet)
+		Tread.blot(k, V(c.x, c.z), r * 1.05 + 0.26, c.y + 0.002, "f.damp")
+		Tread.blot(k, V(c.x, c.z), r * 1.20 + 0.05, c.y + 0.006, "f.snow")
 
 
 static func _disc(r: float, sy := 1.0) -> PackedVector2Array:
@@ -1892,12 +2184,14 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", W(-7.2, 7.1, -32.0), W(5.6, 0.6, -32.0), Color(1.0, 0.74, 0.44), 5.0, 19.0, 40.0, {"att": 0.5, "edge": 0.7, "shadow": true, "casts": Kit.STANDS, "spec": 0.2, "fog": 0.5, "bias": 0.03, "nbias": 0.5, "name": "Across"})
 	z.call("omni", W(-8.2, 6.0, -36.1), Color(1.0, 0.56, 0.26), 1.2, 6.0, {"shadow": true, "att": 1.2, "spec": 0.4, "fog": 0.6, "name": "GalleryFire"})
 	# the ice: what comes down from the sky
-	z.call("spot", W(1.5, 13.5, -39.2), W(3.4, 2.0, -39.6), Color(0.62, 0.74, 1.0), 10.0, 17.0, 26.0, {"att": 0.7, "edge": 0.9, "shadow": true, "fog": 1.6, "spec": 0.9, "name": "Sky"})
+	z.call("spot", W(1.5, 13.5, -39.2), W(3.4, 2.0, -39.6), Color(0.72, 0.81, 1.0), 9.0, 17.0, 26.0, {"att": 0.7, "edge": 0.9, "shadow": true, "fog": 1.5, "spec": 0.6, "name": "Sky"})
 	# and on the mill: its arms go round over the stone a second time, as shadows
 	z.call("spot", W(2.2, 13.6, -50.2), W(-0.2, 3.9, -54.1), Color(0.62, 0.74, 1.0), 11.0, 17.0, 22.0, {"att": 0.65, "edge": 0.9, "shadow": true, "fog": 1.4, "spec": 0.5, "name": "SkyStorm"})
 	# and on the bell: the one place of it all where the sky comes down to the floor
-	z.call("spot", W(-0.5, 15.2, -64.6), BELL, Color(0.62, 0.74, 1.0), 14.0, 17.0, 15.0, {"att": 0.6, "edge": 0.9, "shadow": true, "fog": 2.2, "spec": 0.8, "name": "SkyBell"})
-	z.call("omni", W(-2.35, 7.0, -66.55), Color(1.0, 0.74, 0.44), 1.9, 5.5, {"spec": 0.2, "fog": 0.4, "name": "Board"})
+	z.call("spot", W(-1.1, 15.0, -61.4), BELL + W(0, 2.75, 0), Color(0.66, 0.77, 1.0), 17.0, 17.0, 13.0, {"att": 0.6, "edge": 0.9, "shadow": true, "fog": 1.8, "spec": 0.8, "name": "SkyBell"})      # (over the white room, on to the side of the bell one comes from)
+	z.call("omni", W(-2.35, 7.0, -66.55), Color(1.0, 0.74, 0.44), 0.62, 4.6, {"spec": 0.1, "fog": 0.3, "name": "Board"})      # (three times as bright, it outshone the bell)
+	z.call("omni", W(-0.33, BELL.y + 2.44, BELL.z - 1.24), Color(1.0, 0.72, 0.42), 1.5, 5.0, {"shadow": true, "att": 1.0, "spec": 0.3, "fog": 0.5, "size": 0.05, "nogi": true, "name": "BellBack"})
+	z.call("omni", W(-3.28, 3.86, -6.80), Color(1.0, 0.74, 0.44), 1.5, 6.5, {"shadow": true, "att": 1.0, "spec": 0.0, "fog": 0.4, "size": 0.05, "nogi": true, "name": "StairFoot"})
 	# the white room is a lamp itself: what it throws on the Storm
 	z.call("omni", W(0.0, 6.9, -57.4), Color(1.0, 0.86, 0.66), 0.9, 9.0, {"att": 1.0, "spec": 0.3, "fog": 0.4, "nogi": true, "name": "White"})
 	z.call("spot", W(0.0, 7.3, -58.7), W(0.0, 3.9, -53.4), Color(1.0, 0.86, 0.66), 4.5, 12.0, 46.0, {"att": 0.8, "edge": 0.7, "shadow": true, "casts": Kit.STANDS, "spec": 0.2, "fog": 0.8, "nogi": true, "bias": 0.03, "nbias": 0.5, "name": "WhiteDoor"})
@@ -1908,6 +2202,7 @@ static func _light(z: Node3D) -> void:
 	z.call("bounce", W(-1.2, 3.8, -34.5), W(17.4, 22.0, 71.0), {"sub": 128, "energy": 1.0})
 	z.call("probe", W(0.0, 3.0, -21.0), W(15.0, 20.0, 30.0), {"off": W(0, 1.0, 0)})
 	z.call("probe", W(0.0, 6.0, -52.0), W(15.0, 20.0, 34.0), {"off": W(0, 1.0, 0)})
+	z.call("probe", W(-0.6, 4.6, -39.5), W(14.4, 6.6, 5.6), {"off": W(-0.6, -1.6, 0), "blend": 0.3})      # (the pool gives back what hangs over it)
 	z.call("probe", W(-9.8, 6.4, -63.0), W(5.4, 3.0, 2.6), {"interior": true})
 	z.call("dust", W(0, 2.0, -28.0), W(11.0, 14.0, 52.0), 240, Color(1.0, 0.52, 0.20, 0.75), 0.018)      # sparks, all the way up
 	# and snow, a little, all the way down: it does not get there

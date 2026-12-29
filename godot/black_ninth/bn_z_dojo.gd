@@ -17,6 +17,7 @@ const A := preload("res://black_ninth/bn_arms.gd")
 const Shadows := preload("res://black_ninth/bn_shadows.gd")
 const Rooms := preload("res://black_ninth/bn_dojo_rooms.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const Tread := preload("res://black_ninth/bn_tread.gd")
 const KEYS := ["flame", "water", "g.oil", "g.ember", "f.boardk", "f.board", "k.violet", "l.violet", "h.violet", "h.black", "h.bone", "h.raw", "tab.violet", "tab.black", "col.violet", "x.step", "p.oil", "c.violet"]
 
 # the hall
@@ -334,6 +335,7 @@ static func _mean(m: Object, lib: String) -> float:
 
 
 static func materials(m: Object) -> void:
+	BnMats.variant(m, "f.boardk", "f.board2", {"tint": "54463a", "rough_mul": 0.55, "rough_add": 0.08})      # the same boards in a room where one goes in socks: walked, not polished
 	var plaster := [["alb", "plaster", "albedo"], ["nrm", "plaster", "normal"], ["soot", "wall.limewash.scorched", "albedo"]]
 	_own(m, "d.screen", SCREEN_CODE, plaster, {"mean_l": _mean(m, "plaster")}, Color(0.40, 0.33, 0.26))
 	_own(m, "d.smoked", SCREEN_CODE, plaster, {"mean_l": _mean(m, "plaster"), "tint": Vector3(0.30, 0.25, 0.21), "blot": 0.8, "top": 6.4}, Color(0.20, 0.16, 0.13))
@@ -365,6 +367,7 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "h.black", "h.sayk", {"sway": 0.04, "edge_w": 0.03})
 	m.call("add", "d.sand", {"lib": "ground.sand.magnetite", "tile": 0.6, "tint": "8a8688", "gain": 0.8, "nscale": 0.8, "spec": 0.5, "metal": 0.35, "rough_mul": 0.8})
 	Rooms.materials(m)
+	Tread.materials(m)
 	BnMats.variant(m, "n.hide", "d.hide", {"tint": "2a1d16", "gain": 0.8, "spec": 0.5, "rough_mul": 0.7})
 
 
@@ -403,6 +406,12 @@ static func _floor(k: Kit) -> void:
 	var f := rect(FELT[0], FELT[1], FELT[2], FELT[3])
 	k.flat("d.felt", f, 0.022)
 	k.sweep("n.felt", f, PackedVector2Array([V(0.0, 0.0), V(0.0, 0.022)]), 0.0, {"closed": true, "flip": true})
+	Tread.way(k, PackedVector2Array([V(-9.6, COURT_Z), V(-6.6, COURT_Z), V(-3.6, -2.6), V(-0.8, -3.6), V(-0.4, -5.0)]), 0.003)      # (three millimetres higher than on other floors: the doors' sills lie three above the boards)
+	Tread.way(k, PackedVector2Array([V(3.8, -15.4), V(6.2, ARMS_Z), V(9.4, ARMS_Z)]), 0.003)
+	Tread.way(k, PackedVector2Array([V(3.8, -18.0), V(6.2, BONES_Z), V(9.4, BONES_Z)]), 0.003)
+	Tread.way(k, PackedVector2Array([V(0.0, -30.2), V(0.0, -33.0), V(0.0, -36.6)]), 0.003)
+	for q: Array in [[7.93, -0.07, -1.7, -1.3], [-7.93, NORTH + 0.07, 1.4, 1.5], [7.93, NORTH + 0.07, -1.5, 1.4], [7.93, ARMS_Z + 0.9, -0.9, 1.6]]:
+		Tread.corner(k, V(q[0], q[1]), q[2], q[3], 0.0)
 	# down to the court: three steps in the thickness of the wall
 	k.push(k.at(W(-11.0, -0.5, COURT_Z), -PI * 0.5))
 	k.stair("n.bas", 0.0, 0.0, 0.0, 2.6, 0.1667, 0.30, 3, {})
@@ -696,10 +705,21 @@ static func _north(z: Node3D, k: Kit) -> void:
 	var y1 := 5.82
 	var bk := NORTH - 0.70
 	k.quad("n.lac", W(-2.9, y0, bk - 0.004), W(2.9, y0, bk - 0.004), W(2.9, y1, bk - 0.004), W(-2.9, y1, bk - 0.004), Vector3.BACK)
-	k.panel("k.violet", W(-2.9, y0, bk), W(2.9, y0, bk), W(2.9, y1, bk), W(-2.9, y1, bk), Vector3.BACK)
+	var rows: Array = []      # (nothing glows in it: violet velvet, hung in folds from a rod, and nine flames on the sill before it)
+	for r in 8:
+		var t := r / 7.0
+		var row := PackedVector3Array()
+		for c in 101:
+			var x := lerpf(-2.86, 2.86, c / 100.0)
+			row.append(W(x, lerpf(y1 - 0.05, y0 + 0.03, t), bk + 0.075 + (0.026 + 0.018 * t) * sin(x * 13.0 + 0.9 * sin(x * 2.3) + 0.5 * t) + 0.014 * sin(x * 29.0 + 1.0)))
+		rows.append(row)
+	k.sheet("c.violet", rows, false, -1.0)
+	k.tube("n.giltb", PackedVector3Array([W(-2.9, y1 - 0.045, bk + 0.085), W(2.9, y1 - 0.045, bk + 0.085)]), 0.016, 8)
+	for s: float in [-1.0, 1.0]:
+		k.bx("n.giltb", minf(s * 2.885, s * 2.900), y0 + 0.02, NORTH - 0.020, maxf(s * 2.885, s * 2.900), y1, NORTH - 0.004, 0.0, "tbn")
 	k.bx("n.lac", -3.02, y0 - 0.10, NORTH - 0.10, 3.02, y0 + 0.02, NORTH + 0.17, 0.012, "n")
 	k.bx("n.giltb", -3.03, y0 - 0.055, NORTH, 3.03, y0 - 0.035, NORTH + 0.178, 0.0, "n")
-	for q: Array in [["n.giltb", 0.0, 0.045, 0.07], ["l.violet", 0.045, 0.115, 0.055], ["n.lac", 0.115, 0.20, 0.09]]:
+	for q: Array in [["n.giltb", 0.0, 0.045, 0.07], ["c.violet", 0.045, 0.115, 0.055], ["n.lac", 0.115, 0.20, 0.09]]:
 		for s: float in [-1.0, 1.0]:
 			k.bx(q[0], minf(s * (2.9 + float(q[1])), s * (2.9 + float(q[2]))), y0, NORTH, maxf(s * (2.9 + float(q[1])), s * (2.9 + float(q[2]))), y1 + 0.02, NORTH + float(q[3]), 0.004, "n")
 	k.put(A.sword(k, true), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 4.6), W(0.0, 4.92, NORTH - 0.50)))
@@ -1095,10 +1115,9 @@ static func _light(z: Node3D) -> void:
 	var wall := Color(1.0, 0.66, 0.40)
 	z.call("area", W(-7.7, 2.7, -19.1), W(1, 0, 0), 28.0, 4.4, wall, 0.55, 17.0, {"spec": 0.0, "fog": 0.0, "name": "WestWall"})
 	z.call("area", W(7.7, 2.6, -17.0), W(-1, 0, 0), 28.0, 4.0, wall, 0.45, 17.0, {"spec": 0.0, "fog": 0.0, "name": "EastWall"})
-	# the north: lamps along the sill, the niche's own colour, a little at the foot of the seats
-	z.call("omni", W(-1.4, 4.35, NORTH + 0.40), fire, 0.8, 5.0, {"spec": 0.3, "fog": 0.1})
-	z.call("omni", W(1.4, 4.35, NORTH + 0.40), fire, 0.8, 5.0, {"spec": 0.3, "fog": 0.1})
-	z.call("omni", W(0.0, 5.3, NORTH - 0.35), BnMats.lamp("violet"), 1.2, 4.0, {"spec": 0.2, "fog": 0.0})
+	# the north: the flames along the sill, which light the sword from below and the cloth behind it
+	for x: float in [-1.75, 0.0, 1.75]:
+		z.call("omni", W(x, 4.36, NORTH + 0.10), Color(1.0, 0.76, 0.50), 1.35, 4.6, {"spec": 0.25, "fog": 0.1, "shadow": true, "size": 0.12, "bias": 0.02, "nogi": x != 0.0, "name": "Sill%d" % int(x * 4.0 + 8.0)})
 	z.call("omni", W(WHEEL.x, 8.4, WHEEL.y), BnMats.lamp("violet"), 0.9, 9.0, {"spec": 0.0, "fog": 0.0})
 	z.call("bounce", W(0.0, 5.0, -17.0), W(17.0, 11.5, 36.0), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
 	z.call("probe", W(0.0, 5.2, -17.0), W(16.2, 10.6, 34.4), {"off": W(0, -3.4, 0), "far": 60.0})

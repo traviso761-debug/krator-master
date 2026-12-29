@@ -18,6 +18,8 @@ const Land := preload("res://black_ninth/bn_land.gd")
 const Crag := preload("res://black_ninth/bn_crag.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const Herbs := preload("res://black_ninth/bn_herbs.gd")
+const Hill := preload("res://black_ninth/bn_hill.gd")
+const Court := preload("res://black_ninth/bn_court_bits.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
@@ -33,6 +35,8 @@ const NINTH := Vector3(-7.5, -12.0, 137.0)   # the empty plinth
 const TOP := -10.87                          # ... and its top
 const FORE := [-15.2, 129.7, 12.4, 142.45]   # the forecourt
 const FOOT := [Vector2(-4.62, 136.86), Vector2(-4.58, 137.14)]
+const LAMP_E := 7.5                          # what burns in their hands, and how far it reaches
+const LAMP_R := 14.2
 const BAR := 258.0                           # where the road goes under the bar
 const FROM := 253.0                          # and where one starts
 
@@ -143,12 +147,37 @@ static func way(z: float) -> Vector2:      # which way the road runs at z (a uni
 
 static func materials(m: RefCounted) -> void:
 	Land.materials(m)
-	# what grows in the cold and the dry: the library's cards in their own colours, and hanks of black hair
-	for row: Array in [["hl.ichu", "ichu", 1.0, 3, 0.0, "7c7258", 0.7, 0.7], ["hl.gold", "grass.dry", 1.0, 3, 0.0, "786a50", 0.7, 0.75], ["hl.feather", "stipa", 1.0, 3, 0.0, "7e745e", 0.7, 0.6],
-			["hl.salt", "saltbush", 1.0, 3, 0.0, "6c7468", 0.5, 0.6], ["hl.thorn", "tumble", 1.0, 3, 0.0, "6a6052", 0.4, 0.6], ["hl.pine", "krummholz", 0.0, 1, 0.0, "7c8478", 0.3, 0.7], ["hl.yak", "beard", 2.0, 3, 0.0, "100e10", 0.3, 0.0]]:
-		m.call("add", row[0], Herbs.leaf(m, row, {"sway": 0.012 if row[0] == "hl.pine" else (0.05 if float(row[2]) < 1.5 else 0.09)}))
-	BnMats.variant(m, "n.rock", "n.rockr", {"rime": 0.20, "rime_from": Vector2(0.70, 0.98), "wet": 0.1})      # (what lies about: the wind keeps it bare)
-	BnMats.variant(m, "n.rock", "n.rockw", {"rime": 0.16, "rime_from": Vector2(0.80, 1.02), "wet": 0.0, "tile": 1.3, "beds": 0.9})      # (what somebody has piled)
+	(load("res://black_ninth/bn_hill.gd") as Script).call("stuffs", m)      # (what grows, and what lies about)
+	BnMats.variant(m, "n.path", "gg.step", {"tint": W(0.215, 0.205, 0.195), "worn": 0.55, "nscale": 0.7, "wet": 0.0})      # (the steps are swept: dark stone, a third lighter than the landings. Paler, and lumpy, they were dough)
+	BnMats.variant(m, "n.path", "gg.raw", {"tint": W(1.02, 0.96, 0.88), "worn": 0.0, "nscale": 1.2, "tile": 1.7, "course": V(0, 0), "wet": 0.0})      # (where a chisel has been, and the smoke of nine hundred years has not)
+	BnMats.variant(m, "n.flag", "gg.land", {"gain": 1.45})
+	# (the forecourt: the paving of the courts behind it. In this zone's axes, z from the gate)
+	Court._yard(m, "gg.yard", [[-0.7, 12.4, 0.0, 0.0, 2.2], [-0.6, 9.6, -3.6, 7.2, 1.3], [0.0, 3.0, 9.6, 2.4, 1.0]], [[-12.6, 1.6, 1.6, 0.5], [10.8, 3.4, 0.8, 1.4], [9.0, 11.9, 2.6, 0.3], [-13.2, 11.6, 1.4, 0.5], [-7.6, 1.9, 2.6, 0.5]], "ground.needles",
+		{"dressed": 1.0, "lane": Vector4.ZERO, "slab": V(1.5, 1.0), "powder": 0.24, "pools": 0.12, "wet": 0.30, "tint": W(1.25, 1.20, 1.15), "pool": [[0.55, 7.5, 1.75, 1.25], [-3.6, 5.2, 1.2, 0.6], [6.1, 5.0, 1.3, 0.8]],
+		"walls": Vector4(13.6, 0.0, 60.0, 1.0), "tops": Vector4(9.6, 0.0, 16.0, 0.030)})
+	# (what stands in the water before the gate: its two red leaves in the light of the lamp over them, and on the left the rock with a lantern on it)
+	var wet: ShaderMaterial = m.call("mat", "gg.yard")
+	wet.set_shader_parameter("west", Vector4(0.150, 0.092, 0.050, 1.0))
+	wet.set_shader_parameter("cloth", PackedVector4Array([Vector4(-1.80, 1.80, 0.06, 0.0)]))
+	wet.set_shader_parameter("cloth_c", PackedVector3Array([W(1.30, 0.085, 0.055)]))
+	wet.set_shader_parameter("cloths", 1)
+	# (the side of a boulder with the house's first word in it: cut by the mesh itself, and blackened every spring)
+	BnMats._written(m, "gg.word", "bone", {"ink": BnMats.sheet("signs"), "size": V(2.24, 1.0), "at": BnMats.sign_at("lepht"), "aspect": 7.297, "margin": 0.3726, "tile": 1.35, "tint": W(0.62, 0.575, 0.52), "rough": 0.85, "nscale": 1.1})
+	if (m.get("added") as Dictionary).has("gg.word"):
+		for q: Array in [["alb", "albedo"], ["nrm", "normal"], ["rgh", "roughness"]]:
+			(((m.get("added") as Dictionary)["gg.word"] as Dictionary)["mat"] as ShaderMaterial).set_shader_parameter(q[0], m.call("tex", "stone.chiselled", q[1]))
+	BnMats.variant(m, "n.iron2", "gg.iron", {"metal": 0.30, "tint": "c8a68c", "gain": 1.5, "rough_add": 0.20})
+	for j in 8:
+		var key := "gg.face." + str(FACE[j])
+		if (m.get("added") as Dictionary).has(key):
+			BnMats.again(m, key)
+			continue
+		var s := ShaderMaterial.new()
+		s.shader = load("res://black_ninth/shaders/bn_visage.gdshader")
+		s.set_shader_parameter("alb", m.call("tex", "metal.iron.pitted", "albedo"))
+		s.set_shader_parameter("nrm", Masks.tex(str(FACE[j]) + "_n"))
+		s.set_shader_parameter("orm", Masks.tex(str(FACE[j]) + "_o"))
+		m.call("add", key, {"mat": s, "gi": Color(0.26, 0.20, 0.17)})
 
 
 static func build(z: Node3D) -> void:
@@ -161,7 +190,7 @@ static func build(z: Node3D) -> void:
 	_stair(k)
 	cliff(k)
 	_eight(z, k)
-	_offerings(k)
+	_offerings(z, k)
 	_ninth(z, k)
 	_forecourt(z, k)
 	_parapet(k)
@@ -179,6 +208,8 @@ static func _ground(z: Node3D) -> void:
 	var mi := Land.patch(z, "Ground", -18.0, 129.0, 60.0, 269.4, 0.6, keep, 0.0, true)
 	mi.transform = Transform3D(Basis.IDENTITY, W(0, 12.02, -130))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# (it lies in the light of what is outside, not of the eight: their lamps end at the wall across the stair, and what stands on the hill lets itself be let in)
+	mi.layers = 1 << int((z.get("host").get("its_layer") as Dictionary)["shell"])
 	# what one walks on there is what one sees
 	var body := StaticBody3D.new()
 	body.name = "Body_gorge_land"
@@ -200,12 +231,19 @@ static func _stair(k: Kit) -> void:
 			var zz := zf - Land.RUN * i
 			var n := 3 + int(h1(j * 15 + i, 1) * 2.4)
 			var a := -3.66
+			var zb := maxf(FORE[3] - 0.002, zz - Land.RUN - 0.05)      # (the last one ends where the forecourt begins)
+			var xm := (x1 - 3.66) * 0.5 + 0.35 * sin(j * 1.7 + i * 0.12)      # (where everybody walks)
+			k.bx("n.bas", -3.66, y - 0.62, zb, x1, y - 0.055, zz - 0.045, 0.0, "bnew")
 			for q in n:
 				var b := lerpf(-3.66, x1, (q + 1.0 + (0.5 * (h1(j * 60 + i * 4 + q, 2) - 0.5) if q < n - 1 else 0.0)) / n)
-				var up := 0.012 * (h1(j * 60 + i * 4 + q, 3) - 0.6)
-				var out := 0.030 * (h1(j * 60 + i * 4 + q, 4) - 0.5)
-				k.bx("n.path", a + 0.006, y - 0.62, maxf(FORE[3] - 0.002, zz - Land.RUN - 0.06), b - 0.006, y + up, zz + out, 0.022, "bn")      # (the last one ends where the forecourt begins)
+				_tread(k, a + 0.005, b - 0.005, y + 0.010 * (h1(j * 60 + i * 4 + q, 3) - 0.7), zz + 0.014 * (h1(j * 60 + i * 4 + q, 4) - 0.5), zb, xm)
 				a = b
+			# snow keeps only where no foot and no broom gets: in the corner under the next step, by the wall
+			for s: float in [-1.0, 1.0]:
+				if h1(j * 30 + i, 8 + int(s)) < (0.46 if s < 0.0 else 0.30):
+					var v := int(h1(j * 30 + i, 10) * 3.0)
+					var size := W(lerpf(0.28, 0.95, pow(h1(j * 30 + i, 11 + int(s)), 2.0)), lerpf(0.05, 0.13, h1(j * 30 + i, 13)), lerpf(0.16, 0.33, h1(j * 30 + i, 14)))
+					k.put(_drift(k, v, s), Transform3D(Basis.from_scale(size), W(-3.67 if s < 0.0 else x1 + 0.03, y - 0.004, zb + 0.05)))
 		var h := 15.0 * Land.RISE
 		var d := 15 * Land.RUN
 		k.sol_hull(PackedVector3Array([W(-3.7, y0 - 0.4, zf + 0.18), W(x1, y0 - 0.4, zf + 0.18), W(-3.7, y0, zf + 0.18), W(x1, y0, zf + 0.18), W(-3.7, y0 + h - 0.6, zf - d), W(x1, y0 + h - 0.6, zf - d),
@@ -222,9 +260,57 @@ static func _stair(k: Kit) -> void:
 				var b := lerpf(-3.66, x2, (q + 1.0 + (0.55 * (h1(j * 9 + r * 4 + q, 5) - 0.5) if q < 3 else 0.0)) / 4.0)
 				var c := z0 - Land.LAND * 0.5 * r - (0.16 * (h1(j + q, 6) - 0.5) if r == 1 else 0.0)
 				var e := z0 - Land.LAND * 0.5 * (r + 1) - (0.16 * (h1(j + q, 6) - 0.5) if r == 0 else 0.10)
-				k.bx("n.flag", a + 0.008, y1 - 0.5, e + 0.012, b - 0.008, y1 + 0.004 + 0.005 * h1(j * 9 + r * 4 + q, 7), c, 0.018, "b")
+				k.bx("gg.land", a + 0.008, y1 - 0.5, e + 0.012, b - 0.008, y1 + 0.004 + 0.005 * h1(j * 9 + r * 4 + q, 7), c, 0.018, "b")
 				a = b
 		k.sol_box(-3.7, y1 - 0.7, z0 - Land.LAND - 0.05, x2 + 0.1, y1, z0 + 0.02)
+		k.put(_drift(k, j % 3, -1.0), Transform3D(Basis.from_scale(W(0.75 + 0.5 * h1(j, 15), 0.13, 1.1 + 1.2 * h1(j, 16))), W(-3.67, y1 - 0.004, z0 - Land.LAND + 0.02)))
+		k.put(_drift(k, (j + 1) % 3, 1.0), Transform3D(Basis.from_scale(W(0.45 + 0.5 * h1(j, 17), 0.11, 0.8 + 1.3 * h1(j, 18))), W(x2 + 0.06, y1 - 0.004, z0 - Land.LAND + 0.02)))
+
+
+## one stone of a step, from x0 to x1, its top at y: a straight edge that stands out a finger's breadth, and a hollow three centimetres deep where everybody walks (xm)
+static func _tread(k: Kit, x0: float, x1: float, y: float, zf: float, zb: float, xm: float) -> void:
+	var n := maxi(2, ceili((x1 - x0) / 0.30))
+	var top: Array = []
+	for q: Array in [[zb, 0.0, 0.55], [lerpf(zb, zf, 0.5), 0.0, 0.85], [zf - 0.030, 0.0, 1.0], [zf - 0.008, -0.004, 1.08], [zf, -0.013, 1.12]]:
+		var row := PackedVector3Array()
+		for i in n + 1:
+			var x := lerpf(x0, x1, float(i) / n)
+			row.append(W(x, y + float(q[1]) - 0.030 * float(q[2]) * exp(-pow((x - xm) / 0.95, 2.0)), q[0]))
+		top.append(row)
+	k.sheet("gg.step", top, false, -1.0)
+	var lip: PackedVector3Array = top[-1]
+	var low := PackedVector3Array()
+	for p: Vector3 in lip:
+		low.append(W(p.x, y - 0.066, zf))
+	k.sheet("gg.step", [lip, low], false, -1.0)
+	k.quad("gg.step", W(x0, y - 0.24, zf - 0.016), W(x1, y - 0.24, zf - 0.016), W(x1, y - 0.060, zf - 0.016), W(x0, y - 0.060, zf - 0.016), Vector3.BACK)
+
+
+## a handful of old snow in a corner (part, a metre each way): the corner is the origin, it lies toward +z, and away from the wall at its left (s -1) or its right (1)
+static func _drift(k: Kit, v: int, s: float) -> String:
+	var nm := "gor_drift_%d_%d" % [v, int(s)]
+	if not k.has_part(nm):
+		var p := k.part(nm, 60.0)
+		var rows: Array = []
+		for r in 7:
+			var row := PackedVector3Array()
+			for c in 9:
+				var t := c / 8.0
+				var far := 0.70 + 0.30 * h1(c, v + 51) + 0.12 * sin(c * 2.3 + v)      # (its edge is ragged)
+				var w := r / 6.0 * far * (1.0 - 0.55 * t * t)
+				var y := pow(1.0 - r / 6.0, 1.3) * pow(1.0 - t, 1.2) * (0.85 + 0.3 * h1(c + 9 * r, v + 53))
+				row.append(W(t if s < 0.0 else t - 1.0, y if s < 0.0 else 0.0, w))
+			rows.append(row)
+		if s > 0.0:
+			for r in 7:
+				var from: PackedVector3Array = rows[r]
+				var row := PackedVector3Array()
+				for c in 9:
+					var t := 1.0 - c / 8.0
+					row.append(W(-t, pow(1.0 - r / 6.0, 1.3) * pow(1.0 - t, 1.2) * (0.85 + 0.3 * h1(c + 9 * r, v + 55)), from[8 - c].z))
+				rows[r] = row
+		p.sheet("n.snow", rows, false, -1.0)
+	return nm
 
 
 # ------------------------------------------------------------------ the overhang
@@ -280,15 +366,46 @@ static func cliff(k: Kit, far := false) -> void:
 		for col: PackedVector3Array in cols:
 			row.append(col[r])
 		rows.append(row)
-	Crag._grid(k, "n.rock", rows, Vector3.RIGHT, Vector3.ZERO, [])
 	if far:
+		Crag._grid(k, "n.rock", rows, Vector3.RIGHT, Vector3.ZERO, [])
 		return
+	# the ninth place: it is as deep as his back was, and has his outline
+	var at := [nr, nz, 0, 0]
+	for r in nr:
+		var p: Vector3 = (rows[r] as PackedVector3Array)[int(nz * 0.06)]
+		if p.y > -13.6 and p.y < 9.4 and p.x < -12.0:
+			at = [mini(at[0], r), at[1], maxi(at[2], r), at[3]]
+	for c in nz:
+		var zz := lerpf(130.6, 233.0, float(c) / nz)
+		if zz > 131.3 and zz < 142.8:
+			at = [at[0], mini(at[1], c), at[2], maxi(at[3], c)]
+	Crag._grid(k, "n.rock", rows, Vector3.RIGHT, Vector3.ZERO, [at])
+	Crag.inset(k, "n.rock", rows, at, 5, Vector3.RIGHT, func(p: Vector3) -> Vector3:
+		var g := gone(p.y, p.z)
+		if g <= 0.0:
+			return p
+		var in_ := minf(p.x - 1.02, -16.25) + 0.05 * Crag.field(17, 1.1).get_noise_2d(p.y * 1.3, p.z)
+		return W(lerpf(p.x, in_, g), p.y, p.z))
 	# what keeps one out of the rock (its foot; the rest is over one's head)
 	var a := 131.0
 	while a < 222.0:
 		var q := _face(a + 2.0)
 		k.sol_box(float(q[1][0]) - 5.0, float(q[1][1]) - 2.0, a, float(q[2][0]) + 0.75, float(q[1][1]) + 7.0, a + 4.0)
 		a += 4.0
+
+
+## how much of the rock is gone at a place on it, for the one who stood there (tools/make_ghost.py)
+static var _gone: Image
+static func gone(y: float, z: float) -> float:
+	if _gone == null:
+		_gone = Image.load_from_file(ProjectSettings.globalize_path("res://black_ninth/tex/ninth.png"))
+	var u := (0.5 - (z - 137.0) / 10.34) * _gone.get_width() - 0.5
+	var v := (0.5 - (y + 12.0 - GS) / 20.7) * _gone.get_height() - 0.5
+	if u < 0.0 or v < 0.0 or u >= _gone.get_width() - 1 or v >= _gone.get_height() - 1:
+		return 0.0
+	var i := int(u)
+	var j := int(v)
+	return lerpf(lerpf(_gone.get_pixel(i, j).r, _gone.get_pixel(i + 1, j).r, u - i), lerpf(_gone.get_pixel(i, j + 1).r, _gone.get_pixel(i + 1, j + 1).r, u - i), v - j)
 
 
 # ------------------------------------------------------------------ the eight
@@ -344,6 +461,29 @@ static func _toy(k: Kit) -> String:
 	return "toy_tower"
 
 
+## where his small house stands (its foot, in the world's axes), and how high over that its one lit storey begins
+static func small_house(j: int) -> Array:
+	var xf := _seat(j)
+	var at := W(0.0, 1.092, 0.455)      # on both hands, on one, or hung from the hands that are folded
+	if KIND[j] == 1:
+		at = W(-0.200, 1.138, 0.500)
+	elif KIND[j] == 2:
+		at = W(0.0, 0.700, 0.475)
+	return [Transform3D(xf.basis.orthonormalized(), xf.origin) * (at * GS) + W(0, 0.17, 0), _toy_y(j)]
+
+
+## the paper of that storey: it is a thing by itself, for they can be put out
+static func lit_storey(j: int) -> Kit:
+	var pk := Kit.new()
+	var hl: float = TOY_H[j]
+	var w := _toy_w(j)
+	for s in 4:
+		pk.push(Transform3D(Basis(Vector3.UP, 0.06 * (h1(j, 13) - 0.5) + PI * 0.5 * s), W(0, _toy_y(j), 0)))
+		pk.quad("p." + str(EIGHT[j]), W(-w * 0.80, hl * 0.13, w * 1.003), W(w * 0.80, hl * 0.13, w * 1.003), W(w * 0.78, hl * 0.60, w * 0.973), W(-w * 0.78, hl * 0.60, w * 0.973), Vector3.BACK)
+		pk.pop()
+	return pk
+
+
 static func _eight(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	var m: RefCounted = z.get("mats")
@@ -378,43 +518,28 @@ static func _eight(z: Node3D, k: Kit) -> void:
 		k.sol_box(-11.0, y + 1.0, zc - 2.6, -4.9, y + 9.0, zc + 2.6)
 		k.bx("n.blk", -3.98, y - 0.3, zc - 1.75, -3.42, y + 0.40, zc + 1.75, 0.035, "b")
 		k.sol_box(-3.98, y, zc - 1.75, -3.42, y + 0.40, zc + 1.75)
-		# the iron face, its two bands, and the pins it hangs by
+		# the iron face, and the place that was cut flat for it
 		var fc := W(0.0, 1.655 * GS, 0.325 * GS)
-		k.put(Masks.mask(k, m, FACE[j], 1.46, {"iron": true, "lod": 2}), G * Transform3D(Basis(Vector3.RIGHT, 0.22), fc))
-		for b: float in [1.735, 1.585]:
-			for s: float in [-1.0, 1.0]:
-				k.tube("n.iron", PackedVector3Array([G * (W(s * 0.125, b, 0.330) * GS), G * (W(s * 0.215, b, 0.215) * GS), G * (W(s * 0.232, b + 0.01, 0.06) * GS), G * (W(s * 0.215, b + 0.02, -0.12) * GS)]), 0.075, 6)
-				k.ball("n.iron", G * (W(s * 0.128, b, 0.334) * GS), 0.16, 10, 0.7)
+		k.put(_visage(k, j), G * Transform3D(Basis(Vector3.RIGHT, 0.22), fc))
 		# his small house: on both hands, on one, or hung from the hands that are folded
-		var at := W(0.0, 1.092, 0.455)
-		if KIND[j] == 1:
-			at = W(-0.200, 1.138, 0.500)
-		elif KIND[j] == 2:
-			at = W(0.0, 0.700, 0.475)
-		var T := G * (at * GS) + W(0, 0.17, 0)
+		var T: Vector3 = small_house(j)[0]
 		k.put(_toy(k), Transform3D(Basis(Vector3.UP, 0.06 * (h1(j, 13) - 0.5)), T))
 		if KIND[j] == 2:
 			for s: float in [-1.0, 1.0]:
 				k.tube("n.iron", PackedVector3Array([T + W(0, 2.72, 0), T + W(-0.10, 3.05, s * 0.14), G * (W(s * 0.05, 1.045, 0.44) * GS)]), 0.030, 5)
-		# the one storey of it that is lit: its paper is a thing by itself, for they can be put out
+		# the one storey of it that is lit
 		var yl := _toy_y(j)
-		var hl: float = TOY_H[j]
-		var w := _toy_w(j)
-		var pk := Kit.new()
-		for s in 4:
-			pk.push(Transform3D(Basis(Vector3.UP, PI * 0.5 * s), W(0, yl, 0)))
-			pk.quad("p." + hue, W(-w * 0.80, hl * 0.13, w * 1.003), W(w * 0.80, hl * 0.13, w * 1.003), W(w * 0.78, hl * 0.60, w * 0.973), W(-w * 0.78, hl * 0.60, w * 0.973), Vector3.BACK)
-			pk.pop()
-		var pm: Node3D = z.call("mover", "Paper%d" % j, pk, Transform3D(Basis(Vector3.UP, 0.06 * (h1(j, 13) - 0.5)), L(T)))
+		var pm: Node3D = z.call("mover", "Paper%d" % j, lit_storey(j), Transform3D(Basis.IDENTITY, L(T)))
 		for c: Node in pm.get_children():
 			if c is GeometryInstance3D:
 				(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				papers.append([c, j])
-		var o: OmniLight3D = z.call("omni", L(T + W(1.15, yl + 0.35, 0.0)), BnMats.lamp(hue), 6.5, 17.0, {"att": 0.85, "shadow": true, "cube": true, "fog": 0.55, "spec": 0.25, "size": 0.12, "name": "Lamp_" + hue})
-		lamps.append([o, 6.5, j])
+		# (no farther than the wall across the stair: it shone over that on the hillside, with an edge drawn by a ruler)
+		var o: OmniLight3D = z.call("omni", L(T + W(1.15, yl + 0.35, 0.0)), BnMats.lamp(hue), LAMP_E, LAMP_R, {"att": 0.85, "shadow": true, "cube": true, "fog": 0.55, "spec": 0.25, "size": 0.12, "name": "Lamp_" + hue})
+		lamps.append([o, LAMP_E, j])
 		# (a little of it stays under his chin, where the shadows of his hands would be all there is)
-		z.call("omni", L(T + W(0.55, 1.6 + yl * 0.5, 0.0)), BnMats.lamp(hue), 1.6, 7.0, {"att": 1.0, "fog": 0.0, "spec": 0.15})
-		lamps.append([(z.get("lamps") as Array)[-1], 1.6, j])
+		z.call("omni", L(T + W(0.75, 1.6 + yl * 0.5, 0.0)), BnMats.lamp(hue), 2.4, 7.5, {"att": 1.0, "fog": 0.0, "spec": 0.15})
+		lamps.append([(z.get("lamps") as Array)[-1], 2.4, j])
 		# a hand on the hem of his robe
 		var hp := L(G * (W(0.03, 0.165, 0.305) * GS))
 		var jj := j
@@ -459,6 +584,63 @@ static func _eight(z: Node3D, k: Kit) -> void:
 			(q[0] as GeometryInstance3D).set_instance_shader_parameter("dim", _burns(int(q[1]), t)))
 
 
+## the face of one of them (part), as it hangs there, its middle the origin: his own was taken off with a chisel, a hand and a half wider all round than the iron that
+## was hung there for it, and that place is as pale as on the day. Eight bolts as thick as an arm
+static func _visage(k: Kit, j: int) -> String:
+	var nm := "gor_face_%d" % j
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	var name: String = FACE[j]
+	var s := 1.46
+	var rows: Array = Masks._thin(Masks.grid(name), 2)
+	p.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * s), Vector3.ZERO))
+	O.cloth(p, "gg.face." + name, rows)
+	Masks.trim(p, name, true)
+	p.pop()
+	if p.bufs.has("n.iron2"):      # (its horns and its hair have rusted with it)
+		p.bufs["gg.iron"] = p.bufs["n.iron2"]
+		p.bufs.erase("n.iron2")
+	var pts := PackedVector2Array()
+	for row: PackedVector3Array in rows:
+		for q: Vector3 in [row[0], row[row.size() - 1]]:
+			pts.append(V(q.x, q.y) * s)
+	for row: PackedVector3Array in [rows[0], rows[-1]]:
+		for q: Vector3 in row:
+			pts.append(V(q.x, q.y) * s)
+	var hull := Geometry2D.convex_hull(pts)
+	# its outline, out from the middle: how far the iron goes in each direction, and as much more as somebody allowed himself with the chisel
+	var edge := func(a: float) -> float:
+		var u := V(cos(a), sin(a))
+		for i in hull.size() - 1:
+			var hit: Variant = Geometry2D.segment_intersects_segment(V(0, 0), u * 9.0, hull[i], hull[i + 1])
+			if hit != null:
+				return (hit as Vector2).length()
+		return 1.6
+	var n := 30
+	var fore := PackedVector2Array()
+	var back := PackedVector2Array()
+	for i in n:
+		var a := TAU * i / n
+		var r := float(edge.call(a)) + 0.27 + 0.07 * (h1(i, 131 + j) - 0.5)
+		fore.append(V(cos(a), -sin(a)) * r)      # (laid down: y is the way it looks)
+		back.append(V(cos(a), -sin(a)) * (r + 0.16 + 0.10 * h1(i, 141 + j)))
+	if Geometry2D.is_polygon_clockwise(fore) != Geometry2D.is_polygon_clockwise(BnPlan.rect(0, 0, 1, 1)):
+		fore.reverse()
+		back.reverse()
+	p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+	p.taper("gg.raw", back, -1.30, fore, -0.16, {})
+	p.pop()
+	for i in 8:
+		var a := TAU * (i + 0.5) / 8.0
+		var r := float(edge.call(a)) + 0.115
+		p.push(Transform3D(Basis(Vector3.BACK, 0.5 * (h1(i, 151 + j) - 0.5)), W(cos(a) * r, sin(a) * r, -0.16)))
+		p.bx("gg.iron", -0.135, -0.135, -0.03, 0.135, 0.135, 0.045, 0.012, "n")
+		p.ball("gg.iron", W(0, 0, 0.045), 0.085, 9, 0.8)
+		p.pop()
+	return nm
+
+
 ## how the eight go out, from the top down, and come back from the bottom up
 static func _burns(j: int, t: float) -> float:
 	var out := 0.5 + (7 - j) * 0.30
@@ -467,7 +649,7 @@ static func _burns(j: int, t: float) -> float:
 
 
 ## what has been left on the ledge before each of them: one thing for each Order, and butter lamps
-static func _offerings(k: Kit) -> void:
+static func _offerings(z: Node3D, k: Kit) -> void:
 	for j in 8:
 		var y := floor_of(j) + 0.40
 		var zc := mid_of(j)
@@ -494,6 +676,21 @@ static func _offerings(k: Kit) -> void:
 	k.put(P.torma(k, 0), at.call(6, 0.30, 1.6))
 	k.put(P.bowl(k, "n.pale", 0.11), at.call(5, 0.40, 0.0))
 	k.put(P.bowl(k, "n.brz", 0.10), at.call(3, 0.20, 0.0))
+	# the end of the first seat, where the stair begins: everybody who has gone up has left a hand on it, and some a light; and what has come down from above since then
+	var ys := floor_of(0)
+	var flank := func(y: float) -> float: return mid_of(0) + lerpf(4.24, 4.16, clampf((y - ys + 4.4) / 3.98, 0.0, 1.0)) + 0.014
+	for q in 26:
+		var x := -3.95 - 3.4 * pow(h1(q, 141), 1.3)
+		var y := -33.0 + 1.35 * h1(q, 142) + 0.25 * h1(q, 143)
+		if y < ys - 0.62:
+			k.put(_hand(k), Transform3D(Basis(Vector3.BACK, 0.9 * (h1(q, 144) - 0.5)), W(x, y, flank.call(y))))
+	for q: Array in [[-7.9, 214.1, 1.25, 1], [-9.3, 214.6, 1.5, 2], [-6.6, 213.9, 0.62, 0], [-7.0, 215.2, 0.85, 2], [-8.4, 215.6, 0.75, 1], [-5.9, 214.7, 0.42, 1], [-5.4, 213.6, 0.36, 0], [-6.3, 215.7, 0.38, 2], [-10.6, 215.9, 1.05, 0], [-4.8, 214.9, 0.24, 1],
+			[-5.1, 215.8, 0.30, 0], [-7.4, 216.4, 0.33, 2], [-4.4, 213.5, 0.20, 2], [-9.0, 216.8, 0.55, 0]]:
+		var r: float = q[2]
+		k.put(Crag.boulder(k, 0.7 if r > 0.55 else 0.4, int(q[3]), "n.rockr"), Transform3D(Basis(Vector3.UP, 2.1 * float(q[0])).scaled(Vector3.ONE * r / (0.7 if r > 0.55 else 0.4)), W(q[0], Land.ground(q[0], q[1], true) - 0.24 * r, q[1])))
+	for q: Array in [[-4.62, 213.42, 1.5], [-4.86, 213.30, 1.2], [-4.45, 213.22, 1.1], [-5.10, 213.36, 1.35]]:
+		O.light_butter(k, W(q[0], Land.ground(q[0], q[1], true) + 0.01, q[1]), 0.0, q[2])
+	z.call("omni", L(W(-4.74, Land.ground(-4.74, 213.6, true) + 0.52, 213.95)), Color(1.0, 0.72, 0.42), 1.5, 5.6, {"spec": 0.0, "fog": 0.12, "att": 1.0, "size": 0.05})
 	# hands, in lime, on the stone they stand on: each at the height at which somebody was glad of it
 	for j in 9:
 		for q in 9:
@@ -560,16 +757,23 @@ static func _ninth(z: Node3D, k: Kit) -> void:
 				n = -n
 			k.quad("n.path", W(a.x, TOP - 0.03, a.y), W(b.x, TOP - 0.03, b.y), W(b.x, TOP, b.y), W(a.x, TOP, a.y), W(n.x, 0.2, n.y).normalized())
 	# four staples as thick as an arm, two of them still in a line, two pulled out and bent
-	for q: Array in [[0.8, 134.2, 0.0], [0.6, 139.9, 0.9], [-5.2, 134.6, 0.7], [-5.6, 139.5, 0.0]]:
+	for q: Array in [[0.9, 135.1, 0.0], [0.7, 138.9, 0.9], [-5.0, 135.2, 0.7], [-5.3, 138.8, 0.0]]:
 		var y: float = q[0]
 		var zz: float = q[1]
 		var b: float = q[2]
-		var rx := -15.3
+		var rx := -16.6
 		var pts := PackedVector3Array()
 		for t: Array in [[0.0, -0.45, 0.0], [1.7, -0.42, 0.0], [2.05, -0.20, 0.0], [2.10, 0.05, 0.0], [2.05, 0.28, 0.0], [1.7, 0.48, 0.0], [0.0, 0.50, 0.0]]:
 			var u := float(t[0])
-			pts.append(W(rx + u * (1.0 - 0.25 * b), y - 0.55 * b * smoothstep(0.6, 2.1, u) + 0.35 * b * sin(float(t[1]) * 4.0), zz + float(t[1]) + 0.5 * b * smoothstep(0.9, 2.1, u)))
-		k.tube("n.iron", Kit.bend(pts, 0.22, 4), 0.085, 8)
+			pts.append(W(rx + u * 1.62 * (1.0 - 0.25 * b), y - 0.55 * b * smoothstep(0.6, 2.1, u) + 0.35 * b * sin(float(t[1]) * 4.0), zz + float(t[1]) + 0.5 * b * smoothstep(0.9, 2.1, u)))
+		k.tube("gg.iron", Kit.bend(pts, 0.22, 4), 0.105, 8)
+	# one light on his plinth, that somebody sees to; and over the small door a lantern, whose light goes along the wall
+	O.light_butter(k, W(-9.6, TOP + 0.004, 137.05), 0.4, 1.9)
+	z.call("omni", L(W(-9.5, TOP + 0.36, 137.05)), Color(1.0, 0.70, 0.38), 0.7, 4.6, {"fog": 0.2, "spec": 0.1, "att": 1.1, "name": "LampNinth"})
+	k.tube("n.iron", PackedVector3Array([W(-15.2, -8.55, 132.5), W(-14.2, -8.45, 132.55), W(-13.45, -8.50, 132.6)]), 0.030, 6, true)
+	k.tube("n.iron", PackedVector3Array([W(-15.2, -9.3, 132.5), W(-14.2, -8.50, 132.55)]), 0.022, 6)
+	k.put(O.hexlamp(k, 0.42, 0.20, 0.42, "p.oil"), k.at(W(-13.50, -8.52, 132.6)))
+	z.call("omni", L(W(-13.50, -9.20, 132.6)), Color(1.0, 0.66, 0.36), 5.2, 14.0, {"shadow": true, "cube": true, "fog": 0.25, "spec": 0.15, "att": 0.9, "size": 0.05, "name": "LampSmallDoor"})
 	# where he stood the rock is pale
 	var im := Image.load_from_file(ProjectSettings.globalize_path("res://black_ninth/tex/ghost.png"))
 	im.generate_mipmaps()
@@ -578,6 +782,7 @@ static func _ninth(z: Node3D, k: Kit) -> void:
 	d.texture_albedo = ImageTexture.create_from_image(im)
 	d.size = W(10.34, 8.0, 20.7)
 	d.albedo_mix = 1.0
+	d.modulate = Color(0.60, 0.585, 0.56)      # (a shade cleaner than the rock beside it, no more: as pale as it was he had stayed as a ghost)
 	d.normal_fade = 0.35
 	d.upper_fade = 0.2
 	d.lower_fade = 0.2
@@ -629,7 +834,7 @@ static func _stand(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ the forecourt
 static func _forecourt(z: Node3D, k: Kit) -> void:
-	k.flat("f.yard", PackedVector2Array([V(FORE[0], FORE[1]), V(FORE[2], FORE[1]), V(FORE[2], FORE[3]), V(FORE[0], FORE[3])]), -12.0018)
+	k.flat("gg.yard", PackedVector2Array([V(FORE[0], FORE[1]), V(FORE[2], FORE[1]), V(FORE[2], FORE[3]), V(FORE[0], FORE[3])]), -12.0018)
 	k.quad("n.path", W(FORE[0], -12.9, FORE[3]), W(FORE[2], -12.9, FORE[3]), W(FORE[2], -12.0018, FORE[3]), W(FORE[0], -12.0018, FORE[3]), Vector3.BACK)      # (its riser: from the last steps one looks between two stones, under it)
 	k.sol_floor(BnPlan.rect(FORE[0], FORE[1] - 1.0, FORE[2] + 0.6, FORE[3]), -12.0, 0.8)
 	# its edge toward the stair
@@ -646,7 +851,7 @@ static func _forecourt(z: Node3D, k: Kit) -> void:
 		var p := W(3.9 + 5.0 * s, -12.0, 141.2 - 0.5 * s)
 		k.put(O.stonelamp(k, "p.lant"), k.at(p, 0.1 * s))
 		k.sol_cyl(p, 0.36, 2.1)
-		z.call("omni", L(p + W(0, 1.62, 0.0)), Color(1.0, 0.20, 0.10), 1.5, 7.0, {"fog": 0.35, "spec": 0.2, "att": 1.1})
+		z.call("lights_too", z.call("omni", L(p + W(0, 1.62, 0.0)), Color(1.0, 0.20, 0.10), 1.5, 7.0, {"fog": 0.35, "spec": 0.2, "att": 1.1}), ["shell"])
 	# the sticks: fifty-one of them, against the wall by the gate
 	for j in 51:
 		var u := h1(j, 51)
@@ -866,16 +1071,18 @@ static func _road(z: Node3D, k: Kit) -> void:
 		for i in 5:
 			k.put(_rough(k, i), Transform3D(Basis(Vector3.UP, i * 1.3).scaled(Vector3.ONE * 0.55), p + W(cos(i * 1.257) * 0.26, 0.05, sin(i * 1.257) * 0.26)))
 	# the word, on a stone that leans where the stair begins, on the left, and looks down the road at whoever is coming
-	k.push(Transform3D(Basis(Vector3.UP, 0.72) * Basis(Vector3.RIGHT, -0.11), W(-4.55, -34.0, 217.55)))
-	k.bx("n.blk", -1.06, -0.55, -0.40, 1.06, 1.10, 0.0, 0.055, "b")
-	k.panel(BnMats.sign(z.get("mats"), "lepht", V(1.96, 0.62), "stone"), W(-0.98, 0.32, 0.004), W(0.98, 0.32, 0.004), W(0.98, 0.94, 0.004), W(-0.98, 0.94, 0.004), Vector3.BACK)
-	k.sol_box(-1.06, -0.6, -0.40, 1.06, 1.10, 0.02)
-	for q: Array in [[-1.22, 0.10, 0.10, 0.62, 0.4], [-1.05, 0.02, 0.48, 0.44, 1.7], [1.10, 0.08, 0.10, 0.50, 0.9], [-0.35, 0.02, 0.42, 0.52, 1.5], [0.42, 0.01, 0.44, 0.60, 1.62], [0.95, -0.02, 0.56, 0.36, 0.2]]:
+	k.push(Transform3D(Basis(Vector3.UP, 0.72) * Basis(Vector3.RIGHT, -0.13), W(-4.55, -34.0, 217.55)))
+	_word(k)
+	k.sol_box(-1.05, -0.6, -0.95, 1.05, 1.25, 0.03)
+	for q: Array in [[1.12, 0.06, 0.02, 0.62, 0.4], [1.25, 0.02, 0.42, 0.44, 1.7], [-0.35, 0.00, 0.34, 0.52, 1.5], [0.42, -0.01, 0.38, 0.60, 1.62], [0.95, -0.03, 0.56, 0.36, 0.2], [-1.28, 0.04, -0.12, 0.70, 0.9]]:
 		k.put(_rough(k, int(absf(float(q[0])) * 7.0) % 6), Transform3D(Basis(Vector3.UP, q[4]).scaled(Vector3.ONE * float(q[3])), W(q[0], q[1], q[2])))
+	# three lights on a flat stone, at arm's length from its left edge: what burns square before a word burns it out
+	k.put(_rough(k, 1), Transform3D(Basis(Vector3.UP, 1.1).scaled(W(1.0, 0.9, 0.7)), W(-1.32, 0.12, 0.52)))
 	k.pop()
-	for q: Array in [[-4.42, 218.10, 1.5], [-3.82, 217.55, 1.3], [-3.70, 217.38, 1.1]]:
-		O.light_butter(k, W(q[0], -33.90, q[1]), 0.0, q[2])
-	z.call("omni", L(W(-3.55, -33.05, 218.75)), Color(1.0, 0.74, 0.44), 1.7, 4.4, {"spec": 0.0, "fog": 0.3, "att": 1.1})      # (without a glint: it stood in the middle of the word)
+	var by := Transform3D(Basis(Vector3.UP, 0.72), W(-4.55, -34.0, 217.55))
+	for q: Array in [[-1.42, 0.50, 1.5], [-1.20, 0.60, 1.25], [-1.30, 0.36, 1.15]]:
+		O.light_butter(k, by * W(q[0], 0.27, q[1]), 0.0, q[2])
+	z.call("lights_too", z.call("omni", L(by * W(-1.30, 0.62, 0.50)), Color(1.0, 0.72, 0.42), 1.5, 4.6, {"spec": 0.0, "fog": 0.10, "att": 1.0, "shadow": true, "size": 0.03}), ["shell"])
 	# the cairn at its foot, on the right; and the stone one adds to it
 	var cp := W(2.35, -34.0, 220.3)
 	cp.y = Land.ground(cp.x, cp.z, true)
@@ -893,6 +1100,57 @@ static func _road(z: Node3D, k: Kit) -> void:
 		host.call("sound", "clack", z.transform * top, 0.6)
 		host.call("toast", "A cairn", "It stays where it is put. There was a place for it.\n\n*No. 544.* One adds a stone and goes round. In the rest of the Sultanate one goes round with one's right hand to it, for luck; here, with the left. The stones do not seem to mind.\n\nThere are people who cannot walk past this without taking one off.", 10.0)
 		return true, {"kind": "use", "id": "cairn", "reach": 2.6, "until": func() -> bool: return mine.visible})
+
+
+## THE FIRST WORD OF THE HOUSE: a boulder up to one's chest, one side of it dressed, and the word cut into that three centimetres deep, with a flat bottom that somebody
+## blackens every spring. Its foot the origin, it looks to +z
+static func _word(k: Kit) -> void:
+	# the boulder, and a smaller one it leans on: so far back that no corner of either comes before the dressed side
+	for q: Array in [[0.02, 0.05, 1.72, 1.22, 1.05, 0.4, 3], [-0.95, 0.0, 0.95, 0.72, 0.9, 1.9, 1], [1.02, 0.0, 0.86, 0.80, 0.95, 4.0, 2]]:
+		var nm := Crag.boulder(k, 0.7, int(q[6]), "n.rockr", 0.95)
+		var T := Transform3D(Basis.from_scale(W(q[2], q[3], q[4])) * Basis(Vector3.UP, q[5]), W(q[0], q[1], 0.0))
+		var far := -9.0
+		for v: Vector3 in (k.parts[nm] as Kit).bufs["n.rockr"].v:
+			var c := T * v
+			if absf(c.x) < 1.0 and c.y > 0.14 and c.y < 1.12:
+				far = maxf(far, c.z)
+		T.origin.z = -far - 0.11
+		k.put(nm, T)
+	# the dressed side: 2.2 m by 1.0, its edge falls back into the rock
+	var ink: Image = (BnMats.sheet("signs") as Texture2D).get_image()
+	var a: Vector4 = BnMats.sign_at("lepht")
+	var iw := float(ink.get_width())
+	var ih := float(ink.get_height())
+	var wide := 0.83                                                                             # (of the piece: the word)
+	var high := wide * 2.24 * (a.w - a.y) * ih / ((a.z - a.x) * iw)
+	var nx := 236
+	var ny := 96
+	var rows: Array = []
+	for j in ny + 1:
+		var row := PackedVector3Array()
+		var t := float(j) / ny
+		for i in nx + 1:
+			var s := float(i) / nx
+			var u := 2.0 * s - 1.0
+			var v := 1.0 - 2.0 * t
+			var x := u * (1.12 + 0.030 * sin(v * 3.1 + 0.6) + 0.018 * sin(v * 7.3))
+			var y := 0.655 + v * (0.50 + 0.022 * sin(u * 4.7 + 1.0) + 0.014 * sin(u * 11.3))
+			var e := pow(pow(absf(u), 6.0) + pow(absf(v), 5.0), 0.18)
+			var z := 0.012 * sin(x * 3.3 + y * 2.1) - 0.045 * u * u - 0.34 * pow(smoothstep(0.86, 1.05, e), 1.5)
+			var p := V((s - 0.5) / wide + 0.5, (t - 0.5) / high + 0.5)
+			if p.x > 0.0 and p.x < 1.0 and p.y > 0.0 and p.y < 1.0:
+				z -= 0.032 * smoothstep(0.25, 0.70, _grey(ink, V(lerpf(a.x, a.z, p.x) * iw, lerpf(a.y, a.w, p.y) * ih)))
+			row.append(W(x, y, z))
+		rows.append(row)
+	O.cloth(k, "gg.word", rows)
+
+
+static func _grey(im: Image, p: Vector2) -> float:
+	var x := clampf(p.x - 0.5, 0.0, im.get_width() - 1.01)
+	var y := clampf(p.y - 0.5, 0.0, im.get_height() - 1.01)
+	var i := int(x)
+	var j := int(y)
+	return lerpf(lerpf(im.get_pixel(i, j).r, im.get_pixel(i + 1, j).r, x - i), lerpf(im.get_pixel(i, j + 1).r, im.get_pixel(i + 1, j + 1).r, x - i), y - j)
 
 
 static func _ring(c: Vector3, r: float, turns: int) -> PackedVector3Array:
@@ -1014,10 +1272,10 @@ static func _grow(k: Kit) -> void:
 				continue
 			if x > sx + 30.0 and a < 0.6:
 				continue
-		elif absf(x - sx) * absf(way(zz).y) < 2.3 + 0.7 * s:
+		elif absf(x - sx) * absf(way(zz).y) < 2.3 + 0.7 * s or V(x + 3.2, zz - 219.4).length() < 2.6:      # (nothing grows before the word)
 			continue
 		var v := f.get_noise_2d(x, zz)
-		if v < -0.18 + 0.30 * a:
+		if v < -0.04 + 0.26 * a:      # (in patches, and nothing between: strewn alike everywhere they were crumbs)
 			continue
 		var y := Land.ground(x, zz, x > Land.brow_x(zz))
 		var up := absf(Land.ground(x + 0.7, zz, x > Land.brow_x(zz)) - y) + absf(Land.ground(x, zz + 0.7, x > Land.brow_x(zz)) - y)
@@ -1028,10 +1286,10 @@ static func _grow(k: Kit) -> void:
 		if a > 0.94:
 			key = "hl.salt" if s < 0.6 else "hl.thorn"
 			h = lerpf(0.45, 0.9, s)
-		k.put(_calm(k, Herbs.clump(k, key, 0.9, 0.8, 6, i % 3, 0.8)), Transform3D(Basis(Vector3.UP, TAU * a * 7.0).scaled(Vector3.ONE * h / 0.8), W(x, y - 0.03, zz)))
+		k.put(_calm(k, Hill.tuft(k, key, i % 3)), Transform3D(Basis(Vector3.UP, TAU * a * 7.0).scaled(Vector3.ONE * h / 0.8), W(x, y - 0.10 * h, zz)))
 		n += 1
 	# stones that came down, and stay
-	for i in 70:
+	for i in 26:
 		var x := g.randf_range(-3.0, 40.0)
 		var zz := g.randf_range(146.0, 266.0)
 		var s := g.randf()

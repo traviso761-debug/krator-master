@@ -21,6 +21,7 @@ uniform float edge_rough = 0.45;
 uniform vec3 hollow = vec3(0.0);
 uniform float hollow_k = 0.6;
 uniform float rime = 0.0;                // out of doors: what lies on what looks up
+uniform vec3 rime_c = vec3(0.52, 0.56, 0.62);      // (and in a white room, nobody having been round with a cloth: dust)
 uniform float wet = 0.0;
 uniform float fine_k = 1.0;              // how much a fine grain breaks the borders of wear and dust up (stone: all of it; cloth close by: hardly)
 uniform float sheen = 0.0;               // cloth: a pale edge against the light
@@ -77,7 +78,7 @@ void fragment() {
 	}
 	if (rime > 0.0) {
 		float up = smoothstep(0.45, 0.80, wn.y + (fine - 0.5) * 0.35 * fine_k) * smoothstep(0.25, 0.7, UV.x) * rime;
-		a = mix(a, vec3(0.52, 0.56, 0.62), up);
+		a = mix(a, rime_c, up);
 		ro = mix(ro, 0.8, up);
 		me *= 1.0 - up;
 	}

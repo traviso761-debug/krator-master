@@ -48,7 +48,7 @@ static func cheek(k: Kit, key: String, x0: float, x1: float, poly: PackedVector2
 const WAYS_LOW := [[0.0, 45.0, 0.0, 26.6, 2.4], [0.0, 26.6, 2.6, 24.2, 1.8], [2.6, 24.2, 0.0, 21.4, 1.8], [0.0, 21.4, 0.0, 13.0, 2.4], [0.0, 16.0, -17.0, 3.6, 1.7], [-17.0, 3.6, -17.0, 0.0, 1.9], [0.0, 16.0, 17.0, 3.6, 1.8],
 	[17.0, 3.6, 17.0, 0.0, 2.0], [0.0, 17.0, -40.0, 17.0, 1.3], [0.0, 17.0, 40.0, 17.0, 1.7], [17.0, 3.6, 40.0, 17.0, 1.2], [-38.4, 3.0, -38.4, 31.0, 1.5], [17.0, 3.6, 25.0, 8.6, 1.9], [38.3, 4.0, 38.3, 30.0, 1.7]]
 const SNOW_LOW := [[-26.0, 0.4, 5.0, 0.5], [26.8, 0.3, 6.0, 0.3], [36.5, 0.8, 3.2, 1.0], [-34.6, 0.8, 5.0, 1.2], [-9.6, 0.4, 3.6, 0.5], [9.6, 0.4, 3.6, 0.5], [-24.0, 33.6, 12.0, 0.4], [24.0, 33.6, 11.0, 0.3], [-34.0, 31.6, 2.6, 1.6],
-	[33.8, 32.4, 3.0, 0.9], [-24.0, 10.0, 3.4, 1.2], [-27.0, 24.4, 4.0, 1.4], [21.0, 26.0, 3.6, 1.0], [30.0, 22.0, 2.4, 0.8]]
+	[33.8, 32.4, 3.0, 0.9], [-24.0, 10.0, 3.4, 1.2], [-29.4, 24.6, 3.0, 1.3], [21.0, 26.0, 3.6, 1.0], [30.0, 22.0, 2.4, 0.8]]
 const WAYS_UP := [[0.0, 0.0, 0.0, -10.4, 2.6], [0.0, -10.4, 5.8, -14.6, 1.8], [5.8, -14.6, 6.1, -20.4, 1.8], [6.1, -20.4, 2.2, -25.4, 1.8], [2.2, -25.4, 0.0, -36.0, 2.6], [0.0, -5.0, -28.0, -13.0, 1.5], [0.0, -5.0, 28.0, -6.2, 1.5],
 	[-6.2, -17.0, -28.0, -13.0, 1.0], [0.0, -30.0, -28.0, -31.0, 1.2], [-26.4, -4.0, -26.4, -34.0, 1.1], [26.4, -3.0, 26.4, -33.0, 1.0], [-5.4, -20.6, -4.6, -14.2, 1.2],
 	[-17.0, -13.1, -17.0, -12.9, 1.7]]      # (the last: nobody walks there; it is warm)
@@ -66,7 +66,7 @@ static func materials(m: RefCounted) -> void:
 	m.call("add", "ct.bark", {"lib": "bark.larch", "tile": 0.8, "tint": "8f7f74", "sat": 0.7, "nscale": 1.3, "macro_k": 0.3})
 	BnMats.variant(m, "n.white", "ct.pale", {"tint": "b4a994", "gain": 0.9})      # (the wheel in the upper court's ground: it has been walked round, not on)
 	BnMats.variant(m, "n.lime", "ct.lime", {"tint": "8e8172", "sat": 0.45, "gain": 0.82, "calm": 0.2, "nscale": 0.8, "macro_k": 0.55})      # (whitewash, over black, by men who are not masons, and eight mules' breath on it)
-	m.call("add", "ct.straw", {"lib": "straw.bedding", "tile": 1.1, "tint": "a08a62", "gain": 0.9, "nscale": 1.2, "spec": 0.12, "macro_k": 0.5})
+	m.call("add", "ct.straw", {"lib": "straw.bedding", "tile": 1.1, "tint": "9c8a68", "gain": 0.46, "nscale": 1.2, "spec": 0.12, "macro_k": 0.5})
 	m.call("add", "ct.needles", {"lib": "ground.needles", "tile": 0.55, "tint": "ffbe50", "gain": 2.7, "sat": 0.5, "nscale": 1.4, "spec": 0.10, "rough_add": 0.2})
 	m.call("add", "ct.nich", BnMats.paper(m, W(1.0, 0.24, 0.060), 0.36, W(0.085, 0.022, 0.010), {"flick": 1.6}))
 	m.call("add", "ct.out", BnMats.paper(m, W(0.35, 0.42, 0.62), 0.03, W(0.105, 0.088, 0.070), {"ribs": 0.075}))      # (the ninth lamp's, that is not lit)
@@ -76,11 +76,13 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "n.blk", "ct.pool", {"rough_mul": 0.0, "rough_add": 0.04, "nscale": 0.0, "tint": W(0.010, 0.013, 0.017), "spec": 0.6})
 	m.call("add", "lf.larch", Herbs.leaf(m, ["lf.larch", "spruce", 2.0, 3, 0.94, "ffffff", 1.5, 1.0], {"dye": W(5.6, 2.75, 0.30), "cut": 0.30}))
 	((m.get("added") as Dictionary)["lf.larch"] as Dictionary)["gi"] = Color(0.30, 0.17, 0.03)
-	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"heap": [[36.4, 17.0, 3.0, 0.62], [37.6, 11.0, 2.0, 0.50], [22.0, 5.0, 1.8, 0.36], [36.8, 24.5, 1.8, 0.45]], "bits_c": W(0.42, 0.31, 0.15), "bits_tile": 1.2})
-	_yard(m, "yd.mul", [[46.6, 1.9, 46.6, 31.0, 1.5], [41.0, 17.0, 48.4, 17.0, 1.4], [46.6, 14.8, 51.3, 14.8, 0.9]], [], "straw.bedding", {"lane": Vector4.ZERO, "flag": 0.66, "powder": 0.0, "pools": 0.06, "wet": 0.12, "bits_c": W(0.42, 0.31, 0.15), "bits_tile": 1.2,
+	_yard(m, "yd.low", WAYS_LOW, SNOW_LOW, "straw.bedding", {"pool": [[-22.4, 25.3, 3.2, 1.35], [-28.6, 17.2, 2.7, 0.95], [-17.2, 17.0, 1.7, 0.8]], "walls": Vector4(40.0, 0.0, 34.0, 1.0), "tops": Vector4(9.0, 9.6, 9.6, 0.030), "tower": Vector4(-74.0, 12.0, 78.0, 0.0),
+		"heap": [[36.4, 17.0, 3.0, 0.62], [37.6, 11.0, 2.0, 0.50], [22.0, 5.0, 1.8, 0.36], [36.8, 24.5, 1.8, 0.45]], "bits_c": W(0.27, 0.205, 0.105), "bits_tile": 1.2})
+	_yard(m, "yd.mul", [[46.6, 1.9, 46.6, 31.0, 1.5], [41.0, 17.0, 48.4, 17.0, 1.4], [46.6, 14.8, 51.3, 14.8, 0.9]], [], "straw.bedding", {"lane": Vector4.ZERO, "flag": 0.66, "powder": 0.0, "pools": 0.10, "wet": 0.22, "bits_c": W(0.21, 0.160, 0.085), "bits_tile": 1.2,
 		"heap": [[43.0, 6.4, 3.4, 0.62], [43.0, 12.6, 3.4, 0.62], [43.0, 21.4, 3.4, 0.62], [43.0, 27.6, 3.4, 0.62], [50.6, 17.0, 2.0, 0.70], [47.4, 29.6, 2.6, 0.55]]})
 	_yard(m, "yd.up", WAYS_UP, SNOW_UP, "ground.needles", {"heap": [[LARCH[0].x, LARCH[0].y, 3.4, 0.45], [LARCH[1].x, LARCH[1].y, 4.2, 0.62], [LARCH[1].x + 3.0, LARCH[1].y + 3.6, 3.0, 0.42]], "bits_c": W(0.62, 0.33, 0.055), "bits_tile": 1.1,
-		"dressed": 1.0, "lane": Vector4.ZERO, "slab": V(1.7, 1.1), "arc": SWEPT, "arc_to": SWEPT_TO, "ring": Vector4(WHEEL.x, WHEEL.y, WHEEL_R + 0.55, 1.0), "powder": 0.28, "pools": 0.34})
+		"dressed": 1.0, "lane": Vector4.ZERO, "slab": V(1.7, 1.1), "arc": SWEPT, "arc_to": SWEPT_TO, "ring": Vector4(WHEEL.x, WHEEL.y, WHEEL_R + 0.55, 1.0), "powder": 0.28, "pools": 0.34,
+		"walls": Vector4(28.0, -45.6, 0.0, 1.0), "tops": Vector4(17.0, 1.6, 9.6, 0.030), "tower": Vector4(-74.0, 12.0, 71.0, 0.0)})
 
 
 ## the dark under a beast's belly: it darkens what it lies on, and nothing else (a plane under the beast, long in z)
@@ -125,10 +127,18 @@ static func _yard(m: RefCounted, name: String, ways: Array, snow: Array, bits: S
 	var n := hp.size()
 	while hp.size() < 6:
 		hp.append(Vector4.ZERO)
+	var pl := PackedVector4Array()
+	for q: Array in o.get("pool", []):
+		pl.append(Vector4(q[0], q[1], q[2], q[3]))
+	var np := pl.size()
+	while pl.size() < 6:
+		pl.append(Vector4.ZERO)
 	var mean: Color = m.call("avg", bits)
 	var all := {"way": a, "wide": w, "ways": ways.size(), "drift": d, "drifts": snow.size(), "heaps": n, "bits_mean": (mean.r + mean.g + mean.b) / 3.0, "tint": W(1.05, 1.02, 1.00), "pale": W(3.4, 3.2, 3.0)}
 	all.merge(o, true)
 	all["heap"] = hp
+	all["pool"] = pl
+	all["pooled"] = np
 	for q: String in all:
 		s.set_shader_parameter(q, all[q])
 	m.call("add", name, {"mat": s, "gi": Color(0.09, 0.09, 0.10)})
@@ -208,7 +218,7 @@ static func niches(k: Kit, x0: float, x1: float, y: float, seed := 0, share := 0
 			k.put(cup(k), k.at(W(x, y + 0.15, 0.19)))
 			k.put(O.flame(k, 0.024, 0.085), k.at(W(x, y + 0.235, 0.19)))
 	k.bx("n.bas.b", x0, y - 0.10, 0.0, x1, y, 0.37, 0.012, "new")      # (their undersides are what one sees of them from the yard)
-	k.bx("n.bas.b", x0, y + 0.92, 0.0, x1, y + 1.02, 0.39, 0.012, "new")
+	k.bx("n.bas.b", x0, y + 0.916, 0.0, x1, y + 1.02, 0.39, 0.012, "new")      # (a hair under the foot of the eave: with it in one plane the two flickered)
 	k.bx("n.giltb", x0, y + 0.95, 0.38, x1, y + 0.985, 0.397, 0.0, "nbew")
 
 
@@ -786,10 +796,10 @@ static func hay(k: Kit) -> String:
 				var g := 1.0 + 0.09 * sin(a * 4.0 + r)
 				row.append(W(x + 0.02 * sin(a * 3.0), 0.19 + sin(a) * q * 0.90 * g, cos(a) * q * 1.12 * g))
 			rows.append(row)
-		p.sheet("n.straw", rows, true, -1.0)
+		p.sheet("ct.straw", rows, true, -1.0)
 		for x: float in [-0.48, 0.48]:
 			p.push(Transform3D(Basis(Vector3.BACK, PI * 0.5 * signf(-x)), W(x, 0.19, 0)))
-			p.lathe("n.straw", PackedVector2Array([V(0.235, -0.006), V(0.0, 0.03)]), 10)
+			p.lathe("ct.straw", PackedVector2Array([V(0.235, -0.006), V(0.0, 0.03)]), 10)
 			p.pop()
 		for x: float in [-0.16, 0.16]:
 			p.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), W(x, 0.19, 0)))

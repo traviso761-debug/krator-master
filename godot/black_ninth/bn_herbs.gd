@@ -15,7 +15,13 @@ const LEAVES := [
 	["lf.ghost", "ghostpipe", 1.0, 1, 0.12, "e4e4d8", 2.4, 0.2], ["lf.pad", "lily.victoria", 0.0, 1, 0.45, "a4b88c", 1.8, 0.8], ["lf.hand", "flower.hand", 1.0, 1, 0.0, "f0c8c0", 2.0, 1.0],
 	["lf.dry", "flower.wilted", 2.0, 3, 0.10, "a89478", 0.8, 0.35], ["lf.vine0", "vine.hanging.0", 2.0, 1, 0.40, "d4e6b4", 2.6, 0.9], ["lf.vine1", "vine.hanging.1", 2.0, 1, 0.40, "d4e6b4", 2.6, 0.9],
 	["lf.vine2", "vine.hanging.4", 2.0, 1, 0.40, "d4e6b4", 2.6, 0.9], ["lf.moss", "moss.hanging", 2.0, 3, 0.75, "a4b090", 1.8, 0.4], ["lf.ivy", "crop.tea", 0.0, 3, 0.70, "8fa47c", 2.0, 0.8],
+	["lf.laurel", "croptree.glossy", 1.0, 3, 0.30, "a8bc94", 1.4, 0.9], ["lf.castor", "crop.palmate", 1.0, 3, 0.40, "b4c4a4", 2.0, 0.8], ["lf.yam", "crop.yam", 1.0, 3, 0.30, "c4ccae", 2.2, 0.9],
+	["lf.sage", "sage", 1.0, 3, 0.20, "b8bcaa", 1.3, 0.55], ["lf.big", "rheumleaf", 1.0, 3, 0.40, "a4b88c", 2.0, 0.9], ["lf.vein", "leaf.redvein", 1.0, 3, 0.0, "b8b0a4", 1.8, 0.9], ["lf.star", "starberry", 1.0, 3, 0.10, "c4c8bc", 1.8, 0.9],
+	["lf.teak", "crop.tea", 1.0, 3, 0.60, "3a4a30", 0.7, 0.8], ["lf.laurelk", "croptree.glossy", 1.0, 3, 0.30, "323e2c", 0.6, 0.8], ["lf.sagek", "sage", 1.0, 3, 0.2, "444a40", 0.6, 0.5],
 ]
+## the berries of the eight, in the order of their pots: for uncles, dogs, the truth, sleep, the heart, forgetting, love, weddings. (No red: there is one red thing in the garden)
+const BERRY := ["fl.b0", "fl.b1", "fl.b2", "fl.b3", "fl.b4", "fl.b5", "fl.b6", "fl.b7"]
+const BERRY_COL := [Vector3(0.72, 0.46, 0.015), Vector3(0.78, 0.17, 0.010), Vector3(0.025, 0.090, 0.52), Vector3(0.78, 0.76, 0.66), Vector3(0.007, 0.006, 0.010), Vector3(0.20, 0.028, 0.42), Vector3(0.66, 0.050, 0.20), Vector3(0.20, 0.50, 0.040)]
 
 
 static func W(x: float, y: float, z: float) -> Vector3:
@@ -39,7 +45,7 @@ static func leaf(m: Object, row: Array, o := {}) -> Dictionary:
 	s.set_shader_parameter("alb", m.call("tex", lib, "albedo"))
 	s.set_shader_parameter("pin", row[2])
 	s.set_shader_parameter("grid", V(row[3], row[3]))
-	s.set_shader_parameter("pull", row[4])
+	s.set_shader_parameter("pull", float(row[4]) * 0.45)      # (second draft. Every plant pulled the whole way to one green, a bed of twelve kinds was one hedge, and that one was neon)
 	var c := Color.html(row[5]).srgb_to_linear()
 	var gain := 1.75 if str(row[1]).begins_with("vine") else 1.0
 	s.set_shader_parameter("tint", W(c.r, c.g, c.b) * gain)
@@ -48,7 +54,7 @@ static func leaf(m: Object, row: Array, o := {}) -> Dictionary:
 	s.set_shader_parameter("sway", 0.05 if float(row[2]) > 1.5 else 0.014)
 	for q: String in o:
 		s.set_shader_parameter(q, o[q])
-	return {"mat": s, "gi": Color(0.05, 0.11, 0.035)}
+	return {"mat": s, "gi": Color(0.05, 0.10, 0.035)}
 
 
 static func flesh(o: Dictionary) -> Dictionary:
@@ -67,7 +73,10 @@ static func flesh(o: Dictionary) -> Dictionary:
 
 static func materials(m: Object) -> void:
 	for row: Array in LEAVES:
-		m.call("add", row[0], leaf(m, row))
+		m.call("add", row[0], leaf(m, row, {"grid": V(3, 1)} if row[0] == "lf.vein" else {}))      # (its sheet has three leaves in one row)
+	for j in 8:
+		var c: Vector3 = BERRY_COL[j]
+		m.call("add", BERRY[j], flesh({"skin": c, "vein": c * 0.72, "gap": 0.06, "net": 0.0, "back": 0.5, "rough": 0.16}))
 	m.call("add", "fl.stem", flesh({"skin": W(0.050, 0.105, 0.030), "vein": W(0.028, 0.050, 0.018), "gap": 0.010, "net": 0.2, "back": 0.6, "rough": 0.5}))
 	m.call("add", "fl.wood", flesh({"skin": W(0.062, 0.052, 0.036), "vein": W(0.024, 0.021, 0.015), "gap": 0.030, "net": 0.9, "back": 0.0, "rough": 0.85}))
 	m.call("add", "fl.cup", flesh({"skin": W(0.070, 0.175, 0.035), "vein": W(0.030, 0.052, 0.012), "gap": 0.020, "net": 0.7, "pane": W(0.030, 0.045, 0.010), "at": W(0.02, 0.20, 0.022)}))
@@ -89,7 +98,18 @@ static func clump(k: Kit, key: String, w := 0.9, h := 0.8, n := 9, v := 0, sprea
 	var nm := "herb_%s_%d_%d_%d_%d" % [key.replace(".", ""), int(w * 20), int(h * 20), n, v]
 	if k.has_part(nm):
 		return nm
-	var p := k.part(nm, 0.0)
+	_lay(k.part(nm, 0.0), key, w, h, n, v, spread)
+	return nm
+
+
+## (every part's own kit counts its cards from nought, and the number is what chooses the picture: so every kind and every one of its forms begins somewhere else, or
+## a bed of six hemlocks is one hemlock six times)
+static func _from(p: Kit, key: String, v: int) -> void:
+	p.pid = 100 + int(key.hash() % 97) * 7 + v * 53
+
+
+static func _lay(p: Kit, key: String, w: float, h: float, n: int, v: int, spread: float) -> void:
+	_from(p, key, v)
 	var g := RandomNumberGenerator.new()
 	g.seed = 7001 + v * 71 + int(w * 100) + key.hash() % 1000
 	for j in n:
@@ -99,17 +119,160 @@ static func clump(k: Kit, key: String, w := 0.9, h := 0.8, n := 9, v := 0, sprea
 		var d := (Vector3.UP + out * g.randf_range(0.10, 0.70) * spread).normalized()
 		var s := g.randf_range(0.72, 1.12)
 		Parts.card(p, key, c, d, W(-out.z, 0, out.x).rotated(Vector3.UP, g.randf_range(-0.6, 0.6)), w * 0.62 * s, h * s, (out * 0.6 + Vector3.UP * 0.7).normalized())
-	return nm
 
 
 ## one plant drawn on one card and its twin across it (part): a stalk of hemlock, a skull pod, a ghost pipe
 static func stalk(k: Kit, key: String, w: float, h: float, v := 0) -> String:
 	var nm := "stalk_%s_%d_%d_%d" % [key.replace(".", ""), int(w * 20), int(h * 20), v]
 	if not k.has_part(nm):
+		_two(k.part(nm, 0.0), key, w, h, v, Vector3.ZERO)
+	return nm
+
+
+static func _two(p: Kit, key: String, w: float, h: float, v: int, at: Vector3) -> void:
+	for j in 2:
+		_from(p, key, v)      # (both of its cards the same picture: it is one plant)
+		var a := PI * 0.5 * j + 0.5 * h1(v, 3)
+		Parts.card(p, key, at, W(0.06 * sin(v * 2.0), 1, 0.06 * cos(v * 3.0)), W(cos(a), 0, sin(a)), w, h, W(-sin(a), 0.4, cos(a)).normalized())
+
+
+## A BUSH (part), its foot in the earth: stems, and sprigs of `key` on them from the soil up, the same leaf in its own shade within (`key` + "k"), and two or three places
+## where there are none, so that one looks into it. (The first draft's was a ball with leaves on its upper half, and looked it.) form: 0 clipped round, 1 picked flat, 2 in
+## clouds on bare stems, 3 low and wide, 4 a vase, open at the top. r: half its width; v: which one of its kind; size: a sprig's
+static func bush(k: Kit, key: String, form: int, r := 0.6, v := 0, size := 0.21, berry := "") -> String:
+	var nm := "bush_%s_%d_%d_%d_%s" % [key.replace(".", ""), form, int(r * 100.0), v, berry.replace(".", "")]
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	p.pid = 300 + v * 211 + form * 37
+	var g := RandomNumberGenerator.new()
+	g.seed = 411 + v * 17 + form * 5
+	var H: float = r * [1.45, 1.12, 2.05, 0.78, 1.60][form]
+	# what the leaves lie on: [middle, half its width, half its height]
+	var bodies: Array = [[W(0, H * 0.5, 0), r, H * 0.5]]
+	if form == 2:
+		bodies = [[W(r * 0.42, H * 0.20, r * 0.20), r * 0.60, H * 0.18], [W(-r * 0.42, H * 0.50, -r * 0.12), r * 0.56, H * 0.16], [W(r * 0.16, H * 0.82, -r * 0.05), r * 0.62, H * 0.18]]
+	elif form == 3:
+		bodies = [[W(0, H * 0.10, 0), r, H * 0.90]]
+	var holes: Array = []
+	for j in 3:
+		var a := g.randf_range(0.0, TAU)
+		holes.append([W(cos(a), g.randf_range(-0.35, 0.55), sin(a)).normalized(), cos(g.randf_range(0.34, 0.56))])
+	# stems
+	if form == 2:
+		var way := Kit.bend(PackedVector3Array([W(0, -0.06, 0), W(-r * 0.10, H * 0.22, 0.02), W(r * 0.06, H * 0.48, -0.02), W(r * 0.14, H * 0.74, -r * 0.04)]), 0.12, 4)
+		p.tube("fl.wood", way, r * 0.050, 7)
+		for q: Array in bodies.slice(0, 2):
+			var c: Vector3 = q[0]
+			p.tube("fl.wood", Kit.bend(PackedVector3Array([W(0, c.y - float(q[2]) * 1.6, 0), W(c.x * 0.5, c.y - float(q[2]) * 1.3, c.z * 0.5), c]), 0.06, 3), [r * 0.036, r * 0.030, r * 0.026, r * 0.022, r * 0.018, r * 0.014, r * 0.012], 6)
+	else:
+		for j in 7:
+			var a := TAU * j / 7.0 + g.randf_range(-0.3, 0.3)
+			var o := W(cos(a), 0, sin(a)) * r
+			var hi: float = H * g.randf_range(0.60, 0.88)
+			p.tube("fl.wood", PackedVector3Array([o * 0.07 - W(0, 0.05, 0), o * 0.30 + W(0, hi * 0.45, 0), o * (0.70 if form != 3 else 0.85) + W(0, hi if form != 3 else hi * 0.7, 0)]), [r * 0.028, r * 0.019, r * 0.008], 5)
+	var dark := key + "k" if key in ["lf.tea", "lf.laurel", "lf.sage"] else key
+	for q: Array in bodies:
+		var c: Vector3 = q[0]
+		var rx: float = q[1]
+		var ry: float = q[2]
+		for shade in 2:
+			var f := 1.0 if shade == 0 else 0.62
+			var n := int(4.2 * rx * (rx + 2.0 * ry) * f * f / (size * size * 0.42))
+			for j in n:
+				var ny := 1.0 - 2.0 * (j + 0.5) / n
+				var a := j * 2.39996 + v * 1.7 + shade
+				var rr := sqrt(maxf(0.0, 1.0 - ny * ny))
+				var d := W(cos(a) * rr, ny, sin(a) * rr)
+				var out := false
+				for h: Array in holes:
+					out = out or d.dot(h[0]) > float(h[1])
+				if out and shade == 0:
+					continue
+				var s := d
+				if form == 1:      # (picked flat: round from above, nearly square from the side)
+					s = d * pow(pow(rr, 5.0) + pow(absf(ny), 5.0), -0.2)
+				elif form == 4:
+					s = W(d.x, d.y, d.z) * W(lerpf(0.42, 1.06, 0.5 + 0.5 * ny) / maxf(rr, 0.55), 1.0, lerpf(0.42, 1.06, 0.5 + 0.5 * ny) / maxf(rr, 0.55))
+					if ny > 0.62:
+						continue
+				var lump := 0.90 + 0.10 * sin(d.x * 7.0 + v) * sin(d.y * 6.0 + 1.0) * sin(d.z * 8.0 + v * 2.0) + g.randf_range(-0.07, 0.05)
+				var at := c + W(s.x * rx, s.y * ry, s.z * rx) * f * lump
+				if at.y < 0.004:
+					continue
+				var flat := W(d.x, 0, d.z).normalized() if rr > 0.05 else Vector3.RIGHT
+				var up := (d * 0.75 + Vector3.UP * (0.72 if ny > -0.35 else 0.10) + flat * (0.0 if ny > -0.35 else 0.6) + W(g.randf_range(-0.4, 0.4), g.randf_range(-0.15, 0.2), g.randf_range(-0.4, 0.4))).normalized()
+				var side := d.cross(up)
+				side = side.normalized() if side.length() > 0.1 else flat.cross(Vector3.UP)
+				var sz := size * g.randf_range(0.78, 1.22)
+				Parts.card(p, key if shade == 0 else dark, at - up * sz * 0.42, up, side, sz * 0.95, sz, (d * 0.8 + Vector3.UP * 0.35).normalized())
+				if berry != "" and shade == 0 and j % 4 == v % 4:
+					for e in 3:
+						p.ball(berry, at + d * 0.018 + W(g.randf_range(-0.028, 0.028), g.randf_range(-0.03, 0.02), g.randf_range(-0.028, 0.028)), g.randf_range(0.010, 0.014), 7)
+	return nm
+
+
+## ONE OF THE EIGHT (part) as it stands in its pot, its foot at the origin and at most half a metre high: its leaves, and its berries over them on their stalks
+static func poison(k: Kit, j: int) -> String:
+	var nm := "poison%d" % j
+	if k.has_part(nm):
+		return nm
+	var p := k.part(nm, 0.0)
+	match j:
+		0: _lay(p, "lf.nettle", 0.44, 0.44, 9, 1, 0.9)
+		1: _lay(p, "lf.snail", 0.44, 0.28, 11, 1, 1.2)
+		2: _lay(p, "lf.bells", 0.40, 0.44, 7, 1, 0.6)
+		3:
+			for e in 8:
+				_two(p, "lf.ghost", 0.15, 0.24 + 0.05 * (e % 3), e % 5, W(0.075 * cos(e * 0.9), 0, 0.065 * sin(e * 0.9)))
+		4:
+			for e in 3:
+				_two(p, "lf.skull", 0.19, 0.50 - 0.05 * e, e, W(0.05 * cos(e * 2.1), 0, 0.05 * sin(e * 2.1)))
+			_lay(p, "lf.big", 0.26, 0.16, 5, 1, 1.5)
+		5: _lay(p, "lf.night", 0.46, 0.25, 12, 1, 1.2)
+		6: _lay(p, "lf.lace", 0.40, 0.44, 8, 1, 0.8)
+		7:
+			_two(p, "lf.hemlock", 0.40, 0.50, 2, Vector3.ZERO)
+			_two(p, "lf.hemlock", 0.26, 0.32, 1, W(0.06, 0, 0.04))
+	var g := RandomNumberGenerator.new()
+	g.seed = 900 + j
+	var H: float = [0.42, 0.30, 0.40, 0.30, 0.40, 0.26, 0.40, 0.42][j]
+	var n: int = [8, 6, 9, 7, 6, 7, 6, 9][j]
+	for e in n:
+		var a := TAU * e / n + g.randf_range(-0.35, 0.35)
+		var o := W(cos(a), 0, sin(a))
+		var top := o * g.randf_range(0.09, 0.165) + W(0, H * g.randf_range(0.78, 1.16), 0)
+		var hang: float = [0.075, 0.03, 0.0, 0.0, 0.05, 0.02, 0.04, 0.0][j]
+		var end := top + o * 0.035 - W(0, hang, 0)
+		p.tube("fl.spathe", Kit.bend(PackedVector3Array([o * 0.02, o * 0.045 + W(0, H * 0.62, 0), top, end]), 0.05, 4), 0.0024, 4)
+		for b in 6:
+			var c := end + W(g.randf_range(-0.026, 0.026), g.randf_range(-0.026, 0.022), g.randf_range(-0.026, 0.026))
+			if hang > 0.045:
+				c = top.lerp(end, b / 5.0) + W(g.randf_range(-0.012, 0.012), 0, g.randf_range(-0.012, 0.012))
+			p.ball(BERRY[j], c, g.randf_range(0.0135, 0.0185), 9)
+			if j == 3:      # (white, and each with a pupil)
+				p.ball("fl.b4", c + (o + W(0, 0.25, 0)).normalized() * 0.0125, 0.0062, 6)
+	return nm
+
+
+## A BELL GLASS (part): r across its foot, h high over the table, on a turned foot of black wood 0.05 high on which the pot stands; a knob to lift it by
+static func bell(k: Kit, r: float, h: float) -> String:
+	var nm := "bell_%d_%d" % [int(r * 1000.0), int(h * 1000.0)]
+	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)
-		for j in 2:
-			var a := PI * 0.5 * j + 0.5 * h1(v, 3)
-			Parts.card(p, key, Vector3.ZERO, W(0.06 * sin(v * 2.0), 1, 0.06 * cos(v * 3.0)), W(cos(a), 0, sin(a)), w, h, W(-sin(a), 0.4, cos(a)).normalized())
+		p.lathe("n.lac", PackedVector2Array([V(0.0, 0.0), V(r + 0.040, 0.0), V(r + 0.040, 0.014), V(r + 0.040, 0.014), V(r + 0.026, 0.034), V(r + 0.026, 0.050), V(r + 0.026, 0.050), V(0.0, 0.050)]), 40)
+		p.lathe("n.giltb", PackedVector2Array([V(r + 0.027, 0.036), V(r + 0.030, 0.042), V(r + 0.027, 0.048)]), 40)
+		var y := h - 0.050
+		var pts := PackedVector2Array([V(r, 0.050)])
+		for j in 15:
+			var t := j / 14.0
+			pts.append(V(r * (1.015 - 0.015 * t), 0.050 + (y - r * 0.92) * t))
+		for j in range(1, 13):
+			var a := PI * 0.5 * j / 12.0
+			pts.append(V(maxf(0.012, r * cos(a)), 0.050 + y - r * 0.92 + r * 0.92 * sin(a)))
+		p.lathe("clear", pts, 44)
+		p.lathe("clear", PackedVector2Array([V(r + 0.006, 0.050), V(r + 0.009, 0.056), V(r + 0.004, 0.062)]), 44)
+		p.lathe("n.gilt2", PackedVector2Array([V(0.0, h - 0.004), V(0.016, h - 0.003), V(0.010, h + 0.006), V(0.009, h + 0.012), V(0.020, h + 0.024), V(0.019, h + 0.036), V(0.0, h + 0.044)]), 14)
 	return nm
 
 
@@ -118,6 +281,7 @@ static func vine(k: Kit, key: String, w := 1.2, h := 2.0, v := 0) -> String:
 	var nm := "hang_%s_%d_%d_%d" % [key.replace(".", ""), int(w * 20), int(h * 20), v]
 	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)
+		_from(p, key, v)
 		for j in 2:
 			var a := PI * 0.5 * j + 0.35 + v
 			var s := W(cos(a), 0, sin(a))
@@ -408,6 +572,20 @@ static func pot(k: Kit, kind := 0, r := 0.19) -> String:
 ## how high the earth stands in that pot
 static func pot_h(kind := 0, r := 0.19) -> float:
 	return [0.0, 0.05, 0.0][kind] + r * [1.35, 1.15, 2.5][kind] * 0.92
+
+
+## for the turntable: the bushes in their five makes, and the eight under their glasses
+static func sample2(k: Kit) -> void:
+	k.flat("n.bas", PackedVector2Array([V(-4, -3), V(4, -3), V(4, 3), V(-4, 3)]), 0.0)
+	for j in 5:
+		k.put(bush(k, "lf.tea", j, 0.6, j), k.at(W(-3.0 + 1.5 * j, 0, -1.5), j * 0.7))
+	k.put(bush(k, "lf.laurel", 4, 0.5, 6, 0.26), k.at(W(-3.0, 0, -0.1)))
+	k.put(bush(k, "lf.sage", 3, 0.5, 5, 0.24), k.at(W(3.0, 0, -0.1)))
+	for j in 8:
+		var x := -2.62 + 0.75 * j
+		k.put(bell(k, 0.285, 0.86), k.at(W(x, 0, 1.0)))
+		k.put(pot(k, 0, 0.14), k.at(W(x, 0.05, 1.0)))
+		k.put(poison(k, j), k.at(W(x, 0.05 + pot_h(0, 0.14), 1.0), j * 1.3))
 
 
 ## for the turntable

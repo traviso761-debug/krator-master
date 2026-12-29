@@ -259,8 +259,8 @@ func _courts() -> void:
 	way("court", 0.0, [["lo.s", 0.9, 30.0], ["lo.j", 1.9, 24.2], ["lo.c", 0.0, 19.8], ["lo.m", 0.0, 16.0], ["st.f", 0.0, 13.3]])
 	link("lo.g", "lo.s")
 	nd("court", "st.h", 0.0, 7.0, 0.5)
-	nd("court", "st.a", 0.0, 3.5, 7.60)      # (a landing half way)
-	nd("court", "st.b", 0.0, 3.5, 6.20)
+	nd("court", "st.a", 0.0, 3.5, 8.00)      # (a landing half way)
+	nd("court", "st.b", 0.0, 3.5, 5.80)
 	link("st.f", "st.a", "stair")
 	link("st.a", "st.b")
 	link("st.b", "st.h", "stair")
@@ -456,8 +456,12 @@ func _courts() -> void:
 	spt("up", "up.w", V3(-4.6, 7.0, -1.7), 0.0, "guard", {"node": "st.h"})
 	spt("up", "up.e", V3(4.6, 7.0, -1.7), 0.0, "guard", {"node": "st.h"})
 	spt("up", "larch", V3(-15.6, 7.0, -21.2), -2.4, "sweep", {"node": "up.la", "path": [V3(-15.6, 7.0, -20.4), V3(-20.8, 7.0, -21.0), V3(-19.6, 7.0, -25.4), V3(-14.8, 7.0, -24.6)]})
+	var tread: Array = []      # at first light somebody sweeps the wheel that lies in the paving, against the hand, and nobody but whoever stands at the top of the tower can see that it is one
+	for i in 25:
+		tread.append(V3(5.35 * cos(-0.4 - TAU * i / 24.0), 7.0, -18.0 + 5.35 * sin(-0.4 - TAU * i / 24.0)))
+	spt("up", "wheel.sweep", tread[0], 0.0, "sweep", {"node": "up.e2", "path": tread, "loop": true})
 	spt("up", "up.sweep", V3(14.0, 7.0, -14.0), 0.0, "sweep", {"node": "up.e1", "path": [V3(13.0, 7.0, -13.0), V3(24.0, 7.0, -14.0), V3(24.0, 7.0, -22.0), V3(12.0, 7.0, -21.0)]})
-	spt("up", "mast", V3(-10.0, 7.0, -8.6), myaw(60.0), "work", {"node": "up.w0"})
+	spt("up", "mast", V3(-8.15, 7.0, -2.0), myaw(60.0), "work", {"node": "up.w0"})
 	spt("up", "sweep", V3(-12.1, 7.0, -21.4), 0.0, "sweep", {"node": "up.la", "path": [V3(-12.1, 7.0, -21.4), V3(-13.0, 7.0, -18.7), V3(-15.2, 7.0, -16.8)]})
 	for sx: float in [-1.0, 1.0]:      # two who are not there, on the temple's stair
 		spt("up", "steps%d" % int(sx), V3(sx * 5.3, 7.0, -34.9), 0.0, "guard", {"node": "te.f"})
@@ -483,7 +487,7 @@ func _quarters() -> void:
 	link("qc.p", "qc.q")
 	link("qc.x", "cb.n")
 	link("up.cd", "qc.d")
-	way("quarters", F, [["qc.w", -1.9, -11.0], ["qc.v", -2.2, -7.2], ["qc.k", -5.4, -6.35], ["qc.kd", -6.1, -5.25], ["qk.a", -9.2, -5.2], ["qk.b", -11.3, -3.7], ["qk.c", -14.4, -3.4], ["qk.g", -17.5, -3.7], ["qk.h", -17.7, -8.3], ["qk.w", -17.2, -11.9], ["qw.a", -17.2, -13.9], ["qw.b", -17.2, -16.2], ["qw.c", -16.6, -19.7], ["qw.d", -13.0, -19.8], ["qw.e", -9.8, -19.4]], 0.5)
+	way("quarters", F, [["qc.w", -1.9, -11.0], ["qc.v", -2.2, -7.2], ["qc.k", -5.4, -6.35], ["qc.kd", -6.1, -5.25], ["qk.a", -9.2, -5.2], ["qk.b", -11.3, -3.7], ["qk.c", -14.4, -3.4], ["qk.g", -17.9, -4.0], ["qk.h", -17.85, -8.3], ["qk.w", -17.2, -11.9], ["qw.a", -17.2, -13.9], ["qw.b", -17.2, -16.2], ["qw.c", -16.6, -19.7], ["qw.d", -13.0, -19.8], ["qw.e", -9.8, -19.4]], 0.5)
 	link("qc.m", "qc.w")
 	way("quarters", F, [["qc.v2", -2.2, -3.0]], 0.4)
 	way("quarters", F, [["qc.w1", -2.0, -14.6], ["qc.w2", -2.0, -19.0]], 0.4)
@@ -495,6 +499,12 @@ func _quarters() -> void:
 	way("quarters", F, [["qk.f", -9.6, -8.5], ["qk.i", -13.4, -8.5]], 0.5)
 	link("qk.a", "qk.f")
 	link("qk.i", "qk.h")
+	way("quarters", F, [["qk.s", -16.5, -1.15]], 0.2)      # (behind the block, where the wood is and the churns are)
+	link("qk.g", "qk.s")
+	way("quarters", F, [["qw.f", -9.35, -16.8], ["qc.h1", -7.7, -16.8], ["qc.h2", -6.1, -16.9], ["qc.h3", -4.4, -17.62], ["qc.h4", -2.0, -16.9]], 0.2)      # (from the wash house straight into the chant hall, round a post)
+	link("qw.e", "qw.f")
+	link("qc.h4", "qc.w1")
+	link("qc.h4", "qc.w2")
 	var was := "cb.n"
 	for j in 8:
 		var k := "cb.%d" % (7 - j)
@@ -528,6 +538,8 @@ func _quarters() -> void:
 		var o := pose_of(m).merged({"who": str(m["who"])})
 		if m.has("path"):
 			o["path"] = m["path"]
+		if m.has("node"):
+			o["node"] = m["node"]
 		if pid == "chant":
 			var at_: Vector3 = m["p"]
 			var bay := clampi(int((-at_.z - 0.6) / 4.4), 0, 4)
@@ -537,8 +549,8 @@ func _quarters() -> void:
 			spt(pid, "q." + mid, V3((m["p"] as Vector3).x, minf(up, 0.36) if o["pose"] == "sit" else up, (m["p"] as Vector3).z), myaw(m.get("yaw", 0.0)), str(m["do"]), o)
 	for j in 9:      # the hatch: what each eats in a day is weighed out here, before the range, by hand
 		spt("kitchen", "ration%d" % j, V3(-9.7 - 0.82 * j, F, -7.55), 0.0, "ration", {"node": "qk.f" if j < 3 else "qk.i"})
-	for j in 5:
-		spt("kitchen", "eat%d" % j, V3(-18.2 + 0.72 * j, F, -10.6), PI * (0.9 + 0.05 * j), "table", {"pose": "kneel", "node": "qk.h"})
+	for j in 5:      # round the low table by the wash house's door
+		spt("kitchen", "eat%d" % j, V3(-16.12 if j < 3 else -14.88, F, [-10.83, -10.15, -9.47, -10.52, -9.78][j]), PI * 0.5 if j < 3 else -PI * 0.5, "table", {"pose": "kneel", "node": "qk.h" if j < 3 else "qk.i"})
 	for j in 3:
 		var q: Array = [[-13.35, -17.0], [-14.9, -17.7], [-14.0, -18.25]][j]
 		spt("wash", "warm%d" % j, V3(q[0], F, q[1]), atan2(-14.1 - q[0], -17.3 - q[1]), "warm", {"pose": "sit", "h": 0.43, "node": "qw.b" if j < 2 else "qw.d"})
@@ -646,7 +658,7 @@ func _under() -> void:
 	way("under", 0.0, [["ch.h1", 18.35, 53.95], ["ch.h2", 21.00, 53.20]], 0.2)      # (round the end of the host's table)
 	link("ch.0", "ch.h1")
 	way("under", 0.0, [["uf.d", -17.0, 82.8], ["uf.a", -17.0, 79.2], ["uf.b", -13.0, 77.0], ["uf.c", -11.4, 71.6]], 0.7)
-	way("under", 0.0, [["uf.e", -21.4, 75.6], ["uf.f", -22.7, 72.6], ["uf.g", -23.6, 66.6]], 0.7)
+	way("under", 0.0, [["uf.e", -21.3, 75.6], ["uf.f", -21.45, 72.3], ["uf.h", -23.5, 70.4], ["uf.g", -23.6, 66.6]], 0.2)      # (through the middle one of the forge's three arches)
 	link("lo.n1", "uf.d")
 	link("uf.a", "uf.e")
 	# the ledge along the west wall, which goes on to nothing
@@ -712,6 +724,8 @@ func _under() -> void:
 		var o := pose_of(m).merged({"who": str(m["who"])})
 		if m.has("path"):
 			o["path"] = m["path"]
+		if m.has("node"):
+			o["node"] = m["node"]
 		if mid.begins_with("cell."):
 			o["node"] = "ch.i%d" % int(m["cell"])
 		if mid == "cell.brother":
@@ -731,12 +745,12 @@ func _under() -> void:
 		var x: float = [19.18, 19.25, 21.05][j]
 		var z: float = [55.90, 54.30, 54.90][j]
 		spt("charity", "ch.table%d" % j, V3(x, 0, z), PI * 0.5 if j < 2 else -PI * 0.5, "table", {"pose": "sit", "h": 0.43, "node": "ch.0" if j < 2 else "ch.h2", "from": V3([18.72, 18.70, 21.62][j], 0, z)})
-	var CB := {0: V3(0, 0, 0), 2: V3(-0.2, 0.18, -4.14), 4: V3(-0.2, 0.18, -4.14), 6: V3(-1.52, 0.18, -4.15), 3: V3(2.18, 0.18, -2.7), 7: V3(2.2, 0.18, -2.9), 8: V3(-1.35, 0.18, -4.14)}
+	var CB := {0: V3(0, 0, 0), 2: V3(0.44, 0.18, -2.64), 4: V3(-0.2, 0.18, -2.64), 6: V3(-1.52, 0.18, -4.15), 3: V3(2.18, 0.18, -2.25), 7: V3(2.2, 0.18, -2.9), 8: V3(0.18, 0.18, -2.22)}
 	var CZ := [[-1, 27.6], [1, 30.4], [-1, 33.2], [1, 36.0], [-1, 38.8], [1, 41.6], [-1, 44.4], [1, 47.2], [-1, 50.0]]
 	for j: int in [2, 3, 4, 6, 7, 8]:
 		var s: int = CZ[j][0]
 		var f := Transform3D(Basis(Vector3.UP, -PI * 0.5 * s), V3(17.8 if s > 0 else 14.2, 0, CZ[j][1]))
-		var along: bool = j in [2, 4, 6, 8]
+		var along: bool = j in [2, 4, 6]
 		bed("charity", "cell%d" % j, f * (CB[j] as Vector3), (0.0 if along else PI * 0.5) + PI * 0.5 - PI * 0.5 * s, "us", "ch.i%d" % j)
 	bed("charity", "cell5", V3(21.78, 0.42, 40.7), PI * 0.5 + PI, "us", "ch.i5")
 	for r: Dictionary in Under.stores():
@@ -775,12 +789,13 @@ func _under() -> void:
 	nd("deep", "de.a5", -18.9, 1.12, 9.75, "", 0.2)
 	nd("deep", "de.b", -16.4, 0.0, 7.9, "", 0.2)
 	nd("deep", "de.c", -14.6, 0.0, 6.8, "", 0.4)
-	nd("deep", "de.d", -11.8, 0.0, 7.0)
-	nd("deep", "de.e", -11.8, 0.0, 3.4)
-	chain(["de.a", "de.a1", "de.a2", "de.a3", "de.a4", "de.a5", "de.b", "de.c", "de.d", "de.e"])
+	nd("deep", "de.d", -11.55, 0.0, 7.75, "", 0.4)      # (round the south end of the carpet that hangs across the way, and past it on the side of the pit)
+	nd("deep", "de.f", -10.0, 0.0, 6.4, "", 0.3)
+	nd("deep", "de.e", -11.2, 0.0, 3.2)
+	chain(["de.a", "de.a1", "de.a2", "de.a3", "de.a4", "de.a5", "de.b", "de.c", "de.d", "de.f", "de.e"])
 	room("deep", "where two hum", "deep", "de.d")
-	spt("deep", "hum0", Deep.HUM[0], 2.33, "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})
-	spt("deep", "hum1", Deep.HUM[1], 2.21, "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})
+	for j in 2:
+		spt("deep", "hum%d" % j, Deep.HUM[j], Deep.HUM_YAW[j], "hum", {"pose": "sit", "h": 0.55, "node": "de.d"})
 	spt("deep", "deep.see", V3(-13.6, 0, 1.4), PI * 0.5, "watch", {"node": "de.e"})
 
 
@@ -903,7 +918,7 @@ func _walls() -> void:
 # ------------------------------------------------------------------ the storeys, from the second
 func _storeys() -> void:
 	# II. the Left-hand Book
-	way("s2", 0.0, [["s2.p", -9.5, -5.4], ["s2.a", -6.8, -3.6], ["s2.b", -6.8, 3.0], ["s2.c", -6.6, 8.6], ["s2.d", -1.7, 9.0], ["s2.e", 6.6, 9.0], ["s2.f", 6.8, 3.0], ["s2.g", 6.8, -3.4]], 0.7)
+	way("s2", 0.0, [["s2.p", -9.5, -5.4], ["s2.a", -8.5, -1.2], ["s2.b", -8.5, 3.0], ["s2.c", -6.6, 8.6], ["s2.d", -1.7, 9.0], ["s2.e", 6.6, 9.0], ["s2.f", 6.8, 3.0], ["s2.g", 6.8, -3.4]], 0.7)
 	way("s2", 0.0, [["s2.h", 0.0, -7.8]], 0.7)
 	link("w2.p", "s2.p")
 	way("s2", 0.0, [["s2.l", -2.6, -1.2]], 0.6)
@@ -968,13 +983,18 @@ func _storeys() -> void:
 	bed("s3", "s3.bed", V3(8.95, 0.06, 8.05), 0.0, "us", "s3.h1")
 	box("s3", "chest", 3, CHEST_[0], CHEST_[1])
 	# IV. the Kindnesses
-	way("s4", 0.0, [["s4.p", 8.6, 8.3], ["s4.a", 5.1, 7.9], ["s4.a2", 4.5, 7.0], ["s4.b", 0.0, 6.95], ["s4.c", -6.3, 7.0], ["s4.d", -6.25, -0.4], ["s4.e", -6.4, -7.1], ["s4.f", 0.0, -7.1], ["s4.g", 7.0, -7.1], ["s4.h", 6.6, 0.0]], 0.7)
+	way("s4", 0.0, [["s4.p", 8.6, 8.3], ["s4.a", 5.1, 7.9], ["s4.a2", 4.5, 7.0], ["s4.b", 0.0, 6.95], ["s4.c", -6.3, 7.0], ["s4.d", -5.95, -0.4], ["s4.e", -6.4, -7.1], ["s4.f", 0.0, -7.1], ["s4.g", 7.0, -7.1], ["s4.h", 6.6, 0.0]], 0.7)
 	link("w4.p", "s4.p")
 	room("s4", "the Eight Kindnesses", "s4", "s4.d")
-	spt("s4", "s4.host", V3(-8.30, 0.12, 1.28), PI, "pour", {"pose": "kneel", "node": "s4.d"})
+	for q: Array in [["s", 1.77], ["n", -1.77]]:      # up on the platform, by the three steps at either end of its front
+		way("s4", 0.0, [["s4.%s0" % q[0], -6.55, q[1]]], 0.7)
+		way("s4", S4.DECK, [["s4.%s1" % q[0], -7.42, q[1]]], 0.7)
+		link("s4.d", "s4.%s0" % q[0])
+		link("s4.%s0" % q[0], "s4.%s1" % q[0])
+	spt("s4", "s4.host", V3(-8.30, S4.DECK, 1.28), PI, "pour", {"pose": "kneel", "node": "s4.s1"})
 	for j in 2:
 		var q: Array = S4.SPOTS["guests"][j]
-		spt("s4", "s4.guest%d" % j, V3(q[0], q[1], q[2]), deg_to_rad(q[3]), "drink", {"pose": "kneel", "node": "s4.d"})
+		spt("s4", "s4.guest%d" % j, V3(q[0], q[1], q[2]), deg_to_rad(q[3]), "drink", {"pose": "kneel", "node": "s4.n1"})
 	spt("s4", "s4.still", V3(3.15, 0, 7.55), 0.0, "stir", {"node": "s4.b"})
 	spt("s4", "s4.bench", V3(-0.4, 0, 8.15), 0.0, "grind", {"node": "s4.b"})
 	for j in 4:
@@ -1026,7 +1046,7 @@ func _storeys() -> void:
 	link("s7.f", "s7.f3")
 	spt("s7", "hand", V3(-2.7, 0, -3.28), PI, "speak", {"pose": "sit", "h": 0.47, "node": "s7.f3"})      # (on her stool, her back against the veil, three mouthpieces before her)
 	spt("s7", "s7.ask", V3(0.0, 0.40, 2.4), PI, "bow", {"pose": "kneel", "node": "s7.b"})
-	spt("s7", "s7.wait", V3(-4.4, 0, 6.6), 2.6, "watch", {"node": "s7.p"})
+	spt("s7", "s7.wait", V3(-5.7, 0, 6.4), 2.6, "watch", {"node": "s7.p"})
 	bed("s7", "s7.bed", V3(4.0, 0.58, -7.55), -PI * 0.5, "us", "s7.g")
 	box("s7", "jar", 1, JAR[0], JAR[1])
 	# VIII. the white room
@@ -1049,10 +1069,12 @@ func _storeys() -> void:
 	nd("s9", "s9.w", 5.6, 0.0, 2.65, "", 0.0)
 	link("s9.c", "s9.w")
 	room("s9", "the ninth storey", "s9", "s9.a")
-	spt("s9", "s9.night", V3(-2.2, 0, 5.25), deg_to_rad(139.8), "preside", {"pose": "sit", "h": 0.58, "node": "s9.d", "from": V3(-1.42, 0, 5.98)})      # (in the great chair, where by day there is a coat)
-	spt("s9", "s9.round", V3(4.3, 0, -0.8), -PI * 0.5, "look", {"node": "s9.a", "rounds": 9, "path": [V3(4.3, 0, -0.8), V3(-4.3, 0, -0.8), V3(-4.3, 0, 6.1), V3(4.3, 0, 6.1), V3(4.3, 0, -0.8)]})      # (nine times, the left hand on the edge of the table)
+	way("s9", 0.0, [["s9.e", -3.45, 6.05]], 0.0)
+	link("s9.d", "s9.e")
+	spt("s9", "s9.night", V3(-3.822, 0, 3.602), deg_to_rad(114.0), "preside", {"pose": "kneel", "h": 0.42, "node": "s9.e", "from": V3(-3.28, 0, 4.66)})      # (on the great seat, where by day there is a coat: bn_z_s9.gd, SEAT)
+	spt("s9", "s9.round", V3(4.3, 0, -0.8), -PI * 0.5, "look", {"node": "s9.a", "rounds": 9, "path": [V3(4.3, 0, -0.8), V3(-4.3, 0, -0.8), V3(-5.72, 0, 1.1), V3(-5.76, 0, 4.5), V3(-4.7, 0, 6.1), V3(4.3, 0, 6.1), V3(4.3, 0, -0.8)]})      # (nine times, the left hand to the table; behind his own back)
 	spt("s9", "s9.win", V3(5.9, 0, 2.65), PI * 0.5, "watch", {"node": "s9.w"})
-	spt("s9", "s9.ask", V3(0.0, 0, 5.4), PI, "bow", {"node": "s9.d"})
+	spt("s9", "s9.ask", V3(0.0, 0, 5.5), -2.02, "bow", {"node": "s9.d"})
 	spt("s9", "s9.sit", V3(3.4, 0, -3.4), PI * 0.5, "think", {"pose": "kneel", "node": "s9.b"})
 	bed("s9", "s9.bed", V3(4.87, 0.27, -5.75), PI, "us", "s9.b")
 	box("s9", "jar", 1, POT[0], POT[1])

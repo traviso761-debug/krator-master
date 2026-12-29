@@ -25,6 +25,7 @@ const SHADE_NEAR := 26.0      # whose shadow is drawn (the Sanctum: 45 m): nobod
 const THINGS_M := 70.0
 const LIGHT_M := 330.0
 const LAMPS := 5
+const OWN := [[1.0, 0.0, 1.0], [0.35, 0.0, 0.5], [0.8, 0.30, 0.8], [1.25, 0.10, 1.4], [0.6, 0.16, 1.7]]      # how one kneels: how much of what the others do with their backs, how bent besides, how askew
 const OIL := Color(1.0, 0.62, 0.30)
 ## what is in somebody's hands or on his back: the numbers of their meshes. In the figure's own axes; but the lantern hangs from its origin, and the last four are for the
 ## beasts: a pack, a sack and a bale on their origin, and a rope one metre long toward +z
@@ -514,7 +515,8 @@ func _begin(c: Dictionary, cp: Dictionary, there: bool) -> Dictionary:
 	var g: float = 0.93 + 0.12 * h if str(c["age"]) == "adult" else 0.91 + 0.06 * h
 	var v := 0.88 + 0.20 * float(sim.call("_h", i, 502))
 	var wm := 0.03 * (float(sim.call("_h", i, 503)) - 0.5)
-	return {"yaw": float(cp["yaw"]), "walk": 0.0, "stride": TAU * h, "bow": 0.0, "pose": _pose_of(c) if there else 0.0, "at": cp["pos3"], "tall": g, "tone": Color(v * (1.0 + wm), v, v * (1.0 - wm)), "ph": 60.0 * h}
+	return {"yaw": float(cp["yaw"]), "walk": 0.0, "stride": TAU * h, "bow": 0.0, "pose": _pose_of(c) if there else 0.0, "at": cp["pos3"], "tall": g, "tone": Color(v * (1.0 + wm), v, v * (1.0 - wm)), "ph": 60.0 * h,
+			"own": int(5.0 * float(sim.call("_h", i, 504))) % 5, "skew": 0.42 * (float(sim.call("_h", i, 505)) - 0.5)}
 
 
 ## 1 on a seat, -1 on the floor or a mat, 0 on his feet
@@ -572,6 +574,10 @@ func _move(c: Dictionary, cp: Dictionary, s: Dictionary, dt: float, clock: float
 		bow = _busy(c, act, float(s["ph"]) + clock * 3.0, p)
 	if str(c["age"]) == "elder":
 		bow = maxf(bow, 0.15)
+	if not moving and p <= -0.5:      # nobody kneels like his neighbour (a critic counted one man forty times): one bolt upright, one asleep on his chin, one with a bad hip
+		var own: int = s["own"]
+		bow = maxf(0.0, bow * OWN[own][0] + OWN[own][1])
+		yaw += float(s["skew"]) * float(OWN[own][2])
 	s["bow"] = lerpf(float(s["bow"]), bow, clampf(dt * 2.6, 0.0, 1.0))
 	s["yaw"] = lerp_angle(float(s["yaw"]), yaw, clampf(dt * (4.5 if moving else 3.0), 0.0, 1.0))
 

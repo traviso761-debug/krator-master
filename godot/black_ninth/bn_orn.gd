@@ -75,7 +75,9 @@ static func wheel(k: Kit, R: float, o := {}) -> void:
 	var spk: String = o.get("spoke", rim)
 	var th: float = o.get("thick", 0.075) * R
 	var seg: int = o.get("seg", 56)
-	var r0 := R * 0.80
+	var r0 := R * float(o.get("in", 0.80))      # (where the rim begins; and how slender the spokes and the hub are: 1 as it was carved)
+	var slim: float = o.get("slim", 1.0)
+	var hs := lerpf(1.0, slim, 0.8)
 	k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 	var prof := PackedVector2Array()
 	for q: Array in [[r0, 0.36], [r0, 0.36], [r0 + R * 0.030, 0.62], [r0 + R * 0.055, 0.40], [r0 + R * 0.055, 0.40], [R * 0.945, 0.40], [R * 0.945, 0.40], [R * 0.97, 0.62], [R, 0.36], [R, 0.36]]:
@@ -89,27 +91,32 @@ static func wheel(k: Kit, R: float, o := {}) -> void:
 		all.append(Vector2(q.x, -q.y))
 	all.append(all[0])
 	k.lathe(rim, all, seg)
-	var hub := PackedVector2Array([Vector2(0.0, th * 0.95), Vector2(R * 0.055, th * 0.95), Vector2(R * 0.055, th * 0.95), Vector2(R * 0.075, th * 1.25), Vector2(R * 0.11, th * 1.05), Vector2(R * 0.12, th * 0.70), Vector2(R * 0.12, th * 0.70), Vector2(R * 0.17, th * 0.86), Vector2(R * 0.205, th * 0.50), Vector2(R * 0.205, th * 0.50), Vector2(R * 0.205, -th * 0.50), Vector2(R * 0.205, -th * 0.50), Vector2(R * 0.12, -th * 0.9), Vector2(0.0, -th * 1.0)])
+	var hub := PackedVector2Array([Vector2(0.0, th * 0.95), Vector2(R * 0.055 * hs, th * 0.95), Vector2(R * 0.055 * hs, th * 0.95), Vector2(R * 0.075 * hs, th * 1.25), Vector2(R * 0.11 * hs, th * 1.05), Vector2(R * 0.12 * hs, th * 0.70), Vector2(R * 0.12 * hs, th * 0.70), Vector2(R * 0.17 * hs, th * 0.86), Vector2(R * 0.205 * hs, th * 0.50), Vector2(R * 0.205 * hs, th * 0.50), Vector2(R * 0.205 * hs, -th * 0.50), Vector2(R * 0.205 * hs, -th * 0.50), Vector2(R * 0.12 * hs, -th * 0.9), Vector2(0.0, -th * 1.0)])
 	hub.reverse()
 	k.lathe(rim, hub, 32)
 	k.pop()
 	if o.get("beads", true):
-		var nb := "bead_%d_%s" % [roundi(R * 100.0), rim]
+		var bd := (0.89 - r0 / R) / 0.09
+		var rb := (r0 / R + 1.0) * 0.5
+		var nb := "bead_%d_%s_%d" % [roundi(R * 100.0), rim, roundi(bd * 100.0)]
 		if not k.has_part(nb):
-			k.part(nb, maxf(30.0, R * 40.0)).ball(rim, Vector3.ZERO, R * 0.028, 7)
+			k.part(nb, maxf(30.0, R * 40.0)).ball(rim, Vector3.ZERO, R * 0.028 * bd, 7)
 		for j in 40:
 			var a := TAU * (j + 0.5) / 40.0
 			for s: float in [1.0, -1.0]:
-				k.put(nb, k.at(Vector3(cos(a) * R * 0.90, sin(a) * R * 0.90, s * th * 0.42)))
+				k.put(nb, k.at(Vector3(cos(a) * R * rb, sin(a) * R * rb, s * th * 0.42)))
 	for j in 8:
 		var a := TAU * (j + 0.5) / 8.0
 		k.push(Transform3D(Basis(Vector3.BACK, a - PI * 0.5), Vector3.ZERO))
-		blade(k, spk, [[0.17, 0.030], [0.26, 0.052], [0.36, 0.030], [0.40, 0.046], [0.44, 0.030], [0.60, 0.060], [0.76, 0.038], [0.85, 0.040]], R, th * 0.62)
+		var rows: Array = []
+		for q: Array in [[0.17 * hs, 0.030], [0.26, 0.052], [0.36, 0.030], [0.40, 0.046], [0.44, 0.030], [0.60, 0.060], [0.76, 0.038], [0.85, 0.040]]:
+			rows.append([q[0], float(q[1]) * slim])
+		blade(k, spk, rows, R, th * 0.62)
 		for s: float in [1.0, -1.0]:      # the petal it ends in, laid over the rim
-			slab(k, rim, Kit.scaled(PackedVector2Array([Vector2(-0.035, 0.76), Vector2(0.035, 0.76), Vector2(0.085, 0.86), Vector2(0.060, 0.94), Vector2(0.0, 1.075), Vector2(-0.060, 0.94), Vector2(-0.085, 0.86)]), R), minf(s * th * 0.40, s * th * 0.72), maxf(s * th * 0.40, s * th * 0.72))
+			slab(k, rim, Kit.scaled(PackedVector2Array([Vector2(-0.035, 0.76), Vector2(0.035, 0.76), Vector2(0.085, 0.86), Vector2(0.060, 0.94), Vector2(0.0, float(o.get("petal", 1.075))), Vector2(-0.060, 0.94), Vector2(-0.085, 0.86)]), R), minf(s * th * 0.40, s * th * 0.72), maxf(s * th * 0.40, s * th * 0.72))
 		k.pop()
 	if o.get("sword", true):
-		sword(k, R * 2.62, {"iron": o.get("iron", "n.iron"), "grip": o.get("grip", "n.iron"), "at": -R * 1.36, "z": 0.0, "w": R * 0.072, "t": th * 2.7})
+		sword(k, R * float(o.get("long", 2.62)), {"iron": o.get("iron", "n.iron"), "grip": o.get("grip", "n.iron"), "at": -R * float(o.get("long", 2.62)) * 0.519, "z": 0.0, "w": R * 0.072 * lerpf(1.0, slim, 0.5), "t": th * 2.7})
 
 
 ## a blade along y with a ridge down both faces: [[how far out, half its width], ...] in measures of R
@@ -176,23 +183,26 @@ static func rafters(k: Kit, a: Vector2, b: Vector2, n: Vector2, y: float, w: flo
 		k.put(_rafter(k, body, tip if j % 9 != 4 else ninth, w, d, far), Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, y, p.y)))
 
 
-## THE BAND UNDER AN EAVE, along a path (x, z): a string, dyed twigs laid end on, bosses, two tiers of rafter ends, a slab. s: its size (1: 1.0 m high);
-## o: at (a point on the side it faces), closed, twig, line, tip, boss (metres between two, 0 none), deep (the slab's overhang, in s), board
+## THE BAND UNDER AN EAVE, along a path (x, z): a lath, dyed twigs laid end on, three quarters of it, bosses in them, a tier of rafter ends, a slab. s: its size
+## (1: 1.0 m high); o: at (a point on the side it faces), closed, twig, line, foot (the lath under it), tip, boss (metres between two, 0 none), deep (the slab's
+## overhang, in s), board, far (60 and more: it is out of doors, its lath is limed white and its rafters' ends are painted)
 static func eave(k: Kit, path: PackedVector2Array, y: float, s: float, o := {}) -> void:
+	var open := float(o.get("far", 46.0)) >= 60.0
 	var twig: String = o.get("twig", "n.twig")
+	twig = {"n.twig": "n.ends", "n.twigk": "n.endsk"}.get(twig, twig)
 	var line: String = o.get("line", "n.giltb")
 	var board: String = o.get("board", "n.lac")
-	var tip: String = o.get("tip", "n.giltb")
+	var tip: String = o.get("tip", "n.tip" if open else "n.giltb")
 	var closed: bool = o.get("closed", false)
 	var so := {"closed": closed, "at": o.get("at", Vector2.ZERO)}
 	if o.has("flip"):
 		so["flip"] = o["flip"]
-	k.sweep(line, path, PackedVector2Array([Vector2(0, 0), Vector2(0.075 * s, 0.0), Vector2(0.075 * s, 0.05 * s), Vector2(0.045 * s, 0.05 * s)]), y, so)
-	k.sweep(twig, path, PackedVector2Array([Vector2(0.045 * s, 0.05 * s), Vector2(0.045 * s, 0.47 * s)]), y, so)
-	k.sweep(line, path, PackedVector2Array([Vector2(0.045 * s, 0.47 * s), Vector2(0.085 * s, 0.47 * s), Vector2(0.085 * s, 0.52 * s), Vector2(0.05 * s, 0.52 * s)]), y, so)
+	k.sweep(o.get("foot", "n.lath" if open else line), path, PackedVector2Array([Vector2(0, 0), Vector2(0.105 * s, 0.0), Vector2(0.105 * s, 0.055 * s), Vector2(0.05 * s, 0.055 * s)]), y, so)
+	k.sweep(twig, path, PackedVector2Array([Vector2(0.05 * s, 0.055 * s), Vector2(0.085 * s, 0.10 * s), Vector2(0.085 * s, 0.71 * s), Vector2(0.05 * s, 0.755 * s)]), y, so)
+	k.sweep(line, path, PackedVector2Array([Vector2(0.05 * s, 0.755 * s), Vector2(0.115 * s, 0.755 * s), Vector2(0.115 * s, 0.80 * s), Vector2(0.06 * s, 0.80 * s)]), y, so)
 	var dp: float = o.get("deep", 0.46) * s
-	k.sweep(board, path, PackedVector2Array([Vector2(0.05 * s, 0.52 * s), Vector2(0.05 * s, 0.70 * s), Vector2(0.20 * s, 0.70 * s), Vector2(0.20 * s, 0.88 * s), Vector2(dp, 0.88 * s), Vector2(dp, 0.94 * s)]), y, so)
-	k.sweep(line, path, PackedVector2Array([Vector2(dp, 0.94 * s), Vector2(dp + 0.02 * s, 0.94 * s), Vector2(dp + 0.02 * s, 1.0 * s), Vector2(0.0, 1.0 * s)]), y, so)
+	k.sweep(board, path, PackedVector2Array([Vector2(0.06 * s, 0.80 * s), Vector2(0.06 * s, 0.93 * s), Vector2(dp, 0.93 * s), Vector2(dp, 0.965 * s)]), y, so)
+	k.sweep(line, path, PackedVector2Array([Vector2(dp, 0.965 * s), Vector2(dp + 0.02 * s, 0.965 * s), Vector2(dp + 0.02 * s, 1.0 * s), Vector2(0.0, 1.0 * s)]), y, so)
 	var at: Vector2 = so["at"]
 	var m := path.size()
 	var d0 := path[1] - path[0]      # (which side it faces is asked once, of the first stretch, as the kit's sweep does: asked of each, the ends of the beams looked inward on every other side of whatever had it outside)
@@ -204,21 +214,20 @@ static func eave(k: Kit, path: PackedVector2Array, y: float, s: float, o := {}) 
 			continue
 		var u := (b - a).normalized()
 		var n := Vector2(-u.y, u.x) * sd
-		rafters(k, a + n * 0.05 * s, b + n * 0.05 * s, n, y + 0.61 * s, 0.105 * s, 0.13 * s, board, tip, "n.lacr", o.get("gap", 2.1), o.get("far", 46.0))
-		rafters(k, a + n * 0.20 * s, b + n * 0.20 * s, n, y + 0.79 * s, 0.105 * s, 0.15 * s, board, tip, "n.lacr", o.get("gap", 2.1), o.get("far", 46.0))
+		rafters(k, a + n * 0.06 * s, b + n * 0.06 * s, n, y + 0.866 * s, 0.105 * s, clampf(dp - 0.15 * s, 0.13 * s, 0.30 * s), board, tip, o.get("ninth", "n.lacr"), o.get("gap", 2.1), o.get("far", 46.0))
 		var gap: float = o.get("boss", 1.9)
 		if gap > 0.0:
 			var L := a.distance_to(b)
 			var c := int(L / gap)
 			for q in c:
-				var p := a + u * (L * (q + 0.5) / c) + n * 0.045 * s
-				k.put(boss(k, 0.17, o.get("far", 40.0)), Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)).scaled(Vector3.ONE * s), Vector3(p.x, y + 0.26 * s, p.y)))
+				var p := a + u * (L * (q + 0.5) / c) + n * 0.082 * s
+				k.put(boss(k, 0.17, o.get("far", 40.0)), Transform3D(Basis(Vector3.UP, atan2(n.x, n.y)).scaled(Vector3.ONE * s), Vector3(p.x, y + 0.405 * s, p.y)))
 
 
 ## the end board of an eave that stops in the open: at `p` (the band's foot, on the wall's line), looking along `n`; `out` is where the band looks. As large as
 ## the band's own cut, and a finger thick
 static func eave_end(k: Kit, p: Vector3, n: Vector3, s: float, out := Vector3.BACK, deep := 0.46) -> void:
-	var o := PackedVector2Array([Vector2(-0.02, 0.0), Vector2(0.080, 0.0), Vector2(0.080, 0.47), Vector2(0.090, 0.52), Vector2(0.090, 0.68), Vector2(0.21, 0.70), Vector2(0.21, 0.86), Vector2(deep + 0.03, 0.88), Vector2(deep + 0.03, 1.004), Vector2(-0.02, 1.004)])
+	var o := PackedVector2Array([Vector2(-0.02, 0.0), Vector2(0.110, 0.0), Vector2(0.110, 0.75), Vector2(0.120, 0.755), Vector2(0.120, 0.80), Vector2(deep - 0.07, 0.81), Vector2(deep - 0.07, 0.92), Vector2(deep + 0.03, 0.928), Vector2(deep + 0.03, 1.004), Vector2(-0.02, 1.004)])
 	var right := Vector3.UP.cross(n)      # (x to the right of whoever looks at it, y up, z toward them)
 	var q := PackedVector2Array()
 	var way := 1.0 if right.dot(out) > 0.0 else -1.0
@@ -233,8 +242,20 @@ static func eave_end(k: Kit, p: Vector3, n: Vector3, s: float, out := Vector3.BA
 
 ## a gilt boss with the turned wheel on it, on what faces +z (part)
 static func boss(k: Kit, r := 0.17, far := 40.0) -> String:
-	var nm := "boss_%d" % roundi(r * 1000.0)
-	if not k.has_part(nm):
+	var plain := far >= 60.0      # (out of doors there are a thousand of them, and nobody comes nearer than six metres)
+	var nm := "boss_%d%s" % [roundi(r * 1000.0), "o" if plain else ""]
+	if not k.has_part(nm) and plain:
+		var p := k.part(nm, far)
+		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
+		p.lathe("n.gilt", PackedVector2Array([Vector2(r, -0.01), Vector2(r, 0.035), Vector2(r * 0.84, 0.045), Vector2(r * 0.80, 0.020), Vector2(r * 0.26, 0.024), Vector2(0.0, 0.06)]), 14)
+		p.pop()
+		for j in 8:
+			var a := TAU * (j + 0.5) / 8.0
+			var u := Vector3(cos(a), sin(a), 0)
+			var v := Vector3(-sin(a), cos(a), 0) * r * 0.055
+			p.quad("n.gilt", u * r * 0.2 - v + Vector3(0, 0, 0.040), u * r * 0.2 + v + Vector3(0, 0, 0.040), u * r * 0.84 + v + Vector3(0, 0, 0.040), u * r * 0.84 - v + Vector3(0, 0, 0.040), Vector3.BACK)
+		p.bx("n.iron", -r * 0.055, -r * 1.12, 0.03, r * 0.055, r * 1.12, 0.056, 0.0, "n")
+	elif not k.has_part(nm):
 		var p := k.part(nm, far)
 		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3.ZERO))
 		p.lathe("n.gilt", PackedVector2Array([Vector2(r, 0.0), Vector2(r, 0.03), Vector2(r, 0.03), Vector2(r * 0.84, 0.045), Vector2(r * 0.80, 0.022), Vector2(r * 0.80, 0.022), Vector2(r * 0.30, 0.026), Vector2(r * 0.24, 0.052), Vector2(0.0, 0.06)]), 20)
@@ -485,7 +506,7 @@ static func coffer(k: Kit, x0: float, z0: float, x1: float, z1: float, y: float,
 		var c := a.get_center()
 		var at := Vector3(lerpf(a.position.x, a.end.x, t), ya - 0.03, c.y) if a.size.x > a.size.y else Vector3(c.x, ya - 0.03, lerpf(a.position.y, a.end.y, t))
 		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), at))
-		wheel(k, minf(a.size.x, a.size.y) * 0.44, {"thick": float(o.get("thick", 0.026)), "beads": false, "sword": false})
+		wheel(k, minf(a.size.x, a.size.y) * 0.44, {"thick": float(o.get("thick", 0.026)), "beads": false, "sword": false, "petal": float(o.get("petal", 1.075))})      # (petal: how far the petals reach, 1 the rim. Seen from below, against a light, what is beyond it is a ship's helm)
 		k.pop()
 
 
@@ -495,6 +516,8 @@ static func coffer(k: Kit, x0: float, z0: float, x1: float, z1: float, y: float,
 static func column(k: Kit, h: float, r := 0.34, o := {}) -> String:
 	var ka: String = o.get("a", "tab.black")
 	var kb: String = o.get("b", "tab.ox")
+	var wood: String = o.get("wood", "n.lac")      # (in the white room it is white, and its lines are ink)
+	var gild: String = o.get("gild", "n.gilt")
 	var nm := "col_%d_%d_%s_%s_%s" % [roundi(h * 100.0), roundi(r * 100.0), ka, kb, str(o.get("span", 0))]
 	if k.has_part(nm):
 		return nm
@@ -502,10 +525,10 @@ static func column(k: Kit, h: float, r := 0.34, o := {}) -> String:
 	var b0 := r * 1.55
 	p.bx(o.get("base", "n.bas"), -b0, 0.0, -b0, b0, 0.24, b0, 0.02)
 	p.bx(o.get("base", "n.bas"), -b0 * 0.84, 0.24, -b0 * 0.84, b0 * 0.84, 0.36, b0 * 0.84, 0.02)
-	p.lathe("n.gilt", PackedVector2Array([Vector2(r * 1.22, 0.36), Vector2(r * 1.30, 0.41), Vector2(r * 1.22, 0.46), Vector2(r * 1.04, 0.49)]), 24)
+	p.lathe(gild, PackedVector2Array([Vector2(r * 1.22, 0.36), Vector2(r * 1.30, 0.41), Vector2(r * 1.22, 0.46), Vector2(r * 1.04, 0.49)]), 24)
 	var hb := r * 3.6      # what the brackets take
 	var yt := h - hb
-	p.lathe("n.lac", PackedVector2Array([Vector2(r, 0.44), Vector2(r * 0.94, yt)]), 20)
+	p.lathe(wood, PackedVector2Array([Vector2(r, 0.44), Vector2(r * 0.94, yt)]), 20)
 	# the scales, from the foot up, each row over the one below it
 	var per := 9
 	var L := 0.46
@@ -539,27 +562,27 @@ static func column(k: Kit, h: float, r := 0.34, o := {}) -> String:
 			row.append(Vector3(cos(an), 0, sin(an)) * (r * 1.02 + 0.03 + 0.09 * t + (0.016 + 0.02 * t) * sin(an * 24.0)) + Vector3(0, yc - t * 0.72, 0))
 		g2.append(row)
 	cloth(p, o.get("collar", "col.ox"), g2)
-	p.lathe("n.gilt", PackedVector2Array([Vector2(r * 1.0, yc - 0.03), Vector2(r * 1.22, yc), Vector2(r * 1.26, yc + 0.05), Vector2(r * 1.1, yc + 0.10), Vector2(r * 1.02, yt)]), 24)
+	p.lathe(gild, PackedVector2Array([Vector2(r * 1.0, yc - 0.03), Vector2(r * 1.22, yc), Vector2(r * 1.26, yc + 0.05), Vector2(r * 1.1, yc + 0.10), Vector2(r * 1.02, yt)]), 24)
 	for q in 24:
 		var an := TAU * (q + 0.5) / 24.0
-		p.lathe_at("n.gilt", Vector2(cos(an), sin(an)) * (r * 1.02 + 0.125), PackedVector2Array([Vector2(0.0, yc - 0.86), Vector2(0.016, yc - 0.84), Vector2(0.008, yc - 0.76), Vector2(0.018, yc - 0.74), Vector2(0.0, yc - 0.71)]), 5)
-	brackets(p, yt, hb, r, o.get("span", r * 9.0))
+		p.lathe_at(gild, Vector2(cos(an), sin(an)) * (r * 1.02 + 0.125), PackedVector2Array([Vector2(0.0, yc - 0.86), Vector2(0.016, yc - 0.84), Vector2(0.008, yc - 0.76), Vector2(0.018, yc - 0.74), Vector2(0.0, yc - 0.71)]), 5)
+	brackets(p, yt, hb, r, o.get("span", r * 9.0), wood, o.get("line", "l.crimson"), "n.giltb" if gild == "n.gilt" else gild)
 	return nm
 
 
 ## the head of a column from y up: a block, a small bow, a great bow, and the seat of a beam
-static func brackets(p: Kit, y: float, h: float, r: float, span: float) -> void:
+static func brackets(p: Kit, y: float, h: float, r: float, span: float, wood := "n.lac", line := "l.crimson", gild := "n.giltb") -> void:
 	var s := h / 3.6
-	p.taper("n.lac", Kit.cruci(r * 0.95, r * 0.95, 1, r * 0.12), y, Kit.cruci(r * 1.35, r * 1.35, 1, r * 0.12), y + s * 0.62, {"top": true})
-	p.bx("n.giltb", -r * 1.42, y + s * 0.62, -r * 1.42, r * 1.42, y + s * 0.74, r * 1.42, 0.008)
-	bow(p, y + s * 0.74, span * 0.56, s * 1.15, r * 0.95, "n.lac", "l.crimson")
-	p.bx("n.giltb", -span * 0.29, y + s * 1.89, -r * 1.02, span * 0.29, y + s * 1.99, r * 1.02, 0.008)
-	bow(p, y + s * 1.99, span, s * 1.32, r * 1.05, "n.lac", "l.crimson")
-	p.bx("n.lac", -span * 0.5, y + s * 3.31, -r * 1.12, span * 0.5, y + h, r * 1.12, 0.010)
+	p.taper(wood, Kit.cruci(r * 0.95, r * 0.95, 1, r * 0.12), y, Kit.cruci(r * 1.35, r * 1.35, 1, r * 0.12), y + s * 0.62, {"top": true})
+	p.bx(gild, -r * 1.42, y + s * 0.62, -r * 1.42, r * 1.42, y + s * 0.74, r * 1.42, 0.008)
+	bow(p, y + s * 0.74, span * 0.56, s * 1.15, r * 0.95, wood, line, gild)
+	p.bx(gild, -span * 0.29, y + s * 1.89, -r * 1.02, span * 0.29, y + s * 1.99, r * 1.02, 0.008)
+	bow(p, y + s * 1.99, span, s * 1.32, r * 1.05, wood, line, gild)
+	p.bx(wood, -span * 0.5, y + s * 3.31, -r * 1.12, span * 0.5, y + h, r * 1.12, 0.010)
 
 
 ## one bow of a bracket: flat on top, its underside two curves like a drawn bow with a cloud's lobe at each end; w long, h high, d half its thickness
-static func bow(p: Kit, y: float, w: float, h: float, d: float, key: String, line: String) -> void:
+static func bow(p: Kit, y: float, w: float, h: float, d: float, key: String, line: String, gild := "n.giltb") -> void:
 	var up := PackedVector2Array()
 	var hw := w * 0.5
 	var pts: Array = [[1.0, 1.0], [1.0, 0.72], [0.97, 0.60], [0.90, 0.54], [0.82, 0.56], [0.77, 0.62], [0.72, 0.54], [0.63, 0.42], [0.55, 0.38], [0.48, 0.40], [0.44, 0.30], [0.36, 0.13], [0.26, 0.03], [0.16, 0.0]]
@@ -569,7 +592,7 @@ static func bow(p: Kit, y: float, w: float, h: float, d: float, key: String, lin
 		up.append(Vector2(-float(pts[j][0]) * hw, y + float(pts[j][1]) * h))
 	slab(p, key, up, -d, d)
 	for s: float in [-1.0, 1.0]:      # a line of gilt that follows the bow, a line of colour inside it
-		for q: Array in [["n.giltb", 0.0, 0.030, 0.014], [line, 0.055, 0.10, 0.008]]:
+		for q: Array in [[gild, 0.0, 0.030, 0.014], [line, 0.055, 0.10, 0.008]]:
 			for m: float in [-1.0, 1.0]:
 				for j in range(1, pts.size() - 1):
 					var a := Vector2(float(pts[j][0]) * hw * m, y + float(pts[j][1]) * h)
@@ -1097,69 +1120,149 @@ static func lotus(k: Kit, r: float, h: float, o := {}) -> void:
 	k.sol_cyl(Vector3.ZERO, r * 0.90, h)
 
 
-## A VAULT OF HONEYCOMB over a porch: a half dome in tiers of small hollow cells, each tier half a cell on from the one below. It springs at y 0 from three sides
-## (x -w/2..w/2, z 0 at its open front to -d behind) and closes at h over the middle of the front. o: tiers, cell (metres), keys (in turn), line, light (key for the
-## little window behind each cell of a tier)
+## A VAULT OF HONEYCOMB over a porch, as it is built: tiers of small arched niches, each tier standing out over the one below it with a pointed foot between every two, under a fluted cap. Over a
+## half room w wide and d deep behind its front (z 0, the middle of the front the origin), h high. o: tiers [[how far it stands in from the wall, how high it is], ...],
+## n (niches a tier; the odd tiers begin with half a one), face, backs (what each tier's niches are lined with), cap, flutes, line
 static func honeycomb(k: Kit, w: float, d: float, h: float, o := {}) -> void:
-	var nt: int = o.get("tiers", 7)
-	var cell: float = o.get("cell", 0.8)
-	var keys: Array = o.get("keys", ["n.ganch", "n.ox", "n.ganch", "n.mgilt"])
-	var line: String = o.get("line", "n.giltb")
+	var tiers: Array = o.get("tiers", [[0.36, 0.60], [0.72, 0.57], [1.06, 0.54], [1.38, 0.50], [1.68, 0.46], [1.96, 0.43], [2.22, 0.40]])
+	var n: int = o.get("n", 30)
+	var face: String = o.get("face", "n.ganch")
+	var backs: Array = o.get("backs", ["n.ox", "n.lac", "n.ox", "n.mgilt", "n.ox", "n.lac", "n.ox"])
+	var cap: Array = o.get("cap", ["n.mgilt"])
+	var line: String = o.get("line", "n.gilt")
 	var base := PackedVector2Array([Vector2(-w * 0.5, 0), Vector2(-w * 0.5, -d * 0.72), Vector2(-w * 0.36, -d), Vector2(w * 0.36, -d), Vector2(w * 0.5, -d * 0.72), Vector2(w * 0.5, 0)])
 	var L := 0.0
 	for j in 5:
 		L += base[j].distance_to(base[j + 1])
-	var on := func(f: float, s: float) -> Vector2:      # a point of the outline drawn in by f, s of the way along it
+	var on := func(f: float, s: float) -> Vector2:      # a point of the outline drawn in by f, s of the way along it from the left
 		var q := clampf(s, 0.0, 1.0) * L
 		for j in 5:
 			var e := base[j].distance_to(base[j + 1])
 			if q <= e or j == 4:
-				var p := base[j].lerp(base[j + 1], q / e)
+				var p := base[j].lerp(base[j + 1], minf(q / e, 1.0))
 				var round := Vector2(-cos(PI * s) * w * 0.5, -sin(PI * s) * d)      # (it turns into a half circle as it goes up)
 				return p.lerp(round, clampf((1.0 - f) * 1.4, 0.0, 1.0)) * f
 			q -= e
 		return Vector2.ZERO
-	var fs: Array = []
-	var ys: Array = []
-	for j in nt + 1:
-		var t := float(j) / nt
-		fs.append(lerpf(1.0, 0.0, pow(t, 1.5)) if j < nt else 0.0)
-		ys.append(h * pow(t, 0.80))
-	for j in nt:
-		var m := maxi(3, int(round(L * (float(fs[j]) + 0.12) / cell)))
+	var foot := "muqfoot_%s" % line.replace(".", "_")
+	if not k.has_part(foot):
+		var p := k.part(foot, 60.0)
+		p.lathe(face, PackedVector2Array([Vector2(0.0, -0.150), Vector2(0.016, -0.135), Vector2(0.022, -0.115), Vector2(0.016, -0.100), Vector2(0.036, -0.070), Vector2(0.060, 0.0)]), 8)
+		p.ball(line, Vector3(0, -0.158, 0), 0.019, 8)
+	var plan := [Vector2(-1.0, 0.0), Vector2(-0.64, -0.66), Vector2(0.0, -1.0), Vector2(0.64, -0.66), Vector2(1.0, 0.0)]      # a niche from above: folded, not round (round, with the hole
+	const PH := 4                                                                                                                  # in the shelf under it, each was an eye)
+	var ts := [0.0, 0.26, 0.50, 0.71, 0.88, 1.0]
+	var y0 := 0.0
+	var f0 := 1.0      # (the outline of the tier below)
+	for j in tiers.size():
+		var f := 1.0 - float(tiers[j][0]) / (w * 0.5)
+		var th: float = tiers[j][1]
+		var step := (f0 - f) * w * 0.5
 		var half := 0.5 * (j % 2)
-		for c in range(0, m + (1 if j % 2 == 1 else 0)):
-			var s0 := clampf((c - half) / m, 0.0, 1.0)
-			var s1 := clampf((c + 1 - half) / m, 0.0, 1.0)
-			if s1 - s0 < 0.2 / m:
-				continue
+		for c in n + (j % 2):
+			var s0 := (c - half) / n
+			var s1 := (c + 1 - half) / n
+			var u0 := 0.5 if s0 < 0.0 else 0.0      # (half a niche at either end of every other tier)
+			var u1 := 0.5 if s1 > 1.0 else 1.0
+			var a2: Vector2 = on.call(f, s0)
+			var b2: Vector2 = on.call(f, s1)
+			if u0 > 0.0:
+				a2 = b2 + (a2 - b2) * 2.0
+			if u1 < 1.0:
+				b2 = a2 + (b2 - a2) * 2.0
+			var X := Vector3(b2.x - a2.x, 0, b2.y - a2.y)
+			var cw := X.length()
+			X /= cw
+			var Z := X.cross(Vector3.UP).normalized()
+			var O0 := Vector3((a2.x + b2.x) * 0.5, y0, (a2.y + b2.y) * 0.5)
+			var at := func(x: float, y: float, z: float) -> Vector3: return O0 + X * x + Vector3(0, y, 0) + Z * z
+			var hw := cw * 0.5
+			var a := hw - 0.013      # (the niches touch: with a margin round each, and three colours turn about in one tier, it was a counterpane)
+			var dp := minf(step * 0.96, 0.66 * cw)
+			var ys := th * 0.30
+			var yt := th * 0.97
+			var q0 := 0 if u0 == 0.0 else PH / 2
+			var q1 := PH if u1 == 1.0 else PH / 2
 			var rows: Array = []
-			for r in 7:
-				var v := r / 6.0
+			var le: Array = []
+			var ri: Array = []
+			var arch := PackedVector3Array()
+			var tail := PackedVector3Array()
+			for r in ts.size() + 1:
+				var t: float = 0.0 if r == 0 else float(ts[r - 1])
+				var y := 0.0 if r == 0 else lerpf(ys, yt, t)
+				var g := 1.0 - pow(t, 1.8)
 				var row := PackedVector3Array()
-				for q in 7:
-					var u := q / 6.0
-					var s := lerpf(s0, s1, u)
-					var lo: Vector2 = on.call(fs[j], s)
-					var hi: Vector2 = on.call(fs[j + 1], s)
-					var p := lo.lerp(hi, pow(v, 1.15 + 2.6 * pow(sin(PI * u), 0.7)))
-					row.append(Vector3(p.x, lerpf(ys[j], ys[j + 1], v), p.y))
+				for q in range(q0, q1 + 1):
+					row.append(at.call((plan[q] as Vector2).x * a * g, y, (plan[q] as Vector2).y * dp * pow(g, 0.7)))
 				rows.append(row)
-			k.sheet(keys[(c + j * 2) % keys.size()], rows, false, 1.0)
-			for e: float in ([s0] if c < m else [s0]):      # the rib between two cells
-				if e <= 0.001:
-					continue
-				var rib := PackedVector3Array()
-				for r in 7:
-					var v := r / 6.0
-					var p: Vector2 = (on.call(fs[j], e) as Vector2).lerp(on.call(fs[j + 1], e), pow(v, 1.15))
-					rib.append(Vector3(p.x, lerpf(ys[j], ys[j + 1], v), p.y) + Vector3(-p.x, -0.4, -p.y).normalized() * 0.006)
-				k.tube(line, rib, 0.012, 4)
-		var l := PackedVector3Array()
-		for q in 41:
-			var p: Vector2 = on.call(fs[j], q / 40.0)
-			l.append(Vector3(p.x, ys[j], p.y))
-		k.tube(line, l, 0.022, 5)
+				le.append(PackedVector3Array([at.call(-hw, y, 0.0), at.call(-a * g, y, 0.0)]))
+				ri.append(PackedVector3Array([at.call(a * g, y, 0.0), at.call(hw, y, 0.0)]))
+				arch.append(at.call(-a * g, y, 0.004))
+				tail.append(at.call(a * g, y, 0.004))
+			for r in rows.size() - 1:
+				var lo: PackedVector3Array = rows[r]
+				var up: PackedVector3Array = rows[r + 1]
+				for q in lo.size() - 1:
+					var nn := (lo[q + 1] - lo[q]).cross(up[q] - lo[q] if up[q].distance_squared_to(lo[q]) > 1e-8 else up[q + 1] - lo[q])
+					k.face(backs[j % backs.size()], PackedVector3Array([lo[q], lo[q + 1], up[q + 1], up[q]] if up[q].distance_squared_to(up[q + 1]) > 1e-8 else [lo[q], lo[q + 1], up[q]]), nn.normalized())
+			var x0 := lerpf(-hw, hw, u0)
+			var x1 := lerpf(-hw, hw, u1)
+			if u0 == 0.0:
+				k.sheet(face, le, false, 1.0)
+				k.tube(line, arch, 0.010, 4)
+			if u1 == 1.0:
+				k.sheet(face, ri, false, 1.0)
+				k.tube(line, tail, 0.010, 4)
+			k.quad(face, at.call(x0, yt, 0.0), at.call(x1, yt, 0.0), at.call(x1, th, 0.0), at.call(x0, th, 0.0), Z)
+			# what one sees of it from under: a shelf as deep as it stands out, with the niche cut into it
+			var inner := PackedVector3Array()
+			var outer := PackedVector3Array()
+			var xs: Array = [[-hw, 0.0]] if u0 == 0.0 else []
+			for q in range(q0, q1 + 1):
+				xs.append([(plan[q] as Vector2).x * a, (plan[q] as Vector2).y * dp])
+			if u1 == 1.0:
+				xs.append([hw, 0.0])
+			for q: Array in xs:
+				inner.append(at.call(q[0], 0.0, q[1]))
+				var e: Vector2 = on.call(f0 + 0.006, lerpf(s0, s1, (float(q[0]) + hw) / cw))
+				outer.append(Vector3(e.x, y0, e.y))
+			k.sheet(face, [inner, outer], false, -1.0)
+			if u0 == 0.0:
+				k.put(foot, k.at(Vector3(a2.x, y0, a2.y)))
+		f0 = f
+		y0 += th
+	# the cap: a shell in as many flutes as half the niches
+	var m: int = o.get("flutes", 14)
+	var ch := h - y0
+	for c in m:
+		var rows: Array = []
+		for r in 8:
+			var ph := PI * 0.5 * r / 7.0
+			var row := PackedVector3Array()
+			for q in 7:
+				var u := q / 6.0
+				var bulge := sin(PI * u)
+				var p: Vector2 = (on.call(f0 * maxf(cos(ph), 0.0), (c + u) / m) as Vector2) * (1.0 + 0.085 * bulge)
+				row.append(Vector3(p.x, y0 + ch * (sin(ph) + 0.07 * bulge * cos(ph)), p.y))
+			rows.append(row)
+		k.sheet(cap[c % cap.size()], rows, false, 1.0)
+		if c > 0:
+			var rib := PackedVector3Array()
+			for r in 8:
+				var ph := PI * 0.5 * r / 7.0
+				var p: Vector2 = on.call(f0 * maxf(cos(ph), 0.0), float(c) / m)
+				rib.append(Vector3(p.x, y0 + ch * sin(ph) - 0.004, p.y))
+			k.tube(line, rib, 0.014, 5)
+	var ed := PackedVector3Array()
+	for q in 41:
+		var p: Vector2 = on.call(f0, q / 40.0)
+		ed.append(Vector3(p.x, y0, p.y))
+	k.tube(line, ed, 0.020, 5)
+
+
+static func vaults(k: Kit) -> void:
+	honeycomb(k, 11.9, 6.1, 5.2)
 
 
 ## A PAINTED BEAM from a to b (x, z), its top at y, h high and w wide: black lacquer, a panel of the hue between gilt lines on either side, the wheel's boss on it at

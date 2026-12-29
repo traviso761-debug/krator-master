@@ -113,6 +113,22 @@ static func stain(m: Object, name: String, o: Dictionary) -> String:
 	return name
 
 
+## lay one: a stain wants to know how far it is from its own middle, and Kit.flat tells it how far it is from the middle of the zone (then it is not there at all).
+## Its middle is the kit's origin; poly: its rectangle, in its own metres, however the kit is turned or scaled
+static func spill(k: Kit, key: String, poly: PackedVector2Array, y := 0.004) -> void:
+	var b: Variant = k.buf(key)
+	var base: int = b.v.size()
+	var up := (k.xf.basis * Vector3.UP).normalized()
+	var t := (k.xf.basis * Vector3.RIGHT).normalized()
+	for p: Vector2 in poly:
+		b.v.append(k.xf * Vector3(p.x, y, p.y))
+		b.n.append(up)
+		b.t.append_array(PackedFloat32Array([t.x, t.y, t.z, 1.0]))
+		b.u.append(p)
+	for j in poly.size() - 2:
+		b.i.append_array(PackedInt32Array([base, base + j + 1, base + j + 2]))
+
+
 # ------------------------------------------------------------------ cloth
 ## A ROBE ON ITS POLE (part): the long coat of the high passes, hung by its sleeves from a pole along x, whose middle is the origin; 1.98 m across, 1.55 long,
 ## it looks to +z. key: its stuff; o: low (another stuff below the line it was let down to), line (metres that line is over its hem), sash (a key), kind (its folds)

@@ -4,6 +4,7 @@ extends Node3D
 ## three-sided hole that one can look through: a prism goes in it. It has no ornament at all: everything else in this house has.
 ##   var m := Ancient.make(z, {"at": what it shines on, "tilt": 14 degrees in radians, "low": which way it hangs low, "casts": Kit.STANDS})      # z: the zone (it lends the lamps)
 ##   z.add_child(m) · m.step(dt) · m.push() (it slows, stands for a minute, and goes on) · m.want = 3.0 (it hurries), -1.0 (with the hand)
+##   it goes by itself, and rests for twenty seconds whenever the empty one is at its low side (`resting`), where somebody can stand
 ##   m.at_low() (which socket is at its low side) · m.set_ninth() (the prism is in it; `ninth` 0..1 is how brightly it shines) · m.meet(1.0) (its rays go as far as where they meet)
 ## Its measures are a formula, not a mesh from anywhere: a thin tube that swells nine times, each swelling with its tail behind it, as a drop runs.
 
@@ -16,8 +17,10 @@ const NINE := 9
 const SECT := TAU / 9.0
 const THIN := 0.27
 const ONCE := 180.0             # seconds, once round
-const HOLE := 0.080             # from the middle of the ninth's hole to its three sides: what the Rainbow Temple had for a relic goes in it
-const PRISM := Vector2(0.150, 0.30)      # that: from its middle to an edge, and half as long as it is (bn_z_s9.gd, _prism)
+const HOLE := 0.092             # from the middle of the ninth's hole to its three sides (each 32 cm long): what the Rainbow Temple had for a relic goes in it
+const PRISM := Vector2(0.173, 0.50)      # that: from its middle to an edge (a side is 30 cm wide), and half as long as it is (bn_z_s9.gd, _prism)
+const REST := 20.0              # how long it rests with the empty one where somebody can stand, seconds
+const EASE := 0.12              # and how gently it comes to that rest (of its own speed, a second)
 
 var spin: Node3D
 var turn := 0.0                 # how far it has come round
@@ -35,6 +38,8 @@ var _skin: ShaderMaterial
 var _e: Array = []
 var _aim := Vector3.ZERO
 var bringing := false            # it has the ninth on its way to the low side, or holds it there (`bring`)
+var resting := 0.0              # it rests, and has so many seconds of it left. (It has not been stopped: nothing about it is as when it is)
+var _rested := false
 var _stop := 2.45
 var prism: MeshInstance3D = null
 
@@ -195,7 +200,7 @@ static func _sector(empty: bool) -> ArrayMesh:
 				return true
 		return false, ns)
 	for back: bool in ([false, true] if empty else [false]):
-		var qs: Array = [0.70, 0.66, 0.62, 0.59, 0.56, 0.53, 0.50, 0.475, 0.45, 0.43, 0.41, 0.395, 0.38, 0.365, 0.35, 0.30] if not empty else [0.70, 0.66, 0.62, 0.59, 0.56, 0.53, 0.50, 0.47, 0.44, 0.40, 0.36, 0.31, 0.26, 0.21, 0.165, 0.130, 0.105, 0.090, HOLE]
+		var qs: Array = [0.70, 0.66, 0.62, 0.59, 0.56, 0.53, 0.50, 0.475, 0.45, 0.43, 0.41, 0.395, 0.38, 0.365, 0.35, 0.30] if not empty else [0.70, 0.66, 0.62, 0.59, 0.56, 0.53, 0.50, 0.47, 0.44, 0.40, 0.36, 0.31, 0.26, 0.21, 0.172, 0.145, 0.124, 0.110, 0.100, HOLE]
 		var pr: Array = []
 		var pn: Array = []
 		var nn := 66 if empty else 64      # (three corners come out even)
@@ -334,9 +339,14 @@ func setup(z: Node3D, o: Dictionary) -> void:
 	_skin.set_shader_parameter("lamp", L)
 	_skin.set_shader_parameter("hue", H)
 	_skin.set_shader_parameter("count", 9)
-	_skin.set_shader_parameter("turns", 1558.0)      # (a line to every three and a half centimetres)
+	_skin.set_shader_parameter("turns", 1557.0)      # (a line to every three and a half centimetres, and nine of them to a ring of growth)
 	_skin.set_shader_parameter("girth", RR)
 	_skin.set_shader_parameter("hand", 1.0)
+	var B9 := Basis(Vector3.UP, SECT * 8.0)      # (where the empty one is: its edge is worn bright)
+	_skin.set_shader_parameter("nine_r", HOLE)
+	_skin.set_shader_parameter("nine_at", B9 * _line(0, 0, 0))
+	_skin.set_shader_parameter("nine_u", B9 * (_line(1, 0, 0) - _line(0, 0, 0)))
+	_skin.set_shader_parameter("nine_v", B9 * (_line(0, 1, 0) - _line(0, 0, 0)))
 	var dome := _dome()
 	var rib := ribbon()
 	var reach := Vector2(RR, DROP).length()
@@ -462,7 +472,18 @@ func step(dt: float) -> void:
 		if _hold <= 0.0:
 			want = 1.0
 	var rate := TAU / ONCE
-	if bringing:      # it hurries, it slows in time, and it stops with the empty one where it is wanted
+	if not bringing and want == 1.0 and _hold <= 0.0 and not prism.visible and (resting > 0.0 or not _rested):      # it goes by itself; and there it rests
+		var go := ninth_to_go()
+		if resting > 0.0:
+			resting -= dt
+			speed = 0.0
+			_rested = resting <= 0.0
+		elif go < 0.005 or go > TAU - 0.02:
+			resting = REST
+			speed = 0.0
+		else:
+			speed = minf(move_toward(speed, 1.0, dt * (0.10 if speed < 1.5 else 8.8)), maxf(0.05, sqrt(2.0 * EASE * go / rate)))
+	elif bringing:      # it hurries, it slows in time, and it stops with the empty one where it is wanted
 		var go := ninth_to_go()
 		if go < 0.006 or go > TAU - 0.02:
 			speed = 0.0
@@ -472,6 +493,8 @@ func step(dt: float) -> void:
 		speed = move_toward(speed, want, dt * (0.28 if absf(want) < 0.01 else 0.10 if absf(want) <= 1.0 else 1.1) * (8.0 if speed > 1.5 else 1.0))
 	turn += rate * speed * dt
 	spin.rotation.y = turn
+	if _rested and absf(ninth_to_go() - PI) < 1.5:      # (it has gone on: the next time it rests again)
+		_rested = false
 	for j in lamps.size():
 		var l: SpotLight3D = lamps[j][0]
 		var x := transform * spin.transform * (lamps[j][1] as Transform3D)
@@ -502,6 +525,7 @@ func _beat(j: int) -> float:
 func push(secs := 60.0) -> void:
 	want = 0.0
 	_hold = secs
+	resting = 0.0
 
 
 ## how far its rays go: up to the skin of what stands there (0), or as far as where they meet (1)
@@ -522,6 +546,9 @@ func stands() -> bool:
 const BRAKE := 2.0
 func bring(yes: bool) -> void:
 	bringing = yes and _hold <= 0.0 and want >= 0.0 and not prism.visible
+	if bringing:
+		resting = 0.0
+		_rested = true      # (and when one has gone down again with it, it goes on at once)
 
 
 ## which socket is nearest to the low side, and how far from it, radians (above 0: still to come)

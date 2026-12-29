@@ -271,6 +271,9 @@ static func _grid(k: Kit, key: String, rows: Array, toward: Vector3, _p: Vector3
 				var q: Vector3 = (rows[r][c] + rows[r + 1][c + 1]) * 0.5
 				var hit := false
 				for h: Array in holes:
+					if h[0] is int:      # (or by number: from row, from column, to row, to column)
+						hit = hit or (r >= int(h[0]) and c >= int(h[1]) and r < int(h[2]) and c < int(h[3]))
+						continue
 					var d := (q - (h[0] as Vector3)).abs()
 					var hs: Vector3 = h[1]
 					if d.x < hs.x and d.y < hs.y and d.z < hs.z:
@@ -282,6 +285,60 @@ static func _grid(k: Kit, key: String, rows: Array, toward: Vector3, _p: Vector3
 				b.i.append_array(PackedInt32Array([i0, i0 + 1, i0 + m, i0 + 1, i0 + m + 1, i0 + m]))
 			else:
 				b.i.append_array(PackedInt32Array([i0, i0 + m, i0 + 1, i0 + 1, i0 + m, i0 + m + 1]))
+
+
+## A PIECE OF SUCH A SHEET LAID AGAIN, `fine` times as close, and moved: what was left out of `rows` by [r0, c0, r1, c1]; shift(p) -> where p goes (it must leave the edge
+## where it is). It meets the rest without a crack, and without a line: along its edge it has the other's normals
+static func inset(k: Kit, key: String, rows: Array, at: Array, fine: int, toward: Vector3, shift: Callable) -> void:
+	var r0 := int(at[0])
+	var c0 := int(at[1])
+	var nr := (int(at[2]) - r0) * fine + 1
+	var nc := (int(at[3]) - c0) * fine + 1
+	var lie := func(a: Callable, i: int, j: int) -> Vector3:
+		var r := mini(i / fine, int(at[2]) - r0 - 1)
+		var c := mini(j / fine, int(at[3]) - c0 - 1)
+		var u := float(i - r * fine) / fine
+		var w := float(j - c * fine) / fine
+		return (a.call(r0 + r, c0 + c) as Vector3).lerp(a.call(r0 + r, c0 + c + 1), w).lerp((a.call(r0 + r + 1, c0 + c) as Vector3).lerp(a.call(r0 + r + 1, c0 + c + 1), w), u)
+	var here := func(r: int, c: int) -> Vector3: return (rows[r] as PackedVector3Array)[c]
+	var last := rows.size() - 1
+	var side := (rows[0] as PackedVector3Array).size() - 1
+	var nrm := func(r: int, c: int) -> Vector3:
+		var row: PackedVector3Array = rows[r]
+		var n := (row[mini(c + 1, side)] - row[maxi(c - 1, 0)]).cross((rows[mini(r + 1, last)] as PackedVector3Array)[c] - (rows[maxi(r - 1, 0)] as PackedVector3Array)[c]).normalized()
+		return n if n.dot(toward) > 0.0 else -n
+	var p := PackedVector3Array()
+	p.resize(nr * nc)
+	for i in nr:
+		for j in nc:
+			p[i * nc + j] = shift.call(lie.call(here, i, j))
+	var b: Variant = k.buf(key)
+	var base: int = b.v.size()
+	var sg := 0.0
+	for i in nr:
+		for j in nc:
+			var du := p[i * nc + mini(j + 1, nc - 1)] - p[i * nc + maxi(j - 1, 0)]
+			var dv := p[mini(i + 1, nr - 1) * nc + j] - p[maxi(i - 1, 0) * nc + j]
+			var n := du.cross(dv).normalized()
+			if sg == 0.0:
+				sg = 1.0 if n.dot(toward) > 0.0 else -1.0
+			n *= sg
+			if i == 0 or j == 0 or i == nr - 1 or j == nc - 1:
+				n = (lie.call(nrm, i, j) as Vector3).normalized()
+			var T := (k.xf.basis * du).normalized()
+			var q := p[i * nc + j]
+			b.v.append(k.xf * q)
+			b.n.append((k.xf.basis * n).normalized())
+			b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
+			b.u.append(Vector2(q.x + q.z, -q.y))
+	var turned := sg * k.xf.basis.determinant() < 0.0
+	for i in nr - 1:
+		for j in nc - 1:
+			var i0 := base + i * nc + j
+			if turned:
+				b.i.append_array(PackedInt32Array([i0, i0 + 1, i0 + nc, i0 + 1, i0 + nc + 1, i0 + nc]))
+			else:
+				b.i.append_array(PackedInt32Array([i0, i0 + nc, i0 + 1, i0 + 1, i0 + nc, i0 + nc + 1]))
 
 
 ## a stone, about r across, lying (part). One that comes up to a man's hip has a body: the hull of the twenty points of it that stand out farthest
@@ -337,3 +394,28 @@ static func sample(k: Kit) -> void:
 	vault(k, "n.rockd", -6.6, -5.6, 6.6, 4.0, 9.6, {"amp": 1.6, "open": "s"})
 	for j in 4:
 		k.put(boulder(k, 0.35 + 0.2 * j, j), k.at(Vector3(-3 + 2.0 * j, 0, 0.5)))
+
+
+# ------------------------------------------------------------------ iron out of doors
+## an iron face (`nm`: a part with one in it, bn_masks.gd) that has hung in the rain: brown in its hollows and grey where the wind files it, as the faces of the eight are. Black
+## iron on a black wall was a hole with a lamp in it. Gives the part's name back
+static func weathered(k: Kit, m: RefCounted, nm: String) -> String:
+	var bufs: Dictionary = (k.parts[nm] as Kit).bufs
+	var masks: Script = load("res://black_ninth/bn_masks.gd")
+	for key: String in bufs.keys():
+		if not key.begins_with("mi."):
+			continue
+		var who := key.substr(3)
+		var to := "wx." + who
+		if (m.get("added") as Dictionary).has(to):
+			(load("res://black_ninth/bn_mats.gd") as Script).call("again", m, to)
+		else:
+			var s := ShaderMaterial.new()
+			s.shader = load("res://black_ninth/shaders/bn_visage.gdshader")
+			s.set_shader_parameter("alb", m.call("tex", "metal.iron.pitted", "albedo"))
+			s.set_shader_parameter("nrm", masks.call("tex", who + "_n"))
+			s.set_shader_parameter("orm", masks.call("tex", who + "_o"))
+			m.call("add", to, {"mat": s, "gi": Color(0.22, 0.17, 0.14)})
+		bufs[to] = bufs[key]
+		bufs.erase(key)
+	return nm

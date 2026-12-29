@@ -13,11 +13,15 @@ const P := preload("res://black_ninth/bn_props.gd")
 const Masks := preload("res://black_ninth/bn_masks.gd")
 const Crag := preload("res://black_ninth/bn_crag.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
-const KEYS := ["water", "flame", "g.oil", "p.lant", "parch", "l.crimson", "c.crimson", "h.black"]
+const Glass := preload("res://black_ninth/bn_glass.gd")
+const KEYS := ["flame", "g.oil", "p.lant", "parch", "l.crimson", "c.crimson", "h.black"]
 
 const WARM := Color(1.0, 0.70, 0.40)
 const RED := Color(1.0, 0.055, 0.030)      # (redder than it looks: the picture's own curve pulls a strong red toward orange)
+const HOLE := Vector3(2.0, 6.08, -12.45)      # the middle of its left eye's hole (its own left); the other has the same place across
 const LEVEL := -0.35                    # the water
+const WAY := [[2.55, -1.95, 0.52], [3.25, -2.78, 0.55], [3.72, -3.80, 0.60], [3.62, -4.88, 0.56], [3.05, -5.82, 0.58], [2.15, -6.45, 0.60], [1.45, -7.30, 0.56], [0.92, -8.20, 0.55]]      # the rough stones: x, z, r
+const WORN := [[0.0, -2.35], [0.0, -3.55], [0.0, -4.75], [0.0, -5.95], [0.0, -7.15]]                                                                                                              # the handsome ones
 const S_ := 4.6                         # half the face's width, in metres
 const AT := Vector3(0, 4.62, -15.55)    # the middle of its plane
 const JAW := 0.26                       # how far it has been opened, in its own measure
@@ -53,6 +57,7 @@ const LINES := {      # what is outlined for these, by the names of what moves h
 const HINTS := {
 	"Climb up behind the eyes": {"sub": "Iron rungs, and a trap at the top", "name": "The rungs"},
 	"Climb down": {"sub": "", "name": "The rungs"},
+	"Say good evening": {"name": "The horn", "sub": "Iron, and as wide at the other end as a child is tall", "box": [-0.42, 4.7, -14.66, 0.42, 5.75, -12.7]},
 }
 const LIES := [
 	["incense", 5.721, 0.650, -1.019, 0.0, "On the rack of lamps", 4],
@@ -63,7 +68,8 @@ const LIES := [
 
 
 static func materials(m: Object) -> void:
-	BnMats.variant(m, "water", "water.mouth", {"drop": Vector4(3.4, -30.2, 6.0, 0.022), "deep": Vector3(0.0035, 0.0030, 0.0032), "ripple": 0.022, "scale": 0.8, "flow": 0.035, "rough": 0.018})
+	BnMats.variant(m, "n.plank", "n.wornm", {"tint": "cdbca4", "gain": 1.25})      # (where the watchers' feet stand)
+	BnMats.variant(m, "n.blk", "n.blkm", {"rough_min": 0.40, "rough_add": 0.22})      # (the jambs: polished, each had the ring of lanterns in it as one burnt spot)
 
 
 static func W(x: float, y: float, z: float) -> Vector3:
@@ -110,11 +116,10 @@ static func _cave(z: Node3D, k: Kit) -> void:
 	k.sol_box(-10.5, 11.0, 0.2, 10.5, 15.0, 1.2)
 	k.flat("n.rockd", rect(-10.6, -17.2, 10.6, 0.6), -2.62)
 	k.sol_floor(rect(-10.6, -17.2, 10.6, 0.6), -2.4, 0.5)
-	k.flat("water.mouth", rect(-10.6, -17.0, 10.6, -0.2), LEVEL)
-	P.clears(z, "water.mouth", Vector3(0.018, 0.060, 0.052))
+	_water(z)
 	# the way in: from the kora's own wall to the rock, a frame of black stone, and the lintel's teeth are the kora's
 	for s: float in [-1.0, 1.0]:
-		k.sb("n.blk", minf(s * 4.5, s * 6.8), -0.6, -0.55, maxf(s * 4.5, s * 6.8), 7.0, 1.46, 0.03, "b")
+		k.sb("n.blkm", minf(s * 4.5, s * 6.8), -0.6, -0.55, maxf(s * 4.5, s * 6.8), 7.0, 1.46, 0.03, "b")
 		k.bx("n.giltb", minf(s * 4.49, s * 4.52), 0.0, -0.34, maxf(s * 4.49, s * 4.52), 7.0, -0.28, 0.0, "tb")
 	k.bx("n.blk", -6.4, 7.0, -0.55, 6.4, 8.3, 1.46, 0.03, "")
 	k.bx("n.blk", -6.4, 7.0, -1.66, 6.4, 7.46, -0.50, 0.03, "s")      # (a brow of the same stone, which the rock over it stands on: hanging free, the rock showed the kora its back)
@@ -160,6 +165,35 @@ static func _cave(z: Node3D, k: Kit) -> void:
 					O.light_butter(k, W(x - s * 0.12, y, zz + 0.10), 0.0, 1.2)
 
 
+## the water. It is black and it is still, and everything over it stands in it once more, head down (bn_glass.gd, hang(): a glass lying on its back; bn_pool.gdshader). Only round
+## the stones it is never quite still, and nobody has found out why
+static func _water(z: Node3D) -> void:
+	var host: Node = z.get("host")
+	var out: Dictionary = Glass.hang(z, "Water", Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), W(0, LEVEL, 0)), [Rect2(-10.6, 0.2, 21.2, 16.8)], {"shader": "res://black_ninth/shaders/bn_pool.gdshader",
+		"px": Vector2i(1024, 768), "far": 34.0, "from": 9.0, "also": Glass.HIM, "zones": ["kora", "temple"], "fades": true, "when": func() -> bool:
+			var e: Vector3 = z.transform.affine_inverse() * (host.get("cam") as Camera3D).global_position
+			return absf(e.x) < 10.6 and e.z > -20.0 and e.z < 13.5 and e.y < 9.0})
+	var mat: ShaderMaterial = out["mat"]
+	mat.set_shader_parameter("drop", Vector4(3.4, -30.2, 6.0, 0.022))
+	var at := PackedVector4Array()
+	for q: Array in WAY:
+		var p: Vector3 = z.transform * W(q[0], 0, q[1])
+		at.append(Vector4(p.x, p.z, float(q[2]) * 1.05, 0.0))
+	for q: Array in WORN:
+		var p: Vector3 = z.transform * W(q[0], 0, q[1])
+		at.append(Vector4(p.x, p.z, 0.72, 0.46))
+	var n := at.size()
+	at.resize(14)
+	mat.set_shader_parameter("stone", at)
+	mat.set_shader_parameter("stones", n)
+	mat.set_shader_parameter("deep", Vector3(0.0035, 0.0030, 0.0032))
+	P.clears(z, "", Vector3(0.018, 0.060, 0.052), 6.0, mat)
+	var pane: MeshInstance3D = (out["pane"] as Callable).call(0)
+	pane.transform = Transform3D(Basis(Vector3.RIGHT, Vector3.FORWARD, Vector3.UP), W(0, LEVEL, -0.2))
+	z.add_child(pane)
+	z.set_meta("glass", true)      # (whoever stands on its shore stands in it too)
+
+
 # ------------------------------------------------------------------ this side of the water
 static func _shore(z: Node3D, k: Kit) -> void:
 	for s: float in [-1.0, 1.0]:      # two racks of lamps on the last of the floor
@@ -185,9 +219,8 @@ static func _fished(z: Node3D, from: Vector3) -> void:
 static func _stones(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
 	# the way: rough, green, and they stand on the ground
-	var way := [[2.55, -1.95, 0.52], [3.25, -2.78, 0.55], [3.72, -3.80, 0.60], [3.62, -4.88, 0.56], [3.05, -5.82, 0.58], [2.15, -6.45, 0.60], [1.45, -7.30, 0.56], [0.92, -8.20, 0.55]]
-	for j in way.size():
-		var q: Array = way[j]
+	for j in WAY.size():
+		var q: Array = WAY[j]
 		var r: float = q[2]
 		k.push(k.at(W(q[0], 0, q[1]), j * 1.3))
 		var rows: Array = []
@@ -205,8 +238,7 @@ static func _stones(z: Node3D, k: Kit) -> void:
 		k.sol_cyl(W(q[0], -2.6, q[1]), r * 1.02, 2.61)
 	k.sol_box(1.9, -2.6, -2.2, 3.0, -0.0, -1.4)
 	# the handsome ones: each on a counterweight
-	var worn := [[0.0, -2.35], [0.0, -3.55], [0.0, -4.75], [0.0, -5.95], [0.0, -7.15]]
-	for j in worn.size():
+	for j in WORN.size():
 		var q := Kit.new()
 		var rows: Array = []
 		for i in 6:
@@ -221,7 +253,7 @@ static func _stones(z: Node3D, k: Kit) -> void:
 			rows.append(row)
 		q.sheet("n.bas", rows, true, 1.0)
 		q.sol_box(-0.70, -0.40, -0.45, 0.70, -0.008, 0.45)
-		var home := W(worn[j][0], 0.0, worn[j][1])
+		var home := W(WORN[j][0], 0.0, WORN[j][1])
 		var node: Node3D = z.call("mover", "Worn%d" % j, q, Transform3D(Basis.IDENTITY, home), true)
 		var st := {"d": 0.0, "to": 0.0, "t": 0.0}
 		z.call("tick", func(dt: float) -> void:
@@ -630,7 +662,7 @@ static func _throat(z: Node3D, k: Kit) -> void:
 	# inside the head: planks between two beams, the back of the carving, and two holes with the red light in them
 	k.bx("n.plank", -2.7, 4.32, -18.62, 2.7, 4.42, -14.35, 0.0, "")
 	k.sol_floor(rect(-2.7, -18.65, 2.7, -14.35), 4.42, 0.1)
-	O.rail(k, V(-2.6, -14.45), V(2.6, -14.45), 4.42, {"fill": "x.bars", "h": 1.0})
+	_eyes(z, k)
 	k.bx("n.plank", -2.7, 4.22, -14.37, 2.7, 4.29, -13.28, 0.004, "")      # (boards laid on beyond the rail: over it one looked down on the roof of the mouth)
 	# ... and the thirty-first lantern, which hangs in the skull: it is what the eyes have in them at night
 	var inner := O.lantern(k, 2.05, 0.24, 0.55, "p.lant")
@@ -669,8 +701,58 @@ static func _throat(z: Node3D, k: Kit) -> void:
 	z.call("use", W(1.25, 5.0, -20.4), "Climb down", func(_c: Dictionary) -> bool:
 		host.call("haul_in", z.get("id"), [W(0.6, 4.46, -19.6), W(1.2, 4.6, -20.6), W(1.25, 2.2, -20.6), W(0.9, 0.65, -20.1)], 3.8, {"look": W(-3.0, 1.8, -20.0)})
 		return true, {"reach": 2.0})
-	z.call("lean", W(-1.75, 5.9, -14.75), AT + Vector3(-0.433, 0.313, 0.60) * S_ + W(0, 0, 0.05), W(1.5, 1.2, 3.0), "Look out through the eye", "It has been polished by somebody's forehead", "Through the left eye",
-		"One sees the water, and the way in, and whoever stands there making up his mind. One sees quite clearly which stone he is looking at.\n\nOn the wood beside the hole are strokes, in fives. The other hole has more.", {"reach": 1.8})
+	z.call("lean", HOLE * W(-1, 1, 1) + W(0, 0, -0.12), HOLE * W(-1, 1, 1) + W(0, 0, 0.02), W(2.6, 0.4, -3.2), "Look out through the eye", "It has been polished by somebody's forehead", "Through the left eye",
+		"One sees the water, and the way in, and whoever stands there making up his mind. One sees quite clearly which stone he is looking at.\n\nOn the board beside the hole are strokes, in fives. The other hole has more.", {"reach": 1.5})
+	z.call("lean", HOLE + W(0, 0, -0.12), HOLE + W(0, 0, 0.02), W(0.0, 6.74, 18.9), "Look out through the other eye", "Level with something", "Through the right eye",
+		"Straight across the water, through both doors, is the front of the idol. From here one has his face exactly level. It has two eyes and a grin, and they are lamps; and what he has before him is two eyes and a grin.\n\nThe house was built round this. Neither of them has ever looked away.", {"reach": 1.5})
+	# ... and between the eyes what it speaks with
+	z.call("use", W(0.0, 5.62, -14.72), "Say good evening", func(_c: Dictionary) -> bool:
+		host.call("sound", "horn", z.transform * AT, 0.9)
+		host.call("toast", "The Mouth", "It says good evening. It says it from the tongue up, in a voice as wide as the cave, and the small faces on the ledges say it after it.\n\nOne had not meant it like that.", 7.0)
+		return true, {"reach": 1.4})
+
+
+## to each eye boards go out from the floor, with a step at their end: there one's own eyes are as high as the face's. Between them the rail goes on, and in the middle of it lies the horn
+static func _eyes(z: Node3D, k: Kit) -> void:
+	const Y := 4.42
+	const END := -12.94
+	const RAILS := {"fill": "x.bars", "h": 1.0}
+	O.rail(k, V(-1.38, -14.45), V(1.38, -14.45), Y, RAILS)
+	for s: float in [-1.0, 1.0]:
+		O.rail(k, V(s * 1.38, -14.45), V(s * 1.38, END), Y, RAILS.merged({"no_first": true}))
+		O.rail(k, V(s * 2.62, -14.45), V(s * 2.62, END), Y, RAILS)
+		for j in 6:      # (no two of a length)
+			var x := 1.32 + 0.226 * j
+			k.bx("n.plank", minf(s * x, s * (x + 0.220)), Y - 0.09, -14.37, maxf(s * x, s * (x + 0.220)), Y, END + 0.03 + 0.07 * P.h1(j, 850 + int(s)), 0.004, "n")
+		k.sol_floor(rect(s * 1.30, -14.40, s * 2.70, END), Y, 0.1)
+		for x: float in [1.44, 2.56]:      # what carries them: two poles laid out from under the floor
+			k.bx("n.beam", s * x - 0.05, Y - 0.20, -15.2, s * x + 0.05, Y - 0.092, END + 0.02, 0.01, "")
+		k.sb("n.tar", minf(s * 1.47, s * 2.53), Y, -13.56, maxf(s * 1.47, s * 2.53), Y + 0.14, END - 0.02, 0.012, "b")
+		k.quad("n.wornm", W(s * 2.0 - 0.34, Y + 0.143, -13.02), W(s * 2.0 + 0.34, Y + 0.143, -13.02), W(s * 2.0 + 0.34, Y + 0.143, -13.50), W(s * 2.0 - 0.34, Y + 0.143, -13.50), Vector3.UP)
+		k.sol_box(minf(s * 1.30, s * 2.75), Y - 0.1, END, maxf(s * 1.30, s * 2.75), Y + 2.6, -12.62)
+		# the strokes: a board nailed to the last post, and on it every evening's visitors, in fives
+		var bx := s * 1.60
+		k.bx("n.beam", bx - 0.20, Y + 0.98, END - 0.05, bx + 0.20, Y + 1.98, END - 0.015, 0.004, "")
+		for r in (9 if s > 0.0 else 5):
+			for g in (3 if r < (8 if s > 0.0 else 4) else 2):
+				for i in 5:
+					var at := W(bx + 0.168 - 0.118 * g - 0.017 * i + 0.004 * (P.h1(r * 40 + g * 7 + i, 851) - 0.5), Y + 1.90 - 0.098 * r, END - 0.0535)
+					var l := 0.030 + 0.006 * P.h1(r * 40 + g * 7 + i, 852)
+					var t := 0.010 * (P.h1(r * 40 + g * 7 + i, 853) - 0.5)
+					k.quad("n.chalk", at + W(0.0035, -l, 0), at + W(-0.0035, -l, 0), at + W(-0.0035 + t, l, 0), at + W(0.0035 + t, l, 0), Vector3.FORWARD)
+	# the horn: iron, on a fork, its mouth down toward the back of the teeth
+	var pts := PackedVector3Array([W(0.0, 5.60, -14.60), W(0.0, 5.58, -14.30), W(0.0, 5.49, -13.90), W(0.0, 5.33, -13.45), W(0.0, 5.12, -13.05)])
+	k.tube("n.iron", pts, PackedFloat32Array([0.030, 0.034, 0.050, 0.085, 0.150]), 16)
+	k.push(Transform3D(Basis(W(1, 0, 0), W(0, -0.464, 0.886), W(0, -0.886, -0.464)), pts[4]))
+	k.lathe("n.iron2", PackedVector2Array([V(0.150, 0.0), V(0.205, 0.12), V(0.300, 0.22), V(0.395, 0.27)]), 28)
+	k.lathe("n.giltb", PackedVector2Array([V(0.388, 0.262), V(0.404, 0.268), V(0.404, 0.284), V(0.388, 0.280)]), 28)
+	k.pop()
+	k.push(Transform3D(Basis(W(1, 0, 0), W(0, 0.0, -1.0), W(0, 1.0, 0.0)), pts[0]))
+	k.lathe("n.gilt", PackedVector2Array([V(0.030, -0.02), V(0.034, 0.0), V(0.066, 0.045), V(0.070, 0.055), V(0.060, 0.052), V(0.026, 0.005)]), 16)
+	k.pop()
+	for t: float in [-1.0, 1.0]:
+		k.tube("n.lac", PackedVector3Array([W(t * 0.17, Y + 0.98, -14.45), W(t * 0.075, 5.50, -14.36), W(t * 0.085, 5.62, -14.36)]), 0.016, 6, true)
+	k.sol_box(-0.42, Y, -14.40, 0.42, 5.7, -13.0)
 
 
 # ------------------------------------------------------------------ the gullet
@@ -796,10 +878,17 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 # ------------------------------------------------------------------ light
 static func _light(z: Node3D) -> void:
 	# the lanterns, all of them in one place, with shadows; and four low ones without, for the paper's own nearness
-	z.call("omni", RING + W(0, -1.0, 0.8), RED, 9.5, 20.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.55, "spec": 0.16, "bias": 0.04, "name": "Ring"})
+	var ring: Light3D = z.call("omni", RING + W(0, -1.0, 0.8), RED, 9.5, 20.0, {"shadow": true, "cube": true, "att": 0.95, "fog": 0.55, "spec": 0.16, "bias": 0.04, "name": "Ring"})
+	for s: float in [-1.0, 1.0]:      # ... and what of it comes in by its eyes, to those who sit behind them
+		z.call("shafts", "EyeAir%d" % int(s), Transform3D(Basis.IDENTITY, W(s * HOLE.x, 0, HOLE.z - 0.02)), [[0.0, 0.30, HOLE.y - 0.17, 0.34, 0.0, 0]], ring,
+			W(minf(s * 1.2, s * 2.72), 4.42, -16.2), W(maxf(s * 1.2, s * 2.72), 6.6, HOLE.z - 0.03), {"k": 0.010, "thick": 0.3, "grey": 0.05})
 	for j in 4:
 		var a := TAU * j / 4.0
 		z.call("omni", RING + W(cos(a) * RING_R * 0.94, -1.35, sin(a) * RING_R * 0.94), RED, 1.6, 7.0, {"fog": 0.6, "spec": 0.06})
+	# what comes out of there: a red that runs along both sides of the way in, and out over the floor of those who go round. (A lamp for that side alone: with the ring's own, and its
+	# shadow, everybody who goes by would have had the whole cave drawn anew)
+	var spill: Light3D = z.call("lights_too", z.call("area", W(0, 3.4, 1.34), W(0, -0.05, 1.0), 8.4, 6.0, RED, 1.1, 8.0, {"fog": 0.0, "spec": 0.4, "nogi": true}), ["kora"])
+	spill.light_cull_mask &= ~int(z.call("layers"))
 	# and along the ledges a few small fires among the faces, yellow: without them it would all be one red
 	for q: Array in [[-9.0, 2.05, -3.6], [-8.9, 3.95, -9.2], [-8.8, 1.25, -11.6], [9.0, 1.25, -5.4], [8.9, 2.95, -9.8], [8.8, 4.9, -6.6]]:
 		z.call("omni", W(q[0], q[1], q[2]), Color(1.0, 0.66, 0.32), 1.3, 3.8, {"fog": 0.2, "spec": 0.4, "att": 1.0})

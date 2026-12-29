@@ -44,11 +44,12 @@ var o := {}
 var r := 1.0
 var t := 0.0
 var auto := true
-## where its looks are going, and where they are: lid (0 shut .. 1 wide), gape, grin, spread (0 laid back), quake, glow, grow (0 no thorns), lean
-var want := {"lid": 0.46, "gape": 0.0, "grin": 0.0, "spread": 1.0, "quake": 1.0, "glow": 1.0, "grow": 1.0, "lean": 0.0}
+## where its looks are going, and where they are: lid (0 shut .. 1 wide), gape, grin, spread (0 laid back), quake, glow, grow (0 no thorns), lean, shut (1: its lips are
+## closed, which at rest they are not, and there are no teeth to be seen)
+var want := {"lid": 0.46, "gape": 0.0, "grin": 0.0, "spread": 1.0, "quake": 1.0, "glow": 1.0, "grow": 1.0, "lean": 0.0, "shut": 0.0}
 var now := {}
 ## how fast each goes, a second
-var pace := {"lid": 1.1, "gape": 0.5, "grin": 0.35, "spread": 0.8, "quake": 1.5, "glow": 1.2, "grow": 0.9, "lean": 0.22}
+var pace := {"lid": 1.1, "gape": 0.5, "grin": 0.35, "spread": 0.8, "quake": 1.5, "glow": 1.2, "grow": 0.9, "lean": 0.22, "shut": 0.42}
 var face: Node3D = null
 var skeleton: Skeleton3D = null
 var limbs: Array = []            # one dictionary an arm (`_arms`)
@@ -174,9 +175,9 @@ func step(dt: float) -> void:
 		if k == "hide":
 			m.set_shader_parameter("face_dir", fd)
 			m.set_shader_parameter("face_up", fu)
-		m.set_shader_parameter("glow", now["glow"])
+		m.set_shader_parameter("glow", float(now["glow"]) * (1.0 - float(now["shut"])) * float(o.get("teeth", 1.0)) if k == "tooth" else now["glow"])
 		if k in ["face", "tooth"]:
-			m.set_shader_parameter("gape", clampf(float(now["gape"]) + 0.012 * sin(t * 0.9), 0.0, 1.0))
+			m.set_shader_parameter("gape", clampf(float(now["gape"]) + 0.012 * sin(t * 0.9), 0.0, 1.0) - 0.45 * float(now["shut"]))
 			m.set_shader_parameter("grin", now["grin"])
 		if k == "face":
 			m.set_shader_parameter("lid", now["lid"])

@@ -6,10 +6,11 @@ the pieces laid together at one scale: the tower from the pit under it to the mo
     $G --script res://black_ninth/tools/audit_plan.gd -- --dump=/tmp/plan.json
     python3 godot/black_ninth/tools/draw_house.py cuts /tmp/plan.json /tmp/cuts [tower,floors,way,yards]     # /tmp/cuts/<zones>.json
     godot --path godot --resolution 1920x1080 res://black_ninth.tscn -- --zones=<zones> --shot-batch=/tmp/cuts/<zones>.json
-    python3 godot/black_ninth/tools/draw_house.py sheets /tmp/plan.json /tmp/cuts /tmp/sheets
+    $G --script res://sanctum/tools/dump_tris.gd ...                                                         # the triangles, for the stone (see dump_tris.gd)
+    python3 godot/black_ninth/tools/draw_house.py sheets /tmp/plan.json /tmp/cuts /tmp/sheets [/tmp/triangles]
 
-North is to the right on every sheet: one walks from the left to the right. What a wall is made of is black because nothing is drawn there.
-Needs Pillow and numpy."""
+North is to the right on every sheet: one walks from the left to the right. What a wall is made of is black in the pictures, because nothing is drawn there; with a dump of
+the house's triangles it is laid in grey, with an edge (sanctum/tools/solid.py finds what of a cut is stone), and the hill has its height lines. Needs Pillow and numpy."""
 import json
 import os
 import sys
@@ -18,6 +19,11 @@ import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sanctum", "tools"))
 from draw_plan import BLACK, CREAM, DIM, GOLD, font, scale_bar  # noqa: E402  (one hand for both houses' sheets)
+import solid  # noqa: E402
+
+TRIS = None        # the folder with the house's triangles, if there is one
+ALL = ["shell", "court", "gorge", "temple", "kora", "mouth", "under", "deep", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"]
+STONE, EDGE = (56, 54, 57), (142, 134, 120)
 
 # A CUT: zone, "long" (seen from the east) or "plan" (from above), world z from .. to (south to north), then the heights (long) or west .. east (plan), where it
 # is cut (x, or y), how deep it looks, how bright; a later one lies over an earlier one
@@ -114,6 +120,47 @@ def piece(shots, c, s):
     return im.resize((max(1, round((c[2] - c[3]) * s)), max(1, round((c[5] - c[4]) * s))), Image.LANCZOS)
 
 
+def stone(im, cs, s, z0, z1, lo, hi, up):
+    """what is cut through, in grey with an edge, fading out into the hill: each drawing's own piece of it, at the place where that one was cut"""
+    from PIL import Image, ImageFilter
+    if TRIS is None:
+        return im
+    how = "long" if up else "plan"
+    all_ = [z for z in ALL if os.path.exists("%s/%s.json" % (TRIS, z))]
+    m = None
+    done = {}
+    for c in cs:
+        if c[6] not in done:
+            done[c[6]] = solid.solid(TRIS, all_, how, c[6], z0, z1, lo, hi, s)
+        q = done[c[6]]
+        if m is None:
+            m = np.zeros_like(q) if not up else q.copy()
+        x0, x1 = round((z0 - c[2]) * s), round((z0 - c[3]) * s)
+        y0, y1 = (round((hi - c[5]) * s), round((hi - c[4]) * s)) if up else (round((c[4] - lo) * s), round((c[5] - lo) * s))
+        if up and c is cs[0]:
+            continue
+        r = 0 if up else round(3.2 * s)      # (a plan: the walls round its own rooms as well)
+        x0, y0 = max(0, x0 - r), max(0, y0 - r)
+        new = q[y0:y1 + r, x0:x1 + r]
+        old = m[y0:y1 + r, x0:x1 + r]
+        m[y0:y1 + r, x0:x1 + r] = new if up else np.where(old == 128, 128, np.where(new == 0, old, new))
+    a = np.asarray(im).astype(float)
+    m = m[:a.shape[0], :a.shape[1]]
+    full = np.zeros(a.shape[:2], np.uint8)
+    full[:m.shape[0], :m.shape[1]] = m
+    air = Image.fromarray(((full == 128) * 255).astype(np.uint8))
+    hard = Image.fromarray(((full == 255) * 255).astype(np.uint8))
+    r = max(1, round(0.07 * s)) * 2 + 1      # (what is thinner than a hand is not a wall)
+    big = hard.filter(ImageFilter.MinFilter(r)).filter(ImageFilter.MaxFilter(r))
+    near = np.asarray(air.filter(ImageFilter.GaussianBlur(1.9 * s))).astype(float) / 255
+    k = np.clip(near * 3.4, 0, 1)[:, :, None] * (np.asarray(big)[:, :, None] > 0)
+    a = np.maximum(a, k * np.array(STONE, float))
+    e = (np.asarray(big.filter(ImageFilter.MinFilter(3 if s < 14 else 5))) == 0) & (np.asarray(big) > 0)
+    e = e[:, :, None] * np.clip(near * 5, 0, 1)[:, :, None]
+    a = a * (1 - 0.8 * e) + 0.8 * e * np.maximum(a, np.array(EDGE, float))
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+
+
 def lay(shots, cs, s, z0, z1, lo, hi, up):
     """cuts laid together: from world z0 (left) to z1, from lo to hi (heights upward, or west to east downward)"""
     from PIL import Image
@@ -130,7 +177,7 @@ def lay(shots, cs, s, z0, z1, lo, hi, up):
         a = np.asarray(q).astype(int).max(axis=2)
         m = Image.fromarray(((a > 7) * 255).astype("u1")) if c[0] != cs[0][0] and cs[0][0] == "shell" else None
         im.paste(q, (x, y), m)
-    return im, n
+    return stone(im, cs, s, z0, z1, lo, hi, up), n
 
 
 def head(d, w, title, sub):
@@ -230,6 +277,8 @@ def yards(_plan, shots, out):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 5 and sys.argv[1] == "sheets":
+        TRIS = sys.argv[5]
     if len(sys.argv) < 4 or sys.argv[1] not in ("cuts", "sheets"):
         sys.exit(__doc__)
     with open(sys.argv[2], encoding="utf-8") as fh:

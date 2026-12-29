@@ -10,6 +10,7 @@ const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const S := preload("res://black_ninth/bn_sculpt.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
+const BnMats := preload("res://black_ninth/bn_mats.gd")
 
 const DW := 0.95
 const DH := 2.1
@@ -136,7 +137,15 @@ static func marks(n: int) -> Array:
 
 ## all of it. face: Callable(kit, side) for the panel (P.pivot); o: prompt, back, sub, name, when, no, then (P.pivot's), peep: Array of {u, eye, at, title, text} (a pair
 ## of holes at that place along the lane; eye and at in the room's axes), dress: Array of [what, u, side (-1 the room's, 1 the stone's)], lamps: Array of u, hue
+## a lane is a metre and a third wide, and one goes with one's nose to its boards: they are a hand wide here, not two, and no two lengths of them have the same knots
+static func _stuffs(z: Node3D) -> void:
+	var m: RefCounted = z.get("mats")
+	BnMats.variant(m, "n.tar", "n.tarw", {"tile": 0.74, "nscale": 0.65, "loose": true})
+	BnMats.variant(m, "n.beam", "n.beamw", {"tile": 0.70, "nscale": 0.65, "loose": true})
+
+
 static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
+	_stuffs(z)
 	var x := axes(n)
 	var b := bends(n)
 	var L: float = (b[b.size() - 1] as Vector2).x
@@ -174,8 +183,8 @@ static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 		P.gates(z, "Wall%d" % n, x * Transform3D(Basis.IDENTITY, W(0, top, -L + 0.05)), 2.0 * HW - 0.16, 2.12, {"hue": nx if nx != "black" else "none", "one": true, "near": 1.3, "sound": 0.25})
 		k.push(x)
 		for s: float in [-1.0, 1.0]:
-			k.sb("n.beam", minf(s * HW, s * (HW - 0.08)), top, -L - 0.02, maxf(s * HW, s * (HW - 0.08)), top + HEAD, -L + 0.12, 0.006, "b")
-		k.bx("n.beam", -HW, top + 2.13, -L - 0.02, HW, top + HEAD, -L + 0.12, 0.006)
+			k.sb("n.beamw", minf(s * HW, s * (HW - 0.08)), top, -L - 0.02, maxf(s * HW, s * (HW - 0.08)), top + HEAD, -L + 0.12, 0.006, "b")
+		k.bx("n.beamw", -HW, top + 2.13, -L - 0.02, HW, top + HEAD, -L + 0.12, 0.006)
 		k.pop()
 	if n != 8:
 		panel(z, k, n, face, o)
@@ -185,15 +194,16 @@ static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 
 ## the way from the lane into the room, and the panel in it
 static func panel(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
+	_stuffs(z)
 	var d := door(n)
 	var g := Transform3D(Basis(Vector3.UP, float(d["yaw"])), d["p"])
 	var q0 := axes(n).affine_inverse() * (d["p"] as Vector3)      # (how far the room's wall is from the middle of the lane, which leans: 1.06 m in one storey, 0.80 in the next)
 	var deep: float = o.get("deep", absf(q0.x) - HW + 0.012)
 	k.push(g)
 	for s: float in [-1.0, 1.0]:      # (boards with a back to them: the lane leans, and past the end of this lining one saw the backs of its faces)
-		k.bx("n.tar", minf(s * DW * 0.5, s * (DW * 0.5 + 0.035)), 0.0, -deep, maxf(s * DW * 0.5, s * (DW * 0.5 + 0.035)), DH + 0.035, 0.0, 0.0, "bs")
+		k.bx("n.tarw", minf(s * DW * 0.5, s * (DW * 0.5 + 0.035)), 0.0, -deep, maxf(s * DW * 0.5, s * (DW * 0.5 + 0.035)), DH + 0.035, 0.0, 0.0, "bs")
 		k.sol_box(minf(s * DW * 0.5, s * (DW * 0.5 + 0.3)), 0.0, -deep, maxf(s * DW * 0.5, s * (DW * 0.5 + 0.3)), DH, -0.02)
-	k.bx("n.tar", -DW * 0.5, DH, -deep, DW * 0.5, DH + 0.035, 0.0, 0.0, "ews")
+	k.bx("n.tarw", -DW * 0.5, DH, -deep, DW * 0.5, DH + 0.035, 0.0, 0.0, "ews")
 	k.flat("f.boardk", PackedVector2Array([V(-DW * 0.5, -deep - 0.06), V(DW * 0.5, -deep - 0.06), V(DW * 0.5, 0.0), V(-DW * 0.5, 0.0)]), 0.004)
 	k.sol_box(-DW * 0.5 - 0.3, -0.4, -deep - 0.2, DW * 0.5 + 0.3, 0.0, 0.05)
 	k.pop()
@@ -224,13 +234,13 @@ static func _walls(k: Kit, n: int, b: Array, L: float, top: float) -> void:
 	if n == 2:      # it begins at the pillar's head: bn_z_kora.gd's upper door, which has its frame there
 		var c := axes(2).affine_inverse() * W(-11.6, 0, BnPlan.HOLLOW.y)
 		ops.append({"s": -c.z - from, "w": 1.10, "h": 2.20, "y": 0.0, "nosill": true})
-	_along(k, "n.tar", -HW, 0.12, from, L, b, ops, {"at": V(0, -L * 0.5), "revkey": "n.tar"}, un)
+	_along(k, "n.tarw", -HW, 0.12, from, L, b, ops, {"at": V(0, -L * 0.5), "revkey": "n.tarw"}, un)
 	# over one's head: boards, a hand above the tallest hood
 	for i in b.size() - 1:
 		var p: Vector2 = b[i]
 		var q: Vector2 = b[i + 1]
 		if un.is_empty() or q.x <= float(un[0]) or p.x >= float(un[1]):
-			k.quad("n.tar", W(HW, p.y + HEAD, -p.x), W(-HW, p.y + HEAD, -p.x), W(-HW, q.y + HEAD, -q.x), W(HW, q.y + HEAD, -q.x), Vector3.DOWN)
+			k.quad("n.tarw", W(HW, p.y + HEAD, -p.x), W(-HW, p.y + HEAD, -p.x), W(-HW, q.y + HEAD, -q.x), W(HW, q.y + HEAD, -q.x), Vector3.DOWN)
 			continue
 		var cap: float = un[2]      # (up with the stair as far as the sill, level under it, and behind it up again at one step)
 		var us: Array = [p.x, q.x]
@@ -248,10 +258,10 @@ static func _walls(k: Kit, n: int, b: Array, L: float, top: float) -> void:
 			if low:
 				h0 = minf(h0, cap)
 				h1 = minf(h1, cap)
-			k.quad("n.tar", W(HW, h0, -u0), W(-HW, h0, -u0), W(-HW, h1, -u1), W(HW, h1, -u1), Vector3.DOWN)
+			k.quad("n.tarw", W(HW, h0, -u0), W(-HW, h0, -u0), W(-HW, h1, -u1), W(HW, h1, -u1), Vector3.DOWN)
 		var over := floor_at(b, float(un[1])) + HEAD
 		if over > cap + 0.01:
-			k.quad("n.beam", W(-HW, cap, -float(un[1])), W(HW, cap, -float(un[1])), W(HW, over, -float(un[1])), W(-HW, over, -float(un[1])), Vector3.FORWARD)
+			k.quad("n.beamw", W(-HW, cap, -float(un[1])), W(HW, cap, -float(un[1])), W(HW, over, -float(un[1])), W(-HW, over, -float(un[1])), Vector3.FORWARD)
 
 
 ## one of its two walls, in lengths of two metres, each as high as the stair is there and no higher: over it lies the next storey, with doors and windows of its own
@@ -301,7 +311,7 @@ static func _floors(k: Kit, n: int, b: Array) -> void:
 				k.sol_floor(PackedVector2Array([V(-HW - 0.2, -1.3), V(-HW, -1.3), V(-HW, 0), V(-HW - 0.2, 0)]), 0.0, 0.3)
 		else:
 			var s := a if i == 1 and a > 0 else m - a
-			k.stair("n.beam", 0.0, p.y, -p.x, 2.0 * HW, r, run, s)
+			k.stair("n.beamw", 0.0, p.y, -p.x, 2.0 * HW, r, run, s)
 			for j in s:
 				k.bx("n.felt", -0.34, p.y + r * (j + 1), -p.x - run * (j + 1) + 0.01, 0.34, p.y + r * (j + 1) + 0.010, -p.x - run * j + 0.012, 0.004, "b")
 
@@ -322,15 +332,15 @@ static func _timber(k: Kit, n: int, b: Array, L: float) -> void:
 		for s: float in [-1.0, 1.0]:      # (never a post in a doorway: every one of the seven panels had one before it, a hand from its middle)
 			if s < 0.0 and free.any(func(d: float) -> bool: return absf(d - u) < DW * 0.5 + 0.12):
 				continue
-			k.bx("n.beam", minf(s * HW, s * (HW - 0.075)), yb, -u - 0.055, maxf(s * HW, s * (HW - 0.075)), top, -u + 0.055, 0.008, "b")
+			k.bx("n.beamw", minf(s * HW, s * (HW - 0.075)), yb, -u - 0.055, maxf(s * HW, s * (HW - 0.075)), top, -u + 0.055, 0.008, "b")
 		if sill and top < y + HEAD - 0.02:      # (under the sill there is no room for a beam as well)
 			u += 1.62
 			j += 1
 			continue
-		k.bx("n.beam", -HW, y + HEAD - 0.16, -u - 0.055, HW, y + HEAD + (0.0 if sill else 0.06), -u + 0.055, 0.008, "t")
+		k.bx("n.beamw", -HW, y + HEAD - 0.16, -u - 0.055, HW, y + HEAD + (0.0 if sill else 0.06), -u + 0.055, 0.008, "t")
 		for s: float in [-1.0, 1.0]:      # a brace in each corner
 			k.push(Transform3D(Basis(Vector3.BACK, s * 0.78), W(s * (HW - 0.18), y + HEAD - 0.24, -u)))
-			k.bx("n.beam", -0.14, -0.03, -0.035, 0.14, 0.03, 0.035, 0.004)
+			k.bx("n.beamw", -0.14, -0.03, -0.035, 0.14, 0.03, 0.035, 0.004)
 			k.pop()
 		u += 1.62
 		j += 1
@@ -374,7 +384,7 @@ static func _dress(k: Kit, what: String, u: float, s: float, y: float) -> void:
 	k.push(k.at(W(s * (HW - 0.005), y, -u), -s * PI * 0.5))
 	match what:
 		"cloaks":      # black coats on pegs, each with its hood over the peg
-			k.bx("n.beam", -0.62, 1.70, 0.0, 0.62, 1.78, 0.030, 0.004, "n")
+			k.bx("n.beamw", -0.62, 1.70, 0.0, 0.62, 1.78, 0.030, 0.004, "n")
 			for j in 4:
 				var xx := -0.45 + 0.30 * j
 				k.bx("n.iron", xx - 0.006, 1.72, 0.03, xx + 0.006, 1.735, 0.10, 0.002)
@@ -392,12 +402,12 @@ static func _dress(k: Kit, what: String, u: float, s: float, y: float) -> void:
 			for j in 3:
 				k.put(P.rope(k, 0.17 + 0.015 * j), k.at(W(-0.44 + 0.44 * j, 1.62, 0.01)))
 		"faces":      # blank faces on a shelf, for whoever goes out by the gate
-			k.bx("n.beam", -0.62, 1.30, 0.0, 0.62, 1.325, 0.15, 0.003, "n")
+			k.bx("n.beamw", -0.62, 1.30, 0.0, 0.62, 1.325, 0.15, 0.003, "n")
 			for j in 4:
 				k.put(S.part(k, "face", {"skin": "s.porc", "tie": "s.black"}, 14.0), Transform3D(Basis(Vector3.UP, 0.25 * (P.h1(j, 5) - 0.5)) * Basis(Vector3.RIGHT, -0.22), W(-0.45 + 0.30 * j, 1.325 + 0.115, 0.085)))
 		"shoes":      # felt soles, in pairs
 			for r in 2:
-				k.bx("n.beam", -0.55, 0.16 + 0.24 * r, 0.0, 0.55, 0.18 + 0.24 * r, 0.16, 0.003, "n")
+				k.bx("n.beamw", -0.55, 0.16 + 0.24 * r, 0.0, 0.55, 0.18 + 0.24 * r, 0.16, 0.003, "n")
 				for j in 5:
 					k.push(k.at(W(-0.44 + 0.215 * j, 0.18 + 0.24 * r, 0.02), 0.1 * (P.h1(j, r) - 0.5)))
 					for t: float in [-0.042, 0.042]:
