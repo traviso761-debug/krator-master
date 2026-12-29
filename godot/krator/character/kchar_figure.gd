@@ -77,6 +77,7 @@ var size := 1.0                          # kit.scale: a giant's whole figure (ti
 var cadence := 1.0                       # how fast clips play: 1 / sqrt(size x hips_k)
 var hips_k := 1.0                        # a child's hip height over the adult's (KChar.youth): its clips' hips motion is scaled by it
 var head_k := 1.0                        # a child's head over the adult's: the face's points and the mouth are sized by it
+var _kid_w := PackedFloat64Array()        # a crowd child's shape weights (KChar.small_child_weights), baked into its meshes; empty: grown
 var stride := 1.0                        # size x hips_k: a game moving a figure by a clip's root speed scales that by it
 var body_fix_off := false                # tools: the clip without _body_fix
 var four_arms := false                   # a mod gives it a second pair of arms (KChar.arms)
@@ -291,10 +292,14 @@ static func _gsh(path: String) -> Dictionary:
 # one built mesh per MeshInstance3D of the GLB: { mesh: ArrayMesh, skin: Skin, shapes: PackedInt32Array (target per
 # blend shape), regions: Array (per surface: whether it is the joined skin), cover: per skin region the kit.items indices
 # that hide it, ground: the skin's lowest vertices or null }
-static func _build(glb: String, lite: bool = false) -> Array:
+# kid_w (lite only): the shape weights of a crowd's child, laid into the vertices themselves, so its meshes still hold no blend shapes;
+# one set of weights a body, so one more mesh a piece whatever the ages
+static func _build(glb: String, lite: bool = false, kid_w := PackedFloat64Array()) -> Array:
+	var kid := lite and not kid_w.is_empty()
+	var lite_key := glb + "#kid" if kid else glb
 	if lite:
 		_lite_mx.lock()
-		var have: Variant = _lite_cache.get(glb)
+		var have: Variant = _lite_cache.get(lite_key)
 		_lite_mx.unlock()
 		if have != null:
 			return have
@@ -307,7 +312,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 	var H: Dictionary = {"meshes": {}, "whole": false}
 	var B := PackedByteArray()
 	var o0: int = 0
-	if (not lite) or is_base_glb:
+	if (not lite) or is_base_glb or kid:
 		var gsh_path := glb.trim_suffix(".glb") + ".gshapes.bin"
 		if is_base_glb:
 			var nat_gsh := glb.trim_suffix(".glb") + "_godot_native.gshapes.bin"
@@ -326,14 +331,22 @@ static func _build(glb: String, lite: bool = false) -> Array:
 		var src: Mesh = mi.mesh
 		var m0 := src.surface_get_material(0)
 		var info: Dictionary = H["meshes"].get(m0.resource_name if m0 else "", {"shapes": [], "surfaces": []})
-		var shapes := PackedInt32Array() if lite else PackedInt32Array(info["shapes"])
+		var shapes := PackedInt32Array()
+		var sh_at := PackedInt32Array()       # where each stands in the file's own list
+		if not lite or kid:
+			for si in (info["shapes"] as Array).size():
+				var t_i := int(info["shapes"][si])
+				if not kid or (t_i < kid_w.size() and kid_w[t_i] != 0.0):
+					shapes.append(t_i)
+					sh_at.append(si)
 		var mesh := ArrayMesh.new()
 		# whole shapes (make_mpfb.py godot_shapes): NORMALIZED blends base * (1 - sum w) + sum w * shape, so the
 		# normals blend linearly too; an older file has offsets, blended RELATIVE with the base's normals
 		var whole: bool = H.get("whole", false)
 		mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED if whole else Mesh.BLEND_SHAPE_MODE_RELATIVE
 		for t in shapes:
-			mesh.add_blend_shape("t%d" % t)
+			if not kid:
+				mesh.add_blend_shape("t%d" % t)
 		# shapes the piece itself carries (therian/lizard/frog 'blink' & 'talk_open', tools/heads.py), plus synthesized
 		# lower-mandible 'talk_open' for existing therian heads and 'brow_up' for human eyebrow meshes
 		var blink: int = -1
@@ -411,8 +424,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				for k in shapes.size():
 					var sh := []
 					sh.resize(Mesh.ARRAY_MAX)
-					if k < sf["pos"].size():
-						var off: int = o0 + int(sf["pos"][k])
+					if sh_at[k] < sf["pos"].size():
+						var off: int = o0 + int(sf["pos"][sh_at[k]])
 						sh[Mesh.ARRAY_VERTEX] = B.slice(off, off + 12 * int(sf["n"])).to_vector3_array()
 					elif whole:
 						sh[Mesh.ARRAY_VERTEX] = arr[Mesh.ARRAY_VERTEX]
@@ -420,8 +433,8 @@ static func _build(glb: String, lite: bool = false) -> Array:
 						var zero := PackedVector3Array()
 						zero.resize(arr[Mesh.ARRAY_VERTEX].size())
 						sh[Mesh.ARRAY_VERTEX] = zero
-					if whole and k < sf.get("nrm", []).size():
-						var offn: int = o0 + int(sf["nrm"][k])
+					if whole and sh_at[k] < sf.get("nrm", []).size():
+						var offn: int = o0 + int(sf["nrm"][sh_at[k]])
 						sh[Mesh.ARRAY_NORMAL] = B.slice(offn, offn + 12 * int(sf["n"])).to_vector3_array()
 					else:
 						# the base's own normal: no turn either way (RELATIVE adds weight * normal before normalising)
@@ -429,6 +442,9 @@ static func _build(glb: String, lite: bool = false) -> Array:
 					if arr[Mesh.ARRAY_TANGENT] != null:
 						sh[Mesh.ARRAY_TANGENT] = arr[Mesh.ARRAY_TANGENT]
 					bs.append(sh)
+				if kid and sf.has("keep"):
+					_lay_in(arr, bs, shapes, kid_w, whole)
+					bs = []
 				if sf.has("keep"):
 					# a region of the skin: joined to the others below, each vertex carrying its region (CUSTOM0)
 					_join(joined, arr, bs, int(sf["region"]))
@@ -452,8 +468,11 @@ static func _build(glb: String, lite: bool = false) -> Array:
 				flags |= Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 				if verts0 == null:
 					verts0 = arr[Mesh.ARRAY_VERTEX]
-					for sh in bs:
+					for sh in ([] if kid else bs):
 						offs0.append(sh[Mesh.ARRAY_VERTEX])
+				if kid:                           # (after the rest heights, which the shaders take as a grown figure's)
+					_lay_in(arr, bs, shapes, kid_w, whole)
+					bs = []
 				if blink >= 0:
 					var sb: Array = src.surface_get_blend_shape_arrays(s)[blink]
 					var dv: PackedVector3Array = sb[Mesh.ARRAY_VERTEX]
@@ -557,7 +576,7 @@ static func _build(glb: String, lite: bool = false) -> Array:
 		for sf in info["surfaces"]:
 			if sf.get("region") != null:
 				ground = H.get("ground")
-		built.append({"mesh": mesh, "skin": skin, "shapes": shapes, "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
+		built.append({"mesh": mesh, "skin": skin, "shapes": PackedInt32Array() if kid else shapes, "laid": shapes if kid else PackedInt32Array(), "regions": regions, "ground": ground, "verts0": verts0, "offs0": offs0,
 			"whole": whole, "cover_n": (H.get("cover", []) as Array).size(), "cover_by": {}, "y_lo": y_lo, "y_hi": y_hi, "joined": joined.get("arr"),
 			"blink": blink_idx, "talk_open": talk_extra_idx, "brow_up": brow_extra_idx})
 	scene.free()
@@ -571,9 +590,9 @@ static func _build(glb: String, lite: bool = false) -> Array:
 		# (two threads may have built it at once: the first one stored is everybody's)
 		_lite_mx.lock()
 		lite_builds += 1
-		if not _lite_cache.has(glb):
-			_lite_cache[glb] = built
-		built = _lite_cache[glb]
+		if not _lite_cache.has(lite_key):
+			_lite_cache[lite_key] = built
+		built = _lite_cache[lite_key]
 		_lite_mx.unlock()
 		return built
 	while _cache.size() >= CACHE_MAX:
@@ -588,6 +607,27 @@ static func _build(glb: String, lite: bool = false) -> Array:
 			break
 	_cache[glb] = built
 	return built
+
+
+# a surface's shapes laid into its own vertices and normals at their weights
+static func _lay_in(arr: Array, bs: Array, shapes: PackedInt32Array, kid_w: PackedFloat64Array, whole: bool) -> void:
+	if bs.is_empty():
+		return
+	var v0: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n0: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var v := v0.duplicate()
+	var nn := n0.duplicate()
+	for k in bs.size():
+		var x := float(kid_w[shapes[k]])
+		var sv: PackedVector3Array = bs[k][Mesh.ARRAY_VERTEX]
+		var sn: PackedVector3Array = bs[k][Mesh.ARRAY_NORMAL]
+		for q in v.size():
+			v[q] += (sv[q] - v0[q]) * x if whole else sv[q] * x
+			nn[q] += (sn[q] - n0[q]) * x
+	for q in nn.size():
+		nn[q] = nn[q].normalized()
+	arr[Mesh.ARRAY_VERTEX] = v
+	arr[Mesh.ARRAY_NORMAL] = nn
 
 
 # the skin regions each item covers, by the item's id: the bin lists for each of some 2,900 regions every item that could cover
@@ -753,10 +793,10 @@ func drop_unworn() -> void:
 
 
 func _live_meshes(part: Dictionary) -> Array:
-	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite)
+	var built := _build("%s/pieces/%s.glb" % [dir, part["key"]], crowd_lite, _kid_w)
 	var out := []
 	for n in built.size():
-		var id: String = part["key"] + "|" + str(n)
+		var id: String = part["key"] + "|" + str(n) + ("" if _kid_w.is_empty() else "#kid")
 		if not _live.has(id):
 			var b: Dictionary = built[n]
 			var mi := MeshInstance3D.new()
@@ -836,6 +876,23 @@ func set_shadow_casting(on: bool) -> void:
 			mi.cast_shadow = mode
 
 
+## whether this body's pieces were built with the child shapes (CHILDREN.md; the pieces are not in git, and a set may be older)
+func _has_child_shapes() -> bool:
+	var K: Array = kit.get("morph", {}).get("child", [])
+	if K.is_empty():
+		return false
+	for b: Dictionary in _build("%s/pieces/%s.glb" % [dir, KChar.key(kit["base_glb"])]):
+		if (b["shapes"] as PackedInt32Array).has(int(K[0][1])):
+			return true
+	return false
+
+
+func _under_head(bone: int) -> bool:
+	while bone >= 0 and bone != _head:
+		bone = skeleton.get_bone_parent(bone)
+	return bone >= 0
+
+
 func apply(rec: Dictionary) -> void:
 	if crowd_lite:
 		set_process(false)
@@ -844,6 +901,16 @@ func apply(rec: Dictionary) -> void:
 	var rec_sc := float(rec["scale"]) if rec.get("scale") != null else 1.0
 	# a child (CHILDREN.md; KCharFigure apply): its stature, its legs (the clips' hips motion, a quicker cadence), its head
 	var yo := KChar.youth(rec, kit) if String(kit.get("style", "")) == "mpfb" else {}
+	# without the child shapes (KChar.small_child): the grown body at a child's stature, its head larger (kid_head, in the binds below)
+	var small := not yo.is_empty() and (crowd_lite or not _has_child_shapes())
+	var kid_head := 1.0
+	_kid_w = PackedFloat64Array()
+	if small:
+		yo = KChar.small_child(rec, kit)
+		yo["hips"] = 1.0
+		kid_head = float(yo["head"])
+		if crowd_lite:
+			_kid_w = KChar.small_child_weights(kit)
 	size = base_sc * rec_sc * (float(yo["scale"]) if not yo.is_empty() else 1.0)
 	hips_k = float(yo["hips"]) if not yo.is_empty() else 1.0
 	head_k = float(yo["head"]) if not yo.is_empty() else 1.0
@@ -892,7 +959,7 @@ func apply(rec: Dictionary) -> void:
 		skeleton.remove_child(mi_rm)
 		mi_rm.free()
 	_clear_eyes()
-	var w := KChar.morph_weights({} if crowd_lite else rec, kit)
+	var w := _kid_w if not _kid_w.is_empty() else (KChar.small_child_weights(kit, rec) if small else KChar.morph_weights({} if crowd_lite else rec, kit))
 	_morph_w = w
 	morph = KChar.morph_joints(skel, kit, w)
 	var d: Array = morph["d"]
@@ -987,6 +1054,9 @@ func apply(rec: Dictionary) -> void:
 			feet_top = maxf(feet_top, float(mi.get_meta("built")["y_hi"]))
 		elif pt["role"] == "armour" and pt["slot"] == "torso":
 			hem = minf(hem, float(mi.get_meta("built")["y_lo"]))
+	var head_at := Vector3.ZERO              # the head's joint in the mesh's own space
+	if kid_head != 1.0 and _head >= 0:
+		head_at = skeleton.get_bone_global_rest(_head).origin + (d[_head] as Vector3)
 	for mi in want:
 		var b: Dictionary = mi.get_meta("built")
 		var shapes: PackedInt32Array = b["shapes"]
@@ -997,7 +1067,11 @@ func apply(rec: Dictionary) -> void:
 			for k in mi.skin.get_bind_count():
 				var bone: int = mi.skin.get_bind_bone(k)
 				if bone < d.size():                  # a cloth chain's bind is set by _cloth_rest
-					mi.skin.set_bind_pose(k, bind0[k] * Transform3D(Basis(), -d[bone]))
+					var bp: Transform3D = bind0[k] * Transform3D(Basis(), -d[bone])
+					if kid_head != 1.0 and _under_head(bone):
+						# the head and all on it, larger about the head's own joint
+						bp = bp * Transform3D(Basis.from_scale(Vector3.ONE * kid_head), head_at * (1.0 - kid_head))
+					mi.skin.set_bind_pose(k, bp)
 		var part: Dictionary = mi.get_meta("part")
 		for s in mi.mesh.get_surface_count():
 			var surf_fmt: int = mi.mesh.surface_get_format(s)
@@ -1094,10 +1168,10 @@ func apply(rec: Dictionary) -> void:
 			var low := INF
 			for k in G["y0"].size():
 				var y: float = G["y0"][k]
-				for s in shapes.size():
-					var col = G["dy"].get(str(shapes[s]))
+				for t_g: int in (shapes if _kid_w.is_empty() else (b["laid"] as PackedInt32Array)):
+					var col = G["dy"].get(str(t_g))
 					if col != null:
-						y += w[shapes[s]] * float(col[k])
+						y += w[t_g] * float(col[k])
 				low = minf(low, y)
 			skeleton.position.y = (float(G["y0"][0]) - low) * size
 	_cloth_rest(want, w)

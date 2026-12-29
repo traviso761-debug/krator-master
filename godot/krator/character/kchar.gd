@@ -289,6 +289,55 @@ static func youth(rec: Dictionary, kit: Dictionary) -> Dictionary:
 	return {"k": k, "young": young, "head": mix.call(2), "hips": mix.call(3), "scale": mix.call(4)}
 
 
+# Godot only (no twin in 10-rig.js): a child drawn from pieces that hold no child shapes (a crowd figure's never do; a full
+# figure's only where the pieces were built with them). The grown body at the age's stature, its head larger for it, so:
+# {scale, head, stature: over a grown one's}, or {} for a grown record. youth()'s own scale is a correction on top of the child shapes, not a stature:
+# taken alone it made a child of four 1.15 times a grown man.
+const SMALL_M := {"mpfb_male": [[2.0, 0.87], [4.0, 1.03], [8.0, 1.28], [12.0, 1.49], [16.0, 1.70], [19.4, 1.75]],
+	"mpfb_female": [[2.0, 0.86], [4.0, 1.02], [8.0, 1.27], [12.0, 1.50], [16.0, 1.61], [19.4, 1.64]]}
+const SMALL_HEAD := [[2.0, 1.36], [4.0, 1.28], [8.0, 1.15], [12.0, 1.07], [16.0, 1.02], [19.4, 1.0]]
+
+
+# the youngest body (small_child_weights) over the grown one, crown to sole, and the head's part of it (measured as drawn:
+# tests/crowd_child_test.gd): the scale makes up for the one and takes off what the larger head adds
+const SMALL_BODY := {"mpfb_male": 0.906, "mpfb_female": 0.92}
+const SMALL_HEAD_SHARE := 0.117
+
+
+static func _at_age(rows: Array, a: float) -> float:
+	for i in range(1, rows.size()):
+		if a < float(rows[i][0]):
+			return lerpf(float(rows[i - 1][1]), float(rows[i][1]), clampf(inverse_lerp(float(rows[i - 1][0]), float(rows[i][0]), a), 0.0, 1.0))
+	return float(rows[rows.size() - 1][1])
+
+
+static func small_child(rec: Dictionary, kit: Dictionary) -> Dictionary:
+	if youth(rec, kit).is_empty():
+		return {}
+	var rows: Array = SMALL_M.get(String(kit.get("body", "")), SMALL_M["mpfb_male"])
+	var a := float(rec["age"])
+	var stature := _at_age(rows, a) / float(rows[rows.size() - 1][1])
+	var head := _at_age(SMALL_HEAD, a)
+	var body := float(SMALL_BODY.get(String(kit.get("body", "")), SMALL_BODY["mpfb_male"])) * (1.0 + SMALL_HEAD_SHARE * (head - 1.0))
+	return {"scale": stature / body, "head": head, "stature": stature}
+
+
+# the shapes such a child does have: the youngest of the age slider and no bust; `rec`'s own face with them (null: none, a crowd's)
+static func small_child_weights(kit: Dictionary, rec: Variant = null) -> PackedFloat64Array:
+	var grown: Dictionary = (rec as Dictionary).duplicate(false) if rec is Dictionary else {}
+	grown.erase("age")
+	var w := morph_weights(grown, kit)
+	for s in kit["morph"]["morphs"]:
+		if s.get("group", "") != "Body":
+			continue
+		for k: String in ["minus", "plus"]:
+			if s.has(k):
+				w[int(s[k])] = 0.0
+		if (s["id"] == "age" or s["id"] == "cupsize") and s.has("minus"):
+			w[int(s["minus"])] = 1.0
+	return w
+
+
 static func morph_weights(rec: Dictionary, kit: Dictionary) -> PackedFloat64Array:
 	var M: Dictionary = kit["morph"]
 	var w := PackedFloat64Array()

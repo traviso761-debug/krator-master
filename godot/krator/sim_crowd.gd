@@ -1436,11 +1436,14 @@ static func prewarm(specs: Array, force := false) -> void:
 		if spec.has("hero_glb") or str(spec.get("tier", "")) == "phil":
 			continue
 		var kit: Dictionary = _get_body_template(_body_of(spec, i))["kit"]
-		for part: Dictionary in KChar.parts(_record_of(spec, i, kit), kit):
+		var rec := _record_of(spec, i, kit)
+		var kid_w := PackedFloat64Array() if KChar.youth(rec, kit).is_empty() else KChar.small_child_weights(kit)
+		for part: Dictionary in KChar.parts(rec, kit):
 			var glb := "%s/pieces/%s.glb" % [CHAR_DIR, part["key"]]
-			if not done.has(glb) and not (KWorkers.hurried() and not force):
-				done[glb] = true
-				KCharFigure._build(glb, true)
+			var gk := glb + ("" if kid_w.is_empty() else "#kid")
+			if not done.has(gk) and not (KWorkers.hurried() and not force):
+				done[gk] = true
+				KCharFigure._build(glb, true, kid_w)
 
 
 ## the body and the record of spec number `n` of a crowd, as _instantiate_npc dresses it
