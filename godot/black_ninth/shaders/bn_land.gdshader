@@ -164,7 +164,9 @@ void fragment() {
 	float fine = smoothstep(7.0, 2.5, fwidth(wp.y));
 	float bed = mix(vn(vec2(lv / 19.0, (wp.x + wp.z) / 260.0)), vn(vec2(lv / 6.5, (wp.x + wp.z) / 120.0)), 0.5 * fine);
 	float hold = mix(1.0, smoothstep(0.50, 0.66, bed), smoothstep(0.14, 0.30, steep)) * smoothstep(0.70, 0.46, steep + (h21(floor(wp.xz * 0.7)) - 0.5) * 0.04);
-	float sn = smoothstep(0.42, 0.62, COLOR.g + (big - 0.5) * 0.7) * hold * (1.0 - trod);
+	// (and never to a line: along the foot of a terrace it lay as a strip five metres wide with two straight sides, a path somebody had cast in concrete)
+	float torn = close * (0.62 * (vn(wp.xz / 4.3 + 2.0) - 0.5) + 0.26 * (vn(wp.xz / 1.6 + 21.0) - 0.5));
+	float sn = smoothstep(0.42, 0.62, min(COLOR.g, 0.62) + (big - 0.5) * 0.7 + torn) * hold * (1.0 - trod);
 	if (sn > 0.0) {
 		col = mix(col, texture(snow_a, mix(uw * 1.3, us * 0.5, close)).rgb * vec3(0.90, 0.93, 1.0), sn);
 		bump *= 1.0 - 0.75 * sn;

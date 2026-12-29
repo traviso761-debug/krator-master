@@ -22,6 +22,8 @@ func finish(static_root: Node3D) -> void:
 	var lines: Dictionary = Words.table(id, "LINES", {})      # (a builder's table: what is outlined for a use or a note that no box can find, by the names of what moves or stands in its zone)
 	if not lines.is_empty():
 		set_meta("lines", lines.merged(get_meta("lines", {}), true))
+	if has_meta("lane"):      # (the stair inside the wall has an air of its own, before those of the rooms beside it)
+		set_meta("airs", (get_meta("lane") as Array) + (get_meta("airs", []) as Array))
 	super.finish(static_root)
 	at_hour(float(host.call("day_k")) if host.has_method("day_k") else 0.0, 0.0, 18.0)
 

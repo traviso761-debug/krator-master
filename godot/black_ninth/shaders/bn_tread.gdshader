@@ -20,6 +20,9 @@ float fb(vec2 p) { return 0.5 * vn(p) + 0.28 * vn(p * 2.1 + 7.1) + 0.14 * vn(p *
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (abs(NORMAL.y) < 0.5) {      // (on a wall, where hands go and not feet: along it, and up)
+		wp = vec3(wp.x + wp.z, wp.y, wp.y);
+	}
 }
 
 void fragment() {

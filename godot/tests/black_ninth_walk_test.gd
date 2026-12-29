@@ -222,6 +222,14 @@ func _to_the_sky(_zn: String, p: Vector3, d: Vector3, open: Dictionary) -> bool:
 	return false
 
 
+## a builder here asks whether a name is taken before he gives it (BnMats.again): two that mean two things by one name are never caught by the shared table
+func _names() -> void:
+	super._names()
+	var got: Array = (load("res://black_ninth/tools/name_clash.gd") as Script).call("hidden", its_zones())
+	var l: Array = (got[0] as Array).map(func(q: Array) -> String: return "%s: %s" % [q[0], " / ".join((q[1] as Dictionary).values().map(func(z: Array) -> String: return ", ".join(z)))])
+	ok("nor does one that a zone finds given already (%d names, zone by zone)" % int(got[1]), l.is_empty(), _list(l))
+
+
 func _people() -> void:
 	if its_sim_plan == SimPlan or not (its_sim_plan as GDScript).can_instantiate():
 		print("       (nobody lives here yet)")
@@ -481,7 +489,7 @@ func _week() -> void:
 ## not enough. One week goes by, two minutes at a time, and everybody who is on his feet and under way is asked what he is in
 ## what is walked through and may be: the Purse's veil (he alone goes behind it), the border on the road (nobody sees it, and it stops only the visitor), and the great
 ## chair and the bench at the grindstone, by whoever gets up from them
-const THROUGH := [["s3", Vector3(5.8, 2.35, 0.14)], ["gorge", Vector3(7.18, 4.31, 8.07)], ["s9", Vector3(0.92, 1.5, 0.92)], ["dojo", Vector3(1.31, 0.72, 0.44)]]
+const THROUGH := [["s3", Vector3(5.8, 2.35, 0.14)], ["gorge", Vector3(7.18, 4.20, 8.07)], ["s9", Vector3(0.92, 1.5, 0.92)], ["dojo", Vector3(1.31, 0.72, 0.44)]]
 
 
 func _seat(sim: Object, st: Array) -> Vector3:

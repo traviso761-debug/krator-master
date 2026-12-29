@@ -1118,7 +1118,7 @@ static func _light(z: Node3D) -> void:
 	z.call("area", W(7.7, 2.6, -17.0), W(-1, 0, 0), 28.0, 4.0, wall, 0.45, 17.0, {"spec": 0.0, "fog": 0.0, "name": "EastWall"})
 	# the north: the flames along the sill, which light the sword from below and the cloth behind it
 	for x: float in [-1.75, 0.0, 1.75]:
-		z.call("omni", W(x, 4.36, NORTH + 0.10), Color(1.0, 0.76, 0.50), 1.9, 4.6, {"spec": 0.08, "fog": 0.1, "shadow": true, "size": 0.12, "bias": 0.02, "nogi": x != 0.0, "name": "Sill%d" % int(x * 4.0 + 8.0)})
+		z.call("omni", W(x, 4.36, NORTH + 0.10), Color(1.0, 0.76, 0.50), 1.9, 4.6, {"spec": 0.08, "fog": 0.1, "shadow": true, "size": 0.12, "bias": 0.02, "nogi": true, "name": "Sill%d" % int(x * 4.0 + 8.0)})      # (none of them in the bake: a hand before blue silk, the middle one laid a pale blue pool on the boards at every lamp of the hall)
 	z.call("omni", W(WHEEL.x, 8.4, WHEEL.y), BnMats.lamp("violet"), 0.9, 9.0, {"spec": 0.0, "fog": 0.0})
 	z.call("bounce", W(0.0, 5.0, -17.0), W(17.0, 11.5, 36.0), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
 	z.call("probe", W(0.0, 5.2, -17.0), W(16.2, 10.6, 34.4), {"off": W(0, -3.4, 0), "far": 60.0})

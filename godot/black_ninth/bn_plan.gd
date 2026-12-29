@@ -42,6 +42,7 @@ const JOINTS := [
 	["s2", "kora", 4.2, [Vector3(-11.6, 16.6, -9.9)]],      # the head of the hollow pillar
 	["kora", "s2", 6.0, [Vector3(-11.6, 16.6, -9.9)]],
 	["s9", "court", 13.0, [Vector3(0, 66.6, 0)]],      # (to the end of the plank that goes out over the tiles)
+	["s9", "gorge", 13.0, [Vector3(0, 66.6, 0)]],      # (and the whole way one came is under it)
 	["course", "kora", 14.0, [Vector3(25.6, 1.6, -19)]],
 	["kora", "course", 5.0, [Vector3(25.6, 1.6, -19)]],      # (its leaves are the kora's own, and shut till one is nearer than this)
 	["course", "dojo", 16.0, [Vector3(38, -2.9, 45)]],

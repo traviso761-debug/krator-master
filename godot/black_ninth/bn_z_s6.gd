@@ -25,6 +25,7 @@ const LOW := 4.82
 const TOP := 6.5                        # the floor above
 const HOLE := [6.8, -6.16, 8.4, -1.2]   # where the stair comes up: x0, z0, x1, z1
 const HATCH := [5.0, 5.6, 6.2, 6.8]     # ... and where the ladder goes out (bn_z_s7.gd)
+const LEAD := Vector3(4.968, 5.105, 6.50)      # (the eye in the hatch's rim through which the ladder's cord comes)
 const SLITS := [-5.4, -1.8, 1.8, 5.4]
 const SW := 0.34
 const SY := 0.90                        # a slit's sill, its height, how much higher it is outside
@@ -176,8 +177,8 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "c.rug", "c.rug6", {"tint": "3e62b4", "sat": 0.25, "gain": 1.25, "tile": 1.24})
 	# what is lit from a cove behind a ledge: brightest beside it, and a fifth of that where it ends: the coffers' fields, the wall over the eaves and the ceiling out from it,
 	# the wall behind the Sleeper
-	for q: Array in [["k.field6", 0.44, 1.65, 1.0], ["k.eave6", 0.42, 0.33, 0.2], ["k.sky6", 0.30, 1.75, 0.3], ["k.niche6", 0.80, 2.0, 1.0]]:
-		BnMats.variant(m, "k.blue", q[0], {"energy": q[1], "fall": q[2]})
+	for q: Array in [["k.field6", 0.54, 2.15, 1.0], ["k.eave6", 0.42, 0.33, 0.2], ["k.sky6", 0.37, 2.35, 0.3], ["k.niche6", 0.80, 2.0, 1.0]]:
+		BnMats.variant(m, "k.blue", q[0], {"energy": q[1], "fall": q[2], "paint": BnMats.hue("blue") * 0.16 + Vector3(0.003, 0.003, 0.004)})      # (the plaster is dark: a pale one took so much from the others that the middle was half as bright as the edge)
 		((m.get("added") as Dictionary)[q[0]] as Dictionary)["e"] = float(q[1]) * (1.0 - exp(-float(q[2]))) / float(q[2]) * float(q[3])      # (what it gives to the room)
 	BnMats.variant(m, "n.ends", "n.ends6", {"dye": Vector3(0.020, 0.050, 0.170)})
 	BnMats.variant(m, "n.lac", "n.lac6", {"tint": "5a78c4", "gain": 5.0, "sat": 0.0, "spec": 0.35})      # (their black has blue in it: under this ceiling the common one is a hole wherever no lamp stands in it)
@@ -248,12 +249,12 @@ static func _slits(z: Node3D, k: Kit) -> void:
 	# what keeps a moon out of the wall beside them
 	var cast: Array = z.get("cast_only")
 	var m := -HALF - 0.55
-	cast.append([Transform3D(Basis.IDENTITY, W(0, SY * 0.5 - 0.4, m)), W(2.0 * HALF + 3.0, SY + 0.8, 0.8)])
-	cast.append([Transform3D(Basis.IDENTITY, W(0, SY + SH + 1.55, m)), W(2.0 * HALF + 3.0, 3.1, 0.8)])
-	var e: Array = [-HALF - 1.5]
+	cast.append([Transform3D(Basis.IDENTITY, W(0, SY * 0.5 - 0.4, m)), W(2.0 * HALF + 6.4, SY + 0.8, 0.8)])      # (and out of the stair inside the western wall, and off its roof)
+	cast.append([Transform3D(Basis.IDENTITY, W(0, SY + SH + 2.5, m)), W(2.0 * HALF + 6.4, 5.0, 0.8)])
+	var e: Array = [-HALF - 3.2]
 	for x: float in SLITS:
 		e.append_array([x - SW * 0.5, x + SW * 0.5])
-	e.append(HALF + 1.5)
+	e.append(HALF + 3.2)
 	for j in 5:
 		var x0: float = e[2 * j]
 		var x1: float = e[2 * j + 1]
@@ -392,18 +393,27 @@ static func _ceiling(k: Kit) -> void:
 		k.panel("k.field6", c3, c0, c0 + W(n, 0, n), c3 + W(n, 0, -n), Vector3.DOWN)
 	# the well of the hatch
 	for q: Array in [[HATCH[0], HATCH[1], HATCH[2], HATCH[1], W(0, 0, 1)], [HATCH[0], HATCH[3], HATCH[2], HATCH[3], W(0, 0, -1)], [HATCH[0], HATCH[1], HATCH[0], HATCH[3], W(1, 0, 0)], [HATCH[2], HATCH[1], HATCH[2], HATCH[3], W(-1, 0, 0)]]:
-		k.quad("n.tar", W(q[0], H - 0.01, q[1]), W(q[2], H - 0.01, q[3]), W(q[2], TOP - 0.60, q[3]), W(q[0], TOP - 0.60, q[1]), q[4])
+		k.quad("n.tar", W(q[0], H + 0.01, q[1]), W(q[2], H + 0.01, q[3]), W(q[2], TOP - 0.60, q[3]), W(q[0], TOP - 0.60, q[1]), q[4])
 	for q: Array in [[HATCH[0] - 0.07, HATCH[1] - 0.07, HATCH[2] + 0.07, HATCH[1]], [HATCH[0] - 0.07, HATCH[3], HATCH[2] + 0.07, HATCH[3] + 0.07], [HATCH[0] - 0.07, HATCH[1], HATCH[0], HATCH[3]], [HATCH[2], HATCH[1], HATCH[2] + 0.07, HATCH[3]]]:
 		k.bx("n.lac6", q[0], H - 0.05, q[1], q[2], H + 0.01, q[3], 0.006, "t")
-	k.band("n.giltb", rect(HATCH[0] - 0.030, HATCH[1] - 0.030, HATCH[2] + 0.030, HATCH[3] + 0.030), rect(HATCH[0] - 0.012, HATCH[1] - 0.012, HATCH[2] + 0.012, HATCH[3] + 0.012), H - 0.0512, false)
+	k.band("n.giltb", rect(HATCH[0] - 0.030, HATCH[1] - 0.030, HATCH[2] + 0.030, HATCH[3] + 0.030), rect(HATCH[0] - 0.012, HATCH[1] - 0.012, HATCH[2] + 0.012, HATCH[3] + 0.012), H - 0.0530, false)
 	# the beams: three along, two across, one round the wall; the hooks are in them
 	for x: float in [-3.6, 0.0, 3.6]:
 		O.beam(k, V(x, -HALF), V(x, HALF), H, H - LOW, 0.30, {"hue": "blue", "bay": 2.4})
 	for zz: float in [-2.4, 2.4]:
 		O.beam(k, V(-HALF, zz), V(HALF, zz), H, H - LOW - 0.03, 0.30, {"hue": "blue", "bay": 1.8})
 	for zz: float in [-7.0, 7.0]:
-		for q: Array in ([[-HALF, HALF]] if zz < 0.0 else [[-HALF, HATCH[0] - 0.1], [HATCH[2] + 0.1, HALF]]):
-			k.bx("n.lac6", q[0], LOW + 0.03, zz - 0.13, q[1], H, zz + 0.13, 0.012, "tew")
+		for q: Array in ([[-HALF, HALF, "tew"]] if zz < 0.0 else [[-HALF, HATCH[0] - 0.1, "tw"], [HATCH[2] + 0.1, HALF, "te"]]):
+			k.bx("n.lac6", q[0], LOW + 0.03, zz - 0.13, q[1], H, zz + 0.13, 0.012, q[2])
+	# (beside the hatch that one is cut, for whoever comes through it head first; its two ends hang in shoes of iron from the floor above)
+	for e: Array in [[HATCH[0] - 0.1, -1.0], [HATCH[2] + 0.1, 1.0]]:
+		var x: float = e[0]
+		var s: float = e[1]
+		k.bx("n.giltb", minf(x + s * 0.014, x + s * 0.036), LOW + 0.026, 6.866, maxf(x + s * 0.014, x + s * 0.036), H, 7.134, 0.0, "t")
+		k.bx("n.iron", minf(x + s * 0.100, x + s * 0.158), LOW + 0.017, 6.858, maxf(x + s * 0.100, x + s * 0.158), H, 7.142, 0.002, "t")
+		for t: float in [-1.0, 1.0]:
+			for y: float in [LOW + 0.11, LOW + 0.27]:
+				k.ball("n.iron", W(x + s * 0.129, y, 7.0 + t * 0.142), 0.014, 8)
 
 
 # ------------------------------------------------------------------ the middle of the floor
@@ -482,10 +492,10 @@ static func _places(z: Node3D, k: Kit) -> void:
 		k.bx("n.giltb", -0.50, 1.090, zf + 0.240, 0.50, 1.104, zf + 0.245, 0.0, "nb")
 		for s: float in [-1.0, 1.0]:
 			k.bx("n.lac", s * 0.40 - 0.014, 0.985, 0.05, s * 0.40 + 0.014, 1.085, zf + 0.18, 0.004, "nt")
-			k.bx("c.black", minf(s * 0.31, s * 0.326), 1.110, 0.058, maxf(s * 0.31, s * 0.326), 1.616, 0.071, 0.0, "nb")
-			k.tube("n.iron", PackedVector3Array([W(s * 0.29, 1.612, 0.05), W(s * 0.29, 1.606, 0.082)]), 0.004, 5, true)
-		k.bx("n.mat6", -0.31, 1.110, 0.058, 0.31, 1.602, 0.068, 0.0, "nbew")
-		k.bx("c.black", -0.31, 1.600, 0.058, 0.31, 1.616, 0.071, 0.0, "nbew")
+			k.bx("c.black", minf(s * 0.31, s * 0.326), 1.110, 0.088, maxf(s * 0.31, s * 0.326), 1.616, 0.101, 0.0, "b")
+			k.bx("n.lac", minf(s * 0.27, s * 0.295), 1.110, 0.0, maxf(s * 0.27, s * 0.295), 1.596, 0.088, 0.0, "nsb")      # (two battens carry it, in front of the wall's posts: behind them half of the mats were cut in two)
+		k.bx("n.mat6", -0.31, 1.110, 0.088, 0.31, 1.602, 0.098, 0.0, "bewt")
+		k.bx("c.black", -0.31, 1.600, 0.088, 0.31, 1.616, 0.101, 0.0, "bew")
 		# what goes out with him, and comes home with him: his face off its nail, the sword, the blacks, and the wick that he lights himself (bn_sim_stage.gd, through
 		# `at_home`). The twelfth has no wick and no face there, and looks as if nobody had the place
 		var his := Kit.new()
@@ -494,11 +504,11 @@ static func _places(z: Node3D, k: Kit) -> void:
 			his.put(People.face(his, [1, 2, 0, 3][i % 4], 1), Transform3D(Basis(Vector3.RIGHT, 0.07), W(0, 1.755, 0.040)) * Transform3D(Basis.IDENTITY, W(0, -1.595, 0)))      # (it leans about its own middle, not about the floor: so it once hung behind the quilt)
 		for x: float in [-0.21, 0.24]:
 			k.tube("n.lac", PackedVector3Array([W(x, 0.700, 0.02), W(x, 0.706, zf + 0.075), W(x, 0.728, zf + 0.085)]), 0.010, 6, true)
-		his.put(Arms.sword(his), Transform3D(Basis(Vector3.BACK, PI if i % 3 == 0 else 0.0), W(0.0, 0.742, zf)))
+		his.put(Arms.sword(his), Transform3D(Basis(Vector3.BACK, PI if i % 3 == 0 else 0.0), W(0.0, 0.742, zf + 0.026)))
 		k.bx("n.lac", -0.34, 0.40, 0.05, 0.34, 0.422, zf + 0.25, 0.005, "n")
 		k.sol_box(-0.50, 0.0, 0.0, 0.50, 1.20, zf + 0.25)
 		his.put(_folded(his, i % 3), k.at(W(-0.03 + 0.06 * h1(i, 4), 0.422, zf + 0.125), 0.10 * (h1(i, 6) - 0.5)))
-		k.push(k.at(W(-0.03, 1.110, zf + 0.105), 0.0))
+		k.push(k.at(W(-0.03, 1.110, zf + 0.122), 0.0))
 		_thing(k, q[3])
 		k.pop()
 		k.pop()
@@ -594,10 +604,10 @@ static func _thing(k: Kit, what: String) -> void:
 				k.ball("n.lac", W(0.055 + 0.012 * j, 0.020, 0.030 - 0.022 * j), 0.0045, 5)
 		"tooth":      # in a box with a lid, on blue
 			k.bx("n.pale", -0.130, 0.0, -0.075, 0.130, 0.052, 0.090, 0.004, "b")
-			k.flat("c.blue", rect(-0.114, -0.060, 0.114, 0.075), 0.0525)
+			k.flat("c.blue", rect(-0.114, -0.060, 0.114, 0.075), 0.0550)
 			k.push(Transform3D(Basis(Vector3.RIGHT, -0.14), W(0.0, 0.050, -0.074)))
 			k.bx("n.pale", -0.130, 0.0, -0.012, 0.130, 0.176, 0.0, 0.004, "b")
-			k.quad("c.blue", W(-0.114, 0.014, 0.0008), W(0.114, 0.014, 0.0008), W(0.114, 0.162, 0.0008), W(-0.114, 0.162, 0.0008), Vector3.BACK)
+			k.quad("c.blue", W(-0.114, 0.014, 0.0030), W(0.114, 0.014, 0.0030), W(0.114, 0.162, 0.0030), W(-0.114, 0.162, 0.0030), Vector3.BACK)
 			k.pop()
 			k.ball("c.black", W(0.0, 0.052, 0.008), 0.044, 14, 0.30)
 			k.lathe_at("n.tooth", V(0.0, 0.008), PackedVector2Array([V(0.007, 0.060), V(0.011, 0.070), V(0.013, 0.084), V(0.018, 0.092), V(0.0195, 0.106), V(0.015, 0.114), V(0.006, 0.110), V(0.0, 0.109)]), 14)
@@ -634,7 +644,7 @@ static func _thing(k: Kit, what: String) -> void:
 			k.push(Transform3D(lean * Basis(Vector3.BACK, 0.05), W(0.0, 0.004, -0.040)))
 			for q: Array in [[-0.180, 0.000, -0.0125, -0.0085], [-0.177, 0.001, -0.0080, -0.0045], [-0.180, 0.000, -0.0040, -0.0006]]:      # (its folds, seen from the side)
 				k.bx("parch", q[0], q[1], q[2], -float(q[0]), 0.105, q[3], 0.0, "")
-			k.panel("leaf.letter6", W(-0.180, 0.0, 0.0), W(0.180, 0.0, 0.0), W(0.180, 0.105, 0.0), W(-0.180, 0.105, 0.0), Vector3.BACK)
+			k.panel("leaf.letter6", W(-0.180, 0.0, 0.0022), W(0.180, 0.0, 0.0022), W(0.180, 0.105, 0.0022), W(-0.180, 0.105, 0.0022), Vector3.BACK)
 			for x: float in [-0.012, 0.012]:
 				k.tube("c.blue", PackedVector3Array([W(x, -0.0015, -0.014), W(x, -0.002, 0.001), W(x * 0.6, 0.052, 0.003), W(x, 0.107, 0.001), W(x, 0.1065, -0.014)]), 0.0030, 6, true)
 			for s: float in [-1.0, 1.0]:
@@ -1258,9 +1268,9 @@ static func _ladder(z: Node3D, k: Kit) -> void:
 	w.sol_cyl(W(0, -0.44, 0), 0.125, 0.40)
 	var wt: Node3D = z.call("mover", "Weight6", w, Transform3D(Basis.IDENTITY, SHEAVE + W(0.062, -3.84, 0)), true)
 	var ropes: Array = []
-	for j in 2:
+	for j in 3:      # (from its foot over the wheel, from the wheel to the stone; and the cord that holds it all, from the hatch's rim to its foot)
 		var r := Kit.new()
-		r.tube("n.ropek", PackedVector3Array([Vector3.ZERO, W(0, 1, 0)]), 0.0075, 6)
+		r.tube("n.ropek" if j < 2 else "n.rope", PackedVector3Array([Vector3.ZERO, W(0, 1, 0)]), 0.0075, 6)
 		var n: Node3D = z.call("mover", "Rope6%d" % j, r, Transform3D.IDENTITY)
 		ropes.append(n)
 	for n: Node3D in [wt] + ropes:
@@ -1273,6 +1283,7 @@ static func _ladder(z: Node3D, k: Kit) -> void:
 		wt.position = W(SHEAVE.x + 0.062, y, SHEAVE.z)
 		(ropes[0] as Node3D).transform = _taut(a, tie)
 		(ropes[1] as Node3D).transform = _taut(SHEAVE + W(0.062, 0, 0), wt.position)
+		(ropes[2] as Node3D).transform = _taut(LEAD, l.transform * W(-0.285, 0.33, 0.0))
 	hang.call()
 	var st := {"e": 1.0 if bool(host.call("has", "ladder.down")) else 0.0}
 	z.call("tick", func(dt: float) -> void:
@@ -1291,7 +1302,11 @@ static func _ladder(z: Node3D, k: Kit) -> void:
 	k.bx("n.lac", -0.10, -0.14, 0.078, 0.10, 0.14, 0.100, 0.006, "n")
 	k.tube("n.iron", PackedVector3Array([W(0.0, 0.09, 0.10), W(0.0, 0.05, 0.16), W(0.0, -0.05, 0.16), W(0.0, -0.09, 0.10)]), 0.010, 6, true)
 	k.pop()
-	k.tube("n.ropek", PackedVector3Array([W(c.x, c.y - 0.42, c.z), W(c.x, c.y, c.z), W(c.x - 0.02, 4.0, c.z), W(c.x + 0.24, LOW + 0.02, c.z), W(4.6, LOW + 0.01, 7.70), W(5.32, LOW - 0.02, 7.0)]), 0.008, 6)
+	# (through staples under the beam, so that one can follow it with one's eyes from the cleat to the ladder; drawn straight across the panels it was a crack in them)
+	k.tube("n.rope", PackedVector3Array([W(c.x, c.y - 0.42, c.z), W(c.x, c.y, c.z), W(c.x - 0.02, 4.0, c.z), W(c.x - 0.02, LOW - 0.011, 6.94), W(HATCH[0] - 0.16, LOW - 0.011, 6.94), LEAD]), 0.008, 6)
+	for x: float in [c.x - 0.02, -7.0, -5.6, -4.2, -2.8, -1.4, 0.5, 1.9, 3.3, HATCH[0] - 0.17]:
+		k.tube("n.iron", PackedVector3Array([W(x, LOW + 0.035, 6.924), W(x, LOW - 0.022, 6.924), W(x, LOW - 0.022, 6.956), W(x, LOW + 0.035, 6.956)]), 0.0042, 5)
+	k.tube("n.iron", PackedVector3Array([LEAD + W(0, 0.045, -0.016), LEAD + W(0, -0.012, -0.016), LEAD + W(0, -0.012, 0.016), LEAD + W(0, 0.045, 0.016)]), 0.0045, 5)
 	k.ball("n.lac", W(c.x, c.y - 0.46, c.z), 0.040, 12)
 	k.tube("c.blue", PackedVector3Array([W(c.x, c.y - 0.49, c.z), W(c.x, c.y - 0.62, c.z)]), [0.014, 0.022], 7, true)
 	z.call("use", W(c.x + 0.05, c.y - 0.42, c.z), "Let go of the cord", func(_c: Dictionary) -> bool:
@@ -1356,7 +1371,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# ... and what the lit plaster over the eaves gives to the head of each wall: the twigs, the bosses in them, the upper third of the quilting
 	for j in 4:
 		var b := Basis(Vector3.UP, j * PI * 0.5)
-		z.call("area", b * W(0, 3.72, -HALF + 0.95), b * W(0, 0.42, -1.0).normalized(), 15.6, 0.30, Color(0.20, 0.36, 1.0), 0.30, 2.6, {"spec": 0.0, "fog": 0.0, "att": 0.5, "nogi": true, "name": "Head%d" % j})
+		z.call("area", b * W(0, 3.72, -HALF + 0.95), b * W(0, 0.42, -1.0).normalized(), 15.6, 0.30, Color(0.20, 0.36, 1.0), 0.36 if j == 1 else 0.30, 1.95 if j == 1 else 2.6, {"spec": 0.0, "fog": 0.0, "att": 0.5, "nogi": true, "name": "Head%d" % j})      # (behind the western wall runs the stair: what reaches further is blue on its treads)
 	# what falls through the hatch from the storey above: the way on, on the rungs, on the twelfth man's shoulder and on the mat under them
 	z.call("spot", W(5.6, TOP - 0.15, 6.60), W(5.64, 0.0, 5.75), FIRE, 3.4, 9.0, 23.0, {"shadow": true, "spec": 0.05, "fog": 0.30, "att": 0.35, "edge": 0.6})
 	# ... and in the hatch itself, which is the way on: its sides, the rungs, the wheel, and the twelfth man's shoulder

@@ -126,6 +126,9 @@ static func hand(k: Kit, key: String, z0: float, z1: float, sx := 1.0) -> void:
 	O.slab(k, key, out, z0, z1)
 
 
+const STEP := 0.10      # the step on which the harnesses stand
+
+
 # ------------------------------------------------------------------ the Long Wall
 static func long_wall(z: Node3D, k: Kit) -> void:
 	var host: Node = z.get("host")
@@ -136,8 +139,8 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	# they go along the wall, and stop, and come back behind the bench; in the corners one could write
 	Tread.way(k, PackedVector2Array([V(9.56, -14.93), V(11.2, -14.6), V(14.0, -13.6), V(14.15, -9.0), V(14.05, -4.2), V(13.9, -1.0)]), 0.0, 1.15)
 	Tread.way(k, PackedVector2Array([V(10.9, -14.4), V(11.25, -11.0), V(11.2, -6.0), V(11.5, -2.6), V(13.6, -1.6)]), 0.0, 0.95)
-	for q: Array in [[AX1 - 0.06, -15.94, -1.1, 1.5], [AX1 - 0.06, -0.06, -1.2, -1.3], [AX0 + 0.06, -0.06, 1.4, -1.6]]:
-		Tread.corner(k, V(q[0], q[1]), q[2], q[3], 0.0)
+	for q: Array in [[AX1 - 0.06, -15.94, -1.1, 1.5, 0.0], [AX1 - 0.06, -0.06, -1.2, -1.3, 0.0], [AX0 + 0.06, -0.06, 0.98, -1.6, STEP]]:
+		Tread.corner(k, V(q[0], q[1]), q[2], q[3], q[4])
 	k.wall("d.smoked", V(AX0, 0.0), V(AX0, -16.0), 0.5, 0.0, AH, [{"s": 14.95, "w": 1.6, "h": 2.6, "nosill": true}], {"at": at, "revkey": "n.lac"})
 	k.wall("d.smoked", V(AX0, -16.0), V(AX1, -16.0), 0.5, 0.0, AH, [], {"at": at})
 	k.wall("d.smoked", V(AX1, 0.0), V(AX0, 0.0), 0.5, 0.0, AH, [], {"at": at})
@@ -286,11 +289,15 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 		k.lathe_at("n.iron", V(x, 0.0), PackedVector2Array([V(0.012, 0.118), V(0.012, 0.150), V(0.007, 0.152)]), 8)
 		k.put(O.flame(k, 0.024 + 0.008 * P.h1(j, 3), 0.085 + 0.045 * P.h1(j, 7)), k.at(W(x, 0.142, 0)))
 	k.pop()
-	# opposite, eight harnesses that look at it; the ninth is a sash, folded
+	# opposite, on a step of their own, eight harnesses that look at it; the ninth is a sash, folded. (The step's gilt edge faces the flames: it is the line that this
+	# side of the room has in the dark, where the boards are black)
+	k.sb("n.lac", AX0 + 0.04, 0.0, -13.66, 10.50, STEP, -0.04, 0.010)
+	k.bx("n.giltb", 10.490, STEP - 0.034, -13.64, 10.506, STEP - 0.013, -0.045, 0.003)
+	k.sol_box(AX0, 0.0, -13.66, 10.50, STEP, 0.0)
 	for j in 8:
-		k.put(A.harness(k, j % 3 != 1), k.at(W(10.02, 0.0, -13.05 + 1.46 * j), PI * 0.5 + 0.06 * (P.h1(j, 9) - 0.5)))
-		k.sol_cyl(W(10.02, 0, -13.05 + 1.46 * j), 0.27, 1.5)
-	k.push(k.at(W(10.02, 0.0, -13.05 + 1.46 * 8.0), PI * 0.5))
+		k.put(A.harness(k, j % 3 != 1), k.at(W(10.02, STEP, -13.05 + 1.46 * j), PI * 0.5 + 0.06 * (P.h1(j, 9) - 0.5)))
+		k.sol_cyl(W(10.02, 0, -13.05 + 1.46 * j), 0.27, 1.5 + STEP)
+	k.push(k.at(W(10.02, STEP, -13.05 + 1.46 * 8.0), PI * 0.5))
 	k.sb("n.lac", -0.22, 0.0, -0.20, 0.22, 0.34, 0.20, 0.010)
 	k.bx("n.giltb", -0.224, 0.29, -0.204, 0.224, 0.302, 0.204)
 	for j in 4:
@@ -338,7 +345,7 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	z.call("area", W(15.22, 0.22, -8.0), W(0.42, 1.0, 0.0), 14.8, 0.16, fire, 13.0, 9.0, {"spec": 0.5, "fog": 0.2, "att": 1.0, "name": "Gutter"})
 	z.call("area", W(15.15, 0.30, -8.0), W(-1.0, 0.34, 0.0), 14.8, 0.16, fire, 6.5, 11.0, {"spec": 0.10, "fog": 0.15, "att": 0.9, "name": "GutterBack"})
 	z.call("bounce", W(12.7, 2.1, -8.0), W(6.9, 4.5, 16.3), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
-	z.call("probe", W(12.7, 2.1, -8.0), W(6.6, 4.24, 16.0), {"off": W(-0.8, -0.5, 0), "far": 40.0})
+	z.call("probe", W(12.7, 1.6, -8.0), W(6.6, 5.24, 16.0), {"off": W(-0.8, 0.0, 0), "far": 40.0})      # (its box goes a metre below the floor: what lies in its last metre mirrors nothing)
 	z.set_meta("arms_hung", hung["n"])
 
 
@@ -653,7 +660,7 @@ static func bonesetter(z: Node3D, k: Kit) -> void:
 		host.call("pass_time", 6.0, "A cot", "Six hours. Somebody has put a blanket over you, and somebody has been through your bag and put everything back in another order.", func() -> void: host.call("set_flag", "bones.slept", true))
 		return true, {"kind": "use", "id": "cot", "reach": 2.0, "name": "A cot", "sub": "Until somebody needs it", "box": [AX0 + 0.1, 0.3, float(COTS[0]) - 0.42, AX0 + 2.1, 0.62, float(COTS[0]) + 0.42]})
 	z.call("bounce", W(12.7, 1.8, -25.7), W(6.9, 3.9, 16.9), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
-	z.call("probe", W(12.7, 1.8, -25.7), W(6.6, 3.64, 16.6), {"off": W(0, -0.2, 2.0), "far": 40.0})
+	z.call("probe", W(12.7, 1.3, -25.7), W(6.6, 4.64, 16.6), {"off": W(0, 0.3, 2.0), "far": 40.0})
 
 
 ## the table under its lamp: what one sees first from the door, and is meant to

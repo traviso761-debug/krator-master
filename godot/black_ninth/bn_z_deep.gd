@@ -427,7 +427,7 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 		if j == 0:
 			continue
 		O.light_butter(k, p, 0.0, 1.1)
-		var lamp: Light3D = z.call("omni", p + pol(a, -0.22, 0.20), Color(1.0, 0.80, 0.56), 2.1, 5.0, {"att": 1.0, "fog": 0.08, "spec": 0.4, "shadow": y > VAT_TOP - 3.0})      # (whiter than the house's fires: clean wood under those is an orange)
+		var lamp: Light3D = z.call("omni", p + pol(a, -0.22, 0.20), Color(1.0, 0.80, 0.56), 2.1, 5.0, {"att": 1.0, "fog": 0.0 if y > VAT_TOP - 3.0 else 0.08, "spec": 0.4, "shadow": y > VAT_TOP - 3.0})      # (whiter than the house's fires: clean wood under those is an orange)
 		if y > VAT_TOP - 3.0:
 			z.call("lights_too", lamp, ["under"])      # (the rim it shines on is the vats')
 	# and over all of it, level with the floor up there, a skin of black: whoever looks into the vat sees that it is full. It is not there: whoever stands at the gap and looks
@@ -451,6 +451,10 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	z.add_child(mi)
+	# The four lamps over the vats shine on the first steps as on all that is round them. But a lamp is its own zone's, and the stair is another: with the sky's shaft alone the
+	# carpet was bright on the sill and black a hand's breadth further in. So the nearest of the four hangs here once more at half its strength, for the stair alone (people have the four already)
+	var again: Light3D = z.call("spot", W(c.x + 4.45, VAT_TOP + 5.62, c.y), W(c.x + 1.35, VAT_TOP - 0.15, c.y - 0.15), Color(1.0, 0.92, 0.78), 7.0, 9.6, 13.0, {"att": 0.9, "fog": 0.0, "spec": 0.12, "nogi": true, "edge": 0.8, "name": "VatsToo"})
+	again.light_cull_mask = int(z.call("layers"))
 
 
 ## half way down the vat somebody has kept count, in chalk: a stroke down for whoever goes down to be dipped, and one up beside it when he comes up. Sixty-one strokes, the

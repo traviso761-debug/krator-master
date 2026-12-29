@@ -80,3 +80,11 @@ the whole way unrolled, with its hours and what good manners cost along it. The 
 - The two places behind the Mouth's eyes could be seen into and not reached: the cheeks' bodies filled them (the walk test's flood, drawn in letters by `flood_map.gd`).
 - Two uses on one leaf: standing open it offered the word of its other side. A use can say from which side it is meant (`front`).
 - Nine burnt spots on the kora's floor were the lamps of nine masks, mirrored (`mirrored.py`).
+- **What has no standard view is judged by nobody.** The stair inside the wall, 150 metres of it and the way everybody who lives here goes, was in none of the 109 pictures: right beside its lamps, and pitch
+  black between them. Now four lamps a storey, each in sight of the next; a rib of bone on every step; a wick at the foot of the stone; along the boards the pale line that forty years of left hands have rubbed;
+  two threads of light through every pair of peepholes; and an air of its own, for an eye that has got used to the dark (`54c_inside_the_wall`).
+- The best view in the house, down over the last rail, was a picture of a rail. "Look down" is a lean now: the eye goes an arm's length past it.
+- Somebody of the week walked through a led mule, two evenings out of seven. The other two places the test complained of were its own exceptions, which it knew by their measures: we had moved a road by five
+  centimetres and a veil by ten.
+- One name for two stuffs, where nobody would have found it: a zone that asks first whether a name is given takes what is there. The white room's disc of ink would have been drawn in the school's ink blots as
+  soon as the whole house stood (`tools/name_clash.gd`; the walk test asks for it).

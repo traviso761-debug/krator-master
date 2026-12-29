@@ -20,6 +20,7 @@ is in `PLAN.md`; how to run and test it, in `README.md`. The Sanctum's log (`../
 | 17.8 to 18.8 | The rest of the views, room by room; the notes in a row; the air of fifteen rooms; lamps asked whether they pass through walls | a question that no test had put yet found four lit rooms with no lamp in them |
 | 18.8 to 21 | The sleepers' storey hung anew; the Ancients' machine given a skin; chalk, snow, sticks, boots; which lamps draw their shadows again in every frame, and what makes them | two of the dojo's eight moving limbs had been thirty kilometres under the house in every picture of it, and no picture, flood or walk had said so |
 | 21 to 24.5 | Whose light stops at whose border, whose walls stand in whose rooms, what a standard view leaves out, what nobody can see; the sleepers hung in pale wool, each with his face, his sword and his wick by the wall; the finished outfits in the house for the first time | what no test has asked yet is wrong somewhere. Four new questions, and each found between ten and forty places on its first evening |
+| 24.5 to 27 | All the standard views once more, frozen, seven with people in them; sheets the house drew of itself; then a stranger's hour with them | see section 6. The five things the stranger asked nobody to touch were worth as much as the sixty to be cured: they said what the house is about |
 
 ## 2. What it weighs
 

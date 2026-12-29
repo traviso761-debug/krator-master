@@ -10,6 +10,7 @@ extends RefCounted
 ##   where the watchers sit. There is a coat there in one's own size: whoever puts it on is seen in the glasses from then on, and he is not oneself
 
 const Kit := preload("res://sanctum/sn_kit.gd")
+const Things := preload("res://sanctum/sn_things.gd")
 const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
 const People := preload("res://black_ninth/bn_people.gd")
@@ -652,7 +653,7 @@ static func _pockets(z: Node3D) -> void:
 			host.call("give", q[3], q[4])
 			host.call("sound", "cloth", z.transform * p, 0.5)
 			host.call("toast", q[5], q[6], 6.0)
-			return true, {"kind": "take", "reach": 1.35, "until": func() -> bool: return bool(st["got"])})
+			return true, {"kind": "take", "reach": 1.35, "only": true, "until": func() -> bool: return bool(st["got"])})
 
 
 ## the southern half of the last row, which can be let down: then one sees how they are made, and what a beggar has in his pocket
@@ -693,7 +694,9 @@ static func _last_row(z: Node3D) -> void:
 		host.call("give", "qud", 5)
 		host.call("sound", "coin", z.transform * bp, 0.5)
 		host.call("toast", "Five quds", "It is the beggar's. He has more in his pocket than anybody in the house, except the Purse.", 6.0)
-		return true, {"kind": "take", "reach": 1.8, "until": func() -> bool: return int(got["n"]) > 0 or float(st["e"]) < 0.98})
+		return true, {"kind": "take", "reach": 1.8, "box": [snappedf(bp.x - 0.2, 0.01), 0.9, snappedf(bp.z - 0.1, 0.01), snappedf(bp.x + 0.2, 0.01), 1.1, snappedf(bp.z + 0.1, 0.01)], "until": func() -> bool: return int(got["n"]) > 0 or float(st["e"]) < 0.98})
+	# (his coat alone, out of a row that comes down in one)
+	z.set_meta("lines", {Things.id_of({"prompt": "Look in the pocket", "p": W(bp.x + 0.32, 1.0, bp.z)}): func() -> Array: return [Things.piece_of(row, AABB(W(bp.x - 0.40, 0.0, bp.z - 0.28), W(0.80, 1.50, 0.56)))]})
 
 
 # ------------------------------------------------------------------ eight ways of walking

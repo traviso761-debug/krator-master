@@ -67,7 +67,7 @@ const LIES := [
 	["cure", 3.550, 0.850, -7.220, 0.0, "The label says *Regret*", 1],
 	["bane", 5.750, 0.850, -7.240, 0.0, "The label says *Appetite*", 1],
 	["unworn", -8.350, 0.004, -4.200, 25.0, "Swept into the corner with the dust", 1],
-	["quill", 1.350, 0.000, -1.700, 35.0, "This floor is swept nine times a day", 1],
+	["quill", 2.150, 0.000, -1.600, 35.0, "This floor is swept nine times a day", 1],      # (beside the disc, not on it: what turns is not a floor)
 ]
 
 
@@ -250,7 +250,7 @@ static func _walls(z: Node3D, k: Kit) -> void:
 	Way.panel(z, k, 8, func(q: Kit, side: int) -> void:
 		q.bx("n.white" if side == 0 else "n.tar", -0.47, 0.0, -0.02, 0.47, 2.088, 0.0, 0.0, "n"), {"prompt": "Push the wall", "deep": 1.06, "sub": "There is a hair's breadth of dark round it"})
 	# and the house's stair up from there, inside the east wall, to the table at the top
-	Way.build(z, k, 8, Callable(), {"dress": [["shoes", 0.75, -1.0]], "lamps": [0.9, 10.6]})
+	Way.build(z, k, 8, Callable(), {"dress": [["shoes", 0.75, -1.0]], "lamps": [0.9, 5.47, 10.6]})
 	# under the ceiling the band this country has under every ceiling and every eave, twigs laid end on; here nobody has dyed them. On it lies the plate that takes the beams
 	for j in 4:
 		k.push(k.at(Vector3.ZERO, j * PI * 0.5))

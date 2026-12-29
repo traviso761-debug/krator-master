@@ -104,6 +104,8 @@ const NOTES := [
 		"text": "They hang in the order in which they were believed. The first began a war, and the second ended it. The third is a recipe; the recipe was paid for best.\n\nAt the ninth nail the wood is paler. That one is in the Sultan's own cabinet. He shows it to people."},
 	{"kind": "look", "id": "slate", "name": "A slate", "say": "Look at the slate", "sub": "Two columns", "p": Vector3(9.3, 1.4, -4.6), "toward": Vector3(10.0, 1.45, -4.2), "reach": 1.7, "box": [9.94, 1.15, -4.55, 10.05, 1.75, -3.85],
 		"text": "*Left feet, 211. Right feet, 209.*\n\nThere is a bet on it. Neither of them can think how it has come about, and both of them have been up at night over it."},
+	{"kind": "look", "id": "rubbed", "name": "A pale line on the boards", "say": "Look at the boards", "sub": "Hip high, from the foot of the stair to the top", "p": Vector3(-11.75, 1.15, -7.8), "toward": Vector3(-11.59, 1.03, -7.8), "reach": 1.6, "box": [-11.72, 0.88, -8.95, -11.50, 1.20, -6.75],
+		"text": "Everywhere else they are tarred. It is forty years of left hands, and it goes all the way up.\n\nThere is no such line on the stone, where one's left hand would be coming down. I asked about that. Whoever comes down, they said, is carrying something."},
 ]
 const HINTS := {
 	"Turn the book-wheel": {"sub": "Eight desks, and each stays level", "name": "A book-wheel"},
@@ -166,7 +168,9 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "c.wool", "c.blank", {"tint": "e6ddc8", "gain": 1.05})
 	BnMats.variant(m, "n.felt", "n.feltt", {"tint": "b89c68", "gain": 1.05})                 # what lies on the long table. It was white
 	BnMats.variant(m, "f.boardk", "f.board2", {"tint": "54463a", "rough_mul": 0.55, "rough_add": 0.08})      # the same boards in a room where one goes in socks: walked, not polished
-	Tread.materials(m, {"col": W(0.092, 0.074, 0.053)})
+	Tread.materials(m)
+	for q: String in ["f.tread", "f.dust"]:      # (on brown boards the dust is brown too)
+		BnMats.variant(m, q, q + "2", {"col": W(0.092, 0.074, 0.053)})
 	m.call("add", "tea2", {"s": "sn_stone", "lib": "stone.obsidian", "tile": 1.0, "tint": "2c1408", "rough_mul": 0.4, "calm": 0.9, "nscale": 0.05})
 
 
@@ -204,11 +208,11 @@ static func _shell(z: Node3D, k: Kit) -> void:
 	_mat(k, "c.saf2", W(-6.95, 0.010, 6.95), PI * 0.25 + PI, 0.85, 1.70, 1.70)
 	_mat(k, "c.saf2", W(0.0, 0.010, 9.05), PI, 0.85, 1.70, 1.70)
 	# where feet go beside it, and where nobody sweeps
-	Tread.way(k, PackedVector2Array([V(DOOR, -10.4), V(DOOR, -8.2), V(-7.9, -6.6), V(-8.5, -5.9)]), 0.0, 0.95)
-	Tread.way(k, PackedVector2Array([V(-8.0, 6.2), V(-6.4, 7.8), V(-5.4, 9.2), V(1.0, 9.3), V(6.6, 9.1), V(8.6, 8.1), V(SX, 6.5)]), 0.0, 0.95)
-	Tread.way(k, PackedVector2Array([V(-8.0, -1.2), V(-5.6, -1.25), V(-2.5, -1.2)]), 0.0, 0.85)
+	Tread.way(k, PackedVector2Array([V(DOOR, -10.4), V(DOOR, -8.2), V(-7.9, -6.6), V(-8.5, -5.9)]), 0.0, 0.95, "f.tread2")
+	Tread.way(k, PackedVector2Array([V(-8.0, 6.2), V(-6.4, 7.8), V(-5.4, 9.2), V(1.0, 9.3), V(6.6, 9.1), V(8.6, 8.1), V(SX, 6.5)]), 0.0, 0.95, "f.tread2")
+	Tread.way(k, PackedVector2Array([V(-8.0, -1.2), V(-5.6, -1.25), V(-2.5, -1.2)]), 0.0, 0.85, "f.tread2")
 	for c: Array in [[-10.27, NICHE + 0.43, 1.0, 1.0], [10.27, -10.27, -1.0, 1.0], [10.27, 10.27, -1.0, -1.0], [-6.70, 10.27, 1.0, -1.0]]:
-		Tread.corner(k, V(c[0], c[1]), float(c[2]) * 1.3, float(c[3]) * 1.3, 0.0)
+		Tread.corner(k, V(c[0], c[1]), float(c[2]) * 1.3, float(c[3]) * 1.3, 0.0, "f.dust2")
 	var o := {"at": V(0, 0), "revkey": "n.tar"}
 	var d2: Dictionary = Way.door(2)
 	# north, with the way in; the block of the pillar's head; west, with the house's own panel; south, with the Reader and the beds; east
@@ -604,7 +608,7 @@ static func _table(z: Node3D, k: Kit) -> void:
 	k.band("n.ropek", rect(-TX + 0.105, float(TZ[0]) + 0.105, TX - 0.105, float(TZ[1]) - 0.105), rect(-TX + 0.110, float(TZ[0]) + 0.110, TX - 0.110, float(TZ[1]) - 0.110), TY + 0.0043)
 	for j in 17:
 		var r := 0.035 + 0.11 * pow(P.h1(j, 61), 2.0)
-		Tread.blot(k, V(lerpf(-0.62, 0.62, P.h1(j, 62)), lerpf(float(TZ[0]) + 0.3, float(TZ[1]) - 0.3, P.h1(j, 63))), r, TY + 0.0042 + 0.00002 * j, "f.ink")
+		Tread.blot(k, V(lerpf(-0.62, 0.62, P.h1(j, 62)), lerpf(float(TZ[0]) + 0.3, float(TZ[1]) - 0.3, P.h1(j, 63))), r, TY + 0.0042 + 0.00002 * j, "f.inkblot")
 	# eight places: a seat, a slope or a sheet, and each man's own tools; the ninth at the north end has only the seat, and it is new
 	for j in 8:
 		var s := -1.0 if j < 4 else 1.0

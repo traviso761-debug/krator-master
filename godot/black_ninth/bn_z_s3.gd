@@ -935,7 +935,7 @@ static func _purse(z: Node3D, k: Kit) -> void:
 	O.light_butter(k, W(-4.16, 0.775, 8.86), 0.0, 1.2)
 	z.call("spot", W(-4.52, 1.12, 10.08), W(-4.58, 1.62, 8.2), Color(1.0, 0.86, 0.66), 7.5, 4.8, 58.0, {"shadow": true, "casts": Kit.STANDS, "att": 0.35, "fog": 0.05, "spec": 0.0, "edge": 0.55, "bias": 0.02})
 	z.call("omni", W(-4.16, 1.15, 9.05), WARM, 0.55, 2.6, {"fog": 0.1, "spec": 0.1, "att": 1.0})
-	k.sol_box(x0, 0.45, 8.10, x1, 2.7, 8.24)      # (nobody goes in to him: not even between the two halves)
+	k.sol_box(x0, 0.45, 8.10, x1, 2.8, 8.24)      # (nobody goes in to him: not even between the two halves. He does, by the middle; the walk test knows this body by its size, `THROUGH`)
 	var host: Node = z.get("host")
 	z.call("use", W(-4.6, 1.55, 8.05), "Draw the veil aside", func(_c: Dictionary) -> bool:
 		host.call("sound", "cloth", z.transform * W(-4.6, 1.5, 8.2), 0.6)

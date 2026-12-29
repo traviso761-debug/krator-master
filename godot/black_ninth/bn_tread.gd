@@ -2,16 +2,18 @@ extends RefCounted
 ## WHERE FEET GO, AND WHERE THEY DO NOT (second draft; the critic's rubric, "ground"): a floor that is polished all over has never been walked on. A way of eighty
 ## centimetres takes the gloss off it, and dust lies in the corners. Laid over the floor that is there, three millimetres up, and nothing stands on it.
 ##   Tread.materials(m) in a builder's materials(); then Tread.way(k, [V(x, z), ...], 0.0) and Tread.corner(k, V(x, z), dx, dz, 0.0).
-## And what has been spilt, or has melted: Tread.blot(k, V(x, z), r, y, "f.ink" | "f.soot" | "f.damp" | "f.snow") and, along an edge, Tread.hem(k, inner, outer, y, key).
+## And what has been spilt, or has melted: Tread.blot(k, V(x, z), r, y, "f.inkblot" | "f.soot" | "f.damp" | "f.snow") and, along an edge, Tread.hem(k, inner, outer, y, key).
 
 const Kit := preload("res://sanctum/sn_kit.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 
 
-static func materials(m: Object, o := {}) -> void:
+## (one recipe for every zone. A zone that wants another way asks for it by another name, `BnMats.variant(m, "f.tread", "f.tread2", {"col": ..})`, and gives that name to way(): with
+## its words in here, whichever zone was loaded first had coloured the dust, the snow and the ink of the whole house)
+static func materials(m: Object) -> void:
 	for q: Array in [["f.tread", 0, 0.42], ["f.dust", 1, 0.34], ["f.damp", 2, 0.66, {"col": Vector3(0.0075, 0.0075, 0.0085), "rough": 0.10, "spec": 0.5, "edge": 0.62, "wob": 0.50}],
 			["f.snow", 2, 0.97, {"col": Vector3(0.62, 0.655, 0.70), "rough": 0.94, "spec": 0.2, "edge": 0.24, "wob": 1.15, "grain": 3.1}],
-			["f.ink", 2, 0.94, {"col": Vector3(0.0095, 0.0085, 0.013), "rough": 0.5, "spec": 0.3, "edge": 0.12, "wob": 0.9, "grain": 5.0}],
+			["f.inkblot", 2, 0.94, {"col": Vector3(0.0095, 0.0085, 0.013), "rough": 0.5, "spec": 0.3, "edge": 0.12, "wob": 0.9, "grain": 5.0}],
 			["f.soot", 2, 0.80, {"col": Vector3(0.008, 0.007, 0.006), "rough": 0.95, "edge": 0.75, "wob": 0.7, "grain": 2.0}]]:
 		if (m.get("added") as Dictionary).has(q[0]):
 			BnMats.again(m, q[0])
@@ -26,8 +28,6 @@ static func materials(m: Object, o := {}) -> void:
 			s.set_shader_parameter(p, more[p])
 		if q[0] == "f.snow":      # (it lies on the damp, not under it)
 			s.render_priority = 2
-		for p: String in o:
-			s.set_shader_parameter(p, o[p])
 		m.call("add", q[0], {"mat": s, "cast": false, "gi": Color(0, 0, 0)})
 
 

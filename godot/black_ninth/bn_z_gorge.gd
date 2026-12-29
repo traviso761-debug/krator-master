@@ -1051,7 +1051,7 @@ static func _road(z: Node3D, k: Kit) -> void:
 		zz += 3.0
 	keep_in(k, rt, 3.2, 0.2)
 	keep_in(k, lf, 3.2, 0.2)
-	keep_in(k, PackedVector3Array([lf[-1], rt[-1]]), 3.2, 0.3)
+	keep_in(k, PackedVector3Array([lf[-1], W(rt[-1].x, lf[-1].y, rt[-1].z)]), 3.2, 0.3)      # (from side to side, both ends as high: the walk test knows this one by its measures, and lets the house's own people through)
 	# a wall that was once along the right of it, and what is left of it farther up
 	_ruin(k, rt.slice(0, 5), 1.05, 360)
 	_ruin(k, rt.slice(6, 10), 0.62, 366)

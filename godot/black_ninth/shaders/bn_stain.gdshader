@@ -59,9 +59,10 @@ void fragment() {
 		a *= 1.0 - clean.w * exp(-dot(q, q));
 	}
 	vec3 c = col;
-	c *= 1.0 - foot * 0.94 * (1.0 - smoothstep(r0 - 0.02, r0 + 0.30, length(UV) + 0.05 * (fb(UV * 5.0) - 0.5)));
+	float dark = foot * (1.0 - smoothstep(r0 - 0.02, r0 + 0.32, length(UV) + 0.05 * (fb(UV * 5.0) - 0.5)));      // (no gloss in it, and nothing of the floor below: with
+	c *= 1.0 - 0.94 * dark;                                                                                           // either of them the foot of a vat had a pale rim instead of a dark one)
 	ALBEDO = c * mix(0.05, 1.0, salt);
-	ALPHA = clamp(a * k, 0.0, 1.0);
-	ROUGHNESS = mix(0.10, rough, salt);
-	SPECULAR = 0.4;
+	ALPHA = clamp(max(a * k, 0.97 * dark), 0.0, 1.0);
+	ROUGHNESS = mix(mix(0.10, rough, salt), 1.0, dark);
+	SPECULAR = 0.4 * (1.0 - dark);
 }

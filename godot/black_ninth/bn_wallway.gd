@@ -142,6 +142,15 @@ static func _stuffs(z: Node3D) -> void:
 	var m: RefCounted = z.get("mats")
 	BnMats.variant(m, "n.tar", "n.tarw", {"tile": 0.74, "nscale": 0.65, "loose": true})
 	BnMats.variant(m, "n.beam", "n.beamw", {"tile": 0.70, "nscale": 0.65, "loose": true})
+	BnMats.variant(m, "g.oil", "g.peep", {"energy": 0.42})      # (what comes through a hole as wide as an eye, on the stone across the way)
+	if (m.get("added") as Dictionary).has("f.hands"):
+		BnMats.again(m, "f.hands")
+		return
+	var s := ShaderMaterial.new()
+	s.shader = load("res://black_ninth/shaders/bn_tread.gdshader")
+	for q: Array in [["kind", 0], ["col", Vector3(0.165, 0.097, 0.051)], ["k", 0.92], ["rough", 0.44]]:
+		s.set_shader_parameter(q[0], q[1])
+	m.call("add", "f.hands", {"mat": s, "cast": false, "gi": Color(0, 0, 0)})
 
 
 static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
@@ -154,13 +163,14 @@ static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 	_walls(k, n, b, L, top)
 	_floors(k, n, b)
 	_timber(k, n, b, L)
+	_hands(k, n, b, L)
 	_cord(k, b, L)
 	for q: Array in o.get("dress", []):
 		_dress(k, q[0], q[1], q[2], floor_at(b, q[1]))
 	var host: Node = z.get("host")
 	var us: Array = o.get("lamps", [])
 	if us.is_empty():
-		us = [2.6, (b[1] as Vector2).x + 1.5, L - 2.0] if L > 12.0 else [2.0, L - 1.2]
+		us = _lamps(L, o.get("dress", []))
 	for u: float in us:
 		var y := floor_at(b, u)
 		k.push(k.at(W(HW - 0.02, y + 1.62, -u), -PI * 0.5))
@@ -174,6 +184,11 @@ static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 			z.call("lights_too", lamp, ["s%d" % (n - 1) if n > 2 else "kora"])
 		if n >= 7 and u == us[us.size() - 1]:
 			z.call("lights_too", lamp, ["s%d" % (n + 1)])
+	# and between every two of them a wick on the floor at the stone's foot: it shows the next step, and what sort of stone it is
+	for i in us.size() - 1:
+		var q := _tread(n, b, _bay((float(us[i]) + float(us[i + 1])) * 0.5, L, (o.get("dress", []) as Array).filter(func(d: Array) -> bool: return float(d[2]) > 0.0)))
+		O.light_butter(k, W(HW - 0.15, q.y, -q.x), 0.6 * i, 0.72)
+		z.call("omni", x * W(HW - 0.24, q.y + 0.30, -q.x), Color(1.0, 0.72, 0.42), 0.42, 2.9, {"shadow": false, "fog": 0.15, "spec": 0.10, "att": 1.0, "nogi": true})
 	for q: Dictionary in o.get("peep", []):
 		_peep(z, k, x, n, q)
 	k.pop()
@@ -188,8 +203,47 @@ static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 		k.pop()
 	if n != 8:
 		panel(z, k, n, face, o)
+	# the eye is used to the dark in there before the foot is on the second step: what no lamp reaches is grey and not black
+	var h: PackedVector2Array = BnPlan.hollow(n)
+	var r := Rect2(h[0], Vector2.ZERO)
+	for p: Vector2 in h:
+		r = r.expand(p)
+	z.set_meta("lane", [{"box": AABB(W(r.position.x, -0.5, r.position.y), W(r.size.x, top + HEAD + 0.6, r.size.y)), "exp": 1.0, "eye": 1.15, "fog": 4.0, "gif": 0.12, "amb": 0.34, "ambc": Color(0.42, 0.50, 0.72), "sky": false, "pane": false}])
 	if host == null:
 		push_warning("wallway without a host")
+
+
+## four small lamps a storey, each in the middle of a bay and never in a coat, so that from every one of them one sees the next. (There were three, eleven metres apart: whoever
+## came up here without knowing the way stood in the dark between two of them)
+static func _lamps(L: float, dress: Array) -> Array:
+	var bays := int(floorf((L - 1.0 - 2.23) / 1.62))
+	var hung := dress.filter(func(q: Array) -> bool: return float(q[2]) > 0.0 and str(q[0]) in ["cloaks", "ropes", "faces", "ladder"])
+	return range(4).map(func(i: int) -> float: return _bay(2.23 + 1.62 * roundi(i * bays / 3.0), L, hung))
+
+
+## the middle of the bay nearest to u in which nothing of `there` ([what, how far along, ..]) is in the way
+static func _bay(u: float, L: float, there: Array) -> float:
+	var bays := int(floorf((L - 1.0 - 2.23) / 1.62))
+	var j := roundi((u - 2.23) / 1.62)
+	for d: int in [0, -1, 1, -2, 2]:
+		var v := 2.23 + 1.62 * clampi(j + d, 0, bays)
+		if not there.any(func(q: Array) -> bool: return absf(float(q[1]) - v) < 0.78):
+			return v
+	return 2.23 + 1.62 * j
+
+
+## the tread that is there: [the middle of it along the lane, its top]
+static func _tread(n: int, b: Array, u: float) -> Vector2:
+	for i in b.size() - 1:
+		var p: Vector2 = b[i]
+		var q: Vector2 = b[i + 1]
+		if u <= q.x:
+			if absf(p.y - q.y) < 0.001:
+				return V(u, p.y)
+			var run: float = LANES[n]["run"]
+			var j := floorf((u - p.x) / run)
+			return V(p.x + run * (j + 0.5), p.y + rise(n) / steps(n) * (j + 1.0))
+	return V(u, (b[b.size() - 1] as Vector2).y)
 
 
 ## the way from the lane into the room, and the panel in it
@@ -294,6 +348,34 @@ static func _along(k: Kit, key: String, x: float, t: float, from: float, L: floa
 		u = v
 
 
+## going up one has the rooms on one's left hand, and there, at the height of the hip, a hundred left hands have rubbed the tar off the boards in forty years: a pale line from
+## the foot of the stair to its head, which is what one follows where the lamps leave off
+static func _hands(k: Kit, n: int, b: Array, L: float) -> void:
+	var cuts: Array = doors(n).map(func(c: float) -> Vector2: return V(c - 0.66, c + 0.66))
+	cuts.append(V(L - 0.12, L + 1.0))
+	cuts.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.x < q.x)
+	var u0 := 1.42 if n > 2 else 0.12
+	for c: Vector2 in cuts:
+		var u1 := minf(c.x, L - 0.12)
+		if u1 - u0 > 0.5:
+			var us: Array = b.map(func(p: Vector2) -> float: return p.x).filter(func(u: float) -> bool: return u > u0 + 0.05 and u < u1 - 0.05)
+			for j in int(ceil((u1 - u0) / 0.4)) + 1:
+				us.append(minf(u0 + 0.4 * j, u1))
+			us.sort()
+			var q := k.buf("f.hands")
+			var i0 := q.v.size()
+			for u: float in us:
+				for e: float in [-1.0, 1.0]:
+					q.v.append(k.xf * W(-HW + 0.0035, floor_at(b, u) + 1.03 + 0.105 * e, -u))
+					q.n.append((k.xf.basis * Vector3.RIGHT).normalized())
+					q.t.append_array(PackedFloat32Array([0.0, 0.0, 1.0, 1.0]))
+					q.u.append(V(e, minf(u - u0, u1 - u)))
+			for j in us.size() - 1:
+				var i := i0 + j * 2
+				q.i.append_array(PackedInt32Array([i, i + 3, i + 2, i, i + 1, i + 3]))
+		u0 = maxf(u0, c.y)
+
+
 static func _floors(k: Kit, n: int, b: Array) -> void:
 	var m := steps(n)
 	var r := rise(n) / m
@@ -311,7 +393,7 @@ static func _floors(k: Kit, n: int, b: Array) -> void:
 				k.sol_floor(PackedVector2Array([V(-HW - 0.2, -1.3), V(-HW, -1.3), V(-HW, 0), V(-HW - 0.2, 0)]), 0.0, 0.3)
 		else:
 			var s := a if i == 1 and a > 0 else m - a
-			k.stair("n.beamw", 0.0, p.y, -p.x, 2.0 * HW, r, run, s)
+			k.stair("n.beamw", 0.0, p.y, -p.x, 2.0 * HW, r, run, s, {"nose": "n.bone"})      # (a rib of bone along every edge: it takes what light there is)
 			for j in s:
 				k.bx("n.felt", -0.34, p.y + r * (j + 1), -p.x - run * (j + 1) + 0.01, 0.34, p.y + r * (j + 1) + 0.010, -p.x - run * j + 0.012, 0.004, "b")
 
@@ -375,8 +457,41 @@ static func _peep(z: Node3D, k: Kit, x: Transform3D, n: int, q: Dictionary) -> v
 		k.lathe_z(str(q.get("light", "g.oil")), W(s * 0.042, 0, 0.0365), 0.012, 0.006, 12)
 	k.bx("n.hide", -0.15, 0.055, 0.027, 0.15, 0.085, 0.052, 0.008, "n")
 	k.pop()
+	# the room's light comes in through them, two threads of it across the way, and on the stone it is two coins. One walks through them
+	for s: float in [-1.0, 1.0]:
+		_ray(z, x * W(-HW + 0.04, y, -u - s * 0.042), x * W(HW - 0.004, y - 0.012, -u - s * 0.047), int(n * 2 + s))
+		k.push(k.at(W(HW - 0.003, y - 0.012, -u - s * 0.047), -PI * 0.5))
+		k.lathe_z("g.peep", W(0, 0, 0.0), 0.017, 0.002, 14)
+		k.pop()
 	var bx := x * AABB(W(-HW - 0.05, y - 0.15, -u - 0.19), W(0.14, 0.27, 0.38))
 	z.call("lean", x * W(-HW + 0.06, y, -u), q["eye"], q["at"], "Put your eyes to the holes", str(q.get("sub", "The leather is worn, and warm")), q["title"], q["text"], {"reach": 1.6, "box": [bx.position.x, bx.position.y, bx.position.z, bx.end.x, bx.end.y, bx.end.z]})
+
+
+## a thread of light in dusty air, from a to b (the zone's axes)
+static func _ray(z: Node3D, a: Vector3, b: Vector3, own: int) -> void:
+	if not KFxSwitch.on("sn_shafts"):
+		return
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = PackedVector3Array([W(-1, 0, 0), W(1, 0, 0), W(1, 1, 0), W(-1, 1, 0)])
+	arr[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://black_ninth/shaders/bn_ray.gdshader")
+	for q: Array in [["hue", Vector3(0.24, 0.135, 0.055)], ["own", float(own)], ["wide", 0.030], ["core", 0.0042]]:
+		m.set_shader_parameter(q[0], q[1])
+	var mi := MeshInstance3D.new()
+	mi.name = "PeepRay%d" % own
+	mi.mesh = am
+	mi.material_override = m
+	mi.layers = z.call("layers")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.visibility_range_end = 30.0
+	var d := b - a
+	mi.transform = Transform3D(Basis(d.normalized().cross(Vector3.UP).normalized() * 0.05, d, Vector3.UP * 0.05), a)
+	z.add_child(mi)
 
 
 ## what hangs and stands along it

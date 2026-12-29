@@ -275,6 +275,13 @@ func _courts() -> void:
 	way("court", 0.0, [["lo.h1", 16.4, 9.8], ["lo.h2", 20.2, 13.7]], 1.0, false)
 	for q: Array in [["lo.sw", "lo.swc"], ["lo.w3", "lo.wy"], ["lo.wz", "lo.swc"], ["lo.se", "lo.see"], ["lo.e3", "lo.see"], ["lo.e1", "lo.h1"], ["lo.ne", "lo.h1"], ["lo.h1", "lo.h2"], ["lo.h2", "lo.e1"], ["lo.h2", "lo.e2"]]:
 		link(q[0], q[1])
+	# before the noses of the six that are led to the muster (one comes in to each from the front, along his flank); and behind the smugglers' four, whose tails are to the yard
+	for j in 6:
+		nd("court", "lo.p%d" % j, -35.5 + 3.3 * j, 0.0, 26.5, "", 0.4)
+	for q: Array in [["lo.swc", "lo.p0"], ["lo.swc", "lo.p1"], ["lo.p1", "lo.p2"], ["lo.p2", "lo.p3"], ["lo.p3", "lo.sw"], ["lo.sw", "lo.p4"], ["lo.p4", "lo.p5"]]:
+		link(q[0], q[1])
+	way("court", 0.0, [["lo.u1", 12.8, 8.2], ["lo.u0", 8.4, 7.3]], 0.4)
+	link("lo.u1", "lo.h1")
 	way("court", 0.0, [["lo.sm", -12.4, 26.4], ["lo.sn", 11.8, 28.6]], 1.0, false)
 	for q: Array in [["lo.m", "lo.w1"], ["lo.m", "lo.e1"], ["lo.w1", "lo.n1"], ["lo.nw", "lo.w2"], ["lo.e1", "lo.ne"], ["lo.ne3", "lo.e2"], ["lo.w2", "lo.sw"], ["lo.e2", "lo.se"], ["lo.sw", "lo.sm"], ["lo.se", "lo.sn"], ["lo.s", "lo.sn"], ["lo.w1", "lo.sm"], ["lo.e1", "lo.sn"]]:
 		link(q[0], q[1])
@@ -346,7 +353,7 @@ func _courts() -> void:
 		spt("low.muster", "ride%d" % j, V3(x + 1.02, 0, 11.3 if n else 22.5), PI + 0.9 if n else -0.9, "saddle", {"node": "lo.w1" if j < 4 else ("lo.w2" if j < 8 else "lo.w3")})
 		posts.append({"id": "horse%d" % j, "kind": "horse", "at": at("court", V3(x, 0, 11.65 if n else 22.15)), "yaw": PI if n else 0.0, "zone": "court"})
 	for j in 6:      # the led ones wait along the south wall
-		spt("low.muster", "pack%d" % j, V3(-36.4 + 3.3 * j + 0.9, 0, 28.6), PI, "saddle", {"node": "lo.swc" if j < 3 else "lo.sw"})
+		spt("low.muster", "pack%d" % j, V3(-36.4 + 3.3 * j + 0.9, 0, 28.6), PI, "saddle", {"node": "lo.p%d" % j})
 		posts.append({"id": "pack%d" % j, "kind": "mule", "at": at("court", V3(-36.4 + 3.3 * j, 0, 28.9)), "yaw": PI, "zone": "court"})
 	for j in 6:
 		spt("low.muster", "see%d" % j, V3(-6.4 - 0.9 * (j % 3), 0, 16.7 + 0.8 * float(j / 3)), -PI * 0.5, "watch", {"node": "lo.w1"})
@@ -370,7 +377,7 @@ func _courts() -> void:
 	room("low.unload", "the foot of the store", "court", "lo.ne")
 	for j in 9:
 		var c: Array = [[14.1, 4.1, 2.6], [7.3, 5.2, 0.9], [9.6, 5.7, 2.9], [11.7, 6.2, 2.8], [15.4, 3.4, 3.6], [20.3, 3.3, 3.1], [22.9, 6.0, -2.4], [18.6, 4.9, 2.6], [13.9, 6.7, 2.9]][j]
-		spt("low.unload", "smug%d" % j, V3(c[0], 0, c[1]), c[2], "lift" if j else "talk", {"node": "lo.ne"})
+		spt("low.unload", "smug%d" % j, V3(c[0], 0, c[1]), c[2], "lift" if j else "talk", {"node": ["lo.ne", "lo.u0", "lo.u0", "lo.u1", "lo.ne", "lo.ne", "lo.ne", "lo.ne", "lo.u1"][j]})
 	for j in SMUG_AT.size():
 		var q: Array = SMUG_AT[j]
 		posts.append({"id": "smug%d" % j, "kind": "mule", "at": at("court", V3(q[0], 0, q[1])), "yaw": PI - deg_to_rad(q[2]), "zone": "court"})

@@ -172,7 +172,9 @@ static func _arm(kind: String, s: float, c: Array) -> PackedVector3Array:
 			if s > 0.0:      # on his belt
 				elbow = W(x0 + 0.120, 1.130, -0.030)
 				hand = W(x0 + 0.010, 1.015, f - 0.010)
-		"lord", "sultan":      # on both hips
+		"sultan":      # laid on his belly; and outside the coat all the way, for he is wider than his shoulders
+			return PackedVector3Array([W(s * 0.330, 1.372, 0.0), W(s * 0.440, 1.340, 0.010), W(s * 0.560, 1.255, 0.035), W(s * 0.668, 1.150, 0.150), W(s * 0.565, 1.160, 0.340), W(s * 0.300, 1.225, 0.500)])
+		"lord":      # on both hips
 			elbow = W(s * (x0 + 0.130), 1.110, -0.030)
 			hand = W(s * float(c[4]) * 0.86, 0.985, f * 0.62)
 		"clerk":
@@ -253,7 +255,7 @@ static func coat(k: Kit, kind: String, p := 0, fine := 0, hung := true) -> Strin
 		var r1: float = c[13]
 		var pts := _arm(kind, s, c)
 		var cloth := key if kind != "fool" or s > 0.0 else str(pl[1])
-		q.tube(cloth, pts, [0.044, 0.070, 0.074, lerpf(0.070, r1, 0.5), r1] if pts.size() == 5 else [0.044, 0.070, 0.074, 0.070, lerpf(0.066, r1, 0.4), r1], seg)
+		q.tube(cloth, pts, [0.044, 0.070, 0.074, lerpf(0.070, r1, 0.5), r1] if pts.size() == 5 else ([0.044, 0.070, 0.074, 0.070, lerpf(0.066, r1, 0.4), r1] if kind != "sultan" else [0.055, 0.092, 0.110, 0.118, 0.138, r1]), seg)
 		var e := pts[pts.size() - 1]
 		var d := (e - pts[pts.size() - 2]).normalized()
 		q.tube(bind, PackedVector3Array([e - d * 0.050, e + d * 0.003]), [r1 + 0.004, r1 + 0.006], seg)      # (the cuff; and far up in it, the lining)
@@ -266,14 +268,14 @@ static func coat(k: Kit, kind: String, p := 0, fine := 0, hung := true) -> Strin
 			var row := PackedVector3Array()
 			for j in n + 1:
 				var a := TAU * j / n
-				var y := float(c[3]) + 0.115 - 0.23 * t - 0.055 * (1.0 + cos(a)) + 0.012 * sin(a * 3.0 + t * 5.0)
+				var y := float(c[3]) + 0.080 - 0.23 * t - 0.055 * (1.0 + cos(a)) + 0.012 * sin(a * 3.0 + t * 5.0)
 				var g := _ring(c, y)
 				var out := 0.016 + 0.020 * sin(PI * t) + 0.012 * absf(sin(PI * t * 4.0 + 0.35 * sin(a * 2.0)))
 				row.append(W(sin(a) * (g.x + out), y, cos(a) * (g.y + out) + g.z))
 			rows.append(row)
 		q.sheet(pl[1], rows, true, -1.0)
-		var g := _ring(c, float(c[3]) - 0.12)
-		var kn := W(-0.13, float(c[3]) - 0.105, g.y * 0.97 + g.z + 0.055)
+		var g := _ring(c, float(c[3]) - 0.155)
+		var kn := W(-0.13, float(c[3]) - 0.140, g.y * 0.97 + g.z + 0.055)
 		q.ball(pl[1], kn, 0.052, 12)
 		q.ball(pl[1], kn + W(0.048, 0.022, -0.012), 0.036, 10)
 		for s: float in [-1.0, 1.0]:
@@ -397,7 +399,8 @@ static func call_more(q: Kit, kind: String, c: Array, pl: Array, fine: int) -> v
 					var a := PI * j / 4.0
 					q.tube(pl[2], PackedVector3Array([p + W(cos(a) * r, sin(a) * r, 0.030), p + W(-cos(a) * r, -sin(a) * r, 0.030)]), 0.0038, 4)
 		"lord", "sultan":      # a fur as wide as a yoke, a chain with a plate
-			q.tube("c.fur", Kit.bend(PackedVector3Array([front.call(0.80, 0.15) + W(0, 0, 0.012), front.call(1.14, 0.12) + W(0, 0, 0.018), W(0.16, 1.42, 0.05), W(0, 1.49, -0.085), W(-0.16, 1.42, 0.05), front.call(1.14, -0.12) + W(0, 0, 0.018), front.call(0.80, -0.15) + W(0, 0, 0.012)]), 0.08, 3), 0.045, seg)
+			var low := 0.80 if kind == "lord" else 0.945      # (the sultan's goes under his sash)
+			q.tube("c.fur", Kit.bend(PackedVector3Array([front.call(low, 0.15) + W(0, 0, 0.012 if kind == "lord" else -0.010), front.call(1.14, 0.12) + W(0, 0, 0.018), W(0.16, 1.42, 0.05), W(0, 1.49, -0.085), W(-0.16, 1.42, 0.05), front.call(1.14, -0.12) + W(0, 0, 0.018), front.call(low, -0.15) + W(0, 0, 0.012 if kind == "lord" else -0.010)]), 0.08, 3), 0.045, seg)
 			q.tube("n.gilt", Kit.bend(PackedVector3Array([W(-0.12, 1.43, 0.085), front.call(1.18, 0.0) + W(0, 0, 0.05), W(0.12, 1.43, 0.085)]), 0.12, 4), 0.0075, 5)
 			q.push(q.at(front.call(1.17, 0.0) + W(0, 0, 0.055)))
 			q.lathe_z("n.gilt", Vector3.ZERO, 0.042, 0.010, 12)
@@ -756,11 +759,11 @@ static func person(k: Kit, i: int, xf: Transform3D, o := {}) -> void:
 	if not bool(o.get("bare", false)):
 		var v: int = 0 if kind in ["lady", "bride", "widow", "child"] else (3 if kind in ["sultan", "judge", "cook"] else [1, 2, 3, 1, 0][int(h1(i, 5) * 4.99)])
 		var sway := Basis(Vector3.UP, 0.22 * (h1(i, 7) - 0.5)) * Basis(Vector3.RIGHT, 0.10 * (h1(i, 8) - 0.35)) if hung else Basis.IDENTITY
-		var c := W(0, 1.90, 0.0)
-		var big := 1.35 if kind == "sultan" else 1.0      # (his head is as his coat is)
+		var big := 1.35 if kind == "sultan" else 1.0      # (his head is as his coat is; and it grows from where the hat sits, or the hat hangs in the air over it)
+		var c := W(0, 1.90 if big == 1.0 else 1.688, 0.0)
 		k.put(face(k, v, fine, hung), at * Transform3D(sway.scaled(Vector3.ONE * big), c - sway * (c * big)))
 	if bool(o.get("hat", true)) or kind == "widow":
-		k.put(hat(k, kind, p), at if kind != "sultan" else at * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.45), W(0, -1.688 * 0.45 + 0.02, 0)))
+		k.put(hat(k, kind, p), at if kind != "sultan" else at * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.45), W(0, -1.688 * 0.45 - 0.012, 0)))
 
 
 ## the turntable: one of each, and one of each from behind

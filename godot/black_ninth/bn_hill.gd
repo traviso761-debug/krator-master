@@ -30,11 +30,11 @@ static func h1(i: int, s := 0) -> float:
 	return P.h1(i, s)
 
 
-## what grows in the cold and the dry, and what lies about (for the gorge as well). Dry grass is straw, as pale as the soil it stands in or paler; a third as pale, each tuft
-## was a hole in the hill
+## what grows in the cold and the dry, and what lies about (for the gorge as well). Dry grass is straw, as pale as the soil it stands in: a third as
+## pale, each tuft was a hole in the hill, and half as pale again it was an artichoke
 static func stuffs(m: RefCounted) -> void:
-	for row: Array in [["hl.ichu", "ichu", 1.0, 3, 0.0, "978e79", 0.7, 0.7], ["hl.gold", "grass.dry", 1.0, 3, 0.0, "b6c0b0", 0.7, 0.75], ["hl.feather", "stipa", 1.0, 3, 0.0, "999481", 0.7, 0.6],
-			["hl.salt", "saltbush", 1.0, 3, 0.0, "a0a59e", 0.5, 0.6], ["hl.thorn", "tumble", 1.0, 3, 0.0, "8f8982", 0.4, 0.6], ["hl.pine", "krummholz", 0.0, 1, 0.0, "7c8478", 0.3, 0.7], ["hl.yak", "beard", 2.0, 3, 0.0, "100e10", 0.3, 0.0]]:
+	for row: Array in [["hl.ichu", "ichu", 1.0, 3, 0.0, "7f7765", 0.7, 0.85], ["hl.gold", "grass.dry", 1.0, 3, 0.0, "99a294", 0.7, 0.9], ["hl.feather", "stipa", 1.0, 3, 0.0, "807c6c", 0.7, 0.75],
+			["hl.salt", "saltbush", 1.0, 3, 0.0, "868a84", 0.5, 0.75], ["hl.thorn", "tumble", 1.0, 3, 0.0, "78736d", 0.4, 0.75], ["hl.pine", "krummholz", 0.0, 1, 0.0, "7c8478", 0.3, 0.7], ["hl.yak", "beard", 2.0, 3, 0.0, "100e10", 0.3, 0.0]]:
 		if (m.get("added") as Dictionary).has(row[0]):
 			BnMats.again(m, row[0])
 		else:

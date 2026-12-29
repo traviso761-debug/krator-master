@@ -104,8 +104,6 @@ const NOTES := [
 		"text": "They come soon after six, when the sun finds the notch in the hills, and they stay for half an hour. Crimson is on top.\n\nAbove the crimson there is nothing. He holds his hand there. He made me do it too, the first year. It is black, and it is warm. That is all they teach in this house, and it is the only part of it that I have tested."},
 	{"kind": "look", "id": "cuts", "name": "The last rail", "say": "Look at the rail", "sub": "Somebody has cut into it, in eights", "p": Vector3(0.25, 7.42, 10.55), "toward": Vector3(0.1, 7.42, 10.7), "reach": 1.5, "box": [-0.60, 7.40, 10.63, 0.60, 7.462, 10.73],
 		"text": "Eighty-six. There are as many empty places in the wall downstairs (my *No. 87*).\n\nI have never seen anybody cut one. There are never any chips under it, either."},
-	{"kind": "look", "id": "below", "name": "The upper court", "say": "Look down", "sub": "Seventy metres. The rail has been tried", "p": Vector3(-0.30, 7.55, 10.45), "toward": Vector3(-0.5, 6.3, 13.8), "reach": 1.2, "view": true, "box": [-2.2, 1.5, 11.2, 1.4, 7.3, 14.0],
-		"text": "It is a wheel. Whoever crosses the yard goes over it twice a day and takes it for paving.\n\nSomebody sweeps it before anybody is up, from the left to the right, once for each of us. One would have to stand here to see what he is doing, and nobody has ever told me that he had."},
 	{"kind": "look", "id": "bench", "name": "A bench", "say": "Look at the bench", "sub": "Two places are worn in it", "p": Vector3(-1.5, 7.6, -1.6), "reach": 1.7, "box": [-2.65, 6.49, -2.65, -0.95, 7.1, -0.95],
 		"text": "He brings me up here once a year, on the day I came. We look at the morning. Neither of us says anything about it.\n\nIt is one hundred and four steps down to the gate from the yard, and it has never been locked. I should have liked to write that somewhere."},
 ]
@@ -130,6 +128,7 @@ const HINTS := {
 	"Hold a hand above the crimson": {"name": "A black board", "sub": "There is nothing there"},
 	"Take out a pin": {"name": "One of forty", "sub": "The under-cook at Gihon, by the thread on it"},
 	"Read the last page": {"name": "The Left-hand Book", "sub": "The ink is wet"},
+	"Look down": {"name": "The way you came", "sub": "Seventy metres. The rail has been tried", "view": true, "box": [-2.2, 1.5, 11.2, 1.4, 7.3, 14.0]},
 }
 const LIES := [
 	["unworn", 2.620, 0.750, -5.020, 20.0, "On the shelf over his bed, by itself", 1],
@@ -1497,6 +1496,10 @@ static func _crown(z: Node3D, k: Kit) -> void:
 		k.put(col, k.at(W(cos(c) * 3.08, y, sin(c) * 3.08), -c))
 		k.sol_cyl(W(cos(c) * 3.08, y, sin(c) * 3.08), 0.20, 2.6 + UP)
 	outside(k)
+	# at its end one leans out over the last rail: the whole way one has come lies under one's chin, and nobody but a bird would see it over the rail
+	z.call("lean", W(-0.30, 7.55, 10.45), W(0.0, y + 1.45, STAGE + 0.36), W(0.0, y + 1.45 - 40.0, STAGE + 0.36 + 40.0), "Look down", "Seventy metres. The rail has been tried", "The way you came",
+		"The road, the stair between the eight, the gate, both courts.\n\nWhat the upper court is paved with is a wheel. Whoever crosses the yard goes over it twice a day and takes it for paving. Somebody sweeps it before anybody is up, from the left to the right, once for each of us. One would have to stand here to see what he is doing, and nobody has ever told me that he had.",
+		{"reach": 1.2, "toward": W(-0.5, 6.3, 13.8)})
 	# whoever is out on the boards stays on them, and whoever comes up the ladder does not go for a walk on the roof (one jumps higher than a rail)
 	for s: float in [-1.0, 1.0]:
 		k.sol_box(minf(s * WIDE, s * (WIDE + 0.12)), y, 2.86, maxf(s * WIDE, s * (WIDE + 0.12)), y + 2.6, STAGE + 0.1)
