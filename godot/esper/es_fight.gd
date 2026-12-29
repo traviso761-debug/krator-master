@@ -101,6 +101,8 @@ func step(dt: float) -> void:
 		_get_up("es.cit.")                       # the all-clear: the lancers who fell are on their feet
 	forming = st == "fight" and not active
 	if st != "fight":
+		if active:
+			_release_all()                       # (rolled after all, nobody watching: its people and the clock are the sim's again)
 		return
 	# (the raiders are still running in from their camels)
 	if not active and float(sim.get("clock_min")) < float(raid["t_contact"]) - 0.15:

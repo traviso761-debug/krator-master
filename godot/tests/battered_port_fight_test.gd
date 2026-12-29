@@ -22,6 +22,8 @@ var saw_fight := false
 var saw_active := false
 var guards := 0
 var boarders := 0
+var t_first := -1.0
+var ended_early := false
 
 
 func ok(name: String, good: bool, detail: String = "") -> void:
@@ -185,6 +187,9 @@ func _process(dt: float) -> bool:
 			saw_fight = true
 		if fight != null and bool(fight.get("active")):
 			saw_active = true
+			if t_first < 0.0:
+				t_first = float(raid["t_end"])
+			ended_early = ended_early or float(sim.get("clock_min")) >= float(raid["t_end"])
 			guards = maxi(guards, int(fight.get("enlisted_lancers")))
 			boarders = maxi(boarders, int(fight.get("enlisted_raiders")))
 		if raid.is_empty() or str(raid["state"]) in ["contact", "over"]:
@@ -194,6 +199,9 @@ func _process(dt: float) -> bool:
 			var rep: Dictionary = sim.call("get_ledger_report")
 			ok("the town's books still close", bool(rep["ok"]))
 			ok("the clock is let go again", is_inf(float(sim.call("clock_cap"))))
+			ok("nobody is held by the fight any more", fight != null and not bool(fight.get("active")) and (fight.get("bodies") as Dictionary).is_empty())
+			ok("the raid's end stayed ahead of the clock while it was fought", saw_active and not ended_early,
+				"its first end %.1f, the fight's %.1f" % [t_first, float(sim.get("clock_min"))])
 			_end()
 			return true
 		if t_real > 520.0:

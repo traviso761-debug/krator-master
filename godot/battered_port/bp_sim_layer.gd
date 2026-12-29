@@ -3815,6 +3815,21 @@ func _strike() -> void:
 	raid_struck.emit(raid)
 
 
+## a raid lasts as long as the fight for it: 20 game minutes are 60 real seconds at 1x, and a fight may take 150 (es_fight.gd
+## TIMEOUT_S). While it goes on, the raid's end, the all-clear and the way home move on ahead of the clock, and with them the
+## tasks of those who fight, hold the line or shelter
+func _hold_raid() -> void:
+	if fight == null or not bool(fight.get("active")) or not _frames_live() or clock_min < float(raid["t_end"]) - 2.0:
+		return
+	var by: float = clock_min + 5.0 - float(raid["t_end"])
+	for k: String in ["t_end", "t_clear", "t_gone"]:
+		raid[k] = float(raid[k]) + by
+	for c_v: Variant in citizens:
+		var c: Dictionary = c_v
+		if str(c["act"]) in ["SALLY", "DEFEND", "SHELTER"]:
+			c["task_end"] = float(c["task_end"]) + by
+
+
 func _tick_raid() -> void:
 	if band.is_empty() or raid.is_empty():
 		return
@@ -3838,6 +3853,8 @@ func _tick_raid() -> void:
 			_strike()
 			raid["state"] = "contact"
 			st = "contact"
+	if st == "fight":
+		_hold_raid()
 	if st == "fight" and (not _frames_live() or clock_min >= float(raid["t_end"])):
 		fight_abort()
 		st = "contact"
