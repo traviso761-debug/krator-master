@@ -4,7 +4,7 @@ The gate measures the open Xanadu sphere (`xanadu_open.tscn`) at five stops (cit
 door_transition, meadow), each at three hours (12:00, 16:20, 22:00), and passes at 50 fps or more (frame-time p50) at every
 one. Run it on the RTX lane, never headless:
 
-    python tools/harness.py lock --lane rtx -- <godot> --path godot --script res://tests/xanadu_open_perf.gd -- --drawn --out=<dir>
+    python tools/harness.py lock --lane rtx --desc "xanadu: frame times" -- <godot> --path godot --script res://tests/xanadu_open_perf.gd -- --drawn --out=<dir>
 
 ## The jump settle (a test-only artifact of teleporting)
 
@@ -37,8 +37,8 @@ its warm-up. `--jump-settle=<s>` changes it; `--jump-settle=0` shows the stall. 
 What `--soils` brings (`openworld/xanadu-sphere/PLAN-TERRAIN-ROLLOUT.md`) is off by default until it has been timed on the owner's laptop. The
 gate takes the switch as the game does: the same two stops in the open country, once with it and once without (the quotes are for PowerShell):
 
-    python tools/harness.py lock --priority --lane rtx '--' godot --path godot --resolution 1920x1080 --script res://tests/xanadu_open_perf.gd '--' --drawn --soils --hours=12 '--only=meadow,forest_edge' '--out=shots/perf_soils'
-    python tools/harness.py lock --priority --lane rtx '--' godot --path godot --resolution 1920x1080 --script res://tests/xanadu_open_perf.gd '--' --drawn --hours=12 '--only=meadow,forest_edge' '--out=shots/perf_old'
+    python tools/harness.py lock --priority --lane rtx --desc "ground with soils" '--' godot --path godot --resolution 1920x1080 --script res://tests/xanadu_open_perf.gd '--' --drawn --soils --hours=12 '--only=meadow,forest_edge' '--out=shots/perf_soils'
+    python tools/harness.py lock --priority --lane rtx --desc "ground without soils" '--' godot --path godot --resolution 1920x1080 --script res://tests/xanadu_open_perf.gd '--' --drawn --hours=12 '--only=meadow,forest_edge' '--out=shots/perf_old'
 
 The first run after an update takes some minutes longer: the plants' library is built and the trees' far stand-ins are painted again. The gate
 waits for that ("waiting for the plants' library").

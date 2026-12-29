@@ -335,7 +335,10 @@ What the joined tree showed and no branch had written down. "`main` too" means t
   2026-12-29), once both are finished: the house stands on 28 files of the monastery's branch.
 - **Delete the folded branches from GitHub**: 63 now (`SWEEP-2026-12-28.md` section 9 has the two lines; a cloud session may not), and the six that still have a
   pull request (41, 51, 58, 61, 63, 65) when this branch is in `main`.
-- **The owner's 26 review comments** on outfits, grips and capes (`core/charactermodels/data/comments.json`) are open, all of them.
+- **The owner's 26 review comments** on outfits, grips and capes (`core/charactermodels/data/comments.json`): most were mended on 14 December
+  (`core/charactermodels/KNOWN_ISSUES.md`, "Open after the outfit review of 2026-12-14"), and the list was never emptied. Nothing is on record for Yuri's
+  and Zeni's capes nor for one half of four others. `HANDOFF-GEMINI-AFTER-FOLD-2026-12-29.md`, job 3, has all 26 and the commands that shoot them; the
+  owner closes them.
 - **People, close to the camera.** At the end of getting up a hem jumps up to 29 cm; a long tunic flicks across the raised knee as a
   woman kneels to mend something (36 cm in one frame); now and then a sack hangs low as a porter sets off, and one over the shoulder
   lies 8 to 13 cm in the trunk; a woman held in a cage sits 2.4 cm in its floor (`ground_sitters_test`). Laying a lap costs a seated
@@ -343,7 +346,8 @@ What the joined tree showed and no branch had written down. "`main` too" means t
 - **Skywatch: 18 of its 562 standing places lie in a table, a bench or a basin's edge** (`main` too): `sw_summit_observatory` 0 to 2,
   `sw_ceremonial_sanctuary` 3, `sw_chief_astronomer_office` 1 and 2, `sw_hillside_porter_lodge` 0 and 1, `sw_hillside_artisan_ateliers` 1,
   `sw_east_scribe_terrace` 0 and 1, `sw_historian_telegraph_atelier` 0 and 1, `sw_mesa_provisions_cellar` 0 and 1, `sw_stepwell_kund` 0 and
-  1, `sw_optics_smithy` 1. Move them in the places' `spots`, as the freight vault's two were.
+  1, `sw_optics_smithy` 1. Move them in the places' `spots`, as the freight vault's two were
+  (`tests/skywatch_spots_test.gd` holds the list, which may only get shorter).
 - **Skywatch: goods still change hands at a distance**: 13 m between the caravanserai and the second caravan, 37 m between a caravan and
   a cart (`main` too; the audit's I2).
 - **Mav's Refuge: a porter walks through the air** from the lift's top to a stall, a hold or his bed, up to 320 m in a straight line
@@ -447,14 +451,11 @@ What the joined tree showed and no branch had written down. "`main` too" means t
 - **Theodiga's open items**: `xnBand` over Xanadu-lineage hollow buildings; the Qiblai modular houses' triangle caps
   (`test-modular-draw.js` 13/2); a paddy drawer; `foliage.tea.clipped` (done 2026-12-23); the as-built probe's budgets
   and nightly run; `settlements/theodiga` has no build.py (check_stale NO-MANIFEST).
-- **Theodiga's trails miss Gate Square** (2026-12-25, found while mending the drawn bake's river numbers; for the session on
-  Theodiga): `godot/data/theodiga/town-laid.json` has had no way tagged `the outer kora` since the town was laid again on
-  2026-12-15 (b7195097), though `settlements/theodiga/world/README.md` ("The corridor trails read the laid town") asks the
-  record to keep it. `bake_corridor.theodiga_arrival` looks the trails' arrival up by that tag and now finds nothing. By the
-  code (no bake was run), a fresh `bake_drawn_ground.py` ends both trails at the town's seat and its `--check` 10a2 fails.
-  Either `hill_town.js` tags the way the trails should meet (Bazaar Street, the avenue, passes 16.8 m from the square's
-  middle), or the README and `ARRIVE_WAY` change together. `test-th-town-world.js` should check the README's list, so the
-  next re-lay cannot drop it unseen. Then a new drawn bake. Take e4247cb5 first: it changed `theodiga_arrival` too.
+- **Theodiga's trails end at the head of the Silt Road**, up on the plateau, and `bake_drawn_ground.py --check` passes on it (2026-12-29). They were
+  laid there on 2026-12-27 (`openworld/xanadu-sphere/trails.json`, `tools/lay_trail_lines.py`; `settlements/theodiga/world/README.md`). Gate Square,
+  where they were to arrive, has lain 300 m under its rim since the town was laid again on 2026-12-17. Whether a trail should go down to it is
+  the owner's to say. `test-th-town-world.js` should check the README's list of what the town's record keeps, so the next re-lay cannot
+  drop a tag unseen, as this one did with `the outer kora`.
 - **The Thunderdome**: measure a full house's frame again on the RTX (its crowd took about 50 ms of it; most of that was one write to
   the shared clips, gone since: `godot/arena/README.md`, "Frame cost"); `tools/kit_pack.py` drops canvas textures (post-apoc `chain`).
 - **Erehwon city_block with the full lake pack**: 33 fps at noon, render CPU 16-21 ms over about 7,500 draws

@@ -1,0 +1,226 @@
+# Godot tests to repeat on a machine that has every file (HANDOFF-GEMINI-AFTER-FOLD-2026-12-29.md, job 1).
+# In the cloud container that folded 69 branches into claude/gallant-edison-k45tuk, each of these had a failing check on that branch, or was cut short.
+# Most want files that are not in git: kits, figure pieces, props, LFS content. No comparison by the checks' names found one the fold broke.
+# Three columns, a tab between them: this branch and main as they ran in the container (checks passed/failed; "cut": ended by a time limit;
+# "new": main has no such test; "-": not run on main since 28 December), then what to give Godot. A test that takes a town ("-- girder") is run for
+# each town its header names. Every run takes a lane (tools/harness.py lock).
+26/1	26/1	--headless --path godot --script res://tests/airuna_test.gd
+22/1	22/1	--headless --path godot --script res://tests/ancientsvalley_lod_and_perf_test.gd
+73/2	73/2	--headless --path godot --script res://tests/arcologies_menagerie_test.gd
+42/1	new	--headless --path godot --script res://tests/arena/arena_cards_test.gd
+1/1	new	--headless --fixed-fps 30 --path godot --script res://tests/arena/arena_host_test.gd -- --scene
+4/1	4/1	--headless --path godot --script res://tests/arms_reach_test.gd
+46/2	46/2	--headless --path godot --script res://tests/battered_port_sim_test.gd
+26/1	-	--headless --path godot --script res://tests/battered_port_test.gd
+14/1	new	--headless --path godot --script res://tests/battered_port_ways_test.gd
+198/24	198/24	--headless --path godot --script res://tests/biome_testbed_test.gd
+72/4	new	--headless --path godot --script res://tests/captive_seat_test.gd
+35/1	20/1	--headless --path godot --script res://tests/captives_test.gd
+18/12	18/12	--headless --path godot --script res://tests/cargo_amount_test.gd
+26/1	20/1	--headless --path godot --script res://tests/catchbowl/bands_test.gd
+19/1	19/1	--headless --path godot --script res://tests/chakipunku_test.gd
+0/1	0/1	--headless --path godot --script res://tests/character/cape_test.gd
+256/37	new	--headless --path godot --script res://tests/character/carried_load_test.gd
+7/1	6/1	--headless --path godot --script res://tests/character/chain_sway_test.gd
+36/3	29/3	--headless --path godot --script res://tests/character/character_lab_studio_test.gd
+70/2	new	--headless --path godot --script res://tests/character/clip_end_test.gd
+24/3	new	--headless --path godot --script res://tests/character/clip_upright_test.gd
+134/1	new	--headless --path godot --script res://tests/character/coat_hang_test.gd
+64/76	new	--headless --path godot --script res://tests/character/crowd_child_test.gd
+12/2	11/2	--headless --path godot --script res://tests/character/far_mesh_test.gd
+24/1	new	--headless --path godot --script res://tests/character/feet_elsewhere_test.gd
+6/5	6/5	--headless --path godot --script res://tests/character/godot_native_kits_test.gd
+175/7	new	--headless --path godot --script res://tests/character/ground_sit_test.gd
+56/1	new	--headless --path godot --script res://tests/character/ground_sitters_test.gd
+0/6	-	--headless --path godot --script res://tests/character/kchar_test.gd
+99/3	new	--headless --path godot --script res://tests/character/lying_test.gd
+cut	-	--headless --path godot --script res://tests/character/outlaw_bands_test.gd
+1100/504	1100/504	--headless --path godot --script res://tests/character/outlaw_heroes_test.gd
+cut	-	--headless --path godot --script res://tests/character/phase1_pbr_bevel_test.gd
+38/2	new	--headless --path godot --script res://tests/character/seat_heights_test.gd
+120/1	new	--headless --path godot --script res://tests/character/setting_off_test.gd
+37/66	new	--headless --path godot --script res://tests/character/sip_contact_test.gd
+0/1	0/1	--headless --path godot --script res://tests/character/skirt_test.gd
+8/2	new	--headless --path godot --script res://tests/character/town_click_test.gd -- erewhon
+22/1	new	--headless --path godot --script res://tests/character/town_doings_test.gd -- esper
+cut	new	--headless --path godot --script res://tests/character/town_footing_test.gd -- battered_port
+29/2	new	--headless --path godot --script res://tests/character/upright_test.gd
+34/2	29/4	--headless --path godot --script res://tests/character_creator_test.gd
+39/3	39/3	--headless --path godot --script res://tests/clivobredos_biome_test.gd
+8/22	new	--headless --path godot --script res://tests/clock/town_clock_test.gd
+6/4	6/4	--headless --path godot --script res://tests/creator_test.gd
+9/5	9/5	--headless --path godot --script res://tests/crystal_caves_quality_test.gd
+28/2	28/2	--headless --path godot --script res://tests/dalab_camp_test.gd
+17/1	17/1	--headless --path godot --script res://tests/deep_ward_test.gd
+527/19	527/19	--headless --path godot --script res://tests/deeps_global_test.gd
+12/1	12/1	--headless --path godot --script res://tests/desert/desert_graphics_test.gd
+35/2	35/2	--headless --path godot --script res://tests/destruct/heap_test.gd
+20/2	20/2	--headless --path godot --script res://tests/destruct/rocket_test.gd
+29/2	29/2	--headless --path godot --script res://tests/devisers_camp_test.gd
+23/1	23/1	--headless --path godot --script res://tests/docks/kdocks_test.gd
+cut	cut	--headless --path godot --script res://tests/dojo_test.gd
+0/1	0/1	--headless --path godot --script res://tests/ehighlands_open_test.gd
+11/4	11/4	--headless --path godot --script res://tests/eidolon_test.gd
+52/7	38/7	--headless --path godot --script res://tests/erewhon_test.gd
+9/4	9/4	--headless --path godot --script res://tests/esper_carry_test.gd
+53/3	-	--headless --path godot --script res://tests/esper_test.gd
+21/2	21/2	--headless --path godot --script res://tests/export/conversion_audit_test.gd
+cut	cut	--headless --path godot --script res://tests/export/eternian_form_test.gd
+cut	cut	--headless --path godot --script res://tests/export/isle_test.gd
+cut	cut	--headless --path godot --script res://tests/export/iziz_test.gd
+cut	cut	--headless --path godot --script res://tests/export/longsong_test.gd
+5/2	5/2	--headless --path godot --script res://tests/export/oidong_village_rooms_test.gd
+cut	cut	--headless --path godot --script res://tests/export/oidong_walk_test.gd
+10/2	10/2	--headless --path godot --script res://tests/export/pinnacle_world_test.gd
+cut	cut	--headless --path godot --script res://tests/export/sedesert_wind_test.gd
+25/2	25/2	--headless --path godot --script res://tests/export/world_test.gd
+14/1	new	--headless --path godot --script res://tests/fight_pace_test.gd
+0/1	0/1	--headless --path godot --script res://tests/furniture_compartments_test.gd
+17/1	17/1	--headless --path godot --script res://tests/furtxa_test.gd
+21/2	21/2	--headless --path godot --script res://tests/gallery/gallery_minimap_test.gd
+13/1	13/1	--headless --path godot --script res://tests/gihon_test.gd
+18/5	18/5	--headless --path godot --script res://tests/glb_mips_test.gd
+3/1	-	--headless --path godot --script res://tests/ground_holes_test.gd
+17/2	new	--headless --path godot --script res://tests/ground_places_test.gd
+45/6	45/6	--headless --path godot --script res://tests/guari_test.gd
+1/4	1/4	--headless --path godot --script res://tests/halls/guild_halls_test.gd
+58/3	58/3	--headless --path godot --script res://tests/hero_arcologies_test.gd
+11/2	11/2	--headless --path godot --script res://tests/hero_station_motion_test.gd
+36/6	36/6	--headless --path godot --script res://tests/hykkousoi_look_test.gd
+16/3	16/3	--headless --path godot --script res://tests/isle_town_test.gd -- --town=kautoa
+29/6	29/6	--headless --path godot --script res://tests/item_models_test.gd
+23/1	23/1	--headless --path godot --script res://tests/jabal_test.gd
+19/1	19/1	--headless --path godot --script res://tests/kallpamarca_test.gd
+22/1	22/1	--headless --path godot --script res://tests/kautoa_sim_audit_test.gd -- --no-desert --days=4
+23/17	23/17	--headless --path godot --script res://tests/kit_textures_test.gd
+0/206	0/206	--headless --path godot --script res://tests/kits/kits_lighting_test.gd
+8/1	8/1	--headless --path godot --script res://tests/kits/kkit_test.gd
+2/1	2/1	--headless --path godot --script res://tests/kits/multikit_glb_test.gd
+41/2	41/2	--headless --path godot --script res://tests/koldlod_test.gd
+46/1	-	--headless --path godot --script res://tests/korona_biome_test.gd
+cut	cut	--headless --path godot --script res://tests/kways_test.gd
+5/2	0/0	--headless --fixed-fps 60 --path godot --script res://tests/kyrene_darling_field_test.gd
+0/1	0/1	--headless --fixed-fps 60 --path godot --script res://tests/kyrene_darling_walk_test.gd
+cut	cut	--headless --path godot --script res://tests/kyrene_people_test.gd -- --dump; read by tools/darling-people.js", "runs": runs}) + "
+57/5	57/5	--headless --path godot --script res://tests/leucoxene_batteredisle_godstep_test.gd
+10/1	10/1	--headless --path godot --script res://tests/lightwall_test.gd
+cut	cut	--headless --path godot --script res://tests/longsong_ramps_test.gd -- --no-flora --no-villages --no-shrines
+0/1	0/1	--headless --path godot --script res://tests/mantis_test.gd
+5/4	5/4	--headless --path godot --script res://tests/materials/m1_slice_test.gd -- --shots=shots/m1_slice
+148/14	148/14	--headless --path godot --script res://tests/matronscoast_shroudhills_doubledelta_test.gd
+cut	cut	--headless --path godot --script res://tests/mavs_refuge_society_party_test.gd
+cut	cut	--headless --path godot --script res://tests/mavs_refuge_test.gd
+18/4	18/4	--headless --path godot --script res://tests/mech_crew_test.gd
+cut	cut	--headless --path godot --script res://tests/megalith_connected_test.gd
+36/2	36/2	--headless --path godot --script res://tests/mount_test.gd
+1723/532	1723/532	--headless --path godot --script res://tests/mycelia_test.gd
+45/335	33/253	--headless --path godot --script res://tests/native_buildings_test.gd
+1/3	1/3	--headless --path godot --script res://tests/native_indoor_layers_test.gd
+66/5	66/5	--headless --path godot --script res://tests/new_game_test.gd
+15/1	15/1	--headless --path godot --script res://tests/nurzkeita_test.gd
+12/2	12/2	--headless --path godot --script res://tests/oidong_longsong_test.gd
+cut	-	--headless --path godot --script res://tests/oidong_monastery_full_test.gd -- --no-flora --no-villages --no-shrines
+cut	cut	--headless --path godot --script res://tests/oidong_monastery_nav_test.gd -- --no-flora --no-villages --no-shrines
+100/1	-	--headless --path godot --script res://tests/oidong_test.gd
+142/5	142/5	--headless --path godot --script res://tests/outlands_region_test.gd
+0/49	0/49	--headless --path godot --script res://tests/outlaw_bands_props_test.gd
+57/14	57/14	--headless --path godot --script res://tests/outlaw_court_stations_test.gd
+0/1	0/1	--headless --path godot --script res://tests/outposts/kpk_outpost_test.gd
+19/8	19/8	--headless --path godot --script res://tests/p0_p1_fauna_and_economy_test.gd
+39/1	39/1	--headless --path godot --script res://tests/party_combat_test.gd
+14/4	14/4	--headless --path godot --script res://tests/party_law_test.gd
+14/3	13/4	--headless --path godot --script res://tests/party_spawn_test.gd
+41/2	41/2	--headless --path godot --script res://tests/party_test.gd
+13/1	13/1	--headless --path godot --script res://tests/phase2_arch_test.gd
+30/1	29/1	--headless --path godot --script res://tests/pinnacle_rock_test.gd
+3/2	new	--headless --path godot --script res://tests/porter_loads_test.gd -- girder
+0/1	0/1	--headless --path godot --script res://tests/proto_lab_test.gd
+3/4	3/4	--headless --path godot --script res://tests/qiblai/grand_chapels_lighting_test.gd
+12/1	12/1	--headless --path godot --script res://tests/qiblai/lamps_test.gd
+15/2	14/2	--headless --path godot --script res://tests/qiblai_test.gd
+17/1	17/1	--headless --path godot --script res://tests/qoripata_test.gd
+15/3	15/3	--headless --path godot --script res://tests/raid_party_test.gd
+0/1	0/1	--headless --path godot --script res://tests/relief/wresidual_test.gd
+14/6	14/6	--headless --path godot --script res://tests/rift_war_fauna_test.gd
+93/6	93/6	--headless --path godot --script res://tests/rift_war_stations_test.gd
+17/6	17/6	--headless --path godot --script res://tests/ruinsgate_test.gd
+16/1	16/1	--headless --path godot --script res://tests/samarfera_test.gd
+156/4	48/4	--headless --fixed-fps 60 --path godot --script res://tests/sanctum_walk_test.gd
+61/1	-	--headless --path godot --script res://tests/se_basins_open_test.gd
+8/2	8/2	--headless --path godot --script res://tests/se_towns_open_test.gd -- --no-se-flora --no-rocks
+7/1	7/1	--headless --path godot --script res://tests/shaders/library_test.gd
+29/3	29/3	--headless --path godot --script res://tests/shaders/terrain_and_jungle_shader_test.gd
+10/1	new	--headless --path godot --script res://tests/skywatch_doors_test.gd
+31/1	-	--headless --path godot --script res://tests/skywatch_items_test.gd
+8/4	8/4	--headless --path godot --script res://tests/skywatch_law_test.gd
+42/2	43/1	--headless --path godot --script res://tests/skywatch_sim_audit_test.gd -- --days=2
+36/9	36/9	--headless --path godot --script res://tests/skywatch_test.gd
+11/1	11/1	--headless --path godot --script res://tests/skywatch_trade_test.gd
+14/1	0/1	--headless --path godot --script res://tests/skywatch_unrest_test.gd
+214/12	214/12	--headless --path godot --script res://tests/springhollows_ehighlands_punchup_test.gd
+21/1	21/1	--headless --path godot --script res://tests/states_test.gd
+13/1	13/1	--headless --path godot --script res://tests/strongbow_test.gd
+0/42	0/42	--headless --path godot --script res://tests/third_party/props_index_test.gd
+cut	cut	--headless --path godot --script res://tests/third_party/third_party_import_test.gd
+8/2	new	--headless --path godot --script res://tests/tied_beasts_test.gd -- --town=pinnacle_rock
+22/3	22/3	--headless --path godot --script res://tests/tiguantin_viejo_test.gd
+168/22	new	--headless --path godot --script res://tests/town_seats_test.gd
+277/155	277/155	--headless --path godot --script res://tests/trade_goods_map_test.gd
+44/1	43/1	--headless --path godot --script res://tests/training_test.gd
+16/1	16/1	--headless --path godot --script res://tests/uintarfera_test.gd
+14/1	14/1	--headless --path godot --script res://tests/upsprings_test.gd
+5/7	5/7	--headless --path godot --script res://tests/vehicles_test.gd
+12/1	12/1	--headless --path godot --script res://tests/wadi_winda_test.gd
+19/2	15/4	--headless --path godot --script res://tests/water/river_rapids_test.gd -- --drawn
+11/1	11/1	--headless --path godot --script res://tests/water/river_widths_test.gd -- --drawn
+47/8	47/8	--headless --path godot --script res://tests/wave1_painted_arachnoids_test.gd
+58/5	58/5	--headless --path godot --script res://tests/wave2_neouterwall_necanyons_test.gd
+48/5	48/5	--headless --path godot --script res://tests/wave3_tiers_greatchasm_test.gd
+53/8	53/8	--headless --path godot --script res://tests/wave4_ricochet_greenstep_test.gd
+56/9	56/9	--headless --path godot --script res://tests/wave5_north_basin_overlays_test.gd
+48/6	48/6	--headless --path godot --script res://tests/wave6_nwouterwall_cut_test.gd
+108/12	108/12	--headless --path godot --script res://tests/wave7_western_region_test.gd
+130/3	130/3	--headless --path godot --script res://tests/wave8_nw_arch_region_test.gd
+17/3	17/3	--headless --path godot --script res://tests/waves_3_4_giants_glaziers_southrim_extraplanar_test.gd
+704/4	704/4	--headless --path godot --script res://tests/west_rift/wr_g0_test.gd
+28/4	-	--headless --path godot --script res://tests/west_rift/wr_g1_test.gd
+46/4	44/4	--headless --path godot --script res://tests/wheeled_test.gd
+13/9	13/9	--headless --path godot --script res://tests/world_plan/waves_abc_integration_test.gd
+53/2	53/2	--headless --path godot --script res://tests/xa_furnish_test.gd
+33/19	33/19	--headless --path godot --script res://tests/xa_south_asbuilt_live_test.gd
+19/1	19/1	--headless --path godot --script res://tests/xa_theodiga_test.gd
+18/1	18/1	--headless --path godot --script res://tests/xa_theodiga_town_test.gd
+25/1	25/1	--headless --path godot --script res://tests/xa_theodiga_villages_test.gd
+11/1	11/1	--headless --path godot --script res://tests/xa_viridian_estate_test.gd
+23/2	23/2	--headless --path godot --script res://tests/xa_viridian_villages_test.gd
+50/11	-	--headless --path godot --script res://tests/xanadu_dam_test.gd
+18/15	18/15	--headless --path godot --script res://tests/xanadu_frontier_assets_test.gd
+15/1	-	--headless --path godot --script res://tests/xanadu_geomorph_test.gd
+22/5	-	--headless --path godot --script res://tests/xanadu_gihon_mount_test.gd
+148/85	148/85	--headless --path godot --script res://tests/xanadu_gold_stations_test.gd
+72/31	72/31	--headless --path godot --script res://tests/xanadu_guild_stations_test.gd
+17/5	-	--headless --path godot --script res://tests/xanadu_kirstabal_mount_test.gd
+133/20	133/20	--headless --path godot --script res://tests/xanadu_lake_towns_test.gd
+2/2	-	--headless --path godot --script res://tests/xanadu_lakes_test.gd
+14/5	-	--headless --path godot --script res://tests/xanadu_landing_mount_test.gd
+13/4	-	--headless --path godot --script res://tests/xanadu_lightwall_test.gd
+cut	cut	--headless --path godot --script res://tests/xanadu_longsong_test.gd
+11/4	-	--headless --path godot --script res://tests/xanadu_lower_villages_mount_test.gd
+21/1	-	--headless --path godot --script res://tests/xanadu_oh_flora_test.gd
+17/1	17/1	--headless --path godot --script res://tests/xanadu_open_test.gd -- --drawn
+76/1	72/1	--headless --path godot --script res://tests/xanadu_party_test.gd
+139/3	-	--headless --path godot --script res://tests/xanadu_placed_sites_test.gd -- --drawn --no-grass --start=28465,-38607
+26/6	-	--headless --path godot --script res://tests/xanadu_qiblai_mount_test.gd
+7/4	7/4	--headless --path godot --script res://tests/xanadu_rift_test.gd
+15/6	-	--headless --path godot --script res://tests/xanadu_rivers_test.gd
+111/1	-	--headless --path godot --script res://tests/xanadu_strongbow_test.gd -- --drawn --no-grass --no-flora
+9/1	-	--headless --path godot --script res://tests/xanadu_theodiga_shelf_test.gd
+74/1	74/1	--headless --path godot --script res://tests/xanadu_travel_test.gd
+27/5	-	--headless --path godot --script res://tests/xs_erehwon_city_walk_test.gd
+381/40	-	--headless --path godot --script res://tests/xs_lake_towns_mount_test.gd
+59/2	59/2	--headless --path godot --script res://tests/xs_north_shore_towns_walk_test.gd
+22/6	22/6	--headless --path godot --script res://tests/xs_pher_town_test.gd
+47/39	47/39	--headless --path godot --script res://tests/xs_south_shore_sites_walk_test.gd
+22/3	22/3	--headless --path godot --script res://tests/xs_thalaba_town_test.gd
+2/2	2/2	--headless --path godot --script res://tests/ys_lagoon_test.gd
+25/1	new	--headless --path godot --script res://tests/yuni_city_props_test.gd
