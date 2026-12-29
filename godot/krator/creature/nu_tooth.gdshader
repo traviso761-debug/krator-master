@@ -27,12 +27,13 @@ void vertex() {
 void fragment() {
 	float nv = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	float f = pow(1.0 - nv, 1.5);
-	float back = what.b;
-	float up = smoothstep(0.02, 0.45, what.r);
-	float beat = 0.88 + 0.12 * sin(t * 1.3 + what.g * 6.0);
-	ALBEDO = mix(vec3(0.050, 0.003, 0.004), vec3(0.16, 0.030, 0.028), what.r) * (1.0 - 0.7 * back);
-	ROUGHNESS = 0.12 + 0.10 * what.g;
+	vec3 is_ = clamp(what, 0.0, 1.0);      // (beside its triangle, where the shader is asked too, the corners say more than they can mean)
+	float back = is_.b;
+	float up = smoothstep(0.02, 0.45, is_.r);
+	float beat = 0.88 + 0.12 * sin(t * 1.3 + is_.g * 6.0);
+	ALBEDO = mix(vec3(0.050, 0.003, 0.004), vec3(0.16, 0.030, 0.028), is_.r) * (1.0 - 0.7 * back);
+	ROUGHNESS = 0.12 + 0.10 * is_.g;
 	SPECULAR = 0.55 * take;
 	ALBEDO *= take;
-	EMISSION = (core * mix(0.02, 0.36, up) + rim * f * mix(0.10, 0.85, up) + rim * 0.30 * smoothstep(0.70, 1.0, what.r)) * glow * beat * mix(1.0, 0.14, back);
+	EMISSION = (core * mix(0.02, 0.36, up) + rim * f * mix(0.10, 0.85, up) + rim * 0.30 * smoothstep(0.70, 1.0, is_.r)) * glow * beat * mix(1.0, 0.14, back);
 }

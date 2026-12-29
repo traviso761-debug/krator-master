@@ -76,5 +76,7 @@ void fragment() {
 	ROUGHNESS = clamp(gloss + 0.20 * grain + 0.10 * ring, 0.08, 1.0);
 	SPECULAR = 0.24 * take;
 	ALBEDO *= take;
-	EMISSION = blood * glow * (0.55 + 0.45 * sin(t * 0.9 + own * 4.0)) * exp(-along * 15.0) * 0.34 + edge * f * 0.30;
+	// (four samples a pixel: this is asked for points beside its triangle too, and where a thorn is seen from its end that is far beside. There `along` is under 0, the
+	// glow at its root has no bound, and one such point is a white sun as wide as an eye)
+	EMISSION = blood * glow * (0.55 + 0.45 * sin(t * 0.9 + own * 4.0)) * exp(-clamp(along, 0.0, 1.0) * 15.0) * 0.34 + edge * f * 0.30;
 }

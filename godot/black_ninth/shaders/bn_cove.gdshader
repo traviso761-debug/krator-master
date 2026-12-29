@@ -11,7 +11,7 @@ uniform float beads = 0.0;               // so many lamps along one piece: a str
 instance uniform float dim = 1.0;
 
 void fragment() {
-	float d = 1.0 - UV.y;
+	float d = max(1.0 - UV.y, 0.0);      // (with four samples a pixel it is asked for points beside its triangle as well; on its edge that is far beside, and the glow below would have no bound)
 	float x = fract(UV.x);
 	float k = exp(-d * fall);
 	if (beads > 0.0) {

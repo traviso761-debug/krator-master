@@ -16,11 +16,11 @@ float arc(vec2 p, vec2 c, float r, float a) {      // a line hung between two po
 void fragment() {
 	vec2 u = vec2(fract(UV.x), UV.y);
 	vec2 p = vec2(u.x, 1.0 - u.y) * size;
-	float rim = min(min(p.x, size.x - p.x), size.y - p.y);
+	float rim = max(min(min(p.x, size.x - p.x), size.y - p.y), 0.0);      // (never under 0: with several samples a pixel it is asked for points beside its triangle too)
 	float glow = 0.9 * exp(-rim * 9.0) + 0.16 * exp(-rim * 1.6);
 	float at = fract(TIME * 0.16);
 	float below = (1.0 - at) * (size.y + 0.8) - p.y;                     // how far under the line this is
-	float run = exp(-below * below / (0.014 * 0.014)) + 0.22 * exp(below * 3.2) * step(below, 0.0);
+	float run = exp(-below * below / (0.014 * 0.014)) + 0.22 * exp(min(below, 0.0) * 3.2) * step(below, 0.0);
 	float thread = 0.75 + 0.25 * sin(p.y * 210.0) * (1.0 - smoothstep(0.004, 0.012, fwidth(p.y)));      // (fine lines across it, near to)
 	float eyes = arc(p, lids + vec2(-0.17, 0.0), 0.035, 0.115) + arc(p, lids + vec2(0.17, 0.0), 0.035, 0.115);
 	ALBEDO = vec3(0.05, 0.62, 0.80) * ((glow + 0.055) * thread + 0.8 * run + 1.5 * eyes) * k;

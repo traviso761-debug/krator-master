@@ -225,6 +225,7 @@ func _after_sky() -> void:
 	sh.light_color = _paler(sh.light_color, 0.6)
 	if zones.has("shell"):
 		Land.air(mats, sky.look_now, over, dir, sky.sun.light_color * sky.sun.light_energy, sky.state["giantDir"], sh.light_color * sh.light_energy, sky.hour)
+		Land.far_light(mats, dir, sky.sun.light_color * sky.sun.light_energy, sh.global_basis.z, sh.light_color * sh.light_energy, clampf(float(sky.look_now["night"]), 0.0, 1.0))
 	if sh.visible and sh.directional_shadow_max_distance != sky.sun.directional_shadow_max_distance:
 		for q: String in ["directional_shadow_mode", "directional_shadow_max_distance", "shadow_bias", "shadow_normal_bias", "directional_shadow_split_1", "directional_shadow_blend_splits"]:
 			sh.set(q, sky.sun.get(q))
@@ -250,7 +251,11 @@ func _after_sky() -> void:
 	var hl := 0.72 * hz.get_luminance()
 	env.fog_light_color = hz.lerp(Color(0.60 * hl, 0.80 * hl, 1.20 * hl), 0.92 * (1.0 - over))
 	env.fog_sun_scatter *= over
-	env.fog_density *= 0.62
+	# (and none of the engine's own where the land is drawn: up here its colour is nearly black, and it took a fifth of the light from the far floor and all of it from the
+	# white range. The air between is reckoned with the land: shaders/bn_air.gdshaderinc)
+	env.fog_density *= 0.0 if zones.has("shell") else 0.62
+	if zones.has("shell"):
+		Land.veil(mats, env)
 
 
 static func _paler(c: Color, k: float) -> Color:

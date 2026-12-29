@@ -91,27 +91,30 @@ void fragment() {
 	vec3 q = at / tile;
 	float hh = nu_tri(hgt, q, b).r;
 	vec3 m = nu_tri(nrm, q, b) * 2.0 - 1.0;
-	float k = nscale * mix(0.35, 1.0, what.b);
+	// (four samples a pixel: this is asked for points beside its triangle too, and where a surface is seen upon its edge that is far beside. So what the corners say is kept
+	// inside what a corner can say)
+	vec4 is_ = clamp(what, 0.0, 1.0);
+	float folds = clamp(lids, 0.0, 1.0);
+	float k = nscale * mix(0.35, 1.0, is_.b);
 	// (the hide's little normal is laid over the drawn one by the surface's own two ways)
 	vec3 n = normalize(NORMAL);
 	vec3 u = dFdx(VERTEX);
 	u -= n * dot(u, n);
-	// (where the hide is seen upon its edge there is no way across it, or one longer than a number can hold: normalized, that is not a number, and the glow made a white sun
-	// round the one point that had it, as wide as the creature's eye)
+	// (where the hide is seen upon its edge there may be no way across it, and nothing has no direction)
 	float ul = dot(u, u);
 	u = ul > 1e-14 && ul < 1e14 ? u * inversesqrt(ul) : normalize(cross(n, abs(n.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
 	vec3 v = cross(n, u);
 	NORMAL = normalize(n + (u * m.x + v * m.y) * k);
 	float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
-	float wet = what.r;
-	float deep = what.g;
+	float wet = is_.r;
+	float deep = is_.g;
 	vec3 c = mix(hide * (0.45 + 1.1 * hh), flesh * (0.55 + 0.7 * hh), wet);
 	ALBEDO = mix(c, vec3(0.0015, 0.0008, 0.0010), deep);
 	float ro = mix(mix(0.24, 0.50, hh), 0.14 + 0.14 * hh, wet);
-	ROUGHNESS = mix(ro, 0.22, what.a * 0.7);
+	ROUGHNESS = mix(ro, 0.22, is_.a * 0.7);
 	SPECULAR = mix(0.24, 0.34, wet) * (1.0 - 0.95 * deep) * sqrt(take);
 	ALBEDO *= take;
-	float crack = smoothstep(0.30, 0.02, hh) * (1.0 - wet) * (1.0 - what.a);
-	EMISSION = (blood * glow * crack * (0.10 + 0.05 * sin(t * 0.9)) * (0.25 + 0.75 * what.b) + edge * f * mix(0.42, 1.0, wet)) * (1.0 - deep) * (1.0 - 0.85 * lids);
-	SPECULAR *= 1.0 - 0.6 * lids;      // (its lids are folds in the dark, not brows)
+	float crack = smoothstep(0.30, 0.02, hh) * (1.0 - wet) * (1.0 - is_.a);
+	EMISSION = (blood * glow * crack * (0.10 + 0.05 * sin(t * 0.9)) * (0.25 + 0.75 * is_.b) + edge * f * mix(0.42, 1.0, wet)) * (1.0 - deep) * (1.0 - 0.85 * folds);
+	SPECULAR *= 1.0 - 0.6 * folds;      // (its lids are folds in the dark, not brows)
 }

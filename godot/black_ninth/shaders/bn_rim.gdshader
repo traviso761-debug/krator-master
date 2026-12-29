@@ -1,7 +1,9 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley;
+render_mode unshaded, fog_disabled, cull_disabled;
 // THE RIM OF THE HOLLOW, three kilometres off (tools/make_rim.py made its shape and two pictures of it, ten metres to a dot): what is finer than ten metres is
 // done here: the joints that run down the hard beds, the thin beds that run along them, the runnels in the broken stone.
+// Its light is reckoned here as well (bn_land.gd, `far_light`): the engine's fogs are made for ninety metres of courtyard, and laid over four kilometres they took
+// three quarters of it away and put the red of the yard's lanterns in its place: by day these mountains were brick, and by night a flat sheet of slate
 
 #include "bn_air.gdshaderinc"
 
@@ -16,6 +18,12 @@ uniform vec3 scree_t = vec3(1.02, 0.95, 0.88);
 uniform vec3 dark_c = vec3(0.104, 0.101, 0.100);      // the hard beds, and the soft ones between
 uniform vec3 pale_c = vec3(0.315, 0.302, 0.284);
 uniform float round_m = 21677.0;      // once round, in metres
+uniform vec3 all_col = vec3(0.3);      // what falls on it from the whole sky, from the sun and from the planet
+uniform vec3 day_dir = vec3(0.0, 1.0, 0.0);
+uniform vec3 day_col = vec3(0.0);
+uniform vec3 night_dir = vec3(0.0, 1.0, 0.0);
+uniform vec3 night_col = vec3(0.0);
+uniform float veil = 1.0;      // what the lamps' own fog lets through (it is ninety metres deep and lies over the land before these mountains as well)
 varying vec3 wp;
 
 void vertex() {
@@ -74,12 +82,8 @@ void fragment() {
 	col = mix(col, texture(snow_a, wp.xz / 67.0).rgb * vec3(0.90, 0.93, 1.0), sn);
 	n = normalize(mix(n, vec3(n.x, 1.2 * n.y, n.z), 0.4 * sn));
 
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float open = mix(0.42, 1.0, a.z);
-	float k = air(CAMERA_POSITION_WORLD, wp);
-	EMISSION = mix(col * open * last_sun(wp, n), air_colour(CAMERA_POSITION_WORLD, wp), k);      // (by hand: a shader that writes FOG is left out of the glow round the lamps too)
-	ALBEDO = col * mix(0.75, 1.0, a.z) * (1.0 - k);
-	AO = open;
-	ROUGHNESS = mix(0.95, 0.72, sn);
-	SPECULAR = 0.14 * (1.0 - k);
+	vec3 light = all_col * open + day_col * max(dot(n, day_dir), 0.0) + night_col * max(dot(n, night_dir), 0.0);
+	col *= mix(0.75, 1.0, a.z) * light + open * last_sun(wp, n);
+	ALBEDO = veil * mix(col, air_colour(CAMERA_POSITION_WORLD, wp), air(CAMERA_POSITION_WORLD, wp));
 }

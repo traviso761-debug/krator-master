@@ -40,7 +40,7 @@ void fragment() {
 		if (slip && i < 4) {
 			float down = t.y - p.y;
 			float x = abs(p.x - t.x - 0.012 * sin(down * 9.0 + float(i)));
-			a = max(a, step(0.0, down) * exp(-down / 0.24) * (1.0 - smoothstep(0.004, WIDE[i], x)) * (0.35 + 0.9 * fb(vec2(at.x * 260.0, at.y * 9.0))));
+			a = max(a, step(0.0, down) * exp(-max(down, 0.0) / 0.24) * (1.0 - smoothstep(0.004, WIDE[i], x)) * (0.35 + 0.9 * fb(vec2(at.x * 260.0, at.y * 9.0))));
 		}
 	}
 	float palm = 1.0 - smoothstep(0.038, 0.044, cap(p, vec2(-0.012, -0.020), vec2(0.012, 0.030)) + 0.008 * (n - 0.5));

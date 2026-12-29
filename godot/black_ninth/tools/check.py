@@ -77,8 +77,9 @@ def one(out, name):
     code, said = shoot.lock("check: " + name, args, headless=True, log=os.path.join(out, name + ".log"))
     if "dry" in shoot.OPT:
         return 0
-    good = code == 0 and ("0 failed" in last(said) or "0 faults" in last(said))
-    print("%-9s %s  %s   [%d s; when all is well: %s]" % (name, "ok  " if good else "LOOK", last(said), time.time() - t, right))
+    ended = "KTEST-END code=0" in said      # (a test says itself how it went; the engine may still stumble over what is left lying about when it shuts down, and that is another matter)
+    good = (code == 0 or ended) and ("0 failed" in last(said) or "0 faults" in last(said))
+    print("%-9s %s  %s   [%d s; when all is well: %s]%s" % (name, "ok  " if good else "LOOK", last(said), time.time() - t, right, "   (the engine itself ended with %d, after the test's own end)" % code if good and code else ""))
     for line in [q for q in said.splitlines() if "FAIL" in q or "SCRIPT ERROR" in q][:8]:
         print("         ", line.strip()[:300])
     return 0 if good else 1

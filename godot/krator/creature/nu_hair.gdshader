@@ -95,5 +95,5 @@ void fragment() {
 	ROUGHNESS = 0.42 + 0.2 * own;
 	SPECULAR = 0.35 * take;
 	ALBEDO *= take;
-	EMISSION = edge * f * (column > 0.0 ? 0.05 : 0.12) * (1.0 - 0.6 * along);
+	EMISSION = edge * f * (column > 0.0 ? 0.05 : 0.12) * (1.0 - 0.6 * clamp(along, 0.0, 1.0));
 }

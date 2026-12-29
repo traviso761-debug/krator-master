@@ -260,13 +260,19 @@ static func materials(m: RefCounted) -> void:
 			s.set_shader_parameter("rim_a", rim()["a"])
 			s.set_shader_parameter("rim_b", rim()["b"])
 		m.call("add", id, {"mat": s, "gi": Color(0.20, 0.17, 0.14), "cast": here})
+	if (m.get("added") as Dictionary).has("land.white"):
+		BnMats.again(m, "land.white")
+	else:
+		var w := ShaderMaterial.new()
+		w.shader = load(S + "bn_white.gdshader")
+		m.call("add", "land.white", {"mat": w, "gi": Color(0.4, 0.4, 0.42), "cast": false})
 
 
 ## the sun has gone behind the rim, or not yet come over it: what the land needs to know of it (black_ninth.gd, after the sky has set its lamps)
 static func sun(m: Object, dir: Vector3, col: Color, e: float) -> void:
 	var far_off := _round(rim()["far"], dir)
 	var line := Vector2(far_off * tan(sky_line(dir)) + 45.0, far_off)
-	for id: String in ["land", "land.far"]:
+	for id: String in ["land", "land.far", "land.white"]:
 		var s: ShaderMaterial = m.call("mat", id)
 		s.set_shader_parameter("sun_dir", dir)
 		s.set_shader_parameter("sun_col", Vector3(col.r, col.g, col.b) * e)
@@ -287,7 +293,7 @@ static func air(m: Object, look: Dictionary, over: float, to_sun: Vector3, sun_c
 	c = c.lerp(Color(l, l, l), 0.45 * over).lerp(Color(0.80 * l, 0.98 * l, 1.30 * l), 0.5 * (1.0 - over)) * AIR[0] + shine * float(AIR[1]) * lerpf(1.0, 0.6, night)
 	var by_sun := over > 0.02
 	var g := (sun_c if by_sun else shine) * float(AIR[2] if by_sun else AIR[3])
-	for id: String in ["land", "land.far"]:
+	for id: String in ["land", "land.far", "land.white"]:
 		var s: ShaderMaterial = m.call("mat", id)
 		s.set_shader_parameter("haze_col", Vector3(c.r, c.g, c.b))
 		s.set_shader_parameter("haze", Vector4(0.00003, 0.0009 * lerpf(1.0, 0.36, night), 95.0, PLAIN))
@@ -300,6 +306,27 @@ static func air(m: Object, look: Dictionary, over: float, to_sun: Vector3, sun_c
 
 
 const AIR := [1.0, 0.085, 0.055, 0.06]      # how much of the sky's colour, of the planet's light; and toward the sun, toward the planet
+
+
+## what falls on the two ranges of mountains, whose shaders reckon their light by themselves: the whole sky (a third brighter than it is just over the rim; by night some blue
+## in the place of its stars), the sun, the planet. By night the eye is open for a yard with lanterns in it, and what stands in the planet's light four kilometres off would be
+## as bright as a wall beside one: with a third of it they are mountains by night
+static func far_light(m: Object, to_sun: Vector3, sun_c: Color, to_planet: Vector3, shine: Color, night: float) -> void:
+	var less := lerpf(1.0, 0.31, night)
+	for id: String in ["land.far", "land.white"]:
+		var s: ShaderMaterial = m.call("mat", id)
+		s.set_shader_parameter("all_col", ((s.get_shader_parameter("haze_col") as Vector3) * 1.33 + Vector3(0.15, 0.17, 0.205) * night) * less)
+		s.set_shader_parameter("day_dir", to_sun)
+		s.set_shader_parameter("day_col", Vector3(sun_c.r, sun_c.g, sun_c.b))
+		s.set_shader_parameter("night_dir", to_planet)
+		s.set_shader_parameter("night_col", Vector3(shine.r, shine.g, shine.b) * less)
+
+
+## the fog the lamps stand in is ninety metres deep and lies over all that is behind it, the hollow's floor too; over the mountains it is laid by hand, as much of it as there
+## is where one stands: without it a line ran round the hollow where its floor ends and they begin
+static func veil(m: Object, env: Environment) -> void:
+	for id: String in ["land.far", "land.white"]:
+		(m.call("mat", id) as ShaderMaterial).set_shader_parameter("veil", exp(-env.volumetric_fog_density * env.volumetric_fog_length) if env.volumetric_fog_enabled else 1.0)
 
 
 static func _mesh(st: Array, name: String, key: String, z: Node3D) -> MeshInstance3D:
@@ -474,7 +501,7 @@ static func far(z: Node3D) -> void:
 		for i in 420:
 			var a := j * 421 + i
 			t.append_array([a, a + 421, a + 1, a + 1, a + 421, a + 422])
-	_mesh([v, n, c, t], "White", "land", z)
+	_mesh([v, n, c, t], "White", "land.white", z)
 
 
 ## how high the rim's inner edge lies in a direction (0 north, clockwise)
