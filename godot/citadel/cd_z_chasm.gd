@@ -886,9 +886,39 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 	for q: Array in [[4.75, 47.1, 53.4], [4.9, 53.4, 59.4], [4.1, 59.4, 61.4], [2.5, 61.4, 63.95]]:
 		k.sol_box(q[0], y - 6.5, q[1], 8.6, y + 0.012, q[2])
 	# a round house of fitted stone standing in the pool, a gallery round it on brackets, a lantern under a cap of lead on its head: the first of all the lamps to be lit
-	k.lathe_at("poly", c, PackedVector2Array([v2(HR + 0.72, POOL - 1.2), v2(HR + 0.52, POOL + 1.6), v2(HR + 0.16, y - 0.9), v2(HR + 0.05, y - 0.02), v2(HR + 0.02, y + 1.1)]), 48)
-	k.lathe_at("tuffa", c, PackedVector2Array([v2(HR, y + 1.1), v2(HR - 0.03, y + 3.1)]), 48)
-	k.lathe_at(COPE, c, PackedVector2Array([v2(HR + 0.02, y + 1.06), v2(HR + 0.06, y + 1.08), v2(HR + 0.06, y + 1.22), v2(HR, y + 1.24)]), 48)
+	var cuts := [[PI, 0.84, 0.58, 2.72], [deg_to_rad(271.0), 0.82, 0.0, 2.46]]      # [which way it looks, half its panel, from, to]: the window, the door
+	var drum := func(key: String, prof: PackedVector2Array) -> void:      # (a ring of the wall, but for what is in their way; its courses run on from ring to ring)
+		var mid: float = (prof[prof.size() - 2].y + prof[prof.size() - 1].y) * 0.5 - y
+		var gaps: Array = []
+		for q: Array in cuts:
+			if mid > float(q[2]) and mid < float(q[3]):
+				var half := asin((float(q[1]) - 0.03) / HR)
+				gaps.append([float(q[0]) - half, float(q[0]) + half])
+		var most := 0.0
+		var long := 0.0
+		for j in prof.size():
+			most = maxf(most, prof[j].x)
+			long += prof[j].distance_to(prof[j - 1]) if j > 0 else 0.0
+		var b := k.buf(key)
+		var n0 := b.u.size()
+		k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
+		if gaps.is_empty():
+			k.lathe(key, prof, 120)
+		for j in gaps.size():      # from the end of the one to the beginning of the next
+			var a0: float = gaps[j][1]
+			var a1: float = gaps[(j + 1) % gaps.size()][0]
+			a1 += TAU if a1 <= a0 else 0.0
+			k.lathe(key, prof, ceili((a1 - a0) / TAU * 120.0), a0, a1)
+		k.pop()
+		for j in range(n0, b.u.size()):
+			b.u[j] = v2(b.u[j].x * HR / most, b.u[j].y + long - (prof[prof.size() - 1].y - y))
+	drum.call("poly", PackedVector2Array([v2(HR + 0.72, POOL - 1.2), v2(HR + 0.52, POOL + 1.6), v2(HR + 0.16, y - 0.9), v2(HR + 0.05, y - 0.02)]))
+	drum.call("poly", PackedVector2Array([v2(HR + 0.05, y - 0.02), v2(HR + 0.034, y + 0.58)]))
+	drum.call("poly", PackedVector2Array([v2(HR + 0.034, y + 0.58), v2(HR + 0.02, y + 1.1)]))
+	drum.call("tuffa", PackedVector2Array([v2(HR, y + 1.1), v2(HR - 0.020, y + 2.46)]))
+	drum.call("tuffa", PackedVector2Array([v2(HR - 0.020, y + 2.46), v2(HR - 0.024, y + 2.72)]))
+	drum.call("tuffa", PackedVector2Array([v2(HR - 0.024, y + 2.72), v2(HR - 0.03, y + 3.1)]))
+	drum.call(COPE, PackedVector2Array([v2(HR + 0.02, y + 1.06), v2(HR + 0.06, y + 1.08), v2(HR + 0.06, y + 1.22), v2(HR, y + 1.24)]))
 	k.lathe_at(COPE, c, PackedVector2Array([v2(HR - 0.03, y + 3.05), v2(HR + 0.24, y + 3.14), v2(HR + 0.24, y + 3.32), v2(HR - 0.2, y + 3.44), v2(1.2, y + 3.48)]), 48)
 	k.sol_cyl(Vector3(c.x, y - 6.0, c.y), HR + 0.04, 9.4)
 	for j in 24:      # beam ends under its cornice
@@ -932,19 +962,38 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 	_rail(k, edge)
 	_rail(k, PackedVector3Array([Vector3(0.75, y, 64.38), Vector3(-6.75, y, 64.38)]))      # (through her)
 	# its window: the machine behind bars of bronze, warm at night; its door is shut
-	for q: Array in [[PI, 1.5, 1.75], [deg_to_rad(271.0), 1.0, 2.1]]:
+	for q: Array in [[PI, 1.24, 1.55, cuts[0]], [deg_to_rad(271.0), 1.0, 2.05, cuts[1]]]:      # (the wall is round and these are flat: a panel of dressed stone stands out of it, with a round of glaze in it)
 		var a: float = q[0]
 		var w: float = q[1]
-		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(c.x + cos(a) * (HR - 0.10), y, c.y + sin(a) * (HR - 0.10))))
-		var op := {"s": 0.0, "w": w, "h": q[2], "head": "persian", "n": 14, "orders": [[0.08, 0.34, "cu.#55514a"], [0.22, 0.24, COPE]], "rev": "cu.bk", "deep": 0.02, "sill": COPE}
+		var half: float = q[3][1]
+		var lo: float = q[3][2]
+		var hi: float = q[3][3]
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(c.x + cos(a) * (HR + 0.07), y, c.y + sin(a) * (HR + 0.07))))
+		var op := {"s": 0.0, "w": w, "h": q[2], "head": "persian", "n": 14, "orders": [[0.05, 0.05, "cu.#55514a"], [0.075, 0.025, "gz.#17646c"], [0.075, 0.05, COPE]], "rev": COPE, "fill": "win" if w > 1.2 else "wal", "fill_d": 0.36, "pic": false, "sill": COPE}
 		if w > 1.2:
 			op["y"] = 0.85
 		k.opening(op)
-		k.plate("win" if w > 1.2 else "wal", Cd.hole(op), 0.02)
+		k.skin(COPE, -half, half, lo, hi, [Cd.hole(op)], 0.0)
+		for s: float in [-1.0, 1.0]:
+			k.quad(COPE, Vector3(s * half, lo, 0), Vector3(s * half, lo, -0.34), Vector3(s * half, hi, -0.34), Vector3(s * half, hi, 0), Vector3(s, 0, 0))
+		k.quad(COPE, Vector3(-half, hi, 0), Vector3(half, hi, 0), Vector3(half, hi, -0.34), Vector3(-half, hi, -0.34), Vector3.UP)
+		if lo > 0.1:
+			k.quad(COPE, Vector3(-half, lo, 0), Vector3(half, lo, 0), Vector3(half, lo, -0.34), Vector3(-half, lo, -0.34), Vector3.DOWN)
+			k.bx(COPE, -half - 0.05, lo - 0.08, -0.30, half + 0.05, lo + 0.03, 0.05, 0.015, "")
+		k.bx(COPE, -half - 0.05, hi - 0.02, -0.30, half + 0.05, hi + 0.09, 0.06, 0.018, "")
 		if w > 1.2:
+			var arch := Cd.line_of(op)
 			for i in 6:
 				var x := -w * 0.5 + w * (i + 0.5) / 6.0
-				k.tube("bron", PackedVector3Array([Vector3(x, 0.88, 0.12), Vector3(x, 2.1, 0.12)]), 0.018, 6)
+				var up := 0.0
+				for j in arch.size():
+					var u := arch[j]
+					var u1 := arch[(j + 1) % arch.size()]
+					if (u.x - x) * (u1.x - x) <= 0.0 and absf(u1.x - u.x) > 1e-5:
+						up = maxf(up, lerpf(u.y, u1.y, (x - u.x) / (u1.x - u.x)))
+				k.tube("bron", PackedVector3Array([Vector3(x, 0.85, -0.19), Vector3(x, up + 0.02, -0.19)]), 0.015, 8)
+			for h: float in [1.12, 1.98]:
+				k.tube("bron", PackedVector3Array([Vector3(-w * 0.5, h, -0.19), Vector3(w * 0.5, h, -0.19)]), 0.011, 6)
 			var rot := Cd.new()      # it goes round: a wheel of coils, each wound with red wire, and a bright ring that something runs on
 			rot.lathe_z("fe.b", Vector3(0, 0, -0.035), 0.46, 0.03, 40)
 			rot.lathe_z("copr", Vector3(0, 0, -0.005), 0.125, 0.030, 28)
@@ -957,11 +1006,17 @@ static func _lamphouse(z: Node3D, k: Cd) -> void:
 				rot.pop()
 			for stuff: String in rot.bufs:
 				z.wants.append(stuff)
-			var wheel: Node3D = z.mover("LampWheel", rot, k.xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.55, 0.085)), false)
+			var wheel: Node3D = z.mover("LampWheel", rot, k.xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.55, -0.275)), false)
 			z.tick(func(dt: float) -> void: wheel.rotate_object_local(Vector3.BACK, dt * 2.2))
 		else:
 			for i in 4:
-				k.bx("bron", -0.46, 0.22 + 0.44 * i, 0.0, 0.46, 0.30 + 0.44 * i, 0.06, 0.005, "n")
+				k.bx("bron", -0.50, 0.22 + 0.44 * i, -0.37, 0.50, 0.29 + 0.44 * i, -0.345, 0.004, "n")
+				for n in 7:
+					k.ball("bron", Vector3(-0.42 + 0.14 * n, 0.255 + 0.44 * i, -0.345), 0.014, 8, 0.8)
+			k.lathe_z("bron", Vector3(0.33, 0.98, -0.36), 0.050, 0.02, 18)
+			var hoop := Cd.up3(Cd.ring(20, 0.062, v2(0.33, 0.92)), -0.325)
+			hoop.append(hoop[0])
+			k.tube("bron", hoop, 0.008, 6)
 		k.pop()
 	k.lathe_at("bron", c, PackedVector2Array([v2(1.24, y + 3.48), v2(1.40, y + 3.54), v2(1.40, y + 3.68), v2(1.24, y + 3.74)]), 32)
 	for j in 8:      # the lantern: eight panes of the same plain glass
@@ -1043,6 +1098,7 @@ static func _wallway(z: Node3D, k: Cd) -> void:
 			k.bx(COPE, x0 - 0.02, h - 0.09, zz - 0.18, x0 + 0.69, h, zz + 0.18, 0.012, "")
 			k.sol_box(x0, SHELF, zz - 0.15, x0 + 0.67, h, zz + 0.15)
 	k.flat("cu.gy", Cd.rect2(4.55, 45.4, 6.4, 47.1), SHELF + 0.014)
+	k.bx("cu.gy", 4.80, SHELF - 0.36, 47.04, 6.4, SHELF + 0.014, 47.66, 0.008, "b")      # (and a hand's breadth past the joint: the ledge's own ground does not come quite to it)
 	k.sol_box(4.45, -8.0, 45.4, 7.0, SHELF + 0.014, 47.2)
 	var rail := PackedVector3Array()
 	for q: Array in WALLWAY:
@@ -1682,7 +1738,7 @@ static func _cover(z: Node3D, k: Cd) -> void:
 			var th := TAU * j / 6.0 + w
 			var l := rng.randf_range(0.8, 1.8)
 			var e := p + Vector3(cos(th) * l, 0, sin(th) * l)
-			k.tube("bark.c", PackedVector3Array([p + Vector3(cos(th) * 0.18, 0.55, sin(th) * 0.18), p + Vector3(cos(th) * 0.5, 0.30, sin(th) * 0.5), Vector3(e.x, top(e.x, e.z) - 0.12, e.z)]), [0.13, 0.10, 0.03], 7)
+			k.tube("bark.c", PackedVector3Array([p + Vector3(cos(th) * 0.18, 0.55, sin(th) * 0.18), p + Vector3(cos(th) * 0.5, 0.30, sin(th) * 0.5), Vector3(e.x, top(e.x, e.z) - 0.12, e.z)]), [0.13, 0.10, 0.03], 7, true)
 	# ferns wherever the rock has a step: taken from its own two ledges
 	var st := stations(0.8)
 	for j in st.size():

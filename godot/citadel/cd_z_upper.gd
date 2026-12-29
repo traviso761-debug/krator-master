@@ -104,10 +104,11 @@ static func _ground(z: Node3D) -> void:
 static func _water(z: Node3D) -> void:
 	var k: Cd = z.k
 	var y := level()
+	var both := k.piece("canal")      # (its two walls, by themselves: from the path one's second eye stands behind the near one, and has to see through it)
 	for s: float in [-1.0, 1.0]:
-		k.push(Cd.wall_frame(v2(-END * -s, N if s < 0.0 else S), v2(END * -s, N if s < 0.0 else S), v2(0, s * 20.0), 0.0) if s < 0.0 else Cd.wall_frame(v2(-END, S), v2(END, S), v2(0, 20.0), 0.0))
-		Old.lay(k, END * 2.0, HIGH - 0.06, 91 + int(s), [], {"big": 0.62, "ragged": false, "back": true})
-		k.pop()
+		both.push(Cd.wall_frame(v2(-END * -s, N if s < 0.0 else S), v2(END * -s, N if s < 0.0 else S), v2(0, s * 20.0), 0.0) if s < 0.0 else Cd.wall_frame(v2(-END, S), v2(END, S), v2(0, 20.0), 0.0))
+		Old.lay(both, END * 2.0, HIGH - 0.06, 91 + int(s), [], {"big": 0.62, "ragged": false, "back": true})
+		both.pop()
 		# its head, rubbed smooth: block after block, no two of a length
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 12 + int(s)
@@ -117,15 +118,16 @@ static func _water(z: Node3D) -> void:
 			if END - x - w < 0.9:
 				w = END - x
 			var z0 := N - 0.03 if s < 0.0 else S - RIM
-			k.bx("old.h", x + 0.003, HIGH - 0.24, z0, x + w - 0.003, HIGH + rng.randf_range(-0.006, 0.006), z0 + RIM + 0.03, 0.018, "")
+			both.bx("old.h", x + 0.003, HIGH - 0.24, z0, x + w - 0.003, HIGH + rng.randf_range(-0.006, 0.006), z0 + RIM + 0.03, 0.018, "")
 			x += w
 		k.quad("noir", Vector3(-END, y - 0.5, s * (S - RIM + 0.006)), Vector3(END, y - 0.5, s * (S - RIM + 0.006)), Vector3(END, y + 0.02, s * (S - RIM + 0.006)), Vector3(-END, y + 0.02, s * (S - RIM + 0.006)), Vector3(0, 0, -s))
 	for s: float in [-1.0, 1.0]:
 		k.bx("old.d", minf(s * END, s * (END - 0.4)), 0.0, N, maxf(s * END, s * (END - 0.4)), HIGH, S, 0.02, "b")
+	k.put("canal", Transform3D.IDENTITY)
 	k.sol_box(-END, 0.0, N, END, HIGH, N + RIM)
 	k.sol_box(-END, 0.0, S - RIM, END, HIGH, S)
 	k.sol_box(-END, 0.0, N + RIM, END, y - 0.42, S - RIM)
-	Twin.pool(z, "Level", Cd.rect2(-END + 0.4, N + RIM, END - 0.4, S - RIM), y, [], ["upper", "tower", "shells", "walls", "land"])
+	Twin.pool(z, "Level", Cd.rect2(-END + 0.4, N + RIM, END - 0.4, S - RIM), y, [], ["upper", "tower", "shells", "walls", "land"], {"but": "P_canal"})
 	z.thing({"id": "upper.water", "p": Vector3(-6.0, y, N + 0.2), "kind": "look", "reach": 3.0})
 
 

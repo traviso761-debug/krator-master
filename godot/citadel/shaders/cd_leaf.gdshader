@@ -15,6 +15,10 @@ uniform float up = 0.0;
 uniform vec4 pick = vec4(-1.0);      // the cells it may take, if not any
 uniform float petal = 0.0;      // how pale a point of the picture must be to be a petal and take the dye; twigs, buds and the eye of a flower keep their own colour (0: all of it takes the dye)
 uniform float among = 0.0;      // the share of cards that are leaf and not flower
+uniform float edge = 0.0;       // a card seen edge on is a streak: how far it must be turned towards the eye to be there at all (0: always)
+uniform float thru = 0.0;       // how much of the sun comes down through the crown from leaf to leaf (the shadows know only of what goes straight): some have it on them and glow, most do not
+uniform float turns = 0.0;      // its colour goes by the bough and not by the leaf (COLOR.b: how far this one has turned)
+global uniform vec3 cd_sun;
 uniform vec4 leafy = vec4(0.0);      // rgb: the leaves under a plume of flowers; w: from which height of the picture they begin (0: it has none)
 varying flat float own;      // (flat: on its way over the card it picks up the last digit, and the hash below makes another flower of that at every point of the picture)
 
@@ -44,7 +48,7 @@ void fragment() {
 	float lod = log2(max(length(gx), length(gy)) * 1024.0 + 1.0);
 	float l = dot(t.rgb, vec3(0.2126, 0.7152, 0.0722));
 	vec3 raw = mix(vec3(l), t.rgb, sat);
-	vec3 c3 = raw * mix(tint, tint2, own);
+	vec3 c3 = raw * mix(tint, tint2, turns > 0.0 ? clamp(COLOR.b + (own - 0.5) * 0.36, 0.0, 1.0) : own);
 	if (petal > 0.0) {
 		vec3 dye = h1(id + 23.0) < among ? mix(vec3(0.070, 0.135, 0.030), vec3(0.150, 0.215, 0.055), h1(id + 3.0)) : mix(tint, tint2, own);
 		c3 = mix(t.rgb * vec3(0.92, 1.02, 0.70), raw * dye, smoothstep(petal * 0.33, petal, l));
@@ -53,8 +57,13 @@ void fragment() {
 	ALBEDO = c3 * (0.80 + 0.40 * h1(id + 5.0)) * COLOR.r;      // (COLOR: a shrub is dark inside; whatever has none is white)
 	NORMAL = FRONT_FACING ? NORMAL : -NORMAL;
 	BACKLIGHT = ALBEDO * back;
-	ROUGHNESS = 0.62;
-	SPECULAR = 0.13;      // (more, and a leaf seen edge on against the sun shines like a plate: cypresses had a white fringe)
-	ALPHA = t.a * (1.0 + 0.18 * lod);
+	if (thru > 0.0) {
+		float g = h1(id + 41.0);
+		EMISSION = ALBEDO * vec3(1.10, 1.16, 0.55) * cd_sun * thru * (0.22 + 1.30 * g * g * g);
+	}
+	ROUGHNESS = 0.70;
+	SPECULAR = 0.05;      // (more, and a leaf seen edge on against the sun shines like a plate: cypresses had a white fringe)
+	float seen = abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX)) + vec3(1e-9)), VIEW));
+	ALPHA = t.a * (1.0 + 0.18 * lod) * (edge > 0.0 ? smoothstep(edge * 0.4, edge, seen) : 1.0);
 	ALPHA_SCISSOR_THRESHOLD = cut;
 }

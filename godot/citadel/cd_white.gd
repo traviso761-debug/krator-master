@@ -164,7 +164,7 @@ static func _crook(k: Cd) -> String:
 		line.append(Vector3(0.16 + cos(a) * 0.16, 1.02 + sin(a) * 0.18, 0))
 	p.tube("iron", line, 0.013, 6, true)
 	p.ball("iron", Vector3(0, 0.02, 0), 0.040, 8, 0.6)
-	p.put_flat(Parts.horn_lamp(k, 1.15, 0.42, "horn.s"), Transform3D(Basis.IDENTITY, line[-1] + Vector3(0, 0.01, 0)), k)
+	p.put_flat(Parts.talc_lamp(k, 1.15, 0.42, "talc.s"), Transform3D(Basis.IDENTITY, line[-1] + Vector3(0, 0.01, 0)), k)
 	return nm
 
 

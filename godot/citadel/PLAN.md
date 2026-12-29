@@ -196,7 +196,8 @@ over into a trough for the beasts. No pump anywhere: 52 m of fall for 1.6 m of p
 **The city's share** *(proposed)*: 271 L/s, all that the basin under the forebuilding does not give to the carriers. It goes west in a channel on the head of the highest terrace wall and then down in the open, beside
 the Seven Waters: over twenty walls in twenty leaps, from trough to trough; across the lanes in the floor, under slabs; into half a bowl at the foot, and from there under the streets (`cd_andenes.gd _share`; the
 standalone scene only, like the hill it runs down). What the town has not drunk of it, 170 L/s, comes up once more in a half-round pool in the promenade's edge and goes down the **White Water** (`cd_white.gd`): 104 m of
-slab, 68 m of fall, into the harbour's drum, and from there under the boulevard to the lake.
+slab, 68 m of fall, into the harbour's drum. From there most of it, 120 L/s, runs on in the open: down the axis of the town's gardens in a canal, through a pool in the shape of a lotus, into a long still pool, and under the quays into
+the lake; 9 L/s go in a pipe to each of the two garden houses, and the rest under the boulevard (`cd_water.gd`, `cd_quarters.gd`; the standalone scene only).
 
 **Out.** What is dirty never meets what is sacred: kitchen, bath and privy water have their own drain down the Chasm's foot to a settling pit and a second mouth in the cliff. The
 baths' warm water passes under the Bowl of Climates first and warms it.
@@ -225,6 +226,19 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   paved way of the town's plan lay here, at 41 degrees, which nobody could have walked either; people take the gardeners' stairs.) At its foot a drum with a lily's petals carved round it, nine bronze spouts and a trough
   in which the jars stand: here the harbour comes for its water, and there are always some of them waiting. The banks on either hand are planted with bushes in the colours the hill is painted with, the hedges between the
   plots are hedges.
+- **The town's gardens** *(2026-12-29; proposed; the standalone scene only)*. *A carpet, laid four times.* The town's plan has a great public garden in quarters on either hand of the road to the quays, and rills down the axis;
+  so far it was painted on the ground, and one saw that it was. (The owner of a painted bed beside the drum, 2026-12-29: "flower bed on the left here looks flat".) Now there are six, with walls and gates: two of 110 by 60 m
+  on the flat, two long ones over them, two on the upper road. In each the water crosses in a basin with carved leaves: from a spring under the uphill wall, to either hand in a canal, and on. A quarter is planned once and
+  set out four times, so that whoever sits in one has the other three at the edge of the eye; what grows changes from plot to plot, three hues to a bed and never the rainbow. In one of the quarters, and only there, somebody
+  has left a hat *(p)*. Between them the **canal** comes down in level reaches: eight threads leap into the open lotus, and one leaps out *(p)*. At the end lies the **still pool**, twenty-seven metres, black, with the whole
+  stair and the palace in it upside down (`cd_twin.gd`).
+- **The two houses of twelve doors** *(2026-12-29; proposed; the standalone scene only)*, at the outer ends of the two great gardens. *A house that has no walls, twice.* Twelve columns on a stone floor, three stepped roofs, benches,
+  carpets, silk that can be let down. In the middle of the floor water comes up, runs out over the front step and falls into the canal, and behind the fall there are five niches with oil lamps in them, which somebody has to
+  light from in front. One roof is turquoise with a yellow tile here and there; the other is the same roof with its two glazes exchanged. In the one two people play nard. In the other somebody tells a story of a house with
+  twelve doors, and always stops at the eleventh *(p)*.
+- **The two squares** on the upper road *(2026-12-29; proposed; the standalone scene only)*. West the **dyers' green**: four vats sunk in a limed platform that has drunk what was spilt over them (red, blue, yellow, and water), and on three
+  ropes the silks of the eight Orders, drying. East the **square under the plane tree**, which a Sultan of seven planted *(p)*: a round marble seat about its trunk, four beds to drink tea on, a stall, and four women who have spread
+  a cloth each with what they sell: gourds, baskets, cups, bread.
 - **The forebuilding and the North Gate.** Banded brick on the cliff, the road coming up inside it. In each tower a prayer wheel turns in an open slot; between them one deep front of tile, and a throat of dark oxblood lacquer behind it. **Each drum stands on one iron shaft, and the shaft in a brass cup full of grease, over a grating with the race running under it** (2026-12-28); it turns without anybody. Two of its bars are for people: whoever comes to turn it waits until one of the two comes by, takes hold, and walks round with it (`cd_sim_layer.gd` `ROUNDS`); four come up from the town for nothing else. The last row of the painted line on the wall is only drawn *(p)*. The company is called the
   **Biwēr** after its cry (*Biwer! Biwer!*) *(p)*. The towers' two round lights go slowly over the lake, so that the boats know where they are *(p)*. No two towers beside each other wear the same figure in their brick *(p)*.
 - **The porch at the foot of the way up: the water one stands under.** Its ceiling is a hand of water on panes of the Ancients' glass, in ribs of bronze *(p)*. It comes up at the back in two pipes and goes out over the door, a thread of it
@@ -541,6 +555,10 @@ next line; a third of them sit down for a while in a seat in the wall. Between h
 Thirteen more belong to the stair and not to the house *(p)*: five who carry things up to the porch, where one of the house's takes them; three old people in the seats; two children who jump from scale to scale under the golden mouth; the owner
 of the tea, on the wrong side; one who has come for water, and one who looks out for a boat; and ten who wait with their jars at the harbour's drum (`PASSERS`). They can be spoken to; they are in nobody's count.
 
+**In the town** *(2026-12-29; proposed; the standalone scene only)* there are a hundred and fourteen more: shopkeepers before their doors, neighbours on the benches, somebody sweeping, two who have met, children, the dyers, those who
+drink tea and those who sell, gardeners on the terraces, and in the gardens people who walk by twos, sit by the water, play, or listen. Each has a front door to come out of and to go home to, and goes by the town's own lanes, squares and
+garden walks, which are one net (`cd_lanes.gd`; `cd_squares.gd people`, `cd_quarters.gd people`, `cd_baradari.gd people`). They too go by the clock alone, are in nobody's count, and can be spoken to.
+
 **How they are.** Thin and stout, tall and short, by lot; a trade wears one colour in several washings, so that no two at one bench are alike. Two houses pay their own people and dress them so that nobody takes them for the palace's: the Envoys' in indigo, the Valide's in sea green *(p)*. What a day at a hearth does to an apron is on the cooks' aprons. Whoever serves at a table goes out with a full tray and comes back with the plates. Whoever has waited too long, on a bench outside an office, on the cushions of the room of tile, by the furnace, nods off, and comes up with a start.
 
 **How they are proved.**
@@ -596,10 +614,10 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 
 | File | What |
 |---|---|
-| `citadel.gd`, `citadel.tscn` | the host: sky, zones, walker, prompts, pictures |
+| `citadel.gd`, `citadel.tscn` | the host: sky, zones, walker, prompts, pictures; and what is done at the start, step by step behind Krator's loading screen (`LOAD_STEPS`: a new zone goes into `ORDER` and into two of its lines, or the plan test fails) |
 | `cd_plan.gd`, `cd_water.gd`, `cd_song.gd` | the plan, the water and the words as data, each with its audit |
 | `cd_kit.gd`, `cd_parts.gd`, `cd_mats.gd`, `cd_zone.gd` | arches, domes, nets of ribs, muqarnas, columns; pieces; materials; a zone |
-| `cd_plants.gd`, `cd_flow.gd` | planting by `KLPlantLib`; two trees the library has not, drawn here: the cypress of the old gardens, and the willow by the water (its whips: `tools/make_willow.py`); the drawn water |
+| `cd_plants.gd`, `cd_flow.gd` | planting by `KLPlantLib`; three trees the library has not, drawn here: the cypress of the old gardens, the willow by the water (its whips: `tools/make_willow.py`), and the plane tree (its leaves: `tools/make_plane.py`); the drawn water |
 | `cd_z_*.gd` | one builder a zone; the eight rooms round the Still Water have a file each, `cd_wheel_*.gd` |
 | `cd_life.gd`, `tools/make_wings.py` | what lives in the grounds: carp, butterflies where they have flowers, swallows, the two storks of the Keeper's day book; a swarm is one MultiMesh, and its going about is in its shader (off with `--fx-off=cd_life`) |
 | `cd_cats.gd`, `tools/make_cat.py`, `shaders/cd_cat.gdshader` | the cats: the fauna's own one (`kits/fauna/models/cat.json`) given bones, and bent once and for all into what a cat does in a palace (rolled up, half rolled up, stretched on its side, on its paws, sitting); six coats out of its one picture, shut eyes for whoever sleeps, and those breathe |
@@ -619,7 +637,7 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/gi_second.gd` | into whose rooms a zone's light box reaches: only the shaft over the Still Water, round which the Sultan's rooms are built. (`cd_zone.gd _meet` lets the boxes of two rooms meet in the doorway between them, and stops where one would reach out into a court or a garden: a sunlit wall inside a room's box turns black in the shade) |
 | `tools/dump_plan.gd`, `tools/draw_plan.py` | the two sheets of the plan, with every room and every way between them (`plans/site-above.png`, `plans/site-below.png`) |
 | `tools/needs.py` | which of the shared pictures in Git LFS the citadel draws with (343 sets), which are still pointers in this checkout, and the command that fetches them |
-| `tools/draw_section.py` | the citadel cut open on its axis over its ground floor, and its roofs and gardens from above, both by the scene's own camera (`plans/section.jpg`; the second is not drawn yet) |
+| `tools/draw_section.py` | the citadel cut open on its axis over its ground floor, and its roofs and gardens from above, both by the scene's own camera (`plans/section.jpg`; the second is not drawn yet); and the same from above with the town, small, as the map one carries (`map`) |
 | `tools/look_round.gd` | stands an eye wherever a visitor can stand and finds what shows them its back: a wall seen from behind, a stair without an underside, a hole (`krator/look_audit.gd` does the looking) |
 | `tools/bad_points.gd` | points of a mesh without a normal or a tangent, or with both along one line: a pixel that comes out of them has no colour, and the glow makes a white ball of it |
 | `cd_doors.gd`, `tools/make_lacquer.py` | a door in every doorway that has a frame for one: 103, seven of them nobody sees. Each wears on this side the colour of the room behind it, painted with a plant or inlaid; they open by `[E]`, by walking at them, and before whoever lives here, stand open by day where many go, and what lies behind a shut one is not drawn (off with `--fx-off=cd_doors`) |
@@ -646,6 +664,11 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `tools/leaves_in.gd` | whether a plant that stands out of doors has a leaf in a room (the wall hides it from outside, and nobody looks in every corner) |
 | `cd_andenes.gd`, `shaders/cd_anden.gdshader` | the terraced hill as data (`lay`: where every wall's head runs, where the rock has stayed, where there is room for a stair) and as it is drawn: walls, crags, flights of steps, the city's water, what grows there, and bodies for all of it. `under(x, z)` says what the ground does beneath, `top(x, z)` what a foot stands on |
 | `cd_white.gd` | the White Water: the slab, the planters beside it, the pool at its head and the drum at its foot. `at(z)` says how high the slab lies |
+| `cd_quarters.gd` | the town's gardens as data (`GARDENS`, `PLANTING`) and as they are drawn: walls, gates, basins, rills, beds, the canal on the axis, the lotus and the still pool. `amiss(x, z)` says whether one may stand there |
+| `cd_baradari.gd`, `tools/make_amber.py` | the two houses of twelve doors; the roof whose glazes are exchanged |
+| `cd_squares.gd`, `shaders/cd_vats.gdshader`, `cd_gourd.gdshader` | the dyers' green with its stained lime; the square under the plane tree |
+| `cd_lanes.gd` | who is about in the town, and the net of its ways: streets, squares, garden walks and the gardeners' stair in one graph |
+| `cd_guide.gd`, `data/places.json` | the map and the list of places in the panel, when the citadel stands alone: every room by its name. The list is kept by hand; the plan test sees to it that no room is missing, the walk test that a body can stand on every place |
 | `cd_joiner.gd` | the joiner's shop: twenty-two of the catalogue's plain pieces (stools, benches, desks, tables, a bed, racks, instruments, a water clock, scales, a wall of tools, a tea copper, a hearth) made here instead, on the same footprint and with their tops at the same height; `cd_zone.gd prop()` asks it first. Five kinds of stool by house, two dyes a house, in the Wheel House the Order's own |
 | `cd_cabinet.gd`, `tools/make_chart.py` | the cabinet-maker's shop: twenty more of the catalogue's pieces, the ones that are looked at rather than used (the great divan, a dais to lie on, cots, the seat that is kept for the Sultan, a show case, a wall of flask niches, a herb bench, racks for arms, bows and rolls, the tables for maps, for blanks and for nard), on the same footprints; asked right after the joiner. The chart on the map tables is drawn in ink from the scale model's own rivers, lakes and towns |
 | `cd_steps.gd` | the Seven Waters: the stair up from the town, seven storeys alike but for their colour. Its levels and its way are functions (`y(n)`, `z0(n)`, `way(sides)`), which the seam's test walks by; the standalone scene's hill (`cd_z_land.gd`) and the open world's (`cd_z_road.gd`) both call it |

@@ -113,7 +113,7 @@ static func _terrace(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:
 		var c := Vector3(s * 26.6, 0.0, -22.6)
 		k.put(Parts.kiosk(k, 1.9, 3.0, 8, {"name": "gate", "col": "cu.cm", "plinth": "poly", "face": "kash", "gold": "cal", "soffit": "cedar", "dkey": "bk.l"}), Transform3D(Basis.IDENTITY, c))
-		k.put(Parts.horn_lamp(k, 2.1, 0.8), Transform3D(Basis.IDENTITY, c + Vector3(0, 3.5, 0)))
+		k.put(Parts.talc_lamp(k, 2.1, 0.8), Transform3D(Basis.IDENTITY, c + Vector3(0, 3.5, 0)))
 		z.omni(c + Vector3(0, 2.4, 0), WARM, 1.6, 7.0, EVE)
 		k.bx("cu.cm", c.x - 1.0, 0.40, c.z - 1.52, c.x + 1.0, 0.47, c.z - 1.08, 0.02)
 		for x: float in [-0.7, 0.7]:

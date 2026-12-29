@@ -503,7 +503,7 @@ static func _seat(z: Node3D, k: Cd, s: float, n: int, c: float) -> void:
 	var x := s * SEAT
 	k.sb("cu.sl", x - 0.80, c, zz + 0.42, x + 0.80, c + 0.45, zz + 1.04, 0.025, "bs")
 	k.bx(["wo.#5c342b", "wo.#2f4a56", "wo.#6f5a34", "wo.#4a3a52"][(n * 2 + int(s > 0.0)) % 4], x - 0.66, c + 0.45, zz + 0.46, x + 0.66, c + 0.485, zz + 0.98, 0.012, "b")
-	k.put(Parts.horn_lamp(k, 1.2, 0.46, "horn.s"), Transform3D(Basis.IDENTITY, Vector3(x, c + 2.33, zz + 0.62)))
+	k.put(Parts.talc_lamp(k, 1.2, 0.46, "talc.s"), Transform3D(Basis.IDENTITY, Vector3(x, c + 2.33, zz + 0.62)))
 	z.omni(Vector3(x, c + 1.75, zz + 0.30), WARM, 0.9, 5.5, EVE)
 	z.thing({"id": "land.seat", "p": Vector3(x, c + 0.55, zz + 0.62), "kind": "sit", "reach": 1.9})
 

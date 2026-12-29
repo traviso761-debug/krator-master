@@ -29,11 +29,46 @@ const Specks := preload("res://citadel/cd_specks.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
 const Audio := preload("res://citadel/cd_audio.gd")
 const Contact := preload("res://citadel/cd_contact.gd")
+const Guide := preload("res://citadel/cd_guide.gd")
 
 const B := "res://citadel/cd_z_"
 ## the builders, in the order one is likely to come to them. What is not a zone of the plan ("land", "shell_...") is drawn always
 const ORDER := ["land", "walls", "shells", "gate", "court", "talar", "decree", "waiting", "feast", "spine", "wheel", "sultan", "divan", "cups", "upper", "tower", "kitchen", "under", "way",
 	"dome", "ice", "harem", "sea", "temple", "envoys", "guard", "mint", "seals", "vizier", "bath", "yard", "night", "rills", "forest", "chasm", "bowl", "street"]
+
+## WHAT IS DONE AT THE START, and what the loading screen (krator/load_screen.gd) says meanwhile; the number is how many seconds it took where it was measured. First every
+## zone is drawn, then the stuffs they ask for are read, then every zone is made, in the order of ORDER both times (tests/citadel_plan_test.gd sees to it that none is left out).
+## Whoever comes by a test or for a picture gets all of it at once, in `_ready`
+const LoadScreen := preload("res://krator/load_screen.gd")
+const LOAD_STEPS := [
+	["sky", "The sky over the lake, and the giant in it", 2.0],
+	["draw land walls shells", "Setting out the hill, the town and the walls", 21.0],
+	["draw gate court talar decree waiting feast spine wheel sultan divan cups upper tower", "Setting out the palace", 15.6],
+	["draw kitchen under way dome ice harem sea temple envoys guard mint seals vizier bath yard", "Setting out the cellars, the Dome and the houses", 16.0],
+	["draw night rills forest chasm bowl street", "Setting out the gardens", 4.5],
+	["stuffs", "Stone, lime, lapis, silk, glass and gold", 9.0],
+	["raise land walls shells", "The hill, the town and the walls", 6.0],
+	["raise gate court talar decree", "The gate, the great court, the porch, the hall", 4.6],
+	["raise waiting feast spine", "The waiting rooms, the feast hall, the long passage", 3.8],
+	["raise wheel sultan", "The eight rooms round the still water, and the Sultan's over them", 4.8],
+	["raise divan cups upper tower", "The council, the library, the guests, the garden on the roof", 4.4],
+	["raise kitchen under way", "The kitchens, and what runs under them", 3.4],
+	["raise dome ice", "The Pleasure Dome, and its caves of ice", 2.2],
+	["raise harem sea temple envoys guard", "The household, the cistern, the temple, the envoys, the guard", 6.4],
+	["raise mint seals vizier bath yard", "The treasury, the chancellery, the Vizier, the bath, the yards", 5.6],
+	["raise night rills forest chasm bowl street", "The gardens", 4.8],
+	["doors", "The doors, painted on both sides", 0.6],
+	["you", "You, and what a hand can do here", 0.8],
+	["people", "The residents, and what they are at today", 3.0],
+	["view", "The first look", 0.4],
+]
+var loading := false             # the place is still being built, behind the loading screen
+signal loaded()
+var _load_t := 0
+var _load_shot := ""             # --load-shot=<png>: the loading screen pictured part way, the first look beside it (<png>.first.png), and then the end
+var _made := {}                  # id -> [a zone, how long it took to draw]: drawn, and not yet in the scene
+var _keys := {}                  # the stuffs they ask for
+var _asked := {}                 # and the furniture
 
 var mats: RefCounted = null
 var dress: RefCounted = null
@@ -67,10 +102,116 @@ var _fixed_zone := ""
 
 
 func _ready() -> void:
-	var t0 := Time.get_ticks_msec()
+	_load_t = Time.get_ticks_msec()
 	_parse_base_cli()
 	_options()
 	process_priority = 10
+	if _wants_load_screen():
+		_load_staged()
+		return
+	for st: Array in LOAD_STEPS:
+		_load_step(str(st[0]))
+
+
+## a loading screen when somebody comes here (this is the tree's own scene, on a real screen; or krator/scene_loader.gd put it in the tree and says so), not for a test or a
+## picture, which want everything to stand when `_ready` is through. Off switch: cd_load
+func _wants_load_screen() -> bool:
+	if DisplayServer.get_name() == "headless" or _shot_path != "" or not _batch_jobs.is_empty() or not KFxSwitch.on("cd_load"):
+		return false
+	if OS.get_cmdline_args().has("--script") or OS.get_cmdline_args().has("-s"):
+		return false
+	return get_tree().current_scene == self or bool(get_meta("krator_staged_load", false))
+
+
+func _load_staged() -> void:
+	loading = true
+	set_process(false)
+	set_physics_process(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	var ls := LoadScreen.new()
+	ls.title = "The Citadel of Erehwon"
+	add_child(ls)
+	ls.setup(LOAD_STEPS)
+	await get_tree().process_frame
+	for i in LOAD_STEPS.size():
+		ls.begin(i)
+		await get_tree().process_frame      # (two: the screen is drawn with the step's name on it before the step's work holds the frame)
+		await get_tree().process_frame
+		var t := Time.get_ticks_msec()
+		var w := str((LOAD_STEPS[i] as Array)[0]).split(" ")
+		if w.size() == 1:
+			_load_step(w[0])
+		for j in range(1, w.size()):      # (a zone a frame, and the bar goes on with each)
+			_load_step(w[0] + " " + w[j])
+			ls.progress(i, float(j) / (w.size() - 1))
+			await get_tree().process_frame
+		ls.done(i, Time.get_ticks_msec() - t)
+		if _load_shot != "" and i == LOAD_STEPS.size() / 2:
+			await get_tree().process_frame
+			await get_tree().process_frame
+			get_viewport().get_texture().get_image().save_png(_load_shot)
+	await get_tree().process_frame
+	ls.finish()
+	loading = false
+	if audio != null:
+		audio.call("hush", false)
+	set_process(true)
+	set_physics_process(true)
+	set_process_input(true)
+	set_process_unhandled_input(true)
+	loaded.emit()
+	if _load_shot != "":
+		for q in 40:
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(_load_shot + ".first.png")
+		get_tree().quit(0)
+
+
+func _load_step(id: String) -> void:
+	var w := id.split(" ")
+	match w[0]:
+		"sky":
+			_load_sky()
+			_reckon()
+			_blank()
+		"draw":
+			for q: String in w.slice(1):
+				_draw_zone(q)
+		"stuffs":
+			_fetch()
+		"raise":
+			for q: String in w.slice(1):
+				_raise_zone(q)
+		"doors":
+			if doors != null:
+				doors.call("hang", mats)
+			_blank()
+			print("CITADEL built in %d ms (%d parts with simpler versions, made in %d ms; %d still shadows)" % [Time.get_ticks_msec() - _load_t, Kit.spent[0], Kit.spent[1], Zone.twins])
+			_tick_day(0.0, true)
+		"you":
+			_setup_player_and_camera()
+			_mend(true)
+			SnWalker.round_foot(walker)
+			cam.near = 0.08
+			cam.cull_mask = 0xFFFFF
+			cam.fov = 70.0
+			_setup_standard_hud([])
+			if KFxSwitch.on("cd_guide") and _batch_jobs.is_empty() and DisplayServer.get_name() != "headless":      # the map, and every room by its name
+				var guide := Guide.new()
+				add_child(guide)
+				guide.setup(self, ui)
+			_setup_hands()
+		"people":
+			_build_sim()
+			_setup_sound()
+			if loading and audio != null:      # (one is nowhere yet; it begins with the first look)
+				audio.call("hush", true)
+		"view":
+			_load_view()
+
+
+func _load_sky() -> void:
 	if _cli_day >= 0.0:
 		sim_day = floorf(_cli_day)
 	if _cli_hour >= 0.0:
@@ -89,20 +230,9 @@ func _ready() -> void:
 	RenderingServer.environment_set_volumetric_fog_volume_size(112, 112)
 	RenderingServer.environment_set_volumetric_fog_filter_active(true)
 	RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_MEDIUM, true, 0.5, 2, 50.0, 300.0)
-	_reckon()
-	_build_zones()
-	print("CITADEL built in %d ms (%d parts with simpler versions, made in %d ms; %d still shadows)" % [Time.get_ticks_msec() - t0, Kit.spent[0], Kit.spent[1], Zone.twins])
-	_tick_day(0.0, true)
-	_setup_player_and_camera()
-	_mend(true)
-	SnWalker.round_foot(walker)
-	cam.near = 0.08
-	cam.cull_mask = 0xFFFFF
-	cam.fov = 70.0
-	_setup_standard_hud(_pois())
-	_setup_hands()
-	_build_sim()
-	_setup_sound()
+
+
+func _load_view() -> void:
 	var first := _start()
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2((first[0] as Vector3).x, (first[0] as Vector3).z)
@@ -111,7 +241,7 @@ func _ready() -> void:
 		_place_walker((first[0] as Vector3).x, (first[0] as Vector3).z, (first[0] as Vector3).y)
 	safe = walker.global_position
 	_enter(_zone_at(eye_at() if not walk_mode else here(walker.global_position) + Vector3(0, 1.0, 0)), true)
-	print("CITADEL ready in %d ms: %s" % [Time.get_ticks_msec() - t0, str(stats.get("citadel", {}))])
+	print("CITADEL ready in %d ms: %s" % [Time.get_ticks_msec() - _load_t, str(stats.get("citadel", {}))])
 	if _batch_jobs.is_empty() and _shot_path == "" and DisplayServer.get_name() != "headless":
 		mats.call("cook_rest")
 
@@ -127,6 +257,8 @@ func _options() -> void:
 			_opt["rebake"] = true
 		elif a == "--no-people":
 			_opt["people"] = false
+		elif a.begins_with("--load-shot="):
+			_load_shot = a.get_slice("=", 1)
 		elif a.begins_with("--try="):
 			_opt["try"][a.get_slice("=", 1)] = a.get_slice("=", 2)
 
@@ -159,8 +291,36 @@ func _setup_hands() -> void:
 	picker.add("citadel", func(c: Dictionary) -> Array: return touch.call("offers", c))
 
 
+## (there is no one ground here, but floors above one another: whoever asks this gets the depth below which nobody flies or falls. Only the line in the panel that says how high
+## the eye is over the ground is told of the floor under it: `_process`)
+var _told := -400.0
+var _under := INF
 func height_at(_x: float, _z: float) -> float:
-	return -400.0
+	return _told
+
+
+## the floor under a point, as a body would stand on it; INF: none within `far`
+func floor_under(p: Vector3, far := 500.0) -> float:
+	if walker == null or not is_inside_tree():
+		return INF
+	var q := PhysicsRayQueryParameters3D.create(there(p), there(p) - Vector3(0, far, 0), walker.collision_mask & ~People.SOLID, [walker.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return INF if hit.is_empty() else here(hit["position"]).y
+
+
+## (where no height is given: the floor under the eye, or the highest there is, or where one last stood)
+func _place_walker(x: float, z: float, y_override: float = INF) -> void:
+	var y := y_override
+	if y > 999999.0:
+		var p := here(Vector3(x, cam.global_position.y + 0.2 if cam != null else 0.0, z))
+		y = floor_under(p)
+		if y == INF:
+			y = floor_under(Vector3(p.x, 90.0, p.z))
+		if y == INF:
+			super(safe.x, safe.z, safe.y)
+			return
+		y = there(Vector3(p.x, y + 0.03, p.z)).y
+	super(x, z, y)
 
 
 # ------------------------------------------------------------------ where it stands
@@ -186,66 +346,82 @@ func _want(id: String) -> bool:
 	return s == "" or (id in s.split(","))
 
 
-func _build_zones() -> void:
-	var made := _draw_zones()
-	for id: String in made:
-		var t := Time.get_ticks_msec()
-		_make_zone(made[id][0])
-		_count_zone(id, made[id][0], made[id][1], Time.get_ticks_msec() - t, _light_zone(id, made[id][0]))
-	if doors != null:
-		doors.call("hang", mats)
+func _blank() -> void:
+	_made = {}
+	_keys = {}
+	_asked = {}
 
 
 ## every zone drawn by its builder, and all the stuffs and furniture they ask for fetched: id -> [the zone, how long it took]
 func _draw_zones() -> Dictionary:
-	var made := {}
-	var keys := {}
-	var want := {}
-	Doors.Rooms.cut_doors.clear()
+	_blank()
 	for id: String in ORDER:
-		var path: String = (_opt["try"] as Dictionary).get(id, B + id + ".gd")
-		if not _want(id) or not ResourceLoader.exists(path):
-			continue
-		var t := Time.get_ticks_msec()
-		var z: Node3D = Zone.new()
-		z.call("setup", id, frames.get(id, Transform3D.IDENTITY), mats, self, int((Plan.ZONES.get(id, {}) as Dictionary).get("bit", 0)))
-		interiors_root.add_child(z)
-		(load(path) as Script).call("build", z)
-		for kit: RefCounted in [z.get("k")] + (z.get("more") as Array).map(func(m: Dictionary) -> RefCounted: return m["kit"]):
-			for q: String in kit.get("bufs"):
-				keys[q] = true
-			for p: String in kit.get("parts"):
-				for q: String in (kit.get("parts")[p] as RefCounted).get("bufs"):
-					keys[q] = true
-		for c: Dictionary in z.get("k").get("cols"):
-			if (c["xf"] as Transform3D).basis.determinant() < 0.0:
-				push_warning("citadel: %s: a collider seen in a mirror at %s" % [id, str((c["xf"] as Transform3D).origin)])
-		for q: String in (z.get("wants") as Array):
-			keys[q] = true
-		for q: Dictionary in (z.get("props") as Array):
-			if not Wares.SWAP.has(q["key"]):      # (chests and cabinets are our own: they open)
-				want[q["key"]] = true
-		made[id] = [z, Time.get_ticks_msec() - t]
-	var t0 := Time.get_ticks_msec()
-	dress.call("fetch", want.keys())
-	for id: String in made:
-		for q: Dictionary in (made[id][0].get("props") as Array):
+		_draw_zone(id)
+	_fetch()
+	var made := _made
+	_blank()
+	return made
+
+
+func _draw_zone(id: String) -> void:
+	if _made.is_empty():
+		Doors.Rooms.cut_doors.clear()
+	var path: String = (_opt["try"] as Dictionary).get(id, B + id + ".gd")
+	if not _want(id) or not ResourceLoader.exists(path):
+		return
+	var t := Time.get_ticks_msec()
+	var z: Node3D = Zone.new()
+	z.call("setup", id, frames.get(id, Transform3D.IDENTITY), mats, self, int((Plan.ZONES.get(id, {}) as Dictionary).get("bit", 0)))
+	interiors_root.add_child(z)
+	(load(path) as Script).call("build", z)
+	for kit: RefCounted in [z.get("k")] + (z.get("more") as Array).map(func(m: Dictionary) -> RefCounted: return m["kit"]):
+		for q: String in kit.get("bufs"):
+			_keys[q] = true
+		for p: String in kit.get("parts"):
+			for q: String in (kit.get("parts")[p] as RefCounted).get("bufs"):
+				_keys[q] = true
+	for c: Dictionary in z.get("k").get("cols"):
+		if (c["xf"] as Transform3D).basis.determinant() < 0.0:
+			push_warning("citadel: %s: a collider seen in a mirror at %s" % [id, str((c["xf"] as Transform3D).origin)])
+	for q: String in (z.get("wants") as Array):
+		_keys[q] = true
+	for q: Dictionary in (z.get("props") as Array):
+		if not Wares.SWAP.has(q["key"]):      # (chests and cabinets are our own: they open)
+			_asked[q["key"]] = true
+	_made[id] = [z, Time.get_ticks_msec() - t]
+
+
+## what all of them ask for: the catalogue's furniture, the stuffs, and the doors between them
+func _fetch() -> void:
+	var t := Time.get_ticks_msec()
+	dress.call("fetch", _asked.keys())
+	for id: String in _made:
+		for q: Dictionary in (_made[id][0].get("props") as Array):
 			for g: String in ([] if Wares.SWAP.has(q["key"]) else dress.call("wears", q["key"], q["pal"])):
-				keys[g] = true
+				_keys[g] = true
 	Goods.materials(mats)
 	for q: String in Wares.keys():
-		keys[q] = true
+		_keys[q] = true
 	if KFxSwitch.on("cd_doors"):
 		doors = Doors.new()
 		interiors_root.add_child(doors)
 		var by := {}
-		for id: String in made:
-			by[id] = made[id][0]
+		for id: String in _made:
+			by[id] = _made[id][0]
 		for q: String in doors.call("plan", self, by):
-			keys[q] = true
-	mats.call("load_all", keys.keys())
-	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [keys.size(), Time.get_ticks_msec() - t0, str(mats.get("missing")), str(dress.get("missing"))])
-	return made
+			_keys[q] = true
+	mats.call("load_all", _keys.keys())
+	print("CITADEL %d stuffs read in %d ms; missing %s; furniture missing %s" % [_keys.size(), Time.get_ticks_msec() - t, str(mats.get("missing")), str(dress.get("missing"))])
+
+
+func _raise_zone(id: String) -> void:
+	if not _made.has(id):
+		return
+	var t := Time.get_ticks_msec()
+	_make_zone(_made[id][0])
+	_count_zone(id, _made[id][0], _made[id][1], Time.get_ticks_msec() - t, _light_zone(id, _made[id][0]))
+	if loading:      # (put away until one is there: with an eye in the scene all of it would be drawn behind the loading screen, every frame)
+		(_made[id][0] as Node3D).visible = false
 
 
 ## what the builder drew becomes meshes, bodies, lamps and things
@@ -864,16 +1040,6 @@ func _start() -> Array:
 	return [Vector3(0, 1, 0), 180.0]
 
 
-func _pois() -> Array:
-	var out: Array = []
-	for id: String in ORDER:
-		if zones.has(id) and (zones[id] as Node3D).has_meta("start"):
-			var z: Node3D = zones[id]
-			var s: Array = z.get_meta("start")
-			out.append({"label": str(_spec(id).get("title", id)), "walk": true, "walk_pos": z.transform * (s[0] as Vector3), "yaw_deg": float(s[1]) + rad_to_deg(z.transform.basis.get_euler().y), "pitch_deg": 2.0})
-	return out
-
-
 func _physics_process(dt: float) -> void:
 	for id: String in zones:
 		if (zones[id] as Node3D).visible:
@@ -898,7 +1064,12 @@ func _process(dt: float) -> void:
 		if _rest == 0:
 			get_viewport().scaling_3d_scale = _full
 			_shot_t[1] = Time.get_ticks_msec()
+	if ui != null and _batch_jobs.is_empty():
+		if Engine.get_frames_drawn() % 6 == 0:
+			_under = floor_under(eye_at())
+		_told = _under
 	_tick_shots_and_cam(dt, "THE CITADEL · Erehwon", "%s\n%s" % [str(_spec(active).get("title", "")), str(_spec(active).get("sub", ""))])
+	_told = -400.0
 	if not _cut.is_empty():
 		cam.global_transform = _cut["xf"]
 		env.background_mode = Environment.BG_COLOR
@@ -1024,14 +1195,21 @@ func toast(a: String, b := "", secs := 6.0) -> void:
 
 
 func stand(zone: String, lp: Vector3, lyaw := 0.0) -> void:
-	var g: Vector3 = (frames.get(zone, Transform3D.IDENTITY) as Transform3D) * lp
-	var w := there(g)
+	var f: Transform3D = frames.get(zone, Transform3D.IDENTITY)
+	set_down(f * lp, rad_to_deg(f.basis.get_euler().y) + lyaw, 0.0)
+
+
+## somebody is set down somewhere, on foot (p: the feet, in the plan's metres)
+func set_down(p: Vector3, yaw_deg: float, pitch_deg: float) -> void:
+	_sits = {}
+	walk_mode = true
+	var w := there(p)
 	_place_walker(w.x, w.z, w.y)
 	safe = w
-	yaw = (frames.get(zone, Transform3D.IDENTITY) as Transform3D).basis.get_euler().y + deg_to_rad(lyaw)
-	pitch = 0.0
+	yaw = deg_to_rad(yaw_deg)
+	pitch = deg_to_rad(pitch_deg)
 	cam.global_position = w + Vector3(0, 1.62, 0)
-	_enter(_zone_at(g + Vector3(0, 1.0, 0)), true)
+	_enter(_zone_at(p + Vector3(0, 1.0, 0)), true)
 
 
 # ------------------------------------------------------------------ what a hand can do (as in sanctum.gd, where the reasons are)
@@ -1336,7 +1514,7 @@ func _set_cut(j: Dictionary) -> void:
 			if n is Light3D and not n is DirectionalLight3D and (n as Light3D).distance_fade_enabled:
 				_shown.append([n, "distance_fade_enabled", true])
 				(n as Light3D).distance_fade_enabled = false
-			elif n is GeometryInstance3D and (n as GeometryInstance3D).visibility_range_end > 0.0:
+			elif n is GeometryInstance3D and (n as GeometryInstance3D).visibility_range_end > float(j.get("coarse", 0.0)):      # (from very high up only what is still drawn a hundred metres off)
 				_shown.append([n, "visibility_range_end", (n as GeometryInstance3D).visibility_range_end])
 				(n as GeometryInstance3D).visibility_range_end = 0.0
 	var c: Array = j["c"]

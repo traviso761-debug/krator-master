@@ -1,7 +1,7 @@
 # The Citadel of Erehwon (Godot)
 
 The Sultan of Xanadu's palace on its bluff over the lake: the palace itself, the Pleasure Dome, the household's court, the Grand Vizier's house, the bath, the
-ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,262 things a hand or an eye can do something with,
+ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,273 things a hand or an eye can do something with,
 333 people who live there or come up from the town, for a week, and begin again. `PLAN.md` says what it is and why, and what in it is a proposal (*(p)*): names, rites and numbers are,
 unless `LORE.md` has them.
 
@@ -15,9 +15,13 @@ godot --path godot res://citadel.tscn -- --no-gi                 # without the l
 ```
 
 Every run takes a lane (`CLAUDE.md`: `python3 tools/harness.py lock --lane rtx --priority -- godot ...`). The first run bakes each zone's bounce and keeps it.
+The whole of it takes a minute and a half to build (four cores, no graphics card), behind Krator's loading screen, which says what is being set out just then
+(`citadel.gd LOAD_STEPS`; a test or a picture run has everything at once; `--fx-off=cd_load` does without; `--load-shot=<png>` pictures the screen and the first look, and ends).
 Whatever is not in the plan as a zone (`land`, `walls`, `shells`) is what one sees from outside; load the three for any view out of doors.
 
-Walk with WASD, Shift to hurry, Space to jump; F to fly and back, H to hide the panel. The places in the panel go straight to a zone.
+Walk with WASD, Shift to hurry, Space to jump; F to fly and back, H to hide the panel. The list in the panel has every room by its name, quarter by quarter, then seventeen places in the town below and
+five views from the air: choosing one sets one down there. The map beside it (M) shows the house from above and, under a roof, the rooms of the storey one is on: a click on a room goes there, a click
+elsewhere flies there, with Shift one is set down on the very spot. Its dots are the people, where they are at this minute; the golden one is the Sultan (`cd_guide.gd`, `data/places.json`; `--fx-off=cd_guide`).
 
 | Key | What it does |
 |---|---|
@@ -45,7 +49,7 @@ A set that is only a pointer shows as white squares (a leaf) or as one plain col
 |---|---|
 | the plan (`cd_plan.gd`), the water (`cd_water.gd`) | the plan test; `tools/dump_plan.gd`, then `tools/draw_plan.py` for the two sheets in `plans/` |
 | the axis (gate, court, palace, tower), the gardens, the roofs | `tools/draw_section.py`: the long section over the ground floor, and everything from above, drawn by the scene's own camera (`plans/section.jpg`; the other is not drawn yet; an hour each without a graphics card) |
-| the hill under the town (`cd_andenes.gd`, `cd_white.gd`, `cd_ground.gd`, a lane, a house on it) | the hill test |
+| the hill under the town (`cd_andenes.gd`, `cd_white.gd`, `cd_quarters.gd`, `cd_baradari.gd`, `cd_squares.gd`, `cd_lanes.gd`, `cd_ground.gd`, a lane, a house on it) | the hill test (it walks with everybody who lives there as well) |
 | a plant, or the picture it is cut from | `tools/plants.gd`: every plant in a plot of its own with its name under it |
 | a floor, a door, a piece of furniture | the walk test and the doors' test; then the ways: `tools/walk_raw.gd`, `tools/make_walk.py`, `tests/citadel_ways_test.gd`; then the chair's: `tools/chair_ways.gd` |
 | a thing one can look at | its words, its outline (`PLAN.md` section 9), the words and the hand test |

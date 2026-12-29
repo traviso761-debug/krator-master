@@ -57,6 +57,10 @@ static func hung(z: Node3D, r: Dictionary, kind: String, x: float, z_: float, y:
 			nm = Parts.gourd_lamp(k, o.get("s", 1.0), drop)
 		"horn":
 			nm = Parts.horn_lamp(k, o.get("s", 1.0), drop)
+		"linen":
+			nm = Parts.linen_lamp(k, o.get("s", 1.0), drop)
+		"talc":
+			nm = Parts.talc_lamp(k, o.get("s", 1.0), drop)
 		"cords":
 			nm = Parts.cord_lamp(k, o.get("r", 0.5), o.get("n", 18), drop, o.get("harp", false), o.get("key", "bron"))
 		"hoop":

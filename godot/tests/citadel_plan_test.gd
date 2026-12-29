@@ -4,6 +4,7 @@ extends SceneTree
 const Plan := preload("res://citadel/cd_plan.gd")
 const Water := preload("res://citadel/cd_water.gd")
 const Song := preload("res://citadel/cd_song.gd")
+const Guide := preload("res://citadel/cd_guide.gd")
 
 var passed := 0
 var failed := 0
@@ -47,6 +48,45 @@ func _wet(edit: Callable, what: String) -> bool:
 	var ls: Array = Water.LINES.duplicate(true)
 	edit.call(ps, ls)
 	return (Water.audit(ps, ls)["faults"] as Array).any(func(f: String) -> bool: return f.contains(what))
+
+
+## what is wrong with the steps of the start: each part has to be drawn and raised once, in the order of the builders
+func _start(steps: Array, order: Array) -> String:
+	for verb: String in ["draw", "raise"]:
+		var l: Array = []
+		for s: Array in steps:
+			var w := str(s[0]).split(" ")
+			if w[0] == verb:
+				l.append_array(Array(w.slice(1)))
+		for i in maxi(l.size(), order.size()):
+			if i >= l.size() or i >= order.size() or l[i] != order[i]:
+				return "%s: %s where %s was due" % [verb, l[i] if i < l.size() else "nothing", order[i] if i < order.size() else "nothing"]
+	return ""
+
+
+## what is wrong with a list of places (cd_guide.gd): every room of the plan once, by a name of its own, and set down inside it
+func _listed(places: Array) -> String:
+	var by := Plan.by_id(Plan.rooms())
+	var seen := {}
+	var names := {}
+	for q: Dictionary in places:
+		if names.has(q["label"]):
+			return "two are called “%s”" % q["label"]
+		names[q["label"]] = true
+		var id := str(q["room"])
+		if id == "":
+			continue
+		if not by.has(id):
+			return "there is no room " + id
+		seen[id] = true
+		var r: Dictionary = by[id]
+		var p: Vector3 = q["walk_pos"]
+		if not Plan.holds(r, Vector2(p.x, p.z)) or p.y < float(r["y"]) - 1.0 - float(r.get("deep", 0.0)) or p.y > float(r["y"]) + float(r["h"]):
+			return "%s: one is set down beside it" % id
+	for id: String in by:
+		if not seen.has(id):
+			return "%s is not in it" % id
+	return ""
 
 
 func _line(ls: Array, a: String, b: String) -> Array:
@@ -111,5 +151,20 @@ func _initialize() -> void:
 		if Song.cut(l["id"]).is_empty():
 			ok("the Song's %s has letters" % l["id"], false, "run tools/make_song.py")
 	ok("forty lines, each its own, in %d places" % zones.size(), ids.size() == 40 and Song.LINES.size() == 40)
+	print("the start, behind its loading screen:")
+	var host := (load("res://citadel.gd") as GDScript).get_script_constant_map()
+	var why := _start(host["LOAD_STEPS"], host["ORDER"])
+	ok("every part is drawn and raised, once, in the builders' order", why == "", why)
+	var less: Array = (host["LOAD_STEPS"] as Array).duplicate(true)
+	less[1][0] = "draw land walls"
+	ok("a part that was forgotten", _start(less, host["ORDER"]) != "")
+	print("the list of places, to go to by name:")
+	var built := {}
+	for id: String in host["ORDER"]:
+		built[id] = true
+	var places := Guide.places(built)
+	why = _listed(places)
+	ok("every room of the plan is in it once, and one is set down inside it (%d places)" % places.size(), why == "" and places.size() > Plan.rooms().size(), why)
+	ok("a room that is not in it", _listed(places.slice(1)) != "")
 	print("citadel_plan_test: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)

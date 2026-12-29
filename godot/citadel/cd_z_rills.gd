@@ -832,8 +832,11 @@ static func _lampwall(z: Node3D, k: Cd) -> void:
 			k.lathe_at("brass", v2(x, -0.12), PackedVector2Array([v2(0.0, 0.14 + 0.46 * r + 0.005), v2(0.05, 0.14 + 0.46 * r + 0.02), v2(0.06, 0.14 + 0.46 * r + 0.07), v2(0.0, 0.14 + 0.46 * r + 0.08)]), 10)
 	for q: Array in [["rills", 2.72, 0.42], ["incense", 2.14, 0.42]]:
 		var one: float = Cd.song_long(q[0], q[2])
-		k.song("ink.b", "", 0.12, float(q[1]) - 0.05, float(q[2]) + 0.10, 0.012, L - 0.24)
-		k.song("ink.b", q[0], (L - one) * 0.5, q[1], q[2], 0.018)
+		var rest := (L - 0.24 - one) * 0.5
+		k.skin("gz.#1a3a9e", 0.12, L - 0.12, float(q[1]) - 0.05, float(q[1]) + float(q[2]) + 0.05, [], 0.012)
+		k.song("ink.b", "", 0.12, q[1], q[2], 0.018, rest)
+		k.song("ink.b", q[0], 0.12 + rest, q[1], q[2], 0.018)
+		k.song("ink.b", "", 0.12 + rest + one, q[1], q[2], 0.018, rest)
 	k.pop()
 	var lip := 1.80
 	k.bx("trav", -3.72, lip - 0.14, Z1 - 0.12, 3.72, lip + 0.02, Z1 + 0.94, 0.02, "")
@@ -976,7 +979,7 @@ static func _ramp(z: Node3D, k: Cd) -> void:
 		k.tube("plank", PackedVector3Array([Vector3(x, c.y + 0.02, c.z - 0.62), Vector3(x + 0.03, c.y + float(q[1]), c.z - 0.98)]), 0.018, 6, true)
 		k.bx("iron", x - float(q[2]) + 0.03, c.y + float(q[1]) - 0.02, c.z - 1.02, x + float(q[2]) + 0.03, c.y + float(q[1]) + 0.18, c.z - 0.99)
 	z.omni(c + Vector3(0, 2.1, -0.7), WARM, 0.7, 4.0, {"nogi": true})
-	k.put(Parts.horn_lamp(k, 1.0, 0.38), Transform3D(Basis.IDENTITY, c + Vector3(0, 2.45, -0.7)))
+	k.put(Parts.linen_lamp(k, 1.0, 0.38), Transform3D(Basis.IDENTITY, c + Vector3(0, 2.45, -0.7)))
 	var nail := c + Vector3(0.36, 1.035, -1.22)      # on a nail by itself: a pair of scissors with a blue thread
 	k.tube("iron", PackedVector3Array([nail, nail + Vector3(0, 0.002, 0.032), nail + Vector3(0, 0.010, 0.036)]), 0.0024, 6, true)
 	k.put(Craft.scissors(k, 0.17, "steel", "wo.#23406e"), Transform3D(Basis(Vector3(0.06, -1, 0).normalized(), Vector3(0, 0, 1), Vector3(-1, -0.06, 0).normalized()), nail + Vector3(0.018, -0.072, 0.018)))

@@ -455,7 +455,7 @@ static func stand_in(k: Cd) -> void:
 	k.plate("pt.#17130f", arch, -0.6)
 	k.pop()
 	for q: Array in [[21.4, -4.4], [21.4, 4.4]]:
-		k.put(Parts.horn_lamp(k, 2.3, 2.7), Transform3D(Basis.IDENTITY, Vector3(q[0], 6.98, q[1])))
+		k.put(Parts.talc_lamp(k, 2.3, 2.7), Transform3D(Basis.IDENTITY, Vector3(q[0], 6.98, q[1])))
 	# the rooms' windows, dark
 	k.quad("win", Vector3(18.3, 0.5, -15.7), Vector3(18.3, 0.5, -14.3), Vector3(18.3, 3.7, -14.3), Vector3(18.3, 3.7, -15.7), Vector3.RIGHT)
 	for x: float in [-17.4, -8.6, 0.5, 5.7, 11.3]:

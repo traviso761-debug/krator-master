@@ -222,9 +222,9 @@ static func _stone(k: Cd, h: int) -> String:
 		p.flat(BLACK, s, t, true, v2(h * 0.37, 0.0))
 		p.flat(BLACK, s, -t, false, v2(h * 0.53, 0.4))
 	p.pop()
-	p.rule(BLACK, Cd.up3(out, t), Cd.up3(out, -t), 1.0, true, 0.3)
+	p.rule(BLACK, Cd.up3(out, t), Cd.up3(out, -t), -1.0, true, 0.3)
 	if not hole.is_empty():
-		p.rule("noir", Cd.up3(hole, t), Cd.up3(hole, -t), -1.0, true, 0.6)
+		p.rule("noir", Cd.up3(hole, t), Cd.up3(hole, -t), 1.0, true, 0.6)
 	p.sol_box(-w, 0.0, -t, w, top, t)
 	return nm
 

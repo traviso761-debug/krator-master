@@ -11,6 +11,8 @@ const Place := preload("res://citadel/cd_place.gd")
 const Steps := preload("res://citadel/cd_steps.gd")
 const Andenes := preload("res://citadel/cd_andenes.gd")
 const White := preload("res://citadel/cd_white.gd")
+const Quarters := preload("res://citadel/cd_quarters.gd")
+const Squares := preload("res://citadel/cd_squares.gd")
 const Plants := preload("res://citadel/cd_plants.gd")
 const SHADER := preload("res://citadel/shaders/cd_land.gdshader")
 const TEX := "res://data/ground_layers/xanadu/tex/"
@@ -53,6 +55,7 @@ static func stuff(far := false) -> ShaderMaterial:
 				continue
 			im.generate_mipmaps(str(q[2]) == "normal")
 			_mat.set_shader_parameter(q[0], ImageTexture.create_from_image(im))
+		Quarters.told(_mat)
 	if not far:
 		return _mat
 	var m: ShaderMaterial = _mat.duplicate()
@@ -85,6 +88,8 @@ static func build(z: Node3D) -> void:
 	_alph(k)
 	Steps.draw(z, k)
 	White.draw(z, k)
+	Quarters.draw(z, k)
+	Squares.draw(z, k)
 	_kerbs(k)
 	_balks(k)
 	var got := Town.build(z)
@@ -280,7 +285,7 @@ static func _trees(z: Node3D) -> void:
 			if Place.taken(p.x, p.y, 10.0, 10.0, 0.0) or absf(p.x) < 23.0 and p.y < 0.0:
 				continue
 			var y := Ground.town(p.x, p.y)
-			if y < Ground.LAKE + 2.0 or float(steep.call(p.x, p.y)) > 1.0 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y):
+			if y < Ground.LAKE + 2.0 or float(steep.call(p.x, p.y)) > 1.0 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Quarters.over(p.x, p.y, 2.0):
 				continue
 			z.grow().put(str(keys[0 if i < 3 else rng.randi() % 3]), Vector3(p.x, y - 0.3, p.y), INF, rng.randf_range(0.7, 1.2))
 			n += 1
@@ -291,7 +296,7 @@ static func _trees(z: Node3D) -> void:
 		var a := rng.randf() * TAU
 		var r := lerpf(150.0, 640.0, sqrt(rng.randf()))
 		var p := v2(cos(a) * r, 122.0 + sin(a) * r)
-		if p.y > 330.0 or White.near(p.x, p.y) or _sown(p.x, p.y) < 0.6 or Place.taken(p.x, p.y, 7.0, 7.0, 0.0) or Town.on_way(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.3:
+		if p.y > 330.0 or White.near(p.x, p.y) or Quarters.over(p.x, p.y, 2.0) or _sown(p.x, p.y) < 0.6 or Place.taken(p.x, p.y, 7.0, 7.0, 0.0) or Town.on_way(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.3:
 			continue
 		var trees := Town.blossom(p.x, p.y)
 		z.grow().put(str(trees[rng.randi() % trees.size()]), Vector3(p.x, Ground.town(p.x, p.y) - 0.2, p.y), INF, rng.randf_range(0.7, 1.15))
@@ -341,6 +346,7 @@ static func _clear_of_streets(zz: float) -> float:
 const ORDERS := ["98242e", "c8641c", "cf9a22", "347a42", "128089", "2246a0", "5c2f88", "e6dfcf"]
 static func _standards(z: Node3D, k: Cd) -> void:
 	var at := 0.0
+	Town.silks.clear()
 	for j in ORDERS.size():
 		var nm := "standard_%d" % j
 		var p := k.piece(nm, 200.0)
@@ -357,11 +363,12 @@ static func _standards(z: Node3D, k: Cd) -> void:
 		for s: float in [-1.0, 1.0]:
 			var c := v2(s * 6.1, zz)
 			var y := Ground.town(c.x, c.y)
+			Town.silks.append(Vector3(c.x, y, c.y))
 			k.put(nm, Transform3D(Basis(Vector3.UP, (0.10 * sin(j * 2.3) + (0.0 if s > 0.0 else PI))), Vector3(c.x, y, c.y)))
 			k.sol_cyl(Vector3(c.x, y, c.y), 0.12, 6.0)
 			if j % 2 == 0:
 				k.tube("iron", PackedVector3Array([Vector3(c.x, y + 3.02, c.y), Vector3(c.x - s * 0.34, y + 3.16, c.y), Vector3(c.x - s * 0.56, y + 3.10, c.y)]), 0.013, 5)
-				k.put(Parts.horn_lamp(k, 1.6, 0.60, "horn.s"), Transform3D(Basis.IDENTITY, Vector3(c.x - s * 0.56, y + 3.10, c.y)))
+				k.put(Parts.talc_lamp(k, 1.6, 0.60, "talc.s"), Transform3D(Basis.IDENTITY, Vector3(c.x - s * 0.56, y + 3.10, c.y)))
 				z.omni(Vector3(c.x - s * 0.62, y + 2.2, c.y), Color(1.0, 0.78, 0.50), 1.6, 10.0, {"role": "soon", "by": 0.0, "nogi": true})
 	z.thing({"id": "land.silks", "p": Vector3(-6.1, Ground.town(-6.1, at) + 1.5, at), "kind": "look", "reach": 3.2})
 
@@ -378,7 +385,7 @@ static func _fields(z: Node3D) -> void:
 	g.tile = 48.0
 	var n := 0
 	var at_: Array = []
-	for q: Array in [[-92.0, 92.0, -178.0, -103.0], [-36.0, 36.0, -264.0, -236.0]]:      # (either side of the road, and of the drum under the white water)
+	for q: Array in [[-92.0, 92.0, -178.0, -103.0], [-36.0, 36.0, -279.4, -236.0]]:      # (either side of the road, and of the drum under the white water as far as the crossing of the ways)
 		var x: float = q[0]
 		while x < float(q[1]):
 			x += 0.62
@@ -443,7 +450,7 @@ static func _fields(z: Node3D) -> void:
 
 
 static func _may(cov: Dictionary, p: Vector2) -> bool:
-	return not (absf(p.x) < 21.0 and p.y > -112.0 or White.over(p.x, p.y) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Place.taken(p.x, p.y, 1.0, 1.0, 0.0))
+	return not (absf(p.x) < 21.0 and p.y > -112.0 or White.over(p.x, p.y) or Quarters.over(p.x, p.y, 0.6) or Town.on_path(p.x, p.y, 0.3) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Place.taken(p.x, p.y, 1.0, 1.0, 0.0))
 
 
 ## round the public gardens a kerb of stone, wherever one comes near them: what is sown on this side of it and what grows by itself on that ends at a line, and a line in a town is somebody's
@@ -502,7 +509,7 @@ static func _balks(k: Cd) -> int:
 				var out := 1.0 + 0.55 * ns.get_noise_3dv(d * 1.4 + Vector3(j * 3.0, 0, 0))
 				row.append(Vector3(d.x * 0.29, d.y * 0.17, d.z * 0.19) * out)
 			rows.append(row)
-		p.sheet("boul", rows, true, -1.0)
+		p.rock("boul", rows)
 	var lived := Town.cover()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9107
@@ -558,7 +565,7 @@ static func _banks(g: Plants, rng: RandomNumberGenerator) -> int:
 		while zz < -232.0:
 			zz += 0.60
 			var p := v2(x + rng.randf_range(-0.26, 0.26), zz + rng.randf_range(-0.26, 0.26))
-			if White.over(p.x, p.y) or absf(p.x) < 5.9 or Andenes.held(p.x, p.y) or Andenes.in_house(p.x, p.y, 0.75):
+			if White.over(p.x, p.y) or absf(p.x) < 5.9 or Andenes.held(p.x, p.y) or Andenes.in_house(p.x, p.y, 0.75) or Quarters.over(p.x, p.y, 0.6) or Town.on_path(p.x, p.y, 0.3):
 				continue
 			var steep := v2(Ground.town(p.x + 1.5, p.y) - Ground.town(p.x - 1.5, p.y), Ground.town(p.x, p.y + 1.5) - Ground.town(p.x, p.y - 1.5)).length() / 3.0
 			if steep < 0.34:

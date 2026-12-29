@@ -103,7 +103,7 @@ Z['under'] = {
 
 # ------------------------------------------------------------------------------------------------- the kitchens
 Z['kitchen'] = {
-    'fires': row(5, 16.95, -16.6, 16.95, 1.8, 1, 0, 'stir') + at(-10.55, -7.4, -9.3, -7.4, 'stir'),
+    'fires': row(5, 16.95, -16.6, 16.95, 1.8, 1, 0, 'stir') + at(-10.55, -7.4, -9.97, -7.4, 'stir'),
     'spit': at(18.50, -9.72, 19.1, -9.95, 'crank'),
     'table': row(5, -5.6, -8.66, 7.2, -8.66, 0, 1, 'knead|stir|mend') + row(6, -7.7, -6.22, 9.4, -6.22, 0, -1, 'mend|knead|stir'),
     'oven': at(3.8, -16.55, 3.8, -18, 'knead') + at(1.0, -16.9, 1.6, -18.4, 'mend') + at(-2.6, -17.75, -2.6, -19, 'mend'),
@@ -450,7 +450,7 @@ for _j in (4, 3, 2, 1, 0):                                # (the last bench firs
     for _s in (1, -1):
         _a, _b = _v7z(_j) + (1.05 if _j == 0 and _s < 0 else .12), _v7z(_j + 1) - .06
         _n = int((_b - _a) / .56)
-        _v7 += [seat(-12 + _s * (_v7w(_j) - .2 * .93 ** _j - .02), _a + (_b - _a) * (_i + .5) / _n, -_s * .55, 1, 'sit|sittalk|sit|doze' if _j < 3 else 'sit|sittalk') for _i in range(_n - 1, -1, -1)]
+        _v7 += [seat(-12 + _s * (_v7w(_j) - .2 * .93 ** _j - .02), _a + (_b - _a) * (_i + .5) / _n, -_s * .55, 1, 'sit|sittalk|sit|doze' if _j < 2 else 'squat|squattalk|squat') for _i in range(_n - 1, -1, -1)]
 Z['vizier'] = {
     'ledgers.desks': [q for z in _dz for x in _dx for q in seat(x + .72, z, -1, 0, 'write|count|read')],
     'ledgers.aloud': at(-4.05, 3.15, 6, 3.1, 'orate', 1.78),

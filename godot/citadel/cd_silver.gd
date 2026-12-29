@@ -158,7 +158,7 @@ static func _slit(k: Cd) -> void:
 	over.reverse()
 	k.plate(LIME, over, 0.0)
 	k.pop()
-	k.flat("gl.frost", Cd.rect2(OPEN + 0.1, -SIDE, HALF, SIDE), TOP - 0.02, false)
+	k.flat("gl.sky", Cd.rect2(OPEN + 0.1, -SIDE, HALF, SIDE), TOP - 0.02, false)
 	for j in 9:
 		var zz := -SIDE + 2.0 * SIDE * j / 8.0
 		k.bx("iron", OPEN + 0.1, TOP - 0.07, zz - 0.02, HALF, TOP - 0.02, zz + 0.02, 0.0, "t")

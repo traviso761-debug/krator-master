@@ -80,7 +80,7 @@ const KINDS := {
 	"musician": {"b": "", "wear": "gown", "wearm": "robe", "hat": ["", "cap"], "old": 0.1, "beard": 0.2, "dye": {"robe": ["reedplum ffffff", "cloudgold ffffff", "reedsea ffffff", "reedmadder ffffff"], "trim": ["ribbed d8c070"], "sash": ["silk e0b040"], "hat": ["velvet 3a1f4a"], "band": ["ribbed d8c070"]}},
 	"prince": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "size": [0.82, 0.74, 0.64], "dye": {"robe": ["cloudblue ffffff", "cloudgreen ffffff", "reedplum ffffff"], "trim": ["brocade c49a3c"], "sash": ["silk d8a030"], "hat": ["velvet 5a1f3a"], "band": ["brocade d8a030"]}},
 	"litterman": {"b": "m", "wear": "chuba", "hat": "cap", "beard": 0.0, "size": 1.04, "dye": {"robe": ["wool 1c1b22"], "trim": ["ribbed b5822c"], "sash": ["silk a3231a"], "hat": ["felt 1c1b22"], "band": ["ribbed b5822c"], "trousers": ["wool 2a2624"]}},
-	"bather": {"b": "", "wear": "bath", "hat": "", "beard": 0.4, "old": 0.3, "dye": {"robe": ["linen d8cdb4", "linen c98a3a", "linen 2f7f86", "linen a83a3a"], "trim": ["ribbed 74301f", "ribbed 23408a", "ribbed c89a3a"], "mantle": ["linen d8cdb4"], "boots": ["wood 5a4028"]}},
+	"bather": {"b": "", "wear": "bath", "hat": "", "beard": 0.4, "old": 0.3, "dye": {"robe": ["linen d8cdb4", "linen c98a3a", "linen 2f7f86", "linen a83a3a"], "trim": ["ribbed 74301f", "ribbed 23408a", "ribbed c89a3a"], "under": ["linen d8cdb4", "linen cabd9f", "linen d2c4a6"], "boots": ["wood 5a4028"]}},
 	"child": {"b": "", "wear": "chuba", "hat": ["cap", ""], "beard": 0.0, "size": [0.66, 0.72, 0.60, 0.78], "dye": {"robe": EARTHS, "trim": ["ribbed c08a3a", "ribbed a8264a"], "sash": ["reedmadder ffffff", "wool 2c5a62"], "hat": ["felt 8a3a20", "felt 2f4f8a"], "band": ["ribbed c08a3a"]}},
 }
 

@@ -116,7 +116,7 @@ static func _front(z: Node3D, k: Cd, fr: Transform3D) -> void:
 	k.bx("iron", 6.02, 1.55, 0.0, 6.36, 1.66, 0.035, 0.004)
 	k.bx("void", 6.06, 1.59, 0.034, 6.32, 1.615, 0.037, 0.0)
 	k.tube("iron", PackedVector3Array([Vector3(7.4, 3.92, 0.0), Vector3(7.4, 4.04, 0.30), Vector3(7.4, 3.98, 0.58)]), 0.012, 7)
-	k.put(Parts.horn_lamp(k, 1.3, 0.49), Transform3D(Basis.IDENTITY, Vector3(7.4, 3.98, 0.58)))
+	k.put(Parts.talc_lamp(k, 1.3, 0.49), Transform3D(Basis.IDENTITY, Vector3(7.4, 3.98, 0.58)))
 	var p := k.xf * Vector3(7.4, 3.30, 0.75)
 	k.pop()
 	z.omni(p, Color(1.0, 0.80, 0.54), 2.6, 13.0, {"role": "eve", "by": 0.0, "nogi": true, "shadow": true})

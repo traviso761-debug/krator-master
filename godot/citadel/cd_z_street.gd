@@ -166,7 +166,7 @@ static func _cords(z: Node3D, k: Cd) -> void:
 	for i in 7:      # between the years a lantern
 		var p := Vector3(-23.15 + 8.8 * i, 5.55, MID)
 		if i < 6:
-			k.put(Parts.horn_lamp(k, 2.0, 0.9), Transform3D(Basis.IDENTITY, p))
+			k.put(Parts.talc_lamp(k, 2.0, 0.9), Transform3D(Basis.IDENTITY, p))
 			z.omni(p - Vector3(0, 1.3, 0), WARM, 1.5, 9.0, EVE)
 	z.thing({"id": "street.cords", "p": Vector3(-19.0, 3.2, MID), "kind": "read", "reach": 4.6})
 	z.thing({"id": "street.thisyear", "p": Vector3(27.0, 3.2, MID), "kind": "read", "reach": 4.0})
@@ -186,6 +186,7 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 	var way := j in [3, 4, 5, 7]
 	for q: Array in ([[-W + 0.2, 0.0, 0.70, H], [1.60, 0.0, W - 0.2, H], [0.70, 2.12, 1.60, H]] if way else [[-W + 0.2, 0.0, W - 0.2, H]]):
 		k.quad("ta.#5d4632", Vector3(q[0], q[1], 0.03), Vector3(q[2], q[1], 0.03), Vector3(q[2], q[3], 0.03), Vector3(q[0], q[3], 0.03), Vector3.BACK)
+		k.quad("ta.#5d4632", Vector3(q[0], q[1], 0.02), Vector3(q[2], q[1], 0.02), Vector3(q[2], q[3], 0.02), Vector3(q[0], q[3], 0.02), Vector3.FORWARD)      # (its other face, for who looks in at the clerk's door)
 	if way:      # down two steps
 		k.bx("poly", 0.71, -0.1, -0.74, 1.59, 0.302, -0.30, 0.012, "b")
 		k.bx("poly", 0.71, -0.1, -0.30, 1.59, 0.165, 0.10, 0.012, "b")
@@ -196,6 +197,9 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 	var op := {"s": 0.0, "y": 1.04, "w": 2.7, "h": 1.62, "head": "trap", "n": 2, "orders": [[0.17, -0.04, "pt.bk"]], "rev": "pt.bk", "deep": 0.25, "sill": ""}
 	k.skin(SHOP[j][0], -W, W, 0.0, H, [Cd.hole(op)])
 	k.opening(op)
+	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.25)))      # (and what the clerk has before him)
+	k.skin("ta.#5d4632", -W + 0.2, W - 0.2, 0.0, H - 0.24, [Cd.line_of(op)])
+	k.pop()
 	k.bx("trav.f", -1.60, 0.97, -0.55, 1.60, 1.06, 0.28, 0.015)
 	for s: float in [-1.38, -0.56, 0.56, 1.38]:      # (the sign hangs between the two in the middle)
 		k.bx("trav", s - 0.07, 0.62, -0.02, s + 0.07, 0.98, 0.22, 0.02)
@@ -363,58 +367,10 @@ static func _walls(z: Node3D, k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ the orchard
-## how far out the head of a clipped tree is in the direction d: nobody's shears are true
-static func _clip(d: Vector3, j: int) -> float:
-	return 1.0 + 0.10 * sin(d.x * 3.1 + j * 1.7) + 0.09 * sin(d.z * 3.7 - j * 2.3) + 0.07 * sin(d.y * 4.3 + d.x * 2.0 + j) + 0.035 * sin(d.x * 9.0 + d.z * 7.0 + j)
-
-
 ## an orange tree: its trunk limed against the sun, a head clipped every autumn and never quite round, the fruit half hidden in it
 static func _orange(z: Node3D, k: Cd, p: Vector3, j: int) -> void:
-	var g: RefCounted = z.grow()
-	var rng: RandomNumberGenerator = g.rng
-	var nm := "orange_%d" % (j % 4)
-	var c := Vector3(0.05 * (j % 4 - 1.5), 2.52, 0.04 * (j % 3 - 1))
-	var wide := Vector3(1.16, 0.84, 1.10)      # broader than it is high, and it comes down to one's shoulder
-	if not k.has_part(nm):
-		var q := k.piece(nm)
-		var r2 := RandomNumberGenerator.new()
-		r2.seed = 90 + j
-		q.tube("bark.c", PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0.03, 0.6, 0.02), Vector3(-0.02, 1.2, 0.0), Vector3(c.x, 1.9, c.z)]), [0.135, 0.100, 0.090, 0.084], 10)
-		q.tube("pt.wh", PackedVector3Array([Vector3(0, 0.0, 0), Vector3(0.03, 0.6, 0.02), Vector3(-0.005, 1.02, 0.01)]), [0.132, 0.106, 0.099], 10)
-		for i in 6:
-			var a := TAU * i / 6.0 + 0.3 * j
-			q.tube("bark.c", PackedVector3Array([Vector3(c.x, 1.55, c.z), Vector3(cos(a) * 0.52, 1.98, sin(a) * 0.52), Vector3(cos(a) * 0.86, 2.42, sin(a) * 0.86)]), [0.052, 0.036, 0.02], 6)
-		var rows: Array = []      # (what is dark inside it: a lump of the same shape)
-		for v in 9:
-			var y := lerpf(-0.97, 0.97, v / 8.0)
-			var ring := PackedVector3Array()
-			for a in 17:
-				var d := Vector3(cos(TAU * a / 16.0) * sqrt(1.0 - y * y), y, sin(TAU * a / 16.0) * sqrt(1.0 - y * y))
-				ring.append(c + d * wide * 0.90 * _clip(d, j % 4))
-			rows.append(ring)
-		q.sheet("leafdark", rows, true, -1.0)
-		for i in 40:      # (they hang in twos and threes)
-			var y := r2.randf_range(-0.80, 0.55)
-			var a := r2.randf() * TAU
-			for n in r2.randi_range(1, 3):
-				var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
-				q.ball("pt.#a9561c" if r2.randf() < 0.7 else "pt.#8d6420", c + d * wide * _clip(d, j % 4) * r2.randf_range(0.92, 1.03), r2.randf_range(0.036, 0.046), 8)
-				a += r2.randf_range(-0.10, 0.10)
-				y = clampf(y - r2.randf_range(0.03, 0.09), -0.9, 0.7)
-	k.put(nm, Transform3D(Basis(Vector3.UP, 1.7 * j), p))
+	z.grow().put("orange", p, 1.7 * j)      # (cd_plants.gd `_small`)
 	k.sol_cyl(p, 0.16, 2.0)
-	if not g.at.has("sprig"):
-		g.at["sprig"] = []
-	var L: Array = g.at["sprig"]
-	var fr := Transform3D(Basis(Vector3.UP, 1.7 * j), p)
-	const N := 640
-	for i in N:
-		var y := 1.0 - 2.0 * (i + 0.5) / N
-		var a := i * 2.39996 + j
-		var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
-		var up := (d + Vector3(rng.randf_range(-0.45, 0.45), rng.randf_range(-0.25, 0.5), rng.randf_range(-0.45, 0.45))).normalized()
-		var bs := Basis(Quaternion(Vector3.UP, up)) if up.y > -0.98 else Basis(Vector3.RIGHT, PI)
-		L.append(Transform3D(fr.basis * (bs * Basis(Vector3.UP, rng.randf() * TAU)).scaled(Vector3.ONE * (rng.randf_range(0.55, 0.92) if i % 9 else rng.randf_range(1.0, 1.3))), fr * (c + d * wide * _clip(d, j % 4) * rng.randf_range(0.80, 1.0))))
 
 
 static func _orchard(z: Node3D, k: Cd) -> void:
@@ -885,7 +841,7 @@ static func _smoke(z: Node3D, k: Cd) -> void:
 	for i in 7:
 		k.put(Parts.jar(k, 0.55 + 0.1 * (i % 3), [POT, "gz.br", "ad.oc"][i % 3], "ad.br"), Transform3D(Basis.IDENTITY, Vector3(27.0 + 0.62 * i, y, 68.75 - 0.2 * (i % 2))))
 	for x: float in [14.0, 42.2, 56.0]:
-		k.put(Parts.horn_lamp(k, 1.9, 0.72), Transform3D(Basis.IDENTITY, Vector3(x, y + 3.9, 66.0)))
+		k.put(Parts.linen_lamp(k, 1.9, 0.72), Transform3D(Basis.IDENTITY, Vector3(x, y + 3.9, 66.0)))
 		z.omni(Vector3(x, y + 2.9, 66.0), WARM, 1.2, 8.0, EVE)
 	for q: Array in [[25.4, 67.6, 1, 0.4], [44.0, 66.0, 0, 2.0], [57.4, 68.6, 3, 1.0]]:
 		k.put(_cat(k, q[2]), Transform3D(Basis(Vector3.UP, q[3]), Vector3(q[0], y + 0.006, q[1])))

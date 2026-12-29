@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx, depth_draw_never, shadows_disabled;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx, depth_draw_never;
 // WATER THAT HAS BEEN SPILT ON STONES: laid over the dry floor with the floor's own picture, so that nothing but the wet is seen to end. It goes farther along the joints than over the
 // stones, stands in the hollows, and round about lies what has splashed. UV as the floor's (metres); `at` the middle of it (x, z of the zone) and how far it goes both ways.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -38,8 +38,9 @@ void fragment() {
 	float low = 0.62 * vn(p0.xz * 0.9 + 5.0) + 0.38 * vn(p0.xz * 2.6 + 17.0);
 	float pool = smoothstep(0.02, 0.22, (low - 1.0 + water) * 3.2 + (1.0 - clamp(l, 0.0, 1.6)) * 0.85) * (1.0 - smoothstep(0.55, 0.85, r));
 	ALBEDO = t * mix(0.56, 0.38, pool);
-	ROUGHNESS = mix(0.24, 0.035, pool);
-	SPECULAR = 0.55;
+	float apart = drop * step(0.95, r);      // (a drop by itself has soaked in: it is dark, and does not shine)
+	ROUGHNESS = mix(mix(0.24, 0.035, pool), 0.62, apart);
+	SPECULAR = mix(0.55, 0.2, apart);
 	NORMAL_MAP = mix(texture(nrm, uv).rgb, vec3(0.5, 0.5, 1.0), pool * 0.96);
 	NORMAL_MAP_DEPTH = nscale;
 	ALPHA = a;

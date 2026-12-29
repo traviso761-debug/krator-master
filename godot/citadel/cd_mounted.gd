@@ -48,6 +48,7 @@ func draw(day: float, hour: float, back: bool) -> void:
 	if doors != null:
 		doors.call("hang", mats)
 	if not back and bool(_opt["people"]) and KFxSwitch.on("cd_people"):
+		SimLayer.Lanes.Town.doors.clear()      # (whoever has been in the citadel by itself before has had a town of ours: here the world's own stands)
 		_first = SimLayer.new()
 		_first.call("read")
 		People.read()

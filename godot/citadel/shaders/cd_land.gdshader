@@ -26,6 +26,15 @@ uniform sampler2D step_a : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D step_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float lake = -170.0;
 uniform float far_land = 0.0;
+// the town's gardens (cd_quarters.gd lays their stone and plants them by the same reckoning, `lot` there and `quarters` here):
+uniform int gardens = 0;
+uniform vec4 gard_a[8];      // the middle, half as long, half as deep
+uniform vec4 gard_b[8];      // lots along, lots across, the basin, the first of its plantings
+uniform vec4 gard_c[8];      // where the first lot begins, how large it is
+uniform int beds = 0;
+uniform vec4 beside[8];      // beside the canal: from z, to z, the middle of the walk, what is planted
+uniform vec3 planting[8];
+uniform vec3 strip = vec3(0.0, 0.0, -1.0);
 varying vec3 wp;
 varying vec3 wn;
 
@@ -79,6 +88,58 @@ const vec3 BED[12] = { vec3(0.430, 0.010, 0.020), vec3(0.680, 0.400, 0.010), vec
 	vec3(0.560, 0.120, 0.006), vec3(0.045, 0.085, 0.460), vec3(0.660, 0.420, 0.012), vec3(0.500, 0.110, 0.180), vec3(0.560, 0.520, 0.460), vec3(0.330, 0.010, 0.050) };
 
 float off_(float d) { return smoothstep(120.0, 470.0, d); }
+
+// where one stands in a garden. (how far it is one, a walk, a bed, a hedge; in what colour the bed is)
+void quarters(vec2 w, float fw, out float in_, out float walk, out float bed_, out float hedge, out vec3 hue) {
+	const float GAP = 1.50;
+	const float ROUND = 1.70;
+	const float BED_ = 1.35;
+	const float HEDGE = 0.42;
+	in_ = 0.0;
+	walk = 0.0;
+	bed_ = 0.0;
+	hedge = 0.0;
+	hue = vec3(0.1);
+	for (int j = 0; j < gardens; j++) {
+		vec2 p = w - gard_a[j].xy;
+		vec2 a = abs(p);
+		vec2 o = a - gard_a[j].zw;
+		float away = max(o.x, o.y);
+		if (away > 7.0) continue;
+		in_ = max(in_, 1.0 - smoothstep(4.0, 7.0, away));
+		if (away > 0.0) continue;
+		vec2 size = gard_c[j].zw;
+		vec2 t = a - gard_c[j].xy;
+		vec2 i = clamp(floor(t / (size + GAP)), vec2(0.0), gard_b[j].xy - 1.0);
+		vec2 s = t - i * (size + GAP);
+		float e = min(min(min(s.x, size.x - s.x), min(s.y, size.y - s.y)), length(p) - gard_b[j].z - ROUND);
+		walk = 1.0 - smoothstep(-fw, fw, e);
+		hedge = smoothstep(BED_ - fw, BED_ + fw, e) * (1.0 - smoothstep(BED_ + HEDGE - fw, BED_ + HEDGE + fw, e));
+		bed_ = smoothstep(-fw, fw, e) * (1.0 - smoothstep(BED_ - fw, BED_ + fw, e));
+		if (min(size.x, size.y) > 7.0) {      // (an eight-pointed star in the middle of the lawn)
+			vec2 q = abs(s - size * 0.5);
+			float st = min(max(q.x, q.y), (q.x + q.y) * 0.70711);
+			bed_ = max(bed_, 1.0 - smoothstep(1.15 - fw, 1.15 + fw, st));
+			bed_ = max(bed_, 1.0 - smoothstep(0.13 - fw, 0.13 + fw, abs(length(s - size * 0.5) - 2.75)));      // (and a wreath about it, and a quarter of a round bed in every corner: cd_quarters.gd WREATH CORNER)
+			vec2 l = min(s, size - s) - (BED_ + HEDGE + 0.02);
+			if (min(l.x, l.y) > 0.0 && (i.x + i.y > 0.5 || max(s.x - size.x * 0.5, s.y - size.y * 0.5) > 0.0)) bed_ = max(bed_, 1.0 - smoothstep(2.20 - fw, 2.20 + fw, length(l)));
+		}
+		hue = planting[int(mod(gard_b[j].w + i.x + i.y * 3.0, 8.0))];
+	}
+	if (abs(w.x) < strip.z && w.y < strip.x && w.y > strip.y) {
+		in_ = 1.0;
+		float x = abs(w.x);
+		for (int j = 0; j < beds; j++) {
+			if (w.y > beside[j].x || w.y < beside[j].y) continue;
+			float a = beside[j].z + 0.95;
+			float b = min(a + 3.0, 8.2);
+			walk = 1.0 - smoothstep(a - fw, a + fw, x);
+			hedge = smoothstep(b - fw, b + fw, x) * (1.0 - smoothstep(b + 0.44 - fw, b + 0.44 + fw, x));
+			bed_ = smoothstep(a - fw, a + fw, x) * (1.0 - smoothstep(b - fw, b + fw, x));
+			hue = planting[int(beside[j].w)];
+		}
+	}
+}
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -236,8 +297,30 @@ void fragment() {
 		c = mix(vec3(0.46, 0.40, 0.31), c, smoothstep(0.62 - fw, 0.62 + fw, x) * smoothstep(3.3 - fw, 3.3 + fw, pool));
 		float water = 1.0 - smoothstep(0.36 - fw, 0.36 + fw, x) * smoothstep(2.9 - fw, 2.9 + fw, pool);
 		c = mix(c, vec3(0.010, 0.085, 0.095), water);
+		float ours = step(abs(wp.x), 175.0) * step(-430.0, wp.z) * step(wp.z, -96.0);      // (within a few streets of the road the gardens are really there, below: of these there is only the lawn)
+		c = mix(c, lawn, ours);
+		water *= 1.0 - ours;
 		ro = mix(ro, 0.12, water * bed);
 		g = mix(g, c * mix(0.88, 1.08, m2), bed);
+	}
+	if (gardens > 0) {      // the gardens by the lake and on the shelf under the wall
+		float in_, walk, bed_, hedge;
+		vec3 hue;
+		float fw = max(fwidth(wp.x), fwidth(wp.z)) * 0.7;
+		quarters(wp.xz, fw, in_, walk, bed_, hedge, hue);
+		vec3 lawn = mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.4) * vec3(0.62, 0.74, 0.60) * mix(0.80, 1.10, m2);
+		lawn *= mix(1.0, 0.90 + 0.20 * step(0.5, fract(wp.z / 2.2)), 0.8 * (1.0 - smoothstep(30.0, 90.0, d)));      // (it is cut in stripes)
+		vec3 gravel = texture(shingle_a, wp.xz / 1.7).rgb * vec3(1.32, 1.12, 0.86) * mix(0.86, 1.08, m3);
+		float bloom = lum(texture(petal_a, wp.xz / 0.9).rgb) / 0.3331;
+		float grown = smoothstep(45.0, 170.0, d);      // (as far as one can tell a bush from paint, bushes stand there: here is what lies under them)
+		vec3 soil = mix(vec3(0.060, 0.040, 0.024), vec3(0.030, 0.066, 0.018), smoothstep(0.35, 0.60, vn(wp * 2.7 + 5.0))) * mix(0.75, 1.2, m3);
+		vec3 c = mix(lawn, gravel, walk);
+		c = mix(c, mix(soil, mix(vec3(0.036, 0.080, 0.018), hue * mix(1.0, clamp(bloom, 0.4, 1.5), 0.6), 0.30 + 0.58 * grown), grown), bed_);
+		c = mix(c, vec3(0.034, 0.078, 0.020), hedge);
+		in_ *= 1.0 - smoothstep(0.55, 0.75, 1.0 - n.y);
+		g = mix(g, c, in_);
+		bed = max(bed, in_);
+		ro = mix(ro, 0.92, in_ * walk);
 	}
 	// from a mile off no picture serves any more (a hundred of them side by side are a grain in the hill): crags, and the light on them
 	float off = off_(d) * (1.0 - 0.85 * sown) * (1.0 - bed);

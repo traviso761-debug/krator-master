@@ -904,7 +904,7 @@ static func boulder(k: Cd, j: int, key := "boul") -> String:
 			var d := Vector3(cos(b) * cos(a), sin(a), sin(b) * cos(a))
 			row.append(d * Vector3(0.56, 0.40, 0.48) * (1.0 + 0.42 * ns.get_noise_3dv(d * 1.3 + Vector3(j * 3.0, 0, 0))))
 		rows.append(row)
-	p.sheet(key, rows, true, -1.0)
+	p.rock(key, rows)
 	return nm
 
 

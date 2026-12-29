@@ -4,6 +4,10 @@ extends SceneTree
 const A := preload("res://citadel/cd_andenes.gd")
 const Place := preload("res://citadel/cd_place.gd")
 const Walk := preload("res://tests/citadel_walk_test.gd")
+const Town := preload("res://citadel/cd_town.gd")
+const Lanes := preload("res://citadel/cd_lanes.gd")
+const Talk := preload("res://citadel/cd_talk.gd")
+const Quarters := preload("res://citadel/cd_quarters.gd")
 const BAR := 1 << 24      # only the one who is not to get through runs into this
 
 var passed := 0
@@ -30,6 +34,8 @@ func _physics_process(_d: float) -> bool:
 	if n == 6:
 		_rain()
 		_near()
+		_folk()
+		_garden()
 		_start()
 	return _climb()
 
@@ -64,14 +70,106 @@ func _rain() -> void:
 	ok("and a terrace drawn a metre too high is noticed", _low(60.0, mid) == 0.0 and _low(60.0, mid, 1.0) > 0.0)
 
 
+# ------------------------------------------------------------------ who is about in the streets
+## in what does somebody stand who is here? ("" if in nothing)
+func _amiss(p: Vector3, seat := 0.0) -> String:
+	for q: Array in Town.stand:
+		var o := (Vector2(p.x, p.z) - (q[0] as Vector2)).rotated(float(q[2]))
+		if absf(o.x) < (q[1] as Vector2).x - 0.15 and absf(o.y) < (q[1] as Vector2).y - 0.15:
+			return "in a house"
+	if Quarters.amiss(p.x, p.z) != "":
+		return Quarters.amiss(p.x, p.z)
+	var h := root.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p - Vector3(0, 2.0, 0)))
+	if h.is_empty():
+		return "over nothing"
+	var by := p.y - seat - float(h["position"].y)
+	return "" if by > -0.45 - seat and by < 0.42 else "%.2f m off the ground" % by
+
+
+func _folk() -> void:
+	var all: Array = Lanes.people()
+	var kinds := {}
+	for q: Dictionary in all:
+		kinds[q["line"]] = int(kinds.get(q["line"], 0)) + 1
+	ok("in the streets there is somebody of every kind (%d people: %s)" % [all.size(), str(kinds)], Lanes.WHO.keys().all(func(l: String) -> bool: return kinds.has(l)))
+	var nobody := PackedStringArray()
+	for key: String in Talk.SAY:
+		for l: String in key.split(" "):
+			if l.begins_with("town.") and int(l.get_slice(":", 1) if l.contains(":") else "0") >= int(kinds.get(l.get_slice(":", 0), 0)):
+				nobody.append(l)
+	ok("and whoever has a line of their own is there to say it", nobody.is_empty(), ", ".join(nobody))
+	var wrong := {}
+	var fast := 0.0
+	var who := ""
+	var out := 0
+	var many := 0
+	var hours := {}
+	for n_ in all.size():
+		var c := {"i": 400 + n_, "strolls": all[n_]}
+		var last := Vector3.INF
+		var m := 2.0 * 1440.0 + 5.9 * 60.0
+		while m < 2.0 * 1440.0 + 20.0 * 60.0:
+			var w := Lanes.now(c, m)
+			many += 1
+			if w.is_empty():
+				last = Vector3.INF
+			else:
+				out += 1
+				hours[int(fposmod(m, 1440.0) / 60.0)] = int(hours.get(int(fposmod(m, 1440.0) / 60.0), 0)) + 1
+				var p: Vector3 = w["at"]
+				var why := _amiss(p, float(w.get("h", 0.0)) if str(w.get("kind", "at")) == "seat" else 0.0)
+				if why != "":
+					var key := "%s %s" % [str(all[n_]["line"]), why]
+					if not wrong.has(key):
+						wrong[key] = [0, p, n_, fposmod(m, 1440.0) / 60.0]
+					wrong[key][0] += 1
+				if last.is_finite() and str(w.get("kind", "at")) != "seat":
+					var v := Vector2(p.x - last.x, p.z - last.z).length() / 2.0
+					if v > fast:
+						fast = v
+						who = "%s no. %d at %s, %.2f h" % [all[n_]["line"], n_, str(p), fposmod(m, 1440.0) / 60.0]
+				last = p if str(w.get("kind", "at")) != "seat" else Vector3.INF
+			m += 2.0
+	var told := PackedStringArray()
+	for key: String in wrong:
+		told.append("%s (%d times, first no. %d at %s, %.2f h)" % [key, wrong[key][0], wrong[key][2], str(wrong[key][1]), wrong[key][3]])
+	ok("and nobody is ever in a house, in a garden's wall or off the ground (%d looks, somebody was out in %d)" % [many, out], told.is_empty(), "; ".join(told.slice(0, 14)))
+	ok("nor goes faster than people go (%.1f m a minute)" % fast, fast < 6.0 and fast > 2.0, who)
+	print("       out of doors, by the hour: ", hours)
+	ok("and somebody who stands in a house, or a metre up in the air, is noticed", _amiss(Vector3((Town.stand[0][0] as Vector2).x, 0, (Town.stand[0][0] as Vector2).y)) == "in a house" and _amiss(Vector3(3.0, Place.WAY_FOOT.y + 0.6, -140.0)) != "")
+
+
+# ------------------------------------------------------------------ the gardens by the lake
+## water runs down through them, and what is planted stands in the beds and not in the walks
+func _garden() -> void:
+	var up := PackedStringArray()
+	var wild := 0
+	var many := 0
+	for q: Array in Quarters.GARDENS:
+		for i in 400:
+			var u := (fposmod(i * 0.61803, 1.0) * 2.0 - 1.0) * (float(q[2]) - 0.2)
+			var v := (fposmod(i * 0.38197 + 0.1, 1.0) * 2.0 - 1.0) * (float(q[3]) - 0.2)
+			many += 1
+			var l: Array = Quarters.lot(q, u, v)
+			var o := Quarters.outline(q, l[0], l[1])
+			var inside := Geometry2D.is_point_in_polygon(Vector2(absf(u), absf(v)), o)
+			wild += int(inside != (float(l[2]) > 0.0) and absf(float(l[2])) > 0.05)
+		if Quarters.spans(q)[2] < 4.0 or Quarters.spans(q)[3] < 4.0:
+			up.append("a lot of the garden at %s is no lot" % str(Vector2(q[0], q[1])))
+	ok("the gardens' beds are where their walks are not (%d points)" % many, wild == 0 and up.is_empty(), "%d astray; %s" % [wild, "; ".join(up)])
+
+
 # ------------------------------------------------------------------ up all the stairs at once
 ## what there is to be looked at out here: can somebody stand so that they reach it? (The steps themselves are the walk test's.)
 func _near() -> void:
 	var land: Node3D = (root.get_child(root.get_child_count() - 1).get("zones") as Dictionary)["land"]
 	var met := {}
 	for u: Dictionary in land.get("uses"):
-		if Walk.BEYOND.has(u.get("id", "")):
-			met[u["id"]] = _stands_by(land.transform * (u["p"] as Vector3), float(u.get("reach", 3.2)))
+		var id := String(u.get("id", ""))
+		if id.get_slice(".", id.get_slice_count(".") - 1).is_valid_int():      # (of what there are two, each has its number)
+			id = id.substr(0, id.rfind("."))
+		if Walk.BEYOND.has(id):
+			met[id] = met.get(id, true) and _stands_by(land.transform * (u["p"] as Vector3), float(u.get("reach", 3.2)))
 	var not_: Array = Walk.BEYOND.filter(func(id: String) -> bool: return not met.get(id, false))
 	ok("whatever can be looked at on the hill (%d) has a place to stand before it" % Walk.BEYOND.size(), not_.is_empty(), ", ".join(not_))
 	ok("and what hangs ten metres up in the air has none", not _stands_by(Vector3(0.0, Place.WAY_FOOT.y + 12.0, -140.0), 3.2))

@@ -779,7 +779,7 @@ static func _strangers(z: Node3D, k: Cd) -> void:
 					var x := -0.62 if s % 2 == 0 else 0.62
 					var y := -0.50 if s < 2 else 0.50
 					k.bx("fe", x - 0.022, 0.0, y - 0.022, x + 0.022, 2.42, y + 0.022, 0.004, "b")
-				Shell.hipped(k, "rf.pb", Vector3(0, 2.42, 0), 0.92, 0.80, 0.52, {"under": "wal", "gold": "fe", "fin": 0.0, "ridge": 0.12})
+				Shell.hipped(k, "rf.pb", Vector3(0, 2.42, 0), 0.92, 0.80, 0.52, {"under": "wal", "gold": "fe", "fin": 0.0, "ridge": 0.12, "shut": true})
 			"peyote":      # it is not to be breathed on
 				k.lathe("glass", PackedVector2Array([v2(0.33, 0.72), v2(0.33, 1.00), v2(0.29, 1.17), v2(0.17, 1.28), v2(0.03, 1.31)]), 32)
 				k.ball("glass", Vector3(0, 1.335, 0), 0.030, 12)
@@ -965,7 +965,7 @@ static func _things(z: Node3D, k: Cd) -> void:
 		k.bx(DARK, x - 0.09, 0.0, y - 0.09, x + 0.09, 0.14, y + 0.09, 0.01, "b")
 		k.lathe_at("bron", v2(x, y), PackedVector2Array([v2(0.040, 0.14), v2(0.030, 0.22), v2(0.026, 2.30), v2(0.040, 2.38)]), 12)
 		k.sol_cyl(Vector3(x, 0, y), 0.08, 2.4)
-	Shell.hipped(k, "rf.pb", Vector3(0, 2.38, 0), 0.98, 0.98, 0.66, {"under": "wal", "gold": "bron", "fin": 0.34, "ridge": 0.0})
+	Shell.hipped(k, "rf.pb", Vector3(0, 2.38, 0), 0.98, 0.98, 0.66, {"under": "wal", "gold": "bron", "fin": 0.34, "ridge": 0.0, "shut": true})
 	k.pop()
 	z.prop("xanadu_book_lectern", B.origin, -AXIS - 0.135 + PI * 0.5, 1.0, {"lacquer": "wal", "gold": "brass", "cr": "br"})
 	z.thing({"id": "bowl.book", "p": B * Vector3(0, 1.2, 0.1), "kind": "read", "reach": 2.2})

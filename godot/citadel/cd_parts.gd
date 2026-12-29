@@ -556,7 +556,7 @@ static func horn_lamp(k: Cd, s := 1.0, drop := 2.0, pane := "horn.p") -> String:
 		var p0 := Vector3(cos(a), 0, sin(a))
 		var p1 := Vector3(cos(b), 0, sin(b))
 		var out := (p0 + p1).normalized()
-		p.quad(pane, p0 * r0 + Vector3(0, y0, 0), p1 * r0 + Vector3(0, y0, 0), p1 * r1 + Vector3(0, y1, 0), p0 * r1 + Vector3(0, y1, 0), out)
+		p.panel(pane, p1 * r0 + Vector3(0, y0, 0), p0 * r0 + Vector3(0, y0, 0), p0 * r1 + Vector3(0, y1, 0), p1 * r1 + Vector3(0, y1, 0), out)
 		p.tube(fe, PackedVector3Array([p0 * r0 * 1.03 + Vector3(0, y0 - 0.012, 0), p0 * r1 * 1.03 + Vector3(0, y1 + 0.006, 0)]), 0.0065 * s, 5, true)
 		p.tube(fe, PackedVector3Array([(p0 * r0).lerp(p0 * r1, 0.52) * 1.02 + Vector3(0, lerpf(y0, y1, 0.52), 0), (p1 * r0).lerp(p1 * r1, 0.52) * 1.02 + Vector3(0, lerpf(y0, y1, 0.52), 0)]), 0.0036 * s, 4)
 	turn(p, fe, [[0.0, y0 - 0.016], [r0 * 1.10, y0 - 0.016], [r0 * 1.10, y0 + 0.004], [r0 * 0.90, y0 + 0.008]], 6)
@@ -569,6 +569,85 @@ static func horn_lamp(k: Cd, s := 1.0, drop := 2.0, pane := "horn.p") -> String:
 		ring.append(Vector3(cos(TAU * i / 12.0) * 0.026 * s, y1 + 0.196 * s + sin(TAU * i / 12.0) * 0.026 * s, 0))
 	p.tube(fe, ring, 0.0042 * s, 5)
 	p.tube(fe, PackedVector3Array([Vector3(0, y1 + 0.222 * s, 0), Vector3.ZERO]), 0.0045, 5)
+	return nm
+
+
+## a lantern as one carries it through a house by night: waxed linen drawn over hoops of wire, a tray under it and a lid over it of tinned copper, its middle at -drop
+static func linen_lamp(k: Cd, s := 1.0, drop := 2.0, shade := "linen.p", key := "copp.w") -> String:
+	var nm := "linenlamp_%d_%d_%s_%s" % [int(s * 100), int(drop * 100), shade.get_slice(".", 1), key]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var y0 := -drop - 0.17 * s
+	var y1 := -drop + 0.12 * s
+	var r := 0.112 * s
+	var prof: Array = []
+	for j in 21:      # (between two wires the cloth is drawn in a little)
+		var t := j / 20.0
+		prof.append([r * (1.0 - 0.045 * sin(PI * fposmod(t * 5.0, 1.0))), lerpf(y0, y1, t)])
+	var from := p.buf(shade).u.size()
+	turn(p, shade, prof, 26)
+	_wrap(p, shade, from, r)
+	turn(p, key, [[0.0, y0 - 0.036 * s], [r * 0.52, y0 - 0.036 * s], [r * 0.60, y0 - 0.029 * s], [r * 1.00, y0 - 0.022 * s], [r * 1.25, y0 - 0.012 * s], [r * 1.30, y0 - 0.003 * s], [r * 1.25, y0 + 0.003 * s], [r * 1.05, y0 - 0.005 * s],
+		[r * 1.05, y0 + 0.014 * s], [r * 0.97, y0 + 0.014 * s]], 26)
+	turn(p, key, [[r * 0.97, y1 - 0.013 * s], [r * 1.05, y1 - 0.013 * s], [r * 1.05, y1 + 0.009 * s], [r * 1.17, y1 + 0.013 * s], [r * 1.17, y1 + 0.021 * s], [r * 1.02, y1 + 0.028 * s], [r * 0.93, y1 + 0.056 * s], [r * 0.70, y1 + 0.082 * s],
+		[r * 0.43, y1 + 0.095 * s], [r * 0.43, y1 + 0.119 * s], [r * 0.52, y1 + 0.125 * s], [r * 0.38, y1 + 0.143 * s], [r * 0.15, y1 + 0.156 * s], [0.0, y1 + 0.160 * s]], 26)
+	for i in 14:      # holes for its smoke, two rows of them
+		var a := TAU * i / 14.0
+		p.ball("void", Vector3(cos(a) * r * 0.965, y1 + 0.043 * s, sin(a) * r * 0.965), 0.0052 * s, 5)
+		if i % 2 == 0:
+			p.ball("void", Vector3(cos(a + 0.22) * r * 0.80, y1 + 0.070 * s, sin(a + 0.22) * r * 0.80), 0.0052 * s, 5)
+	var bail := PackedVector3Array()
+	for i in 15:
+		var a := PI * i / 14.0
+		bail.append(Vector3(cos(a) * r * 1.10 * (1.0 - 0.10 * sin(a)), y1 + 0.016 * s + 0.218 * s * pow(sin(a), 0.62), 0.0))
+	p.tube("iron", bail, 0.0042 * s, 5)
+	for e: float in [-1.0, 1.0]:
+		p.ball(key, Vector3(e * r * 1.10, y1 + 0.016 * s, 0.0), 0.0088 * s, 7)
+	p.tube("iron", PackedVector3Array([Vector3(0, y1 + 0.232 * s, 0), Vector3.ZERO]), 0.0045, 5)
+	return nm
+
+
+## the lantern of gates, porches and the great stair: a small house of brass with eight sides under a ribbed dome, a pointed pane of talc in each, its middle at -drop
+static func talc_lamp(k: Cd, s := 1.0, drop := 2.0, pane := "talc.p", key := "brass") -> String:
+	var nm := "talclamp_%d_%d_%s_%s" % [int(s * 100), int(drop * 100), pane.get_slice(".", 1), key]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm)
+	k.shadeless(nm)
+	var r := 0.130 * s
+	var y0 := -drop - 0.165 * s
+	var y1 := -drop + 0.110 * s
+	var side := r * sin(PI / 8.0)
+	var off := r * cos(PI / 8.0)
+	var arch := Cd.moved(Cd.outline("persian", side * 1.62, 0.236 * s, 7), Vector2(0, y0 + 0.018 * s))
+	for i in 8:
+		var a := TAU * (i + 0.5) / 8.0
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(cos(a) * off, 0, sin(a) * off)))
+		var z := -0.0035 * s
+		p.panel(pane, Vector3(-side, y0, z), Vector3(side, y0, z), Vector3(side, y1, z), Vector3(-side, y1, z), Vector3.BACK)
+		p.skin(key, -side, side, y0, y1, [arch], 0.0)
+		p.pop()
+		var b := TAU * i / 8.0
+		var d := Vector3(cos(b), 0, sin(b)) * r
+		p.tube(key, PackedVector3Array([d + Vector3(0, y0, 0), d + Vector3(0, y1, 0)]), 0.0052 * s, 6)
+		for t: float in [0.06, 0.60, 0.94]:
+			p.ball(key, d + Vector3(0, lerpf(y0, y1, t), 0), 0.0088 * s, 6, 0.7)
+		p.ball("void", Vector3(cos(b) * r * 0.80, y1 + 0.066 * s, sin(b) * r * 0.80), 0.0070 * s, 6)
+	turn(p, key, [[0.0, y0 - 0.074 * s], [0.007 * s, y0 - 0.070 * s], [0.015 * s, y0 - 0.056 * s], [0.007 * s, y0 - 0.043 * s], [0.022 * s, y0 - 0.034 * s], [0.026 * s, y0 - 0.028 * s], [r * 0.55, y0 - 0.022 * s], [r * 0.94, y0 - 0.013 * s],
+		[r * 1.16, y0 - 0.009 * s], [r * 1.16, y0 - 0.001 * s], [r * 1.02, y0 + 0.004 * s]], 8)
+	turn(p, key, [[r * 0.96, y1 - 0.002 * s], [r * 1.10, y1 + 0.001 * s], [r * 1.34, y1 + 0.010 * s], [r * 1.34, y1 + 0.016 * s], [r * 1.02, y1 + 0.030 * s], [r * 0.80, y1 + 0.036 * s]], 8)
+	var dome: Array = []
+	for q: Array in [[0.800, 0.034], [0.800, 0.052], [0.875, 0.066], [0.895, 0.084], [0.850, 0.106], [0.735, 0.128], [0.560, 0.146], [0.350, 0.160], [0.170, 0.170], [0.090, 0.180]]:
+		dome.append([Cd.fluted(r * float(q[0]), 16, 0.055, 0.0, 4, true), y1 + float(q[1]) * s])
+	p.loft(key, dome)
+	turn(p, key, [[r * 0.12, y1 + 0.176 * s], [r * 0.17, y1 + 0.184 * s], [r * 0.10, y1 + 0.192 * s], [r * 0.13, y1 + 0.200 * s], [0.0, y1 + 0.212 * s]], 12)
+	var ring := PackedVector3Array()
+	for i in 13:
+		ring.append(Vector3(cos(TAU * i / 12.0) * 0.020 * s, y1 + 0.226 * s + sin(TAU * i / 12.0) * 0.020 * s, 0))
+	p.tube(key, ring, 0.0036 * s, 5)
+	p.tube(key, PackedVector3Array([Vector3(0, y1 + 0.246 * s, 0), Vector3.ZERO]), 0.0045, 5)
 	return nm
 
 

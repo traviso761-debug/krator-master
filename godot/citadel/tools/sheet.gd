@@ -7,13 +7,17 @@ const Mats := preload("res://citadel/cd_mats.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Doors := preload("res://citadel/cd_doors.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
+const Squares := preload("res://citadel/cd_squares.gd")
 const Cats := preload("res://citadel/cd_cats.gd")
 const Beast := preload("res://citadel/cd_beast.gd")
 const Stable := preload("res://citadel/cd_guard_stable.gd")
 const Thrones := preload("res://citadel/cd_thrones.gd")
 const Joiner := preload("res://citadel/cd_joiner.gd")
 const Cabinet := preload("res://citadel/cd_cabinet.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires", "lie", "cots", "kept", "cases", "flaskwall", "racks2", "pillars", "yardware"]
+const Bara := preload("res://citadel/cd_baradari.gd")
+const Quarters := preload("res://citadel/cd_quarters.gd")
+const Flow := preload("res://citadel/cd_flow.gd")
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires", "lie", "cots", "kept", "cases", "flaskwall", "racks2", "pillars", "yardware", "market", "marketnear", "bara", "bara2", "barain", "baraup", "barafront", "basin", "waters", "watersnear", "falls", "fallsnear", "spouts", "jetnear", "song", "songnear", "lanterns", "train", "trainfar"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -49,6 +53,7 @@ func _initialize() -> void:
 	s.shadow_enabled = true
 	s.directional_shadow_max_distance = 60.0
 	root.add_child(s)
+	RenderingServer.global_shader_parameter_set("cd_sun", Vector3(1.0, 0.94, 0.84) * 1.6)
 	var sky := StandardMaterial3D.new()
 	sky.albedo_color = Color(0.4, 0.4, 0.4)
 	var p := ReflectionProbe.new()
@@ -272,6 +277,73 @@ func _lamps(k: Kit, near := false) -> void:
 		cam.fov = 72
 
 
+## the hollow behind the throne and the throne before it, from the foot of the steps, and from the door of the hall
+func _train(k: Kit, off := 11.0) -> void:
+	we.environment.background_color = Color(0.03, 0.03, 0.05)
+	we.environment.ambient_light_energy = 0.10
+	we.environment.glow_enabled = true
+	we.environment.glow_intensity = 0.4
+	sun.visible = false
+	var hall: Script = load("res://citadel/cd_z_decree.gd")
+	var thr: Script = load("res://citadel/cd_regalia.gd")
+	mats.mat("train").set_shader_parameter("size", Vector2(PI * 4.03, 7.5))
+	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO))
+	hall.call("_curved", k, "train", 4.03, PI * 0.5, 0.0, 7.5, 0.36, 3.6)
+	hall.call("_curved", k, "train", 4.03, PI * 0.5, 0.0, 7.5, 0.36, 3.6, -1.0)
+	hall.call("_curved", k, "train", 4.03, PI * 0.5, 0.0, 7.5, 0.36, 3.6, 1.0)
+	k.flat("noir", Kit.rect2(-8, -20, 8, 4.2), 0.0)
+	k.put(thr.call("throne", k), Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.62)))
+	k.pop()
+	for s: float in [-1.0, 0.0, 1.0]:
+		var o := OmniLight3D.new()
+		o.position = Vector3(s * 2.9, 7.75, -0.4 - (1.6 if s == 0.0 else 0.0))
+		o.light_color = Color(1.0, 0.86, 0.69)
+		o.light_energy = 1.9
+		o.light_specular = 0.2
+		o.omni_range = 8.5
+		holder.add_child(o)
+	var q := SpotLight3D.new()
+	q.position = Vector3(0, 11.4, 17.0)
+	q.light_color = Color(1.0, 0.90, 0.78)
+	q.light_energy = 9.0
+	q.spot_range = 30.0
+	q.spot_angle = 15.0
+	q.light_specular = 0.12
+	holder.add_child(q)
+	q.look_at_from_position(q.position, Vector3(0, 1.2, 0))
+	_look(Vector3(1.6, 0.8, off), Vector3(0.0, 3.5 if off < 20.0 else 3.0, -2.0))
+	cam.fov = 52
+
+
+func _trainfar(k: Kit) -> void:
+	_train(k, 34.0)
+	cam.fov = 40
+
+
+## the three lanterns: horn and iron, linen and copper, talc and brass; each twice as large the second time
+func _lanterns(k: Kit) -> void:
+	we.environment.background_color = Color(0.02, 0.02, 0.025)
+	we.environment.ambient_light_energy = 0.06
+	we.environment.glow_enabled = true
+	we.environment.glow_intensity = 0.4
+	sun.visible = false
+	k.wall2(Vector2(-4, -0.9), Vector2(4, -0.9), Vector2(0, 5), 0.0, 3.0, [], [[0.0, 3.0, "lw.#8a7a66"]])
+	var j := 0
+	for s: float in [1.0, 1.7]:
+		for nm: String in [Parts.horn_lamp(k, s, 1.1), Parts.linen_lamp(k, s, 1.1), Parts.talc_lamp(k, s, 1.1)]:
+			var x := -1.35 + 0.42 * j + 0.22 * maxi(0, j - 2)
+			k.put(nm, Transform3D(Basis(Vector3.UP, 0.3), Vector3(x, 2.7, 0.0)))
+			var o := OmniLight3D.new()
+			o.position = Vector3(x, 1.3, 0.0)
+			o.light_color = Color(1.0, 0.86, 0.69)
+			o.light_energy = 0.30
+			o.omni_range = 3.0
+			holder.add_child(o)
+			j += 1
+	_look(Vector3(0.05, 1.45, 1.75), Vector3(0.05, 1.62, 0.0))
+	cam.fov = 50
+
+
 ## the feathers of the Hall of the Two Horns, by lamplight: from before them, and by one who goes along them
 func _plume(k: Kit, side := false) -> void:
 	_lamps(k, false)
@@ -458,6 +530,160 @@ func _fruit(k: Kit) -> void:
 
 
 ## what is carried and stood about in the yards
+## what stands and lies on the two squares by the town's road (cd_squares.gd)
+func _market(k: Kit, near := false) -> void:
+	k.bx("cu.gy", -5.0, -0.1, -3.0, 5.0, 0.0, 3.0, 0.0)
+	k.put(Squares._bed(k, "kl.hen"), Transform3D(Basis(Vector3.UP, 0.35), Vector3(-1.9, 0, -0.5)))
+	k.put(Squares._counter(k), Transform3D(Basis(Vector3.UP, -0.15), Vector3(1.0, 0, -0.7)))
+	k.put(Shed.gourds(k, "food.squash", 7, 0.86), Transform3D(Basis.IDENTITY, Vector3(-0.45, 0, 0.75)))
+	k.put(Squares._pile(k, "root", 26, 0.52), Transform3D(Basis.IDENTITY, Vector3(0.40, 0, 0.85)))
+	k.put(Squares._pile(k, "orange", 34, 0.60), Transform3D(Basis.IDENTITY, Vector3(1.10, 0, 0.85)))
+	k.put(Shed.basket(k, "green", 0.24), Transform3D(Basis.IDENTITY, Vector3(1.75, 0, 0.75)))
+	k.tube("oak", PackedVector3Array([Vector3(1.9, 1.7, -0.9), Vector3(3.4, 1.7, -0.9)]), 0.026, 8, true)
+	for i in 6:
+		k.put(Squares._hank(k, ["5e332b", "5e332b", "b9b1a0", "1d2740", "8f7c46", "34585a"][i], i % 2), Transform3D(Basis.IDENTITY, Vector3(2.05 + 0.24 * i, 1.7, -0.9)))
+	if near:
+		_look(Vector3(-0.1, 1.15, 2.35), Vector3(0.2, 0.12, 0.7))
+	else:
+		_look(Vector3(0.4, 1.65, 3.7), Vector3(0.3, 0.62, -0.4))
+
+
+func _marketnear(k: Kit) -> void:
+	_market(k, true)
+
+
+## the houses of twelve doors at the ends of the two great gardens (cd_baradari.gd): brought here from where they stand
+func _baradari(k: Kit, which: int, from: Vector3, to: Vector3) -> void:
+	var s := 1.0 if which == 1 else -1.0
+	var at := Vector2(133.0 * s, -320.25)
+	var y0 := Bara.g(at, s, 0.0, 0.0)
+	k.bx("cu.gy", -14.0, -0.6, -12.0, 12.0, -0.5, 12.0, 0.0)
+	k.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3.ZERO) * Transform3D(Basis.IDENTITY, Vector3(-at.x, -y0, -at.y)))
+	Bara.build(null, k, null, null, at, s, y0 + 0.0, which)
+	k.pop()
+	_look(from, to)
+
+
+## the basin in the middle of a garden (cd_quarters.gd), the big one behind a small one
+func _basin(k: Kit) -> void:
+	Quarters._basin(null, k, Vector2(0.0, 0.0), 2.1, 0.40, -0.1, 12, [0.0, PI], 0.5)
+	Quarters._basin(null, k, Vector2(1.6, -7.6), 4.3, 0.58, -0.1, 16, [0.0, PI * 0.5, PI], 0.9)
+	_look(Vector3(-1.6, 1.35, 4.4), Vector3(0.4, 0.15, 0.2))
+
+
+## the waters in stone, each in a kerb of its own, before a wall that they can mirror
+const WATERS := ["wa.whitep", "wa.lotus", "wa.canal", "wa.run", "wa.pool", "wa.basin", "wa.tank", "wa.trough", "wa.brook", "wa.sea", "wa.foe", "wa.strand"]
+func _panes(k: Kit) -> void:
+	for j in WATERS.size():
+		var x := (j % 4 - 1.5) * 2.7
+		var z := (j / 4 - 1) * 2.1
+		k.band("cal", Kit.rect2(x - 1.32, z - 1.02, x + 1.32, z + 1.02), Kit.rect2(x - 1.15, z - 0.85, x + 1.15, z + 0.85), 0.30, true)
+		k.prism("cal", Kit.rect2(x - 1.32, z - 1.02, x + 1.32, z + 1.02), 0.0, 0.30, {"top": false})
+		k.prism("cal", Kit.rect2(x - 1.15, z - 0.85, x + 1.15, z + 0.85), 0.10, 0.30, {"top": false, "in": true})
+		k.flat(WATERS[j], Kit.rect2(x - 1.15, z - 0.85, x + 1.15, z + 0.85), 0.16, true)
+	k.wall2(Vector2(-7, -4.2), Vector2(7, -4.2), Vector2(0, 9), 0.0, 5.0, [], [[0.0, 2.0, "tl.tq"], [2.0, 5.0, "pt.#a4573a"]])
+
+
+func _waters(k: Kit) -> void:
+	_panes(k)
+	_look(Vector3(0.0, 4.6, 6.6), Vector3(0.0, 0.0, -0.7))
+
+
+func _watersnear(k: Kit) -> void:
+	_panes(k)
+	_look(Vector3(-4.2, 1.65, 3.6), Vector3(-2.2, 0.1, -0.6))
+
+
+## lines of the Song in every ink there is, one over the other
+func _song(k: Kit) -> void:
+	k.wall2(Vector2(-6, 0), Vector2(6, 0), Vector2(0, 9), 0.0, 5.6, [], [[0.0, 5.6, "lime"]])
+	var j := 0
+	for q: Array in [["ink.b", ["xanadu", "decree"]], ["ink.r", ["alph"]], ["ink.t", ["caverns"]], ["ink.k", ["sunny", "shadow"]], ["ink.n", ["incense"]], ["ink.w", ["rills"]], ["ink.s", ["forests"]], ["ink.e", ["air"]], ["ink.o", ["circle"]]]:
+		k.frieze(q[0], q[1], -5.6, 11.2, 0.25 + 0.58 * j, 0.46, 0.01, {"mark": "star" if j % 2 else "wheel"})
+		j += 1
+	_look(Vector3(0.0, 2.6, 6.4), Vector3(0.0, 2.7, 0.0))
+
+
+func _songnear(k: Kit) -> void:
+	_song(k)
+	_look(Vector3(-3.9, 1.65, 1.35), Vector3(-1.4, 1.75, 0.0))
+
+
+## water that falls: two walls of the terraces with their tongues, a spout over a bucket, a jet
+class Stage extends Node3D:
+	var spec := {}
+	func layers() -> int:
+		return 1
+
+
+func _falls(k: Kit) -> void:
+	var z := Stage.new()
+	holder.add_child(z)
+	var f := Flow.new()
+	for i in 2:
+		var x := -1.6 + 3.4 * i
+		var high := [1.35, 2.75][i] as float
+		k.wall2(Vector2(x - 1.6, 0.0), Vector2(x + 1.6, 0.0), Vector2(0, 9), 0.0, high + 0.45, [], [[0.0, high + 0.45, "andf"]])
+		k.quad("wetr", Vector3(x - 0.64, 0.0, 0.03), Vector3(x + 0.64, 0.0, 0.03), Vector3(x + 0.64, high, 0.02), Vector3(x - 0.64, high, 0.02), Vector3(0, 0, 1))
+		k.bx("andf", x - 1.3, 0.0, 0.0, x + 1.3, 0.24, 1.7, 0.02, "b")
+		k.flat("wa.foe", Kit.rect2(x - 1.1, 0.05, x + 1.1, 1.5), 0.245)
+		for t: Array in [[-0.60, 0.02, 0.78, 0.62], [-0.16, 0.60, 0.70, 0.62], [-0.44, 0.30, 0.92, 0.46], [-0.58, -0.30, 1.02, 0.36], [0.22, 0.59, 0.98, 0.36]]:
+			var e := PackedVector3Array()
+			for j in 5:
+				e.append(Vector3(x + lerpf(t[0], t[1], j / 4.0), high + 0.010 * sin(j * 1.9 + i), 0.05 + 0.012 * sin(j * 2.7 + i * 1.3)))
+			f.sheet(e, Vector3(0, 0, t[2]), 0.25, {"dense": t[3], "air": 0.10, "seg": 10, "grain": 2.4})
+		Flow.foam(z, Vector3(x, 0.262, 0.42), 0.60)
+	f.pour(Vector3(3.9, 1.1, 0.6), Vector3(0, 0, 0.42), 0.30, 0.026, 7)
+	k.put(Shed.bucket(k, "oak"), Transform3D(Basis.IDENTITY, Vector3(3.9, 0.0, 0.78)))
+	for i in 2:      # (a spout out of a wall into a trough; a jet in a basin of its own)
+		var x := [-4.6, 5.0][i] as float
+		var h := [0.42, 0.24][i] as float
+		k.bx("andf", x - 0.85, 0.0, 0.10, x + 0.85, h, 1.8, 0.02, "b")
+		k.flat("wa.whitep" if i == 0 else "wa.basin", Kit.rect2(x - 0.72, 0.22, x + 0.72, 1.68), h + 0.004)
+	f.pour(Vector3(-4.85, 1.45, 0.3), Vector3(0, 0, 0.75), 0.424, 0.032, 9)
+	f.arc(Vector3(-4.35, 1.10, 0.3), Vector3(0, 0, 0.9), 0.424, 0.016, 0.026)
+	f.jet(Vector3(5.0, 0.244, 0.95), 1.4, 0.244, {"r": 0.07, "n": 16, "wide": 0.55})
+	f.patch(Vector3(5.0, 0.256, 0.95), 0.55)
+	f.build(z, "Falls", {"rate": 1.15})
+	_look(Vector3(0.4, 1.65, 6.2), Vector3(0.0, 1.05, 0.0))
+
+
+## ... and from near, where they come down
+func _fallsnear(k: Kit) -> void:
+	_falls(k)
+	_look(Vector3(-0.35, 1.30, 2.75), Vector3(-1.55, 0.45, 0.25))
+
+
+func _spouts(k: Kit) -> void:
+	_falls(k)
+	_look(Vector3(-3.55, 1.30, 2.55), Vector3(-4.60, 0.78, 0.80))
+
+
+func _jetnear(k: Kit) -> void:
+	_falls(k)
+	_look(Vector3(3.70, 1.45, 3.10), Vector3(4.80, 0.80, 0.95))
+
+
+func _bara(k: Kit) -> void:
+	_baradari(k, 0, Vector3(-10.5, 2.2, 8.5), Vector3(4.4, 2.5, 0.2))
+
+
+func _bara2(k: Kit) -> void:
+	_baradari(k, 1, Vector3(-9.0, 3.4, -7.5), Vector3(4.6, 2.6, 0.0))
+
+
+func _barain(k: Kit) -> void:
+	_baradari(k, 0, Vector3(1.9, 2.75, 1.3), Vector3(8.8, 2.0, -2.2))
+
+
+func _baraup(k: Kit) -> void:
+	_baradari(k, 1, Vector3(3.2, 2.6, 0.6), Vector3(6.6, 4.9, -1.6))
+
+
+func _barafront(k: Kit) -> void:
+	_baradari(k, 0, Vector3(-4.2, 1.5, 0.7), Vector3(1.2, 1.35, 0.0))
+
+
 func _yardware(k: Kit) -> void:
 	k.bx("cu.gy", -4.0, -0.1, -3.0, 4.0, 0.0, 3.0, 0.0)
 	for i in 4:

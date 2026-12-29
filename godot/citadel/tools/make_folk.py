@@ -2273,7 +2273,7 @@ MOVES = {
     'kneel': ('kneel_pray', 8, FLOOR, 'hang', 'pole', .75), 'kneel2': ('kneel_pray', 8, FLOOR, 'hang', 'pole', .75, 'left'), 'kora': ('monk_kora_walk_wheel', 20, WALK),
     'bow': ('bow_court', 12, BEND, 'once'), 'greet': ('bow_formal', 12, BEND, 'once'), 'give': ('envoy_bow_scroll', 10, BEND, 'once'),
     'pray': ('kneel_pray', 10, FLOOR), 'prostrate': ('pilgrim_prostrate', 12, BEND),
-    'sit': ('sit', 10, CHAIR, (0, 5.5)), 'sit2': ('sit_f', 10, CHAIR, (0, 5.5)), 'sittalk': ('ual_sit_talk', 10, CHAIR), 'sitdrink': ('sit_drink', 10, CHAIR),
+    'sit': ('sit', 10, CHAIR, (0, 5.5)), 'sit2': ('sit_f', 10, CHAIR, (0, 5.5)), 'sittalk': ('sit', 10, CHAIR, (0, 5.5), 'tells'), 'sitdrink': ('sit_drink', 10, CHAIR),
     'read': ('read', 8, CHAIR), 'write': ('write', 12, CHAIR), 'count': ('count_coins', 12, CHAIR), 'clap': ('clap_sit', 15, CHAIR), 'weave': ('weave', 15, CHAIR),
     'cross': ('sit_crosslegged', 8, LAP), 'chant': ('monk_chant_seated', 8, LAP), 'sleep': ('sleep', 8, None),
     'sweep': ('sweep', 20, STAND), 'stir': ('cook_stir', 15, STAND), 'knead': ('knead_tandoor_slap', 15, STAND), 'mend': ('ual_repair', 12, BEND, (.75, 4.05)),
@@ -2284,7 +2284,7 @@ MOVES = {
     'hop': ('ual_jump', 15, STAND, 'jump'), 'cheer': ('cheer', 12, STAND), 'wave': ('wave', 12, STAND),
     'push': ('walk_formal', 20, WALK, 'rail'), 'round': ('cham_precession', 18, STAND), 'whirl': ('cham_eruption_whirl', 18, STAND), 'reel': ('dance_joyful', 18, STAND), 'dance': ('dance', 18, STAND), 'vow': ('cham_vow_bow', 15, STAND),
     'applaud': ('applaud_stand', 15, STAND), 'horn': ('sit_crosslegged', 8, LAP, 'horn'),
-    'bear': ('idle', 10, STAND, 'as:ual_carry:still'), 'sup': ('sit_crosslegged', 10, LAP, 'as:sit_drink'), 'gab': ('sit_crosslegged', 10, LAP, 'as:ual_sit_talk'), 'clapon': ('sit_crosslegged', 15, LAP, 'as:clap_sit'),
+    'bear': ('idle', 10, STAND, 'as:ual_carry:still'), 'sup': ('sit_crosslegged', 10, LAP, 'as:sit_drink'), 'gab': ('sit_crosslegged', 10, LAP, 'tells'), 'squat': ('sit', 10, CHAIR, (0, 5.5), 'squat'), 'squattalk': ('sit', 10, CHAIR, (0, 5.5), 'squat', 'tells'), 'clapon': ('sit_crosslegged', 15, LAP, 'as:clap_sit'),
     'rub': ('weave', 15, CHAIR), 'scribe': ('sit_crosslegged', 12, LAP, 'as:write'), 'study': ('sit_crosslegged', 8, LAP, 'as:read'),
 }
 
@@ -2521,16 +2521,17 @@ def pole(t, A, T, walks, y=None):
     return A, T, y
 
 
+LOWEST = .345      # ... on a bench a hand high (the Vizier's last but one): one's knees are beside one's ears
 SEAT = .56      # how high the hip joint of whoever sits is over the floor: a bench of .45 and what lies between
 
 
-def seated(t, A, T):
+def seated(t, A, T, high=SEAT):
     """whoever sits, on a seat as high as the house has them: the clips were made for chairs of any height. The feet stay where they stand, hip and knee
     go down and up for it, and everything over the hip goes along"""
     b, A, T = t.b, A.copy(), T.copy()
     A0, T0 = A.copy(), T.copy()
     at = lambda n, A, T: A[:, JX[n]] @ b.j(n) + T[:, JX[n]]
-    by = SEAT - at('Hips', A, T)[:, 1].mean()
+    by = high - at('Hips', A, T)[:, 1].mean()
     feet = [JX[S + q] for S in ('Left', 'Right') for q in ('Foot', 'ToeBase')]
     T[:, [i for i in range(len(JOINTS)) if i not in feet], 1] += by
 
@@ -2744,6 +2745,71 @@ def harking(t, A, T):
     return A, T
 
 
+def telling(t, A, T):
+    """whoever sits and tells something: the hands lie in the lap; one comes up to say it, twice, and opens, and goes back; then the other, lower, as if to set something down;
+    and the head goes to the one beside him, to his own hands, and to the one on the other side. (The library's own seated talker holds both hands in the air for ten seconds and
+    does not move them: a table of twelve looked as if they were carrying a beam.) A round of it takes about a dozen seconds"""
+    from scipy.spatial.transform import Rotation as Ro
+    b, m = t.b, len(A) - 1
+    k = max(1, round(12.0 * FPS / m))
+    A, T = np.concatenate([A] + [A[1:]] * (k - 1)), np.concatenate([T] + [T[1:]] * (k - 1))
+    s = np.linspace(0, 1, len(A))
+    up = lambda a, b_, c, d: sm(a, b_, s) - sm(c, d, s)
+    # the trunk comes forward a little while he speaks, and the head turns
+    lean = .055 * up(.05, .14, .40, .52) + .030 * up(.56, .64, .80, .90)
+    yaw = -.42 * up(.03, .11, .30, .40) + .36 * up(.52, .60, .84, .95)
+    nod = .050 * np.sin(s * TAU * 5) * (up(.08, .14, .38, .46) + .6 * up(.58, .64, .82, .92)) + .10 * up(.38, .45, .50, .56)
+    for joint, R in (('Spine', turn3([1, 0, 0], lean)), ('Neck', turn3([0, 1, 0], yaw * .42) @ turn3([1, 0, 0], nod * .4 - lean * .5)), ('Head', turn3([0, 1, 0], yaw * .58) @ turn3([1, 0, 0], nod * .6))):
+        q = A[:, JX[joint]] @ b.j(joint) + T[:, JX[joint]]
+        for i, n in enumerate(JOINTS):
+            if n == 'Head' if joint == 'Head' else n in ('Neck', 'Head') if joint == 'Neck' else n.startswith(('Spine', 'Neck', 'Head')) or n.endswith(('Shoulder', 'Arm', 'ForeArm', 'Hand')):
+                A[:, i] = R @ A[:, i]
+                T[:, i] = np.einsum('rab,rb->ra', R, T[:, i] - q) + q
+    c = JX['Spine2']
+    sh_y = b.j('RightArm')[1]
+    beat = np.maximum(0, np.sin((s - .14) / .20 * TAU)) * up(.13, .16, .32, .35)
+    opens = up(.30, .36, .40, .47)
+    for S, m_, go in (('Right', -1.0, up(.055, .135, .385, .475)), ('Left', 1.0, up(.575, .650, .780, .870))):
+        a, f, h = (JX[S + q] for q in ('Arm', 'ForeArm', 'Hand'))
+        sh, el, wr = b.j(S + 'Arm'), b.j(S + 'ForeArm'), b.j(S + 'Hand')
+        l1, l2 = np.linalg.norm(el - sh), np.linalg.norm(wr - el)
+        if m_ < 0:
+            w = np.array([-.175, sh_y - .270, .335]) + beat[:, None] * np.array([.0, .052, .026]) + opens[:, None] * np.array([-.110, -.030, .010])
+            x, z = np.array([.50, .78, -.20]), np.array([.10, .22, 1.0])
+        else:
+            w = np.array([.150, sh_y - .345, .330]) + (up(.70, .74, .77, .82))[:, None] * np.array([.045, -.040, .020])
+            x, z = np.array([-.35, -.80, .10]), np.array([-.30, .05, 1.0])
+        z = unit(z)
+        x = unit(x - z * (x @ z))
+        s0, e0, w0 = A[:, a] @ sh + T[:, a], A[:, f] @ el + T[:, f], A[:, h] @ wr + T[:, h]
+        want = np.einsum('rab,rb->ra', A[:, c], w) + T[:, c]
+        # (it goes in a bow, out from the lap and then up)
+        w1 = w0 + (want - w0) * go[:, None] + (A[:, c] @ np.array([m_ * .035, 0, .055])) * (4 * go * (1 - go))[:, None]
+        d = w1 - s0
+        l = np.linalg.norm(d, axis=1, keepdims=True)
+        u = d / l
+        l = np.clip(l, abs(l1 - l2) + .01, (l1 + l2) * .99)
+        q = (l1 ** 2 - l2 ** 2 + l * l) / (2 * l)
+        pole = unit(e0 - (s0 + w0) / 2) * (1 - go)[:, None] + (A[:, c] @ unit(np.array([m_ * .50, -.80, -.45]))) * go[:, None]
+        pole = unit(pole - u * (pole * u).sum(1, keepdims=True))
+        e1, w1 = s0 + u * q + pole * np.sqrt(np.maximum(l1 ** 2 - q * q, 0)), s0 + u * l
+        R1, R2 = least_turn(unit(e0 - s0), unit(e1 - s0)) @ A[:, a], least_turn(unit(w0 - e0), unit(w1 - e1)) @ A[:, f]
+        Wb, H = hand_frame(b.c, S)
+        y_ = np.cross(z, x) * np.sign(np.linalg.det(H))
+        to = A[:, c] @ np.stack([x, y_, z], 1) @ H.T
+        by = Ro.from_matrix(to @ np.swapaxes(A[:, h], 1, 2)).as_rotvec() * go[:, None]
+        R3 = Ro.from_rotvec(by).as_matrix() @ A[:, h]
+        # (half of what the hand is turned about the forearm the forearm takes with it)
+        g1 = unit(wr - el)
+        k_ = quats(np.swapaxes(R2, 1, 2) @ R3)
+        tw = (2 * np.arctan2(k_[:, :3] @ g1, k_[:, 3]) + math.pi) % TAU - math.pi
+        R2 = R2 @ turn3(g1, .5 * tw * go)
+        A[:, a], T[:, a] = R1, s0 - R1 @ sh
+        A[:, f], T[:, f] = R2, e1 - R2 @ el
+        A[:, h], T[:, h] = R3, w1 - R3 @ wr
+    return A, T
+
+
 def move(t, g, name, step=1):
     """a movement of the table on this body: matrices, and the net's knots"""
     src, fps, hang, *more = MOVES[name]
@@ -2763,11 +2829,13 @@ def move(t, g, name, step=1):
             A, T = knelt(t, A, T)
     if hang is CHAIR:
         T = T - np.array([0, float(np.median(np.minimum(soles(t, A, T, 'Left'), soles(t, A, T, 'Right')))), 0])
-        A, T = seated(t, A, T)
+        A, T = seated(t, A, T, LOWEST if 'squat' in more else SEAT)
     if 'doze' in more:
         A, T = dozing(t, A, T)
     if 'hark' in more:
         A, T = harking(t, A, T)
+    if 'tells' in more:
+        A, T = telling(t, A, T)
     how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn', 'rail')), None)
     if how:
         A, T = arms(t, A, T, how)

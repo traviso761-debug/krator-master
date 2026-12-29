@@ -24,6 +24,8 @@ const TREES := {
 	"cedar": ["oi.cedar", 2, 0.42, 0.66, 1.0, 0.56], "cedar.s": ["oi.temple_cedar", 2, 0.40, 0.75, 1.0, 0.56], "pagfir": ["oi.pagodafir", 2, 0.45, 0.70, 1.0, 0.56], "larch": ["oi.rift_larch", 2, 0.55, 0.85, 1.0, 0.70],
 	# (drawn here, spray by spray: `_cypress`. The number: how tall. One key for a grown tree, one for an old one, one for a young one, so that the sprays keep their size)
 	"cypress": ["made:9.6", 3, 0.94, 1.06], "cypress.t": ["made:14.0", 2, 0.98, 1.02], "cypress.s": ["made:4.4", 2, 0.98, 1.02],
+	"plane": ["made:12.0:plane", 2, 0.95, 1.05], "plane.s": ["made:8.0:plane", 2, 0.92, 1.08],      # (the plane tree, which the library has not: `_plane`. A grown one, and one planted in the last reign)
+	"orange": ["made:3.4:small:orange", 4, 0.94, 1.08], "iron": ["made:4.6:small:iron", 2, 0.94, 1.06],      # (`_small`: an orange tree, clipped; and the ironwood of the household's court, whose leaves turn while it is still summer)
 	"cypress.lib": ["dd.bluffcypress", 2, 0.60, 0.70, 0.40, 0.46],      # (the library's. The fifth: how slim it is kept; the sixth: how much of its light it gives back)
 	"spire": ["hl.nwl_blue_spire_cypress", 2, 0.34, 0.40, 0.8],
 	"bamb": ["hl.nwl_sky_bamboo_clump", 3, 0.40, 0.55, 1.0, 0.60],
@@ -39,6 +41,9 @@ const RIFT := {"lacecap": "lacecap_pagoda", "frill": "abyssal_frill_column", "ma
 const CARDS := {
 	"whip": ["art:lf_willow", Vector2(4, 1), "hang", 3.2, 0.42, 1, {"tint": Vector3(0.60, 0.76, 0.62), "tint2": Vector3(0.88, 0.96, 0.82), "back": 0.42, "up": 0.0, "sway": 0.13, "cut": 0.55}],      # (a willow's: `_willow`, tools/make_willow.py)
 	"whip.w": ["art:lf_willow", Vector2(4, 1), "hang", 3.2, 0.42, 1, {"tint": Vector3(1.50, 1.68, 1.70), "tint2": Vector3(1.90, 2.04, 2.08), "sat": 0.20, "back": 0.36, "up": 0.0, "sway": 0.13, "cut": 0.55}],      # (the same tree in silver: the Night Garden's, and the household's white bed)
+	"plsp": ["art:lf_plane", 2, "tuft", 1.25, 1.25, 1, {"tint": Vector3(0.62, 0.66, 0.56), "tint2": Vector3(0.92, 0.94, 0.82), "back": 0.70, "up": 0.0, "sway": 0.035, "cut": 0.45, "edge": 0.50, "thru": 0.42}],      # (its sprays: tools/make_plane.py)
+	"glos": ["card.croptree.glossy", 3, "tuft", 0.30, 0.30, 1, {"tint": Vector3(0.60, 0.74, 0.52), "tint2": Vector3(1.02, 1.06, 0.74), "back": 0.34, "up": 0.0, "sway": 0.014, "cut": 0.42, "edge": 0.42, "thru": 0.30}],      # (an orange tree's: `_small`)
+	"turned": ["card.orchard.broad", 3, "tuft", 0.34, 0.34, 1, {"tint": Vector3(0.330, 0.026, 0.044), "tint2": Vector3(0.800, 0.270, 0.045), "turns": 1.0, "back": 0.58, "up": 0.0, "sway": 0.020, "cut": 0.42, "edge": 0.42, "thru": 0.42}],      # (an ironwood's)
 	"cyps": ["card.juniper", 3, "tuft", 0.46, 0.46, 1, {"cells": [1, 3, 5, 7], "tint": Vector3(0.165, 0.235, 0.150), "tint2": Vector3(0.270, 0.350, 0.205), "sat": 0.70, "back": 0.10, "up": 0.0, "sway": 0.012}],      # (a cypress's sprays)
 	"flag": ["card.flower.bluebell", 3, "tuft", 0.62, 0.55, 3, {}], "firelily": ["card.firelily", 3, "tuft", 0.78, 0.60, 3, {}], "saffron": ["card.crop.saffron", 3, "tuft", 0.24, 0.26, 3, {}],
 	"fireweed": ["card.fireweed", 3, "tuft", 1.05, 0.70, 3, {}], "spike": ["card.flowerspike", 3, "tuft", 0.80, 0.55, 3, {}], "lobelia": ["card.lobelia.lantern", 3, "tuft", 1.30, 0.80, 3, {}],
@@ -57,6 +62,7 @@ const CARDS := {
 	"pad": ["card.lotus", 3, "pad", 0.55, 0.55, 1, {}], "victoria": ["card.lily.victoria", 1, "pad", 1.7, 1.7, 1, {}], "lotus": ["card.lotus.bloom", 3, "bloom", 0.42, 0.42, 1, {}], "rainbowlily": ["card.lily.iridescent", 1, "pad", 0.62, 0.62, 1, {"back": 0.9}],
 	# (the vine in the Tea room: a leaf with five fingers, taken grey and given the vine's own green; a few have begun to turn)
 	"vine": ["card.lobed", 3, "mat", 0.19, 0.19, 1, {"cells": [1, 3, 5, 7], "sat": 0.0, "tint": Vector3(0.30, 0.56, 0.115), "tint2": Vector3(0.62, 0.86, 0.17), "back": 0.95, "up": 0.0, "sway": 0.006}],
+	"fallen": ["card.lobed", 3, "mat", 0.17, 0.17, 1, {"cells": [1, 3, 5, 7], "sat": 0.25, "tint": Vector3(0.62, 0.36, 0.105), "tint2": Vector3(0.30, 0.155, 0.070), "back": 0.10, "up": 0.0, "sway": 0.0, "lies": true}],      # (what lies under a plane tree)
 	"vine.y": ["card.lobed", 3, "mat", 0.18, 0.18, 1, {"cells": [1, 3, 5, 7], "sat": 0.30, "tint": Vector3(0.90, 0.80, 0.20), "tint2": Vector3(0.78, 0.58, 0.16), "back": 0.95, "up": 0.0, "sway": 0.006}],
 	"creeper": ["card.creeper.beach", 3, "mat", 0.62, 0.62, 5, {}], "night": ["card.sunrosette", 3, "mat", 0.26, 0.26, 5, {}], "jadeplant": ["card.jade", 3, "mat", 0.42, 0.42, 5, {}],
 	"curtain": ["card.vine.hanging.2", 1, "hang", 1.8, 1.4, 3, {"tint": Vector3(1.9, 2.3, 1.5), "tint2": Vector3(2.5, 2.7, 1.8)}], "curtain2": ["card.vine.hanging.5", 1, "hang", 1.6, 1.3, 3, {"tint": Vector3(1.9, 2.2, 1.5), "tint2": Vector3(2.5, 2.6, 1.8)}],
@@ -163,7 +169,7 @@ func put(key: String, p: Vector3, yaw := INF, s := 1.0) -> void:
 	var slim: float = t[4] if t.size() > 4 else 1.0
 	(at[key] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU if yaw == INF else yaw).scaled(Vector3(size * slim, size, size * slim)), p))
 	if t.size() > 3 and key != "bush":
-		body.append([p, 0.16 + 0.22 * size, 2.6])
+		body.append([p, 0.16 + 0.22 * size if not key.begins_with("plane") else 0.052 * float(str(t[0]).get_slice(":", 1)) * size, 2.6])
 
 
 ## a plant in a narrow strip before a wall: pressed flat against it to a share `flat` of its breadth, and it leans away from it (`off`: the wall's outward side, in the plan)
@@ -315,7 +321,7 @@ static func _card_mat(key: String) -> ShaderMaterial:
 		dye = DYE[key.get_slice(".", 1)]
 	m.set_shader_parameter("tint", dye[0])
 	m.set_shader_parameter("tint2", dye[1])
-	for q: String in ["petal", "among", "leafy", "cut"]:
+	for q: String in ["petal", "among", "leafy", "cut", "edge", "thru", "turns"]:
 		if o.has(q):
 			m.set_shader_parameter(q, o[q])
 	var cells: Array = o.get("cells", [])
@@ -368,7 +374,7 @@ static func _clump(key: String, few := false) -> ArrayMesh:
 				rows = [[Vector3(-w * 0.5, 0.05, w * 0.42), Vector3(w * 0.5, 0.05, w * 0.42)], [Vector3(-w * 0.5, 0.05 + h * 0.62, -w * 0.10), Vector3(w * 0.5, 0.05 + h * 0.62, -w * 0.10)]]
 			"mat":
 				var at_ := Vector3(cos(a), 0, sin(a)) * w * (0.32 if n > 1 else 0.0)
-				var b := Basis(Vector3.UP, a * 1.7) * Basis(Vector3.RIGHT, g.randf_range(0.12, 0.5))
+				var b := Basis(Vector3.UP, a * 1.7) * Basis(Vector3.RIGHT, g.randf_range(0.12, 0.5) if not (c[6] as Dictionary).has("lies") else g.randf_range(0.0, 0.10))
 				rows = [[at_ + b * Vector3(-w * 0.5, 0.03, h * 0.5), at_ + b * Vector3(w * 0.5, 0.03, h * 0.5)], [at_ + b * Vector3(-w * 0.5, 0.05, -h * 0.5), at_ + b * Vector3(w * 0.5, 0.05, -h * 0.5)]]
 			"hang":
 				a = PI * j / maxi(n, 1) * 0.5 - 0.4
@@ -686,6 +692,371 @@ static func _willow(H: float, seed_: int, whip := "whip") -> Array:
 	return lods
 
 
+## A PLANE TREE (2026-12-29), the *chinar*: what every garden of this kind was laid out for, so that there is shade in the middle of the day. A short trunk as thick as a door is wide, six
+## great limbs all round and three up through the middle, each with boughs to either side, and at the ends of these the leaves, in clouds one can see the sky between. -> as `_cypress`
+static func _plane(H: float, seed_: int) -> Array:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var R := 0.60 * H
+	var r0 := 0.046 * H
+	var ph := g.randf() * TAU
+	var fork := Vector3(g.randf_range(-0.03, 0.03), 0.20, g.randf_range(-0.03, 0.03)) * H
+	var mid := Vector3(0.0, 0.52 * H, 0.0)
+	var wood: Array = []      # [the line, how thick it begins, how thick it ends, how much it matters]
+	var tufts: Array = []      # [the middle of a cloud of leaves, how large]
+	var bent := func(a: Vector3, b: Vector3, lift: float, n: int) -> PackedVector3Array:      # (out first and then up, never quite straight)
+		var l := PackedVector3Array()
+		var side := (b - a).cross(Vector3.UP).normalized() * a.distance_to(b) * g.randf_range(-0.07, 0.07)
+		var ph2 := g.randf() * TAU
+		for i in n + 1:
+			var t := float(i) / n
+			l.append(a.lerp(b, t) + Vector3.UP * lift * sin(t * PI) + side * sin(t * TAU * 0.8 + ph2) * t * (1.3 - t))
+		return l
+	for i in 9:
+		var up := i > 5
+		var a := ph + (TAU * i / 6.0 if not up else TAU * (i - 6) / 3.0 + 0.4) + g.randf_range(-0.22, 0.22)
+		var far := g.randf_range(0.20, 0.36) if up else g.randf_range(0.70, 0.86)
+		var to := Vector3(cos(a) * R * far, H * (g.randf_range(0.80, 0.88) if up else g.randf_range(0.50, 0.62)), sin(a) * R * far)
+		var l: PackedVector3Array = bent.call(fork - Vector3.UP * H * g.randf_range(0.0, 0.05), to, H * (0.0 if up else 0.045), 10)
+		var thick := r0 * (0.44 if up else g.randf_range(0.46, 0.60))
+		wood.append([l, thick, thick * 0.24, 1])
+		tufts.append([to + Vector3(cos(a), 0.55, sin(a)) * 0.05 * H, 0.130 * H])
+		for q in 6:
+			var t := 0.36 + 0.115 * q
+			var k := int(t * 10.0)
+			var p := l[k].lerp(l[mini(k + 1, 10)], t * 10.0 - k)
+			var b := a + (1.0 if q % 2 == 0 else -1.0) * g.randf_range(0.55, 1.15)
+			var reach := R * (g.randf_range(0.24, 0.38) if up else g.randf_range(0.26, 0.42)) * lerpf(1.10, 0.75, t)
+			var e := p + Vector3(cos(b) * reach, H * g.randf_range(0.045, 0.150), sin(b) * reach)
+			# (the crown is a dome, a little flattened: nothing sticks out of it far)
+			var o := Vector3((e.x) / R, (e.y - mid.y) / (0.50 * H), e.z / R)
+			if o.length() > 0.90:
+				o = o.normalized() * g.randf_range(0.84, 0.92)
+				e = Vector3(o.x * R, mid.y + o.y * 0.50 * H, o.z * R)
+			var bough: PackedVector3Array = bent.call(p, e, H * 0.012, 5)
+			wood.append([bough, thick * lerpf(0.42, 0.24, t), thick * 0.07, 2])
+			var cr0 := H * g.randf_range(0.095, 0.130)
+			tufts.append([e, cr0])
+			for j in 4:      # (and what carries the leaves: without it a limb ends where the first leaf hides it, as if it had been sawn off)
+				var from := bough[2 + j % 3]
+				var d0 := ((e - p).normalized() + Vector3(g.randfn(), g.randfn() * 0.6 + 0.2, g.randfn()) * 0.75).normalized()
+				wood.append([PackedVector3Array([from, from + d0 * cr0 * 0.55 + Vector3.UP * 0.02 * H, from + d0 * cr0 * 1.15]), thick * 0.10, thick * 0.035, 3])
+			var in_ := p.lerp(e, 0.55) + Vector3.UP * 0.04 * H
+			if q % 2 == 1 and in_.y > 0.64 * H:      # (inside it is empty: a crown is a shell, and one looks up into it along the limbs)
+				tufts.append([in_, H * g.randf_range(0.075, 0.100)])
+	var lods: Array = []
+	for li in 3:
+		g.seed = seed_ + 100
+		var V := PackedVector3Array()
+		var N := PackedVector3Array()
+		var U := PackedVector2Array()
+		var C := PackedColorArray()
+		var I := PackedInt32Array()
+		var id := 0
+		for e: Array in tufts:
+			var c: Vector3 = e[0]
+			var cr: float = e[1]
+			var away := Vector3(c.x / R, (c.y - mid.y) / (0.5 * H), c.z / R)      # (which way it lies in the crown)
+			for j in [21, 10, 5][li] as int:
+				var d := Vector3(g.randfn(), g.randfn(), g.randfn()).normalized()
+				d = (d + away.normalized() * 0.55 + Vector3.UP * 0.18).normalized()
+				var foot := c + d * cr * g.randf_range(0.10, 0.72) - Vector3.UP * 0.02 * H
+				var out_ := (d + Vector3(d.x, 0.0, d.z) * 0.5 + Vector3.DOWN * g.randf_range(0.0, 0.30)).normalized()
+				var face := Vector3.UP.lerp(d, g.randf_range(0.15, 0.95)) + Vector3(g.randf_range(-0.45, 0.45), 0.0, g.randf_range(-0.45, 0.45))
+				var wide := out_.cross(face).normalized()
+				face = wide.cross(out_).normalized()
+				var s: float = cr * 0.84 * ([1.0, 1.42, 1.95][li] as float) * g.randf_range(0.80, 1.18)
+				var fold := g.randf_range(0.30, 0.62) if li < 2 else 0.0      # (a spray is no board: its two sides hang from its stalk)
+				var cols: int = 3 if li < 2 else 2
+				var base := V.size()
+				var rows: int = [3, 2, 2][li]
+				for r in rows:
+					var t := float(r) / (rows - 1)
+					var w := foot + out_ * s * t + face * (-0.16 * s * t * t)
+					var inn := Vector3(w.x / R, (w.y - mid.y) / (0.5 * H), w.z / R)
+					var shade := lerpf(0.66, 1.0, smoothstep(0.30, 0.98, inn.length() + 0.10 * inn.y))
+					for h in cols:
+						var a := 2.0 * h / (cols - 1) - 1.0
+						V.append(w + (wide * a * cos(fold) - face * absf(a) * sin(fold)) * s * 0.5)
+						var own := (face * cos(fold) + wide * a * sin(fold)).normalized()
+						N.append((own * 0.62 * (1.0 if face.dot(inn) > 0.0 else -1.0) + inn.normalized() * 0.70 + d * 0.30).normalized())
+						U.append(Vector2(id + lerpf(0.012, 0.988, 0.5 + 0.5 * a), 1.0 - t))
+						C.append(Color(shade, t, 1.0))
+						if r > 0 and h > 0:
+							var k := base + (r - 1) * cols + h - 1
+							I.append_array(PackedInt32Array([k, k + 1, k + cols, k + 1, k + cols + 1, k + cols]))
+				id += 1
+		var root_ := PackedVector3Array([Vector3(0, -0.35, 0), Vector3(0, 0.02, 0) * H, Vector3(0, 0.05, 0) * H, fork * 0.62, fork, fork + Vector3.UP * 0.05 * H])
+		lods.append([[_mesh_of(V, N, U, I, C), _card_mat("plsp"), li < 2], [_boughs([[root_, r0 * 1.9, r0, 0]] + wood, li, ph), _wood_mat("plane bark", Color(0.92, 0.90, 0.84), "bark.plane"), li < 2]])
+	return lods
+
+
+## THE SMALL TREES OF COURT AND ORCHARD (2026-12-29): a trunk no taller than a child, limbs, on the limbs boughs, and along these the leaves, each spray no longer than a hand, in clouds that hang together and
+## do not touch everywhere. Nothing dark is put inside one: what is dark in there is the shade. `clip`: somebody goes round it with the shears every autumn. -> as `_cypress`
+const SMALL := {
+	"orange": {"fork": 1.12, "mid": 2.30, "r": 1.22, "up": 0.92, "limbs": 6, "low": 0.10, "clouds": 92, "of": 15, "cloud": 0.27, "spray": 0.25, "clip": 1.0, "trunk": 0.082, "card": "glos",
+		"wood": ["orange wood", Color(0.98, 0.88, 0.74), "bark.smooth"], "lime": 0.92, "fruit": 84, "peel": [Color(0.80, 0.300, 0.030), Color(0.72, 0.225, 0.022), Color(0.70, 0.39, 0.06), Color(0.30, 0.34, 0.06)]},
+	"iron": {"fork": 0.46, "mid": 2.75, "r": 2.05, "up": 1.75, "limbs": 7, "low": 0.34, "clouds": 118, "of": 15, "cloud": 0.38, "spray": 0.33, "clip": 0.0, "trunk": 0.120, "card": "turned",
+		"wood": ["iron wood", Color(0.60, 0.54, 0.47), "bark.plane"], "lime": 0.0, "fruit": 0, "peel": []},
+}
+
+
+## how far out its head is in the direction d: nobody's shears are true
+static func _clip(d: Vector3, j: float) -> float:
+	return 1.0 + 0.085 * sin(d.x * 3.1 + j * 1.7) + 0.075 * sin(d.z * 3.7 - j * 2.3) + 0.060 * sin(d.y * 4.3 + d.x * 2.0 + j) + 0.030 * sin(d.x * 9.0 + d.z * 7.0 + j)
+
+
+static func _small(what: String, H: float, seed_: int) -> Array:
+	var s: Dictionary = SMALL[what]
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var own := g.randf() * TAU
+	var r0: float = s["trunk"]
+	var wide := Vector3(s["r"], s["up"], s["r"])
+	var mid := Vector3(g.randf_range(-0.07, 0.07), s["mid"], g.randf_range(-0.07, 0.07))
+	var fork := Vector3(g.randf_range(-0.06, 0.06), s["fork"], g.randf_range(-0.06, 0.06))
+	var clip: float = s["clip"]
+	var skin := func(d: Vector3) -> Vector3:      # (where the crown ends in that direction)
+		return mid + d * wide * (_clip(d, own) if clip > 0.5 else 0.86 + 0.20 * sin(d.x * 4.1 + own) * sin(d.z * 3.7 - own) + 0.13 * sin(d.y * 5.0 + d.x * 3.0 + own))
+	var bent := func(a: Vector3, b: Vector3, lift: float, n: int) -> PackedVector3Array:
+		var l := PackedVector3Array()
+		var side := (b - a).cross(Vector3.UP + Vector3(0.01, 0, 0)).normalized() * a.distance_to(b) * g.randf_range(-0.09, 0.09)
+		var p2 := g.randf() * TAU
+		for i in n + 1:
+			var t := float(i) / n
+			l.append(a.lerp(b, t) + Vector3.UP * lift * sin(t * PI) + side * sin(t * TAU * 0.8 + p2) * t * (1.3 - t))
+		return l
+	# the limbs, and on every one boughs
+	var wood: Array = []
+	var hold := PackedVector3Array()      # (points of the wood from which a twig may start)
+	var N_: int = s["limbs"]
+	for i in N_ + 2:
+		var up := i >= N_
+		var a := own + (TAU * i / N_ if not up else PI * (i - N_) + 0.7) + g.randf_range(-0.20, 0.20)
+		var e := g.randf_range(0.80, 1.05) if up else lerpf(float(s["low"]), 0.62, float((i * 2) % N_) / N_) + g.randf_range(-0.06, 0.06)
+		var d := Vector3(cos(a) * cos(e), sin(e), sin(a) * cos(e))
+		var to := mid + (Vector3(skin.call(d)) - mid) * g.randf_range(0.70, 0.80)
+		var foot := fork - Vector3.UP * g.randf_range(0.0, 0.16) * float(s["fork"])
+		var l: PackedVector3Array = bent.call(foot, to, 0.10 * (to - foot).length() * (0.0 if up else 1.0), 8)
+		var thick := r0 * g.randf_range(0.50, 0.66)
+		wood.append([l, thick, thick * 0.24, 1])
+		for q in 5:
+			var t := 0.34 + 0.15 * q
+			var k := int(t * 8.0)
+			var p := l[k].lerp(l[mini(k + 1, 8)], t * 8.0 - k)
+			var b := a + (1.0 if q % 2 == 0 else -1.0) * g.randf_range(0.5, 1.2)
+			var d2 := (Vector3(cos(b), g.randf_range(-0.30, 0.75), sin(b)) + d * 0.4).normalized()
+			var e2 := mid + (Vector3(skin.call(((p + d2 * 0.55 * wide.x) - mid).normalized())) - mid) * g.randf_range(0.72, 0.86)
+			var bough: PackedVector3Array = bent.call(p, e2, 0.03, 5)
+			wood.append([bough, thick * lerpf(0.44, 0.26, t), thick * 0.09, 2])
+			for j in range(1, 6):
+				hold.append(bough[j])
+		for j in range(4, 9):
+			hold.append(l[j])
+	wood.append([PackedVector3Array([fork - Vector3.UP * 0.03, fork + Vector3.UP * 0.05, fork + Vector3.UP * 0.12, fork + Vector3.UP * 0.20]), r0 * 1.02, r0 * 0.25, 1])      # (where they part)
+	# the clouds of leaves: on the crown's skin, evenly but for a few that are wanting, and some farther in
+	var tufts: Array = []
+	var many: int = s["clouds"]
+	for i in many:
+		var y := 1.0 - 2.0 * (i + 0.5) / many
+		var a := i * 2.39996 + own
+		var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
+		if g.randf() < (0.07 if clip > 0.5 else 0.16) or (y < -0.86):
+			continue
+		var c := mid + (Vector3(skin.call(d)) - mid) * (g.randf_range(0.80, 0.90) if i % 5 else g.randf_range(0.54, 0.70))
+		var sunny := 0.5 + 0.5 * d.dot(Vector3(0.36, 0.72, -0.60))      # (it turns from the top, and on the side the sun is on)
+		tufts.append([c, float(s["cloud"]) * g.randf_range(0.82, 1.18), d, clampf(0.80 - 0.95 * sunny + g.randf_range(-0.30, 0.34), 0.0, 1.0)])
+		var best := hold[0]      # (and whatever has leaves hangs on something)
+		for h in hold:
+			if h.distance_squared_to(c) < best.distance_squared_to(c):
+				best = h
+		wood.append([bent.call(best, c, 0.02, 2), r0 * 0.075, r0 * 0.030, 3])
+	var lods: Array = []
+	for li in 3:
+		g.seed = seed_ + 100
+		var V := PackedVector3Array()
+		var N := PackedVector3Array()
+		var U := PackedVector2Array()
+		var C := PackedColorArray()
+		var I := PackedInt32Array()
+		var id := 0
+		for e: Array in tufts:
+			var c: Vector3 = e[0]
+			var cr: float = e[1]
+			var away: Vector3 = e[2]
+			var lot: float = float(s["of"]) * ([1.0, 0.50, 0.24][li] as float)
+			for j in int(lot):
+				var d := Vector3(g.randfn(), g.randfn(), g.randfn()).normalized()
+				d = (d + away * 0.80 + Vector3.UP * 0.12).normalized()
+				var foot := c + d * cr * g.randf_range(-0.15, 0.62)
+				var out_ := (d + Vector3.DOWN * g.randf_range(-0.15, 0.40)).normalized()
+				var face := Vector3.UP.lerp(away, g.randf_range(0.10, 0.90)) + Vector3(g.randf_range(-0.55, 0.55), g.randf_range(-0.1, 0.1), g.randf_range(-0.55, 0.55))
+				var side := out_.cross(face).normalized()
+				face = side.cross(out_).normalized()
+				var z: float = float(s["spray"]) * ([1.0, 1.40, 1.95][li] as float) * g.randf_range(0.74, 1.16)
+				var fold := g.randf_range(0.25, 0.60) if li < 2 else 0.0
+				var cols: int = 3 if li < 2 else 2
+				var rows: int = [3, 2, 2][li]
+				var base := V.size()
+				for r in rows:
+					var t := float(r) / (rows - 1)
+					var w := foot + out_ * z * t + face * (-0.16 * z * t * t)
+					var inn := (w - mid) / wide
+					var shade := lerpf(0.34, 1.0, smoothstep(0.42, 0.98, inn.length() + 0.12 * inn.y))
+					for h in cols:
+						var a := 2.0 * h / (cols - 1) - 1.0
+						V.append(w + (side * a * cos(fold) - face * absf(a) * sin(fold)) * z * 0.5)
+						var own_ := (face * cos(fold) + side * a * sin(fold)).normalized()
+						N.append((own_ * 0.55 * (1.0 if face.dot(inn) > 0.0 else -1.0) + inn.normalized() * 0.75 + d * 0.30).normalized())
+						U.append(Vector2(id + lerpf(0.012, 0.988, 0.5 + 0.5 * a), 1.0 - t))
+						C.append(Color(shade, t, float(e[3])))
+						if r > 0 and h > 0:
+							var k := base + (r - 1) * cols + h - 1
+							I.append_array(PackedInt32Array([k, k + 1, k + cols, k + 1, k + cols + 1, k + cols]))
+				id += 1
+		var trunk := PackedVector3Array([Vector3(0, -0.30, 0), Vector3(0, 0.02, 0), Vector3(0.01, 0.10, 0.01), fork * Vector3(0.4, 0.45, 0.4), fork * Vector3(0.8, 0.80, 0.8), fork])
+		var w_: Array = s["wood"]
+		var parts: Array = [[_mesh_of(V, N, U, I, C), _card_mat(s["card"]), li < 2], [_boughs([[trunk, r0 * 1.55, r0, 1 if float(s["lime"]) > 0.0 else 0]] + wood, li, own), _wood_mat(w_[0], w_[1], w_[2]), li < 2]]
+		if float(s["lime"]) > 0.0:
+			parts.append([_limed(trunk, r0, float(s["lime"]), li, seed_), _plain_mat("limed wood", Color(0.80, 0.77, 0.70), ""), false])
+		if int(s["fruit"]) > 0:
+			parts.append([_hung(s, mid, wide, skin, li, seed_), _peel(), li == 0])
+		lods.append(parts)
+	return lods
+
+
+## the white on a trunk: as high as the brush was carried, which is not the same height all the way round
+static func _limed(l: PackedVector3Array, r0: float, high: float, li: int, seed_: int) -> ArrayMesh:
+	var sides: int = [16, 9, 6][li]
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var I := PackedInt32Array()
+	var at_ := func(y: float) -> Vector4:      # (the middle there, and how far along the line: it is as thick as `_boughs` makes it, and a hair more)
+		for i in l.size() - 1:
+			if y <= l[i + 1].y:
+				var t := (y - l[i].y) / maxf(0.001, l[i + 1].y - l[i].y)
+				var p := l[i].lerp(l[i + 1], t)
+				return Vector4(p.x, p.y, p.z, (i + t) / (l.size() - 1.0))
+		return Vector4(l[-1].x, l[-1].y, l[-1].z, 1.0)
+	for r in 7:
+		for a in sides + 1:
+			var u := TAU * a / sides
+			var top := high + 0.045 * sin(u * 3.0 + seed_) + 0.030 * sin(u * 7.0 + seed_ * 2.0)
+			var y := lerpf(-0.02, top, r / 6.0)
+			var c: Vector4 = at_.call(y)
+			var d := Vector3(cos(u), 0, -sin(u))
+			V.append(Vector3(c.x, c.y, c.z) + d * (lerpf(r0 * 1.55, r0, pow(maxf(c.w, 0.0), 0.75)) * 1.035 / cos(PI / 9.0) + 0.004))
+			N.append(d)
+	for r in 6:
+		for a in sides:
+			var k := r * (sides + 1) + a
+			I.append_array(PackedInt32Array([k, k + sides + 1, k + 1, k + 1, k + sides + 1, k + sides + 2]))
+	return _mesh_of(V, N, PackedVector2Array(), I)
+
+
+## its fruit: in twos and threes, half in the leaves, most of it ripe, no two of a colour
+static func _hung(s: Dictionary, mid: Vector3, wide: Vector3, skin: Callable, li: int, seed_: int) -> ArrayMesh:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_ + 7
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	var peel: Array = s["peel"]
+	var seg: int = [9, 6, 4][li]
+	var rings: int = [6, 4, 3][li]
+	var n: int = [s["fruit"], s["fruit"], int(s["fruit"]) / 2][li]
+	var from := Vector3.ZERO
+	for i in n:
+		if i % 5 in [0, 2]:
+			var y := g.randf_range(-0.72, 0.50)
+			var a := g.randf() * TAU
+			var d := Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y))
+			from = mid + (Vector3(skin.call(d)) - mid) * g.randf_range(0.90, 1.01)
+		var c := from + Vector3(g.randf_range(-0.05, 0.05), g.randf_range(-0.09, 0.01), g.randf_range(-0.05, 0.05))
+		var r := g.randf_range(0.031, 0.040) * ([1.0, 1.0, 1.35][li] as float)
+		var ripe := g.randf()
+		var col: Color = peel[0] if ripe < 0.46 else peel[1] if ripe < 0.74 else peel[2] if ripe < 0.92 else peel[3]
+		var base := V.size()
+		for h in rings + 1:
+			var v := PI * h / rings
+			for q in seg + 1:
+				var u := TAU * q / seg
+				var d := Vector3(cos(u) * sin(v), cos(v), sin(u) * sin(v))
+				V.append(c + d * Vector3(r, r * 0.94, r))
+				N.append(d)
+				var under := 0.62 + 0.38 * smoothstep(-0.9, 0.5, d.y)
+				C.append(Color(col.r * under, col.g * under, col.b * under).linear_to_srgb())
+		for h in rings:
+			for q in seg:
+				var k := base + h * (seg + 1) + q
+				I.append_array(PackedInt32Array([k, k + seg + 1, k + 1, k + 1, k + seg + 1, k + seg + 2]))
+	return _mesh_of(V, N, PackedVector2Array(), I, C)
+
+
+static func _peel() -> StandardMaterial3D:
+	if _mats.has("peel"):
+		return _mats["peel"]
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 0.46
+	m.metallic_specular = 0.34
+	_mats["peel"] = m
+	return m
+
+
+## the wood of a tree drawn here. lines: [points, how thick it begins, how thick it ends, how much it matters (0 the trunk, 1 a limb, 2 a bough: these are left out from afar, 3 a twig: seen only near by)].
+## What is thin is darker (its colours): only what is old sheds its bark
+static func _boughs(lines: Array, li: int, ph: float) -> ArrayMesh:
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var U := PackedVector2Array()
+	var I := PackedInt32Array()
+	var C := PackedColorArray()
+	for e: Array in lines:
+		var rank: int = e[3]
+		if rank == 2 and li == 2 or rank == 3 and li > 0:
+			continue
+		var l: PackedVector3Array = e[0]
+		var sides: int = [[16, 9, 5], [9, 6, 4], [6, 3, 3], [3, 3, 3]][rank][li]
+		var round_ := maxf(1.0, roundf(TAU * float(e[1]) / 1.1))
+		var base := V.size()
+		var gone := 0.0
+		var x := Vector3.ZERO
+		var rows := 0
+		for s in l.size():
+			if s > 0:
+				gone += l[s].distance_to(l[s - 1])
+			if li == 2 and s % 2 == 1 and s < l.size() - 1 and rank > 0:
+				continue
+			var t := float(s) / (l.size() - 1)
+			var dir := (l[mini(s + 1, l.size() - 1)] - l[maxi(s - 1, 0)]).normalized()
+			x = x if x != Vector3.ZERO else (Vector3.RIGHT if absf(dir.x) < 0.8 else Vector3.BACK)
+			x = (x - dir * x.dot(dir)).normalized()
+			var z := x.cross(dir)
+			var r: float = lerpf(e[1], e[2], pow(t, 0.75)) if rank > 0 else lerpf(e[2], e[1], pow(1.0 - minf(1.0, float(s) / 3.0), 1.6))
+			for w in sides + 1:
+				var a := TAU * w / sides
+				var d := x * cos(a) + z * sin(a)
+				V.append(l[s] + d * r * (1.0 + ((0.16 * (1.0 - t) + 0.05) * sin(a * 5.0 + ph) if rank == 0 else 0.0)))      # (its roots show at the foot)
+				N.append(d)
+				U.append(Vector2(float(w) / sides * round_, -gone / 1.1))
+				C.append(Color(1.0, 1.0, 1.0).lerp(Color(0.42, 0.36, 0.26), smoothstep(0.095, 0.022, r)))
+			rows += 1
+		for s in rows - 1:
+			for w in sides:
+				var k := base + s * (sides + 1) + w
+				I.append_array(PackedInt32Array([k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1]))
+	return _mesh_of(V, N, U, I, C)
+
+
+static func _wood_mat(nm: String, col: Color, set_: String) -> StandardMaterial3D:
+	var m := _plain_mat(nm, col, set_)
+	m.vertex_color_use_as_albedo = true
+	return m
+
+
 static func _mesh_of(V: PackedVector3Array, N: PackedVector3Array, U: PackedVector2Array, I: PackedInt32Array, C := PackedColorArray()) -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -757,7 +1128,7 @@ static func species(key: String) -> Dictionary:
 	if TREES.has(key) and str(TREES[key][0]).begins_with("made:"):
 		var H := float(str(TREES[key][0]).get_slice(":", 1))
 		for j in int(TREES[key][1]):
-			(d["kinds"] as Array).append(_willow(H, 71 + j * 13, str(TREES[key][0]).get_slice(":", 3) if str(TREES[key][0]).get_slice_count(":") > 3 else "whip") if str(TREES[key][0]).contains(":willow") else _cypress(H, 71 + j * 13))
+			(d["kinds"] as Array).append(_willow(H, 71 + j * 13, str(TREES[key][0]).get_slice(":", 3) if str(TREES[key][0]).get_slice_count(":") > 3 else "whip") if str(TREES[key][0]).contains(":willow") else _plane(H, 71 + j * 13) if str(TREES[key][0]).contains(":plane") else _small(str(TREES[key][0]).get_slice(":", 3), H, 71 + j * 13) if str(TREES[key][0]).contains(":small") else _cypress(H, 71 + j * 13))
 		d["h"] = H
 		d["far"] = [24.0, 80.0, 460.0]
 	elif TREES.has(key):

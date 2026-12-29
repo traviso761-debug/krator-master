@@ -190,7 +190,7 @@ static func _turn(z: Node3D, k: Cd, s: float) -> void:
 		k.sol_box(c.x - h.x, MIDWAY - 0.1, c.z - h.z, c.x + h.x, MIDWAY + 1.1, c.z + h.z)
 	var at := Vector3(mid.x, MIDWAY + 0.0, mid.y)
 	k.put(Parts.kiosk(k, 2.05, 2.9, 8, {"name": "turn" + str(int(s)), "col": "pt.wh", "base": 0.02, "gold": "gilt", "dome": ["bk.t"], "eave": "rf.tq", "soffit": "cedar", "tall": 1.35, "gores": 16}), Transform3D(Basis.IDENTITY, at))
-	k.put(Parts.horn_lamp(k, 2.2, 0.9), Transform3D(Basis.IDENTITY, at + Vector3(0, 3.7, 0)))
+	k.put(Parts.talc_lamp(k, 2.2, 0.9), Transform3D(Basis.IDENTITY, at + Vector3(0, 3.7, 0)))
 	z.omni(at + Vector3(0, 2.3, 0), WARM, 1.8, 9.0, EVE)
 	var dr := at + Vector3(s * 1.5, 0, 0)
 	k.lathe_at("cu.sl", v2(dr.x, dr.z), PackedVector2Array([v2(0.5, dr.y), v2(0.5, dr.y + 0.3), v2(0.40, dr.y + 0.36), v2(0.0, dr.y + 0.36)]), 24)

@@ -1142,7 +1142,7 @@ static func _light(z: Node3D, _k: Cd) -> void:
 	z.area(Vector3(0, 3.9, Z0 + 0.10), Vector3(0, 0, 1), 4.2, 7.2, Color(0.84, 0.93, 1.0), 1.1, 44.0, {"role": "day", "spec": 0.4, "fog": 0.15})
 	# the gold behind the throne has its own lamps, on the ledge where the train ends; and one from the gallery finds the throne
 	for s: float in [-1.0, 0.0, 1.0]:
-		z.omni(Vector3(s * 2.9, 8.9, AP + 1.0 + (1.6 if s == 0.0 else 0.0)), Color(1.0, 0.78, 0.48), 1.9, 8.5, {"role": "eve", "by": 0.8, "spec": 0.9})
+		z.omni(Vector3(s * 2.9, 8.9, AP + 1.0 + (1.6 if s == 0.0 else 0.0)), Color(1.0, 0.84, 0.62), 2.0, 9.0, {"role": "eve", "by": 0.85, "spec": 0.18})
 	z.spot(Vector3(0, 12.6, 1.5), Vector3(0, 2.4, 18.6), Color(1.0, 0.86, 0.66), 9.0, 30.0, 15.0, {"shadow": true, "role": "eve", "by": 0.8, "size": 0.15, "att": 0.6, "fog": 0.4, "spec": 0.12})
 	for s: float in [-1.0, 1.0]:      # after dark the vault is lit from its cornice
 		for j in 2:

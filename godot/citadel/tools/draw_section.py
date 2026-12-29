@@ -8,6 +8,7 @@ of comes out black, because nothing is drawn there.
     (for every run)  godot --path godot --resolution 1920x1080 res://citadel.tscn -- --zones=<zones> --shot-batch=<folder>/<run>.json       (in a lane, one at a time)
     python3 godot/citadel/tools/draw_section.py sheet <folder> <out.jpg> [--bare]                  puts the section together
     python3 godot/citadel/tools/draw_section.py above <folder> <out.jpg> [--bare]                  puts the view from above together
+    python3 godot/citadel/tools/draw_section.py map <folder> godot/citadel/data/art/map_above.webp   the same, with the town, small: the map one carries (cd_guide.gd)
 
 The whole is more than a machine holds at once: the section is drawn in stretches of 117 m, and each stretch twice, the house as it stands in the sun and its rooms by their own light (a room
 is some four times darker than a yard; an eye that walks in gets used to it, a sheet of paper does not), and `sheet` puts the rooms into the house (ROOMS). Needs Pillow."""
@@ -237,12 +238,18 @@ SEEN = [("r1w", -222, 0, -52.4, 72.0), ("r1e", 0, 222, -52.4, 72.0), ("r2w", -22
         ("r3e", 0, 143, 150.0, 252.4), ("r3e", 143, 222, 129.0, 252.4)]
 
 
+# and for the map two pictures more, each of 631 x 355 m: the land with the town, and the land about the house. run: (zones, middle x, middle z, how deep one sees under y 60)
+FAR = 355.0
+LAND = {"t1": ("walls,land", 0.0, -245.0, 240.0), "t2": ("walls,land,shells", 0.0, 110.0, 200.0)}
+MAP_PX = 2.4                              # the map's points a metre
+
+
 def roofs(out):
     os.makedirs(out, exist_ok=True)
-    day, hour = int(arg("day", "1")), float(arg("hour", "15.2"))
+    day, hour = int(arg("day", "1")), float(arg("hour", "14.0"))
     with open(os.path.join(out, "runs.txt"), "w", encoding="utf-8", newline="\n") as f:
-        for r, (zones, x, z) in OVER.items():
-            job = {"zone": "walls", "cut": "plan", "c": [x, 60.0, z], "size": HIGH, "deep": 130.0, "bright": 1.0, "hour": hour, "day": day, "wait": 30, "hide_ui": True, "eye": [x, 60.0, z],
+        for r, (zones, x, z, size, deep) in list((r, (*v, HIGH, 130.0)) for r, v in OVER.items()) + list((r, (*v[:3], FAR, v[3])) for r, v in LAND.items()):
+            job = {"zone": "walls", "cut": "plan", "c": [x, 60.0, z], "size": size, "deep": deep, "bright": 1.0, "hour": hour, "day": day, "rest": 4, "wait": 6, "coarse": 90.0 if r in LAND else 55.0, "hide_ui": True, "eye": [x, 60.0, z],
                    "at": [x, 59.0, z], "out": os.path.join(os.path.abspath(out), r + ".png").replace(os.sep, "/")}
             json.dump([job], open(os.path.join(out, r + ".json"), "w", encoding="utf-8"))
             f.write("%s %s\n" % (r, zones))
@@ -289,6 +296,28 @@ def above(src, out):
     print(out, im.size)
 
 
+# the map: x from -315.5 to 315.5, z from -422.5 to 287.5 (cd_guide.gd PICTURE)
+def small(src, out):
+    from PIL import Image
+    x0, z0, x1, z1 = -FAR * 8.0 / 9.0, LAND["t1"][2] - FAR * 0.5, FAR * 8.0 / 9.0, LAND["t2"][2] + FAR * 0.5
+    im = Image.new("RGB", (int(round((x1 - x0) * MAP_PX)), int(round((z1 - z0) * MAP_PX))), BLACK)
+    parts = [(r, x0, x1, LAND[r][2] - FAR * 0.5, LAND[r][2] + FAR * 0.5, LAND[r][1], LAND[r][2], FAR) for r in LAND]
+    parts += [(r, xa, xb, za, zb, OVER[r][1], OVER[r][2], HIGH) for r, xa, xb, za, zb in SEEN]
+    for run, xa, xb, za, zb, cx, cz, high in parts:
+        p = os.path.join(src, run + ".png")
+        if not os.path.exists(p):
+            print("missing", p)
+            continue
+        b = Image.open(p).convert("RGB")
+        k = b.size[1] / high
+        xa, xb, za, zb = max(xa, cx - high * 8.0 / 9.0), min(xb, cx + high * 8.0 / 9.0), max(za, cz - high * 0.5), min(zb, cz + high * 0.5)
+        box = ((xa - cx) * k + b.size[0] * 0.5, (za - cz) * k + b.size[1] * 0.5, (xb - cx) * k + b.size[0] * 0.5, (zb - cz) * k + b.size[1] * 0.5)
+        to = [int(round((xa - x0) * MAP_PX)), int(round((za - z0) * MAP_PX)), int(round((xb - x0) * MAP_PX)), int(round((zb - z0) * MAP_PX))]
+        im.paste(b.resize((to[2] - to[0], to[3] - to[1]), Image.LANCZOS, box=box), to[:2])
+    im.save(out, quality=80, method=6)
+    print(out, im.size, os.path.getsize(out))
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 2 and sys.argv[1] == "cuts":
         cuts(sys.argv[2])
@@ -298,5 +327,7 @@ if __name__ == "__main__":
         sheet(sys.argv[2], sys.argv[3])
     elif len(sys.argv) > 3 and sys.argv[1] == "above":
         above(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) > 3 and sys.argv[1] == "map":
+        small(sys.argv[2], sys.argv[3])
     else:
         print(__doc__)

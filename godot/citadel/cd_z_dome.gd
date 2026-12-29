@@ -43,7 +43,7 @@ static func build(z: Node3D) -> void:
 	_moon(z)
 	_dais(z)
 	_guests(z)
-	for q: Array in [[1.0, -1.0, "wa.pool", "wa.fall", "water", "gz.tq"], [1.0, 1.0, "li.wine", "li.wine.f", "wine", "lq.cr"], [-1.0, 1.0, "li.honey", "li.honey.f", "honey", "gilt"], [-1.0, -1.0, "li.milk", "li.milk.f", "milk", "sk.wh"]]:
+	for q: Array in [[1.0, -1.0, "wa.pool", "wa.fall", "water", "da.#165e66"], [1.0, 1.0, "li.wine", "li.wine.f", "wine", "da.#5c1826"], [-1.0, 1.0, "li.honey", "li.honey.f", "honey", "da.#a8741f"], [-1.0, -1.0, "li.milk", "li.milk.f", "milk", "da.#cfc4ad"]]:
 		_river(z, v2(q[0], q[1]), q[2], q[3], q[4], q[5])
 	_lamps(z)
 	_eight_orders(z)
@@ -792,9 +792,9 @@ static func _river(z: Node3D, q: Vector2, still: String, falls: String, id: Stri
 	for j in 5:
 		k.put(Parts.cup(k, "gilt" if j % 2 == 0 else "silv"), Transform3D(Basis.IDENTITY, Vector3(-1.5 + 0.7 * j, 0.50, sqrt(maxf(0.0, 2.58 * 2.58 - pow(-1.5 + 0.7 * j, 2.0))) * 0.955)))
 	k.put(Parts.ewer(k, 0.36, "gilt"), Transform3D(Basis(Vector3.UP, 0.7), Vector3(2.2, 0.50, 1.25)))
-	# two bands of its colour: the only colours in the room
+	# two bands of silk in its colour: the only colours in the room
 	for s: float in [-1.0, 1.0]:
-		k.put(Parts.hanging(k, hue, 0.62, 5.6, "gilt"), Transform3D(Basis.IDENTITY, Vector3(3.08 * s, 2.3, 0.02)))
+		k.put(Parts.hanging(k, hue, 0.62, 5.6, "gilt", 0.0, "vt.bk"), Transform3D(Basis.IDENTITY, Vector3(3.08 * s, 2.3, 0.02)))
 	z.omni((k.xf as Transform3D) * Vector3(0, 4.4, 2.2), WARM, 1.5, 9.0, {"role": "eve", "by": 0.45, "gi": 1.0, "fog": 0.4, "spec": 1.2, "name": "River_" + id})
 	z.thing({"id": "dome.river." + id, "p": (k.xf as Transform3D) * Vector3(0, 0.7, 2.4), "kind": "use", "reach": 2.6})
 	if id == "milk":

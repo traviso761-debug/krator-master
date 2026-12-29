@@ -1255,6 +1255,42 @@ func column(kind: String, h: float, r: float, o := {}) -> String:
 	return nm
 
 
+## a stone round the origin: rows of points as `sheet` takes them, each closed upon itself. The picture is laid on every facet for itself, so that it is stretched nowhere, and the light still
+## goes round the whole of it
+func rock(key: String, rows: Array) -> void:
+	var m: int = (rows[0] as PackedVector3Array).size() - 1
+	var out: Array = []
+	for r in rows.size():
+		var up: PackedVector3Array = rows[mini(r + 1, rows.size() - 1)]
+		var dn: PackedVector3Array = rows[maxi(r - 1, 0)]
+		var row: PackedVector3Array = rows[r]
+		var l := PackedVector3Array()
+		for c in m + 1:
+			var n := (row[(c + 1) % m] - row[(c - 1 + m) % m]).cross(up[c % m] - dn[c % m])
+			if n.dot(row[c % m]) < 0.0:
+				n = -n
+			l.append(n.normalized() if n.length_squared() > 1e-10 else row[c % m].normalized())
+		out.append(l)
+	var b := buf(key)
+	for r in rows.size() - 1:
+		for c in m:
+			var pts := PackedVector3Array()
+			var ns := PackedVector3Array()
+			var mid := Vector3.ZERO
+			for e: Vector2i in [Vector2i(r, c), Vector2i(r, c + 1), Vector2i(r + 1, c + 1), Vector2i(r + 1, c)]:
+				var p: Vector3 = (rows[e.x] as PackedVector3Array)[e.y]
+				if pts.is_empty() or p.distance_to(pts[-1]) > 1e-4 and p.distance_to(pts[0]) > 1e-4:
+					pts.append(p)
+					ns.append((out[e.x] as PackedVector3Array)[e.y])
+					mid += ns[-1]
+			if pts.size() < 3:
+				continue
+			var base := b.v.size()
+			face(key, pts, mid.normalized())
+			for j in b.v.size() - base:
+				b.n[base + j] = (xf.basis * ns[j]).normalized()
+
+
 ## a bell of leaves from a round shaft (r at y0) to a square head (half `cap` at y1)
 static func _bell(p: Cd, gold: String, key: String, r: float, cap: float, y0: float, y1: float) -> void:
 	var H := y1 - y0
@@ -1385,6 +1421,30 @@ const Song := preload("res://citadel/cd_song.gd")
 
 const SHEET := Vector2(3960.0, 2664.0)      # (tools/make_song.py)
 const ROW := 133.2
+const VINE := 4.05      # the scroll behind the letters comes round once in so many heights of the band (shaders/cd_ink.gdshaderinc)
+static var _sheets := {}
+
+
+## where on the sheet a stretch of a band begins, so that the scroll behind it runs on from the stretch before it. x: its place there, run: how far along the band it begins (in the band's
+## heights). A line may stand any whole number of sheets to the left; a stretch without letters stands anywhere far to the right
+static func sheet_from(x: float, letters: bool, run: float) -> float:
+	var K := SHEET.x / ROW
+	var want := fposmod(run, VINE)
+	if not letters:
+		return 64.0 + fposmod(want - 64.0 * K, VINE) / K
+	var key := Vector2i(roundi(x * 2.0), roundi(want * 120.0))
+	if not _sheets.has(key):
+		var best := 8
+		var least := VINE
+		for n in range(8, 210):
+			var d := absf(fposmod((x - n) * K - want + VINE * 0.5, VINE) - VINE * 0.5)
+			if d < least:
+				least = d
+				best = n
+			if d < 0.012:
+				break
+		_sheets[key] = best
+	return x - float(_sheets[key])
 
 
 ## how long a line of the Song is, written h high
@@ -1397,6 +1457,7 @@ static func song_long(id: String, h: float) -> float:
 func song(key: String, id: String, x: float, y: float, h: float, z := 0.0, len := -1.0) -> float:
 	var c: Dictionary = Song.cut(id) if id != "" else {"x": 1.02, "w": len / h * ROW / SHEET.x, "y": 0.0, "h": ROW / SHEET.y, "long": 1.0}
 	var L := float(c["long"]) * h if len < 0.0 else len
+	var from := sheet_from(c["x"], id != "", x / h)
 	var bf := buf(key)
 	var base := bf.v.size()
 	var N := (xf.basis * Vector3.BACK).normalized()
@@ -1405,7 +1466,7 @@ func song(key: String, id: String, x: float, y: float, h: float, z := 0.0, len :
 		bf.v.append(xf * Vector3(q[0], q[1], z))
 		bf.n.append(N)
 		bf.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
-		bf.u.append(Vector2(float(c["x"]) + float(c["w"]) * float(q[2]), float(c["y"]) + float(c["h"]) * float(q[3])))
+		bf.u.append(Vector2(from + float(c["w"]) * float(q[2]), float(c["y"]) + float(c["h"]) * float(q[3])))
 	var cw := (bf.v[base + 1] - bf.v[base]).cross(bf.v[base + 2] - bf.v[base]).dot(N) < 0.0
 	bf.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3] if cw else [base, base + 2, base + 1, base, base + 3, base + 2]))
 	return L
@@ -1552,6 +1613,7 @@ func song_along(key: String, ids: Array, h: float, at: Callable, n: Callable, s0
 	for j in ids.size() * 2:
 		var c: Dictionary = Song.cut(ids[j / 2]) if j % 2 == 0 else {"x": 1.02, "w": gap / h * ROW / SHEET.x, "y": 0.0, "h": ROW / SHEET.y, "long": gap / h}
 		var L := float(c["long"]) * h
+		var from := sheet_from(c["x"], j % 2 == 0, s / h)
 		var m := maxi(1, ceili(L / step))
 		for i in m + 1:
 			var q: Array = at.call(s + L * i / m)
@@ -1563,7 +1625,7 @@ func song_along(key: String, ids: Array, h: float, at: Callable, n: Callable, s0
 				bf.v.append(xf * ((q[0] as Vector3) + up.normalized() * h * e))
 				bf.n.append(N)
 				bf.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
-				bf.u.append(Vector2(float(c["x"]) + float(c["w"]) * i / m, float(c["y"]) + float(c["h"]) * (1.0 - e)))
+				bf.u.append(Vector2(from + float(c["w"]) * i / m, float(c["y"]) + float(c["h"]) * (1.0 - e)))
 			if i > 0 and (open <= 0.0 or j % 2 == 0 or absf(L * (i - 0.5) / m - L * 0.5) > open * 0.5):
 				var cw := (bf.v[b] - bf.v[b - 2]).cross(bf.v[b + 1] - bf.v[b - 2]).dot(N) < 0.0
 				bf.i.append_array(PackedInt32Array([b - 2, b, b + 1, b - 2, b + 1, b - 1] if cw else [b - 2, b + 1, b, b - 2, b - 1, b + 1]))

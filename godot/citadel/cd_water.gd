@@ -52,6 +52,10 @@ const PLACES := {
 	"town": [0.0, -106.0, -84.9, "the town's own conduit"],
 	"white": [0.0, -174.6, -86.34, "the pool over the white slab"],      # (what the town has not drunk: cd_white.gd)
 	"drum": [0.0, -259.2, -154.02, "the harbour's drum"],
+	"lotus": [0.0, -320.2, -158.6, "the open lotus in the town's gardens"],      # (cd_quarters.gd)
+	"quays": [0.0, -399.0, -167.0, "the pool before the quays"],
+	"doors.e": [138.0, -320.2, -158.3, "the house of twelve doors at the end of the eastern garden"],      # (cd_baradari.gd)
+	"doors.w": [-138.0, -320.2, -158.3, "its twin in the west"],
 	"lake": [0.0, -430.0, -169.9, "the lake"],
 	# the servants', and what comes of it
 	"tank": [-6.0, 240.0, 17.4, "the servants' tank"],
@@ -116,7 +120,12 @@ const LINES := [
 	["city", "carriers", "fall", 16.0, [], {}],
 	["city", "white", "pipe", 170.0, [0.45], {}],      # (under the terraces and the road; the rest goes into houses on the way)
 	["white", "drum", "stair", 170.0, [4.4, 0.02], {}],
-	["drum", "lake", "pipe", 170.0, [0.5], {}],
+	["drum", "lotus", "channel", 120.0, [3.4, 0.25], {}],      # (level reaches, and slabs between them)
+	["drum", "doors.e", "pipe", 9.0, [0.12], {}], ["drum", "doors.w", "pipe", 9.0, [0.12], {}],
+	["doors.e", "lake", "pipe", 9.0, [0.16], {}], ["doors.w", "lake", "pipe", 9.0, [0.16], {}],
+	["drum", "lake", "pipe", 32.0, [0.25], {}],      # (the rills in the gardens on either hand, and what runs from them)
+	["lotus", "quays", "channel", 120.0, [3.4, 0.25], {}],
+	["quays", "lake", "pipe", 120.0, [0.5], {}],
 	["carriers", "steps", "pipe", 20.0, [0.25], {}],
 	["steps", "seventh", "stair", 20.0, [1.2, 0.02], {}],
 	["seventh", "town", "channel", 20.0, [0.26, 0.09], {}],

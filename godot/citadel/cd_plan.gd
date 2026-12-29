@@ -246,7 +246,7 @@ static func rooms() -> Array:
 		_r("under.women", "the women's loft", rect(-60, 191.4, -27, 214), YU, 6.0, {"who": "s", "bed": 40}),
 		_r("under.lamps", "the lamp room", rect(-60, 138.2, -20.6, 162), YU, 5.0, {"who": "s"}),
 		_r("way.steps", "the steps down", rect(-72, 163.4, -61.2, 167.8), YU - 3.0, 5.6, {"who": "s"}),
-		_r("way.south", "the Under-Way", rect(-75.4, 110.4, -72, 167.8), YU - 3.0, 3.0, {"who": "s"}),
+		_r("way.south", "the Under-Way's south arm", rect(-75.4, 110.4, -72, 167.8), YU - 3.0, 3.0, {"who": "s"}),
 		_r("way.main", "the Under-Way", rect(-141, 106, 29, 109.4), YU - 3.0, 3.0, {"who": "s"}),
 		_r("way.lift", "the Dome's back stair", PackedVector2Array([dm(-4, 23.4), dm(4, 23.4), dm(4, 30.4), dm(-4, 30.4)]), YU - 3.0, 7.0, {"who": "s"}),
 		# the Dome

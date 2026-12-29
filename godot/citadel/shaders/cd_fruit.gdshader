@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx, depth_draw_never, shadows_disabled;
+render_mode cull_back, diffuse_burley, specular_schlick_ggx, depth_draw_never;
 // WHAT A TREE'S FRUIT LEAVES ON STONES (cd_mulberry.gd): laid over the floor with the floor's own picture. Old juice, violet and brown, thick under the crown and thinner towards its edge,
 // in splashes, in smears where somebody has trodden, and worn away again where everybody goes. UV as the floor's; `at`: the middle of the tree (x, z) and how far its crown went (z), and
 // from where on there is floor (w).

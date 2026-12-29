@@ -117,7 +117,8 @@ static func _ringed(k: Cd, key: String, rows: Array) -> void:
 	for q in a:
 		mid += q / a.size()
 	var n := (a[1] - a[0]).cross(b[0] - a[0])
-	k.sheet(key, rows, true, 1.0 if n.dot(a[0] - mid) > 0.0 else -1.0)
+	var shut: Array = rows if a[0].is_equal_approx(a[-1]) else rows.map(func(r: PackedVector3Array) -> PackedVector3Array: return r + PackedVector3Array([r[0]]))
+	k.sheet(key, shut, true, 1.0 if n.dot(a[0] - mid) > 0.0 else -1.0)
 
 
 # ------------------------------------------------------------------ over it

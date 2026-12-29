@@ -8,6 +8,7 @@ extends SceneTree
 const Plan := preload("res://citadel/cd_plan.gd")
 const Audit := preload("res://krator/walk_audit.gd")
 const Floors := preload("res://citadel/tools/floors.gd")
+const Guide := preload("res://citadel/cd_guide.gd")
 const START := Vector3(0.0, -1.4, -4.0)
 ## what one is not meant to walk into: room -> why
 const NOT := {}
@@ -19,7 +20,7 @@ const OUT := {"the Gate of Loads and its road": Rect2(158.0, 246.0, 32.0, 18.0),
 	"the gap in the western rail, half way down the steps": Rect2(-17.0, -76.0, 5.0, 12.0), "the gap in the eastern rail": Rect2(12.0, -76.0, 5.0, 12.0),
 	"the foot of the steps, and the road": Rect2(-15.0, -110.0, 30.0, 5.0)}
 ## what stands out there, in the town and on its terraces: tests/citadel_hill_test.gd asks whether one can come near it
-const BEYOND := ["land.share", "land.flights", "land.white", "land.drum", "land.silks"]
+const BEYOND := ["land.share", "land.flights", "land.white", "land.drum", "land.silks", "land.canal", "land.still", "land.dye", "land.chinar", "land.bench", "land.doors", "land.holes", "land.mat"]
 
 var host: Node3D = null
 var a: RefCounted = null
@@ -82,12 +83,72 @@ func _physics_process(_dt: float) -> bool:
 	print("  %d cells of floor in %.1f s, %d passages on the fine grid" % [(a.get("pos") as PackedVector3Array).size(), (Time.get_ticks_msec() - t) / 1000.0, f.get("fine_ways")])
 	_asked()
 	_rooms()
+	_places()
+	_panel()
 	_things()
 	_drops()
 	_links()
 	print("citadel_walk: %d passed, %d failed (%.0f s)" % [passed, failed, (Time.get_ticks_msec() - t0) / 1000.0])
 	quit(1 if failed > 0 else 0)
 	return true
+
+
+## the list of places one goes to by name (cd_guide.gd): a body can stand on every one of them, and is not shut in there
+func _places() -> void:
+	var bad: Array = []
+	var list := Guide.places(host.get("zones"))
+	var n := 0
+	for q: Dictionary in list:
+		if not bool(q["walk"]):
+			continue
+		n += 1
+		var p: Vector3 = q["walk_pos"]
+		var g: Dictionary = a.call("floor_at", p.x, p.z, p.y, 0.5, 0.5)
+		if g.is_empty() or absf(float(g["y"]) - p.y) > 0.12:
+			bad.append("%s: the floor is %s" % [q["label"], "nowhere" if g.is_empty() else "%.2f m off" % (float(g["y"]) - p.y)])
+		elif not bool(a.call("fits", Vector3(p.x, float(g["y"]), p.z))):
+			var s: Dictionary = a.call("stands", Vector3(p.x, float(g["y"]) + 0.01, p.z), 0.34, 0.36, 1.74)
+			bad.append("%s: one stands in %s" % [q["label"], "something" if s.is_empty() else str(f.call("thing", s["what"]))])
+		elif Floors.within_walls(p) and not bool(f.call("met", p + Vector3(0, 1.0, 0), 2.4)):
+			bad.append("%s: no way leads there" % q["label"])
+	ok("all %d places of the list can be stood on and walked away from" % n, bad)
+
+
+## ... and the panel does what it is asked: a choice in the list, a click on a room, a click with Shift
+func _panel() -> void:
+	var ui: Node = host.get("ui")
+	if ui == null or not (host.get("zones") as Dictionary).has("wheel"):
+		return
+	var guide := Guide.new()
+	host.add_child(guide)
+	guide.setup(host, ui)
+	var bad: Array = []
+	var stood := func(what: String, room: String, p: Vector3) -> void:
+		var at: Vector3 = host.call("eye_feet")
+		if not bool(host.get("walk_mode")) or at.distance_to(p) > 0.3 or room != "" and str(Guide.room_at(at + Vector3(0, 1, 0), host.get("rooms")).get("id", "")) != room:
+			bad.append("%s: one is at %s and not at %s" % [what, l(at), l(p)])
+	var list := Guide.places(host.get("zones"))
+	for id: String in ["wheel.saffron", "sultan.bed", "under.lamps", "court.yard"]:
+		var q: Dictionary = list.filter(func(e: Dictionary) -> bool: return e["room"] == id)[0]
+		ui.emit_signal("poi_selected", q)
+		stood.call("chosen, " + id, id, q["walk_pos"])
+		host.set("walk_mode", false)
+		ui.emit_signal("minimap_picked", Vector2.ZERO, false, {"room": id})
+		stood.call("clicked on, " + id, id, q["walk_pos"])
+	# (with Shift: on the storey one is on. From the Sultan's bed to his antechamber, and not into the rooms under it)
+	var bed: Dictionary = list.filter(func(e: Dictionary) -> bool: return e["room"] == "sultan.bed")[0]
+	var ante: Dictionary = list.filter(func(e: Dictionary) -> bool: return e["room"] == "sultan.ante")[0]
+	ui.emit_signal("poi_selected", bed)
+	var to: Vector3 = ante["walk_pos"]
+	ui.emit_signal("minimap_picked", Vector2(to.x, to.z), true, {})
+	stood.call("clicked on with Shift, sultan.ante", "sultan.ante", to)
+	var air: Dictionary = list.filter(func(e: Dictionary) -> bool: return not bool(e["walk"])).front() if list.any(func(e: Dictionary) -> bool: return not bool(e["walk"])) else {}
+	if not air.is_empty():
+		ui.emit_signal("poi_selected", air)
+		if bool(host.get("walk_mode")) or (host.call("eye_at") as Vector3).distance_to(air["eye"]) > 0.5:
+			bad.append("a view from the air is not taken from the air")
+	ok("choosing a place in the list, or a room on the map, sets one down in it", bad)
+	guide.queue_free()
 
 
 func l(p: Vector3) -> String:
@@ -228,7 +289,7 @@ func _things() -> void:
 	for id: String in zones:
 		var z: Node3D = zones[id]
 		for u: Dictionary in z.get("uses"):
-			if BEYOND.has(u.get("id", "")):
+			if BEYOND.has(str(u.get("id", "")).rstrip("0123456789").trim_suffix(".")):
 				continue
 			many += 1
 			var own: Vector3 = u["p"] if not u.has("rides") else (u["rides"] as Node3D).transform * (u["own"] as Vector3)

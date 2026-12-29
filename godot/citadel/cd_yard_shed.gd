@@ -196,6 +196,7 @@ static func _crumpled(p: Cd, key: String, r: float, h: float, seed_: int) -> voi
 
 ## squashes, as they come in from the terraces: flat, ribbed, no two of a size, each with its stump; a heap of n on the floor, about `wide` across
 static func gourds(k: Cd, key: String, n := 7, wide := 0.8) -> String:
+	wide = maxf(wide, 0.44 * sqrt(float(n)))      # (so much room they want, or they stand on one another like jugglers)
 	var nm := "gourds_%s_%d_%d" % [key.replace(".", "_").replace("#", ""), n, int(wide * 100)]
 	if k.has_part(nm):
 		return nm
@@ -226,10 +227,16 @@ static func gourds(k: Cd, key: String, n := 7, wide := 0.8) -> String:
 			var row := PackedVector3Array()
 			for u in 41:
 				var b := TAU * u / 40.0
-				var q := r * (1.0 - 0.11 * pow(absf(sin(b * 5.0)), 0.5) * cos(t)) * cos(t)
+				var q := r * (1.0 - 0.13 * (1.0 - pow(absf(sin(b * 5.0)), 0.55)) * cos(t)) * cos(t)      # (round ribs, and a sharp furrow between one and the next)
 				row.append(Vector3(cos(b) * q, r * 0.70 * sin(t) - r * 0.20 * exp(-pow(cos(t) / 0.34, 2.0)) * signf(t), sin(b) * q))
 			rows.append(row)
-		p.sheet(key + "2" if key.begins_with("food.squash") and i % 5 in [1, 3] else key, rows, false, -1.0)      # (no two off one field are alike)
+		var skin: String = key + "2" if key.begins_with("food.squash") and i % 5 in [1, 3] else key      # (no two off one field are alike)
+		var bf: Variant = p.buf(skin)
+		var n0: int = (bf.u as PackedVector2Array).size()
+		p.sheet(skin, rows, false, -1.0)
+		for v in 10:
+			for u in 41:
+				bf.u[n0 + v * 41 + u] = Vector2(20.0 * i + u * 0.25, v / 9.0)
 		p.tube("reedm", PackedVector3Array([Vector3(0, r * 0.44, 0), Vector3(0.006, r * 0.66, 0.004), Vector3(0.022, r * 0.82, 0.010)]), [0.020, 0.013, 0.017], 7, true)
 		p.pop()
 	return nm

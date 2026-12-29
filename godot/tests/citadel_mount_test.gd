@@ -215,7 +215,7 @@ func _stand(p: Vector3, q: Vector3) -> void:
 ## walks from place to place of the plan on the walker's own feet; how far it came, and where it stuck
 func _walk(way: Array) -> Array:
 	var walker: CharacterBody3D = world.get("walker")
-	walker.global_position = host.call("there", way[0])
+	walker.global_position = host.call("there", way[0]) + Vector3(0, 0.03, 0)      # (as the host sets one down: a body put exactly into the face of a floor hangs in it now and then)
 	var fall := 0.0
 	var dt := 1.0 / 60.0
 	var long := 0.0
@@ -306,6 +306,10 @@ func _scene() -> void:
 	r = _walk(up)
 	ok("(without our stair one would not)", not r[0], r[1])
 	road.collision_layer = lies
+
+	if host.get("sim") != null:      # (our own town, its drum and its people are the standalone scene's)
+		var lost := (host.get("sim").get("everybody") as Array).filter(func(c: Dictionary) -> bool: return c.has("strolls") or str(c["line"]) == "steps.jar")
+		ok("nobody waits at a drum that is not there", lost.is_empty(), lost.size())
 
 	# within: before three things of the court's and the gate's, and with everybody where they are
 	var before: Array = []

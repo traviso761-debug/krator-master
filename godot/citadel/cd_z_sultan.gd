@@ -920,7 +920,7 @@ static func _linen(z: Node3D) -> void:
 	k.tube("wal", PackedVector3Array([Vector3(-0.072, 0.092, 0), Vector3(0.057, 0.092, 0)]), 0.0125, 9, true)
 	k.pop()
 	k.pop()
-	Sets.hung(z, r, "horn", 1.45, 0.10, 2.80, 0.55, 1.7, 6.0, {"s": 1.1, "role": {}, "gi": 1.6})
+	Sets.hung(z, r, "linen", 1.45, 0.10, 2.80, 0.55, 1.7, 6.0, {"s": 1.1, "role": {}, "gi": 1.6})
 	Sets.arm(z, r, 3, 0.0, 1.9, 0.8, 5.0, {"role": {}})
 	z.probe(Rooms.p3(r, 0, 1.5, 0), Vector3(9.0, 3.2, 5.2), {"box": true, "interior": true})
 

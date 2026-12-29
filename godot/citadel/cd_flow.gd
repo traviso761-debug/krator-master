@@ -1,19 +1,23 @@
 extends RefCounted
-## WATER THAT MOVES (2026-12-24): what leaps, falls and runs in the citadel, on the shared water's own shaders (shaders/fountain_jet, water_plunge) and
+## WATER THAT MOVES (2026-12-24): what leaps, falls and runs in the citadel, on the shared water's own shader (shaders/fountain_jet) and
 ## the citadel's (cd_water). A `Flow` gathers threads, plumes and sheets into one mesh; each is laid along the path a drop takes, so an arc thrown at
 ## 5 m/s lands where it would. `ribbon` lays running water along a channel, whichever way it turns.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rig := preload("res://krator/kit_fountains.gd")
 const RIG_JET := "res://shaders/fountain_jet.gdshader"
 const JET := "res://citadel/shaders/cd_jet.gdshader"
-const PLUNGE := "res://shaders/water_plunge.gdshader"
 const G := 9.8
 
 var v := PackedVector3Array()
 var n := PackedVector3Array()
 var u := PackedVector2Array()
+var u2 := PackedVector2Array()      # (of a sheet: how far it is to its nearer side, and how far along the lip; of a thread nothing)
 var c := PackedColorArray()
 var i := PackedInt32Array()
+## what a face of the mesh is, told to the shader by COLOR.a: a thread is under 0.95
+const SHEET := 1.0
+const DROP := 0.98
+const WHITE := 0.965
 ## what is heard of it (cd_audio.gd): [what it sounds like, where it lands, how loud that is a metre off, in decibels]
 var heard: Array = []
 var _hush := false
@@ -32,7 +36,8 @@ func _tell(kind: String, p: Vector3, spl: float) -> void:
 
 
 ## rings round a path, one to each equal piece of time: how thick at each, how white at each (0..1), how dense; how long a drop is on the way
-func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32Array, thick: float, sides: int, turn := 0.0, aloft := 0.6) -> void:
+## (veil: seen only from afar, where the drops are too small to be seen one by one)
+func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32Array, thick: float, sides: int, turn := 0.0, aloft := 0.6, veil := 0.0) -> void:
 	var m := pts.size()
 	var base := v.size()
 	var x := Vector3.RIGHT
@@ -47,6 +52,7 @@ func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32A
 			v.append(pts[j] + o * rad[j])
 			n.append(o)
 			u.append(Vector2(float(q) / sides + turn, float(j) / (m - 1)))
+			u2.append(Vector2(veil, 0.0))
 			c.append(Color(minf(1.0, aloft * 0.25), air[j], thick, who))
 	for j in m - 1:
 		for q in sides:
@@ -55,7 +61,7 @@ func _tube(pts: PackedVector3Array, rad: PackedFloat32Array, air: PackedFloat32A
 
 
 ## a thread of water that leaves p at w (metres a second) and lands at the height y1. -> where it lands
-func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5, seg := 12, thick := 0.95, white := 0.12) -> Vector3:
+func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5, seg := 12, thick := 0.95, white := 0.12, veil := 0.0) -> Vector3:
 	var t1 := (w.y + sqrt(maxf(0.0, w.y * w.y + 2.0 * G * (p.y - y1)))) / G
 	var pts := PackedVector3Array()
 	var rad := PackedFloat32Array()
@@ -66,9 +72,12 @@ func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5,
 		pts.append(p + w * t - Vector3(0, 0.5 * G * t * t, 0))
 		rad.append(lerpf(r0, r1, s * s))
 		air.append(clampf(white + s * 0.85, 0.0, 1.0))
-	_tube(pts, rad, air, thick, sides, p.x * 0.37 + p.z * 0.61 + w.x * 0.29 + w.z * 0.43, t1)
+	_tube(pts, rad, air, thick, sides, p.x * 0.37 + p.z * 0.61 + w.x * 0.29 + w.z * 0.43, t1, veil)
 	if not _hush:      # (as much as comes down, times how far it falls)
 		var fell := maxf(0.05, p.y + w.y * w.y / (2.0 * G) - y1)
+		landed(pts[seg], Vector3(w.x, 0, w.z), fell, r0, r1)
+		if fell > 0.35:
+			shed(p, w, t1, clampi(int(5.0 + fell * 9.0), 6, 26), 0.35, r0)
 		_tell("rill", pts[seg], 49.0 + 10.0 * log(maxf(0.02, r0 * r0 * maxf(0.4, w.length()) / 2.94e-4 * fell / 0.5)) / log(10.0))
 	return pts[seg]
 
@@ -89,6 +98,8 @@ func pour(p: Vector3, w: Vector3, y1: float, r := 0.040, n := 9, seed_ := 0) -> 
 		rad.append(r * lerpf(1.0, 0.50, smoothstep(0.0, 0.8, j / 10.0)) * (1.0 + 0.07 * sin(j * 1.7 + p.x)))
 		air.append(0.03 + 0.62 * pow(j / 10.0, 2.0))
 	_tube(pts, rad, air, 0.92, 8, p.x * 0.37, whole)
+	landed(Vector3(p.x + w.x * t1, y1, p.z + w.z * t1), Vector3(w.x, 0, w.z), maxf(0.05, p.y - y1), r, r * 1.6)
+	shed(p, w, t1, clampi(int(n * (2.0 + 5.0 * t1)), 8, 90), 0.12, r * 1.3)
 	_tell("rill", Vector3(p.x + w.x * t1, y1, p.z + w.z * t1), 49.0 + 10.0 * log(maxf(0.02, r * r * maxf(0.4, w.length()) / 2.94e-4 * maxf(0.05, p.y - y1) / 0.5)) / log(10.0))
 	var was := _hush
 	_hush = true
@@ -98,9 +109,78 @@ func pour(p: Vector3, w: Vector3, y1: float, r := 0.040, n := 9, seed_ := 0) -> 
 		var late := g.randf_range(0.06, 0.40) * minf(1.0, t1)      # (it leaves the rope there)
 		var from := p + w * late - Vector3(0, 0.5 * G * late * late, 0) + o * r * 0.35
 		var v0 := w + o * g.randf_range(0.03, 0.22) - Vector3(0, G * late, 0)
-		arc(from, v0, y1, g.randf_range(0.005, 0.010), g.randf_range(0.016, 0.042), 5, 12, g.randf_range(0.34, 0.72), 0.30)
+		arc(from, v0, y1, g.randf_range(0.004, 0.008), g.randf_range(0.010, 0.028), 5, 12, g.randf_range(0.34, 0.72), 0.30)
 	_hush = was
 	return Vector3(p.x + w.x * t1, y1, p.z + w.z * t1)
+
+
+## where a thread comes down: the drops it throws up and the white it leaves on the face of the water. fell: how far it came; r0, r1: how thick it was and is
+func landed(p: Vector3, way: Vector3, fell: float, r0: float, r1: float) -> void:
+	if fell < 0.12 or not KFxSwitch.on("cd_splash"):
+		return
+	var g := RandomNumberGenerator.new()
+	g.seed = int(p.x * 733.0) + int(p.z * 1319.0) + int(r0 * 1e5)
+	var out := way.normalized() if way.length() > 0.05 else Vector3.ZERO
+	crown(p, out, clampi(int(4.0 + r0 * 420.0), 5, 18), clampf(fell * 0.22, 0.02, 0.40) * clampf(r0 / 0.03, 0.22, 1.0), r1 * 1.1, g)
+	patch(p + Vector3(0, 0.010, 0), clampf(0.03 + r1 * 2.6 + fell * 0.03, 0.04, 0.36), clampf(0.55 + fell * 0.3, 0.6, 1.0))
+
+
+## drops thrown up round p, leap metres high at the most: each is one small face that the shader flies on its way, again and again, never twice on quite the same
+func crown(p: Vector3, out: Vector3, many: int, leap: float, wide: float, g: RandomNumberGenerator) -> void:
+	for j in many:
+		var from := p + Vector3(g.randf_range(-wide, wide), 0.004, g.randf_range(-wide, wide))
+		var a := g.randf() * TAU
+		var s := g.randf()
+		var up := up_to(leap * lerpf(0.06, 1.0, s * s))
+		var w := (Vector3(cos(a), 0, sin(a)) + out * 0.45) * up * g.randf_range(0.10, 0.42) + Vector3(0, up, 0)
+		fling(from, w, 2.0 * up / G, g.randf_range(0.0016, 0.0050) * clampf(0.7 + leap * 1.6, 0.7, 1.3), g.randf(), 0.35)
+
+
+## one drop: from where, at what speed (up to 16 m/s), how long it is under way, how thick (radius), where in its round it begins, and how far one throw may differ from the next
+func fling(from: Vector3, w: Vector3, t1: float, size: float, begins: float, stray := 0.1) -> void:
+	var base := v.size()
+	var pace := maxf(0.02, w.length())
+	for q: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		v.append(from)
+		n.append(w / pace)
+		u.append(q)
+		u2.append(Vector2(begins, t1 * 1.02))
+		c.append(Color(minf(1.0, pace / 16.0), size / 0.02, stray, DROP))
+	i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+
+
+## the drops that a falling thread comes apart into: they leave it on the way (from the part `first` of it on), a finger's breadth to either side
+func shed(p: Vector3, w: Vector3, t1: float, many: int, first: float, r: float) -> void:
+	if not KFxSwitch.on("cd_splash"):
+		return
+	var g := RandomNumberGenerator.new()
+	g.seed = int(p.x * 917.0) + int(p.z * 1523.0) + many
+	for j in many:
+		var late := t1 * lerpf(first, 0.85, sqrt(g.randf()))
+		var a := g.randf() * TAU
+		var o := Vector3(cos(a), 0, sin(a))
+		var from := p + w * late - Vector3(0, 0.5 * G * late * late, 0) + o * r * g.randf_range(0.2, 1.0)
+		var go := w - Vector3(0, G * late, 0) + o * g.randf_range(0.02, 0.24)
+		fling(from, go, t1 - late, g.randf_range(0.0018, 0.0046) * clampf(0.6 + r * 14.0, 0.6, 1.3), g.randf(), 0.03)
+
+
+## white water on the face of a pool, round p (much: how thick; close: how much of the face it covers in the middle)
+func patch(p: Vector3, r: float, much := 1.0, close := 1.0) -> void:
+	var base := v.size()
+	var seg := 14 if r < 0.6 else 24
+	v.append(p)
+	n.append(Vector3.UP)
+	u.append(Vector2.ZERO)
+	u2.append(Vector2(9.0, r))
+	c.append(Color(0.0, close, much, WHITE))
+	for q in seg:
+		var a := TAU * q / seg
+		v.append(p + Vector3(cos(a), 0, sin(a)) * r)
+		n.append(Vector3.UP)
+		u.append(Vector2(r, 0.0))
+		u2.append(Vector2(9.0, r))
+		c.append(Color(0.0, close, much, WHITE))
+		i.append_array(PackedInt32Array([base, base + 1 + q, base + 1 + (q + 1) % seg]))
 
 
 ## the speed that carries a drop h metres up
@@ -131,19 +211,20 @@ func plume(p: Vector3, h: float, r := 0.35, r0 := 0.05) -> void:
 	_tell("jet", p, 62.0 + 10.0 * log(maxf(0.05, h * 0.5)) / log(10.0) + 20.0 * log(r / 0.16) / log(10.0))
 
 
-## a jet as one sees it: a thin core that whitens as it climbs, and at every height threads that have lost their way and fall back round it, down to y1
+## a jet as one sees it: a thin core that whitens as it climbs and comes apart, and drops by the hundred, each thrown a little differently, that turn at the top and fall back round it,
+## down to y1. From afar, where a drop is less than a dot, threads as broad as a hand stand for them
 func jet(p: Vector3, h: float, y1: float, o := {}) -> void:
 	var r: float = o.get("r", 0.16)
 	var m: int = o.get("n", 26)
 	var a := PackedVector3Array()
 	var ra := PackedFloat32Array()
 	var ai := PackedFloat32Array()
-	for j in 13:
-		var s := j / 12.0
-		a.append(p + Vector3(0.02 * sin(j * 2.1), h * (1.0 - (1.0 - s) * (1.0 - s)), 0.02 * cos(j * 1.7)))
-		ra.append(r * (0.30 + 0.70 * s) * (1.0 + 0.12 * sin(j * 1.9)) * (1.0 if j < 12 else 0.2))
-		ai.append(lerpf(0.35, 1.0, sqrt(s)))
-	_tube(a, ra, ai, 0.95, 10, h * 0.31, up_to(h) / G)
+	for j in 19:      # (what still holds together: about as far as three quarters of the way up)
+		var s := 0.52 * j / 18.0
+		a.append(p + Vector3(0.10 * r * sin(j * 1.1) * s, h * (1.0 - (1.0 - s) * (1.0 - s)), 0.10 * r * cos(j * 0.9) * s))
+		ra.append(r * (0.22 + 0.20 * s) * (1.0 + 0.10 * sin(j * 1.9)) * lerpf(1.0, 0.35, smoothstep(0.34, 0.52, s)))
+		ai.append(lerpf(0.05, 1.0, s / 0.52))
+	_tube(a, ra, ai, 0.95, 10, h * 0.31, 0.52 * up_to(h) / G)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(h * 100.0) + m
 	m = int(m * 1.5)
@@ -155,8 +236,25 @@ func jet(p: Vector3, h: float, y1: float, o := {}) -> void:
 		var s := sqrt((j + 0.5) / m)
 		var from := p + Vector3(cos(th) * r * 0.5, h * lerpf(0.52, 0.99, s), sin(th) * r * 0.5)
 		var w := Vector3(cos(th), 0.0, sin(th)) * rng.randf_range(0.35, 1.0) * float(o.get("wide", 1.0)) + Vector3(0, rng.randf_range(0.4, 1.9), 0)
-		arc(from, w, y1, 0.05, rng.randf_range(0.10, 0.24) * (0.6 + 0.04 * h), 6, 12, rng.randf_range(0.30, 0.62), 0.75)      # (a veil of drops, not a string)
+		arc(from, w, y1, 0.05, rng.randf_range(0.10, 0.24) * (0.6 + 0.04 * h), 6, 12, rng.randf_range(0.30, 0.62), 0.75, 1.0)      # (a veil of drops, not a string)
 	_hush = was
+	if not KFxSwitch.on("cd_splash"):
+		return
+	var wide := 0.0
+	var many := mini(1500, int((240.0 + 260.0 * h) * clampf(r / 0.12, 0.6, 1.4)))
+	for j in many:
+		var turn := rng.randf() * TAU
+		var up := up_to(h * lerpf(0.42, 1.03, sqrt(rng.randf())))
+		var t := (up + sqrt(maxf(0.0, up * up + 2.0 * G * (p.y - y1)))) / G
+		var side := (0.06 + 0.94 * pow(rng.randf(), 1.6)) * 0.62 * float(o.get("wide", 1.0))
+		wide = maxf(wide, side * t)
+		fling(p + Vector3(cos(turn), 0, sin(turn)) * r * 0.25 * rng.randf(), Vector3(cos(turn) * side, up, sin(turn) * side), t, (rng.randf_range(0.0024, 0.0060) if j % 5 else rng.randf_range(0.0065, 0.0115)) * (0.80 + 0.12 * h), rng.randf(), 0.05)
+	for j in mini(200, int(many * 0.16)):      # ... and what they throw up in their turn
+		var turn := rng.randf() * TAU
+		var d := Vector3(cos(turn), 0, sin(turn))
+		crown(Vector3(p.x, y1, p.z) + d * wide * sqrt(rng.randf()) * 0.8, Vector3.ZERO, 1, clampf(h * 0.05, 0.03, 0.16), 0.03, rng)
+	if o.get("white", true):
+		patch(Vector3(p.x, y1 + 0.010, p.z), wide * 0.85, 0.90, 0.60)
 
 
 ## a small jet that opens like a tulip: n threads of water, h high, that come down in a ring `wide` across. For rows of them
@@ -180,6 +278,10 @@ func sheet(edge: PackedVector3Array, w: Vector3, y1: float, o := {}) -> void:
 	var base := v.size()
 	var L := 0.0
 	var dense: float = o.get("dense", 0.9)
+	var whole := 0.0
+	for q in m - 1:
+		whole += edge[q].distance_to(edge[q + 1])
+	var from := fposmod(edge[0].x * 7.31 + edge[0].z * 3.17 + edge[0].y * 1.93, 50.0)      # (no two sheets tear alike)
 	for q in m:
 		if q > 0:
 			L += edge[q].distance_to(edge[q - 1])
@@ -194,15 +296,53 @@ func sheet(edge: PackedVector3Array, w: Vector3, y1: float, o := {}) -> void:
 			var nn := e.cross(d).normalized()
 			n.append(nn if nn.dot(Vector3(w.x, 0.0, w.z)) >= 0.0 else -nn)
 			u.append(Vector2(L * float(o.get("grain", 0.8)), s))
+			u2.append(Vector2(minf(L, whole - L), from + L))
 			c.append(Color(minf(1.0, t1 * 0.25), lerpf(float(o.get("air", 0.15)), 0.95, s * s), dense, 1.0))
 	if m > 1:
 		var high := maxf(0.05, edge[m / 2].y - y1)
 		var land := edge[m / 2] + Vector3(w.x, 0, w.z) * sqrt(2.0 * high / G)
 		_tell("fall" if high > 2.4 else "sheet", Vector3(land.x, y1, land.z), 58.0 + 10.0 * log(maxf(0.05, L * dense * 0.5 * high)) / log(10.0) + (11.0 if high > 8.0 else 0.0))
+		if high > 0.10 and dense > 0.25 and o.get("splash", true) and KFxSwitch.on("cd_splash"):      # what it does where it lands: drops leap from the whole of the line, and the pool is white along it
+			var g := RandomNumberGenerator.new()
+			g.seed = int(from * 1000.0)
+			var out := Vector3(w.x, 0.0, w.z)
+			out = out.normalized() if out.length() > 0.05 else (edge[m - 1] - edge[0]).cross(Vector3.UP).normalized()
+			var foot := PackedVector3Array()
+			for e: Vector3 in edge:
+				var t1 := (w.y + sqrt(maxf(0.0, w.y * w.y + 2.0 * G * (e.y - y1)))) / G
+				foot.append(Vector3(e.x + w.x * t1, y1, e.z + w.z * t1))
+			for j in mini(110, ceili(whole * 30.0 * dense) + 4):
+				var s := g.randf() * (m - 1)
+				crown(foot[int(s)].lerp(foot[int(s) + 1], s - int(s)), out, 1, clampf(high * 0.20, 0.02, 0.45), 0.05, g)
+			_along(foot, out, float(o.get("reach", clampf(0.14 + 0.20 * high, 0.16, 0.80))), clampf(dense * 1.15, 0.4, 1.0))
 	for q in m - 1:
 		for j in seg:
 			var a := base + q * (seg + 1) + j
 			i.append_array(PackedInt32Array([a, a + seg + 1, a + 1, a + 1, a + seg + 1, a + seg + 2]))
+
+
+## white water along the line where a sheet comes down: a little behind it, and `reach` metres before it
+func _along(foot: PackedVector3Array, out: Vector3, reach: float, much: float) -> void:
+	var base := v.size()
+	var m := foot.size()
+	var whole := 0.0
+	for q in m - 1:
+		whole += foot[q].distance_to(foot[q + 1])
+	var L := 0.0
+	var turn := (foot[m - 1] - foot[0]).cross(out).y > 0.0
+	for q in m:
+		if q > 0:
+			L += foot[q].distance_to(foot[q - 1])
+		for off: float in [-0.35 * reach, 0.0, reach]:
+			v.append(foot[q] + out * off + Vector3(0, 0.012, 0))
+			n.append(Vector3.UP)
+			u.append(Vector2(off, 0.0))
+			u2.append(Vector2(minf(L, whole - L), reach))
+			c.append(Color(0.0, 1.0, much, WHITE))
+	for q in m - 1:
+		for j in 2:
+			var a := base + q * 3 + j
+			i.append_array(PackedInt32Array([a, a + 1, a + 3, a + 1, a + 4, a + 3] if turn else [a, a + 3, a + 1, a + 1, a + 3, a + 4]))
 
 
 ## -> the mesh, in the zone (o: rate, flutter, opacity, tint, foam, far, on: the node it hangs from)
@@ -213,6 +353,7 @@ func build(z: Node3D, nm: String, o := {}) -> MeshInstance3D:
 	a[Mesh.ARRAY_VERTEX] = v
 	a[Mesh.ARRAY_NORMAL] = n
 	a[Mesh.ARRAY_TEX_UV] = u
+	a[Mesh.ARRAY_TEX_UV2] = u2
 	a[Mesh.ARRAY_COLOR] = c
 	a[Mesh.ARRAY_INDEX] = i
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
@@ -235,6 +376,7 @@ func build(z: Node3D, nm: String, o := {}) -> MeshInstance3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mi.layers = z.call("layers")
+	mi.extra_cull_margin = 0.5      # (the drops leave the mesh that throws them)
 	mi.visibility_range_end = o.get("far", 260.0)
 	mi.set_meta("heard", heard)
 	(o.get("on", z) as Node3D).add_child(mi)
@@ -256,24 +398,12 @@ static func suds(k: Cd, c: Vector3, a: float, b: float, h: float, sd: float, key
 	k.sheet(key, rows, true, -1.0)
 
 
-## the white water where something falls: a disc on the pool at p
+## the white water where something falls: round p, r metres wide (a mesh of its own, for what hangs from another node or is not thrown by a Flow)
 static func foam(z: Node3D, p: Vector3, r: float) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.name = "Plunge"
-	mi.mesh = Rig._build_basin_disc(r, 24, r * 2.0, r * 2.0, "circle")
+	var f := new()
+	f.patch(Vector3.ZERO, r)
+	var mi: MeshInstance3D = f.build(z, "Plunge", {"far": 140.0})
 	mi.position = p
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	mi.layers = z.call("layers")
-	mi.visibility_range_end = 140.0
-	var m := ShaderMaterial.new()
-	m.shader = load(PLUNGE)
-	m.set_shader_parameter("plunge_local", true)
-	m.set_shader_parameter("wk_plunge", Vector4(0.0, 0.0, r * 0.72, 0.0))
-	m.set_shader_parameter("wk_plunge_k", Vector2(1.0 / clampf(r * 0.32, 0.18, 0.65), 0.75))
-	m.set_shader_parameter("plunge_fade", Vector3(0.0, 0.0, r))
-	mi.material_override = m
-	z.add_child(mi)
 	return mi
 
 

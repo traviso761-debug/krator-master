@@ -129,7 +129,7 @@ static func _ceiling(k: Cd) -> void:
 		for e: float in [-1.0, 1.0]:
 			k.quad("lime", Vector3(x + e * SLIT.x, TOP, -SLIT.y), Vector3(x + e * SLIT.x, TOP, SLIT.y), Vector3(x + e * SLIT.x, GLASS, SLIT.y), Vector3(x + e * SLIT.x, GLASS, -SLIT.y), Vector3(-e, 0, 0))
 			k.quad("lime", Vector3(x - SLIT.x, TOP, e * SLIT.y), Vector3(x + SLIT.x, TOP, e * SLIT.y), Vector3(x + SLIT.x, GLASS, e * SLIT.y), Vector3(x - SLIT.x, GLASS, e * SLIT.y), Vector3(0, 0, -e))
-		k.flat("gl.frost", Cd.rect2(x - SLIT.x, -SLIT.y, x + SLIT.x, SLIT.y), GLASS - 0.02, false)
+		k.flat("gl.sky", Cd.rect2(x - SLIT.x, -SLIT.y, x + SLIT.x, SLIT.y), GLASS - 0.02, false)
 		for j in 9:
 			var zz := -SLIT.y + SLIT.y * 2.0 * j / 8.0
 			k.bx("iron", x - SLIT.x, GLASS - 0.07, zz - 0.016, x + SLIT.x, GLASS - 0.02, zz + 0.016, 0.0, "t")
@@ -414,7 +414,8 @@ static func _measure(k: Cd) -> void:
 	rng.seed = 194
 	ticks = 0
 	kept = 0
-	const N := 5200
+	const N := 900      # (these stand out; the many under them are one drawing: cd_stain.gdshader, kind 3)
+	k.piece_of("stain.s", Vector3(-6.4, 0.72, 0.0016), Vector3(6.4, 0.72, 0.0016), Vector3(6.4, 1.80, 0.0016), Vector3(-6.4, 1.80, 0.0016), Rect2(-6.4, -0.385, 12.8, 1.08))
 	for j in N:
 		var y := rng.randfn(1.415, 0.072)
 		if j % 9 == 0:
@@ -422,7 +423,7 @@ static func _measure(k: Cd) -> void:
 		var x := rng.randf_range(-6.25, 6.25)
 		var a := rng.randf_range(-0.05, 0.05)
 		var w := rng.randf_range(0.040, 0.085)
-		var red := j % 90 == 31
+		var red := j % 15 == 7
 		_tick(k, "lw.#7c221c" if red else ["lw.#2c2722", "lw.#3a332b", "lw.#241f1c"][j % 3], x, y, a, w, 0.0040 + 0.0016 * rng.randf())
 		ticks += 1
 		kept += int(red)
@@ -495,7 +496,7 @@ static func _crooks(k: Cd) -> void:
 			var a := PI * i / 8.0
 			l.append(Vector3(0.17 - 0.17 * cos(a), 1.92 + 0.17 * sin(a), 0))
 		k.tube("iron", l, 0.011, 8, true)
-		k.put(Parts.horn_lamp(k, 0.80, 0.34), Transform3D(Basis.IDENTITY, Vector3(0.34, 1.93, 0)))
+		k.put(Parts.linen_lamp(k, 0.80, 0.34), Transform3D(Basis.IDENTITY, Vector3(0.34, 1.93, 0)))
 		k.sol_cyl(Vector3.ZERO, 0.06, 1.9)
 		k.pop()
 
@@ -627,9 +628,9 @@ static func bedding(z: Node3D, k: Cd, door: Dictionary) -> void:
 	Sets.on(z, s, 2, func(_L: float) -> void: _beaters(k))
 	z.area(o + Vector3(0.0, GLASS - 0.08, AIR_Z), Vector3.DOWN, AIR.x * 2.0 - 0.1, AIR.y * 2.0 - 0.06, DAY, 1.0, 12.0, {"role": "day", "shadow": true, "gi": 1.8, "spec": 0.0, "fog": 0.9, "name": "QuiltSlit"})
 	z.omni(o + Vector3(-1.6, 3.6, 1.6), DAY, 0.22, 9.5, {"role": "day", "spec": 0.0, "nogi": true, "fog": 0.0})
-	Sets.hung(z, s, "horn", -3.4, -1.4, 4.78, 1.9, 1.7, 9.0, {"key": "iron", "role": {"role": "eve", "by": 0.14}, "shadow": true})
-	Sets.hung(z, s, "horn", 3.6, -1.4, 4.78, 1.9, 1.7, 9.0, {"key": "iron", "role": {"role": "eve", "by": 0.14}, "shadow": true})
-	Sets.hung(z, s, "horn", 0.1, 4.4, 4.78, 2.0, 1.3, 8.0, {"key": "iron", "role": {"role": "eve", "by": 0.30}})
+	Sets.hung(z, s, "linen", -3.4, -1.4, 4.78, 1.9, 1.7, 9.0, {"key": "iron", "role": {"role": "eve", "by": 0.14}, "shadow": true})
+	Sets.hung(z, s, "linen", 3.6, -1.4, 4.78, 1.9, 1.7, 9.0, {"key": "iron", "role": {"role": "eve", "by": 0.14}, "shadow": true})
+	Sets.hung(z, s, "linen", 0.1, 4.4, 4.78, 2.0, 1.3, 8.0, {"key": "iron", "role": {"role": "eve", "by": 0.30}})
 	z.probe(o + Vector3(0, 2.4, 1.1), Vector3(17.2, 5.2, 9.8), {"box": true, "interior": true})
 	z.probe(o + Vector3(0, 3.6, -4.7), Vector3(17.2, 8.0, 2.6), {"box": true, "interior": true})
 	z.thing({"id": "waiting.quilts", "p": o + Vector3(-1.2, 1.7, -5.2), "kind": "look", "reach": 4.0})
@@ -664,7 +665,7 @@ static func _poles(k: Cd) -> void:
 	for e: float in [-1.0, 1.0]:
 		k.quad("lime", Vector3(-AIR.x, TOP, AIR_Z + e * AIR.y), Vector3(AIR.x, TOP, AIR_Z + e * AIR.y), Vector3(AIR.x, GLASS, AIR_Z + e * AIR.y), Vector3(-AIR.x, GLASS, AIR_Z + e * AIR.y), Vector3(0, 0, -e))
 		k.quad("lime", Vector3(e * AIR.x, TOP, AIR_Z - AIR.y), Vector3(e * AIR.x, TOP, AIR_Z + AIR.y), Vector3(e * AIR.x, GLASS, AIR_Z + AIR.y), Vector3(e * AIR.x, GLASS, AIR_Z - AIR.y), Vector3(-e, 0, 0))
-	k.flat("gl.frost", slit, GLASS - 0.02, false)
+	k.flat("gl.sky", slit, GLASS - 0.02, false)
 	for j in 14:
 		var x := -AIR.x + AIR.x * 2.0 * j / 13.0
 		k.bx("iron", x - 0.016, GLASS - 0.07, AIR_Z - AIR.y, x + 0.016, GLASS - 0.02, AIR_Z + AIR.y, 0.0, "t")

@@ -160,25 +160,34 @@ static func throne(k: Cd) -> String:
 		return nm
 	var p := k.piece(nm)
 	var oct := PackedVector2Array([v2(-2.15, -1.55), v2(2.15, -1.55), v2(2.15, 0.75), v2(1.45, 1.45), v2(-1.45, 1.45), v2(-2.15, 0.75)])
-	p.prism("noir", Cd.inset(oct, 0.03), 0.0, 0.34, {"bot": false, "top": false})
+	p.prism("laid.laz", Cd.inset(oct, 0.03), 0.0, 0.34, {"bot": false, "top": false})
 	p.prism("cal", oct, 0.34, 0.40, {"bot": true})
 	for j in 2:      # two low steps before it
 		p.bx("cal", -0.95, 0.0, 1.40, 0.95, 0.27 - 0.13 * j, 1.72 + 0.30 * j, 0.0, "b")
-	# the seat: a low broad box of black lacquer, and down its sides hairlines of gold, seventy-two on the front as in the floor
-	p.bx("lq.#0f0c0b", -1.46, 0.40, -1.10, 1.46, 0.80, 0.86, 0.010, "b")
-	for j in 72:
-		var x := -1.42 + 0.04 * j
-		p.bx(G, x - 0.0022, 0.44, 0.858, x + 0.0022, 0.76, 0.8635, 0.0, "tbn")
-	for s: float in [-1.0, 1.0]:
-		for j in 48:
-			var z := -1.06 + 0.04 * j
-			p.bx(G, minf(s * 1.458, s * 1.4635), 0.44, z - 0.0022, maxf(s * 1.458, s * 1.4635), 0.76, z + 0.0022, 0.0, "tb")
+	# the seat: a low broad box laid with mother of pearl, and round it an arcade cut out of a sheet of gold: eighteen arches in front, twelve at either end
+	p.bx("nacre", -1.44, 0.40, -1.08, 1.44, 0.80, 0.84, 0.010, "b")
+	for q: Array in [[Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.86)), 1.46, 18], [Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(1.46, 0, -0.12)), 0.98, 12], [Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(-1.46, 0, -0.12)), 0.98, 12]]:
+		var wide: float = q[1]
+		var many: int = q[2]
+		var step := wide * 2.0 / many
+		p.push(q[0])
+		var holes: Array = []
+		for j in many:
+			var arch := Cd.moved(Cd.outline("persian", step - 0.036, 0.262, 6), v2(-wide + step * (j + 0.5), 0.452))
+			holes.append(arch)
+			p.rule("goldm", Cd.up3(arch, 0.0), Cd.up3(arch, -0.019), -1.0, true)
+		p.skin("goldm", -wide, wide, 0.40, 0.80, holes, 0.0)
+		p.pop()
+	for x: float in [-1.46, 1.46]:      # (at each of its corners a bud of jade in a cup of gold)
+		for z: float in [-1.10, 0.86]:
+			p.lathe_at(G, v2(x, z), PackedVector2Array([v2(0.040, 0.40), v2(0.040, 0.80), v2(0.058, 0.815), v2(0.058, 0.830), v2(0.030, 0.842), v2(0.036, 0.875), v2(0.052, 0.905), v2(0.044, 0.912)]), 14)
+			p.lathe_at("giv.j", v2(x, z), PackedVector2Array([v2(0.044, 0.906), v2(0.056, 0.945), v2(0.046, 0.990), v2(0.018, 1.035), v2(0.0, 1.052)]), 14)
 	p.sweep(G, Cd.rect2(-1.46, -1.10, 1.46, 0.86), PackedVector2Array([v2(0.0, -0.012), v2(0.010, -0.008), v2(0.010, 0.004), v2(0.0, 0.008)]), 0.80, {"closed": true})
-	# on it plain white felt, as they sat on the high plain, and a bank of dark cushions
+	# on it plain white felt, as they sat on the high plain, and a bank of cushions in every silk but the red one
 	p.put_flat(Parts.cushion(k, "felt.w", 2.80, 1.86, 0.20, "felt.w"), Transform3D(Basis.IDENTITY, Vector3(0, 0.80, -0.12)), k)
-	p.put_flat(Parts.bolster(k, "vt.#141a1c", 0.20, 2.5, "vt.#141a1c"), Transform3D(Basis.IDENTITY, Vector3(0, 1.17, -0.80)), k)
-	for q: Array in [["da.#14302f", -0.56, 0.86, -0.56, 0.10], ["da.#262220", 0.44, 0.92, -0.58, -0.08], ["vt.#141a1c", 0.02, 0.56, -0.36, 0.22]]:
-		p.put_flat(Parts.cushion(k, q[0], q[2], q[2] * 0.80, 0.22, "wo.#1d1a17"), Transform3D(Basis(Vector3.UP, q[4]) * Basis(Vector3.RIGHT, 1.08), Vector3(q[1], 0.98 + 0.28 * float(q[2]), q[3])), k)
+	p.put_flat(Parts.bolster(k, "br.gold", 0.20, 2.5, "br.gold"), Transform3D(Basis.IDENTITY, Vector3(0, 1.17, -0.80)), k)
+	for q: Array in [["da.#0f5c68", -0.60, 0.86, -0.56, 0.10], ["br.purp", 0.50, 0.92, -0.58, -0.08], ["da.#a8741f", -0.04, 0.56, -0.36, 0.22]]:
+		p.put_flat(Parts.cushion(k, q[0], q[2], q[2] * 0.80, 0.22, "wo.#3a2c1c"), Transform3D(Basis(Vector3.UP, q[4]) * Basis(Vector3.RIGHT, 1.08), Vector3(q[1], 0.98 + 0.28 * float(q[2]), q[3])), k)
 	# THE BACK: the floor's strings go on here as rods of gold. They stand out from a hoop round the head of whoever sits there, in three ranks, each with a drop
 	# of black glass at its end: the train on the wall behind, once more, and in the round. Under the hoop there is room for one who comes from behind
 	var hub := Vector3(0.0, 1.90, -1.30)

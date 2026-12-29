@@ -537,7 +537,7 @@ static func _study(z: Node3D) -> void:
 	k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 	k.lathe(LIME, PackedVector2Array([v2(0.64, 5.0), v2(0.64, 5.50)]), 36, 0.0, TAU, true)
 	k.pop()
-	k.flat("gl.frost", Cd.ring(36, 0.645, c), 5.49, false)
+	k.flat("gl.sky", Cd.ring(36, 0.645, c), 5.49, false)
 	z.beam("Eye", Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), Vector3(c.x, 5.46, c.y)), 1.30, 1.30, 4.6, 0.55, {"k": 0.045, "dust": 0.6, "col": DAY})
 	z.spot(Vector3(c.x, 9.4, c.y), Vector3(c.x, 0.0, c.y), DAY, 5.2, 12.0, 5.2, {"role": "day", "att": 0.0, "edge": 0.25, "size": 0.05, "shadow": true, "gi": 1.6, "fog": 0.0, "spec": 0.12})
 	z.area(Vector3(c.x, 4.98, c.y), Vector3.DOWN, 1.1, 1.1, DAY, 1.5, 7.5, {"role": "day", "gi": 0.9, "fog": 0.4, "spec": 0.12})

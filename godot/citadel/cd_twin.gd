@@ -19,6 +19,7 @@ var mat: ShaderMaterial
 var water: Array = []            # the water's meshes
 var host: Node
 var near := 9.0                  # so near that one need not have it before one's eyes
+var but := ""                    # nodes whose name begins so are left out: a wall between the second eye and the water (it stands as far under the water as one's own over it, and nothing cuts away what is lower)
 var inside := false              # it lies in a room, with the room's lamps over it and people beside it
 var under := false               # ... or it is a lid, and one stands beneath it
 var upright := false             # ... or a looking glass, and one stands before it:
@@ -28,7 +29,7 @@ var _marked := 0
 const FOLK := 19
 
 
-## a pool over `poly` (the zone's x and z), its face at y. falls: [Vector3(x, z, how hard)...]; o: inside, far, near, share
+## a pool over `poly` (the zone's x and z), its face at y. falls: [Vector3(x, z, how hard)...]; o: inside, far, near, share, but
 static func pool(z: Node3D, nm: String, poly: PackedVector2Array, y: float, falls: Array, marks_: Array, o := {}) -> Node3D:
 	var q: RefCounted = (load("res://citadel/cd_kit.gd") as Script).new()
 	q.call("flat", "wa.black", poly, y)
@@ -271,7 +272,7 @@ func _mark() -> void:
 
 func _deep(n: Node) -> void:
 	for c: Node in n.get_children():
-		if c == self or c.is_in_group("no_twin"):
+		if c == self or c.is_in_group("no_twin") or but != "" and str(c.name).begins_with(but):
 			continue
 		if upright:
 			var stands: Vector3 = (host as Node3D).global_position

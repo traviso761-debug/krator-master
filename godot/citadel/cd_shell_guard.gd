@@ -405,7 +405,7 @@ static func _marrow(k: Cd, c: Vector3) -> void:
 		for q in 25:
 			var a := TAU * q / 24.0
 			var r := 1.0 - i / 5.0
-			row.append(Vector3(cos(a) * 0.80 * r, 0.075 * (1.0 - r * r) + 0.010 * sin(q * 2.7 + i), sin(a) * 0.29 * r))
+			row.append(Vector3(cos(a) * 0.80 * r, 0.075 * (1.0 - r * r) + 0.010 * sin((q % 24) * 2.7 + i), sin(a) * 0.29 * r))
 		hay.append(row)
 	k.sheet("hay", hay, true, -1.0)
 	const LONG := 0.72
@@ -425,7 +425,7 @@ static func _marrow(k: Cd, c: Vector3) -> void:
 				var rr := fat * (1.0 + 0.030 * cos(a * 10.0) + 0.008 * sin(t * 9.0 + sin(a) * 3.0))
 				row.append(Vector3(lerpf(-LONG, LONG, t), 0.215 + sin(a) * rr * 0.94 + 0.05 * sin(PI * t), cos(a) * rr))
 			rows.append(row)
-		k.sheet("food.squashg" if m % 2 == 0 else "food.marrow", rows, false, 1.0, true)
+		k.sheet("food.marrowg" if m % 2 == 0 else "food.marrow", rows, false, 1.0, true)
 	k.tube("bark.c", PackedVector3Array([Vector3(-LONG + 0.02, 0.22, 0.0), Vector3(-LONG - 0.09, 0.26, 0.03), Vector3(-LONG - 0.16, 0.20, 0.10), Vector3(-LONG - 0.22, 0.02, 0.18)]), [0.034, 0.022, 0.018, 0.014], 8)
 	for x: float in [-1.0, 1.0]:
 		for w: float in [-1.0, 1.0]:

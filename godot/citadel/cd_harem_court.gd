@@ -174,7 +174,7 @@ static func _gardens(z: Node3D, k: Cd) -> void:
 		# (a garden to a family: the white one, then with the sun the crimson, the golden and the blue)
 		g.bed([["edel", "eve", "snow", "eve", "lobelia"], ["cup.cr", "poppy", "cup.mg", "firelily", "cup.cr"], ["cup.go", "saffron", "cup.or", "poppy", "cup.go"], ["cup.bl", "flax", "cup.vi", "salvia", "cup.bl"]][j], room, y, 0.33, {"drift": 1.7, "s": 0.95 if j == 0 else 1.15, "keep": near})
 		g.bed([["seapen", "pappus", "seapen"], ["quin.cr", "thule.pk", "fireweed"], ["quin.sf", "thule.go", "quin.go"], ["quin.vi", "lupin", "thule.vi"]][j], room, y, 0.33, {"drift": 1.2, "s": 0.95 if j == 0 else 0.62, "keep": far})
-		g.put(["willow", "parrotia", "ginkgo", "lattice"][j], Vector3(mid.x, y - 0.02, mid.y), 1.3 * j, [0.56, 0.42, 0.40, 0.42][j])
+		g.put(["willow", "iron", "ginkgo", "lattice"][j], Vector3(mid.x, y - 0.02, mid.y), 1.3 * j, [0.56, 1.0, 0.40, 0.42][j])
 		k.sol_cyl(Vector3(mid.x, 0, mid.y), 0.20, 3.0)
 		# a lamp at the corner by the water, and a cup of oil under the tree
 		var s := (MID - mid).sign()

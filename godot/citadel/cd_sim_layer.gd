@@ -34,6 +34,7 @@ const CURRENCY := "qud"
 const TREASURY := "treasury"
 const TOWN := "town"
 const Steps := preload("res://citadel/cd_steps.gd")
+const Lanes := preload("res://citadel/cd_lanes.gd")
 const TILL := "till:tea"
 const WAGE := 54.0                        # quds a day (LORE.md)
 const MARKUP := 1.25
@@ -296,6 +297,8 @@ func _populate() -> void:
 	var nr := {}
 	for j in Steps.PASSERS.size():
 		var q: Array = Steps.PASSERS[j]
+		if str((q[4] as Array)[0]) == "drum" and Lanes.Town.doors.is_empty():      # (the harbour's drum stands only where the town below is ours, not in the open world)
+			continue
 		var i := everybody.size()
 		var line := str(q[0])
 		var k := int(nr.get(line, 0))
@@ -304,6 +307,15 @@ func _populate() -> void:
 		everybody.append({"id": "cd.%s.%d" % [line, k], "i": i, "passer": j, "line": line, "k": k, "says": str(q[1]), "sex": str(q[3]), "age": "child" if str(q[2]) == "child" else "adult", "name": nm, "person_name": nm,
 			"look": Looks.look(str(q[2]), i, str(q[3])), "place": TOWN, "zone": "land", "hid": true, "spot": Vector3(0, -900, 0), "act": "FREE", "job": {}, "bed": {}, "week": [[0.0, "FREE", [], 0.0, "", ""]], "wk": 0,
 			"speed": walk_m_min * (0.94 + 0.08 * _h(i, 78))})
+	# and those who are about in the town (cd_lanes.gd)
+	for q: Dictionary in Lanes.people():
+		var i := everybody.size()
+		var line := str(q["line"])
+		var k := int(nr.get(line, 0))
+		nr[line] = k + 1
+		var nm := str((KSimNames.draw_person("citadel", "cd.%s.%d" % [line, k], "xanadu", str(q["sex"]), "common", {}, seed) as Dictionary).get("typed", line))
+		everybody.append({"id": "cd.%s.%d" % [line, k], "i": i, "strolls": q, "line": line, "k": k, "says": str(Lanes.WHO[line]), "sex": str(q["sex"]), "age": "child" if str(q["look"]) == "child" else "adult", "name": nm, "person_name": nm,
+			"look": Looks.look(str(q["look"]), i, str(q["sex"])), "place": TOWN, "zone": "land", "hid": true, "spot": Vector3(0, -900, 0), "act": "FREE", "job": {}, "bed": {}, "week": [[0.0, "FREE", [], 0.0, "", ""]], "wk": 0, "speed": Lanes.PACE})
 
 
 var _named := {}
@@ -710,6 +722,8 @@ func _comes_up(c: Dictionary, nd: int) -> float:
 func on_the_steps(c: Dictionary) -> Dictionary:
 	if c.has("passer"):
 		return Steps.passer(c, clock_min)
+	if c.has("strolls"):      # ("lane" is something else: how far from the wall a resident walks)
+		return Lanes.now(c, clock_min)
 	if str(c["place"]) != TOWN or clock_min < float(c["t1"]) or not c.has("down_at"):
 		return {}
 	var i := int(c["i"])
@@ -1799,7 +1813,7 @@ func figure(c: Dictionary) -> Dictionary:
 		var o := on_the_steps(c)
 		if not o.is_empty():
 			return o
-		if c.has("passer"):
+		if c.has("passer") or c.has("strolls"):
 			return {"hid": true, "at": c["spot"], "yaw": 0.0, "how": "stand", "went": -1.0, "kind": "at", "h": 0.0}
 	if c.has("rides"):
 		var r: Dictionary = chair.call("figure", c)

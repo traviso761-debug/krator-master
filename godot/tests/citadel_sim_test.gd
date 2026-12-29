@@ -5,6 +5,8 @@ extends SceneTree
 const Layer := preload("res://citadel/cd_sim_layer.gd")
 const Book := preload("res://citadel/cd_sim_plan.gd")
 const Talk := preload("res://citadel/cd_talk.gd")
+const Lanes := preload("res://citadel/cd_lanes.gd")
+const Ground := preload("res://citadel/cd_ground.gd")
 const Looks := preload("res://citadel/cd_folk_looks.gd")
 const Words := preload("res://tests/citadel_words_test.gd")
 const FLAGS := ["lamp:seen", "lamp:taken", "lamp:home", "form:desk", "form:fire", "form:wall"]      # what the visitor can have done (cd_things.gd)
@@ -38,6 +40,7 @@ func _process(_dt: float) -> bool:
 	print("on paper")
 	_week(s)
 	_talk(s)
+	_stairs(s)
 	if not "--paper" in OS.get_cmdline_user_args():
 		print("seven days")
 		_live(s)
@@ -108,6 +111,11 @@ func _talk(s: Node) -> void:
 		lines["%s:%d" % [c["line"], c["k"]]] = c
 		if Talk.lines_of(str(c["line"]), int(c["k"])).is_empty():
 			dumb.append(str(c["id"]))
+	for l: String in Lanes.WHO:      # (those in the town's streets are there only where the town is drawn: tests/citadel_hill_test.gd counts them)
+		if Talk.lines_of(l, 0).is_empty():
+			dumb.append(l)
+		for n in 40:
+			lines["%s:%d" % [l, n]] = {"id": "cd.%s.%d" % [l, n], "i": 400 + n, "line": l, "k": n, "says": str(Lanes.WHO[l]), "sex": "m", "age": "adult", "name": l, "person_name": l, "week": [[0.0, "FREE", [], 0.0, "", ""]]}
 	ok("every office has something to say", dumb)
 	var tables := Talk.SAY.duplicate()
 	tables["(all)"] = Talk.ALL
@@ -171,6 +179,33 @@ func _talk(s: Node) -> void:
 		if not Looks.KINDS.has(str((c["look"] as Dictionary)["kind"])):
 			plain.append("%s looks like %s" % [c["id"], c["look"]["kind"]])
 	ok("everybody has something to wear", plain)
+
+
+## whoever lives in the town goes home by the great stair and comes up it again, and is seen on it (cd_sim_layer.gd on_the_steps); and at no hour is there anybody of whom one cannot say where they are
+func _stairs(s: Node) -> void:
+	var seen := {}
+	var dumb: Array = []
+	var off: Array = []
+	for h: float in [5.6, 6.2, 6.9, 7.6, 13.4, 14.2, 17.4, 18.3, 19.4, 21.2]:
+		s.call("jump_to", 1.0, h)
+		for c: Dictionary in s.get("everybody"):
+			var f: Variant = s.call("figure", c)
+			if typeof(f) != TYPE_DICTIONARY or not (f as Dictionary).has("at"):
+				dumb.append("%s at %.1f h" % [c["id"], h])
+				continue
+			if c.has("passer") or c.has("strolls") or str(c["place"]) != "town" or bool(f["hid"]):
+				continue
+			seen[c["id"]] = true
+			var p: Vector3 = f["at"]
+			var fore := absf(p.x) < 34.0 and p.z > -44.5 and p.z < -28.0 and p.y < -0.9 and p.y > -29.9      # (in front of the gate, on its two flights)
+			var steps := absf(p.x) < 18.0 and p.z > -107.5 and p.z < -38.0 and p.y < -28.9 and p.y > -86.0
+			var below := p.z < -105.0 and absf(p.y - Ground.town(p.x, p.z) - 0.1) < 0.55                      # (and then along the avenues, home)
+			if not (fore or steps or below):
+				off.append("%s at %.1f h: %s" % [c["id"], h, p])
+	ok("one can say of everybody where they are", dumb)
+	ok("those who live in the town are seen on the great stair (%d of them, at ten times of a day)" % seen.size(), [] if seen.size() >= 12 else ["only %d" % seen.size()])
+	ok("and on it, or on a road; not beside it", off)
+	s.call("setup_simulation", 0.0, 4.0)
 
 
 func _live(s: Node) -> void:

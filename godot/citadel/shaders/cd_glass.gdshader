@@ -9,6 +9,7 @@ uniform vec3 day = vec3(1.0);
 uniform float deep = 1.35;              // how strong the glass is: its colour to this power
 uniform float lead = 0.035;
 uniform vec3 tint = vec3(1.0);
+uniform float sky = 0.0;                // > 0: panes in a roof, rough on one side: that there is a sky, what drifts over it, the wet dust along the lower edge, and nothing else
 
 float h1(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float vn(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
@@ -28,4 +29,12 @@ void fragment() {
 	ROUGHNESS = mix(0.55, 0.08, glass);
 	NORMAL_MAP = vec3(0.5 + g * 0.18 * glass, 1.0);
 	SPECULAR = 0.5;
+	if (sky > 0.0) {
+		vec2 q = UV * 0.62 + vec2(TIME * 0.011, 3.0);
+		float cloud = smoothstep(0.34, 0.72, vn(q) * 0.62 + vn(q * 2.3 + 7.0) * 0.26 + vn(q * 5.1 + 2.0) * 0.12);
+		float dust = 0.90 + 0.16 * vn(UV * vec2(9.0, 3.0)) - 0.14 * smoothstep(0.55, 0.85, vn(UV * vec2(2.3, 1.1) + 21.0));
+		EMISSION = day * sky * mix(vec3(0.50, 0.78, 1.20), vec3(1.12, 1.12, 1.08), cloud) * (0.80 + 0.32 * cloud) * dust;
+		ALBEDO = vec3(0.10, 0.11, 0.12);
+		ROUGHNESS = 0.42;
+	}
 }

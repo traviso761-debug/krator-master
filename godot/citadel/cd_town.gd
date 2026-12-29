@@ -11,6 +11,7 @@ const Shell := preload("res://citadel/cd_shell.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Place := preload("res://citadel/cd_place.gd")
 const Andenes := preload("res://citadel/cd_andenes.gd")
+const Quarters := preload("res://citadel/cd_quarters.gd")
 const SHADER := preload("res://citadel/shaders/cd_town.gdshader")
 const DATA := "res://data/erehwon-city/town-laid.json"
 const SIZES := [[20, 16, 15], [16, 16, 9], [16, 12, 6], [20, 16, 18], [24, 20, 12], [8, 12, 18], [8, 8, 15], [24, 16, 9], [8, 8, 9], [24, 32, 18], [32, 24, 21], [48, 48, 21], [24, 20, 33], [5, 8, 12]]
@@ -82,8 +83,52 @@ const DRESS := {
 }
 
 
+## the doors one can come out of, within a few streets of the steps: [the sill, which way it looks, what it is: 0 a gate for a loaded donkey, 1 a shop, 2 a small door with a bench beside
+## it, 3 a house's front door]; and what stands there: [middle, half its breadth and depth, turn]. Empty where the town has not been built. cd_lanes.gd peoples it from these
+static var doors: Array = []
+static var stand: Array = []
+static var silks: Array = []      # where the standards stand beside the road to the steps: the crimson ones first, west and east (cd_z_land.gd)
+## trodden through the fields from that road to the two squares beside it: [the line, half its width]
+const PATHS := [[[4.2, -146.6, 9.4, -146.9, 15.6, -146.4], 1.15], [[-4.2, -146.6, -9.0, -146.3, -14.4, -146.8], 1.15],
+	[[29.0, -98.2, 22.5, -102.5, 16.5, -107.6, 8.5, -111.0, 4.2, -111.7], 1.10], [[-29.0, -98.2, -22.5, -102.5, -16.5, -107.6, -8.5, -111.0, -4.2, -111.7], 1.10],      # from the lowest lanes to the road
+	[[4.5, -163.0, 14.0, -168.0, 26.0, -171.0, 36.0, -172.0, 45.0, -172.0], 1.30],      # along the brink of the shelf
+	[[29.0, -254.0, 24.5, -257.6, 20.2, -263.0, 17.2, -268.4], 1.20], [[-29.0, -254.0, -24.5, -257.6, -20.2, -263.0, -17.2, -268.4], 1.20],      # and down to the lower road
+	# and before the ways into the gardens (cd_quarters.gd)
+	[[78.0, -287.4, 78.0, -290.0], 1.45], [[-78.0, -287.4, -78.0, -290.0], 1.45], [[78.0, -350.6, 78.0, -353.0], 1.45], [[-78.0, -350.6, -78.0, -353.0], 1.45],
+	[[19.6, -320.25, 22.2, -320.25], 3.20], [[-19.6, -320.25, -22.2, -320.25], 3.20],
+	[[84.0, -280.6, 84.0, -278.7], 1.45], [[-84.0, -280.6, -84.0, -278.7], 1.45], [[84.0, -257.3, 84.0, -255.4], 1.45], [[-84.0, -257.3, -84.0, -255.4], 1.45],
+	[[20.2, -268.0, 27.0, -268.3, 34.0, -268.0], 2.30], [[-20.2, -268.0, -27.0, -268.3, -34.0, -268.0], 2.30], [[134.0, -268.0, 143.0, -268.0], 1.90], [[-134.0, -268.0, -143.0, -268.0], 1.90],
+	[[79.0, -128.7, 79.0, -125.4], 1.45], [[79.0, -167.3, 79.0, -169.0], 1.45], [[35.0, -141.6, 40.0, -142.0, 43.4, -143.2, 44.9, -145.6], 1.10],
+	[[-94.0, -104.7, -94.0, -99.4], 1.45], [[-94.0, -167.3, -94.0, -169.0], 1.45], [[-60.0, -136.0, -53.6, -136.6, -46.0, -135.2], 1.10], [[-53.6, -136.6, -50.6, -139.4, -50.2, -143.2], 0.95]]
+
+
+static func path_line(j: int) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var q: Array = PATHS[j][0]
+	for i in range(0, q.size(), 2):
+		out.append(v2(q[i], q[i + 1]))
+	return out
+
+
+## is it on one of them, or nearer than `by` to its edge?
+static func on_path(x: float, z: float, by := 0.0) -> bool:
+	for j in PATHS.size():
+		var l := path_line(j)
+		for i in l.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(v2(x, z), l[i], l[i + 1]).distance_to(v2(x, z)) < float(PATHS[j][1]) + by:
+				return true
+	return false
+static var _sills := {}      # a house's mesh -> its front doors, in its own metres
+static var _sill: Array = []
+
+
 static func v2(x: float, y: float) -> Vector2:
 	return Vector2(x, y)
+
+
+## is it within a few streets of the road to the steps?
+static func near(x: float, z: float, r := 104.0) -> bool:
+	return Geometry2D.get_closest_point_to_segment(v2(x, z), v2(0, -96), v2(0, -330)).distance_to(v2(x, z)) < r
 
 
 static func _r(c: int, p := -1) -> String:
@@ -134,6 +179,8 @@ static func build(z: Node3D) -> Dictionary:
 	var g := 0
 	var put := {}      # mesh -> [[Transform3D, Color], ...]
 	var roofs: Array = []
+	doors.clear()
+	stand.clear()
 	var lay := func(nm: String, xf: Transform3D, c: Color) -> void:
 		if not put.has(nm):
 			put[nm] = []
@@ -147,7 +194,7 @@ static func build(z: Node3D) -> Dictionary:
 		if y < Ground.LAKE + 1.0:
 			continue
 		if bool(l.get("garden", false)):
-			if rng.randf() < 0.62 and v2(x, zz - 122.0).length() < 620.0:
+			if rng.randf() < 0.62 and v2(x, zz - 122.0).length() < 620.0 and not Quarters.over(x, zz, 2.5):
 				var trees := blossom(x, zz)
 				z.grow().put(trees[rng.randi() % trees.size()], Vector3(x + rng.randf_range(-3, 3), y - 0.1, zz + rng.randf_range(-3, 3)), INF, rng.randf_range(0.6, 0.95))
 				g += 1
@@ -164,6 +211,8 @@ static func build(z: Node3D) -> Dictionary:
 			k.sol_box(-w * 0.5, -falls.x - 1.0, -dd * 0.5, w * 0.5, h, dd * 0.5)
 			k.pop()
 		n += 1
+		if near(x, zz, 130.0):
+			stand.append([v2(x, zz), v2(w, dd) * 0.5, float(l["ry"])])
 		if kind != "house" and minf(w, dd) > 11.0:
 			var nm := "great_%s_%d_%d_%d" % [kind, int(w), int(dd), int(h)]
 			if not _meshes.has(nm):
@@ -196,7 +245,15 @@ static func build(z: Node3D) -> Dictionary:
 			turn = turn * Basis(Vector3.UP, PI)
 		var nm := "house_%d_%d_%d" % [best, rng.randi() % KINDS, deep]
 		if not _meshes.has(nm):
+			_sill = []
 			_meshes[nm] = _house(best, int(nm.get_slice("_", 2)), deep)
+			_sills[nm] = _sill
+		if near(x, zz):
+			for s: Array in _sills[nm]:
+				var o := at + turn * ((s[0] as Vector3) * Vector3(w / float(q[0]), 1.0, dd / float(q[1])))
+				var g0 := Andenes.top(o.x, o.z)
+				if absf(o.y - g0) < 0.8:
+					doors.append([Vector3(o.x, g0, o.z), turn * (s[1] as Vector3), 3])
 		var paint := Color(body + 32 * int(c[0]), int(c[1]) + 32 * int(c[2]), int(c[3]) + 32 * pic, rng.randf())
 		lay.call(nm, Transform3D(turn * Basis.from_scale(Vector3(w / q[0], h / q[2], dd / q[1])), at), paint)
 		if deep > 0 and int(falls.y) % 2 == 0:      # down there is where one goes in: a door onto the lane below
@@ -208,6 +265,8 @@ static func build(z: Node3D) -> Dictionary:
 				if not _meshes.has("below_%d" % kind_):
 					_meshes["below_%d" % kind_] = _below(kind_)
 				lay.call("below_%d" % kind_, Transform3D(turn * Basis(Vector3.RIGHT, -atan(LEAN)), at + turn * Vector3(ox, -down, dd * 0.5 + LEAN * down)), paint)
+				if near(x, zz):
+					doors.append([at + turn * Vector3(ox, -down, dd * 0.5 + LEAN * down), turn * Vector3.BACK, kind_])
 				if v2(x, zz).length() < 200.0:      # and beside it whatever has seeded itself, or been given water
 					for j in rng.randi_range(1, 3):
 						var gx := clampf(ox + (2.6 + 1.7 * j) * (1.0 if rng.randf() < 0.5 else -1.0), -w * 0.46, w * 0.46)
@@ -603,7 +662,8 @@ static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: f
 		var b := c[(e + 1) % 4]
 		var L := a.distance_to(b)
 		var H := h - y0
-		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, y0, lean))
+		var fr := Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, y0, lean)
+		p.push(fr)
 		var row := func(key: String, ya: float, yb: float, zz: float) -> void:
 			p.plate(key, PackedVector2Array([v2(lean * ya, ya), v2(L - lean * ya, ya), v2(L - lean * yb, yb), v2(lean * yb, yb)]), zz)
 		if whole:
@@ -618,8 +678,18 @@ static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: f
 			if s == 0 and whole and storeys > 1 and not (deep > 0 and e == 2):      # (a door as high as a house over the lane would be a trap)
 				if e % 2 == 0:
 					var x := L * 0.5 + rng.randf_range(-0.16, 0.16) * L
+					var out := fr.basis * Vector3.BACK
+					_sill.append([fr * Vector3(x, 0.3, 0.1), Vector3(out.x, 0.0, out.z).normalized()])
 					p.plate(_r(ROUND), PackedVector2Array([v2(x - 0.98, 0.3), v2(x + 0.98, 0.3), v2(x + 0.80, 3.0), v2(x - 0.80, 3.0)]), 0.07)
 					p.plate(_r(DOOR), PackedVector2Array([v2(x - 0.66, 0.3), v2(x + 0.66, 0.3), v2(x + 0.57, 2.65), v2(x - 0.57, 2.65)]), 0.09)
+					p.bx(_r(WOOD), x - 0.022, 0.3, 0.05, x + 0.022, 2.64, 0.125, 0.0, "nb")      # two leaves, a bar across each at the hinges, a lintel, a strip of pleated cloth under the eave, a step
+					for y1: float in [0.62, 2.06]:
+						p.bx(_r(WOOD), x - 0.62, y1, 0.05, x + 0.62, y1 + 0.11, 0.122, 0.0, "n")
+					p.bx(_r(WOOD), x - 0.94, 2.64, 0.0, x + 0.94, 2.80, 0.17, 0.0, "n")
+					p.bx(_r(VAL), x - 0.98, 2.80, 0.0, x + 0.98, 3.06, 0.13, 0.0, "n")
+					p.bx(_r(BAND), x - 1.06, 3.06, 0.0, x + 1.06, 3.15, 0.30, 0.0, "n")
+					p.bx(_r(FOOT), x - 1.02, -0.5, 0.0, x + 1.02, 0.30, 0.34, 0.0, "nb")
+					p.bx(_r(FOOT), x - 1.18, -0.5, 0.0, x + 1.18, 0.15, 0.66, 0.0, "nb")
 					if shop:      # open to the street from end to end, and an awning over it
 						for s2: float in [-1.0, 1.0]:
 							var x0 := x + 1.3 if s2 > 0.0 else 1.0

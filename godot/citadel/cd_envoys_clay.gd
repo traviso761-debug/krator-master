@@ -122,7 +122,7 @@ static func _ceiling(z: Node3D, k: Cd, r: Dictionary) -> void:
 		k.sheet("comb.y", by, true, -1.0)
 		k.push(Transform3D(Basis.IDENTITY, Vector3(c.x, 0, c.y)))
 		k.lathe("pt.wh", PackedVector2Array([v2(R, 4.98), v2(R, 5.7)]), 24, 0.0, TAU, true)
-		k.flat("gl.frost", Cd.ring(24, R), 5.68, false)
+		k.flat("gl.sky", Cd.ring(24, R), 5.68, false)
 		k.pop()
 		st.append([Vector3(c.x, 4.97, c.y), Vector3.DOWN, R, Color(1.0, 0.90, 0.74)])
 	Rooms.shade_top(z, r["poly"], 5.3)

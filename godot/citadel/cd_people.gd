@@ -11,7 +11,7 @@ const BODIES := 10                       # so many of the nearest stop whoever w
 const SOLID := 1 << 7                    # their layer: the visitor's feet know it and no ray of ours does
 const FEET := 16.0                       # so near the eye a foot is set by a ray and not by the plan
 const FOLK := 1 << 19                    # the people's layer (cd_zone.gd): every lamp finds it
-const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave", "hark", "rub"]
+const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave", "hark", "rub", "squat", "squattalk"]
 const LAP := {"sitdrink": "sup", "sittalk": "gab", "clap": "clapon", "doze": "nod", "write": "scribe", "read": "study"}      # what one does on a chair, done on the floor
 const ON_FLOOR := ["cross", "chant", "nod", "sup", "gab", "clapon", "horn", "scribe", "study"]
 const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora", "push"]
@@ -198,7 +198,7 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 	if turned.has(i) and Time.get_ticks_msec() < int(turned[i][1]) and kind == "at":
 		var to: Vector3 = (turned[i][0] as Vector3) - at
 		yaw = atan2(to.x, to.z)
-	if kind == "seat" and h < 0.34 and how in CHAIR:      # (too low for a chair: one folds one's legs)
+	if kind == "seat" and h < 0.34 and how in CHAIR and not how.begins_with("squat"):      # (too low for a chair: one folds one's legs; or, if there is no room for that either, one squats)
 		how = LAP.get(how, "cross")
 	var B: String = (d["look"] as Dictionary)["b"]
 	if not (J["moves"][B] as Dictionary).has(how):
@@ -218,7 +218,7 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 		"seat":
 			var y := at.y + 0.11 - float(m["hip"]) * size
 			if how in CHAIR:      # (feet neither in the floor nor far over it)
-				y = clampf(y, at.y - h - 0.03, INF) if h < 0.5 else y - minf(0.06, h - 0.45)
+				y = clampf(y, at.y - h - 0.03, at.y - h + 0.015 if how.begins_with("squat") else INF) if h < 0.5 else y - minf(0.06, h - 0.45)
 			at = Vector3(at.x, y, at.z) - front * float(m["z"][0]) * size
 		"lie":
 			if how == "sleep":      # (under a quilt that lies there already there is only the head to be seen: on its pillow)

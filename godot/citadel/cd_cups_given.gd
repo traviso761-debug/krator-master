@@ -168,7 +168,7 @@ static func _lid(z: Node3D, k: Cd, poly: PackedVector2Array, m: Vector2) -> void
 	k.lathe("gilt.2", PackedVector2Array([v2(EYE + 0.11, H + 0.002), v2(EYE + 0.105, H - 0.012), v2(EYE + 0.080, H - 0.022), v2(EYE + 0.055, H - 0.016), v2(EYE + 0.030, H - 0.030), v2(EYE, H - 0.022), v2(EYE - 0.006, H + 0.01)]), 48)
 	k.lathe("leafg.t", PackedVector2Array([v2(EYE, H), v2(EYE, H + 1.0)]), 40, 0.0, TAU, true)
 	k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, H + 0.98, 0)))
-	k.plate("gl.frost", Cd.ring(40, EYE + 0.02), 0.0)
+	k.plate("gl.sky", Cd.ring(40, EYE + 0.02), 0.0)
 	k.pop()
 	k.pop()
 	for q: PackedVector2Array in Rooms.cut(Cd.inset(poly, -0.52), [Cd.ring(20, EYE + 0.12, m)]):

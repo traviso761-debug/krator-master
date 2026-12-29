@@ -868,6 +868,142 @@ const SAY := {
 		["", "“The seventh is the quick one,” {he} says. “I have told nobody.” {He} has told me."],
 		["", "“I am holding a place,” {he} says, and does not say whose."],
 	],
+	# ------------------------------------------------------------------ in the streets under the wall (cd_lanes.gd), and in nobody's book either
+	"town.shop": [
+		["", "“Everything that goes up there goes past here,” {he} says. “It goes past.”"],
+		["", "“The cloth of the awning is the fourth,” {he} says. “The stripe is the first. We cut it out and sew it on again.”"],
+		["", "“People come to me for the change,” {he} says. “They have a coin from up there and want something that one can spend.”"],
+	],
+	"town.shop:1 town.shop:4": [
+		["", "“A taste costs nothing,” {he} says. “I have customers who have been tasting since the spring.”"],
+		["", "“I paint the front when they paint theirs,” {he} says. “One does not care to be the difference.”"],
+	],
+	"town.bench": [
+		["", "“The bench came with the house,” {he} says. “I have sometimes thought that it was the other way round.”"],
+		["", "“From here one sees who goes up and who comes down,” {he} says. “It is not always the same people.”"],
+		["", "“We are waiting for nothing in particular,” {he} says, and makes room. “It may be a while.”"],
+	],
+	"town.bench:2 town.bench:5": [
+		["", "“My daughter works up there,” {he} says. “She says that there are rooms. I ask what is in them, and she says, other rooms.”"],
+		["", "“When their gong goes, my dog sits down,” {he} says. “I have no gong and no dog. It is the neighbour who tells me.”"],
+	],
+	"town.goer": [
+		["", "“Down with the goods and up with the money,” {he} says. “I should prefer it the other way.”"],
+		["", "“I count the silks,” {he} says. “By the white one I have forgotten what I went for.”"],
+		["", "“One keeps to the side,” {he} says. “The middle is his. He has not been down since I was married.”"],
+	],
+	"town.goer:3 town.goer:8 town.goer:13": [
+		["", "“To my sister with the pot,” {he} says, “and back with the lid. We have never managed both.”"],
+		["", "“It is quicker by the stair,” {he} says, “and shorter by the lane, and I go by the shops.”"],
+	],
+	"town.sweep": [
+		["", "“From the steps to the white silk,” {he} says. “By then there are leaves on the steps.”"],
+		["", "“One finds things,” {he} says, and shows me a glass bead, two apricot stones, and half of a button."],
+	],
+	"town.sweep:1": [
+		["", "“I begin at the lake end,” {he} says. “Somebody else begins at the other. I have seen the strokes.”"],
+		["", "“It is their road, and my broom,” {he} says. “They offered me one. It had a tassel.”"],
+	],
+	"town.met": [
+		["", "They stop talking when I come near. “It was about the weather,” {he} says."],
+		["", "“One of us says four, and one says five,” {he} says. “I was there, and I say nothing.”"],
+		["", "“Somebody has bought the blue house,” {he} says. “With money.”"],
+	],
+	"town.met:3 town.met:6": [
+		["", "“I only came out for a moment,” {he} says. “That was before the shadow got to the third stone.”"],
+		["", "“We were just going,” {he} says, and they all stay."],
+	],
+	"town.child": [
+		["", "“I am the Sultan,” {he} says, and points at the other one. “That is the chair.”"],
+		["", "“A chair must not laugh,” {he} says. “That is why it always has to be changed.”"],
+	],
+	"town.child:1": [
+		["", "“I am the chair,” {he} says. “Tomorrow I am the Sultan. It is always tomorrow.”"],
+		["", "“Real chairs are four people,” {he} says. “I am the front two.”"],
+	],
+	"town.eight": [
+		["", "“Up on the one side, and down on the other,” {he} says. “It is the same eight. I go to make sure of it.”"],
+		["", "“I belong to one of them,” {he} says. “One stays no longer there than at the rest. That is the exercise.”"],
+	],
+	"town.dyer": [
+		["", "“Do not give me your hand,” {he} says. “It is meant kindly. The last one was green until the Feast.”"],
+		["", "“Blue comes out of the vat yellow,” {he} says, “and turns while one looks at it. I have done this for thirty years, and I still look.”"],
+		["", "“The first dip is the colour,” {he} says. “The second is the price.”"],
+	],
+	"town.dyer:1 town.dyer:3": [
+		["", "“The white ones pay the same as the others,” {he} says. “I told them that theirs had only been in the water. They asked me for how long.”"],
+		["", "“When it rains the whole street is ours,” {he} says, “as far as the lake.”"],
+	],
+	"town.tea": [
+		["", "“The first cup is for sitting down,” {he} says, “and the second for what one came to say. The third is for getting up again. I charge for the second.”"],
+		["", "“Some of them bring their sugar from up there,” {he} says. “In the sleeve. I look the other way. It is good sugar.”"],
+		["", "“I do not count the cups,” {he} says. “One does not count one's relations.”"],
+	],
+	"town.guest": [
+		["", "“I come here for the quiet,” {he} says to me, across four conversations."],
+		["", "“We have settled it about the bridge,” {he} says. “We settle it every day.”"],
+		["", "“I am only here until it gets cooler,” {he} says, and turns up {his} collar."],
+	],
+	"town.guest:2 town.guest:6 town.guest:8": [
+		["", "“You are the one from the Pledges,” {he} says, and draws in {his} feet, so that I shall not see the shoes."],
+		["", "“Sit on this side,” {he} says. “On the other they are talking about you.”"],
+	],
+	"town.ware": [
+		["", "“All of it grew above your head,” {he} says. “You have walked under it.”"],
+		["", "“That one has a spot,” {he} says, before I have seen it. “The ones with a spot are the sweet ones. The others go up there.”"],
+		["", "“Four for one,” {he} says, “and five if one does not ask.”"],
+	],
+	"town.ware:2": [
+		["", "“My neighbour's are just as good,” {he} says. “She is my sister. She will tell you the same of mine, and in the evening we carry it all home again.”"],
+		["", "“The orange ones are for looking at,” {he} says. “I put them in front, and people buy the onions.”"],
+	],
+	"town.garden": [
+		["", "“The water comes past me before it gets to them,” {he} says. “I do not say anything by that. I mention it.”"],
+		["", "“My father carried the earth up here in a basket,” {he} says. “Every winter a little of it goes down again, and every spring so do I.”"],
+		["", "“This wall is ours, and that one is my uncle's,” {he} says. “One sees where he stopped.”"],
+	],
+	"town.garden:2": [
+		["", "“Up there they have gardens in which nothing is ever pulled out,” {he} says. “I should like to see that. I should bring a sack.”"],
+		["", "“One counts the steps only with a full can,” {he} says. “Empty, I have never noticed that there were any.”"],
+	],
+	"town.stroll": [
+		["", "“We always go round by the left,” {he} says. “Once we went round by the right, and it was the same.”"],
+		["", "“My mother was asked for her hand on that bridge,” {he} says. “Or on the one across from it. She says this one. He said the other. They were both sure of it for forty years.”"],
+		["", "“One comes in here to get lost,” {he} says, “and there is nothing in the whole town in which it is harder.”"],
+	],
+	"town.stroll:2 town.stroll:3": [
+		["", "“If one stands down there by the last pool one has the palace at one's feet,” {he} says. “It is very good for one, once a week.”"],
+		["", "“The one with the four trees is our lotus,” {he} says. “Those in the gardens are only lotuses.”"],
+	],
+	"town.stroll:6 town.stroll:10 town.stroll:13": [
+		["", "“I have got as far as the seventh chapter,” {he} says. “She has forgiven him twice, and he has not done it yet.”"],
+		["", "“It is a sad book,” {he} says. “That is why I read it here, with the water making so much of itself.”"],
+	],
+	"town.lawn": [
+		["", "“If I pull up a weed here I have to pull one up there, and there, and there,” {he} says. “And if I leave one standing it is the same.”"],
+		["", "“The fourth quarter is always the best,” {he} says. “By then one knows how it goes. I say nothing about it.”"],
+		["", "“Somebody has left a hat here,” {he} says. “I ought to take it away. Or find three more.”"],
+	],
+	"town.bower": [
+		["", "“I have lost eleven games today,” {he} says. “The twelfth I shall win, because he has to go home.”"],
+		["", "“Sit down where there is a cushion,” {he} says. “If there is none, sit down all the same, and somebody will give you theirs.”"],
+	],
+	"town.bower:2 town.bower:3 town.bower:4": [
+		["", "“Whatever one says in here, the water has said something too,” {he} says. “So one can say it.”"],
+		["", "“It has no walls because it was meant for a rainy day,” {he} says. “Somebody will be able to explain that to you.”"],
+	],
+	"town.story": [
+		["", "“… and so the seventh door was shut as well,” {he} says, and looks round at them. “Do sit down. He does not find it out until the ninth.”"],
+		["", "“I tell it a little differently every day,” {he} says. “The children notice at once. They never say so before the end.”"],
+	],
+	"town.hark": [
+		["", "“Ssh,” {he} says."],
+		["", "“He is at the door with the beetle,” {he} says. “Yesterday it was a dog.”"],
+	],
+	"town.hark:2 town.hark:3 town.hark:4": [
+		["", "“I only sat down to tie my shoe,” {he} says. “That was in the spring.”"],
+		["", "“He stops every evening at the eleventh door,” {he} says. “So everybody here knows what is behind eleven of them.”"],
+	],
 }
 
 ## what anybody may say, when there is nothing of their own left

@@ -166,7 +166,7 @@ static func _ceiling(z: Node3D, k: Cd, r: Dictionary) -> void:
 	k.sheet(THROAT, rows, false, 1.0)
 	k.tube(THROAT, PackedVector3Array([Vector3(SLIT + 0.01, CROWN + 0.034, Z0), Vector3(SLIT + 0.01, CROWN + 0.034, Z1)]), 0.036, 10)
 	k.quad(THROAT, Vector3(SLIT - 0.02, CROWN + 0.03, Z0), Vector3(SLIT - 0.02, CROWN + 0.03, Z1), Vector3(SLIT - 0.02, TOP, Z1), Vector3(SLIT - 0.02, TOP, Z0), Vector3.LEFT)
-	k.flat("gl.frost", Cd.rect2(6.60, Z0, SLIT, Z1), TOP - 0.02, false)
+	k.flat("gl.sky", Cd.rect2(6.60, Z0, SLIT, Z1), TOP - 0.02, false)
 	for i in 13:
 		var zz := lerpf(Z0, Z1, (i + 1) / 14.0)
 		k.bx("iron", 6.60, TOP - 0.065, zz - 0.012, SLIT, TOP - 0.02, zz + 0.012, 0.0, "tew")

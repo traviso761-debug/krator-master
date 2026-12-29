@@ -140,7 +140,7 @@ static func _core(z: Node3D, k: Cd) -> void:
 	k.lathe("bron", PackedVector2Array([v2(EYE + 0.30, crown - 0.12), v2(EYE + 0.10, crown - 0.16), v2(EYE - 0.02, crown - 0.06), v2(EYE - 0.02, crown + 0.05)]), 48, 0.0, TAU, true)
 	k.lathe("sootw", PackedVector2Array([v2(EYE, crown), v2(EYE, 22.4)]), 48, 0.0, TAU, true)
 	k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 22.38, 0)))
-	k.plate("gl.frost", Cd.ring(48, EYE + 0.02), 0.0, {"pic": true})
+	k.plate("gl.sky", Cd.ring(48, EYE + 0.02), 0.0, {"pic": true})
 	k.pop()
 	z.area(Vector3(0, 22.2, 0), Vector3.DOWN, 1.7, 1.7, DAY, 1.3, 24.0, {"role": "day", "gi": 1.0, "fog": 0.5})
 	z.beam("Crown", Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), Vector3(0, crown, 0)), 1.9, 1.9, 13.0, 0.45, {"k": 0.020, "dust": 0.6})

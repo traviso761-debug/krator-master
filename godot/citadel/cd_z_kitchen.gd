@@ -49,6 +49,7 @@ static func build(z: Node3D) -> void:
 	_pans(z)
 	_trays(z)
 	_oven(z)
+	_porridge(z, z.k)
 	_hung(z)
 	Backs.build(z)
 	z.set_meta("start", [Vector3(-14.0, 0.05, AXIS + 2.4), -90.0])
@@ -406,7 +407,7 @@ static func _peel(k: Cd, j: int) -> String:
 			var w := wide * (0.35 + 0.65 * sin(PI * clampf(t * 0.94 + 0.03, 0.0, 1.0)))
 			row.append(Vector3(sin(a) * R, R * (1.0 - cos(a)) * 0.75 + 0.003 * absf(s - 1.0), w * (s - 1.0) * 0.5 + 0.010 * t * turn))
 		rows.append(row)
-	p.sheet(["food.onion2", "food.ricew", "food.squash", "food.leaf"][j], rows, false, 1.0, true)
+	p.sheet(["food.onion2", "food.ricew", "food.diced", "food.leaf"][j], rows, false, 1.0, true)
 	return nm
 
 
@@ -485,6 +486,40 @@ static func _three(z: Node3D, k: Cd) -> void:
 		k.put(_cauldron(k, r), Transform3D(Basis(Vector3.UP, 0.3 * j), Vector3(x, y, -0.10)))
 		k.tube("iron", PackedVector3Array([Vector3(x, y + r * 1.05, -0.10), Vector3(x, 2.92, -0.10)]), 0.012, 6)
 		Garden.steam(z, k.xf * Vector3(x, y + 0.05, -0.10), 0.20, {"n": 14, "size": 0.55, "up": 0.55, "a": 0.10, "life": 3.6})
+
+
+## the porridge, at the end of the long table: whoever has nothing else to do is given the ladle (tools/places.py 'fires', the sixth)
+const POT := Vector3(-9.97, 0.0, -7.4)
+static func _porridge(z: Node3D, k: Cd) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, 0.62), POT))
+	var gap := 0.42      # (half of the fire's mouth)
+	k.lathe("brk.s", PackedVector2Array([v2(0.375, 0.0), v2(0.365, 0.20), v2(0.345, 0.41)]), 30, -PI * 0.5 + gap, PI * 1.5 - gap)
+	k.lathe("burnt", PackedVector2Array([v2(0.225, 0.41), v2(0.235, 0.20), v2(0.245, 0.02)]), 30, -PI * 0.5 + gap, PI * 1.5 - gap)
+	k.lathe("brk.s", PackedVector2Array([v2(0.345, 0.41), v2(0.225, 0.41)]), 30, -PI * 0.5 + gap, PI * 1.5 - gap)
+	for s: float in [-1.0, 1.0]:      # its cheeks
+		var a := -PI * 0.5 + s * gap
+		var d := Vector3(cos(a), 0, sin(a))
+		k.face("burnt", PackedVector3Array([d * 0.245, d * 0.375, d * 0.345 + Vector3.UP * 0.41, d * 0.225 + Vector3.UP * 0.41]), Vector3(-sin(a), 0, cos(a)) * -s)
+	k.bx("brk.s", -0.185, 0.335, -0.375, 0.185, 0.415, -0.225, 0.008)
+	k.lathe("ash", PackedVector2Array([v2(0.26, 0.012), v2(0.14, 0.050), v2(0.0, 0.060)]), 14)
+	k.lathe("g.ember", PackedVector2Array([v2(0.150, 0.052), v2(0.090, 0.082), v2(0.0, 0.092)]), 9)
+	for j in 3:
+		var a := -PI * 0.5 + 0.30 * (j - 1)
+		k.tube("bark.o", PackedVector3Array([Vector3(cos(a) * 0.05, 0.075 + 0.012 * j, sin(a) * 0.05), Vector3(cos(a) * 0.30, 0.060, sin(a) * 0.30), Vector3(cos(a + 0.05) * (0.52 + 0.05 * j), 0.040, sin(a + 0.05) * (0.52 + 0.05 * j))]), [0.022, 0.028, 0.026], 7, true)
+	# the kettle: copper, black as far up as the fire goes
+	k.lathe("iron", PackedVector2Array([v2(0.0, 0.345), v2(0.16, 0.352), v2(0.255, 0.400), v2(0.300, 0.475)]), 32)
+	k.lathe("copp.k", PackedVector2Array([v2(0.300, 0.475), v2(0.318, 0.560), v2(0.310, 0.650), v2(0.300, 0.690), v2(0.326, 0.706), v2(0.326, 0.714), v2(0.296, 0.708), v2(0.292, 0.690)]), 32)
+	k.lathe("tin", PackedVector2Array([v2(0.292, 0.690), v2(0.302, 0.640), v2(0.304, 0.600)]), 32)
+	k.lathe("food.oats", PackedVector2Array([v2(0.304, 0.602), v2(0.18, 0.609), v2(0.0, 0.600)]), 24)
+	for s: float in [-1.0, 1.0]:
+		var l := PackedVector3Array()
+		for j in 9:
+			var a := PI * j / 8.0
+			l.append(Vector3(s * (0.312 + 0.052 * sin(a)), 0.640 + 0.012 * sin(a), cos(a) * 0.075))
+		k.tube("copp.k", l, 0.009, 6, true)
+	k.sol_cyl(Vector3.ZERO, 0.36, 0.71)
+	Garden.steam(z, k.xf * Vector3(0, 0.66, 0), 0.20, {"n": 12, "size": 0.50, "up": 0.50, "a": 0.09, "life": 3.4})
+	k.pop()
 
 
 static func _spit(z: Node3D, k: Cd) -> void:

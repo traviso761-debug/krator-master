@@ -282,7 +282,7 @@ static func _fire(z: Node3D) -> void:
 			k.skin("kash", -w * 0.5, w * 0.5, 0.05, H, [hole], 0.0)
 			var back: Array = []
 			for zz: float in [0.0, -0.16]:
-				back.append(Cd.up3(hole, zz))
+				back.append(Cd.up3(hole + PackedVector2Array([hole[0]]), zz))
 			k.sheet("brk.s", back, true, 1.0, true)
 			k.rule("brass", Cd.up3(Cd.grow(hole, 0.022, true), 0.004), Cd.up3(hole, 0.004), 1.0, true)
 		else:

@@ -26,14 +26,49 @@ float gn(vec2 p) {
 	vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
 	return mix(mix(dot(h2(i), f), dot(h2(i + vec2(1, 0)), f - vec2(1, 0)), u.x), mix(dot(h2(i + vec2(0, 1)), f - vec2(0, 1)), dot(h2(i + vec2(1, 1)), f - vec2(1, 1)), u.x), u.y);
 }
-float field(vec2 p, vec2 dir, float run) {
+// what light the ripples gather on the bed: seven waves cross; a point of the bed is looked up on the surface (two steps), and there the light is drawn together or spread by
+// the surface's own bend. 1 on the whole; where crests lean on it, up to five
+const vec4 WAVE[7] = vec4[7](vec4(0.955, 0.296, 2.9, 0.9), vec4(0.315, 0.949, 3.7, -1.1), vec4(-0.588, 0.809, 4.6, 1.3), vec4(-0.978, 0.208, 5.9, -1.5), vec4(0.707, -0.707, 7.3, 1.8), vec4(-0.407, -0.914, 9.1, 2.1), vec4(0.867, 0.498, 12.3, -2.6));
+const float BEND = 0.30;
+float gathered(vec2 q) {
+	q += 0.45 * vec2(gn(q * 0.31 + 3.1), gn(q * 0.31 + 17.7));      // (seven waves alone would be a woven pattern)
+	vec2 s = q;
+	for (int n = 0; n < 2; n++) {
+		vec2 g = vec2(0.0);
+		for (int i = 0; i < 7; i++) g += WAVE[i].xy * (BEND / WAVE[i].z) * sin(dot(WAVE[i].xy, s) * WAVE[i].z + WAVE[i].w * TIME);
+		s = q + g;
+	}
+	float a = 1.0, d = 1.0, b = 0.0;
+	for (int i = 0; i < 7; i++) {
+		float c = BEND * cos(dot(WAVE[i].xy, s) * WAVE[i].z + WAVE[i].w * TIME);
+		a -= c * WAVE[i].x * WAVE[i].x;
+		d -= c * WAVE[i].y * WAVE[i].y;
+		b -= c * WAVE[i].x * WAVE[i].y;
+	}
+	return 1.0 / max(abs(a * d - b * b), 0.20);
+}
+// the slope of the same seven waves, where one looks at them: their crests are what one sees run over a pool
+vec2 crest(vec2 q) {
+	q += 0.45 * vec2(gn(q * 0.31 + 3.1), gn(q * 0.31 + 17.7));
+	vec2 g = vec2(0.0);
+	for (int i = 0; i < 7; i++) g += WAVE[i].xy * cos(dot(WAVE[i].xy, q) * WAVE[i].z + WAVE[i].w * TIME);
+	return g * 0.46;
+}
+// how high the water stands. x: its long waves only, y: with the shorter on them
+vec2 field(vec2 p, vec2 dir, float run) {
 	float t = TIME;
 	vec2 a = vec2(dot(p, vec2(-dir.y, dir.x)), dot(p, dir));      // across, along
 	vec2 s = mix(vec2(1.0), vec2(1.7, 0.55), min(run, 1.0));      // (running water is drawn out)
 	vec2 q = a * scale * s;
 	float v = run * scale * s.y;
-	float h = gn(q - vec2(-0.06, v * 0.9) * t) + 0.5 * gn(q * 2.3 + 7.0 - vec2(0.10, v * 2.3) * t) + 0.25 * gn(q * 5.1 + 3.0 - vec2(-0.14, v * 5.1 * 1.1) * t);
-	return h + (1.0 - min(run, 1.0)) * 0.4 * gn(p.yx * scale * 1.3 + vec2(0.11, -0.07) * t);
+	float long_ = gn(q - vec2(-0.06, v * 0.9) * t) + (1.0 - min(run, 1.0)) * 0.4 * gn(p.yx * scale * 1.3 + vec2(0.11, -0.07) * t);
+	float mid = 0.5 * gn(q * 2.3 + 7.0 - vec2(0.10, v * 2.3) * t);
+	return vec2(long_ + 0.25 * mid, long_ + mid);
+}
+// ... and the small ones on their backs, a hand and a finger long: they break the light of the sky into sparks
+float small_(vec2 p, vec2 dir, float run) {
+	vec2 q = p * scale - dir * run * scale * TIME * 1.15;
+	return (0.35 + 0.65 * min(run, 1.0)) * (0.085 * gn(q * 10.7 + vec2(0.23, -0.31) * TIME) + 0.034 * gn(q.yx * 23.9 + vec2(-0.47, 0.38) * TIME));
 }
 
 void fragment() {
@@ -41,14 +76,30 @@ void fragment() {
 	vec2 dir = run > 0.001 ? flow / run : vec2(0.0, 1.0);
 	vec2 p = UV;
 	float e = 0.03;
-	float h = field(p, dir, run);
-	vec2 g = vec2(field(p + vec2(e, 0.0), dir, run) - h, field(p + vec2(0.0, e), dir, run) - h) / e;
+	vec2 h0 = field(p, dir, run);
+	vec2 hx = (field(p + vec2(e, 0.0), dir, run) - h0) / e;
+	vec2 hz = (field(p + vec2(0.0, e), dir, run) - h0) / e;
+	float h = h0.y;
+	vec2 g = vec2(hx.x, hz.x);      // (what lies on the bed is moved by the long waves only: by all of them a pattern would come apart into camouflage)
+	vec2 across = vec2(-dir.y, dir.x);
+	vec2 draw = mix(vec2(1.0), vec2(1.35, 0.70), min(run, 1.0));
+	float net = 2.4 + 1.1 * scale;      // (the meshes of the light on the bed are a hand to two hands wide)
+	vec2 lane = p - dir * run * TIME * 0.8;
+	lane = vec2(dot(lane, across), dot(lane, dir)) * draw * net;
 	float far = clamp(length(CAMERA_POSITION_WORLD - wp) / 70.0, 0.0, 1.0);
 	float blur = max(length(dFdx(p)), length(dFdy(p))) * scale;      // (ripples smaller than a dot of the picture are only a sheen and a mean white)
 	float fine = 1.0 - smoothstep(0.30, 1.10, blur);
-	NORMAL_MAP = vec3(clamp(0.5 - g * rip * (1.0 - 0.7 * far) * mix(0.12, 1.0, fine), 0.0, 1.0), 1.0);
+	float finest = 1.0 - smoothstep(0.010, 0.040, blur);
+	vec2 c = crest(lane) * draw;
+	vec2 gs = 0.55 * vec2(hx.y, hz.y) + 0.60 * scale * (across * c.x + dir * c.y);      // (the light of the sky breaks on all of them, and on the small ones)
+	if (finest > 0.0) {
+		float e2 = 0.006;
+		float s0 = small_(p, dir, run);
+		gs += finest * vec2(small_(p + vec2(e2, 0.0), dir, run) - s0, small_(p + vec2(0.0, e2), dir, run) - s0) / e2;
+	}
+	NORMAL_MAP = vec3(clamp(0.5 - gs * rip * (1.0 - 0.7 * far) * mix(0.12, 1.0, fine), 0.0, 1.0), 1.0);
 	NORMAL_MAP_DEPTH = 1.0;
-	vec2 b = p + g * rip * 0.9;
+	vec2 b = p + g * rip * 0.75;
 	if (depth > 0.0) {
 		vec3 r = refract(normalize(wp - CAMERA_POSITION_WORLD), vec3(0.0, 1.0, 0.0), 0.75);
 		b += r.xz / max(-r.y, 0.2) * depth + g * rip * depth;
@@ -59,11 +110,20 @@ void fragment() {
 		vec2 o = max(abs(b - 0.5) - 0.5, 0.0) * bed_size;
 		under = mix(under, vec3(0.006, 0.040, 0.075), smoothstep(0.0, 0.03, max(o.x, o.y)));
 	}
-	float c1 = gn(p * 3.1 + g * 0.25 + vec2(TIME * 0.31, -TIME * 0.23) - dir * run * TIME * 1.2);
-	float c2 = gn(p * 3.7 - g * 0.22 - vec2(TIME * 0.27, TIME * 0.19) - dir * run * TIME * 1.2);
-	float ca = pow(1.0 - min(1.0, abs(c1 + c2) * 1.9), 5.0);
-	under *= 0.55 + caustic * ca * 2.4 * clamp(dot(cd_sun, vec3(0.4)), 0.0, 1.0);
-	float white = foam > 0.0 ? smoothstep(0.62 - foam * 0.9, 0.95 - foam * 0.35, 0.5 + 0.7 * h + 0.25 * gn(p * vec2(14.0, 9.0) - dir * run * TIME * 9.0)) : 0.0;
+	if (caustic > 0.0) {
+		float lit = mix(1.0, gathered(lane), 1.0 - smoothstep(0.10, 0.42, blur * net / scale));
+		under *= 0.72 * (1.0 + caustic * 1.15 * clamp(dot(cd_sun, vec3(0.4)), 0.0, 1.0) * (lit - 1.0));
+	} else {
+		under *= 0.62;
+	}
+	under *= min(1.0, 0.92 / max(max(under.r, under.g), max(under.b, 1e-4)));      // (a white bed under gathered light is white, and no more)
+	float white = 0.0;
+	if (foam > 0.0) {      // broken water: close where it is thick, lace along its edges
+		white = smoothstep(0.62 - foam * 0.9, 0.95 - foam * 0.35, 0.5 + 0.7 * h + 0.25 * gn(p * vec2(14.0, 9.0) - dir * run * TIME * 9.0));
+		vec2 r = (p - dir * run * TIME) * 27.0;
+		float lace = 1.0 - smoothstep(0.02, 0.24, abs(gn(r) + 0.55 * gn(r * 2.1 + 5.3)));
+		white = mix(white, white * mix(lace, 1.0, smoothstep(0.45, 1.0, white)), 1.0 - smoothstep(0.004, 0.018, blur / scale));
+	}
 	white = mix(foam * 0.42, white, fine);
 	if (scales > 0.0) {
 		vec2 q = p / vec2(0.40, 0.29) + g * rip * 0.35;
@@ -78,7 +138,7 @@ void fragment() {
 		white = mix(white, 0.42 * scales, smoothstep(0.35, 0.9, far));
 	}
 	ALBEDO = mix(mix(body, under, see), vec3(0.78, 0.84, 0.84), white);
-	ROUGHNESS = mix(rough, 0.55, white);
+	ROUGHNESS = mix(rough + 0.05 * (1.0 - finest) * step(0.004, rip), 0.55, white);
 	SPECULAR = 0.26;      // (water gives back two parts in a hundred, looked at squarely)
 	METALLIC = 0.0;
 }
