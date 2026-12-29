@@ -14,7 +14,7 @@ var tile := TILE
 ## lp: [preset, how many kinds, least and greatest size, far, how far the last goes]
 const TREES := {
 	"wisteria": ["xa.wisteria", 2, 0.42, 0.58], "parrotia": ["xa.parrotia", 2, 0.50, 0.75, 1.0, 0.56], "flame": ["xa.flamecypress", 2, 0.42, 0.62], "lantern": ["xa.lanterntree", 2, 0.40, 0.60],
-	"willow": ["xa.frostwillow", 2, 0.40, 0.58, 1.0, 0.66], "willow.g": ["xa.frostwillow", 2, 0.40, 0.58, 1.0, 0.80, Vector3(0.185, 0.255, 0.085)], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
+	"willow": ["made:6.0:willow:whip.w", 2, 0.92, 1.06], "willow.g": ["made:8.0:willow", 2, 0.94, 1.05], "prismgum": ["xa.prismgum", 2, 0.42, 0.60], "amethyst": ["xa.amethystgiant", 1, 0.32, 0.46], "pompom": ["xa.pompomspire", 2, 0.42, 0.62],
 	"agate": ["xa.agatetree", 2, 0.42, 0.62], "topiary": ["xa.topiary", 2, 0.36, 0.52], "haze": ["xa.hazeblossom", 2, 0.45, 0.65, 1.0, 0.66], "redwood": ["xa.dawnredwood", 1, 0.50, 0.75, 1.0, 0.50],
 	"braid": ["xa.braidcloud", 2, 0.42, 0.60], "cacao": ["xa.cacao", 2, 0.60, 0.85], "arbutus": ["xa.arbutus", 2, 0.45, 0.65], "swirl": ["xa.swirlpine", 1, 0.45, 0.62],
 	"cherry": ["oi.cherry", 2, 0.55, 0.80, 1.0, 0.60], "maple": ["oi.maple", 2, 0.50, 0.72, 1.0, 0.54], "jade": ["oi.jade_bamboo", 2, 0.45, 0.62], "bell": ["oi.bellpod", 2, 0.45, 0.65],
@@ -37,6 +37,8 @@ const RIFT := {"lacecap": "lacecap_pagoda", "frill": "abyssal_frill_column", "ma
 ## card: [set, grid, form, height, width, n, {cells, tint, tint2, up, sway, back, sat}]. Forms: tuft (cards across one another), leaf (leaves out of a crown,
 ## bending over), pad (flat on the water), bloom (a flower that lies on the water, petals up), mat (low, on the ground), hang (down from an edge)
 const CARDS := {
+	"whip": ["art:lf_willow", Vector2(4, 1), "hang", 3.2, 0.42, 1, {"tint": Vector3(0.60, 0.76, 0.62), "tint2": Vector3(0.88, 0.96, 0.82), "back": 0.42, "up": 0.0, "sway": 0.13, "cut": 0.55}],      # (a willow's: `_willow`, tools/make_willow.py)
+	"whip.w": ["art:lf_willow", Vector2(4, 1), "hang", 3.2, 0.42, 1, {"tint": Vector3(1.50, 1.68, 1.70), "tint2": Vector3(1.90, 2.04, 2.08), "sat": 0.20, "back": 0.36, "up": 0.0, "sway": 0.13, "cut": 0.55}],      # (the same tree in silver: the Night Garden's, and the household's white bed)
 	"cyps": ["card.juniper", 3, "tuft", 0.46, 0.46, 1, {"cells": [1, 3, 5, 7], "tint": Vector3(0.165, 0.235, 0.150), "tint2": Vector3(0.270, 0.350, 0.205), "sat": 0.70, "back": 0.10, "up": 0.0, "sway": 0.012}],      # (a cypress's sprays)
 	"flag": ["card.flower.bluebell", 3, "tuft", 0.62, 0.55, 3, {}], "firelily": ["card.firelily", 3, "tuft", 0.78, 0.60, 3, {}], "saffron": ["card.crop.saffron", 3, "tuft", 0.24, 0.26, 3, {}],
 	"fireweed": ["card.fireweed", 3, "tuft", 1.05, 0.70, 3, {}], "spike": ["card.flowerspike", 3, "tuft", 0.80, 0.55, 3, {}], "lobelia": ["card.lobelia.lantern", 3, "tuft", 1.30, 0.80, 3, {}],
@@ -268,6 +270,13 @@ func hedge(k: RefCounted, a: Vector3, b: Vector3, w := 0.6, h := 0.8, key := "sp
 
 # ------------------------------------------------------------------ the kinds
 static func _tex(set_: String) -> Texture2D:
+	if set_.begins_with("art:"):      # (drawn here: godot/citadel/data/art)
+		var own := Image.load_from_file(ProjectSettings.globalize_path("res://citadel/data/art/" + set_.substr(4) + ".webp"))
+		if own == null:
+			push_error("citadel: no picture " + set_)
+			return null
+		own.generate_mipmaps()
+		return ImageTexture.create_from_image(own)
 	var root := ProjectSettings.globalize_path("res://").path_join("../core/materials/library").path_join(set_)
 	for f: String in ["albedo.png", "albedo.webp", "albedo.jpg"]:
 		var p := root.path_join(f)
@@ -296,7 +305,7 @@ static func _card_mat(key: String) -> ShaderMaterial:
 	m.set_shader_parameter("alb", _mats[tk])
 	m.set_shader_parameter("grid", c[1] if c[1] is Vector2 else Vector2(c[1], c[1]))
 	var form: String = c[2]
-	m.set_shader_parameter("pin", 2.0 if form == "hang" else (1.0 if form in ["tuft", "leaf"] else 0.0))
+	m.set_shader_parameter("pin", 3.0 if key.get_slice(".", 0) == "whip" else 2.0 if form == "hang" else (1.0 if form in ["tuft", "leaf"] else 0.0))
 	m.set_shader_parameter("sway", float(o.get("sway", 0.004 if form in ["pad", "bloom"] else 0.030 * float(c[3]))))
 	m.set_shader_parameter("back", float(o.get("back", 0.5)))
 	m.set_shader_parameter("up", float(o.get("up", 0.75 if form in ["tuft", "leaf"] else 0.25)))
@@ -306,7 +315,7 @@ static func _card_mat(key: String) -> ShaderMaterial:
 		dye = DYE[key.get_slice(".", 1)]
 	m.set_shader_parameter("tint", dye[0])
 	m.set_shader_parameter("tint2", dye[1])
-	for q: String in ["petal", "among", "leafy"]:
+	for q: String in ["petal", "among", "leafy", "cut"]:
 		if o.has(q):
 			m.set_shader_parameter(q, o[q])
 	var cells: Array = o.get("cells", [])
@@ -536,11 +545,154 @@ static func _cypress(H: float, seed_: int) -> Array:
 	return lods
 
 
-static func _mesh_of(V: PackedVector3Array, N: PackedVector3Array, U: PackedVector2Array, I: PackedInt32Array) -> ArrayMesh:
+## THE WILLOW BY THE WATER: a short trunk, heavy limbs that go up and bend over, boughs from them to both sides, and from the outer half of all that whips of leaves straight down.
+## They hang in curtains, with gaps between, so that one sees in to the limbs, and come to within a step of the ground. H: how tall. (The library has only the frost willow, whose
+## leaf is a fir's spray. The picture: tools/make_willow.py, four hangings of 3.2 m; a longer whip begins with a piece of the same one.) -> as `_cypress`
+static func _willow(H: float, seed_: int, whip := "whip") -> Array:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_
+	var R := 0.58 * H
+	var fork := Vector3(g.randf_range(-0.05, 0.05), 0.23, g.randf_range(-0.05, 0.05)) * H
+	var r0 := 0.036 * H
+	var ph := g.randf() * TAU
+	# [the line, how thick it begins, how thick it ends, from which share of it on it is hung with leaves]
+	var lines: Array = []
+	var over := func(from: Vector3, a: float, reach: float, top: float, fall: float, n: int) -> PackedVector3Array:      # (up, over and down again)
+		var o := Vector3(cos(a), 0, sin(a))
+		var side := Vector3(-o.z, 0, o.x) * reach * g.randf_range(-0.16, 0.16)
+		var l := PackedVector3Array()
+		for i in n + 1:
+			var t := float(i) / n
+			var up := 1.0 - pow(1.0 - minf(t / 0.62, 1.0), 2.0)
+			l.append(from + o * reach * pow(t, 0.92) + side * sin(t * PI) + Vector3.UP * ((top - from.y) * up - fall * pow(maxf(t - 0.62, 0.0) / 0.38, 1.7)))
+		return l
+	for i in 9:      # (six all round, and three steeper ones between them that make the crown)
+		var mid := i > 5
+		var a := ph + (TAU * i / 6.0 if not mid else TAU * (i - 6) / 3.0 + 0.5) + g.randf_range(-0.24, 0.24)
+		var far := g.randf_range(0.24, 0.42) if mid else g.randf_range(0.60, 0.80)
+		var top := H * (1.0 - 0.46 * far * far) * g.randf_range(0.95, 1.02)
+		var l: PackedVector3Array = over.call(fork - Vector3.UP * H * g.randf_range(0.02, 0.08), a, R * far, top, H * g.randf_range(0.06, 0.13), 12)
+		var thick := r0 * (0.52 if mid else g.randf_range(0.56, 0.72))
+		lines.append([l, thick, thick * 0.20, 0.34 if mid else 0.42])
+		for q in 6:
+			var t := (0.34 if mid else 0.40) + 0.115 * q
+			var k := int(t * 12.0)
+			var p := l[k].lerp(l[mini(k + 1, 12)], t * 12.0 - k)
+			var b := a + (1.0 if q % 2 == 0 else -1.0) * g.randf_range(0.55, 1.25)
+			lines.append([over.call(p, b, R * (g.randf_range(0.30, 0.46) if mid else g.randf_range(0.22, 0.38)), p.y + H * g.randf_range(0.01, 0.05), H * g.randf_range(0.05, 0.13), 6), thick * lerpf(0.52, 0.26, t), thick * 0.09, 0.16])
+	# every place a whip can hang from, by its length along the wood
+	var at: Array = []
+	var cum: Array = [0.0]
+	for e: Array in lines:
+		var l: PackedVector3Array = e[0]
+		for i in l.size() - 1:
+			if float(i) / (l.size() - 1) >= float(e[3]) - 0.01:
+				at.append([l[i], l[i + 1]])
+				cum.append(float(cum[-1]) + l[i].distance_to(l[i + 1]))
+	var lods: Array = []
+	for li in 3:
+		g.seed = seed_ + 100
+		var V := PackedVector3Array()
+		var N := PackedVector3Array()
+		var U := PackedVector2Array()
+		var C := PackedColorArray()
+		var I := PackedInt32Array()
+		var n := int([900, 430, 170][li] * pow(H / 8.0, 1.6))
+		var i := 0
+		for j in n:
+			var c := (j + g.randf()) / n * float(cum[-1])
+			while i < at.size() - 1 and float(cum[i + 1]) < c:
+				i += 1
+			var p := (at[i][0] as Vector3).lerp(at[i][1], clampf((c - float(cum[i])) / (float(cum[i + 1]) - float(cum[i])), 0.0, 1.0))
+			var a := atan2(p.z, p.x)
+			var out_ := Vector2(p.x, p.z).length()
+			var thick := 0.5 + 0.5 * sin(a * 5.0 + ph) * sin(a * 2.0 + ph * 1.7)      # (where a curtain is, and where a gap)
+			var luck := g.randf()
+			var yaw := g.randf_range(-1.15, 1.15)
+			var L := (p.y - H * (0.045 + 0.10 * (1.0 - thick) + 0.05 * g.randf())) * lerpf(0.55, 1.0, smoothstep(0.0, 0.7, g.randf())) * (0.62 if out_ < 0.35 * R else 1.0)
+			var crest := j % 4 == 0      # (one in four springs up first and makes the round of the crown)
+			if crest:
+				L = minf(L, g.randf_range(0.9, 1.7))
+			elif luck > 0.58 + 0.62 * thick:
+				continue
+			if L < 0.5:
+				continue
+			L = minf(L, 5.1)
+			var o := Vector3(cos(a), 0, sin(a))
+			var b: Vector3 = (Vector3(-o.z, 0, o.x) * cos(yaw) + o * sin(yaw)).normalized() * ([0.36, 0.58, 1.05][li] as float) * g.randf_range(0.40, 0.58)
+			var wave := g.randf() * TAU
+			var rise := g.randf_range(0.30, 0.62) if crest else 0.16
+			var throw_ := g.randf_range(0.34, 0.60) if crest else 0.24
+			var nn: Vector3 = (o * 0.90 + Vector3.UP * 0.34 + b.normalized() * g.randf_range(-0.3, 0.3)).normalized()
+			var shade := lerpf(0.52, 1.0, smoothstep(0.25, 0.95, out_ / R)) * g.randf_range(0.90, 1.06)
+			# in two pieces, if it is longer than the picture; a short one is the lower end of it
+			var first := maxf(L - 3.2, 0.0)
+			var pieces: Array = [[0.0, L, 1.0 - minf(L / 3.2, 1.0), 1.0]] if first < 0.05 else [[0.0, first, 0.03, 0.03 + first / 3.2], [first, L, 0.0, 1.0]]
+			for q: Array in pieces:
+				var long: float = q[1] - q[0]
+				var bow: bool = float(q[0]) == 0.0 and li < 2      # (where it bends over it needs more corners)
+				var m := maxi(1, ceili(long / ([0.62, 1.3, 2.6][li] as float))) + ([3, 2, 0][li] as int if bow else 0)
+				for s in m + 1:
+					var d: float = q[0] + long * (pow(float(s) / m, 1.7) if bow else float(s) / m)
+					var bend := 1.0 - exp(-d / (0.46 if crest else 0.34))
+					var w := p + o * (throw_ * bend + 0.035 * d) + Vector3.DOWN * (d - (rise + (0.30 if crest else 0.0)) * bend) + b * 0.22 * sin(wave + d * 1.9)
+					for e in 2:
+						V.append(w + b * (e * 2.0 - 1.0))
+						N.append((nn + b.normalized() * (0.62 * (e * 2.0 - 1.0) + 0.25 * sin(wave + d * 2.6))).normalized())      # (a bundle, not a ribbon)
+						U.append(Vector2(j + (0.012 if e == 0 else 0.988), lerpf(q[2], q[3], (d - float(q[0])) / long)))
+						C.append(Color(shade * lerpf(0.72, 1.0, minf(d / 1.2, 1.0)), d / maxf(L, 2.4), 1.0))
+					if s > 0:
+						var k := V.size() - 4
+						I.append_array(PackedInt32Array([k, k + 1, k + 2, k + 1, k + 3, k + 2]))
+		# the wood
+		var bV := PackedVector3Array()
+		var bN := PackedVector3Array()
+		var bU := PackedVector2Array()
+		var bI := PackedInt32Array()
+		var foot := PackedVector3Array([Vector3(0, -0.30, 0), Vector3(0, 0.05, 0), fork * 0.42 + Vector3(0.02, 0, 0.01) * H, fork * 0.80 + Vector3(0.008, 0, 0.004) * H, fork, fork + Vector3.UP * 0.045 * H])
+		for e: Array in [[foot, r0 * 1.75, r0 * 0.98, 0.0]] + lines:
+			if li > 0 and float(e[3]) == 0.16:
+				continue
+			var l: PackedVector3Array = e[0]
+			var sides: int = ([12, 8, 5] if float(e[3]) == 0.0 else [7, 5, 3])[li]
+			var lay := 1.0 if li < 2 else 2.0
+			var base := bV.size()
+			var gone := 0.0
+			var rows := 0
+			var x := Vector3.ZERO
+			for s in l.size():
+				if s > 0:
+					gone += l[s].distance_to(l[s - 1])
+				if li == 2 and s % 2 == 1 and s < l.size() - 1:
+					continue
+				var t := float(s) / (l.size() - 1)
+				var dir := (l[mini(s + 1, l.size() - 1)] - l[maxi(s - 1, 0)]).normalized()
+				x = (x if x != Vector3.ZERO else (Vector3.RIGHT if absf(dir.x) < 0.8 else Vector3.BACK))
+				x = (x - dir * x.dot(dir)).normalized()
+				var z := x.cross(dir)
+				var r: float = lerpf(e[1], e[2], pow(t, 0.7)) * lay if float(e[3]) > 0.0 else r0 * ([1.75, 1.36, 1.02, 1.0, 0.92, 0.20][s] as float)
+				for w in sides + 1:
+					var a := TAU * w / sides
+					var d := x * cos(a) + z * sin(a)
+					bV.append(l[s] + d * r * (1.0 + (0.10 * sin(a * 3.0 + ph) if float(e[3]) == 0.0 else 0.0)))
+					bN.append(d)
+					bU.append(Vector2(float(w) / sides * maxf(1.0, roundf(TAU * float(e[1]) / 0.7)), -gone / 0.9))
+				rows += 1
+			for s in rows - 1:
+				for w in sides:
+					var k := base + s * (sides + 1) + w
+					bI.append_array(PackedInt32Array([k, k + 1, k + sides + 1, k + 1, k + sides + 2, k + sides + 1]))
+		lods.append([[_mesh_of(V, N, U, I, C), _card_mat(whip), li < 2], [_mesh_of(bV, bN, bU, bI), _plain_mat("willow bark", Color(0.80, 0.74, 0.64), "bark.bark_willow_02") if whip == "whip" else _plain_mat("silver bark", Color(1.10, 1.10, 1.08), "bark.bark_willow_02"), li < 2]])
+	return lods
+
+
+static func _mesh_of(V: PackedVector3Array, N: PackedVector3Array, U: PackedVector2Array, I: PackedInt32Array, C := PackedColorArray()) -> ArrayMesh:
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = V
 	arr[Mesh.ARRAY_NORMAL] = N
+	if not C.is_empty():
+		arr[Mesh.ARRAY_COLOR] = C
 	if not U.is_empty():
 		arr[Mesh.ARRAY_TEX_UV] = U
 	arr[Mesh.ARRAY_INDEX] = I
@@ -605,7 +757,7 @@ static func species(key: String) -> Dictionary:
 	if TREES.has(key) and str(TREES[key][0]).begins_with("made:"):
 		var H := float(str(TREES[key][0]).get_slice(":", 1))
 		for j in int(TREES[key][1]):
-			(d["kinds"] as Array).append(_cypress(H, 71 + j * 13))
+			(d["kinds"] as Array).append(_willow(H, 71 + j * 13, str(TREES[key][0]).get_slice(":", 3) if str(TREES[key][0]).get_slice_count(":") > 3 else "whip") if str(TREES[key][0]).contains(":willow") else _cypress(H, 71 + j * 13))
 		d["h"] = H
 		d["far"] = [24.0, 80.0, 460.0]
 	elif TREES.has(key):

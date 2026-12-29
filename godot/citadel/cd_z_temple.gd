@@ -17,7 +17,6 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Homes := preload("res://citadel/cd_yard_rooms.gd")
-const Shed := preload("res://citadel/cd_yard_shed.gd")
 const House := preload("res://citadel/cd_house.gd")
 const Works := preload("res://citadel/cd_temple_works.gd")      # what the wheels do besides
 const Cells := preload("res://citadel/cd_temple_cells.gd")

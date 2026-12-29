@@ -3,7 +3,6 @@ extends RefCounted
 ## each side the iwan's own front, a portal of brick and tile. The one on the garden is the night's: under its lapis dome there is silver. The one on the street is the day's.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
-const Parts := preload("res://citadel/cd_parts.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Company := preload("res://citadel/cd_court_company.gd")

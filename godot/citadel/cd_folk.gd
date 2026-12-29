@@ -10,6 +10,7 @@ const DIR := "res://citadel/data/folk/"
 const NEAR := [7.5, 24.0, 130.0]               # how far the finest cut is drawn, the middle one, the coarse one
 const SHADOW := 40.0
 const PEOPLE := 368
+const SKULL := {"m": -0.0346, "f": -0.0401, "s": -0.0346, "c": -0.0420}      # where the axis of the skull stands, in the pose a body was made in
 const BLEND := 0.35                               # seconds one takes to go over into another movement
 
 static var J := {}
@@ -95,6 +96,15 @@ func material(b: String) -> ShaderMaterial:
 		y.append(Vector4(q[0], q[1], q[2], q[3]))
 	y.resize(18)
 	m.set_shader_parameter("eyes", y)
+	# (from where the bones of a face are told apart: how high the eyes are, how far from the middle, the skull's axis)
+	var g3 := Vector3.ZERO
+	var many := 0.0
+	for q: Vector4 in y:
+		if q.y > 0.5:
+			g3 += Vector3(absf(q.x), q.y, 0.0)
+			many += 1.0
+	if many > 0.0:
+		m.set_shader_parameter("gaze", Vector3(g3.y / many, g3.x / many, SKULL.get(b, 0.0)))
 	m.set_shader_parameter("people", rows)
 	_mat[b] = m
 	return m

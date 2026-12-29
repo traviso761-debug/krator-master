@@ -12,7 +12,7 @@ const BARE := {
 	"waiting": "leaves shadow juice shoot panes tiles spoons carpet robes measure",
 	"feast": "floor horns tracks green feathers",
 	"spine": "window crossing river tiles town woman sea dark",
-	"wheel": "water mirrors body",
+	"wheel": "water mirrors body round suns hand",
 	"sultan": "ring stars year felt mirrors bay bay.seat",
 	"divan": "floor eye",
 	"cups": "halves box",
@@ -21,7 +21,7 @@ const BARE := {
 	"kitchen": "line black brook shards",
 	"under": "walls stone pipes wash.men wash.women end hall.table hall.foot hall.seat.# linen.lines lamps.bench lamps.thousand lamps.one",
 	"way": "wide six six2 hands masons blank rope missing slide @Lay@a@hand@on@the@wall",
-	"dome": "rings gores mirror lattice orders stair behind couch servery",
+	"dome": "rings pupil gores mirror lattice orders stair behind couch servery",
 	"ice": "stair eclipse",
 	"harem": "court.white lodge.track golden.worn school.holes school.posts valide.ring valide.tent night.floor night.line first.room second.room vision.walls vision.arches winter.water winter.drops winter.leaf winter.ways winter.reeds",
 	"sea": "fall staff line queen columns lamps",
@@ -83,6 +83,10 @@ const H := {
 	},
 	"feast": {
 		"columns": {"like": "part pillar_", "r": 4.0},
+	},
+	"wheel": {
+		"cartoon": {"box": [10.32, 0.74, -20.86, 10.94, 0.90, -17.74]},      # (the drawing and what holds it down, not the trestles)
+		"bench": {"box": [19.48, 0.0, -15.18, 19.92, 0.48, -13.52]},
 	},
 	"sultan": {
 		"turbans": {"like": "part turban_", "r": 1.8},

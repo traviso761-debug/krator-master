@@ -5,7 +5,6 @@ extends RefCounted
 ## to a lid of the same leather. Plum, going to indigo overhead; saffron; raw wood. Axes: the Wheel House's own.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
-const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
 const Regalia := preload("res://citadel/cd_regalia.gd")

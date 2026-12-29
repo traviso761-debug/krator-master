@@ -7,7 +7,6 @@ extends RefCounted
 ##   the racks          two hundred of them on edge, a hand's breadth of air between any two
 ## The floor never dries (cd_wet.gdshader)
 const Cd := preload("res://citadel/cd_kit.gd")
-const Craft := preload("res://citadel/cd_craft.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Old := preload("res://citadel/cd_old.gd")

@@ -3,10 +3,8 @@ extends RefCounted
 ## lake a hundred and seventy metres below, the Alph on its way there past the east wall, the town on its slopes (cd_town.gd: every lot in its place), the mountains
 ## over the water as the scale model has them. In the open world all this is there already, and the mount leaves this file out.
 const Cd := preload("res://citadel/cd_kit.gd")
-const Sets := preload("res://citadel/cd_sets.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
-const Flow := preload("res://citadel/cd_flow.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Town := preload("res://citadel/cd_town.gd")
 const Place := preload("res://citadel/cd_place.gd")
@@ -69,9 +67,7 @@ static func build(z: Node3D) -> void:
 	var col := func(x: float, zz: float) -> Color:
 		var b := Town.green(x, zz)
 		var g := Town.lived(lived, x, zz) * (1.0 - b)
-		# (where the hill is too steep to walk on, it is planted, houses or no houses)
-		var st := v2(Ground.town(x + 3, zz) - Ground.town(x - 3, zz), Ground.town(x, zz + 3) - Ground.town(x, zz - 3)).length() / 6.0
-		return Color(0.0, g, _sown(x, zz) * lerpf(1.0 - minf(1.0, g * 2.2), 1.0, smoothstep(0.26, 0.44, st)) * (1.0 - b), 1.0 - b)
+		return Color(0.0, g, _tilth(x, zz, g) * (1.0 - b), 1.0 - b)
 	var fine_: Callable = func(x: float, zz: float) -> Vector3: return _cliff(x, zz)
 	add(z, "Bluff", Ground.patch(FINE.position.x, FINE.position.y, FINE.end.x, FINE.end.y, 1.0, [FORE, WALLS], fine_, col), stuff())
 	add(z, "Lower", Ground.patch(LOW.position.x, LOW.position.y, LOW.end.x, LOW.end.y, 1.0, [], fine_, col), stuff())
@@ -90,6 +86,7 @@ static func build(z: Node3D) -> void:
 	Steps.draw(z, k)
 	White.draw(z, k)
 	_kerbs(k)
+	_balks(k)
 	var got := Town.build(z)
 	_trees(z)
 	_standards(z, k)
@@ -101,8 +98,16 @@ static func build(z: Node3D) -> void:
 
 
 ## where the hill is terraced and sown: as far from the houses as one cares to carry a basket, and where it is not a cliff
+## ... and how much of that the houses leave (g: how trodden it is): where the hill is too steep to walk on, it is planted, houses or no houses
+static func _tilth(x: float, zz: float, g: float) -> float:
+	var st := v2(Ground.town(x + 3, zz) - Ground.town(x - 3, zz), Ground.town(x, zz + 3) - Ground.town(x, zz - 3)).length() / 6.0
+	return _sown(x, zz) * lerpf(1.0 - minf(1.0, g * 2.2), 1.0, smoothstep(0.26, 0.44, st)) * smoothstep(8.9, 12.1, v2(x, zz + 174.0).length())
+
+
 static func _sown(x: float, z: float) -> float:
 	if WALLS.grow(26.0).has_point(v2(x, z)) or absf(x) < 9.0 and z > -110.0 and z < 10.0 or Place.on_steps(x, z) or Andenes.held(x, z) or White.over(x, z):
+		return 0.0
+	if v2(x, z + 174.0).length() < 10.5:      # (round the basin over the White Water everybody walks who comes for a drink)
 		return 0.0
 	if x > Andenes.WEST and x < Andenes.EAST and z < -16.0 and z > -238.0 and not (z < -94.0 and z > -175.0):      # (between the terraced banks run the lanes: trodden, and grass where nobody treads)
 		return 0.0
@@ -474,6 +479,71 @@ static func _kerbs(k: Cd) -> int:
 				k.quad("cu.#8a8073", at.call(a + s * e, -0.25), at.call(b + s * e, -0.25), at.call(b + s * e, H), at.call(a + s * e, H), Vector3(s.x * e, 0, s.y * e))
 			k.quad("cu.#8a8073", at.call(a - s, H), at.call(b - s, H), at.call(b + s, H), at.call(a + s, H), Vector3.UP)
 			n += 1
+	return n
+
+
+## where a field near the road ends and a yard begins: the stones that were picked out of the one, laid along the other. Somebody has set each of them down by hand, and the
+## children have carried a few of them off
+static func _balks(k: Cd) -> int:
+	const REACH := Rect2(-96, -192, 192, 100)
+	const STEP := 2.0
+	for j in 4:
+		var p := k.piece("fieldstone_%d" % j, 90.0)
+		var ns := FastNoiseLite.new()
+		ns.seed = 70 + j
+		ns.frequency = 0.9
+		var rows: Array = []
+		for r in 6:
+			var a := -0.50 + (PI * 0.5 + 0.50) * r / 5.0
+			var row := PackedVector3Array()
+			for c in 11:
+				var b := TAU * c / 10.0
+				var d := Vector3(cos(b) * cos(a), sin(a), sin(b) * cos(a))
+				var out := 1.0 + 0.55 * ns.get_noise_3dv(d * 1.4 + Vector3(j * 3.0, 0, 0))
+				row.append(Vector3(d.x * 0.29, d.y * 0.17, d.z * 0.19) * out)
+			rows.append(row)
+		p.sheet("boul", rows, true, -1.0)
+	var lived := Town.cover()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9107
+	var f := func(p: Vector2) -> float:
+		var b := Town.green(p.x, p.y)
+		return _tilth(p.x, p.y, Town.lived(lived, p.x, p.y) * (1.0 - b)) * (1.0 - b) - 0.43
+	var nx := int(REACH.size.x / STEP)
+	var nz := int(REACH.size.y / STEP)
+	var v := PackedFloat32Array()
+	for j in nz + 1:
+		for i in nx + 1:
+			v.append(f.call(REACH.position + Vector2(i, j) * STEP))
+	var n := 0
+	for i in nx:
+		for j in nz:
+			var o := REACH.position + Vector2(i, j) * STEP
+			var c: Array = [o, o + Vector2(STEP, 0), o + Vector2(STEP, STEP), o + Vector2(0, STEP)]
+			var at: Array = [j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i]
+			var cut: Array = []
+			for e in 4:
+				var a := v[at[e]]
+				var b := v[at[(e + 1) % 4]]
+				if (a > 0.0) != (b > 0.0):
+					cut.append((c[e] as Vector2).lerp(c[(e + 1) % 4], a / (a - b)))
+			if cut.size() != 2:
+				continue
+			var p0: Vector2 = cut[0]
+			var p1: Vector2 = cut[1]
+			var m := (p0 + p1) * 0.5
+			if Town.lived(lived, m.x, m.y) < 0.06 and m.y > -171.0 and m.y < -97.0 or Town.green(m.x, m.y) > 0.2 or Place.taken(m.x, m.y, 1.0, 1.0, 0.0) or Town.on_way(p0.x, p0.y) or Town.on_way(p1.x, p1.y):
+				continue
+			var long := p0.distance_to(p1)
+			var way := (p1 - p0).normalized()
+			var s := rng.randf_range(0.0, 0.3)
+			while s < long:
+				var big := rng.randf_range(0.62, 1.15)
+				if rng.randf() < 0.93:
+					var q := p0 + way * s + way.orthogonal() * rng.randf_range(-0.09, 0.09)
+					k.put("fieldstone_%d" % (rng.randi() % 4), Transform3D(Basis(Vector3.UP, atan2(-way.y, way.x) + rng.randf_range(-0.45, 0.45)).scaled(Vector3(big, big * rng.randf_range(0.8, 1.25), big)), Vector3(q.x, Ground.town(q.x, q.y) - 0.01, q.y)))
+					n += 1
+				s += 0.50 * big + rng.randf_range(0.0, 0.10)
 	return n
 
 

@@ -12,10 +12,7 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
-const Garden := preload("res://citadel/cd_garden.gd")
 const Life := preload("res://citadel/cd_life.gd")
-const Land := preload("res://citadel/cd_z_land.gd")
-const Flow := preload("res://citadel/cd_flow.gd")
 const Twin := preload("res://citadel/cd_twin.gd")
 const Old := preload("res://citadel/cd_old.gd")
 const Water := preload("res://citadel/cd_water.gd")
@@ -365,7 +362,13 @@ static func _cypresses(z: Node3D) -> void:
 		G.bed([FOND[j]], Cd.ring(24, skirt(j), v2(TREES[j], ROW)), BANK, 0.17 if cup else 0.27, {"s": 0.46 if cup else 0.85, "keep": func(x: float, w: float) -> bool: return v2(x, w).distance_to(v2(TREES[j], ROW)) < near})
 	# along the far edge of the water, yellow pots: one sees each of them twice
 	var pot := k.piece("yellowpot", 90.0)
-	pot.lathe("gz.#d39a16", PackedVector2Array([v2(0.0, 0.0), v2(0.15, 0.0), v2(0.17, 0.03), v2(0.25, 0.30), v2(0.24, 0.40), v2(0.29, 0.43), v2(0.29, 0.48), v2(0.25, 0.49), v2(0.24, 0.45), v2(0.0, 0.44)]), 28)
+	# (painted round in blue as the coast's jars are, and then dipped in yellow down to the foot, which is bare clay)
+	pot.lathe("ta.#7d5240", PackedVector2Array([v2(0.0, 0.0), v2(0.148, 0.0), v2(0.158, 0.010), v2(0.150, 0.044), v2(0.164, 0.062)]), 32)
+	var from := pot.buf("ja.y").u.size()
+	Parts.turn(pot, "ja.y", [[0.164, 0.062], [0.206, 0.140], [0.250, 0.245], [0.266, 0.315], [0.254, 0.378], [0.232, 0.408]], 40)
+	Parts._wrap(pot, "ja.y", from, 0.266)
+	pot.lathe("gz.#7a4f17", PackedVector2Array([v2(0.232, 0.408), v2(0.240, 0.418), v2(0.234, 0.430), v2(0.256, 0.448), v2(0.272, 0.466), v2(0.272, 0.482), v2(0.256, 0.490), v2(0.240, 0.476), v2(0.232, 0.440)]), 40)
+	pot.lathe("soil.k", PackedVector2Array([v2(0.234, 0.446), v2(0.12, 0.452), v2(0.0, 0.450)]), 24)
 	for j in 30:
 		var x := -END + 2.2 + 4.05 * j
 		if x > END - 1.0 or x > WEST - 0.8 and x < EAST + 0.8 or absf(x - HOLE) < 3.4:

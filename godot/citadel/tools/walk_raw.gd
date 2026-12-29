@@ -3,7 +3,6 @@ extends SceneTree
 ## tests/citadel_walk_test.gd does it (tools/floors.gd); then every cell one can stand on, which cells one goes to from it, the passages the coarse grid does not go
 ## through, whatever is solid, the things and the seats, the beds, the pieces of furniture. Nothing of this is kept in the repository but what make_walk.py makes of it.
 ##   python3 tools/harness.py lock --lane auto --stall 240 --desc "floors" -- godot --headless --path godot -s res://citadel/tools/walk_raw.gd -- --no-gi --out=<folder>
-const Plan := preload("res://citadel/cd_plan.gd")
 const Floors := preload("res://citadel/tools/floors.gd")
 const START := Vector3(0.0, -1.4, -4.0)
 

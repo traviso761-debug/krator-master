@@ -6,9 +6,7 @@ extends RefCounted
 ## Axes: the great court's (cd_z_court.gd): the room's box is x -68..-59, z 13.4..23.4, the floor y 0, the sea at -8. `out` draws what stands over its roof (the world's axes, for
 ## cd_shell_court.gd). The strip itself is a shader's (cd_tide.gdshader); `lap` says how far along it a place is.
 const Cd := preload("res://citadel/cd_kit.gd")
-const Sets := preload("res://citadel/cd_sets.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
-const Parts := preload("res://citadel/cd_parts.gd")
 const House := preload("res://citadel/cd_house.gd")
 const Stores := preload("res://citadel/cd_under_stores.gd")
 const Small := preload("res://citadel/cd_vizier_ledgers.gd")

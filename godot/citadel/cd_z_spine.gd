@@ -6,8 +6,6 @@ extends RefCounted
 ## At the garden end is a window of alabaster; at the other somebody has left the door open on the Chasm, and the lamps there burn by day. Axes: the zone's own (0, 4.5, 165.5).
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
-const Parts := preload("res://citadel/cd_parts.gd")
-const Sets := preload("res://citadel/cd_sets.gd")
 const Alph := preload("res://citadel/cd_alph.gd")
 ## the lime of the doorways: how far along, and the colour
 const TONE := [[0.0, "c0b498"], [0.16, "a3a694"], [0.33, "82888c"], [0.50, "665a70"], [0.65, "4c3a54"], [0.80, "34263a"], [0.92, "221826"], [1.0, "171118"]]

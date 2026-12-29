@@ -8,7 +8,6 @@ extends RefCounted
 ##   It stands on the town's own ground and nowhere cuts into it (the open world's lies under it as it is); half way up, where the town's terrace runs by at the height of a landing,
 ## a path goes over to it on either side. World axes. n: the storeys, 0 the uppermost; d: metres off the axis; s: -1 west, 1 east.
 const Cd := preload("res://citadel/cd_kit.gd")
-const Sets := preload("res://citadel/cd_sets.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
@@ -43,7 +42,7 @@ const HUES := [
 	{"tile": "sx.#1d5236", "gz": "gz.#184a30", "lime": "pt.#42684f", "boon": ["boon.gr", "boon.gr", "boon.wh"]},
 	{"tile": "leafg.v", "gz": "gz.#7d5c1c", "lime": "pt.#96794a", "boon": ["boon.go", "boon.go", "boon.sf"]},
 	{"tile": "sx.#8f5520", "gz": "gz.#7c471a", "lime": "pt.#935f3c", "boon": ["boon.sf", "boon.sf", "boon.go"]},
-	{"tile": "sx.#74201f", "gz": "gz.#651b1c", "lime": "pt.#7a3a33", "boon": ["boon.cr", "boon.cr", "boon.sf"]},
+	{"tile": "sx.#74201f", "gz": "gz.#651b1c", "lime": "pt.#70434b", "boon": ["boon.cr", "boon.cr", "boon.sf"]},
 ]
 
 

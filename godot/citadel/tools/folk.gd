@@ -1,9 +1,13 @@
 extends SceneTree
 ## the people in a plain studio, to be looked at:
-##   -s res://citadel/tools/folk.gd -- <out.png> <cols> <cell w> <cell h> <full|face|bust|legs|side|back|nape|low> <who>[:<movement>[@seconds]] ...
+##   -s res://citadel/tools/folk.gd -- <out.png> <cols> <cell w> <cell h> <full|face|jaw|ear|bust|legs|side|back|nape|low> <who>[:<movement>[@seconds]] ...
+## with BY_SLOT=1 in the environment every layer in a flat colour of its own (skin rose, shirt green, under it black-brown, robe blue, trim yellow, coat grey, fur white, edge
+##   orange, mantle violet, lining cyan), to see which of them it is that comes through where it should not
 ## who: a kind of cd_folk_looks.gd (its number after a dot: cook.3), or "<kind>.<n>/<level>" for a coarser cut; a third part, ":apron+work", draws these pieces alone
 const Folk := preload("res://citadel/cd_folk.gd")
 const Looks := preload("res://citadel/cd_folk_looks.gd")
+const PLAIN := {"skin": "e89a8c", "face": "e89a8c", "shirt": "2fa84a", "under": "3a1a10", "robe": "2a50c8", "trim": "f2d21e", "coat": "808890", "fur": "f4f4f4", "edge": "f0761c",
+	"mantle": "8a3cc0", "lining": "28c4d8", "sash": "c02878", "apron": "b8e060", "veil": "d0b0f0"}
 var a: PackedStringArray
 var out: Image
 var vp: SubViewport
@@ -66,6 +70,9 @@ func _one(i: int) -> void:
 	var g := k[0].rsplit(".", true, 1)      # (a kind may have a dot of its own: maid.grey.2)
 	var counted := g.size() > 1 and g[1].is_valid_int()
 	var look: Dictionary = Looks.look(g[0] if counted else k[0], int(g[1]) if counted else 0)
+	if OS.get_environment("BY_SLOT") != "":
+		for s: String in PLAIN:
+			(look["dye"] as Dictionary)[s] = [Color(PLAIN[s]).srgb_to_linear(), "plain", 0.0]
 	var m: String = q[1] if q.size() > 1 else str(look.get("does", "stand"))
 	var at := 0.4
 	if m.contains("@"):
@@ -87,6 +94,18 @@ func _one(i: int) -> void:
 			cam.look_at_from_position(Vector3(0.55, 1.66, 1.35), Vector3(0, 1.60 if not look["b"] in ["f", "c"] else 1.47, 0.02))
 			if look["b"] == "c":
 				cam.look_at_from_position(Vector3(0.55, 1.60, 1.35) * float(look["size"]), Vector3(0, 1.51, 0.02) * float(look["size"]))
+		"jaw":
+			cam.fov = 17
+			cam.look_at_from_position(Vector3(0.60, 1.30, 1.25) - Vector3(0, 0.0 if not look["b"] in ["f", "c"] else 0.13, 0), Vector3(0, 1.55 if not look["b"] in ["f", "c"] else 1.42, 0.02))
+		"ear":
+			cam.fov = 17
+			cam.look_at_from_position(Vector3(1.45, 1.62, 0.10) - Vector3(0, 0.0 if not look["b"] in ["f", "c"] else 0.13, 0), Vector3(0, 1.57 if not look["b"] in ["f", "c"] else 1.44, 0.02))
+		"throat":      # (the collar alone)
+			cam.fov = 9
+			cam.look_at_from_position(Vector3(0.62, 1.72, 1.30) - Vector3(0, 0.0 if not look["b"] in ["f", "c"] else 0.19, 0), Vector3(0.02, 1.55 if not look["b"] in ["f", "c"] else 1.36, 0.02))
+		"mouth":
+			cam.fov = 6
+			cam.look_at_from_position(Vector3(0.35, 1.66, 1.40) - Vector3(0, 0.0 if not look["b"] in ["f", "c"] else 0.19, 0), Vector3(0, 1.70 if not look["b"] in ["f", "c"] else 1.475, 0.06))
 		"bust":
 			cam.fov = 24
 			cam.look_at_from_position(Vector3(0.7, 1.55, 2.3), Vector3(0, 1.32 if not look["b"] in ["f", "c"] else 1.18, 0.02))
@@ -96,6 +115,9 @@ func _one(i: int) -> void:
 		"side":
 			cam.fov = 27
 			cam.look_at_from_position(Vector3(4.4, 1.35, 0.7), Vector3(0, 0.98 * low, 0))
+		"right":      # (from the other side: where a shawl goes through under the arm)
+			cam.fov = 24
+			cam.look_at_from_position(Vector3(-1.5, 1.50, 1.9), Vector3(0, 1.24 if not look["b"] in ["f", "c"] else 1.10, 0.02))
 		"back":
 			cam.fov = 27
 			cam.look_at_from_position(Vector3(-1.4, 1.35, -4.2), Vector3(0, 0.98 * low, 0))

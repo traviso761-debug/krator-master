@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 // LEAVES AND FLOWERS ON CARDS, as godot/sanctum/shaders/sn_leaf.gdshader, for a house that loves red: each card's own cell by its number, two tints
-// between which it takes its own. pin: 0 the whole card moves, 1 rooted at its foot, 2 hung from its head. up: lit as the bed it grows in is.
+// between which it takes its own. pin: 0 the whole card moves, 1 rooted at its foot, 2 hung from its head, 3 as its green says (a whip of several lengths of the picture). up: lit as the bed it grows in is.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec2 grid = vec2(1.0, 1.0);
 uniform vec3 tint = vec3(1.0);
@@ -24,7 +24,7 @@ void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 o = MODEL_MATRIX[3].xyz;
 	own = h1(floor(UV.x) + floor(o.x * 7.0) + floor(o.z * 13.0));
-	float k = pin > 1.5 ? UV.y * UV.y : (pin > 0.5 ? (1.0 - UV.y) * (1.0 - UV.y) : 1.0);
+	float k = pin > 2.5 ? COLOR.g * COLOR.g : pin > 1.5 ? UV.y * UV.y : (pin > 0.5 ? (1.0 - UV.y) * (1.0 - UV.y) : 1.0);
 	float ph = w.x * 0.7 + w.z * 0.9 + w.y * 0.35;
 	VERTEX += vec3(sin(TIME * 1.1 + ph), 0.35 * sin(TIME * 1.7 + ph * 1.7), cos(TIME * 0.9 + ph * 1.3)) * sway * k;
 	NORMAL = normalize(mix(NORMAL, vec3(0.0, 1.0, 0.0), up));

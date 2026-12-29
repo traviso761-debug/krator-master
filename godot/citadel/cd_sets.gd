@@ -586,27 +586,6 @@ static func boots(k: Cd, hue := "cr") -> String:
 	return nm
 
 
-## a water pipe: a glass belly, a turned stem, a bowl of coals, a hose in cloth
-static func qalian(k: Cd, glass := "gz.tq", hue := "cr") -> String:
-	var nm := "qalian_%s_%s" % [glass, hue]
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm)
-	p.lathe("gilt", PackedVector2Array([v2(0.0, 0.0), v2(0.13, 0.0), v2(0.135, 0.02), v2(0.10, 0.035)]), 24)
-	p.lathe(glass, PackedVector2Array([v2(0.10, 0.035), v2(0.145, 0.10), v2(0.15, 0.16), v2(0.11, 0.24), v2(0.045, 0.30), v2(0.036, 0.36)]), 28)
-	p.lathe("gilt", PackedVector2Array([v2(0.036, 0.36), v2(0.052, 0.375), v2(0.036, 0.39), v2(0.022, 0.42), v2(0.034, 0.46), v2(0.018, 0.50), v2(0.018, 0.60), v2(0.036, 0.63), v2(0.018, 0.66), v2(0.03, 0.72), v2(0.062, 0.76), v2(0.070, 0.79), v2(0.060, 0.79), v2(0.040, 0.765)]), 20)
-	p.lathe("g.ember", PackedVector2Array([v2(0.055, 0.782), v2(0.03, 0.80), v2(0.0, 0.803)]), 14)
-	p.tube("sk." + hue, Cd.bend(PackedVector3Array([Vector3(0.03, 0.42, 0.0), Vector3(0.20, 0.50, 0.04), Vector3(0.34, 0.20, 0.12), Vector3(0.30, 0.016, 0.28), Vector3(0.05, 0.016, 0.34), Vector3(-0.14, 0.016, 0.24), Vector3(-0.10, 0.016, 0.16)]), 0.09, 5), 0.012, 8)
-	return nm
-
-
-## a mat of cloths lying in a wheel round a place: n of them, each w by l, from r0 out
-static func wheel_of_rugs(z: Node3D, r: Dictionary, keys: Array, n: int, x: float, z_: float, r0: float, w: float, l: float, edges: Array, a0 := 0.0) -> void:
-	for j in n:
-		var a := a0 + TAU * j / n
-		carpet(z, r, str(keys[j % keys.size()]), w, l, x + sin(a) * (r0 + l * 0.5), z_ + cos(a) * (r0 + l * 0.5), rad_to_deg(a), str(edges[j % edges.size()]), 0.004 * (j % 2))
-
-
 ## a stair down round a square well: S its side, w the flights', c its middle, y the floor it leaves. n flights of `drop`, clockwise as one looks down, from the
 ## corner (-x, -z) toward +x; landings in the corners, four posts from top to bottom, a rail toward the shaft. Returns the hole to cut in the floor above
 static func square_stair(z: Node3D, c: Vector2, y: float, S: float, w: float, n: int, drop: float, o := {}) -> PackedVector2Array:

@@ -8,7 +8,6 @@ extends RefCounted
 ## Axes: the household's own (cd_z_harem.gd), set down at AT; what Shell draws is given in the citadel's (`box`, `up`).
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
-const Parts := preload("res://citadel/cd_parts.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Shell := preload("res://citadel/cd_shell.gd")

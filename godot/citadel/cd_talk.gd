@@ -125,6 +125,8 @@ const SAY := {
 		["", "“My teacher made one mistake in forty years,” {he} says. “It is in the red ones. There is a village of that name now.”"],
 	],
 	"binder": [
+		["@wheel.maps.mend", "“I paint it in every spring,” {he} says, “and by the autumn somebody has shown somebody where their mother lives.”"],
+		["@wheel.maps.mend", "“The hills are ground hills,” {he} says. “I have only to see that each of them goes back to about the right height.”"],
 		["@divan.bind", "“They all break at the same page,” {he} says. “I do not look. I mend it there, and turn over.”"],
 		["@divan.bind", "“That one was here in the spring,” {he} says of the one in the frame, “and the spring before.”"],
 		["", "“Paste is flour and water. The mice are readers too.”"],
@@ -613,6 +615,7 @@ const SAY := {
 		["", "“I had a shop in Gihon,” {he} says. “Lamps. It was going well.”"],
 	],
 	"astronomer": [
+		["@wheel.maps.look", "“At nine and at ten it is behind the giant, and they have put it in all the same,” {he} says. “Whoever that was should have been given more to do.”"],
 		["@dome", "“It is the right number of stars,” {he} says, with {his} head back, “and two of them are in the wrong place. I have been coming every week to make sure.”"],
 		["h18-6", "“In a little while it comes over that branch,” {he} says. “I was asked whether it can be mended. So far I know what it weighs.”"],
 		["", "“Every morning the giant eats the sun,” {he} says, “and they do not even look up from their breakfast.”"],
@@ -650,6 +653,7 @@ const SAY := {
 		["", "“I have not had one of my own since I came,” {he} says. “I have looked in the register, in case it was put down to somebody else.”"],
 	],
 	"historian": [
+		["@wheel.maps.look", "“I have been looking for a mistake for an hour,” {he} says. “I do not know how I am to put it in the report.”"],
 		["", "“You put a figure on it, and I put a date on it,” {he} says, “and neither of us could lift it.”"],
 		["", "“I write down what people say has happened,” {he} says. “In a year I come back and write down what they say they said.”"],
 		["", "“What was the first of them called?” {he} asks. Samyu, I say, of the house of Kolariji. {He} writes it down, looks at what {he} has written, and asks me to say it once more, slowly."],

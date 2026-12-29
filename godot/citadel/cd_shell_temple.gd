@@ -7,8 +7,6 @@ extends RefCounted
 ## Behind it: the works with a water wheel on either side of its two stepped frames of stone, and the monks' yard, on which nobody has spent anything.
 const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
-const Parts := preload("res://citadel/cd_parts.gd")
-const Plan := preload("res://citadel/cd_plan.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Temple := preload("res://citadel/cd_z_temple.gd")
 const AT := Vector3(-112.0, 1.5, 204.0)

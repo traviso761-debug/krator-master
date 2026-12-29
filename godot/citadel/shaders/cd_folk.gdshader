@@ -19,12 +19,55 @@ uniform vec3 gold = vec3(0.56, 0.36, 0.12);
 uniform vec4 eyes[18];             // where the eyes are in each of the donors' faces (`bound`): the middle, half the width, half the height; two to a layer of `skins`
 instance uniform vec4 now = vec4(0.0);              // the row one is at, the row one comes from, how much of that is left, who (and a quarter: asleep)
 
+uniform vec3 gaze = vec3(1.78, 0.038, 0.065);      // how high the eyes of this body are, how far from the middle, where the axis of its skull stands
+
 const int GLOW = 34;
 // What is worn over something else is drawn so many metres nearer the eye than it hangs, along the line of sight: so it covers the same spot of the picture, and a
 // shirt that comes a finger's breadth through a coat in some turn of a walk is not seen. (By slot: skin face hair robe trim under shirt lining sash coat fur ...)
-const float OVER[36] = float[](0.0, 0.0, 0.0, 0.007, 0.009, 0.0, 0.0, 0.0, 0.013, 0.018, 0.019, 0.018, 0.019, 0.019, 0.018, 0.014, 0.0, 0.0, 0.021, 0.022, 0.017, 0.018, 0.032,
+const float OVER[36] = float[](0.0, 0.0, 0.0, 0.007, 0.009, 0.0, 0.0, 0.0, 0.013, 0.018, 0.025, 0.018, 0.024, 0.019, 0.018, 0.014, 0.0, 0.0, 0.021, 0.022, 0.017, 0.018, 0.032,
+		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+// Round the throat, where five of them end within two fingers of one another and are cut a finger's breadth under the skin, each is nearer than the last by a step that is
+// wider than any of them comes through another. (Farther down that would swallow the hands that lie on them.)
+const float NECK[36] = float[](0.0, 0.0, 0.0, 0.011, 0.012, 0.014, 0.010, 0.0, 0.0, 0.009, 0.010, 0.009, 0.010, 0.010, 0.009, 0.009, 0.0, 0.0, 0.0, 0.0, 0.009, 0.009, 0.004,
 		0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 const float BEARD = 0.021;                          // ... and of the hair what hangs below the chin
+// There are seven lent faces for three hundred and fifty people. So every one has bones of their own: a jaw broad or narrow, a longer chin, a nose with a bridge or
+// without, wider set eyes, a heavier brow, another mouth. `p` is a place in the pose the head was made in; what is worn on the head goes with it.
+vec4 lot(float who_, float n) { return fract(sin(vec4(1.0, 2.0, 3.0, 4.0) * 78.233 + n * 37.719 + who_ * 12.9898) * 43758.5453) * 2.0 - 1.0; }
+float hump(float x, float w) { x /= w; return exp(-x * x); }
+vec3 bones(vec3 p, vec4 a, vec4 b, vec4 c, vec4 d) {
+	float k = gaze.y / 0.038;      // (a child's face is larger than its bones)
+	vec3 q = vec3(p.x, p.y - gaze.x, p.z - gaze.z) / k;
+	float front = smoothstep(0.045, 0.085, q.z);
+	float x = abs(q.x);
+	// the jaw, the cheekbones, the length of what is below the nose, the chin
+	float low_ = smoothstep(-0.045, -0.095, q.y) * smoothstep(-0.170, -0.125, q.y) * smoothstep(0.005, 0.055, q.z);
+	float wide = a.x * 0.085 * low_ + a.y * 0.045 * hump(q.y + 0.030, 0.026) * front;
+	vec3 o = vec3(0.0);
+	o.y -= a.z * 0.0062 * low_;
+	float chin = hump(q.y + 0.110, 0.021) * hump(x, 0.034) * front;
+	o.z += a.w * 0.0058 * chin;
+	// the nose: how far out, how low its tip, how broad, its bridge
+	float nose = hump(q.y + 0.038, 0.019) * hump(x, 0.019) * front;
+	o.z += b.x * 0.0052 * nose;
+	o.y -= b.y * 0.0036 * nose;
+	wide += b.z * 0.17 * hump(q.y + 0.043, 0.014) * smoothstep(0.030, 0.018, x) * front;
+	o.z += b.w * 0.0034 * hump(q.y + 0.017, 0.011) * hump(x, 0.012) * front;
+	// the mouth: how wide, how full
+	float mouth = hump(q.y + 0.074, 0.014) * smoothstep(0.046, 0.028, x) * front;
+	wide += c.x * 0.12 * mouth;
+	o.y += c.y * 0.17 * mouth * (q.y + 0.074);
+	// the eyes: how far apart, slanting up or down, how open; the brow over them
+	float eye = hump(q.y, 0.015) * smoothstep(0.004, 0.018, x) * smoothstep(0.075, 0.058, x) * front;
+	o.x += sign(q.x) * c.z * 0.0019 * eye;
+	o.y += (c.w * 0.085 * (x - 0.037) + d.x * 0.13 * q.y) * eye;
+	float brow = hump(q.y - 0.019, 0.011) * smoothstep(0.075, 0.055, x) * front;
+	o.y += d.y * 0.0024 * brow;
+	o.z += d.z * 0.0022 * brow;
+	o.x += q.x * wide;
+	return p + o * k;
+}
+
 varying flat vec4 dye;
 varying flat vec4 hair;
 varying flat vec2 what;
@@ -39,13 +82,28 @@ void vertex() {
 	what = UV2;
 	dye = texelFetch(people, ivec2(slot, one), 0);
 	hair = texelFetch(people, ivec2(2, one), 0);
+	if (slot == 7 && VERTEX.y > bind[5].y - 0.20 && length(VERTEX.xz - bind[5].xz) < 0.17) {      // (what is turned in at the throat is the shirt's own linen, and no lining)
+		dye = texelFetch(people, ivec2(6, one), 0);
+	}
 	low = VERTEX.y;
 	bound = VERTEX;
 	vec3 v = VERTEX;
 	vec3 n = NORMAL;
+	if (abs(v.y - gaze.x + 0.04) < 0.15 && length(v.xz) < 0.24 && slot != 1) {
+		vec4 a = lot(float(one), 1.0);
+		vec4 b = lot(float(one), 2.0);
+		vec4 c = lot(float(one), 3.0);
+		vec4 d = lot(float(one), 4.0);
+		vec3 t = normalize(abs(n.y) < 0.8 ? cross(n, vec3(0.0, 1.0, 0.0)) : cross(n, vec3(1.0, 0.0, 0.0)));
+		vec3 u = cross(n, t);
+		vec3 to = bones(v, a, b, c, d);
+		vec3 m = cross(bones(v + t * 0.002, a, b, c, d) - to, bones(v + u * 0.002, a, b, c, d) - to);
+		n = length(m) > 1e-9 ? normalize(m) * (dot(m, n) < 0.0 ? -1.0 : 1.0) : n;
+		v = to;
+	}
 	posed(v, n, now, CUSTOM0, CUSTOM1, CUSTOM2, CUSTOM3);
 	if (!IN_SHADOW_PASS) {
-		float over = slot == 2 ? BEARD * smoothstep(bind[5].y + 0.01, bind[5].y - 0.05, low) : OVER[min(slot, 35)];
+		float over = slot == 2 ? BEARD * smoothstep(bind[5].y + 0.01, bind[5].y - 0.05, low) : OVER[min(slot, 35)] + NECK[min(slot, 35)] * smoothstep(bind[5].y - 0.26, bind[5].y - 0.17, low) * smoothstep(0.19, 0.13, length(VERTEX.xz - bind[5].xz));
 		vec3 to = transpose(mat3(MODEL_MATRIX)) * (INV_VIEW_MATRIX[3].xyz - MODEL_MATRIX[3].xyz) / max(dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz), 1e-6) - v;
 		to /= max(length(to), 1e-4);
 		v += to * over * smoothstep(0.0, 0.30, dot(n, to) / max(length(n), 1e-4));
@@ -105,8 +163,14 @@ void fragment() {
 				}
 			}
 		}
+		if (slot == 0) {      // (where a lent face goes over into the common throat: the lender's colours give way to the skin that all have, in short strokes, so that a beard ends in hairs)
+			float g = mix(grain(vec2(atan(bound.x, bound.z) * 62.0, bound.y * 150.0 + bound.z * 90.0)), 0.5, smoothstep(0.8, 2.6, -VERTEX.z));
+			c = mix(c, tone, smoothstep(0.26, 0.74, 1.0 - lit + (g - 0.5) * 0.60 * smoothstep(0.0, 0.25, 1.0 - lit)));
+			lit = 1.0;
+		}
 		float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-		float is_hair = slot == 0 ? COLOR.r * (1.0 - smoothstep(0.05, 0.13, l)) : 1.0 - smoothstep(0.03, 0.08, l);
+		float full = smoothstep(0.55, 0.95, COLOR.r);      // (in the thick of a beard or a head of hair what gleams there is hair too)
+		float is_hair = slot == 0 ? COLOR.r * (1.0 - smoothstep(mix(0.05, 0.10, full), mix(0.13, 0.26, full), l)) : 1.0 - smoothstep(0.03, 0.08, l);
 		float is_skin = smoothstep(0.03, 0.10, l) * smoothstep(1.10, 1.45, c.r / max(c.b, 0.001)) * (1.0 - is_hair);
 		if (slot == 0) {      // (a child's lips and brows are as its skin is: tools/make_folk.py children)
 			float bare = clamp(1.0 - COLOR.b, 0.0, 1.0);

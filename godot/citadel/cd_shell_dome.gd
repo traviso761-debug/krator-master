@@ -8,7 +8,6 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
-const Dome := preload("res://citadel/cd_z_dome.gd")
 
 const BW := ["blk", "cal"]
 const W := 21.62               # the block's half side

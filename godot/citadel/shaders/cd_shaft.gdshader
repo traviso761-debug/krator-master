@@ -13,6 +13,7 @@ uniform vec3 hi;
 uniform vec3 col = vec3(1.0);
 uniform float k = 0.010;
 uniform float dust = 0.55;
+uniform float fuzz = 0.016;     // the half light along its sides: so many metres of it for every metre the beam has come (the sun is a disc and no point)
 varying vec3 op;
 
 void vertex() { op = VERTEX; }
@@ -65,9 +66,12 @@ void fragment() {
 			vec2 p = pe + pr * t;
 			vec3 c = textureLod(pic, vec2(0.5 + 0.5 * p.x / half_size.x, 0.5 - 0.5 * p.y / half_size.y), lod).rgb;
 			vec3 w = eye + d * t;
+			float half_light = 2.0 * (0.04 + fuzz * max(0.0, e.z + r.z * t));
+			vec2 in_ = half_size - abs(p);
+			c *= round_ ? smoothstep(0.0, half_light, half_size.x - length(p)) : smoothstep(0.0, half_light, in_.x) * smoothstep(0.0, half_light, in_.y);
 			sum += c * (1.0 - dust + dust * 2.0 * vn(w * 0.55 + vec3(TIME * 0.03, -TIME * 0.02, TIME * 0.025)));
 		}
-		sum *= st;
+		sum *= st * 1.18;
 		float fw = dot(normalize(r), normalize(sun));
 		sum *= 0.6 + 0.8 * pow(max(0.0, 0.5 + 0.5 * fw), 3.0);      // (dust throws light forward: brighter when one looks toward the window)
 	}

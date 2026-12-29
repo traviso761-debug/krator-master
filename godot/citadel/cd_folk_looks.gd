@@ -56,7 +56,7 @@ const KINDS := {
 	"historian": {"b": "m", "wear": "monk", "hat": "", "beard": 0.0, "face": ["base_m"], "dye": {"robe": ["wool 7a4a20"], "mantle": ["wool d0781f"], "sash": ["wool 7a4a20"]}},
 	"physician": {"b": "", "wear": "vest", "hat": "turban", "beard": 1.0, "old": 0.8, "dye": {"robe": ["wool e0d8c4"], "coat": ["wool 1f6a50"], "trim": ["ribbed 8fbcae"], "sash": ["linen cfc09a"], "hat": ["muslin e8dfca"], "band": ["felt 1f6a50"]}},
 	"astronomer": {"b": "m", "wear": "robe", "hat": "turban", "beard": 1.0, "long": true, "old": 1.0, "face": ["scout"], "dye": {"robe": ["figured 26356e"], "trim": ["ribbed c8b060"], "sash": ["silk c8b890"], "hat": ["muslin 3a4e86"], "band": ["felt c8b060"]}},
-	"iceward": {"b": "m", "wear": "coat", "hat": "fur", "beard": 1.0, "long": true, "old": 1.0, "face": ["bone"], "dye": {"robe": ["felt 8a9aa0"], "coat": ["felt 3a5a78"], "trim": ["ribbed 9ab0b8"], "fur": ["sable a89a88"], "sash": ["leather 38271b"], "hat": ["felt 3a5a78"], "band": ["sable a89a88"]}},
+	"iceward": {"b": "m", "wear": "coat", "hat": "fur", "beard": 1.0, "old": 1.0, "face": ["bone"], "dye": {"robe": ["felt 8a9aa0"], "coat": ["felt 3a5a78"], "trim": ["ribbed 9ab0b8"], "fur": ["sable a89a88"], "sash": ["leather 38271b"], "hat": ["felt 3a5a78"], "band": ["sable a89a88"]}},
 	"envoy": {"b": "", "wear": "coat", "hat": "turban", "beard": 0.7, "old": 0.5, "dye": {"robe": ["scrolls ffffff"], "coat": ["velvet 42225c"], "trim": ["brocade 9a5aa0"], "fur": ["astrakhan 201a20"], "sash": ["silk c8922a"], "hat": ["silk 6a2f82"], "band": ["brocade c8922a"]}},
 	"envoy.iron": {"b": "", "wear": "vest", "hat": "", "beard": 0.5, "old": 0.4, "dye": {"robe": ["wool 6d6f66"], "coat": ["wool 3c4340"], "trim": ["ribbed 2c302e"], "sash": ["leather 7a2418"]}},
 	"envoy.yuni": {"b": "", "wear": "robe", "hat": "turban", "beard": 0.5, "old": 0.4, "dye": {"robe": ["cloudblue ffffff", "damask b8883a"], "trim": ["ribbed e0c070"], "sash": ["silk a83a20"], "hat": ["muslin 2f78b0"], "band": ["felt e0c070"]}},
@@ -104,6 +104,10 @@ static func _dye(s: String, k: float) -> Array:
 	return [Color(c.r * (0.86 + k * 0.6), c.g * (0.86 + k), c.b * (0.86 + k * 0.8)), of, float(s.get_slice(" ", 2))]      # (a third word: how much of the day's work is on it)
 
 
+## (what a patterned cloth is dyed with is white; and what goes with it is matched to what one sees: the mean of its picture)
+const SEEN := {"wheels": "886f50", "scrolls": "695142", "awayo": "6b4f46", "kilim": "6c5443", "mirrored": "766757", "cloudred": "8c5f4b", "cloudgold": "b78749", "cloudblue": "63586e", "cloudgreen": "616553", "reedplum": "8a6f6a", "reedmadder": "845c4c", "reedsea": "6a7068", "mosaic": "8d7a68"}
+
+
 ## the n-th of a kind; sex "m"/"f" where the house's books say so
 static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	var K: Dictionary = KINDS.get(kind, KINDS["petitioner"])
@@ -118,14 +122,18 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	if kind in ["child", "prince"]:      # (children are drawn out of the women's pieces, boys and girls: cd_folk.gd body "c")
 		b = "c"
 	var f := b != "m" and b != "s"
-	var faces: Array = K.get("facef" if f else "face", ["f_scout", "f_bronze", "f_bone"] if f else ["bronze", "scout", "bone", "bronze", "scout"])
-	var o := {"kind": kind, "n": n, "b": b, "face": faces[n % faces.size()] if faces.size() < 4 else faces[(n * 2 + int(g.randf() * 2.0)) % faces.size()]}
+	var faces: Array = K.get("facef" if f and K.has("facef") else "face", [])
+	if faces.is_empty() or str(faces[0]).begins_with("f_") != f:
+		faces = ["f_scout", "f_bronze", "f_bone"] if f else ["bronze", "scout", "bone", "bronze", "scout"]
+	var o := {"kind": kind, "n": n, "b": b, "face": faces[(n + (absi(hash(kind)) if f else 0)) % faces.size()] if faces.size() < 4 else faces[(n * 2 + int(g.randf() * 2.0)) % faces.size()]}
 	o["wear"] = _pick(K.get("wearm", K["wear"]) if not f else K["wear"], g.randf())
 	o["hat"] = _pick(K.get("hat", ""), g.randf()) if not boy else "cap"
 	var grey: bool = g.randf() < float(K.get("old", 0.0)) if age < 0.0 else age > 52.0
 	o["beard"] = ""
 	if not f and g.randf() < float(K.get("beard", 0.0)):
 		o["beard"] = "long_beard" if K.get("long", false) else ("beard" if grey or g.randf() < 0.4 else "short_beard")
+		if o["face"] == "bone" and o["beard"] != "long_beard":      # (he has one already, painted on him: the other hung out under it)
+			o["beard"] = ""
 	var z: Variant = K.get("size", 1.0)
 	o["size"] = float((z as Array)[n % (z as Array).size()] if z is Array else z) * (1.0 + (g.randf() - 0.5) * (0.0 if kind == "sultan" else 0.07))
 	var dye := {}
@@ -140,7 +148,12 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	# (a border is a shade of the coat it is on, not a line drawn round it; the linen has been washed with the rest)
 	for q: Array in [["trim", "robe", 0.45], ["band", "hat", 0.40], ["shirt", "robe", 0.40], ["sash", "robe", 0.18]]:
 		if (K["dye"] as Dictionary).has(q[1]):
-			dye[q[0]][0] = (dye[q[0]][0] as Color).lerp(dye[q[1]][0], q[2])
+			var to: Color = dye[q[1]][0]
+			if SEEN.has(dye[q[1]][1]):
+				to = to * Color(SEEN[dye[q[1]][1]]).srgb_to_linear()
+			dye[q[0]][0] = (dye[q[0]][0] as Color).lerp(to, q[2])
+	if o["wear"] == "vest":      # (a waistcoat is bound in what the robes of its kind are bound in; an apron has an edge of its own)
+		dye["edge"] = dye["trim"]
 	var sk := Color(SKIN[int(g.randf() * 3.4) % 4]).lerp(Color(SKIN[1]), g.randf() * 0.5).srgb_to_linear()
 	dye["skin"] = [sk, "plain"]
 	dye["face"] = [sk, "plain"]

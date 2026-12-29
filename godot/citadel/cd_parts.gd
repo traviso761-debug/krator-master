@@ -846,7 +846,7 @@ const FRUIT := {
 	"pear": [[0.0, -0.72], [0.34, -0.80], [0.82, -0.54], [1.0, -0.10], [0.88, 0.34], [0.58, 0.78], [0.42, 1.10], [0.20, 1.28], [0.0, 1.26]],
 	"saff": [[0.0, -1.24], [0.14, -1.12], [0.52, -0.84], [0.92, -0.32], [0.98, 0.16], [0.70, 0.70], [0.26, 1.02], [0.14, 1.18], [0.0, 1.22]],
 	"green": [[0.0, -1.08], [0.14, -1.0], [0.60, -0.76], [0.95, -0.26], [0.97, 0.20], [0.66, 0.70], [0.20, 0.98], [0.0, 1.04]],
-	"bread": [[0.0, -0.46], [0.66, -0.48], [0.95, -0.30], [1.0, -0.02], [0.84, 0.28], [0.46, 0.48], [0.0, 0.52]],
+	"bread": [[0.0, -0.17], [0.70, -0.19], [0.94, -0.12], [1.0, 0.02], [0.94, 0.15], [0.82, 0.19], [0.68, 0.12], [0.58, 0.07], [0.0, 0.09]],
 	"crust": [[0.0, -0.46], [0.66, -0.48], [0.95, -0.30], [1.0, -0.02], [0.84, 0.30], [0.46, 0.52], [0.0, 0.56]],
 	"nut": [[0.0, -0.96], [0.62, -0.80], [0.98, -0.20], [0.95, 0.30], [0.54, 0.84], [0.10, 1.10], [0.0, 1.12]],
 	"melon": [[0.0, -0.90], [0.40, -0.86], [0.82, -0.52], [1.0, 0.0], [0.86, 0.48], [0.46, 0.84], [0.12, 0.88], [0.0, 0.84]]}
@@ -867,6 +867,21 @@ static func fruit(p: Cd, what: String, c: Vector3, s: float, j := 0, lie := Basi
 		"pome", "plum", "pear":
 			var y0: float = prof[prof.size() - 1].y
 			p.tube("bark.c", PackedVector3Array([Vector3(0, y0 - s * 0.05, 0), Vector3(s * 0.05, y0 + s * 0.26, 0), Vector3(s * 0.17, y0 + s * 0.50, s * 0.04)]), [s * 0.040, s * 0.032, s * 0.052], 5, true)
+		"bread":      # (pricked in rings, so that it stays flat)
+			for e in 3:
+				for i in 5 + 6 * e:
+					var a := TAU * (i + 0.3 * e) / (5 + 6 * e)
+					var o := Vector3(cos(a), 0, sin(a)) * s * (0.13 + 0.17 * e) + Vector3(0, high * 0.098, 0)
+					var d := s * 0.026
+					p.quad("food.roast2", o + Vector3(-d, 0, -d), o + Vector3(d, 0, -d), o + Vector3(d, 0, d), o + Vector3(-d, 0, d), Vector3.UP)
+			for i in 9:      # (and blistered where the fire was nearest)
+				var a := j * 1.9 + i * 2.4
+				var c2 := Vector3(cos(a), 0, sin(a)) * full * (0.82 + 0.02 * sin(i * 3.1 + j))
+				var w := s * (0.040 + 0.040 * absf(sin(i * 1.7 + j * 2.3)))
+				var l := PackedVector2Array()
+				for e in 7:
+					l.append(Vector2(c2.x, c2.z) + Vector2.from_angle(TAU * e / 7.0) * w * (0.75 + 0.35 * sin(e * 2.6 + i)))
+				p.flat("food.roast2", l, high * 0.204)
 		"orange":
 			p.lathe("food.leaf", PackedVector2Array([Vector2(s * 0.17, high * 0.868), Vector2(s * 0.11, high * 0.915), Vector2(0.0, high * 0.905)]), 6)
 	p.pop()
@@ -876,7 +891,7 @@ static func fruit(p: Cd, what: String, c: Vector3, s: float, j := 0, lie := Basi
 static func heaped(p: Cd, what: String, n: int, wide: float, y: float, s: float, seed_: int, seg := 12) -> void:
 	var g := RandomNumberGenerator.new()
 	g.seed = seed_
-	var squat: float = {"bread": 0.52, "crust": 0.54, "onion": 0.86}.get(what, 0.92)
+	var squat: float = {"bread": 0.21, "crust": 0.54, "onion": 0.86}.get(what, 0.92)
 	var lain: Array = []
 	for i in n:
 		var r := s * g.randf_range(0.90, 1.10)
@@ -894,7 +909,7 @@ static func heaped(p: Cd, what: String, n: int, wide: float, y: float, s: float,
 			if c.y + d * 0.10 < best.y + Vector2(best.x, best.z).length() * 0.10:
 				best = c
 		lain.append([best, r])
-		var roll := g.randf_range(0.0, 1.0) if what not in ["bread", "crust"] else 0.12
+		var roll := g.randf_range(0.0, 1.0) if what not in ["bread", "crust"] else 0.12 if what == "crust" else g.randf_range(0.04, 0.26)
 		var lie := Basis(Vector3(cos(i * 2.4), 0, sin(i * 2.4)), roll * (1.9 if what in ["root", "pear", "saff", "onion"] else 1.0)) * Basis(Vector3.UP, g.randf() * TAU)
 		fruit(p, what, best, r, i, lie, seg)
 

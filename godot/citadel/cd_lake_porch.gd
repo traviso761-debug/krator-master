@@ -4,7 +4,6 @@ extends RefCounted
 ## lake in bad weather, and got out at the right end of it, puts one there *(p)*. Each is moored by its bow to a stone, and so they all point inward, for that is where the water comes from; and one
 ## sees them as the lake does. By day the daylight that comes in over the water's edge throws them, and the ribs, on the floor and the walls; by night there is a light in each. World axes.
 const Cd := preload("res://citadel/cd_kit.gd")
-const Parts := preload("res://citadel/cd_parts.gd")
 const Life := preload("res://citadel/cd_life.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const BOATS := 38

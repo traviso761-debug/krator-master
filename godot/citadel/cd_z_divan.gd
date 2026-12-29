@@ -417,7 +417,6 @@ static func _ledge_lamp(k: Cd) -> String:
 const LX := [-15.0, 16.4]
 const LZ := [-0.4, 21.0]
 const GY := 4.7            # the gallery's floor
-const GW := 3.0            # how deep it is
 
 static func _library(z: Node3D) -> void:
 	var k: Cd = z.k

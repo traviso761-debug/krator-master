@@ -300,7 +300,7 @@ const PEOPLE := [
 	["monk", "a monk of the Orders", 6, "", "monk", "temple.cells", "temple", 0.2, {
 		"*": "4.50 WORK temple.choir; 7 EAT; 7.50 WORK temple.mill+temple.kora+temple.altar*80; 12.10 EAT; 13.10 FREE forest.walk+temple.cells; 15 WORK temple.kora+temple.mill+forest.work*60; 17.40 WORK temple.choir; 19 EAT; 20.40 SLEEP"}],
 	["astronomer", "the astronomer", 1, "", "astronomer", "temple.cells", "temple", 0.0, {
-		"*": "12.10 EAT; 13.10 REST temple.cells; 15.30 FREE forest.walk+rills.walk; 18.50 EAT; 20 WORK forest.walk; 24 PACK temple.cells; 24.40 WORK forest.lie; 27.40 SLEEP",
+		"*": "12.10 EAT; 13.10 REST temple.cells; 14 FREE wheel.maps.look; 16.30 FREE forest.walk+rills.walk; 18.50 EAT; 20 WORK forest.walk; 24 PACK temple.cells; 24.40 WORK forest.lie; 27.40 SLEEP",
 		"5": "12.10 EAT; 13.10 REST temple.cells; 26 SLEEP"}],
 
 	# ------------------------------------------------ the Envoys' house
@@ -309,7 +309,7 @@ const PEOPLE := [
 	["envoy.yuni", "of the Emir of Yuni's embassy", 2, "", "envoy.yuni", "envoys.school", "envoys", 0.0, {
 		"*": "7.40 EAT; 8.40 FREE envoys.school+envoys.porch; 10.30 FREE waiting.glass+waiting.cabinet; 12.30 EAT; 13.40 REST; 15.40 FREE rills.walk+envoys.school+rills.benches; 17 FREE envoys.porch; 18.40 EAT; 19.40 FREE envoys.hall+envoys.school; 22 SLEEP", "5": "7.30 EAT; 8.40 FREE envoys.school; 12.30 EAT; 13.40 REST; 25.20 SLEEP"}],
 	["historian", "a monk of the Historians, from Longsong", 1, "", "historian", "envoys.monk", "envoys", 0.0, {
-		"*": "5 WORK envoys.monk; 6.50 EAT; 8.20 FREE divan.readers; 12.40 EAT; 14 FREE temple.door+forest.walk+rills.walk; 17 REST envoys.monk; 18.40 EAT; 19.40 REST envoys.monk; 21 SLEEP", "5": "5 WORK envoys.monk; 6.50 EAT; 8.20 FREE divan.readers; 12.40 EAT; 14 REST; 25.20 SLEEP"}],
+		"*": "5 WORK envoys.monk; 6.50 EAT; 8.20 FREE divan.readers; 10.40 FREE wheel.maps.look; 12.40 EAT; 14 FREE temple.door+forest.walk+rills.walk; 17 REST envoys.monk; 18.40 EAT; 19.40 REST envoys.monk; 21 SLEEP", "5": "5 WORK envoys.monk; 6.50 EAT; 8.20 FREE divan.readers; 12.40 EAT; 14 REST; 25.20 SLEEP"}],
 	["guest.dalab", "from Dalab, who sleeps by day", 2, "", "envoy", "envoys.god", "envoys", 0.0, {
 		"*": "6.40 EAT; 7.30 SLEEP; 15.30 FREE envoys.god+envoys.porch; 18.40 EAT; 19.40 FREE envoys.hall+rills.walk; 22 FREE night.walk+night.nooks+rills.walk; 25.30 FREE forest.lie+envoys.porch+rills.benches; 29 FREE envoys.porch", "5": "6.40 EAT; 7.30 SLEEP; 15.30 FREE envoys.porch; 16.50 EAT; 25.20 FREE envoys.porch+rills.benches; 29 FREE envoys.porch"}],
 	["guest.voth", "from Voth, about a matter of spoons", 2, "", "envoy", "envoys.voth", "envoys", 0.0, {
@@ -347,7 +347,7 @@ const PEOPLE := [
 	["copyist", "who copies in the Library", 1, "", "clerk", "town", "town", 0.0, {
 		"*": "6.30 EAT; 8.30 WORK divan.copy; 12.10 PACK divan.bench; 12.50 WORK divan.copy; 16.30 HOME; 18.30 EAT; 21 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["binder", "who mends the Library's books", 1, "", "binder", "town", "town", 0.0, {
-		"*": "6.10 EAT; 8.10 WORK divan.bind; 12.10 PACK divan.bench; 12.50 WORK divan.bind; 16.20 HOME; 18.20 EAT; 20.50 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
+		"*": "6.10 EAT; 8.10 WORK divan.bind; 12.10 PACK divan.bench; 12.50 WORK wheel.maps.mend; 15.10 WORK divan.bind; 16.20 HOME; 18.20 EAT; 20.50 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21 SLEEP"}],
 	["reader", "who has come up to read", 4, "", "caller", "town", "town", 0.0, {
 		"*": "7 EAT; 8.50 FREE divan.readers; 12.10 PACK court.trees+divan.bench; 13 FREE divan.readers; 16.10 HOME; 18.30 EAT; 21.30 SLEEP", "6": "8 EAT; 12.30 EAT; 18.30 EAT; 21.40 SLEEP"}],
 	["usher.talar", "the usher of the great porch", 1, "", "usher", "town", "town", 0.0, {

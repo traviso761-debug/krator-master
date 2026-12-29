@@ -1,7 +1,6 @@
 extends SceneTree
 ## A SHEET OF THE CATALOGUE'S PIECES with their names and sizes, to choose furniture from (a tool). Each cell shows one piece, as large as it goes.
 ##   ... godot --resolution 1600x1000 -s res://citadel/tools/pieces.gd -- <out.png prefix> <columns> <rows> <raw|house> key key key ...
-const Mats := preload("res://citadel/cd_mats.gd")
 var step := 0
 var pages: Array = []
 var out := ""

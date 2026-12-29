@@ -6,6 +6,7 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable
 uniform float reach = 7.0;
 uniform float thick = 0.16;
 uniform float seed = 0.0;
+uniform float hole = 0.0;      // so far round the middle hardly any of it lies
 uniform vec3 tint = vec3(0.80, 0.88, 0.95);
 varying vec2 p;
 
@@ -28,5 +29,6 @@ void fragment() {
 	float slant = 1.0 / max(0.22, abs(dot(normalize(VERTEX), up)));      // (looked along, one sees through more of it)
 	ALBEDO = tint;
 	NORMAL = up;
-	ALPHA = clamp(thick * smoothstep(-0.25, 0.75, d) * smoothstep(reach, reach * 0.72, r) * gap * min(slant, 2.2), 0.0, 0.8);
+	float open = hole > 0.0 ? mix(0.10, 1.0, smoothstep(hole, hole + 1.7, r)) : 1.0;
+	ALPHA = clamp(open * thick * smoothstep(-0.25, 0.75, d) * smoothstep(reach, reach * 0.72, r) * gap * min(slant, 2.2), 0.0, 0.8);
 }

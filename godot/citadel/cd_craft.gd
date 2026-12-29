@@ -367,42 +367,6 @@ static func _taper(n: int, a: float, b: float) -> Array:
 	return out
 
 
-# ------------------------------------------------------------------ the council's things
-## a seat of an office: a low broad throne 1.25 across, its back cut in a shape of its own (one of Cd.outline's), a gilt sign on it (part's name, or "")
-static func seat_of_state(k: Cd, hue: String, head: String, sign_ := "", wood := "lq.#1b1511", line := "bron") -> String:
-	var nm := "seat_%s_%s_%s" % [hue, head, sign_]
-	if k.has_part(nm):
-		return nm
-	var bed := Parts.cushion(k, "vt." + hue, 1.06, 0.80, 0.16, line)
-	var pillow := Parts.bolster(k, "vt." + hue, 0.085, 0.62, line)
-	var p := k.piece(nm)
-	p.sb(wood, -0.62, 0.06, -0.50, 0.62, 0.34, 0.44, 0.012)
-	p.bx(line, -0.635, 0.29, -0.51, 0.635, 0.325, 0.455, 0.0, "tb")
-	for q: Array in [[-0.55, -0.42], [0.55, -0.42], [-0.55, 0.37], [0.55, 0.37]]:
-		p.lathe_at(line, v2(q[0], q[1]), PackedVector2Array([v2(0.0, 0.0), v2(0.05, 0.0), v2(0.055, 0.03), v2(0.035, 0.07)]), 12)
-	var l := Cd.moved(Cd.outline(head, 1.22, 1.36, 8), v2(0.0, 0.32))
-	p.push(Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0, 0.0, -0.44)))
-	Parts.raised(p, wood, l, -0.04, 0.03)
-	p.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.08)))
-	var back := PackedVector2Array()
-	for j in range(l.size() - 1, -1, -1):
-		back.append(l[j] * v2(-1.0, 1.0))
-	p.plate(wood, back, -0.04)
-	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.08)))
-	p.mould(line, back, Cd.prof_rope(0.075, 0.06), true)      # (the other half of the rope: one walks round behind it)
-	p.pop()
-	p.pop()
-	p.mould(line, l, Cd.prof_rope(0.075, 0.06), true)
-	p.plate("da." + hue, Cd.moved(Cd.outline(head, 0.86, 1.02, 8), v2(0.0, 0.44)), 0.045)
-	p.mould(line, Cd.moved(Cd.outline(head, 0.86, 1.02, 8), v2(0.0, 0.44)), Cd.prof_rope(0.03, 0.03), true)
-	p.pop()
-	if sign_ != "":
-		p.put_flat(sign_, Transform3D(Basis(Vector3.RIGHT, -0.10).scaled(Vector3.ONE * 0.15), Vector3(0, 1.10, -0.445)), k)
-	p.put_flat(bed, Transform3D(Basis.IDENTITY, Vector3(0, 0.33, 0.0)), k)
-	p.put_flat(pillow, Transform3D(Basis.IDENTITY, Vector3(0, 0.49, -0.30)), k)
-	return nm
-
-
 ## the country about Erehwon cut out of slabs of stone, a slab to every contour, its foot at the origin (radius 1.88; north is -z): the scale model's own heights, lakes, rivers and
 ## towns (tools/make_realm.py). What lies outside the realm has been left rough
 const REALM := ["rm.obs", "rm.blk", "rm.serp", "mala", "rm.jad", "rm.honey", "rm.sand", "rm.rosso", "rm.porph", "rm.white", "rm.rough", "rm.laz"]

@@ -18,6 +18,8 @@ var env: Environment
 var mat: ShaderMaterial
 var water: Array = []            # the water's meshes
 var host: Node
+var near := 9.0                  # so near that one need not have it before one's eyes
+var inside := false              # it lies in a room, with the room's lamps over it and people beside it
 var under := false               # ... or it is a lid, and one stands beneath it
 var upright := false             # ... or a looking glass, and one stands before it:
 var face := Transform3D.IDENTITY # its middle in the plan, +z out of it
@@ -26,8 +28,8 @@ var _marked := 0
 const FOLK := 19
 
 
-## a pool over `poly` (the zone's x and z), its face at y. falls: [Vector3(x, z, how hard)...]
-static func pool(z: Node3D, nm: String, poly: PackedVector2Array, y: float, falls: Array, marks_: Array) -> Node3D:
+## a pool over `poly` (the zone's x and z), its face at y. falls: [Vector3(x, z, how hard)...]; o: inside, far, near, share
+static func pool(z: Node3D, nm: String, poly: PackedVector2Array, y: float, falls: Array, marks_: Array, o := {}) -> Node3D:
 	var q: RefCounted = (load("res://citadel/cd_kit.gd") as Script).new()
 	q.call("flat", "wa.black", poly, y)
 	var node: Node3D = z.call("mover", nm, q, Transform3D.IDENTITY, false)
@@ -35,6 +37,8 @@ static func pool(z: Node3D, nm: String, poly: PackedVector2Array, y: float, fall
 	t.name = nm + "Twin"
 	t.set("host", z.host)
 	t.set("marks", marks_)
+	for e: String in o:
+		t.set(e, o[e])
 	z.add_child(t)
 	t.call("_make", z, node, poly, y, falls)
 	return t
@@ -92,12 +96,12 @@ func _second_eye() -> void:
 	vp.name = "Eye"
 	vp.size = Vector2i(640, 360)
 	vp.use_hdr_2d = true
-	vp.msaa_3d = Viewport.MSAA_DISABLED
-	vp.positional_shadow_atlas_size = 1024 if under or upright else 0
+	vp.msaa_3d = Viewport.MSAA_4X if inside else Viewport.MSAA_DISABLED      # (in a room its gilt lines lie in it near by, and nothing ripples them)
+	vp.positional_shadow_atlas_size = 1024 if under or upright or inside else 0
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vp)
 	eye = Camera3D.new()
-	eye.cull_mask = 1 << LAYER | ((1 << FOLK) if under or upright else 0)
+	eye.cull_mask = 1 << LAYER | ((1 << FOLK) if under or upright or inside else 0)
 	vp.add_child(eye)
 	mat.set_shader_parameter("twin", vp.get_texture())
 
@@ -178,7 +182,7 @@ func _process(_dt: float) -> void:
 		for q in pts:
 			var p := q + stands
 			var d := p.distance_to(c.global_position)
-			if d < 9.0 or d < far and c.is_position_in_frustum(p):
+			if d < near or d < far and c.is_position_in_frustum(p):
 				on = true
 				break
 	var was := vp.render_target_update_mode == SubViewport.UPDATE_ALWAYS
@@ -192,7 +196,8 @@ func _process(_dt: float) -> void:
 	var s := get_viewport().get_visible_rect().size
 	if get_viewport() is Window:
 		s = Vector2((get_viewport() as Window).size)
-	var want := Vector2i(maxi(64, int(s.x * share)), maxi(64, int(s.y * share)))
+	var part := Rect2(0, 0, 1, 1) if under else _crop(c, stands)
+	var want := Vector2i(maxi(64, int(s.x * share * part.size.x)), maxi(64, int(s.y * share * part.size.y)))
 	if vp.size != want:
 		vp.size = want
 	var x := c.get_camera_transform()
@@ -200,11 +205,41 @@ func _process(_dt: float) -> void:
 	var o := Vector3(x.origin.x, 2.0 * top - x.origin.y, x.origin.z)
 	# mirrored in the water, and turned head over heels, so that right stays right: the picture comes out upside down, and the water's shader knows
 	eye.global_transform = Transform3D(Basis(Vector3(b.x.x, -b.x.y, b.x.z), -Vector3(b.y.x, -b.y.y, b.y.z), Vector3(b.z.x, -b.z.y, b.z.z)), o)
-	eye.keep_aspect = c.keep_aspect
-	eye.fov = c.fov
-	eye.near = c.near
-	eye.far = c.far
+	if part.size == Vector2.ONE:
+		eye.projection = Camera3D.PROJECTION_PERSPECTIVE
+		eye.keep_aspect = c.keep_aspect
+		eye.fov = c.fov
+		eye.near = c.near
+		eye.far = c.far
+	else:
+		var tall := 2.0 * c.near * tan(deg_to_rad(c.fov) * 0.5) * (1.0 if c.keep_aspect == Camera3D.KEEP_HEIGHT else s.y / s.x)
+		var m := part.get_center() - Vector2(0.5, 0.5)
+		eye.keep_aspect = Camera3D.KEEP_HEIGHT
+		eye.set_frustum(tall * part.size.y, Vector2(m.x * tall * s.x / s.y, m.y * tall), c.near, c.far)
+	if not under:
+		mat.set_shader_parameter("cut", Vector4(part.position.x, 1.0 - part.end.y, part.size.x, part.size.y))
 	_air()
+
+
+## the part of the screen the water lies in (0..1, down from its top left corner), a little more all round for what the ripples bend in. In sizes of an eighth, so that the second
+## eye's picture is not made anew at every step one takes
+func _crop(c: Camera3D, stands: Vector3) -> Rect2:
+	var s := c.get_viewport().get_visible_rect().size
+	var lo := Vector2.INF
+	var hi := -Vector2.INF
+	for q in pts:
+		var p := q + stands
+		if c.is_position_behind(p):
+			return Rect2(0, 0, 1, 1)
+		var u := c.unproject_position(p) / s
+		lo = lo.min(u)
+		hi = hi.max(u)
+	lo = (lo - Vector2(0.05, 0.05)).clamp(Vector2.ZERO, Vector2.ONE)
+	hi = (hi + Vector2(0.05, 0.05)).clamp(Vector2.ZERO, Vector2.ONE)
+	var w := Vector2(clampf(ceilf((hi.x - lo.x) * 8.0) / 8.0, 0.125, 1.0), clampf(ceilf((hi.y - lo.y) * 8.0) / 8.0, 0.125, 1.0))
+	if w.x * w.y > 0.8:
+		return Rect2(0, 0, 1, 1)
+	return Rect2(((lo + hi) * 0.5 - w * 0.5).clamp(Vector2.ZERO, Vector2.ONE - w), w)
 
 
 ## the second eye breathes what the first one does
@@ -253,6 +288,6 @@ func _deep(n: Node) -> void:
 			continue
 		if c is GeometryInstance3D and not c in water and not c is GPUParticles3D and not (under and ((c as GeometryInstance3D).global_transform * (c as GeometryInstance3D).get_aabb()).position.y > level + (host as Node3D).global_position.y - 0.02):
 			(c as GeometryInstance3D).layers |= 1 << LAYER
-		elif under and (c is Light3D or c is VoxelGI):      # (a room has lamps of its own, and an eye is not told of a lamp that is on none of its layers)
+		elif (under or inside) and (c is Light3D or c is VoxelGI):      # (a room has lamps of its own, and an eye is not told of a lamp that is on none of its layers)
 			(c as VisualInstance3D).layers |= 1 << LAYER
 		_deep(c)

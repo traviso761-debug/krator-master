@@ -7,6 +7,7 @@ uniform vec3 deep = vec3(0.004, 0.007, 0.009);
 uniform vec4 fall[6];
 uniform int n = 0;
 uniform float seen = 0.10;
+uniform vec4 cut = vec4(0.0, 0.0, 1.0, 1.0);      // which part of the screen the second eye draws: cd_twin.gd _crop()
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 vec2 h2(vec2 q) { q = mod(q, 4096.0); vec3 a = fract(vec3(q.xyx) * vec3(0.1031, 0.1030, 0.0973)); a += dot(a, a.yzx + 33.33); return fract((a.xx + a.yz) * a.zy) * 2.0 - 1.0; }
@@ -34,5 +35,5 @@ void fragment() {
 	vec2 o = (b.xy / b.w - a.xy / a.w) * 0.5;
 	float fr = seen + (1.0 - seen) * pow(1.0 - clamp(v.y, 0.0, 1.0), 2.4);
 	vec2 at = clamp(vec2(SCREEN_UV.x + o.x, 1.0 - SCREEN_UV.y - o.y), vec2(0.002), vec2(0.998));
-	ALBEDO = textureLod(twin, at, 0.0).rgb * fr + deep;
+	ALBEDO = textureLod(twin, clamp((at - cut.xy) / cut.zw, vec2(0.002), vec2(0.998)), 0.0).rgb * fr + deep;
 }

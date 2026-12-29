@@ -334,10 +334,22 @@ func rule(key: String, A: PackedVector3Array, B: PackedVector3Array, sg := 1.0, 
 		acc += L
 
 
+## the triangles of an outline. The engine's own filler gives up where points lie closer together than a tenth of a millimetre or so (every scalloped apron of the joiner's
+## had no front: 2026-12-29); drawn a hundred times as large the same outline can be filled
+static func fill_of(poly: PackedVector2Array) -> PackedInt32Array:
+	var t := Geometry2D.triangulate_polygon(poly)
+	if t.is_empty() and poly.size() > 2:
+		var big := PackedVector2Array()
+		for p in poly:
+			big.append(p * 100.0)
+		t = Geometry2D.triangulate_polygon(big)
+	return t
+
+
 ## an upright polygon in the wall's frame, facing out of it. pic: its UV runs 0..1 over `box` (its own bounds): a window's picture, a mural's. uo: from which other part
 ## of its stone it was sawn
 func plate(key: String, poly: PackedVector2Array, z := 0.0, o := {}) -> void:
-	var idx := Geometry2D.triangulate_polygon(poly)
+	var idx := fill_of(poly)
 	if idx.is_empty():
 		push_warning("cd_kit.plate: %s: an outline that cannot be filled" % key)
 		return

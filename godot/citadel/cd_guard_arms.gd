@@ -32,7 +32,7 @@ static func build(z: Node3D) -> void:
 	var P := Cd.rect2(X0, Z0, X1, Z1)
 	var hole := Cd.rect2(SLOT[0], SLOT[1], SLOT[2], SLOT[3])
 	var r := Rooms.dress(z, "guard.arms", {
-		"bands": [[0.0, 0.14, "cu.bk", 0.02], [0.14, 0.95, "lq.bk"], [0.95, 1.0, "bron", 0.02], [1.0, 5.30, "vt.ox"], [5.30, 5.36, "bron", 0.02], [5.36, 99.0, "beam.k"]],
+		"bands": [[0.0, 0.14, "cu.bk", 0.02], [0.14, 0.95, "lq.bk"], [0.95, 1.0, "bron", 0.02], [1.0, 5.30, "vt.#54302d"], [5.30, 5.36, "bron", 0.02], [5.36, 99.0, "beam.k"]],
 		"door": {"o": {"head": "persian", "n": 12, "orders": [[0.10, -0.05, "bron"], [0.18, 0.05, "haft"], [0.05, 0.04, "bron"]], "rev": "beam", "sill": "cu.bk"}},
 		"ceil": {"k": "beams", "beam": "beam.k", "bracket": "beam.k", "gold": "bron", "board": "beam.k", "gap": 1.95, "h": 0.40, "w": 0.28, "wells": [hole]}}, {})
 	k.flat("blk", P, 0.0, true)
@@ -98,7 +98,7 @@ static func _ranks(z: Node3D, k: Cd, r: Dictionary) -> void:
 					if e == 1 and x < -L * 0.5 + 3.3:      # (behind the canvas)
 						continue
 					if e == 3 and row == 0 and j in [18, 19, 20]:      # lent to the Envoys' House, where a door has a sentry
-						k.plate("lq.bk", PackedVector2Array([v2(x - 0.10, y + 0.06), v2(x - 0.02, y + 0.06), v2(x + 0.27, y + 0.84), v2(x + 0.22, y + 0.90)]), 0.004)
+						k.plate("vt.#34100f", PackedVector2Array([v2(x - 0.10, y + 0.06), v2(x - 0.02, y + 0.06), v2(x + 0.27, y + 0.84), v2(x + 0.22, y + 0.90)]), 0.004)
 						continue
 					k.put(Regalia.sword(k), Transform3D(Basis(Vector3.BACK, -0.36), Vector3(x - 0.10, y, 0.062))))
 	# north, on the long side: shields
@@ -283,11 +283,11 @@ static func _corner(z: Node3D, k: Cd) -> void:
 	k.tube("rope", PackedVector3Array([Vector3(13.7, y, Z0 + 0.02), Vector3(13.7, y - 0.03, -27.0), Vector3(X1 - 0.02, y, -27.0)]), 0.014, 7)
 	k.tube("wood", PackedVector3Array([Vector3(13.7, 0, -27.0), Vector3(13.7, y + 0.12, -27.0)]), 0.035, 9, true)
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(13.7, 0, Z0)))
-	Parts.cloth(k, "bu.#a8946c", 2.95, 2.55, 34, 12, func(u: float, v: float) -> Vector3:
+	Parts.cloth(k, "bu.#8d7c5f", 2.95, 2.55, 34, 12, func(u: float, v: float) -> Vector3:
 		return Vector3(0.03 + 2.95 * u, y - 0.03 * sin(u * PI) - v * 2.55, 0.055 * sin(u * 31.0) * (0.5 + 0.7 * v)), true, true)
 	k.pop()
 	k.push(Transform3D(Basis.IDENTITY, Vector3(13.7, 0, -27.0)))
-	Parts.cloth(k, "bu.#b19d74", 1.75, 2.55, 22, 12, func(u: float, v: float) -> Vector3:
+	Parts.cloth(k, "bu.#95846a", 1.75, 2.55, 22, 12, func(u: float, v: float) -> Vector3:
 		return Vector3(0.05 + 1.62 * u + 0.05 * v * u, y - 0.03 * sin(u * PI) - v * 2.55, 0.06 * sin(u * 24.0) * (0.5 + 0.7 * v)), true, true)
 	k.pop()
 	k.sol_box(13.64, 0.0, Z0, 13.76, 2.5, -27.0)

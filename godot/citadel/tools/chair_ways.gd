@@ -5,7 +5,6 @@ extends SceneTree
 ##   python3 tools/harness.py lock --lane auto --stall 240 --desc "chair" -- godot --headless --path godot -s res://citadel/tools/chair_ways.gd -- --no-gi --no-people [--out=<file>] [--say]
 const Plan := preload("res://citadel/cd_plan.gd")
 const SimPlan := preload("res://citadel/cd_sim_plan.gd")
-const Floors := preload("res://citadel/tools/floors.gd")
 const Audit := preload("res://krator/walk_audit.gd")
 const BROAD := 0.79                          # half of what two men and the yoke's ends take
 const STEP := 0.25

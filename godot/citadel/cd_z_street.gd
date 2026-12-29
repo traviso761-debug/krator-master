@@ -197,7 +197,7 @@ static func _counter(z: Node3D, k: Cd, j: int, x: float) -> void:
 	k.skin(SHOP[j][0], -W, W, 0.0, H, [Cd.hole(op)])
 	k.opening(op)
 	k.bx("trav.f", -1.60, 0.97, -0.55, 1.60, 1.06, 0.28, 0.015)
-	for s: float in [-1.35, 0.0, 1.35]:
+	for s: float in [-1.38, -0.56, 0.56, 1.38]:      # (the sign hangs between the two in the middle)
 		k.bx("trav", s - 0.07, 0.62, -0.02, s + 0.07, 0.98, 0.22, 0.02)
 	k.plate("haft.s", PackedVector2Array([v2(-1.62, 0.16), v2(1.62, 0.16), v2(1.62, 0.86), v2(-1.62, 0.86)]), 0.008)
 	k.lathe_z("basp", Vector3(0, 0.51, 0.0), 0.29, 0.03, 32)

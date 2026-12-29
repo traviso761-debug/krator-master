@@ -506,6 +506,11 @@ static func _pane(k: Cd) -> String:
 	return "ice_pane"
 
 
+## where the picture of a sheet of light begins: dx to the right of the frame's middle, dy over its foot
+static func _lit_from(k: Cd, dx: float, dy: float) -> Vector2:
+	return v2(dx - k.xf.origin.dot((k.xf.basis * Vector3.RIGHT).normalized()), k.xf.origin.y + dy)
+
+
 static func _garden(z: Node3D) -> void:
 	var k: Cd = z.k
 	var kinds := ["poppy", "iris", "firelily", "lupin", "daisy", "crest", "treelily", "penst", "aster", "snow", "bloom", "fireweed", "flag", "saffron"]
@@ -515,7 +520,7 @@ static func _garden(z: Node3D) -> void:
 		var fr := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-B - A - T, 0, B)) if side == 0 else Transform3D(Basis(Vector3.UP, PI), Vector3(-B, 0, B + A + T))
 		k.push(fr)
 		k.sb("blk", -3.66, 0.0, 0.0, 3.66, 0.34, 0.72, 0.0)
-		k.bx("g.ice", -3.62, 0.34, 0.03, 3.62, 3.72, 0.05, 0.0, "s")
+		k.plate("ph.ice", Cd.rect2(-3.62, 0.34, 3.62, 3.72), 0.05, {"uo": _lit_from(k, 0.55, 0.10)})
 		for row in 3:
 			for i in 8:
 				var x := -3.6 + 0.9 * (i + 0.5)
@@ -633,13 +638,28 @@ static func _sherbet(z: Node3D) -> void:
 	k.bx("cal", -3.36, 0.86, -0.02, 3.36, 0.93, 0.72, 0.008)
 	for y: float in [1.42, 2.36]:
 		k.bx("plank", -3.2, y, 0.0, 3.2, y + 0.05, 0.40, 0.006)
-	k.bx("g.ice", -3.15, 1.0, 0.012, 3.15, 3.3, 0.02, 0.0, "s")
-	var hues := ["cr", "sf", "go", "em", "tq", "bl", "vi", "wh"]
+	k.plate("ph.syr", Cd.rect2(-3.15, 1.0, 3.15, 3.3), 0.02, {"uo": _lit_from(k, 0.0, 0.27)})
 	for j in 8:
-		var x := -2.8 + 0.8 * j
-		k.put(_flask(k, "sy." + str(hues[j]), 0.62), Transform3D(Basis.IDENTITY, Vector3(x, 1.47, 0.20)))
-		k.put(_flask(k, "sy." + str(hues[(j + 3) % 8]), 0.46), Transform3D(Basis.IDENTITY, Vector3(x + 0.16, 2.41, 0.20)))
-		k.put(_flask(k, "sy." + str(hues[(j + 5) % 8]), 0.34), Transform3D(Basis.IDENTITY, Vector3(x - 0.20, 2.41, 0.18)))
+		_syrup(k, j, Vector3(-2.8 + 0.8 * j, 1.47, 0.20))
+	# and over them what is needed with them: beakers, sugar in its blue paper, silver, and what has been laid down in syrup itself
+	var cup := k.piece("beaker", 40.0)
+	k.shadeless("beaker")
+	cup.lathe("ph.gl", PackedVector2Array([v2(0.0, 0.0), v2(0.031, 0.0), v2(0.034, 0.010), v2(0.041, 0.112), v2(0.0415, 0.117), v2(0.039, 0.112)]), 14)
+	var loaf := k.piece("syrloaf", 40.0)
+	loaf.lathe("pp.#22395c", PackedVector2Array([v2(0.0, 0.0), v2(0.080, 0.0), v2(0.082, 0.008), v2(0.052, 0.205), v2(0.056, 0.212), v2(0.050, 0.214)]), 16)
+	loaf.lathe("sugar", PackedVector2Array([v2(0.049, 0.205), v2(0.030, 0.318), v2(0.018, 0.338), v2(0.0, 0.344)]), 16)
+	for q: Array in [[-2.84, 5, 3], [2.30, 6, 3], [0.86, 4, 2]]:
+		for i in int(q[1]):
+			for l in int(q[2]):
+				if l > 0 and (i * 3 + l * 5) % 7 == 1:
+					continue
+				k.put("beaker", Transform3D(Basis.IDENTITY, Vector3(float(q[0]) + 0.098 * i, 2.41, 0.32 - 0.10 * l)))
+	for i in 6:
+		k.put("syrloaf", Transform3D(Basis(Vector3.UP, i * 2.1), Vector3(-0.98 + 0.185 * i + 0.012 * sin(i * 5.0), 2.41, 0.19 + 0.03 * sin(i * 3.0))))
+	for q: Array in [[-2.06, "ph.j1", 0.74], [-1.70, "ph.j0", 0.62], [-1.36, "ph.j2", 0.80], [1.52, "ph.j6", 0.70], [1.88, "ph.j3", 0.58]]:
+		_jar(k, str(q[1]), float(q[2]), Vector3(q[0], 2.41, 0.21))
+	for i in 5:      # (bowls, one in the other)
+		k.lathe_at("silv", v2(0.44, 0.21), PackedVector2Array([v2(0.0, 2.418 + 0.016 * i), v2(0.045, 2.410 + 0.016 * i), v2(0.094, 2.446 + 0.016 * i), v2(0.112, 2.482 + 0.016 * i), v2(0.115, 2.483 + 0.016 * i), v2(0.108, 2.478 + 0.016 * i)]), 22)
 	for j in 7:
 		k.put(Parts.cup(k, "silv", 0.11), Transform3D(Basis.IDENTITY, Vector3(-2.7 + 0.32 * j, 0.93, 0.5)))
 	k.put(Parts.dish(k, "fruit", 0.34, "gz.wh"), Transform3D(Basis.IDENTITY, Vector3(1.2, 0.93, 0.36)))
@@ -665,15 +685,59 @@ static func _sherbet(z: Node3D) -> void:
 	z.thing({"id": "ice.syrups", "p": Vector3(c.x, 1.5, -B - 3.9), "kind": "take", "reach": 2.6})
 
 
-static func _flask(k: Cd, key: String, h: float) -> String:
-	var nm := "flask_%s_%d" % [key, int(h * 100)]
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm)
-	k.shadeless(nm)
-	p.lathe(key, PackedVector2Array([v2(0.0, 0.0), v2(h * 0.20, 0.0), v2(h * 0.27, h * 0.10), v2(h * 0.28, h * 0.30), v2(h * 0.22, h * 0.50), v2(h * 0.10, h * 0.66), v2(h * 0.075, h * 0.84), v2(h * 0.10, h * 0.88)]), 18)
-	p.lathe("gilt", PackedVector2Array([v2(h * 0.105, h * 0.86), v2(h * 0.115, h * 0.90), v2(h * 0.06, h * 0.94), v2(h * 0.05, h * 1.0), v2(0.0, h * 1.03)]), 14)
-	return nm
+## one of the eight, in glass from the coast, of which no two are of a size: a foot turned of elm, the syrup up to where they have got with it, over it only glass; wood in its neck,
+## and on a string the tag that says which it is, in dots, for the lamp behind them makes the first and the second look alike
+static func _syrup(k: Cd, j: int, at: Vector3) -> void:
+	var forms: Array = [
+		[[0.0, 0.0], [0.115, 0.0], [0.160, 0.030], [0.192, 0.095], [0.196, 0.165], [0.172, 0.236], [0.116, 0.300], [0.062, 0.352], [0.046, 0.400], [0.044, 0.482], [0.050, 0.506], [0.062, 0.516], [0.062, 0.532], [0.046, 0.536]],
+		[[0.0, 0.0], [0.120, 0.0], [0.133, 0.014], [0.138, 0.120], [0.136, 0.300], [0.122, 0.356], [0.080, 0.396], [0.049, 0.424], [0.045, 0.500], [0.050, 0.524], [0.062, 0.534], [0.062, 0.550], [0.046, 0.554]],
+		[[0.0, 0.0], [0.118, 0.0], [0.166, 0.040], [0.178, 0.110], [0.150, 0.186], [0.092, 0.232], [0.103, 0.262], [0.120, 0.312], [0.104, 0.364], [0.058, 0.402], [0.043, 0.440], [0.042, 0.500], [0.048, 0.522], [0.060, 0.532], [0.060, 0.546], [0.044, 0.550]],
+		[[0.0, 0.0], [0.126, 0.0], [0.164, 0.050], [0.172, 0.130], [0.152, 0.226], [0.108, 0.316], [0.066, 0.396], [0.047, 0.468], [0.045, 0.520], [0.050, 0.540], [0.062, 0.550], [0.062, 0.564], [0.046, 0.568]]]
+	var up: float = [0.205, 0.312, 0.300, 0.150, 0.236, 0.176, 0.344, 0.262][j]
+	var s: float = [1.0, 1.06, 1.12, 1.04, 0.94, 1.0, 1.03, 1.10][j]
+	var l: Array = forms[[0, 1, 3, 2, 0, 3, 1, 2][j]]
+	var low := PackedVector2Array()
+	var high := PackedVector2Array()
+	for i in l.size():
+		var p := v2(l[i][0], l[i][1])
+		if p.y <= up:
+			low.append(p)
+			continue
+		if high.is_empty():
+			var q := v2(l[i - 1][0], l[i - 1][1])
+			var m := q.lerp(p, (up - q.y) / maxf(p.y - q.y, 1e-4))
+			low.append(m)
+			high.append(m)
+		high.append(p)
+	var top: float = l[-1][1]
+	k.push(Transform3D(Basis(Vector3.UP, j * 0.9).scaled(Vector3.ONE * s), at + Vector3(0, 0.016, 0)))
+	k.lathe("ph.s%d" % j, low, 26)
+	k.lathe("ph.gl", high, 26)
+	Parts.turn(k, "elm.g", [[0.0, -0.016 / s], [0.128, -0.016 / s], [0.136, -0.010], [0.132, 0.010], [0.112, 0.012]], 24)
+	Parts.turn(k, "elm.g" if j % 3 else "oak.d", [[0.043, top - 0.030], [0.043, top + 0.004], [0.058, top + 0.010], [0.056, top + 0.024], [0.026, top + 0.034], [0.022, top + 0.048], [0.030, top + 0.062], [0.024, top + 0.078], [0.0, top + 0.082]], 16)
+	k.pop()
+	k.push(Transform3D(Basis(Vector3.UP, 0.25 * sin(j * 2.3)), at + Vector3(0, 0.016, 0)))
+	var y := (float(l[-6][1]) + 0.014) * s
+	var ring := PackedVector3Array()
+	for i in 13:
+		ring.append(Vector3(cos(TAU * i / 12.0) * 0.050 * s, y, sin(TAU * i / 12.0) * 0.050 * s))
+	k.tube("hay", ring, 0.0022, 5)
+	k.tube("hay", PackedVector3Array([Vector3(0.0, y, 0.050 * s), Vector3(0.004, y - 0.030, 0.090), Vector3(0.0, y - 0.062, 0.152 if j % 2 == 0 else 0.128)]), 0.0014, 4)
+	var o := Vector3(0.0, y - 0.092, 0.160 if j % 2 == 0 else 0.140) + Vector3(0, 0, 0.030)
+	k.bx("parch", o.x - 0.019, o.y - 0.034, o.z, o.x + 0.019, o.y + 0.030, o.z + 0.0012, 0.0)
+	for i in j + 1:
+		k.bx("noir", o.x - 0.0125 + 0.0125 * (i % 3) - 0.0030, o.y + 0.010 - 0.016 * (i / 3) - 0.0030, o.z + 0.0012, o.x - 0.0125 + 0.0125 * (i % 3) + 0.0030, o.y + 0.010 - 0.016 * (i / 3) + 0.0030, o.z + 0.0016, 0.0)
+	k.pop()
+
+
+## a wide jar with a wooden lid, and in it something that has lain in syrup since the summer
+static func _jar(k: Cd, key: String, full: float, at: Vector3) -> void:
+	var h := 0.30
+	k.push(Transform3D(Basis.IDENTITY, at))
+	k.lathe(key, PackedVector2Array([v2(0.0, 0.0), v2(0.104, 0.0), v2(0.116, 0.016), v2(0.118, h * full)]), 24)
+	k.lathe("ph.gl", PackedVector2Array([v2(0.118, h * full), v2(0.117, h * 0.94), v2(0.106, h)]), 24)
+	Parts.turn(k, "oak.d", [[0.108, h - 0.006], [0.120, h], [0.120, h + 0.016], [0.034, h + 0.022], [0.026, h + 0.034], [0.034, h + 0.052], [0.0, h + 0.058]], 20)
+	k.pop()
 
 
 # ------------------------------------------------------------------ the carvers (south-east)
@@ -683,7 +747,7 @@ static func _carvers(z: Node3D) -> void:
 	# finished: they wait along the wall on black blocks, a lamp behind
 	var shows: Array = [[Regalia.peacock(k, "ice.w", "ice"), 0.9, -2.7, 0.3], [Parts.chorten(k, 1.5, "ice.w", "ice"), 1.0, -0.9, 0.0], [Parts.glyptodont(k, 1.5, "ice", "ice.w", "ice.w"), 1.0, 1.1, 0.5], [Parts.chorten(k, 1.1, "ice", "ice.w"), 1.0, 2.8, 0.0]]
 	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3(c.x, 0, B + A + T)))
-	k.bx("g.ice", -3.3, 0.7, 0.012, 3.3, 3.5, 0.02, 0.0, "s")
+	k.plate("ph.ice", Cd.rect2(-3.3, 0.7, 3.3, 3.5), 0.02, {"uo": _lit_from(k, 0.55, 0.42)})
 	for q: Array in shows:
 		k.sb("blk", float(q[2]) - 0.62, 0.0, 0.05, float(q[2]) + 0.62, 0.62, 1.15, 0.01)
 		k.put(str(q[0]), Transform3D(Basis(Vector3.UP, float(q[3])).scaled(Vector3.ONE * float(q[1])), Vector3(q[2], 0.62, 0.62)))
@@ -706,6 +770,12 @@ static func _carvers(z: Node3D) -> void:
 		k.bx("ice.w", -s, -s * 0.5, -s * 0.6, s, s * 0.5, s * 0.6, 0.0)
 		k.pop()
 	Rooms.furnish(z, {"c": c, "y": 0.0}, [["xanadu_common_workbench", 3.5, -1.2, -90.0], ["xanadu_common_tool_rack", 4.2, 1.6, -90.0], ["xanadu_common_stool", 1.8, -0.4, 20.0]])
+	# the lamp over the bench: an arm of iron, and as little fire as one can carve by
+	k.tube("iron", PackedVector3Array([Vector3(B + A + T, 2.62, c.y - 1.2), Vector3(B + A + T - 0.5, 2.66, c.y - 1.2), Vector3(B + A + T - 1.42, 2.60, c.y - 1.2)]), [0.017, 0.014, 0.010], 8, true)
+	k.tube("iron", PackedVector3Array([Vector3(B + A + T, 2.20, c.y - 1.2), Vector3(B + A + T - 0.34, 2.38, c.y - 1.2), Vector3(B + A + T - 0.80, 2.63, c.y - 1.2)]), 0.009, 6)
+	k.bx("iron", B + A + T - 0.012, 2.10, c.y - 1.235, B + A + T, 2.72, c.y - 1.165, 0.003)
+	k.put(Parts.horn_lamp(k, 1.0, 0.44), Transform3D(Basis.IDENTITY, Vector3(B + A + T - 1.40, 2.60, c.y - 1.2)))
+	z.omni(Vector3(B + A + T - 1.40, 1.86, c.y - 1.2), WARM, 0.62, 4.6, {"size": 0.04, "gi": 1.0, "fog": 0.4})
 	k.put(Parts.bowl_lamp(k, 0.30, 5.0, "al.o", "silv"), Transform3D(Basis.IDENTITY, Vector3(c.x, 8.9, c.y)))
 	z.omni(Vector3(c.x, 3.4, c.y), WARM, 0.75, 6.0, {"shadow": true, "cube": true, "size": 0.05, "gi": 1.0, "fog": 0.5})
 	z.thing({"id": "ice.carving", "p": Vector3(c.x - 0.6, 1.1, c.y - 0.6), "kind": "look", "reach": 2.6})

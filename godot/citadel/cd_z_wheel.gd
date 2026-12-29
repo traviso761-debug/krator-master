@@ -5,19 +5,13 @@ extends RefCounted
 ## swords), white (the physicians), crimson (robes and arms). Axes: the zone's own (0, 4.5, 193): x east, z south, floors at 0; the upper storey at 7.4 is
 ## cd_z_sultan.gd.
 const Cd := preload("res://citadel/cd_kit.gd")
-const Plan := preload("res://citadel/cd_plan.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
-const Sets := preload("res://citadel/cd_sets.gd")
-const Craft := preload("res://citadel/cd_craft.gd")
-const Regalia := preload("res://citadel/cd_regalia.gd")
 const DAY := Color(1.0, 0.97, 0.91)
 const WARM := Color(1.0, 0.77, 0.49)
-const SCREEN := 0.24       # how far the plaster screen of the Room of Strings and Swords stands before its wall
 const WATER := -0.05
 const FAR_BIT := 18         # (the Sunless Sea's layer: the two are never seen together)
 const POOL := 4.35          # half the pool, flat to flat
-const SAFFRON := "lw.#b99a4c"      # (the maps' room: the dyer's saffron, which is a yellow; the orange of the Orders' cloth burns red on a whole wall)
 const ROUND := ["gr", "tq", "bl", "vi", "wh", "cr", "go", "sf"]      # by the octagon's sides, from the east round by the south
 
 
@@ -174,43 +168,7 @@ static func _gold(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ saffron: maps and chronicles; the stair of state
 static func _saffron(z: Node3D) -> void:
-	var k: Cd = z.k
-	var r := Rooms.dress(z, "wheel.saffron", {
-		"floor": {"key": "floorw", "border": [[0.32, "maho"], [0.04, "brass"]]},
-		"bands": [[0.0, 0.2, "maho"], [0.2, 2.5, "oak"], [2.5, 2.6, "gilt"], [2.6, 4.6, SAFFRON], [4.6, 5.3, "ink.k"], [5.3, 99.0, SAFFRON]],
-		"frieze": {"ids": ["ancestral"], "y": 4.63, "h": 0.64, "key": "ink.k"},
-		"wall": [], "corn": {"steps": ["wd.#27505a", "lq.cr"], "n": 3, "dx": 0.13, "dy": 0.14, "gold": "gilt"},
-		"ceil": {"k": "beams", "beam": "wd.#27505a", "bracket": "lq.cr", "gap": 1.1, "board": "gceil", "wells": [Cd.rect2(20.25, -20.35, 22.0, -13.2)]}})
-	# the stair of state: along the north wall, a landing, along the east wall
-	var o := {"key": "mb.go", "nose": "gilt", "open": true, "soffit": "oak", "line": "gilt", "rail": "gilt"}
-	var a := o.duplicate()
-	a["sides"] = [-1.0]
-	var b := o.duplicate()
-	b["sides"] = [-1.0]
-	Sets.flight(z, Vector3(20.3, 3.7, -21.12), v2(-1, 0), 1.7, 3.7, 7.04, a)
-	k.sb("mb.go", 20.3, 3.42, -21.97, 21.97, 3.7, -20.3, 0.0)
-	Sets.flight(z, Vector3(21.12, 7.4, -13.26), v2(0, -1), 1.7, 3.7, 7.04, b)
-	for q: Array in [[20.38, -20.38, 3.42]]:
-		k.put(k.column("flute", q[2], 0.13, {"key": "mb.go", "gold": "gilt", "name": "st_state"}), Transform3D(Basis.IDENTITY, Vector3(q[0], 0, q[1])))
-	# the wall of drawers, the table, the world on the floor
-	Sets.shelves(z, r, 2, -5.4, 5.4, 2.4, ["scrolls", "books", "scrolls"], {"d": 0.42, "n": 5, "wood": "wal"})
-	Sets.carpet(z, r, "rg.river", 5.0, 7.2, -1.6, 0.8, 90.0, "rp.sf")
-	Rooms.furnish(z, r, [["xanadu_court_map_table", -1.2, 0.4, 90.0], ["xanadu_war_march_map_table", 2.6, 3.0, 20.0], ["xanadu_court_astrolabe", -4.9, -3.4, 40.0], ["xanadu_court_rehal", -4.4, 3.6, 200.0], ["xanadu_common_scroll_rack", -6.2, -2.4, 90.0],
-		["xanadu_court_armillary", 2.7, -2.7, 0.0], ["xanadu_common_stool", 1.0, 1.4, 0.0], ["xanadu_common_stool", -1.4, -2.1, 30.0], ["xanadu_book_lectern", -5.4, 0.8, 90.0]])
-	Sets.hung(z, r, "cords", -1.2, 0.4, 6.6, 2.7, 2.0, 9.0, {"r": 0.62, "n": 18, "shadow": true, "role": {}})
-	Sets.hung(z, r, "bowl", 4.4, -5.9, 6.4, 1.0, 0.9, 6.0, {"role": {}, "r": 0.20})
-	Sets.arm(z, r, 4, 0.0, 2.9, 0.5, 5.0, {"role": {}})
-	z.omni(Vector3(18.6, 1.6, -12.4), WARM, 0.5, 5.0, {"gi": 1.0})
-	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(13.7, 6.8, 13.7), {"box": true, "interior": true, "off": Vector3(-1.0, -1.0, 1.0)})
-	# the vale on the table, its north to the north: a sheet that has been folded, under four weights; and a pencil
-	k.push(Transform3D(Basis(Vector3.UP, 0.05), Rooms.p3(r, -1.02, 0.9535, 1.06)))
-	k.piece_of("pi.vale", Vector3(-0.55, 0.0, 0.396), Vector3(0.55, 0.0, 0.396), Vector3(0.55, 0.0, -0.396), Vector3(-0.55, 0.0, -0.396), Rect2(0, 0, 1, 1))
-	for q: Vector2 in [v2(-0.50, -0.35), v2(0.49, -0.34), v2(0.50, 0.35), v2(-0.49, 0.36)]:
-		k.lathe_at("bron", q, PackedVector2Array([v2(0.030, 0.0), v2(0.034, 0.006), v2(0.030, 0.016), v2(0.012, 0.022), v2(0.012, 0.030), v2(0.0, 0.034)]), 18)
-	k.tube("wal.p", PackedVector3Array([Vector3(0.12, 0.0042, -0.27), Vector3(0.255, 0.0042, -0.215)]), 0.0038, 6, true)
-	k.pop()
-	z.thing({"id": "wheel.maps", "p": Rooms.p3(r, -1.02, 0.97, 1.10), "kind": "read", "reach": 2.6})
-	z.thing({"id": "wheel.rehal", "p": Rooms.p3(r, -4.4, 0.7, 3.6), "kind": "read"})
+	preload("res://citadel/cd_wheel_maps.gd").build(z)
 
 
 # ------------------------------------------------------------------ green: tea
@@ -266,7 +224,6 @@ static func _stars() -> Texture2D:
 
 
 # ------------------------------------------------------------------ violet: strings and swords
-const VIOLA := "ta.#6b3f9c"             # lime with the violet earth of the Rift in it
 
 
 static func _violet(z: Node3D) -> void:

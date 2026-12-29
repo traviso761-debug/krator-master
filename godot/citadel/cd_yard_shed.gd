@@ -6,7 +6,6 @@ extends RefCounted
 ## Axes: the yard's (cd_z_yard.gd). Also here: what is carried through the yard (sacks, baskets, buckets, carts).
 const Cd := preload("res://citadel/cd_kit.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
-const Garden := preload("res://citadel/cd_garden.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Roofs := preload("res://citadel/cd_roofs.gd")
@@ -40,38 +39,76 @@ static func build(z: Node3D) -> void:
 
 
 # ------------------------------------------------------------------ what is carried
-## 0 full and tied, 1 slumped, 2 open and full of grain, 3 two on top of each other
+const SACKED := [[0.03, 0.014], [0.52, 0.0], [0.82, 0.022], [0.96, 0.09], [1.04, 0.21], [1.06, 0.34], [1.02, 0.49], [0.95, 0.62], [0.84, 0.74], [0.67, 0.84], [0.47, 0.915], [0.29, 0.965], [0.20, 1.0], [0.25, 1.035], [0.35, 1.08], [0.43, 1.12]]
+const GAPING := [[0.03, 0.014], [0.55, 0.0], [0.86, 0.022], [0.99, 0.10], [1.06, 0.26], [1.06, 0.46], [1.02, 0.64], [1.0, 0.80], [1.04, 0.90], [1.13, 0.955], [1.19, 0.93], [1.17, 0.875], [1.10, 0.885], [1.05, 0.93], [0.985, 0.945], [0.95, 0.86]]
+## a sack as it is sewn and filled: it sags, the weight in it shows as lumps, folds run down from where it is tied, a seam up one side, and a mark on its belly that says what is in it.
+## lies: how high its middle is over what it lies on (0: it stands)
+static func _sewn(p: Cd, key: String, h: float, r: float, tied: bool, wide: float, lies: float, pips: int) -> void:
+	var prof: Array = SACKED if tied else GAPING
+	var skin := func(t: float, w: float, a: float, out: float) -> Vector3:
+		var g := smoothstep(0.44, 0.96, t) if tied else 0.0
+		var x := w * r * (1.0 + smoothstep(0.02, 0.18, t) * (0.045 * sin(a * 2.0 + h * 9.0 + t * 2.0) + 0.032 * sin(a * 3.0 - t * 6.0 + r * 40.0) + 0.014 * sin(a * 5.0 + t * 9.0))
+			+ g * (0.105 * sin(a * 9.0 + 1.5 * sin(a * 2.0 + h * 5.0)) + 0.045 * sin(a * 14.0 + t * 2.0))) + out
+		var q := Vector3(cos(a) * x * wide, t * h, sin(a) * x)
+		if lies > 0.0:
+			var m := clampf(0.5 + 0.5 * (lies - q.z) / 0.06, 0.0, 1.0)
+			q.z = lerpf(lies, q.z, m) - 0.06 * m * (1.0 - m)
+		return q
+	var rows: Array = []
+	for q: Array in prof:
+		var row := PackedVector3Array()
+		for i in 33:
+			row.append(skin.call(q[1], q[0], TAU * (i % 32) / 32.0, 0.0))
+		rows.append(row)
+	# its bottom is a piece of cloth sewn in, with the threads running straight across; round its sides they run up and down, and are drawn together with the neck
+	var b := p.buf(key)
+	var n0 := b.v.size()
+	p.sheet(key, rows.slice(0, 3), true, -1.0)
+	for i in b.v.size() - n0:
+		var e: Vector3 = (rows[int(i / 33.0)] as PackedVector3Array)[i % 33]
+		b.u[n0 + i] = Vector2(e.x, e.z)
+	n0 = b.v.size()
+	p.sheet(key, rows.slice(2), true, -1.0)
+	for i in b.v.size() - n0:
+		b.u[n0 + i].x = TAU * r * (i % 33) / 32.0
+	var seam := PackedVector3Array()
+	for q: Array in prof.slice(1, 12 if tied else 9):
+		seam.append(skin.call(q[1], q[0], 2.62, 0.002))
+	p.tube("wick", seam, 0.0042, 5)
+	var face := -1.35 if lies > 0.0 else 1.35
+	for i in pips:
+		var c := v2(0.0, 0.0) if i == 0 else Vector2.from_angle(TAU * i / maxi(1, pips - 1)) * 0.052
+		var dot := PackedVector3Array()
+		var mid: Vector3 = skin.call(0.42 + c.y / h, 1.04, face + c.x / (r * wide), 0.0)
+		for e in 9:
+			var o := c + Vector2.from_angle(TAU * e / 9.0) * 0.0145
+			dot.append(skin.call(0.42 + o.y / h, 1.04, face + o.x / (r * wide), 0.0035))
+		p.face("bu.#46201c", dot, Vector3(mid.x, 0, mid.z).normalized())
+
+
+## 0 full and tied, 1 lying on its side, 2 open and full of grain, 3 one on top of two
 static func sack(k: Cd, j: int) -> String:
 	var nm := "sack_%d" % j
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 70.0)
-	var bag := func(key: String, h: float, r: float, tied: bool, squash: float) -> void:
-		var rows: Array = []
-		var prof := [[0.80, 0.0], [0.98, 0.07], [1.04, 0.28], [1.0, 0.52], [0.90, 0.72], [0.62, 0.88], [0.30, 0.95], [0.20, 0.985], [0.34, 1.05], [0.40, 1.10]] if tied else [[0.80, 0.0], [0.98, 0.07], [1.05, 0.30], [1.04, 0.56], [1.0, 0.80], [1.06, 0.90], [1.12, 0.93], [1.10, 0.98], [0.98, 0.97], [0.94, 0.86]]
-		for q: Array in prof:
-			var row := PackedVector3Array()
-			for i in 15:
-				var a := TAU * i / 14.0
-				var w: float = float(q[0]) * r * (1.0 + 0.07 * sin(a * 2.0 + h * 9.0) + 0.035 * sin(a * 5.0 + float(q[1]) * 6.0))
-				row.append(Vector3(cos(a) * w * squash, float(q[1]) * h, sin(a) * w))
-			rows.append(row)
-		p.sheet(key, rows, true, -1.0)
 	match j:
 		0:
-			bag.call("bu.#c9a46a", 0.74, 0.27, true, 1.0)
-			p.lathe("rope", PackedVector2Array([v2(0.05, 0.700), v2(0.075, 0.715), v2(0.075, 0.735), v2(0.05, 0.75)]), 10)
+			_sewn(p, "bu.#918874", 0.74, 0.27, true, 1.0, 0.0, 4)
+			p.lathe("rope", PackedVector2Array([v2(0.045, 0.722), v2(0.066, 0.732), v2(0.066, 0.748), v2(0.045, 0.758)]), 12)
 		1:
 			p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5) , Vector3(0, 0.20, -0.36)))
-			bag.call("bu.#b98d5a", 0.80, 0.25, true, 1.12)
+			_sewn(p, "bu.#867c66", 0.80, 0.25, true, 1.14, 0.20, 5)
+			p.lathe("rope", PackedVector2Array([v2(0.045, 0.782), v2(0.064, 0.792), v2(0.064, 0.808), v2(0.045, 0.818)]), 12)
 			p.pop()
 		2:
-			bag.call("bu.#c9a46a", 0.62, 0.28, false, 1.0)
+			_sewn(p, "bu.#918874", 0.62, 0.28, false, 1.0, 0.0, 4)
 			p.lathe("sd.#a98c55", PackedVector2Array([v2(0.275, 0.55), v2(0.16, 0.63), v2(0.0, 0.67)]), 14)
 		_:
-			for q: Array in [[0.0, 0.17, 0.0, 0.0], [0.05, 0.50, 0.03, 0.5], [0.56, 0.17, 0.05, -0.2]]:
+			for q: Array in [[0.0, 0.17, 0.0, 0.0, 0.17, 5], [0.05, 0.47, 0.03, 0.5, 0.135, 3], [0.56, 0.17, 0.05, -0.2, 0.17, 4]]:
 				p.push(Transform3D(Basis(Vector3.UP, q[3]) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(q[0], q[1], float(q[2]) - 0.36)))
-				bag.call("bu.#a97e50" if float(q[1]) > 0.3 else "bu.#c9a46a", 0.80, 0.22, true, 1.25)
+				_sewn(p, "bu.#7d745f" if float(q[1]) > 0.3 else "bu.#918874", 0.80, 0.22, true, 1.25, q[4], q[5])
+				p.lathe("rope", PackedVector2Array([v2(0.040, 0.782), v2(0.058, 0.792), v2(0.058, 0.808), v2(0.040, 0.818)]), 12)
 				p.pop()
 	return nm
 
@@ -91,9 +128,17 @@ static func basket(k: Cd, what: String, r := 0.25) -> String:
 	var key := what if cloth else "food." + what
 	var grown: bool = not cloth and Parts.FRUIT.has(what)
 	if grown:      # (on leaves; and each lies where it rolled to)
-		p.lathe("leafdark", PackedVector2Array([v2(r * 0.90, h * 0.74), v2(r * 0.60, h * 0.80), v2(0.0, h * 0.84)]), 14)
+		if what == "bread":
+			p.lathe("mu.#a2977f", PackedVector2Array([v2(r * 0.955, h * 1.0), v2(r * 0.90, h * 0.84), v2(r * 0.60, h * 0.62), v2(0.0, h * 0.60)]), 18)
+		else:
+			p.lathe("leafdark", PackedVector2Array([v2(r * 0.90, h * 0.74), v2(r * 0.60, h * 0.80), v2(0.0, h * 0.84)]), 14)
 		var small := what == "nut"
-		Parts.heaped(p, what, 46 if small else (15 if what in ["bread", "crust", "melon"] else 21), r * 1.80, h * 0.80, r * (0.105 if small else (0.24 if what in ["bread", "crust", "melon"] else 0.185)), hash(nm), 8 if small else 12)
+		if what == "bread":      # (flat ones, as they come from the oven's wall: they lie in it anyhow)
+			Parts.heaped(p, what, 17, r * 1.64, h * 0.68, r * 0.335, hash(nm), 20)
+		else:
+			Parts.heaped(p, what, 46 if small else (15 if what in ["crust", "melon"] else 21), r * 1.80, h * 0.80, r * (0.105 if small else (0.24 if what in ["crust", "melon"] else 0.185)), hash(nm), 8 if small else 12)
+	elif cloth and key.get_slice(".", 0) in ["linen", "mu", "wo", "sk", "bu", "vt"]:
+		_crumpled(p, key, r, h, hash(nm))
 	else:
 		p.lathe(key, PackedVector2Array([v2(r * 0.93, h * 0.86), v2(r * 0.66, h * 1.16), v2(r * 0.30, h * 1.34), v2(0.0, h * 1.38)]), 14)
 	if not cloth and not grown:
@@ -106,6 +151,47 @@ static func basket(k: Cd, what: String, r := 0.25) -> String:
 	for s: float in [-1.0, 1.0]:
 		p.tube("straw", PackedVector3Array([Vector3(s * r * 0.96, h * 0.86, -0.06), Vector3(s * r * 1.22, h * 1.02, -0.045), Vector3(s * r * 1.22, h * 1.02, 0.045), Vector3(s * r * 0.96, h * 0.86, 0.06)]), 0.011, 5)
 	return nm
+
+
+## cloth as it was dropped into the basket: ridges and hollows, and two corners of it that hang over the edge
+static func _crumpled(p: Cd, key: String, r: float, h: float, seed_: int) -> void:
+	var s := Vector3(seed_ % 97, (seed_ >> 7) % 89, (seed_ >> 14) % 83) * 0.13
+	var fold := func(x: float, y: float) -> float:
+		var u := x / r + 0.20 * sin(y / r * 4.7 + s.x)
+		var v := y / r + 0.20 * sin(x / r * 4.1 + s.y)
+		return 0.52 * pow(1.0 - absf(sin(u * 3.4 + v * 1.7 + s.x)), 2.2) + 0.34 * pow(1.0 - absf(sin(v * 4.3 - u * 2.3 + s.y)), 2.2) + 0.14 * pow(1.0 - absf(sin((u + v) * 7.1 + s.z)), 2.0)
+	var rows: Array = []
+	for i in 17:
+		var d := 0.95 * (1.0 - i / 16.0)
+		var row := PackedVector3Array()
+		for j in 45:
+			var a := TAU * (j % 44) / 44.0
+			var x := cos(a) * maxf(d, 0.004) * r
+			var y := sin(a) * maxf(d, 0.004) * r
+			row.append(Vector3(x, h * (0.84 + 0.30 * pow(maxf(0.0, 1.0 - d * d), 0.7)) + r * 0.36 * float(fold.call(x, y)) * (1.0 - pow(d, 5.0)), y))
+		rows.append(row)
+	var b := p.buf(key)
+	var n0 := b.v.size()
+	p.sheet(key, rows, true, -1.0)
+	for i in b.v.size() - n0:      # (its threads run straight, whatever the heap does)
+		var e: Vector3 = (rows[int(i / 45.0)] as PackedVector3Array)[i % 45]
+		b.u[n0 + i] = Vector2(e.x, e.z) * 1.25
+	for q: Array in [[0.9 + s.x, 0.80, 0.62], [3.6 + s.y, 0.56, 0.40]]:
+		var out := Vector3(cos(q[0]), 0, sin(q[0]))
+		var on := Vector3(-out.z, 0, out.x)
+		var hang: Array = []
+		for i in 12:
+			var t := i / 11.0
+			var c := out * (r * lerpf(0.62, 1.04, minf(1.0, t / 0.36)) + 0.004) + Vector3(0, h * (1.02 + 0.10 * sin(minf(1.0, t / 0.36) * PI)) + 0.020, 0)
+			if t > 0.36:
+				var f := (t - 0.36) / 0.64
+				c = out * (r * (1.04 + 0.05 * sin(minf(1.0, f * 3.0) * PI * 0.5) - 0.09 * f) + 0.004 + 0.014 * minf(1.0, f * 5.0)) + Vector3(0, h * (1.02 - float(q[2]) * f) + 0.020, 0)
+			var row := PackedVector3Array()
+			for j in 9:
+				var u := j / 8.0 - 0.5
+				row.append(c + on * u * r * float(q[1]) * lerpf(1.25, 0.12, pow(t, 1.4)) + out * 0.014 * sin(u * 11.0 + s.z) * minf(1.0, t * 2.0) * (1.0 - 0.5 * t))
+			hang.append(row)
+		p.sheet(key, hang, false, 1.0, true, true)
 
 
 ## squashes, as they come in from the terraces: flat, ribbed, no two of a size, each with its stump; a heap of n on the floor, about `wide` across

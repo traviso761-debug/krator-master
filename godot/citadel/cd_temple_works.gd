@@ -162,38 +162,15 @@ static func _mill(z: Node3D, k: Cd) -> void:
 		k.lathe_at("food.butter", v2(q[0], q[1]), PackedVector2Array([v2(q[2], 0.80), v2(float(q[2]) * 1.04, 0.83), v2(float(q[2]) * 0.8, 0.88), v2(0.0, 0.90)]), 18)
 	k.put(stool(k), Transform3D(Basis(Vector3.UP, 0.4), Vector3(-4.4, 0.0, 20.2)))
 	# the store: what is in the sacks is what there is
-	for q: Array in [[-9.1, 24.62, 0.1], [-9.75, 24.65, -0.2], [-10.4, 24.6, 0.3], [-11.05, 24.68, 0.0], [-9.42, 24.08, 0.5], [-10.1, 24.10, 0.1], [-10.8, 24.06, -0.3]]:
-		k.put(sack(k, ["mu.cm", "mu.#b7a98c", "mu.cm", "mu.#a99a7c"][int(absf(float(q[0])) * 7.0) % 4]), Transform3D(Basis(Vector3.UP, float(q[2])), Vector3(q[0], 0.0, q[1])))
+	for q: Array in [[-9.05, 24.70, 0.1, 0], [-9.80, 24.72, -1.2, 0], [-10.55, 24.68, 2.3, 0], [-11.30, 24.72, 0.7, 0], [-9.40, 24.06, 2.5, 2], [-10.95, 23.96, 0.25, 1]]:
+		k.put(Shed.sack(k, q[3]), Transform3D(Basis(Vector3.UP, float(q[2])), Vector3(q[0], 0.0, q[1])))
+	k.sol_box(-11.62, 0.0, 23.78, -8.74, 0.72, 25.02)
 	z.prop("xanadu_works_weigh_scale", Vector3(-12.75, 0.0, 24.7), PI, 1.0, {"lacquer": "wal", "gold": "brass", "cr": "br", "wood": "wal"})
 	z.tick(func(_dt: float) -> void:
 		var a := float((z.get_meta("shaft", {"a": 0.0}) as Dictionary)["a"])
 		runner.rotation.y = -a * 2.0
 		for j in 3:
 			(staffs[j] as Node3D).position.y = 1.3 + 0.24 * sin(a * 2.2 + TAU * j / 3.0))
-
-
-static func sack(k: Cd, key := "mu.cm") -> String:
-	var nm := "sack_" + key
-	if k.has_part(nm):
-		return nm
-	var p := k.piece(nm, 60.0)
-	var rows: Array = []
-	for t in 15:
-		var s := t / 14.0
-		var r := lerpf(0.25 * (0.84 + 0.30 * sin(PI * pow(minf(s / 0.80, 1.0), 0.8))), 0.052 + 0.085 * smoothstep(0.86, 1.0, s), smoothstep(0.62, 0.86, s))
-		var row := PackedVector3Array()
-		for c in 19:
-			var a := TAU * c / 18.0
-			var frill := 1.0 + 0.22 * cos(a * 6.0) * smoothstep(0.70, 1.0, s)
-			row.append(Vector3(cos(a) * r * frill * lerpf(1.15, 1.0, s) * (1.0 + 0.03 * cos(a * 5.0 + s * 3.0)), 0.74 * s, sin(a) * r * frill * lerpf(0.88, 1.0, s) * (1.0 + 0.04 * sin(a * 4.0))))
-		rows.append(row)
-	p.sheet(key, rows, true, -1.0, true)
-	var neck := PackedVector3Array()
-	for c in 13:
-		neck.append(Vector3(cos(TAU * c / 12.0) * 0.062, 0.636, sin(TAU * c / 12.0) * 0.058))
-	p.tube("rope", neck, 0.009, 5)
-	p.sol_box(-0.27, 0.0, -0.21, 0.27, 0.72, 0.21)
-	return nm
 
 
 ## three boards on two trestles, its top at .80

@@ -39,9 +39,10 @@ void fragment() {
 	float pl = px / leaf;
 	float over = max(1.0 - smoothstep(0.085 - pl, 0.090 + pl, f.x), 1.0 - smoothstep(0.072 - pl, 0.077 + pl, f.y)) * far;
 	float lip = max(1.0 - smoothstep(0.004, 0.012 + pl, abs(f.x - 0.088)), 1.0 - smoothstep(0.004, 0.012 + pl, abs(f.y - 0.075))) * far * (0.35 + 0.65 * smoothstep(-0.2, 0.3, gn(q * 14.0 + 80.0)));
-	// it has not stretched: hair cracks, in every third leaf a real one
-	float ck = abs(gn(q * vec2(17.0, 11.0) + r * 9.0));
-	float crack = (1.0 - smoothstep(0.010, 0.020 + px * 5.0, ck)) * smoothstep(-0.05, 0.14, gn(q * 3.0 + 70.0)) * step(-0.35, r.x) * far;
+	// it has not stretched: hair cracks, long and each the way its own leaf was drawn, in one leaf out of four and only where the wall has worked
+	vec2 way = normalize(r + vec2(0.0013, 0.0007));
+	float ck = abs(gn(vec2(dot(q, way) * 7.0, dot(q, vec2(-way.y, way.x)) * 31.0) + r * 9.0));
+	float crack = (1.0 - smoothstep(0.004, 0.012 + px * 8.0, ck)) * smoothstep(0.02, 0.20, gn(q * 2.1 + 70.0)) * step(0.42, r.x) * far;
 	// what has gone
 	float h = q.y;
 	float w = worn + rub.w * (0.92 * exp(-pow((h - rub.x) / 0.135, 2.0)) + 0.52 * exp(-pow((h - rub.y) / 0.11, 2.0)) + 0.50 * exp(-pow((h - rub.z) / 0.19, 2.0)));
@@ -54,7 +55,7 @@ void fragment() {
 	vec3 grd = texture(alb, q / tile).rgb;
 	float gl = dot(grd, vec3(0.2126, 0.7152, 0.0722)) / mean_l;
 	vec3 red = bole * mix(0.72, 1.25, clamp(gl * 0.5, 0.0, 1.0));
-	gone = max(gone, crack * 0.85);
+	gone = max(gone, crack * 0.70);
 	// (burnished: here and there one sees where a leaf ends, and mostly one does not. Drawn all round, it is a wall of little bricks)
 	float seen = smoothstep(0.02, 0.34, gn(q * 5.5 + 90.0) + 0.5 * gn(q * 19.0 + 60.0));
 	vec3 leafc = gold * (1.0 + 0.030 * r.y * far * seen) * mix(1.0, 1.08, over * seen) * mix(vec3(1.0), vec3(0.50, 0.40, 0.34), max(lip * 0.55, seam * 0.35) * seen);

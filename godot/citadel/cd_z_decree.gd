@@ -42,7 +42,6 @@ const HOUR := ["#664a6e", "#a8946a", "#3a6a62", "#3a598c", "#2c2a5c"]
 const SHADE := ["#46304f", "#5e5338", "#234f49", "#223d6c", "#1d1c40"]      # the same in the shade: behind the trees
 const EDGE := ["bo.turq", "bo.blue", "bo.plum", "bo.turq", "bo.blue"]      # the tiles that run round each arch
 const GILD := [0.0, 0.0, 0.30, 0.75, 1.0]                                  # how much of the upper walls' straps is gold
-const REV := 2.36              # an arch's reveal, from its inner edge to the aisle
 const NIGHT := "ta.#0c4a5a"    # what is behind the ladies' screens
 const PALE := {"lacquer": "wal", "gold": "brass", "cr": "bk", "tq": "bk", "gr": "bk", "bl": "bk", "sf": "bk", "cloth": "mu.cm", "wood": "wal", "stone": "blk", "tile": "blk", "ceramic": "cu.#2e2a26"}
 

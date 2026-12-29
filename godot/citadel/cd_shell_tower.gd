@@ -8,7 +8,6 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Old := preload("res://citadel/cd_old.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
-const Land := preload("res://citadel/cd_z_land.gd")
 
 const MID := 238.0               # the basin's middle, from the north wall
 const W := 9.6                   # half its width

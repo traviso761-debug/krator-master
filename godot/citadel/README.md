@@ -1,7 +1,7 @@
 # The Citadel of Erehwon (Godot)
 
 The Sultan of Xanadu's palace on its bluff over the lake: the palace itself, the Pleasure Dome, the household's court, the Grand Vizier's house, the bath, the
-ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,256 things a hand or an eye can do something with,
+ministries, the guard, the yards that feed all of it, and the gardens between them. 35 zones, 172 rooms, 1,262 things a hand or an eye can do something with,
 333 people who live there or come up from the town, for a week, and begin again. `PLAN.md` says what it is and why, and what in it is a proposal (*(p)*): names, rites and numbers are,
 unless `LORE.md` has them.
 
@@ -57,7 +57,7 @@ A set that is only a pointer shows as white squares (a leaf) or as one plain col
 | the lowest floors, the outer wall | `tools/make_mount.py --check`, the mount test |
 | who works where and when (`cd_sim_plan.gd`) | the week's test, the town audit |
 | water, a fire, a wheel, a bell, a room's size | the sound's test; `tools/listen.gd` records what one hears at a place (`-- <folder> --sound --no-gi <name>=<zone>:<x>,<y>,<z>[:<hour>[:<day>]]`: see its head) |
-| the figures (`tools/make_folk.py`) | `tools/folk.gd` draws them on a sheet: full figure, face, back, feet. The carvings on the great stairs are measured from them: `tools/relief.gd`, then `tools/make_relief.py` (its head says how) |
+| the figures (`tools/make_folk.py`) | `tools/folk.gd` draws them on a sheet: full figure, face, back, feet, throat, mouth (with `BY_SLOT=1` in the environment every layer of the clothes in a flat colour of its own). The carvings on the great stairs are measured from them: `tools/relief.gd`, then `tools/make_relief.py` (its head says how) |
 
 ## Tests
 

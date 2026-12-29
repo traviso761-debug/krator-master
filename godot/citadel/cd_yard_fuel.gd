@@ -8,7 +8,6 @@ const Craft := preload("res://citadel/cd_craft.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
-const Sets := preload("res://citadel/cd_sets.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Street := preload("res://citadel/cd_z_street.gd")
 

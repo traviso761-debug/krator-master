@@ -165,7 +165,7 @@ static func _pier(k: Cd) -> String:
 
 
 ## two bars: the lower one under their chins, the upper one over their heads, so that they are looked at, and look, between the two
-const LOW_HIGH := [0.46, 1.42]
+const LOW_HIGH := [0.46, 1.79]      # (at 1.42 it had crossed every muzzle one met, eye to eye)
 
 
 static func _bars(k: Cd, x: float, w: float, up: bool) -> void:
@@ -183,7 +183,7 @@ static func _bars(k: Cd, x: float, w: float, up: bool) -> void:
 		else:
 			k.tube("beam", PackedVector3Array([Vector3(x - a + 0.10, 0.042, w - 0.42 - 0.22 * j), Vector3(x + a - 0.15, 0.042, w - 0.55 + 0.05 * j)]), 0.040, 9, true)
 	if up:
-		k.sol_box(x - a, 0.4, w - 0.06, x + a, 1.50, w + 0.06)
+		k.sol_box(x - a, 0.4, w - 0.06, x + a, 1.86, w + 0.06)
 
 
 # ------------------------------------------------------------------ the beasts

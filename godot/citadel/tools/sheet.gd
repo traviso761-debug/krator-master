@@ -13,7 +13,7 @@ const Stable := preload("res://citadel/cd_guard_stable.gd")
 const Thrones := preload("res://citadel/cd_thrones.gd")
 const Joiner := preload("res://citadel/cd_joiner.gd")
 const Cabinet := preload("res://citadel/cd_cabinet.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires", "lie", "cots", "kept", "cases", "flaskwall", "racks2", "pillars"]
+const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires", "lie", "cots", "kept", "cases", "flaskwall", "racks2", "pillars", "yardware"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -455,6 +455,18 @@ func _fruit(k: Kit) -> void:
 	k.put(Parts.dish(k, "fruit", 0.24), Transform3D(Basis.IDENTITY, Vector3(0.55, 0.0, 0.62)))
 	k.put(Parts.dish(k, "fruit", 0.25), Transform3D(Basis.IDENTITY, Vector3(1.10, 0.0, 0.62)))
 	_look(Vector3(0.0, 1.15, 2.05), Vector3(0.0, 0.10, 0.0))
+
+
+## what is carried and stood about in the yards
+func _yardware(k: Kit) -> void:
+	k.bx("cu.gy", -4.0, -0.1, -3.0, 4.0, 0.0, 3.0, 0.0)
+	for i in 4:
+		k.put(Shed.sack(k, i), Transform3D(Basis(Vector3.UP, 0.4 + 0.5 * i), Vector3(-1.35 + 0.85 * i, 0.0, -0.2 - 0.25 * (i % 2))))
+	k.put(Shed.pail(k), Transform3D(Basis.IDENTITY, Vector3(-0.95, 0.0, 0.62)))
+	k.put(Shed.bucket(k, "stave"), Transform3D(Basis.IDENTITY, Vector3(-0.45, 0.0, 0.70)))
+	k.put(Shed.basket(k, "bread", 0.22), Transform3D(Basis.IDENTITY, Vector3(0.10, 0.0, 0.66)))
+	k.put(Shed.basket(k, "linen", 0.24), Transform3D(Basis.IDENTITY, Vector3(0.72, 0.0, 0.66)))
+	_look(Vector3(0.0, 1.25, 2.55), Vector3(0.0, 0.26, 0.0))
 
 
 ## the stable's beasts, as cd_guard_stable.gd puts them together

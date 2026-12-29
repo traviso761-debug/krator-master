@@ -6,12 +6,10 @@ extends RefCounted
 ## cards. The Glass Room: cream plaster, and the afternoon going over it in colours. Behind them a plain corridor with a red line, from which it is all worked.
 ## Axes: the zone's own (-41, 4.5, 136): x east, z south, floors at 0.
 const Cd := preload("res://citadel/cd_kit.gd")
-const Cats := preload("res://citadel/cd_cats.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Garden := preload("res://citadel/cd_garden.gd")
-const Flow := preload("res://citadel/cd_flow.gd")
 const Silver := preload("res://citadel/cd_silver.gd")
 const Mulberry := preload("res://citadel/cd_mulberry.gd")
 const Hall := preload("res://citadel/cd_tile_hall.gd")

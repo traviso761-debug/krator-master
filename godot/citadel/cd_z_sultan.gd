@@ -9,11 +9,6 @@ const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
 const Craft := preload("res://citadel/cd_craft.gd")
-const Regalia := preload("res://citadel/cd_regalia.gd")
-const Garden := preload("res://citadel/cd_garden.gd")
-const Flow := preload("res://citadel/cd_flow.gd")
-const Bath := preload("res://citadel/cd_z_bath.gd")
-const Physic := preload("res://citadel/cd_wheel_physic.gd")
 const Bay := preload("res://citadel/cd_bay.gd")
 const Ante := preload("res://citadel/cd_sultan_ante.gd")
 const SeaBath := preload("res://citadel/cd_sultan_bath.gd")
@@ -168,7 +163,7 @@ static func _hoist(z: Node3D) -> void:
 	var eye := Cd.ring(20, Plan.WINDERS_R + 0.04, Plan.WINDERS)
 	var r := Rooms.dress(z, "sultan.hoist", {
 		"floor": {"key": "maho", "border": [[0.30, "blk"], [0.04, "brass"]], "wells": [well, eye]},
-		"bands": [[0.0, 0.2, "blk"], [0.2, 2.6, "da.cr"], [2.6, 2.7, "gilt"], [2.7, 99.0, "ta.ma"]],
+		"bands": [[0.0, 0.2, "blk"], [0.2, 2.6, "da.#a48d62"], [2.6, 2.7, "gilt"], [2.7, 99.0, "lw.#a8946c"]],
 		"wall": [], "corn": {"mould": "gilt", "h": 0.26, "d": 0.18},
 		"ceil": {"k": "beams", "beam": "lq.ox", "bracket": "lq.ox", "gap": 1.1, "board": "gceil"}},
 		{"win": {3: [{"x": -2.6, "y": 1.2, "w": 1.6, "h": 2.8, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.14, 0.05, "lq.ox"]], "rev": "ta.ma", "fill": "gl.flame", "fill_d": 0.36, "pic": true, "lamp": [DAY, 1.4, 9.0, 0.6]},
@@ -235,7 +230,7 @@ static func _hoist(z: Node3D) -> void:
 		var a := PI * 0.5 + TAU * j / 20.0
 		rail.append(Vector3(o.x + cos(a) * (R + 0.06), 0.0, o.y + sin(a) * (R + 0.06)))
 	k.parapet("maho", "ja.r", rail, 1.0, {"gold": "brass", "solid": true})
-	Rooms.furnish(z, r, [["xanadu_common_bench", 3.96, 2.5, -90.0], ["xanadu_common_stool", -3.4, 4.9, 0.0], ["xanadu_common_tool_rack", -4.1, 4.0, 90.0]])
+	Rooms.furnish(z, r, [["xanadu_common_bench", 3.96, 2.5, -90.0], ["xanadu_common_stool", -3.4, 4.9, 0.0], ["xanadu_common_tool_rack", -4.1, 5.1, 90.0]])
 	Sets.hung(z, r, "horn", 2.0, -2.6, 5.2, 1.6, 1.0, 7.0, {"s": 1.6, "role": {"role": "eve", "by": 0.6}})
 	for t: float in [-1.0, 1.0]:      # (a lamp on either post beside the gate: whoever is let down is let down in the light)
 		_post_lamp(z, Vector3(c.x + 1.96, 2.05, c.y + 1.35 * t), 0.62 if t < 0.0 else 0.50)
@@ -489,7 +484,6 @@ static func _dice(z: Node3D) -> void:
 # it for every day that the light is less, down the west wall to midwinter at the south end; and up the east wall again. Between the two halves, where the shortest day would hang, is a
 # press with nothing in it but a lamp; and before the lamp stands the form for the coat that is never finished
 const YEAR := 364
-const SOLSTICE := 91      # the day of the calendar on which the sun stands highest (cd_z_bowl.gd `shadow`): the first of the coats
 
 static func _robes(z: Node3D) -> void:
 	var k: Cd = z.k

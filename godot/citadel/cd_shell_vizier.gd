@@ -5,7 +5,6 @@ extends RefCounted
 ## could not pay for. It is reckoned for one eye, whose place is marked by a stud in the floor of the last arch; from anywhere else the hall leans. What stands in the round is one
 ## door, and the windows somebody needs. White, cobalt and slate, and not a grain of gold. Axes: the house's own (cd_z_vizier.gd), set down at AT.
 const Cd := preload("res://citadel/cd_kit.gd")
-const Plan := preload("res://citadel/cd_plan.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Craft := preload("res://citadel/cd_craft.gd")

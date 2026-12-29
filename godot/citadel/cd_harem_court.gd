@@ -7,7 +7,6 @@ extends RefCounted
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
-const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Bowl := preload("res://citadel/cd_z_bowl.gd")
 const Winter := preload("res://citadel/cd_harem_winter.gd")

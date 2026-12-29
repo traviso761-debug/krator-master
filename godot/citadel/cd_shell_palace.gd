@@ -10,7 +10,6 @@ const Parts := preload("res://citadel/cd_parts.gd")
 const Talar := preload("res://citadel/cd_z_talar.gd")
 const Plan := preload("res://citadel/cd_plan.gd")
 const Chasm := preload("res://citadel/cd_z_chasm.gd")
-const Facade := preload("res://citadel/cd_facade.gd")
 const Baths := preload("res://citadel/cd_shell_bath.gd")
 const Bay := preload("res://citadel/cd_bay.gd")
 
@@ -23,13 +22,13 @@ const HALL := 31.8             # the Hall's roof
 const WARM := Color(1.0, 0.78, 0.50)
 
 const RED := {"lean": 0.03, "foot": [], "body": "pt.ma", "frieze": {"key": "pt.ox", "h": 1.4, "disc": 3.1}, "cap": "cu.bk", "crest": "", "pave": ["terrw", 2.4, ["gz.#1c7f86"], "buff"]}
-const WHITE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 0.95, "disc": 2.6}, "cap": "cu.bk", "crest": "", "pave": ["red", 2.4, ["reda"], "buff"]}
-const OCHRE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "oc.w", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": "", "pave": ["red", 2.4, ["basp"], "buff"]}
+const WHITE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.wh", "frieze": {"key": "pt.ma", "h": 0.95, "disc": 2.6}, "cap": "cu.bk", "crest": "", "pave": ["rooft", 2.7, ["reda"], "buff"]}
+const OCHRE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "oc.w", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": "", "pave": ["rooft", 2.7, ["basp"], "buff"]}
 const ROSE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "ad.ro", "frieze": {"key": "pt.ma", "h": 0.7, "disc": 0.0}, "cap": "cu.bk", "crest": "", "pave": ["buff", 2.0, ["buff.d"], "reda"]}
 const BLUE := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pq.#5279b4", "frieze": {"key": "pt.ma", "h": 0.95, "disc": 2.6}, "cap": "cu.bk", "crest": "", "pave": ["terrw", 2.4, ["gz.#1c7f86", "gz.#27509a"], "buff"]}      # behind, where the Upper Garden is: blue is good for the breath
 const AMBER := {"lean": 0.045, "foot": [["poly", 1.1, 0.10]], "body": "pt.#c0832c", "frieze": {"key": "pt.ma", "h": 1.1, "disc": 2.4}, "cap": "cu.bk", "crest": "", "pave": ["terrw", 2.2, ["gz.#27509a"], "buff"]}
 const CLAY := "ad.#6e2f1c"
-const GOLDEN := {"lean": 0.0, "foot": [["poly", 1.2, 0.08]], "body": CLAY, "frieze": {"key": "gbeat", "h": 1.2, "disc": 0.0, "line": "blk", "end": "maho"}, "cap": "cu.bk", "crest": "", "pave": ["red", 2.6, ["gz.#8f6420"], "buff"]}      # (a band of beaten gold round a house of clay)
+const GOLDEN := {"lean": 0.0, "foot": [["poly", 1.2, 0.08]], "body": CLAY, "frieze": {"key": "gbeat", "h": 1.2, "disc": 0.0, "line": "blk", "end": "maho"}, "cap": "cu.bk", "crest": "", "pave": ["rooft", 2.7, ["gz.#8f6420"], "buff"]}      # (a band of beaten gold round a house of clay)
 const TAKHT := {"lean": 0.075, "foot": [], "body": "poly", "frieze": {}, "cap": "cu.bk", "crest": ""}
 
 

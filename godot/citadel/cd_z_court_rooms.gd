@@ -12,9 +12,7 @@ const Water := preload("res://citadel/cd_water.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
 const Bath := preload("res://citadel/cd_bath_rooms.gd")
 const Stores := preload("res://citadel/cd_under_stores.gd")
-const Kitchen := preload("res://citadel/cd_z_kitchen.gd")
 const Old := preload("res://citadel/cd_old.gd")
-const Arms := preload("res://citadel/cd_guard_arms.gd")
 const Small := preload("res://citadel/cd_vizier_ledgers.gd")      # (its candles, ink-pots and chairs)
 const Company := preload("res://citadel/cd_court_company.gd")
 const Keeper := preload("res://citadel/cd_court_keeper.gd")
@@ -352,7 +350,7 @@ static func _iwan(z: Node3D, e: float) -> void:
 	var night := e < 0.0
 	var metal := "silv" if night else "bron"
 	# (by night the tiles are the other way about: the stars nearly black, and on them silver, one flower in three bright)
-	var wall: String = z.mats.call("like", "iwan.night", "sx.#1c3a7a", {"white": Vector3(0.016, 0.026, 0.085), "pen": Vector3(0.34, 0.38, 0.46), "gold": Vector3(0.62, 0.65, 0.70)}) if night else "lw.#b07d50"
+	var wall: String = z.mats.call("like", "iwan.night", "sx.#1c3a7a", {"white": Vector3(0.016, 0.026, 0.085), "pen": Vector3(0.34, 0.38, 0.46), "gold": Vector3(0.62, 0.65, 0.70)}) if night else "lw.#e2cca6"
 	var above := "ta.#16307c.m" if night else "lw.#b99558"
 	var cells: Array = ["tl.bl", "gn.nv"] if night else ["gn.go", "gn.wh"]
 	var jamb := {"head": "persian", "orders": [[0.07, -0.05, metal], [0.36, 0.04, "mbro" if night else "kash"], [0.05, 0.06, metal]], "rev": "cu.#30343b" if night else "cu.#8c8371"}

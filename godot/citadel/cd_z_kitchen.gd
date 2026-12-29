@@ -16,7 +16,6 @@ const Garden := preload("res://citadel/cd_garden.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
 const Old := preload("res://citadel/cd_old.gd")
 const Shed := preload("res://citadel/cd_yard_shed.gd")
-const Shell := preload("res://citadel/cd_shell.gd")
 const Backs := preload("res://citadel/cd_kitchen_rooms.gd")
 
 const XS := [-19.0, -11.4, -3.8, 3.8, 11.4, 19.0]
