@@ -443,8 +443,8 @@ static func _basin(z: Node3D, k: Cd, s: float, y1: float) -> void:
 		var g := Flow.new()
 		var into := Steps.y(0.5) + 0.51
 		for x in mouths:
-			g.arc(Vector3(x, -29.56, BASIN_N - 0.45), Vector3(0, 0, -0.30), into, 0.04, 0.11, 6, 14)
-			Flow.foam(z, Vector3(x, into + 0.01, BASIN_N - 0.45 - 0.30 * sqrt(2.0 * (-29.56 - into) / 9.81)), 0.26)
+			var land := g.pour(Vector3(x, -29.555, BASIN_N - 0.405), Vector3(0, -0.16, -0.52), into, 0.050)
+			Flow.foam(z, land + Vector3(0, 0.01, 0), 0.26)
 		g.build(z, "Spouts", {"rate": 1.2, "far": 200.0})
 		return
 	k.flat("tl.tq", inn, -30.0)

@@ -11,9 +11,14 @@ const Ground := preload("res://citadel/cd_ground.gd")
 const Town := preload("res://citadel/cd_town.gd")
 const Place := preload("res://citadel/cd_place.gd")
 const Steps := preload("res://citadel/cd_steps.gd")
+const Andenes := preload("res://citadel/cd_andenes.gd")
+const Plants := preload("res://citadel/cd_plants.gd")
 const SHADER := preload("res://citadel/shaders/cd_land.gdshader")
 const TEX := "res://data/ground_layers/xanadu/tex/"
 const FINE := Rect2(-240, -140, 480, 144)
+# where the hill is terraced the ground is as solid as it is drawn, metre by metre: before the walls, on either side of the forebuilding, and under the shelf
+const NEAR := [Rect2(-236, -104, 472, 66), Rect2(-236, -38, 202, 26), Rect2(34, -38, 202, 26), Rect2(-236, -240, 472, 72)]
+const LOW := Rect2(-240, -240, 480, 68)          # the terraces under the shelf: as fine as those over it
 const MID := Rect2(-400, -420, 800, 940)
 const FORE := Rect2(-32, -38, 64, 47)        # under the great stairs there is no need of ground (from the face of the lower flight on: any further and it lies in the porch's mouth)
 const WALLS := Rect2(-206, 0, 412, 242)
@@ -68,8 +73,10 @@ static func build(z: Node3D) -> void:
 		return Color(0.0, g, _sown(x, zz) * lerpf(1.0 - minf(1.0, g * 2.2), 1.0, smoothstep(0.26, 0.44, st)) * (1.0 - b), 1.0 - b)
 	var fine_: Callable = func(x: float, zz: float) -> Vector3: return _cliff(x, zz)
 	add(z, "Bluff", Ground.patch(FINE.position.x, FINE.position.y, FINE.end.x, FINE.end.y, 1.0, [FORE, WALLS], fine_, col), stuff())
-	add(z, "Slopes", Ground.patch(MID.position.x, MID.position.y, MID.end.x, MID.end.y, 4.0, [FINE.grow(-8.0), WALLS, GATE, TOWER], func(x: float, zz: float) -> Vector3:
-		return Vector3(x, Ground.town(x, zz) - (1.2 if FINE.grow(-0.5).has_point(v2(x, zz)) else 0.0), zz), col), stuff())
+	add(z, "Lower", Ground.patch(LOW.position.x, LOW.position.y, LOW.end.x, LOW.end.y, 1.0, [], fine_, col), stuff())
+	add(z, "Slopes", Ground.patch(MID.position.x, MID.position.y, MID.end.x, MID.end.y, 4.0, [FINE.grow(-8.0), LOW.grow(-8.0), WALLS, GATE, TOWER], func(x: float, zz: float) -> Vector3:
+		return Vector3(x, Ground.town(x, zz) - (1.2 if FINE.grow(-0.5).has_point(v2(x, zz)) or LOW.grow(-0.5).has_point(v2(x, zz)) else 0.0), zz), col), stuff())
+	Andenes.draw(z, k, stuff(), add)
 	add(z, "Hills", Ground.patch(-1600, -2004, 1600, 1196, 16.0, [MID.grow(-24.0)], func(x: float, zz: float) -> Vector3:
 		return Vector3(x, Ground.far(x, zz) - (3.5 if MID.grow(-1.0).has_point(v2(x, zz)) else 0.0), zz), col), stuff())
 	var known := Rect2(-1600, -2004, 3200, 3200)
@@ -82,7 +89,8 @@ static func build(z: Node3D) -> void:
 	Steps.draw(z, k)
 	var got := Town.build(z)
 	_trees(z)
-	_banks(z)
+	_standards(z, k)
+	_fields(z)
 	z.set_meta("plants_off", 1500.0)
 	z.set_meta("plants_far", 3.4)
 	_boats(k)
@@ -91,7 +99,9 @@ static func build(z: Node3D) -> void:
 
 ## where the hill is terraced and sown: as far from the houses as one cares to carry a basket, and where it is not a cliff
 static func _sown(x: float, z: float) -> float:
-	if WALLS.grow(26.0).has_point(v2(x, z)) or absf(x) < 9.0 and z > -110.0 and z < 10.0 or Place.on_steps(x, z):
+	if WALLS.grow(26.0).has_point(v2(x, z)) or absf(x) < 9.0 and z > -110.0 and z < 10.0 or Place.on_steps(x, z) or Andenes.held(x, z):
+		return 0.0
+	if x > Andenes.WEST and x < Andenes.EAST and z < -16.0 and z > -238.0 and not (z < -94.0 and z > -175.0):      # (between the terraced banks run the lanes: trodden, and grass where nobody treads)
 		return 0.0
 	if absf(x) < 34.0 and z > -60.0 and z < 10.0:      # (either side of the great stairs nothing is sown, but what is steep is planted)
 		return smoothstep(0.34, 0.56, v2(Ground.town(x + 3, z) - Ground.town(x - 3, z), Ground.town(x, z + 3) - Ground.town(x, z - 3)).length() / 6.0)
@@ -122,6 +132,11 @@ static func add(z: Node3D, nm: String, mesh: Mesh, m: Material, cast := true) ->
 static var _n: FastNoiseLite = null
 ## the bluff's face: buttresses and gullies, ledges where a hard bed crops out; plain at the patch's edges, on the bench and along the road
 static func _cliff(x: float, z: float) -> Vector3:
+	var flat := Andenes.under(x, z)
+	if flat != INF:
+		return Vector3(x, flat, z)
+	if z < -140.0:
+		return Vector3(x, Ground.town(x, z), z)
 	if _n == null:
 		_n = FastNoiseLite.new()
 		_n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -154,7 +169,8 @@ static func _solid(z: Node3D) -> void:
 		for i in nx:
 			var x := MID.position.x + i * 4.0
 			var zz := MID.position.y + j * 4.0
-			h[j * nx + i] = (-60.0 if WALLS.grow(-1.0).has_point(v2(x, zz)) or FORE.has_point(v2(x, zz)) else -1.0 if GATE.grow(-1.0).has_point(v2(x, zz)) or TOWER.grow(-1.0).has_point(v2(x, zz)) else Ground.town(x, zz)) / 4.0
+			var deep := 9.0 if NEAR.any(func(r: Rect2) -> bool: return r.grow(-1.0).has_point(v2(x, zz))) else 0.0      # (there the finer maps below are the ground)
+			h[j * nx + i] = (-60.0 if WALLS.grow(-1.0).has_point(v2(x, zz)) or FORE.has_point(v2(x, zz)) else -1.0 if GATE.grow(-1.0).has_point(v2(x, zz)) or TOWER.grow(-1.0).has_point(v2(x, zz)) else Ground.town(x, zz) - deep) / 4.0
 	var sh := HeightMapShape3D.new()
 	sh.map_width = nx
 	sh.map_depth = nz
@@ -165,20 +181,25 @@ static func _solid(z: Node3D) -> void:
 	cs.scale = Vector3.ONE * 4.0
 	cs.position = Vector3(MID.get_center().x, 0.0, MID.get_center().y)
 	solid(z, cs)
-	# and at their foot, where the great map above is too coarse
-	var g := PackedFloat32Array()
-	for j in 9:
-		for i in 81:
-			g.append(_cliff(-40.0 + i, -46.0 + j).y)
-	var s2 := HeightMapShape3D.new()
-	s2.map_width = 81
-	s2.map_depth = 9
-	s2.map_data = g
-	var c2 := CollisionShape3D.new()
-	c2.name = "Foot"
-	c2.shape = s2
-	c2.position = Vector3(0.0, 0.0, -42.0)
-	solid(z, c2)
+	# and where the great map above is too coarse: the benches as they are drawn; the terraces between them have bodies of their own (cd_andenes.gd)
+	for n in NEAR.size():
+		var r: Rect2 = NEAR[n]
+		var g := PackedFloat32Array()
+		var wx := int(r.size.x) + 1
+		var wz := int(r.size.y) + 1
+		g.resize(wx * wz)
+		for j in wz:
+			for i in wx:
+				g[j * wx + i] = _cliff(r.position.x + i, r.position.y + j).y
+		var s2 := HeightMapShape3D.new()
+		s2.map_width = wx
+		s2.map_depth = wz
+		s2.map_data = g
+		var c2 := CollisionShape3D.new()
+		c2.name = "Foot%d" % n
+		c2.shape = s2
+		c2.position = Vector3(r.get_center().x, 0.0, r.get_center().y)
+		solid(z, c2)
 
 
 static func solid(z: Node3D, cs: CollisionShape3D) -> void:
@@ -269,7 +290,7 @@ static func _trees(z: Node3D) -> void:
 		n += 1
 	for i in 900:      # on the bluff
 		var p := v2(rng.randf_range(-232.0, 232.0), rng.randf_range(-128.0, -4.0))
-		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 19.5 or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y):
+		if absf(p.x) < 42.0 and p.y > -56.0 or absf(p.x) < 19.5 or Andenes.held(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.2 or Town.on_way(p.x, p.y):
 			continue
 		var at := _cliff(p.x, p.y)
 		var s: float = steep.call(p.x, p.y)
@@ -298,39 +319,99 @@ static func _vn(p: Vector3) -> float:
 	return out
 
 
-## the banks on either side of the way up, near enough for one to tell a flower: what hangs and what stands on them, in the drifts the ground is painted in
-static func _banks(z: Node3D) -> void:
-	const FALLS := [["rac.mg", "rac.pk", "thule.pk", "rac.mg", "fireweed"], ["rac.or", "quin.sf", "rac.go", "quin.go", "rac.or"], ["rac.wh", "rac.pk", "rac.wh", "spike", "rac.wh"], ["rac.vi", "thule.vi", "rac.bl", "quin.vi", "rac.vi"]]
-	const GREEN := ["ferng", "sprig", "fern", "ferng.d", "sprig"]
+## THE ROAD TO THE STEPS: eight standards on either side of it, one for each of the Orders, long silks that are held by a pole from hem to head. From the lake it begins with the white
+## one; the colours come down the road to crimson, and from there the storeys of the stair go up through the same ones again
+const ORDERS := ["98242e", "c8641c", "cf9a22", "347a42", "128089", "2246a0", "5c2f88", "e6dfcf"]
+static func _standards(z: Node3D, k: Cd) -> void:
+	for j in ORDERS.size():
+		var nm := "standard_%d" % j
+		var p := k.piece(nm, 200.0)
+		p.tube("wd.#3a2b22", PackedVector3Array([Vector3(0, -0.4, 0), Vector3(0.02, 3.4, 0.01), Vector3(-0.01, 7.0, 0.0)]), [0.062, 0.050, 0.034], 8, true)
+		p.loft("poly", [[Cd.ring(7, 0.42, v2(0, 0)), -0.3], [Cd.ring(7, 0.36, v2(0, 0)), 0.22], [Cd.ring(7, 0.22, v2(0, 0)), 0.40]], false)
+		p.lathe("gilt", PackedVector2Array([v2(0.0, 7.0), v2(0.055, 7.02), v2(0.032, 7.08), v2(0.075, 7.17), v2(0.030, 7.27), v2(0.012, 7.42), v2(0.0, 7.62)]), 10)
+		z.mats.call("like", "std.%d" % j, "std", {"tint": ORDERS[j]})
+		Parts.cloth(p, "std.%d" % j, 5.2, 0.62, 26, 7, func(u: float, v: float) -> Vector3:
+			return Vector3(0.045 + 0.60 * v, lerpf(1.55, 6.80, u) - 0.05 * v * sin(u * 21.0 + j), 0.045 * v * sin(u * 13.0 + j * 1.7)), false, true)
+		for q in 9:      # (tied to it at every ell)
+			p.lathe("wo.#54201a", PackedVector2Array([v2(0.058, 1.60 + 0.64 * q), v2(0.064, 1.62 + 0.64 * q), v2(0.058, 1.64 + 0.64 * q)]), 8)
+		var zz := -112.6 - 7.55 * j
+		for s: float in [-1.0, 1.0]:
+			var c := v2(s * 6.1, zz)
+			if Town.on_way(c.x, c.y):
+				continue
+			var y := Ground.town(c.x, c.y)
+			k.put(nm, Transform3D(Basis(Vector3.UP, (0.10 * sin(j * 2.3) + (0.0 if s > 0.0 else PI))), Vector3(c.x, y, c.y)))
+			k.sol_cyl(Vector3(c.x, y, c.y), 0.12, 6.0)
+			if j % 2 == 0:
+				k.tube("iron", PackedVector3Array([Vector3(c.x, y + 3.02, c.y), Vector3(c.x - s * 0.34, y + 3.16, c.y), Vector3(c.x - s * 0.56, y + 3.10, c.y)]), 0.013, 5)
+				k.put(Parts.horn_lamp(k, 1.6, 0.60, "horn.s"), Transform3D(Basis.IDENTITY, Vector3(c.x - s * 0.56, y + 3.10, c.y)))
+				z.omni(Vector3(c.x - s * 0.62, y + 2.2, c.y), Color(1.0, 0.78, 0.50), 1.6, 10.0, {"role": "soon", "by": 0.0, "nogi": true})
+	var at := -112.6 - 7.55 * 7
+	z.thing({"id": "land.silks", "p": Vector3(-6.1, Ground.town(-6.1, at) + 1.5, at), "kind": "look", "reach": 3.2})
+
+
+## THE FIELDS AT THE FOOT OF THE STEPS (2026-12-28): from the wall they are what the ground is painted as, plots of one crop each, in drills, with walks between the beds. Whoever comes
+## along the road walks between them; so near it every drill is sown with what the paint means there (the same plots: this is the shader's own reckoning)
+const CROP := [["greens", 0.9, 2], ["greens", 1.0, 2], ["amar", 0.60, 4], ["quin.or", 0.56, 4], ["quin.st", 0.58, 4], ["quin.st", 0.54, 4], ["fireweed", 0.80, 3], ["lupin", 0.95, 3], ["flaxb", 0.95, 4], ["flax", 1.0, 4], ["tea", 1.0, 2], ["greens", 1.1, 2],
+	["grain", 0.80, 4], ["tea", 1.1, 2], ["clover", 2.0, 4], ["beans", 0.50, 2], ["indigo", 0.8, 3], ["grain", 0.85, 4]]
+static func _fields(z: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 2612
+	rng.seed = 906
 	var cov := Town.cover()
-	var g: RefCounted = z.grow()
+	var g := Plants.new(906)
+	g.tile = 48.0
 	var n := 0
-	for i in 150:
-		for j in 66:
-			var p := v2(-120.0 + 1.6 * i + rng.randf_range(-0.7, 0.7), -132.0 + 1.6 * j + rng.randf_range(-0.7, 0.7))
-			var pick := rng.randf()
-			var s := v2(Ground.town(p.x + 3, p.y) - Ground.town(p.x - 3, p.y), Ground.town(p.x, p.y + 3) - Ground.town(p.x, p.y - 3)).length() / 6.0
-			if s < 0.40 or s > 3.2 or FORE.grow(1.5).has_point(p) or _sown(p.x, p.y) < 0.5 or Town.on_way(p.x, p.y) or Town.lived(cov, p.x, p.y) > 0.35 or Place.taken(p.x, p.y, 1.2, 1.2, 0.0):
+	var x := -92.0
+	while x < 92.0:
+		x += 0.62
+		var zz := -178.0
+		while zz < -103.0:
+			zz += 0.62
+			var p := v2(x + rng.randf_range(-0.2, 0.2), zz + rng.randf_range(-0.2, 0.2))
+			var y := Ground.town(p.x, p.y)
+			var w := Vector3(p.x, y, p.y)
+			var m1 := _vn(w * 0.011)
+			var m2 := _vn(w * 0.07 + Vector3(7, 7, 7))
+			var m3 := _vn(w * 0.45 + Vector3(3, 3, 3))
+			var q := v2((p.x + 0.35 * p.y) / 33.0, (p.y - 0.35 * p.x) / 23.0)
+			var qi := q.floor()
+			var b1 := 9.0
+			var b2 := 9.0
+			var id := qi
+			for i in range(-1, 2):
+				for j in range(-1, 2):
+					var c := qi + v2(i, j)
+					var o := c + v2(0.5, 0.5) + 0.76 * (v2(_h3(int(c.x), 7, int(c.y)), _h3(int(c.x), 16, int(c.y))) - v2(0.5, 0.5)) - q
+					var dd := o.length_squared()
+					if dd < b1:
+						b2 = b1
+						b1 = dd
+						id = c
+					elif dd < b2:
+						b2 = dd
+			if sqrt(b2) - sqrt(b1) < 0.07:      # (the hedge)
 				continue
-			var at := _cliff(p.x, p.y)
-			var hq := Vector3(at.x, at.y * 0.42, at.z)
-			var fall := Vector3(at.x, at.y * 0.16, at.z)
-			var drift := _vn(fall * 0.55 + Vector3.ONE * 71.0) * 0.46 + _vn(fall * 1.9 + Vector3.ONE * 40.0) * 0.30 + _vn(hq * 0.15 + Vector3.ONE * 23.0) * 0.24
-			var t3 := _vn(hq * 0.105 + Vector3.ONE * 33.0)
-			var set_: Array = FALLS[0 if t3 < 0.40 else 1 if t3 < 0.52 else 2 if t3 < 0.62 else 3]
-			var key := ""
-			if drift > 0.560:
-				key = set_[int(pick * 4.999)]
-			elif pick < 0.55:
-				key = GREEN[int(pick / 0.55 * 4.999)]
-			if key == "":
+			var ln := floorf(y / 2.4 + (m1 - 0.5) * 2.6 + (m2 - 0.5) * 0.55)
+			var plot := Vector3i(int(id.x), int(floorf(ln * 0.5)) + 300, int(id.y))
+			var who := _h3(plot.x, plot.y, plot.z)
+			var ang := TAU * _h3(plot.x + 5, plot.y + 5, plot.z + 5)
+			var r := p.dot(v2(cos(ang), sin(ang))) + (m3 - 0.5) * 0.7
+			if cos(r * 4.4) < 0.25:      # (between the drills)
 				continue
-			var hangs := key.begins_with("rac")
-			g.put(key, at + Vector3(0, 0.75 * minf(s, 1.4) + 0.25 if hangs else -0.05, 0), INF, rng.randf_range(1.25, 2.0) * (1.0 if hangs or key.begins_with("quin") or key.begins_with("thule") else 1.25))
-			n += 1
-	print("  land: %d clumps on the banks" % n)
+			var bd := r / 6.4
+			if absf(fposmod(bd, 1.0) - 0.5) > 0.44 or _h3(int(floorf(bd)), plot.x + plot.z * 31, plot.y) > 0.86:      # (the walk; a bed that is cut)
+				continue
+			if absf(p.x) < 21.0 and p.y > -112.0 or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Place.taken(p.x, p.y, 1.0, 1.0, 0.0):
+				continue
+			var crop: Array = CROP[int(who * 17.99)]
+			for i in int(crop[2]):
+				var c := p + (v2(rng.randf_range(-0.30, 0.30), rng.randf_range(-0.30, 0.30)) if i > 0 else Vector2.ZERO)
+				g.put(crop[0], Vector3(c.x, y - 0.03, c.y), INF, float(crop[1]) * rng.randf_range(0.68, 1.18))
+				n += 1
+			if float(crop[1]) < 0.7 and rng.randf() < 0.5:      # (what is tall has leaves about its feet)
+				g.put("greens", Vector3(p.x + 0.12, y - 0.05, p.y), INF, rng.randf_range(0.55, 0.9))
+	var got: Dictionary = g.build(z, z.call("layers"), null, 2.6, 260.0)
+	print("  the fields at the foot of the steps: %d plants in %d meshes" % [got["plants"], got["nodes"]])
 
 
 static func _boats(k: Cd) -> void:

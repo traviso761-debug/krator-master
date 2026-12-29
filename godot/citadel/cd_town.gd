@@ -10,11 +10,14 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Shell := preload("res://citadel/cd_shell.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Place := preload("res://citadel/cd_place.gd")
+const Andenes := preload("res://citadel/cd_andenes.gd")
 const SHADER := preload("res://citadel/shaders/cd_town.gdshader")
 const DATA := "res://data/erehwon-city/town-laid.json"
 const SIZES := [[20, 16, 15], [16, 16, 9], [16, 12, 6], [20, 16, 18], [24, 20, 12], [8, 12, 18], [8, 8, 15], [24, 16, 9], [8, 8, 9], [24, 32, 18], [32, 24, 21], [48, 48, 21], [24, 20, 33], [5, 8, 12]]
 const KINDS := 3               # of every size, so many houses that are built differently
 const REACH := 900.0
+const DEEP := [1.7, 4.9, 8.9, 13.0]      # how far down a house goes under its own floor, by how far the hill falls away under it
+const LEAN := 0.055
 const TILE := 450.0            # what is drawn together
 
 # the paints, in the shader's order
@@ -55,6 +58,8 @@ const TILES := 12
 const GILT := 13
 const DRY := 14
 const MELON := 15                         # a ribbed dome
+const AWN := 16                           # an awning: every shop has its own (the shader knows which)
+const GOODS := 17                         # what lies in a shop's basket: what kind of thing by the house, and which of them by the basket's number
 
 ## which band, window frames, doors and timber go with a wall
 const DRESS := {
@@ -153,9 +158,10 @@ static func build(z: Node3D) -> Dictionary:
 		var at := Vector3(x, y - 0.4, zz)
 		var turn := Basis(Vector3.UP, float(l["ry"]))
 		var kind := str(l["kind"])
+		var falls := _falls(at, turn, w, dd)
 		if v2(x, zz).length() < 260.0:
 			k.push(Transform3D(turn, Vector3(x, y, zz)))
-			k.sol_box(-w * 0.5, 0.0, -dd * 0.5, w * 0.5, h, dd * 0.5)
+			k.sol_box(-w * 0.5, -falls.x - 1.0, -dd * 0.5, w * 0.5, h, dd * 0.5)
 			k.pop()
 		n += 1
 		if kind != "house" and minf(w, dd) > 11.0:
@@ -181,10 +187,37 @@ static func build(z: Node3D) -> Dictionary:
 		var c: Array = dress[rng.randi() % dress.size()]
 		var shows := zz < -258.0 and rng.randf() < 0.30 or l.has("mural") or rng.randf() < 0.06
 		var pic := 1 + rng.randi() % 3 if shows and body != SLATE else 0
-		var nm := "house_%d_%d" % [best, rng.randi() % KINDS]
+		# (it stands on its own foot, down to the hill on every side; and it turns its face down the hill)
+		var tall_: float = h / float(q[2])
+		var deep := 0
+		while deep < 3 and float(DEEP[deep]) * tall_ < falls.x + 0.7:
+			deep += 1
+		if int(falls.y) == 0 and deep > 0:
+			turn = turn * Basis(Vector3.UP, PI)
+		var nm := "house_%d_%d_%d" % [best, rng.randi() % KINDS, deep]
 		if not _meshes.has(nm):
-			_meshes[nm] = _house(best, int(nm.get_slice("_", 2)))
-		lay.call(nm, Transform3D(turn * Basis.from_scale(Vector3(w / q[0], h / q[2], dd / q[1])), at), Color(body + 32 * int(c[0]), int(c[1]) + 32 * int(c[2]), int(c[3]) + 32 * pic, rng.randf()))
+			_meshes[nm] = _house(best, int(nm.get_slice("_", 2)), deep)
+		var paint := Color(body + 32 * int(c[0]), int(c[1]) + 32 * int(c[2]), int(c[3]) + 32 * pic, rng.randf())
+		lay.call(nm, Transform3D(turn * Basis.from_scale(Vector3(w / q[0], h / q[2], dd / q[1])), at), paint)
+		if deep > 0 and int(falls.y) % 2 == 0:      # down there is where one goes in: a door onto the lane below
+			var ox := rng.randf_range(-0.24, 0.24) * w
+			var sill := at + turn * Vector3(ox, 0, dd * 0.5 + 0.4)
+			var down := at.y - Andenes.top(sill.x, sill.z)
+			if down > 2.75:
+				var kind_ := rng.randi() % 3
+				if not _meshes.has("below_%d" % kind_):
+					_meshes["below_%d" % kind_] = _below(kind_)
+				lay.call("below_%d" % kind_, Transform3D(turn * Basis(Vector3.RIGHT, -atan(LEAN)), at + turn * Vector3(ox, -down, dd * 0.5 + LEAN * down)), paint)
+				if v2(x, zz).length() < 200.0:      # and beside it whatever has seeded itself, or been given water
+					for j in rng.randi_range(1, 3):
+						var gx := clampf(ox + (2.6 + 1.7 * j) * (1.0 if rng.randf() < 0.5 else -1.0), -w * 0.46, w * 0.46)
+						if absf(gx - ox) < 2.2:
+							continue
+						var pl := at + turn * Vector3(gx, -down - 0.05, dd * 0.5 + LEAN * down + 0.45)
+						var sh: String = ["sh.fig", "sh.gloss", "sh.cloud"][rng.randi() % 3]
+						z.grow().pressed(sh, pl, v2((turn * Vector3.BACK).x, (turn * Vector3.BACK).z), rng.randf_range(0.7, 1.15), 0.62, 0.02)
+						if rng.randf() < 0.5:
+							z.grow().pressed("bl." + ["mg", "or", "vi", "wh", "pk", "go"][rng.randi() % 6], pl + Vector3(0, 0.05, 0), v2((turn * Vector3.BACK).x, (turn * Vector3.BACK).z), 1.0, 0.62, 0.02)
 		roofs.append([Vector3(x, y - 0.4 + h, zz), l["ry"], w, dd])
 		if str(l.get("wealth", "")) == "rich" and rng.randf() < 0.34 and w > 9.0 and dd > 9.0:      # (whoever can, puts a kiosk on it)
 			var s := rng.randf_range(1.15, 1.75)
@@ -210,8 +243,30 @@ static func build(z: Node3D) -> Dictionary:
 				break
 	_draw(z, put)
 	for q: Dictionary in d["ways"]:
-		_way(k, q)
+		if str(q["cls"]) != "avenue":
+			_way(k, q)
+	for j in _avenues().size():
+		_avenue(k, j)
 	return {"houses": n, "trees": g}
+
+
+## (how far the hill falls away under a house's floor, on which of its sides: 0 behind, 1 its right, 2 before, 3 its left)
+static func _falls(at: Vector3, turn: Basis, w: float, d: float) -> Vector2:
+	var worst := 0.0
+	var side := 2
+	var least := INF
+	for s in 4:
+		var sum := 0.0
+		for j in 5:
+			var u := (j - 2.0) * 0.25
+			var p := at + turn * (Vector3(u * w, 0, (0.5 * d + 0.3) * (-1.0 if s == 0 else 1.0)) if s % 2 == 0 else Vector3((0.5 * w + 0.3) * (1.0 if s == 1 else -1.0), 0, u * d))
+			var g := Andenes.top(p.x, p.z)
+			sum += g / 5.0
+			worst = maxf(worst, at.y - g)
+		if sum < least:
+			least = sum
+			side = s
+	return v2(worst, side)
 
 
 static var _meshes := {}
@@ -224,7 +279,7 @@ static func _draw(z: Node3D, put: Dictionary) -> void:
 	m.set_shader_parameter("stone", mats.call("tex", "rock.basalt.polygonal", "albedo"))
 	var a: Color = mats.call("avg", "plaster.limewash.red")
 	m.set_shader_parameter("mean_l", maxf(0.05, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
-	(mats.get("eves") as Array).append([m, 1.5, 0.03])
+	(mats.get("eves") as Array).append([m, 1.5, 0.03, false])
 	for nm: String in put:
 		var by := {}
 		for q: Array in put[nm]:
@@ -378,7 +433,7 @@ static func on_way(x: float, z: float) -> bool:
 
 ## one of the town's houses: blind and battered below, slits above that, then windows that grow from storey to storey, and at the top a painted gallery on the side that has the
 ## sun; a room or two on the roof, and what is drying there. The third kind has a shop, and an awning over it
-static func _house(i: int, v: int) -> ArrayMesh:
+static func _house(i: int, v: int, deep := 0) -> ArrayMesh:
 	var q: Array = SIZES[i]
 	var w: float = q[0]
 	var d: float = q[1]
@@ -386,8 +441,9 @@ static func _house(i: int, v: int) -> ArrayMesh:
 	var p := Cd.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 31 * i + v
-	var lean := 0.055
-	_box(p, rng, Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), 0.0, h, lean, true, v == 2)
+	var lean := LEAN
+	_box(p, rng, Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), 0.0, h, lean, true, v == 2, deep)
+	_foot(p, rng, Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), lean, v, deep)
 	var t := Cd.inset(Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5), lean * h)
 	var room := Rect2()
 	if w > 11.0 and h > 7.0:      # what they built on the roof when the second son married
@@ -431,7 +487,117 @@ static func _house(i: int, v: int) -> ArrayMesh:
 	return _fuse(p)
 
 
-static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: float, h: float, lean: float, whole: bool, shop: bool) -> void:
+## WHAT A HOUSE STANDS ON: stone, as deep as the hill makes it, wider at every metre down, the joists of the lowest floor sticking out over it, slits and then small windows
+## for whatever is kept there (the donkey, the wood, a loom, a lodger). The second kind limes the upper half of it like the rest; the third has two buttresses
+static func _foot(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, lean: float, v: int, deep: int) -> void:
+	var D: float = DEEP[deep]
+	var limed := v == 1 and deep > 1
+	for e in 4:
+		var a := c[e]
+		var b := c[(e + 1) % 4]
+		var L := a.distance_to(b)
+		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, 0.0, lean))
+		var row := func(key: String, ya: float, yb: float, zz: float) -> void:
+			p.plate(key, PackedVector2Array([v2(lean * ya - zz, ya), v2(L - lean * ya + zz, ya), v2(L - lean * yb + zz, yb), v2(lean * yb - zz, yb)]), zz)
+		row.call(_r(FOOT), -D, -3.05 if limed else 0.02, 0.05)
+		if limed:
+			row.call(_r(BODY), -3.05, 0.02, 0.02)
+			p.bx(_r(BAND), 0.17, -3.16, -0.05, L - 0.17 + 0.34, -2.98, 0.10, 0.0, "n")
+		if deep == 0:
+			p.pop()
+			continue
+		if e == 2:
+			var n := maxi(3, int(L / 0.82))
+			for j in n:      # (the joists)
+				var x := (j + 0.5) * L / n
+				p.bx(_r(WOOD, SLATE), x - 0.065, -0.30, 0.0, x + 0.065, -0.14, 0.30, 0.0, "n")
+			if v == 2 and deep > 1:
+				for s: float in [0.16, 0.84]:
+					var x := L * s
+					p.push(Transform3D(Basis(Vector3.RIGHT, -0.10), Vector3(0, -0.8, 0.0)))
+					p.bx(_r(FOOT), x - 0.62, 0.8 - D, -0.8, x + 0.62, 0.0, 0.22, 0.0, "nb")
+					p.pop()
+		var rows: Array = [] if deep < 2 else [-2.42] if deep == 2 else [-2.42, -5.65]
+		for y: float in rows:
+			var n := maxi(1, int((L - 2.0) / 3.5))
+			for j in n:
+				if rng.randf() < (0.16 if e == 2 else 0.42) or e == 0:
+					continue
+				var x := L * 0.5 + (j - (n - 1) * 0.5) * (L - 2.6) / n + rng.randf_range(-0.2, 0.2)
+				if e % 2 == 1 and (x < L * 0.55 if e == 1 else x > L * 0.45):      # (at the sides only where it stands clear of the hill)
+					continue
+				var hw := 0.30 if y > -4.0 else 0.20
+				var hh := 1.05 if y > -4.0 else 0.80
+				p.plate(_r(ROUND), PackedVector2Array([v2(x - hw - 0.22, y - 0.16), v2(x + hw + 0.22, y - 0.16), v2(x + hw + 0.14, y + hh + 0.18), v2(x - hw - 0.14, y + hh + 0.18)]), 0.075)
+				p.plate(_r(LIT) if rng.randf() < 0.35 else _r(GLASS), PackedVector2Array([v2(x - hw, y), v2(x + hw, y), v2(x + hw * 0.92, y + hh), v2(x - hw * 0.92, y + hh)]), 0.090)
+		p.pop()
+
+
+## an awning over what is open to the street: one cloth from the wall to its front edge, held out by struts and hanging through between them, with a flap that nobody cut straight.
+## What it is made of each house has settled for itself (the shader: 16)
+static func _awning(p: Cd, u0: float, u1: float, y: float, drop: float, out: float, rng: RandomNumberGenerator) -> void:
+	var bays := maxi(1, roundi((u1 - u0) / 2.1))
+	var n := bays * 5
+	var rows: Array = []
+	for i in 6:
+		var row := PackedVector3Array()
+		var v := minf(i / 4.0, 1.0)
+		for j in n + 1:
+			var u := float(j) / n
+			var at := Vector3(lerpf(u0, u1, u), y - drop * v - 0.10 * sin(PI * fmod(u * bays, 1.0)) * v - 0.06 * sin(PI * v), lerpf(0.06, out, v))
+			if i == 5:
+				at += Vector3(0, -0.19 - 0.08 * rng.randf(), 0.012)
+			row.append(at)
+		rows.append(row)
+	p.sheet(_r(AWN), rows, false, -1.0, true)
+	for j in bays + 1:
+		var x := lerpf(u0 + 0.05, u1 - 0.05, float(j) / bays)
+		p.tube(_r(WOOD), PackedVector3Array([Vector3(x, y - drop - 0.92, 0.02), Vector3(x, y - drop - 0.03, out - 0.03)]), 0.025, 5)
+
+
+## a door onto the lane below, its sill on the ground: 0 an arch wide enough for a loaded donkey, 1 a shop with its shutter let down for a counter, 2 a small door with a bench
+static func _below(kind: int) -> ArrayMesh:
+	var p := Cd.new()
+	var frame := func(w: float, h: float, by: float) -> void:
+		p.plate(_r(ROUND), Cd.moved(Cd.outline("persian" if kind == 0 else "flat", w + by * 2.0, h + by, 9), v2(0, -0.05)), 0.10)
+	match kind:
+		0:
+			frame.call(2.1, 2.45, 0.30)
+			p.plate(_r(DOOR), Cd.outline("persian", 2.1, 2.45, 9), 0.125)
+			p.bx(_r(WOOD), -0.035, 0.0, 0.10, 0.035, 2.3, 0.165, 0.0, "n")
+			for y: float in [0.55, 1.45]:
+				p.bx(_r(WOOD), -1.0, y, 0.10, 1.0, y + 0.10, 0.150, 0.0, "n")
+			p.bx(_r(FOOT), -1.5, -0.6, 0.0, 1.5, 0.10, 0.62, 0.0, "nb")
+		1:
+			frame.call(3.6, 2.1, 0.22)
+			p.plate(_r(GLASS), Cd.rect2(-1.8, 0.85, 1.8, 2.1), 0.120)
+			p.plate(_r(WOOD), Cd.rect2(-1.8, 0.0, 1.8, 0.85), 0.125)
+			p.bx(_r(WOOD), -1.7, 0.80, 0.0, 1.7, 0.88, 0.80, 0.0, "n")
+			var rng := RandomNumberGenerator.new()
+			rng.seed = 5
+			# two rows of flat baskets, the hinder ones a step up, and in each a heap as steep as the stuff will lie
+			p.bx(_r(WOOD), -1.7, 0.88, 0.12, 1.7, 1.00, 0.36, 0.0, "nb")
+			for j in 11:
+				var back := j >= 6
+				var at := v2((j - 2.5) * 0.56, 0.60) if not back else v2((j - 8.0) * 0.62, 0.235)
+				at += v2(rng.randf_range(-0.035, 0.035), rng.randf_range(-0.02, 0.02))
+				var y := 1.0 if back else 0.88
+				var r := rng.randf_range(0.150, 0.185) if not back else rng.randf_range(0.118, 0.135)
+				var up := rng.randf_range(0.055, 0.115)
+				p.lathe_at(_r(DRY, EARTH), at, PackedVector2Array([v2(r * 0.80, y), v2(r, y + 0.085), v2(r + 0.014, y + 0.093), v2(r + 0.004, y + 0.100), v2(r - 0.012, y + 0.080)]), 9)
+				p.lathe_at(_r(GOODS, j), at, PackedVector2Array([v2(r - 0.004, y + 0.074), v2(r * 0.72, y + 0.080 + up * 0.40), v2(r * 0.36, y + 0.080 + up * 0.82), v2(0.0, y + 0.080 + up)]), 9)
+			_awning(p, -2.05, 2.05, 2.78, 0.50, 1.5, rng)
+		_:
+			frame.call(1.05, 2.05, 0.24)
+			p.plate(_r(DOOR), Cd.rect2(-0.525, 0.0, 0.525, 2.05), 0.125)
+			for y: float in [0.45, 1.60]:
+				p.bx(_r(WOOD), -0.52, y, 0.10, 0.52, y + 0.09, 0.150, 0.0, "n")
+			p.bx(_r(FOOT), -0.9, -0.6, 0.0, 0.9, 0.09, 0.45, 0.0, "nb")
+			p.bx(_r(BODY), 1.0, -0.6, 0.0, 2.9, 0.44, 0.52, 0.0, "nb")
+	return _fuse(p)
+
+
+static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: float, h: float, lean: float, whole: bool, shop: bool, deep := 0) -> void:
 	for e in 4:
 		var a := c[e]
 		var b := c[(e + 1) % 4]
@@ -449,7 +615,7 @@ static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: f
 		for s in storeys:
 			var y := (1.75 if whole else 0.7) + 2.95 * s
 			var up := float(s + 1) / storeys if storeys > 1 else 1.0
-			if s == 0 and whole and storeys > 1:
+			if s == 0 and whole and storeys > 1 and not (deep > 0 and e == 2):      # (a door as high as a house over the lane would be a trap)
 				if e % 2 == 0:
 					var x := L * 0.5 + rng.randf_range(-0.16, 0.16) * L
 					p.plate(_r(ROUND), PackedVector2Array([v2(x - 0.98, 0.3), v2(x + 0.98, 0.3), v2(x + 0.80, 3.0), v2(x - 0.80, 3.0)]), 0.07)
@@ -461,13 +627,7 @@ static func _box(p: Cd, rng: RandomNumberGenerator, c: PackedVector2Array, y0: f
 							if x1 - x0 < 1.6:
 								continue
 							p.plate(_r(GLASS), Cd.rect2(x0, 1.0, x1, 2.7), 0.06)
-							var m := maxi(2, int((x1 - x0) / 0.62))
-							for j in m:
-								var u0 := lerpf(x0 - 0.15, x1 + 0.15, float(j) / m)
-								var u1 := lerpf(x0 - 0.15, x1 + 0.15, float(j + 1) / m)
-								var key := _r(CLOTH, WHITE) if j % 2 == 0 else _r(DOOR)
-								p.quad(key, Vector3(u0, 2.35, 1.55), Vector3(u1, 2.35, 1.55), Vector3(u1, 3.15, 0.08), Vector3(u0, 3.15, 0.08), Vector3(0, 0.88, 0.47))
-								p.quad(key, Vector3(u0, 2.08, 1.55), Vector3(u1, 2.08, 1.55), Vector3(u1, 2.35, 1.55), Vector3(u0, 2.35, 1.55), Vector3(0, 0, 1))
+							_awning(p, x0 - 0.15, x1 + 0.15, 3.15, 0.72, 1.55, rng)
 				continue
 			if s == storeys - 1 and whole and e % 2 == 0 and L > 9.0 and storeys > 1:      # the gallery
 				var g := L * rng.randf_range(0.20, 0.30)
@@ -675,7 +835,144 @@ static func _great(kind: String, w: float, d: float, h: float, rng: RandomNumber
 							for n: float in [-1.0, 1.0]:
 								p.quad(key, Vector3(x, y0, a), Vector3(x, y0, a + l), Vector3(x, y1, a + l), Vector3(x, y1, a), Vector3(n, 0, 0))
 						a += l + rng.randf_range(0.12, 0.7)
+	for e in 4:      # (its foot in the ground: the shelf slopes, if one looks along it)
+		var c := Cd.rect2(-w * 0.5, -d * 0.5, w * 0.5, d * 0.5)
+		var a := c[e]
+		var b := c[(e + 1) % 4]
+		var L := a.distance_to(b)
+		p.push(Shell.frame(a, b, (a + b) * 0.5 + (b - a).orthogonal() * 9.0, 0.0, 0.05))
+		p.plate(_r(FOOT), PackedVector2Array([v2(-0.05 * 5.0 - 0.12, -5.0), v2(L + 0.05 * 5.0 + 0.12, -5.0), v2(L - 0.03 + 0.12, 0.6), v2(0.03 - 0.12, 0.6)]), 0.12)
+		p.bx(_r(EAVE, SLATE), 0.0, 0.6, -0.02, L, 0.78, 0.18, 0.0, "nb")
+		p.pop()
 	return _fuse(p)
+
+
+## A ROAD FOR PROCESSIONS: down its middle a strip of great flags, worn, where the litters go; cobbles on either side of it for whatever has hoofs; and a kerb a hand high, which stops
+## where another road comes in. All the avenues of the town are laid so; they are the Sultan's, and the lanes are everybody's
+static var _aves: Array = []      # [[the line, half its width], …]
+## Their lines. A corner is a bend of six metres' radius, wide enough for a cart with oxen before it; and a road that ends at another one's corner runs on straight through it.
+static func _avenues() -> Array:
+	if not _aves.is_empty():
+		return _aves
+	for q: Dictionary in (Place.trim(JSON.parse_string(FileAccess.get_file_as_string(DATA))) as Dictionary)["ways"]:
+		if str(q["cls"]) != "avenue":
+			continue
+		var l := PackedVector2Array()
+		for p: Array in q["pts"]:
+			var c := v2(p[0], float(p[1]) - 404.0)
+			if l.size() > 1 and (l[-1] - l[-2]).normalized().dot((c - l[-1]).normalized()) > 0.99999:      # (the points on a straight are put in again below)
+				l[-1] = c
+			elif l.is_empty() or l[-1].distance_to(c) > 0.05:
+				l.append(c)
+		_aves.append([l, float(q["w"]) * 0.5])
+	var corners: Array = []      # [whose, where, toward the point before, toward the one after]
+	for j in _aves.size():
+		var l: PackedVector2Array = _aves[j][0]
+		for i in range(1, l.size() - 1):
+			var u := (l[i - 1] - l[i]).normalized()
+			var v := (l[i + 1] - l[i]).normalized()
+			if u.dot(v) > -0.86:
+				corners.append([j, l[i], u, v])
+	for j in _aves.size():
+		var l: PackedVector2Array = _aves[j][0]
+		for e in 2:
+			var p := l[0] if e == 0 else l[-1]
+			var d := (p - (l[1] if e == 0 else l[-2])).normalized()
+			for c: Array in corners:
+				if int(c[0]) != j and p.distance_to(c[1]) < 8.0 and maxf(d.dot(c[2]), d.dot(c[3])) > 0.95:
+					var far: Vector2 = (c[1] as Vector2) + d * 12.0
+					if e == 0:
+						l.insert(0, far)
+					else:
+						l.append(far)
+					break
+		var out := PackedVector2Array([l[0]])
+		for i in range(1, l.size()):
+			if i < l.size() - 1:
+				var u := l[i - 1] - l[i]
+				var v := l[i + 1] - l[i]
+				var half := absf(u.angle_to(v)) * 0.5
+				if half < PI * 0.5 - 0.27:
+					var t := minf(6.0 / tan(half), minf(u.length(), v.length()) * 0.48)      # (from the corner to where the bend begins)
+					var m := l[i] + (u.normalized() + v.normalized()).normalized() * (t / cos(half))
+					var from := l[i] + u.normalized() * t - m
+					var turn := from.angle_to(l[i] + v.normalized() * t - m)
+					_onward(out, m + from)
+					for n in range(1, 9):
+						out.append(m + from.rotated(turn * n / 8.0))
+					continue
+			_onward(out, l[i])
+		_aves[j][0] = out
+	return _aves
+
+
+static func _onward(out: PackedVector2Array, to: Vector2) -> void:      # (a point every four metres: the ground is not flat)
+	var from := out[-1]
+	var n := ceili(from.distance_to(to) / 4.0)
+	for i in n:
+		out.append(from.lerp(to, float(i + 1) / n))
+
+
+static func _avenue(k: Cd, me: int) -> void:
+	var pts: PackedVector2Array = _aves[me][0]
+	var w: float = _aves[me][1]
+	var crossed := func(c: Vector2, by: float) -> bool:      # (is it on another road?)
+		for j in _aves.size():
+			if j == me:
+				continue
+			var l: PackedVector2Array = _aves[j][0]
+			for i in l.size() - 1:
+				if absf(l[i].x - c.x) < 24.0 and absf(l[i].y - c.y) < 24.0 and Geometry2D.get_closest_point_to_segment(c, l[i], l[i + 1]).distance_to(c) < float(_aves[j][1]) + by:
+					return true
+		return false
+	var K := 0.34
+	var M := w * 0.36
+	var bands := [[-w + K, -M, "cobb", 0.0], [-M, M, "flag.m", 0.012], [M, w - K, "cobb", 0.0]]
+	var prev: Array = []
+	var laid := [false, false]
+	for i in pts.size():
+		var a := pts[maxi(0, i - 1)]
+		var b := pts[mini(pts.size() - 1, i + 1)]
+		if a.distance_to(b) < 0.01:
+			continue
+		var n := (b - a).normalized().orthogonal()
+		var p := pts[i]
+		var at := func(d: float, dy: float) -> Vector3:
+			var c := p + n * d
+			return Vector3(c.x, maxf(Ground.town(c.x, c.y), Ground.town(p.x, p.y) - 0.3) + 0.08 + 0.0006 * me + dy, c.y)
+		var row: Array = []
+		for q: Array in bands:
+			row.append([at.call(q[0], q[3]), at.call(q[1], q[3])])
+		for s: float in [-1.0, 1.0]:
+			row.append([at.call(s * w, -0.35), at.call(s * w, 0.13), at.call(s * (w - K), 0.13), at.call(s * (w - K), -0.05)])
+		if not prev.is_empty() and v2(p.x, p.y - 122.0).length() < REACH + 200.0:
+			for s in 3:
+				k.quad(str(bands[s][2]), prev[s][0], prev[s][1], row[s][1], row[s][0], Vector3.UP)
+			for s in 2:
+				var P: Array = prev[3 + s]
+				var Q: Array = row[3 + s]
+				if v2(p.x, p.y - 122.0).length() >= 420.0:
+					continue
+				var out := n * (-1.0 if s == 0 else 1.0)
+				var whole: Vector3 = ((P[1] as Vector3) + (Q[1] as Vector3)) * 0.5
+				var parts := 1 if not crossed.call(v2(whole.x, whole.z), 3.0) else ceili((P[1] as Vector3).distance_to(Q[1]) / 0.4)      # (near another road it is laid stone by stone, and stops at the edge of it)
+				var A: Array = P
+				for h in parts:
+					var B: Array = []
+					for e in 4:
+						B.append((P[e] as Vector3).lerp(Q[e], float(h + 1) / parts))
+					var mid: Vector3 = ((A[1] as Vector3) + (B[1] as Vector3)) * 0.5
+					var on: bool = not crossed.call(v2(mid.x, mid.z), -0.25)      # (it goes as far as the other one's kerb; two roads that run along together have one between them)
+					var end := (b - a).normalized() * (-1.0 if on else 1.0)
+					if on != bool(laid[s]):      # (where it begins and where it leaves off one sees the last stone's end)
+						k.quad("cu.#8a8073", A[0], A[1], A[2], A[3], Vector3(end.x, 0, end.y))
+					laid[s] = on
+					if on:
+						k.quad("cu.#8a8073", A[0], B[0], B[1], A[1], Vector3(out.x, 0, out.y))
+						k.quad("cu.#8a8073", A[1], B[1], B[2], A[2], Vector3.UP)
+						k.quad("cu.#8a8073", A[2], B[2], B[3], A[3], Vector3(-out.x, 0, -out.y))
+					A = B
+		prev = row
 
 
 ## a street: a ribbon laid on the ground
@@ -684,7 +981,7 @@ static func _way(k: Cd, q: Dictionary) -> void:
 	for p: Array in q["pts"]:
 		pts.append(v2(p[0], float(p[1]) - 404.0))
 	var w := float(q["w"]) * 0.5
-	var key := "buff" if str(q["cls"]) == "avenue" else "track"
+	var key := "track"
 	var prev: Array = []
 	for i in pts.size():
 		var a := pts[maxi(0, i - 1)]

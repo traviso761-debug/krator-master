@@ -1,6 +1,6 @@
 extends "res://sanctum/sn_zone.gd"
 ## ONE ZONE OF THE CITADEL (2026-12-24): the Sanctum's zone (godot/sanctum/sn_zone.gd, in place) with the citadel's plan and kit, and three things more:
-##   the clock       a lamp made with {"role": "day"} follows the daylight, {"role": "eve"} is lit at dusk (its `by`: how much of it burns by day)
+##   the clock       a lamp made with {"role": "day"} follows the daylight, {"role": "eve"} is lit at dusk (its `by`: how much of it burns by day), {"role": "soon"} an hour before
 ##   the shade       `sh`, a second kit whose faces are never seen: they keep the real sun out of a room, but for the openings cut in them. They lie on
 ##                   layer 0, which no lamp of a zone looks at
 ##   the glass sun   `glass_sun`: what the sun throws through a stained window. A lamp far off along the sun's own line, the window's picture in it
@@ -611,7 +611,7 @@ func choose() -> void:
 		var who := ""
 		for q: Array in clock:
 			if q[0] == l:
-				who = "day" if str(q[2]) == "day" else ("eve" if float(q[3]) < 0.3 else "")
+				who = "day" if str(q[2]) == "day" else ("eve" if float(q[3]) < 0.3 else "")      # ("soon" with the evening's)
 				l.set_meta("e", q[1])      # (as strong as it ever is, whatever the hour is now)
 		for g: Dictionary in glass:
 			if g["back"] == l:      # (what the sun's patch gives back)
@@ -665,7 +665,7 @@ func hour(day: float, dark: float, tint: Color) -> void:
 			l.light_energy = float(q[1]) * day
 			l.light_color = (q[4] as Color) * tint
 		else:
-			l.light_energy = float(q[1]) * lerpf(float(q[3]), 1.0, dark)
+			l.light_energy = float(q[1]) * (lerpf(float(q[3]), 1.0, dark) if str(q[2]) != "soon" else maxf(dark, smoothstep(0.82, 0.60, day)) * (1.0 + 1.1 * smoothstep(0.15, 0.55, day)))      # (against what is left of the day)
 		l.set_meta("e", l.light_energy)
 		l.visible = l.light_energy > 0.002
 	for q: Array in still:

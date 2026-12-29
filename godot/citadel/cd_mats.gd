@@ -98,6 +98,7 @@ const CD := {
 	"candle": {"s": "sn_glow", "lib": "plaster.white_stucco_02", "glow": Vector3(1.0, 0.56, 0.20), "energy": 0.30, "tile": 0.4, "flick": 1.0, "lit": 1.0, "cast": false},      # beeswax, the flame in its top
 	"al.o": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.58, 0.25), "energy": 1.15, "tile": 0.42, "rim": 0.42, "flick": 0.35, "lit": 1.0, "eve": 0.06},      # a bowl of alabaster with a flame in it
 	"hl.b": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(0.10, 0.27, 1.0), "energy": 0.72, "tile": 0.6, "rim": 0.25, "flick": 0.30, "lit": 1.0, "eve": 0.08}, "hl.y": {"s": "sn_glow", "lib": "stone.alabaster", "glow": Vector3(1.0, 0.55, 0.08), "energy": 0.62, "tile": 0.6, "rim": 0.25, "flick": 0.30, "lit": 1.0, "eve": 0.08},      # the panes of a lantern of two minds
+	"horn.s": {"s": "sn_glow", "lib": "stone.onyx", "glow": Vector3(1.0, 0.56, 0.20), "energy": 1.05, "tile": 0.55, "rim": 0.30, "flick": 0.35, "lit": 1.0, "eve": 0.05, "soon": true},      # ... lit as soon as the hill has the sun
 	"horn.p": {"s": "sn_glow", "lib": "stone.onyx", "glow": Vector3(1.0, 0.56, 0.20), "energy": 1.05, "tile": 0.55, "rim": 0.30, "flick": 0.35, "lit": 1.0, "eve": 0.05},      # a pane of horn with a flame behind it
 	"al.r": {"s": "sn_glow", "lib": "stone.onyx", "glow": Vector3(1.0, 0.40, 0.16), "energy": 1.25, "tile": 0.42, "rim": 0.42, "flick": 0.35, "lit": 1.0, "eve": 0.06},      # ... of the red kind
 	"pl.gourd": {"cs": "cd_pierced", "lib": "bark.birch", "tint": Vector3(0.150, 0.062, 0.020), "metal": 0.0, "cells": Vector2(14.0, 11.0), "glow": Vector3(1.0, 0.50, 0.16), "energy": 2.2, "lit": 1.0, "cast": false, "gi": Color(0.10, 0.05, 0.02), "emit": Color(1.0, 0.50, 0.16), "e": 0.30},      # a gourd with holes burnt in it
@@ -359,6 +360,7 @@ const CD := {
 	"kl.hen": {"cs": "cd_hang", "lib": "patterns/common/kilim-banded-brown", "size": Vector2(0.86, 0.83), "metres": true, "sat": 0.75, "tint": Vector3(0.52, 0.48, 0.44), "sway": 0.0, "fold": 0.0, "sheen": 0.10, "rough": 0.95, "gold": 0.0, "gi": Color(0.07, 0.045, 0.03)},      # (finer and darker: the Valide's tent)
 	"kl.sadu": {"cs": "cd_hang", "lib": "patterns/nomad/sadu-band", "size": Vector2(1.5, 1.33), "metres": true, "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},
 	"kl.awayo": {"cs": "cd_hang", "lib": "patterns/reedlake/awayo", "size": Vector2(1.1, 1.09), "metres": true, "sat": 0.82, "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},
+	"std": {"cs": "cd_hang", "art": "sd_silk", "size": Vector2(5.2, 0.62), "sway": 0.32, "fold": 0.06, "sheen": 0.6, "rough": 0.55, "gold": 1.0, "sat": 0.0, "thru": 0.32, "tint": "8a8a8a", "both": true, "gi": Color(0.2, 0.15, 0.12)},      # a standard on the road to the steps: printed silk, dyed by whoever carries it (`like`)
 	"bd.tent": {"cs": "cd_hang", "art": "bd_tent", "size": Vector2(0.44, 1.76), "sway": 0.0, "fold": 0.0, "sheen": 0.12, "rough": 0.95, "gold": 0.0},      # a tent band: laid with Cd.ribbon
 	"felt.w": {"lib": "cloth.felt", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "a39478", "gain": 1.0, "macro_k": 0.5, "nscale": 0.9, "rough_add": 0.2, "spec": 0.08},      # felt of undyed wool: white, and
 	"felt.m": {"lib": "cloth.felt", "tile": 0.9, "sat": 0.0, "norm": true, "tint": "6d5640", "gain": 1.0, "macro_k": 0.7, "nscale": 0.9, "rough_add": 0.2, "spec": 0.06},      # brown sheep, walked on
@@ -1169,7 +1171,7 @@ func mat(key: String) -> Material:
 			var l := maxf(0.02, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722)
 			(m as ShaderMaterial).set_shader_parameter("tint", lin(s["tint"]) * float(s.get("gain", 1.0)) / l)
 		if s.has("eve"):
-			eves.append([m, float(s["energy"]), float(s["eve"])])
+			eves.append([m, float(s["energy"]), float(s["eve"]), bool(s.get("soon", false))])
 		return m
 	var m := ShaderMaterial.new()
 	m.resource_name = key
@@ -1381,11 +1383,13 @@ func _song() -> Texture2D:
 ## the light on the other side of the stained glass: a colour times a strength; what is in the materials already follows
 func daylight(c: Vector3) -> void:
 	_day = c
-	var night := 1.0 - smoothstep(0.03, 0.30, c.dot(Vector3(0.2126, 0.7152, 0.0722)))
+	var lum_ := c.dot(Vector3(0.2126, 0.7152, 0.0722))
+	var night := 1.0 - smoothstep(0.03, 0.30, lum_)
+	var soon := 1.0 - smoothstep(0.46, 0.74, lum_)      # (the lamps of the steps: cd_steps.gd EVE)
 	for q: Array in suns:
 		(q[0] as ShaderMaterial).set_shader_parameter("day", c * float(q[1]) + (q[2] as Vector3) * night)
 	for q: Array in eves:
-		(q[0] as ShaderMaterial).set_shader_parameter("energy", float(q[1]) * lerpf(float(q[2]), 1.0, night))
+		(q[0] as ShaderMaterial).set_shader_parameter("energy", float(q[1]) * lerpf(float(q[2]), 1.0, maxf(night, soon) if bool(q[3]) else night))
 
 
 func casts(key: String) -> bool:

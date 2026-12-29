@@ -193,6 +193,10 @@ leaves by the cliff and is the upper town's drinking water.
 through seven mouths, one to a storey of the stair: down a slab cut in scales, into a basin, along a runnel over the landing, and through the floor again. Below the last it goes into the town's own conduit, and what is
 over into a trough for the beasts. No pump anywhere: 52 m of fall for 1.6 m of pipe.
 
+**The city's share** *(proposed)*: 271 L/s, all that the basin under the forebuilding does not give to the carriers. It goes west in a channel on the head of the highest terrace wall and then down in the open, beside
+the Seven Waters: over twenty walls in twenty leaps, from trough to trough; across the lanes in the floor, under slabs; into half a bowl at the foot, and from there under the streets (`cd_andenes.gd _share`; the
+standalone scene only, like the hill it runs down).
+
 **Out.** What is dirty never meets what is sacred: kitchen, bath and privy water have their own drain down the Chasm's foot to a settling pit and a second mouth in the cliff. The
 baths' warm water passes under the Bowl of Climates first and warms it.
 
@@ -207,6 +211,14 @@ Each place: its image, and what in it is told rather than shown. Lines of the So
   walls: crimson at the lake, then saffron, gold, green, turquoise, azure, and violet under the porch; the eighth, white, is the porch's own spring, where the first cup is free *(p)*. Fourteen seats in the walls, each with a blanket and a lamp.
   Half way, on either hand, there is a gap in the rail and a path to the town's own terrace: from there one can still go home without anybody having noticed *(p)*. At the head two twin basins: in the western one the water stands; the eastern
   one runs over for nine days in spring, and for the rest of the year somebody dries apricots in it *(p)*.
+- **The hill under the town** *(2026-12-28; proposed; the standalone scene only)*. *It is not a slope with houses on it: it is held.* Between the lake and the walls stand forty-six dry walls in eleven banks, two to
+  three metres high each, with earth behind them that was carried up; the town's lanes run on the benches between the banks, and where the rock was harder than the people it has stayed. Whatever grows there grows by the
+  stretch, ten to twenty metres of one thing. Every house goes down to the ground on a foot of stone, and where that is deep enough there is a door in it, a shop or a stable on the lane below.
+  **The gardeners' stair** goes up beside the great one on the east, a flight to a wall, twenty of them, to and fro, from the lowest lane to the uppermost, and all three lanes and the path out of the great stair meet it:
+  solid, of the walls' own stone, 17 to 18 cm to a riser and 29 to a tread, a landing at every turn, a rail on the open side, the edges limed. For it the walls step out as far as it needs. Sixteen more of the kind stand
+  wherever a bank has room. (The first version was loose stones left sticking out of the walls, as in Pisac. The owner, 2026-12-28: "this does not look like a useable staircase".) On the west, as the stair's
+  counterpart, the city's water comes down the same twenty walls. The road from the harbour is an avenue of flags and cobbles between eight pairs of silk standards in the Orders' colours, printed with the Song, and
+  the fields beside it are sown in the plots the ground is painted with.
 - **The forebuilding and the North Gate.** Banded brick on the cliff, the road coming up inside it. In each tower a prayer wheel turns in an open slot; between them one deep front of tile, and a throat of dark oxblood lacquer behind it. **Each drum stands on one iron shaft, and the shaft in a brass cup full of grease, over a grating with the race running under it** (2026-12-28); it turns without anybody. Two of its bars are for people: whoever comes to turn it waits until one of the two comes by, takes hold, and walks round with it (`cd_sim_layer.gd` `ROUNDS`); four come up from the town for nothing else. The last row of the painted line on the wall is only drawn *(p)*. The company is called the
   **Biwēr** after its cry (*Biwer! Biwer!*) *(p)*. The towers' two round lights go slowly over the lake, so that the boats know where they are *(p)*. No two towers beside each other wear the same figure in their brick *(p)*.
 - **The porch at the foot of the way up: the water one stands under.** Its ceiling is a hand of water on panes of the Ancients' glass, in ribs of bronze *(p)*. It comes up at the back in two pipes and goes out over the door, a thread of it
@@ -618,7 +630,9 @@ The method is `.claude/skills/grand-interiors/`, the example `godot/sanctum/`, w
 | `cd_evening.gd`, `tools/sitters.gd`, `tools/make_evening.py`, `shaders/cd_evening*`, `cd_waiters` | the painted evening on the Talar's wall. Its people are the citadel's own: `sitters.gd` draws residents from behind on nothing, `make_evening.py` turns them into painted ones and sets who stands where |
 | `cd_lake_porch.gd`, `shaders/cd_keel*.gdshader`, `cd_web.gdshaderinc` | the water over the porch at the foot of the way up, the boats on it, and the net of light that comes down through it: every point of the wall looks back up to the sun, through the water and between the hulls |
 | `cd_twin.gd` | a ceiling or a water that shows the room once more, upside down: a second camera under it (`pool`, `lid`) |
+| `tools/plants.gd` | every plant in a plot of its own with its name under it, twenty to a sheet: a leaf card cut in the wrong places, a grey picture nobody dyed, a mountain cushion passing for blossom |
 | `tools/leaves_in.gd` | whether a plant that stands out of doors has a leaf in a room (the wall hides it from outside, and nobody looks in every corner) |
+| `cd_andenes.gd`, `shaders/cd_anden.gdshader` | the terraced hill as data (`lay`: where every wall's head runs, where the rock has stayed, where there is room for a stair) and as it is drawn: walls, crags, flights of steps, the city's water, what grows there, and bodies for all of it. `under(x, z)` says what the ground does beneath, `top(x, z)` what a foot stands on |
 | `cd_steps.gd` | the Seven Waters: the stair up from the town, seven storeys alike but for their colour. Its levels and its way are functions (`y(n)`, `z0(n)`, `way(sides)`), which the seam's test walks by; the standalone scene's hill (`cd_z_land.gd`) and the open world's (`cd_z_road.gd`) both call it |
 | `cd_alph.gd`, `tools/make_mural.py` with `mural_*.py`, `shaders/cd_alph*.gdshader`, `cd_dusk.gdshader` | the painted river of the Long Passage: what stands where along it, as data; the 71 figures it is made of, drawn by code into one sheet; the wall, the figures and the tiles that darken by lot |
 | `cd_audio.gd`, `tools/make_sound.py` with `snd_*.py`, `data/sound/` | what one hears (below, "The sound"): 183 short sounds made by code, none recorded, and the part that says which of them reach one's ear, from where and through what (off with `--fx-off=cd_sound`) |

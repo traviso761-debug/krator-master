@@ -190,6 +190,17 @@ static func patch(x0: float, z0: float, x1: float, z1: float, cell: float, holes
 			var b := V[j * nx + mini(nx - 1, i + 1)]
 			var p := V[maxi(0, j - 1) * nx + i]
 			var q := V[mini(nz - 1, j + 1) * nx + i]
+			# (where it breaks off on one side only, a place belongs to its level side: or the edge of a path is painted like the wall under it)
+			var o := V[j * nx + i]
+			var steep := 3.0 * cell
+			if absf(a.y - o.y) > steep and absf(b.y - o.y) < cell:
+				a = o
+			elif absf(b.y - o.y) > steep and absf(a.y - o.y) < cell:
+				b = o
+			if absf(p.y - o.y) > steep and absf(q.y - o.y) < cell:
+				p = o
+			elif absf(q.y - o.y) > steep and absf(p.y - o.y) < cell:
+				q = o
 			M[j * nx + i] = (q - p).cross(b - a).normalized()
 	var I := PackedInt32Array()
 	for j in nz - 1:

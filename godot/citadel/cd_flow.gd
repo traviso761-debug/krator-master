@@ -73,6 +73,36 @@ func arc(p: Vector3, w: Vector3, y1: float, r0 := 0.014, r1 := 0.05, sides := 5,
 	return pts[seg]
 
 
+## a spout that falls a long way: a rope as clear as glass that grows thinner as it gathers speed and is gone after half a second, and what it comes apart into: strands, each on a way of
+## its own, and drops between them. n: how many strands
+func pour(p: Vector3, w: Vector3, y1: float, r := 0.040, n := 9, seed_ := 0) -> Vector3:
+	var g := RandomNumberGenerator.new()
+	g.seed = seed_ + int(p.x * 100.0)
+	var t1 := (w.y + sqrt(maxf(0.0, w.y * w.y + 2.0 * G * (p.y - y1)))) / G
+	var whole := minf(t1, 0.52)
+	var pts := PackedVector3Array()
+	var rad := PackedFloat32Array()
+	var air := PackedFloat32Array()
+	for j in 11:
+		var t := whole * j / 10.0
+		pts.append(p + w * t - Vector3(0, 0.5 * G * t * t, 0))
+		rad.append(r * lerpf(1.0, 0.50, smoothstep(0.0, 0.8, j / 10.0)) * (1.0 + 0.07 * sin(j * 1.7 + p.x)))
+		air.append(0.03 + 0.62 * pow(j / 10.0, 2.0))
+	_tube(pts, rad, air, 0.92, 8, p.x * 0.37, whole)
+	_tell("rill", Vector3(p.x + w.x * t1, y1, p.z + w.z * t1), 49.0 + 10.0 * log(maxf(0.02, r * r * maxf(0.4, w.length()) / 2.94e-4 * maxf(0.05, p.y - y1) / 0.5)) / log(10.0))
+	var was := _hush
+	_hush = true
+	for j in n:
+		var a := TAU * j / n + g.randf() * 0.7
+		var o := Vector3(cos(a), 0, sin(a))
+		var late := g.randf_range(0.06, 0.40) * minf(1.0, t1)      # (it leaves the rope there)
+		var from := p + w * late - Vector3(0, 0.5 * G * late * late, 0) + o * r * 0.35
+		var v0 := w + o * g.randf_range(0.03, 0.22) - Vector3(0, G * late, 0)
+		arc(from, v0, y1, g.randf_range(0.005, 0.010), g.randf_range(0.016, 0.042), 5, 12, g.randf_range(0.34, 0.72), 0.30)
+	_hush = was
+	return Vector3(p.x + w.x * t1, y1, p.z + w.z * t1)
+
+
 ## the speed that carries a drop h metres up
 static func up_to(h: float) -> float:
 	return sqrt(2.0 * G * h)

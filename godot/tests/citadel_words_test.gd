@@ -287,6 +287,7 @@ func _process(_d: float) -> bool:
 			["waiting", "cocoons", "cd_mulberry.gd", "lamps", 72, "there are seventy-two.", "there are as many cocoons in the tree as the text counts"],
 			["sultan", "mirrors", "cd_sultan_ante.gd", "mirrors", 1625, "one thousand six hundred and twenty-five", "there are as many mirrors over the antechamber as the text counts"],
 			["envoys", "horns", "cd_envoys_pass.gd", "count", 381, "three hundred and eighty-one", "as many horns come out of the envoys wall as the text counts"],
+			["land", "flights", "cd_andenes.gd", "flights", 20, "twenty flights", "the gardeners' stair has as many flights as the text counts"],
 			["wheel", "opal", "cd_wheel_opal.gd", "stones", 1104, "eleven hundred and four", "there are as many niches for opals as the text counts"]]:
 		if ids.has(q[0]):
 			var n: int = (load("res://citadel/" + str(q[2])) as GDScript).get(str(q[3]))

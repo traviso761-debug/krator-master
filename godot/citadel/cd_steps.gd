@@ -32,7 +32,8 @@ const EDGE := Place.PLAZA               # the front of the square at the foot
 const GATE := 3                         # the terraces from which the town's own is reached
 const STONE := "cu.#8a8073"          # what one walks on
 const WARM := Color(1.0, 0.78, 0.50)
-const EVE := {"role": "eve", "by": 0.0, "nogi": true}
+const EVE := {"role": "soon", "by": 0.0, "nogi": true}      # (the hill takes the sun from the steps an hour before it sets: their lamps are the first to be lit)
+const INK := "cu.#2d2826"      # the dark courses under and over the madder: slate, oiled, not ink
 ## from the top: the mouth's tiles, the glaze round it, the lime of the seats, and what hangs over the rails
 const HUES := [
 	{"tile": "sx.#432a66", "gz": "gz.#38235a", "lime": "pt.#5a4c70", "boon": ["boon.vi", "boon.vi", "boon.bl"]},
@@ -268,8 +269,8 @@ static func along(r: Dictionary, d: float, lane: float) -> Array:
 
 
 static func draw(z: Node3D, k: Cd) -> void:
-	z.mats.call("like", "g.step", "g.oil", {"eve": 0.02})
-	z.mats.call("like", "g.step.n", "g.nook", {"eve": 0.01, "energy": 0.95, "near": Vector2(0.27, 0.16)})
+	z.mats.call("like", "g.step", "g.oil", {"eve": 0.02, "soon": true})
+	z.mats.call("like", "g.step.n", "g.nook", {"eve": 0.01, "energy": 0.95, "near": Vector2(0.27, 0.16), "soon": true})
 	_head(z, k)
 	for n in N:
 		_front(z, k, n)
@@ -350,7 +351,7 @@ static func _under(line: PackedVector2Array, a: float, low: float) -> PackedVect
 static func _coat(line: PackedVector2Array, level: float) -> Array:
 	var far := Cd.rect2(-200.0, -400.0, 200.0, level)
 	return [["poly", far, 0.09], ["cu.sl", Cd.rect2(-200.0, level, 200.0, level + 0.13), 0.13], ["pt.wh", _under(line, -0.14, level + 0.13), 0.0],
-		["cu.bk", _strip(line, -0.14, -0.02), 0.10], ["pt.ma", _strip(line, -0.02, PH - 0.18), 0.06], ["cu.bk", _strip(line, PH - 0.18, PH), 0.12]]
+		[INK, _strip(line, -0.14, -0.02), 0.10], ["pt.ma", _strip(line, -0.02, PH - 0.18), 0.06], [INK, _strip(line, PH - 0.18, PH), 0.12]]
 
 
 ## the rail over a wall: its inner face, its coping, what one leans against. pts: the line of the treads in the wall's own plane; n: the way to its inner side
@@ -362,9 +363,9 @@ static func _rail(k: Cd, pts: PackedVector3Array, n: Vector3) -> void:
 		var i := n * P
 		k.quad("pt.wh", a + i - Vector3(0, 0.25, 0), b + i - Vector3(0, 0.25, 0), b + i + up * 0.82, a + i + up * 0.82, n)
 		var o := n * 0.055
-		k.quad("cu.bk", a + i + o + up * 0.82, b + i + o + up * 0.82, b + i + o + up, a + i + o + up, n)
+		k.quad(INK, a + i + o + up * 0.82, b + i + o + up * 0.82, b + i + o + up, a + i + o + up, n)
 		var t := (b - a).cross(n)
-		k.quad("cu.bk", a + up - n * 0.12, b + up - n * 0.12, b + up + i + o, a + up + i + o, t * signf(t.y))
+		k.quad(INK, a + up - n * 0.12, b + up - n * 0.12, b + up + i + o, a + up + i + o, t * signf(t.y))
 		k.sol_hull(PackedVector3Array([a - Vector3(0, 0.6, 0), b - Vector3(0, 0.6, 0), a - Vector3(0, 0.6, 0) + i, b - Vector3(0, 0.6, 0) + i, a + up, b + up, a + up + i, b + up + i]))
 
 
@@ -374,7 +375,7 @@ static func _post(k: Cd, x: float, yy: float, zz: float, r := 0.30, foot := 0.3)
 	k.bx("pt.ma", x - r - 0.012, yy + PH - 0.42, zz - r - 0.012, x + r + 0.012, yy + PH + 0.0, zz + r + 0.012, 0.0, "tb")
 	for j in 3:
 		var q := r + 0.06 - 0.10 * j
-		k.bx("cu.bk", x - q, yy + PH + 0.12 + 0.09 * j, zz - q, x + q, yy + PH + 0.21 + 0.09 * j, zz + q, 0.012, "b")
+		k.bx(INK, x - q, yy + PH + 0.12 + 0.09 * j, zz - q, x + q, yy + PH + 0.21 + 0.09 * j, zz + q, 0.012, "b")
 	k.sol_box(x - r, yy - foot, zz - r, x + r, yy + PH + 0.3, zz + r)
 
 
@@ -426,7 +427,7 @@ static func _front(z: Node3D, k: Cd, n: int) -> void:
 	k.sol_box(-IN, b - 0.6, zf(n), IN, a, zf(n) + 0.8)
 	# a gilt wheel over it, on the rail
 	k.push(_north(zf(n)).translated_local(Vector3(0, a + 0.39, 0.06)))
-	k.lathe_z("cu.bk", Vector3(0, 0, 0.02), 0.60, 0.05, 28)
+	k.lathe_z(INK, Vector3(0, 0, 0.02), 0.60, 0.05, 28)
 	k.put(k.wheel_part("gilt", 8, 0.16), Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.54), Vector3(0, 0, 0.05)))
 	k.pop()
 	# under the lower flights and the terraces: a seat in the stones, out of the wind, for whoever has come so far
@@ -471,7 +472,7 @@ static func _seat(z: Node3D, k: Cd, s: float, n: int, c: float) -> void:
 	var x := s * SEAT
 	k.sb("cu.sl", x - 0.80, c, zz + 0.42, x + 0.80, c + 0.45, zz + 1.04, 0.025, "bs")
 	k.bx(["wo.#5c342b", "wo.#2f4a56", "wo.#6f5a34", "wo.#4a3a52"][(n * 2 + int(s > 0.0)) % 4], x - 0.66, c + 0.45, zz + 0.46, x + 0.66, c + 0.485, zz + 0.98, 0.012, "b")
-	k.put(Parts.horn_lamp(k, 1.2, 0.46), Transform3D(Basis.IDENTITY, Vector3(x, c + 2.33, zz + 0.62)))
+	k.put(Parts.horn_lamp(k, 1.2, 0.46, "horn.s"), Transform3D(Basis.IDENTITY, Vector3(x, c + 2.33, zz + 0.62)))
 	z.omni(Vector3(x, c + 1.75, zz + 0.30), WARM, 0.9, 5.5, EVE)
 	z.thing({"id": "land.seat", "p": Vector3(x, c + 0.55, zz + 0.62), "kind": "sit", "reach": 1.9})
 
@@ -524,7 +525,15 @@ static func _flight(k: Cd, at: Vector3, s: float, n: int) -> void:
 		# (as one sees it coming up: its lower left corner first)
 		var l := Vector3(x0, yy, at.z - s * W * 0.5)
 		var q := Vector3(x0, yy, at.z + s * W * 0.5)
-		k.piece_of("rs.steps", q, l, l + Vector3(0, r, 0), q + Vector3(0, r, 0), Rect2(0.32 * float((j * 5) % 7), 0.16 * n, W, 0.16))
+		# (the tile is let into the riser between two treads: their edges, of stone and a hand's breadth thick, stand out over it)
+		const LIP := 0.052
+		k.piece_of("rs.steps", q, l, l + Vector3(0, r - LIP, 0), q + Vector3(0, r - LIP, 0), Rect2(0.32 * float((j * 5) % 7), 0.16 * n + 0.018, W, 0.124))
+		var o := Vector3(s * 0.024, 0, 0)
+		var up := Vector3(0, r - LIP, 0)
+		var top := Vector3(0, r, 0)
+		k.quad(STONE, l + up + o, q + up + o, q + top + o, l + top + o, Vector3(s, 0, 0))
+		k.quad(STONE, l + up, q + up, q + up + o, l + up + o, Vector3.DOWN)
+		k.quad(STONE, l + top, q + top, q + top + o, l + top + o, Vector3.UP)
 		var yt := yy + (0.005 if j == M - 1 else 0.0)
 		k.quad(STONE, Vector3(x0, yt, at.z - W * 0.5), Vector3(x0, yt, at.z + W * 0.5), Vector3(x0 + s * g, yt, at.z + W * 0.5), Vector3(x0 + s * g, yt, at.z - W * 0.5), Vector3.UP)
 	var pts := PackedVector3Array()
@@ -710,7 +719,7 @@ static func _over(z: Node3D, k: Cd, s: float) -> void:
 	k.sol_box(r[0].x, m, r[0].y, r[2].x, m + 0.62, r[2].y)
 	# the corner over the terrace, beside the basin
 	k.bx("poly", minf(s * 16.42, s * WIDE), -52.0, Z0 - 0.10, maxf(s * 16.42, s * WIDE), -28.70, -38.1, 0.03, "b")
-	k.bx("cu.bk", minf(s * 16.40, s * (WIDE + 0.06)), -28.70, Z0 - 0.16, maxf(s * 16.40, s * (WIDE + 0.06)), -28.54, -38.1, 0.02, "b")
+	k.bx(INK, minf(s * 16.40, s * (WIDE + 0.06)), -28.70, Z0 - 0.16, maxf(s * 16.40, s * (WIDE + 0.06)), -28.54, -38.1, 0.02, "b")
 	if s < 0.0:
 		k.flat("wa.trough", inn, m + 0.50)
 		for j in 4:      # (jars somebody has set down)

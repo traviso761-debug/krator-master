@@ -15,6 +15,10 @@ const vec3 PAL[20] = {
 	vec3(0.285, 0.009, 0.075), vec3(0.490, 0.180, 0.010), vec3(0.620, 0.335, 0.012), vec3(0.450, 0.070, 0.005), vec3(0.205, 0.018, 0.008),      // cochineal ochre orpiment orange madder
 	vec3(0.086, 0.162, 0.034), vec3(0.120, 0.285, 0.130), vec3(0.082, 0.034, 0.185), vec3(0.260, 0.125, 0.060), vec3(0.115, 0.310, 0.520),      // leaf pistachio violet earth sky
 	vec3(0.540, 0.195, 0.070), vec3(0.012, 0.011, 0.012), vec3(0.080, 0.080, 0.095), vec3(0.006, 0.115, 0.044), vec3(0.440, 0.036, 0.008) };    // peach black slate malachite vermilion
+const vec3 GOODS[12] = {      // turmeric, paprika, cumin, coriander, sumac, salt, chickpeas, lentils, black beans, aubergines, greens, onions
+	vec3(0.400, 0.205, 0.022), vec3(0.215, 0.040, 0.014), vec3(0.150, 0.086, 0.040), vec3(0.265, 0.180, 0.092), vec3(0.086, 0.014, 0.020), vec3(0.480, 0.440, 0.390),
+	vec3(0.370, 0.240, 0.120), vec3(0.120, 0.118, 0.052), vec3(0.022, 0.019, 0.021), vec3(0.032, 0.012, 0.036), vec3(0.052, 0.098, 0.024), vec3(0.245, 0.108, 0.046) };
+const int AWN[8] = { 6, 9, 2, 13, 7, 5, 18, 1 };      // (what an awning is dyed with)
 varying flat vec3 c_body;
 varying flat vec3 c_band;
 varying flat vec3 c_round;
@@ -132,7 +136,12 @@ void fragment() {
 		paint = 0.0;
 		if (code == 6) em = vec3(1.0, 0.56, 0.24) * energy * (0.6 + 0.8 * h1(seed * 911.0 + floor(uv.x * 0.7) + 31.0 * floor(uv.y * 0.4)));
 	} else if (code == 7) {      // the pleated cloth over it: white, with the door's colour along its hem
-		c = mix(vec3(0.76, 0.74, 0.68), own > 0 ? o : c_door, step(0.55, fract(uv.x * 2.1)) * 0.92);
+		float how = h1(floor(seed * 353.0) + 11.0);
+		vec3 dye = own > 0 ? o : c_door;
+		vec3 raw = vec3(0.76, 0.74, 0.68);
+		float fold = 1.0 - 0.22 * (0.5 + 0.5 * sin(uv.x * 34.0)) * (1.0 - smoothstep(0.03, 0.10, fwidth(uv.x)));
+		c = how < 0.38 ? mix(raw, dye, step(0.55, fract(uv.x * 2.1)) * 0.92) : how < 0.62 ? raw : how < 0.80 ? mix(raw, dye, 0.90) : mix(raw, dye, step(0.80, fract(uv.x * 3.6)) * 0.92);
+		c *= fold;
 		ro = 1.0;
 	} else if (code == 8) {
 		c = (own > 0 ? o : c_door) * mix(1.0, 0.62, smoothstep(0.40, 0.48, abs(fract(uv.x / 0.24) - 0.5)) * (1.0 - smoothstep(0.02, 0.10, far)));
@@ -146,6 +155,32 @@ void fragment() {
 		c = o;
 		ro = 1.0;
 		paint = 0.35;
+	} else if (code == 16) {      // an awning, as each could get it: one dye, broad stripes, narrow ones, reeds tied side by side, or patched with what there was
+		float how = h1(floor(seed * 761.0) + 3.0);
+		vec3 raw = mix(PAL[0], PAL[13], 0.28);
+		vec3 one = PAL[AWN[int(h1(floor(seed * 457.0) + 8.0) * 7.99)]];
+		one = mix(one, vec3(dot(one, vec3(0.333)) * 1.5), 0.16);      // (the sun has had some of it)
+		float w = fwidth(uv.x) * 0.7 + 1e-5;
+		if (how < 0.28) {
+			c = one;
+		} else if (how < 0.50) {
+			c = mix(raw, one, smoothstep(0.31 - w, 0.31 + w, abs(fract(uv.x / 1.24) - 0.5) * 1.24));
+		} else if (how < 0.60) {
+			c = mix(raw, one, 1.0 - smoothstep(0.05 - w, 0.05 + w, abs(fract(uv.x / 0.34) - 0.5) * 0.34));
+		} else if (how < 0.82) {
+			float k = 1.0 - smoothstep(0.004, 0.014, w);
+			c = vec3(0.330, 0.225, 0.100) * mix(0.78, 1.20, h2(floor(vec2(uv.x / 0.022, uv.y / 0.9)) * vec2(1.0, 7.0)) * k + 0.5 * (1.0 - k));
+			c *= 1.0 - 0.45 * k * (1.0 - smoothstep(0.012, 0.020, abs(fract(uv.y / 0.42) - 0.5) * 0.42));
+		} else {
+			vec2 g = vec2(uv.x / 0.86 + 0.37 * floor(uv.y / 0.62), uv.y / 0.62);
+			float r = h2(floor(g) + floor(seed * 91.0));
+			c = r < 0.45 ? raw : r < 0.70 ? one : r < 0.86 ? mix(raw, one, 0.45) : PAL[13] * 0.8;
+			vec2 f = abs(fract(g) - 0.5);
+			c *= 1.0 - 0.22 * smoothstep(0.46, 0.49, max(f.x, f.y)) * (1.0 - smoothstep(0.02, 0.08, w));
+		}
+		c *= mix(0.80, 1.12, vn(uv * 1.3 + seed * 60.0));
+		ro = 1.0;
+		paint = 0.0;
 	} else if (code == 12) {      // glazed tiles
 		c = own > 0 ? o : c_body;
 		vec2 g = uv / 0.34;
@@ -161,6 +196,13 @@ void fragment() {
 		c = vec3(0.830, 0.470, 0.090);
 		me = 0.55;
 		ro = 0.34;
+		paint = 0.0;
+	} else if (code == 17) {      // loose goods in a basket: grains near by, one colour from the lane
+		float which = h1(floor(seed * 911.0) + float(own) * 7.0);
+		c = GOODS[int(which * 11.99)];
+		float gr = 1.0 - smoothstep(0.004, 0.016, far);
+		c *= mix(1.0, 0.62 + 0.76 * h1(floor(uv.x / 0.013) + 71.0 * floor(uv.y / 0.013)), gr);
+		ro = 0.95;
 		paint = 0.0;
 	} else if (code == 15) {      // a ribbed dome: one glaze, and on every rib a string of lozenges in another, white between the two; a band of them round the foot
 		c = own > 0 ? o : c_body;
@@ -216,7 +258,11 @@ void fragment() {
 			vec3 rough = texture(alb, uv.yx / 0.83 + 0.37).rgb;
 			float lr = dot(rough, vec3(0.2126, 0.7152, 0.0722)) / mean_l;
 			c = mix(c, vec3(0.56, 0.51, 0.42) * clamp(l, 0.6, 1.2), smoothstep(0.660, 0.700, loss) * near * 0.60);
-			c = mix(c, mix(under * mix(1.0, clamp(lr * lr, 0.45, 1.7), near), c, 0.30 * near * smoothstep(1.02, 1.25, lr)), gone * 0.90);
+			// first the coat before this one shows, paler, on its white ground; to the bare earth it goes only in the middle of a hole, and where water gets at it: low down
+			vec3 before = mix(c * 1.18 + vec3(0.050, 0.046, 0.038), vec3(0.500, 0.460, 0.380) * clamp(l, 0.6, 1.2), 0.30 + 0.45 * a2);
+			float core = smoothstep(0.835 - wl, 0.835 + wl, loss + 0.12 * smoothstep(1.6, 0.2, tall));
+			c = mix(c, before, gone * 0.88);
+			c = mix(c, mix(under * mix(1.0, clamp(lr * lr, 0.45, 1.7), near), before, 0.30 * near * smoothstep(1.02, 1.25, lr)), core * 0.90);
 			// where the rain runs off a sill and off the roof's edge: a hand wide, darkest at the top and gone before the next storey; from afar only the storeys are left of it
 			float drip = fract((tall - 1.62) / 2.95);
 			float run = smoothstep(0.50, 0.86, vn(vec2(at.x * 6.1, at.y * 0.12)) * 0.55 + vn(vec2(at.x * 15.0, at.y * 0.20)) * 0.45);

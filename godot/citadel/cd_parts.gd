@@ -539,8 +539,8 @@ static func bowl_lamp(k: Cd, r := 0.20, drop := 2.0, stone := "al.o", chain := "
 
 
 ## a lantern of horn in a frame of iron, for wherever there is straw: six panes, a hood with holes in it, its middle at -drop
-static func horn_lamp(k: Cd, s := 1.0, drop := 2.0) -> String:
-	var nm := "hornlamp_%d_%d" % [int(s * 100), int(drop * 100)]
+static func horn_lamp(k: Cd, s := 1.0, drop := 2.0, pane := "horn.p") -> String:
+	var nm := "hornlamp_%d_%d" % [int(s * 100), int(drop * 100)] + ("" if pane == "horn.p" else "_" + pane.get_slice(".", 1))
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm)
@@ -556,7 +556,7 @@ static func horn_lamp(k: Cd, s := 1.0, drop := 2.0) -> String:
 		var p0 := Vector3(cos(a), 0, sin(a))
 		var p1 := Vector3(cos(b), 0, sin(b))
 		var out := (p0 + p1).normalized()
-		p.quad("horn.p", p0 * r0 + Vector3(0, y0, 0), p1 * r0 + Vector3(0, y0, 0), p1 * r1 + Vector3(0, y1, 0), p0 * r1 + Vector3(0, y1, 0), out)
+		p.quad(pane, p0 * r0 + Vector3(0, y0, 0), p1 * r0 + Vector3(0, y0, 0), p1 * r1 + Vector3(0, y1, 0), p0 * r1 + Vector3(0, y1, 0), out)
 		p.tube(fe, PackedVector3Array([p0 * r0 * 1.03 + Vector3(0, y0 - 0.012, 0), p0 * r1 * 1.03 + Vector3(0, y1 + 0.006, 0)]), 0.0065 * s, 5, true)
 		p.tube(fe, PackedVector3Array([(p0 * r0).lerp(p0 * r1, 0.52) * 1.02 + Vector3(0, lerpf(y0, y1, 0.52), 0), (p1 * r0).lerp(p1 * r1, 0.52) * 1.02 + Vector3(0, lerpf(y0, y1, 0.52), 0)]), 0.0036 * s, 4)
 	turn(p, fe, [[0.0, y0 - 0.016], [r0 * 1.10, y0 - 0.016], [r0 * 1.10, y0 + 0.004], [r0 * 0.90, y0 + 0.008]], 6)

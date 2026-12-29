@@ -2002,6 +2002,64 @@ def written():
         print(nm, a.shape, os.path.getsize(p) // 1024, 'KB;', len(W), 'words')
 
 
+def standard():
+    """a standard's silk (cd_z_land.gd _standards): the temple's blocks printed on it from head to hem, eight lines of the Song to a block, between them a row of stepped crosses in gold
+    thread; its two selvedges dark. Grey, for every Order dyes it for itself. Laid so that u runs up the pole and v away from it"""
+    rng = np.random.default_rng(808)
+    W = song_words()
+    P = 500                                     # points to a metre
+    w, h = int(0.62 * P), int(5.2 * P)
+    c = np.full((h, w), 0.86, np.float32)
+    ink = np.zeros((h, w), np.float32)
+    au = Image.new('L', (w * 2, h * 2), 0)
+    g = ImageDraw.Draw(au)
+    x0, x1 = int(0.075 * P), w - int(0.075 * P)
+    n, tall, gap = 5, 0.800, 0.190
+    top = (5.2 - n * tall - (n - 1) * gap) / 2
+    for b in range(n):
+        y = int((top + b * (tall + gap)) * P)
+        for l in range(8):
+            yy = y + int((0.035 + l * 0.092) * P)
+            x = x0 + int(rng.integers(4, 10))
+            hh = int(0.074 * P)
+            while True:
+                q = W[rng.integers(len(W))]
+                ww = int(q.shape[1] * hh / 133)
+                if x + ww > x1 - 4:
+                    break
+                ink[yy:yy + hh, x:x + ww] = np.maximum(ink[yy:yy + hh, x:x + ww], np.asarray(Image.fromarray((q * 255).astype(np.uint8)).resize((ww, hh), Image.LANCZOS), np.float32) / 255)
+                x += ww + int(0.018 * P)
+        for q in (y, y + int(tall * P)):          # (the block's own edge, that prints along with it)
+            ink[q - 2:q + 2, x0 - 6:x1 + 6] = 1.0
+        for q in (x0 - 8, x1 + 5):
+            ink[y:y + int(tall * P), q:q + 3] = 1.0
+        if b < n - 1:
+            m = y + (tall + gap / 2) * P
+            for j in range(3):
+                cx = w * (0.22 + 0.28 * j)
+                s = 0.0165 * P
+                pts = []
+                for t in range(4):
+                    for px, py in ((1, 3), (1, 2), (2, 2), (2, 1), (3, 1), (3, -1)):
+                        a = math.pi / 2 * t
+                        pts.append(((cx + (px * math.cos(a) + py * math.sin(a)) * s) * 2, (m + (-px * math.sin(a) + py * math.cos(a)) * s) * 2))
+                g.polygon(pts, fill=255)
+                g.ellipse(((cx - s * 0.85) * 2, (m - s * 0.85) * 2, (cx + s * 0.85) * 2, (m + s * 0.85) * 2), fill=0)
+    for q, t in ((0.044, 0.005), (0.62 - 0.049, 0.005)):
+        g.rectangle((q * P * 2, 0, (q + t) * P * 2, h * 2), fill=255)
+    for q in (0.05, 5.2 - 0.075):
+        g.rectangle((0, q * P * 2, w * 2, (q + 0.025) * P * 2), fill=255)
+    worn = np.clip(0.80 + 0.22 * soft(h, w, 0.05 * P, rng) + 0.10 * soft(h, w, 0.012 * P, rng), 0.25, 1.0)      # (no block prints as black as the last)
+    c = c * (1 - 0.66 * ink * worn)
+    c[:, :int(0.036 * P)] *= 0.55
+    c[:, w - int(0.036 * P):] *= 0.55
+    c *= 1.0 + 0.035 * soft(h, w, 0.30 * P, rng)
+    a = np.repeat((np.clip(c, 0, 1) * 255)[:, :, None], 3, 2)
+    m = (np.asarray(au.resize((w, h), Image.LANCZOS), np.float32) / 255.0)[:, :, None]
+    a = a * (1 - m) + np.array([218, 165, 32], np.float32) * m
+    save('sd_silk', a[::-1].transpose(1, 0, 2), 92)
+
+
 def thinned(b):
     """a drawn line down to the one row of points in its middle (Zhang and Suen)"""
     b = np.pad(b.astype(np.uint8), 1)
@@ -2456,7 +2514,7 @@ MAKE = {
     'gl_rose_warm': lambda: rose('gl_rose_warm', [(WINE, 1.6), (RUBY, 2.0), (AMBER, 2.2), (HONEY, 1.8), (CLEAR, 1.8)], 31),
     'gl_rose_cool': lambda: rose('gl_rose_cool', [('0c1c50', 1.6), (COBALT, 2.4), (TEAL, 1.6), (SKY, 1.4), (AQUA, 1.4), (CLEAR, 1.8)], 32),
     'gl_wheel': lambda: rose('gl_wheel', None, 41, 24, (0.13, 0.27, 0.42, 0.57, 0.71, 0.84), 3072, 7.5, (0.965, 0.60), 0.055, 2, EIGHT),
-    'gl_sheet': sheet, 'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_notes': pasted, 'gl_halves': halves, 'gl_fives': fives, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
+    'sd_silk': standard, 'gl_sheet': sheet, 'gl_orosi': orosi, 'gl_peye': bullseye, 'gl_moss': moss, 'sg_hands': hands, 'pi_giant': globe, 'pi_lantern': lantern, 'pi_peak': peak, 'pi_notes': notes, 'gl_notes': pasted, 'gl_halves': halves, 'gl_fives': fives, 'pi_thrown': thrown, 'gl_hide': calf, 'sh_orchard': orchard, 'pi_covers': covers, 'pi_roll': rolled,
     'pi_vase': lambda: scroll('pi_vase', 1.0, 2.0, (14, 32, 25), (184, 140, 66), (18, 24, 20), (112, 116, 66), 51, [(196, 178, 140), (122, 42, 32)], 768),
 }
 

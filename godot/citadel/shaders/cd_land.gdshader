@@ -165,7 +165,7 @@ void fragment() {
 		vec3 low = mix(vec3(0.050, 0.108, 0.022), vec3(0.130, 0.086, 0.038), smoothstep(0.35, 0.65, n2 + (who - 0.5) * 0.4));
 		float stand = smoothstep(0.20, 0.62, mix(0.60, drill, 1.0 - smoothstep(0.25, 0.9, rf)) * 0.55 + n1 * 0.30 + n2 * 0.35 + (nap - 1.0) * 0.10 * near);
 		stand *= mix(1.0, 0.78, off_(d));
-		c = mix(low, c * mix(0.66, 1.24, n2) * mix(0.74, 1.16, turn_), 0.18 + 0.74 * stand);
+		c = mix(low, c * mix(0.66, 1.24, n2) * mix(0.74, 1.16, turn_), (0.18 + 0.74 * stand) * (1.0 - 0.82 * (1.0 - smoothstep(30.0, 120.0, d))));      // (near by one sees the earth between the plants: cd_z_land.gd _fields)
 		c = mix(c, vec3(0.270, 0.170, 0.082) * mix(0.7, 1.2, m3), step(0.86, turn_) * 0.9);      // (one bed in seven is cut)
 		c = mix(c, vec3(0.215, 0.110, 0.062), walk * 0.85);
 		c *= mix(1.0, clamp(nap, 0.35, 1.6), 0.7 * near) * mix(0.80, 1.14, m2);
@@ -256,6 +256,10 @@ void fragment() {
 	}
 	// the stone
 	float rw = (1.0 - 0.55 * sown) * (1.0 - held) * smoothstep(0.80, 0.63, n.y + (m2 - 0.5) * 0.30 + (m3 - 0.5) * 0.12 + 0.24 * min(COLOR.g * 1.6, 1.0) - 0.05 * far_land);      // (a bank between two rows of houses is earth)
+	if (near > 0.0 && rw > 0.0 && rw < 1.0) {      // (close to, turf does not melt into earth: it is torn, and stands over it with a ragged edge)
+		float tooth = (vn(wp * 5.3) - 0.5) * 0.62 + (vn(wp * 17.0 + 9.0) - 0.5) * 0.46 + (vn(wp * 47.0 + 3.0) - 0.5) * 0.30;
+		rw = mix(rw, smoothstep(0.43, 0.57, rw + tooth), near);
+	}
 	if (rw > 0.001) {
 		vec3 b = abs(n);
 		b = b * b * b * b;

@@ -11,6 +11,9 @@ const W := {
 		"trough": ["the carriers' trough", "Hold a hand under it", "Six spouts out of the wall overhead, one trough, and four jars that nobody is minding. What the carriers leave runs on under the floor and comes out again one landing lower. I looked for the man who counts the jars. There is none. I went on thinking about that for two storeys."],
 		"tea": ["the tea on the terrace", "Boards over a dry trough, a kettle, nine cups upside down, and a saucer with three coins in it. The owner has gone across to the other side for water. One pours for oneself, I suppose, and tries to look honest doing it."],
 		"beasts": ["the trough at the foot", "What is left of the water after seven storeys goes to whoever has carried something as far as this and is let no further. It is a long trough, and a low one, and the slate along its rim has been polished by chins."],
+		"silks": ["the standards on the road", "Eight on either side, long silks, and each colour is one of the Orders. The Orders buy the silk themselves and see to it that theirs is never the most faded. I looked for the most faded. It was the white one, and nobody could tell me by what one saw it."],
+		"flights": ["the gardeners' stair", "Twenty flights, to and fro, one to a wall. Every step has its edge limed, so that it can be found at dusk by somebody with a basket on the head, and in the middle the lime has been walked off again. I went up one flight, to have done it, and stood for a while among somebody else's flowers."],
+		"share": ["the town's share", "What the palace does not keep of the river comes down here over twenty walls, a leap to each, into half a bowl, and goes on under the street into everybody's kettle. At home we say the water has seen the Sultan. Of nobody else in our street can that be said."],
 	},
 	# ------------------------------------------------------------------ the night garden
 	"night": {
