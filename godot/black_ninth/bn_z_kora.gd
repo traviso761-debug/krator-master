@@ -804,7 +804,7 @@ static func _pillar(z: Node3D, k: Kit) -> void:
 		k.pop()
 		O.light_butter(k, p + Vector3(-cos(a), 0, -sin(a)) * 0.06, 0.0, 1.3)
 		z.call("omni", p + Vector3(-cos(a) * 0.3, 0.28, -sin(a) * 0.3), WARM, 1.7, 5.6, {"shadow": true, "fog": 0.25, "spec": 0.12, "att": 1.0, "far": 26.0})
-	z.call("omni", Vector3(c.x + 0.5, -11.2, c.y + 0.9), Color(1.0, 0.055, 0.030), 1.3, 5.2, {"spec": 0.0, "fog": 0.3, "far": 30.0, "att": 0.9})      # (the water's door is down there)
+	z.call("lights_too", z.call("omni", Vector3(c.x + 0.5, -11.2, c.y + 0.9), Color(1.0, 0.055, 0.030), 1.3, 5.2, {"spec": 0.0, "fog": 0.3, "far": 30.0, "att": 0.9}), ["under"])      # (the water's door is down there)
 
 
 static func circle(r: float, n := 48, c := Vector2.ZERO) -> PackedVector2Array:

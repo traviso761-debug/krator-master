@@ -216,7 +216,15 @@ static func _cupboard(z: Node3D, k: Kit) -> void:
 	# his working coat, undyed, on a nail
 	k.put(P.cloak(k, 0, "c.sack"), k.at(W(x0 + 0.02, 1.86, 6.12), PI * 0.5))
 	O.light_butter(k, W(x0 + 0.13, 1.31, 6.42), 0.0, 1.1)
-	z.call("omni", W(x0 + 0.34, 1.62, 6.46), FIRE, 1.3, 4.2, {"shadow": false, "fog": 0.2, "spec": 0.12, "att": 1.0})
+	z.call("lights_too", z.call("omni", W(x0 + 0.34, 1.62, 6.46), FIRE, 1.3, 4.2, {"shadow": true, "cube": true, "casts": Kit.STANDS, "fog": 0.2, "spec": 0.12, "att": 1.0}), ["s8"])
+	# (a board inside the wall to the black room, which only this lamp's shadow knows, and that of the one over the white room's stair: they shone into it through planks and lacquer)
+	if not k.has_part("blindante"):
+		var bl := k.part("blindante", 0.0)
+		bl.bx("n.tar", -7.17, 0.0, -2.0, -6.93, 5.8, 5.83)
+		bl.bx("n.tar", -7.17, 2.21, 5.83, -6.93, 5.8, 6.87)
+		bl.bx("n.tar", -7.17, 0.0, 6.87, -6.93, 5.8, 7.6)
+		k.stands("blindante")
+		k.put("blindante", Transform3D.IDENTITY)
 	# the door: planks on this side, lacquer on that
 	k.flat("f.black9", rect(-7.62, 5.85, -6.88, 6.85), 0.004)
 	k.sol_floor(rect(-7.7, 5.75, -6.8, 6.95), 0.0, 0.4)
@@ -227,7 +235,7 @@ static func _cupboard(z: Node3D, k: Kit) -> void:
 		if side == 1:
 			for y: float in [0.45, 1.70]:
 				q.bx("n.beam", -0.42, y - 0.05, 0.0, 0.42, y + 0.05, 0.028, 0.004, "n")
-			q.bx("n.iron", 0.30, 1.02, 0.0, 0.34, 1.20, 0.035, 0.003, "n"), {"prompt": "Push the panel", "back": "Open the cupboard", "name": "A panel that gives", "sub": "There is a stool behind it. That is not for hiding things"})
+			q.bx("n.iron", 0.30, 1.02, 0.0, 0.34, 1.20, 0.035, 0.003, "n"), {"prompt": "Push the panel", "back": "Open the cupboard", "name": "A panel that gives", "sub": "There is a stool behind it. That is not for hiding things", "stands": true})
 
 
 # ------------------------------------------------------------------ the hall: black, and eight coats deep
@@ -1099,7 +1107,7 @@ static func _cell(z: Node3D, k: Kit) -> void:
 		k.flat("n.plank", q, 2.6, false)
 	for zz: float in [-6.1, -5.0, -3.9]:
 		k.bx("n.beam", x0, 2.42, zz - 0.07, x1, 2.60, zz + 0.07, 0.012, "t")
-	P.gates(z, "Cell", Transform3D(Basis(Vector3.UP, PI), W(4.6, 0, -1.95)), 0.93, 2.08, {"hue": "none", "one": true, "near": 1.3, "sound": 0.3})
+	P.gates(z, "Cell", Transform3D(Basis(Vector3.UP, PI), W(4.6, 0, -1.95)), 0.93, 2.08, {"hue": "plain", "one": true, "near": 1.3, "sound": 0.3})      # (the only thing in the black room that nobody has lacquered)
 	# the pallet: straw in a sack on six boards, a coat for a blanket, a brick
 	k.bx("n.plank", 4.40, 0.10, -6.80, 5.34, 0.135, -4.92, 0.006, "")
 	k.bx("n.cut", 4.44, 0.0, -6.76, 4.68, 0.10, -6.62, 0.006, "b")

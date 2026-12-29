@@ -36,6 +36,8 @@ const JOINTS := [
 	["s5", "shell", 5.0, [Vector3(5.5, 35.1, 12.8)]],
 	["s5", "court", 5.0, [Vector3(5.5, 35.1, 12.8)]],
 	["s5", "s4", 9.0, [Vector3(5.5, 35.1, 12.8), Vector3(10.9, 35.1, -10.9)]],
+	["s5", "s6", 10.0, [Vector3(7.6, 38.0, -3.7), Vector3(-10.1, 38.0, -10.7)]],      # (up the stair behind the glasses; and at the head of the house's own)
+	["s6", "s5", 8.0, [Vector3(7.6, 40.6, -3.7), Vector3(-10.4, 40.6, -10.9)]],      # (down the same two: two hundred coats of six stuffs each, seen from nowhere else in the room)
 	["s2", "kora", 4.2, [Vector3(-11.6, 16.6, -9.9)]],      # the head of the hollow pillar
 	["kora", "s2", 6.0, [Vector3(-11.6, 16.6, -9.9)]],
 	["s9", "court", 9.0, [Vector3(0, 66.6, 0)]],
@@ -43,9 +45,12 @@ const JOINTS := [
 	["kora", "course", 5.0, [Vector3(25.6, 1.6, -19)]],      # (its leaves are the kora's own, and shut till one is nearer than this)
 	["course", "dojo", 16.0, [Vector3(38, -2.9, 45)]],
 	["dojo", "court", 13.0, [Vector3(28, -3.4, 77.8)]],
+	["dojo", "shell", 13.0, [Vector3(28, -3.4, 77.8)]],      # (with every court its eaves, its roofs and the cliffs behind them: without the shell a yard seen through a door ends in the open sky)
 	["dojo", "course", 16.0, [Vector3(38, -2.9, 45)]],
 	["quarters", "court", 13.0, [Vector3(-28, -3.4, 71), Vector3(-28, -3.4, 53)]],
+	["quarters", "shell", 13.0, [Vector3(-28, -3.4, 71), Vector3(-28, -3.4, 53)]],
 	["under", "court", 13.0, [Vector3(17, -10.4, 82), Vector3(-17, -10.4, 82)]],
+	["under", "shell", 13.0, [Vector3(17, -10.4, 82), Vector3(-17, -10.4, 82)]],
 	["under", "deep", 9.0, [Vector3(-37.5, -10.4, 23)]],
 	["under", "quarters", 6.0, [Vector3(-39, -3.2, 34.4)]],      # (the vats' gallery, and the Comb's last door)
 	["quarters", "under", 6.0, [Vector3(-39, -3.2, 34.4)]]]

@@ -18,7 +18,8 @@ What was seen, why, and what cured it. Most cost an hour the first time.
 | Pale cloth is grey | library scans of cloth are mid-grey | a gain of 1.3 to 2 on that material |
 | A room "asleep" is still lit | the bake was made with its lamps on | fade `VoxelGI.data.energy` and the fog's share with the lamps |
 | Four renderer errors a frame | moving pieces set to `GI_MODE_DYNAMIC` beside a turned VoxelGI box | `GI_MODE_DISABLED` on whatever moves |
-| A dark room lit from nowhere, and no lamp without a shadow near it | a lamp whose shadow knows only what is marked shines through the wall; or a lamp stands inside a rock or a pier | a marked board in the wall (light.md); `tools/lamps_in.py` shoots two hundred rays from every lamp and lists those that meet the backs of faces |
+| A dark room lit from nowhere, and no lamp without a shadow near it | a lamp whose shadow knows only what is marked shines through the wall; or a lamp stands inside a rock or a pier | a marked board in the wall (light.md); `tools/lamps_in.py` shoots two hundred rays from every lamp and lists those that meet the backs of faces (`--share=0.12`: of a lamp in a pier that is open at the top, only a fifth do) |
+| A wall stays black beside a burning lamp, whatever pale things one puts there | the lamp shines on its own zone's layer and on people, and that wall is drawn by the next zone (an outside stair by a storey, the tower's face behind it by the shell; the leaves of a door by the yard) | `tools/borders.py` goes out from every lamp and names each border its light stops at; let the lamp into that zone (`lights_too` in `black_ninth/bn_zone.gd`). It then goes through that zone's walls as well: a shadow, or a marked board, and the lamp test again |
 | Small rooms full of brown or white milk | the fog takes too much of the bounce | `gif` 0.08 to 0.12 there (light.md, air) |
 | A dark room looks misty only in some pictures | the picture before it was of a bright one, and the fog remembers | start the fog afresh after a jump |
 | Rugs and velvet shine like a wet mirror | cloth left at the default specular | specular about 0.14 on every cloth |
@@ -239,6 +240,12 @@ finds mean and how to mend them; the picture finders are for looking at one.
   reported seven hundred holes in one passage that had none. The other way round, zone by zone everything had passed that only two together get wrong: one zone's outer wall drawn right across another's doorway, a
   terrace's floor through the opening in the ceiling under it, a gate whose leaves belonged to the zone that is not drawn from the far side. A wall is a line from above, so no flood sees it: `across()` in
   `krator/look_audit.gd` asks what one passes through sideways between two cells (`its_across` in a house's walk test).
+- **A shut door hides from every test what stands behind it.** A tower's outer walls ran straight through a hall, a lobby and two doorways that other zones had built: the rooms had been looked at with the outside away, the
+  outside with the doors shut, and with the leaves open one would have seen a black wall across the room until one stepped in and the zones changed. `sanctum/tools/trespass.py` asks whose things stand where one walks (`--part=reach
+  --cells=<file>` writes the places), and with `--rooms=<the plan's dump>` what of other zones stands in a room, from floor to ceiling (a wall eight metres up across a nave). The mirror image of the fault is a yard seen through a
+  door without its roofs: whoever shows the yard from there must show what stands round it.
+- **A standard view can be a picture of another house.** It is built for the zones somebody wrote beside it; the game draws what it shows from that place. `sanctum/tools/view_zones.gd` puts the visitor at the eye of every view and
+  writes down what is shown there, `view_miss.py` says how much of each picture belongs to a zone it was not given. Before the critic sees them, not after.
 - **"Joined" is no proof of a way.** A house's own stair, hidden in its walls, was joined to every storey from the first day, by the stairs of the guests: a slab in its shaft, a missing sill and a post in each of its doorways went
   unseen until the test asked for a *short* way between two stops (`_house()` in `tests/black_ninth_walk_test.gd`).
 - **What a room is, in letters.** `sanctum/tools/peep.py <dump> <zones> "eye at fov"` prints a view out of the dumped triangles, a letter a stuff, with a mark before every face whose back one sees; `floor.py` a map of what one meets looking

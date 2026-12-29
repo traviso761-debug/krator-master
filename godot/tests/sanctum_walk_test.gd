@@ -944,7 +944,16 @@ func _lamps(share: float) -> void:
 		box = box.grow(6.0)
 		var own: Array = []
 		var list: Array = []
-		for l: Light3D in (zones[zn].get("lamps") as Array):
+		var lamps: Array = (zones[zn].get("lamps") as Array).duplicate()
+		var bit: int = (zones[zn] as Node).call("layers")
+		var whose := {}
+		for o: String in zones:      # (and those of a neighbour that have been told to light what stands here: bn_zone.gd, lights_too)
+			if o != zn and int((zones[o] as Node).call("layers")) != bit:
+				for l: Light3D in (zones[o].get("lamps") as Array):
+					if l.light_cull_mask & bit != 0:
+						lamps.append(l)
+						whose[l] = o + "'s "
+		for l: Light3D in lamps:
 			var e := l.light_energy * l.light_color.srgb_to_linear().get_luminance()
 			var half := l.shadow_enabled and its_casts != 0 and l.shadow_caster_mask == its_casts
 			if (l.shadow_enabled and not half) or not l.visible or e <= 0.0 or not (l is OmniLight3D or l is SpotLight3D):
@@ -992,11 +1001,11 @@ func _lamps(share: float) -> void:
 			var mean := float(o["lost"]) / (eyes.size() * 24)
 			if float(o["lost"]) < 9.0 * float(o["free"]) or int(o["n"]) < 6 or (mean < 0.001 and (float(o["most"]) < 0.04 or mean < 0.00005)):
 				if verbose and float(o["lost"]) > 9.0 * float(o["free"]) and float(o["most"]) > 0.012:
-					print("       small, %s: %s, %.5f on the average, %.3f at most" % [at, (own[j] as Node).name, mean, o["most"]])
+					print("       small, %s: %s%s, %.5f on the average, %.3f at most" % [at, whose.get(own[j], ""), (own[j] as Node).name, mean, o["most"]])
 				continue
 			var a3: Vector3 = inv * (list[j]["p"] as Vector3)
 			var b3: Vector3 = inv * (o["p"] as Vector3)
-			bad.append([mean, "%s: %s at (%.2f, %.2f, %.2f), e %.2f, reach %.1f: %.4f on the average, %.3f at (%.2f, %.2f, %.2f)" % [at, (own[j] as Node).name, a3.x, a3.y, a3.z,
+			bad.append([mean, "%s: %s%s at (%.2f, %.2f, %.2f), e %.2f, reach %.1f: %.4f on the average, %.3f at (%.2f, %.2f, %.2f)" % [at, whose.get(own[j], ""), (own[j] as Node).name, a3.x, a3.y, a3.z,
 				(own[j] as Light3D).light_energy, list[j]["r"], mean, o["most"], b3.x, b3.y, b3.z]])
 	bad.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) > float(y[0]))
 	print("  %.1f million rays for %d lamps without a shadow%s in %.1f s" % [n / 1e6, asked.size() - some_know, " and %d whose shadow knows only some things" % some_know if some_know > 0 else "", (Time.get_ticks_msec() - t) / 1000.0])

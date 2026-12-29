@@ -1903,7 +1903,7 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", W(0.0, 7.3, -58.7), W(0.0, 3.9, -53.4), Color(1.0, 0.86, 0.66), 4.5, 12.0, 46.0, {"att": 0.8, "edge": 0.7, "shadow": true, "casts": Kit.STANDS, "spec": 0.2, "fog": 0.8, "nogi": true, "bias": 0.03, "nbias": 0.5, "name": "WhiteDoor"})
 	z.call("omni", W(0.0, 7.2, -63.6), Color(1.0, 0.86, 0.66), 1.4, 8.0, {"att": 1.0, "spec": 0.4, "fog": 0.4, "nogi": true, "name": "WhiteBack"})
 	z.call("omni", W(4.5, 6.35, -64.6), Color(1.0, 0.60, 0.30), 2.8, 10.0, {"shadow": true, "att": 1.0, "spec": 0.4, "fog": 0.6, "size": 0.1, "name": "BellFire"})
-	z.call("omni", (z.get_meta("lobby_lamp") as Vector3) + W(0, 0.12, 0.10), Color(1.0, 0.72, 0.42), 1.2, 6.0, {"shadow": true, "att": 1.1, "spec": 0.4, "name": "Lobby"})
+	z.call("lights_too", z.call("omni", (z.get_meta("lobby_lamp") as Vector3) + W(0, 0.12, 0.10), Color(1.0, 0.72, 0.42), 1.2, 6.0, {"shadow": true, "att": 1.1, "spec": 0.4, "name": "Lobby"}), ["kora"])      # (the winners' door is the kora's)
 	z.call("omni", W(-9.74, 6.94, -62.95), Color(1.0, 0.76, 0.48), 1.2, 5.5, {"att": 1.0, "spec": 0.3, "fog": 0.3, "name": "Hood"})
 	z.call("bounce", W(-1.2, 3.8, -34.5), W(17.4, 22.0, 71.0), {"sub": 128, "energy": 1.0})
 	z.call("probe", W(0.0, 3.0, -21.0), W(15.0, 20.0, 30.0), {"off": W(0, 1.0, 0)})

@@ -793,7 +793,7 @@ static func _behind(z: Node3D, k: Kit, _host: Node) -> void:
 	k.quad("n.dry", W(-7.8, 2.11, -7.335), W(-7.8, 2.11, -6.365), W(-7.8, 2.5, -6.365), W(-7.8, 2.5, -7.335), Vector3.LEFT)
 	k.bx("n.cut", -10.75, 1.26, -6.62, -10.52, 1.33, -6.22, 0.012, "w")      # what they see by
 	O.light_butter(k, W(-10.63, 1.33, -6.42), 0.0, 1.2)
-	z.call("omni", W(-10.40, 1.66, -6.46), FIRE, 1.7, 3.6, {"fog": 0.25, "spec": 0.12, "att": 1.0})
+	z.call("lights_too", z.call("omni", W(-10.40, 1.66, -6.46), FIRE, 1.7, 3.6, {"fog": 0.25, "spec": 0.12, "att": 1.0}), ["kora"])
 	k.push(k.at(W(-8.6, 0, -6.22), PI))
 	k.put(P.broom(k), Transform3D(Basis(Vector3.BACK, 0.10), W(0, 0, 0.0)))
 	k.pop()

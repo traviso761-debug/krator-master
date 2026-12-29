@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """A view of a building in letters: what one sees from here, by the stuff it is made of, and where one looks at the back of a face.
 
-    python3 godot/sanctum/tools/peep.py <dump_tris dir> <zone[,zone...]> "ex ey ez ax ay az fov [columns rows]" ... [--solid] [--most=12]
+    python3 godot/sanctum/tools/peep.py <dump_tris dir> <zone[,zone...]> "ex ey ez ax ay az fov [columns rows]" ... [--solid] [--open] [--most=12]
 
 Reads what tools/dump_tris.gd wrote (no lane, some seconds a view). The eye and the point it looks at are in the first zone's own axes; the
 other zones are put in their places by the dump's frames.json. A letter is a stuff; an exclamation mark before it says that one sees its BACK, which
 the renderer does not draw: one looks through it. A dot is nothing at all. Under the picture stand the backs with their places, and the legend with the
-distances. Glass, lattices, paper and cards are looked through. `--solid` leaves the backs out, as the renderer does, and so shows what stands behind.
+distances. Glass, lattices, paper and cards are looked through. `--solid` leaves the backs out, as the renderer does, and so shows what stands behind;
+`--open` leaves out the leaves of doors, which stand shut in a dump.
 
 No picture shows a hole in a dark room, or a thing that is inside out in front of another of the same colour. This does. Two or three zones with a
 wide view take a minute and a half.
@@ -51,7 +52,7 @@ def frames(d):
     return out
 
 
-def surfaces(d, zone, first, fr, through=False):
+def surfaces(d, zone, first, fr, through=False, open_=False):
     """every surface of a zone: its row, its corners, its triangles, and the places it is drawn at as (3x3, 3) in the first zone's axes"""
     rows = json.load(open(os.path.join(d, zone + '.json')))
     data = np.memmap(os.path.join(d, zone + '.bin'), dtype=np.uint8, mode='r')
@@ -60,7 +61,7 @@ def surfaces(d, zone, first, fr, through=False):
     inv = np.linalg.inv(B0)
     for r in rows:
         nv, ni, nt, at = r['nv'], r['ni'], r['nt'], r['off']
-        if ni == 0 or (not through and kind(r) == 2):
+        if ni == 0 or (not through and kind(r) == 2) or (open_ and r.get('leaf')):
             continue
         v = np.frombuffer(data[at:at + nv * 12].tobytes(), dtype=np.float32).reshape(-1, 3)
         ix = np.frombuffer(data[at + nv * 20:at + nv * 20 + ni * 4].tobytes(), dtype=np.uint32).reshape(-1, 3)
@@ -68,7 +69,8 @@ def surfaces(d, zone, first, fr, through=False):
         yield r, v, ix, [(m[:3] @ B @ inv, ((m[3] @ B + o) - o0) @ inv) for m in t]
 
 
-def view(R, zones, eye, at, fov, W, H, solid, most):
+def cast(R, eye, at, fov, W, H, asp, solid):
+    """what is met first along W x H lines of sight: one over its distance (0 for nothing), which row of R, whether from behind; and the lines, and the camera's axes"""
     f = at - eye
     f /= np.linalg.norm(f)
     up = np.array([0, 1.0, 0]) if abs(f[1]) < .98 else np.array([0, 0, -1.0])
@@ -76,7 +78,6 @@ def view(R, zones, eye, at, fov, W, H, solid, most):
     r /= np.linalg.norm(r)
     u = np.cross(r, f)
     th = np.tan(np.radians(fov) / 2)
-    asp = W / H * 0.5                              # (a letter is twice as high as wide)
     X, Y = np.meshgrid(((np.arange(W) + .5) / W * 2 - 1) * th * asp, (1 - (np.arange(H) + .5) / H * 2) * th)
     D = np.stack([X.ravel(), Y.ravel(), np.ones(W * H)]).astype(np.float32)
     C = np.stack([r, u, f])                        # world -> camera
@@ -122,6 +123,11 @@ def view(R, zones, eye, at, fov, W, H, solid, most):
                 best[b2] = val[b2]
                 who[b2] = ri
                 back[b2] = False if both else ~front[j, np.arange(W * H)][b2]
+    return best, who, back, D, C
+
+
+def view(R, zones, eye, at, fov, W, H, solid, most):
+    best, who, back, D, C = cast(R, eye, at, fov, W, H, W / H * 0.5, solid)      # (a letter is twice as high as wide)
     leg = {}
     print("== %s from %s to %s, fov %g" % (','.join(zones), eye.tolist(), at.tolist(), fov))
     for y in range(H):
@@ -157,7 +163,7 @@ if __name__ == '__main__':
         sys.exit(__doc__)
     fr = frames(args[0])
     zones = args[1].split(',')
-    R = [(row, z, v, ix, places) for z in zones for row, v, ix, places in surfaces(args[0], z, zones[0], fr)]
+    R = [(row, z, v, ix, places) for z in zones for row, v, ix, places in surfaces(args[0], z, zones[0], fr, False, 'open' in opt)]
     for spec in args[2:]:
         s = list(map(float, spec.split()))
         view(R, zones, np.array(s[:3]), np.array(s[3:6]), s[6], int(s[7]) if len(s) > 7 else 72, int(s[8]) if len(s) > 8 else 34, 'solid' in opt, int(opt.get('most', 12)))

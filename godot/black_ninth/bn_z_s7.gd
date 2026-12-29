@@ -684,7 +684,7 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", W(5.4, 5.6, DOOR), W(HALF, 1.7, DOOR), Color(1.0, 0.82, 0.56), 5.0, 6.4, 34.0, {"shadow": true, "att": 0.5, "fog": 0.15, "spec": 0.0, "edge": 0.6})
 	z.call("omni", W(HALF + 1.7, 2.3, DOOR), Color(0.82, 0.90, 1.0), 1.5, 3.2, {"fog": 0.3, "spec": 0.2, "att": 0.9})
 	# from below, what little light the sleepers have
-	z.call("omni", W(5.6, -0.8, 6.2), Color(0.45, 0.60, 1.0), 0.7, 2.4, {"fog": 0.2, "spec": 0.1, "att": 1.0})
+	z.call("lights_too", z.call("omni", W(5.6, -0.8, 6.2), Color(0.45, 0.60, 1.0), 0.7, 2.4, {"fog": 0.2, "spec": 0.1, "att": 1.0}), ["s6"])      # (the shaft it hangs in is the sleepers')
 	z.call("bounce", W(0, 3.45, 0), W(17.2, 7.4, 17.2), {"energy": 1.0})
 	z.call("probe", W(0, 3.45, 0), W(16.8, 7.3, 16.8), {"off": W(0, -1.4, 2.2)})
 	var k: Kit = z.get("k")

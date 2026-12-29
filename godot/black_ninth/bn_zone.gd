@@ -26,6 +26,18 @@ func finish(static_root: Node3D) -> void:
 	at_hour(float(host.call("day_k")) if host.has_method("day_k") else 0.0, 0.0, 18.0)
 
 
+## A lamp lights its own zone, and people. What else stands before it and is a neighbour's (the tower's wall beside a landing's lantern, the door of the next storey)
+## has to be named here, or a wall beside a burning lamp is black and one looks for the fault in the wall. `sanctum/tools/borders.py` finds them all
+func lights_too(l: Light3D, others: Array) -> Light3D:
+	var own: Dictionary = host.get("its_layer")
+	for o: String in others:
+		var b := 1 << int(own.get(o, 1 + (host.get("its_order") as Array).find(o)))
+		l.light_cull_mask |= b
+		if l.shadow_enabled:
+			l.shadow_caster_mask |= b
+	return l
+
+
 func lit(l: Light3D, when: String, least := 0.0) -> Light3D:
 	hours.append([l, l.light_energy, when, least])
 	return l

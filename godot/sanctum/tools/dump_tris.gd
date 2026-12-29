@@ -54,20 +54,32 @@ func _shown(g: Node, z: Node) -> bool:
 	return true
 
 
+## the leaf of a door: what stands shut in a dump, and out of the way whenever somebody goes through (peep.py --open)
+func _leaf(g: Node, z: Node) -> bool:
+	while g != z and g != null:
+		if g.has_meta("leaf"):
+			return true
+		for d: Dictionary in (z.get("doors") as Array if z.get("doors") is Array else []):
+			if g == d.get("l") or g == d.get("r"):
+				return true
+		g = g.get_parent()
+	return false
+
+
 func _twelve(x: Transform3D) -> Array:
 	return [x.basis.x.x, x.basis.x.y, x.basis.x.z, x.basis.y.x, x.basis.y.y, x.basis.y.z, x.basis.z.x, x.basis.z.y, x.basis.z.z, x.origin.x, x.origin.y, x.origin.z]
 
 
 ## its lamps, in its own axes, and the boxes that only throw a shadow
 func _lamps(z: Node3D) -> Dictionary:
-	var got := {"lamps": [], "boxes": []}
+	var got := {"lamps": [], "boxes": [], "layers": int(z.call("layers")) if z.has_method("layers") else 0}      # (on which layers its things lie, and below for which layers each lamp shines: for borders.py)
 	var inv := z.global_transform.affine_inverse()
 	for g: Node in z.find_children("*", "Light3D", true, false):
 		var l := g as Light3D
 		if l is DirectionalLight3D:
 			continue
 		var r := {"name": String(l.name), "xf": _twelve(inv * l.global_transform), "e": l.light_energy, "shadow": l.shadow_enabled, "size": l.light_size,
-			"bias": l.shadow_bias, "nbias": l.shadow_normal_bias}
+			"bias": l.shadow_bias, "nbias": l.shadow_normal_bias, "mask": l.light_cull_mask}
 		if l is OmniLight3D:
 			r.merge({"kind": "omni", "reach": (l as OmniLight3D).omni_range, "att": (l as OmniLight3D).omni_attenuation, "cube": (l as OmniLight3D).omni_shadow_mode == OmniLight3D.SHADOW_CUBE})
 		elif l is SpotLight3D:
@@ -104,6 +116,7 @@ func _zone(id: String, z: Node3D) -> void:
 			xfs.append(inv * (g as Node3D).global_transform)
 		if mesh == null or xfs.is_empty() or not _shown(g, z):
 			continue
+		var leaf := _leaf(g, z)
 		var tf := PackedFloat32Array()
 		for x: Transform3D in xfs:
 			for c: Vector3 in [x.basis.x, x.basis.y, x.basis.z, x.origin]:
@@ -122,6 +135,8 @@ func _zone(id: String, z: Node3D) -> void:
 			var row := {"name": String(g.name), "s": s, "mat": (m.resource_name if m != null else ""), "sh": ((m as ShaderMaterial).shader.resource_path.get_file() if m is ShaderMaterial and (m as ShaderMaterial).shader != null else ""),
 				"nv": v.size(), "ni": ix.size(), "nt": xfs.size(), "off": f.get_position(), "mid": m.get_instance_id() if m != null else 0,
 				"cast": (g as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "sides": Look.sides(m)}
+			if leaf:
+				row["leaf"] = true
 			f.store_buffer(v.to_byte_array())
 			f.store_buffer(uv.to_byte_array())
 			f.store_buffer(ix.to_byte_array())

@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Which lamps stand inside something: two hundred rays from each, and how many meet the BACK of a face first.
 
-    python3 godot/sanctum/tools/lamps_in.py <dump_tris dir> <zone[,zone...]> ["x y z" ...] [--near=0.12]
+    python3 godot/sanctum/tools/lamps_in.py <dump_tris dir> <zone[,zone...]> ["x y z" ...] [--near=0.12] [--share=0.35]
 
 Reads what tools/dump_tris.gd wrote (`<zone>.bin`, `<zone>.json`, `frames.json`, `lamps.json`; no lane, some seconds a zone). A lamp without a shadow in the middle of a rock lights the rooms round it
-through the rock, and no picture says why. A lamp in its own small globe is meant to be there: what is nearer than --near is left out. With places given (in the zone's axes) it answers for each of
+through the rock, and no picture says why. (In a hollow pier only a fifth to a third of the rays find a back: ask once with --share=0.12 and read the list.) A lamp in its own small globe is meant to be there: what is nearer than --near is left out. With places given (in the zone's axes) it answers for each of
 them, which is how one finds the open air to put the lamp in."""
 import sys, json, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import peep
 NEAR = ([float(a[7:]) for a in sys.argv if a.startswith('--near=')] or [0.12])[0]
-sys.argv = [a for a in sys.argv if not a.startswith('--near=')]
+SHARE = ([float(a[8:]) for a in sys.argv if a.startswith('--share=')] or [0.35])[0]
+sys.argv = [a for a in sys.argv if not a.startswith(('--near=', '--share='))]
 D = sys.argv[1]
 zones = sys.argv[2].split(',')
 fr = peep.frames(D)
@@ -75,7 +76,7 @@ for z in zones:
         hit = best[pi] < 1e8
         bk = back[pi] & hit
         near = best[pi][hit].min() if hit.any() else -1
-        if len(sys.argv) > 3 or (bk.sum() > 0.35 * n and near > NEAR):
+        if len(sys.argv) > 3 or (bk.sum() > SHARE * n and near > NEAR):
             wn = {}
             for q in np.nonzero(bk)[0]:
                 wn[names[who[pi][q]]] = wn.get(names[who[pi][q]], 0) + 1

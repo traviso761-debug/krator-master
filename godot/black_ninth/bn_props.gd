@@ -567,6 +567,7 @@ static func pivot(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 				(c as VisualInstance3D).layers |= Kit.STANDS
 	var d := {"name": name, "open": 0.0, "held": 0.0, "xf": xf, "node": n, "w": w, "h": h, "dir": 1.0, "when": o.get("when", Callable()), "uses": []}
 	z.set_meta("pivots", (z.get_meta("pivots", []) as Array) + [d])      # (the walk test sends a body through each of them)
+	(d["node"] as Node).set_meta("leaf", true)
 	var pin := W((w * 0.5 - 0.045) * float(o.get("hinge", -1.0)), 0, 0)
 	var host: Node = z.get("host")
 	z.call("tick", func(dt: float) -> void:
@@ -650,6 +651,7 @@ static func gates(z: Node3D, name: String, xf: Transform3D, w: float, h: float, 
 		var hx := xf * Transform3D(Basis.IDENTITY, Vector3((float(s) - 0.5) * w, 0.006, 0))
 		hinge.append(hx)
 		leaf.append(z.call("mover", "%s%s" % [name, "LR"[s]], q, hx))
+		(leaf.back() as Node).set_meta("leaf", true)      # (for tools/dump_tris.gd: what is out of the way when somebody goes through)
 	var d := {"name": name, "open": -1.0, "held": 0.0, "look": 0.0, "folk": false, "xf": xf, "w": w, "h": h}
 	var set_at := func(e: float) -> void:
 		for s in leaf.size():

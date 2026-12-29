@@ -374,7 +374,9 @@ static func _way_in(z: Node3D, k: Kit) -> void:
 		if j == 0:
 			continue
 		O.light_butter(k, p, 0.0, 1.1)
-		z.call("omni", p + pol(a, -0.22, 0.20), Color(1.0, 0.80, 0.56), 2.1, 5.0, {"att": 1.0, "fog": 0.08, "spec": 0.4})      # (whiter than the house's fires: clean wood under those is an orange)
+		var lamp: Light3D = z.call("omni", p + pol(a, -0.22, 0.20), Color(1.0, 0.80, 0.56), 2.1, 5.0, {"att": 1.0, "fog": 0.08, "spec": 0.4, "shadow": y > VAT_TOP - 3.0})      # (whiter than the house's fires: clean wood under those is an orange)
+		if y > VAT_TOP - 3.0:
+			z.call("lights_too", lamp, ["under"])      # (the rim it shines on is the vats')
 	# and over all of it, level with the floor up there, a skin of black: whoever looks into the vat sees that it is full. It is not there. One walks on it for a
 	# step or two, and then one's feet are in it, and then it is over one's head
 	var sk := SurfaceTool.new()

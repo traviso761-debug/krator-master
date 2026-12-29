@@ -817,7 +817,7 @@ static func store(z: Node3D, k: Kit, m: Object, host: Node) -> void:
 		k.put(O.lantern(k, 0.95, 0.17, 0.36, "p.oil"), k.at(W(q[0], SPRING - 0.1, q[1])))
 		z.call("omni", W(q[0], 2.72, q[1]), WARM, 1.9, 8.9, {"fog": 0.25, "spec": 0.10, "att": 1.0})
 	k.put(O.lantern(k, 1.75, 0.20, 0.42, "p.oil"), k.at(W(17.0, SPRING + 1.40, 80.4)))      # and one inside the gate, for whoever comes in from the court with a load
-	z.call("omni", W(17.0, SPRING - 0.95, 80.4), WARM, 2.0, 11.0, {"fog": 0.25, "spec": 0.10, "att": 1.0})
+	z.call("lights_too", z.call("omni", W(17.0, SPRING - 0.95, 80.4), WARM, 2.0, 11.0, {"fog": 0.25, "spec": 0.10, "att": 1.0, "shadow": true}), ["court"])      # (the great door's leaves are the court's)
 	z.call("probe", W(17.0, 2.8, 72.0), W(22.4, 5.8, 20.4), {"off": W(0, -0.6, 4.0), "k": 0.7})
 
 
@@ -960,7 +960,7 @@ static func _six(z: Node3D, k: Kit, host: Node) -> void:
 			return true, {"kind": "use", "id": "pot#%d" % i, "reach": 1.9, "name": "The pot", "sub": "There are six cups", "until": func() -> bool: return int(st["at"]) != i or float(st["t"]) < 1.0,
 				"box": [p.x - 0.27, p.y - 0.03, p.z - 0.27, p.x + 0.27, p.y + 0.26, p.z + 0.27]})
 	Beds.hood(k, k.at(W(c.x, 5.60, c.y)), 3.14, 0.34)
-	z.call("omni", W(c.x, 2.04, c.y), Color(1.0, 0.82, 0.58), 5.6, 9.5, {"shadow": true, "cube": true, "fog": 0.35, "spec": 0.10, "att": 0.85, "size": 0.012, "name": "Six"})
+	z.call("lights_too", z.call("omni", W(c.x, 2.04, c.y), Color(1.0, 0.82, 0.58), 5.6, 9.5, {"shadow": true, "cube": true, "fog": 0.35, "spec": 0.10, "att": 0.85, "size": 0.012, "name": "Six"}), ["court"])
 
 
 ## one brick of tea, in its paper or out of it (part)
@@ -1272,6 +1272,9 @@ static func _hearth(z: Node3D, k: Kit, host: Node, c: Vector2) -> void:
 	k.sol_cyl(W(c.x, 2.22, c.y), 1.3, 2.0)
 	var fire: OmniLight3D = z.call("omni", W(c.x, 1.45, c.y), FIRE, 13.0, 19.0, {"fog": 0.22, "spec": 0.3, "shadow": true, "cube": true, "att": 1.0, "size": 0.10, "casts": 0xFFFFF})
 	var glow: OmniLight3D = z.call("omni", W(c.x, 2.62, c.y), Color(1.0, 0.56, 0.28), 3.0, 3.0, {"fog": 0.0, "spec": 0.1})
+	# (the great door's leaves are the court's, and the fire does not reach them; let into the court, its shadow would be drawn anew for everybody who walks there: so its light on them is a lamp of its own, for them alone)
+	var on_door: OmniLight3D = z.call("lights_too", z.call("omni", W(c.x, 1.9, 79.9), FIRE, 6.0, 5.0, {"fog": 0.0, "spec": 0.0, "att": 1.0, "nogi": true}), ["court"])
+	on_door.light_cull_mask &= ~int(z.call("layers"))
 	var up := {"e": 0.0, "n": 0}
 	z.call("tick", func(dt: float) -> void:
 		up["e"] = maxf(0.0, float(up["e"]) - dt * 0.30)

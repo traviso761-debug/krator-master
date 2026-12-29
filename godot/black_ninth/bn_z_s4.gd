@@ -1123,6 +1123,10 @@ static func _snow(k: Kit) -> void:
 			if a > 0.10:
 				k.put(nm, Transform3D(Basis.from_scale(W(RUN, 0.65 + 0.85 * a, 0.20 + 0.46 * h1(j + int(f[2]), 403))), W(float(f[0]) + RUN * j, float(f[1]) + RISE * (j + 1), rz)))
 	_drift(k, MIDX + 0.02, MIDX + LAND - 0.02, 3.5, rz, 0.46, 0.08, 2.0)
+	for q: Array in [[-5.35, 3.50], [-1.52, 5.70], [2.55, 7.50]]:      # (and on the windows' hoods, against the wall)
+		k.push(k.at(W(q[0], float(q[1]) + 0.002, FACE), PI))
+		_drift(k, -0.76, 0.76, 0.0, 0.0, 0.50, 0.12, 3.0 + float(q[0]))
+		k.pop()
 	_drift(k, TOP_SNOW[0], TOP_SNOW[1], 7.004, rz, TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4])
 	for sx: float in [-1.0, 1.0]:      # (two soles: what is under the snow is the boards)
 		var q := PackedVector3Array()
@@ -1160,7 +1164,9 @@ static func _drift(k: Kit, x0: float, x1: float, y: float, rz: float, w: float, 
 			var d := u * _edge(x, x0, x1, w, sd)
 			row.append(W(x, y + (_lies(x, d, x0, x1, w, h, sd) + 0.002 if r > 0 else -0.006), rz - d))
 		rows.append(row)
+	var n0: int = k.buf("n.snow").v.size()
 	k.sheet("n.snow", rows, false, -1.0)
+	P.from_above(k, "n.snow", int(k.buf("n.snow").v.size()) - n0)
 
 
 static func _out(z: Node3D, k: Kit) -> void:
@@ -1258,7 +1264,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# the passage, and out of doors
 	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.95, 3.05, {"shadow": false, "spec": 0.12, "fog": 0.15, "att": 1.0})
 	for q: Array in [[-9.85, 2.10], [-5.6, 4.55], [-1.52, 6.65], [5.95, 8.95]]:
-		z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": false, "spec": 0.15, "fog": 0.10, "att": 0.9})
+		z.call("lights_too", z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": float(q[0]) > 5.0, "spec": 0.15, "fog": 0.10, "att": 0.9}), ["shell", "s5"])
 	z.call("bounce", W(0, 3.1, 0), W(20.4, 7.0, 20.4), {"energy": 1.0, "prop": 0.7, "without": ["flame", "p.oil"]})
 	z.call("probe", W(0, 2.9, 0), W(19.6, 6.4, 19.6), {"off": W(6.9, -1.0, -5.0), "interior": true})
 	Way.build(z, k, 4, func(q: Kit, side: int) -> void:

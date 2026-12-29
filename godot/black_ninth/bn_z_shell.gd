@@ -145,6 +145,8 @@ static func _tower(z: Node3D, k: Kit) -> void:
 			if n == 4 and j == 0:      # (the outside stair: the garden's own, bn_z_s4.gd; here only the strips above and below it)
 				k.quad("n.wall", W(-h, y0, h), W(h, y0, h), W(h, 26.5, h), W(-h, 26.5, h), Vector3.BACK)
 				continue
+			if n == 1 and j == 0:      # (behind the nave's roof and between its walls nobody sees it from outside; from inside it hung across the nave, over the wheel and the idol's head)
+				continue
 			var q := _side(j, h)
 			# (over the outside stair there is no roof to hide where the next wall begins: it goes down to the ledge)
 			k.wall("n.wall", q[0], q[1], 0.35, 33.45 if n == 5 and j == 0 else y0, sy + 0.25, cut.get(j, []), {"at": q[2], "solid": false, "revkey": "n.lac"})
@@ -689,28 +691,48 @@ static func _low(k: Kit) -> void:
 
 
 # ------------------------------------------------------------------ the quarters, the Comb, the dojo
-static func _block(k: Kit, x0: float, z0: float, x1: float, z1: float, foot: float, top: float, sides: Array, row: Array, seed: int) -> void:
+static func _block(k: Kit, x0: float, z0: float, x1: float, z1: float, foot: float, top: float, sides: Array, row: Array, seed: int, o := {}) -> void:
+	# o: `hid` {side: [from, to, y]}: between these two (x or z in the world) other roofs hide it, and it is only drawn from y up. It has to be: what is behind there are rooms and
+	# doorways of other zones, and whoever looked in from the court through an open door saw this wall standing across the room; `cut` {side: [[x or z of its middle, width, sill, height]]}
 	var c := V((x0 + x1) * 0.5, (z0 + z1) * 0.5)
-	var hx := (x1 - x0) * 0.5
-	var hz := (z1 - z0) * 0.5
 	for j: int in sides:
 		var a: Vector2 = [V(x0, z1), V(x1, z1), V(x1, z0), V(x0, z0)][j]
 		var b: Vector2 = [V(x1, z1), V(x1, z0), V(x0, z0), V(x0, z1)][j]
 		var at: Vector2 = [V(c.x, 1e3), V(1e3, c.y), V(c.x, -1e3), V(-1e3, c.y)][j]
-		k.wall("n.wall", a, b, 0.35, foot, top, [], {"at": at, "solid": false})
 		var L := a.distance_to(b)
 		var d := (b - a) / L
 		var n := V(-d.y, d.x) if V(-d.y, d.x).dot(at - a) > 0.0 else V(d.y, -d.x)
+		var along := func(w: float) -> float: return absf(w - [x0, z1, x1, z0][j])      # a place in the world -> metres from a
+		var hid: Array = (o.get("hid", {}) as Dictionary).get(j, [])
+		var h0 := INF
+		var h1 := INF
+		if not hid.is_empty():
+			h0 = clampf(minf(along.call(float(hid[0])), along.call(float(hid[1]))), 0.0, L)
+			h1 = clampf(maxf(along.call(float(hid[0])), along.call(float(hid[1]))), 0.0, L)
+		var ops: Array = []
+		for q: Array in (o.get("cut", {}) as Dictionary).get(j, []):
+			ops.append({"s": along.call(float(q[0])), "w": q[1], "y": q[2], "h": q[3], "nosill": true, "deep": 0.05})
 		k.push(Transform3D(Basis(W(d.x, 0, d.y), Vector3.UP, W(n.x, 0, n.y)), W(a.x, 0, a.y)))
-		if foot < -6.0:
-			k.quad("n.stone", W(-0.4, foot, 0.55), W(L + 0.4, foot, 0.55), W(L, -5.4, 0.05), W(0, -5.4, 0.05), W(0, 0.12, 1).normalized())
+		for q: Array in ([[0.0, L, foot]] if hid.is_empty() else [[0.0, h0, foot], [h0, h1, hid[2]], [h1, L, foot]]):
+			var s0 := float(q[0])
+			var s1 := float(q[1])
+			var y0 := float(q[2])
+			if s1 - s0 < 0.05 or top - y0 < 0.05:
+				continue
+			k.wall("n.wall", V(s0, 0), V(s1, 0), 0.35, y0, top, ops.filter(func(e: Dictionary) -> bool: return float(e["s"]) > s0 and float(e["s"]) < s1).map(func(e: Dictionary) -> Dictionary: return e.merged({"s": float(e["s"]) - s0}, true)),
+				{"at": V(L * 0.5, 1e3), "solid": false, "revkey": "n.lac"})
+			if y0 < -6.0:
+				var e0 := s0 - 0.4 if s0 < 0.01 else s0
+				var e1 := s1 + 0.4 if s1 > L - 0.01 else s1
+				k.quad("n.stone", W(e0, y0, 0.55), W(e1, y0, 0.55), W(minf(e1, L), -5.4, 0.05), W(maxf(e0, 0.0), -5.4, 0.05), W(0, 0.12, 1).normalized())
 		for q: Array in row:      # [sill, width, height, metres between two, how many of them are lit]
 			var cc := int(L / float(q[3]))
 			for i in cc:
-				k.put(Roof.slit(k, "crimson", q[1], q[2], P.h1(i, seed + j * 7) < float(q[4])), k.at(W(L * (i + 0.5) / cc, q[0], 0.0)))
+				var s := L * (i + 0.5) / cc
+				if not hid.is_empty() and s > h0 - 0.6 and s < h1 + 0.6 and float(q[0]) < float(hid[2]):
+					continue
+				k.put(Roof.slit(k, "crimson", q[1], q[2], P.h1(i, seed + j * 7) < float(q[4])), k.at(W(s, q[0], 0.0)))
 		k.pop()
-	if hz < 0.0:
-		return
 
 
 static func _up(z: Node3D, k: Kit) -> void:
@@ -722,9 +744,10 @@ static func _up(z: Node3D, k: Kit) -> void:
 		Roof.skirt(k, PackedVector2Array([V(x1, 84.0), V(x1, 47.5), V(s * 60, 47.5), V(s * 60, 84.0)]), 5.35, PackedVector2Array([V(s * 27.1, 84.0), V(s * 27.1, 47.5), V(s * 60, 47.5), V(s * 60, 84.0)]), EAVE_UP + 1.08,
 			{"skip": [1, 2, 3], "lift": 0.0, "push": 0.0, "hips": false, "soffit": [EAVE_UP + 1.0, 0.9], "raf": false, "hollow": 1.4, "edge": 0.10})
 		for zz: float in [84.0, 47.5]:      # (its two ends)
-			k.face("n.wall", PackedVector3Array([W(s * 28.0, -5.0, zz), W(x1, -5.0, zz), W(x1, 5.3, zz), W(s * 28.0, 3.35, zz)]), W(0, 0, 1.0 if zz > 60.0 else -1.0))
+			var xe: float = 30.3 if s > 0.0 and zz < 60.0 else x1      # (the north-eastern one ends in the corner of the dojo's hall: further in it would stand in the hall)
+			k.face("n.wall", PackedVector3Array([W(s * 28.0, -5.0, zz), W(xe, -5.0, zz), W(xe, 3.35 + (absf(xe) - 28.0) * 0.5, zz), W(s * 28.0, 3.35, zz)]), W(0, 0, 1.0 if zz > 60.0 else -1.0))
 	# THE QUARTERS: the hall where the Song is said, a great hipped roof; the kitchen's flat one beside it, and its chimney
-	_block(k, -46.8, 58.8, -31.8, 83.6, -11.0, 5.2, [0, 1, 2, 3], [[-2.6, 0.8, 1.5, 3.6, 0.45], [1.7, 0.95, 1.9, 3.6, 0.7]], 110)
+	_block(k, -46.8, 58.8, -31.8, 83.6, -11.0, 5.2, [0, 2, 3], [[-2.6, 0.8, 1.5, 3.6, 0.45], [1.7, 0.95, 1.9, 3.6, 0.7]], 110, {"hid": {2: [-47.0, -31.0, 4.4], 3: [58.0, 84.0, 0.8]}})      # (on the court's side the lean-to covers it to its eave, in the north the Comb)
 	O.eave(k, Roof.sq(7.5, 12.4, V(-39.3, 71.2)), 4.35, 1.05, {"at": Roof.OUTSIDE, "closed": true, "boss": 2.4, "gap": 3.6, "far": 170.0})
 	Roof.hip(k, V(-39.3, 71.2), V(9.6, 14.5), 5.35, 7.4, 9.6, {"along": "z", "soffit": [5.45, 2.1], "lift": 0.85, "fin": 1.1})
 	_block(k, -59.6, 58.8, -46.8, 83.6, -15.0, 0.9, [0, 2, 3], [[-3.2, 0.72, 1.3, 3.4, 0.55]], 130)
@@ -735,11 +758,14 @@ static func _up(z: Node3D, k: Kit) -> void:
 		k.bx("n.dry", float(q[0]) - 0.68, 0.9 + float(q[2]), float(q[1]) - 0.68, float(q[0]) + 0.68, 1.06 + float(q[2]), float(q[1]) + 0.68, 0.03, "")
 	P.steam(z, "Kitchen", W(-55.0, 4.1, 74.5), 1.6, 9.0, {"tint": Color(0.42, 0.44, 0.50), "energy": 0.4, "opacity": 0.30, "speed": 0.55, "drift": 0.9})
 	# THE COMB
-	_block(k, -46.8, 32.6, -31.4, 58.8, -12.0, 4.5, [1, 2, 3], [[-2.4, 0.55, 0.62, 1.62, 0.5], [-0.55, 0.55, 0.62, 1.62, 0.35], [1.35, 0.55, 0.62, 1.62, 0.2]], 150)
+	_block(k, -46.8, 32.6, -31.4, 58.8, -12.0, 4.5, [1, 2, 3], [[-2.4, 0.55, 0.62, 1.62, 0.5], [-0.55, 0.55, 0.62, 1.62, 0.35], [1.35, 0.55, 0.62, 1.62, 0.2]], 150, {"hid": {1: [47.4, 59.0, 4.5], 2: [-47.0, -31.0, -1.5]}})
 	O.eave(k, Roof.sq(7.7, 13.1, V(-39.1, 45.7)), 3.65, 0.95, {"at": Roof.OUTSIDE, "closed": true, "boss": 0.0, "gap": 3.6, "far": 170.0, "twig": "n.twigk"})
 	Roof.hip(k, V(-39.1, 45.7), V(9.5, 14.9), 4.55, 8.6, 8.3, {"along": "z", "soffit": [4.65, 1.8], "lift": 0.6, "fin": 0.9})
 	# THE DOJO: the largest roof on this level, and a low one leaning on it over the arms and the bones
-	_block(k, 31.4, 45.2, 47.8, 81.2, -11.0, 6.5, [0, 1, 2, 3], [[2.2, 1.0, 2.3, 4.4, 0.6]], 170)
+	_block(k, 31.4, 45.2, 47.8, 81.2, -11.0, 6.5, [0, 1, 2, 3], [[2.2, 1.0, 2.3, 4.4, 0.6]], 170, {"hid": {1: [45.0, 81.4, 2.9], 3: [45.0, 81.4, 4.9]}, "cut": {2: [[39.0, 2.9, -4.62, 3.4]]}})
+	k.bx("n.wall", 30.2, -11.0, 45.2, 30.96, 5.3, 47.55, 0.03, "bse")      # (where the lean-to ends the hall's own corner comes out)
+	k.flat("n.slate", rect(30.2, 45.2, 31.42, 47.55), 5.302)
+	k.wall("n.wall", V(31.4, 45.2), V(30.2, 45.2), 0.3, -11.0, 5.3, [], {"at": V(31, -1e3), "solid": false})
 	O.eave(k, Roof.sq(8.2, 18.0, V(39.6, 63.2)), 5.75, 1.15, {"at": Roof.OUTSIDE, "closed": true, "boss": 2.4, "gap": 3.6, "far": 190.0})
 	Roof.hip(k, V(39.6, 63.2), V(10.7, 20.5), 6.85, 11.2, 12.8, {"along": "z", "soffit": [6.95, 2.5], "lift": 1.05, "reach": 2.4, "fin": 1.4})
 	_block(k, 47.8, 45.2, 57.0, 81.2, -14.0, 0.2, [0, 1, 2], [[-3.0, 0.72, 1.3, 4.2, 0.4]], 190)
@@ -847,15 +873,11 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# at the gate: two lamps in the teeth of the iron faces, and one from the ground at the wheel
 	for s: float in [-1.0, 1.0]:
 		k.put(O.hexlamp(k, 0.10, 0.16, 0.34, "p.oil"), k.at(W(s * 9.8, BnPlan.Y_LOW + 4.35, 132.05)))
-		z.call("omni", W(s * 9.8, BnPlan.Y_LOW + 4.0, 132.5), Color(1.0, 0.74, 0.44), 2.6, 9.0, {"fog": 0.35, "spec": 0.4, "att": 1.1, "shadow": s < 0.0})
-	z.call("omni", W(0.0, BnPlan.Y_LOW + 7.2, 132.2), Color(1.0, 0.70, 0.40), 1.5, 5.5, {"fog": 0.2, "spec": 0.5})
+		z.call("lights_too", z.call("omni", W(s * 9.8, BnPlan.Y_LOW + 4.0, 132.5), Color(1.0, 0.74, 0.44), 2.6, 9.0, {"fog": 0.35, "spec": 0.12, "att": 1.1, "shadow": s < 0.0}), ["gorge"])
+	z.call("lights_too", z.call("omni", W(0.0, BnPlan.Y_LOW + 7.2, 132.2), Color(1.0, 0.70, 0.40), 1.5, 5.5, {"fog": 0.2, "spec": 0.2}), ["gorge", "court"])
 	# the front's own fires
 	for s: float in [-1.0, 1.0]:
-		var l: Light3D = z.call("omni", W(s * 6.75, 1.95, 40.3), Color(1.0, 0.62, 0.32), 3.4, 13.0, {"fog": 0.35, "spec": 0.4, "att": 1.0, "shadow": true})
-		# (and into the porch, each on the wall across from it and up into the honeycomb: the porch is the temple's)
-		var hall: Variant = ((z.get("host") as Node).get("zones") as Dictionary).get("temple")
-		if hall is Node3D:
-			l.light_cull_mask |= int((hall as Node3D).call("layers"))
-			l.shadow_caster_mask |= int((hall as Node3D).call("layers"))
+		# (and into the porch, each on the wall across from it and up into the honeycomb: the porch is the temple's; and down the steps, which are the court's)
+		z.call("lights_too", z.call("omni", W(s * 6.75, 1.95, 40.3), Color(1.0, 0.62, 0.32), 3.4, 13.0, {"fog": 0.35, "spec": 0.4, "att": 1.0, "shadow": true}), ["temple", "court"])
 	# the porch's lanterns shine out on its floor and up its frame
 	z.call("omni", W(0.0, 9.4, 39.6), Color(1.0, 0.22, 0.12), 1.6, 9.5, {"fog": 0.4, "spec": 0.3, "att": 0.9})

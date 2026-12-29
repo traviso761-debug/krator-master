@@ -319,7 +319,7 @@ static func window(k: Kit, w: float, h: float, o := {}) -> void:
 
 ## a leaf of a door, w by h, hinged at x 0 and running to +x, black lacquer both sides: bands of iron studs, the hue's lines, a ring held in a mask's teeth
 static func leaf(k: Kit, w: float, h: float, hue := "crimson", t := 0.07) -> void:
-	var line := "l." + hue if hue != "none" else "n.ox"
+	var line: String = {"none": "n.ox", "plain": "n.plank"}.get(hue, "l." + hue)
 	k.bx("n.lac", 0.0, 0.0, -t * 0.5, w, h, t * 0.5, 0.004)
 	for s: float in [-1.0, 1.0]:
 		var z := s * t * 0.5
@@ -330,8 +330,13 @@ static func leaf(k: Kit, w: float, h: float, hue := "crimson", t := 0.07) -> voi
 			var m := maxi(3, int(w / 0.19))
 			for c in m:
 				k.put(_stud(k), Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(w * (c + 0.5) / m, y, z + s * 0.012)))
+			# the fields between the bands, in the colour of the storey: a black leaf in a black wall is a hole
+			var up := h - 0.045 if j == n - 1 else y + h / n - 0.085
+			k.bx(line, 0.045, y + 0.085, minf(z, z + s * 0.005), w - 0.045, up, maxf(z, z + s * 0.005), 0.003)
+			if j == 0:
+				k.bx(line, 0.045, 0.045, minf(z, z + s * 0.005), w - 0.045, y - 0.085, maxf(z, z + s * 0.005), 0.003)
 			if j < n - 1:
-				k.bx(line, 0.05, y + h * 0.5 / n - 0.012, minf(z, z + s * 0.006), w - 0.05, y + h * 0.5 / n + 0.012, maxf(z, z + s * 0.006))
+				k.bx("n.lac", 0.075, y + h * 0.5 / n - 0.008, minf(z + s * 0.005, z + s * 0.009), w - 0.075, y + h * 0.5 / n + 0.008, maxf(z + s * 0.005, z + s * 0.009), 0.0)
 		k.put(pull(k), Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(w - 0.20, minf(1.18, h * 0.45), z + s * 0.012)))
 
 

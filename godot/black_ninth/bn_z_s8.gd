@@ -493,7 +493,7 @@ static func _behind(z: Node3D, k: Kit) -> void:
 	O.light_butter(k, W(x1 - 0.12, 1.30, -5.12), 0.0, 1.3)
 	k.bx("n.beam", x1 - 0.26, 1.24, -5.28, x1, 1.30, -4.98, 0.006)
 	z.call("omni", W(-8.6, 1.95, -4.75), Color(1.0, 0.78, 0.52), 1.9, 5.0, {"shadow": true, "fog": 0.0, "spec": 0.4, "att": 1.0})
-	z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 1.5, 5.5, {"fog": 0.0, "spec": 0.4, "att": 1.1})
+	z.call("lights_too", z.call("omni", W(-8.9, 6.9, 4.4), Color(1.0, 0.78, 0.52), 1.5, 5.5, {"fog": 0.0, "spec": 0.4, "att": 1.1, "shadow": true, "cube": true, "casts": Kit.STANDS}), ["s9"])
 
 
 # ------------------------------------------------------------------ half way up it: where somebody waits for a bow, with a handle; and what is kept here

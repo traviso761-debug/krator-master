@@ -315,6 +315,8 @@ static func _face(z: Node3D, k: Kit) -> void:
 			var N: Vector3 = mid - (a + d) * 0.5
 			N.z = 0.0
 			var deep := Vector3(0, 0, -0.18 if r > 100 else -0.12)
+			if r > 100 and int(e[0]) == -1 and absf(mid.x) > 0.9:      # (the upper lip over the outer teeth ends within them: 4 cm behind them it drew a black line across each)
+				deep.z = -0.11
 			k.quad("n.gum" if r > 100 else "n.tar", a, d, d + deep, a + deep, N.normalized())
 	k.pop()
 	# horns, tusks and ears, and what it leans on
@@ -355,7 +357,7 @@ static func _teeth(k: Kit) -> void:
 			for j in 8:
 				if x >= GAPS[j] and x <= GAPS[j + 1]:
 					arch = sin(PI * (x - float(GAPS[j])) / (float(GAPS[j + 1]) - float(GAPS[j])))
-			var low := minf(top - 0.02, 2.565 + 0.075 * arch)
+			var low := minf(top - 0.02, 2.690 + 0.040 * arch)
 			if r == 10:      # (and in under the lip)
 				row.append(W(x, 2.505, -13.44 - 0.0135 * x * x))
 			else:
@@ -369,12 +371,10 @@ static func _teeth(k: Kit) -> void:
 		var hw := (x1 - x0) * 0.5 - 0.012
 		var rows: Array = []
 		for r in 12:
-			var v := r / 11.0
-			var y := lerpf(2.72, 2.425 + 0.012 * absf(j - 3.5), v)
-			var a := hw * (0.93 + 0.07 * sin(PI * v)) * (1.0 if v < 0.70 else sqrt(maxf(0.0, 1.0 - pow((v - 0.70) / 0.305, 2.4))))
-			var d := lerpf(0.105, 0.030, pow(v, 0.8)) + 0.020 * exp(-pow((v - 0.30) / 0.16, 2.0))
-			if v > 0.92:
-				d *= 0.6
+			var u: float = [0.0, 0.12, 0.24, 0.36, 0.50, 0.64, 0.76, 0.86, 0.92, 0.96, 0.985, 1.0][r]      # (from behind a front tooth is a shovel: broad and straight at its edge. Round at the foot, eight of them were gourds on a string)
+			var y := lerpf(2.88 if j > 0 and j < 7 else 2.72, 2.400 + 0.010 * absf(j - 3.5), u)
+			var a := hw * (0.84 + 0.16 * smoothstep(0.10, 0.80, u)) * (1.0 if u < 0.88 else sqrt(maxf(0.0, 1.0 - pow((u - 0.88) / 0.124, 3.0))))
+			var d := lerpf(0.100, 0.020, pow(u, 0.9)) + 0.022 * exp(-pow((u - 0.42) / 0.12, 2.0))
 			var row := PackedVector3Array()
 			for q in 19:
 				var t := TAU * q / 18.0
@@ -778,13 +778,13 @@ static func _bridge(z: Node3D, k: Kit) -> void:
 	O.rail(k, V(-10.9, 1.48), V(-6.65, 1.48), 15.0, {"fill": "x.step", "no_last": true})
 	k.put(O.stonelamp(k, "p.lant"), k.at(W(-7.15, 15.0, 2.0)))
 	k.sol_cyl(W(-7.15, 15.0, 2.0), 0.24, 2.1)
-	z.call("omni", W(-7.4, 16.35, 2.3), Color(1.0, 0.34, 0.18), 2.4, 7.5, {"fog": 0.4, "spec": 0.4, "shadow": true, "att": 1.1})
+	z.call("lights_too", z.call("omni", W(-7.4, 16.35, 2.3), Color(1.0, 0.34, 0.18), 2.4, 7.5, {"fog": 0.4, "spec": 0.4, "shadow": true, "att": 1.1}), ["shell", "s2"])
 	k.put(O.stonelamp(k, "p.lant"), k.at(W(-8.58, 15.0, 10.7)))      # (and another by the tower's door: one sees where one is going)
 	k.sol_cyl(W(-8.58, 15.0, 10.7), 0.22, 2.1)
-	z.call("omni", W(-8.3, 16.35, 10.4), Color(1.0, 0.42, 0.22), 2.0, 6.5, {"fog": 0.3, "spec": 0.4, "att": 1.1})
+	z.call("lights_too", z.call("omni", W(-8.3, 16.35, 10.4), Color(1.0, 0.42, 0.22), 2.0, 6.5, {"fog": 0.3, "spec": 0.4, "att": 1.1, "shadow": true}), ["shell", "s2"])
 	O.light_butter(k, W(-10.80, 16.12, 1.32), 0.0, 1.2)
 	k.bx("n.lac", -10.93, 16.06, 1.18, -10.67, 16.12, 1.46, 0.006, "n")
-	z.call("omni", W(-11.1, 16.55, 1.95), Color(1.0, 0.72, 0.42), 1.1, 4.2, {"fog": 0.2, "spec": 0.3, "att": 1.0})
+	z.call("lights_too", z.call("omni", W(-11.1, 16.55, 1.95), Color(1.0, 0.72, 0.42), 1.1, 4.2, {"fog": 0.2, "spec": 0.3, "att": 1.0}), ["shell"])
 	# nobody sweeps it: what the wind has left on the rails and at their feet is the only light thing up here
 	for e: Array in [[V(-13.5, 3.55), V(-9.0, 3.55), -1.0], [V(-13.5, 1.5), V(-13.5, 3.55), 1.0], [V(-9.0, 3.6), V(-9.0, 11.7), -1.0], [V(-6.65, 1.5), V(-6.65, 11.7), 1.0], [V(-10.9, 1.48), V(-6.65, 1.48), 1.0]]:
 		_snowed(k, e[0], e[1], e[2])

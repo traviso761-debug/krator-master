@@ -159,7 +159,12 @@ static func build(z: Node3D, k: Kit, n: int, face: Callable, o := {}) -> void:
 		k.bx("n.iron", -0.07, -0.045, 0.0, 0.07, 0.14, 0.008, 0.002, "n")
 		k.pop()
 		O.light_butter(k, W(HW - 0.12, y + 1.575, -u), 0.0, 1.0)
-		z.call("omni", x * W(HW - 0.30, y + 1.86, -u), Color(1.0, 0.76, 0.48), 0.85, 4.6, {"shadow": false, "fog": 0.25, "spec": 0.35, "att": 1.0})
+		var lamp: Light3D = z.call("omni", x * W(HW - 0.30, y + 1.86, -u), Color(1.0, 0.76, 0.48), 0.85, 4.6, {"shadow": false, "fog": 0.25, "spec": 0.35, "att": 1.0})
+		# (what is at a lane's foot is the storey's below, its leaf and its frame, and is seen from here; and the last of all comes out at the Abbot's)
+		if u == us[0]:
+			z.call("lights_too", lamp, ["s%d" % (n - 1) if n > 2 else "kora"])
+		if n >= 7 and u == us[us.size() - 1]:
+			z.call("lights_too", lamp, ["s%d" % (n + 1)])
 	for q: Dictionary in o.get("peep", []):
 		_peep(z, k, x, n, q)
 	k.pop()

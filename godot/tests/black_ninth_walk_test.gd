@@ -260,7 +260,25 @@ func _reach() -> void:
 	if not some.is_empty():
 		host.set("rooms", (host.get("rooms") as Array).filter(func(q: Dictionary) -> bool: return some.has(q["zone"])))
 	super._reach()
+	for q: String in OS.get_cmdline_user_args():
+		if q.begins_with("--cells="):
+			_cells(q.substr(8))
 	_flown()
+
+
+## every place where one can stand, written down room by room: {room or "zone, between": [zone, [x, y, z, x, y, z ...]]}, for sanctum/tools/trespass.py, which asks whose
+## things stand there
+func _cells(file: String) -> void:
+	var out := {}
+	var by := _by_room()
+	for at: String in by:
+		var flat: Array = []
+		for p: Vector3 in (by[at][1] as PackedVector3Array):
+			flat.append_array([snappedf(p.x, 0.001), snappedf(p.y, 0.001), snappedf(p.z, 0.001)])
+		out[at] = [by[at][0], flat]
+	var f := FileAccess.open(file, FileAccess.WRITE)
+	f.store_string(JSON.stringify(out))
+	f.close()
 
 
 ## what moves stays in the house. Each zone's clock is run through its first two minutes, and every drawn thing asked where it is: for the first hundred seconds two of the

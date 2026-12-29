@@ -662,7 +662,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], 5.5, {"fog": 0.35, "spec": 0.4, "att": 1.3})
 	for q: Array in [[Vector3(-7.25, 4.25, 13.6), 1.7, 8.5], [Vector3(12.0, 4.25, 13.6), 1.7, 8.5], [Vector3(-3.6, 4.3, 29.3), 0.6, 5.0], [Vector3(3.6, 4.3, 29.3), 0.6, 5.0]]:
 		z.call("omni", q[0], Color(1.0, 0.62, 0.28), q[1], q[2], {"fog": 0.3, "spec": 0.4})
-	# a lamp at the foot of each column on the side of the aisle, two before each lion, one in each corner behind the legs: black needs a floor to stand on
+	# a lamp at the foot of each column on the side of the aisle, two before each lion, one in each corner: black needs a floor to stand on
 	for i in 8:
 		var s := -1.0 if i % 2 == 0 else 1.0
 		var p := Vector3(s * (COLX + 0.86), 0.0, COLS[i / 2] + 0.35)
@@ -672,13 +672,14 @@ static func _light(z: Node3D, k: Kit) -> void:
 		for d: float in [-0.95, 0.95]:
 			O.light_butter(k, Vector3(s * 9.9 + d, 0.22, 14.35), d, 1.6)
 		z.call("omni", Vector3(s * 9.9, 0.75, 15.35), Color(1.0, 0.66, 0.34), 1.8, 4.6, {"fog": 0.12, "spec": 0.15, "att": 1.0})
-		for zz: float in [10.2, -10.4]:
-			O.light_butter(k, Vector3(s * 11.7, 0.0, zz), zz, 1.7)
-			z.call("omni", Vector3(s * 11.5, 0.42, zz), Color(1.0, 0.66, 0.34), 1.5 if zz > 0.0 else 0.7, 4.4, {"fog": 0.12, "spec": 0.12, "att": 1.0})
+		# (behind the lions; and in the two corners at his back, beside the way out. Once they stood at x 11.5 and z 10: in the middle of the piers, and shone out through the stone)
+		for q: Vector2 in [Vector2(11.72, 13.0), Vector2(6.75, -11.75)]:
+			O.light_butter(k, Vector3(s * q.x, 0.0, q.y), q.y, 1.7)
+			z.call("omni", Vector3(s * (q.x - 0.12), 0.44, q.y + 0.12), Color(1.0, 0.66, 0.34), 1.3 if q.y > 0.0 else 1.1, 4.8, {"fog": 0.12, "spec": 0.08, "att": 1.0})
 	# from the north: the lanterns over the water, on what he keeps in front of him
 	z.call("spot", Vector3(0, 4.6, -17.5), Vector3(0, 5.2, -5.6), Color(1.0, 0.14, 0.05), 5.0, 22.0, 46.0, {"fog": 0.35, "spec": 1.0, "att": 0.8})
 	# the porch: three red lanterns; and what is left of the day behind whoever comes in
-	z.call("omni", Vector3(0, 6.2, 35.0), Color(1.0, 0.20, 0.07), 2.4, 9.5, {"shadow": true, "fog": 0.5, "att": 1.0})
+	z.call("lights_too", z.call("omni", Vector3(0, 6.2, 35.0), Color(1.0, 0.20, 0.07), 2.4, 9.5, {"shadow": true, "fog": 0.5, "att": 1.0}), ["shell", "court"])
 	z.call("lit", z.call("area", Vector3(0, 5.0, 38.4), Vector3(0, -0.1, -1), 9.0, 9.0, Color(0.42, 0.56, 0.86), 0.12, 20.0, {"fog": 0.6, "spec": 0.4}), "day", 0.12)
 	z.call("bounce", Vector3(0, 7.0, 9.0), Vector3(27.6, 15.6, 45.5), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"]})
 	z.call("probe", Vector3(0, 6.4, 21.4), Vector3(24.8, 12.9, 18.0), {"off": Vector3(0, -3.6, -2.0), "far": 60.0})

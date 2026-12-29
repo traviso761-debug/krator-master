@@ -201,3 +201,24 @@ pushed it, it is ivory. All of it is written in the shader and fades with distan
 **Small things in a row are read before they are counted.** Six gilt flowers under a bed were six eyes, and sixty strokes with a stroke across them were sixty little crosses. The flowers have petals, and the strokes go down and up.
 
 **A word that nobody listens to fails in silence.** For two rounds the pictures of the ninth socket asked for `low=8`, and nothing in the house knew the word. The picture was only wrong, not refused.
+
+**A wall beside a burning lamp was black, because the lamp was another zone's.** Four lanterns hang on the outside stair, and the face of the tower between them stayed black; two rounds had looked for paler things to put there. A
+lamp lights its own zone and people, and that wall is the tower's. `../sanctum/tools/borders.py` goes out from every lamp and says where the first thing it meets belongs to somebody else: thirty lamps in twelve zones. They are let
+into the neighbour now (`lights_too` in `bn_zone.gd`). And a lamp that is let in goes through the neighbour's walls as well: six of the thirty needed a shadow or a board, and the lamp test had not asked other zones' lamps until then.
+
+**A shut door hides from every picture and from every test what stands behind it.** The tower's own outer walls ran straight through the dojo's hall, the lobby of the nine pegs and two doorways: from the yard, with the leaves open, one
+would have seen a black wall across the room until one stepped in and the zones changed. A side of the tower's foot, which nobody can see from outside, hung across the temple's nave from eight metres up, over the wheel and
+the idol's head, for whoever came in by the porch. Rooms had been photographed with the outside away and the outside with the doors shut. `trespass.py` asks of every room whose things stand in it, from floor to ceiling; and
+the other way round, a yard seen through a door had no roofs. `view_zones.gd` and `view_miss.py` ask the same of the standard views: what would the game draw here that this picture was not given.
+
+**Four lamps stood inside solid piers,** and the tool that looks for that had been asked with a threshold that let them pass: only a fifth of their rays met the back of something, the rest came out through the open
+top. Ask a new tool once without a threshold, and read the whole list.
+
+**Gold as pale as gold is, is popcorn from five metres.** A leaf of gold under a white lamp is nearly white. A heap wants the colour of its shadows, a deep one, and only the edges of the coins bright.
+
+**Snow lies where the wind leaves it:** along the foot of a wall, in a corner, on a window's hood, on the open side of a tread, with a ragged edge. Ovals in the middle of a floor are spilt plaster. And a black stair needs it: nothing else
+out there is pale enough for a lantern to land on.
+
+**Forty letters without gaps are one pale shape.** Many sheets on a wall want air between them, three or four papers, and each its own turn. Teeth that are round at the gum are gourds on a string: from behind, a front tooth is a shovel.
+
+**One list for all the pictures.** Nine shells that wait for one lock are served in no order at all. One text file, read anew for every job, can be put in another order while it runs; the most telling picture is always the next one.

@@ -104,6 +104,11 @@ $L --script res://tests/black_ninth_walk_test.gd -- --part=week --zones=court,sh
 $L --script res://tests/black_ninth_walk_test.gd -- --part=eyes --zones=s5,s6,s7 --in=s6   # look, lamps and unseen in one load: a room with everything that is drawn beside it
 $L --script res://tests/black_ninth_walk_test.gd -- --part=settle --zones=s4             # where the loose things would come to lie (then tools/settle.py <log>)
 $L --script res://tests/black_ninth_walk_test.gd -- --part=look|lamps|unseen|names       # as for the Sanctum (sanctum/README.md)
+$L --script res://tests/black_ninth_walk_test.gd -- --part=reach --cells=/tmp/cells.json # also writes every walked place, for the first line below
+# without a lane, on what sanctum/tools/dump_tris.gd wrote (--scene=res://black_ninth.tscn --no-gi --no-crowd --fx-off=sn_folds --out=<dump>):
+python3 godot/sanctum/tools/trespass.py <dump> /tmp/cells.json                           # whose things stand where one walks; with --rooms=<audit_plan's --dump>, in a whole room
+python3 godot/sanctum/tools/borders.py <dump> s4,s5                                      # lamps whose light stops where the next zone begins
+python3 godot/sanctum/tools/view_miss.py <dump> godot/black_ninth/views.json <shown>     # what a standard view leaves out of what the game draws there (<shown>: sanctum/tools/view_zones.gd)
 $L --script res://tests/black_ninth_sound_test.gd                                        # every sound asked for exists, and is one
 $L --script res://tests/black_ninth_sim_test.gd                                          # the residents and their week
 $L --script res://tests/sim/town_audit.gd -- --town=black_ninth --days=2 --no-crowd --zones=none
