@@ -20,7 +20,7 @@ const OUT := {"the Gate of Loads and its road": Rect2(158.0, 246.0, 32.0, 18.0),
 	"the gap in the western rail, half way down the steps": Rect2(-17.0, -76.0, 5.0, 12.0), "the gap in the eastern rail": Rect2(12.0, -76.0, 5.0, 12.0),
 	"the foot of the steps, and the road": Rect2(-15.0, -110.0, 30.0, 5.0)}
 ## what stands out there, in the town and on its terraces: tests/citadel_hill_test.gd asks whether one can come near it
-const BEYOND := ["land.share", "land.flights", "land.white", "land.drum", "land.silks", "land.canal", "land.still", "land.dye", "land.chinar", "land.bench", "land.doors", "land.holes", "land.mat"]
+const BEYOND := ["land.share", "land.flights", "land.white", "land.drum", "land.silks", "land.wheel", "land.canal", "land.still", "land.dye", "land.chinar", "land.bench", "land.doors", "land.holes", "land.mat"]
 
 var host: Node3D = null
 var a: RefCounted = null

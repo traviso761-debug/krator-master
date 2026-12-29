@@ -14,6 +14,7 @@ const Regalia := preload("res://citadel/cd_regalia.gd")
 const Dome := preload("res://citadel/cd_z_dome.gd")
 const Facade := preload("res://citadel/cd_facade.gd")
 const House := preload("res://citadel/cd_house.gd")
+const Plants := preload("res://citadel/cd_plants.gd")
 const COLD := Color(0.46, 0.76, 1.0)
 const DEEP := Color(0.20, 0.52, 1.0)
 const WET := Color(0.80, 0.94, 1.0)
@@ -497,13 +498,87 @@ static func _great_bird(k: Cd) -> void:
 
 
 # ------------------------------------------------------------------ the frozen garden (south-west): what will stand on the tables
-static func _pane(k: Cd) -> String:
-	if k.has_part("ice_pane"):
-		return "ice_pane"
-	var p := k.piece("ice_pane")
-	k.shadeless("ice_pane")
-	p.plate("ice.p", PackedVector2Array([v2(-0.45, 0.0), v2(0.45, 0.0), v2(0.45, 1.10), v2(-0.45, 1.10)]), 0.0, {"pic": true})
-	return "ice_pane"
+## A pile of lake ice, every block sawn to what is in it, laid as a mason lays them, with straw in the joints; it is taken down from the top. West wall, then south wall, the lowest
+## course first: [how high, [[how wide, [[plant, where between its sides (-1 to 1), how large], ...], what else is in it], ...]]. "air": what the lake breathed out, and nothing else.
+## "petal:<colour>": some had already let go. "-": sent up
+const COURSES := [
+	[[1.26, [[1.34, [["treelily", -0.7, 1.0], ["treelily", 0.8, 0.74]], ""], [1.02, [["firelily", 0.0, 1.0]], "petal:8c1d16"], [1.30, [["lupin", -0.9, 1.0], ["salvia", 0.1, 1.0], ["lupin", 0.95, 0.9]], ""],
+		[0.94, [["lobelia", 0.0, 1.0]], ""], [1.46, [["poppy", -0.9, 1.0], ["penst", 0.05, 1.0], ["poppy", 0.95, 0.9]], ""], [1.14, [["cornlily", -0.6, 1.0], ["cornlily", 0.8, 0.8]], ""]]],
+	[1.06, [[0.92, [["aster", 0.0, 1.0]], ""], [1.22, [["orchid", -0.8, 1.0], ["orchid", 0.8, 0.86]], ""], [0.80, [], "air"], [1.26, [["daisy", -0.8, 1.0], ["daisy", 0.8, 0.92]], ""],
+		[0.90, [["fireweed", 0.0, 1.0]], "petal:a8447c"], [1.34, [["spider", -0.6, 1.0], ["spider", 0.9, 0.72]], ""], [0.76, [["flag", 0.0, 1.0]], ""]]],
+	[0.94, [[1.50, [], "-"], [1.05, [["osmanthus", 0.0, 1.0]], ""], [1.05, [["trumpet", -0.4, 1.0], ["trumpet", 0.9, 0.7]], ""], [1.05, [["snow", 0.0, 1.0]], ""],
+		[1.10, [["poppy", -0.7, 1.0], ["aster", 0.9, 0.9]], ""], [1.45, [], "-"]]]],
+	[[1.12, [[0.98, [["penst", -0.5, 1.0], ["penst", 0.9, 0.72]], ""], [1.36, [["orchid", -0.95, 1.0], ["trumpet", 0.1, 1.0], ["orchid", 0.95, 0.8]], ""], [0.84, [["cornlily", 0.0, 1.0]], ""],
+		[1.22, [["daisy", -0.8, 1.0], ["daisy", 0.75, 0.9]], "petal:c9a43c"], [1.06, [], "air"], [1.74, [["aster", -0.95, 1.0], ["aster", -0.2, 0.84], ["flag", 0.45, 1.0], ["aster", 1.0, 0.94]], ""]]],
+	[1.24, [[1.40, [["firelily", -0.6, 1.0], ["firelily", 0.8, 0.8]], ""], [1.30, [["poppy", -0.9, 1.0], ["poppy", 0.0, 1.12], ["poppy", 0.95, 0.9]], ""],
+		[1.10, [["fireweed", -0.5, 1.0], ["fireweed", 0.8, 0.82]], "petal:a8447c"], [1.02, [["treelily", 0.0, 1.0]], ""], [1.18, [["spider", 0.0, 1.1]], ""],
+		[1.20, [["lupin", -0.7, 1.0], ["salvia", 0.8, 1.0]], ""]]],
+	[0.94, [[0.90, [], "-"], [1.16, [["snow", -0.6, 1.0], ["eve", 0.8, 1.0]], ""], [0.98, [["osmanthus", 0.0, 1.0]], ""], [1.32, [["penst", -0.8, 1.0], ["daisy", 0.8, 0.9]], ""],
+		[0.86, [["saffron", 0.0, 1.3]], ""], [1.98, [], "-"]]]]]
+const FACE_Z := 0.60      # how far the pile stands out from the wall
+
+
+## one sawn face: o its lower left corner, r and u to its right and up, w by h metres. How large it is stands in the whole numbers of its UV, in centimetres (cd_block)
+static func _sawn(k: Cd, o: Vector3, r: Vector3, u: Vector3, w: float, h: float) -> void:
+	var b := k.buf("ice.b")
+	var base: int = b.v.size()
+	var N := (k.xf.basis * r.cross(u)).normalized()
+	var T := (k.xf.basis * r).normalized()
+	for q: Vector2 in [v2(0, 0), v2(1, 0), v2(1, 1), v2(0, 1)]:
+		b.v.append(k.xf * (o + r * (w * q.x) + u * (h * q.y)))
+		b.n.append(N)
+		b.t.append_array(PackedFloat32Array([T.x, T.y, T.z, 1.0]))
+		b.u.append(v2(roundf(w * 100.0) + 0.001 + 0.998 * q.x, roundf(h * 100.0) + 0.999 - 0.998 * q.y))
+	b.i.append_array(PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2]))
+
+
+## what hangs out of a metre of joint
+static func _chaff(k: Cd) -> String:
+	if k.has_part("ice_chaff"):
+		return "ice_chaff"
+	var p := k.piece("ice_chaff", 16.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = 733
+	for j in 44:
+		var a := Vector3(g.randf_range(-0.49, 0.49), g.randf_range(-0.005, 0.005), -0.03)
+		var side := g.randf_range(-1.2, 1.2)
+		var d := Vector3(sin(side), -0.15 * g.randf(), cos(side)) * g.randf_range(0.045, 0.105)
+		p.tube("straw", PackedVector3Array([a, a + d, a + d * 1.5 + Vector3(0, -0.035 * g.randf(), 0)]), 0.0019, 3)
+	return "ice_chaff"
+
+
+## the breath of a lake, caught on its way up when it froze: white discs, one over the other
+static func _air(k: Cd) -> String:
+	if k.has_part("ice_air"):
+		return "ice_air"
+	var p := k.piece("ice_air", 40.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = 911
+	for c: Vector2 in [v2(-0.22, 0.04), v2(0.05, -0.09), v2(0.25, 0.07), v2(-0.05, 0.12)]:
+		var y := g.randf_range(0.08, 0.26)
+		while y < 0.90:
+			var r := g.randf_range(0.014, 0.034) if g.randf() < 0.45 else g.randf_range(0.045, 0.085)
+			var t := 0.005 + 0.10 * r
+			p.lathe_at("snow", c + v2(g.randf_range(-0.014, 0.014), g.randf_range(-0.014, 0.014)), PackedVector2Array([v2(0.0, y - t * 0.5), v2(r * 0.84, y - t * 0.4), v2(r, y), v2(r * 0.78, y + t * 0.6), v2(0.0, y + t)]), 18)
+			y += g.randf_range(0.035, 0.105)
+	return "ice_air"
+
+
+static func _petals(k: Cd, hue: String) -> String:
+	var nm := "ice_petals_" + hue
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 30.0)
+	var g := RandomNumberGenerator.new()
+	g.seed = hash(hue)
+	for j in 15:
+		var at := Vector3(g.randf_range(-0.34, 0.34), g.randf_range(0.10, 0.86), g.randf_range(-0.10, 0.16))
+		var turn := Basis(Vector3(g.randf() - 0.5, g.randf() - 0.5, g.randf() - 0.5).normalized(), g.randf() * TAU)
+		var s := g.randf_range(0.022, 0.036)
+		Parts.cloth(p, "mu.#" + hue, s, s * 1.5, 3, 4, func(u: float, v: float) -> Vector3:
+			var wide := sin(PI * (0.10 + 0.80 * v)) * (u - 0.5) * s
+			return at + turn * Vector3(wide, (0.5 - v) * s * 1.5, 0.30 * s * (4.0 * (u - 0.5) * (u - 0.5) + v * v)), false, true)
+	return nm
 
 
 ## where the picture of a sheet of light begins: dx to the right of the frame's middle, dy over its foot
@@ -511,47 +586,101 @@ static func _lit_from(k: Cd, dx: float, dy: float) -> Vector2:
 	return v2(dx - k.xf.origin.dot((k.xf.basis * Vector3.RIGHT).normalized()), k.xf.origin.y + dy)
 
 
+## a plant caught in the ice: it stands on nothing. room: how high and wide a one there is place for; middle: where that room is (the frame's axes); up: which way it grew
+static func _caught(z: Node3D, key: String, room: Vector2, deep: float, foot: Vector3, share: float, size: float, turn: float, lying := false) -> void:
+	var card: Array = Plants.CARDS[key]
+	var s := minf(minf((room.y - 0.12) / float(card[3]), (room.x - 0.10) / float(card[4])), 1.5) * size
+	var free := maxf(0.0, room.x * 0.5 - 0.05 - float(card[4]) * s * 0.5)
+	var flat := minf(1.0, (deep - 0.08) / (float(card[4]) * s))
+	var up := 0.05 + maxf(0.0, room.y - 0.10 - float(card[3]) * s) * 0.42
+	var g: RefCounted = z.grow()
+	var at: Dictionary = g.at
+	if not at.has(key + ".ice"):
+		at[key + ".ice"] = []
+	var b := Basis.from_scale(Vector3(s, s, s * flat)) * Basis(Vector3.UP, turn)
+	var t := Transform3D(b, Vector3(share * free, up, 0.0))
+	if lying:
+		t = Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3.ZERO) * t
+	(at[key + ".ice"] as Array).append((z.k.xf as Transform3D) * Transform3D(Basis.IDENTITY, foot) * t)
+
+
 static func _garden(z: Node3D) -> void:
 	var k: Cd = z.k
-	var kinds := ["poppy", "iris", "firelily", "lupin", "daisy", "crest", "treelily", "penst", "aster", "snow", "bloom", "fireweed", "flag", "saffron"]
-	var j := 0
+	var g := RandomNumberGenerator.new()
+	g.seed = 1816
 	for side in 2:
 		# along the west wall, and round the corner along the south one
 		var fr := Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-B - A - T, 0, B)) if side == 0 else Transform3D(Basis(Vector3.UP, PI), Vector3(-B, 0, B + A + T))
 		k.push(fr)
 		k.sb("blk", -3.66, 0.0, 0.0, 3.66, 0.34, 0.72, 0.0)
-		k.plate("ph.ice", Cd.rect2(-3.62, 0.34, 3.62, 3.72), 0.05, {"uo": _lit_from(k, 0.55, 0.10)})
-		for row in 3:
-			for i in 8:
-				var x := -3.6 + 0.9 * (i + 0.5)
-				var y := 0.36 + 1.12 * row
-				if (i * 5 + row * 3 + side) % 11 == 4:      # (sent up already)
-					j += 1
-					continue
-				k.put(_pane(k), Transform3D(Basis.IDENTITY, Vector3(x, y, 0.60)))
-				for s: float in [-0.45, 0.45]:
-					k.quad("ice", Vector3(x + s, y, 0.10), Vector3(x + s, y, 0.60), Vector3(x + s, y + 1.10, 0.60), Vector3(x + s, y + 1.10, 0.10), Vector3(signf(s), 0, 0))
-				k.quad("ice", Vector3(x - 0.45, y + 1.10, 0.10), Vector3(x + 0.45, y + 1.10, 0.10), Vector3(x + 0.45, y + 1.10, 0.60), Vector3(x - 0.45, y + 1.10, 0.60), Vector3.UP)
-				var at := Vector3(x, y + 0.10, 0.36)
-				if j % 7 == 3:
-					k.put(Parts.dish(k, "fruit", 0.24, "silv"), Transform3D(Basis.IDENTITY, at + Vector3(0, 0.12, 0)))
-				elif j % 7 == 5:
-					k.put(Sets.bird(k, ["gz.tq", "gz.cr", "gz.em"][j % 3]), Transform3D(Basis(Vector3.UP, 0.8 + j).scaled(Vector3.ONE * 2.6), at + Vector3(0, 0.28, 0)))
-				else:
-					z.grow().put(kinds[j % kinds.size()], (k.xf as Transform3D) * at, j * 1.9, 1.25)
-				j += 1
+		var y := 0.34
+		for c: Array in COURSES[side]:
+			var h: float = c[0]
+			var row: Array = c[1]
+			var x := -3.6
+			for i in row.size() + 1:
+				# the joint on its left: what has grown between two of them, or a side that looks at nothing
+				var left: bool = i > 0 and str(row[i - 1][2]) != "-"
+				var here: bool = i < row.size() and str(row[i][2]) != "-"
+				var z1 := FACE_Z - 0.035
+				if left or here:
+					k.quad("rime", Vector3(x, y, z1), Vector3(x, y, 0.06), Vector3(x, y + h, 0.06), Vector3(x, y + h, z1), Vector3.RIGHT)
+				if left and not here:
+					_sawn(k, Vector3(x + 0.006, y, z1), Vector3.FORWARD, Vector3.UP, z1 - 0.06, h)
+				elif here and not left:
+					_sawn(k, Vector3(x - 0.006, y, 0.06), Vector3.BACK, Vector3.UP, z1 - 0.06, h)
+				if i == row.size():
+					break
+				var w: float = row[i][0]
+				if here:
+					var out := FACE_Z + g.randf_range(-0.026, 0.022)
+					_sawn(k, Vector3(x + 0.007, y + 0.010, out), Vector3.RIGHT, Vector3.UP, w - 0.014, h - 0.016)
+					_sawn(k, Vector3(x + 0.007, y + h - 0.006, out), Vector3.RIGHT, Vector3.FORWARD, w - 0.014, out - 0.06)
+					# (no two stand out equally far: what one sees of its cheeks and of its foot)
+					var past := out - z1 + 0.02
+					_sawn(k, Vector3(x + 0.007, y + 0.010, out - past), Vector3.BACK, Vector3.UP, past, h - 0.016)
+					_sawn(k, Vector3(x + w - 0.007, y + 0.010, out), Vector3.FORWARD, Vector3.UP, past, h - 0.016)
+					_sawn(k, Vector3(x + 0.007, y + 0.010, out - past), Vector3.RIGHT, Vector3.BACK, w - 0.014, past)
+					k.plate("ph.ice", Cd.rect2(x + 0.01, y + 0.01, x + w - 0.01, y + h - 0.01), 0.05, {"uo": _lit_from(k, 0.55, 0.10)})
+					var bed := PackedVector2Array([v2(x, 0.05), v2(x + w, 0.05), v2(x + w, z1), v2(x, z1)])
+					k.flat("straw", bed, y + 0.008)
+					k.flat("rime", bed, y + h - 0.008)
+					k.put(_chaff(k), Transform3D(Basis.from_scale(Vector3(w, 1, 1)), Vector3(x + w * 0.5, y + 0.004, FACE_Z - 0.01)))
+					var mid := Vector3(x + w * 0.5, y, 0.33)
+					for q: Array in row[i][1]:
+						_caught(z, q[0], v2(w, h), z1 - 0.06, mid, q[1], q[2], g.randf_range(-0.5, 0.5))
+					var more: String = row[i][2]
+					if more == "air":
+						k.put(_air(k), Transform3D(Basis.from_scale(Vector3(w, h, 1.0)), mid))
+					elif more.begins_with("petal:"):
+						k.put(_petals(k, more.substr(6)), Transform3D(Basis.from_scale(Vector3(w, h, 1.0)), mid))
+				x += w
+			y += h
 		k.pop()
 		var o := fr * Vector3(0, 2.0, 0.9)
 		z.area(o, fr.basis.z, 6.8, 3.2, Color(0.70, 0.90, 1.0), 0.20, 9.0, {"gi": 1.2, "fog": 0.5, "spec": 0.4, "name": "Frozen"})
 		z.area(fr * Vector3(0, 2.0, 0.08), fr.basis.z, 6.8, 3.2, Color(0.92, 0.97, 1.0), 1.2, 1.4, {"gi": 0.0, "fog": 0.0, "spec": 0.2, "name": "Behind"})
-	# a sledge with two of them roped to it
+	# a sledge with two of them roped to it, on their way up
 	k.push(Transform3D(Basis(Vector3.UP, 0.75), Vector3(-B + 0.8, 0, B - 0.6)))
 	_sledge(k)
-	for s: float in [-0.5, 0.5]:
-		k.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(s, 0.34, 0.55)))
-		k.put(_pane(k), Transform3D.IDENTITY)
-		k.pop()
-		k.bx("ice.w", s - 0.44, 0.30, -0.54, s + 0.44, 0.325, 0.54, 0.0)
+	for j in 2:
+		var x0 := -0.90 if j == 0 else 0.03
+		var x1 := x0 + 0.87
+		var y0 := 0.262
+		var y1 := y0 + (0.42 if j == 0 else 0.39)
+		var z0 := -0.66
+		var z1 := 0.66 + 0.05 * j
+		k.flat("straw", Cd.rect2(x0 - 0.02, z0 - 0.03, x1 + 0.02, z1 + 0.03), y0)
+		_sawn(k, Vector3(x0, y0, z1), Vector3.RIGHT, Vector3.UP, x1 - x0, y1 - y0)
+		_sawn(k, Vector3(x1, y0, z0), Vector3.LEFT, Vector3.UP, x1 - x0, y1 - y0)
+		_sawn(k, Vector3(x1, y0, z1), Vector3.FORWARD, Vector3.UP, z1 - z0, y1 - y0)
+		_sawn(k, Vector3(x0, y0, z0), Vector3.BACK, Vector3.UP, z1 - z0, y1 - y0)
+		_sawn(k, Vector3(x0, y1, z1), Vector3.RIGHT, Vector3.FORWARD, x1 - x0, z1 - z0)
+		_caught(z, ["treelily", "firelily"][j], v2(x1 - x0, z1 - z0), y1 - y0, Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, z1), 0.0, 1.0, 0.3, true)
+		k.put(_chaff(k), Transform3D(Basis.from_scale(Vector3(x1 - x0, 1, 1)), Vector3((x0 + x1) * 0.5, y0 + 0.004, z1 + 0.02)))
+	for q: float in [-0.34, 0.33]:
+		k.tube("rope", PackedVector3Array([Vector3(-0.965, 0.12, q), Vector3(-0.955, 0.24, q), Vector3(-0.922, 0.672, q + 0.01), Vector3(-0.88, 0.694, q + 0.01), Vector3(-0.46, 0.696, q + 0.02), Vector3(-0.04, 0.692, q + 0.02),
+			Vector3(0.05, 0.664, q + 0.01), Vector3(0.46, 0.666, q), Vector3(0.88, 0.664, q), Vector3(0.922, 0.640, q), Vector3(0.955, 0.24, q), Vector3(0.965, 0.12, q)]), 0.011, 7)
 	k.pop()
 	z.thing({"id": "ice.garden", "p": Vector3(-B - 3.2, 1.5, B + 0.4), "kind": "look", "reach": 3.0})
 
@@ -564,7 +693,7 @@ static func _sledge(k: Cd) -> void:
 	for s: float in [-0.8, 0.8]:
 		for q: float in [-0.6, 0.0, 0.6]:
 			k.bx("beam", s - 0.04, 0.08, q - 0.04, s + 0.04, 0.20, q + 0.04, 0.0)
-	k.sol_box(-0.95, 0.0, -0.9, 0.95, 0.5, 0.95)
+	k.sol_box(-0.95, 0.0, -0.9, 0.95, 0.68, 0.95)
 
 
 # ------------------------------------------------------------------ the wind (north-west)
@@ -638,6 +767,17 @@ static func _sherbet(z: Node3D) -> void:
 	k.bx("cal", -3.36, 0.86, -0.02, 3.36, 0.93, 0.72, 0.008)
 	for y: float in [1.42, 2.36]:
 		k.bx("plank", -3.2, y, 0.0, 3.2, y + 0.05, 0.40, 0.006)
+		for x: float in [-3.12, -2.4, -0.8, 0.8, 2.4, 3.12]:      # on iron knees, that go out from an upright bar and curl under its edge
+			var l := PackedVector3Array()
+			for i in 13:
+				var a := PI * 0.5 * i / 12.0
+				l.append(Vector3(x, y - 0.262 + 0.250 * sin(a), 0.036 + 0.290 * (1.0 - cos(a))))
+			for i in 9:
+				var a := TAU * 0.72 * i / 8.0
+				l.append(Vector3(x, y - 0.040 + 0.028 * cos(a), 0.330 + 0.024 * sin(a) * (1.0 - 0.06 * i)))
+			k.tube("iron", l, 0.0065, 7, true)
+	for x: float in [-3.12, -2.4, -0.8, 0.8, 2.4, 3.12]:
+		k.bx("iron", x - 0.013, 0.93, 0.022, x + 0.013, 2.36, 0.034, 0.002, "n")
 	k.plate("ph.syr", Cd.rect2(-3.15, 1.0, 3.15, 3.3), 0.02, {"uo": _lit_from(k, 0.0, 0.27)})
 	for j in 8:
 		_syrup(k, j, Vector3(-2.8 + 0.8 * j, 1.47, 0.20))

@@ -232,15 +232,40 @@ static func _stone(k: Cd, h: int) -> String:
 static func _hours(z: Node3D, k: Cd) -> void:
 	for h in 24:
 		k.put(_stone(k, h), at_hour(h) * Transform3D(Basis(Vector3.RIGHT, 0.012 * sin(h * 2.1)) * Basis(Vector3.UP, 0.02 * sin(h * 3.7)), Vector3.ZERO))
-	# the lamp: a flat iron box with one side of thin alabaster, on two hooks behind the stone of the hour
+	# the lamp: a round pan of copper, beaten hollow, with linen drawn over it like the skin of a drum. It has a hat for the smoke, and hangs by two hooks on the stone of the hour
 	var b := Cd.new()
-	b.bx("fe", -0.335, EYE - 0.335, -0.260, 0.335, EYE + 0.335, -0.118, 0.006, "s")
-	b.quad("ln.#e2a860", Vector3(-0.315, EYE - 0.315, -0.120), Vector3(0.315, EYE - 0.315, -0.120), Vector3(0.315, EYE + 0.315, -0.120), Vector3(-0.315, EYE + 0.315, -0.120), Vector3(0, 0, 1))
+	const R := 0.335
+	b.push(Transform3D(Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0, EYE, -0.112)))
+	b.lathe("copp.k", PackedVector2Array([v2(R, 0.0), v2(R, 0.070), v2(R - 0.012, 0.084), v2(0.268, 0.112), v2(0.190, 0.136), v2(0.095, 0.149), v2(0.0, 0.152)]), 44)
+	for q: Array in [[0.0, 0.0105], [0.070, 0.0080]]:
+		var ring: Array = []
+		for i in 9:
+			var g := TAU * i / 8.0
+			ring.append(v2(R + 0.003 - cos(g) * float(q[1]) * -1.0, float(q[0]) + sin(g) * float(q[1])))
+		b.lathe("brass", PackedVector2Array(ring), 44)
+	b.lathe("brass", PackedVector2Array([v2(0.036, 0.150), v2(0.036, 0.157), v2(0.016, 0.163), v2(0.013, 0.176), v2(0.019, 0.186), v2(0.012, 0.197), v2(0.0, 0.199)]), 18)
+	for j in 12:      # nails round the rim
+		var g := TAU * (j + 0.5) / 12.0
+		b.ball("brass", Vector3(cos(g) * (R + 0.002), 0.036, sin(g) * (R + 0.002)), 0.0075, 7, 1.0)
+	for j in 6:      # and six straps, that keep the back in shape
+		var g := TAU * (j + 0.5) / 6.0
+		var d := Vector3(cos(g), 0, sin(g))
+		b.tube("brass", PackedVector3Array([d * 0.036 + Vector3.UP * 0.152, d * 0.095 + Vector3.UP * 0.150, d * 0.190 + Vector3.UP * 0.138, d * 0.268 + Vector3.UP * 0.114, d * (R - 0.010) + Vector3.UP * 0.085]), 0.0050, 6)
+	b.pop()
+	const SLICES := 16
+	for i in SLICES:      # the linen, in upright slices, so that it is round
+		var u0 := -cos(PI * i / SLICES)
+		var u1 := -cos(PI * (i + 1) / SLICES)
+		var y0 := sqrt(maxf(0.0, 1.0 - u0 * u0)) * 0.328
+		var y1 := sqrt(maxf(0.0, 1.0 - u1 * u1)) * 0.328
+		b.piece_of("linen.p", Vector3(u0 * 0.328, EYE - y0, -0.108), Vector3(u1 * 0.328, EYE - y1, -0.108), Vector3(u1 * 0.328, EYE + y1, -0.108), Vector3(u0 * 0.328, EYE + y0, -0.108), Rect2(0.5 + u0 * 0.5, 0.0, (u1 - u0) * 0.5, 1.0))
+	b.lathe_at("copp.k", v2(0.0, -0.165), PackedVector2Array([v2(0.046, EYE + 0.300), v2(0.046, EYE + 0.385), v2(0.052, EYE + 0.390)]), 16)
+	b.lathe_at("copp.k", v2(0.0, -0.165), PackedVector2Array([v2(0.066, EYE + 0.402), v2(0.092, EYE + 0.398), v2(0.095, EYE + 0.404), v2(0.050, EYE + 0.440), v2(0.012, EYE + 0.462), v2(0.014, EYE + 0.474), v2(0.0, EYE + 0.482)]), 18)
+	for j in 3:
+		var g := TAU * j / 3.0
+		b.tube("brass", PackedVector3Array([Vector3(cos(g) * 0.046, EYE + 0.370, -0.165 + sin(g) * 0.046), Vector3(cos(g) * 0.062, EYE + 0.406, -0.165 + sin(g) * 0.062)]), 0.003, 5)
 	for s: float in [-1.0, 1.0]:
-		b.bx("iron", minf(s * 0.315, s * 0.335), EYE - 0.335, -0.120, maxf(s * 0.315, s * 0.335), EYE + 0.335, -0.112, 0.0, "n")
-		b.bx("iron", -0.335, EYE + minf(s * 0.315, s * 0.335), -0.120, 0.335, EYE + maxf(s * 0.315, s * 0.335), -0.112, 0.0, "n")
-		b.tube("iron", PackedVector3Array([Vector3(s * 0.24, EYE + 0.33, -0.18), Vector3(s * 0.24, 1.86, -0.16), Vector3(s * 0.24, 1.88, -0.10)]), 0.007, 6, true)
-	b.tube("iron", PackedVector3Array([Vector3(-0.10, EYE + 0.335, -0.19), Vector3(-0.09, EYE + 0.43, -0.19), Vector3(0.09, EYE + 0.43, -0.19), Vector3(0.10, EYE + 0.335, -0.19)]), 0.008, 6, true)
+		b.tube("brass", PackedVector3Array([Vector3(s * 0.225, EYE + 0.236, -0.150), Vector3(s * 0.225, 1.835, -0.155), Vector3(s * 0.225, 1.880, -0.135), Vector3(s * 0.225, 1.888, -0.095)]), 0.0085, 7, true)
 	var st := {"h": 0}
 	var node: Node3D = z.mover("Hour", b, at_hour(0))
 	var l: Light3D = z.area(Vector3.ZERO, Vector3(0, -0.12, 1), 0.46, 0.46, TALLOW, 2.6, 9.0, EVE)

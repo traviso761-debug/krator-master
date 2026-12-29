@@ -43,14 +43,29 @@ static func build(z: Node3D) -> void:
 	Sets.arm(z, r, 4, 0.0, 2.9, 0.5, 5.0, {"role": {}})
 	z.omni(Vector3(18.6, 1.6, -12.4), WARM, 0.4, 5.0, {"gi": 1.0})
 	z.probe(Rooms.p3(r, 0, 3.2, 0), Vector3(13.7, 6.8, 13.7), {"box": true, "interior": true, "off": Vector3(-1.0, -1.0, 1.0)})
-	# the vale on the table, its north to the north: a sheet that has been folded, under four weights; and a pencil
-	k.push(Transform3D(Basis(Vector3.UP, 0.05), Rooms.p3(r, 0.18, 0.9535, 0.66)))
-	k.piece_of("pi.vale", Vector3(-0.55, 0.0, 0.396), Vector3(0.55, 0.0, 0.396), Vector3(0.55, 0.0, -0.396), Vector3(-0.55, 0.0, -0.396), Rect2(0, 0, 1, 1))
-	for q: Vector2 in [v2(-0.50, -0.35), v2(0.49, -0.34), v2(0.50, 0.35), v2(-0.49, 0.36)]:
+	# the vale on the table, its north to the north: a sheet that has been folded, in the colours of the walls, under four weights; and a pencil
+	k.push(Transform3D(Basis(Vector3.UP, 0.022), Rooms.p3(r, 0.0, 0.9490, 0.10)))
+	k.piece_of("pi.vale", Vector3(-0.90, 0.0, 0.6485), Vector3(0.90, 0.0, 0.6485), Vector3(0.90, 0.0, -0.6485), Vector3(-0.90, 0.0, -0.6485), Rect2(0, 0, 1, 1))
+	for q: Vector2 in [v2(-0.83, -0.58), v2(0.84, -0.57), v2(0.83, 0.58), v2(-0.84, 0.57)]:
 		k.lathe_at("bron", q, PackedVector2Array([v2(0.030, 0.0), v2(0.034, 0.006), v2(0.030, 0.016), v2(0.012, 0.022), v2(0.012, 0.030), v2(0.0, 0.034)]), 18)
-	k.tube("wal.p", PackedVector3Array([Vector3(0.12, 0.0042, -0.27), Vector3(0.255, 0.0042, -0.215)]), 0.0038, 6, true)
+	k.tube("wal.p", PackedVector3Array([Vector3(0.20, 0.0042, -0.44), Vector3(0.345, 0.0042, -0.385)]), 0.0038, 6, true)
+	for s: float in [-1.0, 1.0]:      # a pair of dividers, standing on the lake
+		k.tube("brass", PackedVector3Array([Vector3(-0.38, 0.105, -0.12), Vector3(-0.38 + s * 0.014, 0.070, -0.116), Vector3(-0.38 + s * 0.046, 0.001, -0.10 + 0.02 * s)]), [0.0048, 0.0038, 0.0011], 6)
+	k.ball("brass", Vector3(-0.38, 0.107, -0.12), 0.0076, 8)
 	k.pop()
-	z.thing({"id": "wheel.maps", "p": Rooms.p3(r, 0.18, 0.97, 0.70), "kind": "read", "reach": 2.6})
+	# at its head whatever is not being looked at, rolled; at its foot what one writes with, and two of the books the figures stand in
+	k.push(Transform3D(Basis.IDENTITY, Rooms.p3(r, 0.0, 0.0, 0.0)))
+	for q: Array in [[0.02, 0.0, -0.80, 0.03, 1.12, 0.026, 2], [-0.10, 0.0, -0.872, -0.02, 0.96, 0.033, 3], [0.10, 0.0, -0.962, 0.05, 1.24, 0.024, 1], [-0.04, 0.0, -1.045, 0.0, 0.88, 0.036, 3], [0.03, 0.052, -0.836, 0.06, 1.02, 0.022, 4], [-0.06, 0.060, -1.000, -0.05, 0.92, 0.026, 2],
+			[0.22, 0.0, -1.240, 0.36, 0.74, 0.030, 3]]:
+		Joiner.roll(k, Vector3(q[0], 0.946 + float(q[1]), q[2]), q[3], q[4], q[5], int(q[6]), "wo.#" + ["5a2420", "1f3a52", "6a4a1e"][int(float(q[4]) * 100.0) % 3])
+	Joiner.tome(k, Vector3(-0.66, 0.946, 1.16), 0.12, 0.34, 0.25, 0.052, "le.#3a2a1c")
+	Joiner.tome(k, Vector3(-0.64, 0.998, 1.15), -0.16, 0.28, 0.21, 0.040, "le.#54301f")
+	Joiner.board(k, "horn.w", -0.30, 0.9455, 0.93, 0.42, 0.9500, 0.972, 0.001)
+	Joiner.pens(k, Vector3(0.74, 0.945, 1.13), "gz.#1f4a52", 5)
+	Joiner.ink(k, Vector3(0.60, 0.945, 1.22))
+	Joiner.leaf(k, Vector3(0.16, 0.9455, 1.17), 0.10, 0.24, 0.32, 13)
+	k.pop()
+	z.thing({"id": "wheel.maps", "p": Rooms.p3(r, 0.0, 0.97, 0.30), "kind": "read", "reach": 2.6})
 	z.thing({"id": "wheel.rehal", "p": Rooms.p3(r, -4.2, 0.7, 3.6), "kind": "read"})
 	# and what there is to see on the walls: the whole of it, where one comes in; the sun's way, where it begins; and the worn place
 	z.thing({"id": "wheel.round", "p": Rooms.p3(r, -6.6, 1.55, 3.1), "kind": "look", "reach": 3.0})

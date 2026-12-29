@@ -306,6 +306,7 @@ static func build(z: Node3D) -> Dictionary:
 			_way(k, q)
 	for j in _avenues().size():
 		_avenue(k, j)
+	_hub(z, k)
 	return {"houses": n, "trees": g}
 
 
@@ -339,6 +340,7 @@ static func _draw(z: Node3D, put: Dictionary) -> void:
 	var a: Color = mats.call("avg", "plaster.limewash.red")
 	m.set_shader_parameter("mean_l", maxf(0.05, a.r * 0.2126 + a.g * 0.7152 + a.b * 0.0722))
 	(mats.get("eves") as Array).append([m, 1.5, 0.03, false])
+	(mats.get("dusks") as Array).append(m)
 	for nm: String in put:
 		var by := {}
 		for q: Array in put[nm]:
@@ -474,6 +476,16 @@ static func away(x: float, z: float) -> float:
 
 ## whether a street runs there
 static var _ways := {}
+## does it lie on one of the paved roads, `by` metres beyond its edge counted in?
+static func on_avenue(x: float, z: float, by := 0.0) -> bool:
+	for q: Array in _avenues():
+		var l: PackedVector2Array = q[0]
+		for i in l.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(v2(x, z), l[i], l[i + 1]).distance_to(v2(x, z)) < float(q[1]) + by:
+				return true
+	return false
+
+
 static func on_way(x: float, z: float) -> bool:
 	if _ways.is_empty():
 		for q: Dictionary in (JSON.parse_string(FileAccess.get_file_as_string(DATA)) as Dictionary)["ways"]:
@@ -918,7 +930,8 @@ static func _great(kind: String, w: float, d: float, h: float, rng: RandomNumber
 
 
 ## A ROAD FOR PROCESSIONS: down its middle a strip of great flags, worn, where the litters go; cobbles on either side of it for whatever has hoofs; and a kerb a hand high, which stops
-## where another road comes in. All the avenues of the town are laid so; they are the Sultan's, and the lanes are everybody's
+## where another road comes in. Along the flags on either side runs a course of long stones, sunk flush, so that the cobbles have something to be driven against; where two strips of
+## flags cross it leaves them open to one another. All the avenues of the town are laid so; they are the Sultan's, and the lanes are everybody's
 static var _aves: Array = []      # [[the line, half its width], …]
 ## Their lines. A corner is a bend of six metres' radius, wide enough for a cart with oxen before it; and a road that ends at another one's corner runs on straight through it.
 static func _avenues() -> Array:
@@ -937,6 +950,9 @@ static func _avenues() -> Array:
 			elif l.is_empty() or l[-1].distance_to(c) > 0.05:
 				l.append(c)
 		if l.size() > 1:
+			for e: int in [0, l.size() - 1]:      # (the one from the hill's stair begins at the very edge of the square)
+				if absf(l[e].x) < 0.5 and absf(l[e].y - Place.WAY_FOOT.z) < 0.3:
+					l[e].y = Place.PLAZA
 			_aves.append([l, float(q["w"]) * 0.5])
 	_aves.append([PackedVector2Array([v2(-16, -269.4), v2(16, -269.4)]), 2.3])      # (from one carriageway to the other, before the drum at the foot of it)
 	var corners: Array = []      # [whose, where, toward the point before, toward the one after]
@@ -980,11 +996,32 @@ static func _avenues() -> Array:
 	return _aves
 
 
-static func _onward(out: PackedVector2Array, to: Vector2) -> void:      # (a point every four metres: the ground is not flat)
+## a point every four metres, and one wherever it goes over a line of the ground's own net: from one such line to the next the ground is straight, and a road that is not bent where
+## the ground is has grass growing through it
+static func _onward(out: PackedVector2Array, to: Vector2) -> void:
 	var from := out[-1]
-	var n := ceili(from.distance_to(to) / 4.0)
+	var far := from.distance_to(to)
+	var n := ceili(far / 4.0)
+	var at := PackedFloat32Array()
 	for i in n:
-		out.append(from.lerp(to, float(i + 1) / n))
+		at.append(float(i + 1) / n)
+	for q: Array in [[from.x, to.x], [from.y, to.y]]:
+		var a: float = q[0]
+		var b: float = q[1]
+		if absf(b - a) < 0.2:
+			continue
+		var g := ceilf(minf(a, b) / Ground.STEP) * Ground.STEP
+		while g < maxf(a, b):
+			at.append((g - a) / (b - a))
+			g += Ground.STEP
+	at.sort()
+	var was := 0.0
+	for t in at:
+		if t > 0.99999 or ((t - was) * far > 0.25 and (1.0 - t) * far > 0.05):
+			out.append(from.lerp(to, minf(t, 1.0)))
+			was = t
+			if t > 0.99999:
+				return
 
 
 static func _avenue(k: Cd, me: int) -> void:
@@ -997,6 +1034,15 @@ static func _avenue(k: Cd, me: int) -> void:
 			var l: PackedVector2Array = _aves[j][0]
 			for i in l.size() - 1:
 				if absf(l[i].x - c.x) < 24.0 and absf(l[i].y - c.y) < 24.0 and Geometry2D.get_closest_point_to_segment(c, l[i], l[i + 1]).distance_to(c) < float(_aves[j][1]) + by:
+					return true
+		return false
+	var flagged := func(c: Vector2) -> bool:      # (does it lie on another road's flags?)
+		for j in _aves.size():
+			if j == me:
+				continue
+			var l: PackedVector2Array = _aves[j][0]
+			for i in l.size() - 1:
+				if absf(l[i].x - c.x) < 24.0 and absf(l[i].y - c.y) < 24.0 and Geometry2D.get_closest_point_to_segment(c, l[i], l[i + 1]).distance_to(c) < float(_aves[j][1]) * 0.36 - 0.04:
 					return true
 		return false
 	var K := 0.34
@@ -1019,9 +1065,31 @@ static func _avenue(k: Cd, me: int) -> void:
 			row.append([at.call(q[0], q[3]), at.call(q[1], q[3])])
 		for s: float in [-1.0, 1.0]:
 			row.append([at.call(s * w, -0.35), at.call(s * w, 0.13), at.call(s * (w - K), 0.13), at.call(s * (w - K), -0.05)])
+		for s: float in [-1.0, 1.0]:
+			row.append([at.call(s * (M - 0.03), 0.017), at.call(s * (M + 0.20), 0.017)])
+		if (i == 0 or i == pts.size() - 1) and not flagged.call(p) and v2(p.x, p.y - 122.0).length() < 420.0:      # (and across, where they begin and end)
+			var to := (b - a).normalized() * (0.23 if i == 0 else -0.23)
+			var l0: Vector3 = at.call(-M - 0.20, 0.0172)
+			var l1: Vector3 = at.call(M + 0.20, 0.0172)
+			k.quad("cu.#7d7466", l0, l1, l1 + Vector3(to.x, 0, to.y), l0 + Vector3(to.x, 0, to.y), Vector3.UP)
 		if not prev.is_empty() and v2(p.x, p.y - 122.0).length() < REACH + 200.0:
 			for s in 3:
 				k.quad(str(bands[s][2]), prev[s][0], prev[s][1], row[s][1], row[s][0], Vector3.UP)
+			for s in 2:
+				if v2(p.x, p.y - 122.0).length() >= 420.0:
+					continue
+				var P: Array = prev[5 + s]
+				var Q: Array = row[5 + s]
+				var c: Vector3 = ((P[0] as Vector3) + (Q[0] as Vector3)) * 0.5
+				var parts := 1 if not crossed.call(v2(c.x, c.z), 3.0) else ceili((P[0] as Vector3).distance_to(Q[0]) / 0.35)
+				for h in parts:
+					var e: Array = []
+					for g: float in [float(h) / parts, float(h + 1) / parts]:
+						e.append((P[0] as Vector3).lerp(Q[0], g))
+						e.append((P[1] as Vector3).lerp(Q[1], g))
+					var mid: Vector3 = ((e[0] as Vector3) + (e[3] as Vector3)) * 0.5
+					if parts == 1 or not flagged.call(v2(mid.x, mid.z)):
+						k.quad("cu.#7d7466", e[0], e[1], e[3], e[2], Vector3.UP)
 			for s in 2:
 				var P: Array = prev[3 + s]
 				var Q: Array = row[3 + s]
@@ -1049,11 +1117,66 @@ static func _avenue(k: Cd, me: int) -> void:
 		prev = row
 
 
+## where the road from the harbour meets the one from the eastern gate and goes on up to the stair, somebody has let a wheel into it: eight spokes, and at the end of each a stone of
+## the colour of one of the eight Orders. Three of the spokes are roads
+const WHEEL := Vector2(0.0, -122.0)
+
+static func _hub(z: Node3D, k: Cd) -> void:
+	var at := func(r: float, a: float, dy: float) -> Vector3:
+		var c := WHEEL + v2(cos(a), sin(a)) * r
+		return Vector3(c.x, Ground.town(c.x, c.y) + 0.112 + dy, c.y)
+	var ring := func(key: String, r0: float, r1: float, a0: float, a1: float, n: int, dy: float, m: int) -> void:      # (what lies on it lies round: the picture goes along with the ring)
+		var b := k.buf(key)
+		for i in n:
+			for j in m:
+				var from := b.v.size()
+				for q: Array in [[0, 0], [1, 0], [1, 1], [0, 1]]:
+					var a := lerpf(a0, a1, (i + float(q[0])) / n)
+					var r := lerpf(r0, r1, (j + float(q[1])) / m)
+					b.v.append(at.call(r, a, dy))
+					b.n.append(Vector3.UP)
+					b.t.append_array(PackedFloat32Array([-sin(a), 0.0, cos(a), 1.0]))
+					b.u.append(v2(a * (r0 + r1) * 0.5, r))
+				b.i.append_array(PackedInt32Array([from, from + 2, from + 1, from, from + 3, from + 2]))
+	ring.call("cobb", 2.55, 4.02, 0.0, TAU, 72, 0.0, 2)
+	ring.call("cobb", 1.22, 2.41, 0.0, TAU, 60, 0.0, 2)
+	ring.call("cu.#7d7466", 2.41, 2.55, 0.0, TAU, 60, 0.003, 1)
+	ring.call("cu.#46443f", 0.0, 1.08, 0.0, TAU, 40, 0.004, 2)
+	ring.call("cu.#8a8073", 1.08, 1.22, 0.0, TAU, 40, 0.006, 1)
+	ring.call("bron", 0.0, 0.17, 0.0, TAU, 24, 0.009, 1)
+	for j in 28:      # (its rim, stone by stone)
+		ring.call("cu.#8a8073", 4.02, 4.32, TAU * j / 28.0 + 0.0022, TAU * (j + 1) / 28.0 - 0.0022, 3, 0.004, 1)
+	ring.call("cu.#4a463f", 4.02, 4.32, 0.0, TAU, 72, 0.0, 1)
+	const EIGHT := ["742f2c", "a86b2b", "9d8038", "3d6144", "3f787a", "354d80", "5e4274", "d2cbbb"]
+	for j in 8:
+		var a := TAU * j / 8.0 + PI * 0.5
+		var b := k.buf("cu.#a59c8b")
+		var d := v2(cos(a), sin(a))
+		var s := d.orthogonal()
+		for i in 7:      # the spoke: seven long stones, one behind the other
+			var r0 := 1.23 + 0.3985 * i
+			var from := b.v.size()
+			for q: Array in [[r0, -1.0], [r0 + 0.390, -1.0], [r0 + 0.390, 1.0], [r0, 1.0]]:
+				var c := WHEEL + d * float(q[0]) + s * 0.105 * float(q[1])
+				b.v.append(Vector3(c.x, Ground.town(c.x, c.y) + 0.118, c.y))
+				b.n.append(Vector3.UP)
+				b.t.append_array(PackedFloat32Array([d.x, 0.0, d.y, 1.0]))
+				b.u.append(v2(float(q[0]) + j * 3.1, 0.105 * float(q[1]) + i * 0.7))
+			var up := (b.v[from + 1] - b.v[from]).cross(b.v[from + 2] - b.v[from]).y < 0.0
+			b.i.append_array(PackedInt32Array([from, from + 1, from + 2, from, from + 2, from + 3] if up else [from, from + 2, from + 1, from, from + 3, from + 2]))
+		ring.call("cu.#" + str(EIGHT[j]), 4.045, 4.295, a - 0.040, a + 0.040, 2, 0.009, 1)
+	z.thing({"id": "land.wheel", "p": Vector3(WHEEL.x, Ground.town(WHEEL.x, WHEEL.y) + 0.14, WHEEL.y), "kind": "look", "reach": 4.4})
+
+
 ## a street: a ribbon laid on the ground
 static func _way(k: Cd, q: Dictionary) -> void:
 	var pts := PackedVector2Array()
 	for p: Array in q["pts"]:
-		pts.append(v2(p[0], float(p[1]) - 404.0))
+		var c := v2(p[0], float(p[1]) - 404.0)
+		if pts.is_empty():
+			pts.append(c)
+		elif pts[-1].distance_to(c) > 0.02:
+			_onward(pts, c)
 	var w := float(q["w"]) * 0.5
 	var key := "track"
 	var prev: Array = []

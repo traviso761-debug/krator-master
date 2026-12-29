@@ -364,12 +364,13 @@ static func _hue(glow: String) -> String:
 	return q if glow.begins_with("g.") and q in COLOURS else ""
 
 
-## a small glass of oil in a ring, a wick's flame on the oil; the ring stands at c
+## a small glass of oil in a ring, and on the oil a wick: what one sees first is its flame, over the lip (seen from below a glass that shines by itself is a bulb hung head down);
+## the ring stands at c
 static func oil_cup(p: Cd, c: Vector3, s := 1.0, glow := "g.oil", key := G) -> void:
 	var h := _hue(glow)
-	turn(p, "gc." + (h if h != "" else "oil"), [[0.0, -0.105 * s], [0.013 * s, -0.103 * s], [0.023 * s, -0.070 * s], [0.035 * s, -0.020 * s], [0.040 * s, 0.028 * s], [0.047 * s, 0.056 * s]], 9, c)
-	turn(p, "g.lees", [[0.0, -0.098 * s], [0.011 * s, -0.096 * s], [0.020 * s, -0.068 * s], [0.031 * s, -0.022 * s], [0.0, -0.020 * s]], 8, c)
-	turn(p, "g.flame", [[0.0, -0.016 * s], [0.0070 * s, -0.004 * s], [0.0062 * s, 0.012 * s], [0.0, 0.040 * s]], 6, c)
+	turn(p, "gc." + (h if h != "" else "oil"), [[0.0, -0.072 * s], [0.017 * s, -0.070 * s], [0.026 * s, -0.050 * s], [0.035 * s, -0.016 * s], [0.041 * s, 0.022 * s], [0.049 * s, 0.050 * s]], 10, c)
+	turn(p, "g.lees", [[0.0, -0.064 * s], [0.014 * s, -0.062 * s], [0.023 * s, -0.046 * s], [0.034 * s, 0.002 * s], [0.0, 0.004 * s]], 8, c)
+	turn(p, "g.flame", [[0.0, 0.012 * s], [0.0088 * s, 0.028 * s], [0.0098 * s, 0.044 * s], [0.0064 * s, 0.070 * s], [0.0024 * s, 0.096 * s], [0.0, 0.112 * s]], 7, c)
 	turn(p, key, [[0.0385 * s, -0.007 * s], [0.0455 * s, -0.007 * s], [0.0455 * s, 0.007 * s], [0.0385 * s, 0.007 * s], [0.0385 * s, -0.007 * s]], 12, c)
 
 
@@ -822,6 +823,32 @@ static func arm_lamp(k: Cd, glow := "g.oil", key := G) -> String:
 
 
 ## a row of butter lamps on a stepped stand, w long: `n` a step, three steps
+## a few of them in a niche: a trough of black bronze a hand deep with sand in it, and in the sand brass cups, no two of them filled alike; one has gone out. w: how long, r: how deep
+static func niche_lamps(k: Cd, w := 0.5, n := 5, r := 0.07) -> String:
+	var nm := "nichelamps_%d_%d_%d" % [int(w * 100), n, int(r * 100)]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 50.0)
+	k.shadeless(nm)
+	var a := Cd.rect2(-w * 0.5, -r, w * 0.5, r)
+	p.loft("bron.d", [[Cd.inset(a, 0.018), 0.014], [Cd.inset(a, 0.006), 0.022], [a, 0.052], [Cd.inset(a, -0.006), 0.056], [Cd.inset(a, -0.006), 0.060], [Cd.inset(a, 0.006), 0.060], [Cd.inset(a, 0.010), 0.050]], false, {"bot": false, "top": false})
+	p.flat("sint", Cd.inset(a, 0.008), 0.051, true)
+	for q: Vector2 in [v2([[-w * 0.5 + 0.03, -r + 0.02]])[0], v2([[w * 0.5 - 0.03, -r + 0.02]])[0], v2([[w * 0.5 - 0.03, r - 0.02]])[0], v2([[-w * 0.5 + 0.03, r - 0.02]])[0]]:
+		p.ball("bron.d", Vector3(q.x, 0.010, q.y), 0.011, 8, 1.0)
+	for j in n:
+		var t := (j + 0.5) / n
+		var big: float = [1.0, 0.82, 1.22, 0.88, 1.05][j % 5]
+		var c := Vector3((t - 0.5) * w * 0.94, 0.046, r * 0.22 * sin(j * 2.7))
+		turn(p, "brass", [[0.024 * big, 0.0], [0.011 * big, 0.010], [0.008 * big, 0.026 * big], [0.027 * big, 0.050 * big], [0.030 * big, 0.062 * big], [0.027 * big, 0.062 * big], [0.022 * big, 0.050 * big]], 14, c)
+		var y: float = (0.052 + 0.005 * sin(j * 1.9)) * big
+		turn(p, "g.lees", [[0.026 * big, y], [0.0, y + 0.001]], 12, c)
+		if j != 3:
+			turn(p, "g.oil", [[0.0, y], [0.0058, y + 0.007], [0.0050, y + 0.020], [0.0, y + 0.042]], 7, c)
+		else:
+			p.tube("sootw", PackedVector3Array([c + Vector3(0, y, 0), c + Vector3(0.004, y + 0.010, 0.002)]), 0.0016, 5)
+	return nm
+
+
 static func butter_lamps(k: Cd, w := 1.6, n := 9, steps := 3, key := "lq.cr", edge := G) -> String:
 	var nm := "butter_%d_%d_%d%s" % [int(w * 100), n, steps, "" if key == "lq.cr" else key]
 	if k.has_part(nm):
@@ -993,14 +1020,17 @@ static func heaped(p: Cd, what: String, n: int, wide: float, y: float, s: float,
 		fruit(p, what, best, r, i, lie, seg)
 
 
-static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
+static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:      # (ware: a glaze, or "ware.0" to "ware.7", the house's painted sets)
 	var nm := "dish_%s_%s_%d" % [what, ware, int(r * 100)]
 	if k.has_part(nm):
 		return nm
 	var p := k.piece(nm, 40.0)
 	var g := RandomNumberGenerator.new()
 	g.seed = hash(what) + int(r * 100)
+	var n0: int = p.buf(ware).v.size()
 	turn(p, ware, [[r * 0.5, 0.0], [r * 0.52, 0.012], [r * 0.7, 0.022], [r * 0.97, 0.045], [r, 0.050], [r * 0.97, 0.054], [r * 0.68, 0.032], [0.0, 0.028]], 24)
+	if ware.begins_with("ware."):
+		as_ware(p, ware, n0, r)
 	turn(p, G, [[r * 0.985, 0.0475], [r * 1.006, 0.050], [r * 0.985, 0.0552]], 24)
 	match what:
 		"pilaf":      # turned out of its pot: a mound that has settled, saffron over the top of it, and what was browned in the butter
@@ -1107,6 +1137,13 @@ static func dish(k: Cd, what: String, r := 0.24, ware := "gz.wh") -> String:
 
 
 ## a ewer h high, a cup, a goblet
+## what has just been turned about the piece's own middle gets the painting of the house's plates (cd_ware: where on it one is, in shares of its radius; on its underside 4 more)
+static func as_ware(p: Cd, key: String, from: int, r: float) -> void:
+	var b: Variant = p.buf(key)
+	for i in range(from, b.v.size()):
+		b.u[i] = Vector2(b.v[i].x, b.v[i].z) / r + (Vector2(4.0, 0.0) if b.n[i].y < -0.05 else Vector2.ZERO)
+
+
 static func ewer(k: Cd, h := 0.34, key := G) -> String:
 	var nm := "ewer_%s_%d" % [key, int(h * 100)]
 	if k.has_part(nm):

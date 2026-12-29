@@ -73,6 +73,8 @@ static func hung(z: Node3D, r: Dictionary, kind: String, x: float, z_: float, y:
 		if q["shadow"]:
 			q["cube"] = true
 			q["size"] = 0.08
+		if o.has("spec"):      # (beside polished stone: what mirrors there is a white ball)
+			q["spec"] = o["spec"]
 		q.merge(o.get("role", EVE), true)
 		z.omni(p3(r, x, y - drop - (0.45 if kind == "wheel" else 0.30), z_), o.get("col", WARM), e, reach, q)
 
@@ -479,7 +481,7 @@ static func fill(z: Node3D, r: Dictionary, what: Array, o := {}) -> void:
 				k.put(Parts.ewer(k, clampf(h * 0.42, 0.2, 0.46), "gilt" if j % 2 == 0 else "silv"), Transform3D(Basis(Vector3.UP, 0.6 + j), Vector3(-w * 0.10, 0, b)))
 				k.put(Parts.cup(k, "gilt", 0.10), Transform3D(Basis.IDENTITY, Vector3(w * 0.22, 0, b + 0.04)))
 			"lamp":
-				k.put(Parts.butter_lamps(k, w * 0.66, 5, 2), Transform3D(Basis.IDENTITY, Vector3(0, 0, b)))
+				k.put(Parts.niche_lamps(k, w * 0.60, 5 if w > 0.62 else 3, minf(0.075, d * 0.34 if d > 0.2 else w * 0.12)), Transform3D(Basis.IDENTITY, Vector3(0, 0, b)))
 				if o.has("light"):
 					var c: Array = o["light"]
 					z.omni((k.xf as Transform3D) * Vector3(0, h * 0.42, b + 0.10), c[0], c[1], c[2], {"gi": 1.2, "fog": 0.4})

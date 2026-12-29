@@ -494,8 +494,13 @@ static func _pay(z: Node3D, k: Cd, r: Dictionary) -> void:
 	for s: float in [-1.0, 1.0]:
 		var c := -11.0 + s * 5.55
 		k.push(Transform3D(Basis.IDENTITY, Vector3(c, 0.0, 14.7)))
-		k.sb("oak", -2.95, 0.0, -0.36, 2.95, 1.00, 0.36, 0.012)
-		k.bx(SLATE, -3.0, 0.0, -0.41, 3.0, 0.14, 0.43, 0.0, "b")
+		k.sb("oak", -2.95, 0.0, -0.12, 2.95, 1.00, 0.36, 0.012)
+		k.bx(SLATE, -3.0, 0.0, -0.16, 3.0, 0.14, 0.43, 0.0, "b")
+		for x: float in [-2.90, 0.0, 2.90]:      # on the clerks' side the slab stands on legs, there one has one's knees; and on a rail, with a shine to it, one's feet
+			k.bx("oak", x - 0.035, 0.0, -0.44, x + 0.035, 1.00, -0.37, 0.008, "bt")
+			k.bx("oak", x - 0.030, 0.90, -0.38, x + 0.030, 1.00, -0.11, 0.0, "tns")
+		k.tube("brass", PackedVector3Array([Vector3(-2.90, 0.232, -0.405), Vector3(0.0, 0.232, -0.405), Vector3(2.90, 0.232, -0.405)]), 0.016, 10)
+		k.sol_box(-3.0, 0.0, -0.46, 3.0, 1.07, -0.10)
 		k.bx(SLATE, -3.06, 1.00, -0.46, 3.06, 1.07, 0.50, 0.014)
 		k.panel("hoard.f", Vector3(-2.80, 0.20, 0.366), Vector3(2.80, 0.20, 0.366), Vector3(2.80, 0.94, 0.366), Vector3(-2.80, 0.94, 0.366), Vector3.BACK, v2(5.6, 0.74))
 		k.mould("fe", Cd.moved(Cd.outline("flat", 5.6, 0.74), v2(0, 0.20)), Cd.prof_flat(0.0, 0.035, 0.385, 0.004), true)
@@ -520,9 +525,9 @@ static func _pay(z: Node3D, k: Cd, r: Dictionary) -> void:
 			_tray(k, Vector3(-2.2 + 1.467 * (i + (0 if s < 0.0 else 1)), 1.07, -0.20), i + int(s))
 		k.pop()
 		k.sol_box(c - 3.0, 1.0, 14.65, c + 3.0, 2.1, 14.85)
-		Rooms.furnish(z, r, [["xanadu_common_stool", s * 4.1, 7.75, 0.0], ["xanadu_common_stool", s * 6.6, 7.65, 30.0], ["xanadu_common_bench", s * 4.6, 11.55, 180.0], ["xanadu_common_bench", s * 7.0, 11.55, 180.0]], PALE)
+		Rooms.furnish(z, r, [["jn_high_stool", s * 4.1, 7.75, 0.0], ["jn_high_stool", s * 6.75, 7.75, 30.0], ["xanadu_common_bench", s * 4.6, 11.55, 180.0], ["xanadu_common_bench", s * 7.0, 11.55, 180.0]], PALE)
 	Rooms.furnish(z, r, [["xanadu_assay_weighing_table", -6.4, 5.55, 180.0], ["xanadu_mint_pyx_cabinet", -8.55, 4.9, 90.0], ["xanadu_works_tally_board", 8.72, 8.6, -90.0], ["xanadu_treasury_coin_shelving", -5.4, -11.62, 0.0], ["xanadu_treasury_coin_shelving", 5.4, -11.62, 0.0],
-		["xanadu_works_scribe_desk", -6.6, -9.0, 20.0], ["xanadu_common_stool", -6.8, -9.9, 0.0], ["xanadu_works_scribe_desk", 6.6, -9.0, -20.0], ["xanadu_common_stool", 6.8, -9.9, 0.0]], PALE)
+		["xanadu_works_scribe_desk", -6.6, -9.0, 200.0], ["jn_high_stool", -6.8, -9.9, 0.0], ["xanadu_works_scribe_desk", 6.6, -9.0, 160.0], ["jn_high_stool", 6.8, -9.9, 0.0]], PALE)
 	for q: Array in [[-3.0, 11.2, 0, 0.4], [-3.45, 11.05, 1, 1.9], [-3.1, 11.7, 2, 3.0], [-19.2, 12.2, 1, 0.2], [-19.0, 12.85, 0, 1.2]]:      # sacks on their way from the mint to the counters
 		k.put(Shed.sack(k, q[2]), Transform3D(Basis(Vector3.UP, q[3]), Vector3(q[0], 0.0, q[1])))
 		k.sol_cyl(Vector3(q[0], 0, q[1]), 0.26, 0.7)

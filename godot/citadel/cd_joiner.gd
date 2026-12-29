@@ -29,6 +29,8 @@ const MAKE := {
 	"xanadu_common_bench": ["bench", [-0.81, 0.0, -0.20, 0.81, 0.472, 0.20]],
 	"xanadu_court_desk": ["desk", [-0.75, 0.0, -0.35, 0.75, 1.21, 0.35]],
 	"xanadu_common_desk": ["desk", [-0.65, 0.0, -0.33, 0.65, 1.11, 0.33]],
+	"xanadu_works_scribe_desk": ["slope", [-0.60, 0.0, -0.30, 0.60, 1.14, 0.30]],
+	"jn_high_stool": ["high_stool", [-0.19, 0.0, -0.19, 0.19, 0.705, 0.19]],      # (not in the catalogue: cd_zone.gd `prop` gives the common one where this file is switched off)
 	"xanadu_common_workbench": ["workbench", [-0.82, 0.0, -0.35, 0.82, 0.91, 0.35]],
 	"xanadu_common_table": ["table", [-0.90, 0.0, -0.47, 0.90, 0.80, 0.47]],
 	"xanadu_court_table": ["great_table", [-1.20, 0.0, -0.52, 1.20, 0.815, 0.52]],
@@ -92,6 +94,8 @@ static func make(z: Node3D, k: Cd, key: String, p: Vector3, yaw: float, s: float
 		"stool": nm = stool(k, STOOL.get(id, ["rush", "cane", "tiana", "rush"][room % 4] if id == "wheel" else "rush"), c)
 		"bench": nm = bench(k, c)
 		"desk": nm = desk(k, c)
+		"slope": nm = slope(k, c)
+		"high_stool": nm = high_stool(k, c)
 		"workbench": nm = workbench(k, c)
 		"table": nm = table(k, c)
 		"great_table": nm = great_table(k, c)
@@ -681,6 +685,130 @@ static func desk(k: Cd, c: Dictionary) -> String:
 		p.put_flat(beads, Transform3D(Basis(Vector3.UP, 0.22) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-0.36, 0.816, 0.17)), k)
 		leaf(p, Vector3(0.06, 0.803, 0.10), 0.02, 0.24, 0.30, 7)
 		paper(p, Vector3(0.36, 0.802, 0.17), -0.3, 0.12, 0.16, 6, 8)
+	return nm
+
+
+## where a clerk stands, or sits high: a slope with a lip to it, a ledge at the back for the ink, a shelf for what is finished with, and a rung in front for one's feet. (He is at +z, as at
+## every desk made here)
+static func slope(k: Cd, c: Dictionary) -> String:
+	var w: String = c["w"]
+	var t: String = c["t"]
+	var v: int = c["n"] % 3
+	var nm := "jn_slope_%s_%s_%d" % [w, c["a"], v]
+	if k.has_part(nm):
+		return nm
+	var beads := Craft.abacus(k, 0.26, 0.15, 9, 5) if v == 2 else ""
+	var p := k.piece(nm, 70.0)
+	const A := 0.600
+	const LOW := 0.985      # the slope's edges, at z .30 and z -.15
+	const HIGH := 1.115
+	var tilt := atan2(HIGH - LOW, 0.45)
+	var L := v2(0.45, HIGH - LOW).length()
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			post(p, w, Vector3(sx * 0.535, 0, sz * 0.245), 0.880, 0.030, "vase", 12)
+			board(p, w, sx * 0.535 - 0.026, 0.880, sz * 0.245 - 0.026, sx * 0.535 + 0.026, 0.950, sz * 0.245 + 0.026, 0.004)
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(sx * 0.535, 0, 0)))      # its cheek, sawn to the slope (x runs to the back)
+		cut(p, w, PackedVector2Array([v2(-0.268, 0.892), v2(-0.180, 0.872), v2(-0.090, 0.900), v2(0.0, 0.872), v2(0.090, 0.900), v2(0.180, 0.872), v2(0.268, 0.892), v2(0.280, HIGH - 0.026), v2(0.150, HIGH - 0.026), v2(-0.285, LOW - 0.022)]), -0.011, 0.011, Vector3.RIGHT)
+		p.pop()
+		rung(p, w, Vector3(sx * 0.535, 0.150, -0.245), Vector3(sx * 0.535, 0.150, 0.245), 0.013)
+		for z_: float in [-0.12, 0.0, 0.12]:
+			post(p, w, Vector3(sx * 0.535, 0.522, z_), 0.360, 0.0100, "vase", 8)
+	rung(p, w, Vector3(-0.535, 0.236, 0.245), Vector3(0.535, 0.236, 0.245), 0.0150)
+	rung(p, w, Vector3(-0.535, 0.236, -0.245), Vector3(0.535, 0.236, -0.245), 0.0130)
+	board(p, w, -0.560, 0.500, -0.262, 0.560, 0.522, 0.150, 0.003)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.258)))
+	cut(p, w, apron(1.020, LOW - 0.020, 0.036, 0.060, 5), -0.009, 0.009, Vector3.RIGHT)
+	p.pop()
+	board(p, w, -0.520, 0.930, -0.272, 0.520, HIGH - 0.026, -0.254, 0.003)
+	# its back, which is what whoever has been summoned sees of it: framed, five fields, and in each a cusped arch cut through to the cloth behind
+	p.push(Transform3D(Basis(Vector3.UP, PI), Vector3(0, 0, -0.262)))
+	board(p, w, -0.560, 0.522, -0.012, 0.560, 0.566, 0.022, 0.004)
+	board(p, w, -0.560, 0.846, -0.012, 0.560, 0.890, 0.022, 0.004)
+	board(p, w, -0.560, 0.890, -0.012, 0.560, HIGH - 0.026, 0.012, 0.003)
+	for i in 6:
+		var x := lerpf(-0.538, 0.538, i / 5.0)
+		board(p, w, x - 0.022, 0.566, -0.012, x + 0.022, 0.846, 0.020, 0.003)
+	p.bx("vt.#" + str(["2a1420", "14242c", "2a2414"][v]), -0.538, 0.560, -0.010, 0.538, 0.850, -0.004)
+	for i in 5:
+		var c0 := lerpf(-0.538, 0.538, (i + 0.5) / 5.0)
+		var h0 := PackedVector2Array(Cd.moved(Cd.outline("cusp", 0.118, 0.212, 6), v2(c0, 0.590)))
+		p.skin(w, c0 - 0.086, c0 + 0.086, 0.566, 0.846, [h0], 0.012)
+		var a0 := PackedVector3Array()
+		var b0 := PackedVector3Array()
+		for q in h0:
+			a0.append(Vector3(q.x, q.y, 0.012))
+			b0.append(Vector3(q.x, q.y, -0.004))
+		p.rule(w, a0, b0, -1.0, true)
+		p.lathe_z(t, Vector3(c0, 0.920 + 0.052, 0.012), 0.021, 0.007, 14)
+	for i in 14:      # and along the upper board a row of small bosses
+		p.lathe_z(t, Vector3(lerpf(-0.525, 0.525, i / 13.0), 0.868, 0.022), 0.0065, 0.004, 8)
+	p.pop()
+	board(p, w, -A, HIGH - 0.026, -0.300, A, HIGH, -0.148, 0.004)
+	for sx: float in [-1.0, 0.0, 1.0]:      # a rail of metal, so that nothing rolls off at the back
+		p.tube(t, PackedVector3Array([Vector3(sx * 0.57, HIGH - 0.004, -0.284), Vector3(sx * 0.57, HIGH + 0.050, -0.284)]), 0.0042, 7)
+	p.tube(t, PackedVector3Array([Vector3(-0.592, HIGH + 0.050, -0.284), Vector3(0.0, HIGH + 0.050, -0.284), Vector3(0.592, HIGH + 0.050, -0.284)]), 0.0050, 8, true)
+	# what is finished with
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 70 + v
+	for j in 4:
+		tome(p, Vector3(-0.30 + rng.randf_range(-0.012, 0.012), 0.522 + 0.040 * j, -0.06), rng.randf_range(-0.10, 0.10), 0.30 - 0.018 * j, 0.23, 0.039, ["le.#3f2616", "le.#2a1a14", "le.#" + str(c["b"]), "le.#33241a"][(j + v) % 4])
+	for q in 6:
+		var x := 0.12 + 0.045 * (q % 3) + (0.0225 if q > 2 else 0.0)
+		scroll(p, Vector3(x, 0.543 + 0.036 * floori(q / 3.0), -0.23), Vector3(x + 0.004, 0.543 + 0.036 * floori(q / 3.0), 0.10 + rng.randf_range(-0.03, 0.03)), 0.020, [3, 2, 4, 3, 2, 3][q], 10)
+	pot(p, Vector3(0.42, 0.522, -0.08), 0.070, 0.165, "gz.#" + str(c["b"]))
+	# the ink, the pens, the sand
+	ink(p, Vector3(0.36, HIGH, -0.225), "bron")
+	pens(p, Vector3(0.47, HIGH, -0.220), "cu.#5b564d", 4)
+	Parts.turn(p, "copp.k", [[0.020, 0.0], [0.030, 0.006], [0.032, 0.034], [0.024, 0.046], [0.027, 0.052], [0.020, 0.050], [0.0, 0.046]], 14, Vector3(0.26, HIGH, -0.222))
+	# the slope itself, and on it what is being done today
+	p.push(Transform3D(Basis(Vector3.RIGHT, tilt), Vector3(0, LOW, 0.300)))
+	for j in 3:
+		board(p, w, -A, -0.024, -L + L / 3.0 * j, A, 0.0, -L + L / 3.0 * (j + 1) - 0.002, 0.003)
+	board(p, w, -A, -0.024, -0.004, A, 0.020, 0.016, 0.004)
+	match v:
+		0:      # the great ledger, open
+			p.bx("le.#3f2616", -0.250, 0.0, -0.385, 0.250, 0.007, -0.030, 0.002)
+			for s: float in [-1.0, 1.0]:
+				p.bx("pp.#b8a882", minf(0.0, s * 0.240), 0.007, -0.378, maxf(0.0, s * 0.240), 0.022 if s < 0.0 else 0.015, -0.038, 0.0, "b")
+				var y := 0.0226 if s < 0.0 else 0.0156
+				var x0 := -0.238 if s < 0.0 else 0.003
+				p.piece_of("page.f" if s < 0.0 else "page.h", Vector3(x0, y, -0.040), Vector3(x0 + 0.235, y, -0.040), Vector3(x0 + 0.235, y, -0.376), Vector3(x0, y, -0.376), Rect2(6.0 if s < 0.0 else 9.0, 0, 1, 1))
+			paper(p, Vector3(0.42, 0.001, -0.20), -0.12, 0.16, 0.24, 8, 5)
+		1:
+			paper(p, Vector3(-0.34, 0.001, -0.20), 0.06, 0.21, 0.30, 12, 3)
+			leaf(p, Vector3(0.03, 0.001, -0.19), 0.02, 0.24, 0.33, 27)
+			p.tube(t, PackedVector3Array([Vector3(-0.35, 0.021, -0.30), Vector3(-0.18, 0.021, -0.29)]), 0.006, 8, true)
+			roll(p, Vector3(0.38, 0.001, -0.10), 1.45, 0.24, 0.015, 3, "wo.#" + str(c["a"]))
+		_:
+			leaf(p, Vector3(0.05, 0.001, -0.20), -0.04, 0.24, 0.32, 31)
+			p.put_flat(beads, Transform3D(Basis(Vector3.UP, 0.10) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(-0.32, 0.014, -0.13)), k)
+			paper(p, Vector3(0.40, 0.001, -0.22), 0.16, 0.15, 0.21, 6, 8)
+	p.pop()
+	return nm
+
+
+## a stool as high as a counter wants it: four legs that stand apart, rungs between them, a seat turned out of one piece, hide nailed over it
+static func high_stool(k: Cd, c: Dictionary) -> String:
+	var w: String = c["w"]
+	var t: String = c["t"]
+	var nm := "jn_high_%s_%s" % [w, t]
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 46.0)
+	const TOP := 0.655
+	var at := func(j: int, y: float) -> Vector3:
+		var r := lerpf(0.172, 0.104, y / TOP)
+		return Vector3(r if j == 0 or j == 3 else -r, y, r if j < 2 else -r)
+	for j in 4:
+		p.tube(w, PackedVector3Array([at.call(j, 0.0), at.call(j, 0.10), at.call(j, 0.33), at.call(j, 0.56), at.call(j, TOP)]), [0.0125, 0.0155, 0.0200, 0.0160, 0.0135], 10, true)
+		rung(p, w, at.call(j, 0.205 if j % 2 == 0 else 0.240), at.call((j + 1) % 4, 0.205 if j % 2 == 0 else 0.240), 0.0105)
+		rung(p, w, at.call(j, 0.430 if j % 2 == 0 else 0.462), at.call((j + 1) % 4, 0.430 if j % 2 == 0 else 0.462), 0.0090)
+	Parts.turn(p, w, [[0.0, 0.648], [0.110, 0.648], [0.160, 0.658], [0.178, 0.674], [0.176, 0.690], [0.166, 0.696]], 28)
+	Parts.turn(p, "le.#3a271b", [[0.170, 0.690], [0.169, 0.698], [0.140, 0.703], [0.080, 0.698], [0.0, 0.693]], 28)
+	for j in 20:
+		var a := TAU * j / 20.0
+		p.ball(t, Vector3(cos(a) * 0.1715, 0.692, sin(a) * 0.1715), 0.0042, 6, 0.8)
 	return nm
 
 

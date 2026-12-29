@@ -124,7 +124,7 @@ static func _granary(z: Node3D, k: Cd) -> void:
 		k.sol_box(float(s[0]) - 0.04, 3.0, s[1], float(s[0]) + 0.04, 4.0, s[2])
 	Sets.flight(z, Vector3(21.92, 3.0, -24.2), v2(-1, 0), 1.3, 3.0, 4.4, {"key": "floorw", "open": true, "rail": "beam.k", "line": "beam.k"})
 	# where it is measured in and out: the scale, the clerk, nine samples in a row, one sack always half way up
-	Rooms.furnish(z, r, [["xanadu_works_weigh_scale", -5.9, 2.1, 90.0], ["xanadu_works_scribe_desk", -6.4, -1.9, 90.0], ["xanadu_common_stool", -5.6, -1.9, 0.0], ["xanadu_works_tally_board", -3.4, -2.55, 0.0, 1.0]], PALE)
+	Rooms.furnish(z, r, [["xanadu_works_weigh_scale", -5.9, 2.1, 90.0], ["xanadu_works_scribe_desk", -6.4, -1.9, 90.0], ["jn_high_stool", -5.6, -1.9, 0.0], ["xanadu_works_tally_board", -3.4, -2.55, 0.0, 1.0]], PALE)
 	for j in 9:
 		k.put(Shed.basket(k, "sd." + str(GRAIN[j]), 0.16), Transform3D(Basis(Vector3.UP, j), Vector3(17.3 + 0.44 * j, 0.62, -28.40)))
 	k.bx("beam.k", 17.0, 0.0, -28.66, 21.2, 0.62, -28.14, 0.015, "b")

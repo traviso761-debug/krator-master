@@ -5,7 +5,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // it goes into the rock, and at the end is a sea without a sun, and one can see hardly more of it than its silver.
 // Here is the ground that the painters laid: sky, hills, meadow, water, rock (what stands on it, trees, beasts, people, houses, is laid over it: cd_alph.gd). The sky is azurite, and gold
 // leaf has been torn small and blown on to it: over the hills there is so much that it is a sky of gold, up in the vault only a fleck here and there, and further along there comes a place
-// from which one takes the flecks for stars. The hills are laid in bands, as an agate has them, with a line of ink to each; the river is silver leaf, by day under a glaze of blue.
+// from which one takes the flecks for stars. The hills are heaped lobe before lobe, as every painter of rocks has done it since the first, dark behind and pale on the back;
+// the river is silver leaf, by day under a glaze of blue, and where hands go along it the blue is gone.
 // mode 0: the walls (x along the passage, y up). mode 1: the vault. Metres, the zone's own axes; worked out, not looked up, so that a line is a line from a hand's breadth away.
 uniform sampler2D alb : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -72,11 +73,15 @@ vec2 leafing(vec2 p, float cell, float cov, float px) {
 	return vec2(mix(on * clamp(seam / px * 0.5 + 0.35, 0.0, 1.0), cov, small), (1.0 - small) * clamp((0.0016 - seam) / px + 0.5, 0.0, 1.0));
 }
 
-vec3 earth(float w) {      // the colours of rock, in a ring: lapis, turquoise, malachite, ochre, coral, rose, violet
-	float q = fract(w) * 7.0;
+// the colours of rock: in every stretch of the way only two, and what lies between them (a light one and a deep one: verdigris and rose earth, azurite and smoke, red ochre and
+// yellow, violet and indigo, madder black and umber)
+vec3 earth(float t, float which) {
+	vec3 a[6] = { vec3(0.110, 0.250, 0.215), vec3(0.050, 0.130, 0.290), vec3(0.300, 0.080, 0.045), vec3(0.120, 0.060, 0.170), vec3(0.085, 0.022, 0.026), vec3(0.050, 0.018, 0.018) };
+	vec3 b[6] = { vec3(0.340, 0.170, 0.130), vec3(0.190, 0.170, 0.200), vec3(0.330, 0.185, 0.060), vec3(0.055, 0.075, 0.190), vec3(0.120, 0.060, 0.034), vec3(0.070, 0.035, 0.024) };
+	float q = clamp(t * 6.2 - 0.15, 0.0, 4.999);
 	int i = int(floor(q));
-	vec3 c[8] = { vec3(0.030, 0.090, 0.330), vec3(0.030, 0.230, 0.300), vec3(0.040, 0.190, 0.110), vec3(0.420, 0.230, 0.070), vec3(0.500, 0.150, 0.080), vec3(0.420, 0.110, 0.170), vec3(0.150, 0.060, 0.260), vec3(0.030, 0.090, 0.330) };
-	return mix(c[i], c[i + 1], smoothstep(0.25, 0.75, q - float(i)));
+	float f = smoothstep(0.30, 0.70, q - float(i));
+	return mix(mix(a[i], a[i + 1], f), mix(b[i], b[i + 1], f), which);
 }
 
 // the crest of the k-th row of hills: rock that has grown like coral, in lobes
@@ -119,65 +124,112 @@ void fragment() {
 		metal = lf.x * 0.90;
 		vec3 night = mix(vec3(1.0), vec3(0.34, 0.20, 0.36), smoothstep(0.36, 0.66, t));
 		night = mix(night, vec3(0.030, 0.018, 0.040), smoothstep(0.60, 0.90, t));
-		// hills, the farthest first
+		// hills, the farthest first. Rock as the painters of the south have it: it has grown like coral, one lobe before another, every lobe laid in by itself, pale along its head
+		// and deep where the next one stands before it, and gone over with the point of the brush
 		for (float k = 0.0; k < 3.5; k += 1.0) {
 			float s = bank * 7.0;
 			float h = crest(x, k, s);
-			float slope = (crest(x + 0.02, k, s) - h) / 0.02;
-			float d = (h - y) / sqrt(1.0 + slope * slope);      // metres under its edge
-			float in_ = clamp(d / px + 0.5, 0.0, 1.0);
-			float who = x * 0.030 + 0.55 * n1(x * 0.11 + k * 23.0 + bank * 5.0) + k * 0.29 + bank * 0.13;
-			vec3 hue = earth(who);
-						// (laid in bands, one inside the other, each paler than the one before it: so the painters of the south do rock)
-			float dd = d + 0.030 * (n2(vec2(x * 3.6, y * 5.0) + k * 9.0) - 0.5);
-			float bw = (0.050 + 0.030 * k) * (0.8 + 0.5 * n1(x * 0.6 + k * 3.0));
-			float st = floor(dd / bw);
-			float fr = dd / bw - st;
-			vec3 hc = mix(hue, mix(earth(who + 0.016 * st + 0.07 * h0(st + 3.0 * k)), vec3(0.62, 0.44, 0.30), 0.26), smoothstep(-0.6, 7.5, st + 0.45 * fr)) * (0.84 + 0.32 * h0(st + 13.0 * k + 5.0)) * mix(0.82, 1.14, brush);
-			hc = mix(hc, hue * 0.40, ln_((fr - 0.02) * bw, 0.0046, px) * 0.72 * step(0.5, st) * smoothstep(9.0, 4.0, st));
-			// the lobes' own shadows, brushed down from between them
-			float w2 = x * (1.25 + 0.42 * k) + 3.2 * n1(x * 0.55 + 9.0 * k + s);
-			float cleft = pow(1.0 - abs(sin(w2)), 5.0);
-			hc *= mix(1.0, 0.58, cleft * smoothstep(0.55, 0.02, d));
-			vec3 ink = hue * 0.22;
-			float l = ln_(d - 0.002, 0.0055, px);
-			l = max(l, 0.55 * ln_(d - 0.016 - 0.008 * n1(x * 6.0), 0.0028, px));
-			hc = mix(hc, ink, l * step(0.0, d + px));
+			if (y > h + 0.02) { continue; }
+			float at_ = h;
+			float tier = 0.0;
+			float phase = x * (1.25 + 0.42 * k) + 3.2 * n1(x * 0.55 + 9.0 * k + s);
+			for (float j = 1.0; j < 6.5; j += 1.0) {
+				float f = (3.1 + 0.5 * k) * (0.86 + 0.28 * h0(j + 5.0 * k + s));
+				float ph = x * f + j * 1.9 + 2.6 * n1(x * 0.8 + 11.0 * j + s + k);
+				float yj = h - j * (0.150 + 0.022 * k) - 0.10 * (n1(x * 0.9 + 3.0 * j + k) - 0.5) + 0.105 * pow(abs(sin(ph)), 0.58) + 0.030 * pow(abs(sin(ph * 2.7 + 1.0)), 0.7);
+				if (y < yj) { at_ = min(at_, yj); tier = j; phase = ph; }
+			}
+			float d = at_ - y;
+			float id = floor(phase / PI) + 17.0 * tier + 41.0 * k;
+			float side = abs(fract(phase / PI) - 0.5) * 2.0;      // (1 in the cleft between two of them)
+			float who = h0(id + bank * 9.0);
+			vec3 hue = earth(clamp(t + 0.012 * (who - 0.5) - 0.030 * (3.0 - k), 0.0, 1.0), smoothstep(0.30, 0.62, fract(who * 3.7 + 0.31 * k)));
+			hue *= mix(0.72, 1.24, h0(id + 3.0));
+			hue = mix(hue, vec3(0.135, 0.165, 0.200) * mix(1.0, 0.4, smoothstep(0.3, 0.6, t)), 0.42 * (1.0 - k / 3.0));      // (what is far off stands in smoke)
+			float low = smoothstep(0.0, 0.17 + 0.04 * k, d);
+			vec3 pale = mix(hue, vec3(0.56, 0.45, 0.32), 0.30 * (1.0 - smoothstep(0.35, 0.60, t)));
+			vec3 hc = mix(pale, hue * 0.24, pow(low, 0.75));
+			hc *= mix(1.0, 0.52, pow(side, 3.0) * smoothstep(0.0, 0.05, d));
+			hc *= mix(0.80, 1.16, brush) * mix(0.86, 1.10, n2(q * vec2(7.0, 9.0) + id));
+			float hair = n1((x + 0.10 * cos(phase) * d) * 260.0 + id * 3.0);      // (strokes, down from the head)
+			hc *= 1.0 - 0.42 * smoothstep(0.48, 0.80, hair) * smoothstep(0.004, 0.02, d) * (1.0 - smoothstep(0.05, 0.13, d)) * fine;
+			float thin = 0.0016 + 0.0036 * n1(x * 7.0 + id);
+			hc = mix(hc, hue * 0.14, clamp((thin - d) / px + 0.5, 0.0, 1.0) * 0.85);
+			hc = mix(hc, pale * 1.35 + 0.02, 0.40 * ln_(d - 0.013 - 0.006 * n1(x * 9.0 + id), 0.0024, px) * smoothstep(0.30, 0.60, n1(x * 4.0 + id)));
+			float in_ = clamp((h - y) / px + 0.5, 0.0, 1.0);
 			c = mix(c, hc * night, in_);
 			metal *= 1.0 - in_;
 		}
-		// the meadow, and in it tufts and flowers, set as one sets a table
+		// the meadow: a dark ground, as weavers have it, in swells one before the other, and sown with small things: blades, and on thin stalks dabs of white lead, of vermilion, of
+		// azurite and orpiment. What grows together stands together, and there are places where hardly anything does
 		float edge = 2.58 + 0.10 * (n1(x * 0.5 + bank) - 0.5) + 0.03 * sin(x * 2.2);
 		float mq = clamp(t * 7.0, 0.0, 6.999);
 		int mi = int(floor(mq));
 		vec3 grass = mix(hours[mi], hours[mi + 1], mq - float(mi));
-		vec3 g = grass * mix(0.80, 1.16, n2(q * vec2(1.1, 3.0) + 20.0)) * mix(0.90, 1.10, brush);
-		g = mix(g, g * 0.70, smoothstep(edge - 0.35, edge, y) * 0.6);
-		if (px < 0.02) {
-			vec2 cell = vec2(0.205, 0.155);
-			vec2 u = vec2(x, y) / cell;
-			u.x += 0.5 * mod(floor(u.y), 2.0);
-			vec2 id = floor(u) + bank * 400.0;
-			vec2 f = (u - floor(u) - 0.5 + (vec2(h1(id), h1(id + 9.0)) - 0.5) * 0.34) * cell;
-			float kind = h1(id + 31.0);
-			float leaves = 0.0;
-			for (float b = -2.0; b < 2.5; b += 1.0) {
-				float a = b * 0.42 + (kind - 0.5) * 0.3;
-				vec2 dir = vec2(sin(a), cos(a));
-				float along = dot(f + vec2(0.0, 0.048), dir);
-				float across = abs(dot(f + vec2(0.0, 0.048), vec2(dir.y, -dir.x)) - along * along * b * 1.1);
-				float wide = 0.0064 * (1.0 - smoothstep(0.014, 0.060, along)) * step(0.0, along);
-				leaves = max(leaves, clamp((wide - across) / px + 0.5, 0.0, 1.0) * step(0.0005, wide));
+		float swell = edge;
+		float sn = 0.0;
+		for (float j = 1.0; j < 6.5; j += 1.0) {
+			float yj = edge - 0.19 * j + 0.085 * sin(x * (0.62 + 0.13 * j) + 2.3 * j + bank) + 0.035 * sin(x * 2.1 + 5.0 * j);
+			if (y < yj) { swell = yj; sn = j; }
+		}
+		float under = swell - y;
+		vec3 g = grass * mix(1.42, 0.62, smoothstep(0.0, 0.20, under)) * mix(0.82, 1.14, n2(q * vec2(1.4, 3.6) + 20.0)) * mix(0.88, 1.10, brush);
+		g = mix(g, g * vec3(1.75, 0.92, 0.52), 0.60 * smoothstep(0.52, 0.80, fb(q * vec2(0.8, 1.7) + 3.0)));      // (copper green goes brown with the years)
+		g = mix(g, grass * 0.30, 0.75 * ln_(under - 0.002, 0.0044, px) * smoothstep(0.25, 0.55, n1(x * 2.6 + sn * 5.0)));
+		if (px < 0.012) {
+			float near_ = smoothstep(0.012, 0.006, px) * (1.0 - smoothstep(0.58, 0.74, t));
+			for (float l = 0.0; l < 2.5; l += 1.0) {      // blades
+				vec2 cell = vec2(0.026, 0.060) * (1.0 + 0.45 * l);
+				vec2 u = vec2(x, y) / cell + vec2(0.0, l * 0.37);
+				u.x += 0.5 * mod(floor(u.y), 2.0);
+				vec2 id = floor(u) + bank * 400.0 + l * 77.0;
+				vec2 f = fract(u);
+				float lean = (h1(id) - 0.5) * 0.55 * f.y * f.y;
+				float a = abs(f.x - 0.5 - lean) * cell.x;
+				float tip = 0.55 + 0.40 * h1(id + 7.0);
+				float on = clamp((0.0013 * (1.0 - f.y / tip) - a) / px + 0.5, 0.0, 1.0) * step(f.y, tip) * step(h1(id + 3.0), 0.35 + 0.6 * n2(q * 2.3 + 9.0));
+				g = mix(g, mix(grass * 0.36, grass * vec3(2.3, 2.5, 1.7) + vec3(0.016, 0.022, 0.004), f.y) , on * near_ * 0.72);
 			}
-			float has = step(0.16, h1(id + 71.0)) * fine * (1.0 - smoothstep(0.56, 0.72, t));
-			g = mix(g, mix(grass * vec3(1.9, 2.6, 1.7) + vec3(0.02, 0.05, 0.01), grass * vec3(0.34, 0.52, 0.40), smoothstep(0.30, 0.42, t)), leaves * has * 0.85);
-			vec2 fc = f - vec2((kind - 0.5) * 0.018, 0.022);
-			float r = length(fc);
-			float an = atan(fc.y, fc.x);
-			float petals = clamp((0.0165 * (0.72 + 0.28 * cos(an * 5.0 + kind * 9.0)) - r) / px + 0.5, 0.0, 1.0);
-			vec3 bloom = kind < 0.28 ? vec3(0.62, 0.060, 0.050) : (kind < 0.48 ? vec3(0.080, 0.120, 0.520) : (kind < 0.68 ? vec3(0.80, 0.74, 0.62) : (kind < 0.84 ? vec3(0.72, 0.30, 0.38) : vec3(0.74, 0.44, 0.060))));
-			g = mix(g, bloom, petals * has);
-			g = mix(g, gold, clamp((0.0042 - r) / px + 0.5, 0.0, 1.0) * has);
+			for (float l = 0.0; l < 1.5; l += 1.0) {      // and what blooms
+				vec2 cell = l < 0.5 ? vec2(0.094, 0.118) : vec2(0.061, 0.083);
+				vec2 u = vec2(x, y) / cell + l * vec2(0.31, 0.47);
+				u.x += 0.5 * mod(floor(u.y), 2.0);
+				vec2 id = floor(u) + bank * 400.0 + l * 131.0;
+				vec2 f = (fract(u) - vec2(0.5, 0.0) - vec2((h1(id) - 0.5) * 0.26, 0.05 + 0.10 * h1(id + 9.0))) * cell;
+				vec2 mid_ = floor(u) * cell;
+				float kin = fb(mid_ * vec2(1.5, 2.6) + bank * 13.0 + l * 5.0);      // (whose patch it is)
+				float has = step(h1(id + 71.0), 0.92 * smoothstep(0.34, 0.58, n2(mid_ * vec2(2.2, 3.4) + 50.0 + l * 7.0))) * near_;
+				if (has < 0.01) { continue; }
+				float tall = cell.y * (0.52 + 0.24 * h1(id + 5.0));
+				float bow = (h1(id + 15.0) - 0.5) * 0.030;
+				float v = clamp(f.y / tall, 0.0, 1.0);
+				float stalk = clamp((0.0010 - abs(f.x - bow * v * v)) / px + 0.5, 0.0, 1.0) * step(0.0, f.y) * step(f.y, tall);
+				g = mix(g, grass * vec3(1.7, 2.2, 1.4) + vec3(0.010, 0.016, 0.002), stalk * has * 0.85);
+				for (float e = -1.0; e < 1.5; e += 2.0) {      // (two leaves to a stalk)
+					vec2 z = f - vec2(bow * 0.05, tall * (0.20 + 0.14 * h1(id + 20.0 + e)));
+					vec2 dir = normalize(vec2(e, 0.75));
+					float along = dot(z, dir) / 0.024;
+					float wide = 0.0038 * sin(PI * clamp(along, 0.0, 1.0));
+					g = mix(g, grass * vec3(1.35, 1.8, 1.25) + vec3(0.004, 0.012, 0.004), clamp((wide - abs(dot(z, vec2(dir.y, -dir.x)))) / px + 0.5, 0.0, 1.0) * step(0.0005, wide) * has);
+				}
+				float kind = fract(kin * 7.3);
+				vec3 bloom = kind < 0.24 ? vec3(0.56, 0.060, 0.036) : (kind < 0.44 ? vec3(0.66, 0.60, 0.48) : (kind < 0.60 ? vec3(0.070, 0.110, 0.420) : (kind < 0.80 ? vec3(0.60, 0.330, 0.050) : vec3(0.42, 0.120, 0.200))));
+				bloom *= mix(0.66, 1.18, h1(id + 44.0));
+				float how = floor(fract(kin * 23.0) * 3.0);      // a star of dabs, a spike, an umbel
+				float many = how < 0.5 ? 5.0 : (how < 1.5 ? 7.0 : 6.0);
+				for (float m = 0.0; m < many; m += 1.0) {
+					float r1 = h1(id + 100.0 + m);
+					vec2 o;
+					float r = 0.0036;
+					if (how < 0.5) { float a = TAU * (m + 0.35 * r1) / many + r1; o = vec2(cos(a), sin(a) * 0.62) * 0.0066; r = 0.0040; }
+					else if (how < 1.5) { o = vec2((r1 - 0.5) * 0.0075, -m * 0.0052); r = 0.0021 + 0.0004 * m; }
+					else { float a = (m / (many - 1.0) - 0.5) * 2.2; o = vec2(sin(a) * 0.0165, cos(a) * 0.0105 - 0.004); r = 0.0025; }
+					vec2 z = f - vec2(bow, tall) - o;
+					float dab = clamp((r * (0.8 + 0.4 * r1) - length(z * vec2(1.0, 1.0 + 0.35 * r1))) / px + 0.5, 0.0, 1.0) * min(1.0, r / px);
+					g = mix(g, bloom * mix(0.62, 1.12, r1) * mix(0.7, 1.15, smoothstep(-r, r, z.y)), dab * has);
+				}
+				if (how < 0.5) { g = mix(g, gold, clamp((0.0021 - length(f - vec2(bow, tall))) / px + 0.5, 0.0, 1.0) * has); }
+			}
 		}
 		float land = clamp((edge - y) / px * 0.8 + 0.5, 0.0, 1.0);
 		vec3 shore = grass * 0.24;
@@ -221,22 +273,19 @@ void fragment() {
 		// silver, gone dark in its hollows, and the lines of the current: they part before whatever stands in it
 		float run = (dr < d2 || b2 < 0.001 ? (y - yr) / max(broad, 0.01) : (y - y2) / max(b2, 0.01));
 		float wide_ = max(dr < d2 || b2 < 0.001 ? broad : b2, 0.01);
-		float tiers = max(2.0, floor(wide_ / 0.022));      // (small waves in rows, each like a brow, each row half a wave on: white lead with the point of the brush)
-		float wr = run * tiers + 0.5 * n2(vec2(x * 1.1, 4.0));
-		float row = floor(wr);
-		float wx = (x + 0.35 * n1(x * 0.9 + row)) / (0.150 + 0.05 * h0(row + 60.0)) + 0.5 * row;
-		float fx = fract(wx) - 0.5;
-		float arc = 0.30 + 0.52 * sqrt(max(0.0, 1.0 - fx * fx * 4.4));
-		float each = wide_ / tiers;      // metres from row to row
-		float cur = ln_((fract(wr) - arc) * each, 0.0034, px) * smoothstep(0.46, 0.40, abs(fx)) * step(0.22, h1(vec2(floor(wx), row + 40.0)));
-		cur = max(cur, 0.8 * ln_((fract(wr) - arc + 0.24) * each, 0.0024, px) * smoothstep(0.30, 0.24, abs(fx)) * step(0.45, h1(vec2(floor(wx), row + 90.0))));
+		float tiers = max(3.0, wide_ / 0.0125);      // (the current: long lines with the point of the brush, that part and come together again)
+		float wr = run * tiers + 1.9 * (n2(vec2(x * 1.9, run * 1.6) + 40.0) - 0.5) + 0.8 * (n2(vec2(x * 5.0, run * 3.0) + 7.0) - 0.5);
+		float each = wide_ / tiers;      // metres from line to line
+		float cur = ln_((abs(fract(wr) - 0.5)) * each, 0.0017 + 0.0014 * n1(x * 5.0 + floor(wr) * 9.0), px) * smoothstep(0.34, 0.56, n1(x * 2.2 + floor(wr) * 13.0)) * (1.0 - smoothstep(0.80, 1.0, abs(run)));
 		float tarn = smoothstep(0.35, 0.85, fb(vec2(x * 1.4, y * 6.0) + 5.0));
 		float bared = smoothstep(0.50, 0.70, t);      // the leaf has a glaze of blue over it by day, and none where there is none
 		vec3 sv = silver * mix(1.0, 0.42, tarn) * mix(vec3(1.0), vec3(1.0, 0.86, 0.66), tarn);
-		vec3 blue = mix(vec3(0.115, 0.330, 0.450), vec3(0.040, 0.130, 0.330), smoothstep(0.1, 0.55, t)) * mix(1.12, 0.62, tarn) * mix(1.15, 0.80, smoothstep(0.2, 1.0, abs(run)));
-		sv = mix(blue, sv, bared);
-		sv = mix(sv, mix(vec3(0.72, 0.78, 0.76), vec3(0.035, 0.055, 0.090), bared), cur * 0.88);
-		float wm = mix(0.42, 0.88, bared) * (1.0 - cur * 0.8);
+		vec3 blue = mix(vec3(0.070, 0.215, 0.310), vec3(0.030, 0.090, 0.240), smoothstep(0.1, 0.55, t)) * mix(1.12, 0.55, tarn) * mix(0.90, 1.10, brush);
+		float hand = exp(-pow((run + 0.10 * (n1(x * 1.3) - 0.5)) / 0.52, 2.0)) * smoothstep(0.04, 0.10, t);      // (where thumbs and hands have gone along it, for as long as there has been a passage, the blue is off: spine/river)
+		hand = clamp(hand * 1.25 + 0.55 * (fb(vec2(x * 2.4, y * 13.0)) - 0.5), 0.0, 1.0);
+		sv = mix(blue, sv * mix(0.72, 1.0, hand), max(bared, smoothstep(0.30, 0.62, hand)));
+		sv = mix(sv, vec3(0.030, 0.050, 0.080), cur * mix(0.80, 0.55, hand));
+		float wm = mix(0.30, 0.88, max(bared, hand)) * (1.0 - cur * 0.8);
 		c = mix(c, sv, wet * (1.0 - sea));
 		metal = mix(metal, wm, wet * (1.0 - sea));
 		if (sea > 0.0) {
@@ -284,19 +333,25 @@ void fragment() {
 		c = mix(c, gold * mix(0.80, 1.10, n2(q * 9.0)), leaf);
 		metal = leaf * 0.88;
 	}
-	// it is old: the lime comes through in flakes, and along a sleeve's height it is thin; and at the dark end lamps have smoked under it since there were lamps
+	// it is old. Where the day comes in it has taken most of the colour in a hundred years, and left the line and the gold; further along paint has gone in scales, and under them is lime,
+	// and under the lime clay; at the height of a sleeve it is thin; and at the dark end lamps have smoked under it since there were lamps
+	float l_ = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	float gone_by = (1.0 - smoothstep(0.015, 0.26, t)) * mix(0.86, 0.55, smoothstep(0.02, 0.10, l_) * smoothstep(0.55, 0.20, l_)) * (1.0 - 0.75 * metal) * smoothstep(0.004, 0.040, l_);
+	gone_by *= mix(0.80, 1.08, n2(q * vec2(0.7, 1.1) + 90.0));
+	c = mix(c, vec3(0.50, 0.44, 0.35) * (0.50 + 1.15 * sqrt(l_)), gone_by);
+	c = mix(c, c * vec3(1.02, 0.94, 0.80), 0.55);      // (and over all of it lies what candles leave)
 	float flake = 0.60 * n2(q * 1.45 + 60.0) + 0.28 * n2(q * 5.1 + 8.0) + 0.12 * n2(q * 17.0 + 2.0);
 	flake = max(flake, 0.90 - 0.62 * length((vec2(x, y) - vec2(-26.62, 2.86)) * vec2(1.0, 1.25)) - 0.30 * n2(q * 6.0 + 3.0) - 0.10 * n2(q * 17.0) - (at.z > mid && mode == 0 ? 0.0 : 9.0));      // (over a certain house by the harbour steps: spine/town)
-	float hold = 0.754 + 0.044 * smoothstep(0.55, 0.85, t) + (mode == 1 ? 0.050 : 0.0);
-	float brim = 0.0035 + fwidth(flake) * 0.7;
-	float gone = smoothstep(hold - brim, hold + brim, flake) * 0.90;
-	float rim = smoothstep(hold - 0.016 - brim, hold - 0.008, flake) * (1.0 - smoothstep(hold - brim, hold + brim, flake)) * (1.0 - smoothstep(0.45, 0.80, t));      // (its broken edge is white)
-	float worn = mode == 0 ? smoothstep(rub.y + 0.28, rub.y - 0.10, y) * (0.20 + 0.80 * n2(q * vec2(1.3, 3.0) + 33.0)) * 0.30 : 0.0;
-	worn *= smoothstep(0.30, 0.62, n2(q * vec2(30.0, 44.0)) + worn);
-	float bare = clamp(gone + worn, 0.0, 1.0);
-	c = mix(c, lime * mix(vec3(1.0), vec3(0.16, 0.10, 0.085), smoothstep(0.40, 0.95, t)) * mix(0.80, 1.08, n2(q * 3.0)), bare);
-	c = mix(c, vec3(0.70, 0.66, 0.56), rim * 0.75);
-	metal *= (1.0 - bare) * (1.0 - rim);
+	float hold = 0.772 + 0.040 * smoothstep(0.55, 0.85, t) + (mode == 1 ? 0.044 : 0.0);
+	float gone = leafing(q + 0.010 * vec2(n2(q * 40.0), n2(q * 40.0 + 9.0)), 0.021, smoothstep(hold - 0.075, hold + 0.004, flake), px).x;
+	gone = max(gone, leafing(q + 5.0, 0.0072, 0.55 * smoothstep(hold - 0.13, hold - 0.02, flake), px).x * fine);
+	float clay = leafing(q + 11.0, 0.034, smoothstep(hold + 0.010, hold + 0.060, flake), px).x;
+	float worn = mode == 0 ? smoothstep(rub.y + 0.28, rub.y - 0.10, y) * (0.20 + 0.80 * n2(q * vec2(1.3, 3.0) + 33.0)) * 0.40 : 0.0;
+	worn *= smoothstep(0.42, 0.80, 0.5 * n2(q * vec2(9.0, 120.0)) + 0.5 * n2(q * vec2(60.0, 260.0)) + 0.8 * worn);      // (sleeves go along it, not across)
+	float bare = clamp(gone * 0.94 + worn, 0.0, 1.0);
+	vec3 under_ = mix(lime * mix(0.74, 1.04, n2(q * vec2(3.0, 5.0))), vec3(0.150, 0.092, 0.055) * mix(0.8, 1.2, n2(q * 30.0)), clay);
+	c = mix(c, under_ * mix(vec3(1.0), vec3(0.16, 0.10, 0.085), smoothstep(0.40, 0.95, t)), bare);
+	metal *= 1.0 - bare;
 	c *= mix(0.80, 1.10, lap);
 	ALBEDO = c;
 	METALLIC = metal;

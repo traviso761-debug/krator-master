@@ -34,13 +34,21 @@ float bend(float t, float id) {      // a road goes from side to side, less and 
 	float w = 14.5 * pow(t, 0.62) + id * 2.1;
 	return a * (sin(w) - sin(id * 2.1) * max(0.0, 1.0 - t * 7.0));
 }
-// gold is in grains: near by as fine as it was sprinkled, and from further off no finer than an eye can tell, and paler against the red the further off it is
+// a flake here and there, none quite in the middle of its place and no two of a size; the closer they lie the broader they are, until they touch
+float flakes(vec2 p, float a, float px, float d, float salt) {
+	vec2 q = p / a;
+	vec2 i = mod(floor(q) + salt, 4096.0);
+	vec3 h = h3(i + 5.0);
+	float r = mix(0.33, 0.74, d) * (0.84 + 0.32 * h.z);
+	float on = step(1.0 - d / clamp(3.14159 * r * r, 0.05, 1.0), h1(i));
+	float w = 0.05 + 0.6 * px / a;
+	return on * (1.0 - smoothstep(r - w, r + w, length(fract(q) - 0.5 - (h.xy - 0.5) * 0.36 * (1.0 - d))));
+}
+// gold is in grains: near by as fine as it was sprinkled, from further off no finer than an eye can tell, and from across the room a bloom on the lacquer
 float grains(vec2 p, float px, float d) {
-	float l = log2(max(0.0024, 1.6 * px) / 0.0024);
+	float l = log2(max(0.0024, 2.4 * px) / 0.0024);
 	float a = 0.0024 * exp2(floor(l));
-	float g0 = step(1.0 - d, h1(mod(floor(p / a), 4096.0)));
-	float g1 = step(1.0 - d, h1(mod(floor(p / (2.0 * a)) + 17.0, 4096.0)));
-	return mix(d, mix(g0, g1, fract(l)), mix(1.0, 0.24, smoothstep(0.0012, 0.0060, px)));
+	return mix(d, mix(flakes(p, a, px, d, 0.0), flakes(p, 2.0 * a, px, d, 17.0), fract(l)), mix(1.0, 0.07, smoothstep(0.0010, 0.0065, px)));
 }
 void fragment() {
 	float s = mod(UV.x + start, round_);

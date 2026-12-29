@@ -222,11 +222,11 @@ static func _fitted(k: Cd, h: float, r: float) -> String:
 			var a0 := one[i]
 			var a1 := one[(i + 1) % one.size()] + (TAU if i == one.size() - 1 else 0.0)
 			var gap := 0.0035 / r
-			var cols := PackedFloat32Array([a0 + gap, a0 + gap + 0.016 / r, a0 + gap + 0.055 / r])
+			var cols := PackedFloat32Array([a0 + gap, a0 + gap + 0.009 / r, a0 + gap + 0.030 / r])
 			var m := maxi(3, ceili((a1 - a0 - 0.12 / r) / 0.11))
 			for q in range(1, m):
 				cols.append(lerpf(a0 + 0.06 / r, a1 - 0.06 / r, float(q) / m))
-			cols.append_array([a1 - gap - 0.055 / r, a1 - gap - 0.016 / r, a1 - gap])
+			cols.append_array([a1 - gap - 0.030 / r, a1 - gap - 0.009 / r, a1 - gap])
 			for e in 2:      # (and where a line it touches takes a step)
 				for q: Array in steps[j + e]:
 					for d: float in [0.0, 0.045]:
@@ -234,7 +234,7 @@ static func _fitted(k: Cd, h: float, r: float) -> String:
 						if a > a0 + 0.07 / r and a < a1 - 0.07 / r:
 							cols.append(a)
 			cols.sort()
-			var belly := rng.randf_range(0.004, 0.013)
+			var belly := rng.randf_range(0.0015, 0.0045)
 			var rows: Array = []
 			for w in 7:
 				var row := PackedVector3Array()
@@ -243,10 +243,10 @@ static func _fitted(k: Cd, h: float, r: float) -> String:
 					var hi: float = line.call(j + 1, a)
 					lo += 0.0035
 					hi -= 0.0035
-					var y: float = [lo, lo + 0.016, lo + 0.055, (lo + hi) * 0.5, hi - 0.055, hi - 0.016, hi][w]
+					var y: float = [lo, lo + 0.009, lo + 0.030, (lo + hi) * 0.5, hi - 0.030, hi - 0.009, hi][w]
 					var off := minf(minf(y - lo, hi - y), minf(a - a0 - gap, a1 - gap - a) * r)
 					var d: float = at.call(y)
-					d += -0.021 * pow(1.0 - clampf(off / 0.05, 0.0, 1.0), 2.4) + belly * smoothstep(0.0, 0.22, off)
+					d += -0.014 * pow(1.0 - clampf(off / 0.028, 0.0, 1.0), 2.0) + belly * smoothstep(0.0, 0.22, off)
 					row.append(Vector3(cos(a) * d, y, sin(a) * d))
 				rows.append(row)
 			var key: String = ["cu.#57534c", "cu.#4b4a47", "cu.#645e52", "cu.#504c49"][rng.randi() % 4]
@@ -261,7 +261,9 @@ static func _fitted(k: Cd, h: float, r: float) -> String:
 	p.lathe("cu.#262422", PackedVector2Array([v2(r * 1.10 - 0.020, 0.0), v2(r * 0.86 - 0.020, top)]), 24)      # (what one sees in the joints)
 	# its head: three slabs of red stone, each a step wider
 	for q: Array in [[0.40, 0.0, 0.17], [0.52, 0.17, 0.36], [0.66, 0.36, 0.62]]:
-		p.prism("cu.#8a4636", Cd.cruci(q[0], q[0], 2, float(q[0]) * 0.17), top + float(q[1]), top + float(q[2]), {"bot": true})
+		p.prism("cu.#5b3a32", Cd.cruci(q[0], q[0], 2, float(q[0]) * 0.17), top + float(q[1]), top + float(q[2]), {"bot": true})
+	for q: Array in [[r * 1.10 + 0.24, 0.0, 0.12], [r * 1.10 + 0.12, 0.12, 0.26]]:      # and its foot: two of the same, the wider below
+		p.prism("cu.#5b3a32", Cd.cruci(q[0], q[0], 2, float(q[0]) * 0.17), q[1], q[2])
 	return NM
 
 
@@ -943,7 +945,7 @@ static func _lamps(z: Node3D) -> void:
 	var r := Rooms.rec(z, "talar.loggia")
 	var m := v2((float(r["b"].position.x) + float(r["b"].end.x)) * 0.5, (float(r["b"].position.y) + float(r["b"].end.y)) * 0.5)
 	for x: float in [-23.25, -15.75, -8.25, 0.0, 8.25, 15.75, 23.25]:
-		Sets.hung(z, r, "hoop", x - m.x, -2.25 - m.y, TOP - 0.12, 4.6, 5.0, 13.0, {"r": 1.15, "n": 18, "key": "bron", "role": {"role": "eve"}, "shadow": absf(x) < 9.0})
+		Sets.hung(z, r, "hoop", x - m.x, -2.25 - m.y, TOP - 0.12, 4.6, 5.0, 13.0, {"r": 1.15, "n": 18, "key": "bron", "role": {"role": "eve"}, "shadow": absf(x) < 9.0, "spec": 0.12})
 	for x: float in [-10.0, 10.0]:
 		z.omni(Vector3(x, 5.2, 1.0), WARM, 2.2, 11.0, {"role": "eve"})
 	for i in 3:      # the lamps behind the water

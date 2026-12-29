@@ -218,11 +218,11 @@ static func behind(z: Node3D, a: Vector2, b: Vector2, at: Vector2, y0: float, y1
 		var op := {"x": p.x - L * 0.5, "y": p.y, "w": q[5], "h": q[6], "head": q[7], "n": 24 if round_ else 8, "shut": true, "rev": "pt.bk", "deep": 0.46, "fill_d": 0.36, "fill": fill,
 			"orders": [[0.24 if not round_ else 0.10, -0.03, "pt.bk"], [0.06, 0.08, trim]]}
 		if fill.begins_with("gl."):
-			op["fill"] = fill + ".o"
+			op["fill"] = fill + (".e" if lit_early(p.x, p.y) else ".o")
 		elif fill == "thin" or fill == "thin.s":
 			op["fill"] = "thin.o"
 		elif fill.begins_with("ja."):
-			op["glow"] = "win"
+			op["glow"] = "win.e" if lit_early(p.x, p.y) else "win"
 		if not round_ and str(brow if brow is String else "wh") != "":
 			op["brow"] = brow if brow is String else (brow as Array)[out.size() % (brow as Array).size()]
 		op.merge((o.get("look", {}) as Dictionary).get(q[7], {}), true)
@@ -256,9 +256,14 @@ static func gap(x: float, y: float, w: float, h: float, deep := 0.5, rev := "lim
 	return {"x": x, "y": y, "w": w, "h": h, "head": "flat", "orders": [], "rev": rev, "deep": deep, "door": true, "shut": false, "sill": ""}
 
 
+## behind every third window or so somebody cannot see any more what is on the table, an hour before the others
+static func lit_early(x: float, y: float) -> bool:
+	return absi(hash(Vector2i(roundi(x * 4.0), roundi(y * 4.0)))) % 3 == 0
+
+
 ## a window of the house's kind: black frame, lattice, a lamp behind it at night
 static func window(x: float, y: float, w := 1.1, h := 1.7, o := {}) -> Dictionary:
-	var op := {"x": x, "y": y, "w": w, "h": h, "head": "trap", "orders": [[0.20, -0.03, "pt.bk"]], "rev": "pt.bk", "deep": 0.42, "fill": "ja.k", "fill_d": 0.16, "pic": false, "shut": true, "glow": "win", "brow": "wh"}
+	var op := {"x": x, "y": y, "w": w, "h": h, "head": "trap", "orders": [[0.20, -0.03, "pt.bk"]], "rev": "pt.bk", "deep": 0.42, "fill": "ja.k", "fill_d": 0.16, "pic": false, "shut": true, "glow": "win.e" if lit_early(x, y + w) else "win", "brow": "wh"}
 	op.merge(o, true)
 	return op
 

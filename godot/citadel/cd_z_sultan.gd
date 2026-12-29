@@ -735,11 +735,11 @@ static func _bed(z: Node3D) -> void:
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Rooms.p3(r, 0.2, 0.0, 0.2)))
 	k.put(Craft.barge(k, true), Transform3D.IDENTITY)
 	z.bed(Vector3(0, 0.90, -0.15), Vector3.BACK, {"state": true})
-	k.put(Parts.bowl_lamp(k, 0.12, 0.34, "al.r", "brass"), Transform3D(Basis.IDENTITY, Vector3(0, 2.50, 3.38)))
+	k.put(Parts.bowl_lamp(k, 0.12, 0.34, "al.r", "brass"), Transform3D(Basis.IDENTITY, Craft.HOOK))
 	k.sol_hull(PackedVector3Array([Vector3(-1.6, 0, -1.4), Vector3(1.6, 0, -1.4), Vector3(-1.6, 0, 1.4), Vector3(1.6, 0, 1.4), Vector3(0, 0, -2.9), Vector3(0, 0, 2.9), Vector3(-1.6, 1.0, -1.4), Vector3(1.6, 1.0, -1.4), Vector3(-1.6, 1.0, 1.4), Vector3(1.6, 1.0, 1.4), Vector3(0, 1.0, -2.9), Vector3(0, 1.0, 2.9)]))
-	var at: Vector3 = (k.xf as Transform3D) * Vector3(0, 2.30, 3.38)
+	var at: Vector3 = (k.xf as Transform3D) * (Craft.HOOK - Vector3(0, 0.20, 0))
 	k.pop()
-	z.omni(at, WARM, 1.7, 9.0, {"shadow": true, "gi": 1.4, "fog": 0.9, "name": "Prow"})
+	z.omni(at, WARM, 1.25, 9.0, {"shadow": true, "gi": 1.4, "fog": 0.9, "name": "Prow"})
 	z.omni(Rooms.p3(r, 0.7, 2.7, 0.2), WARM, 0.62, 4.6, {"role": "eve", "by": 0.0, "gi": 0.6, "fog": 0.5, "spec": 0.0})      # (what the gauze holds of it)
 	Bay.into(z)
 	# the dome's stars: bits of glass let into it, one for each he had learnt the name of as a boy
@@ -803,16 +803,18 @@ static func _wake(k: Cd, c: Vector3) -> void:
 		g += 0.125 + 0.0042 * j
 
 
-## what hangs over it: a hoop of silver on a cord from the dome's eye, and from the hoop, past a second one, muslin the colour of smoke down to the floor. It is
-## drawn back on the two long sides
+## what hangs over it: a hoop of silver on a cord from the dome's eye, and from the hoop, past a second one, muslin the colour of smoke down to the floor: two
+## falls, one round the prow, one round the stern. On the long sides each is caught up in a band of velvet, and a cord goes from there to a knob on the rail
 static func _mist(k: Cd, c: Vector3) -> void:
 	var y1 := 8.3
 	var y2 := 3.35
+	var tie := 1.36
+	const FAR := 0.90      # (where it is caught up, as an angle from the bed's length)
 	k.tube("silv", PackedVector3Array([c + Vector3(0, y1, 0), c + Vector3(0, 10.2, 0)]), 0.010, 6)
 	var hoop := func(rx: float, rz: float, y: float, r: float) -> void:
 		var q := PackedVector3Array()
-		for j in 65:
-			var a := TAU * j / 64.0
+		for j in 97:
+			var a := TAU * j / 96.0
 			q.append(c + Vector3(cos(a) * rx, y, sin(a) * rz))
 		k.tube("silv", q, r, 7)
 	hoop.call(0.30, 0.30, y1, 0.016)
@@ -820,25 +822,53 @@ static func _mist(k: Cd, c: Vector3) -> void:
 	for j in 4:      # (the second is carried by four cords)
 		var a := TAU * (j + 0.5) / 4.0
 		k.tube("silv", PackedVector3Array([c + Vector3(cos(a) * 0.30, y1, sin(a) * 0.30), c + Vector3(cos(a) * 3.30, y2, sin(a) * 1.86)]), 0.004, 5)
-	for s: float in [-1.0, 1.0]:      # two falls, one round the prow, one round the stern
+	for s: float in [1.0, -1.0]:
 		var mid := 0.0 if s > 0.0 else PI
-		Parts.cloth(k, "gauz.sm", 9.0, 9.2, 120, 26, func(u: float, v: float) -> Vector3:
+		Parts.cloth(k, "gauz.sm", 9.0, 9.2, 336, 38, func(u: float, v: float) -> Vector3:
 			var w := u * 2.0 - 1.0
-			var low := smoothstep(0.50, 0.60, v)
-			var open := lerpf(1.52, 1.52 - 0.72 * sin(PI * clampf((v - 0.52) / 0.62, 0.0, 1.0)), low)      # (how far round it reaches: drawn in where it is tied)
-			var a := mid + w * open
-			var fold := sin(w * 58.0 + 2.0 * sin(w * 9.0)) * lerpf(0.012, 0.050, low) + 0.05 * low * sin(w * 13.0)
-			if v < 0.54:      # from the one hoop to the other, hanging through a little
-				var t := v / 0.54
-				var sag := 0.55 * sin(PI * t) * (0.6 + 0.4 * t)
-				return c + Vector3(cos(a) * (lerpf(0.30, 3.32, t) + fold), lerpf(y1, y2, t) - sag, sin(a) * (lerpf(0.30, 1.88, t) + fold))
-			var t := (v - 0.54) / 0.46
-			return c + Vector3(cos(a) * (3.32 + fold * (0.4 + t)), lerpf(y2, 0.015, t), sin(a) * (1.88 + fold * (0.4 + t))), true, true)
-		for e: float in [-1.0, 1.0]:      # where it is tied, a cord with a tassel
-			var a := mid + e * (1.52 - 0.72)
-			var p := c + Vector3(cos(a) * 3.34, 1.42, sin(a) * 1.90)
-			k.tube("silv", PackedVector3Array([p + Vector3(0, 0.02, 0.10), p + Vector3(0, -0.03, 0), p + Vector3(0, 0.02, -0.10)]), 0.012, 6)
-			Parts.tassel(k, "vt.nv", p + Vector3(0, -0.02, 0), 1.1)
+			var aw := absf(w)
+			var ps := w * 126.0 + 4.0 * sin(w * 7.0 + s) + 1.6 * sin(w * 19.0)      # (forty folds to a fall, no two of a width)
+			if v < 0.46:      # from the one hoop to the other, hanging through a little
+				var t := v / 0.46
+				var sag := 0.42 * sin(PI * t) * (0.5 + 0.5 * t)
+				var a := mid + w * 1.545
+				var r := lerpf(0.010, 0.030, t) * sin(ps)
+				return c + Vector3(cos(a) * (lerpf(0.30, 3.32, t) + r), lerpf(y1, y2, t) - sag, sin(a) * (lerpf(0.30, 1.88, t) + r))
+			var t := (v - 0.46) / 0.54
+			var y := lerpf(y2, 0.012, t)
+			var g := pow(clampf((y2 - y) / (y2 - tie), 0.0, 1.0), 2.0)      # how much the band has to say here
+			var down := smoothstep(0.0, 1.0, clampf((tie - y) / tie, 0.0, 1.0))
+			var h := clampf((aw - 0.36) / 0.30, 0.0, 1.0)      # what is in it, and what is drawn toward it
+			var caught := aw * 1.545
+			if aw > 0.36:
+				var x0 := 0.36 * 1.545
+				caught = x0 + 1.545 * 0.30 * (h * h * h - 2.0 * h * h + h) + (FAR - x0) * (3.0 * h * h - 2.0 * h * h * h)
+			caught += maxf(0.0, aw - 0.36) * 0.16 * down
+			var a := mid + signf(w) * lerpf(aw * 1.545, caught, g)
+			var held := g * smoothstep(0.0, 1.0, h)
+			var loop := (0.034 + 0.034 * absf(sin(ps * 0.31 + 1.0))) * (1.0 + 1.1 * down)
+			var out := sin(ps) * lerpf(lerpf(0.030, 0.052, t), loop, held)
+			var along := cos(ps) * loop * held
+			var way := lerpf(1.0, 0.955, held)
+			var e := Vector3(cos(a), 0, sin(a) * 0.62).normalized()
+			return c + Vector3(cos(a) * 3.32 * way, y, sin(a) * 1.88 * way) + e * out + Vector3(-e.z, 0, e.x) * along, true, true)
+		for e: float in [-1.0, 1.0]:
+			var a := mid + e * FAR
+			var p := c + Vector3(cos(a) * 3.32 * 0.955, tie, sin(a) * 1.88 * 0.955)
+			k.push(Transform3D(Basis(Vector3.RIGHT, 0.10 * e) * Basis(Vector3.BACK, 0.12 * s), p))
+			k.lathe("vt.nv", PackedVector2Array([v2(0.066, -0.040), v2(0.080, -0.034), v2(0.084, 0.0), v2(0.080, 0.034), v2(0.066, 0.040)]), 22)
+			for y: float in [-0.037, 0.037]:
+				k.lathe("silv", PackedVector2Array([v2(0.073, y - 0.005), v2(0.081, y), v2(0.073, y + 0.005)]), 22)
+			k.pop()
+			var rail := c + Vector3(s * 2.15, 1.088 if s > 0.0 else 0.913, e * 1.051)
+			var from := p + (rail - p) * Vector3(1, 0, 1).normalized() * 0.10
+			var cord := PackedVector3Array()
+			for j in 9:
+				var t := j / 8.0
+				cord.append(from.lerp(rail + Vector3(0, 0.040, 0), t) - Vector3(0, 0.045 * sin(PI * t), 0))
+			k.tube("silv", cord, 0.0055, 6)
+			k.ball("gilt.2", rail + Vector3(0, 0.040, 0), 0.026, 10, 1.0)
+			Parts.tassel(k, "vt.nv", p + Vector3(0, -0.045, e * 0.080), 1.2)
 
 
 # ------------------------------------------------------------------ the plain room

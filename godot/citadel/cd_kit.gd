@@ -1201,6 +1201,9 @@ func column(kind: String, h: float, r: float, o := {}) -> String:
 				var g0 := lerpf(r * 0.80, cap, pow(float(t) / tiers, 1.3))
 				var g1 := lerpf(r * 0.80, cap, pow(float(t + 1) / tiers, 1.3))
 				var y := h - ch + ch * 0.86 * t / tiers
+				var core := str(o.get("core", (o.get("cells", [key]) as Array).back()))      # (what they stand against: without it one looked in between two of them, and through the capital)
+				p.prism(core, ring(8, g0 * 0.985 / cos(PI / 8), Vector2.ZERO, PI / 8), y - 0.002, y + ch * 0.86 / tiers, {"top": false})
+				p.band(core, ring(8, g1 / cos(PI / 8), Vector2.ZERO, PI / 8), ring(8, g0 * 0.97 / cos(PI / 8), Vector2.ZERO, PI / 8), y + ch * 0.86 / tiers - 0.002, false)
 				var cell := _cell_out(str((o.get("cells", [key]) as Array)[t % (o.get("cells", [key]) as Array).size()]), gold)
 				for q in 8:
 					var a := TAU * q / 8

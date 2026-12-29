@@ -1016,7 +1016,7 @@ func _clock() -> void:
 	# at night, when nobody is singing, the water wheel fills the bellows of the temple by turns, and then the whole place breathes
 	if (h > 22.0 or h < 4.6) and float(_busy.get("breath", 0.0)) < _t:
 		_busy["breath"] = _t + 7.5
-		strike("breath", (frames["temple"] as Transform3D) * Vector3(10.4, 1.4, 22.8), 20.0, 0.5)
+		strike("breath", (frames["temple"] as Transform3D) * Vector3(8.6, 1.2, 24.4), 20.0, 0.5)
 	# the three bellows under the great court: for a minute the leather fills and creaks, and then they are let go, one after the other, for as long as the fountain stands
 	if frames.has("court") and float(_busy.get("lung", 0.0)) < _t:
 		var up := _siphon() > 0.3

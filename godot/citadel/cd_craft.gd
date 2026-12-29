@@ -12,7 +12,8 @@ static func v2(x: float, y: float) -> Vector2:
 
 
 # ------------------------------------------------------------------ clothes
-## a robe hung by its collar at the origin, its shoulders along x, falling to -h: a coat to the ankle, wide sleeves, a band of trim down the front and at the hem
+## a robe hung on a peg by the loop of its collar, which is at the origin; it looks to +z and falls to -h. Nobody is in it: the shoulders give way, the cloth falls together into long folds,
+## the sleeves hang down close beside it and are not quite alike, and in front, where the one side lies over the other, it opens lower down upon its lining (`trim`, which also binds its edges)
 static func robe(k: Cd, key: String, trim := "br.gold", h := 1.42) -> String:
 	var nm := "robe_%s_%s_%d" % [key, trim, roundi(h * 100)]
 	if k.has_part(nm):
@@ -21,37 +22,90 @@ static func robe(k: Cd, key: String, trim := "br.gold", h := 1.42) -> String:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key)
 	var ph := rng.randf() * TAU
-	var at := func(t: float, a: float, grow: float) -> Vector3:
-		var half := lerpf(0.185, 0.30, pow(t, 0.8)) if t > 0.0 else 0.07
-		var dep := lerpf(0.045, 0.095, t) if t > 0.0 else 0.035
-		var f := 1.0 + t * (0.14 * sin(a * 7.0 + ph) + 0.07 * sin(a * 12.0 + ph * 2.0))
-		return Vector3(cos(a) * (half * f + grow), -0.055 - (h - 0.055) * t if t > 0.0 else 0.0, sin(a) * (dep * (1.0 + 0.9 * t * sin(a * 7.0 + ph)) + grow))
-	var rows: Array = []
-	for j in 11:
+	var n1 := 6.0 + rng.randi() % 3
+	var lie := -1.0 if rng.randf() < 0.5 else 1.0      # which side lies over
+	const WIDE := [[0.0, 0.056, 0.040], [0.030, 0.070, 0.048], [0.065, 0.104, 0.056], [0.110, 0.146, 0.064], [0.18, 0.166, 0.070], [0.35, 0.170, 0.080], [0.60, 0.186, 0.092], [1.0, 0.222, 0.110]]      # [how far down, half as wide, half as deep]
+	var size := func(t: float) -> Vector2:
+		for i in WIDE.size() - 1:
+			if t <= float(WIDE[i + 1][0]):
+				var f := smoothstep(float(WIDE[i][0]), float(WIDE[i + 1][0]), t) * 0.35 + 0.65 * (t - float(WIDE[i][0])) / (float(WIDE[i + 1][0]) - float(WIDE[i][0]))
+				return Vector2(lerpf(WIDE[i][1], WIDE[i + 1][1], f), lerpf(WIDE[i][2], WIDE[i + 1][2], f))
+		return Vector2(WIDE[-1][1], WIDE[-1][2])
+	# u: 0..1 round it, from the front edge that lies under to the one that lies over
+	var at := func(t: float, u: float, grow: float) -> Vector3:
+		var gap := 0.08 + 0.34 * smoothstep(0.50, 1.0, t) * (0.8 + 0.4 * sin(ph))      # (so far apart the two edges are)
+		var over := 0.34 * (1.0 - smoothstep(0.05, 0.62, t))      # (and so far the one goes past the other, on the breast)
+		var a := PI * 0.5 + lie * (0.22 + lerpf(gap * 0.5 - over * 0.3, TAU - gap * 0.5 + over, u))
+		var q: Vector2 = size.call(t)
+		var deep := 0.045 + 0.300 * smoothstep(0.04, 0.70, t)
+		var w := a + 0.16 * sin(t * 3.1 + ph)
+		var s1 := sin(w * n1 + ph)
+		var f := 1.0 + deep * (0.60 * (1.0 - 2.0 * pow(0.5 - 0.5 * s1, 0.62)) + 0.24 * sin(w * (n1 * 2.0 - 3.0) + ph * 2.0) + 0.16 * sin(w * 3.0 + ph * 0.7)) - deep * 0.18
+		var g := grow + 0.010 * smoothstep(0.80, 1.0, u) * (1.0 - smoothstep(0.5, 0.9, t))
+		return Vector3(cos(a) * (q.x * f + g) + 0.014 * t * sin(ph + t * 2.4), -h * t + (0.017 * sin(a * 2.0 + ph) + 0.008 * sin(a * 5.0)) * smoothstep(0.7, 1.0, t) + 0.018 * (1.0 - smoothstep(0.0, 0.05, t)) * absf(cos(a)),
+			sin(a) * (q.y * (1.0 + (f - 1.0) * 2.1) + g))
+	var T: Array = [0.0, 0.018, 0.038, 0.058, 0.080, 0.105, 0.135, 0.175, 0.225, 0.29, 0.36, 0.44, 0.52, 0.60, 0.68, 0.76, 0.84, 0.92, 1.0]
+	var skin := func(who: String, u0: float, u1: float, n: int, grow: float, sg: float, t0: float, t1: float) -> void:
+		var rows: Array = []
+		for j in T.size():
+			if float(T[j]) < t0 - 1e-4 or float(T[j]) > t1 + 1e-4:
+				continue
+			var row := PackedVector3Array()
+			for i in n + 1:
+				row.append(at.call(T[j], lerpf(u0, u1, float(i) / n), grow))
+			rows.append(row)
+		p.sheet(who, rows, false, sg)
+	skin.call(key, 0.0, 1.0, 60, 0.0, lie, 0.0, 1.0)
+	skin.call(trim, 0.0, 0.30, 18, -0.0035, -lie, 0.0, 1.0)      # (its lining, as much of it as one sees)
+	skin.call(trim, 0.70, 1.0, 18, -0.0035, -lie, 0.0, 1.0)
+	skin.call(key, 0.28, 0.72, 20, -0.0035, -lie, 0.30, 1.0)
+	for e: float in [0.0, 1.0]:      # bound along both edges,
+		var l := PackedVector3Array()
+		for t: float in T:
+			l.append(at.call(t, e, -0.0015))
+		p.tube(trim, l, 0.0052, 6)
+	var hem := PackedVector3Array()      # and round the foot
+	for i in 61:
+		hem.append(at.call(1.0, i / 60.0, -0.0015))
+	p.tube(trim, hem, 0.0052, 6)
+	var neck: Array = []      # the collar, folded down over itself
+	for q: Array in [[0.004, 0.018], [0.013, 0.034], [0.022, 0.028], [0.030, 0.004], [0.031, -0.026]]:
 		var row := PackedVector3Array()
 		for i in 33:
-			row.append(at.call((j - 1) / 9.0 if j > 0 else -1.0, TAU * (i % 32) / 32.0, 0.0))
-		rows.append(row)
-	p.sheet(key, rows, true, 1.0, true)
-	var hem: Array = []
-	for t: float in [0.945, 0.972, 1.0]:
-		var row := PackedVector3Array()
-		for i in 33:
-			row.append(at.call(t, TAU * (i % 32) / 32.0, 0.005))
-		hem.append(row)
-	p.sheet(trim, hem, true, 1.0)
-	var band: Array = []
-	for j in 12:
-		var row := PackedVector3Array()
-		for i in 4:
-			row.append(at.call(maxf(0.001, j / 11.0), PI * 0.5 - 0.16 + 0.32 * i / 3.0, 0.007))
-		band.append(row)
-	p.sheet(trim, band, false, 1.0)
+			var a := PI * 0.5 + TAU * (0.085 + 0.83 * i / 32.0)
+			row.append(Vector3(cos(a) * (0.056 + float(q[0])), float(q[1]) + 0.020 * absf(cos(a)) - 0.030 * smoothstep(0.72, 1.0, sin(a)), sin(a) * (0.040 + float(q[0]))))
+		neck.append(row)
+	p.sheet(trim, neck, false, -1.0, true)
+	p.tube(trim, PackedVector3Array([Vector3(-0.020, 0.020, -0.046), Vector3(-0.012, 0.052, -0.030), Vector3(0.0, 0.060, -0.022), Vector3(0.012, 0.052, -0.030), Vector3(0.020, 0.020, -0.046)]), 0.0034, 6)
+	var long := minf(0.62, h * 0.58)
 	for s: float in [-1.0, 1.0]:
-		p.push(Transform3D(Basis.from_scale(Vector3(1, 1, 0.42)), Vector3.ZERO))
-		p.tube(key, PackedVector3Array([Vector3(s * 0.12, -0.075, 0), Vector3(s * 0.21, -0.13, 0), Vector3(s * 0.29, -0.31, 0.02), Vector3(s * 0.335, -0.52, 0.03), Vector3(s * 0.35, -0.70, 0.04)]), [0.055, 0.082, 0.10, 0.125, 0.15], 12, true)
-		p.tube(trim, PackedVector3Array([Vector3(s * 0.348, -0.655, 0.036), Vector3(s * 0.351, -0.705, 0.041)]), [0.148, 0.156], 12)
-		p.pop()
+		var q0 := rng.randf() * TAU
+		var way := PackedVector3Array()
+		var m := 15
+		for j in m:
+			var t := j / float(m - 1)
+			way.append(Vector3(s * lerpf(0.082, 0.186, smoothstep(0.0, 0.30, t)) + s * 0.007 * sin(t * 5.0 + q0), -h * 0.062 - long * t, 0.010 + 0.040 * t + 0.010 * sin(t * 6.0 + q0)))
+		var rows: Array = []
+		for j in m:
+			var t := j / float(m - 1)
+			var r := lerpf(0.020, 0.056, sqrt(smoothstep(0.0, 0.26, t))) - 0.006 * smoothstep(0.35, 0.62, t) + 0.011 * smoothstep(0.72, 1.0, t)
+			var bent := exp(-pow((t - 0.50) / 0.10, 2.0))      # (the elbow is still in it)
+			var row := PackedVector3Array()
+			for i in 17:
+				var a := TAU * i / 16.0
+				var f := 1.0 + 0.17 * sin(a * 3.0 + q0 + t * 2.0) * smoothstep(0.05, 0.4, t) + 0.12 * sin(a * 5.0 + q0 * 2.0 - t * 2.0) * smoothstep(0.1, 0.5, t) - 0.20 * bent * maxf(0.0, sin(a + q0 * 0.2)) + 0.05 * sin(t * 40.0 + q0) * bent
+				row.append(way[j] + Vector3(cos(a) * r * f, 0.012 * sin(a * 2.0 + q0) * t - cos(a) * s * 0.030 * (1.0 - smoothstep(0.0, 0.30, t)), sin(a) * r * 0.74 * f))
+			rows.append(row)
+		p.sheet(key, rows, true, 1.0)
+		var inner: Array = []
+		for j in [m - 1, m - 3]:
+			var row := PackedVector3Array()
+			for i in 17:
+				var c: Vector3 = way[j]
+				row.append(c + ((rows[j] as PackedVector3Array)[i] - c) * 0.93)
+			inner.append(row)
+		p.sheet(trim, inner, true, 1.0)
+		p.tube(trim, rows[m - 1], 0.0050, 6)
 	return nm
 
 
@@ -239,6 +293,9 @@ static func die(k: Cd, s: float, glow := "g.dice", worn := 0.07) -> String:
 
 
 # ------------------------------------------------------------------ the bed
+const HOOK := Vector3(0, 2.281, 2.198)      # where a lantern hangs, under the prow's curl
+
+
 ## THE BARGE: a bed 5.6 m from stem to stern (z: the prow at +z) and 3.2 across, lacquered midnight, planked in gilt, a mast at its head and one great sail let down
 ## behind the pillows and blown forward over them; a lantern at the prow. It draws no water: it lies in two waves of white marble.
 ## `bed`: the Sultan's: black lacquer and old gold, no mast; it lies in two cradles of black stone (cd_z_sultan.gd hangs a mist of gauze over it)
@@ -289,17 +346,36 @@ static func barge(k: Cd, bed := false) -> String:
 		for j in 57:
 			var u := -0.84 + 1.68 * j / 56.0
 			p.ball("gilt.2", at.call(u, s * 0.945, 0.004), 0.013, 8)
-	# stem and stern: the one runs up into a scroll with the lantern's hook in it, the other into a smaller one
-	for q: Array in [[1.0, 1.0], [-1.0, 0.62]]:
-		var e := Vector3(0, top.call(q[0]), float(q[0]) * L * 0.5)
-		var f: float = q[1]
-		var pts := PackedVector3Array([e + Vector3(0, -0.35 * f, -float(q[0]) * 0.18 * f), e])
-		for j in 26:
-			var t := j / 25.0
-			var a := -0.35 + t * TAU * 1.22
-			var r := lerpf(0.40, 0.07, t) * f
-			pts.append(e + Vector3(0, 0.62 * f + sin(a - PI * 0.5) * r * 1.05, float(q[0]) * (0.16 * f + cos(a - PI * 0.5) * r)))
-		p.tube("gilt.2", pts, _taper(pts.size(), 0.050 * f, 0.014), 10, true)
+	# stem and stern: a horn of gilt wood, cut like a twisted bundle of reeds, comes up along the keel, stands a way over the rail and rolls itself up; the one before is the bigger
+	for q: Array in [[1.0, 2.55, 2.30, 0.070, 1.0], [-1.0, 1.80, 1.60, 0.050, 0.76]]:
+		var d: float = q[0]
+		var l := PackedVector2Array()      # (away from the middle, up)
+		var rad := PackedFloat32Array()
+		for j in 10:
+			var u := lerpf(0.70, 0.985, j / 9.0)
+			l.append(v2(u * L * 0.5, float(keel.call(u)) - 0.004))
+			rad.append(lerpf(0.016, 0.052, j / 9.0) * float(q[4]))
+		var y0: float = keel.call(1.0)
+		var y1: float = top.call(d)
+		for j in 9:
+			var s := j / 8.0
+			l.append(v2(L * 0.5 + 0.014 + 0.05 * s * s, lerpf(y0 + 0.03, y1 + 0.02, s)))
+			rad.append(lerpf(0.056, 0.094, s) * float(q[4]))
+		var h := PI * 0.5 - 0.115
+		var n := 78
+		for j in n:
+			var s := (j + 0.5) / n
+			h += float(q[1]) / n / (float(q[2]) * pow(float(q[3]) / float(q[2]), s))
+			l.append(l[-1] + v2(cos(h), sin(h)) * float(q[1]) / n)
+			rad.append((0.076 * pow(1.0 - s, 0.85) + 0.018) * float(q[4]))
+		_reeds(p, "gilt.2", l, rad, d)
+		var e: Vector2 = l[-1]
+		p.ball("gilt.2", Vector3(0, e.y, d * e.x), 0.030 * float(q[4]), 12, 1.0)
+		for j: int in [18, 20, 40, 42, 58, 59]:      # what binds them
+			var o := (l[j + 1] - l[j - 1]).normalized()
+			p.push(Transform3D(Basis(Vector3.RIGHT * d, Vector3(0, o.y, d * o.x), Vector3.RIGHT.cross(Vector3(0, o.y, d * o.x)) * d), Vector3(0, l[j].y, d * l[j].x)))
+			p.lathe("bron.d", PackedVector2Array([v2(rad[j] * 0.94, -0.016), v2(rad[j] * 1.04, -0.012), v2(rad[j] * 1.09, 0.0), v2(rad[j] * 1.04, 0.012), v2(rad[j] * 0.94, 0.016)]), 26)
+			p.pop()
 	# deck, mattress, coverlet, pillows (the head is astern)
 	var plan := func(lo: float, hi: float, in_: float) -> PackedVector2Array:
 		var a := PackedVector2Array()
@@ -339,8 +415,11 @@ static func barge(k: Cd, bed := false) -> String:
 				var e: Vector3 = at.call(u, s, 0.0)
 				p.tube("rope", PackedVector3Array([Vector3(0, 5.30, zm), e]), 0.007, 5)
 			p.tube("rope", PackedVector3Array([Vector3(s * 1.33, 1.10, zm + 0.42), at.call(-0.66, s, 0.0)]), 0.008, 5)
-	# the lantern's arm
-	p.tube("brass", PackedVector3Array([Vector3(0, 2.42, 2.95), Vector3(0, 2.62, 3.16), Vector3(0, 2.60, 3.36), Vector3(0, 2.50, 3.38)]), 0.012, 7, true)
+	# the lantern's ring, where the stem in rolling up comes lowest
+	var ring := PackedVector3Array()
+	for j in 13:
+		ring.append(HOOK + Vector3(0.026 * sin(TAU * j / 12.0), 0.022 + 0.026 * cos(TAU * j / 12.0), 0.0))
+	p.tube("brass", ring, 0.0042, 6)
 	if bed:      # two cradles of black stone, cut to the hull
 		for q: float in [-1.32, 1.32]:
 			var u := q / (L * 0.5)
@@ -358,6 +437,24 @@ static func barge(k: Cd, bed := false) -> String:
 			p.pop()
 			p.pop()
 	return nm
+
+
+## a horn along a line that lies in the boat's own upright plane (out, up; d: which way out is), cut like seven reeds laid together and twisted
+static func _reeds(p: Cd, key: String, l: PackedVector2Array, rad: PackedFloat32Array, d: float) -> void:
+	var rows: Array = []
+	var s := 0.0
+	for j in l.size():
+		var o := (l[mini(j + 1, l.size() - 1)] - l[maxi(j - 1, 0)]).normalized()
+		if j > 0:
+			s += (l[j] - l[j - 1]).length()
+		var up := Vector3(0, o.x, -d * o.y)      # (square to the line, in the plane)
+		var row := PackedVector3Array()
+		for i in 43:
+			var a := TAU * i / 42.0
+			var r := rad[j] * (0.84 + 0.16 * pow(absf(cos(3.5 * (a + s * 1.15))), 0.75))
+			row.append(Vector3(0, l[j].y, d * l[j].x) + (Vector3.RIGHT * cos(a) + up * sin(a)) * r)
+		rows.append(row)
+	p.sheet(key, rows, false, d)
 
 
 static func _taper(n: int, a: float, b: float) -> Array:

@@ -9,7 +9,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 
-TILE = {'star': 1.6, 'rose': 1.6, 'scale': 1.6, 'vine': 1.6, 'moon': 1.6, 'deep': 2.4}
+TILE = {'star': 1.6, 'rose': 1.6, 'scale': 2.4, 'vine': 1.6, 'moon': 1.6, 'deep': 2.4}
 # what the river brings down: quartz, slate, jasper, ochre, serpentine, sodalite, rose, grey, and the green-blue copper rock
 STONE = {'w': 'd9cfba', 'k': '2a2d30', 'r': '86402f', 'o': 'ad8142', 'g': '4b6d56', 'b': '3b587d', 'p': 'b07c6c', 's': '747a7b', 't': '4c8182'}
 LINE = .5333                               # how wide the running border is (vine): three to a picture
@@ -123,25 +123,38 @@ def rose(u, v):
     return key, ang
 
 
-def scale(u, v):
-    """fans one over another, as a fish has its scales: the river's own three colours, row by row, and a rim of quartz to each"""
-    m = 4
+def _fans(u, v):
+    """which fan lies uppermost there: how far out from its foot (0..1), which way, and its row"""
+    m = 3
     R = .5 / m
     rows = 4 * m
-    key = np.full(u.shape, 's', dtype='<U1')
-    ang = np.zeros(u.shape)
-    done = np.zeros(u.shape, bool)
+    out, way, which = np.full(u.shape, 9.0), np.zeros(u.shape), np.zeros(u.shape, int)
     for row in range(rows + 4, -5, -1):       # (from the nearest row back)
         x = near(u, (row % 2) * R, 2 * R)
         y = v - row / rows
-        c = np.hypot(x, y)
-        inn = ~done & (c < R)
-        body = 'btgtbtst'[row % 8]
-        t = c / R
-        key[inn] = np.where(t > .86, 'w', np.where((t > .50) & (t < .62), 'k', body))[inn]
-        ang[inn] = (np.arctan2(y, x) + np.pi / 2)[inn]
-        done |= inn
-    return key, ang
+        c = np.hypot(x, y) / R
+        inn = (out > 8) & (c < 1)
+        out[inn], way[inn], which[inn] = c[inn], np.arctan2(y, x)[inn], row % rows
+    return out, way, which
+
+
+def scale(u, v):
+    """fans one over another, as a fish has its scales: the river's own three colours, row by row, the pebbles set on edge along the ribs, and a rim of cut stone to each (rim())"""
+    t, way, row = _fans(u, v)
+    body = np.array(list('btgtbt'))[row % 6]
+    heart = np.array(list('tgtsts'))[row % 6]
+    return np.where(t < .40, heart, body).astype('<U1'), way
+
+
+def rim(u, v, tile, g):
+    """the rims are no pebbles: strips of quartz as broad as two fingers, sawn round, a hand long; and where they are, which piece, how near to a joint"""
+    t, way, row = _fans(u, v)
+    R = tile / 6
+    on = np.clip((t - (1 - .034 / R)) * R / .0022, 0, 1) * (t < 8)
+    s = way * 5 / np.pi * 1.7 + row * .37
+    piece = (np.floor(s).astype(int) * 7 + row * 31) % 97
+    joint = np.minimum(s - np.floor(s), 1 - (s - np.floor(s))) * np.pi / 8.5 * R
+    return on, g.normal(0, .10, 97)[piece], np.clip(joint / .0035, 0, 1)
 
 
 def moon(u, v):
@@ -184,7 +197,7 @@ def make(name, px=1024, at=None):
     tile = TILE[name]
     g = np.random.default_rng(sum(map(ord, name)) + 7)
     # where they lie: rows, shaken, then pushed apart
-    a = .0215                                   # from one to the next (m)
+    a = .0330 if name == 'scale' else .0215      # from one to the next (m)
     n = int(round(tile / a))
     m = int(round(tile / (a * .866) / 2)) * 2
     gx, gy = np.meshgrid(np.arange(n), np.arange(m))
@@ -211,6 +224,8 @@ def make(name, px=1024, at=None):
     col[odd] = (col[odd] * .35 + .65 * np.stack([hx(STONE[q]) for q in g.choice(list('skowg'), int(odd.sum()))])) * lum[odd]
     long = a * g.uniform(.60, .74, len(P))      # half its length, half its breadth
     wide = a * g.uniform(.40, .47, len(P))
+    if name == 'scale':
+        long, wide = a * g.uniform(.58, .92, len(P)), a * g.uniform(.27, .47, len(P))
     v, u = np.mgrid[0:px, 0:px] * (tile / px)
     Q = np.stack([u.ravel(), v.ravel()], -1)
     t = cKDTree(P, boxsize=tile)
@@ -244,12 +259,19 @@ def make(name, px=1024, at=None):
     C *= (.46 + .54 * np.clip(dome * 1.5, 0, 1))[:, None]
     C *= (1 + .07 * big.ravel())[:, None]
     C = np.clip(C, 0, 1).reshape(px, px, 3)
+    h = np.where(r0 < 1, dome * .0062 * (1 + set_), 0).reshape(px, px) if name != 'scale' else h * 1.35
+    flat = np.zeros((px, px))
+    if name == 'scale':
+        flat, tone, joint = rim(u / tile, v / tile, tile, g)
+        q = hx('b9ad95') * np.exp(tone)[..., None] * (1 + .06 * grain + .10 * big)[..., None] * (.45 + .55 * joint)[..., None]
+        C = np.clip(C * (1 - flat[..., None]) + q * flat[..., None], 0, 1)
+        h = h * (1 - flat) + .0066 * (.55 + .45 * joint) * flat
     hh = gaussian_filter(h, .7, mode='wrap') + grain * .00006
     dx = (np.roll(hh, -1, 1) - np.roll(hh, 1, 1)) / (2 * tile / px)
     dy = (np.roll(hh, -1, 0) - np.roll(hh, 1, 0)) / (2 * tile / px)
     N = np.stack([-dx * .85, dy * .85, np.ones_like(dx)], -1)
     N /= np.linalg.norm(N, axis=-1, keepdims=True)
-    rough = np.clip(.86 - .46 * dome.reshape(px, px) + .03 * grain, .25, .95)
+    rough = np.clip(.86 - .46 * np.maximum(dome.reshape(px, px), flat * .72) + .03 * grain, .25, .95)
     return srgb(C), N, rough
 
 

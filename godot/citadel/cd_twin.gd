@@ -19,6 +19,7 @@ var mat: ShaderMaterial
 var water: Array = []            # the water's meshes
 var host: Node
 var near := 9.0                  # so near that one need not have it before one's eyes
+var deep := Vector3(0.004, 0.007, 0.009)      # what it is like down there
 var but := ""                    # nodes whose name begins so are left out: a wall between the second eye and the water (it stands as far under the water as one's own over it, and nothing cuts away what is lower)
 var inside := false              # it lies in a room, with the room's lamps over it and people beside it
 var under := false               # ... or it is a lid, and one stands beneath it
@@ -29,7 +30,7 @@ var _marked := 0
 const FOLK := 19
 
 
-## a pool over `poly` (the zone's x and z), its face at y. falls: [Vector3(x, z, how hard)...]; o: inside, far, near, share, but
+## a pool over `poly` (the zone's x and z), its face at y. falls: [Vector3(x, z, how hard)...]; o: inside, far, near, share, but, deep
 static func pool(z: Node3D, nm: String, poly: PackedVector2Array, y: float, falls: Array, marks_: Array, o := {}) -> Node3D:
 	var q: RefCounted = (load("res://citadel/cd_kit.gd") as Script).new()
 	q.call("flat", "wa.black", poly, y)
@@ -163,6 +164,7 @@ func _make(z: Node3D, node: Node3D, poly: PackedVector2Array, y: float, falls: A
 	for f: Vector3 in falls:
 		fl.append(Vector4(f.x, f.y, f.z, 0.0))
 	if not under:
+		mat.set_shader_parameter("deep", deep)
 		mat.set_shader_parameter("n", fl.size())
 		while fl.size() < 6:
 			fl.append(Vector4.ZERO)

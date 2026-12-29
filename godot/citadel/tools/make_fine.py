@@ -1216,10 +1216,10 @@ def notes():
         return a_, b_, w_, ring, heart, flat
 
     # the four issues, as they came out: what they show, how many rings; the paper, the wheel's ink, the ground's ink, the ring's flat ink, the heart's, the words'
-    ISSUES = [(0, 3, (222, 205, 166), (34, 48, 104), (44, 96, 128), (72, 104, 158), (196, 142, 62), (24, 30, 58)),
-              (2, 5, (214, 186, 122), (142, 34, 38), (36, 84, 74), (190, 78, 54), (58, 104, 92), (70, 20, 22)),
-              (1, 7, (182, 200, 170), (88, 36, 96), (28, 96, 88), (150, 92, 146), (222, 172, 74), (48, 22, 56)),
-              (0, 9, (222, 166, 146), (18, 88, 84), (150, 40, 62), (62, 142, 128), (224, 178, 92), (62, 16, 34))]
+    ISSUES = [(0, 3, (164, 182, 194), (30, 40, 92), (44, 82, 122), (52, 78, 136), (206, 158, 82), (18, 24, 50)),
+              (2, 5, (186, 96, 76), (32, 38, 50), (108, 30, 34), (40, 72, 78), (222, 172, 98), (40, 12, 16)),
+              (1, 7, (172, 148, 184), (58, 26, 82), (94, 58, 124), (98, 56, 128), (226, 184, 100), (36, 16, 54)),
+              (0, 9, (226, 170, 156), (18, 84, 82), (156, 52, 74), (56, 130, 120), (226, 182, 104), (58, 16, 34))]
     masters = [master(q[0], q[1]) for q in ISSUES]
     rng = np.random.default_rng(1741)
     W, H = NW * 8, NH * 4
@@ -1282,7 +1282,7 @@ def pasted():
     src = np.asarray(Image.open(os.path.join(OUT, 'pi_notes.jpg')).convert('RGB'), float) / 255.0
     W, H = 1024, 1536                                      # 1.2 by 1.8 metres
     per = W / 1.2
-    tone = [(0.74, 0.88, 1.08), (1.15, 0.66, 0.50), (0.86, 0.64, 1.04), (1.05, 0.76, 0.82)]
+    tone = [(0.98, 1.02, 1.10), (1.32, 1.02, 0.94), (1.08, 0.98, 1.10), (1.04, 0.80, 0.84)]
     big = [0.66, 0.84, 1.04, 1.40]
     rng = np.random.default_rng(1742)
     c = np.ones((H, W, 3)) * np.array([1.0, 0.95, 0.84])
@@ -1736,14 +1736,20 @@ def pips():
 
 
 def vale():
-    """the vale as it lies round the town, out of the town's own heights and its own plan: brown ink on an old sheet that has been folded. The far shore in red, twice, and
-    once more in pencil"""
+    """the vale as it lies round the town, out of the town's own heights and its own plan: brown ink on an old sheet that has been folded, and the colours the walls of the room
+    are painted with, laid on in washes. The far shore in red, twice, and once more in pencil"""
     import json
+    from scipy import ndimage
     here = os.path.join(OUT, '..', '..', '..', 'data', 'erehwon-city')
     N = 801
     H = np.fromfile(os.path.join(here, 'town-ground.bin'), np.int16).reshape(N, N).astype(np.float32) / 10.0
     rows = 577                                    # z -2004 .. 300
     H = H[:rows]
+    z = -2004 + 4.0 * np.arange(rows)      # (between the quays and the plain the town's data has one step from end to end: here it goes up by itself)
+    a0, a1 = np.searchsorted(z, (-520.0, -430.0))
+    dry = H[a0] > -9.0
+    t = np.linspace(0, 1, a1 - a0 + 1)[:, None]
+    H[a0:a1 + 1] = np.where(dry[None, :] & (H[a0:a1 + 1] > -9.0), H[a0][None, :] * (1 - t) + H[a1][None, :] * t, H[a0:a1 + 1])
     K = 3
     W, L = N * K, rows * K
     im = Image.fromarray(H, 'F').resize((W, L), Image.BICUBIC)
@@ -1780,8 +1786,30 @@ def vale():
     ink = np.maximum(ink, near * lake)
     shore = np.asarray(m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(3)), np.float32) / 255.0
     ink = np.maximum(ink, shore * 0.85)
-    a = sheet * (1 - 0.86 * ink[..., None]) + rgb('3a281a') * (0.86 * ink[..., None])
-    a = np.where(lake[..., None], a * np.array([0.90, 0.955, 0.965]), a)
+    # the washes: the land by its height, from the wet meadows to the bare tops; the lake by how far it is to the shore. Each goes on in pools, and stands a little darker where it ended
+    land = ndimage.gaussian_filter(np.where(lake, np.nan_to_num(h[lake].max() if lake.any() else 0.0), h), 6.0)
+    steps = [(-9.0, '8fa27c'), (4.0, 'a7ad78'), (26.0, 'c2a968'), (60.0, 'c98f5a'), (105.0, 'b26a54'), (160.0, '94576a'), (240.0, '7a5e7e')]
+    ys = np.array([q[0] for q in steps])
+    cols = np.stack([rgb(q[1]) for q in steps]) / 255.0
+    pool = 0.10 * soft(L, W, 210, rng, 4) + 0.05 * soft(L, W, 46, rng, 3)
+    band = np.floor(np.clip(np.interp(land, ys, np.arange(len(ys))) * 2.0, 0, 11.99)) / 2.0
+    wash = np.stack([np.interp(band, np.arange(len(ys)), cols[:, c]) for c in range(3)], -1)
+    end = np.abs(ndimage.sobel(band, 0)) + np.abs(ndimage.sobel(band, 1))
+    end = np.clip(ndimage.gaussian_filter(end, 1.6) * 0.30, 0, 0.16)
+    off = ndimage.distance_transform_edt(lake) * 4.0 / K
+    # (the lake in six coats, each laid a little farther out than the last and let dry)
+    coat = off * (1 + 0.30 * soft(L, W, 330, rng, 3)) + 9.0 * soft(L, W, 40, rng, 3)
+    deep = np.ones((L, W, 3), np.float32) * np.array([0.60, 0.80, 0.75], np.float32)
+    for at, hold in ((26.0, (0.80, 0.91, 0.94)), (66.0, (0.74, 0.88, 0.93)), (130.0, (0.66, 0.84, 0.91)), (230.0, (0.66, 0.82, 0.90)), (380.0, (0.70, 0.84, 0.92))):
+        on = np.clip((coat - at) / 5.0, 0, 1)
+        rim = np.exp(-((coat - at - 7.0) / 7.0) ** 2) * 0.10      # (where a coat ends it dries darker)
+        deep *= 1 - on[..., None] * (1 - np.array(hold, np.float32)) * (1 + 0.35 * soft(L, W, 120, rng, 3)[..., None])
+        deep *= 1 - rim[..., None]
+    colour = np.where(lake[..., None], deep, wash) * (1 + pool[..., None]) * (1 - end[..., None])
+    shade = np.clip(1.0 + 0.55 * np.clip(-(dx * 0.7 + dy * 0.7), -0.6, 0.35), 0.62, 1.16)
+    a = sheet / rgb('cdbd97') * rgb('e6d9b8') * np.clip(colour * 1.16, 0.05, 1.0) * np.where(lake, 1.0, shade)[..., None]
+    dark = np.where(lake[..., None], np.array([14.0, 34.0, 48.0]), rgb('3a281a'))
+    a = a * (1 - 0.86 * ink[..., None]) + dark * (0.86 * ink[..., None])
     pic = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGB')
     g = ImageDraw.Draw(pic)
     P = lambda x, z: ((x + 1600) * K / 4.0, (z + 2004) * K / 4.0)
@@ -1789,14 +1817,17 @@ def vale():
     for w in d['ways']:
         g.line([P(x, z - 404) for x, z in w['pts']], fill=(92, 62, 40), width=3 if w['cls'] == 'avenue' else 2)
     for q in d['lots']:
-        if q['kind'] != 'garden' and -1590 < q['x'] < 1590 and -190 < q['z'] - 404 + 200:
+        if -1590 < q['x'] < 1590 and -190 < q['z'] - 404 + 200:
             x, y = P(q['x'], q['z'] - 404)
+            if q['kind'] == 'garden':
+                g.rectangle([x - q['w'] * K / 8.0, y - q['d'] * K / 8.0, x + q['w'] * K / 8.0, y + q['d'] * K / 8.0], fill=(58, 92, 54), outline=(38, 58, 34))
+                continue
             r = max(1.0, min(q['w'], q['d']) * K / 8.0)
-            g.rectangle([x - r, y - r, x + r, y + r], fill=(58, 38, 26))
+            g.rectangle([x - r, y - r, x + r, y + r], fill=(118, 44, 30), outline=(58, 26, 18))
     x0, y0 = P(-208, 0)
     x1, y1 = P(208, 244)
-    g.rectangle([x0, y0, x1, y1], outline=(128, 30, 22), width=6)
-    g.rectangle([x0 + 11, y0 + 11, x1 - 11, y1 - 11], outline=(128, 30, 22), width=2)
+    g.rectangle([x0, y0, x1, y1], outline=(150, 34, 24), width=7)
+    g.rectangle([x0 + 11, y0 + 11, x1 - 11, y1 - 11], outline=(196, 150, 60), width=3)
     # how far north it goes: in the third reign as far as the shore, in the eighth to the edge of the sheet; and back again, in pencil
     j = np.arange(0, W + 24, 24)
     line = []
@@ -1806,13 +1837,13 @@ def vale():
     line = np.convolve(np.pad(line, 6, 'edge'), np.ones(13) / 13, 'valid')
     ln = lambda off, amp, k: [(float(x), float(y + off + amp * math.sin(x * 0.006 + k))) for x, y in zip(j, line)]
     third = ln(60, 5, 0.0)
-    g.line(third, fill=(142, 34, 26), width=5)
+    g.line(third, fill=(188, 40, 28), width=6)
     top = [(float(x), 34 + 6 * math.sin(x * 0.004)) for x in j]
-    g.line(top, fill=(142, 34, 26), width=5)
+    g.line(top, fill=(188, 40, 28), width=6)
     pen = ln(74, 7, 1.1)
     for i in range(len(pen) - 1):
         if i % 9 != 8:
-            g.line([pen[i], pen[i + 1]], fill=(96, 92, 88), width=2)
+            g.line([pen[i], pen[i + 1]], fill=(206, 204, 196), width=2)
     for n, (lx, ly) in ((3, third[14]), (8, top[14])):      # which reign it was: so many dots
         for i in range(n):
             g.ellipse([lx + i * 17 - 5, ly + 16, lx + i * 17 + 5, ly + 26], fill=(142, 34, 26))

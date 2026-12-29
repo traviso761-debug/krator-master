@@ -87,8 +87,8 @@ static func robes(z: Node3D, k: Cd, door: Dictionary) -> void:
 	_lend(z, k, o)
 	_wing(z, k, o)
 	# what they sit on, write at, and lie down on when it goes on into the night
-	z.prop("xanadu_court_desk", Rooms.p3(r, -5.2, 0, 1.0), -PI * 0.5, 1.0, {"lacquer": "wal"})
-	z.prop("xanadu_court_desk", Rooms.p3(r, -5.2, 0, 3.6), -PI * 0.5, 1.0, {"lacquer": "wal"})
+	z.prop("xanadu_court_desk", Rooms.p3(r, -5.2, 0, 1.0), PI * 0.5, 1.0, {"lacquer": "wal"})
+	z.prop("xanadu_court_desk", Rooms.p3(r, -5.2, 0, 3.6), PI * 0.5, 1.0, {"lacquer": "wal"})
 	z.prop("xanadu_common_stool", Rooms.p3(r, -4.35, 0, 3.6), 0.3)
 	z.prop("xanadu_common_relic_case", Rooms.p3(r, 7.6, 0, -4.0), -PI * 0.5)
 	z.prop("xanadu_common_tea_copper", Rooms.p3(r, 7.4, 0, 1.0), -PI * 0.5)

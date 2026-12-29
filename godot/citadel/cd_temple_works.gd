@@ -76,12 +76,13 @@ static func draw(z: Node3D, k: Cd) -> void:
 	_breath(z, k)
 	# belts from the shaft to what they drive
 	var laces: Array = []
-	for q: Array in [[19.9, 0.62, Vector3(-6.4, 2.6, 19.9), 0.30, 0.11], [21.2, 0.50, Vector3(-11.9, 3.1, 21.2), 0.22, 0.09], [22.5, 0.50, Vector3(8.7, 1.9, 22.5), 0.26, 0.10]]:
+	for q: Array in [[19.9, 0.62, Vector3(-6.4, 2.6, 19.9), 0.30, 0.11], [21.2, 0.50, Vector3(-11.9, 3.1, 21.2), 0.22, 0.09], [23.6, 0.34, Vector3(CRANK.x, CRANK.y, 23.6), 0.42, 0.10]]:
 		laces.append(_belt(z, k, Vector3(0, SHAFT, q[0]), q[1], q[2], q[3], q[4]))
 	k.tube("iron", PackedVector3Array([Vector3(-6.4, 1.9, 20.9), Vector3(-6.4, 2.6, 20.9), Vector3(-6.4, 2.75, 20.9)]), 0.05, 10, true)
 	k.tube("iron", PackedVector3Array([Vector3(-6.4, 2.6, 19.7), Vector3(-6.4, 2.6, 21.1)]), 0.045, 10, true)
-	for q: Array in [[-6.4, 2.6, 19.75], [-11.9, 3.1, 21.0], [8.7, 1.9, 22.3], [8.7, 1.9, 22.75]]:
+	for q: Array in [[-6.4, 2.6, 19.75], [-11.9, 3.1, 21.0], [CRANK.x, CRANK.y, 23.36], [CRANK.x, CRANK.y, 23.98]]:
 		k.tube("wood", PackedVector3Array([Vector3(q[0], float(q[1]) - 0.05, q[2]), Vector3(q[0], H, q[2])]), 0.05, 8)
+	k.tube("iron", PackedVector3Array([Vector3(CRANK.x, CRANK.y, 23.30), Vector3(CRANK.x, CRANK.y, CRANK.z)]), 0.034, 10, true)
 	var ways: Dictionary = {}
 	z.tick(func(_dt: float) -> void:
 		if ways.is_empty():
@@ -99,7 +100,7 @@ static func draw(z: Node3D, k: Cd) -> void:
 	z.thing({"id": "temple.wipes", "p": Vector3(9.9, 1.8, 18.45), "kind": "look", "reach": 3.0})
 	z.thing({"id": "temple.blocks", "p": Vector3(13.7, 1.5, 20.7), "kind": "look", "reach": 2.8})
 	z.thing({"id": "temple.stones", "p": Vector3(-6.4, 1.2, 22.4), "kind": "look", "reach": 2.4})
-	z.thing({"id": "temple.bellows", "p": Vector3(10.4, 1.0, 22.8), "kind": "look", "reach": 2.4})
+	z.thing({"id": "temple.bellows", "p": Vector3(8.6, 1.1, 24.0), "kind": "look", "reach": 2.6})
 	z.thing({"id": "temple.churns", "p": Vector3(-11.4, 1.0, 20.7), "kind": "look", "reach": 2.0})
 
 
@@ -397,9 +398,11 @@ static func strip(k: Cd, key: String, c: int, L: float) -> String:
 		var t := j / 10.0
 		var bow := 0.018 * sin(t * 6.0 + c * 1.9) + 0.055 * pow(t, 2.5) * sin(c * 2.4 + 0.6)
 		var row := PackedVector3Array()
+		var tw: float = [0.10, 0.62, -0.85, 0.34, -0.46][c % 5] * t * t      # (each has turned a little on its way down)
 		for i in 5:
 			var u := i / 4.0
-			row.append(Vector3(lerpf(-0.14, 0.14, u) * (1.0 - 0.05 * t) + 0.02 * t * sin(c * 3.1), 0.012 - L * t, bow + 0.020 * sin(PI * u) * t * (1.0 if c % 2 == 0 else -1.0) + 0.016 * (u - 0.5) * t * sin(c * 5.0)))
+			var o := lerpf(-0.14, 0.14, u) * (1.0 - 0.05 * t)
+			row.append(Vector3(o * cos(tw) + 0.02 * t * sin(c * 3.1), 0.012 - L * t, bow + o * sin(tw) + 0.020 * sin(PI * u) * t * (1.0 if c % 2 == 0 else -1.0) + 0.016 * (u - 0.5) * t * sin(c * 5.0)))
 		rows.append(row)
 	p.sheet(key, rows, false, 1.0, true)
 	return nm
@@ -414,14 +417,14 @@ static func _hung(z: Node3D, k: Cd) -> void:
 		var n := floori((float(q[3]) - float(q[2])) / 0.335) + 1
 		for j in n:
 			var w: float = float(q[2]) + 0.14 + 0.335 * j + rng.randf_range(-0.015, 0.015)
-			if w > float(q[3]) or rng.randf() < 0.05:
+			if w > float(q[3]) or rng.randf() < (0.05 if x < 8.7 else 0.20):
 				continue
-			if x < 8.7 and absf(w - 22.5) < 0.32:      # (the belt goes there)
+			if x < 8.7 and absf(w - 23.6) < 0.32:      # (the belt goes there)
 				continue
-			var L: float = float(q[4]) * [1.0, 0.86, 0.94, 0.80, 0.98, 0.90][rng.randi() % 6]
+			var L: float = float(q[4]) * ([1.0, 0.86, 0.94, 0.80, 0.98, 0.90] if x < 8.7 else [1.0, 0.62, 0.94, 0.80, 0.70, 0.90])[rng.randi() % 6]
 			if x > 12.0 and w > 22.7:      # (and there one comes in)
 				L = 1.45
-			k.put(strip(k, q[1], rng.randi() % 5, snappedf(L, 0.05)), Transform3D(Basis(Vector3.UP, PI * 0.5 + rng.randf_range(-0.10, 0.10)), Vector3(x, POLE, w)))
+			k.put(strip(k, q[1], rng.randi() % 5, snappedf(L, 0.05)), Transform3D(Basis(Vector3.UP, PI * 0.5 + rng.randf_range(-0.10, 0.10) * (1.0 if x < 8.7 else 4.0)), Vector3(x, POLE, w)))
 
 
 # ------------------------------------------------------------------ the sixteen
@@ -477,30 +480,97 @@ static func _rack(z: Node3D, k: Cd, r: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ breath
-## two bellows as long as a bed. By day they blow the smith's fire of whoever asks; by night the upper wheel fills them, and four mouths sing
+## two bellows as long as a bed, one behind the other along the wall to the wheels. A belt from the shaft turns a crank, the crank rocks a beam, and the beam draws up the one while
+## it lets the other down; what they blow goes up the wall in copper and out over the works' roof to the four mouths of the temple
+const ROCK := Vector3(8.57, 2.05, 24.50)      # what the beam rocks on
+const CRANK := Vector3(9.25, 2.75, 24.36)     # what turns the crank
+const THROW := 0.148
+const ARM := 0.68                             # so far from the middle of the beam the crank takes hold of it, by a rod so long
+const ROD := 0.70
+const REACH := 1.30                           # half the beam: at either end hangs a bellows
+
+
 static func _breath(z: Node3D, k: Cd) -> void:
 	var lungs: Array = []
 	for j in 2:
 		var b := Cd.new()
 		_bellows(b)
-		lungs.append(z.mover("Bellows%d" % j, b, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(11.4, 0.42, 22.0 + 1.5 * j))))
-		k.sb("wood", 10.05, 0.0, 21.62 + 1.5 * j, 12.8, 0.42, 21.78 + 1.5 * j, 0.01, "b")
-		k.sb("wood", 10.05, 0.0, 22.22 + 1.5 * j, 12.8, 0.42, 22.38 + 1.5 * j, 0.01, "b")
-	k.tube("copp.o", Cd.bend(PackedVector3Array([Vector3(9.9, 0.50, 22.0), Vector3(9.3, 0.50, 22.0), Vector3(9.3, 0.50, 23.5), Vector3(9.9, 0.50, 23.5)]), 0.2, 6), 0.075, 12)
-	k.tube("copp.o", Cd.bend(PackedVector3Array([Vector3(9.3, 0.50, 22.75), Vector3(7.4, 0.50, 22.75), Vector3(7.4, 5.0, 22.75), Vector3(7.4, 5.0, 18.3)]), 0.35, 8), 0.12, 16)
-	for y: float in [1.2, 2.6, 4.0]:
-		k.lathe_at("brass", v2(7.4, 22.75), PackedVector2Array([v2(0.12, y), v2(0.155, y + 0.01), v2(0.155, y + 0.07), v2(0.12, y + 0.08)]), 18)
-	# its elbow lies in a block of stone hollowed for it, and it is held to the beams by a strap
-	k.sb("cu.gy", 7.02, 0.0, 22.44, 7.98, 0.46, 23.06, 0.02, "b")
-	k.sb("cu.gy", 8.50, 0.0, 22.58, 8.78, 0.40, 22.92, 0.015, "b")
-	k.bx("iron", 7.24, 0.40, 22.42, 7.30, 0.66, 23.08, 0.0)
-	k.bx("iron", 7.55, 5.10, 20.3, 7.60, H, 20.36, 0.0, "tb")
-	k.tube("iron", PackedVector3Array([Vector3(7.24, 5.0, 20.33), Vector3(7.29, 4.88, 20.33), Vector3(7.4, 4.85, 20.33), Vector3(7.51, 4.88, 20.33), Vector3(7.575, 5.0, 20.33), Vector3(7.575, 5.14, 20.33)]), 0.014, 6)
-	k.sol_cyl(Vector3(7.4, 0, 22.75), 0.16, 3.0)
+		var x := 6.90 + 2.60 * j
+		lungs.append(z.mover("Bellows%d" % j, b, Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3.ONE * 0.92), Vector3(x, 0.42, 24.5))))
+		for s: float in [-0.30, 0.30]:
+			k.bx("wood", x - 1.02, 0.0, 24.42 + s, x + 1.02, 0.42, 24.58 + s, 0.01, "b")
+		for s: float in [-0.80, 0.80]:
+			k.bx("wood", x + s - 0.05, 0.10, 24.14, x + s + 0.05, 0.22, 24.86, 0.008)
+		k.sol_box(x - 1.16, 0.0, 24.02, x + 1.16, 1.25, 24.98)
+	k.tube("copp.o", Cd.bend(PackedVector3Array([Vector3(5.82, 0.50, 24.5), Vector3(5.53, 0.50, 24.5), Vector3(5.53, 0.50, 25.06), Vector3(8.2, 0.50, 25.06)]), 0.16, 6), 0.060, 12)
+	k.tube("copp.o", Cd.bend(PackedVector3Array([Vector3(8.44, 0.50, 24.5), Vector3(8.2, 0.50, 24.5), Vector3(8.2, 0.50, 25.03)]), 0.16, 6), 0.060, 12)
+	k.tube("copp.o", Cd.bend(PackedVector3Array([Vector3(8.2, 0.34, 25.03), Vector3(8.2, 5.0, 25.03), Vector3(7.4, 5.0, 24.1), Vector3(7.4, 5.0, 18.3)]), 0.35, 8), 0.105, 16)
+	for y: float in [0.60, 1.9, 3.3, 4.45]:
+		k.lathe_at("brass", v2(8.2, 25.03), PackedVector2Array([v2(0.104, y), v2(0.132, y + 0.01), v2(0.132, y + 0.05), v2(0.104, y + 0.06)]), 18)
+	for y: float in [1.45, 3.85]:      # (held to the wall, and to the beams)
+		k.tube("iron", PackedVector3Array([Vector3(8.06, y, 25.19), Vector3(8.06, y, 25.03), Vector3(8.11, y, 24.945), Vector3(8.2, y, 24.915), Vector3(8.29, y, 24.945), Vector3(8.34, y, 25.03), Vector3(8.34, y, 25.19)]), 0.010, 6)
+	k.bx("cu.gy", 7.99, 0.0, 24.99, 8.41, 0.36, 25.2, 0.015, "b")
+	for w: float in [20.33, 23.2]:
+		k.bx("iron", 7.55, 5.10, w - 0.03, 7.60, H, w + 0.03, 0.0, "tb")
+		k.tube("iron", PackedVector3Array([Vector3(7.255, 5.0, w), Vector3(7.30, 4.895, w), Vector3(7.4, 4.87, w), Vector3(7.50, 4.895, w), Vector3(7.575, 5.0, w), Vector3(7.575, 5.14, w)]), 0.013, 6)
+	# the post the beam rocks on, an iron pin from it to the wall
+	k.bx("beam", ROCK.x - 0.08, 0.10, 23.76, ROCK.x + 0.08, 2.30, 23.92, 0.012, "b")
+	k.bx("beam", ROCK.x - 0.48, 0.0, 23.74, ROCK.x + 0.48, 0.11, 23.94, 0.012, "b")
+	for s: float in [-1.0, 1.0]:
+		k.tube("wood", PackedVector3Array([Vector3(ROCK.x + s * 0.42, 0.08, 23.84), Vector3(ROCK.x + s * 0.06, 0.92, 23.84)]), 0.034, 7)
+	k.tube("iron", PackedVector3Array([Vector3(ROCK.x, ROCK.y, 23.70), Vector3(ROCK.x, ROCK.y, 25.2)]), 0.030, 10, true)
+	k.bx("iron", ROCK.x - 0.10, ROCK.y - 0.14, 25.16, ROCK.x + 0.10, ROCK.y + 0.14, 25.2, 0.006, "s")
+	k.sol_box(ROCK.x - 0.12, 0.0, 23.72, ROCK.x + 0.12, 2.3, 23.96)
+	var rocker: Node3D = z.mover("BlowBeam", _lying(), Transform3D(Basis.IDENTITY, ROCK))
+	var q := Cd.new()
+	q.lathe_z("iron", Vector3(0, 0, -0.02), 0.055, 0.045, 14)
+	q.bx("iron", -0.04, -0.028, 0.0, THROW + 0.03, 0.028, 0.022, 0.004)
+	q.tube("brass", PackedVector3Array([Vector3(THROW, 0, 0.0), Vector3(THROW, 0, 0.085)]), 0.014, 8, true)
+	var crank: Node3D = z.mover("BlowCrank", q, Transform3D(Basis.IDENTITY, CRANK))
+	var rods: Array = []
+	for l: float in [ROD, 0.86, 0.86]:
+		var r := Cd.new()
+		r.bx("iron", -0.013, -l + 0.02, -0.006, 0.013, -0.02, 0.006, 0.0)
+		for y: float in [0.0, -l]:
+			r.lathe_z("iron", Vector3(0, y, -0.010), 0.030, 0.020, 12, true)
+		rods.append(z.mover("BlowRod%d" % rods.size(), r, Transform3D(Basis.IDENTITY, ROCK)))
 	z.tick(func(_dt: float) -> void:
-		var a := float((z.get_meta("shaft", {"a": 0.0}) as Dictionary)["a"])
+		var a := float((z.get_meta("shaft", {"a": 0.0}) as Dictionary)["a"]) * 0.34 / 0.42
+		crank.rotation.z = a
+		var pin := Vector2(CRANK.x + THROW * cos(a), CRANK.y + THROW * sin(a))
+		var c := Vector2(ROCK.x, ROCK.y)
+		var d := pin - c
+		var l := d.length()
+		var along := (ARM * ARM - ROD * ROD + l * l) / (2.0 * l)
+		var u := d / l
+		var hold := c + u * along + Vector2(u.y, -u.x) * sqrt(maxf(0.0, ARM * ARM - along * along))
+		var tilt := atan2(hold.y - c.y, hold.x - c.x)
+		rocker.rotation.z = tilt
+		(rods[0] as Node3D).transform = Transform3D(Basis(Vector3.BACK, atan2(hold.x - pin.x, pin.y - hold.y)), Vector3(pin.x, pin.y, CRANK.z + 0.062))
 		for j in 2:
-			(lungs[j] as Node3D).scale.y = 0.72 + 0.28 * sin(a * 0.8 + PI * j))
+			var e := c + Vector2(cos(tilt), sin(tilt)) * (REACH if j == 1 else -REACH)
+			(rods[1 + j] as Node3D).position = Vector3(e.x, e.y, ROCK.z - 0.058)
+			(lungs[j] as Node3D).scale.y = maxf(0.3, (e.y - 0.86 - 0.42) / 1.03))
+
+
+## the beam that rocks: thickest in the middle, where the pin goes through it, and shod with iron at both ends
+static func _lying() -> Cd:
+	var b := Cd.new()
+	for s: float in [-1.0, 1.0]:
+		var rows: Array = []
+		for q: Array in [[0.0, 0.085, 0.050], [0.16, 0.082, 0.050], [REACH, 0.044, 0.038]]:
+			var x: float = s * float(q[0])
+			rows.append(PackedVector3Array([Vector3(x, -float(q[1]), float(q[2])), Vector3(x, float(q[1]), float(q[2])), Vector3(x, float(q[1]), -float(q[2])), Vector3(x, -float(q[1]), -float(q[2])), Vector3(x, -float(q[1]), float(q[2]))]))
+		for j in rows.size() - 1:
+			for i in 4:
+				var p0: Vector3 = rows[j][i]
+				var p1: Vector3 = rows[j][i + 1]
+				var p2: Vector3 = rows[j + 1][i + 1]
+				var p3: Vector3 = rows[j + 1][i]
+				b.quad("beam", p0, p1, p2, p3, [Vector3.BACK, Vector3.UP, Vector3.FORWARD, Vector3.DOWN][i])
+		b.bx("iron", minf(s * (REACH - 0.09), s * (REACH + 0.012)), -0.050, -0.042, maxf(s * (REACH - 0.09), s * (REACH + 0.012)), 0.050, 0.042, 0.004)
+	b.lathe_z("iron", Vector3(0, 0, -0.058), 0.062, 0.116, 16, true)
+	return b
 
 
 ## a bellows 2.5 long, 1 wide, its nose at -z, breathing up to 0.9 high (whoever draws it squeezes it in y)

@@ -1242,7 +1242,7 @@ static func _plant(z: Node3D, lines: Array) -> void:
 								n += 1
 					# where there is room behind it, a tree now and then
 					if deep > 2.6 and not bench and rng.randf() < (0.055 if near else 0.03) * step:
-						g.put(["cypress.s", "arbutus", "cherry", "bush", "ginkgo"][rng.randi() % 5], Vector3(p.x, y - 0.1, p.y + deep * 0.55), INF, rng.randf_range(0.45, 0.72))
+						g.put(["cypress.s", "arbutus", "cherry", "bush", "gold.s"][rng.randi() % 5], Vector3(p.x, y - 0.1, p.y + deep * 0.55), INF, rng.randf_range(0.45, 0.72))
 				s += step
 	for q: Array in crags:      # what holds on in the cracks of the rock
 		if absf(q[1]) < 125.0 and int(q[0]) < UPPER:

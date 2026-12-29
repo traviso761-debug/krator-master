@@ -14,6 +14,7 @@ const Water := preload("res://citadel/cd_water.gd")
 const Life := preload("res://citadel/cd_life.gd")
 const Inside = preload("res://citadel/cd_z_court_rooms.gd")
 const Traces := preload("res://citadel/cd_traces.gd")
+const Joiner := preload("res://citadel/cd_joiner.gd")
 
 const T22 := 0.41421356
 const C22 := 0.92387953
@@ -36,7 +37,7 @@ const E0 := 50.0
 const TALL := 8.2              # the arcades' parapet
 const LID := 6.5               # ... their ceiling
 const BAY := 8.4               # the portal
-const ISLES := [[-28.5, -28.5, "parrotia", 1.4, ["penst", "sprig", "firelily"], "cr"], [28.5, -28.5, "maple", 1.5, ["fireweed", "sprig", "boon.wh"], "vi"],
+const ISLES := [[-28.5, -28.5, "iron.l", 1.2, ["penst", "sprig", "firelily"], "cr"], [28.5, -28.5, "maple", 1.5, ["fireweed", "sprig", "boon.wh"], "vi"],
 	[-28.5, 27.0, "lattice", 1.05, ["lobelia", "sprig", "daisy"], "bl"], [28.5, 27.0, "haze", 1.15, ["iris", "sprig", "snow"], "gr"]]      # [x, z, its tree, how large, its rings of flowers, its name]
 const WARM := Color(1.0, 0.78, 0.50)
 const EVE := {"role": "eve"}
@@ -126,7 +127,7 @@ static func _wheel(z: Node3D, k: Cd, arms: Array) -> void:
 				for q in p:
 					c += q / p.size()
 				var j := floori((c.dot(m) - A0) / PITCH)
-				k.flat("buff" if posmod(j + i + (0 if e < 0.0 else 1), 2) == 0 else "cu.cm", p, 0.0)
+				k.flat("cu.#3f595b" if posmod(j + i + (0 if e < 0.0 else 1), 2) == 0 else "cu.#667c77", p, 0.0)      # (blue-green slate: pale, it was a street crossing)
 	# the wheel itself: hub, spokes, rim
 	var spokes: Array = []
 	for i in 5:
@@ -666,17 +667,57 @@ static func _arcade(z: Node3D, k: Cd, e: float) -> void:
 	for q: Array in list:      # stone seats along it
 		if absf(float(q[0]) + 28.0) < 3.0 or e < 0.0 and absf(float(q[0]) - 18.0) < 2.6:
 			continue
-		var bx := x1 - e * 0.30
-		k.bx("cu.cm", bx - 0.24, 0.40, float(q[0]) - 1.7, bx + 0.24, 0.48, float(q[0]) + 1.7, 0.02)
-		for s: float in [-1.3, 0.0, 1.3]:
-			k.bx("reda", bx - 0.18, 0.0, float(q[0]) + s - 0.12, bx + 0.18, 0.40, float(q[0]) + s + 0.12, 0.0, "tb")
-		k.sol_box(bx - 0.24, 0.0, float(q[0]) - 1.7, bx + 0.24, 0.48, float(q[0]) + 1.7)
+		k.put(_seat(k, 3.4), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x1 - e * 0.30, 0.0, float(q[0]))))
 	# its roof
 	for part: Array in [[N0, -h2], [h2, S0]]:
 		k.flat("adobe", Cd.rect2(minf(x0, x1) - 0.1, part[0], maxf(x0, x1) + 0.6, part[1]), LID + 0.5)
 	k.flat("adobe", Cd.rect2(minf(x0, x1) - 0.1, S0, maxf(x0, x1) + 0.6, S0 + 0.52), LID + 0.5)      # (and on to the palace's foot, half a metre off)
 	k.flat("pt.cm", Cd.rect2(minf(x0, x1) - 0.1, S0, maxf(x0, x1) + 0.6, S0 + 0.52), LID, false)
 	k.quad("adobe", Vector3(minf(x0, x1) - 0.1, LID, S0 + 0.52), Vector3(maxf(x0, x1) + 0.6, LID, S0 + 0.52), Vector3(maxf(x0, x1) + 0.6, LID + 0.5, S0 + 0.52), Vector3(minf(x0, x1) - 0.1, LID + 0.5, S0 + 0.52), Vector3.BACK)
+
+
+## a seat of the court, w long: a slab of pale marble, hollow where they have sat on it, on a rail of red stone with a line of turquoise let in, and feet cut like buds
+static func _seat(k: Cd, w: float) -> String:
+	var nm := "courtseat%d" % int(w * 100.0)
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 90.0)
+	var h := w * 0.5
+	var pale := "mb.#b3a58c"
+	p.bx(pale, -h, 0.405, -0.24, h, 0.48, 0.24, 0.022, "t")
+	var places := maxi(2, roundi(w / 0.85))
+	var rows: Array = []
+	for i in 9:
+		var z := lerpf(-0.218, 0.218, i / 8.0)
+		var row := PackedVector3Array()
+		for j in places * 8 + 1:
+			var x := lerpf(-h + 0.022, h - 0.022, float(j) / (places * 8))
+			var u := (x + h) / w * places
+			var sat := pow(maxf(0.0, sin(PI * fposmod(u, 1.0))), 2.0) * (0.55 + 0.45 * sin(floorf(u) * 2.3 + w))
+			row.append(Vector3(x, 0.48 - 0.013 * sat * (1.0 - pow(absf(z) / 0.218, 3.0)), z))
+		rows.append(row)
+	p.sheet(pale, rows, false, -1.0)
+	p.bx("reda", -h + 0.05, 0.325, -0.195, h - 0.05, 0.405, 0.195, 0.008, "t")
+	var feet: int = 2 if w < 2.6 else 3
+	for s: float in [-1.0, 1.0]:
+		p.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3.ZERO))
+		p.bx("cal", -h + 0.09, 0.372, 0.193, h - 0.09, 0.379, 0.1975, 0.0, "b")
+		p.bx("cal", -h + 0.09, 0.343, 0.193, h - 0.09, 0.350, 0.1975, 0.0, "b")
+		var n := roundi((w - 0.2) / 0.105)
+		for j in n:
+			var x := lerpf(-h + 0.13, h - 0.13, float(j) / (n - 1))
+			p.plate("gz.tq", PackedVector2Array([v2(x - 0.030, 0.361), v2(x, 0.3525), v2(x + 0.030, 0.361), v2(x, 0.3695)]), 0.1975)
+		var bay := (w - 0.36) / (feet - 1)
+		for f in feet - 1:
+			p.push(Transform3D(Basis.IDENTITY, Vector3(-h + 0.18 + bay * (f + 0.5), 0.0, 0.0)))
+			Joiner.cut(p, "reda", Joiner.apron(bay - 0.11, 0.33, 0.028, 0.085, maxi(3, roundi(bay / 0.30))), 0.105, 0.165)
+			p.pop()
+		for f in feet:
+			Parts.turn(p, "reda", [[0.056, 0.0], [0.074, 0.012], [0.074, 0.034], [0.050, 0.048], [0.058, 0.070], [0.083, 0.116], [0.090, 0.160], [0.080, 0.212], [0.054, 0.256], [0.050, 0.276], [0.070, 0.292], [0.070, 0.327]], 14,
+				Vector3(-h + 0.18 + bay * f, 0.0, 0.125))
+		p.pop()
+	p.sol_box(-h, 0.0, -0.24, h, 0.48, 0.24)
+	return nm
 
 
 ## an arch across the arcade
@@ -803,8 +844,4 @@ static func _things(z: Node3D, k: Cd) -> void:
 		k.put(Parts.stand_lamp(k, 1.7, "g.amber", "gilt"), Transform3D(Basis.IDENTITY, at + Vector3(s * 2.2, 0, 0.8)))
 	# benches of stone round the wheel, a jar of water by each
 	for q: Array in [[-24.6, 3.4, 90.0], [-24.6, -3.4, 90.0], [24.6, 3.4, -90.0], [24.6, -3.4, -90.0], [-17.8, -17.8, 45.0], [17.8, -17.8, -45.0], [-17.8, 17.8, 135.0], [17.8, 17.8, -135.0]]:
-		k.push(Transform3D(Basis(Vector3.UP, deg_to_rad(q[2])), Vector3(q[0], 0, q[1])))
-		k.sb("cu.cm", -1.1, 0.40, -0.25, 1.1, 0.48, 0.25, 0.02)
-		for x: float in [-0.8, 0.8]:
-			k.bx("reda", x - 0.14, 0.0, -0.20, x + 0.14, 0.40, 0.20, 0.0, "tb")
-		k.pop()
+		k.put(_seat(k, 2.2), Transform3D(Basis(Vector3.UP, deg_to_rad(q[2])), Vector3(q[0], 0, q[1])))

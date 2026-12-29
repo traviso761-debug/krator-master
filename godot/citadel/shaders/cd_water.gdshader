@@ -16,6 +16,7 @@ uniform float rough = 0.03;
 uniform float caustic = 0.6;
 uniform float depth = 0.0;              // how far down the bed is seen to lie; then `bed` is one picture of bed_size from UV 0, and what is past its edge is the pool's side
 uniform float scales = 0.0;             // a chute carved in scales, a hand wide: how white the water breaks on their lips (it runs along +V)
+uniform vec2 torrent = vec2(0.0);       // ... so steep that it comes down in rolling fronts, throws waves across itself and is white along its walls: how white, and how broad the chute is
 global uniform vec3 cd_sun;             // the sun's light as it lies on the grounds (0 at night)
 varying vec3 wp;
 
@@ -136,6 +137,26 @@ void fragment() {
 		}
 		white = max(white, scales * lip * smoothstep(-0.75, 0.35, h + 0.35 * gn(p * vec2(6.0, 3.0) - dir * run * TIME * 4.0)));
 		white = mix(white, 0.42 * scales, smoothstep(0.35, 0.9, far));
+	}
+	if (torrent.x > 0.0) {
+		float t = TIME * run;
+		float wide = 0.5 * length(fwidth(p));
+		// one front behind the other, three or four metres apart, each bent as it will: clear and dark behind, and whiter the nearer to its brow
+		float s = (p.y - 1.25 * t) / 3.5 + 0.75 * gn(vec2(p.x * 0.62, p.y * 0.085 - t * 0.02)) + 0.16 * gn(vec2(p.x * 2.6, p.y * 0.55 - t * 0.55) + 9.0);
+		float f = fract(s);
+		float strong = 0.45 + 0.55 * fract(sin(mod(floor(s), 512.0) * 91.7) * 473.5);
+		float roll = strong * smoothstep(0.10, 0.92, f) * smoothstep(0.10, 0.92, f) * (1.0 - smoothstep(0.93, 0.995, f));
+		// what the scales throw across: two sets of ridges that stand still, broken where a front goes over them
+		vec2 d = vec2(p.x / 1.48, p.y / 4.4) + 0.10 * vec2(gn(p * vec2(1.1, 0.4) + 3.0), gn(p * vec2(0.9, 0.35) + 8.0));
+		float ridge = max(smoothstep(0.80, 0.98, abs(sin(PI * (d.x + d.y)))), smoothstep(0.80, 0.98, abs(sin(PI * (d.x - d.y))))) * (0.45 + 0.55 * smoothstep(-0.35, 0.35, gn(vec2(p.x * 1.6, p.y * 0.5 - t * 0.9))));
+		float side = min(p.x, torrent.y - p.x);
+		float wall = 1.0 - smoothstep(0.05, 0.34 + 0.22 * gn(vec2(side > 0.5 * torrent.y ? 3.0 : 11.0, p.y * 0.9 - t * 0.8)), side);
+		float w = max(max(0.95 * roll, 0.62 * ridge), 0.90 * wall);
+		// (and all of it is made of threads that run down)
+		float thread = 0.5 + 0.9 * gn(vec2(p.x * 10.0, p.y * 0.8 - t * 1.6)) + 0.5 * gn(vec2(p.x * 23.0, p.y * 2.1 - t * 2.6));
+		w *= mix(1.0, 0.55 + 0.75 * clamp(thread, 0.0, 1.0), 1.0 - smoothstep(0.03, 0.12, wide));
+		w = mix(w, 0.40, smoothstep(0.9, 2.4, wide));
+		white = clamp(max(white * 0.42, torrent.x * w), 0.0, 1.0);
 	}
 	ALBEDO = mix(mix(body, under, see), vec3(0.78, 0.84, 0.84), white);
 	ROUGHNESS = mix(rough + 0.05 * (1.0 - finest) * step(0.004, rip), 0.55, white);

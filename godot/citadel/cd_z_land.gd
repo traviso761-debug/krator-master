@@ -433,7 +433,14 @@ static func _fields(z: Node3D) -> void:
 			if cos(r * 4.4) < 0.25:      # (between the drills)
 				continue
 			var bd := r / 6.4
-			if absf(fposmod(bd, 1.0) - 0.5) > 0.44 or _h3(int(floorf(bd)), plot.x + plot.z * 31, plot.y) > 0.86:      # (the walk; a bed that is cut)
+			if absf(fposmod(bd, 1.0) - 0.5) > 0.44:      # (the walk)
+				continue
+			if _h3(int(floorf(bd)), plot.x + plot.z * 31, plot.y) > 0.86:      # (a bed that is cut: stubble, and a tuft that was missed)
+				if _may(cov, p):
+					for i in 3:
+						var c := p + v2(rng.randf_range(-0.30, 0.30), rng.randf_range(-0.30, 0.30))
+						g.put("grain", Vector3(c.x, Ground.town(c.x, c.y) - 0.02, c.y), INF, rng.randf_range(0.17, 0.30) if rng.randf() > 0.04 else 0.62)
+						n += 1
 				continue
 			if not _may(cov, p):
 				continue
@@ -450,7 +457,7 @@ static func _fields(z: Node3D) -> void:
 
 
 static func _may(cov: Dictionary, p: Vector2) -> bool:
-	return not (absf(p.x) < 21.0 and p.y > -112.0 or White.over(p.x, p.y) or Quarters.over(p.x, p.y, 0.6) or Town.on_path(p.x, p.y, 0.3) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Place.taken(p.x, p.y, 1.0, 1.0, 0.0))
+	return not (absf(p.x) < 19.0 and p.y > -108.2 or White.over(p.x, p.y) or Quarters.over(p.x, p.y, 0.6) or Town.on_path(p.x, p.y, 0.3) or _sown(p.x, p.y) < 0.5 or Town.lived(cov, p.x, p.y) > 0.25 or Town.on_way(p.x, p.y) or Place.taken(p.x, p.y, 1.0, 1.0, 0.0))
 
 
 ## round the public gardens a kerb of stone, wherever one comes near them: what is sown on this side of it and what grows by itself on that ends at a line, and a line in a town is somebody's

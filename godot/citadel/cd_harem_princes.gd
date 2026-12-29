@@ -32,8 +32,9 @@ const HUB := 4.44
 const HOME := 59.47                # degrees south
 const INK := "pt.#e8e0cc"
 const SLATE := "cu.#45443f"
-const FLOOR := "cu.#a0978a"          # below it is the other way round: the stone is pale, and the lines are let into it in blue
-const LET := "cu.#24375e"
+const FLOOR := "cu.#a0978a"          # below it is the other way round: over the stone lies felt, white as the sheep was, and the lines are sewn on to it in blue
+const FELT := "wo.#b3a88f"
+const LET := "wo.#1d2f55"
 const WOOL := "wo.#cfc5b2"
 const HEMS := ["wo.#7a2b22", "wo.#a8752a", "wo.#2f5b48"]      # (so that nobody sleeps in the wrong bed)
 const SKY := "lw.#263650"            # overhead, as the sky is before it is dark
@@ -151,10 +152,11 @@ static func build(z: Node3D) -> void:
 	var P: PackedVector2Array = r["poly"]
 	k.sol_floor(P, 0.0)
 	k.flat(Rooms.sawn(z, FLOOR), P, 0.0, true)
+	_felts(k)
 	k.flat(SKY, P, HIGH, false)
 	Rooms.shade_top(z, P, HIGH + 0.25)
 	var st := {"door": {"h": {"head": "flat", "orders": [[0.085, -0.022, "wal"]], "rev": WALL, "sill": SLATE}}}
-	var sky := {"y": 1.25, "w": 1.5, "h": 1.7, "head": "round", "orders": [[0.030, -0.012, INK]], "rev": WALL, "deep": 0.62, "open": true, "sill": SLATE, "window": true}
+	var sky := {"y": 1.25, "w": 1.5, "h": 1.7, "head": "round", "orders": [[0.030, -0.012, INK]], "rev": "pt.#d8d0bd", "deep": 0.62, "open": true, "sill": SLATE, "window": true}
 	var gone: Array = [[], [], [], []]
 	var fr: Array = []
 	for j in 4:
@@ -207,20 +209,20 @@ static func build(z: Node3D) -> void:
 	_south(z, k, r)
 
 
-## in the floor, in brass: the way of the lamp, and under each ball a circle of its own size
+## on the floor, sewn on in yellow: the way of the lamp, and under each ball a circle of its own size
 static func _plan(k: Cd) -> void:
 	var c := v2(C.x, C.z)
-	k.band("brass", Cd.ring(144, LAMP + 0.012, c), Cd.ring(144, LAMP - 0.012, c), 0.0045, true)
+	k.band("wo.#94701f", Cd.ring(144, LAMP + 0.012, c), Cd.ring(144, LAMP - 0.012, c), 0.0045, true)
 	var g := sun(NEW) * FAR
-	k.band("brass", Cd.ring(72, BALL + 0.006, c + v2(g.x, g.z)), Cd.ring(72, BALL - 0.006, c + v2(g.x, g.z)), 0.0045, true)
-	k.flat("brass", Cd.ring(32, WORLD, c), 0.0045)
+	k.band("wo.#94701f", Cd.ring(72, BALL + 0.006, c + v2(g.x, g.z)), Cd.ring(72, BALL - 0.006, c + v2(g.x, g.z)), 0.0045, true)
+	k.flat("wo.#94701f", Cd.ring(32, WORLD, c), 0.0045)
 	for h in 24:
 		var d := sun(h)
 		var u := v2(d.x, d.z)
 		var s := v2(-d.z, d.x)
 		var l := 0.26 if h % 6 == 0 else 0.11
 		var w := 0.007 if h % 6 == 0 else 0.004
-		k.flat("brass", PackedVector2Array([c + u * (LAMP - 0.012) - s * w, c + u * (LAMP - 0.012) + s * w, c + u * (LAMP - l) + s * w, c + u * (LAMP - l) - s * w]), 0.0045)
+		k.flat("wo.#94701f", PackedVector2Array([c + u * (LAMP - 0.012) - s * w, c + u * (LAMP - 0.012) + s * w, c + u * (LAMP - l) + s * w, c + u * (LAMP - l) - s * w]), 0.0045)
 
 
 ## the model: a box under the ceiling with a clockwork in it, an iron that comes down and does not turn, and one that does
@@ -403,8 +405,9 @@ static func _place(z: Node3D, k: Cd, i: int) -> void:
 	for s: float in [-1.12, -1.42]:
 		k.tube("wal", PackedVector3Array([Vector3(s, 1.92, 0.0), Vector3(s, 1.945, 0.09)]), [0.012, 0.016], 8, true)
 	k.push(Transform3D(Basis.IDENTITY, Vector3(-1.12, 1.90, 0.06)))
-	k.put(Craft.robe(k, "wo.#3f4850", "wo.#2a3037", 1.22), Transform3D.IDENTITY)
+	k.put(Craft.robe(k, ["wo.#4a3230", "wo.#4a4230", "wo.#33443c"][i], HEMS[i], 0.98), Transform3D(Basis.IDENTITY, Vector3(0, 0.02, 0.05)))
 	k.pop()
+	k.put(_tent(k, i), Transform3D.IDENTITY)
 	match i:
 		0: _of_the_first(k)
 		1: _of_the_second(k)
@@ -416,6 +419,88 @@ static func _place(z: Node3D, k: Cd, i: int) -> void:
 	z.thing({"id": "harem.princes.bed.%d" % (i + 1), "p": Vector3(X0 + 1.2, 0.6, c), "kind": "sit", "reach": 2.0})
 	z.thing({"id": "harem.princes.chest.%d" % (i + 1), "p": Vector3(X0 + 2.42, 0.4, c), "kind": "open", "reach": 1.9})
 	z.thing({"id": "harem.princes.shelf.%d" % (i + 1), "p": Vector3(X0 + 0.15, 1.6, c), "kind": "look", "reach": 2.2})
+
+
+## over the head of each bed a ring of wood on an iron, and out of it two falls of thin cloth in the colour he has: they open like a tent's door, so that whoever lies there sees the sky, and
+## are caught back at the wall
+static func _tent(k: Cd, i: int) -> String:
+	var nm := "pr_tent_%d" % i
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 60.0)
+	const TOP := 2.96
+	const R := 0.27
+	const Z := 0.33
+	const KNOT := Vector3(0.80, 1.16, 0.075)
+	var key: String = ["mu.#5f3a34", "mu.#8f6a2c", "mu.#33584a"][i]
+	var dark: String = ["wo.#4e211c", "wo.#6d4c1e", "wo.#213c32"][i]
+	p.tube("fe", PackedVector3Array([Vector3(0, TOP + 0.16, 0.0), Vector3(0, TOP + 0.17, 0.10), Vector3(0, TOP + 0.13, Z)]), [0.011, 0.010, 0.008], 8, true)
+	p.tube("fe", PackedVector3Array([Vector3(0, TOP - 0.10, 0.0), Vector3(0, TOP + 0.02, 0.08), Vector3(0, TOP + 0.15, 0.20)]), 0.007, 7, true)
+	p.lathe_z("fe", Vector3(0, TOP + 0.03, 0.0), 0.030, 0.010, 14)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, TOP, Z)))      # the ring: turned, painted, with a little crown of points
+	p.lathe("wal", PackedVector2Array([v2(R + 0.004, -0.030), v2(R + 0.026, -0.022), v2(R + 0.018, 0.0), v2(R + 0.026, 0.024), v2(R + 0.010, 0.040), v2(R - 0.010, 0.040), v2(R - 0.012, -0.030)]), 40)
+	for j in 16:
+		var a := TAU * j / 16.0
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5 - a), Vector3(cos(a) * R, 0.036, sin(a) * R)))
+		p.prism("gilt", PackedVector2Array([v2(-0.030, -0.004), v2(0.030, -0.004), v2(0.030, 0.004), v2(-0.030, 0.004)]), 0.0, 0.016)
+		p.lathe_at("gilt", v2(0.0, 0.0), PackedVector2Array([v2(0.010, 0.014), v2(0.017, 0.030), v2(0.006, 0.050), v2(0.0, 0.060)]), 8)
+		p.pop()
+	for j in 3:
+		var a := TAU * j / 3.0 + 0.5
+		p.tube("fe", PackedVector3Array([Vector3(cos(a) * R, 0.036, sin(a) * R), Vector3(0, 0.135, 0)]), 0.004, 6)
+	p.pop()
+	for e: float in [-1.0, 1.0]:
+		var ph := i * 1.7 + e
+		var fall := func(u: float, v: float) -> Vector3:
+			var a := PI * (0.03 + 0.97 * u)      # (round the ring, from the wall to the front)
+			var from := Vector3(e * sin(a) * (R - 0.006), TOP - 0.018, Z - cos(a) * (R - 0.006))
+			var pleat := sin(u * TAU * 8.0 + ph)
+			var knot := Vector3(e * KNOT.x, KNOT.y, KNOT.z) + Vector3((u - 0.5) * 0.060 * e, 0.0, 0.020 * pleat + 0.020 * u)
+			if v < 0.66:
+				var t := v / 0.66
+				var q := from.lerp(knot, t)
+				var bow := sin(PI * t)
+				q.x += e * 0.12 * bow * (0.35 + 0.65 * u) - e * 0.10 * t * (1.0 - t) * (1.0 - u)
+				q.y -= (0.10 + 0.10 * u) * bow
+				q += Vector3(e * 0.55, 0.0, 0.85) * 0.022 * pleat * (0.35 + 0.65 * bow)
+				return q
+			var t := (v - 0.66) / 0.34
+			var wide := smoothstep(0.0, 0.7, t)
+			return knot + Vector3(e * (u - 0.45) * 0.20 * wide, -0.70 * t + 0.02 * wide * sin(u * 9.0 + ph), 0.030 * pleat * wide + 0.02 * t)
+		Parts.cloth(p, key, 0.95, 2.75, 48, 34, fall, true, true)
+		var l := PackedVector3Array()      # its front edge is bound
+		for j in 35:
+			l.append(fall.call(1.0, j / 34.0))
+		p.tube(dark, l, 0.0058, 6)
+		var tie := PackedVector3Array()
+		for j in 17:
+			var a := TAU * j / 16.0
+			tie.append(Vector3(e * KNOT.x + cos(a) * 0.046, KNOT.y + 0.018 * cos(a + 0.6), KNOT.z + 0.012 + sin(a) * 0.044))
+		p.tube(dark, tie, 0.0085, 7)
+		p.tube(dark, PackedVector3Array([Vector3(e * (KNOT.x + 0.03), KNOT.y, KNOT.z - 0.03), Vector3(e * (KNOT.x + 0.05), KNOT.y + 0.03, 0.0)]), 0.006, 6)
+		p.lathe_z("brass", Vector3(e * (KNOT.x + 0.05), KNOT.y + 0.03, 0.0), 0.016, 0.018, 12)
+	return nm
+
+
+## the floor: ten widths of white felt sewn edge to edge, round them a border as they weave it in the hills, and round that a foot and a half of bare stone, which is where the books lie
+static func _felts(k: Cd) -> void:
+	const E := 0.42
+	const B := 0.62
+	var out := Cd.rect2(X0 + E, Z0 + E, X1 - E, Z1 - E)
+	var inn := Cd.rect2(X0 + E + B, Z0 + E + B, X1 - E - B, Z1 - E - B)
+	k.flat(FELT, inn, 0.0010, true)
+	k.band("kl.cold", out, inn, 0.0010, true)
+	for q: Array in [[out, 0.030, "wo.#26303c"], [inn, 0.022, "wo.#26303c"]]:
+		k.band(q[2], Cd.grow(q[0], float(q[1]) * 0.5, true), Cd.grow(q[0], -float(q[1]) * 0.5, true), 0.0016, true)
+	var a := Z0 + E + B
+	var b := Z1 - E - B
+	for j in range(1, 10):      # the seams: two edges, and the thread that goes over and over
+		var zz := lerpf(a, b, j / 10.0)
+		k.flat("wo.#877c66", Cd.rect2(X0 + E + B, zz - 0.004, X1 - E - B, zz + 0.004), 0.0014, true)
+		var n := int((X1 - X0 - 2.0 * (E + B)) / 0.060)
+		for i in n:
+			var x := X0 + E + B + 0.03 + 0.060 * i
+			k.flat("wo.#8f8470", PackedVector2Array([v2(x - 0.010, zz - 0.016), v2(x - 0.006, zz - 0.017), v2(x + 0.010, zz + 0.016), v2(x + 0.006, zz + 0.017)]), 0.0017, true)
 
 
 ## how high a quilt lies: s across the bed (a length along the wool, so that beyond its edge it hangs), t from the wall
@@ -470,7 +555,7 @@ static func _quilt(k: Cd, i: int) -> void:
 					u.y = _wool(i, u.x, u.z).y + 0.0032
 					v.y = _wool(i, v.x, v.z).y + 0.0032
 					var o := (v - u).normalized().cross(Vector3.UP) * wide * 0.5
-					k.quad(LET.replace("cu.", "wo."), u - o, v - o, v + o, u + o, Vector3.UP)
+					k.quad(LET, u - o, v - o, v + o, u + o, Vector3.UP)
 			was = now
 
 

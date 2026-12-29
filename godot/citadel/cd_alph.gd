@@ -20,11 +20,11 @@ const LIST := "res://citadel/data/art/tr_mural.json"
 ## how large, and whether it goes with the river (1) or against it (-1)
 const SOUTH := [
 	["spring", -59.0, "on", -0.03, 1.12, 1], ["azure", -60.4, "back", 0.0, 0.86, 1], ["grazing", -57.4, "far", 0.10, 0.80, 1], ["cloud2", -57.9, "", 3.86, 1.0, 1], ["great", -54.6, "far", 0.04, 1.05, 1], ["tent", -53.6, "far", 0.16, 0.92, 1],
-	["wound", -51.4, "back", -0.08, 1.0, 1], ["kiosk", -49.9, "far", 0.10, 1.02, 1], ["wound", -48.5, "back", -0.06, 0.96, -1], ["lady", -49.0, "near", 0.0, 0.94, 1], ["duck", -48.2, "on", 0.02, 1.0, 1], ["duck", -47.85, "on", -0.03, 0.8, 1],
+	["wound", -51.4, "back", -0.08, 1.0, 1], ["kiosk", -49.9, "far", 0.10, 1.02, 1], ["wound", -48.5, "back", -0.06, 0.96, -1], ["lady2", -49.0, "near", 0.0, 0.94, 1], ["duck", -48.2, "on", 0.02, 1.0, 1], ["duck", -47.85, "on", -0.03, 0.8, 1],
 	["lotus", -47.0, "on", -0.05, 1.0, 1], ["almond2", -46.2, "far", 0.06, 0.98, 1], ["damsel", -46.9, "far", 0.0, 1.06, 1], ["cloud", -47.6, "", 3.92, 1.0, 1], ["lotus", -45.2, "on", 0.03, 0.8, -1], ["incense", -44.2, "far", 0.10, 1.05, 1],
-	["gardener", -43.2, "far", 0.04, 1.0, 1], ["peach", -42.4, "far", 0.12, 1.0, 1], ["fisher", -41.6, "near", 0.0, 1.0, 1], ["dome", -39.7, "back", 0.0, 1.06, 1], ["cypress", -40.8, "far", 0.10, 0.92, 1], ["cypress", -38.6, "far", 0.12, 0.94, 1],
-	["walkers", -39.6, "far", 0.02, 1.0, 1], ["cloud2", -40.9, "", 3.90, 0.9, 1], ["almond", -37.3, "far", 0.10, 1.0, -1], ["players", -36.4, "far", 0.03, 1.0, 1], ["plane", -35.4, "far", 0.10, 1.05, 1], ["howdah", -34.0, "far", 0.02, 0.98, 1],
-	["wall", -29.05, "back", -0.04, 1.02, 1], ["gate", -27.55, "back", -0.08, 1.04, 1], ["wall2", -26.05, "back", -0.04, 1.02, 1], ["caravan", -28.2, "far", -0.02, 1.0, 1], ["porter", -26.7, "far", 0.00, 1.0, -1], ["rider", -26.1, "far", 0.0, 0.94, -1],
+	["gardener", -43.2, "far", 0.04, 1.0, 1], ["peach", -42.4, "far", 0.12, 1.0, 1], ["fisher", -41.6, "near", 0.0, 1.0, 1], ["dome", -39.7, "back", 0.0, 1.06, -1], ["cypress", -40.8, "far", 0.10, 0.92, 1], ["cypress", -38.6, "far", 0.12, 0.94, 1],
+	["walkers", -39.6, "far", 0.02, 1.0, 1], ["mother", -43.95, "near", 0.0, 1.0, -1], ["cloud2", -40.9, "", 3.90, 0.9, 1], ["almond", -37.3, "far", 0.10, 1.0, -1], ["players", -36.4, "far", 0.03, 1.0, 1], ["plane", -35.4, "far", 0.10, 1.05, 1], ["howdah", -34.0, "far", 0.02, 0.98, 1],
+	["city", -27.55, "back", -0.08, 1.0, -1], ["caravan", -28.2, "far", -0.02, 1.0, 1], ["porter", -26.7, "far", 0.00, 1.0, -1], ["rider", -26.1, "far", 0.0, 0.94, -1],
 	["cloud", -27.0, "", 3.98, 1.1, 1], ["willow", -24.8, "far", 0.06, 1.0, 1], ["bridge", -23.3, "far", -0.02, 1.0, 1], ["yak", -23.6, "far", 0.27, 0.72, 1], ["porter2", -23.0, "far", 0.275, 0.86, 1], ["goats", -21.6, "far", 0.05, 1.0, -1], ["goats", -21.3, "far", 0.0, 0.8, 1],
 	["tent2", -12.6, "far", 0.14, 0.92, 1], ["grazing2", -11.7, "far", 0.04, 0.84, -1], ["dragonfly", -13.6, "", 2.95, 0.95, 1], ["stag", -9.2, "near", 0.02, 0.92, 1], ["dragonfly2", -7.4, "", 2.70, 0.74, -1], ["duck", -5.2, "on", 0.0, 0.8, 1],
 	["great", -4.6, "far", 0.05, 1.0, -1], ["gliding", 3.9, "", 3.35, 0.95, 1],
@@ -38,7 +38,7 @@ const NORTH := [
 	["almond2", -60.0, "back", 0.0, 0.9, 1], ["grazing", -58.4, "far", 0.12, 0.84, -1], ["grazing2", -57.7, "far", 0.03, 0.84, 1], ["cloud", -57.0, "", 3.88, 1.0, 1], ["tent", -56.2, "far", 0.14, 0.94, 1], ["fisher", -54.9, "near", 0.0, 0.96, 1], ["willow", -54.6, "far", 0.10, 1.0, 1],
 	["apple", -49.5, "far", 0.08, 1.05, 1], ["lady", -49.0, "far", 0.02, 1.0, 1], ["almond", -47.9, "far", 0.12, 1.0, 1], ["duck", -48.3, "on", 0.0, 1.0, -1], ["lotus", -47.3, "on", 0.04, 1.0, 1], ["cloud2", -46.8, "", 3.92, 1.0, 1], ["players", -46.5, "far", 0.03, 1.0, 1], ["plane", -45.6, "far", 0.10, 1.05, -1],
 	["porter2", -44.5, "far", 0.02, 1.0, 1], ["wound", -43.6, "far", 0.12, 0.98, 1], ["incense", -42.3, "far", 0.10, 1.0, -1],
-	["cypress", -38.7, "far", 0.10, 0.94, 1], ["kiosk", -37.4, "far", 0.10, 1.0, 1], ["cypress", -36.1, "far", 0.10, 0.94, 1], ["walkers", -36.9, "near", 0.0, 1.0, -1], ["lotus", -35.6, "on", 0.03, 1.0, 1], ["peach", -34.9, "far", 0.12, 1.0, -1], ["gardener", -34.1, "far", 0.02, 1.0, -1], ["almond2", -33.0, "far", 0.10, 1.0, 1], ["cloud", -34.2, "", 3.95, 1.1, 1],
+	["cypress", -38.7, "far", 0.10, 0.94, 1], ["kiosk", -37.4, "far", 0.10, 1.0, 1], ["cypress", -36.1, "far", 0.10, 0.94, 1], ["walkers2", -36.9, "near", 0.0, 1.0, -1], ["lotus", -35.6, "on", 0.03, 1.0, 1], ["peach", -34.9, "far", 0.12, 1.0, -1], ["gardener", -34.1, "far", 0.02, 1.0, -1], ["almond2", -33.0, "far", 0.10, 1.0, 1], ["cloud", -34.2, "", 3.95, 1.1, 1],
 	["wall2", -26.9, "back", -0.04, 1.0, 1], ["wall", -25.6, "back", -0.04, 1.0, 1], ["rider2", -26.8, "far", 0.0, 0.94, 1], ["rider", -26.2, "far", 0.05, 0.94, 1], ["howdah", -25.0, "far", -0.02, 1.0, 1], ["willow", -24.1, "far", 0.06, 0.96, -1], ["yak", -23.2, "far", 0.03, 0.92, 1], ["yak", -22.6, "far", -0.02, 0.92, 1], ["cloud2", -24.6, "", 3.95, 1.1, 1], ["tent2", -21.6, "far", 0.14, 0.94, 1],
 	["great", -14.9, "far", 0.05, 1.05, 1], ["dragonfly2", -13.4, "", 2.92, 0.95, 1], ["goats", -10.6, "far", 0.06, 1.0, 1], ["goats", -10.2, "far", 0.0, 1.0, -1], ["goats", -9.9, "far", 0.08, 0.8, 1], ["dragonfly", -8.4, "", 2.66, 0.80, -1], ["stag", -6.9, "near", 0.02, 0.92, -1], ["duck", -4.8, "on", 0.0, 0.9, 1],
 	["cliff", 7.4, "on", -0.10, 0.96, 1], ["cedarb", 6.8, "", 2.95, 0.70, 1], ["burst", 8.8, "on", -0.02, 1.04, 1], ["cliff", 10.2, "on", -0.10, 0.96, -1], ["cedar2", 10.8, "", 2.92, 0.70, 1], ["gliding", 11.7, "", 3.35, 0.9, 1], ["cloud3", 13.6, "", 3.90, 0.9, 1], ["cloud3", 16.0, "", 3.76, 1.0, 1],
@@ -47,12 +47,12 @@ const NORTH := [
 	["boatd", 49.6, "", 2.08, 1.10, 1], ["riderd", 53.0, "", 2.50, 0.78, 1], ["riderd2", 53.6, "", 2.52, 0.78, 1], ["riderd2", 54.2, "", 2.49, 0.78, 1], ["riderd", 54.8, "", 2.52, 0.78, 1], ["riderd2", 55.35, "", 2.50, 0.78, 1], ["riderd2", 55.9, "", 2.52, 0.78, 1]]
 ## the country one is passing: up to here; what grows; how far from tree to tree; how large
 const LAND := [
-	[0.10, ["azure", "almond2", "willow", "cypress2"], 1.5, 0.86], [0.235, ["cypress", "wound", "almond", "apple", "almond2", "peach", "incense", "plane", "cypress2"], 0.82, 0.96], [0.355, ["cypress", "willow", "plane", "apple", "cypress2"], 1.0, 0.92],
-	[0.545, ["giant", "azure", "giant2", "maple", "giant", "plane", "cedar", "giant2"], 0.66, 1.0], [0.695, ["cedar", "cedar2", "cedarb", "maple", "cedar"], 0.86, 0.96]]
-const LOW := ["fern", "peony", "gentian", "narcissus", "reeds", "fern", "peony"]
+	[0.10, ["azure", "almond2", "willow", "cypress2", "birch"], 1.5, 0.86], [0.235, ["cypress", "wound", "almond", "apple", "almond2", "peach", "incense", "plane", "cypress2", "ginkgo", "azure"], 0.82, 0.96], [0.355, ["cypress", "willow", "plane", "apple", "cypress2", "cane", "ginkgo", "maple"], 1.0, 0.92],
+	[0.545, ["giant", "giant3", "giant2", "maple", "giant", "larch", "cedar", "giant2", "birch"], 0.66, 1.0], [0.695, ["cedar", "cedar2", "cedarb", "maple", "cedar", "larch"], 0.86, 0.96]]
+const LOW := ["lupin", "penst", "aster", "daisy", "reeds", "poppy", "salvia", "treelily", "fireweed", "snow", "reeds"]
 ## (over these nothing is planted: how far to either side)
-const BARE := {"kiosk": 0.62, "gate": 0.80, "wall": 0.62, "wall2": 0.55, "dome": 0.62, "tent": 0.42, "tent2": 0.40, "damsel": 0.40, "bridge": 0.72, "spring": 0.62, "cliff": 0.48, "burst": 0.62, "wailing": 0.70, "howdah": 0.36, "caravan": 0.60, "great": 0.26, "rider": 0.28, "rider2": 0.28, "players": 0.34,
-	"yak": 0.28, "walkers": 0.18, "moon": 0.30, "goats": 0.16, "grazing": 0.26, "grazing2": 0.26, "lady": 0.14, "gardener": 0.16}
+const BARE := {"kiosk": 0.62, "city": 1.95, "wall": 0.56, "wall2": 0.56, "dome": 0.62, "tent": 0.42, "tent2": 0.40, "damsel": 0.40, "bridge": 0.72, "spring": 0.62, "cliff": 0.48, "burst": 0.62, "wailing": 0.70, "howdah": 0.36, "caravan": 0.60, "great": 0.26, "rider": 0.28, "rider2": 0.28, "players": 0.34,
+	"yak": 0.28, "walkers": 0.20, "walkers2": 0.20, "mother": 0.22, "lady2": 0.14, "moon": 0.30, "goats": 0.16, "grazing": 0.26, "grazing2": 0.26, "lady": 0.14, "gardener": 0.16}
 
 static var _figs := {}
 static var _walls := {}

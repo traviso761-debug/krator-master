@@ -26,6 +26,28 @@ float n2(vec2 p) {
 	return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y);
 }
 
+// how much of a place has leaf on it: torn pieces about `cell` metres wide, `cov` of them there (x); and the seams between them (y)
+vec2 leafing(vec2 p, float cell, float cov, float px) {
+	vec2 g = p / cell;
+	vec2 i = floor(g);
+	vec2 f = g - i;
+	float a = 9.0;
+	float b = 9.0;
+	vec2 who = vec2(0.0);
+	for (int v = -1; v < 2; v++) {
+		for (int u = -1; u < 2; u++) {
+			vec2 o = vec2(float(u), float(v));
+			vec2 r = o + 0.5 + 0.86 * (vec2(h1(i + o), h1(i + o + 57.0)) - 0.5) - f;
+			float d = dot(r, r);
+			if (d < a) { b = a; a = d; who = i + o; } else if (d < b) { b = d; }
+		}
+	}
+	float seam = (sqrt(b) - sqrt(a)) * cell;
+	float on = step(h1(who + 91.0), cov);
+	float small = smoothstep(0.30, 0.90, px / cell);
+	return vec2(mix(on * clamp(seam / px * 0.5 + 0.35, 0.0, 1.0), cov, small), (1.0 - small) * clamp((0.0016 - seam) / px + 0.5, 0.0, 1.0));
+}
+
 void vertex() { at = VERTEX; }
 
 void fragment() {
@@ -44,16 +66,23 @@ void fragment() {
 	float tarn = smoothstep(0.35, 0.85, n2(q * 13.0));
 	c = mix(c, gold * mix(1.0, 0.62, tarn), au);
 	c = mix(c, silver * mix(vec3(1.0), vec3(0.42, 0.36, 0.28), tarn), ag);
-	// as cd_alph.gdshader has it
+	// as cd_alph.gdshader has it: what the day has taken, what candles leave, where the paint has gone in scales, where sleeves go by
+	float px = max(length(dFdx(at.xy)), length(dFdy(at.xy))) + 1e-6;
+	float fine = smoothstep(0.016, 0.005, px);
+	float l_ = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	float gone_by = (1.0 - smoothstep(0.015, 0.26, t)) * mix(0.86, 0.55, smoothstep(0.02, 0.10, l_) * smoothstep(0.55, 0.20, l_)) * (1.0 - 0.75 * leaf) * smoothstep(0.004, 0.040, l_);
+	gone_by *= mix(0.80, 1.08, n2(q * vec2(0.7, 1.1) + 90.0));
+	c = mix(c, vec3(0.50, 0.44, 0.35) * (0.50 + 1.15 * sqrt(l_)), gone_by);
+	c = mix(c, c * vec3(1.02, 0.94, 0.80), 0.55);
 	float flake = 0.60 * n2(q * 1.45 + 60.0) + 0.28 * n2(q * 5.1 + 8.0) + 0.12 * n2(q * 17.0 + 2.0);
-	flake = max(flake, 0.90 - 0.62 * length((at.xy - vec2(-26.62, 2.86)) * vec2(1.0, 1.25)) - 0.30 * n2(q * 6.0 + 3.0) - 0.10 * n2(q * 17.0) - (at.z > mid ? 0.0 : 9.0));      // (over a certain house by the harbour steps: spine/town)
-	float hold = 0.754 + 0.044 * smoothstep(0.55, 0.85, t);
-	float fine = 0.0035 + fwidth(flake) * 0.7;
-	float gone = smoothstep(hold - 0.016 - fine, hold - 0.012 + fine, flake) * mix(1.0, 0.90, smoothstep(hold, hold + 0.02, flake));      // (as far as the white edge goes)
-	float worn = smoothstep(rub.y + 0.28, rub.y - 0.10, at.y) * (0.20 + 0.80 * n2(q * vec2(1.3, 3.0) + 33.0)) * 0.30;
-	worn *= smoothstep(0.30, 0.62, n2(q * vec2(30.0, 44.0)) + worn);
+	flake = max(flake, 0.90 - 0.62 * length((at.xy - vec2(-26.62, 2.86)) * vec2(1.0, 1.25)) - 0.30 * n2(q * 6.0 + 3.0) - 0.10 * n2(q * 17.0) - (at.z > mid ? 0.0 : 9.0));      // (over a certain house by the harbour steps)
+	float hold = 0.772 + 0.040 * smoothstep(0.55, 0.85, t);
+	float gone = leafing(q + 0.010 * vec2(n2(q * 40.0), n2(q * 40.0 + 9.0)), 0.021, smoothstep(hold - 0.075, hold + 0.004, flake), px).x;
+	gone = max(gone, leafing(q + 5.0, 0.0072, 0.55 * smoothstep(hold - 0.13, hold - 0.02, flake), px).x * fine);
+	float worn = smoothstep(rub.y + 0.28, rub.y - 0.10, at.y) * (0.20 + 0.80 * n2(q * vec2(1.3, 3.0) + 33.0)) * 0.40;
+	worn *= smoothstep(0.42, 0.80, 0.5 * n2(q * vec2(9.0, 120.0)) + 0.5 * n2(q * vec2(60.0, 260.0)) + 0.8 * worn);
 	ALBEDO = c * mix(0.80, 1.10, lap);
-	ALPHA = p.a * (1.0 - clamp(gone + worn, 0.0, 1.0));
+	ALPHA = p.a * (1.0 - clamp(gone * 0.96 + worn, 0.0, 1.0));
 	METALLIC = leaf * 0.86;
 	ROUGHNESS = mix(0.78, 0.34, leaf);
 	SPECULAR = 0.28;

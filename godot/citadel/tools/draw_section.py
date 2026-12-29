@@ -4,7 +4,8 @@ hour one asks for. The section is the citadel cut open on its axis and seen squa
 of comes out black, because nothing is drawn there.
 
     python3 godot/citadel/tools/draw_section.py cuts <folder> [--day=0] [--hour=10.9] [--fine]     writes <folder>/<run>.json and <folder>/runs.txt (a run's name and its zones)
-    python3 godot/citadel/tools/draw_section.py roofs <folder> [--day=1] [--hour=15.2]             the same for the view from above
+    python3 godot/citadel/tools/draw_section.py roofs <folder> [--day=1] [--hour=14]               the same for the view from above (five or six zones at once: draw its
+                                                                                                   runs with CD_TEX=4 in the environment and --no-people --no-gi, or 16 GB are not enough)
     (for every run)  godot --path godot --resolution 1920x1080 res://citadel.tscn -- --zones=<zones> --shot-batch=<folder>/<run>.json       (in a lane, one at a time)
     python3 godot/citadel/tools/draw_section.py sheet <folder> <out.jpg> [--bare]                  puts the section together
     python3 godot/citadel/tools/draw_section.py above <folder> <out.jpg> [--bare]                  puts the view from above together
@@ -249,7 +250,7 @@ def roofs(out):
     day, hour = int(arg("day", "1")), float(arg("hour", "14.0"))
     with open(os.path.join(out, "runs.txt"), "w", encoding="utf-8", newline="\n") as f:
         for r, (zones, x, z, size, deep) in list((r, (*v, HIGH, 130.0)) for r, v in OVER.items()) + list((r, (*v[:3], FAR, v[3])) for r, v in LAND.items()):
-            job = {"zone": "walls", "cut": "plan", "c": [x, 60.0, z], "size": size, "deep": deep, "bright": 1.0, "hour": hour, "day": day, "rest": 4, "wait": 6, "coarse": 90.0 if r in LAND else 55.0, "hide_ui": True, "eye": [x, 60.0, z],
+            job = {"zone": "walls", "cut": "plan", "c": [x, 60.0, z], "size": size, "deep": deep, "bright": 1.0, "hour": hour, "day": day, "rest": 4, "wait": 6, "coarse": 90.0 if r in LAND else 80.0, "hide_ui": True, "eye": [x, 60.0, z],
                    "at": [x, 59.0, z], "out": os.path.join(os.path.abspath(out), r + ".png").replace(os.sep, "/")}
             json.dump([job], open(os.path.join(out, r + ".json"), "w", encoding="utf-8"))
             f.write("%s %s\n" % (r, zones))
@@ -298,9 +299,10 @@ def above(src, out):
 
 # the map: x from -315.5 to 315.5, z from -422.5 to 287.5 (cd_guide.gd PICTURE)
 def small(src, out):
-    from PIL import Image
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
     x0, z0, x1, z1 = -FAR * 8.0 / 9.0, LAND["t1"][2] - FAR * 0.5, FAR * 8.0 / 9.0, LAND["t2"][2] + FAR * 0.5
     im = Image.new("RGB", (int(round((x1 - x0) * MAP_PX)), int(round((z1 - z0) * MAP_PX))), BLACK)
+    house = Image.new("RGB", im.size, (0, 0, 0))
     parts = [(r, x0, x1, LAND[r][2] - FAR * 0.5, LAND[r][2] + FAR * 0.5, LAND[r][1], LAND[r][2], FAR) for r in LAND]
     parts += [(r, xa, xb, za, zb, OVER[r][1], OVER[r][2], HIGH) for r, xa, xb, za, zb in SEEN]
     for run, xa, xb, za, zb, cx, cz, high in parts:
@@ -313,7 +315,11 @@ def small(src, out):
         xa, xb, za, zb = max(xa, cx - high * 8.0 / 9.0), min(xb, cx + high * 8.0 / 9.0), max(za, cz - high * 0.5), min(zb, cz + high * 0.5)
         box = ((xa - cx) * k + b.size[0] * 0.5, (za - cz) * k + b.size[1] * 0.5, (xb - cx) * k + b.size[0] * 0.5, (zb - cz) * k + b.size[1] * 0.5)
         to = [int(round((xa - x0) * MAP_PX)), int(round((za - z0) * MAP_PX)), int(round((xb - x0) * MAP_PX)), int(round((zb - z0) * MAP_PX))]
-        im.paste(b.resize((to[2] - to[0], to[3] - to[1]), Image.LANCZOS, box=box), to[:2])
+        (im if run in LAND else house).paste(b.resize((to[2] - to[0], to[3] - to[1]), Image.LANCZOS, box=box), to[:2])
+    # the house was drawn without the land it stands on: what is black round it, up to its walls, is the town's (what is black inside, a pool or a shaft, is its own)
+    there = ImageChops.lighter(ImageChops.lighter(*house.split()[:2]), house.split()[2]).point(lambda v: 255 if v > 7 else 0)
+    ImageDraw.floodfill(there, (0, 0), 128)
+    im.paste(house, (0, 0), there.point(lambda v: 0 if v == 128 else 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.6)))
     im.save(out, quality=80, method=6)
     print(out, im.size, os.path.getsize(out))
 

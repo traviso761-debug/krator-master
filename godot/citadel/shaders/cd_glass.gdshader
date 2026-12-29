@@ -33,7 +33,7 @@ void fragment() {
 		vec2 q = UV * 0.62 + vec2(TIME * 0.011, 3.0);
 		float cloud = smoothstep(0.34, 0.72, vn(q) * 0.62 + vn(q * 2.3 + 7.0) * 0.26 + vn(q * 5.1 + 2.0) * 0.12);
 		float dust = 0.90 + 0.16 * vn(UV * vec2(9.0, 3.0)) - 0.14 * smoothstep(0.55, 0.85, vn(UV * vec2(2.3, 1.1) + 21.0));
-		EMISSION = day * sky * mix(vec3(0.50, 0.78, 1.20), vec3(1.12, 1.12, 1.08), cloud) * (0.80 + 0.32 * cloud) * dust;
+		EMISSION = day * sky * mix(vec3(0.50, 0.78, 1.20), vec3(1.12, 1.12, 1.08), cloud) * (0.80 + 0.32 * cloud) * dust * tint;
 		ALBEDO = vec3(0.10, 0.11, 0.12);
 		ROUGHNESS = 0.42;
 	}

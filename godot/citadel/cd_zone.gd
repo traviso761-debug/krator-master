@@ -980,7 +980,7 @@ func prop(key: String, p: Vector3, yaw := 0.0, s := 1.0, pal := {}) -> void:
 		beds.append([p + Vector3(0, 0.49, 0) + feet * 0.02, feet, {}])
 	if KFxSwitch.on("cd_joiner") and (Joiner.make(self, k, key, p, yaw, s, pal) or Cabinet.make(self, k, key, p, yaw, s, pal)):      # (made here: cd_joiner.gd)
 		return
-	props.append({"key": key, "p": p, "ry": yaw, "s": s, "pal": pal})
+	props.append({"key": "xanadu_common_stool" if key == "jn_high_stool" else key, "p": p, "ry": yaw, "s": s, "pal": pal})
 
 
 ## a place to sleep, in the kit's frame of the moment: the middle of whoever lies there, on the mattress, and which way the feet point. Every bed that is drawn says

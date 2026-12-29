@@ -230,7 +230,7 @@ void fragment() {
 		c = mix(c, vec3(0.270, 0.170, 0.082) * mix(0.7, 1.2, m3), step(0.86, turn_) * 0.9);      // (one bed in seven is cut)
 		c = mix(c, vec3(0.215, 0.110, 0.062), walk * 0.85);
 		c *= mix(1.0, clamp(nap, 0.35, 1.6), 0.7 * near) * mix(0.80, 1.14, m2);
-		vec3 hedge = mix(vec3(0.030, 0.060, 0.018), mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.35) * vec3(0.52, 0.66, 0.50) * mix(0.70, 1.15, m2), near);      // (near by: turf, and bushes stand on it)
+		vec3 hedge = mix(vec3(0.030, 0.060, 0.018), mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.35) * vec3(0.62, 0.50, 0.94) * mix(0.70, 1.15, m2), near);      // (near by: turf, and bushes stand on it)
 		c = mix(c, hedge, 1.0 - smoothstep(0.02, 0.055, side + (m3 - 0.5) * 0.03));      // (a hedge, or a ditch with something growing in it)
 		float s = sqrt(max(0.0, 1.0 - n.y * n.y)) / max(n.y, 0.2);
 		// too steep to sow: banks held by dry walls, and what hangs down over them
@@ -284,7 +284,7 @@ void fragment() {
 		int set = int(h3(ivec3(int(floor(wp.x / 118.0)), 3, int(floor(wp.z / 92.0)))) * 3.99) * 3;
 		float petal = smoothstep(0.30, 0.54, mix(0.52, vn(vec3(wp.x * 5.0, 1.0, wp.z * 5.0)) * 0.7 + m3 * 0.3, 1.0 - smoothstep(50.0, 200.0, d)));
 		vec3 leafy = vec3(0.036, 0.080, 0.018);
-		vec3 lawn = mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.4) * vec3(0.62, 0.74, 0.60) * mix(0.80, 1.10, m2);
+		vec3 lawn = mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.4) * vec3(0.76, 0.60, 1.20) * mix(0.80, 1.10, m2);
 		vec3 stone_ = texture(yard_a, wp.xz / 2.3).rgb * vec3(1.45, 1.05, 0.98);
 		vec3 c = lawn;
 		c = mix(leafy * 0.7, c, smoothstep(3.95 - fw, 3.95 + fw, x));
@@ -308,7 +308,7 @@ void fragment() {
 		vec3 hue;
 		float fw = max(fwidth(wp.x), fwidth(wp.z)) * 0.7;
 		quarters(wp.xz, fw, in_, walk, bed_, hedge, hue);
-		vec3 lawn = mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.4) * vec3(0.62, 0.74, 0.60) * mix(0.80, 1.10, m2);
+		vec3 lawn = mix(texture(grass_a, wp.xz / 1.65).rgb, texture(grass_a, wp.zx / 7.0).rgb, 0.4) * vec3(0.76, 0.60, 1.20) * mix(0.80, 1.10, m2);
 		lawn *= mix(1.0, 0.90 + 0.20 * step(0.5, fract(wp.z / 2.2)), 0.8 * (1.0 - smoothstep(30.0, 90.0, d)));      // (it is cut in stripes)
 		vec3 gravel = texture(shingle_a, wp.xz / 1.7).rgb * vec3(1.32, 1.12, 0.86) * mix(0.86, 1.08, m3);
 		float bloom = lum(texture(petal_a, wp.xz / 0.9).rgb) / 0.3331;

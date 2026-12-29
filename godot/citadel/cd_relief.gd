@@ -9,9 +9,18 @@ const STAND := 0.10                          # so far over the upper of its two 
 
 ## one side of a flight. p0: where the wall meets the edge of the topmost step's floor; down: the way the stairs go down; n: out of the wall; g, h: a tread and a riser;
 ## ids: which figures, from the top; tops: how high the wall is, [from, to, y] (metres along `down` from p0; y from p0)
-static func climb(k: Cd, key: String, p0: Vector3, down: Vector3, n: Vector3, g: float, h: float, ids: Array, tops: Array) -> void:
+static func climb(k: Cd, key: String, p0: Vector3, down: Vector3, n: Vector3, g: float, h: float, ids: Array, tops: Array, ledge := "cu.cm") -> void:
 	var b = k.buf(key)
 	var N: Vector3 = (k.xf.basis * n).normalized()
+	# what they stand on: a stair of their own, two fingers wide, that goes up along the wall as the real one does
+	for i in ids.size():
+		var y := -h * (2 * i + 1) + STAND
+		for q: Array in [[2.0 * g * i - 0.030, y - 0.034, 2.0 * g * (i + 1), y], [2.0 * g * (i + 1) - 0.030, y - 2.0 * h, 2.0 * g * (i + 1), y - 0.034]]:
+			if i == ids.size() - 1 and float(q[1]) < y - 0.1:
+				continue
+			var a := p0 + down * float(q[0]) + Vector3.UP * float(q[1]) - n * 0.01
+			var b2 := p0 + down * float(q[2]) + Vector3.UP * float(q[3]) + n * 0.019
+			k.bx(ledge, minf(a.x, b2.x), minf(a.y, b2.y), minf(a.z, b2.z), maxf(a.x, b2.x), maxf(a.y, b2.y), maxf(a.z, b2.z), 0.004)
 	for i in ids.size():
 		var d0 := 2.0 * g * i
 		var foot := -h * (2 * i + 1) + STAND

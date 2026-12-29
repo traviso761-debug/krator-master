@@ -509,7 +509,7 @@ static func _balance(z: Node3D, k: Cd) -> void:
 			_weight(k, j + 2, s, Transform3D(Basis(Vector3.UP, 0.7 * sin(j * 3.0)), Vector3(x, 0.295, 30.24)))
 		x += s + 0.095
 	# the clerk's table
-	Rooms.furnish(z, {"c": v2(7.4, 36.2), "y": 0.0}, [["xanadu_works_scribe_desk", 0.0, 0.0, 200.0], ["xanadu_common_stool", 0.3, 0.9, 10.0], ["xanadu_works_tally_board", 1.7, -0.3, 200.0, 0.0, 1.2], ["xanadu_works_weigh_scale", -1.5, 0.2, 170.0]], PALE)
+	Rooms.furnish(z, {"c": v2(7.4, 36.2), "y": 0.0}, [["xanadu_works_scribe_desk", 0.0, 0.0, 20.0], ["jn_high_stool", 0.3, 0.9, 10.0], ["xanadu_works_tally_board", 1.7, -0.3, 200.0, 0.0, 1.2], ["xanadu_works_weigh_scale", -1.5, 0.2, 170.0]], PALE)
 	# and on the wall of the servants' houses the chair in which the Sultan is weighed: it is as broad as a bed, and there is a ring at each corner of it
 	k.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-9.86, 0.0, 33.4)))
 	for s: float in [-1.0, 1.0]:

@@ -17,6 +17,7 @@ uniform float sheen = 0.35;             // silk: how much it lights up seen edge
 uniform float gold = 1.0;               // whether the art's gold is gold thread
 uniform float wtile = 0.35;
 uniform float thru = 0.18;              // a cloth that moves: how much light comes through it
+uniform bool lets = false;              // ... and one that does not, all the same (linen on a rod)
 uniform float neg = 0.0;                // 1: the picture in the negative (the second consort has what the first has)
 const vec3 GOLD = vec3(0.694, 0.376, 0.0144);
 
@@ -48,6 +49,6 @@ void fragment() {
 	METALLIC = g * 0.7;
 	ROUGHNESS = mix(rough, 0.42, g);
 	SPECULAR = 0.25;
-	BACKLIGHT = sway > 0.0 ? q * thru : vec3(0.0);
+	BACKLIGHT = sway > 0.0 || lets ? q * thru : vec3(0.0);
 	if (!FRONT_FACING) { NORMAL = -NORMAL; }
 }

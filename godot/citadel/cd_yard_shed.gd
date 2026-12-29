@@ -436,7 +436,7 @@ static func _vaults(z: Node3D, k: Cd) -> void:
 			for i in 19:
 				var w := -BAY * 0.5 + BAY * i / 18.0
 				l.append(v2(mid(j) + w, CY + sqrt(R * R - w * w - dx * dx)))
-			_rib(k, l, func(p: Vector2) -> Vector3: return Vector3(x, p.y, p.x), Vector3.RIGHT)
+			_rib(k, l, func(p: Vector2) -> Vector3: return Vector3(x, p.y, p.x), Vector3.RIGHT, 0.40 if row == 0 else 0.36)      # (the front ones flush with the wall's face: else one sees the sky between the two)
 		for j in 11:
 			var w := Z0 + BAY * j
 			var t := 0.44
@@ -500,7 +500,7 @@ static func _vaults(z: Node3D, k: Cd) -> void:
 
 
 ## an arch of the shed as a rib: a line in a plane, the plane's place, the way across it
-static func _rib(k: Cd, l: PackedVector2Array, f: Callable, across: Vector3) -> void:
+static func _rib(k: Cd, l: PackedVector2Array, f: Callable, across: Vector3, half := 0.36) -> void:
 	for i in l.size() - 1:
 		var a: Vector3 = f.call(l[i])
 		var b: Vector3 = f.call(l[i + 1])
@@ -510,7 +510,7 @@ static func _rib(k: Cd, l: PackedVector2Array, f: Callable, across: Vector3) -> 
 		var na: Vector3 = (f.call(v2(ta.y, -ta.x)) - o) * 0.30
 		var nb: Vector3 = (f.call(v2(tb.y, -tb.x)) - o) * 0.30
 		var key := "bk.plain"
-		var w := across * 0.36
+		var w := across * half
 		k.quad(key, a - w + na, b - w + nb, b + w + nb, a + w + na, (na + nb).normalized())
 		k.quad(key, a - w, b - w, b - w + nb, a - w + na, -across)
 		k.quad(key, a + w, b + w, b + w + nb, a + w + na, across)
@@ -781,7 +781,7 @@ static func _kept(z: Node3D, k: Cd) -> void:
 			k.pop()
 	# 9: his table, the one lamp that burns by day, a chair; next to it something flat under a sheet
 	var c := mid(9)
-	Rooms.furnish(z, {"c": v2(F, c), "y": 0.014}, [["xanadu_works_scribe_desk", 0.9, -0.6, 270.0], ["xanadu_common_stool", 1.7, -0.7, 90.0], ["xanadu_common_scroll_rack", 1.2, 1.9, 180.0]], {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm"})
+	Rooms.furnish(z, {"c": v2(F, c), "y": 0.014}, [["xanadu_works_scribe_desk", 0.9, -0.6, 90.0], ["jn_high_stool", 1.7, -0.7, 90.0], ["xanadu_common_scroll_rack", 1.2, 1.9, 180.0]], {"lacquer": "wal", "gold": "brass", "cr": "br", "cloth": "mu.cm"})
 	put.call("table", 0, B, c + 0.4, 0.0, Vector3(2.0, 1.1, 0.55))
 	put.call("crate", 1, B - 1.6, c - 1.9, 0.3)
 	put.call("crate", 0, B + 0.4, c - 1.95, -0.1)

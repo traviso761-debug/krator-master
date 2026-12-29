@@ -13,11 +13,12 @@ const Beast := preload("res://citadel/cd_beast.gd")
 const Stable := preload("res://citadel/cd_guard_stable.gd")
 const Thrones := preload("res://citadel/cd_thrones.gd")
 const Joiner := preload("res://citadel/cd_joiner.gd")
+const Craft := preload("res://citadel/cd_craft.gd")
 const Cabinet := preload("res://citadel/cd_cabinet.gd")
 const Bara := preload("res://citadel/cd_baradari.gd")
 const Quarters := preload("res://citadel/cd_quarters.gd")
 const Flow := preload("res://citadel/cd_flow.gd")
-const SETS := ["cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires", "lie", "cots", "kept", "cases", "flaskwall", "racks2", "pillars", "yardware", "market", "marketnear", "bara", "bara2", "barain", "baraup", "barafront", "basin", "waters", "watersnear", "falls", "fallsnear", "spouts", "jetnear", "song", "songnear", "lanterns", "train", "trainfar"]
+const SETS := ["coats", "cols", "front", "honey", "dome", "tiles", "cloth", "lamps", "lampnear", "hoops", "doors1", "doors2", "doors3", "doornear", "makers", "makernear", "cats", "catnear", "shards", "fruit", "plume", "plumeside", "beast", "beastnear", "thrones1", "thrones2", "thrones3", "thrones4", "stools", "desks", "tables", "sleep", "music", "sky", "tools1", "fires", "lie", "cots", "kept", "cases", "flaskwall", "racks2", "pillars", "yardware", "market", "marketnear", "bara", "bara2", "barain", "baraup", "barafront", "basin", "waters", "watersnear", "falls", "fallsnear", "spouts", "jetnear", "song", "songnear", "lanterns", "train", "trainfar"]
 var mats: RefCounted
 var out := "."
 var want: Array = []
@@ -89,6 +90,14 @@ func _process(_d: float) -> bool:
 			var a := nm.split(":")
 			k.put(_made(k, a[1], int(a[5]) if a.size() > 5 else 0, a[6] if a.size() > 6 else "divan"), Transform3D(Basis(Vector3.UP, float(a[2]) if a.size() > 2 else 0.4), Vector3.ZERO))
 			_look(Vector3(0, (float(a[3]) if a.size() > 3 else 0.5) + 0.55, float(a[4]) if a.size() > 4 else 2.4), Vector3(0, float(a[3]) if a.size() > 3 else 0.5, 0.0))
+			nm = nm.replace(":", "_").replace(".", "")
+			shots[-1] = nm
+		elif nm.begins_with("wall:"):      # (wall:<stuff>[:<how high one looks>[:<from how far>[:<from how far to one side>]]]: eight metres of wall of it, from the floor up)
+			var a := nm.split(":")
+			k.wall2(Vector2(-4.0, 0.0), Vector2(4.0, 0.0), Vector2(0, 9), 0.0, 3.0, [], [[0.0, 3.0, a[1]]])
+			var hi := float(a[2]) if a.size() > 2 else 1.3
+			var off := float(a[3]) if a.size() > 3 else 4.6
+			_look(Vector3(float(a[4]) if a.size() > 4 else 0.0, 1.62, off), Vector3(0, hi, 0.0))
 			nm = nm.replace(":", "_").replace(".", "")
 			shots[-1] = nm
 		elif nm.contains(":"):      # (throne:<key>:<turn>:<how high one looks>:<from how far>)
@@ -364,6 +373,20 @@ func _plume(k: Kit, side := false) -> void:
 
 func _plumeside(k: Kit) -> void:
 	_plume(k, true)
+
+
+## the rings of oil glasses as one sees them: from below
+func _hoops(k: Kit) -> void:
+	_lamps(k)
+	for q: Array in [[-0.75, Parts.hoop_lamp(k, 0.42, 7, 1.0, "copp.w")], [0.85, Parts.wheel_lamp(k, 0.70, 14, 1.1, {})]]:
+		k.put(q[1], Transform3D(Basis.IDENTITY, Vector3(q[0], 3.9, 2.4)))
+		var o := OmniLight3D.new()
+		o.position = Vector3(q[0], 2.95, 2.4)
+		o.light_color = Color(1.0, 0.86, 0.69)
+		o.light_energy = 0.7
+		o.omni_range = 5.0
+		holder.add_child(o)
+	_look(Vector3(0, 1.65, 4.5), Vector3(0, 2.95, 2.0))
 
 
 func _lampnear(k: Kit) -> void:
@@ -810,6 +833,18 @@ func _lie(k: Kit) -> void:
 
 func _cots(k: Kit) -> void:
 	_row(k, [["cot", 0, "waiting"], ["cot", 1, "waiting"], ["cot", 2, "waiting"], ["cot", 0, "street"]], 1.35, Vector3(0, 2.3, 4.6), Vector3(0, 0.22, 0.0))
+
+
+## coats on their pegs (cd_craft.gd robe), as they hang in eighteen rooms
+func _coats(k: Kit) -> void:
+	k.wall2(Vector2(-3.0, 0.0), Vector2(3.0, 0.0), Vector2(0, 9), 0.0, 3.0, [], [[0.0, 3.0, "lw.#b99a4c"]])
+	k.bx("wal", -2.2, 1.86, 0.0, 2.2, 1.94, 0.024, 0.004, "n")
+	var L := [["wo.#5e4430", "wo.#c9bb9d", 1.05], ["wo.#2a4068", "wo.#7e6a4a", 1.08], ["da.#17393b", "da.#7d6a43", 1.42], ["wo.#302b27", "wo.#443d36", 1.42], ["mu.#6d6555", "mu.#6d6555", 1.0], ["wo.#3f4850", "wo.#2a3037", 1.0]]
+	for i in L.size():
+		var x := (i - 2.5) * 0.66
+		k.lathe_z("wal", Vector3(x, 1.90, 0.02), 0.013, 0.085, 10)
+		k.put(Craft.robe(k, L[i][0], L[i][1], L[i][2]), Transform3D(Basis(Vector3.UP, 0.12 * sin(i * 2.0)), Vector3(x, 1.86, 0.10)))
+	_look(Vector3(0.3, 1.62, 3.3), Vector3(0, 1.28, 0.0))
 
 
 func _kept(k: Kit) -> void:

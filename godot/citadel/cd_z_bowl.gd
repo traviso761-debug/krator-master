@@ -418,11 +418,10 @@ static func _stair(z: Node3D, k: Cd) -> void:
 		var r: float = R[j]
 		var y1 := -float(j - 1)
 		var y0 := -float(j)
-		k.bx(STONE, r - 0.05, y1 - 0.20, -1.5, r + 0.38, y1 + 0.004, 1.5, 0.0, "be")      # (as far as the walk above begins, which is .34 off)
+		_tread(k, r - 0.05, r + 0.38, y1 + 0.004, y1 - 0.20, j * 7)      # (as far as the walk above begins, which is .34 off)
 		var x := r - 0.05
 		for i in 5:
-			var y := y1 - (i + 1) / 6.0
-			k.bx(STONE, x - 0.33, y0 - 0.02, -1.5, x, y, 1.5, 0.012, "be")
+			_tread(k, x - 0.33, x + 0.02, y1 - (i + 1) / 6.0, y0 - 0.02, j * 7 + i + 1)
 			x -= 0.33
 		var a := Vector3(r + 0.05, y1, 0.0)
 		var b := Vector3(r - 1.78, y0, 0.0)
@@ -437,7 +436,13 @@ static func _stair(z: Node3D, k: Cd) -> void:
 			_cheek(k, STONE, PackedVector2Array([v2(r + 0.0, y1 + 0.42), v2(r - 1.72, y0 + 0.47), v2(r - 2.05, y0 + 0.47)]), PackedVector2Array([v2(r + 0.0, y1 + 0.32), v2(r - 1.72, y0 + 0.39), v2(r - 2.05, y0 + 0.39)]), z0 - 0.04, z1 + 0.04)
 			k.sol_hull(PackedVector3Array([Vector3(r, y0 - 0.2, z0), Vector3(r, y0 - 0.2, z1), Vector3(r - 2.0, y0 - 0.2, z0), Vector3(r - 2.0, y0 - 0.2, z1), Vector3(r, y1 + 0.42, z0), Vector3(r, y1 + 0.42, z1), Vector3(r - 2.0, y0 + 0.47, z0), Vector3(r - 2.0, y0 + 0.47, z1)]))
 		var x0 := _brink(j) + (1.08 if j < 7 else 1.32)
-		k.flat(STONE, Cd.rect2(x0, -1.9, r - 1.6, 1.9), y0 + 0.008)
+		var rows := maxi(1, roundi((r - 1.68 - x0) / 0.62))      # the landing: slabs, every other row beginning with a half one
+		for q in rows:
+			var xa := lerpf(x0, r - 1.68, float(q) / rows)
+			var xb := lerpf(x0, r - 1.68, float(q + 1) / rows) - 0.007
+			var cuts := [-1.9, -0.95, 0.0, 0.95, 1.9] if (q + j) % 2 == 0 else [-1.9, -1.42, -0.48, 0.47, 1.43, 1.9]
+			for c in cuts.size() - 1:
+				k.bx("step.b", xa, y0 - 0.06, float(cuts[c]), xb, y0 + 0.008 + 0.003 * float((q * 5 + c * 3 + j) % 3), float(cuts[c + 1]) - 0.007, 0.007, "b")
 		for s: float in [-1.0, 1.0]:
 			k.bx(DARK, x0 + 0.04, y0 - 0.02, minf(s * 1.9, s * 2.02), r, y0 + 0.08, maxf(s * 1.9, s * 2.02), 0.01, "be")
 			k.flat("soil", Cd.rect2(x0 + 0.1, minf(s * 1.95, s * 2.8), r + 0.02, maxf(s * 1.95, s * 2.8)), y0 + 0.024)
@@ -451,6 +456,41 @@ static func _stair(z: Node3D, k: Cd) -> void:
 			if s < 0.0:
 				var q := pol(AXIS, r)
 				z.omni(Vector3(q.x, y + 1.1, q.y), GLOW, 0.8, 5.5, Garden.EVE)
+
+
+## one step: three slabs that stand out a thumb's breadth over the darker stone below them, and along their edge a strip of white let in, for whoever comes down here
+## at dusk with their eyes on the flowers. x0 the edge, y the tread, y0 what it stands on
+static func _tread(k: Cd, x0: float, x1: float, y: float, y0: float, sd: int) -> void:
+	k.bx(DARK, x0, y0, -1.5, x0 + 0.05, y - 0.055, 1.5, 0.0, "tbe")
+	for c in 3:
+		var za := -1.5 + c + (0.003 if c > 0 else 0.0)
+		var zb := -0.5 + c - (0.003 if c < 2 else 0.0)
+		var up := y - 0.002 * float((sd + c * 2) % 3)
+		k.bx("step.b", x0 + 0.030, y - 0.060, za, x1, up, zb, 0.005, "b")
+		k.bx("step.w", x0 - 0.030, y - 0.060, za, x0 + 0.027, up + 0.001, zb, 0.010, "")
+
+
+## the case of the glass that says how warm it is: bronze under a small roof of its own, a white enamelled face with a scale, and a stone foot
+static func _gauge(k: Cd) -> String:
+	if k.has_part("bgauge"):
+		return "bgauge"
+	var p := k.piece("bgauge", 60.0)
+	p.bx(DARK, -0.150, 0.0, -0.110, 0.150, 0.09, 0.110, 0.015, "b")
+	p.taper(STONE, Cd.rect2(-0.115, -0.080, 0.115, 0.080), 0.09, Cd.rect2(-0.090, -0.060, 0.090, 0.060), 0.56, {"bot": false, "top": false})
+	p.bx(STONE, -0.112, 0.56, -0.080, 0.112, 0.62, 0.080, 0.012, "")
+	p.bx("bron.d", -0.080, 0.62, -0.030, 0.080, 1.62, 0.018, 0.008, "b")
+	var face := Cd.moved(Cd.outline("persian", 0.112, 0.90, 10), v2(0.0, 0.660))
+	p.plate("gz.#d5ccb4", face, 0.0195)
+	p.tube("brass", Cd.up3(face + PackedVector2Array([face[0]]), 0.020), 0.0045, 6)
+	p.taper("bron.d", Cd.rect2(-0.115, -0.060, 0.115, 0.062), 1.62, Cd.rect2(-0.020, -0.012, 0.020, 0.012), 1.72, {"top": true, "bot": true})
+	p.ball("brass", Vector3(0, 1.735, 0.0), 0.016, 10)
+	p.tube("glass", PackedVector3Array([Vector3(0, 0.70, 0.034), Vector3(0, 1.47, 0.034)]), 0.013, 10, true)
+	p.ball("gz.#7d1712", Vector3(0, 0.695, 0.034), 0.017, 12)
+	for y: float in [0.76, 1.42]:      # (two clips that hold it)
+		p.tube("brass", PackedVector3Array([Vector3(-0.018, y, 0.022), Vector3(-0.015, y, 0.045), Vector3(0.015, y, 0.045), Vector3(0.018, y, 0.022)]), 0.0022, 5)
+	for q in 17:
+		p.bx("blk", 0.020, 0.735 + 0.0425 * q, 0.019, 0.047 if q % 4 == 0 else 0.034, 0.738 + 0.0425 * q, 0.0205, 0.0, "n")
+	return "bgauge"
 
 
 ## a stone post, a hand and a half square: a niche in it on two sides, a flame in the niche
@@ -924,14 +964,9 @@ static func _things(z: Node3D, k: Cd) -> void:
 		var r := float(R[j]) - (1.86 if j < 7 else 1.1) if j > 0 else 26.9
 		var p := pol(AXIS, r) + pol(AXIS + PI * 0.5, 2.24 if j > 0 else 2.6)
 		k.push(Transform3D(Basis(Vector3.UP, -AXIS + PI * 0.5), Vector3(p.x, y, p.y)))
-		k.bx(DARK, -0.11, 0.0, -0.07, 0.11, 0.62, 0.07, 0.015, "b")
-		k.bx("bron", -0.062, 0.62, -0.014, 0.062, 1.58, 0.014, 0.008)
+		k.put(_gauge(k), Transform3D.IDENTITY)
 		var h := 0.16 + 0.085 * j
-		k.tube("glass", PackedVector3Array([Vector3(0, 0.70, 0.030), Vector3(0, 1.50, 0.030)]), 0.013, 10, true)
-		k.tube("cu.#2a0c10", PackedVector3Array([Vector3(0, 0.70, 0.030), Vector3(0, 0.72 + h, 0.030)]), 0.007, 8, true)
-		k.ball("cu.#2a0c10", Vector3(0, 0.695, 0.030), 0.017, 12)
-		for q in 17:
-			k.bx("blk", 0.018, 0.735 + 0.0425 * q, 0.013, 0.046 if q % 4 == 0 else 0.032, 0.738 + 0.0425 * q, 0.016, 0.0, "n")
+		k.tube("gz.#7d1712", PackedVector3Array([Vector3(0, 0.70, 0.034), Vector3(0, 0.72 + h, 0.034)]), 0.007, 8, true)
 		k.sol_box(-0.12, 0.0, -0.08, 0.12, 1.6, 0.08)
 		k.pop()
 		if j % 2 == 0:

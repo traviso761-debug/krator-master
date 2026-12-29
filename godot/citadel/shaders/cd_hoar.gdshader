@@ -14,6 +14,7 @@ uniform vec3 pit1 = vec3(0.0, -0.5, -10.66);
 uniform vec3 pit2 = vec3(0.0, -0.5, 10.66);
 uniform float reach = 7.5;
 uniform float more = 0.0;
+uniform float wet = 0.0;      // how much melt water stands in the hollows of a floor
 varying vec3 lp;
 varying vec3 ln;
 
@@ -36,8 +37,10 @@ void fragment() {
 	float hoar = smoothstep(0.34, 0.74, f + (s.g - 0.6) * 0.5);
 	vec4 a = texture(alb, UV / tile);
 	ALBEDO = mix(a.rgb * tint * mix(1.0, 0.62, smoothstep(0.0, 0.34, f)), s.rgb * vec3(0.86, 0.95, 1.0), hoar);
-	NORMAL_MAP = mix(texture(nrm, UV / tile).rgb, texture(ice_n, UV / 1.6).rgb, hoar * 0.7);
+	float pool = wet * (1.0 - hoar) * smoothstep(0.46, 0.60, n3(lp * 0.62 + 17.0) * 0.62 + n3(lp * 2.3 + 5.0) * 0.26 + (1.0 - a.g) * 0.16);
+	ALBEDO *= mix(1.0, 0.50, pool);
+	NORMAL_MAP = mix(mix(texture(nrm, UV / tile).rgb, texture(ice_n, UV / 1.6).rgb, hoar * 0.7), vec3(0.5, 0.5, 1.0), pool * 0.94);
 	NORMAL_MAP_DEPTH = 0.9;
-	ROUGHNESS = mix(clamp(texture(rgh, UV / tile).g, 0.45, 1.0), 0.55, hoar);
+	ROUGHNESS = mix(mix(clamp(texture(rgh, UV / tile).g, 0.45, 1.0), 0.55, hoar), 0.05, pool);
 	SPECULAR = 0.3;
 }

@@ -223,6 +223,8 @@ func _load_sky() -> void:
 		sky._constants()
 		sky._update()
 	_soft_ring()
+	if KFxSwitch.on("cd_keen"):      # (a carpet or a floor seen along its length: four samples smeared its pattern into streaks a few steps away)
+		get_viewport().anisotropic_filtering_level = Viewport.ANISOTROPY_16X
 	sky.day = sim_day
 	sky.hour = sim_hour
 	env = sky.env

@@ -11,10 +11,12 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.path.join(os.environ.get('CITADEL_RAW', os.path.join(HERE, 'raw')), 'drawn')
 
-# movement: how it is looked for, the points (to the left, before one), from which height down, what height will do; or the points (left, up, before) of which one must have something near
+# movement: how it is looked for, the points (to the left, before one), from which height down, what height will do; or the points (left, up, before) of which one must have something near;
+# or the floor that must be free: (left from, to, before one from, to), and what may lie on it
 WORK = {
-    'stir':  ('down', [(0, .42), (-.07, .46), (.07, .46), (0, .52)], 1.02, (.30, 1.00)),
-    'knead': ('down', [(-.09, .42), (.12, .44), (0, .52)], 1.32, (.70, 1.18)),
+    'stir':  ('down', [(0, .66), (-.07, .62), (.07, .62), (0, .56)], 1.02, (.30, 1.00)),
+    'knead': ('down', [(-.09, .40), (.10, .42), (0, .46)], 1.32, (.60, 1.18)),
+    'tend':  ('down', [(-.12, .45), (.08, .46), (.16, .47), (0, .42)], 1.10, (.72, 1.04)),
     'mend':  ('near', [(-.16, .36, .52), (.25, .43, .65), (0, .55, .72), (0, .30, .75)], .24, None),
     'paint': ('near', [(-.08, 1.32, .72), (-.08, 1.05, .70), (0, 1.60, .72), (0, 1.0, .95), (0, 1.35, .95), (0, .85, .70)], .27, None),
     'crank': ('near', [(-.23, 1.43, .49), (.23, 1.29, .44), (0, 1.15, .52), (0, .95, .50)], .24, None),
@@ -22,12 +24,15 @@ WORK = {
     'peer':  ('near', [(0, 1.45, .40), (.15, 1.38, .42), (-.15, 1.38, .42)], .22, None),
     'strike': ('near', [(0, 1.2, .9), (0, .9, .9), (0, 1.4, 1.1), (0, .7, .9)], .40, None),
     'beat':  ('near', [(-.1, 1.0, .75), (-.1, 1.4, .75), (0, .7, .8), (0, 1.2, 1.0)], .40, None),
-    'write': ('down', [(0, .40), (.16, .46), (-.06, .46)], 1.22, (.52, .98)),
-    'count': ('down', [(0, .42), (.16, .46), (-.06, .48)], 1.22, (.48, .98)),
+    'write': ('down', [(-.10, .66), (.02, .66), (.15, .63)], 1.22, (.68, .96)),
+    'count': ('down', [(-.18, .66), (-.02, .64), (.15, .64)], 1.22, (.62, .96)),
     'weave': ('near', [(-.13, .82, .53), (0, .80, .55), (0, 1.0, .62), (0, .7, .62)], .26, None),
     'scribe': ('down', [(-.2, .30), (-.12, .40), (0, .42)], .85, (.16, .62)),
+    'scour': ('free', (-.24, .28, -.45, .42), .13, None),
+    'patch': ('free', (-.18, .26, .10, .82), .13, None),
 }
-ALLOWED = {}
+# (what they have in hand is a person or a beast, or moves about, and so is in no dump)
+ALLOWED = {('sultan.levee', 'mend')}
 
 
 def faces(zone):
@@ -77,6 +82,43 @@ def nearest(T, p):
     return best
 
 
+def wrong(t, x, z, floor, f, l, mv, up):
+    """what is wrong with this work at this place, or None. (up: how much higher than a stool of .45 the seat is)"""
+    way, P, a, b = WORK[mv]
+    at = np.array([x, 0, z])
+    if way == 'down':
+        tops = []
+        for px, pz in P:
+            q = at + l * px + f * pz
+            ys = under(t, q[0], q[2], floor + a + up)
+            if any(b[0] <= v - floor - up <= b[1] for v in ys):
+                return None
+            tops.append(float(ys.max() - floor - up) if len(ys) else 0.0)
+        return 'highest thing under the hands %.2f m over the floor (%.2f to %.2f would do)' % (max(tops), b[0], b[1])
+    if way == 'near':
+        d = min(nearest(t, np.array([x, floor + py + up, z]) + l * px + f * pz) for px, py, pz in P)
+        return None if d <= a else 'nearest thing to the hands %.2f m away (%.2f would do)' % (d, a)
+    top = 0.0
+    for px in np.linspace(P[0], P[1], 5):
+        for pz in np.linspace(P[2], P[3], 8):
+            q = at + l * px + f * pz
+            ys = under(t, q[0], q[2], floor + .95)
+            top = max(top, float(ys.max() - floor) if len(ys) else 0.0)
+    return None if top <= a else 'something %.2f m high stands where he kneels' % top
+
+
+def fits(t, x, z, floor, f, l, mv, up):
+    """how far he would have to go forward (or, below nought, back) for the work to be under his hands; None: nowhere near"""
+    for i in range(1, 33):
+        for d in (.05 * i, -.05 * i) if i < 13 else (.05 * i,):
+            q = np.array([x, 0, z]) + f * d
+            if wrong(t, q[0], q[2], floor, f, l, mv, up) is None:
+                b = [under(t, *(q + l * px + f * pz)[[0, 2]], floor + 1.7) for px in (-.12, 0, .12) for pz in (-.14, 0, .14, .22)]      # (and there is room there for a body)
+                if mv in ('scour', 'patch') or max([float(v.max()) - floor for v in b if len(v)] + [0.0]) < .30:
+                    return d
+    return None
+
+
 def main():
     only = [a for a in sys.argv[1:] if not a.startswith('-')]
     W = json.load(open(os.path.join(HERE, '..', 'data', 'walk.json')))
@@ -100,28 +142,22 @@ def main():
             floor = y - (h if kind == 'seat' else 0.0)
             f = np.array([math.sin(yaw), 0, math.cos(yaw)])
             l = np.array([f[2], 0, -f[0]])      # (to one's left)
-            c = np.array([x, floor, z]) + f * .5
-            m = (lo[:, 0] < c[0] + .95) & (hi[:, 0] > c[0] - .95) & (lo[:, 2] < c[2] + .95) & (hi[:, 2] > c[2] - .95) & (lo[:, 1] < floor + 2.2) & (hi[:, 1] > floor + .04)
+            c = np.array([x, floor, z]) + f * .7
+            m = (lo[:, 0] < c[0] + 1.9) & (hi[:, 0] > c[0] - 1.9) & (lo[:, 2] < c[2] + 1.9) & (hi[:, 2] > c[2] - 1.9) & (lo[:, 1] < floor + 2.2) & (hi[:, 1] > floor + .04)
             t = T[m]
             for mv in dict.fromkeys(how.split('|')):
+                if kind == 'seat' and h < .34 and mv == 'write':      # (on the floor one writes on one's knee: cd_people.gd LAP)
+                    mv = 'scribe'
                 if mv not in WORK:
                     continue
                 looked += 1
-                way, P, a, b = WORK[mv]
                 up = (h - .45 if mv != 'scribe' else h) if kind == 'seat' else 0.0
-                if way == 'down':
-                    tops = []
-                    for px, pz in P:
-                        q = np.array([x, 0, z]) + l * px + f * pz
-                        ys = under(t, q[0], q[2], floor + a + up)
-                        tops.append(float(ys.max() - floor - up) if len(ys) else 0.0)
-                    good = [v for v in tops if b[0] <= v <= b[1]]
-                    if not good:
-                        bad.append((room, n, mv, 'highest thing under the hands %.2f m over the floor (%.2f to %.2f would do)' % (max(tops), b[0], b[1]), s))
-                else:
-                    d = min(nearest(t, np.array([x, floor + py + up, z]) + l * px + f * pz) for px, py, pz in P)
-                    if d > a:
-                        bad.append((room, n, mv, 'nearest thing to the hands %.2f m away (%.2f would do)' % (d, a), s))
+                if kind == 'at' and mv in ('write', 'count', 'scribe'):      # (on one's feet that is a board on the arm, or a cord: cd_people.gd UP)
+                    continue
+                what = wrong(t, x, z, floor, f, l, mv, up)
+                if what:
+                    d = None if (room, mv) in ALLOWED else fits(t, x, z, floor, f, l, mv, up)
+                    bad.append((room, n, mv, what + ('; %.2f m %s would do' % (abs(d), 'forward' if d > 0 else 'back') if d is not None else ''), s))
     new = [b for b in bad if (b[0], b[2]) not in ALLOWED]
     for room, n, mv, what, s in new:
         print('   %-28s %2d  %-7s %s   at (%.2f, %.2f, %.2f) yaw %.0f' % (room, n, mv, what, s[0], s[1], s[2], math.degrees(s[3])))

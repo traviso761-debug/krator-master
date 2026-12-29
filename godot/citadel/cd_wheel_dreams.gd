@@ -61,7 +61,7 @@ static func build(z: Node3D, stars: Texture2D) -> void:
 	for j in 4:      # and for whoever writes the dreams down, a cushion between their feet
 		var a := deg_to_rad([21.0, 159.0, 201.0, 339.0][j])
 		Sets.put(z, r, Parts.cushion(k, ["vt.#23242c", "da.#8f8c86", "vt.#23242c", "da.#8f8c86"][j], 0.5, 0.5, 0.17), cos(a) * 2.35, sin(a) * 2.35, rad_to_deg(-a) + 7.0 * sin(j * 2.7), 0.012)
-	Rooms.furnish(z, r, [["xanadu_works_scribe_desk", 5.2, 4.2, -120.0], ["xanadu_common_stool", 4.45, 3.7, 20.0], ["xanadu_court_incense_burner", -2.05, 0.0, 0.0]])
+	Rooms.furnish(z, r, [["xanadu_works_scribe_desk", 5.2, 4.2, -120.0], ["jn_high_stool", 4.45, 3.7, 20.0], ["xanadu_court_incense_burner", -2.05, 0.0, 0.0]])
 	Sets.stand(z, r, 6.05, 3.45, 1.12, 1.15, 5.0, {"key": "silv"})
 	# the dreams of all the years there have been dreams here, along the wall by the garden door
 	Sets.on(z, r, 2, func(_L: float) -> void:

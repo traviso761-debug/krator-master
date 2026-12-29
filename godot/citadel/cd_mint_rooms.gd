@@ -362,7 +362,8 @@ static func _thread(y0: float, y1: float, r: float) -> PackedVector2Array:
 ## the rest of it, from the furnaces to the door: strips cooling, blanks, scales
 static func _work(z: Node3D, k: Cd, r: Dictionary) -> void:
 	# strips as they come from the moulds, on a slab
-	k.sb(STONE, 14.2, 0.0, 13.6, 17.6, 0.80, 14.7, 0.02)
+	k.bx(STONE, 14.2, 0.0, 13.6, 17.6, 0.80, 14.7, 0.02)
+	k.sol_box(14.2, 0.0, 13.6, 17.6, 0.84, 14.64)
 	k.bx("fe", 14.14, 0.80, 13.54, 17.66, 0.84, 14.76, 0.01)
 	for i in 13:
 		var x := 14.42 + 0.245 * i
@@ -412,7 +413,15 @@ static func office(z: Node3D) -> void:
 		for x: float in q[1]:
 			l.append(pane.merged({"x": x, "y": 2.1, "w": 1.1, "h": 1.7, "lamp": [Color(1.0, 0.92, 0.87), 4.6 if int(q[0]) == 0 else 3.8, 12.0, 0.5]}))
 		win[int(q[0])] = l
-	var r := Rooms.dress(z, "mint.office", {"wall_h": float(COVE[0]), "floor": {"key": "floorw.l", "border": [[0.35, "oak"]]}, "bands": [[0.0, 0.16, "oak", 0.025], [0.16, 99.0, "notes"]],
+	# (boards that were painted once, and where he goes to and fro between the door, the desk, the armchair and the bed there is no paint left)
+	z.mats.call("like", "boards.mint", "boards", {"coat": "3a4f4e", "wood": "81766a", "broad": 0.19, "longest": 3.4, "wide": 0.58, "worn": 0.27, "along": false, "gi": Color(0.09, 0.10, 0.09)})
+	var trod := []
+	for q: Array in [[-11.0, -7.2, -12.3, -9.6], [-12.3, -9.6, -15.6, -12.4], [-15.6, -12.4, -17.6, -14.2], [-12.3, -9.6, -12.4, -12.2], [-15.6, -12.4, -11.6, -16.0], [-11.6, -16.0, -11.0, -18.2], [-12.4, -12.2, -9.2, -9.4], [-9.2, -9.4, -4.6, -10.0], [-4.6, -10.0, -4.2, -13.0]]:
+		trod.append(Vector4(q[0], q[1], q[2], q[3]))
+	var boards: ShaderMaterial = z.mats.mat("boards.mint")
+	boards.set_shader_parameter("way", trod)
+	boards.set_shader_parameter("ways", trod.size())
+	var r := Rooms.dress(z, "mint.office", {"wall_h": float(COVE[0]), "floor": {"key": "boards.mint", "border": [[0.35, "oak"]]}, "bands": [[0.0, 0.16, "oak", 0.025], [0.16, 99.0, "notes"]],
 		"door": {"o": {"head": "trap", "orders": [[0.22, -0.05, STONE]], "rev": STONE, "sill": STONE}}}, {"win": win})
 	_cove(z, k, r)
 	for q: Array in [[3, [4.2, 0.4, -3.4]], [1, [-4.2, -0.4, 3.4]], [0, [-6.6, -2.2, 2.2, 6.6]]]:
@@ -460,16 +469,19 @@ static func office(z: Node3D) -> void:
 					continue
 				var sort := clampi(floori((y - 0.2 + 1.1 * sin(i * 5.1 + j)) / 1.9), 0, 3)
 				k.put(_loose(k, sort + 4 * (i % 5)), Transform3D(Basis(Vector3.BACK, 0.10 * sin(i * 3.7)).scaled(Vector3.ONE * float([0.70, 0.86, 1.04, 1.36][sort])), Vector3(x, y, 0.0))))
-	for i in 26:      # and from the ceiling: these are the large ones
+	for i in 11:      # and from the ceiling: these are the large ones, and none of them has more than one edge off
 		var a := i * 2.399 + 0.4
-		var d := sqrt((i + 0.5) / 26.0)
-		k.put(_loose(k, (3 if i % 4 else 2) + 4 * (i % 5)), Transform3D(Basis(Vector3.UP, i * 1.9) * Basis(Vector3.RIGHT, 1.05 + 0.4 * sin(i * 2.7)).scaled(Vector3.ONE * 1.36), Vector3(-11.0 + 6.3 * cos(a) * d, float(COVE[0]) + float(COVE[1]) - 0.004, -13.7 + 3.6 * sin(a) * d)))
+		var d := sqrt((i + 0.5) / 11.0)
+		k.put(_loose(k, [11, 15, 19, 10][i % 4]), Transform3D(Basis(Vector3.UP, i * 1.9) * Basis(Vector3.RIGHT, 1.46).scaled(Vector3.ONE * 1.36), Vector3(-11.0 + 6.3 * cos(a) * d, float(COVE[0]) + float(COVE[1]) - 0.004, -13.7 + 3.6 * sin(a) * d)))
 	for i in 34:
 		var a := i * 2.399
 		var d := sqrt((i + 0.5) / 34.0)
+		if v2(-11.0 + 7.6 * cos(a) * d, -12.9 + 4.2 * sin(a) * d).distance_to(v2(GAME.x, GAME.z)) < 1.35:
+			continue
 		k.push(Transform3D(Basis(Vector3.UP, i * 1.7), Vector3(-11.0 + 7.6 * cos(a) * d, 0.012 + 0.0006 * i, -12.9 + 4.2 * sin(a) * d)))
 		_note(k, 0.30, i * 5 % 8, i * 3 % 4)
 		k.pop()
+	_patience(z, k)
 	# the lamp: it is the only thing they were ever good for
 	var at := Vector3(-11.0, 3.05, -12.2)
 	k.push(Transform3D(Basis.IDENTITY, at))
@@ -791,6 +803,30 @@ static func _bundle(k: Cd, c: Vector3, turn: float, s: float) -> void:
 	_block(k, s, roundi(c.x * 3.0) + 60)
 	k.pop()
 	k.sol_box(c.x - s * 0.45, 0.0, c.z - s * 0.45, c.x + s * 0.45, s * 0.9, c.z + s * 0.45)
+
+
+## a game for one, played with what there is most of: seven columns on the bare boards, blue on red, red on violet, violet on pink. The heads lie away from whoever kneels to it
+const GAME := Vector3(-5.5, 0.0, -13.3)
+
+static func _patience(z: Node3D, k: Cd) -> void:
+	const COLS := [[3, 2, 1, 0], [3, 3, 2], [3, 2, 1], [3, 3, 3, 3, 2], [3, 2], [3, 3, 3], [3, 3, 2, 1, 0]]
+	k.push(Transform3D(Basis(Vector3.UP, 0.07), GAME))
+	for c in COLS.size():
+		for n in (COLS[c] as Array).size():
+			var e := sin(c * 3.1 + n * 1.7)
+			k.push(Transform3D(Basis(Vector3.UP, 0.030 * e), Vector3(-0.36 + 0.092 * n, 0.007 + 0.0014 * n, (c - 3) * 0.205 + 0.004 * e)))
+			_note(k, 0.27, (c * 3 + n * 5) % 8, int(COLS[c][n]))
+			k.pop()
+	for q: Array in [[-0.62, -0.42, 0.045, 0.10], [-0.62, -0.14, 0.012, -0.06]]:      # the pack that he draws from, and what he has drawn
+		k.push(Transform3D(Basis(Vector3.UP, PI * 0.5 + float(q[3])), Vector3(q[0], 0.0, q[1])))
+		k.bx("pack.3", -0.135, 0.004, -0.0675, 0.135, float(q[2]), 0.0675, 0.0, "tb")
+		k.push(Transform3D(Basis.IDENTITY, Vector3(0, float(q[2]) + 0.0004, 0)))
+		_note(k, 0.27, 2, 3 if float(q[2]) > 0.02 else 1)
+		k.pop()
+		k.pop()
+	k.put(Parts.cushion(k, "wo.#2c4347", 0.52, 0.52, 0.13, "wo.#8a6a34"), Transform3D(Basis(Vector3.UP, 0.2), Vector3(0.74, 0.004, 0.02)))
+	k.pop()
+	z.thing({"id": "office.patience", "p": GAME + Vector3(0, 0.02, 0), "kind": "look", "reach": 2.6})
 
 
 ## twelve of them make an armchair

@@ -275,7 +275,7 @@ static func _front(k: Cd, m: String, t: String, w: float, h: float, z: float) ->
 
 
 # ------------------------------------------------------------------ a press
-## a cupboard with two doors, of which the left one is opened. o: w d h, shelves, of, trim, field "wood" | "lattice"
+## a cupboard with two doors, of which the left one is opened. o: w d h, shelves, of, trim, field "wood" | "lattice" | "lac:<stuff>" (raised fields of that, in a thread of the trim)
 const PRESS := {"w": 1.26, "d": 0.54, "h": 1.92, "shelves": 4, "of": "oak", "trim": "fe", "field": "wood"}
 const PLINTH := 0.105
 
@@ -387,8 +387,12 @@ static func _door(k: Cd, m: String, t: String, w: float, h: float, s: float, fie
 						k.quad(m, p0 + side, p1 + side, p1 + side - Vector3(0, 0, 0.005), p0 + side - Vector3(0, 0, 0.005), side.normalized())
 					i += 1
 		else:
+			var lac := field.begins_with("lac:")
 			bx.call(m, F, y0, -0.020, w - F, y1, -0.012, 0.0, "ew")
-			bx.call(m, F + 0.030, y0 + 0.030, -0.012, w - F - 0.030, y1 - 0.030, -0.004, 0.006, "n")
+			bx.call(field.substr(4) if lac else m, F + 0.030, y0 + 0.030, -0.012, w - F - 0.030, y1 - 0.030, -0.004, 0.006, "n")
+			if lac:
+				for e: Array in [[F + 0.015, y0 + 0.015, w - F - 0.015, y0 + 0.023], [F + 0.015, y1 - 0.023, w - F - 0.015, y1 - 0.015], [F + 0.015, y0 + 0.023, F + 0.023, y1 - 0.023], [w - F - 0.023, y0 + 0.023, w - F - 0.015, y1 - 0.023]]:
+					bx.call(t, e[0], e[1], -0.012, e[2], e[3], -0.0085, 0.001, "n")
 	for y: float in [h * 0.12, h * 0.86]:      # its hinges: two straps, stepped at the end
 		for q in 3:
 			bx.call(t, 0.0, y - 0.020 + 0.0066 * q, 0.0, [0.110, 0.150, 0.185][q], y + 0.020 - 0.0066 * q, 0.0022 + 0.0003 * q, 0.0, "n")

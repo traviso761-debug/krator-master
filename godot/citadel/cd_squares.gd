@@ -101,7 +101,7 @@ static func _stones(k: Cd) -> void:
 						var near := PackedVector2Array()
 						for q: Vector2 in poly:
 							near.append(mid + (q - mid) * (1.0 - 0.042 / maxf(0.12, q.distance_to(mid))))
-						if Town.on_way(mid.x, mid.y):
+						if Town.on_avenue(mid.x, mid.y, -0.16):      # (up to the road's own kerb, and just under it)
 							continue
 						var y := g(mid.x, mid.y) + rng.randf_range(0.022, 0.040)
 						k.prism("boul", near if Cd.area2(near) > 0.0 else _turned(near), y - 0.12, y)

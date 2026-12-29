@@ -31,13 +31,13 @@ static func vault(x: float, t: float, in_ := 0.0) -> Vector3:
 static func build(z: Node3D) -> void:
 	var k: Cd = z.k
 	var ords := [[0.08, -0.05, "gilt"], [0.24, 0.05, "gn.gr"], [0.06, 0.06, "gilt"]]
-	var bay := {"y": 0.9, "w": 2.2, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.gr"], [0.05, 0.05, "gilt"]], "rev": "mala", "fill_d": 0.4, "pic": true, "lamp": [Color(0.94, 1.0, 0.84), 2.0, 11.0, 0.6]}
+	var bay := {"y": 0.9, "w": 2.2, "h": 3.9, "head": "persian", "orders": [[0.05, -0.03, "gilt"], [0.18, 0.05, "gn.gr"], [0.05, 0.05, "gilt"]], "rev": "mala", "fill_d": 0.4, "pic": true}
 	var r := Rooms.dress(z, "wheel.green", {
 		"floor": {"key": "serp", "border": [[0.35, "basp"], [0.03, "brass"]]},
 		"bands": [[0.0, 0.16, "basp"], [0.16, 1.30, "mala"], [1.30, 1.37, "bron", 0.02], [1.37, 4.9, "ta.#30462c"], [4.9, 4.94, "bron"], [4.94, 99.0, "ta.#253820"]],
 		"door": {"h": {"orders": ords, "rev": "mala.d"}, "g": {"orders": ords, "rev": "mala.d"}},
 		"wall": [], "ceil": {"k": "flat", "key": "leafg.t"}},      # (old leaf, brown with a century of steam)
-		{"win": {1: [bay.merged({"x": -4.5, "fill": "gl.tree"}), bay.merged({"x": 4.5, "fill": "gl.river"})]}})
+		{"win": {1: [bay.merged({"x": -4.5, "fill": "gl.tree", "lamp": [Color(1.0, 0.72, 0.26), 4.6, 9.0, 0.9]}), bay.merged({"x": 4.5, "fill": "gl.river", "lamp": [Color(0.30, 0.66, 1.0), 4.6, 9.0, 0.9]})]}})      # (each lays its own colours before it on the floor)
 	_canes(k)
 	_vine(z)
 	for q: Array in [[12.4, 0.0], [18.9, 0.0]]:      # lamps along the canes' crown throw their light up on the painted sky (there is another floor over it)
@@ -58,7 +58,13 @@ static func build(z: Node3D) -> void:
 		_rail(k, Vector3(q[0] - 1.86, 0.28, q[1] + sz * 1.65), Vector3(q[0] + 1.86, 0.28, q[1] + sz * 1.65))
 		_rail(k, Vector3(q[0] + sx * 1.86, 0.28, q[1] - 1.65), Vector3(q[0] + sx * 1.86, 0.28, q[1] + 1.65))
 		var r2 := {"c": v2(q[0], q[1]), "y": 0.31}
-		Sets.tray(z, r2, 0.0, 0.0, ["sweets", "nuts"], {"r": 0.5, "h": 0.30, "key": "copr", "ewer": true, "cups": 4, "plate": "gz.wh"})
+		Sets.tray(z, r2, 0.0, 0.0, [], {"r": 0.5, "h": 0.30, "key": "copr", "ewer": false, "cups": 0})
+		var on := Vector3(q[0], 0.622, q[1])
+		for i in 2:      # something sweet and something salt, each tray on a set of its own
+			k.put(Parts.dish(k, str([["sweets", "nuts"], ["nuts", "bread"], ["fruit", "nuts"], ["sweets", "bread"]][j][i]), 0.155, "ware.%d" % [3, 6, 0, 2][j]), Transform3D(Basis(Vector3.UP, 1.1 * j), on + Vector3(cos(0.7 + PI * i), 0, sin(0.7 + PI * i)) * 0.30))
+		k.put(_teapot(k), Transform3D(Basis(Vector3.UP, 0.75 + 1.9 * j), on))
+		for a: float in [1.86, 2.68, 5.02, 5.80]:
+			k.put(_teabowl(k, int(a * 10.0) % 2), Transform3D(Basis(Vector3.UP, a), on + Vector3(cos(a), 0, sin(a)) * 0.395))
 		Sets.round_seats(z, r2, 0.0, 0.0, 1.05, 4, ["ab.red", "da.#5a2130", "ab.gold", "da.#3a2b52"], 0.8)
 		j += 1
 	_fire(z)
@@ -414,6 +420,39 @@ static func _table(k: Cd) -> void:
 	k.pop()
 	k.bx("ln.#cfc6ae", 0.86, T, -0.24, 1.16, T + 0.012, -0.08, 0.003, "b")
 	k.pop()
+
+
+## for tea with butter in it: beaten copper, tinned within, brass about its neck and foot, and the spout set so low that it is the thin tea that comes first
+static func _teapot(k: Cd) -> String:
+	if k.has_part("teapot"):
+		return "teapot"
+	var p := k.piece("teapot", 45.0)
+	Parts.turn(p, "copr", [[0.060, 0.0], [0.062, 0.008], [0.050, 0.016], [0.074, 0.034], [0.094, 0.066], [0.097, 0.096], [0.083, 0.128], [0.055, 0.150], [0.043, 0.168], [0.046, 0.196], [0.052, 0.202]], 28)
+	Parts.turn(p, "brass", [[0.0615, 0.0065], [0.0655, 0.009], [0.0615, 0.0125]], 28)
+	Parts.turn(p, "brass", [[0.0475, 0.156], [0.0515, 0.161], [0.0455, 0.167]], 28)
+	Parts.turn(p, "brass", [[0.0535, 0.200], [0.0545, 0.205], [0.046, 0.214], [0.024, 0.224], [0.010, 0.230], [0.007, 0.240], [0.013, 0.250], [0.010, 0.262], [0.0, 0.268]], 24)
+	var sp := Cd.bend(PackedVector3Array([Vector3(0.084, 0.060, 0), Vector3(0.140, 0.074, 0), Vector3(0.150, 0.140, 0), Vector3(0.196, 0.186, 0)]), 0.035, 5)
+	var rr: Array = []
+	for i in sp.size():
+		rr.append(lerpf(0.021, 0.0095, float(i) / (sp.size() - 1)))
+	p.tube("copr", sp, rr, 12, false)
+	p.tube("brass", PackedVector3Array([Vector3(0.190, 0.181, 0), Vector3(0.198, 0.188, 0)]), 0.0125, 12, false)
+	p.tube("brass", Cd.bend(PackedVector3Array([Vector3(-0.050, 0.184, 0), Vector3(-0.118, 0.200, 0), Vector3(-0.138, 0.112, 0), Vector3(-0.088, 0.066, 0)]), 0.040, 5), 0.0062, 8, true)
+	p.tube("brass", PackedVector3Array([Vector3(-0.012, 0.236, 0), Vector3(-0.052, 0.226, 0), Vector3(-0.074, 0.200, 0)]), 0.0016, 5)      # (so that the lid stays with the pot)
+	return "teapot"
+
+
+## turned from the knot of a birch and lined with silver, as they are carried in the coat from house to house; one is fresh filled, one half drunk
+static func _teabowl(k: Cd, which: int) -> String:
+	var nm := "teabowl_%d" % which
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 25.0)
+	Parts.turn(p, "wal.o" if which == 0 else "maho", [[0.022, 0.0], [0.024, 0.005], [0.021, 0.009], [0.036, 0.017], [0.050, 0.033], [0.054, 0.047], [0.0545, 0.050]], 20)
+	Parts.turn(p, "silv", [[0.0545, 0.050], [0.0525, 0.0515], [0.0490, 0.036], [0.034, 0.020], [0.0, 0.015]], 20)
+	Parts.turn(p, "silv", [[0.0235, 0.0025], [0.0262, 0.0045], [0.0235, 0.0065]], 20)
+	p.flat("gz.#8b8a52", Cd.ring(18, 0.0495 if which == 0 else 0.0425), 0.041 if which == 0 else 0.027)
+	return nm
 
 
 static func stool(k: Cd) -> String:

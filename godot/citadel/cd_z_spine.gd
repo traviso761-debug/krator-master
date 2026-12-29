@@ -7,6 +7,8 @@ extends RefCounted
 const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Alph := preload("res://citadel/cd_alph.gd")
+const Joiner := preload("res://citadel/cd_joiner.gd")
+const Parts := preload("res://citadel/cd_parts.gd")
 ## the lime of the doorways: how far along, and the colour
 const TONE := [[0.0, "c0b498"], [0.16, "a3a694"], [0.33, "82888c"], [0.50, "665a70"], [0.65, "4c3a54"], [0.80, "34263a"], [0.92, "221826"], [1.0, "171118"]]
 ## what a doorway is lined with has the colour of whatever lies behind it, as in the waiting wing's back corridor: nobody has to open one to know
@@ -271,11 +273,8 @@ static func _sitting(z: Node3D, k: Cd, x0: float, x1: float) -> void:
 		if m > x0 and m < x1:
 			var s: float = SEATS[m]
 			k.push(Transform3D(Basis(Vector3.UP, 0.0 if s > 0.0 else PI), Vector3(m, 0.0, ZC - s * A)))
-			k.bx("noir", -0.74, 0.0, 0.0, 0.74, 0.10, 0.40, 0.012, "bnt")
-			k.bx("wal.p", -0.76, 0.10, 0.0, 0.76, 0.44, 0.42, 0.018, "bn")
-			k.bx(rib(m), -0.70, 0.15, 0.40, 0.70, 0.39, 0.426, 0.004, "bn")
-			k.sol_box(-0.76, 0.0, 0.0, 0.76, 0.44, 0.42)
-			k.bx("le.#5f2320", -0.72, 0.44, 0.04, 0.72, 0.49, 0.40, 0.022, "b")
+			k.put(_bench(k, 0 if far(m) < 0.30 else (1 if far(m) < 0.66 else 2)), Transform3D(Basis.IDENTITY, Vector3.ZERO))
+			k.sol_box(-0.78, 0.0, 0.0, 0.78, 0.46, 0.42)
 			if mid:
 				var l := Cd.moved(Cd.outline("flat", 0.94, 1.41, 2), v2(0.0, 1.56))
 				k.plate(z.mats.call("pic", P[q], 0.94, 1.41), l, 0.030, {"pic": true})
@@ -286,6 +285,56 @@ static func _sitting(z: Node3D, k: Cd, x0: float, x1: float) -> void:
 			k.pop()
 		if mid:
 			q += 1
+
+
+## a bench for two who do not know one another: walnut, its legs turned, an apron sawn to a row of arches; and over the seat a strip of weaving, which has gone thin where one sits. `d`: how
+## far into the dark it stands (0-2)
+static func _bench(k: Cd, d: int) -> String:
+	var nm := "spinebench_%d" % d
+	if k.has_part(nm):
+		return nm
+	var p := k.piece(nm, 40.0)
+	const W := 0.76
+	const H := 0.450
+	for x: float in [-W + 0.07, 0.0, W - 0.07]:
+		for z_: float in [0.055, 0.360]:
+			Joiner.post(p, "wal", Vector3(x, 0, z_), H - 0.045, 0.031, "vase", 12)
+		Joiner.rung(p, "wal", Vector3(x, 0.115, 0.055), Vector3(x, 0.115, 0.360), 0.0115)
+	Joiner.rung(p, "wal", Vector3(-W + 0.07, 0.115, 0.208), Vector3(W - 0.07, 0.115, 0.208), 0.0130)
+	Joiner.board(p, "wal", -W, H - 0.045, 0.0, W, H, 0.208, 0.004)
+	Joiner.board(p, "wal", -W, H - 0.045, 0.210, W, H, 0.420, 0.006)
+	p.push(Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.372)))
+	Joiner.cut(p, "wal", Joiner.apron(2.0 * W - 0.10, H - 0.045, 0.034, 0.066, 7), -0.009, 0.009, Vector3.RIGHT)
+	p.pop()
+	for x: float in [-W + 0.012, W - 0.012]:
+		p.push(Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(x, 0, 0.208)))
+		Joiner.cut(p, "wal", Joiner.apron(0.36, H - 0.045, 0.034, 0.050, 2), -0.008, 0.008, Vector3.RIGHT)
+		p.pop()
+	const DROP := 0.20
+	const R := 0.022
+	var flat_ := W - 0.004
+	var arc := R * PI * 0.5
+	var L := 2.0 * (flat_ + arc + DROP)
+	Parts.cloth(p, str(["kl.awayo", "kl.sadu", "kl.cold"][d]), L, 0.345, 72, 8, func(u: float, v: float) -> Vector3:
+		var s := (u - 0.5) * L
+		var a := absf(s) - flat_
+		var e := signf(s)
+		var zz := 0.040 + 0.345 * v + 0.004 * sin(s * 5.0 + d)
+		if a <= 0.0:      # (two hollows: here people have sat)
+			var sat := exp(-pow((absf(s) - 0.36) / 0.17, 2.0)) * sin(PI * clampf(v * 1.1, 0.0, 1.0))
+			return Vector3(s, H + 0.0090 - 0.0065 * sat + 0.0016 * sin(s * 31.0 + v * 4.0), zz)
+		if a < arc:
+			var t := a / R
+			return Vector3(e * (flat_ + sin(t) * R), H + 0.0085 - R + cos(t) * R, zz)
+		var h := a - arc
+		return Vector3(e * (flat_ + R + 0.003 * sin(v * 9.0 + d + e) * h / DROP), H + 0.0085 - R - h, zz), true, true)
+	var thread: String = ["wo.#6e4a35", "wo.#4c3a33", "wo.#2c3c46"][d]
+	for e: float in [-1.0, 1.0]:      # and at either end what was left on the loom, tied off in tufts
+		for i in 17:
+			var zz := 0.048 + 0.0205 * i + 0.004 * sin(e * (flat_ + arc + DROP) * 5.0 + d)
+			var top := Vector3(e * (flat_ + R), H + 0.0085 - R - DROP + 0.004, zz)
+			p.tube(thread, PackedVector3Array([top, top + Vector3(e * 0.002, -0.014, 0.0), top + Vector3(e * (0.002 + 0.003 * sin(i * 2.3)), -0.044 - 0.006 * absf(sin(i * 5.1)), 0.004 * sin(i * 3.7))]), [0.0034, 0.0048, 0.0060], 6, true)
+	return nm
 
 
 ## a wall with a vault's outline and openings in it

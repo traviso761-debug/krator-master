@@ -133,6 +133,7 @@ const SAY := {
 		["+EAT", "{He} eats with the left hand. The right one has paste on it, and is held a little away from the rest of {him}, like a guest."],
 	],
 	"reader": [
+		["@wheel.tea", "“The butter one gets used to,” {he} says. “It is the salt that one lies awake over.”"],
 		["@divan.readers", "“I come up because of the window,” {he} says. “The book I have at home.”"],
 		["@divan.readers", "“I have been on this page since the spring,” {he} says. “I understand it. I should only like to know whether I like it.”"],
 		["", "“They let in anybody who wipes their feet,” {he} says. “I do not know of any other place where that is enough.”"],
@@ -615,6 +616,7 @@ const SAY := {
 		["", "“I had a shop in Gihon,” {he} says. “Lamps. It was going well.”"],
 	],
 	"astronomer": [
+		["@wheel.tea", "“Thirteen cups, from the palest to the darkest,” {he} says, “and I have never been able to say between which two of them it turns.”"],
 		["@wheel.maps.look", "“At nine and at ten it is behind the giant, and they have put it in all the same,” {he} says. “Whoever that was should have been given more to do.”"],
 		["@dome", "“It is the right number of stars,” {he} says, with {his} head back, “and two of them are in the wrong place. I have been coming every week to make sure.”"],
 		["h18-6", "“In a little while it comes over that branch,” {he} says. “I was asked whether it can be mended. So far I know what it weighs.”"],
@@ -630,6 +632,7 @@ const SAY := {
 		["", "“At home we had a palace too,” {he} says. “It is a school for engineers now. They complain about the ceilings.”"],
 	],
 	"envoy.yuni": [
+		["@wheel.tea", "“At home we drink it sweet, and three times, and it takes the whole afternoon,” {he} says. “Here they put butter in it. It takes the whole afternoon.”"],
 		["", "“With us a guest who brings a skin of water has brought enough,” {he} says. “Here they wash the road with it.”"],
 		["", "“The smallest of them gave me a stone,” {he} says, “with everybody looking on. I have put it with the treaty.”"],
 		["!Feast", "“I was told that one may refuse the third time,” {he} says. “That was the fifth.”"],
@@ -793,6 +796,7 @@ const SAY := {
 		["", "“There are a thousand,” {he} says. “I have counted them. One has no number.”"],
 	],
 	"merchant": [
+		["@wheel.tea", "“In the town it is two quds the cup, without the vine,” {he} says. “I have asked what the vine would cost. They thought that I was joking.”"],
 		["!Market", "“Never buy before you have eaten,” {he} says, “and never let them see you eat.”"],
 		["", "“What does your paper say about the carpets?” {he} asks. I do not answer. “As much as that,” {he} says."],
 		["", "“The Golden Tears do not lend to the palace,” {he} says. “We let it pay later.”"],

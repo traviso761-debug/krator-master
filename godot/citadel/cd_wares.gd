@@ -81,7 +81,7 @@ const SWAP := {
 	"xanadu_court_dowry_chest": ["chest", 0.644, {"w": 1.20, "d": 0.60, "h": 0.64, "of": "hide.#4a3527", "look": "hide", "trim": "brass", "lined": "vt.#4a1f1b"}],
 	"xanadu_court_strongbox": ["chest", 0.558, {"w": 0.90, "d": 0.55, "h": 0.58, "of": "iron", "trim": "fe", "look": "iron", "keys": 3, "lined": "vt.#2e392b"}],
 	"xanadu_mint_die_chest": ["chest", 0.584, {"w": 0.88, "d": 0.56, "h": 0.62, "of": "iron", "trim": "fe", "look": "iron", "keys": 2, "lined": "vt.#2e392b"}],
-	"xanadu_court_ledger_chest": ["press", 0.638, {"w": 1.36, "d": 0.58, "h": 1.28, "shelves": 3, "of": "oak.d"}],
+	"xanadu_court_ledger_chest": ["press", 0.638, {"w": 1.36, "d": 0.58, "h": 1.28, "shelves": 3, "of": "wal", "trim": "brass", "field": "lac:la.#24473a"}],
 	"xanadu_court_cabinet": ["press", 0.596, {"w": 1.30, "d": 0.56, "h": 1.96, "shelves": 4, "field": "lattice", "of": "wal", "trim": "brass"}],
 	"xanadu_mint_pyx_cabinet": ["press", 0.540, {"w": 0.96, "d": 0.52, "h": 1.86, "shelves": 5}],
 	"xanadu_common_apothecary_chest": ["drawers", 0.560, {"w": 1.72, "d": 0.52, "h": 1.92, "cols": 7, "rows": 8, "of": "wal"}],

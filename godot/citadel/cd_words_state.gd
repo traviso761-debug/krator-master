@@ -48,6 +48,7 @@ const W := {
 		"office.seat": ["the armchair of notes", "A province's worth of it, in bundles, with the bands still on. It gives a little. It is the most comfortable chair in the house, and I should not have liked to be the province.", "Sit down"],
 		"office.note": ["a note from the wall", "old note", 1, "One of them had come loose at the bottom, and then it came loose at the top. “Good for one day's work.” It is promised very beautifully. I have put it with my warrant."],
 		"office.lamp": ["the lamp of notes", "Its shade is made of notes. One can read by it."],
+		"office.patience": ["a game of patience", "Money, laid out on the boards in seven columns: blue on red, red on violet, violet on pink. There is a cushion for whoever kneels to it. He plays it in the evenings, he says, and it never comes out. There are too many pink ones."],
 		"@Roll the stone": ["the door of the strongroom"],
 		"@Swing the beam": ["the beam of the press"],
 		"@Lift the top one off": ["the weight"],

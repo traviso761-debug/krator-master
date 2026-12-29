@@ -77,12 +77,13 @@ static func draw(z: Node3D) -> void:
 
 # ------------------------------------------------------------------ the painted leaves
 ## lays the picture of the crown on what has been drawn since `from`: as it lies overhead, and down a wall as if it had been folded there
-static func _leaf(k: Cd, from: int, fold := Vector2.ZERO, line := Callable()) -> void:
+## (aside: under the stair it is another part of the picture, farther into the room, or it would run over its own edge at the wall and come back as in a mirror)
+static func _leaf(k: Cd, from: int, fold := Vector2.ZERO, line := Callable(), aside := Vector2.ZERO) -> void:
 	var b := k.buf("crown")
 	for i in range(from, b.v.size()):
 		var p := b.v[i]
-		var u := p.x
-		var w := p.z
+		var u := p.x + aside.x
+		var w := p.z + aside.y
 		if line.is_valid():
 			var dy: float = maxf(0.0, float(line.call(p)) - p.y)
 			u += fold.x * dy
@@ -176,7 +177,7 @@ static func _flight(k: Cd, at: Vector3, way: Vector2, w: float, run: float, wall
 	var from := k.buf("crown").v.size()
 	_sheet(k, "crown", rows, v3(-0.5, -1, 0))
 	var inv := k.xf.affine_inverse()
-	_leaf(k, from, wall * 0.55, func(p: Vector3) -> float: return at.y + float(under.call((inv * p).z)) - THICK)
+	_leaf(k, from, wall * 0.92, func(p: Vector3) -> float: return at.y + float(under.call((inv * p).z)) - THICK, wall * -3.2)
 	# along the wall a string of white stone, where it springs
 	k.tube("lime", PackedVector3Array([v3(w * 0.5, -DEEP, 0), v3(w * 0.5, -3.0 - DEEP, run)]), 0.034, 8)
 	if shut < run:      # where nobody could stand under it, it stands itself: a wall, and in it a low door for brooms
@@ -228,7 +229,8 @@ static func _landing(k: Cd, x0: float, z0: float, x1: float, z1: float, y: float
 		rows.append(row)
 	var from := k.buf("crown").v.size()
 	_sheet(k, "crown", rows, Vector3.DOWN)
-	_leaf(k, from, v2(0.35 if on.has("e") else 0.0, -0.35 if on.has("n") else 0.35), func(_p: Vector3) -> float: return y - THICK)
+	var to := v2(1.0 if on.has("e") else 0.0, -1.0 if on.has("n") else 1.0)
+	_leaf(k, from, to * 0.60, func(_p: Vector3) -> float: return y - THICK, to * -3.2)
 	for f: Array in free:
 		var end := PackedVector3Array([v3(x0, y, f[2]), v3(x0, y, f[1])])
 		for i in 13:
@@ -269,6 +271,11 @@ static func _bridge(k: Cd) -> void:
 	k.sol_box(12.2, 8.68, 16.76, X1, 9.0, 18.5)
 	for zz: float in [17.02, 18.24]:
 		k.bx("beam.g", 10.45, 8.46, zz - 0.13, X1, 8.72, zz + 0.13, 0.012)
+	# at the gallery's door they lie in the wall: a plate under both, and under the plate two corbels as white as the stair
+	k.bx("beam.g", X1 - 0.30, 8.30, 16.70, X1, 8.46, 18.56, 0.012, "e")
+	for zz: float in [17.02, 18.24]:
+		for q: Array in [[0.44, 8.08, 8.30, 0.17], [0.31, 7.88, 8.08, 0.155], [0.17, 7.70, 7.88, 0.14]]:
+			k.bx(RIBBON, X1 - float(q[0]), q[1], zz - float(q[3]), X1, q[2], zz + float(q[3]), 0.022, "e")
 	for j in 17:
 		var x := 12.42 + 0.5 * j
 		if x > 20.2:

@@ -58,6 +58,12 @@ const KINDS := {
 	"astronomer": {"b": "m", "wear": "robe", "hat": "turban", "beard": 1.0, "long": true, "old": 1.0, "face": ["scout"], "dye": {"robe": ["figured 26356e"], "trim": ["ribbed c8b060"], "sash": ["silk c8b890"], "hat": ["muslin 3a4e86"], "band": ["felt c8b060"]}},
 	"iceward": {"b": "m", "wear": "coat", "hat": "fur", "beard": 1.0, "old": 1.0, "face": ["bone"], "dye": {"robe": ["felt 8a9aa0"], "coat": ["felt 3a5a78"], "trim": ["ribbed 9ab0b8"], "fur": ["sable a89a88"], "sash": ["leather 38271b"], "hat": ["felt 3a5a78"], "band": ["sable a89a88"]}},
 	"envoy": {"b": "", "wear": "coat", "hat": "turban", "beard": 0.7, "old": 0.5, "dye": {"robe": ["scrolls ffffff"], "coat": ["velvet 42225c"], "trim": ["brocade 9a5aa0"], "fur": ["astrakhan 201a20"], "sash": ["silk c8922a"], "hat": ["silk 6a2f82"], "band": ["brocade c8922a"]}},
+	# (from Dalab: the green of whoever lives on light; white, gold on the head, and red where it is holy. From Voth: ash over brown, and the purple out of their blood-reed. LORE.md 6.1, 6.12)
+	"dalab": {"b": "", "wear": "robe", "hat": "cap", "beard": 0.0, "old": 0.3, "skin": ["8b9878", "727f62", "9da78a", "5f6c52"], "dye": {"robe": ["linen d9cfb6", "damask d6ccb4"], "trim": ["brocade 8a1f1a"], "sash": ["silk 8a1f1a", "silk b5822c"], "hat": ["brocade c79a38"], "band": ["ribbed 8a1f1a"], "boots": ["leather 7a5a34"]}},
+	"voth": {"b": "", "wear": "coat", "hat": "turban", "beard": 0.7, "old": 0.4, "skin": ["857669", "6e6158", "9a8c82", "5a4f49"], "dye": {"robe": ["damask 3a1c4e", "damask 2c1a3c"], "coat": ["velvet 3a2050", "velvet 2a1a3e", "velvet 4c2850"], "trim": ["brocade b9b2a4"],
+		"fur": ["astrakhan 8b8579"], "sash": ["silk b9b2a4", "silk 8a5a1c"], "hat": ["muslin cdc6b8", "silk 42225c"], "band": ["velvet 42225c", "brocade b9b2a4"]}},
+	"merchant": {"b": "", "wear": "coat", "hat": "fur", "beard": 0.8, "old": 0.5, "dye": {"robe": ["cloudgold ffffff", "damask 8a5a20"], "coat": ["velvet 5a2a18", "wool 24464a", "velvet 3a3a1c"], "trim": ["brocade c49a3c"], "sash": ["silk c8922a"],
+		"fur": ["sable 2a2018", "sable 4a3420"], "hat": ["velvet 7a2a1c", "velvet 2f4a4a"], "band": ["brocade c8922a"]}},
 	"envoy.iron": {"b": "", "wear": "vest", "hat": "", "beard": 0.5, "old": 0.4, "dye": {"robe": ["wool 6d6f66"], "coat": ["wool 3c4340"], "trim": ["ribbed 2c302e"], "sash": ["leather 7a2418"]}},
 	"envoy.yuni": {"b": "", "wear": "robe", "hat": "turban", "beard": 0.5, "old": 0.4, "dye": {"robe": ["cloudblue ffffff", "damask b8883a"], "trim": ["ribbed e0c070"], "sash": ["silk a83a20"], "hat": ["muslin 2f78b0"], "band": ["felt e0c070"]}},
 	"petitioner": {"b": "", "wear": ["chuba", "robe", "vest", "chuba"], "hat": ["fur", "cap", "turban", "brim", "kerchief", ""], "beard": 0.5, "old": 0.45, "dye": {"robe": EARTHS, "coat": EARTHS, "trim": ["ribbed c08a3a", "ribbed 8a2f22", "ribbed 2f4f8a"], "sash": ["reedmadder ffffff", "linen d0c098", "wool 2c626a", "leather 38271b", "reedplum ffffff"],
@@ -88,7 +94,8 @@ const SKIN := ["bf9470", "a87c58", "946a48", "7c5636"]
 const HAIR := ["110e0c", "1d1713", "2d231b", "17120f"]
 const OLD := ["8a847c", "6a645d", "a9a39a"]
 ## what a movement puts into one's hands
-const HELD := {"spear": "spear", "sweep": "broom", "stir": "ladle", "lamp": "lamp", "water": "jug", "read": "book", "study": "book", "write": "pen", "scribe": "pen", "rub": "ewer", "sitdrink": "cup", "tray": "tray", "bear": "tray", "sup": "cup", "sack": "sack", "basket": "basket", "kora": "wheel", "give": "scroll", "beat": "beater", "strike": "ash", "sight": "astrolabe", "paint": "brush"}
+const HELD := {"spear": "spear", "sweep": "broom", "stir": "ladle", "lamp": "lamp", "water": "jug", "read": "book", "study": "book", "write": "pen", "scribe": "pen", "rub": "ewer", "sitdrink": "cup", "tray": "tray", "bear": "tray", "sup": "cup", "sack": "sack", "basket": "basket", "kora": "wheel", "give": "scroll", "beat": "beater", "strike": "ash", "sight": "astrolabe", "paint": "brush",
+	"scour": "scrubber", "tend": "wiper", "patch": "mending", "jot": "slate", "tally": "cord", "con": "book", "sew": "sewing"}
 
 
 static func _pick(v: Variant, r: float) -> Variant:
@@ -155,6 +162,9 @@ static func look(kind: String, n := 0, sex := "", age := -1.0) -> Dictionary:
 	if o["wear"] == "vest":      # (a waistcoat is bound in what the robes of its kind are bound in; an apron has an edge of its own)
 		dye["edge"] = dye["trim"]
 	var sk := Color(SKIN[int(g.randf() * 3.4) % 4]).lerp(Color(SKIN[1]), g.randf() * 0.5).srgb_to_linear()
+	if K.has("skin"):      # (who has come a long way)
+		var own: Array = K["skin"]
+		sk = Color(str(own[n % own.size()])).lerp(Color(str(own[(n + 1) % own.size()])), g.randf() * 0.4).srgb_to_linear()
 	dye["skin"] = [sk, "plain"]
 	dye["face"] = [sk, "plain"]
 	# (the women's faces that there are are none of them old: a little ash in their hair, no more)

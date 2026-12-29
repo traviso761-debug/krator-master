@@ -11,6 +11,7 @@ const Flow := preload("res://citadel/cd_flow.gd")
 const Bath := preload("res://citadel/cd_z_bath.gd")
 const Physic := preload("res://citadel/cd_wheel_physic.gd")
 const Works := preload("res://citadel/cd_temple_works.gd")
+const Twin := preload("res://citadel/cd_twin.gd")
 const DAY := Color(1.0, 0.97, 0.91)
 const SEA := Vector2(-17.9, 16.2)        # the pool's middle, and the crown's
 const BROW := 4.30                       # up to here its walls are walls
@@ -39,23 +40,24 @@ static func draw(z: Node3D) -> void:
 	_wave(z, r)
 	var c := Vector3(SEA.x, 0.0, SEA.y)
 	# the pool: three steps up, wide enough to turn him in
-	k.push(Transform3D(Basis.IDENTITY, c))
+	var st := k.piece("seastone")      # (by itself: the eye that looks up at the room out of the water stands behind these steps, and has to see through them)
 	var out := Cd.ring(8, 2.95, Vector2.ZERO, PI / 8)
 	for q: Array in [[2.95, 0.0, 0.17], [2.70, 0.17, 0.34], [2.45, 0.34, 0.51]]:
 		var a := Cd.ring(8, q[0], Vector2.ZERO, PI / 8)
-		k.prism("serp", a, q[1], q[2], {"top": false})
-		k.band("serp", a, Cd.ring(8, float(q[0]) - 0.27, Vector2.ZERO, PI / 8), q[2])
+		st.prism("serp", a, q[1], q[2], {"top": false})
+		st.band("serp", a, Cd.ring(8, float(q[0]) - 0.27, Vector2.ZERO, PI / 8), q[2])
 	var rim := Cd.ring(8, 1.95, Vector2.ZERO, PI / 8)
-	k.band("serp", Cd.ring(8, 2.2, Vector2.ZERO, PI / 8), rim, 0.51)
+	st.band("serp", Cd.ring(8, 2.2, Vector2.ZERO, PI / 8), rim, 0.51)
 	for j in 8:
 		var a := rim[j]
 		var b := rim[(j + 1) % 8]
 		var n := Vector3(-(a.x + b.x), 0, -(a.y + b.y)).normalized()
-		k.quad("serp", Vector3(a.x, -0.40, a.y), Vector3(b.x, -0.40, b.y), Vector3(b.x, 0.51, b.y), Vector3(a.x, 0.51, a.y), n)
-		k.quad("sint", Vector3(a.x, 0.36, a.y) + n * 0.006, Vector3(b.x, 0.36, b.y) + n * 0.006, Vector3(b.x, 0.448, b.y) + n * 0.006, Vector3(a.x, 0.448, a.y) + n * 0.006, n)      # (how high it stands)
-		k.sol_hull(PackedVector3Array([Vector3(a.x, -0.4, a.y), Vector3(b.x, -0.4, b.y), Vector3(a.x, 0.51, a.y), Vector3(b.x, 0.51, b.y), Vector3(out[j].x, 0.0, out[j].y), Vector3(out[(j + 1) % 8].x, 0.0, out[(j + 1) % 8].y)]))
-	k.flat("mbro", rim, -0.40)
-	k.flat("wa.sea", rim, 0.40)
+		st.quad("serp", Vector3(a.x, -0.40, a.y), Vector3(b.x, -0.40, b.y), Vector3(b.x, 0.51, b.y), Vector3(a.x, 0.51, a.y), n)
+		st.quad("sint", Vector3(a.x, 0.36, a.y) + n * 0.006, Vector3(b.x, 0.36, b.y) + n * 0.006, Vector3(b.x, 0.448, b.y) + n * 0.006, Vector3(a.x, 0.448, a.y) + n * 0.006, n)      # (how high it stands)
+		st.sol_hull(PackedVector3Array([Vector3(a.x, -0.4, a.y), Vector3(b.x, -0.4, b.y), Vector3(a.x, 0.51, a.y), Vector3(b.x, 0.51, b.y), Vector3(out[j].x, 0.0, out[j].y), Vector3(out[(j + 1) % 8].x, 0.0, out[(j + 1) % 8].y)]))
+	st.flat("mbro", rim, -0.40)
+	k.put("seastone", Transform3D(Basis.IDENTITY, c))
+	k.push(Transform3D(Basis.IDENTITY, c))
 	# what fills it: a pipe up through the steps, with a beard of lime at its mouth
 	k.lathe_at("bron.v", Vector2(-2.13, 0.0), PackedVector2Array([v2(0.13, 0.51), v2(0.12, 0.55), v2(0.07, 0.57), v2(0.06, 0.63)]), 18)
 	k.tube("bron.v", PackedVector3Array([Vector3(-2.13, 0.51, 0), Vector3(-2.13, 1.02, 0), Vector3(-2.11, 1.16, 0), Vector3(-2.02, 1.27, 0), Vector3(-1.88, 1.32, 0), Vector3(-1.73, 1.29, 0), Vector3(-1.63, 1.20, 0), Vector3(-1.60, 1.10, 0)]),
@@ -68,6 +70,8 @@ static func draw(z: Node3D) -> void:
 	f.arc(c + Vector3(-1.60, 1.06, 0.0), Vector3(0.10, -0.55, 0.0), 0.40, 0.040, 0.052, 8, 12, 0.60, 0.30)
 	f.build(z, "Fills")
 	Flow.foam(z, c + Vector3(-1.56, 0.405, 0.0), 0.34)
+	# deep green, and so still that the wave and the crane stand in it head down
+	Twin.pool(z, "Sea", Cd.moved(rim, SEA), 0.40, [Vector3(c.x - 1.56, c.z, 0.55)], ["sultan"], {"inside": true, "far": 16.0, "near": 3.4, "share": 1.0, "deep": Vector3(0.0022, 0.0200, 0.0175), "but": "P_seastone"})
 	for q: Vector2 in [v2(-0.7, 0.5), v2(0.8, -0.3)]:
 		Garden.steam(z, c + Vector3(q.x, 0.75, q.y), 1.1, {"n": 12, "size": 2.1, "up": 0.24, "a": 0.070, "life": 8.0, "far": 34.0, "level": c.y + 0.40})
 	# somebody has been at the roses, and the water has carried them to one side

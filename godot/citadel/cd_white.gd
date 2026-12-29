@@ -22,6 +22,7 @@ const ROUND := 5.6
 const TROUGH := 6.95
 const SPOUTS := 9
 const LIME := "pt.wh"
+const CLAY_BACK := "cu.#6d6253"
 const INK := "cu.#2d2826"
 const PALE := "cu.#a89f8e"
 const CLAY := "ad.#63493a"
@@ -126,7 +127,8 @@ static func _steps(z: Node3D, k: Cd) -> void:
 		for s: float in [-1.0, 1.0]:
 			var a := minf(s * WIDE, s * OUT)
 			var b := maxf(s * WIDE, s * OUT)
-			k.bx(LIME, a, at(zb) - 0.7, zb, b, t, za, 0.0, "tbs")
+			k.bx(LIME, a, at(zb) - 0.7, zb, b, t, za, 0.0, "tbsn")
+			_front(k, a, b, at(zb) - 0.7, t, zb)
 			k.bx(INK, a - 0.04, t, zb - 0.05, b + 0.02, t + 0.07, zb + 0.18, 0.0, "bt")
 			k.flat(PALE, Cd.rect2(a - 0.04, zb - 0.05, b + 0.02, zb + 0.18), t + 0.07)
 			for e: float in [s * WIDE, s * (OUT - 0.18)]:
@@ -151,6 +153,20 @@ static func _steps(z: Node3D, k: Cd) -> void:
 			if j % 4 == 1:
 				k.put(crook, Transform3D(Basis(Vector3.UP, 0.0 if s < 0.0 else PI), Vector3(s * (WIDE + 0.09), t + 0.07, zb + 0.10)))
 	g.build(z, z.call("layers"), null, 3.0, 700.0)
+
+
+## the front of a step: lime, and in it a niche that narrows upward by steps, a hand deep, with a sill
+static func _front(k: Cd, a: float, b: float, y0: float, y1: float, z: float) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, PI), Vector3((a + b) * 0.5, 0.0, z)))
+	var w := (b - a) * 0.5
+	var hole := PackedVector2Array()
+	for q: Vector2 in [v2(-0.46, 0.0), v2(0.46, 0.0), v2(0.46, 0.34), v2(0.33, 0.34), v2(0.33, 0.52), v2(0.19, 0.52), v2(0.19, 0.68), v2(-0.19, 0.68), v2(-0.19, 0.52), v2(-0.33, 0.52), v2(-0.33, 0.34), v2(-0.46, 0.34)]:
+		hole.append(q + v2(0.0, y1 - 0.98))
+	k.skin(LIME, -w, w, y0, y1, [hole], 0.0)
+	k.rule(LIME, Cd.up3(hole, 0.0), Cd.up3(hole, -0.17), 1.0, true)
+	k.plate(CLAY_BACK, hole, -0.17)
+	k.bx(PALE, -0.52, y1 - 1.045, -0.02, 0.52, y1 - 0.98, 0.045, 0.008, "b")
+	k.pop()
 
 
 static func _crook(k: Cd) -> String:

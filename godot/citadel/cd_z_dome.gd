@@ -136,7 +136,7 @@ static func _floor(z: Node3D) -> void:
 	Twin.pool(z, "Pupil", Cd.ring(48, 2.605), -1.33, [Vector3(0, 0, 0.22)], ["dome"], {"inside": true, "far": 17.0, "near": 3.4, "share": 1.0})      # (the dome turns in it, upside down)
 	k.sol_floor(Cd.ring(16, 2.62), -1.62, 0.3)
 	k.lathe("cal", PackedVector2Array([v2(0.98, -1.345), v2(0.98, -1.30), v2(1.04, -1.28), v2(1.04, -1.18), v2(1.0, -1.16), v2(0.0, -1.16)]), 48)
-	k.lathe("g.white", PackedVector2Array([v2(0.985, -1.325), v2(0.985, -1.300)]), 48)
+	k.lathe("al.o", PackedVector2Array([v2(0.985, -1.325), v2(0.985, -1.300)]), 48)
 	k.lathe("gilt", PackedVector2Array([v2(1.045, -1.185), v2(1.05, -1.17), v2(1.0, -1.155), v2(0.93, -1.157)]), 48)
 	k.sol_cyl(Vector3(0, -1.9, 0), 1.04, 0.74)
 	for q: Array in [[1.72, 0.0, 0.30]]:
@@ -490,7 +490,9 @@ static func _egg(k: Cd) -> String:
 	var p := k.piece("egg", 0.0)
 	p.shadeless("egg")
 	k.shadeless("egg")
-	p.lathe("g.egg", PackedVector2Array([v2(0.0, -0.40), v2(0.055, -0.385), v2(0.10, -0.33), v2(0.115, -0.26), v2(0.10, -0.18), v2(0.06, -0.11), v2(0.03, -0.09)]), 14)
+	var from := p.buf("egg.p").v.size()
+	p.lathe("egg.p", PackedVector2Array([v2(0.0, -0.40), v2(0.055, -0.385), v2(0.088, -0.352), v2(0.108, -0.305), v2(0.115, -0.26), v2(0.110, -0.215), v2(0.094, -0.165), v2(0.062, -0.115), v2(0.03, -0.09)]), 18)
+	Parts._wrap(p, "egg.p", from, 0.115)
 	p.lathe("gilt", PackedVector2Array([v2(0.035, -0.115), v2(0.045, -0.09), v2(0.03, -0.05), v2(0.012, -0.03), v2(0.006, 0.0)]), 10)
 	p.lathe("gilt", PackedVector2Array([v2(0.0, -0.47), v2(0.014, -0.44), v2(0.03, -0.395), v2(0.05, -0.385)]), 10)
 	return "egg"
@@ -676,7 +678,8 @@ static func _guests(z: Node3D) -> void:
 	var k: Cd = z.k
 	var foods := [["pilaf", "birds", "bread"], ["fruit", "sweets"], ["melon", "nuts", "sweets"], ["soup", "bread"], ["fruit", "birds"], ["pilaf", "fruit", "nuts"]]
 	var i := 0
-	for q: Array in [[12.15, -0.42, 28, 10.95], [9.2, -0.84, 20, 7.95]]:
+	# (each has a mattress against the step behind it, a bolster along that and a small cushion for the elbow)
+	for q: Array in [[12.66, -0.42, 28, 11.42], [9.66, -0.84, 20, 8.42]]:
 		var r: float = q[0]
 		var y: float = q[1]
 		var n: int = q[2]
@@ -688,9 +691,11 @@ static func _guests(z: Node3D) -> void:
 			var d := v2(cos(a), sin(a))
 			var turn := Basis(Vector3.UP, atan2(-d.x, -d.y))
 			var key: String = ["vt.bk", "mu.wh"][i % 2]
-			k.put(Parts.cushion(k, key, 1.55, 0.86, 0.17, "gilt"), Transform3D(turn, Vector3(d.x * r, y, d.y * r)))
-			for s: float in [-0.42, 0.42]:
-				k.put(Parts.cushion(k, ["da.wh", "sk.bk", "da.go"][(i + int(s > 0.0)) % 3], 0.62, 0.56, 0.20, "gilt"), Transform3D(turn * Basis(Vector3.RIGHT, -1.15), Vector3(d.x * (r + 0.55), y + 0.40, d.y * (r + 0.55)) + turn * Vector3(s, 0, 0)))
+			k.put(Parts.cushion(k, key, 1.55, 0.92, 0.17, "gilt"), Transform3D(turn, Vector3(d.x * r, y, d.y * r)))
+			var at := r + 0.54 - 0.03 - 0.15
+			k.put(Parts.bolster(k, ["da.wh", "da.go", "da.wh", "sk.bk"][i % 4], 0.15, 1.24, "gilt"), Transform3D(turn, Vector3(d.x * at, y + 0.292, d.y * at)))
+			var s := 0.44 if (i * 5) % 3 else -0.44
+			k.put(Parts.cushion(k, ["sk.bk", "da.wh", "da.go"][i % 3], 0.44, 0.40, 0.15, "gilt"), Transform3D(turn * Basis(Vector3.UP, -0.24 * signf(s)) * Basis(Vector3.RIGHT, -0.92), Vector3(d.x * (at - 0.265), y + 0.315, d.y * (at - 0.265)) + turn * Vector3(s, 0, 0)))
 			if i % 2 == 0:
 				var a2 := TAU * (j + 1.0) / n
 				var off2 := absf(fposmod(a2 + PI / 4.0, PI / 2.0) - PI / 4.0) * r

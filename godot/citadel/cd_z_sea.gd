@@ -534,7 +534,7 @@ static func _keeper(z: Node3D, w: Cd) -> void:
 	z.lamp_under(lb, WATER, FAR_BIT)
 	# her desk in the corner by the adit, out of the wind
 	z.prop("xanadu_works_scribe_desk", Vector3(-12.6, 0, 29.25), PI)
-	z.prop("xanadu_common_stool", Vector3(-12.6, 0, 28.35), 0.3)
+	z.prop("jn_high_stool", Vector3(-12.6, 0, 28.35), 0.3)
 	z.prop("xanadu_common_wall_shelves", Vector3(-10.4, 0, 29.72), PI)
 	z.prop("xanadu_common_tea_copper", Vector3(-8.5, 0, 29.35), PI)
 	z.prop("xanadu_common_scroll_rack", Vector3(-6.7, 0, 29.6), PI)

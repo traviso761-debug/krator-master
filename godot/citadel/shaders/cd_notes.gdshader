@@ -10,10 +10,10 @@ uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform vec4 from = vec4(-50.0, 1.75, 4.30, 6.90);         // where each issue begins
 uniform vec4 big = vec4(0.66, 0.84, 1.04, 1.40);           // how large its sheets are
 uniform float stray = 1.25;                                // how far they go beyond that, to both sides
-uniform vec3 tone0 = vec3(0.50, 0.78, 1.50);
-uniform vec3 tone1 = vec3(0.74, 0.18, 0.24);
-uniform vec3 tone2 = vec3(0.80, 0.47, 1.30);
-uniform vec3 tone3 = vec3(1.30, 1.10, 1.55);
+uniform vec3 tone0 = vec3(0.95, 1.00, 1.08);              // (each issue is on a paper of its own colour already: this only sets one against the other)
+uniform vec3 tone1 = vec3(1.00, 0.88, 0.88);
+uniform vec3 tone2 = vec3(1.00, 0.95, 1.06);
+uniform vec3 tone3 = vec3(1.04, 0.98, 1.02);
 uniform float age = 0.30;
 
 float h4(float a, float b, float c, float d) {

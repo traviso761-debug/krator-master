@@ -11,8 +11,9 @@ const BODIES := 10                       # so many of the nearest stop whoever w
 const SOLID := 1 << 7                    # their layer: the visitor's feet know it and no ray of ours does
 const FEET := 16.0                       # so near the eye a foot is set by a ray and not by the plan
 const FOLK := 1 << 19                    # the people's layer (cd_zone.gd): every lamp finds it
-const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave", "hark", "rub", "squat", "squattalk"]
-const LAP := {"sitdrink": "sup", "sittalk": "gab", "clap": "clapon", "doze": "nod", "write": "scribe", "read": "study"}      # what one does on a chair, done on the floor
+const CHAIR := ["sit", "sit2", "sittalk", "sitdrink", "read", "write", "count", "clap", "weave", "hark", "rub", "squat", "squattalk", "sew"]
+const LAP := {"sitdrink": "sup", "sittalk": "gab", "clap": "clapon", "doze": "nod", "write": "scribe", "read": "study", "sew": "cross"}      # what one does on a chair, done on the floor
+const UP := {"write": "jot", "count": "tally", "read": "con", "sew": "wait"}      # and on one's feet: with a board on the arm, or a cord with knots in it
 const ON_FLOOR := ["cross", "chant", "nod", "sup", "gab", "clapon", "horn", "scribe", "study"]
 const ON_FOOT := ["walk", "stroll", "pace", "tray", "sack", "basket", "litter", "litter2", "kora", "push"]
 const UNDER := {"litter": 1.0, "litter2": 1.0, "yoke": 1.0, "yoke2": 1.0, "kneel": 0.0, "kneel2": 0.0}      # who has the pole on his shoulder, or a hand on it
@@ -200,6 +201,8 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 		yaw = atan2(to.x, to.z)
 	if kind == "seat" and h < 0.34 and how in CHAIR and not how.begins_with("squat"):      # (too low for a chair: one folds one's legs; or, if there is no room for that either, one squats)
 		how = LAP.get(how, "cross")
+	elif kind == "at" and UP.has(how):
+		how = UP[how]
 	var B: String = (d["look"] as Dictionary)["b"]
 	if not (J["moves"][B] as Dictionary).has(how):
 		how = "sit" if how in CHAIR else "walk" if how in ON_FOOT else "stand"
@@ -218,8 +221,8 @@ func _place(c: Dictionary, i: int, d: Dictionary, far: float, dt: float, space: 
 		"seat":
 			var y := at.y + 0.11 - float(m["hip"]) * size
 			if how in CHAIR:      # (feet neither in the floor nor far over it)
-				y = clampf(y, at.y - h - 0.03, at.y - h + 0.015 if how.begins_with("squat") else INF) if h < 0.5 else y - minf(0.06, h - 0.45)
-			at = Vector3(at.x, y, at.z) - front * float(m["z"][0]) * size
+				y = clampf(y, at.y - h - 0.03, at.y - h + 0.015 if how.begins_with("squat") else INF) if h < 0.5 else y - (0.0 if how in ["write", "count"] and h > 0.6 else minf(0.06, h - 0.45))      # (on a clerk's high stool: his feet are on the rail)
+			at = Vector3(at.x, y, at.z) - front * (float(m["z"][0]) - (0.10 if how in ["write", "count"] else 0.0)) * size      # (whoever writes sits forward on the stool)
 		"lie":
 			if how == "sleep":      # (under a quilt that lies there already there is only the head to be seen: on its pillow)
 				at += Vector3(0.0, 0.085, 0.0) - front * 0.13 if (c["bed"] as Dictionary).get("o", {}).get("quilt", false) else Vector3(0.0, 0.045, 0.0) - front * 0.17      # (the movement was made by one who slept lower down in the bed)

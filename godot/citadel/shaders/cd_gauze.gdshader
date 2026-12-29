@@ -12,10 +12,14 @@ void vertex() {
 }
 
 void fragment() {
-	float edge = 1.0 - abs(dot(normalize(NORMAL), VIEW));
-	float w = 0.5 + 0.5 * h1(floor(UV * vec2(620.0, 90.0)));
+	vec3 n = normalize(NORMAL);
+	float way = max(abs(dot(n, VIEW)), 0.14);      // (aslant one looks through more threads: as many times more as the way through it is longer)
+	vec2 m = UV * vec2(620.0, 90.0);
+	float far = smoothstep(0.4, 1.1, max(fwidth(m.x), fwidth(m.y)));
+	float w = mix(0.5 + 0.5 * h1(floor(m)), 0.75, far);
 	ALBEDO = tint;
-	ALPHA = clamp(thin * (0.8 + 0.4 * w) + 0.62 * edge * edge, 0.0, 0.94);
+	ALPHA = clamp(1.0 - pow(1.0 - clamp(thin * (0.8 + 0.4 * w), 0.0, 0.9), 1.0 / way), 0.0, 0.94);
+	NORMAL = normalize(mix(n, VIEW, 0.5));      // (so thin a stuff is lit through as much as from before: its folds make hardly any shade)
 	ROUGHNESS = 0.9;
 	BACKLIGHT = tint * 0.55;
 }

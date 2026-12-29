@@ -199,11 +199,15 @@ static func _trough(z: Node3D, k: Cd) -> void:
 	# and goes out over a lip on the side toward the racks
 	k.bx("old.p", 10.52, 0.735, MZ + HALF - 0.14, 10.98, 0.752, MZ + HALF + 0.115, 0.012)
 	k.bx("void", 10.57, 0.752, MZ + HALF - 0.135, 10.93, 0.836, MZ + HALF + 0.0225, 0.0, "tb")
-	k.quad("wa.strand", Vector3(10.58, 0.768, MZ + HALF - 0.13), Vector3(10.92, 0.768, MZ + HALF - 0.13), Vector3(10.92, 0.756, MZ + HALF + 0.115), Vector3(10.58, 0.756, MZ + HALF + 0.115), Vector3.UP)
-	f.sheet(PackedVector3Array([Vector3(10.60, 0.756, MZ + HALF + 0.115), Vector3(10.90, 0.756, MZ + HALF + 0.115)]), Vector3(0.0, 0.0, 0.42), 0.012, {"seg": 12, "dense": 0.72, "air": 0.55})
+	var lip := MZ + HALF      # a gutter of copper let into the stone, green where the water does not reach: what comes out of it is as thick as a wrist
+	for s: float in [-1.0, 1.0]:
+		k.bx("copr", 10.75 + s * 0.052 - 0.003, 0.752, lip - 0.135, 10.75 + s * 0.052 + 0.003, 0.806, lip + 0.205, 0.0015)
+		k.quad("wa.strand", Vector3(10.75 + minf(0.0, s) * 0.17 + maxf(0.0, s) * 0.055, 0.770, lip - 0.13), Vector3(10.75 + maxf(0.0, s) * 0.17 + minf(0.0, s) * 0.055, 0.770, lip - 0.13), Vector3(10.75 + maxf(0.0, s) * 0.17 + minf(0.0, s) * 0.055, 0.768, lip - 0.02), Vector3(10.75 + minf(0.0, s) * 0.17 + maxf(0.0, s) * 0.055, 0.768, lip - 0.02), Vector3.UP)
+	k.bx("copr", 10.695, 0.750, lip - 0.135, 10.805, 0.756, lip + 0.205, 0.0015)
+	k.quad("wa.strand", Vector3(10.701, 0.782, lip - 0.13), Vector3(10.799, 0.782, lip - 0.13), Vector3(10.799, 0.774, lip + 0.20), Vector3(10.701, 0.774, lip + 0.20), Vector3.UP)
+	f.pour(Vector3(10.75, 0.766, lip + 0.200), Vector3(0.0, 0.0, 0.46), 0.012, 0.034, 16)
 	f.build(z, "Trough", {"rate": 1.0, "opacity": 0.6})
 	Flow.foam(z, Vector3(HEAD + 0.52, LIP + 0.006, MZ + 0.10), 0.30)
-	Flow.foam(z, Vector3(10.75, 0.016, MZ + HALF + 0.30), 0.30)
 	z.hears("rill", Vector3(10.75, 0.3, MZ + 1.0), 52.0)
 	var line := PackedVector2Array()
 	for q: Array in RUN:

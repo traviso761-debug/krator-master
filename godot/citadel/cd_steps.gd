@@ -504,7 +504,7 @@ static func _seat(z: Node3D, k: Cd, s: float, n: int, c: float) -> void:
 	k.sb("cu.sl", x - 0.80, c, zz + 0.42, x + 0.80, c + 0.45, zz + 1.04, 0.025, "bs")
 	k.bx(["wo.#5c342b", "wo.#2f4a56", "wo.#6f5a34", "wo.#4a3a52"][(n * 2 + int(s > 0.0)) % 4], x - 0.66, c + 0.45, zz + 0.46, x + 0.66, c + 0.485, zz + 0.98, 0.012, "b")
 	k.put(Parts.talc_lamp(k, 1.2, 0.46, "talc.s"), Transform3D(Basis.IDENTITY, Vector3(x, c + 2.33, zz + 0.62)))
-	z.omni(Vector3(x, c + 1.75, zz + 0.30), WARM, 0.9, 5.5, EVE)
+	z.omni(Vector3(x, c + 1.75, zz + 0.30), WARM, 0.9, 5.5, EVE.merged({"spec": 0.1}))
 	z.thing({"id": "land.seat", "p": Vector3(x, c + 0.55, zz + 0.62), "kind": "sit", "reach": 1.9})
 
 
@@ -680,7 +680,7 @@ static func _water(z: Node3D, k: Cd, n: int) -> void:
 	f.sheet(PackedVector3Array([Vector3(0.10, b + 0.395, zz - 3.56), Vector3(-0.10, b + 0.395, zz - 3.56)]), Vector3(0, 0, -0.35), b - 0.02, {"dense": 0.8, "air": 0.2, "seg": 6, "grain": 0.4})
 	f.build(z, "Water%d" % n, {"rate": 1.2, "far": 160.0})
 	Flow.foam(z, Vector3(0, b + 0.41, zz - 2.12), 0.78)
-	z.omni(Vector3(0, b + 3.0, zz - 0.9), WARM, 1.5, 8.0, EVE)
+	z.omni(Vector3(0, b + 3.0, zz - 0.9), WARM, 1.5, 8.0, EVE.merged({"spec": 0.0}))      # (it hangs a metre before a sheet of water: in that it would be a white spot)
 	z.thing({"id": "land.water", "p": Vector3(0, b + 1.6, zz - 2.5), "kind": "look", "reach": 3.4})
 	# the landing it stands on, and the runnel through it
 	var front := zf(n) - D + 0.02 if n < N - 1 else EDGE + 0.05
@@ -818,10 +818,8 @@ static func _foot(z: Node3D, k: Cd) -> void:
 		k.prism("poly", Cd.ring(8, 0.62, v2(x, out - 0.25), PI / 8.0), b - 1.8, b + 0.8, {"bot": false})
 		k.put(Parts.chorten(k, 2.6, "pt.wh", "gilt"), Transform3D(Basis.IDENTITY, Vector3(x, b + 0.8, out - 0.25)))
 		k.sol_cyl(Vector3(x, b - 1.0, out - 0.25), 0.62, 4.4)
-	# two steps down to the road, the last of them in its dust
-	for j in 2:
-		var yy := b - 0.175 * (j + 1)
-		k.bx(STONE, -5.5, yy - 0.5, out - 0.36 * (j + 1), 5.5, yy, out - 0.36 * j, 0.0, "bs")
+	# one step down to the road, half of it in its dust
+	k.bx(STONE, -5.5, b - 0.60, out - 0.40, 5.5, b - 0.075, out, 0.012, "bs")
 	k.quad(STONE, Vector3(-5.5, b - 0.18, out), Vector3(5.5, b - 0.18, out), Vector3(5.5, b, out), Vector3(-5.5, b, out), Vector3(0, 0, -1))
 	k.sol_hull(PackedVector3Array([Vector3(-5.5, b, out), Vector3(5.5, b, out), Vector3(-5.5, b - 0.35, out - 0.72), Vector3(5.5, b - 0.35, out - 0.72), Vector3(-5.5, b - 1.2, out), Vector3(5.5, b - 1.2, out), Vector3(-5.5, b - 1.2, out - 0.72), Vector3(5.5, b - 1.2, out - 0.72)]))
 	# what the seven leave over: a spout in the wall and a long trough for the beasts, which go no further

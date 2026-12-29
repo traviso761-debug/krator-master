@@ -129,14 +129,14 @@ static func _rope(k: Cd, j: int) -> String:
 		var low := 3.0 + 1.55 * pow(sin(PI * t), 0.8) + 0.28 * sin(j * 0.55 + t * 8.0) + 0.55 * rng.randf()
 		var zz := L * t
 		var a := Vector3(rng.randf_range(-0.03, 0.03), y, zz)
-		var b := Vector3(a.x + rng.randf_range(-0.05, 0.05), lerpf(y, low, 0.5), zz + rng.randf_range(-0.03, 0.03))
-		var c := Vector3(b.x + rng.randf_range(-0.04, 0.04), low, zz + rng.randf_range(-0.04, 0.04))
-		p.tube(hue, PackedVector3Array([a, b, c]), 0.020, 3)
+		var b := Vector3(a.x + rng.randf_range(-0.07, 0.07), lerpf(y, low, 0.5), zz + rng.randf_range(-0.05, 0.05))
+		var c := Vector3(b.x + rng.randf_range(-0.06, 0.06), low, zz + rng.randf_range(-0.06, 0.06))
+		p.tube(hue, PackedVector3Array([a, b, c]), 0.0135, 3)
 		for q in rng.randi_range(1, 4):
 			var u := rng.randf_range(0.25, 0.97)
 			var m := a.lerp(b, u * 2.0) if u < 0.5 else b.lerp(c, u * 2.0 - 1.0)
 			p.push(Transform3D(Basis.IDENTITY, m))
-			p.lathe(hue, PackedVector2Array([v2(0.016, -0.045), v2(0.043, 0.0), v2(0.016, 0.045)]), 4)
+			p.lathe(hue, PackedVector2Array([v2(0.012, -0.042), v2(0.037, 0.0), v2(0.012, 0.042)]), 5)
 			p.pop()
 	return nm
 

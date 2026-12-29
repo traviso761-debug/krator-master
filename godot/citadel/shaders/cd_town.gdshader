@@ -8,6 +8,7 @@ uniform sampler2D nrm : hint_normal, filter_linear_mipmap_anisotropic, repeat_en
 uniform sampler2D stone : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float mean_l = 0.5;
 uniform float energy = 0.0;      // the lamps behind the windows (cd_mats.gd daylight)
+uniform float early = 0.0;       // and behind those where one is lit before it is night
 
 const int N = 20;
 const vec3 PAL[20] = {
@@ -70,6 +71,8 @@ void fragment() {
 	float sp = 0.28;
 	float paint = 1.0;      // how much of this is lime paint
 	vec3 em = vec3(0.0);
+	vec2 tip = vec2(0.0);      // (how a pane of glass leans)
+	float panes = 0.0;
 	vec3 o = own > 0 ? PAL[min(own - 1, N - 1)] : vec3(0.0);
 	float far = fwidth(uv.x) + fwidth(uv.y);
 	if (code == 0) {      // the foot: stone
@@ -130,11 +133,18 @@ void fragment() {
 	} else if (code == 4) {      // round a window
 		c = own > 0 ? o : c_round;
 	} else if (code == 5 || code == 6) {
-		c = vec3(0.016, 0.021, 0.026);
-		ro = 0.10;
-		sp = 0.6;
+		// small panes in a wooden grating, none quite in line with the next: in one sheet the whole sky stood in it, and it looked like a hole through the house
+		vec2 gp = uv / vec2(0.205, 0.265);
+		vec2 ge = abs(fract(gp) - 0.5);
+		float see = 1.0 - smoothstep(0.03, 0.10, far);
+		float bars = mix(0.24, smoothstep(0.425, 0.452, max(ge.x, ge.y)), see);
+		c = mix(vec3(0.016, 0.021, 0.026), vec3(0.120, 0.074, 0.043), bars);
+		tip = (vec2(h1(dot(floor(gp), vec2(1.0, 37.0)) + floor(seed * 901.0)), h1(dot(floor(gp), vec2(53.0, 1.0)) + floor(seed * 677.0) + 5.0)) - 0.5) * 0.16 * see * (1.0 - bars);
+		ro = mix(mix(0.30, 0.16, see), 0.75, bars);
+		sp = mix(0.42, 0.25, bars);
 		paint = 0.0;
-		if (code == 6) em = vec3(1.0, 0.56, 0.24) * energy * (0.6 + 0.8 * h1(seed * 911.0 + floor(uv.x * 0.7) + 31.0 * floor(uv.y * 0.4)));
+		panes = 1.0;
+		if (code == 6) em = vec3(1.0, 0.56, 0.24) * max(energy, early * 1.5 * step(0.70, h1(seed * 577.0 + floor(uv.x * 0.7) * 3.1 + 17.0 * floor(uv.y * 0.4)))) * (0.6 + 0.8 * h1(seed * 911.0 + floor(uv.x * 0.7) + 31.0 * floor(uv.y * 0.4))) * (1.0 - bars);
 	} else if (code == 7) {      // the pleated cloth over it: white, with the door's colour along its hem
 		float how = h1(floor(seed * 353.0) + 11.0);
 		vec3 dye = own > 0 ? o : c_door;
@@ -280,8 +290,8 @@ void fragment() {
 	}
 	ALBEDO = c;
 	METALLIC = me;
-	NORMAL_MAP = texture(nrm, uv / 2.6).rgb;
-	NORMAL_MAP_DEPTH = 0.55 * max(paint, 0.15);
+	NORMAL_MAP = panes > 0.5 ? vec3(0.5 + tip, 1.0) : texture(nrm, uv / 2.6).rgb;
+	NORMAL_MAP_DEPTH = panes > 0.5 ? 1.0 : 0.55 * max(paint, 0.15);
 	ROUGHNESS = ro;
 	SPECULAR = sp;
 	EMISSION = em;

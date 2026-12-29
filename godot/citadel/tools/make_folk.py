@@ -860,6 +860,10 @@ def poses(t):
             if t.fat is not None and name not in SULTAN:
                 continue
             src, _, hang, *more = MOVES[name]
+            if any(isinstance(m, str) and m.startswith('does:') for m in more):
+                A, T, _ = stance(t, name)
+                t.b.moments.append((A[int(sec * FPS)], T[int(sec * FPS)]))
+                continue
             A, T, _ = frames(t.c, movement(t.c, src), 'once' not in more, (sec, sec + .11))
             if hang is CHAIR:
                 A, T = seated(t, A, T)
@@ -2274,9 +2278,11 @@ MOVES = {
     'bow': ('bow_court', 12, BEND, 'once'), 'greet': ('bow_formal', 12, BEND, 'once'), 'give': ('envoy_bow_scroll', 10, BEND, 'once'),
     'pray': ('kneel_pray', 10, FLOOR), 'prostrate': ('pilgrim_prostrate', 12, BEND),
     'sit': ('sit', 10, CHAIR, (0, 5.5)), 'sit2': ('sit_f', 10, CHAIR, (0, 5.5)), 'sittalk': ('sit', 10, CHAIR, (0, 5.5), 'tells'), 'sitdrink': ('sit_drink', 10, CHAIR),
-    'read': ('read', 8, CHAIR), 'write': ('write', 12, CHAIR), 'count': ('count_coins', 12, CHAIR), 'clap': ('clap_sit', 15, CHAIR), 'weave': ('weave', 15, CHAIR),
+    'read': ('read', 8, CHAIR), 'write': ('sit', 12, CHAIR, (0, 5.5), 'does:desk'), 'count': ('sit', 12, CHAIR, (0, 5.5), 'does:coins'), 'clap': ('clap_sit', 15, CHAIR), 'weave': ('weave', 15, CHAIR),
     'cross': ('sit_crosslegged', 8, LAP), 'chant': ('monk_chant_seated', 8, LAP), 'sleep': ('sleep', 8, None),
     'sweep': ('sweep', 20, STAND), 'stir': ('cook_stir', 15, STAND), 'knead': ('knead_tandoor_slap', 15, STAND), 'mend': ('ual_repair', 12, BEND, (.75, 4.05)),
+    'tend': ('idle', 12, STAND, 'hang', 'does:table'), 'scour': ('kneel_pray', 15, FLOOR, 'does:floor'), 'patch': ('ual_repair', 12, BEND, (.75, 4.05)), 'sew': ('sit', 12, CHAIR, (0, 5.5), 'does:needle'),
+    'jot': ('idle', 12, STAND, 'hang', 'does:board'), 'tally': ('idle', 12, STAND, 'hang', 'does:cord'), 'con': ('idle', 8, STAND, 'as:read'),      # (write, count and read, on one's feet)
     'plant': ('ual_plant', 12, BEND), 'water': ('ual_water', 10, STAND), 'beat': ('beat_rug', 20, STAND), 'strike': ('ual_sword_combo', 20, STAND), 'crank': ('crank_windlass', 15, STAND),
     'paint': ('plaster_paint_frieze', 10, STAND), 'sight': ('hold_astrolabe_sight', 10, STAND), 'peer': ('peer_eyepiece', 10, STAND),
     'draw': ('well_draw_water', 12, BEND), 'eat': ('ual_consume', 12, STAND),
@@ -2291,7 +2297,7 @@ MOVES = {
 # how the hands are while one does it (HOLDS); where nothing is said they are at rest
 HOLDING = {'wait': 'clasp', 'stroll': 'clasp', 'spear': 'right', 'lamp': 'right', 'stir': 'right', 'write': 'right', 'sitdrink': 'right', 'water': 'right', 'sight': 'right', 'paint': 'right', 'kora': 'right',
            'basket': 'right', 'plant': 'right', 'eat': 'right', 'peer': 'right', 'beat': 'right', 'strike': 'right', 'sweep': 'both', 'crank': 'both', 'draw': 'both', 'litter': 'right', 'yoke': 'right', 'litter2': 'clasp', 'yoke2': 'clasp', 'kneel': 'right', 'kneel2': 'clasp', 'sack': 'both', 'mend': 'both', 'give': 'both',
-           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat', 'clapon': 'flat', 'applaud': 'flat', 'sup': 'right', 'scribe': 'right', 'rub': 'both', 'push': 'right'}
+           'pray': 'flat', 'prostrate': 'flat', 'clap': 'flat', 'clapon': 'flat', 'applaud': 'flat', 'sup': 'right', 'scribe': 'right', 'rub': 'both', 'push': 'right', 'count': 'right', 'tend': 'right', 'scour': 'right', 'patch': 'both', 'jot': 'right', 'tally': 'both', 'sew': 'both'}
 
 
 WALKS = ('walk_formal', 'ual_carry', 'walk_sack', 'walk_head_basket', 'walk_yoke')
@@ -2810,8 +2816,211 @@ def telling(t, A, T):
     return A, T
 
 
-def move(t, g, name, step=1):
-    """a movement of the table on this body: matrices, and the net's knots"""
+# ------------------------------------------------------------------ work of the hands that no clip knows
+def rounds(A, T, secs):
+    """a movement repeated until it is about so long; and where in the whole of it every row is, 0 to 1"""
+    m = len(A) - 1
+    k = max(1, round(secs * FPS / m))
+    return np.concatenate([A] + [A[1:]] * (k - 1)), np.concatenate([T] + [T[1:]] * (k - 1)), np.linspace(0, 1, m * k + 1)
+
+
+def upright(A, T):
+    """the moment of a movement in which the back is straightest, held (the clip of whoever just sits leans about: at work the trunk goes where the work is)"""
+    i = int(np.argmin(np.abs(A[:, JX['Spine2']][:, 2, 1])))
+    return np.repeat(A[i:i + 1], len(A), 0), np.repeat(T[i:i + 1], len(T), 0)
+
+
+def path(s, keys):
+    """a hand's way: [(when, where)], when from 0 to 1 and round again to the first. It sets off softly from every place and comes softly to the next"""
+    k = sorted(keys, key=lambda q: q[0])
+    t, P = np.array([q[0] for q in k], float), np.array([q[1] for q in k], float)
+    t, P = np.concatenate([[t[-1] - 1], t, [t[0] + 1]]), np.concatenate([P[-1:], P, P[:1]])
+    i = np.clip(np.searchsorted(t, s, side='right') - 1, 0, len(t) - 2)
+    u = np.clip((s - t[i]) / np.maximum(t[i + 1] - t[i], 1e-9), 0, 1)
+    return P[i] + (P[i + 1] - P[i]) * (u * u * (3 - 2 * u))[:, None]
+
+
+def bent(t, A, T, lean=0., down=0., aside=0.):
+    """the trunk forward from the waist by `lean`, the head down by `down` and to its left by `aside`: numbers, or one for every row"""
+    b, A, T = t.b, A.copy(), T.copy()
+    r = lambda v: np.broadcast_to(np.asarray(v, float), len(A))
+    for joint, R in (('Spine', turn3([1, 0, 0], r(lean))), ('Neck', turn3([0, 1, 0], r(aside) * .42) @ turn3([1, 0, 0], r(down) * .45)), ('Head', turn3([0, 1, 0], r(aside) * .58) @ turn3([1, 0, 0], r(down) * .55))):
+        q = A[:, JX[joint]] @ b.j(joint) + T[:, JX[joint]]
+        for i, n in enumerate(JOINTS):
+            if n == 'Head' if joint == 'Head' else n in ('Neck', 'Head') if joint == 'Neck' else n.startswith(('Spine', 'Neck', 'Head')) or n.endswith(('Shoulder', 'Arm', 'ForeArm', 'Hand')):
+                A[:, i], T[:, i] = R @ A[:, i], np.einsum('rab,rb->ra', R, T[:, i] - q) + q
+    return A, T
+
+
+def laid(t, A, T, S, w, x, z, pole):
+    """a hand where the work is: its wrist at w (metres over the floor, a point for every row or one for all), the palm turned to x, the fingers along z; the elbow goes to the side
+    that `pole` names"""
+    b, n = t.b, len(A)
+    row = lambda v: np.broadcast_to(np.asarray(v, float), (n, 3))
+    w, z, pole = row(w), unit(row(z)), unit(row(pole))
+    x = row(x)
+    x = unit(x - z * (x * z).sum(1, keepdims=True))
+    a, e, h = (JX[S + q] for q in ('Arm', 'ForeArm', 'Hand'))
+    sh, el, wr = b.j(S + 'Arm'), b.j(S + 'ForeArm'), b.j(S + 'Hand')
+    l1, l2 = np.linalg.norm(el - sh), np.linalg.norm(wr - el)
+    s0 = A[:, a] @ sh + T[:, a]
+    d = w - s0
+    l = np.linalg.norm(d, axis=1, keepdims=True)
+    u = d / l
+    if l.max() > (l1 + l2) * .985:
+        print('      (%s %s: %.0f mm out of reach)' % (t.name if hasattr(t, 'name') else '', S, (l.max() - (l1 + l2) * .985) * 1000), end='')
+    l = np.clip(l, abs(l1 - l2) + .01, (l1 + l2) * .985)
+    q = (l1 ** 2 - l2 ** 2 + l * l) / (2 * l)
+    p = unit(pole - u * (pole * u).sum(1, keepdims=True))
+    E, W = s0 + u * q + p * np.sqrt(np.maximum(l1 ** 2 - q * q, 0)), s0 + u * l
+    frame = lambda v, m: np.stack([v, m, np.cross(v, m)], -1)
+    n0, n1 = unit(np.cross(el - sh, wr - el)), unit(np.cross(E - s0, W - E))
+    g0, g1 = unit(el - sh), unit(wr - el)
+    R1, R2 = frame(unit(E - s0), n1) @ frame(g0, n0).T, frame(unit(W - E), n1) @ frame(g1, n0).T
+    Wb, H = hand_frame(b.c, S)
+    y = np.cross(z, x) * np.sign(np.linalg.det(H))
+    R3 = np.stack([x, y, z], -1) @ H.T
+    k = quats(np.swapaxes(R2, 1, 2) @ R3)      # (half of what the hand is turned about the forearm the forearm takes with it)
+    tw = 2 * np.arctan2(k[:, :3] @ g1, k[:, 3])
+    R2 = R2 @ turn3(g1, .55 * ((tw + math.pi) % TAU - math.pi))
+    A[:, a], T[:, a] = R1, s0 - R1 @ sh
+    A[:, e], T[:, e] = R2, E - R2 @ el
+    A[:, h], T[:, h] = R3, W - R3 @ wr
+    return A, T
+
+
+ELBOW = {'Right': (-.70, -.55, -.35), 'Left': (.70, -.55, -.35)}
+
+
+def at_a_desk(t, A, T):
+    """whoever writes at a table. (The library's writer held the pen a hand's breadth short of every desk in the house.) A line goes from right to left; two lines, and then the pen is dipped"""
+    A, T, s = rounds(*upright(A, T), 15.0)
+    z = float((A[:, JX['Hips']] @ t.b.j('Hips') + T[:, JX['Hips']])[:, 2].mean())
+    A, T = bent(t, A, T, .36 + .012 * np.sin(s * TAU * 2), .34, .10 * np.sin(s * TAU) + .03)
+    pen = path(s, [(.02, (-.140, 0.844, z + 0.517)), (.31, (.035, 0.844, z + 0.525)), (.35, (-.045, 0.866, z + 0.510)), (.39, (-.140, 0.844, z + 0.503)), (.66, (.030, 0.844, z + 0.511)),
+                   (.72, (-.140, 0.896, z + 0.545)), (.77, (-.215, 0.878, z + 0.570)), (.80, (-.215, 0.864, z + 0.573)), (.83, (-.215, 0.888, z + 0.567)), (.93, (-.140, 0.861, z + 0.520))])
+    on = (sm(.02, .035, s) - sm(.295, .31, s)) + (sm(.39, .405, s) - sm(.645, .66, s))
+    k = s * 15.0
+    pen = pen + on[:, None] * np.stack([.0040 * np.sin(k * 14.1), .0022 * np.abs(np.sin(k * 7.3)), .0060 * np.sin(k * 11.7 + 1.0)], 1)
+    laid(t, A, T, 'Right', pen, (.90, .14, -.38), (.35, .20, .90), ELBOW['Right'])
+    laid(t, A, T, 'Left', path(s, [(.0, (.205, 0.822, z + 0.480)), (.33, (.205, 0.822, z + 0.480)), (.37, (.200, 0.822, z + 0.492)), (.88, (.200, 0.822, z + 0.492))]), (-.04, -1.0, -.15), (-.62, -.10, .78), ELBOW['Left'])
+    return A, T
+
+
+def counting(t, A, T):
+    """whoever counts at a table: from the heap to the row, one at a time, and at the end the other hand pushes the row away"""
+    A, T, s = rounds(*upright(A, T), 9.0)
+    z = float((A[:, JX['Hips']] @ t.b.j('Hips') + T[:, JX['Hips']])[:, 2].mean())
+    A, T = bent(t, A, T, .34 + .012 * np.sin(s * TAU * 4), .34, .07 * np.sin(s * TAU * 4 + .6) + .02)
+    keys = []
+    for j in range(4):
+        o = .21 * j
+        keys += [(o + .015, (-.215, 0.882, z + 0.525)), (o + .045, (-.220, 0.860, z + 0.535)), (o + .075, (-.215, 0.878, z + 0.525)), (o + .130, (-.050 + .020 * j, 0.890, z + 0.495)), (o + .160, (-.045 + .020 * j, 0.862, z + 0.493)), (o + .180, (-.055 + .020 * j, 0.880, z + 0.495))]
+    laid(t, A, T, 'Right', path(s, keys + [(.93, (-.150, 0.870, z + 0.500))]), (.45, -.86, -.20), (.30, -.34, .88), ELBOW['Right'])
+    laid(t, A, T, 'Left', path(s, [(.0, (.200, 0.855, z + 0.475)), (.83, (.200, 0.855, z + 0.475)), (.88, (.120, 0.855, z + 0.507)), (.95, (.245, 0.855, z + 0.517))]), (-.35, -.90, -.20), (-.42, -.16, .88), ELBOW['Left'])
+    return A, T
+
+
+def at_a_table(t, A, T):
+    """whoever stands at a table and has work there: the right hand rubs, or smooths, three times round and three times round, and goes over to put something straight; the left one holds it"""
+    A, T, s = rounds(A, T, 9.0)
+    A, T = bent(t, A, T, .43 + .016 * np.sin(s * TAU * 6), .16, .16 * (sm(.56, .64, s) - sm(.82, .92, s)))
+    T = T - np.array([0, float(np.median(ground(t, A, T))), 0])
+    c = path(s, [(.0, (-.125, .950, .405)), (.22, (-.125, .950, .405)), (.30, (-.060, .950, .430)), (.52, (-.060, .950, .430)), (.60, (.020, .985, .430)), (.66, (.075, .958, .440)), (.76, (.085, .955, .452)), (.86, (-.020, .990, .410))])
+    rub = (sm(.0, .03, s) - sm(.20, .23, s)) + (sm(.29, .32, s) - sm(.50, .53, s))
+    c = c + rub[:, None] * np.stack([.062 * np.cos(s * TAU * 14), 0 * s, .042 * np.sin(s * TAU * 14)], 1)
+    laid(t, A, T, 'Right', c, (.25, -.95, -.10), (.25, -.22, .93), (-.85, -.35, -.40))
+    laid(t, A, T, 'Left', path(s, [(.0, (.175, .955, .385)), (.55, (.175, .955, .385)), (.64, (.215, .955, .400)), (.80, (.215, .956, .400)), (.92, (.175, .960, .385))]), (-.35, -.92, -.15), (-.30, -.22, .92), (.85, -.35, -.40))
+    return A, T
+
+
+def scouring(t, A, T):
+    """down on both knees with a brush: the floor, a breadth at a time"""
+    A, T, s = rounds(A, T, 8.0)
+    T = T - np.array([0, float(np.median(np.minimum(A[:, JX['LeftLeg']] @ t.b.j('LeftLeg') + T[:, JX['LeftLeg']], A[:, JX['RightLeg']] @ t.b.j('RightLeg') + T[:, JX['RightLeg']])[:, 1])) - .062, 0])
+    push = np.sin(s * TAU * 9)
+    f = t.b.j('RightArm')[1] / 1.40      # (a smaller body kneels nearer to what it scours)
+    over = [n for n in JOINTS if n.startswith(('Spine', 'Neck', 'Head')) or n.endswith(('Shoulder', 'Arm', 'ForeArm', 'Hand'))]
+    for joint, down in (('Hips', .66), ('Spine', .33), ('Spine1', .29), ('Spine2', .24)):      # (the whole back goes down, from the hips on, a little at every joint)
+        q = A[:, JX[joint]] @ t.b.j(joint) + T[:, JX[joint]]
+        R = turn3([1, 0, 0], down + .012 * push)
+        for i in [JX[n] for n in over if not (n.startswith('Spine') and n < joint and joint != 'Hips')] + ([JX['Hips']] if joint == 'Hips' else []):
+            A[:, i], T[:, i] = R @ A[:, i], np.einsum('rab,rb->ra', R, T[:, i] - q) + q
+    A, T = bent(t, A, T, 0., -.42, .16 * np.sin(s * TAU))
+    # and the hips back and down towards the heels, till the shoulders are over the hands at an arm's length: the thighs turn about the knees, which stay where they are
+    knee = {S: A[:, JX[S + 'Leg']] @ t.b.j(S + 'Leg') + T[:, JX[S + 'Leg']] for S in ('Left', 'Right')}
+    hip = lambda S: A[:, JX['Hips']] @ t.b.j(S + 'UpLeg') + T[:, JX['Hips']]
+    long = {S: float(np.linalg.norm(t.b.j(S + 'Leg') - t.b.j(S + 'UpLeg'))) for S in ('Left', 'Right')}
+    back = -.21 * f
+    drop = float(np.mean([np.sqrt(np.maximum(long[S] ** 2 - (hip(S) - knee[S])[:, 0] ** 2 - ((hip(S) - knee[S])[:, 2] + back) ** 2, .01)) - (hip(S) - knee[S])[:, 1] for S in knee]))
+    for i in [JX['Hips']] + [JX[n] for n in over]:
+        T[:, i] = T[:, i] + np.array([0, drop, back])
+    for S in knee:
+        i = JX[S + 'UpLeg']
+        old, new = A[:, i] @ t.b.j(S + 'UpLeg') + T[:, i], hip(S)
+        A[:, i] = least_turn(unit(knee[S] - old), unit(knee[S] - new)) @ A[:, i]
+        T[:, i] = new - np.einsum('rab,b->ra', A[:, i], t.b.j(S + 'UpLeg'))
+    z = float((A[:, JX['RightArm']] @ t.b.j('RightArm') + T[:, JX['RightArm']])[:, 2].mean())
+    way = path(s, [(.0, (-.17, 0, 0)), (.30, (-.09, 0, .02)), (.60, (.02, 0, .0)), (.86, (-.12, 0, -.03))])
+    laid(t, A, T, 'Right', way + np.stack([.040 * push, .078 + .0 * s, z - .045 + .070 * push], 1), (.10, -1.0, -.05), (.30, -.12, .95), (-.80, .10, -.60))
+    laid(t, A, T, 'Left', (.235 * f, .062, z - .02), (-.05, -1.0, .02), (.12, -.05, .99), (.80, .10, -.60))
+    return A, T
+
+
+def with_a_board(t, A, T):
+    """whoever has to write where there is no table: a board on the left forearm, held against the ribs, and three short lines on it"""
+    A, T, s = rounds(A, T, 12.0)
+    T = T - np.array([0, float(np.median(ground(t, A, T))), 0])
+    f = t.b.j('RightArm')[1] / 1.40
+    A, T = bent(t, A, T, .05, .52 - .34 * (sm(.70, .76, s) - sm(.90, .97, s)), .04 + .34 * (sm(.70, .77, s) - sm(.90, .97, s)))
+    laid(t, A, T, 'Left', (.125 * f, 1.085 * f, .255), (.05, .95, -.30), (-.80, .02, .60), (.75, -.62, -.15))
+    lines = []
+    for j in range(3):
+        lines += [(.02 + .23 * j, (-.150 * f, 1.232 * f - .010 * j, .262 - .016 * j)), (.20 + .23 * j, (.000 * f, 1.232 * f - .010 * j, .268 - .016 * j)), (.225 + .23 * j, (-.080 * f, 1.258 * f - .010 * j, .258 - .016 * j))]
+    k = s * 12.0
+    on = sum(sm(.02 + .23 * j, .035 + .23 * j, s) - sm(.185 + .23 * j, .20 + .23 * j, s) for j in range(3))
+    pen = path(s, lines + [(.76, (-.130 * f, 1.250 * f, .250)), (.93, (-.150 * f, 1.250 * f, .255))]) + on[:, None] * np.stack([.0035 * np.sin(k * 13.7), .0020 * np.abs(np.sin(k * 7.1)), .0050 * np.sin(k * 11.9)], 1)
+    laid(t, A, T, 'Right', pen, (.55, .0, -.83), (.80, -.15, .55), (-.80, -.55, -.10))
+    return A, T
+
+
+def with_a_cord(t, A, T):
+    """whoever counts on the feet: a cord with knots hangs from the left hand, and the right one goes down it from knot to knot, and then down the next"""
+    A, T, s = rounds(A, T, 11.0)
+    T = T - np.array([0, float(np.median(ground(t, A, T))), 0])
+    f = t.b.j('RightArm')[1] / 1.40
+    keys = []
+    for r, (x, knots) in enumerate(((-.040, 5), (-.022, 4))):
+        for j in range(knots):
+            a = r * .52 + .03 + .075 * j
+            y = (1.215 - .072 * j) * f
+            keys += [(a, (x, y, .292)), (a + .045, (x, y, .292))]
+        keys += [(r * .52 + .03 + .075 * knots + .03, (x - .055, 1.120 * f, .270))]
+    A, T = bent(t, A, T, .03, .36 + .10 * np.sin(s * TAU * 2 - .8), .05)
+    laid(t, A, T, 'Left', (.100, 1.290 * f, .300), (-.95, -.10, -.20), (-.25, .55, .80), (.75, -.65, .0))
+    laid(t, A, T, 'Right', path(s, keys), (.85, .10, -.40), (.55, .15, .82), (-.80, -.60, -.05))
+    return A, T
+
+
+def sewing(t, A, T):
+    """cloth over the knees, its edge in the left hand, and the right one draws the thread through: five stitches, and then the edge is moved on"""
+    A, T, s = rounds(*upright(A, T), 11.0)
+    z = float((A[:, JX['Hips']] @ t.b.j('Hips') + T[:, JX['Hips']])[:, 2].mean())
+    A, T = bent(t, A, T, .22 + .010 * np.sin(s * TAU * 5), .46, .06 * np.sin(s * TAU * 5))
+    keys = []
+    for j in range(5):
+        o = .17 * j
+        keys += [(o + .010, (-.075, .900, z + .300)), (o + .035, (-.055, .892, z + .308)), (o + .095, (-.265, 1.010 - .022 * j, z + .335)), (o + .115, (-.262, 1.000 - .022 * j, z + .335))]
+    laid(t, A, T, 'Right', path(s, keys + [(.92, (-.085, .905, z + .295))]), (.70, -.35, -.62), (.62, -.18, .76), ELBOW['Right'])
+    laid(t, A, T, 'Left', path(s, [(.0, (.120, .872, z + .285)), (.85, (.120, .872, z + .285)), (.90, (.150, .860, z + .280)), (.96, (.120, .872, z + .285))]), (-.45, .10, -.88), (-.72, .12, .68), ELBOW['Left'])
+    return A, T
+
+
+DOES = {'desk': at_a_desk, 'coins': counting, 'table': at_a_table, 'floor': scouring, 'board': with_a_board, 'cord': with_a_cord, 'needle': sewing}
+
+
+def stance(t, name):
+    """a movement of the table on this body, before any clothes are hung on it: matrices, and how far it went"""
     src, fps, hang, *more = MOVES[name]
     cut = next((m for m in more if isinstance(m, tuple)), None)
     loop = 'once' not in more
@@ -2839,6 +3048,30 @@ def move(t, g, name, step=1):
     how = next((m for m in more if m in ('hang', 'clasp', 'behind', 'horn', 'rail')), None)
     if how:
         A, T = arms(t, A, T, how)
+    does = next((m for m in more if isinstance(m, str) and m.startswith('does:')), None)
+    if does:
+        A, T = DOES[does[5:]](t, A, T)
+    return A, T, went
+
+
+def in_hand(t, name, sec):
+    """the moment of a movement in which a thing is put into the hands"""
+    src, fps, hang, *more = MOVES[name]
+    if name == 'patch' or any(isinstance(m, str) and m.startswith('does:') for m in more):
+        A, T, _ = stance(t, name)
+        if hang is not CHAIR:
+            T = T - np.array([0, float(np.percentile(ground(t, A, T), 50)), 0])
+    else:
+        A, T, _ = frames(t.c, movement(t.c, src), 'once' not in more, next((x for x in more if isinstance(x, tuple)), None))
+    i = min(len(A) - 1, int(sec * FPS))
+    return A[i], T[i]
+
+
+def move(t, g, name, step=1):
+    """a movement of the table on this body: matrices, and the net's knots"""
+    src, fps, hang, *more = MOVES[name]
+    loop = 'once' not in more
+    A, T, went = stance(t, name)
     if 'pole' in more:      # (a number: so high over the floor it lies, and he is down on his knees to it)
         low = next((m for m in more if isinstance(m, float)), None)
         if low is not None:
@@ -2858,7 +3091,7 @@ def move(t, g, name, step=1):
         k = g.lap(A, T)
     else:
         k = g.run(A, T, loop, None, **hang)
-    if hang is CHAIR or hang is LAP:
+    if (hang is CHAIR or hang is LAP) and not any(isinstance(m, str) and m.startswith('does:') for m in more):
         A, T = rested(t, A, T, k, loop)
     if src in WALKS and went < .5:
         went = stride(t.c, A, T)
@@ -2989,10 +3222,11 @@ def _broom(g):
 
 def _ladle(g):
     p, G = g.palm('Right')
-    d = G[:, 1]
-    q = p + d * .30
-    g.rod('wood', p - d * .10, q, .009, .008, 6)
-    g.lathe('wood', [(0, -.035), (.030, -.028), (.044, -.006), (.046, .010), (.040, .010), (.034, -.008), (0, -.022)], 10, q + d * .01, UP if d[1] < -.3 else d)
+    d = G[:, 1] if G[1, 1] < 0 else -G[:, 1]
+    d = unit(d * [1, 1, 0] + np.array([0, 0, .62 * abs(d[1])]))      # (forward and down: over the rim of whatever stands there)
+    q = p + d * .50
+    g.rod('wood', p - d * .12, q, .010, .008, 6)
+    g.lathe('wood', [(0, -.035), (.030, -.028), (.044, -.006), (.046, .010), (.040, .010), (.034, -.008), (0, -.022)], 10, q + d * .01, UP)
     return g.bound({'RightHand': 1})
 
 
@@ -3166,6 +3400,130 @@ def _brush(g):
     return g.bound({'LeftHand': 1}, n)
 
 
+def _scrubber(g):
+    """a block with bristles, flat on the floor"""
+    p, G = g.palm('Right')
+    y, z = unit(G[:, 1] * [1, 0, 1]), unit(G[:, 2] * [1, 0, 1])
+    c = np.array([p[0], .040, p[2]])
+    g.box('wood', c, y * .034, UP * .011, z * .085)
+    g.box('straw', c - UP * .024, y * .030, UP * .014, z * .080)
+    return g.bound({'RightHand': 1})
+
+
+def _wiper(g):
+    """a crumpled cloth under the right hand"""
+    p, G = g.palm('Right')
+    x = G[:, 0] if G[1, 0] < 0 else -G[:, 0]
+    rng = np.random.default_rng(5)
+    for i in range(5):
+        a = i * TAU / 5 + .3
+        c = p + x * .020 + G[:, 1] * (.030 * math.cos(a)) + G[:, 2] * (.034 * math.sin(a) + .012)
+        r = .027 + .008 * rng.random()
+        g.lathe('linen', [(.004, -.016), (r * .8, -.012), (r, -.002), (r * .72, .008), (.004, .012)], 9, c, unit(-x + G[:, 1] * (.25 * rng.random() - .12)))
+    return g.bound({'RightHand': 1})
+
+
+def _mending(g):
+    """a basket that wants a new rim: it stands on the floor before the knee, with the withies sticking up out of it, and one of them is in the hand"""
+    q = (g.palm('Right')[0] + g.palm('Left')[0]) / 2
+    c = np.array([q[0], 0, q[2] + .03])
+    h = max(.24, min(q[1] - .05, .36))
+    rows = [(0, .012), (.150, .0)]
+    for j in range(9):      # (row upon row of willow, in and out)
+        u = (j + 1) / 9
+        r = .150 + .045 * u
+        rows += [(r + .006, h * (u - .06)), (r - .002, h * u)]
+    g.lathe('straw', rows + [(.180, h * .98), (.150, .06), (0, .05)], 22, c)
+    rng = np.random.default_rng(3)
+    for i in range(16):
+        a = i * TAU / 16
+        d = np.array([math.cos(a), 0, math.sin(a)])
+        up = .06 + .13 * rng.random()
+        if d[2] < -.35:      # (those before him are done, and cut)
+            up = .012
+        g.rod('straw', c + d * .190 + UP * (h - .03), c + d * (.196 + up * .25) + UP * (h + up), .0042, .0034, 5)
+    feet = {S: float((g.A[JX[S + 'Foot']] @ g.c.jpos[g.c.J[S + 'Foot']] + g.T[JX[S + 'Foot']])[2]) for S in ('Left', 'Right')}
+    g.bound({max(feet, key=feet.get) + 'Foot': 1})      # (the foot that is planted: so it stands still)
+    n = len(g.o)
+    p, G = g.palm('Right')
+    d = unit(c + UP * (h + .02) - p + np.array([.10, 0, .10]))
+    g.rod('straw', p - d * .16, p + d * .20, .0046, .0034, 5)
+    return g.bound({'RightHand': 1}, n)
+
+
+def _slate(g):
+    """a board on the forearm with a sheet on it, and the pen"""
+    p, G = g.palm('Left')
+    W, R = hand_frame(g.c, 'Left')
+    n = unit(g.A[JX['LeftHand']] @ R[:, 0])
+    u = unit(np.array([1.0, 0, 0]) - n * n[0])
+    v = np.cross(u, n) * (1 if np.cross(u, n)[2] > 0 else -1)
+    c = p + n * .004 + u * .030 - v * .015
+    g.box('wood', c, u * .150, v * .112, n * .005)
+    g.box('paper', c + n * .0066 - v * .004, u * .128, v * .092, n * .0012)
+    g.rod('iron', c + n * .010 + u * .10 + v * .098, c + n * .010 - u * .10 + v * .098, .0035, .0035, 5)      # (what holds the sheet)
+    g.bound({'LeftHand': 1})
+    k = len(g.o)
+    q, H = g.palm('Right')
+    d = unit(H[:, 1] if H[1, 1] < 0 else -H[:, 1])
+    e = q + H[:, 2] * .035
+    g.rod('straw', e - d * .115, e + d * .062, .0042, .0034, 6)
+    return g.bound({'RightHand': 1}, k)
+
+
+def _cord(g):
+    """the reckoning of a store: a thick cord, and from it seven thin ones in their colours, with their knots"""
+    p, G = g.palm('Left')
+    q, H = g.palm('Right')
+    y = unit(G[:, 1] * [1, .25, 1])
+    a, b = p - y * .085, p + y * .085
+    g.rod('sash', a, b, .0060, .0060, 7)
+    g.rod('sash', a, a - UP * .10 - y * .02, .0052, .0040, 6)
+    rng = np.random.default_rng(11)
+    for i in range(7):
+        o = a + (b - a) * ((i + .5) / 7) + np.array([0, 0, .004 * (i % 2)])
+        L = .44 + .16 * rng.random()
+        d = unit(np.array([.045 * (rng.random() - .5), -1.0, .05 * (rng.random() - .5)]))
+        slot = ('sash', 'linen', 'mantle', 'linen', 'trim', 'straw', 'linen')[i]
+        g.rod(slot, o, o + d * L, .0030, .0024, 5)
+        h = .10 + .05 * rng.random()
+        while h < L - .04:
+            for m in range(int(rng.integers(1, 4))):
+                g.lathe(slot, [(.0028, -.0075), (.0064, -.0035), (.0064, .0035), (.0028, .0075)], 7, o + d * (h + .014 * m), d)
+            h += .105 + .03 * rng.random()
+    return g.bound({'LeftHand': 1})
+
+
+def _sewing(g):
+    """a breadth of cloth from the left hand down over the knees, and the needle's thread"""
+    p, G = g.palm('Left')
+    q, H = g.palm('Right')
+    kn = (g.at('LeftLeg') + g.at('RightLeg')) / 2
+    hp = (g.at('LeftUpLeg') + g.at('RightUpLeg')) / 2
+    top = np.array([p[0] - .075, p[1] - .012, p[2]])
+    lap = hp * .45 + kn * .55 + UP * .092
+    prof = [top, top - UP * .045 + np.array([0, 0, .004]), lap + UP * .075 + np.array([0, 0, -.065]), lap + UP * .012 + np.array([0, 0, -.02]), lap + np.array([0, 0, .06]), kn + UP * .086 + np.array([0, 0, .02]),
+            kn + UP * .045 + np.array([0, 0, .088]), kn - UP * .06 + np.array([0, 0, .108]), kn - UP * .17 + np.array([0, 0, .104])]
+    prof = np.array(prof)
+    l = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(prof, axis=0), axis=1))])
+    v = np.linspace(0, l[-1], 19)
+    C = np.stack([np.interp(v, l, prof[:, i]) for i in range(3)], 1)
+    C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4
+    wide = np.interp(v / l[-1], [0, .22, .45, 1], [.105, .170, .235, .245])
+    u = np.linspace(-1, 1, 15)
+    P = np.array([[C[i] + np.array([wide[i] * a, -.018 * abs(a) ** 3 * (i > 4) + .006 * math.sin(a * 9 + i * .7) * (1 - .4 * abs(a)), .006 * math.cos(a * 7 + i * .5)]) for a in u] for i in range(len(v))])
+    U = np.stack([np.broadcast_to(u * .24, P.shape[:2]), np.broadcast_to(v[:, None], P.shape[:2])], -1)
+    f = sheet('mantle', P, U, headed(P.shape[0] * P.shape[1]), closed=False)
+    if (f.N[:, 1].sum() + f.N[:, 2].sum()) < 0:
+        f.N, f.T = -f.N, f.T[:, ::-1]
+    g.o.append(f)
+    g.bound({'Hips': 1})
+    n = len(g.o)
+    e = q + H[:, 2] * .030
+    g.rod('iron', e, e + unit(H[:, 2] + .3 * H[:, 0]) * .055, .0011, .0008, 4)
+    return g.bound({'RightHand': 1}, n)
+
+
 def _jug_and_rag(g):
     """a little silver ewer held by its neck, and in the other hand a rag with whiting on it"""
     p, G = g.palm('Right')
@@ -3191,6 +3549,7 @@ THINGS = {
     'lamp': (_lamp, 'lamp', .5), 'jug': (_jug, 'water', 1.9), 'book': (_book, 'read', 1.0), 'pen': (_pen, 'write', .5), 'cup': (_cup, 'sitdrink', 1.0),
     'tray': (_tray, 'tray', .5), 'sack': (_sack, 'sack', .3), 'basket': (_basket, 'basket', .3), 'wheel': (_wheel, 'kora', .5), 'scroll': (_scroll, 'give', 1.6),
     'ewer': (_jug_and_rag, 'rub', 1.0), 'beater': (_beater, 'beat', .1), 'ash': (_ash, 'strike', .1), 'astrolabe': (_astrolabe, 'sight', 1.0), 'brush': (_brush, 'paint', 1.0),
+    'scrubber': (_scrubber, 'scour', .5), 'wiper': (_wiper, 'tend', .3), 'mending': (_mending, 'patch', 1.0), 'slate': (_slate, 'jot', 1.0), 'cord': (_cord, 'tally', .5), 'sewing': (_sewing, 'sew', .15),
 }
 
 
@@ -3630,10 +3989,8 @@ def write_pieces(J=None):
         for k, (make, m, sec) in THINGS.items():
             if b == 's' and k != 'cup':
                 continue
-            cut = next((x for x in MOVES[m][3:] if isinstance(x, tuple)), None)
-            A, T, _ = frames(r.c, movement(r.c, MOVES[m][0]), 'once' not in MOVES[m], cut)
-            i = min(len(A) - 1, int(sec * FPS))
-            put('%s/%s/0' % (b, k), make(Thing(r.c, A[i], T[i], SIZE[r.name][0])))
+            A, T = in_hand(t0, m, sec)
+            put('%s/%s/0' % (b, k), make(Thing(r.c, A, T, SIZE[r.name][0])))
         A, T, _ = frames(r.c, movement(r.c, 'sleep'), True)
         for lod in (0, 1, 2):
             put('%s/quilt/%d' % (b, lod), quilt(t0, A[0], T[0], lod))
@@ -3648,15 +4005,14 @@ def add_things(J, names):
     p = os.path.join(OUT, 'pieces.bin')
     raw = bytearray(open(p, 'rb').read())
     for b in ('m', 'f', 's'):
-        r = body(b, 0).b
+        t = body(b, 0)
+        r = t.b
         for k in names:
             make, m, sec = THINGS[k]
             if b == 's' and k != 'cup':
                 continue
-            cut = next((x for x in MOVES[m][3:] if isinstance(x, tuple)), None)
-            A, T, _ = frames(r.c, movement(r.c, MOVES[m][0]), 'once' not in MOVES[m], cut)
-            i = min(len(A) - 1, int(sec * FPS))
-            one, nv, ni, skirt = blob(make(Thing(r.c, A[i], T[i], SIZE[r.name][0])), {'base_m': 0, 'base_f': 1})
+            A, T = in_hand(t, m, sec)
+            one, nv, ni, skirt = blob(make(Thing(r.c, A, T, SIZE[r.name][0])), {'base_m': 0, 'base_f': 1})
             z = zlib.compress(one, 9)
             J['pieces']['%s/%s/0' % (b, k)] = [len(raw), len(z), len(one), nv, ni, int(skirt)]
             raw += z

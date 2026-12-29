@@ -6,6 +6,7 @@ const Layer := preload("res://citadel/cd_sim_layer.gd")
 const Book := preload("res://citadel/cd_sim_plan.gd")
 const Talk := preload("res://citadel/cd_talk.gd")
 const Lanes := preload("res://citadel/cd_lanes.gd")
+const Steps := preload("res://citadel/cd_steps.gd")
 const Ground := preload("res://citadel/cd_ground.gd")
 const Looks := preload("res://citadel/cd_folk_looks.gd")
 const Words := preload("res://tests/citadel_words_test.gd")
@@ -116,6 +117,13 @@ func _talk(s: Node) -> void:
 			dumb.append(l)
 		for n in 40:
 			lines["%s:%d" % [l, n]] = {"id": "cd.%s.%d" % [l, n], "i": 400 + n, "line": l, "k": n, "says": str(Lanes.WHO[l]), "sex": "m", "age": "adult", "name": l, "person_name": l, "week": [[0.0, "FREE", [], 0.0, "", ""]]}
+	var nth := {}
+	for q: Array in Steps.PASSERS:      # (likewise those who fetch water at the harbour's drum, which stands in the town)
+		var l := str(q[0])
+		var n: int = nth.get(l, 0)
+		nth[l] = n + 1
+		if not lines.has("%s:%d" % [l, n]):
+			lines["%s:%d" % [l, n]] = {"id": "cd.%s.%d" % [l, n], "i": 900 + n, "line": l, "k": n, "says": str(q[1]), "sex": str(q[3]), "age": "adult", "name": l, "person_name": l, "week": [[0.0, "FREE", [], 0.0, "", ""]]}
 	ok("every office has something to say", dumb)
 	var tables := Talk.SAY.duplicate()
 	tables["(all)"] = Talk.ALL

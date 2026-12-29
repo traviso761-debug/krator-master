@@ -63,30 +63,32 @@ void fragment() {
 		vec4 s = sheet(at - vec2(N.x * 0.62, N.y * 0.44));      // (a bottle a hand and a half across, a hand before it: three leads and a lamp or two get into it)
 		float deep = 0.22 + 1.45 * nv;
 		float lie = 1.0;
-		if (lumps > 0.0) {      // halves of fruit against the glass: each lets the more light through the nearer its rim
-			vec2 p = vec2(at.x, at.y) / lumps + 0.35 * vec2(vn(at * 26.0), vn(at * 26.0 + 9.0));
+		if (lumps > 0.0) {      // fruit against the glass, one behind the other as they have sunk: each lets the more light through the nearer its rim
+			vec2 p = vec2(at.x, at.y) / lumps + 0.20 * vec2(vn(at * 26.0), vn(at * 26.0 + 9.0));
 			vec2 i = floor(p);
-			float d1 = 9.0;
-			float d2 = 9.0;
+			float top = 0.0;
 			float which = 0.0;
+			vec2 n = vec2(1.0, 0.0);
 			for (int y = -1; y <= 1; y++) {
 				for (int x = -1; x <= 1; x++) {
 					vec2 g = i + vec2(float(x), float(y));
-					vec2 c = g + 0.5 + 0.34 * (vec2(hash(g), hash(g + 7.3)) * 2.0 - 1.0);
-					float d = length((p - c) * vec2(1.0, 1.0 + 0.35 * hash(g + 3.1)));
-					if (d < d1) {
-						d2 = d1;
-						d1 = d;
+					vec2 c = g + 0.5 + 0.30 * (vec2(hash(g), hash(g + 7.3)) * 2.0 - 1.0) + vec2(0.25 * mod(g.y, 2.0), 0.0);
+					float R = 0.66 + 0.12 * hash(g + 3.1);
+					vec2 o = (p - c) * vec2(1.0, 1.0 + 0.16 * hash(g + 5.7)) / R;
+					float d = dot(o, o);
+					float high = d < 1.0 ? sqrt(1.0 - d) + 0.75 * hash(g + 11.7) + 0.02 : 0.0;
+					if (high > top) {
+						top = high;
 						which = hash(g + 11.7);
-					} else if (d < d2) {
-						d2 = d;
+						n = o;
 					}
 				}
 			}
-			float gap = smoothstep(0.02, 0.20, d2 - d1);
-			lie = mix(1.25, 0.50 + 0.45 * which + 0.35 * smoothstep(0.10, 0.55, d1), gap);
-			deep *= mix(0.62, 1.15, gap);
-			s.rgb = mix(s.rgb, vec3(dot(s.rgb, vec3(0.45))) * vec3(1.0, 0.80, 0.56), 0.65);
+			float thick = top > 0.0 ? sqrt(max(0.0, 1.0 - dot(n, n))) : 0.0;
+			float pit = which > 0.45 ? smoothstep(0.36, 0.16, length(n * vec2(1.0, 0.74) + 0.18 * (which - 0.7))) : 0.0;      // (some lie with the hollow outward where the stone was)
+			lie = mix(1.12, 0.74 + 0.30 * which, smoothstep(0.0, 0.42, thick)) * (1.0 - 0.26 * pit) * (1.0 - 0.18 * n.y * thick);
+			deep *= 0.60 + 0.62 * thick;
+			s.rgb = mix(s.rgb, vec3(dot(s.rgb, vec3(0.45))) * vec3(1.0, 0.86, 0.68), 0.70);
 			s.a = mix(1.0, s.a, 0.25);
 		}
 		vec3 t = pow(max(stuff, vec3(1e-4)), vec3(deep));

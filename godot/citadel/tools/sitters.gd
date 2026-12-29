@@ -2,12 +2,13 @@ extends SceneTree
 ## Those who sat for the painters: residents (cd_folk_looks.gd) drawn from straight behind, without perspective, on nothing, a millimetre to a point: once in an even light, once with
 ## nothing but a low light from beyond them, which gives the line of gold along their caps and shoulders. tools/make_waiting.py paints from them.
 ##   -s res://citadel/tools/sitters.gd -- <folder> <kind.n:movement@seconds:turn in degrees> ...     (turned by 180 one looks at us)
+## From head to foot, for tools/make_mural.py: --low=-0.1 --high=2.3 --wide=2.2 --mm=2.5 (before the others or after them)
 const Folk := preload("res://citadel/cd_folk.gd")
 const Looks := preload("res://citadel/cd_folk_looks.gd")
-const WIDE := 1.50                    # what is drawn, in metres: so wide, from LOW up to HIGH
-const LOW := 0.70
-const HIGH := 2.75
-const MM := 1.25                      # millimetres a point
+var WIDE := 1.50                      # what is drawn, in metres: so wide, from LOW up to HIGH
+var LOW := 0.70
+var HIGH := 2.75
+var MM := 1.25                        # millimetres a point
 var a: PackedStringArray
 var vp: SubViewport
 var cam: Camera3D
@@ -21,7 +22,17 @@ var wait := 0
 
 
 func _initialize() -> void:
-	a = OS.get_cmdline_user_args()
+	for q in OS.get_cmdline_user_args():
+		if q.begins_with("--low="):
+			LOW = float(q.get_slice("=", 1))
+		elif q.begins_with("--high="):
+			HIGH = float(q.get_slice("=", 1))
+		elif q.begins_with("--wide="):
+			WIDE = float(q.get_slice("=", 1))
+		elif q.begins_with("--mm="):
+			MM = float(q.get_slice("=", 1))
+		else:
+			a.append(q)
 	DirAccess.make_dir_recursive_absolute(a[0])
 	vp = SubViewport.new()
 	vp.size = Vector2i(roundi(WIDE * 1000.0 / MM), roundi((HIGH - LOW) * 1000.0 / MM))

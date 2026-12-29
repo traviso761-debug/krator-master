@@ -671,8 +671,8 @@ static func _shaft(z: Node3D, k: Cd) -> void:
 	for j in 16:
 		var a := TAU * j / 16.0
 		q.tube("brass", PackedVector3Array([Vector3(cos(a) * 0.46, sin(a) * 0.46, 2.68), Vector3(cos(a) * 0.46, sin(a) * 0.46, 3.08)]), 0.030, 6)
-	# in the works: a pulley for each of the three belts, a cam for the bellows
-	for c: Array in [[19.9, 0.62], [21.2, 0.50], [22.5, 0.50]]:
+	# in the works: a pulley for each of the three belts
+	for c: Array in [[19.9, 0.62], [21.2, 0.50], [23.6, 0.34]]:
 		q.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(0, 0, c[0])))
 		var r: float = c[1]
 		q.lathe("wal.p", PackedVector2Array([v2(0.0, -0.14), v2(r - 0.02, -0.14), v2(r + 0.02, -0.12), v2(r, -0.09), v2(r + 0.012, 0.0), v2(r, 0.09), v2(r + 0.02, 0.12), v2(r - 0.02, 0.14), v2(0.0, 0.14)]), 32)
@@ -837,8 +837,8 @@ static func _race(z: Node3D, k: Cd) -> void:
 		for j in 7:
 			e.append(Vector3(x, y, 26.9 - hw + 2.0 * hw * j / 6.0))
 		return e
-	f.sheet(edge.call(3.76, top + 0.18, 0.27), Vector3(1.4, 0, 0), top - 0.38, {"seg": 4, "dense": 0.9})
-	f.sheet(edge.call(0.14, low + 0.19, 0.60), Vector3(-1.4, 0, 0), low - 0.32, {"seg": 4, "dense": 0.9})
+	f.sheet(edge.call(3.76, top + 0.18, 0.27), Vector3(1.4, 0, 0), top - 0.38, {"seg": 4, "dense": 0.9, "splash": false})      # (on to a wheel that turns, and not on to a floor)
+	f.sheet(edge.call(0.14, low + 0.19, 0.60), Vector3(-1.4, 0, 0), low - 0.32, {"seg": 4, "dense": 0.9, "splash": false})
 	# what the buckets spill as they go down: the upper one's on its east side, the lower's on its west
 	for q: Array in [[1.0, WHEELS[1], low + 0.2], [-1.0, WHEELS[0], -0.12]]:
 		for j in 7:
@@ -846,7 +846,7 @@ static func _race(z: Node3D, k: Cd) -> void:
 			var x := float(q[1][0]) + float(q[0]) * cos(a) * (WR + 0.02)
 			var y := float(q[1][1]) + sin(a) * (WR + 0.02)
 			if y > float(q[2]) + 0.2:
-				f.sheet(edge.call(x, y, 0.66 - 0.05 * (j % 3)), Vector3(float(q[0]) * (0.25 + 0.1 * j), 0, 0), float(q[2]), {"seg": 7, "dense": 0.30 + 0.09 * j, "air": 0.6, "grain": 2.6})
+				f.sheet(edge.call(x, y, 0.66 - 0.05 * (j % 3)), Vector3(float(q[0]) * (0.25 + 0.1 * j), 0, 0), float(q[2]), {"seg": 7, "dense": 0.30 + 0.09 * j, "air": 0.6, "grain": 2.6, "splash": j == 0})
 	f.build(z, "RaceWater", {"rate": 1.6, "far": 90.0, "opacity": 0.8})
 	Flow.foam(z, Vector3(-2.6, -0.10, 26.9), 1.4)
 	Flow.spray(z, Vector3(-2.6, 0.2, 26.9), 1.1, {"amount": 90, "wide": 1.2, "spread": 40.0, "size": 0.05, "far": 40.0})

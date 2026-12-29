@@ -32,14 +32,14 @@ static func build(z: Node3D) -> void:
 	var k: Cd = z.k
 	var r := Rooms.dress(z, "wheel.white", {
 		"floor": {"key": "cal", "border": [[0.35, "serp"], [0.03, "silv"]], "wells": [], "dots": [1.05, ["serp", "amaz.d", "serp"]]},
-		"bands": [[0.0, 0.18, "serp"], [0.18, 1.96, "cal"], [1.96, 2.04, "serp"], [2.04, 2.07, "silv"], [2.07, 99.0, "net"]],
+		"bands": [[0.0, 0.18, "serp"], [0.18, 1.96, "gn.wh"], [1.96, 2.04, "serp"], [2.04, 2.07, "silv"], [2.07, 99.0, "net"]],
 		"door": {"h": {"orders": [[0.08, -0.05, "silv"], [0.24, 0.05, "gn.wh"], [0.06, 0.06, "silv"]], "rev": "ta.wh"}}, "at": {"wheel.hub": {"h": 2.96}},
 		"wall": [], "ceil": {"k": "vault", "key": "net", "kind": "persian", "press": 0.56, "rib": "gn.wh", "gap": 2.8, "rw": 0.3, "rd": 0.10, "end": "net"}, "wall_h": 3.4}, {"h": 3.4})
 	_stair(z, r)
 	_balance(z, r)
 	_picture(z, r)
 	Rooms.furnish(z, r, [["xanadu_common_apothecary_chest", -2.1, -6.6, 0.0], ["xanadu_common_apothecary_chest", 0.0, -6.6, 0.0], ["xanadu_common_apothecary_chest", 2.1, -6.6, 0.0], ["xanadu_works_herb_bench", 4.6, -5.9, 0.0], ["xanadu_works_herb_still", -5.4, -5.5, 45.0],
-		["xanadu_order_lily_hospital_bed", 3.8, 4.8, 0.0], ["xanadu_order_lily_hospital_bed", 1.4, 4.8, 0.0], ["xanadu_works_scribe_desk", -3.4, 5.9, 180.0], ["xanadu_common_stool", 4.6, -4.9, 0.0]])
+		["xanadu_order_lily_hospital_bed", 3.8, 4.8, 0.0], ["xanadu_order_lily_hospital_bed", 1.4, 4.8, 0.0], ["xanadu_works_scribe_desk", -3.4, 5.9, 180.0], ["xanadu_common_stool", 4.65, -5.28, 0.0]])
 	for q: Array in [[-5.45, 5.75], [5.3, 6.1], [5.3, -3.6], [5.3, 3.4]]:
 		Sets.pot(z, r, "treelily", q[0], q[1], 0.7, "gz.wh", "silv", 1.0)
 	for x: float in [-3.4, 3.4]:      # (what comes back from a white vault)
@@ -286,20 +286,41 @@ static func bag(k: Cd) -> String:
 
 
 # ------------------------------------------------------------------ the picture, and what hangs to dry
-## somebody cut open like a house (data/art/pi_body.jpg, tools/make_body.py), on the lime over the drawers
+## somebody cut open like a house (data/art/pi_body.jpg, tools/make_body.py): a scroll over the drawers, in the silks it was given long after it was painted
 static func _picture(z: Node3D, r: Dictionary) -> void:
-	const W := 2.70
-	const HIGH := 3.60
-	const Y := 2.18
+	const W := 1.14        # half of it, and how high it is; then the silks round it
+	const HIGH := 3.04
+	const SIDE := 0.21
+	const OVER := 0.25
+	const UNDER := 0.33
+	const HEAD := 5.82     # the batten it hangs from
 	Sets.on(z, r, 0, func(_L: float) -> void:
 		var k: Cd = z.k
-		k.piece_of("pi.body", Vector3(-W * 0.5, Y, 0.012), Vector3(W * 0.5, Y, 0.012), Vector3(W * 0.5, Y + HIGH, 0.012), Vector3(-W * 0.5, Y + HIGH, 0.012), Rect2(0, 0, 1, 1))
-		k.mould("silv", Cd.rect2(-W * 0.5, Y, W * 0.5, Y + HIGH), PackedVector2Array([v2(0.0, 0.010), v2(0.004, 0.030), v2(0.022, 0.034), v2(0.034, 0.022), v2(0.036, 0.0)]), true)
-		z.spot(k.xf * Vector3(0.0, 5.15, 2.9), k.xf * Vector3(0.0, Y + HIGH * 0.52, 0.0), MILK, 0.42, 6.0, 38.0, {"soft": true, "gi": 0.3, "spec": 0.15}))
+		k.push(Transform3D(Basis(Vector3.RIGHT, -0.009), Vector3(0.0, HEAD, 0.026)))      # (the roller at its foot holds it off the wall)
+		var y0 := -OVER - HIGH
+		k.skin("da.#571a22", -W - SIDE, W + SIDE, y0 - UNDER, 0.0, [Cd.rect2(-W - 0.034, y0 - 0.034, W + 0.034, y0 + HIGH + 0.034)], 0.0)
+		k.skin("da.#9c7430", -W - 0.036, W + 0.036, y0 - 0.036, y0 + HIGH + 0.036, [Cd.rect2(-W, y0, W, y0 + HIGH)], 0.0012)
+		k.piece_of("pi.body", Vector3(-W, y0, 0.002), Vector3(W, y0, 0.002), Vector3(W, y0 + HIGH, 0.002), Vector3(-W, y0 + HIGH, 0.002), Rect2(0, 0, 1, 1))
+		k.tube("wal.o", PackedVector3Array([Vector3(-W - SIDE - 0.02, 0.004, 0.002), Vector3(W + SIDE + 0.02, 0.004, 0.002)]), 0.015, 10, true)
+		k.tube("wal.o", PackedVector3Array([Vector3(-W - SIDE - 0.05, y0 - UNDER, 0.0), Vector3(W + SIDE + 0.05, y0 - UNDER, 0.0)]), 0.027, 14, true)
+		for s: float in [-1.0, 1.0]:
+			k.ball("silv", Vector3(s * (W + SIDE + 0.066), y0 - UNDER, 0.0), 0.034, 16)
+			k.tube("wo.#54201a", PackedVector3Array([Vector3(s * 0.62, 0.012, 0.002), Vector3(0.0, 0.30, -0.010)]), 0.0035, 6)
+			# two ribbons, for tying it when it is rolled up
+			Parts.cloth(k, "da.#7a2a1c", 0.040, 0.86, 2, 10, func(u: float, v: float) -> Vector3:
+				return Vector3(s * 0.62 + (u - 0.5) * 0.040, 0.010 - 0.86 * v, 0.022 + 0.007 * sin(v * 7.0 + s) - 0.012 * v + 0.004 * (u - 0.5) * sin(v * 11.0)), true, true)
+		k.ball("silv", Vector3(0.0, 0.305, -0.008), 0.016, 12)
+		# and its veil, which is let down over it when somebody ill is brought in, tied up in four loops
+		Parts.cloth(k, "da.#a37a2c", 2.0 * (W + SIDE) - 0.04, 0.22, 96, 8, func(u: float, v: float) -> Vector3:
+			var q := absf(sin(u * PI * 4.0))
+			var fall := (0.085 + 0.135 * pow(q, 0.75)) * v
+			return Vector3((u - 0.5) * (2.0 * (W + SIDE) - 0.04) + 0.010 * sin(u * 97.0) * (1.0 - q), 0.004 - fall, 0.020 + 0.022 * sin(v * PI) * (0.35 + q) + 0.0045 * sin(v * 26.0 + 5.0 * q) * q), true, true)
+		k.pop()
+		z.spot(k.xf * Vector3(0.0, 5.15, 2.9), k.xf * Vector3(0.0, HEAD - OVER - HIGH * 0.48, 0.0), MILK, 0.62, 6.0, 38.0, {"soft": true, "gi": 0.3, "spec": 0.15}))
 
 
 ## a folding screen between the beds and the rest: four leaves of white linen, gathered on rods, in frames of silver
-static func linen_screen(k: Cd, n := 4, W := 0.76, metal := "silv", linen := "ln.#efece2", full := 1.0) -> String:      # (full: how deep the linen lies in folds)
+static func linen_screen(k: Cd, n := 4, W := 0.76, metal := "silv", linen := "leinen", full := 1.0) -> String:      # (full: how deep the linen lies in folds)
 	var nm := "linenscreen%d_%d_%s_%s" % [n, int(W * 100), metal, linen]
 	if k.has_part(nm):
 		return nm
@@ -314,8 +335,11 @@ static func linen_screen(k: Cd, n := 4, W := 0.76, metal := "silv", linen := "ln
 			p.ball(metal, Vector3(x, 0.016, 0), 0.016, 8, 1.0)
 		for y: float in [0.24, 1.74]:
 			p.tube(metal, PackedVector3Array([Vector3(0.012, y, 0), Vector3(W - 0.012, y, 0)]), 0.0060, 8, true)
-		Parts.cloth(p, linen, W - 0.05, 1.50, 40, 5, func(u: float, v: float) -> Vector3:
-			return Vector3(0.025 + (W - 0.05) * u, 1.74 - 1.50 * v, full * (0.012 * sin(u * (34.0 if full > 0.9 else 11.0) + 0.6 * sin(v * 3.0 + i)) + 0.005 * sin(u * (83.0 if full > 0.9 else 23.0) + i)) * (0.70 + 0.30 * cos(v * PI * 2.0))), true, true)
+		# it is gathered on both rods: ten folds to a leaf, no two alike, which let go of one another half way down
+		Parts.cloth(p, linen, (W - 0.05) * 1.55, 1.50, 120 if full > 0.9 else 60, 9, func(u: float, v: float) -> Vector3:
+			var f := u * TAU * (10.0 if full > 0.9 else 5.0) + 1.5 * sin(u * 9.0 + i * 2.1) + 0.55 * sin(v * 2.4 + u * 17.0 + i)
+			var slack := 0.42 + 0.58 * sin(PI * clampf(v, 0.03, 0.97))
+			return Vector3(0.025 + (W - 0.05) * u + full * 0.0075 * sin(2.0 * f) * slack, 1.752 - 1.524 * v, full * (0.0185 * sin(f) + 0.0055 * sin(2.3 * f + 1.0 + i)) * slack), true, true)
 		p.pop()
 	return nm
 

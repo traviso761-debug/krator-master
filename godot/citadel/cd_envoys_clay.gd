@@ -7,6 +7,7 @@ const Cd := preload("res://citadel/cd_kit.gd")
 const Rooms := preload("res://citadel/cd_rooms.gd")
 const Parts := preload("res://citadel/cd_parts.gd")
 const Sets := preload("res://citadel/cd_sets.gd")
+const Craft := preload("res://citadel/cd_craft.gd")
 
 const EARTH := "ad.#a49989"
 const WARM := Color(1.0, 0.78, 0.50)
@@ -71,6 +72,17 @@ static func draw(z: Node3D) -> void:
 				k.put(Parts.jar(k, h, ["ad.#583f33", "ad.#988b75", "ad.#322d29"][(q + i * 2) % 3], "ad.#40342b"), Transform3D(Basis.IDENTITY, Vector3(-0.32 + 0.32 * q, 0.0, 0.16)))
 			k.pop())
 	_town(z, k)
+	# what they came with: by the wall two bundles, a bed rolled up in each, with a hat on the one that lies; a can one boils tea in; boots before the bed, where they have been stepped out of
+	k.put(_swag(k), Transform3D(Basis(Vector3.UP, 0.08) * Basis(Vector3.BACK, PI * 0.5), Vector3(-3.02, 0.178, -16.80)))
+	k.put(_swag(k), Transform3D(Basis(Vector3.UP, 0.9) * Basis(Vector3.RIGHT, -0.16), Vector3(-3.50, 0.462, -16.98)))
+	k.put(Craft.hat(k, "le.#3a2416"), Transform3D(Basis(Vector3.UP, 1.1) * Basis(Vector3.BACK, 0.10), Vector3(-2.90, 0.352, -16.79)))
+	k.put(Sets.boots(k, "le.#4a3220"), Transform3D(Basis(Vector3.UP, 0.22), Vector3(3.72, 0.0, -17.62)))
+	k.put(Sets.boots(k, "le.#2e2119"), Transform3D(Basis(Vector3.UP, -0.35), Vector3(-1.02, 0.0, -17.60)))
+	k.push(Transform3D(Basis(Vector3.UP, 0.7), Vector3(-2.38, 0.0, -16.52)))
+	k.lathe("tin", PackedVector2Array([v2(0.0, 0.0), v2(0.070, 0.0), v2(0.076, 0.006), v2(0.076, 0.150), v2(0.079, 0.155), v2(0.073, 0.156), v2(0.071, 0.020), v2(0.0, 0.018)]), 22)
+	k.lathe("sootw", PackedVector2Array([v2(0.0765, 0.004), v2(0.0768, 0.052)]), 22)
+	k.tube("iron", PackedVector3Array([Vector3(-0.078, 0.140, 0), Vector3(-0.080, 0.170, 0.016), Vector3(-0.054, 0.225, 0.040), Vector3(0.0, 0.246, 0.050), Vector3(0.054, 0.225, 0.040), Vector3(0.080, 0.170, 0.016), Vector3(0.078, 0.140, 0)]), 0.0026, 5)
+	k.pop()
 	z.omni(Vector3(T.x + 0.1, 2.0, T.y + 0.3), WARM, 0.8, 8.5, {"role": "eve", "by": 0.0, "gi": 1.4, "fog": 0.3})
 	var top := high(T.x + 0.1, T.y + 0.3)
 	k.put(Parts.gourd_lamp(k, 1.5, top - 1.95), Transform3D(Basis.IDENTITY, Vector3(T.x + 0.1, top, T.y + 0.3)))
@@ -81,6 +93,45 @@ static func draw(z: Node3D) -> void:
 	z.thing({"id": "envoys.school.ceiling", "p": Vector3(0.6, 3.6, -13.6), "kind": "look", "reach": 3.4})
 	z.thing({"id": "envoys.school.coins", "p": Vector3(0.6, 0.2, -10.2), "kind": "look", "reach": 3.0})
 	z.thing({"id": "envoys.school.jars", "p": Vector3(4.9, 0.7, -12.7), "kind": "open", "reach": 2.0})
+
+
+## a bed that has been rolled up in canvas, and two straps round it (upright, its middle at the origin)
+static func _swag(k: Cd) -> String:
+	if k.has_part("env_swag"):
+		return "env_swag"
+	var p := k.piece("env_swag", 40.0)
+	var rows: Array = []
+	for q: Array in [[-0.455, 0.150], [-0.462, 0.163], [-0.450, 0.172], [-0.30, 0.173], [-0.215, 0.158], [-0.13, 0.173], [0.0, 0.176], [0.13, 0.172], [0.215, 0.157], [0.30, 0.174], [0.448, 0.171], [0.460, 0.162], [0.452, 0.149]]:
+		var row := PackedVector3Array()
+		for i in 41:
+			var a := TAU * i / 40.0
+			var r := float(q[1]) * (1.0 + 0.020 * sin(a * 2.0 + 0.8) + 0.010 * sin(a * 7.0 + float(q[0]) * 21.0)) + (0.013 if i < 3 or i == 40 else 0.0)      # (where the canvas ends)
+			row.append(Vector3(cos(a) * r, q[0], sin(a) * r))
+		rows.append(row)
+	p.sheet("bu.#75684c", rows, true, -1.0)
+	for s: float in [-1.0, 1.0]:      # its ends: blanket in canvas in blanket
+		var coil := PackedVector3Array()
+		for i in 90:
+			var a := i / 89.0 * TAU * 4.2
+			coil.append(Vector3(cos(a) * lerpf(0.012, 0.148, i / 89.0), s * 0.447, sin(a) * lerpf(0.012, 0.148, i / 89.0)))
+		p.tube("wo.#5a2a22", coil, 0.0165, 6)
+		p.face("bu.#5d523c", _disc(s * 0.440, 0.152, s), Vector3.UP * s)
+	for y: float in [-0.215, 0.215]:
+		p.lathe("le.#33200f", PackedVector2Array([v2(0.158, y - 0.016), v2(0.1665, y - 0.014), v2(0.1665, y + 0.014), v2(0.158, y + 0.016)]), 36)
+		for i in 4:      # the buckle
+			var a := [v2(-0.020, -0.022), v2(0.020, -0.022), v2(0.020, 0.022), v2(-0.020, 0.022)]
+			var u: Vector2 = a[i]
+			var w: Vector2 = a[(i + 1) % 4]
+			p.tube("brass", PackedVector3Array([Vector3(u.x, y + u.y, 0.170), Vector3(w.x, y + w.y, 0.170)]), 0.0026, 5, true)
+	return "env_swag"
+
+
+static func _disc(y: float, r: float, s: float) -> PackedVector3Array:
+	var l := PackedVector3Array()
+	for i in 24:
+		var a := TAU * i / 24.0 * s
+		l.append(Vector3(cos(a) * r, y, sin(a) * r))
+	return l
 
 
 static func _ceiling(z: Node3D, k: Cd, r: Dictionary) -> void:

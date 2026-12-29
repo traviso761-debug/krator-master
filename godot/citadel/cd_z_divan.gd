@@ -157,7 +157,7 @@ static func _divan(z: Node3D) -> void:
 	k.sol_box(-14.6, 0.0, c.y - 1.7, -11.9, 0.48, c.y + 1.7)
 	z.prop("xanadu_court_empty_seat", Vector3(-13.35, 0.48, c.y), PI * 0.5, 0.92, {"cr": "bk", "tq": "gr"})
 	# the clerks sit along the south wall and hear nothing
-	Rooms.furnish(z, r, [["xanadu_court_desk", -5.4, 8.6, 180.0], ["xanadu_court_desk", -2.6, 8.6, 180.0], ["xanadu_court_desk", 0.2, 8.6, 180.0], ["xanadu_court_desk", 3.0, 8.6, 180.0], ["xanadu_common_stool", -5.4, 9.4, 0.0], ["xanadu_common_stool", -2.6, 9.4, 0.0], ["xanadu_common_stool", 0.2, 9.4, 0.0], ["xanadu_common_stool", 3.0, 9.4, 0.0],
+	Rooms.furnish(z, r, [["xanadu_court_desk", -5.4, 8.6, 0.0], ["xanadu_court_desk", -2.6, 8.6, 0.0], ["xanadu_court_desk", 0.2, 8.6, 0.0], ["xanadu_court_desk", 3.0, 8.6, 0.0], ["xanadu_common_stool", -5.4, 9.4, 0.0], ["xanadu_common_stool", -2.6, 9.4, 0.0], ["xanadu_common_stool", 0.2, 9.4, 0.0], ["xanadu_common_stool", 3.0, 9.4, 0.0],
 		["xanadu_court_ledger_chest", -4.6, -9.3, 0.0], ["xanadu_court_strongbox", -2.7, -9.3, 0.0], ["xanadu_court_ledger_chest", 0.0, -9.3, 0.0], ["xanadu_court_strongbox", 1.9, -9.3, 0.0], ["xanadu_common_alarm_gong", 8.9, -3.2, -90.0], ["xanadu_court_protector_pillar", 8.7, 4.6, -90.0]], {"tq": "gr", "cr": "bk"})
 	for x: float in [-5.4, 0.2]:
 		z.omni(Rooms.p3(r, x + 1.4, 1.5, 8.7), Color(1.0, 0.82, 0.55), 0.5, 4.5, {"gi": 1.0, "fog": 0.4})
@@ -172,9 +172,9 @@ static func _divan(z: Node3D) -> void:
 ## patch in it is brighter, the mirror's own, and goes on over the hills with the hour, a valley or so between one question and the next
 static func _shaft(z: Node3D, c: Vector2, y: float) -> void:
 	var up := Vector3(c.x, y + 9.0, c.y)
-	z.spot(up, Vector3(c.x, 0.5, c.y), DAY, 1.7, 27.0, 5.4, {"role": "day", "shadow": true, "att": 0.0, "edge": 1.5, "size": 0.10, "fog": 7.0, "spec": 0.0, "gi": 6.0, "name": "Shaft"})
-	var core: Light3D = z.spot(up, Vector3(c.x, 0.5, c.y), Color(1.0, 0.94, 0.80), 3.0, 27.0, 1.62, {"role": "day", "shadow": true, "att": 0.0, "edge": 3.0, "size": 0.02, "fog": 0.0, "spec": 0.5, "gi": 2.0, "name": "Mirror"})
-	z.omni(Vector3(c.x, 3.6, c.y), DAY, 3.4, 15.0, {"role": "day", "gi": 2.0, "fog": 0.3, "spec": 0.0, "att": 0.7, "size": 0.9})      # (what the white hills give back)
+	z.spot(up, Vector3(c.x, 0.5, c.y), DAY, 1.2, 27.0, 5.4, {"role": "day", "shadow": true, "att": 0.0, "edge": 1.5, "size": 0.10, "fog": 7.0, "spec": 0.0, "gi": 6.0, "name": "Shaft"})
+	var core: Light3D = z.spot(up, Vector3(c.x, 0.5, c.y), Color(1.0, 0.94, 0.80), 1.55, 27.0, 1.62, {"role": "day", "shadow": true, "att": 0.0, "edge": 3.0, "size": 0.02, "fog": 0.0, "spec": 0.5, "gi": 2.0, "name": "Mirror"})
+	z.omni(Vector3(c.x, 3.6, c.y), DAY, 4.6, 15.0, {"role": "day", "gi": 2.4, "fog": 0.3, "spec": 0.0, "att": 0.7, "size": 0.9})      # (what the white hills give back)
 	(z.panes as Array).append({"p": z.transform * Vector3(c.x, y + 1.0, c.y), "n": Vector3.ZERO, "w": EYE * 2.0, "h": 0.0, "head": "eye", "fill": ""})
 	var last := [-9.0]
 	z.tick(func(_dt: float) -> void:
@@ -394,7 +394,7 @@ static func _ante(z: Node3D) -> void:
 				k.put(Regalia.sword(k), Transform3D.IDENTITY)
 				k.pop())
 	Sets.seat(z, r, 3, 2.0, 9.4, {"base": "wal", "bed": "vt.#3a1210", "cushions": ["rd.madder", "ab.red", "rd.madder"], "roll": "da.#6b5a3c", "d": 0.8})
-	Rooms.furnish(z, r, [["xanadu_court_desk", -0.2, -5.4, 90.0], ["xanadu_common_stool", -1.1, -5.4, 0.0], ["xanadu_court_desk", -0.2, 0.0, 90.0], ["xanadu_common_stool", -1.1, 0.0, 0.0], ["xanadu_court_desk", -0.2, 5.4, 90.0], ["xanadu_common_stool", -1.1, 5.4, 0.0],
+	Rooms.furnish(z, r, [["xanadu_court_desk", -0.2, -5.4, -90.0], ["xanadu_common_stool", -1.1, -5.4, 0.0], ["xanadu_court_desk", -0.2, 0.0, -90.0], ["xanadu_common_stool", -1.1, 0.0, 0.0], ["xanadu_court_desk", -0.2, 5.4, -90.0], ["xanadu_common_stool", -1.1, 5.4, 0.0],
 		["xanadu_court_ledger_chest", 4.55, 5.2, -90.0], ["xanadu_court_ledger_chest", 4.55, 7.0, -90.0], ["xanadu_common_water_clock", 3.9, -8.6, -30.0], ["xanadu_court_card_cabinet", -3.6, 9.4, 180.0]], {"tq": "ma"})
 	Sets.carpet(z, r, "rg.river", 2.4, 3.6, -3.0, 5.4, 0.0, "rp.ma")
 	for zz: float in [-5.4, 0.0, 5.4]:
@@ -434,7 +434,7 @@ static func _library(z: Node3D) -> void:
 		west.append(win.call(x, 0.55, 3.0))
 		west.append(win.call(x, GY + 0.9, 2.9))
 	# (the floor is painted with the History Monks' yellow, and one can read off it to which of the two wheels people go)
-	z.mats.call("like", "boards.lib", "boards", {"coat": "94702c", "wood": "80715b", "broad": 0.31, "longest": 4.6, "wide": 0.52, "worn": 0.20, "gi": Color(0.27, 0.17, 0.05)})
+	z.mats.call("like", "boards.lib", "boards", {"coat": "8d8038", "wood": "5f574c", "broad": 0.205, "longest": 3.6, "wide": 0.55, "worn": 0.29, "gi": Color(0.22, 0.17, 0.06)})
 	var trod := []
 	for q: Array in [[11.4, -0.6, 10.6, 4.4], [10.6, 4.4, 8.7, 6.2], [11.2, 0.4, 9.6, 5.8], [8.7, 6.2, 4.6, 8.4], [4.6, 8.4, 2.6, 9.6], [8.7, 6.2, 12.4, 9.8], [12.4, 9.8, 9.4, 14.2], [9.4, 14.2, 4.9, 12.0]]:
 		trod.append(Vector4(q[0], q[1], q[2], q[3]))

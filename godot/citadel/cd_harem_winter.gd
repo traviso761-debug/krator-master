@@ -390,9 +390,9 @@ static func _water(z: Node3D, k: Cd) -> void:
 	# the lily, and what it is all about: under every leaf is a roof like this one
 	for q: Array in [[-11.9, -39.7, 1.35, 0.3], [-13.2, -37.9, 1.05, 1.9], [-10.0, -41.1, 0.95, 2.6], [-7.0, -40.3, 1.40, 4.0], [-5.1, -38.6, 1.10, 5.2], [-12.7, -33.6, 1.30, 0.9], [-11.0, -31.3, 1.10, 3.3], [-7.7, -31.6, 1.35, 2.2], [-5.3, -33.4, 1.20, 5.9], [-8.9, -39.0, 0.62, 1.1], [-13.9, -33.9 + 1.6, 0.55, 0.0]]:
 		k.put(_leaf(k), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * float(q[2])), Vector3(q[0], LEVEL + 0.006, q[1])))
-	for q: Array in [[-9.7, -38.0, 1.0, 0.0, 1], [-6.0, -36.8, 0.95, 1.2, 2], [-10.7, -33.0, 0.55, 2.0, 0], [-13.6, -36.2, 0.90, 0.7, 2], [-6.6, -39.0, 0.60, 2.9, 0]]:
+	for q: Array in [[-9.9, -38.45, 1.0, 0.0, 1], [-6.3, -37.2, 0.95, 1.2, 2], [-10.7, -33.0, 0.55, 2.0, 0], [-14.0, -34.85, 0.90, 0.7, 2], [-6.6, -39.0, 0.60, 2.9, 0]]:
 		k.put(_flower(k, int(q[4])), Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3.ONE * float(q[2])), Vector3(q[0], LEVEL, q[1])))
-	z.thing({"id": "harem.winter.lily", "p": Vector3(-9.7, 0.15, -38.0), "kind": "look", "reach": 3.2})
+	z.thing({"id": "harem.winter.lily", "p": Vector3(-9.9, 0.15, -38.45), "kind": "look", "reach": 3.2})
 	z.thing({"id": "harem.winter.water", "p": Vector3(-11.0, 0.0, -36.9), "kind": "look", "reach": 2.4})
 
 
@@ -660,7 +660,7 @@ static func _palm(k: Cd, at: Vector2, h: float, n: int, long: float, rng: Random
 			out.append(way_)
 			p += way_ * L / S
 			th -= (1.55 + 0.5 * age) / S * (0.45 + 1.1 * j / S)
-		k.tube("leafdark", rib, [0.020, 0.017, 0.015, 0.014, 0.012, 0.011, 0.010, 0.009, 0.008, 0.007, 0.006, 0.005, 0.004, 0.003, 0.002], 5)
+		k.tube("leafpalm", rib, [0.020, 0.017, 0.015, 0.014, 0.012, 0.011, 0.010, 0.009, 0.008, 0.007, 0.006, 0.005, 0.004, 0.003, 0.002], 5)
 		var across := Vector3(-d.y, 0, d.x)
 		const F := 30
 		for j in F:
@@ -681,8 +681,8 @@ static func _palm(k: Cd, at: Vector2, h: float, n: int, long: float, rng: Random
 				if nn.y < 0.0:
 					nn = -nn
 				for face: float in [1.0, -1.0]:
-					k.quad("leafdark", o - w, o + w, mid + w * 0.9, mid - w * 0.9, nn * face)
-					k.face("leafdark", PackedVector3Array([mid - w * 0.9, mid + w * 0.9, tip]), nn * face)
+					k.quad("leafpalm", o - w, o + w, mid + w * 0.9, mid - w * 0.9, nn * face)
+					k.face("leafpalm", PackedVector3Array([mid - w * 0.9, mid + w * 0.9, tip]), nn * face)
 
 
 # ------------------------------------------------------------------ it drips

@@ -25,7 +25,8 @@ const TREES := {
 	# (drawn here, spray by spray: `_cypress`. The number: how tall. One key for a grown tree, one for an old one, one for a young one, so that the sprays keep their size)
 	"cypress": ["made:9.6", 3, 0.94, 1.06], "cypress.t": ["made:14.0", 2, 0.98, 1.02], "cypress.s": ["made:4.4", 2, 0.98, 1.02],
 	"plane": ["made:12.0:plane", 2, 0.95, 1.05], "plane.s": ["made:8.0:plane", 2, 0.92, 1.08],      # (the plane tree, which the library has not: `_plane`. A grown one, and one planted in the last reign)
-	"orange": ["made:3.4:small:orange", 4, 0.94, 1.08], "iron": ["made:4.6:small:iron", 2, 0.94, 1.06],      # (`_small`: an orange tree, clipped; and the ironwood of the household's court, whose leaves turn while it is still summer)
+	"gold.s": ["made:5.0:small:gold", 3, 0.88, 1.10], "willow.s": ["made:6.0:willow:whip.w:0.50", 2, 0.94, 1.06],      # (a young ginkgo in its week; a weeping willow somebody keeps short, so that one sees its foot)
+	"orange": ["made:3.4:small:orange", 4, 0.94, 1.08], "iron": ["made:4.6:small:iron", 2, 0.94, 1.06], "iron.l": ["made:9.0:small:iron.l", 1, 0.96, 1.04],      # (`_small`: an orange tree, clipped; and the ironwood of the household's court, whose leaves turn while it is still summer)
 	"cypress.lib": ["dd.bluffcypress", 2, 0.60, 0.70, 0.40, 0.46],      # (the library's. The fifth: how slim it is kept; the sixth: how much of its light it gives back)
 	"spire": ["hl.nwl_blue_spire_cypress", 2, 0.34, 0.40, 0.8],
 	"bamb": ["hl.nwl_sky_bamboo_clump", 3, 0.40, 0.55, 1.0, 0.60],
@@ -43,6 +44,7 @@ const CARDS := {
 	"whip.w": ["art:lf_willow", Vector2(4, 1), "hang", 3.2, 0.42, 1, {"tint": Vector3(1.50, 1.68, 1.70), "tint2": Vector3(1.90, 2.04, 2.08), "sat": 0.20, "back": 0.36, "up": 0.0, "sway": 0.13, "cut": 0.55}],      # (the same tree in silver: the Night Garden's, and the household's white bed)
 	"plsp": ["art:lf_plane", 2, "tuft", 1.25, 1.25, 1, {"tint": Vector3(0.62, 0.66, 0.56), "tint2": Vector3(0.92, 0.94, 0.82), "back": 0.70, "up": 0.0, "sway": 0.035, "cut": 0.45, "edge": 0.50, "thru": 0.42}],      # (its sprays: tools/make_plane.py)
 	"glos": ["card.croptree.glossy", 3, "tuft", 0.30, 0.30, 1, {"tint": Vector3(0.60, 0.74, 0.52), "tint2": Vector3(1.02, 1.06, 0.74), "back": 0.34, "up": 0.0, "sway": 0.014, "cut": 0.42, "edge": 0.42, "thru": 0.30}],      # (an orange tree's: `_small`)
+	"gold": ["card.ginkgo", 3, "tuft", 0.32, 0.32, 1, {"tint": Vector3(1.55, 0.84, 0.115), "tint2": Vector3(2.35, 1.62, 0.30), "turns": 1.0, "back": 0.62, "up": 0.0, "sway": 0.022, "cut": 0.42, "edge": 0.42, "thru": 0.40}],      # (a young ginkgo's, in the one week)
 	"turned": ["card.orchard.broad", 3, "tuft", 0.34, 0.34, 1, {"tint": Vector3(0.330, 0.026, 0.044), "tint2": Vector3(0.800, 0.270, 0.045), "turns": 1.0, "back": 0.58, "up": 0.0, "sway": 0.020, "cut": 0.42, "edge": 0.42, "thru": 0.42}],      # (an ironwood's)
 	"cyps": ["card.juniper", 3, "tuft", 0.46, 0.46, 1, {"cells": [1, 3, 5, 7], "tint": Vector3(0.165, 0.235, 0.150), "tint2": Vector3(0.270, 0.350, 0.205), "sat": 0.70, "back": 0.10, "up": 0.0, "sway": 0.012}],      # (a cypress's sprays)
 	"flag": ["card.flower.bluebell", 3, "tuft", 0.62, 0.55, 3, {}], "firelily": ["card.firelily", 3, "tuft", 0.78, 0.60, 3, {}], "saffron": ["card.crop.saffron", 3, "tuft", 0.24, 0.26, 3, {}],
@@ -95,7 +97,7 @@ const CARDS := {
 	"thule.vi": ["card.crop.thule", 3, "tuft", 0.86, 0.80, 3, {"cells": [0, 1, 2]}], "thule.pk": ["card.crop.thule", 3, "tuft", 0.80, 0.76, 3, {"cells": [3, 4, 5]}], "thule.go": ["card.crop.thule", 3, "tuft", 0.84, 0.76, 3, {"cells": [6, 7, 8]}],
 	"amar": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"leafy": Vector4(0.120, 0.100, 0.050, 0.62), "tint": Vector3(0.24, 0.028, 0.042), "tint2": Vector3(0.40, 0.060, 0.056)}], "quin.st": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"leafy": Vector4(0.135, 0.200, 0.055, 0.62), "tint": Vector3(0.62, 0.38, 0.10), "tint2": Vector3(0.90, 0.62, 0.20)}],
 	"quin.or": ["card.crop.plume", 3, "tuft", 1.30, 0.86, 3, {"leafy": Vector4(0.135, 0.200, 0.055, 0.62), "tint": Vector3(0.62, 0.17, 0.05), "tint2": Vector3(0.86, 0.34, 0.09)}],
-	"annatto": ["card.crop.annatto", 3, "tuft", 1.05, 0.96, 3, {}], "cane": ["card.crop.cane", 3, "tuft", 1.90, 0.95, 3, {}], "flaxb": ["card.crop.flax", 3, "tuft", 0.74, 0.66, 3, {}], "indigo": ["card.crop.indigo", 3, "tuft", 0.90, 0.86, 3, {}],
+	"annatto": ["card.crop.annatto", 3, "tuft", 1.05, 0.96, 3, {}], "cane": ["card.crop.cane", 3, "tuft", 1.90, 0.95, 3, {}], "flaxb": ["card.crop.flax", 3, "tuft", 0.74, 0.66, 3, {"leafy": Vector4(0.86, 1.55, 0.44, 0.42), "cut": 0.42}], "indigo": ["card.crop.indigo", 3, "tuft", 0.90, 0.86, 3, {}],
 	"woad": ["card.crop.woad", 3, "tuft", 0.76, 0.70, 3, {}], "umbra": ["card.crop.umbrella", 3, "tuft", 1.70, 0.96, 3, {}], "yam": ["card.crop.yam", 3, "tuft", 1.60, 0.72, 3, {}],
 	"cabb.vi": ["card.crop.greens", 3, "tuft", 0.42, 0.50, 3, {"cells": [0, 1, 5], "tint": Vector3(0.95, 0.24, 0.95), "tint2": Vector3(1.10, 0.42, 1.12)}], "cabb.bl": ["card.crop.greens", 3, "tuft", 0.42, 0.50, 3, {"cells": [0, 1, 5], "tint": Vector3(0.62, 0.92, 1.60), "tint2": Vector3(0.86, 1.10, 1.80)}],
 	# (what hangs in the tunnels: one white raceme, dyed)
@@ -301,7 +303,7 @@ static func _tex(set_: String) -> Texture2D:
 static func _card_mat(key: String) -> ShaderMaterial:
 	if _mats.has(key):
 		return _mats[key]
-	var c: Array = CARDS[key]
+	var c: Array = CARDS[key.trim_suffix(".ice")]
 	var o: Dictionary = c[6]
 	var m := ShaderMaterial.new()
 	m.shader = LEAF
@@ -313,6 +315,8 @@ static func _card_mat(key: String) -> ShaderMaterial:
 	var form: String = c[2]
 	m.set_shader_parameter("pin", 3.0 if key.get_slice(".", 0) == "whip" else 2.0 if form == "hang" else (1.0 if form in ["tuft", "leaf"] else 0.0))
 	m.set_shader_parameter("sway", float(o.get("sway", 0.004 if form in ["pad", "bloom"] else 0.030 * float(c[3]))))
+	if key.ends_with(".ice"):      # (frozen into a block: nothing moves it)
+		m.set_shader_parameter("sway", 0.0)
 	m.set_shader_parameter("back", float(o.get("back", 0.5)))
 	m.set_shader_parameter("up", float(o.get("up", 0.75 if form in ["tuft", "leaf"] else 0.25)))
 	m.set_shader_parameter("sat", float(o.get("sat", 1.0)))
@@ -333,7 +337,7 @@ static func _card_mat(key: String) -> ShaderMaterial:
 
 ## a clump of cards: UV.x's whole part numbers the card (the shader gives it a cell of the sheet), v runs down
 static func _clump(key: String, few := false) -> ArrayMesh:
-	var c: Array = CARDS[key]
+	var c: Array = CARDS[key.trim_suffix(".ice")]
 	var form: String = c[2]
 	if form == "mound":
 		return _mound(c, hash(key), few)
@@ -554,7 +558,7 @@ static func _cypress(H: float, seed_: int) -> Array:
 ## THE WILLOW BY THE WATER: a short trunk, heavy limbs that go up and bend over, boughs from them to both sides, and from the outer half of all that whips of leaves straight down.
 ## They hang in curtains, with gaps between, so that one sees in to the limbs, and come to within a step of the ground. H: how tall. (The library has only the frost willow, whose
 ## leaf is a fir's spray. The picture: tools/make_willow.py, four hangings of 3.2 m; a longer whip begins with a piece of the same one.) -> as `_cypress`
-static func _willow(H: float, seed_: int, whip := "whip") -> Array:
+static func _willow(H: float, seed_: int, whip := "whip", low := 1.0) -> Array:      # (low: what share of the way to the ground its whips are let grow)
 	var g := RandomNumberGenerator.new()
 	g.seed = seed_
 	var R := 0.58 * H
@@ -615,7 +619,7 @@ static func _willow(H: float, seed_: int, whip := "whip") -> Array:
 			var thick := 0.5 + 0.5 * sin(a * 5.0 + ph) * sin(a * 2.0 + ph * 1.7)      # (where a curtain is, and where a gap)
 			var luck := g.randf()
 			var yaw := g.randf_range(-1.15, 1.15)
-			var L := (p.y - H * (0.045 + 0.10 * (1.0 - thick) + 0.05 * g.randf())) * lerpf(0.55, 1.0, smoothstep(0.0, 0.7, g.randf())) * (0.62 if out_ < 0.35 * R else 1.0)
+			var L := (p.y - H * (0.045 + 0.10 * (1.0 - thick) + 0.05 * g.randf())) * lerpf(0.55, 1.0, smoothstep(0.0, 0.7, g.randf())) * (0.62 if out_ < 0.35 * R else 1.0) * low
 			var crest := j % 4 == 0      # (one in four springs up first and makes the round of the crown)
 			if crest:
 				L = minf(L, g.randf_range(0.9, 1.7))
@@ -795,8 +799,12 @@ static func _plane(H: float, seed_: int) -> Array:
 ## do not touch everywhere. Nothing dark is put inside one: what is dark in there is the shade. `clip`: somebody goes round it with the shears every autumn. -> as `_cypress`
 const SMALL := {
 	"orange": {"fork": 1.12, "mid": 2.30, "r": 1.22, "up": 0.92, "limbs": 6, "low": 0.10, "clouds": 92, "of": 15, "cloud": 0.27, "spray": 0.25, "clip": 1.0, "trunk": 0.082, "card": "glos",
-		"wood": ["orange wood", Color(0.98, 0.88, 0.74), "bark.smooth"], "lime": 0.92, "fruit": 84, "peel": [Color(0.80, 0.300, 0.030), Color(0.72, 0.225, 0.022), Color(0.70, 0.39, 0.06), Color(0.30, 0.34, 0.06)]},
+		"wood": ["orange wood", Color(0.98, 0.88, 0.74), "bark.smooth"], "lime": 0.92, "fruit": 84, "peel": [Color(0.66, 0.158, 0.008), Color(0.58, 0.112, 0.006), Color(0.63, 0.265, 0.020), Color(0.20, 0.27, 0.035)]},
+	"gold": {"fork": 0.92, "mid": 2.95, "r": 1.42, "up": 2.02, "limbs": 7, "low": 0.26, "clouds": 112, "of": 15, "cloud": 0.36, "spray": 0.31, "clip": 0.0, "trunk": 0.088, "card": "gold",
+		"wood": ["gold wood", Color(0.70, 0.66, 0.58), "bark.smooth"], "lime": 0.0, "fruit": 0, "peel": []},
 	"iron": {"fork": 0.46, "mid": 2.75, "r": 2.05, "up": 1.75, "limbs": 7, "low": 0.34, "clouds": 118, "of": 15, "cloud": 0.38, "spray": 0.33, "clip": 0.0, "trunk": 0.120, "card": "turned",
+		"wood": ["iron wood", Color(0.60, 0.54, 0.47), "bark.plane"], "lime": 0.0, "fruit": 0, "peel": []},
+	"iron.l": {"fork": 1.05, "mid": 5.30, "r": 4.05, "up": 3.45, "limbs": 9, "low": 0.30, "clouds": 225, "of": 17, "cloud": 0.62, "spray": 0.46, "clip": 0.0, "trunk": 0.215, "card": "turned",
 		"wood": ["iron wood", Color(0.60, 0.54, 0.47), "bark.plane"], "lime": 0.0, "fruit": 0, "peel": []},
 }
 
@@ -918,7 +926,7 @@ static func _small(what: String, H: float, seed_: int) -> Array:
 		var w_: Array = s["wood"]
 		var parts: Array = [[_mesh_of(V, N, U, I, C), _card_mat(s["card"]), li < 2], [_boughs([[trunk, r0 * 1.55, r0, 1 if float(s["lime"]) > 0.0 else 0]] + wood, li, own), _wood_mat(w_[0], w_[1], w_[2]), li < 2]]
 		if float(s["lime"]) > 0.0:
-			parts.append([_limed(trunk, r0, float(s["lime"]), li, seed_), _plain_mat("limed wood", Color(0.80, 0.77, 0.70), ""), false])
+			parts.append([_limed(trunk, r0, float(s["lime"]), li), _lime_mat(float(s["lime"]), w_[1], w_[2]), false])
 		if int(s["fruit"]) > 0:
 			parts.append([_hung(s, mid, wide, skin, li, seed_), _peel(), li == 0])
 		lods.append(parts)
@@ -926,8 +934,20 @@ static func _small(what: String, H: float, seed_: int) -> Array:
 
 
 ## the white on a trunk: as high as the brush was carried, which is not the same height all the way round
-static func _limed(l: PackedVector3Array, r0: float, high: float, li: int, seed_: int) -> ArrayMesh:
-	var sides: int = [16, 9, 6][li]
+static func _lime_mat(high: float, wood: Color, set_: String) -> ShaderMaterial:
+	if not _mats.has("limed"):
+		var m := ShaderMaterial.new()
+		m.shader = load("res://citadel/shaders/cd_limed.gdshader")
+		m.set_shader_parameter("bark", _tex(set_))
+		var w := wood.srgb_to_linear()
+		m.set_shader_parameter("wood", Vector3(w.r, w.g, w.b))
+		m.set_shader_parameter("high", high)
+		_mats["limed"] = m
+	return _mats["limed"]
+
+
+static func _limed(l: PackedVector3Array, r0: float, high: float, li: int) -> ArrayMesh:
+	var sides: int = [18, 10, 6][li]
 	var V := PackedVector3Array()
 	var N := PackedVector3Array()
 	var I := PackedInt32Array()
@@ -941,8 +961,7 @@ static func _limed(l: PackedVector3Array, r0: float, high: float, li: int, seed_
 	for r in 7:
 		for a in sides + 1:
 			var u := TAU * a / sides
-			var top := high + 0.045 * sin(u * 3.0 + seed_) + 0.030 * sin(u * 7.0 + seed_ * 2.0)
-			var y := lerpf(-0.02, top, r / 6.0)
+			var y := lerpf(-0.02, high + 0.17, r / 6.0)      # (where the lime ends its shader says)
 			var c: Vector4 = at_.call(y)
 			var d := Vector3(cos(u), 0, -sin(u))
 			V.append(Vector3(c.x, c.y, c.z) + d * (lerpf(r0 * 1.55, r0, pow(maxf(c.w, 0.0), 0.75)) * 1.035 / cos(PI / 9.0) + 0.004))
@@ -1128,7 +1147,7 @@ static func species(key: String) -> Dictionary:
 	if TREES.has(key) and str(TREES[key][0]).begins_with("made:"):
 		var H := float(str(TREES[key][0]).get_slice(":", 1))
 		for j in int(TREES[key][1]):
-			(d["kinds"] as Array).append(_willow(H, 71 + j * 13, str(TREES[key][0]).get_slice(":", 3) if str(TREES[key][0]).get_slice_count(":") > 3 else "whip") if str(TREES[key][0]).contains(":willow") else _plane(H, 71 + j * 13) if str(TREES[key][0]).contains(":plane") else _small(str(TREES[key][0]).get_slice(":", 3), H, 71 + j * 13) if str(TREES[key][0]).contains(":small") else _cypress(H, 71 + j * 13))
+			(d["kinds"] as Array).append(_willow(H, 71 + j * 13, str(TREES[key][0]).get_slice(":", 3) if str(TREES[key][0]).get_slice_count(":") > 3 else "whip", float(str(TREES[key][0]).get_slice(":", 4)) if str(TREES[key][0]).get_slice_count(":") > 4 else 1.0) if str(TREES[key][0]).contains(":willow") else _plane(H, 71 + j * 13) if str(TREES[key][0]).contains(":plane") else _small(str(TREES[key][0]).get_slice(":", 3), H, 71 + j * 13) if str(TREES[key][0]).contains(":small") else _cypress(H, 71 + j * 13))
 		d["h"] = H
 		d["far"] = [24.0, 80.0, 460.0]
 	elif TREES.has(key):
@@ -1159,11 +1178,12 @@ static func species(key: String) -> Dictionary:
 			(d["kinds"] as Array).append(lods)
 			d["h"] = maxf(d["h"], float(v["height"]))
 		d["far"] = [26.0, 70.0, 420.0]
-	elif CARDS.has(key):
+	elif CARDS.has(key.trim_suffix(".ice")):
 		var m := _card_mat(key)
-		(d["kinds"] as Array).append([[[_clump(key), m, float(CARDS[key][3]) > 0.7]], [[_clump(key, true), m, false]]])
-		d["far"] = [22.0, 170.0] if str(CARDS[key][2]) == "mound" else [16.0, 90.0]
-		d["h"] = CARDS[key][3]
+		var card: Array = CARDS[key.trim_suffix(".ice")]
+		(d["kinds"] as Array).append([[[_clump(key), m, float(card[3]) > 0.7]], [[_clump(key, true), m, false]]])
+		d["far"] = [22.0, 170.0] if str(card[2]) == "mound" else [16.0, 90.0]
+		d["h"] = card[3]
 	else:
 		var ov := OPAL.has(key)
 		var lv := _station("ov" if ov else "rf", str((OPAL if ov else RIFT)[key]))

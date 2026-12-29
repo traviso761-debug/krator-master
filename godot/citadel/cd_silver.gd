@@ -55,7 +55,7 @@ static func long() -> float:
 
 
 static func draw(z: Node3D, k: Cd, door: Dictionary) -> void:
-	var v := Rooms.dress(z, "waiting.silver", {"floor": {"key": "sil.f"}, "bands": [[0.0, 0.14, "wal"], [0.14, 99.0, LIME]], "door": door})
+	var v := Rooms.dress(z, "waiting.silver", {"floor": {"key": "sil.f", "border": [[0.60, "sil.f"], [0.030, "silv.d"]], "wells": [], "dots": [1.34, ["noir"]]}, "bands": [[0.0, 0.14, "wal"], [0.14, 99.0, LIME]], "door": door})
 	Rooms.shade_top(z, v["poly"], TOP + 0.3)
 	spoon(k)
 	var o := Rooms.p3(v, 0.0, 0.0, 0.0)
@@ -113,11 +113,12 @@ static func _vault(k: Cd) -> void:
 				line.append(inner[i].lerp(outer[i], 0.22) + Vector3(x, 0, 0))
 			k.tube("silv", line, 0.007, 6)
 	# along the crown a beam, and under it the rail
-	k.bx("wal", -HALF + 0.14, SPRING + RISE - 0.11, -0.13, OPEN - 0.02, SPRING + RISE + 0.02, 0.13, 0.010, "t")
+	# (it is black, and so is the rail: the lamp hangs an arm's length below it, and everything pale up there would be one burning line)
+	k.bx("blkw", -HALF + 0.14, SPRING + RISE - 0.11, -0.13, OPEN - 0.02, SPRING + RISE + 0.02, 0.13, 0.010, "t")
 	for s: float in [-1.0, 1.0]:
-		k.bx("silv", -HALF + 0.14, SPRING + RISE - 0.112, s * 0.112 - 0.004, OPEN - 0.02, SPRING + RISE - 0.104, s * 0.112 + 0.004, 0.0, "t")
-	k.bx("brass", -HALF + 0.20, SPRING + RISE - 0.175, -0.006, OPEN - 0.08, SPRING + RISE - 0.11, 0.006, 0.002, "t")
-	k.bx("brass", -HALF + 0.20, SPRING + RISE - 0.182, -0.022, OPEN - 0.08, SPRING + RISE - 0.174, 0.022, 0.002)
+		k.bx("silv.d", -HALF + 0.14, SPRING + RISE - 0.112, s * 0.112 - 0.004, OPEN - 0.02, SPRING + RISE - 0.104, s * 0.112 + 0.004, 0.0, "t")
+	k.bx("bron.d", -HALF + 0.20, SPRING + RISE - 0.175, -0.006, OPEN - 0.08, SPRING + RISE - 0.11, 0.006, 0.002, "t")
+	k.bx("bron.d", -HALF + 0.20, SPRING + RISE - 0.182, -0.022, OPEN - 0.08, SPRING + RISE - 0.174, 0.022, 0.002)
 	# the cord that draws the lamp: over a wheel at either end, and at the door's end down to a drum on the wall
 	for x: float in [-HALF + 0.30, OPEN - 0.20]:
 		k.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(x, SPRING + RISE - 0.26, 0.0)))
@@ -270,6 +271,38 @@ static func charger(k: Cd, r: float, key: String) -> String:
 	return nm
 
 
+## a dish without any ornament, looking to +y; from the great one outwards it is bright on ever less of its breadth (0-3), and always on the side towards that one. e: on which side it hangs
+static func phase(k: Cd, i: int, e: float) -> String:
+	var nm := "sil_phase_%d_%d" % [i, int(e)]
+	if k.has_part(nm):
+		return nm
+	const R := 0.285
+	var p := k.piece(nm, 60.0)
+	var c: float = [-0.62, -0.12, 0.40, 0.80][i]      # where the line is, as a part of half its breadth
+	var bright: Array = []
+	var dull: Array = []
+	for j in 25:
+		var a := lerpf(-PI * 0.5, PI * 0.5, j / 24.0)
+		var h := R * sin(a)
+		var w := maxf(R * cos(a), 0.0012)
+		for q: Array in [[bright, c, 1.0], [dull, -1.0, c]]:
+			var row := PackedVector3Array()
+			for n in 9:
+				var x := w * lerpf(q[1], q[2], n / 8.0) * e      # (its x runs to the north, where e is -1)
+				var r := sqrt(x * x + h * h)
+				row.append(Vector3(x, 0.014 + 0.030 * pow(r / R, 2.0), h))
+			(q[0] as Array).append(row)
+	p.sheet("silv.m", bright, false, -e)
+	p.sheet("silv.k", dull, false, -e)
+	p.lathe("silv", PackedVector2Array([v2(R - 0.012, 0.002), v2(R + 0.026, 0.040), v2(R + 0.034, 0.047), v2(R + 0.030, 0.054), v2(R + 0.018, 0.052), v2(R - 0.002, 0.043)]), 48)
+	for a: float in [0.62, PI - 0.62, -PI * 0.5]:      # (three hooks)
+		p.push(Transform3D(Basis(Vector3.UP, a), Vector3.ZERO))
+		p.bx("iron", R + 0.030, -0.018, -0.008, R + 0.042, 0.058, 0.008, 0.002)
+		p.bx("iron", R + 0.008, 0.052, -0.008, R + 0.042, 0.060, 0.008, 0.002)
+		p.pop()
+	return nm
+
+
 # ------------------------------------------------------------------ the two ends
 static func _ends(z: Node3D, k: Cd, o: Vector3) -> void:
 	# beside the door what is larger than a spoon: plates on edge, three shelves to a side
@@ -313,6 +346,12 @@ static func _ends(z: Node3D, k: Cd, o: Vector3) -> void:
 		k.bx("iron", -0.40, -0.04, 1.69, -0.35, 0.04, 1.80, 0.004)
 		k.bx("iron", -0.40, -0.04, 1.77, 0.0, 0.04, 1.80, 0.004)
 		k.pop()
+	# on either side of it four plain dishes, following the vault down, each rubbed up to a line and no farther: the giant as he is at eight hours of the day, and the tray is he when full
+	for e: float in [-1.0, 1.0]:
+		for i in 4:
+			var t := deg_to_rad([50.0, 36.0, 22.5, 9.5][i])
+			k.put(phase(k, i, e), Transform3D(Basis(Vector3(0, 0, -1), Vector3(-1, 0, 0), Vector3(0, 1, 0)), Vector3(HALF - 0.02, 2.30 + 1.80 * sin(t), e * 4.52 * cos(t))))
+	z.thing({"id": "waiting.phases", "p": o + Vector3(HALF - 0.1, 2.75, -3.9), "kind": "look", "reach": 4.6})
 	# (to the north of it stands the silver chest, cd_wares_text.gd HOLDS) and to the south the desk with the book
 	var leaf: String = z.mats.call("like", "sil.leaf", "page.b", {"size": Vector2(0.24, 0.34), "written": 0.62})
 	k.push(Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(HALF - 0.78, 0.0, 3.1)))

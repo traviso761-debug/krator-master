@@ -49,7 +49,6 @@ static func build(z: Node3D) -> void:
 	_pans(z)
 	_trays(z)
 	_oven(z)
-	_porridge(z, z.k)
 	_hung(z)
 	Backs.build(z)
 	z.set_meta("start", [Vector3(-14.0, 0.05, AXIS + 2.4), -90.0])
@@ -489,39 +488,6 @@ static func _three(z: Node3D, k: Cd) -> void:
 
 
 ## the porridge, at the end of the long table: whoever has nothing else to do is given the ladle (tools/places.py 'fires', the sixth)
-const POT := Vector3(-9.97, 0.0, -7.4)
-static func _porridge(z: Node3D, k: Cd) -> void:
-	k.push(Transform3D(Basis(Vector3.UP, 0.62), POT))
-	var gap := 0.42      # (half of the fire's mouth)
-	k.lathe("brk.s", PackedVector2Array([v2(0.375, 0.0), v2(0.365, 0.20), v2(0.345, 0.41)]), 30, -PI * 0.5 + gap, PI * 1.5 - gap)
-	k.lathe("burnt", PackedVector2Array([v2(0.225, 0.41), v2(0.235, 0.20), v2(0.245, 0.02)]), 30, -PI * 0.5 + gap, PI * 1.5 - gap)
-	k.lathe("brk.s", PackedVector2Array([v2(0.345, 0.41), v2(0.225, 0.41)]), 30, -PI * 0.5 + gap, PI * 1.5 - gap)
-	for s: float in [-1.0, 1.0]:      # its cheeks
-		var a := -PI * 0.5 + s * gap
-		var d := Vector3(cos(a), 0, sin(a))
-		k.face("burnt", PackedVector3Array([d * 0.245, d * 0.375, d * 0.345 + Vector3.UP * 0.41, d * 0.225 + Vector3.UP * 0.41]), Vector3(-sin(a), 0, cos(a)) * -s)
-	k.bx("brk.s", -0.185, 0.335, -0.375, 0.185, 0.415, -0.225, 0.008)
-	k.lathe("ash", PackedVector2Array([v2(0.26, 0.012), v2(0.14, 0.050), v2(0.0, 0.060)]), 14)
-	k.lathe("g.ember", PackedVector2Array([v2(0.150, 0.052), v2(0.090, 0.082), v2(0.0, 0.092)]), 9)
-	for j in 3:
-		var a := -PI * 0.5 + 0.30 * (j - 1)
-		k.tube("bark.o", PackedVector3Array([Vector3(cos(a) * 0.05, 0.075 + 0.012 * j, sin(a) * 0.05), Vector3(cos(a) * 0.30, 0.060, sin(a) * 0.30), Vector3(cos(a + 0.05) * (0.52 + 0.05 * j), 0.040, sin(a + 0.05) * (0.52 + 0.05 * j))]), [0.022, 0.028, 0.026], 7, true)
-	# the kettle: copper, black as far up as the fire goes
-	k.lathe("iron", PackedVector2Array([v2(0.0, 0.345), v2(0.16, 0.352), v2(0.255, 0.400), v2(0.300, 0.475)]), 32)
-	k.lathe("copp.k", PackedVector2Array([v2(0.300, 0.475), v2(0.318, 0.560), v2(0.310, 0.650), v2(0.300, 0.690), v2(0.326, 0.706), v2(0.326, 0.714), v2(0.296, 0.708), v2(0.292, 0.690)]), 32)
-	k.lathe("tin", PackedVector2Array([v2(0.292, 0.690), v2(0.302, 0.640), v2(0.304, 0.600)]), 32)
-	k.lathe("food.oats", PackedVector2Array([v2(0.304, 0.602), v2(0.18, 0.609), v2(0.0, 0.600)]), 24)
-	for s: float in [-1.0, 1.0]:
-		var l := PackedVector3Array()
-		for j in 9:
-			var a := PI * j / 8.0
-			l.append(Vector3(s * (0.312 + 0.052 * sin(a)), 0.640 + 0.012 * sin(a), cos(a) * 0.075))
-		k.tube("copp.k", l, 0.009, 6, true)
-	k.sol_cyl(Vector3.ZERO, 0.36, 0.71)
-	Garden.steam(z, k.xf * Vector3(0, 0.66, 0), 0.20, {"n": 12, "size": 0.50, "up": 0.50, "a": 0.09, "life": 3.4})
-	k.pop()
-
-
 static func _spit(z: Node3D, k: Cd) -> void:
 	for s: float in [-1.0, 1.0]:
 		k.tube("iron", PackedVector3Array([Vector3(s * 1.42, 0.80, 0.18), Vector3(s * 1.42, 1.62, -0.10), Vector3(s * 1.42, 0.80, -0.38)]), 0.022, 7)
@@ -761,7 +727,19 @@ static func _board(z: Node3D) -> void:
 		k.lathe_at("sd.#" + hue[j], v2(at.x, at.z), PackedVector2Array([v2(0.066, TOP + 0.036), v2(0.040, TOP + 0.054), v2(0.0, TOP + 0.066 + 0.006 * sin(j * 2.0))]), 12)
 	z.thing({"id": "kitchen.spices", "p": Vector3(-5.3, TOP + 0.05, AXIS - 0.66), "kind": "look", "reach": 2.0})
 	# knives, on a black cloth, from the one that is for a cow to the one that is for a grape
-	k.bx("wo.#17181b", -1.95, TOP, AXIS - 0.82, 1.42, TOP + 0.007, AXIS - 0.24, 0.002, "b")
+	var over: Array = []      # (it hangs a hand's breadth over the edge)
+	for q: Array in [[-0.24, 0.0005], [-0.245, 0.007], [-0.50, 0.0072], [-0.800, 0.0070], [-0.842, 0.0055], [-0.859, -0.008], [-0.866, -0.050], [-0.868, -0.105], [-0.869, -0.165]]:
+		var row := PackedVector3Array()
+		for i in 57:
+			var u := i / 56.0
+			var low := maxf(0.0, -float(q[1]) / 0.165)
+			row.append(Vector3(lerpf(-1.95, 1.42, u), TOP + float(q[1]) - 0.010 * low * sin(u * 9.0 + 1.0), AXIS + float(q[0]) - low * (0.006 + 0.010 * sin(u * 41.0) + 0.005 * sin(u * 97.0 + 2.0))))
+		over.append(row)
+	k.sheet("wo.#33343a", over, false, 1.0, true)
+	for i in 84:
+		var u := (i + 0.5) / 84.0
+		var fx := lerpf(-1.94, 1.41, u)
+		k.tube("wo.#4a4b52", PackedVector3Array([Vector3(fx, TOP - 0.163 - 0.010 * sin(u * 9.0 + 1.0), AXIS - 0.875 - 0.010 * sin(u * 41.0)), Vector3(fx + 0.004 * sin(i * 2.1), TOP - 0.205, AXIS - 0.874 - 0.010 * sin(u * 41.0))]), 0.0022, 4)
 	var x := -1.86
 	for j in 31:
 		var L := 0.50 * pow(0.955, j)
@@ -771,7 +749,7 @@ static func _board(z: Node3D) -> void:
 		else:
 			k.push(Transform3D(Basis.IDENTITY, Vector3(x + w * 0.5, TOP + 0.0085, AXIS - 0.27)))
 		if true:
-			k.prism("steel", PackedVector2Array([v2(-w * 0.5, -L * 0.36), v2(-w * 0.5, -L * 0.92), v2(-w * 0.20, -L), v2(w * 0.5, -L * 0.60), v2(w * 0.5, -L * 0.36)]), 0.0, 0.0035, {})
+			k.prism("blade", PackedVector2Array([v2(-w * 0.5, -L * 0.36), v2(-w * 0.5, -L * 0.92), v2(-w * 0.20, -L), v2(w * 0.5, -L * 0.60), v2(w * 0.5, -L * 0.36)]), 0.0, 0.0035, {})
 			k.prism("wal.p", Cd.rect2(-w * 0.32, -L * 0.36, w * 0.32, 0.0), -0.001, 0.016, {"ch": 0.004})
 			k.pop()
 		x += w + 0.045 + 0.016
@@ -801,8 +779,8 @@ static func _board(z: Node3D) -> void:
 	for j in 9:      # ladles, in order, on a rail of their own
 		var r := 0.030 + 0.007 * j
 		k.push(Transform3D(Basis(Vector3.UP, 0.05 * sin(j * 3.0)), Vector3(1.3 + 0.20 * j, TOP + 0.004, AXIS + 0.34)))
-		k.tube("tin", PackedVector3Array([Vector3(0, 0.010, 0.0), Vector3(0, 0.008, 0.30 + 0.01 * j)]), 0.0055, 6, true)
-		k.lathe("tin", PackedVector2Array([v2(0.0, 0.0), v2(r * 0.7, 0.006), v2(r, 0.030), v2(r * 0.92, 0.030), v2(0.0, 0.010)]), 12)
+		k.tube("ladle", PackedVector3Array([Vector3(0, 0.010, 0.0), Vector3(0, 0.008, 0.30 + 0.01 * j)]), 0.0055, 6, true)
+		k.lathe("ladle", PackedVector2Array([v2(0.0, 0.0), v2(r * 0.7, 0.006), v2(r, 0.030), v2(r * 0.92, 0.030), v2(0.0, 0.010)]), 12)
 		k.pop()
 	_cloth(k, Vector3(5.2, TOP, AXIS + 0.51), 9, 3)
 	k.bx("wal.p", 7.6, TOP, AXIS + 0.24, 8.9, TOP + 0.045, AXIS + 0.80, 0.008, "b")      # a board, half an onion
@@ -816,9 +794,26 @@ static func _board(z: Node3D) -> void:
 		k.lathe("endg", PackedVector2Array([v2(0.44, 0.76), v2(0.41, 0.775), v2(0.22, 0.755), v2(0.0, 0.748)]), 18)
 		if j % 2 == 0:
 			k.push(Transform3D(Basis(Vector3(0, 0, 1), -0.62), Vector3(0.10, 0.74, 0.0)))
-			k.prism("steel", PackedVector2Array([v2(-0.10, -0.004), v2(0.13, -0.004), v2(0.13, 0.004), v2(-0.10, 0.004)]), 0.0, 0.19, {})
+			k.prism("blade", PackedVector2Array([v2(-0.10, -0.004), v2(0.13, -0.004), v2(0.13, 0.004), v2(-0.10, 0.004)]), 0.0, 0.19, {})
 			k.tube("wal.p", PackedVector3Array([Vector3(0.12, 0.17, 0), Vector3(0.36, 0.18, 0)]), 0.015, 7, true)
 			k.pop()
+			for i in 26:      # what has just been cut on it, in rings
+				var a := i * 2.4
+				var d := 0.055 + 0.034 * sqrt(float(i))
+				k.push(Transform3D(Basis(Vector3(cos(a), 0, sin(a)), 0.25 * sin(i * 3.1)), Vector3(-0.10 + cos(a) * d * 0.9, 0.756, 0.06 + sin(a) * d)))
+				k.lathe("food.root" if j == 0 else "food.green", PackedVector2Array([v2(0.014, 0.0), v2(0.016, 0.004), v2(0.013, 0.008), v2(0.0, 0.008)]), 9)
+				k.pop()
+		elif j == 1:      # four trout, one of them on its way
+			for i in 4:
+				k.put("trout", Transform3D((Basis(Vector3.UP, [0.05, -0.04, 0.02, 0.75][i]) * Basis(Vector3.BACK, PI * 0.5)).scaled(Vector3.ONE * [1.25, 1.15, 1.35, 1.2][i]), Vector3([-0.17, -0.09, -0.005, 0.20][i], 0.780, [0.02, -0.02, 0.0, 0.05][i])))
+			k.push(Transform3D(Basis(Vector3.UP, 0.3), Vector3(0.09, 0.757, 0.16)))
+			k.prism("blade", PackedVector2Array([v2(-0.014, -0.11), v2(-0.014, -0.29), v2(0.0, -0.32), v2(0.014, -0.24), v2(0.014, -0.11)]), 0.0, 0.003, {})
+			k.prism("wal.p", Cd.rect2(-0.012, -0.11, 0.012, 0.02), -0.001, 0.016, {"ch": 0.004})
+			k.pop()
+		else:      # tarragon, and what one does not need of it
+			k.put(_bunch(k, 0), Transform3D(Basis(Vector3.UP, 0.4) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.12, 0.822, 0.30)))
+			k.put(_bunch(k, 4), Transform3D(Basis(Vector3.UP, -0.5) * Basis(Vector3.RIGHT, PI * 0.5), Vector3(0.20, 0.830, 0.26)))
+			k.lathe_at("food.leaf", v2(0.05, -0.16), PackedVector2Array([v2(0.13, 0.752), v2(0.09, 0.780), v2(0.04, 0.796), v2(0.0, 0.798)]), 13)
 		k.pop()
 		k.sol_cyl(at, 0.46, 0.78)
 	# two long tables in the south aisle, and the mortar somebody is always at
