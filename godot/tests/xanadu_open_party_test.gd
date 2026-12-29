@@ -333,6 +333,23 @@ func _monk_case() -> void:
 	for _i in 30:
 		await process_frame
 	ok("its drill hall is open (the dojo)", s.get("dojo") != null)
+	var dj: Node = s.get("dojo")
+	if dj != null:
+		var u := Time.get_ticks_usec()
+		for _i in 20:
+			dj.call("_process", 0.02)
+		var ms := (Time.get_ticks_usec() - u) / 20000.0
+		ok("... its class at rest while she is at the gate, 200 m off", bool(dj.call("_asleep")) and ms < 1.0, "%.2f ms a frame" % ms)
+		var mem: Node3D = dj.get("member")
+		var was := mem.position
+		mem.position = dj.call("_w", ((dj.get("D") as Dictionary)["mat"] as Dictionary)["centre"])
+		ok("negative: with her in the hall it is awake", not bool(dj.call("_asleep")))
+		mem.position = was
+		var q: Array = dj.get("queue")
+		q.append(dj.call("player_index"))
+		ok("negative: ... and with her in its line, wherever she stands", not bool(dj.call("_asleep")))
+		q.pop_back()
+		ok("... at rest again once she has left it", bool(dj.call("_asleep")))
 	await _rebase_checks()
 	await _save_check(s)
 

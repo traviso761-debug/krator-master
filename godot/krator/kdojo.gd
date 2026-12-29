@@ -635,7 +635,8 @@ func _call(t: String) -> void:
 const REST_M := 60.0
 
 func _asleep() -> bool:
-	if member == null or not is_instance_valid(member) or player_index() >= 0 or (training.get("trainees") as Dictionary).has(member):
+	var pi := player_index()   # (the player is in `fighters` from the start; in the contest only when in its line or its bout)
+	if member == null or not is_instance_valid(member) or queue.has(pi) or in_bout(pi) or (training.get("trainees") as Dictionary).has(member):
 		return false
 	var c: Array = (D["mat"] as Dictionary)["centre"]
 	var at := _w([float(c[0]), float(c[1]), float(c[2])])
