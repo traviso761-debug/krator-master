@@ -102,9 +102,13 @@ func _run() -> void:
 	var walk_t := Time.get_ticks_usec()
 	var npcs: Array = crowd.get("npcs")
 	for step in range(200):
-		ad.call("step", 0.1)
-		sim.call("_update_embodiment", eye, 0.05, step % 2 == 0)
-		if step == 0 and not (sim.get("_slot_to_cit") as Dictionary).is_empty():
+		if sim.has_method("_update_embodiment"):
+			ad.call("step", 0.1)
+			sim.call("_update_embodiment", eye, 0.05, step % 2 == 0)
+		else:                             # (Erehwon's clock and figures go together, dealt anew each 0.45 s)
+			var m: float = float(sim.get("clock_min")) + 0.1
+			sim.call("tick_frame", 0.25, floorf(m / 1440.0), fmod(m, 1440.0) / 60.0, eye)
+		if eye.y == 0.0 and not (sim.get("_slot_to_cit") as Dictionary).is_empty():
 			eye.y = ((npcs[(sim.get("_slot_to_cit") as Dictionary).keys()[0]] as Dictionary)["world_pos"] as Vector3).y + 1.7
 		var now: Dictionary = (sim.get("_slot_to_cit") as Dictionary).duplicate()
 		var at := {}
