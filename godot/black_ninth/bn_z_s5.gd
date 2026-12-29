@@ -65,7 +65,7 @@ const NOTES := [
 		"text": "*Nos. 110 to 309.* Bought, or won at dice, or left on the bank of a river by somebody who had gone in for a swim.\n\nOnly the faces are made here. The Maskmaker does one a week. He goes down to the market on *Firaiḍē* and looks at people until they mind."},
 	{"kind": "look", "id": "lining", "name": "The lining", "say": "Look up into the coats", "sub": "Turquoise, all of them", "p": Vector3(-2.2, 1.8, 0.45), "toward": Vector3(-2.8, 2.3, 1.5), "reach": 2.2, "view": true, "box": [-3.1, 1.72, 1.0, -2.5, 3.7, 6.95],
 		"text": "Outside they may be anybody. Inside they are ours, and when the wind blows one of ours knows another by it.\n\nThere was once a great deal of wind at Kirstabal, and eleven people in the market bowed to one another."},
-	{"kind": "look", "id": "sultan", "name": "The Sultan's", "say": "Look at the great coat", "sub": "It stands by itself. It has to", "p": Vector3(-7.75, 1.5, 4.98), "toward": Vector3(-8.5, 1.3, 4.98), "reach": 1.5, "box": [-9.05, 0.1, 4.28, -7.9, 2.25, 5.68],
+	{"kind": "look", "id": "sultan", "name": "The Sultan's", "say": "Look at the great coat", "sub": "It stands by itself. It has to", "p": Vector3(-7.75, 1.5, 4.98), "toward": Vector3(-8.5, 1.3, 4.98), "reach": 1.5, "box": [-8.80, 0.15, 4.15, -7.44, 2.3, 5.82],
 		"text": "It takes four men to carry and two to fill. It has been out once, for an hour, in a village below the pass: he leaned out of the litter and gave them back their taxes.\n\nThey have put up a stone. He went to see it last year, and was moved."},
 	{"kind": "look", "id": "vizier", "name": "The Grand Vizier's", "say": "Look at the brocade coat", "sub": "One of two", "p": Vector3(-7.75, 1.5, -2.05), "toward": Vector3(-8.5, 1.4, -2.05), "reach": 1.3, "box": [-8.95, 0.1, -2.5, -8.1, 2.2, -1.6],
 		"text": "He has one like it. Ours has been to eleven councils and his to nine. He is thought to be at his best when he says nothing."},
@@ -197,6 +197,7 @@ static func bay(i: int) -> Transform3D:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-60.0, -60.0, -9.65), Vector3(60.0, 60.0, 60.0)), Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(60.0, 60.0, -9.65))]      # (the wardrobe, and the stair inside its wall)
 	z.set_meta("start", [Vector3(5.3, 0.1, 8.45), 14.0])
 	z.set_meta("airs", [{"box": AABB(Vector3(1.5, -0.5, 5.0), Vector3(8.0, 6.5, 8.0)), "sky": true, "pane": true}])      # (the door from the stair outside)
 	var st := {"busy": -1.0, "leaf": -1, "from": 0.0, "out": false}
@@ -1320,8 +1321,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	k.pop()
 	z.call("spot", W(X3 - 0.34, LANDY + 1.80, LANDZ - 0.42), W(7.45, LANDY + 1.05, LANDZ - 3.0), FIRE, 4.2, 6.6, 44.0, {"shadow": true, "spec": 0.15, "fog": 0.08, "att": 0.7, "edge": 0.6, "name": "Steps5"})
 	z.call("omni", W((X2 + X3) * 0.5, 5.60, HEADZ + 0.50), Color(0.24, 0.42, 1.0), 0.95, 3.2, {"shadow": false, "nogi": true, "spec": 0.10, "fog": 0.05, "att": 0.9, "name": "Blue5"})
-	z.call("bounce", W(-1.4, 2.5, 0), W(16.4, 5.6, 19.0), {"energy": 1.0, "without": ["flame", "p.bone", "p.oil"]})
-	z.call("bounce", W(7.6, 2.6, -0.6), W(1.9, 5.6, 12.4), {"energy": 1.0, "sub": 0, "more": 0.0})
+	z.call("bounce", W(-0.9, 2.65, 1.45), W(22.0, 5.5, 22.0), {"energy": 0.5, "without": ["flame", "p.bone", "p.oil"]})      # (the room, and the stair behind its glass)
 	z.call("probe", W(-1.4, 2.45, 0), W(15.6, 5.0, 18.6), {"off": W(6.2, -0.9, 1.0), "interior": true})
 
 

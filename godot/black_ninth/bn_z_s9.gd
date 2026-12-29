@@ -12,6 +12,7 @@ extends RefCounted
 const Kit := preload("res://sanctum/sn_kit.gd")
 const O := preload("res://black_ninth/bn_orn.gd")
 const P := preload("res://black_ninth/bn_props.gd")
+const Beds := preload("res://black_ninth/bn_beds.gd")
 const R := preload("res://black_ninth/bn_relics.gd")
 const Abbot := preload("res://black_ninth/bn_abbot.gd")
 const Ancient := preload("res://black_ninth/bn_ancient.gd")
@@ -150,6 +151,7 @@ static func materials(m: Object) -> void:
 	BnMats.variant(m, "n.brz", "n.brass9", {"tint": "d9b169", "gain": 1.25, "metal": 0.8, "rough_mul": 0.45, "rough_add": 0.10})      # brass that somebody wipes
 	BnMats.variant(m, "n.brz", "n.red9", {"tint": "ff2414", "gain": 1.5, "sat": 0.0, "metal": 0.0, "rough_mul": 1.0, "rough_add": 0.3})      # red thread, waxed
 	BnMats.variant(m, "n.lac", "n.lac9", {"gain": 2.5, "rough_mul": 0.80})      # (the same black, where a lamp is meant to find it)
+	BnMats.variant(m, "f.board", "f.scrub9", {"tint": "a8937a", "gain": 1.05, "rough_mul": 1.0, "rough_add": 0.18})      # the one pale floor in the house: whoever keeps his brooms in here also uses them here
 	_coats(m)
 	var dawn := ShaderMaterial.new()
 	dawn.shader = load("res://black_ninth/shaders/bn_dawn.gdshader")
@@ -212,6 +214,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-60.0, 6.41, -60.0), Vector3(60.0, 60.0, 60.0)), Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(-7.2, 6.41, 60.0)), Kit.span(Vector3(-7.2, -60.0, -60.0), Vector3(60.0, 6.41, 60.0))]      # (the crown, the broom cupboard, and the black room with the bed and the cell)
 	z.set_meta("start", [Vector3(-6.0, 0.1, 6.35), -64.0])
 	_cupboard(z, k)
 	_hall(z, k)
@@ -230,9 +233,9 @@ static func build(z: Node3D) -> void:
 static func _cupboard(z: Node3D, k: Kit) -> void:
 	var x0 := -9.2
 	var x1 := -7.5
-	k.flat("f.boardk", rect(x0 - 0.1, 5.78, x1 + 0.1, 8.7), 0.0)
+	k.flat("f.scrub9", rect(x0 - 0.1, 5.78, x1 + 0.1, 8.7), 0.0)
 	k.sol_floor(rect(x0 - 0.2, 5.70, x1 + 0.1, 8.8), 0.0, 0.4)
-	var o := {"at": V(-8.35, 7.2), "revkey": "n.tar"}
+	var o := {"at": V(-8.35, 7.2), "revkey": "n.beam"}
 	k.wall("n.plank", V(x0, 5.8), V(x1, 5.8), 0.14, 0.0, 2.9, [{"s": 0.55, "w": 1.06, "h": 2.2, "nosill": true}], o)
 	k.wall("n.plank", V(x0, 5.8), V(x0, 8.6), 0.2, 0.0, 2.9, [], o)
 	k.wall("n.plank", V(x0, 8.6), V(x1, 8.6), 0.2, 0.0, 2.9, [], o)
@@ -252,7 +255,7 @@ static func _cupboard(z: Node3D, k: Kit) -> void:
 		for e in 9:
 			var a := TAU * e / 9.0
 			var rr := 0.012 + 0.03 * l / 0.34
-			k.tube("n.twigk", PackedVector3Array([W(cos(a) * 0.012, 0.36, sin(a) * 0.012), W(cos(a) * rr * 0.8, 0.34 - l * 0.5, sin(a) * rr * 0.6), W(cos(a) * rr * 1.5, 0.34 - l, sin(a) * rr)]), PackedFloat32Array([0.006, 0.007, 0.003]), 4)
+			k.tube("n.reed", PackedVector3Array([W(cos(a) * 0.012, 0.36, sin(a) * 0.012), W(cos(a) * rr * 0.8, 0.34 - l * 0.5, sin(a) * rr * 0.6), W(cos(a) * rr * 1.5, 0.34 - l, sin(a) * rr)]), PackedFloat32Array([0.006, 0.007, 0.003]), 4)
 		k.lathe("n.ropek", PackedVector2Array([V(0.021, 0.30), V(0.026, 0.32), V(0.026, 0.37), V(0.018, 0.39)]), 9)
 		k.pop()
 		k.bx("n.iron", x - 0.004, 1.50, 8.49, x + 0.004, 1.512, 8.56, 0.0)
@@ -268,8 +271,8 @@ static func _cupboard(z: Node3D, k: Kit) -> void:
 	for y: float in [0.07, 0.22]:
 		k.lathe_at("n.iron", V(x0 + 0.24, 7.2), PackedVector2Array([V(0.139 + 0.09 * y, y), V(0.147 + 0.09 * y, y + 0.012), V(0.142 + 0.09 * y, y + 0.024)]), 18)
 	k.sol_box(x0, 0.0, 7.0, x0 + 0.42, 0.3, 7.4)
-	# his working coat, undyed, on a nail
-	k.put(P.cloak(k, 0, "c.sack"), k.at(W(x0 + 0.02, 1.86, 6.12), PI * 0.5))
+	# his working coat, undyed, on a nail across from the lamp
+	k.put(Beds.hung(k, "c.sack"), k.at(W(x1 - 0.035, 1.92, 7.62), -PI * 0.5))
 	O.light_butter(k, W(x0 + 0.13, 1.31, 6.42), 0.0, 1.1)
 	z.call("lights_too", z.call("omni", W(x0 + 0.34, 1.62, 6.46), FIRE, 1.3, 4.2, {"shadow": true, "cube": true, "casts": Kit.STANDS, "fog": 0.2, "spec": 0.12, "att": 1.0}), ["s8"])
 	# (a board inside the wall to the black room, which only this lamp's shadow knows, and that of the one over the white room's stair: they shone into it through planks and lacquer)
@@ -1816,9 +1819,8 @@ static func _light(z: Node3D, k: Kit) -> void:
 		((z.get_node("EastSun") as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("open", 0.0)
 	# the crown: the sky does it; a grey hour's worth of help
 	z.call("lit", z.call("omni", W(0.6, CROWN + 2.2, -0.9), Color(0.72, 0.80, 1.0), 0.55, 6.0, {"fog": 0.0, "spec": 0.1, "att": 0.8}), "dawn", 0.10)
-	z.call("bounce", W(0, 2.75, 2.65), W(14.2, 6.0, 9.0), {"energy": 1.0})
-	z.call("bounce", W(-2.65, 2.4, -4.55), W(8.9, 5.0, 5.0), {"energy": 1.0, "sub": 1})
-	z.call("bounce", W(3.85, 1.35, -4.55), W(3.6, 3.0, 5.0), {"energy": 1.0, "sub": 1})
+	z.call("bounce", W(0.0, 2.83, 0.0), W(14.2, 7.1, 14.2), {"energy": 1.0})      # (all three rooms: the walls between them are thicker than its cells. It ends under the pavement of the crown)
+	z.call("bounce", W(-8.8, 1.4, 7.2), W(3.0, 3.0, 3.0), {"energy": 1.0, "sub": VoxelGI.SUBDIV_64, "more": true})      # the broom cupboard
 	z.call("probe", W(0, 2.65, 2.65), W(13.8, 5.3, 8.6), {"off": W(0, -0.9, 0), "interior": true})
 	z.call("probe", W(3.85, 1.3, -4.55), W(3.2, 2.7, 4.8), {"interior": true})
 	z.set_meta("airs", [{"box": AABB(W(-4.4, CROWN - 0.1, -5.6), W(10.0, 5.6 + UP, 17.6)), "sky": true, "fog": 1.5, "exp": 1.0, "amb": 0.10}, {"box": AABB(W(-9.6, -0.5, -7.4), W(19.2, 6.6, 16.4)), "sky": true, "pane": true}])      # (and behind his window it is getting light)

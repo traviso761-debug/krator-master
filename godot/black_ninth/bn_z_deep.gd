@@ -159,6 +159,7 @@ static func materials(m: Object) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-80.0, -60.0, -60.0), Vector3(-35.15, 60.0, 60.0)), Kit.span(Vector3(-35.15, -60.0, -60.0), Vector3(-14.1, 60.0, 60.0)), Kit.span(Vector3(-14.1, -60.0, -60.0), Vector3(17.82, 60.0, 60.0)), Kit.span(Vector3(17.82, -60.0, -60.0), Vector3(80.0, 60.0, 60.0))]      # (the way down, the Quiet, the bed, the ninth dip)
 	z.set_meta("start", [W(-14.7, 0.1, 6.85), -58.0])
 	_bed(z, k)
 	_spikes(k)
@@ -1352,9 +1353,10 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", W(20.95, 2.25, -2.0), WARM, 1.25, 5.0, {"fog": 0.0, "spec": 0.3})      # and by the horn's mouth
 	z.call("spot", W(17.6, 2.15, 0.0), W(13.0, 0.0, 0.3), WARM, 2.2, 7.5, 34.0, {"att": 0.9, "fog": 0.25, "spec": 0.4})      # what comes out of its door
 	z.call("omni", MID + W(0, -3.6, 0), Color(1.0, 0.06, 0.04), 0.35, 7.5, {"att": 1.0, "fog": 0.10, "spec": 0.2, "name": "Under"})
-	z.call("bounce", W(0, 4.0, 0), W(35.6, 33.4, 35.6), {"energy": 1.0, "prop": 0.7, "without": ["flame", "water.deep"]})
-	z.call("bounce", W(22.3, 2.6, 0), W(9.0, 5.6, 9.6), {"energy": 1.0, "prop": 0.6, "without": ["flame", "void"], "more": true, "sub": VoxelGI.SUBDIV_64})
-	z.call("bounce", W(-26.0, 6.2, 15.4), W(23.0, 13.6, 19.0), {"energy": 1.0, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_128})
+	z.call("bounce", W(0.0, 6.4, 0.0), W(35.6, 35.6, 35.6), {"energy": 1.0, "prop": 0.7, "without": ["flame", "water.deep"]})
+	z.call("bounce", W(22.65, 4.6, 0.0), W(9.6, 9.6, 9.6), {"energy": 1.0, "prop": 0.6, "without": ["flame", "void"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", W(-24.5, 3.4, 15.0), W(21.6, 21.6, 21.6), {"energy": 1.0, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_128})
+	z.call("bounce", W(-37.7, 19.3, 23.0), W(5.2, 20.8, 5.2), {"energy": 1.0, "prop": 0.6, "without": ["flame"], "more": true, "sub": VoxelGI.SUBDIV_128})      # the way down, inside the ninth vat
 	z.call("probe", W(0, 4.0, 0), W(35.0, 33.0, 35.0), {"off": W(0, -2.4, 12.6), "far": 40.0})
 	z.call("probe", W(22.3, 2.6, 0), W(8.8, 5.4, 9.4), {"far": 12.0})
 	z.call("dust", W(0, 3.0, 0), W(26.0, 14.0, 26.0), 260, Color(0.75, 0.72, 0.80), 0.010)

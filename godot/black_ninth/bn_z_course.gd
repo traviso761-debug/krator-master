@@ -43,6 +43,7 @@ const STORM_R := 2.28
 const THROUGH := [Vector3(0.0, 2.1, 1.0), Vector3(0.0, 1.0, 1.0), Vector3(-12.4, 6.6, -63.0), Vector3(-7.2, 6.6, -63.0)]      # the two doors one looks in by: from the dojo, from the kora
 const HOUSE := [-2.2, -62.0, 2.2, -58.95]      # the Kindness
 const BELL := Vector3(0.0, 5.0, -65.7)
+const LEAN := Vector3(-6.13, 5.0, -65.95)      # the lamp under the hands
 const RECORD := 13.0                 # seconds: the house's best. It is signed with a broom
 
 
@@ -85,10 +86,14 @@ const NOTES := [
 		"pages": ["A broom: *thirteen.*\n\nThe mistress of the Long Wall, in her nineteenth year: *nineteen.*\n\nThe same, in her sixtieth: *nineteen.*\n\nA novice of the Veil, with a dog behind him: *twenty-two.*\n\nOne who had bet on himself: *thirty-one.*",
 			"The cook, for a wager, with the soup: *fifty-eight,* and none spilt.\n\nA smuggler, by the wrong door: *two hundred and six.*\n\nThe Keeper of the Relics: *three nights.*"],
 		"note": "*No. 377.* The first line is older than the board. I have asked whose it is. I was told that it must be somebody who sweeps here."},
+	{"kind": "look", "id": "leaned", "name": "Hands", "say": "Look at the wall", "sub": "As high as a chest", "p": Vector3(-5.35, 6.4, -66.0), "toward": Vector3(-6.4, 6.35, -66.2), "reach": 2.2, "box": [-6.42, 5.95, -68.15, -6.37, 6.80, -64.62],
+		"text": "In ash, one beside the other, as far as the corner. They are right hands, nearly all of them. The left was holding something shut.\n\nFrom here to the bell it is nine steps. One can see that this has been thought about. Somebody keeps a lamp burning under it."},
 	{"kind": "look", "id": "dyed", "name": "Eight belts", "say": "Look at the belts", "sub": "Black", "p": Vector3(3.1, 6.3, -66.45), "toward": Vector3(3.2, 6.3, -67.5), "reach": 2.0, "box": [1.85, 5.5, -67.8, 4.55, 6.74, -67.35],
 		"text": "*No. 379.* Eight belts, black. They hung at the other end this morning and were white. Nobody dyes them. Nobody carries them here either; there is one way, and it has been watched.\n\nThe ninth peg is in the middle, and is kept free."},
 	{"kind": "look", "id": "mirror", "name": "A mirror", "say": "Look into the mirror", "sub": "Black steel", "p": Vector3(-9.9, 6.4, -63.0), "toward": Vector3(-9.9, 6.55, -64.15), "reach": 1.8, "box": [-10.36, 5.92, -64.2, -9.44, 7.2, -64.12],
 		"text": "*No. 378.* Polished black steel, with a basin. One is asked to look at oneself before one goes out among people.\n\nOn the first *Tarsḍē* of the month there is a queue. On the others nobody has got so far."},
+	{"kind": "look", "id": "ledge", "name": "A ledge", "say": "Look at the ledge", "sub": "The ninth roll has been begun", "p": Vector3(-8.80, 6.4, -63.05), "toward": Vector3(-8.86, 6.12, -64.06), "reach": 1.8, "box": [-9.29, 5.62, -64.37, -8.43, 6.63, -63.98],
+		"text": "Linen, salve, a needle with the thread already in it. All of it stands as high as a chest: nobody who comes in by that door likes to bend.\n\nThe bowl is for teeth. On the first of the year they are given back, to whoever knows his own."},
 ]
 
 const HINTS := {}
@@ -226,6 +231,14 @@ static func materials(m: Object) -> void:
 		wt.set_shader_parameter(q[0], q[1])
 	m.call("add", "s.pool", {"mat": wt, "gi": Color(0.02, 0.03, 0.03), "cast": false})
 	Tread.materials(m)
+	Rooms.linen(m)
+	var bl := fr.duplicate() as ShaderMaterial      # (what has come through a bandage)
+	for q: Array in [["col", Vector3(0.060, 0.0085, 0.0060)], ["k", 0.94], ["rough", 0.85], ["edge", 0.42], ["wob", 0.70], ["grain", 9.0]]:
+		bl.set_shader_parameter(q[0], q[1])
+	m.call("add", "s.stain", {"mat": bl, "gi": Color(0, 0, 0), "cast": false})
+	var pr := ShaderMaterial.new()      # (palms on a wall, in ash)
+	pr.shader = load("res://black_ninth/shaders/bn_prints.gdshader")
+	m.call("add", "s.ash", {"mat": pr, "gi": Color(0.08, 0.08, 0.08), "cast": false})
 	m.call("add", "s.log", {"lib": "wood.timber", "tile": 1.7, "tint": "5e554d", "gain": 0.8, "sat": 0.6, "nscale": 0.5, "calm": 0.4, "macro_k": 0.6, "spec": 0.3})
 	m.call("add", "s.path", BnMats.rock(m, "rock.basalt.polygonal", {"tile": 2.3, "tint": Vector3(0.62, 0.60, 0.62), "nscale": 0.7, "wet": 0.35, "worn": 0.25, "rime": 0.10, "rough_mul": 0.9}))
 	var fl := ShaderMaterial.new()      # (what runs along a trough of oil: low, red, quick)
@@ -559,9 +572,7 @@ static func _begin(z: Node3D, k: Kit) -> void:
 		var x := 1.0 - 0.25 * j
 		k.lathe_z("n.iron", W(x, 1.63, 0.12), 0.010, 0.09, 8)
 		if j < 8:
-			var l := 0.62 + 0.10 * P.h1(j, 61)
-			for s: float in [-1.0, 1.0]:
-				k.sheet("n.wash", [PackedVector3Array([W(x + s * 0.004, 1.655, 0.08), W(x + s * 0.004, 1.655, 0.115)]), PackedVector3Array([W(x + s * 0.018, 1.60, 0.078), W(x + s * 0.020, 1.60, 0.115)]), PackedVector3Array([W(x + s * 0.030, 1.655 - l * 0.6, 0.075), W(x + s * 0.036, 1.655 - l * 0.6, 0.112)]), PackedVector3Array([W(x + s * 0.034, 1.655 - l - 0.05 * s, 0.075), W(x + s * 0.050, 1.655 - l - 0.05 * s, 0.108)])], false, 1.0, true)
+			_belt(k, x, "c.wool", 0.62 + 0.10 * P.h1(j, 61))
 	k.pop()
 	k.push(k.at(W(-0.95, y, S0 + 0.0), PI))
 	k.panel(BnMats.page(z.get("mats"), "rules", V(0.70, 1.10), 9, 71.0, {"on": "wood"}), W(-0.35, 1.05, 0.045), W(0.35, 1.05, 0.045), W(0.35, 2.15, 0.045), W(-0.35, 2.15, 0.045), Vector3.BACK)
@@ -1543,6 +1554,7 @@ static func _bell(z: Node3D, k: Kit) -> void:
 	k.push(k.at(W(-6.4, y, -63.0), PI * 0.5))
 	O.frame(k, 1.4, 2.3, {"hue": "none", "cloth": false})
 	k.pop()
+	_leaned(k, y)
 	# the bell: from a trunk between the walls, like everything here. One can stand under it and look up into it
 	var at := BELL + W(0, 3.72, 0)
 	trunk(k, BELL.z, at.y + 0.20, 0.20, -6.9, 6.6, 21)
@@ -1655,6 +1667,32 @@ static func _bell(z: Node3D, k: Kit) -> void:
 	k.put(O.lantern(k, 1.05, 0.10, 0.25, "p.oil"), k.at(W(-0.33, at.y - 0.08, BELL.z - 1.24)))
 
 
+## WHERE THEY HAVE LEANED: whoever gets as far as this has nine steps to go to the bell, and stands at the wall first. Their hands are on it, in ash, at the height of a chest:
+## right hands, nearly all of them. Three have slipped
+static func _leaned(k: Kit, y: float) -> void:
+	k.push(k.at(W(-6.4, y, -66.35), PI * 0.5))      # (along the wall x, and -x is toward the door)
+	var b := k.buf("s.ash")
+	for j in 64:
+		var slip: float = {11: 0.30, 29: 0.46, 50: 0.22}.get(j, 0.0)
+		var x := lerpf(-1.62, 1.66, pow(P.h1(j, 451), 1.35)) + 0.10 * (P.h1(j, 452) - 0.5)
+		var h := 1.37 + 0.30 * (P.h1(j, 453) + P.h1(j, 454) - 1.0) - 0.05 * x
+		var t := Transform3D(Basis(Vector3.BACK, 0.0 if slip > 0.0 else 0.62 * (P.h1(j, 455) - 0.42)), W(x, h, 0.004))
+		var side := -1.0 if j % 21 == 8 else 1.0
+		var base := b.v.size()
+		for c: Vector2 in [V(-0.11, -0.10 - slip), V(-0.11, 0.17), V(0.11, 0.17), V(0.11, -0.10 - slip)]:
+			b.v.append(k.xf * (t * W(c.x, c.y, 0.0)))
+			b.n.append((k.xf.basis * Vector3.BACK).normalized())
+			b.t.append_array(PackedFloat32Array([0.0, 1.0, 0.0, 1.0]))
+			b.u.append(V(c.x * side + (4.0 if slip > 0.0 else 0.0), c.y))
+		b.i.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	k.pop()
+	# somebody keeps a lamp burning under them
+	k.push(k.at(LEAN, 0.3))
+	k.sb("n.bas", -0.13, 0.0, -0.11, 0.13, 0.16, 0.11, 0.015)
+	k.pop()
+	O.light_butter(k, LEAN + W(0, 0.16, 0), 0.0, 1.3)
+
+
 ## a little snow that has come to lie at c, so far across and so deep
 static func _drift(k: Kit, c: Vector3, r: float, h: float, key := "n.snow", damp := true) -> void:
 	var rows: Array = []
@@ -1680,10 +1718,24 @@ static func _disc(r: float, sy := 1.0) -> PackedVector2Array:
 	return p
 
 
-## a belt over a peg at (x, 1.63), its two ends hanging
+## a belt over a peg at (x, 1.63), its two ends hanging. On the peg it lies along it, and further down it turns its face to the room (hung straight, all one saw of it was its edge)
 static func _belt(k: Kit, x: float, key: String, l: float) -> void:
+	var i := roundi(x * 4.0) + 8
+	var rows: Array = []
+	for r in 7:
+		var a := PI * r / 6.0
+		rows.append(PackedVector3Array([W(x - cos(a) * 0.0130, 1.630 + sin(a) * 0.0130, 0.0795), W(x - cos(a) * 0.0130, 1.630 + sin(a) * 0.0130, 0.1145)]))
+	k.sheet(key, rows, false, 1.0, true)
 	for s: float in [-1.0, 1.0]:
-		k.sheet(key, [PackedVector3Array([W(x + s * 0.004, 1.655, 0.08), W(x + s * 0.004, 1.655, 0.115)]), PackedVector3Array([W(x + s * 0.018, 1.60, 0.078), W(x + s * 0.020, 1.60, 0.115)]), PackedVector3Array([W(x + s * 0.030, 1.655 - l * 0.6, 0.075), W(x + s * 0.036, 1.655 - l * 0.6, 0.112)]), PackedVector3Array([W(x + s * 0.034, 1.655 - l - 0.05 * s, 0.075), W(x + s * 0.050, 1.655 - l - 0.05 * s, 0.108)])], false, 1.0, true)
+		rows = []
+		var turn := s * (1.15 + 0.40 * P.h1(i, 434 + int(s)))
+		for r in 12:
+			var t := r / 11.0
+			var a := turn * smoothstep(0.03, 0.40, t) + 0.10 * sin(t * 5.0 + i) * smoothstep(0.1, 0.5, t)
+			var c := W(x + s * (0.0130 + 0.0130 * smoothstep(0.0, 0.35, t)) + 0.005 * sin(t * 3.5 + i * 1.3) * t, 1.630 - (l + 0.05 * s) * t, 0.097 + 0.006 * sin(t * 2.6 + i * 1.7) * t)
+			var d := W(sin(a), 0.0, cos(a)) * 0.0175
+			rows.append(PackedVector3Array([c - d, c, c + d]))
+		k.sheet(key, rows, false, 1.0, true)
 
 
 static func _ring(z: Node3D, sw: Dictionary) -> bool:
@@ -1940,7 +1992,8 @@ static func _lobby(z: Node3D, k: Kit) -> void:
 	k.sol_floor(rect(-13.8, -64.2, -6.2, -57.9), y, 0.5)
 	k.wall("n.wash", V(-12.4, -61.8), V(-12.4, -64.2), 1.4, y, y + h, [{"s": 1.2, "w": 1.4, "h": 2.3, "y": y, "deep": 0.602, "nosill": true}], at)
 	k.flat("f.nflag", rect(-13.002, -63.7, -12.38, -62.3), y + 0.004)
-	k.wall("n.wash", V(-12.4, -64.2), V(-7.2, -64.2), 0.3, y, y + h, [], at)
+	k.wall("n.wash", V(-12.4, -64.2), V(-7.2, -64.2), 0.3, y, y + h, [{"s": LEDGE.x + 12.4, "w": LEDGE_W, "h": LEDGE_H, "y": LEDGE.y, "deep": 0.17, "shut": true}], at)
+	_ledge(k)
 	k.wall("n.wash", V(-7.2, -64.2), V(-7.2, -61.8), 0.05, y, y + h, [{"s": 1.2, "w": 1.4, "h": 2.3, "y": y, "deep": 0.004}], at)
 	k.wall("n.wash", V(-7.2, -61.8), V(-12.4, -61.8), 0.1, y, y + h, [{"s": 0.8, "w": 1.2, "h": 2.3, "y": y}], at)
 	k.flat("n.lac", rect(-12.4, -64.2, -7.2, -61.8), y + h, false)
@@ -1953,6 +2006,11 @@ static func _lobby(z: Node3D, k: Kit) -> void:
 		k.quad("n.wash", W(x, y, -61.7), W(x, y, -58.3), W(x, y + 2.3, -58.3), W(x, y + 2.3, -61.7), W(q[1], 0, 0))
 		k.sol_box(minf(x, x - float(q[1]) * 0.4), y, -61.8, maxf(x, x - float(q[1]) * 0.4), y + 2.3, -58.0)
 	k.quad("n.lac", W(-8.6, y + 2.3, -61.7), W(-7.4, y + 2.3, -61.7), W(-7.4, y + 2.3, -58.3), W(-8.6, y + 2.3, -58.3), Vector3.DOWN)
+	k.push(k.at(W(-7.4, y + 1.36, -60.55), -PI * 0.5))      # (a flame in it, or it was a black hole beside the brightest thing in the room)
+	k.sb("n.bas", -0.085, -0.050, 0.0, 0.085, 0.0, 0.150, 0.006)
+	k.sb("n.bas", -0.050, -0.110, 0.0, 0.050, -0.050, 0.080, 0.006)
+	k.pop()
+	O.light_butter(k, W(-7.480, y + 1.36, -60.55), 0.0, 1.15)
 	# a mirror of black steel; under it a basin; over it nothing
 	k.push(k.at(W(-9.9, y, -64.2)))
 	k.bx("n.lac", -0.46, 0.92, 0.0, 0.46, 2.18, 0.05, 0.012)
@@ -1974,6 +2032,103 @@ static func _lobby(z: Node3D, k: Kit) -> void:
 	var l := Relics.arm_lamp(k, W(-11.6, y + 2.0, -64.18), 0.32)
 	z.set_meta("lobby_lamp", l)
 	# (the door itself is the kora's, bn_z_kora.gd: from there it is seen when nothing of this is drawn)
+
+
+const LEDGE := Vector3(-8.86, 6.0, -64.2)      # the middle of its edge at the wall
+const LEDGE_W := 0.66
+const LEDGE_H := 0.60
+
+
+## what whoever has rung the bell comes to first: a recess as high as a chest with a small flame in it. Eight rolls of linen and one that has been begun, salve, a needle with
+## the thread already in it; and a bowl
+static func _ledge(k: Kit) -> void:
+	var hw := LEDGE_W * 0.5
+	k.push(k.at(LEDGE))
+	O.niche(k, LEDGE_W, LEDGE_H, 0.17, {"back": "n.giltb", "side": "n.lac", "steps": 0})
+	k.push(k.at(W(0, 0, -0.006)))
+	O.cusped(k, "n.lac", LEDGE_W - 0.006, LEDGE_H, {"spring": 0.27, "rise": 0.27, "foils": 7, "depth": 0.030, "t": 0.030, "lw": 0.0055})
+	k.pop()
+	for e: Array in [[-hw - 0.016, 0.0, -hw - 0.004, LEDGE_H + 0.016], [hw + 0.004, 0.0, hw + 0.016, LEDGE_H + 0.016], [-hw - 0.004, LEDGE_H + 0.004, hw + 0.004, LEDGE_H + 0.016]]:
+		k.bx("n.giltb", e[0], e[1], 0.0, e[2], e[3], 0.008, 0.0, "n")
+	k.sb("n.bas", -0.41, -0.055, 0.0, 0.41, 0.0, 0.19, 0.008)
+	for s: float in [-1.0, 1.0]:
+		k.sb("n.bas", s * 0.27 - 0.034, -0.155, 0.0, s * 0.27 + 0.034, -0.105, 0.070, 0.007)
+		k.sb("n.bas", s * 0.27 - 0.034, -0.105, 0.0, s * 0.27 + 0.034, -0.055, 0.135, 0.007)
+	k.sol_box(-0.41, -0.155, 0.0, 0.41, 0.0, 0.19)
+	O.light_butter(k, W(-0.235, 0.004, -0.062), 0.0, 1.25)
+	if not k.has_part("linroll"):      # (lying, its ends to the front and the back)
+		var p := k.part("linroll", 16.0)
+		var r := 0.0335
+		var prof := PackedVector2Array([V(0.0, -0.072), V(r, -0.072), V(r, -0.072), V(r, 0.072), V(r, 0.072)])
+		for f: float in [0.86, 0.70, 0.54, 0.38, 0.22]:      # (one winding inside the other)
+			prof.append(V(r * (f + 0.07), 0.0725))
+			prof.append(V(r * f, 0.0690))
+		prof.append(V(0.0, 0.0705))
+		p.push(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), W(0, r, 0)))
+		p.lathe("d.linen", prof, 18)
+		for q: float in [-0.022, 0.022]:
+			p.lathe("n.ropek", PackedVector2Array([V(r * 1.005, q - 0.0022), V(r * 1.045, q), V(r * 1.005, q + 0.0022)]), 18)
+		p.pop()
+	for q: Array in [[0.045, 0.0], [0.113, 0.0], [0.181, 0.0], [0.249, 0.0], [0.079, 0.0585], [0.147, 0.0585], [0.215, 0.0585], [0.147, 0.117]]:
+		k.put("linroll", Transform3D(Basis(Vector3.BACK, 1.7 * float(q[0]) * 20.0), W(q[0], 0.004 + float(q[1]) + 0.0335, -0.066 + 0.010 * sin(float(q[0]) * 90.0))) * Transform3D(Basis.IDENTITY, W(0, -0.0335, 0)))
+	# the ninth: a roll that has been begun, and what is left of it hangs over the edge
+	var x := 0.236
+	k.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), W(x, 0.0255, 0.086)))
+	k.lathe("d.linen", PackedVector2Array([V(0.0, -0.0375), V(0.024, -0.0375), V(0.024, -0.0375), V(0.024, 0.0375), V(0.024, 0.0375), V(0.0, 0.0375)]), 16)
+	k.pop()
+	var way := [V(0.092, 0.0020), V(0.130, 0.0026), V(0.170, 0.0030), V(0.1905, 0.0022), V(0.1950, -0.0060), V(0.1965, -0.040), V(0.1990, -0.100), V(0.2020, -0.165), V(0.2010, -0.235), V(0.1985, -0.300), V(0.1995, -0.352)]
+	var rows: Array = []
+	for j in way.size():
+		var w: Vector2 = way[j]
+		var t := float(j) / (way.size() - 1)
+		var row := PackedVector3Array()
+		for c in 5:
+			var u := c / 4.0 * 2.0 - 1.0
+			row.append(W(x + 0.012 * t * sin(t * 4.0) + u * 0.0365, w.y - (0.010 * u * t if j > 4 else 0.0), w.x + 0.0022 * t * sin(u * 3.0 + t * 5.0)))
+		rows.append(row)
+	k.sheet("d.linen", rows, false, 1.0, true)
+	for q: Array in [[6, 9, 0.80], [8, 10, 0.55]]:      # (it has been used)
+		var b: Variant = k.buf("s.stain")
+		var base: int = b.v.size()
+		var n: int = int(q[1]) - int(q[0])
+		for j in n + 1:
+			for c in 5:
+				b.v.append(k.xf * ((rows[int(q[0]) + j] as PackedVector3Array)[c] + W(0, 0, 0.0016)))
+				b.n.append(k.xf.basis * Vector3.BACK)
+				b.t.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+				b.u.append(V((c / 4.0 * 2.0 - 1.0) / float(q[2]) + (0.25 if q[0] == 8 else -0.10), float(j) / n * 2.0 - 1.0))
+		for j in n:
+			for c in 4:
+				var i := base + j * 5 + c
+				b.i.append_array(PackedInt32Array([i, i + 1, i + 6, i, i + 6, i + 5]))
+	# salve, and where two fingers have been in it
+	k.lathe_at("n.white", V(-0.085, 0.085), PackedVector2Array([V(0.0, 0.0), V(0.032, 0.0), V(0.044, 0.012), V(0.044, 0.044), V(0.044, 0.044), V(0.039, 0.044), V(0.038, 0.036), V(0.0, 0.034)]), 20)
+	rows = []
+	for r in 9:
+		var row := PackedVector3Array()
+		for c in 25:
+			var a := TAU * c / 24.0
+			var d := V(cos(a), sin(a)) * 0.0385 * r / 8.0
+			var cut := 0.0
+			for g: float in [-0.0085, 0.0085]:
+				cut += exp(-pow((d.x - g - 0.35 * d.y) / 0.0050, 2.0)) * smoothstep(0.030, 0.018, absf(d.y + 0.004))
+			row.append(W(-0.085 + d.x, 0.0415 - 0.0062 * minf(cut, 1.0), 0.085 + d.y))
+		rows.append(row)
+	k.sheet("n.wax", rows, true, 1.0, true)
+	# a needle, stuck where one finds it, with the thread already in it
+	k.ball("c.crimson", W(0.045, 0.013, 0.112), 0.0225, 14, 0.72)
+	k.tube("n.blade2", PackedVector3Array([W(0.045, 0.020, 0.112), W(0.054, 0.078, 0.108)]), 0.0010, 5, true)
+	k.tube("n.tar", PackedVector3Array([W(0.0537, 0.0765, 0.108), W(0.066, 0.062, 0.113), W(0.078, 0.030, 0.124), W(0.084, 0.0035, 0.140), W(0.070, 0.0016, 0.158), W(0.050, 0.0016, 0.166), W(0.036, 0.0016, 0.150)]), 0.0007, 4)
+	# and the bowl
+	k.put(P.bowl(k, "n.brz", 0.054), k.at(W(-0.245, 0.0, 0.098)))
+	for j in 8:
+		var a := j * 2.4
+		k.push(Transform3D(Basis(Vector3.UP, a * 1.7) * Basis(Vector3.RIGHT, 1.35 + 0.3 * sin(j * 2.0)), W(-0.245 + cos(a) * 0.0105 * sqrt(j), 0.0415 + 0.0015 * (j % 3), 0.098 + sin(a) * 0.0105 * sqrt(j))))
+		k.bx("n.tooth", -0.0036, 0.0015, -0.0030, 0.0036, 0.0085, 0.0030, 0.0014)
+		for e: float in [-0.0018, 0.0018]:
+			k.tube("n.tooth", PackedVector3Array([W(e, 0.002, 0), W(e * 1.2, -0.0065, 0.0008)]), PackedFloat32Array([0.0018, 0.0007]), 5, true)
+		k.pop()
+	k.pop()
 
 
 # ------------------------------------------------------------------ what happens to one
@@ -2202,7 +2357,8 @@ static func _light(z: Node3D) -> void:
 	z.call("spot", W(2.2, 13.6, -50.2), W(-0.2, 3.9, -54.1), Color(0.62, 0.74, 1.0), 11.0, 17.0, 22.0, {"att": 0.65, "edge": 0.9, "shadow": true, "fog": 1.4, "spec": 0.5, "name": "SkyStorm"})
 	# and on the bell: the one place of it all where the sky comes down to the floor
 	z.call("spot", W(-1.1, 15.0, -61.4), BELL + W(0, 2.75, 0), Color(0.66, 0.77, 1.0), 17.0, 17.0, 13.0, {"att": 0.6, "edge": 0.9, "shadow": true, "fog": 1.8, "spec": 0.8, "name": "SkyBell"})      # (over the white room, on to the side of the bell one comes from)
-	z.call("omni", W(-2.35, 7.0, -66.55), Color(1.0, 0.74, 0.44), 0.62, 4.6, {"spec": 0.1, "fog": 0.3, "name": "Board"})      # (three times as bright, it outshone the bell)
+	z.call("omni", W(-2.35, 7.0, -66.55), Color(1.0, 0.74, 0.44), 0.62, 7.4, {"spec": 0.1, "fog": 0.3, "name": "Board"})      # (three times as bright, it outshone the bell; it reaches the wall with the hands)
+	z.call("omni", LEAN + W(0.10, 0.36, 0), Color(1.0, 0.68, 0.38), 0.30, 4.6, {"att": 1.0, "spec": 0.15, "fog": 0.3, "nogi": true, "name": "Leaned"})
 	z.call("omni", W(-0.33, BELL.y + 2.44, BELL.z - 1.24), Color(1.0, 0.72, 0.42), 1.5, 5.0, {"shadow": true, "att": 1.0, "spec": 0.3, "fog": 0.5, "size": 0.05, "nogi": true, "name": "BellBack"})
 	z.call("omni", W(-3.28, 3.86, -6.80), Color(1.0, 0.74, 0.44), 1.5, 6.5, {"shadow": true, "att": 1.0, "spec": 0.0, "fog": 0.4, "size": 0.05, "nogi": true, "name": "StairFoot"})
 	# the white room is a lamp itself: what it throws on the Storm
@@ -2211,8 +2367,10 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", W(0.0, 7.2, -63.6), Color(1.0, 0.86, 0.66), 1.4, 8.0, {"att": 1.0, "spec": 0.4, "fog": 0.4, "nogi": true, "name": "WhiteBack"})
 	z.call("omni", W(4.5, 6.35, -64.6), Color(1.0, 0.60, 0.30), 2.8, 10.0, {"shadow": true, "att": 1.0, "spec": 0.4, "fog": 0.6, "size": 0.1, "name": "BellFire"})
 	z.call("lights_too", z.call("omni", (z.get_meta("lobby_lamp") as Vector3) + W(0, 0.12, 0.10), Color(1.0, 0.72, 0.42), 1.2, 6.0, {"shadow": true, "att": 1.1, "spec": 0.4, "name": "Lobby"}), ["kora"])      # (the winners' door is the kora's)
+	z.call("omni", LEDGE + W(-0.200, 0.225, 0.090), Color(1.0, 0.70, 0.40), 0.95, 5.0, {"shadow": true, "att": 1.0, "spec": 0.25, "fog": 0.3, "size": 0.02, "name": "Ledge"})      # (as high as a chest, at the end one comes in by)
+	z.call("omni", W(-7.58, 6.60, -60.55), Color(1.0, 0.70, 0.40), 0.60, 3.0, {"shadow": true, "att": 1.0, "spec": 0.2, "fog": 0.2, "size": 0.02, "far": 24.0, "name": "Passage"})      # (it does not reach the seat that has no lamp)
 	z.call("omni", W(-9.74, 6.94, -62.95), Color(1.0, 0.76, 0.48), 1.2, 5.5, {"att": 1.0, "spec": 0.3, "fog": 0.3, "name": "Hood"})
-	z.call("bounce", W(-1.2, 3.8, -34.5), W(17.4, 22.0, 71.0), {"sub": 128, "energy": 1.0})
+	z.call("bounce", W(5.15, 10.55, -34.5), W(35.5, 35.5, 71.0), {"energy": 1.0})      # (as far west as the winners' door: it ended in the middle of that room, and half of it was black with an edge like a knife's)
 	z.call("probe", W(0.0, 3.0, -21.0), W(15.0, 20.0, 30.0), {"off": W(0, 1.0, 0)})
 	z.call("probe", W(0.0, 6.0, -52.0), W(15.0, 20.0, 34.0), {"off": W(0, 1.0, 0)})
 	z.call("probe", W(-0.6, 4.6, -39.5), W(14.4, 6.6, 5.6), {"off": W(-0.6, -1.6, 0), "blend": 0.3})      # (the pool gives back what hangs over it)

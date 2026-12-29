@@ -153,12 +153,20 @@ static func materials(m: Object) -> void:
 	for q: Array in [["n.feltw", "cfc4aa", 1.0], ["n.feltg", "33563c", 1.0], ["n.feltk", "1e1d1b", 1.0]]:
 		BnMats.variant(m, "n.felt", q[0], {"tint": q[1], "gain": q[2]})
 	Tread.materials(m)
+	var sn := ShaderMaterial.new()      # (old snow on a step: grey, thin, with what was blown along with it)
+	sn.shader = load("res://black_ninth/shaders/bn_blot.gdshader")
+	for q: Array in [["col", W(0.215, 0.228, 0.252)], ["k", 0.92], ["rough", 0.95], ["spec", 0.15], ["edge", 0.70], ["wob", 1.10], ["grain", 4.2]]:
+		sn.set_shader_parameter(q[0], q[1])
+	m.call("add", "n.blown4", {"mat": sn, "gi": Color(0, 0, 0), "cast": false})
+	BnMats.variant(m, "n.snow", "n.snow4", {"tint": "c2c7d1", "gain": 0.62})      # (white, beside a lamp, it was paper)
+	BnMats.variant(m, "f.snow", "f.snow4", {"col": W(0.205, 0.217, 0.238), "edge": 0.62})
 	m.call("add", "lf.mim", Herbs.leaf(m, ["lf.mim", "fern.green", 1.0, 3, 0.60, "a8c890", 2.2, 0.8], {"lie": Vector4(0, 0, 0, 0), "sway": 0.008}))
 	m.call("add", "fl.leafy", Herbs.flesh({"skin": W(0.034, 0.066, 0.022), "vein": W(0.012, 0.026, 0.009), "gap": 0.02, "net": 0.8, "back": 0.5, "rough": 0.7}))
 
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(10.18, 60.0, 12.7)), Kit.span(Vector3(10.18, -60.0, -60.0), Vector3(60.0, 60.0, 12.7)), Kit.span(Vector3(-60.0, -60.0, 12.7), Vector3(60.0, 60.0, 60.0))]      # (the garden, the stair inside its wall, and the one outside)
 	z.set_meta("start", [Vector3(5.75, 0.1, 0.0), 86.0])
 	_shell(k)
 	_walls(z, k)
@@ -304,7 +312,7 @@ static func _pools(z: Node3D, k: Kit) -> void:
 	# a lamp afloat on each, in a folded leaf of brass
 	for q: Array in [[-0.10, -1.95], [-3.35, 2.72]]:
 		_boat(k, W(q[0], 0.375, q[1]))
-		z.call("omni", W(q[0], 0.72, q[1]), WARM, 0.55, 2.8, {"shadow": false, "spec": 0.5, "fog": 0.1, "att": 1.0})
+		z.call("omni", W(q[0], 0.72, q[1]), WARM, 0.55, 2.8, {"shadow": false, "spec": 0.5, "fog": 0.1, "att": 1.0, "nogi": true})
 
 
 static func _boat(k: Kit, p: Vector3) -> void:
@@ -1267,7 +1275,7 @@ static func outside(k: Kit, tread := "n.worn4") -> void:
 		k.face("n.slate", PackedVector3Array([W(a - o, ty, back), W(a - o, ty, out + o), W(a - o * 0.2, ty + 0.62, back)]), W(-0.95, 0.3, 0).normalized())
 		k.face("n.slate", PackedVector3Array([W(b + o, ty, out + o), W(b + o, ty, back), W(b + o * 0.2, ty + 0.62, back)]), W(0.95, 0.3, 0).normalized())
 		k.put(O.hexlamp(k, 0.30, 0.15, 0.30, "p.oil"), k.at(W([-9.85, -5.6, -1.52, 5.95][j], y, 13.75)))
-	_snow(k)
+	_snow(k, tread != "n.plank")
 	# a pair of lamps at the head of either flight, low, one at each side: the next step is to be the brightest thing there is
 	for q: Array in STEP_LAMPS:
 		k.put(_steplamp(k), k.at(W(q[0], q[1], q[2])))
@@ -1300,40 +1308,25 @@ static func _steplamp(k: Kit) -> String:
 	return "steplamp4"
 
 
-## how far the snow comes in from the rail, `x` along a flight: three waves that never come out even, so that no two treads have the same, and some have none
-static func _blown(x: float, sd: float) -> float:
-	return clampf(0.33 + 0.30 * sin(x * 1.70 + sd) + 0.24 * sin(x * 4.63 + sd * 2.7) + 0.09 * sin(x * 11.9 + sd * 1.9), 0.0, 1.05)
-
-
-## the snow on one tread, from x0 to x1 at height y: against the open side (zs is the rail's line, s 1) or against the wall (s -1), and higher in the corner under the next riser
-static func _on_tread(k: Kit, x0: float, x1: float, y: float, zs: float, s: float, sd: float, most: float) -> void:
-	var nc := 8
-	var nr := 7
-	var d: Array = []
-	var top := 0.0
-	for c in nc + 1:
-		d.append(_blown(lerpf(x0, x1, c / float(nc)), sd) * most)
-		top = maxf(top, d[c])
-	if top < 0.10:
-		return
-	var rows: Array = []
-	for r in nr + 1:
-		var u := r / float(nr) if s < 0.0 else 1.0 - r / float(nr)      # (0 at its foot against rail or wall, 1 where it ends; the rows run toward +z)
-		var row := PackedVector3Array()
-		for c in nc + 1:
-			var f := c / float(nc)
-			var w: float = maxf(float(d[c]) - 0.05, 0.0)
-			var x := lerpf(x0, x1, f)
-			var h := (0.010 + 0.085 * float(d[c])) * pow(1.0 - u, 1.5) * (0.62 + 0.55 * f * f) + 0.006 * sin(x * 23.0 + u * 9.0) * u * (1.0 - u)
-			row.append(W(x, y + (h + 0.002 if u < 0.999 and w > 0.0 and c > 0 and c < nc else -0.005), zs - s * u * w))      # (all its edges go into the board: nobody looks under it from the stair below)
-		rows.append(row)
-	var n0: int = k.buf("n.snow").v.size()
-	k.sheet("n.snow", rows, false, -1.0)
-	P.from_above(k, "n.snow", int(k.buf("n.snow").v.size()) - n0)
+## what the wind has left on a step: a film in the corner under the next riser, thicker against it, torn and soft toward the foot that comes. (Modelled, and white, it was a
+## row of paper teeth, one to a step.) at: that corner, on the tread; s: the rail is toward +z (1), or the wall toward -z (-1); size: along the riser, how thick at it, how
+## far out over the tread
+static func _film(k: Kit, at: Vector3, s: float, size: Vector3) -> void:
+	var b: Variant = k.buf("n.blown4")
+	var base: int = b.v.size()
+	var up := (k.xf.basis * W(-size.y, size.z, 0.0)).normalized()
+	var t := (k.xf.basis * W(0.0, 0.0, -s)).normalized()
+	for q: Vector2 in [V(0, 0), V(1, 0), V(1, 1), V(0, 1)]:
+		b.v.append(k.xf * (at + W(-size.z * q.y, size.y * (1.0 - q.y), -s * size.x * q.x)))
+		b.n.append(up)
+		b.t.append_array(PackedFloat32Array([t.x, t.y, t.z, 1.0]))
+		b.u.append(q)
+	for j: int in ([0, 2, 1, 0, 3, 2] if s > 0.0 else [0, 1, 2, 0, 2, 3]):
+		b.i.append(base + j)
 
 
 ## ... and on the small roofs over it, which in the first draft were black at the foot of the evening's one long look down
-static func _on_roof(k: Kit, a: float, b: float, y: float, out: float, back: float, sd: float) -> void:
+static func _on_roof(k: Kit, key: String, a: float, b: float, y: float, out: float, back: float, sd: float) -> void:
 	var o := 0.32
 	var nc := int((b - a) / 0.11)
 	var rows: Array = []
@@ -1350,29 +1343,34 @@ static func _on_roof(k: Kit, a: float, b: float, y: float, out: float, back: flo
 			var th := (0.022 + 0.020 * sin(x * 2.1 + t * 3.0 + sd) * sin(x * 5.3 + 1.0) + 0.030 * smoothstep(0.7, 1.0, t)) * (1.0 if r > 0 and c > 0 and c < nc else 0.0)
 			row.append(W(px, y + 0.525 + 0.62 * v + (th + 0.004 if th != 0.0 else -0.006), lerpf(out + o, back, v)))
 		rows.append(row)
-	var n0: int = k.buf("n.snow").v.size()
-	k.sheet("n.snow", rows, false, 1.0)
-	P.from_above(k, "n.snow", int(k.buf("n.snow").v.size()) - n0)
+	var n0: int = k.buf(key).v.size()
+	k.sheet(key, rows, false, 1.0)
+	P.from_above(k, key, int(k.buf(key).v.size()) - n0)
 
 
-## what the wind has left on the open side of every step, and against the rail of the upper landing: a lamp by night wants something pale to lie on, or a black stair
-## is a hole with a rail. In the drift up there are the prints of two feet, side by side, toes to the rail; and none that lead to them
-static func _snow(k: Kit) -> void:
+## what the wind has left on a step in three, on one side of it or the other, and against the rail of the upper landing. In the drift up there are the prints of two feet, side
+## by side, toes to the rail; and none that lead to them. (near: the steps' own is a film that nobody sees from the court)
+static func _snow(k: Kit, near: bool) -> void:
 	var rz: float = SZ[1] - 0.015
-	for f: Array in [[FX, 0.0, 0.9], [MIDX + LAND, 3.5, 4.1]]:
+	var sn := "n.snow4" if near else "n.snow"
+	for f: Array in [[FX, 0.0, 91], [MIDX + LAND, 3.5, 92]]:
+		if not near:
+			break
 		for j in 21:
-			var x0 := float(f[0]) + RUN * j
-			var y := float(f[1]) + RISE * (j + 1)
-			_on_tread(k, x0, x0 + RUN, y, rz, 1.0, f[2], 0.98)
-			_on_tread(k, x0, x0 + RUN, y, float(SZ[0]) + 0.012, -1.0, float(f[2]) + 2.3, 0.44)
+			var by := P.h1(j, int(f[2]))
+			if by > 0.38:
+				continue
+			var s := 1.0 if by < 0.25 else -1.0
+			var size := W(lerpf(0.26, 0.80, pow(P.h1(j, int(f[2]) + 10), 1.6)), lerpf(0.010, 0.030, P.h1(j, int(f[2]) + 20)), lerpf(0.10, 0.18, P.h1(j, int(f[2]) + 30)))
+			_film(k, W(float(f[0]) + RUN * (j + 1) - 0.002, float(f[1]) + RISE * (j + 1) + 0.003, rz if s > 0.0 else float(SZ[0]) + 0.012), s, size * W(1.0 if s > 0.0 else 0.6, 1.0, 1.0))
 	for e: Array in EAVES:
-		_on_roof(k, e[0], e[1], e[2], SZ[1] + 0.27, FACE if float(e[2]) < 7.0 else 12.3, float(e[0]))
-	_drift(k, MIDX + 0.02, MIDX + LAND - 0.02, 3.5, rz, 0.46, 0.08, 2.0)
+		_on_roof(k, sn, e[0], e[1], e[2], SZ[1] + 0.27, FACE if float(e[2]) < 7.0 else 12.3, float(e[0]))
+	_drift(k, sn, MIDX + 0.02, MIDX + LAND - 0.02, 3.504, rz, 0.46, 0.08, 2.0, near)
 	for q: Array in [[-5.35, 3.50], [-1.52, 5.70], [2.55, 7.50]]:      # (and on the windows' hoods, against the wall)
 		k.push(k.at(W(q[0], float(q[1]) + 0.002, FACE), PI))
-		_drift(k, -0.76, 0.76, 0.0, 0.0, 0.50, 0.12, 3.0 + float(q[0]))
+		_drift(k, sn, -0.76, 0.76, 0.0, 0.0, 0.50, 0.12, 3.0 + float(q[0]))
 		k.pop()
-	_drift(k, TOP_SNOW[0], TOP_SNOW[1], 7.004, rz, TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4])
+	_drift(k, sn, TOP_SNOW[0], TOP_SNOW[1], 7.004, rz, TOP_SNOW[2], TOP_SNOW[3], TOP_SNOW[4], near)
 	for sx: float in [-1.0, 1.0]:      # (two soles: what is under the snow is the boards)
 		var q := PackedVector3Array()
 		for e: Array in [[0.0, 0.0], [0.030, 0.012], [0.040, 0.060], [0.030, 0.125], [0.044, 0.200], [0.040, 0.250], [0.014, 0.278], [-0.022, 0.268], [-0.040, 0.215], [-0.034, 0.125], [-0.036, 0.055], [-0.026, 0.012]]:
@@ -1399,7 +1397,7 @@ static func _lies(x: float, d: float, x0: float, x1: float, w: float, h: float, 
 	return h * pow(1.0 - u, 1.6) * (0.80 + 0.20 * sin(x * 3.1 + sd * 1.3)) * (_edge(x, x0, x1, w, sd) / w + 0.35) + 0.010 * sin(x * 11.0 + d * 9.0) * (1.0 - u) * u
 
 
-static func _drift(k: Kit, x0: float, x1: float, y: float, rz: float, w: float, h: float, sd: float) -> void:
+static func _drift(k: Kit, key: String, x0: float, x1: float, y: float, rz: float, w: float, h: float, sd: float, frays := false) -> void:
 	var rows: Array = []
 	for r in 10:
 		var u := 1.0 - r / 9.0
@@ -1410,9 +1408,16 @@ static func _drift(k: Kit, x0: float, x1: float, y: float, rz: float, w: float, 
 			var d := u * _edge(x, x0, x1, w, sd)
 			row.append(W(x, y + (_lies(x, d, x0, x1, w, h, sd) + 0.002 if r > 0 else -0.006), rz - d))
 		rows.append(row)
-	var n0: int = k.buf("n.snow").v.size()
-	k.sheet("n.snow", rows, false, -1.0)
-	P.from_above(k, "n.snow", int(k.buf("n.snow").v.size()) - n0)
+	var n0: int = k.buf(key).v.size()
+	k.sheet(key, rows, false, -1.0)
+	P.from_above(k, key, int(k.buf(key).v.size()) - n0)
+	for hm: Array in ([["f.damp", -0.03, 0.20, 0.0032], ["f.snow4", -0.07, 0.10, 0.0066]] if frays else []):      # (its edge is not cut with a knife, and the boards before it are wet)
+		var a0 := PackedVector2Array()
+		var a1 := PackedVector2Array()
+		for p: Vector3 in rows[0]:
+			a0.append(V(p.x, p.z - float(hm[1])))
+			a1.append(V(p.x, p.z - float(hm[2])))
+		Tread.hem(k, a0, a1, y + float(hm[3]), hm[0])
 
 
 static func _out(z: Node3D, k: Kit) -> void:
@@ -1482,21 +1487,23 @@ static func _out(z: Node3D, k: Kit) -> void:
 
 # ------------------------------------------------------------------ the lamps
 static func _light(z: Node3D, k: Kit) -> void:
-	var leafy := {"shadow": false, "spec": 0.05, "fog": 0.16, "att": 0.9}
+	var leafy := {"shadow": false, "spec": 0.0, "fog": 0.16, "att": 0.9, "nogi": true}      # (no lantern hangs where they are: nothing of them in the floor. Nor in the bake: it has room for thirty-two lamps, and these stand in the leaves they light)
 	# in the leaves of the two beds
 	for q: Array in [[-3.45, 1.12, -4.95, 1.9, 4.6], [0.95, 1.05, -4.55, 1.7, 4.4], [3.60, 1.20, -4.95, 1.9, 4.8], [-1.45, 1.10, 4.72, 1.7, 4.6], [1.00, 1.16, 4.66, 1.7, 4.6], [2.75, 1.08, 4.70, 1.3, 4.0]]:
 		z.call("omni", W(q[0], q[1], q[2]), WARM, q[3], q[4], leafy)
 	for s: float in [-1.0, 1.0]:
-		z.call("omni", W(5.36, 0.74, s * 3.24), WARM, 0.95, 3.6, {"shadow": false, "spec": 0.10, "fog": 0.10, "att": 1.0, "nogi": true})
+		z.call("omni", W(5.26, 0.69, s * 3.21), WARM, 0.95, 3.6, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 1.0, "nogi": true})
 	z.call("omni", W(6.02, 1.46, 6.86), WARM, 0.75, 3.4, {"shadow": false, "spec": 0.10, "fog": 0.10, "att": 1.0, "nogi": true, "name": "Hammock"})
 	# what the lamps among the leaves and on the water throw up at the wheel overhead: it is a painted one, and was black
 	z.call("area", W(0, 0.62, 0), Vector3.UP, 10.0, 6.0, Color(1.0, 0.86, 0.60), UPWARD, 9.0, {"shadow": false, "spec": 0.0, "fog": 0.0, "att": 0.4, "nogi": true, "name": "FromBelow"})
+	# ... and the lamps in the cups through the laths of the arbour, on the wall over it: as far as the ceiling there was nothing on it at all
+	z.call("area", W(0, 3.46, -7.6), Vector3.UP, 17.0, 2.6, Color(0.86, 1.0, 0.62), 0.16, 5.0, {"shadow": false, "spec": 0.0, "fog": 0.0, "att": 0.5, "nogi": true, "name": "FromArbour"})
 	# over the court where one arrives
 	z.call("omni", W(7.45, H - 3.05, -3.5), WARM, 2.3, 7.0, {"shadow": true, "spec": 0.12, "fog": 0.15, "att": 0.9})
 	z.call("spot", W(6.4, 5.4, 1.6), W(HALF, 2.4, 0.0), WARM, 3.2, 6.5, 30.0, {"shadow": false, "spec": 0.2, "fog": 0.05, "att": 0.6, "edge": 0.6})
 	# under the arbour, from three of the cups
 	for q: Array in [[-3.05, 2.42, -8.95], [0.15, 2.40, -6.55], [4.25, 2.42, -8.90], [7.35, 2.40, -7.05], [-7.05, 2.40, -6.65]]:
-		z.call("omni", W(q[0], q[1], q[2]), Color(1.0, 0.92, 0.56), 1.05, 4.2, {"shadow": false, "spec": 0.10, "fog": 0.10, "att": 1.0})
+		z.call("omni", W(q[0], q[1], q[2]), Color(1.0, 0.92, 0.56), 1.05, 4.2, {"shadow": false, "spec": 0.03, "fog": 0.10, "att": 1.0, "nogi": true})
 	# the pavilion: a lamp by either wall, and the fire, which is what lights the Host from under his chin; and one behind him, for the wall he is seen against
 	z.call("omni", W(-9.05, 2.50, -1.55), WARM, 1.25, 4.4, {"shadow": true, "spec": 0.12, "fog": 0.12, "att": 1.0})
 	z.call("omni", W(-7.55, 2.50, 1.62), WARM, 1.25, 4.4, {"shadow": false, "spec": 0.12, "fog": 0.12, "att": 1.0})
@@ -1514,12 +1521,12 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# what the green steps of the ceiling let down, on the tops of everything
 	z.call("area", W(0, 6.30, 0), Vector3.DOWN, 5.4, 5.4, Color(0.72, 1.0, 0.64), 0.045, 9.0, {"shadow": true, "spec": 0.0, "fog": 0.0, "att": 0.4})
 	# the passage, and out of doors
-	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.95, 3.05, {"shadow": false, "spec": 0.12, "fog": 0.15, "att": 1.0})
+	z.call("omni", W(DOORX - 0.35, 1.72, 11.28), FIRE, 0.95, 3.05, {"shadow": false, "spec": 0.12, "fog": 0.15, "att": 1.0, "nogi": true})
 	for q: Array in [[-9.85, 2.10], [-5.6, 4.55], [-1.52, 6.65], [5.95, 8.95]]:
-		z.call("lights_too", z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": float(q[0]) > 5.0, "spec": 0.15, "fog": 0.10, "att": 0.9}), ["shell", "s5"])
+		z.call("lights_too", z.call("omni", W(q[0], float(q[1]) - 0.12, 13.75), WARM, 2.7, 5.8, {"shadow": float(q[0]) > 5.0, "spec": 0.15, "fog": 0.10, "att": 0.9, "nogi": true}), ["shell", "s5"])
 	for q: Array in STEP_LAMPS:
 		z.call("lights_too", z.call("omni", W(float(q[0]) - 0.16, float(q[1]) + 0.24, q[2]), WARM, 1.35, 2.9, {"shadow": false, "spec": 0.12, "fog": 0.04, "att": 0.9, "nogi": true}), ["shell", "s5"])
-	z.call("bounce", W(0, 3.1, 0), W(20.4, 7.0, 20.4), {"energy": 1.0, "prop": 0.7, "without": ["flame", "p.oil"]})
+	z.call("bounce", W(-3.85, 3.15, -3.6), W(28.0, 7.0, 28.0), {"energy": 1.5, "prop": 0.7, "without": ["flame", "p.oil"]})
 	z.call("probe", W(0, 2.9, 0), W(19.6, 6.4, 19.6), {"off": W(6.9, -1.0, -5.0), "interior": true})
 	Way.build(z, k, 4, func(q: Kit, side: int) -> void:
 		if side == 1:

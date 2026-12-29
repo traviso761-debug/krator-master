@@ -1,7 +1,7 @@
 extends "res://tests/sanctum_walk_test.gd"
 ## THE HOUSE OF THE NINTH, WALKED: the Sanctum's own test (tests/sanctum_walk_test.gd, which says what every part asks) on another house. Its floors are flooded
 ## from the road to the roof, by the visitor's doors and by the house's own; then a body goes the visitor's way with the host's keys.
-##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/black_ninth_walk_test.gd -- --part=names|things|reach|look|lamps|unseen|walk|doors|house|week|folk
+##   godot --headless --fixed-fps 60 --audio-driver Dummy --path godot --script res://tests/black_ninth_walk_test.gd -- --part=names|things|reach|look|lamps|unseen|walk|doors|house|week|folk|bounce
 ## `--zones=a,b`: only these are built (a half-built house may be asked about its finished half). `--part=doors`: a body goes through every secret door, and
 ## is not stopped by its leaf. The other options as there: `--in=`, `--rays=`, `--verbose`, `--sweep=`, `--prompts=`, `--from=`, `--to=`.
 const Way := preload("res://black_ninth/bn_wallway.gd")
@@ -410,6 +410,13 @@ func _physics_process(dt: float) -> bool:
 		_house()
 		_end()
 		return false
+	if part == "bounce" and frame == 3:
+		frame += 1
+		part = "bounce!"
+		_bounce()          # (the Sanctum's own question, asked in `reach` too: no more than 32 lamps to a box)
+		_lit_rooms()
+		_end()
+		return false
 	if part == "week" and frame == 3:
 		frame += 1
 		part = "week!"
@@ -586,6 +593,64 @@ func _house() -> void:
 			why = "by a way about, %.0f m where it is %.0f: %s" % [long, straight, "; ".join(Array(way).filter(func(p: Vector3) -> bool: return way.find(p) % maxi(1, way.size() / 9) == 0).map(func(p: Vector3) -> String: return l(p)))]
 		ok("the house's own way: %s to %s" % [last[0], q[0]], not way.is_empty() and short, why)
 		last = q
+
+
+## `--part=bounce`: THE LIGHT A ROOM THROWS BACK IS LIT WHERE ONE STANDS IN IT (bn_bounce.gd). From the middle of every room that has a box of its own, and from half way to each of its
+## corners, four ways round: the box one stands in is lit, and none lies on one's head that was baked round the next room. A room that has none has an air of its own that says how
+## dark it is. (Which meshes touch more than two boxes is printed; it is no fault as long as the two that count are the right ones)
+func _lit_rooms() -> void:
+	var zones: Dictionary = host.get("zones")
+	var b: RefCounted = (load("res://black_ninth/bn_bounce.gd") as GDScript).new(zones, host.get("rooms"))
+	for t: String in b.call("say"):
+		print("  " + t)
+	var boxes: Array = b.get("boxes")
+	var dark: PackedStringArray = []
+	var strange: PackedStringArray = []
+	var bare: PackedStringArray = []
+	var asked := 0
+	var with := 0
+	for r: Dictionary in host.get("rooms"):
+		if not zones.has(r["zone"]):
+			continue
+		var z: Node3D = zones[r["zone"]]
+		var p: PackedVector2Array = r["wp"]
+		var mid := Vector2.ZERO
+		for q: Vector2 in p:
+			mid += q / p.size()
+		var up := minf(1.62, (float(r["y1"]) - float(r["y0"])) * 0.7)
+		if not boxes.any(func(q: Dictionary) -> bool: return (q["home"] as Array).has(r["id"])):
+			var at := z.global_transform.affine_inverse() * Vector3(mid.x, float(r["y0"]) + up, mid.y)
+			var airs: Array = (z.get_meta("lane", []) as Array) + (z.get_meta("airs", []) as Array)
+			var own := bool((z.get("spec") as Dictionary).get("sky", false))
+			for q: Dictionary in airs:
+				if (q["box"] as AABB).has_point(at):
+					own = own or (bool(q.get("sky", false)) and not q.get("pane", false)) or float(q.get("amb", 0.0)) >= 0.1
+					break
+			if not own:
+				bare.append("%s at %s" % [r["id"], l(z.global_transform * at)])
+			continue
+		with += 1
+		var from: Array = [mid]
+		for q: Vector2 in p:
+			from.append(mid.lerp(q, 0.55))
+		for q: Vector2 in from:
+			if not Geometry2D.is_point_in_polygon(q, p):
+				continue
+			var eye := Vector3(q.x, float(r["y0"]) + up, q.y)
+			(host.get("cam") as Camera3D).global_position = eye
+			host.set("active", r["zone"])
+			host.call("_show_neighbours", eye.y)
+			for w in 4:
+				asked += 1
+				var lit: Array = (b.call("order", eye, Vector3(sin(w * PI * 0.5), 0.0, cos(w * PI * 0.5)), r["zone"]) as Array).filter(func(t: Array) -> bool: return t[2] and ((t[1] as Dictionary)["is"] as AABB).has_point(eye))
+				if not lit.any(func(t: Array) -> bool: return t[1]["zone"] == r["zone"]):
+					dark.append("%s at %s" % [r["id"], l(eye)])
+				for t: Array in lit:
+					if t[1]["zone"] != r["zone"]:
+						strange.append("%s lies in %s at %s" % [t[1]["id"], r["id"], l(eye)])
+	ok("a room's own light is lit wherever one stands in it (%d rooms, asked %d times)" % [with, asked], dark.is_empty() and with > 0, "; ".join(dark.slice(0, 6)))
+	ok("and no other's", strange.is_empty(), "; ".join(strange.slice(0, 6)))
+	ok("a room that throws nothing back has an air of its own", bare.is_empty(), "; ".join(bare))
 
 
 ## where two pieces of floor that ought to be one come nearest to each other

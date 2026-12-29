@@ -45,12 +45,16 @@ static func stuffs(m: RefCounted) -> void:
 
 static func materials(m: RefCounted) -> void:
 	stuffs(m)
-	BnMats.variant(m, "n.cinder", "hl.ash", {"tint": Vector3(0.29, 0.285, 0.275), "tile": 1.4})
+	BnMats.variant(m, "n.cinder", "hl.ash", {"tint": Vector3(1.75, 1.72, 1.66), "tile": 3.4, "loose": true, "macro_k": 1.0})      # (ash is grey; at a sixth of this the heap was a black cloth laid over the rock)
+	BnMats.variant(m, "n.straw", "hl.muck", {"tint": Vector3(0.20, 0.145, 0.105), "tile": 1.3, "nscale": 1.3})      # (the same in bn_court_bits.gd)
+	BnMats.variant(m, "c.black", "hl.tent", {"gain": 2.6, "tint": "9a8478"})
 	Beds.stain(m, "hl.run", {"col": W(0.030, 0.020, 0.012), "k": 0.85, "rough": 0.55, "kind": 0})
 
 
 static func build(z: Node3D, k: Kit) -> void:
 	_road(z, k)
+	_fold(z, k)
+	_ice(z, k)
 	_stable(z, k)
 	_guard(k)
 	_fuel(k)
@@ -115,6 +119,82 @@ static func _road(z: Node3D, k: Kit) -> void:
 	z.call("lights_too", z.call("lit", z.call("omni", at + W(0, 2.15, 0), Color(1.0, 0.60, 0.28), 5.0, 17.0, {"fog": 0.35, "spec": 0.15, "att": 1.0, "nogi": true, "name": "LampBend"}), "night", 0.45), ["gorge"])
 
 
+## a fire on the land in a ring of stones, and as far as it reaches (nobody comes near it: from the tower it is a warm place on the floor of the hollow)
+static func _fire(z: Node3D, k: Kit, at: Vector3, e: float, nm: String) -> void:
+	var g: Script = load("res://black_ninth/bn_z_gorge.gd")
+	for j in 9:
+		var a := TAU * j / 9.0
+		k.put(str(g.call("_rough", k, j % 6)), Transform3D(Basis(Vector3.UP, -a + 0.4 * h1(j, 41)).scaled(Vector3.ONE * lerpf(0.45, 0.65, h1(j, 42))), at + W(cos(a) * 0.62, 0.05, sin(a) * 0.62)))
+	k.lathe_at("g.ember", V(at.x, at.z), PackedVector2Array([V(0.46, at.y + 0.02), V(0.26, at.y + 0.13), V(0.0, at.y + 0.16)]), 10)
+	var fl := O.flame(k, 0.31, 0.86, "flame.b")
+	k.part_far[fl] = 0.0      # (a flame as a rule is drawn up to sixty metres off; these are never nearer than that)
+	for q: Array in [[0.0, 0.0, 1.0], [0.17, 0.10, 0.72], [-0.14, 0.13, 0.6]]:
+		k.put(fl, Transform3D(Basis.from_scale(Vector3.ONE * float(q[2])), at + W(q[0], 0.10, q[1])))
+	z.call("lit", z.call("omni", at + W(0, 1.05, 0), Color(1.0, 0.52, 0.20), e, 17.0, {"fog": 0.3, "spec": 0.1, "att": 0.9, "nogi": true, "name": nm}), "night", 0.25)
+
+
+## a tent of black yak wool: low, wide, hollow in its slopes, open toward +x where the smoke goes out (its middle at `at`, turned by `yaw`)
+static func _black_tent(k: Kit, at: Vector3, yaw: float) -> void:
+	k.push(Transform3D(Basis(Vector3.UP, yaw), at))
+	var rows: Array = []
+	for i in 11:
+		var x := lerpf(-2.9, 2.5, i / 10.0)
+		var top := 1.85 - 1.25 * smoothstep(1.1, 2.9, -x) - 0.25 * smoothstep(1.2, 2.5, x) - 0.10 * sin(PI * clampf((x + 1.1) / 2.4, 0.0, 1.0))
+		var row := PackedVector3Array()
+		for j in 13:
+			var u := lerpf(-1.0, 1.0, j / 12.0)
+			row.append(W(x, lerpf(top, 0.16, pow(absf(u), 0.72)) + 0.05 * sin(i * 1.9 + j * 2.3) * absf(u), u * (2.25 - 0.55 * smoothstep(1.3, 2.9, absf(x)))))
+		rows.append(row)
+	k.sheet("hl.tent", rows, false, 1.0, true)
+	for x: float in [-1.1, 1.3]:
+		k.bx("n.beam", x - 0.04, -0.2, -0.04, x + 0.04, 1.95, 0.04, 0.0, "")
+	k.pop()
+
+
+## THE FOLD, down on the plain to the west, where there is grass: a ring of piled stone, as high as a goat will not jump, and beside it whoever minds them
+static func _fold(z: Node3D, k: Kit) -> void:
+	var g: Script = load("res://black_ninth/bn_z_gorge.gd")
+	var c := V(-139.0, 150.0)
+	var on := func(p: Vector2, up := 0.0) -> Vector3: return W(p.x, Land.ground(p.x, p.y) + up, p.y)
+	var ring := PackedVector3Array()
+	for j in 29:      # (open toward the way home)
+		var a := -0.98 + (TAU - 0.34) * j / 28.0
+		var r := 6.6 + 0.5 * sin(a * 2.0 + 0.7) + 0.3 * sin(a * 5.0)
+		ring.append(on.call(c + V(cos(a), sin(a)) * r, -0.08))
+	g.call("_wall", k, ring, 3, 710, false)
+	var rows: Array = []      # (its floor is what goats make of a floor)
+	for i in 7:
+		var row := PackedVector3Array()
+		for j in 25:
+			var a := TAU * j / 24.0
+			var r := (6.35 + 0.5 * sin(2.0 * (PI - a) + 0.7) + 0.3 * sin(5.0 * (PI - a))) * i / 6.0
+			row.append(on.call(c + V(-cos(a), sin(a)) * r, 0.08 - 0.20 * smoothstep(0.80, 1.0, i / 6.0)))
+		rows.append(row)
+	k.sheet("hl.muck", rows, false, -1.0)
+	P.from_above(k, "hl.muck", 7 * 25)
+	_black_tent(k, on.call(c + V(10.4, 3.4)), 0.5)
+	_fire(z, k, on.call(c + V(14.0, 1.6)), 6.5, "LampFold")
+
+
+## THE ICE: what the house drinks from the ninth week of winter on is cut out of the pan and comes up on mules. A wall against the wind, a fire that is not let go out
+## (the saws freeze), and what lies ready
+static func _ice(z: Node3D, k: Kit) -> void:
+	var g: Script = load("res://black_ninth/bn_z_gorge.gd")
+	var c := V(223.0, 235.0)
+	var on := func(p: Vector2, up := 0.0) -> Vector3: return W(p.x, Land.far_floor(p.x, p.y) + up, p.y)
+	var arc := PackedVector3Array()
+	for j in 10:
+		var a := lerpf(2.4, 5.0, j / 9.0)
+		arc.append(on.call(c + V(cos(a), sin(a)) * 3.6, -0.1))
+	g.call("_wall", k, arc, 4, 730, false)
+	_fire(z, k, on.call(c), 7.5, "LampIce")
+	for j in 21:      # (blocks as long as a mule is wide)
+		var p: Vector3 = on.call(c + V(4.6 + 0.66 * (j % 4), 2.0 + 0.50 * ((j / 4) % 3)), 0.17 + 0.34 * (j / 12))
+		k.push(Transform3D(Basis(Vector3.UP, 0.4 + 0.10 * (h1(j, 43) - 0.5)), p))
+		k.bx("n.snow", -0.30, -0.17, -0.22, 0.30, 0.17, 0.22, 0.03)
+		k.pop()
+
+
 # ------------------------------------------------------------------ against the south wall
 ## how far the wall's foot stands out at a height (bn_z_shell.gd, `_low`)
 static func _face(y: float) -> float:
@@ -138,7 +218,7 @@ static func _heap(k: Kit, key: String, x: float, zw: float, yh: float, r: float,
 			var lump := 0.22 * f.get_noise_2d(q.x * 2.2, q.y * 2.2) * smoothstep(0.0, 0.25, t) * (1.0 - t * 0.5)
 			row.append(W(q.x, g + up + lump * minf(1.0, up * 2.0), q.y))
 		rows.append(row)
-	k.sheet(key, rows, false, 1.0)
+	k.sheet(key, rows, false, -1.0)      # (the other way round it lay with its face to the ground for two drafts, and the straw on it hung in the air)
 	P.from_above(k, key, (nr + 1) * (na + 1))
 
 
@@ -158,14 +238,14 @@ static func _stable(z: Node3D, k: Kit) -> void:
 	k.bx("n.cut", -0.62, -0.50, -0.30, -0.30, -0.22, 0.62, 0.03)
 	k.bx("n.cut", 0.30, -0.50, -0.30, 0.62, -0.22, 0.62, 0.03)
 	k.pop()
-	_heap(k, "n.dung", x, _face(-13.6), -11.9, 4.6, 411)
+	_heap(k, "hl.muck", x, _face(-13.6), -11.9, 4.6, 411)
 	for j in 46:      # (straw, forked out with it)
 		var a := PI * h1(j, 71)
 		var d := 0.6 + 3.7 * h1(j, 72)
 		var q := V(x - cos(a) * d, _face(-13.6) + sin(a) * d)
 		var g := Land.ground(q.x, q.y) + (-11.9 - Land.ground(x, _face(-13.6) + 0.4)) * pow(maxf(0.0, 1.0 - d / 4.9), 1.25)
 		k.push(Transform3D(Basis(Vector3.UP, TAU * h1(j, 73)) * Basis(Vector3.RIGHT, 0.35), W(q.x, g + 0.10, q.y)))
-		k.bx("n.straw", -0.30 * h1(j, 74) - 0.12, -0.03, -0.10, 0.30, 0.05, 0.16, 0.02, "b")
+		k.bx("n.straw", -0.14 * h1(j, 74) - 0.07, -0.05, -0.06, 0.16, 0.0, 0.09, 0.02, "b")
 		k.pop()
 	P.steam(z, "Dung", W(x + 0.3, -12.1, _face(-13.6) + 1.2), 2.6, 5.2, {"tint": Color(0.44, 0.45, 0.50), "energy": 0.0, "opacity": 0.16, "speed": 0.32, "drift": V(0.5, 0.2)})
 

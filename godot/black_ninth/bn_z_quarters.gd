@@ -1209,9 +1209,9 @@ static func build(z: Node3D) -> void:
 	Rooms.wash(z, k, m, host)
 	P.tags(k, NOTES)
 	k.tube("n.iron", PackedVector3Array([W(-3.074, 2.984, -25.02), W(-2.992, 2.982, -25.02)]), 0.0022, 5, true)      # (a nail, in the joint between two of the bricks)
-	Beds.bounced(z, host, [
-		{"a": W(-19.6, -0.25, -22.6), "b": W(7.45, 9.2, 0.5), "grow": V(-1, -1)},      # chant hall, kitchen, wash
-		{"a": W(-5.8, -0.25, -47.9), "b": W(9.5, 9.2, -23.0), "grow": V(-1, -1)},      # the Comb and its lobby
+	Beds.bounced(z, [
+		{"a": W(-19.6, -4.55, -26.55), "b": W(7.45, 8.975, 0.5)},      # chant hall, kitchen, wash
+		{"a": W(-15.4, -3.45, -47.9), "b": W(9.5, 9.0, -23.0)},      # the Comb and its lobby
 	])
 	z.set_meta("airs", [
 		{"box": AABB(W(-7.8, -1.0, -22.8), W(18.6, 11.0, 24.0)), "amb": 0.07, "ambc": cold, "fog": 2.4},

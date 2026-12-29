@@ -56,7 +56,9 @@ func at_hour(day: float, dawn: float, _h: float) -> void:
 			"dawn": k = dawn
 			"dusk": k = 4.0 * day * (1.0 - day)
 		k = lerpf(float(q[3]), 1.0, k)
-		l.light_energy = float(q[1]) * k
+		var e := float(q[1]) * k      # (in steps of a two-hundredth: for a lamp in the bake that changes at every frame the engine reckons its whole box anew at every frame)
+		if absf(e - l.light_energy) > 0.005 * float(q[1]) or k == 0.0 or k == 1.0:
+			l.light_energy = e
 		l.visible = k > 0.004
 	for q: Array in beams:      # (what is drawn of a lamp in the air goes out with it)
 		if is_instance_valid(q[0]) and is_instance_valid(q[2]):

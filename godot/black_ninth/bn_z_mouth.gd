@@ -86,6 +86,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-10.85, -60.0, -17.6), Vector3(60.0, 60.0, 1.08)), Kit.span(Vector3(-60.0, -60.0, -17.6), Vector3(-10.85, 60.0, 1.08)), Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(60.0, 60.0, -17.6)), Kit.span(Vector3(-60.0, -60.0, 1.08), Vector3(60.0, 60.0, 60.0))]      # (the cave, the gullet, the throat, and the bridge, which is out of doors)
 	z.set_meta("start", [Vector3(1.2, 0.1, 0.4), 0.0])
 	z.set_meta("airs", [{"box": AABB(Vector3(-14.4, 13.6, 0.55), Vector3(9.4, 16.0, 13.0)), "sky": true, "fog": 1.0, "exp": 1.7, "ambe": 2.4}])      # (the bridge is out of doors, and by now it is night there)
 	_cave(z, k)
@@ -889,7 +890,7 @@ static func _light(z: Node3D) -> void:
 		z.call("omni", RING + W(cos(a) * RING_R * 0.94, -1.35, sin(a) * RING_R * 0.94), RED, 1.6, 7.0, {"fog": 0.6, "spec": 0.06})
 	# what comes out of there: a red that runs along both sides of the way in, and out over the floor of those who go round. (A lamp for that side alone: with the ring's own, and its
 	# shadow, everybody who goes by would have had the whole cave drawn anew)
-	var spill: Light3D = z.call("lights_too", z.call("area", W(0, 3.4, 1.34), W(0, -0.05, 1.0), 8.4, 6.0, RED, 1.1, 8.0, {"fog": 0.0, "spec": 0.4, "nogi": true}), ["kora"])
+	var spill: Light3D = z.call("lights_too", z.call("area", W(0, 3.4, 1.34), W(0, -0.05, 1.0), 8.4, 6.0, RED, 1.1, 8.0, {"fog": 0.0, "spec": 0.0, "nogi": true}), ["kora"])      # (no highlight: the polished floor of the gallery showed the whole lamp, a burning slab beside the wall of tea)
 	spill.light_cull_mask &= ~int(z.call("layers"))
 	# and along the ledges a few small fires among the faces, yellow: without them it would all be one red
 	for q: Array in [[-9.0, 2.05, -3.6], [-8.9, 3.95, -9.2], [-8.8, 1.25, -11.6], [9.0, 1.25, -5.4], [8.9, 2.95, -9.8], [8.8, 4.9, -6.6]]:
@@ -908,8 +909,8 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", W(2.10, 5.16, -16.35), Color(1.0, 0.76, 0.48), 3.4, 7.5, {"shadow": true, "fog": 0.25, "spec": 0.2, "att": 1.1})      # (whoever watches there has a lamp by him; it is what one sees move behind the eyes)
 	z.call("omni", W(-12.3, 7.7, -20.0), WARM, 1.2, 5.0, {"shadow": true, "fog": 0.3, "spec": 0.5})
 	z.call("omni", W(-6.6, 4.9, -20.0), WARM, 1.4, 5.5, {"shadow": true, "fog": 0.3, "spec": 0.5})
-	z.call("bounce", W(0, 6.4, -8.0), W(21.6, 18.4, 18.4), {"energy": 1.0, "prop": 0.65, "without": ["flame", "flame.b"]})
-	z.call("bounce", W(-6.0, 5.2, -20.0), W(15.8, 10.4, 3.2), {"energy": 1.0, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
-	z.call("bounce", W(-12.4, 12.0, -8.8), W(3.0, 14.4, 20.4), {"energy": 1.0, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", W(0.0, 4.25, -9.65), W(21.3, 21.3, 21.3), {"energy": 1.0, "prop": 0.65, "without": ["flame", "flame.b"]})
+	z.call("bounce", W(-6.05, 7.8, -19.595), W(15.8, 15.8, 3.95), {"energy": 1.0, "prop": 0.6, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", W(-12.4, 6.9, -10.15), W(2.8, 22.4, 22.4), {"energy": 1.0, "prop": 0.6, "without": ["flame", "flame.b"], "more": true})
 	z.call("probe", W(0, 6.2, -7.8), W(20.4, 18.0, 17.4), {"off": W(0, -5.2, 2.5), "far": 40.0})
 	z.call("dust", W(0, 4.0, -7.5), W(17.0, 8.0, 14.0), 220, Color(1.0, 0.35, 0.22), 0.012)

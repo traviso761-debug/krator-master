@@ -305,8 +305,8 @@ static func inset(k: Kit, key: String, rows: Array, at: Array, fine: int, toward
 	var side := (rows[0] as PackedVector3Array).size() - 1
 	var nrm := func(r: int, c: int) -> Vector3:
 		var row: PackedVector3Array = rows[r]
-		var n := (row[mini(c + 1, side)] - row[maxi(c - 1, 0)]).cross((rows[mini(r + 1, last)] as PackedVector3Array)[c] - (rows[maxi(r - 1, 0)] as PackedVector3Array)[c]).normalized()
-		return n if n.dot(toward) > 0.0 else -n
+		return (row[mini(c + 1, side)] - row[maxi(c - 1, 0)]).cross((rows[mini(r + 1, last)] as PackedVector3Array)[c] - (rows[maxi(r - 1, 0)] as PackedVector3Array)[c]).normalized()
+	var sg := 1.0 if (nrm.call((last + 1) >> 1, (side + 1) >> 1) as Vector3).dot(toward) > 0.0 else -1.0      # (one way round for the whole sheet, as in _grid: asked corner by corner, those of a face that stands square to `toward` turned round for a hair, and each was a black square in the lamplight)
 	var p := PackedVector3Array()
 	p.resize(nr * nc)
 	for i in nr:
@@ -314,17 +314,13 @@ static func inset(k: Kit, key: String, rows: Array, at: Array, fine: int, toward
 			p[i * nc + j] = shift.call(lie.call(here, i, j))
 	var b: Variant = k.buf(key)
 	var base: int = b.v.size()
-	var sg := 0.0
 	for i in nr:
 		for j in nc:
 			var du := p[i * nc + mini(j + 1, nc - 1)] - p[i * nc + maxi(j - 1, 0)]
 			var dv := p[mini(i + 1, nr - 1) * nc + j] - p[maxi(i - 1, 0) * nc + j]
-			var n := du.cross(dv).normalized()
-			if sg == 0.0:
-				sg = 1.0 if n.dot(toward) > 0.0 else -1.0
-			n *= sg
+			var n := du.cross(dv).normalized() * sg
 			if i == 0 or j == 0 or i == nr - 1 or j == nc - 1:
-				n = (lie.call(nrm, i, j) as Vector3).normalized()
+				n = (lie.call(nrm, i, j) as Vector3).normalized() * sg
 			var T := (k.xf.basis * du).normalized()
 			var q := p[i * nc + j]
 			b.v.append(k.xf * q)

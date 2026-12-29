@@ -14,6 +14,7 @@ const BnPlan := preload("res://black_ninth/bn_plan.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
 const Grade := preload("res://black_ninth/bn_grade.gd")
 const Land := preload("res://black_ninth/bn_land.gd")
+const Things := preload("res://sanctum/sn_things.gd")
 const DIR := "res://black_ninth/"
 const ORDER_9 := ["gorge", "court", "temple", "kora", "mouth", "under", "deep", "quarters", "dojo", "course", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "shell"]
 
@@ -24,12 +25,15 @@ var _sleep := {}                       # {hours, t, done, then}
 var _lit_t := 0.0
 var _lit_h := -1.0
 var by_sun: Array = []                 # [ShaderMaterial, uniform, by day, by night]: papers and panes that follow the hour
+const Bounce := preload("res://black_ninth/bn_bounce.gd")
+var _bounce: RefCounted = null         # which of the boxes of bounced light are lit
 
 
 func _init() -> void:
 	its_plan = BnPlan
 	Kit.coarse_from = 1500 if KFxSwitch.on("bn_coarse") else 0      # (carved figures by the dozen: coarser ones for far off)
 	Light.clear_of = 0.45 if KFxSwitch.on("bn_burnt") else 0.0      # (what a lamp stands in is not baked: it was burnt white, and every polished floor showed it)
+	Light.strongest = KFxSwitch.on("bn_burnt")      # (... and no wick shines for thirty others)
 	its_builders = {}
 	for id: String in ORDER_9:
 		if ResourceLoader.exists(DIR + "bn_z_%s.gd" % id):
@@ -67,6 +71,9 @@ func _exit_tree() -> void:
 	KCharFigure.coat = 1.0
 	Kit.coarse_from = 0
 	Light.clear_of = 0.0
+	Light.strongest = false
+	Things.data = Things.OURS
+	Things.foliage = "l."
 
 
 ## the Sanctum's air with this house's own grade over it: the one it brings turns every red to gold
@@ -395,6 +402,10 @@ func _process(dt: float) -> void:
 		_near_t = 0.2
 		_show_neighbours(cam.global_position.y)
 	super._process(dt)
+	if active != "" and KFxSwitch.on("bn_boxes"):
+		if _bounce == null:
+			_bounce = Bounce.new(zones, rooms)
+		_bounce.call("tick", cam.global_position, -cam.global_basis.z, active)
 
 
 ## WHOEVER LOOKS INTO A GLASS HERE SEES SOMEBODY: a pilgrim with the black strip about the neck, who stands where one's own shadow stands and walks and bows as it does, on a

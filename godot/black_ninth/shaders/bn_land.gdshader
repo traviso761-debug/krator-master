@@ -27,6 +27,7 @@ uniform sampler2D marks_a : filter_linear_mipmap, repeat_disable;
 uniform sampler2D marks_b : filter_linear_mipmap, repeat_disable;
 uniform vec4 at_a = vec4(0.0);
 uniform vec4 at_b = vec4(0.0);
+uniform vec4 pan = vec4(286.0, 246.0, 66.0, 40.0);      // where the last of the water stands (bn_land.gd, PAN)
 varying vec3 wp;
 varying vec3 wn;
 
@@ -67,7 +68,10 @@ void fragment() {
 	big = mix(far_big, big, close * 0.8 + 0.2);
 	float steep = 1.0 - n.y;
 	float wr = smoothstep(0.17, 0.36, steep + (big - 0.5) * 0.20);
-	float ws = (1.0 - wr) * clamp(max(COLOR.r, smoothstep(0.05, 0.19, steep + (big - 0.5) * 0.16)) + (1.0 - COLOR.b) * 0.8, 0.0, 1.0);
+	// the dry river (the same line as in bn_land.gd, `river`: the corners of the far floor are too far apart to say where it is)
+	float low = 1.0 - smoothstep(-33.4, -31.6, wp.y);
+	float rv = low > 0.0 ? abs(wp.x - (142.0 + 34.0 * sin(wp.z / 96.0) + 13.0 * sin(wp.z / 39.0 + 1.0) + 0.10 * wp.z)) : 1000.0;
+	float ws = (1.0 - wr) * clamp(max(max(COLOR.r, low * (1.0 - smoothstep(7.0, 12.0, rv))), smoothstep(0.05, 0.19, steep + (big - 0.5) * 0.16)) + (1.0 - COLOR.b) * 0.8, 0.0, 1.0);
 	float wg = max(0.0, 1.0 - wr - ws);
 
 	vec3 col = vec3(0.0);
@@ -166,17 +170,37 @@ void fragment() {
 	float hold = mix(1.0, smoothstep(0.50, 0.66, bed), smoothstep(0.14, 0.30, steep)) * smoothstep(0.70, 0.46, steep + (h21(floor(wp.xz * 0.7)) - 0.5) * 0.04);
 	// (and never to a line: along the foot of a terrace it lay as a strip five metres wide with two straight sides, a path somebody had cast in concrete)
 	float torn = close * (0.62 * (vn(wp.xz / 4.3 + 2.0) - 0.5) + 0.26 * (vn(wp.xz / 1.6 + 21.0) - 0.5));
-	float sn = smoothstep(0.42, 0.62, min(COLOR.g, 0.62) + (big - 0.5) * 0.7 + torn) * hold * (1.0 - trod);
+	// (nothing has run in the river for nine hundred years but what the wind sweeps off the plain: that comes to rest in it)
+	float lee = 0.60 * low * (1.0 - smoothstep(0.8, 5.0, rv + 8.0 * (vn(wp.xz / 27.0 + 3.0) - 0.42) + 2.6 * (vn(wp.xz / 6.0 + 8.0) - 0.5)));
+	float sn = smoothstep(0.42, 0.62, max(min(COLOR.g, 0.62), lee) + (big - 0.5) * 0.7 + torn) * hold * (1.0 - trod);
 	if (sn > 0.0) {
 		col = mix(col, texture(snow_a, mix(uw * 1.3, us * 0.5, close)).rgb * vec3(0.90, 0.93, 1.0), sn);
 		bump *= 1.0 - 0.75 * sn;
+	}
+	// the pan: ice as black as what stands over it, and on it, in streaks the way the wind goes, what the wind has left; round it a rim of frost
+	float ice = 0.0;
+	float bare_ice = 0.0;
+	if (low > 0.0) {
+		float pr = length((wp.xz - pan.xy) / pan.zw) + 0.42 * (vn(wp.xz / 34.0 + 5.0) - 0.5) + 0.10 * (vn(wp.xz / 7.0) - 0.5);
+		if (pr < 1.12) {
+			ice = low * (1.0 - smoothstep(0.95, 0.98, pr));
+			vec2 lw = vec2(dot(wp.xz, vec2(0.83, 0.56)), dot(wp.xz, vec2(-0.56, 0.83)));
+			float lies = 0.80 * smoothstep(0.52, 0.72, 0.50 * vn(vec2(lw.x / 41.0, lw.y / 6.5)) + 0.30 * vn(vec2(lw.x / 13.0, lw.y / 1.9) + 9.0) + 0.20 * vn(vec2(lw.x / 4.0, lw.y / 0.8) + 2.0));
+			bare_ice = ice * (1.0 - lies);
+			vec3 white = texture(snow_a, uw * 1.3).rgb * vec3(0.84, 0.88, 0.96);
+			col = mix(col, mix(vec3(0.060, 0.076, 0.086), white, lies), ice);
+			col = mix(col, white * 0.80, low * smoothstep(1.10, 0.99, pr) * (1.0 - ice) * smoothstep(0.35, 0.60, vn(wp.xz / 5.0 + 1.0)));
+			bump *= 1.0 - ice;
+			n = normalize(mix(n, vec3(0.0, 1.0, 0.0), ice));
+			sn = max(sn * (1.0 - ice), ice * lies);
+		}
 	}
 	n = normalize(n + bump);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ALBEDO = col * mix(0.62, 1.0, COLOR.a);
 	AO = COLOR.a;
-	ROUGHNESS = mix(0.94, 0.70, sn);
-	SPECULAR = 0.16;
+	ROUGHNESS = mix(mix(0.94, 0.70, sn), 0.17, bare_ice);
+	SPECULAR = mix(0.16, 0.5, bare_ice);
 	// the last of the sun, above the shadow of the rim; and the air between (by hand: a shader that writes FOG is left out of the glow round the lamps as well)
 	float k = air(CAMERA_POSITION_WORLD, wp);
 	EMISSION = mix(ALBEDO * last_sun(wp, n), air_colour(CAMERA_POSITION_WORLD, wp), k);

@@ -622,6 +622,7 @@ static func butter(k: Kit) -> String:
 		var p := k.part("butter", 30.0)
 		p.lathe("n.gilt2", PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.034, 0.0), Vector2(0.034, 0.008), Vector2(0.012, 0.022), Vector2(0.010, 0.040), Vector2(0.020, 0.046), Vector2(0.040, 0.066), Vector2(0.046, 0.090), Vector2(0.046, 0.090), Vector2(0.041, 0.090), Vector2(0.036, 0.074), Vector2(0.0, 0.070)]), 12)
 		p.lathe("n.wax", PackedVector2Array([Vector2(0.040, 0.080), Vector2(0.0, 0.083)]), 12)
+		k.shadeless("butter")      # (nine centimetres of brass right under its own light: its shadow was a black blot as large as a man's hat, on the wall behind every one)
 	return "butter"
 
 

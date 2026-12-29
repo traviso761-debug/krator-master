@@ -124,8 +124,8 @@ loaded as edges; and the four cells on the lowest giant's footing, which one can
 
 ## Switches
 
-`--fx-off=<name>[,<name>]`, the Sanctum's (`sanctum/README.md`) and these: `bn_coarse` the coarser versions of large parts, `bn_glass` the looking-glasses, `urchin_head` the
-Guest's own head on those who wear it; `sn_shafts` leaves out the spokes of light in the temple's air.
+`--fx-off=<name>[,<name>]`, the Sanctum's (`sanctum/README.md`) and these: `bn_coarse` the coarser versions of large parts, `bn_glass` the looking-glasses, `bn_boxes` the choice of
+the boxes of bounced light (without it all of them are lit, and the engine takes whichever two come first), `urchin_head` the Guest's own head on those who wear it; `sn_shafts` leaves out the spokes of light in the temple's air.
 
 A picture batch is the Sanctum's, with `do` words of its own: `day=186` (the sim goes to that day), `mask_on`, and the deep's `low`, `go=`, `hold=`, `lamp=`, `room=`, `time=`, `set`.
 

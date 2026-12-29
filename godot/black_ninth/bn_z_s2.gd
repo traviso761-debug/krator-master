@@ -176,6 +176,7 @@ static func materials(m: Object) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-11.15, -60.0, -60.0), Vector3(60.0, 60.0, 60.0)), Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(-11.15, 60.0, 60.0))]      # (the library, and the stair inside its wall)
 	z.set_meta("start", [Vector3(DOOR, 0.1, -9.9), 180.0 - 28.0])
 	z.set_meta("airs", [{"box": AABB(Vector3(-13.2, -0.5, -14.2), Vector3(12.0, 6.5, 8.0)), "sky": true, "pane": true}])      # (the door from the bridge)
 	_shell(z, k)
@@ -1483,9 +1484,13 @@ static func _light(z: Node3D) -> void:
 	# what the coffer's three steps let down: hardly a light, but it has the floor in it, and the heads of the columns
 	z.call("area", W(0, H - 0.05, -1.3), Vector3.DOWN, 5.0, 11.6, Color(1.0, 0.70, 0.34), 0.085, 11.0, {"spec": 0.0, "fog": 0.0, "shadow": true, "att": 0.35})
 	# and what the table and all its paper throw up past the lamp's lid: the coffer, the beams and the top of the shelves have nothing else
-	z.call("area", W(0, LAMP + 0.26, c), Vector3.UP, 1.5, l, Color(1.0, 0.80, 0.52), 0.12, 8.0, {"shadow": false, "spec": 0.0, "fog": 0.0, "att": 0.4, "nogi": true, "name": "FromTable"})
+	z.call("area", W(0, LAMP + 0.26, c), Vector3.UP, 1.5, l, Color(1.0, 0.80, 0.52), 0.20, 8.0, {"shadow": false, "spec": 0.0, "fog": 0.0, "att": 0.4, "nogi": true, "name": "FromTable"})
+	# the collars of the six columns are lit from within, and nothing they throw was in the room: it is on the brackets over them, on the beams, in the coffer's steps, and on the top shelves of every wall
+	for x: float in [-COLX, COLX]:
+		for cz: float in COLZ:
+			z.call("omni", W(x, 3.46, cz), Color(1.0, 0.72, 0.36), 0.95, 8.5, {"shadow": false, "spec": 0.0, "fog": 0.05, "att": 0.7, "nogi": true, "name": "Collar%s%d" % ["E" if x > 0.0 else "W", COLZ.find(cz)]})
 	# the stair's own light, out of its paper: on the floor before it, and along the wall of books opposite
-	z.call("area", W(SX - SW * 0.5 - 0.05, 1.5, -1.6), W(-1, 0, 0), 7.0, 2.4, Color(1.0, 0.74, 0.34), 0.16, 8.0, {"spec": 0.0, "fog": 0.2})
+	z.call("area", W(SX - SW * 0.5 - 0.05, 1.5, -1.6), W(-1, 0, 0), 7.0, 2.4, Color(1.0, 0.74, 0.34), 0.32, 8.0, {"spec": 0.0, "fog": 0.2})
 	z.call("omni", W(SX, 1.3, SZ + 0.7), Color(1.0, 0.74, 0.34), 0.9, 4.2, {"spec": 0.2, "fog": 0.2, "att": 0.9})
 	# over the book-wheel
 	z.call("spot", W(WHEEL.x - 0.3, 4.55, 5.0), WHEEL + W(0, 0.3, -0.5), Color(1.0, 0.82, 0.58), 5.2, 6.0, 24.0, {"shadow": true, "att": 0.5, "fog": 0.25, "spec": 0.3, "edge": 0.6})
@@ -1495,7 +1500,7 @@ static func _light(z: Node3D) -> void:
 	var k: Kit = z.get("k")
 	# two before the Reader, one to a side, above the beds; and two in the stair, for the wall of it
 	for s: float in [-1.0, 1.0]:
-		z.call("omni", W(s * 1.66, 3.10, HALF - 0.80), WARM, 1.5, 6.4, {"shadow": false, "spec": 0.0, "fog": 0.12, "att": 0.85})
+		z.call("omni", W(s * 1.66, 3.10, HALF - 0.80), WARM, 1.9, 7.4, {"shadow": false, "spec": 0.0, "fog": 0.12, "att": 0.85})
 		k.push(k.at(W(s * 1.66, 2.92, HALF - 0.42), PI))
 		k.bx("n.iron", -0.05, -0.16, 0.0, 0.05, 0.08, 0.014, 0.004, "n")
 		k.tube("n.iron", Kit.bend(PackedVector3Array([W(0, -0.10, 0.01), W(0, -0.10, 0.28), W(0, 0.0, 0.30)]), 0.08, 5), 0.010, 6)
@@ -1527,7 +1532,7 @@ static func _light(z: Node3D) -> void:
 			k.sol_box(at.x - 0.085, 0.0, at.z - 0.085, at.x + 0.085, 0.40, at.z + 0.085)
 			z.call("omni", at + W(signf(x) * 0.36, 0.56, 0.0), WARM, 0.80, 3.6, {"shadow": false, "spec": 0.0, "fog": 0.10, "att": 0.9})      # (a yard off the column: right beside it the volume burnt white, and the floor showed that)
 	z.call("omni", W(6.9, 1.5, -6.4), WARM, 0.7, 4.6, {"shadow": false, "spec": 0.0, "fog": 0.0, "att": 0.7})
-	z.call("bounce", W(0, 2.9, 0), W(22.4, 6.6, 22.4), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
+	z.call("bounce", W(1.35, 2.5125, -0.55), W(24.9, 6.225, 24.9), {"energy": 1.5, "prop": 0.7, "without": ["flame"]})
 	z.call("probe", W(0, 2.7, 0), W(21.6, 5.6, 21.6), {"off": W(0, -0.9, 0.0), "interior": true})
 	Way.build(z, k, 2, func(q: Kit, side: int) -> void:
 		if side == 1:

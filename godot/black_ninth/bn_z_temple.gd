@@ -112,6 +112,7 @@ static func circle(r: float, n := 48, c := Vector2.ZERO) -> PackedVector2Array:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-60.0, -5.0, -60.0), Vector3(60.0, 60.0, 31.55)), Kit.span(Vector3(-60.0, -5.0, 31.55), Vector3(-7.25, 60.0, 60.0)), Kit.span(Vector3(-7.25, -5.0, 31.55), Vector3(60.0, 60.0, 60.0))]      # (the hall, the room of the shoes, and the porch, which is out of doors)
 	z.set_meta("start", [Vector3(0, 0.1, 35.4), 0.0])
 	z.set_meta("airs", [{"box": AABB(Vector3(-9.0, -1.0, 29.6), Vector3(18.0, 16.0, 12.0)), "sky": true, "fog": 1.8, "ambe": 0.8},      # (the porch stands open: out there it is as light as it is from the yard, and in here as dark)
 		{"box": AABB(Vector3(-13.0, -1.0, -13.0), Vector3(26.0, 16.0, 42.6)), "sky": true, "door": true}])      # (and the hall behind it has a door that is never shut)
@@ -853,7 +854,7 @@ static func _shoes(z: Node3D, k: Kit) -> void:
 	k.put(O.hexlamp(k, 0.5, 0.17, 0.32), k.at(Vector3(-10.4, 3.2, 34.6)))
 	z.call("omni", Vector3(-10.4, 2.05, 34.6), Color(1.0, 0.79, 0.54), 5.6, 7.5, {"shadow": true, "fog": 0.1, "gi": 1.0, "att": 1.0, "spec": 0.05})
 	z.call("omni", Vector3(-10.4, 2.92, 34.6), Color(1.0, 0.70, 0.38), 0.7, 3.6, {"fog": 0.0, "att": 1.0, "spec": 0.0})      # (and what goes up from it, to the beams)
-	z.call("bounce", Vector3(-10.5, 1.7, 34.3), Vector3(7.8, 4.2, 5.8), {"energy": 1.0, "prop": 0.65, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
+	z.call("bounce", Vector3(-10.5, 3.0, 34.8), Vector3(6.4, 6.4, 6.4), {"energy": 1.0, "prop": 0.65, "without": ["flame", "flame.b"], "more": true, "sub": VoxelGI.SUBDIV_64})
 	P.gates(z, "ShoeDoor", Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-6.78, 0, 34.4)), 1.2, 2.4, {"one": true, "near": 1.9})
 	var mine := Kit.new()
 	mine.put(P.pair(mine, 1), Transform3D.IDENTITY)
@@ -903,7 +904,9 @@ static func _light(z: Node3D, k: Kit) -> void:
 	# the porch: three red lanterns; and what is left of the day behind whoever comes in
 	z.call("lights_too", z.call("omni", Vector3(0, 6.2, 35.0), Color(1.0, 0.20, 0.07), 2.4, 9.5, {"shadow": true, "fog": 0.5, "att": 1.0}), ["shell", "court"])
 	z.call("lit", z.call("area", Vector3(0, 5.0, 38.4), Vector3(0, -0.1, -1), 9.0, 9.0, Color(0.42, 0.56, 0.86), 0.12, 20.0, {"fog": 0.6, "spec": 0.4}), "day", 0.12)
-	z.call("bounce", Vector3(0, 7.0, 9.0), Vector3(27.6, 15.6, 45.5), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"]})
+	# (two of them, one behind the other: a single one this long is 22 m wide and lies on the gallery round the hall and on the library above it: sn_light.gd, true_box)
+	z.call("bounce", Vector3(0.0, 6.675, 17.65), Vector3(27.7, 13.85, 27.7), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"]})
+	z.call("bounce", Vector3(0.0, 6.675, 0.0), Vector3(27.7, 13.85, 27.7), {"energy": 0.9, "prop": 0.6, "without": ["flame", "flame.b"], "more": true})
 	z.call("probe", Vector3(0, 6.4, 21.4), Vector3(24.8, 12.9, 18.0), {"off": Vector3(0, -3.6, -2.0), "far": 60.0})
 	z.call("probe", Vector3(0, 7.2, 0.0), Vector3(24.8, 14.4, 24.8), {"off": Vector3(0, -2.0, -8.6), "far": 60.0})
 	z.call("dust", Vector3(0, 5.0, 14.0), Vector3(20.0, 9.0, 32.0), 420, Color(1.0, 0.72, 0.42), 0.012)

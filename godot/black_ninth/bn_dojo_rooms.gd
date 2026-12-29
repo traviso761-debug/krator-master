@@ -39,7 +39,13 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 	return PackedVector2Array([V(x0, z0), V(x1, z0), V(x1, z1), V(x0, z1)])
 
 
+static func linen(m: Object) -> void:      # (washed often, never white. The course has some of it too)
+	BnMats.variant(m, "c.sack", "d.linen", {"lib": "cloth.cotton.muslin", "tile": 0.45, "tint": "bfb196", "gain": 0.86, "nscale": 0.6})
+
+
 static func materials(m: Object) -> void:
+	linen(m)
+	BnMats.variant(m, "c.sack", "d.sheet", {"lib": "cloth.cotton.muslin", "tile": 0.45, "tint": "6e3a30", "gain": 0.42, "nscale": 0.8})
 	m.call("add", "d.mark", {"lib": "plaster", "tile": 0.7, "tint": "c9bda4", "gain": 0.9, "nscale": 0.3, "spec": 0.15})
 	m.call("add", "d.lime", {"lib": "plaster", "tile": 1.9, "tint": "bdb29c", "gain": 0.86, "nscale": 0.7, "spec": 0.2})
 	BnMats.variant(m, "h.violet", "h.arms", {"edge_w": 0.05, "edge": Vector3(0.42, 0.27, 0.09), "sway": 0.02})
@@ -344,7 +350,7 @@ static func long_wall(z: Node3D, k: Kit) -> void:
 	var fire := Color(1.0, 0.72, 0.44)
 	z.call("area", W(15.22, 0.22, -8.0), W(0.42, 1.0, 0.0), 14.8, 0.16, fire, 13.0, 9.0, {"spec": 0.5, "fog": 0.2, "att": 1.0, "name": "Gutter"})
 	z.call("area", W(15.15, 0.30, -8.0), W(-1.0, 0.34, 0.0), 14.8, 0.16, fire, 6.5, 11.0, {"spec": 0.10, "fog": 0.15, "att": 0.9, "name": "GutterBack"})
-	z.call("bounce", W(12.7, 2.1, -8.0), W(6.9, 4.5, 16.3), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
+	z.call("bounce", W(13.75, 2.1, -8.0), W(9.0, 4.5, 18.0), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
 	z.call("probe", W(12.7, 1.6, -8.0), W(6.6, 5.24, 16.0), {"off": W(-0.8, 0.0, 0), "far": 40.0})      # (its box goes a metre below the floor: what lies in its last metre mirrors nothing)
 	z.set_meta("arms_hung", hung["n"])
 
@@ -467,7 +473,7 @@ static func cot(k: Kit, kind := 0, key := "n.felt") -> String:
 				var u := c / 8.0 - 0.5
 				row.append(W(u * 0.52, 0.425 + 0.085 * sqrt(maxf(0.0, 1.0 - pow(absf(u) * 2.0, 3.0))) * sqrt(maxf(0.0, 1.0 - pow(absf(t) * 2.0, 3.0))), 0.24 + t * 0.26))
 			rows.append(row)
-		p.sheet("n.wash", rows, false, -1.0)
+		p.sheet("d.linen", rows, false, -1.0)
 	rows = []
 	var n := 15
 	for r in n + 1:      # a blanket: made, or thrown back
@@ -593,11 +599,11 @@ static func bonesetter(z: Node3D, k: Kit) -> void:
 		for c in 13:
 			var a := TAU * c / 12.0
 			pts.append(o + (Vector3(cos(0.55), -sin(0.55), 0.0) * cos(a) + Vector3(0, 0, sin(a))) * 0.048 + dir * 0.012 * sin(a * 2.0))
-		k.tube("n.wash", pts, 0.0125, 6)
+		k.tube("d.linen", pts, 0.0125, 6)
 	var wrist := sh + dir * 0.43
 	var hook := W(wrist.x, BH - 0.28, -32.75)
 	k.tube("n.rope", PackedVector3Array([wrist + W(0, 0.04, 0), hook]), 0.0055, 5)
-	k.tube("n.wash", PackedVector3Array([wrist + W(-0.05, -0.02, 0), wrist + W(-0.01, 0.065, 0), wrist + W(0.05, 0.03, 0)]), 0.012, 6)
+	k.tube("d.linen", PackedVector3Array([wrist + W(-0.05, -0.02, 0), wrist + W(-0.01, 0.065, 0), wrist + W(0.05, 0.03, 0)]), 0.012, 6)
 	k.put(stool(k), k.at(W(13.50, 0, BZ0 + 1.66), 0.4))      # (beside him, not behind him: what is on the wall is his hand)
 	O.light_butter(k, W(13.50, 0.43, BZ0 + 1.66), 0.0, 1.8)
 	z.call("omni", W(13.46, 0.88, BZ0 + 1.74), Color(1.0, 0.74, 0.47), 2.4, 7.5, {"spec": 0.3, "fog": 0.2, "shadow": true, "att": 1.0})
@@ -659,7 +665,7 @@ static func bonesetter(z: Node3D, k: Kit) -> void:
 	z.call("use", W(AX0 + 1.1, 0.6, COTS[0]), "Lie down", func(_c: Dictionary) -> bool:
 		host.call("pass_time", 6.0, "A cot", "Six hours. Somebody has put a blanket over you, and somebody has been through your bag and put everything back in another order.", func() -> void: host.call("set_flag", "bones.slept", true))
 		return true, {"kind": "use", "id": "cot", "reach": 2.0, "name": "A cot", "sub": "Until somebody needs it", "box": [AX0 + 0.1, 0.3, float(COTS[0]) - 0.42, AX0 + 2.1, 0.62, float(COTS[0]) + 0.42]})
-	z.call("bounce", W(12.7, 1.8, -25.7), W(6.9, 3.9, 16.9), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
+	z.call("bounce", W(13.475, 1.9625, -25.7), W(8.45, 4.225, 16.9), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
 	z.call("probe", W(12.7, 1.3, -25.7), W(6.6, 4.64, 16.6), {"off": W(0, 0.3, 2.0), "far": 40.0})
 
 
@@ -673,7 +679,16 @@ static func _table(z: Node3D, k: Kit) -> void:
 	k.bx("n.lac", -0.05, 0.30, -0.78, 0.05, 0.38, 0.78, 0.008)
 	k.bx("d.hide", -0.33, 0.83, -0.96, 0.33, 0.868, 0.74, 0.016)
 	k.tube("d.hide", PackedVector3Array([W(-0.26, 0.905, -0.84), W(0.26, 0.905, -0.84)]), 0.060, 12, true)
-	k.bx("n.wash", -0.30, 0.868, -0.70, 0.30, 0.872, 0.70, 0.001)      # a clean sheet
+	var cloth: Array = []      # a clean sheet, with the creases of the press in it. It is red, so that it always is
+	for r in 29:
+		var zz := lerpf(-0.70, 0.70, r / 28.0)
+		var row := PackedVector3Array()
+		for c in 17:
+			var x := lerpf(-0.31, 0.31, c / 16.0)
+			var up := 0.0040 * exp(-pow(absf(absf(zz) - 0.35) / 0.028, 1.4)) + 0.0045 * exp(-pow(absf(zz) / 0.028, 1.4)) + 0.0040 * exp(-pow(absf(x) / 0.026, 1.4)) + 0.0030 * sin(x * 9.0 + zz * 5.0) * sin(zz * 11.0 + 1.0)
+			row.append(W(x, 0.8735 + maxf(up, -0.0015) - 0.045 * smoothstep(0.296, 0.312, absf(x)), zz + 0.006 * sin(x * 14.0) * smoothstep(0.60, 0.70, absf(zz))))
+		cloth.append(row)
+	k.sheet("d.sheet", cloth, false, -1.0)
 	# laid out in a row on the end that is free: splints, two rolls, the tongs, the dish
 	for j in 3:
 		k.push(k.at(W(-0.24 + 0.055 * j, 0.835, 0.88), 0.04 * j))
@@ -681,7 +696,7 @@ static func _table(z: Node3D, k: Kit) -> void:
 		k.pop()
 	for j in 2:
 		k.push(Transform3D(Basis(Vector3.BACK, PI * 0.5), W(0.02 + 0.075 * j, 0.868, 0.86)))
-		k.lathe("n.wash", PackedVector2Array([V(0.0, -0.05), V(0.033, -0.05), V(0.033, -0.05), V(0.033, 0.05), V(0.033, 0.05), V(0.0, 0.05)]), 14)
+		k.lathe("d.linen", PackedVector2Array([V(0.0, -0.05), V(0.033, -0.05), V(0.033, -0.05), V(0.033, 0.05), V(0.033, 0.05), V(0.0, 0.05)]), 14)
 		k.pop()
 	for s: float in [-1.0, 1.0]:
 		k.tube("n.blade2", PackedVector3Array([W(0.20 + s * 0.018, 0.838, 0.76), W(0.20 + s * 0.012, 0.838, 0.86), W(0.20, 0.838, 0.98)]), 0.0032, 5)
@@ -751,7 +766,7 @@ static func _press(z: Node3D, k: Kit) -> void:
 		match j:
 			0:      # the Blink: tongs, a dish, small rolls
 				for q in 5:
-					roll.call(cx - 0.42 + 0.085 * q, y, 0.16, 0.036, 0.15, "n.wash", PI * 0.5)
+					roll.call(cx - 0.42 + 0.085 * q, y, 0.16, 0.036, 0.15, "d.linen", PI * 0.5)
 				k.lathe_at("n.white", V(cx + 0.20, 0.19), PackedVector2Array([V(0.0, y), V(0.05, y), V(0.10, y + 0.022), V(0.10, y + 0.03), V(0.0, y + 0.012)]), 18)
 				for q in 5:
 					k.push(Transform3D(Basis(Vector3.UP, q * 1.3), W(cx + 0.20, y + 0.018, 0.19)))
@@ -763,7 +778,7 @@ static func _press(z: Node3D, k: Kit) -> void:
 					k.bx("n.pale", -0.019, 0.0, -0.13, 0.019, 0.010, 0.13, 0.003)
 					k.pop()
 				for q in 3:
-					roll.call(cx + 0.14 + 0.10 * q, y, 0.16, 0.042, 0.18, "n.wash", PI * 0.5)
+					roll.call(cx + 0.14 + 0.10 * q, y, 0.16, 0.042, 0.18, "d.linen", PI * 0.5)
 			2:      # the Fire Road: goose fat
 				for q in 7:
 					pot.call(cx - 0.42 + 0.135 * q, y, 0.13 + 0.10 * (q % 2), 1.0 + 0.25 * P.h1(q, 8), "n.white" if q % 3 != 1 else "n.brz")
@@ -780,18 +795,18 @@ static func _press(z: Node3D, k: Kit) -> void:
 						k.pop()
 			5:      # the Dark: broad bands for ribs
 				for q in 5:
-					roll.call(cx - 0.36 + 0.18 * q, y, 0.17, 0.075, 0.24, "c.sack" if q % 2 == 0 else "n.wash", PI * 0.5)
+					roll.call(cx - 0.36 + 0.18 * q, y, 0.17, 0.075, 0.24, "c.sack" if q % 2 == 0 else "d.linen", PI * 0.5)
 			6:      # the Storm: long splints, for shins
 				for q in 11:
 					k.push(Transform3D(Basis(Vector3.UP, 0.03 * (q % 3)) , W(cx - 0.02, y + 0.012 * (q / 4), 0.09 + 0.05 * (q % 4))))
 					k.bx("n.pale", -0.36, 0.0, -0.020, 0.36, 0.011, 0.020, 0.003)
 					k.pop()
 				for q in 2:
-					roll.call(cx + 0.44, y, 0.10 + 0.12 * q, 0.045, 0.14, "n.wash", 0.0)
+					roll.call(cx + 0.44, y, 0.10 + 0.12 * q, 0.045, 0.14, "d.linen", 0.0)
 			7:      # the Kindness: a pillow and a bowl
-				k.bx("n.wash", cx - 0.30, y, 0.06, cx + 0.10, y + 0.10, 0.32, 0.045)
+				k.bx("d.linen", cx - 0.30, y, 0.06, cx + 0.10, y + 0.10, 0.32, 0.045)
 				k.put(P.bowl(k, "n.white", 0.075), k.at(W(cx + 0.28, y, 0.18)))
 			8:      # and for whoever has come to the end of it: wool, for the ears
 				for q in 6:
-					k.ball("n.wash", W(cx + 0.030 * cos(q * 1.1), y + 0.030 + 0.012 * (q % 2), 0.18 + 0.030 * sin(q * 1.1)), 0.030, 8)
+					k.ball("c.wool", W(cx + 0.030 * cos(q * 1.1), y + 0.030 + 0.012 * (q % 2), 0.18 + 0.030 * sin(q * 1.1)), 0.030, 8)
 	k.pop()

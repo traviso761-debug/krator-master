@@ -40,8 +40,11 @@ const CUT := {
 	"miner": [0.82, 0.240, 0.250, 1.02, 0.235, 0.260, 0.60, 5, 0.010, 0.22, 0.04, 0.10, 0.94, 0.088],
 	"doctor": [0.08, 0.205, 0.205, 0.98, 0.190, 0.240, 0.56, 6, 0.014, 0.20, 0.05, 0.12, 0.84, 0.095],
 	"nobody": [0.14, 0.212, 0.212, 0.97, 0.200, 0.232, 0.56, 5, 0.012, 0.24, 0.05, 0.12, 0.84, 0.080],
-	"sultan": [0.10, 0.400, 0.560, 1.02, 0.680, 0.640, 0.86, 11, 0.016, 0.50, 0.12, 0.26, 0.80, 0.170],      # (stuffed: it hangs as he walks)
+	"sultan": [0.10, 0.400, 0.500, 0.80, 0.620, 0.555, 0.86, 12, 0.026, 0.44, 0.10, 0.15, 0.80, 0.170, true],      # (stuffed: it hangs as he walks; his rings are BELLY's)
 }
+## how a stuffed man is: [height, half across, half deep, how far forward]. He is widest at the navel, hangs over what is tied round him, and falls in under it
+const BELLY := [[1.488, 0.070, 0.066, -0.001], [1.40, 0.392, 0.170, 0.004], [1.33, 0.440, 0.262, 0.012], [1.24, 0.505, 0.370, 0.030], [1.12, 0.578, 0.480, 0.058], [1.00, 0.628, 0.560, 0.080], [0.88, 0.642, 0.582, 0.086],
+	[0.76, 0.606, 0.536, 0.066], [0.62, 0.546, 0.452, 0.034], [0.46, 0.514, 0.408, 0.014], [0.28, 0.520, 0.404, 0.005], [0.10, 0.556, 0.424, 0.0]]
 ## [the cloth, the belt, the trimming], three to a kind
 const PALS := [["w.grey", "c.black", "n.brz"], ["w.dun", "w.slate", "n.brz"], ["w.slate", "w.chalk", "n.giltb"]]
 const OWN := {      # those that are known by their cloth
@@ -101,6 +104,16 @@ static func pal(kind: String, p: int) -> Array:
 
 ## the ring a coat has at a height t (0 the neck, 1 the hem): [half across, half deep, how far forward]
 static func _ring(c: Array, y: float) -> Vector3:
+	if c.size() > 14:
+		var i := 0
+		while i < BELLY.size() - 2 and y < float(BELLY[i + 1][0]):
+			i += 1
+		var q: Array = [BELLY[maxi(i - 1, 0)], BELLY[i], BELLY[i + 1], BELLY[mini(i + 2, BELLY.size() - 1)]]
+		var t := clampf((float(q[1][0]) - y) / (float(q[1][0]) - float(q[2][0])), 0.0, 1.0)
+		var e := Vector3.ZERO
+		for d in 3:
+			e[d] = cubic_interpolate(float(q[1][d + 1]), float(q[2][d + 1]), float(q[0][d + 1]), float(q[3][d + 1]), t)
+		return e
 	var hem: float = c[0]
 	var waist: float = c[3]
 	var w := 0.0
@@ -188,7 +201,7 @@ static func _arm(kind: String, s: float, c: Array) -> PackedVector3Array:
 	var cap := PackedVector3Array([W(s * (x0 - 0.045), 1.362, 0.0), W(s * (x0 + 0.010), 1.352, 0.002), W(s * (x0 + 0.050), 1.285, 0.004)])      # (round at the shoulder, and its end inside the coat)
 	if hand.y < 1.0 and absf(hand.z) < 0.05:
 		return cap + PackedVector3Array([elbow, hand])
-	return cap + PackedVector3Array([elbow + (cap[2] - elbow) * 0.24, elbow + (hand - elbow) * 0.20 + W(0, -0.008, 0), hand])
+	return cap + PackedVector3Array([elbow + (cap[2] - elbow) * 0.38, elbow + (hand - elbow) * 0.32 + W(0, -0.006, 0), hand])
 
 
 ## a coat (part). hung: with its hook, and the wood in its shoulders; else it stands on a pole (`person`, {stand})
@@ -200,8 +213,8 @@ static func coat(k: Kit, kind: String, p := 0, fine := 0, hung := true) -> Strin
 	var c: Array = CUT[kind]
 	var pl := pal(kind, p)
 	var key: String = pl[0]
-	var n := 40 if fine > 0 else 20
-	var m := 12 if fine > 0 else 7
+	var n := (40 if fine > 0 else 20) if kind != "sultan" else (76 if fine > 0 else 30)
+	var m := (12 if fine > 0 else 7) if kind != "sultan" else (24 if fine > 0 else 11)
 	var seed := KINDS.find(kind) * 1.7 + p
 	var rag := 0.12 if kind == "beggar" else (-0.13 if kind == "fool" else 0.0)
 	var way: float = CROSS.get(kind, 0.0)
@@ -255,32 +268,66 @@ static func coat(k: Kit, kind: String, p := 0, fine := 0, hung := true) -> Strin
 		var r1: float = c[13]
 		var pts := _arm(kind, s, c)
 		var cloth := key if kind != "fool" or s > 0.0 else str(pl[1])
-		q.tube(cloth, pts, [0.044, 0.070, 0.074, lerpf(0.070, r1, 0.5), r1] if pts.size() == 5 else ([0.044, 0.070, 0.074, 0.070, lerpf(0.066, r1, 0.4), r1] if kind != "sultan" else [0.055, 0.092, 0.110, 0.118, 0.138, r1]), seg)
+		var rr: Array = [0.044, 0.070, 0.074, lerpf(0.070, r1, 0.5), r1] if pts.size() == 5 else [0.044, 0.070, 0.074, 0.070, lerpf(0.066, r1, 0.4), r1]
+		if kind == "sultan":
+			rr = [0.055, 0.092, 0.110, 0.118, 0.138, r1]
+		if fine > 0:      # (no corner at the elbow, and a crease or two)
+			var src2 := pts
+			var r2 := rr
+			var l5 := src2.size() - 1
+			var m5 := 20 if kind == "sultan" else 13
+			pts = PackedVector3Array()
+			rr = []
+			for u5 in m5 + 1:
+				var f := float(u5) / m5 * (l5 - 0.0001)
+				var i0 := int(f)
+				pts.append(src2[i0].cubic_interpolate(src2[i0 + 1], src2[maxi(i0 - 1, 0)], src2[mini(i0 + 2, l5)], f - i0))
+				rr.append(cubic_interpolate(float(r2[i0]), float(r2[i0 + 1]), float(r2[maxi(i0 - 1, 0)]), float(r2[mini(i0 + 2, l5)]), f - i0) + (0.004 if kind == "sultan" else 0.0022) * sin(u5 * 2.4 + s) * smoothstep(0.0, 3.0, u5) * smoothstep(float(m5), m5 - 3.0, u5))
+			seg = 20 if kind == "sultan" else 14
+		q.tube(cloth, pts, rr, seg)
 		var e := pts[pts.size() - 1]
 		var d := (e - pts[pts.size() - 2]).normalized()
-		q.tube(bind, PackedVector3Array([e - d * 0.050, e + d * 0.003]), [r1 + 0.004, r1 + 0.006], seg)      # (the cuff; and far up in it, the lining)
-		q.tube("c.turquoise", PackedVector3Array([e - d * 0.090, e - d * 0.080, e - d * 0.002]), [0.006, r1 * 0.88, r1 * (0.955 if seg > 10 else 0.90)], seg)
+		var wide := func(back: float) -> float:      # (how wide the sleeve is so far before its end: a flared one is narrow there, and what is laid in it came out of it)
+			for i0 in range(pts.size() - 1, 0, -1):
+				var l0 := pts[i0].distance_to(pts[i0 - 1])
+				if back <= l0:
+					return lerpf(float(rr[i0]), float(rr[i0 - 1]), back / l0)
+				back -= l0
+			return float(rr[0])
+		q.tube(bind, PackedVector3Array([e - d * 0.050, e + d * 0.003]), [maxf(float(wide.call(0.050)), r1 * 0.9) + 0.004, r1 + 0.006], seg)      # (the cuff; and far up in it, the lining)
+		q.tube("c.turquoise", PackedVector3Array([e - d * 0.090, e - d * 0.080, e - d * 0.002]), [0.006, minf(r1 * 0.88, float(wide.call(0.080)) * 0.90), r1 * (0.955 if seg > 10 else 0.90)], seg)
 	# the belt
-	if kind == "sultan":      # (no belt goes round him: eleven yards of silk, that have slipped down in front, a knot, and what was left over)
+	if kind == "sultan":      # (no belt goes round him: eleven yards of silk, that have slipped down under his belly in front, a knot, and what was left over. And a shirt: he has a front)
 		var rows: Array = []
 		for r in 13:
 			var t := r / 12.0
 			var row := PackedVector3Array()
 			for j in n + 1:
 				var a := TAU * j / n
-				var y := float(c[3]) + 0.080 - 0.23 * t - 0.055 * (1.0 + cos(a)) + 0.012 * sin(a * 3.0 + t * 5.0)
+				var y := 1.050 - 0.150 * (1.0 + cos(a)) - 0.185 * t + 0.010 * sin(a * 3.0 + t * 5.0)
 				var g := _ring(c, y)
-				var out := 0.016 + 0.020 * sin(PI * t) + 0.012 * absf(sin(PI * t * 4.0 + 0.35 * sin(a * 2.0)))
+				var out := lerpf(0.014, 0.026, t) + 0.026 * sin(PI * t) + 0.013 * absf(sin(PI * t * 4.0 + 0.35 * sin(a * 2.0)))
 				row.append(W(sin(a) * (g.x + out), y, cos(a) * (g.y + out) + g.z))
 			rows.append(row)
 		q.sheet(pl[1], rows, true, -1.0)
-		var g := _ring(c, float(c[3]) - 0.155)
-		var kn := W(-0.13, float(c[3]) - 0.140, g.y * 0.97 + g.z + 0.055)
+		var shirt: Array = []
+		for r in 19:
+			var y := lerpf(1.462, 0.125, r / 18.0)
+			var g := _ring(c, y)
+			var row := PackedVector3Array()
+			for j in 25:
+				var a := lerpf(-1.0, 1.0, j / 24.0) * lerpf(0.30, 0.62, clampf((y - 0.80) / 0.66, 0.0, 1.0))
+				var f := 0.006 * sin(a * 24.0) - lerpf(0.050, 0.022, smoothstep(0.70, 0.86, y))
+				row.append(W(sin(a) * (g.x + f), y, cos(a) * (g.y + f) + g.z))
+			shirt.append(row)
+		q.sheet(pl[1], shirt, false, -1.0)
+		var g := _ring(c, 0.655)
+		var kn := W(-0.13, 0.655, sqrt(1.0 - pow(0.13 / g.x, 2.0)) * g.y + g.z + 0.052)
 		q.ball(pl[1], kn, 0.052, 12)
 		q.ball(pl[1], kn + W(0.048, 0.022, -0.012), 0.036, 10)
 		for s: float in [-1.0, 1.0]:
-			q.tube(pl[1], PackedVector3Array([kn, kn + W(s * 0.030, -0.13, 0.022), kn + W(s * 0.052, -0.30, 0.014), kn + W(s * 0.060, -0.46 - 0.05 * s, 0.020)]), [0.024, 0.030, 0.036, 0.044], 9)
-			q.tube(pl[2], PackedVector3Array([kn + W(s * 0.059, -0.435 - 0.05 * s, 0.0195), kn + W(s * 0.0602, -0.466 - 0.05 * s, 0.0202)]), [0.0445, 0.0465], 9)
+			q.tube(pl[1], PackedVector3Array([kn, kn + W(s * 0.030, -0.12, 0.016), kn + W(s * 0.048, -0.26, 0.004), kn + W(s * 0.056, -0.41 - 0.05 * s, 0.006)]), [0.024, 0.030, 0.036, 0.044], 9)
+			q.tube(pl[2], PackedVector3Array([kn + W(s * 0.0554, -0.385 - 0.05 * s, 0.0055), kn + W(s * 0.0562, -0.416 - 0.05 * s, 0.0061)]), [0.0445, 0.0465], 9)
 	elif kind not in ["lord", "shepherd", "widow", "judge", "child"]:      # (theirs hang open, or fall straight)
 		var g := _ring(c, float(c[3]))
 		var rows: Array = []
@@ -306,7 +353,8 @@ static func coat(k: Kit, kind: String, p := 0, fine := 0, hung := true) -> Strin
 		q.bx("l.turquoise", -0.019, -0.034, 0.0, 0.019, 0.034, 0.003, 0.0, "")
 		q.pop()
 	# what it hangs by
-	q.tube("n.pale", PackedVector3Array([W(-float(c[1]) + 0.085, 1.372, 0.0), W(-0.05, 1.448, 0.0), W(0.05, 1.448, 0.0), W(float(c[1]) - 0.085, 1.372, 0.0)]), 0.010, 5, true)
+	var sh := float(c[1]) - 0.085 if fine > 0 else minf(float(c[1]) - 0.085, 0.040 + 0.54 * (float(c[2]) - 0.070))      # (the shoulders of the plain ones are cut straight: the wood came out of two of them)
+	q.tube("n.pale", PackedVector3Array([W(-sh, 1.372, 0.0), W(-0.05, 1.448, 0.0), W(0.05, 1.448, 0.0), W(sh, 1.372, 0.0)]), 0.010, 5, true)
 	if hung:
 		q.tube("n.iron", PackedVector3Array([W(0, 1.46, 0.0), W(0, RAIL - 0.03, 0.0), W(0, RAIL + 0.022, 0.022), W(0, RAIL + 0.004, 0.036)]), 0.0045, 4)
 	return nm
@@ -358,11 +406,15 @@ static func call_more(q: Kit, kind: String, c: Array, pl: Array, fine: int) -> v
 						var row := PackedVector3Array()
 						for j in 9:
 							var a := lerpf(-1.75, 1.75, j / 8.0)
-							var rr := 0.040 + 0.052 * smoothstep(1.42, 1.34, y) + 0.006 * u
+							var rr := 0.048 + 0.062 * smoothstep(1.42, 1.34, y) + 0.006 * u
 							row.append(W(s * (x0 - 0.050 + cos(a) * rr * 1.15), y - 0.010 * absf(sin(a)), sin(a) * rr * s * -1.0))
 						rows.append(row)
 					q.sheet("n.plate", rows, false, -1.0, true)
-			q.tube("n.hide", PackedVector3Array([front.call(1.42, -0.14) + W(0, 0, 0.016), front.call(1.22, 0.02) + W(0, 0, 0.022), front.call(1.00, 0.19) + W(0, 0, 0.022)]), 0.013, 4)
+			var strap := PackedVector3Array()
+			for r in 13:
+				var t := r / 12.0
+				strap.append((front.call(lerpf(1.425, 0.995, t), lerpf(-0.145, 0.185, t)) as Vector3) + W(0, 0, lerpf(0.014, 0.027, smoothstep(0.0, 0.25, t)) - 0.008 * smoothstep(0.88, 1.0, t)))
+			q.tube("n.hide", strap, 0.0115, 5)
 		"lady":      # a long scarf over both shoulders
 			for s: float in [-1.0, 1.0]:
 				var rows: Array = []
@@ -399,8 +451,15 @@ static func call_more(q: Kit, kind: String, c: Array, pl: Array, fine: int) -> v
 					var a := PI * j / 4.0
 					q.tube(pl[2], PackedVector3Array([p + W(cos(a) * r, sin(a) * r, 0.030), p + W(-cos(a) * r, -sin(a) * r, 0.030)]), 0.0038, 4)
 		"lord", "sultan":      # a fur as wide as a yoke, a chain with a plate
-			var low := 0.80 if kind == "lord" else 0.945      # (the sultan's goes under his sash)
-			q.tube("c.fur", Kit.bend(PackedVector3Array([front.call(low, 0.15) + W(0, 0, 0.012 if kind == "lord" else -0.010), front.call(1.14, 0.12) + W(0, 0, 0.018), W(0.16, 1.42, 0.05), W(0, 1.49, -0.085), W(-0.16, 1.42, 0.05), front.call(1.14, -0.12) + W(0, 0, 0.018), front.call(low, -0.15) + W(0, 0, 0.012 if kind == "lord" else -0.010)]), 0.08, 3), 0.045, seg)
+			if kind == "lord":
+				q.tube("c.fur", Kit.bend(PackedVector3Array([front.call(0.80, 0.15) + W(0, 0, 0.012), front.call(1.14, 0.12) + W(0, 0, 0.018), W(0.16, 1.42, 0.05), W(0, 1.49, -0.085), W(-0.16, 1.42, 0.05), front.call(1.14, -0.12) + W(0, 0, 0.018), front.call(0.80, -0.15) + W(0, 0, 0.012)]), 0.08, 3), 0.045, seg)
+			else:      # (over his belly, and in under his sash)
+				var pts := PackedVector3Array([W(0, 1.49, -0.085)])
+				for e: Vector3 in [W(0.16, 1.425, 0.05), W(0.172, 1.30, 0.020), W(0.162, 1.17, 0.022), W(0.142, 1.03, 0.022), W(0.112, 0.89, 0.020), W(0.086, 0.735, -0.012)]:
+					var x := e if e.y > 1.4 else (front.call(e.y, e.x) as Vector3) + W(0, 0, e.z)
+					pts.append(x)
+					pts.insert(0, W(-x.x, x.y, x.z))
+				q.tube("c.fur", Kit.bend(pts, 0.06, 3), 0.045, seg)
 			q.tube("n.gilt", Kit.bend(PackedVector3Array([W(-0.12, 1.43, 0.085), front.call(1.18, 0.0) + W(0, 0, 0.05), W(0.12, 1.43, 0.085)]), 0.12, 4), 0.0075, 5)
 			q.push(q.at(front.call(1.17, 0.0) + W(0, 0, 0.055)))
 			q.lathe_z("n.gilt", Vector3.ZERO, 0.042, 0.010, 12)
@@ -476,9 +535,9 @@ static func call_more(q: Kit, kind: String, c: Array, pl: Array, fine: int) -> v
 					var e: Array = [front.call(y, x - 0.050) + W(0, 0, 0.016), front.call(y, x) + W(0, 0, 0.022), front.call(y, x + 0.050) + W(0, 0, 0.016)]
 					rows.append(PackedVector3Array([e[0], e[1], e[2]]))
 				q.sheet(pl[1], rows, false, -1.0, true)
-				q.tube(pl[2], PackedVector3Array([front.call(0.515, s * 0.198 - 0.050) + W(0, 0, 0.024), front.call(0.515, s * 0.102 + 0.050) + W(0, 0, 0.024)]), 0.009, 4)
+				q.tube(pl[2], PackedVector3Array([front.call(0.508, s * 0.150 - 0.053) + W(0, 0, 0.017), front.call(0.508, s * 0.150) + W(0, 0, 0.023), front.call(0.508, s * 0.150 + 0.053) + W(0, 0, 0.017)]), 0.008, 5, true)
 			q.lathe("c.fur", PackedVector2Array([V(0.190, 1.385), V(0.185, 1.425), V(0.130, 1.475), V(0.078, 1.495), V(0.070, 1.470)]), 18)
-			q.push(q.at(front.call(1.19, 0.0) + W(0, 0, 0.030)))
+			q.push(q.at(front.call(1.208, 0.0) + W(0, 0, 0.030)))
 			q.lathe_z(pl[2], Vector3.ZERO, 0.048, 0.010, 12)
 			q.pop()
 			q.tube(pl[2], Kit.bend(PackedVector3Array([W(-0.10, 1.445, 0.10), front.call(1.22, 0.0) + W(0, 0, 0.030), W(0.10, 1.445, 0.10)]), 0.12, 4), 0.0065, 4)
@@ -672,10 +731,13 @@ static func hat(k: Kit, kind: String, p := 0) -> String:
 		"lord", "sultan":      # a turban like a cushion, with a stone in it
 			for j in 5:
 				var pts := PackedVector3Array()
-				for e in 17:
-					var a := TAU * e / 16.0
-					pts.append(W(cos(a) * (0.110 - 0.004 * absf(j - 1.5)), 0.000 + 0.030 * j + 0.026 * sin(a + j * 1.3), sin(a) * (0.112 - 0.004 * absf(j - 1.5))))
-				q.tube(pl[0], pts, 0.030, 7)
+				var rr: Array = []
+				for e in 20:      # (a roll begins and ends behind, one end tucked in under the other)
+					var a := TAU * (e - 1.5) / 16.0 - PI * 0.5 - 0.35 * j
+					var tuck := 1.0 if e in [0, 19] else 0.0
+					pts.append(W(cos(a) * (0.110 - 0.004 * absf(j - 1.5) - 0.016 * tuck), 0.000 + 0.030 * j + 0.026 * sin(a + j * 1.3), sin(a) * (0.112 - 0.004 * absf(j - 1.5) - 0.016 * tuck)))
+					rr.append(0.030 - 0.014 * tuck - (0.0016 if e > 9 else 0.0))
+				q.tube(pl[0], pts, rr, 7)
 			q.ball(pl[1], W(0, 0.105, 0), 0.085, 10, 0.7)
 			q.push(q.at(W(0, 0.055, 0.145)))
 			q.lathe_z("n.gilt", Vector3.ZERO, 0.024, 0.010, 12)
@@ -705,16 +767,20 @@ static func hat(k: Kit, kind: String, p := 0) -> String:
 				var d := W(sin(a), 0.0, 0.35 * cos(a))
 				q.tube(pl[j % 2], PackedVector3Array([W(0, 0.050, 0), d * 0.095 + W(0, 0.125 if j != 1 else 0.165, 0), d * 0.185 + W(0, 0.110 if j != 1 else 0.185, 0.02), d * 0.225 + W(0, 0.035 if j != 1 else 0.115, 0.05)]), [0.066, 0.046, 0.026, 0.009], 8, true)
 				q.ball(pl[2], d * 0.228 + W(0, 0.022 if j != 1 else 0.100, 0.052), 0.017, 7)
-		"judge":      # a high square box
-			q.lathe(pl[0], PackedVector2Array([V(0.090, -0.020), V(0.092, 0.040), V(0.092, 0.040)]), 14)
-			q.push(q.at(W(0, 0.030, 0), PI * 0.25))
-			q.bx(pl[0], -0.088, 0.0, -0.088, 0.088, 0.170, 0.088, 0.006, "b")
-			q.pop()
-			q.push(q.at(W(0, 0.190, 0), PI * 0.25))
-			q.bx(pl[0], -0.128, 0.0, -0.128, 0.128, 0.016, 0.128, 0.004)
-			q.pop()
-			q.tube(pl[2], PackedVector3Array([W(0, 0.208, 0), W(0.120, 0.212, 0.060), W(0.150, 0.120, 0.075)]), 0.0045, 4)
-			q.ball(pl[2], W(0.150, 0.105, 0.075), 0.016, 6)
+		"judge":      # a turban like a pumpkin, sixteen ells in twelve ribs, and the cap it is wound round
+			var rows: Array = []
+			for r in 10:
+				var t := r / 9.0
+				var th := lerpf(0.36, 2.58, t)
+				var row := PackedVector3Array()
+				for e in 61:
+					var a := TAU * e / 60.0
+					var rr := 0.152 * pow(sin(th), 0.8) + 0.010 * absf(sin((a + 0.9 * t) * 6.0)) - 0.005
+					row.append(W(sin(a) * rr, 0.040 + 0.088 * cos(th), cos(a) * rr))
+				rows.append(row)
+			q.sheet(pl[1], rows, true, -1.0)
+			q.lathe(pl[0], PackedVector2Array([V(0.070, 0.110), V(0.062, 0.146), V(0.044, 0.182), V(0.016, 0.208), V(0.0, 0.212)]), 14)
+			q.ball(pl[2], W(0, 0.218, 0), 0.013, 8)
 		"child":      # knitted, with a ball on it
 			q.ball(pl[1], W(0, 0.012, 0), 0.098, 12, 0.86)
 			q.lathe("w.chalk", PackedVector2Array([V(0.096, -0.034), V(0.108, -0.022), V(0.106, 0.012), V(0.095, 0.020)]), 14)

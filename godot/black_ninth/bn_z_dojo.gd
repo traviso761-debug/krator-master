@@ -74,7 +74,7 @@ const NOTES := [
 	{"kind": "read", "id": "lending", "name": "The lending book", "say": "Read what has been lent", "sub": "Signed for with the left hand", "p": Vector3(11.95, 1.0, -8.95), "toward": Vector3(12.55, 0.82, -8.92), "reach": 1.9, "box": [12.2, 0.78, -9.32, 12.9, 0.88, -8.52], "title": "What has been lent", "hand": true,
 		"pages": ["*Sanḍē.* Twelve sabres, to twelve riders.\n\n*Ṭyūsḍē.* Eleven sabres; and a letter from a gate on the road, to say that the twelfth has been put in a glass case and is much admired.\n\n*The same evening.* Twelve sabres. One glass case.",
 			"*Vensḍē.* One spear, two metres twenty.\n\n*Tarsḍē.* One spear, one metre ten; and one spear, one metre ten. Entered as two.\n\n*Firaiḍē.* One bow, to a novice, for practice. One window.\n\n*Always.* Two hands. They are on the wall because somebody once asked what he should take if there was nothing left to take."], "note": "I go through it on the last day of the month. The hands are always there. That is the lesson, I am told."},
-	{"kind": "look", "id": "harness", "name": "Eight coats of plates", "say": "Look at the harness", "sub": "It looks at the wall", "p": Vector3(10.9, 1.4, -7.2), "toward": Vector3(10.0, 1.2, -7.21), "reach": 2.0, "box": [9.72, 0.0, -7.55, 10.34, 1.72, -6.87],
+	{"kind": "look", "id": "harness", "name": "Eight coats of plates", "say": "Look at the harness", "sub": "It looks at the wall", "p": Vector3(10.9, 1.4, -7.2), "toward": Vector3(10.0, 1.3, -7.21), "reach": 2.0, "box": [9.72, 0.10, -7.55, 10.34, 1.82, -6.87],
 		"text": "*No. 341 to 348.* Eight coats of black plates, laced in violet. The steel on the breast is polished, so that whoever strikes at it sees who is doing it. Six in ten stop to look.\n\nThe ninth is the sash on the block. It has never been pierced."},
 	# the Bonesetter
 	{"kind": "read", "id": "bonebook", "name": "The Bonesetter's book", "say": "Read the Bonesetter's book", "sub": "What comes in, and from where", "p": Vector3(12.05, 1.2, -18.75), "toward": Vector3(12.05, 1.05, -17.85), "reach": 1.9, "box": [11.74, 0.98, -18.05, 12.36, 1.24, -17.6], "title": "What comes in, and from where", "hand": true,
@@ -374,6 +374,7 @@ static func materials(m: Object) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-60.0, -60.0, -120.0), Vector3(9.18, 60.0, 60.0)), Kit.span(Vector3(9.18, -60.0, -17.2), Vector3(60.0, 60.0, 60.0)), Kit.span(Vector3(9.18, -60.0, -120.0), Vector3(60.0, 60.0, -17.2))]      # (the hall, the long wall, the bonesetter)
 	z.set_meta("start", [Vector3(-1.4, 0.1, -1.5), 0.0])
 	var cold := Color(0.42, 0.50, 0.72)
 	z.set_meta("airs", [{"box": AABB(W(-12.0, -1.0, -37.0), W(20.9, 12.0, 38.0)), "fog": 3.0, "exp": 1.0, "amb": 0.045, "ambc": cold},      # the hall
@@ -1106,11 +1107,11 @@ static func _light(z: Node3D) -> void:
 	for j in 8:
 		var zz := field(j)
 		z.call("spot", W(-LAMP_X, LAMP_Y, zz), W(-8.0, 1.95, zz), fire, 7.5, 9.0, 45.0, {"att": 0.7, "edge": 0.8, "shadow": true, "casts": Kit.STANDS, "spec": 0.25, "fog": 0.2, "bias": 0.02, "nbias": 0.3, "name": "Greeting%d" % j})
-		z.call("omni", W(-LAMP_X - 0.05, 0.55, zz), fire, 0.5, 3.2, {"spec": 0.4, "fog": 0.0})
+		z.call("omni", W(-LAMP_X - 0.05, 0.55, zz), fire, 0.5, 3.2, {"spec": 0.4, "fog": 0.0, "nogi": true})      # (not in the bake: a hand from its own screen, and standing there for four others, it was brighter than the bake can write down. What it cannot is cut off colour by colour: orange became white, and lay in the polished floor as a pale blue pool)
 	for j in 8:
 		var zz: float = POSTS[j]
 		z.call("spot", W(LAMP_X, LAMP_Y, zz), W(8.0, 1.85, zz), fire, 6.0, 8.0, 45.0, {"att": 0.7, "edge": 0.8, "shadow": true, "casts": Kit.STANDS, "spec": 0.25, "fog": 0.2, "bias": 0.02, "nbias": 0.3, "name": "Post%d" % j})
-		z.call("omni", W(LAMP_X + 0.05, 0.55, zz), fire, 0.4, 3.0, {"spec": 0.4, "fog": 0.0})
+		z.call("omni", W(LAMP_X + 0.05, 0.55, zz), fire, 0.4, 3.0, {"spec": 0.4, "fog": 0.0, "nogi": true})
 	z.call("spot", NINTH, W(0.35, 2.05, 0.0), fire, 6.5, 9.0, 47.0, {"att": 0.7, "edge": 0.8, "shadow": true, "casts": Kit.STANDS, "spec": 0.25, "fog": 0.2, "bias": 0.02, "nbias": 0.3, "name": "Ninth"})
 	# what comes back off the two walls that are lit, which is what one sees the rest of the hall by
 	var wall := Color(1.0, 0.66, 0.40)
@@ -1120,5 +1121,5 @@ static func _light(z: Node3D) -> void:
 	for x: float in [-1.75, 0.0, 1.75]:
 		z.call("omni", W(x, 4.36, NORTH + 0.10), Color(1.0, 0.76, 0.50), 1.9, 4.6, {"spec": 0.08, "fog": 0.1, "shadow": true, "size": 0.12, "bias": 0.02, "nogi": true, "name": "Sill%d" % int(x * 4.0 + 8.0)})      # (none of them in the bake: a hand before blue silk, the middle one laid a pale blue pool on the boards at every lamp of the hall)
 	z.call("omni", W(WHEEL.x, 8.4, WHEEL.y), BnMats.lamp("violet"), 0.9, 9.0, {"spec": 0.0, "fog": 0.0})
-	z.call("bounce", W(0.0, 5.0, -17.0), W(17.0, 11.5, 36.0), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
+	z.call("bounce", W(0.1, 1.4, -17.0), W(18.0, 18.0, 36.0), {"energy": 1.0, "prop": 0.7, "without": ["flame"]})
 	z.call("probe", W(0.0, 5.2, -17.0), W(16.2, 10.6, 34.4), {"off": W(0, -3.4, 0), "far": 60.0})

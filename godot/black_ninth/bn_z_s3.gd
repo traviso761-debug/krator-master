@@ -164,6 +164,7 @@ static func materials(m: Object) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(60.0, 60.0, 10.6)), Kit.span(Vector3(-60.0, -60.0, 10.6), Vector3(60.0, 60.0, 60.0))]      # (the counting house, and the stair inside its wall)
 	z.set_meta("start", [Vector3(9.15, 0.1, -6.6), 62.0])
 	_shell(z, k)
 	_ceiling(k)
@@ -1365,7 +1366,7 @@ static func _light(z: Node3D) -> void:
 	# and the two fires at the gate: they light the beam from below, and whoever steps between them
 	for s: float in [-1.0, 1.0]:
 		z.call("omni", W((float(GATE[0]) + float(GATE[1])) * 0.5 + s * 1.83, 2.34, float(MID[3]) - 0.02), Color(1.0, 0.80, 0.52), 1.5, 6.5, {"spec": 0.25, "fog": 0.35, "att": 1.1, "nogi": true, "name": "GateFire%d" % (0 if s < 0.0 else 1)})
-	z.call("bounce", W(0, 2.45, 0), W(21.0, 5.3, 21.0), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
+	z.call("bounce", W(0.5, 2.6, -0.7), W(22.4, 5.6, 22.4), {"energy": 1.0, "prop": 0.6, "without": ["flame"]})
 	z.call("probe", W(0, 1.02, 0), W(20.6, 4.24, 20.6), {"off": W(0, 0.5, 5.6), "interior": true})      # (it fades out over its last metre, so its box goes a metre below the floor: up to the floor and no farther, the marble had nothing of the gold and mirrored the plain grey squares that the bounced light is reckoned with)
 	var k: Kit = z.get("k")
 	Way.build(z, k, 3, func(q: Kit, side: int) -> void:

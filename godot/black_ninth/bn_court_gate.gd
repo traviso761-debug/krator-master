@@ -18,6 +18,7 @@ const H := 6.6
 const RED := Color(1.0, 0.30, 0.16)
 const OIL := Color(1.0, 0.70, 0.42)
 const HUB := Vector2(-6.9, 40.0)          # the wheel's middle
+const SEEN := Vector2(-0.85, 44.30)       # the lantern over the front leaves
 const UNDER := Vector2(-4.35, 38.7)       # where one stands who turns it as one turns a wheel
 const DAYS := ["mande", "tyusde", "vensde", "tarsde", "phiraide", "saarde", "sande"]
 
@@ -36,6 +37,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "n.lime", "ct.ghost", {"tint": "7a625a"})      # (whitened over nine times, and still to be seen)
+	BnMats.variant(m, "c.fur", "ct.hair", {"tint": "9a7c68", "gain": 1.5})      # (hair as the animal had it, brown, and every ninth lock dyed: black, and in the dark, it was a hole over the way in)
 	BnMats.variant(m, "f.nflag", "f.gate", {"lib": "stone.basalt.polished", "tint": "efe5dc", "gain": 1.7, "rough_mul": 1.25, "rough_add": 0.06, "worn": PackedVector4Array([Vector4(HUB.x + 2.4, HUB.y, 0.7, 0.9), Vector4(HUB.x, HUB.y + 2.4, 0.7, 0.8), Vector4(HUB.x, HUB.y - 2.4, 0.7, 0.8), Vector4(HUB.x - 2.35, HUB.y, 0.6, 0.7),
 		Vector4(HUB.x + 1.7, HUB.y + 1.7, 0.7, 0.9), Vector4(HUB.x + 1.7, HUB.y - 1.7, 0.7, 0.9), Vector4(HUB.x - 1.7, HUB.y + 1.7, 0.6, 0.7), Vector4(HUB.x - 1.7, HUB.y - 1.7, 0.6, 0.7), Vector4(4.9, 42.6, 0.5, 0.9), Vector4(3.6, 40.0, 0.6, 0.8),
 		Vector4(6.4, 40.2, 0.9, 0.5), Vector4(8.6, 38.4, 0.9, 0.5), Vector4.ZERO, Vector4.ZERO, Vector4.ZERO, Vector4.ZERO]), "worn_n": 12})
@@ -86,13 +88,14 @@ static func _way(z: Node3D, k: Kit, m: RefCounted) -> void:
 		k.bx("n.giltb", -2.535, 0.93, 40.0 + s * 2.5 + 0.045, -2.505, 5.40, 40.0 + s * 2.5 + 0.075, 0.0, "tbw")
 	k.bx("n.lac", -3.42, 5.34, 37.42, -2.50, 5.66, 42.58, 0.015, "")
 	k.bx("l.crimson", -2.502, 5.42, 37.6, -2.488, 5.58, 42.4, 0.0, "w")
-	# yak hair, hung close on two poles: one goes in face first, and comes out so
-	for q: Array in [[43.95, 4.4, 2.75, 1], [35.35, 4.6, 2.55, 2]]:
+	# yak hair, hung close on two poles: one goes in face first, and comes out so (the first a hand's breadth beyond where the leaves end when they stand open)
+	for q: Array in [[43.42, 4.4, 2.75, 1], [35.35, 4.6, 2.55, 2]]:
 		k.tube("n.lac", PackedVector3Array([W(-2.6, q[1], q[0]), W(2.6, q[1], q[0])]), 0.045, 8)
-		k.put(C.strips(k, 3.5, q[2], q[3]), k.at(W(0, q[1], q[0])))
+		k.put(C.strips(k, 3.5, q[2], q[3], "ct.hair", "c.crimson"), k.at(W(0, q[1], q[0])))
 	_hands(k)
 	_board(z, k, m)
 	k.put(C.lant(k, 2.85, "p.oil"), k.at(W(0.5, H - 0.05, 37.12)))
+	k.put(O.hexlamp(k, 0.90, 0.12, 0.27, "p.oil"), k.at(W(SEEN.x, H, SEEN.y)))      # (and a small one over the leaves, where they do not reach it: who comes in is looked at before he can see anything)
 	# the bell-pull: on the left, as everything
 	k.tube("n.ropek", PackedVector3Array([W(-2.44, H - 0.3, 44.35), W(-2.44, 1.62, 44.35)]), 0.012, 5)
 	k.lathe_at("n.brz", V(-2.44, 44.35), PackedVector2Array([V(0.0, 1.38), V(0.030, 1.40), V(0.022, 1.50), V(0.034, 1.58), V(0.012, 1.64)]), 10)
@@ -635,7 +638,8 @@ static func _glove(k: Kit) -> String:
 static func lamps(z: Node3D) -> void:
 	var own := func(l: Light3D) -> void:
 		l.set_meta("indoors", true)
-	own.call(z.call("omni", W(0.5, 3.41, 37.12), OIL, 2.5, 7.0, {"att": 1.0, "spec": 0.12, "fog": 0.5, "far": 45.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))      # the lantern before the inner leaves and the board
+	own.call(z.call("omni", W(0.5, 3.41, 37.12), OIL, 2.5, 8.0, {"att": 1.0, "spec": 0.35, "fog": 0.5, "far": 45.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))      # the lantern before the inner leaves and the board
+	own.call(z.call("omni", W(SEEN.x, H - 1.04, SEEN.y), OIL, 2.5, 8.0, {"att": 1.0, "spec": 0.45, "fog": 0.15, "far": 40.0, "shadow": true, "cube": true, "size": 0.03}))      # over the front leaves: their inner side, the hair from behind, and the beams
 	own.call(z.call("omni", W(3.24, 1.94, 42.6), OIL, 5.2, 15.0, {"att": 1.0, "shadow": true, "cube": true, "size": 0.04, "spec": 0.25, "fog": 0.8, "far": 45.0}))      # in the clerk's window: its bars lie across the way
 	own.call(z.call("omni", W(7.0, 2.15, 39.9), OIL, 4.2, 9.5, {"att": 1.0, "spec": 0.15, "fog": 0.12, "far": 40.0, "shadow": true, "cube": true, "casts": Kit.STANDS}))
 	own.call(z.call("omni", W(-9.75, 2.15, 40.0), OIL, 5.0, 10.5, {"att": 1.0, "shadow": true, "cube": true, "size": 0.12, "spec": 0.4, "fog": 0.6, "far": 45.0}))      # behind the wheel

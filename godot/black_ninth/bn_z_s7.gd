@@ -119,6 +119,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(60.0, 60.0, 8.68)), Kit.span(Vector3(-60.0, -60.0, 8.68), Vector3(60.0, 60.0, 60.0))]      # (the Veil, and the stair inside its wall)
 	z.set_meta("start", [Vector3(5.6, 0.1, 4.9), 28.0])
 	_floor(z, k)
 	_walls(z, k)
@@ -761,7 +762,7 @@ static func _light(z: Node3D) -> void:
 	z.call("omni", W(HALF + 1.7, 2.3, DOOR), Color(0.82, 0.90, 1.0), 1.5, 3.2, {"fog": 0.3, "spec": 0.2, "att": 0.9})
 	# from below, what little light the sleepers have
 	z.call("lights_too", z.call("omni", W(5.6, -0.8, 6.2), Color(0.45, 0.60, 1.0), 0.7, 2.4, {"fog": 0.2, "spec": 0.1, "att": 1.0}), ["s6"])      # (the shaft it hangs in is the sleepers')
-	z.call("bounce", W(0, 3.45, 0), W(17.2, 7.4, 17.2), {"energy": 1.0})
+	z.call("bounce", W(0.2, 3.15, 0.05), W(17.2, 8.6, 17.2), {"energy": 1.0})
 	z.call("probe", W(0, 3.45, 0), W(16.8, 7.3, 16.8), {"off": W(0, -1.4, 2.2)})
 	var k: Kit = z.get("k")
 	Way.build(z, k, 7, func(q: Kit, side: int) -> void:

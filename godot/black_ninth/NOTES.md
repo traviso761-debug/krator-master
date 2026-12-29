@@ -290,3 +290,16 @@ table one is in there oneself. The mirrors had to be told that lamps belong in t
 votes along rows and columns, and takes the plan's rooms for the rest. It found, in passing, a crawl that opens into the void behind the walls.
 
 **The visitor who looks at a leaf that stands open sees both of its sides,** and the key took the word that belongs to the other one. A use can say which way it faces now (`front`).
+
+**The light of a room lay in the storey above it.** A pale strip in the stair inside the wall, beside the white room, led to the engine's own shader, and that to the house's oldest fault. A box of bounced light is
+larger than it is written (its short sides are rounded up to a half or a quarter of the longest); a wall takes the light of two boxes and no more, by whether its mesh's bounds touch them; outside every box there is none.
+So the wardrobe had 57 % of its room in the garden's box, the sleepers 63 % in the wardrobe's, the counting house 75 % in the library's; the undercroft, one mesh a stone through six rooms, had whichever two were
+built first; and eight rooms had no box at all, the Abbot's black room among them, which a second call for its little cupboard had put out. No picture had said so. They were dark rooms in a dark house, and the
+critic wrote "its second illness is light". Now every box is as large as it says and ends inside its own walls, each zone's meshes are cut by its rooms (`sn_kit.gd`, `apart`), somebody chooses before every
+picture which boxes are lit (`bn_bounce.gd`), and a test stands in each of 54 rooms and asks whether its own light is lit there, and no other's (`--part=bounce`).
+
+**And then the library was dark.** What had lit its ceiling were the counting house's lamps, through the floor. A leak that is stopped is a lamp one has to buy.
+
+**The empty light in the store.** The bake is kept under a name made of the room's own geometry. A test run without a renderer baked as well, got an empty volume from the engine and kept that: three times
+the whole house, before anybody saw it. The next real run between the same walls would have found it there and been content, and the house would have had no bounced light until somebody moved a wall. Nothing is baked
+without a renderer now, and an empty volume counts as none (`sn_light.gd`; the Sanctum had the same fault).

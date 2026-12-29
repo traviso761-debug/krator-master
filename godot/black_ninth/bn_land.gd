@@ -41,7 +41,11 @@ const GOATS := [[[170.0, 190.0], [139.0, 176.0], [112.0, 170.0], [92.0, 158.0], 
 	[6.0, -78.0], [-24.0, -74.0], [-50.0, -58.0], [-68.0, -34.0], [-74.0, -6.0], [-82.0, 22.0], [-79.0, 48.0], [-75.0, 66.0], [-73.0, 80.0]],
 	[[-74.0, 78.0], [-92.0, 92.0], [-104.0, 114.0], [-128.0, 122.0], [-160.0, 118.0], [-214.0, 136.0], [-300.0, 122.0]],
 	[[14.6, 133.2], [22.0, 130.6], [30.0, 130.9], [38.0, 133.4], [46.0, 132.4], [54.0, 131.0], [63.0, 127.6], [77.0, 122.0]],      # (and one to the straw)
-	[[-62.2, 84.4], [-64.6, 85.8], [-66.8, 91.0], [-72.0, 97.0], [-81.0, 98.0], [-92.0, 92.0]]]      # and the way the wood comes to the kitchen's door
+	[[-62.2, 84.4], [-64.6, 85.8], [-66.8, 91.0], [-72.0, 97.0], [-81.0, 98.0], [-92.0, 92.0]],      # and the way the wood comes to the kitchen's door
+	[[221.0, 233.0], [205.0, 222.0], [188.0, 205.0], [170.0, 190.0]],      # and the ice, from the pan (bn_hill.gd, `_ice`)
+	[[-128.0, 122.0], [-133.5, 132.0], [-135.8, 142.5], [-137.2, 146.2]]]      # and the way home, for the goats
+# where the last of the year's water stands, under the eastern fans, and freezes: its middle, and how far it goes each way
+const PAN := [286.0, 246.0, 66.0, 40.0]
 # ashes: where they fall, which way they run, how long and how wide the fan has got
 const ASHES := [[-60.8, 78.25, -1.0, 0.0, 26.0, 9.5]]
 
@@ -248,6 +252,7 @@ static func materials(m: RefCounted) -> void:
 		s.set_shader_parameter("snow_a", m.call("tex", "ground.snow.drift", "albedo"))
 		if here:
 			var w := marks()
+			s.set_shader_parameter("pan", Vector4(PAN[0], PAN[1], PAN[2], PAN[3]))
 			for j in 2:
 				s.set_shader_parameter(["marks_a", "marks_b"][j], w[j])
 				s.set_shader_parameter(["at_a", "at_b"][j], Vector4(MARKS[j][0], MARKS[j][1], 1.0 / (float(MARKS[j][2]) * float(MARKS[j][4])), 1.0 / (float(MARKS[j][3]) * float(MARKS[j][4]))))
@@ -392,9 +397,24 @@ static func near(z: Node3D) -> void:
 	patch(z, "Hill", -186.0, -176.0, 186.0, 331.6, 1.8, func(x: float, zz: float) -> bool: return not hole(x, zz) and not in_gorge(x, zz), 0.6)
 
 
+const RINGS := [150.0, 178.0, 210.0, 246.0, 288.0, 336.0, 392.0, 456.0, 530.0, 614.0, 706.0, 804.0, 906.0, 966.0]
+
+
+## how high the far floor is DRAWN at a place out of the near sheet: between two of its rings it is a straight line, whatever `plain` says (up to 700 m from the axis)
+static func far_floor(x: float, z: float) -> float:
+	var r := V(x, z).length()
+	var j := 0
+	while j < RINGS.size() - 2 and r > float(RINGS[j + 1]):
+		j += 1
+	var u := V(x, z) / r
+	var a := u * float(RINGS[j])
+	var b := u * float(RINGS[j + 1])
+	return lerpf(plain(a.x, a.y), plain(b.x, b.y), (r - float(RINGS[j])) / (float(RINGS[j + 1]) - float(RINGS[j]))) - 0.25
+
+
 static func far(z: Node3D) -> void:
 	# the floor, out to where the rim's own sheet begins
-	var rs := PackedFloat32Array([150, 178, 210, 246, 288, 336, 392, 456, 530, 614, 706, 804, 906, 966])
+	var rs := PackedFloat32Array(RINGS)
 	var na := 760
 	var nr := rs.size()
 	var v := PackedVector3Array()

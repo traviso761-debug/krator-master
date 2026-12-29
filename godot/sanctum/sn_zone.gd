@@ -290,8 +290,10 @@ func bounce(c: Vector3, s: Vector3, o := {}) -> void:
 	# handrail of brass was a wall of it half a metre thick, and lay in the polished floor beside it as a yellow puddle
 	if o.has("without"):
 		g["without"] = o["without"]
-	if o.get("more", false):
-		gi_more.append(g)
+	if o.has("alone"):      # (a room that nobody looks into from outside: for a host that chooses which boxes are lit)
+		g["alone"] = o["alone"]
+	if o.get("more", false) or not gi_spec.is_empty():      # (a second one is always a further one, whether it says so or not: it used to take the first one's place without a word, and two
+		gi_more.append(g)                                        # great rooms of the Black Ninth stood without any light from their own floors until `tools/cut_rooms.gd` asked)
 	else:
 		gi_spec = g
 

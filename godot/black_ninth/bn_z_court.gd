@@ -215,6 +215,8 @@ static func materials(m: Object) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(W(-40.45, -60.0, 33.47), W(40.45, 60.0, 80.0)), Kit.span(W(-80.0, -60.0, -80.0), W(-40.45, 60.0, 80.0)), Kit.span(W(40.45, -60.0, -80.0), W(80.0, 60.0, 80.0)), Kit.span(W(-40.45, -60.0, -0.05), W(40.45, 60.0, 33.47)),
+		Kit.span(W(-40.45, -60.0, -36.05), W(40.45, 5.75, -0.05)), Kit.span(W(-40.45, 5.75, -36.05), W(40.45, 60.0, -0.05)), Kit.span(W(-40.45, -60.0, -80.0), W(40.45, 60.0, -36.05))]      # (the gatehouse, what they are owed, the stable, the lower yard, the doors of the store and the forge under the upper one, that, and the temple's steps)
 	z.set_meta("start", [Vector3(0, 0.1, 33.0), 0.0])
 	z.set_meta("airs", _airs())
 	C.light(k)
@@ -227,6 +229,10 @@ static func build(z: Node3D) -> void:
 	Does.build(z)
 	z.set_meta("week", Week.week(z))
 	_still(z)
+	# what the rooms round the yard throw back: each has a door on the open, and what comes in there comes in ("interior" false)
+	z.call("bounce", W(0.0, 0.4, 39.8), W(25.2, 12.6, 12.6), {"energy": 1.0, "prop": 0.6, "interior": false, "without": ["flame", "flame.b"]})      # the gatehouse
+	z.call("bounce", W(-49.9, 2.1, 18.3), W(18.0, 4.5, 36.0), {"energy": 1.0, "prop": 0.6, "interior": false, "more": true, "without": ["flame", "flame.b"]})      # what they are owed
+	z.call("bounce", W(48.6, 3.55, 17.0), W(15.4, 7.7, 30.8), {"energy": 1.0, "prop": 0.6, "interior": false, "more": true, "without": ["flame", "flame.b"]})      # the stable, and the shelves over it
 	for part: GDScript in [Low, Up, Gate, Rooms]:
 		part.call("lamps", z)
 	_for_the_shell(z)

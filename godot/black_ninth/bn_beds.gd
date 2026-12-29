@@ -296,48 +296,16 @@ static func vat(k: Kit, hue: String, r := 1.55, h := 0.55, fill := 0.42) -> Stri
 
 
 # ------------------------------------------------------------------ light
-## WHAT THE ROOMS THROW BACK of their own light, baked on the first visit (z.bounce). Two things about such a box that cost an evening:
-##  - a mesh takes the light of TWO boxes and no more, and a zone's walls are one mesh to a stone: so of the boxes of all these rooms the two nearest to the eye
-##    are lit, and no others. With five of them a wall of the lobby had the Comb's light on the one half and none on the other;
-##  - a box is as large as its longest side in every direction, or a half or a quarter of that, and what it is more than was asked for it grows out of its first
-##    corner. `grow`: which way (x, z: 1 or -1), away from the court, whose sky it would put out.
-## boxes: [{a, b: two corners in the zone's axes, grow: Vector2, sub, far: how much farther away it counts than it is}]
-static var _lit := {}
-
-
-static func bounced(z: Node3D, host: Node, boxes: Array) -> void:
+## WHAT THE ROOMS THROW BACK of their own light, baked on the first visit (z.bounce), for a zone of several rooms. boxes: [{a, b: two corners in the zone's axes, sub}, ...],
+## each as large as the engine will make it (sanctum/sn_light.gd, `true_box`; sanctum/tools/cut_rooms.gd says which is not). Which of the house's boxes are lit is the host's
+## business (bn_bounce.gd): a mesh takes the light of two and no more
+static func bounced(z: Node3D, boxes: Array) -> void:
 	for j in boxes.size():
 		var q: Dictionary = boxes[j]
 		var a: Vector3 = q["a"]
 		var d: Vector3 = (q["b"] as Vector3) - a
-		var g: Vector2 = q.get("grow", Vector2.ONE)
-		var yaw := (0.0 if g.y > 0.0 else PI * 0.5) if g.x > 0.0 else (PI if g.y < 0.0 else -PI * 0.5)
-		z.call("bounce", a + d * 0.5, d if g.x * g.y > 0.0 else W(d.z, d.y, d.x), {"yaw": yaw, "energy": 1.0, "prop": 0.6, "more": j > 0, "sub": q.get("sub", VoxelGI.SUBDIV_128),
+		z.call("bounce", a + d * 0.5, d, {"energy": 1.0, "prop": 0.6, "more": j > 0, "sub": q.get("sub", VoxelGI.SUBDIV_128),
 			"without": ["flame", "flame.b", "p.oil", "p.lant", "p.bone", "p.dark", "p.shade", "p.gut"]})
-	var st := {"t": 0.0}
-	z.call("tick", func(dt: float) -> void:
-		st["t"] = float(st["t"]) - dt
-		if float(st["t"]) > 0.0:
-			return
-		st["t"] = 0.2
-		var e: Vector3 = z.global_transform.affine_inverse() * (host.get("cam") as Camera3D).global_position
-		var mine: Array = []
-		for j in boxes.size():
-			var v := z.get_node_or_null("GI" if j == 0 else "GI%d" % (j + 1)) as VoxelGI
-			if v != null:
-				var q: Dictionary = boxes[j]
-				mine.append([e.distance_to(e.clamp(q["a"], q["b"])) * float(q.get("far", 1.0)) - (0.8 if v.visible else 0.0), v])
-		_lit[z.get_instance_id()] = mine
-		var all: Array = []
-		for id: int in _lit:
-			var o := instance_from_id(id) as Node3D
-			if o != null and o.is_visible_in_tree():
-				all.append_array(_lit[id])
-		all.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
-		for q: Array in mine:
-			var on := all.find(q) < 2 and float(q[0]) < 18.0
-			if (q[1] as VoxelGI).visible != on:
-				(q[1] as VoxelGI).visible = on)
 
 
 # ------------------------------------------------------------------ lamps

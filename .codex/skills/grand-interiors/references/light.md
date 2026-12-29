@@ -62,6 +62,30 @@ What to do, and where it is done:
    from an early draft and had bounced all the same, by the fault above: with the fault gone, the hall lost its gold.
 5. Only then tune `energy`, zone by zone: shoot each view at 0.4, 1 and 2.2 of it in one batch (`"gi": 0.4` in a line) and choose by eye. Tuned before,
    it is tuned to an accident.
+6. A lamp that shines for five others burns the wall it hangs on (the volume keeps eight bits a colour). `sanctum/tools/bounces.gd` finds, for all zones together, how many lamps
+   each can let bounce for itself, and names those that change at every frame: for each of them the engine reckons its whole box anew.
+
+## How large a box is, and to which boxes a wall listens
+
+Read out of the engine's own shader (4.7.2, `voxel_gi_compute` and `process_gi`), after six storeys of the Black Ninth had taken up to three quarters of their bounced light from
+the storey below them:
+
+- **A box is larger than it is written.** It is cut into cubes, 2^n of them along its longest side; each other side is rounded *up* to the longest over 1, 2, 4, 8 ..., and what is
+  added lies at the far end (+x, +y, +z). A room of 22.4 x 6.6 x 22.4 m is given a box 11.2 m high, and half of that is the next storey. Write sides that are halves and quarters
+  of the longest from the start; `Light.true_box(s)` says how large one becomes.
+- **A wall takes its light from two boxes and no more**: the first two that its *mesh's bounds* touch; and the whole picture has room for eight. One mesh a stone through a zone of
+  seven rooms touches seven boxes and takes two, the wrong ones for five of the rooms. The bounds count every corner in the mesh's list, also those that no face uses.
+- **Where two overlap they are averaged**, each by how far inside it one is. Two boxes of one hall blend and nobody sees where; a box of another zone that reaches into a room mixes
+  black into it.
+- **Outside every box a wall has the ambient of the air and nothing else**, and in a dark house that is nothing. Within one marked `interior` (the default) the sky's and the air's
+  ambient are gone; `"interior": false` for a room that stands open to the day.
+
+So: one box a room, or two long ones for a cross or a ring, each at its true size and ending inside its own walls and floors; the zone's mesh cut by its rooms (`k.apart = [Kit.span(a, b), ...]`
+in the builder's first lines); and somebody who chooses. `black_ninth/bn_bounce.gd` lights before every picture the box of the room one stands in, then the nearest, two at most to a mesh, six in
+all, and none that reaches into a room where another is at home. `sanctum/tools/cut_rooms.gd` says what each box really covers, what it reaches into and which rooms lie in none; the walk test
+(`--part=bounce`) stands in every room and asks whether its own light is lit and nobody else's. Eight rooms had no bounced light at all, and no picture had said so: they were dark rooms in a dark house.
+
+**A leak that is stopped leaves a room dark.** The library had been lit through its ceiling by the lamps of the storey above. Look at every room again afterwards, and give those a lamp.
 
 ## A lamp that stands for the sun
 

@@ -86,5 +86,10 @@ the whole way unrolled, with its hours and what good manners cost along it. The 
 - The best view in the house, down over the last rail, was a picture of a rail. "Look down" is a lean now: the eye goes an arm's length past it.
 - Somebody of the week walked through a led mule, two evenings out of seven. The other two places the test complained of were its own exceptions, which it knew by their measures: we had moved a road by five
   centimetres and a veil by ten.
+- The boxes in which the engine keeps each room's bounced light were larger than written, lay in one another's storeys and took one another's place; eight rooms had none (`sanctum/tools/cut_rooms.gd`,
+  `bn_bounce.gd`, the walk test's `--part=bounce`; NOTES.md, "The light of a room lay in the storey above it").
+- One of the two houses opened after the other had no outlines at all, or the other's lamps and figures: what a script keeps in static tables outlives its scene (`tests/two_houses_test.gd`).
+- Four small rooms stood in no picture either: the broom cupboard, the dyers' lane, the inside of the ninth vat, the nine pegs (`70b`, `84b`, `86b`, `94b`). The Abbot's working coat hung in the first as a
+  kneeling man.
 - One name for two stuffs, where nobody would have found it: a zone that asks first whether a name is given takes what is there. The white room's disc of ink would have been drawn in the school's ink blots as
   soon as the whole house stood (`tools/name_clash.gd`; the walk test asks for it).

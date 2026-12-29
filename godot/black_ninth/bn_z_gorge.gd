@@ -21,6 +21,7 @@ const Herbs := preload("res://black_ninth/bn_herbs.gd")
 const Hill := preload("res://black_ninth/bn_hill.gd")
 const Court := preload("res://black_ninth/bn_court_bits.gd")
 const BnMats := preload("res://black_ninth/bn_mats.gd")
+const Beds := preload("res://black_ninth/bn_beds.gd")
 const BnPlan := preload("res://black_ninth/bn_plan.gd")
 
 const KEYS := ["s.giant", "s.bone", "s.horn", "land", "land.far", "flame", "g.oil", "p.dark", "p.lant", "h.flag", "h.khal",
@@ -151,6 +152,8 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "n.path", "gg.step", {"tint": W(0.215, 0.205, 0.195), "worn": 0.55, "nscale": 0.7, "wet": 0.0})      # (the steps are swept: dark stone, a third lighter than the landings. Paler, and lumpy, they were dough)
 	BnMats.variant(m, "n.path", "gg.raw", {"tint": W(1.02, 0.96, 0.88), "worn": 0.0, "nscale": 1.2, "tile": 1.7, "course": V(0, 0), "wet": 0.0})      # (where a chisel has been, and the smoke of nine hundred years has not)
 	BnMats.variant(m, "n.flag", "gg.land", {"gain": 1.45})
+	Beds.stain(m, "gg.blown", {"col": W(0.400, 0.420, 0.450), "k": 0.80, "rough": 0.9, "kind": 0, "r0": 0.0, "r1": 1.0})      # (old snow, grey with what was blown along with it)
+	Beds.stain(m, "gg.blown2", {"col": W(0.500, 0.520, 0.550), "k": 0.86, "rough": 0.9, "kind": 0, "r0": 0.02, "r1": 1.0})
 	BnMats.variant(m, "n.rock", "gg.hollow", {"tint": W(0.235, 0.222, 0.215), "rime": 0.0, "wet": 0.2})      # (where a ninth stood)
 	# (the forecourt: the paving of the courts behind it. In this zone's axes, z from the gate)
 	Court._yard(m, "gg.yard", [[-0.7, 12.4, 0.0, 0.0, 2.2], [-0.6, 9.6, -3.6, 7.2, 1.3], [0.0, 3.0, 9.6, 2.4, 1.0]], [[-12.6, 1.6, 1.6, 0.5], [10.8, 3.4, 0.8, 1.4], [9.0, 11.9, 2.6, 0.3], [-13.2, 11.6, 1.4, 0.5], [-7.6, 1.9, 2.6, 0.5]], "ground.needles",
@@ -239,12 +242,11 @@ static func _stair(k: Kit) -> void:
 				var b := lerpf(-3.66, x1, (q + 1.0 + (0.5 * (h1(j * 60 + i * 4 + q, 2) - 0.5) if q < n - 1 else 0.0)) / n)
 				_tread(k, a + 0.005, b - 0.005, y + 0.010 * (h1(j * 60 + i * 4 + q, 3) - 0.7), zz + 0.014 * (h1(j * 60 + i * 4 + q, 4) - 0.5), zb, xm)
 				a = b
-			# snow keeps only where no foot and no broom gets: in the corner under the next step, by the wall
-			for s: float in [-1.0, 1.0]:
-				if h1(j * 30 + i, 8 + int(s)) < (0.46 if s < 0.0 else 0.30):
-					var v := int(h1(j * 30 + i, 10) * 3.0)
-					var size := W(lerpf(0.28, 0.95, pow(h1(j * 30 + i, 11 + int(s)), 2.0)), lerpf(0.05, 0.13, h1(j * 30 + i, 13)), lerpf(0.16, 0.33, h1(j * 30 + i, 14)))
-					k.put(_drift(k, v, s), Transform3D(Basis.from_scale(size), W(-3.67 if s < 0.0 else x1 + 0.03, y - 0.004, zb + 0.05)))
+			# snow keeps only where no foot and no broom gets: on one step in five a little of it, along the foot of the next, by the wall
+			var by := h1(j * 30 + i, 8)
+			if by < 0.21:
+				var s := -1.0 if by < 0.12 else 1.0
+				_blown(k, W(-3.66 if s < 0.0 else x1 + 0.02, y + 0.004, zb + 0.050), s, W(lerpf(0.45, 1.25, pow(h1(j * 30 + i, 11), 1.5)), lerpf(0.012, 0.035, h1(j * 30 + i, 13)), lerpf(0.09, 0.17, h1(j * 30 + i, 14))), h1(j * 30 + i, 10) < 0.5)
 		var h := 15.0 * Land.RISE
 		var d := 15 * Land.RUN
 		k.sol_hull(PackedVector3Array([W(-3.7, y0 - 0.4, zf + 0.18), W(x1, y0 - 0.4, zf + 0.18), W(-3.7, y0, zf + 0.18), W(x1, y0, zf + 0.18), W(-3.7, y0 + h - 0.6, zf - d), W(x1, y0 + h - 0.6, zf - d),
@@ -264,8 +266,8 @@ static func _stair(k: Kit) -> void:
 				k.bx("gg.land", a + 0.008, y1 - 0.5, e + 0.012, b - 0.008, y1 + 0.004 + 0.005 * h1(j * 9 + r * 4 + q, 7), c, 0.018, "b")
 				a = b
 		k.sol_box(-3.7, y1 - 0.7, z0 - Land.LAND - 0.05, x2 + 0.1, y1, z0 + 0.02)
-		k.put(_drift(k, j % 3, -1.0), Transform3D(Basis.from_scale(W(0.75 + 0.5 * h1(j, 15), 0.13, 1.1 + 1.2 * h1(j, 16))), W(-3.67, y1 - 0.004, z0 - Land.LAND + 0.02)))
-		k.put(_drift(k, (j + 1) % 3, 1.0), Transform3D(Basis.from_scale(W(0.45 + 0.5 * h1(j, 17), 0.11, 0.8 + 1.3 * h1(j, 18))), W(x2 + 0.06, y1 - 0.004, z0 - Land.LAND + 0.02)))
+		_blown(k, W(-3.66, y1 + 0.012, z0 - Land.LAND + 0.01), -1.0, W(1.1 + 0.9 * h1(j, 15), 0.045, 1.1 + 1.1 * h1(j, 16)), j % 2 == 0, "gg.blown2")
+		_blown(k, W(x2 + 0.05, y1 + 0.012, z0 - Land.LAND + 0.01), 1.0, W(0.8 + 0.8 * h1(j, 17), 0.040, 0.8 + 1.1 * h1(j, 18)), j % 3 == 0, "gg.blown2")
 
 
 ## one stone of a step, from x0 to x1, its top at y: a straight edge that stands out a finger's breadth, and a hollow three centimetres deep where everybody walks (xm)
@@ -287,31 +289,13 @@ static func _tread(k: Kit, x0: float, x1: float, y: float, zf: float, zb: float,
 	k.quad("gg.step", W(x0, y - 0.24, zf - 0.016), W(x1, y - 0.24, zf - 0.016), W(x1, y - 0.060, zf - 0.016), W(x0, y - 0.060, zf - 0.016), Vector3.BACK)
 
 
-## a handful of old snow in a corner (part, a metre each way): the corner is the origin, it lies toward +z, and away from the wall at its left (s -1) or its right (1)
-static func _drift(k: Kit, v: int, s: float) -> String:
-	var nm := "gor_drift_%d_%d" % [v, int(s)]
-	if not k.has_part(nm):
-		var p := k.part(nm, 60.0)
-		var rows: Array = []
-		for r in 7:
-			var row := PackedVector3Array()
-			for c in 9:
-				var t := c / 8.0
-				var far := 0.70 + 0.30 * h1(c, v + 51) + 0.12 * sin(c * 2.3 + v)      # (its edge is ragged)
-				var w := r / 6.0 * far * (1.0 - 0.55 * t * t)
-				var y := pow(1.0 - r / 6.0, 1.3) * pow(1.0 - t, 1.2) * (0.85 + 0.3 * h1(c + 9 * r, v + 53))
-				row.append(W(t if s < 0.0 else t - 1.0, y if s < 0.0 else 0.0, w))
-			rows.append(row)
-		if s > 0.0:
-			for r in 7:
-				var from: PackedVector3Array = rows[r]
-				var row := PackedVector3Array()
-				for c in 9:
-					var t := 1.0 - c / 8.0
-					row.append(W(-t, pow(1.0 - r / 6.0, 1.3) * pow(1.0 - t, 1.2) * (0.85 + 0.3 * h1(c + 9 * r, v + 55)), from[8 - c].z))
-				rows[r] = row
-		p.sheet("n.snow", rows, false, -1.0)
-	return nm
+## what is left of the snow in the corner of a riser and the wall: a film, thicker toward the stone it was blown against, with a torn soft edge. at: the corner; s: the wall
+## is at its left (-1) or its right (1); size: how far along the riser, how thick at it, how far out over the tread
+static func _blown(k: Kit, at: Vector3, s: float, size: Vector3, turn: bool, key := "gg.blown") -> void:
+	var b := Basis.IDENTITY.rotated(Vector3.RIGHT, atan2(size.y, size.z)) * Basis.from_scale(W(size.x, 1.0, -size.z if turn else size.z))      # (turned over it is torn elsewhere)
+	k.push(Transform3D(b, at + W(0, size.y, 0)))
+	Beds.spill(k, key, Beds.rect(0.0 if s < 0.0 else -1.2, -1.2 if turn else 0.0, 1.2 if s < 0.0 else 0.0, 0.0 if turn else 1.2), 0.0)
+	k.pop()
 
 
 # ------------------------------------------------------------------ the overhang

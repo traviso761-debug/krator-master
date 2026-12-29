@@ -88,7 +88,7 @@ const NOTES := [
 		"text": "Twelve in this room; sixty-four in the Comb; and one beside my own bed.\n\nIf one lays one's ear to it one hears nothing. It is a very particular nothing, and it stops when one breathes in."},
 	{"kind": "look", "id": "moon6", "name": "Four slits", "say": "Look at the slits in the wall", "sub": "Three metres deep", "p": Vector3(-3.6, 1.7, -7.95), "toward": Vector3(-1.8, 2.4, -8.7), "reach": 2.4, "view": true, "box": [-1.98, 0.9, -8.8, -1.62, 3.9, -8.6],
 		"text": "By where it lies on the floor they know the hour without opening their eyes.\n\nWhen there is no moon there is no hour, and they get up when they like."},
-	{"kind": "look", "id": "sleeper6", "name": "The Sleeper", "say": "Look at the face", "sub": "One of the eight. Its eyes are shut", "p": Vector3(0.0, 1.8, 7.85), "toward": Vector3(0.0, 2.1, 9.4), "reach": 2.2, "view": true, "box": [-1.0, 1.0, 8.75, 1.0, 3.2, 9.7],
+	{"kind": "look", "id": "sleeper6", "name": "The Sleeper", "say": "Look at the face", "sub": "One of the eight. Its eyes are shut", "p": Vector3(0.0, 1.8, 7.85), "toward": Vector3(0.0, 2.1, 9.4), "reach": 2.2, "view": true, "box": [-1.16, 0.95, 8.75, 1.16, 3.1, 9.85],
 		"text": "The Azure Dream teach that whoever sleeps well has somewhere to be.\n\nNobody in this house dreams. I have asked all of them. They say that it is restful, and look at one as if one had asked about a brother."},
 	{"kind": "read", "id": "roster6", "name": "The sleepers' list", "say": "Read the list", "sub": "By the head of the stair. It is quite short", "p": Vector3(7.60, 1.5, -8.2), "toward": Vector3(7.60, 1.45, -8.7), "reach": 1.5, "box": [7.38, 1.18, -8.72, 7.82, 1.76, -8.64], "title": "The sleepers' list", "hand": true, "pages": [
 		"*Talks:* nobody.\n\n*Walks:* the fourth. Let him. He goes to the window and looks out, and comes back, and does not know it.\n\n*Snores:* two. They have been sent down to hum.\n\n*Laughs:* it has not happened.",
@@ -182,6 +182,8 @@ static func materials(m: RefCounted) -> void:
 		((m.get("added") as Dictionary)[q[0]] as Dictionary)["e"] = float(q[1]) * (1.0 - exp(-float(q[2]))) / float(q[2]) * float(q[3])      # (what it gives to the room)
 	BnMats.variant(m, "n.ends", "n.ends6", {"dye": Vector3(0.020, 0.050, 0.170)})
 	BnMats.variant(m, "n.lac", "n.lac6", {"tint": "5a78c4", "gain": 5.0, "sat": 0.0, "spec": 0.35})      # (their black has blue in it: under this ceiling the common one is a hole wherever no lamp stands in it)
+	BnMats.variant(m, "c.wool", "c.hem6", {"tint": "7e8498"})
+	BnMats.variant(m, "c.black", "c.fold6", {"tint": "8c98b8", "gain": 2.6, "sat": 0.0, "spec": 0.22})
 	BnMats.variant(m, "n.reed", "n.mat6", {"tint": "a09a8c", "gain": 0.85, "sat": 0.35, "tile": 0.50})
 	BnMats.variant(m, "c.silk", "c.pillow6", {"tint": "b8b6ac", "gain": 0.80, "sat": 0.2, "tile": 0.50, "nscale": 0.6, "rough_mul": 1.0, "rough_add": 0.12, "spec": 0.14, "macro_k": 0.15})      # (raw silk, unprinted: canvas has patches on it, and one saw the same patch six times)
 	BnMats.page(m, "ticket6", V(0.15, 0.34), 7, 617, {})
@@ -191,6 +193,7 @@ static func materials(m: RefCounted) -> void:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-9.15, -60.0, -60.0), Vector3(60.0, 60.0, 60.0)), Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(-9.15, 60.0, 60.0))]      # (the sleepers, and the stair inside their wall)
 	z.set_meta("start", [Vector3(7.75, 0.1, -7.45), 128.0])
 	_shell(k)
 	_slits(z, k)
@@ -505,7 +508,8 @@ static func _places(z: Node3D, k: Kit) -> void:
 		for x: float in [-0.21, 0.24]:
 			k.tube("n.lac", PackedVector3Array([W(x, 0.700, 0.02), W(x, 0.706, zf + 0.075), W(x, 0.728, zf + 0.085)]), 0.010, 6, true)
 		his.put(Arms.sword(his), Transform3D(Basis(Vector3.BACK, PI if i % 3 == 0 else 0.0), W(0.0, 0.742, zf + 0.026)))
-		k.bx("n.lac", -0.34, 0.40, 0.05, 0.34, 0.422, zf + 0.25, 0.005, "n")
+		k.bx("n.lac6", -0.34, 0.40, 0.05, 0.34, 0.422, zf + 0.25, 0.005, "n")
+		k.bx("n.giltb", -0.34, 0.405, zf + 0.25, 0.34, 0.417, zf + 0.2545, 0.0, "nb")
 		k.sol_box(-0.50, 0.0, 0.0, 0.50, 1.20, zf + 0.25)
 		his.put(_folded(his, i % 3), k.at(W(-0.03 + 0.06 * h1(i, 4), 0.422, zf + 0.125), 0.10 * (h1(i, 6) - 0.5)))
 		k.push(k.at(W(-0.03, 1.110, zf + 0.122), 0.0))
@@ -547,12 +551,37 @@ static func _folded(k: Kit, v: int) -> String:
 			var h: float = [0.045, 0.038, 0.030, 0.052][j]
 			var w := 0.215 - 0.012 * j + 0.01 * h1(j, v)
 			p.push(p.at(W(0.006 * (j % 2), y, 0), 0.05 * (h1(j, v + 7) - 0.5)))
-			p.bx("c.wool" if j == 2 and v == 1 else "c.black", -w, 0.0, -0.105, w, h, 0.105, 0.016, "b")
-			p.bx("c.black", -w + 0.008, h * 0.46, 0.105, w - 0.008, h * 0.54, 0.1085, 0.0, "nb")
+			var fold: Array = []      # round where it is folded, and full: the one above has pressed it down in the middle
+			for r in 11:
+				var x := lerpf(-w, w, (r - 1) / 8.0) if r > 0 and r < 10 else (-w - 0.007 if r == 0 else w + 0.007)
+				var ring := PackedVector3Array()
+				for c in 25:
+					var a := TAU * (c % 24) / 24.0
+					var up := signf(sin(a)) * pow(absf(sin(a)), 0.75) * (1.0 if r > 0 and r < 10 else 0.0)
+					ring.append(W(x, h * (0.5 + 0.5 * up * (1.0 + 0.07 * sin(x * 21.0 + j * 2.0 + v))), 0.105 * signf(cos(a)) * pow(absf(cos(a)), 0.42) + 0.0025 * sin(x * 13.0 + 3.0 * j)))
+				fold.append(ring)
+			p.sheet("c.wool" if j == 2 and v == 1 else "c.fold6", fold, true, -1.0)
+			var hem := PackedVector3Array()
+			for r in 9:
+				var x := lerpf(-w + 0.006, w - 0.006, r / 8.0)
+				hem.append(W(x, h * 0.5, 0.1050 + 0.0025 * sin(x * 13.0 + 3.0 * j)))
+			p.tube("c.black" if j == 2 and v == 1 else "c.hem6", hem, 0.0026, 5)      # (a hem to each, or the four are one black lump)
 			p.pop()
 			y += h - 0.002
 		if v != 2:
-			p.lathe("c.black", PackedVector2Array([V(0.0, y), V(0.075, y + 0.002), V(0.098, y + 0.030), V(0.086, y + 0.058), V(0.050, y + 0.070), V(0.0, y + 0.062)]), 18)
+			# the turban, wound up as he takes it off: a strip rolled round itself, its end hanging over the front
+			var roll := PackedVector3Array()
+			for j in 67:
+				var a := TAU * j / 22.0
+				var t := j / 66.0
+				roll.append(W(cos(a) * (0.074 - 0.030 * t), y + 0.020 + 0.046 * t, sin(a) * (0.068 - 0.028 * t)))
+			p.tube("c.fold6", roll, 0.0215, 8, true)
+			p.ball("c.fold6", W(0, y + 0.036, 0), 0.040, 10)
+			var end: Array = []
+			for q: Array in [[y + 0.022, 0.050], [y + 0.012, 0.082], [y + 0.002, 0.106], [y - 0.016, 0.1135], [y - 0.046, 0.1125], [y - 0.072, 0.1140]]:
+				end.append(PackedVector3Array([W(0.016, q[0], q[1]), W(0.040, q[0] + 0.001, float(q[1]) + 0.002), W(0.066, q[0], q[1])]))
+			p.sheet("c.fold6", end, false, -1.0, true)
+			p.tube("c.hem6", PackedVector3Array([W(0.016, y - 0.072, 0.1145), W(0.066, y - 0.072, 0.1145)]), 0.0026, 5)
 	return nm
 
 
@@ -702,7 +731,7 @@ static func _shrine(_z: Node3D, k: Kit) -> void:
 					q.append_array([c + W(cos(th) * hw, y, 0.0415) if th < PI else c + W(-hw, y, 0.0415), c + W(hw, y, 0.0415) if th < PI else c + W(-cos(th) * hw, y, 0.0415)])
 				k.quad("n.bone", q[0], q[1], q[3], q[2], Vector3.BACK)
 	# he has been put to bed: his face back in a pillow, a smaller one to either side, the quilt up to his chin and the sheet turned down over it
-	k.put(Masks.mask(k, m, "sleeper", 0.62, {}), Transform3D(Basis(Vector3.RIGHT, -0.34), W(0, 1.76, -0.80)))
+	k.put(Masks.mask(k, m, "sleeper", 0.62, {"ram": "n.horn6"}), Transform3D(Basis(Vector3.RIGHT, -0.34), W(0, 1.76, -0.80)))
 	k.put(_pillow(k, 0), Transform3D(Basis(Vector3.RIGHT, -0.10), W(0, 1.84, -1.03)))
 	for s: float in [-1.0, 1.0]:
 		k.put(_pillow(k, 1), Transform3D(Basis(Vector3.BACK, s * 0.26) * Basis(Vector3.RIGHT, -0.32), W(s * 0.83, 1.04, -0.74)))
@@ -1392,7 +1421,7 @@ static func _light(z: Node3D, k: Kit) -> void:
 	k.put(_low(k), k.at(W(8.30, 0.0, 3.55), 0.2))
 	k.sol_cyl(W(8.30, 0.0, 3.55), 0.16, 0.43)
 	z.call("omni", W(8.18, 0.42, 3.55), FIRE, 0.60, 3.0, {"shadow": false, "spec": 0.05, "fog": 0.10, "att": 0.95})
-	z.call("bounce", W(0, 2.55, 0), W(18.0, 5.9, 18.0), {"energy": 1.0, "without": ["flame", "p.oil"]})
+	z.call("bounce", W(3.9, 2.9, 3.9), W(26.0, 6.5, 26.0), {"energy": 1.0, "without": ["flame", "p.oil"]})
 	z.call("probe", W(0, 2.5, 0), W(17.6, 5.2, 17.6), {"off": W(-0.6, -0.9, -1.0), "interior": true})
 
 

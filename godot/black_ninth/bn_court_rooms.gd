@@ -524,7 +524,7 @@ static func _mules(z: Node3D, k: Kit, m: RefCounted) -> void:
 		k.taper("n.lac", PackedVector2Array([V(x - 0.03, 13.7), V(x + 0.03, 13.7), V(x + 0.03, 14.1), V(x - 0.03, 14.1)]), -0.02, PackedVector2Array([V(x - 0.03, 7.90), V(x + 0.03, 7.90), V(x + 0.03, 8.30), V(x - 0.03, 8.30)]), LOFT, {"top": true})
 	_rail_up(k)
 	# what they have left behind them, steaming
-	C.heap(k, "n.dung", W(47.2, 0.0, 30.6), 1.1, 0.95, 0.42, 21)
+	C.heap(k, "hl.muck", W(47.2, 0.0, 30.6), 1.1, 0.95, 0.42, 21)
 	k.sol_cyl(W(47.2, 0.0, 30.6), 0.72, 0.36)
 	P.steam(z, "Heap", W(47.2, 0.36, 30.6), 0.7, 0.9, {"energy": 0.10})
 	for j in 26:

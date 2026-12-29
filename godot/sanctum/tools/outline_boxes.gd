@@ -33,17 +33,19 @@ func _process(_dt: float) -> bool:
 	n += 1
 	if n < 4:
 		return false
-	var all := {}
-	if FileAccess.file_exists(Things.data):
-		all = JSON.parse_string(FileAccess.get_file_as_string(Things.data))
+	var fresh := {}
 	var zones: Dictionary = host.get("zones")
 	for id: String in zones:
 		if not only.is_empty() and not id in only:
 			continue
 		var t0 := Time.get_ticks_msec()
 		var got := _zone(zones[id])
-		all[id] = got
+		fresh[id] = got
 		print("== %s: %d things in %d ms" % [id, got.size(), Time.get_ticks_msec() - t0])
+	var all := {}      # (read only now: another run may have written its own rooms meanwhile)
+	if FileAccess.file_exists(Things.data):
+		all = JSON.parse_string(FileAccess.get_file_as_string(Things.data))
+	all.merge(fresh, true)
 	var f := FileAccess.open(Things.data, FileAccess.WRITE)
 	var ks := all.keys()
 	ks.erase("-")

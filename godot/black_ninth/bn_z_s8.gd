@@ -103,6 +103,7 @@ static func rect(x0: float, z0: float, x1: float, z1: float) -> PackedVector2Arr
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(Vector3(-8.08, -60.0, -60.0), Vector3(7.88, 60.0, 60.0)), Kit.span(Vector3(7.88, -60.0, -60.0), Vector3(60.0, 60.0, 60.0)), Kit.span(Vector3(-60.0, -60.0, -60.0), Vector3(-8.08, 60.0, 60.0))]      # (the white room, the stair inside its wall, and the way behind)
 	z.set_meta("start", [Vector3(0.0, 0.1, -2.1), 180.0])
 	_floor(z, k)
 	_walls(z, k)
@@ -679,5 +680,6 @@ static func _light(z: Node3D) -> void:
 	for s: float in [-1.0, 1.0]:
 		z.call("area", W(s * (R - 0.05), 2.0, -0.9), W(-s, 0, 0), 11.0, 3.4, Color(1.0, 0.965, 0.90), 0.13, 9.0, {"spec": 0.0, "fog": 0.0})
 	z.call("area", W(0, 2.0, R - 0.05), W(0, 0, -1), 11.0, 3.4, Color(1.0, 0.965, 0.90), 0.13, 9.0, {"spec": 0.0, "fog": 0.0})
-	z.call("bounce", W(0.20, 2.5, 0), W(16.6, 6.0, 17.0), {"energy": 1.0, "prop": 0.8})      # (to the west no further than its own wall: forty centimetres of the box on the stair behind it, and every tread had a white end)
+	z.call("bounce", W(-0.1, 3.575, 0.0), W(15.9, 7.95, 15.9), {"energy": 1.0, "prop": 0.8})      # (no further than its own walls: to the east the hidden stair goes by, and half a metre of the box on it was a milky strip down every tread, with an edge like a knife's. What it is too high for reaches up into the Abbot's floor, from where nobody sees this room)
+	z.call("bounce", W(-8.9975, 3.78, -2.02), W(1.925, 7.7, 15.4), {"energy": 1.0, "prop": 0.7, "more": true})      # the way behind, and up
 	z.call("probe", W(0, 2.45, 0), W(15.8, 5.4, 15.8), {"off": W(0, -0.4, 0.4)})

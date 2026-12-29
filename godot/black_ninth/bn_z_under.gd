@@ -278,6 +278,7 @@ static func stores() -> Array:
 
 static func build(z: Node3D) -> void:
 	var k: Kit = z.get("k")
+	k.apart = [Kit.span(W(-7.5, -60.0, -60.0), W(14.35, 60.0, 22.9)), Kit.span(W(-27.4, -60.0, -60.0), W(-7.5, 60.0, 40.0)), Kit.span(W(-80.0, -60.0, -60.0), W(-27.4, 60.0, 40.0)), Kit.span(W(2.0, -60.0, 60.7), W(60.0, 60.0, 120.0)), Kit.span(W(-60.0, -60.0, 40.0), W(2.0, 60.0, 120.0)), Kit.span(W(-27.4, -60.0, -60.0), W(60.0, 60.0, 61.9))]      # (the cistern, the lane, the vats, the store, the forge, and what is left is the Charity)
 	var m: Object = z.get("mats")
 	var host: Node = z.get("host")
 	var sp: Dictionary = z.get("spec")
@@ -290,12 +291,12 @@ static func build(z: Node3D) -> void:
 	Rooms.store(z, k, m, host)
 	Rooms.forge(z, k, m, host)
 	P.tags(k, NOTES)
-	Beds.bounced(z, host, [
-		{"a": W(-7.95, -3.1, -13.3), "b": W(14.7, 12.0, 23.3), "grow": V(-1, -1)},      # the cistern, and the lane as far as its middle
-		{"a": W(-48.2, -0.6, 10.8), "b": W(-21.7, 12.6, 35.2), "grow": V(1, -1)},      # the vats, and the other half of the lane
-		{"a": W(8.9, -0.4, 18.4), "b": W(23.5, 3.6, 61.8), "sub": VoxelGI.SUBDIV_256},      # the Charity
-		{"a": W(5.4, -0.15, 60.6), "b": W(28.6, 5.68, 84.0), "grow": V(1, -1)},      # the store
-		{"a": W(-28.6, -0.15, 60.6), "b": W(-5.4, 5.68, 84.0), "grow": V(-1, -1)},      # the forge
+	Beds.bounced(z, [
+		{"a": W(-26.0, -8.2, -17.5), "b": W(14.2, 11.9, 22.7)},      # the cistern, and the lane as far as the vats
+		{"a": W(-48.6, -0.9, 11.7), "b": W(-26.0, 10.4, 34.3)},      # the vats
+		{"a": W(8.9, -0.4, 18.4), "b": W(30.6, 5.025, 61.8), "sub": VoxelGI.SUBDIV_256},      # the Charity
+		{"a": W(5.55, -0.1, 61.0), "b": W(28.45, 5.625, 83.9)},      # the store
+		{"a": W(-28.45, -0.1, 61.0), "b": W(-5.55, 5.625, 83.9)},      # the forge
 	])
 	var cold := Color(0.40, 0.50, 0.74)
 	z.set_meta("airs", [

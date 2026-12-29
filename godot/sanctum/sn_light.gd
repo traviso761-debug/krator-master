@@ -14,6 +14,9 @@ const VERSION := 5
 ## butter lamp a hand's breadth from its own flame gets a hundred times as much, and a polished floor shows the volume: beside every small warm lamp lay an ice-blue
 ## pool that no lamp had made. So: small pieces of which any lamp is this near (metres) are left out of the bake. 0, as in the Sanctum: none are
 static var clear_of := 0.0
+## WHO SHINES FOR THE OTHERS. `choose` lets some lamps of a room bounce for all of them, those that lie most central. One of those can be a wick among great lamps: it then shone for
+## thirty-six of its own kind, and burnt the wall it stood by. true: of each lot the strongest one does it. false, as in the Sanctum, whose rooms were tuned to it: the most central one
+static var strongest := false
 
 
 static func _lamps_at(z: Node3D) -> PackedVector3Array:
@@ -113,6 +116,7 @@ static func choose(z: Node3D) -> void:
 	for q: Light3D in (z.get("lamps") as Array):
 		if q.light_bake_mode == Light3D.BAKE_DISABLED:
 			continue
+		q.set_meta("bounces", q.light_indirect_energy)      # (its own share, before it shines for others: tools/bounces.gd)
 		q.light_bake_mode = Light3D.BAKE_DISABLED
 		var b := q.global_transform * q.get_aabb()
 		if not boxes.any(func(x: AABB) -> bool: return x.intersects(b)):
@@ -151,6 +155,9 @@ static func choose(z: Node3D) -> void:
 			near[j] = minf(near[j], d[best * n + j])
 	var sum := PackedFloat32Array()
 	sum.resize(n)
+	var who := PackedInt32Array()
+	for i in n:
+		who.append(i)
 	for j in n:
 		var to := j if on[j] == 1 else -1
 		if to < 0:
@@ -159,10 +166,13 @@ static func choose(z: Node3D) -> void:
 					to = i
 		if to >= 0:
 			sum[to] += w[j]
+			if strongest and w[j] > w[who[to]]:
+				who[to] = j
 	for i in n:
 		if on[i] == 1:
-			l[i].light_bake_mode = Light3D.BAKE_STATIC
-			l[i].light_indirect_energy *= sum[i] / w[i]
+			var q := l[who[i]]
+			q.light_bake_mode = Light3D.BAKE_STATIC
+			q.light_indirect_energy *= sum[i] / w[who[i]]
 
 
 ## the places taken in every zone's volume while one stands in `here` (a zone's name) and sees what one sees from there: [[zone, places]...]
@@ -183,15 +193,42 @@ static func places(zones: Dictionary, here: String) -> Array:
 	return out
 
 
-## the zone's VoxelGI (or two), from the store or baked now (0.5 to 2 s). Returns what happened: "" (none asked), "kept", "baked"
+## HOW LARGE A BOX REALLY IS (4.7.2, read out of the engine's own shader and measured). It cuts a box into cubes: 2^n of them along its longest side, and along each of the others
+## as many as that, or a half, a quarter, an eighth ... of them, the fewest that will still hold it. What that is more than was asked for lies beyond the far corner (+x, +y, +z in the
+## box's own axes): one of 21 by 5.3 by 21 m, drawn round a storey, is 10.5 m high and lies on all of the next storey too. So write a box as large as it will be.
+## tools/cut_rooms.gd says of each what it is, and what it reaches into
+static func true_box(s: Vector3) -> Vector3:
+	var long := maxf(s.x, maxf(s.y, s.z))
+	var out := s
+	for i in 3:
+		var a := long
+		while a * 0.5 >= s[i] - 0.0001 and s[i] > 0.0:
+			a *= 0.5
+		out[i] = a
+	return out
+
+
+## a box of `z` in the world, as the engine has it
+static func true_bounds(z: Node3D, g: Dictionary) -> AABB:
+	return z.global_transform * Transform3D(Basis(Vector3.UP, float(g.get("yaw", 0.0))), g["c"]) * AABB(-(g["s"] as Vector3) * 0.5, true_box(g["s"]))
+
+
+## the zone's VoxelGI (or two), from the store or baked now (0.5 to 2 s). Returns what happened: "" (none asked), "kept", "baked". Without a renderer
+## (a test run with --headless) there is nothing to bake with: the engine hands back an empty volume, and one put into the store under this
+## room's name would be taken for good by the next run that can draw, which then has no bounced light at all and does not say so. So none is baked there,
+## and an empty one that lies in the store counts as none
 static func bake(z: Node3D, force := false) -> String:
-	if (z.get("gi_spec") as Dictionary).is_empty():
+	if (z.get("gi_spec") as Dictionary).is_empty() or RenderingServer.get_rendering_device() == null:
 		return ""
 	var how := _box(z, z.get("gi_spec"), 0, force)
 	var more: Array = z.get("gi_more")
 	for i in more.size():
 		how = _box(z, more[i], i + 1, force)
 	return how
+
+
+static func _empty(d: VoxelGIData) -> bool:
+	return d.get_octree_cells().is_empty()
 
 
 static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
@@ -210,6 +247,8 @@ static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
 	var how := "kept"
 	if not force and FileAccess.file_exists(p):
 		v.data = ResourceLoader.load(p, "VoxelGIData", ResourceLoader.CACHE_MODE_IGNORE)
+		if v.data != null and _empty(v.data):
+			v.data = null
 	if v.data == null:
 		how = "baked"
 		var hid: Array = []
@@ -256,7 +295,7 @@ static func _box(z: Node3D, g: Dictionary, n: int, force: bool) -> String:
 			z.remove_child(c)
 			c.free()
 		z.visible = was
-		if v.data != null:
+		if v.data != null and not _empty(v.data):
 			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 			ResourceSaver.save(v.data, p, ResourceSaver.FLAG_COMPRESS)
 	if v.data != null:

@@ -158,14 +158,17 @@ static func mask(k: Kit, m: RefCounted, name: String, s := 0.45, o := {}) -> Str
 	var bare: bool = o.get("bare", false)
 	var lod: int = o.get("lod", 1)      # (every so-manieth point of the carving: a small one, or one far off, does with a quarter or a ninth of them)
 	var stuff: String = o.get("stuff", "")
-	var nm := "mask_%s_%d%s%s%s%s" % [name, roundi(s * 1000.0), "_iron" if iron else "", "_bare" if bare else "", "_l%d" % lod if lod > 1 else "", stuff]
+	var curls: String = o.get("ram", "") if name == "sleeper" else ""      # (what a ram's horns are to be made of)
+	var nm := "mask_%s_%d%s%s%s%s" % [name, roundi(s * 1000.0), "_iron" if iron else "", "_bare" if bare else "", "_l%d" % lod if lod > 1 else "", stuff] + ("_ram." + curls if curls != "" else "")
 	if k.has_part(nm):
 		return nm
 	var p := k.part(nm, o.get("far", 0.0))
 	p.push(Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * s), Vector3.ZERO))
 	(load("res://black_ninth/bn_orn.gd") as Script).call("cloth", p, material(m, name, iron, stuff), _thin(grid(name), lod))
 	# (its back, seen in no niche, is a board: a head one can walk round has it closed)
-	if not bare:
+	if not bare and curls != "":
+		ram(p, "n.iron2" if iron else curls, "n.iron2" if iron else "n.gilt2")
+	elif not bare:
 		trim(p, name, iron)
 	p.pop()
 	return nm
@@ -186,6 +189,49 @@ static func _thin(rows: Array, by: int) -> Array:
 		out.append(q)
 		r = r + by if r + by < rows.size() or r == rows.size() - 1 else rows.size() - 1
 	return out
+
+
+## the Sleeper's horns as a ram has them (o.ram of mask()): out of the crown, back, down beside the cheek and forward again, their tips turned out and gilt; so many ridges,
+## each cut under on the side of the tip. (Those trim() gives him are rings: over a door they are horns, but from the front, in a room of his own, they were a bear's ears)
+const RAM := [[0.34, 0.84, 0.34], [0.62, 1.20, 0.30], [0.98, 1.35, 0.20], [1.34, 1.22, 0.12], [1.56, 0.84, 0.12], [1.55, 0.38, 0.22], [1.33, 0.05, 0.40], [1.05, 0.06, 0.60], [0.95, 0.34, 0.76], [1.12, 0.60, 0.88], [1.40, 0.62, 0.98], [1.68, 0.46, 1.06]]
+static func ram(p: Kit, key: String, gilt: String) -> void:
+	for s: float in [-1.0, 1.0]:
+		var pts := PackedVector3Array()
+		for q: Array in RAM:
+			pts.append(Vector3(s * float(q[0]), q[1], q[2]))
+		var c := Curve3D.new()
+		for j in pts.size():
+			var t := (pts[mini(j + 1, pts.size() - 1)] - pts[maxi(j - 1, 0)]) * 0.18
+			c.add_point(pts[j], -t, t)
+		var L := c.get_baked_length()
+		var e := Vector3.BACK
+		var rows: Array = []
+		var bands: Array = []      # (the same, a finger further out: for what is put round it)
+		var n := 26 * 6
+		for j in n + 1:
+			var u := float(j) / n
+			var a := c.sample_baked(L * u, true)
+			var d := (c.sample_baked(minf(L, L * u + 0.03), true) - c.sample_baked(maxf(0.0, L * u - 0.03), true)).normalized()
+			e = (e - d * e.dot(d)).normalized()
+			var f := d.cross(e)
+			var r := lerpf(0.245, 0.030, pow(u, 0.88))
+			var ridge := 1.0 + 0.16 * (1.0 - 0.7 * u) * pow(fposmod(u * 26.0, 1.0), 1.6)
+			var row := PackedVector3Array()
+			var band := PackedVector3Array()
+			for i in 13:
+				var h := TAU * (i % 12) / 12.0
+				var o := e * cos(h) + f * sin(h) * 0.86
+				row.append(a + o * (r * ridge if j < n else 0.003))
+				band.append(a + o * (r * 1.17 + 0.012))
+			rows.append(row)
+			bands.append(band)
+		var cut := n - 24
+		p.sheet(key, rows.slice(0, cut + 1), true)
+		p.sheet(gilt, rows.slice(cut), true)
+		for q: Array in [[17, 22], [25, 27], [cut - 2, cut + 1]]:      # two hoops where it leaves the head, and one that the tip is set in
+			p.sheet(gilt, [rows[q[0]], bands[q[0]]], true)
+			p.sheet(gilt, bands.slice(q[0], int(q[1]) + 1), true)
+			p.sheet(gilt, [bands[q[1]], rows[q[1]]], true)
 
 
 static func trim(p: Kit, name: String, iron: bool) -> void:

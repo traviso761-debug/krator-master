@@ -39,6 +39,7 @@ var part_far := {}            # name -> metres past which it is not drawn
 var part_calm := {}           # name -> true: it throws no shadow (small, many, or flat against what does)
 var part_stands := {}         # name -> true: it is in STANDS too
 var pid := 0                  # the next panel's number: it stands in the whole part of a panel's u
+var apart: Array[AABB] = []   # the rooms of a zone of many rooms, each to be meshes of its own (`_pieces`)
 var _st: Array = []
 
 
@@ -1179,10 +1180,10 @@ static func _coarser(arr: Array) -> Array:
 	return [im.get_surface_arrays(0), out]
 
 
-static func _mesh(k: Self, mats: Object, keys: Array, part := false) -> ArrayMesh:
+static func _mesh(k: Self, mats: Object, keys: Array, part := false, only: Buf = null) -> ArrayMesh:
 	var am := ArrayMesh.new()
 	for key: String in keys:
-		var b: Buf = k.bufs[key]
+		var b: Buf = only if only != null else k.bufs[key]
 		if b.i.is_empty():
 			continue
 		var arr := []
@@ -1345,6 +1346,176 @@ static func _fit(b: Buf, lamps: Array) -> int:
 	return out.size() / 3 - was
 
 
+# ------------------------------------------------------------------ a zone of many rooms
+## `apart`: boxes in the kit's own axes that do not overlap, one for each room (or each lot of rooms) that is to be meshes of its own. None, and a zone is one mesh to a
+## stone. The engine gives a mesh the bounced light of TWO boxes and no more (4.7.2), and asks only whether the mesh's bounds touch them: a stone that runs through three
+## galleries round a hall touches the hall's box and its own three, and gets whichever two of them were lit first. One gallery had its light and the next had none.
+## And cut like this it costs less: what is behind one is not drawn, nor into the shadow of a lamp three rooms away. What lies in none of them goes to the nearest
+
+
+static func span(a: Vector3, b: Vector3) -> AABB:
+	return AABB(a, b - a)
+
+
+func _room(p: Vector3) -> int:
+	var best := 0
+	var least := INF
+	for j in apart.size():
+		var b := apart[j]
+		var d := p.distance_squared_to(p.clamp(b.position, b.end))
+		if d < least:
+			least = d
+			best = j
+			if d == 0.0:
+				break
+	return best
+
+
+## the buffer cut by rooms: [[which room, Buf], ...], of those that have anything in it
+func _pieces(b: Buf) -> Array:
+	if apart.size() < 2 or b.v.is_empty():
+		return [[0, b]]
+	var v := b.v
+	var at := PackedInt32Array()      # (which room each corner lies in. They come in runs, a face, a sheet: the room of the last one is asked first)
+	var since := PackedInt32Array()   # (and from which corner on they have all lain in that one)
+	at.resize(v.size())
+	since.resize(v.size())
+	var r := _room(v[0])
+	var one := true
+	var box := apart[r]
+	for j in v.size():
+		var p := v[j]
+		if not box.has_point(p):
+			var was := r
+			r = _room(p)
+			one = one and r == was
+			box = apart[r]
+		at[j] = r
+		since[j] = since[j - 1] if j > 0 and at[j - 1] == r else j
+	if one:
+		return [[r, b]]
+	var out: Array = []
+	var new: Array = []               # (for each room: {a corner that was laid far from its fellows: its place in the piece})
+	for j in apart.size():
+		var o := Buf.new()
+		o.fitted = b.fitted
+		out.append([j, o])
+		new.append({})
+	var i := b.i
+	var n := i.size()
+	var over := PackedInt32Array()    # (what goes across: three corners each)
+	var j := 0
+	while j < n:
+		var w := at[i[j]]
+		if at[i[j + 1]] != w or at[i[j + 2]] != w:
+			over.append(i[j])
+			over.append(i[j + 1])
+			over.append(i[j + 2])
+			j += 3
+			continue
+		# a run of faces whose corners were laid one after the other, and all of them in this room: a mesh is as large as all its corners, whether a face has them or not
+		var lo := i[j]
+		var hi := lo
+		var e := j
+		while e < n and at[i[e]] == w and at[i[e + 1]] == w and at[i[e + 2]] == w:
+			var a := mini(lo, mini(i[e], mini(i[e + 1], i[e + 2])))
+			var c := maxi(hi, maxi(i[e], maxi(i[e + 1], i[e + 2])))
+			if since[c] > a or (e > j and c - a > e - j + 64):
+				break
+			lo = a
+			hi = c
+			e += 3
+		var o: Buf = out[w][1]
+		if e == j or hi - lo > 2 * (e - j) + 8:      # a carved thing, its corners in no order: one by one, each once. (Taken in runs like the rest, a mouth of 200,000 corners became 40 million)
+			e = maxi(e, j + 3)
+			var mine: Dictionary = new[w]
+			for q in range(j, e):
+				var g := i[q]
+				var h: int = mine.get(g, -1)
+				if h < 0:
+					h = o.v.size()
+					mine[g] = h
+					o.v.append(v[g])
+					o.n.append(b.n[g])
+					o.u.append(b.u[g])
+					o.t.append_array(b.t.slice(g * 4, g * 4 + 4))
+				o.i.append(h)
+			j = e
+			continue
+		var to := o.v.size() - lo
+		o.v.append_array(v.slice(lo, hi + 1))
+		o.n.append_array(b.n.slice(lo, hi + 1))
+		o.u.append_array(b.u.slice(lo, hi + 1))
+		o.t.append_array(b.t.slice(lo * 4, hi * 4 + 4))
+		for q in range(j, e):
+			o.i.append(i[q] + to)
+		j = e
+	for q in range(0, over.size(), 3):
+		_across(b, over[q], over[q + 1], over[q + 2], out)
+	return out.filter(func(q: Array) -> bool: return not (q[1] as Buf).i.is_empty())
+
+
+## (what goes across from one room to another is cut where their boxes end, to the hair: a piece that sticks out into the next room counts there too, and of two boxes of bounced
+## light a mesh takes no third)
+func _across(b: Buf, i0: int, i1: int, i2: int, out: Array) -> void:
+	var todo: Array = [[i0, i1, i2].map(func(j: int) -> Array: return [b.v[j], b.n[j], b.u[j], Vector3(b.t[j * 4], b.t[j * 4 + 1], b.t[j * 4 + 2])])]
+	var lo := b.v[i0].min(b.v[i1]).min(b.v[i2])
+	var hi := b.v[i0].max(b.v[i1]).max(b.v[i2])
+	for box: AABB in apart:
+		if hi.x < box.position.x or hi.y < box.position.y or hi.z < box.position.z or lo.x > box.end.x or lo.y > box.end.y or lo.z > box.end.z:
+			continue
+		for a in 3:
+			for c: float in [box.position[a], box.end[a]]:
+				if c > lo[a] + 1e-4 and c < hi[a] - 1e-4:
+					var cut: Array = []
+					for q: Array in todo:
+						_halves(q, a, c, cut)
+					todo = cut
+	for q: Array in todo:
+		var mid := Vector3.ZERO
+		for g: Array in q:
+			mid += g[0]
+		var o: Buf = out[_room(mid / q.size())][1]
+		var n0 := o.v.size()
+		for g: Array in q:
+			var t: Vector3 = g[3]
+			o.v.append(g[0])
+			o.n.append(g[1])
+			o.u.append(g[2])
+			o.t.append_array(PackedFloat32Array([t.x, t.y, t.z, b.t[i0 * 4 + 3]]))
+		for j in range(1, q.size() - 1):
+			o.i.append_array(PackedInt32Array([n0, n0 + j, n0 + j + 1]))
+
+
+## the flat many-cornered face `q` in two, where its coordinate `a` is `c`. (The new corner between two old ones is reckoned from the lesser to the greater of them, whichever way round
+## the face runs: the face on the other side of that edge gets the same one)
+static func _halves(q: Array, a: int, c: float, out: Array) -> void:
+	var under: Array = []
+	var over: Array = []
+	for j in q.size():
+		var g: Array = q[j]
+		var h: Array = q[(j + 1) % q.size()]
+		var x: float = (g[0] as Vector3)[a] - c
+		var y: float = (h[0] as Vector3)[a] - c
+		if x <= 0.0:
+			under.append(g)
+		if x >= 0.0:
+			over.append(g)
+		if x * y < 0.0:
+			var l: Array = g if (g[0] as Vector3) < (h[0] as Vector3) else h
+			var m: Array = h if l == g else g
+			var f: float = (c - (l[0] as Vector3)[a]) / ((m[0] as Vector3)[a] - (l[0] as Vector3)[a])
+			var p := (l[0] as Vector3).lerp(m[0], f)
+			p[a] = c
+			var new := [p, (l[1] as Vector3).lerp(m[1], f).normalized(), (l[2] as Vector2).lerp(m[2], f), (l[3] as Vector3).lerp(m[3], f).normalized()]
+			under.append(new)
+			over.append(new)
+	if under.size() > 2:
+		out.append(under)
+	if over.size() > 2:
+		out.append(over)
+
+
 ## the zone's meshes under `parent`, one a material (so each keeps its own shadow and GI ways), its parts, and its colliders on `body`; `folded`: the
 ## lamps `fit` asks for
 func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, folded := []) -> Dictionary:
@@ -1355,18 +1526,18 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, f
 	if not folded.is_empty():
 		st["fitted"] = fit(folded, mats)
 	for key: String in bufs:
-		var am := _mesh(self, mats, [key])
-		if am.get_surface_count() == 0:
+		if (bufs[key] as Buf).i.is_empty():
 			continue
-		var mi := MeshInstance3D.new()
-		mi.name = "M_" + key.replace(".", "_")
-		mi.mesh = am
-		mi.set_meta("laid", laid[key])
-		mi.layers = layers
-		_dress(mi, mats, key)
-		parent.add_child(mi)
-		st["tris"] += (bufs[key] as Buf).i.size() / 3
-		st["meshes"] += 1
+		for q: Array in _pieces(bufs[key]):
+			var mi := MeshInstance3D.new()
+			mi.name = "M_" + key.replace(".", "_") + ("_r%d" % q[0] if apart.size() > 1 else "")
+			mi.mesh = _mesh(self, mats, [key], false, q[1])
+			mi.set_meta("laid", laid[key] if apart.size() < 2 else hash([laid[key], q[0]]))
+			mi.layers = layers
+			_dress(mi, mats, key)
+			parent.add_child(mi)
+			st["tris"] += (q[1] as Buf).i.size() / 3
+			st["meshes"] += 1
 	var where := {}      # (where every part stands: the reach test looks for the ones that have gone astray)
 	for name: String in puts:
 		var pk: Self = parts[name]
@@ -1382,6 +1553,14 @@ func build(parent: Node3D, mats: Object, body: CollisionObject3D, layers := 1, f
 				continue
 			var far := float(part_far.get(name, 0.0))
 			var herds := herd(xs, far)
+			if apart.size() > 1:
+				var by: Array = []
+				for q: Array in herds:
+					var rooms := {}
+					for x: Transform3D in q:
+						(rooms.get_or_add(_room(x.origin), []) as Array).append(x)
+					by.append_array(rooms.values())
+				herds = by
 			for h in herds.size():
 				var here: Array = herds[h]
 				var mm := MultiMesh.new()

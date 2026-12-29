@@ -67,6 +67,7 @@ static func materials(m: RefCounted) -> void:
 	BnMats.variant(m, "n.white", "ct.pale", {"tint": "b4a994", "gain": 0.9})      # (the wheel in the upper court's ground: it has been walked round, not on)
 	BnMats.variant(m, "n.lime", "ct.lime", {"tint": "8e8172", "sat": 0.45, "gain": 0.82, "calm": 0.2, "nscale": 0.8, "macro_k": 0.55})      # (whitewash, over black, by men who are not masons, and eight mules' breath on it)
 	m.call("add", "ct.straw", {"lib": "straw.bedding", "tile": 1.1, "tint": "9c8a68", "gain": 0.46, "nscale": 1.2, "spec": 0.12, "macro_k": 0.5})
+	BnMats.variant(m, "n.straw", "hl.muck", {"tint": Vector3(0.20, 0.145, 0.105), "tile": 1.3, "nscale": 1.3})      # (the same in bn_hill.gd: n.dung is cakes of it, stacked to dry, and a heap of that was a roof of scales)
 	m.call("add", "ct.needles", {"lib": "ground.needles", "tile": 0.55, "tint": "ffbe50", "gain": 2.7, "sat": 0.5, "nscale": 1.4, "spec": 0.10, "rough_add": 0.2})
 	m.call("add", "ct.nich", BnMats.paper(m, W(1.0, 0.24, 0.060), 0.36, W(0.085, 0.022, 0.010), {"flick": 1.6}))
 	m.call("add", "ct.out", BnMats.paper(m, W(0.35, 0.42, 0.62), 0.03, W(0.105, 0.088, 0.070), {"ribs": 0.075}))      # (the ninth lamp's, that is not lit)
@@ -309,7 +310,7 @@ static func felt(k: Kit, w: float, h: float) -> String:
 
 
 ## strips of black yak hair, w across and h long, hung close: one goes through them face first (part; hangs from its head, about z 0)
-static func strips(k: Kit, w: float, h: float, seed := 0) -> String:
+static func strips(k: Kit, w: float, h: float, seed := 0, key := "c.fur", ninth := "") -> String:      # (ninth: another stuff for the ninth of every nine)
 	var nm := "ct_strips_%d_%d_%d" % [roundi(w * 100.0), roundi(h * 100.0), seed]
 	if not k.has_part(nm):
 		var p := k.part(nm, 0.0)
@@ -326,7 +327,7 @@ static func strips(k: Kit, w: float, h: float, seed := 0) -> String:
 				var c := W(x + 0.03 * sin(t * 4.0 + j), -L * t, z + 0.025 * sin(t * 5.0 + j * 1.7))
 				var d := W(cos(a), 0, sin(a)) * (0.047 - 0.018 * t)
 				rows.append(PackedVector3Array([c - d, c + d]))
-			p.sheet("c.fur", rows, false, 1.0, true)
+			p.sheet(ninth if ninth != "" and j % 9 == 4 else key, rows, false, 1.0, true)
 	return nm
 
 

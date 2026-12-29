@@ -15,7 +15,13 @@ const WHOLE := 32.0                    # metres: a part wider than this is a pie
 ## what a prompt's first word says of the thing (a use may say otherwise: "kind")
 const VERBS := {"Look": "look", "Lean": "look", "Watch": "look", "Listen": "look", "Read": "read", "Speak": "talk", "Address": "talk", "Open": "store", "Take": "use"}
 
-static var data := "res://sanctum/things.json"      # (another building sets its own before its zones are finished)
+const OURS := "res://sanctum/things.json"
+static var data := OURS:               # (another building sets its own before its zones are finished, and OURS again when it goes: what was read is thrown away with it)
+	set(path):
+		if path != data:
+			_all = {}
+			_canon = {}
+		data = path
 static var keep := false               # (tools/outline_boxes.gd: the raw triangles stay with their zone)
 static var foliage := "l."             # what the keys of leaves begin with (another building's: its host says so)
 static var _all := {}
