@@ -831,6 +831,16 @@ func _carve_box(x0: float, z0: float, x1: float, z1: float) -> bool:
 	return KRoadGrade.hits(road_grade, x0, z0, x1, z1)
 
 
+## a subclass's cuts that go no farther out than ring lv: whether a box meets one, and whether one stands at a point (scene frame). The next
+## ring draws its ground without them, and the geomorph's target there is that ground, not this ring's own
+func _cuts_end(_lv: int, _x0: float, _z0: float, _x1: float, _z1: float) -> bool:
+	return false
+
+
+func _cut_ends_at(_x: float, _z: float) -> bool:
+	return false
+
+
 ## THE ROAD GRADE (krator/kroad_grade.gd, 2026-12-17): the ground levelled across a town's main ways, eased out past them.
 ## Set once (assigned whole: the chunk workers read it through _carve_h), before the ground under the ways is built or with
 ## the chunks it reaches rebuilt here. --no-road-grade leaves it off in the scenes that set one
@@ -1920,7 +1930,9 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 			var r32 := PackedFloat32Array([0.0])
 			# (the land's middle shapes change from 8 m to 16 m, and there are none past SHAPE_LV: krator/land_shape.gd)
 			var own_p := lv == 1 and lp == 2 or (land_shape != null and lv == SHAPE_LV)
-			var carve_p := own_p and _carve_box(px0 - cellp, pz0 - cellp, px0 + cmp + cellp, pz0 + cmp + cellp)
+			# (and nor are there a long trail's ledges past TRAIL_LV: krator/xa_region_ground.gd)
+			var ends_p := not own_p and lp != lv and _cuts_end(lv, x0, z0, x0 + cm, z0 + cm)
+			var carve_p := (own_p or ends_p) and _carve_box(px0 - cellp, pz0 - cellp, px0 + cmp + cellp, pz0 + cmp + cellp)
 			for qj in range(np):
 				var jj := (qj - 1) * 2
 				var z := z0 + jj * cell
@@ -1937,7 +1949,7 @@ func _chunk_arrays(lv: int, ci: int, cj: int) -> Array:
 						hp = H[hk]
 						if to_wide:
 							hp = level_h(x, z, lp, lt, false)
-						elif own_p:
+						elif own_p or ends_p and _cut_ends_at(x, z):
 							# the 16 m level's own: the bake's samples, bilinear (the 8 m level's bicubic less its rubble passes
 							# through them only where the tiles' grid meets this chunk's even vertices), cut only where the
 							# parent's box meets a cut, as its chunk is
