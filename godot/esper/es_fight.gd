@@ -154,6 +154,10 @@ func _open() -> void:
 	combat.call("setup", party, DisplayServer.get_name() != "headless")
 	combat.connect("said", _say)
 	combat_opened.emit(combat)
+	# the town's houses, walls and furniture bar the fighters' ways and steps (es_town.fight_solids, from its records)
+	var town: Variant = sim.get("town") if sim != null else null
+	if town is Object and (town as Object).has_method("fight_solids"):
+		combat.call("use_solids", (town as Object).call("fight_solids"))
 	# the player's party is in it from the start, on the town's side (the lancers and raiders come in by add_body,
 	# which does not muster it)
 	if party != null:

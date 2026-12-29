@@ -32,10 +32,13 @@ const ADAPTERS := {
 	"skywatch": "res://tests/sim/adapters/skywatch.gd",
 	"battered_port": "res://tests/sim/adapters/battered_port.gd",
 	"erewhon": "res://tests/sim/adapters/erewhon.gd",
+	"erehwon_city": "res://tests/sim/adapters/erehwon_city.gd",
 	"girder": "res://tests/sim/adapters/girder.gd",
 	"mavs_refuge": "res://tests/sim/adapters/mavs_refuge.gd",
 	"pinnacle_rock": "res://tests/sim/adapters/pinnacle_rock.gd",
 	"loj_twenny": "res://tests/sim/adapters/loj_twenny.gd",
+	"kautoa": "res://tests/sim/adapters/kautoa.gd",
+	"valapo": "res://tests/sim/adapters/kautoa.gd",
 }
 const RULES := ["P1 pace", "H1 day fixed", "H2 two clocks", "C1 teleport", "C6a stuck walking", "C6b walking share", "C7 work",
 	"C8 off bed", "C8 housed past beds", "C9 meals", "C10 seats", "C11 stacked", "I1 lost", "I2 teleport", "I3 used remote",
@@ -400,19 +403,28 @@ func _goods_minute(h0: Dictionary, h1: Dictionary, led0: Dictionary, led1: Dicti
 		# (a minute the good rotted in the stores, KTownSpoil's nightly sweep: its falls are the rot, booked as spoiled)
 		if used <= EPS or rises.has(g2) or _col_delta(led0, led1, g2, "spoiled") > EPS:
 			continue
+		# (step 7c, Kautoa's own audit's rule: a hull or cart casting off takes its load out of the holders in the minute
+		# it is booked exported; falls the minute's exports and uses cover are those, not a remote use)
+		var exported: float = _col_delta(led0, led1, g2, "exported")
+		if exported > EPS:
+			var fallen := 0.0
+			for f3: Array in falls[g2]:
+				fallen += float(f3[1])
+			if fallen <= exported + used + EPS:
+				continue
 		if not users_read:
 			users = ad.call("users")
 			users_read = true
 		for f2: Array in falls[g2]:
 			if str(f2[0]).begins_with("cit:"):
 				continue
-			var near := false
+			var near := INF
 			for u: Vector2 in users:
-				if _pts_gap([u], f2[2]) < NEAR_USE_M:
-					near = true
+				near = minf(near, _pts_gap([u], f2[2]))
+				if near < NEAR_USE_M:
 					break
-			if not near:
-				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there, %s" % [float(f2[1]), g2, f2[0], stamp])
+			if near >= NEAR_USE_M:
+				_off("I3 used remote", "%.2f kg %s used from %s with nobody eating or working there (the nearest %.0f m off), %s" % [float(f2[1]), g2, f2[0], near, stamp])
 
 
 ## a holder's points: [pos, goods] is at one point; [pos, goods, [more points]] is a place with several where it hands

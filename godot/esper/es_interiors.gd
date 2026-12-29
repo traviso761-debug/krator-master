@@ -14,6 +14,8 @@ extends RefCounted
 const COL := "catalog-props"
 const CELL_M := 40.0                # the furniture's MultiMeshes are split by this cell (each culled on its own)
 const BUNK := "generic_trade_bunk"
+## the field huts' bed rolls (es_sim_layer.HUT_ROLLS: one under each of the far hands who sleep there)
+const ROLL := "dasri_floor_bed_roll"
 const BUNK_W := 1.0
 const BUNK_D := 2.0
 const BUNK_GAP := 0.45
@@ -98,6 +100,7 @@ static func catalog_keys() -> Array:
 		for row: Array in PUBLIC_ROOMS[k]:
 			ks[row[0]] = true
 	ks[BUNK] = true
+	ks[ROLL] = true
 	var eg: GDScript = load("res://esper/es_goods.gd")   # (loaded, not preloaded: es_goods.gd preloads this script)
 	for sp: Variant in (eg.get_script_constant_map()["STORE_PIECES"] as Dictionary).values():
 		ks[str((sp as Array)[0])] = true
@@ -363,6 +366,12 @@ func build(parent: Node3D, town: RefCounted, sim: Node) -> void:
 		var places: Dictionary = sim.get("places")
 		for pid: String in places.keys():
 			var p: Dictionary = places[pid]
+			for r_v: Variant in (p.get("rolls", []) as Array):
+				var rl: Dictionary = r_v
+				var Lr: Dictionary = p["lot"]
+				records.append({"key": ROLL, "x": (rl["pos"] as Vector2).x, "z": (rl["pos"] as Vector2).y, "y": float(Lr["y"]) + 0.03,
+					"ry": float(rl["ry"])})
+				stats["bed_rolls"] = int(stats.get("bed_rolls", 0)) + 1
 			if not str(p.get("key", "")) in BUNK_HOUSES:
 				continue
 			for b_v: Variant in (p.get("bunks", []) as Array):

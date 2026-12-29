@@ -140,7 +140,7 @@ func _ready() -> void:
 		{"label": "6 · Pyramidal Crown & East Garden Ring Canal", "eye": Vector3(365.0, 168.0, 165.0), "target": Vector3(45.0, 96.0, 0.0)},
 	]
 	_setup_standard_hud(pois)
-	_apply_cli_view_or_batch(Vector2(0.0, -14.0), PI)
+	_apply_cli_view_or_batch(Vector2(0.0, -14.0), 180.0)   # (degrees: PI faced it into the wall)
 	if walk_mode and _cli_walk.x == INF and not _cli_has_eye:
 		_place_walker(0.0, -14.0, 6.45)
 

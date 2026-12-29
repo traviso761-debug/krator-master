@@ -723,6 +723,10 @@ Run and inspected on RTX shots (`tests/streets/lamp_glow_test.gd`, `tests/street
 - **A worker task is forgotten once joined, and its id then reads "not completed" for ever**: a loop on `is_task_completed` after someone else's join never
   ends. Join tracked tasks with `KWorkers.join` alone, which remembers them (`tests/kworkers_twice_test.gd`). A scene added in a test's `_init` leaves
   the tree after the autoloads, so `KRunGuard` drains its tasks first. A run that times out may have passed: read its output before its exit.
+- **A scene's opening hour can fall in the Giant's daily eclipse**: the sun is hidden for up to two hours of mid-morning, at an hour that shifts with the
+  site and the day (about 9:30 round the Bowl; 8:45 to 10:45 at px 922,1595 on day 12). Before setting an hour, read `sky_state(site, hour, day)["eclipse"]`
+  (`krator/sky_model.gd`). `_apply_cli_view_or_batch` takes its yaw in degrees (PI faces a wall). Look at an entry's card picture: it is what a player sees first.
+- **`KratorMinimap.clear()` drops the relief, zoom and pan with the records**: to relabel a map use `xa_map_pins.gd` `_clear_labels`.
 - **A shader's `light()` runs once a light and must add** (`DIFFUSE_LIGHT +=`): `realistic_tree.gdshader` assigned, so the last light replaced the rest:
   square patches beside lamps, and a light of energy 0 wiped the sun off every leaf. A floor under `ATTENUATION`, or a term without it, is for
   directional lights only. Test: `tests/lplant/tree_light_shots.gd`.

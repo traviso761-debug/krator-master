@@ -1292,8 +1292,7 @@ func _execute_band_trade(slot_d: Dictionary, lot_kg: float, player_triggered: bo
 			break
 
 	var toll_t: float = 3.5
-	sim_layer.money["treasury"] = float(sim_layer.money["treasury"]) + toll_t
-	sim_layer.money["imported"] = float(sim_layer.money["imported"]) + toll_t
+	toll_t = sim_layer.money_in(toll_t, "nomad moot toll")
 	_transfer_polity_talents(str(b["faction_id"]), "mavs_refuge", toll_t, "nomad_moot_camp_toll")
 
 	stats["trades_completed"] = int(stats["trades_completed"]) + 1
@@ -1321,8 +1320,7 @@ func sign_diplomatic_compact(pad_idx: int) -> Dictionary:
 	var b: Dictionary = slot_d["band"]
 	var fid: String = str(b["faction_id"])
 	var gift_t: float = 20.0
-	sim_layer.money["treasury"] = float(sim_layer.money["treasury"]) - gift_t
-	sim_layer.money["exported"] = float(sim_layer.money["exported"]) + gift_t
+	gift_t = sim_layer.money_out(gift_t, "safe-conduct gift")
 	_transfer_polity_talents("mavs_refuge", fid, gift_t, "nomad_safe_conduct_compact")
 
 	if party_mode != null and party_mode.polities != null:
@@ -1374,8 +1372,7 @@ func levy_toll_and_expel(pad_idx: int) -> Dictionary:
 	var fid: String = str(b["faction_id"])
 	var fine_t: float = 25.0
 	if sim_layer != null:
-		sim_layer.money["treasury"] = float(sim_layer.money["treasury"]) + fine_t
-		sim_layer.money["imported"] = float(sim_layer.money["imported"]) + fine_t
+		fine_t = sim_layer.money_in(fine_t, "camp levy")
 	_transfer_polity_talents(fid, "mavs_refuge", fine_t, "extraordinary_camp_levy")
 	_shift_band_relation(fid, -18.0)
 

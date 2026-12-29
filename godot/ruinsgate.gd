@@ -87,7 +87,11 @@ func _setup_hud() -> void:
 	host.set_chrome(not _cli_hide_ui)
 
 
+## the highway's end at the post, facing the ruin, once the sun is out (esper.gd _open_past_eclipse)
 func _apply_initial_view() -> void:
 	if _cli_walk.x == INF:
 		_cli_walk = Vector2(410.0, -118.0)
+		if _cli_yaw == INF:
+			_cli_yaw = deg_to_rad(90.0)
+	_open_past_eclipse()
 	super._apply_initial_view()
