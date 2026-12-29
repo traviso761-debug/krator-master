@@ -345,6 +345,13 @@ What the joined tree showed and no branch had written down. "`main` too" means t
   (`main` too; `_step_porters_sim`, the `leg`). The citizens go by the walk graph (`_route_step`); the porters should.
 - **Erewhon's market square is nearly empty by day** (0 to 4 people): company is kept at the nearest place with room. A matter of taste.
 - **Battered Port's old cliff stair** (`bp_town.gd`) lets feet up to 17 cm into its treads.
+- **Pinnacle Rock: everybody walks in a straight line**, through the mesa's rock as well (`main` too: `pr_sim_layer.gd` `_uses_routes()`
+  stays false until somebody has looked its walk graph over). `town_clock_test` prints NOT CHECKED there; done when it does not.
+- **`godot/walk.gd` reads the sun's height with the wrong sign** in three places (the rooms' light and twice the underwater effect; `main` too,
+  noted in `RECONCILE.md` on 27 December): `KInteriorsLight.sun_up(sun)` is the right reading. Nobody has looked at it yet.
+- **Caravans of three builders that stand only on the test bed** (`highlands_lowlands`, `arid_east`, `ring_sea_hyperjungle`) lay their ways in the
+  station's own frame: set `own_frame = true` on their `KratorCaravanSpawner` when they go into the open world, or they walk round the world's
+  origin, as those of the Twins, the Catch and the Bowl did (`tests/caravan_frame_test.gd`).
 - **The arena:** as the winners walk out somebody can stand up to 0.29 m in a beast that lies dead, for three seconds.
 - **`kits/fauna/tests/test-models.js`: three fail** (`main` too): `runnerbird#0`, `dog#0` and `cat#0` lack the anchors `lead`,
   `headRoot` and `tailRoot`.

@@ -1509,6 +1509,50 @@ faults kept them off the screen. No lamp was made stronger. Full test 40 / 0 (on
 - A room's live lamps light layer 1 too, so its people take lamplight. They are still darker than the walls round them: their
   ambient is SDFGI's.
 
+**The fold of 69 branches (2026-12-28 and 29, `claude/gallant-edison-k45tuk`).** The shared town sim met the work of sixty-nine
+branches on seats, places to stand, drawn loads, caravans and laid ways. In every town the shared engine of this document is kept whole,
+and that work is laid on it.
+- **Two modules were called `ktown_places.gd`.** The shared one keeps the name. The other, places to stand found round what is built, is
+  `ktown_standing.gd` (`KTownStanding`: Girder, Mav's Refuge, Pinnacle Rock). Mav's `_slot_near` (above) gave way to it.
+- **Battered Port's ways are laid up ahead** in `data/battered-port/battered-port-legs.json` (made by `tools/bake_battered_port_legs.gd`, read
+  by `battered_port/bp_legs.gd`): from the streets to every door, standing place and cart's stop, over ground, quays and steps that are drawn.
+  They are nodes and edges of the shared walk graph, and take the place of `_bridge_cove_pieces`, `COVE_GAP_MAX`, `_clear_hop` and
+  `_find_stands` above. A cart's trip is planned whole, its waits included (`_cart_leg`). Where the cart cannot come up to a door its
+  carter carries the goods over the rest by hand (`_carry_way`). Riders wait for a hoist in file, 0.62 m apart.
+- **A walk's estimate counts the laid way at both ends** (`find_route`), up to 270 m that it left out; and whether a guard is near enough to
+  be called goes by how long they run, not walk (by the ways as built the barracks are 389 m off: nobody would have turned out).
+- **The audit takes a bound of one's own.** A person's record may hold `stuck_min` (C6a). Battered Port gives it to who bears the dead or is
+  sent for them, to who goes home from the graves (264 minutes, the longest walk of all), and to who rides a hoist on the way (its ride and
+  the queue are added); everybody else is judged by the town's `stuck_bound()`. Erewhon's bound counts a load's way between any two stores.
+- **A test that puts somebody somewhere, or jumps the clock, tells the mover** before each such step: `KMover.warp(c, "test")`. Otherwise the
+  mover walks them after it in a straight line, and the test fails in ten places for one reason. Seconds of the world are turned into
+  minutes of the town by `KGamePace.game_min`, never by a number.
+- **Faults of the join, cured:** `_snap_people` (Girder, Pinnacle Rock) forgot who held which seat without giving the seats back;
+  `_stand_at` there could step aside into a wall, and asks `KFloor.room` now; Skywatch's look-ahead for drawn people (`clock_rate > 4.0`)
+  worked all 720 out in every frame at the shared pace; its caravans' people walked along the ground to a lodge and rose 7 m on arrival;
+  caravans and carts waited for each other at a crossing for up to 64 game minutes (`_crossing_on`: a caravan swings wide where it turns);
+  a porter's load is not put down where somebody is about to stand (`_load_stands`). Two of the freight vault's standing places lay in the
+  gatehouse's walls, and Erewhon's quays and garden had fewer places than hands: both are `SPOTS` data. At Skywatch's dock the drovers
+  waited 12 minutes for the porters, who walk 51 m in that time at the shared pace: `CART_UNLOAD_MIN` is the way there and back now
+  (`main` has the 12). Who is called away on a house's upper floor takes the stairs (`sw_inside.gd node_at`).
+- **A seat is on one's own floor.** `KSeats.find` measured on the plan, so in Mav's Refuge people were given benches a deck above or below
+  and held them all the way there (`main` too). `SAME_FLOOR` is 1.5 m.
+- **Mav's caravans' road** began inside the bunkhouse that came in with the shared engine; it begins beside it (`mr_layout.gd`). Pinnacle
+  Rock's huts are cleared without the 14 script errors.
+- **A cart keeps off what stands into half a street** (Battered Port, `_lane_for`): 0.4 or 0.8 m to the free side where a wall's or a
+  terrace's corner is nearer the middle than half a cart.
+- **A cart's ground is the rim's** (`rim_y`). `foot_y` answers with the floor of the sea vault and of the bolt-hole where these run under the
+  town: at one door a wheel over the tunnel's edge had the cart 14 cm in the street. And its shafts are laid down by where the cart stands
+  once its wheels have been moved, not by where it stood before.
+- **The audit after the fold** (passed / failed / missing; `main` on its own beside it):
+
+  | | Esper | Erewhon | Loj Twenny | Kautoa | Valapo | Battered Port | Skywatch | Girder | Pinnacle Rock | Mav's Refuge | Longsong | Erehwon City |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | here | 25/0 | 25/0 | 25/0 | 25/0 | 25/0 | 24/0/1 | 21/2/2 | 22/3 | 21/4 | 23/2 | 25/0 | 23/1/1 |
+  | `main` | 25/0 | 25/0 | 25/0 | 25/0 | 25/0 | 24/0/1 | 22/1/2 | 21/4 | 19/6 | 23/2 | 25/0 | 23/1/1 |
+
+  Skywatch's second failure is C9 (one priest's one missed meal), which comes and goes on `main` too.
+
 ## 6. Keeping it from drifting again
 
 - **An ownership lint, `tools/check_sim_drift.py`.** A sim layer may not define a function whose job a shared module

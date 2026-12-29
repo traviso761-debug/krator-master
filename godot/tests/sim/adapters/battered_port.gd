@@ -21,6 +21,7 @@ var _prev := {}
 var _pre_users: Array = []
 var _dead_min := 0.0       # how long the longest way of who bears the dead, or is sent for them, takes (stuck_bound works it out)
 var _bound := 0.0          # what stuck_bound gave
+var _homeward := {}        # "from the graves > to a place" -> how long that way may take (_from_the_dead)
 
 
 func scene_path() -> String:
@@ -172,7 +173,7 @@ func person(c: Dictionary) -> Dictionary:
 		"skip": dead or act == "DEAD" or bool(c.get("in_party", false)),
 		"walking": t < float(c["t1"]) and act != "CART", "m_min": _pace(c),
 		"work_place": wp, "meals": int(_meals[c["id"]]), "drinks": int(_drinks[c["id"]]), "dead": dead,
-		"stuck_min": _dead_min if act == "BEAR" or (act == "FETCH" and str(c.get("undertake", "")) != "") else _by_hoist(c, t)}
+		"stuck_min": _dead_min if act == "BEAR" or (act == "FETCH" and str(c.get("undertake", "")) != "") else maxf(_by_hoist(c, t), _from_the_dead(c, t))}
 
 
 ## how long who rides a hoist on its way may take: the bound of who walks, and the ride and a wait of three cradles besides, as a commuter's way
@@ -184,6 +185,23 @@ func _by_hoist(c: Dictionary, t: float) -> float:
 	for h: Dictionary in sim.get("hoists"):
 		rides += (c["on"] as PackedInt32Array).count(int(h["ride"]))
 	return 0.0 if rides == 0 else _bound + rides * (BpSim.HOIST_RIDE + 3.0 * BpSim.HOIST_CYCLE)
+
+
+## how long who has laid somebody to rest may take from there to where they go next, home to bed as a rule: that way itself, and a margin. It can
+## be longer than any commute: whoever was near the fallen is sent for, whatever part of the town they live in
+func _from_the_dead(c: Dictionary, t: float) -> float:
+	var path: Array = c["path"]
+	var places: Dictionary = sim.get("places")
+	if _bound == 0.0 or path.size() < 2 or t >= float(c["t1"]) or t - float(c.get("t0", t)) < 0.9 * _bound or not places.has(str(c["place"])):
+		return 0.0
+	for rest: String in ["es.pit", "es.burial"]:
+		if not places.has(rest) or (path[0] as Vector2).distance_to(places[rest]["door"]) > 40.0:
+			continue
+		var key := rest + ">" + str(c["place"])
+		if not _homeward.has(key):
+			_homeward[key] = _way_min(places[rest], places[str(c["place"])], BpSim.WALK_M_MIN) + 15.0
+		return _homeward[key]
+	return 0.0
 
 
 ## C6a's bound: the longest commute the plan makes (home to post, on the layer's own routes: the stair at STAIR_SLOW, a
