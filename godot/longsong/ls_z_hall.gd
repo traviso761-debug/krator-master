@@ -66,7 +66,7 @@ const NOTES := [
 const HOLDS := [
 	{"is": "basket", "id": "hal.lost", "p": Vector3(-5.1, 0.0, -14.35), "yaw": 180.0, "w": 0.62, "d": 0.44, "h": 0.42, "name": "What was dropped", "sub": "Between the door and the stair", "says": "People let go of things when they look up. One glove, always the left.",
 		"in": [{"name": "In the basket", "sub": "They may have it back", "with": [["scarf", 1], ["flag", 1], ["beads", 1]]}]},
-	{"is": "press", "id": "hal.brooms", "p": Vector3(-3.4, 0.0, 14.55), "yaw": 180.0, "w": 1.1, "d": 0.42, "h": 1.7, "name": "The sweepers' cupboard", "sub": "Under forty people's feet, most of the day", "says": "Lamp oil, wax, soap. A list of who swept last, going back further than the cupboard does.",
+	{"is": "press", "id": "hal.brooms", "p": Vector3(-3.4, 0.0, 14.55), "yaw": 180.0, "w": 1.1, "d": 0.42, "h": 1.7, "name": "The sweepers' cupboard", "sub": "Under forty people's feet, most of the day", "says": "Lamp oil, wax, soap. A list of who swept last, going back further than the cupboard does. On the handle of the oldest broom somebody has burnt a number, 29.",
 		"in": [{"name": "Behind the doors", "sub": "It is counted by nobody", "with": [["soap", 2], ["lamp", 1], ["butter", 1]]}]},
 ]
 const LIES := [["broom", 4.02, 0.0, 13.1, 90.0, "Nobody is to hinder whoever is sweeping", 1]]
@@ -624,6 +624,7 @@ static func _forty(k: Kit, m: RefCounted, z: Variant) -> void:
 		b.visible = out
 	show.call()
 	z.tick(func(_dt: float) -> void: show.call())
+	z.lit(z.omni(Vector3(0, 3.0, -Z - 0.75), Color(1.0, 0.76, 0.50), 0.9, 4.5, {"att": 1.0, "fog": 0.0, "nogi": true, "stands": "the lantern in the Asking, behind the stone", "name": "Gate"}), "night", 0.0)
 	for q: Array in [[-19.5, -9.0], [-6.5, -9.0], [6.5, -9.0], [19.5, -9.0], [-19.5, 6.0], [-9.0, 4.0], [9.0, 4.0], [19.5, 6.0]]:      # (four stones to a lamp)
 		z.lit(z.omni(Vector3(q[0], 0.8, q[1]), Color(1.0, 0.66, 0.34), 1.5, 9.5, {"att": 0.9, "fog": 0.5, "spec": 0.25}), "night", 0.0)
 

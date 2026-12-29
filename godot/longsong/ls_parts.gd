@@ -841,7 +841,7 @@ static func door(z: Variant, name: String, xf: Transform3D, w: float, h: float, 
 		q.sol_box(0.0 if s == 0 else -lw, 0.0, -t, lw if s == 0 else 0.0, h, t)
 		hinge.append(xf * Transform3D(Basis.IDENTITY, Vector3((s - 0.5) * w, 0, -back)))
 		leaves.append(z.mover("%s%s" % [name, "LR"[s]], q, hinge[s], true))
-	var d := {"name": name, "open": 0.0, "held": 0.0, "look": 0.0, "folk": false, "side": 1.0, "xf": xf, "w": w}
+	var d := {"name": name, "open": 0.0, "held": 0.0, "look": 0.0, "folk": false, "side": o.get("way", 1.0), "xf": xf, "w": w}
 	var may := func() -> bool:
 		if o.has("when"):
 			return bool((o["when"] as Callable).call())
@@ -862,7 +862,7 @@ static func door(z: Variant, name: String, xf: Transform3D, w: float, h: float, 
 		if float(d["look"]) <= 0.0:
 			d["look"] = 0.22
 			d["folk"] = host.call("someone_near", z.transform * xf, w * 0.5 + 0.5, near)
-		if float(d["open"]) < 0.01 and here:
+		if float(d["open"]) < 0.01 and here and not o.has("way"):      # (way: it opens to one side only: 1 away from its own +z)
 			d["side"] = 1.0 if lp.z > -back else -1.0
 		if d.has("force"):
 			d["held"] = 0.5 if bool(d["force"]) else 0.0

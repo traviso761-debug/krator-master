@@ -35,6 +35,11 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 | shelves for a load on the way up | 16 |
 | the seven clocks beside the way down, and what each has lost by the next morning | the Stacks' first floor 1 second; the second 4 seconds; the third a minute and a half; the fourth 14 minutes; the Warden's Gate an hour and fifty; the Keepers' floor 5 hours; the last, below them, 16 hours |
 | hooks on the board "Who is below" | 36, in four rows of nine |
+| nails in the vault of the Asking | 150: 149 stars that were there, and one that must have been |
+| today's answers in the Register so far; how many volumes a year | ten, numbers 31 to 40; one |
+| pegs at the door; spears over them | 44 (one holds a tag and nothing else); 34, two hundred and six years ago |
+| brooms by the porter's; how many that are asked to sweep each day | 40, every one a little shorter than the one before, but for the twenty-ninth; 40 |
+| hats left behind | 9 in this year |
 | the Refectory's bowls to a sitting; sittings | 320; 3 |
 | drawers in the Catalogue | about forty thousand |
 | Brother Silence's vow; his portions | 61 years; 8 |
@@ -52,7 +57,8 @@ every zone that is built. Whoever builds a room reads the paragraphs of its neig
 
 A broom in the bag (`carries("broom")`) opens rings 2 to 4 for as long as one carries it. `pan` is the pack of the day on one's back: it can be taken up between half past
 ten at night and two, opens everything as long as one has it, makes one slow, and is lifted off one's back at the first bell. `felt` is on when one wears the hall's
-overshoes; `widdershins` once one has gone round the wheels the wrong way; `one_grain` once one has held a hand into the falling sand; `signed` once one stands in the Register.
+overshoes; `widdershins` once one has gone round the wheels the wrong way; `one_grain` once one has held a hand into the falling sand; `signed` once one stands in the Register (the Asking; the Reading Room shows the line);
+`unsaid` for whoever went past the book without a word, `night_line` once the pen has written by itself after dark, `opinion` while one's opinion lies in the bowl at the door.
 
 ## 3. The Hall of Forty (`ls_z_hall.gd`)
 
@@ -133,3 +139,16 @@ overshoes; `widdershins` once one has gone round the wheels the wrong way; `one_
 
 **The day, taken up again** (`ls_z_glass.gd`, `_take_up`): from half past ten a visitor may shoulder the sixth pack and climb: eight flights round the wheel, the double stair, the Neck, the trap, the Upper Round, the crown. Whoever would rather not
 walk all of it goes up behind the others, in five pieces. Poured in at the top, it is the deed `carried`.
+
+## 8. The Asking (`ls_z_asking.gd`)
+
+- **The way in is an eclipse.** Twelve metres of dark passage; across it stands a black stone whose line is the line of the arch behind it, and behind that is the day in the Hall of Forty. From the great door there is a rim of light all round the
+  stone; where one is asked it is dark, but for one bronze lamp over the page; then the light breaks out at one side. After dark a lantern hangs behind the stone, where one does not see it, and does the same.
+- **From the hall the stone is gold**, a sun standing in a dark passage, and on that side lies a second, much thinner book: *what does one take away?*
+- **The pen writes by itself.** It hangs on two brass arms that come out of the stone; the porter moves it from the next room, behind a half door, and does not look up. A third pen, in the Reading Room, does the same as the other two. Whoever says
+  nothing is written down as *Nothing*. After nine at night nobody sits at the desk, and if one waits at the book the pen writes a line.
+- The vault is black with a hundred and fifty gilded nails: the sky at noon in the first Dark. The floor is worn into a trough on the left side of the stone, and hardly touched on the right. Two hollows where one stands to answer; two smaller ones in front.
+- **The great door's bar goes across it on the outside.** The bar is kept in the porter's room.
+- **The porter's room** is a camera obscura: round, dark, a white table two metres across, and on it the bridge with everybody who is on it; two handles turn the glass (bridge, ward, drill ground, stair, sky). Six people have their dinner on it.
+- **What Is Left at the Door**: forty-four pegs, from this morning's sabre beside the way in, all round, to a stone in a net beside it on the other side. Over them thirty-four spears. In the middle a bowl of opinions, to be left and had back.
+- **Forty brooms** in a cupboard twelve metres long, from a new one to a bare handle. The twenty-ninth is new; the one that stood there is in the sweepers' cupboard under the White Stair, with its number burnt into the handle.
