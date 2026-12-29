@@ -359,7 +359,9 @@ func _process(_dt: float) -> bool:
 	ok("every lamp adds to a leaf's light, near and on the far card, and both take it from lib/crown_light",
 		li > 0 and lo > li and sets.search(sh.substr(li, lo - li)) == null and sets.search(card) == null
 		and sh.contains("lib/crown_light.gdshaderinc") and card.contains("lib/crown_light.gdshaderinc") and card.contains("DIFFUSE_LIGHT +=") )
-	ok("  negative: the light as it was (--old-crown-light) does set it, and the check sees that", sets.search(sh.substr(lo)) != null)
+	ok("  negative: a light that sets what it gives is seen, one that adds it or asks for it is not", sets.search("\t\tDIFFUSE_LIGHT = leaf_d;") != null
+		and sets.search("SPECULAR_LIGHT  = s;") != null and sets.search("DIFFUSE_LIGHT += leaf_d;") == null and sets.search("if (DIFFUSE_LIGHT == vec3(0.0))") == null)
+	ok("the light as it was (--old-crown-light) adds too: a campfire by day (2026-12-23)", sets.search(sh.substr(lo)) == null)
 	# THE LAND'S SHADE (2026-12-26): a crown keeps some of the sun in its own shade; under a mountain's shadow there is none to keep
 	var opens := 0
 	for fn: String in ["vec3 crown_leaf(", "vec3 crown_wood(", "vec3 crown_snow("]:

@@ -301,7 +301,7 @@ func foot_y(x: float, z: float) -> float:
 	if not _foot_y.has(q):
 		if _foot_y.size() > 4000:
 			_foot_y.clear()
-		var near: float = town.call("floor_at", x, z)
+		var near: float = town.call("floor_at", q.x, q.y)
 		var y: float = footing.floor_at(q, near)
 		# (none about the gallery's height, in the sea vault: the wharf's low part and the foot of the way to it lie deeper)
 		_foot_y[q] = minf(y, footing.floor_at(q)) if y == near else y
@@ -309,6 +309,22 @@ func foot_y(x: float, z: float) -> float:
 
 
 var _foot_y := {}
+
+
+## the same under what never leaves the rim, a cart: `foot_y` is the floor of the sea vault and the bolt-hole where these run under
+## the town
+func rim_y(x: float, z: float) -> float:
+	if footing == null:
+		return height_at(x, z)
+	var q := Vector2(x, z).snappedf(0.05)
+	if not _rim_y.has(q):
+		if _rim_y.size() > 4000:
+			_rim_y.clear()
+		_rim_y[q] = footing.floor_at(q)
+	return _rim_y[q]
+
+
+var _rim_y := {}
 
 
 # ================================================================================================================ navigation
@@ -533,7 +549,7 @@ func _edge_by(a: Vector2, b: Vector2, off: float) -> bool:
 	var n := maxi(1, ceili(a.distance_to(b)))
 	for k in n + 1:
 		var q := a.lerp(b, float(k) / n)
-		if absf(foot_y(q.x + side.x, q.y + side.y) - foot_y(q.x, q.y)) > CART_EDGE:
+		if absf(rim_y(q.x + side.x, q.y + side.y) - rim_y(q.x, q.y)) > CART_EDGE:
 			return true
 	return false
 

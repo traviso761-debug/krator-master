@@ -2917,7 +2917,7 @@ func _hand_out(cands: Array, count: int) -> Dictionary:
 	var out := {}
 	for g: String in near.keys():
 		var kept: Dictionary = KratorSimCrowdScript.keep_bodies(_slot_to_cit, near[g], slots.get(g, []))
-		out.merge(kept if g == "grown" else _by_years(kept, slots[g]))
+		out.merge(kept if g == "grown" else _by_years(kept, slots.get(g, [])))      # (none of its bodies stands yet while the crowd is being made)
 	return out
 
 

@@ -92,7 +92,7 @@ func _walked() -> void:
 	print("--- a man and a woman walk from one to the next")
 	var stops := []
 	for act: String in acts:
-		stops.append(Crowd._wp(Vector3(0.0, 0.0, stops.size() * 0.5), 0.25, act))
+		stops.append(Crowd._wp(Vector3(0.0, 0.0, stops.size() * 0.5), 1.0, act))          # (a second: who arrives takes his last step first)
 	var crowd: Node3D = Crowd.new()
 	var specs: Array[Dictionary] = []
 	for b: String in ["mpfb_male", "mpfb_female"]:

@@ -37,7 +37,9 @@ const SHOP_WITHIN_MIN := 1440.0                        # C11
 ## at the old pace the walk was minutes; at the one pace a farmhouse's is two hours
 const BAG_HOME_MIN := 90.0
 const BAG_MAX_MIN := 180.0                             # I6
-const CART_STAND_LADEN_MIN := 15                       # C13
+## C13: as long as a cart may be unloaded (the sim's CART_UNLOAD_MIN, after which its drover shifts the rest himself), and three minutes: a
+## quarter of an hour at the old pace, when the porters walked 80 m a game minute and were back in 12
+static var CART_STAND_LADEN_MIN: int = ceili(float((load("res://skywatch/sw_sim_layer.gd") as Script).get("CART_UNLOAD_MIN"))) + 3
 const HAND_M := 12.0                                   # I2, I3
 const CART_HAND_M := 25.0                              # a cart's bay to the store it serves: a drover's carry across its yard
 const CARAVAN_HAND_M := 60.0                           # a caravan's wagons in their lane to its own depot

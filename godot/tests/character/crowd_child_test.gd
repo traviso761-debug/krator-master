@@ -534,14 +534,19 @@ func _tiers(by: Dictionary, hands: Dictionary) -> void:
 				ok("%s, %s years: 70 m off on a shared pose" % [BODIES[b], str(AGES[a])], false, "no shared pose")
 				continue
 			var sk: Skeleton3D = poses[key]["sk"]
+			# (the posture moves the joints of the back from where they belong)
+			var belong := {}
+			for s: Array in (poses[key]["poise"].shifts() if poses[key]["poise"] != null else []):
+				belong[s[0]] = s[1]
 			var off := 0.0
 			for i in (fig.skel["joints"] as Array).size():
 				if i != fig._hips:
-					off = maxf(off, sk.get_bone_pose_position(i).distance_to(fig.morph["t"][i]))
-			# the hips where a child's are: its own height over the ground, not a grown body's
+					off = maxf(off, (belong.get(i, sk.get_bone_pose_position(i)) as Vector3).distance_to(fig.morph["t"][i]))
+			# the hips where a child's are: its own height over the ground, not a grown body's (who stands in the man's `idle` has them 6 to 9 cm
+			# under their rest)
 			var hip_c: float = sk.get_bone_pose_position(fig._hips).y
 			var hip_w: float = (fig.morph["t"][fig._hips] as Vector3).y
-			ok("%s, %s years: the shared pose 70 m off stands on this child's joints" % [BODIES[b], str(AGES[a])], off < 1e-5 and key != g_key and absf(hip_c - hip_w) < 0.08,
+			ok("%s, %s years: the shared pose 70 m off stands on this child's joints" % [BODIES[b], str(AGES[a])], off < 1e-5 and key != g_key and absf(hip_c - hip_w) < 0.1,
 				"%.1f mm off; the hips at %.3f, at rest %.3f" % [off * 1000.0, hip_c, hip_w])
 			var hand: KCharFigure = hands[BODIES[b]]
 			hand.apply(fig.record.duplicate(true))

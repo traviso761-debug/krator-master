@@ -156,7 +156,7 @@ static func there_and_on(sim: Node3D, from: Vector2, to: Vector2, on: Vector2) -
 static func walk_cart(sim: Node3D, legs: Array, t0: float, t1: float, pace: float, look: Callable) -> void:
 	var ct := {"legs": legs, "bay": legs[0]["pts"][0]}
 	var trailer := new_cart()
-	var ground := Callable(sim, "foot_y")
+	var ground := Callable(sim, "rim_y")
 	var up := 1.0 if sim.call("cart_pose", ct, t0)["led"] else 0.0
 	var t := t0
 	while t <= t1:
@@ -249,7 +249,7 @@ func _carts(t: float, dt: float) -> void:
 	var viewer: Vector3 = sim.get("_viewer")
 	var bodies: Dictionary = sim.get("_slot_to_cit")
 	var npcs: Array = sim.get("crowd").get("npcs")
-	var ground := Callable(sim, "foot_y")
+	var ground := Callable(sim, "rim_y")
 	for i in carts.size():
 		var ct: Dictionary = sim.get("carts")[i]
 		var cp: Dictionary = sim.call("cart_pose", ct, t)

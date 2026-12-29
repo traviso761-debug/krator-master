@@ -275,7 +275,10 @@ func _sat_down(when: String, way := {}, least := 6) -> void:
 			if next["who"].get(id) == h["sat"][id] and not next["sat"].has(id):
 				up[id] = true
 		h = next
-	var late := (first["who"] as Dictionary).keys().filter(func(id: String) -> bool: return h["who"].get(id) == first["who"][id] and not h["sat"].has(id))
+	# (late: who was still on his way at the first look and is on his way now. Who sat then and is on his way now got up as his half hour was over,
+	# gave the seat back, walked to the meeting place and took the same one anew; who gets up without giving it back is counted in `up`)
+	var late := (first["who"] as Dictionary).keys().filter(func(id: String) -> bool:
+		return h["who"].get(id) == first["who"][id] and not first["sat"].has(id) and not h["sat"].has(id))
 	ok("%s everybody who holds a seat is on it or comes to it, and stays there" % when, first["n"] >= least and late.is_empty() and up.is_empty(),
 		"%s; %d not there four minutes on, %d got up from it" % [_told(first), late.size(), up.size()])
 	if not way.is_empty():

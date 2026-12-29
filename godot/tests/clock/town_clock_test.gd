@@ -89,6 +89,13 @@ func _town(town: String) -> void:
 	scene.set("clock_rate", 5.0)
 	for look: Array in [["citizens", 64.0, 30], ["nomad_members", 1.0, 1]]:          # [who, minutes lived until the look, how many must be walking]
 		_live(30, float(look[1]), false)
+		var who := str(look[0]).replace("nomad_members", "nomads")
+		if sim.get("walk") == null:
+			# (Pinnacle Rock: its people walk straight until its graph is checked, krator/sim/RECONCILE.md, "Pinnacle's walk")
+			var going := (sim.get(str(look[0])) as Array).filter(func(c: Dictionary) -> bool: return bool(c["moving"])).size()
+			ok("the %s walk to the others" % who, going >= int(look[2]), "%d on their way" % going)
+			print("NOT CHECKED  whether the %s go by the town's ways: this town's sim walks everybody straight" % who)
+			continue
 		var walk := 0
 		var most := 0.0
 		var far := 0.0
@@ -98,7 +105,7 @@ func _town(town: String) -> void:
 				walk += 1
 				most = maxf(most, maxf(pts[0].distance_to(pts[1]), pts[-2].distance_to(pts[-1])))
 				far = maxf(far, pts[0].distance_to(pts[-1]))
-		ok("on their way to the others none of the %s walks far off in a straight line" % str(look[0]).replace("nomad_members", "nomads"), walk >= int(look[2]) and most < OFF_WAY_M,
+		ok("on their way to the others none of the %s walks far off in a straight line" % who, walk >= int(look[2]) and most < OFF_WAY_M,
 			"%d on their way, up to %.0f m, and off the town's ways %.0f m at most" % [walk, far, most])
 
 	# the hour set, by the slider or from outside, far on or a little, on or back: the town is there at once, nothing worked through

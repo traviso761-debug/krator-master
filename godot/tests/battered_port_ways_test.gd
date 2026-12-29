@@ -7,6 +7,7 @@ extends SceneTree
 ## the hand carts, from the hoists' heads to every store, works and shop. The cart itself is its model, whole, and cuts into nothing where it is led and
 ## turned, nor rolls through a basin. No tree stands on a way. The ways looked up belong to the town that is laid now, and every place somebody
 ## goes to has one. Where the check must fail (the line that ran over the sea, a kiln, a wall, a cart led too far or in a basin) it is shown to.
+## Over the bolt-hole under the town a cart stands on the street.
 const Legs := preload("res://battered_port/bp_legs.gd")
 const Ships := preload("res://battered_port/bp_ships.gd")
 
@@ -315,3 +316,9 @@ func _faults(sim: Node3D) -> void:
 	ok("a cart led on to the platform of a hoist cuts into the winding house", into == 4, "at %d of 4" % into)
 	var pool: Vector2 = sim.call("_lot_local", L["rim:36"], 7.2, 0.0)
 	ok("nor may one stand in the basin of a granary", Ships.cart_cuts(Transform3D(Basis.IDENTITY, Vector3(pool.x, F.floor_at(pool), pool.y)), F), "rim:36 is an %s" % P["rim:36"]["key"])
+	# (the bolt-hole runs under the west of the town: one at rim:383's door stood 14 cm in the street with a wheel over its edge, 2026-12-29)
+	var under: Array = sim.get("town").get("bolt")["pts"]
+	var over := range(11).map(func(i: int) -> Vector2: return Vector2(under[1][0], under[1][1]).lerp(Vector2(under[2][0], under[2][1]), i / 10.0))
+	ok("over the bolt-hole a cart has the town under it, and only who is down there the tunnel's floor", over.all(func(q: Vector2) -> bool:
+		return absf(float(sim.call("rim_y", q.x, q.y)) - F.floor_at(q)) < 0.3 and F.floor_at(q) > 50.0 and float(sim.call("foot_y", q.x, q.y)) < 5.0),
+		"%s" % [over.map(func(q: Vector2) -> String: return "%.1f/%.1f" % [sim.call("rim_y", q.x, q.y), sim.call("foot_y", q.x, q.y)])])
